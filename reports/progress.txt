@@ -2,8 +2,107 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     20 / 1648  functions (  1.2%)        324 / 586432   bytes (  0.1%)
   bytes matched               20 / 1648  functions (  1.2%)        324 / 586432   bytes (  0.1%)
  unit src/main/10770.c
-  matched under the rules     20 / 1648  functions (  1.2%)        324 / 586432   bytes (  0.1%)
-  bytes matched               20 / 1648  functions (  1.2%)        324 / 586432   bytes (  0.1%)
+  matched under the rules      0 / 19    functions (  0.0%)          0 / 5560     bytes (  0.0%)
+  bytes matched                0 / 19    functions (  0.0%)          0 / 5560     bytes (  0.0%)
+ unit src/main/11D28.c
+  matched under the rules      0 / 20    functions (  0.0%)          0 / 3596     bytes (  0.0%)
+  bytes matched                0 / 20    functions (  0.0%)          0 / 3596     bytes (  0.0%)
+ unit src/main/12B34.c
+  matched under the rules      0 / 14    functions (  0.0%)          0 / 4472     bytes (  0.0%)
+  bytes matched                0 / 14    functions (  0.0%)          0 / 4472     bytes (  0.0%)
+ unit src/main/13CAC.c
+  matched under the rules      2 / 84    functions (  2.4%)        180 / 45640    bytes (  0.4%)
+  bytes matched                2 / 84    functions (  2.4%)        180 / 45640    bytes (  0.4%)
+ unit src/main/1EEF4.c
+  matched under the rules      1 / 80    functions (  1.2%)          8 / 37600    bytes (  0.0%)
+  bytes matched                1 / 80    functions (  1.2%)          8 / 37600    bytes (  0.0%)
+ unit src/main/281D4.c
+  matched under the rules      1 / 46    functions (  2.2%)          8 / 21808    bytes (  0.0%)
+  bytes matched                1 / 46    functions (  2.2%)          8 / 21808    bytes (  0.0%)
+ unit src/main/2D704.c
+  matched under the rules      0 / 44    functions (  0.0%)          0 / 26596    bytes (  0.0%)
+  bytes matched                0 / 44    functions (  0.0%)          0 / 26596    bytes (  0.0%)
+ unit src/main/33EE8.c
+  matched under the rules      1 / 216   functions (  0.5%)          8 / 54892    bytes (  0.0%)
+  bytes matched                1 / 216   functions (  0.5%)          8 / 54892    bytes (  0.0%)
+ unit src/main/41554.c
+  matched under the rules      1 / 79    functions (  1.3%)          8 / 23900    bytes (  0.0%)
+  bytes matched                1 / 79    functions (  1.3%)          8 / 23900    bytes (  0.0%)
+ unit src/main/472B0.c
+  matched under the rules      0 / 13    functions (  0.0%)          0 / 6748     bytes (  0.0%)
+  bytes matched                0 / 13    functions (  0.0%)          0 / 6748     bytes (  0.0%)
+ unit src/main/48D0C.c
+  matched under the rules      1 / 54    functions (  1.9%)          8 / 27740    bytes (  0.0%)
+  bytes matched                1 / 54    functions (  1.9%)          8 / 27740    bytes (  0.0%)
+ unit src/main/4F968.c
+  matched under the rules      0 / 9     functions (  0.0%)          0 / 7316     bytes (  0.0%)
+  bytes matched                0 / 9     functions (  0.0%)          0 / 7316     bytes (  0.0%)
+ unit src/main/515FC.c
+  matched under the rules      0 / 35    functions (  0.0%)          0 / 8468     bytes (  0.0%)
+  bytes matched                0 / 35    functions (  0.0%)          0 / 8468     bytes (  0.0%)
+ unit src/main/53710.c
+  matched under the rules      0 / 20    functions (  0.0%)          0 / 8192     bytes (  0.0%)
+  bytes matched                0 / 20    functions (  0.0%)          0 / 8192     bytes (  0.0%)
+ unit src/main/55710.c
+  matched under the rules      3 / 65    functions (  4.6%)         24 / 25348    bytes (  0.1%)
+  bytes matched                3 / 65    functions (  4.6%)         24 / 25348    bytes (  0.1%)
+ unit src/main/5BA18.c
+  matched under the rules      0 / 135   functions (  0.0%)          0 / 27736    bytes (  0.0%)
+  bytes matched                0 / 135   functions (  0.0%)          0 / 27736    bytes (  0.0%)
+ unit src/main/62670.c
+  matched under the rules      0 / 21    functions (  0.0%)          0 / 8876     bytes (  0.0%)
+  bytes matched                0 / 21    functions (  0.0%)          0 / 8876     bytes (  0.0%)
+ unit src/main/6491C.c
+  matched under the rules      1 / 27    functions (  3.7%)          8 / 14640    bytes (  0.1%)
+  bytes matched                1 / 27    functions (  3.7%)          8 / 14640    bytes (  0.1%)
+ unit src/main/6824C.c
+  matched under the rules      0 / 80    functions (  0.0%)          0 / 18336    bytes (  0.0%)
+  bytes matched                0 / 80    functions (  0.0%)          0 / 18336    bytes (  0.0%)
+ unit src/main/6C9EC.c
+  matched under the rules      1 / 74    functions (  1.4%)          8 / 18632    bytes (  0.0%)
+  bytes matched                1 / 74    functions (  1.4%)          8 / 18632    bytes (  0.0%)
+ unit src/main/712B4.c
+  matched under the rules      0 / 24    functions (  0.0%)          0 / 13264    bytes (  0.0%)
+  bytes matched                0 / 24    functions (  0.0%)          0 / 13264    bytes (  0.0%)
+ unit src/main/74684.c
+  matched under the rules      0 / 26    functions (  0.0%)          0 / 12200    bytes (  0.0%)
+  bytes matched                0 / 26    functions (  0.0%)          0 / 12200    bytes (  0.0%)
+ unit src/main/7762C.c
+  matched under the rules      1 / 98    functions (  1.0%)          8 / 24320    bytes (  0.0%)
+  bytes matched                1 / 98    functions (  1.0%)          8 / 24320    bytes (  0.0%)
+ unit src/main/7D52C.c
+  matched under the rules      0 / 15    functions (  0.0%)          0 / 6304     bytes (  0.0%)
+  bytes matched                0 / 15    functions (  0.0%)          0 / 6304     bytes (  0.0%)
+ unit src/main/7EDCC.c
+  matched under the rules      0 / 24    functions (  0.0%)          0 / 14872    bytes (  0.0%)
+  bytes matched                0 / 24    functions (  0.0%)          0 / 14872    bytes (  0.0%)
+ unit src/main/827E4.c
+  matched under the rules      0 / 32    functions (  0.0%)          0 / 12504    bytes (  0.0%)
+  bytes matched                0 / 32    functions (  0.0%)          0 / 12504    bytes (  0.0%)
+ unit src/main/858BC.c
+  matched under the rules      2 / 68    functions (  2.9%)         16 / 21552    bytes (  0.1%)
+  bytes matched                2 / 68    functions (  2.9%)         16 / 21552    bytes (  0.1%)
+ unit src/main/8ACEC.c
+  matched under the rules      0 / 4     functions (  0.0%)          0 / 1120     bytes (  0.0%)
+  bytes matched                0 / 4     functions (  0.0%)          0 / 1120     bytes (  0.0%)
+ unit src/main/8B14C.c
+  matched under the rules      0 / 16    functions (  0.0%)          0 / 7020     bytes (  0.0%)
+  bytes matched                0 / 16    functions (  0.0%)          0 / 7020     bytes (  0.0%)
+ unit src/main/8CCB8.c
+  matched under the rules      5 / 142   functions (  3.5%)         40 / 39488    bytes (  0.1%)
+  bytes matched                5 / 142   functions (  3.5%)         40 / 39488    bytes (  0.1%)
+ unit src/main/966F8.c
+  matched under the rules      0 / 10    functions (  0.0%)          0 / 5496     bytes (  0.0%)
+  bytes matched                0 / 10    functions (  0.0%)          0 / 5496     bytes (  0.0%)
+ unit src/main/97C70.c
+  matched under the rules      0 / 36    functions (  0.0%)          0 / 25576    bytes (  0.0%)
+  bytes matched                0 / 36    functions (  0.0%)          0 / 25576    bytes (  0.0%)
+ unit src/main/9E058.c
+  matched under the rules      0 / 6     functions (  0.0%)          0 / 3108     bytes (  0.0%)
+  bytes matched                0 / 6     functions (  0.0%)          0 / 3108     bytes (  0.0%)
+ unit src/main/9EC7C.c
+  matched under the rules      0 / 12    functions (  0.0%)          0 / 3512     bytes (  0.0%)
+  bytes matched                0 / 12    functions (  0.0%)          0 / 3512     bytes (  0.0%)
  MATCH-PENDING (bytes match, a [match] rule fails): 0
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.txt; excluded from both numbers): 507

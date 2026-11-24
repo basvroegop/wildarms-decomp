@@ -81,13 +81,22 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
 
 ### Annotatie, parkeren en assembly
 
-- **Tooling [geverifieerd]:** splat 0.50.1 (`config/main.yaml`), alle tools in het image `wildarms-tools`
-  (`docker/Dockerfile`, aanroepen via `tools/dk`). De text-sectie is één C-bestand, `src/main/10770.c`, met per
-  functie een `INCLUDE_ASM`. Er draait een `maspsx_hack`-macro, rodata-migratie staat uit en `jlabel` is
-  globaal: de jump tables in `asm/main/data/800.rodata.s` verwijzen naar labels in de functies.
-- **Bekende beperking:** een functie met eigen rodata (strings, jump tables, float-constanten) kan pas als C worden
-  gematcht wanneer haar unit is afgesplitst met een gekoppelde `.rodata`-subsegment. Tot die tijd komen alleen
-  rodata-vrije functies in aanmerking.
+- **Tooling [geverifieerd]:** splat 0.50.1 (`config/main.yaml`), met alle tools in het image `wildarms-tools`
+  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **34 units** (`src/main/<file-offset>.c`,
+  placeholdernamen). Bewijs, zekerheid en open grenzen staan in `reports/units.md`.
+- **Een functie omzetten naar C binnen een unit:** verwijder haar `INCLUDE_ASM` en de `INCLUDE_RODATA` van haar
+  eigen literals, en schrijf de C op dezelfde plek. De rest gaat vanzelf goed:
+  - rodata-migratie staat aan, dus jump tables zitten in de `.s` van hun functie;
+  - strings en const-data staan als `INCLUDE_RODATA` vlak voor hun eerste gebruiker, de volgorde die GCC zelf
+    aanhoudt.
+- **Data van een unit staat nog als asm** (`data`/`sdata`/`sbss`/`bss`-subsegmenten per unit). Een unit die zijn
+  data in C schrijft, zet die subsegment om naar de dot-vorm (`.data` enz.). **Let op:** voor 11 `.sdata`-, 13
+  `.data`- en 1 `.bss`-symbool is de toewijzing in de huidige split bekend fout. Zie `reports/units.md`.
+- **Gedeelde rodata zonder eigenaar:**
+  - het leadblok 0x80011420–0x80011498;
+  - de grote speltabellen 0x80011A90–0x8001E50C (item-, spreuk- en monsternamen, stats);
+  - de nultabel 0x8001F110–0x80020910;
+  - `rest_sbss`/`rest_bss` (commons van game en libs door elkaar).
 - **Parkeren:** een functie die nog niet klaar is, staat als `INCLUDE_ASM("asm/main/nonmatchings/<unit>", <func>)`.
   Een poging zonder match staat ernaast in `#ifdef NON_MATCHING`. Beide zijn uitgezonderd van R37, en geen van
   beide telt als matched (R18).
@@ -287,8 +296,11 @@ Klaar (2026-11-24):
 Open:
 1. ~~Tooling in C~~: klaar (`make diff`, `make rules`, `make progress`).
 2. ~~PsyQ-libs~~: klaar (PsyQ 3.7, 238 objecten afgesplitst, 507 functies ORIGINAL-ASM). Open: lib-bss.
-3. **Unitgrenzen** van de spelcode vinden en `10770.c` opsplitsen in units, elk met een gekoppelde `.rodata`- en
-   `.data`-subsegment. Zonder dit kunnen lanes niet disjunct zijn, en kan rodata-gebruikende code niet matchen.
+3. ~~Unitgrenzen~~: klaar (34 units).
+   - **Open:** 10 grensposities met lage zekerheid.
+   - **Waarschijnlijk meerdere units:** `33EE8` (216 functies), `8CCB8` (142), `5BA18` (135), `7762C` (98) en
+     `13CAC` (84).
+   - **Rodata zonder eigenaar:** de gedeelde blokken (§2).
 4. **`SCUS_946.08`, `OPENING.EXE` en de overlays:** eigen configs en een eigen byte gate. De laadadressen van de
    overlays vind je via de `CdSearchFile`/`CdRead`-calls of de recomp-runtime.
 5. **Sibling binaries** (JP SCPS-10028, PAL, demo's) verzamelen en controleren op symbolen.
