@@ -38,7 +38,14 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
 
 ### Compiler en dialect
 
-- **SDK [geverifieerd]:** de PsyQ-runtimebibliotheken zitten statisch gelinkt in alle drie de EXE's:
+- **SDK [geverifieerd 2026-11-24]: PsyQ 3.7.** In `WILDARMS.EXE` zijn 238 objecten en 507 functies byte voor byte
+  herkend met de publieke signatureset `lab313ru/psx_psyq_signatures`:
+  - 3.7 dekt 99.072 bytes, 4.0 maar 59.972;
+  - de libraryheaderwoorden dragen versiebyte `0x37`;
+  - `MOUSE.OBJ` komt uit de 3.0-set.
+
+  Namen en objecten staan in `config/symbols.main.txt`, de objecten zelf in `asm/main/psyq/<lib>/<obj>.s`.
+  Versiestrings:
   - `libgpu sys.c 1.129 1996/12/25`
   - `libcd bios.c 1.81 1996/12/16`
   - `intr.c 1.74 1996/12/04`
@@ -88,7 +95,14 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
   libapi-syscallstubs (`A0`/`B0`/`C0`-tabellen), delen van libgte en `memcpy`-achtigen. Die tellen niet mee in
   matched of in het totaal.
 - **PsyQ C-bibliotheek:** wordt gematcht door de originele PsyQ-`.OBJ` te herkennen (signature matching), niet
-  door haar te decompileren. Ze telt apart als `lib` en wordt niet gemengd met de spelcode.
+  door haar te decompileren. **Alle 507 libfuncties** (assembly én vendor-C) staan in `config/original_asm.txt`,
+  tellen niet mee in beide getallen en worden apart gerapporteerd.
+  - **Zwakker bewijs:** `_SsSetNrpnVabAttr15/17/18/19` zijn byte-identiek, en hun namen volgen alleen uit de
+    linkvolgorde. Dat staat zo gemarkeerd in `config/symbols.main.txt`.
+  - **Open:** de lib-bss is nog niet afgesplitst, want game- en lib-commons zijn verweven. De lib-data is per
+    library afgesplitst, niet per object.
+  - **Valse `D_`-symbolen:** `D_800C97D0`, `D_800C9FD0` en `D_800CA7D0` in de game-`.data` zijn offsetbases van
+    `rsin`/`rcos` (GEO_00/01) en geen spelsymbolen.
 - **Toegestane inline-asm-helpers (R18-uitzondering):** de GTE-macro's uit PsyQ's `inline_c.h`/`gtemac.h`
   (`gte_ldv0`, `gte_rtps`, `gte_stsxy`, …). Dat is origineel helpergebruik in verder-C-functies (±430
   COP2-instructies in `WILDARMS.EXE`). Zulke functies worden gelijst, maar tellen wel mee.
@@ -272,8 +286,7 @@ Klaar (2026-11-24):
 
 Open:
 1. ~~Tooling in C~~: klaar (`make diff`, `make rules`, `make progress`).
-2. **PsyQ-libs:** identificeren met signatures (PsyQ 4.0-`.LIB`'s, of een publieke signatureset), daarna het
-   lib-segment afsplitsen, de SDK-namen in `config/symbols.main.txt` zetten en de `ORIGINAL-ASM`-lijst vastleggen.
+2. ~~PsyQ-libs~~: klaar (PsyQ 3.7, 238 objecten afgesplitst, 507 functies ORIGINAL-ASM). Open: lib-bss.
 3. **Unitgrenzen** van de spelcode vinden en `10770.c` opsplitsen in units, elk met een gekoppelde `.rodata`- en
    `.data`-subsegment. Zonder dit kunnen lanes niet disjunct zijn, en kan rodata-gebruikende code niet matchen.
 4. **`SCUS_946.08`, `OPENING.EXE` en de overlays:** eigen configs en een eigen byte gate. De laadadressen van de
