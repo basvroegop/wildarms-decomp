@@ -19,7 +19,7 @@ extern s16 D_800D2D58;              /* entry count for D_800F7EE8 */
 extern u8  D_800F7EE8[];
 
 //
-// 10770.c
+// 13CAC.c
 //
 s32 func_800267E4( UnkStruct_800267E4 *rec );
 s32 func_8002F328( void );

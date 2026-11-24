@@ -1005,3 +1005,57 @@ _spu_getInTransfer = 0x800C7200; // type:func size:0x18
 
 // LIBSPU.LIB S_SCA.OBJ (PsyQ 3.7)
 SpuSetCommonAttr = 0x800C7218; // type:func size:0x394
+
+// ===== Game rodata migration (reports/units.md) =====
+// GCC 2.7.2 emits every string and const datum of a unit at parse time and every jump table when
+// the (deferred) function bodies are output, so a unit's .rodata is [strings/consts][jump tables].
+// Jump tables therefore migrate into their functions; everything else stays INCLUDE_RODATA.
+jtbl_80011A0C = 0x80011A0C; // size:0x84
+D_80011A90 = 0x80011A90; // size:0x4
+D_80011498 = 0x80011498; // force_not_migration:True
+D_800114AC = 0x800114AC; // force_not_migration:True
+D_800114E4 = 0x800114E4; // force_not_migration:True
+D_80011570 = 0x80011570; // force_not_migration:True
+D_8001169C = 0x8001169C; // force_not_migration:True
+D_800116A8 = 0x800116A8; // force_not_migration:True
+D_800118D8 = 0x800118D8; // force_not_migration:True
+D_800119F4 = 0x800119F4; // force_not_migration:True
+D_8001E50C = 0x8001E50C; // force_not_migration:True
+D_8001E518 = 0x8001E518; // force_not_migration:True
+D_8001E528 = 0x8001E528; // force_not_migration:True
+D_8001E538 = 0x8001E538; // force_not_migration:True
+D_8001E6C0 = 0x8001E6C0; // force_not_migration:True
+D_8001E6D0 = 0x8001E6D0; // force_not_migration:True
+D_8001E6F0 = 0x8001E6F0; // force_not_migration:True
+D_8001E720 = 0x8001E720; // force_not_migration:True
+D_8001E740 = 0x8001E740; // force_not_migration:True
+D_8001E754 = 0x8001E754; // force_not_migration:True
+D_8001E768 = 0x8001E768; // force_not_migration:True
+D_8001E788 = 0x8001E788; // force_not_migration:True
+D_8001E7D4 = 0x8001E7D4; // force_not_migration:True
+D_8001E7E0 = 0x8001E7E0; // force_not_migration:True
+D_8001E880 = 0x8001E880; // force_not_migration:True
+D_8001E894 = 0x8001E894; // force_not_migration:True
+D_8001E8A8 = 0x8001E8A8; // force_not_migration:True
+D_8001E8BC = 0x8001E8BC; // force_not_migration:True
+D_8001E8CC = 0x8001E8CC; // force_not_migration:True
+D_8001E8E8 = 0x8001E8E8; // force_not_migration:True
+D_8001E918 = 0x8001E918; // force_not_migration:True
+D_8001E930 = 0x8001E930; // force_not_migration:True
+D_8001E990 = 0x8001E990; // force_not_migration:True
+D_8001E9A0 = 0x8001E9A0; // force_not_migration:True
+D_8001EADC = 0x8001EADC; // force_not_migration:True
+D_8001EB00 = 0x8001EB00; // force_not_migration:True
+D_8001EB24 = 0x8001EB24; // force_not_migration:True
+D_8001EB30 = 0x8001EB30; // force_not_migration:True
+D_8001EB3C = 0x8001EB3C; // force_not_migration:True
+D_8001EC08 = 0x8001EC08; // force_not_migration:True
+D_8001ECCC = 0x8001ECCC; // force_not_migration:True
+D_8001ECEC = 0x8001ECEC; // force_not_migration:True
+D_8001EE28 = 0x8001EE28; // force_not_migration:True
+D_8001EE3C = 0x8001EE3C; // force_not_migration:True
+D_8001EF24 = 0x8001EF24; // force_not_migration:True
+D_8001EFC0 = 0x8001EFC0; // force_not_migration:True
+D_8001F0A8 = 0x8001F0A8; // force_not_migration:True
+D_8001F0F0 = 0x8001F0F0; // force_not_migration:True
+D_8001F0FC = 0x8001F0FC; // force_not_migration:True
