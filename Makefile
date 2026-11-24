@@ -5,15 +5,17 @@ CROSS   := mips-linux-gnu-
 AS      := $(CROSS)as
 LD      := $(CROSS)ld
 OBJCOPY := $(CROSS)objcopy
-CPP     := $(CROSS)cpp
+CPP     := cpp -P
 CC_VER  ?= 2.7.2
 CC1     := /opt/cc/$(CC_VER)/cc1
 MASPSX  := python3 /opt/maspsx/maspsx.py
 
 ASFLAGS := -EL -march=r3000 -mtune=r3000 -no-pad-sections -G0 -Iinclude
-# Compiler flags are an aanname until the trial matches settle them (AGENTS.md section 2).
-CFLAGS  := -O2 -G8 -quiet -funsigned-char -w
-CPPFLAGS := -Iinclude -Iinclude/psyq -Isrc -D_LANGUAGE_C -DUSE_INCLUDE_ASM -undef -nostdinc -lang-c
+# maspsx leaves the $gp choice to GNU as, so compiled C assembles with the real -G.
+ASFLAGS_C := -EL -march=r3000 -mtune=r3000 -no-pad-sections -G8 -Iinclude
+# GCC 2.7.2 -O2 -G8: settled by trial matches (AGENTS.md section 2).
+CFLAGS  := -O2 -G8 -quiet -w
+CPPFLAGS := -Iinclude -Iinclude/psyq -Isrc -D_LANGUAGE_C -DUSE_INCLUDE_ASM -undef -nostdinc -D__GNUC__=2 -Dmips -D__mips__
 MASPSX_FLAGS := --aspsx-version=2.79 --expand-div -G8
 
 MODULES := main
@@ -21,6 +23,7 @@ MODULES := main
 all: $(foreach m,$(MODULES),build/$(m).exe)
 
 split:
+	rm -rf asm
 	$(foreach m,$(MODULES),splat split config/$(m).yaml &&) true
 
 define MODULE_RULES
@@ -45,7 +48,7 @@ build/main/%.o: %.s
 
 build/main/%.o: %.c
 	@mkdir -p $(dir $@)
-	$(CPP) $(CPPFLAGS) $< | $(CC1) $(CFLAGS) | $(MASPSX) $(MASPSX_FLAGS) | $(AS) $(ASFLAGS) -o $@
+	$(CPP) $(CPPFLAGS) $< | $(CC1) $(CFLAGS) | $(MASPSX) $(MASPSX_FLAGS) | $(AS) $(ASFLAGS_C) -o $@
 
 build/main/%.o: %.bin
 	@mkdir -p $(dir $@)

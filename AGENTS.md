@@ -46,10 +46,18 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
   - libgte (matrix-stackmeldingen) en libspu.
 
   `sim:\AF.CD` wijst op SN Systems-tooling (PCsim).
-- **Compiler [aanname]:** `ccpsx` met **GCC 2.7.2** (PsyQ 3.6/4.0-generatie, past bij libs van eind 1996),
-  waarschijnlijk `-O2 -G8`, assembler `aspsx`. **Eerste taak:** bevestig dit met proefmatches van een stuk of tien
-  kleine leaf-functies tegen GCC 2.6.3, 2.7.2 en 2.8.1 (via maspsx, of decomp.me-presets PSYQ3.5 t/m 4.3), en ook
-  de `-G`-waarde. Leg de uitkomst hier vast.
+- **Compiler [geverifieerd 2026-11-24]:** **GCC 2.7.2** (decompals/old-gcc `gcc-2.7.2-psx`), `cc1 -O2 -G8`,
+  daarna maspsx (`--aspsx-version=2.79 --expand-div -G8`) en GNU as met `-G8`. Proefmatches van zeven functies:
+
+  | compiler | matches | waarop hij afvalt |
+  |---|---|---|
+  | 2.7.2 | 5/7 | alleen op de twee proeven die door mijn eigen declaraties nog niet klopten |
+  | 2.6.3 | 4/7 | `func_800267E4` |
+  | 2.8.1 | 1/7 | de wrappers en het 8-byte-frame van `func_8002F328` |
+
+  De aspsx-versie 2.79 werkt, maar is nog niet gediscrimineerd tegen naburige versies.
+- **`char` signedness [open]:** `-funsigned-char` staat uit tot een functie met een gewone `char` het laat zien
+  (`lb` of `lbu`). Gebruik tot die tijd expliciet `s8`/`u8`.
 - **gp-relatieve data [geverifieerd]:** `WILDARMS.EXE` heeft ±2300 gp-relatieve loads/stores. Kleine globals
   staan dus in `.sdata/.sbss`. Grootte en type van een `extern` bepalen of GCC via `$gp` adresseert (zie R2).
 - **Taal:** C (GNU C89). Er zijn geen aanwijzingen voor C++ (geen mangling of vtables), dus R13 is n.v.t.
@@ -66,8 +74,13 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
 
 ### Annotatie, parkeren en assembly
 
-- **Tooling [aanname, voorstel]:** splat voor het splitsen, `INCLUDE_ASM` voor functies die nog niet gedaan zijn,
-  objdiff of asm-differ als per-functiecheck, en een SHA-1-check van elke EXE/overlay als byte gate.
+- **Tooling [geverifieerd]:** splat 0.50.1 (`config/main.yaml`), alle tools in het image `wildarms-tools`
+  (`docker/Dockerfile`, aanroepen via `tools/dk`). De text-sectie is één C-bestand, `src/main/10770.c`, met per
+  functie een `INCLUDE_ASM`. Er draait een `maspsx_hack`-macro, rodata-migratie staat uit en `jlabel` is
+  globaal: de jump tables in `asm/main/data/800.rodata.s` verwijzen naar labels in de functies.
+- **Bekende beperking:** een functie met eigen rodata (strings, jump tables, float-constanten) kan pas als C worden
+  gematcht wanneer haar unit is afgesplitst met een gekoppelde `.rodata`-subsegment. Tot die tijd komen alleen
+  rodata-vrije functies in aanmerking.
 - **Parkeren:** een functie die nog niet klaar is, staat als `INCLUDE_ASM("asm/main/nonmatchings/<unit>", <func>)`.
   Een poging zonder match staat ernaast in `#ifdef NON_MATCHING`. Beide zijn uitgezonderd van R37, en geen van
   beide telt als matched (R18).
@@ -131,16 +144,18 @@ Quake III)** uit `style-defaults.md`, met twee afwijkingen:
 4. **Gedrag uit de recomp-runtime (§4):** telt alleen als ondersteunend bewijs voor een verzonnen naam, nooit
    als "origineel".
 
-### Commando's [nog in te vullen zodra de build bestaat]
+### Commando's
 
 | doel | commando |
 |---|---|
-| per-functiecheck | `objdiff` / `asm-differ` op één functie, tbd |
-| module- en nummergate | het voortgangsscript per segment (boot, opening, main, overlays), tbd |
-| byte gate | `sha1sum -c` op de herbouwde `SCUS_946.08`, `OPENING.EXE`, `WILDARMS.EXE` en de overlays |
-| rulechecker | `tools/check_rules.py` voor de [match]-rijen van de catalogus, tbd (open punt 5) |
+| toolchain bouwen (eenmalig) | `docker build -t wildarms-tools docker` |
+| asm en linkerscript regenereren | `tools/dk make split` (overschrijft geen bestaande `src/*.c`) |
+| bouwen | `tools/dk make -j12` |
+| byte gate | `tools/dk make -j12 check`: `sha1sum -c config/checksums.sha1`, met als uitvoer `build/main.exe: OK` |
+| per-functiecheck | tbd: C-tool die een functie uit `build/main.elf` vergelijkt met het origineel (open punt 2) |
+| rulechecker | tbd: C-tool voor de [match]-rijen (open punt 5) |
 
-Tot de byte gate bestaat, telt niets als matched.
+Alleen de succesregel van de byte gate telt. Een functie is pas matched als de gate OK is *en* de rules haalt.
 
 ### Rule-wijzigingen ten opzichte van de catalogus
 
@@ -235,11 +250,20 @@ handgeschreven spelcode. psxrecomp vertaalt de MIPS-code machinaal naar C op de 
 
 ## 6. Open punten, in volgorde
 
-1. Compilerversie en `-G`-waarde bevestigen met proefmatches (zie §2).
-2. Splat-configs per EXE. Daarna de laadadressen van de overlays vinden (via de `CdSearchFile`/`CdRead`-calls,
-   of via de recomp-runtime).
-3. PsyQ-libsignatures toepassen. Daarna het lib-segment afsplitsen en de `ORIGINAL-ASM`-lijst vastleggen.
-4. Sibling binaries verzamelen (JP SCPS-10028, PAL, demo's) en kijken of er symbolen of verschillen in zitten
-   die namen opleveren.
-5. Een rulechecker voor de [match]-rijen (R1, R2, R4, R17, R18), plus advieswaarschuwingen voor R7
-   (placeholders) en R33/R35.
+Klaar (2026-11-24):
+- **Compiler:** GCC 2.7.2 met `-G8` (§2).
+- **Hoofdprogramma:** de splat-config en de byte gate voor `WILDARMS.EXE`. De gate is OK, ook met twee C-functies.
+
+Open:
+1. **Tooling, in C (orchestrator-regel):**
+   - een per-functiediff, die de functie in `build/main.elf` vergelijkt met het retail-adres en
+     relocatievelden maskeert;
+   - de rulechecker voor de [match]-rijen (R1, R2, R4, R17, R18), plus advieswaarschuwingen voor R7, R33 en R35;
+   - een voortgangsrapport met beide getallen: matched onder de rules, en bytes matched.
+2. **PsyQ-libs:** identificeren met signatures (PsyQ 4.0-`.LIB`'s, of een publieke signatureset), daarna het
+   lib-segment afsplitsen, de SDK-namen in `config/symbols.main.txt` zetten en de `ORIGINAL-ASM`-lijst vastleggen.
+3. **Unitgrenzen** van de spelcode vinden en `10770.c` opsplitsen in units, elk met een gekoppelde `.rodata`- en
+   `.data`-subsegment. Zonder dit kunnen lanes niet disjunct zijn, en kan rodata-gebruikende code niet matchen.
+4. **`SCUS_946.08`, `OPENING.EXE` en de overlays:** eigen configs en een eigen byte gate. De laadadressen van de
+   overlays vind je via de `CdSearchFile`/`CdRead`-calls of de recomp-runtime.
+5. **Sibling binaries** (JP SCPS-10028, PAL, demo's) verzamelen en controleren op symbolen.

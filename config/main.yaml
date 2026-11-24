@@ -17,6 +17,8 @@ options:
   gp_value: 0x800D2540
   o_as_suffix: True
   use_legacy_include_asm: False
+  include_asm_macro_style: maspsx_hack
+  migrate_rodata_to_functions: False
   section_order: [".rodata", ".text", ".data", ".bss"]
   symbol_addrs_path: [config/symbols.main.txt]
   undefined_funcs_auto_path: build/main.undefined_funcs_auto.txt
@@ -39,7 +41,7 @@ segments:
     align: 4
     subsegments:
       - [0x800, rodata]
-      - [0x10770, asm]
+      - [0x10770, c]
       - [0xB698C, data]
       - { start: 0xC1DA8, type: bss, vram: 0x800D29C8 }
   - [0xC1DA8, bin, exe_padding]
