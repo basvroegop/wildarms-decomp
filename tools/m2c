@@ -1,0 +1,8 @@
+#!/bin/sh
+# First-draft C for one function: tools/m2c <unit> <function>   (e.g. tools/m2c 13CAC func_80026838)
+# Context: every project header, preprocessed. The draft must still be rewritten to pass decomp-code-rules.
+[ $# -eq 2 ] || { echo "usage: tools/m2c <unit> <function>" >&2; exit 2; }
+exec "$(dirname "$0")/dk" sh -c '
+mkdir -p build/m2c &&
+cat include/common.h include/main/*.h | cpp -P -Iinclude -D_LANGUAGE_C -DM2CTX -undef -nostdinc -D__GNUC__=2 -Dmips -D__mips__ - > build/m2c/ctx.c 2>/dev/null &&
+python3 /opt/m2c/m2c.py --target mipsel-gcc-c --context build/m2c/ctx.c "asm/main/nonmatchings/$1/$2.s"' sh "$1" "$2"

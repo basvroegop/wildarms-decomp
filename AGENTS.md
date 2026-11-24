@@ -180,6 +180,8 @@ modules en alle workers:
 | rulechecker | `tools/dk make rules` (alleen [match]: `build/tools/rulecheck -q`); exit 1 bij een [match]-finding |
 | voortgang | `tools/dk make progress`: matched onder de rules en bytes matched, per module en unit, plus `MATCH-PENDING` |
 | baseline | `reports/progress.txt`, bijgewerkt bij elke merge (orchestrator) |
+| eerste C-concept | `tools/m2c <unit> <func>` (m2c, gepind in het image). De uitvoer is een concept, nooit bron: herschrijf het tot het de rules haalt |
+| permuter | `/opt/permuter` in het image. Alleen voor een gediagnosticeerde register- of schedulingmuur (skill `permute`). Een resultaat is een aanwijzing, geen bron (R17) |
 
 Alleen de succesregel van de byte gate telt. Een functie is pas matched als de gate OK is *en* de rules haalt.
 

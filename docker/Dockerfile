@@ -13,4 +13,11 @@ RUN for v in 2.6.3 2.7.2 2.8.1; do \
         | tar xz -C /opt/cc/$v; done
 ARG MASPSX=4ffa8b5106
 RUN git clone -q https://github.com/mkst/maspsx /opt/maspsx && git -C /opt/maspsx checkout -q $MASPSX
+# m2c: first-draft decompiler for matching lanes (its output is a draft, never source: AGENTS.md).
+ARG M2C=c632946b8cfbe8fce442b522dba92dfa72f1f317
+RUN git clone -q https://github.com/matt-kempster/m2c /opt/m2c && git -C /opt/m2c checkout -q $M2C && \
+    /opt/venv/bin/pip install --no-cache-dir pycparser graphviz
+# decomp-permuter: for diagnosed register/schedule walls only (permute skill); results are clues, not source.
+ARG PERMUTER=860b6d95b5350c2677c89b0c195c7bf3bb6bad0b
+RUN git clone -q https://github.com/simonlindholm/decomp-permuter /opt/permuter && git -C /opt/permuter checkout -q $PERMUTER
 WORKDIR /work
