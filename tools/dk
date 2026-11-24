@@ -1,3 +1,8 @@
 #!/bin/sh
-# Run a command inside the toolchain container with the repo mounted at /work.
-cd "$(dirname "$0")/.." && exec docker run --rm -i -u "$(id -u):$(id -g)" -v "$PWD:/work" wildarms-tools "$@"
+# Run a command inside the toolchain container with this checkout mounted at /work.
+# The retail files (extracted/, never committed) come from the main checkout, so worktrees work too.
+cd "$(dirname "$0")/.." || exit 1
+main="$(cd "$(git rev-parse --git-common-dir)/.." && pwd)"
+ext="${WILDARMS_EXTRACTED:-$main/extracted}"
+[ -d extracted ] || mkdir extracted
+exec docker run --rm -i -u "$(id -u):$(id -g)" -v "$PWD:/work" -v "$ext:/work/extracted:ro" wildarms-tools "$@"

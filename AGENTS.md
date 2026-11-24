@@ -95,8 +95,9 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
 
 ### Naamgeving
 
-Er is geen overgebleven Media.Vision-bron en er zijn geen symbolen. We starten daarom met **Tabel 1 (C-stijl,
-Quake III)** uit `style-defaults.md`, met twee afwijkingen:
+Er is geen overgebleven Media.Vision-bron en er zijn geen symbolen. **Besluit van de gebruiker (2026-11-24):** we
+gebruiken **Tabel 1 (C-stijl, Quake III)** uit `style-defaults.md`, met twee afwijkingen. Dat geldt voor alle
+modules en alle workers:
 
 | entiteit | stijl | voorbeeld |
 |---|---|---|
