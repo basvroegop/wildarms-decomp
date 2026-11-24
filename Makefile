@@ -58,7 +58,32 @@ build/main/%.o: %.bin
 check: all
 	sha1sum -c config/checksums.sha1
 
+# Campaign tools, in C, built with the container's gcc (sources in tools/src/).
+#   make diff F=<function> [V=1]   per-function byte check against the retail EXE (V=1: listing)
+#   make diff                      the same for every function defined in C under src/
+#   make rules                     code-rules checker over src/**/*.c and include/**/*.h
+#   make progress                  matched under the rules / bytes matched, per module and unit
+HOSTCC     := gcc
+HOSTCFLAGS := -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare
+TOOL_MAINS := fdiff rulecheck progress
+TOOL_LIB   := $(filter-out $(TOOL_MAINS:%=tools/src/%.c),$(wildcard tools/src/*.c))
+
+build/tools/%: tools/src/%.c $(TOOL_LIB) tools/src/common.h
+	@mkdir -p $(dir $@)
+	$(HOSTCC) $(HOSTCFLAGS) -o $@ $< $(TOOL_LIB)
+
+tools: $(TOOL_MAINS:%=build/tools/%)
+
+diff: all build/tools/fdiff
+	@build/tools/fdiff $(if $(V),-v) $(F)
+
+rules: build/tools/rulecheck
+	@build/tools/rulecheck
+
+progress: all build/tools/progress
+	@build/tools/progress $(foreach m,$(MODULES),-m $(m))
+
 clean:
 	rm -rf build/*/ build/*.elf build/*.exe build/*.map
 
-.PHONY: all split check clean
+.PHONY: all split check clean tools diff rules progress
