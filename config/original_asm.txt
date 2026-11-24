@@ -120,6 +120,7 @@ StartCARD2
 # LIBCARD.LIB A76.OBJ: BIOS call stub
 StopCARD2
 # LIBCARD.LIB PATCH.OBJ: BIOS patch blob: copied code, self-address tables
+func_800B2010
 _patch_card
 _patch_card2
 # LIBCARD.LIB END.OBJ: saves $ra in a global, jalr to the B0 table

@@ -235,6 +235,8 @@ StartCARD2 = 0x800B1FF0; // type:func size:0x10
 StopCARD2 = 0x800B2000; // type:func size:0x10
 
 // LIBCARD.LIB PATCH.OBJ (PsyQ 3.7)
+// Unnamed in the object: the start of the patch code that _patch_card copies into the BIOS.
+func_800B2010 = 0x800B2010; // type:func size:0x58
 _patch_card = 0x800B2068; // type:func size:0xB8
 _patch_card2 = 0x800B2120; // type:func size:0x90
 
