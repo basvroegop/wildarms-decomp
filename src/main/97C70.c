@@ -37,6 +37,8 @@ INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AB9D0);
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800ABA18);
 
+INCLUDE_RODATA("asm/main/nonmatchings/97C70", D_8001F0F0);
+
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800ABA94);
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AC0B8);
@@ -74,5 +76,3 @@ INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AE92C);
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AE974);
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AEC44);
-
-INCLUDE_RODATA("asm/main/nonmatchings/97C70", D_8001F0F0);

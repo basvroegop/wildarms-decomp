@@ -87,7 +87,15 @@ INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007AFBC);
 
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007B000);
 
+INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E880);
+
+INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E894);
+
+INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E8A8);
+
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007B138);
+
+INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E8BC);
 
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007B400);
 
@@ -121,6 +129,8 @@ INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007BFCC);
 
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007C06C);
 
+INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E8CC);
+
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007C0F0);
 
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007C188);
@@ -131,7 +141,13 @@ INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007C504);
 
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007C55C);
 
+INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E8E8);
+
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007C624);
+
+INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E918);
+
+INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E930);
 
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007C8B0);
 
@@ -140,22 +156,6 @@ INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007CAB8);
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007CBD8);
 
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007CD08);
-
-INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E880);
-
-INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E894);
-
-INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E8A8);
-
-INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E8BC);
-
-INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E8CC);
-
-INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E8E8);
-
-INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E918);
-
-INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E930);
 
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007CF18);
 

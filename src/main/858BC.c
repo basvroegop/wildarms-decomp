@@ -5,9 +5,9 @@
 
 INCLUDE_ASM("asm/main/nonmatchings/858BC", func_800964DC);
 
-INCLUDE_RODATA("asm/main/nonmatchings/858BC", D_8001EF24);
-
 INCLUDE_ASM("asm/main/nonmatchings/858BC", func_80096504);
+
+INCLUDE_RODATA("asm/main/nonmatchings/858BC", D_8001EF24);
 
 INCLUDE_ASM("asm/main/nonmatchings/858BC", func_8009693C);
 

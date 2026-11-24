@@ -3,7 +3,11 @@
 #include "common.h"
 #include "main/main.h"
 
+INCLUDE_RODATA("asm/main/nonmatchings/62670", D_8001E7D4);
+
 INCLUDE_ASM("asm/main/nonmatchings/62670", func_80073290);
+
+INCLUDE_RODATA("asm/main/nonmatchings/62670", D_8001E7E0);
 
 INCLUDE_ASM("asm/main/nonmatchings/62670", func_800735B4);
 
@@ -18,10 +22,6 @@ INCLUDE_ASM("asm/main/nonmatchings/62670", func_80073ED4);
 INCLUDE_ASM("asm/main/nonmatchings/62670", func_80073FB4);
 
 INCLUDE_ASM("asm/main/nonmatchings/62670", func_80074178);
-
-INCLUDE_RODATA("asm/main/nonmatchings/62670", D_8001E7D4);
-
-INCLUDE_RODATA("asm/main/nonmatchings/62670", D_8001E7E0);
 
 INCLUDE_ASM("asm/main/nonmatchings/62670", func_80074360);
 

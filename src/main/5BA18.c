@@ -47,6 +47,12 @@ INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006D290);
 
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006D32C);
 
+INCLUDE_RODATA("asm/main/nonmatchings/5BA18", D_8001E6C0);
+
+INCLUDE_RODATA("asm/main/nonmatchings/5BA18", D_8001E6D0);
+
+INCLUDE_RODATA("asm/main/nonmatchings/5BA18", D_8001E6F0);
+
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006D420);
 
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006D714);
@@ -81,6 +87,8 @@ INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006DEA4);
 
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006DEFC);
 
+INCLUDE_RODATA("asm/main/nonmatchings/5BA18", D_8001E720);
+
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006DF14);
 
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006E06C);
@@ -92,6 +100,8 @@ INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006E36C);
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006E3D0);
 
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006E4D8);
+
+INCLUDE_RODATA("asm/main/nonmatchings/5BA18", D_8001E740);
 
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006E84C);
 
@@ -126,6 +136,8 @@ INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006F900);
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006FC2C);
 
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006FF60);
+
+INCLUDE_RODATA("asm/main/nonmatchings/5BA18", D_8001E754);
 
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006FFB4);
 
@@ -211,7 +223,11 @@ INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_80071AF4);
 
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_80071B00);
 
+INCLUDE_RODATA("asm/main/nonmatchings/5BA18", D_8001E768);
+
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_80071B0C);
+
+INCLUDE_RODATA("asm/main/nonmatchings/5BA18", D_8001E788);
 
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_80071B7C);
 
@@ -230,22 +246,6 @@ INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_80071E14);
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_80071EAC);
 
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_80072048);
-
-INCLUDE_RODATA("asm/main/nonmatchings/5BA18", D_8001E6C0);
-
-INCLUDE_RODATA("asm/main/nonmatchings/5BA18", D_8001E6D0);
-
-INCLUDE_RODATA("asm/main/nonmatchings/5BA18", D_8001E6F0);
-
-INCLUDE_RODATA("asm/main/nonmatchings/5BA18", D_8001E720);
-
-INCLUDE_RODATA("asm/main/nonmatchings/5BA18", D_8001E740);
-
-INCLUDE_RODATA("asm/main/nonmatchings/5BA18", D_8001E754);
-
-INCLUDE_RODATA("asm/main/nonmatchings/5BA18", D_8001E768);
-
-INCLUDE_RODATA("asm/main/nonmatchings/5BA18", D_8001E788);
 
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_800721F0);
 
