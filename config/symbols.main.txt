@@ -1,10 +1,1005 @@
-// PsyQ crt0 (SDK names): see AGENTS.md section 2.
-__SN_ENTRY_POINT = 0x800B065C; // type:func
-InitHeap = 0x800B0E3C; // type:func
+// Game entry point, called by PsyQ crt0 (__SN_ENTRY_POINT).
 main = 0x80021D48; // type:func
 
-// Data words inside .text (PsyQ library area); kept as fixed 8-byte symbols so every
-// split emits them, whatever src/main/10770.c already defines.
-func_800B62B8 = 0x800B62B8; // type:func size:0x8
-func_800B97C4 = 0x800B97C4; // type:func size:0x8
-func_800BBDFC = 0x800BBDFC; // type:func size:0x8
+// ===== PsyQ runtime libraries (text 0x800B0654-0x800C75AC) =====
+// Identified with the public signature set github.com/lab313ru/psx_psyq_signatures (one JSON per
+// .LIB/.OBJ, relocated fields masked). Every object below matches its PsyQ 3.7 signature byte for
+// byte, except:
+// - MOUSE.OBJ, a standalone object that only the 3.0 set carries a signature for;
+// - LIBGTE MSC00, LIBC A63 and LIBAPI C114, which start with an 8-byte library header word
+//   (`50 73 <lib> 0C <ver> 37 00`): its first three bytes differ from the 3.7 set, the code
+//   after it matches exactly. The same header words start the libcard, libgpu, libcd, libetc,
+//   libsnd and libspu blocks in .data (config/main.yaml).
+// Names, objects and libraries are the SDK's own. Statics that share a name with another
+// function (memcpy, memset, memclr) are local symbols in their own object file.
+// The objects are split one per file in config/main.yaml (asm/main/psyq/<lib>/<obj>.s).
+
+// Library header words (data inside .text); no symbol in the objects.
+D_800B62B8 = 0x800B62B8; // type:u32 size:0x8
+D_800B97C4 = 0x800B97C4; // type:u32 size:0x8
+D_800BBDFC = 0x800BBDFC; // type:u32 size:0x8
+
+// 2MBYTE.OBJ (PsyQ 3.7): crt0; stup0-stup2 are labels inside __SN_ENTRY_POINT (stup2 is the entry)
+__main = 0x800B0654; // type:func size:0x8
+__SN_ENTRY_POINT = 0x800B065C; // type:func size:0xBC
+stup1 = 0x800B0680; // type:label
+stup0 = 0x800B06FC; // type:label
+
+// MOUSE.OBJ (standalone object; signature from the PsyQ 3.0 set)
+PadInit = 0x800B0718; // type:func size:0xC4
+PadStatus = 0x800B07DC; // type:func size:0x74
+PadRead = 0x800B0850; // type:func size:0xF4
+PadStop = 0x800B0944; // type:func size:0x20
+PadVersion = 0x800B0964; // type:func size:0x10
+MouseState = 0x800B0974; // type:func size:0x78
+MouseInit = 0x800B09EC; // type:func size:0x70
+InitMouse = 0x800B0A5C; // type:func size:0xA8
+RangeMouse = 0x800B0B04; // type:func size:0x78
+SenseMouse = 0x800B0B7C; // type:func size:0x18
+SetMouse = 0x800B0B94; // type:func size:0x5C
+MouseRead = 0x800B0BF0; // type:func size:0x144
+_Mouse = 0x800B0D34; // type:func size:0x108
+
+// LIBAPI.LIB C57.OBJ (PsyQ 3.7)
+InitHeap = 0x800B0E3C; // type:func size:0x10
+
+// LIBAPI.LIB C67.OBJ (PsyQ 3.7)
+Exec = 0x800B0E4C; // type:func size:0x10
+
+// LIBAPI.LIB C81.OBJ (PsyQ 3.7)
+LoadExec = 0x800B0E5C; // type:func size:0x10
+
+// LIBAPI.LIB C112.OBJ (PsyQ 3.7): also in LIBCARD.LIB; neighbours are LIBAPI stubs
+_bu_init = 0x800B0E6C; // type:func size:0x10
+
+// LIBAPI.LIB C113.OBJ (PsyQ 3.7)
+_96_init = 0x800B0E7C; // type:func size:0x10
+
+// LIBAPI.LIB A08.OBJ (PsyQ 3.7)
+OpenEvent = 0x800B0E8C; // type:func size:0x10
+
+// LIBAPI.LIB A09.OBJ (PsyQ 3.7)
+CloseEvent = 0x800B0E9C; // type:func size:0x10
+
+// LIBAPI.LIB A11.OBJ (PsyQ 3.7)
+TestEvent = 0x800B0EAC; // type:func size:0x10
+
+// LIBAPI.LIB A12.OBJ (PsyQ 3.7)
+EnableEvent = 0x800B0EBC; // type:func size:0x10
+
+// LIBAPI.LIB A13.OBJ (PsyQ 3.7)
+DisableEvent = 0x800B0ECC; // type:func size:0x10
+
+// LIBAPI.LIB A32.OBJ (PsyQ 3.7)
+UnDeliverEvent = 0x800B0EDC; // type:func size:0x10
+
+// LIBAPI.LIB A36.OBJ (PsyQ 3.7)
+EnterCriticalSection = 0x800B0EEC; // type:func size:0x10
+
+// LIBAPI.LIB A37.OBJ (PsyQ 3.7)
+ExitCriticalSection = 0x800B0EFC; // type:func size:0x10
+
+// LIBAPI.LIB A39.OBJ (PsyQ 3.7)
+SetSp = 0x800B0F0C; // type:func size:0x10
+
+// LIBAPI.LIB A50.OBJ (PsyQ 3.7)
+open = 0x800B0F1C; // type:func size:0x10
+
+// LIBAPI.LIB A51.OBJ (PsyQ 3.7)
+lseek = 0x800B0F2C; // type:func size:0x10
+
+// LIBAPI.LIB A52.OBJ (PsyQ 3.7)
+read = 0x800B0F3C; // type:func size:0x10
+
+// LIBAPI.LIB A53.OBJ (PsyQ 3.7)
+write = 0x800B0F4C; // type:func size:0x10
+
+// LIBAPI.LIB A54.OBJ (PsyQ 3.7)
+close = 0x800B0F5C; // type:func size:0x10
+
+// LIBAPI.LIB A65.OBJ (PsyQ 3.7)
+format = 0x800B0F6C; // type:func size:0x10
+
+// LIBAPI.LIB A66.OBJ (PsyQ 3.7)
+firstfile = 0x800B0F7C; // type:func size:0x10
+
+// LIBAPI.LIB A67.OBJ (PsyQ 3.7)
+nextfile = 0x800B0F8C; // type:func size:0x10
+
+// LIBAPI.LIB A68.OBJ (PsyQ 3.7)
+rename = 0x800B0F9C; // type:func size:0x10
+
+// LIBAPI.LIB A69.OBJ (PsyQ 3.7)
+erase = 0x800B0FAC; // type:func size:0x10
+
+// LIBAPI.LIB A70.OBJ (PsyQ 3.7)
+undelete = 0x800B0FBC; // type:func size:0x10
+
+// LIBAPI.LIB A81.OBJ (PsyQ 3.7)
+Krom2RawAdd = 0x800B0FCC; // type:func size:0x10
+
+// LIBAPI.LIB A91.OBJ (PsyQ 3.7)
+ChangeClearPAD = 0x800B0FDC; // type:func size:0x10
+
+// LIBAPI.LIB COUNTER.OBJ (PsyQ 3.7)
+SetRCnt = 0x800B0FEC; // type:func size:0x9C
+GetRCnt = 0x800B1088; // type:func size:0x38
+StartRCnt = 0x800B10C0; // type:func size:0x34
+StopRCnt = 0x800B10F4; // type:func size:0x38
+ResetRCnt = 0x800B112C; // type:func size:0x38
+
+// LIBAPI.LIB PAD.OBJ (PsyQ 3.7)
+SetInitPadFlag = 0x800B1164; // type:func size:0x10
+ReadInitPadFlag = 0x800B1174; // type:func size:0x10
+PAD_init = 0x800B1184; // type:func size:0x8C
+InitPAD = 0x800B1210; // type:func size:0x8C
+StartPAD = 0x800B129C; // type:func size:0x30
+StopPAD = 0x800B12CC; // type:func size:0x30
+SetPatchPad = 0x800B12FC; // type:func size:0x80
+RemovePatchPad = 0x800B137C; // type:func size:0x38
+_Pad1 = 0x800B13B4; // type:func size:0x68
+_IsVSync = 0x800B141C; // type:func size:0x40
+
+// LIBAPI.LIB A18.OBJ (PsyQ 3.7)
+InitPAD2 = 0x800B145C; // type:func size:0x10
+
+// LIBAPI.LIB A19.OBJ (PsyQ 3.7)
+StartPAD2 = 0x800B146C; // type:func size:0x10
+
+// LIBAPI.LIB A20.OBJ (PsyQ 3.7)
+StopPAD2 = 0x800B147C; // type:func size:0x10
+
+// LIBAPI.LIB A21.OBJ (PsyQ 3.7)
+PAD_init2 = 0x800B148C; // type:func size:0x10
+
+// LIBAPI.LIB L02.OBJ (PsyQ 3.7)
+SysEnqIntRP = 0x800B149C; // type:func size:0x10
+
+// LIBAPI.LIB L03.OBJ (PsyQ 3.7)
+SysDeqIntRP = 0x800B14AC; // type:func size:0x10
+
+// LIBAPI.LIB PATCH.OBJ (PsyQ 3.7)
+EnablePAD = 0x800B14BC; // type:func size:0x14
+DesablePAD = 0x800B14D0; // type:func size:0x14
+_patch_pad = 0x800B14E4; // type:func size:0x68
+
+// LIBAPI.LIB C68.OBJ (PsyQ 3.7)
+FlushCache = 0x800B154C; // type:func size:0x10
+
+// LIBC.LIB C19.OBJ (PsyQ 3.7)
+setjmp = 0x800B155C; // type:func size:0x10
+
+// LIBC.LIB C20.OBJ (PsyQ 3.7)
+longjmp = 0x800B156C; // type:func size:0x10
+
+// LIBC.LIB C21.OBJ (PsyQ 3.7)
+strcat = 0x800B157C; // type:func size:0x10
+
+// LIBC.LIB C25.OBJ (PsyQ 3.7)
+strcpy = 0x800B158C; // type:func size:0x10
+
+// LIBC.LIB C26.OBJ (PsyQ 3.7)
+strncpy = 0x800B159C; // type:func size:0x10
+
+// LIBC.LIB C27.OBJ (PsyQ 3.7)
+strlen = 0x800B15AC; // type:func size:0x10
+
+// LIBC.LIB C40.OBJ (PsyQ 3.7)
+bzero = 0x800B15BC; // type:func size:0x10
+
+// LIBC.LIB C42.OBJ (PsyQ 3.7)
+memcpy = 0x800B15CC; // type:func size:0x10 allow_duplicated:True
+
+// LIBC.LIB C43.OBJ (PsyQ 3.7)
+memset = 0x800B15DC; // type:func size:0x10 allow_duplicated:True
+
+// LIBC.LIB C47.OBJ (PsyQ 3.7)
+rand = 0x800B15EC; // type:func size:0x10
+
+// LIBC.LIB C63.OBJ (PsyQ 3.7)
+printf = 0x800B15FC; // type:func size:0x10
+
+// LIBC.LIB SPRINTF.OBJ (PsyQ 3.7): also in LIBC2.LIB; neighbours are LIBC stubs
+sprintf = 0x800B160C; // type:func size:0x85C
+
+// LIBC.LIB C46.OBJ (PsyQ 3.7)
+memchr = 0x800B1E68; // type:func size:0x10
+
+// LIBC.LIB MEMMOVE.OBJ (PsyQ 3.7): also in LIBC2.LIB; neighbours are LIBC stubs
+memmove = 0x800B1E78; // type:func size:0x6C
+
+// LIBCARD.LIB C171.OBJ (PsyQ 3.7)
+_card_info = 0x800B1EE4; // type:func size:0x10
+
+// LIBCARD.LIB C172.OBJ (PsyQ 3.7)
+_card_load = 0x800B1EF4; // type:func size:0x10
+
+// LIBCARD.LIB A78.OBJ (PsyQ 3.7)
+_card_write = 0x800B1F04; // type:func size:0x10
+
+// LIBCARD.LIB A80.OBJ (PsyQ 3.7)
+_new_card = 0x800B1F14; // type:func size:0x10
+
+// LIBCARD.LIB INIT.OBJ (PsyQ 3.7)
+InitCARD = 0x800B1F24; // type:func size:0x54
+StartCARD = 0x800B1F78; // type:func size:0x38
+StopCARD = 0x800B1FB0; // type:func size:0x30
+
+// LIBCARD.LIB A74.OBJ (PsyQ 3.7)
+InitCARD2 = 0x800B1FE0; // type:func size:0x10
+
+// LIBCARD.LIB A75.OBJ (PsyQ 3.7)
+StartCARD2 = 0x800B1FF0; // type:func size:0x10
+
+// LIBCARD.LIB A76.OBJ (PsyQ 3.7)
+StopCARD2 = 0x800B2000; // type:func size:0x10
+
+// LIBCARD.LIB PATCH.OBJ (PsyQ 3.7)
+_patch_card = 0x800B2068; // type:func size:0xB8
+_patch_card2 = 0x800B2120; // type:func size:0x90
+
+// LIBCARD.LIB END.OBJ (PsyQ 3.7)
+_ExitCard = 0x800B21B0; // type:func size:0x80
+
+// LIBGPU.LIB EXT.OBJ (PsyQ 3.7)
+LoadTPage = 0x800B2230; // type:func size:0xEC
+LoadClut = 0x800B231C; // type:func size:0x68
+LoadClut2 = 0x800B2384; // type:func size:0x68
+SetDefDrawEnv = 0x800B23EC; // type:func size:0xD0
+SetDefDispEnv = 0x800B24BC; // type:func size:0x3C
+
+// LIBGPU.LIB PRIM.OBJ (PsyQ 3.7)
+GetTPage = 0x800B24F8; // type:func size:0xD0
+GetClut = 0x800B25C8; // type:func size:0x18
+DumpTPage = 0x800B25E0; // type:func size:0xD0
+DumpClut = 0x800B26B0; // type:func size:0x40
+NextPrim = 0x800B26F0; // type:func size:0x1C
+IsEndPrim = 0x800B270C; // type:func size:0x1C
+AddPrim = 0x800B2728; // type:func size:0x3C
+AddPrims = 0x800B2764; // type:func size:0x3C
+CatPrim = 0x800B27A0; // type:func size:0x24
+TermPrim = 0x800B27C4; // type:func size:0x18
+SetSemiTrans = 0x800B27DC; // type:func size:0x28
+SetShadeTex = 0x800B2804; // type:func size:0x28
+SetPolyF3 = 0x800B282C; // type:func size:0x14
+SetPolyFT3 = 0x800B2840; // type:func size:0x14
+SetPolyG3 = 0x800B2854; // type:func size:0x14
+SetPolyGT3 = 0x800B2868; // type:func size:0x14
+SetPolyF4 = 0x800B287C; // type:func size:0x14
+SetPolyFT4 = 0x800B2890; // type:func size:0x14
+SetPolyG4 = 0x800B28A4; // type:func size:0x14
+SetPolyGT4 = 0x800B28B8; // type:func size:0x14
+SetSprt8 = 0x800B28CC; // type:func size:0x14
+SetSprt16 = 0x800B28E0; // type:func size:0x14
+SetSprt = 0x800B28F4; // type:func size:0x14
+SetTile1 = 0x800B2908; // type:func size:0x14
+SetTile8 = 0x800B291C; // type:func size:0x14
+SetTile16 = 0x800B2930; // type:func size:0x14
+SetTile = 0x800B2944; // type:func size:0x14
+SetLineF2 = 0x800B2958; // type:func size:0x14
+SetLineG2 = 0x800B296C; // type:func size:0x14
+SetLineF3 = 0x800B2980; // type:func size:0x20
+SetLineG3 = 0x800B29A0; // type:func size:0x20
+SetLineF4 = 0x800B29C0; // type:func size:0x20
+SetLineG4 = 0x800B29E0; // type:func size:0x20
+SetDrawTPage = 0x800B2A00; // type:func size:0xB4
+SetDrawMove = 0x800B2AB4; // type:func size:0x60
+SetDrawLoad = 0x800B2B14; // type:func size:0x6C
+MargePrim = 0x800B2B80; // type:func size:0x38
+DumpDrawEnv = 0x800B2BB8; // type:func size:0x180
+DumpDispEnv = 0x800B2D38; // type:func size:0xAC
+
+// LIBGPU.LIB SYS.OBJ (PsyQ 3.7)
+ResetGraph = 0x800B2DE4; // type:func size:0x184
+SetGraphReverse = 0x800B2F68; // type:func size:0x114
+SetGraphDebug = 0x800B307C; // type:func size:0x64
+SetGraphQueue = 0x800B30E0; // type:func size:0xAC
+GetGraphType = 0x800B318C; // type:func size:0x10
+GetGraphDebug = 0x800B319C; // type:func size:0x10
+DrawSyncCallback = 0x800B31AC; // type:func size:0x5C
+SetDispMask = 0x800B3208; // type:func size:0x9C
+DrawSync = 0x800B32A4; // type:func size:0x6C
+checkRECT = 0x800B3310; // type:func size:0x128
+ClearImage = 0x800B3438; // type:func size:0x94
+ClearImage2 = 0x800B34CC; // type:func size:0x9C
+LoadImage = 0x800B3568; // type:func size:0x64
+StoreImage = 0x800B35CC; // type:func size:0x64
+MoveImage = 0x800B3630; // type:func size:0xC4
+ClearOTag = 0x800B36F4; // type:func size:0xB8
+ClearOTagR = 0x800B37AC; // type:func size:0x98
+DrawPrim = 0x800B3844; // type:func size:0x60
+DrawOTag = 0x800B38A4; // type:func size:0x74
+PutDrawEnv = 0x800B3918; // type:func size:0x104
+DrawOTagEnv = 0x800B3A1C; // type:func size:0x11C
+GetDrawEnv = 0x800B3B38; // type:func size:0x38
+PutDispEnv = 0x800B3B70; // type:func size:0x4A8
+GetDispEnv = 0x800B4018; // type:func size:0x38
+GetODE = 0x800B4050; // type:func size:0x30
+SetTexWindow = 0x800B4080; // type:func size:0x3C
+SetDrawArea = 0x800B40BC; // type:func size:0x84
+SetDrawOffset = 0x800B4140; // type:func size:0x44
+SetPriority = 0x800B4184; // type:func size:0x2C
+SetDrawMode = 0x800B41B0; // type:func size:0x58
+SetDrawEnv = 0x800B4208; // type:func size:0x218
+SetDrawEnv2 = 0x800B4420; // type:func size:0x290
+get_mode = 0x800B46B0; // type:func size:0x58
+get_cs = 0x800B4708; // type:func size:0xCC
+get_ce = 0x800B47D4; // type:func size:0xCC
+get_ofs = 0x800B48A0; // type:func size:0x44
+get_tw = 0x800B48E4; // type:func size:0x84
+get_dx = 0x800B4968; // type:func size:0xB0
+_status = 0x800B4A18; // type:func size:0x18
+_otc = 0x800B4A30; // type:func size:0xE8
+_clr = 0x800B4B18; // type:func size:0x25C
+_dws = 0x800B4D74; // type:func size:0x23C
+_drs = 0x800B4FB0; // type:func size:0x284
+_ctl = 0x800B5234; // type:func size:0x28
+_getctl = 0x800B525C; // type:func size:0x14
+_cwb = 0x800B5270; // type:func size:0x50
+_cwc = 0x800B52C0; // type:func size:0x4C
+_param = 0x800B530C; // type:func size:0x30
+_addque = 0x800B533C; // type:func size:0x24
+_addque2 = 0x800B5360; // type:func size:0x2E0
+_exeque = 0x800B5640; // type:func size:0x2EC
+_reset = 0x800B592C; // type:func size:0x15C
+_sync = 0x800B5A88; // type:func size:0x148
+set_alarm = 0x800B5BD0; // type:func size:0x34
+get_alarm = 0x800B5C04; // type:func size:0x16C
+_version = 0x800B5D70; // type:func size:0xDC
+memset = 0x800B5E4C; // type:func size:0x2C allow_duplicated:True visibility:local use_non_matching_label:False
+
+// LIBAPI.LIB C73.OBJ (PsyQ 3.7)
+GPU_cw = 0x800B5E78; // type:func size:0x10
+
+// LIBGTE.LIB GEO_00.OBJ (PsyQ 3.7)
+rsin = 0x800B5E88; // type:func size:0x3C
+sin_1 = 0x800B5EC4; // type:func size:0x90
+
+// LIBGTE.LIB GEO_01.OBJ (PsyQ 3.7)
+rcos = 0x800B5F54; // type:func size:0xA0
+
+// LIBGTE.LIB COR_05.OBJ (PsyQ 3.7)
+csqrt_1 = 0x800B5FF4; // type:func size:0x154
+csqrt = 0x800B6148; // type:func size:0x9C
+
+// LIBGTE.LIB COR_06.OBJ (PsyQ 3.7)
+catan = 0x800B61E4; // type:func size:0xD4
+
+// LIBGTE.LIB MSC00.OBJ (PsyQ 3.7): starts with an 8-byte object header word (func_800B62B8)
+InitGeom = 0x800B62C0; // type:func size:0x88
+
+// LIBGTE.LIB MSC01.OBJ (PsyQ 3.7)
+SquareRoot0 = 0x800B6348; // type:func size:0x90
+
+// LIBGTE.LIB MSC02.OBJ (PsyQ 3.7)
+InvSquareRoot = 0x800B63D8; // type:func size:0x8C
+VectorNormalS = 0x800B6464; // type:func size:0x14
+VectorNormal = 0x800B6478; // type:func size:0x2C
+VectorNormalSS = 0x800B64A4; // type:func size:0x30
+// Unnamed in the object (no symbol); called by VectorNormal, VectorNormalSS and MatrixNormal.
+func_800B64D4 = 0x800B64D4; // type:func size:0xBC
+MatrixNormal = 0x800B6590; // type:func size:0xE8
+
+// LIBGTE.LIB MTX_000.OBJ (PsyQ 3.7)
+MulMatrix0 = 0x800B6678; // type:func size:0x110
+
+// LIBGTE.LIB MTX_003.OBJ (PsyQ 3.7)
+CompMatrix = 0x800B6788; // type:func size:0x160
+
+// LIBGTE.LIB MTX_005.OBJ (PsyQ 3.7)
+ApplyRotMatrix = 0x800B68E8; // type:func size:0x30
+
+// LIBGTE.LIB MTX_006.OBJ (PsyQ 3.7)
+PushMatrix = 0x800B6918; // type:func size:0xA0
+PopMatrix = 0x800B69B8; // type:func size:0xA0
+
+// LIBGTE.LIB MTX_03.OBJ (PsyQ 3.7)
+MulMatrix = 0x800B6A58; // type:func size:0x110
+
+// LIBGTE.LIB MTX_04.OBJ (PsyQ 3.7)
+MulMatrix2 = 0x800B6B68; // type:func size:0x110
+
+// LIBGTE.LIB MTX_07.OBJ (PsyQ 3.7)
+TransMatrix = 0x800B6C78; // type:func size:0x30
+
+// LIBGTE.LIB MTX_08.OBJ (PsyQ 3.7)
+ScaleMatrix = 0x800B6CA8; // type:func size:0x130
+
+// LIBGTE.LIB MTX_09.OBJ (PsyQ 3.7)
+SetRotMatrix = 0x800B6DD8; // type:func size:0x30
+
+// LIBGTE.LIB MTX_10.OBJ (PsyQ 3.7)
+SetLightMatrix = 0x800B6E08; // type:func size:0x30
+
+// LIBGTE.LIB MTX_11.OBJ (PsyQ 3.7)
+SetColorMatrix = 0x800B6E38; // type:func size:0x30
+
+// LIBGTE.LIB MTX_12.OBJ (PsyQ 3.7)
+SetTransMatrix = 0x800B6E68; // type:func size:0x20
+
+// LIBGTE.LIB REG10.OBJ (PsyQ 3.7)
+SetBackColor = 0x800B6E88; // type:func size:0x20
+
+// LIBGTE.LIB REG12.OBJ (PsyQ 3.7)
+SetGeomOffset = 0x800B6EA8; // type:func size:0x20
+
+// LIBGTE.LIB REG13.OBJ (PsyQ 3.7)
+SetGeomScreen = 0x800B6EC8; // type:func size:0x10
+
+// LIBGTE.LIB SMP_00.OBJ (PsyQ 3.7)
+LightColor = 0x800B6ED8; // type:func size:0x28
+DpqColorLight = 0x800B6F00; // type:func size:0x28
+DpqColor3 = 0x800B6F28; // type:func size:0x3C
+Intpl = 0x800B6F64; // type:func size:0x24
+Square12 = 0x800B6F88; // type:func size:0x28
+Square0 = 0x800B6FB0; // type:func size:0x28
+AverageZ3 = 0x800B6FD8; // type:func size:0x20
+AverageZ4 = 0x800B6FF8; // type:func size:0x24
+OuterProduct12 = 0x800B701C; // type:func size:0x58
+OuterProduct0 = 0x800B7074; // type:func size:0x58
+Lzc = 0x800B70CC; // type:func size:0x1C
+
+// LIBGTE.LIB SMP_02.OBJ (PsyQ 3.7)
+RotTransPers = 0x800B70E8; // type:func size:0x30
+
+// LIBGTE.LIB FGO_01.OBJ (PsyQ 3.7)
+RotMatrix = 0x800B7118; // type:func size:0x290
+
+// LIBGTE.LIB FGO_02.OBJ (PsyQ 3.7)
+RotMatrixYXZ = 0x800B73A8; // type:func size:0x290
+
+// LIBGTE.LIB RATAN.OBJ (PsyQ 3.7)
+ratan2 = 0x800B7638; // type:func size:0x180
+
+// LIBGTE.LIB PATCHGTE.OBJ (PsyQ 3.7)
+_patch_gte = 0x800B77B8; // type:func size:0xA0
+
+// LIBCD.LIB EVENT.OBJ (PsyQ 3.7)
+CdInit = 0x800B7858; // type:func size:0x90
+def_cbsync = 0x800B78E8; // type:func size:0x28
+def_cbready = 0x800B7910; // type:func size:0x28
+def_cbread = 0x800B7938; // type:func size:0x28
+
+// LIBAPI.LIB A07.OBJ (PsyQ 3.7)
+DeliverEvent = 0x800B7960; // type:func size:0x10
+
+// LIBCD.LIB SYS.OBJ (PsyQ 3.7)
+CdStatus = 0x800B7970; // type:func size:0x10
+CdMode = 0x800B7980; // type:func size:0x10
+CdLastCom = 0x800B7990; // type:func size:0x10
+CdLastPos = 0x800B79A0; // type:func size:0x10
+CdReset = 0x800B79B0; // type:func size:0x6C
+CdFlush = 0x800B7A1C; // type:func size:0x20
+CdSetDebug = 0x800B7A3C; // type:func size:0x18
+CdComstr = 0x800B7A54; // type:func size:0x34
+CdIntstr = 0x800B7A88; // type:func size:0x34
+CdSync = 0x800B7ABC; // type:func size:0x20
+CdReady = 0x800B7ADC; // type:func size:0x20
+CdSyncCallback = 0x800B7AFC; // type:func size:0x18
+CdReadyCallback = 0x800B7B14; // type:func size:0x18
+CdControl = 0x800B7B2C; // type:func size:0x138
+CdControlF = 0x800B7C64; // type:func size:0x12C
+CdControlB = 0x800B7D90; // type:func size:0x144
+CdMix = 0x800B7ED4; // type:func size:0x20
+CdGetSector = 0x800B7EF4; // type:func size:0x20
+CdDataCallback = 0x800B7F14; // type:func size:0x24
+CdDataSync = 0x800B7F38; // type:func size:0x20
+CdIntToPos = 0x800B7F58; // type:func size:0x104
+CdPosToInt = 0x800B805C; // type:func size:0x80
+
+// LIBCD.LIB BIOS.OBJ (PsyQ 3.7)
+getintr = 0x800B80DC; // type:func size:0x588
+CD_sync = 0x800B8664; // type:func size:0x280
+CD_ready = 0x800B88E4; // type:func size:0x2CC
+CD_cw = 0x800B8BB0; // type:func size:0x41C
+CD_vol = 0x800B8FCC; // type:func size:0x88
+CD_flush = 0x800B9054; // type:func size:0xE0
+CD_initvol = 0x800B9134; // type:func size:0xF4
+CD_initintr = 0x800B9228; // type:func size:0x50
+CD_init = 0x800B9278; // type:func size:0x1EC
+CD_datasync = 0x800B9464; // type:func size:0x16C
+CD_getsector = 0x800B95D0; // type:func size:0x100
+CD_set_test_parmnum = 0x800B96D0; // type:func size:0x10
+callback = 0x800B96E0; // type:func size:0xE4
+
+// LIBC.LIB A63.OBJ (PsyQ 3.7): starts with an 8-byte object header word (func_800B97C4)
+puts = 0x800B97CC; // type:func size:0x18
+
+// LIBCD.LIB ISO9660.OBJ (PsyQ 3.7)
+CdSearchFile = 0x800B97E4; // type:func size:0x2CC
+_cmp = 0x800B9AB0; // type:func size:0x20
+CD_newmedia = 0x800B9AD0; // type:func size:0x2E0
+CD_searchdir = 0x800B9DB0; // type:func size:0xA8
+CD_cachefile = 0x800B9E58; // type:func size:0x2AC
+cd_read = 0x800BA104; // type:func size:0x6C
+memcpy = 0x800BA170; // type:func size:0x34 allow_duplicated:True visibility:local use_non_matching_label:False
+
+// LIBC.LIB C23.OBJ (PsyQ 3.7)
+strcmp = 0x800BA1A4; // type:func size:0x10
+
+// LIBC.LIB C24.OBJ (PsyQ 3.7)
+strncmp = 0x800BA1B4; // type:func size:0x10
+
+// LIBCD.LIB CDREAD.OBJ (PsyQ 3.7)
+cb_read = 0x800BA1C4; // type:func size:0x214
+cd_read_retry = 0x800BA3D8; // type:func size:0x1CC
+CdReadBreak = 0x800BA5A4; // type:func size:0x50
+CdRead = 0x800BA5F4; // type:func size:0xE0
+CdReadSync = 0x800BA6D4; // type:func size:0xCC
+CdReadCallback = 0x800BA7A0; // type:func size:0x18
+
+// LIBCD.LIB CDREAD2.OBJ (PsyQ 3.7)
+CdRead2 = 0x800BA7B8; // type:func size:0x94
+StCdInterrupt2 = 0x800BA84C; // type:func size:0x20
+
+// LIBCD.LIB C_004.OBJ (PsyQ 3.7)
+data_ready_callback = 0x800BA86C; // type:func size:0x90
+StGetBackloc = 0x800BA8FC; // type:func size:0x60
+
+// LIBCD.LIB C_011.OBJ (PsyQ 3.7)
+StCdInterrupt = 0x800BA95C; // type:func size:0x970
+mem2mem = 0x800BB2CC; // type:func size:0x34
+dma_execute = 0x800BB300; // type:func size:0x1BC
+
+// LIBCD.LIB C_008.OBJ (PsyQ 3.7)
+init_ring_status = 0x800BB4BC; // type:func size:0x3C
+
+// LIBETC.LIB VSYNC.OBJ (PsyQ 3.7)
+VSync = 0x800BB4F8; // type:func size:0x148
+v_wait = 0x800BB640; // type:func size:0x9C
+
+// LIBAPI.LIB L10.OBJ (PsyQ 3.7)
+ChangeClearRCnt = 0x800BB6DC; // type:func size:0x10
+
+// LIBETC.LIB INTR.OBJ (PsyQ 3.7)
+ResetCallback = 0x800BB6EC; // type:func size:0x30
+InterruptCallback = 0x800BB71C; // type:func size:0x30
+DMACallback = 0x800BB74C; // type:func size:0x30
+VSyncCallback = 0x800BB77C; // type:func size:0x34
+VSyncCallbacks = 0x800BB7B0; // type:func size:0x30
+StopCallback = 0x800BB7E0; // type:func size:0x30
+RestartCallback = 0x800BB810; // type:func size:0x30
+CheckCallback = 0x800BB840; // type:func size:0x10
+GetIntrMask = 0x800BB850; // type:func size:0x18
+SetIntrMask = 0x800BB868; // type:func size:0x1C
+startIntr = 0x800BB884; // type:func size:0xDC
+trapIntr = 0x800BB960; // type:func size:0x1E8
+setIntr = 0x800BBB48; // type:func size:0x154
+stopIntr = 0x800BBC9C; // type:func size:0xAC
+restartIntr = 0x800BBD48; // type:func size:0x88
+memclr = 0x800BBDD0; // type:func size:0x2C allow_duplicated:True visibility:local use_non_matching_label:False
+
+// LIBAPI.LIB C114.OBJ (PsyQ 3.7): starts with an 8-byte object header word (func_800BBDFC)
+_96_remove = 0x800BBE04; // type:func size:0x18
+
+// LIBAPI.LIB A23.OBJ (PsyQ 3.7)
+ReturnFromException = 0x800BBE1C; // type:func size:0x10
+
+// LIBAPI.LIB A24.OBJ (PsyQ 3.7)
+ResetEntryInt = 0x800BBE2C; // type:func size:0x10
+
+// LIBAPI.LIB A25.OBJ (PsyQ 3.7)
+HookEntryInt = 0x800BBE3C; // type:func size:0x10
+
+// LIBETC.LIB INTR_VB.OBJ (PsyQ 3.7)
+startIntrVSync = 0x800BBE4C; // type:func size:0x58
+trapIntrVSync = 0x800BBEA4; // type:func size:0x78
+setIntrVSync = 0x800BBF1C; // type:func size:0x2C
+memclr = 0x800BBF48; // type:func size:0x2C allow_duplicated:True visibility:local use_non_matching_label:False
+
+// LIBETC.LIB INTR_DMA.OBJ (PsyQ 3.7)
+startIntrDMA = 0x800BBF74; // type:func size:0x50
+trapIntrDMA = 0x800BBFC4; // type:func size:0x184
+setIntrDMA = 0x800BC148; // type:func size:0xA8
+memclr = 0x800BC1F0; // type:func size:0x2C allow_duplicated:True visibility:local use_non_matching_label:False
+
+// LIBETC.LIB VMODE.OBJ (PsyQ 3.7)
+SetVideoMode = 0x800BC21C; // type:func size:0x18
+GetVideoMode = 0x800BC234; // type:func size:0x10
+
+// LIBSND.LIB SSCLOSE.OBJ (PsyQ 3.7)
+_SsClose = 0x800BC244; // type:func size:0x17C
+SsSeqClose = 0x800BC3C0; // type:func size:0x24
+SsSepClose = 0x800BC3E4; // type:func size:0x24
+
+// LIBSND.LIB SSEND.OBJ (PsyQ 3.7)
+SsEnd = 0x800BC408; // type:func size:0xC4
+
+// LIBSND.LIB SSINIT.OBJ (PsyQ 3.7)
+_SsInit = 0x800BC4CC; // type:func size:0xE8
+
+// LIBSND.LIB SSINIT_C.OBJ (PsyQ 3.7): calls SpuInit, so not SSINIT_H (SsInitHot)
+SsInit = 0x800BC5B4; // type:func size:0x30
+
+// LIBSND.LIB SSOPENQ.OBJ (PsyQ 3.7)
+SsSeqOpen = 0x800BC5E4; // type:func size:0x310
+
+// LIBSND.LIB CC_0.OBJ (PsyQ 3.7)
+_SsContBankChange = 0x800BC8F4; // type:func size:0x80
+
+// LIBSND.LIB CC_6.OBJ (PsyQ 3.7)
+_SsContDataEntry = 0x800BC974; // type:func size:0x430
+
+// LIBSND.LIB CC_7.OBJ (PsyQ 3.7)
+_SsContMainVol = 0x800BCDA4; // type:func size:0xD8
+
+// LIBSND.LIB CC_10.OBJ (PsyQ 3.7)
+_SsContPanpot = 0x800BCE7C; // type:func size:0xD0
+
+// LIBSND.LIB CC_64.OBJ (PsyQ 3.7)
+_SsContDamper = 0x800BCF4C; // type:func size:0xB0
+
+// LIBSND.LIB CC_91.OBJ (PsyQ 3.7)
+_SsContExternal = 0x800BCFFC; // type:func size:0x90
+
+// LIBSND.LIB CC_98.OBJ (PsyQ 3.7)
+_SsContNrpn1 = 0x800BD08C; // type:func size:0x138
+
+// LIBSND.LIB CC_99.OBJ (PsyQ 3.7)
+_SsContNrpn2 = 0x800BD1C4; // type:func size:0x13C
+
+// LIBSND.LIB CC_100.OBJ (PsyQ 3.7)
+_SsContRpn1 = 0x800BD300; // type:func size:0x78
+
+// LIBSND.LIB CC_101.OBJ (PsyQ 3.7)
+_SsContRpn2 = 0x800BD378; // type:func size:0x78
+
+// LIBSND.LIB CC_121.OBJ (PsyQ 3.7)
+_SsContResetAll = 0x800BD3F0; // type:func size:0xC4
+
+// LIBSND.LIB DE_0.OBJ (PsyQ 3.7)
+_SsSetNrpnVabAttr0 = 0x800BD4B4; // type:func size:0x90
+
+// LIBSND.LIB DE_1.OBJ (PsyQ 3.7)
+_SsSetNrpnVabAttr1 = 0x800BD544; // type:func size:0xBC
+
+// LIBSND.LIB DE_2.OBJ (PsyQ 3.7)
+_SsSetNrpnVabAttr2 = 0x800BD600; // type:func size:0x90
+
+// LIBSND.LIB DE_3.OBJ (PsyQ 3.7)
+_SsSetNrpnVabAttr3 = 0x800BD690; // type:func size:0x90
+
+// LIBSND.LIB DE_4.OBJ (PsyQ 3.7)
+_SsSetNrpnVabAttr4 = 0x800BD720; // type:func size:0xB4
+
+// LIBSND.LIB CCADSR.OBJ (PsyQ 3.7)
+_SsUtResolveADSR = 0x800BD7D4; // type:func size:0x5C
+_SsUtBuildADSR = 0x800BD830; // type:func size:0x8C
+
+// LIBSND.LIB DE_5.OBJ (PsyQ 3.7)
+_SsSetNrpnVabAttr5 = 0x800BD8BC; // type:func size:0xB8
+
+// LIBSND.LIB DE_6.OBJ (PsyQ 3.7)
+_SsSetNrpnVabAttr6 = 0x800BD974; // type:func size:0xB0
+
+// LIBSND.LIB DE_7.OBJ (PsyQ 3.7)
+_SsSetNrpnVabAttr7 = 0x800BDA24; // type:func size:0xB0
+
+// LIBSND.LIB DE_8.OBJ (PsyQ 3.7)
+_SsSetNrpnVabAttr8 = 0x800BDAD4; // type:func size:0xB4
+
+// LIBSND.LIB DE_9.OBJ (PsyQ 3.7)
+_SsSetNrpnVabAttr9 = 0x800BDB88; // type:func size:0xB8
+
+// LIBSND.LIB DE_10.OBJ (PsyQ 3.7)
+_SsSetNrpnVabAttr10 = 0x800BDC40; // type:func size:0xB4
+
+// LIBSND.LIB DE_11.OBJ (PsyQ 3.7)
+_SsSetNrpnVabAttr11 = 0x800BDCF4; // type:func size:0xA8
+
+// LIBSND.LIB DE_12.OBJ (PsyQ 3.7)
+_SsSetNrpnVabAttr12 = 0x800BDD9C; // type:func size:0xDC
+
+// LIBSND.LIB DE_13.OBJ (PsyQ 3.7)
+_SsSetNrpnVabAttr13 = 0x800BDE78; // type:func size:0xA0
+
+// LIBSND.LIB DE_14.OBJ (PsyQ 3.7)
+_SsSetNrpnVabAttr14 = 0x800BDF18; // type:func size:0xA0
+
+// LIBSND.LIB DE_15.OBJ (PsyQ 3.7): same bytes as DE_17/18/19; named by link order (DE_0..DE_16 are in archive order)
+_SsSetNrpnVabAttr15 = 0x800BDFB8; // type:func size:0x24
+
+// LIBSND.LIB DE_16.OBJ (PsyQ 3.7)
+_SsSetNrpnVabAttr16 = 0x800BDFDC; // type:func size:0x28
+
+// LIBSND.LIB DE_17.OBJ (PsyQ 3.7): same bytes as DE_15/18/19; named by link order
+_SsSetNrpnVabAttr17 = 0x800BE004; // type:func size:0x24
+
+// LIBSND.LIB DE_18.OBJ (PsyQ 3.7): same bytes as DE_15/17/19; named by link order
+_SsSetNrpnVabAttr18 = 0x800BE028; // type:func size:0x24
+
+// LIBSND.LIB DE_19.OBJ (PsyQ 3.7): same bytes as DE_15/17/18; named by link order
+_SsSetNrpnVabAttr19 = 0x800BE04C; // type:func size:0x24
+
+// LIBSND.LIB MIDIBEND.OBJ (PsyQ 3.7)
+_SsSetPitchBend = 0x800BE070; // type:func size:0xB8
+
+// LIBSND.LIB MIDICC.OBJ (PsyQ 3.7)
+_SsSetControlChange = 0x800BE128; // type:func size:0x240
+
+// LIBSND.LIB MIDIMETA.OBJ (PsyQ 3.7)
+_SsGetMetaEvent = 0x800BE368; // type:func size:0x1D8
+
+// LIBSND.LIB MIDINOTE.OBJ (PsyQ 3.7)
+_SsNoteOn = 0x800BE540; // type:func size:0xE8
+
+// LIBSND.LIB MIDIPROG.OBJ (PsyQ 3.7)
+_SsSetProgramChange = 0x800BE628; // type:func size:0x78
+
+// LIBSND.LIB MIDITIME.OBJ (PsyQ 3.7)
+_SsReadDeltaValue = 0x800BE6A0; // type:func size:0xB8
+
+// LIBSND.LIB SEQINIT.OBJ (PsyQ 3.7)
+_SsInitSoundSeq = 0x800BE758; // type:func size:0x318
+
+// LIBSND.LIB SSPLAY.OBJ (PsyQ 3.7)
+SsSeqPlay = 0x800BEA70; // type:func size:0x38
+SsSepPlay = 0x800BEAA8; // type:func size:0x38
+
+// LIBSND.LIB SSQUIT.OBJ (PsyQ 3.7): calls SpuQuit; same bytes as SSNOFF/GS_106/_OP_VDEL/_OP_VNEW
+SsQuit = 0x800BEAE0; // type:func size:0x20
+
+// LIBSND.LIB PLAYMODE.OBJ (PsyQ 3.7)
+Snd_SetPlayMode = 0x800BEB00; // type:func size:0x100
+
+// LIBSND.LIB SSSATTR.OBJ (PsyQ 3.7)
+SsSetSerialAttr = 0x800BEC00; // type:func size:0x94
+
+// LIBSND.LIB SSSMV.OBJ (PsyQ 3.7)
+SsSetMVol = 0x800BEC94; // type:func size:0x50
+
+// LIBSND.LIB SSSTART.OBJ (PsyQ 3.7)
+_SsStart = 0x800BECE4; // type:func size:0x268
+SsStart = 0x800BEF4C; // type:func size:0x20
+SsStart2 = 0x800BEF6C; // type:func size:0x20
+_SsTrapIntrVSync = 0x800BEF8C; // type:func size:0x40
+_SsSeqCalledTbyT_1per2 = 0x800BEFCC; // type:func size:0x50
+
+// LIBSND.LIB SSCALL.OBJ (PsyQ 3.7)
+SsSeqCalledTbyT = 0x800BF01C; // type:func size:0x274
+
+// LIBSND.LIB CRES.OBJ (PsyQ 3.7)
+_SsSndCrescendo = 0x800BF290; // type:func size:0x2E0
+
+// LIBSND.LIB DECRES.OBJ (PsyQ 3.7)
+_SsSndDecrescendo = 0x800BF570; // type:func size:0x2A0
+
+// LIBSND.LIB PAUSE.OBJ (PsyQ 3.7)
+_SsSndPause = 0x800BF810; // type:func size:0xA4
+
+// LIBSND.LIB PLAY.OBJ (PsyQ 3.7)
+_SsSndPlay = 0x800BF8B4; // type:func size:0x2C
+
+// LIBSND.LIB MIDIREAD.OBJ (PsyQ 3.7)
+_SsSeqPlay = 0x800BF8E0; // type:func size:0x110
+_SsSeqGetEof = 0x800BF9F0; // type:func size:0x1C4
+_SsGetSeqData = 0x800BFBB4; // type:func size:0x2E4
+
+// LIBSND.LIB NEXT.OBJ (PsyQ 3.7)
+_SsSndNextSep = 0x800BFE98; // type:func size:0x108
+
+// LIBSND.LIB REPLAY.OBJ (PsyQ 3.7)
+_SsSndReplay = 0x800BFFA0; // type:func size:0x68
+
+// LIBSND.LIB SSSTOP.OBJ (PsyQ 3.7)
+_SsSndStop = 0x800C0008; // type:func size:0x168
+SsSeqStop = 0x800C0170; // type:func size:0x28
+SsSepStop = 0x800C0198; // type:func size:0x2C
+
+// LIBSND.LIB SSSV.OBJ (PsyQ 3.7)
+SsSetSerialVol = 0x800C01C4; // type:func size:0xFC
+
+// LIBSND.LIB SSTABLE.OBJ (PsyQ 3.7)
+SsSetTableSize = 0x800C02C0; // type:func size:0x1E0
+
+// LIBSND.LIB SSTICK.OBJ (PsyQ 3.7)
+SsSetTickMode = 0x800C04A0; // type:func size:0x16C
+
+// LIBSND.LIB SSVOL.OBJ (PsyQ 3.7)
+_SsSndSetVol = 0x800C060C; // type:func size:0x38
+SsSeqSetVol = 0x800C0644; // type:func size:0x30
+SsSepSetVol = 0x800C0674; // type:func size:0x38
+SsSeqGetVol = 0x800C06AC; // type:func size:0x34
+
+// LIBSND.LIB TEMPO.OBJ (PsyQ 3.7)
+_SsSndTempo = 0x800C06E0; // type:func size:0x1E0
+
+// LIBSND.LIB UT_AKO.OBJ (PsyQ 3.7)
+SsUtAllKeyOff = 0x800C08C0; // type:func size:0x138
+
+// LIBSND.LIB UT_GPA.OBJ (PsyQ 3.7)
+SsUtGetProgAtr = 0x800C09F8; // type:func size:0x108
+
+// LIBSND.LIB UT_GVA.OBJ (PsyQ 3.7)
+SsUtGetVagAtr = 0x800C0B00; // type:func size:0x23C
+
+// LIBSND.LIB UT_KEY.OBJ (PsyQ 3.7)
+SsUtKeyOn = 0x800C0D3C; // type:func size:0x39C
+SsUtKeyOff = 0x800C10D8; // type:func size:0x118
+
+// LIBSND.LIB UT_RDEL.OBJ (PsyQ 3.7)
+SsUtSetReverbDelay = 0x800C11F0; // type:func size:0x40
+
+// LIBSND.LIB UT_RDEP.OBJ (PsyQ 3.7)
+SsUtSetReverbDepth = 0x800C1230; // type:func size:0x98
+
+// LIBSND.LIB UT_REV.OBJ (PsyQ 3.7)
+SsUtSetReverbType = 0x800C12C8; // type:func size:0xA4
+SsUtGetReverbType = 0x800C136C; // type:func size:0x10
+
+// LIBSND.LIB UT_RFB.OBJ (PsyQ 3.7)
+SsUtSetReverbFeedback = 0x800C137C; // type:func size:0x40
+
+// LIBSND.LIB UT_ROFF.OBJ (PsyQ 3.7): calls SpuSetReverb; same bytes as S_I
+SsUtReverbOff = 0x800C13BC; // type:func size:0x20
+
+// LIBSND.LIB UT_RON.OBJ (PsyQ 3.7): calls SpuSetReverb; same bytes as S_IH
+SsUtReverbOn = 0x800C13DC; // type:func size:0x20
+
+// LIBSND.LIB UT_SVA.OBJ (PsyQ 3.7)
+SsUtSetVagAtr = 0x800C13FC; // type:func size:0x1C8
+
+// LIBSND.LIB VM_ALOC1.OBJ (PsyQ 3.7)
+_SsVmAlloc = 0x800C15C4; // type:func size:0x26C
+
+// LIBSND.LIB VM_ALOC2.OBJ (PsyQ 3.7)
+_SsVmDoAllocate = 0x800C1830; // type:func size:0x214
+
+// LIBSND.LIB VM_DOFF.OBJ (PsyQ 3.7)
+_SsVmDamperOff = 0x800C1A44; // type:func size:0x10
+
+// LIBSND.LIB VM_DON.OBJ (PsyQ 3.7)
+_SsVmDamperOn = 0x800C1A54; // type:func size:0x14
+
+// LIBSND.LIB VM_F.OBJ (PsyQ 3.7)
+_SsVmFlush = 0x800C1A68; // type:func size:0x3B4
+
+// LIBSND.LIB VM_INIT.OBJ (PsyQ 3.7)
+_SsVmInit = 0x800C1E1C; // type:func size:0x310
+
+// LIBSND.LIB VM_KEY.OBJ (PsyQ 3.7)
+_SsVmKeyOn = 0x800C212C; // type:func size:0x550
+_SsVmKeyOff = 0x800C267C; // type:func size:0x14C
+_SsVmSeKeyOn = 0x800C27C8; // type:func size:0xEC
+_SsVmSeKeyOff = 0x800C28B4; // type:func size:0x34
+KeyOnCheck = 0x800C28E8; // type:func size:0x8
+
+// LIBSND.LIB VM_N2P.OBJ (PsyQ 3.7)
+note2pitch = 0x800C28F0; // type:func size:0xC4
+note2pitch2 = 0x800C29B4; // type:func size:0xFC
+
+// LIBSND.LIB VM_NO1.OBJ (PsyQ 3.7)
+vmNoiseOn = 0x800C2AB0; // type:func size:0x4CC
+
+// LIBSND.LIB VM_NOFF.OBJ (PsyQ 3.7)
+vmNoiseOff = 0x800C2F7C; // type:func size:0x44
+
+// LIBSND.LIB VM_NOWOF.OBJ (PsyQ 3.7)
+_SsVmKeyOffNow = 0x800C2FC0; // type:func size:0xD0
+
+// LIBSND.LIB VM_NOWON.OBJ (PsyQ 3.7)
+_SsVmKeyOnNow = 0x800C3090; // type:func size:0x4E4
+
+// LIBSND.LIB VM_PB.OBJ (PsyQ 3.7)
+_SsVmPBVoice = 0x800C3574; // type:func size:0x200
+_SsVmPitchBend = 0x800C3774; // type:func size:0xF0
+
+// LIBSND.LIB VM_SEQ.OBJ (PsyQ 3.7)
+_SsVmSetSeqVol = 0x800C3864; // type:func size:0x540
+_SsVmGetSeqVol = 0x800C3DA4; // type:func size:0x6C
+_SsVmGetSeqLVol = 0x800C3E10; // type:func size:0x50
+_SsVmGetSeqRVol = 0x800C3E60; // type:func size:0x50
+_SsVmSeqKeyOff = 0x800C3EB0; // type:func size:0x9C
+
+// LIBSND.LIB VM_STAV.OBJ (PsyQ 3.7)
+_SsVmSelectToneAndVag = 0x800C3F4C; // type:func size:0xB4
+
+// LIBSND.LIB VM_VOL.OBJ (PsyQ 3.7)
+_SsVmSetVol = 0x800C4000; // type:func size:0x584
+
+// LIBSND.LIB VM_VSU.OBJ (PsyQ 3.7)
+_SsVmVSetUp = 0x800C4584; // type:func size:0xC4
+
+// LIBSND.LIB VS_MONO.OBJ (PsyQ 3.7)
+SsSetMono = 0x800C4648; // type:func size:0x14
+SsSetStereo = 0x800C465C; // type:func size:0x10
+
+// LIBSND.LIB VS_VAB.OBJ (PsyQ 3.7)
+SsVabClose = 0x800C466C; // type:func size:0x84
+
+// LIBSND.LIB VS_VH.OBJ (PsyQ 3.7)
+SsVabOpenHead = 0x800C46F0; // type:func size:0x30
+SsVabOpenHeadSticky = 0x800C4720; // type:func size:0x30
+SsVabFakeHead = 0x800C4750; // type:func size:0x30
+SsVabOpenHeadWithMode = 0x800C4780; // type:func size:0x3DC
+
+// LIBSND.LIB VS_VTB.OBJ (PsyQ 3.7)
+SsVabTransBody = 0x800C4B5C; // type:func size:0xC0
+
+// LIBSND.LIB VS_VTC.OBJ (PsyQ 3.7)
+SsVabTransCompleted = 0x800C4C1C; // type:func size:0x28
+
+// LIBSPU.LIB S_I.OBJ (PsyQ 3.7): calls _SpuInit; same bytes as UT_ROFF
+SpuInit = 0x800C4C44; // type:func size:0x20
+
+// LIBSPU.LIB S_INI.OBJ (PsyQ 3.7)
+_SpuInit = 0x800C4C64; // type:func size:0xF8
+SpuStart = 0x800C4D5C; // type:func size:0x7C
+
+// LIBSPU.LIB SPU.OBJ (PsyQ 3.7)
+_spu_init = 0x800C4DD8; // type:func size:0x294
+_spu_writeByIO = 0x800C506C; // type:func size:0x1CC
+_spu_FiDMA = 0x800C5238; // type:func size:0xD0
+_spu_r_ = 0x800C5308; // type:func size:0xBC
+_spu_t = 0x800C53C4; // type:func size:0x290
+_spu_write = 0x800C5654; // type:func size:0x88
+_spu_read = 0x800C56DC; // type:func size:0x68
+_spu_FsetRXX = 0x800C5744; // type:func size:0x48
+_spu_FsetRXXa = 0x800C578C; // type:func size:0xA4
+_spu_FgetRXXa = 0x800C5830; // type:func size:0x3C
+_spu_FsetPCR = 0x800C586C; // type:func size:0x60
+_spu_FsetDelayW = 0x800C58CC; // type:func size:0x2C
+_spu_FsetDelayR = 0x800C58F8; // type:func size:0x2C
+_spu_FwaitFs = 0x800C5924; // type:func size:0x60
+
+// LIBSPU.LIB S_DCB.OBJ (PsyQ 3.7)
+_SpuDataCallback = 0x800C5984; // type:func size:0x24
+
+// LIBSPU.LIB S_Q.OBJ (PsyQ 3.7)
+SpuQuit = 0x800C59A8; // type:func size:0x7C
+
+// LIBSPU.LIB S_M_INIT.OBJ (PsyQ 3.7)
+SpuInitMalloc = 0x800C5A24; // type:func size:0x54
+
+// LIBSPU.LIB S_M_M.OBJ (PsyQ 3.7)
+SpuMalloc = 0x800C5A78; // type:func size:0x2C8
+
+// LIBSPU.LIB S_M_INT.OBJ (PsyQ 3.7)
+_spu_gcSPU = 0x800C5D40; // type:func size:0x308
+
+// LIBSPU.LIB S_M_F.OBJ (PsyQ 3.7)
+SpuFree = 0x800C6048; // type:func size:0x7C
+
+// LIBSPU.LIB S_SNV.OBJ (PsyQ 3.7)
+SpuSetNoiseVoice = 0x800C60C4; // type:func size:0x24
+
+// LIBSPU.LIB S_SAV.OBJ (PsyQ 3.7)
+_SpuSetAnyVoice = 0x800C60E8; // type:func size:0x208
+
+// LIBSPU.LIB S_SR.OBJ (PsyQ 3.7)
+SpuSetReverb = 0x800C62F0; // type:func size:0xD0
+
+// LIBSPU.LIB S_M_UTIL.OBJ (PsyQ 3.7)
+_SpuIsInAllocateArea = 0x800C63C0; // type:func size:0x80
+_SpuIsInAllocateArea_ = 0x800C6440; // type:func size:0x8C
+
+// LIBSPU.LIB S_SRMP.OBJ (PsyQ 3.7)
+SpuSetReverbModeParam = 0x800C64CC; // type:func size:0x4F8
+
+// LIBSPU.LIB S_SRA.OBJ (PsyQ 3.7)
+_spu_setReverbAttr = 0x800C69C4; // type:func size:0x4D0
+
+// LIBSPU.LIB S_CRWA.OBJ (PsyQ 3.7)
+SpuClearReverbWorkArea = 0x800C6E94; // type:func size:0x19C
+
+// LIBAPI.LIB A10.OBJ (PsyQ 3.7)
+WaitEvent = 0x800C7030; // type:func size:0x10
+
+// LIBSPU.LIB S_W.OBJ (PsyQ 3.7): calls _spu_write; same bytes as S_R
+SpuWrite = 0x800C7040; // type:func size:0x60
+
+// LIBSPU.LIB S_STSA.OBJ (PsyQ 3.7)
+SpuSetTransferStartAddr = 0x800C70A0; // type:func size:0x58
+
+// LIBSPU.LIB S_STM.OBJ (PsyQ 3.7)
+SpuSetTransferMode = 0x800C70F8; // type:func size:0x34
+
+// LIBSPU.LIB S_ITC.OBJ (PsyQ 3.7)
+SpuIsTransferCompleted = 0x800C712C; // type:func size:0xA8
+
+// LIBSPU.LIB S_IT.OBJ (PsyQ 3.7)
+_spu_setInTransfer = 0x800C71D4; // type:func size:0x2C
+_spu_getInTransfer = 0x800C7200; // type:func size:0x18
+
+// LIBSPU.LIB S_SCA.OBJ (PsyQ 3.7)
+SpuSetCommonAttr = 0x800C7218; // type:func size:0x394
