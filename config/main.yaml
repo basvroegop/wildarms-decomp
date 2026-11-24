@@ -19,7 +19,7 @@ options:
   use_legacy_include_asm: False
   include_asm_macro_style: maspsx_hack
   migrate_rodata_to_functions: True
-  section_order: [".rodata", ".text", ".data", ".sdata", ".bss"]
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
   symbol_addrs_path: [config/symbols.main.txt]
   undefined_funcs_auto_path: build/main.undefined_funcs_auto.txt
   undefined_syms_auto_path: build/main.undefined_syms_auto.txt
@@ -370,7 +370,36 @@ segments:
       - [0xB650C, asm, psyq/libspu/s_itc] # LIBSPU.LIB S_ITC.OBJ
       - [0xB65B4, asm, psyq/libspu/s_it] # LIBSPU.LIB S_IT.OBJ
       - [0xB65F8, asm, psyq/libspu/s_sca] # LIBSPU.LIB S_SCA.OBJ
-      - [0xB698C, data]
+      # Game .data per unit (attribution: reports/units.md).
+      - [0xB698C, data, 10770]
+      - [0xB6A34, data, 13CAC]
+      - [0xB6B04, data, 1EEF4]
+      - [0xB6B0C, data, 281D4]
+      - [0xB71C4, data, 2D704]
+      - [0xB734C, data, 33EE8]
+      - [0xB7B0C, data, 41554]
+      - [0xB7BD0, data, 472B0]
+      - [0xB7D08, data, 48D0C]
+      - [0xB7EC8, data, 4F968]
+      - [0xB7EF4, data, 515FC]
+      - [0xB7F0C, data, 55710]
+      - [0xB81E4, data, 5BA18]
+      - [0xB83A4, data, 62670]
+      - [0xB83B0, data, 6491C]
+      - [0xB8554, data, 6824C]
+      - [0xB8800, data, 6C9EC]
+      - [0xB8938, data, 712B4]
+      - [0xB895C, data, 74684]
+      - [0xB89F4, data, 7762C]
+      - [0xB8E44, data, 7D52C]
+      - [0xB93AC, data, 7EDCC]
+      - [0xB9850, data, 827E4]
+      - [0xB98F8, data, 858BC]
+      - [0xB9A38, data, 8B14C]
+      - [0xB9A68, data, 8CCB8]
+      - [0xBA064, data, 966F8]
+      - [0xBA0E8, data, 97C70]
+      - [0xBA0F4, data, 9E058]
       # PsyQ library data, one subsegment per library: each library's block starts at its
       # 8-byte library header word, or at the first datum its objects reference.
       - [0xBA1D0, data, psyq/mouse] # MOUSE.OBJ ($Id: pad.c)
@@ -383,8 +412,72 @@ segments:
       - [0xBFE64, data, psyq/libetc] # LIBETC.LIB
       - [0xC0F74, data, psyq/libsnd] # LIBSND.LIB
       - [0xC114C, data, psyq/libspu] # LIBSPU.LIB
-      - [0xC1920, sdata] # game small data ($gp base)
+      # Game .sdata per unit ($gp base at its start).
+      - [0xC1920, sdata, 10770]
+      - [0xC1960, sdata, 11D28]
+      - [0xC198C, sdata, 13CAC]
+      - [0xC19CC, sdata, 1EEF4]
+      - [0xC19FC, sdata, 2D704]
+      - [0xC1A00, sdata, 33EE8]
+      - [0xC1A24, sdata, 41554]
+      - [0xC1A5C, sdata, 48D0C]
+      - [0xC1AD4, sdata, 4F968]
+      - [0xC1B08, sdata, 515FC]
+      - [0xC1B18, sdata, 53710]
+      - [0xC1B20, sdata, 55710]
+      - [0xC1C34, sdata, 5BA18]
+      - [0xC1C48, sdata, 6C9EC]
+      - [0xC1C58, sdata, 712B4]
+      - [0xC1C5C, sdata, 74684]
+      - [0xC1C60, sdata, 7762C]
+      - [0xC1C7C, sdata, 7EDCC]
+      - [0xC1C80, sdata, 827E4]
+      - [0xC1CA0, sdata, 858BC]
+      - [0xC1CB0, sdata, 8B14C]
+      - [0xC1CB8, sdata, 8CCB8]
+      - [0xC1D10, sdata, 966F8]
+      - [0xC1D34, sdata, 97C70]
+      - [0xC1D94, sdata, 9E058]
+      - [0xC1D9C, sdata, 9EC7C]
       - [0xC1DA0, sdata, psyq/mouse] # MOUSE.OBJ small data
-      - { start: 0xC1DA8, type: bss, vram: 0x800D29C8 }
+      # Game .sbss/.bss per unit (file-local statics in link order); the rest holds the PsyQ
+      # statics and the linker-allocated commons of game and libraries (not attributed).
+      - { type: sbss, vram: 0x800D29C8, name: 13CAC }
+      - { type: sbss, vram: 0x800D29D8, name: 41554 }
+      - { type: sbss, vram: 0x800D29E0, name: 48D0C }
+      - { type: sbss, vram: 0x800D29E4, name: 53710 }
+      - { type: sbss, vram: 0x800D2A28, name: 55710 }
+      - { type: sbss, vram: 0x800D2A50, name: 5BA18 }
+      - { type: sbss, vram: 0x800D2A58, name: 62670 }
+      - { type: sbss, vram: 0x800D2A80, name: 6824C }
+      - { type: sbss, vram: 0x800D2A90, name: 6C9EC }
+      - { type: sbss, vram: 0x800D2A9C, name: 712B4 }
+      - { type: sbss, vram: 0x800D2AB0, name: 74684 }
+      - { type: sbss, vram: 0x800D2AD0, name: 7762C }
+      - { type: sbss, vram: 0x800D2AE8, name: 7EDCC }
+      - { type: sbss, vram: 0x800D2B08, name: 827E4 }
+      - { type: sbss, vram: 0x800D2B28, name: 8CCB8 }
+      - { type: sbss, vram: 0x800D2B30, name: 966F8 }
+      - { type: sbss, vram: 0x800D2B50, name: 97C70 }
+      - { type: sbss, vram: 0x800D2B80, name: 9E058 }
+      - { type: sbss, vram: 0x800D2B88, name: 9EC7C }
+      - { type: sbss, vram: 0x800D2B98, name: rest_sbss } # PsyQ .sbss and .sbss commons
+      - { type: bss, vram: 0x800D30B0, name: 41554 }
+      - { type: bss, vram: 0x800DC548, name: 472B0 }
+      - { type: bss, vram: 0x800DC8D8, name: 48D0C }
+      - { type: bss, vram: 0x800DC9F8, name: 53710 }
+      - { type: bss, vram: 0x800DCA28, name: 55710 }
+      - { type: bss, vram: 0x800DCA88, name: 62670 }
+      - { type: bss, vram: 0x800DCA98, name: 6C9EC }
+      - { type: bss, vram: 0x800DCAC8, name: 74684 }
+      - { type: bss, vram: 0x800DCCE4, name: 7762C }
+      - { type: bss, vram: 0x800DCCE8, name: 7EDCC }
+      - { type: bss, vram: 0x800DD2E8, name: 827E4 }
+      - { type: bss, vram: 0x800DD430, name: 858BC }
+      - { type: bss, vram: 0x800DD454, name: 8CCB8 }
+      - { type: bss, vram: 0x800DD468, name: 966F8 }
+      - { type: bss, vram: 0x800DD4C8, name: 97C70 }
+      - { type: bss, vram: 0x800DD5D0, name: 9E058 }
+      - { type: bss, vram: 0x800DD600, name: rest_bss } # PsyQ .bss and .bss commons
   - [0xC1DA8, bin, exe_padding]
   - [0xC2000]
