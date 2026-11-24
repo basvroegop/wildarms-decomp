@@ -1,0 +1,61 @@
+# Wild Arms (SCUS-94608) matching decomp. Run inside the toolchain: tools/dk make
+# Targets: split (regenerate asm/ and build/*.ld), all (build), check (byte gate).
+
+CROSS   := mips-linux-gnu-
+AS      := $(CROSS)as
+LD      := $(CROSS)ld
+OBJCOPY := $(CROSS)objcopy
+CPP     := $(CROSS)cpp
+CC_VER  ?= 2.7.2
+CC1     := /opt/cc/$(CC_VER)/cc1
+MASPSX  := python3 /opt/maspsx/maspsx.py
+
+ASFLAGS := -EL -march=r3000 -mtune=r3000 -no-pad-sections -G0 -Iinclude
+# Compiler flags are an aanname until the trial matches settle them (AGENTS.md section 2).
+CFLAGS  := -O2 -G8 -quiet -funsigned-char -w
+CPPFLAGS := -Iinclude -Iinclude/psyq -Isrc -D_LANGUAGE_C -DUSE_INCLUDE_ASM -undef -nostdinc -lang-c
+MASPSX_FLAGS := --aspsx-version=2.79 --expand-div -G8
+
+MODULES := main
+
+all: $(foreach m,$(MODULES),build/$(m).exe)
+
+split:
+	$(foreach m,$(MODULES),splat split config/$(m).yaml &&) true
+
+define MODULE_RULES
+$(1)_S   := $$(shell find asm/$(1) -name '*.s' -not -path '*/nonmatchings/*' -not -path '*/matchings/*')
+$(1)_C   := $$(shell find src/$(1) -name '*.c' 2>/dev/null)
+$(1)_B   := $$(shell find assets -name '*.bin' 2>/dev/null)
+$(1)_O   := $$(patsubst %.s,build/$(1)/%.o,$$($(1)_S)) $$(patsubst %.c,build/$(1)/%.o,$$($(1)_C)) \
+            $$(patsubst %.bin,build/$(1)/%.o,$$($(1)_B))
+
+build/$(1).elf: $$($(1)_O) build/$(1).ld
+	$$(LD) -EL -T build/$(1).ld -T build/$(1).undefined_syms_auto.txt -T build/$(1).undefined_funcs_auto.txt \
+	    -Map build/$(1).map --no-check-sections -o $$@
+
+build/$(1).exe: build/$(1).elf
+	$$(OBJCOPY) -O binary $$< $$@
+endef
+$(foreach m,$(MODULES),$(eval $(call MODULE_RULES,$(m))))
+
+build/main/%.o: %.s
+	@mkdir -p $(dir $@)
+	$(AS) $(ASFLAGS) -o $@ $<
+
+build/main/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(CPP) $(CPPFLAGS) $< | $(CC1) $(CFLAGS) | $(MASPSX) $(MASPSX_FLAGS) | $(AS) $(ASFLAGS) -o $@
+
+build/main/%.o: %.bin
+	@mkdir -p $(dir $@)
+	$(OBJCOPY) -I binary -O elf32-tradlittlemips -B mips $< $@
+
+# The byte gate: every rebuilt module must equal the retail file.
+check: all
+	sha1sum -c config/checksums.sha1
+
+clean:
+	rm -rf build/*/ build/*.elf build/*.exe build/*.map
+
+.PHONY: all split check clean

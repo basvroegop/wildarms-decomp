@@ -1,0 +1,245 @@
+# Wild Arms (USA, SCUS-94608): matching decomp, code rules en projectprofiel
+
+Dit is het projectprofiel voor de skill `decomp-code-rules`. Het profiel gaat boven de skill. Rulenummers (R1-R37)
+verwijzen naar de catalogus van die skill. Feiten met **[geverifieerd]** zijn op 2026-11-24 op onze eigen dump
+gemeten. **[aanname]** moet nog bevestigd worden voordat er op gebouwd wordt.
+
+## 0. Waarom: de lezerstest
+
+Het doel is bron die (a) byte-voor-byte dezelfde code geeft met de originele compiler, en (b) leest alsof een
+programmeur van Media.Vision hem in 1996 schreef. Gelijke bytes zijn het bewijs, leesbare bron is het doel.
+
+- **Wet 1, de bytes winnen.** Een stijlwijziging mag de output niet veranderen. Bij conflict houd je de bytes en
+  schrijf je `// RULE-EXCEPTION: <rule>, <reden uit de bytes>`.
+- **Wet 2, gelijke bytes zijn niet genoeg.** Een functie telt pas als matched als ze ook alle [match]-rules haalt:
+  R1, R2, R4, R13, R17 en R18. Anders heet ze `MATCH-PENDING`. Placeholdernamen (R7) blokkeren geen match. Ze
+  zijn open naamwerk.
+
+## 1. Target [geverifieerd]
+
+Bron: `playstationdisc.chd` (archive.org `psx_wildarms`, MD5 `894637564345033fcd5f4a63eccc8a6e`), uitgepakt
+naar `disc/Wild Arms (USA).bin/.cue`.
+
+| | waarde |
+|---|---|
+| Track 01 (MODE2/2352) | 637163856 bytes, MD5 `19f6de83eb8b7525d7bf8eb27566ce30` (= Redump, = de recomp) |
+| `SYSTEM.CNF` | `BOOT = cdrom:\EXE\SCUS_946.08;1`, TCB 4, EVENT 10, STACK 801FFFFC |
+| `SCUS_946.08` | SHA-256 `856548b3…f39fc44b` (= de recomp). Text op 0x80011420, 0x23800 bytes, entry 0x80026F54 |
+| `OPENING.EXE` | text op 0x80140000, 0x37000 bytes, entry 0x80149B7C |
+| `WILDARMS.EXE` | **het eigenlijke spel**: text op 0x80011420 (zelfde adres als de boot-EXE), 0xC1800 bytes, entry 0x800B065C, ±2100 `jr ra` |
+| overlays/data | `SYS/*.BIN` (SY0/SY1, PC0/PC1, OP0, UT0-2, CH_*), `SYS/UT0.OVR` (memory card: `bu%02X:`), `BIN/CD*.BIN`, `IXA/*.IXA`, `STR/*.STR` |
+
+Splitsing in modules (elk een eigen splat-target): **boot** (`SCUS_946.08`), **opening** (`OPENING.EXE`),
+**main** (`WILDARMS.EXE`) en per overlay een eigen segment met eigen laadadres. Die laadadressen moeten nog
+uitgezocht worden. De boot-EXE en `WILDARMS.EXE` delen maar ±18% van hun 64-byte-blokken, vrijwel allemaal
+PsyQ-bibliotheek. Het zijn dus verschillende programma's.
+
+## 2. Projectprofiel
+
+### Compiler en dialect
+
+- **SDK [geverifieerd]:** de PsyQ-runtimebibliotheken zitten statisch gelinkt in alle drie de EXE's:
+  - `libgpu sys.c 1.129 1996/12/25`
+  - `libcd bios.c 1.81 1996/12/16`
+  - `intr.c 1.74 1996/12/04`
+  - `libetc pad.c 2.0 1994/07/05`
+  - libgte (matrix-stackmeldingen) en libspu.
+
+  `sim:\AF.CD` wijst op SN Systems-tooling (PCsim).
+- **Compiler [aanname]:** `ccpsx` met **GCC 2.7.2** (PsyQ 3.6/4.0-generatie, past bij libs van eind 1996),
+  waarschijnlijk `-O2 -G8`, assembler `aspsx`. **Eerste taak:** bevestig dit met proefmatches van een stuk of tien
+  kleine leaf-functies tegen GCC 2.6.3, 2.7.2 en 2.8.1 (via maspsx, of decomp.me-presets PSYQ3.5 t/m 4.3), en ook
+  de `-G`-waarde. Leg de uitkomst hier vast.
+- **gp-relatieve data [geverifieerd]:** `WILDARMS.EXE` heeft ±2300 gp-relatieve loads/stores. Kleine globals
+  staan dus in `.sdata/.sbss`. Grootte en type van een `extern` bepalen of GCC via `$gp` adresseert (zie R2).
+- **Taal:** C (GNU C89). Er zijn geen aanwijzingen voor C++ (geen mangling of vtables), dus R13 is n.v.t.
+- **Dialect (R22):**
+  - declaraties bovenaan het blok;
+  - geen C99 (`stdint.h`, `stdbool.h`, declaraties in een `for`-kop);
+  - GNU-extensies alleen waar GCC 2.7.2 ze aanneemt;
+  - `//`-commentaar mag, omdat GNU C het accepteert.
+- **Enums** zijn int-breed (geen `-fshort-enums`). Velden die de binary als `u8`/`s16` opslaat, houden die breedte
+  (R5).
+- **Inlining:** GCC 2.x inlinet alleen `inline`/`static inline` die *voor* het gebruik gedefinieerd zijn. Een
+  inline-helper (R16) moet dus bovenaan de unit of in een header staan (R3).
+- **Functievolgorde (R15):** GCC emit functies in bronvolgorde. De binaryvolgorde is dus de bronvolgorde.
+
+### Annotatie, parkeren en assembly
+
+- **Tooling [aanname, voorstel]:** splat voor het splitsen, `INCLUDE_ASM` voor functies die nog niet gedaan zijn,
+  objdiff of asm-differ als per-functiecheck, en een SHA-1-check van elke EXE/overlay als byte gate.
+- **Parkeren:** een functie die nog niet klaar is, staat als `INCLUDE_ASM("asm/main/nonmatchings/<unit>", <func>)`.
+  Een poging zonder match staat ernaast in `#ifdef NON_MATCHING`. Beide zijn uitgezonderd van R37, en geen van
+  beide telt als matched (R18).
+- **`ORIGINAL-ASM` (R18):** PsyQ-bibliotheekobjecten die in assembly zijn geschreven, zoals de
+  libapi-syscallstubs (`A0`/`B0`/`C0`-tabellen), delen van libgte en `memcpy`-achtigen. Die tellen niet mee in
+  matched of in het totaal.
+- **PsyQ C-bibliotheek:** wordt gematcht door de originele PsyQ-`.OBJ` te herkennen (signature matching), niet
+  door haar te decompileren. Ze telt apart als `lib` en wordt niet gemengd met de spelcode.
+- **Toegestane inline-asm-helpers (R18-uitzondering):** de GTE-macro's uit PsyQ's `inline_c.h`/`gtemac.h`
+  (`gte_ldv0`, `gte_rtps`, `gte_stsxy`, …). Dat is origineel helpergebruik in verder-C-functies (±430
+  COP2-instructies in `WILDARMS.EXE`). Zulke functies worden gelijst, maar tellen wel mee.
+
+### Naamgeving
+
+Er is geen overgebleven Media.Vision-bron en er zijn geen symbolen. We starten daarom met **Tabel 1 (C-stijl,
+Quake III)** uit `style-defaults.md`, met twee afwijkingen:
+
+| entiteit | stijl | voorbeeld |
+|---|---|---|
+| PsyQ-functies, -typen en -macro's | **letterlijk zoals in de SDK-headers** [evidence] | `ResetGraph`, `CdSearchFile`, `POLY_FT4`, `setRGB0`, `u_long` |
+| spelfuncties | `Prefix_VerbNoun`, prefix per subsysteem (`Btl_`, `Fld_`, `Menu_`, `Snd_`, `Cd_`, `Card_`) | `Btl_ApplyDamage` |
+| units | `prefix_topic.c` | `btl_damage.c`, `menu_item.c` |
+| typen | `lowerCamel_t` | `battleUnit_t` |
+| constanten en flags | `UPPER_SNAKE`, flags in hex in één blok | `ITEM_HEAL_BERRY`, `UNITF_DEAD` |
+
+- **Placeholders (die de checker rapporteert):** `func_[0-9A-F]{8}`, `D_[0-9A-F]{8}`, `jtbl_`, `unk_`, `sp[0-9A-F]+`,
+  `var\d+`, `temp_\w+`, `FUN_`, `DAT_` en splat-namen.
+- **Bewijs voor namen (R7):**
+  - de PsyQ-signatures, die exact zijn;
+  - de spelteksten in de EXE zelf: itemnamen (`Heal Berry`, …), wapen- en uitrustingstabellen en menuteksten
+    (`Use item`, `Auto Battle:`). Die benoemen de tabellen en hun handlers.
+  - `pad.c`-meldingen als `PadInit: unsupported mode`.
+
+  Er zijn geen `assert`- of foutmeldingen met spelfunctienamen. De meeste spelnamen worden dus *verzonnen*:
+  markeer ze als verzonnen of laat de placeholder staan, en schrijf nooit een zelfverzekerde fantasienaam.
+- **Lay-out:** K&R-accolades, 4 spaties, max. 100 kolommen, `/* ===== Naam ===== */`-banners (R33), en elke unit
+  begint met `// unit.c -- doel` (R32).
+- **Regelinformatie (R23):** de retail-binary heeft geen debugdata en er zijn geen `assert`/`__LINE__`-strings.
+  Opmaak is dus werkelijk [free]. Draai na elke batch toch de byte gate.
+
+### Data-annotatie
+
+- **Globals** hebben in splat een `symbol_addrs.txt`-regel met adres en type/grootte (`D_8001xxxx = 0x8001xxxx;
+  // size:0x10`).
+- **Definitie (R2):** de definitie staat in de unit waarvan het data-, rodata- of bss-bereik het adres bevat.
+- **Annotaties in de bron:** er staan geen adressen in commentaar (R21), behalve de `unk_XX`-offsets in structs
+  (R27).
+
+### Bewijsbronnen, in volgorde van gewicht
+
+1. **PsyQ-SDK:** de headers (`libgpu.h`, `libgte.h`, `libcd.h`, `libspu.h`, `libetc.h`, `libapi.h`) en de
+   `.LIB`/`.OBJ`-signatures van de versie die we vaststellen.
+2. **Strings in de binaries:** menu- en itemteksten, `printf`-formaten, `cdrom:\…`-paden.
+3. **Sibling binaries [aanname: nog niet verzameld]:**
+   - de Japanse release (SCPS-10028);
+   - de Europese release;
+   - demoschijven met Wild Arms-builds.
+
+   Een build met andere optimalisatie of symbolen kan namen en typen leveren. Verschillen tussen regio's
+   wijzen data-units aan.
+4. **Gedrag uit de recomp-runtime (§4):** telt alleen als ondersteunend bewijs voor een verzonnen naam, nooit
+   als "origineel".
+
+### Commando's [nog in te vullen zodra de build bestaat]
+
+| doel | commando |
+|---|---|
+| per-functiecheck | `objdiff` / `asm-differ` op één functie, tbd |
+| module- en nummergate | het voortgangsscript per segment (boot, opening, main, overlays), tbd |
+| byte gate | `sha1sum -c` op de herbouwde `SCUS_946.08`, `OPENING.EXE`, `WILDARMS.EXE` en de overlays |
+| rulechecker | `tools/check_rules.py` voor de [match]-rijen van de catalogus, tbd (open punt 5) |
+
+Tot de byte gate bestaat, telt niets als matched.
+
+### Rule-wijzigingen ten opzichte van de catalogus
+
+- **Aangescherpt:** geen.
+- **Versoepeld:** geen. R2 blijft streng, ook al schreef veel C uit de jaren negentig `extern`s in de `.c`. Er
+  is geen overgebleven bron die laat zien dat Media.Vision dat deed, en door de gp-relatieve adressering kost
+  een verkeerde `extern` hier echt bytes.
+- **Projectspecifiek (verduidelijking, geen nieuwe rule):**
+  - PsyQ-bibliotheekcode telt apart, niet als spelcode (§2);
+  - GTE-macro's gelden als toegestane originele asm-helpers onder R18.
+
+## 3. De rules in het kort, toegespitst op PS1/GCC
+
+**[match], blokkeert de match:**
+
+| rule | kern | let op bij Wild Arms |
+|---|---|---|
+| R1 | elk type één keer, in een gedeelde header | PsyQ-typen (`DRAWENV`, `SVECTOR`, `MATRIX`) uit de echte SDK-headers halen, nooit nabouwen (R6) |
+| R2 | elke global één `extern` in een header, één definitie in de eigenaar-unit | het type en de grootte van de `extern` bepalen gp- versus `lui/addiu`-adressering. Een fout type laat een andere functie mismatchen. Een adres binnen een struct is een member, geen aparte global |
+| R4 | getypte members, geen `*(s16 *)((u8 *)p + 0x1C)` | geldt ook voor de scratchpad (`0x1F800000`): een getypte struct via één macro. Byte-aritmetiek alleen in echte parsers (bestandsformaten voor `.IXA`/`.BIN`) |
+| R13 | vtables uit bewijs | n.v.t. (C) |
+| R17 | geen nepcode (dummy-locals, `volatile`-truc, lege blokken, padding, `do {} while (0)` in een body) | `volatile` mag alleen op hardwareregisters (`0x1F801xxx`) en op data die met interrupts gedeeld wordt, met een `// volatile: <bewijs>`-notitie |
+| R18 | assembly is geen bron | `INCLUDE_ASM` is niet matched. GTE-macro's zijn toegestaan (zie hierboven) |
+
+**[checked]/[evidence], met per-functiecheck en byte gate:**
+
+- **R5, R9-R11: enums en constanten.** Itemnummers, statusflags en GPU-codes krijgen een naam. Hex gebruik je
+  voor masks, kleuren en `tpage`/`clut`, decimaal voor aantallen.
+- **R16, R31: herstel de PsyQ-macro's.** Een opengeschreven primitive-opbouw (`p->code = 0x2C`, tag en
+  OT-pointer met de hand) is bijna altijd een vergeten `setPolyFT4`, `setRGB0`, `setXY4`, `addPrim`,
+  `getTPage` of `getClut`. Zet de macro terug op *elke* plek. Dat is ook de meest voorkomende fakematch-bron
+  op de PS1.
+- **R25: overal een prototype.** Zonder prototype promoveert GCC `char`/`short`-argumenten en verandert de
+  call site.
+- **R26: `void *` alleen aan de rand.** Callbacks (`DrawSyncCallback`, `VSyncCallback`, `CdReadCallback`)
+  krijgen een getypte local.
+- **R30: één local, één betekenis.** GCC hergebruikt registers. Splits samengevoegde decompilervariabelen.
+- **R15, R34: binaryvolgorde en functiegrenzen.** Niet splitsen en niet samenvoegen. Lange battle- of
+  scriptfuncties met grote `switch`es zijn origineel.
+- **R36: bugs blijven staan.** Je labelt ze (`// BUG:`), alleen nadat de correcte versie geprobeerd is en niet
+  matcht.
+
+**[free]:** naamstijl (R8, R28, R29), struct-layout met commentaar en `unk_XX` voor onbekende offsets (R27),
+headervorm (R3), banners (R32, R33) en opmaak in aparte commits (R23).
+
+**Sectie F, de typische PS1-fakematches en wat ze meestal verbergen:**
+
+| fakematch | wat er meestal achter zit |
+|---|---|
+| een `temp` om de laadvolgorde te sturen | een PsyQ-macro, of een fout type `s16`/`u16` |
+| `register`-trucs | de declaratievolgorde |
+| `x & 0xFFFF` of casts naar hetzelfde type | het veld is `u16` |
+| `if (x) {}` | een `do/while`-lusvorm van GCC 2.7 |
+
+Echt, en dus gewoon schrijven: `*dst++ = *src++`, `while (--n)`, `goto` naar één cleanup-label en lange
+`switch`es.
+
+## 4. De bestaande recomp: wat hij wel en niet geeft
+
+Repo: `alexbeavs-ps1-ports/wild-arms-recomp`, commit `816cc58` (2026-11-16), v0.1.3, gebouwd op psxrecomp. Een
+read-only kopie staat in `/tmp/wa-recomp-src/repo`. De repo is een *owned-input kit*: ze bevat geen
+handgeschreven spelcode. psxrecomp vertaalt de MIPS-code machinaal naar C op de machine van de gebruiker.
+
+**Bruikbaar als inspiratie en context:**
+
+- **Identiteit:** de track-MD5 en de SHA-256 van de boot-EXE kloppen met onze dump. Hun `game.toml` en
+  `disc_probe.json` bevestigen het laadadres, de entry, `text_size` en de stack.
+- **`seeds/ghidra_funcs.txt`:** 313 JAL-doelen plus de entry, als eerste functiegrenzen voor splat. **Let op:**
+  ze gelden alleen voor `SCUS_946.08`, niet voor `WILDARMS.EXE`, `OPENING.EXE` of de overlays.
+- **Runtime-ontdekking:** een draaiende recomp-build (diagnosemodus, `overlay_cache`) kan zichtbaar maken welke
+  functie-entries, indirecte calls (jump- en functiepointertabellen) en overlay-laadadressen er tijdens het
+  spelen echt gebruikt worden. Dat is goede invoer voor de splat-config en de segmentgrenzen.
+- **Gedragstest:** hun replay-routes laten zien wat het spel doet. Dat helpt bij het kiezen van namen
+  (bewijs voor R7: "deze functie draait bij het openen van het itemmenu").
+
+**Niet bruikbaar, of verboden:**
+
+- **Gegenereerde C nooit als bron overnemen.** Het is een registerniveau-vertaling: alles is
+  offset-aritmetiek, er zijn geen typen en de namen zijn placeholders. Dat schendt R4, R17 en R7 en zakt
+  volledig voor de lezerstest. Je mag het lezen om gedrag te begrijpen, net als disassembly.
+- **`symbols.toml` en `psx_symbols.h`** bevatten één entry (`BootEntry`, status `guessed`). Dat is een
+  verzonnen naam, geen bewijs (R7).
+- **Gegenereerde code en uitgepakte gamedata** zijn afgeleid van het spel. Ze gaan nooit de repo in.
+- **Hun licentie** geldt alleen voor de kitbestanden. Kopieer er niets uit zonder hun `LICENSE` te volgen.
+
+## 5. Bestanden en wat niet gecommit wordt
+
+- `playstationdisc.chd`, `disc/` (BIN/CUE) en `extracted/` (EXE's, `SYS`-overlays, `filelist.txt`) zijn
+  auteursrechtelijk beschermd materiaal en worden **nooit gecommit**.
+- Gegenereerd materiaal (`asm/`, `build/`, voortgangsrapporten) wordt opnieuw gegenereerd, nooit met de hand
+  bewerkt (R24).
+
+## 6. Open punten, in volgorde
+
+1. Compilerversie en `-G`-waarde bevestigen met proefmatches (zie §2).
+2. Splat-configs per EXE. Daarna de laadadressen van de overlays vinden (via de `CdSearchFile`/`CdRead`-calls,
+   of via de recomp-runtime).
+3. PsyQ-libsignatures toepassen. Daarna het lib-segment afsplitsen en de `ORIGINAL-ASM`-lijst vastleggen.
+4. Sibling binaries verzamelen (JP SCPS-10028, PAL, demo's) en kijken of er symbolen of verschillen in zitten
+   die namen opleveren.
+5. Een rulechecker voor de [match]-rijen (R1, R2, R4, R17, R18), plus advieswaarschuwingen voor R7
+   (placeholders) en R33/R35.

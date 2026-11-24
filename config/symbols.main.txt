@@ -1,0 +1,4 @@
+// PsyQ crt0 (SDK names): see AGENTS.md section 2.
+__SN_ENTRY_POINT = 0x800B065C; // type:func
+InitHeap = 0x800B0E3C; // type:func
+main = 0x80021D48; // type:func

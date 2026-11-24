@@ -1,0 +1,46 @@
+# WILDARMS.EXE: the main game program (AGENTS.md section 1).
+name: WILDARMS.EXE
+sha1: e64ad4c081120a52a62323b35b565c3325cdcf64
+options:
+  basename: main
+  target_path: extracted/WILDARMS.EXE
+  elf_path: build/main.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/main
+  src_path: src/main
+  build_path: build/main
+  ld_script_path: build/main.ld
+  ld_dependencies: True
+  find_file_boundaries: True
+  gp_value: 0x800D2540
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  symbol_addrs_path: [config/symbols.main.txt]
+  undefined_funcs_auto_path: build/main.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/main.undefined_syms_auto.txt
+  subalign: 2
+  ld_align_section_vram_end: False
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+segments:
+  - name: header
+    type: header
+    start: 0x0
+  - name: main
+    type: code
+    start: 0x800
+    vram: 0x80011420
+    bss_size: 0x62268
+    align: 4
+    subsegments:
+      - [0x800, rodata]
+      - [0x10770, asm]
+      - [0xB698C, data]
+      - { start: 0xC1DA8, type: bss, vram: 0x800D29C8 }
+  - [0xC1DA8, bin, exe_padding]
+  - [0xC2000]

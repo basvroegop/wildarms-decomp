@@ -1,0 +1,7 @@
+# copyrighted game data, never commit
+*.chd
+disc/
+extracted/
+# generated
+build/
+asm/
