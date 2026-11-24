@@ -1,0 +1,154 @@
+# Translation units of the game code (WILDARMS.EXE)
+
+The game text (0x80021390-0x800B0654, 1648 functions) is split into **34 units**, one C file each
+(`src/main/<file offset>.c`; the names are placeholders, R7). Each unit's rodata is a paired `.rodata`
+subsegment; its .data, .sdata, .sbss and .bss are named subsegments where they could be attributed.
+The byte gate is green after `rm -rf build asm && make split && make check`.
+
+## 1. What the compiler does (GCC 2.7.2 `-O2 -G8`, measured)
+
+These facts drive the boundary rules below. Each was checked by compiling small probe files with the
+project's cc1 (not kept; they are a few lines each: two functions with switches and string literals, a local
+array initialiser, initialised and uninitialised statics, top-level `__asm__`).
+
+1. **Function bodies are deferred.** cc1 parses the whole file before it outputs any function: strings,
+   local aggregate initialisers, const and initialised data and top-level `__asm__` come out at parse
+   time, in source order; then every function body is output in source order, and a function's jump
+   tables go to `.rdata` while it is output. So a unit's .rodata is
+   **[strings + const data, in source order][jump tables, in function order]**.
+2. **Jump tables are `.align 3`.** In the retail rodata every odd-length jump table that is followed by
+   another one in the same unit has a zero pad word (16 cases), and every jump table of a function has
+   the same address residue mod 8. Unit sections themselves are only 4-aligned in the link, so all jump
+   tables of one unit share one residue mod 8, and a residue change between adjacent tables without a pad
+   word is a unit boundary.
+3. **`-G8`:** strings of 8 bytes or less and initialised data of 8 bytes or less go to .sdata, in source
+   order with the rest of the unit's small data. File-scope statics without an initialiser are emitted at the
+   end of the unit (`.lcomm`), tentative definitions become commons (`.comm`).
+4. **$gp is a per-declaration choice.** A small global is reached through `$gp` only where the unit's
+   declaration gives its size; another unit with an incomplete declaration (array, struct of unknown
+   size) loads it with `lui`/`%lo`. One unit has one declaration, so a symbol that one function loads via
+   `$gp` and another loads with a plain (non-indexed) absolute load/store sits in two different units. No
+   function in the binary does both for the same symbol, which supports the rule.
+
+## 2. Evidence and how the boundaries were placed
+
+- **R, rodata breaks (proof of existence).** Walking the game rodata in address order: any non-jump-table
+  item after a jump table starts a new unit (`J→S`, `J→D`), and so does a jump-table residue change
+  (`jtbl residue a→b`). 28 such breaks. Only strings, jump tables and const data referenced from text count
+  as anchors; the three unattributed blocks (section 4) are excluded.
+- **G, $gp/absolute conflicts (proof of existence, one-declaration assumption).** 117 small symbols are
+  loaded or stored both via `$gp` and via a plain absolute access (indexed `lui/addu/lw` and address-of
+  `addiu` are excluded). Each gives "no unit holds a `$gp` user and an absolute user". Five boundaries
+  rest on these alone (`12B34`, `13CAC`, `472B0`, `9E058`, `9EC7C`); others are narrowed by them.
+- **Must-link.** A string shared by two functions (GCC merges equal literals only within a unit), and a
+  rodata or sdata anchor of a later function that sits before one of an earlier function, put those
+  functions in one unit. 13 such spans; none conflicts with a G constraint.
+- **Minimal cut set.** Each R window and each G pair is an interval that needs a cut; the minimum set of
+  cuts that stabs them all, avoiding the must-link spans, has 33 cuts. Fewer units is not possible with
+  this evidence; more units are likely (section 5).
+- **Position inside the feasible range** (soft evidence, so lower confidence): the cut was placed where the
+  fewest calls with all callers in the two neighbouring units, and the fewest data symbols used only by
+  those units, cross it, and where the .sdata, .data, .sbss and .bss orders (owner = unit of the first
+  user) need the fewest exceptions. Two were placed by hand: `11D28` starts at `func_80022948` (its only
+  callers are in `11D28`, and `10770`'s data order ends with `func_80022920`'s datum), and `53710` starts at
+  `func_80064330` (the pointer to its unit's string "0123456789ABCDEF" in .sdata is used only by
+  `func_80064330` and `func_800643BC`).
+
+**Confidence.** *Existence:* high for an R break, medium for a G-only boundary. *Position:* high when the
+feasible range is at most 3 functions, medium up to 15 functions or with a clear score minimum, low
+otherwise. A low position means the functions inside the stated range may belong to the neighbour; they
+have no rodata, so moving them later is a pure `INCLUDE_ASM` move with no rodata change.
+
+## 3. Units
+
+Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions where this unit can start
+(the chosen start is the text range's first address).
+
+| unit | text | rodata | .data | .sdata | .sbss | .bss | funcs | start-boundary evidence | confidence |
+|---|---|---|---|---|---|---|---|---|---|
+| `10770.c` | 80021390-80022948 | 80011498-800114E4 | 800C75AC-800C7654 | 800D2540-800D2580 | - | - | 19 | module start (first game function after the rodata/text split) | high |
+| `11D28.c` | 80022948-80023754 | 800114E4-800114F4 | - | 800D2580-800D25AC | - | - | 20 | rodata 800114E4 J→S; $gp/abs conflict on D_800D2C50, D_800D300C, D_800D3024, D_800D3064; start feasible 800227EC..8002298C (7 positions), chosen by hand | existence high, position medium |
+| `12B34.c` | 80023754-800248CC | - | - | - | - | - | 14 | $gp/abs conflict on D_800D2EB8, D_800D2EEC; start feasible 80023314..80023754 (8 positions) | existence medium, position medium |
+| `13CAC.c` | 800248CC-8002FB14 | 800114F4-80011570 | 800C7654-800C7724 | 800D25AC-800D25EC | 800D29C8-800D29D8 | - | 84 | $gp/abs conflict on D_800D2C98, D_800D3038; start feasible 800248B8..80025208 (8 positions) | existence medium, position medium |
+| `1EEF4.c` | 8002FB14-80038DF4 | 80011570-800115AC | 800C7724-800C772C | 800D25EC-800D261C | - | - | 80 | rodata 80011570 J→D; $gp/abs conflict on D_800D2D8C, D_800D2E88; start feasible 8002DAC4..80030A14 (40 positions) | existence high, position low |
+| `281D4.c` | 80038DF4-8003E324 | 800115AC-800115C0 | 800C772C-800C7DE4 | - | - | - | 46 | rodata 800115AC jtbl residue 0→4; $gp/abs conflict on D_800D25EC, D_800D2602, D_800D2604, D_800D2614 +1; start feasible 80038D70..80038DF4 (2 positions) | existence high, position high |
+| `2D704.c` | 8003E324-80044B08 | 800115C0-800115FC | 800C7DE4-800C7F6C | 800D261C-800D2620 | - | - | 44 | rodata 800115C0 jtbl residue 4→0; $gp/abs conflict on D_800D2D1C; start feasible 8003E2AC..8003E754 (6 positions) | existence high, position medium |
+| `33EE8.c` | 80044B08-80052174 | 800115FC-8001169C | 800C7F6C-800C872C | 800D2620-800D2644 | - | - | 216 | rodata 800115FC jtbl residue 0→4; $gp/abs conflict on D_800D2F1E, D_800D2F24, D_800D2F2E, D_800D2F38; start feasible 80044360..8004A9F8 (114 positions) | existence high, position low |
+| `41554.c` | 80052174-80057ED0 | 8001169C-80011774 | 800C872C-800C87F0 | 800D2644-800D267C | 800D29D8-800D29E0 | 800D30B0-800DC548 | 79 | rodata 8001169C J→S; start feasible 8004ECB0..80052814 (73 positions) | existence high, position medium |
+| `472B0.c` | 80057ED0-8005992C | 80011774-800117B8 | 800C87F0-800C8928 | - | - | 800DC548-800DC8D8 | 13 | $gp/abs conflict on D_800D2660, D_800D2F60; start feasible 80056BE0..80058A98 (34 positions) | existence medium, position low |
+| `48D0C.c` | 8005992C-80060588 | 800117B8-800118D8 | 800C8928-800C8AE8 | 800D267C-800D26F4 | 800D29E0-800D29E4 | 800DC8D8-800DC9F8 | 54 | rodata 800117B8 jtbl residue 4→0; start feasible 8005992C..8005B0E0 (11 positions) | existence high, position medium |
+| `4F968.c` | 80060588-8006221C | 800118D8-800119CC | 800C8AE8-800C8B14 | 800D26F4-800D2728 | - | - | 9 | rodata 800118D8 J→S; start feasible 800602F8..8006062C (5 positions) | existence high, position medium |
+| `515FC.c` | 8006221C-80064330 | 800119CC-800119F4 | 800C8B14-800C8B2C | 800D2728-800D2738 | - | - | 35 | rodata 800119CC jtbl residue 0→4; start feasible 800620B0..80063590 (27 positions) | existence high, position low |
+| `53710.c` | 80064330-80066330 | 800119F4-80011A90 | - | 800D2738-800D2740 | 800D29E4-800D2A28 | 800DC9F8-800DCA28 | 20 | rodata 800119F4 J→S; start feasible 800637F4..8006440C (14 positions), chosen by hand | existence high, position medium |
+| `55710.c` | 80066330-8006C638 | 8001E50C-8001E6C0 | 800C8B2C-800C8E04 | 800D2740-800D2854 | 800D2A28-800D2A50 | 800DCA28-800DCA88 | 65 | rodata 80011A90 J→D (end of `53710` J-phase, start of the table block); $gp/abs conflict on D_800D301C; start feasible 80066330..8006760C (15 positions) | existence high, position medium |
+| `5BA18.c` | 8006C638-80073290 | 8001E6C0-8001E7D4 | 800C8E04-800C8FC4 | 800D2854-800D2868 | 800D2A50-800D2A58 | - | 135 | rodata 8001E6C0 J→D; $gp/abs conflict on D_800D2DB8; start feasible 8006C04C..8006C638 (12 positions) | existence high, position medium |
+| `62670.c` | 80073290-8007553C | 8001E7D4-8001E858 | 800C8FC4-800C8FD0 | - | 800D2A58-800D2A80 | 800DCA88-800DCA98 | 21 | rodata 8001E7D4 J→D; $gp/abs conflict on D_800D2EDA; start feasible 8007240C..80073290 (21 positions) | existence high, position low |
+| `6491C.c` | 8007553C-80078E6C | 8001E858-8001E880 | 800C8FD0-800C9174 | - | - | - | 27 | rodata 8001E858 jtbl residue 4→0; start feasible 80075358..80075704 (4 positions) | existence high, position medium |
+| `6824C.c` | 80078E6C-8007D60C | 8001E880-8001E990 | 800C9174-800C9420 | - | 800D2A80-800D2A90 | - | 80 | rodata 8001E880 J→D; start feasible 80075D00..8007B138 (67 positions) | existence high, position low |
+| `6C9EC.c` | 8007D60C-80081ED4 | 8001E990-8001EADC | 800C9420-800C9558 | 800D2868-800D2878 | 800D2A90-800D2A9C | 800DCA98-800DCAC8 | 74 | rodata 8001E990 J→D; start feasible 8007D11C..8007D660 (12 positions) | existence high, position medium |
+| `712B4.c` | 80081ED4-800852A4 | 8001EADC-8001EC08 | 800C9558-800C957C | 800D2878-800D287C | 800D2A9C-800D2AB0 | - | 24 | rodata 8001EADC J→D; start feasible 800819B4..8008225C (12 positions) | existence high, position medium |
+| `74684.c` | 800852A4-8008824C | 8001EC08-8001ECCC | 800C957C-800C9614 | 800D287C-800D2880 | 800D2AB0-800D2AD0 | 800DCAC8-800DCCE4 | 26 | rodata 8001EC08 J→D; start feasible 80085138..8008560C (7 positions) | existence high, position medium |
+| `7762C.c` | 8008824C-8008E14C | 8001ECCC-8001EDB8 | 800C9614-800C9A64 | 800D2880-800D289C | 800D2AD0-800D2AE8 | 800DCCE4-800DCCE8 | 98 | rodata 8001ECCC J→D; start feasible 800871B4..800891F4 (29 positions) | existence high, position low |
+| `7D52C.c` | 8008E14C-8008F9EC | 8001EDB8-8001EE28 | 800C9A64-800C9FCC | - | - | - | 15 | rodata 8001EDB8 jtbl residue 4→0; start feasible 8008CC7C..8008E25C (64 positions) | existence high, position low |
+| `7EDCC.c` | 8008F9EC-80093404 | 8001EE28-8001EE64 | 800C9FCC-800CA470 | 800D289C-800D28A0 | 800D2AE8-800D2B08 | 800DCCE8-800DD2E8 | 24 | rodata 8001EE28 J→D; start feasible 8008EE10..80090810 (29 positions) | existence high, position low |
+| `827E4.c` | 80093404-800964DC | 8001EE64-8001EF24 | 800CA470-800CA518 | 800D28A0-800D28C0 | 800D2B08-800D2B28 | 800DD2E8-800DD430 | 32 | rodata 8001EE64 jtbl residue 0→4; start feasible 80092928..80093E68 (13 positions) | existence high, position medium |
+| `858BC.c` | 800964DC-8009B90C | 8001EF24-8001EF68 | 800CA518-800CA658 | 800D28C0-800D28D0 | - | 800DD430-800DD454 | 68 | rodata 8001EF24 J→D; start feasible 80096410..80096504 (5 positions) | existence high, position medium |
+| `8ACEC.c` | 8009B90C-8009BD6C | 8001EF68-8001EF94 | - | - | - | - | 4 | rodata 8001EF68 jtbl residue 4→0; start feasible 8009A8E8..8009BA8C (9 positions) | existence high, position medium |
+| `8B14C.c` | 8009BD6C-8009D8D8 | 8001EF94-8001EFC0 | 800CA658-800CA688 | 800D28D0-800D28D8 | - | - | 16 | rodata 8001EF94 jtbl residue 0→4; start feasible 8009BD6C..8009CE78 (9 positions) | existence high, position medium |
+| `8CCB8.c` | 8009D8D8-800A7318 | 8001EFC0-8001F0A8 | 800CA688-800CAC84 | 800D28D8-800D2930 | 800D2B28-800D2B30 | 800DD454-800DD468 | 142 | rodata 8001EFC0 J→D; start feasible 8009D824..800A67B0 (137 positions) | existence high, position low |
+| `966F8.c` | 800A7318-800A8890 | 8001F0A8-8001F0F0 | 800CAC84-800CAD08 | 800D2930-800D2954 | 800D2B30-800D2B50 | 800DD468-800DD4C8 | 10 | rodata 8001F0A8 J→S; start feasible 800A72C0..800A7D28 (8 positions) | existence high, position medium |
+| `97C70.c` | 800A8890-800AEC78 | 8001F0F0-8001F0FC | 800CAD08-800CAD14 | 800D2954-800D29B4 | 800D2B50-800D2B80 | 800DD4C8-800DD5D0 | 36 | rodata 8001F0F0 J→S; start feasible 800A8890..800A8D44 (3 positions) | existence high, position high |
+| `9E058.c` | 800AEC78-800AF89C | - | 800CAD14-800CADF0 | 800D29B4-800D29BC | 800D2B80-800D2B88 | 800DD5D0-800DD600 | 6 | $gp/abs conflict on D_800D29B4, D_800D29B6, D_800D29B8, D_800D29BA; start feasible 800AE788..800AEFD8 (7 positions) | existence medium, position medium |
+| `9EC7C.c` | 800AF89C-800B0654 | 8001F0FC-8001F110 | - | 800D29BC-800D29C0 | 800D2B88-800D2B98 | - | 12 | $gp/abs conflict on D_800D29B4, D_800D29B6, D_800D29B8, D_800D29BA; start feasible 800AF0CC..800AF89C (4 positions) | existence medium, position medium |
+
+Totals: 1648 functions (1628 `INCLUDE_ASM`, 2 C functions in `13CAC.c`, 18 empty `void f(void) {}` stubs).
+
+## 4. Regions not attributed to a unit
+
+| region | range | why it is not split or not attributed |
+|---|---|---|
+| rodata lead | 80011420-80011498 | Ten small tables before `main`'s strings; nine start with a word that holds its own address, followed by function and data pointers (`rsin`, `rcos`, `rand`, `RotMatrix`, `LoadImage`...). Code writes to them (`func_8002FD50`, `func_8004ECF8`), so they are not ordinary GCC rodata. Either `10770.c`'s first const data or a separate object linked first; kept as its own `rodata` subsegment. |
+| rodata tables | 80011A90-8001E50C | 0x4A7C bytes of const game tables (item, spell, monster, place names and descriptions, stat tables) referenced from all over the program, between the J-phase of `53710` and the S-phase of `55710`. 64 blocks start with a self-address word, like the lead tables; that is a plausible object boundary per block (data-only objects), but not proven, so it stays one `rodata` subsegment. It could also be the head of `55710`'s S-phase. |
+| rodata tail | 8001F110-80020910 | A 0x1800-byte all-zero table indexed as 16-byte cells by `func_80054A38` (unit `41554`), after the last unit's strings. Could be the last unit's data or a separate object; own `rodata` subsegment. |
+| `rest_sbss` | 800D2B98-800D30B0 | PsyQ .sbss (first referenced 800D2B98) and the .sbss commons, where game and library commons are interleaved in linker order. |
+| `rest_bss` | 800DD600-80134C30 | PsyQ .bss and all .bss commons (same reason). The game's own bss data (most of its globals) lives here; its owners are the units that define the matching tentative definitions, which the binary does not show. |
+
+## 5. Units that probably contain more units
+
+No evidence splits these further, so each is reported as one unit: `33EE8.c` (216 functions),
+`8CCB8.c` (142), `5BA18.c` (135), `7762C.c` (98), `13CAC.c` (84), `1EEF4.c` (80), `6824C.c` (80),
+`41554.c` (79), `6C9EC.c` (73). A unit without strings, const data, jump tables or a `$gp` conflict
+is invisible to these methods. Signals that could split them later: a function that becomes C and whose
+declarations then prove a `$gp`/absolute split, static-function call clusters, and the self-address
+word hypothesis for data.
+
+## 6. Config and source layout
+
+- `config/main.yaml`: 34 `c` subsegments; 32 paired `.rodata` subsegments (units `12B34` and `9E058` have
+  no rodata) plus the three unattributed `rodata` blocks; per-unit `data`, `sdata`, `sbss` and `bss`
+  subsegments named after the unit, plus `rest_sbss`/`rest_bss`; `section_order` gained `.sbss`.
+- **`migrate_rodata_to_functions: True`**, with `force_not_migration` on every non-jump-table rodata symbol
+  of the units (47, `config/symbols.main.txt`). Jump tables (all 83) migrate into their function's `.s`, so
+  they come out inside the deferred `INCLUDE_ASM` body, in function order; strings and const data are
+  `INCLUDE_RODATA` at file scope, placed just before their first user. That is the order GCC uses (1.1),
+  so a function can be turned into C one at a time: delete its `INCLUDE_ASM` (and the `INCLUDE_RODATA`
+  of its own strings/consts) and GCC puts its literals and jump tables where the asm put them.
+- `jtbl_80011A0C` got `size:0x84`: spimdisasm had absorbed the next word (the first self-address word of the
+  table block, now `D_80011A90`) into the jump table.
+- `include/labels.inc`: splat regenerates it on `make split`, and its default `jlabel` (local) now works,
+  because every jump table sits in the same `.s` as its labels. The global `jlabel` workaround is gone.
+- `src/main/*.c`: generated by splat, then given the R32 purpose line and `#include "main/main.h"`.
+  `func_800267E4` and `func_8002F328` moved unchanged into `13CAC.c`; their prototypes in
+  `include/main/main.h` are now under `// 13CAC.c`.
+- `.data`/`.sdata`/`.sbss`/`.bss` are attributed by name, still as asm. A unit that defines its data in
+  C must switch that subsegment to the dot form (`.data`, ...).
+
+## 7. Open
+
+- Positions marked *low* (10 boundaries) and the units in section 5.
+- Whether the lead and table blocks are data-only objects (self-address words), and who owns the tail table.
+- The data attribution uses "the unit of the first user"; a global defined in one unit and first used by an
+  earlier one is misattributed. 11 .sdata, 13 .data and 1 .bss symbols disagree with that rule in the
+  chosen segmentation (they are inside another unit's range).
+- Owners of the commons in `rest_sbss`/`rest_bss`, and the split between PsyQ statics and commons there.
+- Real unit names (R7); none of the strings name a source file.
