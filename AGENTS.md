@@ -153,10 +153,25 @@ modules en alle workers:
 | asm en linkerscript regenereren | `tools/dk make split` (overschrijft geen bestaande `src/*.c`) |
 | bouwen | `tools/dk make -j12` |
 | byte gate | `tools/dk make -j12 check`: `sha1sum -c config/checksums.sha1`, met als uitvoer `build/main.exe: OK` |
-| per-functiecheck | tbd: C-tool die een functie uit `build/main.elf` vergelijkt met het origineel (open punt 2) |
-| rulechecker | tbd: C-tool voor de [match]-rijen (open punt 5) |
+| per-functiecheck | `tools/dk make diff F=<func>` (meerdere: `F="a b"`, listing: `V=1`); zonder `F`: alle C-functies |
+| rulechecker | `tools/dk make rules` (alleen [match]: `build/tools/rulecheck -q`); exit 1 bij een [match]-finding |
+| voortgang | `tools/dk make progress`: matched onder de rules en bytes matched, per module en unit, plus `MATCH-PENDING` |
+| baseline | `reports/progress.txt`, bijgewerkt bij elke merge (orchestrator) |
 
 Alleen de succesregel van de byte gate telt. Een functie is pas matched als de gate OK is *en* de rules haalt.
+
+### Checkerconventies
+
+- **R36-markering:** een local die nergens gebruikt wordt, telt niet als nepcode (R17) als op zijn regel, of op de
+  commentaarregel er direct boven, `R36` of `BUG` staat. Dat label vraagt het bewijs uit R36.
+- **R13:** niet geïmplementeerd. Het project is C, dus de rule is niet van toepassing.
+- **Bekende gaten** (de reviewer let erop):
+  - R4 vangt niet `((u8 *)p)[N]` en niet `(s32)p + N`;
+  - R17 vangt geen locals die geschreven maar nooit gelezen worden;
+  - `volatile` in `#define`-bodies wordt niet gecontroleerd;
+  - `#if`-takken worden zonder preprocessor gelezen.
+- **Lege functies** die splat als `void f(void) {}` schrijft, tellen mee als matched. Hun prototype (de
+  parameters) is nog niet bewezen.
 
 ### Rule-wijzigingen ten opzichte van de catalogus
 
@@ -256,11 +271,7 @@ Klaar (2026-11-24):
 - **Hoofdprogramma:** de splat-config en de byte gate voor `WILDARMS.EXE`. De gate is OK, ook met twee C-functies.
 
 Open:
-1. **Tooling, in C (orchestrator-regel):**
-   - een per-functiediff, die de functie in `build/main.elf` vergelijkt met het retail-adres en
-     relocatievelden maskeert;
-   - de rulechecker voor de [match]-rijen (R1, R2, R4, R17, R18), plus advieswaarschuwingen voor R7, R33 en R35;
-   - een voortgangsrapport met beide getallen: matched onder de rules, en bytes matched.
+1. ~~Tooling in C~~: klaar (`make diff`, `make rules`, `make progress`).
 2. **PsyQ-libs:** identificeren met signatures (PsyQ 4.0-`.LIB`'s, of een publieke signatureset), daarna het
    lib-segment afsplitsen, de SDK-namen in `config/symbols.main.txt` zetten en de `ORIGINAL-ASM`-lijst vastleggen.
 3. **Unitgrenzen** van de spelcode vinden en `10770.c` opsplitsen in units, elk met een gekoppelde `.rodata`- en

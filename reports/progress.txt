@@ -1,0 +1,9 @@
+module main (extracted/WILDARMS.EXE)
+  matched under the rules     22 / 2147  functions (  1.0%)        340 / 680128   bytes (  0.0%)
+  bytes matched               22 / 2147  functions (  1.0%)        340 / 680128   bytes (  0.0%)
+ unit src/main/10770.c
+  matched under the rules     22 / 2147  functions (  1.0%)        340 / 680128   bytes (  0.0%)
+  bytes matched               22 / 2147  functions (  1.0%)        340 / 680128   bytes (  0.0%)
+ MATCH-PENDING (bytes match, a [match] rule fails): 0
+ C functions whose bytes do not match: 0
+ ORIGINAL-ASM (config/original_asm.txt; excluded from both numbers): 0
