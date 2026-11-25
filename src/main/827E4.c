@@ -41,12 +41,12 @@ void func_80093404( unkWindow_t *win )
     if ( win->unk_1C & 0x100 ) {
         win->unk_20 = 900;
         win->unk_22 = 0;
-        win->unk_24 = D_800D2C58->unk_2;
+        win->unk_24[0] = D_800D2C58->unk_2;
     }
     if ( win->unk_1C & 0x200 ) {
         win->unk_20 = 902;
         win->unk_22 = 0;
-        win->unk_26 = 0;
+        win->unk_24[1] = 0;
     }
     func_80057DEC( win, D_800D2B08_panels, 0 );
 }
@@ -77,13 +77,13 @@ s32 func_800934A8( unkWindow_t *win )
     s32 result;
 
     D_800D2F28 = 1;
-    id = D_80134BD8[D_800D2C58->unk_2];
+    id = D_80134BD8.unk_0[D_800D2C58->unk_2];
     ctx = D_800D2DB8;
     D_800D2C50 |= 0x02000000;
     result = 0;
     switch ( win->unk_20 ) {
     case 900:
-        D_800D2C58->unk_2 = win->unk_24;
+        D_800D2C58->unk_2 = win->unk_24[0];
         switch ( func_80057FF0( win, D_800D2E68, 3, 1, 0 ) ) {
         case 1:
             D_800D2F28 = 0;
@@ -123,7 +123,7 @@ s32 func_800934A8( unkWindow_t *win )
         win->unk_20 = 900;
         break;
     case 902:
-        D_800D2C58->unk_4 = win->unk_26;
+        D_800D2C58->unk_4 = win->unk_24[1];
         switch ( func_80057FF0( win, D_800D2E68, 3, 1, 1 ) ) {
         case 1:
             D_800D2F28 = 0;
@@ -207,13 +207,13 @@ void func_80093DA8( unkWindow_t *win )
     s32 i;
 
     for ( i = 0; i < D_800D2E68; i++ ) {
-        D_800DD318[i] = D_80134BD8[i];
+        D_800DD318[i] = D_80134BD8.unk_0[i];
         D_800DD324[i] = -1;
     }
     win->unk_20 = 0;
     win->unk_22 = 0;
     D_800D2B08 = D_800D2E68;
-    win->unk_24 = D_800D2C58->unk_2;
+    win->unk_24[0] = D_800D2C58->unk_2;
     func_80057DEC( win, D_800DD2E8, 2 );
 }
 
@@ -229,7 +229,118 @@ void func_80093E40( unkWindow_t *win )
     func_80057E68( win, D_800DD2E8, 2 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_80093E68);
+/*
+================
+func_80093E68
+
+Window handler 3 (update): the party order window. Steps 0-2 pick the member for each new slot
+(D_800DD318 holds those left to pick, D_800DD324 the new order, D_800DD330 the cursor of each
+step); step 3 confirms and reorders the party. Cancel takes back the last pick, or leaves the
+window on step 0
+================
+*/
+s32 func_80093E68( unkWindow_t *win )
+{
+    UnkCtx_80071C48 *ctx;
+    s32 ret;
+    s32 i;      // RULE-EXCEPTION: R30, the count of members up to the cursor (steps 0-2), then a
+                // slot index: retail keeps both in $a3; a separate count moves it to another
+                // register
+    s32 j;
+    s32 k;
+
+    ret = 0;
+    ctx = D_800D2DB8;
+    D_800D2C50 &= ~0x8000000;
+    switch ( func_80057FF0( win, D_800D2B08, D_800D2B08, 1, 0 ) ) {
+    case 1:
+        switch ( win->unk_20 ) {
+        case 0:
+        case 1:
+        case 2:
+            // j walks the slots, i counts the members left to place, up to the cursor
+            i = -1;
+            D_800DD330[win->unk_20] = win->unk_24[0];
+            for ( j = 0; i != win->unk_24[0]; j++ ) {
+                if ( D_800DD318[j] != -1 ) {
+                    i++;
+                }
+            }
+            D_800DD324[win->unk_20] = D_800DD318[j - 1];
+            D_800DD318[j - 1] = -1;
+            if ( --D_800D2B08 == 0 ) {
+                D_800D2B0C = win->unk_20;
+                win->unk_20 = 2;
+                win->unk_24[0] = 0;
+            } else if ( D_800D2B08 == win->unk_24[0] ) {
+                win->unk_24[0] = D_800D2B08 - 1;
+            }
+            win->unk_20++;
+            break;
+        case 3:
+            for ( i = 2; i >= 0; i-- ) {
+                for ( j = 0; j < D_800D2E68; j++ ) {
+                    if ( D_800DD324[i] >= 0 && D_800DD324[i] == D_80133DD8.unk_420[j] ) {
+                        for ( k = j; k > 0; k-- ) {
+                            D_80133DD8.unk_420[k] = D_80133DD8.unk_420[k - 1];
+                        }
+                        D_80133DD8.unk_420[k] = D_800DD324[i];
+                        break;
+                    }
+                }
+            }
+            ret = 0x20000;
+            func_80068108();
+            D_80133DD8.unk_8 = D_80134BD8;
+            func_8007E934();
+            func_8006D420( ctx );
+            D_800D2C50 |= 0x8000000;
+            break;
+        }
+        break;
+    case 2:
+        switch ( win->unk_20 ) {
+        case 0:
+            ret = 0x20000;
+            D_800D2C50 |= 0x8000000;
+            break;
+        case 1:
+        case 2:
+            D_800D2B08++;
+            for ( i = 0; i < D_800D2E68; i++ ) {
+                if ( D_80134BD8.unk_0[i] == D_800DD324[D_800D2E68 - D_800D2B08] ) {
+                    D_800DD318[i] = D_80134BD8.unk_0[i];
+                    break;
+                }
+            }
+            D_800DD324[D_800D2E68 - D_800D2B08] = -1;
+            win->unk_20--;
+            win->unk_24[0] = D_800DD330[win->unk_20];
+            break;
+        case 3:
+            D_800D2B08++;
+            for ( i = 0; i < D_800D2E68; i++ ) {
+                if ( D_80134BD8.unk_0[i] == D_800DD324[D_800D2E68 - D_800D2B08] ) {
+                    D_800DD318[i] = D_80134BD8.unk_0[i];
+                    break;
+                }
+            }
+            D_800DD324[D_800D2E68 - D_800D2B08] = -1;
+            win->unk_20 = D_800D2B0C;
+            win->unk_24[0] = D_800DD330[win->unk_20];
+            break;
+        }
+        break;
+    case -1:
+    case 0:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        break;
+    }
+    return ret;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/827E4", func_800942A8);
 #ifdef NON_MATCHING
@@ -283,7 +394,7 @@ void func_800942A8( unkWindow_t *win, u_long *ot )
         }
         func_80057424( 0x3C0, 0x100 );
         if ( win->unk_20 != 3 ) {
-            func_800574CC( 112, ( win->unk_24 << 4 ) | 10, 64, 12, 2 );
+            func_800574CC( 112, ( win->unk_24[0] << 4 ) | 10, 64, 12, 2 );
         } else {
             func_800574CC( 152, 42, 24, 12, 2 );
         }
@@ -328,8 +439,8 @@ void func_80094570( s32 slot )
 {
     s32 id;
 
-    id = D_80134BD8[slot];
-    func_800540F4( D_80011ABC[id], 64, 500, 12, 0, func_80045FEC( &D_80133DEC[id] ) | 0x300 );
+    id = D_80134BD8.unk_0[slot];
+    func_800540F4( D_80011ABC[id], 64, 500, 12, 0, func_80045FEC( &D_80133DD8.unk_14[id] ) | 0x300 );
 }
 
 /*
@@ -374,7 +485,7 @@ void func_80094708( unkWindow_t *win )
 {
     s32 id;
 
-    id = D_80134BD8[D_800D2C58->unk_2];
+    id = D_80134BD8.unk_0[D_800D2C58->unk_2];
     win->unk_20 = 500;
     D_800D2B10 = D_800D2DB8->unk_25E8->unk_1C[id].unk_150;
     func_80057DEC( win, D_800DD340, 2 );
@@ -481,7 +592,7 @@ s32 func_800950E4( s32 id )
     u32 flags;
 
     ctx = D_800D2DB8;
-    if ( D_80134BD8[D_800D2C58->unk_2] == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 1 ) {
+    if ( D_80134BD8.unk_0[D_800D2C58->unk_2] == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 1 ) {
         flags = func_800950C8( id )->unk_1C >> 9;
         if ( D_800D2C50 & 0x40000000 ) {
             return flags & 1;
@@ -510,7 +621,7 @@ s32 func_800951A8( s32 id )
     UnkCtx_80071C48 *ctx;
 
     ctx = D_800D2DB8;
-    if ( D_80134BD8[D_800D2C58->unk_2] == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 1 ) {
+    if ( D_80134BD8.unk_0[D_800D2C58->unk_2] == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 1 ) {
         return func_800950C8( id )->unk_1C >> 11;
     }
     return ( func_800950C8( id )->unk_2 >> 3 ) & 0x1F;
@@ -527,7 +638,7 @@ void func_80095234( unkWindow_t *win )
 {
     win->unk_20 = 100;
     win->unk_22 = D_800D2C58->unk_A;
-    win->unk_24 = D_800D2C58->unk_C;
+    win->unk_24[0] = D_800D2C58->unk_C;
     func_80057DEC( win, D_800D2B18_panels, 0 );
     func_80045B58( win );
     D_800D2F88 = D_800D2E80 = ( win->unk_0.unk_8.h - 16 ) / 12 * 2;
@@ -573,20 +684,20 @@ s32 func_800952EC( unkWindow_t *win )
     refresh = 0;
     cursor = -1;
     ctx = D_800D2DB8;
-    id = D_80134BD8[D_800D2C58->unk_2];
+    id = D_80134BD8.unk_0[D_800D2C58->unk_2];
     changed = 0;
     D_800D2C58->unk_A = win->unk_22;
-    D_800D2C58->unk_C = win->unk_24;
-    D_800D2C58->unk_8 = D_8010E6C0[win->unk_24];
+    D_800D2C58->unk_C = win->unk_24[0];
+    D_800D2C58->unk_8 = D_8010E6C0[win->unk_24[0]];
     D_800D2CB4 &= ~0x2;
     win->unk_0.unk_8.x = 24;
     result = 0;
     switch ( win->unk_20 ) {
     case 100:
-        prev = win->unk_24;
+        prev = win->unk_24[0];
         switch ( func_80057FF0( win, D_800D2D5A, D_800D2F88 / 2, 2, 0 ) ) {
         case -1:
-            cursor = win->unk_24;
+            cursor = win->unk_24[0];
             if ( prev != cursor || func_80057238() != 0 ) {
                 changed = 1;
             }
@@ -594,7 +705,7 @@ s32 func_800952EC( unkWindow_t *win )
         case 1:
             func_800641E0( 1 );
             win->unk_20 = 101;
-            win->unk_26 = win->unk_24;
+            win->unk_24[1] = win->unk_24[0];
             break;
         case 2:
             result = 0x100000;
@@ -610,20 +721,20 @@ s32 func_800952EC( unkWindow_t *win )
         }
         break;
     case 101:
-        prev = win->unk_26;
+        prev = win->unk_24[1];
         switch ( func_80057FF0( win, D_800D2D5A, D_800D2F88 / 2, 2, 1 ) ) {
         case -1:
-            cursor = win->unk_26;
+            cursor = win->unk_24[1];
             if ( prev != cursor || func_80057238() != 0 ) {
                 changed = 1;
             }
             break;
         case 1:
-            if ( win->unk_24 == win->unk_26 ) {
+            if ( win->unk_24[0] == win->unk_24[1] ) {
                 win->unk_20 = 102;
-                if ( func_8007E640( win->unk_24 ) != 0
-                     && func_800950E4( D_8010E6C0[win->unk_24] ) != 0 ) {
-                    if ( D_8010E6C0[win->unk_24] == 25 ) {
+                if ( func_8007E640( win->unk_24[0] ) != 0
+                     && func_800950E4( D_8010E6C0[win->unk_24[0]] ) != 0 ) {
+                    if ( D_8010E6C0[win->unk_24[0]] == 25 ) {
                         if ( func_8003050C( 0 ) != 0 ) {
                             func_800641E0( 1 );
                             result = 0x68003;
@@ -634,7 +745,7 @@ s32 func_800952EC( unkWindow_t *win )
                         }
                     } else {
                         func_800641E0( 1 );
-                        val = func_800951A8( D_8010E6C0[win->unk_24] );
+                        val = func_800951A8( D_8010E6C0[win->unk_24[0]] );
                         if ( val != 0 ) {
                             result = 0x40200;
                             if ( val & 7 ) {
@@ -649,9 +760,9 @@ s32 func_800952EC( unkWindow_t *win )
                             kind = 0;
                         } else {
                             result = 0x280000;
-                            if ( D_8010E6C0[win->unk_24] == 25 ) {
+                            if ( D_8010E6C0[win->unk_24[0]] == 25 ) {
                                 kind = -3;
-                            } else if ( D_8010E6C0[win->unk_24] == 71 ) {
+                            } else if ( D_8010E6C0[win->unk_24[0]] == 71 ) {
                                 kind = -1;
                             } else {
                                 kind = 4;
@@ -661,16 +772,16 @@ s32 func_800952EC( unkWindow_t *win )
                     if ( kind < 0xFF ) {
                         switch ( D_800D2F08 ) {
                         case 0:
-                            func_8007ECD4( win, D_800D2C58->unk_2, D_8010E6C0[win->unk_24],
-                                           win->unk_26, 1, kind );
+                            func_8007ECD4( win, D_800D2C58->unk_2, D_8010E6C0[win->unk_24[0]],
+                                           win->unk_24[1], 1, kind );
                             break;
                         case 1:
-                            func_8007ECD4( win, D_800D2C58->unk_2, D_8010E6C0[win->unk_24],
-                                           win->unk_26, 0, kind );
+                            func_8007ECD4( win, D_800D2C58->unk_2, D_8010E6C0[win->unk_24[0]],
+                                           win->unk_24[1], 0, kind );
                             break;
                         case 2:
-                            func_8007ECD4( win, D_800D2C58->unk_2, D_8010E6C0[win->unk_24],
-                                           win->unk_26, 2, kind );
+                            func_8007ECD4( win, D_800D2C58->unk_2, D_8010E6C0[win->unk_24[0]],
+                                           win->unk_24[1], 2, kind );
                             break;
                         }
                     }
@@ -680,19 +791,19 @@ s32 func_800952EC( unkWindow_t *win )
             } else {
                 func_800641E0( 1 );
                 win->unk_20 = 100;
-                val = D_80133DD8.unk_174[win->unk_26];     // swap the two entries
-                kind = D_80133DD8.unk_274[win->unk_26];
-                D_80133DD8.unk_174[win->unk_26] = D_80133DD8.unk_174[win->unk_24];
-                D_80133DD8.unk_274[win->unk_26] = D_80133DD8.unk_274[win->unk_24];
-                D_80133DD8.unk_174[win->unk_24] = val;
-                D_80133DD8.unk_274[win->unk_24] = kind;
+                val = D_80133DD8.unk_174[win->unk_24[1]];     // swap the two entries
+                kind = D_80133DD8.unk_274[win->unk_24[1]];
+                D_80133DD8.unk_174[win->unk_24[1]] = D_80133DD8.unk_174[win->unk_24[0]];
+                D_80133DD8.unk_274[win->unk_24[1]] = D_80133DD8.unk_274[win->unk_24[0]];
+                D_80133DD8.unk_174[win->unk_24[0]] = val;
+                D_80133DD8.unk_274[win->unk_24[0]] = kind;
                 refresh = 1;
-                win->unk_24 = win->unk_26;
+                win->unk_24[0] = win->unk_24[1];
             }
             break;
         case 2:
             win->unk_20 = 100;
-            win->unk_24 = win->unk_26;
+            win->unk_24[0] = win->unk_24[1];
             break;
         case 3:
         case 4:
@@ -807,10 +918,10 @@ void func_80095A08( unkWindow_t *win )
         win->unk_20 = 201;
     }
     win->unk_22 = ( win->unk_1C & 0x8000 ) ? D_800D2C58->unk_14[0]
-                                           : D_800D2C58->unk_14[D_80134BD8[D_800D2C58->unk_2]];
-    win->unk_26 = win->unk_24 = ( win->unk_1C & 0x8000 )
+                                           : D_800D2C58->unk_14[D_80134BD8.unk_0[D_800D2C58->unk_2]];
+    win->unk_24[1] = win->unk_24[0] = ( win->unk_1C & 0x8000 )
                                     ? D_800D2C58->unk_1A[0]
-                                    : D_800D2C58->unk_1A[D_80134BD8[D_800D2C58->unk_2]];
+                                    : D_800D2C58->unk_1A[D_80134BD8.unk_0[D_800D2C58->unk_2]];
     func_80057DEC( win, D_800DD400, 2 );
     func_80045954( win, ( win->unk_1C & 0x8000 ) ? func_8003050C( 0 ) - 1 : D_800D2C58->unk_2 );
     D_800D2EC0 = -1;
@@ -881,7 +992,7 @@ void func_8009648C( unkWindow_t *win )
 {
     win->unk_20 = 400;
     win->unk_22 = 0;
-    win->unk_24 = 0;
+    win->unk_24[0] = 0;
     func_80057DEC( win, D_800D2B20, 0 );
     func_800458BC( D_800D2C58->unk_2 );
 }

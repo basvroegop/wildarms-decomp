@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "main/main.h"
+#include <rand.h>
 
 /*
 ================
@@ -116,7 +117,7 @@ s32 func_8009C0A0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
             continue;
         }
         if ( unit->unk_4->unk_2C == 0xC5 ) {
-            n = func_80098F48( unit, D_801341EC[arg2].unk_0, 3 );
+            n = func_80098F48( unit, D_80133DD8.unk_414[arg2].unk_0, 3 );
             if ( n != 0 ) {
                 func_80072BE0( ctx, arg2, arg3, 0x25 );
                 func_80072C18( ctx, arg2, n - 1 );
@@ -154,7 +155,7 @@ s32 func_8009C0A0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
             }
         } else {
             ret = func_8009953C( ctx, unit, arg2, id, arg3, kind, ret );
-            if ( lowCount >= 2 && func_80098F48( unit, D_801341EC[arg2].unk_0, 1 ) ) {
+            if ( lowCount >= 2 && func_80098F48( unit, D_80133DD8.unk_414[arg2].unk_0, 1 ) ) {
                 ret = func_800992A8( ctx, target, arg2, id, arg3, kind, ret );
                 if ( kind != 4 && ret == 0 && func_8009BD6C( ctx, unit, arg2, arg3, 4, id, 5 ) ) {
                     ret = 3;
@@ -172,10 +173,10 @@ s32 func_8009C0A0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
     }
 
     if ( ret == 1 && lowCount >= 2 ) {
-        n = func_80098F48( unit, D_801341EC[arg2].unk_0, 1 );
+        n = func_80098F48( unit, D_80133DD8.unk_414[arg2].unk_0, 1 );
         if ( n != 0 ) {
             func_80072C18( ctx, arg2, n - 1 );
-            unit->unk_116 = -1;
+            unit->unk_110[0].unk_6 = -1;
         }
     }
     return ret;
@@ -234,7 +235,7 @@ s32 func_8009C654( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
     s32 mask;
     s32 ret;
 
-    key = D_801341EC[arg2].unk_0;
+    key = D_80133DD8.unk_414[arg2].unk_0;
     idx = func_80098DEC( unit );
     if ( idx >= 0 && !func_80072460( ctx, D_8001DA30[idx].unk_2, 4 ) ) {
         n = func_80098F48( unit, key, 3 );
@@ -357,7 +358,7 @@ s32 func_8009CA04( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
     s32 mask;
     s32 ret;
 
-    key = D_801341EC[arg2].unk_0;
+    key = D_80133DD8.unk_414[arg2].unk_0;
     idx = func_80098DEC( unit );
     if ( idx >= 0 && !func_80072460( ctx, D_8001DA30[idx].unk_2, 4 ) ) {
         i = func_80098F48( unit, key, 3 );
@@ -594,8 +595,8 @@ s32 func_8009CE78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
             case 5:
                 total = 0;
                 for ( j = 0; j < 3; j++ ) {
-                    if ( D_80134BD8[j] >= 0 ) {
-                        total += D_80133DD8.unk_14[D_80134BD8[j]].unk_6;
+                    if ( D_80134BD8.unk_0[j] >= 0 ) {
+                        total += D_80133DD8.unk_14[D_80134BD8.unk_0[j]].unk_6;
                     }
                 }
                 if ( func_80071C48( ctx, &group, &slot, 1 )->unk_8->unk_50 < total ) {

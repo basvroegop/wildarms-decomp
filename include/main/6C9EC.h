@@ -1,0 +1,34 @@
+// 6C9EC.h -- what 6C9EC.c defines (signatures from the call sites)
+
+#ifndef MAIN_6C9EC_H
+#define MAIN_6C9EC_H
+
+#include "common.h"
+#include "main/menu_window.h"
+#include "main/btl_local.h"
+
+extern u8   D_800D2874;             // .sdata: 1-based unit of group 4, 0 for none
+
+//
+// 6C9EC.c
+//
+void func_8007D660( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );
+void func_8007E160( u8 *arg0, u8 *arg1, UnkCtx_80071C48 *ctx );
+s32  func_8007E220( s32 id, s32 member );
+s32  func_8007E340( s32 index, s32 id, s32 member );
+s32  func_8007E640( s32 slot );
+void func_8007E934( void );
+void func_8007ECD4( unkWindow_t *win, s32 slot, s32 id, s32 target, s32 arg4, s32 kind );
+void func_8007EF14( UnkCtx_80071C48 *ctx, s32 arg1 );
+void func_8007F12C( unkWindow_t *win, s32 slot, s32 arg2 );
+void func_8007F1CC( s32 slot, s32 arg1 );
+void func_8007FBAC( void );
+void func_800808A8( UnkUnit_80071C48 *unit, s32 arg1 );
+void func_800808E0( UnkUnit_80071C48 *unit, s32 arg1 );
+s32  func_80081074( UnkCtx_80071C48 *ctx, s32 arg1 );
+s32  func_800818B8( UnkUnit_80071C48 *unit );
+u8   *func_800818DC( UnkUnit_80071C48 *unit );
+s32  func_80081A90( UnkUnit_80071C48 *unit );
+s32  func_80081BA0( UnkUnit_80071C48 *unit );
+
+#endif /* MAIN_6C9EC_H */

@@ -215,7 +215,7 @@ void func_800903C0( void )
     ctx = D_800D2DB8;
     if ( ( D_800D2C50 & 0x40000000 ) && D_800D301C == -1 && ctx->unk_2 >= 6 ) {
         for ( i = 0; i < D_800D2E68; i++ ) {
-            func_8009007C( ctx, &ctx->unk_25E8->unk_1C[D_80134BD8[i]] );
+            func_8009007C( ctx, &ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]] );
         }
         for ( i = 0; i < ctx->unk_50; i++ ) {
             group = &ctx->unk_64[ctx->unk_54[i]];
@@ -299,7 +299,39 @@ void func_80090624( s32 group, s32 on )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_800906C8);
+/*
+================
+func_800906C8
+
+Closes the battle menus by the bits of flags: 0x1 resets the menu record and closes the open
+windows, 0x2 hides both sprite groups, 0x4 restores the party saved in D_800DD2D8. win is unused
+================
+*/
+void func_800906C8( unkWindow_t *win, s32 flags )
+{
+    s32 i;
+    unkWindow_t *open;
+
+    if ( flags & 0x1 ) {
+        D_800D2C6C->unk_0 = 0;
+        D_800D2C50 &= ~0x8000005;
+        for ( i = 0; i < D_800D2660; i++ ) {
+            open = D_8012F978[D_8012FA18[i]];
+            if ( open->unk_1C & 0x80000000 ) {
+                open->unk_1C &= 0x3FFFFFFF;
+                open->unk_18( 2, open );
+            }
+        }
+    }
+    if ( flags & 0x2 ) {
+        func_80090624( 1, 0 );
+        func_80090624( 2, 0 );
+    }
+    if ( flags & 0x4 ) {
+        func_8007E934();
+        D_80133DD8.unk_8 = D_800DD2D8;
+    }
+}
 
 /*
 ================
@@ -415,12 +447,12 @@ void func_80092928( unkWindow_t *win )
     if ( win->unk_1C & 0x100 ) {
         win->unk_20 = 800;
         win->unk_22 = 0;
-        win->unk_24 = D_800D2C58->unk_2;
+        win->unk_24[0] = D_800D2C58->unk_2;
     }
     if ( win->unk_1C & 0x200 ) {
         win->unk_20 = 802;
         win->unk_22 = 0;
-        win->unk_26 = 0;
+        win->unk_24[1] = 0;
     }
     if ( !( win->unk_1C & 0x800 ) ) {
         D_800D2AF4 = D_800D2AF0 = func_8006E36C();

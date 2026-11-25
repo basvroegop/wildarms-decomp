@@ -51,9 +51,8 @@ void func_80057F6C( unkPanel_t *base, unkPanel_t *panels, RECT *rects, s32 count
 // scratch copy with the s16[2] cursor): best state merges page and scroll into one variable,
 // which puts pad and sound on retail's registers but swaps step and scroll (a0/a2) and loses
 // page's own $v1. Wall: register (priority), open.
-// Retail indexes the cursor by idx (callers pass 0 with unk_24 and 1 with unk_26), so the pair
-// is one s16[2] array; unkWindow_t still declares it as two scalars, and this draft compiles
-// only once the pair is retyped (open: respelling unk_24/unk_26 in 48D0C, 4F968, 97C70).
+// Retail indexes the cursor by idx (callers pass 0 for the cursor and 1 for the second one), so
+// the pair is the s16[2] array unkWindow_t unk_24.
 /*
 ================
 func_80057FF0
@@ -362,8 +361,8 @@ s32 func_800588A4( unkWindow_t *win )
         func_800641E0( 0x31 );
         break;
     case -1:
-        if ( D_801341E0->unk_28 != 0 ) {
-            actor = func_8003ADE8( D_801341E0->unk_28 - 1 );
+        if ( D_80133DD8.unk_408->unk_28 != 0 ) {
+            actor = func_8003ADE8( D_80133DD8.unk_408->unk_28 - 1 );
             if ( actor->unk_90 & 0x800000 ) {
                 actor->unk_64 = 1;
                 func_800500F4( actor->unk_4->unk_A, 0x1E4, actor );
@@ -412,8 +411,8 @@ func_80058A08
 */
 s32 func_80058A08( void )
 {
-    if ( ( D_801341E0->unk_0 & 0x80 ) || D_801341E8->unk_74 != 0
-         || D_801341E8->unk_7C != 0 || D_801341E8->unk_E0 != 0 || D_800D2DA0 != 0 ) {
+    if ( ( D_80133DD8.unk_408->unk_0 & 0x80 ) || D_80133DD8.unk_410->unk_74 != 0
+         || D_80133DD8.unk_410->unk_7C != 0 || D_80133DD8.unk_410->unk_E0 != 0 || D_800D2DA0 != 0 ) {
         return 0;
     }
     return func_800653D0() == 0;
@@ -444,10 +443,10 @@ s32 func_80058A98( s32 pad )
         D_800D2C58 = &D_801176B8;
         switch ( D_800D2C6C->unk_0 ) {
         case 0:
-            if ( !( D_800D2C50 & 0x60000006 ) && D_800D2C38 == 0 && D_8010E08C == 0
+            if ( !( D_800D2C50 & 0x60000006 ) && D_800D2C38 == 0 && D_8010DFB8.unk_D4 == 0
                  && ( D_800D25FA | D_800D25FC ) == 0 && D_800D2638 == 0
-                 && D_801341E8->unk_14A == 0 && D_800D2D44 == 0 && D_801341E8->unk_F2 == 0
-                 && ( D_801341E8->unk_60 == 0 || D_801341E8->unk_62 == 3 )
+                 && D_80133DD8.unk_410->unk_14A == 0 && D_800D2D44 == 0 && D_80133DD8.unk_410->unk_F2 == 0
+                 && ( D_80133DD8.unk_410->unk_60 == 0 || D_80133DD8.unk_410->unk_62 == 3 )
                  && func_800653D0() == 0 ) {
                 if ( pad & 0x40000 ) {
                     if ( D_80134268.unk_2 != 0 ) {
@@ -699,13 +698,13 @@ s32 func_80058A98( s32 pad )
                                 D_800D2DD0 = 3;
                             }
                         } else {
-                            switch ( win->unk_24 ) {
+                            switch ( win->unk_24[0] ) {
                             case 0:
                                 func_800A67B0( 11, 0, 0 );
                                 break;
                             case 6:
                             case 7:
-                                func_80025130( win->unk_24 - 1, 0, 0 );
+                                func_80025130( win->unk_24[0] - 1, 0, 0 );
                                 break;
                             case 8:
                                 D_800D2C7C = 1;

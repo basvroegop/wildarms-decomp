@@ -1,0 +1,20 @@
+// 55710.h -- what 55710.c defines
+
+#ifndef MAIN_55710_H
+#define MAIN_55710_H
+
+#include "common.h"
+#include "main/btl_local.h"
+
+extern s16 D_800D3034;              // frame counter waited on by the 7D52C handlers
+
+//
+// 55710.c
+//
+void func_800689A4( UnkCtx_80071C48 *ctx, s32 arg1 );
+void func_80068BF4( UnkCtx_80071C48 *ctx );
+void func_80068108( void );
+void func_80069604( s32 arg0, s32 arg1 );
+s32  func_8006C250( UnkMove_8006C250 *move );
+
+#endif /* MAIN_55710_H */

@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "main/main.h"
+#include <rand.h>
 
 // Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
 s16 D_800D2E68;
@@ -190,11 +191,11 @@ s32 func_80073FB4( UnkCtx_80071C48 *ctx )
         leader = ctx->unk_25E8->unk_6;
         if ( leader == 2 ) {
             if ( func_8006E84C( ctx ) == leader ) {
-                func_8007D660( 2, 4, D_80134BD8[0], 0, 0, 0 );
+                func_8007D660( 2, 4, D_80134BD8.unk_0[0], 0, 0, 0 );
                 D_80133DD8.unk_430++;
                 Btl_SetState( ctx, 9 );
             } else {
-                func_8007D660( 2, 4, D_80134BD8[0], 0, 0, 0 );
+                func_8007D660( 2, 4, D_80134BD8.unk_0[0], 0, 0, 0 );
                 ctx->unk_0 = 10;
                 ctx->unk_2 = 9;
             }
@@ -233,7 +234,7 @@ s32 func_80074178( UnkCtx_80071C48 *ctx )
     case 2:
         ctx->unk_0++;
         for ( i = 0; i < D_800D2E68; i++ ) {
-            id = D_80134BD8[i];
+            id = D_80134BD8.unk_0[i];
             unit = &ctx->unk_25E8->unk_1C[id];
             if ( func_8006F734( unit ) != 0 ) {
                 func_800A29F4( ctx, unit );
@@ -245,7 +246,7 @@ s32 func_80074178( UnkCtx_80071C48 *ctx )
             D_800D3034 = 0;
             func_80081074( ctx, 9 );
             for ( i = 0; i < D_800D2E68; i++ ) {
-                id = D_80134BD8[i];
+                id = D_80134BD8.unk_0[i];
                 func_800808A8( &ctx->unk_25E8->unk_1C[id], 1 );
             }
             Btl_SetState( ctx, 11 );
@@ -274,7 +275,7 @@ s32 func_80074360( UnkCtx_80071C48 *ctx )
         func_80063B00( 3 );
         func_800641E0( 0x16 );
         for ( i = 0; i < D_800D2E68; i++ ) {
-            unit = &ctx->unk_25E8->unk_1C[D_80134BD8[i]];
+            unit = &ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]];
             obj = &D_800D2C3C[unit->unk_1D0];
             func_8006DCA0( ctx, unit->unk_1D0, 5, 4 );
             do {
@@ -309,7 +310,7 @@ s32 func_80074360( UnkCtx_80071C48 *ctx )
         if ( func_8002DCCC() == 0 ) {
             func_8006D420( ctx );
             func_80081074( ctx, 7 );
-            func_8007D660( 4, 4, D_80134BD8[0], 0, 0, 0 );
+            func_8007D660( 4, 4, D_80134BD8.unk_0[0], 0, 0, 0 );
             func_800641E0( 0x30 );
             func_80063B00( D_800D2CCC );
             Btl_SetState( ctx, 8 );
@@ -383,9 +384,85 @@ s32 func_80074728( UnkCtx_80071C48 *ctx )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/62670", func_80074780);
+/*
+================
+func_80074780
 
-INCLUDE_ASM("asm/main/nonmatchings/62670", func_800748D0);
+Battle state handler: starts the command of the party unit unk_30 (the first of its two
+commands, or the second when bit 0x10 of the first is set), or steps to the next unit
+================
+*/
+s32 func_80074780( UnkCtx_80071C48 *ctx )
+{
+    UnkUnit_80071C48 *unit;
+
+    unit = &ctx->unk_25E8->unk_1C[ctx->unk_30];
+    if ( func_8006F734( unit ) != 0 ) {
+        if ( ctx->unk_0 == 0 ) {
+            ctx->unk_0++;
+            if ( ( unit->unk_100 & 0x200 ) || ( ctx->unk_38 & 3 ) == 2 ) {
+                ctx->unk_34 = 0;
+                unit->unk_128 = &unit->unk_110[0];
+                unit->unk_110[0].unk_0 = 0;
+            } else {
+                if ( unit->unk_110[0].unk_0 & 0x10 ) {
+                    unit->unk_110[0].unk_0 &= 0xF;
+                    ctx->unk_34 = 1;
+                } else {
+                    ctx->unk_34 = 0;
+                }
+                unit->unk_128 = &unit->unk_110[ctx->unk_34];
+                func_8006F330( ctx, unit );
+                D_800D2CD8 = unit->unk_1D0;
+            }
+            func_8006F100( ctx, unit, unit->unk_128->unk_0 );
+        } else {
+            Btl_SetState( ctx, 15 );
+        }
+    } else if ( ++ctx->unk_28 == ctx->unk_C ) {
+        Btl_SetState( ctx, 16 );
+    } else {
+        Btl_SetState( ctx, 12 );
+    }
+}
+
+/*
+================
+func_800748D0
+
+Battle state handler: starts the first command of unit unk_30 of group unk_2C, or steps to the
+next unit
+================
+*/
+s32 func_800748D0( UnkCtx_80071C48 *ctx )
+{
+    UnkUnit_80071C48 *unit;
+
+    unit = &ctx->unk_64[ctx->unk_2C].unk_1C[ctx->unk_30];
+    if ( func_8006F734( unit ) != 0 ) {
+        if ( ctx->unk_0 == 0 ) {
+            ctx->unk_0++;
+            if ( ( ctx->unk_38 & 3 ) == 3 ) {
+                ctx->unk_34 = 0;
+                unit->unk_128 = &unit->unk_110[0];
+                unit->unk_110[0].unk_0 = 0;
+            } else {
+                ctx->unk_34 = 0;
+                unit->unk_128 = &unit->unk_110[0];
+                func_8006F464( ctx, unit );
+                func_8009856C( ctx, unit );
+                D_800D2CD8 = unit->unk_1D0;
+            }
+            func_8006F100( ctx, unit, unit->unk_128->unk_0 );
+        } else {
+            Btl_SetState( ctx, 15 );
+        }
+    } else if ( ++ctx->unk_28 == ctx->unk_C ) {
+        Btl_SetState( ctx, 16 );
+    } else {
+        Btl_SetState( ctx, 12 );
+    }
+}
 
 /*
 ================
@@ -441,7 +518,7 @@ s32 func_800749F4( UnkCtx_80071C48 *ctx )
         }
         alive = 0;
         for ( i = 0; i < D_800D2E68; i++ ) {
-            if ( func_8006F804( ctx, 4, D_80134BD8[i] ) != 0 ) {
+            if ( func_8006F804( ctx, 4, D_80134BD8.unk_0[i] ) != 0 ) {
                 alive++;
             }
         }
@@ -452,7 +529,7 @@ s32 func_800749F4( UnkCtx_80071C48 *ctx )
             D_80114CD0.unk_0 = 0;
             Btl_SetState( ctx, 10 );
             D_800D2C50 |= 0x8000;
-            func_8007D660( 7, 4, D_80134BD8[0], 0, 0, 0 );
+            func_8007D660( 7, 4, D_80134BD8.unk_0[0], 0, 0, 0 );
         }
     }
 }
@@ -524,7 +601,7 @@ s32 func_80074DA8( UnkCtx_80071C48 *ctx )
         func_80079E64( ctx, ( ctx->unk_7074 < 0 ) ? 8 : -8 );
         ctx->unk_7048 = -1;
         for ( i = 0; i < D_800D2E68; i++ ) {
-            id = D_80134BD8[i];
+            id = D_80134BD8.unk_0[i];
             x = ctx->unk_25E8->unk_1C[id].unk_1D0;
             if ( func_8006F804( ctx, 4, id ) != 0 ) {
                 if ( id == 2 && ctx->unk_25E8->unk_1C[2].unk_EE >= 4 && ( rand() & 3 ) == 0 ) {

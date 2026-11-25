@@ -1,0 +1,67 @@
+# include/main: the headers of the game module (WILDARMS.EXE)
+
+Every object, type and prototype of `src/main/` is declared once, in the header of its owner
+(R1, R2). The units include only `main/main.h`, an umbrella that includes everything below.
+
+## Where a declaration goes
+
+- **A prototype** goes in the header of the unit that *defines* the function, in its `// unit.c`
+  group (R3, R25), even if only other units call it. Functions of the battle overlay, which is not
+  split yet, are in `btl_local.h`.
+- **An `extern`** goes in the header of the unit whose data, sdata, sbss or bss range holds the
+  address (AGENTS.md, "Data-annotatie"). A `.sbss` common that several units define tentatively
+  goes where its subsystem is.
+- **An address inside an object is a member**, never its own `extern` (R2). Fold it into the
+  object's type.
+- **Objects with an open owner** (the `rest_sbss`/`rest_bss` commons, the unattributed rodata):
+  - shared by several units: in the subsystem header (`game_state.h`, `game_tables.h`,
+    `btl_local.h`, `menu_window.h`);
+  - read by one C unit so far: in that unit's header, under "read only by this unit's C so far
+    (owners open)".
+
+  When a second unit needs such an object, or when its owner is found, move the declaration. Do
+  not declare it again.
+- **A type** goes with the object that owns it: a type only one unit uses goes in that unit's
+  header (or at the top of the unit, R1), and a shared type goes in the subsystem header.
+- **SDK functions and types** come from the PsyQ headers (`<rand.h>`, `<libgpu.h>`, ...), never
+  from here (R6).
+
+## Names
+
+The subsystem headers use the project's `prefix_topic.h` form (AGENTS.md, naming table):
+`menu_` and `btl_` are the subsystem prefixes of their functions (`Menu_`, `Btl_`), and `game_`
+is used for the whole-game state and data. `btl_local.h` follows Quake III's `g_local.h`: the
+header the units of one subsystem share. Unit headers take the unit's placeholder name
+(`48D0C.h` for `48D0C.c`), so a unit and its header are renamed together once the unit gets
+its `prefix_topic.c` name.
+
+## The headers
+
+| header | holds | owner |
+|---|---|---|
+| `main.h` | the umbrella: includes the subsystem headers, then the unit headers in link order | shared-headers lane |
+| `menu_window.h` | panels, windows (`unkPanel_t`, `unkWindow_t`, `unkWindowHandler_t`), window descriptors, menu icons and sprites, the text box; the empty panel list `D_800D29E0`, the window list and stack, `D_8012F738`; all 41554 prototypes | 41554 (the window system); shared types: shared-headers lane |
+| `game_state.h` | the game state `D_80133DD8` (`unkGame_t`, the party `unkParty_t`, characters, lists), the party list `D_80134BD8`, the settings `D_80134268`, the message block `D_8010DFB8`, the menu state (`D_800D2C58` and its records), the item list and the menu globals the menu units share | open (bss commons); shared-headers lane |
+| `game_tables.h` | the const game tables 0x80011A90-0x8001E50C and their record types | open (unattributed rodata); shared-headers lane |
+| `btl_local.h` | the battle context, group, unit and command types, `Btl_SetState`, the shared battle objects (`D_800D2DB8`, `D_800D2C3C`, ...), the battle overlay prototypes | the battle units together; shared-headers lane |
+| `10770.h` | the system globals, text spacing and colour | 10770 |
+| `11D28.h`, `12B34.h`, `1EEF4.h`, `515FC.h`, `53710.h`, `6491C.h`, `6824C.h`, `7762C.h`, `8ACEC.h`, `8CCB8.h`, `9E058.h` | that unit's prototypes and data | the unit |
+| `13CAC.h` | its prototypes, `D_800D2D58`, the records at `D_80120280` and `D_8012D288` | 13CAC |
+| `281D4.h` | the actor records and `func_8003ADE8` | 281D4 |
+| `33EE8.h` | the character, entry and list helpers | 33EE8 |
+| `472B0.h` | the main menu and the window helpers the menu units share (`func_80057FF0` cursor, `func_800584F8`, `func_8005852C`); its data and sbss | 472B0 |
+| `48D0C.h` | the main menu's windows: panels, rect lists, handler tables, interim string symbols | 48D0C |
+| `4F968.h` | the menu pages of the settings block | 4F968 |
+| `55710.h` | its prototypes, the frame counter `D_800D3034` | 55710 |
+| `5BA18.h` | the battle unit and group helpers | 5BA18 |
+| `62670.h` | the data of the battle state handlers | 62670 |
+| `6C9EC.h` | its prototypes, `D_800D2874` | 6C9EC |
+| `7D52C.h` | the command handler types and tables, its prototypes | 7D52C |
+| `7EDCC.h` | the battle menus: sprites, windows, tables, the saved party `D_800DD2D8` | 7EDCC |
+| `827E4.h` | its windows: panels, rect lists, handler tables, the party order lists | 827E4 |
+| `858BC.h`, `8B14C.h` | the battle action helpers and handlers, `8B14C`'s data | the unit |
+| `97C70.h` | the sell and ARM upgrade menus: rects, sbss, bss, strings | 97C70 |
+
+A lane that owns a unit edits that unit's header. Changes to a subsystem header (a shared type, a
+shared object, a fold) go through the shared-headers lane or the orchestrator, so that two lanes
+never declare the same object.

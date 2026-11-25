@@ -1,0 +1,15 @@
+// 515FC.h -- what 515FC.c defines
+
+#ifndef MAIN_515FC_H
+#define MAIN_515FC_H
+
+#include "common.h"
+
+//
+// 515FC.c
+//
+void func_800628F0( u8 mono );      // SsSetMono or SsSetStereo
+void func_80063B00( s32 arg0 );
+void func_800641E0( s32 arg0 );
+
+#endif /* MAIN_515FC_H */

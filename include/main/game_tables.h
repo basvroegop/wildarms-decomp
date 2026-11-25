@@ -1,0 +1,139 @@
+// game_tables.h -- the const game tables 0x80011A90-0x8001E50C (names, items, ARMs, stats, menu
+// texts)
+//
+// Owner: open. The tables sit in the unattributed rodata block between 53710's and 55710's
+// .rodata (config/main.yaml: data-only object(s), AGENTS.md section 2), so no unit defines them
+// yet; the shared-headers lane keeps this header until that block is split.
+
+#ifndef MAIN_GAME_TABLES_H
+#define MAIN_GAME_TABLES_H
+
+#include "common.h"
+
+// the 8-byte per-level records listed by D_800187A4 (one table per character)
+typedef struct {
+    s32     unk_0;
+    u32     unk_4_0 : 8;    // subtracted from unkCharacter_t unk_4 and unk_6
+    u32     unk_4_8 : 8;    // ... unk_8 and unk_A
+    u32     unk_4_16 : 4;   // ... unk_C
+    u32     unk_4_20 : 4;   // ... unk_E
+    u32     unk_4_24 : 4;   // ... unk_10
+    u32     unk_4_28 : 4;   // ... unk_12
+} unkLevel_t;
+
+// 0x24-byte records per entry id (read by 33EE8, 5BA18, 6C9EC, 712B4, 827E4, 97C70; 827E4's
+// func_800950C8 returns one); placeholder names, R7
+typedef struct {
+    u8  unk_0;
+    u8  unk_1;
+    u16 unk_2;      // flags: bits 1-2 tested by func_800950E4, bits 3-7 a field
+    u8  unk_4[0x16];
+    u16 unk_1A;     // price: func_800AB3B0 pays 3/4 of it per entry sold, 0 = cannot be sold
+    u16 unk_1C;     // the same as unk_2 for character 2 with unk_F9 set: bits 9-10, bits 11-15
+    u8  unk_1E[0x6];
+} UnkStruct_800139CC;
+
+// 0xC-byte records (used by 8B14C, 97C70; func_8009D824 returns one)
+typedef struct {
+    u8  unk_0;
+    u8  unk_1;
+    u16 unk_2;
+    u16 unk_4;      // bits 0x1, 0x2; bits 2..6 a 5-bit value (8B14C)
+    u8  unk_6[0x2];
+    u8  unk_8;
+    u8  unk_9[0x3];
+} UnkEntry_80015F2C;
+
+// 0xE-byte entries at 0x800173E4 (used by 5BA18, 858BC, 8B14C)
+typedef struct {
+    u8  unk_0;
+    u8  unk_1;
+    u16 unk_2;
+    s16 unk_4;
+    u16 unk_6_0 : 2;
+    u16 unk_6_2 : 5;            /* 5BA18 tests 0x18, 8B14C tests 0x1 and 0x2 */
+    u16 unk_6_7 : 1;
+    u8  unk_7;                  /* passed to func_800724FC as its mask */
+    u8  unk_8[0x6];
+} UnkEntry_800173E4;
+
+// the menu entries listed by D_80017D70: an icon cell and its text
+typedef struct {
+    u8      unk_0;      // icon column
+    u8      unk_1;      // icon row
+    u8      unk_2;      // icon palette
+    char    unk_3[1];   // text, NUL-terminated
+} unkMenuEntry_t;
+
+// the entries listed by D_80011C3C: an icon palette and the name
+typedef struct {
+    u8      unk_0;      // icon palette
+    char    unk_1[1];   // name, NUL-terminated
+} unkEntryName_t;
+
+// 0x0E-byte records, 15 entries scanned by 4F968's page 10
+typedef struct {
+    u8 unk_0;
+    u8 unk_1;
+    u8 unk_2[12];
+} UnkStruct_800186CC;
+
+// 0xA-byte entries (used by 858BC, 8B14C, 8CCB8; func_800A0D2C returns one)
+typedef struct {
+    u16 unk_0;
+    u8  unk_2;                  /* passed to func_80072460 as its mask */
+    u8  unk_3[0x7];
+} UnkEntry_8001DA30;
+
+// in address order
+extern char             D_80011ABC[][17];   // character names, 17 bytes each (also read by
+                                            // 33EE8, 41554, 48D0C, 5BA18, 6C9EC, 966F8, 97C70)
+extern char             *D_80011B74[];      // icon captions
+extern unkEntryName_t   *D_80011C3C[];
+extern char             *D_80012B18[];
+extern UnkStruct_800139CC D_800139CC[];
+extern char             *D_80015DD0[];      // names; the first character is skipped when shown
+extern char             *D_80015E4C[];      // ARM descriptions (func_800AC2B0)
+extern UnkEntry_80015F2C D_80015F2C[];
+extern char             *D_80016524[];      // item names; the first character is skipped when
+                                            // shown
+extern char             *D_80016D18[];
+extern UnkEntry_800173E4 D_800173E4[];
+extern char             *D_800179EC[];      // six per character
+extern char             *D_80017ACC[];      // six per character
+extern s32              D_80017BC4[];       // per character
+extern unkMenuEntry_t   *D_80017BEC[];
+extern char             *D_80017C7C[];
+extern unkMenuEntry_t   *D_80017D70[];
+
+// option labels of the 4F968 menu pages; the first character of each is skipped when shown
+extern char             *D_80017D90;        // page 0
+extern char             *D_80017D94[2];     // page 2
+extern char             *D_80017D9C[2];     // page 4, first row
+extern char             *D_80017DA4;        // page 5
+extern char             *D_80017DA8;        // page 5
+extern char             *D_80017DAC[2];     // page 3
+extern char             *D_80017DB4[3];     // page 5, per entry
+extern char             *D_80017DC0[2];     // page 2, option bits
+extern char             *D_80017DC8;        // page 4
+extern char             *D_80017DCC[2];     // page 4, second row
+extern char             *D_80017DD4;        // page 3
+extern char             *D_80017DD8[5];     // page 1
+
+extern char             *D_80017EF4[];
+extern char             *D_80017EFC[];
+extern char             *D_80017FAC[];      // { "-------", "Cannot select." } (4F968, 48D0C)
+extern char             *D_80018198[];      // string table (4F968)
+extern UnkStruct_800186CC D_800186CC[];
+extern u8               D_8001879E[];       // 0xFF-terminated list of excluded entries (4F968)
+extern unkLevel_t       *D_800187A4[];      // per character
+extern char             *D_80019600;        // string pointer (D_80019600 and D_80019604 look
+extern char             *D_80019604;        // like entries 20 and 21 of a 22-pointer table at
+                                            // 0x800195B0)
+extern s16              D_80019760[][8];    // stat value per ARM id and level
+extern u16              D_800197E4[][7][3]; // upgrade cost per ARM id, level and stat
+extern u8               D_80019938[][2][4][4];
+extern u8               *D_8001BB48[];      // (6C9EC, 7D52C)
+extern UnkEntry_8001DA30 D_8001DA30[];
+
+#endif /* MAIN_GAME_TABLES_H */

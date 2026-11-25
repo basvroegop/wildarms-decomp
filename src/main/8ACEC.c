@@ -78,7 +78,7 @@ void func_8009BA8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
         }
     }
     if ( unit->unk_F9 != 1 && unit->unk_F9 != 3 ) {
-        unit->unk_110 = 0;
+        unit->unk_110[0].unk_0 = 0;
         unit->unk_FB = 0;
         unit->unk_F9 = 0;
     }
