@@ -19,5 +19,6 @@ RUN git clone -q https://github.com/matt-kempster/m2c /opt/m2c && git -C /opt/m2
     /opt/venv/bin/pip install --no-cache-dir pycparser graphviz
 # decomp-permuter: for diagnosed register/schedule walls only (permute skill); results are clues, not source.
 ARG PERMUTER=860b6d95b5350c2677c89b0c195c7bf3bb6bad0b
-RUN git clone -q https://github.com/simonlindholm/decomp-permuter /opt/permuter && git -C /opt/permuter checkout -q $PERMUTER
+RUN git clone -q https://github.com/simonlindholm/decomp-permuter /opt/permuter && git -C /opt/permuter checkout -q $PERMUTER && \
+    /opt/venv/bin/pip install --no-cache-dir toml Levenshtein
 WORKDIR /work

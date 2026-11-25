@@ -213,6 +213,10 @@ Alleen de succesregel van de byte gate telt. Een functie is pas matched als de g
   - R17 vangt geen locals die geschreven maar nooit gelezen worden;
   - `volatile` in `#define`-bodies wordt niet gecontroleerd;
   - `#if`-takken worden zonder preprocessor gelezen.
+- **Fantoomframe van 8 bytes:** GCC 2.7.2 reserveert een stackslot voor elke pseudo die de combine-pass
+  dood achterlaat (bijvoorbeeld de gekopieerde instaptest van een `for`-lus). Een frame van 8 bytes zonder
+  stacktoegang komt dus uit echte C, vaak uit leestoegang via de juiste struct (`D_80133DD8.unk_8[...]`), en
+  nooit uit een dummy-local.
 - **Lege functies** die splat als `void f(void) {}` schrijft, tellen mee als matched. Hun prototype (de
   parameters) is nog niet bewezen.
 
@@ -320,6 +324,13 @@ Open:
    - **Open:** 10 grensposities met lage zekerheid.
    - **Waarschijnlijk meerdere units:** `33EE8` (216 functies), `8CCB8` (142), `5BA18` (135), `7762C` (98) en
      `13CAC` (84).
+   - **`48D0C` is waarschijnlijk ook meerdere bronbestanden** (2026-11-25):
+     - **Bewijs:** retail heeft aparte kopieën van `"%2d"`, `"%4d/%4d"`, `"%3d"`, `"%2d%%"`, `"%8s"` en
+       `"%7ld"` in A3EC, B5F8, CBB8, E17C en F278, terwijl GCC gelijke literals binnen één bestand samenvoegt.
+     - **Waarschijnlijk:** één bestand per window.
+     - **Gevolg:** splitsen vóór die functies met gewone literals in C komen.
+   - **`D_800C8928`** hoort bij `472B0` (13e record van `D_800C8868`). Het staat als asm in subsegment
+     `472B0_tail`.
    - **Rodata zonder eigenaar:** de gedeelde blokken (§2).
 4. **`SCUS_946.08`, `OPENING.EXE` en de overlays:** eigen configs en een eigen byte gate. De laadadressen van de
    overlays vind je via de `CdSearchFile`/`CdRead`-calls of de recomp-runtime.
