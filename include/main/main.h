@@ -494,6 +494,8 @@ extern s16  D_800D2D5A;             // shared: 33EE8; entry count of D_8010E6C0
 extern u8   D_8010E6C0[];           // shared: 33EE8, 48D0C, ...
 extern u8   D_80104E00[];
 extern u8   D_80133F4C[];
+extern char *D_80015DD0[];          // names; the first character is skipped when shown
+extern char D_8001F0F0[];           // "%2ld/%2d", this unit's own .rodata string
 extern char *D_80016524[];          // item names; the first character is skipped when shown
 extern s32  D_801341DC[];          // shared: a member of an unknown aggregate (gold?); RMW keeps its address in a register
 extern s32  D_800D2D98;
@@ -529,7 +531,9 @@ extern UnkStruct_80057D28 D_800D2964;
 extern UnkStruct_80057D28 D_800D296C;
 extern UnkStruct_80057D28 D_800D2974;
 extern UnkStruct_80057D28 D_800D297C;
-extern char D_800D2990[];           // string literals in .sdata, until that data is in C
+extern char D_800D2984[];           // string literals in .sdata, until that data is in C
+extern char D_800D2988[];
+extern char D_800D2990[];
 extern char D_800D299C[];
 extern char D_800D29A0[];
 extern char D_800D29A4[];
@@ -537,6 +541,7 @@ extern UnkStruct_80057D28 D_800D29AC;
 
 /* 97C70 .sbss */
 extern s16  D_800D2B58;
+extern s16  D_800D2B5C;
 extern s16  D_800D2B60;
 extern s16  D_800D2B64;
 extern s16  D_800D2B68;
@@ -576,6 +581,7 @@ s16  func_800AB988( s32 i );
 s16  func_800AB9D0( s32 i );
 void func_800AB288( void );
 s32  func_800ABA18( s32 i );
+void func_800ABA94( u_long *ot, s32 arg1 );
 void func_800AC0B8( void );
 void func_800AC268( void );
 s32  func_800AC994( s32 id );
