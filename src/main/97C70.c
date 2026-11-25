@@ -6,13 +6,13 @@
 /* This unit's small data, which it reaches through $gp. The rects' initial values still sit in the
    asm .sdata subsegment; until that is converted they stay tentative definitions, like the .sbss
    variables below them. */
-UnkStruct_80057D28 D_800D2954;
-UnkStruct_80057D28 D_800D295C;
-UnkStruct_80057D28 D_800D2964;
-UnkStruct_80057D28 D_800D296C;
-UnkStruct_80057D28 D_800D2974;
-UnkStruct_80057D28 D_800D297C;
-UnkStruct_80057D28 D_800D29AC;
+RECT D_800D2954;
+RECT D_800D295C;
+RECT D_800D2964;
+RECT D_800D296C;
+RECT D_800D2974;
+RECT D_800D297C;
+RECT D_800D29AC;
 
 s16 D_800D2B50[3];
 s16 D_800D2B58;
@@ -31,12 +31,12 @@ s32 D_800D2B7C;
 ================
 func_800A8890
 
-Opens the six widgets of this menu.
+Opens the six panels of this menu.
 ================
 */
 void func_800A8890( void )
 {
-    func_8005529C( &D_800DD4C8.base, 0, &D_800D2954, 8 );
+    func_8005529C( &D_800DD4C8.unk_0, 0, &D_800D2954, 8 );
     func_8005529C( &D_800DD4F4, 0, &D_800D295C, 8 );
     func_8005529C( &D_800DD50C, 0, &D_800D2964, 8 );
     func_8005529C( &D_800DD524, 0, &D_800D296C, 8 );
@@ -165,7 +165,7 @@ void func_800A9D98( void )
     D_800D2964.y = 56;
     D_800D2964.w = 128;
     D_800D2964.h = 48;
-    func_8005530C( &D_800DD4C8.base, &D_800D2954, 8 );
+    func_8005530C( &D_800DD4C8.unk_0, &D_800D2954, 8 );
     func_8005530C( &D_800DD4F4, &D_800D295C, 8 );
     func_8005530C( &D_800DD50C, &D_800D2964, 8 );
 }
@@ -211,12 +211,12 @@ void func_800A9ED4( void )
 ================
 func_800A9F74
 
-Closes the three widgets of this menu.
+Closes the three panels of this menu.
 ================
 */
 void func_800A9F74( void )
 {
-    func_8005537C( &D_800DD4C8.base );
+    func_8005537C( &D_800DD4C8.unk_0 );
     func_8005537C( &D_800DD4F4 );
     func_8005537C( &D_800DD50C );
 }
@@ -232,7 +232,7 @@ func_800AB288
 */
 void func_800AB288( void )
 {
-    func_80045B58( 0 );
+    func_80045B58( NULL );
     D_800D2954.x = 16;
     D_800D2954.y = 56;
     D_800D2954.w = 288;
@@ -245,7 +245,7 @@ void func_800AB288( void )
     D_800D2964.y = 56;
     D_800D2964.w = 128;
     D_800D2964.h = 112;
-    func_8005530C( &D_800DD4C8.base, &D_800D2954, 8 );
+    func_8005530C( &D_800DD4C8.unk_0, &D_800D2954, 8 );
     func_8005530C( &D_800DD4F4, &D_800D295C, 8 );
     func_8005530C( &D_800DD50C, &D_800D2964, 8 );
     D_800DD4C8.unk_22 = 0;
@@ -260,12 +260,12 @@ void func_800AB288( void )
 ================
 func_800AB368
 
-Closes the three widgets of this menu.
+Closes the three panels of this menu.
 ================
 */
 void func_800AB368( void )
 {
-    func_8005537C( &D_800DD4C8.base );
+    func_8005537C( &D_800DD4C8.unk_0 );
     func_8005537C( &D_800DD4F4 );
     func_8005537C( &D_800DD50C );
 }
@@ -337,7 +337,7 @@ void func_800ABA94( u_long *ot, s32 arg1 )
     s16 x;
     s16 w;
 
-    func_80057ADC( ot, &D_800DD4C8.base );
+    func_80057ADC( ot, &D_800DD4C8.unk_0 );
     if ( D_800D2B58 != 2 ) {
         for ( i = 0; i < D_800D2D5A; i++ ) {
             n = D_8010E6C0[i];
@@ -396,7 +396,7 @@ void func_800ABA94( u_long *ot, s32 arg1 )
     }
 
     if ( D_800D2B58 != 2 ) {
-        func_800555A8( &D_800DD4C8.base, ot, arg1, 0 );
+        func_800555A8( &D_800DD4C8.unk_0, ot, arg1, 0 );
     } else {
         func_800555A8( &D_800DD4F4, ot, arg1, 0 );
         func_800555A8( &D_800DD50C, ot, arg1, 0 );
@@ -440,7 +440,7 @@ void func_800AC0B8( void )
     D_800D2964.y = 112;
     D_800D2964.w = 48;
     D_800D2964.h = 48;
-    func_8005530C( &D_800DD4C8.base, &D_800D2954, 8 );
+    func_8005530C( &D_800DD4C8.unk_0, &D_800D2954, 8 );
     func_8005530C( &D_800DD4F4, &D_800D295C, 8 );
     func_8005530C( &D_800DD50C, &D_800D2964, 8 );
     D_800DD4C8.unk_22 = 0;
@@ -458,12 +458,12 @@ void func_800AC0B8( void )
 ================
 func_800AC268
 
-Closes the three widgets of this menu.
+Closes the three panels of this menu.
 ================
 */
 void func_800AC268( void )
 {
-    func_8005537C( &D_800DD4C8.base );
+    func_8005537C( &D_800DD4C8.unk_0 );
     func_8005537C( &D_800DD4F4 );
     func_8005537C( &D_800DD50C );
 }
@@ -600,7 +600,7 @@ void func_800AD114( u_long *ot, s32 arg1 )
                 // splitting it moves the first loop's id out of $t1
     s32 clut;
 
-    func_80057ADC( ot, &D_800DD4C8.base );
+    func_80057ADC( ot, &D_800DD4C8.unk_0 );
     for ( i = 0; i < 18; i++ ) {
         row = i + D_800DD4C8.unk_22;
         if ( row < D_800D2D5A ) {
@@ -636,7 +636,7 @@ void func_800AD114( u_long *ot, s32 arg1 )
     func_800574CC( ( D_800DD4C8.unk_24 - D_800DD4C8.unk_22 ) % 2 * 104 + 10,
                    ( D_800DD4C8.unk_24 - D_800DD4C8.unk_22 ) / 2 * 12 + 10, 96, 12, 2 );
     func_80057A7C( D_800DD4C8.unk_24 * 96 / ( D_800D2D5A - 1 ) + 10 );
-    func_800555A8( &D_800DD4C8.base, ot, arg1, 0 );
+    func_800555A8( &D_800DD4C8.unk_0, ot, arg1, 0 );
 
     func_80057ADC( ot - 1, &D_800DD554 );
     if ( D_800D2B64 >= 0 ) {
@@ -718,7 +718,7 @@ void func_800AD6F8( u8 n )
     D_800D2974.y = 32;
     D_800D2974.w = 112;
     D_800D2974.h = 112;
-    func_8005530C( &D_800DD4C8.base, &D_800D2954, 8 );
+    func_8005530C( &D_800DD4C8.unk_0, &D_800D2954, 8 );
     func_8005530C( &D_800DD4F4, &D_800D295C, 0 );
     func_8005530C( &D_800DD50C, &D_800D2964, 8 );
     func_8005530C( &D_800DD524, &D_800D296C, 8 );
@@ -755,7 +755,7 @@ func_800AD900
 */
 void func_800AD900( void )
 {
-    func_8005537C( &D_800DD4C8.base );
+    func_8005537C( &D_800DD4C8.unk_0 );
     func_8005537C( &D_800DD4F4 );
     func_8005537C( &D_800DD50C );
     func_8005537C( &D_800DD524 );
@@ -1101,7 +1101,7 @@ void func_800AE180( s32 pad )
 ================
 func_800AE594
 
-Draws the two side widgets of this menu.
+Draws the two side panels of this menu.
 ================
 */
 void func_800AE594( u_long *ot, s32 arg1 )

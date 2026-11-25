@@ -66,10 +66,10 @@ INCLUDE_ASM("asm/main/nonmatchings/4F968", func_8006062C);
 ================
 func_8006062C
 
-Opens a menu page: lays out the window for page unk_1F & 0xF and fills the row lists.
+Opens a menu page: lays out the window for the page in unk_1C and fills the row lists.
 ================
 */
-void func_8006062C( UnkStruct_8006062C *win )
+void func_8006062C( unkWindow_t *win )
 {
     s32 count;
     s32 i;
@@ -79,14 +79,14 @@ void func_8006062C( UnkStruct_8006062C *win )
 
     win->unk_24 = 0;
     win->unk_22 = 0;
-    win->unk_20 = win->unk_1C_24;
+    win->unk_20 = ( win->unk_1C >> 24 ) & 0xF;
 
     switch ( win->unk_20 ) {
     case 0:
-        win->base.x = 30;
-        win->base.y = 64;
-        win->base.w = 256;
-        win->base.h = 144;
+        win->unk_0.unk_8.x = 30;
+        win->unk_0.unk_8.y = 64;
+        win->unk_0.unk_8.w = 256;
+        win->unk_0.unk_8.h = 144;
         D_800D270C = 1;
         D_800D2710 = 1;
         D_800D2714 = 1;
@@ -94,10 +94,10 @@ void func_8006062C( UnkStruct_8006062C *win )
 
     case 1:
         win->unk_24 = D_80134268.unk_1;
-        win->base.x = 120;
-        win->base.y = 80;
-        win->base.w = 128;
-        win->base.h = 80;
+        win->unk_0.unk_8.x = 120;
+        win->unk_0.unk_8.y = 80;
+        win->unk_0.unk_8.w = 128;
+        win->unk_0.unk_8.h = 80;
         D_800D270C = 4;
         D_800D2710 = 4;
         D_800D2714 = 1;
@@ -109,10 +109,10 @@ void func_8006062C( UnkStruct_8006062C *win )
         if ( D_800D2C4E & 0x22 ) {
             i = 3;
         }
-        win->base.x = 120;
-        win->base.y = 96;
-        win->base.w = 144;
-        win->base.h = ( i + 1 ) * 16;
+        win->unk_0.unk_8.x = 120;
+        win->unk_0.unk_8.y = 96;
+        win->unk_0.unk_8.w = 144;
+        win->unk_0.unk_8.h = ( i + 1 ) * 16;
         D_800D270C = i * 2;
         D_800D2710 = i;
         D_800D2714 = 2;
@@ -120,10 +120,10 @@ void func_8006062C( UnkStruct_8006062C *win )
 
     case 3:
         win->unk_24 = D_80134268.unk_3;
-        win->base.x = 120;
-        win->base.y = 112;
-        win->base.w = 112;
-        win->base.h = 48;
+        win->unk_0.unk_8.x = 120;
+        win->unk_0.unk_8.y = 112;
+        win->unk_0.unk_8.w = 112;
+        win->unk_0.unk_8.h = 48;
         D_800D270C = 2;
         D_800D2710 = 1;
         D_800D2714 = 2;
@@ -131,10 +131,10 @@ void func_8006062C( UnkStruct_8006062C *win )
 
     case 4:
         win->unk_24 = D_80134268.unk_2;
-        win->base.x = 120;
-        win->base.y = 128;
-        win->base.w = 144;
-        win->base.h = 64;
+        win->unk_0.unk_8.x = 120;
+        win->unk_0.unk_8.y = 128;
+        win->unk_0.unk_8.w = 144;
+        win->unk_0.unk_8.h = 64;
         D_800D270C = 4;
         D_800D2710 = 2;
         D_800D2714 = 2;
@@ -146,11 +146,11 @@ void func_8006062C( UnkStruct_8006062C *win )
         D_800D270C = 0;
         D_8012F754 &= 0x7FFFFFFF;
         D_8012F8B4 &= 0x7FFFFFFF;
-        win->base.x = 96;
-        win->base.y = 96;
-        win->base.w = 128;
+        win->unk_0.unk_8.x = 96;
+        win->unk_0.unk_8.y = 96;
+        win->unk_0.unk_8.w = 128;
         win->unk_24 = 0;
-        win->base.h = 64;
+        win->unk_0.unk_8.h = 64;
         break;
 
     case 9:
@@ -159,11 +159,11 @@ void func_8006062C( UnkStruct_8006062C *win )
         D_800D2714 = 1;
         count = 0;
         if ( win->unk_20 == 10 ) {
-            win->base.x = 148;
-            win->base.y = 24;
-            win->base.w = 128;
+            win->unk_0.unk_8.x = 148;
+            win->unk_0.unk_8.y = 24;
+            win->unk_0.unk_8.w = 128;
             win->unk_24 = 0;
-            win->base.h = 176;
+            win->unk_0.unk_8.h = 176;
             for ( i = 0; i < 15; i++ ) {
                 if ( ( func_80050E4C( i + 460 ) || ( D_800D2C4E & 0x22 ) )
                      && D_800186CC[i].unk_1 == ( D_800D2FB4 & 0x7F ) - 1 ) {
@@ -174,10 +174,10 @@ void func_8006062C( UnkStruct_8006062C *win )
             }
         } else {
             win->unk_24 = D_80133DDE;
-            win->base.x = 114;
-            win->base.y = 32;
-            win->base.w = 176;
-            win->base.h = 176;
+            win->unk_0.unk_8.x = 114;
+            win->unk_0.unk_8.y = 32;
+            win->unk_0.unk_8.w = 176;
+            win->unk_0.unk_8.h = 176;
             row = D_80104E40;
             for ( i = 0; i < 128; i++ ) {
                 D_8010E700[count] = i;
@@ -223,7 +223,7 @@ void func_8006062C( UnkStruct_8006062C *win )
 func_80060B6C
 ================
 */
-void func_80060B6C( UnkStruct_8006062C *win )
+void func_80060B6C( unkWindow_t *win )
 {
     func_80057E68( win, D_800D29E0, 0 );
 }
@@ -238,15 +238,15 @@ INCLUDE_ASM("asm/main/nonmatchings/4F968", func_80061490);
 ================
 func_800620B0
 
-Dispatcher for this module's menu callbacks (D_800C8AFC). Every menu module ends in one of
+Window message dispatcher: runs handler msg of D_800C8AFC. Every menu module ends in one of
 these; the others pass a rect list at the start of their own .data, which here is the address
 of D_800C8AE8.
 ================
 */
-s32 func_800620B0( s32 page, UnkStruct_8006062C *win, s32 arg1, s32 arg2 )
+void func_800620B0( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
 {
     // the rect list is empty (count 0); it has no symbol of its own until 4F968's .data is in C
-    return D_800C8AFC[page]( win, arg1, arg2, D_800D29E0, (UnkStruct_80057D28 *)D_800C8AE8, 0, 2 );
+    D_800C8AFC[msg]( win, arg2, arg3, D_800D29E0, (RECT *)D_800C8AE8, 0, 2 );
 }
 
 /*
@@ -256,8 +256,8 @@ func_8006210C
 First callback of the 515FC menu table (D_800C8B14).
 ================
 */
-void func_8006210C( UnkStruct_8006062C *win, s32 arg1, s32 arg2, UnkStruct_8005537C *children,
-                    UnkStruct_80057D28 *rects, s32 numRects, s32 arg6, s32 page )
+void func_8006210C( unkWindow_t *win, s32 arg1, s32 arg2, unkPanel_t *panels, RECT *rects,
+                    s32 numRects, s32 arg6, s32 page )
 {
     char *str;
 
@@ -280,7 +280,7 @@ void func_8006210C( UnkStruct_8006062C *win, s32 arg1, s32 arg2, UnkStruct_80055
 func_800621F4
 ================
 */
-void func_800621F4( UnkStruct_8006062C *win )
+void func_800621F4( unkWindow_t *win )
 {
     func_80057E68( win, D_800D29E0, 0 );
 }

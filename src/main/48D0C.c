@@ -403,7 +403,7 @@ Window handler 4 (draw): two columns of D_8010E6C0 entries from row unk_22 with 
 name, the scroll bar and the cursors
 ================
 */
-void func_8005B5F8( unkWindow_t *win, s32 arg1 )
+void func_8005B5F8( unkWindow_t *win, u_long *ot )
 {
     unkPanel_t *panel;
     s32 shade;
@@ -417,10 +417,12 @@ void func_8005B5F8( unkWindow_t *win, s32 arg1 )
 
     panel = &win->unk_0;
     if ( win->unk_0.unk_0 == 3 ) {
-        func_80057ADC( arg1, win );
+        func_80057ADC( ot, &win->unk_0 );
         shade = win->unk_0.unk_6;
         if ( win->unk_20 < 103 ) {
             height = ( D_800D2F88 - 2 ) / 2 * 12;
+            // open: func_80057A7C reads only its first argument (one-argument prototype, as
+            // 97C70 calls it); this draft still passes three
             func_80057A7C( ( win->unk_20 == 100 ? win->unk_24 : win->unk_26 ) * height
                            / ( D_800D2D5A - 1 ) + 12, height, win->unk_20 );
         }
@@ -594,12 +596,12 @@ func_8005BDA8
 Window handler 4 (draw): the two entries of D_80017D70 with their icons, and the cursor
 ================
 */
-void func_8005BDA8( unkWindow_t *win, s32 arg1 )
+void func_8005BDA8( unkWindow_t *win, u_long *ot )
 {
     s32 i;
 
     if ( win->unk_0.unk_0 == 3 ) {
-        func_80057ADC( arg1, win );
+        func_80057ADC( ot, &win->unk_0 );
         for ( i = 0; i < 2; i++ ) {
             func_80057310( 10, i * 20 + 16, 12, 12, D_80017D70[i]->unk_0 * 12,
                            D_80017D70[i]->unk_1 * 12, D_80017D70[i]->unk_2 * 16, 0x1F3 );
@@ -1182,7 +1184,7 @@ Window handler 4 (draw): the five equipment slots of the current character, thei
 from D_80011C3C, and the cursor
 ================
 */
-void func_8005DA60( unkWindow_t *win, s32 arg1 )
+void func_8005DA60( unkWindow_t *win, u_long *ot )
 {
     unkPanel_t *panel;
     unkCharacter_t *ch;
@@ -1196,7 +1198,7 @@ void func_8005DA60( unkWindow_t *win, s32 arg1 )
     ch = &D_80133DEC[D_80133DE0[D_800D2C58->unk_2]];
     panel = &win->unk_0;
     if ( win->unk_0.unk_0 == 3 ) {
-        func_80057ADC( arg1, win );
+        func_80057ADC( ot, &win->unk_0 );
         shade = win->unk_0.unk_6;
         win->unk_0.unk_6 = func_8005D9F4( win, shade );
         for ( i = 0; i < 5; i++ ) {
@@ -1590,7 +1592,7 @@ s32 func_8005FB30( unkWindow_t *win )
         func_800458BC( D_800D2C58->unk_2 );
     }
     if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
-        D_8010DFB8.unk_0 = D_80017BC4[D_80133DE0[D_800D2C58->unk_2]];
+        D_8010DFB8.unk_0[0].n = D_80017BC4[D_80133DE0[D_800D2C58->unk_2]];
         func_8005715C( D_80017ACC[D_80133DE0[D_800D2C58->unk_2] * 6 + win->unk_24], changed, 24, 190, 272,
                        32, 8 );
     } else {
@@ -1607,7 +1609,7 @@ func_8005FE24
 Window handler 4 (draw): the six D_800179EC texts of the current character and the cursor
 ================
 */
-void func_8005FE24( unkWindow_t *win, s32 arg1 )
+void func_8005FE24( unkWindow_t *win, u_long *ot )
 {
     unkPanel_t *panel;
     s32 id;
@@ -1623,7 +1625,7 @@ void func_8005FE24( unkWindow_t *win, s32 arg1 )
     ch = &D_80133DEC[id];
     panel = &win->unk_0;
     if ( win->unk_0.unk_0 == 3 ) {
-        func_80057ADC( arg1, win );
+        func_80057ADC( ot, &win->unk_0 );
         shade = win->unk_0.unk_6;
         win->unk_0.unk_6 = func_8005D9F4( win, shade );
         func_80057310( 10, ( ch->unk_2E * 16 ) | 10, 12, 12, 0, 180, 32, 0x1F3 );
@@ -1773,7 +1775,7 @@ Window handler 4 (draw): the D_800D2E28 entries of D_80017BEC with their icons, 
 entry 8 is dimmed while flag 0x1FC is set
 ================
 */
-void func_800602F8( unkWindow_t *win, s32 arg1 )
+void func_800602F8( unkWindow_t *win, u_long *ot )
 {
     unkPanel_t *panel;
     s32 i;
@@ -1785,7 +1787,7 @@ void func_800602F8( unkWindow_t *win, s32 arg1 )
 
     panel = &win->unk_0;
     if ( win->unk_0.unk_0 == 3 ) {
-        func_80057ADC( arg1, win );
+        func_80057ADC( ot, &win->unk_0 );
         shade = win->unk_0.unk_6;
         for ( i = 0; i < D_800D2E28; i++ ) {
             panel->unk_6 = ( i == 8 && func_80050E4C( 0x1FC ) != 0 ) ? shade / 2 : shade;
