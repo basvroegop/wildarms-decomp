@@ -381,7 +381,7 @@ s32 func_8005B55C( s32 index, s32 value )
 
     id = D_8010E6C0[index];
     if ( D_800D2C50 & 0x40000000 ) {
-        if ( func_8007E640() == 0 || func_800950E4( id ) == 0 ) {
+        if ( func_8007E640( index ) == 0 || func_800950E4( id ) == 0 ) {
             value /= 2;
             return value;
         }
@@ -394,7 +394,96 @@ s32 func_8005B55C( s32 index, s32 value )
     return value;
 }
 
+#ifdef NON_MATCHING
+/*
+================
+func_8005B5F8
+
+Window handler 4 (draw): two columns of D_8010E6C0 entries from row unk_22 with icon, count and
+name, the scroll bar and the cursors
+================
+*/
+void func_8005B5F8( unkWindow_t *win, s32 arg1 )
+{
+    unkPanel_t *panel;
+    s32 shade;
+    s32 height;
+    s32 i;
+    s32 slot;
+    s32 id;
+    s32 count;
+    s32 x;
+    s32 y;
+
+    panel = &win->unk_0;
+    if ( win->unk_0.unk_0 == 3 ) {
+        func_80057ADC( arg1, win );
+        shade = win->unk_0.unk_6;
+        if ( win->unk_20 < 103 ) {
+            height = ( D_800D2F88 - 2 ) / 2 * 12;
+            func_80057A7C( ( win->unk_20 == 100 ? win->unk_24 : win->unk_26 ) * height
+                           / ( D_800D2D5A - 1 ) + 12, height, win->unk_20 );
+        }
+        for ( i = 0; i < D_800D2F88; i++ ) {
+            slot = i + win->unk_22;
+            if ( D_80104E00[slot] != 0 && slot < 256 ) {
+                id = D_8010E6C0[slot];
+                panel->unk_6 = func_8005B55C( slot, shade );
+                func_80057310( ( ( i % 2 ) << 7 ) | 12, i / 2 * 12 + 12, 12, 12, id % 20 * 12,
+                               id / 20 * 12, D_80011C3C[id]->unk_0 * 16, 0x1F3 );
+            }
+        }
+        // R36: retail counts on to D_800D2E80 with an empty body here; its body is unknown
+        // (code compiled out, or never written). MATCH-PENDING, R17
+        for ( ; i < D_800D2E80; i++ ) {
+        }
+        func_80057424( 0x340, 0x100 );
+        D_800D2554 = 8;
+        for ( i = 0; i < D_800D2F88; i++ ) {
+            slot = i + win->unk_22;
+            if ( D_80104E00[slot] != 0 && slot < 256 ) {
+                panel->unk_6 = func_8005B55C( slot, shade );
+                if ( D_800D2C50 & 0x40000000 ) {
+                    count = func_8007E640( i + win->unk_22 );
+                } else {
+                    count = D_80104E00[i + win->unk_22];
+                }
+                func_80057704( ( ( i % 2 ) << 7 ) | 116, i / 2 * 12 + 13, D_800D2558, 0, "%2d", count );
+            }
+        }
+        D_800D2554 = -7;
+        for ( i = 0; i < D_800D2F88; i++ ) {
+            slot = i + win->unk_22;
+            if ( D_80104E00[slot] != 0 && slot < 256 ) {
+                id = D_8010E6C0[slot];
+                panel->unk_6 = func_8005B55C( slot, shade );
+                func_80057704( ( ( i % 2 ) << 7 ) | 24, i / 2 * 12 + 13, D_800D2558, 0,
+                               D_80011C3C[id]->unk_1 );
+            }
+        }
+        func_80057424( 0x3C0, 0x100 );
+        panel->unk_6 = shade;
+        x = ( ( ( win->unk_24 - win->unk_22 ) % 2 ) << 7 ) + 10;
+        y = ( win->unk_24 - win->unk_22 ) / 2 * 12 + 12;
+        if ( win->unk_20 == 100 ) {
+            func_800574CC( x, y, 124, 12, 2 );
+        }
+        if ( win->unk_20 == 101 ) {
+            if ( win->unk_24 >= win->unk_22 && win->unk_24 < win->unk_22 + D_800D2E80 ) {
+                func_800574CC( x, y, 124, 12, 1 );
+            }
+            x = ( ( ( win->unk_26 - win->unk_22 ) % 2 ) << 7 ) + 10;
+            y = ( win->unk_26 - win->unk_22 ) / 2 * 12 + 12;
+            func_800574CC( x, y, 124, 12, 2 );
+        }
+        if ( win->unk_20 == 102 ) {
+            func_800574CC( x, y, 124, 12, 1 );
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005B5F8);
+#endif
 
 #ifdef NON_MATCHING
 /*
