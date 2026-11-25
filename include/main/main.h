@@ -297,7 +297,8 @@ s32  func_8005D9F4( unkWindow_t *win, s32 value );
 typedef struct {
     s16 unk_0;                      // state: func_8005537C sets 4 unless it is 6
     s16 unk_2;
-    u8  unk_4[4];
+    u8  unk_4[2];
+    s16 unk_6;                      // 64 or 128 while func_800AC9D4 draws (a brightness?)
     s16 x;                          // func_80057D28 offsets child rects by x, y
     s16 y;
     s16 w;
@@ -526,6 +527,7 @@ extern s16  D_800D2B60;
 extern s16  D_800D2B64;
 extern s16  D_800D2B68;
 extern s16  D_800D2B6C;
+extern s16  D_800D2B70;
 extern s16  D_800D2B74;
 extern s16  D_800D2B76;
 extern s16  D_800D2B78;
