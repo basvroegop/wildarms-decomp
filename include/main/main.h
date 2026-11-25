@@ -474,6 +474,11 @@ extern char *D_80016D18[];
 extern u8   D_80019938[][2][4][4];
 
 void func_80045B58( s32 arg0 );     // shared: 33EE8
+void func_800641E0( s32 arg0 );     // shared: 53710
+
+extern s16  D_800D2D5A;             // shared: 33EE8; entry count of D_8010E6C0
+extern u8   D_8010E6C0[];           // shared: 33EE8, 48D0C, ...
+extern u8   D_80104E00[];
 extern UnkStruct_8005537C D_800DFF40;   // shared: 9E058, 9EC7C
 extern UnkStruct_80057D28 D_800D29B4;    // shared: defined in 9E058's .sdata
 extern u8   D_8013419C[64];
@@ -517,6 +522,7 @@ s16  func_800AB988( s32 i );
 s16  func_800AB9D0( s32 i );
 void func_800AB288( void );
 s32  func_800ABA18( s32 i );
+void func_800AC0B8( void );
 void func_800AC268( void );
 s32  func_800AC994( s32 id );
 void func_800AD900( void );
