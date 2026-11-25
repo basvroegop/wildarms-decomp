@@ -315,4 +315,9 @@ Open:
    - **Rodata zonder eigenaar:** de gedeelde blokken (§2).
 4. **`SCUS_946.08`, `OPENING.EXE` en de overlays:** eigen configs en een eigen byte gate. De laadadressen van de
    overlays vind je via de `CdSearchFile`/`CdRead`-calls of de recomp-runtime.
-5. **Sibling binaries** (JP SCPS-10028, PAL, demo's) verzamelen en controleren op symbolen.
+5. **R6-uitzondering, tijdelijk:** `RECT` staat met de hand overgenomen in `include/main/main.h`
+   (`// shared:`), omdat de PsyQ 3.7-headers ontbreken. Vervang hem door `include/psyq/libgpu.h` zodra de
+   gebruiker de SDK aanlevert.
+6. **Overlappende globals:** `D_80133DE0`, `D_80133DEC`, `D_80133F4C` en `D_8013404C` liggen binnen de struct
+   `D_80133DD8` (R2: een adres binnen een object is een member). Ze moeten in die struct opgaan.
+7. **Sibling binaries** (JP SCPS-10028, PAL, demo's) verzamelen en controleren op symbolen.
