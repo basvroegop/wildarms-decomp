@@ -9,6 +9,9 @@ INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A8950);
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A8D44);
 
+INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9D50);
+#ifdef NON_MATCHING
+// EXTERN-RULE: exact under the retail addressing rule (see the main.h note)
 /*
 ================
 func_800A9D50
@@ -18,13 +21,15 @@ Shows string i of D_8010E094 in the text box.
 */
 void func_800A9D50( s16 i )
 {
-    func_800525DC( &D_8012CC18, D_8010E094[i], NULL, D_800D2558[0] | 0x300 );
+    func_800525DC( &D_8012CC18, D_8010E094[i], NULL, D_800D2558 | 0x300 );
 }
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9D98);
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9E4C);
 #ifdef NON_MATCHING
+// EXTERN-RULE: exact under the retail addressing rule (see the main.h note)
 /*
 ================
 func_800A9E4C
@@ -46,6 +51,26 @@ void func_800A9E4C( void )
 #endif
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9ED4);
+#ifdef NON_MATCHING
+// EXTERN-RULE: exact under the retail addressing rule (see the main.h note)
+/*
+================
+func_800A9ED4
+================
+*/
+void func_800A9ED4( void )
+{
+    func_800A9D98();
+    D_800DD4C8.unk_22 = 0;
+    D_800DD4C8.unk_24 = 0;
+    D_800D2B68 = 0;
+    D_800D2B58 = 0;
+    D_800D2B60 = -1;
+    func_800A9D50( 0 );
+    func_800540F4( D_8010E094[11], 192, 500, 5, 0, D_800D2558 | 0x300 );
+    func_800540F4( D_8010E094[12], 201, 500, 5, 0, D_800D2558 | 0x300 );
+}
+#endif
 
 /*
 ================
@@ -222,6 +247,9 @@ void func_800AE92C( void )
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AE974);
 
+INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AEC44);
+#ifdef NON_MATCHING
+// EXTERN-RULE: exact under the retail addressing rule (see the main.h note)
 /*
 ================
 func_800AEC44
@@ -229,5 +257,6 @@ func_800AEC44
 */
 void func_800AEC44( void )
 {
-    func_8005529C( &D_800DFF40, 0, D_800D29B4, 8 );
+    func_8005529C( &D_800DFF40, 0, &D_800D29B4, 8 );
 }
+#endif

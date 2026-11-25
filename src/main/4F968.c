@@ -97,7 +97,7 @@ void func_8006062C( UnkStruct_8006062C *win )
     case 2:
         i = 1;
         win->unk_24 = D_80134268.unk_0;
-        if ( D_800D2C4E[0] & 0x22 ) {
+        if ( D_800D2C4E & 0x22 ) {
             i = 3;
         }
         win->base.x = 120;
@@ -136,7 +136,7 @@ void func_8006062C( UnkStruct_8006062C *win )
         D_800D2714 = 1;
         D_800D270C = 0;
         D_8012F754[0] &= 0x7FFFFFFF;
-        D_8012F8B4[0] &= 0x7FFFFFFF;
+        D_8012F8B4 &= 0x7FFFFFFF;
         win->base.x = 96;
         win->base.y = 96;
         win->base.w = 128;
@@ -156,8 +156,8 @@ void func_8006062C( UnkStruct_8006062C *win )
             win->unk_24 = 0;
             win->base.h = 176;
             for ( i = 0; i < 15; i++ ) {
-                if ( ( func_80050E4C( i + 460 ) || ( D_800D2C4E[0] & 0x22 ) )
-                     && D_800186CC[i].unk_1 == ( D_800D2FB4[0] & 0x7F ) - 1 ) {
+                if ( ( func_80050E4C( i + 460 ) || ( D_800D2C4E & 0x22 ) )
+                     && D_800186CC[i].unk_1 == ( D_800D2FB4 & 0x7F ) - 1 ) {
                     D_80104E40[count] = i + 1;
                     D_8010E700[count] = D_800186CC[i].unk_0;
                     count++;
@@ -196,11 +196,11 @@ void func_8006062C( UnkStruct_8006062C *win )
         for ( i = 0; i < D_800D2710; i++ ) {
             if ( i >= D_800D270C ) {
                 func_800540F4( D_800D2718, 320, ( i + win->unk_22 ) % D_800D2710 * 16 + 288, 17, 0,
-                               D_800D2558[0] | 0x300 );
+                               D_800D2558 | 0x300 );
             } else {
                 func_800540F4( D_80018198[D_8010E700[win->unk_22 + i]], 320,
                                ( i + win->unk_22 ) % D_800D2710 * 16 + 288, 17, 0,
-                               D_800D2558[0] | 0x300 );
+                               D_800D2558 | 0x300 );
             }
         }
         break;

@@ -373,22 +373,25 @@ typedef struct {
     u8 unk_2[12];
 } UnkStruct_800186CC;
 
-/* Globals that other units define. Every unit but the owner addresses them absolutely, which a
-   sized extern of 8 bytes or less would turn into $gp loads, so these are declared without a
-   size (R2 note for the orchestrator). */
-extern u8   D_800D2C4E[];           // shared: defined in 10770; flag byte, 0x22 tested
-extern u8   D_800D2C7A[];           // shared: defined in 10770; bit per option
-extern u8   D_800D2FB4[];           // shared: defined in 10770
-extern s32  D_800D2558[];           // shared: text colour, OR-ed with 0x300 for func_800540F4
-extern s32  D_800D255C[];
-extern s16  D_800D2554[];           // shared: 41554, 48D0C, 515FC, 5BA18, 97C70, ...
+/* Globals that other units define.
+   EXTERN-RULE: retail addresses every global of another unit absolutely (lui/%lo), and a unit's own
+   small data through $gp for loads and stores but never for an address (la). This toolchain hands
+   every sized extern of 8 bytes or less to GNU as with .extern, which then uses $gp for it, address
+   or not. Functions marked EXTERN-RULE are byte-exact once the rule above holds, and stay parked
+   until it does. */
+extern u8   D_800D2C4E;           // shared: defined in 10770; flag byte, 0x22 tested
+extern u8   D_800D2C7A;           // shared: defined in 10770; bit per option
+extern u8   D_800D2FB4;           // shared: defined in 10770
+extern s32  D_800D2558;           // shared: text colour, OR-ed with 0x300 for func_800540F4
+extern s32  D_800D255C;
+extern s16  D_800D2554;           // shared: 41554, 48D0C, 515FC, 5BA18, 97C70, ...
 extern s16  D_80133DDE[];
 extern u32  D_8012F754[];           // shared: 472B0; bit 31 cleared by page 5
-extern u32  D_8012F8B4[];
-extern s32  D_800D2F5C[];           // shared: 10770, 1EEF4; seconds, 3599..324000 on page 3
-extern s16  D_800D2C88[];           // shared: 472B0, 48D0C
-extern s32  D_800D2D18[];
-extern s32  D_801202E0[];
+extern u32  D_8012F8B4;
+extern s32  D_800D2F5C;           // shared: 10770, 1EEF4; seconds, 3599..324000 on page 3
+extern s16  D_800D2C88;           // shared: 472B0, 48D0C
+extern s32  D_800D2D18;
+extern s32  D_801202E0;
 
 extern UnkStruct_80134268 D_80134268;
 extern UnkStruct_800186CC D_800186CC[];
@@ -457,7 +460,7 @@ extern UnkStruct_8013414C D_8013414C[];
 extern UnkStruct_8012CC18 D_8012CC18;   // shared: 33EE8, 41554, 9E058, 9EC7C
 extern char *D_8010E094[];
 extern UnkStruct_8005537C D_800DFF40;   // shared: 9E058, 9EC7C
-extern UnkStruct_80057D28 D_800D29B4[];  // shared: defined in 9E058's .sdata; unsized, see the 4F968 note
+extern UnkStruct_80057D28 D_800D29B4;    // shared: defined in 9E058's .sdata
 extern u8   D_8013419C[64];
 
 extern u16  D_80019760[][8];
@@ -468,6 +471,11 @@ void func_8005530C( UnkStruct_8005537C *w, UnkStruct_80057D28 *rect, s32 arg2 );
 extern UnkStruct_80057D28 D_800D295C;
 extern UnkStruct_80057D28 D_800D2964;
 
+/* 97C70 .sbss */
+extern s16  D_800D2B58;
+extern s16  D_800D2B60;
+extern s16  D_800D2B68;
+
 /* 97C70 .bss */
 extern UnkStruct_8006062C D_800DD4C8;
 extern UnkStruct_8005537C D_800DD4F4;
@@ -476,7 +484,9 @@ extern UnkStruct_8005537C D_800DD524;
 extern UnkStruct_8005537C D_800DD53C;
 
 void func_800A9D50( s16 i );
+void func_800A9D98( void );
 void func_800A9E4C( void );
+void func_800A9ED4( void );
 void func_800A9F74( void );
 void func_800AB368( void );
 s16  func_800AB988( s32 i );
