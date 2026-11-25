@@ -30,11 +30,11 @@ s32 func_8005992C( void )
     for ( id = 0; id < 3; id++ ) {
         if ( D_800D2E12 != 0 || func_80050E4C( 0x1F7 ) != 0 ) {
             D_800D2D00[n++] = id;
-            leader = D_80133DE0[0];
+            leader = D_80133DD8.unk_8[0];
         } else {
             D_800D2D00[n] = -1;
             for ( i = 0; i < D_800D2E68; i++ ) {
-                if ( D_80133DE0[i] == id ) {
+                if ( D_80133DD8.unk_8[i] == id ) {
                     if ( i == 0 ) {
                         leader = n;
                     }
@@ -320,12 +320,12 @@ s32 func_8005B0E0( unkWindow_t *win )
                 D_800D2C88 = 1;
                 win->unk_20 = 100;
                 b = win->unk_26;
-                idB = D_80133F4C[b];
-                countB = D_8013404C[b];
-                D_80133F4C[b] = D_80133F4C[win->unk_24];
-                D_8013404C[win->unk_26] = D_8013404C[win->unk_24];
-                D_80133F4C[win->unk_24] = idB;
-                D_8013404C[win->unk_24] = countB;
+                idB = D_80133DD8.unk_174[b];
+                countB = D_80133DD8.unk_274[b];
+                D_80133DD8.unk_174[b] = D_80133DD8.unk_174[win->unk_24];
+                D_80133DD8.unk_274[win->unk_26] = D_80133DD8.unk_274[win->unk_24];
+                D_80133DD8.unk_174[win->unk_24] = idB;
+                D_80133DD8.unk_274[win->unk_24] = countB;
                 refresh = 1;
                 win->unk_24 = win->unk_26;
             }
@@ -708,7 +708,7 @@ s32 func_8005C05C( unkWindow_t *win )
         }
         return D_80134BD8[D_800D2C58->unk_2];
     }
-    return D_80133DE0[D_800D2C58->unk_2];
+    return D_80133DD8.unk_8[D_800D2C58->unk_2];
 }
 
 #ifdef NON_MATCHING
@@ -734,12 +734,12 @@ void func_8005C130( unkWindow_t *win )
         mode = 201;
     }
     win->unk_20 = mode;
-    win->unk_22 = D_800D2C58->unk_14[D_80133DE0[D_800D2C58->unk_2]];
-    win->unk_24 = win->unk_26 = D_800D2C58->unk_1A[D_80133DE0[D_800D2C58->unk_2]];
+    win->unk_22 = D_800D2C58->unk_14[D_80133DD8.unk_8[D_800D2C58->unk_2]];
+    win->unk_24 = win->unk_26 = D_800D2C58->unk_1A[D_80133DD8.unk_8[D_800D2C58->unk_2]];
     func_80057DEC( win, D_800DC908, 2 );
     func_80045954( win, D_800D2C58->unk_2 );
     D_800D2F88 = D_800D2E94 = ( win->unk_0.unk_8.h - 48 ) / 12 * scale;
-    func_8005C054( D_80133DE0[D_800D2C58->unk_2], win->unk_24 );
+    func_8005C054( D_80133DD8.unk_8[D_800D2C58->unk_2], win->unk_24 );
 }
 #else
 // Not matched (schedule: retail fills the first jal delay slot with the s1 save, GCC here with scale = 1).
@@ -788,9 +788,6 @@ s32 func_8005C2A0( unkWindow_t *win )
         unkList1_t  e1;
         u8          e2;
     } tmp;
-    // R36: retail reserves 8 bytes of locals that no instruction touches; an unused RECT gives
-    // exactly that frame. What the original local was is open (MATCH-PENDING, R17)
-    RECT rect;
 
     game = &D_80133DD8;
     refresh = 0;
@@ -830,10 +827,10 @@ s32 func_8005C2A0( unkWindow_t *win )
             break;
         case 5:
             D_800D2C58->unk_2 = func_800584A8( D_800D2C58->unk_2, D_800D2E68 );
-            win->unk_22 = D_800D2C58->unk_14[D_80133DE0[D_800D2C58->unk_2]];
-            win->unk_24 = D_800D2C58->unk_1A[D_80133DE0[D_800D2C58->unk_2]];
+            win->unk_22 = D_800D2C58->unk_14[D_80133DD8.unk_8[D_800D2C58->unk_2]];
+            win->unk_24 = D_800D2C58->unk_1A[D_80133DD8.unk_8[D_800D2C58->unk_2]];
             scale = 1;
-            if ( D_80133DE0[D_800D2C58->unk_2] != 0 ) {
+            if ( D_80133DD8.unk_8[D_800D2C58->unk_2] != 0 ) {
                 scale = 2;
             }
             refresh = 1;
@@ -841,10 +838,10 @@ s32 func_8005C2A0( unkWindow_t *win )
             break;
         case 6:
             D_800D2C58->unk_2 = func_800584E0( D_800D2C58->unk_2, D_800D2E68 );
-            win->unk_22 = D_800D2C58->unk_14[D_80133DE0[D_800D2C58->unk_2]];
-            win->unk_24 = D_800D2C58->unk_1A[D_80133DE0[D_800D2C58->unk_2]];
+            win->unk_22 = D_800D2C58->unk_14[D_80133DD8.unk_8[D_800D2C58->unk_2]];
+            win->unk_24 = D_800D2C58->unk_1A[D_80133DD8.unk_8[D_800D2C58->unk_2]];
             scale = 1;
-            if ( D_80133DE0[D_800D2C58->unk_2] != 0 ) {
+            if ( D_80133DD8.unk_8[D_800D2C58->unk_2] != 0 ) {
                 scale = 2;
             }
             refresh = 1;
@@ -1001,7 +998,7 @@ s32 func_8005CA40( unkWindow_t *win, s32 index, s32 value )
         ok = 1;
         if ( !( win->unk_1C & 0x8000 ) ) {
             ok = 0;
-            if ( D_80133DE0[D_800D2C58->unk_2] == 2 ) {
+            if ( D_80133DD8.unk_8[D_800D2C58->unk_2] == 2 ) {
                 ok = func_80047F00( id );
                 if ( ok != 0 ) {
                     if ( func_80047F74( id ) == 0 ) {
@@ -1080,13 +1077,10 @@ s32 func_8005D658( unkWindow_t *win )
     s32 slot;
     s32 id;
     char *text;
-    // R36: retail reserves 8 bytes of locals that no instruction touches; an unused RECT gives
-    // exactly that frame. What the original local was is open (MATCH-PENDING, R17)
-    RECT rect;
 
     cursor = -1;
     changed = 0;
-    ch = &D_80133DEC[D_80133DE0[D_800D2C58->unk_2]];
+    ch = &D_80133DD8.unk_14[D_80133DD8.unk_8[D_800D2C58->unk_2]];
     result = 0;
     switch ( win->unk_20 ) {
     case 300:
@@ -1106,13 +1100,13 @@ s32 func_8005D658( unkWindow_t *win )
                 if ( win->unk_24 == 5 ) {
                     for ( slot = 0; slot < 5; slot++ ) {
                         if ( slot != 1 && slot != 4 ) {
-                            func_80045BC0( win, D_80133DE0[D_800D2C58->unk_2], slot );
+                            func_80045BC0( win, D_80133DD8.unk_8[D_800D2C58->unk_2], slot );
                             func_80045E74();
                             while ( D_800D2D5A != 0 ) {
                                 D_800D2D5A--;
                                 if ( D_80104E00[D_800D2D5A] != 0 ) {
                                     id = D_8010E6C0[D_800D2D5A];
-                                    if ( ch->unk_24[slot] < D_80133F4C[id] ) {
+                                    if ( ch->unk_24[slot] < D_80133DD8.unk_174[id] ) {
                                         func_80046EE0( ch, slot, id );
                                     }
                                 }
@@ -1169,7 +1163,7 @@ Halves value when the current character has flag 0x10 set
 */
 s32 func_8005D9F4( unkWindow_t *win, s32 value )
 {
-    if ( D_80133DEC[D_80133DE0[D_800D2C58->unk_2]].unk_1 & 0x10 ) {
+    if ( D_80133DD8.unk_14[D_80133DD8.unk_8[D_800D2C58->unk_2]].unk_1 & 0x10 ) {
         value /= 2;
     }
     return value;
@@ -1191,11 +1185,8 @@ void func_8005DA60( unkWindow_t *win, u_long *ot )
     s16 shade;
     s32 i;
     s32 y;
-    // R36: retail reserves 8 bytes of locals that no instruction touches; an unused RECT gives
-    // exactly that frame. What the original local was is open (MATCH-PENDING, R17)
-    RECT rect;
 
-    ch = &D_80133DEC[D_80133DE0[D_800D2C58->unk_2]];
+    ch = &D_80133DD8.unk_14[D_80133DD8.unk_8[D_800D2C58->unk_2]];
     panel = &win->unk_0;
     if ( win->unk_0.unk_0 == 3 ) {
         func_80057ADC( ot, &win->unk_0 );
@@ -1264,7 +1255,7 @@ void func_8005DE0C( unkWindow_t *win )
     win->unk_24 = 0;
     win->unk_22 = 0;
     func_80057DEC( win, D_800DC968, 2 );
-    func_80045BC0( win, D_80133DE0[D_800D2C58->unk_2], D_800D2C58->unk_6 );
+    func_80045BC0( win, D_80133DD8.unk_8[D_800D2C58->unk_2], D_800D2C58->unk_6 );
     D_800D2F88 = 14;
 }
 
@@ -1298,15 +1289,12 @@ s32 func_8005DEA8( unkWindow_t *win )
     unkCharacter_t *ch;
     s32 slot;
     char *text;
-    // R36: retail reserves 8 bytes of locals that no instruction touches; an unused RECT gives
-    // exactly that frame. What the original local was is open (MATCH-PENDING, R17)
-    RECT rect;
 
     refresh = 0;
     cursor = -1;
     changed = 0;
     result = 0;
-    ch = &D_80133DEC[D_80133DE0[D_800D2C58->unk_2]];
+    ch = &D_80133DD8.unk_14[D_80133DD8.unk_8[D_800D2C58->unk_2]];
     prev = win->unk_24;
     switch ( func_80057FF0( win, D_800D2D5A, D_800D2F88, 1, 0 ) ) {
     case -1:
@@ -1338,11 +1326,11 @@ s32 func_8005DEA8( unkWindow_t *win )
         break;
     }
     if ( refresh ) {
-        func_80045BC0( win, D_80133DE0[D_800D2C58->unk_2], D_800D2C58->unk_6 );
+        func_80045BC0( win, D_80133DD8.unk_8[D_800D2C58->unk_2], D_800D2C58->unk_6 );
     }
     if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
         if ( D_80104E00[cursor] != 0 ) {
-            text = D_80012B18[D_80133F4C[D_8010E6C0[cursor]]];
+            text = D_80012B18[D_80133DD8.unk_174[D_8010E6C0[cursor]]];
         } else {
             text = NULL;
         }
@@ -1416,15 +1404,12 @@ s32 func_8005EEB0( unkWindow_t *win )
     unkCharacter_t *ch;
     unkLevel_t *levels;
     s32 i;
-    // R36: retail reserves 8 bytes of locals that no instruction touches; an unused RECT gives
-    // exactly that frame. What the original local was is open (MATCH-PENDING, R17)
-    RECT rect;
 
     refresh = 0;
     result = 0;
     if ( ( D_800D2C5C & 1 ) && ( ( pad = func_80026520() ) & 0x1000 ) ) {
-        id = D_80133DE0[D_800D2C58->unk_2];
-        ch = &D_80133DEC[id];
+        id = D_80133DD8.unk_8[D_800D2C58->unk_2];
+        ch = &D_80133DD8.unk_14[id];
         levels = D_800187A4[id];
         if ( pad & 0x8000000 ) {
             ch->unk_1C++;
@@ -1513,7 +1498,7 @@ void func_8005FA78( unkWindow_t *win )
 {
     win->unk_20 = 400;
     win->unk_22 = 0;
-    win->unk_24 = D_80133DEC[D_80133DE0[D_800D2C58->unk_2]].unk_2E;
+    win->unk_24 = D_80133DD8.unk_14[D_80133DD8.unk_8[D_800D2C58->unk_2]].unk_2E;
     func_80057DEC( win, D_800D29E0, 0 );
     func_800458BC( D_800D2C58->unk_2 );
 }
@@ -1546,9 +1531,6 @@ s32 func_8005FB30( unkWindow_t *win )
     s32 result;
     s32 prev;
     unkCharacter_t *ch;
-    // R36: retail reserves 8 bytes of locals that no instruction touches; an unused RECT gives
-    // exactly that frame. What the original local was is open (MATCH-PENDING, R17)
-    RECT rect;
 
     refresh = 0;
     cursor = -1;
@@ -1563,7 +1545,7 @@ s32 func_8005FB30( unkWindow_t *win )
         }
         break;
     case 1:
-        ch = &D_80133DEC[D_80133DE0[D_800D2C58->unk_2]];
+        ch = &D_80133DD8.unk_14[D_80133DD8.unk_8[D_800D2C58->unk_2]];
         if ( ( ch->unk_1 & 0x10 ) || ( D_800D2C86 != 0 && win->unk_24 != 0 ) ) {
             D_800D2C88 = 3;
         } else {
@@ -1580,20 +1562,20 @@ s32 func_8005FB30( unkWindow_t *win )
     case 5:
         D_800D2C58->unk_2 = func_800584A8( D_800D2C58->unk_2, D_800D2E68 );
         refresh = 1;
-        win->unk_24 = D_80133DEC[D_80133DE0[D_800D2C58->unk_2]].unk_2E;
+        win->unk_24 = D_80133DD8.unk_14[D_80133DD8.unk_8[D_800D2C58->unk_2]].unk_2E;
         break;
     case 6:
         D_800D2C58->unk_2 = func_800584E0( D_800D2C58->unk_2, D_800D2E68 );
         refresh = 1;
-        win->unk_24 = D_80133DEC[D_80133DE0[D_800D2C58->unk_2]].unk_2E;
+        win->unk_24 = D_80133DD8.unk_14[D_80133DD8.unk_8[D_800D2C58->unk_2]].unk_2E;
         break;
     }
     if ( refresh ) {
         func_800458BC( D_800D2C58->unk_2 );
     }
     if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
-        D_8010DFB8.unk_0[0].n = D_80017BC4[D_80133DE0[D_800D2C58->unk_2]];
-        func_8005715C( D_80017ACC[D_80133DE0[D_800D2C58->unk_2] * 6 + win->unk_24], changed, 24, 190, 272,
+        D_8010DFB8.unk_0[0].n = D_80017BC4[D_80133DD8.unk_8[D_800D2C58->unk_2]];
+        func_8005715C( D_80017ACC[D_80133DD8.unk_8[D_800D2C58->unk_2] * 6 + win->unk_24], changed, 24, 190, 272,
                        32, 8 );
     } else {
         func_80057208();
@@ -1617,12 +1599,9 @@ void func_8005FE24( unkWindow_t *win, u_long *ot )
     s16 shade;
     s32 i;
     s32 colour;
-    // R36: retail reserves 8 bytes of locals that no instruction touches; an unused RECT gives
-    // exactly that frame. What the original local was is open (MATCH-PENDING, R17)
-    RECT rect;
 
-    id = D_80133DE0[D_800D2C58->unk_2];
-    ch = &D_80133DEC[id];
+    id = D_80133DD8.unk_8[D_800D2C58->unk_2];
+    ch = &D_80133DD8.unk_14[id];
     panel = &win->unk_0;
     if ( win->unk_0.unk_0 == 3 ) {
         func_80057ADC( ot, &win->unk_0 );

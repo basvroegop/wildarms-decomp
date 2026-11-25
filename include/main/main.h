@@ -157,10 +157,18 @@ typedef struct {
     s8      unk_0[2];
 } unkList1_t;
 
-// shared: the game state at D_80133DD8; D_80133DE0, D_80133DEC, D_80133F4C and the other
-// D_80133xxx/D_80134xxx symbols are members of it and still declared on their own (open)
+// shared: the game state at D_80133DD8. 48D0C reaches the party, the character records and the
+// two per-entry lists as its members: only member addressing gives retail's frames there (the
+// separate D_80133DE0 spelling leaves GCC one stack slot short). The separate declarations of
+// D_80133DE0, D_80133DEC, D_80133F4C, D_8013404C and the other D_80133xxx/D_80134xxx symbols
+// below are still used by other units (open: AGENTS.md section 6, item 6)
 typedef struct {
-    u8          unk_0[0x374];
+    u8              unk_0[0x8];
+    s32             unk_8[3];       // party: character id per slot (= D_80133DE0)
+    unkCharacter_t  unk_14[3];      // per character id (= D_80133DEC)
+    u8              unk_B0[0xC4];
+    u8              unk_174[0x100]; // per entry id, indexes D_80012B18 (= D_80133F4C)
+    u8              unk_274[0x100]; // kept in step with unk_174 (= D_8013404C)
     unkList0_t  unk_374[8];     // character 0
     unkList1_t  unk_3A4[16];    // character 1
     u8          unk_3C4[1];     // character 2; length open
