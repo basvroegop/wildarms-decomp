@@ -432,6 +432,14 @@ void func_800525DC( UnkStruct_8012CC18 *box, char *str, UnkStruct_80057D28 *rect
 void func_80052684( UnkStruct_8012CC18 *box );
 void func_8005529C( UnkStruct_8005537C *w, s32 arg1, UnkStruct_80057D28 *rect, s32 arg3 );
 void func_8005537C( UnkStruct_8005537C *w );
+s32  func_80055398( UnkStruct_8005537C *w );     // 1 when the widget's state is 6
+void func_800555A8( UnkStruct_8005537C *w, u_long *ot, s32 arg2, s32 arg3 );
+void func_80057310( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 tx, s32 clut );
+void func_80057424( s32 x, s32 y );
+void func_800574CC( s32 x, s32 y, s32 w, s32 h, s32 arg4 );
+void func_80057704( s32 x, s32 y, s32 color, s32 arg3, char *fmt, ... );
+void func_80057ADC( u_long *ot, UnkStruct_8005537C *w );
+s32  func_80057FF0( UnkStruct_8006062C *win, s32 count, s32 rows, s32 cols, s32 arg4 );
 
 /* 0xC-byte record in the unowned table block. 8B14C's lane declares the same record with 0x0-0x3
    as one u8[4]; this unit reads 0x0, 0x1 and 0x2 separately (orchestrator: merge the two). */
@@ -462,7 +470,8 @@ extern UnkStruct_8012CC18 D_8012CC18;   // shared: 33EE8, 41554, 9E058, 9EC7C
    start and extent are open. unk_DC is the string table func_800A9D50 indexes. */
 typedef struct {
     s32   unk_0;                    // func_800AE788: sum of the 8 records' deltas, times 10
-    u8    unk_4[0x18];
+    s32   unk_4;
+    u8    unk_8[0x14];
     char *unk_1C;
     char *unk_20;
     char *unk_24;
@@ -480,6 +489,8 @@ void func_800641E0( s32 arg0 );     // shared: 53710
 extern s16  D_800D2D5A;             // shared: 33EE8; entry count of D_8010E6C0
 extern u8   D_8010E6C0[];           // shared: 33EE8, 48D0C, ...
 extern u8   D_80104E00[];
+extern s32  D_80016524[];
+extern s32  D_801341DC;
 extern UnkStruct_8005537C D_800DFF40;   // shared: 9E058, 9EC7C
 extern UnkStruct_80057D28 D_800D29B4;    // shared: defined in 9E058's .sdata
 extern u8   D_8013419C[64];
@@ -494,12 +505,16 @@ extern UnkStruct_80057D28 D_800D295C;
 extern UnkStruct_80057D28 D_800D2964;
 extern UnkStruct_80057D28 D_800D296C;
 extern UnkStruct_80057D28 D_800D2974;
+extern UnkStruct_80057D28 D_800D297C;
+extern char D_800D29A4[];           // a string literal in .sdata, until that data is in C
 extern UnkStruct_80057D28 D_800D29AC;
 
 /* 97C70 .sbss */
 extern s16  D_800D2B58;
 extern s16  D_800D2B60;
+extern s16  D_800D2B64;
 extern s16  D_800D2B68;
+extern s16  D_800D2B6C;
 extern s16  D_800D2B74;
 extern s16  D_800D2B76;
 extern s16  D_800D2B78;
@@ -529,6 +544,8 @@ void func_800AC268( void );
 s32  func_800AC994( s32 id );
 void func_800AD900( void );
 void func_800AD978( void );
+void func_800ADF9C( void );
+void func_800AE594( u_long *ot, s32 arg1 );
 void func_800AE788( void );
 void func_800AE92C( void );
 void func_800AEC44( void );

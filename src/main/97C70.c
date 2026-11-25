@@ -365,10 +365,101 @@ void func_800AD978( void )
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800ADA68);
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800ADF9C);
+#ifdef NON_MATCHING
+// not exact even under the EXTERN-RULE: GCC keeps &D_800DD4C8.unk_24 in $s0 and derives
+// &D_800DD4C8 from it; retail reloads the cursor with lui/lh at each use (CSE wall, open)
+/*
+================
+func_800ADF9C
+================
+*/
+void func_800ADF9C( void )
+{
+    s32 redraw;
+    s32 prev;
+    s32 item;
+
+    redraw = 0;
+    prev = D_800DD4C8.unk_24;
+    D_800D2B64 = -1;
+    switch ( func_80057FF0( &D_800DD4C8, D_800D2D5A, 9, 2, 0 ) ) {
+    case -1:
+        D_800D2B64 = D_800DD4C8.unk_24;
+        if ( prev != D_800D2B64 || func_80055398( &D_800DD554 ) ) {
+            redraw = 1;
+        }
+        break;
+    case 1:
+        item = D_8010E6C0[D_800DD4C8.unk_24];
+        if ( item != 0xFF ) {
+            D_800D2B58 = 5;
+            D_8010DFB8.unk_4 = item;
+            D_8010DFB8.unk_0 = D_80016524[item] + 1;
+        }
+        break;
+    case 2:
+        D_800D2B58 = 0;
+        func_800A9D50( 7 );
+        break;
+    }
+
+    if ( D_800D2B64 >= 0 ) {
+        if ( redraw ) {
+            item = D_8010E6C0[D_800D2B64];
+            if ( item != 0xFF ) {
+                func_800540F4( D_80016D18[item], 256, 500, 30, 0, D_800D2558 | 0x300 );
+            }
+            D_800D297C.x = 24;
+            D_800D297C.y = 152;
+            D_800D297C.w = 288;
+            D_800D297C.h = 64;
+            func_8005530C( &D_800DD554, &D_800D297C, 10 );
+        }
+    } else {
+        func_8005537C( &D_800DD554 );
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AE180);
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AE594);
+#ifdef NON_MATCHING
+// EXTERN-RULE: exact under the retail addressing rule (see the main.h note)
+/*
+================
+func_800AE594
+
+Draws the two side widgets of this menu.
+================
+*/
+void func_800AE594( u_long *ot, s32 arg1 )
+{
+    func_80057ADC( ot, &D_800DD50C );
+    if ( D_800D2B58 == 1 ) {
+        if ( D_800DD50C.unk_0 == 3 ) {
+            func_80057310( 10, 10, 36, 12, 0, 244, 960, 271 );
+            func_80057424( 192, 500 );
+            func_80057310( 10, 26, 36, 12, 0, 244, 960, 271 );
+            func_80057424( 256, 500 );
+            func_800574CC( 8, D_800D2B6C * 16 | 10, 32, 12, 2 );
+        }
+        func_800555A8( &D_800DD50C, ot, arg1, 0 );
+    }
+
+    func_80057ADC( ot, &D_800DD4F4 );
+    if ( D_800D2B58 > 0 ) {
+        if ( D_800DD4F4.unk_0 == 3 ) {
+            D_800D2554 = 8;
+            func_80057704( 16, 10, D_800D2558, 0, D_800D29A4, D_801341DC );
+            func_80057424( 960, 256 );
+            func_80057310( 76, 13, 24, 8, 144, 32, 960, 263 );
+            func_80057424( 896, 256 );
+        }
+        func_800555A8( &D_800DD4F4, ot, arg1, 0 );
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AE788);
 #ifdef NON_MATCHING
