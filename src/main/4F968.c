@@ -472,10 +472,9 @@ s32 func_80060B94( unkWindow_t *win )
     }
     return ret;
 }
+#endif
 
 INCLUDE_RODATA("asm/main/nonmatchings/4F968", D_800118D8);
-
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/4F968", func_80061490);
 
