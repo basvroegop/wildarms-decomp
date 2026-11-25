@@ -57,7 +57,7 @@ func_800215D8
 */
 void func_800215D8( void )
 {
-    D_801322D0 = GetRCnt( RCntCNT1 );
+    D_801322B8.unk_18 = GetRCnt( RCntCNT1 );
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/10770", func_80021604);

@@ -45,6 +45,9 @@ segments:
       - [0x800, rodata] # unattributed lead tables (self-pointer words; written at runtime)
       - [0x878, .rodata, 10770]
       - [0x8C4, .rodata, 11D28]
+      # 11D28's .rodata ends on "sim:\\AF_E.CD" (0xD bytes); retail starts the next object's
+      # .rodata 4-aligned, which the SUBALIGN(2) link cannot reproduce for a C object.
+      - [0x8D1, pad, 11D28_rodata_pad]
       - [0x8D4, .rodata, 13CAC]
       - [0x950, .rodata, 1EEF4]
       - [0x98C, .rodata, 281D4]
@@ -417,7 +420,9 @@ segments:
       - [0xC114C, data, psyq/libspu] # LIBSPU.LIB
       # Game .sdata per unit ($gp base at its start).
       - [0xC1920, sdata, 10770]
-      - [0xC1960, sdata, 11D28]
+      - [0xC1960, .sdata, 11D28]
+      # 11D28's .sdata ends on "sim:" (0x29 bytes): the 3 bytes up to 13CAC's are linker fill.
+      - [0xC1989, pad, 11D28_sdata_pad]
       - [0xC198C, sdata, 13CAC]
       - [0xC19CC, sdata, 1EEF4]
       - [0xC19FC, sdata, 2D704]

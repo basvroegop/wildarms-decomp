@@ -15,6 +15,23 @@ typedef struct {
     MATRIX  unk_2C;                 // built from the three
 } unk8012CD38_t;
 
+// The frame timing at D_801322B8, kept by the VSync and DrawSync callbacks (placeholder names,
+// R7). One aggregate of at least 12 bytes: retail reaches unk_0 (and unk_24) through a register
+// holding the address, as GCC does only for a volatile BLKmode object, and unk_8 directly as a
+// member of the same object
+typedef struct {
+    s32     unk_0;                  // VSyncs
+    u8      unk_4[0x4];
+    s32     unk_8;                  // VSyncs since the main loop last took them
+    u8      unk_C[0x4];
+    s32     unk_10;                 // horizontal-sync count at the last VSync
+    u8      unk_14[0x4];
+    s32     unk_18;                 // horizontal-sync count, taken by func_800215D8
+    u8      unk_1C[0x4];
+    s32     unk_20;                 // horizontal-sync count at the first DrawSync of a frame
+    s32     unk_24;                 // set by main after its DrawSync
+} unk801322B8_t;
+
 extern char             **D_800C7608[];     // .data: per character id, texts per entry
 extern s16              D_800D2554;         // .sdata: text spacing
 extern s32              D_800D2558;         // .sdata: text colour
@@ -22,13 +39,16 @@ extern s32              D_800D255C;         // .sdata
 extern s32              D_800D2C50;         // system flags
 extern u8               D_800D2C7A;         // bit per option
 extern u8               D_800D2C4F;         // .sbss common; passed as func_800227EC's arg1
+extern u8               D_800D2C86;         // .sbss common; bit 0x2: demo build
+extern s8               D_800C7620[];       // .data: screen shake offsets
 extern VECTOR           D_800C7640;         // .data: the scale func_80021644 uses while
                                             // D_800D2FB4 bit 0x80 is set
 extern void             (*D_800C7650)( void ); // .data
 
 // read only by this unit's C so far (owners open: .bss commons)
 extern s32              D_800D2EE8;         // subtracted from the view's translation z
-extern s32              D_801322D0;         // horizontal-sync count, taken by func_800215D8
+// volatile: shared with the VSync and DrawSync callbacks
+extern volatile unk801322B8_t D_801322B8;
 extern jmp_buf          D_8012CBE8;         // main's setjmp, longjmp'd to by func_80021D14
 
 //
