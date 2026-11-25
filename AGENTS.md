@@ -351,6 +351,11 @@ Open:
    - **Draft van `func_8005B5F8`:** roept `func_80057A7C` nog met drie argumenten aan, terwijl het prototype er
      één heeft. Controleer dat tegen retail.
 8. **Window-cursor als `s16[2]`:** retail indexeert `unk_24`/`unk_26` als paar (`func_80057FF0`). Omzetten raakt
-   `48D0C`, `4F968` en `97C70`. Ook moeten `D_8012F754` en `D_8012F8B4` (in `4F968`) members van `D_8012F738[]`
-   worden (R2).
-9. **Sibling binaries** (JP SCPS-10028, PAL, demo's) verzamelen en controleren op symbolen.
+   `48D0C`, `4F968` en `97C70`. (`D_8012F754`/`D_8012F8B4` zijn al members van `D_8012F738[]`.)
+9. **`D_800D2554`** (tekstafstand) is vrijwel zeker een member van een aggregaat (`func_80061490`). Omzetten raakt
+   alle gebruikers en vraagt een besluit op main-niveau. `D_80019600`/`D_80019604` zijn waarschijnlijk elementen
+   20 en 21 van een tabel van 22 pointers op 0x800195B0.
+10. **R30-patroon:** in `97C70`/`4F968` staan 7 onderbouwde `RULE-EXCEPTION: R30`. Retail houdt twee betekenissen
+    in één pseudo, en een tweede local verplaatst een register. Waarschijnlijk hergebruikte het team generieke
+    locals (`n`, `i`, `id`). Elke uitzondering blijft bewijs uit de bytes nodig hebben.
+11. **Sibling binaries** (JP SCPS-10028, PAL, demo's) verzamelen en controleren op symbolen.
