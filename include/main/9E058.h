@@ -6,10 +6,14 @@
 #include "common.h"
 
 extern s16  D_800CAD14[6];          // .data: the entries shown, indexes D_800C7654
+extern s32  D_800CAD20[6][2];       // .data: their default masks
 extern RECT D_800D29B4;             // .sdata: the panel's rect
 extern s16  D_800D2B80;             // .sbss
 extern s16  D_800D2B84;             // .sbss: the row, 0..7 (8 on opening)
 extern s32  D_800DD5D0[6][2];       // .bss: bit numbers of the D_800C7654 masks
+
+// read only by this unit's C so far (owner open: .sbss common)
+extern u32  D_800D2FF4;             // the buttons pressed (one bit each)
 
 //
 // 9E058.c
@@ -17,5 +21,6 @@ extern s32  D_800DD5D0[6][2];       // .bss: bit numbers of the D_800C7654 masks
 s32  func_800AEFA8( s32 mask );
 void func_800AEFD8( void );
 void func_800AF0CC( void );
+void func_800AF0F4( s32 pad );
 
 #endif /* MAIN_9E058_H */
