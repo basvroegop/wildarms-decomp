@@ -374,20 +374,15 @@ typedef struct {
     u8 unk_2[12];
 } UnkStruct_800186CC;
 
-/* Globals that other units define.
-   EXTERN-RULE: retail addresses every global of another unit absolutely (lui/%lo), and a unit's own
-   small data through $gp for loads and stores but never for an address (la). This toolchain hands
-   every sized extern of 8 bytes or less to GNU as with .extern, which then uses $gp for it, address
-   or not. Functions marked EXTERN-RULE are byte-exact once the rule above holds, and stay parked
-   until it does. */
+/* Globals that other units define; this unit reaches them absolutely (AGENTS.md, $gp-model). */
 extern u8   D_800D2C4E;           // shared: defined in 10770; flag byte, 0x22 tested
 extern u8   D_800D2C7A;           // shared: defined in 10770; bit per option
 extern u8   D_800D2FB4;           // shared: defined in 10770
 extern s32  D_800D2558;           // shared: text colour, OR-ed with 0x300 for func_800540F4
 extern s32  D_800D255C;
 extern s16  D_800D2554;           // shared: 41554, 48D0C, 515FC, 5BA18, 97C70, ...
-extern s16  D_80133DDE[];
-extern u32  D_8012F754[];           // shared: 472B0; bit 31 cleared by page 5
+extern s16  D_80133DDE;
+extern u32  D_8012F754;             // shared: 472B0; bit 31 cleared by page 5
 extern u32  D_8012F8B4;
 extern s32  D_800D2F5C;           // shared: 10770, 1EEF4; seconds, 3599..324000 on page 3
 extern s16  D_800D2C88;           // shared: 472B0, 48D0C
@@ -497,7 +492,15 @@ extern u8   D_80133F4C[];
 extern char *D_80015DD0[];          // names; the first character is skipped when shown
 extern char D_8001F0F0[];           // "%2ld/%2d", this unit's own .rodata string
 extern char *D_80016524[];          // item names; the first character is skipped when shown
-extern s32  D_801341DC[];          // shared: a member of an unknown aggregate (gold?); RMW keeps its address in a register
+/* 64-entry id list (0xFF = empty) followed by a word that pays for func_800AE974's purchase (money?).
+   Retail treats that word as part of an aggregate (a read-modify-write keeps its address in a
+   register), so the two are modelled as one block; its real start and extent are open. */
+typedef struct {
+    u8  unk_0[64];
+    s32 unk_40;
+} UnkStruct_8013419C;               // shared: 0x801341DC is used by 13CAC, 41554, 55710, 6C9EC, ...
+
+extern UnkStruct_8013419C D_8013419C;
 extern s32  D_800D2D98;
 extern char *D_80019600;            // shared: rodata string pointer
 
@@ -505,7 +508,6 @@ s32  func_800460CC( s32 arg0 );     // shared: 33EE8
 void func_800A6DE8( void );         // shared: 8CCB8
 extern UnkStruct_8005537C D_800DFF40;   // shared: 9E058, 9EC7C
 extern UnkStruct_80057D28 D_800D29B4;    // shared: defined in 9E058's .sdata
-extern u8   D_8013419C[64];
 
 extern u16  D_80019760[][8];
 

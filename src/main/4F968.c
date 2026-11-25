@@ -3,6 +3,12 @@
 #include "common.h"
 #include "main/main.h"
 
+/* This unit's small data, which it reaches through $gp. Their initial values still sit in the asm
+   .sdata subsegment; until that is converted these stay tentative definitions. */
+s32 D_800D270C;
+s32 D_800D2710;
+s32 D_800D2714;
+
 /*
 ================
 func_80060588
@@ -138,7 +144,7 @@ void func_8006062C( UnkStruct_8006062C *win )
         D_800D2710 = 1;
         D_800D2714 = 1;
         D_800D270C = 0;
-        D_8012F754[0] &= 0x7FFFFFFF;
+        D_8012F754 &= 0x7FFFFFFF;
         D_8012F8B4 &= 0x7FFFFFFF;
         win->base.x = 96;
         win->base.y = 96;
@@ -167,7 +173,7 @@ void func_8006062C( UnkStruct_8006062C *win )
                 }
             }
         } else {
-            win->unk_24 = D_80133DDE[0];
+            win->unk_24 = D_80133DDE;
             win->base.x = 114;
             win->base.y = 32;
             win->base.w = 176;
@@ -183,7 +189,7 @@ void func_8006062C( UnkStruct_8006062C *win )
                     }
                 }
                 if ( *row ) {
-                    if ( D_80133DDE[0] == i ) {
+                    if ( D_80133DDE == i ) {
                         win->unk_24 = count;
                     }
                     row++;
