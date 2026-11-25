@@ -326,6 +326,54 @@ INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AC9D4);
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AD114);
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AD4A4);
+#ifdef NON_MATCHING
+// not exact even under the EXTERN-RULE: one register residue, retail tests D_800D2B58 in $v0 and
+// switches on a copy in $v1 (register wall, open)
+/*
+================
+func_800AD4A4
+================
+*/
+void func_800AD4A4( u_long *ot, s32 arg1 )
+{
+    s32 n;
+
+    if ( D_800D2B58 == 0 ) {
+        func_80057ADC( ot, &D_800DD4F4 );
+        if ( D_800DD4F4.unk_0 == 3 ) {
+            func_80057310( 10, 10, 32, 12, 0, 244, 960, 271 );
+            func_80057310( 10, 26, 64, 12, 32, 244, 960, 271 );
+            func_80057310( 10, 42, 80, 12, 96, 244, 960, 271 );
+            func_80057424( 192, 500 );
+            func_800574CC( 8, D_800D2B6C * 16 | 10, 80, 12, 2 );
+        }
+        func_800555A8( &D_800DD4F4, ot, arg1, 0 );
+
+        func_80057ADC( ot, &D_800DFF40 );
+        D_800D2554 = -7;
+        func_80057704( 8, 10, 4, 0, D_80019600 );
+        n = func_800460CC( 27 );
+        D_800D2554 = 8;
+        func_80057704( 88, 10, 4, 0, D_800D299C );
+        func_80057704( 104, 10, D_800D2558, 0, D_800D29A0, n );
+        func_80057424( 960, 256 );
+        func_800555A8( &D_800DFF40, ot, arg1, 0 );
+    } else {
+        switch ( D_800D2B58 ) {
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+            if ( D_800D2B6C == 0 ) {
+                func_800AC9D4( ot, arg1 );
+            } else if ( D_800D2B6C >= 0 && D_800D2B6C < 3 ) {
+                func_800AD114( ot, arg1 );
+            }
+            break;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AD6F8);
 #ifdef NON_MATCHING

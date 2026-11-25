@@ -494,6 +494,9 @@ extern u8   D_80104E00[];
 extern s32  D_80016524[];
 extern s32  D_801341DC;
 extern s32  D_800D2D98;
+extern char *D_80019600;            // shared: rodata string pointer
+
+s32  func_800460CC( s32 arg0 );     // shared: 33EE8
 extern UnkStruct_8005537C D_800DFF40;   // shared: 9E058, 9EC7C
 extern UnkStruct_80057D28 D_800D29B4;    // shared: defined in 9E058's .sdata
 extern u8   D_8013419C[64];
@@ -509,7 +512,9 @@ extern UnkStruct_80057D28 D_800D2964;
 extern UnkStruct_80057D28 D_800D296C;
 extern UnkStruct_80057D28 D_800D2974;
 extern UnkStruct_80057D28 D_800D297C;
-extern char D_800D29A4[];           // a string literal in .sdata, until that data is in C
+extern char D_800D299C[];           // string literals in .sdata, until that data is in C
+extern char D_800D29A0[];
+extern char D_800D29A4[];
 extern UnkStruct_80057D28 D_800D29AC;
 
 /* 97C70 .sbss */
@@ -545,6 +550,9 @@ s32  func_800ABA18( s32 i );
 void func_800AC0B8( void );
 void func_800AC268( void );
 s32  func_800AC994( s32 id );
+void func_800AC9D4( u_long *ot, s32 arg1 );
+void func_800AD114( u_long *ot, s32 arg1 );
+void func_800AD4A4( u_long *ot, s32 arg1 );
 void func_800AD6F8( u8 n );
 void func_800AD900( void );
 void func_800AD978( void );
