@@ -438,6 +438,7 @@ void func_80057310( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 tx, s32 clut )
 void func_80057424( s32 x, s32 y );
 void func_800574CC( s32 x, s32 y, s32 w, s32 h, s32 arg4 );
 void func_80057704( s32 x, s32 y, s32 color, s32 arg3, char *fmt, ... );
+void func_80057A7C( s32 y );
 void func_80057ADC( u_long *ot, UnkStruct_8005537C *w );
 s32  func_80057FF0( UnkStruct_8006062C *win, s32 count, s32 rows, s32 cols, s32 arg4 );
 
@@ -466,17 +467,17 @@ extern UnkEntry_80015F2C D_80015F2C[];
 extern UnkStruct_8013414C D_8013414C[];
 
 extern UnkStruct_8012CC18 D_8012CC18;   // shared: 33EE8, 41554, 9E058, 9EC7C
-/* Text pointer block shared by many units (33EE8, 41554, 48D0C, 858BC, 97C70, ...); its
-   start and extent are open. unk_DC is the string table func_800A9D50 indexes. */
+/* One argument of the text block below: a number or a string, by what the message expects. */
+typedef union {
+    s32   n;
+    char *str;
+} UnkUnion_8010DFB8;
+
+/* Text block shared by many units (33EE8, 41554, 48D0C, 858BC, 97C70, ...); its extent is open.
+   unk_0 holds message arguments (func_800AE788 stores a price, func_800ADF9C an item name and
+   number); unk_DC is the string table func_800A9D50 indexes. */
 typedef struct {
-    s32   unk_0;                    // func_800AE788: sum of the 8 records' deltas, times 10
-    s32   unk_4;
-    s32   unk_8;
-    s32   unk_C;                    // 99 and 100 open func_800AD6F8 in mode 1
-    u8    unk_10[0xC];
-    char *unk_1C;
-    char *unk_20;
-    char *unk_24;
+    UnkUnion_8010DFB8 unk_0[10];
     u8    unk_28[0xB4];
     char *unk_DC[22];
 } UnkStruct_8010DFB8;               // shared: used by 33EE8, 41554, 48D0C, 6C9EC, 827E4, 858BC, ...
@@ -491,7 +492,7 @@ void func_800641E0( s32 arg0 );     // shared: 53710
 extern s16  D_800D2D5A;             // shared: 33EE8; entry count of D_8010E6C0
 extern u8   D_8010E6C0[];           // shared: 33EE8, 48D0C, ...
 extern u8   D_80104E00[];
-extern s32  D_80016524[];
+extern char *D_80016524[];          // item names; the first character is skipped when shown
 extern s32  D_801341DC[];          // shared: a member of an unknown aggregate (gold?); RMW keeps its address in a register
 extern s32  D_800D2D98;
 extern char *D_80019600;            // shared: rodata string pointer
@@ -513,7 +514,8 @@ extern UnkStruct_80057D28 D_800D2964;
 extern UnkStruct_80057D28 D_800D296C;
 extern UnkStruct_80057D28 D_800D2974;
 extern UnkStruct_80057D28 D_800D297C;
-extern char D_800D299C[];           // string literals in .sdata, until that data is in C
+extern char D_800D2990[];           // string literals in .sdata, until that data is in C
+extern char D_800D299C[];
 extern char D_800D29A0[];
 extern char D_800D29A4[];
 extern UnkStruct_80057D28 D_800D29AC;

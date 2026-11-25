@@ -324,6 +324,72 @@ s32 func_800AC994( s32 id )
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AC9D4);
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AD114);
+#ifdef NON_MATCHING
+// EXTERN-RULE: exact under the retail addressing rule (see the main.h note)
+/*
+================
+func_800AD114
+
+Draws the two-column item list (18 rows from unk_22) and its cursor.
+================
+*/
+void func_800AD114( u_long *ot, s32 arg1 )
+{
+    s32 i;
+    s32 row;
+    s32 id;
+    s32 n;      // RULE-EXCEPTION: R30, item id in the first loop, icon number in the second;
+                // splitting it moves the first loop's id out of $t1
+    s32 clut;
+
+    func_80057ADC( ot, &D_800DD4C8.base );
+    for ( i = 0; i < 18; i++ ) {
+        row = i + D_800DD4C8.unk_22;
+        if ( row < D_800D2D5A ) {
+            n = D_8010E6C0[row];
+            if ( n != 0xFF ) {
+                D_800D2554 = -7;
+                func_80057704( i % 2 * 104 + 24, i / 2 * 12 + 11, D_800D2558, 0, D_800D2990,
+                               D_80016524[n] + 1 );
+            }
+        }
+    }
+    func_80057424( 960, 256 );
+
+    for ( i = 0; i < 18; i++ ) {
+        row = i + D_800DD4C8.unk_22;
+        if ( row < D_800D2D5A ) {
+            id = D_8010E6C0[row];
+            if ( id != 0xFF ) {
+                if ( id / 16 & 1 ) {
+                    n = 263;
+                    clut = 11;
+                } else {
+                    n = 262;
+                    clut = 1;
+                }
+                func_80057310( i % 2 * 104 + 12, i / 2 * 12 + 10, 12, 12, n % 20 * 12,
+                               n / 20 * 12, clut * 16, 499 );
+            }
+        }
+    }
+    func_80057424( 832, 256 );
+
+    func_800574CC( ( D_800DD4C8.unk_24 - D_800DD4C8.unk_22 ) % 2 * 104 + 10,
+                   ( D_800DD4C8.unk_24 - D_800DD4C8.unk_22 ) / 2 * 12 + 10, 96, 12, 2 );
+    func_80057A7C( D_800DD4C8.unk_24 * 96 / ( D_800D2D5A - 1 ) + 10 );
+    func_800555A8( &D_800DD4C8.base, ot, arg1, 0 );
+
+    func_80057ADC( ot - 1, &D_800DD554 );
+    if ( D_800D2B64 >= 0 ) {
+        if ( D_8010E6C0[D_800D2B64] != 0xFF ) {
+            func_80057310( 10, 10, 240, 12, 0, 244, 960, 271 );
+            func_80057424( 256, 500 );
+        }
+        func_800555A8( &D_800DD554, ot - 1, arg1, 0 );
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AD4A4);
 #ifdef NON_MATCHING
@@ -423,10 +489,10 @@ void func_800AD6F8( u8 n )
     D_800D2B60 = -1;
     D_800D2B6C = 0;
     D_800D2D98 = 0;
-    if ( D_8010DFB8.unk_C >= 99 && D_8010DFB8.unk_C <= 100 ) {
+    if ( D_8010DFB8.unk_0[3].n >= 99 && D_8010DFB8.unk_0[3].n <= 100 ) {
         D_800D2B58 = 1;
-        D_800D2B6C = D_8010DFB8.unk_C - 99;
-        if ( D_8010DFB8.unk_C == 99 ) {
+        D_800D2B6C = D_8010DFB8.unk_0[3].n - 99;
+        if ( D_8010DFB8.unk_0[3].n == 99 ) {
             func_800A9D50( 9 );
         } else {
             func_800A9D50( 12 );
@@ -462,10 +528,10 @@ func_800AD978
 */
 void func_800AD978( void )
 {
-    D_8010DFB8.unk_20 = D_8010DFB8.unk_DC[D_800D2B74 + 3];
-    D_8010DFB8.unk_24 = D_8010DFB8.unk_DC[D_800D2B76 + 3];
+    D_8010DFB8.unk_0[8].str = D_8010DFB8.unk_DC[D_800D2B74 + 3];
+    D_8010DFB8.unk_0[9].str = D_8010DFB8.unk_DC[D_800D2B76 + 3];
     func_800540F4( D_8010DFB8.unk_DC[2], 224, 500, 14, 0, D_800D2558 | 0x300 );
-    D_8010DFB8.unk_1C = D_80016D18[D_80019938[D_800D2B7C][D_800D2B78][D_800D2B74][D_800D2B76]];
+    D_8010DFB8.unk_0[7].str = D_80016D18[D_80019938[D_800D2B7C][D_800D2B78][D_800D2B74][D_800D2B76]];
     func_800525DC( &D_8012CC18, D_8010DFB8.unk_DC[15], NULL, D_800D2558 | 0x300 );
 }
 #endif
@@ -501,8 +567,8 @@ void func_800ADF9C( void )
         item = D_8010E6C0[D_800DD4C8.unk_24];
         if ( item != 0xFF ) {
             D_800D2B58 = 5;
-            D_8010DFB8.unk_4 = item;
-            D_8010DFB8.unk_0 = D_80016524[item] + 1;
+            D_8010DFB8.unk_0[1].n = item;
+            D_8010DFB8.unk_0[0].str = D_80016524[item] + 1;
         }
         break;
     case 2:
@@ -581,17 +647,17 @@ void func_800AE788( void )
 {
     s32 i;
 
-    D_8010DFB8.unk_0 = 0;
+    D_8010DFB8.unk_0[0].n = 0;
     for ( i = 0; i < 8; i++ ) {
         if ( D_8013414C[i].unk_0 != 0xFF ) {
-            D_8010DFB8.unk_0 += func_800AB9D0( i ) - D_8013414C[i].unk_4;
+            D_8010DFB8.unk_0[0].n += func_800AB9D0( i ) - D_8013414C[i].unk_4;
         }
     }
-    D_8010DFB8.unk_0 *= 10;
+    D_8010DFB8.unk_0[0].n *= 10;
     func_800540F4( D_8010DFB8.unk_DC[5], 192, 500, 5, 0, D_800D2558 | 0x300 );
     func_800540F4( D_8010DFB8.unk_DC[6], 256, 500, 5, 0, D_800D2558 | 0x300 );
     func_8005530C( &D_8012CC18.unk_8, &D_800D29AC, 0 );
-    if ( D_8010DFB8.unk_0 ) {
+    if ( D_8010DFB8.unk_0[0].n ) {
         D_800D2B58 = 0;
         func_800A9D50( 0 );
     } else {
@@ -681,13 +747,13 @@ void func_800AE974( s32 pad )
 
     case 2:
         D_800D2B58 = 3;
-        if ( D_801341DC[0] - D_8010DFB8.unk_0 >= 0 ) {
+        if ( D_801341DC[0] - D_8010DFB8.unk_0[0].n >= 0 ) {
             for ( i = 0; i < 8; i++ ) {
                 if ( D_8013414C[i].unk_0 != 0xFF ) {
                     func_800ABA18( i );
                 }
             }
-            D_801341DC[0] -= D_8010DFB8.unk_0;
+            D_801341DC[0] -= D_8010DFB8.unk_0[0].n;
             func_800A9D50( 1 );
         } else {
             func_800A9D50( 2 );
