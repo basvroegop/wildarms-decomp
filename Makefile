@@ -16,7 +16,8 @@ ASFLAGS_C := -EL -march=r3000 -mtune=r3000 -no-pad-sections -G0 -Iinclude
 # GCC 2.7.2 -O2 -G8: settled by trial matches (AGENTS.md section 2).
 CFLAGS  := -O2 -G8 -quiet -w
 CPPFLAGS := -Iinclude -Iinclude/psyq -Isrc -D_LANGUAGE_C -DUSE_INCLUDE_ASM -undef -nostdinc -D__GNUC__=2 -Dmips -D__mips__
-MASPSX_FLAGS := --aspsx-version=2.79 --expand-div --use-comm-section -G8
+# aspsx 2.6x (2.60-2.69 behave the same in maspsx): $gp+offset for the file's own .sdata, never for commons (AGENTS.md).
+MASPSX_FLAGS := --aspsx-version=2.60 --expand-div --use-comm-section -G8
 
 MODULES := main
 
