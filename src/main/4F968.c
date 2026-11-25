@@ -224,7 +224,7 @@ void func_8006062C( unkWindow_t *win )
         }
         break;
     }
-    func_80057DEC( win, D_800D29E0, 0 );
+    func_80057DEC( win, D_800D29E0_panels, 0 );
 }
 
 /*
@@ -234,7 +234,7 @@ func_80060B6C
 */
 void func_80060B6C( unkWindow_t *win )
 {
-    func_80057E68( win, D_800D29E0, 0 );
+    func_80057E68( win, D_800D29E0_panels, 0 );
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/4F968", func_80060B94);
@@ -667,7 +667,7 @@ void func_800620B0( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
 {
     // interim: the empty rect list (count 0) has no symbol of its own; retail passes the start of
     // this unit's .data, which is D_800C8AE8 (possibly a zero-length RECT array defined there)
-    D_800C8AFC[msg]( win, arg2, arg3, D_800D29E0, (RECT *)D_800C8AE8, 0, 2 );
+    D_800C8AFC[msg]( win, arg2, arg3, D_800D29E0_panels, (RECT *)D_800C8AE8, 0, 2 );
 }
 
 /*
@@ -685,7 +685,7 @@ void func_8006210C( unkWindow_t *win, s32 arg1, s32 arg2, unkPanel_t *panels, RE
     win->unk_20 = page;
     win->unk_24[0] = D_80133DD8.unk_14[win->unk_20].unk_0;
     win->unk_24[1] = -1;
-    func_80057DEC( win, D_800D29E0, 0 );
+    func_80057DEC( win, D_800D29E0_panels, 0 );
 
     func_80050E4C( win->unk_20 + 500 );
     if ( func_80050E4C( win->unk_20 + 500 ) ) {
@@ -703,5 +703,5 @@ func_800621F4
 */
 void func_800621F4( unkWindow_t *win )
 {
-    func_80057E68( win, D_800D29E0, 0 );
+    func_80057E68( win, D_800D29E0_panels, 0 );
 }

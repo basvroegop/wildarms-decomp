@@ -5,20 +5,7 @@
 
 #include "common.h"
 
-// the two VRAM rects of one image record (placeholder names, R7)
-typedef struct {
-    RECT    unk_0;                  // the colour table; x < 0: none
-    RECT    unk_8;                  // the image
-} unkImageRects_t;
-
-// target of D_8012D140: a loaded table of image records (placeholder names, R7)
-typedef struct {
-    s32             unk_0;
-    unkImageRects_t unk_4[18];
-} unk8012D140_t;
-
 // read only by this unit's C so far (owners open: .bss commons)
-extern unk8012D140_t    *D_8012D140;
 extern s32              D_800D2C98;         // the image records loaded, + 6
 extern s32              D_800D3038;         // passed to func_80045F84 by func_80024024
 extern s32              D_800D302C;         // set to -1 by func_80024024

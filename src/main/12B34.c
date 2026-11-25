@@ -268,16 +268,14 @@ void func_800246CC( void )
 }
 
 #ifdef NON_MATCHING
-// NON_MATCHING: 8 bytes short. Retail holds the address of D_8012D140 in $s4 across the calls and
-// reloads the pointer through it: what GCC does for a member of a larger object (a probe with
-// D_8012D140 as the member at 0x38 of an object at D_8012D108 gives retail's loop exactly, with
-// only the scheduling of the loop set-up left). D_8012D108..D_8012D14C is the shared block that
-// most units read; its type is owned by the shared headers (open).
+// NON_MATCHING: retail holds the address of D_8012D108.unk_38 in $s4 across the calls and
+// reloads the pointer through it: what GCC does for a member of a larger object. With the block
+// typed (game_state.h) the loop is retail's; the scheduling of the loop set-up is left (16 words).
 /*
 ================
 func_800247AC
 
-Loads the colour tables (from block 200) and images (blocks 206 on) of the D_8012D140 records
+Loads the colour tables (from block 200) and images (blocks 206 on) of the D_8012D108.unk_38 records
 whose colour table is placed
 ================
 */
@@ -290,11 +288,11 @@ void func_800247AC( s32 arg0 )
     n = 0;
     clut = func_80025208( 200 );
     for ( i = 0; i < 18; i++ ) {
-        if ( D_8012D140->unk_4[i].unk_0.x >= 0 ) {
-            LoadImage( &D_8012D140->unk_4[i].unk_0, (u_long *)clut );
+        if ( D_8012D108.unk_38->unk_4[i].unk_0.x >= 0 ) {
+            LoadImage( &D_8012D108.unk_38->unk_4[i].unk_0, (u_long *)clut );
             clut += 0x200;
             DrawSync( 0 );
-            func_80064958( &D_8012D140->unk_4[i].unk_8, func_80025208( n + 206 ) );
+            func_80064958( &D_8012D108.unk_38->unk_4[i].unk_8, func_80025208( n + 206 ) );
             n++;
         }
     }

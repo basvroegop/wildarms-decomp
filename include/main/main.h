@@ -37,6 +37,8 @@
 #include "main/6491C.h"
 #include "main/6824C.h"
 #include "main/6C9EC.h"
+#include "main/712B4.h"
+#include "main/74684.h"
 #include "main/7762C.h"
 #include "main/7D52C.h"
 #include "main/7EDCC.h"

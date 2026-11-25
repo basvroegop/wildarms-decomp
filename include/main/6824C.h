@@ -14,6 +14,8 @@ void func_80079348( UnkCtx_80071C48 *ctx );
 void func_800798F4( void );
 void func_80079AA8( UnkCtx_80071C48 *ctx, UnkVec_8006C250 *pos, s32 arg2 );
 void func_80079BE8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+s32  func_8007C504( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );    // the callee does not
+                                                                        // read unit
 void func_80079DE0( UnkCtx_80071C48 *ctx, UnkVec_8006C250 *pos, s32 arg2, s32 arg3 );
 void func_80079E64( UnkCtx_80071C48 *ctx, s32 arg1 );
 s32  func_8007BD28( UnkCtx_80071C48 *ctx );

@@ -91,14 +91,20 @@ typedef struct {
 // target of D_80133DD8.unk_408 (472B0)
 typedef struct {
     u32 unk_0;
-    u8  unk_4[0x24];
+    s32 unk_4;
+    s32 unk_8;
+    u8  unk_C[0x1C];
     s16 unk_28;
 } UnkStruct_801341E0;
 
 // target of D_80133DD8.unk_410 (placeholder names, R7); func_80058A08 and func_80058A98 test
 // unk_60 to unk_14A
 typedef struct {
-    u8      unk_0[0x12];
+    s16     unk_0;
+    u8      unk_2[0x2];
+    s32     unk_4;
+    s32     unk_8;
+    u8      unk_C[0x6];
     s16     unk_12;
     u8      unk_14[0x4C];
     s16     unk_60;
@@ -111,8 +117,12 @@ typedef struct {
     s16     unk_E0;
     u8      unk_E2[0x10];
     s16     unk_F2;
-    u8      unk_F4[0x56];
+    s16     unk_F4;
+    s16     unk_F6;
+    u8      unk_F8[0x52];
     s16     unk_14A;
+    s16     unk_14C;
+    s16     unk_14E;
 } unk801341E8_t;
 
 // 4-byte entries at D_80133DD8.unk_414, indexed by the arg2 of the 8B14C handlers (used by
@@ -128,7 +138,10 @@ typedef struct {
 // retail shows: 48D0C's frames need it (the separate D_80133DE0 spelling leaves GCC one stack
 // slot short), and 55710/827E4 reach unk_8 and unk_420 from one base
 typedef struct {
-    u8                  unk_0[0x6];
+    s32                 unk_0;          // play time in frames: counted up by the VSync callback
+                                        // (func_800213D8), up to 0x14996FE (just under 100 hours at
+                                        // 60 Hz)
+    u8                  unk_4[0x2];
     s16                 unk_6;          // 4F968 page 9: the entry the cursor starts on; 62670
                                         // sets it
     unkParty_t          unk_8;          // the party (= D_80133DE0)
@@ -181,13 +194,138 @@ typedef union {
 typedef struct {
     unkMessageArg_t unk_0[10];      // message arguments: func_800AE788 stores a price,
                                     // func_800ADF9C an item name and number
-    u8              unk_28[0xC];
+    u8              *unk_28;        // the two text lines func_8005403C draws at rows 3, 4
+    u8              *unk_2C;
+    u8              unk_30[0x4];
     s32             unk_34;         // func_800588A4 stores a D_80133DD8.unk_174 entry
     u8              unk_38[0x9C];
     s32             unk_D4;         // func_80058A98 tests it for 0 (= D_8010E08C)
     s32             unk_D8;         // 62670: set to 1, then waited on until 0 (= D_8010E090)
     char            *unk_DC[22];    // string table indexed by func_800A9D50
 } unk8010DFB8_t;
+
+// The screen shake and offset state at D_80120240 (used by 11D28, 13CAC, 1EEF4, 33EE8;
+// placeholder names, R7). One object: func_8002B368 (13CAC) reaches its start from the address
+// of unk_1C, and func_8002775C clears it member by member
+typedef struct {
+    s32     unk_0;
+    s32     unk_4;
+    s32     unk_8;
+    u8      unk_C[0x4];
+    s16     unk_10;
+    s16     unk_12;
+    s16     unk_14;
+    u8      unk_16[0x2];
+    s8      *unk_18;        // the shake offsets (D_800C7620; func_8002298C)
+    s16     unk_1C;         // indexes D_800C7620: the x shake (func_80022D28)
+    s16     unk_1E;
+    s16     unk_20;         // indexes D_800C7620: the y shake
+    s16     unk_22;
+} unk80120240_t;
+
+// The 0x10-byte record at D_80120340, between the two D_80120280 records (13CAC.h) and 281D4's
+// table D_80120350 (used by 13CAC, 33EE8, 966F8; placeholder names, R7). Every access is a
+// halfword: 966F8 sets unk_0 to 2 and clears unk_4..unk_A, 13CAC reads unk_0 with lh
+typedef struct {
+    s16     unk_0;          // 0 or 2 (func_800A7D28, func_800A7FA0)
+    s16     unk_2;
+    s16     unk_4;
+    s16     unk_6;
+    s16     unk_8;
+    s16     unk_A;
+    u8      unk_C[0x4];
+} unk80120340_t;
+
+// target of D_8012D108.unk_28 (placeholder names, R7)
+typedef struct {
+    u8      unk_0[0x10];
+    u8      unk_10;
+} unk8012D130_t;
+
+// the 0x1A-byte records D_8012D108.unk_2C points at (placeholder names, R7)
+typedef struct {
+    u8      unk_0[0x19];
+    s8      unk_19;         // func_800657C8 returns it for record D_800D2FC0
+} unk8012D134_t;
+
+// the two VRAM rects of one image record (placeholder names, R7)
+typedef struct {
+    RECT    unk_0;                  // the colour table; x < 0: none
+    RECT    unk_8;                  // the image
+} unkImageRects_t;
+
+// target of D_8012D108.unk_38: a loaded table of image records (placeholder names, R7)
+typedef struct {
+    s32             unk_0;
+    unkImageRects_t unk_4[18];
+} unk8012D140_t;
+
+// the record D_8012D108.unk_78 points at (placeholder names, R7)
+typedef struct {
+    u8  unk_0;
+    u8  unk_1;
+    s16 unk_2[1];               /* a list ended by -1; func_800654E0 counts it into
+                                   D_800E10F8.unk_6 */
+} UnkStruct_8012D180;
+
+// The block at D_8012D108 (used by 10770, 12B34, 13CAC, 1EEF4, 281D4, 2D704, 33EE8, 41554,
+// 48D0C, 515FC, 53710, 62670; placeholder names, R7): the script cursor, then pointers into the
+// loaded map data, most of them set by func_8004BBE4 (33EE8) from the table at unk_24. One
+// object: func_8004BBE4 and 12B34's func_800247AC hold a member's address in a register and
+// reach it through that. Its extent past unk_84 is open. The pointers whose targets no recovered
+// code reads yet are u8 *
+typedef struct {
+    u8                  *unk_0;     // the script cursor: 33EE8 reads it byte by byte
+    s16                 *unk_4;
+    s32                 unk_8;
+    s32                 unk_C;
+    s32                 unk_10;
+    s32                 unk_14;
+    s32                 unk_18;
+    s32                 unk_1C;
+    s16                 unk_20;
+    u8                  unk_22[0x2];
+    s32                 *unk_24;    // the map data's pointer table (func_8004BBE4)
+    unk8012D130_t       *unk_28;
+    unk8012D134_t       *unk_2C;
+    u8                  *unk_30;
+    u8                  *unk_34;
+    unk8012D140_t       *unk_38;
+    u8                  *unk_3C;
+    u8                  *unk_40;
+    u8                  *unk_44;
+    u8                  *unk_48;
+    u8                  *unk_4C;
+    u8                  *unk_50;
+    s16                 unk_54;
+    u16                 unk_56;
+    s32                 unk_58;
+    s32                 unk_5C;
+    s32                 unk_60;
+    s32                 unk_64;
+    u8                  *unk_68;
+    u8                  *unk_6C;
+    u8                  *unk_70;
+    u8                  *unk_74;
+    UnkStruct_8012D180  *unk_78;    // set by func_800654E0
+    u8                  *unk_7C;
+    s32                 unk_80;
+    s32                 unk_84;
+} unk8012D108_t;
+
+// The mouse and controller block at D_8012D228 (used by 10770, 13CAC, 55710, 966F8; placeholder
+// names, R7). One object: func_800213D8 passes MouseRead the block's address, formed from that of
+// unk_1A, and func_800258F4 reaches the controller buffers from the address of unk_8
+typedef struct {
+    s32     unk_0;              // passed to SetMouse with unk_4 (func_800213D8)
+    s32     unk_4;
+    s32     unk_8;
+    u8      unk_C[0xC];
+    s16     unk_18;
+    u8      unk_1A;             // flags: 0x80 (13CAC, 55710), 0x2, bit 0 while a mouse is read
+    u8      unk_1B[2][0x22];    // the controller buffers InitPAD fills (func_80025504): [0] the
+                                // status, [1] the type (0x12: a mouse)
+} unk8012D228_t;
 
 // the game state and the party
 extern unkGame_t        D_80133DD8;
@@ -200,6 +338,18 @@ extern s16              D_800D2E68;         // party size, entries used in D_801
 // the settings
 extern UnkStruct_80134268 D_80134268;
 extern s32              D_800D2F5C;         // 10770, 1EEF4; seconds, 3599..324000 on page 3
+
+// the script and map block (owner open: .bss)
+extern unk8012D108_t    D_8012D108;
+
+// the mouse and the controllers (owner open: .bss)
+extern unk8012D228_t    D_8012D228;
+
+// the screen (owners open: .bss)
+extern RECT             D_80120230[2];      // the draw areas: func_80022E0C sets [0] from the
+                                            // settings, func_8002E8C0 (13CAC) clips [1] to it
+extern unk80120240_t    D_80120240;
+extern unk80120340_t    D_80120340;
 
 // the message block
 extern unk8010DFB8_t    D_8010DFB8;

@@ -60,6 +60,26 @@ typedef struct {
     UnkVec_8006C250 unk_2C;
 } UnkMove_8006C250;
 
+// one 0x40-byte entry of an effect record (func_80087A74)
+typedef struct {
+    u8                  unk_0;      /* flags: bit 0 in use */
+    u8                  unk_1;
+    u8                  unk_2;
+    u8                  unk_3;
+    UnkMove_8006C250    unk_4;
+} UnkEffectEntry_80087A74;
+
+// The 0x40C-byte effect records UnkCtx_80071C48.unk_711C points at (used by 712B4, 74684, 7762C,
+// 7EDCC, 8CCB8): 7762C's func_800885C8 runs handler unk_2 of D_800C9614 on each record in use
+typedef struct {
+    s16                     unk_0;      /* step */
+    s16                     unk_2;      /* kind: the D_800C9614 handler, below 100 */
+    s16                     unk_4;      /* entries used in unk_8 */
+    s16                     unk_6;      /* timer: 7762C sets 60, 7EDCC 0x7D00, func_80090054 1 */
+    UnkEffectEntry_80087A74 unk_8[16];
+    s32                     unk_408;
+} UnkEffect_800877E8;
+
 // A battle unit: the 0x1D8-byte element that func_80071C48 and func_800729F8 return (used by
 // 5BA18, 62670, 7D52C, 7EDCC, 827E4, 858BC, 8ACEC, 8B14C)
 typedef struct {
@@ -78,7 +98,8 @@ typedef struct {
     s16                     unk_EE;         /* 62670 tests >= 4 for character 2 */
     u8                      unk_F0;
     u8                      unk_F1;
-    u8                      unk_F2[0x7];
+    u8                      unk_F2[0x3];
+    u8                      unk_F5[0x4];    /* bit array, tested with func_800705D0; extent open */
     u8                      unk_F9;
     u8                      unk_FA;
     u8                      unk_FB;
@@ -88,12 +109,19 @@ typedef struct {
     UnkCmd_8008EE10         unk_110[2];     /* commands; unk_0 bit 0x10 selects [1] (62670) */
     u8                      unk_120[0x8];
     UnkCmd_8008EE10         *unk_128;       /* the current one of unk_110 */
-    u8                      unk_12C[0x24];
+    u16                     unk_12C;
+    u16                     unk_12E;        /* a slot of the party group (func_80085138) */
+    UnkEffect_800877E8      *unk_130[6];    /* the unit's effects; func_80090054 ends one */
+    u8                      unk_148[0x8];
     s16                     unk_150;        /* 827E4 passes it to func_8007F1CC */
-    u8                      unk_152[0x3A];
+    s16                     unk_152;
+    s32                     unk_154;        /* func_80070B78's result (func_80085138) */
+    UnkVec_8006C250         unk_158;        /* func_8006CF34 starts unk_194 from it */
+    u8                      unk_168[0x24];
     u8                      unk_18C;        /* 62670 passes unk_18C - 1 to func_8006DCA0 */
-    u8                      unk_18D;
-    u8                      unk_18E[0x6];
+    u8                      unk_18D;        /* step of the unit's handler (712B4, 74684) */
+    s16                     unk_18E;        /* frames in the step; 0 with each new step */
+    u8                      unk_190[0x4];
     UnkMove_8006C250        unk_194;
     s16                     unk_1D0;
     s16                     unk_1D2;        /* 62670: limit of unk_20/24 of D_800D2C3C's record */
@@ -143,7 +171,9 @@ typedef struct {
     u8                  unk_7078[0x90];
     s16                 unk_7108;
     s16                 unk_710A;
-    u8                  unk_710C[0x41C];
+    u8                  unk_710C[0x10];
+    UnkEffect_800877E8  *unk_711C;      /* the effect records */
+    u8                  unk_7120[0x408];
     s32                 unk_7528;       /* bits 8-11 tested by func_800754FC */
 } UnkCtx_80071C48;
 
@@ -173,7 +203,9 @@ typedef struct {
     u8  unk_A44;
     u8  unk_A45[0x7];
     s16 unk_A4C;
-    u8  unk_A4E[0x46];          /* 0xA94-byte records: D_800D2C3C points at an array of them */
+    u8  unk_A4E;
+    u8  unk_A4F;                /* func_800820D4 waits for 4 */
+    u8  unk_A50[0x44];          /* 0xA94-byte records: D_800D2C3C points at an array of them */
 } UnkObj_8008E14C;
 
 // a list of byte pairs: func_8006F600 (5BA18) appends one, 62670 runs func_8006F638 on each and

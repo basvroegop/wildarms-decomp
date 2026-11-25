@@ -13,6 +13,7 @@ extern u8   D_800D2874;             // .sdata: 1-based unit of group 4, 0 for no
 // 6C9EC.c
 //
 void func_8007D660( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );
+void func_8007DDBC( s32 kind, s32 group, s32 slot );
 void func_8007E160( u8 *arg0, u8 *arg1, UnkCtx_80071C48 *ctx );
 s32  func_8007E220( s32 id, s32 member );
 s32  func_8007E340( s32 index, s32 id, s32 member );
@@ -23,7 +24,9 @@ void func_8007EF14( UnkCtx_80071C48 *ctx, s32 arg1 );
 void func_8007F12C( unkWindow_t *win, s32 slot, s32 arg2 );
 void func_8007F1CC( s32 slot, s32 arg1 );
 void func_8007FBAC( void );
+void func_80080800( UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
 void func_800808A8( UnkUnit_80071C48 *unit, s32 arg1 );
+s32  func_80080F94( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 slot );
 void func_800808E0( UnkUnit_80071C48 *unit, s32 arg1 );
 s32  func_80081074( UnkCtx_80071C48 *ctx, s32 arg1 );
 s32  func_800818B8( UnkUnit_80071C48 *unit );

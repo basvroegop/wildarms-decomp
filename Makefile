@@ -4,6 +4,8 @@
 # A failing stage of the cpp | cc1 | maspsx | as pipe must fail the build (cc1 errors were silently lost).
 SHELL       := /bin/bash
 .SHELLFLAGS := -o pipefail -c
+# ...and must not leave its half-written object behind to look up to date on the next make.
+.DELETE_ON_ERROR:
 
 CROSS   := mips-linux-gnu-
 AS      := $(CROSS)as

@@ -347,11 +347,6 @@ INCLUDE_RODATA("asm/main/nonmatchings/41554", D_800116A8);
 
 INCLUDE_ASM("asm/main/nonmatchings/41554", func_80053598);
 
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_8005403C);
-#ifdef NON_MATCHING
-// Exact once unk8010DFB8_t (game_state.h) has two string members at 0x28 and 0x2C
-// (u8 *unk_28, u8 *unk_2C, then u8 unk_30[4] for the rest of unk_28[0xC]): checked with
-// that change, every other function unchanged.
 /*
 ================
 func_8005403C
@@ -371,7 +366,6 @@ s32 func_8005403C( s32 flags )
                         32, 0, flags );
     return ( w3 > w4 ) ? w3 : w4;
 }
-#endif
 
 /*
 ================
@@ -829,10 +823,6 @@ void func_800553AC( unkPanel_t *panel )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_800553F8);
-#ifdef NON_MATCHING
-// Exact once D_800D300C (472B0.h) is u32 instead of s32: retail compares the sum unsigned
-// (sltiu). The same type closes func_800554C4, and 13CAC's func_800256E8 divides by it with divu.
 /*
 ================
 func_800553F8
@@ -849,7 +839,6 @@ void func_800553F8( unkPanel_t *panel )
         panel->unk_0++;
     }
 }
-#endif
 
 /*
 ================
@@ -881,10 +870,6 @@ void func_80055478( unkPanel_t *panel )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_800554C4);
-#ifdef NON_MATCHING
-// Exact once D_800D300C (472B0.h) is u32 instead of s32 (see func_800553F8). With u32 the
-// clamp at 0 folds away but keeps its volatile load: retail's dead first lw of D_800D300C.
 /*
 ================
 func_800554C4
@@ -894,13 +879,14 @@ Panel state 5: fades the panel out.
 */
 void func_800554C4( unkPanel_t *panel )
 {
-    panel->unk_6 = ( panel->unk_6 - D_800D300C * 16 > 0 ) ? panel->unk_6 - D_800D300C * 16 : 0;
+    // R36: D_800D300C is unsigned, so the clamp at 0 compares unsigned and is always true (> 0
+    // does not match); retail keeps only the test's volatile load. The test below clamps
+    panel->unk_6 = ( panel->unk_6 - D_800D300C * 16 >= 0 ) ? panel->unk_6 - D_800D300C * 16 : 0;
     if ( panel->unk_6 <= 0 ) {
         panel->unk_6 = 0;
         panel->unk_0++;
     }
 }
-#endif
 
 /*
 ================
@@ -1753,10 +1739,6 @@ void func_8005708C( void )
     D_800D2DC8 = D_800DC518[D_80104F08];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_8005715C);
-#ifdef NON_MATCHING
-// Exact once UnkStruct_801176F8 unk_4 (472B0.h) is char * (the message text) instead of s32:
-// checked with that change, every other function unchanged.
 /*
 ================
 func_8005715C
@@ -1774,13 +1756,9 @@ void func_8005715C( char *text, s32 show, s32 x, s32 y, s32 w, s32 h, s32 flags 
     if ( show ) {
         func_800540F4( (u8 *)text, 0, 500, 30, 0, D_800D2558 | 0x300 );
     }
-    rect.x = x;
-    rect.y = y;
-    rect.w = w;
-    rect.h = h;
+    setRECT( &rect, x, y, w, h );
     func_8005530C( &D_800D2C64->unk_8, &rect, flags );
 }
-#endif
 
 /*
 ================

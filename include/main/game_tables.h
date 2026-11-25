@@ -1,5 +1,5 @@
 // game_tables.h -- the const game tables 0x80011A90-0x8001E50C (names, items, ARMs, stats, menu
-// texts)
+// texts) and the fonts in the zero table 0x8001F110-0x80020910
 //
 // Owner: open. The tables sit in the unattributed rodata block between 53710's and 55710's
 // .rodata (config/main.yaml: data-only object(s), AGENTS.md section 2), so no unit defines them
@@ -44,7 +44,7 @@ typedef struct {
     u8  unk_9[0x3];
 } UnkEntry_80015F2C;
 
-// 0xE-byte entries at 0x800173E4 (used by 5BA18, 858BC, 8B14C)
+// 0xE-byte entries at 0x800173E4 (used by 5BA18, 712B4, 74684, 858BC, 8B14C)
 typedef struct {
     u8  unk_0;
     u8  unk_1;
@@ -54,7 +54,8 @@ typedef struct {
     u16 unk_6_2 : 5;            /* 5BA18 tests 0x18, 8B14C tests 0x1 and 0x2 */
     u16 unk_6_7 : 1;
     u8  unk_7;                  /* passed to func_800724FC as its mask */
-    u8  unk_8[0x6];
+    u8  unk_8[0x5];
+    u8  unk_D;                  /* read by 712B4 and 74684 */
 } UnkEntry_800173E4;
 
 // the menu entries listed by D_80017D70: an icon cell and its text
@@ -95,6 +96,8 @@ extern UnkStruct_800139CC D_800139CC[];
 extern char             *D_80015DD0[];      // names; the first character is skipped when shown
 extern char             *D_80015E4C[];      // ARM descriptions (func_800AC2B0)
 extern UnkEntry_80015F2C D_80015F2C[];
+extern char             *D_80015F90[];      // names; the first character is skipped when
+                                            // shown (func_800A7D28)
 extern char             *D_80016524[];      // item names; the first character is skipped when
                                             // shown
 extern char             *D_80016D18[];
@@ -133,7 +136,11 @@ extern char             *D_80019604;        // like entries 20 and 21 of a 22-po
 extern s16              D_80019760[][8];    // stat value per ARM id and level
 extern u16              D_800197E4[][7][3]; // upgrade cost per ARM id, level and stat
 extern u8               D_80019938[][2][4][4];
+extern u8               D_80019A98[0x5A];   // copied from D_80110630 by func_800A73A0
 extern u8               *D_8001BB48[];      // (6C9EC, 7D52C)
 extern UnkEntry_8001DA30 D_8001DA30[];
+
+// the fonts, in the unattributed zero table 0x8001F110-0x80020910 after the tables (read by 41554)
+extern u8               D_8001F110[][96 * 16];  // 96 glyphs of 8x16 pixels (16 bytes) per font
 
 #endif /* MAIN_GAME_TABLES_H */

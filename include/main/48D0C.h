@@ -7,12 +7,6 @@
 #include "common.h"
 #include "main/menu_window.h"
 
-// target of D_8012D130 (placeholder names, R7)
-typedef struct {
-    u8      unk_0[0x10];
-    u8      unk_10;
-} unk8012D130_t;
-
 // this unit's .bss: the panels of its windows
 extern unkPanel_t   D_800DC8D8[2];
 extern unkPanel_t   D_800DC908[2];
@@ -83,7 +77,6 @@ extern s32              D_800D2F4C;
 extern u8               D_800D2C5C;
 extern s16              D_800D2D00[];
 extern u8               D_800D2E12;
-extern unk8012D130_t    *D_8012D130;
 
 //
 // 48D0C.c

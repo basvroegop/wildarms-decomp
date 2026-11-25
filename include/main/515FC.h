@@ -5,6 +5,9 @@
 
 #include "common.h"
 
+// read only by this unit so far (owner open: .bss)
+extern s16              D_80120218[10];     // func_80062924 sets all ten
+
 //
 // 515FC.c
 //

@@ -39,7 +39,6 @@ extern unk80104D20_t    D_80104D20[2];
 extern s32              D_80104F00;         // display mask, applied by func_80022EE0
 extern s32              D_80104F04;         // the display mask last applied
 extern s32              D_80104F08;         // the frame buffer drawn into, 0 or 1
-extern s8               *D_80120258;        // the screen shake offsets (D_800C7620)
 extern s32              D_800D3014;
 extern s32              D_800D3024;         // VSync mode of the main loop
 extern u_char           D_800D2F78[8];      // CdSync result
@@ -60,8 +59,6 @@ extern s16              D_800D2FFE;
 extern s16              D_800D3008;
 extern s16              D_800D2C84;         // indexes D_801136AC
 extern s32              D_801136AC[];       // 13: the geometry offset is not shaken
-extern s16              D_8012025C;         // indexes D_800C7620: the x shake
-extern s16              D_80120260;         // indexes D_800C7620: the y shake
 extern s16              D_800D3068;         // GTE projection distance
 
 //
@@ -72,6 +69,7 @@ void    func_80022980( s32 arg0 );
 void    func_8002298C( void );
 void    func_80022BB8( void );
 void    func_80022D28( void );
+void    func_80022E0C( s32 frame );
 void    func_80022EE0( u_long *ot, s32 frame );
 void    func_80022FC8( char *path );
 char    *func_80023030( char *path, char *dir, char *name, char *ext );

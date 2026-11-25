@@ -3,6 +3,26 @@
 #include "common.h"
 #include "main/main.h"
 
+#include <memory.h>
+#include <strings.h>
+
+// .sdata
+RECT    D_800D2930 = { 24, 76, 272, 144 };
+RECT    D_800D2938 = { 88, 24, 48, 48 };
+RECT    D_800D2940 = { 0, 0, 0, 0 };
+char    D_800D2948[] = "%10s";
+char    D_800D2950[] = " ";
+
+// .sbss: this unit reaches them through $gp
+s16     D_800D2B30;
+s16     D_800D2B34;
+s16     D_800D2B38;
+s16     D_800D2B3C;
+s16     D_800D2B40;
+s16     D_800D2B44;
+s16     D_800D2B48;
+s16     D_800D2B4C;
+
 u_long  *D_800D3000;                /* .sbss common: this unit reaches it through $gp */
 
 /*
@@ -37,7 +57,41 @@ void func_800A735C( u_long *data, s16 x, s16 y, s16 w, s16 h )
     DrawSync( 0 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/966F8", func_800A73A0);
+/*
+================
+func_800A73A0
+
+Loads the images of the data block D_80110630 to VRAM and copies its tables into place: the
+character names, the item and name texts, the game state, the settings, the message block
+================
+*/
+void func_800A73A0( void )
+{
+    s32 i;
+
+    D_800D3000 = D_80110630;
+    func_800A7318( D_800D3000, 0x382, 0x108, 8, 32 );
+    func_800A7318( D_800D3000 + 0x80, 0x3D0, 0x100, 16, 1 );
+    for ( i = 0; i < 6; i++ ) {
+        func_800A7318( D_800D3000 + 0x94 + i * 0x20, 0x380 + i * 4, 0x128, 4, 16 );
+        func_800A7318( D_800D3000 + 0x314 + i * 8, 0x3D0, 0x102 + i, 16, 1 );
+    }
+    for ( i = 6; i < 20; i++ ) {
+        func_800A7318( D_800D3000 + 0x94 + i * 0x20, 0x380 + ( i - 6 ) * 4, 0x140, 4, 16 );
+        func_800A7318( D_800D3000 + 0x314 + i * 8, 0x3E0, 0x100 + ( i - 6 ), 16, 1 );
+    }
+    // the block's tables, at byte offsets 0xED0 (names), 0xF14, 0x1494, 0x14AC (the game state),
+    // 0x1928 (the settings), 0x1938, 0x19D8 (the message block), 0x1BD8 and 0x1C78
+    memcpy( D_80011ABC, D_800D3000 + 0x3B4, 0x44 );
+    memcpy( D_80016524[0], D_800D3000 + 0x3C5, 0x580 );
+    memcpy( D_80015DD0[7], D_800D3000 + 0x525, 0x16 );
+    memcpy( &D_80133DD8, D_800D3000 + 0x52B, 0x47C );
+    memcpy( &D_80134268, D_800D3000 + 0x64A, 0x10 );
+    memcpy( D_80104570, D_800D3000 + 0x64E, 0xA0 );
+    memcpy( &D_8010DFB8, D_800D3000 + 0x676, 0x200 );
+    memcpy( D_800C7654, D_800D3000 + 0x6F6, 0xA0 );
+    memcpy( D_80019A98, D_800D3000 + 0x71E, 0x5A );
+}
 
 /*
 ================
@@ -66,11 +120,85 @@ void func_800A792C( void )
 
 INCLUDE_ASM("asm/main/nonmatchings/966F8", func_800A7998);
 
-INCLUDE_RODATA("asm/main/nonmatchings/966F8", D_8001F0A8);
+/*
+================
+func_800A7D28
 
-INCLUDE_ASM("asm/main/nonmatchings/966F8", func_800A7D28);
+Opens the three name panels on the name of id: a character (type 0, 5), a name of D_80015DD0
+(1), D_80015F90 (2) or D_80016524 (3), or message argument id (4), padded with spaces to 20
+characters
+================
+*/
+void func_800A7D28( u8 type, u8 id )
+{
+    s32 i;
 
-INCLUDE_ASM("asm/main/nonmatchings/966F8", func_800A7FA0);
+    D_800D2B30 = 2;
+    D_800D2B40 = type;
+    D_800D2B4C = 0;
+    D_800D2B38 = 0;
+    D_800D2B3C = 0;
+    D_800D2B44 = id;
+    switch ( D_800D2B40 ) {
+    case 1:
+        D_800D2B48 = 10;
+        strcpy( D_800DD4B0, D_80015DD0[D_800D2B44] + 1 );
+        break;
+    case 2:
+        D_800D2B48 = 10;
+        strcpy( D_800DD4B0, D_80015F90[D_800D2B44] + 1 );
+        break;
+    case 3:
+        D_800D2B48 = 10;
+        strcpy( D_800DD4B0, D_80016524[D_800D2B44] + 1 );
+        break;
+    case 4:
+        D_800D2B48 = 10;
+        strcpy( D_800DD4B0, D_8010DFB8.unk_0[D_800D2B44].str );
+        break;
+    case 0:
+    case 5:
+        D_800D2B48 = 8;
+        strcpy( D_800DD4B0, D_80011ABC[D_800D2B44] );
+        break;
+    }
+    strncpy( D_800DD4B0 + strlen( D_800DD4B0 ), "                    ", 20 - strlen( D_800DD4B0 ) );
+    for ( i = 9; i > 0; i-- ) {
+        if ( D_800DD4B0[i] != ' ' ) {
+            i++;
+            break;
+        }
+    }
+    D_800D2B34 = i;
+    func_8005530C( &D_800DD468, &D_800D2930, 8 );
+    func_8005530C( &D_800DD480, &D_800D2938, 8 );
+    if ( D_800D2B40 == 0 || D_800D2B40 == 5 ) {
+        setRECT( &D_800D2940, 136, 40, 96, 32 );
+    } else {
+        setRECT( &D_800D2940, 104, 40, 112, 32 );
+    }
+    func_8005530C( &D_800DD498, &D_800D2940, 8 );
+    D_80120340.unk_0 = 2;
+    D_80120340.unk_6 = 0;
+    D_80120340.unk_4 = 0;
+    D_80120340.unk_A = 0;
+    D_80120340.unk_8 = 0;
+}
+
+/*
+================
+func_800A7FA0
+
+Closes the three panels
+================
+*/
+void func_800A7FA0( void )
+{
+    func_8005537C( &D_800DD468 );
+    func_8005537C( &D_800DD480 );
+    func_8005537C( &D_800DD498 );
+    D_80120340.unk_0 = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/966F8", func_800A7FF0);
 

@@ -11,6 +11,9 @@ u8  D_800D2C4E;
 u8  D_800D2C4F;
 s32 D_800D2EE8;
 u8  D_800D2FB4;
+s16 D_800D2FB6;
+s16 D_800D2FC0;
+volatile u32 D_800D300C;           // volatile: two loads in one argument list (func_80058A98)
 
 /*
 ================
@@ -211,9 +214,40 @@ INCLUDE_RODATA("asm/main/nonmatchings/10770", D_80011498);
 
 INCLUDE_ASM("asm/main/nonmatchings/10770", main);
 
-INCLUDE_RODATA("asm/main/nonmatchings/10770", D_800114AC);
+/*
+================
+func_80022684
 
-INCLUDE_ASM("asm/main/nonmatchings/10770", func_80022684);
+While D_800D2C4E has 0x22: prints the debug line (the position at D_80133DD8.unk_408, the
+actor's id) over the whole screen, then the overlays of func_8006BE7C and func_800A72C0
+================
+*/
+void func_80022684( u_long *ot, void *prim )
+{
+    UnkStruct_801341E0  *pos;
+    unkGame_t           *game;
+    u8                  id;
+    RECT                rect;
+
+    game = &D_80133DD8;
+    pos = game->unk_408;
+    if ( D_800D2C4E & 0x22 ) {
+        if ( !( D_800D2C50 & 0x60000000 ) ) {
+            id = 0;
+            if ( pos->unk_28 != 0 ) {
+                id = func_8003ADE8( pos->unk_28 - 1 )->unk_4->unk_A;
+            }
+            prim = func_800647A0( 0, 12, ot, prim, "%2d (%04X,%04X)%2d %3d(%3d)\n",
+                                  D_800D2FB4 ? D_800D2FB6 : D_800D2FC0, pos->unk_4, pos->unk_8,
+                                  game->unk_410->unk_0, pos->unk_28, id );
+            setRECT( &rect, 0, D_80104F08 * D_80134268.unk_E, D_80134268.unk_C, D_80134268.unk_E );
+            SetDrawArea( prim, &rect );
+            AddPrim( ot, prim );
+        }
+        prim = func_8006BE7C( ot, prim );
+        func_800A72C0( ot, prim );
+    }
+}
 
 /*
 ================

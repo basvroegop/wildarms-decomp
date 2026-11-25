@@ -34,14 +34,26 @@ typedef struct {
 
 extern char             **D_800C7608[];     // .data: per character id, texts per entry
 extern s16              D_800D2554;         // .sdata: text spacing
-extern RECT             D_800D2548;         // .sdata: the texture window of func_800647A0's draw mode (53710)
+extern u8               *D_800D2540;        // .sdata: the 4 KB LZSS ring buffer (53710,
+                                            // 13CAC, 33EE8)
+extern RECT             D_800D2548;         // .sdata: the texture window of func_800647A0's
+                                            // draw mode (53710)
 extern s32              D_800D2558;         // .sdata: text colour
+extern char             *D_800D2564;        // .sdata: the default text (func_800540F4)
 extern s32              D_800D255C;         // .sdata
 extern s32              D_800D2C50;         // system flags
 extern u8               D_800D2C7A;         // bit per option
 extern u8               D_800D2C4F;         // .sbss common; passed as func_800227EC's arg1
 extern u8               D_800D2C86;         // .sbss common; bit 0x2: demo build
 extern u8               D_800D2C68;         // .sbss common; set by func_800248B8
+// the frame step: main copies it from the VSync counter D_801322B8.unk_8 each frame. Retail
+// loads it twice for the two arguments of one func_80055998 call in func_80058A98 (472B0), with
+// no store between: only a volatile object gives that, so the original declared it volatile.
+// Unsigned: 41554's fades compare the sum with it unsigned (sltiu), 13CAC divides by it (divu)
+extern volatile u32     D_800D300C;         // .sbss common; volatile: two loads in one argument
+                                            // list (func_80058A98)
+extern u32              D_800C75AC[7];      // .data: the text palette (func_800546A4)
+extern s32              D_800C75C8[8];      // .data: the font CLUT rows (func_80057704)
 extern s8               D_800C7620[];       // .data: screen shake offsets
 extern VECTOR           D_800C7640;         // .data: the scale func_80021644 uses while
                                             // D_800D2FB4 bit 0x80 is set
@@ -49,6 +61,8 @@ extern void             (*D_800C7650)( void ); // .data
 
 // read only by this unit's C so far (owners open: .bss commons)
 extern s32              D_800D2EE8;         // subtracted from the view's translation z
+extern s16              D_800D2FB6;         // .sbss commons: the debug line's first number,
+extern s16              D_800D2FC0;         // by D_800D2FB4 (func_80022684)
 // volatile: shared with the VSync and DrawSync callbacks
 extern volatile unk801322B8_t D_801322B8;
 extern jmp_buf          D_8012CBE8;         // main's setjmp, longjmp'd to by func_80021D14
@@ -68,6 +82,7 @@ void func_8002184C( void );
 void func_800218A4( void );
 void func_80021904( void );
 void func_80021D14( void );
+void func_80022684( u_long *ot, void *prim );
 void func_800227EC( s32 arg0, s32 arg1 );
 void func_80022878( s32 arg0, s32 arg1 );
 void func_800228D4( void );

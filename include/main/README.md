@@ -40,13 +40,13 @@ its `prefix_topic.c` name.
 | header | holds | owner |
 |---|---|---|
 | `main.h` | the umbrella: includes the subsystem headers, then the unit headers in link order | shared-headers lane |
-| `menu_window.h` | panels, windows (`unkPanel_t`, `unkWindow_t`, `unkWindowHandler_t`), window descriptors, menu icons and sprites, the text box; the empty panel list `D_800D29E0`, the window list and stack, `D_8012F738`; all 41554 prototypes | 41554 (the window system); shared types: shared-headers lane |
-| `game_state.h` | the game state `D_80133DD8` (`unkGame_t`, the party `unkParty_t`, characters, lists), the party list `D_80134BD8`, the settings `D_80134268`, the message block `D_8010DFB8`, the menu state (`D_800D2C58` and its records), the item list and the menu globals the menu units share | open (bss commons); shared-headers lane |
-| `game_tables.h` | the const game tables 0x80011A90-0x8001E50C and their record types | open (unattributed rodata); shared-headers lane |
+| `menu_window.h` | panels, windows (`unkPanel_t`, `unkWindow_t`, `unkWindowHandler_t`), window descriptors, menu icons and sprites, the text box; the empty panel list `D_800D29E0_panels`, the window list and stack, `D_8012F738`; all 41554 prototypes | 41554 (the window system); shared types: shared-headers lane |
+| `game_state.h` | the game state `D_80133DD8` (`unkGame_t`, the party `unkParty_t`, characters, lists), the party list `D_80134BD8`, the settings `D_80134268`, the script and map block `D_8012D108`, the mouse and controller block `D_8012D228`, the screen (`D_80120230`, `D_80120240`, `D_80120340`), the message block `D_8010DFB8`, the menu state (`D_800D2C58` and its records), the item list and the menu globals the menu units share | open (bss commons); shared-headers lane |
+| `game_tables.h` | the const game tables 0x80011A90-0x8001E50C and their record types; the fonts in the zero table 0x8001F110-0x80020910 | open (unattributed rodata); shared-headers lane |
 | `btl_local.h` | the battle context, group, unit and command types, `Btl_SetState`, the shared battle objects (`D_800D2DB8`, `D_800D2C3C`, ...), the battle overlay prototypes | the battle units together; shared-headers lane |
 | `10770.h` | the system globals, text spacing and colour | 10770 |
-| `11D28.h`, `12B34.h`, `1EEF4.h`, `515FC.h`, `53710.h`, `6491C.h`, `6824C.h`, `7762C.h`, `8ACEC.h`, `8CCB8.h`, `9E058.h` | that unit's prototypes and data | the unit |
-| `13CAC.h` | its prototypes, `D_800D2D58`, the records at `D_80120280` and `D_8012D288` | 13CAC |
+| `11D28.h`, `12B34.h`, `1EEF4.h`, `515FC.h`, `53710.h`, `6491C.h`, `6824C.h`, `712B4.h`, `74684.h`, `7762C.h`, `8ACEC.h`, `8CCB8.h`, `966F8.h`, `9E058.h` | that unit's prototypes and data | the unit |
+| `13CAC.h` | its prototypes, `D_800D2D58`, the two records at `D_80120280`, the draw areas `D_80120268`, the records at `D_8012D288` | 13CAC |
 | `281D4.h` | the actor records and `func_8003ADE8` | 281D4 |
 | `33EE8.h` | the character, entry and list helpers | 33EE8 |
 | `472B0.h` | the main menu and the window helpers the menu units share (`func_80057FF0` cursor, `func_800584F8`, `func_8005852C`); its data and sbss | 472B0 |

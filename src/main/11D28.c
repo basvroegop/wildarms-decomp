@@ -69,7 +69,7 @@ void func_8002298C( void )
     D_80134268.unk_4 = 5;
     D_80134268.unk_C = 320;
     D_80134268.unk_E = 232;
-    D_80120258 = D_800C7620;
+    D_80120240.unk_18 = D_800C7620;
     D_80134268.unk_0 = 0;
     D_80134268.unk_1 = 0;
     D_80134268.unk_3 = 0;
@@ -162,15 +162,53 @@ void func_80022D28( void )
         SetGeomOffset( D_80134268.unk_8 + 160, D_80134268.unk_A + 120 );
         h = 512;
     } else {
-        x = D_800C7620[D_8012025C] + 160;
-        y = D_800C7620[D_80120260] + 120;
+        x = D_800C7620[D_80120240.unk_1C] + 160;
+        y = D_800C7620[D_80120240.unk_20] + 120;
         SetGeomOffset( D_80134268.unk_8 + x, D_80134268.unk_A + y );
         h = D_800D3068;
     }
     SetGeomScreen( h );
 }
 
+#ifdef NON_MATCHING
+// NON_MATCHING: same stores and branches, register/schedule wall. Retail loads the four settings
+// halfwords with lhu (sign-extending unk_E for the multiply with sll/sra, testing unk_8's sign
+// with srl 15) and has an 0x18-byte frame; plain member reads give lh, a bgez test and 0x20, and
+// s16 locals for them do not change it. The source form behind the HImode loads is open
+/*
+================
+func_80022E0C
+
+Sets the draw area D_80120230[0] to the settings' screen in frame buffer frame (below its 8-line
+top border), clipped to the frame buffer, then the GTE screen offset
+================
+*/
+void func_80022E0C( s32 frame )
+{
+    s16 top;
+    s16 bottom;
+    s16 y;
+
+    top = D_80134268.unk_E * frame + 8;
+    bottom = D_80134268.unk_E - 8;
+    y = D_80134268.unk_A + top;
+    D_80120230[0].x = D_80134268.unk_8;
+    D_80120230[0].w = D_80134268.unk_C - D_80134268.unk_8;
+    D_80120230[0].h = bottom - D_80134268.unk_A;
+    D_80120230[0].y = y;
+    if ( D_80134268.unk_8 < 0 ) {
+        D_80120230[0].x = 0;
+        D_80120230[0].w = D_80134268.unk_C + D_80134268.unk_8;
+    }
+    if ( y < top ) {
+        D_80120230[0].y = top;
+        D_80120230[0].h = bottom - ( top - y );
+    }
+    func_80022D28();
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/11D28", func_80022E0C);
+#endif
 
 /*
 ================

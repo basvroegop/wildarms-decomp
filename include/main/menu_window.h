@@ -166,8 +166,8 @@ typedef struct {
 } UnkStruct_8012CC18;
 
 // the empty panel list passed by the windows without panels (used by 48D0C, 4F968, 515FC,
-// 53710): a zero-length list at the start of 48D0C's .sbss, which defines it
-extern unkPanel_t   D_800D29E0[];
+// 53710): a zero-length list at the address of the .sbss variable D_800D29E0 (53710.h)
+extern unkPanel_t   D_800D29E0_panels[];
 
 // the window list of func_80056510 (41554 owns the count, it reaches it through $gp), in the
 // order of D_8012FA18, and the stack of windows under the active one (lists: owner open)
@@ -253,27 +253,15 @@ extern s16          D_800D2F98;
 extern s32          D_800D2E38;
 extern s32          D_800D2E44;
 
-// read only by 41554's C so far, owned by other units (to move to their headers): 10770's
-// .sdata (the texture window of every draw mode), 33EE8's .data (the text box panel rects), the
-// unattributed zero table (the fonts), and commons and bss without an owner
-extern RECT             D_800C85A4[];
-extern u8               D_8001F110[][96 * 16];  /* 96 glyphs of 8x16 pixels (16 bytes) per font */
+// read only by 41554 so far (owners open: commons and bss without an owner)
 extern s32              D_800D2E3C;         /* (absolute in 41554: not one of its commons) */
 extern u_long           D_800D2F04;         /* the stack pointer func_80056990 saves (absolute) */
 extern DR_MODE          D_80134BC0[2];      /* the sprites' texture window, per frame buffer */
 extern unkTextPrim_t    D_800DFD00[];       /* the text box's glyph sprites, 2 per line */
 extern u_long           D_800DFF58[];       /* glyph buffers (func_80052288 clears them) */
-extern u_long           D_800DFE98[];      /* the glyph's shadow (func_800546A4) */
+extern u_long           D_800DFE98[];       /* the glyph's shadow (func_800546A4) */
 extern UnkStruct_8012CC18 *D_8012CB50[];    /* the text box list (func_800524C8) */
-extern char             *D_800D2564;        /* 10770 .sdata: the default text (func_800540F4) */
-extern u32              D_800C75AC[7];      /* 10770 .data: the text palette (func_800546A4) */
-extern s32              D_800C75C8[8];      /* 10770 .data: the font CLUT rows (func_80057704) */
-extern char             D_8012D2B0[];       /* func_80057704's text buffer (owner open) */
-
-// called only by 41554's C so far, defined by other units (to move to their headers)
-void func_8002EF54( s32 flags, s32 x, s32 y, s32 max, s32 stop, char *str );   // 13CAC
-
-// read only by 41554 so far (owners open)
+extern char             D_8012D2B0[];       /* func_80057704's text buffer */
 extern unkPanel_t           *D_8012CF20[];  /* the panel list (func_8005529C) */
 extern UnkSprite_8012F4A8   *D_8012F2C0[];  /* the sprite list (func_80055A04) */
 extern s32                  D_8012F340[];   /* the sprite list's indices */

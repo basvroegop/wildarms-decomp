@@ -446,7 +446,9 @@ segments:
       - [0xC1CA0, sdata, 858BC]
       - [0xC1CB0, sdata, 8B14C]
       - [0xC1CB8, sdata, 8CCB8]
-      - [0xC1D10, sdata, 966F8]
+      - [0xC1D10, .sdata, 966F8]
+      # 966F8's .sdata ends on " " (0x22 bytes); the 2 bytes before 97C70's are linker fill
+      - [0xC1D32, pad, 966F8_sdata_pad]
       - [0xC1D34, .sdata, 97C70]
       - [0xC1D94, .sdata, 9E058]
       - [0xC1D9C, sdata, 9EC7C]

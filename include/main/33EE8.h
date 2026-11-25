@@ -8,7 +8,10 @@
 #include "main/menu_window.h"
 #include "main/game_state.h"
 #include "main/281D4.h"
+#include "main/btl_local.h"
 
+extern RECT             D_800C85A4[];       // .data: the text box panel rects (41554)
+extern s32              D_800D2620;         // .sdata
 extern s32              D_800D2638;         // .sdata
 
 //
@@ -33,11 +36,14 @@ s32  func_80047048( s32 id );
 s32  func_80047090( s32 id );
 void func_80047874( s32 arg0, s32 arg1, s32 arg2 );
 s32  func_80047D58( void );
+void func_80047E08( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );     // the callee does not
+                                                                        // read ctx
 s32  func_80047F00( s32 id );
 s32  func_80047F48( s32 id );
 s32  func_80047F74( s32 id );
 s32  func_8004A3B4( void );
 void func_8004BF6C( void );
+s32  func_8004CF6C( void );
 void func_800500F4( u8 arg0, s32 arg1, UnkActor_8003ADE8 *actor );
 s32  func_80050E4C( s32 arg0 );
 

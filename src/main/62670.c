@@ -105,7 +105,7 @@ s32 func_80073C2C( UnkCtx_80071C48 *ctx )
         if ( func_8007BD28( ctx ) == 0 ) {
             ctx->unk_0++;
             func_800689A4( ctx, 0xFFFF );
-            if ( ( ctx->unk_38 & 3 ) == 1 && D_8012D108 != 0 ) {
+            if ( ( ctx->unk_38 & 3 ) == 1 && D_8012D108.unk_0 != NULL ) {
                 D_8010DFB8.unk_D8 = 1;
             } else {
                 Btl_SetState( ctx, 6 );

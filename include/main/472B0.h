@@ -8,10 +8,11 @@
 #include "main/menu_window.h"
 #include "main/game_state.h"
 
+// the message panel at D_801176F8 (through D_800D2C64; func_8005715C opens it)
 typedef struct {
-    s16         unk_0;
+    s16         unk_0;      // 1 while open, -1 closed (func_80057208)
     u8          unk_2[0x2];
-    s32         unk_4;
+    char        *unk_4;     // the message text
     unkPanel_t  unk_8;
 } UnkStruct_801176F8;
 
@@ -37,10 +38,6 @@ extern u8  D_800D2D44;
 extern s16 D_800D2D8C;
 extern u8  D_800D2DD0;
 extern s32 D_800D2F0C;
-// the frame step that the main loop copies from the VSync counter D_801322C0. Retail loads it
-// twice for the two arguments of one func_80055998 call in func_80058A98, with no store between:
-// only a volatile object gives that, so the original declared it volatile
-extern volatile s32 D_800D300C; // volatile: two loads in one argument list (func_80058A98)
 
 //
 // 472B0.c

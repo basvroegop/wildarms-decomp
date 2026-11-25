@@ -231,7 +231,7 @@ void func_8005B028( unkWindow_t *win )
     win->unk_20 = 100;
     win->unk_22 = D_800D2C58->unk_A;
     win->unk_24[0] = D_800D2C58->unk_C;
-    func_80057DEC( win, D_800D29E0, 0 );
+    func_80057DEC( win, D_800D29E0_panels, 0 );
     func_80045B58( win );
     D_800D2F88 = D_800D2E80 = ( win->unk_0.unk_8.h - 16 ) / 12 * 2;
 }
@@ -245,7 +245,7 @@ Window handler 2 (release): releases the window (no panels)
 */
 void func_8005B0B8( unkWindow_t *win )
 {
-    func_80057E68( win, D_800D29E0, 0 );
+    func_80057E68( win, D_800D29E0_panels, 0 );
 }
 
 /*
@@ -534,7 +534,7 @@ Window message dispatcher: runs handler msg of D_800C8960 (no panels, no rects)
 */
 void func_8005BB6C( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800C8960[msg]( win, arg2, arg3, D_800D29E0, D_800C8960_rects, 0, 2 );
+    D_800C8960[msg]( win, arg2, arg3, D_800D29E0_panels, D_800C8960_rects, 0, 2 );
 }
 
 /*
@@ -549,7 +549,7 @@ void func_8005BBC8( unkWindow_t *win )
     win->unk_20 = 5;
     win->unk_24[0] = 0;
     win->unk_22 = 0;
-    func_80057DEC( win, D_800D29E0, 0 );
+    func_80057DEC( win, D_800D29E0_panels, 0 );
 }
 
 /*
@@ -561,7 +561,7 @@ Window handler 2 (release): releases the window (no panels)
 */
 void func_8005BC00( unkWindow_t *win )
 {
-    func_80057E68( win, D_800D29E0, 0 );
+    func_80057E68( win, D_800D29E0_panels, 0 );
 }
 
 /*
@@ -660,7 +660,7 @@ Window message dispatcher: runs handler msg of D_800C8978 (no panels, no rects)
 */
 void func_8005BF18( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800C8978[msg]( win, arg2, arg3, D_800D29E0, D_800C8978_rects, 0, 2 );
+    D_800C8978[msg]( win, arg2, arg3, D_800D29E0_panels, D_800C8978_rects, 0, 2 );
 }
 
 /*
@@ -677,7 +677,7 @@ s32 func_8005BF74( s32 id )
     ok = 1;
     switch ( id ) {
     case 0x0E:
-        if ( D_8012D130->unk_10 == 0 ) {
+        if ( D_8012D108.unk_28->unk_10 == 0 ) {
             ok = 0;
         }
         if ( func_80058A08() == 0 ) {
@@ -1636,7 +1636,7 @@ void func_8005FA78( unkWindow_t *win )
     win->unk_20 = 400;
     win->unk_22 = 0;
     win->unk_24[0] = D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]].unk_2E;
-    func_80057DEC( win, D_800D29E0, 0 );
+    func_80057DEC( win, D_800D29E0_panels, 0 );
     func_800458BC( D_800D2C58->unk_2 );
 }
 
@@ -1649,7 +1649,7 @@ Window handler 2 (release): releases the window (no panels)
 */
 void func_8005FB08( unkWindow_t *win )
 {
-    func_80057E68( win, D_800D29E0, 0 );
+    func_80057E68( win, D_800D29E0_panels, 0 );
 }
 
 /*
@@ -1789,7 +1789,7 @@ Window message dispatcher: runs handler msg of D_800C8AB8 (no panels, no rects)
 */
 void func_80060060( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800C8AB8[msg]( win, arg2, arg3, D_800D29E0, D_800C8AB8_rects, 0, 2 );
+    D_800C8AB8[msg]( win, arg2, arg3, D_800D29E0_panels, D_800C8AB8_rects, 0, 2 );
 }
 
 /*
@@ -1806,7 +1806,7 @@ void func_800600BC( unkWindow_t *win )
     win->unk_20 = 600;
     win->unk_24[0] = 0;
     win->unk_22 = 0;
-    func_80057DEC( win, D_800D29E0, 0 );
+    func_80057DEC( win, D_800D29E0_panels, 0 );
     rows = 9;
     if ( D_800D2C4E & 0x22 ) {
         rows = 10;
@@ -1824,7 +1824,7 @@ Window handler 2 (release): releases the window (no panels)
 */
 void func_8006012C( unkWindow_t *win )
 {
-    func_80057E68( win, D_800D29E0, 0 );
+    func_80057E68( win, D_800D29E0_panels, 0 );
 }
 
 /*
@@ -1952,5 +1952,5 @@ Window message dispatcher: runs handler msg of D_800C8AD0 (no panels, no rects)
 */
 void func_8006052C( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800C8AD0[msg]( win, arg2, arg3, D_800D29E0, D_800C8AD0_rects, 0, 2 );
+    D_800C8AD0[msg]( win, arg2, arg3, D_800D29E0_panels, D_800C8AD0_rects, 0, 2 );
 }
