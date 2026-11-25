@@ -65,6 +65,16 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
   De aspsx-versie 2.79 werkt, maar is nog niet gediscrimineerd tegen naburige versies.
 - **`char` signedness [open]:** `-funsigned-char` staat uit tot een functie met een gewone `char` het laat zien
   (`lb` of `lbu`). Gebruik tot die tijd expliciet `s8`/`u8`.
+- **`$gp`-model [geverifieerd 2026-11-25]:** maspsx kiest `$gp` zelf, net als aspsx: alleen voor de `.sdata`,
+  `.sbss` en kleine commons van het eigen bestand. GNU as draait daarom met **`-G0`**, en maspsx met
+  `--use-comm-section` (de standaard van ccpsx). Gevolgen voor de bron:
+  - **Gp-relatief:** een global die een unit via `$gp` aanspreekt, wordt in die unit gedefinieerd. Een kleine
+    global zonder initialisatie krijgt een tentatieve definitie (`s16 D_x;`, de linker maakt er een common van).
+  - **Absoluut:** een unit die dezelfde global absoluut aanspreekt, ziet alleen de `extern` in de header.
+  - **Verboden:** `extern T x[]` of `x[0]` om een absolute toegang te forceren. Dat is een verkeerd type (R6) en
+    geen bron.
+
+  (Eerder stond as op `-G8`. Daardoor ging elke kleine `extern` via `$gp`, en dat is fout.)
 - **gp-relatieve data [geverifieerd]:** `WILDARMS.EXE` heeft ±2300 gp-relatieve loads/stores. Kleine globals
   staan dus in `.sdata/.sbss`. Grootte en type van een `extern` bepalen of GCC via `$gp` adresseert (zie R2).
 - **Taal:** C (GNU C89). Er zijn geen aanwijzingen voor C++ (geen mangling of vtables), dus R13 is n.v.t.

@@ -3,6 +3,8 @@
 #include "common.h"
 #include "main/main.h"
 
+s16 D_800D2D58;                     /* .sbss common: defined here, so this unit reaches it through $gp */
+
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800248CC);
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80024950);
