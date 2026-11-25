@@ -219,11 +219,14 @@ extern char             *D_80017ACC[];      // shared: in the unowned table roda
 
 extern u8               D_80104E00[];       // shared: count per D_8010E6C0 slot
 extern u8               D_80133F4C[];       // shared: per entry id, indexes D_80012B18
+extern u8               D_8013404C[];       // shared: kept in step with D_80133F4C
 extern char             *D_80012B18[];      // shared: in the unowned table rodata
 extern char             *D_80017EFC[];      // shared: in the unowned table rodata
 
 // shared: defined in other units (signatures from the call sites)
 s32  func_80026520( void );
+s32  func_8003050C( s32 arg0 );
+s32  func_80047090( s32 id );
 void func_800465D8( s32 id, s32 level );
 void func_80046EE0( unkCharacter_t *ch, s32 arg1, s32 id );
 s16  func_800584A8( s32 slot, s32 count );

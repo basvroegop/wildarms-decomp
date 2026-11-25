@@ -250,7 +250,151 @@ void func_8005B0B8( unkWindow_t *win )
     func_80057E68( win, D_800D29E0, 0 );
 }
 
+#ifdef NON_MATCHING
+/*
+================
+func_8005B0E0
+
+Window handler 3 (update): the D_8010E6C0 list. Mode 100 picks an entry, mode 101 picks a
+second one: the same entry is used, another one swaps the two in D_80133F4C/D_8013404C
+================
+*/
+s32 func_8005B0E0( unkWindow_t *win )
+{
+    s32 refresh;
+    s32 cursor;
+    s32 changed;
+    s32 result;
+    s32 prev;
+    s32 b;
+    s32 id;
+    s32 n;
+    u8 idB;
+    u8 countB;
+    char *text;
+
+    refresh = 0;
+    D_800D2C58->unk_A = win->unk_22;
+    cursor = -1;
+    D_800D2C58->unk_C = win->unk_24;
+    changed = 0;
+    D_800D2C58->unk_8 = D_8010E6C0[win->unk_24];
+    result = 0;
+    switch ( win->unk_20 ) {
+    case 100:
+        prev = win->unk_24;
+        switch ( func_80057FF0( win, D_800D2D5A, D_800D2F88 / 2, 2, 0 ) ) {
+        case -1:
+            cursor = win->unk_24;
+            if ( prev != cursor || func_80057238() != 0 ) {
+                changed = 1;
+            }
+            break;
+        case 1:
+            win->unk_20 = 101;
+            D_800D2C88 = 1;
+            win->unk_26 = win->unk_24;
+            break;
+        case 2:
+            win->unk_20 = 103;
+            result = 0x40002;
+            break;
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            break;
+        }
+        break;
+    case 101:
+        prev = win->unk_26;
+        switch ( func_80057FF0( win, D_800D2D5A, D_800D2F88 / 2, 2, 1 ) ) {
+        case -1:
+            cursor = win->unk_26;
+            if ( prev != cursor || func_80057238() != 0 ) {
+                changed = 1;
+            }
+            break;
+        case 1:
+            if ( win->unk_24 == win->unk_26 ) {
+                win->unk_20 = 102;
+                if ( D_80104E00[win->unk_24] != 0 && func_80047048( id = D_8010E6C0[win->unk_24] ) != 0
+                     && func_8005AFAC( id ) != 0 ) {
+                    if ( id == 25 || id == 26 ) {
+                        n = func_8003050C( id - 25 );
+                        if ( n != 0 ) {
+                            result = 0x68003;
+                            D_800D2C88 = 1;
+                            D_800D2C58->unk_2 = n - 1;
+                        } else {
+                            D_800D2C88 = 3;
+                        }
+                    } else if ( func_80047090( id ) != 0 ) {
+                        D_800D2C88 = 1;
+                        result = 0x40200;
+                        if ( func_80047090( id ) & 8 ) {
+                            result = 0x40600;
+                        }
+                    } else {
+                        result = 0x280000;
+                    }
+                } else {
+                    D_800D2C88 = 3;
+                }
+            } else {
+                D_800D2C88 = 1;
+                win->unk_20 = 100;
+                b = win->unk_26;
+                idB = D_80133F4C[b];
+                countB = D_8013404C[b];
+                D_80133F4C[b] = D_80133F4C[win->unk_24];
+                D_8013404C[win->unk_26] = D_8013404C[win->unk_24];
+                D_80133F4C[win->unk_24] = idB;
+                D_8013404C[win->unk_24] = countB;
+                refresh = 1;
+                win->unk_24 = win->unk_26;
+            }
+            break;
+        case 2:
+            win->unk_20 = 100;
+            win->unk_24 = win->unk_26;
+            break;
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            break;
+        }
+        break;
+    case 102:
+    case 103:
+        win->unk_20 = 100;
+        break;
+    }
+    if ( refresh ) {
+        func_80045B58( win );
+    }
+    if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
+        if ( D_80104E00[cursor] != 0 ) {
+            text = D_80012B18[D_8010E6C0[cursor]];
+        } else {
+            text = NULL;
+        }
+        func_8005715C( text, changed, win->unk_0.unk_8.x,
+                       win->unk_0.unk_8.y + win->unk_0.unk_8.h - 32, win->unk_0.unk_8.w, 32, 10 );
+        D_800D2F88 = D_800D2E80 - 4;
+        if ( cursor - win->unk_22 >= D_800D2F88 ) {
+            win->unk_22 += 2;
+        }
+    } else {
+        func_80057208();
+        D_800D2F88 = D_800D2E80;
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005B0E0);
+#endif
 
 #ifdef NON_MATCHING
 /*
