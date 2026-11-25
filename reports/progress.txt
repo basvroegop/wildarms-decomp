@@ -1,6 +1,6 @@
 module main (extracted/WILDARMS.EXE)
-  matched under the rules    203 / 1648  functions ( 12.3%)      57104 / 586432   bytes (  9.7%)
-  bytes matched              205 / 1648  functions ( 12.4%)      58240 / 586432   bytes (  9.9%)
+  matched under the rules    207 / 1648  functions ( 12.6%)      59148 / 586432   bytes ( 10.1%)
+  bytes matched              209 / 1648  functions ( 12.7%)      60284 / 586432   bytes ( 10.3%)
  unit src/main/10770.c
   matched under the rules      0 / 19    functions (  0.0%)          0 / 5560     bytes (  0.0%)
   bytes matched                0 / 19    functions (  0.0%)          0 / 5560     bytes (  0.0%)
@@ -50,8 +50,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules      0 / 135   functions (  0.0%)          0 / 27736    bytes (  0.0%)
   bytes matched                0 / 135   functions (  0.0%)          0 / 27736    bytes (  0.0%)
  unit src/main/62670.c
-  matched under the rules     14 / 21    functions ( 66.7%)       4520 / 8876     bytes ( 50.9%)
-  bytes matched               14 / 21    functions ( 66.7%)       4520 / 8876     bytes ( 50.9%)
+  matched under the rules     16 / 21    functions ( 76.2%)       5148 / 8876     bytes ( 58.0%)
+  bytes matched               16 / 21    functions ( 76.2%)       5148 / 8876     bytes ( 58.0%)
  unit src/main/6491C.c
   matched under the rules      1 / 27    functions (  3.7%)          8 / 14640    bytes (  0.1%)
   bytes matched                1 / 27    functions (  3.7%)          8 / 14640    bytes (  0.1%)
@@ -74,11 +74,11 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     15 / 15    functions (100.0%)       6304 / 6304     bytes (100.0%)
   bytes matched               15 / 15    functions (100.0%)       6304 / 6304     bytes (100.0%)
  unit src/main/7EDCC.c
-  matched under the rules     17 / 24    functions ( 70.8%)       3324 / 14872    bytes ( 22.4%)
-  bytes matched               17 / 24    functions ( 70.8%)       3324 / 14872    bytes ( 22.4%)
+  matched under the rules     18 / 24    functions ( 75.0%)       3652 / 14872    bytes ( 24.6%)
+  bytes matched               18 / 24    functions ( 75.0%)       3652 / 14872    bytes ( 24.6%)
  unit src/main/827E4.c
-  matched under the rules     26 / 32    functions ( 81.2%)       5204 / 12504    bytes ( 41.6%)
-  bytes matched               26 / 32    functions ( 81.2%)       5204 / 12504    bytes ( 41.6%)
+  matched under the rules     27 / 32    functions ( 84.4%)       6292 / 12504    bytes ( 50.3%)
+  bytes matched               27 / 32    functions ( 84.4%)       6292 / 12504    bytes ( 50.3%)
  unit src/main/858BC.c
   matched under the rules      2 / 68    functions (  2.9%)         16 / 21552    bytes (  0.1%)
   bytes matched                2 / 68    functions (  2.9%)         16 / 21552    bytes (  0.1%)

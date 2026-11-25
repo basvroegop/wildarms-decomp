@@ -184,6 +184,19 @@ modules en alle workers:
 - **Regelinformatie (R23):** de retail-binary heeft geen debugdata en er zijn geen `assert`/`__LINE__`-strings.
   Opmaak is dus werkelijk [free]. Draai na elke batch toch de byte gate.
 
+### Header-eigenaarschap (2026-11-25)
+
+`include/main/main.h` is alleen een overkoepelende header. De declaraties staan in:
+- **subsysteemheaders:** `menu_window.h`, `game_state.h`, `game_tables.h` en `btl_local.h`;
+- **één header per unit:** `<unit>.h`, met de prototypes van de functies die de unit definieert en de externs van
+  haar eigen data.
+
+Wie wat bezit, staat in `include/main/README.md`. Regels voor lanes:
+- een lane bezit de headers van haar eigen units;
+- **subsysteemheaders** wijzigen alleen via de orchestrator of een aparte header-lane. Een matching-lane die daar
+  iets nodig heeft (een veld of een type), meldt dat in haar rapport en past het niet zelf aan;
+- declareer nooit een tweede keer iets wat al in een header staat. Hoort het elders, verplaats het dan.
+
 ### Data-annotatie
 
 - **Globals** hebben in splat een `symbol_addrs.txt`-regel met adres en type/grootte (`D_8001xxxx = 0x8001xxxx;
@@ -268,6 +281,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 |---|---|---|
 | Ongebruikte `RECT` (frame van 8 bytes) | 48D0C: `func_8005FE24`, `func_800602F8` (en de draft `func_8005DA60`) | debug-restant (R17-genuine) of nog onbekende bron |
 | Welke callee een waarde teruggeeft | 48D0C: `func_8005C130` | `func_8005C054`, `func_80045954` of `func_80057DEC` als impliciete `int` |
+| Recordgrootte bij `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C` | `D_800D2E12` (= `D_800D2E0C`+6, als byte gebruikt), `D_800D2DFA` | records van 6 bytes met losse +6-globals, of 8 bytes met een member op +6 |
 | Namen uit alleen de linkvolgorde | libsnd `_SsSetNrpnVabAttr15/17/18/19` | namen houden of terug naar placeholders |
 
 ### Rule-wijzigingen ten opzichte van de catalogus
@@ -385,8 +399,7 @@ Open:
 4. **`SCUS_946.08`, `OPENING.EXE` en de overlays:** eigen configs en een eigen byte gate. De laadadressen van de
    overlays vind je via de `CdSearchFile`/`CdRead`-calls of de recomp-runtime.
 5. ~~R6-uitzondering `RECT`~~: klaar. `RECT` komt nu uit `<libgpu.h>`.
-6. **Overlappende globals:** `D_80133DE0`, `D_80133DEC`, `D_80133F4C` en `D_8013404C` liggen binnen de struct
-   `D_80133DD8` (R2: een adres binnen een object is een member). Ze moeten in die struct opgaan.
+6. ~~Overlappende globals in `D_80133DD8`~~: klaar (header-lane).
 7. **Tussenstappen tot de data-conversie (geen [match]-blokkade, wel open):**
    - **Data van `4F968`/`97C70`:** omgezet naar C. Strings met asm-gebruikers staan nog als benoemde arrays
      (zie §2, aspsx 2.6x).
@@ -395,8 +408,7 @@ Open:
      adres, maar het symbool en de rangletters vragen dan eerst een naamkeuze.
    - **Draft van `func_8005B5F8`:** roept `func_80057A7C` nog met drie argumenten aan, terwijl het prototype er
      één heeft. Controleer dat tegen retail.
-8. **Window-cursor als `s16[2]`:** retail indexeert `unk_24`/`unk_26` als paar (`func_80057FF0`). Omzetten raakt
-   `48D0C`, `4F968` en `97C70`. (`D_8012F754`/`D_8012F8B4` zijn al members van `D_8012F738[]`.)
+8. ~~Window-cursor als `s16[2]`~~: klaar. De draft van `func_80057FF0` compileert, maar heeft nog een registermuur.
 9. **`D_800D2554`** (tekstafstand) is vrijwel zeker een member van een aggregaat (`func_80061490`). Omzetten raakt
    alle gebruikers en vraagt een besluit op main-niveau. `D_80019600`/`D_80019604` zijn waarschijnlijk elementen
    20 en 21 van een tabel van 22 pointers op 0x800195B0.
@@ -408,8 +420,5 @@ Open:
 12. **Tabel `D_800C8FD0`** (battle-state-handlers) staat in de `.data` van `6491C`, maar noemt `func_80073150`
     (`5BA18`) en alle 20 functies van `62670`. Waarschijnlijk hoort hij bij `62670`, en is `func_80073150` daar de
     eerste functie.
-13. **Niet-additieve typewijzigingen, wachtend:**
-    - `unit->unk_110` als `UnkCmd_8008EE10[2]` (`62670`: 80074780/800748D0; raakt `8ACEC`/`8B14C`);
-    - `unkGame_t.unk_8` als struct van 12 bytes (`7EDCC` 800906C8, `827E4` 80093E68; raakt `48D0C`);
-    - `unk_408` overlapt `D_801341E0`/`E8`/`EC`/`F8` (R2).
+13. ~~Niet-additieve typewijzigingen~~: klaar (`unk_110[2]`, party als struct van 12 bytes, `unk_408`).
 14. **Sibling binaries** (JP SCPS-10028, PAL, demo's) verzamelen en controleren op symbolen.
