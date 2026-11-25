@@ -113,7 +113,8 @@ typedef struct {
 typedef struct {
     u8      unk_0;
     u8      unk_1;      // flags
-    u8      unk_2[0x2C];
+    u8      unk_2[0x22];
+    s16     unk_24[5];  // per equipment slot: entry id, < 0 for none
     u8      unk_2E;
     u8      unk_2F[0x5];
 } unkCharacter_t;
@@ -125,6 +126,14 @@ typedef struct {
     u8      unk_14[0x4C];
     s16     unk_60;
 } unk801341E8_t;
+
+// shared: the words at D_8010DFB8 (stores to them are ordered like struct member stores in
+// retail, so they are modelled as one object; placeholder names, R7)
+typedef struct {
+    s32     unk_0;
+    s32     unk_4;
+    s32     unk_8;
+} unk8010DFB8_t;
 
 // shared: target of D_8012D130 (placeholder names, R7)
 typedef struct {
@@ -145,6 +154,7 @@ extern s32              D_800D2F88;
 extern u8               D_800D2FB4;         // shared
 extern u8               D_8010E6C0[];       // shared
 extern unk8012D130_t    *D_8012D130;        // shared
+extern unk8010DFB8_t    D_8010DFB8;         // shared
 extern s32              D_80133DE0[];       // shared: party, character id per slot
 extern unkCharacter_t   D_80133DEC[];       // shared
 extern unk801341E8_t    *D_801341E8;        // shared
@@ -165,17 +175,17 @@ extern unkMenuEntry_t   *D_80017D70[];      // shared: in the unowned table roda
 extern char             *D_80017EF4[];      // shared: in the unowned table rodata
 extern char             *D_80017C7C[];      // shared: in the unowned table rodata
 extern unkMenuEntry_t   *D_80017BEC[];      // shared: in the unowned table rodata
-extern char             *D_800179EC[][6];   // shared: in the unowned table rodata; six texts per character
+extern char             *D_800179EC[];      // shared: in the unowned table rodata; six per character
 extern u8               D_800D2C86;         // shared
 
 extern s16              D_800D2D5A;         // shared
-extern s32              D_8010DFB8;         // shared
 extern s32              D_80017BC4[];       // shared: in the unowned table rodata; per character
-extern char             *D_80017ACC[][6];   // shared: in the unowned table rodata; six per character
+extern char             *D_80017ACC[];      // shared: in the unowned table rodata; six per character
 
 extern u8               D_80104E00[];       // shared: count per D_8010E6C0 slot
 extern u8               D_80133F4C[];       // shared: per entry id, indexes D_80012B18
 extern char             *D_80012B18[];      // shared: in the unowned table rodata
+extern char             *D_80017EFC[];      // shared: in the unowned table rodata
 
 // shared: defined in other units (signatures from the call sites)
 void func_80046EE0( unkCharacter_t *ch, s32 arg1, s32 id );

@@ -667,7 +667,107 @@ void func_8005D630( unkWindow_t *win )
     func_80057E68( win, D_800DC938, 2 );
 }
 
+#ifdef NON_MATCHING
+/*
+================
+func_8005D658
+
+Window handler 3 (update): the five equipment slots of the current character; entry 5 fills the
+slots other than 1 and 4 from D_8010E6C0, left/right step through the party
+================
+*/
+s32 func_8005D658( unkWindow_t *win )
+{
+    s32 cursor;
+    s32 changed;
+    s32 result;
+    s32 prev;
+    unkCharacter_t *ch;
+    s32 slot;
+    s32 id;
+    char *text;
+    // R36: retail reserves 8 bytes of locals that no instruction touches; an unused RECT gives
+    // exactly that frame. What the original local was is open (MATCH-PENDING, R17)
+    RECT rect;
+
+    cursor = -1;
+    changed = 0;
+    ch = &D_80133DEC[D_80133DE0[D_800D2C58->unk_2]];
+    result = 0;
+    switch ( win->unk_20 ) {
+    case 300:
+        prev = win->unk_24;
+        switch ( func_80057FF0( win, 6, 6, 1, 0 ) ) {
+        case -1:
+            cursor = win->unk_24;
+            if ( prev != cursor || func_80057238() != 0 ) {
+                changed = 1;
+            }
+            break;
+        case 1:
+            if ( ch->unk_1 & 0x10 ) {
+                D_800D2C88 = 3;
+            } else {
+                D_800D2C88 = 1;
+                if ( win->unk_24 == 5 ) {
+                    for ( slot = 0; slot < 5; slot++ ) {
+                        if ( slot != 1 && slot != 4 ) {
+                            func_80045BC0( win, D_80133DE0[D_800D2C58->unk_2], slot );
+                            func_80045E74();
+                            while ( D_800D2D5A != 0 ) {
+                                D_800D2D5A--;
+                                if ( D_80104E00[D_800D2D5A] != 0 ) {
+                                    id = D_8010E6C0[D_800D2D5A];
+                                    if ( ch->unk_24[slot] < D_80133F4C[id] ) {
+                                        func_80046EE0( ch, slot, id );
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    win->unk_24 = 5;
+                } else {
+                    result = 0x40005;
+                    win->unk_20 = 301;
+                    D_800D2C58->unk_6 = win->unk_24;
+                }
+            }
+            break;
+        case 2:
+            win->unk_20 = 300;
+            result = 0x20000;
+            break;
+        case 5:
+            D_800D2C58->unk_2 = func_800584A8( D_800D2C58->unk_2, D_800D2E68 );
+            win->unk_24 = 0;
+            win->unk_22 = 0;
+            break;
+        case 6:
+            D_800D2C58->unk_2 = func_800584E0( D_800D2C58->unk_2, D_800D2E68 );
+            win->unk_24 = 0;
+            win->unk_22 = 0;
+            break;
+        }
+        break;
+    case 301:
+        win->unk_20 = 300;
+        break;
+    }
+    if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
+        if ( cursor == 5 || ch->unk_24[cursor] < 0 ) {
+            text = D_80017EFC[cursor];
+        } else {
+            text = D_80012B18[ch->unk_24[cursor]];
+        }
+        func_8005715C( text, changed, 24, 190, 272, 32, 8 );
+    } else {
+        func_80057208();
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005D658);
+#endif
 
 #ifdef NON_MATCHING
 /*
@@ -753,13 +853,16 @@ s32 func_8005DEA8( unkWindow_t *win )
     unkCharacter_t *ch;
     s32 slot;
     char *text;
+    // R36: retail reserves 8 bytes of locals that no instruction touches; an unused RECT gives
+    // exactly that frame. What the original local was is open (MATCH-PENDING, R17)
+    RECT rect;
 
     refresh = 0;
     cursor = -1;
     changed = 0;
     result = 0;
-    prev = win->unk_24;
     ch = &D_80133DEC[D_80133DE0[D_800D2C58->unk_2]];
+    prev = win->unk_24;
     switch ( func_80057FF0( win, D_800D2D5A, D_800D2F88, 1, 0 ) ) {
     case -1:
         cursor = win->unk_24;
@@ -923,6 +1026,9 @@ s32 func_8005FB30( unkWindow_t *win )
     s32 result;
     s32 prev;
     unkCharacter_t *ch;
+    // R36: retail reserves 8 bytes of locals that no instruction touches; an unused RECT gives
+    // exactly that frame. What the original local was is open (MATCH-PENDING, R17)
+    RECT rect;
 
     refresh = 0;
     cursor = -1;
@@ -966,8 +1072,8 @@ s32 func_8005FB30( unkWindow_t *win )
         func_800458BC( D_800D2C58->unk_2 );
     }
     if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
-        D_8010DFB8 = D_80017BC4[D_80133DE0[D_800D2C58->unk_2]];
-        func_8005715C( D_80017ACC[D_80133DE0[D_800D2C58->unk_2]][win->unk_24], changed, 24, 190, 272,
+        D_8010DFB8.unk_0 = D_80017BC4[D_80133DE0[D_800D2C58->unk_2]];
+        func_8005715C( D_80017ACC[D_80133DE0[D_800D2C58->unk_2] * 6 + win->unk_24], changed, 24, 190, 272,
                        32, 8 );
     } else {
         func_80057208();
@@ -1013,7 +1119,7 @@ void func_8005FE24( unkWindow_t *win, s32 arg1 )
             } else {
                 colour = D_800D2558;
             }
-            func_80057704( 22, y, colour, 0, D_800179EC[id][i] );
+            func_80057704( 22, y, colour, 0, D_800179EC[id * 6 + i] );
         }
         func_80057424( 0x3C0, 0x100 );
         win->unk_0.unk_6 = shade;
