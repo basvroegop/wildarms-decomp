@@ -95,7 +95,82 @@ void func_8005A1E0( unkWindow_t *win )
     func_80057E68( win, D_800DC8D8, 2 );
 }
 
+#ifdef NON_MATCHING
+/*
+================
+func_8005A208
+
+Window handler 3 (update): modes 900/901 pick a party slot, 902/903 pick a second one
+================
+*/
+s32 func_8005A208( unkWindow_t *win )
+{
+    s32 result;
+
+    result = 0;
+    switch ( win->unk_20 ) {
+    case 900:
+        D_800D2C58->unk_2 = win->unk_24;
+        switch ( func_80057FF0( win, D_800D2E68, 3, 1, 0 ) ) {
+        case 1:
+            D_800D2C88 = 1;
+            switch ( win->unk_28 ) {
+            case 3:
+                result = 0x40003;
+                break;
+            case 4:
+                result = 0x40004;
+                break;
+            case 6:
+                result = 0x40006;
+                break;
+            case 7:
+                result = 0x40007;
+                break;
+            default:
+                result = 0x80000;
+                break;
+            }
+            if ( result != 0 ) {
+                win->unk_20 = 901;
+            }
+            break;
+        case 2:
+            win->unk_20 = 0;
+            result = 0x10000;
+            break;
+        case 3:
+            break;
+        }
+        break;
+    case 901:
+        win->unk_20 = 900;
+        break;
+    case 902:
+        D_800D2C58->unk_4 = win->unk_26;
+        switch ( func_80057FF0( win, D_800D2E68, 3, 1, 1 ) ) {
+        case 1:
+            result = 0x80000;
+            win->unk_20 = 903;
+            break;
+        case 2:
+            D_800D2C58->unk_4 = -1;
+            result = 0x10000;
+            win->unk_20 = ( win->unk_28 != 1 ) ? 901 : 0;
+            break;
+        case 3:
+            break;
+        }
+        break;
+    case 903:
+        win->unk_20 = 902;
+        break;
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005A208);
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005A3EC);
 
