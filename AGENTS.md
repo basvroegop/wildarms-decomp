@@ -282,7 +282,21 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Ongebruikte `RECT` (frame van 8 bytes) | 48D0C: `func_8005FE24`, `func_800602F8` (en de draft `func_8005DA60`) | debug-restant (R17-genuine) of nog onbekende bron |
 | Welke callee een waarde teruggeeft | 48D0C: `func_8005C130` | `func_8005C054`, `func_80045954` of `func_80057DEC` als impliciete `int` |
 | Recordgrootte bij `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C` | `D_800D2E12` (= `D_800D2E0C`+6, als byte gebruikt), `D_800D2DFA` | records van 6 bytes met losse +6-globals, of 8 bytes met een member op +6 |
+| `volatile` op `D_800D3024` | 11D28: `func_8002298C` | alleen de storevolgorde wijst op volatile; geen andere aanwijzing |
+| Eigen declaratie van `SetMouse`/`MouseRead` | 10770: `func_800213D8`, 966F8: `func_800A7FF0` | `MOUSE.OBJ` komt uit de 3.0-set en heeft geen SDK-header; zelf declareren vraagt een R6-uitzondering |
 | Namen uit alleen de linkvolgorde | libsnd `_SsSetNrpnVabAttr15/17/18/19` | namen houden of terug naar placeholders |
+
+### Verzoeken voor subsysteemheaders (verwerkt door een header-lane)
+
+- **`game_state.h`:**
+  - `unkGame_t.unk_0` wordt `s32`: een framecounter voor de speeltijd, begrensd op 0x14996FE;
+  - `UnkStruct_801341E0.unk_4`/`unk_8` worden `s32`;
+  - `unk801341E8_t.unk_0` wordt `s16`.
+- **Gedeelde blokken typeren:**
+  - `D_8012D108`, met een member op 0x38 (`D_8012D140`);
+  - `D_80120218..68` (`D_80120230` is een aggregaat);
+  - de muisstruct op `D_8012D228`;
+  - `unk80120280_t`: 966F8 schrijft halfwords in element 2, terwijl 4F968 `unk_0` als `u32` leest.
 
 ### Rule-wijzigingen ten opzichte van de catalogus
 

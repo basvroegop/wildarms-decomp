@@ -51,7 +51,9 @@ build/main/%.o: %.s
 	@mkdir -p $(dir $@)
 	$(AS) $(ASFLAGS) -o $@ $<
 
-build/main/%.o: %.c Makefile $(wildcard include/*.h include/*/*.h)
+# A unit's object also depends on the asm its INCLUDE_ASMs pull in, so a re-split rebuilds it.
+.SECONDEXPANSION:
+build/main/%.o: %.c Makefile $(wildcard include/*.h include/*/*.h) $$(wildcard asm/main/nonmatchings/$$(notdir $$*)/*.s)
 	@mkdir -p $(dir $@)
 	$(CPP) $(CPPFLAGS) $< | $(CC1) $(CFLAGS) | $(MASPSX) $(MASPSX_FLAGS) | $(AS) $(ASFLAGS_C) -o $@
 
