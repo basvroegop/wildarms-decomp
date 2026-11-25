@@ -9,7 +9,17 @@ INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A8950);
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A8D44);
 
-INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9D50);
+/*
+================
+func_800A9D50
+
+Shows string i of D_8010E094 in the text box.
+================
+*/
+void func_800A9D50( s16 i )
+{
+    func_800525DC( &D_8012CC18, D_8010E094[i], NULL, D_800D2558[0] | 0x300 );
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9D98);
 
@@ -17,7 +27,19 @@ INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9E4C);
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9ED4);
 
-INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9F74);
+/*
+================
+func_800A9F74
+
+Closes the three widgets of this menu.
+================
+*/
+void func_800A9F74( void )
+{
+    func_8005537C( &D_800DD4C8.base );
+    func_8005537C( &D_800DD4F4 );
+    func_8005537C( &D_800DD50C );
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9FBC);
 
@@ -25,7 +47,19 @@ INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AAB04);
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AB288);
 
-INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AB368);
+/*
+================
+func_800AB368
+
+Closes the three widgets of this menu.
+================
+*/
+void func_800AB368( void )
+{
+    func_8005537C( &D_800DD4C8.base );
+    func_8005537C( &D_800DD4F4 );
+    func_8005537C( &D_800DD50C );
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AB3B0);
 
@@ -43,11 +77,43 @@ INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800ABA94);
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AC0B8);
 
-INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AC268);
+/*
+================
+func_800AC268
+
+Closes the three widgets of this menu.
+================
+*/
+void func_800AC268( void )
+{
+    func_8005537C( &D_800DD4C8.base );
+    func_8005537C( &D_800DD4F4 );
+    func_8005537C( &D_800DD50C );
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AC2B0);
 
-INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AC994);
+/*
+================
+func_800AC994
+
+Returns 1 when id is in the 64-entry list D_8013419C.
+================
+*/
+s32 func_800AC994( s32 id )
+{
+    s32 found;
+    s32 i;
+
+    found = 0;
+    for ( i = 0; i < 64; i++ ) {
+        if ( D_8013419C[i] == id ) {
+            found = 1;
+            break;
+        }
+    }
+    return found;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AC9D4);
 
@@ -71,8 +137,26 @@ INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AE594);
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AE788);
 
-INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AE92C);
+/*
+================
+func_800AE92C
+================
+*/
+void func_800AE92C( void )
+{
+    func_8005537C( &D_8012CC18.unk_8 );
+    func_80052684( &D_8012CC18 );
+    func_8005537C( &D_800DD4F4 );
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AE974);
 
-INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AEC44);
+/*
+================
+func_800AEC44
+================
+*/
+void func_800AEC44( void )
+{
+    func_8005529C( &D_800DFF40, 0, D_800D29B4, 8 );
+}

@@ -52,6 +52,162 @@ s32 func_800605D8( s32 n )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/4F968", func_8006062C);
+#ifdef NON_MATCHING
+/*
+================
+func_8006062C
+
+Opens a menu page: lays out the window for page unk_1F & 0xF and fills the row lists.
+================
+*/
+void func_8006062C( UnkStruct_8006062C *win )
+{
+    s32 count;
+    s32 i;
+    s32 rec;
+    u8 *row;
+    u8 *skip;
+
+    win->unk_24 = 0;
+    win->unk_22 = 0;
+    win->unk_20 = win->unk_1C_24;
+
+    switch ( win->unk_20 ) {
+    case 0:
+        win->base.x = 30;
+        win->base.y = 64;
+        win->base.w = 256;
+        win->base.h = 144;
+        D_800D270C = 1;
+        D_800D2710 = 1;
+        D_800D2714 = 1;
+        break;
+
+    case 1:
+        win->unk_24 = D_80134268.unk_1;
+        win->base.x = 120;
+        win->base.y = 80;
+        win->base.w = 128;
+        win->base.h = 80;
+        D_800D270C = 4;
+        D_800D2710 = 4;
+        D_800D2714 = 1;
+        break;
+
+    case 2:
+        i = 1;
+        win->unk_24 = D_80134268.unk_0;
+        if ( D_800D2C4E[0] & 0x22 ) {
+            i = 3;
+        }
+        win->base.x = 120;
+        win->base.y = 96;
+        win->base.w = 144;
+        win->base.h = ( i + 1 ) * 16;
+        D_800D270C = i * 2;
+        D_800D2710 = i;
+        D_800D2714 = 2;
+        break;
+
+    case 3:
+        win->unk_24 = D_80134268.unk_3;
+        win->base.x = 120;
+        win->base.y = 112;
+        win->base.w = 112;
+        win->base.h = 48;
+        D_800D270C = 2;
+        D_800D2710 = 1;
+        D_800D2714 = 2;
+        break;
+
+    case 4:
+        win->unk_24 = D_80134268.unk_2;
+        win->base.x = 120;
+        win->base.y = 128;
+        win->base.w = 144;
+        win->base.h = 64;
+        D_800D270C = 4;
+        D_800D2710 = 2;
+        D_800D2714 = 2;
+        break;
+
+    case 5:
+        D_800D2710 = 1;
+        D_800D2714 = 1;
+        D_800D270C = 0;
+        D_8012F754[0] &= 0x7FFFFFFF;
+        D_8012F8B4[0] &= 0x7FFFFFFF;
+        win->base.x = 96;
+        win->base.y = 96;
+        win->base.w = 128;
+        win->unk_24 = 0;
+        win->base.h = 64;
+        break;
+
+    case 9:
+    case 10:
+        D_800D2710 = 10;
+        D_800D2714 = 1;
+        count = 0;
+        if ( win->unk_20 == 10 ) {
+            win->base.x = 148;
+            win->base.y = 24;
+            win->base.w = 128;
+            win->unk_24 = 0;
+            win->base.h = 176;
+            for ( i = 0; i < 15; i++ ) {
+                if ( ( func_80050E4C( i + 460 ) || ( D_800D2C4E[0] & 0x22 ) )
+                     && D_800186CC[i].unk_1 == ( D_800D2FB4[0] & 0x7F ) - 1 ) {
+                    D_80104E40[count] = i + 1;
+                    D_8010E700[count] = D_800186CC[i].unk_0;
+                    count++;
+                }
+            }
+        } else {
+            row = D_80104E40;
+            win->base.x = 114;
+            win->base.y = 32;
+            win->base.w = 176;
+            win->base.h = 176;
+            win->unk_24 = D_80133DDE[0];
+            for ( i = 0; i < 128; i++ ) {
+                D_8010E700[count] = i;
+                *row = i + 1;
+                for ( skip = D_8001879E; *skip != 0xFF; skip++ ) {
+                    if ( *skip == i ) {
+                        *row = 0;
+                        break;
+                    }
+                }
+                if ( *row ) {
+                    if ( D_80133DDE[0] == i ) {
+                        win->unk_24 = count;
+                    }
+                    row++;
+                    count++;
+                }
+            }
+        }
+
+        if ( win->unk_24 >= D_800D2710 ) {
+            win->unk_22 = win->unk_24 - D_800D2710 / 2;
+        }
+        D_800D270C = count;
+        for ( i = 0; i < D_800D2710; i++ ) {
+            if ( i >= D_800D270C ) {
+                func_800540F4( D_800D2718, 320, ( i + win->unk_22 ) % D_800D2710 * 16 + 288, 17, 0,
+                               D_800D2558[0] | 0x300 );
+            } else {
+                func_800540F4( D_80018198[D_8010E700[win->unk_22 + i]], 320,
+                               ( i + win->unk_22 ) % D_800D2710 * 16 + 288, 17, 0,
+                               D_800D2558[0] | 0x300 );
+            }
+        }
+        break;
+    }
+    func_80057DEC( win, D_800D29E0, 0 );
+}
+#endif
 
 /*
 ================

@@ -308,8 +308,11 @@ typedef struct {
 /* Menu window: a widget record followed by the menu state the 4F968/515FC callbacks keep. */
 typedef struct {
     UnkStruct_8005537C base;
-    u8  unk_18[7];
-    u8  unk_1F;                     // low nibble: menu page, copied to unk_20 (func_8006062C)
+    u8  unk_18[4];
+    u32 unk_1C_0 : 24;
+    u32 unk_1C_24 : 4;              // menu page, copied to unk_20 (func_8006062C)
+    u32 unk_1C_28 : 3;
+    u32 unk_1C_31 : 1;              // cleared through word ops by func_8005852C
     u16 unk_20;                     // menu page
     s16 unk_22;                     // first visible row
     s16 unk_24;                     // cursor row
@@ -347,15 +350,105 @@ extern s16  D_8013420C[];
 extern char *D_80017FAC[];         // shared: { "-------", "Cannot select." }, also read by 48D0C
 extern char *D_80018198[];          // shared: string table in the game-table block
 
+/* Settings block at 0x80134268 (the 4F968 menu pages edit it). Its start is not known: 0x80134250
+   is also referenced. */
+typedef struct {
+    u8  unk_0;                      // page 2 choice
+    u8  unk_1;                      // page 1 choice
+    u8  unk_2;                      // page 4 choice
+    u8  unk_3;                      // page 3 choice
+    u8  unk_4;                      // D_800D2F5C / 3600
+    u8  unk_5;                      // D_800D2F5C % 3600 / 60
+    s16 unk_6;
+    s16 unk_8;                      // clamped to -32..32 on page 5
+    s16 unk_A;                      // clamped to -32..32 on page 5
+    s16 unk_C;
+    s16 unk_E;
+} UnkStruct_80134268;               // shared: used by 11D28, 12B34, 13CAC, 41554, 4F968, 55710, ...
+
+/* 0x0E-byte record table in the game-table block, 15 entries scanned by page 10. */
+typedef struct {
+    u8 unk_0;
+    u8 unk_1;
+    u8 unk_2[12];
+} UnkStruct_800186CC;
+
+/* Globals that other units define. Every unit but the owner addresses them absolutely, which a
+   sized extern of 8 bytes or less would turn into $gp loads, so these are declared without a
+   size (R2 note for the orchestrator). */
+extern u8   D_800D2C4E[];           // shared: defined in 10770; flag byte, 0x22 tested
+extern u8   D_800D2C7A[];           // shared: defined in 10770; bit per option
+extern u8   D_800D2FB4[];           // shared: defined in 10770
+extern s32  D_800D2558[];           // shared: text colour, OR-ed with 0x300 for func_800540F4
+extern s32  D_800D255C[];
+extern s16  D_800D2554[];           // shared: 41554, 48D0C, 515FC, 5BA18, 97C70, ...
+extern s16  D_80133DDE[];
+extern u32  D_8012F754[];           // shared: 472B0; bit 31 cleared by page 5
+extern u32  D_8012F8B4[];
+extern s32  D_800D2F5C[];           // shared: 10770, 1EEF4; seconds, 3599..324000 on page 3
+extern s16  D_800D2C88[];           // shared: 472B0, 48D0C
+extern s32  D_800D2D18[];
+extern s32  D_801202E0[];
+
+extern UnkStruct_80134268 D_80134268;
+extern UnkStruct_800186CC D_800186CC[];
+extern u8   D_8001879E[];           // 0xFF-terminated list of excluded entries
+extern u8   D_80104E40[];
+extern u8   D_8010E700[];
+
+extern s32  D_800D270C;             // menu row count
+extern s32  D_800D2710;             // visible rows
+extern s32  D_800D2714;
+extern char D_800D2718[];           // "" (a string literal in .sdata, until that data is in C)
+
 extern char *D_800C8AE8[5];         // rank letters "O", "T", "D", "E", "?"
 extern UnkFunc_800620B0 D_800C8AFC[6];
 
 char *func_80060588( s32 n );
 s32  func_800605D8( s32 n );
+void func_8006062C( UnkStruct_8006062C *win );
 void func_80060B6C( UnkStruct_8006062C *win );
 s32  func_800620B0( s32 page, UnkStruct_8006062C *win, s32 arg1, s32 arg2 );
 void func_8006210C( UnkStruct_8006062C *win, s32 arg1, s32 arg2, UnkStruct_8005537C *children,
                     UnkStruct_80057D28 *rects, s32 numRects, s32 arg6, s32 page );
 void func_800621F4( UnkStruct_8006062C *win );
+
+//
+// 97C70.c
+//
+
+/* Text box driven by func_800525DC / func_80052684 (41554); a widget record sits at +0x08. */
+typedef struct {
+    u8  unk_0[8];
+    UnkStruct_8005537C unk_8;
+    u8  unk_20[0x96];
+    s16 unk_B6;
+} UnkStruct_8012CC18;               // shared: used by 33EE8, 41554, 97C70, 9E058, 9EC7C
+
+void func_800525DC( UnkStruct_8012CC18 *box, char *str, UnkStruct_80057D28 *rect, s32 color );
+void func_80052684( UnkStruct_8012CC18 *box );
+void func_8005529C( UnkStruct_8005537C *w, s32 arg1, UnkStruct_80057D28 *rect, s32 arg3 );
+void func_8005537C( UnkStruct_8005537C *w );
+
+extern UnkStruct_8012CC18 D_8012CC18;   // shared: 33EE8, 41554, 9E058, 9EC7C
+extern char *D_8010E094[];
+extern UnkStruct_8005537C D_800DFF40;   // shared: 9E058, 9EC7C
+extern UnkStruct_80057D28 D_800D29B4[];  // shared: defined in 9E058's .sdata; unsized, see the 4F968 note
+extern u8   D_8013419C[64];
+
+/* 97C70 .bss */
+extern UnkStruct_8006062C D_800DD4C8;
+extern UnkStruct_8005537C D_800DD4F4;
+extern UnkStruct_8005537C D_800DD50C;
+
+void func_800A9D50( s16 i );
+void func_800A9F74( void );
+void func_800AB368( void );
+s32  func_800AB988( s32 i );
+s32  func_800AB9D0( s32 i );
+void func_800AC268( void );
+s32  func_800AC994( s32 id );
+void func_800AE92C( void );
+void func_800AEC44( void );
 
 #endif /* MAIN_MAIN_H */
