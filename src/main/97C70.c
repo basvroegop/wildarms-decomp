@@ -322,7 +322,8 @@ INCLUDE_RODATA("asm/main/nonmatchings/97C70", D_8001F0F0);
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800ABA94);
 #ifdef NON_MATCHING
-// not exact yet: first-loop load order, and the second loop's constants 32/499 are hoisted
+// not exact: loop-invariant motion; GCC hoists the constants 32 and 499 of the second loop into
+// saved registers, retail rebuilds them per row (only 156 is hoisted there)
 /*
 ================
 func_800ABA94
@@ -331,6 +332,7 @@ func_800ABA94
 void func_800ABA94( u_long *ot, s32 arg1 )
 {
     s32 i;
+    s32 n;
     s32 id;
     s16 x;
     s16 w;
@@ -338,10 +340,10 @@ void func_800ABA94( u_long *ot, s32 arg1 )
     func_80057ADC( ot, &D_800DD4C8.base );
     if ( D_800D2B58 != 2 ) {
         for ( i = 0; i < D_800D2D5A; i++ ) {
-            D_800D2554 = -7;
+            n = D_8010E6C0[i];
             id = D_80104E00[i];
-            func_80057704( 24, i * 16 + 11, D_800D2558, 0, D_800D2990,
-                           D_80015DD0[D_8010E6C0[i]] + 1 );
+            D_800D2554 = -7;
+            func_80057704( 24, i * 16 + 11, D_800D2558, 0, D_800D2990, D_80015DD0[n] + 1 );
             D_800D2554 = 6;
             func_80057704( 128, i * 16 + 13, D_800D2558, 1, D_800D2984, func_800AB91C( id ) );
             func_80057704( 172, i * 16 + 13, D_800D2558, 1, D_800D2988, func_800AB988( id ) );
