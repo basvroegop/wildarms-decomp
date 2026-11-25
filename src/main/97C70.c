@@ -936,37 +936,39 @@ void func_800ADA68( s32 pad )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800ADF9C);
-#ifdef NON_MATCHING
-// not exact: GCC keeps &D_800DD4C8.unk_24 in $s0 and derives
-// &D_800DD4C8 from it; retail reloads the cursor with lui/lh at each use (CSE wall, open)
 /*
 ================
 func_800ADF9C
+
+Item list input: moves the cursor over D_8010E6C0, picks the entry under it (mode 5) or backs out
+(mode 0, text 7), and redraws the description panel D_800DD554 when the cursor moves.
 ================
 */
 void func_800ADF9C( s32 pad )
 {
+    unkWindow_t *win;
     s32 redraw;
-    s32 prev;
+    s32 n;      // RULE-EXCEPTION: R30, the cursor before the move, then the picked item id;
+                // retail keeps both in $s0 (one pseudo), a second local moves the id to $v1
     s32 item;
 
+    win = &D_800DD4C8;
     redraw = 0;
-    prev = D_800DD4C8.unk_24;
+    n = win->unk_24;
     D_800D2B64 = -1;
-    switch ( func_80057FF0( &D_800DD4C8, D_800D2D5A, 9, 2, 0 ) ) {
+    switch ( func_80057FF0( win, D_800D2D5A, 9, 2, 0 ) ) {
     case -1:
-        D_800D2B64 = D_800DD4C8.unk_24;
-        if ( prev != D_800D2B64 || func_80055398( &D_800DD554 ) ) {
+        D_800D2B64 = win->unk_24;
+        if ( n != D_800D2B64 || func_80055398( &D_800DD554 ) ) {
             redraw = 1;
         }
         break;
     case 1:
-        item = D_8010E6C0[D_800DD4C8.unk_24];
-        if ( item != 0xFF ) {
+        n = D_8010E6C0[win->unk_24];
+        if ( n != 0xFF ) {
             D_800D2B58 = 5;
-            D_8010DFB8.unk_0[1].n = item;
-            D_8010DFB8.unk_0[0].str = D_80016524[item] + 1;
+            D_8010DFB8.unk_0[0].str = D_80016524[n] + 1;
+            D_8010DFB8.unk_0[1].n = n;
         }
         break;
     case 2:
@@ -991,7 +993,6 @@ void func_800ADF9C( s32 pad )
         func_8005537C( &D_800DD554 );
     }
 }
-#endif
 
 /*
 ================
