@@ -297,7 +297,8 @@ void func_800AB3B0( s32 pad )
     s32 redraw;
     s32 prev;
     s32 id;
-    s32 owned;
+    s32 owned;  // RULE-EXCEPTION: R30, the count owned, then the slot func_80046058 returns;
+                // retail keeps both in $s1 (one pseudo), a separate slot loses a saved register
     char *text;
 
     redraw = 0;
