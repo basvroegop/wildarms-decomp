@@ -496,7 +496,9 @@ void func_800A6DE8( void );         // shared: 8CCB8
 extern unkPanel_t D_800DFF40;       // shared: 9E058, 9EC7C
 extern RECT D_800D29B4;             // shared: defined in 9E058's .sdata
 
-extern u16  D_80019760[][8];
+extern s16  D_80019760[][8];          // stat value per ARM id and level
+extern u16  D_800197E4[][7][3];       // upgrade cost per ARM id, level and stat
+extern char *D_80015E4C[];            // ARM descriptions (func_800AC2B0)
 
 
 /* Record passed to func_800A8950: nine s16 values from 0x0C, five s16 slots from 0x24 (-1 empty). */
