@@ -56,7 +56,7 @@ typedef struct unkWindow_s {
     unkPanel_t  unk_0;
     void        (*unk_18)( s32 msg, struct unkWindow_s *win, s32 arg2, s32 arg3 );
     s32         unk_1C;     // flags
-    s16         unk_20;
+    u16         unk_20;     // mode (always read unsigned)
     s16         unk_22;
     s16         unk_24;
     s16         unk_26;
@@ -91,5 +91,83 @@ extern unkWindowHandler_t   D_800C89F0[6];
 extern unkWindowHandler_t   D_800C8AA0[6];
 extern unkWindowHandler_t   D_800C8AB8[6];
 extern unkWindowHandler_t   D_800C8AD0[6];
+
+// shared: used by 33EE8, 472B0, 6C9EC, 7EDCC, 827E4, 858BC, 8CCB8. Target of D_800D2C58
+// (records at D_80117698/D_801176B8; placeholder names, R7)
+typedef struct {
+    s16     unk_0;
+    s16     unk_2;      // party slot, indexes D_80133DE0
+    s16     unk_4;
+    s16     unk_6;
+    s16     unk_8;
+    s16     unk_A;
+    s16     unk_C;
+    s16     unk_E;
+    s16     unk_10;
+    s16     unk_12;
+    s16     unk_14[3];  // per character id
+    s16     unk_1A[3];  // per character id
+} unkMenuState_t;
+
+// shared: the 0x34-byte character records at D_80133DEC, indexed by character id (0..2)
+typedef struct {
+    u8      unk_0;
+    u8      unk_1;      // flags
+    u8      unk_2[0x2C];
+    u8      unk_2E;
+    u8      unk_2F[0x5];
+} unkCharacter_t;
+
+// shared: target of D_801341E8 (placeholder names, R7)
+typedef struct {
+    u8      unk_0[0x12];
+    s16     unk_12;
+    u8      unk_14[0x4C];
+    s16     unk_60;
+} unk801341E8_t;
+
+// shared: target of D_8012D130 (placeholder names, R7)
+typedef struct {
+    u8      unk_0[0x10];
+    u8      unk_10;
+} unk8012D130_t;
+
+extern s32              D_800D2C50;         // shared: system flags
+extern u8               D_800D2C4E;         // shared
+extern unkMenuState_t   *D_800D2C58;        // shared
+extern s16              D_800D2D00[];
+extern u8               D_800D2E12;         // shared
+extern s16              D_800D2E28;
+extern s16              D_800D2E68;         // shared: party size
+extern s32              D_800D2E80;
+extern s32              D_800D2E94;
+extern s32              D_800D2F88;
+extern u8               D_800D2FB4;         // shared
+extern u8               D_8010E6C0[];       // shared
+extern unk8012D130_t    *D_8012D130;        // shared
+extern s32              D_80133DE0[];       // shared: party, character id per slot
+extern unkCharacter_t   D_80133DEC[];       // shared
+extern unk801341E8_t    *D_801341E8;        // shared
+extern s32              D_80134BD8[];       // shared
+
+// shared: defined in other units (signatures from the call sites)
+void func_800458BC( s32 slot );
+void func_800458D0( s32 slot );
+void func_80045954( unkWindow_t *win, s32 slot );
+void func_80045B58( unkWindow_t *win );
+void func_80045BC0( unkWindow_t *win, s32 id, s32 arg2 );
+s32  func_80047048( s32 id );
+s32  func_80050E4C( s32 arg0 );
+s32  func_80058A08( void );
+s32  func_8007E640( void );
+s32  func_800950E4( s32 id );
+
+s32  func_8005992C( void );
+s32  func_8005AFAC( s32 id );
+s32  func_8005B55C( s32 index, s32 value );
+s32  func_8005BF74( s32 id );
+void func_8005C054( s32 id, s32 arg1 );
+s32  func_8005C05C( unkWindow_t *win );
+s32  func_8005D9F4( unkWindow_t *win, s32 value );
 
 #endif /* MAIN_MAIN_H */

@@ -3,11 +3,85 @@
 #include "common.h"
 #include "main/main.h"
 
+#ifdef NON_MATCHING
+// The $gp model of the original assembler (aspsx): retail addresses these commons $gp-relative
+// in this unit and every other small global absolute, so the unit defines them (tentative
+// definitions). See the 48D0C lane report; the build assembles C with GNU as -G8, which
+// $gp-addresses every small extern instead.
+s16 D_800D2E28;
+s16 D_800D2E68;
+s32 D_800D2E80;
+s32 D_800D2E94;
+#endif
+
+#ifdef NON_MATCHING
+/*
+================
+func_8005992C
+
+Fills D_800D2D00 with character ids 0..2 in party order (-1 for an absent one) and returns
+the entry of the party leader
+================
+*/
+s32 func_8005992C( void )
+{
+    s32 n;
+    s32 leader;
+    s32 id;
+    s32 i;
+
+    n = 0;
+    leader = 0;
+    for ( id = 0; id < 3; id++ ) {
+        if ( D_800D2E12 != 0 || func_80050E4C( 0x1F7 ) != 0 ) {
+            D_800D2D00[n++] = id;
+            leader = D_80133DE0[0];
+        } else {
+            D_800D2D00[n] = -1;
+            for ( i = 0; i < D_800D2E68; i++ ) {
+                if ( D_80133DE0[i] == id ) {
+                    if ( i == 0 ) {
+                        leader = n;
+                    }
+                    D_800D2D00[n++] = id;
+                }
+            }
+        }
+    }
+    return leader;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005992C);
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_80059A3C);
 
+#ifdef NON_MATCHING
+/*
+================
+func_8005A164
+
+Window handler 1 (open)
+================
+*/
+void func_8005A164( unkWindow_t *win )
+{
+    win->unk_20 = 0;
+    if ( win->unk_1C & 0x100 ) {
+        win->unk_20 = 900;
+        win->unk_22 = 0;
+        win->unk_24 = D_800D2C58->unk_2;
+    }
+    if ( win->unk_1C & 0x200 ) {
+        win->unk_20 = 902;
+        win->unk_22 = 0;
+        win->unk_26 = 0;
+    }
+    func_80057DEC( win, D_800DC8D8, 2 );
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005A164);
+#endif
 
 /*
 ================
@@ -37,9 +111,57 @@ void func_8005AF50( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
     D_800C8948[msg]( win, arg2, arg3, D_800DC8D8, D_800C8938, 2, 2 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005AFAC);
+#ifdef NON_MATCHING
+/*
+================
+func_8005AFAC
 
+Returns 0 if entry id is currently unavailable, else 1
+================
+*/
+s32 func_8005AFAC( s32 id )
+{
+    s32 ok;
+
+    ok = 1;
+    switch ( id ) {
+    case 0x14:
+        if ( D_800D2FB4 == 0 ) {
+            ok = 0;
+        }
+        break;
+    case 0xF2:
+        if ( !( D_800D2FB4 & 1 ) || D_801341E8->unk_12 != 0 ) {
+            ok = 0;
+        }
+        break;
+    }
+    return ok;
+}
+#else
+INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005AFAC);
+#endif
+
+#ifdef NON_MATCHING
+/*
+================
+func_8005B028
+
+Window handler 1 (open)
+================
+*/
+void func_8005B028( unkWindow_t *win )
+{
+    win->unk_20 = 100;
+    win->unk_22 = D_800D2C58->unk_A;
+    win->unk_24 = D_800D2C58->unk_C;
+    func_80057DEC( win, D_800D29E0, 0 );
+    func_80045B58( win );
+    D_800D2F88 = D_800D2E80 = ( win->unk_0.unk_8.h - 16 ) / 12 * 2;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005B028);
+#endif
 
 /*
 ================
@@ -55,7 +177,35 @@ void func_8005B0B8( unkWindow_t *win )
 
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005B0E0);
 
+#ifdef NON_MATCHING
+/*
+================
+func_8005B55C
+
+Returns value, halved when entry index of D_8010E6C0 is unavailable
+================
+*/
+s32 func_8005B55C( s32 index, s32 value )
+{
+    s32 id;
+
+    id = D_8010E6C0[index];
+    if ( D_800D2C50 & 0x40000000 ) {
+        if ( func_8007E640() == 0 || func_800950E4( id ) == 0 ) {
+            value /= 2;
+            return value;
+        }
+    } else {
+        if ( func_80047048( id ) == 0 || func_8005AFAC( id ) == 0 ) {
+            value /= 2;
+            return value;
+        }
+    }
+    return value;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005B55C);
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005B5F8);
 
@@ -130,14 +280,122 @@ void func_8005BF18( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005BF18);
 #endif
 
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005BF74);
+#ifdef NON_MATCHING
+/*
+================
+func_8005BF74
 
-void func_8005C054(void) {
+Returns 0 if entry id is currently unavailable, else 1
+================
+*/
+s32 func_8005BF74( s32 id )
+{
+    s32 ok;
+
+    ok = 1;
+    switch ( id ) {
+    case 0x0E:
+        if ( D_8012D130->unk_10 == 0 ) {
+            ok = 0;
+        }
+        if ( func_80058A08() == 0 ) {
+            ok = 0;
+        }
+        if ( D_801341E8->unk_60 != 0 ) {
+            ok = 0;
+        }
+        break;
+    case 0x23:
+        if ( D_801341E8->unk_12 != 0 ) {
+            ok = 0;
+        }
+        break;
+    case 0x2F:
+        if ( D_800D2FB4 == 0 || D_801341E8->unk_12 != 0 ) {
+            ok = 0;
+        }
+        break;
+    }
+    return ok;
+}
+#else
+INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005BF74);
+#endif
+
+/*
+================
+func_8005C054
+
+Empty in retail; func_8005C130 calls it with a character id and a row
+================
+*/
+void func_8005C054( s32 id, s32 arg1 )
+{
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005C05C);
+#ifdef NON_MATCHING
+/*
+================
+func_8005C05C
+================
+*/
+s32 func_8005C05C( unkWindow_t *win )
+{
+    s32 pos;
 
+    if ( D_800D2C50 & 0x40000000 ) {
+        if ( win->unk_20 == 200 ) {
+            pos = win->unk_24;
+        } else {
+            pos = win->unk_26;
+        }
+        if ( pos < win->unk_22 || pos >= win->unk_22 + D_800D2E94 ) {
+            win->unk_22 = pos & ~1;
+        }
+        if ( win->unk_1C & 0x8000 ) {
+            return 0;
+        }
+        return D_80134BD8[D_800D2C58->unk_2];
+    }
+    return D_80133DE0[D_800D2C58->unk_2];
+}
+#else
+INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005C05C);
+#endif
+
+#ifdef NON_MATCHING
+/*
+================
+func_8005C130
+
+Window handler 1 (open)
+================
+*/
+void func_8005C130( unkWindow_t *win )
+{
+    s32 scale;
+    s16 mode;
+
+    if ( func_8005C05C( win ) != 0 ) {
+        scale = 2;
+    } else {
+        scale = 1;
+    }
+    mode = 200;
+    if ( win->unk_1C & 0x8000 ) {
+        mode = 201;
+    }
+    win->unk_20 = mode;
+    win->unk_22 = D_800D2C58->unk_14[D_80133DE0[D_800D2C58->unk_2]];
+    win->unk_24 = win->unk_26 = D_800D2C58->unk_1A[D_80133DE0[D_800D2C58->unk_2]];
+    func_80057DEC( win, D_800DC908, 2 );
+    func_80045954( win, D_800D2C58->unk_2 );
+    D_800D2F88 = D_800D2E94 = ( win->unk_0.unk_8.h - 48 ) / 12 * scale;
+    func_8005C054( D_80133DE0[D_800D2C58->unk_2], win->unk_24 );
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005C130);
+#endif
 
 /*
 ================
@@ -198,7 +456,24 @@ void func_8005D630( unkWindow_t *win )
 
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005D658);
 
+#ifdef NON_MATCHING
+/*
+================
+func_8005D9F4
+
+Halves value when the current character has flag 0x10 set
+================
+*/
+s32 func_8005D9F4( unkWindow_t *win, s32 value )
+{
+    if ( D_80133DEC[D_80133DE0[D_800D2C58->unk_2]].unk_1 & 0x10 ) {
+        value /= 2;
+    }
+    return value;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005D9F4);
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005DA60);
 
@@ -214,7 +489,25 @@ void func_8005DDB0( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
     D_800C89C8[msg]( win, arg2, arg3, D_800DC938, D_800C89B8, 2, 2 );
 }
 
+#ifdef NON_MATCHING
+/*
+================
+func_8005DE0C
+
+Window handler 1 (open)
+================
+*/
+void func_8005DE0C( unkWindow_t *win )
+{
+    win->unk_24 = 0;
+    win->unk_22 = 0;
+    func_80057DEC( win, D_800DC968, 2 );
+    func_80045BC0( win, D_80133DE0[D_800D2C58->unk_2], D_800D2C58->unk_6 );
+    D_800D2F88 = 14;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005DE0C);
+#endif
 
 /*
 ================
@@ -244,7 +537,23 @@ void func_8005EDE4( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
     D_800C89F0[msg]( win, arg2, arg3, D_800DC968, D_800C89E0, 2, 2 );
 }
 
+#ifdef NON_MATCHING
+/*
+================
+func_8005EE40
+
+Window handler 1 (open)
+================
+*/
+void func_8005EE40( unkWindow_t *win )
+{
+    win->unk_20 = 500;
+    func_80057DEC( win, D_800DC998, 4 );
+    func_800458D0( D_800D2C58->unk_2 );
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005EE40);
+#endif
 
 /*
 ================
@@ -274,7 +583,25 @@ void func_8005FA18( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
     D_800C8AA0[msg]( win, arg2, arg3, D_800DC998, D_800C8A08, 4, 2 );
 }
 
+#ifdef NON_MATCHING
+/*
+================
+func_8005FA78
+
+Window handler 1 (open)
+================
+*/
+void func_8005FA78( unkWindow_t *win )
+{
+    win->unk_20 = 400;
+    win->unk_22 = 0;
+    win->unk_24 = D_80133DEC[D_80133DE0[D_800D2C58->unk_2]].unk_2E;
+    func_80057DEC( win, D_800D29E0, 0 );
+    func_800458BC( D_800D2C58->unk_2 );
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005FA78);
+#endif
 
 /*
 ================
@@ -312,7 +639,32 @@ void func_80060060( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_80060060);
 #endif
 
+#ifdef NON_MATCHING
+/*
+================
+func_800600BC
+
+Window handler 1 (open)
+================
+*/
+void func_800600BC( unkWindow_t *win )
+{
+    s16 rows;
+
+    win->unk_20 = 600;
+    win->unk_24 = 0;
+    win->unk_22 = 0;
+    func_80057DEC( win, D_800D29E0, 0 );
+    rows = 9;
+    if ( D_800D2C4E & 0x22 ) {
+        rows = 10;
+    }
+    D_800D2E28 = rows;
+    win->unk_0.unk_8.h = ( rows + 1 ) * 16;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_800600BC);
+#endif
 
 /*
 ================
