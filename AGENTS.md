@@ -244,6 +244,17 @@ Alleen de succesregel van de byte gate telt. Een functie is pas matched als de g
 - **`volatile` op `D_800D300C` (besluit orchestrator, 2026-11-25):** geaccepteerd als origineel. Retail laadt de
   global twee keer in één argumentenlijst (`func_80058A98`) zonder store ertussen. GCC 2.7.2 voegt twee gewone
   loads samen, en er is geen alternatieve bron gevonden. Kan de gebruiker terugdraaien naar `MATCH-PENDING`.
+- **Impliciete `int` (K&R):** functies zonder `return` waarvan retail `$v0` bij de exit levend houdt, waren
+  waarschijnlijk definities zonder returntype. Die schrijf je als `s32` met een R36-label: "valt van het eind
+  af, zoals retail".
+  - **Waar het bekend is:** de state-handlers van `62670`.
+  - **Waar de bron nog open is:** `func_8005DA60` en `func_8005C130` (48D0C) sluiten alleen met een niet-void
+    returntype. Bij C130 moet het een callee zijn (`func_8005C054`, `func_80045954` of `func_80057DEC`), maar
+    welke is onbewezen.
+- **Ongebruikt stackobject van 8 bytes:** `func_8005FE24`, `func_800602F8` en `func_8005DA60` (alle drie in 48D0C)
+  matchen alleen met een ongebruikte `RECT` (8 bytes). Ze zijn `MATCH-PENDING`. Mogelijke echte oorzaak: een
+  `RECT`-local die alleen in een debugbuild gebruikt werd. Dat is genuine volgens R17, maar onbewezen; het is een
+  besluit voor de gebruiker.
 - **Lege functies** die splat als `void f(void) {}` schrijft, tellen mee als matched. Hun prototype (de
   parameters) is nog niet bewezen.
 

@@ -1,6 +1,6 @@
 module main (extracted/WILDARMS.EXE)
-  matched under the rules    202 / 1648  functions ( 12.3%)      56720 / 586432   bytes (  9.7%)
-  bytes matched              203 / 1648  functions ( 12.3%)      57284 / 586432   bytes (  9.8%)
+  matched under the rules    203 / 1648  functions ( 12.3%)      57104 / 586432   bytes (  9.7%)
+  bytes matched              205 / 1648  functions ( 12.4%)      58240 / 586432   bytes (  9.9%)
  unit src/main/10770.c
   matched under the rules      0 / 19    functions (  0.0%)          0 / 5560     bytes (  0.0%)
   bytes matched                0 / 19    functions (  0.0%)          0 / 5560     bytes (  0.0%)
@@ -32,8 +32,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     12 / 13    functions ( 92.3%)       5540 / 6748     bytes ( 82.1%)
   bytes matched               12 / 13    functions ( 92.3%)       5540 / 6748     bytes ( 82.1%)
  unit src/main/48D0C.c
-  matched under the rules     42 / 54    functions ( 77.8%)       9288 / 27740    bytes ( 33.5%)
-  bytes matched               43 / 54    functions ( 79.6%)       9852 / 27740    bytes ( 35.5%)
+  matched under the rules     43 / 54    functions ( 79.6%)       9672 / 27740    bytes ( 34.9%)
+  bytes matched               45 / 54    functions ( 83.3%)      10808 / 27740    bytes ( 39.0%)
  unit src/main/4F968.c
   matched under the rules      7 / 9     functions ( 77.8%)       1912 / 7316     bytes ( 26.1%)
   bytes matched                7 / 9     functions ( 77.8%)       1912 / 7316     bytes ( 26.1%)
@@ -103,8 +103,9 @@ module main (extracted/WILDARMS.EXE)
  unit src/main/9EC7C.c
   matched under the rules      0 / 12    functions (  0.0%)          0 / 3512     bytes (  0.0%)
   bytes matched                0 / 12    functions (  0.0%)          0 / 3512     bytes (  0.0%)
- MATCH-PENDING (bytes match, a [match] rule fails): 1
-   func_800602F8                src/main/48D0C.c:1898: R17 local 'rect' is never used
+ MATCH-PENDING (bytes match, a [match] rule fails): 2
+   func_8005FE24                src/main/48D0C.c:1742: R17 local 'rect' is never used
+   func_800602F8                src/main/48D0C.c:1905: R17 local 'rect' is never used
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.txt; excluded from both numbers): 507
    __main                       0x800B0654  0x8 bytes
