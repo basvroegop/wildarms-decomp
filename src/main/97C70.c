@@ -717,6 +717,156 @@ void func_800AD978( void )
 #endif
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800ADA68);
+#ifdef NON_MATCHING
+// EXTERN-RULE: exact under the retail addressing rule (see the main.h note)
+/*
+================
+func_800ADA68
+================
+*/
+void func_800ADA68( s32 pad )
+{
+    s32 moved;
+
+    switch ( D_800D2B58 ) {
+    case 1:
+        if ( pad & 0x4000 ) {
+            if ( --D_800D2B78 < 0 ) {
+                D_800D2B78 = 0;
+            } else {
+                func_800641E0( 0 );
+            }
+        }
+        if ( pad & 0x8000 ) {
+            if ( ++D_800D2B78 >= 2 ) {
+                D_800D2B78 = 1;
+            } else {
+                func_800641E0( 0 );
+            }
+        }
+        if ( pad & 0x200000 ) {
+            func_800641E0( 1 );
+            D_800D2B74 = 0;
+            D_800D2B76 = 0;
+            func_800AD978();
+            D_800D2B58++;
+        }
+        if ( pad & 0x80000 ) {
+            func_800641E0( 2 );
+            D_800D2B58 = 0;
+            D_800D2B60 = 90;
+            func_800A9D50( 10 );
+        }
+        break;
+
+    case 2:
+        if ( --D_800D2B60 < -1 ) {
+            D_800D2B60 = -1;
+        }
+        if ( D_800D2B60 == 0 ) {
+            func_800AD978();
+        }
+        moved = 0;
+        if ( pad & 0x4000 ) {
+            if ( --D_800D2B74 < 0 ) {
+                D_800D2B74 = 0;
+            } else {
+                func_800641E0( 0 );
+                moved = 1;
+            }
+        }
+        if ( pad & 0x8000 ) {
+            if ( ++D_800D2B74 >= 4 ) {
+                D_800D2B74 = 3;
+            } else {
+                func_800641E0( 0 );
+                moved = 1;
+            }
+        }
+        if ( pad & 0x10000 ) {
+            if ( --D_800D2B76 < 0 ) {
+                D_800D2B76 = 0;
+            } else {
+                func_800641E0( 0 );
+                moved = 1;
+            }
+        }
+        if ( pad & 0x20000 ) {
+            if ( ++D_800D2B76 >= 4 ) {
+                D_800D2B76 = 3;
+            } else {
+                func_800641E0( 0 );
+                moved = 1;
+            }
+        }
+        if ( moved == 1 ) {
+            func_800AD978();
+            D_800D2B60 = -1;
+        }
+        if ( pad & 0x200000 ) {
+            if ( func_800AC994( D_80019938[D_800D2B7C][D_800D2B78][D_800D2B74][D_800D2B76] ) ) {
+                func_800641E0( 3 );
+                D_800D2B60 = 90;
+                func_800A9D50( 11 );
+            } else {
+                func_800641E0( 1 );
+                D_800D2B58 = 3;
+                func_800A9D50( 16 );
+            }
+        }
+        if ( pad & 0x80000 ) {
+            func_800641E0( 2 );
+            D_800D2B58--;
+            func_800A9D50( 9 );
+        }
+        break;
+
+    case 3:
+        if ( D_8012CC18.unk_9E == 1 || D_8012CC18.unk_9E == 4 ) {
+            func_800641E0( 24 );
+            D_800D2B58 = 4;
+            D_800D297C.x = 24;
+            D_800D297C.y = 96;
+            D_800D297C.w = 48;
+            D_800D297C.h = 48;
+            func_8005530C( &D_800DD554, &D_800D297C, 0 );
+            D_800D2B70 = 0;
+        }
+        break;
+
+    case 4:
+        if ( D_800DD554.unk_0 == 3 ) {
+            if ( ( pad & 0x4000 ) && D_800D2B70 == 1 ) {
+                func_800641E0( 0 );
+                D_800D2B70 = 0;
+            }
+            if ( ( pad & 0x8000 ) && D_800D2B70 == 0 ) {
+                func_800641E0( 0 );
+                D_800D2B70 = 1;
+            }
+            if ( pad & 0x200000 ) {
+                func_800641E0( 1 );
+                func_8005537C( &D_800DD554 );
+            }
+            if ( pad & 0x80000 ) {
+                func_800641E0( 2 );
+                D_800D2B70 = 1;
+                func_8005537C( &D_800DD554 );
+            }
+        }
+        if ( func_80055398( &D_800DD554 ) ) {
+            if ( D_800D2B70 == 1 ) {
+                D_800D2B58 = 2;
+                func_800AD978();
+            } else {
+                D_800D2B58 = 5;
+                D_8010DFB8.unk_0[1].n = D_80019938[D_800D2B7C][D_800D2B78][D_800D2B74][D_800D2B76];
+            }
+        }
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800ADF9C);
 #ifdef NON_MATCHING
