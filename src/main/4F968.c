@@ -3,11 +3,10 @@
 #include "common.h"
 #include "main/main.h"
 
-/* This unit's small data, which it reaches through $gp. Their initial values still sit in the asm
-   .sdata subsegment; until that is converted these stay tentative definitions. */
-s32 D_800D270C;
-s32 D_800D2710;
-s32 D_800D2714;
+// This unit's small data, which it reaches through $gp (AGENTS.md section 2, $gp-model)
+s32 D_800D270C;     // interim: initial value stays in the asm .sdata until data conversion
+s32 D_800D2710;     // interim: initial value stays in the asm .sdata until data conversion
+s32 D_800D2714;     // interim: initial value stays in the asm .sdata until data conversion
 
 /*
 ================
@@ -245,7 +244,8 @@ of D_800C8AE8.
 */
 void func_800620B0( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
 {
-    // the rect list is empty (count 0); it has no symbol of its own until 4F968's .data is in C
+    // interim: the empty rect list (count 0) has no symbol of its own; it stays in the asm .data,
+    // reached as the address of D_800C8AE8, until data conversion
     D_800C8AFC[msg]( win, arg2, arg3, D_800D29E0, (RECT *)D_800C8AE8, 0, 2 );
 }
 

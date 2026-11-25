@@ -3,16 +3,15 @@
 #include "common.h"
 #include "main/main.h"
 
-/* This unit's small data, which it reaches through $gp. The rects' initial values still sit in the
-   asm .sdata subsegment; until that is converted they stay tentative definitions, like the .sbss
-   variables below them. */
-RECT D_800D2954;
-RECT D_800D295C;
-RECT D_800D2964;
-RECT D_800D296C;
-RECT D_800D2974;
-RECT D_800D297C;
-RECT D_800D29AC;
+// This unit's small data, which it reaches through $gp (AGENTS.md section 2, $gp-model). The
+// rects are interim tentative definitions; the .sbss variables below them are real commons.
+RECT D_800D2954;    // interim: initial value stays in the asm .sdata until data conversion
+RECT D_800D295C;    // interim: initial value stays in the asm .sdata until data conversion
+RECT D_800D2964;    // interim: initial value stays in the asm .sdata until data conversion
+RECT D_800D296C;    // interim: initial value stays in the asm .sdata until data conversion
+RECT D_800D2974;    // interim: initial value stays in the asm .sdata until data conversion
+RECT D_800D297C;    // interim: initial value stays in the asm .sdata until data conversion
+RECT D_800D29AC;    // interim: initial value stays in the asm .sdata until data conversion
 
 s16 D_800D2B50[3];
 s16 D_800D2B58;
