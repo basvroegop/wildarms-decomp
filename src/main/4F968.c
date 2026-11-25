@@ -15,8 +15,8 @@ s32 D_800D270C = 2;     // menu row count
 s32 D_800D2710 = 2;     // visible rows
 s32 D_800D2714 = 2;
 
-// interim: "" is a string literal of func_8006062C and func_80060B94, which are still asm; it
-// becomes the literal again once they are C
+// interim: "" is a string literal of func_8006062C and of func_80060B94, which is still asm; it
+// becomes the literal again once func_80060B94 is C
 char D_800D2718[] = "";
 
 // Window message handlers, run by func_800620B0
