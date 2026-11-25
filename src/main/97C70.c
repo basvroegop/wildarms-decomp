@@ -25,6 +25,96 @@ void func_800A8890( void )
 #endif
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A8950);
+#ifdef NON_MATCHING
+// EXTERN-RULE: exact under the retail addressing rule (see the main.h note)
+/*
+================
+func_800A8950
+
+Sums the nine values of rec, without and with entry idx in slot part, into D_801064C0, and keeps
+both rows for slot.
+================
+*/
+void func_800A8950( UnkStruct_800A8950 *rec, s32 slot, s32 idx, s32 part )
+{
+    s32 i;
+    s32 j;
+    s32 k;
+
+    for ( i = 0; i < 9; i++ ) {
+        D_801064C0[0][i] = D_801064C0[1][i] = 0;
+    }
+
+    for ( j = 0; j < 5; j++ ) {
+        for ( i = 0; i < 9; i++ ) {
+            if ( rec->unk_24[j] >= 0 ) {
+                D_801064C0[0][i] += func_800461DC( rec, i, rec->unk_24[j] );
+            }
+            if ( part == j ) {
+                if ( D_80104E00[idx] ) {
+                    D_801064C0[1][i] += func_800461DC( rec, i, D_8010E6C0[idx] );
+                }
+            } else if ( rec->unk_24[j] >= 0 ) {
+                D_801064C0[1][i] += func_800461DC( rec, i, rec->unk_24[j] );
+            }
+        }
+    }
+
+    for ( i = 0; i < 9; i++ ) {
+        for ( k = 0; k < 2; k++ ) {
+            switch ( i ) {
+            case 4:
+                D_801064C0[k][i] += D_801064C0[k][0];
+                break;
+            case 5:
+                D_801064C0[k][i] += D_801064C0[k][1] / 2;
+                break;
+            case 6:
+                D_801064C0[k][i] += D_801064C0[k][2] / 2;
+                break;
+            case 7:
+                D_801064C0[k][i] += D_801064C0[k][3] / 10;
+                break;
+            default:
+                D_801064C0[k][i] += rec->unk_C[i];
+                break;
+            }
+            switch ( i ) {
+            case 8:
+                if ( D_801064C0[k][i] < 0 ) {
+                    D_801064C0[k][i] = 0;
+                }
+                if ( D_801064C0[k][i] >= 5 ) {
+                    D_801064C0[k][i] = 4;
+                }
+                break;
+            case 7:
+                if ( D_801064C0[k][i] < 0 ) {
+                    D_801064C0[k][i] = 0;
+                }
+                if ( D_801064C0[k][i] >= 100 ) {
+                    D_801064C0[k][i] = 99;
+                }
+                break;
+            default:
+                if ( D_801064C0[k][i] >= 1000 ) {
+                    D_801064C0[k][i] = 999;
+                }
+                break;
+            }
+        }
+    }
+
+    for ( i = 0; i < 8; i++ ) {
+        D_800DD56C[slot].unk_0[i] = D_801064C0[0][i];
+        if ( D_800D2B50[slot] <= 1000 ) {
+            D_800DD56C[slot].unk_10[i] = D_801064C0[1][i];
+        } else {
+            D_800DD56C[slot].unk_10[i] = D_801064C0[0][i];
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A8D44);
 

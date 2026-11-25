@@ -509,6 +509,19 @@ extern u16  D_80019760[][8];
 
 void func_8005530C( UnkStruct_8005537C *w, UnkStruct_80057D28 *rect, s32 arg2 );   // shared: 41554
 
+/* Record passed to func_800A8950: nine s16 values from 0x0C, five s16 slots from 0x24 (-1 empty). */
+typedef struct {
+    u8  unk_0[0xC];
+    s16 unk_C[9];
+    u8  unk_1E[6];
+    s16 unk_24[5];
+} UnkStruct_800A8950;
+
+/* Two rows of the nine values func_800A8950 sums (row 1: with the candidate in place). */
+extern s16  D_801064C0[2][9];
+
+s32  func_800461DC( UnkStruct_800A8950 *rec, s32 i, s32 id );     // shared: 33EE8
+
 /* 97C70 .sdata */
 extern UnkStruct_80057D28 D_800D2954;
 extern UnkStruct_80057D28 D_800D295C;
@@ -534,6 +547,8 @@ extern s16  D_800D2B76;
 extern s16  D_800D2B78;
 extern s32  D_800D2B7C;
 
+extern s16  D_800D2B50[3];
+
 /* 97C70 .bss */
 extern UnkStruct_8006062C D_800DD4C8;
 extern UnkStruct_8005537C D_800DD4F4;
@@ -542,7 +557,15 @@ extern UnkStruct_8005537C D_800DD524;
 extern UnkStruct_8005537C D_800DD53C;
 extern UnkStruct_8005537C D_800DD554;
 
+typedef struct {
+    s16 unk_0[8];
+    s16 unk_10[8];
+} UnkStruct_800DD56C;
+
+extern UnkStruct_800DD56C D_800DD56C[3];
+
 void func_800A8890( void );
+void func_800A8950( UnkStruct_800A8950 *rec, s32 slot, s32 idx, s32 part );
 void func_800A9D50( s16 i );
 void func_800A9D98( void );
 void func_800A9E4C( void );
