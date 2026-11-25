@@ -163,8 +163,19 @@ extern s32              D_800D2558;         // shared: text colour
 extern s16              D_800D2C88;         // shared
 extern unkMenuEntry_t   *D_80017D70[];      // shared: in the unowned table rodata
 extern char             *D_80017EF4[];      // shared: in the unowned table rodata
+extern char             *D_80017C7C[];      // shared: in the unowned table rodata
+extern unkMenuEntry_t   *D_80017BEC[];      // shared: in the unowned table rodata
+extern char             *D_800179EC[][6];   // shared: in the unowned table rodata; six texts per character
+extern u8               D_800D2C86;         // shared
+
+extern s16              D_800D2D5A;         // shared
+extern s32              D_8010DFB8;         // shared
+extern s32              D_80017BC4[];       // shared: in the unowned table rodata; per character
+extern char             *D_80017ACC[][6];   // shared: in the unowned table rodata; six per character
 
 // shared: defined in other units (signatures from the call sites)
+s16  func_800584A8( s32 slot, s32 count );
+s16  func_800584E0( s32 slot, s32 count );
 void func_80045D3C( void );
 void func_80045DC8( void );
 void func_80045E74( void );

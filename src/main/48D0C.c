@@ -753,9 +753,125 @@ void func_8005FB08( unkWindow_t *win )
     func_80057E68( win, D_800D29E0, 0 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005FB30);
+#ifdef NON_MATCHING
+/*
+================
+func_8005FB30
 
+Window handler 3 (update): picks one of the six D_80017ACC entries for the current character;
+left/right step through the party
+================
+*/
+s32 func_8005FB30( unkWindow_t *win )
+{
+    s32 refresh;
+    s32 cursor;
+    s32 changed;
+    s32 result;
+    s32 prev;
+    unkCharacter_t *ch;
+
+    refresh = 0;
+    cursor = -1;
+    changed = 0;
+    result = 0;
+    prev = win->unk_24;
+    switch ( func_80057FF0( win, D_800D2D5A, 6, 1, 0 ) ) {
+    case -1:
+        cursor = win->unk_24;
+        if ( prev != cursor || func_80057238() != 0 ) {
+            changed = 1;
+        }
+        break;
+    case 1:
+        ch = &D_80133DEC[D_80133DE0[D_800D2C58->unk_2]];
+        if ( ( ch->unk_1 & 0x10 ) || ( D_800D2C86 != 0 && win->unk_24 != 0 ) ) {
+            D_800D2C88 = 3;
+        } else {
+            D_800D2C88 = 1;
+            ch->unk_2E = win->unk_24;
+        }
+        break;
+    case 2:
+        result = 0x20000;
+        break;
+    case 4:
+        refresh = 1;
+        break;
+    case 5:
+        D_800D2C58->unk_2 = func_800584A8( D_800D2C58->unk_2, D_800D2E68 );
+        refresh = 1;
+        win->unk_24 = D_80133DEC[D_80133DE0[D_800D2C58->unk_2]].unk_2E;
+        break;
+    case 6:
+        D_800D2C58->unk_2 = func_800584E0( D_800D2C58->unk_2, D_800D2E68 );
+        refresh = 1;
+        win->unk_24 = D_80133DEC[D_80133DE0[D_800D2C58->unk_2]].unk_2E;
+        break;
+    }
+    if ( refresh ) {
+        func_800458BC( D_800D2C58->unk_2 );
+    }
+    if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
+        D_8010DFB8 = D_80017BC4[D_80133DE0[D_800D2C58->unk_2]];
+        func_8005715C( D_80017ACC[D_80133DE0[D_800D2C58->unk_2]][win->unk_24], changed, 24, 190, 272,
+                       32, 8 );
+    } else {
+        func_80057208();
+    }
+    return result;
+}
+#else
+INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005FB30);
+#endif
+
+#ifdef NON_MATCHING
+/*
+================
+func_8005FE24
+
+Window handler 4 (draw): the six D_800179EC texts of the current character and the cursor
+================
+*/
+void func_8005FE24( unkWindow_t *win, s32 arg1 )
+{
+    s32 id;
+    unkCharacter_t *ch;
+    s16 shade;
+    s32 i;
+    s32 y;
+    s32 colour;
+
+    id = D_80133DE0[D_800D2C58->unk_2];
+    ch = &D_80133DEC[id];
+    if ( win->unk_0.unk_0 == 3 ) {
+        func_80057ADC( arg1, win );
+        shade = win->unk_0.unk_6;
+        win->unk_0.unk_6 = func_8005D9F4( win, shade );
+        func_80057310( 10, ( ch->unk_2E * 16 ) | 10, 12, 12, 0, 180, 32, 0x1F3 );
+        for ( i = 0, y = 10; i < 6; i++, y += 16 ) {
+            func_80057310( 10, y, 12, 12, 12, 180, 48, 0x1F3 );
+        }
+        func_80057424( 0x340, 0x100 );
+        D_800D2554 = -8;
+        for ( i = 0, y = 11; i < 6; i++, y += 16 ) {
+            if ( i != 0 && D_800D2C86 != 0 ) {
+                colour = 6;
+            } else {
+                colour = D_800D2558;
+            }
+            func_80057704( 22, y, colour, 0, D_800179EC[id][i] );
+        }
+        func_80057424( 0x3C0, 0x100 );
+        win->unk_0.unk_6 = shade;
+        if ( win->unk_20 == 400 ) {
+            func_800574CC( 8, ( ( win->unk_24 - win->unk_22 ) * 16 ) | 10, 80, 12, 2 );
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005FE24);
+#endif
 
 #ifdef NON_MATCHING
 /*
@@ -816,9 +932,116 @@ void func_8006012C( unkWindow_t *win )
     func_80057E68( win, D_800D29E0, 0 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_80060154);
+#ifdef NON_MATCHING
+/*
+================
+func_80060154
 
+Window handler 3 (update): runs the cursor over D_800D2E28 rows and shows the help line of the
+entry under it
+================
+*/
+s32 func_80060154( unkWindow_t *win )
+{
+    s32 cursor;
+    s32 changed;
+    s32 result;
+    s32 prev;
+
+    cursor = -1;
+    changed = 0;
+    result = 0;
+    prev = win->unk_24;
+    switch ( func_80057FF0( win, D_800D2E28, D_800D2E28, 1, 0 ) ) {
+    case -1:
+        cursor = win->unk_24;
+        if ( prev != cursor || func_80057238() != 0 ) {
+            changed = 1;
+        }
+        break;
+    case 1:
+        if ( win->unk_24 == 0 || win->unk_24 == 6 || win->unk_24 == 7 ) {
+            D_800D2C88 = 1;
+            result = 0x80000;
+        } else if ( win->unk_24 == 8 ) {
+            if ( func_80050E4C( 0x1FC ) != 0 ) {
+                D_800D2C88 = 3;
+            } else {
+                D_800D2C88 = 1;
+                result = 0x680000;
+            }
+        } else {
+            result = ( win->unk_24 << 24 ) | 0x4000C;
+        }
+        break;
+    case 2:
+        result = 0x20000;
+        break;
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        break;
+    }
+    if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
+        func_8005715C( D_80017C7C[cursor], changed, 24, 190, 272, 32, 8 );
+    } else {
+        func_80057208();
+    }
+    return result;
+}
+#else
+INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_80060154);
+#endif
+
+#ifdef NON_MATCHING
+/*
+================
+func_800602F8
+
+Window handler 4 (draw): the D_800D2E28 entries of D_80017BEC with their icons, and the cursor;
+entry 8 is dimmed while flag 0x1FC is set
+================
+*/
+void func_800602F8( unkWindow_t *win, s32 arg1 )
+{
+    unkPanel_t *panel;
+    s32 i;
+    s32 y;
+    s16 shade;
+    s32 colour;
+
+    panel = &win->unk_0;
+    if ( win->unk_0.unk_0 == 3 ) {
+        func_80057ADC( arg1, win );
+        shade = win->unk_0.unk_6;
+        for ( i = 0, y = 10; i < D_800D2E28; i++, y += 16 ) {
+            panel->unk_6 = ( i == 8 && func_80050E4C( 0x1FC ) != 0 ) ? shade / 2 : shade;
+            func_80057310( 10, y, 12, 12, D_80017BEC[i]->unk_0 * 12, D_80017BEC[i]->unk_1 * 12,
+                           D_80017BEC[i]->unk_2 * 16, 0x1F3 );
+        }
+        func_80057424( 0x340, 0x100 );
+        panel->unk_6 = shade;
+        D_800D2554 = -7;
+        for ( i = 0, y = 11; i < D_800D2E28; i++, y += 16 ) {
+            if ( i == 8 && func_80050E4C( 0x1FC ) != 0 ) {
+                colour = 6;
+            } else {
+                colour = D_800D2558;
+            }
+            func_80057704( 22, y, colour, 0, D_80017BEC[i]->unk_3 );
+        }
+        func_80057424( 0x3C0, 0x100 );
+        if ( win->unk_1C & 0x40000000 ) {
+            func_800574CC( 8, ( ( win->unk_24 - win->unk_22 ) * 16 ) | 10, 96, 13, 2 );
+        } else {
+            func_800574CC( 8, ( ( win->unk_24 - win->unk_22 ) * 16 ) | 10, 96, 13, 1 );
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_800602F8);
+#endif
 
 #ifdef NON_MATCHING
 /*
