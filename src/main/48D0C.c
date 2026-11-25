@@ -3,19 +3,13 @@
 #include "common.h"
 #include "main/main.h"
 
-#ifdef NON_MATCHING
-// The $gp model of the original assembler (aspsx): retail addresses these commons $gp-relative
-// in this unit and every other small global absolute, so the unit defines them (tentative
-// definitions). See the 48D0C lane report; the build assembles C with GNU as -G8, which
-// $gp-addresses every small extern instead.
+// Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
 s16 D_800D2E28;
 s16 D_800D2E68;
 s32 D_800D2F4C;
 s32 D_800D2E80;
 s32 D_800D2E94;
-#endif
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005992C
@@ -51,13 +45,9 @@ s32 func_8005992C( void )
     }
     return leader;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005992C);
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_80059A3C);
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005A164
@@ -80,9 +70,6 @@ void func_8005A164( unkWindow_t *win )
     }
     func_80057DEC( win, D_800DC8D8, 2 );
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005A164);
-#endif
 
 /*
 ================
@@ -96,7 +83,6 @@ void func_8005A1E0( unkWindow_t *win )
     func_80057E68( win, D_800DC8D8, 2 );
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005A208
@@ -169,9 +155,6 @@ s32 func_8005A208( unkWindow_t *win )
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005A208);
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005A3EC);
 
@@ -187,7 +170,6 @@ void func_8005AF50( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
     D_800C8948[msg]( win, arg2, arg3, D_800DC8D8, D_800C8938, 2, 2 );
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005AFAC
@@ -214,11 +196,7 @@ s32 func_8005AFAC( s32 id )
     }
     return ok;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005AFAC);
-#endif
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005B028
@@ -235,9 +213,6 @@ void func_8005B028( unkWindow_t *win )
     func_80045B58( win );
     D_800D2F88 = D_800D2E80 = ( win->unk_0.unk_8.h - 16 ) / 12 * 2;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005B028);
-#endif
 
 /*
 ================
@@ -251,7 +226,6 @@ void func_8005B0B8( unkWindow_t *win )
     func_80057E68( win, D_800D29E0, 0 );
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005B0E0
@@ -393,11 +367,7 @@ s32 func_8005B0E0( unkWindow_t *win )
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005B0E0);
-#endif
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005B55C
@@ -423,9 +393,6 @@ s32 func_8005B55C( s32 index, s32 value )
     }
     return value;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005B55C);
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005B5F8);
 
@@ -443,9 +410,9 @@ void func_8005BB6C( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
     D_800C8960[msg]( win, arg2, arg3, D_800D29E0, (RECT *)D_800C8960, 0, 2 );
 }
 #else
-// Not matched: retail loads the rect argument through its own symbol at the handler
-// table's address (an empty RECT list emitted just before the table). The cast reuses the
-// table address and lets GCC fold both loads. Needs that data symbol (data conversion).
+// Not matched (referent: retail loads the rect argument through its own symbol at the handler table's
+// address (an empty RECT list just before the table); the cast lets GCC fold both loads.
+// Needs that data symbol (data conversion)).
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005BB6C);
 #endif
 
@@ -527,10 +494,10 @@ s32 func_8005BC28( unkWindow_t *win )
     return result;
 }
 #else
+// Not matched (register: result and prev swap s2/s3; everything else is exact).
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005BC28);
 #endif
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005BDA8
@@ -557,9 +524,6 @@ void func_8005BDA8( unkWindow_t *win, s32 arg1 )
         func_800574CC( 8, win->unk_24 * 20 + 16, 90, 12, 2 );
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005BDA8);
-#endif
 
 #ifdef NON_MATCHING
 /*
@@ -575,13 +539,12 @@ void func_8005BF18( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
     D_800C8978[msg]( win, arg2, arg3, D_800D29E0, (RECT *)D_800C8978, 0, 2 );
 }
 #else
-// Not matched: retail loads the rect argument through its own symbol at the handler
-// table's address (an empty RECT list emitted just before the table). The cast reuses the
-// table address and lets GCC fold both loads. Needs that data symbol (data conversion).
+// Not matched (referent: retail loads the rect argument through its own symbol at the handler table's
+// address (an empty RECT list just before the table); the cast lets GCC fold both loads.
+// Needs that data symbol (data conversion)).
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005BF18);
 #endif
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005BF74
@@ -619,9 +582,6 @@ s32 func_8005BF74( s32 id )
     }
     return ok;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005BF74);
-#endif
 
 /*
 ================
@@ -634,7 +594,6 @@ void func_8005C054( s32 id, s32 arg1 )
 {
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005C05C
@@ -660,9 +619,6 @@ s32 func_8005C05C( unkWindow_t *win )
     }
     return D_80133DE0[D_800D2C58->unk_2];
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005C05C);
-#endif
 
 #ifdef NON_MATCHING
 /*
@@ -695,6 +651,7 @@ void func_8005C130( unkWindow_t *win )
     func_8005C054( D_80133DE0[D_800D2C58->unk_2], win->unk_24 );
 }
 #else
+// Not matched (schedule: retail fills the first jal delay slot with the s1 save, GCC here with scale = 1).
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005C130);
 #endif
 
@@ -917,10 +874,10 @@ s32 func_8005C2A0( unkWindow_t *win )
     return result;
 }
 #else
+// Not matched (schedule: the one-byte swap of case 2 (one instruction more); rest exact).
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005C2A0);
 #endif
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005CA40
@@ -972,9 +929,6 @@ s32 func_8005CA40( unkWindow_t *win, s32 index, s32 value )
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005CA40);
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005CBB8);
 
@@ -1017,7 +971,6 @@ void func_8005D630( unkWindow_t *win )
     func_80057E68( win, D_800DC938, 2 );
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005D658
@@ -1115,11 +1068,7 @@ s32 func_8005D658( unkWindow_t *win )
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005D658);
-#endif
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005D9F4
@@ -1134,9 +1083,6 @@ s32 func_8005D9F4( unkWindow_t *win, s32 value )
     }
     return value;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005D9F4);
-#endif
 
 #ifdef NON_MATCHING
 /*
@@ -1199,6 +1145,7 @@ void func_8005DA60( unkWindow_t *win, s32 arg1 )
     }
 }
 #else
+// Not matched (register: shade is loaded into s7 before the call in retail (5 words)).
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005DA60);
 #endif
 
@@ -1214,7 +1161,6 @@ void func_8005DDB0( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
     D_800C89C8[msg]( win, arg2, arg3, D_800DC938, D_800C89B8, 2, 2 );
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005DE0C
@@ -1230,9 +1176,6 @@ void func_8005DE0C( unkWindow_t *win )
     func_80045BC0( win, D_80133DE0[D_800D2C58->unk_2], D_800D2C58->unk_6 );
     D_800D2F88 = 14;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005DE0C);
-#endif
 
 /*
 ================
@@ -1246,7 +1189,6 @@ void func_8005DE80( unkWindow_t *win )
     func_80057E68( win, D_800DC968, 2 );
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005DEA8
@@ -1325,9 +1267,6 @@ s32 func_8005DEA8( unkWindow_t *win )
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005DEA8);
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005E17C);
 
@@ -1343,7 +1282,6 @@ void func_8005EDE4( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
     D_800C89F0[msg]( win, arg2, arg3, D_800DC968, D_800C89E0, 2, 2 );
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005EE40
@@ -1357,9 +1295,6 @@ void func_8005EE40( unkWindow_t *win )
     func_80057DEC( win, D_800DC998, 4 );
     func_800458D0( D_800D2C58->unk_2 );
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005EE40);
-#endif
 
 /*
 ================
@@ -1373,7 +1308,6 @@ void func_8005EE88( unkWindow_t *win )
     func_80057E68( win, D_800DC998, 4 );
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005EEB0
@@ -1462,9 +1396,6 @@ s32 func_8005EEB0( unkWindow_t *win )
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005EEB0);
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005F278);
 
@@ -1480,7 +1411,6 @@ void func_8005FA18( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
     D_800C8AA0[msg]( win, arg2, arg3, D_800DC998, D_800C8A08, 4, 2 );
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005FA78
@@ -1496,9 +1426,6 @@ void func_8005FA78( unkWindow_t *win )
     func_80057DEC( win, D_800D29E0, 0 );
     func_800458BC( D_800D2C58->unk_2 );
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005FA78);
-#endif
 
 /*
 ================
@@ -1512,7 +1439,6 @@ void func_8005FB08( unkWindow_t *win )
     func_80057E68( win, D_800D29E0, 0 );
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005FB30
@@ -1583,9 +1509,6 @@ s32 func_8005FB30( unkWindow_t *win )
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005FB30);
-#endif
 
 #ifdef NON_MATCHING
 /*
@@ -1636,6 +1559,7 @@ void func_8005FE24( unkWindow_t *win, s32 arg1 )
     }
 }
 #else
+// Not matched (register: shade and the 0x1F3 constant swap s5/s6 (5 words)).
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005FE24);
 #endif
 
@@ -1653,13 +1577,12 @@ void func_80060060( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
     D_800C8AB8[msg]( win, arg2, arg3, D_800D29E0, (RECT *)D_800C8AB8, 0, 2 );
 }
 #else
-// Not matched: retail loads the rect argument through its own symbol at the handler
-// table's address (an empty RECT list emitted just before the table). The cast reuses the
-// table address and lets GCC fold both loads. Needs that data symbol (data conversion).
+// Not matched (referent: retail loads the rect argument through its own symbol at the handler table's
+// address (an empty RECT list just before the table); the cast lets GCC fold both loads.
+// Needs that data symbol (data conversion)).
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_80060060);
 #endif
 
-#ifdef NON_MATCHING
 /*
 ================
 func_800600BC
@@ -1682,9 +1605,6 @@ void func_800600BC( unkWindow_t *win )
     D_800D2E28 = rows;
     win->unk_0.unk_8.h = ( rows + 1 ) * 16;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_800600BC);
-#endif
 
 /*
 ================
@@ -1698,7 +1618,6 @@ void func_8006012C( unkWindow_t *win )
     func_80057E68( win, D_800D29E0, 0 );
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_80060154
@@ -1756,11 +1675,7 @@ s32 func_80060154( unkWindow_t *win )
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_80060154);
-#endif
 
-#ifdef NON_MATCHING
 /*
 ================
 func_800602F8
@@ -1807,9 +1722,6 @@ void func_800602F8( unkWindow_t *win, s32 arg1 )
         }
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_800602F8);
-#endif
 
 #ifdef NON_MATCHING
 /*
@@ -1825,8 +1737,8 @@ void func_8006052C( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
     D_800C8AD0[msg]( win, arg2, arg3, D_800D29E0, (RECT *)D_800C8AD0, 0, 2 );
 }
 #else
-// Not matched: retail loads the rect argument through its own symbol at the handler
-// table's address (an empty RECT list emitted just before the table). The cast reuses the
-// table address and lets GCC fold both loads. Needs that data symbol (data conversion).
+// Not matched (referent: retail loads the rect argument through its own symbol at the handler table's
+// address (an empty RECT list just before the table); the cast lets GCC fold both loads.
+// Needs that data symbol (data conversion)).
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8006052C);
 #endif
