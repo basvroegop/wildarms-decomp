@@ -461,7 +461,8 @@ extern UnkStruct_8012CC18 D_8012CC18;   // shared: 33EE8, 41554, 9E058, 9EC7C
 /* Text pointer block shared by many units (33EE8, 41554, 48D0C, 858BC, 97C70, ...); its
    start and extent are open. unk_DC is the string table func_800A9D50 indexes. */
 typedef struct {
-    u8    unk_0[0x1C];
+    s32   unk_0;                    // func_800AE788: sum of the 8 records' deltas, times 10
+    u8    unk_4[0x18];
     char *unk_1C;
     char *unk_20;
     char *unk_24;
@@ -493,6 +494,7 @@ extern UnkStruct_80057D28 D_800D295C;
 extern UnkStruct_80057D28 D_800D2964;
 extern UnkStruct_80057D28 D_800D296C;
 extern UnkStruct_80057D28 D_800D2974;
+extern UnkStruct_80057D28 D_800D29AC;
 
 /* 97C70 .sbss */
 extern s16  D_800D2B58;
@@ -527,6 +529,7 @@ void func_800AC268( void );
 s32  func_800AC994( s32 id );
 void func_800AD900( void );
 void func_800AD978( void );
+void func_800AE788( void );
 void func_800AE92C( void );
 void func_800AEC44( void );
 

@@ -371,6 +371,42 @@ INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AE180);
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AE594);
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AE788);
+#ifdef NON_MATCHING
+// EXTERN-RULE: exact under the retail addressing rule (see the main.h note)
+/*
+================
+func_800AE788
+================
+*/
+void func_800AE788( void )
+{
+    s32 i;
+
+    D_8010DFB8.unk_0 = 0;
+    for ( i = 0; i < 8; i++ ) {
+        if ( D_8013414C[i].unk_0 != 0xFF ) {
+            D_8010DFB8.unk_0 += func_800AB9D0( i ) - D_8013414C[i].unk_4;
+        }
+    }
+    D_8010DFB8.unk_0 *= 10;
+    func_800540F4( D_8010DFB8.unk_DC[5], 192, 500, 5, 0, D_800D2558 | 0x300 );
+    func_800540F4( D_8010DFB8.unk_DC[6], 256, 500, 5, 0, D_800D2558 | 0x300 );
+    func_8005530C( &D_8012CC18.unk_8, &D_800D29AC, 0 );
+    if ( D_8010DFB8.unk_0 ) {
+        D_800D2B58 = 0;
+        func_800A9D50( 0 );
+    } else {
+        D_800D2B58 = 3;
+        func_800A9D50( 4 );
+        D_800D295C.x = 184;
+        D_800D295C.y = 24;
+        D_800D295C.w = 112;
+        D_800D295C.h = 32;
+        func_8005530C( &D_800DD4F4, &D_800D295C, 8 );
+    }
+    func_800641E0( 24 );
+}
+#endif
 
 /*
 ================
