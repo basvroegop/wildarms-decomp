@@ -424,8 +424,8 @@ void func_800621F4( UnkStruct_8006062C *win );
 typedef struct {
     u8  unk_0[8];
     UnkStruct_8005537C unk_8;
-    u8  unk_20[0x96];
-    s16 unk_B6;
+    u8  unk_20[0x7E];
+    s16 unk_9E;                     // 1 and 4 tested by func_800AE974
 } UnkStruct_8012CC18;               // shared: used by 33EE8, 41554, 97C70, 9E058, 9EC7C
 
 void func_800525DC( UnkStruct_8012CC18 *box, char *str, UnkStruct_80057D28 *rect, s32 color );
@@ -492,11 +492,12 @@ extern s16  D_800D2D5A;             // shared: 33EE8; entry count of D_8010E6C0
 extern u8   D_8010E6C0[];           // shared: 33EE8, 48D0C, ...
 extern u8   D_80104E00[];
 extern s32  D_80016524[];
-extern s32  D_801341DC;
+extern s32  D_801341DC[];          // shared: a member of an unknown aggregate (gold?); RMW keeps its address in a register
 extern s32  D_800D2D98;
 extern char *D_80019600;            // shared: rodata string pointer
 
 s32  func_800460CC( s32 arg0 );     // shared: 33EE8
+void func_800A6DE8( void );         // shared: 8CCB8
 extern UnkStruct_8005537C D_800DFF40;   // shared: 9E058, 9EC7C
 extern UnkStruct_80057D28 D_800D29B4;    // shared: defined in 9E058's .sdata
 extern u8   D_8013419C[64];
@@ -560,6 +561,7 @@ void func_800ADF9C( void );
 void func_800AE594( u_long *ot, s32 arg1 );
 void func_800AE788( void );
 void func_800AE92C( void );
+void func_800AE974( s32 pad );
 void func_800AEC44( void );
 
 #endif /* MAIN_MAIN_H */

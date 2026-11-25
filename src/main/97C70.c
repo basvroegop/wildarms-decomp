@@ -559,7 +559,7 @@ void func_800AE594( u_long *ot, s32 arg1 )
     if ( D_800D2B58 > 0 ) {
         if ( D_800DD4F4.unk_0 == 3 ) {
             D_800D2554 = 8;
-            func_80057704( 16, 10, D_800D2558, 0, D_800D29A4, D_801341DC );
+            func_80057704( 16, 10, D_800D2558, 0, D_800D29A4, D_801341DC[0] );
             func_80057424( 960, 256 );
             func_80057310( 76, 13, 24, 8, 144, 32, 960, 263 );
             func_80057424( 896, 256 );
@@ -620,6 +620,89 @@ void func_800AE92C( void )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AE974);
+#ifdef NON_MATCHING
+// EXTERN-RULE: exact under the retail addressing rule (see the main.h note)
+/*
+================
+func_800AE974
+================
+*/
+void func_800AE974( s32 pad )
+{
+    s32 i;
+
+    switch ( D_800D2B58 ) {
+    case 0:
+        if ( D_8012CC18.unk_9E == 1 || D_8012CC18.unk_9E == 4 ) {
+            func_800641E0( 24 );
+            D_800D2B58 = 1;
+            D_800D295C.x = 184;
+            D_800D295C.y = 24;
+            D_800D295C.w = 112;
+            D_800D295C.h = 32;
+            D_800D2964.x = 24;
+            D_800D2964.y = 96;
+            D_800D2964.w = 48;
+            D_800D2964.h = 48;
+            func_8005530C( &D_800DD4F4, &D_800D295C, 8 );
+            func_8005530C( &D_800DD50C, &D_800D2964, 0 );
+            D_800D2B6C = 0;
+        }
+        break;
+
+    case 1:
+        if ( D_800DD50C.unk_0 == 3 ) {
+            if ( ( pad & 0x4000 ) && D_800D2B6C == 1 ) {
+                func_800641E0( 0 );
+                D_800D2B6C = 0;
+            }
+            if ( ( pad & 0x8000 ) && D_800D2B6C == 0 ) {
+                func_800641E0( 0 );
+                D_800D2B6C = 1;
+            }
+            if ( pad & 0x200000 ) {
+                func_800641E0( 1 );
+                func_8005537C( &D_800DD50C );
+            }
+            if ( pad & 0x80000 ) {
+                func_800641E0( 2 );
+                D_800D2B6C = 1;
+                func_8005537C( &D_800DD50C );
+            }
+        }
+        if ( func_80055398( &D_800DD50C ) ) {
+            D_800D2B58 = 2;
+            if ( D_800D2B6C == 1 ) {
+                D_800D2B58 = 3;
+                func_800A9D50( 3 );
+            }
+        }
+        break;
+
+    case 2:
+        D_800D2B58 = 3;
+        if ( D_801341DC[0] - D_8010DFB8.unk_0 >= 0 ) {
+            for ( i = 0; i < 8; i++ ) {
+                if ( D_8013414C[i].unk_0 != 0xFF ) {
+                    func_800ABA18( i );
+                }
+            }
+            D_801341DC[0] -= D_8010DFB8.unk_0;
+            func_800A9D50( 1 );
+        } else {
+            func_800A9D50( 2 );
+        }
+        break;
+
+    case 3:
+        if ( D_8012CC18.unk_9E == 4 ) {
+            func_800641E0( 25 );
+            func_800A6DE8();
+        }
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AEC44);
 #ifdef NON_MATCHING
