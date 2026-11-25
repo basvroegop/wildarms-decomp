@@ -77,7 +77,7 @@ void func_80021644( unk8012CD38_t *view )
     if ( D_800D2C50 & 0x40000000 ) {
         return;
     }
-    view->unk_0 = (s16)( view->unk_4.vz % 4096 ) / 170;
+    view->unk_0 = ( view->unk_4.vz % 4096 ) / 170;
     if ( view->unk_0 < 0 ) {
         view->unk_0 += 24;
     }
@@ -109,7 +109,7 @@ void func_8002175C( unk8012CD38_t *view )
     if ( D_800D2C50 & 0x40000000 ) {
         return;
     }
-    view->unk_0 = (s16)( view->unk_4.vz % 4096 ) / 170;
+    view->unk_0 = ( view->unk_4.vz % 4096 ) / 170;
     if ( view->unk_0 < 0 ) {
         view->unk_0 += 24;
     }
