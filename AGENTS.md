@@ -236,7 +236,8 @@ Wie wat bezit, staat in `include/main/README.md`. Regels voor lanes:
 | permuter | `/opt/permuter` in het image. Alleen voor een gediagnosticeerde register- of schedulingmuur (skill `permute`). Een resultaat is een aanwijzing, geen bron (R17) |
 
 De Makefile draait met `pipefail`: een fout van cc1 in de pijp `cpp | cc1 | maspsx | as` laat de build falen.
-Vóór 2026-11-25 ging zo'n fout ongemerkt verloren.
+Vóór 2026-11-25 ging zo'n fout ongemerkt verloren. Met `.DELETE_ON_ERROR` (2026-11-26) blijft na een mislukte
+compile ook geen half object achter dat bij de volgende `make` up-to-date lijkt.
 
 Alleen de succesregel van de byte gate telt. Een functie is pas matched als de gate OK is *en* de rules haalt.
 
@@ -282,7 +283,9 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Ongebruikte `RECT` (frame van 8 bytes) | 48D0C: `func_8005FE24`, `func_800602F8` (en de draft `func_8005DA60`); 53710: `func_80065010`; 41554: `func_80054AA8` (draft) | debug-restant (R17-genuine), kopieerrestant of nog onbekende bron. Nieuw bewijs: de tweeling `func_80064958` heeft een echte `RECT` op dezelfde stackplek. |
 | Fantoomframe van 16 bytes | 41554: `func_8005529C` | geen spelling gevonden die het geeft |
 | `flags` als `short` of `int` | 41554: `func_80056510` | de callers sign-extenden naar short, de body niet opnieuw; dat kan een definitie zijn die het prototype van de callers niet zag |
-| `D_8010E158` als member van `D_8010DFB8` (+0x1A0) | 53710: `func_800653E0` | de grootte van het blok is open |
+| `D_8010E158` als member van `D_8010DFB8` (+0x1A0) | 53710: `func_800653E0` | de grootte van het blok is open. Nieuw bewijs: `func_800A73A0` kopieert één gebied van 0x200 bytes naar `D_8010DFB8`, en dat reikt voorbij +0x1A0. |
+| Ariteit van `func_8007D660` | 712B4: `8225C`, `833C8`, `83874`, `83C74`, `846F4`, `84A88`; 74684: `85EA8`, `86328`, `871B4`, `87520`, `876C4` | 712B4/74684 geven 7 argumenten mee, 62670/7EDCC 6, en de callee leest alleen arg 4 en 5. Waarschijnlijk ontbrak in het origineel een prototype (R25-uitzondering), maar dat is onbewezen. |
+| Ongebruikte stackgebieden | 0x440 bytes: `func_8008457C`, `func_80087484`; 0x40 bytes: `func_80083078` | wat er in het origineel stond |
 | Welke callee een waarde teruggeeft | 48D0C: `func_8005C130` | `func_8005C054`, `func_80045954` of `func_80057DEC` als impliciete `int` |
 | Recordgrootte bij `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C` | `D_800D2E12` (= `D_800D2E0C`+6, als byte gebruikt), `D_800D2DFA` | records van 6 bytes met losse +6-globals, of 8 bytes met een member op +6 |
 | `volatile` op `D_800D3024` | 11D28: `func_8002298C` | alleen de storevolgorde wijst op volatile; geen andere aanwijzing |
@@ -291,33 +294,9 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 
 ### Verzoeken voor subsysteemheaders (verwerkt door een header-lane)
 
-- **`game_state.h`:**
-  - `unkGame_t.unk_0` wordt `s32`: een framecounter voor de speeltijd, begrensd op 0x14996FE;
-  - `UnkStruct_801341E0.unk_4`/`unk_8` worden `s32`;
-  - `unk801341E8_t.unk_0` wordt `s16`.
-- **Gedeelde blokken typeren:**
-  - `D_8012D108`, met een member op 0x38 (`D_8012D140`);
-  - `D_80120218..68` (`D_80120230` is een aggregaat);
-  - de muisstruct op `D_8012D228`;
-  - `unk80120280_t`: 966F8 schrijft halfwords in element 2, terwijl 4F968 `unk_0` als `u32` leest.
-
-- **`btl_local.h`:**
-  - `UnkUnit_80071C48`: `s16 unk_18E` (bijna elke battle-handler gebruikt het), `unk_12C/12E/152/154`, de
-    bitarray `unk_F5`, en velden op `unk_104`, `unk_120`, `unk_10B/10C` en `unk_1D4`;
-  - `UnkCtx_80071C48.unk_711C`: een pointer naar effectrecords van 0x40C bytes (74684, 7762C, 7EDCC).
-- **`game_state.h`:**
-  - `unk801341E8_t`: `unk_4`, `unk_8`, `unk_F4`, `unk_F6`, `unk_14C` en `unk_14E`;
-  - `unk8010DFB8_t`: `u8 *unk_28; u8 *unk_2C; u8 unk_30[4];` (maakt 41554 `func_8005403C` vrij).
-- **`game_tables.h`:** een veld op +0xD in `UnkEntry_800173E4` (`D_800173F1`).
-- **`D_800D300C`:** wordt `volatile u32` en verhuist naar `10770.h` (`main` schrijft hem via `$gp`). Maakt 41554
-  `func_800553F8`/`func_800554C4` vrij.
-- **`UnkStruct_801176F8.unk_4`:** wordt `char *` (maakt 41554 `func_8005715C` vrij).
-- **`menu_window.h`:** de lege panel-lijst hernoemen naar `D_800D29E0_panels`, omdat 53710 `s32 D_800D29E0` via
-  `$gp` definieert.
-- **Naar de juiste header verplaatsen:**
-  - het blok "to move" in `menu_window.h` (onder andere `D_800C85A4` naar `33EE8.h`, `func_8002EF54` naar
-    `13CAC.h`, de fonttabel `D_8001F110` naar de gedeelde rodata);
-  - `#include "main/712B4.h"` en `"main/74684.h"` in `main.h`.
+Alle verzoeken tot 2026-11-26 zijn verwerkt. Nog open:
+- **`UnkUnit_80071C48`:** velden op `unk_104`, `unk_120`, `unk_10B/10C` en `unk_1D4`. Ze worden pas toegevoegd zodra
+  gematchte code hun type laat zien.
 - **Unitgrens `74684 | 7762C`:** ligt waarschijnlijk eerder, rond 0x800877E8 of 0x80087A74. Tabel `D_800C9614`
   (7762C) noemt 74684-functies.
 
