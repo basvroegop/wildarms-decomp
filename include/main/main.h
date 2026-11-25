@@ -207,7 +207,7 @@ typedef struct {
 // below are still used by other units (open: AGENTS.md section 6, item 6)
 typedef struct {
     u8              unk_0[0x6];
-    s16             unk_6;          // 4F968 page 9: the entry the cursor starts on
+    s16             unk_6;          // 4F968 page 9: the entry the cursor starts on; 62670 sets it
     s32             unk_8[3];       // party: character id per slot (= D_80133DE0)
     unkCharacter_t  unk_14[3];      // per character id (= D_80133DEC)
     u8              unk_B0[0xC4];
@@ -217,6 +217,8 @@ typedef struct {
     unkList1_t  unk_3A4[16];    // character 1
     u8          unk_3C4[64];    // character 2; entry ids, 0xFF = empty
     s32         unk_404;        // money? 97C70 pays and charges it, capped at 9999999
+    u8          unk_408[0x28];  // holds D_801341E0, D_801341E8, D_801341EC, D_801341F8 (R2 open)
+    u16         unk_430;        // counted up by 62670 (capped at 9999 by 55710; = D_80134208)
 } unkGame_t;
 
 // shared: target of D_801341E8 (placeholder names, R7); func_80058A08 and func_80058A98 test
@@ -254,7 +256,8 @@ typedef struct {
                                     // func_800ADF9C an item name and number
     u8              unk_28[0xC];
     s32             unk_34;         // func_800588A4 stores a D_80133F4C entry
-    u8              unk_38[0xA4];
+    u8              unk_38[0xA0];
+    s32             unk_D8;         // 62670: set to 1, then waited on until 0 (= D_8010E090)
     char            *unk_DC[22];    // string table indexed by func_800A9D50
 } unk8010DFB8_t;
 
@@ -555,13 +558,15 @@ s32  func_800461DC( UnkStruct_800A8950 *rec, s32 i, s32 id );     // shared: 33E
 s32  func_80046058( s32 id );       // shared: 33EE8; slot of id in D_80133DD8.unk_174, or a free one
 
 /* 0x24-byte records per entry id in the unowned table block (also read by 33EE8, 5BA18, 6C9EC,
-   712B4, 827E4); placeholder names, R7 */
+   712B4, 827E4; 827E4's func_800950C8 returns one); placeholder names, R7 */
 typedef struct {
     u8  unk_0;
     u8  unk_1;
-    u8  unk_2[0x18];
+    u16 unk_2;      // flags: bits 1-2 tested by func_800950E4, bits 3-7 a field
+    u8  unk_4[0x16];
     u16 unk_1A;     // price: func_800AB3B0 pays 3/4 of it per entry sold, 0 = cannot be sold
-    u8  unk_1C[0x8];
+    u16 unk_1C;     // the same as unk_2 for character 2 with unk_F9 set: bits 9-10, bits 11-15
+    u8  unk_1E[0x6];
 } UnkStruct_800139CC;
 
 extern UnkStruct_800139CC D_800139CC[];
@@ -699,7 +704,8 @@ typedef struct {
 // shared: used by 5BA18, 858BC, 8ACEC, 8B14C, 7D52C
 // 0x1D8-byte element that func_80071C48 and func_800729F8 return
 typedef struct {
-    u8                      unk_0[0x4];
+    s16                     unk_0;          /* 7EDCC tests 2 */
+    u8                      unk_2[0x2];
     UnkUnitDef_8009BA8C     *unk_4;
     UnkUnitStat_8009B90C    *unk_8;
     s32                     unk_C;
@@ -709,7 +715,8 @@ typedef struct {
     u8                      unk_1C;
     u8                      unk_1D[0x3F];   /* bit array, tested with func_800705D0; extent open */
     s16                     unk_5C[0x2A];   /* per bit of unk_1D (func_80073064); extent open */
-    u8                      unk_B0[0x40];
+    u8                      unk_B0[0x3E];
+    s16                     unk_EE;         /* 62670 tests >= 4 for character 2 */
     u8                      unk_F0;
     u8                      unk_F1;
     u8                      unk_F2[0x7];
@@ -724,17 +731,23 @@ typedef struct {
     s16                     unk_116;
     u8                      unk_118[0x10];
     UnkCmd_8008EE10         *unk_128;
-    u8                      unk_12C[0x61];
+    u8                      unk_12C[0x24];
+    s16                     unk_150;        /* 827E4 passes it to func_8007F1CC */
+    u8                      unk_152[0x3A];
+    u8                      unk_18C;        /* 62670 passes unk_18C - 1 to func_8006DCA0 */
     u8                      unk_18D;
     u8                      unk_18E[0x6];
     UnkMove_8006C250        unk_194;
     s16                     unk_1D0;
-    u8                      unk_1D2[0x6];
+    s16                     unk_1D2;        /* 62670: the limit of the D_800D2C3C record's unk_20/24 */
+    u8                      unk_1D4[0x4];
 } UnkUnit_80071C48;
 
 // shared: used by 5BA18, 8B14C (0x780-byte group inside UnkCtx_80071C48)
 typedef struct {
-    u8                  unk_0[0xA];
+    u8                  unk_0[0x6];
+    s16                 unk_6;          /* 62670 compares it with func_8006E84C's result */
+    u8                  unk_8[0x2];
     s16                 unk_A;          /* entries used in unk_C */
     s32                 unk_C[4];       /* indices into unk_1C */
     UnkUnit_80071C48    unk_1C[4];
@@ -743,13 +756,37 @@ typedef struct {
 
 // shared: used by 5BA18, 858BC, 8ACEC, 8B14C (searched by func_80071C48)
 typedef struct {
-    u8                  unk_0[0x50];
+    u16                 unk_0;          /* step within the current state; 0 on entry */
+    u16                 unk_2;          /* state (62670's handlers set it with unk_0 = 0) */
+    u8                  unk_4[0x4];
+    u16                 unk_8;          /* counted up to 99 by 62670 */
+    u8                  unk_A[0x2];
+    s32                 unk_C;          /* limit of unk_28 */
+    u8                  unk_10[0x18];
+    s32                 unk_28;
+    s32                 unk_2C;         /* group, indexes unk_64 */
+    s32                 unk_30;         /* unit, indexes the group's unk_1C */
+    s32                 unk_34;
+    u32                 unk_38;         /* flags; bits 0-1 a mode */
+    s32                 unk_3C;
+    u8                  unk_40[0x10];
     s32                 unk_50;         /* entries used in unk_54 */
     s32                 unk_54[4];      /* indices into unk_64 */
     UnkGroup_80071C48   unk_64[5];      /* 7D52C reaches unk_64[4] directly */
     u8                  unk_25E4[0x4];
     UnkGroup_80071C48   *unk_25E8;      /* party; func_800729F8 indexes its unk_1C */
     u8                  unk_25EC[0x4];  /* bit array, tested with func_800705D0; extent open */
+    u8                  unk_25F0[0x18];
+    u16                 unk_2608;       /* counted up by func_8008FA74 */
+    u8                  unk_260A[0x4A3E];
+    s32                 unk_7048;
+    u8                  unk_704C[0x28];
+    s32                 unk_7074;       /* sign picks the direction of func_80079E64 */
+    u8                  unk_7078[0x90];
+    s16                 unk_7108;
+    s16                 unk_710A;
+    u8                  unk_710C[0x41C];
+    s32                 unk_7528;       /* bits 8-11 tested by func_800754FC */
 } UnkCtx_80071C48;
 
 // defined in 5BA18.c
@@ -917,7 +954,7 @@ typedef struct {
     u16 unk_0;                  /* menu state 0..2 (func_80058A98 switches on it unsigned) */
     s16 unk_2;                  /* selected icon, 0..5 */
     s16 unk_4;                  /* blink timer, 0..31 */
-    u8  unk_6[0x2];
+    s16 unk_6;                  /* 7EDCC: a sound id in the low byte, -1 for none */
 } UnkStruct_800D2E04;
 
 extern UnkIcon_800C87F0     D_800C87F0[6];
@@ -1035,10 +1072,16 @@ s32  func_80058A98( s32 pad );
 
 // shared: used by 74684, 7D52C (third argument of the D_800C9C74 handlers)
 typedef struct {
-    u8  unk_0[0xA44];
+    s32 unk_0;                  /* 62670: < 0 counts up, 0 starts, then grows unk_1C..24 */
+    u8  unk_4[0x18];
+    s32 unk_1C;
+    s32 unk_20;
+    s32 unk_24;
+    u8  unk_28[0xA1C];
     u8  unk_A44;
     u8  unk_A45[0x7];
     s16 unk_A4C;
+    u8  unk_A4E[0x46];          /* 0xA94-byte records: D_800D2C3C points at an array of them */
 } UnkObj_8008E14C;
 
 typedef void (*UnkActFn_8008E25C)( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit,
@@ -1099,9 +1142,10 @@ void func_8017C2D8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
 void func_8017C2FC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
 void func_8017C474( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
 void func_8017C494( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
-void func_8017C5FC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, u8 arg2 );
+void func_8017C5FC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 arg2 );
 void func_8017C628( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, u8 arg2 );
 void func_8017C654( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
+void func_8017C65C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
 
 s32 func_8008E14C( UnkObj_8008E14C *obj, UnkUnit_80071C48 *unit );
 s32 func_8008E1CC( UnkObj_8008E14C *obj, UnkUnit_80071C48 *unit );
@@ -1129,5 +1173,210 @@ s32 func_8008F7D4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                    s32 all );
 s32 func_8008F924( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj,
                    s32 all );
+
+//
+// 827E4.c
+//
+
+// shared: owner open; the battle context (also read by 33EE8, 55710, 5BA18, 6491C, 6C9EC,
+// 7EDCC, 858BC, 8CCB8)
+extern UnkCtx_80071C48 *D_800D2DB8;
+
+// shared: character names, 17 bytes each, in the unowned table rodata (also read by 33EE8,
+// 41554, 48D0C, 5BA18, 6C9EC, 966F8, 97C70)
+extern char D_80011ABC[][17];
+
+// this unit's .sbss: the empty panel lists of the windows without panels (zero-length lists at
+// the address of the next .sbss variable), and its .sbss variables
+extern unkPanel_t   D_800D2B08_panels[];
+extern unkPanel_t   D_800D2B18_panels[];
+extern unkPanel_t   D_800D2B20[];
+extern s32          D_800D2B08;
+extern s32          D_800D2B0C;
+extern s32          D_800D2B10;
+extern u8           D_800D2B18;
+
+// this unit's .bss: the panels of its windows and the party order lists of func_80093E68
+extern unkPanel_t   D_800DD2E8[2];
+extern s32          D_800DD318[3];      // party, in the old order
+extern s32          D_800DD324[3];      // party, in the new order (-1: not placed yet)
+extern s32          D_800DD330[4];
+extern unkPanel_t   D_800DD340[2];
+extern POLY_G4      D_800DD370[2][2];
+extern unkPanel_t   D_800DD400[2];
+
+extern RECT                 D_800CA470_rects[];
+extern unkWindowHandler_t   D_800CA470[6];
+extern RECT                 D_800CA488[2];
+extern unkWindowHandler_t   D_800CA498[6];
+extern RECT                 D_800CA4B0[2];
+extern unkWindowHandler_t   D_800CA4C0[6];
+extern RECT                 D_800CA4D8_rects[];
+extern unkWindowHandler_t   D_800CA4D8[6];
+extern RECT                 D_800CA4F0[2];
+extern unkWindowHandler_t   D_800CA500[6];
+
+extern s32  D_800D2EAC;
+extern s32  D_800D2EC0;
+extern s32  D_800D2F08;             // shared: owner open
+extern s32  D_800D2F28;             // shared: owner open; set while the window picks a slot
+extern s32  D_800D28BC;
+
+// interim: .sdata literals of functions still in asm
+extern char D_800D28A0[];
+extern char D_800D28A4[];
+extern char D_800D28A8[];
+extern char D_800D28AC[];
+extern char D_800D28B0[];
+extern char D_800D28B4[];
+extern char D_800D28B8[];
+
+// shared: defined in other units (signatures from the call sites)
+s32  func_80045FEC( unkCharacter_t *ch );       // 33EE8: text colour flags for ch
+void func_8007F1CC( s32 slot, s32 arg1 );
+void func_8007F12C( unkWindow_t *win, s32 slot, s32 arg2 );
+void func_8007ECD4( unkWindow_t *win, s32 slot, s32 id, s32 target, s32 arg4, s32 kind );
+
+UnkStruct_800139CC *func_800950C8( s32 id );
+s32  func_800951A8( s32 id );
+s32  func_80095904( s32 slot, s32 value, unkPanel_t *panel );
+
+// window handlers of this unit that its handler tables list ahead of their C definitions
+s32  func_800934A8( unkWindow_t *win );
+void func_80093834( unkWindow_t *win, u_long *ot );
+s32  func_80093E68( unkWindow_t *win );
+void func_800942A8( unkWindow_t *win, u_long *ot );
+void func_800945F4( unkPanel_t *base );
+void func_8009488C( unkWindow_t *win, u_long *ot );
+s32  func_800952EC( unkWindow_t *win );
+s32  func_80095BF4( unkWindow_t *win );
+
+//
+// 7EDCC.c
+//
+
+// shared: the window descriptors of this unit's windows (UnkWinDesc_800C885C records, still
+// asm data); func_80090A9C opens them
+extern UnkWinDesc_800C885C D_800CA3A8[11];
+
+// command handlers by unkCmd unk_1, with all = 1 for character 2 with unk_F9 set (entries in
+// 7D52C and 7EDCC; still asm data)
+extern s32 (*D_800C9FCC[])( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj,
+                            s32 all );
+// battle overlay handlers, by unkCmd unk_1 modulo 21 (still asm data)
+extern s32 (*D_800CA2A0[21])( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit,
+                              UnkObj_8008E14C *obj );
+
+// shared: ten 0x1C-byte sprites right before D_8012F4A8 (owner open)
+extern UnkSprite_8012F4A8 D_8012F390[10];
+
+// the window of this unit: its handlers (still asm data) and its empty rect list at the same
+// address
+extern RECT                 D_800CA458_rects[];
+extern unkWindowHandler_t   D_800CA458[6];
+
+// this unit's .sbss
+extern s16          D_800D2AE8;
+extern s16          D_800D2AEC;
+extern unkPanel_t   D_800D2AF0_panels[];    // the window's empty panel list (zero-length list)
+extern s32          D_800D2AF0;
+extern s32          D_800D2AF4;
+extern u8           D_800D2AF8[];
+extern u8           D_800D2B00[];
+
+extern UnkStruct_800D2E04 D_800D2DF4;      // the menu record of the battle menus (.sbss common)
+extern unkMenuState_t   D_80117698;         // shared: owner open; the battle menus' state
+extern UnkIcon_800C87F0 D_800CA2F4[10];     // still asm data
+extern UnkPrims_800DC548 D_800DCCE8[10];    // this unit's .bss
+extern unkWindow_t      D_8012F550[11];     // shared: owner open; the battle menus' windows
+extern s32              D_800D301C;         // shared: owner open
+
+// shared: defined in other units (signatures from the call sites)
+void func_8007E160( u8 *arg0, u8 *arg1, UnkCtx_80071C48 *ctx );    // 6C9EC
+
+
+void func_8009059C( UnkSprite_8012F4A8 *sprite, s32 on );
+void func_8009007C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+
+//
+// 62670.c
+//
+
+/*
+================
+Btl_SetState
+
+The battle state handlers (listed by D_800C8FD0, run by func_8007553C) leave their state
+through this (invented name, R7); 5BA18's handlers likely do the same
+================
+*/
+static inline void Btl_SetState( UnkCtx_80071C48 *ctx, s32 state )
+{
+    ctx->unk_0 = 0;
+    ctx->unk_2 = state;
+}
+
+extern u8   D_800D2EDA;             // shared: owner open; flags 0x1, 0x2
+// shared: owner open; a list of byte pairs: func_8006F600 (5BA18) appends one, 62670 runs
+// func_8006F638 on each and empties it. One object: both units reach the count as an in-struct
+// reference
+typedef struct {
+    s32 unk_0;                      // entries used
+    u8  unk_4[8];
+    u8  unk_C[8];                   // parallel to unk_4; its extent is assumed
+} UnkList_801179E8;
+
+extern UnkList_801179E8 D_801179E8;
+extern u8   D_800D2874;             // shared: owner open; 1-based unit of group 4, 0 for none
+extern s32  D_8010E148;             // shared: owner open
+extern UnkObj_8008E14C *D_800D2C3C;     // shared: owner open; one record per unk_1D0 id
+extern s32  D_800D2CCC;             // shared: owner open
+extern s32  D_8012D108;             // shared: owner open
+// shared: owner open; 55710 sets up the panel unk_4 at the rect unk_1C (func_80068BF4). The
+// battle state handlers clear unk_0; retail orders those stores as in-struct references
+typedef struct {
+    s16         unk_0;
+    u8          unk_2[0x2];
+    unkPanel_t  unk_4;
+    RECT        unk_1C;
+} UnkStruct_80114CD0;
+
+extern UnkStruct_80114CD0 D_80114CD0;
+
+// shared: defined in other units (signatures from the call sites)
+void func_8002DB64( s32 arg0 );                 // 13CAC
+void func_80026770( UnkObj_8008E14C *obj, s32 arg1, s32 arg2, s32 arg3 );  // 13CAC
+void func_80063B00( s32 arg0 );                 // 515FC
+void func_8002425C( void );                     // 12B34
+void func_80024560( void );                     // 12B34
+void func_8006F638( UnkCtx_80071C48 *ctx, s32 arg1, s32 arg2 );   // 5BA18
+void func_800808E0( UnkUnit_80071C48 *unit, s32 arg1 );          // 6C9EC
+void func_8006D420( UnkCtx_80071C48 *ctx );     // 5BA18
+void func_8006D258( s32 arg0, s32 id, UnkCtx_80071C48 *ctx );     // 5BA18
+void func_80075704( s32 id, UnkCtx_80071C48 *ctx );    // 6491C
+s32  func_8002DCCC( void );                     // 13CAC
+void func_80068BF4( UnkCtx_80071C48 *ctx );     // 55710
+void func_800689A4( UnkCtx_80071C48 *ctx, s32 arg1 );  // 55710
+void func_80069604( s32 arg0, s32 arg1 );       // 55710
+void func_8006D938( UnkCtx_80071C48 *ctx );     // 5BA18
+void func_8006DAB8( void );                     // 5BA18
+s32  func_8006E84C( UnkCtx_80071C48 *ctx );     // 5BA18
+s32  func_800730C0( UnkCtx_80071C48 *ctx );     // 5BA18
+void func_8006EB1C( void );                     // 5BA18
+s32  func_8006F0C4( UnkCtx_80071C48 *ctx );     // 5BA18
+s32  func_8006F804( UnkCtx_80071C48 *ctx, s32 arg1, s32 id );  // 5BA18
+void func_800716DC( s32 arg0 );                 // 5BA18
+void func_80071A54( void );                     // 5BA18
+s32  func_80072C58( void );                     // 5BA18
+void func_80079348( UnkCtx_80071C48 *ctx );     // 6824C
+void func_800798F4( void );                     // 6824C
+void func_80079E64( UnkCtx_80071C48 *ctx, s32 arg1 );  // 6824C
+void func_8007D660( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );  // 6C9EC
+void func_8007FBAC( void );                     // 6C9EC
+s32  func_80081074( UnkCtx_80071C48 *ctx, s32 arg1 );  // 6C9EC
+UnkObj_8008E14C *func_80071AAC( UnkUnit_80071C48 *unit, UnkGroup_80071C48 *group );  // 5BA18
+s32  func_8006F734( UnkUnit_80071C48 *unit );   // 5BA18
+void func_800808A8( UnkUnit_80071C48 *unit, s32 arg1 );        // 6C9EC
+void func_800A29F4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );  // 8CCB8
 
 #endif /* MAIN_MAIN_H */

@@ -2,20 +2,194 @@
 
 #include "common.h"
 #include "main/main.h"
+#include <rand.h>
 
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_8008F9EC);
+// This unit's .sbss, reached through $gp
+s16 D_800D2AE8;     // cursor column in the 3x3 grids of func_80090810
+s16 D_800D2AEC;     // cursor row
+s32 D_800D2AF0;
+s32 D_800D2AF4;
 
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_8008FA74);
+// Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
+s16 D_800D2E68;
+UnkStruct_800D2E04 D_800D2DF4;
 
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_8008FB5C);
+/*
+================
+func_8008F9EC
 
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_8008FBF4);
+Command handler: starts func_8017C65C on the party, then waits for D_800D3034
+================
+*/
+s32 func_8008F9EC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    s32 ret;
 
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_8008FCA4);
+    ret = 0;
+    switch ( unit->unk_18D ) {
+    case 0:
+        unit->unk_18D++;
+        func_8017C65C( ctx, &ctx->unk_25E8->unk_1C[0] );
+        break;
+    case 1:
+        if ( D_800D3034 <= 0 ) {
+            D_800D3034 = 0;
+            ret = 1;
+        }
+        break;
+    }
+    return ret;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_8008FCF8);
+/*
+================
+func_8008FA74
 
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_8008FDC0);
+Command handler: one of two effects at random; the first counts ctx->unk_2608 up
+================
+*/
+s32 func_8008FA74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    s32 ret;
+
+    ret = 0;
+    switch ( unit->unk_18D ) {
+    case 0:
+        unit->unk_18D++;
+        if ( rand() & 1 ) {
+            func_8007D660( 32, 0, 0, 0, 0, 0 );
+            func_800641E0( 5 );
+            ctx->unk_2608++;
+        } else {
+            func_8007D660( 33, 0, 0, 0, 0, 0 );
+            func_800641E0( 3 );
+        }
+        break;
+    case 1:
+        if ( D_80104C88 == 0 ) {
+            ret = 1;
+        }
+        break;
+    }
+    return ret;
+}
+
+/*
+================
+func_8008FB5C
+
+Command handler: one effect, then waits for D_80104C88
+================
+*/
+s32 func_8008FB5C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    s32 ret;
+
+    ret = 0;
+    switch ( unit->unk_18D ) {
+    case 0:
+        unit->unk_18D++;
+        func_8007D660( 34, 0, 0, 0, 0, 0 );
+        func_800641E0( 5 );
+        break;
+    case 1:
+        if ( D_80104C88 == 0 ) {
+            ret = 1;
+        }
+        break;
+    }
+    return ret;
+}
+
+/*
+================
+func_8008FBF4
+
+Command handler: runs func_8017C5FC on the target party member, then waits for D_800D3034
+================
+*/
+s32 func_8008FBF4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    s32 ret;
+
+    ret = 0;
+    switch ( unit->unk_18D ) {
+    case 0:
+        unit->unk_18D++;
+        func_8017C5FC( ctx, &ctx->unk_25E8->unk_1C[unit->unk_128->unk_6],
+                       unit->unk_128->unk_1 - 0x42 );
+        break;
+    case 1:
+        if ( D_800D3034 <= 0 ) {
+            D_800D3034 = 0;
+            ret = 1;
+        }
+        break;
+    }
+    return ret;
+}
+
+/*
+================
+func_8008FCA4
+
+Command handler: waits for D_80104C88
+================
+*/
+s32 func_8008FCA4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    s32 ret;
+
+    ret = 0;
+    switch ( unit->unk_18D ) {
+    case 0:
+        unit->unk_18D++;
+        break;
+    case 1:
+        if ( D_80104C88 == 0 ) {
+            ret = 1;
+        }
+        break;
+    }
+    return ret;
+}
+
+/*
+================
+func_8008FCF8
+
+Command handler: runs the D_800C9FCC handler of the command, for all targets when the unit is
+character 2 with unk_F9 set
+================
+*/
+s32 func_8008FCF8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    if ( unit->unk_18D == 0 ) {
+        func_800641E0( 0x180000 );
+    }
+    if ( unit->unk_F9 == 1 && unit->unk_0 == 2 ) {
+        return D_800C9FCC[unit->unk_128->unk_1]( ctx, unit, obj, 1 );
+    }
+    return D_800C9FCC[unit->unk_128->unk_1]( ctx, unit, obj, 0 );
+}
+
+/*
+================
+func_8008FDC0
+
+Command handler: runs the battle overlay handler of the command
+================
+*/
+s32 func_8008FDC0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    u8 index;
+
+    if ( unit->unk_18D == 0 ) {
+        func_800641E0( 0x180000 );
+    }
+    index = unit->unk_128->unk_1 % 21;
+    return D_800CA2A0[index]( ctx, unit, obj );
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_8008FE78);
 
@@ -23,34 +197,265 @@ INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_80090054);
 
 INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_8009007C);
 
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_800903C0);
+/*
+================
+func_800903C0
 
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_80090540);
+Runs func_8009007C on every party member and every unit of the groups in unk_54, when
+D_800D2C50 bit 30 is set, D_800D301C is -1 and the battle state is 6 or later
+================
+*/
+void func_800903C0( void )
+{
+    UnkCtx_80071C48 *ctx;
+    UnkGroup_80071C48 *group;
+    s32 i;
+    s32 j;
 
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_80090584);
+    ctx = D_800D2DB8;
+    if ( ( D_800D2C50 & 0x40000000 ) && D_800D301C == -1 && ctx->unk_2 >= 6 ) {
+        for ( i = 0; i < D_800D2E68; i++ ) {
+            func_8009007C( ctx, &ctx->unk_25E8->unk_1C[D_80134BD8[i]] );
+        }
+        for ( i = 0; i < ctx->unk_50; i++ ) {
+            group = &ctx->unk_64[ctx->unk_54[i]];
+            for ( j = 0; j < group->unk_A; j++ ) {
+                func_8009007C( ctx, &group->unk_1C[group->unk_C[j]] );
+            }
+        }
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_8009059C);
+/*
+================
+func_80090540
 
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_80090624);
+Plays D_800D2DF4.unk_6 (low byte) with func_800641E0, unless it is -1
+================
+*/
+void func_80090540( void )
+{
+    if ( D_800D2DF4.unk_6 != -1 ) {
+        func_800641E0( ( D_800D2DF4.unk_6 & 0xFF ) | 0x80000 );
+        func_800641E0( 0x180000 );
+    }
+}
+
+/*
+================
+func_80090584
+
+x of window index's placement in D_800CA3A8
+================
+*/
+s32 func_80090584( s32 index )
+{
+    return D_800CA3A8[index].unk_0.x;
+}
+
+/*
+================
+func_8009059C
+
+Shows (on) or hides a sprite: flags 0x3801
+================
+*/
+void func_8009059C( UnkSprite_8012F4A8 *sprite, s32 on )
+{
+    if ( on != 0 ) {
+        sprite->unk_10 |= 0x3801;
+    } else {
+        sprite->unk_10 &= ~0x3801;
+        func_80055998( sprite, 16, 16 );
+    }
+    if ( sprite->unk_10 & 0x1 ) {
+        func_800559A4( sprite, 128, 0 );
+        func_800559A4( sprite, 128, 1 );
+    }
+}
+
+/*
+================
+func_80090624
+
+Shows or hides the first (group 1) or the last (group 2) five sprites of D_8012F390
+================
+*/
+void func_80090624( s32 group, s32 on )
+{
+    s32 i;
+
+    switch ( group ) {
+    case 1:
+        for ( i = 0; i < 5; i++ ) {
+            func_8009059C( &D_8012F390[i], on );
+        }
+        break;
+    case 2:
+        for ( i = 5; i < 10; i++ ) {
+            func_8009059C( &D_8012F390[i], on );
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_800906C8);
 
-INCLUDE_RODATA("asm/main/nonmatchings/7EDCC", D_8001EE28);
+/*
+================
+func_80090810
 
-INCLUDE_RODATA("asm/main/nonmatchings/7EDCC", D_8001EE3C);
+Moves the cursor (D_800D2AE8, D_800D2AEC) over a 3x3 grid by the pad bits (0x4000 up, 0x8000
+down, 0x10000 left, 0x20000 right) and returns the entry under it, of the second grid when alt
+is set. An empty corner (-1) pulls the cursor back to the middle row or column it came from
+================
+*/
+s32 func_80090810( s32 pad, s32 alt )
+{
+    s16 grid[3][3] = {
+        { -1, 1, -1 },
+        { 3, 0, 4 },
+        { -1, 2, -1 }
+    };
+    s16 altGrid[3][3] = {
+        { -1, 7, -1 },
+        { 8, 5, 9 },
+        { -1, 6, -1 }
+    };
+    s16 col;
+    s16 row;
 
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_80090810);
+    col = D_800D2AE8;
+    row = D_800D2AEC;
+    if ( pad & 0x4000 ) {
+        D_800D2AEC = row - 1;
+    } else if ( pad & 0x8000 ) {
+        D_800D2AEC = row + 1;
+    } else if ( pad & 0x10000 ) {
+        D_800D2AE8 = col - 1;
+    } else if ( pad & 0x20000 ) {
+        D_800D2AE8 = col + 1;
+    }
+    if ( D_800D2AE8 < 0 ) {
+        D_800D2AE8 = 0;
+    }
+    if ( D_800D2AE8 > 2 ) {
+        D_800D2AE8 = 2;
+    }
+    if ( D_800D2AEC < 0 ) {
+        D_800D2AEC = 0;
+    }
+    if ( D_800D2AEC > 2 ) {
+        D_800D2AEC = 2;
+    }
+    if ( alt ) {
+        if ( altGrid[D_800D2AEC][D_800D2AE8] == -1 ) {
+            if ( row == 1 ) {
+                D_800D2AE8 = 1;
+            }
+            if ( col == 1 ) {
+                D_800D2AEC = 1;
+            }
+        }
+        return altGrid[D_800D2AEC][D_800D2AE8];
+    }
+    if ( grid[D_800D2AEC][D_800D2AE8] == -1 ) {
+        if ( row == 1 ) {
+            D_800D2AE8 = 1;
+        }
+        if ( col == 1 ) {
+            D_800D2AEC = 1;
+        }
+    }
+    return grid[D_800D2AEC][D_800D2AE8];
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_80090A9C);
+/*
+================
+func_80090A9C
+
+Sets up the D_8012F390 sprites and the D_8012F550 windows of the battle menus from their tables
+================
+*/
+void func_80090A9C( void )
+{
+    s32 i;
+
+    D_800D2C6C = &D_800D2DF4;
+    D_800D2DF4.unk_0 = 0;
+    D_800D2DF4.unk_2 = 0;
+    D_800D2DF4.unk_4 = 0;
+    func_800585CC( &D_80117698 );
+    for ( i = 0; i < 10; i++ ) {
+        func_80055A04( &D_8012F390[i], &D_800DCCE8[i], D_800CA2F4[i].unk_0, D_800CA2F4[i].unk_8 );
+        D_8012F390[i].unk_14 = D_800CA2F4[i].unk_10;
+        D_8012F390[i].unk_15 = D_800CA2F4[i].unk_11;
+    }
+    for ( i = 0; i < 11; i++ ) {
+        func_80056510( &D_8012F550[i], D_800CA3A8[i].unk_C, &D_800CA3A8[i].unk_0,
+                       D_800CA3A8[i].unk_8 | 0x8 );
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_80090C0C);
 
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_80092928);
+/*
+================
+func_80092928
 
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_80092A10);
+Window handler 1 (open)
+================
+*/
+void func_80092928( unkWindow_t *win )
+{
+    UnkCtx_80071C48 *ctx;
+
+    ctx = D_800D2DB8;
+    win->unk_20 = 0;
+    if ( win->unk_1C & 0x100 ) {
+        win->unk_20 = 800;
+        win->unk_22 = 0;
+        win->unk_24 = D_800D2C58->unk_2;
+    }
+    if ( win->unk_1C & 0x200 ) {
+        win->unk_20 = 802;
+        win->unk_22 = 0;
+        win->unk_26 = 0;
+    }
+    if ( !( win->unk_1C & 0x800 ) ) {
+        D_800D2AF4 = D_800D2AF0 = func_8006E36C();
+    } else {
+        D_800D2AF4 = 4;
+        D_800D2AF0 = ctx->unk_50;
+    }
+    func_8007E160( D_800D2AF8, D_800D2B00, ctx );
+    func_80057DEC( win, D_800D2AF0_panels, 0 );
+}
+
+/*
+================
+func_80092A10
+
+Window handler 2 (release): releases the window (no panels)
+================
+*/
+void func_80092A10( unkWindow_t *win )
+{
+    func_80057E68( win, D_800D2AF0_panels, 0 );
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_80092A38);
 
 INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_80092E0C);
 
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_800933A8);
+/*
+================
+func_800933A8
+
+Window message dispatcher: runs handler msg of D_800CA458 (no panels, no rects)
+================
+*/
+void func_800933A8( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+{
+    D_800CA458[msg]( win, arg2, arg3, D_800D2AF0_panels, D_800CA458_rects, 0, 8 );
+}

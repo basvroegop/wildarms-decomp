@@ -3,66 +3,885 @@
 #include "common.h"
 #include "main/main.h"
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_80093404);
+// Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
+s16 D_800D2E68;
+s32 D_800D2E80;
+s32 D_800D2E94;
+s32 D_800D2EAC;
+s32 D_800D2EC0;
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_80093480);
+// This unit's .sbss, reached through $gp
+s32 D_800D2B08;     // party slots still to place (func_80093E68)
+s32 D_800D2B0C;
+s32 D_800D2B10;
+u8  D_800D2B18;
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_800934A8);
+// interim: the .sdata literals of func_80093834, func_800942A8 and func_8009488C, named while
+// they are still asm
+char D_800D28A0[] = "%8s";
+char D_800D28A4[] = "%4d";
+char D_800D28A8[] = "%d";
+char D_800D28AC[] = "%8s";
+char D_800D28B0[] = "OK?";
+char D_800D28B4[] = "%4d";
+char D_800D28B8[] = "/";
+
+s32 D_800D28BC = 0;
+
+/*
+================
+func_80093404
+
+Window handler 1 (open)
+================
+*/
+void func_80093404( unkWindow_t *win )
+{
+    win->unk_20 = 0;
+    if ( win->unk_1C & 0x100 ) {
+        win->unk_20 = 900;
+        win->unk_22 = 0;
+        win->unk_24 = D_800D2C58->unk_2;
+    }
+    if ( win->unk_1C & 0x200 ) {
+        win->unk_20 = 902;
+        win->unk_22 = 0;
+        win->unk_26 = 0;
+    }
+    func_80057DEC( win, D_800D2B08_panels, 0 );
+}
+
+/*
+================
+func_80093480
+
+Window handler 2 (release): releases the window (no panels)
+================
+*/
+void func_80093480( unkWindow_t *win )
+{
+    func_80057E68( win, D_800D2B08_panels, 0 );
+}
+
+/*
+================
+func_800934A8
+
+Window handler 3 (update): modes 900/901 pick a party slot, 902/903 pick a second one
+================
+*/
+s32 func_800934A8( unkWindow_t *win )
+{
+    UnkCtx_80071C48 *ctx;
+    s32 id;
+    s32 result;
+
+    D_800D2F28 = 1;
+    id = D_80134BD8[D_800D2C58->unk_2];
+    ctx = D_800D2DB8;
+    D_800D2C50 |= 0x02000000;
+    result = 0;
+    switch ( win->unk_20 ) {
+    case 900:
+        D_800D2C58->unk_2 = win->unk_24;
+        switch ( func_80057FF0( win, D_800D2E68, 3, 1, 0 ) ) {
+        case 1:
+            D_800D2F28 = 0;
+            D_800D2C50 &= ~0x02000000;
+            switch ( win->unk_28 ) {
+            case 3:
+                result = 0x40003;
+                break;
+            case 4:
+                result = 0x40004;
+                break;
+            case 6:
+                result = 0x40006;
+                break;
+            case 7:
+                result = 0x40007;
+                break;
+            default:
+                result = 0x80000;
+                break;
+            }
+            if ( result != 0 ) {
+                win->unk_20 = 901;
+            }
+            break;
+        case 2:
+            D_800D2F28 = 0;
+            win->unk_20 = 0;
+            D_800D2C50 &= ~0x02000000;
+            result = 0x10000;
+            break;
+        case 3:
+            break;
+        }
+        break;
+    case 901:
+        win->unk_20 = 900;
+        break;
+    case 902:
+        D_800D2C58->unk_4 = win->unk_26;
+        switch ( func_80057FF0( win, D_800D2E68, 3, 1, 1 ) ) {
+        case 1:
+            D_800D2F28 = 0;
+            win->unk_20 = 903;
+            D_800D2C50 &= ~0x02000000;
+            result = 0x280000;
+            switch ( win->unk_28 ) {
+            case 10:
+                if ( id == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 4 && !( win->unk_1C & 0x1000 ) ) {
+                    result = 0x41203;
+                    func_8007F12C( win, D_800D2C58->unk_2, 1 );
+                } else {
+                    func_8007F12C( win, D_800D2C58->unk_2, 0 );
+                }
+                break;
+            case 1:
+            case 3:
+                if ( D_800D2F08 == 1 ) {
+                    func_8007F12C( win, D_800D2C58->unk_2, 1 );
+                } else {
+                    func_8007F12C( win, D_800D2C58->unk_2, 0 );
+                }
+                break;
+            }
+            break;
+        case 2:
+            result = 0x10000;
+            D_800D2F28 = 0;
+            D_800D2C50 &= ~0x02000000;
+            D_800D2C58->unk_4 = -1;
+            win->unk_20 = 0;
+            if ( win->unk_28 == 10 && ( win->unk_1C & 0x1000 ) ) {
+                win->unk_20 = 903;
+                result = 0x11000;
+            }
+            break;
+        case 3:
+            break;
+        }
+        break;
+    case 903:
+        win->unk_20 = 902;
+        break;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/827E4", func_80093834);
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_80093D4C);
+RECT D_800CA470_rects[] = {};
+unkWindowHandler_t D_800CA470[6] = {
+    func_800584F8,
+    func_80093404,
+    func_80093480,
+    func_800934A8,
+    func_80093834,
+    func_8005852C
+};
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_80093DA8);
+/*
+================
+func_80093D4C
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_80093E40);
+Window message dispatcher: runs handler msg of D_800CA470 (no panels, no rects)
+================
+*/
+void func_80093D4C( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+{
+    D_800CA470[msg]( win, arg2, arg3, D_800D2B08_panels, D_800CA470_rects, 0, 1 );
+}
+
+/*
+================
+func_80093DA8
+
+Window handler 1 (open): copies the party into D_800DD318 and clears the new order
+================
+*/
+void func_80093DA8( unkWindow_t *win )
+{
+    s32 i;
+
+    for ( i = 0; i < D_800D2E68; i++ ) {
+        D_800DD318[i] = D_80134BD8[i];
+        D_800DD324[i] = -1;
+    }
+    win->unk_20 = 0;
+    win->unk_22 = 0;
+    D_800D2B08 = D_800D2E68;
+    win->unk_24 = D_800D2C58->unk_2;
+    func_80057DEC( win, D_800DD2E8, 2 );
+}
+
+/*
+================
+func_80093E40
+
+Window handler 2 (release): releases the window and its 2 panels
+================
+*/
+void func_80093E40( unkWindow_t *win )
+{
+    func_80057E68( win, D_800DD2E8, 2 );
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/827E4", func_80093E68);
 
 INCLUDE_ASM("asm/main/nonmatchings/827E4", func_800942A8);
+#ifdef NON_MATCHING
+// not exact: retail's frame is 8 bytes larger (one dead pseudo on the stack) and it does not
+// hoist the -1 of the two list loops into a saved register; the strings are literals here, so
+// D_800D28A8..D_800D28B0 become literals once this is C
+/*
+================
+func_800942A8
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_80094514);
+Window handler 4 (draw): the slot numbers, the party in its old order (or "OK?" in mode 3),
+the new order so far, and the cursor
+================
+*/
+void func_800942A8( unkWindow_t *win, u_long *ot )
+{
+    s32 i;
+    s32 y;
+    s32 id;
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_80094570);
+    if ( win->unk_0.unk_0 == 3 ) {
+        func_80057ADC( ot, &win->unk_0 );
+        D_800D2554 = 8;
+        for ( i = 0; i < D_800D2E68; i++ ) {
+            func_80057704( 12, ( i << 4 ) | 10, D_800D2558, 0, "%d", i + 1 );
+        }
+        func_80057424( 0x3C0, 0x100 );
+        D_800D2554 = -8;
+        if ( win->unk_20 != 3 ) {
+            y = 10;
+            for ( i = 0; i < D_800D2E68; i++ ) {
+                id = D_800DD318[i];
+                if ( id != -1 ) {
+                    func_80057704( 112, y, D_800D2558, 0, "%8s", D_80011ABC[id] );
+                    y += 16;
+                }
+            }
+        } else {
+            D_800D2554 = 8;
+            func_80057704( 152, 42, D_800D2558, 0, "OK?" );
+        }
+        D_800D2554 = -8;
+        y = 10;
+        for ( i = 0; i < D_800D2E68; i++ ) {
+            id = D_800DD324[i];
+            if ( id == -1 ) {
+                break;
+            }
+            func_80057704( 24, y, D_800D2558, 0, "%8s", D_80011ABC[id] );
+            y += 16;
+        }
+        func_80057424( 0x3C0, 0x100 );
+        if ( win->unk_20 != 3 ) {
+            func_800574CC( 112, ( win->unk_24 << 4 ) | 10, 64, 12, 2 );
+        } else {
+            func_800574CC( 152, 42, 24, 12, 2 );
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_800945F4);
+RECT D_800CA488[2] = {
+    { 0, 0, 96, 64 },
+    { 96, 0, 96, 64 }
+};
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_80094708);
+unkWindowHandler_t D_800CA498[6] = {
+    func_800584F8,
+    func_80093DA8,
+    func_80093E40,
+    func_80093E68,
+    func_800942A8,
+    func_8005852C
+};
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_80094798);
+/*
+================
+func_80094514
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_800947C0);
+Window message dispatcher: runs handler msg of D_800CA498
+================
+*/
+void func_80094514( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+{
+    D_800CA498[msg]( win, arg2, arg3, D_800DD2E8, D_800CA488, 2, 2 );
+}
+
+/*
+================
+func_80094570
+
+Prints the name of the character in party slot slot
+================
+*/
+void func_80094570( s32 slot )
+{
+    s32 id;
+
+    id = D_80134BD8[slot];
+    func_800540F4( D_80011ABC[id], 64, 500, 12, 0, func_80045FEC( &D_80133DEC[id] ) | 0x300 );
+}
+
+/*
+================
+func_800945F4
+
+Window handler 0 (set up): the four gouraud quads of D_800DD370 (the first of each pair
+grey), then the panels at their rects
+================
+*/
+void func_800945F4( unkPanel_t *base )
+{
+    POLY_G4 *p;
+    s32 i;
+    s32 j;
+
+    for ( i = 0; i < 2; i++ ) {
+        p = D_800DD370[i];
+        for ( j = 0; j < 2; j++, p++ ) {
+            SetPolyG4( p );
+            SetSemiTrans( p, 0 );
+            SetShadeTex( p, 0 );
+            if ( j == 0 ) {
+                setRGB0( p, 64, 64, 64 );
+                setRGB1( p, 64, 64, 64 );
+                setRGB2( p, 64, 64, 64 );
+                setRGB3( p, 64, 64, 64 );
+            }
+        }
+    }
+    func_80057D28( base, D_800DD340, D_800CA4B0, 10, 2 );
+}
+
+/*
+================
+func_80094708
+
+Window handler 1 (open)
+================
+*/
+void func_80094708( unkWindow_t *win )
+{
+    s32 id;
+
+    id = D_80134BD8[D_800D2C58->unk_2];
+    win->unk_20 = 500;
+    D_800D2B10 = D_800D2DB8->unk_25E8->unk_1C[id].unk_150;
+    func_80057DEC( win, D_800DD340, 2 );
+    func_80094570( D_800D2C58->unk_2 );
+}
+
+/*
+================
+func_80094798
+
+Window handler 2 (release): releases the window and its 2 panels
+================
+*/
+void func_80094798( unkWindow_t *win )
+{
+    func_80057E68( win, D_800DD340, 2 );
+}
+
+/*
+================
+func_800947C0
+
+Window handler 3 (update)
+================
+*/
+s32 func_800947C0( unkWindow_t *win )
+{
+    D_800D2C50 &= ~0x08000000;
+    D_800D2CB4 &= ~0x2;
+    if ( win->unk_20 == 500 ) {
+        switch ( func_80057FF0( win, 1, 1, 1, 0 ) ) {
+        case 1:
+        case 2:
+            func_8007F1CC( D_800D2C58->unk_2, D_800D2B10 );
+            break;
+        case -1:
+        case 0:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            break;
+        }
+    }
+    D_800D2CB4 |= 0x2;
+    return 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/827E4", func_8009488C);
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_8009506C);
+RECT D_800CA4B0[2] = {
+    { 0, 0, 176, 64 },
+    { 640, 20, 80, 32 }
+};
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_800950C8);
+unkWindowHandler_t D_800CA4C0[6] = {
+    func_800945F4,
+    func_80094708,
+    func_80094798,
+    func_800947C0,
+    func_8009488C,
+    func_8005852C
+};
+
+/*
+================
+func_8009506C
+
+Window message dispatcher: runs handler msg of D_800CA4C0
+================
+*/
+void func_8009506C( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+{
+    D_800CA4C0[msg]( win, arg2, arg3, D_800DD340, D_800CA4B0, 2, 2 );
+}
+
+/*
+================
+func_800950C8
+
+Entry id of D_800139CC
+================
+*/
+UnkStruct_800139CC *func_800950C8( s32 id )
+{
+    return &D_800139CC[id];
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/827E4", func_800950E4);
+#ifdef NON_MATCHING
+// not exact: retail tests D_800D2C50 in each arm (only the flags & 2 tail is shared); GCC
+// merges the two tests into one
+/*
+================
+func_800950E4
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_800951A8);
+Tests a flag of entry id: bit 0 of the pair chosen by D_800D2C50 bit 30, from unk_1C when the
+current character is character 2 with unk_F9 set, else from unk_2
+================
+*/
+s32 func_800950E4( s32 id )
+{
+    UnkCtx_80071C48 *ctx;
+    u32 flags;
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_80095234);
+    ctx = D_800D2DB8;
+    if ( D_80134BD8[D_800D2C58->unk_2] == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 1 ) {
+        flags = func_800950C8( id )->unk_1C >> 9;
+        if ( D_800D2C50 & 0x40000000 ) {
+            return flags & 1;
+        }
+        return flags & 2;
+    } else {
+        flags = func_800950C8( id )->unk_2 >> 1;
+        if ( D_800D2C50 & 0x40000000 ) {
+            return flags & 1;
+        }
+        return flags & 2;
+    }
+}
+#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_800952C4);
+/*
+================
+func_800951A8
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_800952EC);
+A 5-bit field of entry id: from unk_1C when the current character is character 2 with unk_F9
+set, else from unk_2
+================
+*/
+s32 func_800951A8( s32 id )
+{
+    UnkCtx_80071C48 *ctx;
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_80095904);
+    ctx = D_800D2DB8;
+    if ( D_80134BD8[D_800D2C58->unk_2] == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 1 ) {
+        return func_800950C8( id )->unk_1C >> 11;
+    }
+    return ( func_800950C8( id )->unk_2 >> 3 ) & 0x1F;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_8009598C);
+/*
+================
+func_80095234
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_800959AC);
+Window handler 1 (open)
+================
+*/
+void func_80095234( unkWindow_t *win )
+{
+    win->unk_20 = 100;
+    win->unk_22 = D_800D2C58->unk_A;
+    win->unk_24 = D_800D2C58->unk_C;
+    func_80057DEC( win, D_800D2B18_panels, 0 );
+    func_80045B58( win );
+    D_800D2F88 = D_800D2E80 = ( win->unk_0.unk_8.h - 16 ) / 12 * 2;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_80095A08);
+/*
+================
+func_800952C4
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_80095BCC);
+Window handler 2 (release): releases the window (no panels)
+================
+*/
+void func_800952C4( unkWindow_t *win )
+{
+    func_80057E68( win, D_800D2B18_panels, 0 );
+}
+
+/*
+================
+func_800952EC
+
+Window handler 3 (update): the D_8010E6C0 list. Mode 100 picks an entry, mode 101 picks a
+second one: the same entry uses it on the current character (func_8007ECD4), another one swaps
+the two entries
+================
+*/
+s32 func_800952EC( unkWindow_t *win )
+{
+    UnkCtx_80071C48 *ctx;
+    s32 refresh;
+    s32 cursor;
+    s32 changed;
+    s32 result;
+    s32 prev;
+    s32 id;
+    // RULE-EXCEPTION: R30, val holds func_800951A8's result and later the swapped entry id, kind
+    // the use kind and later the swapped count: retail keeps each pair in one register ($a0,
+    // $t0), which separate locals do not reproduce
+    s32 kind;
+    s32 val;
+    char *text;
+
+    refresh = 0;
+    cursor = -1;
+    ctx = D_800D2DB8;
+    id = D_80134BD8[D_800D2C58->unk_2];
+    changed = 0;
+    D_800D2C58->unk_A = win->unk_22;
+    D_800D2C58->unk_C = win->unk_24;
+    D_800D2C58->unk_8 = D_8010E6C0[win->unk_24];
+    D_800D2CB4 &= ~0x2;
+    win->unk_0.unk_8.x = 24;
+    result = 0;
+    switch ( win->unk_20 ) {
+    case 100:
+        prev = win->unk_24;
+        switch ( func_80057FF0( win, D_800D2D5A, D_800D2F88 / 2, 2, 0 ) ) {
+        case -1:
+            cursor = win->unk_24;
+            if ( prev != cursor || func_80057238() != 0 ) {
+                changed = 1;
+            }
+            break;
+        case 1:
+            func_800641E0( 1 );
+            win->unk_20 = 101;
+            win->unk_26 = win->unk_24;
+            break;
+        case 2:
+            result = 0x100000;
+            if ( id == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 1 ) {
+                result = 0x20000;
+            }
+            break;
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            break;
+        }
+        break;
+    case 101:
+        prev = win->unk_26;
+        switch ( func_80057FF0( win, D_800D2D5A, D_800D2F88 / 2, 2, 1 ) ) {
+        case -1:
+            cursor = win->unk_26;
+            if ( prev != cursor || func_80057238() != 0 ) {
+                changed = 1;
+            }
+            break;
+        case 1:
+            if ( win->unk_24 == win->unk_26 ) {
+                win->unk_20 = 102;
+                if ( func_8007E640( win->unk_24 ) != 0
+                     && func_800950E4( D_8010E6C0[win->unk_24] ) != 0 ) {
+                    if ( D_8010E6C0[win->unk_24] == 25 ) {
+                        if ( func_8003050C( 0 ) != 0 ) {
+                            func_800641E0( 1 );
+                            result = 0x68003;
+                            kind = -3;
+                        } else {
+                            func_800641E0( 3 );
+                            kind = 0xFF;
+                        }
+                    } else {
+                        func_800641E0( 1 );
+                        val = func_800951A8( D_8010E6C0[win->unk_24] );
+                        if ( val != 0 ) {
+                            result = 0x40200;
+                            if ( val & 7 ) {
+                                result = 0x40208;
+                            }
+                            if ( val & 0xA ) {
+                                result |= 0x400;
+                            } else if ( val & 1 ) {
+                                result |= 0x800;
+                            }
+                            win->unk_0.unk_8.x = 640;
+                            kind = 0;
+                        } else {
+                            result = 0x280000;
+                            if ( D_8010E6C0[win->unk_24] == 25 ) {
+                                kind = -3;
+                            } else if ( D_8010E6C0[win->unk_24] == 71 ) {
+                                kind = -1;
+                            } else {
+                                kind = 4;
+                            }
+                        }
+                    }
+                    if ( kind < 0xFF ) {
+                        switch ( D_800D2F08 ) {
+                        case 0:
+                            func_8007ECD4( win, D_800D2C58->unk_2, D_8010E6C0[win->unk_24],
+                                           win->unk_26, 1, kind );
+                            break;
+                        case 1:
+                            func_8007ECD4( win, D_800D2C58->unk_2, D_8010E6C0[win->unk_24],
+                                           win->unk_26, 0, kind );
+                            break;
+                        case 2:
+                            func_8007ECD4( win, D_800D2C58->unk_2, D_8010E6C0[win->unk_24],
+                                           win->unk_26, 2, kind );
+                            break;
+                        }
+                    }
+                } else {
+                    func_800641E0( 3 );
+                }
+            } else {
+                func_800641E0( 1 );
+                win->unk_20 = 100;
+                val = D_80133DD8.unk_174[win->unk_26];     // swap the two entries
+                kind = D_80133DD8.unk_274[win->unk_26];
+                D_80133DD8.unk_174[win->unk_26] = D_80133DD8.unk_174[win->unk_24];
+                D_80133DD8.unk_274[win->unk_26] = D_80133DD8.unk_274[win->unk_24];
+                D_80133DD8.unk_174[win->unk_24] = val;
+                D_80133DD8.unk_274[win->unk_24] = kind;
+                refresh = 1;
+                win->unk_24 = win->unk_26;
+            }
+            break;
+        case 2:
+            win->unk_20 = 100;
+            win->unk_24 = win->unk_26;
+            break;
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            break;
+        }
+        break;
+    case 102:
+    case 103:
+        win->unk_20 = 100;
+        break;
+    }
+    if ( refresh ) {
+        func_80045B58( win );
+    }
+    if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
+        if ( D_80104E00[cursor] != 0 ) {
+            text = D_80012B18[D_8010E6C0[cursor]];
+        } else {
+            text = NULL;
+        }
+        func_8005715C( text, changed, win->unk_0.unk_8.x,
+                       win->unk_0.unk_8.y + win->unk_0.unk_8.h - 32, win->unk_0.unk_8.w, 32, 10 );
+        D_800D2F88 = D_800D2E80 - 4;
+        if ( cursor - win->unk_22 >= D_800D2F88 ) {
+            win->unk_22 += 2;
+        }
+    } else {
+        func_80057208();
+        D_800D2F88 = D_800D2E80;
+    }
+    D_800D2CB4 |= 0x2;
+    return result;
+}
+
+/*
+================
+func_80095904
+
+Sets panel->unk_6 to value, or to half of it unless slot is usable (func_8007E640) and its
+entry passes func_800950E4; returns func_8007E640's result
+================
+*/
+s32 func_80095904( s32 slot, s32 value, unkPanel_t *panel )
+{
+    s32 ok;
+
+    ok = func_8007E640( slot );
+    if ( ok != 0 && func_800950E4( D_8010E6C0[slot] ) != 0 ) {
+        panel->unk_6 = value;
+    } else {
+        panel->unk_6 = value / 2;
+    }
+    return ok;
+}
+
+/*
+================
+func_8009598C
+
+Window handler 4 (draw): draws with func_8005B5F8
+================
+*/
+void func_8009598C( unkWindow_t *win, u_long *ot )
+{
+    func_8005B5F8( win, ot );
+}
+
+RECT D_800CA4D8_rects[] = {};
+unkWindowHandler_t D_800CA4D8[6] = {
+    func_800584F8,
+    func_80095234,
+    func_800952C4,
+    func_800952EC,
+    func_8009598C,
+    func_8005852C
+};
+
+/*
+================
+func_800959AC
+
+Window message dispatcher: runs handler msg of D_800CA4D8 (no panels, no rects)
+================
+*/
+void func_800959AC( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+{
+    D_800CA4D8[msg]( win, arg2, arg3, D_800D2B18_panels, D_800CA4D8_rects, 0, 2 );
+}
+
+/*
+================
+func_80095A08
+
+Window handler 1 (open)
+================
+*/
+void func_80095A08( unkWindow_t *win )
+{
+    s32 cols;
+
+    if ( func_8005C05C( win ) != 0 ) {
+        cols = 2;
+    } else {
+        cols = 1;
+    }
+    if ( win->unk_1C & 0x100 ) {
+        win->unk_20 = 200;
+        D_800D28BC = 0;
+    } else {
+        win->unk_20 = 201;
+    }
+    win->unk_22 = ( win->unk_1C & 0x8000 ) ? D_800D2C58->unk_14[0]
+                                           : D_800D2C58->unk_14[D_80134BD8[D_800D2C58->unk_2]];
+    win->unk_26 = win->unk_24 = ( win->unk_1C & 0x8000 )
+                                    ? D_800D2C58->unk_1A[0]
+                                    : D_800D2C58->unk_1A[D_80134BD8[D_800D2C58->unk_2]];
+    func_80057DEC( win, D_800DD400, 2 );
+    func_80045954( win, ( win->unk_1C & 0x8000 ) ? func_8003050C( 0 ) - 1 : D_800D2C58->unk_2 );
+    D_800D2EC0 = -1;
+    D_800D2EAC = -1;
+    D_800D2F88 = D_800D2E94 = ( win->unk_0.unk_8.h - 48 ) / 12 * cols;
+}
+
+/*
+================
+func_80095BCC
+
+Window handler 2 (release): releases the window and its 2 panels
+================
+*/
+void func_80095BCC( unkWindow_t *win )
+{
+    func_80057E68( win, D_800DD400, 2 );
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/827E4", func_80095BF4);
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_80096410);
+/*
+================
+func_80096410
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_80096430);
+Window handler 4 (draw): draws with func_8005CBB8
+================
+*/
+void func_80096410( unkWindow_t *win, u_long *ot )
+{
+    func_8005CBB8( win, ot );
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_8009648C);
+RECT D_800CA4F0[2] = {
+    { 0, 0, 240, 80 },
+    { 0, 80, 240, 32 }
+};
+
+unkWindowHandler_t D_800CA500[6] = {
+    func_800584F8,
+    func_80095A08,
+    func_80095BCC,
+    func_80095BF4,
+    func_80096410,
+    func_8005852C
+};
+
+/*
+================
+func_80096430
+
+Window message dispatcher: runs handler msg of D_800CA500
+================
+*/
+void func_80096430( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+{
+    D_800CA500[msg]( win, arg2, arg3, D_800DD400, D_800CA4F0, 2, 2 );
+}
+
+/*
+================
+func_8009648C
+
+Window handler 1 (open)
+================
+*/
+void func_8009648C( unkWindow_t *win )
+{
+    win->unk_20 = 400;
+    win->unk_22 = 0;
+    win->unk_24 = 0;
+    func_80057DEC( win, D_800D2B20, 0 );
+    func_800458BC( D_800D2C58->unk_2 );
+}
