@@ -493,6 +493,7 @@ void func_800641E0( s32 arg0 );     // shared: 53710
 extern s16  D_800D2D5A;             // shared: 33EE8; entry count of D_8010E6C0
 extern u8   D_8010E6C0[];           // shared: 33EE8, 48D0C, ...
 extern u8   D_80104E00[];
+extern u8   D_80133F4C[];
 extern char *D_80016524[];          // item names; the first character is skipped when shown
 extern s32  D_801341DC[];          // shared: a member of an unknown aggregate (gold?); RMW keeps its address in a register
 extern s32  D_800D2D98;
@@ -561,7 +562,9 @@ void func_800AD4A4( u_long *ot, s32 arg1 );
 void func_800AD6F8( u8 n );
 void func_800AD900( void );
 void func_800AD978( void );
-void func_800ADF9C( void );
+void func_800ADA68( s32 pad );
+void func_800ADF9C( s32 pad );
+void func_800AE180( s32 pad );
 void func_800AE594( u_long *ot, s32 arg1 );
 void func_800AE788( void );
 void func_800AE92C( void );
