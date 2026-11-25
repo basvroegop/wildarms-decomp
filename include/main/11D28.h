@@ -42,6 +42,25 @@ extern s32              D_800D3014;
 extern s32              D_800D3024;         // VSync mode of the main loop
 extern u_char           D_800D2F78[8];      // CdSync result
 extern u16              D_8011FBA0[256];    // file ids 0..255, for the file id lists
+extern u16              D_800D3064;         // width of ? (func_80022BB8 centres on it)
+extern u16              D_800D3066;         // height of ?
+extern s16              D_800D2FE0;         // bounds around the screen centre (func_80022BB8)
+extern s16              D_800D2FE2;
+extern s16              D_800D2FE4;
+extern s16              D_800D2FE6;
+extern s16              D_800D2FE8;
+extern s16              D_800D2FF0;
+extern s16              D_800D2FF2;
+extern s16              D_800D2FF8;
+extern s16              D_800D2FFA;
+extern s16              D_800D2FFC;
+extern s16              D_800D2FFE;
+extern s16              D_800D3008;
+extern s16              D_800D2C84;         // indexes D_801136AC
+extern s32              D_801136AC[];       // 13: the geometry offset is not shaken
+extern s16              D_8012025C;         // indexes D_800C7620: the x shake
+extern s16              D_80120260;         // indexes D_800C7620: the y shake
+extern s16              D_800D3068;         // GTE projection distance
 
 //
 // 11D28.c
@@ -50,6 +69,8 @@ void    func_80022948( u8 r, u8 g, u8 b );
 void    func_80022980( s32 arg0 );
 void    func_8002298C( void );
 void    func_80022BB8( void );
+void    func_80022D28( void );
+void    func_80022EE0( u_long *ot, s32 frame );
 void    func_80022FC8( char *path );
 char    *func_80023030( char *path, char *dir, char *name, char *ext );
 CdlLOC  *func_80023134( char *name, CdlLOC *loc );

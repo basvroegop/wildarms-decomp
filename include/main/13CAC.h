@@ -29,7 +29,9 @@ typedef struct {
 /* 0x14-byte records at D_8012D288; 4F968's page 5 moves the x/y of entries 1 and 2 through
    D_8012D288[unk_24 - 1] (placeholder names, R7) */
 typedef struct {
-    u8  unk_0[0x8];
+    u8  unk_0[0x4];
+    s16 unk_4;                      // width in 16-pixel units (func_80022BB8)
+    s16 unk_6;                      // height in 16-pixel units
     s16 unk_8;                      // x, 0..223 on page 5
     s16 unk_A;                      // y, 8..167 on page 5
     u8  unk_C[0x8];

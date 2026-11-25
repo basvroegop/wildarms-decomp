@@ -104,13 +104,100 @@ void func_8002298C( void )
 INCLUDE_ASM("asm/main/nonmatchings/11D28", func_8002298C);
 #endif
 
-INCLUDE_ASM("asm/main/nonmatchings/11D28", func_80022BB8);
+#ifdef NON_MATCHING
+// NON_MATCHING: 0x14 bytes short. Retail keeps left and top apart from left - 32 and top - 32
+// and adds them to each ( x - 32 ) term; GCC here reassociates left + ( x - 32 ) into
+// ( left - 32 ) + x, sharing the D_800D2FE0 value. The source form that blocks it is open.
+/*
+================
+func_80022BB8
 
-INCLUDE_ASM("asm/main/nonmatchings/11D28", func_80022D28);
+Sets the bounds around the screen centre: the screen's, and those of the two records
+D_8012D288[0] and [1]
+================
+*/
+void func_80022BB8( void )
+{
+    s16     w;
+    s16     h;
+    s32     left;
+    s32     top;
+
+    w = D_800D3064;
+    h = D_800D3066;
+    left = -w / 2;
+    top = -h / 2;
+    D_800D2FE0 = left - 32;
+    D_800D2FE2 = w / 2 + 32;
+    D_800D2FE8 = h / 2 + 64;
+    D_800D2FE4 = top - 32;
+    D_800D2FE6 = left + ( D_8012D288[0].unk_8 - 32 );
+    D_800D2FF2 = top + ( D_8012D288[0].unk_A - 32 );
+    D_800D2FF0 = left + ( D_8012D288[0].unk_8 + 32 ) + D_8012D288[0].unk_4 * 16;
+    D_800D2FFA = top + ( D_8012D288[0].unk_A + 64 ) + D_8012D288[0].unk_6 * 16;
+    D_800D2FF8 = left + ( D_8012D288[1].unk_8 - 32 );
+    D_800D2FFE = top + ( D_8012D288[1].unk_A - 32 );
+    D_800D2FFC = left + ( D_8012D288[1].unk_8 + 32 ) + D_8012D288[1].unk_4 * 16;
+    D_800D3008 = top + ( D_8012D288[1].unk_A + 64 ) + D_8012D288[1].unk_6 * 16;
+}
+#else
+INCLUDE_ASM("asm/main/nonmatchings/11D28", func_80022BB8);
+#endif
+
+/*
+================
+func_80022D28
+
+Sets the GTE screen offset, shaken by the D_800C7620 offsets, and the projection distance
+================
+*/
+void func_80022D28( void )
+{
+    s32     x;
+    s32     y;
+    s32     h;
+
+    if ( ( D_800D2C50 & 0x40000000 )
+         || ( ( D_800D2C50 & 0x20000000 ) && D_801136AC[D_800D2C84] == 13 ) ) {
+        SetGeomOffset( D_80134268.unk_8 + 160, D_80134268.unk_A + 120 );
+        h = 512;
+    } else {
+        x = D_800C7620[D_8012025C] + 160;
+        y = D_800C7620[D_80120260] + 120;
+        SetGeomOffset( D_80134268.unk_8 + x, D_80134268.unk_A + y );
+        h = D_800D3068;
+    }
+    SetGeomScreen( h );
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/11D28", func_80022E0C);
 
-INCLUDE_ASM("asm/main/nonmatchings/11D28", func_80022EE0);
+/*
+================
+func_80022EE0
+
+Puts the display and draw environments of frame buffer frame (both of frame buffer 0 and 1 while
+D_800D2C50 bit 0x4000000 is set) and applies the display mask
+================
+*/
+void func_80022EE0( u_long *ot, s32 frame )
+{
+    if ( D_800D2C50 & 0x4000000 ) {
+        D_80104D20[0].draw.isbg = 0;
+        D_80104D20[1].draw.isbg = 0;
+        PutDispEnv( &D_80104D20[1].disp );
+        PutDrawEnv( &D_80104D20[0].draw );
+    } else {
+        D_80104D20[0].draw.dtd = D_80104D20[1].draw.dtd = ( D_800D2C50 & 0x40000000 ) != 0;
+        D_80104D20[0].draw.isbg = D_80104D20[1].draw.isbg = !( D_800D2C50 & 0x80000000 );
+        PutDispEnv( &D_80104D20[frame].disp );
+        PutDrawEnv( &D_80104D20[frame].draw );
+    }
+    if ( D_80104F00 != D_80104F04 ) {
+        D_80104F04 = D_80104F00;
+        SetDispMask( D_80104F00 );
+    }
+}
 
 /*
 ================

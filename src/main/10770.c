@@ -60,7 +60,19 @@ void func_800215D8( void )
     D_801322B8.unk_18 = GetRCnt( RCntCNT1 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/10770", func_80021604);
+/*
+================
+func_80021604
+
+The DrawSync callback: takes the horizontal-sync count at the first DrawSync of a frame
+================
+*/
+void func_80021604( void )
+{
+    if ( D_801322B8.unk_24 == 0 ) {
+        D_801322B8.unk_20 = GetRCnt( RCntCNT1 );
+    }
+}
 
 /*
 ================
