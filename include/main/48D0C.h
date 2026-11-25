@@ -81,7 +81,6 @@ extern s32              D_800D2F4C;
 
 // read only by this unit's C so far (owners open)
 extern u8               D_800D2C5C;
-extern u8               D_800D2C86;
 extern s16              D_800D2D00[];
 extern u8               D_800D2E12;
 extern unk8012D130_t    *D_8012D130;
