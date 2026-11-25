@@ -471,7 +471,9 @@ extern UnkStruct_8012CC18 D_8012CC18;   // shared: 33EE8, 41554, 9E058, 9EC7C
 typedef struct {
     s32   unk_0;                    // func_800AE788: sum of the 8 records' deltas, times 10
     s32   unk_4;
-    u8    unk_8[0x14];
+    s32   unk_8;
+    s32   unk_C;                    // 99 and 100 open func_800AD6F8 in mode 1
+    u8    unk_10[0xC];
     char *unk_1C;
     char *unk_20;
     char *unk_24;
@@ -491,6 +493,7 @@ extern u8   D_8010E6C0[];           // shared: 33EE8, 48D0C, ...
 extern u8   D_80104E00[];
 extern s32  D_80016524[];
 extern s32  D_801341DC;
+extern s32  D_800D2D98;
 extern UnkStruct_8005537C D_800DFF40;   // shared: 9E058, 9EC7C
 extern UnkStruct_80057D28 D_800D29B4;    // shared: defined in 9E058's .sdata
 extern u8   D_8013419C[64];
@@ -542,6 +545,7 @@ s32  func_800ABA18( s32 i );
 void func_800AC0B8( void );
 void func_800AC268( void );
 s32  func_800AC994( s32 id );
+void func_800AD6F8( u8 n );
 void func_800AD900( void );
 void func_800AD978( void );
 void func_800ADF9C( void );
