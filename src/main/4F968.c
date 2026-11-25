@@ -59,8 +59,8 @@ s32 func_800605D8( s32 n )
 
 INCLUDE_ASM("asm/main/nonmatchings/4F968", func_8006062C);
 #ifdef NON_MATCHING
-// not exact even under the EXTERN-RULE (see main.h): three residues left, all scheduling or
-// loop-invariant motion: the D_8012F8B4 store in page 5, where &D_80104E40 is set up on page 9,
+// not exact: page 5 (retail keeps &D_8012F754 in a register and keeps the D_8012F8B4 store before
+// the rect stores, as if both were members of aggregates), where &D_80104E40 is set up on page 9,
 // and &D_8010E700 hoisted out of the row loop (retail rebuilds it per row)
 /*
 ================

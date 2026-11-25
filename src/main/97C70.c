@@ -925,7 +925,7 @@ void func_800ADA68( s32 pad )
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800ADF9C);
 #ifdef NON_MATCHING
-// not exact even under the EXTERN-RULE: GCC keeps &D_800DD4C8.unk_24 in $s0 and derives
+// not exact: GCC keeps &D_800DD4C8.unk_24 in $s0 and derives
 // &D_800DD4C8 from it; retail reloads the cursor with lui/lh at each use (CSE wall, open)
 /*
 ================
