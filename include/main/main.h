@@ -436,7 +436,36 @@ extern u8   D_800D2C7A;           // shared: defined in 10770; bit per option
 extern s32  D_800D255C;
 extern s32  D_800D2F5C;           // shared: 10770, 1EEF4; seconds, 3599..324000 on page 3
 extern s32  D_800D2D18;
-extern s32  D_801202E0;
+
+/* 0x60-byte records at D_80120280 (13CAC): D_801202E0 and D_80120340 are elements 1 and 2. The
+   page 5 test reads element 1 through the table (retail keeps &D_80120280[1] for the call);
+   count open (placeholder names, R7) */
+typedef struct {
+    u32 unk_0;                      // flags; func_8002A488 sets 0xC000
+    u8  unk_4[0x5C];
+} unk80120280_t;
+
+extern unk80120280_t D_80120280[];  // shared: 13CAC
+
+/* 0x14-byte records at D_8012D274 (13CAC); page 5 moves the x/y of records 1 and 2 (placeholder
+   names, R7) */
+typedef struct {
+    u8  unk_0[0x8];
+    s16 unk_8;                      // x, 0..223 on page 5
+    s16 unk_A;                      // y, 8..167 on page 5
+    u8  unk_C[0x8];
+} unk8012D274_t;
+
+extern unk8012D274_t D_8012D274[];  // shared: 13CAC, 1EEF4, 281D4
+
+void func_80022980( s32 arg0 );     // defined in 11D28
+void func_80022BB8( void );         // defined in 11D28
+void func_80026980( s32 arg0 );     // defined in 13CAC
+void func_8002A488( unk80120280_t *rec );   // defined in 13CAC
+void func_8002A6F4( void );         // defined in 13CAC
+void func_800309A0( s32 n );        // defined in 1EEF4
+void func_800628F0( u8 mono );      // defined in 515FC: SsSetMono or SsSetStereo
+void func_80063B00( s32 arg0 );     // defined in 515FC
 
 extern UnkStruct_80134268 D_80134268;
 extern UnkStruct_800186CC D_800186CC[];
@@ -457,7 +486,7 @@ char *func_80060588( s32 n );
 s32  func_800605D8( s32 n );
 void func_8006062C( unkWindow_t *win );
 void func_80060B6C( unkWindow_t *win );
-void func_80060B94( unkWindow_t *win );
+s32  func_80060B94( unkWindow_t *win );
 void func_80061490( unkWindow_t *win, s32 arg1 );
 void func_800620B0( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 );
 void func_8006210C( unkWindow_t *win, s32 arg1, s32 arg2, unkPanel_t *panels, RECT *rects,
