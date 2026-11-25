@@ -4,6 +4,25 @@
 #include "main/main.h"
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A8890);
+#ifdef NON_MATCHING
+// EXTERN-RULE: exact under the retail addressing rule (see the main.h note)
+/*
+================
+func_800A8890
+
+Opens the six widgets of this menu.
+================
+*/
+void func_800A8890( void )
+{
+    func_8005529C( &D_800DD4C8.base, 0, &D_800D2954, 8 );
+    func_8005529C( &D_800DD4F4, 0, &D_800D295C, 8 );
+    func_8005529C( &D_800DD50C, 0, &D_800D2964, 8 );
+    func_8005529C( &D_800DD524, 0, &D_800D296C, 8 );
+    func_8005529C( &D_800DD53C, 0, &D_800D2974, 8 );
+    func_8005529C( &D_800DD554, 0, &D_800D2974, 8 );
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A8950);
 
@@ -26,6 +45,32 @@ void func_800A9D50( s16 i )
 #endif
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9D98);
+#ifdef NON_MATCHING
+// EXTERN-RULE: exact under the retail addressing rule (see the main.h note)
+/*
+================
+func_800A9D98
+================
+*/
+void func_800A9D98( void )
+{
+    D_800D2954.x = 16;
+    D_800D2954.y = 24;
+    D_800D2954.w = 160;
+    D_800D2954.h = 144;
+    D_800D295C.x = 176;
+    D_800D295C.y = 24;
+    D_800D295C.w = 128;
+    D_800D295C.h = 32;
+    D_800D2964.x = 176;
+    D_800D2964.y = 56;
+    D_800D2964.w = 128;
+    D_800D2964.h = 48;
+    func_8005530C( &D_800DD4C8.base, &D_800D2954, 8 );
+    func_8005530C( &D_800DD4F4, &D_800D295C, 8 );
+    func_8005530C( &D_800DD50C, &D_800D2964, 8 );
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9E4C);
 #ifdef NON_MATCHING

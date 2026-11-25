@@ -468,8 +468,11 @@ extern u16  D_80019760[][8];
 void func_8005530C( UnkStruct_8005537C *w, UnkStruct_80057D28 *rect, s32 arg2 );   // shared: 41554
 
 /* 97C70 .sdata */
+extern UnkStruct_80057D28 D_800D2954;
 extern UnkStruct_80057D28 D_800D295C;
 extern UnkStruct_80057D28 D_800D2964;
+extern UnkStruct_80057D28 D_800D296C;
+extern UnkStruct_80057D28 D_800D2974;
 
 /* 97C70 .sbss */
 extern s16  D_800D2B58;
@@ -482,7 +485,9 @@ extern UnkStruct_8005537C D_800DD4F4;
 extern UnkStruct_8005537C D_800DD50C;
 extern UnkStruct_8005537C D_800DD524;
 extern UnkStruct_8005537C D_800DD53C;
+extern UnkStruct_8005537C D_800DD554;
 
+void func_800A8890( void );
 void func_800A9D50( s16 i );
 void func_800A9D98( void );
 void func_800A9E4C( void );
