@@ -253,10 +253,22 @@ Alleen de succesregel van de byte gate telt. Een functie is pas matched als de g
     welke is onbewezen.
 - **Ongebruikt stackobject van 8 bytes:** `func_8005FE24`, `func_800602F8` en `func_8005DA60` (alle drie in 48D0C)
   matchen alleen met een ongebruikte `RECT` (8 bytes). Ze zijn `MATCH-PENDING`. Mogelijke echte oorzaak: een
-  `RECT`-local die alleen in een debugbuild gebruikt werd. Dat is genuine volgens R17, maar onbewezen; het is een
-  besluit voor de gebruiker.
+  `RECT`-local die alleen in een debugbuild gebruikt werd. Dat is genuine volgens R17, maar onbewezen.
+  **Besluit van de gebruiker (2026-11-25): strikt.** Ze blijven `MATCH-PENDING`. Zie "Uitgestelde besluiten".
 - **Lege functies** die splat als `void f(void) {}` schrijft, tellen mee als matched. Hun prototype (de
   parameters) is nog niet bewezen.
+
+### Uitgestelde besluiten
+
+**Besluit van de gebruiker (2026-11-25):** keuzes die op zwak of onbewezen bewijs rusten, houden we strikt.
+Bewaar ze tot het gros van de code gedaan is; dan is er misschien meer bewijs. Workers en orchestrator beslissen
+zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten het geval in deze lijst.
+
+| geval | functies | wat er beslist moet worden |
+|---|---|---|
+| Ongebruikte `RECT` (frame van 8 bytes) | 48D0C: `func_8005FE24`, `func_800602F8` (en de draft `func_8005DA60`) | debug-restant (R17-genuine) of nog onbekende bron |
+| Welke callee een waarde teruggeeft | 48D0C: `func_8005C130` | `func_8005C054`, `func_80045954` of `func_80057DEC` als impliciete `int` |
+| Namen uit alleen de linkvolgorde | libsnd `_SsSetNrpnVabAttr15/17/18/19` | namen houden of terug naar placeholders |
 
 ### Rule-wijzigingen ten opzichte van de catalogus
 
