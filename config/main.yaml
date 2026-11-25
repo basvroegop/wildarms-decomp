@@ -424,6 +424,9 @@ segments:
       - [0xC1A00, sdata, 33EE8]
       - [0xC1A24, sdata, 41554]
       - [0xC1A5C, .sdata, 48D0C]
+      # 48D0C's .sdata ends on "%7ld" (0x75 bytes); retail starts the next object's .sdata 4-aligned,
+      # which the SUBALIGN(2) link cannot reproduce for a C object: the 3 bytes are linker fill.
+      - [0xC1AD1, pad, 48D0C_sdata_pad]
       - [0xC1AD4, .sdata, 4F968]
       - [0xC1B08, sdata, 515FC]
       - [0xC1B18, sdata, 53710]

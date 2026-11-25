@@ -104,6 +104,29 @@ extern RECT         D_800C8978_rects[];
 extern RECT         D_800C8AB8_rects[];
 extern RECT         D_800C8AD0_rects[];
 
+// 48D0C .sdata: string literals of functions still in asm (func_8005A3EC, func_8005B5F8,
+// func_8005CBB8, func_8005E17C, func_8005F278), named until those functions are C
+extern char         D_800D267C[];
+extern char         D_800D2680[];
+extern char         D_800D2684[];
+extern char         D_800D268C[];
+extern char         D_800D2690[];
+extern char         D_800D2698[];
+extern char         D_800D269C[];
+extern char         D_800D26A4[];
+extern char         D_800D26A8[];
+extern char         D_800D26B0[];
+extern char         D_800D26B8[];
+extern char         D_800D26BC[];
+extern char         D_800D26C0[];
+extern char         D_800D26C8[];
+extern char         D_800D26CC[];
+extern char         D_800D26D4[];
+extern char         D_800D26D8[];
+extern char         D_800D26E0[];
+extern char         D_800D26E4[];
+extern char         D_800D26EC[];
+
 // six 20-entry byte tables read by func_8005F278 (placeholder names, R7)
 extern u8           D_800C8A28[20];
 extern u8           D_800C8A3C[20];
