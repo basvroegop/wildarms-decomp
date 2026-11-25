@@ -1,4 +1,4 @@
-// 10770.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 10770.c -- boot, the frame callbacks and the main loop (main); placeholder unit name (R7)
 
 #include "common.h"
 #include <libapi.h>

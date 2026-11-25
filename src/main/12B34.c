@@ -1,4 +1,4 @@
-// 12B34.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 12B34.c -- loading the file blocks and their images into VRAM; placeholder unit name (R7)
 
 #include "common.h"
 #include <memory.h>

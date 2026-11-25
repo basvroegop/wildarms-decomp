@@ -1,4 +1,4 @@
-// 966F8.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 966F8.c -- VRAM image helpers and the name entry panels; placeholder unit name (R7)
 
 #include "common.h"
 #include "main/main.h"

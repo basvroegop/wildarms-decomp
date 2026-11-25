@@ -1,4 +1,4 @@
-// 11D28.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 11D28.c -- screen set-up and the file layer (CD and PCsim host); placeholder unit name (R7)
 
 #include "common.h"
 #include <libapi.h>
@@ -406,6 +406,7 @@ s32 func_800233B0( s32 read )
     if ( ( D_800D2C4E & 0xC0 ) == 0xC0 ) {
         if ( read ) {
             while ( D_800D259C > 0 ) {
+                // the ready callback counts the sectors down
             }
             ret = D_800D259C;
         } else {

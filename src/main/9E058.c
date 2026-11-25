@@ -1,4 +1,4 @@
-// 9E058.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 9E058.c -- the button configuration panel; placeholder unit name (R7)
 
 #include "common.h"
 #include "main/main.h"
