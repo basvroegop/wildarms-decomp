@@ -113,11 +113,37 @@ typedef struct {
 typedef struct {
     u8      unk_0;
     u8      unk_1;      // flags
-    u8      unk_2[0x22];
+    s16     unk_2;      // level
+    s16     unk_4;
+    s16     unk_6;
+    s16     unk_8;
+    s16     unk_A;
+    s16     unk_C;
+    s16     unk_E;
+    s16     unk_10;
+    s16     unk_12;
+    s16     unk_14;
+    s16     unk_16;
+    s16     unk_18;
+    s16     unk_1A;
+    s16     unk_1C;
+    s16     unk_1E;
+    s32     unk_20;     // from unkLevel_t.unk_0 of the current level
     s16     unk_24[5];  // per equipment slot: entry id, < 0 for none
     u8      unk_2E;
     u8      unk_2F[0x5];
 } unkCharacter_t;
+
+// shared: the 8-byte per-level records listed by D_800187A4 (one table per character)
+typedef struct {
+    s32     unk_0;
+    u32     unk_4_0 : 8;    // subtracted from unkCharacter_t unk_4 and unk_6
+    u32     unk_4_8 : 8;    // ... unk_8 and unk_A
+    u32     unk_4_16 : 4;   // ... unk_C
+    u32     unk_4_20 : 4;   // ... unk_E
+    u32     unk_4_24 : 4;   // ... unk_10
+    u32     unk_4_28 : 4;   // ... unk_12
+} unkLevel_t;
 
 // shared: target of D_801341E8 (placeholder names, R7)
 typedef struct {
@@ -174,6 +200,8 @@ typedef struct {
     char    unk_1[1];   // name, NUL-terminated
 } unkEntryName_t;
 
+extern unkLevel_t       *D_800187A4[];      // shared: in the unowned table rodata; per character
+extern u8               D_800D2C5C;         // shared
 extern unkEntryName_t   *D_80011C3C[];      // shared: in the unowned table rodata
 extern s16              D_800D2554;         // shared: text spacing
 extern s32              D_800D2558;         // shared: text colour
@@ -195,6 +223,8 @@ extern char             *D_80012B18[];      // shared: in the unowned table roda
 extern char             *D_80017EFC[];      // shared: in the unowned table rodata
 
 // shared: defined in other units (signatures from the call sites)
+s32  func_80026520( void );
+void func_800465D8( s32 id, s32 level );
 void func_80046EE0( unkCharacter_t *ch, s32 arg1, s32 id );
 s16  func_800584A8( s32 slot, s32 count );
 s16  func_800584E0( s32 slot, s32 count );

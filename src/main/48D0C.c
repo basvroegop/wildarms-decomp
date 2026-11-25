@@ -1020,7 +1020,98 @@ void func_8005EE88( unkWindow_t *win )
     func_80057E68( win, D_800DC998, 4 );
 }
 
+#ifdef NON_MATCHING
+/*
+================
+func_8005EEB0
+
+Window handler 3 (update). While D_800D2C5C bit 0 is set, pad bit 0x1000 with 0x8000000,
+0x200000 or 0x80000 cycles unk_1C, raises or lowers the current character's level (unk_2)
+================
+*/
+s32 func_8005EEB0( unkWindow_t *win )
+{
+    s32 refresh;
+    s32 result;
+    s32 pad;
+    s32 id;
+    unkCharacter_t *ch;
+    unkLevel_t *levels;
+    s32 i;
+    // R36: retail reserves 8 bytes of locals that no instruction touches; an unused RECT gives
+    // exactly that frame. What the original local was is open (MATCH-PENDING, R17)
+    RECT rect;
+
+    refresh = 0;
+    result = 0;
+    if ( ( D_800D2C5C & 1 ) && ( ( pad = func_80026520() ) & 0x1000 ) ) {
+        id = D_80133DE0[D_800D2C58->unk_2];
+        ch = &D_80133DEC[id];
+        levels = D_800187A4[id];
+        if ( pad & 0x8000000 ) {
+            ch->unk_1C++;
+            if ( ch->unk_1C >= 5 ) {
+                ch->unk_1C = 0;
+            }
+        }
+        if ( pad & 0x200000 ) {
+            if ( ch->unk_2 < 98 ) {
+                ch->unk_2++;
+                func_800465D8( id, ch->unk_2 );
+                ch->unk_20 = levels[ch->unk_2].unk_0;
+            }
+        }
+        if ( pad & 0x80000 ) {
+            if ( ch->unk_2 > 0 ) {
+                ch->unk_4 -= levels[ch->unk_2].unk_4_0;
+                ch->unk_6 -= levels[ch->unk_2].unk_4_0;
+                ch->unk_8 -= levels[ch->unk_2].unk_4_8;
+                ch->unk_A -= levels[ch->unk_2].unk_4_8;
+                ch->unk_C -= levels[ch->unk_2].unk_4_16;
+                ch->unk_E -= levels[ch->unk_2].unk_4_20;
+                ch->unk_10 -= levels[ch->unk_2].unk_4_24;
+                ch->unk_12 -= levels[ch->unk_2].unk_4_28;
+                ch->unk_14 = ch->unk_C;
+                ch->unk_16 = ch->unk_E / 2;
+                ch->unk_18 = ch->unk_10 / 2;
+                ch->unk_1A = ch->unk_12 / 10;
+                ch->unk_2--;
+                ch->unk_20 = levels[ch->unk_2].unk_0;
+            }
+        }
+    } else {
+        switch ( func_80057FF0( win, 1, 1, 1, 0 ) ) {
+        case -1:
+            break;
+        case 1:
+            if ( D_800D2C4E & 0x22 ) {
+                // R36: retail counts an empty three-pass loop here; its body is unknown
+                // (code compiled out, or never written). MATCH-PENDING, R17
+                for ( i = 0; i < 3; i++ ) {
+                }
+            }
+            break;
+        case 2:
+            result = 0x20000;
+            break;
+        case 5:
+            D_800D2C58->unk_2 = func_800584A8( D_800D2C58->unk_2, D_800D2E68 );
+            refresh = 1;
+            break;
+        case 6:
+            D_800D2C58->unk_2 = func_800584E0( D_800D2C58->unk_2, D_800D2E68 );
+            refresh = 1;
+            break;
+        }
+    }
+    if ( refresh ) {
+        func_800458D0( D_800D2C58->unk_2 );
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005EEB0);
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005F278);
 
