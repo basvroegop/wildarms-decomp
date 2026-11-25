@@ -69,9 +69,46 @@ INCLUDE_RODATA("asm/main/nonmatchings/4F968", D_800118D8);
 
 INCLUDE_ASM("asm/main/nonmatchings/4F968", func_80061490);
 
-INCLUDE_ASM("asm/main/nonmatchings/4F968", func_800620B0);
+/*
+================
+func_800620B0
 
-INCLUDE_ASM("asm/main/nonmatchings/4F968", func_8006210C);
+Dispatcher for this module's menu callbacks (D_800C8AFC). Every menu module ends in one of
+these; the others pass a rect list at the start of their own .data, which here is the address
+of D_800C8AE8.
+================
+*/
+s32 func_800620B0( s32 page, UnkStruct_8006062C *win, s32 arg1, s32 arg2 )
+{
+    // the rect list is empty (count 0); it has no symbol of its own until 4F968's .data is in C
+    return D_800C8AFC[page]( win, arg1, arg2, D_800D29E0, (UnkStruct_80057D28 *)D_800C8AE8, 0, 2 );
+}
+
+/*
+================
+func_8006210C
+
+First callback of the 515FC menu table (D_800C8B14).
+================
+*/
+void func_8006210C( UnkStruct_8006062C *win, s32 arg1, s32 arg2, UnkStruct_8005537C *children,
+                    UnkStruct_80057D28 *rects, s32 numRects, s32 arg6, s32 page )
+{
+    char *str;
+
+    win->unk_20 = page;
+    win->unk_24 = D_80133DEC[win->unk_20].unk_0;
+    win->unk_26 = -1;
+    func_80057DEC( win, D_800D29E0, 0 );
+
+    func_80050E4C( win->unk_20 + 500 );
+    if ( func_80050E4C( win->unk_20 + 500 ) ) {
+        str = D_80017FAC[1];
+    } else {
+        str = D_80018198[D_8013420C[win->unk_20]];
+    }
+    func_800540F4( str, 320, win->unk_20 * 16 + 288, 15, 0, 0x303 );
+}
 
 /*
 ================

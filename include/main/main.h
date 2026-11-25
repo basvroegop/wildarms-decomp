@@ -316,16 +316,46 @@ typedef struct {
     s16 unk_26;
 } UnkStruct_8006062C;               // shared: used by 48D0C, 4F968, 515FC
 
+/* Child rect of a menu window, relative to the window's x, y (func_80057D28). */
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+} UnkStruct_80057D28;               // shared: used by 41554, 48D0C, 4F968, 515FC
+
+/* Menu page callback, called through each menu module's table by its dispatcher. */
+typedef s32 (*UnkFunc_800620B0)( UnkStruct_8006062C *win, s32 arg1, s32 arg2,
+                                  UnkStruct_8005537C *children, UnkStruct_80057D28 *rects,
+                                  s32 numRects, s32 arg6 );   // shared: used by 48D0C, 4F968, 515FC
+
 extern UnkStruct_8005537C D_800D29E0[];     // shared: empty child list passed by 48D0C, 4F968, 515FC, 53710
 
+s32  func_80050E4C( s32 flag );      // shared: 33EE8; nonzero when bit flag of D_80104570 is set
+void func_800540F4( char *str, s32 x, s32 y, s32 arg3, s32 arg4, s32 arg5 );   // shared: 41554
 void func_80057DEC( UnkStruct_8006062C *win, UnkStruct_8005537C *children, s32 numChildren );
 void func_80057E68( UnkStruct_8006062C *win, UnkStruct_8005537C *children, s32 numChildren );
 
+/* 0x34-byte record table indexed by a 515FC menu page. */
+typedef struct {
+    u8 unk_0;
+    u8 unk_1[0x33];
+} UnkStruct_80133DEC;
+
+extern UnkStruct_80133DEC D_80133DEC[];
+extern s16  D_8013420C[];
+extern char *D_80017FAC[];         // shared: { "-------", "Cannot select." }, also read by 48D0C
+extern char *D_80018198[];          // shared: string table in the game-table block
+
 extern char *D_800C8AE8[5];         // rank letters "O", "T", "D", "E", "?"
+extern UnkFunc_800620B0 D_800C8AFC[6];
 
 char *func_80060588( s32 n );
 s32  func_800605D8( s32 n );
 void func_80060B6C( UnkStruct_8006062C *win );
+s32  func_800620B0( s32 page, UnkStruct_8006062C *win, s32 arg1, s32 arg2 );
+void func_8006210C( UnkStruct_8006062C *win, s32 arg1, s32 arg2, UnkStruct_8005537C *children,
+                    UnkStruct_80057D28 *rects, s32 numRects, s32 arg6, s32 page );
 void func_800621F4( UnkStruct_8006062C *win );
 
 #endif /* MAIN_MAIN_H */
