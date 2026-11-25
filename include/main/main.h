@@ -168,6 +168,13 @@ typedef struct {
     char    unk_3[1];   // text, NUL-terminated
 } unkMenuEntry_t;
 
+// shared: the entries listed by D_80011C3C: an icon palette and the name
+typedef struct {
+    u8      unk_0;      // icon palette
+    char    unk_1[1];   // name, NUL-terminated
+} unkEntryName_t;
+
+extern unkEntryName_t   *D_80011C3C[];      // shared: in the unowned table rodata
 extern s16              D_800D2554;         // shared: text spacing
 extern s32              D_800D2558;         // shared: text colour
 extern s16              D_800D2C88;         // shared

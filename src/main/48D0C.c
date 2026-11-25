@@ -785,7 +785,69 @@ s32 func_8005D9F4( unkWindow_t *win, s32 value )
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005D9F4);
 #endif
 
+#ifdef NON_MATCHING
+/*
+================
+func_8005DA60
+
+Window handler 4 (draw): the five equipment slots of the current character, their entries
+from D_80011C3C, and the cursor
+================
+*/
+void func_8005DA60( unkWindow_t *win, s32 arg1 )
+{
+    unkPanel_t *panel;
+    unkCharacter_t *ch;
+    s16 shade;
+    s32 i;
+    s32 y;
+    // R36: retail reserves 8 bytes of locals that no instruction touches; an unused RECT gives
+    // exactly that frame. What the original local was is open (MATCH-PENDING, R17)
+    RECT rect;
+
+    ch = &D_80133DEC[D_80133DE0[D_800D2C58->unk_2]];
+    panel = &win->unk_0;
+    if ( win->unk_0.unk_0 == 3 ) {
+        func_80057ADC( arg1, win );
+        shade = win->unk_0.unk_6;
+        win->unk_0.unk_6 = func_8005D9F4( win, shade );
+        for ( i = 0; i < 5; i++ ) {
+            func_80057310( 8, i * 16 + 16, 32, 8, 80, i * 8, 0x3C0, 0x107 );
+        }
+        func_80057424( 0x380, 0x100 );
+        for ( i = 0; i < 5; i++ ) {
+            if ( ch->unk_24[i] >= 0 ) {
+                func_80057310( 38, i * 16 + 12, 12, 12, ch->unk_24[i] % 20 * 12, ch->unk_24[i] / 20 * 12,
+                               D_80011C3C[ch->unk_24[i]]->unk_0 * 16, 0x1F3 );
+            }
+        }
+        func_80057424( 0x340, 0x100 );
+        func_80057310( 36, 108, 72, 8, 176, 0, 0x3C0, 0x107 );
+        func_80057424( 0x380, 0x100 );
+        D_800D2554 = -7;
+        for ( i = 0; i < 5; i++ ) {
+            if ( ch->unk_24[i] >= 0 ) {
+                func_80057704( 50, i * 16 + 13, D_800D2558, 0, D_80011C3C[ch->unk_24[i]]->unk_1 );
+            }
+        }
+        func_80057424( 0x3C0, 0x100 );
+        panel->unk_6 = shade;
+        if ( win->unk_24 != 5 ) {
+            y = win->unk_24 * 16 + 12;
+        } else {
+            y = 106;
+        }
+        if ( win->unk_20 == 300 ) {
+            func_800574CC( 8, y, 129, 12, 2 );
+        }
+        if ( win->unk_20 == 301 ) {
+            func_800574CC( 8, y, 129, 12, 1 );
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005DA60);
+#endif
 
 /*
 ================
