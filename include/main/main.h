@@ -430,6 +430,30 @@ void func_80052684( UnkStruct_8012CC18 *box );
 void func_8005529C( UnkStruct_8005537C *w, s32 arg1, UnkStruct_80057D28 *rect, s32 arg3 );
 void func_8005537C( UnkStruct_8005537C *w );
 
+/* 0xC-byte record in the unowned table block. 8B14C's lane declares the same record with 0x0-0x3
+   as one u8[4]; this unit reads 0x0, 0x1 and 0x2 separately (orchestrator: merge the two). */
+typedef struct {
+    u8  unk_0;
+    u8  unk_1;
+    u16 unk_2;
+    u16 unk_4;
+    u8  unk_6[0x2];
+    u8  unk_8;
+    u8  unk_9[0x3];
+} UnkEntry_80015F2C;                // shared: used by 8B14C, 97C70
+
+/* 6-byte record; unk_0 indexes D_80015F2C. */
+typedef struct {
+    u8  unk_0;
+    u8  unk_1;
+    u8  unk_2;
+    u8  unk_3;
+    u16 unk_4;
+} UnkStruct_8013414C;
+
+extern UnkEntry_80015F2C D_80015F2C[];
+extern UnkStruct_8013414C D_8013414C[];
+
 extern UnkStruct_8012CC18 D_8012CC18;   // shared: 33EE8, 41554, 9E058, 9EC7C
 extern char *D_8010E094[];
 extern UnkStruct_8005537C D_800DFF40;   // shared: 9E058, 9EC7C

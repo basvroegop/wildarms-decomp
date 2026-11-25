@@ -65,9 +65,25 @@ INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AB3B0);
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AB91C);
 
-INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AB988);
+/*
+================
+func_800AB988
+================
+*/
+s32 func_800AB988( s32 i )
+{
+    return D_80015F2C[D_8013414C[i].unk_0].unk_0 + D_8013414C[i].unk_2 * 2;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AB9D0);
+/*
+================
+func_800AB9D0
+================
+*/
+s32 func_800AB9D0( s32 i )
+{
+    return D_80015F2C[D_8013414C[i].unk_0].unk_1 + D_8013414C[i].unk_3;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800ABA18);
 
