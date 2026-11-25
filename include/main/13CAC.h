@@ -45,6 +45,7 @@ extern unk8012D288_t    D_8012D288[];
 //
 // 13CAC.c
 //
+void func_800248CC( void );
 void func_80025130( s32 arg0, s32 arg1, s32 arg2 );
 void *func_80025208( s32 id );
 void *func_80025440( s32 id );

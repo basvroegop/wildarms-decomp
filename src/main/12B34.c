@@ -102,7 +102,39 @@ void func_80023FA8( void )
     func_80064958( &rect, func_80025208( 601 ) );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/12B34", func_80024024);
+/*
+================
+func_80024024
+
+Loads part n of file block -6 (from the CD, or from the development unit's memory) into block
+-7, n from func_80045F84 (4 while D_8010DFB8.unk_D4 is set), and unpacks it with block -6
+================
+*/
+void func_80024024( void )
+{
+    s32     n;
+
+    n = D_800D3038;
+    if ( D_8010DFB8.unk_D4 ) {
+        n = 4;
+    } else {
+        n = func_80045F84( n );
+    }
+    if ( D_800D2C4E & 0x80 ) {
+        do {
+            do {
+                func_80023448( &D_800D2EEC[n + 9] );
+            } while ( func_800233B0( 0 ) < 0 );
+            func_8002356C( &D_800D2EEC[n + 9], func_80025208( -7 ), 0x16000 );
+        } while ( func_800233B0( 1 ) < 0 );
+    } else {
+        memcpy( func_80025208( -7 ), (u_char *)func_80025440( -6 ) + n * 0x30000, 0x16000 );
+    }
+    func_80064DA8( func_80025208( -7 ), func_80025208( -6 ), 0 );
+    func_800248CC();
+    D_800D3030 = -1;
+    D_800D302C = -1;
+}
 
 /*
 ================
@@ -141,7 +173,24 @@ void func_8002425C( void )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/12B34", func_800242AC);
+/*
+================
+func_800242AC
+
+Loads file blocks -4, -5 and -11, each 0x15000 bytes in: from the CD (block -4 only), or else
+from the development unit's memory
+================
+*/
+void func_800242AC( void )
+{
+    if ( D_800D2C4E & 0x80 ) {
+        func_8002356C( D_800D2EB8, (u_char *)func_80025208( -4 ) + 0x15000, 0x91000 );
+        return;
+    }
+    memcpy( (u_char *)func_80025208( -4 ) + 0x15000, func_80025440( -4 ), 0x15000 );
+    memcpy( (u_char *)func_80025208( -5 ) + 0x15000, func_80025440( -5 ), 0x44000 );
+    memcpy( (u_char *)func_80025208( -11 ) + 0x15000, func_80025440( -11 ), 0x38000 );
+}
 
 /*
 ================

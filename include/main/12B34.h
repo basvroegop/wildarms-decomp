@@ -20,6 +20,9 @@ typedef struct {
 // read only by this unit's C so far (owners open: .bss commons)
 extern unk8012D140_t    *D_8012D140;
 extern s32              D_800D2C98;         // the image records loaded, + 6
+extern s32              D_800D3038;         // passed to func_80045F84 by func_80024024
+extern s32              D_800D302C;         // set to -1 by func_80024024
+extern s32              D_800D3030;
 
 //
 // 12B34.c
@@ -28,7 +31,9 @@ void func_80023754( void );
 void func_80023A28( void );
 void func_80023FA8( void );
 void func_800241F0( void );
+void func_80024024( void );
 void func_8002423C( void );
+void func_800242AC( void );
 void func_8002425C( void );
 void func_80024560( void );
 void func_800245BC( void );

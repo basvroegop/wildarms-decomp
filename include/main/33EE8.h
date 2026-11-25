@@ -22,6 +22,7 @@ void func_80045BC0( unkWindow_t *win, s32 id, s32 arg2 );
 void func_80045D3C( void );
 void func_80045DC8( void );
 void func_80045E74( void );
+s32  func_80045F84( s32 arg0 );
 s32  func_80045FEC( unkCharacter_t *ch );       // text colour flags for ch
 s32  func_80046058( s32 id );       // slot of id in D_80133DD8.unk_174, or a free one
 s32  func_800460CC( s32 arg0 );
