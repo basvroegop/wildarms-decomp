@@ -222,6 +222,9 @@ modules en alle workers:
 | eerste C-concept | `tools/m2c <unit> <func>` (m2c, gepind in het image). De uitvoer is een concept, nooit bron: herschrijf het tot het de rules haalt |
 | permuter | `/opt/permuter` in het image. Alleen voor een gediagnosticeerde register- of schedulingmuur (skill `permute`). Een resultaat is een aanwijzing, geen bron (R17) |
 
+De Makefile draait met `pipefail`: een fout van cc1 in de pijp `cpp | cc1 | maspsx | as` laat de build falen.
+Vóór 2026-11-25 ging zo'n fout ongemerkt verloren.
+
 Alleen de succesregel van de byte gate telt. Een functie is pas matched als de gate OK is *en* de rules haalt.
 
 ### Checkerconventies
@@ -377,4 +380,13 @@ Open:
 10. **R30-patroon:** in `97C70`/`4F968` staan 7 onderbouwde `RULE-EXCEPTION: R30`. Retail houdt twee betekenissen
     in één pseudo, en een tweede local verplaatst een register. Waarschijnlijk hergebruikte het team generieke
     locals (`n`, `i`, `id`). Elke uitzondering blijft bewijs uit de bytes nodig hebben.
-11. **Sibling binaries** (JP SCPS-10028, PAL, demo's) verzamelen en controleren op symbolen.
+11. **`827E4` is waarschijnlijk meerdere bronbestanden:** er zijn dubbele `"%8s"`/`"%4d"`-literals, en het eerste
+    bestand eindigt vóór `func_80093DA8`.
+12. **Tabel `D_800C8FD0`** (battle-state-handlers) staat in de `.data` van `6491C`, maar noemt `func_80073150`
+    (`5BA18`) en alle 20 functies van `62670`. Waarschijnlijk hoort hij bij `62670`, en is `func_80073150` daar de
+    eerste functie.
+13. **Niet-additieve typewijzigingen, wachtend:**
+    - `unit->unk_110` als `UnkCmd_8008EE10[2]` (`62670`: 80074780/800748D0; raakt `8ACEC`/`8B14C`);
+    - `unkGame_t.unk_8` als struct van 12 bytes (`7EDCC` 800906C8, `827E4` 80093E68; raakt `48D0C`);
+    - `unk_408` overlapt `D_801341E0`/`E8`/`EC`/`F8` (R2).
+14. **Sibling binaries** (JP SCPS-10028, PAL, demo's) verzamelen en controleren op symbolen.

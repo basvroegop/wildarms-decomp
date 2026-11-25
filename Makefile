@@ -1,6 +1,10 @@
 # Wild Arms (SCUS-94608) matching decomp. Run inside the toolchain: tools/dk make
 # Targets: split (regenerate asm/ and build/*.ld), all (build), check (byte gate).
 
+# A failing stage of the cpp | cc1 | maspsx | as pipe must fail the build (cc1 errors were silently lost).
+SHELL       := /bin/bash
+.SHELLFLAGS := -o pipefail -c
+
 CROSS   := mips-linux-gnu-
 AS      := $(CROSS)as
 LD      := $(CROSS)ld
