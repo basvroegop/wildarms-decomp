@@ -28,12 +28,6 @@ s32 func_8002F328( void );
 // 48D0C.c
 //
 
-// shared: PsyQ libgpu.h RECT, verbatim; move to the SDK header once include/psyq exists
-typedef struct {
-    short x, y;     /* offset point on VRAM */
-    short w, h;     /* width and height */
-} RECT;
-
 // shared: used by 33EE8, 41554, 472B0, 4F968, 515FC, 53710, 97C70, 9E058, 9EC7C. A 0x18-byte
 // menu panel record; a window starts with the same layout, and the 41554 helpers step through
 // arrays of them (placeholder names, R7)

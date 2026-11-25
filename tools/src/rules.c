@@ -22,6 +22,8 @@ static void add(const srcfile_t *f, int line, const char *rule, int is_match, co
                 const char *subject, const char *fmt, ...)
 {
     ruleset_t *rs = g_rs;
+    if (f->is_sdk)
+        return; /* SDK headers (include/psyq/) are vendor material: never a finding of ours */
     if (rs->nf == rs->cap) {
         rs->cap = rs->cap ? rs->cap * 2 : 256;
         rs->f = xrealloc(rs->f, rs->cap * sizeof(finding_t));
@@ -522,9 +524,14 @@ static void check_r1_r2(ruleset_t *rs)
             tdef_t *b = &g_td[j];
             if (b->f == a->f || strcmp(a->key, b->key) != 0 || strcmp(a->body, b->body) == 0)
                 continue;
+            if (a->f->is_sdk && b->f->is_sdk)
+                continue; /* the SDK's own headers are vendor material, not reconstructed source */
             if (map_has(&seen, a->key))
                 break;
             map_put(&seen, a->key, (void *)1);
+            if (a->f->is_sdk) { /* report on our side of an SDK clash */
+                tdef_t *t = a; a = b; b = t;
+            }
             add(a->f, a->line, "R1", 1, NULL, a->subject, "type '%s' is also defined in %s:%d with a different body",
                 a->key, b->f->path, b->line);
             break;
@@ -589,7 +596,12 @@ static void check_r1_r2(ruleset_t *rs)
             gdecl_t *b = &g_gd[j];
             if (strcmp(a->name, b->name) != 0 || strcmp(a->type, b->type) == 0 || map_has(&done, a->name))
                 continue;
+            if (a->f->is_sdk && b->f->is_sdk)
+                continue; /* the SDK's own headers are vendor material, not reconstructed source */
             map_put(&done, a->name, (void *)1);
+            if (a->f->is_sdk) { /* report on our side of an SDK clash */
+                gdecl_t *t = a; a = b; b = t;
+            }
             add(a->f, a->line, "R2", 1, NULL, a->name, "'%s' declared as '%s' here and as '%s' at %s:%d", a->name,
                 a->type, b->type, b->f->path, b->line);
             break;

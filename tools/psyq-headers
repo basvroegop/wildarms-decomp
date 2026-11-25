@@ -1,0 +1,21 @@
+#!/bin/sh
+# Install the PsyQ Run-time Library 4.4 headers into include/psyq/ (never committed: Sony SDK material).
+#   tools/psyq-headers <PSYQ_SDK.zip>     e.g. /mnt/user/appdata/wildarms-sdk/dl/PSYQ_SDK.zip
+# The game links PsyQ 3.7, which is not in the SDK zip. 4.4 is the closest complete set (AGENTS.md section 2).
+# Contents stay verbatim; only the file names are lowercased (DOS includes are case-insensitive).
+[ $# -eq 1 ] || { echo "usage: tools/psyq-headers <PSYQ_SDK.zip>" >&2; exit 2; }
+cd "$(dirname "$0")/.." || exit 1
+python3 -I - "$1" <<'PY'
+import io, os, sys, zipfile
+outer = zipfile.ZipFile(sys.argv[1])
+inner = zipfile.ZipFile(io.BytesIO(outer.read('psyq/zips/Lib44.zip')))
+n = 0
+for name in inner.namelist():
+    if name.upper().startswith('INCLUDE/') and name.upper().endswith('.H'):
+        rel = name[len('INCLUDE/'):].lower()
+        dst = os.path.join('include/psyq', rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        open(dst, 'wb').write(inner.read(name))
+        n += 1
+print('installed', n, 'headers into include/psyq/')
+PY

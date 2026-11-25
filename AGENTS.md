@@ -63,6 +63,27 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
   | 2.8.1 | 1/7 | de wrappers en het 8-byte-frame van `func_8002F328` |
 
   De aspsx-versie 2.79 werkt, maar is nog niet gediscrimineerd tegen naburige versies.
+- **PsyQ-headers [2026-11-25]:**
+  - **Versie:** Run-time Library **4.4**, uit de door de gebruiker aangeleverde `PSYQ_SDK.zip`
+    (`/mnt/user/appdata/wildarms-sdk/dl/`, DTL-S2002, met daarin `Lib44.zip`). Geïnstalleerd met
+    `tools/psyq-headers <zip>` in `include/psyq/` (kleine letters, inhoud letterlijk, nooit gecommit; `tools/dk`
+    mount ze ook in worktrees).
+  - **Waarom 4.4:** de zip heeft 3.5, 4.4, 4.5 en 4.6, maar geen 3.7. Van de libfuncties die het spel gebruikt,
+    zijn er 264 identiek in 3.5 en 4.4. 44 staan alleen in 4.4, en het spel linkt die uit 3.7. 3.5 is dus te oud,
+    en 4.4 is de dichtstbijzijnde complete set.
+  - **Bekende verschillen 3.5 tegenover 4.4:**
+    - `EnterCriticalSection`: `void` of `int`;
+    - `SetDrawMove`: 1 of 4 argumenten;
+    - `memset`: wel of geen prototype (een `unsigned char`-parameter verandert de call site).
+
+    Leg zo'n geval per aanroep vast tegen de retail-bytes, met een `RULE-EXCEPTION: R6` als 3.7 aantoonbaar
+    afwijkt.
+  - **Gebruik:** `include/common.h` haalt `<sys/types.h>`, `<libetc.h>`, `<libgte.h>` en `<libgpu.h>` binnen. Andere
+    SDK-headers (`<libcd.h>`, `<libspu.h>`, `<libsnd.h>`, `<libapi.h>`, `<stdlib.h>`, `<rand.h>`, ...) neemt een unit
+    zelf op. Declareer nooit zelf een PsyQ-functie of -type (R6). `int rand( void )` in `main.h` moet nog naar de
+    SDK-header.
+  - **Checker:** findings binnen `include/psyq/` vervallen, want dat is vendormateriaal. Een botsing tussen de SDK
+    en onze bron wordt aan onze kant gemeld.
 - **`char` signedness [open]:** `-funsigned-char` staat uit tot een functie met een gewone `char` het laat zien
   (`lb` of `lbu`). Gebruik tot die tijd expliciet `s8`/`u8`.
 - **`$gp`-model [geverifieerd 2026-11-25]:** maspsx kiest `$gp` zelf, net als aspsx: alleen voor de `.sdata`,
@@ -337,9 +358,7 @@ Open:
    - **Rodata zonder eigenaar:** de gedeelde blokken (§2).
 4. **`SCUS_946.08`, `OPENING.EXE` en de overlays:** eigen configs en een eigen byte gate. De laadadressen van de
    overlays vind je via de `CdSearchFile`/`CdRead`-calls of de recomp-runtime.
-5. **R6-uitzondering, tijdelijk:** `RECT` staat met de hand overgenomen in `include/main/main.h`
-   (`// shared:`), omdat de PsyQ 3.7-headers ontbreken. Vervang hem door `include/psyq/libgpu.h` zodra de
-   gebruiker de SDK aanlevert.
+5. ~~R6-uitzondering `RECT`~~: klaar. `RECT` komt nu uit `<libgpu.h>`.
 6. **Overlappende globals:** `D_80133DE0`, `D_80133DEC`, `D_80133F4C` en `D_8013404C` liggen binnen de struct
    `D_80133DD8` (R2: een adres binnen een object is een member). Ze moeten in die struct opgaan.
 7. **Tussenstappen tot de data-conversie (geen [match]-blokkade, wel open):**
