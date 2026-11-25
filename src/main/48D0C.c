@@ -10,6 +10,7 @@
 // $gp-addresses every small extern instead.
 s16 D_800D2E28;
 s16 D_800D2E68;
+s32 D_800D2F4C;
 s32 D_800D2E80;
 s32 D_800D2E94;
 #endif
@@ -709,7 +710,215 @@ void func_8005C278( unkWindow_t *win )
     func_80057E68( win, D_800DC908, 2 );
 }
 
+#ifdef NON_MATCHING
+/*
+================
+func_8005C2A0
+
+Window handler 3 (update): the list of the current character (D_8010E6C0 view). Mode 200 picks
+an entry, mode 201 picks a second one: the same entry is used, another one swaps the two in
+the character's list in D_80133DD8
+================
+*/
+s32 func_8005C2A0( unkWindow_t *win )
+{
+    unkGame_t *game;
+    s32 refresh;
+    s32 cursor;
+    s32 changed;
+    s32 row;
+    s32 result;
+    s32 list;
+    s32 scale;
+    s32 prev;
+    s32 id;
+    s32 entry;
+    char **texts;
+    char *text;
+    union {
+        unkList0_t  e0;
+        unkList1_t  e1;
+        u8          e2;
+    } tmp;
+    // R36: retail reserves 8 bytes of locals that no instruction touches; an unused RECT gives
+    // exactly that frame. What the original local was is open (MATCH-PENDING, R17)
+    RECT rect;
+
+    game = &D_80133DD8;
+    refresh = 0;
+    cursor = -1;
+    changed = 0;
+    row = -1;
+    result = 0;
+    if ( win->unk_1C & 0x8000 ) {
+        win->unk_24 = win->unk_26;
+    }
+    list = func_8005C05C( win );
+    scale = 1;
+    if ( list != 0 ) {
+        scale = 2;
+    }
+    D_800D2C58->unk_14[list] = win->unk_22;
+    D_800D2C58->unk_1A[list] = win->unk_24;
+    D_800D2C58->unk_E[list] = D_8010E6C0[win->unk_24];
+    switch ( win->unk_20 ) {
+    case 200:
+        prev = win->unk_24;
+        switch ( func_80057FF0( win, D_800D2D5A, D_800D2F88 / scale, scale, 0 ) ) {
+        case -1:
+            cursor = win->unk_24;
+            if ( prev != cursor || func_80057238() != 0 ) {
+                changed = 1;
+            }
+            break;
+        case 1:
+            win->unk_20 = 201;
+            D_800D2C88 = 1;
+            win->unk_26 = win->unk_24;
+            break;
+        case 2:
+            win->unk_20 = 200;
+            result = 0x20000;
+            break;
+        case 5:
+            D_800D2C58->unk_2 = func_800584A8( D_800D2C58->unk_2, D_800D2E68 );
+            win->unk_22 = D_800D2C58->unk_14[D_80133DE0[D_800D2C58->unk_2]];
+            win->unk_24 = D_800D2C58->unk_1A[D_80133DE0[D_800D2C58->unk_2]];
+            scale = 1;
+            if ( D_80133DE0[D_800D2C58->unk_2] != 0 ) {
+                scale = 2;
+            }
+            refresh = 1;
+            D_800D2F88 = D_800D2E94 = ( win->unk_0.unk_8.h - 48 ) / 12 * scale;
+            break;
+        case 6:
+            D_800D2C58->unk_2 = func_800584E0( D_800D2C58->unk_2, D_800D2E68 );
+            win->unk_22 = D_800D2C58->unk_14[D_80133DE0[D_800D2C58->unk_2]];
+            win->unk_24 = D_800D2C58->unk_1A[D_80133DE0[D_800D2C58->unk_2]];
+            scale = 1;
+            if ( D_80133DE0[D_800D2C58->unk_2] != 0 ) {
+                scale = 2;
+            }
+            refresh = 1;
+            D_800D2F88 = D_800D2E94 = ( win->unk_0.unk_8.h - 48 ) / 12 * scale;
+            break;
+        }
+        row = win->unk_24;
+        break;
+    case 201:
+        prev = win->unk_26;
+        switch ( func_80057FF0( win, D_800D2D5A, D_800D2F88 / scale, scale, 1 ) ) {
+        case -1:
+            cursor = win->unk_26;
+            if ( prev != cursor || func_80057238() != 0 ) {
+                changed = 1;
+            }
+            break;
+        case 1:
+            if ( win->unk_24 == win->unk_26 || ( win->unk_1C & 0x8000 ) ) {
+                if ( win->unk_1C & 0x8000 ) {
+                    if ( D_8010E6C0[win->unk_24] != 0xFF ) {
+                        win->unk_20 = 203;
+                        result = 0x80000;
+                    } else {
+                        D_800D2C88 = 3;
+                    }
+                } else {
+                    win->unk_20 = 202;
+                    id = D_8010E6C0[win->unk_24];
+                    if ( id != 0xFF && list == 2 && func_80047F74( id ) != 0 && func_80047F00( id ) != 0
+                         && func_8005BF74( id ) != 0 ) {
+                        D_800D2C88 = 1;
+                        if ( func_80047F48( id ) != 0 ) {
+                            result = 0x40200;
+                            if ( func_80047F48( id ) & 8 ) {
+                                result = 0x40600;
+                            }
+                        } else {
+                            result = 0x280000;
+                            if ( id == 0x2F ) {
+                                result = 0xA04000C;
+                            }
+                        }
+                    } else {
+                        D_800D2C88 = 3;
+                    }
+                }
+            } else {
+                D_800D2C88 = 1;
+                win->unk_20 = 200;
+                switch ( list ) {
+                case 0:
+                    tmp.e0 = game->unk_374[win->unk_26];
+                    game->unk_374[win->unk_26] = game->unk_374[win->unk_24];
+                    game->unk_374[win->unk_24] = tmp.e0;
+                    break;
+                case 1:
+                    tmp.e1 = game->unk_3A4[win->unk_26];
+                    game->unk_3A4[win->unk_26] = game->unk_3A4[win->unk_24];
+                    game->unk_3A4[win->unk_24] = tmp.e1;
+                    break;
+                case 2:
+                    tmp.e2 = game->unk_3C4[win->unk_26];
+                    game->unk_3C4[win->unk_26] = game->unk_3C4[win->unk_24];
+                    game->unk_3C4[win->unk_24] = tmp.e2;
+                    break;
+                }
+                refresh = 1;
+                win->unk_24 = win->unk_26;
+            }
+            break;
+        case 2:
+            if ( win->unk_1C & 0x8000 ) {
+                win->unk_20 = 200;
+                result = 0x60001;
+            } else {
+                win->unk_20 = 200;
+                win->unk_24 = win->unk_26;
+            }
+            break;
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            break;
+        }
+        row = win->unk_26;
+        break;
+    case 202:
+        row = win->unk_26;
+        win->unk_20 = 200;
+        break;
+    case 203:
+        refresh = 1;
+        row = win->unk_26;
+        win->unk_20 = 201;
+        break;
+    }
+    if ( refresh ) {
+        func_80045954( win, D_800D2C58->unk_2 );
+    }
+    if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
+        D_800D2F4C = 1;
+        entry = D_8010E6C0[cursor];
+        texts = D_800C7608[list];
+        if ( entry != 0xFF ) {
+            text = texts[entry];
+        } else {
+            text = NULL;
+        }
+        func_8005715C( text, changed, win->unk_0.unk_8.x,
+                       win->unk_0.unk_8.y + win->unk_0.unk_8.h - 32, win->unk_0.unk_8.w, 32, 10 );
+        func_80057208();
+    } else {
+        D_800D2F4C = 0;
+        func_8005C054( list, row );
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005C2A0);
+#endif
 
 #ifdef NON_MATCHING
 /*

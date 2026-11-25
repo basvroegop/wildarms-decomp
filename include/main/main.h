@@ -102,9 +102,7 @@ typedef struct {
     s16     unk_8;
     s16     unk_A;
     s16     unk_C;
-    s16     unk_E;
-    s16     unk_10;
-    s16     unk_12;
+    s16     unk_E[3];   // per character id
     s16     unk_14[3];  // per character id
     s16     unk_1A[3];  // per character id
 } unkMenuState_t;
@@ -145,6 +143,24 @@ typedef struct {
     u32     unk_4_28 : 4;   // ... unk_12
 } unkLevel_t;
 
+// shared: the per-character lists in the game state at D_80133DD8 (placeholder names, R7)
+typedef struct {
+    s16     unk_0[3];
+} unkList0_t;
+
+typedef struct {
+    s8      unk_0[2];
+} unkList1_t;
+
+// shared: the game state at D_80133DD8; D_80133DE0, D_80133DEC, D_80133F4C and the other
+// D_80133xxx/D_80134xxx symbols are members of it and still declared on their own (open)
+typedef struct {
+    u8          unk_0[0x374];
+    unkList0_t  unk_374[8];     // character 0
+    unkList1_t  unk_3A4[16];    // character 1
+    u8          unk_3C4[1];     // character 2; length open
+} unkGame_t;
+
 // shared: target of D_801341E8 (placeholder names, R7)
 typedef struct {
     u8      unk_0[0x12];
@@ -173,6 +189,7 @@ extern unkMenuState_t   *D_800D2C58;        // shared
 extern s16              D_800D2D00[];
 extern u8               D_800D2E12;         // shared
 extern s16              D_800D2E28;
+extern s32              D_800D2F4C;
 extern s16              D_800D2E68;         // shared: party size
 extern s32              D_800D2E80;
 extern s32              D_800D2E94;
@@ -181,6 +198,7 @@ extern u8               D_800D2FB4;         // shared
 extern u8               D_8010E6C0[];       // shared
 extern unk8012D130_t    *D_8012D130;        // shared
 extern unk8010DFB8_t    D_8010DFB8;         // shared
+extern unkGame_t        D_80133DD8;         // shared
 extern s32              D_80133DE0[];       // shared: party, character id per slot
 extern unkCharacter_t   D_80133DEC[];       // shared
 extern unk801341E8_t    *D_801341E8;        // shared
@@ -221,6 +239,7 @@ extern u8               D_80104E00[];       // shared: count per D_8010E6C0 slot
 extern u8               D_80133F4C[];       // shared: per entry id, indexes D_80012B18
 extern u8               D_8013404C[];       // shared: kept in step with D_80133F4C
 extern char             *D_80012B18[];      // shared: in the unowned table rodata
+extern char             **D_800C7608[];     // shared: per character id, texts per entry
 extern char             *D_80017EFC[];      // shared: in the unowned table rodata
 
 // shared: defined in other units (signatures from the call sites)
@@ -235,6 +254,7 @@ void func_80045D3C( void );
 void func_80045DC8( void );
 void func_80045E74( void );
 s32  func_80047F00( s32 id );
+s32  func_80047F48( s32 id );
 s32  func_80047F74( s32 id );
 void func_8005715C( char *text, s32 arg1, s32 x, s32 y, s32 w, s32 h, s32 arg6 );
 void func_80057208( void );
