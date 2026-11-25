@@ -288,4 +288,44 @@ void func_8005C054( s32 id, s32 arg1 );
 s32  func_8005C05C( unkWindow_t *win );
 s32  func_8005D9F4( unkWindow_t *win, s32 value );
 
+//
+// 4F968.c
+//
+
+/* Screen widget record walked by the 41554 helpers (func_8005537C, func_80057DEC, func_80057D28),
+   which step through arrays of them 0x18 bytes at a time. Names are open work (R7). */
+typedef struct {
+    s16 unk_0;                      // state: func_8005537C sets 4 unless it is 6
+    s16 unk_2;
+    u8  unk_4[4];
+    s16 x;                          // func_80057D28 offsets child rects by x, y
+    s16 y;
+    s16 w;
+    s16 h;
+    u8  unk_10[8];
+} UnkStruct_8005537C;               // shared: used by 41554, 48D0C, 4F968, 515FC, 53710
+
+/* Menu window: a widget record followed by the menu state the 4F968/515FC callbacks keep. */
+typedef struct {
+    UnkStruct_8005537C base;
+    u8  unk_18[7];
+    u8  unk_1F;                     // low nibble: menu page, copied to unk_20 (func_8006062C)
+    u16 unk_20;                     // menu page
+    s16 unk_22;                     // first visible row
+    s16 unk_24;                     // cursor row
+    s16 unk_26;
+} UnkStruct_8006062C;               // shared: used by 48D0C, 4F968, 515FC
+
+extern UnkStruct_8005537C D_800D29E0[];     // shared: empty child list passed by 48D0C, 4F968, 515FC, 53710
+
+void func_80057DEC( UnkStruct_8006062C *win, UnkStruct_8005537C *children, s32 numChildren );
+void func_80057E68( UnkStruct_8006062C *win, UnkStruct_8005537C *children, s32 numChildren );
+
+extern char *D_800C8AE8[5];         // rank letters "O", "T", "D", "E", "?"
+
+char *func_80060588( s32 n );
+s32  func_800605D8( s32 n );
+void func_80060B6C( UnkStruct_8006062C *win );
+void func_800621F4( UnkStruct_8006062C *win );
+
 #endif /* MAIN_MAIN_H */
