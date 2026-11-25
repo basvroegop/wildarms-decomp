@@ -396,20 +396,17 @@ Window handler 4 (draw): the two entries of D_80017D70 with their icons, and the
 void func_8005BDA8( unkWindow_t *win, s32 arg1 )
 {
     s32 i;
-    s32 y;
-    unkMenuEntry_t **entry;
 
     if ( win->unk_0.unk_0 == 3 ) {
         func_80057ADC( arg1, win );
-        for ( i = 0, y = 16; i < 2; i++, y += 20 ) {
-            func_80057310( 10, y, 12, 12, D_80017D70[i]->unk_0 * 12, D_80017D70[i]->unk_1 * 12,
-                           D_80017D70[i]->unk_2 * 16, 0x1F3 );
+        for ( i = 0; i < 2; i++ ) {
+            func_80057310( 10, i * 20 + 16, 12, 12, D_80017D70[i]->unk_0 * 12,
+                           D_80017D70[i]->unk_1 * 12, D_80017D70[i]->unk_2 * 16, 0x1F3 );
         }
         func_80057424( 0x340, 0x100 );
         D_800D2554 = -8;
-        entry = D_80017D70;
-        for ( i = 0, y = 17; i < 2; i++, y += 20 ) {
-            func_80057704( 22, y, D_800D2558, 0, ( *entry++ )->unk_3 );
+        for ( i = 0; i < 2; i++ ) {
+            func_80057704( 22, i * 20 + 17, D_800D2558, 0, D_80017D70[i]->unk_3 );
         }
         func_80057424( 0x3C0, 0x100 );
         func_800574CC( 8, win->unk_24 * 20 + 16, 90, 12, 2 );
@@ -1094,35 +1091,39 @@ Window handler 4 (draw): the six D_800179EC texts of the current character and t
 */
 void func_8005FE24( unkWindow_t *win, s32 arg1 )
 {
+    unkPanel_t *panel;
     s32 id;
     unkCharacter_t *ch;
     s16 shade;
     s32 i;
-    s32 y;
     s32 colour;
+    // R36: retail reserves 8 bytes of locals that no instruction touches; an unused RECT gives
+    // exactly that frame. What the original local was is open (MATCH-PENDING, R17)
+    RECT rect;
 
     id = D_80133DE0[D_800D2C58->unk_2];
     ch = &D_80133DEC[id];
+    panel = &win->unk_0;
     if ( win->unk_0.unk_0 == 3 ) {
         func_80057ADC( arg1, win );
         shade = win->unk_0.unk_6;
         win->unk_0.unk_6 = func_8005D9F4( win, shade );
         func_80057310( 10, ( ch->unk_2E * 16 ) | 10, 12, 12, 0, 180, 32, 0x1F3 );
-        for ( i = 0, y = 10; i < 6; i++, y += 16 ) {
-            func_80057310( 10, y, 12, 12, 12, 180, 48, 0x1F3 );
+        for ( i = 0; i < 6; i++ ) {
+            func_80057310( 10, i * 16 + 10, 12, 12, 12, 180, 48, 0x1F3 );
         }
         func_80057424( 0x340, 0x100 );
         D_800D2554 = -8;
-        for ( i = 0, y = 11; i < 6; i++, y += 16 ) {
-            if ( i != 0 && D_800D2C86 != 0 ) {
-                colour = 6;
-            } else {
+        for ( i = 0; i < 6; i++ ) {
+            if ( i == 0 || D_800D2C86 == 0 ) {
                 colour = D_800D2558;
+            } else {
+                colour = 6;
             }
-            func_80057704( 22, y, colour, 0, D_800179EC[id * 6 + i] );
+            func_80057704( 22, i * 16 + 11, colour, 0, D_800179EC[id * 6 + i] );
         }
         func_80057424( 0x3C0, 0x100 );
-        win->unk_0.unk_6 = shade;
+        panel->unk_6 = shade;
         if ( win->unk_20 == 400 ) {
             func_800574CC( 8, ( ( win->unk_24 - win->unk_22 ) * 16 ) | 10, 80, 12, 2 );
         }
@@ -1266,29 +1267,31 @@ void func_800602F8( unkWindow_t *win, s32 arg1 )
 {
     unkPanel_t *panel;
     s32 i;
-    s32 y;
-    s16 shade;
+    s32 shade;
     s32 colour;
+    // R36: retail reserves 8 bytes of locals that no instruction touches; an unused RECT gives
+    // exactly that frame. What the original local was is open (MATCH-PENDING, R17)
+    RECT rect;
 
     panel = &win->unk_0;
     if ( win->unk_0.unk_0 == 3 ) {
         func_80057ADC( arg1, win );
         shade = win->unk_0.unk_6;
-        for ( i = 0, y = 10; i < D_800D2E28; i++, y += 16 ) {
+        for ( i = 0; i < D_800D2E28; i++ ) {
             panel->unk_6 = ( i == 8 && func_80050E4C( 0x1FC ) != 0 ) ? shade / 2 : shade;
-            func_80057310( 10, y, 12, 12, D_80017BEC[i]->unk_0 * 12, D_80017BEC[i]->unk_1 * 12,
+            func_80057310( 10, i * 16 + 10, 12, 12, D_80017BEC[i]->unk_0 * 12, D_80017BEC[i]->unk_1 * 12,
                            D_80017BEC[i]->unk_2 * 16, 0x1F3 );
         }
         func_80057424( 0x340, 0x100 );
         panel->unk_6 = shade;
         D_800D2554 = -7;
-        for ( i = 0, y = 11; i < D_800D2E28; i++, y += 16 ) {
-            if ( i == 8 && func_80050E4C( 0x1FC ) != 0 ) {
-                colour = 6;
-            } else {
+        for ( i = 0; i < D_800D2E28; i++ ) {
+            if ( i != 8 || func_80050E4C( 0x1FC ) == 0 ) {
                 colour = D_800D2558;
+            } else {
+                colour = 6;
             }
-            func_80057704( 22, y, colour, 0, D_80017BEC[i]->unk_3 );
+            func_80057704( 22, i * 16 + 11, colour, 0, D_80017BEC[i]->unk_3 );
         }
         func_80057424( 0x3C0, 0x100 );
         if ( win->unk_1C & 0x40000000 ) {
