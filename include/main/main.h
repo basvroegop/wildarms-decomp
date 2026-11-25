@@ -45,6 +45,7 @@
 #include "main/8ACEC.h"
 #include "main/8B14C.h"
 #include "main/8CCB8.h"
+#include "main/966F8.h"
 #include "main/97C70.h"
 #include "main/9E058.h"
 
