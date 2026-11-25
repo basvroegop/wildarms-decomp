@@ -150,7 +150,37 @@ extern unkCharacter_t   D_80133DEC[];       // shared
 extern unk801341E8_t    *D_801341E8;        // shared
 extern s32              D_80134BD8[];       // shared
 
+// shared: the menu entries listed by D_80017D70: an icon cell and its text
+typedef struct {
+    u8      unk_0;      // icon column
+    u8      unk_1;      // icon row
+    u8      unk_2;      // icon palette
+    char    unk_3[1];   // text, NUL-terminated
+} unkMenuEntry_t;
+
+extern s16              D_800D2554;         // shared: text spacing
+extern s32              D_800D2558;         // shared: text colour
+extern s16              D_800D2C88;         // shared
+extern unkMenuEntry_t   *D_80017D70[];      // shared: in the unowned table rodata
+extern char             *D_80017EF4[];      // shared: in the unowned table rodata
+
 // shared: defined in other units (signatures from the call sites)
+void func_80045D3C( void );
+void func_80045DC8( void );
+void func_80045E74( void );
+s32  func_80047F00( s32 id );
+s32  func_80047F74( s32 id );
+void func_8005715C( char *text, s32 arg1, s32 x, s32 y, s32 w, s32 h, s32 arg6 );
+void func_80057208( void );
+s32  func_80057238( void );
+void func_80057310( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clut, s32 arg7 );
+void func_80057424( s32 arg0, s32 arg1 );
+void func_800574CC( s32 x, s32 y, s32 w, s32 h, s32 arg4 );
+void func_80057704( s32 x, s32 y, s32 colour, s32 arg3, char *text );
+void func_80057ADC( s32 arg0, unkWindow_t *win );
+s32  func_80057FF0( unkWindow_t *win, s32 arg1, s32 arg2, s32 arg3, s32 arg4 );
+s32  func_8007E220( s32 id, s32 member );
+s32  func_8007E340( s32 index, s32 id, s32 member );
 void func_800458BC( s32 slot );
 void func_800458D0( s32 slot );
 void func_80045954( unkWindow_t *win, s32 slot );

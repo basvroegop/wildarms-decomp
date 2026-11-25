@@ -256,9 +256,93 @@ void func_8005BC00( unkWindow_t *win )
     func_80057E68( win, D_800D29E0, 0 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005BC28);
+#ifdef NON_MATCHING
+/*
+================
+func_8005BC28
 
+Window handler 3 (update): runs the cursor and shows the help line of the entry under it
+================
+*/
+s32 func_8005BC28( unkWindow_t *win )
+{
+    s32 cursor;
+    s32 changed;
+    s32 result;
+    s32 prev;
+
+    cursor = -1;
+    changed = 0;
+    result = 0;
+    if ( win->unk_20 == 5 ) {
+        prev = win->unk_24;
+        switch ( func_80057FF0( win, 2, 2, 1, 0 ) ) {
+        case -1:
+            cursor = win->unk_24;
+            if ( prev != cursor || func_80057238() != 0 ) {
+                changed = 1;
+            }
+            break;
+        case 1:
+            D_800D2C88 = 1;
+            result = 0x20000;
+            if ( win->unk_24 != 0 ) {
+                func_80045D3C();
+                func_80045E74();
+                func_80045DC8();
+                func_80045B58( win );
+                win->unk_24 = 0;
+            }
+            break;
+        case 2:
+            result = 0x100000;
+            break;
+        }
+    }
+    if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
+        func_8005715C( D_80017EF4[cursor], changed, 24, 190, 272, 32, 8 );
+    } else {
+        func_80057208();
+    }
+    return result;
+}
+#else
+INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005BC28);
+#endif
+
+#ifdef NON_MATCHING
+/*
+================
+func_8005BDA8
+
+Window handler 4 (draw): the two entries of D_80017D70 with their icons, and the cursor
+================
+*/
+void func_8005BDA8( unkWindow_t *win, s32 arg1 )
+{
+    s32 i;
+    s32 y;
+    unkMenuEntry_t **entry;
+
+    if ( win->unk_0.unk_0 == 3 ) {
+        func_80057ADC( arg1, win );
+        for ( i = 0, y = 16; i < 2; i++, y += 20 ) {
+            func_80057310( 10, y, 12, 12, D_80017D70[i]->unk_0 * 12, D_80017D70[i]->unk_1 * 12,
+                           D_80017D70[i]->unk_2 * 16, 0x1F3 );
+        }
+        func_80057424( 0x340, 0x100 );
+        D_800D2554 = -8;
+        entry = D_80017D70;
+        for ( i = 0, y = 17; i < 2; i++, y += 20 ) {
+            func_80057704( 22, y, D_800D2558, 0, ( *entry++ )->unk_3 );
+        }
+        func_80057424( 0x3C0, 0x100 );
+        func_800574CC( 8, win->unk_24 * 20 + 16, 90, 12, 2 );
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005BDA8);
+#endif
 
 #ifdef NON_MATCHING
 /*
@@ -411,7 +495,61 @@ void func_8005C278( unkWindow_t *win )
 
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005C2A0);
 
+#ifdef NON_MATCHING
+/*
+================
+func_8005CA40
+
+Returns value, halved when entry index of D_8010E6C0 is unavailable to the current character
+================
+*/
+s32 func_8005CA40( unkWindow_t *win, s32 index, s32 value )
+{
+    s32 id;
+    s32 member;
+    s32 ok;
+    s32 result;
+
+    id = D_8010E6C0[index];
+    if ( D_800D2C50 & 0x40000000 ) {
+        if ( win->unk_1C & 0x8000 ) {
+            member = 0;
+        } else {
+            member = D_80134BD8[D_800D2C58->unk_2];
+        }
+        ok = 1;
+        if ( !( win->unk_1C & 0x8000 ) ) {
+            ok = func_8007E220( id, member );
+            if ( ok != 0 && func_8007E340( index, id, member ) == 0 ) {
+                ok = 0;
+            }
+        }
+    } else {
+        ok = 1;
+        if ( !( win->unk_1C & 0x8000 ) ) {
+            ok = 0;
+            if ( D_80133DE0[D_800D2C58->unk_2] == 2 ) {
+                ok = func_80047F00( id );
+                if ( ok != 0 ) {
+                    if ( func_80047F74( id ) == 0 ) {
+                        ok = 0;
+                    }
+                    if ( func_8005BF74( id ) == 0 ) {
+                        ok = 0;
+                    }
+                }
+            }
+        }
+    }
+    result = value;
+    if ( ok == 0 ) {
+        result /= 2;
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005CA40);
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005CBB8);
 
