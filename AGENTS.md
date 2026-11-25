@@ -320,4 +320,12 @@ Open:
    gebruiker de SDK aanlevert.
 6. **Overlappende globals:** `D_80133DE0`, `D_80133DEC`, `D_80133F4C` en `D_8013404C` liggen binnen de struct
    `D_80133DD8` (R2: een adres binnen een object is een member). Ze moeten in die struct opgaan.
-7. **Sibling binaries** (JP SCPS-10028, PAL, demo's) verzamelen en controleren op symbolen.
+7. **Tussenstappen tot de data-conversie (geen [match]-blokkade, wel open):**
+   - **Tentatieve definities voor geïnitialiseerde data:** in `4F968.c` en `97C70.c` staan tentatieve
+     definities voor data die al een beginwaarde heeft (gemarkeerd `interim`). De echte beginwaarde staat nog
+     in de asm-`.sdata`.
+   - **Cast in `func_800620B0`:** `(RECT *)D_800C8AE8` geeft de lege rect-lijst door via het adres van de
+     rangletters. Die lijst heeft nog geen eigen symbool; mogelijk is het een array van lengte 0.
+   - **Draft van `func_8005B5F8`:** roept `func_80057A7C` nog met drie argumenten aan, terwijl het prototype er
+     één heeft. Controleer dat tegen retail.
+8. **Sibling binaries** (JP SCPS-10028, PAL, demo's) verzamelen en controleren op symbolen.
