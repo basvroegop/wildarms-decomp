@@ -379,7 +379,10 @@ segments:
       - [0xB734C, data, 33EE8]
       - [0xB7B0C, data, 41554]
       - [0xB7BD0, data, 472B0]
-      - [0xB7D08, data, 48D0C]
+      # 0x800C8928 is the last 16-byte record of 472B0's dispatcher table D_800C8868 (a dispatcher,
+      # a RECT and a flag), not 48D0C data: it stays asm here for its owner.
+      - [0xB7D08, data, 472B0_tail]
+      - [0xB7D18, .data, 48D0C]
       - [0xB7EC8, .data, 4F968]
       - [0xB7EF4, data, 515FC]
       - [0xB7F0C, data, 55710]
@@ -420,7 +423,7 @@ segments:
       - [0xC19FC, sdata, 2D704]
       - [0xC1A00, sdata, 33EE8]
       - [0xC1A24, sdata, 41554]
-      - [0xC1A5C, sdata, 48D0C]
+      - [0xC1A5C, .sdata, 48D0C]
       - [0xC1AD4, .sdata, 4F968]
       - [0xC1B08, sdata, 515FC]
       - [0xC1B18, sdata, 53710]

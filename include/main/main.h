@@ -97,6 +97,21 @@ extern unkWindowHandler_t   D_800C8AA0[6];
 extern unkWindowHandler_t   D_800C8AB8[6];
 extern unkWindowHandler_t   D_800C8AD0[6];
 
+// the empty rect lists of the windows without panels: each sits at the address of the handler
+// table after it, and the dispatcher passes it as its own symbol (placeholder names, R7)
+extern RECT         D_800C8960_rects[];
+extern RECT         D_800C8978_rects[];
+extern RECT         D_800C8AB8_rects[];
+extern RECT         D_800C8AD0_rects[];
+
+// six 20-entry byte tables read by func_8005F278 (placeholder names, R7)
+extern u8           D_800C8A28[20];
+extern u8           D_800C8A3C[20];
+extern u8           D_800C8A50[20];
+extern u8           D_800C8A64[20];
+extern u8           D_800C8A78[20];
+extern u8           D_800C8A8C[20];
+
 // shared: used by 33EE8, 472B0, 6C9EC, 7EDCC, 827E4, 858BC, 8CCB8. Target of D_800D2C58
 // (records at D_80117698/D_801176B8; placeholder names, R7)
 typedef struct {
@@ -304,11 +319,22 @@ s32  func_800950E4( s32 id );
 s32  func_8005992C( void );
 s32  func_8005AFAC( s32 id );
 s32  func_8005B55C( s32 index, s32 value );
-void func_8005B5F8( unkWindow_t *win, u_long *ot );
 s32  func_8005BF74( s32 id );
 void func_8005C054( s32 id, s32 arg1 );
 s32  func_8005C05C( unkWindow_t *win );
 s32  func_8005D9F4( unkWindow_t *win, s32 value );
+
+// window handlers of this unit that its handler tables list ahead of their C definitions
+void func_8005A3EC( unkWindow_t *win, u_long *ot );
+void func_8005B5F8( unkWindow_t *win, u_long *ot );
+s32  func_8005BC28( unkWindow_t *win );
+void func_8005C130( unkWindow_t *win );
+s32  func_8005C2A0( unkWindow_t *win );
+void func_8005CBB8( unkWindow_t *win, u_long *ot );
+void func_8005DA60( unkWindow_t *win, u_long *ot );
+void func_8005E17C( unkWindow_t *win, u_long *ot );
+void func_8005F278( unkWindow_t *win, u_long *ot );
+void func_8005FE24( unkWindow_t *win, u_long *ot );
 
 //
 // 4F968.c

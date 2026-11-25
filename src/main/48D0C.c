@@ -156,7 +156,29 @@ s32 func_8005A208( unkWindow_t *win )
     return result;
 }
 
+// interim: the .sdata literals of func_8005A3EC, named while it is still asm (its C will
+// use them as string literals)
+char D_800D267C[] = "%8s";
+char D_800D2680[] = "%2d";
+char D_800D2684[] = "%4d/%4d";
+char D_800D268C[] = "%3d";
+char D_800D2690[] = "%7ld";
+
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005A3EC);
+
+RECT D_800C8938[2] = {
+    { 0, 0, 128, 160 },
+    { 0, 160, 128, 32 }
+};
+
+unkWindowHandler_t D_800C8948[6] = {
+    func_800584F8,
+    func_8005A164,
+    func_8005A1E0,
+    func_8005A208,
+    func_8005A3EC,
+    func_8005852C
+};
 
 /*
 ================
@@ -394,6 +416,10 @@ s32 func_8005B55C( s32 index, s32 value )
     return value;
 }
 
+// interim: the .sdata literals of func_8005B5F8, named while it is still asm (its C will
+// use them as string literals)
+char D_800D2698[] = "%2d";
+
 #ifdef NON_MATCHING
 /*
 ================
@@ -487,25 +513,27 @@ void func_8005B5F8( unkWindow_t *win, u_long *ot )
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005B5F8);
 #endif
 
-#ifdef NON_MATCHING
+RECT D_800C8960_rects[] = {};
+unkWindowHandler_t D_800C8960[6] = {
+    func_800584F8,
+    func_8005B028,
+    func_8005B0B8,
+    func_8005B0E0,
+    func_8005B5F8,
+    func_8005852C
+};
+
 /*
 ================
 func_8005BB6C
 
-Window message dispatcher: runs handler msg of D_800C8960
-(no panels; retail passes the handler table as the rect list)
+Window message dispatcher: runs handler msg of D_800C8960 (no panels, no rects)
 ================
 */
 void func_8005BB6C( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800C8960[msg]( win, arg2, arg3, D_800D29E0, (RECT *)D_800C8960, 0, 2 );
+    D_800C8960[msg]( win, arg2, arg3, D_800D29E0, D_800C8960_rects, 0, 2 );
 }
-#else
-// Not matched (referent: retail loads the rect argument through its own symbol at the handler table's
-// address (an empty RECT list just before the table); the cast lets GCC fold both loads.
-// Needs that data symbol (data conversion)).
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005BB6C);
-#endif
 
 /*
 ================
@@ -616,25 +644,27 @@ void func_8005BDA8( unkWindow_t *win, u_long *ot )
     }
 }
 
-#ifdef NON_MATCHING
+RECT D_800C8978_rects[] = {};
+unkWindowHandler_t D_800C8978[6] = {
+    func_800584F8,
+    func_8005BBC8,
+    func_8005BC00,
+    func_8005BC28,
+    func_8005BDA8,
+    func_8005852C
+};
+
 /*
 ================
 func_8005BF18
 
-Window message dispatcher: runs handler msg of D_800C8978
-(no panels; retail passes the handler table as the rect list)
+Window message dispatcher: runs handler msg of D_800C8978 (no panels, no rects)
 ================
 */
 void func_8005BF18( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800C8978[msg]( win, arg2, arg3, D_800D29E0, (RECT *)D_800C8978, 0, 2 );
+    D_800C8978[msg]( win, arg2, arg3, D_800D29E0, D_800C8978_rects, 0, 2 );
 }
-#else
-// Not matched (referent: retail loads the rect argument through its own symbol at the handler table's
-// address (an empty RECT list just before the table); the cast lets GCC fold both loads.
-// Needs that data symbol (data conversion)).
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005BF18);
-#endif
 
 /*
 ================
@@ -1018,7 +1048,28 @@ s32 func_8005CA40( unkWindow_t *win, s32 index, s32 value )
     return result;
 }
 
+// interim: the .sdata literals of func_8005CBB8, named while it is still asm (its C will
+// use them as string literals)
+char D_800D269C[] = "%10s";
+char D_800D26A4[] = "%3d";
+char D_800D26A8[] = "%2d%%";
+char D_800D26B0[] = "%3d/%d";
+
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005CBB8);
+
+RECT D_800C8990[2] = {
+    { 0, 0, 240, 144 },
+    { 0, 144, 240, 32 }
+};
+
+unkWindowHandler_t D_800C89A0[6] = {
+    func_800584F8,
+    func_8005C130,
+    func_8005C278,
+    func_8005C2A0,
+    func_8005CBB8,
+    func_8005852C
+};
 
 /*
 ================
@@ -1231,6 +1282,20 @@ void func_8005DA60( unkWindow_t *win, u_long *ot )
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005DA60);
 #endif
 
+RECT D_800C89B8[2] = {
+    { 0, 0, 144, 96 },
+    { 0, 96, 144, 32 }
+};
+
+unkWindowHandler_t D_800C89C8[6] = {
+    func_800584F8,
+    func_8005D5F8,
+    func_8005D630,
+    func_8005D658,
+    func_8005DA60,
+    func_8005852C
+};
+
 /*
 ================
 func_8005DDB0
@@ -1347,7 +1412,29 @@ s32 func_8005DEA8( unkWindow_t *win )
     return result;
 }
 
+// interim: the .sdata literals of func_8005E17C, named while it is still asm (its C will
+// use them as string literals)
+char D_800D26B8[] = "%8s";
+char D_800D26BC[] = "%2d";
+char D_800D26C0[] = "%4d/%4d";
+char D_800D26C8[] = "%3d";
+char D_800D26CC[] = "%2d%%";
+
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005E17C);
+
+RECT D_800C89E0[2] = {
+    { 0, 0, 128, 192 },
+    { 128, 0, 144, 192 }
+};
+
+unkWindowHandler_t D_800C89F0[6] = {
+    func_800584F8,
+    func_8005DE0C,
+    func_8005DE80,
+    func_8005DEA8,
+    func_8005E17C,
+    func_8005852C
+};
 
 /*
 ================
@@ -1473,7 +1560,39 @@ s32 func_8005EEB0( unkWindow_t *win )
     return result;
 }
 
+// interim: the .sdata literals of func_8005F278, named while it is still asm (its C will
+// use them as string literals)
+char D_800D26D4[] = "%2d";
+char D_800D26D8[] = "%4d/%4d";
+char D_800D26E0[] = "%3d";
+char D_800D26E4[] = "%2d%%";
+char D_800D26EC[] = "%7ld";
+
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005F278);
+
+RECT D_800C8A08[4] = {
+    { 0, 0, 272, 48 },
+    { 0, 48, 160, 96 },
+    { 0, 144, 160, 32 },
+    { 160, 48, 112, 128 }
+};
+
+// read by func_8005F278
+u8 D_800C8A28[20] = { 12, 168, 168, 8, 8, 8, 8, 8, 8, 168, 168, 168, 168, 220, 220, 220, 220, 168, 176, 176 };
+u8 D_800C8A3C[20] = { 30, 8, 18, 60, 76, 92, 108, 124, 159, 58, 76, 94, 112, 58, 76, 94, 112, 130, 148, 160 };
+u8 D_800C8A50[20] = { 16, 16, 16, 32, 32, 32, 32, 32, 32, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24 };
+u8 D_800C8A64[20] = { 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8 };
+u8 D_800C8A78[20] = { 40, 40, 40, 80, 80, 80, 80, 80, 112, 112, 112, 112, 112, 144, 144, 144, 144, 56, 56, 56 };
+u8 D_800C8A8C[20] = { 16, 0, 8, 0, 8, 16, 24, 32, 0, 8, 16, 24, 32, 0, 8, 16, 24, 0, 8, 16 };
+
+unkWindowHandler_t D_800C8AA0[6] = {
+    func_800584F8,
+    func_8005EE40,
+    func_8005EE88,
+    func_8005EEB0,
+    func_8005F278,
+    func_8005852C
+};
 
 /*
 ================
@@ -1633,25 +1752,27 @@ void func_8005FE24( unkWindow_t *win, u_long *ot )
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005FE24);
 #endif
 
-#ifdef NON_MATCHING
+RECT D_800C8AB8_rects[] = {};
+unkWindowHandler_t D_800C8AB8[6] = {
+    func_800584F8,
+    func_8005FA78,
+    func_8005FB08,
+    func_8005FB30,
+    func_8005FE24,
+    func_8005852C
+};
+
 /*
 ================
 func_80060060
 
-Window message dispatcher: runs handler msg of D_800C8AB8
-(no panels; retail passes the handler table as the rect list)
+Window message dispatcher: runs handler msg of D_800C8AB8 (no panels, no rects)
 ================
 */
 void func_80060060( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800C8AB8[msg]( win, arg2, arg3, D_800D29E0, (RECT *)D_800C8AB8, 0, 2 );
+    D_800C8AB8[msg]( win, arg2, arg3, D_800D29E0, D_800C8AB8_rects, 0, 2 );
 }
-#else
-// Not matched (referent: retail loads the rect argument through its own symbol at the handler table's
-// address (an empty RECT list just before the table); the cast lets GCC fold both loads.
-// Needs that data symbol (data conversion)).
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_80060060);
-#endif
 
 /*
 ================
@@ -1793,22 +1914,24 @@ void func_800602F8( unkWindow_t *win, u_long *ot )
     }
 }
 
-#ifdef NON_MATCHING
+RECT D_800C8AD0_rects[] = {};
+unkWindowHandler_t D_800C8AD0[6] = {
+    func_800584F8,
+    func_800600BC,
+    func_8006012C,
+    func_80060154,
+    func_800602F8,
+    func_8005852C
+};
+
 /*
 ================
 func_8006052C
 
-Window message dispatcher: runs handler msg of D_800C8AD0
-(no panels; retail passes the handler table as the rect list)
+Window message dispatcher: runs handler msg of D_800C8AD0 (no panels, no rects)
 ================
 */
 void func_8006052C( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800C8AD0[msg]( win, arg2, arg3, D_800D29E0, (RECT *)D_800C8AD0, 0, 2 );
+    D_800C8AD0[msg]( win, arg2, arg3, D_800D29E0, D_800C8AD0_rects, 0, 2 );
 }
-#else
-// Not matched (referent: retail loads the rect argument through its own symbol at the handler table's
-// address (an empty RECT list just before the table); the cast lets GCC fold both loads.
-// Needs that data symbol (data conversion)).
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8006052C);
-#endif
