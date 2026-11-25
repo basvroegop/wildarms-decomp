@@ -3,28 +3,730 @@
 #include "common.h"
 #include "main/main.h"
 
-INCLUDE_ASM("asm/main/nonmatchings/472B0", func_80057ED0);
+UnkStruct_800D2E04 D_800D2E04;      /* .sbss commons: this unit reaches them through $gp */
+UnkStruct_800D2E04 D_800D2E0C;
+s16 D_800D2E68;                     /* .sbss common: this unit reaches it through $gp */
 
-INCLUDE_ASM("asm/main/nonmatchings/472B0", func_80057F6C);
+/*
+================
+func_80057ED0
+================
+*/
+void func_80057ED0( u_long *ot, s32 arg1, unkPanel_t *panel, unkPanel_t *panels, s32 count )
+{
+    while ( --count >= 0 ) {
+        func_800555A8( &panels[count], ot, arg1, 1 );
+    }
+    func_800555A8( panel, ot, arg1, 0 );
+}
 
+/*
+================
+func_80057F6C
+
+Places count panels at rects relative to base
+================
+*/
+void func_80057F6C( unkPanel_t *base, unkPanel_t *panels, RECT *rects, s32 count, s32 arg4 )
+{
+    // Unused: retail keeps an 8-byte frame with no stack access for it (the sibling
+    // func_80057D28 builds the same rect on its stack). R36: shipped as an unused local.
+    RECT rect;
+
+    while ( --count >= 0 ) {
+        panels[count].unk_8.x = rects[count].x + base->unk_8.x;
+        panels[count].unk_8.y = rects[count].y + base->unk_8.y;
+        panels[count].unk_8.w = rects[count].w;
+        panels[count].unk_8.h = rects[count].h;
+        panels[count].unk_6 = base->unk_6;
+    }
+}
+
+#ifdef NON_MATCHING
+// NON_MATCHING: same CFG, size and frame as retail; register allocation is one register off
+// (retail: pad $a3, sound $t0, page-down page $v1 / last $a1 / step $a2 / scroll $a0). Retail
+// keeps page and step apart; this source ties them (step = page). Reordering the page/last/step
+// statements or dropping `page` does not reproduce the split: left for a permuter pass.
+// Retail indexes the cursor by idx (callers pass 0 with unk_24 and 1 with unk_26), so the pair
+// is one s16[2] array; unkWindow_t still declares it as two scalars, and this draft compiles
+// only once the pair is retyped (open: respelling unk_24/unk_26 in 48D0C, 4F968, 97C70).
+/*
+================
+func_80057FF0
+
+Moves the cursor of a rows x cols grid of count entries by the pad input
+================
+*/
+s32 func_80057FF0( unkWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
+{
+    s32 pad;
+    s32 sound;
+    s32 ret;
+    s32 page;
+    s32 last;
+    s32 scroll;
+    s32 step;
+
+    pad = func_80026520();
+    sound = -1;
+    ret = 0;
+    if ( pad & 0x280000 ) {
+        if ( pad & 0x200000 ) {
+            ret = 1;
+            sound = 1;
+        }
+        if ( pad & 0x80000 ) {
+            ret = 2;
+            sound = 2;
+        }
+    } else if ( !( win->unk_1C & 0x400 ) && count != 0 ) {
+        if ( D_800D2C50 & 0x2000000 ) {
+            if ( pad & 0x10000 ) {
+                pad |= 0x8000;
+            }
+            if ( pad & 0x20000 ) {
+                pad |= 0x4000;
+            }
+        }
+        if ( pad & 0x4000 ) {
+            if ( cols - 1 < win->unk_24[idx] ) {
+                win->unk_24[idx] -= cols;
+                if ( win->unk_24[idx] < win->unk_22 ) {
+                    win->unk_22 -= cols;
+                    ret = 3;
+                } else {
+                    ret = 7;
+                }
+                sound = 0;
+            }
+        }
+        if ( pad & 0x8000 ) {
+            if ( win->unk_24[idx] < count - cols ) {
+                win->unk_24[idx] += cols;
+                ret = 8;
+                if ( win->unk_24[idx] >= win->unk_22 + rows * cols ) {
+                    win->unk_22 += cols;
+                    ret = 3;
+                }
+                sound = 0;
+            }
+        }
+        if ( pad & 0x10000 ) {
+            if ( win->unk_24[idx] > 0 && win->unk_24[idx] % cols != 0 ) {
+                sound = 0;
+                if ( ret != 7 && ret != 8 ) {
+                    win->unk_24[idx]--;
+                    ret = 9;
+                }
+            }
+        }
+        if ( pad & 0x20000 ) {
+            if ( win->unk_24[idx] < count - 1 && win->unk_24[idx] % cols != cols - 1 ) {
+                sound = 0;
+                if ( ret != 7 && ret != 8 ) {
+                    win->unk_24[idx]++;
+                    ret = 10;
+                }
+            }
+        }
+        if ( !( pad & 0x3C000 ) ) {
+            if ( pad & 0x1000000 ) {
+                ret = 5;
+                sound = 0;
+            }
+            if ( pad & 0x2000000 ) {
+                page = rows * cols;
+                last = win->unk_22 + page;
+                step = page;
+                if ( last < count ) {
+                    if ( count - last < step ) {
+                        step = count - last;
+                    }
+                    scroll = step;
+                } else {
+                    scroll = 0;
+                    step = win->unk_24[idx] < count - 1;
+                }
+                win->unk_22 += scroll;
+                ret = 11;
+                win->unk_24[idx] += step;
+                if ( scroll != 0 ) {
+                    ret = 4;
+                    sound = 0;
+                } else if ( step != 0 ) {
+                    sound = 0;
+                }
+            }
+            if ( pad & 0x400000 ) {
+                ret = 6;
+                sound = 0;
+            }
+            if ( pad & 0x800000 ) {
+                step = win->unk_22;
+                scroll = rows * cols;
+                if ( step - scroll >= cols - 1 ) {
+                    step = scroll;
+                } else {
+                    scroll = step;
+                    if ( step == 0 && win->unk_24[idx] > 0 ) {
+                        step = 1;
+                    }
+                }
+                win->unk_22 -= scroll;
+                ret = 11;
+                win->unk_24[idx] -= step;
+                if ( scroll != 0 ) {
+                    ret = 4;
+                    sound = 0;
+                } else if ( step != 0 ) {
+                    sound = 0;
+                }
+            }
+        }
+    }
+    if ( pad & 0x10 ) {
+        ret = -1;
+    }
+
+    switch ( sound ) {
+    case 0:
+        if ( D_800D2CB4 & 0x1 ) {
+            func_800641E0( 0 );
+        }
+        break;
+    case 1:
+        if ( D_800D2CB4 & 0x2 ) {
+            func_800641E0( 1 );
+        }
+        break;
+    case 2:
+        if ( D_800D2CB4 & 0x4 ) {
+            func_800641E0( 2 );
+        }
+        break;
+    }
+    return ret;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/472B0", func_80057FF0);
+#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/472B0", func_800584A8);
+/*
+================
+func_800584A8
 
-INCLUDE_ASM("asm/main/nonmatchings/472B0", func_800584E0);
+Next index, wrapping at n
+================
+*/
+s32 func_800584A8( s32 i, s32 n )
+{
+    return ( i + 1 ) % n;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/472B0", func_800584F8);
+/*
+================
+func_800584E0
 
-INCLUDE_ASM("asm/main/nonmatchings/472B0", func_8005852C);
+Previous index, wrapping at n
+================
+*/
+s32 func_800584E0( s32 i, s32 n )
+{
+    s32 prev = i - 1;
 
-INCLUDE_ASM("asm/main/nonmatchings/472B0", func_800585CC);
+    if ( prev < 0 ) {
+        prev = n - 1;
+    }
+    return prev;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/472B0", func_80058610);
+/*
+================
+func_800584F8
+================
+*/
+void func_800584F8( unkPanel_t *base, s32 arg1, s32 arg2, unkPanel_t *panels, RECT *rects,
+                    s32 count, s32 arg6 )
+{
+    func_80057D28( base, panels, rects, arg6, count );
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/472B0", func_800588A4);
+/*
+================
+func_8005852C
+================
+*/
+void func_8005852C( unkWindow_t *win, u_long *ot, s32 arg2, unkPanel_t *panels, RECT *rects,
+                    s32 count )
+{
+    func_80057F6C( &win->unk_0, panels, rects, count, arg2 );
+    func_80057ED0( ot, arg2, &win->unk_0, panels, count );
+    if ( func_80055398( &win->unk_0 ) ) {
+        win->unk_1C &= 0x7FFFFFFF;
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/472B0", func_80058998);
+/*
+================
+func_800585CC
+================
+*/
+void func_800585CC( unkMenuState_t *state )
+{
+    state->unk_0 = 0;
+    state->unk_4 = 0;
+    state->unk_2 = 0;
+    state->unk_6 = 0;
+    state->unk_A = 0;
+    state->unk_8 = 0;
+    state->unk_C = 0;
+    state->unk_1A[2] = 0;
+    state->unk_1A[1] = 0;
+    state->unk_1A[0] = 0;
+    state->unk_14[2] = 0;
+    state->unk_14[1] = 0;
+    state->unk_14[0] = 0;
+    state->unk_E[2] = 0;
+    state->unk_E[1] = 0;
+    state->unk_E[0] = 0;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/472B0", func_80058A08);
+/*
+================
+func_80058610
 
-INCLUDE_ASM("asm/main/nonmatchings/472B0", func_80058A98);
+Sets up the D_8012F4A8 records and the D_8012F738 windows from their tables. The commons
+D_800D2E04/D_800D2E0C go through $gp at +0 and absolutely at +2/+4: aspsx 2.6x keeps
+symbol+offset of a .comm off $gp
+================
+*/
+void func_80058610( void )
+{
+    s32 i;
+
+    D_800D2C6C = &D_800D2E04;
+    D_800D2E04.unk_0 = 0;
+    D_800D2E04.unk_2 = 0;
+    D_800D2E04.unk_4 = 0;
+    for ( i = 0; i < 6; i++ ) {
+        func_80055A04( &D_8012F4A8[i], &D_800DC548[i], D_800C87F0[i].unk_0, D_800C87F0[i].unk_8 );
+        D_8012F4A8[i].unk_14 = D_800C87F0[i].unk_10;
+        D_8012F4A8[i].unk_15 = D_800C87F0[i].unk_11;
+    }
+    for ( i = 0; i < 9; i++ ) {
+        func_80056510( &D_8012F738[i], D_800C885C[i].unk_C, &D_800C885C[i].unk_0,
+                       D_800C885C[i].unk_8 | 0x8 );
+    }
+
+    D_800D2C64 = &D_801176F8;
+    D_800D2C64->unk_0 = -1;
+    D_801176F8.unk_4 = 0;
+    func_8005529C( &D_801176F8.unk_8, 0, &D_800C885C[0].unk_0, 0x8 );
+
+    D_800D2C6C = &D_800D2E0C;
+    D_800D2E0C.unk_0 = 0;
+    D_800D2E0C.unk_2 = 0;
+    D_800D2E0C.unk_4 = 0;
+    for ( i = 9; i < 12; i++ ) {
+        func_80056510( &D_8012F738[i], D_800C885C[i].unk_C, &D_800C885C[i].unk_0,
+                       D_800C885C[i].unk_8 | 0x8 );
+    }
+    func_80056510( &D_8012F738[i], D_800C885C[i].unk_C, &D_800C885C[i].unk_0,
+                   D_800C885C[i].unk_8 | 0x8 );
+
+    D_800D2C58 = &D_801176B8;
+    func_800585CC( &D_801176B8 );
+}
+
+/*
+================
+func_800588A4
+================
+*/
+s32 func_800588A4( unkWindow_t *win )
+{
+    s32 ret;
+    UnkActor_8003ADE8 *actor;
+
+    D_8010DFB8.unk_34 = D_80133DD8.unk_174[D_800D2C58->unk_C];
+    ret = func_80047D58();
+    switch ( ret ) {
+    case 2:
+        ret = 0;
+        // fall through
+    case 1:
+        func_800641E0( 0x31 );
+        break;
+    case -1:
+        if ( D_801341E0->unk_28 != 0 ) {
+            actor = func_8003ADE8( D_801341E0->unk_28 - 1 );
+            if ( actor->unk_90 & 0x800000 ) {
+                actor->unk_64 = 1;
+                func_800500F4( actor->unk_4->unk_A, 0x1E4, actor );
+                break;
+            }
+        }
+        func_800641E0( 3 );
+        break;
+    case 0:
+        func_800641E0( 3 );
+        break;
+    }
+    return ret;
+}
+
+/*
+================
+func_80058998
+================
+*/
+s32 func_80058998( unkWindow_t *win )
+{
+    s32 ret = func_8004A3B4();
+
+    switch ( ret ) {
+    case 2:
+        ret = 0;
+        // fall through
+    case 1:
+        func_800641E0( 0x31 );
+        break;
+    case -1:
+        func_800641E0( 3 );
+        break;
+    case 0:
+        func_800641E0( 3 );
+        break;
+    }
+    return ret;
+}
+
+/*
+================
+func_80058A08
+================
+*/
+s32 func_80058A08( void )
+{
+    if ( ( D_801341E0->unk_0 & 0x80 ) || D_801341E8->unk_74 != 0
+         || D_801341E8->unk_7C != 0 || D_801341E8->unk_E0 != 0 || D_800D2DA0 != 0 ) {
+        return 0;
+    }
+    return func_800653D0() == 0;
+}
+
+/*
+================
+func_80058A98
+
+Runs the icon menu and its windows for one frame: opens the menu on pad 0x40000, moves
+between the six icons, opens the window of the chosen icon, and hands the pad to the active
+window, acting on the result bits its dispatcher returns. Returns the pad bits left over
+================
+*/
+s32 func_80058A98( s32 pad )
+{
+    unkWindow_t *win;
+    unkWindow_t *next;
+    unkWindow_t *prev;
+    unkWindow_t *other;
+    s32 i;
+    s32 ret;
+    s32 handled;
+    s32 depth;
+
+    if ( !( D_800D2C50 & 0x20000000 ) ) {
+        D_800D2C6C = &D_800D2E04;
+        D_800D2C58 = &D_801176B8;
+        switch ( D_800D2C6C->unk_0 ) {
+        case 0:
+            if ( !( D_800D2C50 & 0x60000006 ) && D_800D2C38 == 0 && D_8010E08C == 0
+                 && ( D_800D25FA | D_800D25FC ) == 0 && D_800D2638 == 0
+                 && D_801341E8->unk_14A == 0 && D_800D2D44 == 0 && D_801341E8->unk_F2 == 0
+                 && ( D_801341E8->unk_60 == 0 || D_801341E8->unk_62 == 3 )
+                 && func_800653D0() == 0 ) {
+                if ( pad & 0x40000 ) {
+                    if ( D_80134268.unk_2 != 0 ) {
+                        if ( D_800D2C58->unk_2 >= D_800D2E68 ) {
+                            D_800D2C58->unk_2 = D_800D2E68 - 1;
+                        }
+                    } else {
+                        func_800585CC( D_800D2C58 );
+                    }
+                    func_80057208();
+                    D_800D2C50 |= 0x8000004;
+                    for ( i = 0; i < 6; i++ ) {
+                        D_8012F4A8[i].unk_10 |= 0x3801;
+                        func_800559A4( &D_8012F4A8[i], 0xFF, 0 );
+                        func_800559A4( &D_8012F4A8[i], 0x80, 1 );
+                    }
+                    D_800D2C6C->unk_0 = 1;
+                    D_800D2C6C->unk_2 = D_800D2C58->unk_0;
+                    D_800D2C6C->unk_4 = 0;
+                    win = &D_8012F738[0];
+                    win->unk_1C = 0x80000000;
+                    win->unk_18( 1, win );
+                    func_800641E0( 0x18 );
+                    D_800D2D8C = 0;
+                } else if ( D_800D2FB4 != 0 && pad == 0x4001000 ) {
+                    pad = 0x1000;
+                    if ( func_800460CC( 0x14 ) ) {
+                        D_800D2D8C = 0;
+                        func_80047874( -1, -1, -1 );
+                    }
+                }
+            }
+            break;
+
+        case 1:
+            D_800D2C6C->unk_4 = ( D_800D2C6C->unk_4 + 1 ) & 0x1F;
+            D_800D2C58->unk_0 = D_800D2C6C->unk_2;
+            D_8012F4A8[D_800D2C6C->unk_2].unk_10 |= 0x3800;
+            if ( D_800D2C6C->unk_4 < 0x10 ) {
+                func_800559A4( &D_8012F4A8[D_800D2C6C->unk_2], 0xFF, 0 );
+                func_80055998( &D_8012F4A8[D_800D2C6C->unk_2], D_800D300C + 0x12,
+                               D_800D300C + 0x12 );
+            }
+            D_8012F4A8[D_800D2C6C->unk_2].unk_10 |= 0x4000;
+            if ( pad & 0x4000 ) {
+                if ( D_800D2C6C->unk_2 > 0 ) {
+                    D_800D2C6C->unk_2--;
+                    D_800D2C6C->unk_4 = 0;
+                    func_800641E0( 0 );
+                }
+            }
+            if ( pad & 0x8000 ) {
+                if ( D_800D2C6C->unk_2 < 5 ) {
+                    D_800D2C6C->unk_2++;
+                    D_800D2C6C->unk_4 = 0;
+                    func_800641E0( 0 );
+                }
+            }
+            if ( pad & 0x200000 ) {
+                for ( i = 0; i < 6; i++ ) {
+                    func_800559A4( &D_8012F4A8[i], 0x40, 1 );
+                }
+                func_80057208();
+                D_800D2C6C->unk_0 = 2;
+                // BUG: no default in retail; kinds 2 and 5 (and any other) leave win unset
+                switch ( D_8012F4A8[D_800D2C6C->unk_2].unk_14 ) {
+                case 1:
+                    win = &D_8012F738[1];
+                    break;
+                case 3:
+                case 4:
+                case 6:
+                case 7:
+                    win = &D_8012F738[0];
+                    break;
+                case 8:
+                    win = &D_8012F738[8];
+                    break;
+                }
+                win->unk_28 = D_8012F4A8[D_800D2C6C->unk_2].unk_14;
+                win->unk_1C = 0xC0000100;
+                win->unk_18( 1, win );
+                func_800641E0( 1 );
+            } else {
+                if ( pad & 0x80000 ) {
+                    func_80057208();
+                    D_800D2C6C->unk_0 = 0;
+                    for ( i = 0; i < 6; i++ ) {
+                        D_8012F4A8[i].unk_10 &= ~0x1;
+                    }
+                    D_800D2C50 &= ~0x8000005;
+                    for ( i = 0; i < D_800D2660; i++ ) {
+                        win = D_8012F978[D_8012FA18[i]];
+                        if ( win->unk_1C & 0x80000000 ) {
+                            win->unk_1C &= 0x3FFFFFFF;
+                            win->unk_18( 2, win );
+                        }
+                    }
+                    func_800641E0( 0x19 );
+                    pad = 0;
+                }
+                if ( pad & 0x40000 ) {
+                    D_800D2C64->unk_0 = 0;
+                }
+                if ( D_800D2C64->unk_0 >= 0 ) {
+                    if ( pad & 0x10 ) {
+                        func_8005715C( D_80011B74[D_8012F4A8[D_800D2C6C->unk_2].unk_15],
+                                       D_800D2C58->unk_0 != D_800D2C6C->unk_2
+                                           || D_800D2C64->unk_0 == 0,
+                                       24, 190, 272, 32, 8 );
+                    } else {
+                        func_80057208();
+                    }
+                }
+            }
+            break;
+
+        case 2:
+            D_8012F4A8[D_800D2C6C->unk_2].unk_10 &= ~0x3800;
+            D_800D2CB4 &= ~0x2;
+            func_800559A4( &D_8012F4A8[D_800D2C6C->unk_2], 0xFF, 0 );
+            func_80055998( &D_8012F4A8[D_800D2C6C->unk_2], 0x12, 0x12 );
+            handled = 0;
+            for ( i = 0; i < D_800D2660; i++ ) {
+                win = D_8012F978[D_8012FA18[i]];
+                if ( !( win->unk_1C & 0x40000000 ) ) {
+                    continue;
+                }
+                D_800D2C88 = -1;
+                ret = win->unk_18( 3, win );
+                if ( D_800D2C88 >= 0 ) {
+                    func_800641E0( D_800D2C88 );
+                }
+                if ( ret & 0x30000 ) {
+                    win->unk_1C &= ~0x40000000;
+                    if ( ret & 0x20000 ) {
+                        win->unk_18( 2, win );
+                    }
+                    if ( D_800D2F60 > 0 ) {
+                        D_800D2F60--;
+                        prev = D_801044F8[D_800D2F60];
+                        prev->unk_1C = 0xC0000000;
+                    }
+                }
+                if ( ret & 0x100000 ) {
+                    prev = win;
+                    for ( ;; ) {
+                        prev->unk_1C &= ~0x40000000;
+                        prev->unk_18( 2, prev );
+                        if ( --D_800D2F60 < 0 ) {
+                            break;
+                        }
+                        prev = D_801044F8[D_800D2F60];
+                    }
+                    D_800D2F60 = 0;
+                }
+                if ( ret & 0x200000 ) {
+                    func_80057208();
+                    D_800D2C6C->unk_0 = 0;
+                    for ( i = 0; i < 6; i++ ) {
+                        D_8012F4A8[i].unk_10 &= ~0x1;
+                    }
+                    D_800D2C50 &= ~0x8000005;
+                    for ( i = 0; i < D_800D2660; i++ ) {
+                        other = D_8012F978[D_8012FA18[i]];
+                        if ( other->unk_1C & 0x80000000 ) {
+                            other->unk_1C &= 0x3FFFFFFF;
+                            other->unk_18( 2, other );
+                        }
+                    }
+                    D_800D2F60 = 0;
+                    pad &= ~0x28200000;
+                }
+                if ( ret & 0x40000 ) {
+                    if ( D_800D2F60 + 1 < D_800D2660 ) {
+                        next = &D_8012F738[ret & 0xFF];
+                        depth = D_800D2F60++;
+                        win->unk_1C &= ~0x40000000;
+                        D_801044F8[depth] = win;
+                        next->unk_28 = win->unk_28;
+                        next->unk_1C = ( ret & 0xF008700 ) | 0xC0000000;
+                        next->unk_18( 1, next );
+                    }
+                }
+                if ( ret & 0x80000 ) {
+                    // retail's jump table spans kinds 0-8 (5+ case values); which of the
+                    // empty kinds the source listed cannot be recovered from the bytes
+                    switch ( win->unk_28 ) {
+                    case 0:
+                    case 2:
+                    case 4:
+                    case 5:
+                    case 6:
+                    case 7:
+                        break;
+                    case 1:
+                        if ( func_800588A4( win ) == 2 ) {
+                            win->unk_20 = 0;
+                            ret = 0x10000;
+                            if ( win->unk_1C & 0x8000 ) {
+                                ret = 0x60001;
+                            }
+                            if ( ret & 0x30000 ) {
+                                win->unk_1C &= ~0x40000000;
+                                if ( ret & 0x20000 ) {
+                                    win->unk_18( 2, win );
+                                }
+                                if ( D_800D2F60 > 0 ) {
+                                    D_800D2F60--;
+                                    prev = D_801044F8[D_800D2F60];
+                                    prev->unk_1C = 0xC0000000;
+                                }
+                            }
+                            if ( ret & 0x40000 ) {
+                                if ( D_800D2F60 + 1 < D_800D2660 ) {
+                                    next = &D_8012F738[ret & 0xFF];
+                                    depth = D_800D2F60++;
+                                    win->unk_1C &= ~0x40000000;
+                                    D_801044F8[depth] = win;
+                                    next->unk_28 = win->unk_28;
+                                    next->unk_1C = ( ret & 0xF008700 ) | 0xC0000000;
+                                    next->unk_18( 1, next );
+                                }
+                            }
+                        }
+                        break;
+                    case 3:
+                        if ( func_80058998( win ) == 2 ) {
+                            win->unk_20 = 901;
+                            win->unk_1C &= ~0x40000000;
+                            if ( ret & 0x20000 ) {
+                                win->unk_18( 2, win );
+                            }
+                            if ( D_800D2F60 > 0 ) {
+                                D_800D2F60--;
+                                prev = D_801044F8[D_800D2F60];
+                                prev->unk_1C = 0xC0000000;
+                            }
+                        }
+                        break;
+                    case 8:
+                        if ( ret & 0x200000 ) {
+                            if ( ret & 0x400000 ) {
+                                func_80025130( 9, 2, 0 );
+                                D_800D2C7C = 2;
+                            } else {
+                                D_800D2C38 = -1;
+                                D_800D2F0C = 0;
+                                D_800D2DD0 = 3;
+                            }
+                        } else {
+                            switch ( win->unk_24 ) {
+                            case 0:
+                                func_800A67B0( 11, 0, 0 );
+                                break;
+                            case 6:
+                            case 7:
+                                func_80025130( win->unk_24 - 1, 0, 0 );
+                                break;
+                            case 8:
+                                D_800D2C7C = 1;
+                                break;
+                            }
+                        }
+                        break;
+                    }
+                }
+                handled++;
+                break;
+            }
+            if ( handled == 0 ) {
+                D_800D2C6C->unk_0 = 1;
+                D_800D2C6C->unk_4 = 0;
+                for ( i = 0; i < 6; i++ ) {
+                    func_800559A4( &D_8012F4A8[i], 0x80, 1 );
+                }
+            }
+            D_800D2CB4 |= 0x2;
+            break;
+        }
+        if ( D_800D2C50 & 0x4 ) {
+            D_800D2C50 |= 0x8000000;
+        }
+    }
+    return pad;
+}
