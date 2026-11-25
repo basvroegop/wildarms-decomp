@@ -416,8 +416,8 @@ s32 func_8005B55C( s32 index, s32 value )
     return value;
 }
 
-// interim: the .sdata literals of func_8005B5F8, named while it is still asm (its C will
-// use them as string literals)
+// interim: the .sdata literal of func_8005B5F8, named while it is still asm (its draft below
+// uses the literal)
 char D_800D2698[] = "%2d";
 
 #ifdef NON_MATCHING
@@ -440,6 +440,7 @@ void func_8005B5F8( unkWindow_t *win, u_long *ot )
     s32 count;
     s32 x;
     s32 y;
+    s32 w;
 
     panel = &win->unk_0;
     if ( win->unk_0.unk_0 == 3 ) {
@@ -447,10 +448,8 @@ void func_8005B5F8( unkWindow_t *win, u_long *ot )
         shade = win->unk_0.unk_6;
         if ( win->unk_20 < 103 ) {
             height = ( D_800D2F88 - 2 ) / 2 * 12;
-            // open: func_80057A7C reads only its first argument (one-argument prototype, as
-            // 97C70 calls it); this draft still passes three
             func_80057A7C( ( win->unk_20 == 100 ? win->unk_24 : win->unk_26 ) * height
-                           / ( D_800D2D5A - 1 ) + 12, height, win->unk_20 );
+                           / ( D_800D2D5A - 1 ) + 12 );
         }
         for ( i = 0; i < D_800D2F88; i++ ) {
             slot = i + win->unk_22;
@@ -461,16 +460,14 @@ void func_8005B5F8( unkWindow_t *win, u_long *ot )
                                id / 20 * 12, D_80011C3C[id]->unk_0 * 16, 0x1F3 );
             }
         }
-        // R36: retail counts on to D_800D2E80 with an empty body here; its body is unknown
-        // (code compiled out, or never written). MATCH-PENDING, R17
+        // R36 guess: retail counts on to D_800D2E80 here with an empty body (code compiled out)
         for ( ; i < D_800D2E80; i++ ) {
         }
         func_80057424( 0x340, 0x100 );
         D_800D2554 = 8;
         for ( i = 0; i < D_800D2F88; i++ ) {
-            slot = i + win->unk_22;
-            if ( D_80104E00[slot] != 0 && slot < 256 ) {
-                panel->unk_6 = func_8005B55C( slot, shade );
+            if ( D_80104E00[i + win->unk_22] != 0 && i + win->unk_22 < 256 ) {
+                panel->unk_6 = func_8005B55C( i + win->unk_22, shade );
                 if ( D_800D2C50 & 0x40000000 ) {
                     count = func_8007E640( i + win->unk_22 );
                 } else {
@@ -481,10 +478,9 @@ void func_8005B5F8( unkWindow_t *win, u_long *ot )
         }
         D_800D2554 = -7;
         for ( i = 0; i < D_800D2F88; i++ ) {
-            slot = i + win->unk_22;
-            if ( D_80104E00[slot] != 0 && slot < 256 ) {
-                id = D_8010E6C0[slot];
-                panel->unk_6 = func_8005B55C( slot, shade );
+            if ( D_80104E00[i + win->unk_22] != 0 && i + win->unk_22 < 256 ) {
+                id = D_8010E6C0[i + win->unk_22];
+                panel->unk_6 = func_8005B55C( i + win->unk_22, shade );
                 func_80057704( ( ( i % 2 ) << 7 ) | 24, i / 2 * 12 + 13, D_800D2558, 0,
                                D_80011C3C[id]->unk_1 );
             }
@@ -493,23 +489,29 @@ void func_8005B5F8( unkWindow_t *win, u_long *ot )
         panel->unk_6 = shade;
         x = ( ( ( win->unk_24 - win->unk_22 ) % 2 ) << 7 ) + 10;
         y = ( win->unk_24 - win->unk_22 ) / 2 * 12 + 12;
+        w = 124;
         if ( win->unk_20 == 100 ) {
-            func_800574CC( x, y, 124, 12, 2 );
+            func_800574CC( x, y, w, 12, 2 );
         }
         if ( win->unk_20 == 101 ) {
             if ( win->unk_24 >= win->unk_22 && win->unk_24 < win->unk_22 + D_800D2E80 ) {
-                func_800574CC( x, y, 124, 12, 1 );
+                func_800574CC( x, y, w, 12, 1 );
             }
             x = ( ( ( win->unk_26 - win->unk_22 ) % 2 ) << 7 ) + 10;
             y = ( win->unk_26 - win->unk_22 ) / 2 * 12 + 12;
-            func_800574CC( x, y, 124, 12, 2 );
+            func_800574CC( x, y, w, 12, 2 );
         }
         if ( win->unk_20 == 102 ) {
-            func_800574CC( x, y, 124, 12, 1 );
+            func_800574CC( x, y, w, 12, 1 );
         }
     }
 }
 #else
+// Not matched (register/frame: the call set, CFG and loops match. Left: retail keeps the
+// entry id (loops 1, 3) and the count (loop 2) in one pseudo, and x, y in the same registers as
+// i and that pseudo; reusing i and id for them (R30) brings it to the frame and one move. Retail's
+// frame is also 8 bytes larger, one more dead pseudo (see func_8005D658). Open: the local census
+// or helper that explains both.)
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005B5F8);
 #endif
 
@@ -772,7 +774,10 @@ void func_8005C130( unkWindow_t *win )
     func_8005C054( D_80133DD8.unk_8[D_800D2C58->unk_2], win->unk_24 );
 }
 #else
-// Not matched (schedule: retail fills the first jal delay slot with the s1 save, GCC here with scale = 1).
+// Not matched (schedule: retail keeps the scale if/else as a branch, its beq slot filled from the
+// else arm; GCC turns every spelling tried (if/else, both orders, ternary, scale = 1 first, the
+// C2A0 shape, narrower types) into scale = 1; if ( ... ) scale = 2, which moves the s1 save
+// out of the first jal slot. Same call set and CFG.)
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005C130);
 #endif
 
@@ -992,7 +997,9 @@ s32 func_8005C2A0( unkWindow_t *win )
     return result;
 }
 #else
-// Not matched (schedule: the one-byte swap of case 2 (one instruction more); rest exact).
+// Not matched (schedule and frame: the one-byte swap of case 2 adds base + index where retail adds
+// index + base, and retail's frame is 8 bytes larger (one more dead pseudo, see func_8005D658);
+// rest exact. A one-byte struct for list 2 and dropping the game pointer were tried.)
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005C2A0);
 #endif
 
@@ -1116,6 +1123,10 @@ func_8005D658
 
 Window handler 3 (update): the five equipment slots of the current character; entry 5 fills the
 slots other than 1 and 4 from D_8010E6C0, left/right step through the party
+
+Its stack frame has bytes no instruction touches: GCC 2.7.2 gives a stack slot to every pseudo
+that combine leaves dead (a folded slt or sign extension, or the address of a member of
+D_80133DD8), so the frame records how the source was written
 ================
 */
 s32 func_8005D658( unkWindow_t *win )
@@ -1535,8 +1546,8 @@ s32 func_8005EEB0( unkWindow_t *win )
             break;
         case 1:
             if ( D_800D2C4E & 0x22 ) {
-                // R36: retail counts an empty three-pass loop here; its body is unknown
-                // (code compiled out, or never written). MATCH-PENDING, R17
+                // R36 guess: retail counts an empty three-pass loop here (a body compiled out,
+                // such as a debug macro that expands to nothing); without the loop it does not match
                 for ( i = 0; i < 3; i++ ) {
                 }
             }
@@ -1881,8 +1892,9 @@ void func_800602F8( unkWindow_t *win, u_long *ot )
     s32 i;
     s32 shade;
     s32 colour;
-    // R36: retail reserves 8 bytes of locals that no instruction touches; an unused RECT gives
-    // exactly that frame. What the original local was is open (MATCH-PENDING, R17)
+    // MATCH-PENDING, R17: retail's frame has 8 bytes more that no instruction touches. GCC 2.7.2
+    // reserves such a slot for a pseudo that combine leaves dead (see func_8005D658); retail has
+    // one more of them than this source. The unused RECT stands in for it until the source is found
     RECT rect;
 
     panel = &win->unk_0;
