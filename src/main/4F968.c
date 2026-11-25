@@ -53,6 +53,9 @@ s32 func_800605D8( s32 n )
 
 INCLUDE_ASM("asm/main/nonmatchings/4F968", func_8006062C);
 #ifdef NON_MATCHING
+// not exact even under the EXTERN-RULE (see main.h): three residues left, all scheduling or
+// loop-invariant motion: the D_8012F8B4 store in page 5, where &D_80104E40 is set up on page 9,
+// and &D_8010E700 hoisted out of the row loop (retail rebuilds it per row)
 /*
 ================
 func_8006062C
@@ -65,8 +68,8 @@ void func_8006062C( UnkStruct_8006062C *win )
     s32 count;
     s32 i;
     s32 rec;
+    s32 j;
     u8 *row;
-    u8 *skip;
 
     win->unk_24 = 0;
     win->unk_22 = 0;
@@ -164,17 +167,17 @@ void func_8006062C( UnkStruct_8006062C *win )
                 }
             }
         } else {
-            row = D_80104E40;
+            win->unk_24 = D_80133DDE[0];
             win->base.x = 114;
             win->base.y = 32;
             win->base.w = 176;
             win->base.h = 176;
-            win->unk_24 = D_80133DDE[0];
+            row = D_80104E40;
             for ( i = 0; i < 128; i++ ) {
                 D_8010E700[count] = i;
                 *row = i + 1;
-                for ( skip = D_8001879E; *skip != 0xFF; skip++ ) {
-                    if ( *skip == i ) {
+                for ( j = 0; D_8001879E[j] != 0xFF; j++ ) {
+                    if ( D_8001879E[j] == i ) {
                         *row = 0;
                         break;
                     }
@@ -198,7 +201,7 @@ void func_8006062C( UnkStruct_8006062C *win )
                 func_800540F4( D_800D2718, 320, ( i + win->unk_22 ) % D_800D2710 * 16 + 288, 17, 0,
                                D_800D2558 | 0x300 );
             } else {
-                func_800540F4( D_80018198[D_8010E700[win->unk_22 + i]], 320,
+                func_800540F4( D_80018198[D_8010E700[i + win->unk_22]], 320,
                                ( i + win->unk_22 ) % D_800D2710 * 16 + 288, 17, 0,
                                D_800D2558 | 0x300 );
             }
