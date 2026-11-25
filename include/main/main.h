@@ -173,7 +173,12 @@ extern s32              D_8010DFB8;         // shared
 extern s32              D_80017BC4[];       // shared: in the unowned table rodata; per character
 extern char             *D_80017ACC[][6];   // shared: in the unowned table rodata; six per character
 
+extern u8               D_80104E00[];       // shared: count per D_8010E6C0 slot
+extern u8               D_80133F4C[];       // shared: per entry id, indexes D_80012B18
+extern char             *D_80012B18[];      // shared: in the unowned table rodata
+
 // shared: defined in other units (signatures from the call sites)
+void func_80046EE0( unkCharacter_t *ch, s32 arg1, s32 id );
 s16  func_800584A8( s32 slot, s32 count );
 s16  func_800584E0( s32 slot, s32 count );
 void func_80045D3C( void );

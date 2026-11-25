@@ -659,7 +659,85 @@ void func_8005DE80( unkWindow_t *win )
     func_80057E68( win, D_800DC968, 2 );
 }
 
+#ifdef NON_MATCHING
+/*
+================
+func_8005DEA8
+
+Window handler 3 (update): picks an entry of D_8010E6C0 for the current character and shows its
+D_80012B18 text; left/right step through the party
+================
+*/
+s32 func_8005DEA8( unkWindow_t *win )
+{
+    s32 refresh;
+    s32 cursor;
+    s32 changed;
+    s32 result;
+    s32 prev;
+    unkCharacter_t *ch;
+    s32 slot;
+    char *text;
+
+    refresh = 0;
+    cursor = -1;
+    changed = 0;
+    result = 0;
+    prev = win->unk_24;
+    ch = &D_80133DEC[D_80133DE0[D_800D2C58->unk_2]];
+    switch ( func_80057FF0( win, D_800D2D5A, D_800D2F88, 1, 0 ) ) {
+    case -1:
+        cursor = win->unk_24;
+        if ( prev != cursor || func_80057238() != 0 ) {
+            changed = 1;
+        }
+        break;
+    case 1:
+        slot = win->unk_24;
+        D_800D2C88 = 1;
+        func_80046EE0( ch, D_800D2C58->unk_6, D_80104E00[slot] != 0 ? D_8010E6C0[slot] : -1 );
+        refresh = 1;
+        // fall through
+    case 2:
+        result = 0x20000;
+        break;
+    case 5:
+        refresh = 1;
+        D_800D2C58->unk_2 = func_800584A8( D_800D2C58->unk_2, D_800D2E68 );
+        win->unk_24 = 0;
+        win->unk_22 = 0;
+        break;
+    case 6:
+        refresh = 1;
+        D_800D2C58->unk_2 = func_800584E0( D_800D2C58->unk_2, D_800D2E68 );
+        win->unk_24 = 0;
+        win->unk_22 = 0;
+        break;
+    }
+    if ( refresh ) {
+        func_80045BC0( win, D_80133DE0[D_800D2C58->unk_2], D_800D2C58->unk_6 );
+    }
+    if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
+        if ( D_80104E00[cursor] != 0 ) {
+            text = D_80012B18[D_80133F4C[D_8010E6C0[cursor]]];
+        } else {
+            text = NULL;
+        }
+        func_8005715C( text, changed, win->unk_0.unk_8.x,
+                       win->unk_0.unk_8.y + win->unk_0.unk_8.h - 32, win->unk_0.unk_8.w, 32, 10 );
+        D_800D2F88 = 12;
+        if ( cursor - win->unk_22 >= 12 ) {
+            win->unk_22++;
+        }
+    } else {
+        func_80057208();
+        D_800D2F88 = 14;
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005DEA8);
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005E17C);
 
