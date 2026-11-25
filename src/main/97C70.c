@@ -24,6 +24,26 @@ void func_800A9D50( s16 i )
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9D98);
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9E4C);
+#ifdef NON_MATCHING
+/*
+================
+func_800A9E4C
+================
+*/
+void func_800A9E4C( void )
+{
+    D_800D295C.x = 176;
+    D_800D295C.y = 24;
+    D_800D295C.w = 128;
+    D_800D295C.h = 32;
+    D_800D2964.x = 16;
+    D_800D2964.y = 56;
+    D_800D2964.w = 288;
+    D_800D2964.h = 112;
+    func_8005530C( &D_800DD4F4, &D_800D295C, 8 );
+    func_8005530C( &D_800DD50C, &D_800D2964, 8 );
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9ED4);
 
@@ -63,14 +83,22 @@ void func_800AB368( void )
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AB3B0);
 
-INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AB91C);
+/*
+================
+func_800AB91C
+================
+*/
+s16 func_800AB91C( s32 i )
+{
+    return D_80015F2C[D_8013414C[i].unk_0].unk_2 + D_80019760[D_8013414C[i].unk_0][D_8013414C[i].unk_1];
+}
 
 /*
 ================
 func_800AB988
 ================
 */
-s32 func_800AB988( s32 i )
+s16 func_800AB988( s32 i )
 {
     return D_80015F2C[D_8013414C[i].unk_0].unk_0 + D_8013414C[i].unk_2 * 2;
 }
@@ -80,12 +108,26 @@ s32 func_800AB988( s32 i )
 func_800AB9D0
 ================
 */
-s32 func_800AB9D0( s32 i )
+s16 func_800AB9D0( s32 i )
 {
     return D_80015F2C[D_8013414C[i].unk_0].unk_1 + D_8013414C[i].unk_3;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800ABA18);
+/*
+================
+func_800ABA18
+
+Refreshes D_8013414C[i].unk_4 from func_800AB9D0; returns 1 when it changed.
+================
+*/
+s32 func_800ABA18( s32 i )
+{
+    if ( D_8013414C[i].unk_4 != func_800AB9D0( i ) ) {
+        D_8013414C[i].unk_4 = func_800AB9D0( i );
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_RODATA("asm/main/nonmatchings/97C70", D_8001F0F0);
 
@@ -139,7 +181,20 @@ INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AD4A4);
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AD6F8);
 
-INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AD900);
+/*
+================
+func_800AD900
+================
+*/
+void func_800AD900( void )
+{
+    func_8005537C( &D_800DD4C8.base );
+    func_8005537C( &D_800DD4F4 );
+    func_8005537C( &D_800DD50C );
+    func_8005537C( &D_800DD524 );
+    func_8005537C( &D_800DD53C );
+    func_8005537C( &D_800DFF40 );
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AD978);
 

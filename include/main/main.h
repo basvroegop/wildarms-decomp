@@ -460,18 +460,31 @@ extern UnkStruct_8005537C D_800DFF40;   // shared: 9E058, 9EC7C
 extern UnkStruct_80057D28 D_800D29B4[];  // shared: defined in 9E058's .sdata; unsized, see the 4F968 note
 extern u8   D_8013419C[64];
 
+extern u16  D_80019760[][8];
+
+void func_8005530C( UnkStruct_8005537C *w, UnkStruct_80057D28 *rect, s32 arg2 );   // shared: 41554
+
+/* 97C70 .sdata */
+extern UnkStruct_80057D28 D_800D295C;
+extern UnkStruct_80057D28 D_800D2964;
+
 /* 97C70 .bss */
 extern UnkStruct_8006062C D_800DD4C8;
 extern UnkStruct_8005537C D_800DD4F4;
 extern UnkStruct_8005537C D_800DD50C;
+extern UnkStruct_8005537C D_800DD524;
+extern UnkStruct_8005537C D_800DD53C;
 
 void func_800A9D50( s16 i );
+void func_800A9E4C( void );
 void func_800A9F74( void );
 void func_800AB368( void );
-s32  func_800AB988( s32 i );
-s32  func_800AB9D0( s32 i );
+s16  func_800AB988( s32 i );
+s16  func_800AB9D0( s32 i );
+s32  func_800ABA18( s32 i );
 void func_800AC268( void );
 s32  func_800AC994( s32 id );
+void func_800AD900( void );
 void func_800AE92C( void );
 void func_800AEC44( void );
 
