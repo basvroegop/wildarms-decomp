@@ -81,7 +81,40 @@ void func_80023A28( void )
     func_80064958( &rect, func_80025208( 5 ) );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/12B34", func_80023C3C);
+/*
+================
+func_80023C3C
+
+Loads file blocks -2, -15 and -8: from the CD (block -2 only), or else from the development
+unit's memory (block -8 from 0x80688000 when D_800D2C4F is set)
+================
+*/
+void func_80023C3C( void )
+{
+    u16     *id;
+
+    if ( D_800D2C4E & 0x80 ) {
+        if ( D_800D2C4F ) {
+            id = &D_800D2EEC[3];
+        } else {
+            id = &D_800D2EEC[2];
+        }
+        do {
+            do {
+                func_80023448( id );
+            } while ( func_800233B0( 0 ) < 0 );
+            func_8002356C( id, func_80025208( -2 ), 0xCC00 );
+        } while ( func_800233B0( 1 ) < 0 );
+        return;
+    }
+    memcpy( func_80025208( -2 ), func_80025440( -2 ), 0x5E00 );
+    memcpy( func_80025208( -15 ), func_80025440( -15 ), 0x200 );
+    if ( D_800D2C4F ) {
+        memcpy( func_80025208( -8 ), (void *)0x80688000, 0x6C00 );
+        return;
+    }
+    memcpy( func_80025208( -8 ), func_80025440( -8 ), 0x6C00 );
+}
 
 /*
 ================
