@@ -448,7 +448,7 @@ segments:
       - [0xC1CB8, sdata, 8CCB8]
       - [0xC1D10, sdata, 966F8]
       - [0xC1D34, .sdata, 97C70]
-      - [0xC1D94, sdata, 9E058]
+      - [0xC1D94, .sdata, 9E058]
       - [0xC1D9C, sdata, 9EC7C]
       - [0xC1DA0, sdata, psyq/mouse] # MOUSE.OBJ small data
       # Game .sbss/.bss per unit (file-local statics in link order); the rest holds the PsyQ

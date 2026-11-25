@@ -5,6 +5,17 @@
 
 #include "common.h"
 
-extern RECT D_800D29B4;             // .sdata
+extern s16  D_800CAD14[6];          // .data: the entries shown, indexes D_800C7654
+extern RECT D_800D29B4;             // .sdata: the panel's rect
+extern s16  D_800D2B80;             // .sbss
+extern s16  D_800D2B84;             // .sbss: the row, 0..7 (8 on opening)
+extern s32  D_800DD5D0[6][2];       // .bss: bit numbers of the D_800C7654 masks
+
+//
+// 9E058.c
+//
+s32  func_800AEFA8( s32 mask );
+void func_800AEFD8( void );
+void func_800AF0CC( void );
 
 #endif /* MAIN_9E058_H */

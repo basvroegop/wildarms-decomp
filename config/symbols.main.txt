@@ -1127,3 +1127,5 @@ D_800D2AF0 = 0x800D2AF0; // size:0x4 allow_duplicated:True
 // address of the handler table D_800CA458)
 D_800CA458_rects = 0x800CA458; // size:0x0 allow_duplicated:True
 D_800CA458 = 0x800CA458; // size:0x18 allow_duplicated:True
+// 9E058 .sdata (C): the panel rect; the asm users reach its members as D_800D29B4 + n
+D_800D29B4 = 0x800D29B4; // type:RECT size:0x8

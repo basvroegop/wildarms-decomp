@@ -37,6 +37,7 @@ typedef struct {
     u8  unk_C[0x8];
 } unk8012D288_t;
 
+extern s32              D_800C7654[][2];    // .data: two masks per entry (9E058)
 extern s16              D_800D2D58;         // .sbss common: entry count for D_800F7EE8
 extern u8               D_800F7EE8[];
 extern unk80120280_t    D_80120280[];       // the .bss of the records is not split yet
