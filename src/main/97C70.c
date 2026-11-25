@@ -282,6 +282,141 @@ void func_800AB368( void )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AB3B0);
+#ifdef NON_MATCHING
+// not exact (4 words): in mode 0 retail loads the cursor into $s0 before D_800D2D5A into $a1 for
+// func_80057FF0; GCC swaps the two loads. Same calls, CFG and registers otherwise; declaration
+// order and the width of n are flat (register/schedule wall, permuter)
+/*
+================
+func_800AB3B0
+
+Sell menu input. Mode 0 moves the cursor over D_8010E6C0 and picks an entry that has a price,
+mode 1 sets the count to sell (D_800D2B5C, 1 to the count owned) and on confirm pays 3/4 of the
+price per entry and takes the entries out of the lists. The description panel D_800DD524 is
+redrawn when the cursor moves.
+================
+*/
+void func_800AB3B0( s32 pad )
+{
+    unkWindow_t *win;
+    s32 redraw;
+    s32 n;      // RULE-EXCEPTION: R30, the cursor before the move, then the picked entry id;
+                // retail keeps both in $s0 (one pseudo), as in func_800ADF9C
+    s32 owned;
+    char *text;
+
+    redraw = 0;
+    D_800D2B64 = -1;
+    if ( D_800D2B58 == 0 ) {
+        if ( --D_800D2B60 < -1 ) {
+            D_800D2B60 = -1;
+        }
+        if ( D_800D2B60 == 0 ) {
+            func_800A9D50( D_800D2B68 == 0 ? 6 : 9 );
+        }
+        win = &D_800DD4C8;
+        n = win->unk_24;
+        switch ( func_80057FF0( win, D_800D2D5A, 7, 2, 0 ) ) {
+        case -1:
+            D_800D2B64 = win->unk_24;
+            if ( n != D_800D2B64 || func_80055398( &D_800DD524 ) ) {
+                redraw = 1;
+            }
+            break;
+        case 1:
+            if ( D_80104E00[win->unk_24] != 0 ) {
+                n = D_8010E6C0[win->unk_24];
+                if ( D_800139CC[n].unk_1A == 0 ) {
+                    func_800A9D50( 7 );
+                    D_800D2B60 = 90;
+                } else {
+                    D_800D2B58 = 1;
+                    D_800D2B5C = 1;
+                    func_800A9D50( 8 );
+                }
+            }
+            break;
+        case 2:
+            func_800A6DE8();
+            return;
+        }
+    } else if ( D_800D2B58 == 1 ) {
+        owned = D_80104E00[D_800DD4C8.unk_24];
+        if ( pad & 0x10000 ) {
+            if ( --D_800D2B5C <= 0 ) {
+                D_800D2B5C = 1;
+            } else {
+                func_800641E0( 0 );
+            }
+        }
+        if ( pad & 0x20000 ) {
+            if ( ++D_800D2B5C > owned ) {
+                D_800D2B5C = owned;
+            } else {
+                func_800641E0( 0 );
+            }
+        }
+        if ( pad & 0x8000 ) {
+            if ( ( D_800D2B5C -= 10 ) <= 0 ) {
+                D_800D2B5C = 1;
+            } else {
+                func_800641E0( 0 );
+            }
+        }
+        if ( pad & 0x4000 ) {
+            if ( ( D_800D2B5C += 10 ) > owned ) {
+                D_800D2B5C = owned;
+            } else {
+                func_800641E0( 0 );
+            }
+        }
+        if ( pad & 0x300000 ) {
+            func_800641E0( 1 );
+            n = D_8010E6C0[D_800DD4C8.unk_24];
+            D_800D2B58 = 2;
+            func_800A9D50( 4 );
+            D_8013419C.unk_40 += D_800D2B5C * ( D_800139CC[n].unk_1A * 3 / 4 );
+            if ( D_8013419C.unk_40 > 9999999 ) {
+                D_8013419C.unk_40 = 9999999;
+            }
+            owned = func_80046058( n );
+            D_80133DD8.unk_174[owned] = n;
+            D_80133DD8.unk_274[owned] -= D_800D2B5C;
+            D_80104E00[D_800DD4C8.unk_24] -= D_800D2B5C;
+        }
+    } else if ( ++D_800D2B58 >= 62 ) {
+        D_800D2B58 = 0;
+        func_800A9D50( 9 );
+        D_800D2B60 = -1;
+        D_800D2B68 = 1;
+    }
+
+    if ( ( pad & 0x80000 ) && D_800D2B58 == 1 ) {
+        func_800641E0( 2 );
+        D_800D2B58 = 0;
+        D_800D2B60 = -1;
+        func_800A9D50( D_800D2B68 == 0 ? 6 : 9 );
+    }
+    if ( D_800D2B64 >= 0 ) {
+        if ( redraw ) {
+            if ( D_80104E00[D_800D2B64] != 0 ) {
+                text = D_80012B18[D_8010E6C0[D_800D2B64]];
+            } else {
+                text = NULL;
+            }
+            func_800540F4( text, 256, 500, 30, 0, D_800D2558 | 0x300 );
+            D_800D296C.x = 16;
+            D_800D296C.y = 168;
+            D_800D296C.w = 288;
+            D_800D296C.h = 48;
+            func_8005530C( &D_800DD524, &D_800D296C, 10 );
+        }
+    } else {
+        func_8005537C( &D_800DD524 );
+    }
+}
+
+#endif
 
 /*
 ================

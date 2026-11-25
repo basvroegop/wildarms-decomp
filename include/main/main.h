@@ -527,6 +527,19 @@ typedef struct {
 extern s16  D_801064C0[2][9];
 
 s32  func_800461DC( UnkStruct_800A8950 *rec, s32 i, s32 id );     // shared: 33EE8
+s32  func_80046058( s32 id );       // shared: 33EE8; slot of id in D_80133DD8.unk_174, or a free one
+
+/* 0x24-byte records per entry id in the unowned table block (also read by 33EE8, 5BA18, 6C9EC,
+   712B4, 827E4); placeholder names, R7 */
+typedef struct {
+    u8  unk_0;
+    u8  unk_1;
+    u8  unk_2[0x18];
+    u16 unk_1A;     // price: func_800AB3B0 pays 3/4 of it per entry sold, 0 = cannot be sold
+    u8  unk_1C[0x8];
+} UnkStruct_800139CC;
+
+extern UnkStruct_800139CC D_800139CC[];
 
 /* 97C70 .sdata and .data */
 extern RECT D_800D2954;
