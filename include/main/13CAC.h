@@ -44,12 +44,18 @@ extern unk8012D288_t    D_8012D288[];
 // 13CAC.c
 //
 void func_80025130( s32 arg0, s32 arg1, s32 arg2 );
+void func_80025504( void );
+void func_80025584( void );
+void func_800255C0( void );
 s32  func_80026520( void );
 void func_80026770( UnkObj_8008E14C *obj, s32 arg1, s32 arg2, s32 arg3 );
 s32  func_800267E4( UnkStruct_800267E4 *rec );
+void func_80026938( void );
 void func_80026980( s32 arg0 );
 void func_8002A488( unk80120280_t *rec );
 void func_8002A6F4( void );
+void func_8002B510( void );
+void func_8002DAC4( void );
 void func_8002DB64( s32 arg0 );
 s32  func_8002DCCC( void );
 s32  func_8002F328( void );

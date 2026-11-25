@@ -8,6 +8,11 @@
 //
 // 12B34.c
 //
+void func_80023754( void );
+void func_80023A28( void );
+void func_80023C3C( void );
+void func_80023FA8( void );
+void func_8002423C( void );
 void func_8002425C( void );
 void func_80024560( void );
 

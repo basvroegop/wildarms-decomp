@@ -8,7 +8,11 @@
 //
 // 515FC.c
 //
+void func_80062804( void );
+void func_800628C8( void );
 void func_800628F0( u8 mono );      // SsSetMono or SsSetStereo
+void func_80062924( void );
+void func_80062EF8( void );
 void func_80063B00( s32 arg0 );
 void func_800641E0( s32 arg0 );
 

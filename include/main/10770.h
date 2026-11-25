@@ -4,6 +4,16 @@
 #define MAIN_10770_H
 
 #include "common.h"
+#include <setjmp.h>
+
+// The record at D_8012CD38 that main hands to func_80021644: a GTE view (placeholder names, R7)
+typedef struct {
+    s32     unk_0;                  // unk_4.vz in 24 steps, 0..23
+    SVECTOR unk_4;                  // rotation
+    VECTOR  unk_C;                  // translation
+    VECTOR  unk_1C;                 // scale
+    MATRIX  unk_2C;                 // built from the three
+} unk8012CD38_t;
 
 extern char             **D_800C7608[];     // .data: per character id, texts per entry
 extern s16              D_800D2554;         // .sdata: text spacing
@@ -11,5 +21,34 @@ extern s32              D_800D2558;         // .sdata: text colour
 extern s32              D_800D255C;         // .sdata
 extern s32              D_800D2C50;         // system flags
 extern u8               D_800D2C7A;         // bit per option
+extern u8               D_800D2C4F;         // .sbss common; passed as func_800227EC's arg1
+extern VECTOR           D_800C7640;         // .data: the scale func_80021644 uses while
+                                            // D_800D2FB4 bit 0x80 is set
+extern void             (*D_800C7650)( void ); // .data
+
+// read only by this unit's C so far (owners open: .bss commons)
+extern s32              D_800D2EE8;         // subtracted from the view's translation z
+extern s32              D_801322D0;         // horizontal-sync count, taken by func_800215D8
+extern jmp_buf          D_8012CBE8;         // main's setjmp, longjmp'd to by func_80021D14
+
+//
+// 10770.c
+//
+void func_80021390( void );
+void func_800213B8( void );
+void func_800213D8( void );
+void func_800215B0( void );
+void func_800215D8( void );
+void func_80021604( void );
+void func_80021644( unk8012CD38_t *view );
+void func_8002175C( unk8012CD38_t *view );
+void func_8002184C( void );
+void func_800218A4( void );
+void func_80021904( void );
+void func_80021D14( void );
+void func_800227EC( s32 arg0, s32 arg1 );
+void func_80022878( s32 arg0, s32 arg1 );
+void func_800228D4( void );
+void func_80022920( void );
 
 #endif /* MAIN_10770_H */

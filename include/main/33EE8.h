@@ -36,6 +36,7 @@ s32  func_80047F00( s32 id );
 s32  func_80047F48( s32 id );
 s32  func_80047F74( s32 id );
 s32  func_8004A3B4( void );
+void func_8004BF6C( void );
 void func_800500F4( u8 arg0, s32 arg1, UnkActor_8003ADE8 *actor );
 s32  func_80050E4C( s32 arg0 );
 

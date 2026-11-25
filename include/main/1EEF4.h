@@ -11,6 +11,7 @@ extern s16              D_800D25FC;         // .sdata
 //
 // 1EEF4.c
 //
+void func_80030058( void );
 s32  func_8003050C( s32 arg0 );
 void func_800309A0( s32 n );
 

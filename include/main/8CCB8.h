@@ -11,6 +11,7 @@
 //
 void func_800A0A54( UnkCtx_80071C48 *ctx );
 void func_800A29F4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+void func_800A6548( void );
 void func_800A67B0( s32 arg0, s32 arg1, s32 arg2 );
 void func_800A6DE8( void );
 

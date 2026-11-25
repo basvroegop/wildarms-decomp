@@ -11,6 +11,8 @@ extern s16 D_800D3034;              // frame counter waited on by the 7D52C hand
 //
 // 55710.c
 //
+void func_80066330( void );
+void func_80067698( void );
 void func_800689A4( UnkCtx_80071C48 *ctx, s32 arg1 );
 void func_80068BF4( UnkCtx_80071C48 *ctx );
 void func_80068108( void );
