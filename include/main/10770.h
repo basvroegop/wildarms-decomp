@@ -34,6 +34,7 @@ typedef struct {
 
 extern char             **D_800C7608[];     // .data: per character id, texts per entry
 extern s16              D_800D2554;         // .sdata: text spacing
+extern RECT             D_800D2548;         // .sdata: the texture window of func_800647A0's draw mode (53710)
 extern s32              D_800D2558;         // .sdata: text colour
 extern s32              D_800D255C;         // .sdata
 extern s32              D_800D2C50;         // system flags

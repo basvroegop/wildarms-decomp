@@ -434,7 +434,7 @@ segments:
       - [0xC1AD1, pad, 48D0C_sdata_pad]
       - [0xC1AD4, .sdata, 4F968]
       - [0xC1B08, sdata, 515FC]
-      - [0xC1B18, sdata, 53710]
+      - [0xC1B18, .sdata, 53710]
       - [0xC1B20, sdata, 55710]
       - [0xC1C34, sdata, 5BA18]
       - [0xC1C48, sdata, 6C9EC]

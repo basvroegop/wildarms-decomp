@@ -25,7 +25,9 @@ void func_8006F464( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_8006F638( UnkCtx_80071C48 *ctx, s32 arg1, s32 arg2 );
 s32  func_8006F734( UnkUnit_80071C48 *unit );
 s32  func_8006F804( UnkCtx_80071C48 *ctx, s32 arg1, s32 id );
+void func_800701DC( UnkUnit_80071C48 *unit, s32 arg1 );
 s32  func_800705D0( u8 *bits, s32 bit );
+void func_80070600( UnkUnit_80071C48 *unit, u8 *bits, s32 bit );    // sets bit in bits
 void func_800716DC( s32 arg0 );
 void func_80071A54( void );
 UnkObj_8008E14C *func_80071AAC( UnkUnit_80071C48 *unit, UnkGroup_80071C48 *group );

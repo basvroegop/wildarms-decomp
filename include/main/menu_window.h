@@ -256,7 +256,6 @@ extern s32          D_800D2E44;
 // read only by 41554's C so far, owned by other units (to move to their headers): 10770's
 // .sdata (the texture window of every draw mode), 33EE8's .data (the text box panel rects), the
 // unattributed zero table (the fonts), and commons and bss without an owner
-extern RECT             D_800D2548;
 extern RECT             D_800C85A4[];
 extern u8               D_8001F110[][96 * 16];  /* 96 glyphs of 8x16 pixels (16 bytes) per font */
 extern s32              D_800D2E3C;         /* (absolute in 41554: not one of its commons) */
@@ -273,7 +272,6 @@ extern char             D_8012D2B0[];       /* func_80057704's text buffer (owne
 
 // called only by 41554's C so far, defined by other units (to move to their headers)
 void func_8002EF54( s32 flags, s32 x, s32 y, s32 max, s32 stop, char *str );   // 13CAC
-s32  func_8006440C( char *buf, char *fmt, va_list args );       // 53710: a vsprintf
 
 // read only by 41554 so far (owners open)
 extern unkPanel_t           *D_8012CF20[];  /* the panel list (func_8005529C) */

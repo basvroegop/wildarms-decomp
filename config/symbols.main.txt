@@ -1020,6 +1020,7 @@ D_8001169C = 0x8001169C; // force_not_migration:True
 D_800116A8 = 0x800116A8; // force_not_migration:True
 D_800118D8 = 0x800118D8; // force_not_migration:True
 D_800119F4 = 0x800119F4; // force_not_migration:True
+D_80011A08 = 0x80011A08; // force_not_migration:True
 D_8001E50C = 0x8001E50C; // force_not_migration:True
 D_8001E518 = 0x8001E518; // force_not_migration:True
 D_8001E528 = 0x8001E528; // force_not_migration:True
