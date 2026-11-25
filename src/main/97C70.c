@@ -468,8 +468,11 @@ INCLUDE_RODATA("asm/main/nonmatchings/97C70", D_8001F0F0);
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800ABA94);
 #ifdef NON_MATCHING
-// not exact: loop-invariant motion; GCC hoists the constants 32 and 499 of the second loop into
-// saved registers, retail rebuilds them per row (only 156 is hoisted there)
+// not exact (13 words): loop-invariant motion; GCC hoists the constants 32 and 499 of the second
+// loop into saved registers, retail rebuilds them per row (only 156 is hoisted there). loop.c
+// moves a one-insn constant only while the loop has at most ~20 insns (this loop has 20; one extra
+// insn keeps 499 in place), so retail's loop body was larger before flow/combine trimmed it. An
+// icon number in a variable (n % 20 * 12, n / 20 * 12, as in func_800AD114) does not give it
 /*
 ================
 func_800ABA94
