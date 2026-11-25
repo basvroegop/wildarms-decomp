@@ -12,6 +12,8 @@ void func_80062804( void );
 void func_800628C8( void );
 void func_800628F0( u8 mono );      // SsSetMono or SsSetStereo
 void func_80062924( void );
+void func_80062B40( s32 arg0, s32 arg1 );
+void func_80062C44( void );
 void func_80062EF8( void );
 void func_800634B8( void );
 void func_80063B00( s32 arg0 );

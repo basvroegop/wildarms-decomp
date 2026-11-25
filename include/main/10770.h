@@ -40,6 +40,7 @@ extern s32              D_800D2C50;         // system flags
 extern u8               D_800D2C7A;         // bit per option
 extern u8               D_800D2C4F;         // .sbss common; passed as func_800227EC's arg1
 extern u8               D_800D2C86;         // .sbss common; bit 0x2: demo build
+extern u8               D_800D2C68;         // .sbss common; set by func_800248B8
 extern s8               D_800C7620[];       // .data: screen shake offsets
 extern VECTOR           D_800C7640;         // .data: the scale func_80021644 uses while
                                             // D_800D2FB4 bit 0x80 is set
