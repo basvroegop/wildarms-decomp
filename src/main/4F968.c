@@ -3,10 +3,27 @@
 #include "common.h"
 #include "main/main.h"
 
-// This unit's small data, which it reaches through $gp (AGENTS.md section 2, $gp-model)
-s32 D_800D270C;     // interim: initial value stays in the asm .sdata until data conversion
-s32 D_800D2710;     // interim: initial value stays in the asm .sdata until data conversion
-s32 D_800D2714;     // interim: initial value stays in the asm .sdata until data conversion
+u8 D_800D26F4 = 0;
+
+// Rank letters, by rank (func_80060588)
+char *D_800C8AE8[5] = { "O", "T", "D", "E", "?" };
+
+s32 D_800D270C = 2;     // menu row count
+s32 D_800D2710 = 2;     // visible rows
+s32 D_800D2714 = 2;
+
+// interim: "" is a string literal of func_8006062C and func_80060B94, which are still asm; it
+// becomes the literal again once they are C
+char D_800D2718[] = "";
+
+// Window message handlers, run by func_800620B0
+unkWindowHandler_t D_800C8AFC[6] = {
+    func_800584F8, func_8006062C, func_80060B6C, func_80060B94, func_80061490, func_8005852C,
+};
+
+// interim: string literals of func_80061490, which is still asm
+char D_800D271C[] = "%4d";
+char D_800D2720[] = "%s%02d";
 
 /*
 ================
@@ -244,8 +261,8 @@ of D_800C8AE8.
 */
 void func_800620B0( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
 {
-    // interim: the empty rect list (count 0) has no symbol of its own; it stays in the asm .data,
-    // reached as the address of D_800C8AE8, until data conversion
+    // interim: the empty rect list (count 0) has no symbol of its own; retail passes the start of
+    // this unit's .data, which is D_800C8AE8 (possibly a zero-length RECT array defined there)
     D_800C8AFC[msg]( win, arg2, arg3, D_800D29E0, (RECT *)D_800C8AE8, 0, 2 );
 }
 

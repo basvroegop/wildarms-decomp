@@ -351,18 +351,29 @@ extern u8   D_8001879E[];           // 0xFF-terminated list of excluded entries
 extern u8   D_80104E40[];
 extern u8   D_8010E700[];
 
+/* 4F968 .data and .sdata */
+extern u8   D_800D26F4;             // shared: 13CAC reads it
+extern char *D_800C8AE8[5];         // rank letters "O", "T", "D", "E", "?"
 extern s32  D_800D270C;             // menu row count
 extern s32  D_800D2710;             // visible rows
 extern s32  D_800D2714;
-extern char D_800D2718[];           // "" (a string literal in .sdata, until that data is in C)
-
-extern char *D_800C8AE8[5];         // rank letters "O", "T", "D", "E", "?"
+extern char D_800D2718[];           // string literals of functions still in asm
 extern unkWindowHandler_t D_800C8AFC[6];
+extern char D_800D271C[];
+extern char D_800D2720[];
+
+// shared: defined in 472B0 (its lane declares them with its own panel and rect types)
+void func_800584F8( unkPanel_t *base, s32 arg1, s32 arg2, unkPanel_t *panels, RECT *rects,
+                    s32 count, s32 arg6 );
+void func_8005852C( unkWindow_t *win, s32 arg1, s32 arg2, unkPanel_t *panels, RECT *rects,
+                    s32 count );
 
 char *func_80060588( s32 n );
 s32  func_800605D8( s32 n );
 void func_8006062C( unkWindow_t *win );
 void func_80060B6C( unkWindow_t *win );
+void func_80060B94( unkWindow_t *win );
+void func_80061490( unkWindow_t *win, s32 arg1 );
 void func_800620B0( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 );
 void func_8006210C( unkWindow_t *win, s32 arg1, s32 arg2, unkPanel_t *panels, RECT *rects,
                     s32 numRects, s32 arg6, s32 page );
@@ -454,20 +465,22 @@ extern s16  D_801064C0[2][9];
 
 s32  func_800461DC( UnkStruct_800A8950 *rec, s32 i, s32 id );     // shared: 33EE8
 
-/* 97C70 .sdata */
+/* 97C70 .sdata and .data */
 extern RECT D_800D2954;
 extern RECT D_800D295C;
 extern RECT D_800D2964;
 extern RECT D_800D296C;
 extern RECT D_800D2974;
 extern RECT D_800D297C;
-extern char D_800D2984[];           // string literals in .sdata, until that data is in C
+extern char D_800D2984[];           // string literals of func_800A8D44, while it is asm
 extern char D_800D2988[];
 extern char D_800D2990[];
+extern char D_800D2998[];
 extern char D_800D299C[];
 extern char D_800D29A0[];
 extern char D_800D29A4[];
 extern RECT D_800D29AC;
+extern s16  D_800CAD08[6];
 
 /* 97C70 .sbss */
 extern s16  D_800D2B58;

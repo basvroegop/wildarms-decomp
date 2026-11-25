@@ -3,15 +3,27 @@
 #include "common.h"
 #include "main/main.h"
 
-// This unit's small data, which it reaches through $gp (AGENTS.md section 2, $gp-model). The
-// rects are interim tentative definitions; the .sbss variables below them are real commons.
-RECT D_800D2954;    // interim: initial value stays in the asm .sdata until data conversion
-RECT D_800D295C;    // interim: initial value stays in the asm .sdata until data conversion
-RECT D_800D2964;    // interim: initial value stays in the asm .sdata until data conversion
-RECT D_800D296C;    // interim: initial value stays in the asm .sdata until data conversion
-RECT D_800D2974;    // interim: initial value stays in the asm .sdata until data conversion
-RECT D_800D297C;    // interim: initial value stays in the asm .sdata until data conversion
-RECT D_800D29AC;    // interim: initial value stays in the asm .sdata until data conversion
+// Panel placements, passed to func_8005529C and func_8005530C; most menus rewrite them first
+RECT D_800D2954 = { 0, 0, 0, 0 };
+RECT D_800D295C = { 0, 0, 0, 0 };
+RECT D_800D2964 = { 0, 0, 0, 0 };
+RECT D_800D296C = { 16, 168, 288, 48 };
+RECT D_800D2974 = { 48, 116, 224, 32 };
+RECT D_800D297C = { 48, 116, 224, 32 };
+
+// interim: string literals of func_800A8D44, which is still asm (and the first to use each of
+// them); they become literals again once it is C
+char D_800D2984[] = "%3d";
+char D_800D2988[] = "%2d%%";
+char D_800D2990[] = "%10s";
+char D_800D2998[] = "%5d";
+char D_800D299C[] = ":";
+char D_800D29A0[] = "%2d";
+char D_800D29A4[] = "%7ld";
+
+RECT D_800D29AC = { 24, 152, 272, 64 };
+
+s16 D_800CAD08[6] = { 0, 1, 2, 3, 2, 1 };
 
 s16 D_800D2B50[3];
 s16 D_800D2B58;

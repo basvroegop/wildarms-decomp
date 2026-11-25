@@ -1059,3 +1059,32 @@ D_8001EFC0 = 0x8001EFC0; // force_not_migration:True
 D_8001F0A8 = 0x8001F0A8; // force_not_migration:True
 D_8001F0F0 = 0x8001F0F0; // force_not_migration:True
 D_8001F0FC = 0x8001F0FC; // force_not_migration:True
+
+// ===== Game data defined in C =====
+// Sizes, so that the asm functions address members as symbol + offset.
+// 4F968 .data and .sdata
+D_800C8AE8 = 0x800C8AE8; // size:0x14
+D_800C8AFC = 0x800C8AFC; // size:0x18
+D_800D26F4 = 0x800D26F4; // size:0x1
+D_800D270C = 0x800D270C; // size:0x4
+D_800D2710 = 0x800D2710; // size:0x4
+D_800D2714 = 0x800D2714; // size:0x4
+D_800D2718 = 0x800D2718; // size:0x1
+D_800D271C = 0x800D271C; // size:0x4
+D_800D2720 = 0x800D2720; // size:0x7
+// 97C70 .data and .sdata
+D_800CAD08 = 0x800CAD08; // size:0xC
+D_800D2954 = 0x800D2954; // size:0x8
+D_800D295C = 0x800D295C; // size:0x8
+D_800D2964 = 0x800D2964; // size:0x8
+D_800D296C = 0x800D296C; // size:0x8
+D_800D2974 = 0x800D2974; // size:0x8
+D_800D297C = 0x800D297C; // size:0x8
+D_800D2984 = 0x800D2984; // size:0x4
+D_800D2988 = 0x800D2988; // size:0x6
+D_800D2990 = 0x800D2990; // size:0x5
+D_800D2998 = 0x800D2998; // size:0x4
+D_800D299C = 0x800D299C; // size:0x2
+D_800D29A0 = 0x800D29A0; // size:0x4
+D_800D29A4 = 0x800D29A4; // size:0x5
+D_800D29AC = 0x800D29AC; // size:0x8
