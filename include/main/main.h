@@ -209,7 +209,8 @@ typedef struct {
 // D_80133DE0, D_80133DEC, D_80133F4C, D_8013404C and the other D_80133xxx/D_80134xxx symbols
 // below are still used by other units (open: AGENTS.md section 6, item 6)
 typedef struct {
-    u8              unk_0[0x8];
+    u8              unk_0[0x6];
+    s16             unk_6;          // 4F968 page 9: the entry the cursor starts on
     s32             unk_8[3];       // party: character id per slot (= D_80133DE0)
     unkCharacter_t  unk_14[3];      // per character id (= D_80133DEC)
     u8              unk_B0[0xC4];
@@ -429,9 +430,6 @@ typedef struct {
 /* Globals that other units define; this unit reaches them absolutely (AGENTS.md, $gp-model). */
 extern u8   D_800D2C7A;           // shared: defined in 10770; bit per option
 extern s32  D_800D255C;
-extern s16  D_80133DDE;
-extern u32  D_8012F754;             // shared: 472B0; bit 31 cleared by page 5
-extern u32  D_8012F8B4;
 extern s32  D_800D2F5C;           // shared: 10770, 1EEF4; seconds, 3599..324000 on page 3
 extern s32  D_800D2D18;
 extern s32  D_801202E0;
@@ -439,8 +437,6 @@ extern s32  D_801202E0;
 extern UnkStruct_80134268 D_80134268;
 extern UnkStruct_800186CC D_800186CC[];
 extern u8   D_8001879E[];           // 0xFF-terminated list of excluded entries
-extern u8   D_80104E40[];
-extern u8   D_8010E700[];
 
 /* 4F968 .data and .sdata */
 extern u8   D_800D26F4;             // shared: 13CAC reads it

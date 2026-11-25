@@ -3,6 +3,9 @@
 #include "common.h"
 #include "main/main.h"
 
+// pages 9 and 10 build their row list from this slot of D_8010E6C0/D_80104E00 on
+#define PAGE_LIST_FIRST 64
+
 u8 D_800D26F4 = 0;
 
 // Rank letters, by rank (func_80060588)
@@ -73,11 +76,6 @@ s32 func_800605D8( s32 n )
     return n + 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/4F968", func_8006062C);
-#ifdef NON_MATCHING
-// not exact: page 5 (retail keeps &D_8012F754 in a register and keeps the D_8012F8B4 store before
-// the rect stores, as if both were members of aggregates), where &D_80104E40 is set up on page 9,
-// and &D_8010E700 hoisted out of the row loop (retail rebuilds it per row)
 /*
 ================
 func_8006062C
@@ -89,9 +87,7 @@ void func_8006062C( unkWindow_t *win )
 {
     s32 count;
     s32 i;
-    s32 rec;
     s32 j;
-    u8 *row;
 
     win->unk_24 = 0;
     win->unk_22 = 0;
@@ -160,8 +156,8 @@ void func_8006062C( unkWindow_t *win )
         D_800D2710 = 1;
         D_800D2714 = 1;
         D_800D270C = 0;
-        D_8012F754 &= 0x7FFFFFFF;
-        D_8012F8B4 &= 0x7FFFFFFF;
+        D_8012F738[0].unk_1C &= 0x7FFFFFFF;
+        D_8012F738[8].unk_1C &= 0x7FFFFFFF;
         win->unk_0.unk_8.x = 96;
         win->unk_0.unk_8.y = 96;
         win->unk_0.unk_8.w = 128;
@@ -183,32 +179,30 @@ void func_8006062C( unkWindow_t *win )
             for ( i = 0; i < 15; i++ ) {
                 if ( ( func_80050E4C( i + 460 ) || ( D_800D2C4E & 0x22 ) )
                      && D_800186CC[i].unk_1 == ( D_800D2FB4 & 0x7F ) - 1 ) {
-                    D_80104E40[count] = i + 1;
-                    D_8010E700[count] = D_800186CC[i].unk_0;
+                    D_8010E6C0[PAGE_LIST_FIRST + count] = D_800186CC[i].unk_0;
+                    D_80104E00[PAGE_LIST_FIRST + count] = i + 1;
                     count++;
                 }
             }
         } else {
-            win->unk_24 = D_80133DDE;
+            win->unk_24 = D_80133DD8.unk_6;
             win->unk_0.unk_8.x = 114;
             win->unk_0.unk_8.y = 32;
             win->unk_0.unk_8.w = 176;
             win->unk_0.unk_8.h = 176;
-            row = D_80104E40;
             for ( i = 0; i < 128; i++ ) {
-                D_8010E700[count] = i;
-                *row = i + 1;
+                D_8010E6C0[PAGE_LIST_FIRST + count] = i;
+                D_80104E00[PAGE_LIST_FIRST + count] = i + 1;
                 for ( j = 0; D_8001879E[j] != 0xFF; j++ ) {
                     if ( D_8001879E[j] == i ) {
-                        *row = 0;
+                        D_80104E00[PAGE_LIST_FIRST + count] = 0;
                         break;
                     }
                 }
-                if ( *row ) {
-                    if ( D_80133DDE == i ) {
+                if ( D_80104E00[PAGE_LIST_FIRST + count] ) {
+                    if ( D_80133DD8.unk_6 == i ) {
                         win->unk_24 = count;
                     }
-                    row++;
                     count++;
                 }
             }
@@ -223,7 +217,7 @@ void func_8006062C( unkWindow_t *win )
                 func_800540F4( D_800D2718, 320, ( i + win->unk_22 ) % D_800D2710 * 16 + 288, 17, 0,
                                D_800D2558 | 0x300 );
             } else {
-                func_800540F4( D_80018198[D_8010E700[i + win->unk_22]], 320,
+                func_800540F4( D_80018198[D_8010E6C0[PAGE_LIST_FIRST + i + win->unk_22]], 320,
                                ( i + win->unk_22 ) % D_800D2710 * 16 + 288, 17, 0,
                                D_800D2558 | 0x300 );
             }
@@ -232,7 +226,6 @@ void func_8006062C( unkWindow_t *win )
     }
     func_80057DEC( win, D_800D29E0, 0 );
 }
-#endif
 
 /*
 ================
