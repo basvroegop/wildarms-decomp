@@ -490,6 +490,8 @@ extern char D_8001F0F0[];           // "%2ld/%2d", this unit's own .rodata strin
 extern char *D_80016524[];          // item names; the first character is skipped when shown
 extern s32  D_800D2D98;
 extern char *D_80019600;            // shared: rodata string pointer
+extern char *D_80019604;            // shared: rodata string pointer (D_80019600 and D_80019604 look
+                                    // like entries 20 and 21 of a 22-pointer table at 0x800195B0)
 
 s32  func_800460CC( s32 arg0 );     // shared: 33EE8
 void func_800A6DE8( void );         // shared: 8CCB8
