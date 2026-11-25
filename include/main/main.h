@@ -447,16 +447,16 @@ typedef struct {
 
 extern unk80120280_t D_80120280[];  // shared: 13CAC
 
-/* 0x14-byte records at D_8012D274 (13CAC); page 5 moves the x/y of records 1 and 2 (placeholder
-   names, R7) */
+/* 0x14-byte records at D_8012D288 (13CAC); page 5 moves the x/y of entries 1 and 2 through
+   D_8012D288[unk_24 - 1] (placeholder names, R7) */
 typedef struct {
     u8  unk_0[0x8];
     s16 unk_8;                      // x, 0..223 on page 5
     s16 unk_A;                      // y, 8..167 on page 5
     u8  unk_C[0x8];
-} unk8012D274_t;
+} unk8012D288_t;
 
-extern unk8012D274_t D_8012D274[];  // shared: 13CAC, 1EEF4, 281D4
+extern unk8012D288_t D_8012D288[];  // shared: 13CAC
 
 void func_80022980( s32 arg0 );     // defined in 11D28
 void func_80022BB8( void );         // defined in 11D28
@@ -469,6 +469,20 @@ void func_80063B00( s32 arg0 );     // defined in 515FC
 
 extern UnkStruct_80134268 D_80134268;
 extern UnkStruct_800186CC D_800186CC[];
+
+/* Option labels in the game-table block; the first character of each is skipped when shown */
+extern char *D_80017D90;            // page 0
+extern char *D_80017D94[2];         // page 2
+extern char *D_80017D9C[2];         // page 4, first row
+extern char *D_80017DA4;            // page 5
+extern char *D_80017DA8;            // page 5
+extern char *D_80017DAC[2];         // page 3
+extern char *D_80017DB4[3];         // page 5, per entry
+extern char *D_80017DC0[2];         // page 2, option bits
+extern char *D_80017DC8;            // page 4
+extern char *D_80017DCC[2];         // page 4, second row
+extern char *D_80017DD4;            // page 3
+extern char *D_80017DD8[5];         // page 1
 extern u8   D_8001879E[];           // 0xFF-terminated list of excluded entries
 
 /* 4F968 .data and .sdata */
@@ -487,7 +501,7 @@ s32  func_800605D8( s32 n );
 void func_8006062C( unkWindow_t *win );
 void func_80060B6C( unkWindow_t *win );
 s32  func_80060B94( unkWindow_t *win );
-void func_80061490( unkWindow_t *win, s32 arg1 );
+void func_80061490( unkWindow_t *win, u_long *ot );
 void func_800620B0( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 );
 void func_8006210C( unkWindow_t *win, s32 arg1, s32 arg2, unkPanel_t *panels, RECT *rects,
                     s32 numRects, s32 arg6, s32 page );
