@@ -458,7 +458,22 @@ extern UnkEntry_80015F2C D_80015F2C[];
 extern UnkStruct_8013414C D_8013414C[];
 
 extern UnkStruct_8012CC18 D_8012CC18;   // shared: 33EE8, 41554, 9E058, 9EC7C
-extern char *D_8010E094[];
+/* Text pointer block shared by many units (33EE8, 41554, 48D0C, 858BC, 97C70, ...); its
+   start and extent are open. unk_DC is the string table func_800A9D50 indexes. */
+typedef struct {
+    u8    unk_0[0x1C];
+    char *unk_1C;
+    char *unk_20;
+    char *unk_24;
+    u8    unk_28[0xB4];
+    char *unk_DC[22];
+} UnkStruct_8010DFB8;               // shared: used by 33EE8, 41554, 48D0C, 6C9EC, 827E4, 858BC, ...
+
+extern UnkStruct_8010DFB8 D_8010DFB8;
+extern char *D_80016D18[];
+extern u8   D_80019938[][2][4][4];
+
+void func_80045B58( s32 arg0 );     // shared: 33EE8
 extern UnkStruct_8005537C D_800DFF40;   // shared: 9E058, 9EC7C
 extern UnkStruct_80057D28 D_800D29B4;    // shared: defined in 9E058's .sdata
 extern u8   D_8013419C[64];
@@ -478,6 +493,10 @@ extern UnkStruct_80057D28 D_800D2974;
 extern s16  D_800D2B58;
 extern s16  D_800D2B60;
 extern s16  D_800D2B68;
+extern s16  D_800D2B74;
+extern s16  D_800D2B76;
+extern s16  D_800D2B78;
+extern s32  D_800D2B7C;
 
 /* 97C70 .bss */
 extern UnkStruct_8006062C D_800DD4C8;
@@ -496,10 +515,12 @@ void func_800A9F74( void );
 void func_800AB368( void );
 s16  func_800AB988( s32 i );
 s16  func_800AB9D0( s32 i );
+void func_800AB288( void );
 s32  func_800ABA18( s32 i );
 void func_800AC268( void );
 s32  func_800AC994( s32 id );
 void func_800AD900( void );
+void func_800AD978( void );
 void func_800AE92C( void );
 void func_800AEC44( void );
 
