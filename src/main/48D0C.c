@@ -564,7 +564,6 @@ void func_8005BC00( unkWindow_t *win )
     func_80057E68( win, D_800D29E0, 0 );
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005BC28
@@ -609,15 +608,11 @@ s32 func_8005BC28( unkWindow_t *win )
     }
     if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
         func_8005715C( D_80017EF4[cursor], changed, 24, 190, 272, 32, 8 );
-    } else {
-        func_80057208();
+        return result;
     }
+    func_80057208();
     return result;
 }
-#else
-// Not matched (register: result and prev swap s2/s3; everything else is exact).
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005BC28);
-#endif
 
 /*
 ================
@@ -774,10 +769,13 @@ void func_8005C130( unkWindow_t *win )
     func_8005C054( D_80133DD8.unk_8[D_800D2C58->unk_2], win->unk_24 );
 }
 #else
-// Not matched (schedule: retail keeps the scale if/else as a branch, its beq slot filled from the
-// else arm; GCC turns every spelling tried (if/else, both orders, ternary, scale = 1 first, the
-// C2A0 shape, narrower types) into scale = 1; if ( ... ) scale = 2, which moves the s1 save
-// out of the first jal slot. Same call set and CFG.)
+// Not matched (schedule; closes with a header change). Retail saves s1 in the first jal slot, so
+// scale = 1 lands in the beqz slot. sched1 here gives the func_8005C05C call the top priority,
+// because it births $v0 and $v0 is set only once in the function (sched.c birthing_insn_p:
+// reg_n_sets == 1). Any second $v0 set ends that: all five permuter families reach exact only
+// by giving func_8005C054, func_80045954 or func_80057DEC a return value (ignored here). With
+// any one of them non-void in main.h, this draft matches and the other 143 C functions still
+// match. Which callee returns a value is open: none of their bodies or asm callers shows it.
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005C130);
 #endif
 
@@ -997,9 +995,12 @@ s32 func_8005C2A0( unkWindow_t *win )
     return result;
 }
 #else
-// Not matched (schedule and frame: the one-byte swap of case 2 adds base + index where retail adds
-// index + base, and retail's frame is 8 bytes larger (one more dead pseudo, see func_8005D658);
-// rest exact. A one-byte struct for list 2 and dropping the game pointer were tried.)
+// Not matched (schedule, registers and frame, all in the one-byte swap of case 2). A/B: retail
+// reads unk_3C4[unk_24] before the tmp store, which GCC only allows when that store is not a
+// struct/union MEM (sched.c MEM_IN_STRUCT_P); `*(u8 *)&tmp` there gives retail's schedule. Retail
+// also adds index + base, and has one more reload slot above tmp (a dead pseudo, see
+// func_8005D658, not an unused local: a RECT lands below tmp). The permuter families only
+// finds temporaries around the unk_24 read. Open: the case-2 spelling that gives all three.
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005C2A0);
 #endif
 
@@ -1244,9 +1245,11 @@ void func_8005DA60( unkWindow_t *win, u_long *ot )
 {
     unkPanel_t *panel;
     unkCharacter_t *ch;
-    s16 shade;
+    s32 shade;
     s32 i;
     s32 y;
+    // R17: unused 8-byte stack object, as in func_8005FE24 and func_800602F8
+    RECT rect;
 
     ch = &D_80133DD8.unk_14[D_80133DD8.unk_8[D_800D2C58->unk_2]];
     panel = &win->unk_0;
@@ -1289,7 +1292,11 @@ void func_8005DA60( unkWindow_t *win, u_long *ot )
     }
 }
 #else
-// Not matched (register: shade is loaded into s7 before the call in retail (5 words)).
+// Not matched (closes with a header change). With an s32 shade (shade in s7, as retail) and the
+// unused RECT of func_8005FE24 the frame and registers match; left is the last bne slot, which
+// retail fills with li a0 because $v0 is live at the exit. Every permuter family (stack diffs)
+// tops out at that state plus a non-void return type: declared s32 (falling off its end, R36)
+// in main.h and here, this draft is byte-exact and the other C functions still match.
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005DA60);
 #endif
 
@@ -1713,7 +1720,6 @@ s32 func_8005FB30( unkWindow_t *win )
     return result;
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005FE24
@@ -1726,9 +1732,14 @@ void func_8005FE24( unkWindow_t *win, u_long *ot )
     unkPanel_t *panel;
     s32 id;
     unkCharacter_t *ch;
-    s16 shade;
+    s32 shade;
     s32 i;
     s32 colour;
+    // MATCH-PENDING, R17: same unused 8-byte stack object as func_800602F8 (and func_8005DA60).
+    // Retail's frame starts with a slot no instruction touches, below the reload slot of panel:
+    // it is a stack object made when the locals are expanded, not a pseudo spilled later. The
+    // unused RECT gives exactly that; the source behind it is still open
+    RECT rect;
 
     id = D_80133DD8.unk_8[D_800D2C58->unk_2];
     ch = &D_80133DD8.unk_14[id];
@@ -1758,10 +1769,6 @@ void func_8005FE24( unkWindow_t *win, u_long *ot )
         }
     }
 }
-#else
-// Not matched (register: shade and the 0x1F3 constant swap s5/s6 (5 words)).
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005FE24);
-#endif
 
 RECT D_800C8AB8_rects[] = {};
 unkWindowHandler_t D_800C8AB8[6] = {

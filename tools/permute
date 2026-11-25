@@ -1,0 +1,133 @@
+#!/bin/sh
+# Bounded decomp-permuter searches on one function (skill `permute`; AGENTS.md: a result is a clue, never source).
+#
+#   tools/permute setup <unit> <func> [src.c]   build/permuter/<func>/base/: base.c (the unit preprocessed with
+#                                               -DNON_MATCHING -DPERMUTER, other function bodies stripped to
+#                                               prototypes), compile.sh (the Makefile's cc1 | maspsx | as pipeline),
+#                                               target.o (asm/main/nonmatchings/<unit>/<func>.s). [src.c] replaces
+#                                               src/main/<unit>.c, e.g. a scratch copy with a private type.
+#   tools/permute score <func>                  compile base.c and print its score and diff (permuter --debug)
+#   tools/permute try <func> <file.c> [-v]      A/B: score an edited copy of base.c, stack offsets included
+#                                               (-v: the full listing)
+#   tools/permute run <func> <family> <secs> [permuter args]
+#                                               one search of at most <secs> seconds in build/permuter/<func>/<family>/
+#                                               (copied from base/, with the family's weights in settings.toml).
+#                                               Default threads: -j4. Pass e.g. --stack-diffs when the frame matters.
+#   tools/permute top <func> [n]                the n best distinct states (default 4) over all families:
+#                                               score, family, output dir
+#
+# Families (randomisation passes weighted up, the rest kept at the GCC defaults unless the family says otherwise):
+#   default   the permuter's GCC weights unchanged
+#   decl      declaration and statement order, variable removal and splitting (lifetimes)
+#   temps     temporaries for expressions, expression expansion, inlining of variables
+#   types     internal/external types, casts, struct references
+#   control   condition and loop shape: conditions, blocks, inequalities, commutative operands, compound assignment
+#   only-<pass>  a single pass alone (e.g. only-perm_reorder_decls)
+#
+# Everything runs in the toolchain image through tools/dk, which mounts only this checkout: files given
+# to setup and try must lie inside it (build/ suits scratch sources and private headers). The compile
+# flags are read from the Makefile, so the search uses the byte gate's exact pipeline. Outputs: build/permuter/<func>/<family>/output-<score>-<n>/source.c
+# (states are already distinct: the permuter drops candidates whose objdump it has seen).
+set -e
+[ $# -ge 2 ] || { sed -n '2,/^set -e/p' "$0" | sed '$d; s/^# \{0,1\}//' >&2; exit 2; }
+cmd=$1; shift
+exec "$(dirname "$0")/dk" sh -s "$cmd" "$@" <<'EOF'
+set -e
+cmd=$1; shift
+P=/opt/permuter
+mkvar() { printf 'pv:\n\t@echo $(%s)\n' "$1" | make -s --no-print-directory -f Makefile -f - pv; }
+
+case $cmd in
+setup)
+    unit=$1 func=$2 src=${3:-src/main/$1.c}
+    asm=asm/main/nonmatchings/$unit/$func.s
+    [ -f "$asm" ] || { echo "no $asm (run make split?)" >&2; exit 1; }
+    d=build/permuter/$func/base
+    rm -rf "$d"; mkdir -p "$d"
+    $(mkvar CPP) $(mkvar CPPFLAGS) -DNON_MATCHING -DPERMUTER "$src" > "$d/base.c"
+    python3 $P/strip_other_fns.py "$d/base.c" "$func"
+    grep -q "^[^;]*\b$func *(.*)[^;]*\$" "$d/base.c" || { echo "$func has no body in $src under NON_MATCHING" >&2; exit 1; }
+    cat > "$d/compile.sh" <<SH
+#!/bin/sh
+# Invoked by the permuter as: compile.sh input.c -o output.o (input is already preprocessed)
+$(mkvar CC1) $(mkvar CFLAGS) < "\$1" | $(mkvar MASPSX) $(mkvar MASPSX_FLAGS) | $(mkvar AS) $(mkvar ASFLAGS_C | sed "s|-Iinclude|-I$PWD/include|") -o "\$3"
+SH
+    chmod +x "$d/compile.sh"
+    # The split still names some struct members as globals (AGENTS.md section 6, overlapping globals: the
+    # asm says D_80133DE0 where C says D_80133DD8.unk_8). For scoring only, equate each D_ symbol that only
+    # the target uses to the nearest D_ symbol at or below it that the C uses, so the relocations compare.
+    "$d/compile.sh" "$d/base.c" -o "$d/base.o"
+    mips-linux-gnu-nm "$d/base.o" | awk '{print $NF}' > "$d/base.syms"
+    grep -o '\bD_[0-9A-F]\{8\}\b' "$asm" | sort -u | python3 -c '
+import sys
+have = {s for s in open(sys.argv[1]).read().split() if s.startswith("D_")}
+for t in sys.stdin.read().split():
+    if t in have: continue
+    a = int(t[2:], 16)
+    c = [(a - int(s[2:], 16), s) for s in have if len(s) == 10 and 0 < a - int(s[2:], 16) < 0x1000]
+    if c:
+        off, s = min(c)
+        print(f".set {t}, {s} + 0x{off:X}  # tools/permute: member alias")' "$d/base.syms" > "$d/alias.s"
+    { printf '.include "labels.inc"\n'; cat "$d/alias.s"; printf '.set noat\n.set noreorder\n.section .text\n'
+      cat "$asm"; } > "$d/target.s"
+    [ -s "$d/alias.s" ] && cat "$d/alias.s"
+    $(mkvar AS) $(mkvar ASFLAGS) -o "$d/target.o" "$d/target.s"
+    printf 'func_name = "%s"\ncompiler_type = "gcc"\n' "$func" > "$d/settings.toml"
+    echo "$d ready ($(grep -c . "$d/base.c") lines of context)"
+    ;;
+score)
+    d=build/permuter/$1/base
+    cd "$d" && python3 $P/permuter.py --debug .    # --debug leaves its files in the current directory
+    ;;
+try)
+    # A/B: score an edited copy of base.c (penalties and score only; -v for the full listing)
+    func=$1 file=$2 b=build/permuter/$1/base d=build/permuter/$1/try
+    mkdir -p "$d"; cp "$b/compile.sh" "$b/target.o" "$b/settings.toml" "$d/"; cp "$file" "$d/base.c"
+    cd "$d"
+    if [ "$3" = -v ]; then python3 $P/permuter.py --debug --stack-diffs .
+    else python3 $P/permuter.py --debug --stack-diffs . | sed -n '/Penalty List/,/base score/p' | grep -v ' 0  (\|^$\|Penalty'
+    fi
+    ;;
+run)
+    func=$1 fam=$2 secs=$3; shift 3
+    b=build/permuter/$func/base d=build/permuter/$func/$fam
+    [ -d "$b" ] || { echo "run setup first" >&2; exit 1; }
+    mkdir -p "$d"
+    cp "$b/base.c" "$b/compile.sh" "$b/target.o" "$d/"
+    {
+        printf 'func_name = "%s"\ncompiler_type = "gcc"\n[weight_overrides]\n' "$func"
+        case $fam in
+        default) ;;
+        decl) printf 'perm_reorder_decls = 100\nperm_reorder_stmts = 60\nperm_remove_var = 40\nperm_split_assignment = 40\nperm_temp_for_expr = 20\n' ;;
+        temps) printf 'perm_temp_for_expr = 150\nperm_expand_expr = 60\nperm_refer_to_var = 30\nperm_inline = 40\nperm_remove_var = 30\n' ;;
+        types) printf 'perm_randomize_internal_type = 100\nperm_randomize_external_type = 40\nperm_randomize_function_type = 20\nperm_cast_simple = 60\nperm_struct_ref = 40\nperm_temp_for_expr = 20\n' ;;
+        control) printf 'perm_condition = 40\nperm_reverse_cond = 30\nperm_ins_block = 40\nperm_var_cond_block = 30\nperm_inequalities = 30\nperm_commutative = 40\nperm_compound_assignment = 20\nperm_add_sub = 20\nperm_temp_for_expr = 20\n' ;;
+        only-*) python3 -c 'import sys,toml; w=toml.load("/opt/permuter/default_weights.toml")["base"]; p=sys.argv[1]
+assert p in w, p
+print("\n".join(f"{k} = {100 if k == p else 0}" for k in w))' "${fam#only-}" ;;
+        *) echo "unknown family $fam" >&2; exit 1 ;;
+        esac
+    } > "$d/settings.toml"
+    case " $* " in *" -j"*) j= ;; *) j=-j4 ;; esac
+    timeout -s INT -k 20 "$secs" python3 $P/permuter.py $j --quiet --best-only "$@" "$d" || true
+    ;;
+top)
+    # A state is its normalised instructions plus ordered relocations: identical objdumps from different
+    # families or different source text count once.
+    func=$1 n=${2:-4} b=build/permuter/$1/base seen=" "
+    for s in build/permuter/$func/*/output-*/score.txt; do
+        [ -f "$s" ] || continue
+        o=${s%/score.txt}; f=${o%/output-*}
+        printf '%s %s %s\n' "$(cat "$s")" "${f##*/}" "$o"
+    done | sort -n -k1,1 -k3,3V | while read -r sc fam o; do
+        [ "$n" -gt 0 ] || break
+        "$b/compile.sh" "$o/source.c" -o "$o/state.o" 2>/dev/null || continue
+        h=$(mips-linux-gnu-objdump -dr -j .text "$o/state.o" | sed -n '/^ *[0-9a-f]*:/s/^ *[0-9a-f]*:\t//p' | md5sum | cut -c1-12)
+        case $seen in *" $h "*) continue ;; esac
+        seen="$seen$h "; n=$((n - 1))
+        printf '%6s  %-10s %s  %s\n' "$sc" "$fam" "$h" "$o"
+    done
+    ;;
+*) echo "unknown command $cmd" >&2; exit 2 ;;
+esac
+EOF

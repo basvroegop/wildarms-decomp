@@ -331,6 +331,10 @@ s32 func_8009C654( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
 // registers; it stays open until the swap is explained. Global-alloc priority (greg dump):
 // ctx 4*23/199 = 0.462, spell 4*16/145 = 0.441, so ctx is allocated first; retail needs spell
 // first (one more spell ref, or two fewer ctx refs). Declaration order and if-nesting are flat.
+// Permuter (default, decl, temps, control, types): every exact state adds loop depth around
+// spell's refs (a do/while (0) round a `spell = -1`, or round the search loops), the one weight
+// that tips the priority; none is source. Starting spell's life after the first call gives
+// retail's registers but moves the -1 out of the prologue. Wall: register (priority), open.
 /*
 ================
 func_8009CA04

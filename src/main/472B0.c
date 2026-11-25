@@ -44,9 +44,13 @@ void func_80057F6C( unkPanel_t *base, unkPanel_t *panels, RECT *rects, s32 count
 
 #ifdef NON_MATCHING
 // NON_MATCHING: same CFG, size and frame as retail; register allocation is one register off
-// (retail: pad $a3, sound $t0, page-down page $v1 / last $a1 / step $a2 / scroll $a0). Retail
-// keeps page and step apart; this source ties them (step = page). Reordering the page/last/step
-// statements or dropping `page` does not reproduce the split: left for a permuter pass.
+// (retail: pad $a3, sound $t0, page-down page $v1 / last $a1 / step $a2 / scroll $a0). Setting
+// step = page inside the last < count branch (retail copies it in that branch's delay slot)
+// splits page from step as retail does. Left: step outranks pad and scroll in global-alloc
+// priority, so pad lands one register low. Permuter (default, decl, temps, control, types on a
+// scratch copy with the s16[2] cursor): best state merges page and scroll into one variable,
+// which puts pad and sound on retail's registers but swaps step and scroll (a0/a2) and loses
+// page's own $v1. Wall: register (priority), open.
 // Retail indexes the cursor by idx (callers pass 0 with unk_24 and 1 with unk_26), so the pair
 // is one s16[2] array; unkWindow_t still declares it as two scalars, and this draft compiles
 // only once the pair is retyped (open: respelling unk_24/unk_26 in 48D0C, 4F968, 97C70).
@@ -137,8 +141,8 @@ s32 func_80057FF0( unkWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
             if ( pad & 0x2000000 ) {
                 page = rows * cols;
                 last = win->unk_22 + page;
-                step = page;
                 if ( last < count ) {
+                    step = page;
                     if ( count - last < step ) {
                         step = count - last;
                     }
