@@ -281,11 +281,6 @@ void func_800AB368( void )
     func_8005537C( &D_800DD50C );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AB3B0);
-#ifdef NON_MATCHING
-// not exact (4 words): in mode 0 retail loads the cursor into $s0 before D_800D2D5A into $a1 for
-// func_80057FF0; GCC swaps the two loads. Same calls, CFG and registers otherwise; declaration
-// order and the width of n are flat (register/schedule wall, permuter)
 /*
 ================
 func_800AB3B0
@@ -300,8 +295,8 @@ void func_800AB3B0( s32 pad )
 {
     unkWindow_t *win;
     s32 redraw;
-    s32 n;      // RULE-EXCEPTION: R30, the cursor before the move, then the picked entry id;
-                // retail keeps both in $s0 (one pseudo), as in func_800ADF9C
+    s32 prev;
+    s32 id;
     s32 owned;
     char *text;
 
@@ -315,18 +310,18 @@ void func_800AB3B0( s32 pad )
             func_800A9D50( D_800D2B68 == 0 ? 6 : 9 );
         }
         win = &D_800DD4C8;
-        n = win->unk_24;
+        prev = win->unk_24;
         switch ( func_80057FF0( win, D_800D2D5A, 7, 2, 0 ) ) {
         case -1:
             D_800D2B64 = win->unk_24;
-            if ( n != D_800D2B64 || func_80055398( &D_800DD524 ) ) {
+            if ( prev != D_800D2B64 || func_80055398( &D_800DD524 ) ) {
                 redraw = 1;
             }
             break;
         case 1:
             if ( D_80104E00[win->unk_24] != 0 ) {
-                n = D_8010E6C0[win->unk_24];
-                if ( D_800139CC[n].unk_1A == 0 ) {
+                id = D_8010E6C0[win->unk_24];
+                if ( D_800139CC[id].unk_1A == 0 ) {
                     func_800A9D50( 7 );
                     D_800D2B60 = 90;
                 } else {
@@ -372,15 +367,15 @@ void func_800AB3B0( s32 pad )
         }
         if ( pad & 0x300000 ) {
             func_800641E0( 1 );
-            n = D_8010E6C0[D_800DD4C8.unk_24];
+            id = D_8010E6C0[D_800DD4C8.unk_24];
             D_800D2B58 = 2;
             func_800A9D50( 4 );
-            D_80133DD8.unk_404 += D_800D2B5C * ( D_800139CC[n].unk_1A * 3 / 4 );
+            D_80133DD8.unk_404 += D_800D2B5C * ( D_800139CC[id].unk_1A * 3 / 4 );
             if ( D_80133DD8.unk_404 > 9999999 ) {
                 D_80133DD8.unk_404 = 9999999;
             }
-            owned = func_80046058( n );
-            D_80133DD8.unk_174[owned] = n;
+            owned = func_80046058( id );
+            D_80133DD8.unk_174[owned] = id;
             D_80133DD8.unk_274[owned] -= D_800D2B5C;
             D_80104E00[D_800DD4C8.unk_24] -= D_800D2B5C;
         }
@@ -416,7 +411,6 @@ void func_800AB3B0( s32 pad )
     }
 }
 
-#endif
 
 /*
 ================
