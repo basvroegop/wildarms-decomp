@@ -217,6 +217,9 @@ Alleen de succesregel van de byte gate telt. Een functie is pas matched als de g
   dood achterlaat (bijvoorbeeld de gekopieerde instaptest van een `for`-lus). Een frame van 8 bytes zonder
   stacktoegang komt dus uit echte C, vaak uit leestoegang via de juiste struct (`D_80133DD8.unk_8[...]`), en
   nooit uit een dummy-local.
+- **`volatile` op `D_800D300C` (besluit orchestrator, 2026-11-25):** geaccepteerd als origineel. Retail laadt de
+  global twee keer in één argumentenlijst (`func_80058A98`) zonder store ertussen. GCC 2.7.2 voegt twee gewone
+  loads samen, en er is geen alternatieve bron gevonden. Kan de gebruiker terugdraaien naar `MATCH-PENDING`.
 - **Lege functies** die splat als `void f(void) {}` schrijft, tellen mee als matched. Hun prototype (de
   parameters) is nog niet bewezen.
 
@@ -347,4 +350,7 @@ Open:
      adres, maar het symbool en de rangletters vragen dan eerst een naamkeuze.
    - **Draft van `func_8005B5F8`:** roept `func_80057A7C` nog met drie argumenten aan, terwijl het prototype er
      één heeft. Controleer dat tegen retail.
-8. **Sibling binaries** (JP SCPS-10028, PAL, demo's) verzamelen en controleren op symbolen.
+8. **Window-cursor als `s16[2]`:** retail indexeert `unk_24`/`unk_26` als paar (`func_80057FF0`). Omzetten raakt
+   `48D0C`, `4F968` en `97C70`. Ook moeten `D_8012F754` en `D_8012F8B4` (in `4F968`) members van `D_8012F738[]`
+   worden (R2).
+9. **Sibling binaries** (JP SCPS-10028, PAL, demo's) verzamelen en controleren op symbolen.
