@@ -195,8 +195,11 @@ typedef struct {
 } unkLevel_t;
 
 // shared: the per-character lists in the game state at D_80133DD8 (placeholder names, R7)
+// 6-byte records (97C70: the ARM list; func_800AB91C..func_800AB9D0 read them)
 typedef struct {
-    s16     unk_0[3];
+    u8      unk_0;          // id, indexes D_80015F2C; 0xFF = empty
+    u8      unk_1[3];       // level per stat, 0..7 (func_800AC2B0 raises them)
+    u16     unk_4;          // last value of func_800AB9D0 (func_800ABA18)
 } unkList0_t;
 
 typedef struct {
@@ -218,7 +221,8 @@ typedef struct {
     u8              unk_274[0x100]; // kept in step with unk_174 (= D_8013404C)
     unkList0_t  unk_374[8];     // character 0
     unkList1_t  unk_3A4[16];    // character 1
-    u8          unk_3C4[1];     // character 2; length open
+    u8          unk_3C4[64];    // character 2; entry ids, 0xFF = empty
+    s32         unk_404;        // money? 97C70 pays and charges it, capped at 9999999
 } unkGame_t;
 
 // shared: target of D_801341E8 (placeholder names, R7); func_80058A08 and func_80058A98 test
@@ -476,17 +480,6 @@ void func_800525DC( UnkStruct_8012CC18 *box, char *str, RECT *rect, s32 color );
 void func_80052684( UnkStruct_8012CC18 *box );
 
 
-/* 6-byte record; unk_0 indexes D_80015F2C. */
-typedef struct {
-    u8  unk_0;
-    u8  unk_1;
-    u8  unk_2;
-    u8  unk_3;
-    u16 unk_4;
-} UnkStruct_8013414C;
-
-extern UnkStruct_8013414C D_8013414C[];
-
 extern UnkStruct_8012CC18 D_8012CC18;   // shared: 33EE8, 41554, 9E058, 9EC7C
 extern char *D_80016D18[];
 extern u8   D_80019938[][2][4][4];
@@ -495,15 +488,6 @@ extern u8   D_80019938[][2][4][4];
 extern char *D_80015DD0[];          // names; the first character is skipped when shown
 extern char D_8001F0F0[];           // "%2ld/%2d", this unit's own .rodata string
 extern char *D_80016524[];          // item names; the first character is skipped when shown
-/* 64-entry id list (0xFF = empty) followed by a word that pays for func_800AE974's purchase (money?).
-   Retail treats that word as part of an aggregate (a read-modify-write keeps its address in a
-   register), so the two are modelled as one block; its real start and extent are open. */
-typedef struct {
-    u8  unk_0[64];
-    s32 unk_40;
-} UnkStruct_8013419C;               // shared: 0x801341DC is used by 13CAC, 41554, 55710, 6C9EC, ...
-
-extern UnkStruct_8013419C D_8013419C;
 extern s32  D_800D2D98;
 extern char *D_80019600;            // shared: rodata string pointer
 
