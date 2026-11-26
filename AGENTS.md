@@ -302,6 +302,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Ariteit van `func_8003B270` | 281D4: `func_8003B270` (de gematchte `func_8003B330` geeft 1 argument mee, de definitie en twee andere callers 3) | hetzelfde patroon als bij `func_8007D660` |
 | Leadblok 0x80011420 als parameterblok | 1EEF4: `func_8002FD50`, `func_8002FC1C` lezen en schrijven woorden op +0x10/+0x14/+0x24/+0x28/+0x30/+0x60/+0x68 | gedeeld met het programma dat `Exec` start? (hoort bij de eigenaarsvraag van het leadblok) |
 | `D_8011FB10` als woord of als twee halfwords | 1EEF4: `func_80031188`; 281D4: `func_8003C3A4` | één struct of een union |
+| Twee halfwords als één woord vergeleken | 5BA18: `func_800706E0` (`unit->unk_0`/`unk_2` tegen 0x40001) | union of cast-pun |
 | Twee kleurbytes als één woord getest | 1EEF4: `func_80034330` (`anim+0x1C` tegen 0x80800000) | union of losse bytes |
 | Type van de stackstruct van `main()` | 1EEF4: `func_80038D70` (geeft hem alleen door) | onbekend |
 | Layout van het gat in `unkGame_t` | `unk_B0[0x34]` plus drie records van 0x30 bytes op `unk_E4` | +0xE4 is gekozen omdat drie records dan precies op `unk_174` eindigen; dat is het zachtste stuk van de layout |
@@ -354,6 +355,20 @@ Alle verzoeken tot en met de structuurlane van 2026-11-26 zijn verwerkt. Nog ope
     - `unk801341E8_t.u8 unk_45`.
   - **`13CAC.h`:** `func_80024C40`.
   - **`D_800D2EA0`** (`u16 *`, gedefinieerd in 11D28.c) staat tijdelijk in `55710.h`. Verhuizen naar `11D28.h`.
+- **Uit lane 5BA18 (2026-11-26):**
+  - **Prototypes:**
+    - `33EE8.h`: `s32 func_8004600C( s32, s32 )`;
+    - `8CCB8.h`: `s32 func_8009E06C( s32 id )`;
+    - `858BC.h`: `s32 func_800996D8( ctx, unit )` en `func_80098264( ctx, unit )`;
+    - `6C9EC.h`: `func_8007FEF0`;
+    - `55710.h`: `func_80069CE0`, en `func_80069604` geeft `s32` terug.
+  - **`55710.h`:** `D_800C8B7C` wordt `UnkVec_8006C250`, net als `ctx->unk_7540`.
+  - **`game_tables.h`:**
+    - `UnkStruct_800139CC.unk_1E[6]` splitsen in `unk_1E[2]` en `u8 unk_20[4]` (getest exact);
+    - `D_8001C8D8` en `D_8001D7EA` declareren.
+  - **`10770.h`:** `D_800D2554` (de tekstafstand) is een struct-member, waarschijnlijk samen met `D_800D2558`. Dat
+    blijkt uit de in-struct-aliasregel van GCC 2.7 in `func_800711E0`, en met die wijziging is die functie exact.
+    Dit maakt ook open punt 9 af.
 - **Zwakke unitgrenzen, niet verlegd:** binnen 515FC op 0x80062804, en `6491C | 6824C`.
 
 ### Rule-wijzigingen ten opzichte van de catalogus
