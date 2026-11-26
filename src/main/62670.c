@@ -31,7 +31,7 @@ s32 func_80073878( UnkCtx_80071C48 *ctx )
 {
     if ( ctx->unk_0 == 0 ) {
         ctx->unk_0++;
-        if ( func_80072C58() != 0 ) {
+        if ( func_80072C58( ctx ) != 0 ) {
             func_80069604( 40, 1 );
             func_80071A54();
             Btl_SetState( ctx, 4 );
@@ -145,7 +145,7 @@ s32 func_80073ED4( UnkCtx_80071C48 *ctx )
         case 1:
             break;
         }
-    } else if ( D_80104C88 == 0 ) {
+    } else if ( D_80104C88.unk_0 == 0 ) {
         if ( ctx->unk_38 & 1 ) {
             Btl_SetState( ctx, 7 );
         } else {
@@ -167,7 +167,7 @@ s32 func_80073FB4( UnkCtx_80071C48 *ctx )
 
     if ( ctx->unk_0 == 0 ) {
         ctx->unk_0++;
-        func_8006DAB8();
+        func_8006DAB8( ctx );
         // RULE-EXCEPTION: R25, func_800995D8 is defined in 858BC as an empty void (void), but
         // retail passes (ctx, 1): its real prototype is open, so the call has none
         func_800995D8( ctx, 1 );
@@ -221,7 +221,7 @@ s32 func_80074178( UnkCtx_80071C48 *ctx )
 
     switch ( ctx->unk_0 ) {
     case 0:
-        if ( D_80104C88 == 0 ) {
+        if ( D_80104C88.unk_0 == 0 ) {
             ctx->unk_0++;
             func_8002DB64( 1 );
         }
@@ -297,7 +297,7 @@ s32 func_80074360( UnkCtx_80071C48 *ctx )
         break;
     case 2:
     case 12:
-        if ( D_80104C88 == 0 ) {
+        if ( D_80104C88.unk_0 == 0 ) {
             if ( ctx->unk_0 == 2 ) {
                 Btl_SetState( ctx, 10 );
             } else {
@@ -329,7 +329,7 @@ Battle state handler
 s32 func_800745E4( UnkCtx_80071C48 *ctx )
 {
     if ( ctx->unk_0 == 0 ) {
-        if ( D_80104C88 == 0 ) {
+        if ( D_80104C88.unk_0 == 0 ) {
             ctx->unk_0++;
             func_8002DB64( 0 );
         }
@@ -598,8 +598,8 @@ s32 func_80074DA8( UnkCtx_80071C48 *ctx )
         ctx->unk_0++;
         func_800798F4();
     } else if ( func_8007BD28( ctx ) == 0 ) {
-        func_80079E64( ctx, ( ctx->unk_7074 < 0 ) ? 8 : -8 );
-        ctx->unk_7048 = -1;
+        func_80079E64( ctx, ( ctx->unk_7048.unk_2C.unk_0 < 0 ) ? 8 : -8 );
+        ctx->unk_7048.unk_0 = -1;
         for ( i = 0; i < D_800D2E68; i++ ) {
             id = D_80134BD8.unk_0[i];
             x = ctx->unk_25E8->unk_1C[id].unk_1D0;

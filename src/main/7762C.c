@@ -1601,7 +1601,7 @@ s32 func_8008AF94( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         break;
     case 5:
         if ( unit->unk_128->unk_3 != 0 ) {
-            if ( D_80104C88 != 0 ) {
+            if ( D_80104C88.unk_0 != 0 ) {
                 break;
             }
             func_8007001C( ctx, unit );
@@ -2002,7 +2002,7 @@ s32 func_8008D10C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         }
         break;
     case 2:
-        if ( D_80104C88 == 0 ) {
+        if ( D_80104C88.unk_0 == 0 ) {
             ret = 1;
         }
         break;

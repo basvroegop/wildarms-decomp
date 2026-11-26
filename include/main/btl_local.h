@@ -14,14 +14,21 @@
 #include "main/game_state.h"     // unk8012CD38_t, the GTE view the battle objects carry too
 
 typedef struct UnkUnit_80071C48 UnkUnit_80071C48;
+typedef struct UnkCtx_80071C48 UnkCtx_80071C48;
 
 // record behind unit->unk_4 (used by 5BA18, 858BC, 8ACEC, 8B14C; names are open work, R7)
 typedef struct {
-    u8  unk_0[0x2];
+    u8  unk_0;
+    u8  unk_1;                  /* the first byte of unit->unk_1D (func_80070600) */
     s16 unk_2;
-    u8  unk_4[0x20];
+    s16 unk_4;                  /* unit->unk_C is kept in unk_4/unk_6 and unit->unk_14 in */
+    s16 unk_6;                  /* unk_8/unk_A (func_800700E4..func_800701A8) */
+    s16 unk_8;
+    s16 unk_A;
+    u8  unk_C[0x18];
     s16 unk_24;                 /* negative: func_800829C4 takes its second table (712B4) */
-    u8  unk_26[0x6];
+    s16 unk_26;                 /* an entry id of D_800139CC, or negative (func_800703AC) */
+    u8  unk_28[0x4];
     s16 unk_2C;                 /* 8B14C tests 0xC5 */
     u8  unk_2E;                 /* 1..5, selects the 8ACEC handler */
 } UnkUnitDef_8009BA8C;
@@ -31,11 +38,16 @@ typedef struct {
     u8  unk_0[0x2C];
     u8  unk_2C[6];              /* frames of the attack animation; 99 or 0xFF ends (74684) */
     u8  unk_32;                 /* 0x39..0x43: an id for func_800641E0 (74684) */
-    u8  unk_33[0x1D];
+    u8  unk_33[0x19];
+    s32 unk_4C;                 /* the unit's unk_C when it has no unk_4 (func_800700E4) */
     s32 unk_50;
-    u8  unk_54[0x4];
+    s16 unk_54;
+    s16 unk_56;
     u8  unk_58;
-    u8  unk_59[0x23];
+    u8  unk_59[0x13];
+    u8  unk_6C[8];              /* func_8006F3B4 takes the last slot i with unk_74[i] set and
+                                   unk_6C[i] 0xFF (or i 7) as the command's unk_2 */
+    u8  unk_74[8];
     u16 unk_7C;                 /* added to ctx->unk_40 when the unit's command ends (74684) */
     u16 unk_7E;                 /* added to ctx->unk_3C */
     u8  unk_80[0x5];
@@ -98,7 +110,7 @@ typedef struct {
 // 5BA18, 62670, 7D52C, 7EDCC, 827E4, 858BC, 8ACEC, 8B14C)
 struct UnkUnit_80071C48 {
     s16                     unk_0;          /* 7EDCC tests 2 */
-    u8                      unk_2[0x2];
+    s16                     unk_2;
     UnkUnitDef_8009BA8C     *unk_4;
     UnkUnitStat_8009B90C    *unk_8;
     s32                     unk_C;
@@ -106,13 +118,19 @@ struct UnkUnit_80071C48 {
     s32                     unk_14;
     s32                     unk_18;
     u8                      unk_1C;
-    u8                      unk_1D[0x3F];   /* bit array, tested with func_800705D0; extent open */
-    s16                     unk_5C[0x2A];   /* per bit of unk_1D (func_80073064); extent open */
-    u8                      unk_B0[0x3E];
+    u8                      unk_1D[7];      /* state bits, tested with func_800705D0; the
+                                               first byte is kept in unk_4->unk_1 */
+    s8                      unk_24[0x38];   /* a counter per state bit (func_800701DC) */
+    s16                     unk_5C[0x38];   /* a value per state bit (func_80073064) */
+    u8                      unk_CC[0x18];
+    s16                     unk_E4;         /* func_8006E1AC orders the party by it */
+    u8                      unk_E6[0x8];
     s16                     unk_EE;         /* 62670 tests >= 4 for character 2 */
     u8                      unk_F0;
     u8                      unk_F1;
-    u8                      unk_F2[0x3];
+    u8                      unk_F2;
+    u8                      unk_F3;         /* tested with a mask by func_80072488 */
+    u8                      unk_F4;
     u8                      unk_F5[0x4];    /* bit array, tested with func_800705D0; extent open */
     u8                      unk_F9;
     u8                      unk_FA;
@@ -120,10 +138,13 @@ struct UnkUnit_80071C48 {
     u8                      unk_FC[0x4];
     u32                     unk_100;        /* flags; 7D52C tests 0x2 */
     u16                     unk_104;        /* passed to func_8006FF60 (74684) */
-    u8                      unk_106[0x5];
+    u16                     unk_106;
+    u8                      unk_108;
+    u8                      unk_109[0x2];
     u8                      unk_10B;        /* stored in ctx->unk_48 (74684) */
     u8                      unk_10C;        /* percent chance of that (func_8006C054) */
-    u8                      unk_10D[0x3];
+    u8                      unk_10D;        /* cleared by func_8006DE08 */
+    u8                      unk_10E[0x2];
     UnkCmd_8008EE10         unk_110[2];     /* commands; unk_0 bit 0x10 selects [1] (62670) */
     u8                      unk_120[0x8];
     UnkCmd_8008EE10         *unk_128;       /* the current one of unk_110 */
@@ -160,87 +181,6 @@ typedef struct {
     u8                  unk_77C[0x4];
 } UnkGroup_80071C48;
 
-// The battle context, D_800D2DB8 (searched by func_80071C48; used by 5BA18, 62670, 7D52C, 7EDCC,
-// 827E4, 858BC, 8ACEC, 8B14C)
-typedef struct {
-    u16                 unk_0;          /* step within the current state; 0 on entry */
-    u16                 unk_2;          /* state (62670's handlers set it with unk_0 = 0) */
-    u8                  unk_4[0x4];
-    u16                 unk_8;          /* counted up to 99 by 62670 */
-    u8                  unk_A[0x2];
-    s32                 unk_C;          /* limit of unk_28 */
-    u8                  unk_10[0x18];
-    s32                 unk_28;
-    s32                 unk_2C;         /* group, indexes unk_64 */
-    s32                 unk_30;         /* unit, indexes the group's unk_1C */
-    s32                 unk_34;
-    u32                 unk_38;         /* flags; bits 0-1 a mode */
-    s32                 unk_3C;
-    s32                 unk_40;
-    s32                 unk_44;
-    u8                  unk_48[6];      /* unk_4F entries used */
-    u8                  unk_4E;
-    u8                  unk_4F;
-    s32                 unk_50;         /* entries used in unk_54 */
-    s32                 unk_54[4];      /* indices into unk_64 */
-    UnkGroup_80071C48   unk_64[5];      /* 7D52C reaches unk_64[4] directly */
-    u8                  unk_25E4[0x4];
-    UnkGroup_80071C48   *unk_25E8;      /* party; func_800729F8 indexes its unk_1C */
-    u8                  unk_25EC[0x4];  /* bit array, tested with func_800705D0; extent open */
-    u8                  unk_25F0[0x18];
-    u16                 unk_2608;       /* counted up by func_8008FA74 */
-    u8                  unk_260A[0x475A];
-    s32                 unk_6D64;       /* flags; bit 0x2: unk_6DEC runs (7762C), waited on by
-                                           712B4, 74684 */
-    u8                  unk_6D68[0x78];
-    CVECTOR             unk_6DE0;       /* colour func_800887AC returns unk_6DE4 to */
-    CVECTOR             unk_6DE4;       /* current colour, moved by unk_6DEC (7762C) */
-    CVECTOR             unk_6DE8;
-    UnkMove_8006C250    unk_6DEC;       /* from unk_C to unk_1C, current in unk_2C (7762C) */
-    u8                  unk_6E28[0xBC];
-    s32                 unk_6EE4;       /* flags; 0x2: unk_6FA4 runs, 0x4: unk_6FE0 runs (7762C) */
-    u8                  unk_6EE8[0x74];
-    MATRIX              unk_6F5C;       /* a colour matrix: column 2 is set by func_80088870 */
-    MATRIX              unk_6F7C;       /* what func_800889E8 returns unk_6F5C's column 2 to */
-    CVECTOR             unk_6F9C;       /* colour set by func_80088870 */
-    CVECTOR             unk_6FA0;       /* what func_800889E8 returns unk_6F9C to */
-    UnkMove_8006C250    unk_6FA4;       /* moves unk_6F5C's column 2 */
-    UnkMove_8006C250    unk_6FE0;       /* moves unk_6F9C */
-    u8                  unk_701C[0x2C];
-    s32                 unk_7048;
-    u8                  unk_704C[0x28];
-    s32                 unk_7074;       /* sign picks the direction of func_80079E64 */
-    u8                  unk_7078[0x90];
-    s16                 unk_7108;
-    s16                 unk_710A;
-    u8                  unk_710C[0x10];
-    UnkEffect_800877E8  *unk_711C;      /* the effect records */
-    u8                  unk_7120[0x408];
-    s32                 unk_7528;       /* bits 8-11 tested by func_800754FC */
-} UnkCtx_80071C48;
-
-// the callbacks of the command drivers (7D52C's func_8008E25C, 7762C's func_8008D10C,
-// func_8008BC8C, func_8008C438 and func_8008CC7C): start runs once when the command starts, act
-// and actAll on a target, slotFn on the target's group and slot
-typedef void (*UnkUnitFn_8008D10C)( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-typedef void (*UnkActFn_8008E25C)( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit,
-                                   UnkUnit_80071C48 *target );
-typedef void (*UnkSlotFn_8008E25C)( UnkCtx_80071C48 *ctx, s32 group, s32 slot );
-
-/*
-================
-Btl_SetState
-
-The battle state handlers (listed by D_800C8FD0, run by func_8007553C) leave their state
-through this (invented name, R7); 5BA18's handlers likely do the same
-================
-*/
-static inline void Btl_SetState( UnkCtx_80071C48 *ctx, s32 state )
-{
-    ctx->unk_0 = 0;
-    ctx->unk_2 = state;
-}
-
 // the model data at unk_0 of UnkTex_8006C95C: groups of blocks, each block a header and its
 // records; a record holds one primitive twice (double-buffered) and 12 more bytes
 typedef struct {
@@ -268,7 +208,8 @@ typedef struct {
 // colours of 0xA and 0xE)
 typedef struct {
     u8                  *unk_0;
-    u8                  unk_4[0x8];
+    u8                  *unk_4;     /* unk_0 + its word 2 (func_80067B5C, 55710) */
+    u8                  *unk_8;     /* unk_0 + its word 1 */
     u_long              *unk_C;     /* cursor: a group count, then per group a block count and
                                        the blocks' offsets from unk_0 */
     UnkTexHdr_8006C95C  *unk_10;    /* the current block */
@@ -280,6 +221,146 @@ typedef struct {
     u8                  unk_2A;     /* groups */
     u8                  unk_2B;
 } UnkTex_8006C95C;
+
+// The battle context, D_800D2DB8 (searched by func_80071C48; used by 5BA18, 62670, 7D52C, 7EDCC,
+// 827E4, 858BC, 8ACEC, 8B14C). func_800678EC (55710) clears all 0x7578 bytes. Two blocks look like
+// objects of their own: the one at unk_6EE4 (to unk_7024) and the one at unk_7024 (to unk_711C)
+// are passed by address to 6824C's func_8007AFBC and func_8007A728/func_8007ACB0, which run a
+// handler by their unk_701C and unk_7108/unk_710A; they are flat members until their types are
+// settled
+struct UnkCtx_80071C48 {
+    u16                 unk_0;          /* step within the current state; 0 on entry */
+    u16                 unk_2;          /* state (62670's handlers set it with unk_0 = 0) */
+    s32                 (*unk_4)( s32 state, UnkCtx_80071C48 *ctx );   /* runs state unk_2
+                                           (func_80068F20, 55710): func_8007553C's signature */
+    u16                 unk_8;          /* counted up to 99 by 62670 */
+    s16                 unk_A;
+    s32                 unk_C;          /* limit of unk_28 */
+    u16                 unk_10[12];     /* indexed by unk_28: bits 8-15 to unk_2C, 0-7 to unk_30
+                                           (func_8006F0C4) */
+    s32                 unk_28;
+    s32                 unk_2C;         /* group, indexes unk_64 */
+    s32                 unk_30;         /* unit, indexes the group's unk_1C */
+    s32                 unk_34;
+    u32                 unk_38;         /* flags; bits 0-1 a mode */
+    s32                 unk_3C;
+    s32                 unk_40;
+    s32                 unk_44;
+    u8                  unk_48[6];      /* unk_4F entries used */
+    u8                  unk_4E;
+    u8                  unk_4F;
+    s32                 unk_50;         /* entries used in unk_54 */
+    s32                 unk_54[4];      /* indices into unk_64 */
+    UnkGroup_80071C48   unk_64[5];      /* 7D52C reaches unk_64[4] directly */
+    u8                  unk_25E4[0x4];
+    UnkGroup_80071C48   *unk_25E8;      /* party; func_800729F8 indexes its unk_1C */
+    u8                  unk_25EC[2];    /* state bits, like a unit's unk_1D: tested with
+                                           func_800705D0, set with func_80070600 (8CCB8, 33EE8);
+                                           func_80070088 clears the three arrays */
+    s8                  unk_25EE[16];   /* a counter per state bit (8CCB8 sets [1] to -10) */
+    u16                 unk_25FE[16];   /* a value per state bit: [1] flags (8CCB8 sets 0x20, 6C9EC
+                                           reads its low byte), [5] counted up by func_8008FA74
+                                           (7EDCC) and raised to 3 by 33EE8 */
+    u8                  unk_261E[0x4746];
+    s32                 unk_6D64;       /* flags; bit 0x2: unk_6DEC runs (7762C), waited on by
+                                           712B4, 74684 */
+    unk8012CD38_t       unk_6D68;       /* a view, reset by func_80067B5C (55710) */
+    UnkTex_8006C95C     unk_6DB4;       /* set up by func_8006CBB8 (func_80067B5C) */
+    CVECTOR             unk_6DE0;       /* colour func_800887AC returns unk_6DE4 to */
+    CVECTOR             unk_6DE4;       /* current colour, moved by unk_6DEC (7762C) */
+    CVECTOR             unk_6DE8;
+    UnkMove_8006C250    unk_6DEC;       /* from unk_C to unk_1C, current in unk_2C (7762C) */
+    u8                  unk_6E28[0x4];
+    unk8012CD38_t       unk_6E2C;       /* a view, reset by func_800677E8 (55710) */
+    u32                 unk_6E78;       /* flags; func_80067714 sets 0x3 */
+    unk8012CD38_t       *unk_6E7C;      /* &unk_6E2C */
+    s16                 unk_6E80;
+    s16                 unk_6E82;
+    u8                  unk_6E84[0x10];
+    u16                 unk_6E94;
+    u8                  unk_6E96;       /* the colour func_80067714 gives its POLY_FT4s */
+    u8                  unk_6E97;
+    u_long              *unk_6E98;      /* into a file of func_8006760C (func_800677E8) */
+    u_long              *unk_6E9C;      /* into another */
+    u8                  unk_6EA0[0x10];
+    s32                 *unk_6EB0;      /* D_801136C0 */
+    u8                  unk_6EB4[0x4];
+    s16                 unk_6EB8;
+    s16                 unk_6EBA;
+    u8                  unk_6EBC[0x28];
+    s32                 unk_6EE4;       /* flags; 0x2: unk_6FA4 runs, 0x4: unk_6FE0 runs (7762C) */
+    UnkVec_8006C250     unk_6EE8;       /* unk_6EF8 starts from it (func_80067F00, 55710) */
+    UnkMove_8006C250    unk_6EF8;
+    SVECTOR             unk_6F34;
+    u8                  unk_6F3C[0x20];
+    MATRIX              unk_6F5C;       /* a colour matrix: column 2 is set by func_80088870 */
+    MATRIX              unk_6F7C;       /* what func_800889E8 returns unk_6F5C's column 2 to */
+    CVECTOR             unk_6F9C;       /* colour set by func_80088870 */
+    CVECTOR             unk_6FA0;       /* what func_800889E8 returns unk_6F9C to */
+    UnkMove_8006C250    unk_6FA4;       /* moves unk_6F5C's column 2 */
+    UnkMove_8006C250    unk_6FE0;       /* moves unk_6F9C */
+    s16                 unk_701C;       /* the D_800C935C handler (func_8007AFBC, 6824C) */
+    s16                 unk_701E;
+    s32                 unk_7020;
+    u32                 unk_7024;       /* flags; 0x4 set by func_800718C8 */
+    UnkVec_8006C250     unk_7028;       /* unk_7048 starts from it (func_80067E44, 55710) */
+    UnkVec_8006C250     unk_7038;       /* unk_7084 starts from it */
+    UnkMove_8006C250    unk_7048;       /* the sign of unk_2C.unk_0 picks the direction of
+                                           func_80079E64 (62670) */
+    UnkMove_8006C250    unk_7084;
+    SVECTOR             unk_70C0;
+    u8                  unk_70C8[0x20]; /* copied whole into a D_8012DBA8 record (func_80077D08,
+                                           6491C); type open */
+    u8                  unk_70E8[0x20];
+    s16                 unk_7108;       /* the D_800C9324 handler (func_8007A728, 6824C) */
+    s16                 unk_710A;       /* the D_800C9340 handler (func_8007ACB0) */
+    s16                 unk_710C;
+    s16                 unk_710E;
+    s32                 unk_7110;
+    s32                 unk_7114;
+    s16                 unk_7118;
+    s16                 unk_711A;
+    UnkEffect_800877E8  *unk_711C;      /* the effect records */
+    u8                  unk_7120[0x3F4];
+    s32                 unk_7514;       /* func_800678BC (55710) */
+    s32                 unk_7518;
+    s32                 unk_751C;
+    s32                 unk_7520;
+    s32                 unk_7524;
+    s32                 unk_7528;       /* bits 8-11 tested by func_800754FC */
+    s32                 unk_752C;
+    u8                  unk_7530[0x4];
+    CVECTOR             unk_7534;       /* the three from D_800D2748.. (func_800678EC, 55710) */
+    CVECTOR             unk_7538;
+    CVECTOR             unk_753C;
+    UnkVec_8006C250     unk_7540;       /* copied whole from D_800C8B7C (declared VECTOR in
+                                           55710.h) and into a move's unk_2C (func_8006F900) */
+    u8                  unk_7550[0x8];  /* copied whole from D_800D2754 (lwl/lwr: a type of
+                                           byte or halfword alignment); type open */
+    MATRIX              unk_7558;       /* from D_800C8B8C */
+};
+
+// the callbacks of the command drivers (7D52C's func_8008E25C, 7762C's func_8008D10C,
+// func_8008BC8C, func_8008C438 and func_8008CC7C): start runs once when the command starts, act
+// and actAll on a target, slotFn on the target's group and slot
+typedef void (*UnkUnitFn_8008D10C)( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+typedef void (*UnkActFn_8008E25C)( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit,
+                                   UnkUnit_80071C48 *target );
+typedef void (*UnkSlotFn_8008E25C)( UnkCtx_80071C48 *ctx, s32 group, s32 slot );
+
+/*
+================
+Btl_SetState
+
+The battle state handlers (listed by D_800C8FD0, run by func_8007553C) leave their state
+through this (invented name, R7); 5BA18's handlers likely do the same
+================
+*/
+static inline void Btl_SetState( UnkCtx_80071C48 *ctx, s32 state )
+{
+    ctx->unk_0 = 0;
+    ctx->unk_2 = state;
+}
 
 // The 0xA94-byte records D_800D2C3C points at, one per unit unk_1D0 id; the third argument of the
 // D_800C9C74 handlers (used by 13CAC, 62670, 74684, 7D52C, 7EDCC). It starts with the unit's
@@ -303,7 +384,8 @@ typedef struct {
     s16 unk_A4C;
     u8  unk_A4E;
     u8  unk_A4F;                /* func_800820D4 waits for 4 */
-    u8  unk_A50[0x4];
+    u8  unk_A50;
+    u8  unk_A51[0x3];
     u8  unk_A54;                /* flags: 0x1 tested by the effect handlers (74684); 0x8 set by
                                    func_80088EF4, 0x10 by func_800890F8, 0x20 by func_80088B88 */
     u8  unk_A55;                /* bit 0x1 cleared by 74684 */
@@ -325,12 +407,17 @@ typedef struct {
 } UnkList_801179E8;
 
 // 55710 sets up the panel unk_4 at the rect unk_1C (func_80068BF4). The battle state handlers
-// clear unk_0; retail orders those stores as in-struct references
+// clear unk_0; retail orders those stores as in-struct references. Two objects have this type,
+// D_80114CD0 and D_80104C88 (55710's func_8006A590..func_8006A718 reach both at the same
+// offsets); 0x2C bytes, the size that puts D_80114CD0's end at D_80114CFC
 typedef struct {
     s16         unk_0;
-    u8          unk_2[0x2];
+    u8          unk_2;
+    u8          unk_3;
     unkPanel_t  unk_4;
     RECT        unk_1C;
+    s32         unk_24;
+    s32         unk_28;
 } UnkStruct_80114CD0;
 
 // one of the 24-byte records of the pool D_800D2CEC, a coloured line in 3D; a part takes
@@ -380,7 +467,11 @@ typedef struct {
 typedef struct {
     s32             unk_0;              /* flags, 0 when free; 0x2, 0x4, 0x8 (func_800A17F0) */
     unk8012CD38_t   unk_4;
-    u8              unk_50[0x14];
+    u_long          *unk_50;            /* a file of func_8006760C (func_80067D60, 55710) */
+    u_long          unk_54;             /* unk_50 + its word 0 + 16 */
+    u_long          unk_58;             /* unk_50 + its word 1 + 16 */
+    u_long          unk_5C;             /* unk_50 + its word 2 + 16 */
+    u_long          unk_60;             /* unk_50 + its word 3 + 16 */
     u8              unk_64;
     u8              unk_65;
     u8              unk_66;
@@ -388,9 +479,10 @@ typedef struct {
     s16             unk_68;
     s16             unk_6A;
     u8              unk_6C[0x4];
-    s32             unk_70;
-    s32             unk_74;
-    u8              unk_78[0x14];
+    s32             unk_70;             /* unk_70..unk_78: 0x1000 from func_800718F0, */
+    s32             unk_74;             /* func_80067D60 */
+    s32             unk_78;
+    u8              unk_7C[0x10];
 } UnkObj_800A17F0;
 
 // the shared battle objects (owners open)
@@ -405,8 +497,10 @@ extern UnkList_801179E8 D_801179E8;
 extern UnkStruct_80114CD0 D_80114CD0;
 extern UnkEffect_800877E8 *D_800D2CDC;     // the effect records (55710, 7762C, 8CCB8)
 extern s16              D_8012D7C0[32];     // effect record indices, -1 ends (55710, 7762C, 8CCB8)
-extern s16              D_80104C88;         // tested by the 7D52C state machine (62670, 7D52C,
-                                            // 7EDCC)
+extern u32              D_800D2CD0;         // buttons; set by func_80068F20 (55710, $gp), read by
+                                            // func_8006E06C (5BA18)
+extern UnkStruct_80114CD0 D_80104C88;      // unk_0 tested by the 7D52C state machine (62670,
+                                            // 712B4, 7762C, 7D52C, 7EDCC)
 
 //
 // the battle overlay (not split yet)

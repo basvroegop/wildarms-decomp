@@ -573,7 +573,7 @@ s32 func_80084DD4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         }
         break;
     case 105:
-        if ( D_80104C88 == 0 ) {
+        if ( D_80104C88.unk_0 == 0 ) {
             func_80071A54();
             unit->unk_18D = 0;
             unit->unk_18E = 0;

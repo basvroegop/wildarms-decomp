@@ -148,7 +148,7 @@ s32 func_8008E25C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             }
             break;
         case 8:
-            if ( D_80104C88 == 0 ) {
+            if ( D_80104C88.unk_0 == 0 ) {
                 ret = 2;
             }
             break;
@@ -242,7 +242,7 @@ s32 func_8008E25C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             }
             break;
         case 8:
-            if ( D_80104C88 == 0 ) {
+            if ( D_80104C88.unk_0 == 0 ) {
                 ret = 2;
             }
             break;
@@ -361,7 +361,7 @@ s32 func_8008E25C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             }
             break;
         case 6:
-            if ( D_80104C88 == 0 ) {
+            if ( D_80104C88.unk_0 == 0 ) {
                 ret = 1;
             }
             break;
