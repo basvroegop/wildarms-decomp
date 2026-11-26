@@ -107,10 +107,13 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
 - **maspsx-patch [2026-11-26]:** `docker/maspsx-indexed-gp.patch`. Een geïndexeerde toegang `sym($reg)` heeft al
   een basisregister en is dus nooit gp-relatief. Ongepatcht voegde maspsx bij zo'n toegang naar eigen `.sdata` een
   load-delay-nop toe die retail niet heeft (`func_80031338`). Na de patch matchen alle bestaande functies nog.
-- **DMPSX ontbreekt [open, 2026-11-26]:** de GTE-macro's in de PsyQ-header `inline_c.h` sturen placeholders uit
-  (`nop; nop; .word 0x0000007f` voor `gte_rtps()`). Sony's DMPSX-tool verving die in het object door de echte
-  COP2-instructies. Zonder die stap kan geen C-functie met GTE-macro's matchen. Wachtende functies: 13CAC
-  `2A0EC`, `2B7E8`, `2BBAC`, `2C0F8`, en meer. Er komt een tooling-lane voor (in C).
+- **DMPSX [geverifieerd 2026-11-26]:** na `as` draait `build/tools/dmpsx` over elk C-object (de Makefile).
+  - **Wat hij doet:** de GTE-placeholders uit `inline_c.h`/`inline_o.h` in `.text` worden de echte
+    COP2-commando's.
+  - **Herkomst:** regels en tabel komen uit Sony's eigen `DMPSX.EXE` 3.01 (in de SDK-zip).
+  - **Gecontroleerd:** tegen de headers, de voorbeeldconversie in de SDK en elk COP2-commando in retail.
+  - **Gebruik:** schrijf GTE-code met de SDK-macro's (`#include <inline_c.h>`), precies zoals de header ze
+    definieert.
 - **gp-relatieve data [geverifieerd]:** `WILDARMS.EXE` heeft ±2300 gp-relatieve loads/stores. Kleine globals
   staan dus in `.sdata/.sbss`. Grootte en type van een `extern` bepalen of GCC via `$gp` adresseert (zie R2).
 - **Taal:** C (GNU C89). Er zijn geen aanwijzingen voor C++ (geen mangling of vtables), dus R13 is n.v.t.
@@ -307,7 +310,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Type van de stackstruct van `main()` | 1EEF4: `func_80038D70` (geeft hem alleen door) | onbekend |
 | Layout van het gat in `unkGame_t` | `unk_B0[0x34]` plus drie records van 0x30 bytes op `unk_E4` | +0xE4 is gekozen omdat drie records dan precies op `unk_174` eindigen; dat is het zachtste stuk van de layout |
 | Ariteit van `func_8007D660` | 712B4: `8225C`, `833C8`, `83874`, `83C74`, `846F4`, `84A88`; 74684: `85EA8`, `86328`, `871B4`, `87520`, `876C4` | 712B4/74684 geven 7 argumenten mee, 62670/7EDCC 6, en de callee leest alleen arg 4 en 5. Waarschijnlijk ontbrak in het origineel een prototype (R25-uitzondering), maar dat is onbewezen. |
-| `CVECTOR` als woord vergeleken (`*(u_long *)&` met masker 0xFFFFFF) | 7762C: `func_800887AC`, `func_800889E8` (exacte drafts, geparkeerd) | een cast-pun in het origineel, of een union/macro |
+| `CVECTOR`/`DVECTOR` als woord gebruikt (`*(u_long *)&`) | 7762C: `func_800887AC`, `func_800889E8` (een vergelijking met masker 0xFFFFFF); 13CAC: `func_8002A0EC` (kopie van een DVECTOR als `lw`/`sw`, terwijl een gewone toewijzing `lwl`/`lwr` geeft). Alle drie zijn exacte drafts, geparkeerd. | een cast-pun in het origineel (R4), of een union/macro |
 | Ongebruikte stackgebieden | 0x68 bytes: `func_80024F48` (13CAC); 8 bytes: `func_80089688` (7762C), `func_8002F42C`; 0x14 bytes: `func_80089A50` (7762C); waarschijnlijk ook `func_8008C438` (7762C) (13CAC; de permuter sluit hem alleen met een `volatile`-pad, en dat is een fakematch); 0x440 bytes: `func_8008457C`, `func_80087484`; 0x40 bytes: `func_80083078`; 0x20 bytes (de grootte van een `VagAtr`): `func_80063C94` | wat er in het origineel stond |
 | No-op-store (`lhu`/`sh` van dezelfde waarde) | 515FC: `func_80063B00` (`MATCH-PENDING`, R17-zelftoewijzing) | een macro, een volatile of een hardwareveld, of een andere bron |
 | Welke callee een waarde teruggeeft | 48D0C: `func_8005C130` | `func_8005C054`, `func_80045954` of `func_80057DEC` als impliciete `int` |
@@ -355,6 +358,9 @@ Alle verzoeken tot en met de structuurlane van 2026-11-26 zijn verwerkt. Nog ope
     - `unk801341E8_t.u8 unk_45`.
   - **`13CAC.h`:** `func_80024C40`.
   - **`D_800D2EA0`** (`u16 *`, gedefinieerd in 11D28.c) staat tijdelijk in `55710.h`. Verhuizen naar `11D28.h`.
+- **Uit lane DMPSX (2026-11-26):** `game_state.h` `unk80120280_t` krijgt `u16 unk_18`, `u16 unk_1A` en
+  `DVECTOR *unk_3C`, en `unk80120280Ref_t` een SVECTOR-array op +4. Dat is nodig voor `func_8002A0EC`, al blijft die
+  ook dan op het uitgestelde DVECTOR-besluit wachten.
 - **Uit lane 5BA18 (2026-11-26):**
   - **Prototypes:**
     - `33EE8.h`: `s32 func_8004600C( s32, s32 )`;
