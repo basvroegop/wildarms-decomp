@@ -3,7 +3,35 @@
 #include "common.h"
 #include "main/main.h"
 
-s16 D_800D2D58;                     /* .sbss common: defined here, so this unit reaches it through $gp */
+#include <libapi.h>
+#include <abs.h>
+
+// .sdata
+char    D_800D25AC[] = "UT0";           // interim: its first user func_80025130 is still asm
+void    **D_800D25B0 = (void **)0x80164000;
+u8      *D_800D25B4 = (u8 *)0x8016F000;
+void    **D_800D25B8 = (void **)0x8013F000;
+u8      *D_800D25BC = (u8 *)0x80144E00;
+u8      *D_800D25C0 = (u8 *)0x80145000;
+u8      *D_800D25C4 = (u8 *)0x8014BC00;
+u8      *D_800D25C8 = (u8 *)0x8014F000;
+void    **D_800D25CC = (void **)0x80164000;
+u8      *D_800D25D0 = (u8 *)0x801A8000;
+u8      *D_800D25D4 = (u8 *)0x801A7FFC;
+void    **D_800D25D8 = (void **)0x801C8000;
+u8      *D_800D25DC = (u8 *)0x801A8000;
+s32     D_800D25E0[2] = { 0, 0 };
+s32     D_800D25E8 = 0;
+
+// .sbss commons: defined here, so this unit reaches them through $gp
+s16 D_800D2D58;
+s32 D_800D2E58;
+s32 D_800D2EF0;
+s32 D_800D2F30;
+u8  D_800D2D14;
+u8  D_800D2F40;
+u8  D_800D2F50;
+u8  D_800D2F70;
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800248CC);
 
@@ -11,7 +39,17 @@ INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80024950);
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80024C40);
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80024F10);
+/*
+================
+func_80024F10
+================
+*/
+void func_80024F10( void )
+{
+    if ( D_800D2C4E & 0x80 ) {
+        func_80023448( D_800D2EDC );
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80024F48);
 
@@ -19,62 +57,367 @@ INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80025130);
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80025208);
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80025440);
+/*
+================
+func_80025440
+
+The fixed buffer of id -15..-1 (most of them above the 2 MB of a retail console); -7 is
+resource 201 of func_80025208
+================
+*/
+void *func_80025440( s32 id )
+{
+    void *buf;
+
+    // BUG: buf is returned uninitialised for -12, -9 and any other id, as retail
+    switch ( id ) {
+    case -1:
+        buf = (void *)0x80500000;
+        break;
+    case -15:
+        buf = (void *)0x80510E00;
+        break;
+    case -2:
+        buf = (void *)0x8050B000;
+        break;
+    case -3:
+        buf = (void *)0x80512000;
+        break;
+    case -13:
+        buf = (void *)0x8051A000;
+        break;
+    case -14:
+        buf = (void *)0x8051C000;
+        break;
+    case -4:
+        buf = (void *)0x80520000;
+        break;
+    case -5:
+        buf = (void *)0x80535000;
+        break;
+    case -6:
+        buf = (void *)0x80580000;
+        break;
+    case -7:
+        buf = func_80025208( 201 );
+        break;
+    case -8:
+        buf = (void *)0x80680000;
+        break;
+    case -10:
+        buf = (void *)0x80690000;
+        break;
+    case -11:
+        buf = (void *)0x80770000;
+        break;
+    }
+    return buf;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80025504);
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80025584);
+/*
+================
+func_80025584
+
+Stops the controllers, through libetc or the BIOS by D_800D2C4F
+================
+*/
+void func_80025584( void )
+{
+    if ( D_800D2C4F ) {
+        PadStop();
+    } else {
+        StopPAD();
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800255C0);
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800256DC);
+/*
+================
+func_800256DC
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800256E8);
+The bits of b that are clear in a
+================
+*/
+s32 func_800256DC( s32 a, s32 b )
+{
+    return ~a & b;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800258EC);
+/*
+================
+func_800256E8
+
+The buttons pressed in cur and not in prev; while D_800D2C50 bit 27 is set, the D_800C76F4
+entries held in both repeat: after 12 frames, then every frame (by the frame step). Entry 0 and
+1 do not repeat while one of entries 4-11 shares their mask 1 or 2
+================
+*/
+s32 func_800256E8( s32 cur, s32 prev )
+{
+    s32 pressed;
+    s32 delay;
+    s32 rate;
+    s32 shared;
+    s32 i;
+    s32 j;
+    s32 mask;
+
+    pressed = ( prev ^ cur ) & cur;
+    if ( !( D_800D2C50 & 0x8000000 ) ) {
+        return pressed;
+    }
+    delay = 12 / D_800D300C;
+    rate = 1 / D_800D300C;
+    for ( i = 0; i < 6; i++ ) {
+        shared = 0;
+        if ( D_800C76F4[i] == 0 ) {
+            for ( j = 4; j < 12; j++ ) {
+                if ( D_800C7654[j][0] == 1 || D_800C7654[j][1] == 1 ) {
+                    shared = 1;
+                    break;
+                }
+            }
+        }
+        if ( D_800C76F4[i] == 1 ) {
+            for ( j = 4; j < 12; j++ ) {
+                if ( D_800C7654[j][0] == 2 || D_800C7654[j][1] == 2 ) {
+                    shared = 1;
+                    break;
+                }
+            }
+        }
+        if ( shared ) {
+            continue;
+        }
+        mask = D_800C7654[D_800C76F4[i]][0];
+        if ( ( ( cur & mask ) || ( cur & D_800C7654[D_800C76F4[i]][1] ) )
+             && !( pressed & mask ) && !( pressed & D_800C7654[D_800C76F4[i]][1] ) ) {
+            if ( D_800C7700[i] >= delay ) {
+                pressed |= mask;
+                D_800C7700[i] = delay - rate;
+            } else {
+                D_800C7700[i]++;
+            }
+        } else {
+            D_800C7700[i] = 0;
+        }
+    }
+    return pressed;
+}
+
+/*
+================
+func_800258EC
+================
+*/
+s32 func_800258EC( void )
+{
+    return 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800258F4);
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80026520);
+/*
+================
+func_80026520
+================
+*/
+s32 func_80026520( void )
+{
+    return D_800D2EF0;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002652C);
+/*
+================
+func_8002652C
+================
+*/
+s32 func_8002652C( void )
+{
+    return D_800D2F30;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80026538);
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80026674);
+/*
+================
+func_80026674
+
+Resets the view: no turn, translation (0, 0, 0x200), scale 1.0; then, unless D_800D2C50 bit 30
+is set, takes D_800D2D9C/D_800D2D9E while D_800D2FB4 bit 7 is set, and flags every D_80120280
+record (bits 0-1)
+================
+*/
+void func_80026674( unk8012CD38_t *view )
+{
+    unk80120280_t   *rec;
+    s32             i;
+
+    rec = D_80120280;
+    view->unk_C.vz = 0x200;
+    view->unk_1C.vx = 0x1000;
+    view->unk_1C.vy = 0x1000;
+    view->unk_1C.vz = 0x1000;
+    view->unk_4.vx = view->unk_4.vy = view->unk_4.vz = 0;
+    view->unk_C.vx = view->unk_C.vy = 0;
+    if ( D_800D2C50 & 0x40000000 ) {
+        return;
+    }
+    if ( D_800D2FB4 & 0x80 ) {
+        view->unk_4.vx = D_800D2D9C[0] / 2;
+        view->unk_C.vz = D_800D2D9C[1] / 2 + 184;
+    }
+    for ( i = 0; i < D_800D2D14; i++, rec++ ) {
+        rec->unk_0 |= 0x3;
+        rec->unk_38->unk_0 = 1;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80026770);
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80026798);
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800267A8);
+/*
+================
+func_800267A8
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800267D0);
+Moves the view: adds to its translation
+================
+*/
+void func_800267A8( unk8012CD38_t *view, s32 x, s32 y, s32 z )
+{
+    view->unk_C.vx += x;
+    view->unk_C.vy += y;
+    view->unk_C.vz += z;
+}
+
+/*
+================
+func_800267D0
+
+Resets the view's translation (see func_800267E4)
+================
+*/
+void func_800267D0( unk8012CD38_t *view )
+{
+    view->unk_C.vx = view->unk_C.vy = 0;
+    view->unk_C.vz = 0x200;
+}
 
 /*
 ================
 func_800267E4
 
-guess: returns 1 when the record is not in its reset state
+Returns 1 when the view is turned or moved from its reset state (func_80026798, func_800267D0)
 ================
 */
-s32 func_800267E4( UnkStruct_800267E4 *rec )
+s32 func_800267E4( unk8012CD38_t *view )
 {
     s32 ret = 0;
 
-    if ( ( rec->unk_4 | rec->unk_6 | rec->unk_8 | rec->unk_C | rec->unk_10 ) || rec->unk_14 != 0x200 ) {
+    if ( ( view->unk_4.vx | view->unk_4.vy | view->unk_4.vz | view->unk_C.vx | view->unk_C.vy )
+         || view->unk_C.vz != 0x200 ) {
         ret = 1;
     }
     return ret;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80026838);
+/*
+================
+func_80026838
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800268DC);
+Low nibble of flags: sets bit 30 of the D_80120280 records, else clears it; high nibble: the
+same for bit 8 of D_800D2C50
+================
+*/
+void func_80026838( s32 flags )
+{
+    unk80120280_t   *rec;
+    s32             i;
+    s32             lo;
+    s32             hi;
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80026938);
+    lo = flags & 0xF;
+    hi = flags & 0xF0;
+    rec = D_80120280;
+    for ( i = 0; i < D_800D2D14; i++, rec++ ) {
+        if ( lo ) {
+            rec->unk_0 |= 0x40000000;
+        } else {
+            rec->unk_0 &= ~0x40000000;
+        }
+    }
+    if ( hi ) {
+        D_800D2C50 |= 0x100;
+    } else {
+        D_800D2C50 &= ~0x100;
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80026980);
+/*
+================
+func_800268DC
+
+Sets the colour func_80022948 is given and keeps it; r < 0 sets the kept colour again
+================
+*/
+void func_800268DC( s32 r, s32 g, s32 b )
+{
+    if ( r < 0 ) {
+        func_80022948( D_800D2F70, D_800D2F50, D_800D2F40 );
+    } else {
+        func_80022948( D_800D2F70 = r, D_800D2F50 = g, D_800D2F40 = b );
+    }
+}
+
+/*
+================
+func_80026938
+================
+*/
+void func_80026938( void )
+{
+    unk8012D288_t   *rec;
+    s32             i;
+
+    for ( i = 0; i < 2; i++ ) {
+        rec = &D_8012D288[i];
+        if ( i != 0 ) {
+            rec->unk_8 = 212;
+        } else {
+            rec->unk_8 = 8;
+        }
+        rec->unk_A = 16;
+    }
+}
+
+/*
+================
+func_80026980
+
+Ors flags into every D_80120280 record whose bit 31 is set and sets the word its unk_38 points
+at; a record with bit 16 or 17 set also gets func_8002A488
+================
+*/
+void func_80026980( s32 flags )
+{
+    unk80120280_t   *rec;
+    s32             i;
+
+    rec = D_80120280;
+    for ( i = 0; i < D_800D2D14; i++, rec++ ) {
+        if ( rec->unk_0 & 0x80000000 ) {
+            rec->unk_0 |= flags;
+            rec->unk_38->unk_0 = 1;
+            if ( rec->unk_0 & 0x30000 ) {
+                func_8002A488( rec );
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80026A40);
 
@@ -86,7 +429,38 @@ INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80026EF0);
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800272C4);
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80027654);
+/*
+================
+func_80027654
+
+Sets up the D_80120280 records (one while D_800D2FB4 is set, else two) on the view D_8012CD38
+and resources -7, 202 and 203
+================
+*/
+void func_80027654( void )
+{
+    unk80120280_t   *rec;
+    u16             *res7;
+    u16             *res202;
+    void            *res203;
+    s32             i;
+
+    res7 = func_80025208( -7 );
+    res202 = func_80025208( 202 );
+    res203 = func_80025208( 203 );
+    D_800D2D14 = D_800D2FB4 ? 1 : 2;
+    rec = D_80120280;
+    for ( i = 0; i < D_800D2D14; i++, rec++ ) {
+        rec->unk_4 = &D_8012CD38;
+        func_80026674( &D_8012CD38 );
+        rec->unk_1C = res202[0];
+        rec->unk_20 = res7 + 2;
+        rec->unk_24 = res202 + 2;
+        rec->unk_28 = res203;
+        rec->unk_8 = res7[0];
+        rec->unk_A = res7[1];
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002775C);
 
@@ -100,29 +474,184 @@ INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80029854);
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002A0EC);
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002A488);
+/*
+================
+func_8002A488
+================
+*/
+void func_8002A488( unk80120280_t *rec )
+{
+    rec->unk_0 |= 0xC000;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002A49C);
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002A6F4);
+/*
+================
+func_8002A6F4
+
+Places the outline and the box of both D_8012D288 windows (sizes in 16-pixel units), moved by
+the screen offset of the settings, in both frame buffers
+================
+*/
+void func_8002A6F4( void )
+{
+    unk8012D288_t   *win;
+    lineF5_t        *line;
+    POLY_F4         *box;
+    s32             buf;
+    s32             i;
+
+    for ( buf = 0; buf < 2; buf++ ) {
+        for ( i = 0; i < 2; i++ ) {
+            win = &D_8012D288[i];
+            line = &D_8012D670[i][buf];
+            box = &D_8011FB40[i][buf];
+            line->x0 = line->x3 = line->x4 = win->unk_8 + D_80134268.unk_8;
+            line->x1 = line->x2 = win->unk_8 + D_80134268.unk_8 + win->unk_4 * 16;
+            line->y0 = line->y1 = line->y4 = win->unk_A + D_80134268.unk_A;
+            line->y2 = line->y3 = win->unk_A + D_80134268.unk_A + win->unk_6 * 16;
+            box->x0 = box->x2 = win->unk_8 + D_80134268.unk_8;
+            box->x1 = box->x3 = win->unk_8 + D_80134268.unk_8 + win->unk_4 * 16;
+            box->y0 = box->y1 = win->unk_A + D_80134268.unk_A;
+            box->y2 = box->y3 = win->unk_A + D_80134268.unk_A + win->unk_6 * 16;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002A83C);
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002AD28);
+/*
+================
+func_8002AD28
+
+Adds the outline of window i to ots[2] and its box, in the background colour of the first draw
+environment, to ot (to ots[2] without one), for frame buffer buf
+================
+*/
+void func_8002AD28( u_long *ot, u_long *ots, s32 buf, s32 i )
+{
+    lineF5_t    *line;
+    POLY_F4     *box;
+
+    line = &D_8012D670[i][buf];
+    addPrim( &ots[2], line );
+    box = &D_8011FB40[i][buf];
+    setRGB0( box, D_80104D20[0].draw.r0, D_80104D20[0].draw.g0, D_80104D20[0].draw.b0 );
+    if ( ot != NULL ) {
+        addPrim( ot, box );
+    } else {
+        addPrim( &ots[2], box );
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002AE34);
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002B368);
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002B510);
+/*
+================
+func_8002B510
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002B670);
+Sets up the primitives of the two D_800E1140 records and the four lines at D_800D3070
+================
+*/
+void func_8002B510( void )
+{
+    unk800E1140Entry_t  *entry;
+    LINE_F2             *line;
+    s32                 i;
+    s32                 j;
+    s32                 k;
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002B6A4);
+    for ( i = 0; i < 2; i++ ) {
+        D_8012D750[i].unk_0 = D_8012D750[i].unk_4 = 0;
+        D_800E1140[i].unk_2 = 1;
+        D_800E1140[i].unk_0 = 0;
+        for ( j = 0; j < 256; j++ ) {
+            entry = &D_800E1140[i].unk_4[j];
+            for ( k = 0; k < 2; k++ ) {
+                SetPolyFT4( &entry->unk_0[k] );
+            }
+        }
+    }
+    for ( i = 0; i < 2; i++ ) {
+        for ( j = 0; j < 2; j++ ) {
+            line = &D_800D3070[i][j];
+            setLineF2( line );
+            SetShadeTex( line, 0 );
+            SetSemiTrans( line, 0 );
+            line->r0 = line->g0 = line->b0 = 128;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002B6B4);
+/*
+================
+func_8002B670
+================
+*/
+void func_8002B670( void )
+{
+    s32 i;
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002B7AC);
+    for ( i = 0; i < 2; i++ ) {
+        D_8012D750[i].unk_0 = D_8012D750[i].unk_4 = 0;
+    }
+}
+
+/*
+================
+func_8002B6A4
+================
+*/
+void func_8002B6A4( unk8002B6B4_t *rec )
+{
+    rec->unk_1A = -1;
+    rec->unk_18 = 0;
+}
+
+/*
+================
+func_8002B6B4
+
+Sets rec up from resource id: the four sections (none while arg2 < 0), flags with bit 0 cleared,
+arg3 and 0x2000 set
+================
+*/
+void func_8002B6B4( unk8002B6B4_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 arg5 )
+{
+    unkRes4_t *res;
+
+    res = func_80025208( id );
+    func_8002B6A4( rec );
+    rec->unk_10 = id;
+    rec->unk_14 = arg2;
+    rec->unk_16 = ( flags & ~1 ) | arg3 | 0x2000;
+    rec->unk_1C = arg5;
+    if ( res != NULL && arg2 >= 0 ) {
+        rec->unk_0 = &res->unk_10[res->unk_0[0]];
+        rec->unk_4 = &res->unk_10[res->unk_0[1]];
+        rec->unk_8 = &res->unk_10[res->unk_0[2]];
+        rec->unk_C = &res->unk_10[res->unk_0[3]];
+    }
+}
+
+/*
+================
+func_8002B7AC
+================
+*/
+void func_8002B7AC( void )
+{
+    s32 i;
+
+    if ( !( D_800D2C50 & 0x40000000 ) ) {
+        for ( i = 0; i < 2; i++ ) {
+            D_800E1140[i].unk_0 = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002B7E8);
 
@@ -134,29 +663,222 @@ INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002C0F8);
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002D518);
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002DAC4);
+/*
+================
+func_8002DAC4
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002DB64);
+Sets up the fade's two tiles over the screen rect of the settings
+================
+*/
+void func_8002DAC4( void )
+{
+    TILE    *tile;
+    s32     i;
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002DC34);
+    D_8012D0B0.unk_0 = 0;
+    for ( i = 0; i < 2; i++ ) {
+        tile = &D_8012D0B0.unk_14[i];
+        SetTile( tile );
+        setSemiTrans( tile, 1 );
+        tile->x0 = D_80134268.unk_8;
+        tile->y0 = D_80134268.unk_A;
+        tile->w = D_80134268.unk_C;
+        tile->h = D_80134268.unk_E;
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002DCCC);
+/*
+================
+func_8002DB64
+
+Starts one of the two preset fades: 0 takes the colour from 0 to 255, 1 from 255 to 0
+================
+*/
+void func_8002DB64( s32 mode )
+{
+    switch ( mode ) {
+    case 0:
+        D_8012D0B0.unk_0 = 1;
+        D_8012D0B0.unk_2 = 2;
+        D_8012D0B0.unk_6 = D_8012D0B0.unk_A = D_8012D0B0.unk_E = 0;
+        D_8012D0B0.unk_8 = D_8012D0B0.unk_C = D_8012D0B0.unk_10 = 255;
+        break;
+    case 1:
+        D_8012D0B0.unk_0 = 2;
+        D_8012D0B0.unk_2 = 2;
+        D_8012D0B0.unk_4 = 4;
+        D_8012D0B0.unk_6 = D_8012D0B0.unk_A = D_8012D0B0.unk_E = 255;
+        D_8012D0B0.unk_8 = D_8012D0B0.unk_C = D_8012D0B0.unk_10 = 0;
+        break;
+    }
+    D_8012D0B0.unk_4 = 4;
+}
+
+/*
+================
+func_8002DC34
+
+Starts a fade from the colour (arg0, arg1, arg2) to (arg3, arg4, arg5); the sign of arg7 picks
+the kind (see func_8002DB64), its size goes to unk_4
+================
+*/
+void func_8002DC34( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
+                    s32 arg7 )
+{
+    if ( arg7 != 0 ) {
+        D_8012D0B0.unk_0 = ( arg7 > 0 ) ? 0x101 : 0x201;
+    } else {
+        D_8012D0B0.unk_0 = 0;
+    }
+    D_8012D0B0.unk_2 = arg6;
+    D_8012D0B0.unk_4 = abs( arg7 );
+    D_8012D0B0.unk_6 = arg0;
+    D_8012D0B0.unk_A = arg1;
+    D_8012D0B0.unk_E = arg2;
+    D_8012D0B0.unk_8 = arg3;
+    D_8012D0B0.unk_C = arg4;
+    D_8012D0B0.unk_10 = arg5;
+}
+
+/*
+================
+func_8002DCCC
+================
+*/
+s32 func_8002DCCC( void )
+{
+    s32 ret = 0;
+
+    if ( D_8012D0B0.unk_0 != 0 ) {
+        ret = ( D_8012D0B0.unk_0 & 0xFF ) < 0x80;
+    }
+    return ret;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002DCFC);
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002E8C0);
+/*
+================
+func_8002E8C0
+
+Clips rect r to the screen D_80120230[0]
+================
+*/
+void func_8002E8C0( RECT *r )
+{
+    if ( r->x < D_80120230[0].x ) {
+        r->w -= D_80120230[0].x - r->x;
+        r->x = D_80120230[0].x;
+    }
+    if ( r->x + r->w > D_80120230[0].x + D_80120230[0].w ) {
+        r->w -= ( r->x + r->w ) - ( D_80120230[0].x + D_80120230[0].w );
+    }
+    if ( r->y < D_80120230[0].y ) {
+        r->h -= D_80120230[0].y - r->y;
+        r->y = D_80120230[0].y;
+    }
+    if ( r->y + r->h > D_80120230[0].y + D_80120230[0].h ) {
+        r->h -= ( r->y + r->h ) - ( D_80120230[0].y + D_80120230[0].h );
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002E9D8);
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002EBBC);
+/*
+================
+func_8002EBBC
+
+Adds draw area i (the screen, D_80120230[0]) to the ordering table entry ot
+================
+*/
+void func_8002EBBC( u_long *ot, s32 i )
+{
+    DR_AREA *area;
+
+    area = &D_8011FE20[i];
+    SetDrawArea( area, &D_80120230[0] );
+    addPrim( ot, area );
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002EC48);
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002EF2C);
+/*
+================
+func_8002EF2C
 
+Empties the queue func_8002EFC0 runs
+================
+*/
+void func_8002EF2C( void )
+{
+    s32 i;
+
+    for ( i = 31; i >= 0; i-- ) {
+        D_8011FE38[i] = NULL;
+    }
+    D_800D2E58 = 0;
+}
+
+#ifdef NON_MATCHING
+/*
+================
+func_8002EF54
+
+Queues one entry for func_8002EFC0: its kind and flags, its rect and its data. Register wall:
+retail keeps the count in $v0 and the offsets in $v1, this keeps them the other way round
+================
+*/
+void func_8002EF54( s32 flags, s32 x, s32 y, s32 w, s32 h, char *data )
+{
+    D_8012CDD0[D_800D2E58].x = x;
+    D_8012CDD0[D_800D2E58].y = y;
+    D_8012CDD0[D_800D2E58].w = w;
+    D_8012CDD0[D_800D2E58].h = h;
+    D_8011FDA0[D_800D2E58] = flags;
+    D_8011FE38[D_800D2E58] = data;
+    D_800D2E58++;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002EF54);
+#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002EFC0);
+/*
+================
+func_8002EFC0
+
+Runs the queued entries (func_8002EF54) by kind: 0 LoadImage, 1 func_80064C44, 2 MoveImage from
+the packed position in data, 3 func_800542C0 with the text in data; each entry run is emptied
+================
+*/
+void func_8002EFC0( void )
+{
+    s32 i;
+
+    for ( i = 0; i < D_800D2E58; i++ ) {
+        if ( D_8011FE38[i] == NULL ) {
+            continue;
+        }
+        switch ( D_8011FDA0[i] & 0xF ) {
+        case 0:
+            LoadImage( &D_8012CDD0[i], D_8011FE38[i] );
+            D_8011FE38[i] = NULL;
+            break;
+        case 1:
+            func_80064C44( &D_8012CDD0[i], D_8011FE38[i] );
+            D_8011FE38[i] = NULL;
+            break;
+        case 2:
+            MoveImage( &D_8012CDD0[i], (s32)D_8011FE38[i] & 0xFFFF, (s32)D_8011FE38[i] >> 16 );
+            D_8011FE38[i] = NULL;
+            break;
+        case 3:
+            func_800542C0( D_8011FE38[i], D_8012CDD0[i].x, D_8012CDD0[i].y, D_8012CDD0[i].w,
+                           D_8012CDD0[i].h, D_8011FDA0[i] >> 4 );
+            D_8011FE38[i] = NULL;
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002F130);
 
@@ -164,7 +886,17 @@ INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002F200);
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002F250);
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002F2F4);
+/*
+================
+func_8002F2F4
+================
+*/
+void func_8002F2F4( s32 i, s32 state )
+{
+    D_800F7EE8[i] = state;
+    D_80104B08[i] = -1;
+    D_80104A88[i] = 0;
+}
 
 /*
 ================
@@ -187,22 +919,199 @@ s32 func_8002F328( void )
     return found;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002F388);
+/*
+================
+func_8002F388
+
+While D_800D2C50 has bit 1, 2 or 29 set: queues a MoveImage of the 8x16 cell D_800D25E8 / 2
+(eight to a row from VRAM (0x340, 0x1E0)) to (0x340, 0x1D0), then steps D_800D25E8 by the frame
+step, modulo 32
+================
+*/
+void func_8002F388( void )
+{
+    s32 cell;
+
+    if ( D_800D2C50 & 0x20000006 ) {
+        cell = ( D_800D25E8 & 0x1F ) >> 1;
+        func_8002EF54( 2, ( cell % 8 ) * 8 + 0x340, ( cell / 8 ) * 16 + 0x1E0, 8, 16,
+                       (char *)( ( 0x1D0 << 16 ) | 0x340 ) );
+        D_800D25E8 = ( D_800D25E8 + D_800D300C ) & 0x1F;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002F42C);
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002F5D0);
+/*
+================
+func_8002F5D0
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002F644);
+Clears bit 0x80 of record i's flags when set is nonzero, sets it otherwise
+================
+*/
+void func_8002F5D0( s32 i, s32 set )
+{
+    if ( set ) {
+        D_8012FA58[i].unk_0 &= 0x7F;
+    } else {
+        D_8012FA58[i].unk_0 |= 0x80;
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002F6E8);
+/*
+================
+func_8002F644
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002F844);
+Counts the entry's timer down by the frame step; at its end steps to the next frame. Returns 1
+when the frames wrapped
+================
+*/
+s32 func_8002F644( unk8012FA58Entry_t *e )
+{
+    s32 wrapped;
+
+    e->unk_6 -= D_800D300C;
+    wrapped = 0;
+    if ( e->unk_6 <= 0 || e->unk_8 < 0 ) {
+        e->unk_8++;
+        if ( e->unk_8 == e->unk_5 ) {
+            e->unk_8 = 0;
+            wrapped = 1;
+        }
+        e->unk_4 = e->unk_0[0];
+        e->unk_5 = e->unk_0[1];
+        e->unk_6 = e->unk_0[2 + e->unk_8 * 3];
+    }
+    return wrapped;
+}
+
+/*
+================
+func_8002F6E8
+
+Takes the first free D_8012FA58 record for the colours at (x, y, w, h) in VRAM and the frame
+lists in data (a count, then each list); reads the colours in and returns the record, or -1
+================
+*/
+s32 func_8002F6E8( u8 *data, s16 x, s16 y, s16 w, s16 h )
+{
+    unk8012FA58_t       *rec;
+    unk8012FA58Entry_t  *e;
+    s32                 i;
+    s32                 j;
+    s32                 n;
+    s32                 ret;
+    RECT                *rect;
+
+    ret = -1;
+    rec = D_8012FA58;
+    for ( i = 0; i < 8; i++, rec++ ) {
+        if ( rec->unk_0 & 0x1 ) {
+            continue;
+        }
+        rec->unk_0 = ( D_800D2C50 & 0x40000000 ) ? 5 : 3;
+        e = rec->unk_20C;
+        rect = &rec->unk_4;
+        setRECT( rect, x, y, w, h );
+        n = *data++;
+        for ( j = 0; j < n; j++, e++ ) {
+            if ( j >= 64 ) {
+                break;
+            }
+            e->unk_0 = data;
+            e->unk_6 = 1;
+            e->unk_8 = -1;
+            func_8002F644( e );
+            data += e->unk_5 * 3 + 2;
+        }
+        StoreImage( rect, (u_long *)rec->unk_C );
+        DrawSync( 0 );
+        ret = i;
+        break;
+    }
+    return ret;
+}
+
+/*
+================
+func_8002F844
+================
+*/
+void func_8002F844( s32 i )
+{
+    if ( i >= 0 ) {
+        D_8012FA58[i].unk_0 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002F878);
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002F8F4);
+/*
+================
+func_8002F8F4
+================
+*/
+void func_8002F8F4( void )
+{
+    unk8012FA58_t       *rec;
+    unk8012FA58Entry_t  *e;
+    s32                 i;
+    s32                 j;
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002F934);
+    rec = D_8012FA58;
+    for ( i = 0; i < 8; i++, rec++ ) {
+        rec->unk_0 = 0;
+        e = rec->unk_20C;
+        for ( j = 0; j < 64; j++, e++ ) {
+            e->unk_0 = NULL;
+        }
+    }
+}
+
+/*
+================
+func_8002F934
+
+Steps the frame lists of every running D_8012FA58 record that is not held, writes each list's
+colour of the frame into the record's colours and queues them for VRAM (func_8002EF54)
+================
+*/
+void func_8002F934( void )
+{
+    unk8012FA58_t       *rec;
+    unk8012FA58Entry_t  *e;
+    RECT                *rect;
+    u8                  *frame;
+    u8                  *col;
+    s32                 run;
+    s32                 i;
+    s32                 j;
+
+    run = 2;
+    if ( D_800D2C50 & 0x40000000 ) {
+        run = 4;
+    }
+    rec = D_8012FA58;
+    for ( i = 0; i < 8; i++, rec++ ) {
+        if ( rec->unk_0 == 0 || !( rec->unk_0 & run ) || ( rec->unk_0 & 0x80 ) ) {
+            continue;
+        }
+        rect = &rec->unk_4;
+        e = rec->unk_20C;
+        for ( j = 0; j < 64; j++, e++ ) {
+            if ( e->unk_0 == NULL ) {
+                break;
+            }
+            frame = &e->unk_0[3 + e->unk_8 * 3];
+            col = rec->unk_C[e->unk_4 % rect->w];
+            col[0] = frame[0];
+            col[1] = frame[1];
+            func_8002F644( e );
+        }
+        if ( j != 0 ) {
+            func_8002EF54( 0, rect->x, rect->y, rect->w, rect->h, (char *)rec->unk_C );
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002FAA8);

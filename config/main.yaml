@@ -423,7 +423,7 @@ segments:
       - [0xC1960, .sdata, 11D28]
       # 11D28's .sdata ends on "sim:" (0x29 bytes): the 3 bytes up to 13CAC's are linker fill.
       - [0xC1989, pad, 11D28_sdata_pad]
-      - [0xC198C, sdata, 13CAC]
+      - [0xC198C, .sdata, 13CAC]
       - [0xC19CC, sdata, 1EEF4]
       - [0xC19FC, sdata, 2D704]
       - [0xC1A00, sdata, 33EE8]
