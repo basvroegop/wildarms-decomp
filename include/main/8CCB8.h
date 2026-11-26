@@ -29,6 +29,9 @@ void func_800A32A4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
 void func_800A33B0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 void func_8009EBE8( UnkCtx_80071C48 *ctx );
 void func_8009D8F8( UnkCtx_80071C48 *ctx );
+s32  func_8009E06C( s32 id );       // the first byte of id's D_80016460 record (func_8009DFD8)
+s32  func_8009EEF8( s32 id );       // flag 0x2 of id's record (func_8009EEB8)
+s32  func_8009EF1C( s32 id );       // bits 2..6 of id's record: the target kinds
 void func_8009DD08( UnkCtx_80071C48 *ctx, s32 arg1, s32 arg2 );
 void func_800A3060( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 

@@ -25,6 +25,8 @@ void func_8007EF14( UnkCtx_80071C48 *ctx, s32 arg1 );
 void func_8007F12C( unkWindow_t *win, s32 slot, s32 arg2 );
 void func_8007F1CC( s32 slot, s32 arg1 );
 void func_8007FBAC( void );
+s32  func_8007FEF0( UnkUnit_80071C48 *unit, s32 arg1 );   // 0 or 1 by arg1 and the unit's state
+                                                         // bits (unk_1D) and unk_F5 bits
 void func_8007F4C0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkMove_8006C250 *move );
 void func_80080800( UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
 void func_8008086C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );

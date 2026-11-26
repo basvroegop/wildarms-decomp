@@ -549,22 +549,15 @@ void func_8006D420( UnkCtx_80071C48 *ctx )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006D714);
-#ifdef NON_MATCHING
 /*
 ================
 func_8006D714
-
-NON_MATCHING: exact with a prototype s32 func_8004600C( s32, s32 ); it waits for that in
-33EE8.h (func_8004600C rates unit->unk_C against unk_10: 6 when it is 0, 5 when equal, 2 at or
-below a tenth)
 ================
 */
 s32 func_8006D714( UnkUnit_80071C48 *unit )
 {
     return func_8004600C( unit->unk_C, unit->unk_10 ) == 2;
 }
-#endif
 
 /*
 ================
@@ -1243,17 +1236,12 @@ void func_8006F100( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 cmd )
     unit->unk_100 &= ~0x10;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006F330);
-#ifdef NON_MATCHING
 /*
 ================
 func_8006F330
 
 func_800996D8 (858BC) for a unit whose unk_4->unk_2E is set or that has state bit 4 or 22;
 -1 for the others
-
-NON_MATCHING: exact with a prototype s32 func_800996D8( UnkCtx_80071C48 *, UnkUnit_80071C48 * )
-in 858BC.h
 ================
 */
 s32 func_8006F330( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
@@ -1264,7 +1252,6 @@ s32 func_8006F330( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     }
     return -1;
 }
-#endif
 
 /*
 ================
@@ -1290,17 +1277,12 @@ void func_8006F3B4( UnkUnit_80071C48 *unit )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006F464);
-#ifdef NON_MATCHING
 /*
 ================
 func_8006F464
 
 Picks the unit's command by its state bits: none for 25, 8 or 3; a reset command for 4 (and
 flag 0x2 three times in four) and 2; else func_80098264 (858BC) picks it
-
-NON_MATCHING: exact with a prototype void func_80098264( UnkCtx_80071C48 *, UnkUnit_80071C48 * )
-in 858BC.h
 ================
 */
 void func_8006F464( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
@@ -1320,7 +1302,6 @@ void func_8006F464( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
         func_80098264( ctx, unit );
     }
 }
-#endif
 
 /*
 ================
@@ -1594,20 +1575,12 @@ s32 func_8006FF60( UnkCtx_80071C48 *ctx, s32 group, s32 slot, s32 arg3 )
     return ctx->unk_64[group].unk_1C[slot].unk_104 + arg3;
 }
 
-INCLUDE_RODATA("asm/main/nonmatchings/5BA18", D_8001E754);
-
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006FFB4);
-#ifdef NON_MATCHING
 /*
 ================
 func_8006FFB4
 
 1 with a chance of 16, 8, 4, 2 or 1 in 16, by the first byte of command id's D_80016460 record
 (func_8009E06C)
-
-NON_MATCHING: exact with a prototype s32 func_8009E06C( s32 id ) in 8CCB8.h (it returns the byte
-as an int: 712B4's caller does not mask it); without the INCLUDE_RODATA above, which GCC emits
-itself for chance
 ================
 */
 s32 func_8006FFB4( s32 id )
@@ -1616,7 +1589,6 @@ s32 func_8006FFB4( s32 id )
 
     return func_8006C054( 16, chance[func_8009E06C( id )] );
 }
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8007001C);
 
@@ -2064,21 +2036,15 @@ void func_800711E0( unkPanel_t *panel, u_long *ot )
 }
 #endif
 
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_800716BC);
-#ifdef NON_MATCHING
 /*
 ================
 func_800716BC
-
-NON_MATCHING: exact with a prototype s32 func_8004600C( s32, s32 ) in 33EE8.h (see
-func_8006D714); func_800711E0 uses the result
 ================
 */
 s32 func_800716BC( s32 a, s32 b )
 {
     return func_8004600C( a, b );
 }
-#endif
 
 /*
 ================

@@ -34,6 +34,8 @@ void func_80045DC8( void );
 void func_80045E74( void );
 s32  func_80045F84( s32 arg0 );
 s32  func_80045FEC( unkCharacter_t *ch );       // text colour flags for ch
+s32  func_8004600C( s32 value, s32 max );       // text colour of value out of max: 6 at 0, 5 at
+                                                // max, 2 at or below a tenth, else D_800D2558
 s32  func_80046058( s32 id );       // slot of id in D_80133DD8.unk_174, or a free one
 s32  func_800460CC( s32 arg0 );
 s32  func_800461DC( UnkStruct_800A8950 *rec, s32 i, s32 id );

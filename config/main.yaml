@@ -459,7 +459,7 @@ segments:
       - [0xC1C60, .sdata, 7762C]
       - [0xC1C7C, sdata, 7EDCC]
       - [0xC1C80, .sdata, 827E4]
-      - [0xC1CA0, sdata, 858BC]
+      - [0xC1CA0, .sdata, 858BC]
       - [0xC1CB0, sdata, 8B14C]
       - [0xC1CB8, sdata, 8CCB8]
       - [0xC1D10, .sdata, 966F8]

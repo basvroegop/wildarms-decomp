@@ -44,7 +44,8 @@ typedef struct {
     s16 unk_54;
     s16 unk_56;
     u8  unk_58;
-    u8  unk_59[0x13];
+    u8  unk_59[0x11];
+    u8  unk_6A[2];              /* copied to D_800DD450 (func_80097AC8, 858BC) */
     u8  unk_6C[8];              /* func_8006F3B4 takes the last slot i with unk_74[i] set and
                                    unk_6C[i] 0xFF (or i 7) as the command's unk_2 */
     u8  unk_74[8];
@@ -188,19 +189,25 @@ typedef struct {
     u16     unk_2;                  /* bits 0-3: the record kind, 0x8, 0xA or 0xE */
 } UnkTexHdr_8006C95C;
 
+// the last three words of a record: byte offsets of its vertices (func_800971C8, 858BC)
 typedef struct {
     POLY_FT3    unk_0[2];           /* kind 0x8 */
-    u8          unk_40[0xC];
+    u_long      unk_40[3];          /* not written by 858BC's func_8009706C */
 } UnkTexFT3_8006C95C;
 
 typedef struct {
     POLY_GT3    unk_0[2];           /* kind 0xA */
-    u8          unk_50[0xC];
+    u_long      unk_50[3];
 } UnkTexGT3_8006C95C;
 
 typedef struct {
+    POLY_F3     unk_0[2];           /* kind 0xC (858BC's func_80096FA4) */
+    u_long      unk_28[3];
+} UnkTexF3_8006C95C;
+
+typedef struct {
     POLY_G3     unk_0[2];           /* kind 0xE */
-    u8          unk_38[0xC];
+    u_long      unk_38[3];
 } UnkTexG3_8006C95C;
 
 // what func_8006C95C sets up at unk_5C of a D_800D2C3C record: cursors into the model data at
