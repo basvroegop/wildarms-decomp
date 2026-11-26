@@ -1,7 +1,12 @@
-// 281D4.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 281D4.c -- the actors of a map: set-up, placement, areas, collision, wandering; placeholder
+// unit name (R7; boundary evidence in reports/units.md)
 
 #include "common.h"
+#include <libapi.h>
+#include <rand.h>
 #include "main/main.h"
+
+s32 D_800D2D1C;                     /* .sbss common: this unit reaches it through $gp */
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_80038DF4);
 
@@ -9,89 +14,784 @@ INCLUDE_ASM("asm/main/nonmatchings/281D4", func_80039C84);
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_80039E78);
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_80039FEC);
+/*
+================
+func_80039FEC
 
+1 + the index of the first other actor (flag 0x2, none of mask in its unk_90, the same layer)
+whose extent overlaps body's moved by dx, dz; 0 if none.
+================
+*/
+s32 func_80039FEC( unkActorBody_t *body, s32 dx, s32 dz, s32 mask )
+{
+    UnkActor_8003ADE8 *actor;
+    s32 i;
+    s32 hit;
+    s32 x;
+    s32 z;
+    s32 distX;
+    s32 distZ;
+    s32 halfW;
+    s32 halfD;
+
+    actor = D_80120350;
+    i = 0;
+    hit = 0;
+    x = body->unk_4 + body->unk_18 + dx;
+    z = body->unk_8 + body->unk_1A + dz;
+    for ( ; i < D_800D2D1C; i++, actor++ ) {
+        if ( body != &actor->unk_3C && ( actor->unk_3C.unk_0 & 2 ) && !( actor->unk_90 & mask )
+             && body->unk_26 == actor->unk_3C.unk_26 ) {
+            distX = x - ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 );
+            if ( distX < 0 ) {
+                distX = ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 ) - x;
+            }
+            distZ = z - ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A );
+            if ( distZ < 0 ) {
+                distZ = ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A ) - z;
+            }
+            halfW = ( body->unk_1C + actor->unk_3C.unk_1C ) / 2;
+            halfD = ( body->unk_1E + actor->unk_3C.unk_1E ) / 2;
+            if ( distX < halfW && distZ < halfD ) {
+                hit = i + 1;
+                break;
+            }
+        }
+    }
+    return hit;
+}
+
+/*
+================
+func_8003A130
+
+1 + the index of the first actor from first on (flag 0x2 without 0x8, a definition with
+unk_B set, the same layer, not in state 4) whose extent touches body's; 0 if none.
+================
+*/
+#ifdef NON_MATCHING
+s32 func_8003A130( unkActorBody_t *body, s32 i )
+{
+    UnkActor_8003ADE8 *actor;
+    s32 hit;
+    s32 flags;
+    s32 x;
+    s32 z;
+    s32 distX;
+    s32 distZ;
+    s32 halfW;
+    s32 halfD;
+
+    actor = &D_80120350[i];
+    hit = 0;
+    x = body->unk_4 + body->unk_18;
+    z = body->unk_8 + body->unk_1A;
+    for ( ; i < D_800D2D1C; i++, actor++ ) {
+        if ( body != &actor->unk_3C && ( ( flags = actor->unk_3C.unk_0 ) & 2 ) && !( flags & 8 )
+             && actor->unk_4->unk_B != 0 && body->unk_26 == actor->unk_3C.unk_26
+             && actor->unk_8C != 4 ) {
+            distX = x - ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 );
+            if ( distX < 0 ) {
+                distX = ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 ) - x;
+            }
+            distZ = z - ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A );
+            if ( distZ < 0 ) {
+                distZ = ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A ) - z;
+            }
+            halfW = ( body->unk_1C + actor->unk_3C.unk_1C ) / 2;
+            halfD = ( body->unk_1E + actor->unk_3C.unk_1E ) / 2;
+            if ( distX <= halfW && distZ <= halfD ) {
+                hit = i + 1;
+                break;
+            }
+        }
+    }
+    return hit;
+}
+#else
+// Not matched (schedule): 7 words. Everything matches but the place of hit = 0, which retail
+// sets first and this source after the address of actor; all 24 orders of the four set-up
+// statements were compiled. The flags test reads unk_0 once through flags: written as two reads,
+// GCC folds the two bit tests into one ( & 0xA == 2 ), which retail does not.
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003A130);
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003A290);
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003A754);
+/*
+================
+func_8003A754
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003A7D8);
+func_8003A290 with the kind's record of file 0xCD (0x20 bytes each) and its definition.
+================
+*/
+s32 func_8003A754( UnkActor_8003ADE8 *actor, s32 x, s32 z, s32 kind )
+{
+    u8 *records;
+
+    records = func_80025208( 0xCD );
+    // interim: unk_3C is typed u8 * in game_state.h; it points at the actor definitions
+    return func_8003A290( actor, x, z, records + kind * 0x20,
+                          (UnkActorDef_800588A4 *)D_8012D108.unk_3C + kind );
+}
+
+/*
+================
+func_8003A7D8
+
+1 + the index of the first actor with flag 0x1000 whose definition has id, or 0.
+================
+*/
+s32 func_8003A7D8( s32 id )
+{
+    UnkActor_8003ADE8 *actor;
+    s32 i;
+    s32 found;
+
+    found = 0;
+    for ( i = 0, actor = D_80120350; i < D_800D2D1C; i++, actor++ ) {
+        if ( ( actor->unk_90 & 0x1000 ) && actor->unk_4->unk_6 == id ) {
+            found = i + 1;
+            break;
+        }
+    }
+    return found;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003A850);
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003A998);
+/*
+================
+func_8003A998
+
+Clears flag 0x2 of every actor with flag 0x1000 whose definition has id.
+================
+*/
+void func_8003A998( s32 id )
+{
+    UnkActor_8003ADE8 *actor;
+    s32 i;
+
+    actor = D_80120350;
+    for ( i = 0; i < D_800D2D1C; i++, actor++ ) {
+        if ( ( actor->unk_90 & 0x1000 ) && actor->unk_4->unk_6 == id ) {
+            actor->unk_3C.unk_0 &= ~2;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003AA14);
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003ADE8);
+/*
+================
+func_8003ADE8
+================
+*/
+UnkActor_8003ADE8 *func_8003ADE8( s32 id )
+{
+    return &D_80120350[id];
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003AE04);
+/*
+================
+func_8003AE04
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003AE7C);
+The last actor of kind with any of the flags in mask (any flags when mask is 0), or -1.
+================
+*/
+s32 func_8003AE04( s32 kind, s32 mask )
+{
+    s32 i;
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003AEB4);
+    for ( i = D_800D2D1C - 1; i >= 0; i-- ) {
+        if ( D_80120350[i].unk_4->unk_A == kind
+             && ( mask == 0 || ( D_80120350[i].unk_3C.unk_0 & mask ) ) ) {
+            break;
+        }
+    }
+    return i;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B068);
+/*
+================
+func_8003AE7C
+
+The first of the map's 320 actor definitions of kind (320 if none).
+================
+*/
+s32 func_8003AE7C( s32 kind )
+{
+    UnkActorDef_800588A4 *def;
+    s32 i;
+
+    // interim: unk_3C is typed u8 * in game_state.h; it points at the actor definitions
+    for ( i = 0, def = (UnkActorDef_800588A4 *)D_8012D108.unk_3C; i < 320; i++, def++ ) {
+        if ( def->unk_A == kind ) {
+            break;
+        }
+    }
+    return i;
+}
+
+/*
+================
+func_8003AEB4
+
+For every actor with flag 0x2: one on the area's tiles moves to the area's placed rectangle
+(flag 0x80000000 when mark is set); with mark, one already in the placed rectangle and with
+unk_90 flag 0x100 gets flag 0x40000000. The reverse of func_8003B1B0.
+================
+*/
+void func_8003AEB4( s32 area, s32 mark )
+{
+    UnkArea_8012D138 *rec;
+    UnkActor_8003ADE8 *actor;
+    s32 i;
+    s32 tileLeft;
+    s32 tileTop;
+    s32 tileRight;
+    s32 tileBottom;
+    s32 left;
+    s32 top;
+    s32 right;
+    s32 bottom;
+
+    i = 0;
+    // interim: unk_30 is typed u8 * in game_state.h; it points at the area records
+    rec = (UnkArea_8012D138 *)D_8012D108.unk_30 + area;
+    tileLeft = rec->unk_0 * 16;
+    tileTop = rec->unk_2 * 16;
+    tileRight = rec->unk_4 * 16 + 31;
+    tileBottom = rec->unk_6 * 16 + 31;
+    left = rec->unk_8 * 16;
+    top = rec->unk_A * 16;
+    right = left + ( rec->unk_4 - rec->unk_0 + 2 ) * 16 - 1;
+    bottom = top + ( rec->unk_6 - rec->unk_2 + 2 ) * 16 - 1;
+    for ( actor = D_80120350; i < D_800D2D1C; i++, actor++ ) {
+        if ( actor->unk_3C.unk_0 & 2 ) {
+            if ( actor->unk_3C.unk_4 >= tileLeft && actor->unk_3C.unk_4 < tileRight
+                 && actor->unk_3C.unk_8 >= tileTop && actor->unk_3C.unk_8 < tileBottom ) {
+                actor->unk_3C.unk_4 -= tileLeft - rec->unk_8 * 16;
+                actor->unk_3C.unk_8 -= tileTop - rec->unk_A * 16;
+                if ( mark ) {
+                    actor->unk_3C.unk_0 |= 0x80000000;
+                }
+            } else if ( actor->unk_3C.unk_4 >= left && actor->unk_3C.unk_4 < right
+                        && actor->unk_3C.unk_8 >= top && actor->unk_3C.unk_8 < bottom && mark
+                        && ( actor->unk_90 & 0x100 ) ) {
+                actor->unk_3C.unk_0 |= 0x40000000;
+            }
+        }
+    }
+}
+
+/*
+================
+func_8003B068
+
+Sets flag 0x80000000 when the actor stands in the area's placed rectangle.
+================
+*/
+void func_8003B068( UnkActor_8003ADE8 *actor, s32 area )
+{
+    UnkArea_8012D138 *rec;
+    s32 left;
+    s32 top;
+    s32 right;
+    s32 bottom;
+
+    // interim: unk_30 is typed u8 * in game_state.h; it points at the area records
+    rec = (UnkArea_8012D138 *)D_8012D108.unk_30 + area;
+    left = rec->unk_8 * 16;
+    top = rec->unk_A * 16;
+    right = left + ( rec->unk_4 - rec->unk_0 + 2 ) * 16 - 1;
+    bottom = top + ( rec->unk_6 - rec->unk_2 + 2 ) * 16 - 1;
+    if ( actor->unk_3C.unk_4 >= left && actor->unk_3C.unk_4 < right
+         && actor->unk_3C.unk_8 >= top && actor->unk_3C.unk_8 < bottom ) {
+        actor->unk_3C.unk_0 |= 0x80000000;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B11C);
 
+/*
+================
+func_8003B1B0
+
+Moves the actors with flag 0x20000000 from the area's placed rectangle to its tiles, and clears
+the flag.
+================
+*/
+#ifdef NON_MATCHING
+void func_8003B1B0( s32 area )
+{
+    UnkArea_8012D138 *rec;
+    UnkActor_8003ADE8 *actor;
+    s32 x;
+    s32 z;
+    s32 i;
+
+    // interim: unk_30 is typed u8 * in game_state.h; it points at the area records
+    rec = (UnkArea_8012D138 *)D_8012D108.unk_30 + area;
+    x = rec->unk_0 * 16;
+    z = rec->unk_2 * 16;
+    for ( i = 0, actor = D_80120350; i < D_800D2D1C; i++, actor++ ) {
+        if ( actor->unk_3C.unk_0 & 0x20000000 ) {
+            actor->unk_3C.unk_4 += x - rec->unk_8 * 16;
+            actor->unk_3C.unk_0 &= ~0x20000000;
+            actor->unk_3C.unk_8 += z - rec->unk_A * 16;
+        }
+    }
+}
+#else
+// Not matched (register/schedule): call set, CFG and the hoisted rec->unk_0 * 16, rec->unk_2 * 16
+// match. Retail walks the actors with a pointer to unk_3C (flags, x, z at 0, 4, 8) and keeps rec
+// in $a2; GCC here picks unk_3C.unk_8 as the base. Tried: index and pointer loops, init orders,
+// a pointer to the body.
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B1B0);
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B270);
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B330);
+/*
+================
+func_8003B330
+================
+*/
+void func_8003B330( s32 id )
+{
+    UnkActor_8003ADE8 *actor;
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B3A0);
+    if ( id >= 0 ) {
+        actor = &D_80120350[id];
+        if ( !( actor->unk_90 & 0x80 ) ) {
+            actor->unk_3C.unk_20 = 12;
+        }
+        if ( actor->unk_3C.unk_22 >= 0 ) {
+            actor->unk_3C.unk_22 = actor->unk_3C.unk_20;
+        }
+        func_8003B270( actor );
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B418);
+/*
+================
+func_8003B3A0
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B528);
+Whether the actor's animation is over: on the last frame of a one-shot entry, or stopped.
+================
+*/
+s32 func_8003B3A0( s32 id )
+{
+    unkActorAnim_t *anim;
+    unkActorAnimEntry_t *entry;
+    s32 over;
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B5F0);
+    anim = &D_80120350[id].unk_C;
+    over = 0;
+    entry = &anim->unk_0[anim->unk_14];
+    if ( ( anim->unk_18 == 0 && anim->unk_1A + 1 >= entry->unk_0
+           && anim->unk_1C == 1 )
+         || anim->unk_18 == 0x8000 ) {
+        over = 1;
+    }
+    return over;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B770);
+/*
+================
+func_8003B418
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B7B4);
+Sets up an actor again and sets flags on it. id < 0 sets up a new one of kind -id after the
+last (the count becomes what func_8003A754 returns); otherwise the actor keeps its place and
+unk_3C.unk_24.
+================
+*/
+void func_8003B418( s32 id, s32 flags )
+{
+    UnkActor_8003ADE8 *actor;
+    s32 x;
+    s32 z;
+    s32 keep;
+
+    if ( id < 0 ) {
+        id = func_8003A754( &D_80120350[D_800D2D1C], 0, 0, func_8003AE7C( -id ) );
+        D_800D2D1C = id;
+    } else {
+        actor = &D_80120350[id];
+        x = actor->unk_3C.unk_4;
+        z = actor->unk_3C.unk_8;
+        keep = actor->unk_3C.unk_24;
+        if ( actor->unk_4->unk_A != 0 ) {
+            func_8003A754( actor, 0, 0, actor->unk_4->unk_A );
+        }
+        actor->unk_3C.unk_4 = x;
+        actor->unk_3C.unk_8 = z;
+        actor->unk_3C.unk_24 = keep;
+    }
+    D_80120350[id].unk_3C.unk_0 |= flags;
+}
+
+/*
+================
+func_8003B528
+
+Clears flags of the actor; clearing 0x2 also drops its 0x40000 / 0x80000 bits from D_80120280[1].
+================
+*/
+void func_8003B528( s32 id, s32 flags )
+{
+    if ( id >= 0 ) {
+        D_80120350[id].unk_3C.unk_0 &= ~flags;
+        if ( ( flags & 2 ) && ( D_80120350[id].unk_3C.unk_0 & 0xC0000 ) ) {
+            if ( D_80120350[id].unk_3C.unk_0 & 0x40000 ) {
+                D_80120280[1].unk_0 &= ~0x10000;
+            }
+            if ( D_80120350[id].unk_3C.unk_0 & 0x80000 ) {
+                D_80120280[1].unk_0 &= ~0x20000;
+            }
+            func_8002A488( &D_80120280[1] );
+        }
+    }
+}
+
+/*
+================
+func_8003B5F0
+
+Places an actor; -1 leaves a value as it is. dir is one of 8 (-2: none, -3: 4), layer also
+picks the D_80120280 record, and state is not set over state 4. A moved actor is tested
+against the current area (func_8003B068).
+================
+*/
+void func_8003B5F0( s32 id, s32 x, s32 z, s16 dir, s16 layer, s16 arg5, s16 state )
+{
+    UnkActor_8003ADE8 *actor;
+
+    if ( id >= 0 ) {
+        actor = &D_80120350[id];
+        if ( x != -1 ) {
+            actor->unk_3C.unk_4 = x;
+        }
+        if ( z != -1 ) {
+            actor->unk_3C.unk_8 = z;
+        }
+        actor->unk_3C.unk_C = 0;
+        if ( dir >= 0 ) {
+            actor->unk_3C.unk_20 = dir * 3;
+            if ( actor->unk_3C.unk_22 >= 0 ) {
+                actor->unk_3C.unk_22 = actor->unk_3C.unk_20;
+            }
+        }
+        if ( dir == -2 ) {
+            actor->unk_3C.unk_20 = actor->unk_3C.unk_22 = -1;
+        }
+        if ( dir == -3 ) {
+            actor->unk_3C.unk_20 = actor->unk_3C.unk_22 = 12;
+        }
+        if ( layer != -1 ) {
+            actor->unk_3C.unk_26 = layer;
+            actor->unk_0 = &D_80120280[layer / 2];
+        }
+        if ( arg5 != -1 ) {
+            actor->unk_3C.unk_24 = arg5;
+        }
+        if ( state != -1 && actor->unk_8C != 4 ) {
+            actor->unk_8C = state;
+        }
+        actor->unk_8E = 0;
+        if ( func_8004CF6C() >= 0 && ( x != -1 || z != -1 ) ) {
+            func_8003B068( actor, func_8004CF6C() );
+        }
+    }
+}
+
+/*
+================
+func_8003B770
+
+Starts a script on the actor.
+================
+*/
+void func_8003B770( s32 id, u8 *script )
+{
+    UnkActor_8003ADE8 *actor;
+
+    actor = &D_80120350[id];
+    actor->unk_70 = script;
+    actor->unk_6C = script;
+    actor->unk_3C.unk_0 |= 0x100;
+    actor->unk_74 = actor->unk_70[1];
+    actor->unk_8C = 2;
+}
+
+/*
+================
+func_8003B7B4
+
+Whether the actor (any actor when id < 0) has flags 0x2 and 0x100 both set.
+================
+*/
+s32 func_8003B7B4( s32 id )
+{
+    UnkActor_8003ADE8 *actor;
+    s32 i;
+
+    if ( id < 0 ) {
+        actor = D_80120350;
+        for ( i = 0; i < D_800D2D1C; i++, actor++ ) {
+            if ( ( actor->unk_3C.unk_0 & 0x102 ) == 0x102 ) {
+                break;
+            }
+        }
+        return i < D_800D2D1C;
+    }
+    return ( D_80120350[id].unk_3C.unk_0 & 0x102 ) == 0x102;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B83C);
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B8A0);
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B8DC);
+/*
+================
+func_8003B8DC
+================
+*/
+void func_8003B8DC( s32 id, s16 arg1, s16 arg2, s16 arg3, u16 arg4, u16 arg5 )
+{
+    UnkActor_8003ADE8 *actor;
+
+    actor = &D_80120350[id];
+    if ( arg1 == -1 ) {
+        actor->unk_3C.unk_0 |= 0x40;
+    } else {
+        actor->unk_3C.unk_0 &= ~0x40;
+    }
+    if ( arg2 != -1 ) {
+        actor->unk_7C = arg2;
+    }
+    if ( arg3 != -1 ) {
+        actor->unk_80 = arg3;
+    }
+    actor->unk_78 = arg4;
+    actor->unk_7A = arg5;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B964);
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003BADC);
+/*
+================
+func_8003BADC
+================
+*/
+void func_8003BADC( UnkActor_8003ADE8 *actor )
+{
+    actor->unk_8C = 8;
+    actor->unk_86 = 0x1000;
+    actor->unk_88 = 0x1000;
+    actor->unk_8E = 60;
+    actor->unk_84 = 0;
+    actor->unk_C.unk_20 = 0x80;
+    actor->unk_C.unk_1F = 0x80;
+    actor->unk_C.unk_1E = 0x80;
+    actor->unk_3C.unk_0 |= 0x90;
+    func_800641E0( 7 );
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003BB38);
+/*
+================
+func_8003BB38
+
+Turns the actor (func_80039E78) to its direction; one with unk_64 set and no flag 0x400 faces
+away from the player's direction (D_80133DD8.unk_410->unk_0, one of 24) instead.
+================
+*/
+void func_8003BB38( UnkActor_8003ADE8 *actor )
+{
+    if ( actor->unk_64 != 0 && !( actor->unk_90 & 0x400 ) ) {
+        if ( actor->unk_3C.unk_20 >= 0 && actor->unk_C.unk_14 >= 0 && !( actor->unk_90 & 1 ) ) {
+            if ( actor->unk_3C.unk_22 >= 0 ) {
+                actor->unk_3C.unk_22 = ( D_80133DD8.unk_410->unk_0 + 12 ) % 24;
+            }
+            func_80039E78( actor, 0 );
+        }
+    } else if ( actor->unk_3C.unk_20 >= 0 && actor->unk_C.unk_14 >= 0
+                && !( actor->unk_90 & 1 ) ) {
+        if ( !( actor->unk_90 & 0x400 ) && actor->unk_3C.unk_22 >= 0 ) {
+            actor->unk_3C.unk_22 = actor->unk_3C.unk_20;
+        }
+        func_80039E78( actor, 0 );
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003BC4C);
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003C320);
+/*
+================
+func_8003C320
+
+One of 8 directions (0..7) for the vector dx, dz.
+================
+*/
+s32 func_8003C320( s32 dx, s32 dz )
+{
+    s32 angle;
+    s32 dir;
+
+    angle = ratan2( dx, dz ) + 0x900;
+    dir = 4;
+    if ( angle >= 0x200 ) {
+        dir = 3;
+        if ( angle >= 0x400 ) {
+            dir = 2;
+            if ( angle >= 0x600 ) {
+                dir = 1;
+                if ( angle >= 0x800 ) {
+                    dir = 0;
+                    if ( angle >= 0xA00 ) {
+                        if ( angle < 0xC00 ) {
+                            dir = 7;
+                        } else {
+                            dir = 5;
+                            if ( angle < 0xE00 ) {
+                                dir = 6;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return dir;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003C3A4);
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003C6E0);
+/*
+================
+func_8003C6E0
+
+Wandering: after a random wait (0..31 frames) picks a random direction, or the one
+func_8003C320 gives from the player (D_80133DD8.unk_408) to the actor; func_80039C84 while flag 0x2
+is set.
+================
+*/
+void func_8003C6E0( UnkActor_8003ADE8 *actor )
+{
+    s32 r;
+
+    if ( actor->unk_64 == 0 ) {
+        if ( actor->unk_8E != 0 ) {
+            actor->unk_8E--;
+        } else {
+            r = rand();
+            actor->unk_8E = r & 0x1F;
+            actor->unk_3C.unk_10 = 0;
+            actor->unk_3C.unk_14 = 0;
+            if ( !( r & 0x300 ) ) {
+                actor->unk_3C.unk_20 = ( r >> 5 & 7 ) * 3;
+            } else {
+                actor->unk_3C.unk_20 = func_8003C320(
+                    actor->unk_3C.unk_4 - D_80133DD8.unk_408->unk_4,
+                    actor->unk_3C.unk_8 - D_80133DD8.unk_408->unk_8 ) * 3;
+            }
+            actor->unk_3C.unk_22 = actor->unk_3C.unk_20;
+            func_80039E78( actor, 8 );
+        }
+        if ( actor->unk_3C.unk_0 & 2 ) {
+            func_80039C84( actor );
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003C7CC);
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003CAD8);
 
-void func_8003CB64(void) {
+/*
+================
+func_8003CB64
+================
+*/
+void func_8003CB64( void )
+{
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003CB6C);
+/*
+================
+func_8003CB6C
+================
+*/
+void func_8003CB6C( UnkActor_8003ADE8 *actor, s32 time )
+{
+    if ( D_80133DD8.unk_410->unk_60 == 0 ) {
+        actor->unk_90 |= 0x40000000;
+        if ( time < 0 ) {
+            actor->unk_90 |= 0x20000000;
+        }
+        actor->unk_8E = time;
+        actor->unk_3C.unk_20 = D_80133DD8.unk_410->unk_0;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003CBCC);
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003CFCC);
+/*
+================
+func_8003CFCC
+
+Sets up again (func_8003A754) every actor with flag 0x8000, from where it started.
+================
+*/
+void func_8003CFCC( void )
+{
+    UnkActor_8003ADE8 *actor;
+    s32 i;
+
+    for ( actor = D_80120350, i = 0; i < D_800D2D1C; i++, actor++ ) {
+        if ( actor->unk_90 & 0x8000 ) {
+            func_8003A754( actor, actor->unk_8->unk_0, actor->unk_8->unk_2, actor->unk_8->unk_4 );
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003D060);
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003DCF4);
+/*
+================
+func_8003DCF4
+
+Runs func_8003D060 on the scratchpad stack, unless D_800D2C50 has any of 0x60000504; returns
+arg0.
+================
+*/
+s32 func_8003DCF4( s32 arg0 )
+{
+    if ( !( D_800D2C50 & 0x60000504 ) ) {
+        PushMatrix();
+        D_800D2F04 = SetSp( 0x1F8003C0 );
+        func_8003D060();
+        SetSp( D_800D2F04 );
+        PopMatrix();
+    }
+    return arg0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003DD70);
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003E2AC);
+/*
+================
+func_8003E2AC
+
+Runs func_8003DD70 on the scratchpad stack, unless D_800D2C50 has any of 0x40000100.
+================
+*/
+void func_8003E2AC( s32 arg0, s32 arg1 )
+{
+    if ( !( D_800D2C50 & 0x40000100 ) ) {
+        D_800D2F04 = SetSp( 0x1F8003C0 );
+        func_8003DD70( arg0, arg1 );
+        SetSp( D_800D2F04 );
+    }
+}
