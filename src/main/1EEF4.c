@@ -12,10 +12,49 @@ s16 D_800D25F8 = 0;
 s16 D_800D25FA = 0;
 s16 D_800D25FC = 0;
 
-s16 D_800D2D0C;                     /* .sbss common: this unit reaches it through $gp */
+s32 D_800D2D08;                     /* .sbss commons: this unit reaches them through $gp */
+s16 D_800D2D0C;
+s16 D_800D2D16;
+u8  D_800D2D44;
+s32 D_800D2FA0;
+unk800D2D38_t *D_800D2D38;
+u16 D_800D2D4E;
 s16 D_800D2E68;                     /* .sbss common: this unit reaches it through $gp */
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_8002FB14);
+/*
+================
+func_8002FB14
+
+Runs the map's exec (D_8012D108.unk_4C) with n: 0 resets (func_8002FAA8), n < 0 turns the
+records with id -n off, n > 0 runs it and sets up again the animations it flagged
+================
+*/
+void func_8002FB14( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    if ( D_8012D108.unk_4C != NULL ) {
+        if ( n == 0 ) {
+            func_8002FAA8();
+        } else if ( n < 0 ) {
+            for ( i = 0, rec = D_800D2D38; i < 32; i++, rec++ ) {
+                if ( rec->unk_4 == ABS( n ) ) {
+                    rec->unk_4 = -rec->unk_4;
+                }
+            }
+        } else {
+            Exec( D_8012D108.unk_4C, n, NULL );
+            for ( rec = D_800D2D38, i = 0; i < 32; i++, rec++ ) {
+                if ( rec->unk_0 != NULL && ( rec->unk_0->unk_16 & 0x1000 ) ) {
+                    rec->unk_0->unk_16 &= ~0x1000;
+                    func_8002B6B4( rec->unk_0, rec->unk_0->unk_10, rec->unk_0->unk_14,
+                                   rec->unk_0->unk_16 & 1, rec->unk_0->unk_16, 0 );
+                }
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_8002FC1C);
 
@@ -34,7 +73,18 @@ s32 func_8002FF34( void )
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_8002FF70);
+/*
+================
+func_8002FF70
+
+Puts the party leader on layer and the player on that layer pair's record
+================
+*/
+void func_8002FF70( s16 layer )
+{
+    D_80133DD8.unk_408->unk_0.unk_26 = layer;
+    D_80133DD8.unk_410->unk_24 = &D_80120280[layer / 2];
+}
 
 /*
 ================
@@ -117,7 +167,16 @@ void func_800309A0( s32 n )
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80030A14);
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80030ED8);
+/*
+================
+func_80030ED8
+================
+*/
+s32 func_80030ED8( void )
+{
+    return ( D_80133DD8.unk_408->unk_0.unk_0 & 0x81 ) == 1
+           && D_80133DD8.unk_410->unk_7C.half.unk_0 == 0;
+}
 
 /*
 ================
@@ -190,11 +249,77 @@ s32 func_80030FE0( void )
     return bits;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80031010);
+/*
+================
+func_80031010
+
+Steps the party leader's script (D_8012F9F8): each step is two bytes, a direction and its
+frames; 0xFD flips the leader's flag 0x4, 0xF0 sets the player's unk_7E, 0xFE loops and 0xFF
+ends it. Returns the step's low nibble
+================
+*/
+s32 func_80031010( unkGame_t *game )
+{
+    unk8012F9F8_t   *rec;
+    unk80133EBC_t   *pos;
+    s32             c;
+    u8              step;
+
+    rec = game->unk_40C;
+    pos = game->unk_408;
+    c = *rec->unk_4;
+    if ( rec->unk_8 == 0 || --rec->unk_8 == 0 ) {
+        rec->unk_4 += 2;
+        while ( *rec->unk_4 == 0xFD ) {
+            pos->unk_0.unk_0 ^= 0x4;
+            rec->unk_4++;
+        }
+        if ( *rec->unk_4 == 0xF0 ) {
+            game->unk_410->unk_7C.half.unk_2 = rec->unk_4[1];
+            rec->unk_4 += 2;
+        }
+        if ( *rec->unk_4 == 0xFE ) {
+            rec->unk_4 = rec->unk_0;
+        }
+        if ( *rec->unk_4 == 0xFF ) {
+            if ( pos->unk_0.unk_22 >= 0 ) {
+                pos->unk_0.unk_20 = game->unk_410->unk_0 = pos->unk_0.unk_22;
+            }
+            pos->unk_0.unk_0 |= 0x4;
+        } else {
+            rec->unk_8 = rec->unk_4[1];
+            step = *rec->unk_4;
+            c = step & 0xF;
+            pos->unk_0.unk_22 = ( step & 0x80 ) ? ( ( step >> 4 ) & 7 ) * 3 : -1;
+        }
+    }
+    return c;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80031188);
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_8003126C);
+/*
+================
+func_8003126C
+
+1 while the player is busy
+================
+*/
+s32 func_8003126C( void )
+{
+    unk801341E8_t   *pl;
+    s32             busy;
+
+    pl = D_80133DD8.unk_410;
+    busy = 0;
+    if ( pl->unk_58 == 1 || pl->unk_74.unk_0 != 0 || ( D_80133DD8.unk_408->unk_0.unk_0 & 0x80 )
+         || pl->unk_E0 != 0 || pl->unk_E8 != 0 || pl->unk_7C.half.unk_0 != 0
+         || ( pl->unk_62 != 0 && pl->unk_62 != 3 ) || pl->unk_F2 != 0 || pl->unk_F4 == 1
+         || pl->unk_F4 == 3 ) {
+        busy = 1;
+    }
+    return busy;
+}
 
 
 /*
@@ -221,6 +346,59 @@ void func_80031338( void )
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800313FC);
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80031E64);
+#ifdef NON_MATCHING
+// NON_MATCHING: control flow. Retail picks the turn with three tests of |d| (== 12, > 12,
+// < 12) and keeps two copies of the step down (0 -> 23, else store dir - 1, then that % 24);
+// the step up is one store of (s16)( dir + 1 ) % 24. The spellings tried (gotos, ++dir/--dir
+// on an s16 local, duplicated arms) leave 76..84 of 117 words different. Open
+/*
+================
+func_80031E64
+
+One step of func_800374A0's chain: turns the party leader one step a frame (every other or
+fourth frame while slowed) toward the player's direction, the short way round
+================
+*/
+s32 func_80031E64( unkGame_t *game, s32 v, s32 *p )
+{
+    unk801341E8_t   *pl;
+    unk80133EBC_t   *pos;
+    s32             turn;
+    s32             d;
+
+    pl = game->unk_410;
+    if ( pl->unk_74.unk_0 != 0 || pl->unk_E0 != 0 ) {
+        return v;
+    }
+    pos = game->unk_408;
+    turn = 0;
+    if ( pl->unk_0 != pos->unk_0.unk_20 ) {
+        if ( D_800D2D9C[2] != 0 && pl->unk_12 != 0 ) {
+            turn = ( ++D_800D2FA0 & 3 ) == 0;
+        } else if ( pl->unk_58 == 0 || !( ++D_800D2FA0 & 1 ) ) {
+            turn = 1;
+        }
+    }
+    if ( turn ) {
+        d = pl->unk_0 - pos->unk_0.unk_20;
+        if ( ABS( d ) == 12 || ( ABS( d ) > 12 ? d <= 0 : d > 0 ) ) {
+            pos->unk_0.unk_20++;
+            pos->unk_0.unk_20 %= 24;
+        } else if ( pos->unk_0.unk_20 == 0 ) {
+            pos->unk_0.unk_20 = 23;
+        } else {
+            pos->unk_0.unk_20--;
+            pos->unk_0.unk_20 %= 24;
+        }
+    }
+    if ( pos->unk_0.unk_20 != pl->unk_2 ) {
+        pos->unk_0.unk_10 = 0;
+        pos->unk_0.unk_14 = 0;
+        pl->unk_2 = pos->unk_0.unk_20;
+    }
+    return v;
+}
+#endif
 
 /*
 ================
@@ -277,49 +455,598 @@ void func_80032964( void )
 {
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_8003296C);
+/*
+================
+func_8003296C
+================
+*/
+void func_8003296C( unkGame_t *game )
+{
+    unk801341E8_t *pl;
+
+    pl = game->unk_410;
+    if ( pl->unk_58 != 0 ) {
+        func_800641E0( 0x2000C );
+        pl->unk_58 = 0;
+        pl->unk_5A = 0;
+        pl->unk_5C = 0;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800329B8);
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_8003301C);
+/*
+================
+func_8003301C
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80033134);
+Takes amount from unk_4 of every party member (not below 1) and holds the player for time
+frames, with a flash
+================
+*/
+void func_8003301C( unkGame_t *game, s32 amount, s32 time )
+{
+    unk801341E8_t   *pl;
+    s32             i;
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80033300);
+    pl = game->unk_410;
+    func_800641C0( D_800D2618, D_800D2FD8 );
+    pl->unk_148 = time;
+    func_8002DC34( 0x60, 0, 0, 0, 0, 0, 1, -16 );
+    for ( i = 0; i < D_800D2E68; i++ ) {
+        if ( ( game->unk_14[game->unk_8.unk_0[i]].unk_4 -= amount ) <= 0 ) {
+            game->unk_14[game->unk_8.unk_0[i]].unk_4 = 1;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80033358);
+/*
+================
+func_80033134
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800333DC);
+Knocks the player back (n > 0) or down (n < 0, also func_8003301C): turns the player to face
+away from the party leader's direction and starts the knock (unk_74), with an optional screen shake
+================
+*/
+void func_80033134( unkGame_t *game, s32 shakeX, s32 shakeY, s32 n )
+{
+    unk801341E8_t       *pl;
+    unk801341E8Knock_t  *knock;
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80033518);
+    pl = game->unk_410;
+    knock = &pl->unk_74;
+    if ( knock->unk_0 != 0 ) {
+        return;
+    }
+    if ( pl->unk_148 != 0 && n < 0 ) {
+        return;
+    }
+    if ( pl->unk_14A != 0 && pl->unk_14C != 2 ) {
+        return;
+    }
+    if ( D_800D2D44 ) {
+        return;
+    }
+    func_8003296C( game );
+    if ( !D_800D2FB4 || pl->unk_12 == 0 ) {
+        game->unk_408->unk_0.unk_24 = D_800D2FB4 ? 0x80 : 0x100;
+        knock->unk_2 = pl->unk_0;
+        pl->unk_0 = ( game->unk_408->unk_0.unk_20 + 12 ) % 24;
+        knock->unk_4 = 32;
+        knock->unk_0 = n;
+        pl->unk_10 = 1;
+        if ( !D_800D2FB4 ) {
+            if ( shakeX ) {
+                D_80120240.unk_1C.half.unk_0 = 31;
+                D_80120240.unk_1C.half.unk_2 = 0;
+            }
+            if ( shakeY ) {
+                D_80120240.unk_20.half.unk_0 = 31;
+                D_80120240.unk_20.half.unk_2 = 0;
+            }
+        }
+        if ( knock->unk_0 < 0 ) {
+            func_8003301C( game, D_80011AB6, 90 );
+        } else {
+            func_800641C0( 6, D_800D2FD8 );
+        }
+    } else {
+        pl->unk_10 = 1;
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800335C4);
+/*
+================
+func_80033300
+================
+*/
+void func_80033300( unkGame_t *game )
+{
+    unk801341E8_t *pl;
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80033600);
+    pl = game->unk_410;
+    if ( pl->unk_74.unk_0 != 0 ) {
+        pl->unk_0 = pl->unk_74.unk_2;
+        pl->unk_74.unk_0 = 0;
+        pl->unk_10 = 1;
+        game->unk_408->unk_0.unk_C = D_800D2D9C[2];
+        D_800D2602 = 0;
+        game->unk_408->unk_0.unk_24 = D_800D2D4E;
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80033808);
+/*
+================
+func_80033358
+================
+*/
+s32 func_80033358( unkGame_t *game )
+{
+    if ( D_800D2C50 & 0x2 ) {
+        return game->unk_410->unk_58 != 0 && game->unk_410->unk_5A >= 2;
+    }
+    return game->unk_410->unk_58 != 0 && game->unk_410->unk_5A >= 2
+           && game->unk_410->unk_5C >= D_800D2D16;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800338AC);
+/*
+================
+func_800333DC
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800338E8);
+One step of func_800374A0's chain: while the knock (unk_74) runs, moves the party leader's unk_C
+by its speed (falling by 2 a frame) and ends with func_80033300
+================
+*/
+s32 func_800333DC( unkGame_t *game, s32 v, s32 *p )
+{
+    unk801341E8_t *pl;
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80033AF4);
+    pl = game->unk_410;
+    if ( pl->unk_74.unk_0 != 0 ) {
+        *p = -1;
+        if ( pl->unk_74.unk_0 > 0 ) {
+            if ( pl->unk_74.unk_0 == 1 ) {
+                game->unk_408->unk_0.unk_C -= pl->unk_74.unk_4;
+                if ( ( pl->unk_74.unk_4 -= 2 ) <= 0 ) {
+                    pl->unk_74.unk_4 = 0;
+                    pl->unk_74.unk_0++;
+                }
+                return v;
+            }
+        } else if ( pl->unk_74.unk_0 == -1 ) {
+            game->unk_408->unk_0.unk_C -= pl->unk_74.unk_4;
+            if ( ( pl->unk_74.unk_4 -= 2 ) <= 0 ) {
+                pl->unk_74.unk_4 = 0;
+                pl->unk_74.unk_0--;
+            }
+            return v;
+        }
+        game->unk_408->unk_0.unk_C += pl->unk_74.unk_4;
+        pl->unk_74.unk_4 += 2;
+        if ( game->unk_408->unk_0.unk_C >= D_800D2D9C[2] ) {
+            func_80033300( game );
+        }
+    }
+    return v;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80033BB0);
+/*
+================
+func_80033518
+================
+*/
+void func_80033518( unkGame_t *game, s32 arg1, s32 arg2, s32 n )
+{
+    unk801341E8_t *pl;
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80033BEC);
+    pl = game->unk_410;
+    if ( pl->unk_E0 == 0 && pl->unk_148 == 0 ) {
+        func_8003296C( game );
+        if ( !D_800D2FB4 ) {
+            func_800641E0( 7 );
+            game->unk_408->unk_0.unk_24 = 0x80;
+            pl->unk_E0 = 1;
+            pl->unk_E2 = n;
+            pl->unk_E4 = 32;
+            pl->unk_10 = 1;
+        } else {
+            pl->unk_10 = 1;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80033C94);
+/*
+================
+func_800335C4
+================
+*/
+void func_800335C4( unkGame_t *game )
+{
+    unk801341E8_t *pl;
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80033CD4);
+    pl = game->unk_410;
+    if ( pl->unk_E0 != 0 ) {
+        pl->unk_E0 = 0;
+        pl->unk_E2 = 0;
+        game->unk_408->unk_0.unk_C = D_800D2D9C[2];
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80033D0C);
+/*
+================
+func_80033600
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80033E4C);
+One step of func_800374A0's chain: the player's jump (unk_E0): 1 rises by unk_E4 (falling by
+2), 2 falls back to D_800D2D9C[2], 3 drops faster and lands with a sound, 4 waits unk_E2 frames
+before func_800335C4 ends it
+================
+*/
+s32 func_80033600( unkGame_t *game, s32 v, s32 *p )
+{
+    unk801341E8_t *pl;
+
+    pl = game->unk_410;
+    if ( pl->unk_E0 == 0 ) {
+        return v;
+    }
+    switch ( pl->unk_E0 ) {
+    case 1:
+        *p = -1;
+        game->unk_408->unk_0.unk_C -= pl->unk_E4;
+        if ( ( pl->unk_E4 -= 2 ) <= 0 ) {
+            pl->unk_E4 = 0;
+            pl->unk_E0++;
+        }
+        break;
+    case 2:
+        *p = -1;
+        game->unk_408->unk_0.unk_C += pl->unk_E4;
+        pl->unk_E4 += 2;
+        if ( game->unk_408->unk_0.unk_C >= D_800D2D9C[2] ) {
+            game->unk_408->unk_0.unk_8
+                += pl->unk_E2 - ( game->unk_408->unk_0.unk_C - D_800D2D9C[2] );
+            game->unk_408->unk_0.unk_C -= pl->unk_E2 * 32;
+            pl->unk_E0++;
+        }
+        break;
+    case 3:
+        *p = -1;
+        game->unk_408->unk_0.unk_C += pl->unk_E4;
+        pl->unk_E4 += 4;
+        if ( game->unk_408->unk_0.unk_C >= D_800D2D9C[2] ) {
+            func_800641E0( 0x16 );
+            pl->unk_E2 = 30;
+            game->unk_408->unk_0.unk_C = D_800D2D9C[2];
+            game->unk_410->unk_10 = 1;
+            pl->unk_E0++;
+        }
+        break;
+    case 4:
+        if ( --pl->unk_E2 == 0 ) {
+            func_800335C4( game );
+        }
+        break;
+    }
+    return v;
+}
+
+/*
+================
+func_80033808
+================
+*/
+void func_80033808( unkGame_t *game )
+{
+    unk801341E8_t *pl;
+
+    pl = game->unk_410;
+    if ( pl->unk_E8 == 0 && pl->unk_148 == 0 ) {
+        func_8003296C( game );
+        if ( !D_800D2FB4 ) {
+            game->unk_408->unk_0.unk_24 = 0xAA;
+            pl->unk_E8 = 1;
+            pl->unk_EA = 0;
+            pl->unk_EC = 32;
+            pl->unk_10 = 1;
+        } else {
+            pl->unk_10 = 1;
+        }
+        func_800641E0( 0x16 );
+    }
+}
+
+/*
+================
+func_800338AC
+================
+*/
+void func_800338AC( unkGame_t *game )
+{
+    unk801341E8_t *pl;
+
+    pl = game->unk_410;
+    if ( pl->unk_E8 != 0 ) {
+        pl->unk_E8 = 0;
+        pl->unk_EA = 0;
+        game->unk_408->unk_0.unk_C = D_800D2D9C[2];
+    }
+}
+
+/*
+================
+func_800338E8
+
+One step of func_800374A0's chain: the player's bounce (unk_E8): 1 rises by unk_EC (falling by
+2), 2 falls back to D_800D2D9C[2], 3 drops faster and on landing bounces again lower (unk_EA
+counts the bounces; the third ends it, func_800338AC), with sound 0x16
+================
+*/
+s32 func_800338E8( unkGame_t *game, s32 v, s32 *p )
+{
+    unk801341E8_t *pl;
+
+    pl = game->unk_410;
+    if ( pl->unk_E8 == 0 ) {
+        return v;
+    }
+    switch ( pl->unk_E8 ) {
+    case 1:
+        *p = -1;
+        game->unk_408->unk_0.unk_C -= pl->unk_EC;
+        if ( ( pl->unk_EC -= 2 ) <= 0 ) {
+            pl->unk_EC = 0;
+            pl->unk_E8++;
+        }
+        break;
+    case 2:
+        *p = -1;
+        game->unk_408->unk_0.unk_C += pl->unk_EC;
+        pl->unk_EC += 2;
+        if ( game->unk_408->unk_0.unk_C >= D_800D2D9C[2] ) {
+            game->unk_408->unk_0.unk_C -= pl->unk_EA * 32;
+            pl->unk_E8++;
+        }
+        break;
+    case 3:
+        *p = -1;
+        game->unk_408->unk_0.unk_C += pl->unk_EC;
+        pl->unk_EC += 4;
+        if ( game->unk_408->unk_0.unk_C >= D_800D2D9C[2] ) {
+            if ( ++pl->unk_EA >= 3 ) {
+                func_800338AC( game );
+            } else {
+                pl->unk_EC = 32 - pl->unk_EA * 4;
+                pl->unk_E8 = 1;
+                game->unk_408->unk_0.unk_24 -= 32;
+                if ( game->unk_408->unk_0.unk_24 < 0 ) {
+                    game->unk_408->unk_0.unk_24 = 0;
+                }
+            }
+            game->unk_410->unk_10 = 1;
+            func_800641E0( 0x16 );
+        }
+        break;
+    }
+    return v;
+}
+
+/*
+================
+func_80033AF4
+================
+*/
+void func_80033AF4( unkGame_t *game )
+{
+    if ( !( game->unk_408->unk_0.unk_0 & 0x80 ) ) {
+        func_800641E0( 7 );
+        game->unk_408->unk_0.unk_0 |= 0x80;
+        game->unk_410->unk_F2 = 0;
+        game->unk_410->unk_28.unk_16 &= ~0x4;
+        if ( game->unk_410->unk_14A != 0 ) {
+            game->unk_410->unk_14A = 0;
+            func_8004A9F8();
+            game->unk_408->unk_0.unk_0 |= 0x4;
+        }
+    }
+}
+
+/*
+================
+func_80033BB0
+================
+*/
+void func_80033BB0( unkGame_t *game )
+{
+    unk80133EBC_t   *pos;
+    unk8012F9F8_t   *rec;
+
+    pos = game->unk_408;
+    rec = game->unk_40C;
+    if ( pos->unk_0.unk_0 & 0x80 ) {
+        pos->unk_0.unk_0 &= ~0x80;
+        rec->unk_18 = 0;
+        rec->unk_1A = 0x1000;
+        rec->unk_1C = 0x1000;
+    }
+}
+
+/*
+================
+func_80033BEC
+
+One step of func_800374A0's chain: while the party leader has flag 0x80, shrinks D_8012F9F8's
+scale, turns the player by one step and moves the leader down every other VSync
+================
+*/
+s32 func_80033BEC( unkGame_t *game, s32 v, s32 *p )
+{
+    unk8012F9F8_t *rec;
+
+    rec = game->unk_40C;
+    if ( !( game->unk_408->unk_0.unk_0 & 0x80 ) ) {
+        return v;
+    }
+    rec->unk_1A -= 0x30;
+    rec->unk_1C -= 0x30;
+    game->unk_410->unk_0 = ( game->unk_410->unk_0 + 1 ) % 24;
+    game->unk_408->unk_0.unk_8 += D_801322B8.unk_0 & 1;
+    return v;
+}
+
+/*
+================
+func_80033C94
+================
+*/
+void func_80033C94( unkGame_t *game )
+{
+    unk801341E8_t *pl;
+
+    pl = game->unk_410;
+    if ( pl->unk_7C.half.unk_0 == 0 ) {
+        pl->unk_7C.half.unk_0 = 1;
+        D_800D2D08 = 60;
+        game->unk_408->unk_0.unk_C = D_800D2D9C[2] - 0x1700;
+    }
+}
+
+/*
+================
+func_80033CD4
+================
+*/
+void func_80033CD4( unkGame_t *game )
+{
+    unk801341E8_t *pl;
+
+    pl = game->unk_410;
+    if ( pl->unk_7C.half.unk_0 != 0 ) {
+        pl->unk_7C.half.unk_0 = 0;
+        game->unk_408->unk_0.unk_C = D_800D2D9C[2];
+    }
+}
+
+/*
+================
+func_80033D0C
+
+One step of func_800374A0's chain for the player's unk_7C: 1 raises the party leader's unk_C
+and turns the player until it reaches D_800D2D9C[2], then shakes the screen; later the
+countdown D_800D2D08 ends it (func_80033CD4)
+================
+*/
+s32 func_80033D0C( unkGame_t *game, s32 v, s32 *p )
+{
+    unk801341E8_t *pl;
+
+    pl = game->unk_410;
+    if ( pl->unk_7C.half.unk_0 != 0 ) {
+        if ( pl->unk_7C.half.unk_0 == 1 ) {
+            game->unk_408->unk_0.unk_C += 0x100;
+            if ( game->unk_408->unk_0.unk_C >= D_800D2D9C[2] ) {
+                func_800641E0( 8 );
+                game->unk_408->unk_0.unk_C = D_800D2D9C[2];
+                pl->unk_7C.half.unk_0 = 2;
+                game->unk_410->unk_10 = 1;
+                D_80120240.unk_20.half.unk_0 = 31;
+                D_80120240.unk_20.half.unk_2 = 0;
+            } else {
+                game->unk_410->unk_0 = ( game->unk_410->unk_0 + 1 ) % 24;
+            }
+        } else if ( --D_800D2D08 == 0 ) {
+            func_80033CD4( game );
+        }
+    }
+    return v;
+}
+
+/*
+================
+func_80033E4C
+
+Starts record i of the player's eight (unk_80): its kind by the pad bits of func_80026520
+(0x2000 random, 0x1000 by the party leader), when it starts and how it drifts
+================
+*/
+void func_80033E4C( unk801341E8Entry_t *e, s32 i )
+{
+    s32 pad;
+    s32 n;
+
+    pad = func_80026520();
+    if ( pad & 0x2000 ) {
+        e->unk_0 = rand() % 83 - 128;
+    } else if ( pad & 0x1000 ) {
+        switch ( D_80133DD8.unk_8.unk_0[0] ) {
+        case 0:
+            e->unk_0 = 0xD9;
+            break;
+        case 1:
+            e->unk_0 = 0xD8;
+            break;
+        case 2:
+            e->unk_0 = 0xD7;
+            break;
+        }
+    } else {
+        e->unk_0 = 0x7A;
+    }
+    e->unk_1 = 0;
+    e->unk_2 = ( pad & 0x3000 ) ? i * 12 : i * 16;
+    e->unk_4 = 0;
+    e->unk_6 = 32;
+    e->unk_8 = ( rand() & 7 ) - 3;
+    n = ( rand() & 0xF ) + 8;
+    e->unk_A = ( rand() & 1 ) ? n : -n;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80033FA0);
+#ifdef NON_MATCHING
+// NON_MATCHING: same calls and CFG; retail keeps &pl->unk_7C.half.unk_2 (not pl) in $s2 and forms
+// &pl->unk_80[i] from it (+ 2 + 12 * i). An entry pointer and the store in the switch tried.
+/*
+================
+func_80033FA0
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80034048);
+Sets the player's unk_7C.half.unk_2 to mode: 2 plays sound 0x32 unless character 1 leads the
+party, 3 starts the eight records of unk_80 (func_80033E4C)
+================
+*/
+void func_80033FA0( unkGame_t *game, s16 mode )
+{
+    unk801341E8_t   *pl;
+    s32             i;
+
+    pl = game->unk_410;
+    pl->unk_7C.half.unk_2 = mode;
+    switch ( mode ) {
+    case 2:
+        if ( D_80133DD8.unk_8.unk_0[0] != 1 ) {
+            func_800641E0( 0x32 );
+        }
+        break;
+    case 3:
+        for ( i = 0; i < 8; i++ ) {
+            func_80033E4C( &pl->unk_80[i], i );
+        }
+        break;
+    }
+}
+#endif
+
+/*
+================
+func_80034048
+================
+*/
+void func_80034048( unkGame_t *game )
+{
+    unk801341E8_t *pl;
+
+    pl = game->unk_410;
+    if ( pl->unk_7C.half.unk_2 != 0 ) {
+        pl->unk_7C.half.unk_2 = 0;
+    }
+}
 
 /*
 ================
@@ -333,9 +1060,59 @@ s32 func_8003406C( unkGame_t *game, s32 v, s32 *p )
     return v;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80034074);
+/*
+================
+func_80034074
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80034104);
+Sets D_8012F9F8's place (unless -1) and speed; flag 0x40 of the party leader is set while mode
+is -1
+================
+*/
+void func_80034074( unkGame_t *game, s16 mode, s16 x, s16 z, s16 vx, s16 vz )
+{
+    unk8012F9F8Move_t *move;
+
+    move = &game->unk_40C->unk_C;
+    if ( mode == -1 ) {
+        game->unk_408->unk_0.unk_0 |= 0x40;
+    } else {
+        game->unk_408->unk_0.unk_0 &= ~0x40;
+    }
+    if ( x != -1 ) {
+        move->unk_4 = x;
+    }
+    if ( z != -1 ) {
+        move->unk_8 = z;
+    }
+    move->unk_0 = vx;
+    move->unk_2 = vz;
+}
+
+/*
+================
+func_80034104
+
+One step of func_800374A0's chain: while the party leader has flag 0x40, moves D_8012F9F8's
+place by its speed times the frame step, not below 0
+================
+*/
+s32 func_80034104( unkGame_t *game, s32 v, s32 *p )
+{
+    unk8012F9F8_t *rec;
+
+    rec = game->unk_40C;
+    if ( game->unk_408->unk_0.unk_0 & 0x40 ) {
+        rec->unk_C.unk_4 += rec->unk_C.unk_0 * D_800D300C;
+        rec->unk_C.unk_8 += rec->unk_C.unk_2 * D_800D300C;
+        if ( rec->unk_C.unk_4 < 0 ) {
+            rec->unk_C.unk_4 = 0;
+        }
+        if ( rec->unk_C.unk_8 < 0 ) {
+            rec->unk_C.unk_8 = 0;
+        }
+    }
+    return v;
+}
 
 /*
 ================
@@ -451,15 +1228,132 @@ void func_800343C8( unkActorBody_t *body, unkActorAnim_t *anim )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80034530);
+/*
+================
+func_80034530
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80034584);
+func_80034214 on the party leader's body and the player's animation
+================
+*/
+void func_80034530( unkGame_t *game, s32 mode, s32 flag, u8 r, u8 g, u8 b )
+{
+    unk80133EBC_t *pos;
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800345AC);
+    pos = game->unk_408;
+    func_80034214( &pos->unk_0, &game->unk_410->unk_28, mode, flag, r, g, b );
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800345E4);
+/*
+================
+func_80034584
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800346DC);
+func_80034330 on the party leader's body and the player's animation
+================
+*/
+s32 func_80034584( unkGame_t *game )
+{
+    return func_80034330( &game->unk_408->unk_0, &game->unk_410->unk_28 );
+}
+
+/*
+================
+func_800345AC
+
+One step of func_800374A0's chain: func_800343C8 on the party leader's body and the player's
+animation
+================
+*/
+s32 func_800345AC( unkGame_t *game, s32 v, s32 *p )
+{
+    func_800343C8( &game->unk_408->unk_0, &game->unk_410->unk_28 );
+    return v;
+}
+
+/*
+================
+func_800345E4
+
+One step of func_800374A0's chain: on the player's unk_18 bits 16-17 (1..3) and while nothing
+else holds the player, func_8003301C by 10, 100 or 500 for 20 frames
+================
+*/
+s32 func_800345E4( unkGame_t *game, s32 v, s32 *p )
+{
+    unk801341E8_t   *pl;
+    s32             n;
+
+    pl = game->unk_410;
+    if ( pl->unk_148 == 0 ) {
+        if ( func_8002FF34() ) {
+            return v;
+        }
+        n = ( pl->unk_18 >> 16 ) & 3;
+        if ( n == 0 || pl->unk_74.unk_0 != 0 || ( game->unk_408->unk_0.unk_0 & 0x80 ) ) {
+            return v;
+        }
+        if ( pl->unk_14A == 0
+             || ( pl->unk_14C != 2 && ( pl->unk_14C != 6 || D_800D2F18 != 2 ) ) ) {
+            func_8003301C( game, D_80011AB0[n - 1], 20 );
+        }
+    }
+    return v;
+}
+
+/*
+================
+func_800346DC
+
+One step of func_800374A0's chain: the direction in the player's unk_18 bits 13-15 (1..4)
+pushes the screen offsets D_800D25FA/D_800D25FC by 4 and starts the sound D_800D260C; with no
+direction it stops the sound
+================
+*/
+s32 func_800346DC( unkGame_t *game, s32 v, s32 *p )
+{
+    unk801341E8_t   *pl;
+    s32             dir;
+
+    pl = game->unk_410;
+    if ( func_8002FF34() ) {
+        return v;
+    }
+    dir = ( pl->unk_18 >> 13 ) & 7;
+    if ( dir != 0 && pl->unk_74.unk_0 == 0 && ( pl->unk_E0 == 0 || pl->unk_E0 >= 4 )
+         && ( pl->unk_14A == 0 || pl->unk_14C != 2 ) ) {
+        switch ( dir ) {
+        case 1:
+            D_800D25FA = 0;
+            D_800D25FC = -4;
+            break;
+        case 2:
+            D_800D25FA = 4;
+            D_800D25FC = 0;
+            break;
+        case 3:
+            D_800D25FA = 0;
+            D_800D25FC = 4;
+            break;
+        case 4:
+            D_800D25FA = -4;
+            D_800D25FC = 0;
+            break;
+        }
+        *p = 0;
+        if ( !( D_801322B8.unk_0 & 3 ) ) {
+            pl->unk_10 = 1;
+        }
+        if ( D_800D2610 == 0 && D_800D260C != 0 ) {
+            func_800641E0( D_800D260C );
+            D_800D2610 = 1;
+        }
+    } else if ( dir == 0 ) {
+        if ( D_800D2610 != 0 && D_800D260C != 0 ) {
+            func_800641E0( D_800D260C | 0x20000 );
+            D_800D2610 = 0;
+        }
+    }
+    return v;
+}
 
 /*
 ================
@@ -470,7 +1364,7 @@ void func_80034898( unkGame_t *game )
 {
     unk801341E8_t *pl;
 
-    func_8003296C();
+    func_8003296C( game );
     func_80033300( game );
     func_80033BB0( game );
     func_80033CD4( game );
@@ -482,21 +1376,216 @@ void func_80034898( unkGame_t *game )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80034914);
+/*
+================
+func_80034914
+================
+*/
+void func_80034914( unkGame_t *game )
+{
+    unk801341E8_t *pl;
+
+    pl = game->unk_410;
+    if ( pl->unk_12 == 0 && pl->unk_F2 == 0 ) {
+        pl->unk_F4 = 0;
+        pl->unk_F0 = 0;
+        func_80040018( 0 );
+        pl->unk_F2 = 1;
+        pl->unk_28.unk_21 = 1;
+        pl->unk_28.unk_22 = 0;
+        pl->unk_28.unk_24 = 2;
+        pl->unk_28.unk_16 |= 0x4;
+        func_8003296C( game );
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800349A4);
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80034DAC);
+/*
+================
+func_80034DAC
+================
+*/
+void func_80034DAC( unkGame_t *game )
+{
+    unk801341E8_t   *pl;
+    s32             i;
+
+    pl = game->unk_410;
+    if ( pl->unk_12 == 0 && pl->unk_F4 == 0 ) {
+        for ( i = 0; i < 24; i++ ) {
+            D_80104CC0[i] = 0;
+            D_80106460[i] = 0;
+        }
+        pl->unk_F4 = 1;
+        pl->unk_F0 = 1800;
+        pl->unk_28.unk_21 = 1;
+        pl->unk_28.unk_22 = 0;
+        pl->unk_28.unk_24 = 6;
+        pl->unk_28.unk_16 |= 0x4;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80034E3C);
+#ifdef NON_MATCHING
+// NON_MATCHING: only the first colour byte. Retail forms &D_800E112E in a register for its load
+// and store, and reaches D_800E112F/D_800E1130 by symbol (so do func_800349A4, func_80035238); a
+// CVECTOR at D_800E112E gives the same as three bytes
+/*
+================
+func_80034E3C
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800350A8);
+One step of func_800374A0's chain: while unk_F4 runs (and the player is free), 1 counts the
+anim's unk_22 up to 48 while the colour D_800E112E..D_800E1130 fades down, 2 waits unk_F0
+frames, 3 counts unk_22 back down and fades the colour up to 0x80, then ends
+================
+*/
+s32 func_80034E3C( unkGame_t *game, s32 v )
+{
+    if ( game->unk_410->unk_F4 == 0 ) {
+        return v;
+    }
+    if ( game->unk_410->unk_F8 != 0 || game->unk_410->unk_F2 != 0
+         || ( game->unk_408->unk_0.unk_0 & 0x80 ) ) {
+        return v;
+    }
+    func_80040018( 0x80 );
+    game->unk_410->unk_28.unk_16 |= 0x4;
+    switch ( game->unk_410->unk_F4 ) {
+    case 1:
+        if ( ++game->unk_410->unk_28.unk_22 >= 48 ) {
+            game->unk_410->unk_F4 = 2;
+        }
+        if ( D_800E112E >= 5 ) {
+            D_800E112E -= 2;
+        }
+        if ( D_800E112F >= 5 ) {
+            D_800E112F -= 2;
+        }
+        if ( D_800E1130 >= 5 ) {
+            D_800E1130 -= 2;
+        }
+        break;
+    case 2:
+        if ( !( D_800D2C50 & 0x2 ) && --game->unk_410->unk_F0 <= 0 ) {
+            game->unk_410->unk_F4 = 3;
+        }
+        break;
+    case 3:
+        if ( --game->unk_410->unk_28.unk_22 <= 0 ) {
+            game->unk_410->unk_F4 = 0;
+            game->unk_410->unk_28.unk_16 &= ~0x4;
+            func_80040018( 0 );
+        }
+        if ( D_800E112E < 0x80 ) {
+            D_800E112E += 2;
+        }
+        if ( D_800E112F < 0x80 ) {
+            D_800E112F += 2;
+        }
+        if ( D_800E1130 < 0x80 ) {
+            D_800E1130 += 2;
+        }
+        break;
+    }
+    return v;
+}
+#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80035120);
+/*
+================
+func_800350A8
+================
+*/
+void func_800350A8( unkGame_t *game, s32 n )
+{
+    if ( n > 0 ) {
+        if ( game->unk_410->unk_F6 == 0 ) {
+            game->unk_410->unk_F6 = n;
+        } else if ( game->unk_410->unk_F6 > 0 ) {
+            game->unk_410->unk_F6 = 2;
+            game->unk_410->unk_F0 = 1800;
+        }
+    } else {
+        if ( game->unk_410->unk_F6 == 0 ) {
+            game->unk_410->unk_F6 = n;
+        } else if ( game->unk_410->unk_F6 > 0 ) {
+            game->unk_410->unk_F6 = -2;
+        }
+    }
+}
+
+/*
+================
+func_80035120
+================
+*/
+void func_80035120( unkGame_t *game )
+{
+    if ( game->unk_410->unk_F6 < 0 ) {
+        game->unk_410->unk_F6 = 2;
+        game->unk_410->unk_F0 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80035150);
+#ifdef NON_MATCHING
+// NON_MATCHING: the test. Retail tests 0, then -1, then < 0, then 1; this switch gives 0, -1, 1.
+// Byte-exact but not credible: if ( f != 0 && ( f == -1 || ( f >= 0 && f == 1 ) ) ) with f
+// re-read for the store; perhaps a macro around the test
+/*
+================
+func_80035150
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800351B0);
+One step of func_800374A0's chain: a pending unk_F6 of 1 or -1 (func_800350A8) becomes 2 or -2,
+for 1800 frames, and sets unk_10 to 0x40
+================
+*/
+s32 func_80035150( unkGame_t *game, s32 v )
+{
+    unk801341E8_t   *pl;
+    s32             n;
+
+    pl = game->unk_410;
+    n = pl->unk_F6;
+    if ( n == 0 ) {
+        return v;
+    }
+    switch ( n ) {
+    case -1:
+    case 1:
+        pl->unk_F6 = n * 2;
+        game->unk_410->unk_F0 = 1800;
+        game->unk_410->unk_10 = 0x40;
+        break;
+    }
+    return v;
+}
+#endif
+
+/*
+================
+func_800351B0
+================
+*/
+void func_800351B0( unkGame_t *game, s32 n )
+{
+    unk801341E8_t   *pl;
+    s32             i;
+
+    pl = game->unk_410;
+    if ( pl->unk_12 == 0 && pl->unk_F8 == 0 ) {
+        for ( i = 0; i < 24; i++ ) {
+            D_80104CC0[i] = 0;
+            D_80106460[i] = 0;
+        }
+        pl->unk_F8 = n + 1;
+        pl->unk_28.unk_21 = -3;
+        pl->unk_28.unk_22 = 0;
+        pl->unk_28.unk_24 = 6;
+        pl->unk_28.unk_16 |= 0x204;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80035238);
 
@@ -554,8 +1643,8 @@ void func_800365D8( unkGame_t *game, s32 *dx, s32 *dz )
         } else if ( nx + D_800D3064 > D_800D2E88[2] ) {
             mx = 0;
             x = D_800D2E88[2] - D_800D3064;
-        } else if ( D_8012D108.unk_1C != 0 || ( game->unk_410->unk_4E < 0 && mx < 0 )
-                    || ( game->unk_410->unk_4E > 0 && mx > 0 ) ) {
+        } else if ( D_8012D108.unk_1C != 0 || ( game->unk_410->unk_28.unk_26 < 0 && mx < 0 )
+                    || ( game->unk_410->unk_28.unk_26 > 0 && mx > 0 ) ) {
             x = nx;
         } else {
             mx = 0;
@@ -568,8 +1657,8 @@ void func_800365D8( unkGame_t *game, s32 *dx, s32 *dz )
             z = D_800D2E88[3] - D_800D3066;
         } else if ( D_8012D108.unk_1C != 0 ) {
             z = nz;
-        } else if ( ( game->unk_410->unk_50 < 16 && mz < 0 )
-                    || ( game->unk_410->unk_50 > 16 && mz > 0 ) ) {
+        } else if ( ( game->unk_410->unk_28.unk_28 < 16 && mz < 0 )
+                    || ( game->unk_410->unk_28.unk_28 > 16 && mz > 0 ) ) {
             z = nz;
         } else {
             mz = 0;
@@ -578,20 +1667,21 @@ void func_800365D8( unkGame_t *game, s32 *dx, s32 *dz )
         x = nx;
         z = nz;
     } else {
-        if ( ( game->unk_410->unk_4E < 0 && *dx < 0 ) || ( game->unk_410->unk_4E > 0 && *dx > 0 ) ) {
+        if ( ( game->unk_410->unk_28.unk_26 < 0 && *dx < 0 )
+             || ( game->unk_410->unk_28.unk_26 > 0 && *dx > 0 ) ) {
             x = nx;
         } else {
             mx = 0;
         }
         if ( D_800D2FB4 & 0x80 ) {
-            if ( ( game->unk_410->unk_50 < 48 && mz < 0 )
-                 || ( game->unk_410->unk_50 > 48 && mz > 0 ) ) {
+            if ( ( game->unk_410->unk_28.unk_28 < 48 && mz < 0 )
+                 || ( game->unk_410->unk_28.unk_28 > 48 && mz > 0 ) ) {
                 z = nz;
             } else {
                 mz = 0;
             }
-        } else if ( ( game->unk_410->unk_50 < 16 && mz < 0 )
-                    || ( game->unk_410->unk_50 > 16 && mz > 0 ) ) {
+        } else if ( ( game->unk_410->unk_28.unk_28 < 16 && mz < 0 )
+                    || ( game->unk_410->unk_28.unk_28 > 16 && mz > 0 ) ) {
             z = nz;
         } else {
             mz = 0;

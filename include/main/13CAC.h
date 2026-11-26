@@ -25,12 +25,15 @@ typedef struct {
 /* 0x14-byte records at D_8012D288; 4F968's page 5 moves the x/y of entries 1 and 2 through
    D_8012D288[unk_24 - 1] (placeholder names, R7) */
 typedef struct {
-    u8  unk_0[0x4];
+    s16 unk_0;                      // 0x2E, 0x19 (func_8002775C); the tile the window centres
+    s16 unk_2;                      // 0x17, 0x2B; on (func_8003AA14)
     s16 unk_4;                      // width in 16-pixel units (func_80022BB8)
     s16 unk_6;                      // height in 16-pixel units
     s16 unk_8;                      // x, 0..223 on page 5
     s16 unk_A;                      // y, 8..167 on page 5
-    u8  unk_C[0x8];
+    s16 unk_C;                      // the view's offset into it (func_8003DD70)
+    s16 unk_E;
+    u8  unk_10[0x4];
 } unk8012D288_t;
 
 /* The screen fade at D_8012D0B0 (func_8002DB64, func_8002DC34; used by 10770, 1EEF4, 33EE8;
@@ -55,34 +58,6 @@ typedef struct {
     s32 unk_0[4];
     u8  unk_10[1];
 } unkRes4_t;
-
-/* one entry of an actor's animation table (placeholder names, R7) */
-typedef struct {
-    u16     unk_0;                  // frames
-    u8      unk_2[0x2];
-} unkActorAnimEntry_t;
-
-/* The animation record func_8002B6B4 sets up from a resource of four sections; 281D4's actors
-   hold one at +0xC (placeholder names, R7) */
-typedef struct {
-    unkActorAnimEntry_t *unk_0;     // section 0: the animation table
-    u8      *unk_4;                 // sections 1..3
-    u8      *unk_8;
-    u8      *unk_C;
-    s16     unk_10;                 // the resource id
-    s16     unk_12;                 // the base entry (func_8003B270: id % 100)
-    s16     unk_14;                 // the entry of unk_0 playing
-    u16     unk_16;                 // flags: bit 0 the direction (func_80039E78), 0x1000 (1EEF4
-                                    // clears it), 0x2000 set up
-    u16     unk_18;                 // 0x8000: stopped
-    s16     unk_1A;                 // the frame
-    u8      unk_1C;
-    u8      unk_1D;
-    u8      unk_1E;                 // colour r, g, b (0x80 by default, func_8003BADC)
-    u8      unk_1F;
-    u8      unk_20;
-    u8      unk_21[0xF];
-} unkActorAnim_t;
 
 /* The two records at D_8012D750 (placeholder names, R7) */
 typedef struct {
@@ -185,6 +160,7 @@ extern unk8012D0B0_t    D_8012D0B0;
 extern unk80120280_t    D_80120280[2];      // the .bss of the records is not split yet
 extern DR_AREA          D_80120268[2];      // the draw areas of func_8002E9D8, per frame buffer
 extern unk8012D288_t    D_8012D288[];
+extern unk80104748_t    D_80104748[2];      // per D_80120280 record
 extern unk8012D750_t    D_8012D750[2];
 extern unk8012FA58_t    D_8012FA58[8];
 extern unkTileAnim_t    *D_80104648[64];    // per D_800F7EE8 entry: the animation
@@ -192,8 +168,6 @@ extern s16              D_80104A88[64];     // per D_800F7EE8 entry: frames left
 extern s16              D_80104B08[64];     // per D_800F7EE8 entry: the frame, -1 before the first
 
 // read only by this unit's C so far (owners open)
-extern s16              D_800D2D9C[2];      // set by 33EE8's func_8004BD4C; one object: func_80026674
-                                            // does not move the load of [1] above its store
 extern unk8012CD38_t    D_8012CD38;         // the view main hands to func_80021644 (10770)
 extern u16              *D_800D2EDC;        // .sbss common; 11D28 reaches it through $gp
 
@@ -201,6 +175,7 @@ extern u16              *D_800D2EDC;        // .sbss common; 11D28 reaches it th
 // 13CAC.c
 //
 void func_800248CC( void );
+void func_80024C40( s32 flag );    // flag: 0x40000000 or 0x20000000 (a D_800D2C50 bit)
 void func_80025130( s32 arg0, s32 arg1, s32 arg2 );
 void *func_80025208( s32 id );
 void *func_80025440( s32 id );
@@ -224,7 +199,10 @@ s32  func_80026A40( s32 x, s32 z, s16 *bounds );
 s32  func_80026B9C( s32 x, s32 z );
 void func_80026CBC( unk80120280_t *rec, s32 layer, s32 i );
 void func_80026EF0( unk80120280_t *rec );
+void func_800272C4( void );
 void func_80027654( void );
+void func_8002775C( void );
+void func_80027A94( unk80120280_t *rec, s32 x, s32 y );
 void func_8002A488( unk80120280_t *rec );
 void func_8002A6F4( void );
 void func_8002AD28( u_long *ot, u_long *ots, s32 buf, s32 i );
@@ -233,6 +211,7 @@ void func_8002B670( void );
 void func_8002B6A4( unkActorAnim_t *rec );
 void func_8002B6B4( unkActorAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 arg5 );
 void func_8002B7AC( void );
+void func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view );
 void func_8002DAC4( void );
 void func_8002DB64( s32 mode );
 void func_8002DC34( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
@@ -259,5 +238,6 @@ void func_8002F844( s32 i );
 void func_8002F878( void );
 void func_8002F8F4( void );
 void func_8002F934( void );
+void func_8002FAA8( void );
 
 #endif /* MAIN_13CAC_H */

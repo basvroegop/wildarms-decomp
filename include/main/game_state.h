@@ -9,6 +9,7 @@
 #define MAIN_GAME_STATE_H
 
 #include "common.h"
+#include <kernel.h>
 
 // A GTE view: a rotation, translation and scale and the matrix built from them (placeholder
 // names, R7). Main's is D_8012CD38 (13CAC), which it hands to func_80021644 (10770); the battle
@@ -44,6 +45,21 @@ typedef struct {
     s32 unk_0;                      // set to 1 by func_80026674 and func_80026980
 } unk80120280Ref_t;
 
+/* one of the four 0x50-byte groups of a unk80104748_t (placeholder names, R7) */
+typedef struct {
+    POLY_F4         unk_0[2];       // per frame buffer (func_8002775C sets them up)
+    SVECTOR         unk_30[4];      // its corners: func_80027A94 sets their x and y
+} unk80104748Group_t;
+
+/* The two 400-byte records at D_80104748, one per D_80120280 record (its unk_34; func_8002775C;
+   placeholder names, R7) */
+typedef struct {
+    s16                 unk_0;      // 4, the groups
+    s16                 unk_2;      // 5
+    unk80104748Group_t  unk_4[4];
+    u8                  unk_144[0x4C];
+} unk80104748_t;
+
 typedef struct {
     u32             unk_0;          // flags; func_8002A488 sets 0xC000
     unk8012CD38_t   *unk_4;         // the view (func_80027654: D_8012CD38)
@@ -57,7 +73,8 @@ typedef struct {
     u16             *unk_20;        // the data of resource -7, after its two halfwords
     unkTile_t       *unk_24;        // the tiles of resource 202, after its two halfwords
     u32             *unk_28;        // resource 203: a word per tile and row (func_8002F130)
-    u8              unk_2C[0xC];
+    u8              unk_2C[0x8];
+    unk80104748_t   *unk_34;        // &D_80104748[the record's index] (func_8002775C)
     unk80120280Ref_t *unk_38;
     u8              unk_3C[0x4];
     s16             unk_40;         // x and y offset of the rectangle's second part
@@ -155,46 +172,178 @@ typedef struct {
     s32     unk_0[3];
 } unkParty_t;
 
-// target of D_80133DD8.unk_408 (472B0)
+/* one entry of an actor's animation table (placeholder names, R7) */
 typedef struct {
-    u32 unk_0;
-    s32 unk_4;
-    s32 unk_8;
-    u8  unk_C[0x1C];
-    s16 unk_28;
-} UnkStruct_801341E0;
-
-// target of D_80133DD8.unk_410 (placeholder names, R7); func_80058A08 and func_80058A98 test
-// unk_60 to unk_14A
-typedef struct {
-    s16     unk_0;
+    u16     unk_0;                  // frames
     u8      unk_2[0x2];
-    s32     unk_4;
+} unkActorAnimEntry_t;
+
+/* The animation record func_8002B6B4 (13CAC) sets up from a resource of four sections; 281D4's
+   actors hold one at +0xC, the player record D_80132308 at +0x28 (placeholder names, R7) */
+typedef struct {
+    unkActorAnimEntry_t *unk_0;     // section 0: the animation table
+    u8      *unk_4;                 // sections 1..3
+    u8      *unk_8;
+    u8      *unk_C;
+    s16     unk_10;                 // the resource id
+    s16     unk_12;                 // the base entry (func_8003B270: id % 100)
+    s16     unk_14;                 // the entry of unk_0 playing
+    u16     unk_16;                 // flags: bit 0 the direction (func_80039E78), 0x1000 (1EEF4
+                                    // clears it), 0x2000 set up
+    u16     unk_18;                 // 0x8000: stopped
+    s16     unk_1A;                 // the frame
+    u8      unk_1C;
+    u8      unk_1D;
+    u8      unk_1E;                 // colour r, g, b (0x80 by default, func_8003BADC)
+    u8      unk_1F;
+    u8      unk_20;
+    s8      unk_21;                 // 1, -3 (1EEF4's func_80034914..func_80035238); func_8002C0F8
+                                    // reads it signed
+    s16     unk_22;
+    s16     unk_24;
+    s16     unk_26;                 // x and y offsets of the draw area (func_8002E9D8;
+    s16     unk_28;                 // func_8004C454; func_800365D8)
+    s16     unk_2A;                 // copied with unk_26, unk_28 (func_8003DD70)
+    u8      unk_2C[0x4];
+} unkActorAnim_t;
+
+// an actor's body (281D4's actors at +0x3C, the character records at D_80133DD8.unk_E4 at +0;
+// placeholder names, R7): its place and extent. One record: the collision test func_80039FEC
+// takes it by address and compares it with each actor's, and func_80034214 / func_80034330
+// (1EEF4) take it with the animation
+typedef struct {
+    s32     unk_0;          // flags: 0x2, 0x40, 0x100 (0x102: func_8003B7B4), 0x20000000
+                            // (func_8003B1B0), 0x80000000 (func_8003B068); a character's 0x80
+                            // (472B0, 53710)
+    s32     unk_4;          // x, 16 per tile
+    s32     unk_8;          // z
+    s32     unk_C;
+    s32     unk_10;
+    s32     unk_14;
+    s16     unk_18;         // offsets of the extent's centre (func_80039FEC)
+    s16     unk_1A;
+    s16     unk_1C;         // width and depth
+    s16     unk_1E;
+    s16     unk_20;         // direction (func_8003C6E0)
+    s16     unk_22;
+    s16     unk_24;
+    s16     unk_26;         // layer: actors on other layers do not collide
+} unkActorBody_t;
+
+// The 0x30-byte records at D_80133DD8.unk_E4, by character id (placeholder names, R7): where the
+// character stands. unk_408 points at the party leader's (func_80030058, func_80030A14 form
+// &unk_E4[unk_8.unk_0[0]]), so the records and unk_408's target are one type; its first 0x28
+// bytes are read as an actor's body (the extent at unk_18..unk_1E, the layer at unk_26).
+// func_8003AA14 (281D4) places its actor there, func_80030568 (1EEF4) copies unk_4/unk_8 and
+// unk_20 / 3 to D_80134248..D_80134250, 33EE8 sets them
+typedef struct {
+    unkActorBody_t  unk_0;
+    s16             unk_28;         // 1 + the actor touched (func_8003205C), 0 for none
+    s16             unk_2A;
+    s32             unk_2C;
+} unk80133EBC_t;
+
+// the motion in D_8012F9F8 (placeholder names, R7). A struct: func_80034074 sets it through a
+// pointer to it
+typedef struct {
+    s16     unk_0;          // added to unk_4, unk_8 per frame, times D_800D300C (func_80034104)
+    s16     unk_2;
+    s32     unk_4;          // not below 0
     s32     unk_8;
-    u8      unk_C[0x6];
-    s16     unk_12;
-    u8      unk_14[0x10];
-    unk80120280_t *unk_24;  // the layer record of the map (func_80026EF0, func_8002F42C)
-    u8      unk_28[0x26];
-    s16     unk_4E;         // x and y offsets of the draw area (func_8002E9D8; func_8004C454)
-    s16     unk_50;
-    u8      unk_52[0xE];
-    s16     unk_60;
-    s16     unk_62;
-    u8      unk_64[0x10];
-    s16     unk_74;
-    u8      unk_76[0x6];
-    s32     unk_7C;
-    u8      unk_80[0x60];
-    s16     unk_E0;
-    u8      unk_E2[0x10];
-    s16     unk_F2;
-    s16     unk_F4;
-    s16     unk_F6;
-    u8      unk_F8[0x52];
-    s16     unk_14A;
-    s16     unk_14C;
-    s16     unk_14E;
+} unk8012F9F8Move_t;
+
+// target of D_80133DD8.unk_40C: the 0x20-byte record D_8012F9F8 (func_80030A14 points it there;
+// placeholder names, R7)
+typedef struct {
+    u8                  *unk_0;     // a byte script: its start (0xFE loops back to it)
+    u8                  *unk_4;     // the step func_80031010 is on
+    s16                 unk_8;      // frames left in the current step (func_80031010)
+    u8                  unk_A[0x2];
+    unk8012F9F8Move_t   unk_C;
+    s16                 unk_18;
+    s16                 unk_1A;     // 0x1000 = 1 (func_80030A14, func_80033BB0)
+    s16                 unk_1C;
+    u8                  unk_1E[0x2];
+} unk8012F9F8_t;
+
+// one of the eight 0xC-byte records at unk801341E8_t.unk_80 (stepped by 55710's func_80066BBC;
+// placeholder names, R7)
+typedef struct {
+    u8      unk_0;
+    u8      unk_1;
+    s16     unk_2;          // frames to wait, < 0 off
+    s16     unk_4;
+    s16     unk_6;          // frames left of unk_4's step
+    s16     unk_8;
+    s16     unk_A;
+} unk801341E8Entry_t;
+
+// the knock-back in unk801341E8_t.unk_74 (placeholder names, R7). A struct: func_80033134 reads
+// its unk_0 through a pointer to it
+typedef struct {
+    s16     unk_0;          // 1 or -1 while it starts, then 2 or -2 (func_800333DC)
+    s16     unk_2;          // the player's direction before it, restored by func_80033300
+    s32     unk_4;          // its speed, by 2 a frame
+} unk801341E8Knock_t;
+
+// unk801341E8_t.unk_7C (placeholder names, R7): two halfwords, also tested as one word for 0
+// (472B0, 53710); 1EEF4 reads and writes them as halfwords
+typedef union {
+    struct {
+        s16 unk_0;
+        s16 unk_2;          // func_80031010, func_80034048
+    }       half;
+    s32     word;           // both halves at once
+} unk801341E8Pair_t;
+
+// The 0x150-byte player record D_80132308, the target of D_80133DD8.unk_410 (func_80030058 points
+// it there; it ends at 55710's D_80132458; placeholder names, R7). func_80058A08 and
+// func_80058A98 test unk_60 to unk_14A
+typedef struct {
+    s16                 unk_0;      // direction, 0..23 (func_80033BEC)
+    s16                 unk_2;
+    s32                 unk_4;      // the step x and z of the frame (func_800659B0)
+    s32                 unk_8;
+    u8                  unk_C[0x4];
+    s16                 unk_10;
+    s16                 unk_12;
+    s32                 unk_14;
+    s32                 unk_18;
+    u8                  unk_1C[0x4];
+    s32                 unk_20;     // the tile it stands on (func_800374A0)
+    unk80120280_t       *unk_24;    // the layer record of the map (func_80026EF0, func_8002F42C)
+    unkActorAnim_t      unk_28;
+    s16                 unk_58;
+    s16                 unk_5A;
+    s16                 unk_5C;
+    s16                 unk_5E;
+    s16                 unk_60;
+    s16                 unk_62;
+    s16                 unk_64;
+    s16                 unk_66;
+    s32                 unk_68;
+    s32                 unk_6C;
+    s32                 unk_70;
+    unk801341E8Knock_t  unk_74;
+    unk801341E8Pair_t   unk_7C;
+    unk801341E8Entry_t  unk_80[8];
+    s16                 unk_E0;
+    s16                 unk_E2;
+    s32                 unk_E4;
+    s16                 unk_E8;
+    s16                 unk_EA;
+    s32                 unk_EC;
+    s16                 unk_F0;
+    s16                 unk_F2;
+    s16                 unk_F4;
+    s16                 unk_F6;
+    s16                 unk_F8;
+    u8                  unk_FA[0x2];
+    unk8012CD38_t       unk_FC;     // a copy of the layer's view (func_800387CC)
+    s16                 unk_148;
+    s16                 unk_14A;
+    s16                 unk_14C;
+    s16                 unk_14E;
 } unk801341E8_t;
 
 // 4-byte entries at D_80133DD8.unk_414, indexed by the arg2 of the 8B14C handlers (used by
@@ -203,22 +352,6 @@ typedef struct {
     u8  unk_0;
     u8  unk_1[0x3];
 } UnkEntry_801341EC;
-
-// the 0x30-byte records at D_80133DD8.unk_E4, by character id (placeholder names, R7): where the
-// character stands; func_8003AA14 (281D4) places its actor there, func_80030568 (1EEF4) copies
-// unk_4/unk_8 and unk_20 / 3 to D_80134248..D_80134250, 33EE8 sets them. That they start at +0xE4
-// is the layout's own evidence: three of them then end exactly at unk_174
-typedef struct {
-    u8      unk_0[0x4];
-    s32     unk_4;          // x
-    s32     unk_8;          // z
-    u8      unk_C[0x14];
-    s16     unk_20;
-    u8      unk_22[0x2];
-    s16     unk_24;
-    s16     unk_26;
-    u8      unk_28[0x8];
-} UnkStruct_80133EBC;
 
 // the three 0xC-byte records at D_80133DD8.unk_440 (= D_80134218; func_800349A4 and
 // func_8003A850 read them; placeholder names, R7)
@@ -246,24 +379,24 @@ typedef struct {
     unkParty_t          unk_8;          // the party (= D_80133DE0)
     unkCharacter_t      unk_14[3];      // per character id (= D_80133DEC)
     u8                  unk_B0[0x34];
-    UnkStruct_80133EBC  unk_E4[3];      // per character id (= D_80133EBC)
+    unk80133EBC_t       unk_E4[3];      // per character id (= D_80133EBC)
     u8                  unk_174[0x100]; // per entry id, indexes D_80012B18 (= D_80133F4C)
     u8                  unk_274[0x100]; // kept in step with unk_174 (= D_8013404C)
     unkList0_t          unk_374[8];     // character 0
     unkList1_t          unk_3A4[16];    // character 1
     u8                  unk_3C4[64];    // character 2; entry ids, 0xFF = empty
     s32                 unk_404;        // money? 97C70 pays and charges it, capped at 9999999
-    UnkStruct_801341E0  *unk_408;       // (= D_801341E0)
-    u8                  unk_40C[0x4];
+    unk80133EBC_t       *unk_408;       // the party leader's unk_E4 record (= D_801341E0)
+    unk8012F9F8_t       *unk_40C;       // D_8012F9F8 (= D_801341E4)
     unk801341E8_t       *unk_410;       // (= D_801341E8)
     UnkEntry_801341EC   unk_414[3];     // per party slot (= D_801341EC; 858BC reads [2] as
                                         // D_801341F4)
     s32                 unk_420[3];     // character id per slot, in the order func_80093E68
                                         // sets (= D_801341F8)
-    u8                  unk_42C[0x4];
+    u32                 unk_42C;        // 55710 clears it (= D_80134204)
     u16                 unk_430;        // counted up by 62670 (capped at 9999 by 55710;
                                         // = D_80134208)
-    u8                  unk_432[0x2];
+    u16                 unk_432;        // (= D_8013420A; 55710)
     s16                 unk_434[3];     // per character id (= D_8013420C; 1EEF4, 515FC)
     s16                 unk_43A[3];     // per character id (= D_80134212; 1EEF4, 33EE8)
     UnkStruct_80134218  unk_440[3];     // (= D_80134218)
@@ -364,8 +497,8 @@ typedef struct {
     u8      unk_2;          // nonzero: the map has resource -4's second part (func_8004BBE4)
     s8      unk_3;          // func_80030A14
     u8      unk_4[0x2];
-    u8      unk_6;          // func_8003AA14
-    u8      unk_7[0x2];
+    u8      unk_6[3];       // per character id: the actor kind of a character not in the party
+                            // (func_8003AA14)
     u8      unk_9;          // func_8003AA14, func_800374A0, func_8004F618
     u16     unk_A;          // copied to D_80134248..D_80134250 (func_8004BD4C)
     u16     unk_C;
@@ -415,14 +548,35 @@ typedef struct {
 // An actor definition (0x12 bytes): the map's records at D_8012D108.unk_3C, one per actor kind;
 // an actor's unk_4 points at its own (used by 281D4, 33EE8, 472B0, 10770; placeholder names, R7)
 typedef struct {
-    u8      unk_0[0x6];
-    s16     unk_6;          // the id func_8003A7D8 and func_8003A998 look for
-    u8      unk_8[0x2];
+    s16     unk_0;          // flag ids for func_80050E4C (func_8003A290), < 0 none: unk_0 not
+    s16     unk_2;          // set or unk_2 set takes the actor's body flags away
+    s16     unk_4;          // the animation: resource 400 + unk_4 / 100, entry unk_4 % 100;
+                            // < 0 none
+    s16     unk_6;          // the id func_8003A7D8 and func_8003A998 look for; also the
+                            // animation once flag unk_0 is set (flag 0x4000)
+    u8      unk_8;          // the actor's starting state (unk_8C)
+    u8      unk_9;          // its body's unk_24, / 16
     u8      unk_A;          // the kind (func_8003AE04, func_8003AE7C)
     u8      unk_B;          // 0: not touched (func_8003A130)
     s16     unk_C;          // the animation entry of a falling actor (func_8003B964)
-    u8      unk_E[0x4];
+    u16     unk_E;          // the actor's flags (unk_90), low and high halves
+    u16     unk_10;
 } UnkActorDef_800588A4;
+
+// A 0x20-byte actor kind record (placeholder names, R7): the records of file 0xCD, one per kind
+// (func_8003A754), and the party's at D_80019B80 (func_8003A850). func_8003A290 sets an actor's
+// body up from it
+typedef struct {
+    s8      unk_0;          // x in the tile, - 8
+    s8      unk_1;          // z in the tile, - 16
+    s8      unk_2;          // the body's extent: centre offsets (unk_18, unk_1A)
+    s8      unk_3;
+    u8      unk_4;          // width and depth (unk_1C, unk_1E)
+    u8      unk_5;
+    u8      unk_6;          // layer (unk_26)
+    s8      unk_7;          // direction (unk_20, unk_22); func_8003A850 sets it
+    u8      unk_8[0x18];
+} unkActorKind_t;
 
 // a 0xC-byte area record of the map, at D_8012D108.unk_30 (placeholder names, R7): the tile
 // rectangle unk_0..unk_4, unk_2..unk_6 and where it is placed, unk_8, unk_A
@@ -456,6 +610,15 @@ typedef struct {
                                    D_800E10F8.unk_6 */
 } UnkStruct_8012D180;
 
+// The 32 0x20-byte records D_800D2D38 points at: part of the map data (func_8004BBE4 sets
+// D_800D2D38 from the map's pointer table), run by the map's exec (func_8002FB14,
+// func_8002FD50; placeholder names, R7)
+typedef struct {
+    unkActorAnim_t  *unk_0;         // its animation, set up again while flag 0x1000 is set
+    s32             unk_4;          // an id; < 0 while off (func_8002FB14)
+    u8              unk_8[0x18];
+} unk800D2D38_t;
+
 // The block at D_8012D108 (used by 10770, 12B34, 13CAC, 1EEF4, 281D4, 2D704, 33EE8, 41554,
 // 48D0C, 515FC, 53710, 62670; placeholder names, R7): the script cursor, then pointers into the
 // loaded map data, most of them set by func_8004BBE4 (33EE8) from the table at unk_24. One
@@ -484,7 +647,8 @@ typedef struct {
     u8                  *unk_40;
     u8                  *unk_44;
     u8                  *unk_48;
-    u8                  *unk_4C;
+    struct EXEC         *unk_4C;    // an exec header: func_8002FB14 and func_8002FD50 (1EEF4) run
+                                    // it with Exec
     u8                  *unk_50;
     s16                 unk_54;
     u16                 unk_56;
@@ -518,6 +682,8 @@ typedef struct {
 
 // the game state and the party
 extern unkGame_t        D_80133DD8;
+extern unk801341E8_t    D_80132308;         // the player record (D_80133DD8.unk_410)
+extern unk8012F9F8_t    D_8012F9F8;         // D_80133DD8.unk_40C
 extern unkParty_t       D_80134BD8;         // party list; func_800729F8 (5BA18)
 extern s16              D_800D2E68;         // party size, entries used in D_80134BD8; a .sbss
                                             // common, defined by each unit that reaches it
@@ -530,9 +696,24 @@ extern s32              D_800D2F5C;         // 10770, 1EEF4; seconds, 3599..3240
 
 // the script and map block (owner open: .bss)
 extern unk8012D108_t    D_8012D108;
+extern unk800D2D38_t    *D_800D2D38;        // .sbss common, defined by the units that reach it
+                                            // through $gp (13CAC, 1EEF4, 33EE8)
 extern s16              D_800D2FC0;         // the D_8012D108.unk_2C rectangle the view is in; a
                                             // .sbss common, defined by the units that reach it
                                             // through $gp (10770, 13CAC)
+
+// Three halfwords set by 33EE8's func_8004BD4C (owner open). One object: func_80026674 (13CAC)
+// does not move the load of [1] above its store, func_800313FC (1EEF4) steps all three against
+// a table of 6-byte records (D_800C75E8), and 1EEF4's handlers load [2] after their member
+// stores, as for an array element
+extern s16              D_800D2D9C[3];
+
+// Three bytes of the .bss (owner open; 1EEF4, 33EE8): a colour, faded down to 3 or 4 and back up
+// to 0x80 by 1EEF4's func_80034E3C. Whether they are one object is open: retail keeps the first
+// one's address in a register and reaches the other two by symbol
+extern u8               D_800E112E;
+extern u8               D_800E112F;
+extern u8               D_800E1130;
 
 // the mouse and the controllers (owner open: .bss)
 extern unk8012D228_t    D_8012D228;
@@ -578,6 +759,19 @@ use (base + offset, reloaded after calls), which only a pointer-returning helper
 static inline unk8012D134_t *Fld_GetRect( s32 i )
 {
     return &D_8012D108.unk_2C[i];
+}
+
+/*
+================
+Fld_GetActorDef
+
+The map's definition of actor kind (invented name, R7). Like Fld_GetRect: func_8003AA14 forms
+the address with the table base as the first operand, which only the helper gives
+================
+*/
+static inline UnkActorDef_800588A4 *Fld_GetActorDef( s32 kind )
+{
+    return &D_8012D108.unk_3C[kind];
 }
 
 #endif /* MAIN_GAME_STATE_H */

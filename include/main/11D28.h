@@ -31,8 +31,9 @@ typedef struct {
 
 extern CdlLOC           *D_800D2580;        // .sdata: the CD position per file id
 extern unk807F0000_t    *D_800D2584;        // .sdata: the PCsim host's name tables
-extern u16              *D_800D2EA4;        // .sbss commons defined here: the file id lists
-extern u16              *D_800D2EB8;        // (func_80023220; 13CAC reads D_800D2EA4)
+extern u16              *D_800D2EA0;        // .sbss commons defined here: the file id lists
+extern u16              *D_800D2EA4;        // (func_80023220; 13CAC reads D_800D2EA4, 55710
+extern u16              *D_800D2EB8;        // D_800D2EA0)
 extern u16              *D_800D2EEC;
 
 // read only by this unit's C so far (owners open: .bss commons)

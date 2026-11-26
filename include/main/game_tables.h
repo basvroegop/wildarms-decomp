@@ -9,6 +9,7 @@
 #define MAIN_GAME_TABLES_H
 
 #include "common.h"
+#include "main/game_state.h"
 
 // the 8-byte per-level records listed by D_800187A4 (one table per character)
 typedef struct {
@@ -87,6 +88,8 @@ typedef struct {
 } UnkEntry_8001DA30;
 
 // in address order
+extern s16              D_80011AB0[3];      // 10, 100, 500 (func_800345E4)
+extern s16              D_80011AB6;         // 8 (func_80033134)
 extern char             D_80011ABC[][17];   // character names, 17 bytes each (also read by
                                             // 33EE8, 41554, 48D0C, 5BA18, 6C9EC, 966F8, 97C70)
 extern char             *D_80011B74[];      // icon captions
@@ -137,6 +140,8 @@ extern s16              D_80019760[][8];    // stat value per ARM id and level
 extern u16              D_800197E4[][7][3]; // upgrade cost per ARM id, level and stat
 extern u8               D_80019938[][2][4][4];
 extern u8               D_80019A98[0x5A];   // copied from D_80110630 by func_800A73A0
+extern UnkActorDef_800588A4 D_80019B34[4];  // the party's actor definitions, per character id
+extern unkActorKind_t   D_80019B80[4];      // + 1 (func_8003A850); the kind records alike
 extern u8               *D_8001BB48[];      // (6C9EC, 7D52C)
 extern UnkEntry_8001DA30 D_8001DA30[];
 extern u_long *const    D_8001E508;         // the last word of the tables: a load buffer,

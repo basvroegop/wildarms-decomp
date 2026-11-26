@@ -1190,6 +1190,12 @@ D_800D2940 = 0x800D2940; // type:RECT size:0x8
 // 9E058 .sdata (C): the panel rect; the asm users reach its members as D_800D29B4 + n
 D_800D29B4 = 0x800D29B4; // type:RECT size:0x8
 
+// ===== Game tables (unattributed rodata, still asm) =====
+// Sizes, so that the asm functions address members as symbol + offset.
+// the party's actor definitions and kind records, by character id + 1 (func_8003A850)
+D_80019B34 = 0x80019B34; // size:0x48
+D_80019B80 = 0x80019B80; // size:0x80
+
 // ===== Battle overlay (loaded at 0x8017C000, not split yet) =====
 // Functions that 7762C's command handlers pass to its drivers as callbacks (called through the
 // pointer with ctx, unit, target); placeholder names, the overlay's code is not in this module.

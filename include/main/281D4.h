@@ -6,34 +6,13 @@
 #include "common.h"
 #include "main/13CAC.h"
 
-// where an actor starts (placeholder names, R7; its extent is open)
+// where an actor starts: the 6-byte records of file 0xCC (placeholder names, R7)
 typedef struct {
     u16     unk_0;          // x
     u16     unk_2;          // z
     u8      unk_4;          // the kind (func_8003CFCC)
+    u8      unk_5;          // 0 for the actors func_8003AA14 places; 0xFF ends the list
 } unkActorSpawn_t;
-
-// an actor's body (at +0x3C; placeholder names, R7): its place and extent. One record: the
-// collision test func_80039FEC takes it by address and compares it with each actor's, and
-// func_80034214 / func_80034330 (1EEF4) take it with the animation. Its extent past unk_26 is
-// open
-typedef struct {
-    s32     unk_0;          // flags: 0x2, 0x40, 0x100 (0x102: func_8003B7B4), 0x20000000
-                            // (func_8003B1B0), 0x80000000 (func_8003B068)
-    s32     unk_4;          // x, 16 per tile
-    s32     unk_8;          // z
-    s32     unk_C;
-    s32     unk_10;
-    s32     unk_14;
-    s16     unk_18;         // offsets of the extent's centre (func_80039FEC)
-    s16     unk_1A;
-    s16     unk_1C;         // width and depth
-    s16     unk_1E;
-    s16     unk_20;         // direction (func_8003C6E0)
-    s16     unk_22;
-    s16     unk_24;
-    s16     unk_26;         // layer: actors on other layers do not collide
-} unkActorBody_t;
 
 // the 0xA0-byte entries of D_80120350 that func_8003ADE8 returns (used by 281D4, 33EE8, 472B0)
 typedef struct {
@@ -43,13 +22,14 @@ typedef struct {
     unkActorAnim_t          unk_C;
     unkActorBody_t          unk_3C;
     s16                     unk_64;
-    u8                      unk_66[0x6];
+    u8                      unk_66[0x2];
+    s32                     unk_68;
     u8                      *unk_6C;    // script (func_8003B770)
     u8                      *unk_70;
     s16                     unk_74;
     u8                      unk_76[0x2];
-    u16                     unk_78;
-    u16                     unk_7A;
+    s16                     unk_78;     // added to unk_7C, unk_80 per frame, times D_800D300C
+    s16                     unk_7A;     // (func_8003DD70)
     s32                     unk_7C;
     s32                     unk_80;
     s16                     unk_84;
@@ -60,7 +40,8 @@ typedef struct {
     u8                      unk_8D;
     s16                     unk_8E;     // timer
     u32                     unk_90;     // flags: 0x80, 0x1000, 0x20000000, 0x40000000
-    u8                      unk_94[0x8];
+    s32                     unk_94;     // the step of the frame, x and z (func_80039C84)
+    s32                     unk_98;
     s16                     unk_9C;     // func_8003B964: 64..88
     s16                     unk_9E;     // unk_9C - 0xC0
 } UnkActor_8003ADE8;
@@ -74,12 +55,19 @@ extern u8   D_800C7D90[24];
 extern u8   D_800C7DA8[8];
 extern u8   D_800C7DB0[8];
 
+// this unit's .sdata (still asm)
+extern s16  D_800D2602;                 // 1EEF4 clears it (func_80033300)
+extern s32  D_800D260C;                 // a sound id (1EEF4: func_800346DC)
+extern s16  D_800D2610;                 // 1 while it plays
+extern s32  D_800D2618;                 // a sound id (1EEF4: func_8003301C)
+
 // .sbss common this unit reaches through $gp (defined here)
 extern s32  D_800D2D1C;                 // actors in D_80120350
 
 // read only by this unit's C so far (owner open: .bss)
 extern UnkActor_8003ADE8 D_80120350[];
 extern unkActorAnim_t   D_80104610;         // set up by func_8003B964 (resource 602)
+extern unk8012CD38_t    D_80117998;         // the view an actor is drawn with (func_8003DD70)
 
 //
 // 281D4.c
@@ -88,10 +76,13 @@ void func_80039C84( UnkActor_8003ADE8 *actor );
 void func_80039E78( UnkActor_8003ADE8 *actor, s32 arg1 );
 s32  func_80039FEC( unkActorBody_t *body, s32 dx, s32 dz, s32 mask );
 s32  func_8003A130( unkActorBody_t *body, s32 i );
-s32  func_8003A290( UnkActor_8003ADE8 *actor, s32 x, s32 z, u8 *arg3, UnkActorDef_800588A4 *def );
+s32  func_8003A290( UnkActor_8003ADE8 *actor, s32 x, s32 z, unkActorKind_t *kind,
+                    UnkActorDef_800588A4 *def );
 s32  func_8003A754( UnkActor_8003ADE8 *actor, s32 x, s32 z, s32 kind );
 s32  func_8003A7D8( s32 id );
+void func_8003A850( s32 c );
 void func_8003A998( s32 id );
+void func_8003AA14( void );
 UnkActor_8003ADE8 *func_8003ADE8( s32 id );
 s32  func_8003AE04( s32 kind, s32 mask );
 s32  func_8003AE7C( s32 kind );

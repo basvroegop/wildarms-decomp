@@ -4,13 +4,46 @@
 #include "common.h"
 #include <libapi.h>
 #include <rand.h>
+#include <abs.h>
 #include "main/main.h"
 
 s32 D_800D2D1C;                     /* .sbss common: this unit reaches it through $gp */
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_80038DF4);
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_80039C84);
+/*
+================
+func_80039C84
+
+Moves actor a frame along its direction (one of 8, the direction / 3) at its speed unk_24, in
+1/4096 tiles: the whole part is the step, which the collision tests (func_80044360, and with
+flags 0x40000200 func_80044BF4) may cut; the fraction is kept
+================
+*/
+void func_80039C84( UnkActor_8003ADE8 *actor )
+{
+    // RULE-EXCEPTION: R19, retail narrows the direction / 3 to 16 bits before the shift, at both
+    // uses (1EEF4's func_8003214C does the same; perhaps a shared macro)
+    actor->unk_3C.unk_10
+        += rsin( (s16)( actor->unk_3C.unk_20 / 3 ) << 9 ) * actor->unk_3C.unk_24 >> 8;
+    actor->unk_3C.unk_14
+        += rcos( (s16)( actor->unk_3C.unk_20 / 3 ) << 9 ) * actor->unk_3C.unk_24 >> 8;
+    actor->unk_94 = actor->unk_3C.unk_10 / 4096;
+    actor->unk_98 = -actor->unk_3C.unk_14 / 4096;
+    if ( !( actor->unk_3C.unk_0 & 0x100 ) && ( actor->unk_94 != 0 || actor->unk_98 != 0 ) ) {
+        func_80044360( &actor->unk_3C, &actor->unk_94, &actor->unk_98,
+                       ( actor->unk_90 & 0x40000000 ) ? 3 : 4 );
+        if ( ( actor->unk_90 & 0x40000200 ) && !( actor->unk_3C.unk_0 & 0x100 ) ) {
+            if ( actor->unk_3C.unk_0 & 0x10000000 ) {
+                actor->unk_94 = actor->unk_98 = 0;
+            } else {
+                func_80044BF4( &actor->unk_3C, 0, &actor->unk_94, &actor->unk_98 );
+            }
+        }
+    }
+    actor->unk_3C.unk_10 %= 4096;
+    actor->unk_3C.unk_14 %= 4096;
+}
 
 /*
 ================
@@ -152,22 +185,110 @@ s32 func_8003A130( unkActorBody_t *body, s32 i )
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003A130);
 #endif
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003A290);
+/*
+================
+func_8003A290
+
+Sets actor up at tile x, z from its kind record and definition: its body, layer record,
+flags and animation, and whether the flags of def->unk_0 / unk_2 leave its body flags; returns
+D_800D2D1C + 1
+================
+*/
+s32 func_8003A290( UnkActor_8003ADE8 *actor, s32 x, s32 z, unkActorKind_t *kind,
+                   UnkActorDef_800588A4 *def )
+{
+    s32 i;
+    s32 id;
+    s32 entry;
+
+    actor->unk_3C.unk_0 = 2;
+    actor->unk_4 = def;
+    actor->unk_3C.unk_4 = x * 16 + 8 + kind->unk_0;
+    actor->unk_3C.unk_8 = z * 16 + 16 + kind->unk_1;
+    actor->unk_3C.unk_C = 0;
+    actor->unk_3C.unk_20 = kind->unk_7;
+    actor->unk_3C.unk_26 = kind->unk_6;
+    actor->unk_3C.unk_18 = kind->unk_2;
+    actor->unk_3C.unk_1A = kind->unk_3;
+    actor->unk_3C.unk_1C = kind->unk_4;
+    actor->unk_3C.unk_1E = kind->unk_5;
+    actor->unk_3C.unk_24 = def->unk_9 * 16;
+    actor->unk_64 = actor->unk_68 = 0;
+    actor->unk_3C.unk_10 = actor->unk_3C.unk_14 = 0;
+    actor->unk_6C = actor->unk_70 = NULL;
+    actor->unk_84 = 0;
+    actor->unk_86 = actor->unk_88 = 0x1000;
+    actor->unk_78 = actor->unk_7A = 0;
+    actor->unk_0 = &D_80120280[actor->unk_3C.unk_26 / 2];
+    if ( actor->unk_3C.unk_26 / 2 != 0 ) {
+        i = func_80026A40( actor->unk_3C.unk_4, actor->unk_3C.unk_8, NULL );
+        if ( i != 0 ) {
+            i--;
+            actor->unk_3C.unk_4 -= ( Fld_GetRect( i )->unk_A - Fld_GetRect( i )->unk_0 ) * 16;
+            actor->unk_3C.unk_8 -= ( Fld_GetRect( i )->unk_C - Fld_GetRect( i )->unk_2 ) * 16;
+        }
+    }
+    actor->unk_8C = def->unk_8;
+    actor->unk_90 = def->unk_E | ( def->unk_10 << 16 );
+    actor->unk_8E = rand() & 0x3F;
+    actor->unk_9C = actor->unk_9E = 0;
+    actor->unk_8D = 0;
+    actor->unk_3C.unk_22 = kind->unk_7;
+    if ( def->unk_4 < 0 ) {
+        id = 0;
+        entry = -1;
+    } else {
+        id = def->unk_4 / 100;
+        entry = def->unk_4 % 100;
+    }
+    func_8002B6B4( &actor->unk_C, id + 400, entry, 0, ( actor->unk_90 & 0x20 ) ? 2 : 0, 0 );
+    actor->unk_C.unk_12 = entry;
+    if ( entry >= 0 ) {
+        if ( actor->unk_8C == 1 ) {
+            func_80039E78( actor, 4 );
+        } else {
+            func_80039E78( actor, 0 );
+            if ( actor->unk_90 & 0x4000 ) {
+                if ( def->unk_0 >= 0 && func_80050E4C( def->unk_0 ) ) {
+                    func_8002B6B4( &actor->unk_C, def->unk_6 / 100 + 400, def->unk_6 % 100, 0,
+                                   ( actor->unk_90 & 0x20 ) ? 2 : 0, 0 );
+                    actor->unk_C.unk_12 = def->unk_6 % 100;
+                    func_80039E78( actor, 0 );
+                }
+                if ( def->unk_2 >= 0 && func_80050E4C( def->unk_2 ) ) {
+                    actor->unk_3C.unk_0 = 0;
+                }
+            }
+        }
+    }
+    if ( !( actor->unk_90 & 0x4000 ) ) {
+        if ( def->unk_0 >= 0 && !func_80050E4C( def->unk_0 ) ) {
+            actor->unk_3C.unk_0 = 0;
+        }
+        if ( def->unk_2 >= 0 && func_80050E4C( def->unk_2 ) ) {
+            actor->unk_3C.unk_0 = 0;
+        }
+    }
+    if ( D_800D2FB4 ) {
+        actor->unk_7C = actor->unk_80 = 0xC00;
+        actor->unk_3C.unk_0 |= 0x40;
+    }
+    return D_800D2D1C + 1;
+}
 
 /*
 ================
 func_8003A754
 
-func_8003A290 with the kind's record of file 0xCD (0x20 bytes each) and its definition.
+func_8003A290 with the kind's record of file 0xCD and its definition.
 ================
 */
 s32 func_8003A754( UnkActor_8003ADE8 *actor, s32 x, s32 z, s32 kind )
 {
-    u8 *records;
+    unkActorKind_t *kinds;
 
-    records = func_80025208( 0xCD );
-    return func_8003A290( actor, x, z, records + kind * 0x20,
-                          &D_8012D108.unk_3C[kind] );
+    kinds = func_80025208( 0xCD );
+    return func_8003A290( actor, x, z, &kinds[kind], Fld_GetActorDef( kind ) );
 }
 
 /*
@@ -193,7 +314,36 @@ s32 func_8003A7D8( s32 id )
     return found;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003A850);
+/*
+================
+func_8003A850
+
+Places the actor of character c: the one already set up with its id (func_8003A7D8), or a new
+one at the end of D_80120350 from the party's kind record and definition (D_80019B80[c + 1],
+D_80019B34[c + 1]) facing the character's direction; then moves it to the character's place
+(D_80133DD8.unk_440[c]) and sets its body flag 0x2
+================
+*/
+void func_8003A850( s32 c )
+{
+    UnkActor_8003ADE8   *actor;
+    s32                 i;
+
+    i = func_8003A7D8( c );
+    if ( i != 0 ) {
+        i--;
+        actor = func_8003ADE8( i );
+    } else {
+        i = D_800D2D1C;
+        D_80019B80[c + 1].unk_7 = D_80133DD8.unk_440[c].unk_2;
+        actor = func_8003ADE8( D_800D2D1C );
+        D_800D2D1C = func_8003A290( actor, 0x60, 0x27, &D_80019B80[c + 1], &D_80019B34[c + 1] );
+    }
+    actor->unk_3C.unk_4 = D_80133DD8.unk_440[c].unk_4;
+    actor->unk_3C.unk_8 = D_80133DD8.unk_440[c].unk_8;
+    actor->unk_3C.unk_20 = actor->unk_3C.unk_22 = D_80133DD8.unk_440[c].unk_2;
+    D_80120350[i].unk_3C.unk_0 |= 2;
+}
 
 /*
 ================
@@ -215,7 +365,90 @@ void func_8003A998( s32 id )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003AA14);
+/*
+================
+func_8003AA14
+
+Places the map's actors: the spawn records of file 0xCC in set 0, first those whose definition
+has flag 0x1, then the others; with D_800D2FB4 bit 0 the party (func_8003A850); then each
+character outside the party that stands on this map, as its kind of D_8012D108.unk_28, with
+the D_8012D288 windows centred on the first two of them
+================
+*/
+void func_8003AA14( void )
+{
+    UnkActor_8003ADE8   *actor;
+    unkActorSpawn_t     *spawn;
+    unk8012D288_t       *win;
+    s32                 set;
+    s32                 i;
+    s32                 n;
+
+    set = 0;
+    D_800D2620 = 0;
+    D_800D2D1C = 0;
+    spawn = func_80025208( 0xCC );
+    actor = D_80120350;
+    for ( i = 0; i < 320; i++, spawn++ ) {
+        if ( spawn->unk_5 == 0xFF ) {
+            break;
+        }
+        if ( spawn->unk_5 == set && ( Fld_GetActorDef( spawn->unk_4 )->unk_E & 0x1 ) ) {
+            D_800D2D1C = func_8003A754( actor, spawn->unk_0, spawn->unk_2, spawn->unk_4 );
+            actor->unk_8 = spawn;
+            actor++;
+        }
+    }
+    spawn = func_80025208( 0xCC );
+    for ( i = 0; i < 320; i++, spawn++ ) {
+        if ( spawn->unk_5 == 0xFF ) {
+            break;
+        }
+        if ( spawn->unk_5 == set && !( Fld_GetActorDef( spawn->unk_4 )->unk_E & 0x1 ) ) {
+            D_800D2D1C = func_8003A754( actor, spawn->unk_0, spawn->unk_2, spawn->unk_4 );
+            actor->unk_8 = spawn;
+            actor++;
+        }
+    }
+    if ( D_800D2FB4 & 0x1 ) {
+        for ( i = 0; i < 3; i++ ) {
+            if ( D_80133DD8.unk_440[i].unk_0 ) {
+                func_8003A850( i );
+            }
+        }
+    }
+    n = 0;
+    for ( i = 0; i < 3; i++ ) {
+        if ( func_8003050C( i ) == 0 && D_80133DD8.unk_434[i] == D_80133DD8.unk_6
+             && D_80133DD8.unk_43A[i] != 1 ) {
+            actor = func_8003ADE8( D_800D2D1C );
+            D_800D2D1C = func_8003A754( actor, 0, 0, D_8012D108.unk_28->unk_6[i] );
+            actor->unk_3C.unk_4 = D_80133DD8.unk_E4[i].unk_0.unk_4;
+            actor->unk_3C.unk_8 = D_80133DD8.unk_E4[i].unk_0.unk_8;
+            actor->unk_3C.unk_20 = actor->unk_3C.unk_22 = D_80133DD8.unk_E4[i].unk_0.unk_20;
+            if ( D_8012D108.unk_28->unk_9 != 0 ) {
+                win = &D_8012D288[n];
+                win->unk_0 = actor->unk_3C.unk_4 / 16 - win->unk_4 / 2;
+                win->unk_2 = actor->unk_3C.unk_8 / 16 - win->unk_6 / 2;
+                D_80120280[1].unk_0 |= 0xC0000000;
+                switch ( n ) {
+                case 0:
+                    n = 1;
+                    D_80120280[1].unk_0 |= 0x10000;
+                    actor->unk_3C.unk_0 |= 0x40000;
+                    break;
+                case 1:
+                    D_80120280[1].unk_0 |= 0x20000;
+                    actor->unk_3C.unk_0 |= 0x80000;
+                    break;
+                }
+            }
+        }
+    }
+    if ( D_80120280[1].unk_0 & 0x30000 ) {
+        func_8002A488( &D_80120280[1] );
+    }
+}
 
 /*
 ================
@@ -815,8 +1048,8 @@ void func_8003C6E0( UnkActor_8003ADE8 *actor )
                 actor->unk_3C.unk_20 = ( r >> 5 & 7 ) * 3;
             } else {
                 actor->unk_3C.unk_20 = func_8003C320(
-                    actor->unk_3C.unk_4 - D_80133DD8.unk_408->unk_4,
-                    actor->unk_3C.unk_8 - D_80133DD8.unk_408->unk_8 ) * 3;
+                    actor->unk_3C.unk_4 - D_80133DD8.unk_408->unk_0.unk_4,
+                    actor->unk_3C.unk_8 - D_80133DD8.unk_408->unk_0.unk_8 ) * 3;
             }
             actor->unk_3C.unk_22 = actor->unk_3C.unk_20;
             func_80039E78( actor, 8 );
@@ -920,6 +1153,116 @@ s32 func_8003DCF4( s32 arg0 )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003DD70);
+#ifdef NON_MATCHING
+// NON_MATCHING: same calls and CFG; register allocation. Retail keeps actor, body, anim and an
+// actor + 0x8C base in four registers and the count and D_800D2634 on the stack (0x50 frame);
+// this source folds actor into the base (0x48 frame). actor++ and &D_80120350[i] tried.
+/*
+================
+func_8003DD70
+
+Draws the actors: each shown one (body flags 0x2 and one of 0x30001, not 0x40000000, playing an
+entry) gets its layer, its fade colour (D_800D2638) or func_800343C8's, and moves the
+D_8012D288 window it carries (0x10000, 0x20000); state 8 draws with the layer's view scaled by
+unk_86/unk_88, flag 0x40 with it scaled by the growing unk_7C/unk_80; state 4 draws D_80104610
+over it
+================
+*/
+void func_8003DD70( s32 arg0, s32 arg1 )
+{
+    UnkActor_8003ADE8   *actor;
+    unkActorBody_t      *body;
+    unkActorAnim_t      *anim;
+    unk8012CD38_t       *view;
+    u32                 flags;
+    s32                 fade;
+    s32                 n;
+    s32                 t;
+    s32                 i;
+    s32                 y;
+
+    fade = D_800D2638;
+    n = D_800D2D1C;
+    t = D_800D2634;
+    for ( i = 0, actor = D_80120350; i < n; i++, actor++ ) {
+        body = body;
+        anim = anim;
+        flags = body->unk_0;
+        if ( !( flags & 0x2 ) || !( flags & 0x30001 ) || ( flags & 0x40000000 )
+             || anim->unk_14 < 0 ) {
+            continue;
+        }
+        if ( D_800D2C50 & 0x20000404 ) {
+            anim->unk_18++;
+        }
+        if ( actor->unk_64 != 0 && ( actor->unk_90 & 0x10 ) ) {
+            func_8002B6A4( anim );
+        }
+        anim->unk_1D = body->unk_26;
+        if ( fade != 0 ) {
+            if ( flags & 0x80000000 ) {
+                anim->unk_1E = anim->unk_1F = anim->unk_20 = -0x80 - fade;
+                anim->unk_16 |= 0x8;
+            }
+            if ( flags & 0x20000000 ) {
+                anim->unk_1E = anim->unk_1F = anim->unk_20 = fade;
+                anim->unk_16 |= 0x8;
+                if ( t >= 0 ) {
+                    anim->unk_16 |= 0x10;
+                }
+            }
+        } else {
+            func_800343C8( body, anim );
+        }
+        if ( D_800D2D8C != 0 ) {
+            if ( flags & 0x10000 ) {
+                D_8012D288[0].unk_C = D_8012D288[0].unk_8
+                                      + ( body->unk_4 - D_8012D288[0].unk_0 * 16 )
+                                      - D_800D3064 / 2;
+                D_8012D288[0].unk_E = body->unk_8 - D_8012D288[0].unk_2 * 16
+                                      + ( D_8012D288[0].unk_A - 8 ) - D_800D3066 / 2;
+            }
+            if ( flags & 0x20000 ) {
+                D_8012D288[1].unk_C = D_8012D288[1].unk_8
+                                      + ( body->unk_4 - D_8012D288[1].unk_0 * 16 )
+                                      - D_800D3064 / 2;
+                D_8012D288[1].unk_E = body->unk_8 - D_8012D288[1].unk_2 * 16
+                                      + ( D_8012D288[1].unk_A - 8 ) - D_800D3066 / 2;
+            }
+        }
+        y = body->unk_C >> 5;
+        if ( ABS( actor->unk_8C ) == 8 ) {
+            D_80117998 = *D_80133DD8.unk_410->unk_24->unk_4;
+            D_80117998.unk_1C.vx = actor->unk_86;
+            D_80117998.unk_1C.vy = actor->unk_88;
+            func_8002C0F8( anim, y, actor->unk_84 ? 0x1FA : 0x1F8, &D_80117998 );
+        } else {
+            view = NULL;
+            if ( flags & 0x40 ) {
+                D_80117998 = *D_80133DD8.unk_410->unk_24->unk_4;
+                actor->unk_7C += actor->unk_78 * D_800D300C;
+                actor->unk_80 += actor->unk_7A * D_800D300C;
+                if ( actor->unk_7C < 0 ) {
+                    actor->unk_7C = 0;
+                }
+                if ( actor->unk_80 < 0 ) {
+                    actor->unk_80 = 0;
+                }
+                view = &D_80117998;
+                view->unk_1C.vx = actor->unk_7C;
+                view->unk_1C.vy = actor->unk_80;
+            }
+            func_8002C0F8( anim, y, -1, view );
+        }
+        if ( ABS( actor->unk_8C ) == 4 ) {
+            D_80104610.unk_26 = anim->unk_26;
+            D_80104610.unk_28 = anim->unk_28;
+            D_80104610.unk_2A = anim->unk_2A;
+            func_8002C0F8( &D_80104610, 0, -1, NULL );
+        }
+    }
+}
+#endif
 
 /*
 ================

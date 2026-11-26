@@ -11,7 +11,10 @@ s32 D_800D2A2C;
 
 // .sbss commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2)
 UnkEffect_800877E8 *D_800D2CDC;
+UnkCtx_80071C48 *D_800D2DB8;
+s32 D_800D2E7C;
 s16 D_800D2E68;
+s16 D_800D2EAA;
 s16 D_800D2EC4;
 s16 D_800D2FA8[2];
 s16 D_800D2FD0[2];
@@ -278,7 +281,31 @@ u_long *func_8006760C( s32 kind, s32 id )
     // test's 0 in $v0
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067698);
+/*
+================
+func_80067698
+
+Points the battle context at 0x80164000, puts the characters 0..2 in unk_420's slots, clears the
+counters unk_42C and unk_430 and sets up the two panels of func_8006A590
+================
+*/
+void func_80067698( void )
+{
+    s32 i;
+
+    D_800D2DB8 = (UnkCtx_80071C48 *)0x80164000;
+    for ( i = 2; i >= 0; i-- ) {
+        D_80133DD8.unk_420[i] = i;
+    }
+    func_80080B90();
+    D_80133DD8.unk_430 = 0;
+    D_80133DD8.unk_42C = 0;
+    func_8006A590();
+    D_800D2EAA = -1;
+    D_800D2EC4 = 0xFE;
+    D_800D2E7C = 0;
+    func_800995D0();
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067714);
 
@@ -386,7 +413,26 @@ INCLUDE_ASM("asm/main/nonmatchings/55710", func_80068708);
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_800689A4);
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80068BF4);
+/*
+================
+func_80068BF4
+
+Caps unk_430 at 9999 and ctx->unk_8 at 999, and adds ctx->unk_8 to unk_42C, capped at 9999
+================
+*/
+void func_80068BF4( UnkCtx_80071C48 *ctx )
+{
+    if ( D_80133DD8.unk_430 >= 10000 ) {
+        D_80133DD8.unk_430 = 9999;
+    }
+    if ( ctx->unk_8 >= 1000 ) {
+        ctx->unk_8 = 999;
+    }
+    D_80133DD8.unk_42C += ctx->unk_8;
+    if ( D_80133DD8.unk_42C >= 10000 ) {
+        D_80133DD8.unk_42C = 9999;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80068C64);
 
@@ -409,7 +455,24 @@ void func_80068E18( void )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80068E98);
+/*
+================
+func_80068E98
+================
+*/
+void func_80068E98( void )
+{
+    func_80067D30();
+    func_8006A6E0();
+    func_80068E18();
+    D_800D2EAA = -1;
+    D_800D2EC4 = 0xFE;
+    DrawSync( 0 );
+    D_8012D228.unk_1A &= ~0x80;
+    D_800D2C50 &= ~0x40000000;
+    func_80026838( 1 );
+    func_80024C40( 0x40000000 );
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80068F20);
 

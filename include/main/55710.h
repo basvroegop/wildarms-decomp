@@ -73,7 +73,8 @@ extern s32 D_800D2A28;              // .sbss: the id func_80067CB4 gets from fun
 extern s32 D_800D2A2C;              // .sbss: the state of func_8006933C's read
 
 // read only by this unit's C so far (owners open)
-extern u16      *D_800D2EA0;        // .sbss common, set by 11D28 (which defines it): the file ids
+extern s32      D_800D2E7C;         // .sbss common (5BA18 too)
+extern s16      D_800D2EAA;         // .sbss common: -1 none (5BA18, 6824C too)
 extern s16      D_800D2EC4;         // .sbss common: indexes D_800C8BCC (5BA18, 6491C, 6824C too)
 extern s16      D_800D2FA8[2];      // .sbss common: frames D_800D2FD0[i] is held (func_800664B4)
 extern s16      D_800D2FD0[2];      // .sbss common: peak levels (func_800664B4)
@@ -97,9 +98,12 @@ void func_80068108( void );
 void func_800689A4( UnkCtx_80071C48 *ctx, s32 arg1 );
 void func_80068BF4( UnkCtx_80071C48 *ctx );
 void func_80068E18( void );
+void func_80068E98( void );
 void func_800692DC( void );
 s32  func_8006933C( s32 mode, s32 i, s32 offset, u_long *buf, s32 size );
 void func_80069604( s32 arg0, s32 arg1 );
+void func_8006A590( void );
+void func_8006A6E0( void );
 void *func_8006BE7C( u_long *ot, void *prim );    // returns the next free primitive
 s32  func_8006C054( s32 range, s32 chance );         // 1 when rand() % range < chance
 s32  func_8006C0D8( s32 *weights, s32 n, s32 total );

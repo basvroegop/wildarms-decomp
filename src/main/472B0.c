@@ -411,8 +411,9 @@ func_80058A08
 */
 s32 func_80058A08( void )
 {
-    if ( ( D_80133DD8.unk_408->unk_0 & 0x80 ) || D_80133DD8.unk_410->unk_74 != 0
-         || D_80133DD8.unk_410->unk_7C != 0 || D_80133DD8.unk_410->unk_E0 != 0 || D_800D2DA0 != 0 ) {
+    if ( ( D_80133DD8.unk_408->unk_0.unk_0 & 0x80 ) || D_80133DD8.unk_410->unk_74.unk_0 != 0
+         || D_80133DD8.unk_410->unk_7C.word != 0 || D_80133DD8.unk_410->unk_E0 != 0
+         || D_800D2D9C[2] != 0 ) {
         return 0;
     }
     return func_800653D0() == 0;

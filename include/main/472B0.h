@@ -29,12 +29,11 @@ extern UnkStruct_800D2E04   D_800D2E0C;
 extern UnkSprite_8012F4A8   D_8012F4A8[];
 extern UnkStruct_801176F8   D_801176F8;
 extern UnkStruct_801176F8   *D_800D2C64;
-extern s16 D_800D2DA0;
 
 // tested or set by func_80058A98 (owners open)
 extern s16 D_800D2C38;
 extern u8  D_800D2C7C;
-extern u8  D_800D2D44;
+extern u8  D_800D2D44;                 // also defined by 1EEF4 (.sbss common)
 extern s16 D_800D2D8C;
 extern u8  D_800D2DD0;
 extern s32 D_800D2F0C;

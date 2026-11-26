@@ -748,11 +748,11 @@ s32 func_800657C8( void )
     if ( D_800D2C38 != 0 || D_800D2C7C != 0 || D_800D2638 != 0 || func_8004CF6C() >= 0
          || D_8010DFB8.unk_D4 != 0 || D_800D2C94 == 0 || D_800D2EBE != 0
          || ( D_800D25FA | D_800D25FC ) != 0 || D_800D2D3C != 0 || D_800D2620 != 0
-         || D_800E10F8.unk_0 != 0 || ( D_80133DD8.unk_408->unk_0 & 0x80 ) ) {
+         || D_800E10F8.unk_0 != 0 || ( D_80133DD8.unk_408->unk_0.unk_0 & 0x80 ) ) {
         return 0;
     }
     p = D_80133DD8.unk_410;
-    if ( p->unk_74 != 0 || p->unk_7C != 0 || p->unk_E0 != 0 ) {
+    if ( p->unk_74.unk_0 != 0 || p->unk_7C.word != 0 || p->unk_E0 != 0 ) {
         return 0;
     }
     if ( p->unk_14A != 0 && ( p->unk_14C == 2 || p->unk_14C == 6 ) ) {

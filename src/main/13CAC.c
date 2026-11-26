@@ -5,6 +5,7 @@
 
 #include <libapi.h>
 #include <abs.h>
+#include <memory.h>
 
 // .sdata
 // a named array, not a literal: func_80025130's directory name "UT0" is the
@@ -85,6 +86,55 @@ void func_80024F10( void )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80024F48);
+#ifdef NON_MATCHING
+// NON_MATCHING: everything but the frame. Retail has 0xA8 bytes of locals (0xC0 frame), this
+// source 0x40 (the EXEC): 97..104 bytes of stack that nothing reads or writes, like the other
+// unused stack areas (AGENTS.md, "Uitgestelde besluiten"). The copy is memcpy's: retail tests the
+// destination's alignment at run time, which a struct assignment does not.
+/*
+================
+func_80024F48
+
+Shuts the game down and runs another executable from the file D_800D2EA4 for good: its header
+(0x800 bytes) to 0x801F8000, then the body to 0x80140000, OPENING.EXE's address; each read is
+retried until it succeeds. Never returns
+================
+*/
+void func_80024F48( void )
+{
+    struct EXEC exec;
+
+    func_800228D4();
+    VSync( 0 );
+    func_80063B00( 0x20000 );
+    func_80062FE4();
+    func_800213B8();
+    StopRCnt( RCntCNT1 );
+    ResetGraph( 3 );
+    for ( ;; ) {
+        func_80023448( D_800D2EA4 );
+        if ( func_800233B0( 0 ) < 0 ) {
+            continue;
+        }
+        func_8002356C( D_800D2EA4, (u_long *)0x801F8000, 0x800 );
+        if ( func_800233B0( 1 ) < 0 ) {
+            continue;
+        }
+        memcpy( &exec, &( (struct XF_HDR *)0x801F8000 )->exec, sizeof( exec ) );
+        do {
+            do {
+                func_800234C0( D_800D2EA4, 0x800 );
+            } while ( func_800233B0( 0 ) < 0 );
+            func_8002356C( D_800D2EA4, (u_long *)0x80140000, 0x38800 );
+        } while ( func_800233B0( 1 ) < 0 );
+        func_80022878( 0, D_800D2C4F );
+        EnterCriticalSection();
+        Exec( &exec, 0, NULL );
+        ExitCriticalSection();
+        func_800227EC( 0, D_800D2C4F );
+    }
+}
+#endif
 
 /*
 ================
@@ -772,15 +822,15 @@ void func_80026EF0( unk80120280_t *rec )
     rec->unk_5C = Fld_GetRect( D_800D2FC0 )->unk_11;
     if ( D_800D2FB4 ) {
         if ( D_800D2FB4 & 0x80 ) {
-            rec->unk_C = ( D_80133DD8.unk_408->unk_4 - D_800D3064 / 2 ) & 0xFFF;
-            rec->unk_10 = ( D_80133DD8.unk_408->unk_8 - D_800D3066 / 2 - 80 ) & 0xFFF;
+            rec->unk_C = ( D_80133DD8.unk_408->unk_0.unk_4 - D_800D3064 / 2 ) & 0xFFF;
+            rec->unk_10 = ( D_80133DD8.unk_408->unk_0.unk_8 - D_800D3066 / 2 - 80 ) & 0xFFF;
         } else {
-            rec->unk_C = ( D_80133DD8.unk_408->unk_4 - D_800D3064 / 2 ) & 0xFFF;
-            rec->unk_10 = ( D_80133DD8.unk_408->unk_8 - D_800D3066 / 2 - 16 ) & 0xFFF;
+            rec->unk_C = ( D_80133DD8.unk_408->unk_0.unk_4 - D_800D3064 / 2 ) & 0xFFF;
+            rec->unk_10 = ( D_80133DD8.unk_408->unk_0.unk_8 - D_800D3066 / 2 - 16 ) & 0xFFF;
         }
     } else {
-        rec->unk_C = D_80133DD8.unk_408->unk_4 - D_800D3064 / 2;
-        rec->unk_10 = D_80133DD8.unk_408->unk_8 - D_800D3066 / 2 - 16;
+        rec->unk_C = D_80133DD8.unk_408->unk_0.unk_4 - D_800D3064 / 2;
+        rec->unk_10 = D_80133DD8.unk_408->unk_0.unk_8 - D_800D3066 / 2 - 16;
         if ( rec != D_80133DD8.unk_410->unk_24 ) {
             shift = rec->unk_4F >= 0 ? rec->unk_4F : -rec->unk_4F;
             if ( rec->unk_4F >= 0 ) {
@@ -846,9 +896,136 @@ void func_80027654( void )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002775C);
+/*
+================
+func_8002775C
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80027A94);
+Resets the view's motion and shake and sets up the map's layers: each of the D_800D2D14 records
+of D_80120280 is cleared and filled for the rectangle the party leader stands in, with the two
+windows of D_8012D288 (their outlines and fills) and the quads of its D_80104748 record; the
+records past D_800D2D14 are cleared
+================
+*/
+void func_8002775C( void )
+{
+    unk80120280_t   *rec;
+    unk8012D288_t   *win;
+    lineF5_t        *line;
+    POLY_F4         *poly;
+    s32             i;
+    s32             j;
+    s32             k;
+
+    rec = D_80120280;
+    D_80120240.unk_1C.half.unk_0 = D_80120240.unk_1C.half.unk_2 = 0;
+    D_80120240.unk_20.half.unk_0 = D_80120240.unk_20.half.unk_2 = 0;
+    D_80120240.unk_0.vx = D_80120240.unk_0.vy = D_80120240.unk_0.vz = 0;
+    D_80120240.unk_10.vx = D_80120240.unk_10.vy = D_80120240.unk_10.vz = 0;
+    D_800D2638 = 0;
+    D_800D2634 = D_800D2630 = -1;
+    D_800D2FC0 = func_80026B9C( D_80133DD8.unk_408->unk_0.unk_4, D_80133DD8.unk_408->unk_0.unk_8 );
+    func_800272C4();
+    for ( i = 0; i < D_800D2D14; i++, rec++ ) {
+        rec->unk_0 = 0;
+        func_80026CBC( rec, i, D_800D2FC0 );
+        func_80026EF0( rec );
+        for ( j = 0; j < 2; j++ ) {
+            win = &D_8012D288[j];
+            if ( j != 0 ) {
+                win->unk_0 = 0x19;
+            } else {
+                win->unk_0 = 0x2E;
+            }
+            if ( j != 0 ) {
+                win->unk_2 = 0x2B;
+            } else {
+                win->unk_2 = 0x17;
+            }
+            win->unk_4 = 6;
+            win->unk_6 = 4;
+            for ( k = 0; k < 2; k++ ) {
+                line = &D_8012D670[j][k];
+                line->tag = 0x07000000;
+                line->code = 0x48;
+                line->unk_1C = 0x50005000;
+                setRGB0( line, 0x80, 0x80, 0x80 );
+            }
+            for ( k = 0; k < 2; k++ ) {
+                poly = &D_8011FB40[j][k];
+                SetPolyF4( poly );
+                SetSemiTrans( poly, 0 );
+                SetShadeTex( poly, 0 );
+                setRGB0( poly, 0x40, 0x40, 0x40 );
+            }
+        }
+        rec->unk_34 = &D_80104748[i];
+        rec->unk_34->unk_2 = 5;
+        rec->unk_34->unk_0 = 4;
+        for ( j = 0; j < 4; j++ ) {
+            for ( k = 0; k < 2; k++ ) {
+                poly = &rec->unk_34->unk_4[j].unk_0[k];
+                SetPolyF4( poly );
+                SetSemiTrans( poly, 0 );
+                SetShadeTex( poly, 0 );
+            }
+        }
+    }
+    // BUG: rec is not advanced here, so this clears one record (R36)
+    for ( ; i < 2; i++ ) {
+        rec->unk_0 = 0;
+    }
+    func_8002A6F4();
+}
+
+/*
+================
+func_80027A94
+
+Lays the four bars of rec's frame (its D_80104748 record) around the rectangle -x..x, -y..y:
+the top and bottom ones 32 thick, the left and right ones 4 wide
+================
+*/
+void func_80027A94( unk80120280_t *rec, s32 x, s32 y )
+{
+    SVECTOR *v;
+
+    v = rec->unk_34->unk_4[0].unk_30;
+    v[0].vx = -x - 32;
+    v[1].vx = x + 32;
+    v[2].vx = -x - 32;
+    v[3].vx = x + 32;
+    v[0].vy = -y - 32;
+    v[1].vy = -y - 32;
+    v[2].vy = -y + 1;
+    v[3].vy = -y + 1;
+    v = rec->unk_34->unk_4[1].unk_30;
+    v[0].vy = y - 1;
+    v[1].vy = y - 1;
+    v[0].vx = -x - 32;
+    v[1].vx = x + 32;
+    v[2].vx = -x - 32;
+    v[3].vx = x + 32;
+    v[2].vy = y + 32;
+    v[3].vy = y + 32;
+    v = rec->unk_34->unk_4[2].unk_30;
+    v[0].vx = -x - 32;
+    v[1].vx = -x + 1;
+    v[2].vx = -x - 32;
+    v[3].vx = -x + 1;
+    v[0].vy = -y - 4;
+    v[1].vy = -y - 4;
+    v[2].vy = y + 4;
+    v[3].vy = y + 4;
+    v = rec->unk_34->unk_4[3].unk_30;
+    v[0].vx = x - 1;
+    v[1].vx = x + 32;
+    v[2].vx = x - 1;
+    v[3].vx = x + 32;
+    v[0].vy = -y - 4;
+    v[1].vy = -y - 4;
+    v[2].vy = y + 4;
+    v[3].vy = y + 4;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80027B58);
 
@@ -1246,10 +1423,10 @@ void func_8002E9D8( u_long *ot, s32 i )
     sh -= 8;
     win = &screen[1];
     if ( D_80120340.unk_0 != 0 && !( D_800D2C50 & 0x40000000 ) ) {
-        win->x = x + ( D_80133DD8.unk_410->unk_4E + sw / 2 ) - w / 2;
+        win->x = x + ( D_80133DD8.unk_410->unk_28.unk_26 + sw / 2 ) - w / 2;
         D_80120230[1].w = w;
         D_80120230[1].h = h;
-        D_80120230[1].y = y + ( D_80133DD8.unk_410->unk_50 + ( sh / 2 - 16 ) ) - h / 2;
+        D_80120230[1].y = y + ( D_80133DD8.unk_410->unk_28.unk_28 + ( sh / 2 - 16 ) ) - h / 2;
         func_8002E8C0( win );
         SetDrawArea( &D_80120268[i], win );
     } else {

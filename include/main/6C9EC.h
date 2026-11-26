@@ -33,6 +33,7 @@ s32  func_80080F94( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32
 void func_80080F04( UnkCtx_80071C48 *ctx, s32 group, s32 slot );
 void func_80080F44( UnkCtx_80071C48 *ctx, s32 group, s32 slot );
 void func_800808E0( UnkUnit_80071C48 *unit, s32 arg1 );
+void func_80080B90( void );
 s32  func_80081074( UnkCtx_80071C48 *ctx, s32 arg1 );
 s32  func_800818B8( UnkUnit_80071C48 *unit );
 u8   *func_800818DC( UnkUnit_80071C48 *unit );

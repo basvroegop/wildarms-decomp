@@ -9,6 +9,8 @@
 //
 // 2D704.c
 //
+void func_80040018( s32 n );       // sets D_800D2DCC
 s32  func_800434BC( UnkActor_8003ADE8 *actor );
+s32  func_80044360( unkActorBody_t *body, s32 *dx, s32 *dz, s32 mode );
 
 #endif /* MAIN_2D704_H */

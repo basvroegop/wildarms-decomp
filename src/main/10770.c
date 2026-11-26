@@ -224,7 +224,7 @@ actor's id) over the whole screen, then the overlays of func_8006BE7C and func_8
 */
 void func_80022684( u_long *ot, void *prim )
 {
-    UnkStruct_801341E0  *pos;
+    unk80133EBC_t       *pos;
     unkGame_t           *game;
     u8                  id;
     RECT                rect;
@@ -238,7 +238,7 @@ void func_80022684( u_long *ot, void *prim )
                 id = func_8003ADE8( pos->unk_28 - 1 )->unk_4->unk_A;
             }
             prim = func_800647A0( 0, 12, ot, prim, "%2d (%04X,%04X)%2d %3d(%3d)\n",
-                                  D_800D2FB4 ? D_800D2FB6 : D_800D2FC0, pos->unk_4, pos->unk_8,
+                                  D_800D2FB4 ? D_800D2FB6 : D_800D2FC0, pos->unk_0.unk_4, pos->unk_0.unk_8,
                                   game->unk_410->unk_0, pos->unk_28, id );
             setRECT( &rect, 0, D_80104F08 * D_80134268.unk_E, D_80134268.unk_C, D_80134268.unk_E );
             SetDrawArea( prim, &rect );
