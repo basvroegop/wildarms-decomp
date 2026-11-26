@@ -272,6 +272,14 @@ Alleen de succesregel van de byte gate telt. Een functie is pas matched als de g
 - **Lege functies** die splat als `void f(void) {}` schrijft, tellen mee als matched. Hun prototype (de
   parameters) is nog niet bewezen.
 
+### Campagne-afspraken
+
+- **Maximaal twee lanes tegelijk** (besluit van de gebruiker, 2026-11-26). Zo blijft de campagne binnen de
+  gebruikslimiet van 5 uur, en valt er minder werk halverwege weg. Lanes die alleen draaien (headers, structuur)
+  tellen als één.
+- **Workers committen vaak.** Een worker die stopt op de limiet, kan niet hervat worden. Een nieuwe worker gaat
+  verder vanaf de commits in de slot.
+
 ### Uitgestelde besluiten
 
 **Besluit van de gebruiker (2026-11-25):** keuzes die op zwak of onbewezen bewijs rusten, houden we strikt.
