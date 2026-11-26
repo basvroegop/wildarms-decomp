@@ -123,9 +123,13 @@ struct UnkUnit_80071C48 {
                                                first byte is kept in unk_4->unk_1 */
     s8                      unk_24[0x38];   /* a counter per state bit (func_800701DC) */
     s16                     unk_5C[0x38];   /* a value per state bit (func_80073064) */
-    u8                      unk_CC[0x18];
+    u8                      unk_CC[0x16];
+    s16                     unk_E2;         /* times the D_8001CC84 percentage (8CCB8) */
     s16                     unk_E4;         /* func_8006E1AC orders the party by it */
-    u8                      unk_E6[0x8];
+    s16                     unk_E6;         /* doubled, less a target's unk_E8 (8CCB8) */
+    s16                     unk_E8;
+    s16                     unk_EA;         /* taken from func_8009F398's damage */
+    u8                      unk_EC[0x2];
     s16                     unk_EE;         /* 62670 tests >= 4 for character 2 */
     u8                      unk_F0;
     u8                      unk_F1;
