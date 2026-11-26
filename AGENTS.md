@@ -302,6 +302,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Fantoomframe van 16 bytes | 41554: `func_8005529C` | geen spelling gevonden die het geeft |
 | `flags` als `short` of `int` | 41554: `func_80056510` | de callers sign-extenden naar short, de body niet opnieuw; dat kan een definitie zijn die het prototype van de callers niet zag |
 | `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` (+0x1A0/+0x194) | 53710: `func_800653E0`; 74684: `func_80086880` | de grootte van het blok is open. Nieuw bewijs: `func_800A73A0` kopieert één gebied van 0x200 bytes naar `D_8010DFB8`, en dat reikt voorbij +0x1A0. |
+| Aanroep van `func_800AB91C` zonder prototype | 858BC: `func_800987B8` (alleen exact als `func_800AB91C`, in 97C70 gedefinieerd als `s16`, ongedeclareerd wordt aangeroepen; retail sign-extendt het resultaat niet) | een ontbrekend prototype in het origineel (R25-uitzondering), net als bij `func_8007D660` |
 | Ariteit van `func_8003B270` | 281D4: `func_8003B270` (de gematchte `func_8003B330` geeft 1 argument mee, de definitie en twee andere callers 3) | hetzelfde patroon als bij `func_8007D660` |
 | Leadblok 0x80011420 als parameterblok | 1EEF4: `func_8002FD50`, `func_8002FC1C` lezen en schrijven woorden op +0x10/+0x14/+0x24/+0x28/+0x30/+0x60/+0x68 | gedeeld met het programma dat `Exec` start? (hoort bij de eigenaarsvraag van het leadblok) |
 | `D_8011FB10` als woord of als twee halfwords | 1EEF4: `func_80031188`; 281D4: `func_8003C3A4` | één struct of een union |
@@ -358,6 +359,14 @@ Alle verzoeken tot en met de structuurlane van 2026-11-26 zijn verwerkt. Nog ope
     - `unk801341E8_t.u8 unk_45`.
   - **`13CAC.h`:** `func_80024C40`.
   - **`D_800D2EA0`** (`u16 *`, gedefinieerd in 11D28.c) staat tijdelijk in `55710.h`. Verhuizen naar `11D28.h`.
+- **Uit lane 858BC (2026-11-26):**
+  - **`game_state.h`:** `unkList1_t.unk_0` wordt `u8`. Getest: maakt `func_80098B30` exact, en 48D0C blijft
+    gelijk.
+  - **`game_tables.h`:** `D_80016460` declareren, als records van 12 bytes met een u16 op +4 (targetbits 2..6).
+    Maakt `func_8009AF2C` en `func_8009B500` vrij.
+  - **`827E4.h`:** `void func_8009648C( unkWindow_t *win )`, de open-handler in `D_800CA518`. Nodig om de `.data`
+    van 858BC en `func_80096BE8` in C te schrijven.
+  - **Mogelijke unitgrens `827E4 | 858BC` op 0x8009648C:** zwak, niet verlegd.
 - **Uit lane DMPSX (2026-11-26):** `game_state.h` `unk80120280_t` krijgt `u16 unk_18`, `u16 unk_1A` en
   `DVECTOR *unk_3C`, en `unk80120280Ref_t` een SVECTOR-array op +4. Dat is nodig voor `func_8002A0EC`, al blijft die
   ook dan op het uitgestelde DVECTOR-besluit wachten.
@@ -505,7 +514,7 @@ Open:
 9. **`D_800D2554`** (tekstafstand) is vrijwel zeker een member van een aggregaat (`func_80061490`). Omzetten raakt
    alle gebruikers en vraagt een besluit op main-niveau. `D_80019600`/`D_80019604` zijn waarschijnlijk elementen
    20 en 21 van een tabel van 22 pointers op 0x800195B0.
-10. **R30-patroon:** in `97C70`/`4F968` staan 7 onderbouwde `RULE-EXCEPTION: R30`. Retail houdt twee betekenissen
+10. **R30-patroon:** in `97C70`/`4F968` staan 7 onderbouwde `RULE-EXCEPTION: R30`, en in `858BC` nog 4 (2026-11-26). Retail houdt twee betekenissen
     in één pseudo, en een tweede local verplaatst een register. Waarschijnlijk hergebruikte het team generieke
     locals (`n`, `i`, `id`). Elke uitzondering blijft bewijs uit de bytes nodig hebben.
 11. **`827E4` is waarschijnlijk meerdere bronbestanden:** er zijn dubbele `"%8s"`/`"%4d"`-literals, en het eerste

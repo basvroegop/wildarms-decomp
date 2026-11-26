@@ -1,6 +1,6 @@
 module main (extracted/WILDARMS.EXE)
-  matched under the rules    772 / 1641  functions ( 47.0%)     163804 / 584320   bytes ( 28.0%)
-  bytes matched              776 / 1641  functions ( 47.3%)     166052 / 584320   bytes ( 28.4%)
+  matched under the rules    832 / 1641  functions ( 50.7%)     177500 / 584320   bytes ( 30.4%)
+  bytes matched              836 / 1641  functions ( 50.9%)     179748 / 584320   bytes ( 30.8%)
  unit src/main/10770.c
   matched under the rules     16 / 19    functions ( 84.2%)       1820 / 5560     bytes ( 32.7%)
   bytes matched               16 / 19    functions ( 84.2%)       1820 / 5560     bytes ( 32.7%)
@@ -47,8 +47,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     26 / 58    functions ( 44.8%)       3912 / 23236    bytes ( 16.8%)
   bytes matched               26 / 58    functions ( 44.8%)       3912 / 23236    bytes ( 16.8%)
  unit src/main/5BA18.c
-  matched under the rules    110 / 135   functions ( 81.5%)      17444 / 27736    bytes ( 62.9%)
-  bytes matched              110 / 135   functions ( 81.5%)      17444 / 27736    bytes ( 62.9%)
+  matched under the rules    115 / 135   functions ( 85.2%)      18000 / 27736    bytes ( 64.9%)
+  bytes matched              115 / 135   functions ( 85.2%)      18000 / 27736    bytes ( 64.9%)
  unit src/main/62670.c
   matched under the rules     16 / 21    functions ( 76.2%)       5148 / 8876     bytes ( 58.0%)
   bytes matched               16 / 21    functions ( 76.2%)       5148 / 8876     bytes ( 58.0%)
@@ -80,8 +80,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     27 / 32    functions ( 84.4%)       6292 / 12504    bytes ( 50.3%)
   bytes matched               27 / 32    functions ( 84.4%)       6292 / 12504    bytes ( 50.3%)
  unit src/main/858BC.c
-  matched under the rules      2 / 68    functions (  2.9%)         16 / 21552    bytes (  0.1%)
-  bytes matched                2 / 68    functions (  2.9%)         16 / 21552    bytes (  0.1%)
+  matched under the rules     57 / 68    functions ( 83.8%)      13156 / 21552    bytes ( 61.0%)
+  bytes matched               57 / 68    functions ( 83.8%)      13156 / 21552    bytes ( 61.0%)
  unit src/main/8ACEC.c
   matched under the rules      4 / 4     functions (100.0%)       1120 / 1120     bytes (100.0%)
   bytes matched                4 / 4     functions (100.0%)       1120 / 1120     bytes (100.0%)
