@@ -334,6 +334,22 @@ Alle verzoeken tot en met de structuurlane van 2026-11-26 zijn verwerkt. Nog ope
     - `unk_7C`/`unk_7E` worden als halfword én als woord gelezen: een union.
   - **`D_8012D108.unk_4C`** wordt `struct EXEC *`.
   - **`13CAC.h`:** `void func_8002FAA8( void );`.
+- **Uit lane 55710 (2026-11-26):**
+  - **`btl_local.h`, `UnkCtx_80071C48`** (blokkeert het grootste deel van de rest van 55710):
+    - `unk_4` is de pointer naar de state-handler, en `unk_A` is `s16`;
+    - op +0x7048 en +0x7084 staan getypeerde `UnkMove_8006C250`-members;
+    - `s32` op +0x7024..30, +0x7038..40 en +0x7108..14;
+    - het blok 0x6D68–0x6F9x, en +0x7514..20 en +0x752C;
+    - de totale grootte is 0x7578 (`func_800678EC` wist zoveel).
+  - **`D_80104C88`** is een `UnkStruct_80114CD0`, geen `s16`. Hij krijgt `u8 unk_2/3` en `s32 unk_24/28`, en de
+    users lezen `.unk_0`.
+  - **`UnkObj_800A17F0`:** members op +0x50..60, en `s32 unk_78`.
+  - **`game_state.h`:**
+    - `unkGame_t.unk_42C` wordt `u32`, `unk_432` wordt `u16` (`D_8013420A`);
+    - `UnkStruct_801341E0.unk_26`;
+    - `unk801341E8_t.u8 unk_45`.
+  - **`13CAC.h`:** `func_80024C40`.
+  - **`D_800D2EA0`** (`u16 *`, gedefinieerd in 11D28.c) staat tijdelijk in `55710.h`. Verhuizen naar `11D28.h`.
 - **Zwakke unitgrenzen, niet verlegd:** binnen 515FC op 0x80062804, en `6491C | 6824C`.
 
 ### Rule-wijzigingen ten opzichte van de catalogus
