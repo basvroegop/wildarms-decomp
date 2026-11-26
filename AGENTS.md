@@ -283,7 +283,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Ongebruikte `RECT` (frame van 8 bytes) | 48D0C: `func_8005FE24`, `func_800602F8` (en de draft `func_8005DA60`); 53710: `func_80065010`; 41554: `func_80054AA8` (draft) | debug-restant (R17-genuine), kopieerrestant of nog onbekende bron. Nieuw bewijs: de tweeling `func_80064958` heeft een echte `RECT` op dezelfde stackplek. |
 | Fantoomframe van 16 bytes | 41554: `func_8005529C` | geen spelling gevonden die het geeft |
 | `flags` als `short` of `int` | 41554: `func_80056510` | de callers sign-extenden naar short, de body niet opnieuw; dat kan een definitie zijn die het prototype van de callers niet zag |
-| `D_8010E158` als member van `D_8010DFB8` (+0x1A0) | 53710: `func_800653E0` | de grootte van het blok is open. Nieuw bewijs: `func_800A73A0` kopieert één gebied van 0x200 bytes naar `D_8010DFB8`, en dat reikt voorbij +0x1A0. |
+| `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` (+0x1A0/+0x194) | 53710: `func_800653E0`; 74684: `func_80086880` | de grootte van het blok is open. Nieuw bewijs: `func_800A73A0` kopieert één gebied van 0x200 bytes naar `D_8010DFB8`, en dat reikt voorbij +0x1A0. |
 | Ariteit van `func_8007D660` | 712B4: `8225C`, `833C8`, `83874`, `83C74`, `846F4`, `84A88`; 74684: `85EA8`, `86328`, `871B4`, `87520`, `876C4` | 712B4/74684 geven 7 argumenten mee, 62670/7EDCC 6, en de callee leest alleen arg 4 en 5. Waarschijnlijk ontbrak in het origineel een prototype (R25-uitzondering), maar dat is onbewezen. |
 | Ongebruikte stackgebieden | 0x440 bytes: `func_8008457C`, `func_80087484`; 0x40 bytes: `func_80083078` | wat er in het origineel stond |
 | Welke callee een waarde teruggeeft | 48D0C: `func_8005C130` | `func_8005C054`, `func_80045954` of `func_80057DEC` als impliciete `int` |
@@ -317,8 +317,22 @@ Alle verzoeken tot 2026-11-26 zijn verwerkt. Nog open:
       `D_800D2630`/`D_800D2634` (die 13CAC beschrijft);
     - `515FC.h`: `func_80062FE4`;
     - `11D28.h`: `D_800D2EA4`, en `D_800D3064`/`3066` worden `s16`.
-- **Unitgrens `74684 | 7762C`:** ligt waarschijnlijk eerder, rond 0x800877E8 of 0x80087A74. Tabel `D_800C9614`
-  (7762C) noemt 74684-functies.
+- **Uit de battle-lane (2026-11-26):**
+  - **`UnkObj_8008E14C` begint met een view (`unk8012CD38_t`).** Bewijs:
+    - `func_8007553C` geeft het hele record door als view;
+    - `func_800890F8` leest de translatie op +0xC en het veld direct na de view;
+    - `unk_0`/`unk_1C..24` van 62670 vallen op de teller en de schaal van de view.
+
+    Dit raakt 62670.c en 74684.c, en maakt `func_8007553C` vrij (samen met het verzoek uit 13CAC).
+  - **`unk8012CD38_t`** is nu gedeeld (13CAC, 33EE8, battle), maar staat in `10770.h`. Verplaats hem naar een
+    gedeelde header.
+- **Unitgrens `74684 | 7762C`: sterk bewijs voor 0x800877E8.**
+  - De handlertabel van 74684 eindigt bij `func_800876C4`.
+  - Vanaf `func_800877E8` begint het effectsysteem dat `D_800C9614` (7762C) aanroept.
+  - In de bss van 74684 staat `D_800DCCC8` (0x1C bytes), die alleen 7762C gebruikt. De bss van 7762C begint dus
+    waarschijnlijk op 0x800DCCC8.
+- **Mogelijke unitgrens `6491C | 6824C` (zwak):** de poolfuncties `func_800789BC`–`func_80078DB0` staan vlak voor
+  6824C, dat dezelfde pools gebruikt.
 
 ### Rule-wijzigingen ten opzichte van de catalogus
 
