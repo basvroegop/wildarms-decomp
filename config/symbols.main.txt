@@ -1073,6 +1073,12 @@ D_800D2714 = 0x800D2714; // size:0x4
 D_800D2718 = 0x800D2718; // size:0x1
 D_800D271C = 0x800D271C; // size:0x4
 D_800D2720 = 0x800D2720; // size:0x7
+// 1EEF4 .sdata
+D_800D25EC = 0x800D25EC; // size:0x1
+D_800D25F0 = 0x800D25F0; // size:0x8
+D_800D25F8 = 0x800D25F8; // size:0x2
+D_800D25FA = 0x800D25FA; // size:0x2
+D_800D25FC = 0x800D25FC; // size:0x2
 // 97C70 .data and .sdata
 D_800CAD08 = 0x800CAD08; // size:0xC
 D_800D2954 = 0x800D2954; // size:0x8

@@ -426,7 +426,10 @@ segments:
       # 11D28's .sdata ends on "sim:" (0x29 bytes): the 3 bytes up to 13CAC's are linker fill.
       - [0xC1989, pad, 11D28_sdata_pad]
       - [0xC198C, .sdata, 13CAC]
-      - [0xC19CC, sdata, 1EEF4]
+      - [0xC19CC, .sdata, 1EEF4]
+      # 1EEF4's .sdata ends on a short (0x12 bytes); retail starts 281D4's .sdata 4-aligned, which
+      # the SUBALIGN(2) link cannot reproduce for a C object: the 2 bytes are linker fill.
+      - [0xC19DE, pad, 1EEF4_sdata_pad]
       # 281D4's .sdata: func_80038DF4 reaches D_800D2600..D_800D2614 through $gp, 1EEF4 and 33EE8
       # reach them only absolutely (1EEF4 reaches D_800D25EC..D_800D25FC through $gp)
       - [0xC19E0, sdata, 281D4]
