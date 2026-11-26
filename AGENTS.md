@@ -284,8 +284,10 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Fantoomframe van 16 bytes | 41554: `func_8005529C` | geen spelling gevonden die het geeft |
 | `flags` als `short` of `int` | 41554: `func_80056510` | de callers sign-extenden naar short, de body niet opnieuw; dat kan een definitie zijn die het prototype van de callers niet zag |
 | `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` (+0x1A0/+0x194) | 53710: `func_800653E0`; 74684: `func_80086880` | de grootte van het blok is open. Nieuw bewijs: `func_800A73A0` kopieert één gebied van 0x200 bytes naar `D_8010DFB8`, en dat reikt voorbij +0x1A0. |
+| Ariteit van `func_8003B270` | 281D4: `func_8003B270` (de gematchte `func_8003B330` geeft 1 argument mee, de definitie en twee andere callers 3) | hetzelfde patroon als bij `func_8007D660` |
+| Layout van het gat in `unkGame_t` | `unk_B0[0x34]` plus drie records van 0x30 bytes op `unk_E4` | +0xE4 is gekozen omdat drie records dan precies op `unk_174` eindigen; dat is het zachtste stuk van de layout |
 | Ariteit van `func_8007D660` | 712B4: `8225C`, `833C8`, `83874`, `83C74`, `846F4`, `84A88`; 74684: `85EA8`, `86328`, `871B4`, `87520`, `876C4` | 712B4/74684 geven 7 argumenten mee, 62670/7EDCC 6, en de callee leest alleen arg 4 en 5. Waarschijnlijk ontbrak in het origineel een prototype (R25-uitzondering), maar dat is onbewezen. |
-| Ongebruikte stackgebieden | 0x440 bytes: `func_8008457C`, `func_80087484`; 0x40 bytes: `func_80083078`; 0x20 bytes (de grootte van een `VagAtr`): `func_80063C94` | wat er in het origineel stond |
+| Ongebruikte stackgebieden | 8 bytes: `func_8002F42C` (13CAC; de permuter sluit hem alleen met een `volatile`-pad, en dat is een fakematch); 0x440 bytes: `func_8008457C`, `func_80087484`; 0x40 bytes: `func_80083078`; 0x20 bytes (de grootte van een `VagAtr`): `func_80063C94` | wat er in het origineel stond |
 | No-op-store (`lhu`/`sh` van dezelfde waarde) | 515FC: `func_80063B00` (`MATCH-PENDING`, R17-zelftoewijzing) | een macro, een volatile of een hardwareveld, of een andere bron |
 | Welke callee een waarde teruggeeft | 48D0C: `func_8005C130` | `func_8005C054`, `func_80045954` of `func_80057DEC` als impliciete `int` |
 | Recordgrootte bij `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C` | `D_800D2E12` (= `D_800D2E0C`+6, als byte gebruikt), `D_800D2DFA` | records van 6 bytes met losse +6-globals, of 8 bytes met een member op +6 |
@@ -296,61 +298,12 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 
 ### Verzoeken voor subsysteemheaders (verwerkt door een header-lane)
 
-Alle verzoeken tot 2026-11-26 zijn verwerkt. Nog open:
-- **`UnkUnit_80071C48`:** velden op `unk_104`, `unk_120`, `unk_10B/10C` en `unk_1D4`. Ze worden pas toegevoegd zodra
-  gematchte code hun type laat zien.
-- **Uit lane 13CAC (2026-11-26):**
-  - **`game_state.h`:**
-    - `unk8012D134_t` krijgt velden: s16 op 0/2/4/6; u16 op 8/A/C/14; u8 op 16–18 (maakt 13CAC `26A40`,
-      `26B9C`, `26CBC` en `26EF0` vrij);
-    - `D_8012D108.unk_34` wordt `u16 *`;
-    - `unk8012D130_t` krijgt `u8 unk_1`;
-    - `unk801341E8_t` krijgt `unk_24` (een pointer naar een struct met `unk_1C`/`unk_24`/`unk_28`), `unk_4E` en
-      `unk_50`;
-    - `unk8012D140_t` gaat voorbij +0x124 door (vier RECT-achtige entries);
-    - `D_8012D108.unk_38` wordt bytegewijs gelezen;
-    - `D_80120240.unk_1C..22` wordt als 32-bit woord getest (een union of een paartype).
-  - **`btl_local.h`:** `UnkObj_8008E14C` begint met een `unk8012CD38_t`, zodat `func_80026770`/`26798`
-    `unk8012CD38_t *` aannemen.
-  - **Unitheaders:**
-    - `8CCB8.h`: `func_800A67B0( s16, u8, u8 )`;
-    - `33EE8.h`: prototypes voor `func_8004CC68`/`8004CDD0`/`80050354`, en externs voor
-      `D_800D2630`/`D_800D2634` (die 13CAC beschrijft);
-    - `515FC.h`: `func_80062FE4`;
-    - `11D28.h`: `D_800D2EA4`, en `D_800D3064`/`3066` worden `s16`.
-- **Uit lane 515FC/281D4 (2026-11-26):**
-  - **`game_state.h`:**
-    - `D_8012D108.unk_3C`/`unk_30`/`unk_68` worden `UnkActorDef_800588A4 *`, `UnkArea_8012D138 *` en
-      `UnkSfx_8001E2E4 *`. Die typen staan nu in `281D4.h`/`515FC.h` en verhuizen mee.
-    - Het gat in `unkGame_t` met `D_80133EC0`/`EC4`/`EDC` krijgt velden.
-    - De records op `D_80134218` (3 × 0xC bytes, naast `D_8013420C`) hebben een eigenaar nodig.
-  - **Unitheaders:**
-    - `1EEF4.h`: `func_80030964`, `func_80034214`, `func_80034330`;
-    - `13CAC.h`: `func_8002B6A4`, `func_8002B6B4` (al aanwezig na de 13CAC-merge? controleren);
-    - `33EE8.h`: `D_800D263C`, en `func_800434BC`, `func_80044360`, `func_80044BF4`, `func_800457C8`;
-    - `10770.h`: `D_800D2C48` (10770 komt er via `$gp` bij).
-  - **Unitgrenzen:**
-    - **515FC begint op 0x8006210C:** de handlertabel `D_800C8B14` noemt `func_8006210C`/`func_800621F4`, die nu
-      in 4F968 staan.
-    - **515FC zelf is waarschijnlijk twee modules:** menu (0x8006210C–0x80062804) en sound driver (vanaf
-      0x80062804).
-    - **De `.sdata` van 281D4** begint op 0x800D2600, binnen de huidige 1EEF4-subsegment.
-- **Uit de battle-lane (2026-11-26):**
-  - **`UnkObj_8008E14C` begint met een view (`unk8012CD38_t`).** Bewijs:
-    - `func_8007553C` geeft het hele record door als view;
-    - `func_800890F8` leest de translatie op +0xC en het veld direct na de view;
-    - `unk_0`/`unk_1C..24` van 62670 vallen op de teller en de schaal van de view.
-
-    Dit raakt 62670.c en 74684.c, en maakt `func_8007553C` vrij (samen met het verzoek uit 13CAC).
-  - **`unk8012CD38_t`** is nu gedeeld (13CAC, 33EE8, battle), maar staat in `10770.h`. Verplaats hem naar een
-    gedeelde header.
-- **Unitgrens `74684 | 7762C`: sterk bewijs voor 0x800877E8.**
-  - De handlertabel van 74684 eindigt bij `func_800876C4`.
-  - Vanaf `func_800877E8` begint het effectsysteem dat `D_800C9614` (7762C) aanroept.
-  - In de bss van 74684 staat `D_800DCCC8` (0x1C bytes), die alleen 7762C gebruikt. De bss van 7762C begint dus
-    waarschijnlijk op 0x800DCCC8.
-- **Mogelijke unitgrens `6491C | 6824C` (zwak):** de poolfuncties `func_800789BC`–`func_80078DB0` staan vlak voor
-  6824C, dat dezelfde pools gebruikt.
+Alle verzoeken tot en met de structuurlane van 2026-11-26 zijn verwerkt. Nog open:
+- **`UnkUnit_80071C48`:** velden op `unk_120` (pas toevoegen zodra gematchte code het type laat zien).
+- **Ontbrekende prototypes:** `func_80044360` (2D704), `func_80044BF4` en `func_800457C8` (33EE8).
+- **281D4 `func_8003A850`:** heeft symbolen nodig voor de defs op 0x80019B34 en de spawn-records op 0x80019B80
+  (geïndexeerd met `c + 1`), plus een spawntype van 0x20 bytes.
+- **Zwakke unitgrenzen, niet verlegd:** binnen 515FC op 0x80062804, en `6491C | 6824C`.
 
 ### Rule-wijzigingen ten opzichte van de catalogus
 
