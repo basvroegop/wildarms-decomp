@@ -15,6 +15,9 @@ extern s32 (*D_800C8FD0[21])( UnkCtx_80071C48 *ctx );
 //
 s32  func_8007553C( s32 state, UnkCtx_80071C48 *ctx );
 void func_80075704( s32 id, UnkCtx_80071C48 *ctx );
+void func_80075F38( UnkObj_8008E14C *obj, s32 idx, s32 flags, s16 *data );
+void func_8007610C( UnkObj_8008E14C *obj, s32 idx );
+void func_80076DF0( UnkTex_8006C95C *tex );
 void func_800789BC( UnkModel_800789BC *rec, s32 id );
 void func_80078A7C( s32 idx, s32 id );
 void func_80078AC0( s32 idx, s32 id, s32 flags );

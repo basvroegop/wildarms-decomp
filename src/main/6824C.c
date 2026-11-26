@@ -3,9 +3,147 @@
 #include "common.h"
 #include "main/main.h"
 
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_80078E6C);
+#include <abs.h>
 
+#ifdef NON_MATCHING
+// this unit's .sbss (statics: 0x800D2A80 lies between 62670's and 6C9EC's); stays with the draft
+// of func_80078E6C, its only user, until the .sbss can be built in C (see there)
+static s32 D_800D2A80;              // frames func_80078E6C has run
+static s32 D_800D2A84;              // its inner radius
+static s32 D_800D2A88;              // its outer radius
+#endif
+
+#ifdef NON_MATCHING
+// NON_MATCHING: same calls, CFG and stores; a schedule residue in the colour stores (retail
+// moves angle += 0x200 up past the u8 truncations of r, g, b). Also blocked twice: its statics
+// cannot be placed at 0x800D2A80 while the .sbss of the units before 6824C is asm without size
+// (a dot-form .sbss lands at the start of the .sbss), and the VECTOR cast (MATCH-PENDING) waits
+// for UnkVec_8006C250 to be settled as VECTOR. Tried: turn first in the loop head (closer),
+// r/g/b order and type, interleaved stores.
+/*
+================
+func_80078E6C
+
+Eight rings of lines in random colours around unit, growing for 13 frames (parts 0 to 7, set up
+when again is 0); returns 0 once they are freed
+================
+*/
+s32 func_80078E6C( UnkUnit_80071C48 *unit, s32 again )
+{
+    UnkPart_80078DB0        *part;
+    UnkPartData_80078DB0    *line;
+    UnkVec_8006C250         pos;
+    s32                     running = 1;
+    s32                     angle;
+    s32                     turn;
+    s32                     i;
+    u8                      r;
+    u8                      g;
+    u8                      b;
+
+    if ( again == 0 ) {
+        for ( i = 0; i < 8; i++ ) {
+            func_80078DB0( i, 8, 7, 1 );
+        }
+        D_800D2A80 = 0;
+    }
+    D_800D2A88 = D_800D2A80 * 8 + 32;
+    D_800D2A84 = ( D_800D2A80 << 7 ) / 12;
+    pos = unit->unk_194.unk_2C;
+    func_8006CEF4( &pos, &unit->unk_168 );
+    pos.unk_0 /= 256;
+    pos.unk_4 /= 256;
+    pos.unk_8 /= 256;
+    for ( turn = 0x100, i = 0; i < 8; i++, turn += 0x200 ) {
+        part = &D_800D2C44[i];
+        // MATCH-PENDING: the cast stands for a type question; UnkVec_8006C250 looks like VECTOR
+        // (copied whole into the view's translation here; header request)
+        part->unk_4.unk_C = *(VECTOR *)&pos;
+        part->unk_4.unk_4.vy = turn;
+        line = part->unk_54;
+        for ( angle = ( i & 1 ) << 8; angle < 0x1000; angle += 0x200 ) {
+            line->unk_4.vx = rcos( angle ) * D_800D2A84 / 4096;
+            line->unk_4.vy = rsin( angle ) * D_800D2A84 / 4096;
+            line->unk_4.vz = 0;
+            line->unk_10.vx = rcos( angle ) * D_800D2A88 / 4096;
+            line->unk_10.vy = rsin( angle ) * D_800D2A88 / 4096;
+            line->unk_10.vz = 0;
+            r = rand() & 1;
+            g = rand() & 1;
+            b = rand() & 1;
+            line->unk_0.r = r << 6;
+            line->unk_0.g = g << 6;
+            line->unk_0.b = b << 6;
+            line->unk_C.r = r * 255;
+            line->unk_C.g = g * 255;
+            line->unk_C.b = b * 255;
+            line++;
+        }
+    }
+    if ( ++D_800D2A80 >= 13 ) {
+        func_80078D84();
+        running = 0;
+    }
+    return running;
+}
+#else
+INCLUDE_ASM("asm/main/nonmatchings/6824C", func_80078E6C);
+#endif
+
+#ifdef NON_MATCHING
+// NON_MATCHING: same calls, CFG and stores; schedule residue: retail fills the delay slot of
+// rcos with the rand() % 60 and moves angle += 16 up past the last stores. Tried: radius in one
+// statement (worse), 60 + first (worse), while/do-while/increment in the body, chained colour
+// stores.
+/*
+================
+func_80079158
+
+Step 0 sets up part 0 (256 lines) and step 1 fills it: a ring of lines from a random radius of
+60 to 119 out to 200, black to grey; step 2 frees the part and the records
+================
+*/
+void func_80079158( s32 step )
+{
+    UnkPart_80078DB0        *part;
+    UnkPartData_80078DB0    *line;
+    s32                     angle;
+    s32                     radius;
+
+    part = D_800D2C44;
+    switch ( step ) {
+    case 0:
+        part = func_80078DB0( 0, 256, 9, 1 );
+        // fall through
+    case 1:
+        line = part->unk_54;
+        for ( angle = 0; angle < 0x1000; angle += 16 ) {
+            radius = rand() % 60;
+            radius += 60;
+            line->unk_4.vx = rcos( angle ) * radius / 4096;
+            line->unk_4.vy = rsin( angle ) * radius / 4096;
+            line->unk_4.vz = 0;
+            line->unk_10.vx = rcos( angle ) * 200 / 4096;
+            line->unk_10.vy = rsin( angle ) * 200 / 4096;
+            line->unk_10.vz = 0;
+            line->unk_0.r = 0;
+            line->unk_0.g = 0;
+            line->unk_0.b = 0;
+            line->unk_C.r = 0x80;
+            line->unk_C.g = 0x80;
+            line->unk_C.b = 0x80;
+            line++;
+        }
+        break;
+    case 2:
+        part->unk_0 = 0;
+        D_800D2EB0 = 0;
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_80079158);
+#endif
 
 /*
 ================
@@ -24,15 +162,191 @@ void func_80079324( UnkCtx_80071C48 *ctx, s32 mask )
     }
 }
 
+#ifdef NON_MATCHING
+// NON_MATCHING: exact but for the unused search loop: here it leaves an 8-byte phantom slot
+// (frame 0x48, retail 0x40) and swaps i and the unk_54 cursor ($a1/$a2). Tried: while, goto,
+// nested ifs, a unit local, no group local, local order.
+/*
+================
+func_80079348
+
+Places the two moves of ctx->unk_7024 (handler 4, 16 frames) for the camera setting
+D_80134268.unk_1: below 2 handler 1 for both; 2 a side view, each at its start's distance
+(ctx->unk_7028, ctx->unk_7038) from the middle, with the picture D_800D2EAA 0x179 or 0xA0
+shifted by 100; above, a view from the front. The places are kept in D_8012D760
+================
+*/
+void func_80079348( UnkCtx_80071C48 *ctx )
+{
+    UnkGroup_80071C48   *group;
+    UnkVec_8006C250     to0;
+    UnkVec_8006C250     to1;
+    s32                 i;
+    s32                 x;
+    s32                 z;
+
+    if ( D_80134268.unk_1 < 2 ) {
+        ctx->unk_7108 = 1;
+        ctx->unk_710A = 1;
+        return;
+    }
+    // R36: the search's result is not used, as in retail
+    for ( i = 0; i < ctx->unk_50; i++ ) {
+        group = &ctx->unk_64[ctx->unk_54[i]];
+        if ( group->unk_A != 0 && ( group->unk_1C[group->unk_C[0]].unk_8->unk_88 & 0x8000 ) ) {
+            break;
+        }
+    }
+    if ( D_80134268.unk_1 == 2 ) {
+        x = abs( ctx->unk_7028.unk_0 ) / 10;
+        z = abs( ctx->unk_7028.unk_8 ) / 10;
+        to0.unk_0 = -csqrt( ( x * x + z * z ) << 12 ) / 4096 * 10;
+        to0.unk_4 = -300;
+        to0.unk_8 = 0;
+        x = abs( ctx->unk_7038.unk_0 ) / 10;
+        z = abs( ctx->unk_7038.unk_8 ) / 10;
+        to1.unk_0 = -csqrt( ( x * x + z * z ) << 12 ) / 4096 * 10;
+        to1.unk_4 = ctx->unk_7038.unk_4;
+        to1.unk_8 = 0;
+        if ( D_800D2EAA == 0x179 ) {
+            to0.unk_0 -= 100;
+        }
+        if ( D_800D2EAA == 0xA0 ) {
+            to1.unk_0 += 100;
+        }
+    } else {
+        x = abs( ctx->unk_7028.unk_0 ) / 10;
+        z = abs( ctx->unk_7028.unk_8 ) / 10;
+        to0.unk_0 = 0;
+        to0.unk_4 = ctx->unk_7028.unk_4;
+        to0.unk_8 = -csqrt( ( x * x + z * z ) << 12 ) / 4096 * 10;
+        x = abs( ctx->unk_7038.unk_0 ) / 10;
+        z = abs( ctx->unk_7038.unk_8 ) / 10;
+        to1.unk_0 = 0;
+        to1.unk_4 = ctx->unk_7038.unk_4;
+        to1.unk_8 = -csqrt( ( x * x + z * z ) << 12 ) / 4096 * 10;
+    }
+    func_8006CF68( &ctx->unk_7048, &to0 );
+    ctx->unk_7048.unk_0 = 16;
+    ctx->unk_7048.unk_4 = 16;
+    ctx->unk_7048.unk_8 = 0;
+    ctx->unk_7108 = 4;
+    D_8012D760[0] = to0;
+    func_8006CF68( &ctx->unk_7084, &to1 );
+    ctx->unk_7084.unk_0 = 16;
+    ctx->unk_7084.unk_4 = 16;
+    ctx->unk_7084.unk_8 = 0;
+    ctx->unk_710A = 4;
+    D_8012D760[1] = to1;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_80079348);
+#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_80079778);
+/*
+================
+func_80079778
 
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_80079824);
+Moves 0 and 1 of ctx->unk_7024 (handler 4) in 16 frames: move 0 to place D_800D2EB4 of
+D_800C9174, mirrored at random, move 1 to D_800C92C4
+================
+*/
+void func_80079778( UnkCtx_80071C48 *ctx )
+{
+    func_8006CF68( &ctx->unk_7048, &D_800C9174[D_800D2EB4] );
+    if ( rand() & 1 ) {
+        ctx->unk_7048.unk_1C.unk_0 = -ctx->unk_7048.unk_1C.unk_0;
+    }
+    ctx->unk_7048.unk_0 = 16;
+    ctx->unk_7048.unk_4 = 16;
+    ctx->unk_7048.unk_8 = 0;
+    ctx->unk_7108 = 4;
+    func_8006CF68( &ctx->unk_7084, D_800C92C4 );
+    ctx->unk_7084.unk_0 = 16;
+    ctx->unk_7084.unk_4 = 16;
+    ctx->unk_7084.unk_8 = 0;
+    ctx->unk_710A = 4;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_800798F4);
+/*
+================
+func_80079824
 
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_800799D0);
+Moves 0 and 1 of ctx->unk_7024 (handler 4) in 32 frames: move 0 to D_800C92E4, mirrored at
+random, move 1 to where unit is, plus its unk_168
+================
+*/
+void func_80079824( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
+{
+    func_8006CF68( &ctx->unk_7048, &D_800C92E4 );
+    if ( rand() & 1 ) {
+        ctx->unk_7048.unk_1C.unk_0 = -ctx->unk_7048.unk_1C.unk_0;
+    }
+    ctx->unk_7048.unk_0 = 32;
+    ctx->unk_7048.unk_4 = 32;
+    ctx->unk_7048.unk_8 = 0xE0;
+    ctx->unk_7108 = 4;
+    ctx->unk_7084.unk_1C = unit->unk_194.unk_2C;
+    func_8006CEF4( &ctx->unk_7084.unk_1C, &unit->unk_168 );
+    ctx->unk_7084.unk_0 = 32;
+    ctx->unk_7084.unk_4 = 32;
+    ctx->unk_7084.unk_8 = 0xE0;
+    ctx->unk_710A = 4;
+}
+
+/*
+================
+func_800798F4
+
+Kind 17: moves 0 and 1 of ctx->unk_7024 (handler 4) in 32 frames to places of D_800C92F4; move
+0 to its second place with D_800D2EC4 8 or 9, mirrored at random
+================
+*/
+void func_800798F4( UnkCtx_80071C48 *ctx )
+{
+    D_800D2E74 = 17;
+    func_8006CF68( &ctx->unk_7048, &D_800C92F4[0] );
+    if ( D_800D2EC4 == 8 || D_800D2EC4 == 9 ) {
+        func_8006CF68( &ctx->unk_7048, &D_800C92F4[1] );
+    }
+    if ( rand() & 1 ) {
+        ctx->unk_7048.unk_1C.unk_0 = -ctx->unk_7048.unk_1C.unk_0;
+    }
+    ctx->unk_7048.unk_0 = 32;
+    ctx->unk_7048.unk_4 = 32;
+    ctx->unk_7048.unk_8 = 0xE0;
+    ctx->unk_7108 = 4;
+    func_8006CF68( &ctx->unk_7084, &D_800C92F4[2] );
+    ctx->unk_7084.unk_0 = 32;
+    ctx->unk_7084.unk_4 = 32;
+    ctx->unk_7084.unk_8 = 0xE0;
+    ctx->unk_710A = 4;
+}
+
+/*
+================
+func_800799D0
+
+Runs move 0 of ctx->unk_7024 (handler 4) over frames to the middle of where moves 0 and 1 are,
+at height -70
+================
+*/
+void func_800799D0( UnkCtx_80071C48 *ctx, s32 frames )
+{
+    UnkVec_8006C250 to;
+    UnkVec_8006C250 add;
+
+    to = ctx->unk_7048.unk_2C;
+    add = ctx->unk_7084.unk_2C;
+    to.unk_0 = ( to.unk_0 + add.unk_0 ) / 512;
+    to.unk_4 = -70;
+    to.unk_8 = ( to.unk_8 + add.unk_8 ) / 512;
+    func_8006CF68( &ctx->unk_7048, &to );
+    ctx->unk_7048.unk_0 = frames;
+    ctx->unk_7048.unk_4 = frames;
+    ctx->unk_7048.unk_8 = 0;
+    ctx->unk_7108 = 4;
+}
 
 /*
 ================
@@ -92,7 +406,44 @@ void func_80079BE8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     ctx->unk_710A = 5;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_80079BF8);
+/*
+================
+func_80079BF8
+
+Moves move 0 of ctx->unk_7024 (handler 4) over frames a third of the way from it towards move 1,
+at height -70 above; with unit's unk_4 and state bit 9 clear, also move 1 to the target of
+unit's command, at its own height
+================
+*/
+void func_80079BF8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 frames )
+{
+    UnkVec_8006C250 to;
+    UnkVec_8006C250 target;
+
+    to = ctx->unk_7048.unk_2C;
+    target = ctx->unk_7084.unk_2C;
+    to.unk_0 = ( ( to.unk_0 + target.unk_0 ) / 3 - target.unk_0 ) / 256;
+    to.unk_4 = -70;
+    to.unk_8 = ( ( to.unk_8 + target.unk_8 ) / 3 - target.unk_8 ) / 256;
+    to.unk_0 += ctx->unk_7048.unk_2C.unk_0 / 256;
+    to.unk_4 += ctx->unk_7048.unk_2C.unk_4 / 256;
+    to.unk_8 += ctx->unk_7048.unk_2C.unk_8 / 256;
+    func_8006CF68( &ctx->unk_7048, &to );
+    ctx->unk_7048.unk_0 = frames;
+    ctx->unk_7048.unk_4 = frames;
+    ctx->unk_7048.unk_8 = 0;
+    ctx->unk_7108 = 4;
+    if ( unit->unk_4 != NULL && func_800705D0( unit->unk_1D, 9 ) == 0 ) {
+        func_8006FC2C( ctx, unit, unit->unk_128->unk_4, unit->unk_128->unk_6, &target );
+        ctx->unk_7084.unk_1C.unk_0 = ctx->unk_7084.unk_2C.unk_0;
+        ctx->unk_7084.unk_1C.unk_4 = target.unk_4;
+        ctx->unk_7084.unk_1C.unk_8 = ctx->unk_7084.unk_2C.unk_8;
+        ctx->unk_7084.unk_0 = frames;
+        ctx->unk_7084.unk_4 = frames;
+        ctx->unk_7084.unk_8 = 0;
+        ctx->unk_710A = 4;
+    }
+}
 
 /*
 ================
@@ -116,7 +467,43 @@ void func_80079DE0( UnkCtx_80071C48 *ctx, UnkVec_8006C250 *pos, s32 frames, s32 
     ctx->unk_710A = 4;
 }
 
+#ifdef NON_MATCHING
+// NON_MATCHING: exact (checked) once the call sees func_8006C6A0 return an int: retail stores
+// its result without the sign extension that 5BA18.h's s16 prototype gives (the definition does
+// return s16). Deferred like func_800AB91C: a call without a prototype in the original (R25)?
+/*
+================
+func_80079E64
+
+Move 0 of ctx->unk_7024 circles move 1 (handler 5) from where it is, turning by step a frame:
+a full turn in 0x1000 / |step| frames, or 16 without a step
+================
+*/
+void func_80079E64( UnkCtx_80071C48 *ctx, s32 step )
+{
+    s32 radius;
+    s32 angle;
+
+    ctx->unk_7048.unk_C = ctx->unk_7084.unk_2C;
+    ctx->unk_7048.unk_1C = ctx->unk_7048.unk_2C;
+    radius = func_8006CFF4( &ctx->unk_7048 );
+    angle = func_8006C6A0( ctx->unk_7048.unk_1C.unk_8 / 256, ctx->unk_7048.unk_1C.unk_0 / 256,
+                           ctx->unk_7048.unk_C.unk_8 / 256, ctx->unk_7048.unk_C.unk_0 / 256 );
+    ctx->unk_7048.unk_1C.unk_0 = radius;
+    ctx->unk_7048.unk_1C.unk_4 = angle;
+    ctx->unk_7048.unk_4 = 0;
+    if ( step != 0 ) {
+        ctx->unk_7048.unk_0 = 0x1000 / abs( step );
+    } else {
+        ctx->unk_7048.unk_0 = 16;
+    }
+    ctx->unk_7048.unk_8 = step;
+    ctx->unk_7108 = 5;
+    ctx->unk_710A = 0;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_80079E64);
+#endif
 
 /*
 ================
@@ -156,7 +543,41 @@ void func_80079FE4( UnkCtx_80071C48 *ctx, s32 frames )
     ctx->unk_6EF8.unk_4 = frames;
 }
 
+#ifdef NON_MATCHING
+// NON_MATCHING: exact (checked) once the call sees func_8006C6A0 return an int; see
+// func_80079E64.
+/*
+================
+func_80079FF8
+
+The move of ctx->unk_6EE4 circles from at the height of to (handler 3), from where to is,
+turning by step a frame: a full turn in 0x1000 / |step| frames, or 16 without a step
+================
+*/
+void func_80079FF8( UnkCtx_80071C48 *ctx, s32 step, UnkVec_8006C250 from, UnkVec_8006C250 to )
+{
+    s32 radius;
+    s32 angle;
+
+    ctx->unk_6EF8.unk_C = from;
+    ctx->unk_6EF8.unk_1C = to;
+    radius = func_8006CFF4( &ctx->unk_6EF8 );
+    angle = func_8006C6A0( ctx->unk_6EF8.unk_1C.unk_8 / 256, ctx->unk_6EF8.unk_1C.unk_0 / 256,
+                           ctx->unk_6EF8.unk_C.unk_8 / 256, ctx->unk_6EF8.unk_C.unk_0 / 256 );
+    ctx->unk_6EF8.unk_1C.unk_0 = radius;
+    ctx->unk_6EF8.unk_1C.unk_4 = angle;
+    if ( step != 0 ) {
+        ctx->unk_6EF8.unk_4 = ctx->unk_6EF8.unk_0 = 0x1000 / abs( step );
+    } else {
+        ctx->unk_6EF8.unk_4 = ctx->unk_6EF8.unk_0 = 16;
+    }
+    ctx->unk_6EF8.unk_8 = step;
+    ctx->unk_6EF8.unk_C.unk_4 = to.unk_4;
+    ctx->unk_701C = 3;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_80079FF8);
+#endif
 
 /*
 ================
@@ -657,21 +1078,162 @@ void func_8007AFBC( UnkCtx_80071C48 *ctx, UnkObj_8007AFBC *obj )
     D_800C935C[obj->unk_138]( ctx, obj );
 }
 
+#ifdef NON_MATCHING
+// NON_MATCHING: exact (checked, relocations only) with a prototype for func_800678BC
+// ( UnkCtx_80071C48 *ctx ), which 55710.h does not have yet (header request).
+/*
+================
+func_8007B000
+
+The shake of ctx->unk_7024 (flag 0x4): from func_800678BC's place, a random step of up to half
+its size each way, for unk_7118 frames, the size shrinking by one a frame
+================
+*/
+void func_8007B000( UnkCtx_80071C48 *ctx )
+{
+    s32 half;
+
+    if ( ctx->unk_7024 & 4 ) {
+        func_800678BC( ctx );
+        if ( ctx->unk_7118 >= 2 ) {
+            half = ctx->unk_711A / 2;
+            if ( half > 0 ) {
+                ctx->unk_7514 += rand() % half - ctx->unk_711A;
+                ctx->unk_7518 += rand() % half - ctx->unk_711A;
+            }
+            ctx->unk_7118--;
+            ctx->unk_711A--;
+        } else {
+            ctx->unk_7024 &= ~4;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007B000);
+#endif
 
-INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E880);
+/*
+================
+func_8007B138
 
-INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E894);
+Move 1 of ctx->unk_7024 to the middle of move (high up, at -70 or -50), move 0 to one of 13
+turns around it, at a distance by frames and a random height; both in 16 frames
+================
+*/
+void func_8007B138( UnkCtx_80071C48 *ctx, UnkMove_8006C250 *move, s32 frames )
+{
+    UnkMove_8006C250    *move0 = &ctx->unk_7048;
+    UnkMove_8006C250    *move1 = &ctx->unk_7084;
+    UnkVec_8006C250     pos;
+    UnkVec_8006C250     to;
+    s32                 limits[5] = { 5, 7, 13, 17, 999 };
+    s32                 xs[5] = { 1400, 1500, 1600, 1700, 1800 };
+    s32                 zs[5] = { 1000, 1150, 1300, 1450, 1600 };
+    s32                 angle;
+    s32                 x;
+    s32                 z;
+    s32                 i;
 
-INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E8A8);
+    pos.unk_0 = ( move->unk_C.unk_0 + move->unk_1C.unk_0 ) / 512;
+    pos.unk_8 = ( move->unk_C.unk_8 + move->unk_1C.unk_8 ) / 512;
+    ctx->unk_7084.unk_0 = 16;
+    ctx->unk_7084.unk_4 = 16;
+    ctx->unk_7084.unk_8 = 0;
+    ctx->unk_710A = 4;
+    angle = rand() % 13 * 256 + 0x200;
+    // x and z stay unset for frames above 999
+    for ( i = 0; i < 5; i++ ) {
+        if ( frames <= limits[i] ) {
+            x = xs[i];
+            z = zs[i];
+            break;
+        }
+    }
+    to = pos;
+    to.unk_0 += rsin( angle ) * x / 4096;
+    to.unk_8 += rcos( angle ) * z / 4096;
+    move0->unk_0 = 16;
+    move0->unk_4 = 16;
+    move0->unk_8 = 0;
+    ctx->unk_7108 = 4;
+    to.unk_4 = -100 - rand() % 400;
+    if ( to.unk_4 >= -119 ) {
+        pos.unk_4 = -50;
+    } else {
+        pos.unk_4 = -70;
+    }
+    func_8006CF68( move1, &pos );
+    func_8006CF68( move0, &to );
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007B138);
+#ifdef NON_MATCHING
+// NON_MATCHING: exact (checked). Parked with func_8007B4A8, which shares its turns: GCC emits
+// one rodata copy for both, so the two leave INCLUDE_RODATA D_8001E8BC together.
+/*
+================
+func_8007B400
 
+func_8007BA54 with four turns; again, at 32 frames and 0xE0 (no turns: halfway to unit)
+================
+*/
+void func_8007B400( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
+{
+    s32 turns[4] = { -0x300, -0x200, 0x200, 0x300 };
+
+    if ( again == 0 ) {
+        func_8007BA54( ctx, unit, 16, 0, 0, turns, 4, 0x300 );
+    } else {
+        func_8007BA54( ctx, unit, 32, 0xE0, 1, NULL, -1, -1 );
+    }
+}
+#else
 INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E8BC);
 
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007B400);
+#endif
 
+#ifdef NON_MATCHING
+// NON_MATCHING: exact (checked) once func_80071AAC takes only the unit: every caller but 62670
+// passes one argument, and 5BA18's definition and 62670's call stay exact with a one-parameter
+// prototype (header request). Also MATCH-PENDING for the unk_7114 cast.
+/*
+================
+func_8007B4A8
+
+Kind 2: move 1 of ctx->unk_7024 to above unit (its unk_178), move 0 in 16 frames to one of four
+turns around unit; again, move 1 follows unit (handler 6)
+================
+*/
+void func_8007B4A8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
+{
+    s32 turns[4] = { -0x300, -0x200, 0x200, 0x300 };
+    s32 angle;
+
+    if ( again == 0 ) {
+        ctx->unk_7084.unk_1C = unit->unk_194.unk_2C;
+        func_8006CEF4( &ctx->unk_7084.unk_1C, &unit->unk_178 );
+        ctx->unk_7084.unk_0 = 16;
+        ctx->unk_7084.unk_4 = 16;
+        ctx->unk_7084.unk_8 = 0;
+        ctx->unk_710A = 4;
+        angle = func_80071AAC( unit )->unk_0.unk_4.vy;
+        func_80081F84( &ctx->unk_7048.unk_1C, &unit->unk_194.unk_2C, angle, unit->unk_108,
+                       turns[rand() % 4], 0x300 );
+        ctx->unk_7048.unk_1C.unk_4 = -0x2000;
+        ctx->unk_7048.unk_1C.unk_8 = 0;
+        ctx->unk_7048.unk_0 = 16;
+        ctx->unk_7048.unk_4 = 16;
+        ctx->unk_7048.unk_8 = 0;
+        ctx->unk_7108 = 4;
+    } else {
+        // MATCH-PENDING: the cast stands for a mistyped member (see func_80079BE8)
+        ctx->unk_7114 = (s32)unit;
+        ctx->unk_710A = 6;
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007B4A8);
+#endif
 
 /*
 ================
@@ -701,13 +1263,178 @@ void func_8007B5FC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007B678);
+/*
+================
+func_8007B678
 
+Kind 6 (once): stops move 1 of ctx->unk_7024 at the middle of where unit's move runs, high up;
+move 0 circles it from there (handler 6), from radius 100 and turn 0x200, growing
+================
+*/
+void func_8007B678( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
+{
+    if ( again == 0 ) {
+        ctx->unk_7084.unk_2C.unk_0 = ( unit->unk_194.unk_C.unk_0 + unit->unk_194.unk_1C.unk_0 ) / 2;
+        ctx->unk_7084.unk_2C.unk_8 = ( unit->unk_194.unk_C.unk_8 + unit->unk_194.unk_1C.unk_8 ) / 2;
+        ctx->unk_7084.unk_2C.unk_4 = -0x4600;
+        ctx->unk_710A = 0;
+        ctx->unk_7048.unk_2C = ctx->unk_7084.unk_2C;
+        ctx->unk_7048.unk_C = ctx->unk_7048.unk_2C;
+        ctx->unk_7048.unk_1C.unk_0 = 100;
+        ctx->unk_7048.unk_1C.unk_4 = 0x200;
+        ctx->unk_7048.unk_1C.unk_8 = 16;
+        ctx->unk_7048.unk_0 = 32;
+        ctx->unk_7048.unk_8 = 0x80;
+        ctx->unk_7048.unk_4 = 0;
+        ctx->unk_7108 = 6;
+    }
+}
+
+#ifdef NON_MATCHING
+// NON_MATCHING: exact (checked) once the call sees func_8006C6A0 return an int (see
+// func_80079E64) and with an unused UnkVec_8006C250 local: retail's frame has an untouched
+// 16-byte area (deferred: unused stack areas).
+/*
+================
+func_8007B744
+
+Kind 5: stops move 1 of ctx->unk_7024 at the middle of where unit's move runs, high up, and
+moves move 0 in 16 frames to above and in front of unit; again, move 0 circles move 1 from where
+it is (handler 5), in 0x55 frames, the way it faces
+================
+*/
+void func_8007B744( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
+{
+    UnkMove_8006C250    *move = &ctx->unk_7048;
+    s32                 radius;
+    s32                 angle;
+
+    if ( again == 0 ) {
+        ctx->unk_7084.unk_2C.unk_0 = ( unit->unk_194.unk_C.unk_0 + unit->unk_194.unk_1C.unk_0 ) / 2;
+        ctx->unk_7084.unk_2C.unk_8 = ( unit->unk_194.unk_C.unk_8 + unit->unk_194.unk_1C.unk_8 ) / 2;
+        ctx->unk_7084.unk_2C.unk_4 = -0x4600;
+        ctx->unk_710A = 0;
+        ctx->unk_7048.unk_1C = unit->unk_194.unk_2C;
+        ctx->unk_7048.unk_0 = 16;
+        ctx->unk_7048.unk_4 = 16;
+        ctx->unk_7048.unk_1C.unk_4 = -0x4600;
+        ctx->unk_7048.unk_8 = 0;
+        ctx->unk_7108 = 4;
+        ctx->unk_7048.unk_1C.unk_8 += -500 << 8;
+    } else {
+        ctx->unk_7048.unk_C = ctx->unk_7084.unk_2C;
+        ctx->unk_7048.unk_1C = ctx->unk_7048.unk_2C;
+        radius = func_8006CFF4( move );
+        angle = func_8006C6A0( ctx->unk_7048.unk_1C.unk_8 / 256, ctx->unk_7048.unk_1C.unk_0 / 256,
+                               ctx->unk_7048.unk_C.unk_8 / 256, ctx->unk_7048.unk_C.unk_0 / 256 );
+        ctx->unk_7048.unk_1C.unk_4 = angle;
+        ctx->unk_7048.unk_1C.unk_0 = radius;
+        ctx->unk_7048.unk_4 = 0;
+        ctx->unk_7048.unk_0 = 0x55;
+        ctx->unk_7048.unk_8 = ( ctx->unk_7048.unk_2C.unk_0 > 0 ) ? 0x30 : -0x30;
+        ctx->unk_7108 = 5;
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007B744);
+#endif
 
+#ifdef NON_MATCHING
+// NON_MATCHING: needs func_80071AAC( unit ) (see func_8007B4A8); then a register wall: retail
+// keeps ctx in $s0 and unit in $s1, here they swap. Same calls, CFG and stores.
+/*
+================
+func_8007B8E4
+
+Kind 7, step again: 0, func_8007BA54 with the five turns of D_800C936C; 1, move 1 of
+ctx->unk_7024 follows unit (handler 6) and move 0 stops at one of the turns of D_800C9380;
+2, func_8007BA54 at 32 frames and 0xE0 with the six turns of D_800C9390
+================
+*/
+void func_8007B8E4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
+{
+    s32 angle;
+
+    switch ( again ) {
+    case 0:
+        func_8007BA54( ctx, unit, 16, 0, 0, D_800C936C, 5, 0x300 );
+        break;
+    case 1:
+        ctx->unk_7084.unk_2C = unit->unk_194.unk_2C;
+        func_8006CEF4( &ctx->unk_7084.unk_2C, &unit->unk_178 );
+        // MATCH-PENDING: the cast stands for a mistyped member (see func_80079BE8)
+        ctx->unk_7114 = (s32)unit;
+        ctx->unk_710A = 6;
+        angle = func_80071AAC( unit )->unk_0.unk_4.vy;
+        func_80081F84( &ctx->unk_7048.unk_2C, &unit->unk_194.unk_2C, angle, unit->unk_108,
+                       D_800C9380[rand() % 4], 0x200 );
+        ctx->unk_7048.unk_2C.unk_4 = -0x2000;
+        ctx->unk_7048.unk_2C.unk_8 = 0;
+        ctx->unk_7108 = 0;
+        break;
+    case 2:
+        func_8007BA54( ctx, unit, 32, 0xE0, 0, D_800C9390, 6, 0x300 );
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007B8E4);
+#endif
 
+#ifdef NON_MATCHING
+// NON_MATCHING: needs func_80071AAC( unit ) (see func_8007B4A8); then a register wall: retail
+// leaves dist in its stack slot (loaded at the call) and gives angle $s4 and turn count's $s1;
+// here dist takes $s3 and angle $s0. Tried: local order, move last. Same calls, CFG and stores.
+/*
+================
+func_8007BA54
+
+Runs move 0 of ctx->unk_7024 (handler 4) over frames (unk_8 step): first move 1 to above unit
+(its unk_168) and move 0 to a random one of count turns around unit, at dist; again, move 0
+halfway to unit
+================
+*/
+void func_8007BA54( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 frames, s32 step,
+                    s32 again, s32 *turns, s32 count, s32 dist )
+{
+    UnkMove_8006C250    *move = &ctx->unk_7048;
+    s32                 angle;
+    s32                 turn;
+
+    if ( again == 0 ) {
+        ctx->unk_7084.unk_2C = unit->unk_194.unk_2C;
+        func_8006CEF4( &ctx->unk_7084.unk_2C, &unit->unk_168 );
+        ctx->unk_7084.unk_1C = ctx->unk_7084.unk_2C;
+        ctx->unk_7084.unk_C = ctx->unk_7084.unk_1C;
+    }
+    ctx->unk_710A = 0;
+    if ( again == 0 ) {
+        angle = func_80071AAC( unit )->unk_0.unk_4.vy;
+        turn = turns[rand() % count];
+        func_80081F84( &ctx->unk_7048.unk_C, &unit->unk_194.unk_2C, angle, unit->unk_108, turn,
+                       dist );
+        ctx->unk_7048.unk_C.unk_4 = 0;
+        func_8006CEF4( &ctx->unk_7048.unk_C, &unit->unk_168 );
+        ctx->unk_7048.unk_2C = ctx->unk_7048.unk_C;
+        func_80081F84( &ctx->unk_7048.unk_1C, &unit->unk_194.unk_2C, angle, unit->unk_108, turn,
+                       0x100 );
+        ctx->unk_7048.unk_1C.unk_4 = 0;
+        func_8006CEF4( &ctx->unk_7048.unk_1C, &unit->unk_168 );
+    } else {
+        ctx->unk_7048.unk_1C = ctx->unk_7048.unk_2C;
+        ctx->unk_7048.unk_1C.unk_0 += ( unit->unk_194.unk_2C.unk_0 - ctx->unk_7048.unk_2C.unk_0 ) / 2;
+        ctx->unk_7048.unk_1C.unk_4 = 0;
+        ctx->unk_7048.unk_1C.unk_8 += ( unit->unk_194.unk_2C.unk_8 - ctx->unk_7048.unk_2C.unk_8 ) / 2;
+        func_8006CEF4( &ctx->unk_7048.unk_1C, &unit->unk_168 );
+    }
+    move->unk_0 = frames;
+    move->unk_4 = frames;
+    move->unk_8 = step;
+    ctx->unk_7108 = 4;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007BA54);
+#endif
 
 /*
 ================
@@ -910,13 +1637,107 @@ s32 func_8007C06C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     // R36: falls off its end, like retail (implicit int)
 }
 
+#ifdef NON_MATCHING
+// NON_MATCHING: exact (checked). Parked with func_8007C188 and func_8007C368, which share its
+// turns (one rodata copy, D_8001E8CC): they leave INCLUDE_RODATA together.
+/*
+================
+func_8007C0F0
+
+func_8007BA54 with seven turns, once
+================
+*/
+void func_8007C0F0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
+{
+    s32 turns[7] = { 0, -0x200, -0x400, -0x600, 0x200, 0x400, 0x600 };
+
+    if ( again == 0 ) {
+        func_8007BA54( ctx, unit, 16, 0, 0, turns, 7, 0x300 );
+    }
+}
+#else
 INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E8CC);
 
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007C0F0);
+#endif
 
+#ifdef NON_MATCHING
+// NON_MATCHING: needs func_80071AAC( unit ) (see func_8007B4A8); then a register wall: retail
+// gives turn $s0, 0x200 $s1, &unit->unk_194.unk_2C $s2 and angle $s3; here angle takes $s0 and
+// the rest shift up by one. Tried: angle as s16 (worse). Same calls, CFG and stores.
+/*
+================
+func_8007C188
+
+Once: stops move 1 of ctx->unk_7024 above unit (its unk_178), and moves move 0 in 32 frames from
+high up at a random one of seven turns around unit down to it
+================
+*/
+void func_8007C188( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
+{
+    s32 turns[7] = { 0, -0x200, -0x400, -0x600, 0x200, 0x400, 0x600 };
+    s32 angle;
+    s32 turn;
+
+    if ( again == 0 ) {
+        ctx->unk_7084.unk_2C = unit->unk_194.unk_2C;
+        func_8006CEF4( &ctx->unk_7084.unk_2C, &unit->unk_178 );
+        ctx->unk_7084.unk_1C = ctx->unk_7084.unk_2C;
+        ctx->unk_7084.unk_C = ctx->unk_7084.unk_1C;
+        ctx->unk_710A = 0;
+        angle = func_80071AAC( unit )->unk_0.unk_4.vy;
+        turn = turns[rand() % 7];
+        func_80081F84( &ctx->unk_7048.unk_C, &unit->unk_194.unk_2C, angle, unit->unk_108, turn,
+                       0x200 );
+        ctx->unk_7048.unk_C.unk_4 = -300 << 8;
+        ctx->unk_7048.unk_2C = ctx->unk_7048.unk_C;
+        func_80081F84( &ctx->unk_7048.unk_1C, &unit->unk_194.unk_2C, angle, unit->unk_108, turn,
+                       0x200 );
+        ctx->unk_7048.unk_1C.unk_4 = -0x2000;
+        ctx->unk_7048.unk_0 = 32;
+        ctx->unk_7048.unk_4 = 32;
+        ctx->unk_7048.unk_8 = 0;
+        ctx->unk_7108 = 4;
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007C188);
+#endif
 
+#ifdef NON_MATCHING
+// NON_MATCHING: exact (checked); parked with func_8007C0F0 (see there).
+/*
+================
+func_8007C368
+
+Once: stops move 1 of ctx->unk_7024 above unit (its unk_178); move 0 circles it from high up
+(handler 5) from radius 400 at a random one of seven turns, 0x100 frames
+================
+*/
+void func_8007C368( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
+{
+    s32 turns[7] = { 0, -0x200, -0x400, -0x600, 0x200, 0x400, 0x600 };
+
+    if ( again == 0 ) {
+        ctx->unk_7084.unk_2C = unit->unk_194.unk_2C;
+        func_8006CEF4( &ctx->unk_7084.unk_2C, &unit->unk_178 );
+        ctx->unk_7084.unk_1C = ctx->unk_7084.unk_2C;
+        ctx->unk_7084.unk_C = ctx->unk_7084.unk_1C;
+        ctx->unk_710A = 0;
+        ctx->unk_7048.unk_C = ctx->unk_7084.unk_2C;
+        ctx->unk_7048.unk_C.unk_4 = -500 << 8;
+        ctx->unk_7048.unk_2C = ctx->unk_7048.unk_C;
+        ctx->unk_7048.unk_1C.unk_0 = 400;
+        ctx->unk_7048.unk_1C.unk_4 = turns[rand() % 7];
+        ctx->unk_7048.unk_0 = 0x100;
+        ctx->unk_7048.unk_8 = 16;
+        ctx->unk_7048.unk_4 = 0;
+        ctx->unk_7108 = 5;
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007C368);
+#endif
 
 /*
 ================
@@ -937,25 +1758,278 @@ s32 func_8007C504( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     // R36: falls off its end, like retail (implicit int)
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007C55C);
+/*
+================
+func_8007C55C
 
-INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E8E8);
+Moves 0 and 1 of ctx->unk_7024 (handler 4) in 16 frames: move 0 high above and in front of
+unit, move 1 to the target of unit's command; then no kind
+================
+*/
+void func_8007C55C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
+{
+    ctx->unk_7048.unk_1C = unit->unk_194.unk_2C;
+    ctx->unk_7048.unk_1C.unk_4 = -0x7800;
+    ctx->unk_7048.unk_1C.unk_8 += -0x15E00;
+    ctx->unk_7048.unk_0 = 16;
+    ctx->unk_7048.unk_4 = 16;
+    ctx->unk_7048.unk_8 = 0;
+    ctx->unk_7108 = 4;
+    func_8006FC2C( ctx, unit, unit->unk_128->unk_4, unit->unk_128->unk_6, &ctx->unk_7084.unk_1C );
+    ctx->unk_7084.unk_0 = 16;
+    ctx->unk_7084.unk_4 = 16;
+    ctx->unk_7084.unk_8 = 0;
+    ctx->unk_710A = 4;
+    D_800D2E74 = -1;
+    D_800D2FDC = 0;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007C624);
+/*
+================
+func_8007C624
 
-INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E918);
+Kind 12, one step: move 1 of ctx->unk_7024 to where target is (plus its unk_168), move 0 in 3
+frames to turn D_800D2FDC of twelve around unit, at one of three heights
+================
+*/
+void func_8007C624( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkMove_8006C250    *move0 = &ctx->unk_7048;
+    UnkMove_8006C250    *move1 = &ctx->unk_7084;
+    s32                 turns[12] = {
+        0x200, -0x300, 0, 0, 0x100, -0x100, 0x300, -0x200, 0x100, -0x200, 0x200, 0
+    };
+    s32                 height;
+    s32                 turn;
 
-INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E930);
+    move1->unk_2C = target->unk_194.unk_2C;
+    func_8006CEF4( &move1->unk_2C, &target->unk_168 );
+    move1->unk_1C = move1->unk_2C;
+    move1->unk_C = move1->unk_1C;
+    ctx->unk_710A = 0;
+    height = rand() % 3;
+    turn = turns[D_800D2FDC++];
+    func_80081F84( &move0->unk_C, &unit->unk_194.unk_2C, 0, unit->unk_108, turn, 0x200 );
+    move0->unk_C.unk_4 = -0x800;
+    switch ( height ) {
+    case 0:
+        func_8006CEF4( &move0->unk_C, &unit->unk_168 );
+        break;
+    case 1:
+        move0->unk_C.unk_4 = -0x1FC00;
+        break;
+    case 2:
+        move0->unk_C.unk_4 = 0x1600;
+        break;
+    }
+    move0->unk_2C = move0->unk_C;
+    func_80081F84( &move0->unk_1C, &unit->unk_194.unk_2C, 0, unit->unk_108, turn, 0x100 );
+    move0->unk_1C.unk_4 = -0x800;
+    switch ( height ) {
+    case 0:
+        func_8006CEF4( &move0->unk_1C, &unit->unk_168 );
+        break;
+    case 1:
+        move0->unk_1C.unk_4 = -0xD000;
+        break;
+    case 2:
+        move0->unk_1C.unk_4 = -0x800;
+        break;
+    }
+    move0->unk_0 = 3;
+    move0->unk_4 = 3;
+    move0->unk_8 = 0;
+    ctx->unk_7108 = 4;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007C8B0);
+/*
+================
+func_8007C8B0
 
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007CAB8);
+Once: stops move 1 of ctx->unk_7024 at pos; move 0 goes in 32 frames from above one of six
+places around pos down to it
+================
+*/
+void func_8007C8B0( UnkCtx_80071C48 *ctx, UnkVec_8006C250 pos, s32 again )
+{
+    s32 xs[6] = { 0x200, 0, -0x200, -0x200, 0, 0x200 };
+    s32 zs[6] = { 1000, 1000, 1000, -1000, -1000, -1000 };
+    s32 i;
 
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007CBD8);
+    if ( again == 0 ) {
+        ctx->unk_7084.unk_2C = pos;
+        ctx->unk_7084.unk_1C = ctx->unk_7084.unk_2C;
+        ctx->unk_7084.unk_C = ctx->unk_7084.unk_1C;
+        ctx->unk_710A = 0;
+        ctx->unk_7048.unk_C = pos;
+        i = rand() % 6;
+        ctx->unk_7048.unk_C.unk_0 += xs[i] << 8;
+        ctx->unk_7048.unk_C.unk_4 -= 0x2000;
+        ctx->unk_7048.unk_C.unk_8 += zs[i] << 8;
+        ctx->unk_7048.unk_2C = ctx->unk_7048.unk_C;
+        ctx->unk_7048.unk_1C = ctx->unk_7048.unk_C;
+        ctx->unk_7048.unk_0 = 32;
+        ctx->unk_7048.unk_4 = 32;
+        ctx->unk_7048.unk_1C.unk_4 = -300 << 8;
+        ctx->unk_7048.unk_8 = 0;
+        ctx->unk_7108 = 4;
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007CD08);
+/*
+================
+func_8007CAB8
 
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007CF18);
+Move 1 of ctx->unk_7024 to ctx->unk_7540, move 0 to one of eight turns around it at distance
+1000, both high up and in 16 frames
+================
+*/
+void func_8007CAB8( UnkCtx_80071C48 *ctx )
+{
+    s32 angle;
+
+    ctx->unk_7084.unk_1C = ctx->unk_7540;
+    ctx->unk_7084.unk_1C.unk_4 = -0x4600;
+    ctx->unk_7084.unk_0 = 16;
+    ctx->unk_7084.unk_4 = 16;
+    ctx->unk_7084.unk_8 = 0;
+    ctx->unk_710A = 4;
+    angle = rand() % 8 * 512;
+    ctx->unk_7048.unk_1C.unk_0 = ( rsin( angle ) * 1000 / 4096 ) << 8;
+    ctx->unk_7048.unk_1C.unk_8 = ( rcos( angle ) * 1000 / 4096 ) << 8;
+    ctx->unk_7048.unk_1C.unk_4 = -1000 << 8;
+    ctx->unk_7048.unk_0 = 16;
+    ctx->unk_7048.unk_4 = 16;
+    ctx->unk_7048.unk_8 = 0;
+    ctx->unk_7108 = 4;
+}
+
+/*
+================
+func_8007CBD8
+
+Move 1 of ctx->unk_7024 to ctx->unk_7540 in 8 frames, move 0 in 64 to one of eight turns from
+0x400 around it at distance 1700, height 250
+================
+*/
+void func_8007CBD8( UnkCtx_80071C48 *ctx )
+{
+    s32 angle;
+
+    ctx->unk_7084.unk_1C = ctx->unk_7540;
+    ctx->unk_7084.unk_1C.unk_4 = -0x3200;
+    ctx->unk_7084.unk_0 = 8;
+    ctx->unk_7084.unk_4 = 8;
+    ctx->unk_7084.unk_8 = 0;
+    ctx->unk_710A = 4;
+    angle = rand() % 8 * 256 + 0x400;
+    ctx->unk_7048.unk_1C.unk_0 = ( rsin( angle ) * 1700 / 4096 ) << 8;
+    ctx->unk_7048.unk_1C.unk_8 = ( rcos( angle ) * 1700 / 4096 ) << 8;
+    ctx->unk_7048.unk_1C.unk_4 = -250 << 8;
+    ctx->unk_7048.unk_0 = 64;
+    ctx->unk_7048.unk_4 = 64;
+    ctx->unk_7048.unk_8 = 0;
+    ctx->unk_7108 = 4;
+}
+
+/*
+================
+func_8007CD08
+
+func_8007C8B0, with the place on the side of pos (three on each)
+================
+*/
+void func_8007CD08( UnkCtx_80071C48 *ctx, UnkVec_8006C250 pos, s32 again )
+{
+    s32 xs[6] = { 0x200, 0, -0x200, -0x200, 0, 0x200 };
+    s32 zs[6] = { 1000, 1000, 1000, -1000, -1000, -1000 };
+    s32 i;
+
+    if ( again == 0 ) {
+        ctx->unk_7084.unk_2C = pos;
+        ctx->unk_7084.unk_1C = ctx->unk_7084.unk_2C;
+        ctx->unk_7084.unk_C = ctx->unk_7084.unk_1C;
+        ctx->unk_710A = 0;
+        ctx->unk_7048.unk_C = pos;
+        i = rand() % 3;
+        if ( pos.unk_8 > 0 ) {
+            i += 3;
+        }
+        ctx->unk_7048.unk_C.unk_0 += xs[i] << 8;
+        ctx->unk_7048.unk_C.unk_4 -= 0x2000;
+        ctx->unk_7048.unk_C.unk_8 += zs[i] << 8;
+        ctx->unk_7048.unk_2C = ctx->unk_7048.unk_C;
+        ctx->unk_7048.unk_1C = ctx->unk_7048.unk_C;
+        ctx->unk_7048.unk_0 = 32;
+        ctx->unk_7048.unk_4 = 32;
+        ctx->unk_7048.unk_1C.unk_4 = -300 << 8;
+        ctx->unk_7048.unk_8 = 0;
+        ctx->unk_7108 = 4;
+    }
+}
+
+/*
+================
+func_8007CF18
+
+Draws the kind (D_800D2E74) from row row of D_800C93A8, the percent chance of each, and starts
+it: kind 0 runs unit's move through func_8007B138, over the mean of the two unk_104 / 10
+================
+*/
+void func_8007CF18( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target,
+                    s32 row )
+{
+    u8  *chance;
+    s32 roll;
+    s32 sum;
+    s32 kind;
+
+    chance = D_800C93A8[row];
+    roll = rand() % 100 + 1;
+    sum = 0;
+    for ( kind = 0; kind < 16; kind++, chance++ ) {
+        sum += *chance;
+        if ( sum >= roll ) {
+            break;
+        }
+    }
+    D_800D2E74 = kind;
+    D_800D2FDC = 0;
+    switch ( kind ) {
+    case 0:
+        func_8007B138( ctx, &unit->unk_194, ( unit->unk_104 + target->unk_104 ) / 20 );
+        break;
+    case 1:
+        func_8007B400( ctx, unit, 0 );
+        break;
+    case 2:
+        func_8007B4A8( ctx, unit, 0 );
+        break;
+    case 3:
+        func_8007B5FC( ctx, unit, 0 );
+        break;
+    case 4:
+        func_8007B678( ctx, unit, 0 );
+        break;
+    case 5:
+        func_8007B744( ctx, unit, 0 );
+        break;
+    case 7:
+        func_8007B8E4( ctx, unit, 0 );
+        break;
+    case 9:
+        func_8007C0F0( ctx, unit, 0 );
+        break;
+    case 10:
+        func_8007C188( ctx, unit, 0 );
+        break;
+    case 11:
+        func_8007C368( ctx, unit, 0 );
+        break;
+    case 17:        // kinds 12 to 17 start elsewhere (func_8007D2EC, func_800798F4)
+        break;
+    }
+}
 
 /*
 ================
@@ -1035,7 +2109,26 @@ void func_8007D288( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     func_8007CD08( ctx, pos, 0 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007D2EC);
+/*
+================
+func_8007D2EC
+
+Starts kind 12 at a random one of the four turn groups of func_8007C624
+================
+*/
+void func_8007D2EC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    D_800D2E74 = 12;
+    D_800D2FDC = rand() % 4 * 3;
+    switch ( D_800D2FDC ) {
+    case 0:
+    case 3:
+    case 6:
+    case 9:
+        func_8007C624( ctx, unit, target );
+        break;
+    }
+}
 
 /*
 ================
@@ -1053,7 +2146,46 @@ s32 func_8007D3AC( UnkCtx_80071C48 *ctx )
     return result;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007D3D8);
+/*
+================
+func_8007D3D8
+
+Draws kind 0 or 1 (8 to 24 of 32; always 1 for commands 6 and 7). Kind 0 runs unit's move in
+reverse (func_8007B138), towards the target of its command when bit 4 of its unk_1 is set; kind 1
+is func_8007D11C
+================
+*/
+void func_8007D3D8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
+{
+    s32 weights[2] = { 8, 24 };
+    s32 kind;
+    s32 dist;
+
+    kind = func_8006C0D8( weights, 2, 32 );
+    if ( unit->unk_128->unk_1 == 6 || unit->unk_128->unk_1 == 7 ) {
+        kind = 1;
+    }
+    D_800D2FDC = 0;
+    switch ( kind ) {
+    case 0:
+        D_800D2E74 = 0;
+        if ( ( unit->unk_128->unk_1 >> 4 ) & 1 ) {
+            dist = func_8006FF60( ctx, unit->unk_128->unk_4, unit->unk_128->unk_6, unit->unk_104 );
+            func_8006D158( &unit->unk_194, dist );
+            func_8007B138( ctx, &unit->unk_194, dist / 20 );
+        } else {
+            unit->unk_194.unk_1C = unit->unk_194.unk_2C;
+            unit->unk_194.unk_C = unit->unk_194.unk_1C;
+            unit->unk_194.unk_1C.unk_0 = -unit->unk_194.unk_1C.unk_0;
+            unit->unk_194.unk_1C.unk_8 = -unit->unk_194.unk_1C.unk_8;
+            func_8007B138( ctx, &unit->unk_194, 3 );
+        }
+        break;
+    case 1:
+        func_8007D11C( ctx, unit );
+        break;
+    }
+}
 
 /*
 ================

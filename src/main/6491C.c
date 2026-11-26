@@ -39,12 +39,101 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80075704);
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80075D00);
 
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80075F38);
+#ifdef NON_MATCHING
+// NON_MATCHING: exact (checked) with the part array of UnkObj_8008E14C (header request:
+// UnkBone_8007610C unk_B8[32] in place of unk_88[0x30..0x9BC]).
+/*
+================
+func_80075F38
 
-void func_80076104(void) {
+Sets part idx of obj's model from data by flags (0x10: add to it instead): 0x20 its rotation,
+0x40 its scale (multiplied, 4096 = 1), 0x80 its translation, three halfwords each
+================
+*/
+void func_80075F38( UnkObj_8008E14C *obj, s32 idx, s32 flags, s16 *data )
+{
+    if ( flags & 0x10 ) {
+        obj->unk_B8[idx].unk_2 = 2;
+        if ( flags & 0x20 ) {
+            obj->unk_B8[idx].unk_4.vx += data[0];
+            obj->unk_B8[idx].unk_4.vy += data[1];
+            obj->unk_B8[idx].unk_4.vz += data[2];
+            data += 3;
+        }
+        if ( flags & 0x40 ) {
+            obj->unk_B8[idx].unk_14.vx = obj->unk_B8[idx].unk_14.vx * data[0] >> 12;
+            obj->unk_B8[idx].unk_14.vy = obj->unk_B8[idx].unk_14.vy * data[1] >> 12;
+            obj->unk_B8[idx].unk_14.vz = obj->unk_B8[idx].unk_14.vz * data[2] >> 12;
+            data += 3;
+        }
+        if ( flags & 0x80 ) {
+            obj->unk_B8[idx].unk_1C.vx += data[0];
+            obj->unk_B8[idx].unk_1C.vy += data[1];
+            obj->unk_B8[idx].unk_1C.vz += data[2];
+        }
+    } else {
+        obj->unk_B8[idx].unk_2 = 1;
+        if ( flags & 0x20 ) {
+            obj->unk_B8[idx].unk_4.vx = data[0];
+            obj->unk_B8[idx].unk_4.vy = data[1];
+            obj->unk_B8[idx].unk_4.vz = data[2];
+            data += 3;
+        }
+        if ( flags & 0x40 ) {
+            obj->unk_B8[idx].unk_14.vx = data[0];
+            obj->unk_B8[idx].unk_14.vy = data[1];
+            obj->unk_B8[idx].unk_14.vz = data[2];
+            data += 3;
+        }
+        if ( flags & 0x80 ) {
+            obj->unk_B8[idx].unk_1C.vx = data[0];
+            obj->unk_B8[idx].unk_1C.vy = data[1];
+            obj->unk_B8[idx].unk_1C.vz = data[2];
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80075F38);
+#endif
+
+/*
+================
+func_80076104
+
+Empty: command 9 of func_80075704's model script lands here
+================
+*/
+void func_80076104( void )
+{
 }
 
+#ifdef NON_MATCHING
+// NON_MATCHING: exact (checked) with the part array of UnkObj_8008E14C (see
+// func_80075F38).
+/*
+================
+func_8007610C
+
+Composes the matrix of part idx with its parent's, the parent's first when it is still to do
+================
+*/
+void func_8007610C( UnkObj_8008E14C *obj, s32 idx )
+{
+    s32 parent;
+
+    parent = obj->unk_B8[idx].unk_1;
+    if ( parent != 0 ) {
+        if ( obj->unk_B8[parent].unk_2 ) {
+            func_8007610C( obj, parent );
+        }
+        CompMatrix( &obj->unk_B8[parent].unk_2C, &obj->unk_B8[idx].unk_2C,
+                    &obj->unk_B8[idx].unk_2C );
+    }
+    obj->unk_B8[idx].unk_2 = 0;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_8007610C);
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800761D4);
 
@@ -54,7 +143,47 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80076908);
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80076B88);
 
+#ifdef NON_MATCHING
+// NON_MATCHING: the group walk is exact; loop wall in the record loop: retail keeps two
+// pointers, to unk_40[0] and unk_40[2] (unk_40[1] at -4), stepped by 0x4C held in a register;
+// here GCC keeps one record pointer. Tried: rec++ and rec[i].
+/*
+================
+func_80076DF0
+
+Marks (bit 15 of its first vertex offset) every record of the first block of each group of tex's
+model whose three vertices all lie at a height of -10 or more
+================
+*/
+void func_80076DF0( UnkTex_8006C95C *tex )
+{
+    UnkTexFT3_8006C95C  *rec;
+    SVECTOR             *v[3];
+    u32                 g;
+    s32                 i;
+
+    tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
+    tex->unk_2A = *tex->unk_C;
+    tex->unk_C++;
+    for ( g = 0; g < tex->unk_2A; g++ ) {
+        tex->unk_28 = *tex->unk_C;
+        tex->unk_C++;
+        tex->unk_10 = (UnkTexHdr_8006C95C *)( tex->unk_0 + *tex->unk_C );
+        tex->unk_C++;
+        rec = (UnkTexFT3_8006C95C *)( tex->unk_10 + 1 );
+        for ( i = 0; i < tex->unk_10->unk_0; i++ ) {
+            v[0] = (SVECTOR *)( tex->unk_4 + ( rec[i].unk_40[0] & 0x7FFF ) );
+            v[1] = (SVECTOR *)( tex->unk_4 + ( rec[i].unk_40[1] & 0x7FFF ) );
+            v[2] = (SVECTOR *)( tex->unk_4 + ( rec[i].unk_40[2] & 0x7FFF ) );
+            if ( v[0]->vy >= -10 && v[1]->vy >= -10 && v[2]->vy >= -10 ) {
+                rec[i].unk_40[0] |= 0x8000;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80076DF0);
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80076F40);
 
@@ -64,7 +193,50 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80077180);
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800776F0);
 
+#ifdef NON_MATCHING
+// NON_MATCHING: exact (checked) once ctx->unk_70C8 and unk_70E8 are MATRIX and unk_7550 an
+// SVECTOR (header request; the lwl/lwr copy is SVECTOR's 2-byte alignment) and with an unused
+// MATRIX local: retail's frame has an untouched 0x20-byte area (deferred: unused stack areas).
+/*
+================
+func_8007790C
+
+Sets the GTE up for the camera of ctx->unk_7024 (move 0 looking at move 1): offset and screen
+from ctx->unk_7514, rot the turn towards move 1, out its offset turned by it, then ctx->unk_70C8
+the camera's rotation and ctx->unk_70E8 that times the turn of ctx->unk_7550; v is scratch
+================
+*/
+void func_8007790C( UnkCtx_80071C48 *ctx, SVECTOR *v, VECTOR *out, SVECTOR *rot )
+{
+    MATRIX m;
+
+    SetGeomOffset( ctx->unk_7514, ctx->unk_7518 );
+    SetGeomScreen( ctx->unk_751C );
+    rot->vx = 0;
+    rot->vy = -ratan2( ctx->unk_7084.unk_2C.unk_0 - ctx->unk_7048.unk_2C.unk_0,
+                       ctx->unk_7084.unk_2C.unk_8 - ctx->unk_7048.unk_2C.unk_8 ) & 0xFFF;
+    rot->vz = 0;
+    RotMatrix( rot, &m );
+    SetRotMatrix( &m );
+    v->vx = ctx->unk_7084.unk_2C.unk_0 - ctx->unk_7048.unk_2C.unk_0;
+    v->vy = ctx->unk_7084.unk_2C.unk_4 - ctx->unk_7048.unk_2C.unk_4;
+    v->vz = ctx->unk_7084.unk_2C.unk_8 - ctx->unk_7048.unk_2C.unk_8;
+    ApplyRotMatrix( v, out );
+    rot->vx = ( 0x400 - ratan2( out->vz, ctx->unk_7084.unk_2C.unk_4 - ctx->unk_7048.unk_2C.unk_4 ) )
+              & 0xFFF;
+    ctx->unk_70C0.vx = rot->vx;
+    ctx->unk_70C0.vy = rot->vy;
+    *v = ctx->unk_70C0;
+    v->vz = 0;
+    RotMatrix( v, &ctx->unk_70C8 );
+    *v = ctx->unk_7550;
+    v->vz = ctx->unk_70C0.vz;
+    RotMatrix( v, &ctx->unk_70E8 );
+    MulMatrix2( &ctx->unk_70E8, &ctx->unk_70C8 );
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_8007790C);
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80077A98);
 
