@@ -24,12 +24,42 @@ extern s32              D_800D2638;
 extern s32              D_800D263C;         // set by func_8003B11C (281D4)
 extern s32              D_800D2640;
 extern s16              D_800D2E54;         // .sbss common
+extern s32              D_800D2E24;         // .sbss common: a sound id (func_8004FBC4)
+// .sbss commons this unit reaches through $gp (2D704 reaches some of them absolutely); cleared
+// together by func_8004A9F8
+extern s16              D_800D2F1E;
+extern s16              D_800D2F24;
+extern s16              D_800D2F26;
+extern s16              D_800D2F2C;
+extern s16              D_800D2F2E;
+extern s16              D_800D2F34;
+extern s16              D_800D2F38;
+extern s16              D_800D2F6C;
+extern s16              D_800D2F6E;
+// read only by this unit's C so far (owners open: .sbss commons)
+extern s16              D_800D2C4C;         // set to 1 by func_8004BB0C
+extern s16              D_800D2C6A;         // the screen's columns + 1 (func_8004BB0C)
+extern s16              D_800D2C72;         // its rows + 1
+extern s16              D_800D3052;         // its columns
 extern u8               *D_800D2C80;        // .sbss commons defined here: parts of the map data
 extern u8               *D_800D2C74;        // (func_8004BBE4); func_80025208's -9 and -16
+
+// an entry handler (the table D_800C7F9C, indexed by entry id): uses entry id in mode on the
+// character target (-1 for none); placeholder names, R7
+typedef s32 (*unkEntryHandler_t)( s32 id, s32 mode, s32 target );
+
+extern unkEntryHandler_t D_800C7F9C[];      // .data (still asm): the entry handlers
+
+// a script operator (the table D_800C8680, indexed by the opcode byte): reads its operands at
+// *cursor; set > 0 makes a variable take the value of the expression after it
+typedef s32 (*unkScriptOp_t)( u8 **cursor, s32 set );
+
+extern unkScriptOp_t    D_800C8680[];       // .data (still asm): the script operators
 
 //
 // 33EE8.c
 //
+void func_80044B08( unkActorBody_t *body, s32 *dx, s32 *dz );
 s32  func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz );   // 1 + the actor hit
 void func_80044F64( void );
 void func_80044F78( void );
@@ -43,55 +73,144 @@ void func_80045D3C( void );
 void func_80045DC8( void );
 void func_80045E74( void );
 s32  func_80045F84( s32 arg0 );
+s32  func_80045FB0( s32 value, s32 max, s32 status );   // 2 when value <= max / 10 or status
 s32  func_80045FEC( unkCharacter_t *ch );       // text colour flags for ch
 s32  func_8004600C( s32 value, s32 max );       // text colour of value out of max: 6 at 0, 5 at
                                                 // max, 2 at or below a tenth, else D_800D2558
 s32  func_80046058( s32 id );       // slot of id in D_80133DD8.unk_174, or a free one
-s32  func_800460CC( s32 arg0 );
+s32  func_800460CC( s32 id );          // how many of entry id the list holds
+s32  func_80046124( s32 id );       // equipment slots holding entry id
 s32  func_800461DC( UnkStruct_800A8950 *rec, s32 i, s32 id );
 void func_800465D8( s32 id, s32 level );
 void func_800468F8( void );
+void func_80046E1C( UnkUnitDef_8009BA8C *def );
 void func_80046EE0( unkCharacter_t *ch, s32 arg1, s32 id );
 UnkStruct_800139CC *func_8004702C( s32 id );
 s32  func_80047048( s32 id );
 s32  func_80047090( s32 id );
-void func_80047874( s32 arg0, s32 arg1, s32 arg2 );
-s32  func_80047D58( void );
-void func_80047E08( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );     // the callee does not
+s32  func_800470BC( UnkStruct_800139CC *rec );
+s32  func_80047718( s32 id, s32 mode, s32 target );
+s32  func_800477B4( s32 id, s32 mode, s32 target );
+s32  func_80047874( s32 arg0, s32 arg1, s32 arg2 );    // a D_800C7F9C handler; reads no argument
+s32  func_80047B24( s32 id, s32 arg1, s32 arg2 );
+s32  func_80047D0C( s32 id, s32 mode, s32 target );
+s32  func_80047D58( void );         // uses the entry of the current list slot
+s32  func_80047E08( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );     // the callee does not
                                                                         // read ctx
 UnkEntry_800173E4 *func_80047EE4( s32 id );
 s32  func_80047F00( s32 id );
 s32  func_80047F48( s32 id );
 s32  func_80047F74( s32 id );
+s32  func_80047FC4( UnkEntry_800173E4 *e );
+s32  func_80047FFC( UnkUnit_80071C48 *unit, s32 n );
+s32  func_800483A0( UnkUnit_80071C48 *unit, s32 id );
+s32  func_800483F4( UnkUnit_80071C48 *unit, s32 id );
+s32  func_80048444( UnkUnit_80071C48 *unit, s32 id );
+s32  func_80048494( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_8004854C( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_80048604( UnkUnit_80071C48 *unit, s32 id );
 s32  func_80048660( UnkUnit_80071C48 *unit );
+s32  func_8004874C( UnkUnit_80071C48 *unit, s32 id );
+s32  func_800489BC( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_80048A40( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_80048AC4( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_80048B7C( UnkUnit_80071C48 *unit, s32 id );
+s32  func_80048BD8( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_80048C90( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_80048D48( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_80048E14( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_80048EE0( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
 s32  func_80048FF0( void );
+s32  func_8004946C( UnkUnit_80071C48 *unit, s32 id );
+s32  func_80049508( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_800495E0( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
+s32  func_80049704( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
 s32  func_800497C8( UnkUnit_80071C48 *unit );
+s32  func_800497EC( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_800498CC( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_80049984( UnkUnit_80071C48 *unit, s32 id );
 s32  func_800499E8( UnkUnit_80071C48 *unit );
+s32  func_80049A0C( UnkUnit_80071C48 *unit, s32 id );
+s32  func_80049A68( UnkUnit_80071C48 *unit, s32 id );
+s32  func_80049AC4( UnkUnit_80071C48 *unit );
+s32  func_80049B00( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_80049B70( UnkUnit_80071C48 *unit, s32 id, s32 group );
+s32  func_80049C64( UnkUnit_80071C48 *unit, s32 id );
+s32  func_80049D50( UnkUnit_80071C48 *unit, s32 id, s32 group );
 s32  func_80049EFC( UnkUnit_80071C48 *unit, s32 id, s32 mode );
+s32  func_8004A0F4( UnkUnit_80071C48 *unit, s32 id );
 s32  func_8004A150( UnkUnit_80071C48 *unit, s32 id );
 s32  func_8004A170( UnkUnit_80071C48 *unit, s32 id );
 s32  func_8004A190( UnkUnit_80071C48 *unit, s32 id );
 s32  func_8004A1B0( UnkUnit_80071C48 *unit, s32 id );
+s32  func_8004A1D0( UnkUnit_80071C48 *unit, s32 id );
 s32  func_8004A22C( UnkUnit_80071C48 *unit, s32 id );
 s32  func_8004A24C( UnkUnit_80071C48 *unit, s32 id );
+s32  func_8004A26C( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
 s32  func_8004A3B4( void );
 s32  func_8004A45C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_8004A4E4( UnkCtx_80071C48 *ctx );
 void func_8004A9F8( void );
+s32  func_8004AA24( unk80133EBC_t *rec );
+void func_8004BB0C( s32 flags );
 void func_8004BBC4( void );
 void func_8004BF6C( void );
-s16  func_8004C140( void );
+s32  func_8004BFCC( void );
+void func_8004C0BC( void );
+s32  func_8004C140( void );     // an actor id for func_8003ADE8 (the callers do not sign-extend)
+s32  func_8004C41C( void );
+s32  func_8004C9E0( void );
+s32  func_8004CA10( void );
+s32  func_8004CA4C( void );
+s32  func_8004CAA4( void );
 void func_8004CC68( s32 n );
 void func_8004CDD0( s32 n );
 s32  func_8004CF6C( void );
+void func_8004CF78( s32 x, s32 z, s32 dir );
 s32  func_8004D5E0( s32 arg0 );
+s32  func_8004E9F0( void );
+s32  func_8004ECB0( void );
+s32  func_8004FBC4( void );
+s32  func_8004FC5C( void );
 void func_8005008C( void );
+s32  func_800500AC( void );
 void func_800500F4( u8 arg0, s32 arg1, UnkActor_8003ADE8 *actor );
 void func_80050354( s32 i );
+u8   *func_80050BD4( u8 *p );
+u8   *func_80050C14( u8 *p );
+u8   *func_80050C4C( u8 *p, s32 cond );
 s32  func_80050C78( u8 **cursor );      // runs the script opcode at *cursor (D_800C8680)
-void func_80050D24( void );
-s32  func_80050E4C( s32 arg0 );
+s32  func_80050CC4( u8 **cursor, s32 set );
+s32  func_80050CF0( u8 **cursor, s32 set );
+s32  func_80050D24( u8 **cursor, s32 set );
+void func_80050DC0( s32 i );
+void func_80050E04( s32 i );
+s32  func_80050E4C( s32 i );                    // flag i of D_80104570: -1 when set
+s32  func_80050E90( u8 **cursor, s32 set );
+s32  func_80050F88( u8 **cursor, s32 set );
 s16  func_80050FD0( void );
-s32  func_80051F9C( u8 **cursor );
+s32  func_80050FDC( u8 **cursor, s32 set );
+s32  func_800513C4( u8 **cursor, s32 set );
+s32  func_80051450( u8 **cursor, s32 set );
+s32  func_800514DC( u8 **cursor, s32 set );
+s32  func_80051568( s32 id, s32 n );
+s32  func_80051714( u8 **cursor, s32 set );
+s32  func_80051780( u8 **cursor, s32 set );
+s32  func_80051D7C( u8 **cursor, s32 set );
+s32  func_80051DBC( u8 **cursor, s32 set );
+s32  func_80051DFC( u8 **cursor, s32 set );
+s32  func_80051E38( u8 **cursor, s32 set );
+s32  func_80051E78( u8 **cursor, s32 set );
+s32  func_80051EB4( u8 **cursor, s32 set );
+s32  func_80051EF4( u8 **cursor, s32 set );
+s32  func_80051F2C( u8 **cursor, s32 set );
+s32  func_80051F64( u8 **cursor, s32 set );
+s32  func_80051F9C( u8 **cursor, s32 set );
+s32  func_80051FBC( u8 **cursor, s32 set );
+s32  func_80051FF4( u8 **cursor, s32 set );
+s32  func_8005202C( u8 **cursor, s32 set );
+s32  func_80052068( u8 **cursor, s32 set );
+s32  func_800520C8( u8 **cursor, s32 set );
+s32  func_80052128( u8 **cursor, s32 set );
 
 #endif /* MAIN_33EE8_H */
