@@ -78,5 +78,10 @@ void func_80072D1C( UnkCtx_80071C48 *ctx, s16 group, s16 *slot );
 s32  func_80072E98( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 s16  func_80073064( UnkUnit_80071C48 *unit, s16 bit );
 s32  func_800730C0( UnkCtx_80071C48 *ctx );
+void func_8007001C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+void func_8006FC2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 slot,
+                    UnkVec_8006C250 *pos );
+UnkMove_8006C250 *func_80071A8C( UnkUnit_80071C48 *unit );     // &unit->unk_194
+UnkVec_8006C250  *func_80071A94( UnkUnit_80071C48 *unit );     // &unit->unk_168
 
 #endif /* MAIN_5BA18_H */

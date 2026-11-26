@@ -20,7 +20,7 @@ typedef struct {
 } UnkRay_80086620;
 
 extern UnkRay_80086620 D_800DCAC8[64];
-extern UnkPair_800890F8 D_800D287C;     // .sdata (defined in 74684.c)
+extern CVECTOR D_800D287C;              // .sdata (defined in 74684.c)
 extern u8   D_800D2AB8;             // .sbss (tentative definition in 74684.c); frames of func_80086880
 
 // read only by this unit's C so far (owners open)

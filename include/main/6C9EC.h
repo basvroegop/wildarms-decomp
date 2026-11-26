@@ -39,5 +39,9 @@ u8   *func_800818DC( UnkUnit_80071C48 *unit );
 s32  func_800819B4( UnkUnit_80071C48 *unit );
 s32  func_80081A90( UnkUnit_80071C48 *unit );
 s32  func_80081BA0( UnkUnit_80071C48 *unit );
+void func_80080EE4( UnkCtx_80071C48 *ctx, s32 group, s32 slot );
+void func_80080F24( UnkCtx_80071C48 *ctx, s32 group, s32 slot );
+void func_80081C1C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_80081E2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 
 #endif /* MAIN_6C9EC_H */

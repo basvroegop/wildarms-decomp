@@ -6,10 +6,6 @@
 #include "common.h"
 #include "main/btl_local.h"
 
-typedef void (*UnkActFn_8008E25C)( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit,
-                                   UnkUnit_80071C48 *target );
-typedef void (*UnkSlotFn_8008E25C)( UnkCtx_80071C48 *ctx, s16 group, s16 slot );
-
 typedef struct {
     UnkActFn_8008E25C   unk_0;
     UnkActFn_8008E25C   unk_4;

@@ -54,5 +54,7 @@ s32  func_8004CF6C( void );
 void func_800500F4( u8 arg0, s32 arg1, UnkActor_8003ADE8 *actor );
 void func_80050354( s32 i );
 s32  func_80050E4C( s32 arg0 );
+s32  func_8004A45C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+void func_8004A4E4( UnkCtx_80071C48 *ctx );
 
 #endif /* MAIN_33EE8_H */

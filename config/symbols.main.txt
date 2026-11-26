@@ -1079,6 +1079,17 @@ D_800D25F0 = 0x800D25F0; // size:0x8
 D_800D25F8 = 0x800D25F8; // size:0x2
 D_800D25FA = 0x800D25FA; // size:0x2
 D_800D25FC = 0x800D25FC; // size:0x2
+
+// 7762C .data (still asm): the offsets of func_800893A8 (two records) and the frame tables of
+// func_80089688 and func_80089A50 after them
+D_800C963C = 0x800C963C; // size:0x10
+D_800C964C = 0x800C964C; // size:0x10
+// 7762C .sdata
+D_800D2880 = 0x800D2880; // size:0x4
+D_800D2884 = 0x800D2884; // size:0x4
+D_800D2888 = 0x800D2888; // size:0x4
+D_800D288C = 0x800D288C; // size:0x8
+D_800D2894 = 0x800D2894; // size:0x8
 // 97C70 .data and .sdata
 D_800CAD08 = 0x800CAD08; // size:0xC
 D_800D2954 = 0x800D2954; // size:0x8
@@ -1149,3 +1160,61 @@ D_800D2938 = 0x800D2938; // type:RECT size:0x8
 D_800D2940 = 0x800D2940; // type:RECT size:0x8
 // 9E058 .sdata (C): the panel rect; the asm users reach its members as D_800D29B4 + n
 D_800D29B4 = 0x800D29B4; // type:RECT size:0x8
+
+// ===== Battle overlay (loaded at 0x8017C000, not split yet) =====
+// Functions that 7762C's command handlers pass to its drivers as callbacks (called through the
+// pointer with ctx, unit, target); placeholder names, the overlay's code is not in this module.
+func_8017C024 = 0x8017C024; // type:func
+func_8017C07C = 0x8017C07C; // type:func
+func_8017C168 = 0x8017C168; // type:func
+func_8017C1F0 = 0x8017C1F0; // type:func
+func_8017C208 = 0x8017C208; // type:func
+func_8017C23C = 0x8017C23C; // type:func
+func_8017C258 = 0x8017C258; // type:func
+func_8017C2D0 = 0x8017C2D0; // type:func
+func_8017C34C = 0x8017C34C; // type:func
+func_8017C354 = 0x8017C354; // type:func
+func_8017C3BC = 0x8017C3BC; // type:func
+func_8017C3D0 = 0x8017C3D0; // type:func
+func_8017C3F8 = 0x8017C3F8; // type:func
+func_8017C414 = 0x8017C414; // type:func
+func_8017C420 = 0x8017C420; // type:func
+func_8017C4AC = 0x8017C4AC; // type:func
+func_8017C4D8 = 0x8017C4D8; // type:func
+func_8017C528 = 0x8017C528; // type:func
+func_8017C5F0 = 0x8017C5F0; // type:func
+func_8017C634 = 0x8017C634; // type:func
+func_8017C6E8 = 0x8017C6E8; // type:func
+func_8017C764 = 0x8017C764; // type:func
+func_8017C7EC = 0x8017C7EC; // type:func
+func_8017C848 = 0x8017C848; // type:func
+func_8017C854 = 0x8017C854; // type:func
+func_8017C874 = 0x8017C874; // type:func
+func_8017C878 = 0x8017C878; // type:func
+func_8017C8E8 = 0x8017C8E8; // type:func
+func_8017C988 = 0x8017C988; // type:func
+func_8017C9A8 = 0x8017C9A8; // type:func
+func_8017CA80 = 0x8017CA80; // type:func
+func_8017CBF4 = 0x8017CBF4; // type:func
+func_8017CC1C = 0x8017CC1C; // type:func
+func_8017CC30 = 0x8017CC30; // type:func
+func_8017CC50 = 0x8017CC50; // type:func
+func_8017CC60 = 0x8017CC60; // type:func
+func_8017CC98 = 0x8017CC98; // type:func
+func_8017CD74 = 0x8017CD74; // type:func
+func_8017CDA4 = 0x8017CDA4; // type:func
+func_8017CE40 = 0x8017CE40; // type:func
+func_8017CE90 = 0x8017CE90; // type:func
+func_8017CF28 = 0x8017CF28; // type:func
+func_8017CF80 = 0x8017CF80; // type:func
+func_8017CF98 = 0x8017CF98; // type:func
+func_8017CFE8 = 0x8017CFE8; // type:func
+func_8017D0C0 = 0x8017D0C0; // type:func
+func_8017D140 = 0x8017D140; // type:func
+func_8017D2B0 = 0x8017D2B0; // type:func
+func_8017D368 = 0x8017D368; // type:func
+func_8017D398 = 0x8017D398; // type:func
+func_8017D3E8 = 0x8017D3E8; // type:func
+func_8017D408 = 0x8017D408; // type:func
+func_8017D468 = 0x8017D468; // type:func
+func_8017D4FC = 0x8017D4FC; // type:func

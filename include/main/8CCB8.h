@@ -24,5 +24,12 @@ void func_800A6548( void );
 void func_800A67B0( s16 arg0, u8 arg1, u8 arg2 );
 void func_800A6DE8( void );
 void *func_800A72C0( u_long *ot, void *prim );    // returns the next free primitive
+void func_800A3170( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_800A32A4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_800A33B0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8009EBE8( UnkCtx_80071C48 *ctx );
+void func_8009D8F8( UnkCtx_80071C48 *ctx );
+void func_8009DD08( UnkCtx_80071C48 *ctx, s32 arg1, s32 arg2 );
+void func_800A3060( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 
 #endif /* MAIN_8CCB8_H */

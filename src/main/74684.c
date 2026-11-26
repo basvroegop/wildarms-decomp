@@ -5,7 +5,7 @@
 
 #include <rand.h>
 
-UnkPair_800890F8 D_800D287C = { 0x20, 0x40 };
+CVECTOR D_800D287C = { 0x20, 0x00, 0x40, 0x00 };
 
 u8 D_800D2AB8;                      /* .sbss: this unit reaches it through $gp */
 
@@ -649,8 +649,8 @@ s32 func_80086880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         }
         break;
     case 11: {
-        UnkShape_800890F8   shape = { { { 2, 0, 0 }, { 0, 1, 0 }, { 1, 1, 2 } }, 0, { 0, 0, 0 } };
-        UnkPair_800890F8    pair;
+        MATRIX              shape = { { { 2, 0, 0 }, { 0, 1, 0 }, { 1, 1, 2 } }, { 0, 0, 0 } };
+        CVECTOR             pair;
 
         if ( unit->unk_100 & 0x1000 ) {
             unit->unk_18D++;
@@ -664,7 +664,7 @@ s32 func_80086880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         pair = D_800D287C;
         for ( i = 0; i < 3; i++ ) {
             for ( j = 0; j < 3; j++ ) {
-                shape.unk_0[i][j] *= obj->unk_0.unk_1C.vy;
+                shape.m[i][j] *= obj->unk_0.unk_1C.vy;
             }
         }
         func_800890F8( obj, shape, pair );

@@ -190,8 +190,23 @@ typedef struct {
     u8                  unk_25F0[0x18];
     u16                 unk_2608;       /* counted up by func_8008FA74 */
     u8                  unk_260A[0x475A];
-    s32                 unk_6D64;       /* flags; bit 0x2 waited on by 712B4, 74684 */
-    u8                  unk_6D68[0x2E0];
+    s32                 unk_6D64;       /* flags; bit 0x2: unk_6DEC runs (7762C), waited on by
+                                           712B4, 74684 */
+    u8                  unk_6D68[0x78];
+    CVECTOR             unk_6DE0;       /* colour func_800887AC returns unk_6DE4 to */
+    CVECTOR             unk_6DE4;       /* current colour, moved by unk_6DEC (7762C) */
+    CVECTOR             unk_6DE8;
+    UnkMove_8006C250    unk_6DEC;       /* from unk_C to unk_1C, current in unk_2C (7762C) */
+    u8                  unk_6E28[0xBC];
+    s32                 unk_6EE4;       /* flags; 0x2: unk_6FA4 runs, 0x4: unk_6FE0 runs (7762C) */
+    u8                  unk_6EE8[0x74];
+    MATRIX              unk_6F5C;       /* a colour matrix: column 2 is set by func_80088870 */
+    MATRIX              unk_6F7C;       /* what func_800889E8 returns unk_6F5C's column 2 to */
+    CVECTOR             unk_6F9C;       /* colour set by func_80088870 */
+    CVECTOR             unk_6FA0;       /* what func_800889E8 returns unk_6F9C to */
+    UnkMove_8006C250    unk_6FA4;       /* moves unk_6F5C's column 2 */
+    UnkMove_8006C250    unk_6FE0;       /* moves unk_6F9C */
+    u8                  unk_701C[0x2C];
     s32                 unk_7048;
     u8                  unk_704C[0x28];
     s32                 unk_7074;       /* sign picks the direction of func_80079E64 */
@@ -203,6 +218,14 @@ typedef struct {
     u8                  unk_7120[0x408];
     s32                 unk_7528;       /* bits 8-11 tested by func_800754FC */
 } UnkCtx_80071C48;
+
+// the callbacks of the command drivers (7D52C's func_8008E25C, 7762C's func_8008D10C,
+// func_8008BC8C, func_8008C438 and func_8008CC7C): start runs once when the command starts, act
+// and actAll on a target, slotFn on the target's group and slot
+typedef void (*UnkUnitFn_8008D10C)( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+typedef void (*UnkActFn_8008E25C)( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit,
+                                   UnkUnit_80071C48 *target );
+typedef void (*UnkSlotFn_8008E25C)( UnkCtx_80071C48 *ctx, s32 group, s32 slot );
 
 /*
 ================
@@ -218,18 +241,44 @@ static inline void Btl_SetState( UnkCtx_80071C48 *ctx, s32 state )
     ctx->unk_2 = state;
 }
 
-// what func_8006C95C sets up at unk_5C of a D_800D2C3C record: cursors into the data at unk_0
-// (extent open)
+// the model data at unk_0 of UnkTex_8006C95C: groups of blocks, each block a header and its
+// records; a record holds one primitive twice (double-buffered) and 12 more bytes
 typedef struct {
-    u8      *unk_0;
-    u8      unk_4[0x8];
-    u8      *unk_C;                 /* cursor */
-    u8      *unk_10;
-    u8      *unk_14;
-    u8      *unk_18;
-    u8      unk_1C[0xC];
-    s16     unk_28;                 /* count */
-    u8      unk_2A[0x2];
+    u16     unk_0;                  /* records after the header */
+    u16     unk_2;                  /* bits 0-3: the record kind, 0x8, 0xA or 0xE */
+} UnkTexHdr_8006C95C;
+
+typedef struct {
+    POLY_FT3    unk_0[2];           /* kind 0x8 */
+    u8          unk_40[0xC];
+} UnkTexFT3_8006C95C;
+
+typedef struct {
+    POLY_GT3    unk_0[2];           /* kind 0xA */
+    u8          unk_50[0xC];
+} UnkTexGT3_8006C95C;
+
+typedef struct {
+    POLY_G3     unk_0[2];           /* kind 0xE */
+    u8          unk_38[0xC];
+} UnkTexG3_8006C95C;
+
+// what func_8006C95C sets up at unk_5C of a D_800D2C3C record: cursors into the model data at
+// unk_0 (func_8006C95C sets the textures of the kinds 0x8 and 0xA, 7762C's func_80088EF4 the
+// colours of 0xA and 0xE)
+typedef struct {
+    u8                  *unk_0;
+    u8                  unk_4[0x8];
+    u_long              *unk_C;     /* cursor: a group count, then per group a block count and
+                                       the blocks' offsets from unk_0 */
+    UnkTexHdr_8006C95C  *unk_10;    /* the current block */
+    UnkTexFT3_8006C95C  *unk_14;    /* its records, by kind */
+    UnkTexGT3_8006C95C  *unk_18;
+    UnkTexG3_8006C95C   *unk_1C;
+    u8                  unk_20[0x8];
+    u16                 unk_28;     /* blocks left in the group */
+    u8                  unk_2A;     /* groups */
+    u8                  unk_2B;
 } UnkTex_8006C95C;
 
 // The 0xA94-byte records D_800D2C3C points at, one per unit unk_1D0 id; the third argument of the
@@ -240,7 +289,10 @@ typedef struct {
 typedef struct {
     unk8012CD38_t   unk_0;      /* 62670: unk_0 < 0 counts up, 0 starts, then grows the scale
                                    unk_1C; 74684 sets the facing unk_4.vy (func_8006C6A0) */
-    u8  unk_4C[0x8];
+    s16 unk_4C;                 /* added to the translation by func_800890F8 (7762C) */
+    s16 unk_4E;
+    s16 unk_50;
+    u8  unk_52[0x2];
     s16 unk_54;                 /* screen x (func_80086620 centres on it, - 160) */
     s16 unk_56;                 /* screen y (- 120) */
     u8  unk_58[0x4];
@@ -252,9 +304,16 @@ typedef struct {
     u8  unk_A4E;
     u8  unk_A4F;                /* func_800820D4 waits for 4 */
     u8  unk_A50[0x4];
-    u8  unk_A54;                /* bit 0x1 tested by the effect handlers (74684) */
+    u8  unk_A54;                /* flags: 0x1 tested by the effect handlers (74684); 0x8 set by
+                                   func_80088EF4, 0x10 by func_800890F8, 0x20 by func_80088B88 */
     u8  unk_A55;                /* bit 0x1 cleared by 74684 */
-    u8  unk_A56[0x3E];          /* 0xA94-byte records: D_800D2C3C points at an array of them */
+    u32 unk_A56_0 : 4;          /* mode of func_80088B88 (a bitfield in the word at unk_A54) */
+    u32 unk_A56_4 : 4;          /* its CLUT row (func_80088C70) */
+    u8  unk_A57;                /* step of the mode (func_80088C70) */
+    VECTOR  unk_A58;            /* the translation plus unk_4C (func_800890F8, 7762C) */
+    u8  unk_A68[0x8];
+    MATRIX  unk_A70;            /* a colour matrix and a colour (func_800890F8, 7762C) */
+    CVECTOR unk_A90;            /* 0xA94-byte records: D_800D2C3C points at an array of them */
 } UnkObj_8008E14C;
 
 // a list of byte pairs: func_8006F600 (5BA18) appends one, 62670 runs func_8006F638 on each and
@@ -334,20 +393,6 @@ typedef struct {
     u8              unk_78[0x14];
 } UnkObj_800A17F0;
 
-// the two by-value arguments of func_800890F8 (7762C; 74684 passes its data D_8001EC08,
-// scaled, and D_800D287C). Placeholder types: the layout fits a MATRIX and a DVECTOR, but the
-// values do not read as either
-typedef struct {
-    s16 unk_0[3][3];
-    s16 unk_12;
-    s32 unk_14[3];
-} UnkShape_800890F8;
-
-typedef struct {
-    s16 unk_0;
-    s16 unk_2;
-} UnkPair_800890F8;
-
 // the shared battle objects (owners open)
 extern UnkCtx_80071C48  *D_800D2DB8;        // the battle context (also read by 33EE8, 55710, 5BA18,
                                             // 6491C, 6C9EC, 7EDCC, 858BC, 8CCB8)
@@ -358,6 +403,8 @@ extern UnkPartData_80078DB0 *D_800D2CEC;    // (6491C, 6824C)
 extern UnkObj_800A17F0  *D_800D2C60;        // (55710, 8CCB8)
 extern UnkList_801179E8 D_801179E8;
 extern UnkStruct_80114CD0 D_80114CD0;
+extern UnkEffect_800877E8 *D_800D2CDC;     // the effect records (55710, 7762C, 8CCB8)
+extern s16              D_8012D7C0[32];     // effect record indices, -1 ends (55710, 7762C, 8CCB8)
 extern s16              D_80104C88;         // tested by the 7D52C state machine (62670, 7D52C,
                                             // 7EDCC)
 
@@ -374,5 +421,76 @@ void func_8017C5FC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 arg2 );
 void func_8017C628( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, u8 arg2 );
 void func_8017C654( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
 void func_8017C65C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
+
+
+// command callbacks (UnkActFn_8008E25C) that 7762C's handlers pass to its drivers, and that
+// 7D52C's D_800C9A64 lists
+void func_8017C000( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C024( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C054( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C07C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C168( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C1F0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C208( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C23C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C258( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C2D0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C34C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C354( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C3BC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C3D0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C3F8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C414( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C420( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C4AC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C4D8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C528( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C5F0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C634( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C6E8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C764( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C7EC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C848( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C854( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C874( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C878( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C8E8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C988( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C9A8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CA80( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CBF4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CC1C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CC30( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CC50( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CC60( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CC98( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CD74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CDA4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CE40( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CE90( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CF28( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CF80( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CF98( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CFE8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017D0C0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017D140( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017D2B0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017D368( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017D398( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017D3E8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017D408( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017D468( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017D4FC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017D214( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CDE4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CC44( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
+void func_8017CFC8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+void func_8017D040( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+
+// command handlers that 7762C's D_800C98AC handlers hand on to
+s32  func_8017C6F4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
+s32  func_8017CBCC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
+s32  func_8017CFD4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
+s32  func_8017D1D8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
 
 #endif /* MAIN_BTL_LOCAL_H */

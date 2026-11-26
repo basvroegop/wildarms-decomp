@@ -50,6 +50,7 @@ extern s32              D_800D301C;
 s32  func_8008FCF8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
 s32  func_8008FDC0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
 void func_8009007C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+void func_80090540( void );
 void func_8009059C( UnkSprite_8012F4A8 *sprite, s32 on );
 void func_80090624( s32 group, s32 on );
 void func_800906C8( unkWindow_t *win, s32 flags );

@@ -28,5 +28,11 @@ void func_8007BEAC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_8007BF20( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_8007BFCC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_8007C06C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8007CAB8( UnkCtx_80071C48 *ctx );     // also passed as a start callback (ctx, unit)
+void func_8007CBD8( UnkCtx_80071C48 *ctx );     // also passed as a start callback (ctx, unit)
+void func_8007D564( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+void func_8007D5B8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+void func_80079FE4( UnkCtx_80071C48 *ctx, s32 arg1 );
+void func_80079BF8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2 );
 
 #endif /* MAIN_6824C_H */
