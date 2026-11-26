@@ -11,7 +11,7 @@
 
 #include "common.h"
 #include "main/menu_window.h"
-#include "main/10770.h"         // unk8012CD38_t, the GTE view the battle objects carry too
+#include "main/game_state.h"     // unk8012CD38_t, the GTE view the battle objects carry too
 
 typedef struct UnkUnit_80071C48 UnkUnit_80071C48;
 
@@ -233,16 +233,14 @@ typedef struct {
 } UnkTex_8006C95C;
 
 // The 0xA94-byte records D_800D2C3C points at, one per unit unk_1D0 id; the third argument of the
-// D_800C9C74 handlers (used by 13CAC, 62670, 74684, 7D52C, 7EDCC)
+// D_800C9C74 handlers (used by 13CAC, 62670, 74684, 7D52C, 7EDCC). It starts with the unit's
+// view: func_8007553C (6491C) hands the record to the view functions as a view, func_800890F8
+// (7762C) reads the translation at +0xC and the word after the view, and 62670 counts the view's
+// unk_0 and grows its scale
 typedef struct {
-    s32 unk_0;                  /* 62670: < 0 counts up, 0 starts, then grows unk_1C..24 */
-    u8  unk_4[0x2];
-    s16 unk_6;                  /* facing (74684 sets it with func_8006C6A0) */
-    u8  unk_8[0x14];
-    s32 unk_1C;
-    s32 unk_20;
-    s32 unk_24;
-    u8  unk_28[0x2C];
+    unk8012CD38_t   unk_0;      /* 62670: unk_0 < 0 counts up, 0 starts, then grows the scale
+                                   unk_1C; 74684 sets the facing unk_4.vy (func_8006C6A0) */
+    u8  unk_4C[0x8];
     s16 unk_54;                 /* screen x (func_80086620 centres on it, - 160) */
     s16 unk_56;                 /* screen y (- 120) */
     u8  unk_58[0x4];

@@ -6,9 +6,14 @@
 #include "common.h"
 #include "main/btl_local.h"
 
+// this unit's .data (still asm): the battle state handlers, by ctx->unk_2 (62670's, and 5BA18's
+// func_80073150 first)
+extern s32 (*D_800C8FD0[21])( UnkCtx_80071C48 *ctx );
+
 //
 // 6491C.c
 //
+s32  func_8007553C( s32 state, UnkCtx_80071C48 *ctx );
 void func_80075704( s32 id, UnkCtx_80071C48 *ctx );
 void func_800789BC( UnkModel_800789BC *rec, s32 id );
 void func_80078A7C( s32 idx, s32 id );

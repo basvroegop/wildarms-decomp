@@ -241,8 +241,8 @@ s32 func_80082DE0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         unit->unk_194.unk_4 = 4;
         unit->unk_194.unk_8 = 0;
     } else if ( !func_8006C250( &unit->unk_194 ) ) {
-        func_80026798( obj );
-        func_80026770( obj, 0, 0x800, 0 );
+        func_80026798( &obj->unk_0 );
+        func_80026770( &obj->unk_0, 0, 0x800, 0 );
         func_8006D880( ctx, ctx->unk_30 );
         unit->unk_18D = 0;
         unit->unk_18E = 0;
@@ -399,7 +399,7 @@ s32 func_80083580( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         unit->unk_194.unk_1C.unk_4 = 0;
         unit->unk_194.unk_1C.unk_0 -= 0x2800;
         unit->unk_194.unk_1C.unk_8 -= 0x2800;
-        func_80026770( obj, 0, 0x200, 0 );
+        func_80026770( &obj->unk_0, 0, 0x200, 0 );
         unit->unk_194.unk_0 = 4;
         unit->unk_194.unk_4 = 4;
         func_800808A8( unit, 7 );
@@ -409,7 +409,7 @@ s32 func_80083580( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             unit->unk_154 = -1;
             func_8007DDBC( 6, ctx->unk_2C, ctx->unk_30 );
             unit->unk_194.unk_2C = unit->unk_194.unk_C;
-            func_80026770( obj, 0, -0x200, 0 );
+            func_80026770( &obj->unk_0, 0, -0x200, 0 );
             unit->unk_18E = 9;
             unit->unk_18D = 0;
             unit->unk_100 &= ~0x20;

@@ -12,7 +12,43 @@ INCLUDE_ASM("asm/main/nonmatchings/281D4", func_80038DF4);
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_80039C84);
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_80039E78);
+/*
+================
+func_80039E78
+
+Picks the animation entry and flip for the actor's facing unk_3C.unk_22 turned by the view
+(func_8002FFBC) and offset (dir); a negative facing keeps the base entry. A change restarts the
+animation (func_8002B6A4)
+================
+*/
+void func_80039E78( UnkActor_8003ADE8 *actor, s32 dir )
+{
+    s32 n;
+    s32 entry;
+    s32 flip;
+
+    if ( actor->unk_3C.unk_22 < 0 ) {
+        entry = actor->unk_C.unk_12;
+        flip = actor->unk_C.unk_16 & 1;
+    } else {
+        n = func_8002FFBC( actor->unk_3C.unk_22 );
+        if ( actor->unk_90 & 0x80 ) {
+            entry = D_800C7DA8[dir * 2 + n / 12] + actor->unk_C.unk_12;
+            flip = D_800C7DB0[dir * 2 + n / 12];
+        } else if ( actor->unk_90 & 0x40 ) {
+            entry = D_800C7D78[dir * 2 + n / 3] + actor->unk_C.unk_12;
+            flip = D_800C7D90[dir * 2 + n / 3];
+        } else {
+            entry = D_800C7D60[n / 6 + dir] + actor->unk_C.unk_12;
+            flip = D_800C7D6C[n / 6 + dir];
+        }
+    }
+    if ( entry != actor->unk_C.unk_14 || flip != ( actor->unk_C.unk_16 & 1 ) ) {
+        actor->unk_C.unk_14 = entry;
+        actor->unk_C.unk_16 = ( actor->unk_C.unk_16 & ~1 ) | flip;
+        func_8002B6A4( &actor->unk_C );
+    }
+}
 
 /*
 ================
@@ -130,9 +166,8 @@ s32 func_8003A754( UnkActor_8003ADE8 *actor, s32 x, s32 z, s32 kind )
     u8 *records;
 
     records = func_80025208( 0xCD );
-    // interim: unk_3C is typed u8 * in game_state.h; it points at the actor definitions
     return func_8003A290( actor, x, z, records + kind * 0x20,
-                          (UnkActorDef_800588A4 *)D_8012D108.unk_3C + kind );
+                          &D_8012D108.unk_3C[kind] );
 }
 
 /*
@@ -224,8 +259,7 @@ s32 func_8003AE7C( s32 kind )
     UnkActorDef_800588A4 *def;
     s32 i;
 
-    // interim: unk_3C is typed u8 * in game_state.h; it points at the actor definitions
-    for ( i = 0, def = (UnkActorDef_800588A4 *)D_8012D108.unk_3C; i < 320; i++, def++ ) {
+    for ( i = 0, def = D_8012D108.unk_3C; i < 320; i++, def++ ) {
         if ( def->unk_A == kind ) {
             break;
         }
@@ -257,8 +291,7 @@ void func_8003AEB4( s32 area, s32 mark )
     s32 bottom;
 
     i = 0;
-    // interim: unk_30 is typed u8 * in game_state.h; it points at the area records
-    rec = (UnkArea_8012D138 *)D_8012D108.unk_30 + area;
+    rec = &D_8012D108.unk_30[area];
     tileLeft = rec->unk_0 * 16;
     tileTop = rec->unk_2 * 16;
     tileRight = rec->unk_4 * 16 + 31;
@@ -300,8 +333,7 @@ void func_8003B068( UnkActor_8003ADE8 *actor, s32 area )
     s32 right;
     s32 bottom;
 
-    // interim: unk_30 is typed u8 * in game_state.h; it points at the area records
-    rec = (UnkArea_8012D138 *)D_8012D108.unk_30 + area;
+    rec = &D_8012D108.unk_30[area];
     left = rec->unk_8 * 16;
     top = rec->unk_A * 16;
     right = left + ( rec->unk_4 - rec->unk_0 + 2 ) * 16 - 1;
@@ -312,7 +344,30 @@ void func_8003B068( UnkActor_8003ADE8 *actor, s32 area )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B11C);
+/*
+================
+func_8003B11C
+
+Turns the actors' body flag 0x80000000 into 0x20000000 and clears 0x40000000, then keeps arg0
+in D_800D263C
+================
+*/
+void func_8003B11C( s32 arg0 )
+{
+    UnkActor_8003ADE8   *actor;
+    s32                 i;
+
+    actor = D_80120350;
+    for ( i = 0; i < D_800D2D1C; i++, actor++ ) {
+        if ( actor->unk_3C.unk_0 & 0x80000000 ) {
+            actor->unk_3C.unk_0 = ( actor->unk_3C.unk_0 & ~0x80000000 ) | 0x20000000;
+        }
+        if ( actor->unk_3C.unk_0 & 0x40000000 ) {
+            actor->unk_3C.unk_0 &= ~0x40000000;
+        }
+    }
+    D_800D263C = arg0;
+}
 
 /*
 ================
@@ -331,8 +386,7 @@ void func_8003B1B0( s32 area )
     s32 z;
     s32 i;
 
-    // interim: unk_30 is typed u8 * in game_state.h; it points at the area records
-    rec = (UnkArea_8012D138 *)D_8012D108.unk_30 + area;
+    rec = &D_8012D108.unk_30[area];
     x = rec->unk_0 * 16;
     z = rec->unk_2 * 16;
     for ( i = 0, actor = D_80120350; i < D_800D2D1C; i++, actor++ ) {
@@ -549,9 +603,35 @@ s32 func_8003B7B4( s32 id )
     return ( D_80120350[id].unk_3C.unk_0 & 0x102 ) == 0x102;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B83C);
+/*
+================
+func_8003B83C
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B8A0);
+Sets the body flags and colour of actor id by mode (func_80034214)
+================
+*/
+void func_8003B83C( s32 id, s32 mode, s32 flag, u8 r, u8 g, u8 b )
+{
+    UnkActor_8003ADE8 *actor;
+
+    actor = &D_80120350[id];
+    func_80034214( &actor->unk_3C, &actor->unk_C, mode, flag, r, g, b );
+}
+
+/*
+================
+func_8003B8A0
+
+func_80034330 on actor id's body and animation
+================
+*/
+s32 func_8003B8A0( s32 id )
+{
+    UnkActor_8003ADE8 *actor;
+
+    actor = &D_80120350[id];
+    return func_80034330( &actor->unk_3C, &actor->unk_C );
+}
 
 /*
 ================
@@ -578,7 +658,49 @@ void func_8003B8DC( s32 id, s16 arg1, s16 arg2, s16 arg3, u16 arg4, u16 arg5 )
     actor->unk_7A = arg5;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B964);
+/*
+================
+func_8003B964
+
+Starts actor at (x, z, y) on layer as a falling one (fall: a random size and speed) or as a
+fixed one on its definition's animation entry (resource 900); then sets up D_80104610 from
+resource 602
+================
+*/
+void func_8003B964( UnkActor_8003ADE8 *actor, s32 x, s32 z, s32 y, s32 layer, s32 fall )
+{
+    s32 r;
+
+    r = rand();
+    actor->unk_8C = 4;
+    actor->unk_3C.unk_0 |= 0x2002;
+    if ( fall ) {
+        actor->unk_3C.unk_8 = z;
+        actor->unk_90 |= 0x88000000;
+        actor->unk_86 = ( rand() & 7 ) * 3;
+        actor->unk_88 = ( rand() & 0x3F ) + 0x3F;
+        actor->unk_3C.unk_14 = 0;
+        actor->unk_3C.unk_10 = 0;
+        actor->unk_80 = 0;
+        actor->unk_7C = 0;
+    } else {
+        actor->unk_90 = 0x88010001;
+        func_8002B6B4( &actor->unk_C, 900, actor->unk_4->unk_C, 0, 0, 0 );
+        actor->unk_3C.unk_8 = z - 6;
+        actor->unk_3C.unk_1A = -2;
+        actor->unk_3C.unk_1C = 16;
+        actor->unk_3C.unk_1E = 16;
+        actor->unk_3C.unk_18 = 0;
+        actor->unk_3C.unk_20 = -1;
+    }
+    actor->unk_9C = ( ( ( r >> 12 ) & 3 ) + 8 ) * 8;
+    actor->unk_9E = actor->unk_9C - 0xC0;
+    actor->unk_3C.unk_4 = x;
+    actor->unk_3C.unk_C = y;
+    actor->unk_3C.unk_26 = layer;
+    actor->unk_8D = 0;
+    func_8002B6B4( &D_80104610, 602, 19, 0, 2, 0 );
+}
 
 /*
 ================
@@ -707,7 +829,26 @@ void func_8003C6E0( UnkActor_8003ADE8 *actor )
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003C7CC);
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003CAD8);
+/*
+================
+func_8003CAD8
+
+Shrinks actor and moves it on in z for a frame; it is flagged (unk_84) on reaching a tile of
+kind 0x30 (func_800434BC), and stops moving (body flag 0x2) when its timer runs out
+================
+*/
+void func_8003CAD8( UnkActor_8003ADE8 *actor )
+{
+    actor->unk_86 -= 0x40;
+    actor->unk_88 -= 0x40;
+    actor->unk_3C.unk_8++;
+    if ( ( func_800434BC( actor ) & 0x3F0 ) == 0x30 ) {
+        actor->unk_84 = 1;
+    }
+    if ( --actor->unk_8E == 0 ) {
+        actor->unk_3C.unk_0 &= ~0x2;
+    }
+}
 
 /*
 ================

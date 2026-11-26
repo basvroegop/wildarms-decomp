@@ -5,15 +5,7 @@
 
 #include "common.h"
 #include <setjmp.h>
-
-// The record at D_8012CD38 that main hands to func_80021644: a GTE view (placeholder names, R7)
-typedef struct {
-    s32     unk_0;                  // unk_4.vz in 24 steps, 0..23
-    SVECTOR unk_4;                  // rotation
-    VECTOR  unk_C;                  // translation
-    VECTOR  unk_1C;                 // scale
-    MATRIX  unk_2C;                 // built from the three
-} unk8012CD38_t;
+#include "main/game_state.h"     // unk8012CD38_t
 
 // The frame timing at D_801322B8, kept by the VSync and DrawSync callbacks (placeholder names,
 // R7). One aggregate of at least 12 bytes: retail reaches unk_0 (and unk_24) through a register
@@ -46,6 +38,8 @@ extern u8               D_800D2C7A;         // bit per option
 extern u8               D_800D2C4F;         // .sbss common; passed as func_800227EC's arg1
 extern u8               D_800D2C86;         // .sbss common; bit 0x2: demo build
 extern u8               D_800D2C68;         // .sbss common; set by func_800248B8
+extern s16              D_800D2C48;         // .sbss common; main reaches it through $gp
+                                            // (1EEF4, 281D4 absolutely)
 // the frame step: main copies it from the VSync counter D_801322B8.unk_8 each frame. Retail
 // loads it twice for the two arguments of one func_80055998 call in func_80058A98 (472B0), with
 // no store between: only a volatile object gives that, so the original declared it volatile.
@@ -54,6 +48,8 @@ extern volatile u32     D_800D300C;         // .sbss common; volatile: two loads
                                             // list (func_80058A98)
 extern u32              D_800C75AC[7];      // .data: the text palette (func_800546A4)
 extern s32              D_800C75C8[8];      // .data: the font CLUT rows (func_80057704)
+extern char             *D_800C7614[2];     // .data: two names (.sdata strings; [0]: the
+                                            // PCsim file of func_80025130)
 extern s8               D_800C7620[];       // .data: screen shake offsets
 extern VECTOR           D_800C7640;         // .data: the scale func_80021644 uses while
                                             // D_800D2FB4 bit 0x80 is set
@@ -61,8 +57,8 @@ extern void             (*D_800C7650)( void ); // .data
 
 // read only by this unit's C so far (owners open: .bss commons)
 extern s32              D_800D2EE8;         // subtracted from the view's translation z
-extern s16              D_800D2FB6;         // .sbss commons: the debug line's first number,
-extern s16              D_800D2FC0;         // by D_800D2FB4 (func_80022684)
+extern s16              D_800D2FB6;         // .sbss common: the debug line's first number with
+                                            // D_800D2FB4 set (func_80022684)
 // volatile: shared with the VSync and DrawSync callbacks
 extern volatile unk801322B8_t D_801322B8;
 extern jmp_buf          D_8012CBE8;         // main's setjmp, longjmp'd to by func_80021D14

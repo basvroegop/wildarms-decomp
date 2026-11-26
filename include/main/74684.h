@@ -40,13 +40,5 @@ s32  func_80086880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14
 s32  func_80086408( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
 s32  func_8008775C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
 s32  func_80087778( s32 idx, UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-s32  func_800877E8( UnkCtx_80071C48 *ctx, s16 kind, s16 n, UnkEffectEntry_80087A74 *entries );
-void func_80087A74( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 flag );   // ctx unused
-void func_80087DA8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
-void func_80087DC8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
-void func_80087DE8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
-void func_80087ED0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
-s32  func_80088044( s32 n );
-void func_800880A4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
 
 #endif /* MAIN_74684_H */

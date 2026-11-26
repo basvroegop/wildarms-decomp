@@ -3,7 +3,37 @@
 #include "common.h"
 #include "main/main.h"
 
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_8007553C);
+s16 D_800D2E68;                     /* .sbss common: this unit reaches it through $gp */
+
+/*
+================
+func_8007553C
+
+Runs battle state handler state of D_800C8FD0, then moves the view of every party unit and of
+every unit in the groups in use along with the unit (func_8006CF9C)
+================
+*/
+s32 func_8007553C( s32 state, UnkCtx_80071C48 *ctx )
+{
+    UnkGroup_80071C48   *group;
+    UnkUnit_80071C48    *unit;
+    s32                 i;
+    s32                 j;
+
+    D_800C8FD0[state]( ctx );
+    for ( i = 0; i < D_800D2E68; i++ ) {
+        unit = &ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]];
+        func_8006CF9C( &unit->unk_194, &D_800D2C3C[unit->unk_1D0].unk_0 );
+    }
+    for ( i = 0; i < ctx->unk_50; i++ ) {
+        group = &ctx->unk_64[ctx->unk_54[i]];
+        for ( j = 0; j < group->unk_A; j++ ) {
+            unit = &group->unk_1C[group->unk_C[j]];
+            func_8006CF9C( &unit->unk_194, &D_800D2C3C[unit->unk_1D0].unk_0 );
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80075704);
 

@@ -18,7 +18,92 @@ s16 D_800D2734 = -1;
 s16 D_800D2E30[2];                  /* .sbss commons: this unit reaches them through $gp */
 s16 D_800D2E90;
 
-INCLUDE_ASM("asm/main/nonmatchings/515FC", func_8006221C);
+/*
+================
+func_8006210C
+
+First callback of this unit's menu table (D_800C8B14).
+================
+*/
+void func_8006210C( unkWindow_t *win, s32 arg1, s32 arg2, unkPanel_t *panels, RECT *rects,
+                    s32 numRects, s32 arg6, s32 page )
+{
+    char *str;
+
+    win->unk_20 = page;
+    win->unk_24[0] = D_80133DD8.unk_14[win->unk_20].unk_0;
+    win->unk_24[1] = -1;
+    func_80057DEC( win, D_800D29E0_panels, 0 );
+
+    func_80050E4C( win->unk_20 + 500 );
+    if ( func_80050E4C( win->unk_20 + 500 ) ) {
+        str = D_80017FAC[1];
+    } else {
+        str = D_80018198[D_80133DD8.unk_434[win->unk_20]];
+    }
+    func_800540F4( str, 320, win->unk_20 * 16 + 288, 15, 0, 0x303 );
+}
+
+/*
+================
+func_800621F4
+================
+*/
+void func_800621F4( unkWindow_t *win )
+{
+    func_80057E68( win, D_800D29E0_panels, 0 );
+}
+
+/*
+================
+func_8006221C
+
+Tools window input: with tools and func_8003050C, moves the cursor over the character's
+(win->unk_20) four tools; picking one selects it (func_80030964) and shows its description
+(D_80018054), keys 9..11 only select it. Without a picked tool the message closes
+================
+*/
+s32 func_8006221C( unkWindow_t *win )
+{
+    unkCharacter_t  *ch;
+    s32             n;
+    s32             i;
+    s32             tool;
+    s32             show;
+
+    tool = -1;
+    show = 0;
+    n = 0;
+    ch = &D_80133DD8.unk_14[win->unk_20];
+    for ( i = 0; i < 4; i++ ) {
+        if ( ch->unk_2F[i] != 0xFF ) {
+            n++;
+        }
+    }
+    if ( n != 0 && func_8003050C( win->unk_20 ) ) {
+        switch ( func_80057FF0( win, n, 1, n, 0 ) ) {
+        case -1:
+            func_80030964( win->unk_20, win->unk_24[0] );
+            tool = ch->unk_2F[win->unk_24[0]];
+            if ( win->unk_24[0] != win->unk_24[1] || func_80057238() ) {
+                win->unk_24[1] = win->unk_24[0];
+                show = 1;
+            }
+            break;
+        case 9:
+        case 10:
+        case 11:
+            func_80030964( win->unk_20, win->unk_24[0] );
+            break;
+        }
+    }
+    if ( tool >= 0 && !( win->unk_1C & 0x20000000 ) ) {
+        func_8005715C( D_80018054[tool], show, 24, 190, 0x110, 0x20, 8 );
+        return 0;
+    }
+    func_80057208();
+    return 0;
+}
 
 /*
 ================
@@ -267,8 +352,7 @@ void func_80062B40( s32 flags, s32 mask )
         }
     }
     if ( ( flags & 2 ) && ( *D_8012D108.unk_6C & 1 ) ) {
-        // interim: unk_68 is typed u8 * in game_state.h; it points at the map's sound records
-        for ( sfx = (UnkSfx_8001E2E4 *)D_8012D108.unk_68; sfx->unk_0 != 0xFF; sfx++ ) {
+        for ( sfx = D_8012D108.unk_68; sfx->unk_0 != 0xFF; sfx++ ) {
             func_80062A50( D_80120218[2], sfx, mask & 0xFF, flags & 4 );
         }
     }
@@ -998,8 +1082,7 @@ void func_80063FFC( s32 id, s32 pan )
         if ( id & 0x80000 ) {
             func_80063314( &D_8012CBA8[1], D_8012CBA8[1].unk_0 );
         } else if ( id & 0x40000 ) {
-            // interim: unk_68 is typed u8 * in game_state.h
-            func_80063E38( (UnkSfx_8001E2E4 *)D_8012D108.unk_68 + index, 2, index );
+            func_80063E38( &D_8012D108.unk_68[index], 2, index );
         } else {
             index = D_8001E298[index];
             func_80063E38( &D_8001E2E4[index], 0, index );
@@ -1020,7 +1103,7 @@ void func_80063FFC( s32 id, s32 pan )
     } else {
         bank = 2;
         if ( id & 0x40000 ) {
-            sfx = (UnkSfx_8001E2E4 *)D_8012D108.unk_68 + index;
+            sfx = &D_8012D108.unk_68[index];
         } else {
             index = D_8001E298[index];
             bank = 0;

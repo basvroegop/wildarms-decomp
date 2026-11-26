@@ -7,7 +7,9 @@
 #include <abs.h>
 
 // .sdata
-char    D_800D25AC[] = "UT0";           // interim: its first user func_80025130 is still asm
+// a named array, not a literal: func_80025130's directory name "UT0" is the
+// first .sdata object; as a literal of the function it would follow the definitions below
+char    D_800D25AC[] = "UT0";
 void    **D_800D25B0 = (void **)0x80164000;
 u8      *D_800D25B4 = (u8 *)0x8016F000;
 void    **D_800D25B8 = (void **)0x8013F000;
@@ -24,6 +26,12 @@ s32     D_800D25E0[2] = { 0, 0 };
 s32     D_800D25E8 = 0;
 
 // .sbss commons: defined here, so this unit reaches them through $gp
+s16 D_800D2E88[4];
+s16 D_800D2FC0;
+void *D_800D2E60;
+s32 D_800D2C98;
+s32 D_800D2EF8;
+s32 D_800D2F00;
 s16 D_800D2D58;
 s32 D_800D2E58;
 s32 D_800D2EF0;
@@ -33,7 +41,32 @@ u8  D_800D2F40;
 u8  D_800D2F50;
 u8  D_800D2F70;
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800248CC);
+/*
+================
+func_800248CC
+
+With D_800D2C68 set: unpacks resource -7 (func_80064DA8), sets up the layers again
+(func_80027654) and, when there is one, the D_800D2630 entry (func_8004CC68, func_8004CDD0);
+then func_80050354( 0 )
+================
+*/
+void func_800248CC( void )
+{
+    void    *src;
+    s32     n;
+
+    if ( D_800D2C68 ) {
+        src = func_80025440( -7 );
+        func_80064DA8( src, func_80025208( -7 ), 0 );
+        func_80027654();
+        n = func_8004CF6C();
+        if ( n >= 0 ) {
+            func_8004CC68( n );
+            func_8004CDD0( n );
+        }
+        func_80050354( 0 );
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80024950);
 
@@ -53,9 +86,119 @@ void func_80024F10( void )
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80024F48);
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80025130);
+/*
+================
+func_80025130
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80025208);
+Loads 0x10800 bytes to D_8001E508 (file D_800D2EEC[4] from the CD, or the PCsim file
+D_800C7614[0] in directory "UT0"), then runs func_800A67B0 on them
+================
+*/
+void func_80025130( s32 arg0, s32 arg1, s32 arg2 )
+{
+    if ( D_800D2C4E & 0x80 ) {
+        do {
+            do {
+                func_80023448( &D_800D2EEC[4] );
+            } while ( func_800233B0( 0 ) < 0 );
+            func_8002356C( &D_800D2EEC[4], D_8001E508, 0x10800 );
+        } while ( func_800233B0( 1 ) < 0 );
+    } else {
+        func_800236A0( D_800D25AC, D_800C7614[0], D_8001E508, 0x10800 );
+    }
+    func_800A67B0( arg0, arg1, arg2 );
+}
+
+/*
+================
+func_80025208
+
+Returns the buffer of resource id: the fixed buffers for -16..-1, and the entries of the
+loaded tables for 0..899 (100..199 from D_800D25D8, 200..299 and 500..599 from D_800D25CC,
+300..303 through the map's image slots, 400..499 past the D_800D2C98 loaded images, 600..899
+from D_800D25B8); NULL for anything else
+================
+*/
+void *func_80025208( s32 id )
+{
+    s32 n;
+
+    switch ( id ) {
+    case -1:
+        D_800D2E60 = D_800D25B0;
+        break;
+    case -15:
+        D_800D2E60 = D_800D25BC;
+        break;
+    case -2:
+        D_800D2E60 = D_800D25B8;
+        break;
+    case -3:
+        D_800D2E60 = D_800D25DC;
+        break;
+    case -4:
+        D_800D2E60 = D_800D25C8;
+        break;
+    case -5:
+        D_800D2E60 = D_800D25CC;
+        break;
+    case -6:
+        D_800D2E60 = D_800D25D8;
+        break;
+    case -7:
+        D_800D2E60 = D_800D25D4;
+        break;
+    case -8:
+        D_800D2E60 = D_800D25C0;
+        break;
+    case -10:
+        D_800D2E60 = D_800D25B4;
+        break;
+    case -9:
+        D_800D2E60 = D_800D2C80;
+        break;
+    case -16:
+        D_800D2E60 = D_800D2C74;
+        break;
+    case -11:
+        D_800D2E60 = D_800D25D0;
+        break;
+    case -12:
+        D_800D2E60 = D_800D25C4;
+        break;
+    default:
+        if ( id >= 900 ) {
+            D_800D2E60 = NULL;
+        } else if ( id >= 600 ) {
+            D_800D2E60 = D_800D25B8[id - 600];
+        } else if ( id >= 500 ) {
+            D_800D2E60 = D_800D25CC[id - 500];
+        } else if ( id >= 400 ) {
+            D_800D2F00 = D_800D2C98 + ( id - 400 );
+            D_800D2E60 = D_800D25CC[D_800D2F00];
+            D_800D2EF8 = id - 400;
+        } else if ( id >= 300 ) {
+            n = D_8012D108.unk_38->unk_0[id - 300];
+            if ( n != 0 ) {
+                D_800D2E60 = D_800D25CC[D_800D2C98 + n];
+            } else {
+                D_800D2E60 = NULL;
+            }
+        } else if ( id >= 200 ) {
+            D_800D2E60 = D_800D25CC[id - 200];
+        } else if ( id >= 100 ) {
+            D_800D2E60 = D_800D25D8[id - 100];
+            // R36: with D_800D2FB4 set it loads and stores the same entry again, as retail
+            if ( D_800D2FB4 ) {
+                D_800D2E60 = D_800D25D8[id - 100];
+            }
+        } else {
+            D_800D2E60 = D_800D25B0[id];
+        }
+        break;
+    }
+    return D_800D2E60;
+}
 
 /*
 ================
@@ -276,9 +419,31 @@ void func_80026674( unk8012CD38_t *view )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80026770);
+/*
+================
+func_80026770
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80026798);
+Turns the view: adds to its rotation
+================
+*/
+void func_80026770( unk8012CD38_t *view, s32 x, s32 y, s32 z )
+{
+    view->unk_4.vx += x;
+    view->unk_4.vy += y;
+    view->unk_4.vz += z;
+}
+
+/*
+================
+func_80026798
+
+Resets the view's rotation (see func_800267E4)
+================
+*/
+void func_80026798( unk8012CD38_t *view )
+{
+    view->unk_4.vx = view->unk_4.vy = view->unk_4.vz = 0;
+}
 
 /*
 ================
@@ -419,13 +584,232 @@ void func_80026980( s32 flags )
     }
 }
 
+#ifdef NON_MATCHING
+// NON_MATCHING: same CFG, calls and frame size class; loop wall. GCC strength-reduces the
+// rectangle's fields into a second pointer rec + 0xC (two induction registers) where retail walks
+// rec alone and keeps bounds in $s0; index loop, do/while and local copies of unk_A/unk_C tried.
+/*
+================
+func_80026A40
+
+Returns 1 + the index of the first of the 64 D_8012D108.unk_2C rectangles that holds (x, z) in
+its first or (unk_8 bits 4-7) second tile rectangle, or 0; bounds, if not NULL, gets the first
+rectangle of the last one tested, in 16ths of a tile
+================
+*/
+s32 func_80026A40( s32 x, s32 z, s16 *bounds )
+{
+    unk8012D134_t   *rec;
+    s32             found;
+    s32             i;
+    s32             tx0;
+    s32             tz0;
+    s32             tx1;
+    s32             tz1;
+    s32             x0;
+    s32             z0;
+    s32             x1;
+    s32             z1;
+    s32             w;
+    s32             h;
+    s32             ax;
+    s32             az;
+
+    found = 0;
+    rec = D_8012D108.unk_2C;
+    for ( i = 0; i < 64 && !found; i++, rec++ ) {
+        tx0 = rec->unk_0;
+        tz0 = rec->unk_2;
+        tx1 = rec->unk_4;
+        tz1 = rec->unk_6;
+        x0 = tx0 * 16;
+        z0 = tz0 * 16;
+        if ( tx1 & 0xF000 ) {
+            x1 = ( ( tx1 & 0xFFF ) + tx0 ) * 16;
+        } else {
+            x1 = tx1 * 16;
+        }
+        if ( tz1 & 0xF000 ) {
+            z1 = ( ( tz1 & 0xFFF ) + tz0 ) * 16;
+        } else {
+            z1 = tz1 * 16;
+        }
+        if ( x >= x0 && x < x1 && z >= z0 && z < z1 ) {
+            found = i + 1;
+        } else if ( rec->unk_8 & 0xF0 ) {
+            ax = rec->unk_A * 16;
+            az = rec->unk_C * 16;
+            if ( tx1 & 0xF000 ) {
+                w = tx1 & 0xFFF;
+            } else {
+                w = tx1 - tx0;
+            }
+            if ( tz1 & 0xF000 ) {
+                h = tz1 & 0xFFF;
+            } else {
+                h = tz1 - tz0;
+            }
+            if ( x >= ax && x < ( w + rec->unk_A ) * 16 && z >= az && z < ( h + rec->unk_C ) * 16 ) {
+                found = i + 1;
+            }
+        }
+    }
+    if ( bounds != NULL ) {
+        bounds[0] = x0;
+        bounds[1] = z0;
+        bounds[2] = x1;
+        bounds[3] = z1;
+    }
+    return found;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80026A40);
+#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80026B9C);
+/*
+================
+func_80026B9C
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80026CBC);
+Finds the D_8012D108.unk_2C rectangle at (x, z) (func_80026A40) and keeps its bounds in
+D_800D2E88, widened to at least D_800D3064 x D_800D3066; sets up its unk_8 nibbles
+(func_8002FB14, D_800D3014) and returns its index (-1 for none, which still reads record -1)
+================
+*/
+s32 func_80026B9C( s32 x, s32 z )
+{
+    s32 found;
+    s32 i;
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80026EF0);
+    found = func_80026A40( x, z, D_800D2E88 );
+    if ( found ) {
+        if ( D_800D2E88[2] < D_800D2E88[0] + D_800D3064 ) {
+            D_800D2E88[2] = D_800D2E88[0] + D_800D3064;
+        }
+        if ( D_800D2E88[3] < D_800D2E88[1] + D_800D3066 ) {
+            D_800D2E88[3] = D_800D2E88[1] + D_800D3066;
+        }
+    }
+    i = found - 1;
+    func_8002FB14( ( Fld_GetRect( i )->unk_8 >> 8 ) & 0xF );
+    D_800D3014 = Fld_GetRect( i )->unk_8 >> 12;
+    if ( D_800D3014 == 0 ) {
+        D_800D3014 = 15;
+    }
+    return i;
+}
+
+/*
+================
+func_80026CBC
+
+Sets up layer record rec from rectangle i of D_8012D108.unk_2C: the layer's nibble of unk_8
+(none: only the 0x30000 flags stay), the offset of the second part for layer 1, the colour
+(func_800268DC) and the colour fade of rectangle D_800D2FC0
+================
+*/
+void func_80026CBC( unk80120280_t *rec, s32 layer, s32 i )
+{
+    unk8012D134_t   *cur;
+    u16             c;
+
+    if ( ( Fld_GetRect( i )->unk_8 >> ( layer * 4 ) ) & 0xF ) {
+        rec->unk_0 = 0xC000003F;
+        rec->unk_44 = ( ( Fld_GetRect( i )->unk_8 >> ( layer * 4 ) ) & 0xF ) - 1;
+        rec->unk_38->unk_0 = 1;
+    } else {
+        rec->unk_44 = 1;
+        rec->unk_0 &= 0x30000;
+        rec->unk_38->unk_0 = 1;
+        if ( rec->unk_0 & 0x30000 ) {
+            rec->unk_0 |= 0xC0000000;
+        } else {
+            rec->unk_0 &= 0x3FFFFFFF;
+        }
+    }
+    if ( layer ) {
+        rec->unk_40 = ( Fld_GetRect( i )->unk_A - Fld_GetRect( i )->unk_0 ) * 16;
+        rec->unk_42 = ( Fld_GetRect( i )->unk_C - Fld_GetRect( i )->unk_2 ) * 16;
+    } else {
+        rec->unk_40 = 0;
+        rec->unk_42 = 0;
+    }
+    c = Fld_GetRect( i )->unk_14;
+    func_800268DC( ( c >> 7 ) & 0xF8, ( c >> 2 ) & 0xF8, ( c & 0x1F ) << 3 );
+    D_8011FB28.unk_0 = 0;
+    D_8011FB28.unk_2 = 0;
+    D_8011FB28.unk_4 = 0;
+    cur = Fld_GetRect( D_800D2FC0 );
+    D_8011FB28.unk_6 = D_8011FB28.unk_8 = cur->unk_16;
+    D_8011FB28.unk_A = D_8011FB28.unk_C = cur->unk_17;
+    D_8011FB28.unk_E = D_8011FB28.unk_10 = cur->unk_18;
+    if ( !D_800D2FB4 ) {
+        func_800654CC();
+        func_800654E0();
+    }
+}
+
+/*
+================
+func_80026EF0
+
+Places layer record rec over the view's place (D_80133DD8.unk_408) from rectangle D_800D2FC0:
+its scroll shift unk_4F (the other layers scroll by it against the rectangle's bounds
+D_800D2E88) and the start tiles unk_52/unk_54 of its parts
+================
+*/
+void func_80026EF0( unk80120280_t *rec )
+{
+    s32 shift;
+    s32 dx;
+    s32 dy;
+    u8  n;
+    s16 tx;
+    s16 tz;
+
+    rec->unk_4F = Fld_GetRect( D_800D2FC0 )->unk_E;
+    rec->unk_50 = Fld_GetRect( D_800D2FC0 )->unk_F;
+    rec->unk_5A = Fld_GetRect( D_800D2FC0 )->unk_10;
+    rec->unk_5C = Fld_GetRect( D_800D2FC0 )->unk_11;
+    if ( D_800D2FB4 ) {
+        if ( D_800D2FB4 & 0x80 ) {
+            rec->unk_C = ( D_80133DD8.unk_408->unk_4 - D_800D3064 / 2 ) & 0xFFF;
+            rec->unk_10 = ( D_80133DD8.unk_408->unk_8 - D_800D3066 / 2 - 80 ) & 0xFFF;
+        } else {
+            rec->unk_C = ( D_80133DD8.unk_408->unk_4 - D_800D3064 / 2 ) & 0xFFF;
+            rec->unk_10 = ( D_80133DD8.unk_408->unk_8 - D_800D3066 / 2 - 16 ) & 0xFFF;
+        }
+    } else {
+        rec->unk_C = D_80133DD8.unk_408->unk_4 - D_800D3064 / 2;
+        rec->unk_10 = D_80133DD8.unk_408->unk_8 - D_800D3066 / 2 - 16;
+        if ( rec != D_80133DD8.unk_410->unk_24 ) {
+            shift = rec->unk_4F >= 0 ? rec->unk_4F : -rec->unk_4F;
+            if ( rec->unk_4F >= 0 ) {
+                dx = rec->unk_C < D_800D2E88[0] ? 0 : ( rec->unk_C - D_800D2E88[0] ) << shift;
+                dy = rec->unk_10 < D_800D2E88[1] ? 0 : ( rec->unk_10 - D_800D2E88[1] ) << shift;
+            } else {
+                dx = rec->unk_C < D_800D2E88[0] ? 0 : ( rec->unk_C - D_800D2E88[0] ) >> shift;
+                dy = rec->unk_10 < D_800D2E88[1] ? 0 : ( rec->unk_10 - D_800D2E88[1] ) >> shift;
+            }
+            rec->unk_C = D_800D2E88[0] + dx;
+            rec->unk_10 = D_800D2E88[1] + dy;
+        }
+    }
+    n = Fld_GetRect( D_800D2FC0 )->unk_12;
+    if ( n ) {
+        tx = n + ( D_800D2E88[0] + rec->unk_40 ) / 16;
+    } else {
+        tx = 0;
+    }
+    rec->unk_52 = tx;
+    n = Fld_GetRect( D_800D2FC0 )->unk_13;
+    tz = 0;
+    if ( n ) {
+        tz = n + ( D_800D2E88[1] + rec->unk_42 ) / 16;
+    }
+    rec->unk_54 = tz;
+    rec->unk_56 = 0;
+    rec->unk_58 = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800272C4);
 
@@ -455,7 +839,7 @@ void func_80027654( void )
         func_80026674( &D_8012CD38 );
         rec->unk_1C = res202[0];
         rec->unk_20 = res7 + 2;
-        rec->unk_24 = res202 + 2;
+        rec->unk_24 = (unkTile_t *)( res202 + 2 );
         rec->unk_28 = res203;
         rec->unk_8 = res7[0];
         rec->unk_A = res7[1];
@@ -547,7 +931,53 @@ void func_8002AD28( u_long *ot, u_long *ots, s32 buf, s32 i )
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002AE34);
 
+#ifdef NON_MATCHING
+// NON_MATCHING: same calls and CFG. Retail forms &D_80120240.unk_1C first and derives the move
+// and turn pointers from it (- 0x1C, - 0xC), reads x through it, and has an 8-byte larger frame
+// (a dead pseudo); s16 and s32 x/y, direct members and pointer locals tried.
+/*
+================
+func_8002B368
+
+Steps the screen shake and moves and turns the view by D_80120240, unless D_800D2C50 has bit 2,
+29 or 30 set; each change redraws (func_80026980)
+================
+*/
+void func_8002B368( void )
+{
+    VECTOR          *move;
+    SVECTOR         *turn;
+    unk8012CD38_t   *view;
+    s32             x;
+    s32             y;
+
+    view = &D_8012CD38;
+    move = &D_80120240.unk_0;
+    turn = &D_80120240.unk_10;
+    x = D_80120240.unk_1C.half.unk_0;
+    y = D_80120240.unk_20.half.unk_0;
+    if ( D_800D2C50 & 0x60000004 ) {
+        return;
+    }
+    D_80120240.unk_1C.half.unk_0 = x ? x - 1 : D_80120240.unk_1C.half.unk_2;
+    D_80120240.unk_20.half.unk_0 = D_80120240.unk_20.half.unk_0 ? D_80120240.unk_20.half.unk_0 - 1
+                                                                : D_80120240.unk_20.half.unk_2;
+    if ( ( D_80120240.unk_1C.word == 0 && x != D_80120240.unk_1C.half.unk_0 )
+         || ( D_80120240.unk_20.word == 0 && y != D_80120240.unk_20.half.unk_0 ) ) {
+        func_80026980( 60 );
+    }
+    if ( move->vx || move->vy || move->vz ) {
+        func_800267A8( view, move->vx, move->vy, move->vz );
+        func_80026980( 60 );
+    }
+    if ( turn->vx || turn->vy || turn->vz ) {
+        func_80026770( view, turn->vx, turn->vy, turn->vz );
+        func_80026980( 60 );
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002B368);
+#endif
 
 /*
 ================
@@ -605,7 +1035,7 @@ void func_8002B670( void )
 func_8002B6A4
 ================
 */
-void func_8002B6A4( unk8002B6B4_t *rec )
+void func_8002B6A4( unkActorAnim_t *rec )
 {
     rec->unk_1A = -1;
     rec->unk_18 = 0;
@@ -619,7 +1049,7 @@ Sets rec up from resource id: the four sections (none while arg2 < 0), flags wit
 arg3 and 0x2000 set
 ================
 */
-void func_8002B6B4( unk8002B6B4_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 arg5 )
+void func_8002B6B4( unkActorAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 arg5 )
 {
     unkRes4_t *res;
 
@@ -630,7 +1060,7 @@ void func_8002B6B4( unk8002B6B4_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s
     rec->unk_16 = ( flags & ~1 ) | arg3 | 0x2000;
     rec->unk_1C = arg5;
     if ( res != NULL && arg2 >= 0 ) {
-        rec->unk_0 = &res->unk_10[res->unk_0[0]];
+        rec->unk_0 = (unkActorAnimEntry_t *)&res->unk_10[res->unk_0[0]];
         rec->unk_4 = &res->unk_10[res->unk_0[1]];
         rec->unk_8 = &res->unk_10[res->unk_0[2]];
         rec->unk_C = &res->unk_10[res->unk_0[3]];
@@ -782,7 +1212,54 @@ void func_8002E8C0( RECT *r )
     }
 }
 
+#ifdef NON_MATCHING
+// NON_MATCHING: same calls and CFG; the set-up differs. Retail loads unk_E with lhu and widens it
+// for the multiply, computes unk_E - 8 before the test and needs no frame slot for a dead pseudo
+// (this source has an 8-byte larger frame). Separate locals for unk_E - 8 and an s32 y tried.
+/*
+================
+func_8002E9D8
+
+Adds the draw area of frame buffer i to the ordering table entry ot: while D_80120340 is set
+(and D_800D2C50 bit 30 clear), the window D_80120230[1] of its size, centred on the view's
+offset in the settings' screen place and clipped to the screen; else the screen
+================
+*/
+void func_8002E9D8( u_long *ot, s32 i )
+{
+    RECT    *screen;
+    RECT    *win;
+    s16     sh;
+    s16     sw;
+    s16     x;
+    s16     w;
+    s16     h;
+    s16     y;
+
+    sh = D_80134268.unk_E;
+    sw = D_80134268.unk_C;
+    x = D_80134268.unk_8;
+    w = D_80120340.unk_4;
+    h = D_80120340.unk_8;
+    screen = D_80120230;
+    y = D_80134268.unk_A + ( sh * i + 8 );
+    sh -= 8;
+    win = &screen[1];
+    if ( D_80120340.unk_0 != 0 && !( D_800D2C50 & 0x40000000 ) ) {
+        win->x = x + ( D_80133DD8.unk_410->unk_4E + sw / 2 ) - w / 2;
+        D_80120230[1].w = w;
+        D_80120230[1].h = h;
+        D_80120230[1].y = y + ( D_80133DD8.unk_410->unk_50 + ( sh / 2 - 16 ) ) - h / 2;
+        func_8002E8C0( win );
+        SetDrawArea( &D_80120268[i], win );
+    } else {
+        SetDrawArea( &D_80120268[i], screen );
+    }
+    addPrim( ot, &D_80120268[i] );
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002E9D8);
+#endif
 
 /*
 ================
@@ -880,11 +1357,79 @@ void func_8002EFC0( void )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002F130);
+/*
+================
+func_8002F130
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002F200);
+Copies tile src of layer rec over tile dst: the tile record, and its word in each of the
+D_8012D108.unk_28->unk_1 rows of unk_28
+================
+*/
+void func_8002F130( unk80120280_t *rec, s16 dst, s16 src )
+{
+    unkTile_t   *tiles;
+    u32         *words;
+    unkTile_t   *from;
+    unkTile_t   *to;
+    u32         *row;
+    u32         *srcRow;
+    s32         j;
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002F250);
+    tiles = rec->unk_24;
+    words = rec->unk_28;
+    to = &tiles[dst];
+    from = &tiles[src];
+    to->unk_0 = from->unk_0;
+    to->unk_1 = from->unk_1;
+    to->unk_2 = from->unk_2;
+    to->unk_4 = from->unk_4;
+    to->unk_6 = from->unk_6;
+    row = &words[dst];
+    srcRow = &words[src];
+    for ( j = 0; j < D_8012D108.unk_28->unk_1; j++ ) {
+        row[rec->unk_1C * j] = srcRow[rec->unk_1C * j];
+    }
+}
+
+/*
+================
+func_8002F200
+
+Shows the current frame of animated tile i on layer rec
+================
+*/
+void func_8002F200( unk80120280_t *rec, s32 i )
+{
+    s32 frame;
+
+    frame = D_80104B08[i];
+    func_8002F130( rec, D_80104648[i]->unk_2, ( D_80104648[i]->unk_6 + frame )->unk_0 );
+}
+
+/*
+================
+func_8002F250
+
+Finds the map's animated tiles (D_8012D108.unk_34, up to 64, ended by 0xFFFF) and resets them
+================
+*/
+void func_8002F250( void )
+{
+    s32 i;
+
+    D_800D2D58 = 0;
+    for ( i = 0; i < 64; i++ ) {
+        if ( D_8012D108.unk_34[i] == 0xFFFF ) {
+            break;
+        }
+        // the offsets are bytes from the start of the map data
+        D_80104648[i] = (unkTileAnim_t *)( (u8 *)D_8012D108.unk_24 + D_8012D108.unk_34[i] );
+        D_800F7EE8[i] = D_80104648[i]->unk_0;
+        D_80104B08[i] = -1;
+        D_80104A88[i] = 0;
+        D_800D2D58++;
+    }
+}
 
 /*
 ================
@@ -940,7 +1485,55 @@ void func_8002F388( void )
     }
 }
 
+#ifdef NON_MATCHING
+/*
+================
+func_8002F42C
+
+Steps the animated tiles of the view's layer, unless D_800D2C50 has bit 2 or 30 set: a tile
+whose frame time runs out shows its next frame (state 2 plays once); redraws if any changed
+================
+*/
+void func_8002F42C( void )
+{
+    unk80120280_t   *layer;
+    s32             i;
+    s32             shown;
+
+    if ( D_800D2C50 & 0x40000004 ) {
+        return;
+    }
+    shown = 0;
+    layer = D_80133DD8.unk_410->unk_24;
+    for ( i = 0; i < D_800D2D58; i++ ) {
+        if ( D_800F7EE8[i] == 0 ) {
+            continue;
+        }
+        if ( D_80104A88[i] == 0 ) {
+            D_80104B08[i]++;
+            if ( D_80104B08[i] == D_80104648[i]->unk_4 ) {
+                D_80104B08[i] = 0;
+                if ( D_800F7EE8[i] == 2 ) {
+                    D_800F7EE8[i] = 0;
+                }
+            }
+            if ( D_800F7EE8[i] != 0 ) {
+                shown++;
+                D_80104A88[i] = ( D_80104648[i]->unk_6 + D_80104B08[i] )->unk_2;
+                func_8002F200( layer, i );
+            }
+        }
+        if ( D_80104A88[i] != 0 ) {
+            D_80104A88[i]--;
+        }
+    }
+    if ( shown ) {
+        func_80026980( 3 );
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002F42C);
+#endif
 
 /*
 ================
@@ -1044,7 +1637,28 @@ void func_8002F844( s32 i )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002F878);
+/*
+================
+func_8002F878
+
+Loads the map's four extra images (resources 300..303, when present) to their VRAM rects
+D_8012D108.unk_38->unk_124
+================
+*/
+void func_8002F878( void )
+{
+    RECT    *rect;
+    s32     i;
+    u8      *data;
+
+    for ( i = 0; i < 4; i++ ) {
+        data = func_80025208( i + 300 );
+        if ( data != NULL ) {
+            rect = &D_8012D108.unk_38->unk_124[i];
+            func_8002F6E8( data, rect->x, rect->y, rect->w, rect->h );
+        }
+    }
+}
 
 /*
 ================

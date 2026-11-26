@@ -12,7 +12,12 @@
 
 extern RECT             D_800C85A4[];       // .data: the text box panel rects (41554)
 extern s32              D_800D2620;         // .sdata
+extern s32              D_800D2630;         // .sdata: returned by func_8004CF6C, -1 for none
+extern s32              D_800D2634;         // .sdata
 extern s32              D_800D2638;         // .sdata
+extern s32              D_800D263C;         // .sdata: set by func_8003B11C (281D4)
+extern u8               *D_800D2C80;        // .sbss commons defined here: parts of the map data
+extern u8               *D_800D2C74;        // (func_8004BBE4); func_80025208's -9 and -16
 
 //
 // 33EE8.c
@@ -43,8 +48,11 @@ s32  func_80047F48( s32 id );
 s32  func_80047F74( s32 id );
 s32  func_8004A3B4( void );
 void func_8004BF6C( void );
+void func_8004CC68( s32 n );
+void func_8004CDD0( s32 n );
 s32  func_8004CF6C( void );
 void func_800500F4( u8 arg0, s32 arg1, UnkActor_8003ADE8 *actor );
+void func_80050354( s32 i );
 s32  func_80050E4C( s32 arg0 );
 
 #endif /* MAIN_33EE8_H */

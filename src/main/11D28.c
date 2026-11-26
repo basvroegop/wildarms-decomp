@@ -162,8 +162,8 @@ void func_80022D28( void )
         SetGeomOffset( D_80134268.unk_8 + 160, D_80134268.unk_A + 120 );
         h = 512;
     } else {
-        x = D_800C7620[D_80120240.unk_1C] + 160;
-        y = D_800C7620[D_80120240.unk_20] + 120;
+        x = D_800C7620[D_80120240.unk_1C.half.unk_0] + 160;
+        y = D_800C7620[D_80120240.unk_20.half.unk_0] + 120;
         SetGeomOffset( D_80134268.unk_8 + x, D_80134268.unk_A + y );
         h = D_800D3068;
     }

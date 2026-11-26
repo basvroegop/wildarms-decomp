@@ -112,7 +112,8 @@ segments:
       - [0x472B0, c, 472B0]
       - [0x48D0C, c, 48D0C]
       - [0x4F968, c, 4F968]
-      - [0x515FC, c, 515FC]
+      # 515FC starts at func_8006210C (0x8006210C): its handler table D_800C8B14 lists it
+      - [0x514EC, c, 515FC]
       - [0x53710, c, 53710]
       - [0x55710, c, 55710]
       - [0x5BA18, c, 5BA18]
@@ -122,7 +123,8 @@ segments:
       - [0x6C9EC, c, 6C9EC]
       - [0x712B4, c, 712B4]
       - [0x74684, c, 74684]
-      - [0x7762C, c, 7762C]
+      # 7762C starts at func_800877E8 (0x800877E8): the effect system its D_800C9614 dispatches
+      - [0x76BC8, c, 7762C]
       - [0x7D52C, c, 7D52C]
       - [0x7EDCC, c, 7EDCC]
       - [0x827E4, c, 827E4]
@@ -425,6 +427,9 @@ segments:
       - [0xC1989, pad, 11D28_sdata_pad]
       - [0xC198C, .sdata, 13CAC]
       - [0xC19CC, sdata, 1EEF4]
+      # 281D4's .sdata: func_80038DF4 reaches D_800D2600..D_800D2614 through $gp, 1EEF4 and 33EE8
+      # reach them only absolutely (1EEF4 reaches D_800D25EC..D_800D25FC through $gp)
+      - [0xC19E0, sdata, 281D4]
       - [0xC19FC, sdata, 2D704]
       - [0xC1A00, sdata, 33EE8]
       - [0xC1A24, .sdata, 41554]
@@ -488,7 +493,7 @@ segments:
       - { type: bss, vram: 0x800DCA88, name: 62670 }
       - { type: bss, vram: 0x800DCA98, name: 6C9EC }
       - { type: bss, vram: 0x800DCAC8, name: 74684 }
-      - { type: bss, vram: 0x800DCCE4, name: 7762C }
+      - { type: bss, vram: 0x800DCCC8, name: 7762C }
       - { type: bss, vram: 0x800DCCE8, name: 7EDCC }
       - { type: bss, vram: 0x800DD2E8, name: 827E4 }
       - { type: bss, vram: 0x800DD430, name: 858BC }

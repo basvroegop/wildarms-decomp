@@ -6,6 +6,7 @@
 #include "common.h"
 #include <libcd.h>
 #include "main/menu_window.h"
+#include "main/game_state.h"
 
 // An XA track on the CD (8 bytes; the tables D_8001DC4C, D_8001DCD4, by track; placeholder
 // names, R7)
@@ -29,19 +30,6 @@ typedef struct {
     u8          unk_A[0x2];
     UnkXa_8001DC4C unk_C;   // the CD track's XA file, channel and position (func_800630B0)
 } UnkStruct_8012CBA8;
-
-// An 8-byte sound record (the common table D_8001E2E4, the map's at D_8012D108.unk_68), ended by
-// unk_0 0xFF; func_80062A50 reads a tone's VAG attributes back into it (placeholder names, R7)
-typedef struct {
-    u8          unk_0;
-    s8          unk_1;      // VAG program
-    u8          unk_2;      // tone
-    u8          unk_3;      // the tone's min note
-    u8          unk_4;      // the tone's fine tune
-    u8          unk_5;      // volume; with bit 7 set, an offset to the tone's volume
-    u8          unk_6;
-    u8          unk_7;      // mask bits (func_80062A50)
-} UnkSfx_8001E2E4;
 
 /* 515FC .data and .sdata */
 extern RECT D_800C8B14_rects[];             // the empty rect list (func_800627A0)
@@ -82,7 +70,10 @@ extern char D_8011FEB8[];           // the SEQ attribute table (SsSetTableSize: 
 //
 // 515FC.c
 //
-void func_8006221C( unkWindow_t *win );
+void func_8006210C( unkWindow_t *win, s32 arg1, s32 arg2, unkPanel_t *panels, RECT *rects,
+                    s32 numRects, s32 arg6, s32 page );
+void func_800621F4( unkWindow_t *win );
+s32  func_8006221C( unkWindow_t *win );
 void func_800623DC( unkWindow_t *win, u_long *ot );
 void func_800627A0( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3, s32 page );
 void func_80062804( void );

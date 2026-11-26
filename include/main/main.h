@@ -25,6 +25,7 @@
 #include "main/13CAC.h"
 #include "main/1EEF4.h"
 #include "main/281D4.h"
+#include "main/2D704.h"
 #include "main/33EE8.h"
 #include "main/472B0.h"
 #include "main/48D0C.h"

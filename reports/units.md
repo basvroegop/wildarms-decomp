@@ -70,15 +70,15 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | `11D28.c` | 80022948-80023754 | 800114E4-800114F4 | - | 800D2580-800D25AC | - | - | 20 | rodata 800114E4 J→S; $gp/abs conflict on D_800D2C50, D_800D300C, D_800D3024, D_800D3064; start feasible 800227EC..8002298C (7 positions), chosen by hand | existence high, position medium |
 | `12B34.c` | 80023754-800248CC | - | - | - | - | - | 14 | $gp/abs conflict on D_800D2EB8, D_800D2EEC; start feasible 80023314..80023754 (8 positions) | existence medium, position medium |
 | `13CAC.c` | 800248CC-8002FB14 | 800114F4-80011570 | 800C7654-800C7724 | 800D25AC-800D25EC | 800D29C8-800D29D8 | - | 84 | $gp/abs conflict on D_800D2C98, D_800D3038; start feasible 800248B8..80025208 (8 positions) | existence medium, position medium |
-| `1EEF4.c` | 8002FB14-80038DF4 | 80011570-800115AC | 800C7724-800C772C | 800D25EC-800D261C | - | - | 80 | rodata 80011570 J→D; $gp/abs conflict on D_800D2D8C, D_800D2E88; start feasible 8002DAC4..80030A14 (40 positions) | existence high, position low |
-| `281D4.c` | 80038DF4-8003E324 | 800115AC-800115C0 | 800C772C-800C7DE4 | - | - | - | 46 | rodata 800115AC jtbl residue 0→4; $gp/abs conflict on D_800D25EC, D_800D2602, D_800D2604, D_800D2614 +1; start feasible 80038D70..80038DF4 (2 positions) | existence high, position high |
+| `1EEF4.c` | 8002FB14-80038DF4 | 80011570-800115AC | 800C7724-800C772C | 800D25EC-800D2600 | - | - | 80 | rodata 80011570 J→D; $gp/abs conflict on D_800D2D8C, D_800D2E88; start feasible 8002DAC4..80030A14 (40 positions) | existence high, position low |
+| `281D4.c` | 80038DF4-8003E324 | 800115AC-800115C0 | 800C772C-800C7DE4 | 800D2600-800D261C | - | - | 46 | rodata 800115AC jtbl residue 0→4; $gp/abs conflict on D_800D25EC, D_800D2602, D_800D2604, D_800D2614 +1; start feasible 80038D70..80038DF4 (2 positions) | existence high, position high |
 | `2D704.c` | 8003E324-80044B08 | 800115C0-800115FC | 800C7DE4-800C7F6C | 800D261C-800D2620 | - | - | 44 | rodata 800115C0 jtbl residue 4→0; $gp/abs conflict on D_800D2D1C; start feasible 8003E2AC..8003E754 (6 positions) | existence high, position medium |
 | `33EE8.c` | 80044B08-80052174 | 800115FC-8001169C | 800C7F6C-800C872C | 800D2620-800D2644 | - | - | 216 | rodata 800115FC jtbl residue 0→4; $gp/abs conflict on D_800D2F1E, D_800D2F24, D_800D2F2E, D_800D2F38; start feasible 80044360..8004A9F8 (114 positions) | existence high, position low |
 | `41554.c` | 80052174-80057ED0 | 8001169C-80011774 | 800C872C-800C87F0 | 800D2644-800D267C | 800D29D8-800D29E0 | 800D30B0-800DC548 | 79 | rodata 8001169C J→S; start feasible 8004ECB0..80052814 (73 positions) | existence high, position medium |
 | `472B0.c` | 80057ED0-8005992C | 80011774-800117B8 | 800C87F0-800C8928 | - | - | 800DC548-800DC8D8 | 13 | $gp/abs conflict on D_800D2660, D_800D2F60; start feasible 80056BE0..80058A98 (34 positions) | existence medium, position low |
 | `48D0C.c` | 8005992C-80060588 | 800117B8-800118D8 | 800C8928-800C8AE8 | 800D267C-800D26F4 | 800D29E0-800D29E4 | 800DC8D8-800DC9F8 | 54 | rodata 800117B8 jtbl residue 4→0; start feasible 8005992C..8005B0E0 (11 positions) | existence high, position medium |
-| `4F968.c` | 80060588-8006221C | 800118D8-800119CC | 800C8AE8-800C8B14 | 800D26F4-800D2728 | - | - | 9 | rodata 800118D8 J→S; start feasible 800602F8..8006062C (5 positions) | existence high, position medium |
-| `515FC.c` | 8006221C-80064330 | 800119CC-800119F4 | 800C8B14-800C8B2C | 800D2728-800D2738 | - | - | 35 | rodata 800119CC jtbl residue 0→4; start feasible 800620B0..80063590 (27 positions) | existence high, position low |
+| `4F968.c` | 80060588-8006210C | 800118D8-800119CC | 800C8AE8-800C8B14 | 800D26F4-800D2728 | - | - | 7 | rodata 800118D8 J→S; start feasible 800602F8..8006062C (5 positions) | existence high, position medium |
+| `515FC.c` | 8006210C-80064330 | 800119CC-800119F4 | 800C8B14-800C8B2C | 800D2728-800D2738 | - | - | 37 | rodata 800119CC jtbl residue 0→4; start moved to func_8006210C (2026-11-26, section 8): its .data handler table D_800C8B14 lists func_8006210C and func_800621F4 | existence high, position high |
 | `53710.c` | 80064330-80066330 | 800119F4-80011A90 | - | 800D2738-800D2740 | 800D29E4-800D2A28 | 800DC9F8-800DCA28 | 20 | rodata 800119F4 J→S; start feasible 800637F4..8006440C (14 positions), chosen by hand | existence high, position medium |
 | `55710.c` | 80066330-8006C638 | 8001E50C-8001E6C0 | 800C8B2C-800C8E04 | 800D2740-800D2854 | 800D2A28-800D2A50 | 800DCA28-800DCA88 | 65 | rodata 80011A90 J→D (end of `53710` J-phase, start of the table block); $gp/abs conflict on D_800D301C; start feasible 80066330..8006760C (15 positions) | existence high, position medium |
 | `5BA18.c` | 8006C638-80073290 | 8001E6C0-8001E7D4 | 800C8E04-800C8FC4 | 800D2854-800D2868 | 800D2A50-800D2A58 | - | 135 | rodata 8001E6C0 J→D; $gp/abs conflict on D_800D2DB8; start feasible 8006C04C..8006C638 (12 positions) | existence high, position medium |
@@ -87,8 +87,8 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | `6824C.c` | 80078E6C-8007D60C | 8001E880-8001E990 | 800C9174-800C9420 | - | 800D2A80-800D2A90 | - | 80 | rodata 8001E880 J→D; start feasible 80075D00..8007B138 (67 positions) | existence high, position low |
 | `6C9EC.c` | 8007D60C-80081ED4 | 8001E990-8001EADC | 800C9420-800C9558 | 800D2868-800D2878 | 800D2A90-800D2A9C | 800DCA98-800DCAC8 | 74 | rodata 8001E990 J→D; start feasible 8007D11C..8007D660 (12 positions) | existence high, position medium |
 | `712B4.c` | 80081ED4-800852A4 | 8001EADC-8001EC08 | 800C9558-800C957C | 800D2878-800D287C | 800D2A9C-800D2AB0 | - | 24 | rodata 8001EADC J→D; start feasible 800819B4..8008225C (12 positions) | existence high, position medium |
-| `74684.c` | 800852A4-8008824C | 8001EC08-8001ECCC | 800C957C-800C9614 | 800D287C-800D2880 | 800D2AB0-800D2AD0 | 800DCAC8-800DCCE4 | 26 | rodata 8001EC08 J→D; start feasible 80085138..8008560C (7 positions) | existence high, position medium |
-| `7762C.c` | 8008824C-8008E14C | 8001ECCC-8001EDB8 | 800C9614-800C9A64 | 800D2880-800D289C | 800D2AD0-800D2AE8 | 800DCCE4-800DCCE8 | 98 | rodata 8001ECCC J→D; start feasible 800871B4..800891F4 (29 positions) | existence high, position low |
+| `74684.c` | 800852A4-800877E8 | 8001EC08-8001ECCC | 800C957C-800C9614 | 800D287C-800D2880 | 800D2AB0-800D2AD0 | 800DCAC8-800DCCC8 | 18 | rodata 8001EC08 J→D; start feasible 80085138..8008560C (7 positions) | existence high, position medium |
+| `7762C.c` | 800877E8-8008E14C | 8001ECCC-8001EDB8 | 800C9614-800C9A64 | 800D2880-800D289C | 800D2AD0-800D2AE8 | 800DCCC8-800DCCE8 | 106 | rodata 8001ECCC J→D; start moved to func_800877E8 (2026-11-26, section 8): 74684's handler table D_800C95D4 ends at func_800876C4, and func_800877E8 on is the effect system this unit's D_800C9614 dispatches; bss from D_800DCCC8, used only here | existence high, position high |
 | `7D52C.c` | 8008E14C-8008F9EC | 8001EDB8-8001EE28 | 800C9A64-800C9FCC | - | - | - | 15 | rodata 8001EDB8 jtbl residue 4→0; start feasible 8008CC7C..8008E25C (64 positions) | existence high, position low |
 | `7EDCC.c` | 8008F9EC-80093404 | 8001EE28-8001EE64 | 800C9FCC-800CA470 | 800D289C-800D28A0 | 800D2AE8-800D2B08 | 800DCCE8-800DD2E8 | 24 | rodata 8001EE28 J→D; start feasible 8008EE10..80090810 (29 positions) | existence high, position low |
 | `827E4.c` | 80093404-800964DC | 8001EE64-8001EF24 | 800CA470-800CA518 | 800D28A0-800D28C0 | 800D2B08-800D2B28 | 800DD2E8-800DD430 | 32 | rodata 8001EE64 jtbl residue 0→4; start feasible 80092928..80093E68 (13 positions) | existence high, position medium |
@@ -116,7 +116,7 @@ Totals: 1648 functions (1628 `INCLUDE_ASM`, 2 C functions in `13CAC.c`, 18 empty
 ## 5. Units that probably contain more units
 
 No evidence splits these further, so each is reported as one unit: `33EE8.c` (216 functions),
-`8CCB8.c` (142), `5BA18.c` (135), `7762C.c` (98), `13CAC.c` (84), `1EEF4.c` (80), `6824C.c` (80),
+`8CCB8.c` (142), `5BA18.c` (135), `7762C.c` (106), `13CAC.c` (84), `1EEF4.c` (80), `6824C.c` (80),
 `41554.c` (79), `6C9EC.c` (73). A unit without strings, const data, jump tables or a `$gp` conflict
 is invisible to these methods. Signals that could split them later: a function that becomes C and whose
 declarations then prove a `$gp`/absolute split, static-function call clusters, and the self-address
@@ -152,3 +152,33 @@ word hypothesis for data.
   chosen segmentation (they are inside another unit's range).
 - Owners of the commons in `rest_sbss`/`rest_bss`, and the split between PsyQ statics and commons there.
 - Real unit names (R7); none of the strings name a source file.
+
+## 8. Boundaries moved after the first split (structural lane, 2026-11-26)
+
+Unit names stay the placeholders of their original start offset (`7762C.c` now starts at file offset
+0x76BC8), so the names in AGENTS.md and the lane reports still point at the same units. Weak
+boundaries stay where they are and are only noted.
+
+- **`74684 | 7762C` at 0x800877E8 (strong).** `74684`'s handler table `D_800C95D4` (dispatched by
+  `func_80087778`) ends at `func_800876C4`. `func_800877E8` and the handlers after it
+  (`func_80087A74`..`func_800880A4`) are the effect system that `7762C`'s table `D_800C9614` dispatches.
+  Moved: the text 800877E8-8008824C (8 functions, 7 of them C), their prototypes (`74684.h` to
+  `7762C.h`) and `<rand.h>`. bss: `D_800DCCC8` (0x1C bytes) and `D_800DCCE4` are used only by `7762C`
+  (`func_8008B468`); `74684`'s last object is the 64 x 8-byte ray array `D_800DCAC8`, whose end
+  `D_800DCCCA` (`&D_800DCAC8[64].unk_2`) is only a loop bound of `func_80086880`. So `7762C`'s bss
+  starts at 0x800DCCC8. No rodata, .data, .sdata or .sbss of the moved functions (their data all
+  belongs to `7762C` or to shared battle objects).
+- **`4F968 | 515FC` at 0x8006210C (strong).** `515FC`'s first .data object, the window handler table
+  `D_800C8B14`, lists `func_8006210C` and `func_800621F4`, which sat at the end of `4F968`. Moved: the two
+  C functions and their prototypes (`4F968.h` to `515FC.h`); the extern of `D_8013420C`, which only
+  `func_8006210C` reads in C, went with them. They have no rodata or data of their own; `515FC`'s
+  .data and .sdata already started at `D_800C8B14`/`D_800D2728`.
+- **`281D4`'s .sdata from 0x800D2600 (strong).** The block 0x800D25EC-0x800D261C was one `1EEF4`
+  subsegment. `func_80038DF4` (`281D4`) reaches `D_800D2600`..`D_800D2614` through `$gp`, while `1EEF4`
+  and `33EE8` reach them only absolutely; `1EEF4` reaches `D_800D25EC`..`D_800D25FC` through `$gp`, and
+  `281D4` reaches `D_800D25EC` absolutely. `D_800D2618` (absolute users only) lies between `281D4`'s
+  `D_800D2614` and `2D704`'s `D_800D261C`, so it is `281D4`'s too. Split as an asm `sdata` subsegment
+  (`1EEF4` 800D25EC-800D2600, `281D4` 800D2600-800D261C); the text boundary is unchanged.
+- **Weak, not moved:** inside `515FC` at 0x80062804 (the window code 0x8006210C-0x80062804 and the sound
+  driver from `func_80062804` may be two modules: no rodata break, no `$gp` conflict); `6491C | 6824C` (the pool functions `func_800789BC`-`func_80078DB0` just before
+  `6824C` use the same pools).

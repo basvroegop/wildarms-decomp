@@ -31,8 +31,9 @@ typedef struct {
 
 extern CdlLOC           *D_800D2580;        // .sdata: the CD position per file id
 extern unk807F0000_t    *D_800D2584;        // .sdata: the PCsim host's name tables
-extern u16              *D_800D2EB8;        // .sbss commons defined here: the file id lists
-extern u16              *D_800D2EEC;        // (func_80023220)
+extern u16              *D_800D2EA4;        // .sbss commons defined here: the file id lists
+extern u16              *D_800D2EB8;        // (func_80023220; 13CAC reads D_800D2EA4)
+extern u16              *D_800D2EEC;
 
 // read only by this unit's C so far (owners open: .bss commons)
 extern unk80104D20_t    D_80104D20[2];
@@ -43,8 +44,8 @@ extern s32              D_800D3014;
 extern s32              D_800D3024;         // VSync mode of the main loop
 extern u_char           D_800D2F78[8];      // CdSync result
 extern u16              D_8011FBA0[256];    // file ids 0..255, for the file id lists
-extern u16              D_800D3064;         // width of ? (func_80022BB8 centres on it)
-extern u16              D_800D3066;         // height of ?
+extern s16              D_800D3064;         // width of ? (func_80022BB8 centres on it;
+extern s16              D_800D3066;         // height of ? 13CAC reads both signed)
 extern s16              D_800D2FE0;         // bounds around the screen centre (func_80022BB8)
 extern s16              D_800D2FE2;
 extern s16              D_800D2FE4;

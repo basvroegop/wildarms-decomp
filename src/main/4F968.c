@@ -669,39 +669,3 @@ void func_800620B0( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
     // this unit's .data, which is D_800C8AE8 (possibly a zero-length RECT array defined there)
     D_800C8AFC[msg]( win, arg2, arg3, D_800D29E0_panels, (RECT *)D_800C8AE8, 0, 2 );
 }
-
-/*
-================
-func_8006210C
-
-First callback of the 515FC menu table (D_800C8B14).
-================
-*/
-void func_8006210C( unkWindow_t *win, s32 arg1, s32 arg2, unkPanel_t *panels, RECT *rects,
-                    s32 numRects, s32 arg6, s32 page )
-{
-    char *str;
-
-    win->unk_20 = page;
-    win->unk_24[0] = D_80133DD8.unk_14[win->unk_20].unk_0;
-    win->unk_24[1] = -1;
-    func_80057DEC( win, D_800D29E0_panels, 0 );
-
-    func_80050E4C( win->unk_20 + 500 );
-    if ( func_80050E4C( win->unk_20 + 500 ) ) {
-        str = D_80017FAC[1];
-    } else {
-        str = D_80018198[D_8013420C[win->unk_20]];
-    }
-    func_800540F4( str, 320, win->unk_20 * 16 + 288, 15, 0, 0x303 );
-}
-
-/*
-================
-func_800621F4
-================
-*/
-void func_800621F4( unkWindow_t *win )
-{
-    func_80057E68( win, D_800D29E0_panels, 0 );
-}

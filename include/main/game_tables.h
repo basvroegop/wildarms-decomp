@@ -139,6 +139,8 @@ extern u8               D_80019938[][2][4][4];
 extern u8               D_80019A98[0x5A];   // copied from D_80110630 by func_800A73A0
 extern u8               *D_8001BB48[];      // (6C9EC, 7D52C)
 extern UnkEntry_8001DA30 D_8001DA30[];
+extern u_long *const    D_8001E508;         // the last word of the tables: a load buffer,
+                                            // 0x801B0000 (func_80025130, 55710)
 
 // the fonts, in the unattributed zero table 0x8001F110-0x80020910 after the tables (read by 41554)
 extern u8               D_8001F110[][96 * 16];  // 96 glyphs of 8x16 pixels (16 bytes) per font

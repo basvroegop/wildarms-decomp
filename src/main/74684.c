@@ -63,15 +63,15 @@ s32 func_80085324( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         if ( unit->unk_128->unk_0 == 0xFF ) {
             func_8007F4C0( ctx, unit, &move );
         }
-        obj->unk_6 = func_8006C6A0( unit->unk_194.unk_2C.unk_8, unit->unk_194.unk_2C.unk_0,
-                                    move.unk_2C.unk_8, move.unk_2C.unk_0 );
+        obj->unk_0.unk_4.vy = func_8006C6A0( unit->unk_194.unk_2C.unk_8, unit->unk_194.unk_2C.unk_0,
+                                              move.unk_2C.unk_8, move.unk_2C.unk_0 );
         unit->unk_194.unk_C = unit->unk_194.unk_2C;
         unit->unk_194.unk_1C = move.unk_2C;
         unit->unk_194.unk_1C.unk_4 = unit->unk_194.unk_2C.unk_4;
         switch ( unit->unk_128->unk_0 ) {
         case 0xFD:
             if ( unit->unk_128->unk_1 == 0x22 ) {
-                obj->unk_6 = 0;
+                obj->unk_0.unk_4.vy = 0;
             }
             // fall through
         case 0xFE:
@@ -320,7 +320,7 @@ s32 func_80085B98( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         unit->unk_194.unk_4 = 4;
         unit->unk_194.unk_8 = 0;
     } else if ( !func_8006C250( &unit->unk_194 ) ) {
-        func_80026798( obj );
+        func_80026798( &obj->unk_0 );
         unit->unk_18D = 0;
         unit->unk_18E = 0;
     }
@@ -424,7 +424,7 @@ s32 func_80086408( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             unit->unk_194.unk_1C.unk_4 = 0;
             unit->unk_194.unk_1C.unk_0 -= 0x2800;
             unit->unk_194.unk_1C.unk_8 += 0x2800;
-            func_80026770( obj, 0, -0x200, 0 );
+            func_80026770( &obj->unk_0, 0, -0x200, 0 );
             unit->unk_194.unk_0 = 4;
             unit->unk_194.unk_4 = 4;
         } else {
@@ -437,7 +437,7 @@ s32 func_80086408( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             unit->unk_154 = -1;
             func_8007DDBC( 6, ctx->unk_2C, ctx->unk_30 );
             unit->unk_194.unk_2C = unit->unk_194.unk_C;
-            func_80026770( obj, 0, 0x200, 0 );
+            func_80026770( &obj->unk_0, 0, 0x200, 0 );
             unit->unk_18E = 9;
             unit->unk_18D = 0;
             unit->unk_100 &= ~0x20;
@@ -593,7 +593,7 @@ s32 func_80086880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         } else {
             unit->unk_18D = 11;
             obj->unk_A55 &= ~0x1;
-            obj->unk_0 = 0;
+            obj->unk_0.unk_0 = 0;
             func_800641E0( 0x34 );
         }
         D_8010E14C++;
@@ -644,7 +644,7 @@ s32 func_80086880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         if ( obj->unk_A44 & 0x1 ) {
             unit->unk_18D = 11;
             obj->unk_A55 &= ~0x1;
-            obj->unk_0 = 0;
+            obj->unk_0.unk_0 = 0;
             func_800641E0( 0x34 );
         }
         break;
@@ -664,22 +664,22 @@ s32 func_80086880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         pair = D_800D287C;
         for ( i = 0; i < 3; i++ ) {
             for ( j = 0; j < 3; j++ ) {
-                shape.unk_0[i][j] *= obj->unk_20;
+                shape.unk_0[i][j] *= obj->unk_0.unk_1C.vy;
             }
         }
         func_800890F8( obj, shape, pair );
-        obj->unk_20 -= 0x100;
-        if ( obj->unk_20 > 0 ) {
+        obj->unk_0.unk_1C.vy -= 0x100;
+        if ( obj->unk_0.unk_1C.vy > 0 ) {
             break;
         }
-        obj->unk_20 = 0;
-        obj->unk_1C -= 0x100;
-        obj->unk_24 -= 0x100;
-        if ( obj->unk_24 > 0 ) {
+        obj->unk_0.unk_1C.vy = 0;
+        obj->unk_0.unk_1C.vx -= 0x100;
+        obj->unk_0.unk_1C.vz -= 0x100;
+        if ( obj->unk_0.unk_1C.vz > 0 ) {
             break;
         }
-        obj->unk_24 = 0;
-        obj->unk_1C = 0;
+        obj->unk_0.unk_1C.vz = 0;
+        obj->unk_0.unk_1C.vx = 0;
         unit->unk_18D++;
         break;
     }
@@ -756,329 +756,4 @@ s32 func_80087778( s32 idx, UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     obj = &D_800D2C3C[unit->unk_1D0];
     D_800C95D4[idx]( ctx, unit, obj );
     return 0;
-}
-
-#ifdef NON_MATCHING
-// NON_MATCHING: same calls, branches and frame; loop wall. GCC strength-reduces the
-// rec->unk_8[i - 1] address of the first inner loop into its own induction register, where
-// retail recomputes ( i - 1 ) << 6 each time; the extra register pushes idx and the hoisted
-// constant 1 out of $s7/$fp. Index, pointer and record-pointer spellings tried.
-/*
-================
-func_800877E8
-
-Starts an effect of kind with the n entries src in a free one of ctx's 32 effect records, each
-with a free model or obj (func_8006DBF8, from 0x47 down); returns its index, or -1
-================
-*/
-s32 func_800877E8( UnkCtx_80071C48 *ctx, s16 kind, s16 n, UnkEffectEntry_80087A74 *src )
-{
-    UnkEffect_800877E8      *rec;
-    UnkEffectEntry_80087A74 *entry;
-    UnkModel_800789BC       *model;
-    UnkObj_800A17F0         *obj;
-    s32                     idx;
-    s32                     i;
-
-    rec = ctx->unk_711C;
-    for ( idx = 0; idx < 32; idx++, rec++ ) {
-        if ( rec->unk_0 != 0 ) {
-            continue;
-        }
-        rec->unk_2 = kind;
-        rec->unk_4 = n;
-        for ( i = 0; i < rec->unk_4; i++, src++ ) {
-            rec->unk_8[i].unk_0 = src->unk_0 | 0x1;
-            rec->unk_8[i].unk_1 = src->unk_1;
-            rec->unk_8[i].unk_3 = src->unk_3;
-            if ( i != 0 ) {
-                rec->unk_8[i].unk_2 = func_8006DBF8( ctx, rec->unk_8[i - 1].unk_2 - 1, rec, i );
-                if ( rec->unk_8[i].unk_2 == 0xFF ) {
-                    return -1;
-                }
-            } else {
-                rec->unk_8[0].unk_2 = func_8006DBF8( ctx, 0x47, rec, 0 );
-                if ( rec->unk_8[0].unk_2 == 0xFF ) {
-                    return -1;
-                }
-            }
-            rec->unk_8[i].unk_4 = src->unk_4;
-            rec->unk_8[i].unk_4.unk_2C = rec->unk_8[i].unk_4.unk_C;
-        }
-        entry = rec->unk_8;
-        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
-            if ( func_800A1778( entry, &model, &obj ) ) {
-                model->unk_0 = 1;
-                model->unk_1 &= ~0x1;
-                model->unk_1 &= ~0x4;
-                func_80026674( &model->unk_4 );
-            } else {
-                func_800718F0( obj, 1, -1, 0, 0, 1 );
-            }
-        }
-        rec->unk_0 = 1;
-        return idx;
-    }
-    return -1;
-}
-#else
-INCLUDE_ASM("asm/main/nonmatchings/74684", func_800877E8);
-#endif
-
-/*
-================
-func_80087A74
-
-Effect handler body: shows the model or obj of each entry in use (placed at the unit first
-when flag is set), then moves them with their entries until the timer runs out; with flag,
-an obj also ends once the unit's record clears bit 0x1 of unk_A54
-================
-*/
-void func_80087A74( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 flag )
-{
-    UnkUnit_80071C48        *unit;
-    UnkEffectEntry_80087A74 *entry;
-    UnkModel_800789BC       *model;
-    UnkObj_800A17F0         *obj;
-    s32                     i;
-    s32                     live;
-
-    unit = rec->unk_408;
-    if ( rec->unk_0 == 1 ) {
-        rec->unk_0++;
-        entry = rec->unk_8;
-        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
-            if ( !( entry->unk_0 & 0x1 ) ) {
-                continue;
-            }
-            if ( flag ) {
-                if ( entry->unk_4.unk_4 ) {
-                    func_8007197C( &entry->unk_4.unk_2C, unit, entry->unk_4.unk_0 );
-                } else {
-                    func_800719E8( &entry->unk_4.unk_2C, unit, entry->unk_4.unk_0 );
-                }
-            }
-            if ( func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
-                model->unk_1 |= 0x1;
-                func_8006CF9C( &entry->unk_4, &model->unk_4 );
-            } else {
-                func_800A17F0( entry, obj, entry->unk_1, 1 );
-                func_8006CF9C( &entry->unk_4, &obj->unk_4 );
-            }
-        }
-    } else {
-        live = 0;
-        if ( rec->unk_6 < 0x7D00 ) {
-            rec->unk_6--;
-        }
-        entry = rec->unk_8;
-        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
-            if ( !( entry->unk_0 & 0x1 ) ) {
-                continue;
-            }
-            if ( flag ) {
-                if ( entry->unk_4.unk_4 ) {
-                    func_8007197C( &entry->unk_4.unk_2C, unit, entry->unk_4.unk_0 );
-                } else {
-                    func_800719E8( &entry->unk_4.unk_2C, unit, entry->unk_4.unk_0 );
-                }
-            }
-            if ( func_800A1778( entry, &model, &obj ) ) {
-                func_8006CF9C( &entry->unk_4, &model->unk_4 );
-                if ( model->unk_0 ) {
-                    if ( rec->unk_6 <= 0 ) {
-                        entry->unk_0 = 0;
-                        model->unk_0 = 0;
-                    } else {
-                        live++;
-                    }
-                }
-            } else {
-                func_8006CF9C( &entry->unk_4, &obj->unk_4 );
-                if ( obj->unk_0 ) {
-                    if ( rec->unk_6 <= 0 || !obj->unk_66
-                         || ( flag && !( D_800D2C3C[unit->unk_1D0].unk_A54 & 0x1 ) ) ) {
-                        entry->unk_0 = 0;
-                        obj->unk_0 = 0;
-                    } else {
-                        live++;
-                    }
-                }
-            }
-        }
-        if ( !live ) {
-            rec->unk_0 = 0;
-        }
-    }
-}
-
-/*
-================
-func_80087DA8
-
-Effect handler (7762C's D_800C9614): func_80087A74 with flag 0
-================
-*/
-void func_80087DA8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
-{
-    func_80087A74( ctx, rec, 0 );
-}
-
-/*
-================
-func_80087DC8
-
-Effect handler (7762C's D_800C9614): func_80087A74 with flag 1
-================
-*/
-void func_80087DC8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
-{
-    func_80087A74( ctx, rec, 1 );
-}
-
-/*
-================
-func_80087DE8
-
-Effect handler (7762C's D_800C9614): shows the model of entry 0, then turns it by unk_3 a frame
-until the timer runs out
-================
-*/
-void func_80087DE8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
-{
-    UnkModel_800789BC   *model;
-    UnkObj_800A17F0     *obj;
-
-    if ( rec->unk_0 == 1 ) {
-        rec->unk_0++;
-        func_800A1778( &rec->unk_8[0], &model, &obj );
-        func_80078A7C( rec->unk_8[0].unk_2, rec->unk_8[0].unk_1 );
-        model->unk_1 |= 0x1;
-        func_8006CF9C( &rec->unk_8[0].unk_4, &model->unk_4 );
-    } else {
-        if ( rec->unk_6 < 0x7D00 ) {
-            rec->unk_6--;
-        }
-        func_800A1778( &rec->unk_8[0], &model, &obj );
-        model->unk_4.unk_4.vy += rec->unk_8[0].unk_3;
-        if ( rec->unk_6 <= 0 ) {
-            model->unk_0 = 0;
-            rec->unk_0 = 0;
-        }
-    }
-}
-
-/*
-================
-func_80087ED0
-
-Effect handler (7762C's D_800C9614): shows the obj of entry 0, and every 16 frames starts an
-effect of kind 2 at its position, until the timer runs out
-================
-*/
-void func_80087ED0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
-{
-    UnkEffectEntry_80087A74 entry;
-    UnkModel_800789BC       *model;
-    UnkObj_800A17F0         *obj;
-    s32                     idx;
-    UnkEffect_800877E8      *spawn;
-
-    if ( rec->unk_0 == 1 ) {
-        rec->unk_0++;
-        func_800A1778( &rec->unk_8[0], &model, &obj );
-        func_800A17F0( &rec->unk_8[0], obj, rec->unk_8[0].unk_1, 0 );
-        func_8006CF9C( &rec->unk_8[0].unk_4, &obj->unk_4 );
-    } else {
-        if ( rec->unk_6 < 0x7D00 ) {
-            rec->unk_6--;
-        }
-        func_800A1778( &rec->unk_8[0], &model, &obj );
-        if ( ( rec->unk_8[0].unk_3++ & 0xF ) == 0 ) {
-            entry.unk_0 = 0;
-            entry.unk_1 = rec->unk_8[0].unk_1;
-            entry.unk_4.unk_C = rec->unk_8[0].unk_4.unk_2C;
-            idx = func_800877E8( ctx, 2, 1, &entry );
-            if ( idx >= 0 ) {
-                spawn = &ctx->unk_711C[idx];
-                spawn->unk_408 = rec->unk_408;
-                if ( entry.unk_1 == 15 ) {
-                    spawn->unk_6 = 30;
-                } else {
-                    spawn->unk_6 = 0x7D00;
-                }
-            }
-        }
-        if ( rec->unk_6 <= 0 ) {
-            obj->unk_0 = 0;
-            rec->unk_0 = 0;
-        }
-    }
-}
-
-/*
-================
-func_80088044
-
-Counts n toward 0; on reaching it, restarts at a random 8..23 of the other sign
-================
-*/
-s32 func_80088044( s32 n )
-{
-    if ( n > 0 ) {
-        if ( --n == 0 ) {
-            n = -( ( rand() & 0xF ) + 8 );
-        }
-    } else {
-        if ( ++n == 0 ) {
-            n = ( rand() & 0xF ) + 8;
-        }
-    }
-    return n;
-}
-
-/*
-================
-func_800880A4
-
-Effect handler (7762C's D_800C9614): shows the obj of entry 0 and lets it rise, swaying on x and
-z (func_80088044), until the unit's record clears bit 0x1 of unk_A54, the timer runs out or,
-without a timer, the obj is done
-================
-*/
-void func_800880A4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
-{
-    UnkModel_800789BC   *model;
-    UnkObj_800A17F0     *obj;
-    s32                 done;
-
-    if ( rec->unk_0 == 1 ) {
-        rec->unk_0++;
-        func_800A1778( &rec->unk_8[0], &model, &obj );
-        func_800A17F0( &rec->unk_8[0], obj, rec->unk_8[0].unk_1, 1 );
-        rec->unk_8[0].unk_4.unk_C.unk_0 = 0;
-        rec->unk_8[0].unk_4.unk_C.unk_8 = 0;
-        func_8006CF9C( &rec->unk_8[0].unk_4, &obj->unk_4 );
-    } else {
-        func_800A1778( &rec->unk_8[0], &model, &obj );
-        rec->unk_8[0].unk_4.unk_2C.unk_4 -= 0x300;
-        rec->unk_8[0].unk_4.unk_2C.unk_0 += rec->unk_8[0].unk_4.unk_C.unk_0 * 64;
-        rec->unk_8[0].unk_4.unk_C.unk_0 = func_80088044( rec->unk_8[0].unk_4.unk_C.unk_0 );
-        rec->unk_8[0].unk_4.unk_2C.unk_8 += rec->unk_8[0].unk_4.unk_C.unk_8 * 64;
-        rec->unk_8[0].unk_4.unk_C.unk_8 = func_80088044( rec->unk_8[0].unk_4.unk_C.unk_8 );
-        func_8006CF9C( &rec->unk_8[0].unk_4, &obj->unk_4 );
-        done = 0;
-        if ( !( D_800D2C3C[rec->unk_408->unk_1D0].unk_A54 & 0x1 ) ) {
-            done = 1;
-        } else if ( rec->unk_6 < 0x7D00 ) {
-            done = --rec->unk_6 == 0;
-        } else if ( obj->unk_66 == 0 ) {
-            done = 1;
-        }
-        if ( done ) {
-            obj->unk_0 = 0;
-            rec->unk_0 = 0;
-        }
-    }
 }
