@@ -104,6 +104,9 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
     offsets.
   - **Strings met asm-gebruikers:** strings waarvan de eerste gebruiker nog asm is, staan tijdelijk als
     benoemde array (`char D_x[] = "%4d";`). Zodra die gebruiker C is, worden het weer literals.
+- **maspsx-patch [2026-11-26]:** `docker/maspsx-indexed-gp.patch`. Een geïndexeerde toegang `sym($reg)` heeft al
+  een basisregister en is dus nooit gp-relatief. Ongepatcht voegde maspsx bij zo'n toegang naar eigen `.sdata` een
+  load-delay-nop toe die retail niet heeft (`func_80031338`). Na de patch matchen alle bestaande functies nog.
 - **gp-relatieve data [geverifieerd]:** `WILDARMS.EXE` heeft ±2300 gp-relatieve loads/stores. Kleine globals
   staan dus in `.sdata/.sbss`. Grootte en type van een `extern` bepalen of GCC via `$gp` adresseert (zie R2).
 - **Taal:** C (GNU C89). Er zijn geen aanwijzingen voor C++ (geen mangling of vtables), dus R13 is n.v.t.
@@ -293,6 +296,10 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | `flags` als `short` of `int` | 41554: `func_80056510` | de callers sign-extenden naar short, de body niet opnieuw; dat kan een definitie zijn die het prototype van de callers niet zag |
 | `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` (+0x1A0/+0x194) | 53710: `func_800653E0`; 74684: `func_80086880` | de grootte van het blok is open. Nieuw bewijs: `func_800A73A0` kopieert één gebied van 0x200 bytes naar `D_8010DFB8`, en dat reikt voorbij +0x1A0. |
 | Ariteit van `func_8003B270` | 281D4: `func_8003B270` (de gematchte `func_8003B330` geeft 1 argument mee, de definitie en twee andere callers 3) | hetzelfde patroon als bij `func_8007D660` |
+| Leadblok 0x80011420 als parameterblok | 1EEF4: `func_8002FD50`, `func_8002FC1C` lezen en schrijven woorden op +0x10/+0x14/+0x24/+0x28/+0x30/+0x60/+0x68 | gedeeld met het programma dat `Exec` start? (hoort bij de eigenaarsvraag van het leadblok) |
+| `D_8011FB10` als woord of als twee halfwords | 1EEF4: `func_80031188`; 281D4: `func_8003C3A4` | één struct of een union |
+| Twee kleurbytes als één woord getest | 1EEF4: `func_80034330` (`anim+0x1C` tegen 0x80800000) | union of losse bytes |
+| Type van de stackstruct van `main()` | 1EEF4: `func_80038D70` (geeft hem alleen door) | onbekend |
 | Layout van het gat in `unkGame_t` | `unk_B0[0x34]` plus drie records van 0x30 bytes op `unk_E4` | +0xE4 is gekozen omdat drie records dan precies op `unk_174` eindigen; dat is het zachtste stuk van de layout |
 | Ariteit van `func_8007D660` | 712B4: `8225C`, `833C8`, `83874`, `83C74`, `846F4`, `84A88`; 74684: `85EA8`, `86328`, `871B4`, `87520`, `876C4` | 712B4/74684 geven 7 argumenten mee, 62670/7EDCC 6, en de callee leest alleen arg 4 en 5. Waarschijnlijk ontbrak in het origineel een prototype (R25-uitzondering), maar dat is onbewezen. |
 | Ongebruikte stackgebieden | 8 bytes: `func_8002F42C` (13CAC; de permuter sluit hem alleen met een `volatile`-pad, en dat is een fakematch); 0x440 bytes: `func_8008457C`, `func_80087484`; 0x40 bytes: `func_80083078`; 0x20 bytes (de grootte van een `VagAtr`): `func_80063C94` | wat er in het origineel stond |
@@ -311,6 +318,21 @@ Alle verzoeken tot en met de structuurlane van 2026-11-26 zijn verwerkt. Nog ope
 - **Ontbrekende prototypes:** `func_80044360` (2D704), `func_80044BF4` en `func_800457C8` (33EE8).
 - **281D4 `func_8003A850`:** heeft symbolen nodig voor de defs op 0x80019B34 en de spawn-records op 0x80019B80
   (geïndexeerd met `c + 1`), plus een spawntype van 0x20 bytes.
+- **Uit lane 1EEF4 (2026-11-26):**
+  - **`D_80133DD8.unk_408`** wijst naar `&unk_E4[party[0]]`, dus `UnkStruct_801341E0` en `UnkStruct_80133EBC` zijn
+    één type. De eerste 0x28 bytes zijn `unkActorBody_t` (nu in `281D4.h`), gevolgd door s16 op 0x28/0x2A en s32
+    op 0x2C.
+  - **`unk_40C`** wijst naar `D_8012F9F8`. Type: s32 op 0x0/0x4; s16 op 0x8/0xC/0xE; s32 op 0x10/0x14; s16 op
+    0x18/0x1A/0x1C.
+  - **`unk801341E8_t`:**
+    - `unk_28` is een `unkActorAnim_t`, met velden op +0x21 (u8) en +0x22/24/26/28 (s16). `unk_4E`/`unk_50`
+      worden members van die anim.
+    - Velden ontbreken: s16 op 0x10, 0x58, 0x5A, 0x5C, 0x76, 0xE2, 0xE8, 0xEA, 0xF0, 0xF8 en 0x148; s32 op 0x78,
+      0xE4 en 0xEC.
+    - `unk_80` is 8 records van 0xC bytes `{u8, u8, s16 ×5}`.
+    - `unk_7C`/`unk_7E` worden als halfword én als woord gelezen: een union.
+  - **`D_8012D108.unk_4C`** wordt `struct EXEC *`.
+  - **`13CAC.h`:** `void func_8002FAA8( void );`.
 - **Zwakke unitgrenzen, niet verlegd:** binnen 515FC op 0x80062804, en `6491C | 6824C`.
 
 ### Rule-wijzigingen ten opzichte van de catalogus

@@ -12,7 +12,10 @@ RUN for v in 2.6.3 2.7.2 2.8.1; do \
         curl -sSL https://github.com/decompals/old-gcc/releases/download/$OLDGCC/gcc-$v-psx.tar.gz \
         | tar xz -C /opt/cc/$v; done
 ARG MASPSX=4ffa8b5106
-RUN git clone -q https://github.com/mkst/maspsx /opt/maspsx && git -C /opt/maspsx checkout -q $MASPSX
+COPY maspsx-indexed-gp.patch /tmp/
+# Local fix: an indexed access sym($reg) is never $gp-relative (AGENTS.md, maspsx patch).
+RUN git clone -q https://github.com/mkst/maspsx /opt/maspsx && git -C /opt/maspsx checkout -q $MASPSX && \
+    git -C /opt/maspsx apply /tmp/maspsx-indexed-gp.patch
 # m2c: first-draft decompiler for matching lanes (its output is a draft, never source: AGENTS.md).
 ARG M2C=c632946b8cfbe8fce442b522dba92dfa72f1f317
 RUN git clone -q https://github.com/matt-kempster/m2c /opt/m2c && git -C /opt/m2c checkout -q $M2C && \

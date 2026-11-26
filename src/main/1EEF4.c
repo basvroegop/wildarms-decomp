@@ -196,13 +196,7 @@ INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80031188);
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_8003126C);
 
-INCLUDE_RODATA("asm/main/nonmatchings/1EEF4", D_80011570);
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80031338);
-#ifdef NON_MATCHING
-// Tool wall: retail has no nop between the lbu and the sb. maspsx's _uses_gp() flags the
-// indexed store "sb $2,D_800D25F0($16)" as $gp-relative because the symbol is this file's
-// .sdata, and puts a load-delay nop before it; as then expands it absolutely anyway.
 /*
 ================
 func_80031338
@@ -223,7 +217,6 @@ void func_80031338( void )
         D_800D25F0[i][0] = D_800D25F0[k][1];
     }
 }
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800313FC);
 

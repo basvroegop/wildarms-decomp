@@ -1,0 +1,23 @@
+diff --git a/maspsx/__init__.py b/maspsx/__init__.py
+index 0aade6d..982de02 100644
+--- a/maspsx/__init__.py
++++ b/maspsx/__init__.py
+@@ -716,13 +716,17 @@ class MaspsxProcessor:
+             op, *rest = line.split("\t")
+             if op in load_mnemonics or op in store_mnemonics:
+                 (
+-                    _,
++                    r_source,
+                     _,
+                     operand,
+                     _,
+                     _,
+                 ) = parse_load_or_store(" ".join(rest))
+ 
++                # An indexed access (sym($reg)) already has a base register: it cannot be $gp-relative.
++                if r_source is not None and r_source not in ("$0", "$zero", "$gp", "$28"):
++                    return False
++
+                 if operand.count("+") == 1:
+                     symbol, _ = operand.split("+")
+                     gp_allowed = self.gp_allow_offset or symbol not in self.comm_symbols
