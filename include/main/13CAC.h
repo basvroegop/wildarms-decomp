@@ -170,6 +170,9 @@ extern s16              D_80104B08[64];     // per D_800F7EE8 entry: the frame, 
 // read only by this unit's C so far (owners open)
 extern unk8012CD38_t    D_8012CD38;         // the view main hands to func_80021644 (10770)
 extern u16              *D_800D2EDC;        // .sbss common; 11D28 reaches it through $gp
+extern s16              D_800D2C70;         // .sbss commons: the layer grid's columns,
+extern s16              D_800D2C78;         // its rows - 1
+extern s16              D_800D3058;         // and the period of func_8002A0EC's wave
 
 //
 // 13CAC.c
@@ -203,6 +206,7 @@ void func_800272C4( void );
 void func_80027654( void );
 void func_8002775C( void );
 void func_80027A94( unk80120280_t *rec, s32 x, s32 y );
+void func_8002A0EC( unk80120280_t *rec );
 void func_8002A488( unk80120280_t *rec );
 void func_8002A6F4( void );
 void func_8002AD28( u_long *ot, u_long *ots, s32 buf, s32 i );
@@ -211,6 +215,10 @@ void func_8002B670( void );
 void func_8002B6A4( unkActorAnim_t *rec );
 void func_8002B6B4( unkActorAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 arg5 );
 void func_8002B7AC( void );
+s32  func_8002B7E8( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
+                    unk8012CD38_t *view );
+s32  func_8002BBAC( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
+                    unk8012CD38_t *view );
 void func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view );
 void func_8002DAC4( void );
 void func_8002DB64( s32 mode );

@@ -6,6 +6,7 @@
 #include <libapi.h>
 #include <abs.h>
 #include <memory.h>
+#include <inline_c.h>
 
 // .sdata
 // a named array, not a literal: func_80025130's directory name "UT0" is the
@@ -1033,7 +1034,97 @@ INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800286F4);
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80029854);
 
+#ifdef NON_MATCHING
+// NON_MATCHING: exact (all 0x39C bytes) once game_state.h has the members it uses, so it waits
+// on a header request: unk80120280_t gets u16 unk_18 and unk_1A (lhu, and unk_1A is widened
+// unsigned) and DVECTOR *unk_3C, and unk80120280Ref_t gets its vertices after unk_0 (SVECTOR
+// array at +4). Open besides: retail copies pos into a vertex as one word (lw/sw); a DVECTOR
+// assignment gives lwl/lwr, so this draft keeps a u_long cast pun (R4, a deferred decision like
+// 7762C's CVECTOR word compare)
+/*
+================
+func_8002A0EC
+
+Projects the layer grid of a D_80120280 record (D_800D2C70 columns by D_800D2C78 rows, 16 apart,
+centred on D_800D3064 x D_800D3066 and moved by unk_18/unk_1A) into the screen points at unk_3C,
+once after its unk_38 word was set. With D_800D2FB4 bit 7 the rows follow a sine wave
+================
+*/
+void func_8002A0EC( unk80120280_t *rec )
+{
+    DVECTOR pos;
+    SVECTOR *v;
+    DVECTOR *sxy;
+    u32     i;
+    u32     j;
+    s32     w;
+    u32     h;
+    s16     x0;
+
+    if ( !rec->unk_38->unk_0 ) {
+        return;
+    }
+    rec->unk_38->unk_0 = 0;
+    sxy = rec->unk_3C;
+    v = rec->unk_38->unk_4;
+    if ( D_800D2FB4 ) {
+        if ( D_800D2FB4 & 0x80 ) {
+            w = D_800D2C70;
+            h = D_800D2C78 + 1;
+            x0 = -D_800D3064 / 2 - rec->unk_18;
+            pos.vx = x0;
+            for ( i = 0; i < h; i++ ) {
+                pos.vy = -rsin( 0x400 - ( ( i * 16 - rec->unk_1A ) * ( 0x400 / D_800D3058 ) >> 4 ) )
+                         * D_800D3066 / 4096 + D_800D3066 / 2 - 24;
+                pos.vx = x0;
+                for ( j = 0; j < w; j++, v++, sxy++ ) {
+                    *(u_long *)v = *(u_long *)&pos;
+                    gte_ldv0( v );
+                    gte_rtps();
+                    pos.vx += 16;
+                    gte_stsxy( sxy );
+                }
+            }
+        } else {
+            w = D_800D2C70;
+            h = D_800D2C78 + 1;
+            pos.vy = -D_800D3066 / 2 - rec->unk_1A;
+            x0 = -D_800D3064 / 2 - rec->unk_18;
+            pos.vx = x0;
+            for ( i = 0; i < h; i++ ) {
+                pos.vx = x0;
+                for ( j = 0; j < w; j++, v++, sxy++ ) {
+                    *(u_long *)v = *(u_long *)&pos;
+                    gte_ldv0( v );
+                    gte_rtps();
+                    pos.vx += 16;
+                    gte_stsxy( sxy );
+                }
+                pos.vy += 16;
+            }
+        }
+    } else if ( !( rec->unk_0 & 0x30000 ) ) {
+        w = D_800D2C70;
+        h = D_800D2C78;
+        pos.vy = -D_800D3066 / 2 - rec->unk_1A;
+        x0 = -D_800D3064 / 2 - rec->unk_18;
+        pos.vx = x0;
+        for ( i = 0; i < h; i++ ) {
+            pos.vx = x0;
+            for ( j = 0; j < w; j++, v++, sxy++ ) {
+                *(u_long *)v = *(u_long *)&pos;
+                gte_ldv0( v );
+                gte_rtps();
+                pos.vx += 16;
+                gte_stsxy( sxy );
+            }
+            pos.vy += 16;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002A0EC);
+#endif
 
 /*
 ================
@@ -1260,9 +1351,160 @@ void func_8002B7AC( void )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002B7E8);
+/*
+================
+func_8002B7E8
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002BBAC);
+Places a POLY_FT4 whose corners are xy[0..3] around (x, y): through the GTE at depth z when z or
+project is set (each corner becomes the translation, the point itself is fixed), else in screen
+space around the screen centre and the shake. Returns the OT position: 0x1C0 minus the lower of
+two edge heights
+================
+*/
+s32 func_8002B7E8( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
+                   unk8012CD38_t *view )
+{
+    SVECTOR v;
+    VECTOR  trans;
+    DVECTOR top[2];
+    MATRIX  m;
+    s16     h;
+    s32     y0;
+    s32     y2;
+    s32     cy;
+
+    if ( project || z ) {
+        v.vx = x;
+        v.vy = y;
+        v.vz = z >> 3;
+        gte_ldv0( &v );
+        trans.vz = view->unk_C.vz + z - D_800D2EE8;
+        trans.vx = xy[0].vx;
+        trans.vy = xy[0].vy + dy;
+        TransMatrix( &m, &trans );
+        gte_SetTransMatrix( &m );
+        gte_rtps();
+        gte_stsxy( &p->x0 );
+        trans.vx = xy[1].vx;
+        trans.vy = xy[1].vy + dy;
+        TransMatrix( &m, &trans );
+        gte_SetTransMatrix( &m );
+        gte_rtps();
+        gte_stsxy( &p->x1 );
+        trans.vx = xy[2].vx;
+        trans.vy = xy[2].vy + dy;
+        TransMatrix( &m, &trans );
+        gte_SetTransMatrix( &m );
+        gte_rtps();
+        gte_stsxy( &p->x2 );
+        trans.vx = xy[3].vx;
+        trans.vy = xy[3].vy + dy;
+        TransMatrix( &m, &trans );
+        gte_SetTransMatrix( &m );
+        gte_rtps();
+        gte_stsxy( &p->x3 );
+        trans.vy = xy[0].vy;
+        TransMatrix( &m, &trans );
+        gte_SetTransMatrix( &m );
+        gte_rtps();
+        gte_stsxy( &top[0] );
+        trans.vy = xy[2].vy;
+        TransMatrix( &m, &trans );
+        gte_SetTransMatrix( &m );
+        gte_rtps();
+        gte_stsxy( &top[1] );
+        h = top[0].vy;
+        if ( top[0].vy < top[1].vy ) {
+            h = top[1].vy;
+        }
+        return 0x1C0 - h;
+    }
+    // the screen centre as a short: retail adds the settings' offset and 160 before x
+    v.vx = D_800C7620[D_80120240.unk_1C.half.unk_0] + ( x + (s16)( D_80134268.unk_8 + 160 ) );
+    v.vy = D_800C7620[D_80120240.unk_20.half.unk_0] + ( y + dy + (s16)( D_80134268.unk_A + 120 ) );
+    p->x0 = xy[0].vx + v.vx;
+    p->y0 = xy[0].vy + v.vy;
+    p->x1 = xy[1].vx + v.vx;
+    p->y1 = xy[1].vy + v.vy;
+    p->x2 = xy[2].vx + v.vx;
+    p->y2 = xy[2].vy + v.vy;
+    p->x3 = xy[3].vx + v.vx;
+    p->y3 = xy[3].vy + v.vy;
+    y0 = xy[0].vy + y + ( cy = D_80134268.unk_A + 120 );
+    y2 = xy[2].vy + y + cy;
+    if ( y0 < y2 ) {
+        y0 = y2;
+    }
+    return 0x1C0 - y0;
+}
+
+/*
+================
+func_8002BBAC
+
+func_8002B7E8 for a LINE_F2 from xy[0] to xy[2]
+================
+*/
+s32 func_8002BBAC( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
+                   unk8012CD38_t *view )
+{
+    SVECTOR v;
+    VECTOR  trans;
+    DVECTOR top[2];
+    MATRIX  m;
+    s16     h;
+    s32     y0;
+    s32     y2;
+    s32     cy;
+
+    if ( project || z ) {
+        v.vx = x;
+        v.vy = y;
+        v.vz = z >> 3;
+        gte_ldv0( &v );
+        trans.vz = view->unk_C.vz + z - D_800D2EE8;
+        trans.vx = xy[0].vx;
+        trans.vy = xy[0].vy + dy;
+        TransMatrix( &m, &trans );
+        gte_SetTransMatrix( &m );
+        gte_rtps();
+        gte_stsxy( &p->x0 );
+        trans.vx = xy[2].vx;
+        trans.vy = xy[2].vy + dy;
+        TransMatrix( &m, &trans );
+        gte_SetTransMatrix( &m );
+        gte_rtps();
+        gte_stsxy( &p->x1 );
+        trans.vy = xy[0].vy;
+        TransMatrix( &m, &trans );
+        gte_SetTransMatrix( &m );
+        gte_rtps();
+        gte_stsxy( &top[0] );
+        trans.vy = xy[2].vy;
+        TransMatrix( &m, &trans );
+        gte_SetTransMatrix( &m );
+        gte_rtps();
+        gte_stsxy( &top[1] );
+        h = top[0].vy;
+        if ( top[0].vy < top[1].vy ) {
+            h = top[1].vy;
+        }
+        return 0x1C0 - h;
+    }
+    // the screen centre as a short, as in func_8002B7E8
+    v.vx = D_800C7620[D_80120240.unk_1C.half.unk_0] + ( x + (s16)( D_80134268.unk_8 + 160 ) );
+    v.vy = D_800C7620[D_80120240.unk_20.half.unk_0] + ( y + dy + (s16)( D_80134268.unk_A + 120 ) );
+    p->x0 = xy[0].vx + v.vx;
+    p->y0 = xy[0].vy + v.vy;
+    p->x1 = xy[2].vx + v.vx;
+    p->y1 = xy[2].vy + v.vy;
+    y0 = xy[0].vy + y + ( cy = D_80134268.unk_A + 120 );
+    y2 = xy[2].vy + y + cy;
+    if ( y0 < y2 ) {
+        y0 = y2;
+    }
+    return 0x1C0 - y0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002BE88);
 

@@ -54,10 +54,14 @@ build/main/%.o: %.s
 	$(AS) $(ASFLAGS) -o $@ $<
 
 # A unit's object also depends on the asm its INCLUDE_ASMs pull in, so a re-split rebuilds it.
+# dmpsx then does what Sony's DMPSX did after ccpsx -c: the GTE placeholders of inline_c.h become real COP2
+# commands (tools/src/dmpsx.c). It only touches .text placeholders, so objects without GTE macros stay as they were.
 .SECONDEXPANSION:
-build/main/%.o: %.c Makefile $(wildcard include/*.h include/*/*.h) $$(wildcard asm/main/nonmatchings/$$(notdir $$*)/*.s)
+build/main/%.o: %.c Makefile $(wildcard include/*.h include/*/*.h) $$(wildcard asm/main/nonmatchings/$$(notdir $$*)/*.s) \
+                build/tools/dmpsx
 	@mkdir -p $(dir $@)
 	$(CPP) $(CPPFLAGS) $< | $(CC1) $(CFLAGS) | $(MASPSX) $(MASPSX_FLAGS) | $(AS) $(ASFLAGS_C) -o $@
+	build/tools/dmpsx $@
 
 build/main/%.o: %.bin
 	@mkdir -p $(dir $@)
@@ -72,9 +76,10 @@ check: all
 #   make diff                      the same for every function defined in C under src/
 #   make rules                     code-rules checker over src/**/*.c and include/**/*.h
 #   make progress                  matched under the rules / bytes matched, per module and unit
+#   build/tools/dmpsx [-v] x.o     GTE placeholders to COP2 commands (run by the C object rule)
 HOSTCC     := gcc
 HOSTCFLAGS := -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare
-TOOL_MAINS := fdiff rulecheck progress
+TOOL_MAINS := fdiff rulecheck progress dmpsx
 TOOL_LIB   := $(filter-out $(TOOL_MAINS:%=tools/src/%.c),$(wildcard tools/src/*.c))
 
 build/tools/%: tools/src/%.c $(TOOL_LIB) tools/src/common.h
