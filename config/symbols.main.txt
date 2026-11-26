@@ -1146,6 +1146,11 @@ D_800C8990 = 0x800C8990; // size:0x10
 // arrays at the address of the handler table after each)
 D_800CA470_rects = 0x800CA470; // type:RECT size:0x0
 D_800CA4D8_rects = 0x800CA4D8; // type:RECT size:0x0
+// 858BC .data: the empty rect list of its window (a zero-length RECT array at the address of the
+// handler table D_800CA518); the size of D_800CA564, so that the asm users reach its members as
+// D_800CA564 + n
+D_800CA518_rects = 0x800CA518; // type:RECT size:0x0
+D_800CA564 = 0x800CA564; // size:0x39
 // 515FC .data: the empty rect list of its windows (a zero-length RECT array at the address of the
 // handler table after it)
 D_800C8B14_rects = 0x800C8B14; // type:RECT size:0x0

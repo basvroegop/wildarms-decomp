@@ -38,7 +38,7 @@ typedef struct {
 
 // .data
 extern UnkBar_80066330  D_800C8B2C[8];
-extern VECTOR           D_800C8B7C;
+extern UnkVec_8006C250  D_800C8B7C;         // copied whole into ctx->unk_7540 (func_800678EC)
 extern MATRIX           D_800C8B8C;
 extern MATRIX           D_800C8BAC;
 extern UnkBg_800C8BCC   D_800C8BCC[67];
@@ -57,7 +57,7 @@ extern s32      D_800D2744;         // func_80066800
 extern CVECTOR  D_800D2748;         // locals of func_800678EC
 extern CVECTOR  D_800D274C;
 extern CVECTOR  D_800D2750;
-extern u8       D_800D2754[8];
+extern SVECTOR  D_800D2754;         // copied whole into ctx->unk_7550 (func_800678EC)
 extern char     D_800D275C[];       // "@@@" of func_80067F00
 
 // the file tables of func_8006760C
@@ -75,6 +75,8 @@ extern s32 D_800D2A2C;              // .sbss: the state of func_8006933C's read
 // read only by this unit's C so far (owners open)
 extern s32      D_800D2E7C;         // .sbss common (5BA18 too)
 extern s16      D_800D2EAA;         // .sbss common: -1 none (5BA18, 6824C too)
+extern s16      D_800D2EB4;         // .sbss common 55710 reaches through $gp: indexes 6824C's
+                                    // D_800C9174 (712B4 sets it)
 extern s16      D_800D2EC4;         // .sbss common: indexes D_800C8BCC (5BA18, 6491C, 6824C too)
 extern s16      D_800D2FA8[2];      // .sbss common: frames D_800D2FD0[i] is held (func_800664B4)
 extern s16      D_800D2FD0[2];      // .sbss common: peak levels (func_800664B4)
@@ -89,8 +91,23 @@ void func_80066330( void );
 void func_800664B4( s32 value, s32 i, s32 div );
 void func_8006656C( u_long *ot, s32 buf );
 void func_800667CC( void );
+// handwritten GTE routines (ORIGINAL-ASM): each draws one block of a model's records (the
+// kind in the comment) into the OT; the callers are 6491C's func_80076908..func_80076F40
+void func_80066DC8( UnkTexHdr_8006C95C *hdr, u8 *verts, u_long *ot, s32 depth, s32 flag );
+                                    // kind 0xA
+void func_80066EC8( UnkTexHdr_8006C95C *hdr, u8 *verts, u8 *normals, CVECTOR *colour, u_long *ot,
+                    s32 depth, s32 flag );    // kind 0xA, lit
+void func_80067158( UnkTexHdr_8006C95C *hdr, u8 *verts, u_long *ot, s32 depth, u_long *ot2,
+                    s32 depth2, s32 flag, CVECTOR *colour, s32 otz );    // kind 0x8
+void func_80067354( UnkTexHdr_8006C95C *hdr, u8 *verts, u_long *ot, s32 depth, s32 flag );
+                                    // kind 0xC
+void func_80067438( UnkTexHdr_8006C95C *hdr, u8 *verts, u_long *ot, s32 depth, s32 flag );
+                                    // kind 0xE
+void func_8006751C( UnkTex_8006C95C *tex, VECTOR *out, void *arg2, s32 arg3, s32 arg4 );
+                                    // arg2's type is open (a word at +0x10 is read)
 u_long *func_8006760C( s32 kind, s32 id );          // the loaded file id of kind 1..6
 void func_80067698( void );
+void func_800678BC( UnkCtx_80071C48 *ctx );     // sets ctx->unk_7514..unk_751C from D_80134268
 void func_80067CB4( void );
 void func_80067D30( void );
 void func_800680DC( UnkCtx_80071C48 *ctx );
@@ -101,7 +118,8 @@ void func_80068E18( void );
 void func_80068E98( void );
 void func_800692DC( void );
 s32  func_8006933C( s32 mode, s32 i, s32 offset, u_long *buf, s32 size );
-void func_80069604( s32 arg0, s32 arg1 );
+s32  func_80069604( s32 arg0, s32 arg1 );     // func_80071740 (5BA18) returns its result
+s32  func_80069CE0( s32 kind );      // kind 1..7 (a jump table); the callers drop the result
 void func_8006A590( void );
 void func_8006A6E0( void );
 void *func_8006BE7C( u_long *ot, void *prim );    // returns the next free primitive

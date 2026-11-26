@@ -15,7 +15,7 @@ s32 func_8008E14C( UnkObj_8008E14C *obj, UnkUnit_80071C48 *unit )
     u8 *table = func_800818DC( unit );
     s32 ret = 0;
 
-    if ( obj->unk_A4C == table[func_80081BA0( unit )] || ( obj->unk_A44 & 0x1 ) ) {
+    if ( obj->unk_A38.unk_14 == table[func_80081BA0( unit )] || ( obj->unk_A38.unk_C & 0x1 ) ) {
         ret = 1;
     }
     return ret;
@@ -31,8 +31,8 @@ s32 func_8008E1CC( UnkObj_8008E14C *obj, UnkUnit_80071C48 *unit )
     u8 *table = func_800818DC( unit );
     s32 ret = 0;
 
-    if ( obj->unk_A4C == table[func_80081BA0( unit )] || obj->unk_A4C == 0
-         || ( obj->unk_A44 & 0x1 ) ) {
+    if ( obj->unk_A38.unk_14 == table[func_80081BA0( unit )] || obj->unk_A38.unk_14 == 0
+         || ( obj->unk_A38.unk_C & 0x1 ) ) {
         ret = 1;
     }
     return ret;
@@ -138,7 +138,7 @@ s32 func_8008E25C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             }
             break;
         case 7:
-            if ( obj->unk_A44 & 0x1 ) {
+            if ( obj->unk_A38.unk_C & 0x1 ) {
                 unit->unk_18D++;
                 if ( unit->unk_128->unk_4 == 4 && func_800705D0( ctx->unk_25EC, 0 )
                      && func_800705D0( target->unk_1D, 8 ) ) {
@@ -231,7 +231,7 @@ s32 func_8008E25C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             unit->unk_18D++;
             break;
         case 7:
-            if ( obj->unk_A44 & 0x1 ) {
+            if ( obj->unk_A38.unk_C & 0x1 ) {
                 unit->unk_18D++;
                 func_80079324( ctx, 2 );
                 if ( unit->unk_128->unk_4 == 4 && func_800705D0( ctx->unk_25EC, 0 )
@@ -342,7 +342,7 @@ s32 func_8008E25C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             unit->unk_18D++;
             break;
         case 5:
-            if ( obj->unk_A44 & 0x1 ) {
+            if ( obj->unk_A38.unk_C & 0x1 ) {
                 unit->unk_18D++;
                 func_80079324( ctx, 2 );
                 if ( unit->unk_128->unk_4 == 4 && func_800705D0( ctx->unk_25EC, 0 ) ) {

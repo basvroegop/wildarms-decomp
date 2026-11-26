@@ -958,7 +958,7 @@ func_80089688
 
 Effect command (D_800C966C): a shot. Aims (func_800893A8, offset 1 with flag 0x800) and starts
 animation 9 (10), then at the pitch's frame of D_800C964C runs act on the target and act2 on it
-(flag 0x200: on its group), keeping the record's bit 0x1 of unk_A44 for flags & 0xFF frames;
+(flag 0x200: on its group), keeping the record's bit 0x1 of unk_A38.unk_C for flags & 0xFF frames;
 after the frame counter, the end and act3; returns 1 once the bit and the counter are done
 ================
 */
@@ -991,9 +991,9 @@ s32 func_80089688( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         func_80079BF8( ctx, unit, 0x40 );
         break;
     case 1:
-        if ( obj->unk_A4C == frames[D_800D2888] + 1 ) {
+        if ( obj->unk_A38.unk_14 == frames[D_800D2888] + 1 ) {
             unit->unk_18D++;
-            obj->unk_A44 |= 0x1;
+            obj->unk_A38.unk_C |= 0x1;
             n = flags & 0xFF;
             if ( n == 0 ) {
                 n = -1;
@@ -1017,12 +1017,12 @@ s32 func_80089688( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         break;
     case 2:
         if ( D_800D2884 > 0 && --D_800D2884 == 0 ) {
-            obj->unk_A44 &= ~0x1;
+            obj->unk_A38.unk_C &= ~0x1;
         }
         if ( D_800D3034 <= 0 ) {
             unit->unk_18D++;
             D_800D3034 = 0;
-            obj->unk_A44 &= ~0x1;
+            obj->unk_A38.unk_C &= ~0x1;
             if ( flags & 0x2000 ) {
                 func_80080F24( ctx, unit->unk_128->unk_4, unit->unk_128->unk_6 );
             } else {
@@ -1036,7 +1036,7 @@ s32 func_80089688( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         }
         break;
     case 3:
-        if ( ( obj->unk_A44 & 0x1 ) && D_800D3034 <= 0 ) {
+        if ( ( obj->unk_A38.unk_C & 0x1 ) && D_800D3034 <= 0 ) {
             D_800D3034 = 0;
             func_800887AC( ctx, 8 );
             ret = 1;
@@ -1092,9 +1092,9 @@ s32 func_80089A50( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         func_80079BF8( ctx, unit, 0x40 );
         break;
     case 1:
-        if ( obj->unk_A4C == frames[D_800D2888] + 1 ) {
+        if ( obj->unk_A38.unk_14 == frames[D_800D2888] + 1 ) {
             unit->unk_18D++;
-            obj->unk_A44 |= 0x1;
+            obj->unk_A38.unk_C |= 0x1;
             n = flags & 0xFF;
             if ( n == 0 ) {
                 n = -1;
@@ -1124,12 +1124,12 @@ s32 func_80089A50( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         break;
     case 2:
         if ( D_800D2884 > 0 && --D_800D2884 == 0 ) {
-            obj->unk_A44 &= ~0x1;
+            obj->unk_A38.unk_C &= ~0x1;
         }
         if ( D_800D3034 <= 0 ) {
             unit->unk_18D++;
             D_800D3034 = 0;
-            obj->unk_A44 &= ~0x1;
+            obj->unk_A38.unk_C &= ~0x1;
             if ( flags & 0x2000 ) {
                 func_80080F24( ctx, unit->unk_128->unk_4, unit->unk_128->unk_6 );
             } else {
@@ -1150,7 +1150,7 @@ s32 func_80089A50( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         }
         break;
     case 3:
-        if ( ( obj->unk_A44 & 0x1 ) && D_800D3034 <= 0 ) {
+        if ( ( obj->unk_A38.unk_C & 0x1 ) && D_800D3034 <= 0 ) {
             D_800D3034 = 0;
             func_800887AC( ctx, 8 );
             ret = 1;
@@ -1237,7 +1237,7 @@ s32 func_8008A158( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         func_800641E0( 0x180000 );
         break;
     case 1:
-        if ( obj->unk_A4C == D_800D288C[0] ) {
+        if ( obj->unk_A38.unk_14 == D_800D288C[0] ) {
             unit->unk_18D++;
             act2( ctx, unit, target, 0 );
         }
@@ -1295,7 +1295,7 @@ func_8008A738
 
 Effect command (D_800C976C): the unit's attack. Starts animation 1, then steps it through the
 frames of D_800C970C (moving to the target and back), then waits for the
-frame counter and for the record's bit 0x1 of unk_A44, and returns 2 when the fade is started
+frame counter and for the record's bit 0x1 of unk_A38.unk_C, and returns 2 when the fade is started
 ================
 */
 s32 func_8008A738( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj, s32 flags,
@@ -1314,7 +1314,7 @@ s32 func_8008A738( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         }
         break;
     case 1:
-        if ( obj->unk_A4C == D_800C970C[0] ) {
+        if ( obj->unk_A38.unk_14 == D_800C970C[0] ) {
             unit->unk_18D++;
             unit->unk_194.unk_0 = ( D_800C970C[2] - D_800C970C[0] ) * 3 / 2;
             unit->unk_194.unk_4 = unit->unk_194.unk_0;
@@ -1326,7 +1326,7 @@ s32 func_8008A738( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         break;
     case 2:
         func_8006C250( &unit->unk_194 );
-        if ( obj->unk_A4C == D_800C970C[1] ) {
+        if ( obj->unk_A38.unk_14 == D_800C970C[1] ) {
             unit->unk_18D++;
             func_8007C06C( ctx, unit, target );
             func_800641E0( 0x180000 );
@@ -1353,7 +1353,7 @@ s32 func_8008A738( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         }
         break;
     case 4:
-        if ( obj->unk_A44 & 0x1 ) {
+        if ( obj->unk_A38.unk_C & 0x1 ) {
             unit->unk_18D++;
         }
         break;
@@ -1405,7 +1405,7 @@ s32 func_8008AA74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         }
         break;
     case 2:
-        if ( obj->unk_A4C == D_800C9718[0] ) {
+        if ( obj->unk_A38.unk_14 == D_800C9718[0] ) {
             unit->unk_18D++;
             unit->unk_194.unk_0 = ( D_800C9718[2] - D_800C9718[0] ) * 3 / 2;
             unit->unk_194.unk_4 = unit->unk_194.unk_0;
@@ -1420,10 +1420,10 @@ s32 func_8008AA74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         if ( unit->unk_194.unk_2C.unk_4 > 0 ) {
             unit->unk_194.unk_2C.unk_4 = 0;
         }
-        if ( obj->unk_A4C == D_800C9718[1] ) {
+        if ( obj->unk_A38.unk_14 == D_800C9718[1] ) {
             unit->unk_18D++;
             func_8017D040( ctx, unit, target );
-            obj->unk_A44 |= 0x1;
+            obj->unk_A38.unk_C |= 0x1;
         }
         break;
     case 4:
@@ -1438,11 +1438,11 @@ s32 func_8008AA74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             func_80080F24( ctx, unit->unk_128->unk_4, unit->unk_128->unk_6 );
             func_8009EBE8( ctx );
             func_8007001C( ctx, unit );
-            obj->unk_A44 &= ~0x1;
+            obj->unk_A38.unk_C &= ~0x1;
         }
         break;
     case 5:
-        if ( obj->unk_A44 & 0x1 ) {
+        if ( obj->unk_A38.unk_C & 0x1 ) {
             func_800887AC( ctx, 8 );
             func_800889E8( ctx, 8, 6 );
             func_80079FE4( ctx, 0x20 );
@@ -1463,7 +1463,7 @@ s32 func_8008AA74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 ================
 func_8008AE00
 
-Effect command (D_800C976C): waits for func_8007BD28, then for the record's bit 0x1 of unk_A44
+Effect command (D_800C976C): waits for func_8007BD28, then for the record's bit 0x1 of unk_A38.unk_C
 to run func_8017D214 on the target, then for the frame counter to end it
 ================
 */
@@ -1483,7 +1483,7 @@ s32 func_8008AE00( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         }
         break;
     case 1:
-        if ( obj->unk_A44 & 0x1 ) {
+        if ( obj->unk_A38.unk_C & 0x1 ) {
             unit->unk_18D++;
             func_8017D214( ctx, unit, target );
             func_800641E0( 0x180000 );
@@ -1517,7 +1517,7 @@ func_8008AF94
 Effect command (D_800C976C): animation 10 (11 with flag 0x8) to frame D_800D2894[0], a fade,
 act on the target (flag 0x2: on its group), then after the frame counter the command's end
 (flag 0x4: for no one, the target saved in D_800D3050/D_800D303C; flag 0x200: act3 on the group);
-returns 2 once the record's bit 0x1 of unk_A44 is set
+returns 2 once the record's bit 0x1 of unk_A38.unk_C is set
 ================
 */
 s32 func_8008AF94( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj, s32 flags,
@@ -1543,7 +1543,7 @@ s32 func_8008AF94( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         }
         break;
     case 1:
-        if ( obj->unk_A4C == D_800D2894[0] ) {
+        if ( obj->unk_A38.unk_14 == D_800D2894[0] ) {
             unit->unk_18D++;
         }
         break;
@@ -1610,7 +1610,7 @@ s32 func_8008AF94( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         // fall through
     case 6:
         if ( D_800D3034 <= 0 ) {
-            obj->unk_A44 &= ~0x1;
+            obj->unk_A38.unk_C &= ~0x1;
             func_800887AC( ctx, 8 );
             func_800889E8( ctx, 8, 6 );
             func_80079FE4( ctx, 0x20 );
@@ -1618,7 +1618,7 @@ s32 func_8008AF94( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         }
         break;
     case 7:
-        if ( obj->unk_A44 & 0x1 ) {
+        if ( obj->unk_A38.unk_C & 0x1 ) {
             ret = 2;
             D_800D3034 = 0;
         }
@@ -2625,5 +2625,5 @@ func_8008E11C
 */
 s32 func_8008E11C( UnkObj_8008E14C *obj, s32 arg1 )
 {
-    return obj->unk_A4C == arg1 || ( obj->unk_A44 & 0x1 );
+    return obj->unk_A38.unk_14 == arg1 || ( obj->unk_A38.unk_C & 0x1 );
 }

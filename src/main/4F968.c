@@ -507,7 +507,7 @@ void func_80061490( unkWindow_t *win, u_long *ot )
     y = 11;
     if ( win->unk_0.unk_0 == 3 ) {
     func_80057ADC( ot, &win->unk_0 );
-    D_800D2554 = -7;
+    D_800D2554.unk_0 = -7;
     switch ( win->unk_20 ) {
     case 0:
         func_80057704( x, y, D_800D2558, 0, D_80017D90 + 1 );
@@ -566,9 +566,9 @@ void func_80061490( unkWindow_t *win, u_long *ot )
         if ( D_80134268.unk_3 != 0 ) {
             color = D_800D2558;
         }
-        D_800D2554 = -7;
+        D_800D2554.unk_0 = -7;
         func_80057704( x | 16, y + 16, color, 0, D_80017DD4 + 1 );
-        D_800D2554 = 8;
+        D_800D2554.unk_0 = 8;
         func_80057704( x | 48, y + 16, color, 0, "%2d:%02d", D_80134268.unk_4, D_80134268.unk_5 );
         func_80057424( 960, 256 );
         if ( win->unk_24[0] < 2 ) {
@@ -600,7 +600,7 @@ void func_80061490( unkWindow_t *win, u_long *ot )
         func_80057704( x, y, D_800D2558, 0, D_80017DB4[win->unk_24[0]] + 1 );
         func_80057704( x, y + 20, D_800D2558, 0, D_80017DA4 + 1 );
         func_80057704( x, y + 32, D_800D2558, 0, D_80017DA8 + 1 );
-        D_800D2554 = 8;
+        D_800D2554.unk_0 = 8;
         if ( win->unk_24[0] == 0 ) {
             func_80057704( x + 77, y + 20, D_800D2558, 0, "%4d", D_80134268.unk_A );
             func_80057704( x + 77, y + 32, D_800D2558, 0, "%4d", D_80134268.unk_8 );
@@ -618,7 +618,7 @@ void func_80061490( unkWindow_t *win, u_long *ot )
             func_80057A7C( win->unk_24[0] * 16 * ( D_800D2710 - 1 ) / ( D_800D270C - 1 ) + y - 1 );
         }
         x = 8;
-        D_800D2554 = 8;
+        D_800D2554.unk_0 = 8;
         for ( i = 0; i < D_800D2710; i++ ) {
             if ( i >= D_800D270C ) {
                 break;

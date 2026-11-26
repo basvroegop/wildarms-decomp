@@ -316,9 +316,9 @@ struct UnkCtx_80071C48 {
                                            func_80079E64 (62670) */
     UnkMove_8006C250    unk_7084;
     SVECTOR             unk_70C0;
-    u8                  unk_70C8[0x20]; /* copied whole into a D_8012DBA8 record (func_80077D08,
-                                           6491C); type open */
-    u8                  unk_70E8[0x20];
+    MATRIX              unk_70C8;       /* the camera's rotation (func_800776F0, 6491C); copied
+                                           whole into a D_8012DBA8 record (func_80077D08) */
+    MATRIX              unk_70E8;       /* unk_70C8 times the turn of unk_7550 (func_800776F0) */
     s16                 unk_7108;       /* the D_800C9324 handler (func_8007A728, 6824C) */
     s16                 unk_710A;       /* the D_800C9340 handler (func_8007ACB0) */
     s16                 unk_710C;
@@ -340,10 +340,10 @@ struct UnkCtx_80071C48 {
     CVECTOR             unk_7534;       /* the three from D_800D2748.. (func_800678EC, 55710) */
     CVECTOR             unk_7538;
     CVECTOR             unk_753C;
-    UnkVec_8006C250     unk_7540;       /* copied whole from D_800C8B7C (declared VECTOR in
-                                           55710.h) and into a move's unk_2C (func_8006F900) */
-    u8                  unk_7550[0x8];  /* copied whole from D_800D2754 (lwl/lwr: a type of
-                                           byte or halfword alignment); type open */
+    UnkVec_8006C250     unk_7540;       /* copied whole from D_800C8B7C (55710) and into a
+                                           move's unk_2C (func_8006F900) */
+    SVECTOR             unk_7550;       /* a turn, copied whole from D_800D2754 (55710; lwl/lwr:
+                                           SVECTOR's halfword alignment); func_800776F0 */
     MATRIX              unk_7558;       /* from D_800C8B8C */
 };
 
@@ -369,6 +369,38 @@ static inline void Btl_SetState( UnkCtx_80071C48 *ctx, s32 state )
     ctx->unk_2 = state;
 }
 
+// one 0x4C-byte part of a battle model, in UnkObj_8008E14C.unk_B8 (placeholder names, R7)
+typedef struct {
+    u8      unk_0;
+    u8      unk_1;              /* the parent part, 0 for none (func_8007610C) */
+    u8      unk_2;              /* to do: 1 set, 2 added to (func_80075F38); cleared once its
+                                   matrix is composed with the parent's */
+    u8      unk_3;
+    VECTOR  unk_4;              /* rotation */
+    SVECTOR unk_14;             /* scale, 4096 = 1 */
+    VECTOR  unk_1C;             /* translation */
+    MATRIX  unk_2C;
+} UnkPart_8007610C;
+
+// the animation of a battle model at UnkObj_8008E14C.unk_A38 (func_80075704 runs it; placeholder
+// names, R7). One object: func_80075704 keeps its address in a register and hands it to
+// func_80075D00
+typedef struct {
+    u8      *unk_0;             /* the animation file (func_8006760C) */
+    u8      *unk_4;             /* unk_0 + 2 */
+    u8      *unk_8;             /* the command cursor, from unk_0 + 6 */
+    u8      unk_C;              /* flags: 0x1 done (74684 and 7D52C wait for it), 0x8; a restart
+                                   keeps 0x4 and 0x8 */
+    u8      unk_D[0x3];
+    u8      *unk_10;            /* unk_0 + 8 */
+    s16     unk_14;             /* the frame (62670, 712B4, 7D52C, 7762C) */
+    u8      unk_16;
+    u8      unk_17;             /* the animation to load (5BA18); func_800820D4 waits for 4 */
+    u8      unk_18;             /* the one loaded; 0xFF none (5BA18), func_80075704 loads unk_17
+                                   when they differ */
+    u8      unk_19;
+} UnkAnim_80075704;
+
 // The 0xA94-byte records D_800D2C3C points at, one per unit unk_1D0 id; the third argument of the
 // D_800C9C74 handlers (used by 13CAC, 62670, 74684, 7D52C, 7EDCC). It starts with the unit's
 // view: func_8007553C (6491C) hands the record to the view functions as a view, func_800890F8
@@ -385,14 +417,9 @@ typedef struct {
     s16 unk_56;                 /* screen y (- 120) */
     u8  unk_58[0x4];
     UnkTex_8006C95C unk_5C;     /* set up by func_8006C95C (712B4) */
-    u8  unk_88[0x9BC];
-    u8  unk_A44;
-    u8  unk_A45[0x7];
-    s16 unk_A4C;
-    u8  unk_A4E;
-    u8  unk_A4F;                /* func_800820D4 waits for 4 */
-    u8  unk_A50;
-    u8  unk_A51[0x3];
+    u8  unk_88[0x30];
+    UnkPart_8007610C unk_B8[32];   /* the parts of its model (func_80075F38, func_8007610C) */
+    UnkAnim_80075704 unk_A38;   /* its animation (func_80075704, func_80075D00) */
     u8  unk_A54;                /* flags: 0x1 tested by the effect handlers (74684); 0x8 set by
                                    func_80088EF4, 0x10 by func_800890F8, 0x20 by func_80088B88 */
     u8  unk_A55;                /* bit 0x1 cleared by 74684 */

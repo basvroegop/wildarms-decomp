@@ -1035,12 +1035,10 @@ INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800286F4);
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80029854);
 
 #ifdef NON_MATCHING
-// NON_MATCHING: exact (all 0x39C bytes) once game_state.h has the members it uses, so it waits
-// on a header request: unk80120280_t gets u16 unk_18 and unk_1A (lhu, and unk_1A is widened
-// unsigned) and DVECTOR *unk_3C, and unk80120280Ref_t gets its vertices after unk_0 (SVECTOR
-// array at +4). Open besides: retail copies pos into a vertex as one word (lw/sw); a DVECTOR
-// assignment gives lwl/lwr, so this draft keeps a u_long cast pun (R4, a deferred decision like
-// 7762C's CVECTOR word compare)
+// NON_MATCHING: exact (all 0x39C bytes) with the game_state.h members it uses (unk_18, unk_1A,
+// unk_3C and unk80120280Ref_t.unk_4). Open: retail copies pos into a vertex as one word (lw/sw);
+// a DVECTOR assignment gives lwl/lwr, so this draft keeps a u_long cast pun (R4, a deferred
+// decision like 7762C's CVECTOR word compare)
 /*
 ================
 func_8002A0EC

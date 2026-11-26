@@ -64,6 +64,7 @@ UnkStruct_800139CC *func_800950C8( s32 id );
 s32  func_800950E4( s32 id );
 s32  func_800951A8( s32 id );
 s32  func_80095904( s32 slot, s32 value, unkPanel_t *panel );
+void func_8009648C( unkWindow_t *win );    // window handler 1 (open) of 858BC's D_800CA518
 
 // window handlers of this unit that its handler tables list ahead of their C definitions
 s32  func_800934A8( unkWindow_t *win );

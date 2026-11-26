@@ -403,7 +403,7 @@ segments:
       - [0xB8E44, data, 7D52C]
       - [0xB93AC, data, 7EDCC]
       - [0xB9850, .data, 827E4]
-      - [0xB98F8, data, 858BC]
+      - [0xB98F8, .data, 858BC]
       - [0xB9A38, data, 8B14C]
       - [0xB9A68, data, 8CCB8]
       - [0xBA064, data, 966F8]
@@ -435,7 +435,7 @@ segments:
       # reach them only absolutely (1EEF4 reaches D_800D25EC..D_800D25FC through $gp)
       - [0xC19E0, sdata, 281D4]
       - [0xC19FC, sdata, 2D704]
-      - [0xC1A00, sdata, 33EE8]
+      - [0xC1A00, .sdata, 33EE8]
       - [0xC1A24, .sdata, 41554]
       - [0xC1A5C, .sdata, 48D0C]
       # 48D0C's .sdata ends on "%7ld" (0x75 bytes); retail starts the next object's .sdata 4-aligned,

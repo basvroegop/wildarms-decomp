@@ -3,7 +3,17 @@
 #include "common.h"
 #include "main/main.h"
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009D8D8);
+/*
+================
+func_8009D8D8
+
+The unk_4 of slot i of character 0's list (D_80133DD8.unk_374)
+================
+*/
+u16 func_8009D8D8( s32 i )
+{
+    return D_80133DD8.unk_374[i].unk_4;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009D8F8);
 
@@ -25,17 +35,68 @@ INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009DC80);
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009DD08);
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009DFD8);
+/*
+================
+func_8009DFD8
+
+The D_80016460 record of id's kind (its low four bits)
+================
+*/
+UnkEntry_80016460 *func_8009DFD8( s32 id )
+{
+    return &D_80016460[id & 0xF];
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009DFF8);
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009E040);
+/*
+================
+func_8009E040
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009E06C);
+The 5-bit target field of id's D_80016460 record
+================
+*/
+s32 func_8009E040( s32 id )
+{
+    return func_8009DFD8( id )->unk_4_2;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009E090);
+/*
+================
+func_8009E06C
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009E0B4);
+The chance class (unk_0) of id's D_80016460 record
+================
+*/
+s32 func_8009E06C( s32 id )
+{
+    return func_8009DFD8( id )->unk_0;
+}
+
+/*
+================
+func_8009E090
+
+The unk_8 of id's D_80016460 record
+================
+*/
+s32 func_8009E090( s32 id )
+{
+    return func_8009DFD8( id )->unk_8;
+}
+
+/*
+================
+func_8009E0B4
+
+1 when character 1 can pay for slot i of its list (D_80133DD8.unk_3A4): the entry's cost
+against the character's unk_8
+================
+*/
+s32 func_8009E0B4( s32 i )
+{
+    return D_80133DD8.unk_14[1].unk_8 - D_80133DD8.unk_3A4[i].unk_1 >= 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009E0E0);
 
@@ -109,9 +170,29 @@ INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009F5CC);
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009F62C);
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009F650);
+/*
+================
+func_8009F650
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009F658);
+Returns 1
+================
+*/
+s32 func_8009F650( void )
+{
+    return 1;
+}
+
+/*
+================
+func_8009F658
+
+Returns 1
+================
+*/
+s32 func_8009F658( void )
+{
+    return 1;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009F660);
 
@@ -167,7 +248,17 @@ INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A091C);
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A0A54);
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A0D2C);
+/*
+================
+func_800A0D2C
+
+The D_8001DA30 entry of id
+================
+*/
+UnkEntry_8001DA30 *func_800A0D2C( s32 id )
+{
+    return &D_8001DA30[id];
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A0D48);
 

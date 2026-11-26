@@ -31,7 +31,8 @@ typedef struct {
     u8  unk_4[0x16];
     u16 unk_1A;     // price: func_800AB3B0 pays 3/4 of it per entry sold, 0 = cannot be sold
     u16 unk_1C;     // the same as unk_2 for character 2 with unk_F9 set: bits 9-10, bits 11-15
-    u8  unk_1E[0x6];
+    u8  unk_1E[0x2];
+    u8  unk_20[4];  // copied to a battle unit's unk_F5 (func_800703AC)
 } UnkStruct_800139CC;
 
 // 0xC-byte records (used by 8B14C, 97C70; func_8009D824 returns one)
@@ -58,6 +59,33 @@ typedef struct {
     u8  unk_8[0x5];
     u8  unk_D;                  /* read by 712B4 and 74684 */
 } UnkEntry_800173E4;
+
+// the 0xC-byte records at 0x80016460, one per kind (the low four bits of a character-1 list id,
+// unkList1_t; func_8009DFD8 returns one). Read by 1EEF4, 33EE8, 5BA18, 858BC and 8CCB8. The
+// halfword at +4 is split like UnkEntry_800173E4's at +6: 858BC reads it with lhu as a 5-bit
+// field at bit 2, and 5BA18's func_80070B78 reads +5 as a byte, next to unk_7 of D_800173E4.
+// Placeholder names, R7
+typedef struct {
+    u8  unk_0;                  /* 0..4: the chance class of func_8009E06C */
+    u8  unk_1;                  /* the cost copied to unkList1_t.unk_1 */
+    u16 unk_2;                  /* the amount passed to func_8009E1A0 (8CCB8) */
+    u16 unk_4_0 : 2;
+    u16 unk_4_2 : 5;            /* 858BC tests 0x1 and 0x2 */
+    u16 unk_4_7 : 1;
+    u8  unk_5;                  /* copied to the unit's unk_10E (func_80070B78) */
+    u8  unk_6;                  /* 8CCB8 stores it in unk_24[3] or unk_24[4] */
+    u8  unk_7;                  /* a chance out of 100 (func_8006C054, func_8009E164) */
+    u8  unk_8;                  /* (func_8009E090) */
+    u8  unk_9[0x3];
+} UnkEntry_80016460;
+
+// the 8-byte records the pointers of D_8001C8D8 point at (D_8001B10C, D_8001CC30, ...): a count
+// and up to six ids, 0xFF = none. func_80071740 (5BA18) tests unk_0 and takes unk_2[0];
+// func_80069CE0 (55710) reads unk_2[1] and unk_2[2]. Placeholder names, R7
+typedef struct {
+    u16 unk_0;                  /* entries in unk_2; 0 = none */
+    u8  unk_2[6];
+} UnkEntry_8001C8D8;
 
 // the menu entries listed by D_80017D70: an icon cell and its text
 typedef struct {
@@ -101,6 +129,7 @@ extern char             *D_80015E4C[];      // ARM descriptions (func_800AC2B0)
 extern UnkEntry_80015F2C D_80015F2C[];
 extern char             *D_80015F90[];      // names; the first character is skipped when
                                             // shown (func_800A7D28)
+extern UnkEntry_80016460 D_80016460[16];
 extern char             *D_80016524[];      // item names; the first character is skipped when
                                             // shown
 extern char             *D_80016D18[];
@@ -143,6 +172,9 @@ extern u8               D_80019A98[0x5A];   // copied from D_80110630 by func_80
 extern UnkActorDef_800588A4 D_80019B34[4];  // the party's actor definitions, per character id
 extern unkActorKind_t   D_80019B80[4];      // + 1 (func_8003A850); the kind records alike
 extern u8               *D_8001BB48[];      // (6C9EC, 7D52C)
+extern UnkEntry_8001C8D8 *D_8001C8D8[214]; // func_80071740 takes [0] when its own list is empty
+extern s16              D_8001D7EA[5];      // 0, 10, ... 40, by a battle unit's unk_FA (5BA18,
+                                            // 6C9EC)
 extern UnkEntry_8001DA30 D_8001DA30[];
 extern u_long *const    D_8001E508;         // the last word of the tables: a load buffer,
                                             // 0x801B0000 (func_80025130, 55710)

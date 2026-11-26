@@ -464,7 +464,7 @@ void func_8005B5F8( unkWindow_t *win, u_long *ot )
         for ( ; i < D_800D2E80; i++ ) {
         }
         func_80057424( 0x340, 0x100 );
-        D_800D2554 = 8;
+        D_800D2554.unk_0 = 8;
         for ( i = 0; i < D_800D2F88; i++ ) {
             if ( D_80104E00[i + win->unk_22] != 0 && i + win->unk_22 < 256 ) {
                 panel->unk_6 = func_8005B55C( i + win->unk_22, shade );
@@ -476,7 +476,7 @@ void func_8005B5F8( unkWindow_t *win, u_long *ot )
                 func_80057704( ( ( i % 2 ) << 7 ) | 116, i / 2 * 12 + 13, D_800D2558, 0, "%2d", count );
             }
         }
-        D_800D2554 = -7;
+        D_800D2554.unk_0 = -7;
         for ( i = 0; i < D_800D2F88; i++ ) {
             if ( D_80104E00[i + win->unk_22] != 0 && i + win->unk_22 < 256 ) {
                 id = D_8010E6C0[i + win->unk_22];
@@ -632,7 +632,7 @@ void func_8005BDA8( unkWindow_t *win, u_long *ot )
                            D_80017D70[i]->unk_1 * 12, D_80017D70[i]->unk_2 * 16, 0x1F3 );
         }
         func_80057424( 0x340, 0x100 );
-        D_800D2554 = -8;
+        D_800D2554.unk_0 = -8;
         for ( i = 0; i < 2; i++ ) {
             func_80057704( 22, i * 20 + 17, D_800D2558, 0, D_80017D70[i]->unk_3 );
         }
@@ -1270,7 +1270,7 @@ void func_8005DA60( unkWindow_t *win, u_long *ot )
         func_80057424( 0x340, 0x100 );
         func_80057310( 36, 108, 72, 8, 176, 0, 0x3C0, 0x107 );
         func_80057424( 0x380, 0x100 );
-        D_800D2554 = -7;
+        D_800D2554.unk_0 = -7;
         for ( i = 0; i < 5; i++ ) {
             if ( ch->unk_24[i] >= 0 ) {
                 func_80057704( 50, i * 16 + 13, D_800D2558, 0, D_80011C3C[ch->unk_24[i]]->unk_1 );
@@ -1753,7 +1753,7 @@ void func_8005FE24( unkWindow_t *win, u_long *ot )
             func_80057310( 10, i * 16 + 10, 12, 12, 12, 180, 48, 0x1F3 );
         }
         func_80057424( 0x340, 0x100 );
-        D_800D2554 = -8;
+        D_800D2554.unk_0 = -8;
         for ( i = 0; i < 6; i++ ) {
             if ( i == 0 || D_800D2C86 == 0 ) {
                 colour = D_800D2558;
@@ -1915,7 +1915,7 @@ void func_800602F8( unkWindow_t *win, u_long *ot )
         }
         func_80057424( 0x340, 0x100 );
         panel->unk_6 = shade;
-        D_800D2554 = -7;
+        D_800D2554.unk_0 = -7;
         for ( i = 0; i < D_800D2E28; i++ ) {
             if ( i != 8 || func_80050E4C( 0x1FC ) == 0 ) {
                 colour = D_800D2558;

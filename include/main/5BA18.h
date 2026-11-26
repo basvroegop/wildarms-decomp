@@ -187,6 +187,11 @@ extern char D_800D2854[];               // "%8s"
 extern char D_800D2858[];               // "%4d"
 
 //
+// this unit's .sbss (a tentative definition in 5BA18.c)
+//
+extern u8  D_800D2A50;                  // func_800711E0's frame counter (bit 0 blinks)
+
+//
 // read only by this unit's C so far (owners open: .sbss commons)
 //
 extern s16 D_800D2EA8;

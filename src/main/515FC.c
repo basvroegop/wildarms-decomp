@@ -139,7 +139,7 @@ void func_800623DC( unkWindow_t *win, u_long *ot )
             func_80057310( 36, 12, 32, 8, 112, 0, 0x3C0, 0x107 );
             func_80057424( 0x380, 0x100 );
             if ( count ) {
-                D_800D2554 = -8;
+                D_800D2554.unk_0 = -8;
                 func_80057704( 68, 9, D_800D2558, 0, D_80017FD0[chr->unk_2F[win->unk_24[0]]] );
                 func_80057424( 0x3C0, 0x100 );
             }
@@ -185,9 +185,9 @@ void func_800623DC( unkWindow_t *win, u_long *ot )
 }
 #else
 // Not matched (frame/schedule): call set and CFG match. Left: retail's frame is 8 bytes larger
-// (one dead pseudo); the store D_800D2554 = -8 is not moved below the load of win->unk_24[0]
-// (as if D_800D2554 were an array or struct member, which 10770.h does not say); and the two
-// dimming paths join in one store of shade / 4 or shade (srl), where here each path stores.
+// (one dead pseudo); and the two dimming paths join in one store of shade / 4 or shade (srl),
+// where here each path stores. (With D_800D2554 an aggregate, 10770.h, its store stays above
+// the load of win->unk_24[0] as in retail.)
 INCLUDE_ASM("asm/main/nonmatchings/515FC", func_800623DC);
 #endif
 

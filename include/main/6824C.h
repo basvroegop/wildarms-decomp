@@ -63,8 +63,6 @@ extern UnkObjFn_8007AFBC    D_800C935C[4];
 extern s32              D_800D2E74;         // the kind func_8007CF18 drew
 extern s32              D_800D2FDC;         // set once kind 11 stopped the moves
 extern UnkVec_8006C250  D_8012D760[2];      // where handler 3 starts move i from
-extern s16              D_800D2EB4;         // indexes D_800C9174; set by 712B4, and 55710 reaches
-                                            // it through $gp (so 55710 defines it: move there)
 
 //
 // 6824C.c

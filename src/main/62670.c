@@ -280,7 +280,7 @@ s32 func_80074360( UnkCtx_80071C48 *ctx )
             func_8006DCA0( ctx, unit->unk_1D0, 5, 4 );
             do {
                 func_80075704( unit->unk_1D0, ctx );
-            } while ( obj->unk_A4C < 4 );
+            } while ( obj->unk_A38.unk_14 < 4 );
             unit->unk_194.unk_C = unit->unk_194.unk_2C;
             unit->unk_194.unk_1C = unit->unk_194.unk_C;
             unit->unk_194.unk_1C.unk_8 = -0x38400;
@@ -659,7 +659,7 @@ s32 func_80075358( UnkCtx_80071C48 *ctx )
     case 3:
         group = &ctx->unk_64[ctx->unk_54[0]];
         slot = group->unk_C[0];
-        if ( func_80071AAC( &group->unk_1C[slot], group )->unk_A44 & 1 ) {
+        if ( func_80071AAC( &group->unk_1C[slot], group )->unk_A38.unk_C & 1 ) {
             Btl_SetState( ctx, 19 );
         }
         break;

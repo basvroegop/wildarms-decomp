@@ -138,7 +138,7 @@ s32 D_800D2744 = 0;
 CVECTOR D_800D2748 = { 0xFF, 0xFF, 0xFF, 0x00 };
 CVECTOR D_800D274C = { 0xFF, 0xFF, 0xFF, 0x34 };
 CVECTOR D_800D2750 = { 0xFF, 0xFF, 0xFF, 0x30 };
-u8 D_800D2754[8] = { 0 };
+SVECTOR D_800D2754 = { 0 };
 // copied into the context by func_80067F00 (still asm; a named object or the initializer of a
 // local array, open)
 char D_800D275C[] = "@@@";
@@ -162,7 +162,7 @@ UnkBar_80066330 D_800C8B2C[8] = {
     { 0x00, 0x00, 0x00, 0x00, 0xFF },
 };
 // copied whole into the context by func_800678EC and func_80067F00
-VECTOR D_800C8B7C = { 0, 0, 0, 0 };
+UnkVec_8006C250 D_800C8B7C = { 0, 0, 0, 0 };
 MATRIX D_800C8B8C = { { { 0x1000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } }, { 0, 0, 0 } };
 MATRIX D_800C8BAC = { { { 0, 0, 0x800 }, { 0, 0, 0x800 }, { 0, 0, 0x800 } }, { 0, 0, 0 } };
 // per D_800D2EC4 (the battle field?): a colour, and the width of the image func_80067CB4 loads

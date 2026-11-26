@@ -15,7 +15,17 @@ INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007DB28);
 
 INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007DDBC);
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007E064);
+/*
+================
+func_8007E064
+
+func_8007DDBC for kind with group and slot 0
+================
+*/
+void func_8007E064( s32 kind )
+{
+    func_8007DDBC( kind, 0, 0 );
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007E088);
 
@@ -56,7 +66,17 @@ INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007EE0C);
 
 INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007EF14);
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007EFB0);
+/*
+================
+func_8007EFB0
+
+func_8007EF14 for the character in party slot i (arg0 is not read)
+================
+*/
+void func_8007EFB0( s32 arg0, s32 i )
+{
+    func_8007EF14( D_800D2DB8, D_80134BD8.unk_0[i] );
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007EFE8);
 
@@ -106,7 +126,19 @@ INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_800807C4);
 
 INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_80080800);
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8008086C);
+/*
+================
+func_8008086C
+
+Clears the unit's state bit 8 with its counter and value
+================
+*/
+void func_8008086C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
+{
+    func_80070670( unit, unit->unk_1D, 8 );
+    unit->unk_24[8] = 0;
+    unit->unk_5C[8] = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_800808A8);
 

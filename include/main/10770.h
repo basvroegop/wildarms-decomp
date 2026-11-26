@@ -24,8 +24,18 @@ typedef struct {
     s32     unk_24;                 // set by main after its DrawSync
 } unk801322B8_t;
 
+// The text spacing at 0x800D2554 (.sdata: 8, then 10; placeholder names, R7). An aggregate:
+// retail keeps the stores of unk_0 above loads through struct pointers (func_800711E0,
+// func_800623DC), which GCC 2.7 does only for an in-struct object; a scalar's store moves past
+// them. The colour D_800D2558 after it is not a member: as one, it moves func_800AE594's load.
+// Whether this is a struct or an s16[2], and where the aggregate starts, the bytes do not say
+typedef struct {
+    s16     unk_0;                  // pixels per character (negative: double-byte; 41554)
+    s16     unk_2;                  // no user found yet
+} unk800D2554_t;
+
 extern char             **D_800C7608[];     // .data: per character id, texts per entry
-extern s16              D_800D2554;         // .sdata: text spacing
+extern unk800D2554_t    D_800D2554;         // .sdata: text spacing
 extern u8               *D_800D2540;        // .sdata: the 4 KB LZSS ring buffer (53710,
                                             // 13CAC, 33EE8)
 extern RECT             D_800D2548;         // .sdata: the texture window of func_800647A0's

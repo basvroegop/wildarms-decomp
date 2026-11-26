@@ -73,12 +73,12 @@ void func_80082084( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
 ================
 func_800820D4
 
-Runs func_8006D880 when obj->unk_A4F is 4 and func_8006F804 agrees, and starts the next step
+Runs func_8006D880 when obj->unk_A38.unk_17 is 4 and func_8006F804 agrees, and starts the next step
 ================
 */
 s32 func_800820D4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
 {
-    if ( obj->unk_A4F == 4 && func_8006F804( ctx, ctx->unk_2C, ctx->unk_30 ) ) {
+    if ( obj->unk_A38.unk_17 == 4 && func_8006F804( ctx, ctx->unk_2C, ctx->unk_30 ) ) {
         func_8006D880( ctx, ctx->unk_30 );
     }
     unit->unk_18D = 0;
@@ -131,14 +131,14 @@ func_800829C4
 
 Runs the unit's attack: starts animation 1 (5 when unk_4->unk_24 is negative) and takes the
 frame row of the slot from the matching table, then starts the move at the row's first frame,
-hits the target at its second and ends with the move; then waits for bit 0x1 of unk_A44
+hits the target at its second and ends with the move; then waits for bit 0x1 of unk_A38.unk_C
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
 s32 func_800829C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
 {
-    // invented names: per slot, the frames of obj->unk_A4C to start, hit and end at, and the id
-    // for func_800641E0 (515FC, the sound unit)
+    // invented names: per slot, the frames of obj->unk_A38.unk_14 to start, hit and end at, and
+    // the id for func_800641E0 (515FC, the sound unit)
     s32                 frames[3][3] = { { 6, 16, 18 }, { 6, 16, 18 }, { 6, 16, 18 } };
     s32                 framesAlt[3][3] = { { 5, 14, 18 }, { 5, 14, 18 }, { 5, 14, 18 } };
     s32                 sounds[3] = { 30, 31, 32 };
@@ -166,7 +166,7 @@ s32 func_800829C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         }
         break;
     case 1:
-        if ( obj->unk_A4C == D_800D2AA4[0] ) {
+        if ( obj->unk_A38.unk_14 == D_800D2AA4[0] ) {
             unit->unk_18D++;
             unit->unk_194.unk_4 = unit->unk_194.unk_0 = ( D_800D2AA4[2] - D_800D2AA4[0] ) * 3 / 2;
             if ( !( unit->unk_100 & 0x2 ) ) {
@@ -181,7 +181,7 @@ s32 func_800829C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         break;
     case 2:
         func_8006C250( &unit->unk_194 );
-        if ( obj->unk_A4C == D_800D2AA4[1] ) {
+        if ( obj->unk_A38.unk_14 == D_800D2AA4[1] ) {
             unit->unk_18D++;
             if ( unit->unk_100 & 0x2 ) {
                 break;
@@ -210,7 +210,7 @@ s32 func_800829C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         }
         break;
     case 4:
-        if ( obj->unk_A44 & 0x1 ) {
+        if ( obj->unk_A38.unk_C & 0x1 ) {
             unit->unk_100 &= ~0x2;
             func_800808A8( unit, 2 );
             unit->unk_18D = 0;
@@ -489,8 +489,8 @@ INCLUDE_ASM("asm/main/nonmatchings/712B4", func_80084A88);
 func_80084DD4
 
 Runs the command through func_8008FDC0 each time record 11 moves to a new frame (or has bit 0x1
-of unk_A44); once done: func_8006D258, the textures of records 0..2, a fade (func_8002DC34) and
-func_800A152C, then waits for D_80104C88
+of unk_A38.unk_C); once done: func_8006D258, the textures of records 0..2, a fade
+(func_8002DC34) and func_800A152C, then waits for D_80104C88
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -507,10 +507,10 @@ s32 func_80084DD4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         if ( unit->unk_18D == 0 ) {
             D_800D2AA8 = 0;
             done = func_8008FDC0( ctx, unit, rec );
-        } else if ( rec->unk_A4C == D_800D2AA8 && !( rec->unk_A44 & 0x1 ) ) {
+        } else if ( rec->unk_A38.unk_14 == D_800D2AA8 && !( rec->unk_A38.unk_C & 0x1 ) ) {
             done = 0;
         } else {
-            D_800D2AA8 = rec->unk_A4C;
+            D_800D2AA8 = rec->unk_A38.unk_14;
             done = func_8008FDC0( ctx, unit, rec );
         }
         if ( done ) {

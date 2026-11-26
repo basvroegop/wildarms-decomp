@@ -38,11 +38,14 @@ typedef struct {
    func_8002775C, func_800272C4 and 1EEF4's func_800365D8 stop at 2, and 0x80120340 is a record
    of halfwords only (D_80120340, game_state.h), never read as unk_0's word (placeholder names,
    R7) */
-/* What the unk_38 of a D_80120280 record points at: only its first word is known. A struct:
+/* What the unk_38 of a D_80120280 record points at: a flag word and the grid's points. A struct:
    func_80026674 keeps its loop bound D_800D2D14 in a register across the store, which GCC does
    only for a member store (placeholder names, R7) */
 typedef struct {
-    s32 unk_0;                      // set to 1 by func_80026674 and func_80026980
+    s32     unk_0;                  // set to 1 by func_80026674 and func_80026980; func_8002A0EC
+                                    // projects the points once after it is set
+    SVECTOR unk_4[1];               // the layer grid's points, a row after the other (as many as
+                                    // the grid has; func_8002A0EC)
 } unk80120280Ref_t;
 
 /* one of the four 0x50-byte groups of a unk80104748_t (placeholder names, R7) */
@@ -67,7 +70,9 @@ typedef struct {
     s16             unk_A;
     s32             unk_C;          // x, set from the view's place (func_80026EF0)
     s32             unk_10;         // y
-    u8              unk_14[0x8];
+    u8              unk_14[0x4];
+    u16             unk_18;         // x and y shift of the layer grid (func_8002A0EC; func_800286F4
+    u16             unk_1A;         // tests unk_18 against 0)
     u16             unk_1C;         // from resource 202: the row length of unk_28
     u8              unk_1E[0x2];
     u16             *unk_20;        // the data of resource -7, after its two halfwords
@@ -76,7 +81,8 @@ typedef struct {
     u8              unk_2C[0x8];
     unk80104748_t   *unk_34;        // &D_80104748[the record's index] (func_8002775C)
     unk80120280Ref_t *unk_38;
-    u8              unk_3C[0x4];
+    DVECTOR         *unk_3C;        // the screen points of unk_38's grid (func_8002A0EC,
+                                    // func_800286F4)
     s16             unk_40;         // x and y offset of the rectangle's second part
     s16             unk_42;         // (func_80026CBC)
     s16             unk_44;         // the rectangle's nibble for this layer, - 1
@@ -162,8 +168,10 @@ typedef struct {
     u16     unk_4;          // last value of func_800AB9D0 (func_800ABA18)
 } unkList0_t;
 
+// 2-byte records; every retail user reads both bytes with lbu (33EE8, 6C9EC, 712B4, 858BC, 8CCB8)
 typedef struct {
-    s8      unk_0[2];
+    u8      unk_0;          // id: the low four bits are its kind (858BC); 0xFF = empty
+    u8      unk_1;          // cost, against the character's unk_8 (func_80098B30)
 } unkList1_t;
 
 // The party: character id per slot (D_80133DD8.unk_8, D_80134BD8, 7EDCC's D_800DD2D8). Copied

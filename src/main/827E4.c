@@ -363,12 +363,12 @@ void func_800942A8( unkWindow_t *win, u_long *ot )
 
     if ( win->unk_0.unk_0 == 3 ) {
         func_80057ADC( ot, &win->unk_0 );
-        D_800D2554 = 8;
+        D_800D2554.unk_0 = 8;
         for ( i = 0; i < D_800D2E68; i++ ) {
             func_80057704( 12, ( i << 4 ) | 10, D_800D2558, 0, "%d", i + 1 );
         }
         func_80057424( 0x3C0, 0x100 );
-        D_800D2554 = -8;
+        D_800D2554.unk_0 = -8;
         if ( win->unk_20 != 3 ) {
             y = 10;
             for ( i = 0; i < D_800D2E68; i++ ) {
@@ -379,10 +379,10 @@ void func_800942A8( unkWindow_t *win, u_long *ot )
                 }
             }
         } else {
-            D_800D2554 = 8;
+            D_800D2554.unk_0 = 8;
             func_80057704( 152, 42, D_800D2558, 0, "OK?" );
         }
-        D_800D2554 = -8;
+        D_800D2554.unk_0 = -8;
         y = 10;
         for ( i = 0; i < D_800D2E68; i++ ) {
             id = D_800DD324[i];

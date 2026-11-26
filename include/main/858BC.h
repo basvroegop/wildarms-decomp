@@ -82,14 +82,19 @@ typedef struct {
 typedef s32 (*UnkAiFn_80098264)( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 
 // this unit's .data
+extern RECT             D_800CA518_rects[];     // empty: the rect list of D_800CA518's window
+extern unkWindowHandler_t D_800CA518[6];
 extern UnkAiFn_80098264 D_800CA530[10];
 extern u8   D_800CA558[];           // entry ids in list order, 0xFF ends (func_800987B8)
 extern u8   D_800CA564[][3];        // two id columns and the mask bits; 0xFF ends
 extern u8   D_800CA5A0[][4];        // spell ids by rows, a column per order; 0xFF ends
+extern u8   D_800CA5E8[];           // ids, 0xFF ends; no user found yet
 extern s16  D_800CA5F8[6];          // per unit kind: percentage, 0 = never (func_80099810)
 extern s16  D_800CA604[5][3];       // per unit kind and party id: percentage, 0 = never
-extern s16  D_800CA628[6];
-extern s16  D_800CA634[5][3];       // per unit kind and party id: percentage, 0 = never          // per unit kind: percentage, 0 = never (func_8009A8E8)
+extern u8   D_800CA624[];           // masks (func_8009A078); unsized: GCC puts it in .data
+extern s16  D_800CA628[6];          // per unit kind: percentage, 0 = never (func_8009A8E8)
+extern s16  D_800CA634[5][3];       // per unit kind and party id: percentage, 0 = never
+extern u8   D_800CA654[];           // masks (func_8009B500); unsized, as D_800CA624
 
 // this unit's .sdata
 extern s16  D_800D28C0[4];
@@ -109,6 +114,9 @@ extern s16  D_800D2D34;             // an entry id, set by func_80030058 (1EEF4)
 // 858BC.c
 //
 void func_800964DC( unkWindow_t *win );
+s32  func_80096504( unkWindow_t *win );
+void func_8009693C( unkWindow_t *win, u_long *ot );
+void func_80096BE8( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 );
 void func_80096C44( void );
 void func_80096C78( void );
 u16  func_80096F0C( u16 tpage, s16 x, s16 y );
@@ -180,8 +188,8 @@ void func_8009A784( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 s32  func_8009A8E8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 );
 s32  func_8009AA2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 );
 s16  func_8009AE34( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s16 id );
-void func_8009AF2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 );
-void func_8009B500( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 );
+s32  func_8009AF2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 );
+s32  func_8009B500( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 );
 void func_8009B868( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 );
 
 #endif /* MAIN_858BC_H */

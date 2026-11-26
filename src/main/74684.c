@@ -120,7 +120,7 @@ func_8008560C
 
 Runs the unit's attack animation by the kind func_800819B4 returns, stepping at the frames of
 unk_8->unk_2C (func_8008E11C): kind 0 one hit, kinds 1 and 2 up to four hits after a jump
-(func_80079DE0), kind 3 up to four hits in place; then waits for bit 0x1 of unk_A44
+(func_80079DE0), kind 3 up to four hits in place; then waits for bit 0x1 of unk_A38.unk_C
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -178,7 +178,7 @@ s32 func_8008560C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             func_80079324( ctx, 2 );
             break;
         case 4:
-            if ( obj->unk_A44 & 0x1 ) {
+            if ( obj->unk_A38.unk_C & 0x1 ) {
                 unit->unk_18E = 4;
                 unit->unk_18D = 0;
                 unit->unk_100 &= ~0x2;
@@ -248,7 +248,7 @@ s32 func_8008560C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             func_8007188C( ctx, unit );
             break;
         case 6:
-            if ( obj->unk_A44 & 0x1 ) {
+            if ( obj->unk_A38.unk_C & 0x1 ) {
                 unit->unk_18E = 4;
                 unit->unk_18D = 0;
                 unit->unk_100 &= ~0x2;
@@ -289,7 +289,7 @@ s32 func_8008560C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             func_800641E0( 0x20 );
             break;
         case 5:
-            if ( obj->unk_A44 & 0x1 ) {
+            if ( obj->unk_A38.unk_C & 0x1 ) {
                 unit->unk_18E = 4;
                 unit->unk_18D = 0;
                 unit->unk_100 &= ~0x2;
@@ -641,7 +641,7 @@ s32 func_80086880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         func_800641E0( 0x34 );
         break;
     case 9:
-        if ( obj->unk_A44 & 0x1 ) {
+        if ( obj->unk_A38.unk_C & 0x1 ) {
             unit->unk_18D = 11;
             obj->unk_A55 &= ~0x1;
             obj->unk_0.unk_0 = 0;

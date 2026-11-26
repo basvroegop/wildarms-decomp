@@ -757,11 +757,11 @@ void func_8006DCA0( UnkCtx_80071C48 *ctx, s32 id, s32 arg2, s32 arg3 )
 
     obj = &D_800D2C3C[id];
     if ( arg2 >= 0 ) {
-        obj->unk_A4F = arg2;
-        obj->unk_A50 = 0xFF;
-        obj->unk_A4C = 0;
+        obj->unk_A38.unk_17 = arg2;
+        obj->unk_A38.unk_18 = 0xFF;
+        obj->unk_A38.unk_14 = 0;
     }
-    obj->unk_A44 = arg3;
+    obj->unk_A38.unk_C = arg3;
 }
 
 /*
@@ -775,9 +775,9 @@ void func_8006DCEC( UnkCtx_80071C48 *ctx, s32 id, s32 arg2 )
 
     obj = &D_800D2C3C[id];
     if ( arg2 ) {
-        obj->unk_A44 |= 0x1;
+        obj->unk_A38.unk_C |= 0x1;
     } else {
-        obj->unk_A44 &= ~0x1;
+        obj->unk_A38.unk_C &= ~0x1;
     }
 }
 
@@ -1724,15 +1724,11 @@ void func_800701DC( UnkUnit_80071C48 *unit, s32 mode )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_800703AC);
-#ifdef NON_MATCHING
 /*
 ================
 func_800703AC
 
-NON_MATCHING: exact once UnkStruct_800139CC (game_tables.h) has u8 unk_20[4] in place of the
-last four bytes of unk_1E[6]: retail adds the record's +0x20 before i (unk_1E[2 + i] adds it
-after). Copies the four bytes of the unit's entry unk_4->unk_26 into unk_F5
+Copies the four bytes unk_20 of the unit's entry unk_4->unk_26 (D_800139CC) into unk_F5
 ================
 */
 void func_800703AC( UnkUnit_80071C48 *unit )
@@ -1745,7 +1741,6 @@ void func_800703AC( UnkUnit_80071C48 *unit )
         }
     }
 }
-#endif
 
 /*
 ================
@@ -1934,8 +1929,6 @@ void func_80071184( UnkCtx_80071C48 *ctx )
     ctx->unk_6F9C = ctx->unk_6FA0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_800711E0);
-#ifdef NON_MATCHING
 u8 D_800D2A50;                      /* .sbss: func_800711E0's frame counter (bit 0 blinks) */
 
 /*
@@ -1944,12 +1937,9 @@ func_800711E0
 
 The party's status window: per party slot (in reverse for the settings 1 and 3) the state
 icons of unit unk_1D at state 0, the D_80114CFC panel at state 1 (for D_80114D00 frames), then
-the names and the two value pairs of the characters at state 0.
-
-NON_MATCHING: 5 words. GCC schedules the loads of ch->unk_4/unk_6 above the store
-D_800D2554 = 6: under GCC 2.7's in-struct alias rule a struct member never aliases a scalar
-global. Exact (tried) once D_800D2554 is a member of a struct, as retail's order says it is;
-that is 10770.h's declaration
+the names and the two value pairs of the characters at state 0. The store to the text spacing
+D_800D2554 stays above the loads of ch->unk_4/unk_6 because D_800D2554 is an aggregate
+(10770.h)
 ================
 */
 void func_800711E0( unkPanel_t *panel, u_long *ot )
@@ -2017,14 +2007,14 @@ void func_800711E0( unkPanel_t *panel, u_long *ot )
         id = D_80134BD8.unk_0[slot];
         ch = &D_80133DD8.unk_14[id];
         if ( D_80114CFC[id] == 0 ) {
-            D_800D2554 = -8;
+            D_800D2554.unk_0 = -8;
             colour = func_80045FEC( ch );
             if ( ch->unk_2E != 0 && ( D_800D2EDA & 0x1 ) && ( D_800D2EDA & 0x6 ) != 0x6
                  && ( D_800D2A50 & 1 ) ) {
                 colour = D_800D2558;
             }
             func_80057704( D_800C8F98[last][i] + 4, 1, colour, 0, D_800D2854, D_80011ABC[id] );
-            D_800D2554 = 6;
+            D_800D2554.unk_0 = 6;
             func_80057704( D_800C8F98[last][i] + 16, 14, func_800716BC( ch->unk_4, ch->unk_6 ), 1,
                            D_800D2858, ch->unk_4 );
             func_80057704( D_800C8F98[last][i] + 56, 14, func_800716BC( ch->unk_8, ch->unk_A ), 1,
@@ -2034,7 +2024,6 @@ void func_800711E0( unkPanel_t *panel, u_long *ot )
         slot += step;
     }
 }
-#endif
 
 /*
 ================

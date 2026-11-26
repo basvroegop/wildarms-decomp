@@ -3,6 +3,8 @@
 #include "common.h"
 #include "main/main.h"
 
+s32 D_800D2DCC;                     /* .sbss common: this unit reaches it through $gp */
+
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003E324);
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003E3A8);
@@ -27,9 +29,29 @@ INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003FA70);
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003FBC8);
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80040018);
+/*
+================
+func_80040018
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80040024);
+Sets D_800D2DCC
+================
+*/
+void func_80040018( s32 n )
+{
+    D_800D2DCC = n;
+}
+
+/*
+================
+func_80040024
+
+D_800D2DCC
+================
+*/
+s32 func_80040024( void )
+{
+    return D_800D2DCC;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80040030);
 

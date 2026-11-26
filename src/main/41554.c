@@ -1965,8 +1965,8 @@ void func_80057704( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
     sprt = D_800D2DB4;
     x0 = D_80134268.unk_8 + ( D_800D29DC->unk_8.x + x );
     y0 = D_80134268.unk_A + ( D_800D29DC->unk_8.y + y );
-    if ( D_800D2554 < 0 ) {
-        step = -D_800D2554;
+    if ( D_800D2554.unk_0 < 0 ) {
+        step = -D_800D2554.unk_0;
         while ( *p ) {
             c = *p++;
             if ( ( c >= 0x81 && c < 0xA0 ) || ( c >= 0xE0 && c < 0xFD ) ) {
@@ -1999,7 +1999,7 @@ void func_80057704( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
             sprt++;
         }
     } else {
-        step = D_800D2554;
+        step = D_800D2554.unk_0;
         while ( *p ) {
             c = *p++;
             sprt->x0 = x0;

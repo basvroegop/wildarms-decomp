@@ -39,9 +39,6 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80075704);
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80075D00);
 
-#ifdef NON_MATCHING
-// NON_MATCHING: exact (checked) with the part array of UnkObj_8008E14C (header request:
-// UnkBone_8007610C unk_B8[32] in place of unk_88[0x30..0x9BC]).
 /*
 ================
 func_80075F38
@@ -92,9 +89,6 @@ void func_80075F38( UnkObj_8008E14C *obj, s32 idx, s32 flags, s16 *data )
         }
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80075F38);
-#endif
 
 /*
 ================
@@ -107,9 +101,6 @@ void func_80076104( void )
 {
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: exact (checked) with the part array of UnkObj_8008E14C (see
-// func_80075F38).
 /*
 ================
 func_8007610C
@@ -131,9 +122,6 @@ void func_8007610C( UnkObj_8008E14C *obj, s32 idx )
     }
     obj->unk_B8[idx].unk_2 = 0;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_8007610C);
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800761D4);
 
