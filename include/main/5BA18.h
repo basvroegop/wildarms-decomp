@@ -9,13 +9,21 @@
 //
 // 5BA18.c
 //
+s32  func_8006C6A0( s32 z0, s32 x0, s32 z1, s32 x1 );  // the angle from 0 to 1
+void func_8006C95C( UnkTex_8006C95C *tex, u16 tx, u16 ty, s32 cx, s32 cy, s32 arg5 );
+void func_8006CE70( unk8012CD38_t *view );          // zero rotation and translation, unit scale
+void func_8006CEF4( UnkVec_8006C250 *pos, UnkVec_8006C250 *add );     // pos += add << 8
+void func_8006CF9C( UnkMove_8006C250 *move, unk8012CD38_t *view );   // translation = unk_2C / 256
 void func_8006CF34( UnkMove_8006C250 *move, UnkVec_8006C250 *pos );   // unk_2C = pos << 8
 void func_8006CF68( UnkMove_8006C250 *move, UnkVec_8006C250 *pos );   // unk_1C = pos << 8
+void func_8006D158( UnkMove_8006C250 *move, s32 arg1 );
 void func_8006D258( s32 arg0, s32 id, UnkCtx_80071C48 *ctx );
+void func_8006D290( s32 arg0, UnkCtx_80071C48 *ctx );
 void func_8006D420( UnkCtx_80071C48 *ctx );
 void func_8006D880( UnkCtx_80071C48 *ctx, s32 slot );
 void func_8006D938( UnkCtx_80071C48 *ctx );
 void func_8006DAB8( void );
+s32  func_8006DBF8( UnkCtx_80071C48 *ctx, s32 idx, UnkEffect_800877E8 *rec, s32 entry );  // 0xFF: none
 void func_8006DCA0( UnkCtx_80071C48 *ctx, s16 arg1, s32 arg2, s32 arg3 );
 void func_8006DCEC( UnkCtx_80071C48 *ctx, s16 arg1, s32 arg2 );
 s32  func_8006E36C( void );
@@ -28,16 +36,25 @@ void func_8006F464( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_8006F638( UnkCtx_80071C48 *ctx, s32 arg1, s32 arg2 );
 s32  func_8006F734( UnkUnit_80071C48 *unit );
 s32  func_8006F804( UnkCtx_80071C48 *ctx, s32 arg1, s32 id );
+void func_8006F600( s32 group, s32 slot );           // appends to D_801179E8
 void func_8006F880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+void func_8006F900( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkMove_8006C250 *move,
+                    s32 group, s32 slot );
+s32  func_8006FF60( UnkCtx_80071C48 *ctx, s32 group, s32 slot, s32 arg3 );
 void func_8007012C( UnkUnit_80071C48 *unit );
 void func_800701DC( UnkUnit_80071C48 *unit, s32 arg1 );
 s32  func_800705D0( u8 *bits, s32 bit );
 void func_80070600( UnkUnit_80071C48 *unit, u8 *bits, s32 bit );    // sets bit in bits
+void func_80070670( UnkUnit_80071C48 *unit, u8 *bits, s32 bit );    // clears bit in bits
 s32  func_800706E0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 slot,
                    s32 arg4 );
 void func_800709D0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 slot );
 s32  func_80070B78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_800716DC( s32 arg0 );
+void func_800718F0( UnkObj_800A17F0 *obj, s32 flags, s32 arg2, s32 arg3, s32 arg4, s32 scale );
+void func_8007188C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+void func_8007197C( UnkVec_8006C250 *pos, UnkUnit_80071C48 *unit, s32 dy );   // from unk_178
+void func_800719E8( UnkVec_8006C250 *pos, UnkUnit_80071C48 *unit, s32 dy );   // from unk_168
 void func_80071A54( void );
 UnkObj_8008E14C *func_80071AAC( UnkUnit_80071C48 *unit, UnkGroup_80071C48 *group );
 s32  func_80071B7C( u8 kind );

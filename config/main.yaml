@@ -438,8 +438,10 @@ segments:
       - [0xC1B20, sdata, 55710]
       - [0xC1C34, sdata, 5BA18]
       - [0xC1C48, sdata, 6C9EC]
-      - [0xC1C58, sdata, 712B4]
-      - [0xC1C5C, sdata, 74684]
+      - [0xC1C58, .sdata, 712B4]
+      # 712B4's .sdata is one byte (D_800D2878); the 3 bytes before 74684's are linker fill
+      - [0xC1C59, pad, 712B4_sdata_pad]
+      - [0xC1C5C, .sdata, 74684]
       - [0xC1C60, sdata, 7762C]
       - [0xC1C7C, sdata, 7EDCC]
       - [0xC1C80, .sdata, 827E4]

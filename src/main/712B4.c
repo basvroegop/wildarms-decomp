@@ -5,6 +5,12 @@
 
 #include <rand.h>
 
+s8  D_800D2878 = -1;                  /* -1: none */
+
+s32 *D_800D2AA4;                    /* .sbss: this unit reaches them through $gp */
+s32 D_800D2A9C;
+s32 D_800D2AA8;
+
 /*
 ================
 func_80081ED4
@@ -119,13 +125,100 @@ s32 func_80082140( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 
 INCLUDE_ASM("asm/main/nonmatchings/712B4", func_8008225C);
 
-INCLUDE_RODATA("asm/main/nonmatchings/712B4", D_8001EADC);
+/*
+================
+func_800829C4
 
-INCLUDE_RODATA("asm/main/nonmatchings/712B4", D_8001EB00);
+Runs the unit's attack: starts animation 1 (5 when unk_4->unk_24 is negative) and takes the
+frame row of the slot from the matching table, then starts the move at the row's first frame,
+hits the target at its second and ends with the move; then waits for bit 0x1 of unk_A44
+================
+*/
+// R36: falls off the end, as retail (a handler: the s32 of its table's type)
+s32 func_800829C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    // invented names: per slot, the frames of obj->unk_A4C to start, hit and end at, and the id
+    // for func_800641E0 (515FC, the sound unit)
+    s32                 frames[3][3] = { { 6, 16, 18 }, { 6, 16, 18 }, { 6, 16, 18 } };
+    s32                 framesAlt[3][3] = { { 5, 14, 18 }, { 5, 14, 18 }, { 5, 14, 18 } };
+    s32                 sounds[3] = { 30, 31, 32 };
+    s32                 slot;
+    UnkUnit_80071C48    *target;
 
-INCLUDE_RODATA("asm/main/nonmatchings/712B4", D_8001EB24);
-
-INCLUDE_ASM("asm/main/nonmatchings/712B4", func_800829C4);
+    slot = ctx->unk_30;
+    target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6];
+    switch ( unit->unk_18D ) {
+    case 0:
+        if ( func_8007BD28( ctx ) ) {
+            break;
+        }
+        unit->unk_18D++;
+        if ( unit->unk_4->unk_24 < 0 ) {
+            func_8006DCA0( ctx, unit->unk_1D0, 5, 4 );
+            // BUG: keeps a pointer into this frame; the next calls rebuild the tables at the
+            // same place, so the row still reads right
+            D_800D2AA4 = framesAlt[slot];
+            D_800D2A9C = 32;
+        } else {
+            func_8006DCA0( ctx, unit->unk_1D0, 1, 4 );
+            D_800D2AA4 = frames[slot];
+            D_800D2A9C = sounds[slot];
+        }
+        break;
+    case 1:
+        if ( obj->unk_A4C == D_800D2AA4[0] ) {
+            unit->unk_18D++;
+            unit->unk_194.unk_4 = unit->unk_194.unk_0 = ( D_800D2AA4[2] - D_800D2AA4[0] ) * 3 / 2;
+            if ( !( unit->unk_100 & 0x2 ) ) {
+                func_8007BD78( ctx, unit );
+                func_8007BEAC( ctx, unit );
+                func_8007BF20( ctx, unit );
+                func_8007BFCC( ctx, unit );
+                func_8007C06C( ctx, unit, target );
+            }
+            func_800641E0( 0x16 );
+        }
+        break;
+    case 2:
+        func_8006C250( &unit->unk_194 );
+        if ( obj->unk_A4C == D_800D2AA4[1] ) {
+            unit->unk_18D++;
+            if ( unit->unk_100 & 0x2 ) {
+                break;
+            }
+            func_80080F04( ctx, unit->unk_128->unk_4, unit->unk_128->unk_6 );
+            func_800641E0( D_800D2A9C );
+            func_8007C06C( ctx, unit, target );
+        }
+        if ( func_8007BD34( ctx, unit->unk_194.unk_4, unit->unk_194.unk_0 ) ) {
+            func_8007BE14( ctx, unit, target );
+        }
+        break;
+    case 3:
+        if ( func_8006C250( &unit->unk_194 ) ) {
+            break;
+        }
+        unit->unk_18D++;
+        if ( unit->unk_100 & 0x2 ) {
+            func_80079324( ctx, 3 );
+        } else {
+            func_8007BD78( ctx, unit );
+            func_8007BE14( ctx, unit, target );
+            func_8007BEAC( ctx, unit );
+            func_8007BF20( ctx, unit );
+            func_8007BFCC( ctx, unit );
+        }
+        break;
+    case 4:
+        if ( obj->unk_A44 & 0x1 ) {
+            unit->unk_100 &= ~0x2;
+            func_800808A8( unit, 2 );
+            unit->unk_18D = 0;
+            unit->unk_18E = 4;
+        }
+        break;
+    }
+}
 
 /*
 ================
@@ -259,7 +352,70 @@ s32 func_800832AC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 
 INCLUDE_ASM("asm/main/nonmatchings/712B4", func_800833C8);
 
-INCLUDE_ASM("asm/main/nonmatchings/712B4", func_80083580);
+/*
+================
+func_80083580
+
+When the target's command has a slot and party unit 0 has bit 43: the unit steps back in 4
+frames and hands party unit 0 step 20 at ctx's unit, coming back once that is done (or bit 44).
+Otherwise as func_80086408 (74684): off in 4 frames, back when the target reaches step 4
+================
+*/
+// R36: falls off the end, as retail (a handler: the s32 of its table's type)
+s32 func_80083580( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    UnkGroup_80071C48 *group;
+    UnkGroup_80071C48 *party;
+
+    group = &ctx->unk_64[unit->unk_12C];
+    party = ctx->unk_25E8;
+    if ( ( group->unk_1C + unit->unk_12E )->unk_128->unk_6 != 0
+         && func_800705D0( party->unk_1C[0].unk_1D, 43 ) ) {
+        if ( unit->unk_18D == 0 ) {
+            unit->unk_18D++;
+            unit->unk_194.unk_C = unit->unk_194.unk_2C;
+            unit->unk_194.unk_1C = unit->unk_194.unk_2C;
+            unit->unk_194.unk_1C.unk_4 = 0;
+            unit->unk_194.unk_1C.unk_8 -= 0x5000;
+            party->unk_1C[0].unk_18D = 0;
+            party->unk_1C[0].unk_18E = 20;
+            party->unk_1C[0].unk_12E = ctx->unk_30;
+            party->unk_1C[0].unk_12C = ctx->unk_2C;
+            unit->unk_194.unk_0 = 4;
+            unit->unk_194.unk_4 = 4;
+        } else {
+            func_8006C250( &unit->unk_194 );
+            if ( party->unk_1C[0].unk_18E == 0 || func_800705D0( party->unk_1C[0].unk_1D, 44 ) ) {
+                unit->unk_194.unk_2C = unit->unk_194.unk_C;
+                unit->unk_18D = 0;
+                unit->unk_18E = 0;
+                unit->unk_100 &= ~0x20;
+            }
+        }
+    } else if ( unit->unk_18D == 0 ) {
+        unit->unk_18D++;
+        unit->unk_194.unk_C = unit->unk_194.unk_2C;
+        unit->unk_194.unk_1C = unit->unk_194.unk_2C;
+        unit->unk_194.unk_1C.unk_4 = 0;
+        unit->unk_194.unk_1C.unk_0 -= 0x2800;
+        unit->unk_194.unk_1C.unk_8 -= 0x2800;
+        func_80026770( obj, 0, 0x200, 0 );
+        unit->unk_194.unk_0 = 4;
+        unit->unk_194.unk_4 = 4;
+        func_800808A8( unit, 7 );
+    } else {
+        func_8006C250( &unit->unk_194 );
+        if ( ctx->unk_64[unit->unk_12C].unk_1C[unit->unk_12E].unk_18E == 4 ) {
+            unit->unk_154 = -1;
+            func_8007DDBC( 6, ctx->unk_2C, ctx->unk_30 );
+            unit->unk_194.unk_2C = unit->unk_194.unk_C;
+            func_80026770( obj, 0, -0x200, 0 );
+            unit->unk_18E = 9;
+            unit->unk_18D = 0;
+            unit->unk_100 &= ~0x20;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/712B4", func_80083874);
 
@@ -328,9 +484,103 @@ s32 func_80084A00( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 
 INCLUDE_ASM("asm/main/nonmatchings/712B4", func_80084A88);
 
-INCLUDE_RODATA("asm/main/nonmatchings/712B4", D_8001EB3C);
+/*
+================
+func_80084DD4
 
-INCLUDE_ASM("asm/main/nonmatchings/712B4", func_80084DD4);
+Runs the command through func_8008FDC0 each time record 11 moves to a new frame (or has bit 0x1
+of unk_A44); once done: func_8006D258, the textures of records 0..2, a fade (func_8002DC34) and
+func_800A152C, then waits for D_80104C88
+================
+*/
+// R36: falls off the end, as retail (a handler: the s32 of its table's type)
+s32 func_80084DD4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    UnkTexPos_80084DD4  pos = { 0x340, 0, 0, 0x1E8, { 0, 1, 2, 3 } };
+    UnkObj_8008E14C     *rec;
+    s32                 done;
+    s32                 i;
+    s32                 add;
+
+    rec = &D_800D2C3C[11];
+    if ( unit->unk_18D < 100 ) {
+        if ( unit->unk_18D == 0 ) {
+            D_800D2AA8 = 0;
+            done = func_8008FDC0( ctx, unit, rec );
+        } else if ( rec->unk_A4C == D_800D2AA8 && !( rec->unk_A44 & 0x1 ) ) {
+            done = 0;
+        } else {
+            D_800D2AA8 = rec->unk_A4C;
+            done = func_8008FDC0( ctx, unit, rec );
+        }
+        if ( done ) {
+            unit->unk_18D = 100;
+        }
+    }
+    switch ( unit->unk_18D ) {
+    case 100:
+        unit->unk_18D++;
+        func_8006D258( 0, 11, ctx );
+        func_800887AC( ctx, 8 );
+        func_80069604( 5, 0 );
+        break;
+    case 101:
+        func_80069604( 5, 1 );
+        if ( !( ctx->unk_6D64 & 0x2 ) ) {
+            unit->unk_18D++;
+            func_80069604( 0x32, 1 );
+        }
+        break;
+    case 102:
+        unit->unk_18D++;
+        for ( i = 0; i < 3; i++ ) {
+            func_8006C95C( &D_800D2C3C[i].unk_5C, pos.unk_0, pos.unk_2, pos.unk_4, pos.unk_6, 0 );
+            pos.unk_6++;
+            pos.unk_0 += 0x40;
+            add = D_800C9570[i];
+            pos.unk_8[0] += add;
+            pos.unk_8[1] += add;
+            pos.unk_8[2] += add;
+            pos.unk_8[3] += add;
+        }
+        func_8006D290( 1, ctx );
+        ctx->unk_7108 = 1;
+        ctx->unk_710A = 1;
+        D_80134268.unk_1 = D_800D2878;
+        D_800D2878 = -1;
+        break;
+    case 103:
+        if ( !func_8007BD28( ctx ) ) {
+            unit->unk_18D++;
+            func_8002DC34( 0xFF, 0xFF, 0xFF, 0, 0, 0, 1, -8 );
+        }
+        break;
+    case 104:
+        if ( !func_8002DCCC() ) {
+            unit->unk_18D++;
+            switch ( unit->unk_128->unk_1 ) {
+            case 15:
+            case 16:
+            case 18:
+            case 36:
+            case 37:
+                break;
+            default:
+                func_80080F04( ctx, -1, -1 );
+                break;
+            }
+            func_800A152C( ctx );
+        }
+        break;
+    case 105:
+        if ( D_80104C88 == 0 ) {
+            func_80071A54();
+            unit->unk_18D = 0;
+            unit->unk_18E = 0;
+        }
+        break;
+    }
+}
 
 /*
 ================

@@ -10,5 +10,13 @@
 // 6491C.c
 //
 void func_80075704( s32 id, UnkCtx_80071C48 *ctx );
+void func_800789BC( UnkModel_800789BC *rec, s32 id );
+void func_80078A7C( s32 idx, s32 id );
+void func_80078AC0( s32 idx, s32 id, s32 flags );
+void func_80078D84( void );
+UnkPart_80078DB0 *func_80078DB0( s32 idx, s16 count, u8 flags, s16 arg3 );
+
+// read only by this unit's C so far (owners open: .sbss commons)
+extern s32 D_800D2EB0;              // D_800D2CEC records the parts use
 
 #endif /* MAIN_6491C_H */

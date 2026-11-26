@@ -10,7 +10,16 @@
 // 8CCB8.c
 //
 void func_800A0A54( UnkCtx_80071C48 *ctx );
+void func_800A152C( UnkCtx_80071C48 *ctx );
+s32  func_800A1778( UnkEffectEntry_80087A74 *entry, UnkModel_800789BC **model,
+                    UnkObj_800A17F0 **obj );    // 1: the entry is a model, 0: an obj
+void func_800A17F0( UnkEffectEntry_80087A74 *entry, UnkObj_800A17F0 *obj, u8 arg2, u8 arg3 );
+void func_800A2470( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 n );
+void func_800A287C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+void func_800A28E0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+void func_800A2968( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_800A29F4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+void func_800A3514( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *arg2 );
 void func_800A6548( void );
 void func_800A67B0( s32 arg0, s32 arg1, s32 arg2 );
 void func_800A6DE8( void );
