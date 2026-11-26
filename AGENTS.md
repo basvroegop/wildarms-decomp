@@ -310,6 +310,10 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Fantoomframe van 16 bytes | 41554: `func_8005529C` | geen spelling gevonden die het geeft |
 | `flags` als `short` of `int` | 41554: `func_80056510` | de callers sign-extenden naar short, de body niet opnieuw; dat kan een definitie zijn die het prototype van de callers niet zag |
 | `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` (+0x1A0/+0x194) | 53710: `func_800653E0`; 74684: `func_80086880` | de grootte van het blok is open. Nieuw bewijs: `func_800A73A0` kopieert één gebied van 0x200 bytes naar `D_8010DFB8`, en dat reikt voorbij +0x1A0. |
+| Struct of `s16[2]` voor `D_800D2554`, en waar het aggregaat begint | alle users (beide vormen geven overal dezelfde bytes) | layout |
+| `D_8012D790`: array of pointer | 13CAC indexeert hem als array van woorden; 55710/6491C laden hem en schrijven via hem als pointer | één declaratie kan niet beide |
+| Type van `D_800F7F28`, en het 3e argument van `func_8006751C` | 6491C-callers | onbekend |
+| `id` via een inline helper die `u8` teruggeeft | 858BC: `func_800989F0` (retail heeft een extra `andi 0xFF` vóór beide tests; alleen die helper is exact, en er is geen bewijs voor) | helper of andere bron |
 | Ariteit van `func_80071AAC` | 6824C: `func_8007B400`, `func_8007B4A8`, `func_8007BA54`, `func_8007B8E4`, `func_8007C188` | 9 callers geven 1 argument mee, 62670 geeft er 2. Met een prototype van één parameter blijven 5BA18 en 62670 exact. |
 | `func_8006C6A0` als `int` gezien | 6824C: `func_80079E64`, `func_80079FF8`, `func_8007B744` | retail slaat het resultaat op zonder sign-extensie (zelfde patroon als `func_800AB91C`) |
 | Aanroep van `func_800AB91C` zonder prototype | 858BC: `func_800987B8` (alleen exact als `func_800AB91C`, in 97C70 gedefinieerd als `s16`, ongedeclareerd wordt aangeroepen; retail sign-extendt het resultaat niet) | een ontbrekend prototype in het origineel (R25-uitzondering), net als bij `func_8007D660` |
@@ -369,6 +373,11 @@ Alle verzoeken tot en met de structuurlane van 2026-11-26 zijn verwerkt. Nog ope
     - `unk801341E8_t.u8 unk_45`.
   - **`13CAC.h`:** `func_80024C40`.
   - **`D_800D2EA0`** (`u16 *`, gedefinieerd in 11D28.c) staat tijdelijk in `55710.h`. Verhuizen naar `11D28.h`.
+- **Na header-lane ronde 3 (2026-11-27):** alle verzoeken tot en met de modellen-lane zijn verwerkt. Nog open:
+  - **`UnkVec_8006C250` → PsyQ `VECTOR`.** Het bewijs uit retail is er; voor de omzetting moeten alle users
+    hernoemd worden, waaronder 24 plekken in 6824C.c.
+  - **`UnkUnit_80071C48.unk_120`:** nog geen C-gebruiker.
+  - **6824C `func_8007B000`:** is nu exact, maar staat nog geparkeerd voor de eigenaar van 6824C.
 - **Uit lane 858BC (2026-11-26):**
   - **`game_state.h`:** `unkList1_t.unk_0` wordt `u8`. Getest: maakt `func_80098B30` exact, en 48D0C blijft
     gelijk.
@@ -521,7 +530,9 @@ Open:
    - **Draft van `func_8005B5F8`:** roept `func_80057A7C` nog met drie argumenten aan, terwijl het prototype er
      één heeft. Controleer dat tegen retail.
 8. ~~Window-cursor als `s16[2]`~~: klaar. De draft van `func_80057FF0` compileert, maar heeft nog een registermuur.
-9. **`D_800D2554`** (tekstafstand) is vrijwel zeker een member van een aggregaat (`func_80061490`). Omzetten raakt
+9. ~~`D_800D2554` als aggregaat~~: gedaan (2026-11-27). Het is een struct van twee s16, en de users lezen `.unk_0`.
+   `D_800D2558` blijft los, omdat `func_800AE594` niet matcht als hij in dezelfde struct staat. Oorspronkelijke
+   tekst: **`D_800D2554`** (tekstafstand) is vrijwel zeker een member van een aggregaat (`func_80061490`). Omzetten raakt
    alle gebruikers en vraagt een besluit op main-niveau. `D_80019600`/`D_80019604` zijn waarschijnlijk elementen
    20 en 21 van een tabel van 22 pointers op 0x800195B0.
 10. **R30-patroon:** in `97C70`/`4F968` staan 7 onderbouwde `RULE-EXCEPTION: R30`, en in `858BC` nog 4 (2026-11-26). Retail houdt twee betekenissen
