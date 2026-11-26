@@ -107,11 +107,14 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
 - **maspsx-patch [2026-11-26]:** `docker/maspsx-indexed-gp.patch`. Een geïndexeerde toegang `sym($reg)` heeft al
   een basisregister en is dus nooit gp-relatief. Ongepatcht voegde maspsx bij zo'n toegang naar eigen `.sdata` een
   load-delay-nop toe die retail niet heeft (`func_80031338`). Na de patch matchen alle bestaande functies nog.
-- **Gat in de infrastructuur: `.sbss` in de dot-vorm [open, 2026-11-27].** De `.sbss`-subsegmenten van de units
-  zijn lege asm. Wordt een unit-`.sbss` naar de dot-vorm omgezet (geprobeerd met 6824C), dan komt hij aan het begin
-  van `.sbss` te staan in plaats van op zijn adres (0x800D2A80). Statics in `.sbss` kunnen daarom nog niet in C
-  (bijvoorbeeld `D_800D2A80..88` van `func_80078E6C`). Dit moet in de config of het linkerscript opgelost worden;
-  dat is werk voor de orchestrator.
+- **`.sbss`/`.bss` in C [opgelost, 2026-11-27]:** de bss is een NOLOAD-sectie (`ld_bss_is_noload: True`), dus
+  spimdisasm geeft elke asm-subsegment labels en zijn echte grootte (`.space`). `make split` pint het begin van
+  `.main_bss` op het einde van `.sdata`, omdat de lege `.bss` van de C-objecten met alignment 16 het anders
+  opschuift. Daarna kan een unit haar `.sbss`/`.bss` naar de dot-vorm omzetten.
+  - **Voorwaarde:** de unit definieert al haar statics in dat bereik, in retail-volgorde.
+  - **Controle:** een verkeerde grootte verschuift de adressen erna, en dat ziet de byte gate.
+  - **Linkerwaarschuwingen:** "alignment 1 of symbol ... smaller than 4" zijn onschuldig. Een tentatieve definitie
+    in C valt nu samen met het asm-label in plaats van met een absoluut adres.
 - **DMPSX [geverifieerd 2026-11-26]:** na `as` draait `build/tools/dmpsx` over elk C-object (de Makefile).
   - **Wat hij doet:** de GTE-placeholders uit `inline_c.h`/`inline_o.h` in `.text` worden de echte
     COP2-commando's.

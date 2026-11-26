@@ -29,9 +29,13 @@ MODULES := main
 
 all: $(foreach m,$(MODULES),build/$(m).exe)
 
+# The bss is a NOLOAD section (ld_bss_is_noload), so spimdisasm sizes every .sbss/.bss subsegment and a
+# C unit's own .sbss/.bss (the dot form) lands at its address. Its start is pinned to the end of .sdata:
+# the C objects' empty .bss sections are 16-aligned and would otherwise move it up (AGENTS.md).
 split:
 	rm -rf asm
-	$(foreach m,$(MODULES),splat split config/$(m).yaml &&) true
+	$(foreach m,$(MODULES),splat split config/$(m).yaml && \
+	  sed -i 's/^    \.$(m)_bss (NOLOAD) :/    .$(m)_bss $(m)_SDATA_END (NOLOAD) :/' build/$(m).ld &&) true
 
 define MODULE_RULES
 $(1)_S   := $$(shell find asm/$(1) -name '*.s' -not -path '*/nonmatchings/*' -not -path '*/matchings/*')

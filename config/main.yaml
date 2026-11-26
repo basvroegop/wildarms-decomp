@@ -25,6 +25,7 @@ options:
   undefined_syms_auto_path: build/main.undefined_syms_auto.txt
   subalign: 2
   ld_align_section_vram_end: False
+  ld_bss_is_noload: True
   string_encoding: ASCII
   data_string_encoding: ASCII
   rodata_string_guesser_level: 2
