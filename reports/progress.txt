@@ -1,6 +1,6 @@
 module main (extracted/WILDARMS.EXE)
-  matched under the rules    508 / 1648  functions ( 30.8%)     117288 / 586432   bytes ( 20.0%)
-  bytes matched              512 / 1648  functions ( 31.1%)     119536 / 586432   bytes ( 20.4%)
+  matched under the rules    594 / 1648  functions ( 36.0%)     129908 / 586432   bytes ( 22.2%)
+  bytes matched              598 / 1648  functions ( 36.3%)     132156 / 586432   bytes ( 22.5%)
  unit src/main/10770.c
   matched under the rules     16 / 19    functions ( 84.2%)       1820 / 5560     bytes ( 32.7%)
   bytes matched               16 / 19    functions ( 84.2%)       1820 / 5560     bytes ( 32.7%)
@@ -68,8 +68,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules      9 / 18    functions ( 50.0%)       3616 / 9540     bytes ( 37.9%)
   bytes matched                9 / 18    functions ( 50.0%)       3616 / 9540     bytes ( 37.9%)
  unit src/main/7762C.c
-  matched under the rules      8 / 106   functions (  7.5%)       2016 / 26980    bytes (  7.5%)
-  bytes matched                8 / 106   functions (  7.5%)       2016 / 26980    bytes (  7.5%)
+  matched under the rules     94 / 106   functions ( 88.7%)      14636 / 26980    bytes ( 54.2%)
+  bytes matched               94 / 106   functions ( 88.7%)      14636 / 26980    bytes ( 54.2%)
  unit src/main/7D52C.c
   matched under the rules     15 / 15    functions (100.0%)       6304 / 6304     bytes (100.0%)
   bytes matched               15 / 15    functions (100.0%)       6304 / 6304     bytes (100.0%)
@@ -616,4 +616,4 @@ module main (extracted/WILDARMS.EXE)
    SpuIsTransferCompleted       0x800C712C  0xA8 bytes
    _spu_setInTransfer           0x800C71D4  0x2C bytes
    _spu_getInTransfer           0x800C7200  0x18 bytes
-   SpuSetCommonAttr             0x800C7218  0x394 bytes
+   SpuSetCommonAttr             0x800C7218  0xB4E0C bytes
