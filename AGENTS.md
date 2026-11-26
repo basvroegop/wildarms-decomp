@@ -314,10 +314,12 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | `D_8012D790`: array of pointer | 13CAC indexeert hem als array van woorden; 55710/6491C laden hem en schrijven via hem als pointer | één declaratie kan niet beide |
 | Type van `D_800F7F28`, en het 3e argument van `func_8006751C` | 6491C-callers | onbekend |
 | `id` via een inline helper die `u8` teruggeeft | 858BC: `func_800989F0` (retail heeft een extra `andi 0xFF` vóór beide tests; alleen die helper is exact, en er is geen bewijs voor) | helper of andere bron |
+| Type van handlertabel `D_800CA690`/`D_800CA6C4` | 8CCB8: `func_8009DC80`, `func_8009EB60` (roepen de handlers aan met 2 argumenten, de dispatchers met 5 of 6) | tabeltype zonder prototype, of een cast |
+| Returntype van callback `UnkActFn_8008E25C` | 8CCB8: `func_800A32A4`, `A33B0`, `A3170` zijn niet-void in retail; 7762C geeft ze door als dit (void) type | void of int |
 | Returntype van `func_80070600` (5BA18) | 33EE8: `func_80049AC4`, `48604`, `48B7C`, `49A0C`, `49A68`, `49984` (alleen exact als `s32`, wat op een impliciete `int`-definitie wijst; getest: alle C-functies blijven dan exact) | impliciete `int` of niet |
 | Ariteit van `func_80071AAC` | 33EE8: `func_8004A964`; 6824C: `func_8007B400`, `func_8007B4A8`, `func_8007BA54`, `func_8007B8E4`, `func_8007C188` | 9 callers geven 1 argument mee, 62670 geeft er 2. Met een prototype van één parameter blijven 5BA18 en 62670 exact. |
 | `func_8006C6A0` als `int` gezien | 6824C: `func_80079E64`, `func_80079FF8`, `func_8007B744` | retail slaat het resultaat op zonder sign-extensie (zelfde patroon als `func_800AB91C`) |
-| Aanroep van `func_800AB91C` zonder prototype | 858BC: `func_800987B8` (alleen exact als `func_800AB91C`, in 97C70 gedefinieerd als `s16`, ongedeclareerd wordt aangeroepen; retail sign-extendt het resultaat niet) | een ontbrekend prototype in het origineel (R25-uitzondering), net als bij `func_8007D660` |
+| Aanroep van `func_800AB91C` zonder prototype | 8CCB8: `func_8009D99C`; 858BC: `func_800987B8` (alleen exact als `func_800AB91C`, in 97C70 gedefinieerd als `s16`, ongedeclareerd wordt aangeroepen; retail sign-extendt het resultaat niet) | een ontbrekend prototype in het origineel (R25-uitzondering), net als bij `func_8007D660` |
 | Ariteit van `func_8003B270` | 281D4: `func_8003B270` (de gematchte `func_8003B330` geeft 1 argument mee, de definitie en twee andere callers 3) | hetzelfde patroon als bij `func_8007D660` |
 | Leadblok 0x80011420 als parameterblok | 1EEF4: `func_8002FD50`, `func_8002FC1C` lezen en schrijven woorden op +0x10/+0x14/+0x24/+0x28/+0x30/+0x60/+0x68 | gedeeld met het programma dat `Exec` start? (hoort bij de eigenaarsvraag van het leadblok) |
 | `D_8011FB10` als woord of als twee halfwords | 1EEF4: `func_80031188`; 281D4: `func_8003C3A4` | één struct of een union |
@@ -327,7 +329,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Layout van het gat in `unkGame_t` | `unk_B0[0x34]` plus drie records van 0x30 bytes op `unk_E4` | +0xE4 is gekozen omdat drie records dan precies op `unk_174` eindigen; dat is het zachtste stuk van de layout |
 | Ariteit van `func_8007D660` | 33EE8: `func_80047B88`; 712B4: `8225C`, `833C8`, `83874`, `83C74`, `846F4`, `84A88`; 74684: `85EA8`, `86328`, `871B4`, `87520`, `876C4` | 712B4/74684 geven 7 argumenten mee, 62670/7EDCC 6, en de callee leest alleen arg 4 en 5. Waarschijnlijk ontbrak in het origineel een prototype (R25-uitzondering), maar dat is onbewezen. |
 | `CVECTOR`/`DVECTOR` als woord gebruikt (`*(u_long *)&`) | 7762C: `func_800887AC`, `func_800889E8` (een vergelijking met masker 0xFFFFFF); 13CAC: `func_8002A0EC` (kopie van een DVECTOR als `lw`/`sw`, terwijl een gewone toewijzing `lwl`/`lwr` geeft). Alle drie zijn exacte drafts, geparkeerd. | een cast-pun in het origineel (R4), of een union/macro |
-| Ongebruikte stackgebieden | 0x20 bytes: `func_80047E08` (33EE8), `func_8007790C` (6824C, een MATRIX); 16 bytes (een `UnkVec_8006C250`): `func_8007B744` (6824C); 0x68 bytes: `func_80024F48` (13CAC); 8 bytes: `func_80089688` (7762C), `func_8002F42C`; 0x14 bytes: `func_80089A50` (7762C); waarschijnlijk ook `func_8008C438` (7762C) (13CAC; de permuter sluit hem alleen met een `volatile`-pad, en dat is een fakematch); 0x440 bytes: `func_8008457C`, `func_80087484`; 0x40 bytes: `func_80083078`; 0x20 bytes (de grootte van een `VagAtr`): `func_80063C94` | wat er in het origineel stond |
+| Ongebruikte stackgebieden | 0x40 bytes: `func_800A2C5C` (8CCB8, ruimte voor een `UnkEffectEntry`); 0x20 bytes: `func_80047E08` (33EE8), `func_8007790C` (6824C, een MATRIX); 16 bytes (een `UnkVec_8006C250`): `func_8007B744` (6824C); 0x68 bytes: `func_80024F48` (13CAC); 8 bytes: `func_80089688` (7762C), `func_8002F42C`; 0x14 bytes: `func_80089A50` (7762C); waarschijnlijk ook `func_8008C438` (7762C) (13CAC; de permuter sluit hem alleen met een `volatile`-pad, en dat is een fakematch); 0x440 bytes: `func_8008457C`, `func_80087484`; 0x40 bytes: `func_80083078`; 0x20 bytes (de grootte van een `VagAtr`): `func_80063C94` | wat er in het origineel stond |
 | No-op-store (`lhu`/`sh` van dezelfde waarde) | 515FC: `func_80063B00` (`MATCH-PENDING`, R17-zelftoewijzing) | een macro, een volatile of een hardwareveld, of een andere bron |
 | Welke callee een waarde teruggeeft | 48D0C: `func_8005C130` | `func_8005C054`, `func_80045954` of `func_80057DEC` als impliciete `int` |
 | Recordgrootte bij `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C` | `D_800D2E12` (= `D_800D2E0C`+6, als byte gebruikt), `D_800D2DFA` | records van 6 bytes met losse +6-globals, of 8 bytes met een member op +6 |
@@ -374,6 +376,18 @@ Alle verzoeken tot en met de structuurlane van 2026-11-26 zijn verwerkt. Nog ope
     - `unk801341E8_t.u8 unk_45`.
   - **`13CAC.h`:** `func_80024C40`.
   - **`D_800D2EA0`** (`u16 *`, gedefinieerd in 11D28.c) staat tijdelijk in `55710.h`. Verhuizen naar `11D28.h`.
+- **Uit lane 8CCB8 (2026-11-27):**
+  - **Prototypes:**
+    - `6C9EC.h`: `func_80080F64`;
+    - `33EE8.h`: `func_80048FF8( UnkUnit_80071C48 * )`;
+    - `4F968.h`: `func_80051568`.
+  - **`game_tables.h`:** `UnkEntry_8001DA30.unk_3[7]` splitsen, zodat +4 `u8 unk_4` wordt. `D_8001CC84` verhuist naar
+    `game_tables.h` zodra een tweede unit hem in C leest.
+  - **Unitgrenzen (niet verlegd):**
+    - `func_800A6548`–`func_800A72C0` is een menu- en overlayblok, waarschijnlijk een eigen bestand;
+    - de grens `8B14C | 8CCB8` op 0x8009D8D8 is twijfelachtig, omdat de accessors aan beide kanten tweelingen
+      zijn.
+  - **Voor alle units:** een kleine literal zoals `""` komt onder `-G8` in `.sdata` terecht.
 - **Uit lane 33EE8 (2026-11-27):**
   - **`game_tables.h`, `UnkStruct_800139CC`:**
     - bytes 0–1 als u16-bitfield én als byte op +1;
