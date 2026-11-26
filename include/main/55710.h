@@ -6,20 +6,110 @@
 #include "common.h"
 #include "main/btl_local.h"
 
+// one of the eight time bars of the debug meter
+typedef struct {
+    s16 unk_0;                  /* first row */
+    s16 unk_2;                  /* last row */
+    s16 unk_4[3];               /* colour */
+} UnkBar_80066330;
+
+// the entry of D_800C8BCC per D_800D2EC4 (func_80067B5C, func_80067CB4)
+typedef struct {
+    u8  unk_0;
+    u8  unk_1;
+    u8  unk_2;
+    u8  unk_3;                  /* width of the image func_80067CB4 loads, 0 none */
+} UnkBg_800C8BCC;
+
+typedef struct {
+    s16 unk_0;                  /* compared with D_800D2EAA, -1 ends */
+    s16 unk_2;                  /* flag */
+} UnkPair_800689A4;
+
+// copied whole by func_80069CE0 and func_800A5EAC (8CCB8)
+typedef struct {
+    s16 unk_0;                  /* VRAM x? */
+    s16 unk_2;                  /* VRAM y? */
+    s16 unk_4;
+    s16 unk_6;
+    s16 unk_8;
+    s16 unk_A;
+} UnkArea_80069CE0;
+
+// .data
+extern UnkBar_80066330  D_800C8B2C[8];
+extern VECTOR           D_800C8B7C;
+extern MATRIX           D_800C8B8C;
+extern MATRIX           D_800C8BAC;
+extern UnkBg_800C8BCC   D_800C8BCC[67];
+extern UnkPair_800689A4 D_800C8CD8[23];
+extern char             *D_800C8D34[13];
+extern char             *D_800C8D68[21];
+extern UnkArea_80069CE0 D_800C8DBC;
+extern UnkArea_80069CE0 D_800C8DC8;
+extern UnkArea_80069CE0 D_800C8DD4;
+extern UnkArea_80069CE0 D_800C8DE0;
+extern UnkArea_80069CE0 D_800C8DEC;
+extern UnkArea_80069CE0 D_800C8DF8;
+
+// .sdata
+extern s32      D_800D2744;         // func_80066800
+extern CVECTOR  D_800D2748;         // locals of func_800678EC
+extern CVECTOR  D_800D274C;
+extern CVECTOR  D_800D2750;
+extern u8       D_800D2754[8];
+extern char     D_800D275C[];       // "@@@" of func_80067F00
+
+// the file tables of func_8006760C
+extern u_long   **D_800D2760;
+extern u_long   **D_800D2764;
+extern u_long   **D_800D2768;
+extern u_long   **D_800D276C;
+extern u_long   **D_800D2770;
+extern u_long   **D_800D2774;
+
 extern s16 D_800D3034;              // frame counter waited on by the 7D52C handlers
+extern s32 D_800D2A28;              // .sbss: the id func_80067CB4 gets from func_8002F6E8, -1 none
+extern s32 D_800D2A2C;              // .sbss: the state of func_8006933C's read
+
+// read only by this unit's C so far (owners open)
+extern u16      *D_800D2EA0;        // .sbss common, set by 11D28 (which defines it): the file ids
+extern s16      D_800D2EC4;         // .sbss common: indexes D_800C8BCC (5BA18, 6491C, 6824C too)
+extern s16      D_800D2FA8[2];      // .sbss common: frames D_800D2FD0[i] is held (func_800664B4)
+extern s16      D_800D2FD0[2];      // .sbss common: peak levels (func_800664B4)
+extern POLY_FT4 D_800E6548[256][2]; // .bss common: set up by func_80068E18
+extern POLY_F4  D_80132458[2][8];   // .bss common: the debug meter's bars, per buffer
+extern u8       D_80114D08[2][0x50]; // .bss common: the debug meter's text primitives, per buffer
 
 //
 // 55710.c
 //
 void func_80066330( void );
+void func_800664B4( s32 value, s32 i, s32 div );
+void func_8006656C( u_long *ot, s32 buf );
+void func_800667CC( void );
+u_long *func_8006760C( s32 kind, s32 id );          // the loaded file id of kind 1..6
 void func_80067698( void );
+void func_80067CB4( void );
+void func_80067D30( void );
+void func_800680DC( UnkCtx_80071C48 *ctx );
+void func_80068108( void );
 void func_800689A4( UnkCtx_80071C48 *ctx, s32 arg1 );
 void func_80068BF4( UnkCtx_80071C48 *ctx );
-void func_80068108( void );
-u_long *func_8006760C( s32 kind, s32 id );          // the loaded file id of kind 1..6
+void func_80068E18( void );
+void func_800692DC( void );
+s32  func_8006933C( s32 mode, s32 i, s32 offset, u_long *buf, s32 size );
 void func_80069604( s32 arg0, s32 arg1 );
 void *func_8006BE7C( u_long *ot, void *prim );    // returns the next free primitive
 s32  func_8006C054( s32 range, s32 chance );         // 1 when rand() % range < chance
+s32  func_8006C0D8( s32 *weights, s32 n, s32 total );
+s32  func_8006C180( s32 value, s32 percent, s32 dir );
 s32  func_8006C250( UnkMove_8006C250 *move );
+s32  func_8006C37C( UnkMove_8006C250 *move );
+void func_8006C4BC( UnkMove_8006C250 *move );
+void func_8006C4FC( s16 *a, s16 *b );
+s32  func_8006C510( s32 flags, s32 n );
+void func_8006C54C( UnkMove_8006C250 *move, s32 scale );
+void func_8006C58C( UnkMove_8006C250 *move, s32 scale );
 
 #endif /* MAIN_55710_H */

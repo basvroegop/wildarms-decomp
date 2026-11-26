@@ -390,7 +390,7 @@ segments:
       - [0xB7D18, .data, 48D0C]
       - [0xB7EC8, .data, 4F968]
       - [0xB7EF4, .data, 515FC]
-      - [0xB7F0C, data, 55710]
+      - [0xB7F0C, .data, 55710]
       - [0xB81E4, data, 5BA18]
       - [0xB83A4, data, 62670]
       - [0xB83B0, data, 6491C]
@@ -446,7 +446,10 @@ segments:
       # SUBALIGN(2) link cannot reproduce for a C object: the 2 bytes are linker fill.
       - [0xC1B16, pad, 515FC_sdata_pad]
       - [0xC1B18, .sdata, 53710]
-      - [0xC1B20, sdata, 55710]
+      - [0xC1B20, .sdata, 55710]
+      # 55710's .sdata ends on "BGD00" (0x112 bytes); retail starts 5BA18's .sdata 4-aligned, which
+      # the SUBALIGN(2) link cannot reproduce for a C object: the 2 bytes are linker fill.
+      - [0xC1C32, pad, 55710_sdata_pad]
       - [0xC1C34, sdata, 5BA18]
       - [0xC1C48, sdata, 6C9EC]
       - [0xC1C58, .sdata, 712B4]

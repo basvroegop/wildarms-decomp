@@ -1,19 +1,238 @@
 // 55710.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
 
 #include "common.h"
+#include <libapi.h>
+#include <rand.h>
 #include "main/main.h"
 
+// .sbss
+s32 D_800D2A28;
+s32 D_800D2A2C;
+
+// .sbss commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2)
+UnkEffect_800877E8 *D_800D2CDC;
+s16 D_800D2E68;
+s16 D_800D2EC4;
+s16 D_800D2FA8[2];
+s16 D_800D2FD0[2];
+
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80066330);
+#ifdef NON_MATCHING
+/*
+================
+func_80066330
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_800664B4);
+Sets up the bars of the debug meter (two buffers of D_80132458) from D_800C8B2C, and starts
+root counter 1. NON_MATCHING: register/schedule; retail keeps the colour's base address in $fp
+and the two loop counters on the stack
+================
+*/
+void func_80066330( void )
+{
+    POLY_F4 *bar;
+    s32 i;
+    s32 j;
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006656C);
+    for ( i = 0; i < 2; i++ ) {
+        bar = D_80132458[i];
+        for ( j = 0; j < 8; j++, bar++ ) {
+            SetPolyF4( bar );
+            SetSemiTrans( bar, 0 );
+            SetShadeTex( bar, 1 );
+            bar->r0 = D_800C8B2C[j].unk_4[0];
+            bar->g0 = D_800C8B2C[j].unk_4[1];
+            bar->b0 = D_800C8B2C[j].unk_4[2];
+            bar->x0 = 24;
+            bar->y0 = D_800C8B2C[j].unk_0;
+            bar->x1 = 24;
+            bar->y1 = D_800C8B2C[j].unk_0;
+            bar->x2 = 24;
+            bar->y2 = D_800C8B2C[j].unk_2;
+            bar->x3 = 24;
+            bar->y3 = D_800C8B2C[j].unk_2;
+        }
+    }
+    SetRCnt( RCntCNT1, 0xFFFF, RCntMdNOINTR );
+    StartRCnt( RCntCNT1 );
+}
+#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_800667CC);
+/*
+================
+func_800664B4
+
+Keeps the peak of (value + 24) / div in D_800D2FD0[i] for 60 calls (D_800D2FA8[i] counts down)
+================
+*/
+void func_800664B4( s32 value, s32 i, s32 div )
+{
+    s32 level;
+
+    level = ( value + 24 ) / div;
+    if ( D_800D2FD0[i] < level || D_800D2FA8[i] == 0 ) {
+        D_800D2FD0[i] = level;
+        D_800D2FA8[i] = 60;
+    } else if ( --D_800D2FA8[i] > 60 ) {
+        D_800D2FA8[i] = 60;
+    }
+}
+
+/*
+================
+func_8006656C
+
+Draws the debug meter into buffer buf: the horizontal-sync counts of D_801322B8 as bars (the
+first two with a held peak), the frame step D_800D300C as a number
+================
+*/
+void func_8006656C( u_long *ot, s32 buf )
+{
+    POLY_F4 *bar;
+    RECT rect;
+    DR_AREA *area;
+    u32 div;
+
+    if ( D_800D2C4E & 0x4 ) {
+        div = 1;
+        if ( D_800D3024 != 0 ) {
+            div = D_800D3024;
+        }
+
+        bar = &D_80132458[buf][0];
+        bar->x1 = bar->x3 = ( D_801322B8.unk_18 + 24 ) / div;
+        AddPrim( ot, bar++ );
+        func_800664B4( D_801322B8.unk_18, 0, div );
+        bar->x0 = bar->x2 = D_800D2FD0[0] - 1;
+        bar->x1 = bar->x3 = D_800D2FD0[0];
+        AddPrim( ot, bar );
+
+        bar = &D_80132458[buf][2];
+        bar->x1 = bar->x3 = ( D_801322B8.unk_20 + 24 ) / div;
+        AddPrim( ot, bar++ );
+        func_800664B4( D_801322B8.unk_20, 1, div );
+        bar->x0 = bar->x2 = D_800D2FD0[1] - 1;
+        bar->x1 = bar->x3 = D_800D2FD0[1];
+        AddPrim( ot, bar );
+
+        bar = &D_80132458[buf][6];
+        bar->x1 = bar->x3 = ( D_801322B8.unk_10 + 24 ) / div;
+        AddPrim( ot, bar );
+
+        area = func_800647A0( 8, 220, ot, D_80114D08[buf], "%d", D_800D300C );
+        rect.x = 0;
+        rect.y = buf * D_80134268.unk_E;
+        rect.w = D_80134268.unk_C;
+        rect.h = D_80134268.unk_E;
+        SetDrawArea( area, &rect );
+        AddPrim( ot, area );
+    }
+}
+
+// .sdata (after func_8006656C, whose literal "%d" comes first) and .data
+s32 D_800D2744 = 0;
+// copied whole into the context by func_800678EC (still asm; named objects or the initializers
+// of its locals, open): a colour and a GPU code, in the order of the CVECTOR fields
+CVECTOR D_800D2748 = { 0xFF, 0xFF, 0xFF, 0x00 };
+CVECTOR D_800D274C = { 0xFF, 0xFF, 0xFF, 0x34 };
+CVECTOR D_800D2750 = { 0xFF, 0xFF, 0xFF, 0x30 };
+u8 D_800D2754[8] = { 0 };
+// copied into the context by func_80067F00 (still asm; a named object or the initializer of a
+// local array, open)
+char D_800D275C[] = "@@@";
+// the file tables of the six kinds of func_8006760C, at fixed addresses
+u_long **D_800D2760 = (u_long **)0x80183000;
+u_long **D_800D2764 = (u_long **)0x801A3000;
+u_long **D_800D2768 = (u_long **)0x801D0000;
+u_long **D_800D276C = (u_long **)0x801D0800;
+u_long **D_800D2770 = (u_long **)0x8017C000;
+u_long **D_800D2774 = (u_long **)0x801A5000;
+
+// the eight time bars of the debug meter (func_80066330 sets them up, func_8006656C draws them)
+UnkBar_80066330 D_800C8B2C[8] = {
+    { 0xE0, 0xE1, 0x00, 0xFF, 0x00 },
+    { 0xDF, 0xE3, 0x00, 0xFF, 0x00 },
+    { 0xE1, 0xE2, 0xFF, 0x00, 0x00 },
+    { 0xDF, 0xE3, 0xFF, 0x00, 0x00 },
+    { 0xE1, 0xE2, 0xC0, 0xC0, 0xC0 },
+    { 0xDF, 0xE3, 0xC0, 0xC0, 0xC0 },
+    { 0xE0, 0xE2, 0x00, 0x00, 0xFF },
+    { 0x00, 0x00, 0x00, 0x00, 0xFF },
+};
+// copied whole into the context by func_800678EC and func_80067F00
+VECTOR D_800C8B7C = { 0, 0, 0, 0 };
+MATRIX D_800C8B8C = { { { 0x1000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } }, { 0, 0, 0 } };
+MATRIX D_800C8BAC = { { { 0, 0, 0x800 }, { 0, 0, 0x800 }, { 0, 0, 0x800 } }, { 0, 0, 0 } };
+// per D_800D2EC4 (the battle field?): a colour, and the width of the image func_80067CB4 loads
+UnkBg_800C8BCC D_800C8BCC[67] = {
+    { 0x70, 0x68, 0x30, 0x00 }, { 0x80, 0x80, 0x38, 0x00 }, { 0xC0, 0x98, 0x50, 0x00 },
+    { 0xC0, 0xC0, 0xD0, 0x00 }, { 0x90, 0x60, 0x40, 0x00 }, { 0x20, 0x28, 0x08, 0x00 },
+    { 0x00, 0x00, 0x00, 0x00 }, { 0x20, 0x20, 0x48, 0x00 }, { 0x08, 0x00, 0x00, 0x00 },
+    { 0x00, 0x00, 0x00, 0x00 }, { 0xB0, 0xC0, 0xF8, 0x00 }, { 0xB0, 0xC0, 0xF8, 0x00 },
+    { 0x08, 0x08, 0x00, 0x00 }, { 0x08, 0x08, 0x00, 0x00 }, { 0x08, 0x00, 0x00, 0x00 },
+    { 0x08, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x10 }, { 0x00, 0x00, 0x00, 0x00 },
+    { 0x00, 0x00, 0x00, 0x10 }, { 0x00, 0x08, 0x10, 0x00 }, { 0x00, 0x08, 0x08, 0x00 },
+    { 0x08, 0x00, 0x00, 0x00 }, { 0x08, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x18, 0x00 },
+    { 0x0A, 0x28, 0x6E, 0x00 }, { 0x08, 0x08, 0x00, 0x00 }, { 0x08, 0x08, 0x00, 0x00 },
+    { 0x00, 0x08, 0x00, 0x00 }, { 0xB0, 0xB0, 0xB0, 0x00 }, { 0x00, 0x08, 0x08, 0x00 },
+    { 0x08, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x08, 0x00 },
+    { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 },
+    { 0x00, 0x00, 0x00, 0x00 }, { 0x32, 0x0A, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 },
+    { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 },
+    { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x18, 0x10, 0x00 }, { 0x00, 0x00, 0x00, 0x00 },
+    { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 },
+    { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 },
+    { 0x00, 0x0A, 0x55, 0x00 }, { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 },
+    { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 },
+    { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 },
+    { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 },
+    { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 },
+    { 0x00, 0x00, 0x00, 0x00 },
+};
+// values of D_800D2EAA and a flag, -1 ends (func_800689A4)
+UnkPair_800689A4 D_800C8CD8[23] = {
+    { 0x43, 0 }, { 0xD1, 0 }, { 0xD5, 0 }, { 0xE7, 0 }, { 0xE8, 0 }, { 0xE9, 0 },
+    { 0xEA, 0 }, { 0xEB, 0 }, { 0xEC, 0 }, { 0xED, 0 }, { 0xEE, 0 }, { 0xF2, 0 },
+    { 0xF6, 0 }, { 0xF7, 1 }, { 0xF8, 0 }, { 0xF9, 0 }, { 0xFA, 0 }, { 0xFB, 0 },
+    { 0x37, 1 }, { 0xD6, 1 }, { 0xD7, 1 }, { 0xDE, 1 }, { -1, 0 },
+};
+// file names by index (func_80069604)
+char *D_800C8D34[13] = {
+    "B07", "B14", "B08", "B13", "B03", "B06", "B02", "B04", "B05", "B11", "B09", "B10", "B12"
+};
+char *D_800C8D68[21] = {
+    "BGD00", "BGD01", "BGD02", "BGD03", "BGD04", "BGD05", "BGD06",
+    "BGD07", "BGD08", "BGD09", "BGD10", "BGD11", "BGD12", "BGD13",
+    "BGD14", "BGD15", "BGD16", "BGD17", "BGD18", "BGD19", "BGD20"
+};
+// copied whole by func_80069CE0 (D_800C8DEC by 8CCB8 too)
+UnkArea_80069CE0 D_800C8DBC = { 0x1C0, 0x100, 0x0, 0x1ED, 0x2A, 0x2B };
+UnkArea_80069CE0 D_800C8DC8 = { 0x240, 0x100, 0x0, 0x1EF, 0x2E, 0x2F };
+UnkArea_80069CE0 D_800C8DD4 = { 0x2C0, 0x0, 0x0, 0x1E6, 0x36, 0x37 };
+UnkArea_80069CE0 D_800C8DE0 = { 0x340, 0x0, 0x0, 0x1E8, 0x2E, 0x3A };
+UnkArea_80069CE0 D_800C8DEC = { 0x140, 0x0, 0x0, 0x1E0, 0x1, 0x2 };
+UnkArea_80069CE0 D_800C8DF8 = { 0x140, 0x100, 0x0, 0x1EB, 0x0, 0x2 };
+
+/*
+================
+func_800667CC
+================
+*/
+void func_800667CC( void )
+{
+    EnterCriticalSection();
+    ResetRCnt( RCntCNT1 );
+    ExitCriticalSection();
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80066800);
 
-void func_80066BB4(void) {
+/*
+================
+func_80066BB4
+================
+*/
+void func_80066BB4( void )
+{
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80066BBC);
@@ -32,7 +251,32 @@ INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067438);
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006751C);
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006760C);
+/*
+================
+func_8006760C
+
+The loaded file id of kind 1..6
+================
+*/
+u_long *func_8006760C( s32 kind, s32 id )
+{
+    switch ( kind ) {
+    case 1:
+        return D_800D2760[id];
+    case 2:
+        return D_800D2764[id];
+    case 3:
+        return D_800D2768[id];
+    case 4:
+        return D_800D276C[id];
+    case 5:
+        return D_800D2770[id];
+    case 6:
+        return D_800D2774[id];
+    }
+    // R36: no return for another kind; falls off the end as retail does, which leaves the range
+    // test's 0 in $v0
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067698);
 
@@ -46,9 +290,35 @@ INCLUDE_ASM("asm/main/nonmatchings/55710", func_800678EC);
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067B5C);
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067CB4);
+/*
+================
+func_80067CB4
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067D30);
+Loads the image of D_800D2EC4 (file 0x29 of kind 1) when it has one
+================
+*/
+void func_80067CB4( void )
+{
+    if ( D_800C8BCC[D_800D2EC4].unk_3 != 0 ) {
+        D_800D2A28 = func_8002F6E8( (u8 *)func_8006760C( 1, 0x29 ), 0, 0x1ED,
+                                    D_800C8BCC[D_800D2EC4].unk_3, 1 );
+    } else {
+        D_800D2A28 = -1;
+    }
+}
+
+/*
+================
+func_80067D30
+================
+*/
+void func_80067D30( void )
+{
+    if ( D_800D2A28 >= 0 ) {
+        func_8002F844( D_800D2A28 );
+    }
+    func_8002EFC0();
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067D60);
 
@@ -56,13 +326,56 @@ INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067E44);
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067F00);
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_800680DC);
+/*
+================
+func_800680DC
+================
+*/
+void func_800680DC( UnkCtx_80071C48 *ctx )
+{
+    s32 i;
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80068108);
+    for ( i = 0; i < 32; i++ ) {
+        ctx->unk_711C[i].unk_0 = 0;
+    }
+}
+
+/*
+================
+func_80068108
+
+Rebuilds the party list D_80134BD8 from unk_420: the characters there that are in the party, in
+the order of unk_420, then -1
+================
+*/
+void func_80068108( void )
+{
+    s32 n;
+    s32 i;
+    s32 j;
+
+    n = 0;
+    for ( i = 0; i < 3; i++ ) {
+        for ( j = 0; j < D_800D2E68; j++ ) {
+            if ( D_80133DD8.unk_420[i] == D_80133DD8.unk_8.unk_0[j] ) {
+                D_80134BD8.unk_0[n++] = D_80133DD8.unk_420[i];
+            }
+        }
+    }
+    for ( ; n < 3; n++ ) {
+        D_80134BD8.unk_0[n] = -1;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_800681C8);
 
-void func_80068394(void) {
+/*
+================
+func_80068394
+================
+*/
+void func_80068394( void )
+{
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006839C);
@@ -79,7 +392,22 @@ INCLUDE_ASM("asm/main/nonmatchings/55710", func_80068C64);
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80068D1C);
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80068E18);
+/*
+================
+func_80068E18
+================
+*/
+void func_80068E18( void )
+{
+    s32 i;
+    s32 j;
+
+    for ( i = 0; i < 256; i++ ) {
+        for ( j = 0; j < 2; j++ ) {
+            SetPolyFT4( &D_800E6548[i][j] );
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80068E98);
 
@@ -87,9 +415,115 @@ INCLUDE_ASM("asm/main/nonmatchings/55710", func_80068F20);
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80069128);
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_800692DC);
+/*
+================
+func_800692DC
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006933C);
+Lists the effect records in use in D_8012D7C0, -1 after the last
+================
+*/
+void func_800692DC( void )
+{
+    UnkEffect_800877E8 *effect;
+    s32 n;
+    s32 i;
+
+    for ( i = 0; i < 32; i++ ) {
+        D_8012D7C0[i] = -1;
+    }
+    effect = D_800D2CDC;
+    n = 0;
+    for ( i = 0; i < 32; i++, effect++ ) {
+        if ( effect->unk_0 != 0 ) {
+            D_8012D7C0[n++] = i;
+        }
+    }
+}
+
+/*
+================
+func_8006933C
+
+Steps the read of file id[i] (D_800D2EA0) into buf: mode 0 polls, mode 1 advances the state
+D_800D2A2C. Returns 1 once the file is in (state 99)
+================
+*/
+s32 func_8006933C( s32 mode, s32 i, s32 offset, u_long *buf, s32 size )
+{
+    s32 done;
+    s32 ret;
+
+    done = 0;
+    switch ( mode ) {
+    case 0:
+        switch ( D_800D2A2C ) {
+        case 1:
+            if ( func_800233B0( 0 ) < 0 ) {
+                D_800D2A2C = 5;
+            } else {
+                D_800D2A2C = 3;
+            }
+            break;
+        case 2:
+            D_800D2A2C = 4;
+            break;
+        }
+        break;
+    case 1:
+        switch ( D_800D2A2C ) {
+        case 0:
+            D_800D2A2C = 1;
+            func_800234C0( &D_800D2EA0[i], offset );
+            break;
+        case 1:
+            ret = func_80023314();
+            if ( ret < 0 ) {
+                D_800D2A2C--;
+            } else if ( ret == 0 ) {
+                func_8002356C( &D_800D2EA0[i], buf, size );
+                D_800D2A2C++;
+            }
+            break;
+        case 2:
+            ret = func_8002338C();
+            if ( ret < 0 ) {
+                D_800D2A2C = 0;
+            } else if ( ret == 0 ) {
+                D_800D2A2C = 99;
+            }
+            break;
+        case 3:
+            func_8002356C( &D_800D2EA0[i], buf, size );
+            D_800D2A2C++;
+            // fall through
+        case 4:
+            if ( func_800233B0( 1 ) < 0 ) {
+                do {
+                    do {
+                        func_800234C0( &D_800D2EA0[i], offset );
+                    } while ( func_800233B0( 0 ) < 0 );
+                    func_8002356C( &D_800D2EA0[i], buf, size );
+                } while ( func_800233B0( 1 ) < 0 );
+            } else {
+                D_800D2A2C = 99;
+            }
+            break;
+        case 5:
+            do {
+                do {
+                    func_800234C0( &D_800D2EA0[i], offset );
+                } while ( func_800233B0( 0 ) < 0 );
+                func_8002356C( &D_800D2EA0[i], buf, size );
+            } while ( func_800233B0( 1 ) < 0 );
+            break;
+        case 99:
+            done = 1;
+            break;
+        }
+        break;
+    }
+    return done;
+}
 
 INCLUDE_RODATA("asm/main/nonmatchings/55710", D_8001E50C);
 
@@ -121,25 +555,246 @@ INCLUDE_RODATA("asm/main/nonmatchings/55710", D_8001E538);
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006BE7C);
 
-void func_8006C04C(void) {
+/*
+================
+func_8006C04C
+================
+*/
+void func_8006C04C( void )
+{
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006C054);
+/*
+================
+func_8006C054
+================
+*/
+s32 func_8006C054( s32 range, s32 chance )
+{
+    if ( range < chance ) {
+        return 1;
+    }
+    if ( chance > 0 ) {
+        return rand() % range < chance;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006C0D8);
+/*
+================
+func_8006C0D8
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006C180);
+Picks an index by weight: weights[0..n-1] add up to total
+================
+*/
+s32 func_8006C0D8( s32 *weights, s32 n, s32 total )
+{
+    s32 sum;
+    s32 r;
+    s32 i;
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006C250);
+    r = rand() % total;
+    sum = 0;
+    for ( i = 0; i < n; i++ ) {
+        sum += weights[i];
+        if ( r < sum ) {
+            return i;
+        }
+    }
+    return n - 1;
+}
+
+/*
+================
+func_8006C180
+
+value moved by a random amount below percent % of it: down if dir < 0, up if dir > 0, either
+way at random if dir is 0
+================
+*/
+s32 func_8006C180( s32 value, s32 percent, s32 dir )
+{
+    s32 range;
+    s32 r;
+
+    range = value * percent / 100;
+    if ( range == 0 ) {
+        return value;
+    }
+    r = rand() % range;
+    if ( dir == 0 ) {
+        dir = -1;
+        if ( rand() & 1 ) {
+            dir = 1;
+        }
+    }
+    if ( dir < 0 ) {
+        return value - r;
+    } else if ( dir > 0 ) {
+        return value + r;
+    }
+    // R36: no return for dir 0, which cannot happen here (it was set above); retail leaves
+    // value - r in $v0, as this does
+}
+
+/*
+================
+func_8006C250
+
+Steps a linear move from unk_1C towards unk_C into unk_2C; returns the frames that were left
+================
+*/
+s32 func_8006C250( UnkMove_8006C250 *move )
+{
+    s32 left;
+
+    if ( move->unk_4 < 0 ) {
+        move->unk_4 = 0;
+    }
+    move->unk_2C.unk_0 = move->unk_1C.unk_0
+                         + ( move->unk_C.unk_0 - move->unk_1C.unk_0 ) * move->unk_4 / move->unk_0;
+    move->unk_2C.unk_4 = move->unk_1C.unk_4
+                         + ( move->unk_C.unk_4 - move->unk_1C.unk_4 ) * move->unk_4 / move->unk_0;
+    move->unk_2C.unk_8 = move->unk_1C.unk_8
+                         + ( move->unk_C.unk_8 - move->unk_1C.unk_8 ) * move->unk_4 / move->unk_0;
+    left = move->unk_4;
+    if ( left > 0 ) {
+        move->unk_4 = left - 1;
+    }
+    return left;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006C37C);
+#ifdef NON_MATCHING
+/*
+================
+func_8006C37C
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006C4BC);
+Eases a move from unk_1C towards unk_C into unk_2C: the distance shrinks by unk_8 / 256 for every
+elapsed frame; returns the frames that were left. NON_MATCHING: the loop counters (retail
+decrements, then compares with -1, and keeps a 0x18-byte frame)
+================
+*/
+s32 func_8006C37C( UnkMove_8006C250 *move )
+{
+    s32 dx;
+    s32 dy;
+    s32 dz;
+    s32 n;
+    s32 i;
+    s32 left;
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006C4FC);
+    if ( move->unk_4 < 0 ) {
+        move->unk_4 = 0;
+    }
+    dx = move->unk_C.unk_0 - move->unk_1C.unk_0;
+    dy = move->unk_C.unk_4 - move->unk_1C.unk_4;
+    dz = move->unk_C.unk_8 - move->unk_1C.unk_8;
+    n = move->unk_0 - move->unk_4;
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006C510);
+    i = n;
+    while ( i-- ) {
+        if ( dx == 0 ) {
+            break;
+        }
+        dx = dx * move->unk_8 / 256;
+    }
+    i = n;
+    while ( i-- ) {
+        if ( dy == 0 ) {
+            break;
+        }
+        dy = dy * move->unk_8 / 256;
+    }
+    i = n;
+    while ( i-- ) {
+        if ( dz == 0 ) {
+            break;
+        }
+        dz = dz * move->unk_8 / 256;
+    }
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006C54C);
+    move->unk_2C.unk_0 = move->unk_1C.unk_0 + dx;
+    move->unk_2C.unk_4 = move->unk_1C.unk_4 + dy;
+    move->unk_2C.unk_8 = move->unk_1C.unk_8 + dz;
+    left = move->unk_4;
+    if ( left > 0 ) {
+        move->unk_4 = left - 1;
+    }
+    return left;
+}
+#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006C58C);
+/*
+================
+func_8006C4BC
+================
+*/
+void func_8006C4BC( UnkMove_8006C250 *move )
+{
+    if ( move->unk_8 == 0 ) {
+        func_8006C250( move );
+    } else {
+        func_8006C37C( move );
+    }
+}
+
+/*
+================
+func_8006C4FC
+================
+*/
+void func_8006C4FC( s16 *a, s16 *b )
+{
+    s16 t;
+
+    t = *a;
+    *a = *b;
+    *b = t;
+}
+
+/*
+================
+func_8006C510
+
+The index of the lowest set bit of the low n bits of flags, -1 if none
+================
+*/
+s32 func_8006C510( s32 flags, s32 n )
+{
+    s32 i;
+    s32 bit;
+
+    bit = 1;
+    for ( i = 0; i < n; i++ ) {
+        if ( flags & bit ) {
+            return i;
+        }
+        bit <<= 1;
+    }
+    return -1;
+}
+
+/*
+================
+func_8006C54C
+================
+*/
+void func_8006C54C( UnkMove_8006C250 *move, s32 scale )
+{
+    move->unk_2C.unk_0 *= scale;
+    move->unk_2C.unk_4 *= scale;
+    move->unk_2C.unk_8 *= scale;
+}
+
+/*
+================
+func_8006C58C
+================
+*/
+void func_8006C58C( UnkMove_8006C250 *move, s32 scale )
+{
+    move->unk_2C.unk_0 /= scale;
+    move->unk_2C.unk_4 /= scale;
+    move->unk_2C.unk_8 /= scale;
+}

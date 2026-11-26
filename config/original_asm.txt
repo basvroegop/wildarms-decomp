@@ -755,3 +755,14 @@ _spu_setInTransfer
 _spu_getInTransfer
 # LIBSPU.LIB S_SCA.OBJ
 SpuSetCommonAttr
+
+# ===== Game code written in assembly (55710; lane 55710, 2026-11-26) =====
+# Evidence: trapping add/addi/sub, which GCC 2.7.2 never emits here (it uses addu/addiu/subu),
+# and $t7-$t9 used with no stack frame.
+func_80066DC8
+func_80066EC8
+func_80067074
+func_80067158
+func_80067354
+func_80067438
+func_8006751C
