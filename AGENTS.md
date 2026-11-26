@@ -289,7 +289,8 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Welke callee een waarde teruggeeft | 48D0C: `func_8005C130` | `func_8005C054`, `func_80045954` of `func_80057DEC` als impliciete `int` |
 | Recordgrootte bij `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C` | `D_800D2E12` (= `D_800D2E0C`+6, als byte gebruikt), `D_800D2DFA` | records van 6 bytes met losse +6-globals, of 8 bytes met een member op +6 |
 | `volatile` op `D_800D3024` | 11D28: `func_8002298C` | alleen de storevolgorde wijst op volatile; geen andere aanwijzing |
-| Eigen declaratie van `SetMouse`/`MouseRead` | 10770: `func_800213D8`, 966F8: `func_800A7FF0` | `MOUSE.OBJ` komt uit de 3.0-set en heeft geen SDK-header; zelf declareren vraagt een R6-uitzondering |
+| Eigen declaratie van muisfuncties (`SetMouse`, `MouseRead`, `InitMouse`, `SenseMouse`, `RangeMouse`) | 10770: `func_800213D8`, 966F8: `func_800A7FF0`, 13CAC: `func_80025504`, `func_800255C0` | `MOUSE.OBJ` komt uit de 3.0-set en heeft geen SDK-header; zelf declareren vraagt een R6-uitzondering |
+| Eigenaar van het leadblok 0x80011420–0x80011498 | 13CAC: `func_8002FAA8` schrijft er tijdens het draaien in (dus minstens deels data, geen rodata) | welke unit het bezit, en of het data is |
 | Namen uit alleen de linkvolgorde | libsnd `_SsSetNrpnVabAttr15/17/18/19` | namen houden of terug naar placeholders |
 
 ### Verzoeken voor subsysteemheaders (verwerkt door een header-lane)
@@ -297,6 +298,25 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 Alle verzoeken tot 2026-11-26 zijn verwerkt. Nog open:
 - **`UnkUnit_80071C48`:** velden op `unk_104`, `unk_120`, `unk_10B/10C` en `unk_1D4`. Ze worden pas toegevoegd zodra
   gematchte code hun type laat zien.
+- **Uit lane 13CAC (2026-11-26):**
+  - **`game_state.h`:**
+    - `unk8012D134_t` krijgt velden: s16 op 0/2/4/6; u16 op 8/A/C/14; u8 op 16–18 (maakt 13CAC `26A40`,
+      `26B9C`, `26CBC` en `26EF0` vrij);
+    - `D_8012D108.unk_34` wordt `u16 *`;
+    - `unk8012D130_t` krijgt `u8 unk_1`;
+    - `unk801341E8_t` krijgt `unk_24` (een pointer naar een struct met `unk_1C`/`unk_24`/`unk_28`), `unk_4E` en
+      `unk_50`;
+    - `unk8012D140_t` gaat voorbij +0x124 door (vier RECT-achtige entries);
+    - `D_8012D108.unk_38` wordt bytegewijs gelezen;
+    - `D_80120240.unk_1C..22` wordt als 32-bit woord getest (een union of een paartype).
+  - **`btl_local.h`:** `UnkObj_8008E14C` begint met een `unk8012CD38_t`, zodat `func_80026770`/`26798`
+    `unk8012CD38_t *` aannemen.
+  - **Unitheaders:**
+    - `8CCB8.h`: `func_800A67B0( s16, u8, u8 )`;
+    - `33EE8.h`: prototypes voor `func_8004CC68`/`8004CDD0`/`80050354`, en externs voor
+      `D_800D2630`/`D_800D2634` (die 13CAC beschrijft);
+    - `515FC.h`: `func_80062FE4`;
+    - `11D28.h`: `D_800D2EA4`, en `D_800D3064`/`3066` worden `s16`.
 - **Unitgrens `74684 | 7762C`:** ligt waarschijnlijk eerder, rond 0x800877E8 of 0x80087A74. Tabel `D_800C9614`
   (7762C) noemt 74684-functies.
 
