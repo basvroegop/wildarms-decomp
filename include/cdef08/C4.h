@@ -1,0 +1,15 @@
+// C4.h -- what cdef08's C4.c defines (BIN\CDEF.BIN entry 8; placeholder unit name, R7)
+
+#ifndef CDEF08_C4_H
+#define CDEF08_C4_H
+
+#define BTL_OVERLAY             // this overlay declares its own functions (btl_local.h)
+
+#include "common.h"
+#include "main/main.h"
+
+void func_8017D18C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C354( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CE90( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+
+#endif /* CDEF08_C4_H */

@@ -1,0 +1,33 @@
+// AC.h -- what cdef02's AC.c defines (BIN\CDEF.BIN entry 2; placeholder unit name, R7)
+
+#ifndef CDEF02_AC_H
+#define CDEF02_AC_H
+
+#define BTL_OVERLAY             // this overlay declares its own functions (btl_local.h)
+
+#include "common.h"
+#include "main/main.h"
+
+// .data (still assembly: asm/cdef02/data/4AFC.data.s)
+extern MATRIX               D_80180AFC;     // the colour matrix (func_8017C608)
+extern SVECTOR              D_80180B24;     // func_8017C680
+extern SVECTOR              D_80180B2C;
+extern SVECTOR              D_80180B34;     // func_8017C6C0
+extern SVECTOR              D_80180B3C;
+extern s32                  D_80180B44;     // func_8017C700
+extern s32                  D_80180B48;
+extern s32                  D_80180B4C;
+extern s32                  D_80180B50;
+extern s32                  D_80180B54;
+extern s32                  D_80180B58;
+
+void func_8017C608( s32 r, s32 g, s32 b );
+void func_8017C680( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );
+void func_8017C6C0( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );
+void func_8017C700( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );
+void func_8017C910( UnkMove_8006C250 *move );
+void func_8017C74C( UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz );
+s32  func_8017D5FC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CDE4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+
+#endif /* CDEF02_AC_H */

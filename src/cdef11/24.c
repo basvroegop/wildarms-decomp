@@ -2,10 +2,24 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include "cdef11/24.h"
 
 INCLUDE_ASM("asm/cdef11/nonmatchings/24", func_8017C024);
 
-INCLUDE_ASM("asm/cdef11/nonmatchings/24", func_8017C168);
+/*
+================
+func_8017C168
+
+Command callback
+================
+*/
+void func_8017C168( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    func_800641E0( 0x1D );
+    func_800A2194( ctx, target, 0x11, 2, 7, 0x88, 0x88 );
+    func_800A2470( ctx, target, 2, 2, 0xA );
+    func_800A1C3C( ctx, target, unit );
+}
 
 void func_8017C200(void) {
 }

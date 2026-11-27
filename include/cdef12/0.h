@@ -1,0 +1,15 @@
+// 0.h -- what cdef12's 0.c defines (BIN\CDEF.BIN entry 12; placeholder unit name, R7)
+
+#ifndef CDEF12_0_H
+#define CDEF12_0_H
+
+#define BTL_OVERLAY             // this overlay declares its own functions (btl_local.h)
+
+#include "common.h"
+#include "main/main.h"
+
+void func_8017C7EC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C258( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C414( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+
+#endif /* CDEF12_0_H */

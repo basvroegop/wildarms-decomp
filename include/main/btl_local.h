@@ -567,6 +567,11 @@ extern UnkStruct_80114CD0 D_80104C88;      // unk_0 tested by the 7D52C state ma
 extern s32              D_800D301C;         // .sbss common: cleared when a battle starts
                                             // (func_80068C64, 55710, through $gp); 7EDCC, 546B4
 
+// Main's view of the overlay functions it calls at fixed addresses in 0x8017C000 (and of
+// func_801B583C in UT0.OVR). Each CDEF/CDGD overlay holds its own functions there, and two
+// overlays can hold different functions at one address, so the overlay units (which define
+// BTL_OVERLAY, include/<module>/<unit>.h) declare their functions in their own headers instead.
+#ifndef BTL_OVERLAY
 //
 // the battle overlay (not split yet)
 //
@@ -653,5 +658,33 @@ s32  func_8017C6F4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14
 s32  func_8017CBCC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
 s32  func_8017CFD4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
 s32  func_8017D1D8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
+#endif /* BTL_OVERLAY */
+
+//
+// the battle overlays (BIN\CDEF.BIN, BIN\CDGD.BIN at 0x8017C000; reports/overlays.md): types
+// several of their units use. Each overlay's own objects and prototypes are in its unit header
+// (include/<module>/<unit>.h).
+//
+
+// the 0x24-byte spawn record of the effect overlays: the setup functions fill it, and the spawner
+// (func_8017C070 in cdef00) starts unk_5 effect records of unk_4 entries each from it
+typedef struct {
+    s32     unk_0;          /* flags: 0x01000000 the positions are unk_1C/unk_20, not units */
+    u8      unk_4;          /* entries per record */
+    u8      unk_5;          /* records */
+    u8      unk_6;          /* the entries' unk_0 */
+    u8      unk_7;          /* the entries' unk_1 */
+    u8      unk_8;
+    u8      unk_9;
+    u8      unk_A;
+    u8      unk_B;
+    s32     unk_C;
+    s32     unk_10;
+    s16     unk_14;
+    s16     unk_16;
+    s32     unk_18;         /* the effect kind for func_800A1C6C (8CCB8) */
+    VECTOR  *unk_1C;        /* from, when unk_0 & 0x01000000 */
+    VECTOR  *unk_20;        /* to, when unk_0 & 0x01000000 */
+} UnkSpawn_8017C070;
 
 #endif /* MAIN_BTL_LOCAL_H */

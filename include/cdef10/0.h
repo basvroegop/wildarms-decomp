@@ -1,0 +1,26 @@
+// 0.h -- what cdef10's 0.c defines (BIN\CDEF.BIN entry 10; placeholder unit name, R7)
+
+#ifndef CDEF10_0_H
+#define CDEF10_0_H
+
+#define BTL_OVERLAY             // this overlay declares its own functions (btl_local.h)
+
+#include "common.h"
+#include "main/main.h"
+
+s32  func_8017C000( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target, s32 n );
+s32  func_8017C120( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target, s32 kind,
+                    s32 radius );
+s32  func_8017C328( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target, s32 kind,
+                    s32 count, s32 arg5, s32 time );
+s32  func_8017C488( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target, s32 kind,
+                    s32 arg4, s32 time );
+s32  func_8017C5C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 kind, s32 time );
+s32  func_8017C710( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 kind, s32 count, s32 arg4 );
+void func_8017C854( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CBF4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CD74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+s32  func_8017CDA4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017D770( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
+
+#endif /* CDEF10_0_H */

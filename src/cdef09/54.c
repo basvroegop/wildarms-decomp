@@ -2,12 +2,25 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include "cdef09/54.h"
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017C054);
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017C07C);
 
-INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017C1BC);
+/*
+================
+func_8017C1BC
+
+Command callback
+================
+*/
+void func_8017C1BC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    func_800641E0( 0x20 );
+    func_800A2194( ctx, target, 0x10, 1, 8, 0x7E, 0x3C );
+    func_800A1C3C( ctx, target, unit );
+}
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017C23C);
 
@@ -15,11 +28,34 @@ INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017C334);
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017C528);
 
-INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017C6E8);
+/*
+================
+func_8017C6E8
+
+Command callback
+================
+*/
+void func_8017C6E8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    func_800641E0( 9 );
+    func_800A2194( ctx, target, 0x10, 4, 4, 0x51, 0x51 );
+    func_800A1C3C( ctx, target, unit );
+}
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017C764);
 
-INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017C878);
+/*
+================
+func_8017C878
+
+Command callback
+================
+*/
+void func_8017C878( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    func_800641E0( 0x22 );
+    func_800A2ACC( ctx, target, 0x18, 0x18 );
+}
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017C8C4);
 
@@ -33,7 +69,19 @@ INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017D2B0);
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017D398);
 
-INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017D468);
+/*
+================
+func_8017D468
+
+Command callback
+================
+*/
+void func_8017D468( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    func_800641E0( 9 );
+    func_800A2470( ctx, target, 7, 2, 0xA );
+    func_800A1C3C( ctx, target, unit );
+}
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017D4D8);
 

@@ -1,0 +1,18 @@
+// 1C.h -- what cdgd15's 1C.c defines (BIN\CDGD.BIN entry 15; placeholder unit name, R7)
+
+#ifndef CDGD15_1C_H
+#define CDGD15_1C_H
+
+#define BTL_OVERLAY             // this overlay declares its own functions (btl_local.h)
+
+#include "common.h"
+#include "main/main.h"
+
+void func_8017C424( UnkCtx_80071C48 *ctx );
+void func_8017C490( UnkCtx_80071C48 *ctx );
+void func_8017C39C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+void func_8017D0C0( UnkCtx_80071C48 *ctx, VECTOR *pos );
+s32  func_8017CA80( UnkCtx_80071C48 *ctx, VECTOR *pos );
+s32  func_8017CEBC( UnkCtx_80071C48 *ctx, VECTOR *pos );
+
+#endif /* CDGD15_1C_H */
