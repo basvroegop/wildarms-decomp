@@ -102,6 +102,7 @@ void func_800428E0( unkActorBody_t *body, UnkActor_8003ADE8 *actor, s32 kind ); 
                                                                             // actor's unk_3C
 s32  func_80043024( unkGame_t *game, s32 mask, s32 flag );
 s32  func_800434BC( UnkActor_8003ADE8 *actor );
+s32  func_80043668( UnkActor_8003ADE8 *actor );   // the tile under the actor
 s32  func_80044360( unkActorBody_t *body, s32 *dx, s32 *dz, s32 mode );
 s32  func_800449B0( s32 dx, s32 dz );  // tests the actors at the player's place moved by dx, dz
 

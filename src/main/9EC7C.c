@@ -107,7 +107,44 @@ void func_800AFD9C( s32 i )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/9EC7C", func_800AFFAC);
+/*
+================
+func_800AFFAC
+
+Sets up the letter effect: its work area in the buffer D_80110630 (no rotation, 0x200 deep,
+scale 1), the 48 letters (func_800AFD9C) and their quads in both draw buffers
+================
+*/
+void func_800AFFAC( void )
+{
+    UnkFx_800AF9F4 *fx;
+    POLY_FT4 *poly;
+    s32 buf;
+    s32 i;
+
+    fx = (UnkFx_800AF9F4 *)D_80110630;
+    D_800D2E70 = fx;
+    fx->rot.vx = 0;
+    fx->rot.vy = 0;
+    fx->rot.vz = 0;
+    fx->trans.vx = 0;
+    fx->trans.vy = 0;
+    fx->trans.vz = 0x200;
+    fx->scale.vx = 0x1000;
+    fx->scale.vy = 0x1000;
+    fx->scale.vz = 0x1000;
+    for ( buf = 0; buf < 2; buf++ ) {
+        for ( i = 0; i < 48; i++ ) {
+            func_800AFD9C( i );
+            poly = &D_800D2E70->poly[buf][i];
+            // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
+            // whole tag word, length 9 and no link, before the code
+            poly->tag = 0x09000000;
+            setcode( poly, 0x2C );
+            poly->tpage = getTPage( 0, 1, 832, 256 );
+        }
+    }
+}
 
 /*
 ================
@@ -178,8 +215,88 @@ void func_800B00C0( s32 done )
 INCLUDE_RODATA("asm/main/nonmatchings/9EC7C", D_8001F0FC);
 
 INCLUDE_ASM("asm/main/nonmatchings/9EC7C", func_800B02A0);
+#ifdef NON_MATCHING
+/*
+================
+func_800B02A0
 
-INCLUDE_ASM("asm/main/nonmatchings/9EC7C", func_800B04FC);
+Draws the list window: the title D_80019AF2, then five rows of a name (D_80019A98, 18 bytes
+each) and "No%d  %02d:%02d.%d", a rank (equal times share it) and a time in frames as
+minutes, seconds and tenths; the row of script variable 9 blinks
+
+NON_MATCHING: 8 words of register allocation (retail holds min, sec, tenth in $s6, $s2, $s7;
+the declaration order does not move them); checked with temporary declarations. Needs:
+- game_state.h: five s32 times at D_8010DFB8 + 0x130 (D_8010E0E8; the model's unk_DC[21]
+  is there now);
+- game_tables.h: D_80019AF2, the title string after D_80019A98[0x5A];
+- 9EC7C's .sdata is the "%s" here: it goes to the dot form with this function
+================
+*/
+void func_800B02A0( u_long *ot )
+{
+    s32 colour;
+    s32 rank;
+    s32 min;
+    s32 sec;
+    s32 tenth;
+    s32 x;
+    s32 y;
+    s32 i;
+
+    func_80057ADC( ot, &D_800DFF40 );
+    D_800D2554.unk_0 = 8;
+    func_80057704( 96, 8, 3, 0, D_80019AF2 );
+    rank = 1;
+    for ( i = 0, y = 32; i < 5; y += 16, i++ ) {
+        min = D_8010DFB8.unk_130[i] / 3600;
+        sec = D_8010DFB8.unk_130[i] / 60 - min * 60;
+        tenth = D_8010DFB8.unk_130[i] % 60 / 6;
+        if ( i == D_800D2B88->unk_6 ) {
+            colour = D_800D2B88->unk_4 + 1;
+        } else {
+            colour = D_800D2558;
+        }
+        if ( i != 0 && D_8010DFB8.unk_130[i] != D_8010DFB8.unk_130[i - 1] ) {
+            rank++;
+        }
+        if ( !( i & 1 ) ) {
+            x = D_800D2B88->unk_0;
+        } else {
+            x = D_800D2B88->unk_2;
+        }
+        D_800D2554.unk_0 = -8;
+        func_80057704( x + 0x70, y, colour, 0, "%s", &D_80019A98[i * 18] );
+        D_800D2554.unk_0 = 8;
+        func_80057704( x, y, colour, 0, "No%d  %02d:%02d.%d", rank, min, sec, tenth );
+    }
+    func_80057424( 0x3C0, 0x100 );
+}
+#endif
+
+/*
+================
+func_800B04FC
+
+Sets up the list window: its work area in the buffer D_80110630 (the rows start at x -0xB0 and
+0x140, the highlight on script variable 9) and the panel at 0, 56, 32 x 32
+================
+*/
+void func_800B04FC( void )
+{
+    UnkList_800B02A0 *list;
+
+    list = (UnkList_800B02A0 *)D_80110630;
+    D_800D2B88 = list;
+    list->unk_0 = -0xB0;
+    list->unk_2 = 0x140;
+    list->unk_4 = 0;
+    list->unk_6 = D_8010DFB8.unk_0[9].n;
+    D_800D29B4.x = 0;
+    D_800D29B4.y = 56;
+    D_800D29B4.w = 32;
+    D_800D29B4.h = 32;
+    func_8005530C( &D_800DFF40, &D_800D29B4, 8 );
+}
 
 /*
 ================

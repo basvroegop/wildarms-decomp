@@ -250,6 +250,64 @@ void func_80040030( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80040140);
+#ifdef NON_MATCHING
+/*
+================
+func_80040140
+
+Update handler: places the draw area like func_8004088C, but wrapped to the 0x1000 map with
+D_800D2FB4 set and, with its flag 0x80, on a sine wave in y (period D_800D3058); with
+D_800D2CE0 set unk_6C counts down and, once at or below unk_1E, the colour fades by one a frame
+until the record ends below 2
+
+NON_MATCHING: retail passes both products through a stack halfword (mflo $t0; sh $t0,
+0x10($sp); lhu $t0, 0x10($sp)) before the store, frame 0x28; no spelling found gives it: s16
+x and y, a (s16) cast, an s16 or u16 local for the product, an inline helper returning s16.
+func_8003E4C0 has the same code (and needs func_8002C0F8's result, void in 13CAC.h)
+================
+*/
+void func_80040140( unk8012DEA8_t *rec )
+{
+    unk80120280_t *layer;
+    unkActorBody_t *body;
+    s32 x;
+    s32 y;
+    s16 scale;
+
+    layer = D_80133DD8.unk_410->unk_24;
+    body = &rec->unk_30;
+    if ( D_800D2FB4 ) {
+        x = ( body->unk_4 - layer->unk_C ) & 0xFFF;
+    } else {
+        x = body->unk_4 - layer->unk_C;
+    }
+    rec->unk_0.unk_26 = ( x - D_800D3064 / 2 ) * D_800D2C48;
+    scale = D_800D2C4C;
+    if ( D_800D2FB4 ) {
+        if ( D_800D2FB4 & 0x80 ) {
+            y = ( ( body->unk_8 - layer->unk_10 ) & 0xFFF ) * ( 0x400 / D_800D3058 ) / 16;
+            rec->unk_0.unk_28 = ( -rsin( 0x400 - y ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 )
+                                * scale;
+        } else {
+            y = ( body->unk_8 - layer->unk_10 ) & 0xFFF;
+            rec->unk_0.unk_28 = ( y - D_800D3066 / 2 ) * scale;
+        }
+    } else {
+        y = body->unk_8 - layer->unk_10;
+        rec->unk_0.unk_28 = ( y - D_800D3066 / 2 ) * scale;
+    }
+    func_8002C0F8( &rec->unk_0, 0, -1, NULL );
+    if ( D_800D2CE0 != 0 && --rec->unk_6C <= rec->unk_0.unk_1E ) {
+        rec->unk_0.unk_1E--;
+        rec->unk_0.unk_1F--;
+        rec->unk_0.unk_20--;
+        if ( rec->unk_0.unk_1E < 2 ) {
+            rec->unk_60 = 0;
+            D_800D2E4C--;
+        }
+    }
+}
+#endif
 
 /*
 ================
@@ -708,8 +766,63 @@ INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80042D68);
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80043024);
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_800434BC);
+#ifdef NON_MATCHING
+/*
+================
+func_800434BC
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80043668);
+The word of the layer's unk_28 for the tile under the centre of the actor's extent (as
+func_80043668), in the row half of its layer (unk_26 % 2; row 0 while D_800D2FB4 is set)
+
+NON_MATCHING: 2 words, the last address: retail adds unk_28 and the scaled index into the
+register of unk_28 (addu $v1, $v1, $v0), GCC here into the index's. Tried: the sum as a local,
+its terms swapped, pointer arithmetic. The body pointer needs the ternary for row (an if keeps
+GCC from holding actor + 0x3C in a register)
+================
+*/
+s32 func_800434BC( UnkActor_8003ADE8 *actor )
+{
+    unkActorBody_t *body;
+    unk80120280_t *layer;
+    s32 row;
+    s32 x;
+    s32 z;
+
+    body = &actor->unk_3C;
+    row = D_800D2FB4 ? 0 : body->unk_26;
+    x = body->unk_4 + body->unk_18;
+    layer = actor->unk_0;
+    z = body->unk_8 + body->unk_1A;
+    x = x < 0 ? layer->unk_8 * 16 + x % ( layer->unk_8 * 16 ) : x;
+    z = z < 0 ? layer->unk_A * 16 + z % ( layer->unk_A * 16 ) : z;
+    return layer->unk_28[( layer->unk_20[( ( z + layer->unk_42 ) >> 4 ) % layer->unk_A * layer->unk_8
+                                         + ( ( x + layer->unk_40 ) >> 4 ) % layer->unk_8] & 0xFFF )
+                         + layer->unk_1C * ( row % 2 )];
+}
+#endif
+
+/*
+================
+func_80043668
+
+The tile under the centre of the actor's extent: the low 12 bits of its layer's map entry,
+with a place left of or above the map wrapped around it
+================
+*/
+s32 func_80043668( UnkActor_8003ADE8 *actor )
+{
+    unk80120280_t *layer;
+    s32 x;
+    s32 z;
+
+    x = actor->unk_3C.unk_4 + actor->unk_3C.unk_18;
+    layer = actor->unk_0;
+    z = actor->unk_3C.unk_8 + actor->unk_3C.unk_1A;
+    x = x < 0 ? layer->unk_8 * 16 + x % ( layer->unk_8 * 16 ) : x;
+    z = z < 0 ? layer->unk_A * 16 + z % ( layer->unk_A * 16 ) : z;
+    return layer->unk_20[( ( z + layer->unk_42 ) >> 4 ) % layer->unk_A * layer->unk_8
+                         + ( ( x + layer->unk_40 ) >> 4 ) % layer->unk_8] & 0xFFF;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_800437C0);
 
@@ -717,4 +830,61 @@ INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80043E34);
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80044360);
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_800449B0);
+/*
+================
+func_800449B0
+
+Whether an actor (body flag 0x2 and one of 0x30001) overlaps the party leader's extent moved
+by dx, dz; the leader's extent counts double while the player record's unk_12 is set and its
+unk_14E is 1
+================
+*/
+s32 func_800449B0( s32 dx, s32 dz )
+{
+    unk80133EBC_t *leader;
+    UnkActor_8003ADE8 *actor;
+    s32 found;
+    s32 x;
+    s32 z;
+    s32 w;
+    s32 d;
+    s32 ax;
+    s32 az;
+    s32 i;
+    s32 hw;
+    s32 hd;
+    s32 n;
+
+    leader = D_80133DD8.unk_408;
+    x = leader->unk_0.unk_4 + leader->unk_0.unk_18 + dx;
+    z = leader->unk_0.unk_8 + leader->unk_0.unk_1A + dz;
+    n = D_800D2D1C;
+    found = 0;
+    if ( D_80133DD8.unk_410->unk_12 && D_80133DD8.unk_410->unk_14E == 1 ) {
+        w = leader->unk_0.unk_1C * 2;
+        d = leader->unk_0.unk_1E * 2;
+    } else {
+        w = leader->unk_0.unk_1C;
+        d = leader->unk_0.unk_1E;
+    }
+    actor = D_80120350;
+    for ( i = 0; i < n; i++, actor++ ) {
+        if ( ( actor->unk_3C.unk_0 & 0x2 ) && ( actor->unk_3C.unk_0 & 0x30001 ) ) {
+            ax = x - ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 );
+            if ( ax < 0 ) {
+                ax = ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 ) - x;
+            }
+            az = z - ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A );
+            if ( az < 0 ) {
+                az = ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A ) - z;
+            }
+            hw = ( w + actor->unk_3C.unk_1C ) / 2;
+            hd = ( d + actor->unk_3C.unk_1E ) / 2;
+            if ( ax < hw && az < hd ) {
+                found = 1;
+                break;
+            }
+        }
+    }
+    return found;
+}
