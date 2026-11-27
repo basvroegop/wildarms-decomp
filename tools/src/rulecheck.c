@@ -11,7 +11,7 @@ int main(int argc, char **argv)
 {
     int quiet = argc > 1 && !strcmp(argv[1], "-q");
     strvec_t orig = {0};
-    read_name_list("config/original_asm.txt", &orig);
+    read_all_orig_asm(&orig);
     ruleset_t rs;
     rules_run(&rs, &orig);
     int nm = 0, na = 0;

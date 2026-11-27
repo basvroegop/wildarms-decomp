@@ -1,0 +1,835 @@
+// Symbols of SCUS_946.08 (module boot, config/boot.yaml).
+
+// ===== Game rodata =====
+// Tables of unit 8F70 that one function reaches but that sit before other 8F70 rodata: migrated into
+// their function they would move behind it (cc1 outputs function bodies after the file-scope data).
+D_80011940 = 0x80011940; // force_not_migration:True
+D_800139A4 = 0x800139A4; // force_not_migration:True
+D_800150E0 = 0x800150E0; // force_not_migration:True
+
+// ===== PsyQ runtime libraries (text 0x8001DF34-0x80032614) =====
+// Identified with the public signature set github.com/lab313ru/psx_psyq_signatures and by comparison with
+// WILDARMS.EXE: 187 of the 190 objects are byte for byte the PsyQ 3.7 objects of WILDARMS.EXE (relocated
+// fields aside). The other three are not in WILDARMS.EXE: LIBETC PAD.OBJ matches only the 3.7 and 4.0
+// signatures, LIBAPI A22.OBJ and LIBSN SNMAIN.OBJ have the same bytes in every version from 3.3 on.
+// The library header words in .text and .data (`50 73 <lib> 0C DA <n> 37 00`, version byte 0x37) are
+// the same nine words as in WILDARMS.EXE and OPENING.EXE: one PsyQ 3.7 build of the libraries for all
+// three programs.
+// Names, objects and libraries are the SDK's own; func_ names are unnamed functions inside an object.
+// The objects are split one per file in config/boot.yaml (asm/boot/psyq/<lib>/<obj>.s).
+
+// LIBAPI.LIB C81.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+LoadExec = 0x8001DF34; // type:func size:0x10
+
+// LIBAPI.LIB C112.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE): also in LIBCARD.LIB; neighbours are LIBAPI stubs
+_bu_init = 0x8001DF44; // type:func size:0x10
+
+// LIBAPI.LIB C113.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_96_init = 0x8001DF54; // type:func size:0x10
+
+// LIBAPI.LIB A36.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+EnterCriticalSection = 0x8001DF64; // type:func size:0x10
+
+// LIBAPI.LIB A50.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+open = 0x8001DF74; // type:func size:0x10
+
+// LIBAPI.LIB A51.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+lseek = 0x8001DF84; // type:func size:0x10
+
+// LIBAPI.LIB A52.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+read = 0x8001DF94; // type:func size:0x10
+
+// LIBAPI.LIB A54.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+close = 0x8001DFA4; // type:func size:0x10
+
+// LIBC.LIB C21.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+strcat = 0x8001DFB4; // type:func size:0x10
+
+// LIBC.LIB C27.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+strlen = 0x8001DFC4; // type:func size:0x10
+
+// LIBC.LIB C40.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+bzero = 0x8001DFD4; // type:func size:0x10
+
+// LIBCARD.LIB INIT.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+InitCARD = 0x8001DFE4; // type:func size:0x54
+StartCARD = 0x8001E038; // type:func size:0x38
+StopCARD = 0x8001E070; // type:func size:0x30
+
+// LIBAPI.LIB A37.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+ExitCriticalSection = 0x8001E0A0; // type:func size:0x10
+
+// LIBAPI.LIB A91.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+ChangeClearPAD = 0x8001E0B0; // type:func size:0x10
+
+// LIBCARD.LIB A74.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+InitCARD2 = 0x8001E0C0; // type:func size:0x10
+
+// LIBCARD.LIB A75.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+StartCARD2 = 0x8001E0D0; // type:func size:0x10
+
+// LIBCARD.LIB A76.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+StopCARD2 = 0x8001E0E0; // type:func size:0x10
+
+// LIBCARD.LIB PATCH.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+// Unnamed in the object: the start of the patch code that _patch_card copies into the BIOS.
+func_8001E0F0 = 0x8001E0F0; // type:func size:0x58
+_patch_card = 0x8001E148; // type:func size:0xB8
+_patch_card2 = 0x8001E200; // type:func size:0x90
+
+// LIBAPI.LIB C68.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+FlushCache = 0x8001E290; // type:func size:0x10
+
+// LIBCARD.LIB END.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_ExitCard = 0x8001E2A0; // type:func size:0x80
+
+// LIBGPU.LIB EXT.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+LoadTPage = 0x8001E320; // type:func size:0xEC
+LoadClut = 0x8001E40C; // type:func size:0x68
+LoadClut2 = 0x8001E474; // type:func size:0x68
+SetDefDrawEnv = 0x8001E4DC; // type:func size:0xD0
+SetDefDispEnv = 0x8001E5AC; // type:func size:0x3C
+
+// LIBGPU.LIB PRIM.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+GetTPage = 0x8001E5E8; // type:func size:0xD0
+GetClut = 0x8001E6B8; // type:func size:0x18
+DumpTPage = 0x8001E6D0; // type:func size:0xD0
+DumpClut = 0x8001E7A0; // type:func size:0x40
+NextPrim = 0x8001E7E0; // type:func size:0x1C
+IsEndPrim = 0x8001E7FC; // type:func size:0x1C
+AddPrim = 0x8001E818; // type:func size:0x3C
+AddPrims = 0x8001E854; // type:func size:0x3C
+CatPrim = 0x8001E890; // type:func size:0x24
+TermPrim = 0x8001E8B4; // type:func size:0x18
+SetSemiTrans = 0x8001E8CC; // type:func size:0x28
+SetShadeTex = 0x8001E8F4; // type:func size:0x28
+SetPolyF3 = 0x8001E91C; // type:func size:0x14
+SetPolyFT3 = 0x8001E930; // type:func size:0x14
+SetPolyG3 = 0x8001E944; // type:func size:0x14
+SetPolyGT3 = 0x8001E958; // type:func size:0x14
+SetPolyF4 = 0x8001E96C; // type:func size:0x14
+SetPolyFT4 = 0x8001E980; // type:func size:0x14
+SetPolyG4 = 0x8001E994; // type:func size:0x14
+SetPolyGT4 = 0x8001E9A8; // type:func size:0x14
+SetSprt8 = 0x8001E9BC; // type:func size:0x14
+SetSprt16 = 0x8001E9D0; // type:func size:0x14
+SetSprt = 0x8001E9E4; // type:func size:0x14
+SetTile1 = 0x8001E9F8; // type:func size:0x14
+SetTile8 = 0x8001EA0C; // type:func size:0x14
+SetTile16 = 0x8001EA20; // type:func size:0x14
+SetTile = 0x8001EA34; // type:func size:0x14
+SetLineF2 = 0x8001EA48; // type:func size:0x14
+SetLineG2 = 0x8001EA5C; // type:func size:0x14
+SetLineF3 = 0x8001EA70; // type:func size:0x20
+SetLineG3 = 0x8001EA90; // type:func size:0x20
+SetLineF4 = 0x8001EAB0; // type:func size:0x20
+SetLineG4 = 0x8001EAD0; // type:func size:0x20
+SetDrawTPage = 0x8001EAF0; // type:func size:0xB4
+SetDrawMove = 0x8001EBA4; // type:func size:0x60
+SetDrawLoad = 0x8001EC04; // type:func size:0x6C
+MargePrim = 0x8001EC70; // type:func size:0x38
+DumpDrawEnv = 0x8001ECA8; // type:func size:0x180
+DumpDispEnv = 0x8001EE28; // type:func size:0xAC
+
+// LIBGPU.LIB SYS.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+ResetGraph = 0x8001EED4; // type:func size:0x184
+SetGraphReverse = 0x8001F058; // type:func size:0x114
+SetGraphDebug = 0x8001F16C; // type:func size:0x64
+SetGraphQueue = 0x8001F1D0; // type:func size:0xAC
+GetGraphType = 0x8001F27C; // type:func size:0x10
+GetGraphDebug = 0x8001F28C; // type:func size:0x10
+DrawSyncCallback = 0x8001F29C; // type:func size:0x5C
+SetDispMask = 0x8001F2F8; // type:func size:0x9C
+DrawSync = 0x8001F394; // type:func size:0x6C
+checkRECT = 0x8001F400; // type:func size:0x128
+ClearImage = 0x8001F528; // type:func size:0x94
+ClearImage2 = 0x8001F5BC; // type:func size:0x9C
+LoadImage = 0x8001F658; // type:func size:0x64
+StoreImage = 0x8001F6BC; // type:func size:0x64
+MoveImage = 0x8001F720; // type:func size:0xC4
+ClearOTag = 0x8001F7E4; // type:func size:0xB8
+ClearOTagR = 0x8001F89C; // type:func size:0x98
+DrawPrim = 0x8001F934; // type:func size:0x60
+DrawOTag = 0x8001F994; // type:func size:0x74
+PutDrawEnv = 0x8001FA08; // type:func size:0x104
+DrawOTagEnv = 0x8001FB0C; // type:func size:0x11C
+GetDrawEnv = 0x8001FC28; // type:func size:0x38
+PutDispEnv = 0x8001FC60; // type:func size:0x4A8
+GetDispEnv = 0x80020108; // type:func size:0x38
+GetODE = 0x80020140; // type:func size:0x30
+SetTexWindow = 0x80020170; // type:func size:0x3C
+SetDrawArea = 0x800201AC; // type:func size:0x84
+SetDrawOffset = 0x80020230; // type:func size:0x44
+SetPriority = 0x80020274; // type:func size:0x2C
+SetDrawMode = 0x800202A0; // type:func size:0x58
+SetDrawEnv = 0x800202F8; // type:func size:0x218
+SetDrawEnv2 = 0x80020510; // type:func size:0x290
+get_mode = 0x800207A0; // type:func size:0x58
+get_cs = 0x800207F8; // type:func size:0xCC
+get_ce = 0x800208C4; // type:func size:0xCC
+get_ofs = 0x80020990; // type:func size:0x44
+get_tw = 0x800209D4; // type:func size:0x84
+get_dx = 0x80020A58; // type:func size:0xB0
+_status = 0x80020B08; // type:func size:0x18
+_otc = 0x80020B20; // type:func size:0xE8
+_clr = 0x80020C08; // type:func size:0x25C
+_dws = 0x80020E64; // type:func size:0x23C
+_drs = 0x800210A0; // type:func size:0x284
+_ctl = 0x80021324; // type:func size:0x28
+_getctl = 0x8002134C; // type:func size:0x14
+_cwb = 0x80021360; // type:func size:0x50
+_cwc = 0x800213B0; // type:func size:0x4C
+_param = 0x800213FC; // type:func size:0x30
+_addque = 0x8002142C; // type:func size:0x24
+_addque2 = 0x80021450; // type:func size:0x2E0
+_exeque = 0x80021730; // type:func size:0x2EC
+_reset = 0x80021A1C; // type:func size:0x15C
+_sync = 0x80021B78; // type:func size:0x148
+set_alarm = 0x80021CC0; // type:func size:0x34
+get_alarm = 0x80021CF4; // type:func size:0x16C
+_version = 0x80021E60; // type:func size:0xDC
+memset = 0x80021F3C; // type:func size:0x2C allow_duplicated:True visibility:local use_non_matching_label:False
+
+// LIBAPI.LIB C73.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+GPU_cw = 0x80021F68; // type:func size:0x10
+
+// LIBC.LIB C42.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+memcpy = 0x80021F78; // type:func size:0x10 allow_duplicated:True
+
+// LIBC.LIB C63.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+printf = 0x80021F88; // type:func size:0x10
+
+// Library header words (data inside .text); no symbol in the objects.
+D_80021F98 = 0x80021F98; // type:u32 size:0x8
+InitGeom = 0x80021FA0; // type:func size:0x88
+
+// LIBGTE.LIB PATCHGTE.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_patch_gte = 0x80022028; // type:func size:0xA0
+
+// LIBCD.LIB EVENT.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+CdInit = 0x800220C8; // type:func size:0x90
+def_cbsync = 0x80022158; // type:func size:0x28
+def_cbready = 0x80022180; // type:func size:0x28
+def_cbread = 0x800221A8; // type:func size:0x28
+
+// LIBAPI.LIB A07.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+DeliverEvent = 0x800221D0; // type:func size:0x10
+
+// LIBCD.LIB SYS.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+CdStatus = 0x800221E0; // type:func size:0x10
+CdMode = 0x800221F0; // type:func size:0x10
+CdLastCom = 0x80022200; // type:func size:0x10
+CdLastPos = 0x80022210; // type:func size:0x10
+CdReset = 0x80022220; // type:func size:0x6C
+CdFlush = 0x8002228C; // type:func size:0x20
+CdSetDebug = 0x800222AC; // type:func size:0x18
+CdComstr = 0x800222C4; // type:func size:0x34
+CdIntstr = 0x800222F8; // type:func size:0x34
+CdSync = 0x8002232C; // type:func size:0x20
+CdReady = 0x8002234C; // type:func size:0x20
+CdSyncCallback = 0x8002236C; // type:func size:0x18
+CdReadyCallback = 0x80022384; // type:func size:0x18
+CdControl = 0x8002239C; // type:func size:0x138
+CdControlF = 0x800224D4; // type:func size:0x12C
+CdControlB = 0x80022600; // type:func size:0x144
+CdMix = 0x80022744; // type:func size:0x20
+CdGetSector = 0x80022764; // type:func size:0x20
+CdDataCallback = 0x80022784; // type:func size:0x24
+CdDataSync = 0x800227A8; // type:func size:0x20
+CdIntToPos = 0x800227C8; // type:func size:0x104
+CdPosToInt = 0x800228CC; // type:func size:0x80
+
+// LIBCD.LIB BIOS.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+getintr = 0x8002294C; // type:func size:0x588
+CD_sync = 0x80022ED4; // type:func size:0x280
+CD_ready = 0x80023154; // type:func size:0x2CC
+CD_cw = 0x80023420; // type:func size:0x41C
+CD_vol = 0x8002383C; // type:func size:0x88
+CD_flush = 0x800238C4; // type:func size:0xE0
+CD_initvol = 0x800239A4; // type:func size:0xF4
+CD_initintr = 0x80023A98; // type:func size:0x50
+CD_init = 0x80023AE8; // type:func size:0x1EC
+CD_datasync = 0x80023CD4; // type:func size:0x16C
+CD_getsector = 0x80023E40; // type:func size:0x100
+CD_set_test_parmnum = 0x80023F40; // type:func size:0x10
+callback = 0x80023F50; // type:func size:0xE4
+
+// LIBC.LIB A63.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+D_80024034 = 0x80024034; // type:u32 size:0x8
+puts = 0x8002403C; // type:func size:0x18
+
+// LIBCD.LIB ISO9660.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+CdSearchFile = 0x80024054; // type:func size:0x2CC
+_cmp = 0x80024320; // type:func size:0x20
+CD_newmedia = 0x80024340; // type:func size:0x2E0
+CD_searchdir = 0x80024620; // type:func size:0xA8
+CD_cachefile = 0x800246C8; // type:func size:0x2AC
+cd_read = 0x80024974; // type:func size:0x6C
+memcpy = 0x800249E0; // type:func size:0x34 allow_duplicated:True visibility:local use_non_matching_label:False
+
+// LIBC.LIB C23.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+strcmp = 0x80024A14; // type:func size:0x10
+
+// LIBC.LIB C24.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+strncmp = 0x80024A24; // type:func size:0x10
+
+// LIBCD.LIB CDREAD.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+cb_read = 0x80024A34; // type:func size:0x214
+cd_read_retry = 0x80024C48; // type:func size:0x1CC
+CdReadBreak = 0x80024E14; // type:func size:0x50
+CdRead = 0x80024E64; // type:func size:0xE0
+CdReadSync = 0x80024F44; // type:func size:0xCC
+CdReadCallback = 0x80025010; // type:func size:0x18
+
+// LIBCD.LIB CDREAD2.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+CdRead2 = 0x80025028; // type:func size:0x94
+StCdInterrupt2 = 0x800250BC; // type:func size:0x20
+
+// LIBCD.LIB C_004.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+data_ready_callback = 0x800250DC; // type:func size:0x90
+StGetBackloc = 0x8002516C; // type:func size:0x60
+
+// LIBCD.LIB C_011.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+StCdInterrupt = 0x800251CC; // type:func size:0x970
+mem2mem = 0x80025B3C; // type:func size:0x34
+dma_execute = 0x80025B70; // type:func size:0x1BC
+
+// LIBCD.LIB C_008.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+init_ring_status = 0x80025D2C; // type:func size:0x3C
+
+// LIBETC.LIB PAD.OBJ (PsyQ 3.7 and 4.0 signature; main links MOUSE.OBJ, which carries its own PadInit/PadRead/PadStop, instead)
+PadInit = 0x80025D68; // type:func size:0x50
+PadRead = 0x80025DB8; // type:func size:0x28
+PadStop = 0x80025DE0; // type:func size:0x20
+
+// LIBAPI.LIB A22.OBJ (PsyQ 3.7; every version has the same stub)
+PAD_dr = 0x80025E00; // type:func size:0x10
+
+// LIBAPI.LIB PAD.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SetInitPadFlag = 0x80025E10; // type:func size:0x10
+ReadInitPadFlag = 0x80025E20; // type:func size:0x10
+PAD_init = 0x80025E30; // type:func size:0x8C
+InitPAD = 0x80025EBC; // type:func size:0x8C
+StartPAD = 0x80025F48; // type:func size:0x30
+StopPAD = 0x80025F78; // type:func size:0x30
+SetPatchPad = 0x80025FA8; // type:func size:0x80
+RemovePatchPad = 0x80026028; // type:func size:0x38
+_Pad1 = 0x80026060; // type:func size:0x68
+_IsVSync = 0x800260C8; // type:func size:0x40
+
+// LIBAPI.LIB A18.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+InitPAD2 = 0x80026108; // type:func size:0x10
+
+// LIBAPI.LIB A19.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+StartPAD2 = 0x80026118; // type:func size:0x10
+
+// LIBAPI.LIB A20.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+StopPAD2 = 0x80026128; // type:func size:0x10
+
+// LIBAPI.LIB A21.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+PAD_init2 = 0x80026138; // type:func size:0x10
+
+// LIBAPI.LIB L02.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SysEnqIntRP = 0x80026148; // type:func size:0x10
+
+// LIBAPI.LIB L03.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SysDeqIntRP = 0x80026158; // type:func size:0x10
+
+// LIBAPI.LIB PATCH.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+EnablePAD = 0x80026168; // type:func size:0x14
+DesablePAD = 0x8002617C; // type:func size:0x14
+_patch_pad = 0x80026190; // type:func size:0x68
+
+// LIBETC.LIB VSYNC.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+VSync = 0x800261F8; // type:func size:0x148
+v_wait = 0x80026340; // type:func size:0x9C
+
+// LIBAPI.LIB L10.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+ChangeClearRCnt = 0x800263DC; // type:func size:0x10
+
+// LIBETC.LIB INTR.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+ResetCallback = 0x800263EC; // type:func size:0x30
+InterruptCallback = 0x8002641C; // type:func size:0x30
+DMACallback = 0x8002644C; // type:func size:0x30
+VSyncCallback = 0x8002647C; // type:func size:0x34
+VSyncCallbacks = 0x800264B0; // type:func size:0x30
+StopCallback = 0x800264E0; // type:func size:0x30
+RestartCallback = 0x80026510; // type:func size:0x30
+CheckCallback = 0x80026540; // type:func size:0x10
+GetIntrMask = 0x80026550; // type:func size:0x18
+SetIntrMask = 0x80026568; // type:func size:0x1C
+startIntr = 0x80026584; // type:func size:0xDC
+trapIntr = 0x80026660; // type:func size:0x1E8
+setIntr = 0x80026848; // type:func size:0x154
+stopIntr = 0x8002699C; // type:func size:0xAC
+restartIntr = 0x80026A48; // type:func size:0x88
+memclr = 0x80026AD0; // type:func size:0x2C allow_duplicated:True visibility:local use_non_matching_label:False
+
+// LIBAPI.LIB C114.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+D_80026AFC = 0x80026AFC; // type:u32 size:0x8
+_96_remove = 0x80026B04; // type:func size:0x18
+
+// LIBAPI.LIB A23.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+ReturnFromException = 0x80026B1C; // type:func size:0x10
+
+// LIBAPI.LIB A24.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+ResetEntryInt = 0x80026B2C; // type:func size:0x10
+
+// LIBAPI.LIB A25.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+HookEntryInt = 0x80026B3C; // type:func size:0x10
+
+// LIBC.LIB C19.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+setjmp = 0x80026B4C; // type:func size:0x10
+
+// LIBETC.LIB INTR_VB.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+startIntrVSync = 0x80026B5C; // type:func size:0x58
+trapIntrVSync = 0x80026BB4; // type:func size:0x78
+setIntrVSync = 0x80026C2C; // type:func size:0x2C
+memclr = 0x80026C58; // type:func size:0x2C allow_duplicated:True visibility:local use_non_matching_label:False
+
+// LIBETC.LIB INTR_DMA.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+startIntrDMA = 0x80026C84; // type:func size:0x50
+trapIntrDMA = 0x80026CD4; // type:func size:0x184
+setIntrDMA = 0x80026E58; // type:func size:0xA8
+memclr = 0x80026F00; // type:func size:0x2C allow_duplicated:True visibility:local use_non_matching_label:False
+
+// LIBETC.LIB VMODE.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SetVideoMode = 0x80026F2C; // type:func size:0x18
+GetVideoMode = 0x80026F44; // type:func size:0x10
+
+// LIBSN.LIB SNMAIN.OBJ (signature of PsyQ 3.3-4.6, identical in all): crt0; main and OPENING.EXE link 2MBYTE.OBJ instead
+__SN_ENTRY_POINT = 0x80026F54; // type:func size:0xA8
+__main = 0x80026FFC; // type:func size:0x70
+__do_global_dtors = 0x8002706C; // type:func size:0x68
+
+// LIBAPI.LIB C57.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+InitHeap = 0x800270D4; // type:func size:0x10
+
+// LIBSND.LIB SSCLOSE.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsClose = 0x800270E4; // type:func size:0x17C
+SsSeqClose = 0x80027260; // type:func size:0x24
+SsSepClose = 0x80027284; // type:func size:0x24
+
+// LIBSND.LIB SSEND.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsEnd = 0x800272A8; // type:func size:0xC4
+
+// LIBSND.LIB SSINIT.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsInit = 0x8002736C; // type:func size:0xE8
+
+// LIBSND.LIB SSINIT_C.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE): calls SpuInit, so not SSINIT_H (SsInitHot)
+SsInit = 0x80027454; // type:func size:0x30
+
+// LIBSND.LIB SSOPENQ.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsSeqOpen = 0x80027484; // type:func size:0x310
+
+// LIBSND.LIB CC_0.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsContBankChange = 0x80027794; // type:func size:0x80
+
+// LIBSND.LIB CC_6.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsContDataEntry = 0x80027814; // type:func size:0x430
+
+// LIBSND.LIB CC_7.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsContMainVol = 0x80027C44; // type:func size:0xD8
+
+// LIBSND.LIB CC_10.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsContPanpot = 0x80027D1C; // type:func size:0xD0
+
+// LIBSND.LIB CC_64.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsContDamper = 0x80027DEC; // type:func size:0xB0
+
+// LIBSND.LIB CC_91.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsContExternal = 0x80027E9C; // type:func size:0x90
+
+// LIBSND.LIB CC_98.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsContNrpn1 = 0x80027F2C; // type:func size:0x138
+
+// LIBSND.LIB CC_99.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsContNrpn2 = 0x80028064; // type:func size:0x13C
+
+// LIBSND.LIB CC_100.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsContRpn1 = 0x800281A0; // type:func size:0x78
+
+// LIBSND.LIB CC_101.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsContRpn2 = 0x80028218; // type:func size:0x78
+
+// LIBSND.LIB CC_121.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsContResetAll = 0x80028290; // type:func size:0xC4
+
+// LIBSND.LIB DE_0.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSetNrpnVabAttr0 = 0x80028354; // type:func size:0x90
+
+// LIBSND.LIB DE_1.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSetNrpnVabAttr1 = 0x800283E4; // type:func size:0xBC
+
+// LIBSND.LIB DE_2.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSetNrpnVabAttr2 = 0x800284A0; // type:func size:0x90
+
+// LIBSND.LIB DE_3.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSetNrpnVabAttr3 = 0x80028530; // type:func size:0x90
+
+// LIBSND.LIB DE_4.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSetNrpnVabAttr4 = 0x800285C0; // type:func size:0xB4
+
+// LIBSND.LIB CCADSR.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsUtResolveADSR = 0x80028674; // type:func size:0x5C
+_SsUtBuildADSR = 0x800286D0; // type:func size:0x8C
+
+// LIBSND.LIB DE_5.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSetNrpnVabAttr5 = 0x8002875C; // type:func size:0xB8
+
+// LIBSND.LIB DE_6.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSetNrpnVabAttr6 = 0x80028814; // type:func size:0xB0
+
+// LIBSND.LIB DE_7.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSetNrpnVabAttr7 = 0x800288C4; // type:func size:0xB0
+
+// LIBSND.LIB DE_8.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSetNrpnVabAttr8 = 0x80028974; // type:func size:0xB4
+
+// LIBSND.LIB DE_9.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSetNrpnVabAttr9 = 0x80028A28; // type:func size:0xB8
+
+// LIBSND.LIB DE_10.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSetNrpnVabAttr10 = 0x80028AE0; // type:func size:0xB4
+
+// LIBSND.LIB DE_11.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSetNrpnVabAttr11 = 0x80028B94; // type:func size:0xA8
+
+// LIBSND.LIB DE_12.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSetNrpnVabAttr12 = 0x80028C3C; // type:func size:0xDC
+
+// LIBSND.LIB DE_13.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSetNrpnVabAttr13 = 0x80028D18; // type:func size:0xA0
+
+// LIBSND.LIB DE_14.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSetNrpnVabAttr14 = 0x80028DB8; // type:func size:0xA0
+
+// LIBSND.LIB DE_15.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE): same bytes as DE_17/18/19; named by link order (DE_0..DE_16 are in archive order)
+_SsSetNrpnVabAttr15 = 0x80028E58; // type:func size:0x24
+
+// LIBSND.LIB DE_16.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSetNrpnVabAttr16 = 0x80028E7C; // type:func size:0x28
+
+// LIBSND.LIB DE_17.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE): same bytes as DE_15/18/19; named by link order
+_SsSetNrpnVabAttr17 = 0x80028EA4; // type:func size:0x24
+
+// LIBSND.LIB DE_18.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE): same bytes as DE_15/17/19; named by link order
+_SsSetNrpnVabAttr18 = 0x80028EC8; // type:func size:0x24
+
+// LIBSND.LIB DE_19.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE): same bytes as DE_15/17/18; named by link order
+_SsSetNrpnVabAttr19 = 0x80028EEC; // type:func size:0x24
+
+// LIBSND.LIB MIDIBEND.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSetPitchBend = 0x80028F10; // type:func size:0xB8
+
+// LIBSND.LIB MIDICC.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSetControlChange = 0x80028FC8; // type:func size:0x240
+
+// LIBSND.LIB MIDIMETA.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsGetMetaEvent = 0x80029208; // type:func size:0x1D8
+
+// LIBSND.LIB MIDINOTE.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsNoteOn = 0x800293E0; // type:func size:0xE8
+
+// LIBSND.LIB MIDIPROG.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSetProgramChange = 0x800294C8; // type:func size:0x78
+
+// LIBSND.LIB MIDITIME.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsReadDeltaValue = 0x80029540; // type:func size:0xB8
+
+// LIBSND.LIB SEQINIT.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsInitSoundSeq = 0x800295F8; // type:func size:0x318
+
+// LIBSND.LIB SSPLAY.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsSeqPlay = 0x80029910; // type:func size:0x38
+SsSepPlay = 0x80029948; // type:func size:0x38
+
+// LIBSND.LIB SSQUIT.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE): calls SpuQuit; same bytes as SSNOFF/GS_106/_OP_VDEL/_OP_VNEW
+SsQuit = 0x80029980; // type:func size:0x20
+
+// LIBSND.LIB PLAYMODE.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+Snd_SetPlayMode = 0x800299A0; // type:func size:0x100
+
+// LIBSND.LIB SSSATTR.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsSetSerialAttr = 0x80029AA0; // type:func size:0x94
+
+// LIBSND.LIB SSSMV.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsSetMVol = 0x80029B34; // type:func size:0x50
+
+// LIBSND.LIB SSSTART.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsStart = 0x80029B84; // type:func size:0x268
+SsStart = 0x80029DEC; // type:func size:0x20
+SsStart2 = 0x80029E0C; // type:func size:0x20
+_SsTrapIntrVSync = 0x80029E2C; // type:func size:0x40
+_SsSeqCalledTbyT_1per2 = 0x80029E6C; // type:func size:0x50
+
+// LIBAPI.LIB COUNTER.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SetRCnt = 0x80029EBC; // type:func size:0x9C
+GetRCnt = 0x80029F58; // type:func size:0x38
+StartRCnt = 0x80029F90; // type:func size:0x34
+StopRCnt = 0x80029FC4; // type:func size:0x38
+ResetRCnt = 0x80029FFC; // type:func size:0x38
+
+// LIBSND.LIB SSCALL.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsSeqCalledTbyT = 0x8002A034; // type:func size:0x274
+
+// LIBSND.LIB CRES.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSndCrescendo = 0x8002A2A8; // type:func size:0x2E0
+
+// LIBSND.LIB DECRES.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSndDecrescendo = 0x8002A588; // type:func size:0x2A0
+
+// LIBSND.LIB PAUSE.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSndPause = 0x8002A828; // type:func size:0xA4
+
+// LIBSND.LIB PLAY.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSndPlay = 0x8002A8CC; // type:func size:0x2C
+
+// LIBSND.LIB MIDIREAD.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSeqPlay = 0x8002A8F8; // type:func size:0x110
+_SsSeqGetEof = 0x8002AA08; // type:func size:0x1C4
+_SsGetSeqData = 0x8002ABCC; // type:func size:0x2E4
+
+// LIBSND.LIB NEXT.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSndNextSep = 0x8002AEB0; // type:func size:0x108
+
+// LIBSND.LIB REPLAY.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSndReplay = 0x8002AFB8; // type:func size:0x68
+
+// LIBSND.LIB SSSTOP.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSndStop = 0x8002B020; // type:func size:0x168
+SsSeqStop = 0x8002B188; // type:func size:0x28
+SsSepStop = 0x8002B1B0; // type:func size:0x2C
+
+// LIBSND.LIB SSSV.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsSetSerialVol = 0x8002B1DC; // type:func size:0xFC
+
+// LIBSND.LIB SSTABLE.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsSetTableSize = 0x8002B2D8; // type:func size:0x1E0
+
+// LIBSND.LIB SSTICK.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsSetTickMode = 0x8002B4B8; // type:func size:0x16C
+
+// LIBSND.LIB SSVOL.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSndSetVol = 0x8002B624; // type:func size:0x38
+SsSeqSetVol = 0x8002B65C; // type:func size:0x30
+SsSepSetVol = 0x8002B68C; // type:func size:0x38
+SsSeqGetVol = 0x8002B6C4; // type:func size:0x34
+
+// LIBSND.LIB TEMPO.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsSndTempo = 0x8002B6F8; // type:func size:0x1E0
+
+// LIBSND.LIB UT_AKO.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsUtAllKeyOff = 0x8002B8D8; // type:func size:0x138
+
+// LIBSND.LIB UT_GPA.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsUtGetProgAtr = 0x8002BA10; // type:func size:0x108
+
+// LIBSND.LIB UT_GVA.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsUtGetVagAtr = 0x8002BB18; // type:func size:0x23C
+
+// LIBSND.LIB UT_KEY.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsUtKeyOn = 0x8002BD54; // type:func size:0x39C
+SsUtKeyOff = 0x8002C0F0; // type:func size:0x118
+
+// LIBSND.LIB UT_RDEL.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsUtSetReverbDelay = 0x8002C208; // type:func size:0x40
+
+// LIBSND.LIB UT_RDEP.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsUtSetReverbDepth = 0x8002C248; // type:func size:0x98
+
+// LIBSND.LIB UT_REV.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsUtSetReverbType = 0x8002C2E0; // type:func size:0xA4
+SsUtGetReverbType = 0x8002C384; // type:func size:0x10
+
+// LIBSND.LIB UT_RFB.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsUtSetReverbFeedback = 0x8002C394; // type:func size:0x40
+
+// LIBSND.LIB UT_ROFF.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE): calls SpuSetReverb; same bytes as S_I
+SsUtReverbOff = 0x8002C3D4; // type:func size:0x20
+
+// LIBSND.LIB UT_RON.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE): calls SpuSetReverb; same bytes as S_IH
+SsUtReverbOn = 0x8002C3F4; // type:func size:0x20
+
+// LIBSND.LIB UT_SVA.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsUtSetVagAtr = 0x8002C414; // type:func size:0x1C8
+
+// LIBSND.LIB VM_ALOC1.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsVmAlloc = 0x8002C5DC; // type:func size:0x26C
+
+// LIBSND.LIB VM_ALOC2.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsVmDoAllocate = 0x8002C848; // type:func size:0x214
+
+// LIBSND.LIB VM_DOFF.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsVmDamperOff = 0x8002CA5C; // type:func size:0x10
+
+// LIBSND.LIB VM_DON.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsVmDamperOn = 0x8002CA6C; // type:func size:0x14
+
+// LIBSND.LIB VM_F.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsVmFlush = 0x8002CA80; // type:func size:0x3B4
+
+// LIBSND.LIB VM_INIT.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsVmInit = 0x8002CE34; // type:func size:0x310
+
+// LIBSND.LIB VM_KEY.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsVmKeyOn = 0x8002D144; // type:func size:0x550
+_SsVmKeyOff = 0x8002D694; // type:func size:0x14C
+_SsVmSeKeyOn = 0x8002D7E0; // type:func size:0xEC
+_SsVmSeKeyOff = 0x8002D8CC; // type:func size:0x34
+KeyOnCheck = 0x8002D900; // type:func size:0x8
+
+// LIBSND.LIB VM_N2P.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+note2pitch = 0x8002D908; // type:func size:0xC4
+note2pitch2 = 0x8002D9CC; // type:func size:0xFC
+
+// LIBSND.LIB VM_NO1.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+vmNoiseOn = 0x8002DAC8; // type:func size:0x4CC
+
+// LIBSND.LIB VM_NOFF.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+vmNoiseOff = 0x8002DF94; // type:func size:0x44
+
+// LIBSND.LIB VM_NOWOF.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsVmKeyOffNow = 0x8002DFD8; // type:func size:0xD0
+
+// LIBSND.LIB VM_NOWON.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsVmKeyOnNow = 0x8002E0A8; // type:func size:0x4E4
+
+// LIBSND.LIB VM_PB.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsVmPBVoice = 0x8002E58C; // type:func size:0x200
+_SsVmPitchBend = 0x8002E78C; // type:func size:0xF0
+
+// LIBSND.LIB VM_SEQ.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsVmSetSeqVol = 0x8002E87C; // type:func size:0x540
+_SsVmGetSeqVol = 0x8002EDBC; // type:func size:0x6C
+_SsVmGetSeqLVol = 0x8002EE28; // type:func size:0x50
+_SsVmGetSeqRVol = 0x8002EE78; // type:func size:0x50
+_SsVmSeqKeyOff = 0x8002EEC8; // type:func size:0x9C
+
+// LIBSND.LIB VM_STAV.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsVmSelectToneAndVag = 0x8002EF64; // type:func size:0xB4
+
+// LIBSND.LIB VM_VOL.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsVmSetVol = 0x8002F018; // type:func size:0x584
+
+// LIBSND.LIB VM_VSU.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SsVmVSetUp = 0x8002F59C; // type:func size:0xC4
+
+// LIBSND.LIB VS_MONO.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsSetMono = 0x8002F660; // type:func size:0x14
+SsSetStereo = 0x8002F674; // type:func size:0x10
+
+// LIBSND.LIB VS_VAB.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsVabClose = 0x8002F684; // type:func size:0x84
+
+// LIBSND.LIB VS_VH.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsVabOpenHead = 0x8002F708; // type:func size:0x30
+SsVabOpenHeadSticky = 0x8002F738; // type:func size:0x30
+SsVabFakeHead = 0x8002F768; // type:func size:0x30
+SsVabOpenHeadWithMode = 0x8002F798; // type:func size:0x3DC
+
+// LIBSND.LIB VS_VTB.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsVabTransBody = 0x8002FB74; // type:func size:0xC0
+
+// LIBSND.LIB VS_VTC.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SsVabTransCompleted = 0x8002FC34; // type:func size:0x28
+
+// LIBSPU.LIB S_I.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE): calls _SpuInit; same bytes as UT_ROFF
+SpuInit = 0x8002FC5C; // type:func size:0x20
+
+// LIBSPU.LIB S_INI.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SpuInit = 0x8002FC7C; // type:func size:0xF8
+SpuStart = 0x8002FD74; // type:func size:0x7C
+
+// LIBAPI.LIB A08.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+OpenEvent = 0x8002FDF0; // type:func size:0x10
+
+// LIBAPI.LIB A12.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+EnableEvent = 0x8002FE00; // type:func size:0x10
+
+// LIBSPU.LIB SPU.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_spu_init = 0x8002FE10; // type:func size:0x294
+_spu_writeByIO = 0x800300A4; // type:func size:0x1CC
+_spu_FiDMA = 0x80030270; // type:func size:0xD0
+_spu_r_ = 0x80030340; // type:func size:0xBC
+_spu_t = 0x800303FC; // type:func size:0x290
+_spu_write = 0x8003068C; // type:func size:0x88
+_spu_read = 0x80030714; // type:func size:0x68
+_spu_FsetRXX = 0x8003077C; // type:func size:0x48
+_spu_FsetRXXa = 0x800307C4; // type:func size:0xA4
+_spu_FgetRXXa = 0x80030868; // type:func size:0x3C
+_spu_FsetPCR = 0x800308A4; // type:func size:0x60
+_spu_FsetDelayW = 0x80030904; // type:func size:0x2C
+_spu_FsetDelayR = 0x80030930; // type:func size:0x2C
+_spu_FwaitFs = 0x8003095C; // type:func size:0x60
+
+// LIBSPU.LIB S_DCB.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SpuDataCallback = 0x800309BC; // type:func size:0x24
+
+// LIBSPU.LIB S_Q.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SpuQuit = 0x800309E0; // type:func size:0x7C
+
+// LIBAPI.LIB A09.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+CloseEvent = 0x80030A5C; // type:func size:0x10
+
+// LIBAPI.LIB A13.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+DisableEvent = 0x80030A6C; // type:func size:0x10
+
+// LIBSPU.LIB S_M_INIT.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SpuInitMalloc = 0x80030A7C; // type:func size:0x54
+
+// LIBSPU.LIB S_M_M.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SpuMalloc = 0x80030AD0; // type:func size:0x2C8
+
+// LIBSPU.LIB S_M_INT.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_spu_gcSPU = 0x80030D98; // type:func size:0x308
+
+// LIBSPU.LIB S_M_F.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SpuFree = 0x800310A0; // type:func size:0x7C
+
+// LIBSPU.LIB S_SNV.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SpuSetNoiseVoice = 0x8003111C; // type:func size:0x24
+
+// LIBSPU.LIB S_SAV.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SpuSetAnyVoice = 0x80031140; // type:func size:0x208
+
+// LIBSPU.LIB S_SR.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SpuSetReverb = 0x80031348; // type:func size:0xD0
+
+// LIBSPU.LIB S_M_UTIL.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_SpuIsInAllocateArea = 0x80031418; // type:func size:0x80
+_SpuIsInAllocateArea_ = 0x80031498; // type:func size:0x8C
+
+// LIBSPU.LIB S_SRMP.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SpuSetReverbModeParam = 0x80031524; // type:func size:0x4F8
+
+// LIBSPU.LIB S_SRA.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_spu_setReverbAttr = 0x80031A1C; // type:func size:0x4D0
+
+// LIBSPU.LIB S_CRWA.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SpuClearReverbWorkArea = 0x80031EEC; // type:func size:0x19C
+
+// LIBAPI.LIB A10.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+WaitEvent = 0x80032088; // type:func size:0x10
+
+// LIBSPU.LIB S_W.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE): calls _spu_write; same bytes as S_R
+SpuWrite = 0x80032098; // type:func size:0x60
+
+// LIBSPU.LIB S_STSA.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SpuSetTransferStartAddr = 0x800320F8; // type:func size:0x58
+
+// LIBSPU.LIB S_STM.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SpuSetTransferMode = 0x80032150; // type:func size:0x34
+
+// LIBSPU.LIB S_ITC.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SpuIsTransferCompleted = 0x80032184; // type:func size:0xA8
+
+// LIBAPI.LIB A11.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+TestEvent = 0x8003222C; // type:func size:0x10
+
+// LIBSPU.LIB S_IT.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+_spu_setInTransfer = 0x8003223C; // type:func size:0x2C
+_spu_getInTransfer = 0x80032268; // type:func size:0x18
+
+// LIBSPU.LIB S_SCA.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
+SpuSetCommonAttr = 0x80032280; // type:func size:0x394

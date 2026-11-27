@@ -95,7 +95,7 @@ typedef struct {
     int has_raddr;
     const char *unit;       /* source of the object that defines it, e.g. src/main/10770.c */
     const char *obj;        /* build/<m>/....o */
-    int orig_asm;           /* listed in config/original_asm.txt */
+    int orig_asm;           /* listed in the module's ORIGINAL-ASM list (orig_asm_path) */
 } func_t;
 
 typedef struct {
@@ -105,7 +105,7 @@ typedef struct {
     const char *syms_path;  /* config/symbols.main.txt */
     const char *yaml_path;  /* config/main.yaml */
     const char *build_dir;  /* build/main */
-    const char *orig_asm_path; /* config/original_asm.txt */
+    const char *orig_asm_path; /* config/original_asm.txt (main), config/original_asm.<m>.txt */
     uint32_t vram, rom;     /* file offset = vaddr - vram + rom */
     int have_vram;
     elf_t *elf;
@@ -117,6 +117,11 @@ typedef struct {
     int nfunc;
     map_t byname;           /* name -> func_t* */
 } module_t;
+
+/* config/original_asm.<module>.txt, or config/original_asm.txt for main (module.c). */
+const char *orig_asm_path(const char *module);
+/* The names of every config/original_asm*.txt list. */
+void read_all_orig_asm(strvec_t *out);
 
 /* Fill defaults from the module name and parse its yaml; then module_load reads everything. */
 void module_init(module_t *m, const char *name);

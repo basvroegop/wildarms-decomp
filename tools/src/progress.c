@@ -1,7 +1,8 @@
 /* progress.c -- progress report with both headline numbers, per module and per unit:
      matched under the rules: defined in C, bytes MATCH, and no [match] rule finding;
      bytes matched:           defined in C and bytes MATCH, whatever the rules say.
-   ORIGINAL-ASM functions (config/original_asm.txt) are left out of both and of the totals.
+   ORIGINAL-ASM functions (the module's list: config/original_asm.<m>.txt, for main config/original_asm.txt)
+   are left out of both and of the totals. A C definition counts for a module only under src/<m>/.
 
    usage: progress [-m module]... (default: main) */
 #include "common.h"
@@ -37,6 +38,7 @@ static void do_module(const char *mod, ruleset_t *rs, strvec_t *cnames, strvec_t
     tally_t *units = xcalloc(m.nfunc + 1, sizeof(tally_t));
     int nunits = 0;
     strvec_t pending = {0}, differ = {0}, orig = {0};
+    char *srcpre = xasprintf("src/%s/", mod);
 
     for (int i = 0; i < m.nfunc; i++) {
         func_t *f = &m.funcs[i];
@@ -61,7 +63,10 @@ static void do_module(const char *mod, ruleset_t *rs, strvec_t *cnames, strvec_t
         total.nf++;
         total.sz += size;
 
-        int ci = sv_find(cnames, f->name);
+        int ci = -1;
+        for (int k = 0; k < cnames->n && ci < 0; k++)
+            if (!strcmp(cnames->v[k], f->name) && !strncmp(cfiles->v[k], srcpre, strlen(srcpre)))
+                ci = k;
         if (ci < 0)
             continue; /* INCLUDE_ASM or assembly: not matched */
         diffres_t d = func_diff(&m, f, 0, NULL);
@@ -108,6 +113,7 @@ static void do_module(const char *mod, ruleset_t *rs, strvec_t *cnames, strvec_t
         if (!module_func(&m, m.orig_asm.v[k]))
             printf("   %-28s (listed, but not a function of this module)\n", m.orig_asm.v[k]);
     free(units);
+    free(srcpre);
 }
 
 int main(int argc, char **argv)
@@ -124,7 +130,7 @@ int main(int argc, char **argv)
     if (!mods.n)
         sv_push(&mods, "main");
     strvec_t orig = {0}, cnames = {0}, cfiles = {0};
-    read_name_list("config/original_asm.txt", &orig);
+    read_all_orig_asm(&orig);
     ruleset_t rs;
     rules_run(&rs, &orig);
     rules_c_functions(&rs, &cnames, &cfiles);

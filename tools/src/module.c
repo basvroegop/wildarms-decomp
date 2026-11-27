@@ -24,6 +24,31 @@ static char *yaml_value(const char *line, const char *key)
     return xstrndup(v, e - v);
 }
 
+/* ORIGINAL-ASM lists: config/original_asm.<module>.txt per module; the main module's list predates the
+   other modules and is config/original_asm.txt (an original_asm.main.txt, if one is ever made, wins). */
+const char *orig_asm_path(const char *module)
+{
+    char *own = xasprintf("config/original_asm.%s.txt", module);
+    if (file_exists(own) || strcmp(module, "main") != 0)
+        return own;
+    free(own);
+    return "config/original_asm.txt";
+}
+
+/* Every module's list, for the rules (R18 exemptions hold wherever the function is defined). */
+void read_all_orig_asm(strvec_t *out)
+{
+    static const char *const suf[] = {".txt", NULL};
+    strvec_t files = {0};
+    list_files("config", suf, &files);
+    for (int i = 0; i < files.n; i++) {
+        const char *b = strrchr(files.v[i], '/');
+        b = b ? b + 1 : files.v[i];
+        if (!strncmp(b, "original_asm.", 13))
+            read_name_list(files.v[i], out);
+    }
+}
+
 void module_init(module_t *m, const char *name)
 {
     memset(m, 0, sizeof(*m));
@@ -32,7 +57,7 @@ void module_init(module_t *m, const char *name)
     m->syms_path = xasprintf("config/symbols.%s.txt", name);
     m->yaml_path = xasprintf("config/%s.yaml", name);
     m->build_dir = xasprintf("build/%s", name);
-    m->orig_asm_path = "config/original_asm.txt";
+    m->orig_asm_path = orig_asm_path(name);
 
     /* target_path, and the first segment with a vram: its start is the file offset of that vram. */
     char *y = (char *)read_file(m->yaml_path, NULL);

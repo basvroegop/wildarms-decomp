@@ -1,0 +1,325 @@
+# OPENING.EXE: the opening (MDEC movie) program that SCUS_946.08 starts (AGENTS.md section 1).
+# Header: text 0x80140000, 0x37000 bytes, entry 0x80149B7C (__SN_ENTRY_POINT of 2MBYTE.OBJ, as in main).
+# Its crt0 clears the bss 0x80176858-0x801F2900 and sets $gp to 0x801767B8, the start of .sdata.
+name: OPENING.EXE
+sha1: eb6d3b6d3a31e847dc9f9d19736eae907abb5331
+options:
+  basename: opening
+  target_path: extracted/OPENING.EXE
+  elf_path: build/opening.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/opening
+  src_path: src/opening
+  build_path: build/opening
+  asset_path: assets/opening
+  ld_script_path: build/opening.ld
+  ld_dependencies: True
+  find_file_boundaries: True
+  gp_value: 0x801767B8
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  include_asm_macro_style: maspsx_hack
+  migrate_rodata_to_functions: True
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+  symbol_addrs_path: [config/symbols.opening.txt]
+  undefined_funcs_auto_path: build/opening.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/opening.undefined_syms_auto.txt
+  subalign: 4
+  ld_align_section_vram_end: False
+  ld_bss_is_noload: True
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+segments:
+  - name: header
+    type: header
+    start: 0x0
+  - name: opening
+    type: code
+    start: 0x800
+    vram: 0x80140000
+    bss_size: 0x7C0A8
+    align: 4
+    subsegments:
+      # Game rodata, paired with the units (src/opening/<file offset>.c). Six units: 3B9C is the opening
+      # program's own; the other five are the same code as parts of WILDARMS.EXE (instructions equal,
+      # relocated addresses aside), four of them also in SCUS_946.08 (config/boot.yaml).
+      - [0x800, rodata] # unattributed lead block: a self-pointer word, then zeros (main's also starts with one)
+      - [0xA04, .rodata, 3B9C]
+      - [0x2A44, .rodata, 659C] # jtbl of func_80146B28
+      - [0x2A6C, .rodata, 80C8] # "sim:\AF_E.CD" (func_80147930), as at the end of main's 11D28 .rodata
+      - [0x2A7C, .rodata, 9D4C] # "0123456789ABCDEF", "" and the jtbl of func_80149628
+      - [0x2B18, rodata] # unattributed const game tables (data-only object(s)); main has the same tables at 0x8001DC48
+      # PsyQ library rodata, one subsegment per object, in link order (the same objects and sizes as in main).
+      - [0x318C, rodata, psyq/libgpu/prim] # LIBGPU.LIB PRIM.OBJ
+      - [0x325C, rodata, psyq/libgpu/sys] # LIBGPU.LIB SYS.OBJ
+      - [0x3490, rodata, psyq/libcd/event] # LIBCD.LIB EVENT.OBJ
+      - [0x34A8, rodata, psyq/libcd/sys] # LIBCD.LIB SYS.OBJ
+      - [0x35EC, rodata, psyq/libcd/bios] # LIBCD.LIB BIOS.OBJ
+      - [0x3700, rodata, psyq/libcd/iso9660] # LIBCD.LIB ISO9660.OBJ
+      - [0x38EC, rodata, psyq/libcd/cdread] # LIBCD.LIB CDREAD.OBJ
+      - [0x3930, rodata, psyq/libcd/c_011] # LIBCD.LIB C_011.OBJ
+      - [0x3948, rodata, psyq/libetc/vsync] # LIBETC.LIB VSYNC.OBJ
+      - [0x3958, rodata, psyq/libetc/intr] # LIBETC.LIB INTR.OBJ
+      - [0x39C4, rodata, psyq/libetc/intr_dma] # LIBETC.LIB INTR_DMA.OBJ
+      - [0x39F0, rodata, psyq/libsnd/ssopenq] # LIBSND.LIB SSOPENQ.OBJ
+      - [0x3A14, rodata, psyq/libsnd/seqinit] # LIBSND.LIB SEQINIT.OBJ
+      - [0x3A50, rodata, psyq/libsnd/sstick] # LIBSND.LIB SSTICK.OBJ
+      - [0x3A68, rodata, psyq/libspu/spu] # LIBSPU.LIB SPU.OBJ
+      - [0x3AB0, rodata, psyq/libspu/s_sca] # LIBSPU.LIB S_SCA.OBJ
+      - [0x3AF0, rodata, psyq/libpress/libpress] # LIBPRESS.LIB LIBPRESS.OBJ
+      # Game code, one C file per translation unit.
+      # 3B9C: the opening program (main = func_80143C8C). Its last four functions equal the last four of
+      # main's 10770 (func_800227EC-func_80022920), and its .data starts with the same table as 10770's.
+      - [0x3B9C, c, 3B9C]
+      # 659C = main's func_80062804-func_80064200 (the second half of main's unit 515FC).
+      - [0x659C, c, 659C]
+      # 80C8 = main's func_80022FC8-func_800236A0 (the end of main's unit 11D28).
+      - [0x80C8, c, 80C8]
+      # 8854 = main's func_80064958-func_80065010 (inside main's unit 53710).
+      - [0x8854, c, 8854]
+      # 91D0 = main's func_8002EF2C-func_8002F934 (the end of main's unit 13CAC, without func_8002FAA8).
+      - [0x91D0, c, 91D0]
+      # 9D4C = main's func_80064330-func_800647A0 (the start of main's unit 53710), linked after 8854 and 91D0.
+      - [0x9D4C, c, 9D4C]
+      # PsyQ runtime libraries, one subsegment per library object (see config/symbols.opening.txt).
+      - [0xA374, asm, psyq/2mbyte] # 2MBYTE.OBJ
+      - [0xA438, asm, psyq/libapi/c57] # LIBAPI.LIB C57.OBJ
+      - [0xA448, asm, psyq/libapi/c67] # LIBAPI.LIB C67.OBJ
+      - [0xA458, asm, psyq/libapi/c81] # LIBAPI.LIB C81.OBJ
+      - [0xA468, asm, psyq/libapi/c112] # LIBAPI.LIB C112.OBJ
+      - [0xA478, asm, psyq/libapi/c113] # LIBAPI.LIB C113.OBJ
+      - [0xA488, asm, psyq/libapi/a36] # LIBAPI.LIB A36.OBJ
+      - [0xA498, asm, psyq/libapi/a37] # LIBAPI.LIB A37.OBJ
+      - [0xA4A8, asm, psyq/libapi/a50] # LIBAPI.LIB A50.OBJ
+      - [0xA4B8, asm, psyq/libapi/a51] # LIBAPI.LIB A51.OBJ
+      - [0xA4C8, asm, psyq/libapi/a52] # LIBAPI.LIB A52.OBJ
+      - [0xA4D8, asm, psyq/libapi/a54] # LIBAPI.LIB A54.OBJ
+      - [0xA4E8, asm, psyq/libc/c21] # LIBC.LIB C21.OBJ
+      - [0xA4F8, asm, psyq/libc/c27] # LIBC.LIB C27.OBJ
+      - [0xA508, asm, psyq/libc/c40] # LIBC.LIB C40.OBJ
+      - [0xA518, asm, psyq/libc/c47] # LIBC.LIB C47.OBJ
+      - [0xA528, asm, psyq/libcard/init] # LIBCARD.LIB INIT.OBJ
+      - [0xA5E4, asm, psyq/libapi/a91] # LIBAPI.LIB A91.OBJ
+      - [0xA5F4, asm, psyq/libcard/a74] # LIBCARD.LIB A74.OBJ
+      - [0xA604, asm, psyq/libcard/a75] # LIBCARD.LIB A75.OBJ
+      - [0xA614, asm, psyq/libcard/a76] # LIBCARD.LIB A76.OBJ
+      - [0xA624, asm, psyq/libcard/patch] # LIBCARD.LIB PATCH.OBJ
+      - [0xA7C4, asm, psyq/libapi/c68] # LIBAPI.LIB C68.OBJ
+      - [0xA7D4, asm, psyq/libcard/end] # LIBCARD.LIB END.OBJ
+      - [0xA854, asm, psyq/libgpu/ext] # LIBGPU.LIB EXT.OBJ
+      - [0xAB1C, asm, psyq/libgpu/prim] # LIBGPU.LIB PRIM.OBJ
+      - [0xB408, asm, psyq/libgpu/sys] # LIBGPU.LIB SYS.OBJ
+      - [0xE49C, asm, psyq/libapi/c73] # LIBAPI.LIB C73.OBJ
+      - [0xE4AC, asm, psyq/libc/c42] # LIBC.LIB C42.OBJ
+      - [0xE4BC, asm, psyq/libc/c63] # LIBC.LIB C63.OBJ
+      - [0xE4CC, asm, psyq/libgte/msc00] # LIBGTE.LIB MSC00.OBJ
+      - [0xE55C, asm, psyq/libgte/mtx_07] # LIBGTE.LIB MTX_07.OBJ
+      - [0xE58C, asm, psyq/libgte/mtx_08] # LIBGTE.LIB MTX_08.OBJ
+      - [0xE6BC, asm, psyq/libgte/mtx_09] # LIBGTE.LIB MTX_09.OBJ
+      - [0xE6EC, asm, psyq/libgte/mtx_12] # LIBGTE.LIB MTX_12.OBJ
+      - [0xE70C, asm, psyq/libgte/reg12] # LIBGTE.LIB REG12.OBJ
+      - [0xE72C, asm, psyq/libgte/reg13] # LIBGTE.LIB REG13.OBJ
+      - [0xE73C, asm, psyq/libgte/cmb_00] # LIBGTE.LIB CMB_00.OBJ
+      - [0xE7BC, asm, psyq/libgte/fgo_01] # LIBGTE.LIB FGO_01.OBJ
+      - [0xEA4C, asm, psyq/libgte/patchgte] # LIBGTE.LIB PATCHGTE.OBJ
+      - [0xEAEC, asm, psyq/libcd/cdrom] # LIBCD.LIB CDROM.OBJ
+      - [0xEB1C, asm, psyq/libcd/event] # LIBCD.LIB EVENT.OBJ
+      - [0xEC24, asm, psyq/libapi/a07] # LIBAPI.LIB A07.OBJ
+      - [0xEC34, asm, psyq/libcd/sys] # LIBCD.LIB SYS.OBJ
+      - [0xF3A0, asm, psyq/libcd/bios] # LIBCD.LIB BIOS.OBJ
+      - [0x10A88, asm, psyq/libc/a63] # LIBC.LIB A63.OBJ
+      - [0x10AA8, asm, psyq/libcd/iso9660] # LIBCD.LIB ISO9660.OBJ
+      - [0x11468, asm, psyq/libc/c23] # LIBC.LIB C23.OBJ
+      - [0x11478, asm, psyq/libc/c24] # LIBC.LIB C24.OBJ
+      - [0x11488, asm, psyq/libcd/cdread] # LIBCD.LIB CDREAD.OBJ
+      - [0x11A7C, asm, psyq/libcd/cdread2] # LIBCD.LIB CDREAD2.OBJ
+      - [0x11B30, asm, psyq/libcd/c_002] # LIBCD.LIB C_002.OBJ
+      - [0x11B90, asm, psyq/libcd/c_004] # LIBCD.LIB C_004.OBJ
+      - [0x11C80, asm, psyq/libcd/c_005] # LIBCD.LIB C_005.OBJ
+      - [0x11D08, asm, psyq/libcd/c_007] # LIBCD.LIB C_007.OBJ
+      - [0x11DC0, asm, psyq/libcd/c_008] # LIBCD.LIB C_008.OBJ
+      - [0x11DFC, asm, psyq/libcd/c_009] # LIBCD.LIB C_009.OBJ
+      - [0x11EC0, asm, psyq/libcd/c_010] # LIBCD.LIB C_010.OBJ
+      - [0x11EE0, asm, psyq/libcd/c_011] # LIBCD.LIB C_011.OBJ
+      - [0x12A40, asm, psyq/libetc/pad] # LIBETC.LIB PAD.OBJ
+      - [0x12AD8, asm, psyq/libapi/a22] # LIBAPI.LIB A22.OBJ
+      - [0x12AE8, asm, psyq/libapi/pad] # LIBAPI.LIB PAD.OBJ
+      - [0x12DE0, asm, psyq/libapi/a18] # LIBAPI.LIB A18.OBJ
+      - [0x12DF0, asm, psyq/libapi/a19] # LIBAPI.LIB A19.OBJ
+      - [0x12E00, asm, psyq/libapi/a20] # LIBAPI.LIB A20.OBJ
+      - [0x12E10, asm, psyq/libapi/a21] # LIBAPI.LIB A21.OBJ
+      - [0x12E20, asm, psyq/libapi/l02] # LIBAPI.LIB L02.OBJ
+      - [0x12E30, asm, psyq/libapi/l03] # LIBAPI.LIB L03.OBJ
+      - [0x12E40, asm, psyq/libapi/patch] # LIBAPI.LIB PATCH.OBJ
+      - [0x12ED0, asm, psyq/libetc/vsync] # LIBETC.LIB VSYNC.OBJ
+      - [0x130B4, asm, psyq/libapi/l10] # LIBAPI.LIB L10.OBJ
+      - [0x130C4, asm, psyq/libetc/intr] # LIBETC.LIB INTR.OBJ
+      - [0x137D4, asm, psyq/libapi/c114] # LIBAPI.LIB C114.OBJ
+      - [0x137F4, asm, psyq/libapi/a23] # LIBAPI.LIB A23.OBJ
+      - [0x13804, asm, psyq/libapi/a24] # LIBAPI.LIB A24.OBJ
+      - [0x13814, asm, psyq/libapi/a25] # LIBAPI.LIB A25.OBJ
+      - [0x13824, asm, psyq/libc/c19] # LIBC.LIB C19.OBJ
+      - [0x13834, asm, psyq/libetc/intr_vb] # LIBETC.LIB INTR_VB.OBJ
+      - [0x1395C, asm, psyq/libetc/intr_dma] # LIBETC.LIB INTR_DMA.OBJ
+      - [0x13C04, asm, psyq/libetc/vmode] # LIBETC.LIB VMODE.OBJ
+      - [0x13C2C, asm, psyq/libsnd/ssclose] # LIBSND.LIB SSCLOSE.OBJ
+      - [0x13DF0, asm, psyq/libsnd/ssend] # LIBSND.LIB SSEND.OBJ
+      - [0x13EB4, asm, psyq/libsnd/ssinit] # LIBSND.LIB SSINIT.OBJ
+      - [0x13F9C, asm, psyq/libsnd/ssinit_c] # LIBSND.LIB SSINIT_C.OBJ
+      - [0x13FCC, asm, psyq/libsnd/ssopenq] # LIBSND.LIB SSOPENQ.OBJ
+      - [0x142DC, asm, psyq/libsnd/cc_0] # LIBSND.LIB CC_0.OBJ
+      - [0x1435C, asm, psyq/libsnd/cc_6] # LIBSND.LIB CC_6.OBJ
+      - [0x1478C, asm, psyq/libsnd/cc_7] # LIBSND.LIB CC_7.OBJ
+      - [0x14864, asm, psyq/libsnd/cc_10] # LIBSND.LIB CC_10.OBJ
+      - [0x14934, asm, psyq/libsnd/cc_64] # LIBSND.LIB CC_64.OBJ
+      - [0x149E4, asm, psyq/libsnd/cc_91] # LIBSND.LIB CC_91.OBJ
+      - [0x14A74, asm, psyq/libsnd/cc_98] # LIBSND.LIB CC_98.OBJ
+      - [0x14BAC, asm, psyq/libsnd/cc_99] # LIBSND.LIB CC_99.OBJ
+      - [0x14CE8, asm, psyq/libsnd/cc_100] # LIBSND.LIB CC_100.OBJ
+      - [0x14D60, asm, psyq/libsnd/cc_101] # LIBSND.LIB CC_101.OBJ
+      - [0x14DD8, asm, psyq/libsnd/cc_121] # LIBSND.LIB CC_121.OBJ
+      - [0x14E9C, asm, psyq/libsnd/de_0] # LIBSND.LIB DE_0.OBJ
+      - [0x14F2C, asm, psyq/libsnd/de_1] # LIBSND.LIB DE_1.OBJ
+      - [0x14FE8, asm, psyq/libsnd/de_2] # LIBSND.LIB DE_2.OBJ
+      - [0x15078, asm, psyq/libsnd/de_3] # LIBSND.LIB DE_3.OBJ
+      - [0x15108, asm, psyq/libsnd/de_4] # LIBSND.LIB DE_4.OBJ
+      - [0x151BC, asm, psyq/libsnd/ccadsr] # LIBSND.LIB CCADSR.OBJ
+      - [0x152A4, asm, psyq/libsnd/de_5] # LIBSND.LIB DE_5.OBJ
+      - [0x1535C, asm, psyq/libsnd/de_6] # LIBSND.LIB DE_6.OBJ
+      - [0x1540C, asm, psyq/libsnd/de_7] # LIBSND.LIB DE_7.OBJ
+      - [0x154BC, asm, psyq/libsnd/de_8] # LIBSND.LIB DE_8.OBJ
+      - [0x15570, asm, psyq/libsnd/de_9] # LIBSND.LIB DE_9.OBJ
+      - [0x15628, asm, psyq/libsnd/de_10] # LIBSND.LIB DE_10.OBJ
+      - [0x156DC, asm, psyq/libsnd/de_11] # LIBSND.LIB DE_11.OBJ
+      - [0x15784, asm, psyq/libsnd/de_12] # LIBSND.LIB DE_12.OBJ
+      - [0x15860, asm, psyq/libsnd/de_13] # LIBSND.LIB DE_13.OBJ
+      - [0x15900, asm, psyq/libsnd/de_14] # LIBSND.LIB DE_14.OBJ
+      - [0x159A0, asm, psyq/libsnd/de_15] # LIBSND.LIB DE_15.OBJ
+      - [0x159C4, asm, psyq/libsnd/de_16] # LIBSND.LIB DE_16.OBJ
+      - [0x159EC, asm, psyq/libsnd/de_17] # LIBSND.LIB DE_17.OBJ
+      - [0x15A10, asm, psyq/libsnd/de_18] # LIBSND.LIB DE_18.OBJ
+      - [0x15A34, asm, psyq/libsnd/de_19] # LIBSND.LIB DE_19.OBJ
+      - [0x15A58, asm, psyq/libsnd/midibend] # LIBSND.LIB MIDIBEND.OBJ
+      - [0x15B10, asm, psyq/libsnd/midicc] # LIBSND.LIB MIDICC.OBJ
+      - [0x15D50, asm, psyq/libsnd/midimeta] # LIBSND.LIB MIDIMETA.OBJ
+      - [0x15F28, asm, psyq/libsnd/midinote] # LIBSND.LIB MIDINOTE.OBJ
+      - [0x16010, asm, psyq/libsnd/midiprog] # LIBSND.LIB MIDIPROG.OBJ
+      - [0x16088, asm, psyq/libsnd/miditime] # LIBSND.LIB MIDITIME.OBJ
+      - [0x16140, asm, psyq/libsnd/seqinit] # LIBSND.LIB SEQINIT.OBJ
+      - [0x16458, asm, psyq/libsnd/ssplay] # LIBSND.LIB SSPLAY.OBJ
+      - [0x164C8, asm, psyq/libsnd/ssquit] # LIBSND.LIB SSQUIT.OBJ
+      - [0x164E8, asm, psyq/libsnd/playmode] # LIBSND.LIB PLAYMODE.OBJ
+      - [0x165E8, asm, psyq/libsnd/sssattr] # LIBSND.LIB SSSATTR.OBJ
+      - [0x1667C, asm, psyq/libsnd/sssmv] # LIBSND.LIB SSSMV.OBJ
+      - [0x166CC, asm, psyq/libsnd/ssstart] # LIBSND.LIB SSSTART.OBJ
+      - [0x16A04, asm, psyq/libapi/counter] # LIBAPI.LIB COUNTER.OBJ
+      - [0x16B7C, asm, psyq/libsnd/sscall] # LIBSND.LIB SSCALL.OBJ
+      - [0x16DF0, asm, psyq/libsnd/cres] # LIBSND.LIB CRES.OBJ
+      - [0x170D0, asm, psyq/libsnd/decres] # LIBSND.LIB DECRES.OBJ
+      - [0x17370, asm, psyq/libsnd/pause] # LIBSND.LIB PAUSE.OBJ
+      - [0x17414, asm, psyq/libsnd/play] # LIBSND.LIB PLAY.OBJ
+      - [0x17440, asm, psyq/libsnd/midiread] # LIBSND.LIB MIDIREAD.OBJ
+      - [0x179F8, asm, psyq/libsnd/next] # LIBSND.LIB NEXT.OBJ
+      - [0x17B00, asm, psyq/libsnd/replay] # LIBSND.LIB REPLAY.OBJ
+      - [0x17B68, asm, psyq/libsnd/ssstop] # LIBSND.LIB SSSTOP.OBJ
+      - [0x17D24, asm, psyq/libsnd/sssv] # LIBSND.LIB SSSV.OBJ
+      - [0x17E20, asm, psyq/libsnd/sstable] # LIBSND.LIB SSTABLE.OBJ
+      - [0x18000, asm, psyq/libsnd/sstick] # LIBSND.LIB SSTICK.OBJ
+      - [0x1816C, asm, psyq/libsnd/ssvol] # LIBSND.LIB SSVOL.OBJ
+      - [0x18240, asm, psyq/libsnd/tempo] # LIBSND.LIB TEMPO.OBJ
+      - [0x18420, asm, psyq/libsnd/ut_ako] # LIBSND.LIB UT_AKO.OBJ
+      - [0x18558, asm, psyq/libsnd/ut_gpa] # LIBSND.LIB UT_GPA.OBJ
+      - [0x18660, asm, psyq/libsnd/ut_gva] # LIBSND.LIB UT_GVA.OBJ
+      - [0x1889C, asm, psyq/libsnd/ut_key] # LIBSND.LIB UT_KEY.OBJ
+      - [0x18D50, asm, psyq/libsnd/ut_rdel] # LIBSND.LIB UT_RDEL.OBJ
+      - [0x18D90, asm, psyq/libsnd/ut_rdep] # LIBSND.LIB UT_RDEP.OBJ
+      - [0x18E28, asm, psyq/libsnd/ut_rev] # LIBSND.LIB UT_REV.OBJ
+      - [0x18EDC, asm, psyq/libsnd/ut_rfb] # LIBSND.LIB UT_RFB.OBJ
+      - [0x18F1C, asm, psyq/libsnd/ut_roff] # LIBSND.LIB UT_ROFF.OBJ
+      - [0x18F3C, asm, psyq/libsnd/ut_ron] # LIBSND.LIB UT_RON.OBJ
+      - [0x18F5C, asm, psyq/libsnd/ut_sva] # LIBSND.LIB UT_SVA.OBJ
+      - [0x19124, asm, psyq/libsnd/vm_aloc1] # LIBSND.LIB VM_ALOC1.OBJ
+      - [0x19390, asm, psyq/libsnd/vm_aloc2] # LIBSND.LIB VM_ALOC2.OBJ
+      - [0x195A4, asm, psyq/libsnd/vm_doff] # LIBSND.LIB VM_DOFF.OBJ
+      - [0x195B4, asm, psyq/libsnd/vm_don] # LIBSND.LIB VM_DON.OBJ
+      - [0x195C8, asm, psyq/libsnd/vm_f] # LIBSND.LIB VM_F.OBJ
+      - [0x1997C, asm, psyq/libsnd/vm_init] # LIBSND.LIB VM_INIT.OBJ
+      - [0x19C8C, asm, psyq/libsnd/vm_key] # LIBSND.LIB VM_KEY.OBJ
+      - [0x1A450, asm, psyq/libsnd/vm_n2p] # LIBSND.LIB VM_N2P.OBJ
+      - [0x1A610, asm, psyq/libsnd/vm_no1] # LIBSND.LIB VM_NO1.OBJ
+      - [0x1AADC, asm, psyq/libsnd/vm_noff] # LIBSND.LIB VM_NOFF.OBJ
+      - [0x1AB20, asm, psyq/libsnd/vm_nowof] # LIBSND.LIB VM_NOWOF.OBJ
+      - [0x1ABF0, asm, psyq/libsnd/vm_nowon] # LIBSND.LIB VM_NOWON.OBJ
+      - [0x1B0D4, asm, psyq/libsnd/vm_pb] # LIBSND.LIB VM_PB.OBJ
+      - [0x1B3C4, asm, psyq/libsnd/vm_seq] # LIBSND.LIB VM_SEQ.OBJ
+      - [0x1BAAC, asm, psyq/libsnd/vm_stav] # LIBSND.LIB VM_STAV.OBJ
+      - [0x1BB60, asm, psyq/libsnd/vm_vol] # LIBSND.LIB VM_VOL.OBJ
+      - [0x1C0E4, asm, psyq/libsnd/vm_vsu] # LIBSND.LIB VM_VSU.OBJ
+      - [0x1C1A8, asm, psyq/libsnd/vs_mono] # LIBSND.LIB VS_MONO.OBJ
+      - [0x1C1CC, asm, psyq/libsnd/vs_vab] # LIBSND.LIB VS_VAB.OBJ
+      - [0x1C250, asm, psyq/libsnd/vs_vh] # LIBSND.LIB VS_VH.OBJ
+      - [0x1C6BC, asm, psyq/libsnd/vs_vtb] # LIBSND.LIB VS_VTB.OBJ
+      - [0x1C77C, asm, psyq/libsnd/vs_vtc] # LIBSND.LIB VS_VTC.OBJ
+      - [0x1C7A4, asm, psyq/libspu/s_i] # LIBSPU.LIB S_I.OBJ
+      - [0x1C7C4, asm, psyq/libspu/s_ini] # LIBSPU.LIB S_INI.OBJ
+      - [0x1C938, asm, psyq/libapi/a08] # LIBAPI.LIB A08.OBJ
+      - [0x1C948, asm, psyq/libapi/a12] # LIBAPI.LIB A12.OBJ
+      - [0x1C958, asm, psyq/libspu/spu] # LIBSPU.LIB SPU.OBJ
+      - [0x1D504, asm, psyq/libspu/s_dcb] # LIBSPU.LIB S_DCB.OBJ
+      - [0x1D528, asm, psyq/libspu/s_q] # LIBSPU.LIB S_Q.OBJ
+      - [0x1D5A4, asm, psyq/libapi/a09] # LIBAPI.LIB A09.OBJ
+      - [0x1D5B4, asm, psyq/libapi/a13] # LIBAPI.LIB A13.OBJ
+      - [0x1D5C4, asm, psyq/libspu/s_m_init] # LIBSPU.LIB S_M_INIT.OBJ
+      - [0x1D618, asm, psyq/libspu/s_m_m] # LIBSPU.LIB S_M_M.OBJ
+      - [0x1D8E0, asm, psyq/libspu/s_m_int] # LIBSPU.LIB S_M_INT.OBJ
+      - [0x1DBE8, asm, psyq/libspu/s_m_f] # LIBSPU.LIB S_M_F.OBJ
+      - [0x1DC64, asm, psyq/libspu/s_snv] # LIBSPU.LIB S_SNV.OBJ
+      - [0x1DC88, asm, psyq/libspu/s_sav] # LIBSPU.LIB S_SAV.OBJ
+      - [0x1DE90, asm, psyq/libspu/s_sr] # LIBSPU.LIB S_SR.OBJ
+      - [0x1DF60, asm, psyq/libspu/s_m_util] # LIBSPU.LIB S_M_UTIL.OBJ
+      - [0x1E06C, asm, psyq/libspu/s_srmp] # LIBSPU.LIB S_SRMP.OBJ
+      - [0x1E564, asm, psyq/libspu/s_sra] # LIBSPU.LIB S_SRA.OBJ
+      - [0x1EA34, asm, psyq/libspu/s_crwa] # LIBSPU.LIB S_CRWA.OBJ
+      - [0x1EBD0, asm, psyq/libapi/a10] # LIBAPI.LIB A10.OBJ
+      - [0x1EBE0, asm, psyq/libspu/s_w] # LIBSPU.LIB S_W.OBJ
+      - [0x1EC40, asm, psyq/libspu/s_stsa] # LIBSPU.LIB S_STSA.OBJ
+      - [0x1EC98, asm, psyq/libspu/s_stm] # LIBSPU.LIB S_STM.OBJ
+      - [0x1ECCC, asm, psyq/libspu/s_itc] # LIBSPU.LIB S_ITC.OBJ
+      - [0x1ED74, asm, psyq/libapi/a11] # LIBAPI.LIB A11.OBJ
+      - [0x1ED84, asm, psyq/libspu/s_it] # LIBSPU.LIB S_IT.OBJ
+      - [0x1EDC8, asm, psyq/libspu/s_sca] # LIBSPU.LIB S_SCA.OBJ
+      - [0x1F15C, asm, psyq/libpress/libpress] # LIBPRESS.LIB LIBPRESS.OBJ
+      - [0x1F8BC, asm, psyq/libpress/vlc] # LIBPRESS.LIB VLC.OBJ
+      # Game .data.
+      - [0x1FC54, data, 3B9C]
+      # PsyQ library data, one subsegment per library: each block starts at its 8-byte library header word,
+      # or at the first datum its objects reference (as in config/main.yaml).
+      - [0x1FD70, data, psyq/libcard] # LIBCARD.LIB: library header word only
+      - [0x1FD78, data, psyq/libgpu] # LIBGPU.LIB
+      - [0x1FEE8, data, psyq/libgte] # LIBGTE.LIB (first datum: InitGeom's)
+      - [0x23F88, data, psyq/libcd] # LIBCD.LIB
+      - [0x24394, data, psyq/libapi] # LIBAPI.LIB PAD.OBJ
+      - [0x243A0, data, psyq/libetc] # LIBETC.LIB
+      - [0x254B0, data, psyq/libsnd] # LIBSND.LIB (with LIBAPI COUNTER.OBJ's data, linked between SSSTART and SSCALL)
+      - [0x256A0, data, psyq/libspu] # LIBSPU.LIB
+      - [0x25E74, data, psyq/libpress] # LIBPRESS.LIB: LIBPRESS.OBJ, then VLC.OBJ's decoding tables
+      # Game .sdata per unit ($gp base at its start); no library .sdata.
+      - [0x36FB8, sdata, 3B9C]
+      - [0x3700C, sdata, 659C]
+      - [0x3701C, sdata, 80C8]
+      - [0x37048, sdata, 8854]
+      - [0x3704C, sdata, 91D0]
+      - [0x37050, sdata, 9D4C]
+      # .sbss/.bss: 3B9C's and 9D4C's file-local statics (game objects come first), then the PsyQ statics and
+      # the linker-allocated commons of game and libraries (not attributed).
+      - { type: sbss, vram: 0x80176858, name: 3B9C }
+      - { type: sbss, vram: 0x80176868, name: rest_sbss } # PsyQ .sbss and .sbss commons
+      - { type: bss, vram: 0x80176A40, name: 3B9C }
+      - { type: bss, vram: 0x801CC640, name: 9D4C }
+      - { type: bss, vram: 0x801CC650, name: rest_bss } # PsyQ .bss and .bss commons
+  - [0x37058, bin, exe_padding]
+  - [0x37800]

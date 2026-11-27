@@ -1,7 +1,8 @@
 /* fdiff.c -- per-function byte check: a function's bytes in build/<module>.elf against the retail EXE.
 
-   usage: fdiff [-m module] [-v] [-a | function...]
-   Without functions, checks every function defined in C under src/. Exit status 1 if any differs. */
+   usage: fdiff [-m module]... [-v] [-a | function...]
+   A named function is checked in every given module that has it. Without functions, checks every function
+   defined in C under src/<module>/, per module. Exit status 1 if any differs. */
 #include "common.h"
 
 #include <stdlib.h>
@@ -9,9 +10,9 @@
 
 static void usage(void)
 {
-    fprintf(stderr, "usage: fdiff [-m module] [-v] [-a | function...]\n"
+    fprintf(stderr, "usage: fdiff [-m module]... [-v] [-a | function...]\n"
                     "  -a         every function symbol of the built module (a self-test against the gate)\n"
-                    "  -m module  splat module (default main): build/<m>.elf, config/<m>.yaml, config/symbols.<m>.txt\n"
+                    "  -m module  splat module, repeatable (default main): build/<m>.elf, config/<m>.yaml, symbols.<m>.txt\n"
                     "  -v         instruction listing: '*' differs, 'r' differs only in a relocated field\n");
     exit(2);
 }
@@ -45,7 +46,7 @@ static int report(module_t *m, func_t *f, int verbose)
 
 int main(int argc, char **argv)
 {
-    const char *mod = "main";
+    strvec_t mods = {0};
     int verbose = 0, every = 0, i;
     for (i = 1; i < argc && argv[i][0] == '-'; i++) {
         if (!strcmp(argv[i], "-v"))
@@ -53,47 +54,73 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "-a"))
             every = 1;
         else if (!strcmp(argv[i], "-m") && i + 1 < argc)
-            mod = argv[++i];
+            sv_push(&mods, argv[++i]);
         else
             usage();
     }
-    module_t m;
-    module_init(&m, mod);
-    module_load(&m);
+    if (!mods.n)
+        sv_push(&mods, "main");
+    module_t *m = xcalloc(mods.n, sizeof(module_t));
+    for (int k = 0; k < mods.n; k++) {
+        module_init(&m[k], mods.v[k]);
+        module_load(&m[k]);
+    }
 
-    strvec_t names = {0}, files = {0};
+    /* What to check, per module: named functions in every module that has them; else each module's C. */
+    strvec_t *names = xcalloc(mods.n, sizeof(strvec_t));
+    int bad = 0, nmatch = 0, ntotal = 0;
     if (every) {
-        for (int k = 0; k < m.nfunc; k++)
-            sv_push(&names, m.funcs[k].name);
+        for (int k = 0; k < mods.n; k++)
+            for (int j = 0; j < m[k].nfunc; j++)
+                sv_push(&names[k], m[k].funcs[j].name);
     } else if (i < argc) {
-        for (; i < argc; i++)
-            sv_push(&names, argv[i]);
+        for (; i < argc; i++) {
+            int found = 0;
+            for (int k = 0; k < mods.n; k++)
+                if (module_func(&m[k], argv[i])) {
+                    sv_push(&names[k], argv[i]);
+                    found = 1;
+                }
+            if (!found) {
+                printf("%-28s ERROR      not a function in any module (stale build? run make)\n", argv[i]);
+                bad++;
+                ntotal++;
+            }
+        }
     } else {
         ruleset_t rs;
-        strvec_t all = {0};
-        rules_run(&rs, &m.orig_asm);
+        strvec_t orig = {0}, all = {0}, files = {0};
+        read_all_orig_asm(&orig);
+        rules_run(&rs, &orig);
         rules_c_functions(&rs, &all, &files);
-        char *pre = xasprintf("src/%s/", mod);
-        for (int k = 0; k < all.n; k++)
-            if (!strncmp(files.v[k], pre, strlen(pre)))
-                sv_push(&names, all.v[k]);
-        free(pre);
-    }
-    int bad = 0, nmatch = 0;
-    for (int k = 0; k < names.n; k++) {
-        func_t *f = module_func(&m, names.v[k]);
-        if (!f) {
-            printf("%-28s ERROR      not a function in %s (stale build? run make)\n", names.v[k], m.elf_path);
-            bad++;
-            continue;
+        for (int k = 0; k < mods.n; k++) {
+            char *pre = xasprintf("src/%s/", mods.v[k]);
+            for (int j = 0; j < all.n; j++)
+                if (!strncmp(files.v[j], pre, strlen(pre)))
+                    sv_push(&names[k], all.v[j]);
+            free(pre);
         }
-        int r = report(&m, f, verbose);
-        bad += r;
-        nmatch += !r;
-        if (verbose && k + 1 < names.n)
-            printf("\n");
     }
-    if (names.n > 1)
-        printf("%d functions: %d MATCH, %d not\n", names.n, nmatch, bad);
+    int printed = 0;
+    for (int k = 0; k < mods.n; k++) {
+        if (mods.n > 1 && names[k].n)
+            printf("%smodule %s (%s)\n", printed++ ? "\n" : "", mods.v[k], m[k].exe_path);
+        for (int j = 0; j < names[k].n; j++) {
+            func_t *f = module_func(&m[k], names[k].v[j]);
+            ntotal++;
+            if (!f) {
+                printf("%-28s ERROR      not a function in %s (stale build? run make)\n", names[k].v[j], m[k].elf_path);
+                bad++;
+                continue;
+            }
+            int r = report(&m[k], f, verbose);
+            bad += r;
+            nmatch += !r;
+            if (verbose && j + 1 < names[k].n)
+                printf("\n");
+        }
+    }
+    if (ntotal > 1)
+        printf("%d functions: %d MATCH, %d not\n", ntotal, nmatch, bad);
     return bad ? 1 : 0;
 }

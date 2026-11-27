@@ -1,0 +1,682 @@
+# Functions of module opening (OPENING.EXE) not to be decompiled: excluded from the matched count and
+# from the total (tools/src/progress.c reads config/original_asm.<module>.txt). Same format as
+# config/original_asm.txt; a name that occurs more than once (the local memcpy, memset and memclr
+# copies) is listed once and covers every copy.
+# Source: the PsyQ objects in config/symbols.opening.txt. The classification (assembly or vendor C) of
+# the objects that WILDARMS.EXE also links is the one in config/original_asm.txt; the others were read.
+
+# ===== Written in assembly =====
+# 2MBYTE.OBJ: crt0: sets $gp/$sp, clears bss, data words inside .text
+__main
+__SN_ENTRY_POINT
+# LIBAPI.LIB C57.OBJ: BIOS call stub
+InitHeap
+# LIBAPI.LIB C67.OBJ: BIOS call stub
+Exec
+# LIBAPI.LIB C81.OBJ: BIOS call stub
+LoadExec
+# LIBAPI.LIB C112.OBJ: BIOS call stub
+_bu_init
+# LIBAPI.LIB C113.OBJ: BIOS call stub
+_96_init
+# LIBAPI.LIB A36.OBJ: syscall
+EnterCriticalSection
+# LIBAPI.LIB A37.OBJ: syscall
+ExitCriticalSection
+# LIBAPI.LIB A50.OBJ: BIOS call stub
+open
+# LIBAPI.LIB A51.OBJ: BIOS call stub
+lseek
+# LIBAPI.LIB A52.OBJ: BIOS call stub
+read
+# LIBAPI.LIB A54.OBJ: BIOS call stub
+close
+# LIBC.LIB C21.OBJ: BIOS call stub
+strcat
+# LIBC.LIB C27.OBJ: BIOS call stub
+strlen
+# LIBC.LIB C40.OBJ: BIOS call stub
+bzero
+# LIBC.LIB C47.OBJ: BIOS call stub
+rand
+# LIBAPI.LIB A91.OBJ: BIOS call stub
+ChangeClearPAD
+# LIBCARD.LIB A74.OBJ: BIOS call stub
+InitCARD2
+# LIBCARD.LIB A75.OBJ: BIOS call stub
+StartCARD2
+# LIBCARD.LIB A76.OBJ: BIOS call stub
+StopCARD2
+# LIBCARD.LIB PATCH.OBJ: BIOS patch blob: copied code, self-address tables
+func_80149E24
+_patch_card
+_patch_card2
+# LIBAPI.LIB C68.OBJ: BIOS call stub
+FlushCache
+# LIBCARD.LIB END.OBJ: saves $ra in a global, jalr to the B0 table
+_ExitCard
+# LIBC.LIB C43.OBJ: BIOS call stub
+memset
+# LIBAPI.LIB C73.OBJ: BIOS call stub
+GPU_cw
+# LIBC.LIB C42.OBJ: BIOS call stub
+memcpy
+# LIBC.LIB C63.OBJ: BIOS call stub
+printf
+# LIBGTE.LIB MSC00.OBJ: cop0 Status write and GTE control registers; $ra saved in a global
+InitGeom
+# LIBGTE.LIB MTX_07.OBJ: leaf with $t0-$t2 allocation GCC does not produce
+TransMatrix
+# LIBGTE.LIB MTX_08.OBJ: leaf with $t0-$t5 allocation GCC does not produce
+ScaleMatrix
+# LIBGTE.LIB MTX_09.OBJ: GTE register sequence, no GCC frame
+SetRotMatrix
+# LIBGTE.LIB MTX_12.OBJ: GTE register sequence, no GCC frame
+SetTransMatrix
+# LIBGTE.LIB REG12.OBJ: GTE register sequence, no GCC frame
+SetGeomOffset
+# LIBGTE.LIB REG13.OBJ: GTE register sequence, no GCC frame
+SetGeomScreen
+# LIBGTE.LIB CMB_00.OBJ: GTE register sequence (rtpt/rtps, cfc2/mfc2), no GCC frame
+RotTransPers4
+# LIBGTE.LIB FGO_01.OBJ: leaf with $t7-$t9 allocation GCC does not produce
+RotMatrix
+# LIBGTE.LIB PATCHGTE.OBJ: cop0/BIOS patching
+_patch_gte
+# LIBAPI.LIB A07.OBJ: BIOS call stub
+DeliverEvent
+# LIBC.LIB A63.OBJ: BIOS call stub
+puts
+# LIBC.LIB C23.OBJ: BIOS call stub
+strcmp
+# LIBC.LIB C24.OBJ: BIOS call stub
+strncmp
+# LIBAPI.LIB A22.OBJ: BIOS call stub
+PAD_dr
+# LIBAPI.LIB A18.OBJ: BIOS call stub
+InitPAD2
+# LIBAPI.LIB A19.OBJ: BIOS call stub
+StartPAD2
+# LIBAPI.LIB A20.OBJ: BIOS call stub
+StopPAD2
+# LIBAPI.LIB A21.OBJ: BIOS call stub
+PAD_init2
+# LIBAPI.LIB L02.OBJ: BIOS call stub
+SysEnqIntRP
+# LIBAPI.LIB L03.OBJ: BIOS call stub
+SysDeqIntRP
+# LIBAPI.LIB PATCH.OBJ: jumps through patch vectors with jr $t1, no frame
+EnablePAD
+DesablePAD
+_patch_pad
+# LIBAPI.LIB L10.OBJ: BIOS call stub
+ChangeClearRCnt
+# LIBAPI.LIB C114.OBJ: BIOS call stub
+_96_remove
+# LIBAPI.LIB A23.OBJ: BIOS call stub
+ReturnFromException
+# LIBAPI.LIB A24.OBJ: BIOS call stub
+ResetEntryInt
+# LIBAPI.LIB A25.OBJ: BIOS call stub
+HookEntryInt
+# LIBC.LIB C19.OBJ: BIOS call stub
+setjmp
+# LIBAPI.LIB A08.OBJ: BIOS call stub
+OpenEvent
+# LIBAPI.LIB A12.OBJ: BIOS call stub
+EnableEvent
+# LIBAPI.LIB A09.OBJ: BIOS call stub
+CloseEvent
+# LIBAPI.LIB A13.OBJ: BIOS call stub
+DisableEvent
+# LIBAPI.LIB A10.OBJ: BIOS call stub
+WaitEvent
+# LIBAPI.LIB A11.OBJ: BIOS call stub
+TestEvent
+# LIBPRESS.LIB VLC.OBJ: hand-written decoder with a data word in .text (D_8015F0BC), no GCC frame
+DecDCTvlcSize
+DecDCTvlc
+
+# ===== Vendor C library objects =====
+# LIBCARD.LIB INIT.OBJ
+InitCARD
+StartCARD
+StopCARD
+# LIBGPU.LIB EXT.OBJ
+LoadTPage
+LoadClut
+LoadClut2
+SetDefDrawEnv
+SetDefDispEnv
+# LIBGPU.LIB PRIM.OBJ
+GetTPage
+GetClut
+DumpTPage
+DumpClut
+NextPrim
+IsEndPrim
+AddPrim
+AddPrims
+CatPrim
+TermPrim
+SetSemiTrans
+SetShadeTex
+SetPolyF3
+SetPolyFT3
+SetPolyG3
+SetPolyGT3
+SetPolyF4
+SetPolyFT4
+SetPolyG4
+SetPolyGT4
+SetSprt8
+SetSprt16
+SetSprt
+SetTile1
+SetTile8
+SetTile16
+SetTile
+SetLineF2
+SetLineG2
+SetLineF3
+SetLineG3
+SetLineF4
+SetLineG4
+SetDrawTPage
+SetDrawMove
+SetDrawLoad
+MargePrim
+DumpDrawEnv
+DumpDispEnv
+# LIBGPU.LIB SYS.OBJ
+ResetGraph
+SetGraphReverse
+SetGraphDebug
+SetGraphQueue
+GetGraphType
+GetGraphDebug
+DrawSyncCallback
+SetDispMask
+DrawSync
+checkRECT
+ClearImage
+ClearImage2
+LoadImage
+StoreImage
+MoveImage
+ClearOTag
+ClearOTagR
+DrawPrim
+DrawOTag
+PutDrawEnv
+DrawOTagEnv
+GetDrawEnv
+PutDispEnv
+GetDispEnv
+GetODE
+SetTexWindow
+SetDrawArea
+SetDrawOffset
+SetPriority
+SetDrawMode
+SetDrawEnv
+SetDrawEnv2
+get_mode
+get_cs
+get_ce
+get_ofs
+get_tw
+get_dx
+_status
+_otc
+_clr
+_dws
+_drs
+_ctl
+_getctl
+_cwb
+_cwc
+_param
+_addque
+_addque2
+_exeque
+_reset
+_sync
+set_alarm
+get_alarm
+_version
+# LIBCD.LIB CDROM.OBJ
+StSetRing
+# LIBCD.LIB EVENT.OBJ
+CdInit
+def_cbsync
+def_cbready
+def_cbread
+# LIBCD.LIB SYS.OBJ
+CdStatus
+CdMode
+CdLastCom
+CdLastPos
+CdReset
+CdFlush
+CdSetDebug
+CdComstr
+CdIntstr
+CdSync
+CdReady
+CdSyncCallback
+CdReadyCallback
+CdControl
+CdControlF
+CdControlB
+CdMix
+CdGetSector
+CdDataCallback
+CdDataSync
+CdIntToPos
+CdPosToInt
+# LIBCD.LIB BIOS.OBJ
+getintr
+CD_sync
+CD_ready
+CD_cw
+CD_vol
+CD_flush
+CD_initvol
+CD_initintr
+CD_init
+CD_datasync
+CD_getsector
+CD_set_test_parmnum
+callback
+# LIBCD.LIB ISO9660.OBJ
+CdSearchFile
+_cmp
+CD_newmedia
+CD_searchdir
+CD_cachefile
+cd_read
+# LIBCD.LIB CDREAD.OBJ
+cb_read
+cd_read_retry
+CdReadBreak
+CdRead
+CdReadSync
+CdReadCallback
+# LIBCD.LIB CDREAD2.OBJ
+CdRead2
+StCdInterrupt2
+# LIBCD.LIB C_002.OBJ
+StClearRing
+# LIBCD.LIB C_004.OBJ
+data_ready_callback
+StGetBackloc
+# LIBCD.LIB C_005.OBJ
+StSetStream
+# LIBCD.LIB C_007.OBJ
+StFreeRing
+# LIBCD.LIB C_008.OBJ
+init_ring_status
+# LIBCD.LIB C_009.OBJ
+StGetNext
+# LIBCD.LIB C_010.OBJ
+StSetMask
+# LIBCD.LIB C_011.OBJ
+StCdInterrupt
+mem2mem
+dma_execute
+# LIBETC.LIB PAD.OBJ
+PadInit
+PadRead
+PadStop
+# LIBAPI.LIB PAD.OBJ
+SetInitPadFlag
+ReadInitPadFlag
+PAD_init
+InitPAD
+StartPAD
+StopPAD
+SetPatchPad
+RemovePatchPad
+_Pad1
+_IsVSync
+# LIBETC.LIB VSYNC.OBJ
+VSync
+v_wait
+# LIBETC.LIB INTR.OBJ
+ResetCallback
+InterruptCallback
+DMACallback
+VSyncCallback
+VSyncCallbacks
+StopCallback
+RestartCallback
+CheckCallback
+GetIntrMask
+SetIntrMask
+startIntr
+trapIntr
+setIntr
+stopIntr
+restartIntr
+memclr
+# LIBETC.LIB INTR_VB.OBJ
+startIntrVSync
+trapIntrVSync
+setIntrVSync
+# LIBETC.LIB INTR_DMA.OBJ
+startIntrDMA
+trapIntrDMA
+setIntrDMA
+# LIBETC.LIB VMODE.OBJ
+SetVideoMode
+GetVideoMode
+# LIBSND.LIB SSCLOSE.OBJ
+_SsClose
+SsSeqClose
+SsSepClose
+# LIBSND.LIB SSEND.OBJ
+SsEnd
+# LIBSND.LIB SSINIT.OBJ
+_SsInit
+# LIBSND.LIB SSINIT_C.OBJ
+SsInit
+# LIBSND.LIB SSOPENQ.OBJ
+SsSeqOpen
+# LIBSND.LIB CC_0.OBJ
+_SsContBankChange
+# LIBSND.LIB CC_6.OBJ
+_SsContDataEntry
+# LIBSND.LIB CC_7.OBJ
+_SsContMainVol
+# LIBSND.LIB CC_10.OBJ
+_SsContPanpot
+# LIBSND.LIB CC_64.OBJ
+_SsContDamper
+# LIBSND.LIB CC_91.OBJ
+_SsContExternal
+# LIBSND.LIB CC_98.OBJ
+_SsContNrpn1
+# LIBSND.LIB CC_99.OBJ
+_SsContNrpn2
+# LIBSND.LIB CC_100.OBJ
+_SsContRpn1
+# LIBSND.LIB CC_101.OBJ
+_SsContRpn2
+# LIBSND.LIB CC_121.OBJ
+_SsContResetAll
+# LIBSND.LIB DE_0.OBJ
+_SsSetNrpnVabAttr0
+# LIBSND.LIB DE_1.OBJ
+_SsSetNrpnVabAttr1
+# LIBSND.LIB DE_2.OBJ
+_SsSetNrpnVabAttr2
+# LIBSND.LIB DE_3.OBJ
+_SsSetNrpnVabAttr3
+# LIBSND.LIB DE_4.OBJ
+_SsSetNrpnVabAttr4
+# LIBSND.LIB CCADSR.OBJ
+_SsUtResolveADSR
+_SsUtBuildADSR
+# LIBSND.LIB DE_5.OBJ
+_SsSetNrpnVabAttr5
+# LIBSND.LIB DE_6.OBJ
+_SsSetNrpnVabAttr6
+# LIBSND.LIB DE_7.OBJ
+_SsSetNrpnVabAttr7
+# LIBSND.LIB DE_8.OBJ
+_SsSetNrpnVabAttr8
+# LIBSND.LIB DE_9.OBJ
+_SsSetNrpnVabAttr9
+# LIBSND.LIB DE_10.OBJ
+_SsSetNrpnVabAttr10
+# LIBSND.LIB DE_11.OBJ
+_SsSetNrpnVabAttr11
+# LIBSND.LIB DE_12.OBJ
+_SsSetNrpnVabAttr12
+# LIBSND.LIB DE_13.OBJ
+_SsSetNrpnVabAttr13
+# LIBSND.LIB DE_14.OBJ
+_SsSetNrpnVabAttr14
+# LIBSND.LIB DE_15.OBJ
+_SsSetNrpnVabAttr15
+# LIBSND.LIB DE_16.OBJ
+_SsSetNrpnVabAttr16
+# LIBSND.LIB DE_17.OBJ
+_SsSetNrpnVabAttr17
+# LIBSND.LIB DE_18.OBJ
+_SsSetNrpnVabAttr18
+# LIBSND.LIB DE_19.OBJ
+_SsSetNrpnVabAttr19
+# LIBSND.LIB MIDIBEND.OBJ
+_SsSetPitchBend
+# LIBSND.LIB MIDICC.OBJ
+_SsSetControlChange
+# LIBSND.LIB MIDIMETA.OBJ
+_SsGetMetaEvent
+# LIBSND.LIB MIDINOTE.OBJ
+_SsNoteOn
+# LIBSND.LIB MIDIPROG.OBJ
+_SsSetProgramChange
+# LIBSND.LIB MIDITIME.OBJ
+_SsReadDeltaValue
+# LIBSND.LIB SEQINIT.OBJ
+_SsInitSoundSeq
+# LIBSND.LIB SSPLAY.OBJ
+SsSeqPlay
+SsSepPlay
+# LIBSND.LIB SSQUIT.OBJ
+SsQuit
+# LIBSND.LIB PLAYMODE.OBJ
+Snd_SetPlayMode
+# LIBSND.LIB SSSATTR.OBJ
+SsSetSerialAttr
+# LIBSND.LIB SSSMV.OBJ
+SsSetMVol
+# LIBSND.LIB SSSTART.OBJ
+_SsStart
+SsStart
+SsStart2
+_SsTrapIntrVSync
+_SsSeqCalledTbyT_1per2
+# LIBAPI.LIB COUNTER.OBJ
+SetRCnt
+GetRCnt
+StartRCnt
+StopRCnt
+ResetRCnt
+# LIBSND.LIB SSCALL.OBJ
+SsSeqCalledTbyT
+# LIBSND.LIB CRES.OBJ
+_SsSndCrescendo
+# LIBSND.LIB DECRES.OBJ
+_SsSndDecrescendo
+# LIBSND.LIB PAUSE.OBJ
+_SsSndPause
+# LIBSND.LIB PLAY.OBJ
+_SsSndPlay
+# LIBSND.LIB MIDIREAD.OBJ
+_SsSeqPlay
+_SsSeqGetEof
+_SsGetSeqData
+# LIBSND.LIB NEXT.OBJ
+_SsSndNextSep
+# LIBSND.LIB REPLAY.OBJ
+_SsSndReplay
+# LIBSND.LIB SSSTOP.OBJ
+_SsSndStop
+SsSeqStop
+SsSepStop
+# LIBSND.LIB SSSV.OBJ
+SsSetSerialVol
+# LIBSND.LIB SSTABLE.OBJ
+SsSetTableSize
+# LIBSND.LIB SSTICK.OBJ
+SsSetTickMode
+# LIBSND.LIB SSVOL.OBJ
+_SsSndSetVol
+SsSeqSetVol
+SsSepSetVol
+SsSeqGetVol
+# LIBSND.LIB TEMPO.OBJ
+_SsSndTempo
+# LIBSND.LIB UT_AKO.OBJ
+SsUtAllKeyOff
+# LIBSND.LIB UT_GPA.OBJ
+SsUtGetProgAtr
+# LIBSND.LIB UT_GVA.OBJ
+SsUtGetVagAtr
+# LIBSND.LIB UT_KEY.OBJ
+SsUtKeyOn
+SsUtKeyOff
+# LIBSND.LIB UT_RDEL.OBJ
+SsUtSetReverbDelay
+# LIBSND.LIB UT_RDEP.OBJ
+SsUtSetReverbDepth
+# LIBSND.LIB UT_REV.OBJ
+SsUtSetReverbType
+SsUtGetReverbType
+# LIBSND.LIB UT_RFB.OBJ
+SsUtSetReverbFeedback
+# LIBSND.LIB UT_ROFF.OBJ
+SsUtReverbOff
+# LIBSND.LIB UT_RON.OBJ
+SsUtReverbOn
+# LIBSND.LIB UT_SVA.OBJ
+SsUtSetVagAtr
+# LIBSND.LIB VM_ALOC1.OBJ
+_SsVmAlloc
+# LIBSND.LIB VM_ALOC2.OBJ
+_SsVmDoAllocate
+# LIBSND.LIB VM_DOFF.OBJ
+_SsVmDamperOff
+# LIBSND.LIB VM_DON.OBJ
+_SsVmDamperOn
+# LIBSND.LIB VM_F.OBJ
+_SsVmFlush
+# LIBSND.LIB VM_INIT.OBJ
+_SsVmInit
+# LIBSND.LIB VM_KEY.OBJ
+_SsVmKeyOn
+_SsVmKeyOff
+_SsVmSeKeyOn
+_SsVmSeKeyOff
+KeyOnCheck
+# LIBSND.LIB VM_N2P.OBJ
+note2pitch
+note2pitch2
+# LIBSND.LIB VM_NO1.OBJ
+vmNoiseOn
+# LIBSND.LIB VM_NOFF.OBJ
+vmNoiseOff
+# LIBSND.LIB VM_NOWOF.OBJ
+_SsVmKeyOffNow
+# LIBSND.LIB VM_NOWON.OBJ
+_SsVmKeyOnNow
+# LIBSND.LIB VM_PB.OBJ
+_SsVmPBVoice
+_SsVmPitchBend
+# LIBSND.LIB VM_SEQ.OBJ
+_SsVmSetSeqVol
+_SsVmGetSeqVol
+_SsVmGetSeqLVol
+_SsVmGetSeqRVol
+_SsVmSeqKeyOff
+# LIBSND.LIB VM_STAV.OBJ
+_SsVmSelectToneAndVag
+# LIBSND.LIB VM_VOL.OBJ
+_SsVmSetVol
+# LIBSND.LIB VM_VSU.OBJ
+_SsVmVSetUp
+# LIBSND.LIB VS_MONO.OBJ
+SsSetMono
+SsSetStereo
+# LIBSND.LIB VS_VAB.OBJ
+SsVabClose
+# LIBSND.LIB VS_VH.OBJ
+SsVabOpenHead
+SsVabOpenHeadSticky
+SsVabFakeHead
+SsVabOpenHeadWithMode
+# LIBSND.LIB VS_VTB.OBJ
+SsVabTransBody
+# LIBSND.LIB VS_VTC.OBJ
+SsVabTransCompleted
+# LIBSPU.LIB S_I.OBJ
+SpuInit
+# LIBSPU.LIB S_INI.OBJ
+_SpuInit
+SpuStart
+# LIBSPU.LIB SPU.OBJ
+_spu_init
+_spu_writeByIO
+_spu_FiDMA
+_spu_r_
+_spu_t
+_spu_write
+_spu_read
+_spu_FsetRXX
+_spu_FsetRXXa
+_spu_FgetRXXa
+_spu_FsetPCR
+_spu_FsetDelayW
+_spu_FsetDelayR
+_spu_FwaitFs
+# LIBSPU.LIB S_DCB.OBJ
+_SpuDataCallback
+# LIBSPU.LIB S_Q.OBJ
+SpuQuit
+# LIBSPU.LIB S_M_INIT.OBJ
+SpuInitMalloc
+# LIBSPU.LIB S_M_M.OBJ
+SpuMalloc
+# LIBSPU.LIB S_M_INT.OBJ
+_spu_gcSPU
+# LIBSPU.LIB S_M_F.OBJ
+SpuFree
+# LIBSPU.LIB S_SNV.OBJ
+SpuSetNoiseVoice
+# LIBSPU.LIB S_SAV.OBJ
+_SpuSetAnyVoice
+# LIBSPU.LIB S_SR.OBJ
+SpuSetReverb
+# LIBSPU.LIB S_M_UTIL.OBJ
+_SpuIsInAllocateArea
+_SpuIsInAllocateArea_
+# LIBSPU.LIB S_SRMP.OBJ
+SpuSetReverbModeParam
+# LIBSPU.LIB S_SRA.OBJ
+_spu_setReverbAttr
+# LIBSPU.LIB S_CRWA.OBJ
+SpuClearReverbWorkArea
+# LIBSPU.LIB S_W.OBJ
+SpuWrite
+# LIBSPU.LIB S_STSA.OBJ
+SpuSetTransferStartAddr
+# LIBSPU.LIB S_STM.OBJ
+SpuSetTransferMode
+# LIBSPU.LIB S_ITC.OBJ
+SpuIsTransferCompleted
+# LIBSPU.LIB S_IT.OBJ
+_spu_setInTransfer
+_spu_getInTransfer
+# LIBSPU.LIB S_SCA.OBJ
+SpuSetCommonAttr
+# LIBPRESS.LIB LIBPRESS.OBJ
+DecDCTReset
+DecDCTGetEnv
+DecDCTPutEnv
+DecDCTBufSize
+DecDCTin
+DecDCTout
+DecDCTinSync
+DecDCToutSync
+DecDCTinCallback
+DecDCToutCallback
+MDEC_reset
+MDEC_in
+MDEC_out
+MDEC_in_sync
+MDEC_out_sync
+MDEC_status
+timeout
