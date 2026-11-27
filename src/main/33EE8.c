@@ -39,6 +39,10 @@ s32 D_800D3040;
 s32 D_800D3054;
 s32 D_800D2F9C;
 s32 D_800D2FB8;
+s16 D_800D2D50;
+unk800D2D38_t *D_800D2D38;
+u8 *D_800D2C80;
+u8 *D_800D2C74;
 
 /*
 ================
@@ -336,7 +340,40 @@ void func_80045B58( unkWindow_t *win )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80045BC0);
+/*
+================
+func_80045BC0
+
+Fills the list the item windows show with the entries of D_80133DD8.unk_174 that character ch
+can put in slot (func_80046178), plus one empty row, and moves win's cursor and first row
+back into it
+================
+*/
+void func_80045BC0( unkWindow_t *win, s32 ch, s32 slot )
+{
+    s32 i;
+
+    D_800D2D5A = 0;
+    for ( i = 0; i < 0x100; i++ ) {
+        if ( D_80133DD8.unk_274[i] != 0 && func_80046178( ch, slot, i ) ) {
+            D_8010E6C0[D_800D2D5A] = i;
+            D_80104E00[D_800D2D5A] = D_80133DD8.unk_274[i];
+            D_800D2D5A++;
+        }
+    }
+    for ( i = D_800D2D5A; i < 0x100; i++ ) {
+        D_80104E00[i] = 0;
+    }
+    if ( D_800D2D5A < 0x100 ) {
+        D_800D2D5A++;
+    }
+    while ( D_800D2D5A <= win->unk_24[0] ) {
+        win->unk_24[0]--;
+        if ( win->unk_22 != 0 ) {
+            win->unk_22--;
+        }
+    }
+}
 
 /*
 ================
@@ -615,7 +652,40 @@ INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80046274);
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_800465D8);
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_800467C4);
+/*
+================
+func_800467C4
+
+Adds exp to character id's unk_20 (at most 9999999) and raises its level while it reaches the
+next level's unk_0, up to D_800D2D50 (func_800641E0 sound 5, func_800465D8 each); then
+recomputes its stats for the entry in its slot 1. How many levels it gained
+================
+*/
+s32 func_800467C4( s32 id, s32 exp )
+{
+    unkCharacter_t *ch;
+    unkLevel_t *levels;
+    s32 n;
+
+    ch = &D_80133DD8.unk_14[id];
+    ch->unk_20 += exp;
+    n = 0;
+    if ( ch->unk_20 > 9999999 ) {
+        ch->unk_20 = 9999999;
+    }
+    levels = D_800187A4[id];
+    while ( ch->unk_2 < D_800D2D50 && ch->unk_20 >= levels[ch->unk_2 + 1].unk_0 ) {
+        func_800641E0( 5 );
+        n++;
+        ch->unk_2++;
+        func_800465D8( id, ch->unk_2 );
+    }
+    if ( ch->unk_24[1] >= 0 ) {
+        func_80046CE8( ch, ch->unk_24[1], 0 );
+        func_80046BFC( ch, ch->unk_24[1] );
+    }
+    return n;
+}
 
 /*
 ================
@@ -819,7 +889,39 @@ void func_80046E1C( unkCharacter_t *ch )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80046EE0);
+/*
+================
+func_80046EE0
+
+Equips ch's slot from list slot list (D_80133DD8.unk_174/unk_274; -1 or an empty list slot
+empties it): what the slot held goes back to the list first. Slot 1 recomputes the stats and
+updates the battle unit
+================
+*/
+void func_80046EE0( unkCharacter_t *ch, s32 slot, s32 list )
+{
+    s32 i;
+
+    if ( ch->unk_24[slot] >= 0 ) {
+        i = func_80046058( ch->unk_24[slot] );
+        D_80133DD8.unk_174[i] = ch->unk_24[slot];
+        D_80133DD8.unk_274[i]++;
+        if ( slot == 1 ) {
+            func_80046CE8( ch, D_80133DD8.unk_174[i], 1 );
+            func_80046E1C( ch );
+        }
+    }
+    if ( list >= 0 && D_80133DD8.unk_274[list] != 0 ) {
+        ch->unk_24[slot] = D_80133DD8.unk_174[list];
+        D_80133DD8.unk_274[list]--;
+        if ( slot == 1 ) {
+            func_80046BFC( ch, D_80133DD8.unk_174[list] );
+            func_80046E1C( ch );
+        }
+    } else {
+        ch->unk_24[slot] = -1;
+    }
+}
 
 /*
 ================
@@ -2449,7 +2551,31 @@ s32 func_8004AA24( unk80133EBC_t *rec )
     return result;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004AA90);
+/*
+================
+func_8004AA90
+
+Starts the player's unk_14A with kind (unk_14C) when nothing else holds the player: no menu
+(D_800D2FB4, D_800D2C38), kind not 0xFF, the player idle (unk_14A, func_8003126C, unk_58,
+unk_60, the leader's flag 0x80, unk_18 0x8E000) and, for kind 4, no D_8012DEA8 record of kind
+0x10; otherwise clears D_800D2D44
+================
+*/
+void func_8004AA90( unkGame_t *game, s32 kind )
+{
+    unk801341E8_t *player;
+
+    player = game->unk_410;
+    if ( D_800D2FB4 == 0 && D_800D2C38 == 0 && kind != 0xFF && player->unk_14A == 0
+         && !func_8003126C() && player->unk_58 == 0 && player->unk_60 == 0
+         && !( game->unk_408->unk_0.unk_0 & 0x80 ) && !( player->unk_18 & 0x8E000 )
+         && ( player->unk_14C != 4 || !func_80042870( 0x10 ) ) ) {
+        player->unk_14A = 1;
+        player->unk_14C = kind;
+        return;
+    }
+    D_800D2D44 = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004AB98);
 
@@ -2511,7 +2637,45 @@ void func_8004BBC4( void )
     D_800D2640 = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004BBE4);
+/*
+================
+func_8004BBE4
+
+Takes the map data (func_80025208 buffer -4): its pointer table at +0x40 gives D_8012D108's
+map record pointers, D_800D2D38, D_800D2C80 and D_800D2C74; then unk_24 becomes the buffer's
+64K base. The exec header (a buffer -4 too) only when the map's unk_2 is set
+================
+*/
+void func_8004BBE4( void )
+{
+    D_8012D108.unk_24 = (void **)func_80025208( -4 ) + 16;
+    D_8012D108.unk_28 = D_8012D108.unk_24[0];
+    D_8012D108.unk_2C = D_8012D108.unk_24[1];
+    D_8012D108.unk_30 = D_8012D108.unk_24[2];
+    D_8012D108.unk_34 = D_8012D108.unk_24[3];
+    D_8012D108.unk_38 = D_8012D108.unk_24[4];
+    D_8012D108.unk_3C = D_8012D108.unk_24[5];
+    D_8012D108.unk_40 = D_8012D108.unk_24[6];
+    D_8012D108.unk_44 = D_8012D108.unk_24[7];
+    D_8012D108.unk_50 = D_8012D108.unk_24[8];
+    D_8012D108.unk_6C = D_8012D108.unk_24[9];
+    D_8012D108.unk_68 = D_8012D108.unk_24[10];
+    D_8012D108.unk_74 = D_8012D108.unk_24[11];
+    D_8012D108.unk_7C = D_8012D108.unk_24[12];
+    D_8012D108.unk_70 = D_8012D108.unk_24[13];
+    D_8012D108.unk_48 = D_8012D108.unk_24[14];
+    D_800D2D38 = D_8012D108.unk_24[15];
+    D_800D2C80 = D_8012D108.unk_24[16];
+    D_800D2C74 = D_8012D108.unk_24[17];
+    D_8012D108.unk_24 = (void **)( (u32)func_80025208( -4 ) & 0xFFFF0000 );
+    if ( D_8012D108.unk_28->unk_2 != 0 ) {
+        D_8012D108.unk_4C = func_80025208( -4 );
+        D_8012D108.unk_4C->s_addr = 0;
+    } else {
+        D_8012D108.unk_4C = NULL;
+    }
+    D_800D2E9C = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004BD4C);
 
@@ -2944,7 +3108,43 @@ void func_8004CF78( s32 x, s32 z, s32 dir )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004D000);
+/*
+================
+func_8004D000
+
+Moves to the leader's rectangle (func_80026B9C) and sets the two layer records up for it; each
+party member's place loses the second part's offset of the layer (and moves for op 0xFB and
+0xFA)
+================
+*/
+void func_8004D000( s32 op )
+{
+    unkGame_t *game = &D_80133DD8;
+    unk80120280_t *rec;
+    s32 id;
+    s32 i;
+
+    rec = D_80120280;
+    D_800D2FC0 = func_80026B9C( D_80133DD8.unk_408->unk_0.unk_4, D_80133DD8.unk_408->unk_0.unk_8 );
+    for ( i = 0; i < 2; i++, rec++ ) {
+        func_80026CBC( rec, i, D_800D2FC0 );
+    }
+    for ( i = 0; i < D_800D2E68; i++ ) {
+        id = game->unk_8.unk_0[i];
+        game->unk_E4[id].unk_0.unk_4 -= D_80133DD8.unk_410->unk_24->unk_40;
+        game->unk_E4[id].unk_0.unk_8 -= D_80133DD8.unk_410->unk_24->unk_42;
+        if ( op == 0xFB ) {
+            game->unk_E4[id].unk_0.unk_4 -= 16;
+        }
+        if ( op == 0xFA ) {
+            game->unk_E4[id].unk_0.unk_4 += 16;
+            game->unk_E4[id].unk_0.unk_8 -= 8;
+        }
+    }
+    for ( rec = D_80120280, i = 0; i < 2; i++, rec++ ) {
+        func_80026EF0( rec );
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004D174);
 
@@ -2966,13 +3166,116 @@ s32 func_8004D5E0( s32 arg0 )
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004D5FC);
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004D968);
+/*
+================
+func_8004D968
+
+Script command op (0xF or 0x10) on the 16-bit id after it: 1000 frees the D_8012DEA8 records
+of kind 0x10; 0 sets (0xF) or clears (0x10) the leader's flag 1; else the actor (-1
+func_8004C140's, a negative id a script variable, else the func_8003AE04 actor of that kind,
+-id when there is none) gets func_8003B418 (0xF) or func_8003B528 (0x10)
+================
+*/
+s32 func_8004D968( s32 op )
+{
+    s16 id;
+    s16 index;
+
+    id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
+    D_8012D108.unk_0 += 2;
+    if ( id == 1000 ) {
+        func_800428A8( 0x10 );
+        return -2;
+    }
+    if ( id == 0 ) {
+        if ( op == 0xF ) {
+            D_80133DD8.unk_408->unk_0.unk_0 |= 1;
+        } else if ( op == 0x10 ) {
+            D_80133DD8.unk_408->unk_0.unk_0 &= ~1;
+        }
+        return -2;
+    }
+    if ( id == -1 ) {
+        index = func_8004C140();
+    } else {
+        if ( id < 0 ) {
+            id = ( &D_8010DFB8.unk_0[20] )[id].n;
+        }
+        if ( op == 0xF ) {
+            index = func_8003AE04( id, 0 );
+        } else if ( op == 0x10 ) {
+            index = func_8003AE04( id, 2 );
+        }
+        if ( index < 0 ) {
+            index = -id;
+        }
+    }
+    if ( op == 0xF ) {
+        func_8003B418( index, 2 );
+    } else if ( op == 0x10 ) {
+        func_8003B528( index, 0xF0000102 );
+    }
+    return -2;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004DB04);
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004DFDC);
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004E264);
+/*
+================
+func_8004E264
+
+Script command: gives the byte script after the 16-bit id to an actor (-1 func_8004C140's, a
+negative id a script variable, else the func_8003AE04 actor of that kind with mask 2), or for
+id 0 to the leader through D_8012F9F8: leading 0xFD bytes toggle the leader's flag 4, an 0xF0
+pair sets the player's unk_7C.half.unk_2, and the first step's frames and direction are taken
+================
+*/
+s32 func_8004E264( void )
+{
+    unk80133EBC_t *leader;
+    unk8012F9F8_t *walk;
+    unk801341E8_t *player;
+    s16 id;
+    s16 index;
+
+    id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
+    D_8012D108.unk_0 += 2;
+    if ( id == 0 ) {
+        leader = D_80133DD8.unk_408;
+        walk = D_80133DD8.unk_40C;
+        player = D_80133DD8.unk_410;
+        leader->unk_0.unk_0 = ( leader->unk_0.unk_0 & ~4 ) | 0x100;
+        walk->unk_0 = walk->unk_4 = D_8012D108.unk_0;
+        while ( *walk->unk_4 == 0xFD ) {
+            leader->unk_0.unk_0 ^= 4;
+            walk->unk_4++;
+        }
+        if ( walk->unk_4[0] == 0xF0 ) {
+            player->unk_7C.half.unk_2 = walk->unk_4[1];
+            walk->unk_4 += 2;
+        }
+        walk->unk_8 = walk->unk_4[1];
+        if ( walk->unk_4[0] & 0x80 ) {
+            leader->unk_0.unk_22 = ( ( walk->unk_4[0] >> 4 ) & 7 ) * 3;
+        } else {
+            leader->unk_0.unk_22 = -1;
+        }
+    } else {
+        if ( id == -1 ) {
+            index = func_8004C140();
+        } else {
+            if ( id < 0 ) {
+                id = ( &D_8010DFB8.unk_0[20] )[id].n;
+            }
+            index = func_8003AE04( id, 2 );
+        }
+        func_8003B770( index, D_8012D108.unk_0 );
+    }
+    func_8004C0BC();
+    return -2;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004E418);
 
@@ -3029,7 +3332,49 @@ s32 func_8004ECB0( void )
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004ECF8);
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004ED94);
+/*
+================
+func_8004ED94
+
+Script command op (0x19 sets the flag): the 16-bit id after it and a signed mode byte, which
+-1 follows with three colour bytes. Id 0 is the party (func_80034530), -1 func_8004C140's
+actor, a negative one a script variable, else the func_8003AE04 actor of that kind with mask 2
+(func_8003B83C)
+================
+*/
+s32 func_8004ED94( s32 op )
+{
+    s16 id;
+    s16 index;
+    s16 mode;
+    u8 r;
+    u8 g;
+    u8 b;
+
+    id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
+    D_8012D108.unk_0 += 2;
+    mode = (s8)*D_8012D108.unk_0++;
+    // r, g and b are left unset for the other modes, which do not read them
+    if ( mode == -1 ) {
+        r = *D_8012D108.unk_0++;
+        g = *D_8012D108.unk_0++;
+        b = *D_8012D108.unk_0++;
+    }
+    if ( id == 0 ) {
+        func_80034530( &D_80133DD8, mode, op == 0x19, r, g, b );
+        return -2;
+    }
+    if ( id == -1 ) {
+        index = func_8004C140();
+    } else {
+        if ( id < 0 ) {
+            id = ( &D_8010DFB8.unk_0[20] )[id].n;
+        }
+        index = func_8003AE04( id, 2 );
+    }
+    func_8003B83C( index, mode, op == 0x19, r, g, b );
+    return -2;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004EEE8);
 
@@ -3072,6 +3417,70 @@ s32 func_8004F394( void )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004F458);
+#ifdef NON_MATCHING
+/*
+================
+func_8004F458
+
+Script command: the 16-bit id, x and z after it. Sets flags 0x1100 on the leader (id 0) or on
+an actor (-1 func_8004C140's, a negative id a script variable, else the func_8003AE04 actor of
+that kind with mask 2), which also gets state 2; x and z (-1: the actor's, -2: the leader's)
+go to D_8011FB10..D_8011FB16, and D_8011FB08 is cleared
+
+NON_MATCHING: 13 words, schedule only (calls, CFG, registers match):
+retail sets the return value -2 after the D_8011FB08..D_8011FB16 stores, GCC before them (so
+reorg also copies it into the last test's delay slot). Tried: chained and separate stores
+================
+*/
+s32 func_8004F458( void )
+{
+    UnkActor_8003ADE8 *actor;
+    s16 id;
+    s16 index;
+    s16 x;
+    s16 z;
+
+    id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
+    D_8012D108.unk_0 += 2;
+    x = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
+    D_8012D108.unk_0 += 2;
+    z = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
+    D_8012D108.unk_0 += 2;
+    if ( id == 0 ) {
+        D_80133DD8.unk_408->unk_0.unk_0 |= 0x1100;
+    } else {
+        if ( id == -1 ) {
+            index = func_8004C140();
+        } else {
+            if ( id < 0 ) {
+                id = ( &D_8010DFB8.unk_0[20] )[id].n;
+            }
+            index = func_8003AE04( id, 2 );
+        }
+        actor = func_8003ADE8( index );
+        actor->unk_8C = 2;
+        actor->unk_3C.unk_0 |= 0x1100;
+        if ( x == -1 ) {
+            x = actor->unk_3C.unk_4;
+        }
+        if ( z == -1 ) {
+            z = actor->unk_3C.unk_8;
+        }
+        if ( x == -2 ) {
+            x = D_80133DD8.unk_408->unk_0.unk_4;
+        }
+        if ( z == -2 ) {
+            z = D_80133DD8.unk_408->unk_0.unk_8;
+        }
+    }
+    D_8011FB14 = x;
+    D_8011FB10 = x;
+    D_8011FB16 = z;
+    D_8011FB12 = z;
+    D_8011FB08 = 0;
+    return -2;
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004F618);
 

@@ -51,6 +51,14 @@ extern s16              D_800D2C72;         // its rows + 1
 extern s16              D_800D3052;         // its columns
 extern u8               *D_800D2C80;        // .sbss commons defined here: parts of the map data
 extern u8               *D_800D2C74;        // (func_8004BBE4); func_80025208's -9 and -16
+// .bss, owner open: a target place, x and z twice, which func_8004F458 sets (with D_8011FB08
+// cleared); whether D_8011FB08..D_8011FB16 are one record, and D_8011FB10 a word or two
+// halfwords, is open (AGENTS.md, deferred decisions)
+extern s16              D_8011FB08;
+extern s16              D_8011FB10;
+extern s16              D_8011FB12;
+extern s16              D_8011FB14;
+extern s16              D_8011FB16;
 
 // an entry handler (the table D_800C7F9C, indexed by entry id): uses entry id in mode on the
 // character target (-1 for none); placeholder names, R7
@@ -83,7 +91,7 @@ void func_800458BC( s32 slot );
 void func_800458D0( s32 slot );
 void func_80045954( unkWindow_t *win, s32 slot );
 void func_80045B58( unkWindow_t *win );        // the callee does not read win
-void func_80045BC0( unkWindow_t *win, s32 id, s32 arg2 );
+void func_80045BC0( unkWindow_t *win, s32 ch, s32 slot );
 void func_80045D3C( void );
 void func_80045DC8( void );
 void func_80045E74( void );
@@ -99,11 +107,12 @@ s32  func_80046178( s32 ch, s32 slot, s32 i );
 s32  func_800461DC( UnkStruct_800A8950 *rec, s32 i, s32 id );
 void func_80046274( unkCharacter_t *ch, s32 arg1, s32 arg2 );   // fills D_801064C0 from ch
 void func_800465D8( s32 id, s32 level );
+s32  func_800467C4( s32 id, s32 exp );    // levels gained
 void func_800468F8( void );
 void func_80046BFC( unkCharacter_t *ch, s32 id );
 void func_80046CE8( unkCharacter_t *ch, s32 id, s32 clamp );
 void func_80046E1C( unkCharacter_t *ch );
-void func_80046EE0( unkCharacter_t *ch, s32 arg1, s32 id );
+void func_80046EE0( unkCharacter_t *ch, s32 slot, s32 list );
 UnkStruct_800139CC *func_8004702C( s32 id );
 s32  func_80047048( s32 id );
 s32  func_80047090( s32 id );
@@ -179,8 +188,10 @@ s32  func_8004A45C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_8004A4E4( UnkCtx_80071C48 *ctx );
 void func_8004A9F8( void );
 s32  func_8004AA24( unk80133EBC_t *rec );
+void func_8004AA90( unkGame_t *game, s32 kind );
 void func_8004BB0C( s32 flags );
 void func_8004BBC4( void );
+void func_8004BBE4( void );
 void func_8004BF6C( void );
 s32  func_8004BFCC( void );
 void func_8004C0BC( void );
@@ -201,10 +212,15 @@ void func_8004CE8C( void );
 void func_8004CEF8( void );
 s32  func_8004CF6C( void );
 void func_8004CF78( s32 x, s32 z, s32 dir );
+void func_8004D000( s32 op );
 s32  func_8004D5E0( s32 arg0 );
+s32  func_8004D968( s32 op );
+s32  func_8004E264( void );
 s32  func_8004E9F0( void );
 s32  func_8004ECB0( void );
+s32  func_8004ED94( s32 op );
 s32  func_8004F394( void );
+s32  func_8004F458( void );
 s32  func_8004FBC4( void );
 s32  func_8004FC5C( void );
 void func_8004FFDC( void );

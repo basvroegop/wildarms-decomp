@@ -697,7 +697,7 @@ typedef struct {
     s32                 unk_1C;
     s16                 unk_20;
     u8                  unk_22[0x2];
-    s32                 *unk_24;    // the map data's pointer table (func_8004BBE4)
+    void                **unk_24;   // the map data's pointer table (func_8004BBE4)
     unk8012D130_t       *unk_28;
     unk8012D134_t       *unk_2C;
     UnkArea_8012D138    *unk_30;
@@ -817,6 +817,10 @@ extern u8               D_80104E00[];       // count per D_8010E6C0 slot
 // a character's nine stats, two rows (row 1: with a candidate entry in place). 33EE8's
 // func_80046274 and 97C70's func_800A8950 fill them; 48D0C and 6C9EC read them (.bss, owner open)
 extern s16              D_801064C0[2][9];
+
+// the highest level a character reaches (.sbss common: set by 10770's func_8002198C; 33EE8 and
+// 48D0C reach it through $gp)
+extern s16              D_800D2D50;
 
 // menu globals shared by the menu units
 extern u8               D_800D2C4E;         // 48D0C, 4F968: flags 0x22
