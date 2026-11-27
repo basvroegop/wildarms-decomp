@@ -510,7 +510,35 @@ s32 func_80031010( unkGame_t *game )
     return c;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80031188);
+/*
+================
+func_80031188
+
+Turns the party leader towards the target place D_8011FB08: every 30 frames the D_800C7724
+direction of func_8003C320 to it, kept in between; without a place (x or z 0) the leader loses
+flags 0x1100 and keeps dir
+================
+*/
+s32 func_80031188( unkGame_t *game, s32 dir )
+{
+    unk80133EBC_t *pos;
+
+    pos = game->unk_408;
+    if ( D_8011FB08.unk_8 == 0 || D_8011FB08.unk_A == 0 ) {
+        D_8011FB08.unk_0 = 0;
+    }
+    if ( D_8011FB08.unk_0 != 0 ) {
+        dir = D_8011FB08.unk_4;
+    } else if ( D_8011FB08.unk_8 == 0 && D_8011FB08.unk_A == 0 ) {
+        pos->unk_0.unk_0 &= ~0x1100;
+    } else {
+        dir = D_800C7724[func_8003C320( pos->unk_0.unk_4 - D_8011FB08.unk_C,
+                                        pos->unk_0.unk_8 - D_8011FB08.unk_E )];
+        D_8011FB08.unk_0 = 30;
+        D_8011FB08.unk_4 = dir;
+    }
+    return dir;
+}
 
 /*
 ================
@@ -1391,7 +1419,35 @@ void func_80034214( unkActorBody_t *body, unkActorAnim_t *anim, s32 mode, s32 fl
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80034330);
+/*
+================
+func_80034330
+
+Whether the colour fade of func_80034214 is over: with flags 0x410 when the colour is down to
+0, with 0x220 when it is back at 0x80; 1 without flag 0x1
+================
+*/
+s32 func_80034330( unkActorBody_t *body, unkActorAnim_t *anim )
+{
+    s32 done;
+
+    done = 0;
+    if ( !( body->unk_0 & 0x1 ) ) {
+        return 1;
+    }
+    if ( body->unk_0 & 0x410 ) {
+        if ( anim->unk_1E == 0 && anim->unk_1F == 0 && anim->unk_20 == 0 ) {
+            done = 1;
+        }
+    } else if ( body->unk_0 & 0x220 ) {
+        if ( anim->unk_1E == 0x80 && anim->unk_1F == 0x80 && anim->unk_20 == 0x80 ) {
+            done = 1;
+        }
+    } else {
+        done = 1;
+    }
+    return done;
+}
 
 /*
 ================

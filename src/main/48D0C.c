@@ -776,6 +776,9 @@ void func_8005C130( unkWindow_t *win )
 // by giving func_8005C054, func_80045954 or func_80057DEC a return value (ignored here). With
 // any one of them non-void in main.h, this draft matches and the other 143 C functions still
 // match. Which callee returns a value is open: none of their bodies or asm callers shows it.
+// Rechecked under the ruling of 2026-11-27 (implicit int accepted where proven): still open.
+// func_8005C054 is empty, func_80057DEC ends in a call, func_80045954 (asm) leaves $v0 a scratch
+// value, and no asm caller (func_8005C2A0, func_80095BF4) reads $v0 after any of them.
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005C130);
 #endif
 

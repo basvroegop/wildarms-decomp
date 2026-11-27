@@ -340,10 +340,9 @@ Whether character member (1 or 2) can pay for entry index (member 1: D_80133DD8.
 func_8007E554); not while state bit 2 is set or with flags 0x30 in its unk_1. Member 0 gives
 func_8009D8D8( index )
 
-NON_MATCHING: two walls. (1) Retail does not mask func_8009D8D8's result (u16 in 8CCB8.h):
-the caller saw it as int, the pattern of the deferred func_800AB91C case. (2) Register
-allocation as in func_8007E554 (the 2, D_800D2F08 and the 3 of member 1; the subtraction and
-nor before the srl into ok). Tried: !( < 0 ), -=, u32 ok, 2 == D_800D2F08
+NON_MATCHING: register allocation as in func_8007E554 (the 2, D_800D2F08 and the 3 of member 1;
+the subtraction and nor before the srl into ok). Tried: !( < 0 ), -=, u32 ok, 2 == D_800D2F08.
+The unmasked func_8009D8D8 result is settled: the call is undeclared (8CCB8.h)
 ================
 */
 s32 func_8007E340( s32 index, s32 id, s32 member )
@@ -355,6 +354,7 @@ s32 func_8007E340( s32 index, s32 id, s32 member )
     ctx = D_800D2DB8;
     switch ( member ) {
     case 0:
+        // RULE-EXCEPTION: R25, undeclared: retail returns the u16 result unmasked (8CCB8.h)
         return func_8009D8D8( index );
     case 1:
         if ( func_800705D0( ctx->unk_25E8->unk_1C[1].unk_1D, 2 ) ) {
@@ -1897,8 +1897,6 @@ void func_80080F64( UnkCtx_80071C48 *ctx, s32 group, s32 slot, UnkUnit_80071C48 
     func_80080D0C( ctx, group, slot, 12 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_80080F94);
-#ifdef NON_MATCHING
 /*
 ================
 func_80080F94
@@ -1906,9 +1904,6 @@ func_80080F94
 Takes the unk_154 of the unit of group and slot (when not negative) off unit's unk_C, not below
 0; at 0 the unit gets state bit 9 and func_800808E0 kind 99, its model loses flag 0x2 and
 func_8006D7B4 runs: 1, else 0
-
-NON_MATCHING (exact, checked with a one-parameter cast of the callee): calls func_80071AAC with
-the unit alone, the deferred arity question (AGENTS.md, "Uitgestelde besluiten")
 ================
 */
 s32 func_80080F94( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 slot )
@@ -1937,7 +1932,6 @@ s32 func_80080F94( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 
     func_8006D7B4( ctx, unit );
     return 1;
 }
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_80081074);
 
@@ -2211,17 +2205,12 @@ s32 func_80081D3C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 flag )
     return unit->unk_DE[2] * D_800173E4[unit->unk_128->unk_1].unk_4;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_80081E2C);
-#ifdef NON_MATCHING
 /*
 ================
 func_80081E2C
 
 With state bit 0x11 or bit 0xE of unk_F5, the unit acts: func_800A2F24 on itself for bit 0x11,
 then func_800891F4 on its model; 1 when it acted, else 0
-
-NON_MATCHING (exact, checked with a one-parameter cast of the callee): calls func_80071AAC with
-the unit alone, the deferred arity question (AGENTS.md, "Uitgestelde besluiten")
 ================
 */
 s32 func_80081E2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
@@ -2238,4 +2227,3 @@ s32 func_80081E2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     }
     return done;
 }
-#endif

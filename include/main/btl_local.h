@@ -350,7 +350,7 @@ struct UnkCtx_80071C48 {
     s16                 unk_710C;
     s16                 unk_710E;
     s32                 unk_7110;
-    s32                 unk_7114;
+    UnkUnit_80071C48    *unk_7114;      /* the unit move 1 follows (handlers 5, 6) */
     s16                 unk_7118;
     s16                 unk_711A;
     UnkEffect_800877E8  *unk_711C;      /* the effect records */
@@ -377,8 +377,11 @@ struct UnkCtx_80071C48 {
 // func_8008BC8C, func_8008C438 and func_8008CC7C): start runs once when the command starts, act
 // and actAll on a target, slotFn on the target's group and slot
 typedef void (*UnkUnitFn_8008D10C)( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-typedef void (*UnkActFn_8008E25C)( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit,
-                                   UnkUnit_80071C48 *target );
+// RULE-EXCEPTION: R25, act returns int: the callbacks with C bodies (8CCB8's func_800A3170,
+// func_800A32A4, func_800A33B0) are int functions that return no value (retail keeps $v0 live
+// at their exits: implicit int); the drivers ignore the result
+typedef s32 (*UnkActFn_8008E25C)( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit,
+                                  UnkUnit_80071C48 *target );
 typedef void (*UnkSlotFn_8008E25C)( UnkCtx_80071C48 *ctx, s32 group, s32 slot );
 
 /*

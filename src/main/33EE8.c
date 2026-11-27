@@ -1142,7 +1142,35 @@ s32 func_80047B24( s32 id, s32 arg1, s32 arg2 )
     return result;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80047B88);
+/*
+================
+func_80047B88
+
+D_800C7F9C handler: when the battle's current party unit has unk_F9 1 and unk_0 2, its command
+becomes kind 3 with the entry's unk_1E (func_8006F100) and func_8007D660 effect 0x26 shows it,
+else effect 0x25; uses up the entry; how many are left
+================
+*/
+s32 func_80047B88( s32 id, s32 mode, s32 target )
+{
+    UnkStruct_800139CC *rec;
+    UnkCtx_80071C48 *ctx;
+    UnkUnit_80071C48 *unit;
+
+    rec = func_8004702C( id );
+    ctx = D_800D2DB8;
+    unit = &ctx->unk_25E8->unk_1C[ctx->unk_30];
+    if ( unit->unk_F9 == 1 && unit->unk_0 == 2 ) {
+        unit->unk_128->unk_0 = 3;
+        unit->unk_128->unk_1 = rec->unk_1E;
+        func_8006F100( ctx, unit, 3 );
+        // RULE-EXCEPTION: R25, seven arguments here and six below, in one function (6C9EC.h)
+        func_8007D660( 0x26, 0, ctx->unk_30, unit->unk_128->unk_1, 0, 0, 0 );
+    } else {
+        func_8007D660( 0x25, 0, 0, 0, 0, 0 );
+    }
+    return func_800470BC( rec );
+}
 
 /*
 ================
@@ -1452,15 +1480,11 @@ s32 func_8004854C( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 )
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80048604);
-#ifdef NON_MATCHING
 /*
 ================
 func_80048604
 
 D_800C839C handler: sets state bit 17 of unit, its counter from the D_800173E4 entry of id; 1
-
-NON_MATCHING (exact, parked): as func_80049AC4, exact only with func_80070600 returning a value
 ================
 */
 s32 func_80048604( UnkUnit_80071C48 *unit, s32 id )
@@ -1472,7 +1496,6 @@ s32 func_80048604( UnkUnit_80071C48 *unit, s32 id )
     unit->unk_24[17] = e->unk_8[0];
     return 1;
 }
-#endif
 
 /*
 ================
@@ -1657,15 +1680,11 @@ s32 func_80048AC4( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 )
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80048B7C);
-#ifdef NON_MATCHING
 /*
 ================
 func_80048B7C
 
 D_800C839C handler: sets state bit 23 of unit, its counter from the D_800173E4 entry of id; 1
-
-NON_MATCHING (exact, parked): as func_80049AC4, exact only with func_80070600 returning a value
 ================
 */
 s32 func_80048B7C( UnkUnit_80071C48 *unit, s32 id )
@@ -1677,7 +1696,6 @@ s32 func_80048B7C( UnkUnit_80071C48 *unit, s32 id )
     unit->unk_24[23] = e->unk_8[0];
     return 1;
 }
-#endif
 
 /*
 ================
@@ -2007,15 +2025,11 @@ s32 func_800498CC( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 )
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80049984);
-#ifdef NON_MATCHING
 /*
 ================
 func_80049984
 
 D_800C839C handler: sets the battle's state bit 2, its counter from the D_800173E4 entry of id; 1
-
-NON_MATCHING (exact, parked): as func_80049AC4, exact only with func_80070600 returning a value
 ================
 */
 s32 func_80049984( UnkUnit_80071C48 *unit, s32 id )
@@ -2029,7 +2043,6 @@ s32 func_80049984( UnkUnit_80071C48 *unit, s32 id )
     ctx->unk_25EC.unk_2[2] = e->unk_8[0];
     return 1;
 }
-#endif
 
 /*
 ================
@@ -2044,15 +2057,11 @@ s32 func_800499E8( UnkUnit_80071C48 *unit )
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80049A0C);
-#ifdef NON_MATCHING
 /*
 ================
 func_80049A0C
 
 D_800C839C handler: sets state bit 30 of unit, its counter from the D_800173E4 entry of id; 1
-
-NON_MATCHING (exact, parked): as func_80049AC4, exact only with func_80070600 returning a value
 ================
 */
 s32 func_80049A0C( UnkUnit_80071C48 *unit, s32 id )
@@ -2064,17 +2073,12 @@ s32 func_80049A0C( UnkUnit_80071C48 *unit, s32 id )
     unit->unk_24[30] = e->unk_8[0];
     return 1;
 }
-#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80049A68);
-#ifdef NON_MATCHING
 /*
 ================
 func_80049A68
 
 D_800C839C handler: sets state bit 31 of unit, its counter from the D_800173E4 entry of id; 1
-
-NON_MATCHING (exact, parked): as func_80049AC4, exact only with func_80070600 returning a value
 ================
 */
 s32 func_80049A68( UnkUnit_80071C48 *unit, s32 id )
@@ -2086,19 +2090,12 @@ s32 func_80049A68( UnkUnit_80071C48 *unit, s32 id )
     unit->unk_24[31] = e->unk_8[0];
     return 1;
 }
-#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80049AC4);
-#ifdef NON_MATCHING
 /*
 ================
 func_80049AC4
 
 Sets state bit 0x28 of unit, with unit->unk_10 as its value
-
-NON_MATCHING (exact, parked): retail keeps the return value 1 in v0 before the last store,
-which GCC gives only when func_80070600 (5BA18) is declared as returning a value: an
-implicit-int definition? With s32 there, every C function still matches. Deferred decision
 ================
 */
 s32 func_80049AC4( UnkUnit_80071C48 *unit )
@@ -2107,7 +2104,6 @@ s32 func_80049AC4( UnkUnit_80071C48 *unit )
     unit->unk_5C[0x28] = unit->unk_10;
     return 1;
 }
-#endif
 
 /*
 ================
@@ -2504,7 +2500,33 @@ s32 func_8004A45C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004A4E4);
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004A964);
+/*
+================
+func_8004A964
+
+D_800C839C handler: raises unit's unk_14 by the D_800173E4 entry of id, to its unk_18 at most;
+func_8007DDBC kind 5 shows the rise (unk_154 for the call), then func_800701A8 and
+func_80089394 on its D_800D2C3C record; 1
+================
+*/
+s32 func_8004A964( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 )
+{
+    UnkEntry_800173E4 *e;
+    s32 old;
+
+    e = &D_800173E4[id];
+    old = unit->unk_14;
+    unit->unk_14 += e->unk_1;
+    if ( unit->unk_14 > unit->unk_18 ) {
+        unit->unk_14 = unit->unk_18;
+    }
+    unit->unk_154 = unit->unk_14 - old;
+    func_8007DDBC( 5, arg2, arg3 );
+    unit->unk_154 = 0;
+    func_800701A8( unit );
+    func_80089394( func_80071AAC( unit ) );
+    return 1;
+}
 
 /*
 ================
@@ -3425,10 +3447,10 @@ func_8004F458
 Script command: the 16-bit id, x and z after it. Sets flags 0x1100 on the leader (id 0) or on
 an actor (-1 func_8004C140's, a negative id a script variable, else the func_8003AE04 actor of
 that kind with mask 2), which also gets state 2; x and z (-1: the actor's, -2: the leader's)
-go to D_8011FB10..D_8011FB16, and D_8011FB08 is cleared
+go to the target place D_8011FB08, whose timer is cleared
 
 NON_MATCHING: 13 words, schedule only (calls, CFG, registers match):
-retail sets the return value -2 after the D_8011FB08..D_8011FB16 stores, GCC before them (so
+retail sets the return value -2 after the D_8011FB08 stores, GCC before them (so
 reorg also copies it into the last test's delay slot). Tried: chained and separate stores
 ================
 */
@@ -3473,11 +3495,11 @@ s32 func_8004F458( void )
             z = D_80133DD8.unk_408->unk_0.unk_8;
         }
     }
-    D_8011FB14 = x;
-    D_8011FB10 = x;
-    D_8011FB16 = z;
-    D_8011FB12 = z;
-    D_8011FB08 = 0;
+    D_8011FB08.unk_C = x;
+    D_8011FB08.unk_8 = x;
+    D_8011FB08.unk_E = z;
+    D_8011FB08.unk_A = z;
+    D_8011FB08.unk_0 = 0;
     return -2;
 }
 #endif

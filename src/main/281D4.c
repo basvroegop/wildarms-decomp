@@ -638,7 +638,34 @@ void func_8003B1B0( s32 area )
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B1B0);
 #endif
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B270);
+/*
+================
+func_8003B270
+
+Sets the actor's animation up from entry id: resource id / 100 + 400, entry id % 100; bit 7 of
+flags and its low seven bits go to func_8002B6B4, which keeps the animation's own flags
+================
+*/
+// RULE-EXCEPTION: R25, a K&R definition: func_8003B330 below calls it with the actor alone, which
+// a prototyped definition would refuse (281D4.h)
+void func_8003B270( actor, id, flags )
+    UnkActor_8003ADE8 *actor;
+    s32 id;
+    u32 flags;
+{
+    unkActorAnim_t *anim;
+    unkActorAnimEntry_t *entry;
+    unkActorAnimRec_t *rec;
+
+    anim = &actor->unk_C;
+    func_8002B6B4( anim, id / 100 + 400, id % 100, ( flags >> 7 ) & 1, anim->unk_16,
+                   flags & 0x7F );
+    anim->unk_12 = id % 100;
+    entry = &anim->unk_0[anim->unk_14];
+    rec = &anim->unk_4[entry->unk_2];
+    anim->unk_18 = rec->unk_0;
+    anim->unk_1A = 0;
+}
 
 /*
 ================

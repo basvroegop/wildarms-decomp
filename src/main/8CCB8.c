@@ -82,7 +82,35 @@ s32 func_8009D960( UnkCtx_80071C48 *ctx, s32 range, s32 chance )
     return func_8006C054( range, chance + D_800CA688[ctx->unk_25E8->unk_1C[0].unk_DE[8]] );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009D99C);
+/*
+================
+func_8009D99C
+
+One try of list slot i for party unit 0: by the chance of func_800AB988( i ) in 100 (always for
+unk_F9 1 or 4), func_800AB91C( i ) * 10 plus 15 a level (unk_1C + 1), three times that for unk_F9
+4, at most 0x7FFF; -1 when the try fails
+================
+*/
+s32 func_8009D99C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 i )
+{
+    UnkUnit_80071C48    *unit;
+    s32                 value;
+
+    unit = &ctx->unk_25E8->unk_1C[0];
+    // RULE-EXCEPTION: R25, both undeclared: retail uses their s16 results unextended (97C70.h)
+    if ( func_8006C054( 100, func_800AB988( i ) ) || unit->unk_F9 == 1 || unit->unk_F9 == 4 ) {
+        value = func_800AB91C( i ) * 10 + ( unit->unk_1C + 1 ) * 15;
+        if ( unit->unk_F9 == 4 ) {
+            value *= 3;
+        }
+        if ( value > 0x7FFF ) {
+            value = 0x7FFF;
+        }
+    } else {
+        value = -1;
+    }
+    return value;
+}
 
 /*
 ================
@@ -156,7 +184,30 @@ s32 func_8009DB60( UnkCtx_80071C48 *ctx, s32 kind, s32 i, s32 group, s32 slot, s
     return result;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009DC80);
+/*
+================
+func_8009DC80
+
+Runs the D_800CA690 handler of kind D_800D2C58->unk_E[0] on the character in party slot
+D_800D2C58->unk_4, or on -1 when the kind's target field has bit 3 (func_8009D888)
+================
+*/
+// R36: falls off the end, as retail
+s32 func_8009DC80( void )
+{
+    s32 kind;
+    s32 target;
+
+    kind = D_800D2C58->unk_E[0];
+    if ( func_8009D888( kind ) & 8 ) {
+        target = -1;
+    } else {
+        target = D_80133DD8.unk_8.unk_0[D_800D2C58->unk_4];
+    }
+    if ( D_800CA690[kind] != NULL ) {
+        D_800CA690[kind]( kind, target );
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009DD08);
 #ifdef NON_MATCHING
@@ -610,7 +661,30 @@ s32 func_8009EAB4( UnkCtx_80071C48 *ctx, s32 id, s32 arg2, s32 group, s32 slot )
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009EB60);
+/*
+================
+func_8009EB60
+
+Runs the D_800CA6C4 handler of id D_800D2C58->unk_E[1] on the character in party slot
+D_800D2C58->unk_4, or on -1 when the id's target field has bit 3 (func_8009E040)
+================
+*/
+// R36: falls off the end, as retail
+s32 func_8009EB60( void )
+{
+    s32 id;
+    s32 target;
+
+    id = D_800D2C58->unk_E[1];
+    if ( func_8009E040( id ) & 8 ) {
+        target = -1;
+    } else {
+        target = D_80133DD8.unk_8.unk_0[D_800D2C58->unk_4];
+    }
+    if ( D_800CA6C4[id] != NULL ) {
+        D_800CA6C4[id]( id, target );
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009EBE8);
 

@@ -31,7 +31,8 @@ typedef struct {
 //
 // 5BA18.c
 //
-s16  func_8006C6A0( s32 z0, s32 x0, s32 z1, s32 x1 );  // the angle from 1 to 0
+// RULE-EXCEPTION: R25, func_8006C6A0 (the angle from 1 to 0) is defined s16 here but has no
+// declaration: 6824C uses its result without sign-extending it, as an undeclared (int) call
 s16  func_8006C7B8( s32 z0, s32 x0, s32 z1, s32 x1 );  // minus func_8006C6A0
 void func_8006C638( s32 mode );     // DrawSync, then D_800D3024 = mode
 void func_8006C864( UnkTmd_800789BC *tmd, u_short x, u_long y, u_short cx, u_short cy );
@@ -106,10 +107,10 @@ void func_8007054C( UnkUnit_80071C48 *unit, s32 arg1 );
 s32  func_800705D0( u8 *bits, s32 bit );
 void func_800707F4( UnkCtx_80071C48 *ctx, VECTOR *pos );
 s32  func_800708E0( UnkCtx_80071C48 *ctx, s32 group, s32 slot, s32 kind );
-void func_80070600( UnkUnit_80071C48 *unit, u8 *bits, s32 bit );    // sets bit in bits
+s32  func_80070600( UnkUnit_80071C48 *unit, u8 *bits, s32 bit );    // sets bit; implicit int
 void func_80070670( UnkUnit_80071C48 *unit, u8 *bits, s32 bit );    // clears bit in bits
 s32  func_800706E0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 slot,
-                   s32 arg4 );
+                   s32 sure );
 void func_800709D0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 slot );
 s32  func_80070B78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_80070FEC( UnkUnit_80071C48 *unit, s32 keep );
@@ -124,7 +125,9 @@ void func_8007188C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_8007197C( VECTOR *pos, UnkUnit_80071C48 *unit, s32 dy );   // from unk_178
 void func_800719E8( VECTOR *pos, UnkUnit_80071C48 *unit, s32 dy );   // from unk_168
 void func_80071A54( void );
-UnkObj_8008E14C *func_80071AAC( UnkUnit_80071C48 *unit, UnkGroup_80071C48 *group );
+// RULE-EXCEPTION: R25, no parameter list: the callee reads only the unit (arg0), nine callers
+// (33EE8, 6824C, 6C9EC) pass the unit alone and 62670 passes (unit, group); no one prototype fits
+UnkObj_8008E14C *func_80071AAC();
 s32  func_80071AE8( UnkUnit_80071C48 *unit );      // unk_104 << 8
 s32  func_80071AF4( UnkUnit_80071C48 *unit );      // unk_106 << 8
 s32  func_80071B00( UnkUnit_80071C48 *unit );      // unk_108

@@ -1805,10 +1805,14 @@ s32 func_800705D0( u8 *bits, s32 bit )
 ================
 func_80070600
 
-Sets bit bit of the bit array bits; the first byte of unit's unk_1D also goes to its unk_4
+Sets bit bit of the bit array bits; the first byte of unit's unk_1D also goes to its unk_4.
+R36: an implicit-int definition that falls off its end (no return value)
 ================
 */
-void func_80070600( UnkUnit_80071C48 *unit, u8 *bits, s32 bit )
+// RULE-EXCEPTION: R25, an int with no return value: the callers that ignore the result (33EE8's
+// D_800C839C handlers, func_80049AC4) set their own $v0 after the call as GCC does only for a
+// call that returns a value
+s32 func_80070600( UnkUnit_80071C48 *unit, u8 *bits, s32 bit )
 {
     bits[bit / 8] |= 0x80 >> ( bit % 8 );
     if ( unit && unit->unk_4 && unit->unk_1D == bits && bit < 8 ) {
@@ -1831,7 +1835,43 @@ void func_80070670( UnkUnit_80071C48 *unit, u8 *bits, s32 bit )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_800706E0);
+/*
+================
+func_800706E0
+
+Whether unit's command at the unit of group and slot lands: never on slot 1 of group 4 with
+unk_F9 3, nor when the target's command is other than kind 1 or 0xFF; always with sure; else not
+with the unit's state bits 8, 3 or 7, and then by the chance of its stat unk_DE[7] in 100
+================
+*/
+s32 func_800706E0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 slot,
+                   s32 sure )
+{
+    UnkUnit_80071C48 *target;
+    s32 chance;
+
+    if ( group < 0 || slot < 0 ) {
+        return 0;
+    }
+    target = &ctx->unk_64[group].unk_1C[slot];
+    if ( target->unk_0 == 1 && target->unk_2 == 4 && target->unk_F9 == 3 ) {
+        return 0;
+    }
+    if ( target->unk_128->unk_0 != 1 && target->unk_128->unk_0 != 0xFF ) {
+        return 0;
+    }
+    if ( sure ) {
+        return sure;
+    }
+    if ( func_800705D0( unit->unk_1D, 8 ) || func_800705D0( unit->unk_1D, 3 ) ) {
+        return 0;
+    }
+    chance = unit->unk_DE[7];
+    if ( func_800705D0( unit->unk_1D, 7 ) ) {
+        return 0;
+    }
+    return func_8006C054( 100, chance );
+}
 
 /*
 ================
@@ -2214,7 +2254,7 @@ func_80071AAC
 The D_800D2C3C record of unit
 ================
 */
-UnkObj_8008E14C *func_80071AAC( UnkUnit_80071C48 *unit, UnkGroup_80071C48 *group )
+UnkObj_8008E14C *func_80071AAC( UnkUnit_80071C48 *unit )
 {
     return &D_800D2C3C[unit->unk_1D0];
 }

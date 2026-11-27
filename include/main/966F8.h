@@ -6,6 +6,7 @@
 #include "common.h"
 #include "main/menu_window.h"
 
+extern RECT             D_800CAC84[6];      // .data: the six buttons under the letters
 extern RECT             D_800D2930;         // .sdata: the rects of the three panels
 extern RECT             D_800D2938;
 extern RECT             D_800D2940;         // set up by func_800A7D28

@@ -70,7 +70,9 @@ void func_800A9E4C( void );
 void func_800A9ED4( void );
 void func_800A9F74( void );
 void func_800AB368( void );
-s16  func_800AB988( s32 i );
+// RULE-EXCEPTION: R25, func_800AB91C and func_800AB988 (s16 here) have no declaration: 858BC's
+// func_800987B8 and 8CCB8's func_8009D99C use their results without sign-extending them, as
+// undeclared (int) calls
 s16  func_800AB9D0( s32 i );
 void func_800AB288( void );
 s32  func_800ABA18( s32 i );

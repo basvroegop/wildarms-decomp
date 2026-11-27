@@ -6,10 +6,12 @@
 #include <libcd.h>
 #include "main/main.h"
 
-s32 D_800D2C50;                     /* .sbss commons: this unit reaches them through $gp */
+s16 D_800D2C38;                     /* .sbss commons: this unit reaches them through $gp */
+s32 D_800D2C50;
 u8  D_800D2C4E;
 u8  D_800D2C4F;
 s32 D_800D2EE8;
+s32 D_800D2F58;
 u8  D_800D2FB4;
 s16 D_800D2FB6;
 s16 D_800D2FC0;
@@ -39,7 +41,45 @@ void func_800213B8( void )
     VSyncCallback( NULL );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/10770", func_800213D8);
+/*
+================
+func_800213D8
+
+The VSync callback: takes the horizontal-sync count and counts the VSync, runs the sound timers
+(func_80063804), counts the play time and, with the settings' unk_3, D_800D2F58 up to D_800D2F5C;
+unless D_8012D228's flag 0x80 is set, puts the mouse back (flag 0x2) and reads the mouse of each
+port whose controller is one (type 0x12), setting flag 0x1
+================
+*/
+void func_800213D8( void )
+{
+    s32 i;
+
+    D_801322B8.unk_10 = GetRCnt( RCntCNT1 );
+    D_801322B8.unk_0++;
+    D_801322B8.unk_8++;
+    func_80063804();
+    if ( D_800D2C38 == 0 && !( D_800D2C50 & 0x80000004 ) && D_80133DD8.unk_0 <= 0x14996FE ) {
+        D_80133DD8.unk_0++;
+    }
+    if ( D_800D2C38 == 0 && !( D_800D2C50 & 0x60000000 ) && D_80134268.unk_3
+         && D_800D2F58 < D_800D2F5C ) {
+        D_800D2F58++;
+    }
+    if ( D_8012D228.unk_1A & 0x80 ) {
+        return;
+    }
+    if ( D_8012D228.unk_1A & 0x2 ) {
+        SetMouse( 1, D_8012D228.unk_0.x, D_8012D228.unk_0.y );
+    }
+    D_8012D228.unk_1A &= ~0x1;
+    for ( i = 0; i < 2; i++ ) {
+        if ( D_8012D228.unk_1B[i][0] == 0 && D_8012D228.unk_1B[i][1] == 0x12 ) {
+            D_8012D228.unk_1A |= 0x1;
+            MouseRead( i, &D_8012D228.unk_0 );
+        }
+    }
+}
 
 /*
 ================

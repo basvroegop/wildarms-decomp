@@ -19,15 +19,22 @@ typedef struct {
 extern UnkEffectArg_8012D3F0 D_8012D3F0[32];
 
 // the handlers of the kinds of party unit 0's command (D_800CA690): kind, its list slot i, the
-// target's group and slot, n tries
-typedef s32 (*UnkItemFn_800CA690)( UnkCtx_80071C48 *ctx, s32 kind, s32 i, s32 group, s32 slot,
-                                   s32 n );
+// target's group and slot, n tries.
+// RULE-EXCEPTION: R25, no parameter list: func_8009DD08 calls the handlers with those six
+// arguments, func_8009DC80 with two (kind, target)
+typedef s32 (*UnkItemFn_800CA690)();
+
+// the handlers of the items by id (D_800CA6C4): id, arg2, the target's group and slot.
+// RULE-EXCEPTION: R25, no parameter list: func_8009EBE8 calls them with five arguments,
+// func_8009EB60 with two (id, target)
+typedef s32 (*UnkItemFn_800CA6C4)();
 
 // .data
 extern s8               D_800CA688[8];      // added to a chance, by unit 0's unk_DE[8]
 extern UnkItemFn_800CA690 D_800CA690[8];  // by kind (func_8009DD08)
 extern s8               D_800CA6B0[8];      // the same, by unit 1's unk_DE[8]
 extern s16              D_800CA6B8[6];      // func_8009E3A4's amount for id 15, by D_800D28D8
+extern UnkItemFn_800CA6C4 D_800CA6C4[16]; // by id (func_8009EBE8)
 extern s16              D_800CA714[8];      // the bits func_8009FDE0 tries (7 used)
 extern s16              D_800CA724[4];      // the bits func_800A0674 tries
 extern s32              D_800CAAD8[8];      // per bit of func_800A2D98's bits
@@ -49,13 +56,15 @@ extern RECT             D_800D2924;
 //
 // 8CCB8.c
 //
-u16  func_8009D8D8( s32 i );
+// RULE-EXCEPTION: R25, func_8009D8D8 (u16) has no declaration: 6C9EC's func_8007E340 returns its
+// result without masking it, as an undeclared (int) call
 u16  func_8009D8F8( UnkCtx_80071C48 *ctx );     // returns the count left
 s32  func_8009D99C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 i );
 // the handlers listed by D_800CA690, by kind (func_8009DD08)
 s32  func_8009DA64( UnkCtx_80071C48 *ctx, s32 kind, s32 i, s32 group, s32 slot, s32 n );
 s32  func_8009DB60( UnkCtx_80071C48 *ctx, s32 kind, s32 i, s32 group, s32 slot, s32 n );
 s32  func_8009D960( UnkCtx_80071C48 *ctx, s32 range, s32 chance );
+s32  func_8009DC80( void );         // the D_800CA690 handler of the menu's kind
 s32  func_8009DD08( UnkCtx_80071C48 *ctx, s32 slot, s32 n );
 UnkEntry_80016460 *func_8009DFD8( s32 id );
 s32  func_8009DFF8( s32 id );       // flag 0x1 (in battle) or 0x2 of id's D_80016460 record
@@ -73,6 +82,7 @@ s32  func_8009E814( UnkCtx_80071C48 *ctx, s32 id, s32 arg2, s32 group, s32 slot 
 s32  func_8009E908( UnkCtx_80071C48 *ctx, s32 id, s32 arg2, s32 group, s32 slot );
 s32  func_8009E754( UnkCtx_80071C48 *ctx, s32 id, s32 arg2, s32 group, s32 slot );
 s32  func_8009EAB4( UnkCtx_80071C48 *ctx, s32 id, s32 arg2, s32 group, s32 slot );
+s32  func_8009EB60( void );         // the D_800CA6C4 handler of the menu's id
 s32  func_8009E0E0( UnkUnit_80071C48 *unit, s32 i );
 s32  func_8009E164( UnkCtx_80071C48 *ctx, s32 range, s32 chance );
 s32  func_8009E1A0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 percent );

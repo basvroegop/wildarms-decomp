@@ -350,7 +350,54 @@ s32 func_800832AC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/712B4", func_800833C8);
+/*
+================
+func_800833C8
+
+First step: when the target's command is 0xFF and the unit has state bit 29, the bit goes and
+the unit's counter command (unk_120) becomes kind 3, 0x50 at the target (flag 0x400); else with
+func_80081634, func_8007D660 effect 0x28; else the unit steps back (func_8006D880,
+func_8006CF34) and the command ends. Next step the counter command becomes kind 1 at the target
+================
+*/
+// R36: falls off the end, as retail (a handler: the s32 of its table's type)
+s32 func_800833C8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    UnkGroup_80071C48 *group;
+
+    if ( unit->unk_18D == 0 ) {
+        group = &ctx->unk_64[unit->unk_12C];
+        if ( ( group->unk_1C + unit->unk_12E )->unk_128->unk_0 == 0xFF
+             && func_800705D0( unit->unk_1D, 29 ) ) {
+            func_80070670( unit, unit->unk_1D, 29 );
+            unit->unk_128 = &unit->unk_120;
+            unit->unk_128->unk_0 = 3;
+            unit->unk_100 |= 0x400;
+            unit->unk_128->unk_1 = 0x50;
+            unit->unk_128->unk_4 = unit->unk_12C;
+            unit->unk_128->unk_6 = unit->unk_12E;
+            unit->unk_18D = 0;
+            unit->unk_18E = 1;
+        } else if ( func_80081634( ctx, unit ) ) {
+            unit->unk_18D++;
+            // RULE-EXCEPTION: R25, a seventh argument the callee does not read (6C9EC.h)
+            func_8007D660( 0x28, 0, 0, 0, 0, 0, 0 );
+        } else {
+            func_8006D880( ctx, ctx->unk_30 );
+            func_8006CF34( &unit->unk_194, &unit->unk_158 );
+            unit->unk_18D = 0;
+            unit->unk_18E = 0;
+        }
+    } else {
+        unit->unk_128 = &unit->unk_120;
+        unit->unk_128->unk_0 = 1;
+        unit->unk_128->unk_4 = unit->unk_12C;
+        unit->unk_128->unk_6 = unit->unk_12E;
+        unit->unk_18D = 0;
+        unit->unk_18E = 2;
+        unit->unk_100 |= 0x4;
+    }
+}
 
 /*
 ================

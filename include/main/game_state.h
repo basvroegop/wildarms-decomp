@@ -11,6 +11,7 @@
 #include "common.h"
 #include <kernel.h>
 #include "main/menu_window.h"
+#include "main/mouse.h"
 
 /* Move cur one step toward target, without passing it (invented names, R7): 13CAC's
    func_8002DCFC steps each colour component of its fades this way, and 41554's func_80055D04 a
@@ -211,15 +212,21 @@ typedef struct {
 /* one entry of an actor's animation table (placeholder names, R7) */
 typedef struct {
     u16     unk_0;                  // frames
-    u8      unk_2[0x2];
+    u16     unk_2;                  // its first record in section 1 (func_8003B270)
 } unkActorAnimEntry_t;
+
+/* one 4-byte record of section 1 of an actor's animation (placeholder names, R7) */
+typedef struct {
+    u16     unk_0;                  // copied to unkActorAnim_t.unk_18 (func_8003B270)
+    u8      unk_2[0x2];
+} unkActorAnimRec_t;
 
 /* The animation record func_8002B6B4 (13CAC) sets up from a resource of four sections; 281D4's
    actors hold one at +0xC, the player record D_80132308 at +0x28 (placeholder names, R7) */
 typedef struct {
     unkActorAnimEntry_t *unk_0;     // section 0: the animation table
-    u8      *unk_4;                 // sections 1..3
-    u8      *unk_8;
+    unkActorAnimRec_t *unk_4;       // section 1
+    u8      *unk_8;                 // sections 2..3
     u8      *unk_C;
     s16     unk_10;                 // the resource id
     s16     unk_12;                 // the base entry (func_8003B270: id % 100)
@@ -529,6 +536,19 @@ typedef struct {
     s16     unk_10;
 } unk8011FB28_t;
 
+// The target place at D_8011FB08 (owner open: .bss; set by 33EE8's func_8004F458, read by 1EEF4's
+// func_80031188 and 281D4's func_8003C3A4; placeholder names, R7). One record: both readers test
+// unk_8 and unk_A as one word (lw), which GCC makes of the two compares only within one object
+typedef struct {
+    s16     unk_0;          // frames until the next turn: 30 (func_80031188), 0 (func_8004F458)
+    u8      unk_2[0x2];
+    s32     unk_4;          // the last direction (a D_800C7724 entry)
+    s16     unk_8;          // x
+    s16     unk_A;          // z
+    s16     unk_C;          // x and z again: what func_8003C320 aims at
+    s16     unk_E;
+} unk8011FB08_t;
+
 // The 0x10-byte record at D_80120340, between the two D_80120280 records (13CAC.h) and 281D4's
 // table D_80120350 (used by 13CAC, 33EE8, 966F8; placeholder names, R7). Every access is a
 // halfword: 966F8 sets unk_0 to 2 and clears unk_4..unk_A, 13CAC reads unk_0 with lh
@@ -732,9 +752,8 @@ typedef struct {
 // names, R7). One object: func_800213D8 passes MouseRead the block's address, formed from that of
 // unk_1A, and func_800258F4 reaches the controller buffers from the address of unk_8
 typedef struct {
-    s32     unk_0;              // passed to SetMouse with unk_4 (func_800213D8)
-    s32     unk_4;
-    s32     unk_8;
+    mouseRead_t unk_0;          // MouseRead's record; func_800213D8 puts the mouse back at its x
+                                // and y (SetMouse) with flag 0x2
     u8      unk_C[0xC];
     s16     unk_18;
     u8      unk_1A;             // flags: 0x80 (13CAC, 55710), 0x2, bit 0 while a mouse is read
@@ -799,6 +818,7 @@ extern RECT             D_80120230[2];      // the draw areas: func_80022E0C set
                                             // settings, func_8002E8C0 (13CAC) clips [1] to it
 extern unk80120240_t    D_80120240;
 extern unk80120340_t    D_80120340;
+extern unk8011FB08_t    D_8011FB08;
 extern unk8011FB28_t    D_8011FB28;
 
 // the message block

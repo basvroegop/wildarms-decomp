@@ -51,14 +51,6 @@ extern s16              D_800D2C72;         // its rows + 1
 extern s16              D_800D3052;         // its columns
 extern u8               *D_800D2C80;        // .sbss commons defined here: parts of the map data
 extern u8               *D_800D2C74;        // (func_8004BBE4); func_80025208's -9 and -16
-// .bss, owner open: a target place, x and z twice, which func_8004F458 sets (with D_8011FB08
-// cleared); whether D_8011FB08..D_8011FB16 are one record, and D_8011FB10 a word or two
-// halfwords, is open (AGENTS.md, deferred decisions)
-extern s16              D_8011FB08;
-extern s16              D_8011FB10;
-extern s16              D_8011FB12;
-extern s16              D_8011FB14;
-extern s16              D_8011FB16;
 
 // an entry handler (the table D_800C7F9C, indexed by entry id): uses entry id in mode on the
 // character target (-1 for none); placeholder names, R7

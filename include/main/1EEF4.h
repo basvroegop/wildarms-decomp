@@ -6,6 +6,9 @@
 #include "common.h"
 #include "main/281D4.h"
 
+// .data
+extern u8               D_800C7724[8];      // a direction per func_8003C320 sector
+
 // .sdata
 extern u8               D_800D25EC;         // also 281D4, 33EE8
 extern u8               D_800D25F0[4][2];   // shuffled by func_80031338
@@ -64,6 +67,7 @@ void func_80030F3C( s32 skip, s32 n );
 s32  func_80030F84( s32 skip );
 s32  func_80030FE0( void );
 s32  func_80031010( unkGame_t *game );
+s32  func_80031188( unkGame_t *game, s32 dir );   // turns the leader to D_8011FB08
 s32  func_8003126C( void );        // 1 while the player is busy
 void func_80031338( void );
 s32  func_80031E64( unkGame_t *game, s32 v, s32 *p );

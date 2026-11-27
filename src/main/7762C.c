@@ -498,11 +498,6 @@ void func_80088728( UnkCtx_80071C48 *ctx, s32 r, s32 g, s32 b, s32 frames, s32 r
     }
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: byte-exact, but parked (deferred source form). Retail compares the two colours
-// as words masked to 0xFFFFFF (lw, and, bne); GCC 2.7.2 gives that only from a pun of the
-// CVECTOR as a u_long, which no other spelling reproduces. Whether the original read the colour
-// through such a cast, a macro or a union is the open question (AGENTS.md, deferred decisions).
 /*
 ================
 func_800887AC
@@ -512,13 +507,11 @@ Moves the colour unk_6DE4 back to unk_6DE0 over frames, unless they are equal
 */
 void func_800887AC( UnkCtx_80071C48 *ctx, s32 frames )
 {
-    if ( ( *(u_long *)&ctx->unk_6DE0 & 0xFFFFFF ) != ( *(u_long *)&ctx->unk_6DE4 & 0xFFFFFF ) ) {
+    if ( ctx->unk_6DE0.r != ctx->unk_6DE4.r || ctx->unk_6DE0.g != ctx->unk_6DE4.g
+         || ctx->unk_6DE0.b != ctx->unk_6DE4.b ) {
         func_80088728( ctx, ctx->unk_6DE0.r, ctx->unk_6DE0.g, ctx->unk_6DE0.b, frames, 0 );
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/7762C", func_800887AC);
-#endif
 
 /*
 ================
@@ -610,11 +603,6 @@ void func_80088870( UnkCtx_80071C48 *ctx, s32 r, s32 g, s32 b, s32 frames, s32 r
     }
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: byte-exact, but parked (deferred source form). Retail compares the two colours
-// as words masked to 0xFFFFFF (lw, and, bne); GCC 2.7.2 gives that only from a pun of the
-// CVECTOR as a u_long, which no other spelling reproduces. Whether the original read the colour
-// through such a cast, a macro or a union is the open question (AGENTS.md, deferred decisions).
 /*
 ================
 func_800889E8
@@ -633,15 +621,12 @@ void func_800889E8( UnkCtx_80071C48 *ctx, s32 frames, s32 kinds )
         }
     }
     if ( kinds & 0x4 ) {
-        if ( ( *(u_long *)&ctx->unk_6F9C & 0xFFFFFF )
-             != ( *(u_long *)&ctx->unk_6FA0 & 0xFFFFFF ) ) {
+        if ( ctx->unk_6F9C.r != ctx->unk_6FA0.r || ctx->unk_6F9C.g != ctx->unk_6FA0.g
+             || ctx->unk_6F9C.b != ctx->unk_6FA0.b ) {
             func_80088870( ctx, ctx->unk_6FA0.r, ctx->unk_6FA0.g, ctx->unk_6FA0.b, frames, 0, 4 );
         }
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/7762C", func_800889E8);
-#endif
 
 /*
 ================

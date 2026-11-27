@@ -659,6 +659,7 @@ s32 func_80075358( UnkCtx_80071C48 *ctx )
     case 3:
         group = &ctx->unk_64[ctx->unk_54[0]];
         slot = group->unk_C[0];
+        // RULE-EXCEPTION: R25, retail passes group too; the callee reads only the unit (5BA18.h)
         if ( func_80071AAC( &group->unk_1C[slot], group )->unk_A38.unk_C & 1 ) {
             Btl_SetState( ctx, 19 );
         }

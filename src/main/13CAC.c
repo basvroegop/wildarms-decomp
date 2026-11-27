@@ -340,7 +340,25 @@ void *func_80025440( s32 id )
     return buf;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80025504);
+/*
+================
+func_80025504
+
+Starts the controllers, through libetc or the BIOS by D_800D2C4F; the BIOS fills the two
+buffers of D_8012D228, which the mouse is read from too
+================
+*/
+void func_80025504( void )
+{
+    if ( D_800D2C4F ) {
+        PadInit( 0 );
+    } else {
+        InitPAD( (char *)D_8012D228.unk_1B[0], 0x22, (char *)D_8012D228.unk_1B[1], 0x22 );
+        InitMouse( (char *)D_8012D228.unk_1B[0], (char *)D_8012D228.unk_1B[1] );
+        StartPAD();
+        ChangeClearPAD( 0 );
+    }
+}
 
 /*
 ================
@@ -358,7 +376,44 @@ void func_80025584( void )
     }
 }
 
+#ifdef NON_MATCHING
+// NON_MATCHING: exact but for the frame: retail's is 8 bytes larger (0x30) with nothing in the
+// extra slot, the deferred unused-stack case (group B). Tried: a do/while loop, a draw-mode
+// pointer, the held buttons through a separate store, getTPage. The mouse calls are exact.
+/*
+================
+func_800255C0
+
+Sets the mouse up (unless libetc reads the controllers): sensitivity 2, at 0x138, 0x18 in the
+settings' screen; then clears the buttons, takes the held ones, hides the cursor and sets the
+cursor's draw modes up
+================
+*/
+void func_800255C0( void )
+{
+    s32 i;
+
+    if ( !D_800D2C4F ) {
+        SenseMouse( 2, 2 );
+        SetMouse( 1, 0x138, 0x18 );
+        RangeMouse( 0, D_80134268.unk_C, 12, D_80134268.unk_E );
+    }
+    VSync( 0 );
+    D_800D2F68 = 0;
+    D_800D2F64 = 0;
+    D_800D2FF4 = 0;
+    D_800D2FEC = 0;
+    D_800D2FC8 = D_800D3018 = PadRead( 1 );
+    D_8012D228.unk_1A = 0x80;
+    D_8012D228.unk_18 = 0;
+    for ( i = 0; i < 2; i++ ) {
+        SetDrawMode( &D_8010E7C0[i].unk_190, 0, 0, GetTPage( 0, 1, 0x380, 0x100 ), &D_800D2548 );
+    }
+    D_800D25E0[0] = 0;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800255C0);
+#endif
 
 /*
 ================
@@ -482,10 +537,10 @@ void func_800258F4( void )
                     D_800D3018 |= ~( D_8012D228.unk_1B[i][2] << 8 | 0xFFFF0000 | D_8012D228.unk_1B[i][3] );
                 }
                 if ( D_8012D228.unk_1B[i][1] == 0x12 ) {
-                    if ( PAD_IN( D_8012D228.unk_8, 16 ) ) {
+                    if ( PAD_IN( D_8012D228.unk_0.buttons, 16 ) ) {
                         D_800D3018 |= D_800C7654[18][0];
                     }
-                    if ( PAD_IN( D_8012D228.unk_8, 17 ) ) {
+                    if ( PAD_IN( D_8012D228.unk_0.buttons, 17 ) ) {
                         D_800D3018 |= D_800C7654[19][0];
                     }
                 }
@@ -664,8 +719,8 @@ void func_80026538( u_long *ot, s32 i )
     SetShadeTex( &cur->unk_0, 1 );
     cur->unk_0.clut = GetClut( 0x3D0, 0x101 );
     // the low half of the mouse position: retail adds 0xFFFB, not -5
-    setXY0( &cur->unk_0, (u16)D_8012D228.unk_0 - 5 + D_80134268.unk_8,
-            D_8012D228.unk_4 + D_80134268.unk_A );
+    setXY0( &cur->unk_0, (u16)D_8012D228.unk_0.x - 5 + D_80134268.unk_8,
+            D_8012D228.unk_0.y + D_80134268.unk_A );
     setWH( &cur->unk_0, 16, 16 );
     setUV0( &cur->unk_0, 0x28, 0x18 );
     AddPrim( ot, &cur->unk_0 );
@@ -1336,6 +1391,10 @@ INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80029854);
 // unk_3C and unk80120280Ref_t.unk_4). Open: retail copies pos into a vertex as one word (lw/sw);
 // a DVECTOR assignment gives lwl/lwr, so this draft keeps a u_long cast pun (R4, a deferred
 // decision like 7762C's CVECTOR word compare)
+// Rechecked under the ruling of 2026-11-27 (unions): still open. With pos a union of DVECTOR and
+// u_long (and the grid points a union of SVECTOR and u_long), GCC 2.7 keeps pos in a register and
+// builds it with and/or (0x3E8 bytes); retail keeps it in its stack slot (sh, then lw), as only a
+// taken address gives. (7762C's CVECTOR compares were field compares that GCC merges.)
 /*
 ================
 func_8002A0EC
@@ -1791,7 +1850,7 @@ void func_8002B6B4( unkActorAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, 
     rec->unk_1C = arg5;
     if ( res != NULL && arg2 >= 0 ) {
         rec->unk_0 = (unkActorAnimEntry_t *)&res->unk_10[res->unk_0[0]];
-        rec->unk_4 = &res->unk_10[res->unk_0[1]];
+        rec->unk_4 = (unkActorAnimRec_t *)&res->unk_10[res->unk_0[1]];
         rec->unk_8 = &res->unk_10[res->unk_0[2]];
         rec->unk_C = &res->unk_10[res->unk_0[3]];
     }

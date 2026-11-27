@@ -397,9 +397,7 @@ Makes move 1 of ctx->unk_7024 follow unit (handler 5)
 */
 void func_80079BE8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
 {
-    // MATCH-PENDING: the cast stands for a mistyped member; unk_7114 is UnkCam_8007A728's
-    // unk_EC[1], a unit pointer, still a flat s32 in btl_local.h (header request)
-    ctx->unk_7114 = (s32)unit;
+    ctx->unk_7114 = unit;
     ctx->unk_710A = 5;
 }
 
@@ -464,10 +462,6 @@ void func_80079DE0( UnkCtx_80071C48 *ctx, VECTOR *pos, s32 frames, s32 direct )
     ctx->unk_710A = 4;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: exact (checked) once the call sees func_8006C6A0 return an int: retail stores
-// its result without the sign extension that 5BA18.h's s16 prototype gives (the definition does
-// return s16). Deferred like func_800AB91C: a call without a prototype in the original (R25)?
 /*
 ================
 func_80079E64
@@ -484,6 +478,7 @@ void func_80079E64( UnkCtx_80071C48 *ctx, s32 step )
     ctx->unk_7048.unk_C = ctx->unk_7084.unk_2C;
     ctx->unk_7048.unk_1C = ctx->unk_7048.unk_2C;
     radius = func_8006CFF4( &ctx->unk_7048 );
+    // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended (5BA18.h)
     angle = func_8006C6A0( ctx->unk_7048.unk_1C.vz / 256, ctx->unk_7048.unk_1C.vx / 256,
                            ctx->unk_7048.unk_C.vz / 256, ctx->unk_7048.unk_C.vx / 256 );
     ctx->unk_7048.unk_1C.vx = radius;
@@ -498,9 +493,6 @@ void func_80079E64( UnkCtx_80071C48 *ctx, s32 step )
     ctx->unk_7108 = 5;
     ctx->unk_710A = 0;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_80079E64);
-#endif
 
 /*
 ================
@@ -540,9 +532,6 @@ void func_80079FE4( UnkCtx_80071C48 *ctx, s32 frames )
     ctx->unk_6EF8.unk_4 = frames;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: exact (checked) once the call sees func_8006C6A0 return an int; see
-// func_80079E64.
 /*
 ================
 func_80079FF8
@@ -559,6 +548,7 @@ void func_80079FF8( UnkCtx_80071C48 *ctx, s32 step, VECTOR from, VECTOR to )
     ctx->unk_6EF8.unk_C = from;
     ctx->unk_6EF8.unk_1C = to;
     radius = func_8006CFF4( &ctx->unk_6EF8 );
+    // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended (5BA18.h)
     angle = func_8006C6A0( ctx->unk_6EF8.unk_1C.vz / 256, ctx->unk_6EF8.unk_1C.vx / 256,
                            ctx->unk_6EF8.unk_C.vz / 256, ctx->unk_6EF8.unk_C.vx / 256 );
     ctx->unk_6EF8.unk_1C.vx = radius;
@@ -572,9 +562,6 @@ void func_80079FF8( UnkCtx_80071C48 *ctx, s32 step, VECTOR from, VECTOR to )
     ctx->unk_6EF8.unk_C.vy = to.vy;
     ctx->unk_701C = 3;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_80079FF8);
-#endif
 
 /*
 ================
@@ -1157,9 +1144,6 @@ void func_8007B138( UnkCtx_80071C48 *ctx, UnkMove_8006C250 *move, s32 frames )
     func_8006CF68( move0, &to );
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: exact (checked). Parked with func_8007B4A8, which shares its turns: GCC emits
-// one rodata copy for both, so the two leave INCLUDE_RODATA D_8001E8BC together.
 /*
 ================
 func_8007B400
@@ -1177,16 +1161,7 @@ void func_8007B400( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
         func_8007BA54( ctx, unit, 32, 0xE0, 1, NULL, -1, -1 );
     }
 }
-#else
-INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E8BC);
 
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007B400);
-#endif
-
-#ifdef NON_MATCHING
-// NON_MATCHING: exact (checked) once func_80071AAC takes only the unit: every caller but 62670
-// passes one argument, and 5BA18's definition and 62670's call stay exact with a one-parameter
-// prototype (header request). Also MATCH-PENDING for the unk_7114 cast.
 /*
 ================
 func_8007B4A8
@@ -1217,14 +1192,10 @@ void func_8007B4A8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
         ctx->unk_7048.unk_8 = 0;
         ctx->unk_7108 = 4;
     } else {
-        // MATCH-PENDING: the cast stands for a mistyped member (see func_80079BE8)
-        ctx->unk_7114 = (s32)unit;
+        ctx->unk_7114 = unit;
         ctx->unk_710A = 6;
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007B4A8);
-#endif
 
 /*
 ================
@@ -1282,9 +1253,8 @@ void func_8007B678( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
 }
 
 #ifdef NON_MATCHING
-// NON_MATCHING: exact (checked) once the call sees func_8006C6A0 return an int (see
-// func_80079E64) and with an unused VECTOR local: retail's frame has an untouched
-// 16-byte area (deferred: unused stack areas).
+// NON_MATCHING: exact (checked) only with an unused VECTOR local: retail's frame has an
+// untouched 16-byte area (deferred: unused stack areas). The undeclared call is settled.
 /*
 ================
 func_8007B744
@@ -1316,6 +1286,7 @@ void func_8007B744( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
         ctx->unk_7048.unk_C = ctx->unk_7084.unk_2C;
         ctx->unk_7048.unk_1C = ctx->unk_7048.unk_2C;
         radius = func_8006CFF4( move );
+        // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended (5BA18.h)
         angle = func_8006C6A0( ctx->unk_7048.unk_1C.vz / 256, ctx->unk_7048.unk_1C.vx / 256,
                                ctx->unk_7048.unk_C.vz / 256, ctx->unk_7048.unk_C.vx / 256 );
         ctx->unk_7048.unk_1C.vy = angle;
@@ -1331,7 +1302,7 @@ INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007B744);
 #endif
 
 #ifdef NON_MATCHING
-// NON_MATCHING: needs func_80071AAC( unit ) (see func_8007B4A8); then a register wall: retail
+// NON_MATCHING: a register wall (the call to func_80071AAC( unit ) is exact): retail
 // keeps ctx in $s0 and unit in $s1, here they swap. Same calls, CFG and stores.
 /*
 ================
@@ -1353,8 +1324,7 @@ void func_8007B8E4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
     case 1:
         ctx->unk_7084.unk_2C = unit->unk_194.unk_2C;
         func_8006CEF4( &ctx->unk_7084.unk_2C, &unit->unk_178 );
-        // MATCH-PENDING: the cast stands for a mistyped member (see func_80079BE8)
-        ctx->unk_7114 = (s32)unit;
+        ctx->unk_7114 = unit;
         ctx->unk_710A = 6;
         angle = func_80071AAC( unit )->unk_0.unk_4.vy;
         func_80081F84( &ctx->unk_7048.unk_2C, &unit->unk_194.unk_2C, angle, unit->unk_108,
@@ -1373,7 +1343,7 @@ INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007B8E4);
 #endif
 
 #ifdef NON_MATCHING
-// NON_MATCHING: needs func_80071AAC( unit ) (see func_8007B4A8); then a register wall: retail
+// NON_MATCHING: a register wall (the call to func_80071AAC( unit ) is exact): retail
 // leaves dist in its stack slot (loaded at the call) and gives angle $s4 and turn count's $s1;
 // here dist takes $s3 and angle $s0. Tried: local order, move last. Same calls, CFG and stores.
 /*
@@ -1653,7 +1623,7 @@ INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007C0F0);
 #endif
 
 #ifdef NON_MATCHING
-// NON_MATCHING: needs func_80071AAC( unit ) (see func_8007B4A8); then a register wall: retail
+// NON_MATCHING: a register wall (the call to func_80071AAC( unit ) is exact): retail
 // gives turn $s0, 0x200 $s1, &unit->unk_194.unk_2C $s2 and angle $s3; here angle takes $s0 and
 // the rest shift up by one. Tried: angle as s16 (worse). Same calls, CFG and stores.
 /*

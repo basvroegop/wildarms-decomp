@@ -937,8 +937,6 @@ s32 func_8009856C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
 
 u8 D_800CA558[] = { 7, 4, 1, 2, 6, 5, 3, 0, 0xFF };
 
-INCLUDE_ASM("asm/main/nonmatchings/858BC", func_800987B8);
-#ifdef NON_MATCHING
 /*
 ================
 func_800987B8
@@ -946,10 +944,6 @@ func_800987B8
 Lists in D_8010E6C0 (counts in D_80104E00) the entries of character 0's list
 (D_80133DD8.unk_374) in the order of D_800CA558 that it has and whose D_80015F2C bits match
 mask, each kind sorted by func_800AB91C (97C70), highest first; returns how many
-
-NON_MATCHING: exact as it stands, with func_800AB91C undeclared (implicit int): retail uses its
-result without sign-extending it, while 97C70 defines it s16 (matched) and no header declares
-it. Likely an undeclared call in the original (R25, as func_8007D660); deferred
 ================
 */
 s32 func_800987B8( s32 mask )
@@ -973,6 +967,7 @@ s32 func_800987B8( s32 mask )
             if ( D_80104E00[n] == 0 || !( ( D_80015F2C[D_8010E6C0[n]].unk_4 >> 2 & 0x1F ) & mask ) ) {
                 continue;
             }
+            // RULE-EXCEPTION: R25, undeclared: retail uses the s16 result unextended (97C70.h)
             value = func_800AB91C( i );
             for ( j = n; j > 0; j-- ) {
                 if ( func_800AB91C( func_80098998( D_8010E6C0[j - 1] ) ) >= value ) {
@@ -988,7 +983,6 @@ s32 func_800987B8( s32 mask )
     }
     return n;
 }
-#endif
 
 /*
 ================

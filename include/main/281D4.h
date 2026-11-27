@@ -90,7 +90,9 @@ void func_8003AEB4( s32 area, s32 mark );
 void func_8003B068( UnkActor_8003ADE8 *actor, s32 area );
 void func_8003B11C( s32 arg0 );
 void func_8003B1B0( s32 area );
-void func_8003B270( UnkActor_8003ADE8 *actor );
+// RULE-EXCEPTION: R25, no parameter list: the callee reads (actor, id, flags), func_8003C7CC and
+// func_8003CBCC pass three and func_8003B330 passes the actor alone
+void func_8003B270();
 void func_8003B418( s32 id, s32 flags );
 void func_8003B330( s32 id );
 s32  func_8003B3A0( s32 id );

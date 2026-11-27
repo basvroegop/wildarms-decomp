@@ -1974,6 +1974,11 @@ INCLUDE_ASM("asm/main/nonmatchings/41554", func_80056510);
 // it were an int here. With s16 GCC extends it again (2 words); with s32 the callers lose their
 // extension. Either the original definition (int) did not see the callers' prototype (short), or
 // the callers cast to short: deferred (AGENTS.md "Uitgestelde besluiten").
+// Rechecked under the ruling of 2026-11-27: still open. A K&R definition with an int flags under
+// menu_window.h's s16 prototype is refused by GCC 2.7 ("argument `flags' doesn't match
+// prototype"), and since every unit includes main.h, the definition cannot be compiled without
+// that prototype short of a second declaration. The callers' extension (lhu, ori 0x8, sll/sra 16)
+// needs the s16 prototype or a cast at each call.
 /*
 ================
 func_80056510

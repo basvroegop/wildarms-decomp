@@ -200,6 +200,67 @@ void func_800A7FA0( void )
     D_80120340.unk_0 = 0;
 }
 
+#ifdef NON_MATCHING
+// NON_MATCHING: 3 words, schedule only: retail hoists the mouse record's address (for y, $t7)
+// out of the letter loop before the divide-by-5 constant ($t6), GCC after it. Tried: the
+// orders of the x sum (this one is the closest), local orders, a pointer to the record.
+// The mouse position is read unsigned (mouse.h); one counter serves the rows and the buttons
+/*
+================
+func_800A7FF0
+
+The mouse on the name screen, while one is read: the letter under it (6 rows of 15, in groups
+of five) or the button (D_800CAC84, row 6) becomes the cursor D_800D2B3C, D_800D2B38, and a
+click there (D_800D2FF4 bit 30) adds 0x200000 to buttons; bit 31 adds 0x80000
+================
+*/
+u32 func_800A7FF0( u32 buttons )
+{
+    s32 col;
+    s32 left;
+    s32 i;
+
+    if ( D_8012D228.unk_1A == 0 ) {
+        return buttons;
+    }
+    for ( i = 0; i < 6; i++ ) {
+        for ( col = 0; col < 15; col++ ) {
+            left = 38 + col / 5 * 84 + col % 5 * 16;
+            if ( D_8012D228.unk_0.x < left || D_8012D228.unk_0.x > left + 12
+                 || D_8012D228.unk_0.y < i * 16 + 90 || D_8012D228.unk_0.y > i * 16 + 106 ) {
+                continue;
+            }
+            if ( D_800D2B3C != i || D_800D2B38 != col ) {
+                D_800D2B3C = i;
+                D_800D2B38 = col;
+            }
+            if ( D_800D2FF4 & 0x40000000 ) {
+                buttons |= 0x200000;
+            }
+        }
+    }
+    for ( i = 0; i < 6; i++ ) {
+        if ( D_8012D228.unk_0.x < D_800CAC84[i].x
+             || D_8012D228.unk_0.x > D_800CAC84[i].x + D_800CAC84[i].w
+             || D_8012D228.unk_0.y < D_800CAC84[i].y
+             || D_8012D228.unk_0.y > D_800CAC84[i].y + D_800CAC84[i].h ) {
+            continue;
+        }
+        if ( D_800D2B3C != 6 || D_800D2B38 != i ) {
+            D_800D2B3C = 6;
+            D_800D2B38 = i;
+        }
+        if ( D_800D2FF4 & 0x40000000 ) {
+            buttons |= 0x200000;
+        }
+    }
+    if ( D_800D2FF4 & 0x80000000 ) {
+        buttons |= 0x80000;
+    }
+    return buttons;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/966F8", func_800A7FF0);
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/966F8", func_800A8224);

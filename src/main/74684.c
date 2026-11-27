@@ -63,6 +63,7 @@ s32 func_80085324( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         if ( unit->unk_128->unk_0 == 0xFF ) {
             func_8007F4C0( ctx, unit, &move );
         }
+        // RULE-EXCEPTION: R25, undeclared (5BA18.h): its result goes to a halfword anyway
         obj->unk_0.unk_4.vy = func_8006C6A0( unit->unk_194.unk_2C.vz, unit->unk_194.unk_2C.vx,
                                               move.unk_2C.vz, move.unk_2C.vx );
         unit->unk_194.unk_C = unit->unk_194.unk_2C;
@@ -403,7 +404,37 @@ INCLUDE_ASM("asm/main/nonmatchings/74684", func_80085EA8);
 
 INCLUDE_ASM("asm/main/nonmatchings/74684", func_800861F4);
 
-INCLUDE_ASM("asm/main/nonmatchings/74684", func_80086328);
+/*
+================
+func_80086328
+
+First step: with flag 0x2 of unk_87 in the unit's stats and func_80081634, func_8007D660 effect
+0x28, else the command ends; next step the unit's counter command (unk_120, func_8006F3B4)
+targets its unk_12C/unk_12E and becomes kind 2
+================
+*/
+// R36: falls off the end, as retail (a handler: the s32 of its table's type)
+s32 func_80086328( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    if ( unit->unk_18D == 0 ) {
+        if ( ( unit->unk_8->unk_87 & 0x2 ) && func_80081634( ctx, unit ) ) {
+            unit->unk_18D++;
+            // RULE-EXCEPTION: R25, a seventh argument the callee does not read (6C9EC.h)
+            func_8007D660( 0x28, 0, 0, 0, 0, 0, 0 );
+        } else {
+            unit->unk_18D = 0;
+            unit->unk_18E = 0;
+        }
+    } else {
+        unit->unk_128 = &unit->unk_120;
+        func_8006F3B4( unit );
+        unit->unk_128->unk_4 = unit->unk_12C;
+        unit->unk_128->unk_6 = unit->unk_12E;
+        unit->unk_18D = 0;
+        unit->unk_18E = 2;
+        unit->unk_100 |= 0x4;
+    }
+}
 
 /*
 ================
@@ -725,9 +756,77 @@ INCLUDE_ASM("asm/main/nonmatchings/74684", func_800871B4);
 
 INCLUDE_ASM("asm/main/nonmatchings/74684", func_80087484);
 
-INCLUDE_ASM("asm/main/nonmatchings/74684", func_80087520);
+/*
+================
+func_80087520
 
-INCLUDE_ASM("asm/main/nonmatchings/74684", func_800876C4);
+Step 0: func_8007D660 effect 2 for the acting unit, both handlers of ctx->unk_7024 to 1; 1: once
+D_80104C88 clears, state bit 9 and sound 0x44; 2: the model shrinks by a tenth a frame in x and
+z, turns and rises until both are below 0x80, then func_8006F600 ends it
+================
+*/
+// R36: falls off the end, as retail (a handler: the s32 of its table's type)
+s32 func_80087520( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    switch ( unit->unk_18D ) {
+    case 0:
+        unit->unk_18D++;
+        // RULE-EXCEPTION: R25, a seventh argument the callee does not read (6C9EC.h)
+        func_8007D660( 2, ctx->unk_2C, ctx->unk_30, 0, 0, 0, 0 );
+        ctx->unk_7108 = 1;
+        ctx->unk_710A = 1;
+        break;
+    case 1:
+        if ( D_80104C88.unk_0 == 0 ) {
+            unit->unk_18D++;
+            func_80070600( unit, unit->unk_1D, 9 );
+            func_800641E0( 0x44 );
+        }
+        break;
+    case 2:
+        obj->unk_0.unk_1C.vx = obj->unk_0.unk_1C.vx * 9 / 10;
+        if ( obj->unk_0.unk_1C.vx < 0 ) {
+            obj->unk_0.unk_1C.vx = 0;
+        }
+        obj->unk_0.unk_1C.vz = obj->unk_0.unk_1C.vz * 9 / 10;
+        if ( obj->unk_0.unk_1C.vz < 0 ) {
+            obj->unk_0.unk_1C.vz = 0;
+        }
+        obj->unk_0.unk_4.vy += 0x180;
+        unit->unk_194.unk_2C.vy -= 0x600;
+        if ( obj->unk_0.unk_1C.vx < 0x80 && obj->unk_0.unk_1C.vz < 0x80 ) {
+            obj->unk_A54 = 0;
+            func_8006F600( ctx->unk_2C, ctx->unk_30 );
+            unit->unk_18D = 0;
+            unit->unk_18E = 0;
+        }
+        break;
+    }
+}
+
+/*
+================
+func_800876C4
+
+First step: func_8006DCA0 and func_8007D660 effect 0x29 for the acting unit, both handlers of
+ctx->unk_7024 to 1; then waits for D_80104C88 to clear
+================
+*/
+// R36: falls off the end, as retail (a handler: the s32 of its table's type)
+s32 func_800876C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    if ( unit->unk_18D == 0 ) {
+        unit->unk_18D++;
+        func_8006DCA0( ctx, unit->unk_1D0, -1, 8 );
+        // RULE-EXCEPTION: R25, a seventh argument the callee does not read (6C9EC.h)
+        func_8007D660( 0x29, ctx->unk_2C, ctx->unk_30, 0, 0, 0, 0 );
+        ctx->unk_7108 = 1;
+        ctx->unk_710A = 1;
+    } else if ( D_80104C88.unk_0 == 0 ) {
+        unit->unk_18D = 0;
+        unit->unk_18E = 0;
+    }
+}
 
 /*
 ================
