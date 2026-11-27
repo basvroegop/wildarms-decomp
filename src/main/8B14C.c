@@ -116,7 +116,7 @@ s32 func_8009C0A0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
         if ( target == NULL || target->unk_C != 0 ) {
             continue;
         }
-        if ( unit->unk_4->unk_2C == 0xC5 ) {
+        if ( unit->unk_4->unk_24[4] == 0xC5 ) {
             n = func_80098F48( unit, D_80133DD8.unk_414[arg2].unk_0, 3 );
             if ( n != 0 ) {
                 func_80072BE0( ctx, arg2, arg3, 0x25 );

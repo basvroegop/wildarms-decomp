@@ -300,9 +300,9 @@ void func_8006CE9C( UnkMove_8006C250 *move )
     move->unk_0 = 0;
     move->unk_4 = 0;
     move->unk_8 = 0;
-    move->unk_C.unk_0 = move->unk_C.unk_4 = move->unk_C.unk_8 = 0;
-    move->unk_1C.unk_0 = move->unk_1C.unk_4 = move->unk_1C.unk_8 = 0;
-    move->unk_2C.unk_0 = move->unk_2C.unk_4 = move->unk_2C.unk_8 = 0;
+    move->unk_C.vx = move->unk_C.vy = move->unk_C.vz = 0;
+    move->unk_1C.vx = move->unk_1C.vy = move->unk_1C.vz = 0;
+    move->unk_2C.vx = move->unk_2C.vy = move->unk_2C.vz = 0;
 }
 
 /*
@@ -312,9 +312,9 @@ func_8006CED0
 */
 void func_8006CED0( UnkObj_8008E14C *obj, UnkUnit_80071C48 *unit )
 {
-    obj->unk_4C = unit->unk_168.unk_0;
-    obj->unk_4E = unit->unk_168.unk_4;
-    obj->unk_50 = unit->unk_168.unk_8;
+    obj->unk_4C = unit->unk_168.vx;
+    obj->unk_4E = unit->unk_168.vy;
+    obj->unk_50 = unit->unk_168.vz;
 }
 
 /*
@@ -322,11 +322,11 @@ void func_8006CED0( UnkObj_8008E14C *obj, UnkUnit_80071C48 *unit )
 func_8006CEF4
 ================
 */
-void func_8006CEF4( UnkVec_8006C250 *pos, UnkVec_8006C250 *add )
+void func_8006CEF4( VECTOR *pos, VECTOR *add )
 {
-    pos->unk_0 += add->unk_0 << 8;
-    pos->unk_4 += add->unk_4 << 8;
-    pos->unk_8 += add->unk_8 << 8;
+    pos->vx += add->vx << 8;
+    pos->vy += add->vy << 8;
+    pos->vz += add->vz << 8;
 }
 
 /*
@@ -334,11 +334,11 @@ void func_8006CEF4( UnkVec_8006C250 *pos, UnkVec_8006C250 *add )
 func_8006CF34
 ================
 */
-void func_8006CF34( UnkMove_8006C250 *move, UnkVec_8006C250 *pos )
+void func_8006CF34( UnkMove_8006C250 *move, VECTOR *pos )
 {
-    move->unk_2C.unk_0 = pos->unk_0 << 8;
-    move->unk_2C.unk_4 = pos->unk_4 << 8;
-    move->unk_2C.unk_8 = pos->unk_8 << 8;
+    move->unk_2C.vx = pos->vx << 8;
+    move->unk_2C.vy = pos->vy << 8;
+    move->unk_2C.vz = pos->vz << 8;
 }
 
 /*
@@ -346,11 +346,11 @@ void func_8006CF34( UnkMove_8006C250 *move, UnkVec_8006C250 *pos )
 func_8006CF68
 ================
 */
-void func_8006CF68( UnkMove_8006C250 *move, UnkVec_8006C250 *pos )
+void func_8006CF68( UnkMove_8006C250 *move, VECTOR *pos )
 {
-    move->unk_1C.unk_0 = pos->unk_0 << 8;
-    move->unk_1C.unk_4 = pos->unk_4 << 8;
-    move->unk_1C.unk_8 = pos->unk_8 << 8;
+    move->unk_1C.vx = pos->vx << 8;
+    move->unk_1C.vy = pos->vy << 8;
+    move->unk_1C.vz = pos->vz << 8;
 }
 
 /*
@@ -360,9 +360,9 @@ func_8006CF9C
 */
 void func_8006CF9C( UnkMove_8006C250 *move, unk8012CD38_t *view )
 {
-    view->unk_C.vx = move->unk_2C.unk_0 / 256;
-    view->unk_C.vy = move->unk_2C.unk_4 / 256;
-    view->unk_C.vz = move->unk_2C.unk_8 / 256;
+    view->unk_C.vx = move->unk_2C.vx / 256;
+    view->unk_C.vy = move->unk_2C.vy / 256;
+    view->unk_C.vz = move->unk_2C.vz / 256;
 }
 
 /*
@@ -376,9 +376,9 @@ s32 func_8006CFF4( UnkMove_8006C250 *move )
 {
     VECTOR d;
 
-    d.vx = ( move->unk_1C.unk_0 - move->unk_C.unk_0 ) / 256;
-    d.vy = ( move->unk_1C.unk_4 - move->unk_C.unk_4 ) / 256;
-    d.vz = ( move->unk_1C.unk_8 - move->unk_C.unk_8 ) / 256;
+    d.vx = ( move->unk_1C.vx - move->unk_C.vx ) / 256;
+    d.vy = ( move->unk_1C.vy - move->unk_C.vy ) / 256;
+    d.vz = ( move->unk_1C.vz - move->unk_C.vz ) / 256;
     return SquareRoot0( d.vx * d.vx + d.vz * d.vz );
 }
 
@@ -393,15 +393,15 @@ void func_8006D090( UnkMove_8006C250 *move, s32 scale )
 {
     VECTOR d;
 
-    d.vx = move->unk_1C.unk_0 - move->unk_C.unk_0;
-    d.vy = move->unk_1C.unk_4 - move->unk_C.unk_4;
-    d.vz = move->unk_1C.unk_8 - move->unk_C.unk_8;
+    d.vx = move->unk_1C.vx - move->unk_C.vx;
+    d.vy = move->unk_1C.vy - move->unk_C.vy;
+    d.vz = move->unk_1C.vz - move->unk_C.vz;
     d.vx = d.vx * scale / 256;
     d.vy = d.vy * scale / 256;
     d.vz = d.vz * scale / 256;
-    move->unk_1C.unk_0 = move->unk_C.unk_0 + d.vx;
-    move->unk_1C.unk_4 = move->unk_C.unk_4 + d.vy;
-    move->unk_1C.unk_8 = move->unk_C.unk_8 + d.vz;
+    move->unk_1C.vx = move->unk_C.vx + d.vx;
+    move->unk_1C.vy = move->unk_C.vy + d.vy;
+    move->unk_1C.vz = move->unk_C.vz + d.vz;
 }
 
 /*
@@ -426,7 +426,7 @@ func_8006D1CC
 Adds (x, y, z) turned by angle to pos
 ================
 */
-void func_8006D1CC( SVECTOR *angle, UnkVec_8006C250 *pos, s32 x, s32 y, s32 z )
+void func_8006D1CC( SVECTOR *angle, VECTOR *pos, s32 x, s32 y, s32 z )
 {
     MATRIX m;
     SVECTOR v;
@@ -438,9 +438,9 @@ void func_8006D1CC( SVECTOR *angle, UnkVec_8006C250 *pos, s32 x, s32 y, s32 z )
     RotMatrixYXZ( angle, &m );
     SetRotMatrix( &m );
     ApplyRotMatrix( &v, &d );
-    pos->unk_0 += d.vx;
-    pos->unk_4 += d.vy;
-    pos->unk_8 += d.vz;
+    pos->vx += d.vx;
+    pos->vy += d.vy;
+    pos->vz += d.vz;
 }
 
 /*
@@ -504,9 +504,9 @@ there; in state 1 the moves start from unk_C.unk_8 -0x32000, five frames apart
 */
 void func_8006D420( UnkCtx_80071C48 *ctx )
 {
-    UnkVec_8006C250     one[1] = { { 0, 0, -250, 0 } };
-    UnkVec_8006C250     two[2] = { { 100, 0, -250, 0 }, { -100, 0, -250, 0 } };
-    UnkVec_8006C250     three[3] = {
+    VECTOR              one[1] = { { 0, 0, -250, 0 } };
+    VECTOR              two[2] = { { 100, 0, -250, 0 }, { -100, 0, -250, 0 } };
+    VECTOR              three[3] = {
         { 200, 0, -250, 0 }, { 0, 0, -250, 0 }, { -200, 0, -250, 0 }
     };
     UnkGroup_80071C48   *grp;
@@ -520,26 +520,26 @@ void func_8006D420( UnkCtx_80071C48 *ctx )
         obj = &D_800D2C3C[unit->unk_1D0];
         switch ( grp->unk_A ) {
         case 1:
-            unit->unk_158.unk_0 = one[0].unk_0;
-            unit->unk_158.unk_4 = one[0].unk_4;
-            unit->unk_158.unk_8 = one[0].unk_8;
+            unit->unk_158.vx = one[0].vx;
+            unit->unk_158.vy = one[0].vy;
+            unit->unk_158.vz = one[0].vz;
             break;
         case 2:
-            unit->unk_158.unk_0 = two[i % 2].unk_0;
-            unit->unk_158.unk_4 = two[i % 2].unk_4;
-            unit->unk_158.unk_8 = two[i % 2].unk_8;
+            unit->unk_158.vx = two[i % 2].vx;
+            unit->unk_158.vy = two[i % 2].vy;
+            unit->unk_158.vz = two[i % 2].vz;
             break;
         case 3:
-            unit->unk_158.unk_0 = three[i].unk_0;
-            unit->unk_158.unk_4 = three[i].unk_4;
-            unit->unk_158.unk_8 = three[i].unk_8;
+            unit->unk_158.vx = three[i].vx;
+            unit->unk_158.vy = three[i].vy;
+            unit->unk_158.vz = three[i].vz;
             break;
         }
         func_8006CF34( &unit->unk_194, &unit->unk_158 );
         if ( ctx->unk_2 == 1 ) {
             func_8006CF68( &unit->unk_194, &unit->unk_158 );
             unit->unk_194.unk_C = unit->unk_194.unk_1C;
-            unit->unk_194.unk_C.unk_8 = -0x32000;
+            unit->unk_194.unk_C.vz = -0x32000;
             unit->unk_194.unk_2C = unit->unk_194.unk_C;
             unit->unk_194.unk_4 = -1 - i * 5;
             unit->unk_194.unk_0 = 10;
@@ -915,7 +915,7 @@ s32 func_8006E06C( void )
 ================
 func_8006E1AC
 
-Numbers the party units by unk_E4, highest first, into unk_150 (0xFF for the slots not in the
+Numbers the party units by unk_DE[3], highest first, into unk_150 (0xFF for the slots not in the
 party)
 ================
 */
@@ -942,7 +942,7 @@ void func_8006E1AC( void )
     for ( i = 0; i < D_800D2E68; i++ ) {
         id = D_80134BD8.unk_0[i];
         ids[i] = id;
-        vals[i] = party->unk_1C[id].unk_E4;
+        vals[i] = party->unk_1C[id].unk_DE[3];
     }
     for ( i = 0; i < D_800D2E68 - 1; i++ ) {
         best = vals[i];
@@ -1027,7 +1027,7 @@ INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006E4D8);
 func_8006E4D8
 
 Sets ctx flag 0x2 one time in ten; then flag 0x1 by a chance (D_800C8E4C) of the rank: the
-party's mean unk_EE plus D_800C8E30 by how far the party's mean unk_E4 is above the groups'
+party's mean unk_DE[8] plus D_800C8E30 by how far the party's mean unk_DE[3] is above the groups'
 (D_800C8E18); a party unit with state bit 13 clears 0x2 again.
 
 NON_MATCHING: 14 words, register allocation only: the threshold loop's table cursor and
@@ -1051,19 +1051,19 @@ void func_8006E4D8( UnkCtx_80071C48 *ctx )
     rank = 0;
     ctx->unk_38 |= 0x2;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        rank += ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]].unk_EE;
+        rank += ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]].unk_DE[8];
     }
     rank /= D_800D2E68;
     level[0] = 0;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        level[0] += ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]].unk_E4;
+        level[0] += ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]].unk_DE[3];
     }
     level[0] /= D_800D2E68;
     level[1] = 0;
     for ( i = 0; i < ctx->unk_50; i++ ) {
         grp = &ctx->unk_64[ctx->unk_54[i]];
         for ( j = 0; j < grp->unk_A; j++ ) {
-            level[1] += grp->unk_1C[grp->unk_C[j]].unk_E4;
+            level[1] += grp->unk_1C[grp->unk_C[j]].unk_DE[3];
         }
     }
     level[1] /= func_8006E36C();
@@ -1102,7 +1102,7 @@ INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006E84C);
 ================
 func_8006E84C
 
-2 or 4 by a func_8006C054 chance from the party's and the groups' mean unk_1C, the unk_EE bonus
+2 or 4 by a func_8006C054 chance from the party's and the groups' mean unk_1C, the unk_DE[8] bonus
 of the party and its units in state 0x12 (always 2 in mode 3, or once func_80081074 counts
 every unit); 6 when ctx flag 0x8 is set. NON_MATCHING: register allocation only (ctx, extra
 and state get s2, s3, s4 in another order than retail)
@@ -1134,7 +1134,7 @@ s32 func_8006E84C( UnkCtx_80071C48 *ctx )
         for ( i = 0; i < D_800D2E68; i++ ) {
             unit = &ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]];
             level[0] += unit->unk_1C;
-            extra += bonus[unit->unk_EE];
+            extra += bonus[unit->unk_DE[8]];
             if ( func_800705D0( unit->unk_1D, 0x12 ) ) {
                 state += 10;
             }
@@ -1180,7 +1180,7 @@ func_8006F100
 
 Starts command cmd of unit: the handler unk_18E (1 for commands 1 and 3, 2, 0x11, 0xF, 0xE for
 the others) and no target. Under command 3 a unit of kind 2 with command 0x36 draws its
-command anew: a row of D_800C8F08 by its unk_EE (D_800C8EB4), then an entry of the row
+command anew: a row of D_800C8F08 by its unk_DE[8] (D_800C8EB4), then an entry of the row
 ================
 */
 void func_8006F100( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 cmd )
@@ -1198,7 +1198,7 @@ void func_8006F100( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 cmd )
         }
         if ( unit->unk_0 == 2 && unit->unk_128->unk_1 == 0x36 ) {
             // RULE-EXCEPTION: R30, retail keeps the row and the id in one register (s0)
-            id = D_800C8EB4[unit->unk_EE][rand() & 0xF];
+            id = D_800C8EB4[unit->unk_DE[8]][rand() & 0xF];
             id = D_800C8F08[id][rand() % D_800C8F04[id]];
             unit->unk_128->unk_1 = id;
             unit->unk_128->unk_4 = ( D_800173E4[id].unk_6_2 & 0x18 ) ? 4 : -1;
@@ -1469,28 +1469,28 @@ s32 func_8006F900( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkMove_8006C25
             grp = &ctx->unk_64[ctx->unk_54[i]];
             for ( j = 0; j < grp->unk_A; j++ ) {
                 target = &grp->unk_1C[grp->unk_C[j]];
-                move->unk_2C.unk_0 += target->unk_194.unk_2C.unk_0;
-                move->unk_2C.unk_4 += target->unk_194.unk_2C.unk_4;
-                move->unk_2C.unk_8 += target->unk_194.unk_2C.unk_8;
+                move->unk_2C.vx += target->unk_194.unk_2C.vx;
+                move->unk_2C.vy += target->unk_194.unk_2C.vy;
+                move->unk_2C.vz += target->unk_194.unk_2C.vz;
                 n++;
             }
         }
-        move->unk_2C.unk_0 /= n;
-        move->unk_2C.unk_4 /= n;
-        move->unk_2C.unk_8 /= n;
+        move->unk_2C.vx /= n;
+        move->unk_2C.vy /= n;
+        move->unk_2C.vz /= n;
     } else if ( slot == -1 ) {
         grp = &ctx->unk_64[group];
         n = 0;
         for ( i = 0; i < grp->unk_A; i++ ) {
             target = &grp->unk_1C[grp->unk_C[i]];
-            move->unk_2C.unk_0 += target->unk_194.unk_2C.unk_0;
-            move->unk_2C.unk_4 += target->unk_194.unk_2C.unk_4;
-            move->unk_2C.unk_8 += target->unk_194.unk_2C.unk_8;
+            move->unk_2C.vx += target->unk_194.unk_2C.vx;
+            move->unk_2C.vy += target->unk_194.unk_2C.vy;
+            move->unk_2C.vz += target->unk_194.unk_2C.vz;
             n++;
         }
-        move->unk_2C.unk_0 /= n;
-        move->unk_2C.unk_4 /= n;
-        move->unk_2C.unk_8 /= n;
+        move->unk_2C.vx /= n;
+        move->unk_2C.vy /= n;
+        move->unk_2C.vz /= n;
     } else if ( unit->unk_100 & 0x4 ) {
         func_8006CF34( move, &ctx->unk_64[group].unk_1C[slot].unk_158 );
     } else {
@@ -1509,7 +1509,7 @@ func_8006F900 (its early return leaves the branch delay slot empty)
 ================
 */
 s32 func_8006FC2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 slot,
-                   UnkVec_8006C250 *pos )
+                   VECTOR *pos )
 {
     UnkGroup_80071C48 *grp;
     UnkUnit_80071C48 *target;
@@ -1527,33 +1527,33 @@ s32 func_8006FC2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 
             grp = &ctx->unk_64[ctx->unk_54[i]];
             for ( j = 0; j < grp->unk_A; j++ ) {
                 target = &grp->unk_1C[grp->unk_C[j]];
-                pos->unk_0 += target->unk_194.unk_2C.unk_0;
-                pos->unk_4 += target->unk_194.unk_2C.unk_4;
-                pos->unk_8 += target->unk_194.unk_2C.unk_8;
+                pos->vx += target->unk_194.unk_2C.vx;
+                pos->vy += target->unk_194.unk_2C.vy;
+                pos->vz += target->unk_194.unk_2C.vz;
                 func_8006CEF4( pos, &target->unk_168 );
                 n++;
             }
         }
         if ( n != 0 ) {
-            pos->unk_0 /= n;
-            pos->unk_4 /= n;
-            pos->unk_8 /= n;
+            pos->vx /= n;
+            pos->vy /= n;
+            pos->vz /= n;
         }
     } else if ( slot == -1 ) {
         grp = &ctx->unk_64[group];
         n = 0;
         for ( i = 0; i < grp->unk_A; i++ ) {
             target = &grp->unk_1C[grp->unk_C[i]];
-            pos->unk_0 += target->unk_194.unk_2C.unk_0;
-            pos->unk_4 += target->unk_194.unk_2C.unk_4;
-            pos->unk_8 += target->unk_194.unk_2C.unk_8;
+            pos->vx += target->unk_194.unk_2C.vx;
+            pos->vy += target->unk_194.unk_2C.vy;
+            pos->vz += target->unk_194.unk_2C.vz;
             func_8006CEF4( pos, &target->unk_168 );
             n++;
         }
         if ( n != 0 ) {
-            pos->unk_0 /= n;
-            pos->unk_4 /= n;
-            pos->unk_8 /= n;
+            pos->vx /= n;
+            pos->vy /= n;
+            pos->vz /= n;
         }
     } else if ( group >= 0 && slot >= 0 ) {
         target = &ctx->unk_64[group].unk_1C[slot];
@@ -1592,32 +1592,27 @@ s32 func_8006FFB4( s32 id )
 
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8007001C);
 
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_80070088);
-#ifdef NON_MATCHING
 /*
 ================
 func_80070088
 
-Clears the context's state bits unk_25EC with their counters and values when mode is 0 (the
-context's counterpart of func_800701DC).
-
-NON_MATCHING: schedule only; retail computes &ctx->unk_25EC before the test of mode. A local
-bits = ctx->unk_25EC set before the if closes it, but a single-use local that only moves a
-load is a Section F form, so the function stays open
+Clears the context's state record unk_25EC (bits, counters and values) when mode is 0 (the
+context's counterpart of func_800701DC)
 ================
 */
 s32 func_80070088( UnkCtx_80071C48 *ctx, s32 mode )
 {
+    UnkState_80080554 *state = &ctx->unk_25EC;
+
     if ( mode == 0 ) {
-        memset( ctx->unk_25EC, 0, sizeof( ctx->unk_25EC ) );
+        memset( state->unk_0, 0, sizeof( state->unk_0 ) );
         // BUG: clears 0x20 bytes from the 16 counters, which runs over the first half of the
         // values (cleared next anyway)
-        memset( ctx->unk_25EE, 0, sizeof( ctx->unk_25FE ) );
-        memset( ctx->unk_25FE, 0, sizeof( ctx->unk_25FE ) );
+        memset( state->unk_2, 0, sizeof( state->unk_12 ) );
+        memset( state->unk_12, 0, sizeof( state->unk_12 ) );
     }
     return 0;
 }
-#endif
 
 /*
 ================
@@ -1728,7 +1723,7 @@ void func_800701DC( UnkUnit_80071C48 *unit, s32 mode )
 ================
 func_800703AC
 
-Copies the four bytes unk_20 of the unit's entry unk_4->unk_26 (D_800139CC) into unk_F5
+Copies the four bytes unk_20 of the unit's entry unk_4->unk_24[1] (D_800139CC) into unk_F5
 ================
 */
 void func_800703AC( UnkUnit_80071C48 *unit )
@@ -1736,8 +1731,8 @@ void func_800703AC( UnkUnit_80071C48 *unit )
     s32 i;
 
     for ( i = 0; i < 4; i++ ) {
-        if ( unit->unk_4->unk_26 >= 0 ) {
-            unit->unk_F5[i] = D_800139CC[unit->unk_4->unk_26].unk_20[i];
+        if ( unit->unk_4->unk_24[1] >= 0 ) {
+            unit->unk_F5[i] = D_800139CC[unit->unk_4->unk_24[1]].unk_20[i];
         }
     }
 }
@@ -1843,7 +1838,7 @@ INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_800706E0);
 func_800707F4
 ================
 */
-void func_800707F4( UnkCtx_80071C48 *ctx, UnkVec_8006C250 *pos )
+void func_800707F4( UnkCtx_80071C48 *ctx, VECTOR *pos )
 {
     if ( func_8002DCCC() == 0 ) {
         func_8002DC34( 0xFF, 0, 0, 0xFA, 0, 0, 1, -1 );
@@ -1906,12 +1901,12 @@ void func_80070FEC( UnkUnit_80071C48 *unit, s32 keep )
     obj = &D_800D2C3C[unit->unk_1D0];
     obj->unk_0.unk_1C.vx = obj->unk_0.unk_1C.vy = obj->unk_0.unk_1C.vz = unit->unk_1D2;
     if ( !keep ) {
-        unit->unk_168.unk_0 = unit->unk_168.unk_0 * unit->unk_1D2 / 4096;
-        unit->unk_168.unk_4 = unit->unk_168.unk_4 * unit->unk_1D2 / 4096;
-        unit->unk_168.unk_8 = unit->unk_168.unk_8 * unit->unk_1D2 / 4096;
-        unit->unk_178.unk_0 = unit->unk_178.unk_0 * unit->unk_1D2 / 4096;
-        unit->unk_178.unk_4 = unit->unk_178.unk_4 * unit->unk_1D2 / 4096;
-        unit->unk_178.unk_8 = unit->unk_178.unk_8 * unit->unk_1D2 / 4096;
+        unit->unk_168.vx = unit->unk_168.vx * unit->unk_1D2 / 4096;
+        unit->unk_168.vy = unit->unk_168.vy * unit->unk_1D2 / 4096;
+        unit->unk_168.vz = unit->unk_168.vz * unit->unk_1D2 / 4096;
+        unit->unk_178.vx = unit->unk_178.vx * unit->unk_1D2 / 4096;
+        unit->unk_178.vy = unit->unk_178.vy * unit->unk_1D2 / 4096;
+        unit->unk_178.vz = unit->unk_178.vz * unit->unk_1D2 / 4096;
         unit->unk_104 = unit->unk_104 * unit->unk_1D2 / 4096;
         unit->unk_106 = unit->unk_106 * unit->unk_1D2 / 4096;
         unit->unk_108 = unit->unk_108 * unit->unk_1D2 / 4096;
@@ -2141,11 +2136,11 @@ s32 func_800718F0( UnkObj_800A17F0 *obj, s32 flags, s32 arg2, s32 arg3, s32 arg4
 func_8007197C
 ================
 */
-void func_8007197C( UnkVec_8006C250 *pos, UnkUnit_80071C48 *unit, s32 dy )
+void func_8007197C( VECTOR *pos, UnkUnit_80071C48 *unit, s32 dy )
 {
     *pos = unit->unk_194.unk_2C;
     func_8006CEF4( pos, &unit->unk_178 );
-    pos->unk_4 += dy;
+    pos->vy += dy;
 }
 
 /*
@@ -2153,11 +2148,11 @@ void func_8007197C( UnkVec_8006C250 *pos, UnkUnit_80071C48 *unit, s32 dy )
 func_800719E8
 ================
 */
-void func_800719E8( UnkVec_8006C250 *pos, UnkUnit_80071C48 *unit, s32 dy )
+void func_800719E8( VECTOR *pos, UnkUnit_80071C48 *unit, s32 dy )
 {
     *pos = unit->unk_194.unk_2C;
     func_8006CEF4( pos, &unit->unk_168 );
-    pos->unk_4 += dy;
+    pos->vy += dy;
 }
 
 /*
@@ -2187,7 +2182,7 @@ UnkMove_8006C250 *func_80071A8C( UnkUnit_80071C48 *unit )
 func_80071A94
 ================
 */
-UnkVec_8006C250 *func_80071A94( UnkUnit_80071C48 *unit )
+VECTOR *func_80071A94( UnkUnit_80071C48 *unit )
 {
     return &unit->unk_168;
 }
@@ -2197,7 +2192,7 @@ UnkVec_8006C250 *func_80071A94( UnkUnit_80071C48 *unit )
 func_80071A9C
 ================
 */
-UnkVec_8006C250 *func_80071A9C( UnkUnit_80071C48 *unit )
+VECTOR *func_80071A9C( UnkUnit_80071C48 *unit )
 {
     return &unit->unk_158;
 }
@@ -2207,7 +2202,7 @@ UnkVec_8006C250 *func_80071A9C( UnkUnit_80071C48 *unit )
 func_80071AA4
 ================
 */
-UnkVec_8006C250 *func_80071AA4( UnkUnit_80071C48 *unit )
+VECTOR *func_80071AA4( UnkUnit_80071C48 *unit )
 {
     return &unit->unk_178;
 }

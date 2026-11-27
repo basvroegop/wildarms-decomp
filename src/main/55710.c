@@ -162,7 +162,7 @@ UnkBar_80066330 D_800C8B2C[8] = {
     { 0x00, 0x00, 0x00, 0x00, 0xFF },
 };
 // copied whole into the context by func_800678EC and func_80067F00
-UnkVec_8006C250 D_800C8B7C = { 0, 0, 0, 0 };
+VECTOR D_800C8B7C = { 0, 0, 0, 0 };
 MATRIX D_800C8B8C = { { { 0x1000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } }, { 0, 0, 0 } };
 MATRIX D_800C8BAC = { { { 0, 0, 0x800 }, { 0, 0, 0x800 }, { 0, 0, 0x800 } }, { 0, 0, 0 } };
 // per D_800D2EC4 (the battle field?): a colour, and the width of the image func_80067CB4 loads
@@ -714,12 +714,12 @@ s32 func_8006C250( UnkMove_8006C250 *move )
     if ( move->unk_4 < 0 ) {
         move->unk_4 = 0;
     }
-    move->unk_2C.unk_0 = move->unk_1C.unk_0
-                         + ( move->unk_C.unk_0 - move->unk_1C.unk_0 ) * move->unk_4 / move->unk_0;
-    move->unk_2C.unk_4 = move->unk_1C.unk_4
-                         + ( move->unk_C.unk_4 - move->unk_1C.unk_4 ) * move->unk_4 / move->unk_0;
-    move->unk_2C.unk_8 = move->unk_1C.unk_8
-                         + ( move->unk_C.unk_8 - move->unk_1C.unk_8 ) * move->unk_4 / move->unk_0;
+    move->unk_2C.vx = move->unk_1C.vx
+                         + ( move->unk_C.vx - move->unk_1C.vx ) * move->unk_4 / move->unk_0;
+    move->unk_2C.vy = move->unk_1C.vy
+                         + ( move->unk_C.vy - move->unk_1C.vy ) * move->unk_4 / move->unk_0;
+    move->unk_2C.vz = move->unk_1C.vz
+                         + ( move->unk_C.vz - move->unk_1C.vz ) * move->unk_4 / move->unk_0;
     left = move->unk_4;
     if ( left > 0 ) {
         move->unk_4 = left - 1;
@@ -750,9 +750,9 @@ s32 func_8006C37C( UnkMove_8006C250 *move )
     if ( move->unk_4 < 0 ) {
         move->unk_4 = 0;
     }
-    dx = move->unk_C.unk_0 - move->unk_1C.unk_0;
-    dy = move->unk_C.unk_4 - move->unk_1C.unk_4;
-    dz = move->unk_C.unk_8 - move->unk_1C.unk_8;
+    dx = move->unk_C.vx - move->unk_1C.vx;
+    dy = move->unk_C.vy - move->unk_1C.vy;
+    dz = move->unk_C.vz - move->unk_1C.vz;
     n = move->unk_0 - move->unk_4;
 
     i = n;
@@ -777,9 +777,9 @@ s32 func_8006C37C( UnkMove_8006C250 *move )
         dz = dz * move->unk_8 / 256;
     }
 
-    move->unk_2C.unk_0 = move->unk_1C.unk_0 + dx;
-    move->unk_2C.unk_4 = move->unk_1C.unk_4 + dy;
-    move->unk_2C.unk_8 = move->unk_1C.unk_8 + dz;
+    move->unk_2C.vx = move->unk_1C.vx + dx;
+    move->unk_2C.vy = move->unk_1C.vy + dy;
+    move->unk_2C.vz = move->unk_1C.vz + dz;
     left = move->unk_4;
     if ( left > 0 ) {
         move->unk_4 = left - 1;
@@ -845,9 +845,9 @@ func_8006C54C
 */
 void func_8006C54C( UnkMove_8006C250 *move, s32 scale )
 {
-    move->unk_2C.unk_0 *= scale;
-    move->unk_2C.unk_4 *= scale;
-    move->unk_2C.unk_8 *= scale;
+    move->unk_2C.vx *= scale;
+    move->unk_2C.vy *= scale;
+    move->unk_2C.vz *= scale;
 }
 
 /*
@@ -857,7 +857,7 @@ func_8006C58C
 */
 void func_8006C58C( UnkMove_8006C250 *move, s32 scale )
 {
-    move->unk_2C.unk_0 /= scale;
-    move->unk_2C.unk_4 /= scale;
-    move->unk_2C.unk_8 /= scale;
+    move->unk_2C.vx /= scale;
+    move->unk_2C.vy /= scale;
+    move->unk_2C.vz /= scale;
 }

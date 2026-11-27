@@ -201,16 +201,16 @@ void func_8007790C( UnkCtx_80071C48 *ctx, SVECTOR *v, VECTOR *out, SVECTOR *rot 
     SetGeomOffset( ctx->unk_7514, ctx->unk_7518 );
     SetGeomScreen( ctx->unk_751C );
     rot->vx = 0;
-    rot->vy = -ratan2( ctx->unk_7084.unk_2C.unk_0 - ctx->unk_7048.unk_2C.unk_0,
-                       ctx->unk_7084.unk_2C.unk_8 - ctx->unk_7048.unk_2C.unk_8 ) & 0xFFF;
+    rot->vy = -ratan2( ctx->unk_7084.unk_2C.vx - ctx->unk_7048.unk_2C.vx,
+                       ctx->unk_7084.unk_2C.vz - ctx->unk_7048.unk_2C.vz ) & 0xFFF;
     rot->vz = 0;
     RotMatrix( rot, &m );
     SetRotMatrix( &m );
-    v->vx = ctx->unk_7084.unk_2C.unk_0 - ctx->unk_7048.unk_2C.unk_0;
-    v->vy = ctx->unk_7084.unk_2C.unk_4 - ctx->unk_7048.unk_2C.unk_4;
-    v->vz = ctx->unk_7084.unk_2C.unk_8 - ctx->unk_7048.unk_2C.unk_8;
+    v->vx = ctx->unk_7084.unk_2C.vx - ctx->unk_7048.unk_2C.vx;
+    v->vy = ctx->unk_7084.unk_2C.vy - ctx->unk_7048.unk_2C.vy;
+    v->vz = ctx->unk_7084.unk_2C.vz - ctx->unk_7048.unk_2C.vz;
     ApplyRotMatrix( v, out );
-    rot->vx = ( 0x400 - ratan2( out->vz, ctx->unk_7084.unk_2C.unk_4 - ctx->unk_7048.unk_2C.unk_4 ) )
+    rot->vx = ( 0x400 - ratan2( out->vz, ctx->unk_7084.unk_2C.vy - ctx->unk_7048.unk_2C.vy ) )
               & 0xFFF;
     ctx->unk_70C0.vx = rot->vx;
     ctx->unk_70C0.vy = rot->vy;

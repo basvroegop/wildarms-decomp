@@ -17,6 +17,7 @@ s16 D_800D2D0C;
 s16 D_800D2D16;
 u8  D_800D2D44;
 s32 D_800D2FA0;
+s32 D_800D3038;
 unk800D2D38_t *D_800D2D38;
 u16 D_800D2D4E;
 s16 D_800D2E68;                     /* .sbss common: this unit reaches it through $gp */
@@ -109,9 +110,10 @@ void func_8003000C( void )
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80030058);
 #ifdef NON_MATCHING
-// NON_MATCHING (draft, 268 of 300 words differ): needs unkGame_t.unk_4 as one s16 (retail stores it
-// with sh; game_state.h request), u8 D_800D2CAC[2] defined here as a .sbss common ([0] through
-// $gp, [1] by symbol) and s32 D_800D3038 defined here ($gp). Open: retail keeps four of the
+// NON_MATCHING (draft, 268 of 300 words differ): unkGame_t.unk_4 (s16) and D_800D3038 (defined
+// here) are in. Still needs u8 D_800D2CAC[2] defined here as a .sbss common ([0] through $gp,
+// [1] by symbol, as aspsx does for an offset into a common), which means respelling 6C9EC's
+// func_80080B90 (D_800D2CAC, D_800D2CAD as [0], [1]; same bytes). Open: retail keeps four of the
 // section pointers (levels, equip, arms, money) and its strength-reduced loop values on the
 // stack (frame 0x90, here 0x80), and does not take D_80133DD8.unk_410's address as a base for
 // the unk_0 store
@@ -251,13 +253,6 @@ s32 func_8003050C( s32 id )
     return n;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80030568);
-#ifdef NON_MATCHING
-// NON_MATCHING: exact (all 0x3FC bytes) once D_80134248, D_8013424C and D_80134250 are members of
-// D_80133DD8 (unk_470..unk_478; game_state.h request). As separate globals GCC moves the loads of
-// unk_E4[id] above their stores; retail keeps load, store, load, store, which only an aliasing
-// member of the same object gives. Also needs D_800D3038 defined here (this unit reaches it
-// through $gp) and D_8010E150 declared
 /*
 ================
 func_80030568
@@ -349,7 +344,6 @@ void func_80030568( s32 id )
     }
     D_8010E150 = -1;
 }
-#endif
 
 /*
 ================
@@ -1646,12 +1640,6 @@ void func_80034DAC( unkGame_t *game )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80034E3C);
-#ifdef NON_MATCHING
-// NON_MATCHING: exact (all 0x26C bytes) once D_800E112E, D_800E112F and D_800E1130 are the
-// colour members unk_1E..unk_20 of the anim record D_800E1110 (unkActorAnim_t; func_80030A14 sets
-// it up with func_8002B6B4): game_state.h request. As three u8 globals GCC reaches the first by
-// symbol too
 /*
 ================
 func_80034E3C
@@ -1711,7 +1699,6 @@ s32 func_80034E3C( unkGame_t *game, s32 v )
     }
     return v;
 }
-#endif
 
 /*
 ================

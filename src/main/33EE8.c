@@ -794,11 +794,11 @@ void func_80046CE8( unkCharacter_t *ch, s32 id, s32 clamp )
 ================
 func_80046E1C
 
-With D_800D2C50 bit 30 set: copies def's unk_4..unk_A to unk_C..unk_18 of the party unit that
-def belongs to
+With D_800D2C50 bit 30 set: copies ch's unk_4..unk_A to unk_C..unk_18 of the party unit that
+ch belongs to
 ================
 */
-void func_80046E1C( UnkUnitDef_8009BA8C *def )
+void func_80046E1C( unkCharacter_t *ch )
 {
     UnkCtx_80071C48 *ctx;
     s32 i;
@@ -808,11 +808,11 @@ void func_80046E1C( UnkUnitDef_8009BA8C *def )
         ctx = D_800D2DB8;
         for ( i = 0; i < D_800D2E68; i++ ) {
             id = D_80134BD8.unk_0[i];
-            if ( ctx->unk_25E8->unk_1C[id].unk_4 == def ) {
-                ctx->unk_25E8->unk_1C[id].unk_C = def->unk_4;
-                ctx->unk_25E8->unk_1C[id].unk_10 = def->unk_6;
-                ctx->unk_25E8->unk_1C[id].unk_14 = def->unk_8;
-                ctx->unk_25E8->unk_1C[id].unk_18 = def->unk_A;
+            if ( ctx->unk_25E8->unk_1C[id].unk_4 == ch ) {
+                ctx->unk_25E8->unk_1C[id].unk_C = ch->unk_4;
+                ctx->unk_25E8->unk_1C[id].unk_10 = ch->unk_6;
+                ctx->unk_25E8->unk_1C[id].unk_14 = ch->unk_8;
+                ctx->unk_25E8->unk_1C[id].unk_18 = ch->unk_A;
                 break;
             }
         }
@@ -1005,9 +1005,9 @@ s32 func_800478AC( void )
 
     ctx = D_800D2DB8;
     if ( D_800D2C50 & 0x40000000 ) {
-        bits = ctx->unk_25EC;
-        if ( ctx->unk_25FE[5] >= 3 ) {
-            ctx->unk_25FE[5] = 3;
+        bits = ctx->unk_25EC.unk_0;
+        if ( ctx->unk_25EC.unk_12[5] >= 3 ) {
+            ctx->unk_25EC.unk_12[5] = 3;
             func_80070600( NULL, bits, 5 );
         }
     } else {
@@ -1033,7 +1033,7 @@ s32 func_80047B24( s32 id, s32 arg1, s32 arg2 )
 
     rec = func_8004702C( id );
     result = 1;
-    func_80070600( NULL, D_800D2DB8->unk_25EC, 6 );
+    func_80070600( NULL, D_800D2DB8->unk_25EC.unk_0, 6 );
     if ( func_800470BC( rec ) == 0 ) {
         result = 2;
     }
@@ -1385,7 +1385,34 @@ s32 func_80048660( UnkUnit_80071C48 *unit )
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80048684);
+/*
+================
+func_80048684
+
+D_800C839C handler: clears state bit 9 of the unit and heals it by three times its stat
+unk_DE[1], up to unk_10; shows the amount healed (func_8007DDBC kind 5 at group, slot); 1
+================
+*/
+s32 func_80048684( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
+{
+    UnkCtx_80071C48 *ctx;
+    s32 old;
+
+    ctx = D_800D2DB8;
+    func_80070670( unit, unit->unk_1D, 9 );
+    old = unit->unk_C;
+    unit->unk_C += unit->unk_DE[1] * 3;
+    if ( unit->unk_C > unit->unk_10 ) {
+        unit->unk_C = unit->unk_10;
+    }
+    unit->unk_154 = unit->unk_C - old;
+    func_8007DDBC( 5, group, slot );
+    func_8007012C( unit );
+    if ( unit->unk_4 != NULL ) {
+        func_8006D880( ctx, unit->unk_0 );
+    }
+    return 1;
+}
 
 /*
 ================
@@ -1402,7 +1429,7 @@ s32 func_8004874C( UnkUnit_80071C48 *unit, s32 id )
     s32 i;
 
     ctx = D_800D2DB8;
-    func_80070600( NULL, ctx->unk_25EC, 0 );
+    func_80070600( NULL, ctx->unk_25EC.unk_0, 0 );
     for ( i = 0; i < ctx->unk_64[4].unk_A; i++ ) {
         u = &ctx->unk_64[4].unk_1C[ctx->unk_64[4].unk_C[i]];
         func_80070670( u, u->unk_1D, 8 );
@@ -1416,21 +1443,22 @@ INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_800487F0);
 ================
 func_800487F0
 
-D_800C839C handler: sets one of the battle's flag bits 1..7 (ctx->unk_25FE[1]): the one of the
-status mask of the unit's entry (D_800139CC unk_2.byte[1]) when the current unit has a
-definition and that bit is still clear, else a random clear one; func_8007D660 effect 0x36
-shows it; 1
+D_800C839C handler: sets one of the battle's flag bits 1..7 (value 1 of the battle's state
+record): the one of the status mask of the unit's entry (D_800139CC unk_2.byte[1]) when the
+current unit has a definition and that bit is still clear, else a random clear one;
+func_8007D660 effect 0x36 shows it; 1
 
-NON_MATCHING: retail reaches the flags through a pointer to the battle's state record at
-ctx + 0x25EC (bits, counters, values: the flags are values[1] at + 0x14), as func_80048FF8
-does; that needs the record as a type in btl_local.h (requested). With a private copy of that
-type this is 4 words off: retail takes the entry id in a1 (the unused id), GCC in v1
+NON_MATCHING: 4 words, registers only (calls, CFG, frame and the state record pointer in s0
+match): retail loads the entry id into a1 (ctx's register, dead by then), GCC into v1. Tried:
+the entry as s16, an assignment in the test, no entry local, a record pointer, reusing the
+unused id (36 words), where state is set, and the order of the locals
 ================
 */
 s32 func_800487F0( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 )
 {
     UnkCtx_80071C48 *ctx;
     UnkUnit_80071C48 *cur;
+    UnkState_80080554 *state;
     s32 entry;
     u16 flags;
     s32 n;
@@ -1439,24 +1467,25 @@ s32 func_800487F0( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 )
     ctx = D_800D2DB8;
     n = 0;
     cur = &ctx->unk_64[ctx->unk_2C].unk_1C[ctx->unk_30];
+    state = &ctx->unk_25EC;
     if ( cur->unk_4 != NULL ) {
-        entry = unit->unk_4->unk_26;
+        entry = unit->unk_4->unk_24[1];
         if ( entry >= 0 ) {
             n = D_800139CC[entry].unk_2.byte[1];
         }
     }
-    if ( n == 0 || ( ctx->unk_25FE[1] & n ) ) {
+    if ( n == 0 || ( state->unk_12[1] & n ) ) {
         n = rand() % 7;
-        flags = ctx->unk_25FE[1];
+        flags = state->unk_12[1];
         for ( i = 0; i < 7; i++ ) {
             if ( !( ( flags >> ( n + 1 ) ) & 1 ) ) {
                 break;
             }
             n = ( n + 1 ) % 7;
         }
-        ctx->unk_25FE[1] = flags | ( 1 << ( n + 1 ) );
+        state->unk_12[1] = flags | ( 1 << ( n + 1 ) );
     } else {
-        ctx->unk_25FE[1] |= n;
+        state->unk_12[1] |= n;
         // RULE-EXCEPTION: R30, retail turns the mask into its bit number in the same register
         for ( i = 0; i < 7; i++ ) {
             if ( ( n >> ( i + 1 ) ) & 1 ) {
@@ -1894,8 +1923,8 @@ s32 func_80049984( UnkUnit_80071C48 *unit, s32 id )
 
     e = &D_800173E4[id];
     ctx = D_800D2DB8;
-    func_80070600( NULL, ctx->unk_25EC, 2 );
-    ctx->unk_25EE[2] = e->unk_8[0];
+    func_80070600( NULL, ctx->unk_25EC.unk_0, 2 );
+    ctx->unk_25EC.unk_2[2] = e->unk_8[0];
     return 1;
 }
 #endif
@@ -2362,7 +2391,7 @@ s32 func_8004A45C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     s32 result;
 
     result = 0;
-    if ( func_800705D0( ctx->unk_25EC, 2 ) ) {
+    if ( func_800705D0( ctx->unk_25EC.unk_0, 2 ) ) {
         if ( ctx->unk_2C != 4 || unit->unk_F9 != 1 || unit->unk_0 != 2 ) {
             result = 1;
         }

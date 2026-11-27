@@ -1834,40 +1834,16 @@ void func_80055D04( void )
             continue;
         }
         if ( sprite->unk_10 & 0x2000 ) {
-            if ( sprite->unk_16[0] > sprite->unk_16[1] ) {
-                if ( ( sprite->unk_16[0] -= D_800D300C * 8 ) < sprite->unk_16[1] ) {
-                    sprite->unk_16[0] = sprite->unk_16[1];
-                }
-            }
-            if ( sprite->unk_16[0] < sprite->unk_16[1] ) {
-                if ( ( sprite->unk_16[0] += D_800D300C * 8 ) > sprite->unk_16[1] ) {
-                    sprite->unk_16[0] = sprite->unk_16[1];
-                }
-            }
+            STEP_DOWN( sprite->unk_16[0], sprite->unk_16[1], D_800D300C * 8 );
+            STEP_UP( sprite->unk_16[0], sprite->unk_16[1], D_800D300C * 8 );
         }
         if ( sprite->unk_10 & 0x1000 ) {
-            if ( sprite->unk_4 > 16 ) {
-                if ( ( sprite->unk_4 -= D_800D300C ) < 16 ) {
-                    sprite->unk_4 = 16;
-                }
-            }
-            if ( sprite->unk_4 < 16 ) {
-                if ( ( sprite->unk_4 += D_800D300C ) > 16 ) {
-                    sprite->unk_4 = 16;
-                }
-            }
+            STEP_DOWN( sprite->unk_4, 16, D_800D300C );
+            STEP_UP( sprite->unk_4, 16, D_800D300C );
         }
         if ( sprite->unk_10 & 0x800 ) {
-            if ( sprite->unk_6 > 16 ) {
-                if ( ( sprite->unk_6 -= D_800D300C ) < 16 ) {
-                    sprite->unk_6 = 16;
-                }
-            }
-            if ( sprite->unk_6 < 16 ) {
-                if ( ( sprite->unk_6 += D_800D300C ) > 16 ) {
-                    sprite->unk_6 = 16;
-                }
-            }
+            STEP_DOWN( sprite->unk_6, 16, D_800D300C );
+            STEP_UP( sprite->unk_6, 16, D_800D300C );
         }
     }
 }

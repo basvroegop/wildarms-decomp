@@ -74,12 +74,12 @@ void func_8009D958( void )
 ================
 func_8009D960
 
-func_8006C054 with chance raised by D_800CA688 of party unit 0's unk_EE
+func_8006C054 with chance raised by D_800CA688 of party unit 0's unk_DE[8]
 ================
 */
 s32 func_8009D960( UnkCtx_80071C48 *ctx, s32 range, s32 chance )
 {
-    return func_8006C054( range, chance + D_800CA688[ctx->unk_25E8->unk_1C[0].unk_EE] );
+    return func_8006C054( range, chance + D_800CA688[ctx->unk_25E8->unk_1C[0].unk_DE[8]] );
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009D99C);
@@ -88,7 +88,7 @@ INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009D99C);
 ================
 func_8009DA64
 
-The target's unk_154: n tries of func_8009D99C on list slot i, less the target's unk_E8 (at
+The target's unk_154: n tries of func_8009D99C on list slot i, less the target's unk_DE[5] (at
 least 0); a failed try is kept, -1 with nothing done
 ================
 */
@@ -111,7 +111,7 @@ s32 func_8009DA64( UnkCtx_80071C48 *ctx, s32 kind, s32 i, s32 group, s32 slot, s
         try++;
     }
     if ( total != 0 ) {
-        value = total - target->unk_E8;
+        value = total - target->unk_DE[5];
         if ( value < 0 ) {
             value = 0;
         }
@@ -126,7 +126,7 @@ s32 func_8009DA64( UnkCtx_80071C48 *ctx, s32 kind, s32 i, s32 group, s32 slot, s
 ================
 func_8009DB60
 
-The target's unk_154: n tries of func_8009D99C on list slot i, each less the target's unk_E8
+The target's unk_154: n tries of func_8009D99C on list slot i, each less the target's unk_DE[5]
 and divided by 6; a failed try is kept, -1 with nothing done
 ================
 */
@@ -143,8 +143,8 @@ s32 func_8009DB60( UnkCtx_80071C48 *ctx, s32 kind, s32 i, s32 group, s32 slot, s
         value = func_8009D99C( ctx, target, i );
         if ( value < 0 ) {
             target->unk_154 = value;
-        } else if ( value - target->unk_E8 >= 0 ) {
-            total += ( value - target->unk_E8 ) / 6;
+        } else if ( value - target->unk_DE[5] >= 0 ) {
+            total += ( value - target->unk_DE[5] ) / 6;
         }
         try++;
     }
@@ -330,24 +330,24 @@ void func_8009E15C( void )
 ================
 func_8009E164
 
-func_8006C054 with chance raised by D_800CA6B0 of party unit 1's unk_EE
+func_8006C054 with chance raised by D_800CA6B0 of party unit 1's unk_DE[8]
 ================
 */
 s32 func_8009E164( UnkCtx_80071C48 *ctx, s32 range, s32 chance )
 {
-    return func_8006C054( range, chance + D_800CA6B0[ctx->unk_25E8->unk_1C[1].unk_EE] );
+    return func_8006C054( range, chance + D_800CA6B0[ctx->unk_25E8->unk_1C[1].unk_DE[8]] );
 }
 
 /*
 ================
 func_8009E1A0
 
-percent of twice party unit 1's unk_E6 less target's unk_E8, 0 when that is negative
+percent of twice party unit 1's unk_DE[4] less target's unk_DE[5], 0 when that is negative
 ================
 */
 s32 func_8009E1A0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 percent )
 {
-    s32 value = ctx->unk_25E8->unk_1C[1].unk_E6 * 2 - target->unk_E8;
+    s32 value = ctx->unk_25E8->unk_1C[1].unk_DE[4] * 2 - target->unk_DE[5];
 
     if ( value < 0 ) {
         return 0;
@@ -359,12 +359,12 @@ s32 func_8009E1A0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 percent )
 ================
 func_8009E1F0
 
-percent of twice party unit 1's unk_E6
+percent of twice party unit 1's unk_DE[4]
 ================
 */
 s32 func_8009E1F0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 percent )
 {
-    return ctx->unk_25E8->unk_1C[1].unk_E6 * ( percent << 1 ) / 100;
+    return ctx->unk_25E8->unk_1C[1].unk_DE[4] * ( percent << 1 ) / 100;
 }
 
 /*
@@ -711,8 +711,8 @@ s32 func_8009EF48( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot, s32 bit 
 ================
 func_8009F188
 
-The target's unk_154: id's D_8001CC84 percentage of func_8006C180 on twice unit's unk_E6 less
-the target's unk_E8
+The target's unk_154: id's D_8001CC84 percentage of func_8006C180 on twice unit's unk_DE[4] less
+the target's unk_DE[5]
 ================
 */
 s32 func_8009F188( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
@@ -720,7 +720,7 @@ s32 func_8009F188( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     UnkUnit_80071C48    *target = &D_800D2DB8->unk_64[group].unk_1C[slot];
     s32                 value;
 
-    value = func_8006C180( unit->unk_E6 * 2 - target->unk_E8, 10, 0 );
+    value = func_8006C180( unit->unk_DE[4] * 2 - target->unk_DE[5], 10, 0 );
     return target->unk_154 = value * func_8009EEB8( id )->unk_0 / 100;
 }
 
@@ -728,7 +728,7 @@ s32 func_8009F188( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 ================
 func_8009F244
 
-The target's unk_154: id's D_8001CC84 percentage of func_8006C180 on twice unit's unk_E6
+The target's unk_154: id's D_8001CC84 percentage of func_8006C180 on twice unit's unk_DE[4]
 ================
 */
 s32 func_8009F244( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
@@ -736,7 +736,7 @@ s32 func_8009F244( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     UnkUnit_80071C48    *target = &D_800D2DB8->unk_64[group].unk_1C[slot];
     s32                 value;
 
-    value = func_8006C180( unit->unk_E6 * 2, 10, 0 );
+    value = func_8006C180( unit->unk_DE[4] * 2, 10, 0 );
     return target->unk_154 = value * func_8009EEB8( id )->unk_0 / 100;
 }
 
@@ -758,16 +758,16 @@ s32 func_8009F2F8( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 ================
 func_8009F398
 
-The target's unk_154: func_8006C180 on unit's unk_E2 times id's D_8001CC84 value, less the
-target's unk_EA
+The target's unk_154: func_8006C180 on unit's unk_DE[2] times id's D_8001CC84 value, less the
+target's unk_DE[6]
 ================
 */
 s32 func_8009F398( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 {
     UnkUnit_80071C48 *target = &D_800D2DB8->unk_64[group].unk_1C[slot];
 
-    return target->unk_154 = func_8006C180( unit->unk_E2 * func_8009EEB8( id )->unk_0
-                                            - target->unk_EA, 10, 0 );
+    return target->unk_154 = func_8006C180( unit->unk_DE[2] * func_8009EEB8( id )->unk_0
+                                            - target->unk_DE[6], 10, 0 );
 }
 
 /*
@@ -1021,7 +1021,7 @@ s32 func_8009FC08( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 ================
 func_8009FC98
 
-Lowers the target's unk_14 by id's D_8001CC84 percentage of unit's unk_E6 (to 0 at most) and
+Lowers the target's unk_14 by id's D_8001CC84 percentage of unit's unk_DE[4] (to 0 at most) and
 shows the change
 ================
 */
@@ -1030,7 +1030,7 @@ s32 func_8009FC98( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     UnkUnit_80071C48    *target = &D_800D2DB8->unk_64[group].unk_1C[slot];
     s32                 old = target->unk_14;
 
-    target->unk_14 = old - unit->unk_E6 * D_8001CC84[id].unk_0 / 100;
+    target->unk_14 = old - unit->unk_DE[4] * D_8001CC84[id].unk_0 / 100;
     if ( target->unk_14 < 0 ) {
         target->unk_14 = 0;
     }
@@ -1263,9 +1263,9 @@ s32 func_800A05C8( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 {
     UnkCtx_80071C48 *ctx = D_800D2DB8;
 
-    func_80070600( NULL, ctx->unk_25EC, 1 );
-    ctx->unk_25EE[1] = -10;
-    ctx->unk_25FE[1] |= 0x20;
+    func_80070600( NULL, ctx->unk_25EC.unk_0, 1 );
+    ctx->unk_25EC.unk_2[1] = -10;
+    ctx->unk_25EC.unk_12[1] |= 0x20;
     func_8007D660( 0x36, group, slot, 5, 0, 0 );
     return func_8009F398( unit, id, group, slot );
 }
@@ -1405,7 +1405,7 @@ s32 func_800A0D48( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot, s32 bit 
 ================
 func_800A0E40
 
-The target's unk_154: func_8006C180 on unit's unk_E2 times id's D_8001DA30 value, at most 9999
+The target's unk_154: func_8006C180 on unit's unk_DE[2] times id's D_8001DA30 value, at most 9999
 ================
 */
 s32 func_800A0E40( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
@@ -1413,7 +1413,7 @@ s32 func_800A0E40( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     UnkUnit_80071C48    *target = &D_800D2DB8->unk_64[group].unk_1C[slot];
     s32                 value;
 
-    value = func_8006C180( unit->unk_E2 * func_800A0D2C( id )->unk_0, 10, 0 );
+    value = func_8006C180( unit->unk_DE[2] * func_800A0D2C( id )->unk_0, 10, 0 );
     if ( value >= 10000 ) {
         value = 9999;
     }
@@ -1476,7 +1476,7 @@ s32 func_800A0F88( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 ================
 func_800A10E8
 
-Heals the target by id's D_8001DA30 amount times unit's unk_E2 (nothing with state bit 9,
+Heals the target by id's D_8001DA30 amount times unit's unk_DE[2] (nothing with state bit 9,
 which ids from 21 clear first) and sets its state bit 0x1F with a count of -3
 ================
 */
@@ -1492,7 +1492,7 @@ s32 func_800A10E8( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     if ( id >= 21 ) {
         func_80070670( target, target->unk_1D, 9 );
     }
-    heal = entry->unk_0 * unit->unk_E2;
+    heal = entry->unk_0 * unit->unk_DE[2];
     if ( func_800705D0( target->unk_1D, 9 ) ) {
         heal = 0;
     }
@@ -1598,8 +1598,8 @@ The x and z of the move's current point: its start plus a radius r at angle, in 
 */
 UnkMove_8006C250 *func_800A1918( UnkMove_8006C250 *move, s32 angle, s32 r )
 {
-    move->unk_2C.unk_0 = move->unk_C.unk_0 + ( ( rcos( angle ) * r / 4096 ) << 8 );
-    move->unk_2C.unk_8 = move->unk_C.unk_8 + ( ( rsin( angle ) * r / 4096 ) << 8 );
+    move->unk_2C.vx = move->unk_C.vx + ( ( rcos( angle ) * r / 4096 ) << 8 );
+    move->unk_2C.vz = move->unk_C.vz + ( ( rsin( angle ) * r / 4096 ) << 8 );
     return move;
 }
 
@@ -1612,9 +1612,9 @@ The same in x and y, z kept
 */
 UnkMove_8006C250 *func_800A19B0( UnkMove_8006C250 *move, s32 angle, s32 r )
 {
-    move->unk_2C.unk_0 = move->unk_C.unk_0 + ( ( rcos( angle ) * r / 4096 ) << 8 );
-    move->unk_2C.unk_4 = move->unk_C.unk_4 + ( ( rsin( angle ) * r / 4096 ) << 8 );
-    move->unk_2C.unk_8 = move->unk_C.unk_8;
+    move->unk_2C.vx = move->unk_C.vx + ( ( rcos( angle ) * r / 4096 ) << 8 );
+    move->unk_2C.vy = move->unk_C.vy + ( ( rsin( angle ) * r / 4096 ) << 8 );
+    move->unk_2C.vz = move->unk_C.vz;
     return move;
 }
 
@@ -1679,7 +1679,7 @@ func_800A1BB0
 Starts a one-entry effect of kind 100 at pos, its timer set to time
 ================
 */
-void func_800A1BB0( UnkCtx_80071C48 *ctx, u8 arg1, u8 arg2, UnkVec_8006C250 pos, s32 time )
+void func_800A1BB0( UnkCtx_80071C48 *ctx, u8 arg1, u8 arg2, VECTOR pos, s32 time )
 {
     UnkEffectEntry_80087A74 entry;
     s32                     i;
@@ -1859,7 +1859,7 @@ s32 func_800A29F4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     entry.unk_1 = 0x12;
     entry.unk_4.unk_C = func_80071A8C( unit )->unk_2C;
     func_8006CEF4( &entry.unk_4.unk_C, func_80071A94( unit ) );
-    entry.unk_4.unk_C.unk_4 -= 0x1800 + func_80071AF4( unit );
+    entry.unk_4.unk_C.vy -= 0x1800 + func_80071AF4( unit );
     i = func_800A1C6C( ctx, 100, 1, &entry );
     if ( i >= 0 ) {
         effect = &D_800D2CDC[i];
@@ -1889,7 +1889,7 @@ s32 func_800A2ACC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 t
     if ( i >= 0 ) {
         effect = &D_800D2CDC[i];
         effect->unk_6 = time;
-        effect->unk_8[0].unk_4.unk_1C.unk_8 = func_80071B0C( func_80071B00( unit ) ) / 256;
+        effect->unk_8[0].unk_4.unk_1C.vz = func_80071B0C( func_80071B00( unit ) ) / 256;
     }
     return 0;
 }
@@ -1951,13 +1951,13 @@ s32 func_800A2C5C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     entry.unk_1 = 0x3B;
     entry.unk_4.unk_C = func_80071A8C( unit )->unk_2C;
     func_8006CEF4( &entry.unk_4.unk_C, func_80071A94( unit ) );
-    entry.unk_4.unk_C.unk_4 -= func_80071AF4( unit );
+    entry.unk_4.unk_C.vy -= func_80071AF4( unit );
     entry.unk_4.unk_4 = 0;
     i = func_800A1C6C( ctx, 0x67, 1, &entry );
     if ( i >= 0 ) {
         effect = &D_800D2CDC[i];
         effect->unk_6 = 60;
-        effect->unk_8[0].unk_4.unk_1C.unk_8 = func_80071AE8( unit ) / 256;
+        effect->unk_8[0].unk_4.unk_1C.vz = func_80071AE8( unit ) / 256;
     }
     return 0;
 }
@@ -2049,7 +2049,7 @@ s32 func_800A2F24( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
         entries[i].unk_0 = 2;
         entries[i].unk_1 = i == 0 ? 0x55 : 0x56;
         entries[i].unk_4.unk_C = func_80071A8C( target )->unk_2C;
-        entries[i].unk_4.unk_C.unk_8 += i == 0 ? 0x8000 : 0xA000;
+        entries[i].unk_4.unk_C.vz += i == 0 ? 0x8000 : 0xA000;
         func_8006CEF4( &entries[i].unk_4.unk_C, func_80071A94( target ) );
     }
     i = func_800A1C6C( ctx, 0x69, 16, entries );
@@ -2080,10 +2080,10 @@ s32 func_800A3060( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
         func_8006CEF4( &entries[i].unk_4.unk_C, func_80071A94( target ) );
         switch ( i ) {
         case 1:
-            entries[1].unk_4.unk_C.unk_4 -= 0x2800;
+            entries[1].unk_4.unk_C.vy -= 0x2800;
             break;
         case 2:
-            entries[2].unk_4.unk_C.unk_4 += 0x2800;
+            entries[2].unk_4.unk_C.vy += 0x2800;
             break;
         }
     }
@@ -2110,9 +2110,9 @@ s32 func_800A3170( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
 
     entry.unk_0 = 2;
     entry.unk_1 = 0x52;
-    entry.unk_4.unk_C.unk_8 = 0;
-    entry.unk_4.unk_C.unk_0 = 0;
-    entry.unk_4.unk_C.unk_4 = -0x20000;
+    entry.unk_4.unk_C.vz = 0;
+    entry.unk_4.unk_C.vx = 0;
+    entry.unk_4.unk_C.vy = -0x20000;
     k = func_800A1C6C( ctx, 0x6A, 1, &entry );
     if ( k >= 0 ) {
         effect = &D_800D2CDC[k];
@@ -2122,16 +2122,16 @@ s32 func_800A3170( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
         entries[i].unk_0 = 4;
         entries[i].unk_1 = i + 0x43;
         entries[i].unk_3 = 0;
-        entries[i].unk_4.unk_C.unk_8 = 0;
-        entries[i].unk_4.unk_C.unk_0 = 0;
-        entries[i].unk_4.unk_C.unk_4 = entry.unk_4.unk_C.unk_4;
+        entries[i].unk_4.unk_C.vz = 0;
+        entries[i].unk_4.unk_C.vx = 0;
+        entries[i].unk_4.unk_C.vy = entry.unk_4.unk_C.vy;
         entries[i].unk_4.unk_4 = rand() & 3;
     }
     k = func_800A1C6C( ctx, 0x6A, 5, entries );
     if ( k >= 0 ) {
         effect = &D_800D2CDC[k];
         effect->unk_6 = 60;
-        effect->unk_8[0].unk_4.unk_1C.unk_8 = 0x30;
+        effect->unk_8[0].unk_4.unk_1C.vz = 0x30;
     }
 }
 
@@ -2153,9 +2153,9 @@ s32 func_800A32A4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     entry.unk_0 = 4;
     entry.unk_1 = 0x68;
     entry.unk_4.unk_C = func_80071A8C( unit )->unk_2C;
-    entry.unk_4.unk_C.unk_4 = 0;
+    entry.unk_4.unk_C.vy = 0;
     entry.unk_4.unk_1C = func_80071A8C( target )->unk_2C;
-    entry.unk_4.unk_1C.unk_4 = 0;
+    entry.unk_4.unk_1C.vy = 0;
     i = func_800A1C6C( ctx, 0x6D, 1, &entry );
     if ( i >= 0 ) {
         effect = &D_800D2CDC[i];
@@ -2182,7 +2182,7 @@ s32 func_800A33B0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     entry.unk_1 = 0x42;
     entry.unk_4.unk_C = func_80071A8C( target )->unk_2C;
     func_8006CEF4( &entry.unk_4.unk_C, func_80071A94( target ) );
-    entry.unk_4.unk_C.unk_4 -= 0x1400;
+    entry.unk_4.unk_C.vy -= 0x1400;
     i = func_800A1C6C( ctx, 0x6C, 1, &entry );
     if ( i >= 0 ) {
         effect = &D_800D2CDC[i];
@@ -2222,9 +2222,9 @@ s32 func_800A3514( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     entry.unk_0 = 4;
     entry.unk_1 = 0x68;
     entry.unk_4.unk_C = func_80071A8C( unit )->unk_2C;
-    entry.unk_4.unk_C.unk_4 = 0;
+    entry.unk_4.unk_C.vy = 0;
     entry.unk_4.unk_1C = func_80071A8C( target )->unk_2C;
-    entry.unk_4.unk_1C.unk_4 = 0;
+    entry.unk_4.unk_1C.vy = 0;
     i = func_800A1C6C( ctx, 0x6E, 1, &entry );
     if ( i >= 0 ) {
         effect = &D_800D2CDC[i];
@@ -2316,7 +2316,7 @@ multiplies; this compiles the multiply by spread into both arms of the sign test
 longer). A ternary, if/else and the step in place of rand's result tried
 ================
 */
-void func_800A385C( UnkEffectEntry_80087A74 *entry, UnkVec_8006C250 pos, s32 far, s32 spread )
+void func_800A385C( UnkEffectEntry_80087A74 *entry, VECTOR pos, s32 far, s32 spread )
 {
     s32 scale = 4;
     s32 r;
@@ -2330,22 +2330,22 @@ void func_800A385C( UnkEffectEntry_80087A74 *entry, UnkVec_8006C250 pos, s32 far
     if ( !( r & 0x20 ) ) {
         d = -d;
     }
-    entry->unk_4.unk_C.unk_0 = entry->unk_4.unk_2C.unk_0 = pos.unk_0 + d * spread;
-    entry->unk_4.unk_1C.unk_0 = entry->unk_4.unk_2C.unk_0 + d * scale;
+    entry->unk_4.unk_C.vx = entry->unk_4.unk_2C.vx = pos.vx + d * spread;
+    entry->unk_4.unk_1C.vx = entry->unk_4.unk_2C.vx + d * scale;
     r = rand();
     d = ( r & 0x1F ) << 8;
     if ( !( r & 0x20 ) ) {
         d = -d;
     }
-    entry->unk_4.unk_C.unk_4 = entry->unk_4.unk_2C.unk_4 = pos.unk_4 + d * spread;
-    entry->unk_4.unk_1C.unk_4 = entry->unk_4.unk_2C.unk_4 + d * scale;
+    entry->unk_4.unk_C.vy = entry->unk_4.unk_2C.vy = pos.vy + d * spread;
+    entry->unk_4.unk_1C.vy = entry->unk_4.unk_2C.vy + d * scale;
     r = rand();
     d = ( r & 0x1F ) << 8;
     if ( !( r & 0x20 ) ) {
         d = -d;
     }
-    entry->unk_4.unk_C.unk_8 = entry->unk_4.unk_2C.unk_8 = pos.unk_8 + d * spread;
-    entry->unk_4.unk_1C.unk_8 = entry->unk_4.unk_2C.unk_8 + d * scale;
+    entry->unk_4.unk_C.vz = entry->unk_4.unk_2C.vz = pos.vz + d * spread;
+    entry->unk_4.unk_1C.vz = entry->unk_4.unk_2C.vz + d * scale;
 }
 #endif
 

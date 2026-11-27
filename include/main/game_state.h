@@ -12,6 +12,24 @@
 #include <kernel.h>
 #include "main/menu_window.h"
 
+/* Move cur one step toward target, without passing it (invented names, R7): 13CAC's
+   func_8002DCFC steps each colour component of its fades this way, and 41554's func_80055D04 a
+   sprite's brightness and size. The test on the assignment's value is what retail shows: with
+   the assignment as a statement of its own, func_8002DCFC loses 0x40 bytes of its (unused)
+   stack temporaries and reaches the targets through the current values' addresses */
+#define STEP_UP( cur, target, step ) \
+    if ( ( cur ) < ( target ) ) { \
+        if ( ( ( cur ) += ( step ) ) > ( target ) ) { \
+            ( cur ) = ( target ); \
+        } \
+    }
+#define STEP_DOWN( cur, target, step ) \
+    if ( ( cur ) > ( target ) ) { \
+        if ( ( ( cur ) -= ( step ) ) < ( target ) ) { \
+            ( cur ) = ( target ); \
+        } \
+    }
+
 // A GTE view: a rotation, translation and scale and the matrix built from them (placeholder
 // names, R7). Main's is D_8012CD38 (13CAC), which it hands to func_80021644 (10770); the battle
 // records (btl_local.h: UnkObj_8008E14C, UnkPart_80078DB0, UnkModel_800789BC, UnkObj_800A17F0)
@@ -41,12 +59,14 @@ typedef struct {
    R7) */
 /* What the unk_38 of a D_80120280 record points at: a flag word and the grid's points. A struct:
    func_80026674 keeps its loop bound D_800D2D14 in a register across the store, which GCC does
-   only for a member store (placeholder names, R7) */
+   only for a member store. 0xB08 bytes: func_800272C4 steps D_801136C0 by that (placeholder
+   names, R7) */
 typedef struct {
     s32     unk_0;                  // set to 1 by func_80026674 and func_80026980; func_8002A0EC
                                     // projects the points once after it is set
-    SVECTOR unk_4[1];               // the layer grid's points, a row after the other (as many as
+    SVECTOR unk_4[352];             // the layer grid's points, a row after the other (as many as
                                     // the grid has; func_8002A0EC)
+    u8      unk_B04[0x4];
 } unk80120280Ref_t;
 
 /* one of the four 0x50-byte groups of a unk80104748_t (placeholder names, R7) */
@@ -71,11 +91,14 @@ typedef struct {
     s16             unk_A;
     s32             unk_C;          // x, set from the view's place (func_80026EF0)
     s32             unk_10;         // y
-    u8              unk_14[0x4];
+    s16             unk_14;         // the scroll in tiles, x and y (func_8002A83C)
+    s16             unk_16;
     u16             unk_18;         // x and y shift of the layer grid (func_8002A0EC; func_800286F4
     u16             unk_1A;         // tests unk_18 against 0)
     u16             unk_1C;         // from resource 202: the row length of unk_28
-    u8              unk_1E[0x2];
+    u8              unk_1E;         // brightness: func_8002A83C fades it by 8 up to 0x80, or
+                                    // down to 0 with flag 0x20000000
+    u8              unk_1F;
     u16             *unk_20;        // the data of resource -7, after its two halfwords
     unkTile_t       *unk_24;        // the tiles of resource 202, after its two halfwords
     u32             *unk_28;        // resource 203: a word per tile and row (func_8002F130)
@@ -126,13 +149,15 @@ typedef struct {
     s16 unk_6;                  /* 7EDCC: a sound id in the low byte, -1 for none */
 } UnkStruct_800D2E04;
 
-// the 0x34-byte character records at D_80133DD8.unk_14, indexed by character id (0..2)
+// The 0x34-byte character records at D_80133DD8.unk_14, indexed by character id (0..2). A party
+// battle unit's unk_4 (btl_local.h) points at its character's: 33EE8's func_80046EE0 passes its
+// record to func_80046E1C, which finds the unit whose unk_4 it is
 typedef struct {
     u8      unk_0;
-    u8      unk_1;      // flags
+    u8      unk_1;      // flags; in battle the first byte of the unit's unk_1D (func_80070600)
     s16     unk_2;      // level
-    s16     unk_4;
-    s16     unk_6;
+    s16     unk_4;      // in battle the unit's unk_C is kept in unk_4/unk_6 and its unk_14 in
+    s16     unk_6;      // unk_8/unk_A (func_800700E4..func_800701A8)
     s16     unk_8;
     s16     unk_A;
     s16     unk_C;
@@ -146,8 +171,10 @@ typedef struct {
     s16     unk_1C;
     s16     unk_1E;
     s32     unk_20;     // from unkLevel_t.unk_0 of the current level
-    s16     unk_24[5];  // per equipment slot: entry id, < 0 for none
-    u8      unk_2E;
+    s16     unk_24[5];  // per equipment slot: entry id, < 0 for none. [0] negative:
+                        // func_800829C4 takes its second table (712B4); [1] an entry of
+                        // D_800139CC (func_800703AC); [4]: 8B14C tests 0xC5
+    u8      unk_2E;     // 1..5, selects the 8ACEC handler
     u8      unk_2F[0x5];
 } unkCharacter_t;
 
@@ -383,7 +410,7 @@ typedef struct {
     s32                 unk_0;          // play time in frames: counted up by the VSync callback
                                         // (func_800213D8), up to 0x14996FE (just under 100 hours at
                                         // 60 Hz)
-    u8                  unk_4[0x2];
+    s16                 unk_4;          // cleared for a new game (func_80030058, sh)
     s16                 unk_6;          // 4F968 page 9: the entry the cursor starts on; 62670
                                         // sets it
     unkParty_t          unk_8;          // the party (= D_80133DE0)
@@ -410,6 +437,13 @@ typedef struct {
     s16                 unk_434[3];     // per character id (= D_8013420C; 1EEF4, 515FC)
     s16                 unk_43A[3];     // per character id (= D_80134212; 1EEF4, 33EE8)
     UnkStruct_80134218  unk_440[3];     // (= D_80134218)
+    s32                 unk_464;        // (= D_8013423C..D_80134244; 33EE8's func_80050014
+    s32                 unk_468;        // stores them)
+    s32                 unk_46C;
+    s32                 unk_470;        // the new leader's x, z and direction / 3
+    s32                 unk_474;        // (= D_80134248..D_80134250; func_80030568). Members:
+    s32                 unk_478;        // retail loads unk_E4[id] after each store to them, as
+                                        // GCC does only for a member of the same object
 } unkGame_t;
 
 // Settings block at 0x80134268 (the 4F968 menu pages edit it; used by 11D28, 12B34, 13CAC, 41554,
@@ -746,12 +780,11 @@ extern s32              D_8012DA68[16];
 // stores, as for an array element
 extern s16              D_800D2D9C[3];
 
-// Three bytes of the .bss (owner open; 1EEF4, 33EE8): a colour, faded down to 3 or 4 and back up
-// to 0x80 by 1EEF4's func_80034E3C. Whether they are one object is open: retail keeps the first
-// one's address in a register and reaches the other two by symbol
-extern u8               D_800E112E;
-extern u8               D_800E112F;
-extern u8               D_800E1130;
+// An animation record of the .bss (owner open; 1EEF4, 281D4, 33EE8): 1EEF4's func_80030A14 sets
+// it up with func_8002B6B4 (13CAC), and func_80034E3C fades its colour unk_1E..unk_20 down to 3
+// or 4 and back up to 0x80. The asm still reaches unk_16, unk_1D..unk_20, unk_26 and unk_28 as
+// D_800E1126, D_800E112D..D_800E1130, D_800E1136 and D_800E1138
+extern unkActorAnim_t   D_800E1110;
 
 // the mouse and the controllers (owner open: .bss)
 extern unk8012D228_t    D_8012D228;

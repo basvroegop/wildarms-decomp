@@ -39,24 +39,6 @@ typedef struct {
     u8  unk_10[0x4];
 } unk8012D288_t;
 
-/* Move cur one step toward target, without passing it (invented names, R7): the fades of
-   func_8002DCFC step each colour component this way (41554's func_80055D04 open-codes the same
-   steps). The test on the assignment's value is what retail shows: with the assignment as a
-   statement of its own, func_8002DCFC loses 0x40 bytes of its (unused) stack temporaries and
-   reaches the targets through the current values' addresses */
-#define STEP_UP( cur, target, step ) \
-    if ( ( cur ) < ( target ) ) { \
-        if ( ( ( cur ) += ( step ) ) > ( target ) ) { \
-            ( cur ) = ( target ); \
-        } \
-    }
-#define STEP_DOWN( cur, target, step ) \
-    if ( ( cur ) > ( target ) ) { \
-        if ( ( ( cur ) -= ( step ) ) < ( target ) ) { \
-            ( cur ) = ( target ); \
-        } \
-    }
-
 /* The screen fade at D_8012D0B0 (func_8002DB64, func_8002DC34; used by 10770, 1EEF4, 33EE8;
    placeholder names, R7) */
 typedef struct {

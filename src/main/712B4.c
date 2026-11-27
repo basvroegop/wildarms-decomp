@@ -43,7 +43,7 @@ out = base plus the offset of length func_80071B7C( kind ) / 256 * scale / 4096 
 angle + turn, on the x/z plane
 ================
 */
-void func_80081F84( UnkVec_8006C250 *out, UnkVec_8006C250 *base, s16 angle, u8 kind, s32 turn,
+void func_80081F84( VECTOR *out, VECTOR *base, s16 angle, u8 kind, s32 turn,
                     s32 scale )
 {
     s32 len;
@@ -51,10 +51,10 @@ void func_80081F84( UnkVec_8006C250 *out, UnkVec_8006C250 *base, s16 angle, u8 k
 
     len = func_80071B7C( kind ) / 256;
     dir = turn + angle;
-    out->unk_0 = -( rsin( dir ) * len / 4096 * scale );
-    out->unk_8 = -( rcos( dir ) * len / 4096 * scale );
-    out->unk_0 = base->unk_0 + out->unk_0;
-    out->unk_8 = base->unk_8 + out->unk_8;
+    out->vx = -( rsin( dir ) * len / 4096 * scale );
+    out->vz = -( rcos( dir ) * len / 4096 * scale );
+    out->vx = base->vx + out->vx;
+    out->vz = base->vz + out->vz;
 }
 
 /*
@@ -129,7 +129,7 @@ INCLUDE_ASM("asm/main/nonmatchings/712B4", func_8008225C);
 ================
 func_800829C4
 
-Runs the unit's attack: starts animation 1 (5 when unk_4->unk_24 is negative) and takes the
+Runs the unit's attack: starts animation 1 (5 when unk_4->unk_24[0] is negative) and takes the
 frame row of the slot from the matching table, then starts the move at the row's first frame,
 hits the target at its second and ends with the move; then waits for bit 0x1 of unk_A38.unk_C
 ================
@@ -153,7 +153,7 @@ s32 func_800829C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             break;
         }
         unit->unk_18D++;
-        if ( unit->unk_4->unk_24 < 0 ) {
+        if ( unit->unk_4->unk_24[0] < 0 ) {
             func_8006DCA0( ctx, unit->unk_1D0, 5, 4 );
             // BUG: keeps a pointer into this frame; the next calls rebuild the tables at the
             // same place, so the row still reads right
@@ -375,8 +375,8 @@ s32 func_80083580( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             unit->unk_18D++;
             unit->unk_194.unk_C = unit->unk_194.unk_2C;
             unit->unk_194.unk_1C = unit->unk_194.unk_2C;
-            unit->unk_194.unk_1C.unk_4 = 0;
-            unit->unk_194.unk_1C.unk_8 -= 0x5000;
+            unit->unk_194.unk_1C.vy = 0;
+            unit->unk_194.unk_1C.vz -= 0x5000;
             party->unk_1C[0].unk_18D = 0;
             party->unk_1C[0].unk_18E = 20;
             party->unk_1C[0].unk_12E = ctx->unk_30;
@@ -396,9 +396,9 @@ s32 func_80083580( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         unit->unk_18D++;
         unit->unk_194.unk_C = unit->unk_194.unk_2C;
         unit->unk_194.unk_1C = unit->unk_194.unk_2C;
-        unit->unk_194.unk_1C.unk_4 = 0;
-        unit->unk_194.unk_1C.unk_0 -= 0x2800;
-        unit->unk_194.unk_1C.unk_8 -= 0x2800;
+        unit->unk_194.unk_1C.vy = 0;
+        unit->unk_194.unk_1C.vx -= 0x2800;
+        unit->unk_194.unk_1C.vz -= 0x2800;
         func_80026770( &obj->unk_0, 0, 0x200, 0 );
         unit->unk_194.unk_0 = 4;
         unit->unk_194.unk_4 = 4;
@@ -599,7 +599,7 @@ s32 func_80085138( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         unit->unk_18D++;
         unit->unk_194.unk_C = unit->unk_194.unk_2C;
         unit->unk_194.unk_1C = target->unk_194.unk_C;
-        unit->unk_194.unk_1C.unk_4 = 0;
+        unit->unk_194.unk_1C.vy = 0;
         unit->unk_194.unk_0 = 2;
         unit->unk_194.unk_4 = 2;
     } else if ( !func_8006C250( &unit->unk_194 ) ) {

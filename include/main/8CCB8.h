@@ -38,9 +38,9 @@ typedef s32 (*UnkItemFn_800CA690)( UnkCtx_80071C48 *ctx, s32 kind, s32 i, s32 gr
                                    s32 n );
 
 // .data
-extern s8               D_800CA688[8];      // added to a chance, by unit 0's unk_EE
+extern s8               D_800CA688[8];      // added to a chance, by unit 0's unk_DE[8]
 extern UnkItemFn_800CA690 D_800CA690[8];  // by kind (func_8009DD08)
-extern s8               D_800CA6B0[8];      // the same, by unit 1's unk_EE
+extern s8               D_800CA6B0[8];      // the same, by unit 1's unk_DE[8]
 extern s16              D_800CA6B8[6];      // func_8009E3A4's amount for id 15, by D_800D28D8
 extern s16              D_800CA714[8];      // the bits func_8009FDE0 tries (7 used)
 extern s16              D_800CA724[4];      // the bits func_800A0674 tries
@@ -72,6 +72,7 @@ s32  func_8009DB60( UnkCtx_80071C48 *ctx, s32 kind, s32 i, s32 group, s32 slot, 
 s32  func_8009D960( UnkCtx_80071C48 *ctx, s32 range, s32 chance );
 s32  func_8009DD08( UnkCtx_80071C48 *ctx, s32 slot, s32 n );
 UnkEntry_80016460 *func_8009DFD8( s32 id );
+s32  func_8009DFF8( s32 id );       // flag 0x1 (in battle) or 0x2 of id's D_80016460 record
 s32  func_8009E040( s32 id );
 s32  func_8009E06C( s32 id );       // the first byte of id's D_80016460 record (func_8009DFD8)
 s32  func_8009E090( s32 id );
@@ -150,7 +151,7 @@ UnkMove_8006C250 *func_800A19B0( UnkMove_8006C250 *move, s32 angle, s32 r );
 s32  func_800A1A50( s32 x0, s32 y0, s32 x1, s32 y1 );
 s32  func_800A1B10( s32 p0, s32 p1, s32 p2, s32 t );
 void func_800A189C( UnkEffect_800877E8 *effect );
-void func_800A1BB0( UnkCtx_80071C48 *ctx, u8 arg1, u8 arg2, UnkVec_8006C250 pos, s32 time );
+void func_800A1BB0( UnkCtx_80071C48 *ctx, u8 arg1, u8 arg2, VECTOR pos, s32 time );
 s32  func_800A1C6C( UnkCtx_80071C48 *ctx, s32 kind, s32 n, UnkEffectEntry_80087A74 *entries );
 void func_800A17F0( UnkEffectEntry_80087A74 *entry, UnkObj_800A17F0 *obj, s16 arg2, u8 arg3 );
 s32  func_800A2194( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 count, s32 n,
@@ -178,7 +179,7 @@ s32  func_800A33B0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
 void func_800A34B0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_800A3620( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
 s32  func_800A3514( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_800A385C( UnkEffectEntry_80087A74 *entry, UnkVec_8006C250 pos, s32 far, s32 spread );
+void func_800A385C( UnkEffectEntry_80087A74 *entry, VECTOR pos, s32 far, s32 spread );
 s32  func_800A6510( s32 i );
 void func_800A6548( void );
 void func_800A67B0( s16 arg0, u8 arg1, u8 arg2 );

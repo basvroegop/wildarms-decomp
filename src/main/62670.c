@@ -283,7 +283,7 @@ s32 func_80074360( UnkCtx_80071C48 *ctx )
             } while ( obj->unk_A38.unk_14 < 4 );
             unit->unk_194.unk_C = unit->unk_194.unk_2C;
             unit->unk_194.unk_1C = unit->unk_194.unk_C;
-            unit->unk_194.unk_1C.unk_8 = -0x38400;
+            unit->unk_194.unk_1C.vz = -0x38400;
             unit->unk_194.unk_0 = 21;
             unit->unk_194.unk_4 = 21;
             func_80026770( &obj->unk_0, 0, 0x800, 0 );
@@ -598,13 +598,13 @@ s32 func_80074DA8( UnkCtx_80071C48 *ctx )
         ctx->unk_0++;
         func_800798F4();
     } else if ( func_8007BD28( ctx ) == 0 ) {
-        func_80079E64( ctx, ( ctx->unk_7048.unk_2C.unk_0 < 0 ) ? 8 : -8 );
+        func_80079E64( ctx, ( ctx->unk_7048.unk_2C.vx < 0 ) ? 8 : -8 );
         ctx->unk_7048.unk_0 = -1;
         for ( i = 0; i < D_800D2E68; i++ ) {
             id = D_80134BD8.unk_0[i];
             x = ctx->unk_25E8->unk_1C[id].unk_1D0;
             if ( func_8006F804( ctx, 4, id ) != 0 ) {
-                if ( id == 2 && ctx->unk_25E8->unk_1C[2].unk_EE >= 4 && ( rand() & 3 ) == 0 ) {
+                if ( id == 2 && ctx->unk_25E8->unk_1C[2].unk_DE[8] >= 4 && ( rand() & 3 ) == 0 ) {
                     func_8006DCA0( ctx, x, 10, 0 );
                 } else {
                     func_8006DCA0( ctx, x, 3, 4 );

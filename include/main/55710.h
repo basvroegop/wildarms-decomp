@@ -38,7 +38,7 @@ typedef struct {
 
 // .data
 extern UnkBar_80066330  D_800C8B2C[8];
-extern UnkVec_8006C250  D_800C8B7C;         // copied whole into ctx->unk_7540 (func_800678EC)
+extern VECTOR           D_800C8B7C;         // copied whole into ctx->unk_7540 (func_800678EC)
 extern MATRIX           D_800C8B8C;
 extern MATRIX           D_800C8BAC;
 extern UnkBg_800C8BCC   D_800C8BCC[67];

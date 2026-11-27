@@ -1197,7 +1197,7 @@ s32 func_80098D48( s32 id )
 ================
 func_80098DEC
 
-The unit's unk_4->unk_2C less 0xB5; -1 for -1, 0xC4, 0xC5 and 0xC7, and for 0xBC while
+The unit's unk_4->unk_24[4] less 0xB5; -1 for -1, 0xC4, 0xC5 and 0xC7, and for 0xBC while
 func_80072C58 holds
 ================
 */
@@ -1206,7 +1206,7 @@ s32 func_80098DEC( UnkUnit_80071C48 *unit )
     s32 ret;
 
     ret = -1;
-    switch ( unit->unk_4->unk_2C ) {
+    switch ( unit->unk_4->unk_24[4] ) {
     case -1:
     case 0xC4:
     case 0xC5:
@@ -1218,7 +1218,7 @@ s32 func_80098DEC( UnkUnit_80071C48 *unit )
         }
         // fall through
     default:
-        ret = unit->unk_4->unk_2C - 0xB5;
+        ret = unit->unk_4->unk_24[4] - 0xB5;
         break;
     }
     return ret;
@@ -1381,7 +1381,7 @@ s32 func_800992A8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 arg2, s32
 ================
 func_80099324
 
-Unless ret is set, for a unit whose unk_4->unk_2C is 0xC7: by bits of the D_80133DD8.unk_414
+Unless ret is set, for a unit whose unk_4->unk_24[4] is 0xC7: by bits of the D_80133DD8.unk_414
 entry (func_80098F48), sets the command of the unit at arg2, arg4 (func_80072BE0, func_80072C18):
 0x27 from bit 3 of entry 2 for arg2 2, else 0x12 from bit 2 of entry arg2; then 2
 ================
@@ -1391,7 +1391,7 @@ s32 func_80099324( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 i
 {
     s32 n;
 
-    if ( ret == 0 && unit->unk_4->unk_2C == 0xC7 ) {
+    if ( ret == 0 && unit->unk_4->unk_24[4] == 0xC7 ) {
         if ( arg2 == 2 && ( n = func_80098F48( unit, D_80133DD8.unk_414[2].unk_0, 3 ) ) != 0 ) {
             func_80072BE0( ctx, 2, arg4, 0x27 );
             func_80072C18( ctx, 2, n - 1 );
@@ -1409,7 +1409,7 @@ s32 func_80099324( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 i
 ================
 func_80099430
 
-Unless ret is set, for a unit whose unk_4->unk_2C is 0xC5: by bits of the D_80133DD8.unk_414
+Unless ret is set, for a unit whose unk_4->unk_24[4] is 0xC5: by bits of the D_80133DD8.unk_414
 entry (func_80098F48), sets the command of the unit at arg2, arg4 (func_80072BE0, func_80072C18):
 0x25 from bit 3 of entry 2 for arg2 2, else 0x10 from bit 2 of entry arg2; then 2
 ================
@@ -1419,7 +1419,7 @@ s32 func_80099430( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 i
 {
     s32 n;
 
-    if ( ret == 0 && unit->unk_4->unk_2C == 0xC5 ) {
+    if ( ret == 0 && unit->unk_4->unk_24[4] == 0xC5 ) {
         if ( arg2 == 2 && ( n = func_80098F48( unit, D_80133DD8.unk_414[2].unk_0, 3 ) ) != 0 ) {
             func_80072BE0( ctx, 2, arg4, 0x25 );
             func_80072C18( ctx, 2, n - 1 );

@@ -17,9 +17,8 @@ static s32 D_800D2A88;              // its outer radius
 // NON_MATCHING: same calls, CFG and stores; a schedule residue in the colour stores (retail
 // moves angle += 0x200 up past the u8 truncations of r, g, b). Also blocked twice: its statics
 // cannot be placed at 0x800D2A80 while the .sbss of the units before 6824C is asm without size
-// (a dot-form .sbss lands at the start of the .sbss), and the VECTOR cast (MATCH-PENDING) waits
-// for UnkVec_8006C250 to be settled as VECTOR. Tried: turn first in the loop head (closer),
-// r/g/b order and type, interleaved stores.
+// (a dot-form .sbss lands at the start of the .sbss). Tried: turn first in the loop head
+// (closer), r/g/b order and type, interleaved stores.
 /*
 ================
 func_80078E6C
@@ -32,7 +31,7 @@ s32 func_80078E6C( UnkUnit_80071C48 *unit, s32 again )
 {
     UnkPart_80078DB0        *part;
     UnkPartData_80078DB0    *line;
-    UnkVec_8006C250         pos;
+    VECTOR                  pos;
     s32                     running = 1;
     s32                     angle;
     s32                     turn;
@@ -51,14 +50,12 @@ s32 func_80078E6C( UnkUnit_80071C48 *unit, s32 again )
     D_800D2A84 = ( D_800D2A80 << 7 ) / 12;
     pos = unit->unk_194.unk_2C;
     func_8006CEF4( &pos, &unit->unk_168 );
-    pos.unk_0 /= 256;
-    pos.unk_4 /= 256;
-    pos.unk_8 /= 256;
+    pos.vx /= 256;
+    pos.vy /= 256;
+    pos.vz /= 256;
     for ( turn = 0x100, i = 0; i < 8; i++, turn += 0x200 ) {
         part = &D_800D2C44[i];
-        // MATCH-PENDING: the cast stands for a type question; UnkVec_8006C250 looks like VECTOR
-        // (copied whole into the view's translation here; header request)
-        part->unk_4.unk_C = *(VECTOR *)&pos;
+        part->unk_4.unk_C = pos;
         part->unk_4.unk_4.vy = turn;
         line = part->unk_54;
         for ( angle = ( i & 1 ) << 8; angle < 0x1000; angle += 0x200 ) {
@@ -179,8 +176,8 @@ shifted by 100; above, a view from the front. The places are kept in D_8012D760
 void func_80079348( UnkCtx_80071C48 *ctx )
 {
     UnkGroup_80071C48   *group;
-    UnkVec_8006C250     to0;
-    UnkVec_8006C250     to1;
+    VECTOR              to0;
+    VECTOR              to1;
     s32                 i;
     s32                 x;
     s32                 z;
@@ -198,33 +195,33 @@ void func_80079348( UnkCtx_80071C48 *ctx )
         }
     }
     if ( D_80134268.unk_1 == 2 ) {
-        x = abs( ctx->unk_7028.unk_0 ) / 10;
-        z = abs( ctx->unk_7028.unk_8 ) / 10;
-        to0.unk_0 = -csqrt( ( x * x + z * z ) << 12 ) / 4096 * 10;
-        to0.unk_4 = -300;
-        to0.unk_8 = 0;
-        x = abs( ctx->unk_7038.unk_0 ) / 10;
-        z = abs( ctx->unk_7038.unk_8 ) / 10;
-        to1.unk_0 = -csqrt( ( x * x + z * z ) << 12 ) / 4096 * 10;
-        to1.unk_4 = ctx->unk_7038.unk_4;
-        to1.unk_8 = 0;
+        x = abs( ctx->unk_7028.vx ) / 10;
+        z = abs( ctx->unk_7028.vz ) / 10;
+        to0.vx = -csqrt( ( x * x + z * z ) << 12 ) / 4096 * 10;
+        to0.vy = -300;
+        to0.vz = 0;
+        x = abs( ctx->unk_7038.vx ) / 10;
+        z = abs( ctx->unk_7038.vz ) / 10;
+        to1.vx = -csqrt( ( x * x + z * z ) << 12 ) / 4096 * 10;
+        to1.vy = ctx->unk_7038.vy;
+        to1.vz = 0;
         if ( D_800D2EAA == 0x179 ) {
-            to0.unk_0 -= 100;
+            to0.vx -= 100;
         }
         if ( D_800D2EAA == 0xA0 ) {
-            to1.unk_0 += 100;
+            to1.vx += 100;
         }
     } else {
-        x = abs( ctx->unk_7028.unk_0 ) / 10;
-        z = abs( ctx->unk_7028.unk_8 ) / 10;
-        to0.unk_0 = 0;
-        to0.unk_4 = ctx->unk_7028.unk_4;
-        to0.unk_8 = -csqrt( ( x * x + z * z ) << 12 ) / 4096 * 10;
-        x = abs( ctx->unk_7038.unk_0 ) / 10;
-        z = abs( ctx->unk_7038.unk_8 ) / 10;
-        to1.unk_0 = 0;
-        to1.unk_4 = ctx->unk_7038.unk_4;
-        to1.unk_8 = -csqrt( ( x * x + z * z ) << 12 ) / 4096 * 10;
+        x = abs( ctx->unk_7028.vx ) / 10;
+        z = abs( ctx->unk_7028.vz ) / 10;
+        to0.vx = 0;
+        to0.vy = ctx->unk_7028.vy;
+        to0.vz = -csqrt( ( x * x + z * z ) << 12 ) / 4096 * 10;
+        x = abs( ctx->unk_7038.vx ) / 10;
+        z = abs( ctx->unk_7038.vz ) / 10;
+        to1.vx = 0;
+        to1.vy = ctx->unk_7038.vy;
+        to1.vz = -csqrt( ( x * x + z * z ) << 12 ) / 4096 * 10;
     }
     func_8006CF68( &ctx->unk_7048, &to0 );
     ctx->unk_7048.unk_0 = 16;
@@ -255,7 +252,7 @@ void func_80079778( UnkCtx_80071C48 *ctx )
 {
     func_8006CF68( &ctx->unk_7048, &D_800C9174[D_800D2EB4] );
     if ( rand() & 1 ) {
-        ctx->unk_7048.unk_1C.unk_0 = -ctx->unk_7048.unk_1C.unk_0;
+        ctx->unk_7048.unk_1C.vx = -ctx->unk_7048.unk_1C.vx;
     }
     ctx->unk_7048.unk_0 = 16;
     ctx->unk_7048.unk_4 = 16;
@@ -280,7 +277,7 @@ void func_80079824( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
 {
     func_8006CF68( &ctx->unk_7048, &D_800C92E4 );
     if ( rand() & 1 ) {
-        ctx->unk_7048.unk_1C.unk_0 = -ctx->unk_7048.unk_1C.unk_0;
+        ctx->unk_7048.unk_1C.vx = -ctx->unk_7048.unk_1C.vx;
     }
     ctx->unk_7048.unk_0 = 32;
     ctx->unk_7048.unk_4 = 32;
@@ -310,7 +307,7 @@ void func_800798F4( UnkCtx_80071C48 *ctx )
         func_8006CF68( &ctx->unk_7048, &D_800C92F4[1] );
     }
     if ( rand() & 1 ) {
-        ctx->unk_7048.unk_1C.unk_0 = -ctx->unk_7048.unk_1C.unk_0;
+        ctx->unk_7048.unk_1C.vx = -ctx->unk_7048.unk_1C.vx;
     }
     ctx->unk_7048.unk_0 = 32;
     ctx->unk_7048.unk_4 = 32;
@@ -333,14 +330,14 @@ at height -70
 */
 void func_800799D0( UnkCtx_80071C48 *ctx, s32 frames )
 {
-    UnkVec_8006C250 to;
-    UnkVec_8006C250 add;
+    VECTOR to;
+    VECTOR add;
 
     to = ctx->unk_7048.unk_2C;
     add = ctx->unk_7084.unk_2C;
-    to.unk_0 = ( to.unk_0 + add.unk_0 ) / 512;
-    to.unk_4 = -70;
-    to.unk_8 = ( to.unk_8 + add.unk_8 ) / 512;
+    to.vx = ( to.vx + add.vx ) / 512;
+    to.vy = -70;
+    to.vz = ( to.vz + add.vz ) / 512;
     func_8006CF68( &ctx->unk_7048, &to );
     ctx->unk_7048.unk_0 = frames;
     ctx->unk_7048.unk_4 = frames;
@@ -355,7 +352,7 @@ func_80079AA8
 func_80079AD0 at 8/4096 of the way, with pos's own height
 ================
 */
-void func_80079AA8( UnkCtx_80071C48 *ctx, UnkVec_8006C250 *pos, s32 frames )
+void func_80079AA8( UnkCtx_80071C48 *ctx, VECTOR *pos, s32 frames )
 {
     func_80079AD0( ctx, pos, frames, 0, 8 );
 }
@@ -368,22 +365,22 @@ Runs move 0 of ctx->unk_7024 (handler 4) over frames, from where it is to scale/
 it is plus pos; at height -50 plus where it is unless keepHeight is 0
 ================
 */
-void func_80079AD0( UnkCtx_80071C48 *ctx, UnkVec_8006C250 *pos, s32 frames, s32 keepHeight,
+void func_80079AD0( UnkCtx_80071C48 *ctx, VECTOR *pos, s32 frames, s32 keepHeight,
                     s32 scale )
 {
-    UnkVec_8006C250 to;
-    UnkVec_8006C250 add;
+    VECTOR to;
+    VECTOR add;
     s32             y;
 
     to = ctx->unk_7048.unk_2C;
     add = *pos;
     y = -50;
     if ( keepHeight == 0 ) {
-        y = add.unk_4;
+        y = add.vy;
     }
-    to.unk_0 = ( to.unk_0 + add.unk_0 ) * scale / 4096;
-    to.unk_4 = ( to.unk_4 + y ) * scale / 4096;
-    to.unk_8 = ( to.unk_8 + add.unk_8 ) * scale / 4096;
+    to.vx = ( to.vx + add.vx ) * scale / 4096;
+    to.vy = ( to.vy + y ) * scale / 4096;
+    to.vz = ( to.vz + add.vz ) * scale / 4096;
     func_8006CF68( &ctx->unk_7048, &to );
     ctx->unk_7048.unk_0 = frames;
     ctx->unk_7048.unk_4 = frames;
@@ -417,17 +414,17 @@ unit's command, at its own height
 */
 void func_80079BF8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 frames )
 {
-    UnkVec_8006C250 to;
-    UnkVec_8006C250 target;
+    VECTOR to;
+    VECTOR target;
 
     to = ctx->unk_7048.unk_2C;
     target = ctx->unk_7084.unk_2C;
-    to.unk_0 = ( ( to.unk_0 + target.unk_0 ) / 3 - target.unk_0 ) / 256;
-    to.unk_4 = -70;
-    to.unk_8 = ( ( to.unk_8 + target.unk_8 ) / 3 - target.unk_8 ) / 256;
-    to.unk_0 += ctx->unk_7048.unk_2C.unk_0 / 256;
-    to.unk_4 += ctx->unk_7048.unk_2C.unk_4 / 256;
-    to.unk_8 += ctx->unk_7048.unk_2C.unk_8 / 256;
+    to.vx = ( ( to.vx + target.vx ) / 3 - target.vx ) / 256;
+    to.vy = -70;
+    to.vz = ( ( to.vz + target.vz ) / 3 - target.vz ) / 256;
+    to.vx += ctx->unk_7048.unk_2C.vx / 256;
+    to.vy += ctx->unk_7048.unk_2C.vy / 256;
+    to.vz += ctx->unk_7048.unk_2C.vz / 256;
     func_8006CF68( &ctx->unk_7048, &to );
     ctx->unk_7048.unk_0 = frames;
     ctx->unk_7048.unk_4 = frames;
@@ -435,9 +432,9 @@ void func_80079BF8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 frames )
     ctx->unk_7108 = 4;
     if ( unit->unk_4 != NULL && func_800705D0( unit->unk_1D, 9 ) == 0 ) {
         func_8006FC2C( ctx, unit, unit->unk_128->unk_4, unit->unk_128->unk_6, &target );
-        ctx->unk_7084.unk_1C.unk_0 = ctx->unk_7084.unk_2C.unk_0;
-        ctx->unk_7084.unk_1C.unk_4 = target.unk_4;
-        ctx->unk_7084.unk_1C.unk_8 = ctx->unk_7084.unk_2C.unk_8;
+        ctx->unk_7084.unk_1C.vx = ctx->unk_7084.unk_2C.vx;
+        ctx->unk_7084.unk_1C.vy = target.vy;
+        ctx->unk_7084.unk_1C.vz = ctx->unk_7084.unk_2C.vz;
         ctx->unk_7084.unk_0 = frames;
         ctx->unk_7084.unk_4 = frames;
         ctx->unk_7084.unk_8 = 0;
@@ -453,7 +450,7 @@ Runs move 1 of ctx->unk_7024 (handler 4) over frames to pos; with direct 0 throu
 func_8006CF68, else pos as it is
 ================
 */
-void func_80079DE0( UnkCtx_80071C48 *ctx, UnkVec_8006C250 *pos, s32 frames, s32 direct )
+void func_80079DE0( UnkCtx_80071C48 *ctx, VECTOR *pos, s32 frames, s32 direct )
 {
     if ( direct == 0 ) {
         // BUG: passes the address of the parameter pos, not pos
@@ -487,10 +484,10 @@ void func_80079E64( UnkCtx_80071C48 *ctx, s32 step )
     ctx->unk_7048.unk_C = ctx->unk_7084.unk_2C;
     ctx->unk_7048.unk_1C = ctx->unk_7048.unk_2C;
     radius = func_8006CFF4( &ctx->unk_7048 );
-    angle = func_8006C6A0( ctx->unk_7048.unk_1C.unk_8 / 256, ctx->unk_7048.unk_1C.unk_0 / 256,
-                           ctx->unk_7048.unk_C.unk_8 / 256, ctx->unk_7048.unk_C.unk_0 / 256 );
-    ctx->unk_7048.unk_1C.unk_0 = radius;
-    ctx->unk_7048.unk_1C.unk_4 = angle;
+    angle = func_8006C6A0( ctx->unk_7048.unk_1C.vz / 256, ctx->unk_7048.unk_1C.vx / 256,
+                           ctx->unk_7048.unk_C.vz / 256, ctx->unk_7048.unk_C.vx / 256 );
+    ctx->unk_7048.unk_1C.vx = radius;
+    ctx->unk_7048.unk_1C.vy = angle;
     ctx->unk_7048.unk_4 = 0;
     if ( step != 0 ) {
         ctx->unk_7048.unk_0 = 0x1000 / abs( step );
@@ -512,7 +509,7 @@ func_80079FA8
 Puts the move of ctx->unk_6EE4 at pos
 ================
 */
-void func_80079FA8( UnkCtx_80071C48 *ctx, UnkVec_8006C250 pos )
+void func_80079FA8( UnkCtx_80071C48 *ctx, VECTOR pos )
 {
     ctx->unk_6EF8.unk_2C = pos;
 }
@@ -554,7 +551,7 @@ The move of ctx->unk_6EE4 circles from at the height of to (handler 3), from whe
 turning by step a frame: a full turn in 0x1000 / |step| frames, or 16 without a step
 ================
 */
-void func_80079FF8( UnkCtx_80071C48 *ctx, s32 step, UnkVec_8006C250 from, UnkVec_8006C250 to )
+void func_80079FF8( UnkCtx_80071C48 *ctx, s32 step, VECTOR from, VECTOR to )
 {
     s32 radius;
     s32 angle;
@@ -562,17 +559,17 @@ void func_80079FF8( UnkCtx_80071C48 *ctx, s32 step, UnkVec_8006C250 from, UnkVec
     ctx->unk_6EF8.unk_C = from;
     ctx->unk_6EF8.unk_1C = to;
     radius = func_8006CFF4( &ctx->unk_6EF8 );
-    angle = func_8006C6A0( ctx->unk_6EF8.unk_1C.unk_8 / 256, ctx->unk_6EF8.unk_1C.unk_0 / 256,
-                           ctx->unk_6EF8.unk_C.unk_8 / 256, ctx->unk_6EF8.unk_C.unk_0 / 256 );
-    ctx->unk_6EF8.unk_1C.unk_0 = radius;
-    ctx->unk_6EF8.unk_1C.unk_4 = angle;
+    angle = func_8006C6A0( ctx->unk_6EF8.unk_1C.vz / 256, ctx->unk_6EF8.unk_1C.vx / 256,
+                           ctx->unk_6EF8.unk_C.vz / 256, ctx->unk_6EF8.unk_C.vx / 256 );
+    ctx->unk_6EF8.unk_1C.vx = radius;
+    ctx->unk_6EF8.unk_1C.vy = angle;
     if ( step != 0 ) {
         ctx->unk_6EF8.unk_4 = ctx->unk_6EF8.unk_0 = 0x1000 / abs( step );
     } else {
         ctx->unk_6EF8.unk_4 = ctx->unk_6EF8.unk_0 = 16;
     }
     ctx->unk_6EF8.unk_8 = step;
-    ctx->unk_6EF8.unk_C.unk_4 = to.unk_4;
+    ctx->unk_6EF8.unk_C.vy = to.vy;
     ctx->unk_701C = 3;
 }
 #else
@@ -586,7 +583,7 @@ func_8007A148
 Runs the move of ctx->unk_6EE4 from from to to over frames (handler 2)
 ================
 */
-void func_8007A148( UnkCtx_80071C48 *ctx, UnkVec_8006C250 *from, UnkVec_8006C250 *to,
+void func_8007A148( UnkCtx_80071C48 *ctx, VECTOR *from, VECTOR *to,
                     s32 frames )
 {
     ctx->unk_6EF8.unk_C = *from;
@@ -709,14 +706,14 @@ s32 func_8007A484( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam, s32 idx )
     if ( cam->unk_E4[idx] != cam->unk_E8[idx] ) {
         cam->unk_E8[idx] = cam->unk_E4[idx];
     } else {
-        cam->unk_24[idx].unk_2C.unk_0 = cam->unk_24[idx].unk_C.unk_0;
-        cam->unk_24[idx].unk_2C.unk_8 = cam->unk_24[idx].unk_C.unk_8;
-        cam->unk_24[idx].unk_2C.unk_0 +=
-        ( move->unk_1C.unk_0 * rsin( move->unk_1C.unk_4 ) / 4096 ) << 8;
-        cam->unk_24[idx].unk_2C.unk_8 +=
-        ( move->unk_1C.unk_0 * rcos( move->unk_1C.unk_4 ) / 4096 ) << 8;
-        move->unk_1C.unk_4 += move->unk_8;
-        move->unk_1C.unk_0 += move->unk_4;
+        cam->unk_24[idx].unk_2C.vx = cam->unk_24[idx].unk_C.vx;
+        cam->unk_24[idx].unk_2C.vz = cam->unk_24[idx].unk_C.vz;
+        cam->unk_24[idx].unk_2C.vx +=
+        ( move->unk_1C.vx * rsin( move->unk_1C.vy ) / 4096 ) << 8;
+        cam->unk_24[idx].unk_2C.vz +=
+        ( move->unk_1C.vx * rcos( move->unk_1C.vy ) / 4096 ) << 8;
+        move->unk_1C.vy += move->unk_8;
+        move->unk_1C.vx += move->unk_4;
         if ( move->unk_0 > 0 && --move->unk_0 == 0 ) {
             cam->unk_E4[idx] = 0;
         }
@@ -740,17 +737,17 @@ s32 func_8007A5B8( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam, s32 idx )
     if ( cam->unk_E4[idx] != cam->unk_E8[idx] ) {
         cam->unk_E8[idx] = cam->unk_E4[idx];
     }
-    cam->unk_24[idx].unk_2C.unk_0 = cam->unk_24[idx].unk_C.unk_0;
-    cam->unk_24[idx].unk_2C.unk_8 = cam->unk_24[idx].unk_C.unk_8;
-    cam->unk_24[idx].unk_2C.unk_0 +=
-        ( move->unk_1C.unk_0 * rsin( move->unk_1C.unk_4 ) / 4096 ) << 8;
-    cam->unk_24[idx].unk_2C.unk_8 +=
-        ( move->unk_1C.unk_0 * rcos( move->unk_1C.unk_4 ) / 4096 ) << 8;
-    move->unk_1C.unk_4 += move->unk_8;
-    move->unk_1C.unk_0 += cam->unk_24[idx].unk_1C.unk_8;
-    cam->unk_24[idx].unk_2C.unk_4 -= 0x5D00;
-    if ( cam->unk_24[idx].unk_2C.unk_4 < -0x7D000 ) {
-        cam->unk_24[idx].unk_2C.unk_4 = -0x7D000;
+    cam->unk_24[idx].unk_2C.vx = cam->unk_24[idx].unk_C.vx;
+    cam->unk_24[idx].unk_2C.vz = cam->unk_24[idx].unk_C.vz;
+    cam->unk_24[idx].unk_2C.vx +=
+        ( move->unk_1C.vx * rsin( move->unk_1C.vy ) / 4096 ) << 8;
+    cam->unk_24[idx].unk_2C.vz +=
+        ( move->unk_1C.vx * rcos( move->unk_1C.vy ) / 4096 ) << 8;
+    move->unk_1C.vy += move->unk_8;
+    move->unk_1C.vx += cam->unk_24[idx].unk_1C.vz;
+    cam->unk_24[idx].unk_2C.vy -= 0x5D00;
+    if ( cam->unk_24[idx].unk_2C.vy < -0x7D000 ) {
+        cam->unk_24[idx].unk_2C.vy = -0x7D000;
         cam->unk_E4[idx] = 0;
     }
     return 0;
@@ -901,8 +898,8 @@ s32 func_8007AA9C( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam, s32 idx )
         unit = cam->unk_EC[idx];
         move = unit->unk_194;
         func_8006CEF4( &move.unk_2C, &unit->unk_168 );
-        cam->unk_24[idx].unk_2C.unk_0 = ( move.unk_2C.unk_0 + move.unk_1C.unk_0 ) / 2;
-        cam->unk_24[idx].unk_2C.unk_8 = ( move.unk_2C.unk_8 + move.unk_1C.unk_8 ) / 2;
+        cam->unk_24[idx].unk_2C.vx = ( move.unk_2C.vx + move.unk_1C.vx ) / 2;
+        cam->unk_24[idx].unk_2C.vz = ( move.unk_2C.vz + move.unk_1C.vz ) / 2;
     }
     return 0;
 }
@@ -1039,12 +1036,12 @@ s32 func_8007AE9C( UnkCtx_80071C48 *ctx, UnkObj_8007AFBC *obj )
     if ( obj->unk_138 != obj->unk_13A ) {
         obj->unk_13A = obj->unk_138;
     } else {
-        move->unk_2C.unk_0 = move->unk_C.unk_0;
-        move->unk_2C.unk_4 = move->unk_C.unk_4;
-        move->unk_2C.unk_8 = move->unk_C.unk_8;
-        move->unk_2C.unk_0 += ( move->unk_1C.unk_0 * rsin( move->unk_1C.unk_4 ) / 4096 ) << 8;
-        move->unk_2C.unk_8 += ( move->unk_1C.unk_0 * rcos( move->unk_1C.unk_4 ) / 4096 ) << 8;
-        move->unk_1C.unk_4 += move->unk_8;
+        move->unk_2C.vx = move->unk_C.vx;
+        move->unk_2C.vy = move->unk_C.vy;
+        move->unk_2C.vz = move->unk_C.vz;
+        move->unk_2C.vx += ( move->unk_1C.vx * rsin( move->unk_1C.vy ) / 4096 ) << 8;
+        move->unk_2C.vz += ( move->unk_1C.vx * rcos( move->unk_1C.vy ) / 4096 ) << 8;
+        move->unk_1C.vy += move->unk_8;
         if ( move->unk_0 > 0 && --move->unk_0 == 0 ) {
             obj->unk_138 = 0;
         }
@@ -1118,8 +1115,8 @@ void func_8007B138( UnkCtx_80071C48 *ctx, UnkMove_8006C250 *move, s32 frames )
 {
     UnkMove_8006C250    *move0 = &ctx->unk_7048;
     UnkMove_8006C250    *move1 = &ctx->unk_7084;
-    UnkVec_8006C250     pos;
-    UnkVec_8006C250     to;
+    VECTOR              pos;
+    VECTOR              to;
     s32                 limits[5] = { 5, 7, 13, 17, 999 };
     s32                 xs[5] = { 1400, 1500, 1600, 1700, 1800 };
     s32                 zs[5] = { 1000, 1150, 1300, 1450, 1600 };
@@ -1128,8 +1125,8 @@ void func_8007B138( UnkCtx_80071C48 *ctx, UnkMove_8006C250 *move, s32 frames )
     s32                 z;
     s32                 i;
 
-    pos.unk_0 = ( move->unk_C.unk_0 + move->unk_1C.unk_0 ) / 512;
-    pos.unk_8 = ( move->unk_C.unk_8 + move->unk_1C.unk_8 ) / 512;
+    pos.vx = ( move->unk_C.vx + move->unk_1C.vx ) / 512;
+    pos.vz = ( move->unk_C.vz + move->unk_1C.vz ) / 512;
     ctx->unk_7084.unk_0 = 16;
     ctx->unk_7084.unk_4 = 16;
     ctx->unk_7084.unk_8 = 0;
@@ -1144,17 +1141,17 @@ void func_8007B138( UnkCtx_80071C48 *ctx, UnkMove_8006C250 *move, s32 frames )
         }
     }
     to = pos;
-    to.unk_0 += rsin( angle ) * x / 4096;
-    to.unk_8 += rcos( angle ) * z / 4096;
+    to.vx += rsin( angle ) * x / 4096;
+    to.vz += rcos( angle ) * z / 4096;
     move0->unk_0 = 16;
     move0->unk_4 = 16;
     move0->unk_8 = 0;
     ctx->unk_7108 = 4;
-    to.unk_4 = -100 - rand() % 400;
-    if ( to.unk_4 >= -119 ) {
-        pos.unk_4 = -50;
+    to.vy = -100 - rand() % 400;
+    if ( to.vy >= -119 ) {
+        pos.vy = -50;
     } else {
-        pos.unk_4 = -70;
+        pos.vy = -70;
     }
     func_8006CF68( move1, &pos );
     func_8006CF68( move0, &to );
@@ -1213,8 +1210,8 @@ void func_8007B4A8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
         angle = func_80071AAC( unit )->unk_0.unk_4.vy;
         func_80081F84( &ctx->unk_7048.unk_1C, &unit->unk_194.unk_2C, angle, unit->unk_108,
                        turns[rand() % 4], 0x300 );
-        ctx->unk_7048.unk_1C.unk_4 = -0x2000;
-        ctx->unk_7048.unk_1C.unk_8 = 0;
+        ctx->unk_7048.unk_1C.vy = -0x2000;
+        ctx->unk_7048.unk_1C.vz = 0;
         ctx->unk_7048.unk_0 = 16;
         ctx->unk_7048.unk_4 = 16;
         ctx->unk_7048.unk_8 = 0;
@@ -1240,16 +1237,16 @@ Kind 3: move 1 of ctx->unk_7024 to the origin, move 0 high above to the side of 
 void func_8007B5FC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
 {
     if ( again == 0 ) {
-        ctx->unk_7084.unk_1C.unk_0 = 0;
-        ctx->unk_7084.unk_1C.unk_4 = 0;
-        ctx->unk_7084.unk_1C.unk_8 = 0;
+        ctx->unk_7084.unk_1C.vx = 0;
+        ctx->unk_7084.unk_1C.vy = 0;
+        ctx->unk_7084.unk_1C.vz = 0;
         ctx->unk_7084.unk_0 = 16;
         ctx->unk_7084.unk_4 = 16;
         ctx->unk_7084.unk_8 = 0;
         ctx->unk_710A = 4;
-        ctx->unk_7048.unk_1C.unk_0 = unit->unk_4 ? -0x5000 : 0x5000;
-        ctx->unk_7048.unk_1C.unk_8 = unit->unk_4 ? -0x3C00 : 0x3C00;
-        ctx->unk_7048.unk_1C.unk_4 = -0x7D000;
+        ctx->unk_7048.unk_1C.vx = unit->unk_4 ? -0x5000 : 0x5000;
+        ctx->unk_7048.unk_1C.vz = unit->unk_4 ? -0x3C00 : 0x3C00;
+        ctx->unk_7048.unk_1C.vy = -0x7D000;
         ctx->unk_7048.unk_0 = 16;
         ctx->unk_7048.unk_4 = 16;
         ctx->unk_7048.unk_8 = 0;
@@ -1268,15 +1265,15 @@ move 0 circles it from there (handler 6), from radius 100 and turn 0x200, growin
 void func_8007B678( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
 {
     if ( again == 0 ) {
-        ctx->unk_7084.unk_2C.unk_0 = ( unit->unk_194.unk_C.unk_0 + unit->unk_194.unk_1C.unk_0 ) / 2;
-        ctx->unk_7084.unk_2C.unk_8 = ( unit->unk_194.unk_C.unk_8 + unit->unk_194.unk_1C.unk_8 ) / 2;
-        ctx->unk_7084.unk_2C.unk_4 = -0x4600;
+        ctx->unk_7084.unk_2C.vx = ( unit->unk_194.unk_C.vx + unit->unk_194.unk_1C.vx ) / 2;
+        ctx->unk_7084.unk_2C.vz = ( unit->unk_194.unk_C.vz + unit->unk_194.unk_1C.vz ) / 2;
+        ctx->unk_7084.unk_2C.vy = -0x4600;
         ctx->unk_710A = 0;
         ctx->unk_7048.unk_2C = ctx->unk_7084.unk_2C;
         ctx->unk_7048.unk_C = ctx->unk_7048.unk_2C;
-        ctx->unk_7048.unk_1C.unk_0 = 100;
-        ctx->unk_7048.unk_1C.unk_4 = 0x200;
-        ctx->unk_7048.unk_1C.unk_8 = 16;
+        ctx->unk_7048.unk_1C.vx = 100;
+        ctx->unk_7048.unk_1C.vy = 0x200;
+        ctx->unk_7048.unk_1C.vz = 16;
         ctx->unk_7048.unk_0 = 32;
         ctx->unk_7048.unk_8 = 0x80;
         ctx->unk_7048.unk_4 = 0;
@@ -1286,7 +1283,7 @@ void func_8007B678( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
 
 #ifdef NON_MATCHING
 // NON_MATCHING: exact (checked) once the call sees func_8006C6A0 return an int (see
-// func_80079E64) and with an unused UnkVec_8006C250 local: retail's frame has an untouched
+// func_80079E64) and with an unused VECTOR local: retail's frame has an untouched
 // 16-byte area (deferred: unused stack areas).
 /*
 ================
@@ -1304,28 +1301,28 @@ void func_8007B744( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
     s32                 angle;
 
     if ( again == 0 ) {
-        ctx->unk_7084.unk_2C.unk_0 = ( unit->unk_194.unk_C.unk_0 + unit->unk_194.unk_1C.unk_0 ) / 2;
-        ctx->unk_7084.unk_2C.unk_8 = ( unit->unk_194.unk_C.unk_8 + unit->unk_194.unk_1C.unk_8 ) / 2;
-        ctx->unk_7084.unk_2C.unk_4 = -0x4600;
+        ctx->unk_7084.unk_2C.vx = ( unit->unk_194.unk_C.vx + unit->unk_194.unk_1C.vx ) / 2;
+        ctx->unk_7084.unk_2C.vz = ( unit->unk_194.unk_C.vz + unit->unk_194.unk_1C.vz ) / 2;
+        ctx->unk_7084.unk_2C.vy = -0x4600;
         ctx->unk_710A = 0;
         ctx->unk_7048.unk_1C = unit->unk_194.unk_2C;
         ctx->unk_7048.unk_0 = 16;
         ctx->unk_7048.unk_4 = 16;
-        ctx->unk_7048.unk_1C.unk_4 = -0x4600;
+        ctx->unk_7048.unk_1C.vy = -0x4600;
         ctx->unk_7048.unk_8 = 0;
         ctx->unk_7108 = 4;
-        ctx->unk_7048.unk_1C.unk_8 += -500 << 8;
+        ctx->unk_7048.unk_1C.vz += -500 << 8;
     } else {
         ctx->unk_7048.unk_C = ctx->unk_7084.unk_2C;
         ctx->unk_7048.unk_1C = ctx->unk_7048.unk_2C;
         radius = func_8006CFF4( move );
-        angle = func_8006C6A0( ctx->unk_7048.unk_1C.unk_8 / 256, ctx->unk_7048.unk_1C.unk_0 / 256,
-                               ctx->unk_7048.unk_C.unk_8 / 256, ctx->unk_7048.unk_C.unk_0 / 256 );
-        ctx->unk_7048.unk_1C.unk_4 = angle;
-        ctx->unk_7048.unk_1C.unk_0 = radius;
+        angle = func_8006C6A0( ctx->unk_7048.unk_1C.vz / 256, ctx->unk_7048.unk_1C.vx / 256,
+                               ctx->unk_7048.unk_C.vz / 256, ctx->unk_7048.unk_C.vx / 256 );
+        ctx->unk_7048.unk_1C.vy = angle;
+        ctx->unk_7048.unk_1C.vx = radius;
         ctx->unk_7048.unk_4 = 0;
         ctx->unk_7048.unk_0 = 0x55;
-        ctx->unk_7048.unk_8 = ( ctx->unk_7048.unk_2C.unk_0 > 0 ) ? 0x30 : -0x30;
+        ctx->unk_7048.unk_8 = ( ctx->unk_7048.unk_2C.vx > 0 ) ? 0x30 : -0x30;
         ctx->unk_7108 = 5;
     }
 }
@@ -1362,8 +1359,8 @@ void func_8007B8E4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
         angle = func_80071AAC( unit )->unk_0.unk_4.vy;
         func_80081F84( &ctx->unk_7048.unk_2C, &unit->unk_194.unk_2C, angle, unit->unk_108,
                        D_800C9380[rand() % 4], 0x200 );
-        ctx->unk_7048.unk_2C.unk_4 = -0x2000;
-        ctx->unk_7048.unk_2C.unk_8 = 0;
+        ctx->unk_7048.unk_2C.vy = -0x2000;
+        ctx->unk_7048.unk_2C.vz = 0;
         ctx->unk_7108 = 0;
         break;
     case 2:
@@ -1407,18 +1404,18 @@ void func_8007BA54( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 frames, s3
         turn = turns[rand() % count];
         func_80081F84( &ctx->unk_7048.unk_C, &unit->unk_194.unk_2C, angle, unit->unk_108, turn,
                        dist );
-        ctx->unk_7048.unk_C.unk_4 = 0;
+        ctx->unk_7048.unk_C.vy = 0;
         func_8006CEF4( &ctx->unk_7048.unk_C, &unit->unk_168 );
         ctx->unk_7048.unk_2C = ctx->unk_7048.unk_C;
         func_80081F84( &ctx->unk_7048.unk_1C, &unit->unk_194.unk_2C, angle, unit->unk_108, turn,
                        0x100 );
-        ctx->unk_7048.unk_1C.unk_4 = 0;
+        ctx->unk_7048.unk_1C.vy = 0;
         func_8006CEF4( &ctx->unk_7048.unk_1C, &unit->unk_168 );
     } else {
         ctx->unk_7048.unk_1C = ctx->unk_7048.unk_2C;
-        ctx->unk_7048.unk_1C.unk_0 += ( unit->unk_194.unk_2C.unk_0 - ctx->unk_7048.unk_2C.unk_0 ) / 2;
-        ctx->unk_7048.unk_1C.unk_4 = 0;
-        ctx->unk_7048.unk_1C.unk_8 += ( unit->unk_194.unk_2C.unk_8 - ctx->unk_7048.unk_2C.unk_8 ) / 2;
+        ctx->unk_7048.unk_1C.vx += ( unit->unk_194.unk_2C.vx - ctx->unk_7048.unk_2C.vx ) / 2;
+        ctx->unk_7048.unk_1C.vy = 0;
+        ctx->unk_7048.unk_1C.vz += ( unit->unk_194.unk_2C.vz - ctx->unk_7048.unk_2C.vz ) / 2;
         func_8006CEF4( &ctx->unk_7048.unk_1C, &unit->unk_168 );
     }
     move->unk_0 = frames;
@@ -1683,11 +1680,11 @@ void func_8007C188( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
         turn = turns[rand() % 7];
         func_80081F84( &ctx->unk_7048.unk_C, &unit->unk_194.unk_2C, angle, unit->unk_108, turn,
                        0x200 );
-        ctx->unk_7048.unk_C.unk_4 = -300 << 8;
+        ctx->unk_7048.unk_C.vy = -300 << 8;
         ctx->unk_7048.unk_2C = ctx->unk_7048.unk_C;
         func_80081F84( &ctx->unk_7048.unk_1C, &unit->unk_194.unk_2C, angle, unit->unk_108, turn,
                        0x200 );
-        ctx->unk_7048.unk_1C.unk_4 = -0x2000;
+        ctx->unk_7048.unk_1C.vy = -0x2000;
         ctx->unk_7048.unk_0 = 32;
         ctx->unk_7048.unk_4 = 32;
         ctx->unk_7048.unk_8 = 0;
@@ -1719,10 +1716,10 @@ void func_8007C368( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
         ctx->unk_7084.unk_C = ctx->unk_7084.unk_1C;
         ctx->unk_710A = 0;
         ctx->unk_7048.unk_C = ctx->unk_7084.unk_2C;
-        ctx->unk_7048.unk_C.unk_4 = -500 << 8;
+        ctx->unk_7048.unk_C.vy = -500 << 8;
         ctx->unk_7048.unk_2C = ctx->unk_7048.unk_C;
-        ctx->unk_7048.unk_1C.unk_0 = 400;
-        ctx->unk_7048.unk_1C.unk_4 = turns[rand() % 7];
+        ctx->unk_7048.unk_1C.vx = 400;
+        ctx->unk_7048.unk_1C.vy = turns[rand() % 7];
         ctx->unk_7048.unk_0 = 0x100;
         ctx->unk_7048.unk_8 = 16;
         ctx->unk_7048.unk_4 = 0;
@@ -1763,8 +1760,8 @@ unit, move 1 to the target of unit's command; then no kind
 void func_8007C55C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
 {
     ctx->unk_7048.unk_1C = unit->unk_194.unk_2C;
-    ctx->unk_7048.unk_1C.unk_4 = -0x7800;
-    ctx->unk_7048.unk_1C.unk_8 += -0x15E00;
+    ctx->unk_7048.unk_1C.vy = -0x7800;
+    ctx->unk_7048.unk_1C.vz += -0x15E00;
     ctx->unk_7048.unk_0 = 16;
     ctx->unk_7048.unk_4 = 16;
     ctx->unk_7048.unk_8 = 0;
@@ -1804,30 +1801,30 @@ void func_8007C624( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
     height = rand() % 3;
     turn = turns[D_800D2FDC++];
     func_80081F84( &move0->unk_C, &unit->unk_194.unk_2C, 0, unit->unk_108, turn, 0x200 );
-    move0->unk_C.unk_4 = -0x800;
+    move0->unk_C.vy = -0x800;
     switch ( height ) {
     case 0:
         func_8006CEF4( &move0->unk_C, &unit->unk_168 );
         break;
     case 1:
-        move0->unk_C.unk_4 = -0x1FC00;
+        move0->unk_C.vy = -0x1FC00;
         break;
     case 2:
-        move0->unk_C.unk_4 = 0x1600;
+        move0->unk_C.vy = 0x1600;
         break;
     }
     move0->unk_2C = move0->unk_C;
     func_80081F84( &move0->unk_1C, &unit->unk_194.unk_2C, 0, unit->unk_108, turn, 0x100 );
-    move0->unk_1C.unk_4 = -0x800;
+    move0->unk_1C.vy = -0x800;
     switch ( height ) {
     case 0:
         func_8006CEF4( &move0->unk_1C, &unit->unk_168 );
         break;
     case 1:
-        move0->unk_1C.unk_4 = -0xD000;
+        move0->unk_1C.vy = -0xD000;
         break;
     case 2:
-        move0->unk_1C.unk_4 = -0x800;
+        move0->unk_1C.vy = -0x800;
         break;
     }
     move0->unk_0 = 3;
@@ -1844,7 +1841,7 @@ Once: stops move 1 of ctx->unk_7024 at pos; move 0 goes in 32 frames from above 
 places around pos down to it
 ================
 */
-void func_8007C8B0( UnkCtx_80071C48 *ctx, UnkVec_8006C250 pos, s32 again )
+void func_8007C8B0( UnkCtx_80071C48 *ctx, VECTOR pos, s32 again )
 {
     s32 xs[6] = { 0x200, 0, -0x200, -0x200, 0, 0x200 };
     s32 zs[6] = { 1000, 1000, 1000, -1000, -1000, -1000 };
@@ -1857,14 +1854,14 @@ void func_8007C8B0( UnkCtx_80071C48 *ctx, UnkVec_8006C250 pos, s32 again )
         ctx->unk_710A = 0;
         ctx->unk_7048.unk_C = pos;
         i = rand() % 6;
-        ctx->unk_7048.unk_C.unk_0 += xs[i] << 8;
-        ctx->unk_7048.unk_C.unk_4 -= 0x2000;
-        ctx->unk_7048.unk_C.unk_8 += zs[i] << 8;
+        ctx->unk_7048.unk_C.vx += xs[i] << 8;
+        ctx->unk_7048.unk_C.vy -= 0x2000;
+        ctx->unk_7048.unk_C.vz += zs[i] << 8;
         ctx->unk_7048.unk_2C = ctx->unk_7048.unk_C;
         ctx->unk_7048.unk_1C = ctx->unk_7048.unk_C;
         ctx->unk_7048.unk_0 = 32;
         ctx->unk_7048.unk_4 = 32;
-        ctx->unk_7048.unk_1C.unk_4 = -300 << 8;
+        ctx->unk_7048.unk_1C.vy = -300 << 8;
         ctx->unk_7048.unk_8 = 0;
         ctx->unk_7108 = 4;
     }
@@ -1883,15 +1880,15 @@ void func_8007CAB8( UnkCtx_80071C48 *ctx )
     s32 angle;
 
     ctx->unk_7084.unk_1C = ctx->unk_7540;
-    ctx->unk_7084.unk_1C.unk_4 = -0x4600;
+    ctx->unk_7084.unk_1C.vy = -0x4600;
     ctx->unk_7084.unk_0 = 16;
     ctx->unk_7084.unk_4 = 16;
     ctx->unk_7084.unk_8 = 0;
     ctx->unk_710A = 4;
     angle = rand() % 8 * 512;
-    ctx->unk_7048.unk_1C.unk_0 = ( rsin( angle ) * 1000 / 4096 ) << 8;
-    ctx->unk_7048.unk_1C.unk_8 = ( rcos( angle ) * 1000 / 4096 ) << 8;
-    ctx->unk_7048.unk_1C.unk_4 = -1000 << 8;
+    ctx->unk_7048.unk_1C.vx = ( rsin( angle ) * 1000 / 4096 ) << 8;
+    ctx->unk_7048.unk_1C.vz = ( rcos( angle ) * 1000 / 4096 ) << 8;
+    ctx->unk_7048.unk_1C.vy = -1000 << 8;
     ctx->unk_7048.unk_0 = 16;
     ctx->unk_7048.unk_4 = 16;
     ctx->unk_7048.unk_8 = 0;
@@ -1911,15 +1908,15 @@ void func_8007CBD8( UnkCtx_80071C48 *ctx )
     s32 angle;
 
     ctx->unk_7084.unk_1C = ctx->unk_7540;
-    ctx->unk_7084.unk_1C.unk_4 = -0x3200;
+    ctx->unk_7084.unk_1C.vy = -0x3200;
     ctx->unk_7084.unk_0 = 8;
     ctx->unk_7084.unk_4 = 8;
     ctx->unk_7084.unk_8 = 0;
     ctx->unk_710A = 4;
     angle = rand() % 8 * 256 + 0x400;
-    ctx->unk_7048.unk_1C.unk_0 = ( rsin( angle ) * 1700 / 4096 ) << 8;
-    ctx->unk_7048.unk_1C.unk_8 = ( rcos( angle ) * 1700 / 4096 ) << 8;
-    ctx->unk_7048.unk_1C.unk_4 = -250 << 8;
+    ctx->unk_7048.unk_1C.vx = ( rsin( angle ) * 1700 / 4096 ) << 8;
+    ctx->unk_7048.unk_1C.vz = ( rcos( angle ) * 1700 / 4096 ) << 8;
+    ctx->unk_7048.unk_1C.vy = -250 << 8;
     ctx->unk_7048.unk_0 = 64;
     ctx->unk_7048.unk_4 = 64;
     ctx->unk_7048.unk_8 = 0;
@@ -1933,7 +1930,7 @@ func_8007CD08
 func_8007C8B0, with the place on the side of pos (three on each)
 ================
 */
-void func_8007CD08( UnkCtx_80071C48 *ctx, UnkVec_8006C250 pos, s32 again )
+void func_8007CD08( UnkCtx_80071C48 *ctx, VECTOR pos, s32 again )
 {
     s32 xs[6] = { 0x200, 0, -0x200, -0x200, 0, 0x200 };
     s32 zs[6] = { 1000, 1000, 1000, -1000, -1000, -1000 };
@@ -1946,17 +1943,17 @@ void func_8007CD08( UnkCtx_80071C48 *ctx, UnkVec_8006C250 pos, s32 again )
         ctx->unk_710A = 0;
         ctx->unk_7048.unk_C = pos;
         i = rand() % 3;
-        if ( pos.unk_8 > 0 ) {
+        if ( pos.vz > 0 ) {
             i += 3;
         }
-        ctx->unk_7048.unk_C.unk_0 += xs[i] << 8;
-        ctx->unk_7048.unk_C.unk_4 -= 0x2000;
-        ctx->unk_7048.unk_C.unk_8 += zs[i] << 8;
+        ctx->unk_7048.unk_C.vx += xs[i] << 8;
+        ctx->unk_7048.unk_C.vy -= 0x2000;
+        ctx->unk_7048.unk_C.vz += zs[i] << 8;
         ctx->unk_7048.unk_2C = ctx->unk_7048.unk_C;
         ctx->unk_7048.unk_1C = ctx->unk_7048.unk_C;
         ctx->unk_7048.unk_0 = 32;
         ctx->unk_7048.unk_4 = 32;
-        ctx->unk_7048.unk_1C.unk_4 = -300 << 8;
+        ctx->unk_7048.unk_1C.vy = -300 << 8;
         ctx->unk_7048.unk_8 = 0;
         ctx->unk_7108 = 4;
     }
@@ -2075,7 +2072,7 @@ func_8007D1B8
 void func_8007D1B8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
 {
     UnkCmd_8008EE10 *cmd;
-    UnkVec_8006C250 pos;
+    VECTOR pos;
 
     cmd = unit->unk_128;
     if ( cmd->unk_4 == -3 ) {
@@ -2096,7 +2093,7 @@ func_8007D288
 void func_8007D288( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
 {
     UnkCmd_8008EE10 *cmd;
-    UnkVec_8006C250 pos;
+    VECTOR pos;
 
     cmd = unit->unk_128;
     func_8006FC2C( ctx, unit, cmd->unk_4, cmd->unk_6, &pos );
@@ -2170,8 +2167,8 @@ void func_8007D3D8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
         } else {
             unit->unk_194.unk_1C = unit->unk_194.unk_2C;
             unit->unk_194.unk_C = unit->unk_194.unk_1C;
-            unit->unk_194.unk_1C.unk_0 = -unit->unk_194.unk_1C.unk_0;
-            unit->unk_194.unk_1C.unk_8 = -unit->unk_194.unk_1C.unk_8;
+            unit->unk_194.unk_1C.vx = -unit->unk_194.unk_1C.vx;
+            unit->unk_194.unk_1C.vz = -unit->unk_194.unk_1C.vz;
             func_8007B138( ctx, &unit->unk_194, 3 );
         }
         break;

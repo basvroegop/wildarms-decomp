@@ -45,7 +45,7 @@ s32 func_8008F9EC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 ================
 func_8008FA74
 
-Command handler: one of two effects at random; the first counts ctx->unk_25FE[5] up
+Command handler: one of two effects at random; the first counts ctx->unk_25EC.unk_12[5] up
 ================
 */
 s32 func_8008FA74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
@@ -59,7 +59,7 @@ s32 func_8008FA74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         if ( rand() & 1 ) {
             func_8007D660( 32, 0, 0, 0, 0, 0 );
             func_800641E0( 5 );
-            ctx->unk_25FE[5]++;
+            ctx->unk_25EC.unk_12[5]++;
         } else {
             func_8007D660( 33, 0, 0, 0, 0, 0 );
             func_800641E0( 3 );

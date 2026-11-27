@@ -49,7 +49,7 @@ s32 func_8008E25C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                    UnkActFn_8008E25C act, UnkActFn_8008E25C actAll, UnkSlotFn_8008E25C slotFn,
                    s32 flags )
 {
-    UnkVec_8006C250 pos;
+    VECTOR pos;
     u8 *table;
     UnkUnit_80071C48 *target;
     UnkCmd_8008EE10 *cmd;
@@ -140,7 +140,7 @@ s32 func_8008E25C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         case 7:
             if ( obj->unk_A38.unk_C & 0x1 ) {
                 unit->unk_18D++;
-                if ( unit->unk_128->unk_4 == 4 && func_800705D0( ctx->unk_25EC, 0 )
+                if ( unit->unk_128->unk_4 == 4 && func_800705D0( ctx->unk_25EC.unk_0, 0 )
                      && func_800705D0( target->unk_1D, 8 ) ) {
                     unit->unk_18D++;
                     func_8008C35C( ctx );
@@ -192,7 +192,7 @@ s32 func_8008E25C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             if ( !busy ) {
                 unit->unk_18D++;
                 pos = unit->unk_194.unk_1C;
-                pos.unk_4 = -0x3200;
+                pos.vy = -0x3200;
                 func_80079DE0( ctx, &pos, 0x20, 1 );
             }
             break;
@@ -234,7 +234,7 @@ s32 func_8008E25C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             if ( obj->unk_A38.unk_C & 0x1 ) {
                 unit->unk_18D++;
                 func_80079324( ctx, 2 );
-                if ( unit->unk_128->unk_4 == 4 && func_800705D0( ctx->unk_25EC, 0 )
+                if ( unit->unk_128->unk_4 == 4 && func_800705D0( ctx->unk_25EC.unk_0, 0 )
                      && func_800705D0( target->unk_1D, 8 ) ) {
                     unit->unk_18D++;
                     func_8008C35C( ctx );
@@ -345,7 +345,7 @@ s32 func_8008E25C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             if ( obj->unk_A38.unk_C & 0x1 ) {
                 unit->unk_18D++;
                 func_80079324( ctx, 2 );
-                if ( unit->unk_128->unk_4 == 4 && func_800705D0( ctx->unk_25EC, 0 ) ) {
+                if ( unit->unk_128->unk_4 == 4 && func_800705D0( ctx->unk_25EC.unk_0, 0 ) ) {
                     for ( i = 0; i < ctx->unk_64[4].unk_A; i++ ) {
                         // RULE-EXCEPTION: R30, retail keeps this slot index in $s0, the register
                         // of the inner counter j; a separate local lands in a scratch register

@@ -40,14 +40,14 @@ void func_8006CBB8( UnkTex_8006C95C *tex, u16 tx, u16 ty, s32 cx, s32 cy, s32 tp
 void func_8006CE70( unk8012CD38_t *view );          // zero rotation and translation, unit scale
 void func_8006CE9C( UnkMove_8006C250 *move );
 void func_8006CED0( UnkObj_8008E14C *obj, UnkUnit_80071C48 *unit );    // unk_4C.. = unk_168
-void func_8006CEF4( UnkVec_8006C250 *pos, UnkVec_8006C250 *add );     // pos += add << 8
+void func_8006CEF4( VECTOR *pos, VECTOR *add );     // pos += add << 8
 void func_8006CF9C( UnkMove_8006C250 *move, unk8012CD38_t *view );   // translation = unk_2C / 256
-void func_8006CF34( UnkMove_8006C250 *move, UnkVec_8006C250 *pos );   // unk_2C = pos << 8
-void func_8006CF68( UnkMove_8006C250 *move, UnkVec_8006C250 *pos );   // unk_1C = pos << 8
+void func_8006CF34( UnkMove_8006C250 *move, VECTOR *pos );   // unk_2C = pos << 8
+void func_8006CF68( UnkMove_8006C250 *move, VECTOR *pos );   // unk_1C = pos << 8
 s32  func_8006CFF4( UnkMove_8006C250 *move );        // its length in x and z
 void func_8006D090( UnkMove_8006C250 *move, s32 scale );
 void func_8006D158( UnkMove_8006C250 *move, s32 dist );
-void func_8006D1CC( SVECTOR *angle, UnkVec_8006C250 *pos, s32 x, s32 y, s32 z );
+void func_8006D1CC( SVECTOR *angle, VECTOR *pos, s32 x, s32 y, s32 z );
 void func_8006D258( s32 arg0, s32 id, UnkCtx_80071C48 *ctx );
 void func_8006D290( s32 arg0, UnkCtx_80071C48 *ctx );
 void func_8006D32C( s32 arg0, UnkCtx_80071C48 *ctx );
@@ -102,7 +102,7 @@ void func_800703AC( UnkUnit_80071C48 *unit );
 void func_80070404( UnkUnit_80071C48 *unit );
 void func_8007054C( UnkUnit_80071C48 *unit, s32 arg1 );
 s32  func_800705D0( u8 *bits, s32 bit );
-void func_800707F4( UnkCtx_80071C48 *ctx, UnkVec_8006C250 *pos );
+void func_800707F4( UnkCtx_80071C48 *ctx, VECTOR *pos );
 s32  func_800708E0( UnkCtx_80071C48 *ctx, s32 group, s32 slot, s32 kind );
 void func_80070600( UnkUnit_80071C48 *unit, u8 *bits, s32 bit );    // sets bit in bits
 void func_80070670( UnkUnit_80071C48 *unit, u8 *bits, s32 bit );    // clears bit in bits
@@ -119,8 +119,8 @@ void func_800718C8( UnkCtx_80071C48 *ctx, s32 arg1, s16 arg2 );
 void func_800718E0( UnkObj_800A17F0 *obj, s32 arg1 );
 s32  func_800718F0( UnkObj_800A17F0 *obj, s32 flags, s32 arg2, s32 arg3, s32 arg4, s32 scale );
 void func_8007188C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-void func_8007197C( UnkVec_8006C250 *pos, UnkUnit_80071C48 *unit, s32 dy );   // from unk_178
-void func_800719E8( UnkVec_8006C250 *pos, UnkUnit_80071C48 *unit, s32 dy );   // from unk_168
+void func_8007197C( VECTOR *pos, UnkUnit_80071C48 *unit, s32 dy );   // from unk_178
+void func_800719E8( VECTOR *pos, UnkUnit_80071C48 *unit, s32 dy );   // from unk_168
 void func_80071A54( void );
 UnkObj_8008E14C *func_80071AAC( UnkUnit_80071C48 *unit, UnkGroup_80071C48 *group );
 s32  func_80071AE8( UnkUnit_80071C48 *unit );      // unk_104 << 8
@@ -162,11 +162,11 @@ s32  func_800730C0( UnkCtx_80071C48 *ctx );
 void func_80071184( UnkCtx_80071C48 *ctx );         // unk_6F5C = unk_6F7C, unk_6F9C = unk_6FA0
 void func_8007001C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 s32  func_8006FC2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 slot,
-                    UnkVec_8006C250 *pos );     // R36: falls off its end (implicit int)
+                    VECTOR *pos );     // R36: falls off its end (implicit int)
 UnkMove_8006C250 *func_80071A8C( UnkUnit_80071C48 *unit );     // &unit->unk_194
-UnkVec_8006C250  *func_80071A94( UnkUnit_80071C48 *unit );     // &unit->unk_168
-UnkVec_8006C250  *func_80071A9C( UnkUnit_80071C48 *unit );     // &unit->unk_158
-UnkVec_8006C250  *func_80071AA4( UnkUnit_80071C48 *unit );     // &unit->unk_178
+VECTOR           *func_80071A94( UnkUnit_80071C48 *unit );     // &unit->unk_168
+VECTOR           *func_80071A9C( UnkUnit_80071C48 *unit );     // &unit->unk_158
+VECTOR           *func_80071AA4( UnkUnit_80071C48 *unit );     // &unit->unk_178
 
 //
 // this unit's .data (still assembly)
@@ -174,7 +174,7 @@ UnkVec_8006C250  *func_80071AA4( UnkUnit_80071C48 *unit );     // &unit->unk_178
 extern s32 D_800C8E18[6];               // level differences: func_8006E4D8 takes the first above
 extern s32 D_800C8E30[7];               // added to the rank, by that difference
 extern s32 D_800C8E4C[5];               // percent chance per rank (func_8006E4D8)
-extern u8  D_800C8EB4[5][16];           // a row of D_800C8F08 per unit unk_EE, 16 to draw from
+extern u8  D_800C8EB4[5][16];           // a row of D_800C8F08 per unit unk_DE[8], 16 to draw
 extern u8  D_800C8F04[4];               // entries used in each row of D_800C8F08
 extern u8  D_800C8F08[4][20];           // command ids (func_8006F100)
 extern s16 D_800C8F58[3][7];            // state bits per kind of func_800708E0, -1 ends

@@ -70,7 +70,7 @@ typedef struct {
 } UnkOfs_800C963C;
 
 // this unit's .data (still asm): func_800893A8's result and its offsets
-extern UnkVec_8006C250  D_800C962C;
+extern VECTOR           D_800C962C;
 extern UnkOfs_800C963C  D_800C963C[2];
 extern u8               D_800C964C[2][8];   // frames by pitch (func_80089688, func_80089A50)
 

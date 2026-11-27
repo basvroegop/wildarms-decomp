@@ -63,11 +63,11 @@ s32 func_80085324( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         if ( unit->unk_128->unk_0 == 0xFF ) {
             func_8007F4C0( ctx, unit, &move );
         }
-        obj->unk_0.unk_4.vy = func_8006C6A0( unit->unk_194.unk_2C.unk_8, unit->unk_194.unk_2C.unk_0,
-                                              move.unk_2C.unk_8, move.unk_2C.unk_0 );
+        obj->unk_0.unk_4.vy = func_8006C6A0( unit->unk_194.unk_2C.vz, unit->unk_194.unk_2C.vx,
+                                              move.unk_2C.vz, move.unk_2C.vx );
         unit->unk_194.unk_C = unit->unk_194.unk_2C;
         unit->unk_194.unk_1C = move.unk_2C;
-        unit->unk_194.unk_1C.unk_4 = unit->unk_194.unk_2C.unk_4;
+        unit->unk_194.unk_1C.vy = unit->unk_194.unk_2C.vy;
         switch ( unit->unk_128->unk_0 ) {
         case 0xFD:
             if ( unit->unk_128->unk_1 == 0x22 ) {
@@ -127,7 +127,7 @@ unk_8->unk_2C (func_8008E11C): kind 0 one hit, kinds 1 and 2 up to four hits aft
 s32 func_8008560C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
 {
     u8              *frames;
-    UnkVec_8006C250 pos;
+    VECTOR pos;
     s32             hit;
 
     frames = unit->unk_8->unk_2C;
@@ -222,7 +222,7 @@ s32 func_8008560C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             }
             unit->unk_18D++;
             pos = unit->unk_194.unk_1C;
-            pos.unk_4 = -0x3200;
+            pos.vy = -0x3200;
             func_80079DE0( ctx, &pos, 32, 1 );
             break;
         case 3:
@@ -421,9 +421,9 @@ s32 func_80086408( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         if ( unit->unk_8->unk_87 & 0x1 ) {
             unit->unk_194.unk_C = unit->unk_194.unk_2C;
             unit->unk_194.unk_1C = unit->unk_194.unk_2C;
-            unit->unk_194.unk_1C.unk_4 = 0;
-            unit->unk_194.unk_1C.unk_0 -= 0x2800;
-            unit->unk_194.unk_1C.unk_8 += 0x2800;
+            unit->unk_194.unk_1C.vy = 0;
+            unit->unk_194.unk_1C.vx -= 0x2800;
+            unit->unk_194.unk_1C.vz += 0x2800;
             func_80026770( &obj->unk_0, 0, -0x200, 0 );
             unit->unk_194.unk_0 = 4;
             unit->unk_194.unk_4 = 4;

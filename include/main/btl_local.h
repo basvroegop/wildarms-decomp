@@ -16,26 +16,11 @@
 typedef struct UnkUnit_80071C48 UnkUnit_80071C48;
 typedef struct UnkCtx_80071C48 UnkCtx_80071C48;
 
-// record behind unit->unk_4 (used by 5BA18, 858BC, 8ACEC, 8B14C; names are open work, R7)
-typedef struct {
-    u8  unk_0;
-    u8  unk_1;                  /* the first byte of unit->unk_1D (func_80070600) */
-    s16 unk_2;
-    s16 unk_4;                  /* unit->unk_C is kept in unk_4/unk_6 and unit->unk_14 in */
-    s16 unk_6;                  /* unk_8/unk_A (func_800700E4..func_800701A8) */
-    s16 unk_8;
-    s16 unk_A;
-    u8  unk_C[0x18];
-    s16 unk_24;                 /* negative: func_800829C4 takes its second table (712B4) */
-    s16 unk_26;                 /* an entry id of D_800139CC, or negative (func_800703AC) */
-    u8  unk_28[0x4];
-    s16 unk_2C;                 /* 8B14C tests 0xC5 */
-    u8  unk_2E;                 /* 1..5, selects the 8ACEC handler */
-} UnkUnitDef_8009BA8C;
-
 // record behind unit->unk_8 (used by 5BA18, 8ACEC)
 typedef struct {
-    u8  unk_0[0x2C];
+    u8  unk_0[0x8];
+    u8  unk_8[8];               /* per command slot (the command's unk_2): func_800818B8 (6C9EC) */
+    u8  unk_10[0x1C];
     u8  unk_2C[6];              /* frames of the attack animation; 99 or 0xFF ends (74684) */
     u8  unk_32;                 /* 0x39..0x43: an id for func_800641E0 (74684) */
     u8  unk_33[0x19];
@@ -44,7 +29,13 @@ typedef struct {
     s16 unk_54;
     s16 unk_56;
     u8  unk_58;
-    u8  unk_59[0x11];
+    u8  unk_59[0x5];
+    u16 unk_5E;                 /* unk_5E..unk_68: six stats func_8007F588 (6C9EC) copies to */
+    u16 unk_60;                 /* a unit's unk_CC[4], [2], [5], [3], [7] and [6] */
+    u16 unk_62;
+    u16 unk_64;
+    u16 unk_66;
+    u16 unk_68;
     u8  unk_6A[2];              /* copied to D_800DD450 (func_80097AC8, 858BC) */
     u8  unk_6C[8];              /* func_8006F3B4 takes the last slot i with unk_74[i] set and
                                    unk_6C[i] 0xFF (or i 7) as the command's unk_2 */
@@ -68,23 +59,15 @@ typedef struct {
     s16 unk_6;                  /* slot, -1 = every party member */
 } UnkCmd_8008EE10;
 
-// four words (used by 55710, 6824C, 7D52C; vx, vy, vz, pad in the PsyQ VECTOR manner, but not
-// proven to be VECTOR)
-typedef struct {
-    s32 unk_0;
-    s32 unk_4;
-    s32 unk_8;
-    s32 unk_C;
-} UnkVec_8006C250;
-
-// 0x3C-byte record stepped by func_8006C250 (used by 55710, 7D52C)
+// 0x3C-byte record stepped by func_8006C250 (used by 55710, 7D52C). Its three positions are
+// PsyQ VECTORs: 6824C's func_80078E6C copies one whole into a view's VECTOR translation
 typedef struct {
     s32             unk_0;      /* frame count */
     s32             unk_4;      /* frames left */
     s32             unk_8;
-    UnkVec_8006C250 unk_C;
-    UnkVec_8006C250 unk_1C;
-    UnkVec_8006C250 unk_2C;
+    VECTOR          unk_C;
+    VECTOR          unk_1C;
+    VECTOR          unk_2C;
 } UnkMove_8006C250;
 
 // one 0x40-byte entry of an effect record (func_80087A74)
@@ -112,7 +95,7 @@ typedef struct {
 struct UnkUnit_80071C48 {
     s16                     unk_0;          /* 7EDCC tests 2 */
     s16                     unk_2;
-    UnkUnitDef_8009BA8C     *unk_4;
+    unkCharacter_t          *unk_4;         /* a party unit's character, NULL for others */
     UnkUnitStat_8009B90C    *unk_8;
     s32                     unk_C;
     s32                     unk_10;
@@ -123,14 +106,16 @@ struct UnkUnit_80071C48 {
                                                first byte is kept in unk_4->unk_1 */
     s8                      unk_24[0x38];   /* a counter per state bit (func_800701DC) */
     s16                     unk_5C[0x38];   /* a value per state bit (func_80073064) */
-    u8                      unk_CC[0x16];
-    s16                     unk_E2;         /* times the D_8001CC84 percentage (8CCB8) */
-    s16                     unk_E4;         /* func_8006E1AC orders the party by it */
-    s16                     unk_E6;         /* doubled, less a target's unk_E8 (8CCB8) */
-    s16                     unk_E8;
-    s16                     unk_EA;         /* taken from func_8009F398's damage */
-    u8                      unk_EC[0x2];
-    s16                     unk_EE;         /* 62670 tests >= 4 for character 2 */
+    s16                     unk_CC[9];      /* nine stats: func_8007F5E0 (6C9EC) fills them
+                                               from D_801064C0 or the unk_8 record
+                                               (func_8007F588) */
+    s16                     unk_DE[9];      /* the stats in use: func_8007F5E0 copies unk_CC
+                                               here in a loop of nine. [2] times the
+                                               D_8001CC84 percentage (8CCB8); [3] func_8006E1AC
+                                               orders the party by it; [4] doubled, less a
+                                               target's [5] (8CCB8); [6] taken from
+                                               func_8009F398's damage; [8] 62670 tests >= 4
+                                               for character 2 */
     u8                      unk_F0;
     u8                      unk_F1;
     u8                      unk_F2;
@@ -160,9 +145,9 @@ struct UnkUnit_80071C48 {
     s16                     unk_150;        /* 827E4 passes it to func_8007F1CC */
     s16                     unk_152;
     s32                     unk_154;        /* func_80070B78's result (func_80085138) */
-    UnkVec_8006C250         unk_158;        /* func_8006CF34 starts unk_194 from it */
-    UnkVec_8006C250         unk_168;        /* offsets func_800719E8 and func_8007197C add */
-    UnkVec_8006C250         unk_178;
+    VECTOR                  unk_158;        /* func_8006CF34 starts unk_194 from it */
+    VECTOR                  unk_168;        /* offsets func_800719E8 and func_8007197C add */
+    VECTOR                  unk_178;
     u8                      unk_188[0x4];
     u8                      unk_18C;        /* 62670 passes unk_18C - 1 to func_8006DCA0 */
     u8                      unk_18D;        /* step of the unit's handler (712B4, 74684) */
@@ -174,6 +159,20 @@ struct UnkUnit_80071C48 {
     s16                     unk_1D2;        /* 62670: limit of unk_20/24 of D_800D2C3C's record */
     s32                     unk_1D4;        /* added to ctx->unk_44 (74684) */
 };
+
+// The battle's state record at UnkCtx_80071C48.unk_25EC, the context's counterpart of a unit's
+// unk_1D/unk_24/unk_5C (placeholder names, R7). One object: 6C9EC's func_800807C4 passes its
+// address to func_80080554, which hands it with a bit number to func_80080720; that one reaches
+// the counter at +2 and the value at +0x12 from it, and 33EE8's func_800487F0 keeps it in a
+// register to reach value 1
+typedef struct {
+    u8  unk_0[2];               /* the state bits: tested with func_800705D0, set with
+                                   func_80070600 (8CCB8, 33EE8) */
+    s8  unk_2[16];              /* a counter per state bit (8CCB8 sets [1] to -10) */
+    u16 unk_12[16];             /* a value per state bit: [1] flags (8CCB8 sets 0x20, 6C9EC
+                                   reads its low byte), [5] counted up by func_8008FA74
+                                   (7EDCC) and raised to 3 by 33EE8 */
+} UnkState_80080554;
 
 // A group of units: 0x780 bytes inside UnkCtx_80071C48 (used by 5BA18, 62670, 7EDCC, 8B14C)
 typedef struct {
@@ -233,6 +232,30 @@ typedef struct {
     u8                  unk_2B;
 } UnkTex_8006C95C;
 
+// one texture rectangle of a UnkNum_8007DDBC: u, v, w, h (placeholder names, R7)
+typedef struct {
+    s16 unk_0;
+    s16 unk_2;
+    s16 unk_4;
+    s16 unk_6;
+} UnkNumRect_8007DDBC;
+
+// The 11 records of 0x5C bytes at UnkCtx_80071C48.unk_7120: a number or word drawn as up to
+// five sprites (6C9EC's func_8007DDBC takes a free one, func_8007DB28 sets the digits; 55710's
+// func_8006B530 draws them with func_8006AAB4, func_8006A63C clears them). Placeholder names, R7
+typedef struct {
+    s32                 unk_0;      /* 0 free; 1 set by func_8007DDBC */
+    s32                 unk_4;      /* kind 0..6 (func_8007DDBC's jump table) */
+    UnkNumRect_8007DDBC unk_8[5];   /* per sprite: its texture rectangle */
+    s16                 unk_30[5];  /* per sprite: x */
+    s16                 unk_3A[5];  /* per sprite: y */
+    u8                  unk_44[0xA];
+    u16                 unk_4E;     /* counted down by 0x10 (func_8006B530) */
+    s32                 unk_50;     /* sprites used in unk_8 (func_8007DB28: 5 at most) */
+    s32                 unk_54;     /* frames left */
+    s32                 unk_58;     /* the D_800D2C3C record it belongs to */
+} UnkNum_8007DDBC;
+
 // The battle context, D_800D2DB8 (searched by func_80071C48; used by 5BA18, 62670, 7D52C, 7EDCC,
 // 827E4, 858BC, 8ACEC, 8B14C). func_800678EC (55710) clears all 0x7578 bytes. Two blocks look like
 // objects of their own: the one at unk_6EE4 (to unk_7024) and the one at unk_7024 (to unk_711C)
@@ -265,13 +288,8 @@ struct UnkCtx_80071C48 {
     UnkGroup_80071C48   unk_64[5];      /* 7D52C reaches unk_64[4] directly */
     u8                  unk_25E4[0x4];
     UnkGroup_80071C48   *unk_25E8;      /* party; func_800729F8 indexes its unk_1C */
-    u8                  unk_25EC[2];    /* state bits, like a unit's unk_1D: tested with
-                                           func_800705D0, set with func_80070600 (8CCB8, 33EE8);
-                                           func_80070088 clears the three arrays */
-    s8                  unk_25EE[16];   /* a counter per state bit (8CCB8 sets [1] to -10) */
-    u16                 unk_25FE[16];   /* a value per state bit: [1] flags (8CCB8 sets 0x20, 6C9EC
-                                           reads its low byte), [5] counted up by func_8008FA74
-                                           (7EDCC) and raised to 3 by 33EE8 */
+    UnkState_80080554   unk_25EC;       /* the battle's state bits, counters and values;
+                                           func_80070088 clears them */
     u8                  unk_261E[0x4746];
     s32                 unk_6D64;       /* flags; bit 0x2: unk_6DEC runs (7762C), waited on by
                                            712B4, 74684 */
@@ -300,7 +318,7 @@ struct UnkCtx_80071C48 {
     s16                 unk_6EBA;
     u8                  unk_6EBC[0x28];
     s32                 unk_6EE4;       /* flags; 0x2: unk_6FA4 runs, 0x4: unk_6FE0 runs (7762C) */
-    UnkVec_8006C250     unk_6EE8;       /* unk_6EF8 starts from it (func_80067F00, 55710) */
+    VECTOR              unk_6EE8;       /* unk_6EF8 starts from it (func_80067F00, 55710) */
     UnkMove_8006C250    unk_6EF8;
     SVECTOR             unk_6F34;
     u8                  unk_6F3C[0x20];
@@ -314,8 +332,8 @@ struct UnkCtx_80071C48 {
     s16                 unk_701E;
     s32                 unk_7020;
     u32                 unk_7024;       /* flags; 0x4 set by func_800718C8 */
-    UnkVec_8006C250     unk_7028;       /* unk_7048 starts from it (func_80067E44, 55710) */
-    UnkVec_8006C250     unk_7038;       /* unk_7084 starts from it */
+    VECTOR              unk_7028;       /* unk_7048 starts from it (func_80067E44, 55710) */
+    VECTOR              unk_7038;       /* unk_7084 starts from it */
     UnkMove_8006C250    unk_7048;       /* the sign of unk_2C.unk_0 picks the direction of
                                            func_80079E64 (62670) */
     UnkMove_8006C250    unk_7084;
@@ -332,7 +350,7 @@ struct UnkCtx_80071C48 {
     s16                 unk_7118;
     s16                 unk_711A;
     UnkEffect_800877E8  *unk_711C;      /* the effect records */
-    u8                  unk_7120[0x3F4];
+    UnkNum_8007DDBC     unk_7120[11];
     s32                 unk_7514;       /* func_800678BC (55710) */
     s32                 unk_7518;
     s32                 unk_751C;
@@ -344,7 +362,7 @@ struct UnkCtx_80071C48 {
     CVECTOR             unk_7534;       /* the three from D_800D2748.. (func_800678EC, 55710) */
     CVECTOR             unk_7538;
     CVECTOR             unk_753C;
-    UnkVec_8006C250     unk_7540;       /* copied whole from D_800C8B7C (55710) and into a
+    VECTOR              unk_7540;       /* copied whole from D_800C8B7C (55710) and into a
                                            move's unk_2C (func_8006F900) */
     SVECTOR             unk_7550;       /* a turn, copied whole from D_800D2754 (55710; lwl/lwr:
                                            SVECTOR's halfword alignment); func_800776F0 */
@@ -543,6 +561,8 @@ extern UnkStruct_80114CD0 D_80104C88;      // unk_0 tested by the 7D52C state ma
 //
 // the battle overlay (not split yet)
 //
+s32  func_801B583C( void );         // reads the controllers in battle; 0 lets func_800258F4
+                                    // (13CAC) read them
 void func_8017C290( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
 void func_8017C2B4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
 void func_8017C2D8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );

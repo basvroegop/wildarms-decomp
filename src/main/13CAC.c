@@ -447,10 +447,6 @@ s32 func_800258EC( u32 pressed )
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800258F4);
-#ifdef NON_MATCHING
-// NON_MATCHING: exact (all 0xC2C bytes) with a prototype for the battle overlay's
-// func_801B583C, s32 ( void ) (btl_local.h request)
 /*
 ================
 func_800258F4
@@ -624,7 +620,6 @@ void func_800258F4( void )
     }
     D_800D2F30 = D_800D2EF0;
 }
-#endif
 
 /*
 ================
@@ -1107,10 +1102,6 @@ void func_80026EF0( unk80120280_t *rec )
     rec->unk_58 = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800272C4);
-#ifdef NON_MATCHING
-// NON_MATCHING: exact (all 0x390 bytes) once it has unk80120280Ref_t at its full size, 0xB08 bytes (D_801136C0 holds one per
-// layer: SVECTOR unk_4[352], then 4 more bytes; game_state.h request)
 /*
 ================
 func_800272C4
@@ -1172,7 +1163,6 @@ void func_800272C4( void )
         }
     }
 }
-#endif
 
 /*
 ================
@@ -1549,10 +1539,6 @@ void func_8002A6F4( void )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002A83C);
-#ifdef NON_MATCHING
-// NON_MATCHING: exact (all 0x4EC bytes) once it has unk80120280_t's s16 unk_14, unk_16 (now u8 unk_14[4]) and u8 unk_1E (now
-// u8 unk_1E[2]) (game_state.h request), and func_8004CEF8's prototype (33EE8.h request)
 /*
 ================
 func_8002A83C
@@ -1651,7 +1637,6 @@ s32 func_8002A83C( s32 arg0 )
     }
     return arg0;
 }
-#endif
 
 /*
 ================

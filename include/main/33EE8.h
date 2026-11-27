@@ -101,7 +101,7 @@ void func_800465D8( s32 id, s32 level );
 void func_800468F8( void );
 void func_80046BFC( unkCharacter_t *ch, s32 id );
 void func_80046CE8( unkCharacter_t *ch, s32 id, s32 clamp );
-void func_80046E1C( UnkUnitDef_8009BA8C *def );
+void func_80046E1C( unkCharacter_t *ch );
 void func_80046EE0( unkCharacter_t *ch, s32 arg1, s32 id );
 UnkStruct_800139CC *func_8004702C( s32 id );
 s32  func_80047048( s32 id );

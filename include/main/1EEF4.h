@@ -19,6 +19,8 @@ extern s16              D_800D2D0C;
 extern s16              D_800D2D16;         // also 281D4
 extern u16              D_800D2D4E;         // also 33EE8
 extern s32              D_800D2FA0;         // frame counter of func_80031E64
+extern s32              D_800D3038;         // the party leader (func_80030568); passed to
+                                            // func_80045F84 by 12B34's func_80024024
 
 // read only by this unit's C so far (owners open: .sbss, .bss)
 extern s32              D_800D2F58;
@@ -28,6 +30,7 @@ extern u16              D_800D304E;
 extern s32              D_8012CCD8[24];
 extern s32              D_80104CC0[24];     // also 13CAC
 extern s32              D_80106460[24];     // also 13CAC
+extern s32              D_8010E150;         // set to -1 by func_80030568 (also 33EE8)
 
 // read only by this unit's C so far (owner open: the game tables, rodata)
 // The three 8-byte records at D_80011A94: where each character starts a new game

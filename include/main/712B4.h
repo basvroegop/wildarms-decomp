@@ -27,7 +27,7 @@ extern s32  D_800D2AA8;             // the frame func_80084DD4 last ran the comm
 // 712B4.c
 //
 s32  func_80081ED4( UnkCtx_80071C48 *ctx, s32 group, s32 slot, s32 id );
-void func_80081F84( UnkVec_8006C250 *out, UnkVec_8006C250 *base, s16 angle, u8 kind, s32 turn,
+void func_80081F84( VECTOR *out, VECTOR *base, s16 angle, u8 kind, s32 turn,
                     s32 scale );
 void func_80082084( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 s32  func_800820D4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
