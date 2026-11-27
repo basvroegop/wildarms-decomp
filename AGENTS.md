@@ -115,13 +115,10 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
   - **Controle:** een verkeerde grootte verschuift de adressen erna, en dat ziet de byte gate.
   - **Linkerwaarschuwingen:** "alignment 1 of symbol ... smaller than 4" zijn onschuldig. Een tentatieve definitie
     in C valt nu samen met het asm-label in plaats van met een absoluut adres.
-- **Alignment van `.sdata`-secties [open, 2026-11-27]:**
-  - **Wat er gebeurt:** retail lijnt de `.sdata` per object uit op 4 bytes. Ons linkerscript doet dat met
-    `SUBALIGN(2)`, en tot nu toe hebben lanes het opgevangen met `pad`-subsegmenten (zoals `48D0C_sdata_pad`).
-  - **Waar het nu vastloopt:** in C wordt de `.sdata` van 6C9EC 0xD bytes. Daardoor komt de één byte grote `.sdata`
-    van 712B4 op 0x800D2876 terecht in plaats van 0x800D2878. Dat blokkeert `func_800808A8`.
-  - **Oplossing:** een besluit over de toolchain (bijvoorbeeld `SUBALIGN(4)` voor de datasecties). Dat is werk
-    voor de orchestrator.
+- **Input-secties op 4 bytes [geverifieerd 2026-11-27]:** `subalign: 4`, net als retail (PSYLINK lijnt elk object
+  op 4 bytes uit). De `pad`-subsegmenten die lanes eerder toevoegden om dat na te bootsen (`*_sdata_pad`,
+  `11D28_rodata_pad`), zijn verwijderd. Met die wijziging geeft de byte gate OK en matchen alle 1208 C-functies. Een
+  unit-`.sdata` van bijvoorbeeld 0xD bytes in C heeft dus geen pad meer nodig.
 - **DMPSX [geverifieerd 2026-11-26]:** na `as` draait `build/tools/dmpsx` over elk C-object (de Makefile).
   - **Wat hij doet:** de GTE-placeholders uit `inline_c.h`/`inline_o.h` in `.text` worden de echte
     COP2-commando's.
