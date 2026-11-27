@@ -12,7 +12,6 @@
 #include "main/game_tables.h"
 
 extern RECT             D_800C85A4[];       // .data: the text box panel rects (41554)
-// this unit's .sdata
 extern s32              D_800D2620;
 extern s32              D_800D2624;
 extern s16              D_800D2628;
@@ -36,6 +35,15 @@ extern s16              D_800D2F34;
 extern s16              D_800D2F38;
 extern s16              D_800D2F6C;
 extern s16              D_800D2F6E;
+extern s32              D_800D2C8C;         // the current area's tile rectangle: left, top
+extern s32              D_800D2C90;         // (func_8004CBFC; also 13CAC)
+extern s32              D_800D3054;         // columns
+extern s32              D_800D3040;         // rows
+extern s32              D_800D2CC0;         // where it is placed
+extern s32              D_800D2CC8;
+extern RECT             *D_800D2F90;        // the text box's panel rects (func_8004BF6C)
+extern s32              D_800D2F9C;         // the text box's colour flags
+extern s32              D_800D2FB8;
 // read only by this unit's C so far (owners open: .sbss commons)
 extern s16              D_800D2C4C;         // set to 1 by func_8004BB0C
 extern s16              D_800D2C6A;         // the screen's columns + 1 (func_8004BB0C)
@@ -49,6 +57,13 @@ extern u8               *D_800D2C74;        // (func_8004BBE4); func_80025208's 
 typedef s32 (*unkEntryHandler_t)( s32 id, s32 mode, s32 target );
 
 extern unkEntryHandler_t D_800C7F9C[];      // .data (still asm): the entry handlers
+
+// a battle entry handler (the table D_800C839C, indexed by entry id): uses entry id on unit
+// (NULL from the menus, func_8004A3B4); arg2, arg3 are mode and target, or group and slot;
+// placeholder names, R7
+typedef s32 (*unkBtlEntryHandler_t)( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
+
+extern unkBtlEntryHandler_t D_800C839C[];   // .data (still asm)
 
 // a script operator (the table D_800C8680, indexed by the opcode byte): reads its operands at
 // *cursor; set > 0 makes a variable take the value of the expression after it
@@ -96,6 +111,8 @@ s32  func_800475B8( s32 id, s32 mode, s32 target );
 s32  func_80047718( s32 id, s32 mode, s32 target );
 s32  func_800477B4( s32 id, s32 mode, s32 target );
 s32  func_80047874( s32 arg0, s32 arg1, s32 arg2 );    // a D_800C7F9C handler; reads no argument
+s32  func_800478AC( void );         // a D_800C7F9C handler
+s32  func_80047C88( s32 id );       // a D_800C7F9C handler; no return value
 s32  func_80047B24( s32 id, s32 arg1, s32 arg2 );
 s32  func_80047D0C( s32 id, s32 mode, s32 target );
 s32  func_80047D58( void );         // uses the entry of the current list slot
@@ -115,6 +132,7 @@ s32  func_8004854C( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
 s32  func_80048604( UnkUnit_80071C48 *unit, s32 id );
 s32  func_80048660( UnkUnit_80071C48 *unit );
 s32  func_8004874C( UnkUnit_80071C48 *unit, s32 id );
+s32  func_800487F0( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
 s32  func_800489BC( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
 s32  func_80048A40( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
 s32  func_80048AC4( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
@@ -125,6 +143,8 @@ s32  func_80048D48( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
 s32  func_80048E14( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
 s32  func_80048EE0( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
 s32  func_80048FF0( void );
+void func_80048FF8( UnkUnit_80071C48 *unit );     // clears a fixed set of the unit's state bits
+s32  func_800493C4( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
 s32  func_8004946C( UnkUnit_80071C48 *unit, s32 id );
 s32  func_80049508( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
 s32  func_800495E0( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
@@ -141,6 +161,7 @@ s32  func_80049B00( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
 s32  func_80049B70( UnkUnit_80071C48 *unit, s32 id, s32 group );
 s32  func_80049C64( UnkUnit_80071C48 *unit, s32 id );
 s32  func_80049D50( UnkUnit_80071C48 *unit, s32 id, s32 group );
+s32  func_80049EBC( UnkUnit_80071C48 *unit );
 s32  func_80049EFC( UnkUnit_80071C48 *unit, s32 id, s32 mode );
 s32  func_8004A0F4( UnkUnit_80071C48 *unit, s32 id );
 s32  func_8004A150( UnkUnit_80071C48 *unit, s32 id );
@@ -151,7 +172,8 @@ s32  func_8004A1D0( UnkUnit_80071C48 *unit, s32 id );
 s32  func_8004A22C( UnkUnit_80071C48 *unit, s32 id );
 s32  func_8004A24C( UnkUnit_80071C48 *unit, s32 id );
 s32  func_8004A26C( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
-s32  func_8004A3B4( void );
+void func_8004A338( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
+s32  func_8004A3B4( void );          // func_80047D58 for the battle handlers
 s32  func_8004A45C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_8004A4E4( UnkCtx_80071C48 *ctx );
 void func_8004A9F8( void );
@@ -170,8 +192,12 @@ s32  func_8004CA10( void );
 s32  func_8004CA4C( void );
 s32  func_8004CAA4( void );
 s32  func_8004CAEC( void );
+void func_8004CBFC( s32 area );
 void func_8004CC68( s32 n );
+void func_8004CD30( s32 area );
 void func_8004CDD0( s32 n );
+void func_8004CE8C( void );
+void func_8004CEF8( void );
 s32  func_8004CF6C( void );
 void func_8004CF78( s32 x, s32 z, s32 dir );
 s32  func_8004D5E0( s32 arg0 );
@@ -179,10 +205,13 @@ s32  func_8004E9F0( void );
 s32  func_8004ECB0( void );
 s32  func_8004FBC4( void );
 s32  func_8004FC5C( void );
+void func_8004FFDC( void );
 void func_8005008C( void );
 s32  func_800500AC( void );
 void func_800500F4( u8 arg0, s32 arg1, UnkActor_8003ADE8 *actor );
+void func_800502E0( s32 i );
 void func_80050354( s32 i );
+void func_800503F0( void );
 u8   *func_80050BD4( u8 *p );
 u8   *func_80050C14( u8 *p );
 u8   *func_80050C4C( u8 *p, s32 cond );
@@ -204,6 +233,8 @@ s32  func_800514DC( u8 **cursor, s32 set );
 s32  func_80051568( s32 id, s32 n );
 s32  func_80051714( u8 **cursor, s32 set );
 s32  func_80051780( u8 **cursor, s32 set );
+s32  func_800518B8( u8 **cursor, s32 set );
+s32  func_80051A20( u8 **cursor, s32 set );
 s32  func_80051D7C( u8 **cursor, s32 set );
 s32  func_80051DBC( u8 **cursor, s32 set );
 s32  func_80051DFC( u8 **cursor, s32 set );

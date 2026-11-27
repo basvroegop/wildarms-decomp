@@ -359,7 +359,8 @@ typedef struct {
 // 6C9EC, 858BC, 8B14C)
 typedef struct {
     u8  unk_0;
-    u8  unk_1[0x3];
+    u8  unk_1;                  /* 6C9EC sets both bytes (func_80080B90) */
+    u8  unk_2[0x2];
 } UnkEntry_801341EC;
 
 // the three 0xC-byte records at D_80133DD8.unk_440 (= D_80134218; func_800349A4 and
@@ -446,7 +447,9 @@ typedef struct {
                                     // the two text lines func_8005403C draws at rows 3, 4; [13]
                                     // a D_80133DD8.unk_174 entry (func_800588A4); [19] tested
                                     // by func_80045F84
-    u8              unk_50[0x84];
+    u8              unk_50[0x7C];
+    s32             unk_CC;         // the number of the script func_800502E0 started
+    u8              unk_D0[0x4];
     s32             unk_D4;         // func_80058A98 tests it for 0 (= D_8010E08C)
     s32             unk_D8;         // 62670: set to 1, then waited on until 0 (= D_8010E090)
     char            *unk_DC[22];    // string table indexed by func_800A9D50
@@ -670,9 +673,10 @@ typedef struct {
     u8                  *unk_48;
     struct EXEC         *unk_4C;    // an exec header: func_8002FB14 and func_8002FD50 (1EEF4) run
                                     // it with Exec
-    u8                  *unk_50;
+    u16                 *unk_50;    // byte offsets from unk_24: the scripts func_80050354 starts
     s16                 unk_54;
-    u16                 unk_56;
+    u16                 unk_56;     // byte offset from unk_24 of the script func_800503F0
+                                    // starts, 0 for none
     s32                 unk_58;
     s32                 unk_5C;
     s32                 unk_60;
@@ -707,8 +711,8 @@ extern unk8012F9F8_t    D_8012F9F8;         // D_80133DD8.unk_40C
 extern unkParty_t       D_80134BD8;         // party list; func_800729F8 (5BA18)
 extern s16              D_800D2E68;         // party size, entries used in D_80134BD8; a .sbss
                                             // common, defined by each unit that reaches it
-                                            // through $gp (472B0, 48D0C, 62670, 7D52C, 7EDCC,
-                                            // 827E4)
+                                            // through $gp (472B0, 48D0C, 62670, 6C9EC, 7D52C,
+                                            // 7EDCC, 827E4)
 
 // the settings
 extern UnkStruct_80134268 D_80134268;
@@ -723,6 +727,18 @@ extern unk800D2D38_t    *D_800D2D38;        // .sbss common, defined by the unit
 extern s16              D_800D2FC0;         // the D_8012D108.unk_2C rectangle the view is in; a
                                             // .sbss common, defined by the units that reach it
                                             // through $gp (10770, 13CAC, 33EE8)
+
+extern s16              D_800D2DC0;         // cleared when a script starts (func_800502E0);
+                                            // .sbss common (1EEF4 reaches it through $gp)
+
+extern u8               D_800D2CAC;         // what func_80080B90 (6C9EC) copies into each
+extern u8               D_800D2CAD;         // D_80133DD8.unk_414 entry; .sbss commons (1EEF4
+                                            // reaches D_800D2CAC through $gp)
+
+// the party leader's last places, x and z (owner open: .bss; 1EEF4's func_80030A14 fills them,
+// 2D704's func_80040B5C reads them)
+extern s32              D_8012DA28[16];
+extern s32              D_8012DA68[16];
 
 // Three halfwords set by 33EE8's func_8004BD4C (owner open). One object: func_80026674 (13CAC)
 // does not move the load of [1] above its store, func_800313FC (1EEF4) steps all three against

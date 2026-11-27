@@ -274,7 +274,7 @@ extern DR_MODE          D_80134BC0[2];      /* the sprites' texture window, per 
 extern unkTextPrim_t    D_800DFD00[];       /* the text box's glyph sprites, 2 per line */
 extern u_long           D_800DFF58[];       /* glyph buffers (func_80052288 clears them) */
 extern u_long           D_800DFE98[];       /* the glyph's shadow (func_800546A4) */
-extern unkPanel_t       D_80117A18;         /* the play time and money panel (func_80053598) */
+extern unkPanel_t       D_80117A18;         /* the play time and money panel (func_80053598); also the text box's panel (33EE8) */
 extern s32              D_8010E154;         /* func_80053598 shows the money panel while set */
 extern char             *D_801064E8[20];   /* func_80052814's return stack of strings */
 extern u8               *D_8010EB10[4];     /* func_800542C0's return stack of strings */

@@ -7,35 +7,47 @@
 #include "main/281D4.h"
 
 // the 0x80-byte records at D_8012DEA8 (placeholder names, R7): func_800426A0 fills a free one
-// and runs the handler of its kind (D_800C7EA4)
-typedef struct {
-    u8  unk_0[0x26];
-    s16 unk_26;
-    s16 unk_28;
-    s16 unk_2A;
-    u8  unk_2C[0x4];
-    s32 unk_30;
-    s32 unk_34;
-    s32 unk_38;
-    s32 unk_3C;
-    u8  unk_40[0x10];
-    s16 unk_50;
-    u8  unk_52[0x4];
-    s16 unk_56;
-    u8  unk_58[0x8];
-    s32 unk_60;                 // kind, 0 for a free record
-    u8  unk_64[0xC];
-    s32 unk_70;                 // unk_70..unk_78 start as unk_34..unk_3C
-    s32 unk_74;
-    s32 unk_78;
-    s32 unk_7C;
+// and runs the init handler of its kind (D_800C7EA4), func_800427B8 the update handler of each
+// used one. They start with an animation record: the handlers pass the record itself to
+// func_8002B6B4 (func_8003E3BC, func_8004039C, func_80040B0C), and a body at +0x30
+typedef struct unk8012DEA8_s {
+    unkActorAnim_t  unk_0;
+    unkActorBody_t  unk_30;     // its place: func_8004088C takes it as a body; unk_26 the layer
+                                // (func_800409CC: the leader's), unk_20 set by func_800426A0
+    u8              unk_58[0x8];
+    s32             unk_60;     // kind, 0 for a free record
+    s32             unk_64;
+    s32             unk_68;
+    s32             unk_6C;
+    s32             unk_70;     // unk_70..unk_78 start as unk_30's unk_4..unk_C
+    s32             unk_74;
+    s32             unk_78;
+    s32             unk_7C;
 } unk8012DEA8_t;
 
-// .sbss common this unit reaches through $gp
-extern s32  D_800D2DCC;
+// a kind's handlers in D_800C7EA4: unk_0 gets func_800426A0's arg1, arg2 (func_8004039C passes
+// them on to func_8002B6B4), unk_4 runs each frame (func_800427B8)
+typedef struct {
+    void    (*unk_0)( unk8012DEA8_t *rec, s32 id, s32 arg2 );
+    void    (*unk_4)( unk8012DEA8_t *rec );
+} unk8012DEA8Kind_t;
 
-// no C reads it yet (owner open: .bss)
+// this unit's .data (still asm)
+extern unk8012DEA8Kind_t D_800C7EA4[];  // per kind; kind 0 (free) has none
+
+// this unit's .sdata
+extern s32  D_800D261C;             // frames counted by func_800427B8 (also read by 1EEF4)
+
+// .sbss commons this unit reaches through $gp (defined here)
+extern s32  D_800D2CBC;             // set by func_8003E324
+extern s32  D_800D2DCC;
+extern s32  D_800D2E20;
+extern s32  D_800D2E4C;
+extern s32  D_800D2F8C;
+
+// read only by this unit's C so far (owners open: .bss, .sbss)
 extern unk8012DEA8_t D_8012DEA8[40];
+extern s32  D_800D2CE0;
 
 //
 // 2D704.c
@@ -43,11 +55,19 @@ extern unk8012DEA8_t D_8012DEA8[40];
 void func_8003E324( s32 keep );    // frees the D_8012DEA8 records (with keep > 0, not kinds
                                     // 12, 13 and 15)
 unk8012DEA8_t *func_8003E3A8( s32 i );
+void func_8004039C( unk8012DEA8_t *rec, s32 id, s32 arg2 );
+void func_8004088C( unkActorAnim_t *anim, unkActorBody_t *body, unk80120280_t *layer );
+void func_80040910( unk8012DEA8_t *rec, s32 id, s32 arg2 );
+void func_800409CC( unk8012DEA8_t *rec );
+void func_80040B0C( unk8012DEA8_t *rec, s32 id, s32 arg2 );
+void func_80040B5C( unk8012DEA8_t *rec );
 void func_80040018( s32 n );       // sets D_800D2DCC
 s32  func_80040024( void );
+void func_80042230( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 s32  func_800426A0( s32 kind, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
-                    s32 arg7, s32 arg8 );   // index of the record it fills, or -1; reads no
-                                            // arg1, arg2
+                    s32 arg7, s32 arg8 );   // index of the record it fills, or -1; arg1,
+                                            // arg2 go to the kind's init handler
+void func_800427B8( void );        // the records' frame
 s32  func_80042870( s32 kind );    // records of kind in D_8012DEA8
 void func_800428A8( s32 kind );    // frees them
 void func_800428E0( unkActorBody_t *body, UnkActor_8003ADE8 *actor, s32 kind );   // body is

@@ -34,6 +34,20 @@ typedef struct {
     s16     unk_2;                  // no user found yet
 } unk800D2554_t;
 
+// the eight setting bytes at 0x80011018, outside this program, that D_800D2544 points at: main
+// copies them into D_800D2C4E, D_80133DDE, D_800D2C7A, D_800D2C4F, D_800D2C7B, D_800D2C5C,
+// D_800D2CAB and D_800D2C86 (placeholder names, R7)
+typedef struct {
+    u8      unk_0;
+    u8      unk_1;
+    u8      unk_2;
+    u8      unk_3;
+    u8      unk_4;
+    u8      unk_5;
+    u8      unk_6;                  // 33EE8's func_8004FFDC sets it with D_800D2CAB
+    u8      unk_7;
+} unk80011018_t;
+
 extern char             **D_800C7608[];     // .data: per character id, texts per entry
 extern unk800D2554_t    D_800D2554;         // .sdata: text spacing
 extern u8               *D_800D2540;        // .sdata: the 4 KB LZSS ring buffer (53710,
@@ -47,6 +61,8 @@ extern s32              D_800D2C50;         // system flags
 extern u8               D_800D2C7A;         // bit per option
 extern u8               D_800D2C4F;         // .sbss common; passed as func_800227EC's arg1
 extern u8               D_800D2C86;         // .sbss common; bit 0x2: demo build
+extern u8               D_800D2CAB;         // .sbss common; main reaches it through $gp
+extern unk80011018_t    *D_800D2544;        // .sdata: the setting bytes
 extern u8               D_800D2C68;         // .sbss common; set by func_800248B8
 extern s16              D_800D2C48;         // .sbss common; main reaches it through $gp
                                             // (1EEF4, 281D4 absolutely)

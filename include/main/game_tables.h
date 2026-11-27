@@ -133,11 +133,18 @@ typedef struct {
     u8 unk_2[12];
 } UnkStruct_800186CC;
 
-// 0xA-byte entries (used by 858BC, 8B14C, 8CCB8; func_800A0D2C returns one)
+// 0xA-byte entries (used by 858BC, 8B14C, 8CCB8, 712B4; func_800A0D2C returns one). Retail
+// reads every byte from +4 on as its own u8 (func_80084A88, func_800A152C, func_800A0D48)
 typedef struct {
-    u16 unk_0;
+    u16 unk_0;                  /* an amount (func_800A0F88, func_800A10E8) */
     u8  unk_2;                  /* passed to func_80072460 as its mask */
-    u8  unk_3[0x7];
+    u8  unk_3;                  /* no reader seen */
+    u8  unk_4;                  /* a chance in percent (func_800A0D48) */
+    u8  unk_5;
+    u8  unk_6;
+    u8  unk_7;
+    u8  unk_8;
+    u8  unk_9;                  /* tested by func_800A152C */
 } UnkEntry_8001DA30;
 
 // in address order
@@ -194,10 +201,12 @@ extern s16              D_80019760[][8];    // stat value per ARM id and level
 extern u16              D_800197E4[][7][3]; // upgrade cost per ARM id, level and stat
 extern u8               D_80019938[][2][4][4];
 extern u8               D_80019A98[0x5A];   // copied from D_80110630 by func_800A73A0
+extern u8               *D_80019B08[];      // scripts func_800502E0 starts by number
 extern UnkActorDef_800588A4 D_80019B34[4];  // the party's actor definitions, per character id
 extern unkActorKind_t   D_80019B80[4];      // + 1 (func_8003A850); the kind records alike
 extern u8               *D_8001BB48[];      // (6C9EC, 7D52C)
 extern UnkEntry_8001C8D8 *D_8001C8D8[214]; // func_80071740 takes [0] when its own list is empty
+extern s16              D_8001D7CC[];       // func_800808A8 (6C9EC)
 extern s16              D_8001D7EA[5];      // 0, 10, ... 40, by a battle unit's unk_FA (5BA18,
                                             // 6C9EC)
 extern UnkEntry_8001DA30 D_8001DA30[];

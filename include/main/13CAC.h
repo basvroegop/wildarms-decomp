@@ -239,6 +239,7 @@ extern s16              D_800D3058;         // and the period of func_8002A0EC's
 void func_800248CC( void );
 void func_80024950( s32 flag, s32 which );
 void func_80024C40( s32 flag );    // flag: 0x40000000 or 0x20000000 (a D_800D2C50 bit)
+void func_80024F48( void );        // starts with ResetGraph and StopRCnt (main, 33EE8, 48D0C)
 void func_80025130( s32 arg0, s32 arg1, s32 arg2 );
 void *func_80025208( s32 id );
 void *func_80025440( s32 id );

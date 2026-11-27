@@ -1395,7 +1395,7 @@ s32 func_800A0D48( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot, s32 bit 
          && ( func_800705D0( target->unk_1D, 0x1E ) || func_800705D0( target->unk_F5, 0xB ) ) ) {
         return 0;
     }
-    if ( func_8006C054( 100, entry->unk_3[1] ) && !func_8007FEF0( target, bit ) ) {
+    if ( func_8006C054( 100, entry->unk_4 ) && !func_8007FEF0( target, bit ) ) {
         func_80070600( target, target->unk_1D, bit );
     }
     return func_800705D0( target->unk_1D, bit );

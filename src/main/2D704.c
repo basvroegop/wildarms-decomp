@@ -2,12 +2,54 @@
 
 #include "common.h"
 #include "main/main.h"
+#include <rand.h>
 
-s32 D_800D2DCC;                     /* .sbss common: this unit reaches it through $gp */
+// this unit's .sdata
+s32 D_800D261C = 0;
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003E324);
+s32 D_800D2DCC;                     /* .sbss commons: this unit reaches them through $gp */
+s32 D_800D2CBC;
+s32 D_800D2E20;
+s32 D_800D2E4C;
+s32 D_800D2F8C;
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003E3A8);
+/*
+================
+func_8003E324
+
+Frees the D_8012DEA8 records (with keep > 0, not those of kinds 12, 13 and 15), clears
+D_800D2F8C, D_800D2E20, D_800D2E4C and D_800D2DCC, sets D_800D2CBC and runs func_8004A9F8
+================
+*/
+void func_8003E324( s32 keep )
+{
+    unk8012DEA8_t *rec;
+    s32 i;
+
+    D_800D2F8C = 0;
+    for ( i = 0, rec = D_8012DEA8; i < 40; i++, rec++ ) {
+        if ( keep <= 0 || ( rec->unk_60 != 12 && rec->unk_60 != 13 && rec->unk_60 != 15 ) ) {
+            rec->unk_60 = 0;
+        }
+    }
+    D_800D2E20 = 0;
+    D_800D2E4C = 0;
+    D_800D2DCC = 0;
+    D_800D2CBC = 1;
+    func_8004A9F8();
+}
+
+/*
+================
+func_8003E3A8
+
+Record i of D_8012DEA8
+================
+*/
+unk8012DEA8_t *func_8003E3A8( s32 i )
+{
+    return &D_8012DEA8[i];
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003E3BC);
 
@@ -57,19 +99,154 @@ INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80040030);
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80040140);
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8004039C);
+/*
+================
+func_8004039C
+
+Init handler: the body's unk_C -0x300, a random angle in its unk_18 and unk_1A, unk_64 160,
+unk_6C 1, unk_68 0; sets up the animation of resource id
+================
+*/
+void func_8004039C( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+{
+    rec->unk_30.unk_C = -0x300;
+    rec->unk_30.unk_18 = rec->unk_30.unk_1A = rand() & 0xFFF;
+    rec->unk_64 = 160;
+    rec->unk_6C = 1;
+    rec->unk_68 = 0;
+    func_8002B6B4( &rec->unk_0, id, arg2, 0, 0, 0 );
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80040420);
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8004088C);
+/*
+================
+func_8004088C
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80040910);
+Places anim's draw area (unk_26, unk_28) at body's place on layer, centred on the screen
+(D_800D3064 x D_800D3066) and scaled by D_800D2C48, D_800D2C4C
+================
+*/
+void func_8004088C( unkActorAnim_t *anim, unkActorBody_t *body, unk80120280_t *layer )
+{
+    anim->unk_26 = ( body->unk_4 - layer->unk_C - D_800D3064 / 2 ) * D_800D2C48;
+    anim->unk_28 = ( body->unk_8 - layer->unk_10 - D_800D3066 / 2 ) * D_800D2C4C;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_800409CC);
+/*
+================
+func_80040910
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80040B0C);
+Init handler for func_800409CC: at the party leader's place (z doubled), unk_14 0, a life of 64
+frames (unk_74), a random fall unk_10 (-3..4) and sway unk_70 (8..23 either way); sets up the
+animation of resource id
+================
+*/
+void func_80040910( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+{
+    unkActorBody_t *leader;
+    s32 sway;
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80040B5C);
+    leader = &D_80133DD8.unk_408->unk_0;
+    rec->unk_30.unk_18 = leader->unk_4;
+    rec->unk_30.unk_1A = leader->unk_8 * 2;
+    rec->unk_30.unk_14 = 0;
+    rec->unk_74 = 64;
+    rec->unk_30.unk_10 = ( rand() & 7 ) - 3;
+    sway = rand() & 0xF;
+    sway += 8;
+    if ( !( rand() & 1 ) ) {
+        sway = -sway;
+    }
+    rec->unk_70 = sway;
+    func_8002B6B4( &rec->unk_0, id, arg2, 0, 0x200, 0 );
+}
+
+/*
+================
+func_800409CC
+
+Update handler: the body's place from unk_18 + unk_14 / 64 and unk_1A / 2 - unk_10 / 32, on the
+leader's layer, drawn at height unk_C / 32. With D_800D2CE0 set, unk_14 grows by unk_74, which
+counts down to the end of the record; meanwhile unk_1A falls and unk_10 sways by unk_70, which
+turns round at 0 to a random 8..23 the other way
+================
+*/
+void func_800409CC( unk8012DEA8_t *rec )
+{
+    unk80120280_t *layer = D_80133DD8.unk_410->unk_24;
+
+    rec->unk_30.unk_4 = rec->unk_30.unk_18 + ( rec->unk_30.unk_14 >> 6 );
+    rec->unk_30.unk_8 = ( rec->unk_30.unk_1A >> 1 ) - ( rec->unk_30.unk_10 >> 5 );
+    rec->unk_30.unk_26 = D_80133DD8.unk_408->unk_0.unk_26;
+    func_8004088C( &rec->unk_0, &rec->unk_30, layer );
+    rec->unk_0.unk_1D = rec->unk_30.unk_26;
+    func_8002C0F8( &rec->unk_0, rec->unk_30.unk_C >> 5, -1, NULL );
+    if ( D_800D2CE0 != 0 ) {
+        rec->unk_30.unk_14 += rec->unk_74;
+        if ( --rec->unk_74 == 0 ) {
+            rec->unk_60 = 0;
+        } else {
+            rec->unk_30.unk_1A--;
+            rec->unk_30.unk_10 += rec->unk_70;
+            if ( rec->unk_70 > 0 ) {
+                if ( --rec->unk_70 == 0 ) {
+                    rec->unk_70 = -( ( rand() & 0xF ) + 8 );
+                }
+            } else {
+                if ( ++rec->unk_70 == 0 ) {
+                    rec->unk_70 = ( rand() & 0xF ) + 8;
+                }
+            }
+        }
+    }
+}
+
+/*
+================
+func_80040B0C
+
+Init handler: the body's unk_18, unk_1A from the party leader's place, unk_6C from
+D_800D2F26; sets up the animation of resource id
+================
+*/
+void func_80040B0C( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+{
+    unkActorBody_t *leader;
+
+    leader = &D_80133DD8.unk_408->unk_0;
+    rec->unk_30.unk_18 = leader->unk_4;
+    rec->unk_30.unk_1A = leader->unk_8;
+    rec->unk_6C = D_800D2F26;
+    func_8002B6B4( &rec->unk_0, id, arg2, 0, 0, 0 );
+}
+
+/*
+================
+func_80040B5C
+
+Update handler: the body at the leader's place unk_6C frames ago (D_8012DA28, D_8012DA68) on
+the leader's layer, with the player's animation (unk_10, unk_14, and unk_16 | 0x18); the record
+ends when the player's unk_14A is 0
+================
+*/
+void func_80040B5C( unk8012DEA8_t *rec )
+{
+    unk80120280_t *layer = D_80133DD8.unk_410->unk_24;
+
+    rec->unk_30.unk_4 = D_8012DA28[14 - rec->unk_6C];
+    rec->unk_30.unk_8 = D_8012DA68[14 - rec->unk_6C];
+    rec->unk_30.unk_26 = D_80133DD8.unk_408->unk_0.unk_26;
+    func_8004088C( &rec->unk_0, &rec->unk_30, layer );
+    rec->unk_0.unk_1D = rec->unk_30.unk_26;
+    rec->unk_0.unk_10 = D_80133DD8.unk_410->unk_28.unk_10;
+    rec->unk_0.unk_14 = D_80133DD8.unk_410->unk_28.unk_14;
+    rec->unk_0.unk_16 = D_80133DD8.unk_410->unk_28.unk_16 | 0x18;
+    func_8002C0F8( &rec->unk_0, rec->unk_30.unk_C >> 5, -1, NULL );
+    if ( D_80133DD8.unk_410->unk_14A == 0 ) {
+        rec->unk_60 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80040C64);
 
@@ -79,7 +256,25 @@ INCLUDE_ASM("asm/main/nonmatchings/2D704", func_800419D8);
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80041AE8);
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80042230);
+/*
+================
+func_80042230
+
+Init handler: keeps where the body starts in unk_70, unk_74; random unk_64 (0..255), unk_6C
+(an angle) and body unk_24 (2..9); sets up the animation of resource id and counts the record
+in D_800D2F1E
+================
+*/
+void func_80042230( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+{
+    rec->unk_70 = rec->unk_30.unk_4;
+    rec->unk_74 = rec->unk_30.unk_8;
+    rec->unk_64 = rand() & 0xFF;
+    rec->unk_6C = rand() & 0xFFF;
+    rec->unk_30.unk_24 = ( rand() & 7 ) + 2;
+    func_8002B6B4( &rec->unk_0, id, arg2, 0, 0x200, 0 );
+    D_800D2F1E++;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_800422DC);
 
@@ -87,13 +282,107 @@ INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80042400);
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80042550);
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_800426A0);
+/*
+================
+func_800426A0
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_800427B8);
+Fills a free record of D_8012DEA8 as kind, from arg3..arg8, and runs the kind's init handler
+with arg1, arg2; D_800D2F8C counts the records made, modulo 40. The record's index, or -1 when
+none is free
+================
+*/
+s32 func_800426A0( s32 kind, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
+                   s32 arg7, s32 arg8 )
+{
+    unk8012DEA8_t *rec;
+    s32 i;
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80042870);
+    for ( rec = D_8012DEA8, i = 0; i < 40; i++, rec++ ) {
+        if ( rec->unk_60 == 0 ) {
+            rec->unk_60 = kind;
+            rec->unk_30.unk_0 = 0;
+            rec->unk_30.unk_4 = rec->unk_70 = arg3;
+            rec->unk_30.unk_8 = rec->unk_74 = arg4;
+            rec->unk_30.unk_C = rec->unk_78 = arg5;
+            rec->unk_30.unk_20 = arg6;
+            rec->unk_30.unk_26 = arg7;
+            rec->unk_0.unk_26 = rec->unk_0.unk_28 = rec->unk_0.unk_2A = 0;
+            rec->unk_7C = arg8;
+            D_800C7EA4[rec->unk_60].unk_0( rec, arg1, arg2 );
+            D_800D2F8C = ( D_800D2F8C + 1 ) % 40;
+            break;
+        }
+    }
+    if ( i < 40 ) {
+        return i;
+    }
+    return -1;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_800428A8);
+/*
+================
+func_800427B8
+
+Each frame: counts D_800D2DCC down (with D_800D2CE0 set, on odd VSyncs), runs the update
+handler of every used record of D_8012DEA8 and counts the frame in D_800D261C
+================
+*/
+void func_800427B8( void )
+{
+    unk8012DEA8_t *rec;
+    s32 i;
+
+    if ( D_800D2CE0 != 0 && D_800D2DCC != 0 && ( D_801322B8.unk_0 & 1 ) ) {
+        D_800D2DCC--;
+    }
+    for ( rec = D_8012DEA8, i = 0; i < 40; i++, rec++ ) {
+        if ( rec->unk_60 != 0 ) {
+            D_800C7EA4[rec->unk_60].unk_4( rec );
+        }
+    }
+    D_800D261C++;
+}
+
+/*
+================
+func_80042870
+
+How many records of D_8012DEA8 are of kind
+================
+*/
+s32 func_80042870( s32 kind )
+{
+    unk8012DEA8_t *rec;
+    s32 n;
+    s32 i;
+
+    rec = D_8012DEA8;
+    n = 0;
+    for ( i = 0; i < 40; i++, rec++ ) {
+        if ( rec->unk_60 == kind ) {
+            n++;
+        }
+    }
+    return n;
+}
+
+/*
+================
+func_800428A8
+
+Frees the records of D_8012DEA8 of kind
+================
+*/
+void func_800428A8( s32 kind )
+{
+    s32 i;
+
+    for ( i = 0; i < 40; i++ ) {
+        if ( D_8012DEA8[i].unk_60 == kind ) {
+            D_8012DEA8[i].unk_60 = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_800428E0);
 
