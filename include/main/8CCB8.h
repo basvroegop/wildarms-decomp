@@ -161,7 +161,7 @@ void func_800A287C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_800A28E0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_800A2968( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 s32  func_800A29F4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-s32  func_800A2C5C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+s32  func_800A2C5C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 id );   // id: not read (func_800846F4 passes the command's entry)
 void func_800A2D5C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 s32  func_800A2D98( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, u8 bits );
 s32  func_800A2ACC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3 );

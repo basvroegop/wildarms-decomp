@@ -7,7 +7,8 @@
 
 CVECTOR D_800D287C = { 0x20, 0x00, 0x40, 0x00 };
 
-u8 D_800D2AB8;                      /* .sbss: this unit reaches it through $gp */
+s32 D_800D2AB0;                     /* .sbss: this unit reaches them through $gp */
+u8 D_800D2AB8;
 
 /*
 ================
@@ -401,6 +402,121 @@ s32 func_80085C4C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/74684", func_80085EA8);
+#ifdef NON_MATCHING
+// NON_MATCHING: retail's frame is 0x40 bytes larger (0x68), unread, as in func_800846F4 and
+// func_800871B4; and retail keeps the -1 for D_800D2AB0 in $a2, not $v0. Otherwise exact
+/*
+================
+func_80085EA8
+
+The party member's answer to unit (target: the party slot unk_12E). Step 0: func_8006DCA0 for
+flag 0x100 (not for command 5), the sound of the unit's first frame list for commands 1 and 5
+(command 5 then waits at step 11); for command 3 D_800D2AB0 is 0x20 after func_8009D8B4 or
+func_8009E090 (by the target's kind, 2 with flag 0x880), else -1 and the effects func_800A2D5C,
+func_800A2D98 and, with flag 0x1, func_800707F4, func_800A2E04 and func_8007D2EC (then step 1, or
+func_8007D660 effect 0x1D with the side view on). Steps 1-5 run func_8007C624 twice; steps 10
+and 11 end the command (step 7 unless flag 0x8)
+================
+*/
+// R36: falls off the end, as retail (a handler: the s32 of its table's type)
+s32 func_80085EA8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    UnkUnit_80071C48    *target;
+    s32                 kind;
+
+    target = &ctx->unk_25E8->unk_1C[unit->unk_12E];
+    switch ( unit->unk_18D ) {
+    case 0:
+        unit->unk_18D = 10;
+        if ( ( unit->unk_100 & 0x100 ) && target->unk_128->unk_0 != 5 ) {
+            func_8006DCA0( ctx, unit->unk_1D0, 2, 4 );
+        }
+        if ( target->unk_128->unk_0 == 1 || target->unk_128->unk_0 == 5 ) {
+            if ( unit->unk_8->unk_2C[0][7] >= 0x3A && unit->unk_8->unk_2C[0][7] < 0x44 ) {
+                func_800641E0( unit->unk_8->unk_2C[0][7] );
+            }
+            if ( target->unk_128->unk_0 == 5 ) {
+                unit->unk_18D = 11;
+                break;
+            }
+        }
+        D_800D2AB0 = -1;
+        if ( target->unk_128->unk_0 == 3 ) {
+            kind = target->unk_0;
+            if ( unit->unk_100 & 0x880 ) {
+                kind = 2;
+            }
+            switch ( kind ) {
+            case 0:
+                func_8009D8B4( target->unk_128->unk_1 );
+                D_800D2AB0 = 0x20;
+                break;
+            case 1:
+                func_8009E090( target->unk_128->unk_1 );
+                D_800D2AB0 = 0x20;
+                break;
+            case 2:
+                break;
+            }
+        } else {
+            func_800A2D5C( ctx, unit );
+            if ( target->unk_F0 != 0 ) {
+                func_800A2D98( ctx, unit, target->unk_F0 );
+            }
+            if ( unit->unk_100 & 0x1 ) {
+                func_800707F4( ctx, &func_80071A8C( unit )->unk_2C );
+                func_800A2E04( ctx, unit );
+                func_8007D2EC( ctx, target, unit );
+                if ( D_80134268.unk_1 == 0 ) {
+                    unit->unk_18D = 1;
+                } else {
+                    // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
+                    func_8007D660( 0x1D, 0, 0, 0, 0, 0 );
+                }
+            }
+        }
+        break;
+    case 1:
+    case 3:
+        if ( func_8007D3AC( ctx ) ) {
+            D_800D2D78 = 1;
+            D_800D2E50 = 12;
+            func_800A2E04( ctx, unit );
+            unit->unk_18D++;
+        }
+        break;
+    case 2:
+    case 4:
+        unit->unk_18D++;
+        func_8007C624( ctx, target, unit );
+        break;
+    case 5:
+        if ( func_8007D3AC( ctx ) ) {
+            func_800A2E04( ctx, unit );
+            if ( D_80104C88.unk_0 == 0 ) {
+                // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
+                func_8007D660( 0x1D, 0, 0, 0, 0, 0 );
+            }
+            unit->unk_18D = 10;
+        }
+        break;
+    case 10:
+        if ( !( obj->unk_A38.unk_C & 0x1 ) ) {
+            break;
+        }
+        // fall through
+    case 11:
+        if ( unit->unk_100 & 0x8 ) {
+            unit->unk_18D = 0;
+            unit->unk_18E = 0;
+        } else {
+            unit->unk_18D = 0;
+            unit->unk_18E = 7;
+        }
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/74684", func_800861F4);
 
@@ -753,6 +869,80 @@ INCLUDE_ASM("asm/main/nonmatchings/74684", func_80086880);
 #endif
 
 INCLUDE_ASM("asm/main/nonmatchings/74684", func_800871B4);
+#ifdef NON_MATCHING
+// NON_MATCHING: two walls. With D_800D2DFA as an s16 of its own (not D_800D2DF4.unk_6) the
+// stores of the sound fall below the reload of unk_128 as in retail (see func_8008225C, 712B4);
+// then only the frame differs: retail's is 0x40 bytes larger (0x70), unread, as in
+// func_800846F4 (712B4)
+/*
+================
+func_800871B4
+
+Command 0xFE (an item): step 0 func_8007D660 effect 0x27, func_8006DCA0, the entry's sound and
+func_80071740 mode 0 (kind 2); step 1 waits for the hit frame (func_8008E14C) and starts
+func_800A2C08 or func_800A2BBC by the D_800173E4 entry; step 2 waits for D_800D3034 and the
+animation, then func_800817D4 and step 12. Other commands: the same effect at the target, kind 3,
+waiting for D_80104C88
+================
+*/
+// R36: falls off the end, as retail (a handler: the s32 of its table's type)
+s32 func_800871B4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    if ( unit->unk_128->unk_0 == 0xFE ) {
+        switch ( unit->unk_18D ) {
+        case 0:
+            unit->unk_18D++;
+            // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
+            func_8007D660( 0x27, 0, 0, unit->unk_128->unk_1, 0, 0, 0 );
+            func_8006DCA0( ctx, unit->unk_1D0, 3, 4 );
+            D_800D2DF4.unk_6 = (s8)func_8009EEB8( unit->unk_128->unk_1 )->unk_6[2];
+            func_80071740( (s32)ctx, 2, unit->unk_128->unk_1, 0 );
+            break;
+        case 1:
+            func_80071740( (s32)ctx, 2, unit->unk_128->unk_1, 1 );
+            if ( func_8008E14C( obj, unit ) ) {
+                unit->unk_18D++;
+                if ( D_800173E4[unit->unk_128->unk_1].unk_D ) {
+                    func_800A2C08( ctx, unit );
+                } else {
+                    func_800A2BBC( ctx, unit );
+                }
+            }
+            break;
+        case 2:
+            if ( D_800D3034 <= 0 && ( obj->unk_A38.unk_C & 0x1 ) ) {
+                D_800D3034 = 0;
+                func_80071740( (s32)ctx, 2, unit->unk_128->unk_1, 2 );
+                func_800817D4( ctx, unit );
+                unit->unk_18D = 0;
+                unit->unk_18E = 12;
+            } else {
+                func_80071740( (s32)ctx, 2, unit->unk_128->unk_1, 1 );
+            }
+            break;
+        }
+    } else {
+        switch ( unit->unk_18D ) {
+        case 0:
+            unit->unk_18D++;
+            // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
+            func_8007D660( 0x27, unit->unk_2, unit->unk_128->unk_6, unit->unk_128->unk_1, 0, 0, 0 );
+            D_800D2DF4.unk_6 = (s8)func_8009EEB8( unit->unk_128->unk_1 )->unk_6[2];
+            func_80071740( (s32)ctx, 3, unit->unk_128->unk_1, 0 );
+            break;
+        case 1:
+            if ( D_80104C88.unk_0 == 0 ) {
+                func_80071740( (s32)ctx, 3, unit->unk_128->unk_1, 2 );
+                unit->unk_18D = 0;
+                unit->unk_18E = 12;
+            } else {
+                func_80071740( (s32)ctx, 3, unit->unk_128->unk_1, 1 );
+            }
+            break;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/74684", func_80087484);
 

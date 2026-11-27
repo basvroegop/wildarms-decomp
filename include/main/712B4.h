@@ -15,12 +15,26 @@ typedef struct {
     u8  unk_8[4];                   /* each by D_800C9570[i] a record; not read */
 } UnkTexPos_80084DD4;
 
+extern UnkTexPos_80084DD4 D_800C9564;   // .data (still asm): the model of record 11 (func_80084A88);
+                                        // unk_8[0], [1] its two kind-6 files, [3] its animation
 extern s32  D_800C9570[3];          // .data (still asm)
+
+// the 0x2000-byte table of file pointers of one func_8006760C kind (55710's D_800D2764 and
+// D_800D2770 point at two of them); func_80084A88 copies one over the other
+typedef struct {
+    u_long  *unk_0[0x800];
+} UnkFileTable_80084A88;
+
+// read only by this unit's C so far (owners open)
+extern UnkEntry_8001C8D8 *D_800D2DC4;   // .sbss common: the entry list func_80071740 (5BA18) uses
+extern u8   D_800C9558[3][4];       // .data (still asm): the kind of func_8008225C's unit, by ctx's
+                                    // unit and unk_F9 - 1 (as D_800D2AA0: below 0 no func_80071864)
 extern s8   D_800D2878;             // .sdata; copied to D_80134268.unk_1, then -1
 
 // this unit's .sbss (tentative definitions in 712B4.c)
 extern s32  *D_800D2AA4;            // the frame row func_800829C4 waits on
 extern s32  D_800D2A9C;             // func_800641E0's id at its step 2
+extern s8   D_800D2AA0;             // the kind func_8008225C runs (D_800C9558)
 extern s32  D_800D2AA8;             // the frame func_80084DD4 last ran the command at
 
 //

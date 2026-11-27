@@ -2037,7 +2037,7 @@ nothing stored there: room for a second UnkEffectEntry_80087A74 that is never us
 (an unused-stack-area case, AGENTS.md Uitgestelde besluiten)
 ================
 */
-s32 func_800A2C5C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
+s32 func_800A2C5C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 id )
 {
     UnkEffectEntry_80087A74 entry;
     s32                     i;

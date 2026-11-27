@@ -21,9 +21,12 @@ typedef struct {
 
 extern UnkRay_80086620 D_800DCAC8[64];
 extern CVECTOR D_800D287C;              // .sdata (defined in 74684.c)
+extern s32  D_800D2AB0;             // .sbss (tentative definition in 74684.c): 0x20 after
+                                    // func_80085EA8 ran an item's effect, else -1
 extern u8   D_800D2AB8;             // .sbss (tentative definition in 74684.c); frames of func_80086880
 
 // read only by this unit's C so far (owners open)
+extern s32  D_800D2E50;             // .sbss common; func_80085EA8 sets it to 12 with D_800D2D78
 extern s32  D_8010E14C;             // counted by func_80086880 (next to 62670's D_8010E148)
 
 //

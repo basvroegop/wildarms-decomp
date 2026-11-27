@@ -223,6 +223,7 @@ extern UnkEntry_8001CC84 D_8001CC84[];      // by command id (5BA18, 6C9EC, 8CCB
 extern s16              D_8001D7CC[];       // func_800808A8 (6C9EC)
 extern s16              D_8001D7EA[5];      // 0, 10, ... 40, by a battle unit's unk_FA (5BA18,
                                             // 6C9EC)
+extern UnkEntry_8001C8D8 *D_8001D930[21]; // by D_800D2EB4, the place of a summon (func_80084A88)
 extern UnkEntry_8001DA30 D_8001DA30[];
 extern u_long *const    D_8001E508;         // the last word of the tables: a load buffer,
                                             // 0x801B0000 (func_80025130, 55710)

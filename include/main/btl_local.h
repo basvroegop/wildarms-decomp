@@ -446,7 +446,8 @@ typedef struct {
     s16 unk_56;                 /* screen y (- 120) */
     u8  unk_58[0x4];
     UnkTex_8006C95C unk_5C;     /* set up by func_8006C95C (712B4) */
-    u8  unk_88[0x30];
+    u_long  *unk_88;            /* a second kind-6 file of the model (func_80084A88) */
+    u8  unk_8C[0x2C];
     UnkPart_8007610C unk_B8[32];   /* the parts of its model (func_80075F38, func_8007610C) */
     UnkAnim_80075704 unk_A38;   /* its animation (func_80075704, func_80075D00) */
     u8  unk_A54;                /* flags: 0x1 tested by the effect handlers (74684); 0x8 set by
@@ -588,6 +589,10 @@ void func_8017C628( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, u8 arg2 );
 void func_8017C654( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
 void func_8017C65C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
 
+
+// the hits func_8008225C (712B4) runs on a target
+void func_8017C0B4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C170( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 
 // command callbacks (UnkActFn_8008E25C) that 7762C's handlers pass to its drivers, and that
 // 7D52C's D_800C9A64 lists
