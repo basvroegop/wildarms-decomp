@@ -44,14 +44,16 @@ segments:
     bss_size: 0x7C0A8
     align: 4
     subsegments:
-      # Game rodata, paired with the units (src/opening/<file offset>.c). Six units: 3B9C is the opening
-      # program's own; the other five are the same code as parts of WILDARMS.EXE (instructions equal,
-      # relocated addresses aside), four of them also in SCUS_946.08 (config/boot.yaml).
+      # Game rodata, paired with the units. Six units: 3B9C (src/opening/3B9C.c) is the opening
+      # program's own; the other five are source files of WILDARMS.EXE linked here as well (dir:
+      # ../main, so src/main/<unit>.c, built for this module), four of them also in SCUS_946.08: the
+      # same instructions, relocated addresses aside, and the same data. Their objects keep main's
+      # placeholder names in this module too (config/symbols.opening.txt).
       - [0x800, rodata] # unattributed lead block: a self-pointer word, then zeros (main's also starts with one)
       - [0xA04, .rodata, 3B9C]
-      - [0x2A44, .rodata, 659C] # jtbl of func_80146B28
-      - [0x2A6C, .rodata, 80C8] # "sim:\AF_E.CD" (func_80147930), as at the end of main's 11D28 .rodata
-      - [0x2A7C, .rodata, 9D4C] # "0123456789ABCDEF", "" and the jtbl of func_80149628
+      - { start: 0x2A44, type: .rodata, name: 51BE4, dir: ../main } # jtbl of func_80063590
+      - { start: 0x2A6C, type: .rodata, name: 123A8, dir: ../main } # "sim:\\AF_E.CD" (func_80023030)
+      - { start: 0x2A7C, type: .rodata, name: 53710, dir: ../main } # "0123456789ABCDEF", "", jtbl_80011A0C
       - [0x2B18, rodata] # unattributed const game tables (data-only object(s)); main has the same tables at 0x8001DC48
       # PsyQ library rodata, one subsegment per object, in link order (the same objects and sizes as in main).
       - [0x318C, rodata, psyq/libgpu/prim] # LIBGPU.LIB PRIM.OBJ
@@ -73,18 +75,15 @@ segments:
       - [0x3AF0, rodata, psyq/libpress/libpress] # LIBPRESS.LIB LIBPRESS.OBJ
       # Game code, one C file per translation unit.
       # 3B9C: the opening program (main = func_80143C8C). Its last four functions equal the last four of
-      # main's 10770 (func_800227EC-func_80022920), and its .data starts with the same table as 10770's.
+      # main's 10770 (func_800227EC-func_80022920), and its .data has the layout of 10770's first
+      # table (its pointers differ): per program for now (reports/units.md, section 9).
       - [0x3B9C, c, 3B9C]
-      # 659C = main's func_80062804-func_80064200 (the second half of main's unit 515FC).
-      - [0x659C, c, 659C]
-      # 80C8 = main's func_80022FC8-func_800236A0 (the end of main's unit 11D28).
-      - [0x80C8, c, 80C8]
-      # 8854 = main's func_80064958-func_80065010 (inside main's unit 53710).
-      - [0x8854, c, 8854]
-      # 91D0 = main's func_8002EF2C-func_8002F934 (the end of main's unit 13CAC, without func_8002FAA8).
-      - [0x91D0, c, 91D0]
-      # 9D4C = main's func_80064330-func_800647A0 (the start of main's unit 53710), linked after 8854 and 91D0.
-      - [0x9D4C, c, 9D4C]
+      # main's units, linked into this program as whole files (file offsets: this module's)
+      - { start: 0x659C, type: c, name: 51BE4, dir: ../main } # the sound driver
+      - { start: 0x80C8, type: c, name: 123A8, dir: ../main } # the file layer
+      - { start: 0x8854, type: c, name: 53D38, dir: ../main } # the LZSS expander
+      - { start: 0x91D0, type: c, name: 1E30C, dir: ../main } # the VRAM queue, animated tiles and colours
+      - { start: 0x9D4C, type: c, name: 53710, dir: ../main } # the printer, linked after 53D38 and 1E30C here
       # PsyQ runtime libraries, one subsegment per library object (see config/symbols.opening.txt).
       - [0xA374, asm, psyq/2mbyte] # 2MBYTE.OBJ
       - [0xA438, asm, psyq/libapi/c57] # LIBAPI.LIB C57.OBJ
@@ -309,17 +308,19 @@ segments:
       - [0x25E74, data, psyq/libpress] # LIBPRESS.LIB: LIBPRESS.OBJ, then VLC.OBJ's decoding tables
       # Game .sdata per unit ($gp base at its start); no library .sdata.
       - [0x36FB8, sdata, 3B9C]
-      - [0x3700C, sdata, 659C]
-      - [0x3701C, sdata, 80C8]
-      - [0x37048, sdata, 8854]
-      - [0x3704C, sdata, 91D0]
-      - [0x37050, sdata, 9D4C]
-      # .sbss/.bss: 3B9C's and 9D4C's file-local statics (game objects come first), then the PsyQ statics and
+      - { start: 0x3700C, type: .sdata, name: 51BE4, dir: ../main }
+      - { start: 0x3701C, type: .sdata, name: 123A8, dir: ../main }
+      - { start: 0x37048, type: .sdata, name: 53D38, dir: ../main }
+      - { start: 0x3704C, type: .sdata, name: 1E30C, dir: ../main }
+      - { start: 0x37050, type: .sdata, name: 53710, dir: ../main }
+      # .sbss/.bss: 3B9C's and 53710's file-local statics (game objects come first), then the PsyQ statics and
       # the linker-allocated commons of game and libraries (not attributed).
       - { type: sbss, vram: 0x80176858, name: 3B9C }
       - { type: sbss, vram: 0x80176868, name: rest_sbss } # PsyQ .sbss and .sbss commons
       - { type: bss, vram: 0x80176A40, name: 3B9C }
-      - { type: bss, vram: 0x801CC640, name: 9D4C }
+      - { type: bss, vram: 0x801CC640, name: 53710 }
       - { type: bss, vram: 0x801CC650, name: rest_bss } # PsyQ .bss and .bss commons
-  - [0x37058, bin, exe_padding]
+  # The file's zero fill: from the end of .sdata (0x80176854) to the end of the text section; the
+  # .sbss after it starts 8-aligned at 0x80176858 (the Makefile's split pins it so).
+  - [0x37054, bin, exe_padding]
   - [0x37800]

@@ -45,13 +45,15 @@ segments:
     bss_size: 0x135C0
     align: 4
     subsegments:
-      # Game rodata, paired with the units (src/boot/<file offset>.c). Five units: 8F70 is the boot
-      # program's own; the other four are the same code as parts of WILDARMS.EXE (instructions equal, relocated addresses aside) (see the unit
-      # comments below and config/symbols.boot.txt). Unit order follows the rodata, .sdata and code order.
+      # Game rodata, paired with the units. Five units: 8F70 (src/boot/8F70.c) is the boot program's
+      # own; the other four are source files of WILDARMS.EXE linked here as well (dir: ../main, so
+      # src/main/<unit>.c, built for this module): the same instructions, relocated addresses
+      # aside, and the same data. Their objects keep main's placeholder names in this module too
+      # (config/symbols.boot.txt). Unit order follows the rodata, .sdata and code order.
       - [0x800, .rodata, 8F70] # starts with the file-name tables main() uses
-      - [0x7EE0, .rodata, A0B8] # jtbl of func_8001BA64
-      - [0x7F08, .rodata, BBE4] # "sim:\AF_E.CD" (func_8001C86C), as at the end of main's 11D28 .rodata
-      - [0x7F18, .rodata, CCEC] # "0123456789ABCDEF", "" and the jtbl of func_8001D9E8
+      - { start: 0x7EE0, type: .rodata, name: 51BE4, dir: ../main } # jtbl of func_80063590
+      - { start: 0x7F08, type: .rodata, name: 123A8, dir: ../main } # "sim:\\AF_E.CD" (func_80023030)
+      - { start: 0x7F18, type: .rodata, name: 53710, dir: ../main } # "0123456789ABCDEF", "", jtbl_80011A0C
       - [0x7FB4, rodata] # unattributed const game tables (data-only object(s)); main has the same tables at 0x8001DC48
       # PsyQ library rodata, one subsegment per object, in link order (the same objects and sizes as in main).
       - [0x860C, rodata, psyq/libgpu/prim] # LIBGPU.LIB PRIM.OBJ
@@ -72,17 +74,14 @@ segments:
       - [0x8F30, rodata, psyq/libspu/s_sca] # LIBSPU.LIB S_SCA.OBJ
       # Game code, one C file per translation unit.
       # 8F70: the boot program (main = func_80019FB4). Its last four functions equal the last four of
-      # main's 10770 (func_800227EC-func_80022920), and its .data starts with the same table as 10770's:
-      # one source file, built in two versions.
+      # main's 10770 (func_800227EC-func_80022920), and its .data has the layout of 10770's first
+      # table (its pointers differ): per program for now (reports/units.md, section 9).
       - [0x8F70, c, 8F70]
-      # A0B8 = main's func_80062804-func_80064200 (the second half of main's unit 515FC).
-      - [0xA0B8, c, A0B8]
-      # BBE4 = main's func_80022FC8-func_800236A0 (the end of main's unit 11D28).
-      - [0xBBE4, c, BBE4]
-      # C370 = main's func_80064958-func_80065010 (inside main's unit 53710).
-      - [0xC370, c, C370]
-      # CCEC = main's func_80064330-func_800647A0 (the start of main's unit 53710), linked after C370 here.
-      - [0xCCEC, c, CCEC]
+      # main's units, linked into this program as whole files (file offsets: this module's)
+      - { start: 0xA0B8, type: c, name: 51BE4, dir: ../main } # the sound driver
+      - { start: 0xBBE4, type: c, name: 123A8, dir: ../main } # the file layer
+      - { start: 0xC370, type: c, name: 53D38, dir: ../main } # the LZSS expander
+      - { start: 0xCCEC, type: c, name: 53710, dir: ../main } # the printer, linked after 53D38 here
       # PsyQ runtime libraries, one subsegment per library object (see config/symbols.boot.txt).
       - [0xD314, asm, psyq/libapi/c81] # LIBAPI.LIB C81.OBJ
       - [0xD324, asm, psyq/libapi/c112] # LIBAPI.LIB C112.OBJ
@@ -289,14 +288,14 @@ segments:
       - [0x23390, data, psyq/libspu] # LIBSPU.LIB
       # Game .sdata per unit ($gp base at its start); no library .sdata.
       - [0x23B64, sdata, 8F70]
-      - [0x23BAC, sdata, A0B8]
-      - [0x23BBC, sdata, BBE4]
-      - [0x23BE8, sdata, C370]
-      - [0x23BEC, sdata, CCEC]
+      - { start: 0x23BAC, type: .sdata, name: 51BE4, dir: ../main }
+      - { start: 0x23BBC, type: .sdata, name: 123A8, dir: ../main }
+      - { start: 0x23BE8, type: .sdata, name: 53D38, dir: ../main }
+      - { start: 0x23BEC, type: .sdata, name: 53710, dir: ../main }
       # .sbss/.bss: the PsyQ statics and the linker-allocated commons of game and libraries (not attributed),
-      # and CCEC's file-local .bss (main's 53710 has its .bss in the same place of its unit).
+      # and 53710's own .bss (still asm, as in main).
       - { type: sbss, vram: 0x80034810, name: rest_sbss } # PsyQ .sbss and .sbss commons
-      - { type: bss, vram: 0x800349C8, name: CCEC }
+      - { type: bss, vram: 0x800349C8, name: 53710 }
       - { type: bss, vram: 0x800349D8, name: rest_bss } # PsyQ .bss and .bss commons
   - [0x23BF0, bin, exe_padding]
   - [0x24000]

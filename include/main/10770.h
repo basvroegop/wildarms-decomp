@@ -50,7 +50,7 @@ typedef struct {
 
 extern char             **D_800C7608[];     // .data: per character id, texts per entry
 extern unk800D2554_t    D_800D2554;         // .sdata: text spacing
-extern u8               *D_800D2540;        // .sdata: the 4 KB LZSS ring buffer (53710,
+extern u8               *D_800D2540;        // .sdata: the 4 KB LZSS ring buffer (53D38,
                                             // 13CAC, 33EE8)
 extern RECT             D_800D2548;         // .sdata: the texture window of func_800647A0's
                                             // draw mode (53710)

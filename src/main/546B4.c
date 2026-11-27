@@ -1,0 +1,233 @@
+// 546B4.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+
+#include "common.h"
+#include "main/main.h"
+
+#include <abs.h>
+#include <rand.h>
+
+// .sbss: the state of the effect of func_80065310 and func_80065B20
+s32 D_800D29E0;
+s32 D_800D29E4;
+s32 D_800D29E8;
+s32 D_800D29EC;
+s32 D_800D29F0;
+s32 D_800D29F4;
+s32 D_800D29F8;
+s32 D_800D29FC;
+s32 D_800D2A00;
+s32 D_800D2A04;
+s32 D_800D2A08;
+s32 D_800D2A0C;
+s32 D_800D2A10;
+s32 D_800D2A14;
+s32 D_800D2A18;
+RECT D_800D2A1C;
+
+// .sbss commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2)
+u8 D_800D2C94;
+s16 D_800D2FC0;
+
+/*
+================
+func_800652D4
+================
+*/
+void func_800652D4( void )
+{
+    D_800E10F8.unk_C = 0;
+    D_800E10F8.unk_8 = 0;
+    D_800E10F8.unk_4 = 0;
+    D_800E10F8.unk_2 = 0;
+    D_800E10F8.unk_1 = 0;
+    D_800E10F8.unk_0 = 0;
+    D_800D2C94 = 0;
+}
+
+/*
+================
+func_80065310
+
+Starts the effect in mode (mode 1 starts at 0x6A, 0x50) with a random phase and direction, and
+sets D_800D2C50 bit 0x4000000
+================
+*/
+void func_80065310( s32 mode )
+{
+    D_800D29F0 = 2;
+    D_800D29F4 = 0x80;
+    D_800D29E0 = mode;
+    D_800D29EC = 0;
+    D_800D29E8 = 0;
+    D_800D29E4 = 0;
+    D_800D2C50 |= 0x4000000;
+    D_800D29F8 = rand() & 0x7F;
+    D_800D29FC = ( rand() & 1 ) ? 1 : -1;
+    D_800D2A00 = 0x200;
+    D_800D2A08 = 0x400;
+    D_800D2A18 = 0x100;
+    D_800D2A04 = 0;
+    D_800D2A0C = 0;
+    D_800D2A10 = 0;
+    D_800D2A14 = 0;
+    if ( D_800D29E0 == 1 ) {
+        D_800D29E8 = 0x6A;
+        D_800D29EC = 0x50;
+    }
+}
+
+/*
+================
+func_800653D0
+================
+*/
+s32 func_800653D0( void )
+{
+    return D_800E10F8.unk_0;
+}
+
+INCLUDE_ASM("asm/main/nonmatchings/546B4", func_800653E0);
+
+/*
+================
+func_800654CC
+================
+*/
+void func_800654CC( void )
+{
+    D_800E10F8.unk_1 = 1;
+}
+
+INCLUDE_ASM("asm/main/nonmatchings/546B4", func_800654E0);
+
+#ifdef NON_MATCHING
+// NON_MATCHING: the s16 parameters give retail's sll/bgez tests and its untruncated store of
+// arg0. Left: retail keeps &D_800E10F8 in $s0 for unk_0, unk_4, unk_6 and unk_10 but stores
+// unk_2 by absolute address, and does not duplicate the unk_10 store into both arg1 arms; neither
+// direct member access nor a local pointer gives that mix. Wall: CSE of the struct address
+// (register/schedule class), open
+/*
+================
+func_800656DC
+
+Sets up D_800E10F8 for a start; a negative arg0 takes D_8012D108.unk_78's unk_1, a negative arg1 a
+random entry of its list
+================
+*/
+void func_800656DC( s16 arg0, s16 arg1, u8 arg2, s32 arg3, s32 arg4 )
+{
+    UnkStruct_800E10F8 *p;
+
+    p = &D_800E10F8;
+    p->unk_0 = ( arg4 << 1 ) | 1;
+    if ( arg0 < 0 ) {
+        arg0 = D_8012D108.unk_78->unk_1;
+    }
+    p->unk_2 = arg0;
+    if ( arg1 >= 0 ) {
+        p->unk_4 = arg1;
+    } else {
+        p->unk_4 = D_8012D108.unk_78->unk_2[rand() % p->unk_6];
+    }
+    p->unk_10 = arg2;
+    D_800D2CCC = arg3;
+}
+#else
+INCLUDE_ASM("asm/main/nonmatchings/546B4", func_800656DC);
+#endif
+
+#ifdef NON_MATCHING
+// NON_MATCHING: 2 words. Retail adds the record offset to the pointer (addu base, offset); every
+// spelling of the indexing tried (unk_2C[i], unk_2C + i, a local pointer, an int index) adds the
+// pointer to the offset. Register/schedule class, open
+/*
+================
+func_800657C8
+
+The value unk_19 of the current map record D_800D2FC0, or 0 while anything else runs: a battle,
+a menu, a message, an effect, a script or the start of D_800E10F8
+================
+*/
+s32 func_800657C8( void )
+{
+    unk801341E8_t *p;
+
+    if ( D_800D2C50 & 0x60000006 ) {
+        return 0;
+    }
+    if ( D_800D2C38 != 0 || D_800D2C7C != 0 || D_800D2638 != 0 || func_8004CF6C() >= 0
+         || D_8010DFB8.unk_D4 != 0 || D_800D2C94 == 0 || D_800D2EBE != 0
+         || ( D_800D25FA | D_800D25FC ) != 0 || D_800D2D3C != 0 || D_800D2620 != 0
+         || D_800E10F8.unk_0 != 0 || ( D_80133DD8.unk_408->unk_0.unk_0 & 0x80 ) ) {
+        return 0;
+    }
+    p = D_80133DD8.unk_410;
+    if ( p->unk_74.unk_0 != 0 || p->unk_7C.word != 0 || p->unk_E0 != 0 ) {
+        return 0;
+    }
+    if ( p->unk_14A != 0 && ( p->unk_14C == 2 || p->unk_14C == 6 ) ) {
+        return 0;
+    }
+    if ( p->unk_12 != 0 && p->unk_14E > 0 ) {
+        return 0;
+    }
+    return D_8012D108.unk_2C[D_800D2FC0].unk_19;
+}
+#else
+INCLUDE_ASM("asm/main/nonmatchings/546B4", func_800657C8);
+#endif
+
+#ifdef NON_MATCHING
+// NON_MATCHING: 16 words, register/schedule class. Retail reads and writes D_800E10F8.unk_8 by
+// absolute address, while GCC here keeps &D_800E10F8.unk_8 in a register for the read and the
+// write (and so gives dx, dy other registers); +=, a plain assignment and summing into the locals
+// first all keep it. Open
+/*
+================
+func_800659B0
+
+Steps D_800E10F8 each frame: counts the distance walked (D_80133DD8.unk_410's unk_4, unk_8) and,
+past 1000 weighted steps, starts a random one at 1 in 128
+================
+*/
+void func_800659B0( void )
+{
+    unk801341E8_t   *p;
+    s32             dx;
+    s32             dy;
+    s32             steps;
+
+    if ( D_800D2FB4 ) {
+        D_800E10F8.unk_1 = 1;
+    }
+    func_800654E0();
+    if ( D_800D2D3C != 0 ) {
+        D_800D2D3C--;
+    }
+    if ( func_800657C8() == 0 || ( D_800D2C4E & 0x22 ) ) {
+        return;
+    }
+    p = D_80133DD8.unk_410;
+    dx = abs( p->unk_4 );
+    dy = abs( p->unk_8 );
+    if ( ( dx | dy ) == 0 ) {
+        return;
+    }
+    D_800E10F8.unk_8 += dx;
+    D_800E10F8.unk_C += dy;
+    steps = ( D_800E10F8.unk_8 + D_800E10F8.unk_C ) / 16 * D_8012D108.unk_78->unk_0;
+    if ( p->unk_F6 != 0 ) {
+        steps *= 8;
+    }
+    if ( p->unk_F4 != 0 ) {
+        steps /= 4;
+    }
+    if ( steps >= 1000 && ( rand() & 0x7F ) == 0 ) {
+        func_800656DC( -1, -1, 0, 0, 1 );
+    }
+}
+#else
+INCLUDE_ASM("asm/main/nonmatchings/546B4", func_800659B0);
+#endif
+
+INCLUDE_ASM("asm/main/nonmatchings/546B4", func_80065B20);

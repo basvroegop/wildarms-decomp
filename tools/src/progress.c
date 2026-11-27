@@ -2,7 +2,9 @@
      matched under the rules: defined in C, bytes MATCH, and no [match] rule finding;
      bytes matched:           defined in C and bytes MATCH, whatever the rules say.
    ORIGINAL-ASM functions (the module's list: config/original_asm.<m>.txt, for main config/original_asm.txt)
-   are left out of both and of the totals. A C definition counts for a module only under src/<m>/.
+   are left out of both and of the totals. A C definition counts for a module when it is in the source file
+   of the module's object that defines the function: src/<m>/, or a unit of another module that this module
+   links as well (config/<m>.yaml, dir: ../main).
 
    usage: progress [-m module]... (default: main) */
 #include "common.h"
@@ -38,7 +40,6 @@ static void do_module(const char *mod, ruleset_t *rs, strvec_t *cnames, strvec_t
     tally_t *units = xcalloc(m.nfunc + 1, sizeof(tally_t));
     int nunits = 0;
     strvec_t pending = {0}, differ = {0}, orig = {0};
-    char *srcpre = xasprintf("src/%s/", mod);
 
     for (int i = 0; i < m.nfunc; i++) {
         func_t *f = &m.funcs[i];
@@ -64,8 +65,8 @@ static void do_module(const char *mod, ruleset_t *rs, strvec_t *cnames, strvec_t
         total.sz += size;
 
         int ci = -1;
-        for (int k = 0; k < cnames->n && ci < 0; k++)
-            if (!strcmp(cnames->v[k], f->name) && !strncmp(cfiles->v[k], srcpre, strlen(srcpre)))
+        for (int k = 0; k < cnames->n && ci < 0 && f->unit; k++)
+            if (!strcmp(cnames->v[k], f->name) && !strcmp(cfiles->v[k], f->unit))
                 ci = k;
         if (ci < 0)
             continue; /* INCLUDE_ASM or assembly: not matched */
@@ -113,7 +114,6 @@ static void do_module(const char *mod, ruleset_t *rs, strvec_t *cnames, strvec_t
         if (!module_func(&m, m.orig_asm.v[k]))
             printf("   %-28s (listed, but not a function of this module)\n", m.orig_asm.v[k]);
     free(units);
-    free(srcpre);
 }
 
 int main(int argc, char **argv)

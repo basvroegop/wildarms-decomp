@@ -120,9 +120,15 @@ static void read_symfile(module_t *m, map_t *funcstarts)
     free(t);
 }
 
-/* Retail address: the hex in a func_XXXXXXXX name, else the symbols file. */
+/* Retail address: the symbols file, else the hex in a func_XXXXXXXX name. The symbols file comes first:
+   a unit another module links as well keeps that module's names here (func_80062804 at 0x8001ACD8 in boot). */
 static int retail_addr(module_t *m, const char *name, uint32_t *out)
 {
+    void *v = map_get(&m->symfile, name);
+    if (v) {
+        *out = (uint32_t)((uintptr_t)v - 1);
+        return 1;
+    }
     if (strncmp(name, "func_", 5) == 0 && strlen(name) == 13) {
         int ok = 1;
         for (int i = 5; i < 13; i++)
@@ -131,11 +137,6 @@ static int retail_addr(module_t *m, const char *name, uint32_t *out)
             *out = strtoul(name + 5, NULL, 16);
             return 1;
         }
-    }
-    void *v = map_get(&m->symfile, name);
-    if (v) {
-        *out = (uint32_t)((uintptr_t)v - 1);
-        return 1;
     }
     return 0;
 }

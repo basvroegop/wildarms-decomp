@@ -45,8 +45,12 @@ its `prefix_topic.c` name.
 | `game_tables.h` | the const game tables 0x80011A90-0x8001E50C and their record types; the fonts in the zero table 0x8001F110-0x80020910 | open (unattributed rodata); shared-headers lane |
 | `btl_local.h` | the battle context, group, unit and command types, the context's state record and number records, `Btl_SetState`, the shared battle objects (`D_800D2DB8`, `D_800D2C3C`, ...), the battle overlay prototypes | the battle units together; shared-headers lane |
 | `10770.h` | the system globals, text spacing and colour | 10770 |
-| `11D28.h`, `12B34.h`, `1EEF4.h`, `515FC.h` (its sound records are in `game_state.h`), `53710.h`, `6491C.h`, `6824C.h`, `712B4.h`, `74684.h`, `7762C.h`, `8ACEC.h`, `8CCB8.h`, `966F8.h`, `9E058.h` | that unit's prototypes and data | the unit |
-| `13CAC.h` | its prototypes, `D_800D2D58`, the two records at `D_80120280` (their type is in `game_state.h`), the draw areas `D_80120268`, the records at `D_8012D288`, the animated tiles (`D_80104648`) | 13CAC |
+| `11D28.h`, `12B34.h`, `1EE88.h`, `1EEF4.h`, `515FC.h`, `546B4.h`, `6491C.h`, `6824C.h`, `712B4.h`, `74684.h`, `7762C.h`, `8ACEC.h`, `8CCB8.h`, `966F8.h`, `9E058.h` | that unit's prototypes and data | the unit |
+| `123A8.h` | the file layer: the PCsim name tables, the CD positions and file-id lists | 123A8 |
+| `51BE4.h` | the sound driver: the XA track and music track records, the VAB and voice tables (its sound records are in `game_state.h`) | 51BE4 |
+| `53710.h`, `53D38.h` | the printer's number buffer and texture page; the LZSS stream | the unit |
+| `1E30C.h` | the VRAM transfer queue, the animated tiles (`D_80104648`) and the colour tables (`D_8012FA58`) | 1E30C |
+| `13CAC.h` | its prototypes, the two records at `D_80120280` (their type is in `game_state.h`), the draw areas `D_80120268`, the records at `D_8012D288` | 13CAC |
 | `281D4.h` | the actor records and `func_8003ADE8` (the actor definitions and areas the map points at are in `game_state.h`) | 281D4 |
 | `2D704.h` | its prototypes | 2D704 |
 | `33EE8.h` | the character, entry and list helpers | 33EE8 |
@@ -62,6 +66,14 @@ its `prefix_topic.c` name.
 | `827E4.h` | its windows: panels, rect lists, handler tables, the party order lists | 827E4 |
 | `858BC.h`, `8B14C.h` | the battle action helpers and handlers, `8B14C`'s data | the unit |
 | `97C70.h` | the sell and ARM upgrade menus: rects, sbss, bss, strings | 97C70 |
+
+## Units other programs link as well
+
+`123A8`, `1E30C`, `51BE4`, `53D38` and `53710` are also linked into SCUS_946.08 and OPENING.EXE
+(`reports/units.md`, section 9). Their source and their headers are the same in every program: the
+headers here are those programs' declarations of these files too, and the objects they reach keep
+main's names there (`config/symbols.boot.txt`, `symbols.opening.txt`). A change to such a header or
+file has to keep all three byte gates green.
 
 A lane that owns a unit edits that unit's header. Changes to a subsystem header (a shared type, a
 shared object, a fold) go through the shared-headers lane or the orchestrator, so that two lanes

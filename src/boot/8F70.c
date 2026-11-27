@@ -1,15 +1,17 @@
 // 8F70.c -- the boot program: main and its file-name tables; placeholder unit name (R7)
 // Its last four functions are main's func_800227EC-func_80022920 (unit 10770): the same
 // instructions, relocated addresses aside.
+// The small functions at its start stand in for main's functions; those that the units it shares
+// with main call carry main's names (reports/units.md, section 9).
 
 #include "common.h"
 
-INCLUDE_ASM("asm/boot/nonmatchings/8F70", func_80019B90);
+INCLUDE_ASM("asm/boot/nonmatchings/8F70", func_8004CF6C);
 
-void func_80019B98(void) {
+void func_800248B8(void) {
 }
 
-void func_80019BA0(void) {
+void func_800248CC(void) {
 }
 
 void func_80019BA8(void) {
@@ -18,7 +20,7 @@ void func_80019BA8(void) {
 void func_80019BB0(void) {
 }
 
-INCLUDE_ASM("asm/boot/nonmatchings/8F70", func_80019BB8);
+INCLUDE_ASM("asm/boot/nonmatchings/8F70", func_80025208);
 
 INCLUDE_ASM("asm/boot/nonmatchings/8F70", func_80019BC0);
 

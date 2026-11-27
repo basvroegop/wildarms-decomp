@@ -1,15 +1,17 @@
 // 3B9C.c -- the opening program: main and the movie player around it; placeholder unit name (R7)
 // Its last four functions are main's func_800227EC-func_80022920 (unit 10770): the same
 // instructions, relocated addresses aside.
+// The small functions at its start stand in for main's functions; those that the units it shares
+// with main call carry main's names (reports/units.md, section 9).
 
 #include "common.h"
 
-INCLUDE_ASM("asm/opening/nonmatchings/3B9C", func_8014339C);
+INCLUDE_ASM("asm/opening/nonmatchings/3B9C", func_8004CF6C);
 
-void func_801433A4(void) {
+void func_800248B8(void) {
 }
 
-void func_801433AC(void) {
+void func_800248CC(void) {
 }
 
 void func_801433B4(void) {
@@ -18,12 +20,12 @@ void func_801433B4(void) {
 void func_801433BC(void) {
 }
 
-INCLUDE_ASM("asm/opening/nonmatchings/3B9C", func_801433C4);
+INCLUDE_ASM("asm/opening/nonmatchings/3B9C", func_80025208);
 
-void func_801433CC(void) {
+void func_80026980(void) {
 }
 
-INCLUDE_ASM("asm/opening/nonmatchings/3B9C", func_801433D4);
+INCLUDE_ASM("asm/opening/nonmatchings/3B9C", func_800542C0);
 
 INCLUDE_ASM("asm/opening/nonmatchings/3B9C", func_801433DC);
 

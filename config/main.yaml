@@ -45,9 +45,9 @@ segments:
       # strings and const data are INCLUDE_RODATA, jump tables migrate into their functions.
       - [0x800, rodata] # unattributed lead tables (self-pointer words; written at runtime)
       - [0x878, .rodata, 10770]
-      - [0x8C4, .rodata, 11D28]
-      # 11D28's .rodata ends on "sim:\\AF_E.CD" (0xD bytes); retail starts the next object's
-      # .rodata 4-aligned, which the SUBALIGN(2) link cannot reproduce for a C object.
+      # 11D28 has no .rodata; 123A8's ends on "sim:\\AF_E.CD" (0xD bytes), and the 3 bytes before
+      # 13CAC's are linker fill.
+      - [0x8C4, .rodata, 123A8]
       - [0x8D4, .rodata, 13CAC]
       - [0x950, .rodata, 1EEF4]
       - [0x98C, .rodata, 281D4]
@@ -57,7 +57,7 @@ segments:
       - [0xB54, .rodata, 472B0]
       - [0xB98, .rodata, 48D0C]
       - [0xCB8, .rodata, 4F968]
-      - [0xDAC, .rodata, 515FC]
+      - [0xDAC, .rodata, 51BE4]
       - [0xDD4, .rodata, 53710]
       - [0xE70, rodata] # unattributed const game tables (data-only object(s))
       - [0xD8EC, .rodata, 55710]
@@ -102,8 +102,14 @@ segments:
       # Game code, one C file per translation unit (boundaries and evidence: reports/units.md).
       - [0x10770, c, 10770]
       - [0x11D28, c, 11D28]
+      - [0x123A8, c, 123A8]
       - [0x12B34, c, 12B34]
       - [0x13CAC, c, 13CAC]
+      - [0x1E30C, c, 1E30C]
+      # 1EE88: func_8002FAA8 alone, outside the file boot and opening hold as 1E30C; it may be
+      # 1EEF4's first function (it reaches D_800D2D38 through $gp and writes the lead block, as
+      # func_8002FB14 and func_8002FD50 do)
+      - [0x1EE88, c, 1EE88]
       - [0x1EEF4, c, 1EEF4]
       - [0x281D4, c, 281D4]
       - [0x2D704, c, 2D704]
@@ -114,7 +120,10 @@ segments:
       - [0x4F968, c, 4F968]
       # 515FC starts at func_8006210C (0x8006210C): its handler table D_800C8B14 lists it
       - [0x514EC, c, 515FC]
+      - [0x51BE4, c, 51BE4]
       - [0x53710, c, 53710]
+      - [0x53D38, c, 53D38]
+      - [0x546B4, c, 546B4]
       - [0x55710, c, 55710]
       - [0x5BA18, c, 5BA18]
       - [0x62670, c, 62670]
@@ -422,9 +431,11 @@ segments:
       - [0xC114C, data, psyq/libspu] # LIBSPU.LIB
       # Game .sdata per unit ($gp base at its start).
       - [0xC1920, sdata, 10770]
-      - [0xC1960, .sdata, 11D28]
-      # 11D28's .sdata ends on "sim:" (0x29 bytes): the 3 bytes up to 13CAC's are linker fill.
+      # 11D28 has no .sdata; 123A8's ends on "sim:" (0x29 bytes): the 3 bytes up to 13CAC's are
+      # linker fill.
+      - [0xC1960, .sdata, 123A8]
       - [0xC198C, .sdata, 13CAC]
+      - [0xC19C8, .sdata, 1E30C]
       - [0xC19CC, .sdata, 1EEF4]
       # 1EEF4's .sdata ends on a short (0x12 bytes); retail starts 281D4's .sdata 4-aligned, which
       # the SUBALIGN(2) link cannot reproduce for a C object: the 2 bytes are linker fill.
@@ -438,10 +449,11 @@ segments:
       # 48D0C's .sdata ends on "%7ld" (0x75 bytes); retail starts the next object's .sdata 4-aligned,
       # which the SUBALIGN(2) link cannot reproduce for a C object: the 3 bytes are linker fill.
       - [0xC1AD4, .sdata, 4F968]
-      - [0xC1B08, .sdata, 515FC]
-      # 515FC's .sdata ends on a short (0xE bytes); retail starts 53710's .sdata 4-aligned, which the
-      # SUBALIGN(2) link cannot reproduce for a C object: the 2 bytes are linker fill.
+      # 515FC's .sdata is empty; 51BE4's ends on a short (0xE bytes), and the 2 bytes before
+      # 53710's are linker fill.
+      - [0xC1B08, .sdata, 51BE4]
       - [0xC1B18, .sdata, 53710]
+      - [0xC1B1C, .sdata, 53D38]
       - [0xC1B20, .sdata, 55710]
       # 55710's .sdata ends on "BGD00" (0x112 bytes); retail starts 5BA18's .sdata 4-aligned, which
       # the SUBALIGN(2) link cannot reproduce for a C object: the 2 bytes are linker fill.
@@ -469,7 +481,7 @@ segments:
       - { type: sbss, vram: 0x800D29C8, name: 13CAC }
       - { type: sbss, vram: 0x800D29D8, name: 41554 }
       - { type: sbss, vram: 0x800D29E0, name: 48D0C }
-      - { type: sbss, vram: 0x800D29E4, name: 53710 }
+      - { type: sbss, vram: 0x800D29E4, name: 546B4 }
       - { type: sbss, vram: 0x800D2A28, name: 55710 }
       - { type: sbss, vram: 0x800D2A50, name: 5BA18 }
       - { type: sbss, vram: 0x800D2A58, name: 62670 }
@@ -490,6 +502,7 @@ segments:
       - { type: bss, vram: 0x800DC548, name: 472B0 }
       - { type: bss, vram: 0x800DC8D8, name: 48D0C }
       - { type: bss, vram: 0x800DC9F8, name: 53710 }
+      - { type: bss, vram: 0x800DCA08, name: 546B4 }
       - { type: bss, vram: 0x800DCA28, name: 55710 }
       - { type: bss, vram: 0x800DCA88, name: 62670 }
       - { type: bss, vram: 0x800DCA98, name: 6C9EC }

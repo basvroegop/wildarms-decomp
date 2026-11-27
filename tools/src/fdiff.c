@@ -2,7 +2,8 @@
 
    usage: fdiff [-m module]... [-v] [-a | function...]
    A named function is checked in every given module that has it. Without functions, checks every function
-   defined in C under src/<module>/, per module. Exit status 1 if any differs. */
+   defined in C in a source file the module links (src/<module>/, or a unit of another module it links as
+   well), per module. Exit status 1 if any differs. */
 #include "common.h"
 
 #include <stdlib.h>
@@ -93,13 +94,12 @@ int main(int argc, char **argv)
         read_all_orig_asm(&orig);
         rules_run(&rs, &orig);
         rules_c_functions(&rs, &all, &files);
-        for (int k = 0; k < mods.n; k++) {
-            char *pre = xasprintf("src/%s/", mods.v[k]);
-            for (int j = 0; j < all.n; j++)
-                if (!strncmp(files.v[j], pre, strlen(pre)))
+        for (int k = 0; k < mods.n; k++)
+            for (int j = 0; j < all.n; j++) {
+                func_t *f = module_func(&m[k], all.v[j]);
+                if (f && f->unit && !strcmp(files.v[j], f->unit))
                     sv_push(&names[k], all.v[j]);
-            free(pre);
-        }
+            }
     }
     int printed = 0;
     for (int k = 0; k < mods.n; k++) {

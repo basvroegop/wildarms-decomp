@@ -179,7 +179,7 @@ typedef struct {
 } UnkStruct_8012CC18;
 
 // the empty panel list passed by the windows without panels (used by 48D0C, 4F968, 515FC,
-// 53710): a zero-length list at the address of the .sbss variable D_800D29E0 (53710.h)
+// 546B4): a zero-length list at the address of the .sbss variable D_800D29E0 (546B4.h)
 extern unkPanel_t   D_800D29E0_panels[];
 
 // the window list of func_80056510 (41554 owns the count, it reaches it through $gp), in the

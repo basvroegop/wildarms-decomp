@@ -1182,8 +1182,8 @@ D_800D2AF0 = 0x800D2AF0; // size:0x4 allow_duplicated:True
 // address of the handler table D_800CA458)
 D_800CA458_rects = 0x800CA458; // size:0x0 allow_duplicated:True
 D_800CA458 = 0x800CA458; // size:0x18 allow_duplicated:True
-// .sbss: the empty panel list of the windows without panels (48D0C, 4F968, 515FC, 53710; a
-// zero-length list at the address of the .sbss variable D_800D29E0, which 53710 reaches through
+// .sbss: the empty panel list of the windows without panels (48D0C, 4F968, 515FC, 546B4; a
+// zero-length list at the address of the .sbss variable D_800D29E0, which 546B4 reaches through
 // $gp)
 D_800D29E0_panels = 0x800D29E0; // size:0x0 allow_duplicated:True
 D_800D29E0 = 0x800D29E0; // size:0x4 allow_duplicated:True

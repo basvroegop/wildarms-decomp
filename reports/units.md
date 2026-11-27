@@ -1,7 +1,8 @@
 # Translation units of the game code (WILDARMS.EXE)
 
-The game text (0x80021390-0x800B0654, 1648 functions) is split into **34 units**, one C file each
-(`src/main/<file offset>.c`; the names are placeholders, R7). Each unit's rodata is a paired `.rodata`
+The game text (0x80021390-0x800B0654, 1648 functions) is split into **40 units**, one C file each
+(`src/main/<file offset>.c`; the names are placeholders, R7). Five of them are also linked into
+SCUS_946.08 and OPENING.EXE (section 9). Each unit's rodata is a paired `.rodata`
 subsegment; its .data, .sdata, .sbss and .bss are named subsegments where they could be attributed.
 The byte gate is green after `rm -rf build asm && make split && make check`.
 
@@ -67,9 +68,12 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | unit | text | rodata | .data | .sdata | .sbss | .bss | funcs | start-boundary evidence | confidence |
 |---|---|---|---|---|---|---|---|---|---|
 | `10770.c` | 80021390-80022948 | 80011498-800114E4 | 800C75AC-800C7654 | 800D2540-800D2580 | - | - | 19 | module start (first game function after the rodata/text split) | high |
-| `11D28.c` | 80022948-80023754 | 800114E4-800114F4 | - | 800D2580-800D25AC | - | - | 20 | rodata 800114E4 J→S; $gp/abs conflict on D_800D2C50, D_800D300C, D_800D3024, D_800D3064; start feasible 800227EC..8002298C (7 positions), chosen by hand | existence high, position medium |
+| `11D28.c` | 80022948-80022FC8 | - | - | - | - | - | 7 | $gp/abs conflict on D_800D2C50, D_800D300C, D_800D3024, D_800D3064; start feasible 800227EC..8002298C (7 positions), chosen by hand; end: section 9 | existence high, position medium |
+| `123A8.c` | 80022FC8-80023754 | 800114E4-800114F4 | - | 800D2580-800D25AC | - | - | 13 | boot and opening hold func_80022FC8-func_800236A0 as one file (section 9); rodata 800114E4 J→S | existence high, position high |
 | `12B34.c` | 80023754-800248CC | - | - | - | - | - | 14 | $gp/abs conflict on D_800D2EB8, D_800D2EEC; start feasible 80023314..80023754 (8 positions) | existence medium, position medium |
-| `13CAC.c` | 800248CC-8002FB14 | 800114F4-80011570 | 800C7654-800C7724 | 800D25AC-800D25EC | 800D29C8-800D29D8 | - | 84 | $gp/abs conflict on D_800D2C98, D_800D3038; start feasible 800248B8..80025208 (8 positions) | existence medium, position medium |
+| `13CAC.c` | 800248CC-8002EF2C | 800114F4-80011570 | 800C7654-800C7724 | 800D25AC-800D25E8 | 800D29C8-800D29D8 | - | 66 | $gp/abs conflict on D_800D2C98, D_800D3038; start feasible 800248B8..80025208 (8 positions); end: section 9 | existence medium, position medium |
+| `1E30C.c` | 8002EF2C-8002FAA8 | - | - | 800D25E8-800D25EC | - | - | 17 | opening holds func_8002EF2C-func_8002F934 as one file (section 9) | existence high, position high |
+| `1EE88.c` | 8002FAA8-8002FB14 | - | - | - | - | - | 1 | outside `1E30C`'s file (section 9); may be `1EEF4`'s first function | existence high, position low |
 | `1EEF4.c` | 8002FB14-80038DF4 | 80011570-800115AC | 800C7724-800C772C | 800D25EC-800D2600 | - | - | 80 | rodata 80011570 J→D; $gp/abs conflict on D_800D2D8C, D_800D2E88; start feasible 8002DAC4..80030A14 (40 positions) | existence high, position low |
 | `281D4.c` | 80038DF4-8003E324 | 800115AC-800115C0 | 800C772C-800C7DE4 | 800D2600-800D261C | - | - | 46 | rodata 800115AC jtbl residue 0→4; $gp/abs conflict on D_800D25EC, D_800D2602, D_800D2604, D_800D2614 +1; start feasible 80038D70..80038DF4 (2 positions) | existence high, position high |
 | `2D704.c` | 8003E324-80044B08 | 800115C0-800115FC | 800C7DE4-800C7F6C | 800D261C-800D2620 | - | - | 44 | rodata 800115C0 jtbl residue 4→0; $gp/abs conflict on D_800D2D1C; start feasible 8003E2AC..8003E754 (6 positions) | existence high, position medium |
@@ -78,8 +82,11 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | `472B0.c` | 80057ED0-8005992C | 80011774-800117B8 | 800C87F0-800C8928 | - | - | 800DC548-800DC8D8 | 13 | $gp/abs conflict on D_800D2660, D_800D2F60; start feasible 80056BE0..80058A98 (34 positions) | existence medium, position low |
 | `48D0C.c` | 8005992C-80060588 | 800117B8-800118D8 | 800C8928-800C8AE8 | 800D267C-800D26F4 | 800D29E0-800D29E4 | 800DC8D8-800DC9F8 | 54 | rodata 800117B8 jtbl residue 4→0; start feasible 8005992C..8005B0E0 (11 positions) | existence high, position medium |
 | `4F968.c` | 80060588-8006210C | 800118D8-800119CC | 800C8AE8-800C8B14 | 800D26F4-800D2728 | - | - | 7 | rodata 800118D8 J→S; start feasible 800602F8..8006062C (5 positions) | existence high, position medium |
-| `515FC.c` | 8006210C-80064330 | 800119CC-800119F4 | 800C8B14-800C8B2C | 800D2728-800D2738 | - | - | 37 | rodata 800119CC jtbl residue 0→4; start moved to func_8006210C (2026-11-26, section 8): its .data handler table D_800C8B14 lists func_8006210C and func_800621F4 | existence high, position high |
-| `53710.c` | 80064330-80066330 | 800119F4-80011A90 | - | 800D2738-800D2740 | 800D29E4-800D2A28 | 800DC9F8-800DCA28 | 20 | rodata 800119F4 J→S; start feasible 800637F4..8006440C (14 positions), chosen by hand | existence high, position medium |
+| `515FC.c` | 8006210C-80062804 | - | 800C8B14-800C8B2C | - | - | - | 5 | rodata 800119CC jtbl residue 0→4 (now `51BE4`'s); start moved to func_8006210C (2026-11-26, section 8): its .data handler table D_800C8B14 lists func_8006210C and func_800621F4 | existence high, position high |
+| `51BE4.c` | 80062804-80064330 | 800119CC-800119F4 | - | 800D2728-800D2738 | - | - | 32 | boot and opening hold func_80062804-func_80064200 as one file (section 9) | existence high, position high |
+| `53710.c` | 80064330-80064958 | 800119F4-80011A90 | - | 800D2738-800D273C | - | 800DC9F8-800DCA08 | 5 | rodata 800119F4 J→S; start feasible 800637F4..8006440C (14 positions), chosen by hand; boot and opening hold func_80064330-func_800647A0 as one file (section 9) | existence high, position high |
+| `53D38.c` | 80064958-800652D4 | - | - | 800D273C-800D2740 | - | - | 5 | boot and opening hold func_80064958-func_80065010 as one file, linked before `53710`'s (section 9) | existence high, position high |
+| `546B4.c` | 800652D4-80066330 | - | - | - | 800D29E4-800D2A28 | 800DCA08-800DCA28 | 10 | the end of `53D38`'s file (section 9) | existence high, position high |
 | `55710.c` | 80066330-8006C638 | 8001E50C-8001E6C0 | 800C8B2C-800C8E04 | 800D2740-800D2854 | 800D2A28-800D2A50 | 800DCA28-800DCA88 | 65 | rodata 80011A90 J→D (end of `53710` J-phase, start of the table block); $gp/abs conflict on D_800D301C; start feasible 80066330..8006760C (15 positions) | existence high, position medium |
 | `5BA18.c` | 8006C638-80073290 | 8001E6C0-8001E7D4 | 800C8E04-800C8FC4 | 800D2854-800D2868 | 800D2A50-800D2A58 | - | 135 | rodata 8001E6C0 J→D; $gp/abs conflict on D_800D2DB8; start feasible 8006C04C..8006C638 (12 positions) | existence high, position medium |
 | `62670.c` | 80073290-8007553C | 8001E7D4-8001E858 | 800C8FC4-800C8FD0 | - | 800D2A58-800D2A80 | 800DCA88-800DCA98 | 21 | rodata 8001E7D4 J→D; $gp/abs conflict on D_800D2EDA; start feasible 8007240C..80073290 (21 positions) | existence high, position low |
@@ -101,7 +108,8 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | `9E058.c` | 800AEC78-800AF89C | - | 800CAD14-800CADF0 | 800D29B4-800D29BC | 800D2B80-800D2B88 | 800DD5D0-800DD600 | 6 | $gp/abs conflict on D_800D29B4, D_800D29B6, D_800D29B8, D_800D29BA; start feasible 800AE788..800AEFD8 (7 positions) | existence medium, position medium |
 | `9EC7C.c` | 800AF89C-800B0654 | 8001F0FC-8001F110 | - | 800D29BC-800D29C0 | 800D2B88-800D2B98 | - | 12 | $gp/abs conflict on D_800D29B4, D_800D29B6, D_800D29B8, D_800D29BA; start feasible 800AF0CC..800AF89C (4 positions) | existence medium, position medium |
 
-Totals: 1648 functions (1628 `INCLUDE_ASM`, 2 C functions in `13CAC.c`, 18 empty `void f(void) {}` stubs).
+Totals: 1648 functions. (At the first split: 1628 `INCLUDE_ASM`, 2 C functions in `13CAC.c`, 18 empty
+`void f(void) {}` stubs; `reports/progress.txt` has the current state.)
 
 ## 4. Regions not attributed to a unit
 
@@ -116,7 +124,7 @@ Totals: 1648 functions (1628 `INCLUDE_ASM`, 2 C functions in `13CAC.c`, 18 empty
 ## 5. Units that probably contain more units
 
 No evidence splits these further, so each is reported as one unit: `33EE8.c` (216 functions),
-`8CCB8.c` (142), `5BA18.c` (135), `7762C.c` (106), `13CAC.c` (84), `1EEF4.c` (80), `6824C.c` (80),
+`8CCB8.c` (142), `5BA18.c` (135), `7762C.c` (106), `1EEF4.c` (80), `6824C.c` (80),
 `41554.c` (79), `6C9EC.c` (73). A unit without strings, const data, jump tables or a `$gp` conflict
 is invisible to these methods. Signals that could split them later: a function that becomes C and whose
 declarations then prove a `$gp`/absolute split, static-function call clusters, and the self-address
@@ -124,8 +132,8 @@ word hypothesis for data.
 
 ## 6. Config and source layout
 
-- `config/main.yaml`: 34 `c` subsegments; 32 paired `.rodata` subsegments (units `12B34` and `9E058` have
-  no rodata) plus the three unattributed `rodata` blocks; per-unit `data`, `sdata`, `sbss` and `bss`
+- `config/main.yaml`: 40 `c` subsegments (34 at the first split, six more in section 9); paired `.rodata`
+  subsegments for the units with rodata plus the three unattributed `rodata` blocks; per-unit `data`, `sdata`, `sbss` and `bss`
   subsegments named after the unit, plus `rest_sbss`/`rest_bss`; `section_order` gained `.sbss`.
 - **`migrate_rodata_to_functions: True`**, with `force_not_migration` on every non-jump-table rodata symbol
   of the units (47, `config/symbols.main.txt`). Jump tables (all 83) migrate into their function's `.s`, so
@@ -179,6 +187,76 @@ boundaries stay where they are and are only noted.
   `281D4` reaches `D_800D25EC` absolutely. `D_800D2618` (absolute users only) lies between `281D4`'s
   `D_800D2614` and `2D704`'s `D_800D261C`, so it is `281D4`'s too. Split as an asm `sdata` subsegment
   (`1EEF4` 800D25EC-800D2600, `281D4` 800D2600-800D261C); the text boundary is unchanged.
-- **Weak, not moved:** inside `515FC` at 0x80062804 (the window code 0x8006210C-0x80062804 and the sound
-  driver from `func_80062804` may be two modules: no rodata break, no `$gp` conflict); `6491C | 6824C` (the pool functions `func_800789BC`-`func_80078DB0` just before
-  `6824C` use the same pools).
+- **Weak, not moved:** `6491C | 6824C` (the pool functions `func_800789BC`-`func_80078DB0` just before
+  `6824C` use the same pools). The weak boundary inside `515FC` at 0x80062804 was moved in section 9, on
+  the evidence of boot and opening.
+
+## 9. Units shared with SCUS_946.08 and OPENING.EXE (structural lane, 2026-11-27)
+
+**Evidence.** The full disassemblies of the three programs were compared function by function, with
+relocated operands masked (`%hi`/`%lo`/`%gp_rel` symbols and `jal` targets replaced, branch targets made
+relative). Every function of five ranges of main has an equal function in boot and/or opening, in the same
+order, with nothing between them; the ranges start and end at the same functions in every program. Their
+rodata (strings, jump tables), .sdata and .bss are word for word the same, pointers aside. Each range is one
+source file, linked into each program that has it:
+
+| file | functions | main | SCUS_946.08 | OPENING.EXE | its data |
+|---|---|---|---|---|---|
+| `123A8.c` | func_80022FC8-func_800236A0 (13), the file layer | after `11D28` | at file 0xBBE4 | at file 0x80C8 | "sim:\AF_E.CD"; .sdata 0x29 bytes |
+| `1E30C.c` | func_8002EF2C-func_8002F934 (17), the VRAM queue, animated tiles and colours | after `13CAC` | - | at 0x91D0 | .sdata `D_800D25E8` |
+| `51BE4.c` | func_80062804-func_80064200 (32), the sound driver | after `515FC` | at 0xA0B8 | at 0x659C | a jump table; .sdata 0xE bytes |
+| `53D38.c` | func_80064958-func_80065010 (5), the LZSS expander | after `53710` | at 0xC370 | at 0x8854 | .sdata `D_800D273C` |
+| `53710.c` | func_80064330-func_800647A0 (5), the number and text printer | before `53D38` | at 0xCCEC, after `53D38` | at 0x9D4C, after `53D38` and `1E30C` | strings, a jump table, .sdata `D_800D2738`, .bss 0x10 bytes |
+
+**Boundaries this moved in main** (all text cuts; every data symbol was checked for its users and
+whether they reach it through `$gp`; no symbol is reached through `$gp` from both sides of a cut):
+- `11D28 | 123A8` at func_80022FC8. `11D28` keeps func_80022948-func_80022EE0 and has no rodata or .sdata
+  left; the string, the .sdata and the file-id commons are `123A8`'s.
+- `13CAC | 1E30C` at func_8002EF2C; `1E30C | 1EE88` at func_8002FAA8, since opening's file ends with
+  func_8002F934. `1E30C` takes `13CAC`'s last .sdata word and the commons `D_800D2D58`, `D_800D2E58`.
+  **Open:** where func_8002FAA8 belongs. It is its own unit for now; it reaches `D_800D2D38` through `$gp`
+  and writes the lead block, as `1EEF4`'s func_8002FB14 and func_8002FD50 do, so it may be `1EEF4`'s first
+  function (whose start has low confidence, section 3).
+- `515FC | 51BE4` at func_80062804: the weak boundary of section 8. `515FC` keeps the Tools window and its
+  .data; the jump table, all of the .sdata and the volume commons are `51BE4`'s.
+- `53710 | 53D38` at func_80064958 and `53D38 | 546B4` at func_800652D4. Boot and opening link `53D38`
+  before `53710`, so they are two files; `546B4` is the rest of the old `53710` range, with its .sbss
+  (0x800D29E4) and the .bss from 0x800DCA08, used only by its functions.
+
+**How a program builds a shared file.** The file stays main's unit (`src/main/<unit>.c`, its declarations
+in `include/main/<unit>.h`, named by its main file offset). Boot's and opening's configs point their `c`,
+`.rodata` and `.sdata` subsegments at it (`dir: ../main`), so each program compiles it once, into
+`build/<m>/src/main/<unit>.o`, and places its sections in its own link order. There are no copies.
+- **Names:** one name per object in every program. `config/symbols.boot.txt` and `symbols.opening.txt`
+  give main's placeholder names to the objects and functions the shared files define or reach, at the
+  module's addresses (derived from the relocations of main's objects: the same instruction or data word
+  in both programs). Functions of boot and opening that stand in for main functions the shared files
+  call (empty stubs at the start of `8F70.c` and `3B9C.c`) carry those names: `func_8004CF6C`,
+  `func_800248B8`, `func_800248CC`, `func_80025208`, and in opening also `func_80026980`, `func_800542C0`.
+- **INCLUDE_ASM** in a shared file names main's asm (`asm/main/nonmatchings/<unit>`), in every program:
+  the instructions are the same and so are the names.
+- **R1/R2 per program:** a shared file includes `main/main.h`, as every main unit does. Each program sees
+  one declaration of each object; the file defines its own data once in every program that links it, and
+  each object outside it is defined once per program (in main by its owner unit; in boot and opening
+  still by asm, `rest_sbss`/`rest_bss` and the units' asm data).
+- **Not chosen:** a separate `src/common/` (the files' asm paths and headers are main's; moving them would
+  take main units out of `src/main/` and change nothing in the output), and a per-program `.c` that
+  `#include`s the shared file (one more file per program, a `.c` include, and the functions would belong
+  to a wrapper in the tools).
+
+**Per-program differences.** None in the code or data of the five files (the three byte gates check them
+built from the same source). What differs is outside them:
+- the link order (above) and which files a program has;
+- the stubs that stand in for main's functions (empty functions, or two-instruction asm);
+- the alignment of `.sbss`: all three programs start it 8-aligned; in opening that leaves 4 zero bytes
+  after the last .sdata object (`53710`'s), now part of `exe_padding`.
+
+**`10770` and the programs' own first unit: not shared.** Main's `10770`, boot's `8F70` and opening's
+`3B9C` end with the same four functions (func_800227EC-func_80022920, the system start-up and shut-down),
+and the last .data word of each is the same `0xBFC00000` (`D_800C7650`, the BIOS reset that
+func_80022920 jumps to). Their first .data table (0x94 bytes) has the same layout, but its pointers differ:
+main's `D_800C75FC` points at three game tables, boot's at one .sbss word (three times), opening's at two;
+the next 0x10 bytes (`D_800C7640`) differ, and the rest of each unit is that program's own code (its
+`main`). That fits one file with program `#if`s as well as a shared tail file after each program's main
+file; the bytes do not tell them apart, so the units stay per program and the four functions stay asm in
+boot and opening (a deferred decision).
