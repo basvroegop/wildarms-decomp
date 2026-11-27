@@ -61,11 +61,12 @@ Sets the sprites of number record num (obj is not read): "MISS!" in the 8 x 12 f
 negative value, else the value's digits in the 16 x 16 font, centred by its length (> 10, > 100,
 > 1000) and each a step further in unk_44
 
-NON_MATCHING: needs s16 unk_44[5] in UnkNum_8007DDBC (btl_local.h; now u8[0xA]). Then register
-allocation only: retail holds num in $t1 and one more value in a t-register through the digit
-loop, so its mfhi goes to $s0 (saved, frame 0x20; here 0x18). And the .sdata order: miss's
-initializer is retail's first .sdata object (0x800D2868), so D_800D2870 and D_800D2874 must be
-defined after this function once it is C
+NON_MATCHING: register allocation only (161 of 164 words; unk_44 is s16 now): retail holds
+num in $t1 and digits in $a1, one more t-register through the digit loop, so its mfhi goes to
+$s0 (saved, frame 0x20; here 0x18). A 20-minute permuter run got from 1725 to 1190 only. When it
+is C: miss's initializer is retail's first .sdata object (0x800D2868), so D_800D2868 goes and
+D_800D2870 and D_800D2874 are defined after this function; D_8001E990 (left) and D_8001E9A0
+leave INCLUDE_RODATA (both checked: the gate then lines up)
 ================
 */
 void func_8007DB28( UnkNum_8007DDBC *num, UnkObj_8008E14C *obj, s32 value )
@@ -1003,8 +1004,6 @@ void func_8007F588( UnkUnit_80071C48 *unit )
     unit->unk_CC[8] = 2;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007F5E0);
-#ifdef NON_MATCHING
 /*
 ================
 func_8007F5E0
@@ -1012,9 +1011,6 @@ func_8007F5E0
 Sets up the unit's stats by mode: 0 fills unk_CC and unk_DE (a party unit from its character
 through func_80046274 and D_801064C0[0], another from its unk_8 record), 1 does mode 0 and then
 func_8007F710, 2 clears unk_DE
-
-NON_MATCHING (exact, checked with a temporary prototype): needs the prototype
-void func_80046274( unkCharacter_t *chr, s32, s32 ) in 33EE8.h (33EE8 defines it, still asm)
 ================
 */
 void func_8007F5E0( UnkUnit_80071C48 *unit, s32 mode )
@@ -1057,7 +1053,6 @@ void func_8007F5E0( UnkUnit_80071C48 *unit, s32 mode )
         }
     }
 }
-#endif
 
 /*
 ================
@@ -1638,8 +1633,6 @@ void func_800808A8( UnkUnit_80071C48 *unit, s32 arg1 )
     func_800808E0( unit, 4 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_800808E0);
-#ifdef NON_MATCHING
 /*
 ================
 func_800808E0
@@ -1650,9 +1643,6 @@ unk_FB off it (a unit without unk_8 record), 5 sets the level (and returns the g
 D_800D2870 (double for a command of kind 2 or bit 0xA of unk_F5) to a party unit that is not
 out (state bits 9 and 0xF) and returns it; a new level runs func_8007171C, level 4 also
 state bit 0x12's test, counter 8 and func_80088680
-
-NON_MATCHING (exact with the member): needs s16 unk_FC at 0xFC in UnkUnit_80071C48 (btl_local.h,
-now u8 unk_FC[4]: lh, lhu and sh here); checked with it
 ================
 */
 s32 func_800808E0( UnkUnit_80071C48 *unit, s32 kind )
@@ -1737,13 +1727,12 @@ s32 func_800808E0( UnkUnit_80071C48 *unit, s32 kind )
     }
     return n;
 }
-#endif
 
 /*
 ================
 func_80080B90
 
-Sets every party slot's D_80133DD8.unk_414 entry to D_800D2CAC, D_800D2CAD
+Sets every party slot's D_80133DD8.unk_414 entry to the two bytes of D_800D2CAC
 ================
 */
 void func_80080B90( void )
@@ -1751,8 +1740,8 @@ void func_80080B90( void )
     s32 i;
 
     for ( i = 0; i < 3; i++ ) {
-        D_80133DD8.unk_414[i].unk_0 = D_800D2CAC;
-        D_80133DD8.unk_414[i].unk_1 = D_800D2CAD;
+        D_80133DD8.unk_414[i].unk_0 = D_800D2CAC[0];
+        D_80133DD8.unk_414[i].unk_1 = D_800D2CAC[1];
     }
 }
 
@@ -1892,17 +1881,17 @@ void func_80080F44( UnkCtx_80071C48 *ctx, s32 group, s32 slot )
 ================
 func_80080F64
 
-func_80080D0C of kind 12, with pos[1], pos[0] as the place it reads (D_800D2A90, D_800D2A94:
-the unit's unk_12C, unk_12E, func_80080BD4)
+func_80080D0C of kind 12, with other's group and slot (unk_2, unk_0) as the place it reads
+(D_800D2A90, D_800D2A94: the unit's unk_12C, unk_12E, func_80080BD4)
 ================
 */
-void func_80080F64( UnkCtx_80071C48 *ctx, s32 group, s32 slot, s16 *pos )
+void func_80080F64( UnkCtx_80071C48 *ctx, s32 group, s32 slot, UnkUnit_80071C48 *other )
 {
     s32 a;
     s32 b;
 
-    a = pos[1];
-    b = pos[0];
+    a = other->unk_2;
+    b = other->unk_0;
     D_800D2A90 = a;
     D_800D2A94 = b;
     func_80080D0C( ctx, group, slot, 12 );
@@ -2041,20 +2030,12 @@ s32 func_800818B8( UnkUnit_80071C48 *unit )
     return unit->unk_8->unk_8[slot];
 }
 
-INCLUDE_RODATA("asm/main/nonmatchings/6C9EC", D_8001E9A0);
-
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_800818DC);
-#ifdef NON_MATCHING
 /*
 ================
 func_800818DC
 
 The frame list of the unit's unk_8 record for its command slot's kind (func_800818B8): kinds
 1 and 3..5 the lists 0..3, NULL for the others
-
-NON_MATCHING (exact with the lists in btl_local.h): needs UnkUnitStat_8009B90C.unk_2C as four
-8-byte frame lists, u8 unk_2C[4][8] (0x2C..0x4B; 74684's unk_32 is unk_2C[0][6]). Retail calls
-func_800818B8 before it copies the table, so kind is initialised first
 ================
 */
 u8 *func_800818DC( UnkUnit_80071C48 *unit )
@@ -2075,19 +2056,13 @@ u8 *func_800818DC( UnkUnit_80071C48 *unit )
         return NULL;
     }
 }
-#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_800819B4);
-#ifdef NON_MATCHING
 /*
 ================
 func_800819B4
 
 A 2-bit field of the unit's unk_8 record's byte at 0x8B, by its command slot's kind
 (func_800818B8): bits 0-1 for kinds 1 and 99, 2-3 for 3, 4-5 for 4, 6-7 for 5; 0 for others
-
-NON_MATCHING (exact with the member): needs u8 members at 0x8A and 0x8B in
-UnkUnitStat_8009B90C (btl_local.h; the record now ends at 0x8A)
 ================
 */
 s32 func_800819B4( UnkUnit_80071C48 *unit )
@@ -2105,19 +2080,13 @@ s32 func_800819B4( UnkUnit_80071C48 *unit )
     }
     return 0;
 }
-#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_80081A90);
-#ifdef NON_MATCHING
 /*
 ================
 func_80081A90
 
 func_800819B4's 2-bit field for the unit's command slot kind (0 for other kinds), or 3 when
 the command's D_8001CC84 record has target kind bits 0, 1 or 3 (bits 2, 3, 5 of unk_2)
-
-NON_MATCHING (exact with the member): needs u8 members at 0x8A and 0x8B in
-UnkUnitStat_8009B90C (btl_local.h). D_8001CC84 is declared in 8CCB8.h
 ================
 */
 s32 func_80081A90( UnkUnit_80071C48 *unit )
@@ -2147,7 +2116,6 @@ s32 func_80081A90( UnkUnit_80071C48 *unit )
     }
     return n;
 }
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_80081BA0);
 #ifdef NON_MATCHING
@@ -2183,24 +2151,22 @@ s32 func_80081BA0( UnkUnit_80071C48 *unit )
 }
 #endif
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_80081C1C);
-#ifdef NON_MATCHING
 /*
 ================
 func_80081C1C
 
 With state bit 0x17 (cleared here), the target answers: its command becomes a kind-3 command
 in unk_120 with the acting unit's entry against the acting group and slot, its amount split
-into unk_2 (hundreds) and unk_3; the target's handler 1 starts and it gets flag 0x40
-
-NON_MATCHING: needs UnkUnit_80071C48.unk_120 as a UnkCmd_8008EE10 (btl_local.h, now u8[8]);
-with that type it compiles 0x10 bytes short of retail, not yet compared further
+into unk_2 (hundreds) and unk_3; the target's handler 1 starts and it gets flag 0x40. Returns
+whether the target answered (the callers in 7762C drop it)
 ================
 */
-void func_80081C1C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+s32 func_80081C1C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
 {
     s32 n;
+    s32 answered;
 
+    answered = 0;
     if ( func_800705D0( target->unk_1D, 0x17 ) ) {
         target->unk_128 = &target->unk_120;
         target->unk_120.unk_0 = 3;
@@ -2208,6 +2174,7 @@ void func_80081C1C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
         target->unk_128->unk_4 = ctx->unk_2C;
         target->unk_128->unk_6 = ctx->unk_30;
         n = func_80081D3C( ctx, unit, 0 );
+        answered = 1;
         target->unk_128->unk_2 = n / 100;
         target->unk_128->unk_3 = n % 100;
         target->unk_18D = 0;
@@ -2215,21 +2182,16 @@ void func_80081C1C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
         target->unk_100 |= 0x40;
         func_80070670( target, target->unk_1D, 0x17 );
     }
+    return answered;
 }
-#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_80081D3C);
-#ifdef NON_MATCHING
 /*
 ================
 func_80081D3C
 
 The acting unit's amount against target: with flag, a unit with flag 0x40 gives its command's
 unk_2 * 100 + unk_3 (and marks the target 0x80), and one with 0x400 marks the target 0x800;
-otherwise its unk_E2 times the unk_4 of its command's D_800173E4 entry
-
-NON_MATCHING (exact once UnkEntry_800173E4.unk_4 is u16 in game_tables.h: retail reads it with
-lhu; tested, the gate stays OK)
+otherwise its unk_DE[2] times the unk_4 of its command's D_800173E4 entry
 ================
 */
 s32 func_80081D3C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 flag )
@@ -2246,9 +2208,8 @@ s32 func_80081D3C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 flag )
             target->unk_100 |= 0x800;
         }
     }
-    return unit->unk_E2 * D_800173E4[unit->unk_128->unk_1].unk_4;
+    return unit->unk_DE[2] * D_800173E4[unit->unk_128->unk_1].unk_4;
 }
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_80081E2C);
 #ifdef NON_MATCHING

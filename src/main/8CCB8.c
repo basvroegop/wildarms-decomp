@@ -1250,7 +1250,20 @@ s32 func_800A0458( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A0514);
+/*
+================
+func_800A0514
+
+Clears the fixed state bits of the unit of group and slot (func_80048FF8), starts func_8007D660
+0x35 for it, then func_8009F398
+================
+*/
+s32 func_800A0514( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
+{
+    func_80048FF8( &D_800D2DB8->unk_64[group].unk_1C[slot] );
+    func_8007D660( 0x35, group, slot, 0, 0, 0 );
+    return func_8009F398( unit, id, group, slot );
+}
 
 /*
 ================
@@ -1693,7 +1706,17 @@ void func_800A1BB0( UnkCtx_80071C48 *ctx, u8 arg1, u8 arg2, VECTOR pos, s32 time
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A1C3C);
+/*
+================
+func_800A1C3C
+
+func_80080F64 on target's group and slot (unk_2, unk_0), with the unit it comes from
+================
+*/
+void func_800A1C3C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, UnkUnit_80071C48 *unit )
+{
+    func_80080F64( ctx, target->unk_2, target->unk_0, unit );
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A1C6C);
 

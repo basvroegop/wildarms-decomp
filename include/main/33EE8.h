@@ -97,6 +97,7 @@ s32  func_800460CC( s32 id );          // how many of entry id the list holds
 s32  func_80046124( s32 id );       // equipment slots holding entry id
 s32  func_80046178( s32 ch, s32 slot, s32 i );
 s32  func_800461DC( UnkStruct_800A8950 *rec, s32 i, s32 id );
+void func_80046274( unkCharacter_t *ch, s32 arg1, s32 arg2 );   // fills D_801064C0 from ch
 void func_800465D8( s32 id, s32 level );
 void func_800468F8( void );
 void func_80046BFC( unkCharacter_t *ch, s32 id );
@@ -203,9 +204,11 @@ void func_8004CF78( s32 x, s32 z, s32 dir );
 s32  func_8004D5E0( s32 arg0 );
 s32  func_8004E9F0( void );
 s32  func_8004ECB0( void );
+s32  func_8004F394( void );
 s32  func_8004FBC4( void );
 s32  func_8004FC5C( void );
 void func_8004FFDC( void );
+s32  func_80050014( void );
 void func_8005008C( void );
 s32  func_800500AC( void );
 void func_800500F4( u8 arg0, s32 arg1, UnkActor_8003ADE8 *actor );

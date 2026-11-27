@@ -224,12 +224,11 @@ Draws the list window: the title D_80019AF2, then five rows of a name (D_80019A9
 each) and "No%d  %02d:%02d.%d", a rank (equal times share it) and a time in frames as
 minutes, seconds and tenths; the row of script variable 9 blinks
 
-NON_MATCHING: 8 words of register allocation (retail holds min, sec, tenth in $s6, $s2, $s7;
-the declaration order does not move them); checked with temporary declarations. Needs:
-- game_state.h: five s32 times at D_8010DFB8 + 0x130 (D_8010E0E8; the model's unk_DC[21]
-  is there now);
-- game_tables.h: D_80019AF2, the title string after D_80019A98[0x5A];
-- 9EC7C's .sdata is the "%s" here: it goes to the dot form with this function
+NON_MATCHING: 8 words of register allocation (retail holds min, sec, tenth in $s6, $s2, $s7,
+GCC in $s2, $s7, $s6). Tried: the declaration order, a time local, the order of the three
+computations, y as i * 16 + 32; a 15-minute permuter run (decl family) found nothing. The
+declarations are in (unk_130, D_80019AF2); 9EC7C's .sdata is the "%s" here: it goes to the dot
+form with this function, and D_8001F0FC leaves INCLUDE_RODATA (checked)
 ================
 */
 void func_800B02A0( u_long *ot )

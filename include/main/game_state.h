@@ -486,7 +486,11 @@ typedef struct {
     u8              unk_D0[0x4];
     s32             unk_D4;         // func_80058A98 tests it for 0 (= D_8010E08C)
     s32             unk_D8;         // 62670: set to 1, then waited on until 0 (= D_8010E090)
-    char            *unk_DC[22];    // string table indexed by func_800A9D50
+    char            *unk_DC[20];    // string table indexed by func_800A9D50; at most 20
+                                    // entries, since unk_12C holds a number
+    s32             unk_12C;        // a party value 48D0C's func_80059A3C stores (= D_8010E0E4)
+    s32             unk_130[5];     // five times in frames, in rank order (func_800B02A0, 9EC7C,
+                                    // shows them as minutes, seconds and tenths)
 } unk8010DFB8_t;
 
 // one axis of the screen shake in D_80120240 (placeholder names, R7): an index into the shake
@@ -765,9 +769,10 @@ extern s16              D_800D2FC0;         // the D_8012D108.unk_2C rectangle t
 extern s16              D_800D2DC0;         // cleared when a script starts (func_800502E0);
                                             // .sbss common (1EEF4 reaches it through $gp)
 
-extern u8               D_800D2CAC;         // what func_80080B90 (6C9EC) copies into each
-extern u8               D_800D2CAD;         // D_80133DD8.unk_414 entry; .sbss commons (1EEF4
-                                            // reaches D_800D2CAC through $gp)
+extern u8               D_800D2CAC[2];      // what func_80080B90 (6C9EC) copies into each
+                                            // D_80133DD8.unk_414 entry; a .sbss common, defined
+                                            // by 1EEF4 (func_80030058 sets [0] through $gp and
+                                            // [1] by symbol, as aspsx does in a common)
 
 // the party leader's last places, x and z (owner open: .bss; 1EEF4's func_80030A14 fills them,
 // 2D704's func_80040B5C reads them)
@@ -808,6 +813,10 @@ extern UnkStruct_800D2E04 *D_800D2C6C;
 // the entry list the item windows show (48D0C, 4F968, 827E4, 97C70)
 extern u8               D_8010E6C0[];       // filled by func_80098BBC (858BC)
 extern u8               D_80104E00[];       // count per D_8010E6C0 slot
+
+// a character's nine stats, two rows (row 1: with a candidate entry in place). 33EE8's
+// func_80046274 and 97C70's func_800A8950 fill them; 48D0C and 6C9EC read them (.bss, owner open)
+extern s16              D_801064C0[2][9];
 
 // menu globals shared by the menu units
 extern u8               D_800D2C4E;         // 48D0C, 4F968: flags 0x22

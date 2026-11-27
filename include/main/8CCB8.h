@@ -7,20 +7,6 @@
 #include "main/btl_local.h"
 #include "main/game_tables.h"
 
-// read only by this unit's C so far (owners open: the unattributed rodata tables, AGENTS.md
-// section 2; 5BA18 and 6C9EC also read it, from asm)
-// the 0xA-byte records at 0x8001CC84, by id (func_8009EEB8 returns one; placeholder names, R7)
-typedef struct {
-    u16 unk_0;                  /* a percentage of the target's (func_8009F188, func_8009F660) */
-    u16 unk_2;                  /* flags 0x1, 0x2; bits 2..6 a 5-bit value; 5BA18 reads the
-                                   high byte alone, 6C9EC the halfword */
-    u8  unk_4;
-    u8  unk_5;                  /* a chance out of 100 (func_8009EF48) */
-    u8  unk_6[0x4];
-} UnkEntry_8001CC84;
-
-extern UnkEntry_8001CC84 D_8001CC84[];
-
 // the 0x14-byte records at 0x8012D3F0, one per effect record of D_800D2CDC (a .bss common,
 // owner open; placeholder names, R7)
 typedef struct {
@@ -132,6 +118,7 @@ s32  func_800A0318( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
 s32  func_800A0338( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
 s32  func_800A03A0( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
 s32  func_800A0458( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
+s32  func_800A0514( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
 s32  func_800A05C8( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
 void func_800A0A54( UnkCtx_80071C48 *ctx );
 UnkEntry_8001DA30 *func_800A0D2C( s32 id );
@@ -152,6 +139,7 @@ s32  func_800A1A50( s32 x0, s32 y0, s32 x1, s32 y1 );
 s32  func_800A1B10( s32 p0, s32 p1, s32 p2, s32 t );
 void func_800A189C( UnkEffect_800877E8 *effect );
 void func_800A1BB0( UnkCtx_80071C48 *ctx, u8 arg1, u8 arg2, VECTOR pos, s32 time );
+void func_800A1C3C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, UnkUnit_80071C48 *unit );
 s32  func_800A1C6C( UnkCtx_80071C48 *ctx, s32 kind, s32 n, UnkEffectEntry_80087A74 *entries );
 void func_800A17F0( UnkEffectEntry_80087A74 *entry, UnkObj_800A17F0 *obj, s16 arg2, u8 arg3 );
 s32  func_800A2194( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 count, s32 n,

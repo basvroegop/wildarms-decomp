@@ -87,7 +87,7 @@ void func_80080800( UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
 void func_8008086C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_800808A8( UnkUnit_80071C48 *unit, s32 arg1 );
 s32  func_800808E0( UnkUnit_80071C48 *unit, s32 kind );
-void func_80080B90( void );        // party slots' D_80133DD8.unk_414 from D_800D2CAC, D_800D2CAD
+void func_80080B90( void );        // party slots' D_80133DD8.unk_414 from D_800D2CAC
 s32  func_80080BD4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 flags );   // no value (implicit int)
 void func_80080D0C( UnkCtx_80071C48 *ctx, s32 group, s32 slot, s32 kind );
 void func_80080EC4( UnkCtx_80071C48 *ctx, s32 group, s32 slot );
@@ -95,8 +95,8 @@ void func_80080EE4( UnkCtx_80071C48 *ctx, s32 group, s32 slot );
 void func_80080F04( UnkCtx_80071C48 *ctx, s32 group, s32 slot );
 void func_80080F24( UnkCtx_80071C48 *ctx, s32 group, s32 slot );
 void func_80080F44( UnkCtx_80071C48 *ctx, s32 group, s32 slot );
-void func_80080F64( UnkCtx_80071C48 *ctx, s32 group, s32 slot, s16 *pos );   // kind 12, with
-                                                    // pos[1], pos[0] as the unit's unk_12C/12E
+void func_80080F64( UnkCtx_80071C48 *ctx, s32 group, s32 slot, UnkUnit_80071C48 *other );
+                                // kind 12, with other's group and slot as the unit's unk_12C/12E
 s32  func_80080F94( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 slot );
 s32  func_80081074( UnkCtx_80071C48 *ctx, s32 arg1 );
 void func_800817D4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
@@ -106,7 +106,7 @@ u8   *func_800818DC( UnkUnit_80071C48 *unit );
 s32  func_800819B4( UnkUnit_80071C48 *unit );
 s32  func_80081A90( UnkUnit_80071C48 *unit );
 s32  func_80081BA0( UnkUnit_80071C48 *unit );
-void func_80081C1C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+s32  func_80081C1C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 s32  func_80081D3C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 flag );
 s32  func_80081E2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );   // 1 when it acted
 

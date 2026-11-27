@@ -263,7 +263,7 @@ until the record ends below 2
 NON_MATCHING: retail passes both products through a stack halfword (mflo $t0; sh $t0,
 0x10($sp); lhu $t0, 0x10($sp)) before the store, frame 0x28; no spelling found gives it: s16
 x and y, a (s16) cast, an s16 or u16 local for the product, an inline helper returning s16.
-func_8003E4C0 has the same code (and needs func_8002C0F8's result, void in 13CAC.h)
+func_8003E4C0 has the same code (it also uses func_8002C0F8's result, now s32 in 13CAC.h)
 ================
 */
 void func_80040140( unk8012DEA8_t *rec )

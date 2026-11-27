@@ -471,7 +471,7 @@ void func_80097844( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
             unit->unk_128->unk_0 = 0xFF;
             unit->unk_128->unk_1 = 0;
             unit->unk_128->unk_2 = i;
-            if ( unit->unk_4 != NULL || unit->unk_8->unk_2C[5] == 0 ) {
+            if ( unit->unk_4 != NULL || unit->unk_8->unk_2C[0][5] == 0 ) {
                 D_800D2DF4.unk_6 = -1;
             }
             return;
@@ -701,7 +701,7 @@ s32 func_80098010( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
         if ( !func_80097BD0( unit, 0, 80 ) ) {
             unit->unk_128->unk_0 = 0xFF;
             unit->unk_128->unk_1 = 0;
-            if ( unit->unk_4 != NULL || unit->unk_8->unk_2C[5] == 0 ) {
+            if ( unit->unk_4 != NULL || unit->unk_8->unk_2C[0][5] == 0 ) {
                 D_800D2DF4.unk_6 = -1;
             }
         }

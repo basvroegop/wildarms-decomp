@@ -21,9 +21,9 @@ typedef struct {
     u8  unk_0[0x8];
     u8  unk_8[8];               /* per command slot (the command's unk_2): func_800818B8 (6C9EC) */
     u8  unk_10[0x1C];
-    u8  unk_2C[6];              /* frames of the attack animation; 99 or 0xFF ends (74684) */
-    u8  unk_32;                 /* 0x39..0x43: an id for func_800641E0 (74684) */
-    u8  unk_33[0x19];
+    u8  unk_2C[4][8];           /* four frame lists of the attack animation, one per command
+                                   kind (func_800818DC, 6C9EC); 99 or 0xFF ends a list (74684).
+                                   unk_2C[0][6] is an id 0x39..0x43 for func_800641E0 (74684) */
     s32 unk_4C;                 /* the unit's unk_C when it has no unk_4 (func_800700E4) */
     s32 unk_50;
     s16 unk_54;
@@ -47,6 +47,8 @@ typedef struct {
     u8  unk_86;
     u8  unk_87;                 /* 7D52C tests 0x80 */
     u16 unk_88;                 /* flags; 74684 tests 0x8000 */
+    u8  unk_8A;
+    u8  unk_8B;                 /* four 2-bit fields, one per command kind (func_800819B4, 6C9EC) */
 } UnkUnitStat_8009B90C;
 
 // record behind unit->unk_128 (used by 6C9EC, 74684, 7D52C, 8ACEC, 8B14C)
@@ -125,7 +127,9 @@ struct UnkUnit_80071C48 {
     u8                      unk_F9;
     u8                      unk_FA;
     u8                      unk_FB;
-    u8                      unk_FC[0x4];
+    s16                     unk_FC;         /* gauge 0..100; unk_FA is its level, one per 25
+                                               (func_800808E0, 6C9EC) */
+    u8                      unk_FE[2];
     u32                     unk_100;        /* flags; 7D52C tests 0x2 */
     u16                     unk_104;        /* passed to func_8006FF60 (74684) */
     u16                     unk_106;
@@ -136,7 +140,7 @@ struct UnkUnit_80071C48 {
     u8                      unk_10D;        /* cleared by func_8006DE08 */
     u8                      unk_10E[0x2];
     UnkCmd_8008EE10         unk_110[2];     /* commands; unk_0 bit 0x10 selects [1] (62670) */
-    u8                      unk_120[0x8];
+    UnkCmd_8008EE10         unk_120;        /* a counter command func_80081C1C (6C9EC) sets up */
     UnkCmd_8008EE10         *unk_128;       /* the current one of unk_110 */
     u16                     unk_12C;
     u16                     unk_12E;        /* a slot of the party group (func_80085138) */
@@ -249,7 +253,7 @@ typedef struct {
     UnkNumRect_8007DDBC unk_8[5];   /* per sprite: its texture rectangle */
     s16                 unk_30[5];  /* per sprite: x */
     s16                 unk_3A[5];  /* per sprite: y */
-    u8                  unk_44[0xA];
+    s16                 unk_44[5];  /* per sprite (func_8007DB28; func_8006B530 steps it) */
     u16                 unk_4E;     /* counted down by 0x10 (func_8006B530) */
     s32                 unk_50;     /* sprites used in unk_8 (func_8007DB28: 5 at most) */
     s32                 unk_54;     /* frames left */
@@ -303,16 +307,16 @@ struct UnkCtx_80071C48 {
     unk8012CD38_t       unk_6E2C;       /* a view, reset by func_800677E8 (55710) */
     u32                 unk_6E78;       /* flags; func_80067714 sets 0x3 */
     unk8012CD38_t       *unk_6E7C;      /* &unk_6E2C */
-    s16                 unk_6E80;
+    s16                 unk_6E80;       /* the two halfwords of file 0x3F (func_800677E8) */
     s16                 unk_6E82;
     u8                  unk_6E84[0x10];
-    u16                 unk_6E94;
+    u16                 unk_6E94;       /* the first halfword of file 0x3E (func_800677E8) */
     u8                  unk_6E96;       /* the colour func_80067714 gives its POLY_FT4s */
     u8                  unk_6E97;
     u_long              *unk_6E98;      /* into a file of func_8006760C (func_800677E8) */
     u_long              *unk_6E9C;      /* into another */
     u8                  unk_6EA0[0x10];
-    s32                 *unk_6EB0;      /* D_801136C0 */
+    unk80120280Ref_t    *unk_6EB0;      /* D_801136C0 (func_800677E8 sets its unk_0) */
     u8                  unk_6EB4[0x4];
     s16                 unk_6EB8;
     s16                 unk_6EBA;
@@ -524,10 +528,10 @@ typedef struct {
     s32             unk_0;              /* flags, 0 when free; 0x2, 0x4, 0x8 (func_800A17F0) */
     unk8012CD38_t   unk_4;
     u_long          *unk_50;            /* a file of func_8006760C (func_80067D60, 55710) */
-    u_long          unk_54;             /* unk_50 + its word 0 + 16 */
-    u_long          unk_58;             /* unk_50 + its word 1 + 16 */
-    u_long          unk_5C;             /* unk_50 + its word 2 + 16 */
-    u_long          unk_60;             /* unk_50 + its word 3 + 16 */
+    u8              *unk_54;            /* into unk_50: 16 bytes past its header, plus the */
+    u8              *unk_58;            /* byte offset in its word 0 (unk_54) .. word 3 */
+    u8              *unk_5C;            /* (unk_60) */
+    u8              *unk_60;
     u8              unk_64;
     u8              unk_65;
     u8              unk_66;
@@ -557,6 +561,8 @@ extern u32              D_800D2CD0;         // buttons; set by func_80068F20 (55
                                             // func_8006E06C (5BA18)
 extern UnkStruct_80114CD0 D_80104C88;      // unk_0 tested by the 7D52C state machine (62670,
                                             // 712B4, 7762C, 7D52C, 7EDCC)
+extern s32              D_800D301C;         // .sbss common: cleared when a battle starts
+                                            // (func_80068C64, 55710, through $gp); 7EDCC, 546B4
 
 //
 // the battle overlay (not split yet)

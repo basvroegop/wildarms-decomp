@@ -78,6 +78,16 @@ extern s16      D_800D2EAA;         // .sbss common: -1 none (5BA18, 6824C too)
 extern s16      D_800D2EB4;         // .sbss common 55710 reaches through $gp: indexes 6824C's
                                     // D_800C9174 (712B4 sets it)
 extern s16      D_800D2EC4;         // .sbss common: indexes D_800C8BCC (5BA18, 6491C, 6824C too)
+extern s16      D_800D2EE0;         // .sbss common: cleared by func_80068C64
+extern u8       D_800D2CAA;         // .sbss common: cleared by func_80068C64
+extern s32      D_800D2CF4;         // .sbss commons func_80068D1C clears when a battle is set
+extern s32      D_800D2CF8;         // up (D_800D2D40 to 0x40); D_800D2D5C and D_800D2D78 are
+extern s32      D_800D2D2C;         // also read by 6491C (and 74684), from asm
+extern s32      D_800D2D40;
+extern s32      D_800D2D54;
+extern s32      D_800D2D5C;
+extern s32      D_800D2D78;
+extern s32      D_800D2D7C;
 extern s16      D_800D2FA8[2];      // .sbss common: frames D_800D2FD0[i] is held (func_800664B4)
 extern s16      D_800D2FD0[2];      // .sbss common: peak levels (func_800664B4)
 extern POLY_FT4 D_800E6548[256][2]; // .bss common: set up by func_80068E18
@@ -107,13 +117,21 @@ void func_8006751C( UnkTex_8006C95C *tex, VECTOR *out, void *arg2, s32 arg3, s32
                                     // arg2's type is open (a word at +0x10 is read)
 u_long *func_8006760C( s32 kind, s32 id );          // the loaded file id of kind 1..6
 void func_80067698( void );
+void func_80067714( UnkCtx_80071C48 *ctx );
+void func_800677E8( UnkCtx_80071C48 *ctx );
 void func_800678BC( UnkCtx_80071C48 *ctx );     // sets ctx->unk_7514..unk_751C from D_80134268
 void func_80067CB4( void );
 void func_80067D30( void );
+s32  func_80067D60( UnkCtx_80071C48 *ctx );     // ctx is not read
+s32  func_80067E44( UnkCtx_80071C48 *ctx );
 void func_800680DC( UnkCtx_80071C48 *ctx );
 void func_80068108( void );
+s32  func_800681C8( UnkCtx_80071C48 *ctx );
+void func_80068708( UnkCtx_80071C48 *ctx );
 void func_800689A4( UnkCtx_80071C48 *ctx, s32 arg1 );
 void func_80068BF4( UnkCtx_80071C48 *ctx );
+void func_80068C64( void );
+void func_80068D1C( void );
 void func_80068E18( void );
 void func_80068E98( void );
 void func_800692DC( void );
@@ -121,6 +139,7 @@ s32  func_8006933C( s32 mode, s32 i, s32 offset, u_long *buf, s32 size );
 s32  func_80069604( s32 arg0, s32 arg1 );     // func_80071740 (5BA18) returns its result
 s32  func_80069CE0( s32 kind );      // kind 1..7 (a jump table); the callers drop the result
 void func_8006A590( void );
+void func_8006A63C( UnkCtx_80071C48 *ctx );
 void func_8006A6E0( void );
 void *func_8006BE7C( u_long *ot, void *prim );    // returns the next free primitive
 s32  func_8006C054( s32 range, s32 chance );         // 1 when rand() % range < chance

@@ -10,14 +10,27 @@ s32 D_800D2A28;
 s32 D_800D2A2C;
 
 // .sbss commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2)
+u8 D_800D2CAA;
+s32 D_800D2CD8;
+s32 D_800D2CF4;
+s32 D_800D2CF8;
+s32 D_800D2D2C;
+s32 D_800D2D40;
+s32 D_800D2D54;
+s32 D_800D2D5C;
+s32 D_800D2D78;
+s32 D_800D2D7C;
+UnkObj_800A17F0 *D_800D2C60;
 UnkEffect_800877E8 *D_800D2CDC;
 UnkCtx_80071C48 *D_800D2DB8;
 s32 D_800D2E7C;
 s16 D_800D2E68;
 s16 D_800D2EAA;
 s16 D_800D2EC4;
+s16 D_800D2EE0;
 s16 D_800D2FA8[2];
 s16 D_800D2FD0[2];
+s32 D_800D301C;
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80066330);
 #ifdef NON_MATCHING
@@ -309,9 +322,58 @@ void func_80067698( void )
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067714);
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_800677E8);
+/*
+================
+func_800677E8
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_800678BC);
+Sets up the view unk_6E2C (unk_6E7C points at it; scale 0x1120 in x and y), the two files 0x3E
+and 0x3F of func_8006760C's kind 0 (their leading halfwords to unk_6E94 and unk_6E80/unk_6E82,
+the data after them to unk_6E9C and unk_6E98), the grid record D_801136C0 and the flags
+0xC000003F, then func_80067714
+================
+*/
+void func_800677E8( UnkCtx_80071C48 *ctx )
+{
+    u_long          *file0;
+    u_long          *file1;
+    u16             *hdr0;          // each file starts with two halfwords
+    u16             *hdr1;
+
+    file0 = func_8006760C( 0, 0x3E );
+    file1 = func_8006760C( 0, 0x3F );
+    ctx->unk_6E7C = &ctx->unk_6E2C;
+    func_8006CE70( &ctx->unk_6E2C );
+    ctx->unk_6E7C->unk_1C.vx = ctx->unk_6E7C->unk_1C.vy = 0x1120;
+    hdr0 = (u16 *)file0;
+    hdr1 = (u16 *)file1;
+    ctx->unk_6E94 = hdr0[0];
+    ctx->unk_6E98 = file1 + 1;
+    ctx->unk_6E9C = file0 + 1;
+    ctx->unk_6E80 = hdr1[0];
+    ctx->unk_6E82 = hdr1[1];
+    ctx->unk_6EB0 = D_801136C0;
+    ctx->unk_6E78 = 0xC000003F;
+    ctx->unk_6EB0->unk_0 = 1;
+    ctx->unk_6EB8 = 0;
+    ctx->unk_6EBA = 0;
+    ctx->unk_6E96 = 0xFF;
+    func_80067714( ctx );
+}
+
+/*
+================
+func_800678BC
+
+Sets ctx's unk_7514, unk_7518 from the settings' screen offsets (D_80134268.unk_8, unk_A) about
+160, 120, and unk_751C to 0x200
+================
+*/
+void func_800678BC( UnkCtx_80071C48 *ctx )
+{
+    ctx->unk_7514 = D_80134268.unk_8 + 160;
+    ctx->unk_7518 = D_80134268.unk_A + 120;
+    ctx->unk_751C = 0x200;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_800678EC);
 
@@ -348,8 +410,77 @@ void func_80067D30( void )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067D60);
+#ifdef NON_MATCHING
+/*
+================
+func_80067D60
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067E44);
+Loads file 1 of kind 1 into each of the 72 records of D_800D2C60 and sets up their pointers
+into it, flags and scale 0x1000 (ctx is not read)
+
+NON_MATCHING: only the frame: retail's is 0x30, GCC here makes 0x28 (8 bytes that nothing
+reads, an unused stack area as in AGENTS.md's deferred decisions). Tried: a local for the file,
+chained stores, a do-while
+================
+*/
+s32 func_80067D60( UnkCtx_80071C48 *ctx )
+{
+    UnkObj_800A17F0 *obj;
+    s32             i;
+
+    for ( i = 0; i < 72; i++ ) {
+        obj = &D_800D2C60[i];
+        obj->unk_50 = func_8006760C( 1, 1 );
+        obj->unk_54 = (u8 *)obj->unk_50 + ( obj->unk_50[0] + 16 );
+        obj->unk_58 = (u8 *)obj->unk_50 + ( obj->unk_50[1] + 16 );
+        obj->unk_5C = (u8 *)obj->unk_50 + ( obj->unk_50[2] + 16 );
+        obj->unk_60 = (u8 *)obj->unk_50 + ( obj->unk_50[3] + 16 );
+        obj->unk_6A = -1;
+        obj->unk_66 = 1;
+        obj->unk_68 = 0;
+        obj->unk_65 = 0;
+        obj->unk_64 = 0;
+        obj->unk_78 = 0x1000;
+        obj->unk_74 = 0x1000;
+        obj->unk_70 = 0x1000;
+    }
+    return 0;
+}
+#endif
+
+/*
+================
+func_80067E44
+
+Resets ctx's two moves unk_7048 and unk_7084 to start from their places unk_7028 (-800, -2048,
+-860) and unk_7038 (0, -50, 0), with their handlers unk_7108, unk_710A at 0 and unk_710C,
+unk_710E at -1; clears the flags unk_7024 and the turn unk_70C0
+================
+*/
+s32 func_80067E44( UnkCtx_80071C48 *ctx )
+{
+    ctx->unk_7028.vx = -800;
+    ctx->unk_7028.vy = -2048;
+    ctx->unk_7024 = 0;
+    ctx->unk_7028.vz = -860;
+    ctx->unk_70C0.vx = 0;
+    ctx->unk_70C0.vy = 0;
+    ctx->unk_70C0.vz = 0;
+    func_8006CE9C( &ctx->unk_7048 );
+    func_8006CF34( &ctx->unk_7048, &ctx->unk_7028 );
+    ctx->unk_7108 = 0;
+    ctx->unk_710C = -1;
+    ctx->unk_7110 = 0;
+    ctx->unk_7038.vx = 0;
+    ctx->unk_7038.vy = -50;
+    ctx->unk_7038.vz = 0;
+    func_8006CE9C( &ctx->unk_7084 );
+    func_8006CF34( &ctx->unk_7084, &ctx->unk_7038 );
+    ctx->unk_710A = 0;
+    ctx->unk_710E = -1;
+    ctx->unk_7114 = 0;
+    return 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067F00);
 
@@ -434,9 +565,95 @@ void func_80068BF4( UnkCtx_80071C48 *ctx )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80068C64);
+/*
+================
+func_80068C64
+
+Starts a battle: sets up D_800D2DB8 (func_800678EC), sets system flag 0x40000000, counts the
+battles in D_80133DD8.unk_432 (up to 0xFFFF), takes the picture D_800D2EC4 from func_8006DF14,
+runs func_80063B00 on D_800D2CCC and resets the context's moves and parts
+================
+*/
+void func_80068C64( void )
+{
+    UnkCtx_80071C48 *ctx;
+
+    ctx = D_800D2DB8;
+    func_800678EC( ctx );
+    D_800D2C50 |= 0x40000000;
+    func_80026838( 0 );
+    D_800D301C = 0;
+    if ( D_80133DD8.unk_432 < 0xFFFF ) {
+        D_80133DD8.unk_432++;
+    }
+    D_800D2EC4 = func_8006DF14();
+    D_800D2EE0 = 0;
+    func_80063B00( D_800D2CCC );
+    func_80067E44( ctx );
+    func_80067F00( ctx );
+    func_800680DC( ctx );
+    // RULE-EXCEPTION: R25, as in 62670's func_80073FB4: func_800995D8 is an empty void (void) in
+    // 858BC, but retail passes (ctx, 0); its prototype is open, so the call has none
+    func_800995D8( ctx, 0 );
+    D_800D2CAA = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80068D1C);
+#ifdef NON_MATCHING
+/*
+================
+func_80068D1C
+
+Once the read of func_80069604 is done (D_800D301C -1), sets up the battle: the files
+(func_80069CE0 kind 1), the field, the parts and models, the state handler func_8007553C at state
+0, mode 2 of func_8006C638, the controllers' flag 0x80, the two panels, and clears the
+battle's counters (D_800D2D40 to 0x40)
+
+NON_MATCHING (exact, parked): byte-exact only with the single-use local handler, which makes
+GCC load func_8007553C's address into $s2 at the entry as retail does; with the address in the
+store it is loaded at the store. A temp that steers codegen (Section F), so open. Tried: a loop
+around the wait (no change)
+================
+*/
+void func_80068D1C( void )
+{
+    UnkCtx_80071C48 *ctx;
+    s32 (*handler)( s32 state, UnkCtx_80071C48 *ctx );
+
+    ctx = D_800D2DB8;
+    handler = func_8007553C;
+    if ( D_800D301C != -1 ) {
+        func_80069604( 1, 0 );
+        if ( D_800D301C != -1 ) {
+            return;
+        }
+    }
+    func_80069CE0( 1 );
+    func_80067B5C( ctx );
+    func_80067CB4();
+    func_80067D60( ctx );
+    func_800681C8( ctx );
+    func_80068708( ctx );
+    ctx->unk_0 = 0;
+    ctx->unk_2 = 0;
+    ctx->unk_4 = handler;
+    func_8006C638( 2 );
+    ctx->unk_752C = 0;
+    ctx->unk_7528 = 0;
+    D_8012D228.unk_1A |= 0x80;
+    func_8006A63C( ctx );
+    func_8002DB64( 1 );
+    D_800D2CF4 = 0;
+    D_800D2D78 = 0;
+    D_800D2D2C = 0;
+    D_800D2CF8 = 0;
+    D_800D2D7C = 0;
+    D_800D2CD8 = 0;
+    D_800D2D5C = 0;
+    D_800D2D40 = 0x40;
+    D_800D2D54 = 0;
+}
+#endif
 
 /*
 ================
@@ -594,11 +811,73 @@ INCLUDE_ASM("asm/main/nonmatchings/55710", func_80069604);
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80069CE0);
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006A590);
+/*
+================
+func_8006A590
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006A63C);
+Sets up the panels of D_80104C88 (at 24, 24, 272 x 32, flags 10) and D_80114CD0 (at 0, 200,
+320 x 32, flags 11)
+================
+*/
+void func_8006A590( void )
+{
+    UnkStruct_80114CD0 *box;
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006A6E0);
+    box = &D_80104C88;
+    box->unk_1C.x = 24;
+    box->unk_1C.y = 24;
+    box->unk_1C.w = 272;
+    box->unk_1C.h = 32;
+    func_8005529C( &box->unk_4, 0, &box->unk_1C, 10 );
+    box = &D_80114CD0;
+    box->unk_1C.x = 0;
+    box->unk_1C.y = 200;
+    box->unk_1C.w = 320;
+    box->unk_1C.h = 32;
+    func_8005529C( &box->unk_4, 0, &box->unk_1C, 11 );
+}
+
+/*
+================
+func_8006A63C
+
+Opens the panels of D_80104C88 and D_80114CD0 again and clears their unk_0 and unk_24; after
+each, frees ctx's eleven number records
+================
+*/
+void func_8006A63C( UnkCtx_80071C48 *ctx )
+{
+    UnkStruct_80114CD0 *box;
+    s32 i;
+
+    box = &D_80104C88;
+    func_8005530C( &box->unk_4, &box->unk_1C, 10 );
+    box->unk_0 = 0;
+    box->unk_24 = 0;
+    for ( i = 0; i < 11; i++ ) {
+        ctx->unk_7120[i].unk_0 = 0;
+    }
+    box = &D_80114CD0;
+    func_8005530C( &box->unk_4, &box->unk_1C, 11 );
+    box->unk_0 = 0;
+    box->unk_24 = 0;
+    for ( i = 0; i < 11; i++ ) {
+        ctx->unk_7120[i].unk_0 = 0;
+    }
+}
+
+/*
+================
+func_8006A6E0
+
+Closes the panels of D_80104C88 and D_80114CD0 (func_8005537C)
+================
+*/
+void func_8006A6E0( void )
+{
+    func_8005537C( &D_80104C88.unk_4 );
+    func_8005537C( &D_80114CD0.unk_4 );
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006A718);
 

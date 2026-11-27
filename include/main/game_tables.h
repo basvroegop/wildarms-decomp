@@ -76,7 +76,7 @@ typedef struct {
     u8  unk_0;
     u8  unk_1;
     u16 unk_2;
-    s16 unk_4;
+    u16 unk_4;                  /* multiplies a unit's unk_DE[2] (func_80081D3C, 6C9EC: lhu) */
     u16 unk_6_0 : 2;
     u16 unk_6_2 : 5;            /* 5BA18 tests 0x18, 8B14C tests 0x1 and 0x2 */
     u16 unk_6_7 : 1;
@@ -132,6 +132,17 @@ typedef struct {
     u8 unk_1;
     u8 unk_2[12];
 } UnkStruct_800186CC;
+
+// the 0xA-byte records at 0x8001CC84, by id (used by 5BA18, 6C9EC, 8CCB8; 8CCB8's func_8009EEB8
+// returns one; placeholder names, R7)
+typedef struct {
+    u16 unk_0;                  /* a percentage of the target's (func_8009F188, func_8009F660) */
+    u16 unk_2;                  /* flags 0x1, 0x2; bits 2..6 a 5-bit value; 5BA18 reads the
+                                   high byte alone, 6C9EC the halfword */
+    u8  unk_4;
+    u8  unk_5;                  /* a chance out of 100 (func_8009EF48) */
+    u8  unk_6[0x4];
+} UnkEntry_8001CC84;
 
 // 0xA-byte entries (used by 858BC, 8B14C, 8CCB8, 712B4; func_800A0D2C returns one). Retail
 // reads every byte from +4 on as its own u8 (func_80084A88, func_800A152C, func_800A0D48)
@@ -201,11 +212,14 @@ extern s16              D_80019760[][8];    // stat value per ARM id and level
 extern u16              D_800197E4[][7][3]; // upgrade cost per ARM id, level and stat
 extern u8               D_80019938[][2][4][4];
 extern u8               D_80019A98[0x5A];   // copied from D_80110630 by func_800A73A0
+extern char             D_80019AF2[];       // "Best 5 Runners!!", the title of the five
+                                            // names in D_80019A98 (func_800B02A0, 9EC7C)
 extern u8               *D_80019B08[];      // scripts func_800502E0 starts by number
 extern UnkActorDef_800588A4 D_80019B34[4];  // the party's actor definitions, per character id
 extern unkActorKind_t   D_80019B80[4];      // + 1 (func_8003A850); the kind records alike
 extern u8               *D_8001BB48[];      // (6C9EC, 7D52C)
 extern UnkEntry_8001C8D8 *D_8001C8D8[214]; // func_80071740 takes [0] when its own list is empty
+extern UnkEntry_8001CC84 D_8001CC84[];      // by command id (5BA18, 6C9EC, 8CCB8)
 extern s16              D_8001D7CC[];       // func_800808A8 (6C9EC)
 extern s16              D_8001D7EA[5];      // 0, 10, ... 40, by a battle unit's unk_FA (5BA18,
                                             // 6C9EC)

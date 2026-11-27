@@ -12,7 +12,8 @@ s16 D_800D25F8 = 0;
 s16 D_800D25FA = 0;
 s16 D_800D25FC = 0;
 
-s32 D_800D2D08;                     /* .sbss commons: this unit reaches them through $gp */
+u8  D_800D2CAC[2];                  /* .sbss commons: this unit reaches them through $gp */
+s32 D_800D2D08;
 s16 D_800D2D0C;
 s16 D_800D2D16;
 u8  D_800D2D44;
@@ -111,9 +112,8 @@ void func_8003000C( void )
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80030058);
 #ifdef NON_MATCHING
 // NON_MATCHING (draft, 268 of 300 words differ): unkGame_t.unk_4 (s16) and D_800D3038 (defined
-// here) are in. Still needs u8 D_800D2CAC[2] defined here as a .sbss common ([0] through $gp,
-// [1] by symbol, as aspsx does for an offset into a common), which means respelling 6C9EC's
-// func_80080B90 (D_800D2CAC, D_800D2CAD as [0], [1]; same bytes). Open: retail keeps four of the
+// here) are in, and so is u8 D_800D2CAC[2] (a .sbss common: [0] through $gp, [1] by symbol, as
+// aspsx does for an offset into a common). Open: retail keeps four of the
 // section pointers (levels, equip, arms, money) and its strength-reduced loop values on the
 // stack (frame 0x90, here 0x80), and does not take D_80133DD8.unk_410's address as a base for
 // the unk_0 store

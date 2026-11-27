@@ -223,7 +223,8 @@ s32  func_8002B7E8( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 p
 s32  func_8002BBAC( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
                     unk8012CD38_t *view );
 void func_8002BE88( unkActorAnim_t *anim, s32 n, s32 dy, s32 project, unk8012CD38_t *view );
-void func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view );
+s32  func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view );    // 1 when
+                                    // the countdown unk_1C runs out (with unk_18 0x8000), else 0
 void func_8002DAC4( void );
 void func_8002DB64( s32 mode );
 void func_8002DCFC( u_long *ot, s32 buf );

@@ -130,7 +130,7 @@ s32 func_8008560C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     VECTOR pos;
     s32             hit;
 
-    frames = unit->unk_8->unk_2C;
+    frames = unit->unk_8->unk_2C[0];
     switch ( func_800819B4( unit ) ) {
     case 0:
         switch ( unit->unk_18D ) {
@@ -140,8 +140,8 @@ s32 func_8008560C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             }
             unit->unk_18D++;
             func_8006DCA0( ctx, unit->unk_1D0, 1, 4 );
-            if ( unit->unk_8->unk_32 >= 0x39 && unit->unk_8->unk_32 < 0x44 ) {
-                func_800641E0( unit->unk_8->unk_32 );
+            if ( unit->unk_8->unk_2C[0][6] >= 0x39 && unit->unk_8->unk_2C[0][6] < 0x44 ) {
+                func_800641E0( unit->unk_8->unk_2C[0][6] );
             }
             func_800641E0( 0x180000 );
             break;
@@ -195,8 +195,8 @@ s32 func_8008560C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             }
             unit->unk_18D++;
             func_8006DCA0( ctx, unit->unk_1D0, 1, 4 );
-            if ( unit->unk_8->unk_32 >= 0x39 && unit->unk_8->unk_32 < 0x44 ) {
-                func_800641E0( unit->unk_8->unk_32 );
+            if ( unit->unk_8->unk_2C[0][6] >= 0x39 && unit->unk_8->unk_2C[0][6] < 0x44 ) {
+                func_800641E0( unit->unk_8->unk_2C[0][6] );
             }
             func_800641E0( 0x180000 );
             break;
@@ -265,8 +265,8 @@ s32 func_8008560C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             }
             unit->unk_18D++;
             func_8006DCA0( ctx, unit->unk_1D0, 1, 4 );
-            if ( unit->unk_8->unk_32 >= 0x39 && unit->unk_8->unk_32 < 0x44 ) {
-                func_800641E0( unit->unk_8->unk_32 );
+            if ( unit->unk_8->unk_2C[0][6] >= 0x39 && unit->unk_8->unk_2C[0][6] < 0x44 ) {
+                func_800641E0( unit->unk_8->unk_2C[0][6] );
             }
             func_800641E0( 0x180000 );
             break;

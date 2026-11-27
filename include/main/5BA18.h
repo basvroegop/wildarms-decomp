@@ -33,6 +33,7 @@ typedef struct {
 //
 s16  func_8006C6A0( s32 z0, s32 x0, s32 z1, s32 x1 );  // the angle from 1 to 0
 s16  func_8006C7B8( s32 z0, s32 x0, s32 z1, s32 x1 );  // minus func_8006C6A0
+void func_8006C638( s32 mode );     // DrawSync, then D_800D3024 = mode
 void func_8006C864( UnkTmd_800789BC *tmd, u_short x, u_long y, u_short cx, u_short cy );
 void func_8006CDCC( u_long *ot, u_long *end );     // skips the empty entries of a reverse OT
 void func_8006C95C( UnkTex_8006C95C *tex, u16 tx, u16 ty, s32 cx, s32 cy, s32 tp );
@@ -68,6 +69,7 @@ void func_8006DD40( u_long *ot, s32 abr );           // a DR_MODE with semi-tran
 void func_8006DDBC( s32 arg0, s32 group, s32 slot, s32 i );
 void func_8006DE08( s32 arg0, s32 group, s32 slot );
 void func_8006DEA4( s32 arg0, s32 group, s32 slot );
+s16  func_8006DF14( void );          // the picture for D_800D2EC4
 s32  func_8006E06C( void );
 void func_8006E1AC( void );
 s32  func_8006E36C( void );

@@ -2777,11 +2777,87 @@ void func_8004CBFC( s32 area )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004CC68);
+/*
+================
+func_8004CC68
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004CD30);
+Copies the layer's tiles of the current area's rectangle (n < 0), or of where it is placed, row
+by row into D_800D2540
+================
+*/
+void func_8004CC68( s32 n )
+{
+    u16             *buf;
+    unk80120280_t   *layer;
+    s32             x;
+    s32             y;
+    s32             i;
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004CDD0);
+    buf = (u16 *)D_800D2540;
+    layer = D_80133DD8.unk_410->unk_24;
+    for ( y = 0; y < D_800D3040; y++ ) {
+        for ( x = 0; x < D_800D3054; x++ ) {
+            if ( n < 0 ) {
+                i = ( y + D_800D2C90 ) * layer->unk_8 + ( x + D_800D2C8C );
+            } else {
+                i = ( y + D_800D2CC8 ) * layer->unk_8 + ( x + D_800D2CC0 );
+            }
+            *buf++ = layer->unk_20[i];
+        }
+    }
+}
+
+/*
+================
+func_8004CD30
+
+Puts the tiles func_8004CC68 saved in D_800D2540 back where area is placed, without their bit
+15; nothing for area < 0
+================
+*/
+void func_8004CD30( s32 area )
+{
+    u16             *buf;
+    unk80120280_t   *layer;
+    s32             x;
+    s32             y;
+
+    if ( area >= 0 ) {
+        buf = (u16 *)D_800D2540;
+        layer = D_80133DD8.unk_410->unk_24;
+        for ( y = 0; y < D_800D3040; y++ ) {
+            for ( x = 0; x < D_800D3054; x++ ) {
+                layer->unk_20[( y + D_800D2CC8 ) * layer->unk_8 + ( x + D_800D2CC0 )] =
+                    *buf++ & 0x7FFF;
+            }
+        }
+    }
+}
+
+/*
+================
+func_8004CDD0
+
+Copies the layer's tiles of the current area's rectangle to where it is placed (n is not read)
+================
+*/
+void func_8004CDD0( s32 n )
+{
+    unk80120280_t   *layer;
+    s32             x;
+    s32             y;
+    s32             from;
+    s32             to;
+
+    layer = D_80133DD8.unk_410->unk_24;
+    for ( y = 0; y < D_800D3040; y++ ) {
+        for ( x = 0; x < D_800D3054; x++ ) {
+            from = ( y + D_800D2C90 ) * layer->unk_8 + ( x + D_800D2C8C );
+            to = ( y + D_800D2CC8 ) * layer->unk_8 + ( x + D_800D2CC0 );
+            layer->unk_20[to] = layer->unk_20[from];
+        }
+    }
+}
 
 /*
 ================
@@ -2959,7 +3035,41 @@ INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004EEE8);
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004F1B0);
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004F394);
+/*
+================
+func_8004F394
+
+Script command: func_800428E0 of the given kind (the byte) on an actor: the 16-bit id after the
+command, -1 for func_8004C140's actor, a negative one for a script variable; then the
+func_8003AE04 actor of that kind with mask 2. Nothing for id 0
+================
+*/
+s32 func_8004F394( void )
+{
+    UnkActor_8003ADE8 *actor;
+    s16 id;
+    s16 index;
+    u8 kind;
+
+    id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
+    D_8012D108.unk_0 += 2;
+    kind = *D_8012D108.unk_0++;
+    if ( id != 0 ) {
+        if ( id == -1 ) {
+            index = func_8004C140();
+        } else {
+            if ( id < 0 ) {
+                // counted back from the end of the 20 variables; retail folds the 20 into the
+                // base address, which unk_0[id + 20] does not give
+                id = ( &D_8010DFB8.unk_0[20] )[id].n;
+            }
+            index = func_8003AE04( id, 2 );
+        }
+        actor = func_8003ADE8( index );
+        func_800428E0( &actor->unk_3C, actor, kind );
+    }
+    return -2;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004F458);
 
@@ -3029,7 +3139,23 @@ void func_8004FFDC( void )
     func_80024F48();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80050014);
+/*
+================
+func_80050014
+
+Script command: the two 16-bit values and the signed byte after it go to D_80133DD8.unk_464,
+unk_468 and unk_46C
+================
+*/
+s32 func_80050014( void )
+{
+    D_80133DD8.unk_464 = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
+    D_8012D108.unk_0 += 2;
+    D_80133DD8.unk_468 = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
+    D_8012D108.unk_0 += 2;
+    D_80133DD8.unk_46C = (s8)*D_8012D108.unk_0++;
+    return -2;
+}
 
 void func_80050084(void) {
 }
