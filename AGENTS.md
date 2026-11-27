@@ -309,6 +309,30 @@ Alleen de succesregel van de byte gate telt. Een functie is pas matched als de g
 - **Workers committen vaak.** Een worker die stopt op de limiet, kan niet hervat worden. Een nieuwe worker gaat
   verder vanaf de commits in de slot.
 
+### Besluiten over de uitgestelde lijst (gebruiker, 2026-11-27)
+
+De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane.
+- **A. Ontbrekende prototypes en impliciete `int`: geaccepteerd.**
+  - **Om welke gevallen het gaat:** de ariteit van `func_8007D660`, `func_80071AAC` en `func_8003B270`; de
+    returntypen van `func_80070600`, `func_8006C6A0`, `func_800AB91C` en `func_8009D8D8`; welke callee bij
+    `func_8005C130` een waarde teruggeeft; het returntype van de callback `UnkActFn_8008E25C`; het type van de
+    handlertabel `D_800CA690`/`D_800CA6C4`; `flags` in `func_80056510`.
+  - **Hoe:** een aanroep zonder prototype in scope, of een definitie met impliciete `int`, precies zoals de bytes
+    laten zien. Elke plek krijgt `// RULE-EXCEPTION: R25, <bewijs uit de bytes>`.
+  - **Voorwaarde:** het patroon moet voor die functie bewezen zijn. Een gok wordt het niet.
+- **B. Ongebruikte stackruimte: niet met dummies.** Eerst een gerichte pass met expressievormen waarbij GCC zelf
+  ruimte maakt (zie het bewijs bij `func_8002DCFC`). Wat dan overblijft, blijft open of `MATCH-PENDING`.
+- **C. Twee kijken op hetzelfde geheugen: als `union`.** Retail gebruikt beide kijken, dus een union is de eerlijke
+  C-vorm, en die haalt R4. Een cast-pun doet dat niet.
+- **D. Layoutkeuzes zonder byte-effect: laten staan**, met een `guess:`-commentaar. `D_8012D790` (array of pointer)
+  blijft open tot er meer bewijs is.
+- **E. Losse gevallen:**
+  - **Muisfuncties:** zelf declareren, met de signature uit de code van `MOUSE.OBJ` en `// RULE-EXCEPTION: R6`
+    (het object komt uit de 3.0-set en heeft geen SDK-header).
+  - **Libsnd-namen uit de linkvolgorde:** houden, met hun markering.
+  - **Open blijven:** `volatile` op `D_800D3024`, de no-op-store in `func_80063B00`, de `u8`-helper in
+    `func_800989F0`, de gemeenschappelijke staart van 10770, en het leadblok.
+
 ### Uitgestelde besluiten
 
 **Besluit van de gebruiker (2026-11-25):** keuzes die op zwak of onbewezen bewijs rusten, houden we strikt.
