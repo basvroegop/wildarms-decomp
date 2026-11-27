@@ -593,13 +593,13 @@ s32 func_800950E4( s32 id )
 
     ctx = D_800D2DB8;
     if ( D_80134BD8.unk_0[D_800D2C58->unk_2] == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 1 ) {
-        flags = func_800950C8( id )->unk_1C >> 9;
+        flags = func_800950C8( id )->unk_1C.half >> 9;
         if ( D_800D2C50 & 0x40000000 ) {
             return flags & 1;
         }
         return flags & 2;
     } else {
-        flags = func_800950C8( id )->unk_2 >> 1;
+        flags = func_800950C8( id )->unk_2.half >> 1;
         if ( D_800D2C50 & 0x40000000 ) {
             return flags & 1;
         }
@@ -622,9 +622,9 @@ s32 func_800951A8( s32 id )
 
     ctx = D_800D2DB8;
     if ( D_80134BD8.unk_0[D_800D2C58->unk_2] == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 1 ) {
-        return func_800950C8( id )->unk_1C >> 11;
+        return func_800950C8( id )->unk_1C.half >> 11;
     }
-    return ( func_800950C8( id )->unk_2 >> 3 ) & 0x1F;
+    return ( func_800950C8( id )->unk_2.half >> 3 ) & 0x1F;
 }
 
 /*

@@ -10,6 +10,7 @@
 
 #include "common.h"
 #include <kernel.h>
+#include "main/menu_window.h"
 
 // A GTE view: a rotation, translation and scale and the matrix built from them (placeholder
 // names, R7). Main's is D_8012CD38 (13CAC), which it hands to func_80021644 (10770); the battle
@@ -426,24 +427,26 @@ typedef struct {
     s16 unk_E;
 } UnkStruct_80134268;
 
-// one argument of the message text at D_8010DFB8: a number or a string, by what the message
-// expects (placeholder names, R7)
+// one script variable of D_8010DFB8: a number, or a pointer the script or the menus put there
+// (placeholder names, R7)
 typedef union {
     s32     n;
-    char    *str;
+    char    *str;           // a message argument string
+    u8      *text;          // a text line (func_8005403C)
 } unkMessageArg_t;
 
 // The block at D_8010DFB8 (used by 33EE8, 41554, 48D0C, 6C9EC, 827E4, 858BC, 97C70; stores to it
-// are ordered like struct member stores in retail, so it is modelled as one object; its extent is
-// open; placeholder names, R7)
+// are ordered like struct member stores in retail, so it is modelled as one object; func_800A73A0
+// (966F8) copies 0x200 bytes of the save data over it; placeholder names, R7)
 typedef struct {
-    unkMessageArg_t unk_0[10];      // message arguments: func_800AE788 stores a price,
-                                    // func_800ADF9C an item name and number
-    u8              *unk_28;        // the two text lines func_8005403C draws at rows 3, 4
-    u8              *unk_2C;
-    u8              unk_30[0x4];
-    s32             unk_34;         // func_800588A4 stores a D_80133DD8.unk_174 entry
-    u8              unk_38[0x9C];
+    unkMessageArg_t unk_0[20];      // the script variables: a negative operand v is variable
+                                    // v + 20 (func_80050D44). [0..9] are the message arguments
+                                    // (func_80052814 reads digit n as [n]: func_800AE788 stores a
+                                    // price, func_800ADF9C an item name and number); [10], [11]
+                                    // the two text lines func_8005403C draws at rows 3, 4; [13]
+                                    // a D_80133DD8.unk_174 entry (func_800588A4); [19] tested
+                                    // by func_80045F84
+    u8              unk_50[0x84];
     s32             unk_D4;         // func_80058A98 tests it for 0 (= D_8010E08C)
     s32             unk_D8;         // 62670: set to 1, then waited on until 0 (= D_8010E090)
     char            *unk_DC[22];    // string table indexed by func_800A9D50
@@ -627,18 +630,27 @@ typedef struct {
     u8              unk_8[0x18];
 } unk800D2D38_t;
 
+// one level of the script's loop stack, D_8012D108.unk_80 (func_8004CAEC; placeholder names, R7)
+typedef struct {
+    u8                  *unk_0;     // the loop's opcode, where it starts again
+    u8                  *unk_4;     // where the script goes on after it (func_80050C14)
+} unk8012D188_t;
+
 // The block at D_8012D108 (used by 10770, 12B34, 13CAC, 1EEF4, 281D4, 2D704, 33EE8, 41554,
 // 48D0C, 515FC, 53710, 62670; placeholder names, R7): the script cursor, then pointers into the
 // loaded map data, most of them set by func_8004BBE4 (33EE8) from the table at unk_24. One
 // object: func_8004BBE4 and 12B34's func_800247AC hold a member's address in a register and
-// reach it through that. Its extent past unk_84 is open. The pointers whose targets no recovered
-// code reads yet are u8 *
+// reach it through that. It ends at D_8012D228 (after the loop stack). The pointers whose targets
+// no recovered code reads yet are u8 *
 typedef struct {
     u8                  *unk_0;     // the script cursor: 33EE8 reads it byte by byte
-    s16                 *unk_4;
-    s32                 unk_8;
-    s32                 unk_C;
-    s32                 unk_10;
+    UnkStruct_8012CC18  *unk_4;     // the script's text box (func_8004C660)
+    s32                 unk_8;      // the command that goes on next frame (its D_800C85DC
+                                    // index, from the command's return), < 0 for none
+                                    // (func_80050464)
+    s32                 unk_C;      // levels on the call stack D_8012D060, at most 10
+                                    // (func_8004C34C)
+    s32                 unk_10;     // levels on the loop stack unk_80 (func_8004CAEC)
     s32                 unk_14;
     s32                 unk_18;
     s32                 unk_1C;
@@ -652,8 +664,9 @@ typedef struct {
                                     // (func_8002F250)
     unk8012D140_t       *unk_38;
     UnkActorDef_800588A4 *unk_3C;
-    u8                  *unk_40;
-    u8                  *unk_44;
+    u16                 *unk_40;    // byte offsets from unk_24, per actor (func_800500F4)
+    u16                 *unk_44;    // byte offsets from unk_24, per D_800D2FC0 rectangle
+                                    // (func_8004C34C)
     u8                  *unk_48;
     struct EXEC         *unk_4C;    // an exec header: func_8002FB14 and func_8002FD50 (1EEF4) run
                                     // it with Exec
@@ -670,8 +683,7 @@ typedef struct {
     u8                  *unk_74;
     UnkStruct_8012D180  *unk_78;    // set by func_800654E0
     u8                  *unk_7C;
-    s32                 unk_80;
-    s32                 unk_84;
+    unk8012D188_t       unk_80[20]; // the loop stack (func_8004CAEC)
 } unk8012D108_t;
 
 // The mouse and controller block at D_8012D228 (used by 10770, 13CAC, 55710, 966F8; placeholder
@@ -704,11 +716,13 @@ extern s32              D_800D2F5C;         // 10770, 1EEF4; seconds, 3599..3240
 
 // the script and map block (owner open: .bss)
 extern unk8012D108_t    D_8012D108;
+extern u8               *D_8012D060[10];    // the script's call stack: where each call returns
+                                            // to (func_8004C34C, func_8004C150)
 extern unk800D2D38_t    *D_800D2D38;        // .sbss common, defined by the units that reach it
                                             // through $gp (13CAC, 1EEF4, 33EE8)
 extern s16              D_800D2FC0;         // the D_8012D108.unk_2C rectangle the view is in; a
                                             // .sbss common, defined by the units that reach it
-                                            // through $gp (10770, 13CAC)
+                                            // through $gp (10770, 13CAC, 33EE8)
 
 // Three halfwords set by 33EE8's func_8004BD4C (owner open). One object: func_80026674 (13CAC)
 // does not move the load of [1] above its store, func_800313FC (1EEF4) steps all three against

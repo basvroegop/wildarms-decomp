@@ -33,12 +33,14 @@ extern s32              D_80106460[24];     // also 13CAC
 // 1EEF4.c
 //
 void func_8002FB14( s32 n );
+void func_8002FC1C( s32 flags );    // flag bits 24.. pick what it sets up
 s32  func_8002FF34( void );
 void func_8002FF70( s16 layer );
 s32  func_8002FFBC( s32 dir );      // dir turned by the view, 0..23
 void func_8003000C( void );
 void func_80030058( void );
 s32  func_8003050C( s32 id );
+void func_80030568( s32 id );       // makes id the current D_800D3038
 void func_80030964( s32 ch, s32 tool );     // sets D_80133DD8.unk_14[ch].unk_0
 void func_800309A0( s32 n );
 s32  func_80030ED8( void );

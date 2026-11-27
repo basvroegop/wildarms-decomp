@@ -72,7 +72,7 @@ void func_80045BC0( unkWindow_t *win, s32 id, s32 arg2 );
 void func_80045D3C( void );
 void func_80045DC8( void );
 void func_80045E74( void );
-s32  func_80045F84( s32 arg0 );
+s32  func_80045F84( s32 n );
 s32  func_80045FB0( s32 value, s32 max, s32 status );   // 2 when value <= max / 10 or status
 s32  func_80045FEC( unkCharacter_t *ch );       // text colour flags for ch
 s32  func_8004600C( s32 value, s32 max );       // text colour of value out of max: 6 at 0, 5 at
@@ -80,15 +80,19 @@ s32  func_8004600C( s32 value, s32 max );       // text colour of value out of m
 s32  func_80046058( s32 id );       // slot of id in D_80133DD8.unk_174, or a free one
 s32  func_800460CC( s32 id );          // how many of entry id the list holds
 s32  func_80046124( s32 id );       // equipment slots holding entry id
+s32  func_80046178( s32 ch, s32 slot, s32 i );
 s32  func_800461DC( UnkStruct_800A8950 *rec, s32 i, s32 id );
 void func_800465D8( s32 id, s32 level );
 void func_800468F8( void );
+void func_80046BFC( unkCharacter_t *ch, s32 id );
+void func_80046CE8( unkCharacter_t *ch, s32 id, s32 clamp );
 void func_80046E1C( UnkUnitDef_8009BA8C *def );
 void func_80046EE0( unkCharacter_t *ch, s32 arg1, s32 id );
 UnkStruct_800139CC *func_8004702C( s32 id );
 s32  func_80047048( s32 id );
 s32  func_80047090( s32 id );
 s32  func_800470BC( UnkStruct_800139CC *rec );
+s32  func_800475B8( s32 id, s32 mode, s32 target );
 s32  func_80047718( s32 id, s32 mode, s32 target );
 s32  func_800477B4( s32 id, s32 mode, s32 target );
 s32  func_80047874( s32 arg0, s32 arg1, s32 arg2 );    // a D_800C7F9C handler; reads no argument
@@ -158,11 +162,14 @@ void func_8004BF6C( void );
 s32  func_8004BFCC( void );
 void func_8004C0BC( void );
 s32  func_8004C140( void );     // an actor id for func_8003ADE8 (the callers do not sign-extend)
+s32  func_8004C34C( void );
 s32  func_8004C41C( void );
+s32  func_8004C660( s32 op );
 s32  func_8004C9E0( void );
 s32  func_8004CA10( void );
 s32  func_8004CA4C( void );
 s32  func_8004CAA4( void );
+s32  func_8004CAEC( void );
 void func_8004CC68( s32 n );
 void func_8004CDD0( s32 n );
 s32  func_8004CF6C( void );
@@ -183,6 +190,7 @@ s32  func_80050C78( u8 **cursor );      // runs the script opcode at *cursor (D_
 s32  func_80050CC4( u8 **cursor, s32 set );
 s32  func_80050CF0( u8 **cursor, s32 set );
 s32  func_80050D24( u8 **cursor, s32 set );
+s32  func_80050D44( u8 **cursor, s32 set );
 void func_80050DC0( s32 i );
 void func_80050E04( s32 i );
 s32  func_80050E4C( s32 i );                    // flag i of D_80104570: -1 when set

@@ -351,7 +351,7 @@ s32 func_800588A4( unkWindow_t *win )
     s32 ret;
     UnkActor_8003ADE8 *actor;
 
-    D_8010DFB8.unk_34 = D_80133DD8.unk_174[D_800D2C58->unk_C];
+    D_8010DFB8.unk_0[13].n = D_80133DD8.unk_174[D_800D2C58->unk_C];
     ret = func_80047D58();
     switch ( ret ) {
     case 2:

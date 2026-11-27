@@ -22,17 +22,42 @@ typedef struct {
     u32     unk_4_28 : 4;   // ... unk_12
 } unkLevel_t;
 
+// A halfword of UnkStruct_800139CC that retail reads both whole (lhu, flag bits and fields above
+// bit 7) and by its bytes (lbu): a union (placeholder names, R7)
+typedef union {
+    u16 half;
+    u8  byte[2];
+} unk800139CCHalf_t;
+
 // 0x24-byte records per entry id (read by 33EE8, 5BA18, 6C9EC, 712B4, 827E4, 97C70; 827E4's
 // func_800950C8 returns one); placeholder names, R7
 typedef struct {
-    u8  unk_0;
-    u8  unk_1;
-    u16 unk_2;      // flags: bits 1-2 tested by func_800950E4, bits 3-7 a field
-    u8  unk_4[0x16];
-    u16 unk_1A;     // price: func_800AB3B0 pays 3/4 of it per entry sold, 0 = cannot be sold
-    u16 unk_1C;     // the same as unk_2 for character 2 with unk_F9 set: bits 9-10, bits 11-15
-    u8  unk_1E[0x2];
-    u8  unk_20[4];  // copied to a battle unit's unk_F5 (func_800703AC)
+    u16                 unk_0_0 : 4;    // bit per character id 0..3 (func_80046178, 97C70;
+                                        // every user reads it with lhu and masks 0xF)
+    u16                 unk_0_4 : 4;
+    u8                  unk_1;          // flags: bit 0 makes unk_8 percentages
+                                        // (func_800461DC), bits 4.. per party slot
+                                        // (func_80046178, 97C70)
+    unk800139CCHalf_t   unk_2;          // half: bit 0 used up (func_800470BC), bits 1-2 tested by
+                                        // func_800950E4, bits 3-7 a field; byte[1]: a status
+                                        // mask (func_800487F0), with unk_4..unk_7 or-ed into a
+                                        // battle unit's unk_F0..unk_F4 (func_80080018)
+    u8                  unk_4;
+    u8                  unk_5;
+    u8                  unk_6;
+    u8                  unk_7;
+    u16                 unk_8[9];       // per stat, as UnkStruct_800A8950.unk_C: func_800461DC
+                                        // indexes it, func_800475B8 adds [0..3] and [8] to a
+                                        // character's unk_C..unk_12 and unk_1C
+    u16                 unk_1A;         // price: func_800AB3B0 pays 3/4 of it per entry sold, 0 =
+                                        // cannot be sold
+    unk800139CCHalf_t   unk_1C;         // byte[0]: a percentage (func_80046BFC); half: bits 9-10
+                                        // and 11-15 as unk_2's bits 1-2 and 3-7, for character 2
+                                        // with unk_F9 set (827E4, 712B4)
+    u8                  unk_1E;
+    u8                  unk_1F;         // the sort key of the entry list (func_80045E74)
+    u8                  unk_20[4];      // copied to a battle unit's unk_F5 (func_800703AC);
+                                        // [1], [2]: flags (func_80046908, func_80046BFC)
 } UnkStruct_800139CC;
 
 // 0xC-byte records (used by 8B14C, 97C70; func_8009D824 returns one)

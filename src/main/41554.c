@@ -360,9 +360,9 @@ s32 func_8005403C( s32 flags )
     s32 w4;
 
     flags |= 0x40;
-    w3 = func_800540F4( D_8010DFB8.unk_28, D_800D2EE2 + D_800D2EC6 * 3, D_800D2EE4 + D_800D2ED8 * 3,
+    w3 = func_800540F4( D_8010DFB8.unk_0[10].text, D_800D2EE2 + D_800D2EC6 * 3, D_800D2EE4 + D_800D2ED8 * 3,
                         32, 0, flags );
-    w4 = func_800540F4( D_8010DFB8.unk_2C, D_800D2EE2 + D_800D2EC6 * 4, D_800D2EE4 + D_800D2ED8 * 4,
+    w4 = func_800540F4( D_8010DFB8.unk_0[11].text, D_800D2EE2 + D_800D2EC6 * 4, D_800D2EE4 + D_800D2ED8 * 4,
                         32, 0, flags );
     return ( w3 > w4 ) ? w3 : w4;
 }

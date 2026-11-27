@@ -1078,9 +1078,6 @@ void func_8007AFBC( UnkCtx_80071C48 *ctx, UnkObj_8007AFBC *obj )
     D_800C935C[obj->unk_138]( ctx, obj );
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: exact (checked, relocations only) with a prototype for func_800678BC
-// ( UnkCtx_80071C48 *ctx ), which 55710.h does not have yet (header request).
 /*
 ================
 func_8007B000
@@ -1108,9 +1105,6 @@ void func_8007B000( UnkCtx_80071C48 *ctx )
         }
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007B000);
-#endif
 
 /*
 ================

@@ -124,6 +124,7 @@ s32  func_8007AE00( UnkCtx_80071C48 *ctx, UnkObj_8007AFBC *obj );
 s32  func_8007AE9C( UnkCtx_80071C48 *ctx, UnkObj_8007AFBC *obj );
 s32  func_8007AF90( UnkCtx_80071C48 *ctx, UnkObj_8007AFBC *obj );
 void func_8007AFBC( UnkCtx_80071C48 *ctx, UnkObj_8007AFBC *obj );
+void func_8007B000( UnkCtx_80071C48 *ctx );
 void func_8007CF18( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target,
                     s32 row );
 void func_8007D11C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );

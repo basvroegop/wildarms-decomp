@@ -28,6 +28,7 @@ s16 D_800D2F34;
 s16 D_800D2F38;
 s16 D_800D2F6C;
 s16 D_800D2F6E;
+s16 D_800D2FC0;
 
 /*
 ================
@@ -197,9 +198,52 @@ void func_80045DC8( void )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80045E74);
+/*
+================
+func_80045E74
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80045F84);
+Sorts the item windows' list (and its counts) by the entries' unk_1F
+================
+*/
+void func_80045E74( void )
+{
+    s32 i;
+    s32 j;
+    s32 a;
+    s32 b;
+    s32 n;
+    s32 m;
+
+    for ( i = 0; i < D_800D2D5A - 1; i++ ) {
+        for ( j = i + 1; j < D_800D2D5A; j++ ) {
+            a = D_8010E6C0[i];
+            b = D_8010E6C0[j];
+            if ( D_800139CC[a].unk_1F > D_800139CC[b].unk_1F ) {
+                D_8010E6C0[i] = b;
+                D_8010E6C0[j] = a;
+                n = D_80104E00[i];
+                m = D_80104E00[j];
+                D_80104E00[i] = m;
+                D_80104E00[j] = n;
+            }
+        }
+    }
+}
+
+/*
+================
+func_80045F84
+
+n, but 3 for 2 while script variable 19 is 0
+================
+*/
+s32 func_80045F84( s32 n )
+{
+    if ( n == 2 && D_8010DFB8.unk_0[19].n == 0 ) {
+        n = 3;
+    }
+    return n;
+}
 
 /*
 ================
@@ -331,9 +375,57 @@ s32 func_80046124( s32 id )
     return n;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80046178);
+/*
+================
+func_80046178
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_800461DC);
+Whether the entry in list slot i of D_80133DD8.unk_174 is for character ch (its unk_0_0 bit)
+and slot slot (unk_1 bit 4 - slot)
+================
+*/
+s32 func_80046178( s32 ch, s32 slot, s32 i )
+{
+    s32 id;
+    s32 result;
+
+    id = D_80133DD8.unk_174[i];
+    result = 0;
+    if ( ( D_800139CC[id].unk_0_0 >> ch ) & 1 ) {
+        result = ( D_800139CC[id].unk_1 & ( 0x10 >> slot ) ) != 0;
+    }
+    return result;
+}
+
+/*
+================
+func_800461DC
+
+Stat i that entry id adds to rec: its unk_8[i], or with unk_1 bit 0 set that percentage of
+rec's own stat (at least 1; 0 when the percentage is 0)
+================
+*/
+s32 func_800461DC( UnkStruct_800A8950 *rec, s32 i, s32 id )
+{
+    UnkStruct_800139CC *e;
+    s32 n;
+    s32 result;
+
+    e = &D_800139CC[id];
+    if ( e->unk_1 & 1 ) {
+        if ( e->unk_8[i] != 0 ) {
+            n = rec->unk_C[i] * e->unk_8[i] / 100;
+            result = 1;
+            if ( n != 0 ) {
+                result = n;
+            }
+        } else {
+            result = 0;
+        }
+    } else {
+        result = e->unk_8[i];
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80046274);
 
@@ -356,9 +448,85 @@ void func_800468F8( void )
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80046908);
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80046BFC);
+/*
+================
+func_80046BFC
+
+Raises ch's unk_6 (unk_20[2] flags 0x60) and unk_A (flags 0x18) by the percentage of entry id,
+at most 9999
+================
+*/
+void func_80046BFC( unkCharacter_t *ch, s32 id )
+{
+    UnkStruct_800139CC *e;
+    u8 flags;
+
+    e = &D_800139CC[id];
+    flags = e->unk_20[2];
+    if ( flags & 0x60 ) {
+        ch->unk_6 += ch->unk_6 * e->unk_1C.byte[0] / 100;
+        if ( ch->unk_6 > 9999 ) {
+            ch->unk_6 = 9999;
+        }
+    }
+    if ( flags & 0x18 ) {
+        ch->unk_A += ch->unk_A * e->unk_1C.byte[0] / 100;
+        if ( ch->unk_A > 9999 ) {
+            ch->unk_A = 9999;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80046CE8);
+#ifdef NON_MATCHING
+/*
+================
+func_80046CE8
+
+Recomputes ch's unk_6 (unk_20[2] flags 0x60 of entry id) and unk_A (flags 0x18) from its level
+records up to its level; with clamp, unk_4 and unk_8 are cut down to them
+
+NON_MATCHING: 8 words, registers only (t1/t2 hold flags and levels the other way round). Retail
+reaches each stat pair (unk_4/unk_6, unk_8/unk_A) and the level bytes through pointers (ch + 4,
+levels + 4 and + 5, stepping 8) and so reloads ch->unk_2 after every store; this draft spells
+that with an offset cast (R4), since unkLevel_t's bytes are bitfields. Probably an inline
+helper over a stat pair, not recovered
+================
+*/
+void func_80046CE8( unkCharacter_t *ch, s32 id, s32 clamp )
+{
+    unkLevel_t *levels;
+    u8 flags;
+    s16 *stat;
+    u8 *gain;
+    s32 i;
+
+    levels = D_800187A4[ch - D_80133DD8.unk_14];
+    flags = D_800139CC[id].unk_20[2];
+    if ( flags & 0x60 ) {
+        stat = &ch->unk_4;
+        gain = (u8 *)levels + 4;
+        ch->unk_6 = 0;
+        for ( i = 0; i <= ch->unk_2; i++, gain += 8 ) {
+            stat[1] += *gain;
+        }
+        if ( clamp && stat[1] < stat[0] ) {
+            stat[0] = stat[1];
+        }
+    }
+    if ( flags & 0x18 ) {
+        stat = &ch->unk_8;
+        gain = (u8 *)levels + 5;
+        ch->unk_A = 0;
+        for ( i = 0; i <= ch->unk_2; i++, gain += 8 ) {
+            stat[1] += *gain;
+        }
+        if ( clamp && stat[1] < stat[0] ) {
+            stat[0] = stat[1];
+        }
+    }
+}
+#endif
 
 /*
 ================
@@ -414,7 +582,7 @@ s32 func_80047048( s32 id )
 {
     u32 flags;
 
-    flags = func_8004702C( id )->unk_2 >> 1;
+    flags = func_8004702C( id )->unk_2.half >> 1;
     if ( D_800D2C50 & 0x40000000 ) {
         return flags & 1;
     }
@@ -430,7 +598,7 @@ The 5-bit field at bit 3 of entry id's D_800139CC flags
 */
 s32 func_80047090( s32 id )
 {
-    return ( func_8004702C( id )->unk_2 >> 3 ) & 0x1F;
+    return ( func_8004702C( id )->unk_2.half >> 3 ) & 0x1F;
 }
 
 /*
@@ -443,13 +611,51 @@ how many are left
 */
 s32 func_800470BC( UnkStruct_800139CC *rec )
 {
-    D_80133DD8.unk_274[D_800D2C58->unk_C] -= rec->unk_2 & 1;
+    D_80133DD8.unk_274[D_800D2C58->unk_C] -= rec->unk_2.half & 1;
     return D_80133DD8.unk_274[D_800D2C58->unk_C];
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80047114);
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_800475B8);
+/*
+================
+func_800475B8
+
+D_800C7F9C handler: adds entry id's stats to character target (unk_8[0..3] to unk_C..unk_12,
+unk_8[8] to unk_1C, which stops at 4), and derives unk_14..unk_1A from them; uses up the entry
+then (2 once none are left). 0 when unk_1C was already full
+================
+*/
+s32 func_800475B8( s32 id, s32 mode, s32 target )
+{
+    unkCharacter_t *ch;
+    UnkStruct_800139CC *rec;
+    s32 result;
+
+    ch = &D_80133DD8.unk_14[target];
+    rec = func_8004702C( id );
+    ch->unk_C += rec->unk_8[0];
+    ch->unk_E += rec->unk_8[1];
+    ch->unk_10 += rec->unk_8[2];
+    ch->unk_12 += rec->unk_8[3];
+    ch->unk_14 = ch->unk_C;
+    ch->unk_16 = ch->unk_E / 2;
+    ch->unk_18 = ch->unk_10 / 2;
+    ch->unk_1A = ch->unk_12 / 10;
+    ch->unk_1C += rec->unk_8[8];
+    result = 1;
+    if ( ch->unk_1C > 4 ) {
+        ch->unk_1C = 4;
+        result = 0;
+    }
+    if ( result != 0 ) {
+        if ( func_800470BC( rec ) == 0 ) {
+            result = 2;
+        }
+        func_80045B58( NULL );
+    }
+    return result;
+}
 
 /*
 ================
@@ -1907,7 +2113,29 @@ s32 func_8004C140( void )
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004C150);
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004C34C);
+/*
+================
+func_8004C34C
+
+Script command: calls the script at the 16-bit offset after the opcode (0xFFFE: the script of
+the current rectangle D_800D2FC0), returning after the offset; the call stack D_8012D060 keeps
+at most 10
+================
+*/
+s32 func_8004C34C( void )
+{
+    if ( D_8012D108.unk_C >= 10 ) {
+        D_8012D108.unk_C--;
+    }
+    D_8012D060[D_8012D108.unk_C++] = D_8012D108.unk_0 + 2;
+    if ( ( D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 ) ) == 0xFFFE ) {
+        D_8012D108.unk_0 =
+            func_80050BD4( (u8 *)D_8012D108.unk_24 + D_8012D108.unk_44[D_800D2FC0] );
+    } else {
+        D_8012D108.unk_0 = func_80050C14( D_8012D108.unk_0 );
+    }
+    return -2;
+}
 
 /*
 ================
@@ -1927,7 +2155,27 @@ s32 func_8004C41C( void )
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004C454);
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004C660);
+/*
+================
+func_8004C660
+
+Script commands 4 and 5: opens the panel of the script's text box (state 5 next), then waits
+for it to close and closes the box (-1, done)
+================
+*/
+s32 func_8004C660( s32 op )
+{
+    if ( op == 5 ) {
+        if ( func_80055398( &D_8012D108.unk_4->unk_8 ) ) {
+            func_80052684( D_8012D108.unk_4 );
+            op = -1;
+        }
+    } else {
+        func_8005537C( &D_8012D108.unk_4->unk_8 );
+        op = 5;
+    }
+    return op;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004C6DC);
 
@@ -1990,7 +2238,36 @@ s32 func_8004CAA4( void )
     return -2;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004CAEC);
+/*
+================
+func_8004CAEC
+
+Script command: a loop while the condition after the opcode holds. The first pass pushes the
+loop's start and end on the loop stack (at most 20); when the condition fails, the script goes
+on after the loop and the level is popped
+================
+*/
+s32 func_8004CAEC( void )
+{
+    u8 *start;
+    s32 cond;
+
+    start = D_8012D108.unk_0;
+    cond = func_80052128( &D_8012D108.unk_0, 0 );
+    if ( D_8012D108.unk_10 == 0 || start - 1 != D_8012D108.unk_80[D_8012D108.unk_10 - 1].unk_0 ) {
+        if ( D_8012D108.unk_10 >= 20 ) {
+            D_8012D108.unk_10--;
+        }
+        D_8012D108.unk_80[D_8012D108.unk_10].unk_0 = start - 1;
+        D_8012D108.unk_80[D_8012D108.unk_10].unk_4 = func_80050C14( D_8012D108.unk_0 );
+        D_8012D108.unk_10++;
+    }
+    D_8012D108.unk_0 = func_80050C4C( D_8012D108.unk_0, cond == 0 );
+    if ( cond == 0 && D_8012D108.unk_10 != 0 ) {
+        D_8012D108.unk_10--;
+    }
+    return -2;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004CBFC);
 
@@ -2336,7 +2613,27 @@ s32 func_80050D24( u8 **cursor, s32 set )
     return rand();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80050D44);
+/*
+================
+func_80050D44
+
+Script operand: a variable of D_8010DFB8 (a negative number n is variable n + 20); with set > 0
+it first takes the value of the expression after it
+================
+*/
+s32 func_80050D44( u8 **cursor, s32 set )
+{
+    s32 i;
+
+    i = func_80050C78( cursor );
+    if ( i < 0 ) {
+        i += 20;
+    }
+    if ( set > 0 ) {
+        D_8010DFB8.unk_0[i].n = func_80050C78( cursor );
+    }
+    return D_8010DFB8.unk_0[i].n;
+}
 
 /*
 ================
