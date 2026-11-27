@@ -404,7 +404,8 @@ s32 func_80085C4C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 INCLUDE_ASM("asm/main/nonmatchings/74684", func_80085EA8);
 #ifdef NON_MATCHING
 // NON_MATCHING: retail's frame is 0x40 bytes larger (0x68), unread, as in func_800846F4 and
-// func_800871B4; and retail keeps the -1 for D_800D2AB0 in $a2, not $v0. Otherwise exact
+// func_800871B4 (declared-local storage; the evidence is at func_800846F4, 712B4); and retail
+// keeps the -1 for D_800D2AB0 in $a2, not $v0. Otherwise exact
 /*
 ================
 func_80085EA8
@@ -873,7 +874,7 @@ INCLUDE_ASM("asm/main/nonmatchings/74684", func_800871B4);
 // NON_MATCHING: two walls. With D_800D2DFA as an s16 of its own (not D_800D2DF4.unk_6) the
 // stores of the sound fall below the reload of unk_128 as in retail (see func_8008225C, 712B4);
 // then only the frame differs: retail's is 0x40 bytes larger (0x70), unread, as in
-// func_800846F4 (712B4)
+// func_800846F4 (712B4; declared-local storage, the evidence is there)
 /*
 ================
 func_800871B4

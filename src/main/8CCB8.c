@@ -2034,7 +2034,12 @@ Starts a one-entry effect of kind 0x67 at unit's top
 
 NON_MATCHING: retail's frame is 0x40 bytes larger (0xA0, not 0x60) with
 nothing stored there: room for a second UnkEffectEntry_80087A74 that is never used. Otherwise exact
-(an unused-stack-area case, AGENTS.md Uitgestelde besluiten)
+(an unused-stack-area case, AGENTS.md Uitgestelde besluiten). The slot lies above entry, so it is
+a local declared after it, a temporary or an inlined helper's frame. Tried, all flat: the
+assignment tested in the if (i = ...), the entry set up by an inline helper (by pointer and as
+the whole call), the effect record through an inline accessor, *func_80071A8C copied whole. An
+inline helper returning the entry by value or taking it by value gives a 0x40 temporary, but
+with a copy loop retail does not have
 ================
 */
 s32 func_800A2C5C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 id )

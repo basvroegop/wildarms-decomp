@@ -95,6 +95,7 @@ void func_8006F880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 s32  func_8006F900( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkMove_8006C250 *move,
                     s32 group, s32 slot );       // R36: falls off its end (implicit int)
 s32  func_8006FF60( UnkCtx_80071C48 *ctx, s32 group, s32 slot, s32 arg3 );
+s32  func_8006FFB4( s32 id );
 s32  func_80070088( UnkCtx_80071C48 *ctx, s32 mode );
 void func_800700E4( UnkUnit_80071C48 *unit );
 void func_8007012C( UnkUnit_80071C48 *unit );
