@@ -117,7 +117,39 @@ void func_8017C628( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 arg2 )
 void func_8017C654(void) {
 }
 
-INCLUDE_ASM("asm/cdef06/nonmatchings/0", func_8017C65C);
+/*
+================
+func_8017C65C
+
+Starts effect 0xC9 on unit: 12 entries of kind 0x40 at its place plus its offset, each starting
+a frame after the one before; the effect's timer is its own record number
+================
+*/
+s32 func_8017C65C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
+{
+    UnkEffectEntry_80087A74 entries[12];
+    UnkEffect_800877E8 *effect;
+    s32 i;
+    s32 n;
+
+    for ( i = 0; i < 12; i++ ) {
+        entries[i].unk_0 = 4;
+        entries[i].unk_1 = 0x40;
+        entries[i].unk_3 = 0;
+        entries[i].unk_4.unk_C = func_80071A8C( unit )->unk_2C;
+        func_8006CEF4( &entries[i].unk_4.unk_C, func_80071A94( unit ) );
+        entries[i].unk_4.unk_4 = i;
+    }
+    n = func_800A1C6C( ctx, 0xC9, 12, entries );
+    if ( n >= 0 ) {
+        effect = &D_800D2CDC[n];
+        effect->unk_6 = n;
+        effect->unk_8[0].unk_4.unk_1C.vz = 0x100;
+        effect->unk_8[0].unk_4.unk_8 = func_80071AE8( unit ) / 256;
+        D_8012D3F0[n].unk_0 = unit;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/cdef06/nonmatchings/0", func_8017C798);
 

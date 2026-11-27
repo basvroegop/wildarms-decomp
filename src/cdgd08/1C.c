@@ -134,7 +134,36 @@ s32 func_8017C598( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
 
 INCLUDE_ASM("asm/cdgd08/nonmatchings/1C", func_8017C644);
 
-INCLUDE_ASM("asm/cdgd08/nonmatchings/1C", func_8017C9DC);
+/*
+================
+func_8017C9DC
+
+Starts effect 0x5E9 on target: one entry of kind 2 at its place plus its offset, with x and y
+then cleared; the effect's timer 4
+================
+*/
+s32 func_8017C9DC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    UnkEffect_800877E8 *effect;
+    s32 i;
+    s32 id;
+
+    for ( i = 0; i < 1; i++ ) {
+        entries[i].unk_0 = 2;
+        entries[i].unk_1 = 2;
+        entries[i].unk_4.unk_C = func_80071A8C( target )->unk_2C;
+        func_8006CEF4( &entries[i].unk_4.unk_C, func_80071A94( target ) );
+        entries[i].unk_4.unk_C.vx = 0;
+        entries[i].unk_4.unk_C.vy = 0;
+    }
+    id = func_800A1C6C( ctx, 0x5E9, 1, entries );
+    if ( id >= 0 ) {
+        effect = &D_800D2CDC[id];
+        effect->unk_6 = 4;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/cdgd08/nonmatchings/1C", func_8017CAD0);
 

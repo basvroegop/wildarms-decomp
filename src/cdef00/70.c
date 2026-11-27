@@ -218,9 +218,59 @@ INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017CD4C);
 
 INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017CF30);
 
-INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017D110);
+/*
+================
+func_8017D110
 
-INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017D204);
+Command callback: light vectors D_801804D0 (0x1000, 0x1000, 0x1000), then spawns effect 0x387
+from unit to target
+================
+*/
+void func_8017D110( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    func_8017C610( 0x1000, 0x1000, 0x1000, 0, 0, 0 );
+    D_80180548.unk_0 = 0xC000201;
+    D_80180548.unk_18 = 0x387;
+    D_80180548.unk_6 = 2;
+    D_80180548.unk_7 = 0x66;
+    D_80180548.unk_4 = 2;
+    D_80180548.unk_5 = 1;
+    D_80180548.unk_9 = 0x10;
+    D_80180548.unk_8 = 0x10;
+    D_80180548.unk_C = 0x5E;
+    D_80180548.unk_10 = 1;
+    D_80180548.unk_B = 0;
+    D_80180548.unk_14 = 0;
+    D_80180548.unk_16 = 0;
+    func_8017C070( ctx, unit, target );
+}
+
+/*
+================
+func_8017D204
+
+Command callback: light vectors D_801804D0 (0x1000, 0x1000, 0x1000), then spawns effect 0x387
+on unit
+================
+*/
+void func_8017D204( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    func_8017C610( 0x1000, 0x1000, 0x1000, 0, 0, 0 );
+    D_80180548.unk_0 = 0xC000201;
+    D_80180548.unk_18 = 0x387;
+    D_80180548.unk_6 = 2;
+    D_80180548.unk_7 = 0x66;
+    D_80180548.unk_4 = 2;
+    D_80180548.unk_5 = 1;
+    D_80180548.unk_9 = 0x20;
+    D_80180548.unk_8 = 0x20;
+    D_80180548.unk_C = 0x5E;
+    D_80180548.unk_10 = 2;
+    D_80180548.unk_B = 0;
+    D_80180548.unk_14 = 0;
+    D_80180548.unk_16 = 0;
+    func_8017C070( ctx, unit, unit );
+}
 
 /*
 ================
@@ -341,7 +391,21 @@ INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017E4E0);
 
 INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017E758);
 
-INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017E9D8);
+/*
+================
+func_8017E9D8
+================
+*/
+void func_8017E9D8( UnkEffect_800877E8 *rec, s32 arg1, UnkEffectEntry_80087A74 *entry,
+                    UnkModel_800789BC *model )
+{
+    UnkMove_8006C250 *move = &entry->unk_4;
+
+    if ( rec->unk_0 - 1 == 1 ) {
+        func_8017C6DC( move );
+        model->unk_4.unk_4.vz += 0x100;
+    }
+}
 
 INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017EA28);
 

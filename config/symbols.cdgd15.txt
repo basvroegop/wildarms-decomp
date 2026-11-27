@@ -9,3 +9,7 @@
 func_8017C65C = 0x8017C65C; // type:func
 func_8017CA80 = 0x8017CA80; // type:func
 func_8017D0C0 = 0x8017D0C0; // type:func
+
+// ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
+// owner open; btl_local.h, 8CCB8.h) =====
+D_8012D3F0 = 0x8012D3F0; // size:0x280

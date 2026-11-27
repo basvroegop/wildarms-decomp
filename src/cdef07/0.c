@@ -184,9 +184,37 @@ s32 func_8017C5C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 kind, s32 a
 
 INCLUDE_ASM("asm/cdef07/nonmatchings/0", func_8017C704);
 
-INCLUDE_ASM("asm/cdef07/nonmatchings/0", func_8017C848);
+/*
+================
+func_8017C848
 
-INCLUDE_ASM("asm/cdef07/nonmatchings/0", func_8017C8E8);
+Command callback: when target has unk_C, effect 0x192 with four entries of kind 0x61; then 0x190
+for 2 frames
+================
+*/
+void func_8017C848( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    if ( target->unk_C != 0 ) {
+        func_8017C328( ctx, unit, target, 0x61, 4, func_80071AE8( target ) / 256 * 4, 0x18 );
+    }
+    func_8017C000( ctx, unit, target, 2 );
+}
+
+/*
+================
+func_8017C8E8
+
+Command callback: when target has unk_C, effect 0x192 with four entries of kind 0x62; then 0x190
+for 3 frames
+================
+*/
+void func_8017C8E8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    if ( target->unk_C != 0 ) {
+        func_8017C328( ctx, unit, target, 0x62, 4, func_80071AE8( target ) / 256 * 4, 0x18 );
+    }
+    func_8017C000( ctx, unit, target, 3 );
+}
 
 /*
 ================
@@ -198,7 +226,38 @@ void func_8017C988( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
     func_800A2F24( ctx, unit, target );
 }
 
-INCLUDE_ASM("asm/cdef07/nonmatchings/0", func_8017C9A8);
+/*
+================
+func_8017C9A8
+
+Command callback: effect 0x196 from unit to target (one entry of kind 0x53 at target's place
+plus its offset, on the ground; the effect's timer 60), then an effect of kind 0x22 on target
+================
+*/
+s32 func_8017C9A8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entries[1];
+    UnkEffect_800877E8 *effect;
+    s32 i;
+    s32 id;
+
+    for ( i = 0; i < 1; i++ ) {
+        entries[i].unk_0 = 2;
+        entries[i].unk_1 = 0x53;
+        entries[i].unk_4.unk_C = func_80071A8C( target )->unk_2C;
+        func_8006CEF4( &entries[i].unk_4.unk_C, func_80071A94( target ) );
+        entries[i].unk_4.unk_C.vy = 0;
+    }
+    id = func_800A1C6C( ctx, 0x196, 1, entries );
+    if ( id >= 0 ) {
+        effect = &D_800D2CDC[id];
+        effect->unk_6 = 0x3C;
+        D_8012D3F0[id].unk_0 = unit;
+        D_8012D3F0[id].unk_4 = target;
+    }
+    func_8017C120( ctx, unit, target, 0x22, 0x40 );
+    return 0;
+}
 
 INCLUDE_ASM("asm/cdef07/nonmatchings/0", func_8017CAF0);
 
@@ -285,7 +344,18 @@ INCLUDE_ASM("asm/cdef07/nonmatchings/0", func_8017CD74);
 
 INCLUDE_ASM("asm/cdef07/nonmatchings/0", func_8017CFD4);
 
-INCLUDE_ASM("asm/cdef07/nonmatchings/0", func_8017D368);
+/*
+================
+func_8017D368
+
+Command callback: effects of kind 0x52 and 0x51 on target
+================
+*/
+void func_8017D368( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    func_8017C120( ctx, unit, target, 0x52, 0x40 );
+    func_8017C488( ctx, unit, target, 0x51, func_80071AE8( target ) / 256, 0x3C );
+}
 
 /*
 ================
@@ -297,9 +367,49 @@ void func_8017D3E8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
     func_800A3060( ctx, unit, target );
 }
 
-INCLUDE_ASM("asm/cdef07/nonmatchings/0", func_8017D408);
+/*
+================
+func_8017D408
 
-INCLUDE_ASM("asm/cdef07/nonmatchings/0", func_8017D4FC);
+Command callback: effect of kind 0xC on target, then effect 0x199: one entry of kind 0x47 at
+its place, 4 frames left
+================
+*/
+s32 func_8017D408( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entries[1];
+    s32 i;
+    s32 id;
+
+    func_8017C120( ctx, unit, target, 0xC, 0x60 );
+    for ( i = 0; i < 1; i++ ) {
+        entries[i].unk_0 = 2;
+        entries[i].unk_1 = 0x47;
+        entries[i].unk_4.unk_C = func_80071A8C( target )->unk_2C;
+        entries[i].unk_4.unk_4 = 4;
+    }
+    id = func_800A1C6C( ctx, 0x199, 1, entries );
+    if ( id >= 0 ) {
+        D_8012D3F0[id].unk_0 = target;
+    }
+    return 0;
+}
+
+/*
+================
+func_8017D4FC
+
+Command callback: when target has unk_C, effect 0x192 with four entries of kind 0x64; then 0x190
+for 6 frames
+================
+*/
+void func_8017D4FC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    if ( target->unk_C != 0 ) {
+        func_8017C328( ctx, unit, target, 0x64, 4, func_80071AE8( target ) / 256 * 4, 0x18 );
+    }
+    func_8017C000( ctx, unit, target, 6 );
+}
 
 INCLUDE_ASM("asm/cdef07/nonmatchings/0", func_8017D59C);
 

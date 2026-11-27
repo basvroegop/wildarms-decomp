@@ -82,7 +82,37 @@ void func_8017C598( UnkCtx_80071C48 *ctx )
     ctx->unk_710A = 4;
 }
 
-INCLUDE_ASM("asm/cdgd09/nonmatchings/1C", func_8017C600);
+/*
+================
+func_8017C600
+
+Starts effect 0x613 on target: one entry at its place plus its offset, with x and y
+then cleared, 16 frames left
+================
+*/
+s32 func_8017C600( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    UnkEffect_800877E8 *effect;
+    s32 i;
+    s32 id;
+
+    for ( i = 0; i < 1; i++ ) {
+        entries[i].unk_0 = 0;
+        entries[i].unk_1 = 0;
+        entries[i].unk_4.unk_C = func_80071A8C( target )->unk_2C;
+        func_8006CEF4( &entries[i].unk_4.unk_C, func_80071A94( target ) );
+        entries[i].unk_4.unk_C.vx = 0;
+        entries[i].unk_4.unk_C.vy = 0;
+        entries[i].unk_4.unk_4 = 0x10;
+    }
+    id = func_800A1C6C( ctx, 0x613, 1, entries );
+    if ( id >= 0 ) {
+        effect = &D_800D2CDC[id];
+        effect->unk_6 = 0x14;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/cdgd09/nonmatchings/1C", func_8017C6F8);
 

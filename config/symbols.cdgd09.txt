@@ -7,3 +7,7 @@
 // ===== Functions WILDARMS.EXE calls or passes as callbacks at this address (placeholder names; the
 // same address is a function start in this overlay; reports/overlays.md) =====
 func_8017C4AC = 0x8017C4AC; // type:func
+
+// ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
+// owner open; btl_local.h, 8CCB8.h) =====
+D_8012D3F0 = 0x8012D3F0; // size:0x280

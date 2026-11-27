@@ -3,3 +3,7 @@
 
 // ===== Rodata: strings and const data stay at file scope (INCLUDE_RODATA before their first user),
 // jump tables migrate into their functions: the order GCC 2.7.2 emits (reports/units.md, section 1) =====
+
+// ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
+// owner open; btl_local.h, 8CCB8.h) =====
+D_8012D3F0 = 0x8012D3F0; // size:0x280

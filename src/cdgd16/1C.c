@@ -4,6 +4,8 @@
 #include "common.h"
 #include "cdgd16/1C.h"
 
+#include <rand.h>
+
 INCLUDE_ASM("asm/cdgd16/nonmatchings/1C", func_8017C01C);
 
 /*
@@ -188,7 +190,36 @@ void func_8017C6F8( UnkCtx_80071C48 *ctx )
     ctx->unk_710A = 4;
 }
 
-INCLUDE_ASM("asm/cdgd16/nonmatchings/1C", func_8017C758);
+/*
+================
+func_8017C758
+
+Starts effect 0x5FA: 16 entries of kind 0x20 at pos moved by (0, -0xFA00, -0xDC00)
+================
+*/
+s32 func_8017C758( UnkCtx_80071C48 *ctx, VECTOR *pos )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    UnkEffect_800877E8 *effect;
+    s32 i;
+    s32 id;
+
+    for ( i = 0; i < 16; i++ ) {
+        entries[i].unk_0 = 0x20;
+        entries[i].unk_1 = 0;
+        entries[i].unk_4.unk_C.vx = pos->vx;
+        entries[i].unk_4.unk_C.vy = pos->vy - 0xFA00;
+        entries[i].unk_4.unk_C.vz = pos->vz - 0xDC00;
+    }
+    for ( i = 0; i < 1; i++ ) {
+        id = func_800A1C6C( ctx, 0x5FA, 16, entries );
+        if ( id >= 0 ) {
+            effect = &D_800D2CDC[id];
+            effect->unk_6 = i * 4;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/cdgd16/nonmatchings/1C", func_8017C838);
 
@@ -223,6 +254,36 @@ s32 func_8017CAEC( UnkCtx_80071C48 *ctx, VECTOR *pos )
 
 INCLUDE_ASM("asm/cdgd16/nonmatchings/1C", func_8017CB94);
 
-INCLUDE_ASM("asm/cdgd16/nonmatchings/1C", func_8017CF28);
+/*
+================
+func_8017CF28
+
+Starts effect 0x626 8 times: 16 entries each, of kinds 0x17 and 0x18 by turns, at random places
+ahead, each moving 0x20000 in z over 0x30..0x4F frames
+================
+*/
+s32 func_8017CF28( UnkCtx_80071C48 *ctx )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    s32 i;
+    s32 j;
+
+    for ( j = 0; j < 8; j++ ) {
+        for ( i = 0; i < 16; i++ ) {
+            entries[i].unk_0 = 4;
+            entries[i].unk_1 = ( i & 1 ) + 0x17;
+            entries[i].unk_4.unk_C.vx = ( ( rand() & 0x3FF ) - 0x1FF ) << 8;
+            entries[i].unk_4.unk_C.vy = -( ( rand() & 0xFF ) + 0x100 ) << 8;
+            entries[i].unk_4.unk_C.vz = -( ( rand() & 0xFF ) + 0x200 ) << 8;
+            entries[i].unk_4.unk_1C.vy = 0;
+            entries[i].unk_4.unk_1C.vx = entries[i].unk_4.unk_C.vx;
+            entries[i].unk_4.unk_1C.vz = entries[i].unk_4.unk_C.vz + 0x20000;
+            entries[i].unk_4.unk_0 = entries[i].unk_4.unk_4 = ( rand() & 0x1F ) + 0x30;
+            entries[i].unk_4.unk_8 = j * 16 + i;
+        }
+        func_800A1C6C( ctx, 0x626, 16, entries );
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/cdgd16/nonmatchings/1C", func_8017D044);

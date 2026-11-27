@@ -20,6 +20,7 @@ extern s32                  D_80180CBC;
 extern s32                  D_80180CC0;
 extern s32                  D_80180CC4;
 extern s32                  D_80180CC8;
+extern UnkSpawn_8017C070    D_80180CE8;     // the spawn record
 
 void func_8017C5B4( s32 r, s32 g, s32 b );
 void func_8017C62C( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );
@@ -30,5 +31,11 @@ void func_8017CDC0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
 void func_8017D1D8( UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz );
 void func_8017D39C( UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz );
 void func_8017D178( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+s32  func_8017C08C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C8C8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 flags, s32 arg3, s32 arg4 );
+void func_8017CC50( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_80180490( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C99C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, VECTOR *pos, s32 arg3, s32 arg4,
+                    s32 arg5, s32 arg6, s32 flags );
 
 #endif /* CDEF01_8C_H */

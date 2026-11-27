@@ -8,6 +8,9 @@
 #include "common.h"
 #include "main/main.h"
 
+// .data (still assembly: asm/cdef10/data/36DC.data.s)
+extern u8                   D_8017F6DC[8];  // the entry kinds of func_8017CC1C
+
 s32  func_8017C000( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target, s32 n );
 s32  func_8017C120( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target, s32 kind,
                     s32 radius );

@@ -99,7 +99,43 @@ void func_8017C5C8( UnkCtx_80071C48 *ctx )
     ctx->unk_710A = 4;
 }
 
-INCLUDE_ASM("asm/cdgd18/nonmatchings/1C", func_8017C628);
+/*
+================
+func_8017C628
+
+Starts effect 0x5FF 4 times on target, the n-th with timer n: 16 entries of kind 0x4F at pos
+moved by (0, 0x5000, -0xFA00), their unk_0 four times their index
+================
+*/
+s32 func_8017C628( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target,
+                   VECTOR *pos )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    UnkEffect_800877E8 *effect;
+    s32 i;
+    s32 j;
+    s32 id;
+
+    for ( j = 0; j < 4; j++ ) {
+        for ( i = 0; i < 16; i++ ) {
+            entries[i].unk_0 = 2;
+            entries[i].unk_1 = 0x4F;
+            entries[i].unk_4.unk_C.vx = pos->vx;
+            entries[i].unk_4.unk_C.vy = pos->vy + 0x5000;
+            entries[i].unk_4.unk_C.vz = pos->vz - 0xFA00;
+            entries[i].unk_4.unk_4 = 2;
+            entries[i].unk_4.unk_0 = i * 4;
+            entries[i].unk_4.unk_8 = 0x400;
+        }
+        id = func_800A1C6C( ctx, 0x5FF, 16, entries );
+        if ( id >= 0 ) {
+            effect = &D_800D2CDC[id];
+            effect->unk_6 = j;
+            D_8012D3F0[id].unk_0 = target;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/cdgd18/nonmatchings/1C", func_8017C760);
 
@@ -107,7 +143,42 @@ INCLUDE_ASM("asm/cdgd18/nonmatchings/1C", func_8017CBB4);
 
 INCLUDE_ASM("asm/cdgd18/nonmatchings/1C", func_8017CCC0);
 
-INCLUDE_ASM("asm/cdgd18/nonmatchings/1C", func_8017D0E8);
+/*
+================
+func_8017D0E8
+
+Starts effect 0x601 8 times, four frames apart: 16 entries at pos moved by (0, -0xC800,
+-0xFA00), every fourth of kind 0x15 and the others of kind 0x16
+================
+*/
+s32 func_8017D0E8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target,
+                   VECTOR *pos )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    UnkEffect_800877E8 *effect;
+    s32 i;
+    s32 id;
+
+    for ( i = 0; i < 16; i++ ) {
+        entries[i].unk_0 = 0;
+        if ( ( i & 3 ) == 0 ) {
+            entries[i].unk_1 = 0x15;
+        } else {
+            entries[i].unk_1 = 0x16;
+        }
+        entries[i].unk_4.unk_C.vx = pos->vx;
+        entries[i].unk_4.unk_C.vy = pos->vy - 0xC800;
+        entries[i].unk_4.unk_C.vz = pos->vz - 0xFA00;
+    }
+    for ( i = 0; i < 8; i++ ) {
+        id = func_800A1C6C( ctx, 0x601, 16, entries );
+        if ( id >= 0 ) {
+            effect = &D_800D2CDC[id];
+            effect->unk_6 = i * 4;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/cdgd18/nonmatchings/1C", func_8017D1E0);
 

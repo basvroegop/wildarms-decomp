@@ -81,7 +81,44 @@ void func_8017C490( UnkCtx_80071C48 *ctx )
     ctx->unk_710A = 4;
 }
 
-INCLUDE_ASM("asm/cdgd15/nonmatchings/1C", func_8017C4FC);
+/*
+================
+func_8017C4FC
+
+Starts effect 0x609 from unit to target: one entry of kind 0 from pos moved by (0, -0xC800,
+-0x5000) to target's place plus its offset, on the ground and in line with pos, over 8 frames
+================
+*/
+s32 func_8017C4FC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target,
+                   VECTOR *pos )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    s32 i;
+    s32 j;
+    s32 id;
+
+    for ( j = 0; j < 1; j++ ) {
+        for ( i = 0; i < 1; i++ ) {
+            entries[i].unk_0 = 2;
+            entries[i].unk_1 = 0;
+            entries[i].unk_4.unk_C.vx = pos->vx;
+            entries[i].unk_4.unk_C.vy = pos->vy - 0xC800;
+            entries[i].unk_4.unk_C.vz = pos->vz - 0x5000;
+            entries[i].unk_4.unk_1C = func_80071A8C( target )->unk_2C;
+            func_8006CEF4( &entries[i].unk_4.unk_1C, func_80071A94( target ) );
+            entries[i].unk_4.unk_1C.vy = 0;
+            entries[i].unk_4.unk_4 = 8;
+            entries[i].unk_4.unk_0 = 8;
+            entries[i].unk_4.unk_1C.vx = entries[i].unk_4.unk_C.vx;
+        }
+        id = func_800A1C6C( ctx, 0x609, 1, entries );
+        if ( id >= 0 ) {
+            D_8012D3F0[id].unk_0 = unit;
+            D_8012D3F0[id].unk_4 = target;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/cdgd15/nonmatchings/1C", func_8017C65C);
 

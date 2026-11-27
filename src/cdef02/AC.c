@@ -113,11 +113,60 @@ void func_8017C910( UnkMove_8006C250 *move )
     move->unk_2C.vz = move->unk_1C.vz + ( move->unk_C.vz - move->unk_1C.vz ) * move->unk_4 / move->unk_0;
 }
 
-INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017CA10);
+/*
+================
+func_8017CA10
+
+Spawns effect 0x3E8 on unit
+================
+*/
+void func_8017CA10( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 flags )
+{
+    D_80180B7C.unk_0 = flags | 1;
+    D_80180B7C.unk_18 = 0x3E8;
+    D_80180B7C.unk_6 = 2;
+    D_80180B7C.unk_7 = 0x50;
+    D_80180B7C.unk_C = arg2;
+    D_80180B7C.unk_4 = 0x10;
+    D_80180B7C.unk_5 = 0x10;
+    D_80180B7C.unk_9 = 0;
+    D_80180B7C.unk_8 = 0;
+    D_80180B7C.unk_10 = 0;
+    D_80180B7C.unk_B = 0;
+    D_80180B7C.unk_14 = 0;
+    D_80180B7C.unk_16 = 0;
+    func_8017C0AC( ctx, unit, unit );
+}
 
 INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017CAAC);
 
-INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017CB80);
+/*
+================
+func_8017CB80
+
+Spawns effect 0x3EA from pos[0] to pos[1]
+================
+*/
+void func_8017CB80( UnkCtx_80071C48 *ctx, VECTOR *pos, s32 kind, s32 arg3, s32 arg4, s32 arg5,
+                    s32 flags )
+{
+    D_80180B7C.unk_18 = 0x3EA;
+    D_80180B7C.unk_6 = 4;
+    D_80180B7C.unk_7 = kind;
+    D_80180B7C.unk_4 = arg3;
+    D_80180B7C.unk_5 = 1;
+    D_80180B7C.unk_C = 0;
+    D_80180B7C.unk_1C = pos;
+    D_80180B7C.unk_20 = pos + 1;
+    D_80180B7C.unk_B = 0;
+    D_80180B7C.unk_14 = 0;
+    D_80180B7C.unk_16 = 0;
+    D_80180B7C.unk_0 = flags | 0x1000001;
+    D_80180B7C.unk_9 = arg4;
+    D_80180B7C.unk_8 = arg4;
+    D_80180B7C.unk_10 = arg5;
+    func_8017C0AC( ctx, NULL, NULL );
+}
 
 INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017CC44);
 
@@ -137,24 +186,227 @@ void func_8017CDE4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
     func_800887AC( ctx, 0x20 );
 }
 
-INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017CE6C);
+/*
+================
+func_8017CE6C
 
-INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017CFC8);
+Command callback: light vectors D_80180B24 (0x2000, 0x2000, 0x2000), then spawns effect 0x3EB
+from unit's place to the place of its command's target
+================
+*/
+s32 func_8017CE6C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    VECTOR from;
+    VECTOR to;
 
-INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017D040);
+    from = func_80071A8C( unit )->unk_2C;
+    func_8006FC2C( ctx, unit, unit->unk_128->unk_4, unit->unk_128->unk_6, &to );
+    func_8017C680( 0x2000, 0x2000, 0x2000, 0, 0, 0 );
+    D_80180B7C.unk_0 = 0x9020003;
+    D_80180B7C.unk_18 = 0x3EB;
+    D_80180B7C.unk_6 = 2;
+    D_80180B7C.unk_7 = 0x62;
+    D_80180B7C.unk_4 = 3;
+    D_80180B7C.unk_5 = 1;
+    D_80180B7C.unk_9 = 8;
+    D_80180B7C.unk_8 = 8;
+    D_80180B7C.unk_C = 0;
+    D_80180B7C.unk_10 = 2;
+    D_80180B7C.unk_B = 0;
+    D_80180B7C.unk_14 = 0;
+    D_80180B7C.unk_16 = 0;
+    D_80180B7C.unk_1C = &from;
+    D_80180B7C.unk_20 = &to;
+    func_8017C0AC( ctx, unit, target );
+    return 0;
+}
 
-INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017D104);
+/*
+================
+func_8017CFC8
 
-INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017D214);
+Command callback: light 0 at (0x1000, 0, 0), then effects 0x3E9 and 0x3E8 on unit
+================
+*/
+s32 func_8017CFC8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    func_8017C608( 0x1000, 0, 0 );
+    func_8017CAAC( ctx, unit, 0, 0, 0x44006 );
+    func_8017CA10( ctx, unit, 5, 8 );
+    return 0;
+}
 
-INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017D2C8);
+/*
+================
+func_8017D040
 
-INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017D408);
+Command callback: light 0 at (0x1000, 0, 0), effects 0x3E9 and 0x3E8 on target
+================
+*/
+s32 func_8017D040( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    func_800641E0( 9 );
+    func_8017C608( 0x1000, 0, 0 );
+    func_8017CAAC( ctx, target, 0, 0, 4 );
+    func_800A2194( ctx, target, 0x10, 1, 5, 0x50, 0x51 );
+    func_8017CA10( ctx, target, 5, 0 );
+    func_800A1C3C( ctx, target, unit );
+    return 0;
+}
+
+/*
+================
+func_8017D104
+
+Command callback: light vectors D_80180B24 (0x2000, 0x2000, 0x2000), spawns effect 0x3EB from
+unit to target, func_800A1C3C, sound 0x1F
+================
+*/
+void func_8017D104( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    func_8017C680( 0x2000, 0x2000, 0x2000, 0, 0, 0 );
+    D_80180B7C.unk_0 = 0xC000001;
+    D_80180B7C.unk_18 = 0x3EB;
+    D_80180B7C.unk_6 = 2;
+    D_80180B7C.unk_7 = 0x63;
+    D_80180B7C.unk_4 = 5;
+    D_80180B7C.unk_5 = 1;
+    D_80180B7C.unk_9 = 0x20;
+    D_80180B7C.unk_8 = 0x20;
+    D_80180B7C.unk_C = 0x14;
+    D_80180B7C.unk_10 = 4;
+    D_80180B7C.unk_B = 0;
+    D_80180B7C.unk_14 = 0;
+    D_80180B7C.unk_16 = 0;
+    func_8017C0AC( ctx, unit, target );
+    func_800A1C3C( ctx, target, unit );
+    func_800641E0( 0x1F );
+}
+
+/*
+================
+func_8017D214
+
+Command callback: spawns effect 0x3EB from the spawn record
+================
+*/
+s32 func_8017D214( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    D_80180B7C.unk_0 = 0xC003;
+    D_80180B7C.unk_18 = 0x3EB;
+    D_80180B7C.unk_6 = 2;
+    D_80180B7C.unk_7 = 0x5A;
+    D_80180B7C.unk_4 = 1;
+    D_80180B7C.unk_5 = 1;
+    D_80180B7C.unk_9 = 0x20;
+    D_80180B7C.unk_8 = 0x20;
+    D_80180B7C.unk_C = 0;
+    D_80180B7C.unk_10 = 5;
+    D_80180B7C.unk_B = 0;
+    D_80180B7C.unk_14 = 0;
+    D_80180B7C.unk_16 = 0;
+    D_80180B7C.unk_1C = NULL;
+    D_80180B7C.unk_20 = NULL;
+    func_8017C0AC( ctx, unit, target );
+    return 0;
+}
+
+/*
+================
+func_8017D2C8
+
+Command callback: effect 0x3EC from unit to target (8 entries of kind 0x4F at target's place on
+the ground, 4 frames left; the effect's timer 2), then effect 0x3E8 on target
+================
+*/
+s32 func_8017D2C8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entries[8];
+    UnkEffect_800877E8 *effect;
+    s32 i;
+    s32 id;
+
+    for ( i = 0; i < 8; i++ ) {
+        entries[i].unk_0 = 2;
+        entries[i].unk_1 = 0x4F;
+        entries[i].unk_4.unk_C = func_80071A8C( target )->unk_2C;
+        entries[i].unk_4.unk_C.vy = 0;
+        entries[i].unk_4.unk_4 = 4;
+    }
+    id = func_800A1C6C( ctx, 0x3EC, 8, entries );
+    if ( id >= 0 ) {
+        effect = &D_800D2CDC[id];
+        effect->unk_6 = 2;
+        D_8012D3F0[id].unk_0 = unit;
+        D_8012D3F0[id].unk_4 = target;
+    }
+    func_8017CA10( ctx, target, 7, 0x30 );
+    return 0;
+}
+
+/*
+================
+func_8017D408
+
+Command callback: light 0 at (0x1000, 0, 0), effect 0x3E9 on target, then effect 0x3ED on it: 8
+entries of kind 0x4F at its place plus its offset, on the ground, 0x100 frames left; the
+effect's timer 3
+================
+*/
+s32 func_8017D408( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entries[8];
+    UnkEffect_800877E8 *effect;
+    s32 i;
+    s32 id;
+
+    func_8017C608( 0x1000, 0, 0 );
+    func_8017CAAC( ctx, target, 0, 0, 0x4006 );
+    for ( i = 0; i < 8; i++ ) {
+        entries[i].unk_0 = 2;
+        entries[i].unk_1 = 0x4F;
+        entries[i].unk_4.unk_C = func_80071A8C( target )->unk_2C;
+        func_8006CEF4( &entries[i].unk_4.unk_C, func_80071A94( target ) );
+        entries[i].unk_4.unk_C.vy = 0;
+        entries[i].unk_4.unk_4 = 0x100;
+    }
+    id = func_800A1C6C( ctx, 0x3ED, 8, entries );
+    if ( id >= 0 ) {
+        effect = &D_800D2CDC[id];
+        effect->unk_6 = 3;
+        D_8012D3F0[id].unk_4 = target;
+    }
+    return 0;
+}
 
 void func_8017D54C(void) {
 }
 
-INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017D554);
+/*
+================
+func_8017D554
+
+Spawns effect 0x3EB from the spawn record
+================
+*/
+s32 func_8017D554( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    D_80180B7C.unk_0 = 0x400C003;
+    D_80180B7C.unk_18 = 0x3EB;
+    D_80180B7C.unk_6 = 2;
+    D_80180B7C.unk_7 = 0x45;
+    D_80180B7C.unk_4 = 2;
+    D_80180B7C.unk_C = 0;
+    D_80180B7C.unk_5 = 1;
+    D_80180B7C.unk_9 = 0x10;
+    D_80180B7C.unk_8 = 0x10;
+    D_80180B7C.unk_10 = 7;
+    D_80180B7C.unk_B = 0;
+    D_80180B7C.unk_14 = 0;
+    D_80180B7C.unk_16 = 0;
+    func_8017C0AC( ctx, unit, target );
+    return 0;
+}
 
 /*
 ================
@@ -180,7 +432,43 @@ INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017E32C);
 
 INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017E5C8);
 
-INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017E8B8);
+/*
+================
+func_8017E8B8
+
+Entry step: at step 1 makes the entry an 8-frame move starting i * 8 + 8 frames on, raised by
+i * 0x3200, scaled by 0x200, and the last entry moves the record on; at step 2 drops the
+entry. Then places the model, turned 0x800. Returns 1 while the entry lives (nothing for other
+steps)
+================
+*/
+s32 func_8017E8B8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
+                   UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model )
+{
+    UnkMove_8006C250 *move = &entry->unk_4;
+    s32 live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        move->unk_0 = 8;
+        move->unk_4 = i * 8 + 8;
+        move->unk_C.vy += -i * 0x3200;
+        move->unk_1C.vy += -i * 0x3200;
+        func_8006D090( move, 0x200 );
+        live = 1;
+        if ( i == rec->unk_4 - 1 ) {
+            rec->unk_0++;
+        }
+        break;
+    case 2:
+        live = 0;
+        entry->unk_0 &= ~0x1;
+        model->unk_0 = 0;
+        break;
+    }
+    func_8017C74C( entry, model, 0, 0x800, 0 );
+    return live;
+}
 
 INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017E9D0);
 
@@ -188,4 +476,27 @@ INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017EDCC);
 
 INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017EF64);
 
-INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017F198);
+/*
+================
+func_8017F198
+
+The two func_80071AF4 calls are kept for nothing: their results are never used
+================
+*/
+void func_8017F198( UnkEffect_800877E8 *rec, s32 arg1, UnkEffectEntry_80087A74 *entry,
+                    UnkModel_800789BC *model )
+{
+    s32 n = rec - D_800D2CDC;
+    UnkUnit_80071C48 *unit = D_8012D3F0[n].unk_0;
+    UnkUnit_80071C48 *target = D_8012D3F0[n].unk_4;
+
+    func_80071AF4( unit );
+    func_80071AF4( target );
+    if ( rec->unk_0 - 1 == 1 ) {
+        model->unk_4.unk_1C.vy = 0x1000;
+        model->unk_4.unk_1C.vx += 0x500;
+        model->unk_4.unk_1C.vz += 0x500;
+    }
+    model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = entry->unk_4.unk_4 * 15;
+    model->unk_1 |= 8;
+}

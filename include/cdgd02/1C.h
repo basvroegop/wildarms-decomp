@@ -8,6 +8,9 @@
 #include "common.h"
 #include "main/main.h"
 
+// .data (still assembly: asm/cdgd02/data/1A94.data.s)
+extern u8                   D_8017DAF4;     // the repeat count of the effect starts, less one
+
 void func_8017C854( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 void func_8017C820( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_8017C660( UnkCtx_80071C48 *ctx );

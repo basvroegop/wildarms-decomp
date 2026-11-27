@@ -4,6 +4,8 @@
 #include "common.h"
 #include "cdgd01/20.h"
 
+#include <rand.h>
+
 INCLUDE_ASM("asm/cdgd01/nonmatchings/20", func_8017C020);
 
 /*
@@ -142,18 +144,221 @@ void func_8017CA1C( UnkCtx_80071C48 *ctx )
     ctx->unk_710A = 4;
 }
 
-INCLUDE_ASM("asm/cdgd01/nonmatchings/20", func_8017CA80);
+/*
+================
+func_8017CA80
+
+Starts effect 0x5DE from unit to target: four entries of kind 0x24 from pos (in whole units,
+moved by (0, 0x50, 0xC8)) to target's place plus its offset over 32 frames, eight frames apart
+================
+*/
+s32 func_8017CA80( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target,
+                   VECTOR *pos )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    s32 i;
+    s32 j;
+    s32 id;
+
+    for ( j = 0; j < 1; j++ ) {
+        for ( i = 0; i < 4; i++ ) {
+            entries[i].unk_0 = 0x24;
+            entries[i].unk_1 = 0;
+            entries[i].unk_4.unk_C.vx = pos->vx << 8;
+            entries[i].unk_4.unk_C.vy = ( pos->vy + 0x50 ) << 8;
+            entries[i].unk_4.unk_C.vz = ( pos->vz + 0xC8 ) << 8;
+            entries[i].unk_4.unk_1C = func_80071A8C( target )->unk_2C;
+            func_8006CEF4( &entries[i].unk_4.unk_1C, func_80071A94( target ) );
+            entries[i].unk_4.unk_4 = 0x20;
+            entries[i].unk_4.unk_0 = 0x20;
+            entries[i].unk_4.unk_8 = i * 8 + j * 4;
+        }
+        id = func_800A1C6C( ctx, 0x5DE, 4, entries );
+        if ( id >= 0 ) {
+            D_8012D3F0[id].unk_0 = unit;
+            D_8012D3F0[id].unk_4 = target;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/cdgd01/nonmatchings/20", func_8017CBF4);
 
-INCLUDE_ASM("asm/cdgd01/nonmatchings/20", func_8017CEBC);
+/*
+================
+func_8017CEBC
 
-INCLUDE_ASM("asm/cdgd01/nonmatchings/20", func_8017CFA4);
+Starts effect 0x5DF D_8017DB98 + 1 times, five frames apart: 12 entries of kind 0x50 at (x, y, z)
+================
+*/
+void func_8017CEBC( UnkCtx_80071C48 *ctx, s32 x, s32 y, s32 z, s32 delay )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    UnkEffect_800877E8 *effect;
+    s32 i;
+    s32 id;
 
-INCLUDE_ASM("asm/cdgd01/nonmatchings/20", func_8017D3BC);
+    for ( i = 0; i < 12; i++ ) {
+        entries[i].unk_0 = 2;
+        entries[i].unk_1 = 0x50;
+        entries[i].unk_4.unk_C.vx = x;
+        entries[i].unk_4.unk_C.vy = y;
+        entries[i].unk_4.unk_C.vz = z;
+        entries[i].unk_4.unk_4 = delay;
+    }
+    for ( i = 0; i < D_8017DB98 + 1; i++ ) {
+        id = func_800A1C6C( ctx, 0x5DF, 12, entries );
+        if ( id >= 0 ) {
+            effect = &D_800D2CDC[id];
+            effect->unk_6 = i * 5;
+        }
+    }
+}
+
+/*
+================
+func_8017CFA4
+
+Effect handler: waits out the record's timer, then shows the model of each entry in use at
+full scale and a random turn, spread around the first entry's place, as a 20-frame move. After
+that it spins the models a little faster each frame and shrinks them to nothing over 20 frames;
+the record ends when no model is left, and takes one from D_800D3034
+================
+*/
+void func_8017CFA4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    VECTOR                  pos;
+    s32                     i;
+    s32                     live;
+    s32                     scale;
+    s32                     frames;
+
+    if ( rec->unk_0 == 1 ) {
+        if ( rec->unk_6 != 0 ) {
+            rec->unk_6--;
+            return;
+        }
+        rec->unk_0++;
+        entry = rec->unk_8;
+        pos = rec->unk_8[0].unk_4.unk_2C;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                model->unk_1 |= 0x1;
+                if ( entry->unk_4.unk_4 >= 0 ) {
+                    model->unk_1 |= 0x4;
+                    model->unk_2 = entry->unk_4.unk_4;
+                }
+                model->unk_4.unk_1C.vx = model->unk_4.unk_1C.vy = model->unk_4.unk_1C.vz = 0x6000;
+                model->unk_4.unk_4.vx = model->unk_4.unk_4.vy = model->unk_4.unk_4.vz =
+                    rand() & 0xFFF;
+                func_800A385C( entry, pos, i, 1 );
+                entry->unk_4.unk_0 = 20;
+                entry->unk_4.unk_4 = 20;
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+            }
+        }
+        rec->unk_6 = 20;
+    } else {
+        live = 0;
+        entry = rec->unk_8;
+        scale = 6;
+        frames = 20;
+        if ( rec->unk_6 != 0 ) {
+            rec->unk_6--;
+        }
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                model->unk_4.unk_4.vx += ( rand() % 4 + 4 ) * 8 + rec->unk_6 * 6;
+                model->unk_4.unk_4.vy += ( rand() % 4 + 4 ) * 8 + rec->unk_6 * 6;
+                model->unk_4.unk_4.vz += ( rand() % 4 + 4 ) * 8 + rec->unk_6 * 6;
+                model->unk_4.unk_1C.vx -= ( scale << 12 ) / frames;
+                model->unk_4.unk_1C.vy -= ( scale << 12 ) / frames;
+                model->unk_4.unk_1C.vz -= ( scale << 12 ) / frames;
+                func_8006C250( &entry->unk_4 );
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                if ( model->unk_0 ) {
+                    if ( rec->unk_6 <= 0 ) {
+                        entry->unk_0 &= ~0x1;
+                        model->unk_0 = 0;
+                    } else {
+                        live++;
+                    }
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+    }
+}
+
+/*
+================
+func_8017D3BC
+
+Starts effect 0x617: four entries of kind 0x6C at pos (in whole units), their unk_0 a quarter
+turn apart from rot->vy + 0x200
+================
+*/
+s32 func_8017D3BC( UnkCtx_80071C48 *ctx, VECTOR *pos, SVECTOR *rot )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    s32 i;
+    s32 j;
+
+    for ( j = 0; j < 1; j++ ) {
+        for ( i = 0; i < 4; i++ ) {
+            entries[i].unk_0 = 0;
+            entries[i].unk_1 = 0x6C;
+            entries[i].unk_4.unk_C.vx = pos->vx << 8;
+            entries[i].unk_4.unk_C.vy = pos->vy << 8;
+            entries[i].unk_4.unk_C.vz = pos->vz << 8;
+            entries[i].unk_4.unk_0 = rot->vy + 0x200 + i * 0x400;
+        }
+        func_800A1C6C( ctx, 0x617, 4, entries );
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/cdgd01/nonmatchings/20", func_8017D4A4);
 
-INCLUDE_ASM("asm/cdgd01/nonmatchings/20", func_8017D6C0);
+/*
+================
+func_8017D6C0
+
+Starts effect 0x618: one entry of kind 0x45 at pos (in whole units) on the ground; the effect's
+timer 8
+================
+*/
+s32 func_8017D6C0( UnkCtx_80071C48 *ctx, VECTOR *pos )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    UnkEffect_800877E8 *effect;
+    s32 i;
+    s32 id;
+
+    for ( i = 0; i < 1; i++ ) {
+        entries[i].unk_0 = 2;
+        entries[i].unk_1 = 0x45;
+        entries[i].unk_4.unk_C.vx = pos->vx << 8;
+        entries[i].unk_4.unk_C.vy = pos->vy << 8;
+        entries[i].unk_4.unk_C.vz = pos->vz << 8;
+        entries[i].unk_4.unk_C.vy = 0;
+        entries[i].unk_4.unk_4 = 1;
+        entries[i].unk_4.unk_8 = 0x40;
+        entries[i].unk_4.unk_0 = -1;
+    }
+    id = func_800A1C6C( ctx, 0x618, 1, entries );
+    if ( id >= 0 ) {
+        effect = &D_800D2CDC[id];
+        effect->unk_6 = 8;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/cdgd01/nonmatchings/20", func_8017D788);

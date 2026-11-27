@@ -8,3 +8,7 @@
 // same address is a function start in this overlay; reports/overlays.md) =====
 func_8017C854 = 0x8017C854; // type:func
 func_8017D368 = 0x8017D368; // type:func
+
+// ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
+// owner open; btl_local.h, 8CCB8.h) =====
+D_8012D3F0 = 0x8012D3F0; // size:0x280
