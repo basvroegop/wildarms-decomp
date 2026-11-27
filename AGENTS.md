@@ -322,6 +322,15 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   - **Voorwaarde:** het patroon moet voor die functie bewezen zijn. Een gok wordt het niet.
 - **B. Ongebruikte stackruimte: niet met dummies.** Eerst een gerichte pass met expressievormen waarbij GCC zelf
   ruimte maakt (zie het bewijs bij `func_8002DCFC`). Wat dan overblijft, blijft open of `MATCH-PENDING`.
+- **Uitgevoerd (2026-11-27):** A, C en de muisfuncties.
+  - **C bleek grotendeels overbodig.** GCC 2.7 voegt twee vergelijkingen van velden van hetzelfde object samen tot
+    één gemaskeerde woordvergelijking. Gewone veldvergelijkingen matchen dus, en er was geen union nodig. Omgekeerd
+    bewijst zo'n samengevoegde vergelijking dat de velden in één object liggen (bijvoorbeeld `D_8011FB08`).
+  - **Nog open uit A:**
+    - `func_8005C130`: welke callee iets teruggeeft, is niet bewezen;
+    - `func_80056510`: een K&R-definitie botst met het `s16`-prototype in `main.h`;
+    - zeven grote callers van `func_8007D660`: nog niet geschreven.
+  - **Nog open uit C:** `func_8002A0EC`. Alleen de cast-pun houdt de positie op de stack.
 - **C. Twee kijken op hetzelfde geheugen: als `union`.** Retail gebruikt beide kijken, dus een union is de eerlijke
   C-vorm, en die haalt R4. Een cast-pun doet dat niet.
 - **D. Layoutkeuzes zonder byte-effect: laten staan**, met een `guess:`-commentaar. `D_8012D790` (array of pointer)
