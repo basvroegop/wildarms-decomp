@@ -40,8 +40,10 @@ s32 D_800D2EF0;
 s32 D_800D2F30;
 u8  D_800D2D14;
 u8  D_800D2F40;
+u8  D_800D2F48;
 u8  D_800D2F50;
 u8  D_800D2F70;
+u8  D_800D2E9C;
 
 /*
 ================
@@ -440,12 +442,189 @@ s32 func_800256E8( s32 cur, s32 prev )
 func_800258EC
 ================
 */
-s32 func_800258EC( void )
+s32 func_800258EC( u32 pressed )
 {
     return 0;
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800258F4);
+#ifdef NON_MATCHING
+// NON_MATCHING: exact (all 0xC2C bytes) with a prototype for the battle overlay's
+// func_801B583C, s32 ( void ) (btl_local.h request)
+/*
+================
+func_800258F4
+
+Reads the controllers once a frame: the battle overlay's reader (func_801B583C) in battle modes
+1 and 9, else PadRead, or the two ports' buffers (a pad, or a mouse whose buttons count as the
+D_800C7654 actions 18, 19); then the pressed and held buttons (func_800256E8, func_800256DC),
+and the game's action bits D_800D2EF0 by the masks of D_800C7654. Holding the reset buttons
+sets D_800D2EF0 to -1
+================
+*/
+void func_800258F4( void )
+{
+    s32 done;
+    s32 i;
+
+    // RULE-EXCEPTION: R30, retail keeps the game mode in the port index's register (a mode local
+    // of its own moves 21 words)
+    i = D_801136AC[D_800D2C84];
+    D_800D2EF0 = 0;
+    if ( ( D_800D2C50 & 0x20000000 ) && ( i == 1 || i == 9 ) ) {
+        done = func_801B583C();
+    } else {
+        done = 0;
+    }
+    if ( done == 0 ) {
+        if ( D_800D2C4F != 0 ) {
+            D_800D3018 = PadRead( 1 );
+        } else {
+            D_800D3018 = 0;
+            for ( i = 0; i < 2; i++ ) {
+                if ( D_8012D228.unk_1B[i][0] != 0 ) {
+                    continue;
+                }
+                if ( D_8012D228.unk_1B[i][1] == 0x41 ) {
+                    D_800D3018 |= ~( D_8012D228.unk_1B[i][2] << 8 | 0xFFFF0000 | D_8012D228.unk_1B[i][3] );
+                }
+                if ( D_8012D228.unk_1B[i][1] == 0x12 ) {
+                    if ( PAD_IN( D_8012D228.unk_8, 16 ) ) {
+                        D_800D3018 |= D_800C7654[18][0];
+                    }
+                    if ( PAD_IN( D_8012D228.unk_8, 17 ) ) {
+                        D_800D3018 |= D_800C7654[19][0];
+                    }
+                }
+            }
+        }
+    }
+    D_800D2FF4 = func_800256E8( D_800D3018, D_800D2FC8 );
+    D_800D2FEC = func_800256DC( D_800D3018, D_800D2FC8 );
+    D_800D2FC8 = D_800D3018;
+    D_800D2F64 = func_800258EC( D_800D2FF4 );
+    if ( D_800D2F64 != 0 ) {
+        D_800D2F68 = D_800D2F64;
+    }
+    D_800D2F68 &= D_800D3018;
+    if ( ( D_800D2EDA & 4 ) && D_800D2FF4 != 0 ) {
+        D_800D2EDA &= ~6;
+    }
+    if ( PAD_IN( D_800D2FF4, 12 ) ) {
+        D_800D2EF0 |= 0x4000;
+    }
+    if ( PAD_IN( D_800D2FF4, 14 ) ) {
+        D_800D2EF0 |= 0x8000;
+    }
+    if ( PAD_IN( D_800D2FF4, 15 ) ) {
+        D_800D2EF0 |= 0x10000;
+    }
+    if ( PAD_IN( D_800D2FF4, 13 ) ) {
+        D_800D2EF0 |= 0x20000;
+    }
+    if ( PAD_IN( D_800D2FF4, 4 ) ) {
+        D_800D2EF0 |= 0x40000;
+    }
+    if ( PAD_IN( D_800D2FF4, 6 ) ) {
+        D_800D2EF0 |= 0x80000;
+    }
+    if ( PAD_IN( D_800D2FF4, 7 ) ) {
+        D_800D2EF0 |= 0x100000;
+    }
+    if ( PAD_IN( D_800D2FF4, 5 ) ) {
+        D_800D2EF0 |= 0x200000;
+    }
+    if ( PAD_IN( D_800D2FF4, 3 ) ) {
+        D_800D2EF0 |= 0x1000000;
+    }
+    if ( PAD_IN( D_800D2FF4, 1 ) ) {
+        D_800D2EF0 |= 0x2000000;
+    }
+    if ( PAD_IN( D_800D2FF4, 2 ) ) {
+        D_800D2EF0 |= 0x400000;
+    }
+    if ( PAD_IN( D_800D2FF4, 0 ) ) {
+        D_800D2EF0 |= 0x800000;
+    }
+    if ( PAD_IN( D_800D2FF4, 8 ) ) {
+        D_800D2EF0 |= 0x4000000;
+    }
+    if ( PAD_IN( D_800D2FF4, 11 ) ) {
+        D_800D2EF0 |= 0x8000000;
+    }
+    if ( PAD_IN( D_800D3018, 12 ) ) {
+        D_800D2EF0 |= 0x1;
+    }
+    if ( PAD_IN( D_800D3018, 14 ) ) {
+        D_800D2EF0 |= 0x2;
+    }
+    if ( PAD_IN( D_800D3018, 15 ) ) {
+        D_800D2EF0 |= 0x4;
+    }
+    if ( PAD_IN( D_800D3018, 13 ) ) {
+        D_800D2EF0 |= 0x8;
+    }
+    if ( PAD_IN( D_800D3018, 4 ) ) {
+        D_800D2EF0 |= 0x10;
+    }
+    if ( PAD_IN( D_800D3018, 6 ) ) {
+        D_800D2EF0 |= 0x20;
+    }
+    if ( PAD_IN( D_800D3018, 7 ) ) {
+        D_800D2EF0 |= 0x40;
+    }
+    if ( PAD_IN( D_800D3018, 5 ) ) {
+        D_800D2EF0 |= 0x80;
+    }
+    if ( PAD_IN( D_800D3018, 3 ) ) {
+        D_800D2EF0 |= 0x400;
+    }
+    if ( PAD_IN( D_800D3018, 1 ) ) {
+        D_800D2EF0 |= 0x800;
+    }
+    if ( PAD_IN( D_800D3018, 2 ) ) {
+        D_800D2EF0 |= 0x100;
+    }
+    if ( PAD_IN( D_800D3018, 0 ) ) {
+        D_800D2EF0 |= 0x200;
+    }
+    if ( PAD_IN( D_800D3018, 8 ) ) {
+        D_800D2EF0 |= 0x1000;
+    }
+    if ( PAD_IN( D_800D3018, 11 ) ) {
+        D_800D2EF0 |= 0x2000;
+    }
+    if ( PAD_IN( D_800D2FF4, 9 ) ) {
+        D_800D2EF0 |= 0x20000000;
+    }
+    if ( PAD_IN( D_800D3018, 9 ) ) {
+        D_800D2EF0 |= 0x10000000;
+    }
+    if ( D_800D2C86 & 2 ) {
+        if ( ( D_800D3018 & 0x900 ) == 0x900 ) {
+            i = D_801136AC[D_800D2C84];
+            if ( i != 1 && i != 9 ) {
+                D_800D2EF0 = -1;
+            }
+        }
+    } else {
+        if ( !( D_800D2FF4 & 0x800 ) && ( D_800D3018 & 0x90F ) == 0x90F ) {
+            D_800D25E0[0]++;
+        } else {
+            D_800D25E0[0] = 0;
+        }
+        if ( D_800D25E0[0] >= 30 ) {
+            i = D_801136AC[D_800D2C84];
+            if ( i == 1 || i == 9 ) {
+                D_800D25E0[0] = 0;
+            } else {
+                D_800D2EF0 = -1;
+            }
+        }
+    }
+    D_800D2F30 = D_800D2EF0;
+}
+#endif
 
 /*
 ================
@@ -929,6 +1108,71 @@ void func_80026EF0( unk80120280_t *rec )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800272C4);
+#ifdef NON_MATCHING
+// NON_MATCHING: exact (all 0x390 bytes) once it has unk80120280Ref_t at its full size, 0xB08 bytes (D_801136C0 holds one per
+// layer: SVECTOR unk_4[352], then 4 more bytes; game_state.h request)
+/*
+================
+func_800272C4
+
+Sets up both layers of D_80120280: their grid points (D_801136C0) and screen points
+(D_800E05F0), the start offsets and counts of their primitive pools, and the textured quads of
+the three pools per frame buffer (the second semi-transparent)
+================
+*/
+void func_800272C4( void )
+{
+    s32 i;
+    unk80120280_t *rec;
+    POLY_FT4 *prim;
+    u8 *flag;
+    s32 buf;
+    s32 j;
+
+    for ( i = 0, rec = D_80120280; i < 2; i++, rec++ ) {
+        rec->unk_0 |= 0x3F;
+        rec->unk_38 = &D_801136C0[i];
+        rec->unk_3C = D_800E05F0[i];
+        rec->unk_38->unk_0 = 1;
+        D_8012D800[i][0] = D_8012D800[i][1] = 0;
+        D_8012D848[i][0] = D_8012D848[i][1] = 0;
+        D_8012DB00[i][0] = D_8012DB00[i][1] = 0;
+        D_8012D780[i][0] = D_8012D780[i][1] = 0;
+        for ( buf = 0; buf < 2; buf++ ) {
+            prim = D_800EB9D8[buf][i];
+            flag = D_80104F70[buf][i];
+            for ( j = 0; j < 315; j++, prim++, flag++ ) {
+                SetPolyFT4( prim );
+                SetSemiTrans( prim, 0 );
+                SetShadeTex( prim, 0 );
+                *flag = 0;
+            }
+        }
+        D_8012D790[i][0] = D_8012D790[i][1] = 0;
+        for ( buf = 0; buf < 2; buf++ ) {
+            prim = D_800F7F28[buf][i];
+            flag = D_8010E1B8[buf][i];
+            for ( j = 0; j < 315; j++, prim++, flag++ ) {
+                SetPolyFT4( prim );
+                SetSemiTrans( prim, 1 );
+                SetShadeTex( prim, 0 );
+                *flag = 0;
+            }
+        }
+        D_8012DAA8[i][0] = D_8012DAA8[i][1] = 0;
+        for ( buf = 0; buf < 2; buf++ ) {
+            prim = D_80106538[buf][i];
+            flag = D_8010EB20[buf][i];
+            for ( j = 0; j < 196; j++, prim++, flag++ ) {
+                SetPolyFT4( prim );
+                SetSemiTrans( prim, 0 );
+                SetShadeTex( prim, 0 );
+                *flag = 0;
+            }
+        }
+    }
+}
+#endif
 
 /*
 ================
@@ -1114,7 +1358,7 @@ centred on D_800D3064 x D_800D3066 and moved by unk_18/unk_1A) into the screen p
 once after its unk_38 word was set. With D_800D2FB4 bit 7 the rows follow a sine wave
 ================
 */
-void func_8002A0EC( unk80120280_t *rec )
+void func_8002A0EC( unk80120280_t *rec, s32 i )
 {
     DVECTOR pos;
     SVECTOR *v;
@@ -1200,7 +1444,77 @@ void func_8002A488( unk80120280_t *rec )
     rec->unk_0 |= 0xC000;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002A49C);
+/*
+================
+func_8002A49C
+
+Places the grid points of layer rec (frame buffer buf) under the D_8012D288 windows its flags 0x10000 and
+0x20000 show, and draws them (func_80027B58); flags 0xC0000000 then say whether any was. Does
+nothing while the geometry offset is held (D_800D2C50 bit 29 with D_801136AC 13)
+================
+*/
+void func_8002A49C( unk80120280_t *rec, s32 buf )
+{
+    unk8012D288_t *win;
+    DVECTOR *pt;
+    u32 w;
+    u32 h;
+    u32 row;
+    u32 col;
+    s32 x;
+    s32 y;
+    s32 n;
+
+    D_8012D750[1][buf] = 0;
+    D_8012D780[1][buf] = 0;
+    D_8012DAA8[1][buf] = 0;
+    D_8012D790[1][buf] = 0;
+    n = 0;
+    if ( ( D_800D2C50 & 0x20000000 ) && D_801136AC[D_800D2C84] == 13 ) {
+        return;
+    }
+    if ( rec->unk_0 & 0x10000 ) {
+        win = &D_8012D288[0];
+        w = win->unk_4 + 1;
+        h = win->unk_6 + 1;
+        y = D_80134268.unk_A + win->unk_A;
+        for ( row = 0; row < h; y += 16, row++ ) {
+            pt = &rec->unk_3C[row * 22];
+            x = D_80134268.unk_8 + win->unk_8;
+            for ( col = 0; col < w; col++, pt++ ) {
+                pt->vx = x;
+                x += 16;
+                pt->vy = y;
+            }
+        }
+        func_80027B58( rec, buf, 1 );
+        n++;
+        func_80022BB8();
+    }
+    if ( rec->unk_0 & 0x20000 ) {
+        win = &D_8012D288[1];
+        w = win->unk_4 + 1;
+        h = win->unk_6 + 1;
+        y = D_80134268.unk_A + win->unk_A;
+        for ( row = 0; row < h; y += 16, row++ ) {
+            pt = &rec->unk_3C[row * 22] + 11;
+            x = D_80134268.unk_8 + win->unk_8;
+            for ( col = 0; col < w; col++, pt++ ) {
+                pt->vx = x;
+                x += 16;
+                pt->vy = y;
+            }
+        }
+        func_80027B58( rec, buf, 2 );
+        n++;
+        func_80022BB8();
+    }
+    if ( n != 0 ) {
+        rec->unk_0 |= 0xC0000000;
+    } else {
+        rec->unk_0 &= ~0xC0000000;
+    }
+}
 
 /*
 ================
@@ -1236,6 +1550,108 @@ void func_8002A6F4( void )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002A83C);
+#ifdef NON_MATCHING
+// NON_MATCHING: exact (all 0x4EC bytes) once it has unk80120280_t's s16 unk_14, unk_16 (now u8 unk_14[4]) and u8 unk_1E (now
+// u8 unk_1E[2]) (game_state.h request), and func_8004CEF8's prototype (33EE8.h request)
+/*
+================
+func_8002A83C
+
+On the scratchpad stack: fades each layer of D_80120280 in or out (unk_1E, by flag 0x20000000),
+places its scroll (unk_14..unk_1A) and, when the view has moved (func_800267E4, flags 0x40) or
+a redraw is due for this frame buffer, draws it (func_80029854, func_800286F4 or func_80027B58)
+and keeps its counts; then the D_8012D288 windows of layer 1 (func_8002A49C). Returns arg0
+================
+*/
+s32 func_8002A83C( s32 arg0 )
+{
+    unk80120280_t *rec;
+    s32 buf;
+    s32 i;
+    s32 x;
+    s32 y;
+
+    if ( !( D_800D2C50 & 0x40000000 ) ) {
+        D_800D2F04 = SetSp( 0x1F8003C0 );
+        buf = D_80104F08;
+        if ( D_800D2638 != 0 ) {
+            func_8004CEF8();
+        }
+        for ( rec = D_80120280, i = 0; i < D_800D2D14; i++, rec++ ) {
+            if ( rec->unk_0 & 0x20000000 ) {
+                if ( rec->unk_1E == 0 ) {
+                    goto off;
+                }
+                rec->unk_1E -= 8;
+            } else if ( rec->unk_1E < 0x80 ) {
+                rec->unk_1E += 8;
+            }
+            if ( rec->unk_1E != 0 && ( rec->unk_0 & 0xC0000000 ) == 0xC0000000 ) {
+                x = rec->unk_C;
+                if ( x < 0 ) {
+                    x = rec->unk_8 * 16 + x % ( rec->unk_8 * 16 );
+                }
+                y = rec->unk_10;
+                if ( y < 0 ) {
+                    y = rec->unk_A * 16 + y % ( rec->unk_A * 16 );
+                }
+                rec->unk_14 = ( x + rec->unk_40 ) >> 4;
+                rec->unk_16 = ( y + rec->unk_42 ) >> 4;
+                rec->unk_18 = ( rec->unk_40 + x ) & 0xF;
+                rec->unk_1A = ( rec->unk_42 + y ) & 0xF;
+                if ( func_800267E4( rec->unk_4 ) ) {
+                    if ( !( rec->unk_0 & 0x40 ) ) {
+                        rec->unk_0 |= 3;
+                    }
+                    D_800D2F48 = 15;
+                    rec->unk_0 |= 0x40;
+                } else {
+                    if ( rec->unk_0 & 0x40 ) {
+                        rec->unk_0 |= 3;
+                    }
+                    D_800D2F48 = 16;
+                    rec->unk_0 &= ~0x40;
+                }
+                if ( rec->unk_0 & ( 0x15 << buf ) ) {
+                    func_80021644( rec->unk_4 );
+                    rec->unk_0 |= 0x10 << buf;
+                    func_8002A0EC( rec, i );
+                    if ( !( rec->unk_0 & 0x30000 ) ) {
+                        D_8012D750[i][buf] = 0;
+                        D_8012D780[i][buf] = 0;
+                        D_8012DAA8[i][buf] = 0;
+                        D_8012D790[i][buf] = 0;
+                        if ( D_800D2FB4 ) {
+                            func_80029854( rec, buf, i );
+                        } else if ( D_800D2638 ) {
+                            func_800286F4( rec, buf, i );
+                        } else {
+                            func_80027B58( rec, buf, i );
+                        }
+                        D_8012D800[i + 1][buf] = D_8012D780[i][buf];
+                        D_8012DB00[i + 1][buf] = D_8012DAA8[i][buf];
+                        D_8012D848[i + 1][buf] = D_8012D790[i][buf];
+                    }
+                }
+                rec->unk_0 &= ~( 0x15 << buf );
+            } else {
+            off:
+                D_8012D750[i][buf] = 0;
+            }
+            D_800E1140[i].unk_0 = D_8012D750[i][buf];
+        }
+        if ( D_80120280[1].unk_0 & 0xC000 ) {
+            func_8002A49C( &D_80120280[1], buf );
+            D_80120280[1].unk_0 &= ~( 0x4000 << buf );
+        }
+        if ( D_80120280[1].unk_0 & 0x30000 ) {
+            D_800E1140[1].unk_0 = D_8012D750[1][buf];
+        }
+        SetSp( D_800D2F04 );
+    }
+    return arg0;
+}
+#endif
 
 /*
 ================
@@ -1327,7 +1743,7 @@ void func_8002B510( void )
     s32                 k;
 
     for ( i = 0; i < 2; i++ ) {
-        D_8012D750[i].unk_0 = D_8012D750[i].unk_4 = 0;
+        D_8012D750[i][0] = D_8012D750[i][1] = 0;
         D_800E1140[i].unk_2 = 1;
         D_800E1140[i].unk_0 = 0;
         for ( j = 0; j < 256; j++ ) {
@@ -1358,7 +1774,7 @@ void func_8002B670( void )
     s32 i;
 
     for ( i = 0; i < 2; i++ ) {
-        D_8012D750[i].unk_0 = D_8012D750[i].unk_4 = 0;
+        D_8012D750[i][0] = D_8012D750[i][1] = 0;
     }
 }
 
@@ -1570,7 +1986,52 @@ s32 func_8002BBAC( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 pro
     return 0x1C0 - y0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002BE88);
+/*
+================
+func_8002BE88
+
+Queues the 12 by 12 icon of anim's entry unk_14 (a D_80011C3C entry) as the next quad of
+D_800E1140[n / 2], placed by func_8002B7E8 at the anim's offsets; its depth goes 0x200 further
+for odd n
+================
+*/
+void func_8002BE88( unkActorAnim_t *anim, s32 n, s32 dy, s32 project, unk8012CD38_t *view )
+{
+    unk800E1140_t *list;
+    POLY_FT4 *p;
+    u32 *z;
+    u16 i;
+    s32 odd;
+    s16 x;
+    s16 y;
+    s16 u;
+    s16 v;
+
+    if ( anim->unk_16 & 0x2000 ) {
+        list = &D_800E1140[n / 2];
+        odd = n % 2;
+        i = list->unk_0;
+        x = anim->unk_26;
+        y = anim->unk_28;
+        p = &list->unk_4[i].unk_0[D_80104F08];
+        z = &list->unk_5004[i];
+        setcode( p, 0x2C );
+        setRGB0( p, D_8011FB28.unk_6, D_8011FB28.unk_A, D_8011FB28.unk_E );
+        p->tpage = GetTPage( 0, 0, 0x340, 0x100 );
+        p->clut = GetClut( D_80011C3C[anim->unk_14]->unk_0 * 16, 0x1F3 );
+        u = anim->unk_14 % 20 * 12;
+        p->u0 = p->u2 = u;
+        p->u1 = p->u3 = u + 12;
+        v = anim->unk_14 / 20 * 12;
+        p->v0 = p->v1 = v;
+        p->v2 = p->v3 = v + 12;
+        *z = func_8002B7E8( p, D_800C7714, x, y, 0, dy, project, view );
+        if ( odd ) {
+            *z += 0x200;
+        }
+        list->unk_0++;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002C0F8);
 
@@ -1668,7 +2129,101 @@ s32 func_8002DCCC( void )
     return ret;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002DCFC);
+/*
+================
+func_8002DCFC
+
+Steps the fades one frame and draws the screen fade into ot: D_8012D0B0 moves its colour to its
+target (1 up, 2 down, 0x101, 0x201 either way; then 1 and 0x101 hold, the others end), the
+colour fade D_8011FB28 (holding unk_2 frames, then the colours of the current rectangle) and
+D_80120340
+================
+*/
+void func_8002DCFC( u_long *ot, s32 buf )
+{
+    TILE *tile;
+
+    if ( D_8012D0B0.unk_0 != 0 && !( D_800D2C50 & 0x100 ) ) {
+        switch ( D_8012D0B0.unk_0 ) {
+        case 1:
+            STEP_UP( D_8012D0B0.unk_6, D_8012D0B0.unk_8, D_8012D0B0.unk_4 * D_800D300C );
+            STEP_UP( D_8012D0B0.unk_A, D_8012D0B0.unk_C, D_8012D0B0.unk_4 * D_800D300C );
+            STEP_UP( D_8012D0B0.unk_E, D_8012D0B0.unk_10, D_8012D0B0.unk_4 * D_800D300C );
+            if ( D_8012D0B0.unk_6 == D_8012D0B0.unk_8 && D_8012D0B0.unk_A == D_8012D0B0.unk_C
+                 && D_8012D0B0.unk_E == D_8012D0B0.unk_10 ) {
+                D_8012D0B0.unk_0 += 0x80;
+            }
+            break;
+        case 2:
+            STEP_DOWN( D_8012D0B0.unk_6, D_8012D0B0.unk_8, D_8012D0B0.unk_4 * D_800D300C );
+            STEP_DOWN( D_8012D0B0.unk_A, D_8012D0B0.unk_C, D_8012D0B0.unk_4 * D_800D300C );
+            STEP_DOWN( D_8012D0B0.unk_E, D_8012D0B0.unk_10, D_8012D0B0.unk_4 * D_800D300C );
+            if ( D_8012D0B0.unk_6 == D_8012D0B0.unk_8 && D_8012D0B0.unk_A == D_8012D0B0.unk_C
+                 && D_8012D0B0.unk_E == D_8012D0B0.unk_10 ) {
+                D_8012D0B0.unk_0 = 0;
+            }
+            break;
+        case 0x101:
+        case 0x201:
+            STEP_DOWN( D_8012D0B0.unk_6, D_8012D0B0.unk_8, D_8012D0B0.unk_4 * D_800D300C );
+            STEP_UP( D_8012D0B0.unk_6, D_8012D0B0.unk_8, D_8012D0B0.unk_4 * D_800D300C );
+            STEP_DOWN( D_8012D0B0.unk_A, D_8012D0B0.unk_C, D_8012D0B0.unk_4 * D_800D300C );
+            STEP_UP( D_8012D0B0.unk_A, D_8012D0B0.unk_C, D_8012D0B0.unk_4 * D_800D300C );
+            STEP_DOWN( D_8012D0B0.unk_E, D_8012D0B0.unk_10, D_8012D0B0.unk_4 * D_800D300C );
+            STEP_UP( D_8012D0B0.unk_E, D_8012D0B0.unk_10, D_8012D0B0.unk_4 * D_800D300C );
+            if ( D_8012D0B0.unk_6 == D_8012D0B0.unk_8 && D_8012D0B0.unk_A == D_8012D0B0.unk_C
+                 && D_8012D0B0.unk_E == D_8012D0B0.unk_10 ) {
+                if ( D_8012D0B0.unk_0 == 0x201 ) {
+                    D_8012D0B0.unk_0 = 0;
+                } else {
+                    D_8012D0B0.unk_0 += 0x80;
+                }
+            }
+            break;
+        }
+        tile = &D_8012D0B0.unk_14[buf];
+        setRGB0( tile, D_8012D0B0.unk_6, D_8012D0B0.unk_A, D_8012D0B0.unk_E );
+        AddPrim( ot, tile );
+        SetDrawMode( &D_8012D0B0.unk_34[buf], 0, 0, GetTPage( 0, D_8012D0B0.unk_2, 0, 0 ), &D_800D2548 );
+        AddPrim( ot, &D_8012D0B0.unk_34[buf] );
+    }
+    if ( D_800D2C50 & 0x40000004 ) {
+        return;
+    }
+    if ( D_8011FB28.unk_0 == 1 ) {
+        STEP_DOWN( D_8011FB28.unk_6, D_8011FB28.unk_8, D_8011FB28.unk_4 );
+        STEP_UP( D_8011FB28.unk_6, D_8011FB28.unk_8, D_8011FB28.unk_4 );
+        STEP_DOWN( D_8011FB28.unk_A, D_8011FB28.unk_C, D_8011FB28.unk_4 );
+        STEP_UP( D_8011FB28.unk_A, D_8011FB28.unk_C, D_8011FB28.unk_4 );
+        STEP_DOWN( D_8011FB28.unk_E, D_8011FB28.unk_10, D_8011FB28.unk_4 );
+        STEP_UP( D_8011FB28.unk_E, D_8011FB28.unk_10, D_8011FB28.unk_4 );
+        if ( D_8011FB28.unk_2 > 0 ) {
+            if ( --D_8011FB28.unk_2 == 0 ) {
+                D_8011FB28.unk_8 = Fld_GetRect( D_800D2FC0 )->unk_16;
+                D_8011FB28.unk_C = Fld_GetRect( D_800D2FC0 )->unk_17;
+                D_8011FB28.unk_10 = Fld_GetRect( D_800D2FC0 )->unk_18;
+            }
+        } else if ( D_8011FB28.unk_6 == D_8011FB28.unk_8 && D_8011FB28.unk_A == D_8011FB28.unk_C
+                    && D_8011FB28.unk_E == D_8011FB28.unk_10 ) {
+            D_8011FB28.unk_0 = 0;
+        }
+        func_80026980( 3 );
+    }
+    switch ( D_80120340.unk_0 ) {
+    case 1:
+    case 3:
+        STEP_DOWN( D_80120340.unk_4, D_80120340.unk_6, D_80120340.unk_2 );
+        STEP_UP( D_80120340.unk_4, D_80120340.unk_6, D_80120340.unk_2 );
+        STEP_DOWN( D_80120340.unk_8, D_80120340.unk_A, D_80120340.unk_2 );
+        STEP_UP( D_80120340.unk_8, D_80120340.unk_A, D_80120340.unk_2 );
+        if ( D_80120340.unk_4 == D_80120340.unk_6 && D_80120340.unk_8 == D_80120340.unk_A ) {
+            D_80120340.unk_0 = ( D_80120340.unk_0 == 1 ) ? 2 : 0;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
 
 /*
 ================
@@ -1760,7 +2315,52 @@ void func_8002EBBC( u_long *ot, s32 i )
     addPrim( ot, area );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002EC48);
+/*
+================
+func_8002EC48
+
+Shows the name of the actor D_800D2EBE - 1 under the player (drawn once into VRAM by
+func_800540F4, then a sprite rising with D_800D2E9C) into ot; off while D_800D2D9C[2] is set or
+D_800D2C50 has bit 29 or 30
+================
+*/
+void func_8002EC48( u_long *ot, s32 buf )
+{
+    unk801341E8_t *pl;
+    SPRT *sprt;
+    DR_MODE *mode;
+
+    if ( D_800D2D9C[2] != 0 || ( D_800D2C50 & 0x60000000 ) ) {
+        D_800D2EBE = 0;
+        return;
+    }
+    if ( D_80133DD8.unk_410->unk_F2 == 0 && D_800D2EBE != 0 ) {
+        if ( D_800D2EBE > 0 ) {
+            D_800D2EBC = func_800540F4( (u8 *)D_80018198[func_8003ADE8( D_800D2EBE - 1 )->unk_4->unk_6], 320,
+                                        500, 15, 0, D_800D2558 | 0x300 );
+            D_800D2EBE = -D_800D2EBE;
+        }
+        if ( D_800D2E9C != 0 && D_800D2E9C < 56 ) {
+            D_800D2E9C++;
+        }
+        sprt = &D_8012D088[buf];
+        pl = D_80133DD8.unk_410;
+        SetSprt( sprt );
+        SetShadeTex( sprt, 1 );
+        SetSemiTrans( sprt, 0 );
+        sprt->u0 = 0;
+        sprt->v0 = 0xF4;
+        sprt->h = 12;
+        sprt->w = D_800D2EBC;
+        sprt->x0 = D_80134268.unk_8 + ( pl->unk_28.unk_26 + D_800D3064 / 2 - D_800D2EBC / 2 );
+        sprt->y0 = D_80134268.unk_A + ( pl->unk_28.unk_28 + D_800D3066 / 2 + 12 ) - D_800D2E9C / 2;
+        sprt->clut = GetClut( 0x3C0, 0x10F );
+        addPrim( ot, sprt );
+        mode = &D_8012CED0[buf];
+        SetDrawMode( mode, 0, 0, GetTPage( 0, 1, 0x140, 0x100 ), &D_800D2548 );
+        addPrim( ot, mode );
+    }
+}
 
 /*
 ================

@@ -41,7 +41,7 @@ s16 D_800D2EC6;
 s16 D_800D2ED8;
 s16 D_800D2F94;
 s16 D_800D2F98;
-s32 D_800D2E38;
+unkTextDelay_t D_800D2E38;
 s32 D_800D2E44;
 SPRT *D_800D2DB4;
 SPRT *D_800D2DA4;
@@ -214,8 +214,8 @@ void func_800525DC( UnkStruct_8012CC18 *box, char *str, RECT *rect, s32 color )
     box->unk_B4 = 0;
     box->unk_AC = 0;
     D_800D2648 = 0;
-    D_800D2E38 = 0;
-    D_800D2E3C = 0;
+    D_800D2E38.unk_0 = 0;
+    D_800D2E38.unk_4 = 0;
     D_800D2E44 = 0;
     func_80052210( color );
     func_80052288( box, 0, 5 );
@@ -270,14 +270,274 @@ s32 func_800526D0( UnkStruct_8012CC18 *box, unkTextLine_t *line, u16 c, s32 col,
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_80052814);
+/*
+================
+func_80052814
+
+Runs control code code of line (in column col of the box): colours, line breaks and scrolling,
+waits (for a button or a time), the end of the text, and the codes that insert a message
+argument, a number or a name (pushing the rest of the line on D_801064E8). Returns -1 when the
+box restarts from the top, else 0.
+================
+*/
+s32 func_80052814( UnkStruct_8012CC18 *box, unkTextLine_t *line, u16 code, s32 col )
+{
+    char *str;
+    s32 ret;
+    s32 n;
+    s32 i;
+
+    ret = 0;
+    switch ( code ) {
+    case 25:
+        box->unk_A0 ^= 0x200;
+        line->unk_4++;
+        break;
+    case 24:
+        box->unk_A0 ^= 0x100;
+        line->unk_4++;
+        break;
+    case 18:
+        n = 0;
+        for ( i = 1; i < 4; i++ ) {
+            n = n * 10 + ( TEXT_POS( line )[i] - '0' );
+        }
+        line->unk_4 += 4;
+        func_800641E0( n );
+        break;
+    case 17:
+        n = TEXT_POS( line )[1] - '0';
+        line->unk_4 += 2;
+        box->unk_A0 = ( box->unk_A0 & 0xFF00 ) | n;
+        break;
+    case 13:
+        if ( box->unk_AA != 0 ) {
+            box->unk_AA += D_800D2F98 / 8 * D_800D300C;
+            if ( box->unk_AA > D_800D2F98 ) {
+                box->unk_AA = D_800D2F98;
+            }
+        } else if ( box->unk_A4 + 1 - box->unk_B8 - box->unk_A6 >= box->unk_A2 ) {
+            box->unk_AA = D_800D2F98 / 8 * D_800D300C;
+        }
+        if ( !( box->unk_AA & ( D_800D2F98 - 1 ) ) ) {
+            box->unk_A4++;
+            if ( box->unk_A4 - box->unk_B8 - box->unk_A6 >= box->unk_A2 ) {
+                box->unk_A6++;
+            }
+            line->unk_8 = line->unk_6 * D_800D2F94 + 1;
+            str = TEXT_POS( line ) + 1;
+            line = &box->unk_38[( col + 1 ) % box->unk_A2];
+            line->unk_0 = str;
+            line->unk_4 = 0;
+            line->unk_6 = 0;
+            line->unk_8 = 0;
+        }
+        box->unk_A8 = 0;
+        break;
+    case 15:
+        if ( box->unk_AA != 0 ) {
+            box->unk_AA += D_800D2F98 / 8 * D_800D300C;
+            if ( box->unk_AA > D_800D2F98 ) {
+                box->unk_AA = D_800D2F98;
+            }
+        } else {
+            box->unk_AA = D_800D2F98 / 8 * D_800D300C;
+        }
+        if ( !( box->unk_AA & ( D_800D2F98 - 1 ) ) ) {
+            // RULE-EXCEPTION: R30, retail computes the top line in the loop index (a local of
+            // its own moves 13 words)
+            i = ( box->unk_A6 + box->unk_B8 ) % box->unk_A2;
+            line = &box->unk_38[i % box->unk_A2];
+            line->unk_4 = 0;
+            line->unk_6 = 0;
+            line->unk_8 = 1;
+            box->unk_B8++;
+            line = &box->unk_38[col % box->unk_A2];
+            line->unk_4++;
+        }
+        box->unk_A8 = 0;
+        break;
+    case 12:
+        str = TEXT_POS( line ) + 1;
+        box->unk_A4 = 0;
+        box->unk_A6 = 0;
+        box->unk_A8 = 0;
+        box->unk_AA = 0;
+        box->unk_B8 = 0;
+        for ( i = 0; i < box->unk_A2; i++ ) {
+            box->unk_38[i].unk_0 = str;
+            box->unk_38[i].unk_4 = 0;
+            box->unk_38[i].unk_6 = 0;
+            box->unk_38[i].unk_8 = 0;
+        }
+        ret = -1;
+        break;
+    case 16:
+        if ( func_80026520() & 0x380000 ) {
+            line->unk_4++;
+            box->unk_B4 = 0;
+            if ( *TEXT_POS( line ) == '\0' && D_800D2648 == 0 ) {
+                box->unk_9E = 4;
+                box->unk_AC = -box->unk_AC;
+            }
+        } else {
+            if ( box->unk_B4 == 0 ) {
+                box->unk_B6 = 0;
+            }
+            box->unk_B4 = 1;
+        }
+        break;
+    case 21:
+        D_800D2E38.unk_0 = TEXT_POS( line )[1] - '0';
+        D_800D2E38.unk_0 = D_800D2E38.unk_0 * 10 + TEXT_POS( line )[2] - '0';
+        D_800D2E38.unk_4 = D_800D2E38.unk_0;
+        line->unk_4 += 3;
+        break;
+    case 22:
+        if ( D_800D2E44 != 0 ) {
+            D_800D2E44 -= D_800D300C;
+            if ( D_800D2E44 <= 0 ) {
+                line->unk_4 += 3;
+                box->unk_B4 = 0;
+                D_800D2E44 = 0;
+                if ( *TEXT_POS( line ) == '\0' && D_800D2648 == 0 ) {
+                    box->unk_9E = 4;
+                    box->unk_AC = -box->unk_AC;
+                }
+            }
+        } else {
+            D_800D2E44 = TEXT_POS( line )[1] - '0';
+            D_800D2E44 = D_800D2E44 * 10 + TEXT_POS( line )[2] - '0';
+            if ( D_800D2E44 == 0 ) {
+                line->unk_4 += 3;
+            }
+        }
+        break;
+    case 14:
+    case 20:
+        box->unk_A0 &= ~0x80;
+        func_80052210( box->unk_A0 );
+        func_80052288( box, line - box->unk_38, line - box->unk_38 + 1 );
+        line->unk_4++;
+        break;
+    case 0:
+    case 23:
+    case 26:
+    case 27:
+        if ( D_800D2648 != 0 ) {
+            D_800D2648--;
+            line->unk_0 = D_801064E8[D_800D2648];
+            line->unk_4 = 0;
+            break;
+        }
+        if ( code == 0 ) {
+            box->unk_B4 = 2;
+        } else if ( code == 23 || code == 27 ) {
+            box->unk_9E = 4;
+        } else if ( box->unk_9E == 0 ) {
+            if ( code == 0 ) {
+                box->unk_9E = 1;
+            } else {
+                box->unk_9E = TEXT_POS( line )[1] - '0' + 2;
+            }
+        }
+        if ( box->unk_9E != 2 && box->unk_9E != 3 && ( func_80026520() & 0x380000 ) ) {
+            func_800526B0( box );
+        }
+        break;
+    case 1:
+        n = TEXT_POS( line )[1] - '0';
+        line->unk_4 += 2;
+        if ( D_800D2648 >= 20 ) {
+            D_800D2648--;
+        }
+        D_801064E8[D_800D2648++] = TEXT_POS( line );
+        line->unk_0 = D_8010DFB8.unk_0[n].str;
+        line->unk_4 = 0;
+        break;
+    case 2:
+    case 3:
+    case 4:
+        n = TEXT_POS( line )[1] - '0';
+        line->unk_4 += 2;
+        if ( D_800D2648 >= 20 ) {
+            D_800D2648--;
+        }
+        D_801064E8[D_800D2648++] = TEXT_POS( line );
+        line->unk_0 = D_8012F310;
+        line->unk_4 = 0;
+        if ( code == 2 ) {
+            // RULE-EXCEPTION: R30, retail keeps the number text in str's register (a num local
+            // moves 19 words)
+            str = func_80064330( D_8010DFB8.unk_0[n].n, 10 );
+        }
+        if ( code == 3 ) {
+            str = func_800643BC( D_8010DFB8.unk_0[n].n, 10 );
+        }
+        if ( code == 4 ) {
+            str = func_800643BC( D_8010DFB8.unk_0[n].n, 16 );
+        }
+        for ( i = 0; *str != '\0'; i++ ) {
+            D_8012F310[i] = *str++;
+        }
+        D_8012F310[i] = '\0';
+        break;
+    case 5:
+    case 6:
+    case 7:
+    case 10:
+        n = TEXT_POS( line )[1] - '0';
+        line->unk_4 += 2;
+        if ( D_800D2648 >= 20 ) {
+            D_800D2648--;
+        }
+        D_801064E8[D_800D2648++] = TEXT_POS( line );
+        line->unk_4 = 0;
+        if ( code == 5 ) {
+            if ( n >= 4 ) {
+                line->unk_0 = D_80011ABC[D_80133DD8.unk_8.unk_0[0]];
+            } else {
+                line->unk_0 = D_80011ABC[n];
+            }
+        }
+        if ( code == 6 ) {
+            line->unk_0 = D_80011C3C[D_8010DFB8.unk_0[n].n]->unk_1;
+        }
+        if ( code == 7 ) {
+            line->unk_0 = D_80016524[D_8010DFB8.unk_0[n].n] + 1;
+        }
+        if ( code == 10 ) {
+            line->unk_0 = D_80017FD0[D_8010DFB8.unk_0[n].n];
+        }
+        break;
+    case 8:
+    case 9:
+    case 11:
+        n = TEXT_POS( line )[1] - '0';
+        line->unk_4 += 2;
+        if ( code == 8 ) {
+            box->unk_AE = D_8010DFB8.unk_0[n].n;
+            box->unk_AC = 14;
+        }
+        if ( code == 9 ) {
+            box->unk_AE = D_8010DFB8.unk_0[n].n + 0x100;
+            box->unk_AC = 14;
+        }
+        if ( code == 11 ) {
+            box->unk_AE = D_8010DFB8.unk_0[n].n + 0x200;
+            box->unk_AC = 18;
+        }
+        break;
+    }
+    return ret;
+}
 
 /*
 ================
 func_80053358
 
 Types the open text boxes on: each frame every line shown so far gets its next character, a
-printable one once D_800D2E3C passes the delay D_800D2E38, a control code through
+printable one once D_800D2E38.unk_4 passes the delay D_800D2E38.unk_0, a control code through
 func_80052814.
 ================
 */
@@ -321,10 +581,10 @@ void func_80053358( void )
             if ( line->unk_8 != 0 ) {
                 continue;
             }
-            if ( func_80054950( (u8 *)line->unk_0 + line->unk_4, &len, &code ) ) {
-                D_800D2E3C += D_800D300C;
-                if ( D_800D2E38 < D_800D2E3C ) {
-                    D_800D2E3C = 0;
+            if ( func_80054950( (u8 *)TEXT_POS( line ), &len, &code ) ) {
+                D_800D2E38.unk_4 += D_800D300C;
+                if ( D_800D2E38.unk_0 < D_800D2E38.unk_4 ) {
+                    D_800D2E38.unk_4 = 0;
                     if ( func_800526D0( box, line, code, col, len ) ) {
                         break;
                     }
@@ -346,6 +606,173 @@ INCLUDE_RODATA("asm/main/nonmatchings/41554", D_8001169C);
 INCLUDE_RODATA("asm/main/nonmatchings/41554", D_800116A8);
 
 INCLUDE_ASM("asm/main/nonmatchings/41554", func_80053598);
+#ifdef NON_MATCHING
+// not exact (47 of 681 words): same size, frame, CFG, calls and stores; registers only (the
+// play time: the /60 constant in $s1, not $s2; the glyph x0 and y0 sums group their terms
+// differently; the icon id and palette swap $t1 and $v1; the cursor x adds width + 10 as one
+// term in retail). Open
+/*
+================
+func_80053598
+
+Draws the text boxes into ot (buffer buf): the play time panel when the map shows it, then each
+open box's lines (glyph sprites placed by the scroll and the box's panel), its icon (unk_AC),
+its prompt cursor (unk_B4) and its panel, then the two-line panel of D_8012CC18 (unk_B0) and
+the money panel.
+================
+*/
+void func_80053598( u_long *ot, s32 buf )
+{
+    UnkStruct_8012CC18 *box;
+    unkPanel_t *panel;
+    unkTextLine_t *line;
+    unkTextPrim_t *prim;
+    DR_MODE *mode;
+    s32 i;
+    s32 n;
+    s32 y;
+    s32 top;
+    s32 lines;
+    s32 width;
+    s32 row;
+    s32 hours;
+    s32 minutes;
+    s32 id;
+    s32 pal;
+
+    width = -1;
+    row = -1;
+    if ( !( D_800D2C50 & 0x60000006 ) && D_8012D108.unk_54 != 0 && ( D_800D2C38 | D_800D2C7C ) == 0 ) {
+        D_800D2554.unk_0 = 8;
+        hours = D_8012D108.unk_58 / 3600;
+        minutes = D_8012D108.unk_58 / 60 - hours * 60;
+        func_80057ADC( ot, &D_80117A18 );
+        if ( D_8012D108.unk_56 != 0 ) {
+            func_80057704( 12, 10, D_800D2558, 0, "%02d:%02d", hours, minutes );
+        } else {
+            func_80057704( 12, 10, D_800D2558, 0, "%02d:%02d.%d", hours, minutes,
+                           D_8012D108.unk_58 % 60 / 6 );
+        }
+        func_80057424( 0x3C0, 0x100 );
+        func_800555A8( &D_80117A18, ot, buf, 1 );
+    }
+    if ( !( D_800D2C50 & 1 ) ) {
+        return;
+    }
+    for ( i = 0; i < D_800D2644; i++ ) {
+        box = D_8012CB50[i];
+        if ( box->unk_9C == 0 ) {
+            continue;
+        }
+        panel = &box->unk_8;
+        if ( box->unk_8.unk_0 >= 3 && box->unk_8.unk_0 <= 5 ) {
+            for ( n = 0, y = 0; ; y += 16, n++ ) {
+                lines = box->unk_A4 + 1;
+                if ( lines > box->unk_A2 ) {
+                    lines = box->unk_A2;
+                }
+                if ( n >= lines ) {
+                    break;
+                }
+                line = &box->unk_38[( n + box->unk_A6 + box->unk_B8 ) % box->unk_A2 % box->unk_A2];
+                if ( line->unk_6 == 0 ) {
+                    continue;
+                }
+                prim = line->unk_C[buf];
+                mode = &prim->unk_14;
+                prim->unk_0.w = ( line->unk_8 != 0 ) ? line->unk_8 - 1 : line->unk_6 * D_800D2F94;
+                prim->unk_0.x0 = box->unk_8.unk_8.x + D_80134268.unk_8 + ABS( D_8012CC18.unk_AC ) + 10;
+                prim->unk_0.y0 = box->unk_8.unk_8.y + D_80134268.unk_A + 8
+                               + ( ( prim->unk_0.h != 16 ) ? y + 2 : y ) - box->unk_AA;
+                if ( line->unk_8 == 0 ) {
+                    row = n;
+                    width = line->unk_6 * D_800D2F94;
+                }
+                SetSemiTrans( &prim->unk_0, panel->unk_0 != 3 );
+                prim->unk_0.r0 = prim->unk_0.g0 = prim->unk_0.b0 = panel->unk_6;
+                AddPrim( ot, &prim->unk_0 );
+                AddPrim( ot, mode );
+            }
+            if ( width < 0 ) {
+                width = line->unk_6 * D_800D2F94;
+            }
+            if ( row < 0 ) {
+                lines = box->unk_A4 + 1;
+                if ( lines > box->unk_A2 ) {
+                    lines = box->unk_A2;
+                }
+                row = lines - 1;
+            }
+            if ( D_8012CC18.unk_AC != 0 ) {
+                func_80057ADC( ot, panel );
+                if ( D_8012CC18.unk_AE >= 0x200 ) {
+                    func_80057394( 10, 8, 16, 16, D_8012CC18.unk_AE * 16, 0x68, 0x3F0, D_8012CC18.unk_AE + 0x100 );
+                    func_80057424( 0x380, 0x100 );
+                } else {
+                    id = D_8012CC18.unk_AE;
+                    if ( id >= 0x100 ) {
+                        if ( id / 16 & 1 ) {
+                            id = 0x107;
+                            pal = 11;
+                        } else {
+                            id = 0x106;
+                            pal = 1;
+                        }
+                    } else {
+                        pal = D_80011C3C[id]->unk_0;
+                    }
+                    func_80057394( 10, 10, 12, 12, id % 20 * 12, id / 20 * 12, pal * 16, 0x1F3 );
+                    func_80057424( 0x340, 0x100 );
+                }
+            }
+            if ( D_8012CC18.unk_B4 != 0 ) {
+                func_80057ADC( ot - 1, panel );
+                if ( D_8012CC18.unk_B4 == 1 ) {
+                    D_8012CC18.unk_B6 += D_800D300C;
+                    if ( !( D_8012CC18.unk_B6 & 0x10 ) ) {
+                        top = ( box->unk_8.unk_2 & 1 ) ? ( row + 1 ) * 16 + 10 : panel->unk_8.h - 8;
+                        func_80057310( panel->unk_8.w / 2 - 6, top, 12, 12, 0x24, 0xB4, 0x30, 0x1F3 );
+                    }
+                    func_80057424( 0x340, 0x100 );
+                } else {
+                    if ( box->unk_9E == 0 && !( D_800D2C50 & 0x20000000 ) ) {
+                        func_80057310( ( box->unk_8.unk_2 & 1 ) ? ABS( D_8012CC18.unk_AC ) + ( width + 10 )
+                                                                : panel->unk_8.w - 18,
+                                       ( box->unk_8.unk_2 & 1 ) ? row * 16 + 10 : panel->unk_8.h - 20,
+                                       10, 12, ( ( D_8012CC18.unk_B6 += D_800D300C ) >> 3 & 7 ) * 10 + 0xB0,
+                                       0x2C, 0x3D0, 0x109 );
+                    }
+                    func_80057424( 0x380, 0x100 );
+                }
+            }
+        }
+        func_800555A8( panel, ot, buf, 1 );
+    }
+    if ( D_8012CC18.unk_B0 != 0 && D_8012CC18.unk_20.unk_0 < 6 ) {
+        func_80057ADC( ot, &D_8012CC18.unk_20 );
+        func_80057AEC( 10, 10, 255, D_800D2F82, ( D_800D2EE2 + D_800D2EC6 * 3 ) % 64,
+                       ( D_800D2EE4 + D_800D2ED8 * 3 ) % 256, 0x3C0, 0x10F );
+        func_80057BDC( D_800D2EE2 + D_800D2EC6 * 3, D_800D2EE4 + D_800D2ED8 * 3 );
+        // the second line's u is that of row 3 too (row 4's is D_800D2EC6 * 4)
+        func_80057AEC( 10, 26, 255, D_800D2F82, ( D_800D2EE2 + D_800D2EC6 * 3 ) % 64,
+                       ( D_800D2EE4 + D_800D2ED8 * 4 ) % 256, 0x3C0, 0x10F );
+        func_80057BDC( D_800D2EE2 + D_800D2EC6 * 4, D_800D2EE4 + D_800D2ED8 * 4 );
+        if ( D_8012CC18.unk_B0 < 3 ) {
+            func_800574CC( 8, ( D_8012CC18.unk_B0 - 1 ) * 16 | 10, D_8012CC18.unk_B2, D_800D2F82, 2 );
+        }
+        func_800555A8( &D_8012CC18.unk_20, ot, buf, 1 );
+        if ( D_8010E154 != 0 && D_80117A18.unk_0 < 6 ) {
+            func_80057ADC( ot, &D_80117A18 );
+            D_800D2554.unk_0 = 8;
+            func_80057704( 16, 10, D_800D2558, 0, D_800D2650, D_80133DD8.unk_404 );
+            func_80057424( 0x3C0, 0x100 );
+            func_80057310( 0x4C, 13, 24, 8, 0x90, 0x20, 0x3C0, 0x107 );
+            func_80057424( 0x380, 0x100 );
+            func_800555A8( &D_80117A18, ot, buf, 1 );
+        }
+    }
+}
+#endif
 
 /*
 ================
@@ -799,7 +1226,62 @@ void func_80054AA8( void )
 }
 #endif
 
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_80054CD8);
+/*
+================
+func_80054CD8
+
+Places the primitives of rec on the panel rect (shifted by the screen offset of D_80134268):
+the draw area inside the frame (lower by buf times D_80134268.unk_E), the nine frame sprites by
+the layout D_800C8774 (negative offsets and sizes count from the far edge), the background tile
+and the four shaded edges.
+================
+*/
+void func_80054CD8( unkPanelPrims_t *rec, RECT *rect, s32 buf )
+{
+    RECT area;
+    SPRT *sprt;
+    s32 i;
+
+    area.x = rect->x + 8 + D_80134268.unk_8;
+    area.y = rect->y + 8 + buf * D_80134268.unk_E + D_80134268.unk_A;
+    area.w = rect->w - 16;
+    area.h = rect->h;
+    func_8002E8C0( &area );
+    SetDrawArea( &rec->unk_0, &area );
+    sprt = rec->unk_C;
+    for ( i = 0; i < 9; i++, sprt++ ) {
+        sprt->x0 = ( ( D_800C8774[i].x >= 0 ) ? rect->x + D_800C8774[i].x
+                                              : rect->x + rect->w + D_800C8774[i].x ) + D_80134268.unk_8;
+        sprt->y0 = ( ( D_800C8774[i].y >= 0 ) ? rect->y + D_800C8774[i].y
+                                              : rect->y + rect->h + D_800C8774[i].y ) + D_80134268.unk_A;
+        sprt->w = ( D_800C8774[i].w < 0 ) ? rect->w + D_800C8774[i].w : D_800C8774[i].w;
+        sprt->h = ( D_800C8774[i].h < 0 ) ? rect->h + D_800C8774[i].h : D_800C8774[i].h;
+    }
+    rec->unk_1BC.x0 = rect->x + D_80134268.unk_8;
+    rec->unk_1BC.y0 = rect->y + D_80134268.unk_A;
+    rec->unk_1BC.w = rect->w;
+    rec->unk_1BC.h = rect->h;
+    setXY4( &rec->unk_12C[0],
+            rect->x + rect->w + D_80134268.unk_8, rect->y + 8 + D_80134268.unk_A,
+            rect->x + rect->w + 8 + D_80134268.unk_8, rect->y + 8 + D_80134268.unk_A,
+            rect->x + rect->w + D_80134268.unk_8, rect->y + 16 + D_80134268.unk_A,
+            rect->x + rect->w + 8 + D_80134268.unk_8, rect->y + 16 + D_80134268.unk_A );
+    setXY4( &rec->unk_12C[1],
+            rect->x + rect->w + D_80134268.unk_8, rect->y + 16 + D_80134268.unk_A,
+            rect->x + rect->w + 8 + D_80134268.unk_8, rect->y + 16 + D_80134268.unk_A,
+            rect->x + rect->w + D_80134268.unk_8, rect->y + rect->h + D_80134268.unk_A,
+            rect->x + rect->w + 8 + D_80134268.unk_8, rect->y + rect->h + 8 + D_80134268.unk_A );
+    setXY4( &rec->unk_12C[2],
+            rect->x + 8 + D_80134268.unk_8, rect->y + rect->h + D_80134268.unk_A,
+            rect->x + 16 + D_80134268.unk_8, rect->y + rect->h + D_80134268.unk_A,
+            rect->x + 8 + D_80134268.unk_8, rect->y + rect->h + 8 + D_80134268.unk_A,
+            rect->x + 16 + D_80134268.unk_8, rect->y + rect->h + 8 + D_80134268.unk_A );
+    setXY4( &rec->unk_12C[3],
+            rect->x + 16 + D_80134268.unk_8, rect->y + rect->h + D_80134268.unk_A,
+            rect->x + rect->w + D_80134268.unk_8, rect->y + rect->h + D_80134268.unk_A,
+            rect->x + 16 + D_80134268.unk_8, rect->y + rect->h + 8 + D_80134268.unk_A,
+            rect->x + rect->w + 8 + D_80134268.unk_8, rect->y + rect->h + 8 + D_80134268.unk_A );
+}
 
 /*
 ================
@@ -1074,7 +1556,7 @@ void func_800555A8( unkPanel_t *panel, u_long *ot, s32 buf, s32 depth )
     rec = &D_800D30B0[buf][D_800D2D64++];
     func_80054CD8( rec, &panel->unk_8, buf );
     if ( panel->unk_0 < 6 && ( panel->unk_2 & 0x20 ) ) {
-        AddPrim( ot, rec );
+        AddPrim( ot, &rec->unk_0 );
     }
     if ( !( panel->unk_2 & 1 ) ) {
         style = panel->unk_2 >> 14 & 3;
@@ -1303,12 +1785,6 @@ s32 func_80055BA4( s32 x, s32 y )
     return hit;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_80055D04);
-#ifdef NON_MATCHING
-// not exact (7 words): in the second loop retail loads the sprite index into $a1 and keeps
-// the constant 16 in $a2 (here $v0 and $a1). The clamps on the assignment's value (which stop
-// GCC threading into the second test), the direct first-loop accesses and the frame (0x30)
-// already match; index and pointer locals and declaration order are flat. Register wall, open.
 /*
 ================
 func_80055D04
@@ -1350,7 +1826,10 @@ void func_80055D04( void )
         }
     }
     for ( i = 0; i < D_800D265C; i++ ) {
-        sprite = D_8012F2C0[D_8012F340[i]];
+        // RULE-EXCEPTION: R30, retail loads the sprite index into j's register (an id of its own
+        // moves 7 words)
+        j = D_8012F340[i];
+        sprite = D_8012F2C0[j];
         if ( sprite == NULL ) {
             continue;
         }
@@ -1392,7 +1871,6 @@ void func_80055D04( void )
         }
     }
 }
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/41554", func_80056068);
 #ifdef NON_MATCHING
@@ -1981,11 +2459,6 @@ void func_80057424( s32 x, s32 y )
     D_800D2D84 = mode;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_800574CC);
-#ifdef NON_MATCHING
-// not exact (10 words): $s5 and $s6 swapped, the copies of x0 and y0 that the second branch
-// uses (retail: x0 in $s5). Short locals (retail adds in 16 bits, lhu), the corner variables
-// and the chained stores close everything else; declaration order is flat. Register wall, open.
 /*
 ================
 func_800574CC
@@ -2011,8 +2484,8 @@ void func_800574CC( s32 x, s32 y, s32 w, s32 h, s32 flags )
     panel = D_800D29DC;
     frame = D_800D2DAC;
     x0 = D_80134268.unk_8 + ( panel->unk_8.x + x );
-    x1 = x0 + w;
     y0 = D_80134268.unk_A + ( panel->unk_8.y + y );
+    x1 = x0 + w;
     y1 = y0 + h;
     right = x1 - 1;
     bottom = y1 - 1;
@@ -2057,7 +2530,6 @@ void func_800574CC( s32 x, s32 y, s32 w, s32 h, s32 flags )
     D_800D2670 += frame - D_800D2DAC;
     D_800D2DAC = frame;
 }
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/41554", func_80057704);
 #ifdef NON_MATCHING

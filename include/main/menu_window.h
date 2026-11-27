@@ -107,7 +107,8 @@ typedef struct {
 
 // The primitives of one panel in one frame buffer (0x1F0 bytes, set up by func_80054AA8)
 typedef struct {
-    u8          unk_0[0xC];     // added first when the panel has flag 0x20 (func_800555A8)
+    DR_AREA     unk_0;          // inside the frame (func_80054CD8); added first when the panel
+                                // has flag 0x20 (func_800555A8)
     SPRT        unk_C[9];       // the frame: corners, edges and middle
     DR_MODE     unk_C0[9];      // their texture windows
     POLY_G4     unk_12C[4];     // gradient edges, each with two black corners
@@ -140,6 +141,18 @@ typedef struct {
     s16             unk_A;
     unkTextPrim_t   *unk_C[2];      // per frame buffer (func_800524C8)
 } unkTextLine_t;
+
+// the line's text at its current position (invented name, R7: func_80052814 reads the control
+// code arguments through it, re-read after every store, as a macro use is)
+#define TEXT_POS( line )    ( ( line )->unk_0 + ( line )->unk_4 )
+
+// The typing speed of the text box (code 21 of func_80052814; placeholder names, R7). One
+// object: 41554 reaches unk_4 absolutely (a common's sym+4, AGENTS.md section 2, aspsx 2.6x),
+// and stores to unk_0 are ordered like struct stores
+typedef struct {
+    s32     unk_0;          // frames per character
+    s32     unk_4;          // frames since the last character (func_80053358)
+} unkTextDelay_t;
 
 // Text box driven by func_800525DC / func_80052684; a panel record sits at +0x08 (used by 33EE8,
 // 41554, 97C70, 9E058, 9EC7C)
@@ -204,6 +217,8 @@ extern s32          D_800D2678;
 
 // 41554 .data: the frame sprites' texture windows (func_800555A8) and the frame styles
 extern RECT             D_800C872C[9];
+extern RECT             D_800C8774[9];  /* the frame sprites' places and sizes on a panel: a negative
+                                           value counts from the far edge (func_80054CD8) */
 extern unkPanelStyle_t  D_800C87BC[4];
 
 // 41554 .data: the panel state handlers, by state (func_80055518 runs states below 6; 0 is
@@ -250,16 +265,18 @@ extern s16          D_800D2EC6;         /* VRAM x, y step per line */
 extern s16          D_800D2ED8;
 extern s16          D_800D2F94;         /* glyph width */
 extern s16          D_800D2F98;
-extern s32          D_800D2E38;
+extern unkTextDelay_t D_800D2E38;
 extern s32          D_800D2E44;
 
 // read only by 41554 so far (owners open: commons and bss without an owner)
-extern s32              D_800D2E3C;         /* (absolute in 41554: not one of its commons) */
 extern u_long           D_800D2F04;         /* the stack pointer func_80056990 saves (absolute) */
 extern DR_MODE          D_80134BC0[2];      /* the sprites' texture window, per frame buffer */
 extern unkTextPrim_t    D_800DFD00[];       /* the text box's glyph sprites, 2 per line */
 extern u_long           D_800DFF58[];       /* glyph buffers (func_80052288 clears them) */
 extern u_long           D_800DFE98[];       /* the glyph's shadow (func_800546A4) */
+extern unkPanel_t       D_80117A18;         /* the play time and money panel (func_80053598) */
+extern s32              D_8010E154;         /* func_80053598 shows the money panel while set */
+extern char             *D_801064E8[20];   /* func_80052814's return stack of strings */
 extern u8               *D_8010EB10[4];     /* func_800542C0's return stack of strings */
 extern char             D_8012F310[0x30];   /* func_800542C0's number text */
 extern UnkStruct_8012CC18 *D_8012CB50[];    /* the text box list (func_800524C8) */

@@ -1648,15 +1648,16 @@ void func_80034DAC( unkGame_t *game )
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80034E3C);
 #ifdef NON_MATCHING
-// NON_MATCHING: only the first colour byte. Retail forms &D_800E112E in a register for its load
-// and store, and reaches D_800E112F/D_800E1130 by symbol (so do func_800349A4, func_80035238); a
-// CVECTOR at D_800E112E gives the same as three bytes
+// NON_MATCHING: exact (all 0x26C bytes) once D_800E112E, D_800E112F and D_800E1130 are the
+// colour members unk_1E..unk_20 of the anim record D_800E1110 (unkActorAnim_t; func_80030A14 sets
+// it up with func_8002B6B4): game_state.h request. As three u8 globals GCC reaches the first by
+// symbol too
 /*
 ================
 func_80034E3C
 
 One step of func_800374A0's chain: while unk_F4 runs (and the player is free), 1 counts the
-anim's unk_22 up to 48 while the colour D_800E112E..D_800E1130 fades down, 2 waits unk_F0
+anim's unk_22 up to 48 while the colour of D_800E1110 fades down, 2 waits unk_F0
 frames, 3 counts unk_22 back down and fades the colour up to 0x80, then ends
 ================
 */
@@ -1676,14 +1677,14 @@ s32 func_80034E3C( unkGame_t *game, s32 v )
         if ( ++game->unk_410->unk_28.unk_22 >= 48 ) {
             game->unk_410->unk_F4 = 2;
         }
-        if ( D_800E112E >= 5 ) {
-            D_800E112E -= 2;
+        if ( D_800E1110.unk_1E >= 5 ) {
+            D_800E1110.unk_1E -= 2;
         }
-        if ( D_800E112F >= 5 ) {
-            D_800E112F -= 2;
+        if ( D_800E1110.unk_1F >= 5 ) {
+            D_800E1110.unk_1F -= 2;
         }
-        if ( D_800E1130 >= 5 ) {
-            D_800E1130 -= 2;
+        if ( D_800E1110.unk_20 >= 5 ) {
+            D_800E1110.unk_20 -= 2;
         }
         break;
     case 2:
@@ -1697,14 +1698,14 @@ s32 func_80034E3C( unkGame_t *game, s32 v )
             game->unk_410->unk_28.unk_16 &= ~0x4;
             func_80040018( 0 );
         }
-        if ( D_800E112E < 0x80 ) {
-            D_800E112E += 2;
+        if ( D_800E1110.unk_1E < 0x80 ) {
+            D_800E1110.unk_1E += 2;
         }
-        if ( D_800E112F < 0x80 ) {
-            D_800E112F += 2;
+        if ( D_800E1110.unk_1F < 0x80 ) {
+            D_800E1110.unk_1F += 2;
         }
-        if ( D_800E1130 < 0x80 ) {
-            D_800E1130 += 2;
+        if ( D_800E1110.unk_20 < 0x80 ) {
+            D_800E1110.unk_20 += 2;
         }
         break;
     }
