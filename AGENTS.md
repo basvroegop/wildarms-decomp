@@ -320,6 +320,17 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   - **Hoe:** een aanroep zonder prototype in scope, of een definitie met impliciete `int`, precies zoals de bytes
     laten zien. Elke plek krijgt `// RULE-EXCEPTION: R25, <bewijs uit de bytes>`.
   - **Voorwaarde:** het patroon moet voor die functie bewezen zijn. Een gok wordt het niet.
+- **B, uitkomst van de pass (2026-11-27):** met expressievormen sluit geen enkele functie. Het bewijs wijst op
+  gedeclareerde maar ongebruikte locals in het origineel:
+  - **Plaats:** in `func_80083C74` ligt de ongelezen 0x40 *onder* een echte geïnitialiseerde local. GCC 2.7 zet
+    temporaries, frames van inline helpers en dode pseudo's altijd *na* de gedeclareerde locals. Op die plek kan het
+    dus alleen een gedeclareerd aggregaat zijn.
+  - **Grootte:** 0x40 is precies een `UnkMove_8006C250`, de eerste local van de tweeling `func_8008225C`.
+  - **Tweelingen:** de RECT-gevallen hebben een tweeling met een echte `RECT` op dezelfde plek (`func_80064958`).
+  - **Gedrag van GCC 2.7 (gemeten):** een ongebruikt aggregaat houdt zijn stackslot. Dat geldt ook in een dood
+    blok, na een `return`, en in een inline helper.
+
+  Over het accepteren van zo'n restant-local (R17 "genuine", met een R36-label) moet de gebruiker beslissen.
 - **B. Ongebruikte stackruimte: niet met dummies.** Eerst een gerichte pass met expressievormen waarbij GCC zelf
   ruimte maakt (zie het bewijs bij `func_8002DCFC`). Wat dan overblijft, blijft open of `MATCH-PENDING`.
 - **Uitgevoerd (2026-11-27):** A, C en de muisfuncties.
