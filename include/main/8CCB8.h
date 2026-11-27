@@ -13,7 +13,8 @@ typedef struct {
     UnkUnit_80071C48    *unk_0;     /* the unit the effect comes from */
     UnkUnit_80071C48    *unk_4;     /* its target */
     s32                 unk_8;
-    u8                  unk_C[0x8];
+    s32                 unk_C;      /* read as a word by the battle overlays */
+    u8                  unk_10[0x4];
 } UnkEffectArg_8012D3F0;
 
 extern UnkEffectArg_8012D3F0 D_8012D3F0[32];
