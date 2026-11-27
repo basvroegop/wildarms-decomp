@@ -636,9 +636,18 @@ Open:
    - **Overlays (2026-11-27):** `UT0.OVR` is de module `ut0` (geladen op 0x801B0000). De battle-overlays uit de
      archieven `BIN/CDEF.BIN` en `BIN/CDGD.BIN` zijn de modules `cdef00`–`cdef12` en `cdgd00`–`cdgd20`. Hun blobs
      worden bij het bouwen uit `extracted/` gesneden en nooit gecommit. In totaal zijn er 38 byte gates.
-     `reports/overlays.md` (kind, laadadres en bewijs per bestand) moet nog geschreven worden. `BIN/CDSTG.BIN` was
-     nog in bewerking. De overige `SYS/*.BIN` zijn nog niet beoordeeld.
-   - **Nog open: de overlays** (`SYS/*.BIN`, `UT0.OVR`, `BIN/*`). Oude tekst:
+   - **`BIN/CDSTG.BIN`:** bevat 127 mapprogramma's (EXEC-images die via BIOS `Exec` op 0x8014F000 draaien). Dat
+     zijn de modules `cdstg000`–`cdstg127`; entry 25 heeft geen code.
+     - Elk programma eindigt met hetzelfde gemeenschappelijke bronbestand van vijf functies.
+     - De crt0 is `NONE2.OBJ`.
+   - **Alle overige overlaybestanden zijn data:** SY0/SY1, PC0/PC1, UT0–2.BIN, OP0, CH_* (LZSS), CDFLR, CDPL00/01
+     en CDEN. Zie `reports/overlays.md`.
+   - **Totaal:** 165 byte gates, en een schone rebuild duurt ongeveer 2 minuten.
+   - **Open:**
+     - `0x8017C654` (een aanroep vanuit 7D52C) is in geen enkele CDEF/CDGD-entry een functiestart;
+     - de `.data` van CDSTG is nog niet aan units toegewezen;
+     - de gecomprimeerde resources in de databestanden zijn niet uitgepakt, dus verborgen code is daar nog niet
+       uitgesloten. Oude tekst:
    **`SCUS_946.08`, `OPENING.EXE` en de overlays:** eigen configs en een eigen byte gate. De laadadressen van de
    overlays vind je via de `CdSearchFile`/`CdRead`-calls of de recomp-runtime.
 5. ~~R6-uitzondering `RECT`~~: klaar. `RECT` komt nu uit `<libgpu.h>`.
