@@ -260,6 +260,8 @@ extern DR_MODE          D_80134BC0[2];      /* the sprites' texture window, per 
 extern unkTextPrim_t    D_800DFD00[];       /* the text box's glyph sprites, 2 per line */
 extern u_long           D_800DFF58[];       /* glyph buffers (func_80052288 clears them) */
 extern u_long           D_800DFE98[];       /* the glyph's shadow (func_800546A4) */
+extern u8               *D_8010EB10[4];     /* func_800542C0's return stack of strings */
+extern char             D_8012F310[0x30];   /* func_800542C0's number text */
 extern UnkStruct_8012CC18 *D_8012CB50[];    /* the text box list (func_800524C8) */
 extern char             D_8012D2B0[];       /* func_80057704's text buffer */
 extern unkPanel_t           *D_8012CF20[];  /* the panel list (func_8005529C) */
@@ -280,7 +282,7 @@ void func_80053358( void );
 s32  func_8005403C( s32 flags );
 s32  func_800540F4( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags );
 s32  func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags );
-u_long *func_800546A4( u16 c, u_long *buf, s32 color );
+u_long *func_800546A4( u16 c, u_long *buf, s16 color );
 s32  func_80054950( u8 *str, s32 *len, u16 *code );
 u8   *func_80054A38( u16 c );
 void func_80054A9C( void );

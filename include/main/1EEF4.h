@@ -29,6 +29,18 @@ extern s32              D_8012CCD8[24];
 extern s32              D_80104CC0[24];     // also 13CAC
 extern s32              D_80106460[24];     // also 13CAC
 
+// read only by this unit's C so far (owner open: the game tables, rodata)
+// The three 8-byte records at D_80011A94: where each character starts a new game
+// (func_80030058; placeholder names, R7)
+typedef struct {
+    s16 unk_0;                      // to D_80133DD8.unk_434
+    u16 unk_2;                      // x
+    u16 unk_4;                      // z
+    s16 unk_6;                      // direction
+} unk80011A94_t;
+
+extern unk80011A94_t    D_80011A94[3];
+
 //
 // 1EEF4.c
 //

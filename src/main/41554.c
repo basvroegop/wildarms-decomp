@@ -425,6 +425,132 @@ s32 func_800540F4( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/41554", func_800542C0);
+#ifdef NON_MATCHING
+// NON_MATCHING: same size, CFG, calls and stores; register allocation only. Retail hoists both
+// &D_8010EB10 and &D_8010DFB8 into registers ($s6, $s0) and spills x to the stack (reloaded with
+// lhu for rect.x); this hoists only &D_8010EB10 and keeps x in $fp. Open
+/*
+================
+func_800542C0
+
+Draws up to max characters of str into VRAM at x, y, one glyph at a time (LoadImage). Control
+codes: 0 ends the string (or returns from an inserted one; with stop set it ends the drawing,
+else it draws a space), 13 starts a new line, 17 sets the colour, 1..4 insert message argument
+n (a string, a decimal, an unsigned decimal or a hex number) and 5 the name of character n.
+Returns the width drawn.
+================
+*/
+s32 func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
+{
+    RECT    rect;
+    s32     len;
+    u16     code;
+    s32     width;
+    s32     end;
+    s32     printable;
+    s32     i;
+    s32     j;
+    char    *num;
+
+    end = 0;
+    i = 0;
+    width = 0;
+    func_80052210( flags );
+    D_800D264C = 0;
+    rect.x = x;
+    rect.y = y;
+    rect.w = 4;
+    rect.h = D_800D2F82;
+    for ( ; i < max; i++ ) {
+        printable = func_80054950( str, &len, &code );
+        if ( *str ) {
+            str += len;
+        }
+        if ( !printable ) {
+            switch ( code ) {
+            case 0:
+                if ( D_800D264C != 0 ) {
+                    str = D_8010EB10[--D_800D264C];
+                    i--;
+                    continue;
+                }
+                end = 1;
+                if ( stop ) {
+                    i = max + 1;
+                } else {
+                    code = ' ';
+                }
+                break;
+            case 13:
+                rect.x = x;
+                rect.y += D_800D2F98;
+                continue;
+            case 17:
+                len = *str++ - '0';
+                i--;
+                flags = ( flags & 0xFF00 ) | len;
+                continue;
+            case 1:
+                len = *str++ - '0';
+                if ( D_800D264C >= 4 ) {
+                    D_800D264C--;
+                }
+                D_8010EB10[D_800D264C] = str;
+                str = (u8 *)D_8010DFB8.unk_0[len].str;
+                D_800D264C++;
+                i--;
+                continue;
+            case 2:
+            case 3:
+            case 4:
+                len = *str++ - '0';
+                if ( D_800D264C >= 4 ) {
+                    D_800D264C--;
+                }
+                D_8010EB10[D_800D264C] = str;
+                str = (u8 *)D_8012F310;
+                D_800D264C++;
+                if ( code == 2 ) {
+                    num = func_80064330( D_8010DFB8.unk_0[len].n, 10 );
+                }
+                if ( code == 3 ) {
+                    num = func_800643BC( D_8010DFB8.unk_0[len].n, 10 );
+                }
+                if ( code == 4 ) {
+                    num = func_800643BC( D_8010DFB8.unk_0[len].n, 16 );
+                }
+                for ( j = 0; *num != '\0'; j++ ) {
+                    D_8012F310[j] = *num++;
+                }
+                D_8012F310[j] = '\0';
+                i--;
+                continue;
+            case 5:
+                len = *str++ - '0';
+                if ( D_800D264C >= 4 ) {
+                    D_800D264C--;
+                }
+                i--;
+                D_8010EB10[D_800D264C] = str;
+                D_800D264C++;
+                str = (u8 *)D_80011ABC[len];
+                continue;
+            }
+        }
+        if ( i <= max ) {
+            LoadImage( &rect, func_800546A4( code, D_800DFF58, flags ) );
+            if ( flags & 0x40 ) {
+                DrawSync( 0 );
+            }
+            rect.x += D_800D2F94 / 4;
+            if ( !end ) {
+                width += D_800D2F94;
+            }
+        }
+    }
+    return width;
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/41554", func_800546A4);
 #ifdef NON_MATCHING
@@ -440,7 +566,7 @@ for the 16-line font (bit 0x80), with the drop shadow of bits 8 and 9 through th
 D_800DFE98. Returns buf.
 ================
 */
-u_long *func_800546A4( u16 c, u_long *buf, s32 color )
+u_long *func_800546A4( u16 c, u_long *buf, s16 color )
 {
     u8 *glyph;
     u8 *dst;

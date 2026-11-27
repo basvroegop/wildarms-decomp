@@ -70,7 +70,40 @@ void func_800248CC( void )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80024950);
+/*
+================
+func_80024950
+
+On flag 0x20000000: loads resource -3 again, from the CD (file D_800D2EEC[5 + which], 0x7000
+bytes for which 0, else 0x2000) or by copying it from resource -3, -13 or -14
+================
+*/
+void func_80024950( s32 flag, s32 which )
+{
+    if ( flag == 0x20000000 ) {
+        if ( D_800D2C4E & 0x80 ) {
+            do {
+                do {
+                    func_80023448( &D_800D2EEC[which + 5] );
+                } while ( func_800233B0( 0 ) < 0 );
+                func_8002356C( &D_800D2EEC[which + 5], func_80025208( -3 ),
+                               which ? 0x2000 : 0x7000 );
+            } while ( func_800233B0( 1 ) < 0 );
+            return;
+        }
+        switch ( which ) {
+        case 0:
+            memcpy( func_80025208( -3 ), func_80025440( -3 ), 0x7000 );
+            break;
+        case 1:
+            memcpy( func_80025208( -3 ), func_80025440( -13 ), 0x2000 );
+            break;
+        case 2:
+            memcpy( func_80025208( -3 ), func_80025440( -14 ), 0x2000 );
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80024C40);
 
@@ -434,7 +467,40 @@ s32 func_8002652C( void )
     return D_800D2F30;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80026538);
+/*
+================
+func_80026538
+
+Adds the mouse cursor of frame buffer i to ot, while a mouse is read (D_8012D228.unk_1A bits
+0-1) and the cursor is not hidden (bit 7), outside D_800D2C50 bit 1 unless bit 29 or 30 is set
+================
+*/
+void func_80026538( u_long *ot, s32 i )
+{
+    unk8010E7C0_t   *cur;
+
+    cur = &D_8010E7C0[i];
+    if ( !( D_8012D228.unk_1A & 3 ) || ( D_8012D228.unk_1A & 0x80 ) ) {
+        return;
+    }
+    if ( D_800D2C50 & 2 ) {
+        if ( !( D_800D2C50 & 0x60000000 ) ) {
+            return;
+        }
+    }
+    SetSprt( &cur->unk_0 );
+    SetSemiTrans( &cur->unk_0, 0 );
+    SetShadeTex( &cur->unk_0, 1 );
+    cur->unk_0.clut = GetClut( 0x3D0, 0x101 );
+    // the low half of the mouse position: retail adds 0xFFFB, not -5
+    setXY0( &cur->unk_0, (u16)D_8012D228.unk_0 - 5 + D_80134268.unk_8,
+            D_8012D228.unk_4 + D_80134268.unk_A );
+    setWH( &cur->unk_0, 16, 16 );
+    setUV0( &cur->unk_0, 0x28, 0x18 );
+    AddPrim( ot, &cur->unk_0 );
+    AddPrim( ot, &cur->unk_190 );
+    AddPrim( ot, &cur->unk_19C );
+}
 
 /*
 ================

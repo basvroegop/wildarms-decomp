@@ -108,6 +108,128 @@ void func_8003000C( void )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80030058);
+#ifdef NON_MATCHING
+// NON_MATCHING (draft, 268 of 300 words differ): needs unkGame_t.unk_4 as one s16 (retail stores it
+// with sh; game_state.h request), u8 D_800D2CAC[2] defined here as a .sbss common ([0] through
+// $gp, [1] by symbol) and s32 D_800D3038 defined here ($gp). Open: retail keeps four of the
+// section pointers (levels, equip, arms, money) and its strength-reduced loop values on the
+// stack (frame 0x90, here 0x80), and does not take D_80133DD8.unk_410's address as a base for
+// the unk_0 store
+/*
+================
+func_80030058
+
+Starts a new game from resource -15: a table of eleven offsets from its start to the sections
+that fill the game state (the entry lists, the money, the characters' levels, flags, equipment
+and ARM bytes)
+================
+*/
+void func_80030058( void )
+{
+    s32             *res;
+    u8              *levels;
+    u8              *have;
+    u8              *equip;
+    u8              *list0;
+    u8              *list1;
+    u8              *list2;
+    u8              *arms;
+    s32             *money;
+    u8              *bytes;
+    u8              *flags;
+    u16             *entry;
+    unkGame_t       *game;
+    unkCharacter_t  *ch;
+    s32             i;
+    s32             j;
+    s32             n;
+
+    res = func_80025208( -15 );
+    n = 0;
+    levels = (u8 *)res + res[0];
+    have = (u8 *)res + res[1];
+    equip = (u8 *)res + res[2];
+    list0 = (u8 *)res + res[3];
+    list1 = (u8 *)res + res[4];
+    list2 = (u8 *)res + res[5];
+    arms = (u8 *)res + res[6];
+    money = (s32 *)( (u8 *)res + res[7] );
+    bytes = (u8 *)res + res[8];
+    flags = (u8 *)res + res[9];
+    entry = (u16 *)( (u8 *)res + res[10] );
+    D_800D2CAC[0] = bytes[0];
+    D_800D2CAC[1] = bytes[1];
+    func_80080B90();
+    D_800D2D34 = *entry;
+    func_8003000C();
+    D_80133DD8.unk_410 = &D_80132308;
+    D_80133DD8.unk_40C = &D_8012F9F8;
+    D_80133DD8.unk_0 = 0;
+    D_80133DD8.unk_4 = 0;
+    game = &D_80133DD8;
+    D_80133DD8.unk_408 = &game->unk_E4[D_80133DD8.unk_8.unk_0[0]];
+
+    for ( i = 0; i < 256; i++ ) {
+        game->unk_174[n] = i;
+        game->unk_274[n] = have[i];
+        if ( have[i] ) {
+            n++;
+        }
+    }
+    for ( ; n < 256; n++ ) {
+        game->unk_174[n] = 0;
+        game->unk_274[n] = 0;
+    }
+    for ( i = 0; i < 8; i++ ) {
+        game->unk_374[i].unk_0 = list0[i];
+        game->unk_374[i].unk_1[0] = 0;
+        game->unk_374[i].unk_1[1] = 0;
+        game->unk_374[i].unk_1[2] = 0;
+        game->unk_374[i].unk_4 = D_80015F2C[game->unk_374[i].unk_0].unk_1;
+    }
+    for ( i = 0; i < 16; i++ ) {
+        game->unk_3A4[i].unk_0 = list1[i];
+        game->unk_3A4[i].unk_1 = D_80016460[list1[i] & 0xF].unk_1;
+    }
+    for ( i = 0; i < 64; i++ ) {
+        game->unk_3C4[i] = list2[i];
+    }
+    for ( i = 0; i < 3; i++ ) {
+        game->unk_440[i].unk_0 = 0;
+        game->unk_440[i].unk_1 = 0;
+    }
+    game->unk_404 = *money;
+    for ( i = 0; i < 3; i++ ) {
+        game->unk_434[i] = D_80011A94[i].unk_0;
+        game->unk_E4[i].unk_0.unk_4 = D_80011A94[i].unk_2;
+        game->unk_E4[i].unk_0.unk_8 = D_80011A94[i].unk_4;
+        game->unk_E4[i].unk_0.unk_20 = D_80011A94[i].unk_6;
+        game->unk_43A[i] = 0;
+        ch = &game->unk_14[i];
+        ch->unk_4 = ch->unk_6 = ch->unk_8 = ch->unk_A = ch->unk_C = ch->unk_E = ch->unk_10 =
+            ch->unk_12 = ch->unk_20 = 0;
+        ch->unk_1C = 2;
+        ch->unk_1 = flags[i];
+        ch->unk_2 = levels[i] - 1;
+        for ( j = 0; j < levels[i]; j++ ) {
+            func_800465D8( i, j );
+        }
+        for ( j = 0; j < 5; j++ ) {
+            ch->unk_24[j] = -1;
+            if ( equip[i * 5 + j] != 0xFF ) {
+                func_80046EE0( ch, j, func_80046058( equip[i * 5 + j] ) );
+            }
+        }
+        ch->unk_2E = 0;
+        for ( j = 0; j < 4; j++ ) {
+            ch->unk_2F[j] = arms[i * 4 + j];
+        }
+        ch->unk_0 = 0;
+    }
+    D_800D2F0C = 0;
+    D_800D3038 = -1;
+}
+#endif
 
 /*
 ================
@@ -130,6 +252,104 @@ s32 func_8003050C( s32 id )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80030568);
+#ifdef NON_MATCHING
+// NON_MATCHING: exact (all 0x3FC bytes) once D_80134248, D_8013424C and D_80134250 are members of
+// D_80133DD8 (unk_470..unk_478; game_state.h request). As separate globals GCC moves the loads of
+// unk_E4[id] above their stores; retail keeps load, store, load, store, which only an aliasing
+// member of the same object gives. Also needs D_800D3038 defined here (this unit reaches it
+// through $gp) and D_8010E150 declared
+/*
+================
+func_80030568
+
+Makes character id the party leader. When id is in the party it moves to the front and the
+leader's place and animation pass to it; otherwise the party is formed again from id and the
+characters with a D_80133DD8.unk_43A entry, and the leader starts where id's record stands
+================
+*/
+void func_80030568( s32 id )
+{
+    s32 list[3];
+    s32 layer;
+    s32 a24;
+    s32 a28;
+    s32 a2C;
+    s32 a2A;
+    s32 i;
+
+    if ( id == D_800D3038 ) {
+        return;
+    }
+    if ( func_8003050C( id ) ) {
+        D_800D3038 = id;
+        func_80024024();
+        if ( D_800D2E68 >= 2 ) {
+            D_80133DD8.unk_43A[D_80133DD8.unk_8.unk_0[0]] = 1;
+        }
+        for ( i = 0; i < D_800D2E68; i++ ) {
+            if ( D_80133DD8.unk_8.unk_0[i] == D_800D3038 ) {
+                break;
+            }
+        }
+        for ( ; i > 0; i-- ) {
+            D_80133DD8.unk_8.unk_0[i] = D_80133DD8.unk_8.unk_0[i - 1];
+        }
+        D_80133DD8.unk_8.unk_0[i] = D_800D3038;
+        if ( D_800D2E68 >= 2 ) {
+            D_80133DD8.unk_43A[D_80133DD8.unk_8.unk_0[0]] = 2;
+        }
+        layer = D_80133DD8.unk_408->unk_0.unk_26;
+        a24 = D_80133DD8.unk_408->unk_0.unk_24;
+        a28 = D_80133DD8.unk_408->unk_28;
+        a2C = D_80133DD8.unk_408->unk_2C;
+        a2A = D_80133DD8.unk_408->unk_2A;
+        D_80133DD8.unk_408 = &D_80133DD8.unk_E4[D_80133DD8.unk_8.unk_0[0]];
+        func_8002FF70( layer );
+        D_80133DD8.unk_408->unk_0.unk_24 = a24;
+        D_80133DD8.unk_408->unk_28 = a28;
+        D_80133DD8.unk_408->unk_2C = a2C;
+        D_80133DD8.unk_408->unk_2A = a2A;
+        func_8002B6B4( &D_80133DD8.unk_410->unk_28, 0x68, 0, 0, 8, 0 );
+        return;
+    }
+    i = 0;
+    if ( D_80133DD8.unk_43A[id] != 0 ) {
+        D_800D2E68 = 1;
+        list[0] = id;
+        for ( i = 0; i < 3; i++ ) {
+            if ( i != id && D_80133DD8.unk_43A[i] != 0 ) {
+                list[D_800D2E68++] = i;
+                D_80133DD8.unk_43A[i] = 1;
+            }
+        }
+        for ( i = 0; i < D_800D2E68; i++ ) {
+            D_80133DD8.unk_8.unk_0[i] = list[i];
+        }
+        D_80133DD8.unk_43A[id] = 2;
+    } else {
+        i = 1;
+        D_80133DD8.unk_8.unk_0[0] = id;
+        D_800D2E68 = 1;
+    }
+    for ( ; i < 3; i++ ) {
+        D_80133DD8.unk_8.unk_0[i] = -1;
+    }
+    func_8003296C( &D_80133DD8 );
+    D_80133DD8.unk_410->unk_4 = D_80133DD8.unk_410->unk_8 = 0;
+    D_80133DD8.unk_470 = D_80133DD8.unk_E4[id].unk_0.unk_4;
+    D_80133DD8.unk_474 = D_80133DD8.unk_E4[id].unk_0.unk_8;
+    D_800D2F0C = 1;
+    D_800D2C38 = -1;
+    D_80133DD8.unk_478 = (s16)( D_80133DD8.unk_E4[id].unk_0.unk_20 / 3 );
+    if ( D_80133DD8.unk_6 != D_80133DD8.unk_434[id] ) {
+        D_80133DD8.unk_6 = D_80133DD8.unk_434[id];
+        D_800D2DD0 = 3;
+    } else {
+        D_800D2DD0 = 1;
+    }
+    D_8010E150 = -1;
+}
+#endif
 
 /*
 ================

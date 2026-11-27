@@ -113,6 +113,15 @@ typedef struct {
     unk8012FA58Entry_t  unk_20C[64];
 } unk8012FA58_t;
 
+/* The mouse cursor's primitives at D_8010E7C0, one set per frame buffer (placeholder names,
+   R7) */
+typedef struct {
+    SPRT                unk_0;      // the cursor (func_80026538)
+    u8                  unk_14[0x17C];
+    DR_MODE             unk_190;    // the cursor's draw mode (func_800255C0)
+    u8                  unk_19C[0xC];
+} unk8010E7C0_t;
+
 extern s32              D_800C7654[][2];    // .data: two masks per entry (9E058)
 extern u8               D_800C76F4[6];      // .data: the D_800C7654 entries that repeat
                                             // (func_800256E8)
@@ -168,6 +177,7 @@ extern s16              D_80104A88[64];     // per D_800F7EE8 entry: frames left
 extern s16              D_80104B08[64];     // per D_800F7EE8 entry: the frame, -1 before the first
 
 // read only by this unit's C so far (owners open)
+extern unk8010E7C0_t    D_8010E7C0[2];      // .bss: per frame buffer
 extern unk8012CD38_t    D_8012CD38;         // the view main hands to func_80021644 (10770)
 extern u16              *D_800D2EDC;        // .sbss common; 11D28 reaches it through $gp
 extern s16              D_800D2C70;         // .sbss commons: the layer grid's columns,
@@ -178,6 +188,7 @@ extern s16              D_800D3058;         // and the period of func_8002A0EC's
 // 13CAC.c
 //
 void func_800248CC( void );
+void func_80024950( s32 flag, s32 which );
 void func_80024C40( s32 flag );    // flag: 0x40000000 or 0x20000000 (a D_800D2C50 bit)
 void func_80025130( s32 arg0, s32 arg1, s32 arg2 );
 void *func_80025208( s32 id );
@@ -188,6 +199,7 @@ void func_800255C0( void );
 s32  func_800256DC( s32 a, s32 b );
 s32  func_800256E8( s32 cur, s32 prev );
 s32  func_80026520( void );
+void func_80026538( u_long *ot, s32 i );
 void func_80026674( unk8012CD38_t *view );
 void func_80026770( unk8012CD38_t *view, s32 x, s32 y, s32 z );
 void func_80026798( unk8012CD38_t *view );
