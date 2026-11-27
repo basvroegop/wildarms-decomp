@@ -28,10 +28,13 @@ MASPSX_FLAGS := --aspsx-version=2.60 --expand-div --use-comm-section -G8
 # Each module is one splat target: config/<m>.yaml, config/symbols.<m>.txt, src/<m>/, asm/<m>/, build/<m>.exe
 # (AGENTS.md section 1). boot = SCUS_946.08, opening = OPENING.EXE, main = WILDARMS.EXE.
 # The overlays (reports/overlays.md) are modules too, built to the retail file: ut0 = SYS\UT0.OVR,
-# cdef00-cdef12 = the entries of BIN\CDEF.BIN, cdgd00-cdgd20 = the overlays in the entries of BIN\CDGD.BIN.
+# cdef00-cdef12 = the entries of BIN\CDEF.BIN, cdgd00-cdgd20 = the overlays in the entries of BIN\CDGD.BIN,
+# cdstg000-cdstg127 = the map programs in the entries of BIN\CDSTG.BIN (entry 25 has none).
 OVL_CDEF := $(shell seq -f 'cdef%02g' 0 12)
 OVL_CDGD := $(shell seq -f 'cdgd%02g' 0 20)
-MODULES := main boot opening ut0 $(OVL_CDEF) $(OVL_CDGD)
+STG      := $(filter-out 25,$(shell seq 0 127))
+OVL_STG  := $(shell printf 'cdstg%03d ' $(STG))
+MODULES := main boot opening ut0 $(OVL_CDEF) $(OVL_CDGD) $(OVL_STG)
 
 # Overlays that live inside an archive are cut out of it into build/blobs/<ARCHIVE>_<nn>.BIN, which is the
 # module's target (extracted/ is read-only): archive:entry size:overlay bytes per entry:entries, all in
@@ -39,6 +42,9 @@ MODULES := main boot opening ut0 $(OVL_CDEF) $(OVL_CDGD)
 # CDGD.BIN: 21 entries of 0x2D000 read to 0x801A3000, of which func_80084A88 copies the first 0x2000
 # (the overlay) to 0x8017C000; the rest stays at 0x801A5000 as data.
 BLOBS := CDEF:14:14:13 CDGD:90:4:21
+# CDSTG.BIN: 128 entries of 0x91000, read to 0x8014F000 + 0x15000 and moved down to 0x8014F000
+# (func_800242AC, func_800246CC); an entry's map program is its first 0x40 + t_size bytes (a struct EXEC
+# at +0, t_size at +0xC), cut to build/blobs/CDSTG_<nnn>.BIN. Entry 25 has no header and no code (STG above).
 
 all: $(foreach m,$(MODULES),build/$(m).exe)
 
@@ -50,7 +56,9 @@ all: $(foreach m,$(MODULES),build/$(m).exe)
 # The overlays link against WILDARMS.EXE: their configs read main's symbols, restricted to main's own
 # range (below 0x80140000), so that the names main gives the overlays' addresses (the battle callbacks
 # at 0x8017C000) do not split an overlay's code, and without main's local symbols (a second memset and
-# memcpy inside library objects), which an overlay cannot link to: build/symbols.main_ext.txt.
+# memcpy inside library objects), which an overlay cannot link to, and without main's crt0 and main (the
+# CDSTG map programs link their own: NONE2.OBJ's __main and __SN_ENTRY_POINT, and a main):
+# build/symbols.main_ext.txt.
 blobs:
 	mkdir -p build/blobs
 	set -e; for b in $(BLOBS); do \
@@ -60,10 +68,15 @@ blobs:
 	       skip=$$((i * stride)) count=$$n status=none; \
 	  done; \
 	done
+	set -e; for i in $(STG); do \
+	  t=$$(od -An -tu4 -j$$((i * 0x91000 + 12)) -N4 extracted/CDSTG.BIN); \
+	  dd if=extracted/CDSTG.BIN of=build/blobs/$$(printf 'CDSTG_%03d' $$i).BIN bs=64 \
+	     skip=$$((i * 0x91000 / 64)) count=$$(((t + 0x40) / 64)) status=none; \
+	done
 
 split: blobs
 	rm -rf asm
-	awk '!/= 0x80(1[4-9A-F]|[2-9A-F])[0-9A-F]*;/ && !/visibility:local/' config/symbols.main.txt > build/symbols.main_ext.txt
+	awk '!/= 0x80(1[4-9A-F]|[2-9A-F])[0-9A-F]*;/ && !/visibility:local/ && !/^(main|__main|__SN_ENTRY_POINT) =/' config/symbols.main.txt > build/symbols.main_ext.txt
 	set -e; for m in $(MODULES); do \
 	  splat split config/$$m.yaml; \
 	  if grep -q "^ *$${m}_SDATA_END = " build/$$m.ld; then \

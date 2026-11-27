@@ -1,0 +1,54 @@
+// cdstg071 (CDSTG_071.BIN, at 0x8014F000, $gp 0x8015D8C4): symbols of the overlay itself. Calls and data
+// outside it are WILDARMS.EXE's (config/symbols.main.txt, filtered by make split into build/symbols.main_ext.txt).
+
+// ===== Entry point main calls =====
+// func_8002FD50 (1EEF4, argc 0) and func_8003D060 (281D4, argc 0x40 - n for an object whose behaviour
+// id n is 0x40 or more) run the program with Exec(0x8014F000, argc, argv): the BIOS calls pc0,
+// __SN_ENTRY_POINT, which sets $gp and jumps to main. main calls the first handler of entry argc - 1 of
+// its handler table (.data) for argc != 0, else the second handler of the entry selected through the
+// table at 0x80011420 (+0x24).
+// NONE2.OBJ (PsyQ; the signature set has it up to 3.6.1, identical in all): the no-startup crt0, __main
+// (empty) and __SN_ENTRY_POINT (stup0-stup2 are labels inside it). Its `j main` and the `jal __main` that
+// starts the function name main.
+__main = 0x8015D8AC; // type:func size:0x8
+__SN_ENTRY_POINT = 0x8015D8B4; // type:func size:0x10
+main = 0x8015D50C; // type:func
+
+// ===== Rodata: strings and const data stay at file scope (INCLUDE_RODATA before their first user),
+// jump tables migrate into their functions: the order GCC 2.7.2 emits (reports/units.md, section 1) =====
+D_8014F040 = 0x8014F040; // force_not_migration:True
+D_8014F088 = 0x8014F088; // force_not_migration:True
+D_8014F08C = 0x8014F08C; // force_not_migration:True
+D_8014F0A0 = 0x8014F0A0; // force_not_migration:True
+D_8014F0A4 = 0x8014F0A4; // force_not_migration:True
+D_8014F1A8 = 0x8014F1A8; // force_not_migration:True
+D_8014F1AC = 0x8014F1AC; // force_not_migration:True
+D_8014F1B0 = 0x8014F1B0; // force_not_migration:True
+D_8014F21C = 0x8014F21C; // force_not_migration:True
+D_8014F220 = 0x8014F220; // force_not_migration:True
+D_8014F344 = 0x8014F344; // force_not_migration:True
+D_8014F348 = 0x8014F348; // force_not_migration:True
+D_8014F794 = 0x8014F794; // force_not_migration:True
+D_8014F798 = 0x8014F798; // force_not_migration:True
+D_8014F868 = 0x8014F868; // force_not_migration:True
+D_8014F86C = 0x8014F86C; // force_not_migration:True
+D_80150B8C = 0x80150B8C; // force_not_migration:True
+D_80150B90 = 0x80150B90; // force_not_migration:True
+D_80150B94 = 0x80150B94; // force_not_migration:True
+D_80150B98 = 0x80150B98; // force_not_migration:True
+D_80150C24 = 0x80150C24; // force_not_migration:True
+D_80150C28 = 0x80150C28; // force_not_migration:True
+D_80150C50 = 0x80150C50; // force_not_migration:True
+D_80150C74 = 0x80150C74; // force_not_migration:True
+D_80150C98 = 0x80150C98; // force_not_migration:True
+D_80150CBC = 0x80150CBC; // force_not_migration:True
+D_80150CE0 = 0x80150CE0; // force_not_migration:True
+D_80150D04 = 0x80150D04; // force_not_migration:True
+D_80150D28 = 0x80150D28; // force_not_migration:True
+D_80150D4C = 0x80150D4C; // force_not_migration:True
+D_80150D70 = 0x80150D70; // force_not_migration:True
+D_80150D94 = 0x80150D94; // force_not_migration:True
+D_80150DB8 = 0x80150DB8; // force_not_migration:True
+D_80150DBC = 0x80150DBC; // force_not_migration:True
+D_80150DDC = 0x80150DDC; // force_not_migration:True
+D_80150DE0 = 0x80150DE0; // force_not_migration:True

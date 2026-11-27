@@ -1,0 +1,9 @@
+# ORIGINAL-ASM functions (PsyQ library objects) of cdstg108: excluded from the matched count and from the
+# total (tools/src/progress.c). The signature set finds one object, NONE2.OBJ, at the end of the text
+# (asm/cdstg108/psyq/none2.s); its other hits are false (0x10-0x20-byte wrappers whose only fixed bytes are
+# a prologue, a masked jal and an epilogue). Library calls go to WILDARMS.EXE (the table at 0x80011420).
+
+# ===== Written in assembly =====
+# NONE2.OBJ: the no-startup crt0: an empty __main, and the entry (sets $gp, jumps to main)
+__main
+__SN_ENTRY_POINT

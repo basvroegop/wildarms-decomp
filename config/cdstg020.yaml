@@ -1,0 +1,57 @@
+# BIN\CDSTG.BIN (file id 16) entry 20 of 128: the program of map 20, at 0x8014F000 (reports/overlays.md).
+# Load: func_8002425C/func_800242AC (12B34) read entry D_80133DD8.unk_6 (0x91000 bytes at 0x91000 * n) to
+# block -4 + 0x15000, and func_800246CC moves it down to block -4 (0x8014F000). The program is the
+# first 0x40 + t_size = 0xE040 bytes: a struct EXEC (pc0, t_addr 0x8014F040, t_size; "Sony" at +0x3C)
+# and the image linked at 0x8014F040 with its own $gp. Main runs it with Exec(header, argc, argv)
+# (func_8002FD50, func_8003D060); the rest of the entry is map data (block -5 at 0x80164000).
+# Cut out of the archive by make blobs; reaches WILDARMS.EXE through the table at 0x80011420.
+name: CDSTG_020.BIN
+sha1: 4a77102ce47bea852f80064212ad1a9e4e072dcf
+options:
+  basename: cdstg020
+  target_path: build/blobs/CDSTG_020.BIN
+  elf_path: build/cdstg020.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/cdstg020
+  src_path: src/cdstg020
+  build_path: build/cdstg020
+  asset_path: assets/cdstg020
+  ld_script_path: build/cdstg020.ld
+  ld_dependencies: True
+  find_file_boundaries: True
+  gp_value: 0x8015CEA8
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  include_asm_macro_style: maspsx_hack
+  migrate_rodata_to_functions: True
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+  symbol_addrs_path: [config/symbols.cdstg020.txt, build/symbols.main_ext.txt]
+  undefined_funcs_auto_path: build/cdstg020.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/cdstg020.undefined_syms_auto.txt
+  subalign: 4
+  ld_align_section_vram_end: False
+  ld_bss_is_noload: True
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+segments:
+  # struct EXEC (libapi.h): pc0 = the entry below, t_addr 0x8014F040, t_size, s_addr 0x801FFFF0; "Sony" at +0x3C
+  - [0x0, bin, header]
+  - name: cdstg020
+    type: code
+    start: 0x40
+    vram: 0x8014F040
+    align: 4
+    subsegments:
+      - [0x40, .rodata, D04C]
+      - [0xD04C, c, D04C]
+      # the five functions all 127 map programs link last (the same bytes in each; reports/overlays.md)
+      - [0xDC44, c, DC44]
+      - [0xDE90, asm, psyq/none2] # NONE2.OBJ: __main and the entry (pc0), __SN_ENTRY_POINT
+      # .sdata ($gp base; its first word points to WILDARMS.EXE's table at 0x80011420) and .data, not
+      # attributed to the units yet
+      - [0xDEA8, data]
+  - [0xE040]

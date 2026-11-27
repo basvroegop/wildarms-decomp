@@ -1,0 +1,54 @@
+// 9AC4.c -- BIN\CDSTG.BIN entry 112, the program of map 112; placeholder unit name (R7)
+// Boundaries and evidence: reports/overlays.md.
+
+#include "common.h"
+
+INCLUDE_ASM("asm/cdstg112/nonmatchings/9AC4", main);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_8014F040);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_8014F088);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_8014F08C);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_8014F0A0);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_8014F0A4);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_8014F0C0);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_8014F0C4);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_8014F0C8);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_8014F0CC);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_8014F0D0);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_8014F1F4);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_8014F1F8);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_8014F288);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_8014F28C);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_8014F29C);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_801500E0);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_801500E4);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_801500E8);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_801500EC);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_80150178);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_8015017C);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_80150180);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_8015019C);
+
+INCLUDE_RODATA("asm/cdstg112/nonmatchings/9AC4", D_801501A0);

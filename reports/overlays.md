@@ -1,0 +1,433 @@
+# Overlays and data files of SYS\ and BIN\ (Wild Arms USA, SCUS-94608)
+
+What every file in `SYS\` and `BIN\` is, where the game loads it, and which of them are code. Each code
+overlay is a module with its own byte gate (`config/<m>.yaml`, `config/checksums.sha1`). Data files are not
+modules. The EXEs (`EXE\`) are the modules main, boot and opening (AGENTS.md, section 6 item 4). `IXA\` (XA
+audio) and `STR\` (movies) are outside this report.
+
+Status after this lane: 165 byte gates OK after `rm -rf build asm && make split && make -j12 check`.
+
+## 1. How it was determined
+
+- **File ids.** SCUS_946.08 holds the file table at 0x800114B0: `struct { u8 dir, ext, ?, ?; char *name; }`,
+  one entry per file id, with the directory names `\EXE\ \SYS\ \BIN\ \IXA\ \STR\` and the extensions
+  `.BIN .EXE .STR .IXA .OVR` just before it. Main looks files up by id: func_80023220 (123A8) points
+  D_800D2EA4 at id 0, D_800D2EEC at id 2, D_800D2EB8 at id 16, D_800D2EA0 at id 17 and D_800D2EDC at
+  id 23. The CD positions of the ids are the CdlLOC table at 0x80011020, which boot fills in.
+- **Loaders.** Each file was followed from its id to the read call (func_8002356C in 123A8, the read state
+  machine func_8006933C in 55710), its destination and size. The destination buffers are the fixed
+  blocks of func_80025208 (13CAC): block -1 0x80164000, -2 0x8013F000, -3 0x801A8000, -4 0x8014F000,
+  -5 0x80164000, -6 0x801C8000, -7 0x801A7FFC, -11 0x801A8000 (13CAC .sdata).
+- **Load addresses, checked in the data.** Every resource file starts with a table of absolute pointers
+  into its own load address (for example SY0.BIN: 0x80164100, 0x80164F00, ...), which confirms the
+  address the loader gives.
+- **Code or data.** Code markers were counted per file: `jr $ra` words, `addiu $sp,$sp,-n` prologues, and
+  `sw $ra,n($sp)` words. Compiled code has many of each. Random data has roughly one `jr $ra` per 4G
+  words and one prologue per 128K words. CH_*.BIN is LZSS-packed (func_80064DA8, 53D38) and was counted
+  after unpacking it with the same algorithm.
+- **Calls from main.** These are the `jal` targets in main outside main, the function pointers main passes
+  as callbacks (constants into 0x8017C000), and the BIOS `Exec` calls on a loaded header.
+- **Libraries.** The overlay images were matched against the public PsyQ signature set
+  (`lab313ru/psx_psyq_signatures`, all versions), the way main's libraries were identified.
+- **Shared code.** Each function was hashed with its relocated operands masked (the `j`/`jal` targets and
+  the `%hi`/`%lo`/`%gp_rel` immediates), then compared across all modules.
+
+## 2. Summary
+
+| id | file | kind | loaded at | bytes loaded | loader (main) | module(s) |
+|---|---|---|---|---|---|---|
+| 2 | SYS\SY0.BIN | data (resource table) | 0x80164000 (block -1) | 0x51000 | func_80023754 (12B34) | - |
+| 3 | SYS\SY1.BIN | data (resource table) | 0x80164000 (block -1) | 0x5B000 | func_80023754, when D_800D2C4F is set | - |
+| 4 | SYS\PC0.BIN | data (resource table) | 0x8013F000 (block -2) | 0xCC00 | func_80023C3C (12B34) | - |
+| 5 | SYS\PC1.BIN | data (resource table) | 0x8013F000 (block -2) | 0xCC00 | func_80023C3C, when D_800D2C4F is set | - |
+| 6 | SYS\UT0.OVR | **code** | 0x801B0000 | 0x10800 (file 0xFA20) | func_80025130 (13CAC) | ut0 |
+| 7 | SYS\UT0.BIN | data (resource table) | 0x801A8000 (block -3) | 0x7000 | func_80024950 (13CAC), which 0 | - |
+| 8 | SYS\UT1.BIN | data (resource table) | 0x801A8000 (block -3) | 0x2000 | func_80024950, which 1 | - |
+| 9 | SYS\UT2.BIN | data (resource table) | 0x801A8000 (block -3) | 0x2000 | func_80024950, which 2 | - |
+| 10 | SYS\OP0.BIN | data (image data) | 0x80080000 | 0x40000 | OPENING.EXE func_80143C8C (not main) | - |
+| 11-15 | SYS\CH_R/Z/T/S/H.BIN | data (LZSS-packed) | 0x801A7FFC (block -7), unpacked to 0x801C8000 (block -6) | 0x16000 | func_80024024 (12B34) | - |
+| 16 | BIN\CDSTG.BIN | **code** + data, 128 entries of 0x91000 | 0x8014F000 (block -4 / -5) | 0x91000 | func_8002425C, func_800242AC, func_800246CC (12B34) | cdstg000-cdstg127 (not 025) |
+| 17 | BIN\CDFLR.BIN | data, 67 entries of 0x3A000 | 0x80183000 | 0x3A000 | func_80069604 state 1 (55710) | - |
+| 18 | BIN\CDPL00.BIN | data (resource table) | 0x801A3000 | 0x2D000 / 0x35800 | func_80069604 states 2, 5, 20, 50 | - |
+| 19 | BIN\CDPL01.BIN | data (resource table) | 0x801A3000 | as CDPL00 | the same states, when D_8010E004 is set | - |
+| 20 | BIN\CDEN.BIN | data, 420 entries of 0x47800 | 0x801D0000 / 0x801D0800 | 0x20000 + 0x27800 | func_80069604 states 3, 4, 30, 40 | - |
+| 21 | BIN\CDGD.BIN | **code** + data, 21 entries of 0x2D000 | 0x801A3000; first 0x2000 copied to 0x8017C000 | 0x2D000 | func_80069604 state 6, func_80084A88 (712B4) | cdgd00-cdgd20 |
+| 22 | BIN\CDEF.BIN | **code**, 13 entries of 0x7000 | 0x8017C000 | 0x7000 | func_80069604 state 7 | cdef00-cdef12 |
+
+So there are 165 code modules for the overlays: 1 + 13 + 21 + 127. In each of them the
+signature set finds at most one library object (NONE2.OBJ in the CDSTG programs). The overlays reach
+libraries and game services through WILDARMS.EXE, not through their own copies.
+
+## 3. SYS\UT0.OVR: module ut0 (part 1)
+
+- **Load:** func_80025130 (13CAC) reads 0x10800 bytes of file id 6 (`D_800D2EEC[4]`) to D_8001E508
+  (= 0x801B0000). On the PCsim host it reads the file of the same name from directory "UT0". Then it calls
+  func_800A67B0.
+- **Layout:** there is no header. The file is .rodata, .text and .data from offset 0, 0xFA20 bytes in all.
+  It links against WILDARMS.EXE: calls and data outside the overlay are main's symbols
+  (`build/symbols.main_ext.txt`).
+- **Contents:** the memory-card and utility code. Its strings include the spell names and the save-file
+  names `bu%02X:BASCUS-94608WILDARM%X`.
+- **Units:** five, from the rodata breaks (reports/units.md, section 1). Their rodata starts at 0x0, 0x338,
+  0x620, 0x7C8 and 0x964; the text cuts are at 0x9AC, 0x20A0, 0x5A48, 0x8794 and 0x9E5C. The rodata starts
+  are certain. Each text cut is placed just before the unit's first rodata user, so the functions between
+  the previous unit's last user and that point can belong to either side. The .data at 0xE23C is not
+  attributed yet.
+- **Entry points main calls:** 16 `jal` targets in four groups of four. func_800A67B0 calls func_801B20A0,
+  func_801B6BCC, func_801BB6D8 and func_801BD84C. func_800A6DE8 calls func_801B2204, func_801B6EAC,
+  func_801BBA3C and func_801BDB18. func_800A6FB0 calls func_801B2B50, func_801B6F28, func_801BCEAC and
+  func_801BDB78. func_800A7128 calls func_801B0AD4, func_801B5A48, func_801BB41C and func_801BD438.
+  func_800258F4 (13CAC) reaches the overlay's pad reader as well. All 17 placeholder names are in
+  `config/symbols.ut0.txt` and `config/symbols.main.txt`.
+- **Libraries:** none (`config/original_asm.ut0.txt`).
+- **Shared code:** func_801B0AC4, 0x10 bytes. Its masked bytes equal SsSetStereo/_SsVmDamperOff in
+  main, boot and opening, but it is only a two-instruction store and is not a library copy.
+- **Progress:** 2 of 47 functions in C (the empty functions).
+
+## 4. BIN\CDEF.BIN: modules cdef00-cdef12 (part 1)
+
+- **Load:** func_80069604 (55710), state 7, reads entry D_800D2EA8 (0x7000 bytes at 0x7000 * n) whole to
+  0x8017C000.
+- **Layout:** no header. Each entry is rodata, text and data from 0x8017C000.
+- **Size per entry** (offsets of the .data / of the stale tail):
+
+  | entry | .data | stale tail |
+  |---|---|---|
+  | 00 | 0x44A8 | 0x4570 |
+  | 01 | 0x4C68 | 0x4D14 |
+  | 02 | 0x4AFC | 0x4BA4 |
+  | 03 | 0x634C | 0x6480 |
+  | 04 | 0xA40 | 0xA94 |
+  | 05 | 0x5464 | 0x5CB0 |
+  | 06 | 0x1E34 | 0x1E58 |
+  | 07 | 0x3CAC | 0x3EDC |
+  | 08 | 0x3974 | 0x39D8 |
+  | 09 | 0x4B10 | 0x4BB8 |
+  | 10 | 0x36DC | 0x3718 |
+  | 11 | 0x1708 | 0x1734 |
+  | 12 | 0x1CD0 | 0x1CF4 |
+- **The stale tail:** the rest of each 0x7000 slot holds stale bytes of an earlier, larger image left in
+  the archive builder's buffer: code that starts in the middle of a function. The module carries it as a
+  `bin` subsegment.
+- **Units:** one per entry, except cdef02 (text cut at 0x3280) and cdef08 (0x30AC), from the rodata breaks.
+- **Entry points main calls:** main calls these at 0x8017C000 directly:
+  - from func_8008225C (712B4): func_8017C000, func_8017C0B4 and func_8017C170;
+  - from func_8008A320 (7762C): func_8017CE20, func_8017CEB0 and func_8017CFD0.
+
+  The battle command handlers in 7762C, 7D52C and 7EDCC also pass constants into 0x8017C000 as
+  callbacks (`config/symbols.main.txt`, "Battle overlay"). Main refers to 80 distinct addresses there.
+  Each of them except **0x8017C654** is a function start in at least one CDEF or CDGD module:
+
+  | module | addresses | module | addresses |
+  |---|---|---|---|
+  | cdef01 | 5 | cdef07 | 14 |
+  | cdef02 | 6 | cdef08 | 14 |
+  | cdef03 | 2 | cdef09 | 13 |
+  | cdef04 | 4 | cdef10 | 12 |
+  | cdef05 | 3 | cdef11 | 5 |
+  | cdef06 | 10 | cdef12 | 8 |
+
+  14 of cdgd00-cdgd20 hold 1 to 3 each. The overlays are effect programs with a common calling convention, and
+  which entry is loaded decides which addresses are valid. 0x8017C654 is called from 7D52C
+  (`func_8017C654( ctx, ... )`) but lies inside a function in every CDEF and CDGD entry: **open**.
+- **Libraries:** none.
+- **Shared code:**
+  - cdef00-cdef03 share a set of functions: 0x40, 0x4C, 0x100 and two 0x1C4-byte functions, and in cdef00
+    and cdef02 a 0x4EC-byte one.
+  - cdef05/cdef09, cdef05/cdef12 and cdef03/cdef08 each share one function.
+  - Nothing is shared with main except 0x20-byte call wrappers whose masked bytes are generic.
+- **Progress:** 6 of 363 functions in C (the empty functions).
+
+## 5. BIN\CDGD.BIN: modules cdgd00-cdgd20 (part 1)
+
+- **Load:** func_80069604, state 6, reads entry D_800D2EB4 (0x2D000 bytes at 0x2D000 * n) to 0x801A3000.
+  func_80084A88 (712B4) copies its first 0x2000 bytes, the overlay, to 0x8017C000. The rest of the entry
+  stays at 0x801A5000 as data. That part has no code markers (no `jr $ra` in any of the 21 entries) and is
+  not part of the module.
+- **Layout:** each overlay is rodata from 0, one C unit from 0x1C or 0x20, and .data from 0x13E8-0x1E28,
+  padded to 0x2000.
+- **Entry points:** see section 4. The guardian overlays share the 0x8017C000 calling convention with CDEF,
+  and 14 of the 21 hold one or more of the addresses main calls.
+- **Libraries:** none.
+- **Shared code:** the 0x64-, 0x84- and 0x88-byte functions recur in cdgd06/09/11/14/20, cdgd10/13/17 and
+  cdgd03/07.
+- **Progress:** 2 of 292 functions in C (the empty functions).
+
+## 6. BIN\CDSTG.BIN: modules cdstg000-cdstg127 (this lane)
+
+### Load and run
+
+1. func_8002425C (12B34) seeks to entry `D_80133DD8.unk_6` (the map), at 0x91000 * n in file id 16.
+2. func_800242AC reads the 0x91000 bytes to block -4 + 0x15000 (0x80164000).
+3. func_800246CC moves them down to block -4, so the entry sits at 0x8014F000-0x801E0000.
+4. func_8004BBE4 (33EE8) reads the 18-word descriptor at 0x8014F040 into D_8012D130 and the following
+   variables, and keeps 0x8014F000 in D_8012D154 when byte 2 of the first record is set.
+5. func_8002FD50 (1EEF4, argc 0) and func_8003D060 (281D4) then run the program with BIOS `Exec(D_8012D154,
+   argc, argv)`. func_8003D060 does so for an object whose behaviour id n is 0x40 or more, with argc
+   0x40 - n; ids below 0x40 go through main's own table D_800C7DB8.
+
+### Layout of an entry
+
+| range | contents |
+|---|---|
+| 0x0-0x40 | A `struct EXEC` (libapi.h): pc0, gp0 0, t_addr 0x8014F040, t_size, s_addr 0x801FFFF0, and "Sony" at +0x3C. Module: a `bin` subsegment. |
+| 0x40-text | .rodata: the map descriptor main reads, followed by the map data (scripts, tables). Mostly unreferenced by the program's code, because main reads it through the descriptor. |
+| text | The map's own C (one unit, two in cdstg050), then the common unit (below), then NONE2.OBJ. |
+| pc0 + 0x10 | .sdata/.data. The first word is the program's own $gp base, a pointer initialised to 0x80011420. That is WILDARMS.EXE's interface table (self-pointer words, rsin, rcos, rand, D_80133DD8, ...; filled in at run time). The program calls main only through this table: for example `jalr` through +0xC for rand. It has no direct `jal` into main. The .data also holds the handler table main dispatches through. |
+| 0x40 + t_size - 0x15000 | **Not part of the program** (t_size bounds it). In all entries together it holds 3918 `jr $ra` words: code fragments. Most likely they are stale buffer contents, as in CDEF, but this is **not verified**. |
+| 0x15000-0x91000 | Map data (block -5 at 0x80164000). Not code: 15 `jr $ra` words in 16M words. |
+
+Entry 25 has no header (no pc0/t_addr) and no code markers. It is not a module.
+
+### Module layout
+
+Each module is cut out of the archive by `make blobs` into `build/blobs/CDSTG_<nnn>.BIN`, which holds the
+0x40 + t_size bytes, and is gated on that blob. The modules are generated by a two-pass script, in the
+same way as part 1's overlays (a one-unit split first, then the rodata breaks):
+
+- `[0x0, bin, header]`, then a code segment at 0x8014F040 with its own `gp_value`;
+- `[0x40, .rodata, <unit>]`, `[ts, c, <unit>]`, `[pc0 - 0x254, c, <common>]`;
+- `[pc0 - 8, asm, psyq/none2]`, `[pc0 + 0x10, data]`.
+
+### The text start
+
+There is no symbol or header field for where .rodata ends and .text begins. The lowest of the first
+prologue and the lowest `jal` target is a function start. From there the scan goes back:
+
+1. over a scheduled prologue: a `lui` of the $gp base's high half, at most 6 words up;
+2. then over each leaf function. A leaf is recognised by a `jr $ra` two words before the current start.
+   Its start is found by walking back over valid GCC instructions, up to the previous `jr $ra` or the
+   first word that cannot be R3000 GCC output. Loads and stores from base `$zero` and ALU writes to `$ra`
+   count as invalid. The start is then moved forward to the first instruction that reads only `$zero`,
+   `$a0-$a3`, `$sp` or `$gp`.
+
+Every first instruction found this way is a prologue (48 programs), a `lui` (77) or a `move`/`li` from
+`$zero` (2), and the words before it are data (the map scripts end in `...2F` bytes). In 3 programs (5,
+67, 120) the words just before the text are a jump table (pointers into the text). The text ends exactly at pc0 - 8 in all 127. Confidence: high for the
+end, good for the start. A wrong start would show up as a function made of data at the start of the
+unit, and the gate would still pass.
+
+### Entry points main calls
+
+| function | what it is | evidence |
+|---|---|---|
+| `__SN_ENTRY_POINT` | pc0, the entry stub: `lui/addiu $gp; j main` | NONE2.OBJ signature label |
+| `main` | the dispatcher, 0xB0 bytes in most programs, 0x20 in the 19 programs without map code | NONE2's `j main`, and the `jal __main` GCC puts at the start of main |
+
+With argc != 0, main calls the first function of handler-table entry argc - 1 with argc. With argc 0 it
+calls the second function of the entry that the interface table (+0x24) selects. The handler table is in
+.data: 8-byte entries {init, update}, at 0x8015F694 in cdstg000. Main never calls an address inside a map
+program directly, so nothing was added to `config/symbols.main.txt`. Main's only handle on the program is
+the header address in D_8012D154.
+
+### Libraries
+
+- **NONE2.OBJ** is in all 127 programs: `__main` (an empty function, 8 bytes) and `__SN_ENTRY_POINT`
+  (0x10 bytes; stup0-stup2 are labels inside it).
+  - The signature set has it in every version from 2.6 to 3.6.1, with identical bytes; the 3.7 set has no
+    NONE2.
+  - It is the PsyQ no-startup object: unlike 2MBYTE.OBJ, it does not clear bss or set up the stack.
+  - It is listed as ORIGINAL-ASM in `config/original_asm.cdstg<nnn>.txt`.
+- **Name clash with main:** main's `main`, `__main` and `__SN_ENTRY_POINT` are left out of
+  `build/symbols.main_ext.txt` (Makefile). Without that, the linker took main's addresses for the
+  programs' own symbols.
+- **Rejected hits:** the signature set also reports GsSetProjection, __builtin_vec_new/delete,
+  SsSetNoiseOff, CdSync and others in 42 programs, and SsUtVibrateOn in all of them. These hits are false:
+  0x20-byte wrappers (prologue, a masked `jal`, epilogue) that land on `main`, and 0x10-byte `jr $ra; nop`
+  pairs that straddle a function end.
+
+### Shared code
+
+- **The common unit:** the last 0x24C bytes before NONE2 are the same five functions, of 0x28, 0x28, 0x3C,
+  0x168 and 0x58 bytes, in all 127 programs (bytes equal with relocations masked). It is one source file
+  that every map program links last. In 83 programs it follows main directly, in the others more map code
+  comes in between. Each module has it as its own unit (`src/cdstg<nnn>/<pc0 - 0x254>.c`). Once in C it is
+  a candidate for the shared-source model (one file, compiled per program, names per program in the
+  symbols files), like main's shared units.
+- **Map code in more than one program:**
+  - 7, 39, 72, 75, 82, 85, 90, 93, 94, 97, 99, 101, 103 and 110-115: 19 programs with no map code at
+    all, only a 0x20-byte main;
+  - 6/116, 10/26, 21/22 and 34/52: identical map code.
+
+  105 of the 127 map units are distinct. Inside them, 109 function classes recur in more than one
+  program. Examples: a 0x5C-byte function in 38 programs, 0x6C in 25, 0x80 in 18. These probably come from
+  copy-paste or shared headers.
+- **With the other modules:** nothing shared except the empty functions and 0x20-byte wrappers.
+
+### Progress (`make progress`)
+
+All 127 modules: 2 of 1755 functions in C under the rules (the two empty functions splat writes as C, in
+cdstg002 and cdstg036), 16 of 383680 bytes. The 254 NONE2 functions are excluded as ORIGINAL-ASM. The
+per-module numbers are in the appendix.
+
+## 7. Data files (not modules)
+
+| file | evidence |
+|---|---|
+| SY0.BIN, SY1.BIN | **Zero** `jr $ra` and zero prologues. A resource table (pointers 0x80164100, ...), which func_80025208 hands out as resources 0-99. |
+| PC0.BIN, PC1.BIN | **Zero** `jr $ra` and prologues (1-2 `sw $ra` words, random). Table at 0x8013F100, resources 600-899. |
+| UT0.BIN, UT1.BIN, UT2.BIN | **Zero** `jr $ra` and prologues. Table at 0x801A8100. |
+| OP0.BIN | **Zero** `jr $ra` and prologues. No pointer table: raw 16-bit pixel words. Read by OPENING.EXE. |
+| CH_H/R/S/T/Z.BIN | LZSS. Unpacked (header sizes 0x2EC40-0x2FAD4, under the 0x30000 slot) they have **zero** `jr $ra` and prologues. Unpacked into resources 100-199. |
+| CDFLR.BIN | 0 `jr $ra` and 0 prologues in 15.9 MB. Pointer table at 0x80183100 per entry. Battle floors. |
+| CDPL00.BIN, CDPL01.BIN | **Zero** code markers. Pointer table at 0x801A3100. Party battle data. |
+| CDEN.BIN | 3 `jr $ra` in 123 MB, all three the same 12-word data record (repeated at 0x4000 strides in entry 224). The prologue count is below the random rate. Pointer table at 0x801D0100. Enemy data. |
+| CDGD.BIN after 0x2000 | No `jr $ra` in any of the 21 entries. |
+| CDSTG.BIN 0x15000 and on, and entry 25 | See section 6. |
+
+**Remaining risk:** resources inside these files that are compressed (other than CH_*) were not unpacked,
+so code hidden in them is not excluded. Main transfers control only to 0x8014F000 (Exec), 0x8017C000 and
+0x801B0000. No `jal` target, function-pointer word (`.word func_...`) or `%hi`/`%lo` function address in
+main points into any of the data blocks above.
+
+## 8. Open points
+
+1. **0x8017C654**, which 7D52C calls, is not a function start in any CDEF/CDGD entry (section 4).
+2. **CDSTG between t_size and 0x15000:** code fragments. Stale buffer contents is the likely reading, but
+   it is not verified.
+3. **CDSTG .data:** not attributed to the units. It holds the map unit's handler table and the common
+   unit's tables (for example cdstg000's 0x8015F6DC, signed bytes read by the 0x168-byte function).
+4. **CDSTG bss:** the headers have b_addr/b_size 0, and whether the programs use memory past t_size was not
+   checked.
+5. **NONE2.OBJ version:** the 3.7 signature set lacks the object. The bytes are identical in 2.6-3.6.1, so
+   the version is not determined.
+6. **cdstg050** has two map units, from a single const item after the jump tables (rodata 0x8015A978, user
+   func_8015B988). That is a low-confidence boundary.
+7. **The common CDSTG unit** is the same source in 127 programs. Once its functions are C, it can move to
+   one shared file, as main's shared units did.
+
+## Appendix: CDSTG modules
+
+Offsets are into the blob (= vram - 0x8014F000). "text" runs from the first function to the end of
+NONE2.OBJ. "units" lists the C units by text offset (the last one is the common unit). Functions counts
+the C functions under the rules / the total without ORIGINAL-ASM.
+
+| entry | module | program bytes | rodata | text | functions (C/total) | units | $gp |
+|---|---|---|---|---|---|---|---|
+| 0 | cdstg000 | 0x10840 | 0x40-0xE03C | 0xE03C-0x10634 | 0/27 | E03C 103D0 | 0x8015F634 |
+| 1 | cdstg001 | 0x5840 | 0x40-0x4C98 | 0x4C98-0x55E8 | 0/8 | 4C98 5384 | 0x801545E8 |
+| 2 | cdstg002 | 0xF840 | 0x40-0xE844 | 0xE844-0xF594 | 1/20 | E844 F330 | 0x8015E594 |
+| 3 | cdstg003 | 0xE040 | 0x40-0xCBAC | 0xCBAC-0xDF50 | 0/19 | CBAC DCEC | 0x8015CF50 |
+| 4 | cdstg004 | 0x10040 | 0x40-0xF450 | 0xF450-0xF878 | 0/11 | F450 F614 | 0x8015E878 |
+| 5 | cdstg005 | 0x11840 | 0x40-0xDFF4 | 0xDFF4-0x110D4 | 0/35 | DFF4 10E70 | 0x801600D4 |
+| 6 | cdstg006 | 0xF040 | 0x40-0xE9C8 | 0xE9C8-0xEE94 | 0/9 | E9C8 EC30 | 0x8015DE94 |
+| 7 | cdstg007 | 0xA840 | 0x40-0xA26C | 0xA26C-0xA4F0 | 0/6 | A26C A28C | 0x801594F0 |
+| 8 | cdstg008 | 0x9840 | 0x40-0x9570 | 0x9570-0x9808 | 0/7 | 9570 95A4 | 0x80158808 |
+| 9 | cdstg009 | 0xA840 | 0x40-0x9CF8 | 0x9CF8-0xA0D8 | 0/9 | 9CF8 9E74 | 0x801590D8 |
+| 10 | cdstg010 | 0x6040 | 0x40-0x5AB4 | 0x5AB4-0x5D50 | 0/7 | 5AB4 5AEC | 0x80154D50 |
+| 11 | cdstg011 | 0xD040 | 0x40-0xC9DC | 0xC9DC-0xCD0C | 0/8 | C9DC CAA8 | 0x8015BD0C |
+| 12 | cdstg012 | 0xC040 | 0x40-0xB918 | 0xB918-0xBC74 | 0/11 | B918 BA10 | 0x8015AC74 |
+| 13 | cdstg013 | 0xC840 | 0x40-0xBC58 | 0xBC58-0xC010 | 0/10 | BC58 BDAC | 0x8015B010 |
+| 14 | cdstg014 | 0xD040 | 0x40-0xC528 | 0xC528-0xCD58 | 0/17 | C528 CAF4 | 0x8015BD58 |
+| 15 | cdstg015 | 0x7840 | 0x40-0x73DC | 0x73DC-0x7720 | 0/8 | 73DC 74BC | 0x80156720 |
+| 16 | cdstg016 | 0xB840 | 0x40-0xAC48 | 0xAC48-0xB288 | 0/13 | AC48 B024 | 0x8015A288 |
+| 17 | cdstg017 | 0xD840 | 0x40-0xCB3C | 0xCB3C-0xD0EC | 0/8 | CB3C CE88 | 0x8015C0EC |
+| 18 | cdstg018 | 0x7040 | 0x40-0x4C34 | 0x4C34-0x6804 | 0/20 | 4C34 65A0 | 0x80155804 |
+| 19 | cdstg019 | 0xF040 | 0x40-0xD62C | 0xD62C-0xE8B8 | 0/19 | D62C E654 | 0x8015D8B8 |
+| 20 | cdstg020 | 0xE040 | 0x40-0xD04C | 0xD04C-0xDEA8 | 0/16 | D04C DC44 | 0x8015CEA8 |
+| 21 | cdstg021 | 0x6040 | 0x40-0x5728 | 0x5728-0x5AC8 | 0/8 | 5728 5864 | 0x80154AC8 |
+| 22 | cdstg022 | 0x6040 | 0x40-0x589C | 0x589C-0x5C3C | 0/8 | 589C 59D8 | 0x80154C3C |
+| 23 | cdstg023 | 0x7840 | 0x40-0x729C | 0x729C-0x764C | 0/9 | 729C 73E8 | 0x8015664C |
+| 24 | cdstg024 | 0x9840 | 0x40-0x8E58 | 0x8E58-0x9364 | 0/8 | 8E58 9100 | 0x80158364 |
+| 26 | cdstg026 | 0x9840 | 0x40-0x8F34 | 0x8F34-0x91D0 | 0/7 | 8F34 8F6C | 0x801581D0 |
+| 27 | cdstg027 | 0x11840 | 0x40-0xE8D8 | 0xE8D8-0x11470 | 0/39 | E8D8 1120C | 0x80160470 |
+| 28 | cdstg028 | 0xD040 | 0x40-0xC840 | 0xC840-0xCBC4 | 0/9 | C840 C960 | 0x8015BBC4 |
+| 29 | cdstg029 | 0x12840 | 0x40-0xF508 | 0xF508-0x120A0 | 0/39 | F508 11E3C | 0x801610A0 |
+| 30 | cdstg030 | 0xF040 | 0x40-0xE420 | 0xE420-0xEA70 | 0/12 | E420 E80C | 0x8015DA70 |
+| 31 | cdstg031 | 0xE040 | 0x40-0xD5E8 | 0xD5E8-0xDC38 | 0/12 | D5E8 D9D4 | 0x8015CC38 |
+| 32 | cdstg032 | 0xF040 | 0x40-0xE554 | 0xE554-0xEBA4 | 0/12 | E554 E940 | 0x8015DBA4 |
+| 33 | cdstg033 | 0xF840 | 0x40-0xED7C | 0xED7C-0xF3CC | 0/12 | ED7C F168 | 0x8015E3CC |
+| 34 | cdstg034 | 0xC840 | 0x40-0xC1F8 | 0xC1F8-0xC55C | 0/8 | C1F8 C2F8 | 0x8015B55C |
+| 35 | cdstg035 | 0xD040 | 0x40-0xB5AC | 0xB5AC-0xCEFC | 0/15 | B5AC CC98 | 0x8015BEFC |
+| 36 | cdstg036 | 0xF040 | 0x40-0xCA10 | 0xCA10-0xE7C8 | 1/23 | CA10 E564 | 0x8015D7C8 |
+| 37 | cdstg037 | 0xF840 | 0x40-0xE93C | 0xE93C-0xF5AC | 0/23 | E93C F348 | 0x8015E5AC |
+| 38 | cdstg038 | 0xA840 | 0x40-0x83FC | 0x83FC-0xA214 | 0/20 | 83FC 9FB0 | 0x80159214 |
+| 39 | cdstg039 | 0x9840 | 0x40-0x94EC | 0x94EC-0x9770 | 0/6 | 94EC 950C | 0x80158770 |
+| 40 | cdstg040 | 0xF840 | 0x40-0xEB6C | 0xEB6C-0xF784 | 0/17 | EB6C F520 | 0x8015E784 |
+| 41 | cdstg041 | 0xA840 | 0x40-0x9290 | 0x9290-0xA794 | 0/26 | 9290 A530 | 0x80159794 |
+| 42 | cdstg042 | 0xB040 | 0x40-0xA65C | 0xA65C-0xA8F8 | 0/7 | A65C A694 | 0x801598F8 |
+| 43 | cdstg043 | 0xC040 | 0x40-0xB820 | 0xB820-0xBDB0 | 0/9 | B820 BB4C | 0x8015ADB0 |
+| 44 | cdstg044 | 0xC040 | 0x40-0xAB64 | 0xAB64-0xB9CC | 0/15 | AB64 B768 | 0x8015A9CC |
+| 45 | cdstg045 | 0x8840 | 0x40-0x7CF0 | 0x7CF0-0x8640 | 0/13 | 7CF0 83DC | 0x80157640 |
+| 46 | cdstg046 | 0xB840 | 0x40-0x9B60 | 0x9B60-0xB494 | 0/21 | 9B60 B230 | 0x8015A494 |
+| 47 | cdstg047 | 0xC040 | 0x40-0xA89C | 0xA89C-0xBAC4 | 0/14 | A89C B860 | 0x8015AAC4 |
+| 48 | cdstg048 | 0xB040 | 0x40-0x99C8 | 0x99C8-0xABD4 | 0/22 | 99C8 A970 | 0x80159BD4 |
+| 49 | cdstg049 | 0xD840 | 0x40-0xB2F8 | 0xB2F8-0xD0F0 | 0/21 | B2F8 CE8C | 0x8015C0F0 |
+| 50 | cdstg050 | 0xD840 | 0x40-0xB988 | 0xB988-0xD294 | 0/18 | B988 C988 D030 | 0x8015C294 |
+| 51 | cdstg051 | 0xE040 | 0x40-0xCCB8 | 0xCCB8-0xD900 | 0/20 | CCB8 D69C | 0x8015C900 |
+| 52 | cdstg052 | 0xC040 | 0x40-0xB658 | 0xB658-0xB9BC | 0/8 | B658 B758 | 0x8015A9BC |
+| 53 | cdstg053 | 0xB840 | 0x40-0xAA5C | 0xAA5C-0xB3B0 | 0/16 | AA5C B14C | 0x8015A3B0 |
+| 54 | cdstg054 | 0xB840 | 0x40-0xAF4C | 0xAF4C-0xB23C | 0/7 | AF4C AFD8 | 0x8015A23C |
+| 55 | cdstg055 | 0x8040 | 0x40-0x76AC | 0x76AC-0x7B64 | 0/9 | 76AC 7900 | 0x80156B64 |
+| 56 | cdstg056 | 0xC840 | 0x40-0xC008 | 0xC008-0xC2B4 | 0/7 | C008 C050 | 0x8015B2B4 |
+| 57 | cdstg057 | 0xB840 | 0x40-0xACD4 | 0xACD4-0xB330 | 0/13 | ACD4 B0CC | 0x8015A330 |
+| 58 | cdstg058 | 0xA840 | 0x40-0x9718 | 0x9718-0xA0E4 | 0/14 | 9718 9E80 | 0x801590E4 |
+| 59 | cdstg059 | 0x7040 | 0x40-0x5AA4 | 0x5AA4-0x68BC | 0/11 | 5AA4 6658 | 0x801558BC |
+| 60 | cdstg060 | 0xC040 | 0x40-0xB560 | 0xB560-0xBC84 | 0/9 | B560 BA20 | 0x8015AC84 |
+| 61 | cdstg061 | 0xB840 | 0x40-0xA6A0 | 0xA6A0-0xB154 | 0/19 | A6A0 AEF0 | 0x8015A154 |
+| 62 | cdstg062 | 0xB040 | 0x40-0x9510 | 0x9510-0xA8A8 | 0/16 | 9510 A644 | 0x801598A8 |
+| 63 | cdstg063 | 0xE040 | 0x40-0xD43C | 0xD43C-0xD930 | 0/13 | D43C D6CC | 0x8015C930 |
+| 64 | cdstg064 | 0xC040 | 0x40-0xAE40 | 0xAE40-0xBD9C | 0/14 | AE40 BB38 | 0x8015AD9C |
+| 65 | cdstg065 | 0xB840 | 0x40-0xA800 | 0xA800-0xB1CC | 0/14 | A800 AF68 | 0x8015A1CC |
+| 66 | cdstg066 | 0xB840 | 0x40-0xAAD0 | 0xAAD0-0xB438 | 0/19 | AAD0 B1D4 | 0x8015A438 |
+| 67 | cdstg067 | 0x11840 | 0x40-0x1058C | 0x1058C-0x1138C | 0/23 | 1058C 11128 | 0x8016038C |
+| 68 | cdstg068 | 0x5840 | 0x40-0x49C0 | 0x49C0-0x54FC | 0/17 | 49C0 5298 | 0x801544FC |
+| 69 | cdstg069 | 0xF040 | 0x40-0xE790 | 0xE790-0xEA74 | 0/9 | E790 E810 | 0x8015DA74 |
+| 70 | cdstg070 | 0xE040 | 0x40-0xD6A0 | 0xD6A0-0xDC6C | 0/8 | D6A0 DA08 | 0x8015CC6C |
+| 71 | cdstg071 | 0xF040 | 0x40-0xE4E4 | 0xE4E4-0xE8C4 | 0/8 | E4E4 E660 | 0x8015D8C4 |
+| 72 | cdstg072 | 0xE840 | 0x40-0xDF14 | 0xDF14-0xE198 | 0/6 | DF14 DF34 | 0x8015D198 |
+| 73 | cdstg073 | 0x10840 | 0x40-0xF068 | 0xF068-0x10528 | 0/17 | F068 102C4 | 0x8015F528 |
+| 74 | cdstg074 | 0x7840 | 0x40-0x6974 | 0x6974-0x7468 | 0/12 | 6974 7204 | 0x80156468 |
+| 75 | cdstg075 | 0x4040 | 0x40-0x3A00 | 0x3A00-0x3C84 | 0/6 | 3A00 3A20 | 0x80152C84 |
+| 76 | cdstg076 | 0x7840 | 0x40-0x4C58 | 0x4C58-0x7600 | 0/33 | 4C58 739C | 0x80156600 |
+| 77 | cdstg077 | 0x5040 | 0x40-0x3C94 | 0x3C94-0x4B78 | 0/17 | 3C94 4914 | 0x80153B78 |
+| 78 | cdstg078 | 0xB840 | 0x40-0xA748 | 0xA748-0xB23C | 0/12 | A748 AFD8 | 0x8015A23C |
+| 79 | cdstg079 | 0x7040 | 0x40-0x5CC4 | 0x5CC4-0x6838 | 0/13 | 5CC4 65D4 | 0x80155838 |
+| 80 | cdstg080 | 0x6040 | 0x40-0x50C4 | 0x50C4-0x5FEC | 0/16 | 50C4 5D88 | 0x80154FEC |
+| 81 | cdstg081 | 0x7840 | 0x40-0x65F4 | 0x65F4-0x70BC | 0/14 | 65F4 6E58 | 0x801560BC |
+| 82 | cdstg082 | 0x7040 | 0x40-0x67E8 | 0x67E8-0x6A6C | 0/6 | 67E8 6808 | 0x80155A6C |
+| 83 | cdstg083 | 0x6040 | 0x40-0x3B24 | 0x3B24-0x56E0 | 0/24 | 3B24 547C | 0x801546E0 |
+| 84 | cdstg084 | 0x7840 | 0x40-0x5E84 | 0x5E84-0x779C | 0/17 | 5E84 7538 | 0x8015679C |
+| 85 | cdstg085 | 0x5040 | 0x40-0x4868 | 0x4868-0x4AEC | 0/6 | 4868 4888 | 0x80153AEC |
+| 86 | cdstg086 | 0xA040 | 0x40-0x8FAC | 0x8FAC-0x9AE8 | 0/17 | 8FAC 9884 | 0x80158AE8 |
+| 87 | cdstg087 | 0x8040 | 0x40-0x755C | 0x755C-0x7CFC | 0/11 | 755C 7A98 | 0x80156CFC |
+| 88 | cdstg088 | 0x5040 | 0x40-0x3F18 | 0x3F18-0x49DC | 0/15 | 3F18 4778 | 0x801539DC |
+| 89 | cdstg089 | 0x7040 | 0x40-0x5F98 | 0x5F98-0x6EA0 | 0/21 | 5F98 6C3C | 0x80155EA0 |
+| 90 | cdstg090 | 0x6040 | 0x40-0x5778 | 0x5778-0x59FC | 0/6 | 5778 5798 | 0x801549FC |
+| 91 | cdstg091 | 0x6040 | 0x40-0x5200 | 0x5200-0x5870 | 0/10 | 5200 560C | 0x80154870 |
+| 92 | cdstg092 | 0x5040 | 0x40-0x3D48 | 0x3D48-0x4D48 | 0/17 | 3D48 4AE4 | 0x80153D48 |
+| 93 | cdstg093 | 0xA040 | 0x40-0x9A2C | 0x9A2C-0x9CB0 | 0/6 | 9A2C 9A4C | 0x80158CB0 |
+| 94 | cdstg094 | 0x7840 | 0x40-0x6F68 | 0x6F68-0x71EC | 0/6 | 6F68 6F88 | 0x801561EC |
+| 95 | cdstg095 | 0x8840 | 0x40-0x7650 | 0x7650-0x8254 | 0/8 | 7650 7FF0 | 0x80157254 |
+| 96 | cdstg096 | 0x9040 | 0x40-0x79A4 | 0x79A4-0x8954 | 0/19 | 79A4 86F0 | 0x80157954 |
+| 97 | cdstg097 | 0x6840 | 0x40-0x620C | 0x620C-0x6490 | 0/6 | 620C 622C | 0x80155490 |
+| 98 | cdstg098 | 0xA840 | 0x40-0x8C5C | 0x8C5C-0xA614 | 0/20 | 8C5C A3B0 | 0x80159614 |
+| 99 | cdstg099 | 0x6840 | 0x40-0x638C | 0x638C-0x6610 | 0/6 | 638C 63AC | 0x80155610 |
+| 100 | cdstg100 | 0xA040 | 0x40-0x9354 | 0x9354-0x9BE4 | 0/10 | 9354 9980 | 0x80158BE4 |
+| 101 | cdstg101 | 0x7840 | 0x40-0x6E00 | 0x6E00-0x7084 | 0/6 | 6E00 6E20 | 0x80156084 |
+| 102 | cdstg102 | 0x9040 | 0x40-0x77F8 | 0x77F8-0x89E0 | 0/12 | 77F8 877C | 0x801579E0 |
+| 103 | cdstg103 | 0x7040 | 0x40-0x6BFC | 0x6BFC-0x6E80 | 0/6 | 6BFC 6C1C | 0x80155E80 |
+| 104 | cdstg104 | 0x8040 | 0x40-0x6D84 | 0x6D84-0x7AA4 | 0/13 | 6D84 7840 | 0x80156AA4 |
+| 105 | cdstg105 | 0xB040 | 0x40-0xA4FC | 0xA4FC-0xAB78 | 0/9 | A4FC A914 | 0x80159B78 |
+| 106 | cdstg106 | 0xB840 | 0x40-0x98B4 | 0x98B4-0xB084 | 0/19 | 98B4 AE20 | 0x8015A084 |
+| 107 | cdstg107 | 0x8040 | 0x40-0x706C | 0x706C-0x7C44 | 0/11 | 706C 79E0 | 0x80156C44 |
+| 108 | cdstg108 | 0x6840 | 0x40-0x5B7C | 0x5B7C-0x6644 | 0/14 | 5B7C 63E0 | 0x80155644 |
+| 109 | cdstg109 | 0x9040 | 0x40-0x7060 | 0x7060-0x8A18 | 0/20 | 7060 87B4 | 0x80157A18 |
+| 110 | cdstg110 | 0x9040 | 0x40-0x893C | 0x893C-0x8BC0 | 0/6 | 893C 895C | 0x80157BC0 |
+| 111 | cdstg111 | 0xA840 | 0x40-0x9D94 | 0x9D94-0xA018 | 0/6 | 9D94 9DB4 | 0x80159018 |
+| 112 | cdstg112 | 0xA040 | 0x40-0x9AC4 | 0x9AC4-0x9D48 | 0/6 | 9AC4 9AE4 | 0x80158D48 |
+| 113 | cdstg113 | 0xA040 | 0x40-0x9AD4 | 0x9AD4-0x9D58 | 0/6 | 9AD4 9AF4 | 0x80158D58 |
+| 114 | cdstg114 | 0xA040 | 0x40-0x9AEC | 0x9AEC-0x9D70 | 0/6 | 9AEC 9B0C | 0x80158D70 |
+| 115 | cdstg115 | 0xA040 | 0x40-0x9A74 | 0x9A74-0x9CF8 | 0/6 | 9A74 9A94 | 0x80158CF8 |
+| 116 | cdstg116 | 0xD040 | 0x40-0xC4E8 | 0xC4E8-0xC9B4 | 0/9 | C4E8 C750 | 0x8015B9B4 |
+| 117 | cdstg117 | 0xF840 | 0x40-0xC72C | 0xC72C-0xF2C4 | 0/39 | C72C F060 | 0x8015E2C4 |
+| 118 | cdstg118 | 0x9840 | 0x40-0x76AC | 0x76AC-0x8FFC | 0/15 | 76AC 8D98 | 0x80157FFC |
+| 119 | cdstg119 | 0xD040 | 0x40-0xC110 | 0xC110-0xCD80 | 0/23 | C110 CB1C | 0x8015BD80 |
+| 120 | cdstg120 | 0x9840 | 0x40-0x88FC | 0x88FC-0x96FC | 0/23 | 88FC 9498 | 0x801586FC |
+| 121 | cdstg121 | 0x9040 | 0x40-0x8848 | 0x8848-0x8DD8 | 0/9 | 8848 8B74 | 0x80157DD8 |
+| 122 | cdstg122 | 0xB040 | 0x40-0x9E20 | 0x9E20-0xAC88 | 0/15 | 9E20 AA24 | 0x80159C88 |
+| 123 | cdstg123 | 0xD840 | 0x40-0xC158 | 0xC158-0xD0B4 | 0/14 | C158 CE50 | 0x8015C0B4 |
+| 124 | cdstg124 | 0xD040 | 0x40-0xBBC8 | 0xBBC8-0xCDD4 | 0/22 | BBC8 CB70 | 0x8015BDD4 |
+| 125 | cdstg125 | 0x9040 | 0x40-0x73D8 | 0x73D8-0x8898 | 0/17 | 73D8 8634 | 0x80157898 |
+| 126 | cdstg126 | 0x9040 | 0x40-0x7E74 | 0x7E74-0x8928 | 0/19 | 7E74 86C4 | 0x80157928 |
+| 127 | cdstg127 | 0xA840 | 0x40-0x96A0 | 0x96A0-0xA194 | 0/12 | 96A0 9F30 | 0x80159194 |

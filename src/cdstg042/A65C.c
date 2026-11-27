@@ -1,0 +1,82 @@
+// A65C.c -- BIN\CDSTG.BIN entry 42, the program of map 42; placeholder unit name (R7)
+// Boundaries and evidence: reports/overlays.md.
+
+#include "common.h"
+
+INCLUDE_ASM("asm/cdstg042/nonmatchings/A65C", func_8015965C);
+
+INCLUDE_ASM("asm/cdstg042/nonmatchings/A65C", main);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_8014F040);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_8014F088);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_8014F08C);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_8014F0A0);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_8014F0A4);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_8014F37C);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_8014F380);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_8014F398);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_8014F39C);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_8014F5F8);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_8014F5FC);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_8014F730);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_8014F734);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_8014FEBC);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_8014FEC0);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_8014FFD0);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_8014FFD4);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_80151484);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_80151488);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_8015148C);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_80151490);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_801514EC);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_801514F0);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_80151560);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_801515CC);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_8015163C);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_80151648);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_80151658);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_80151680);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_8015168C);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_80151698);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_801516B0);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_801516C0);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_801516D4);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_801516D8);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_801516F0);
+
+INCLUDE_RODATA("asm/cdstg042/nonmatchings/A65C", D_801516F4);

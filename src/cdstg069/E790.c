@@ -1,0 +1,94 @@
+// E790.c -- BIN\CDSTG.BIN entry 69, the program of map 69; placeholder unit name (R7)
+// Boundaries and evidence: reports/overlays.md.
+
+#include "common.h"
+
+INCLUDE_ASM("asm/cdstg069/nonmatchings/E790", func_8015D790);
+
+INCLUDE_ASM("asm/cdstg069/nonmatchings/E790", func_8015D7B4);
+
+INCLUDE_ASM("asm/cdstg069/nonmatchings/E790", func_8015D7D8);
+
+INCLUDE_ASM("asm/cdstg069/nonmatchings/E790", main);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_8014F040);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_8014F088);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_8014F08C);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_8014F0A0);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_8014F0A4);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_8014F210);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_8014F214);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_8014F218);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_8014F49C);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_8014F4A0);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_8014F5D4);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_8014F5D8);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_8014FA10);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_8014FA14);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_8014FA8C);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_8014FAB4);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_8014FAB8);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80150E08);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80150E0C);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80150E10);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80150E14);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80150EA0);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80150EA4);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80150EDC);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80150F00);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80150F24);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80150F48);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80150F6C);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80150F90);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80150FB4);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80150FD8);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80150FEC);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80151000);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80151014);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80151028);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_8015103C);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80151050);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80151064);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80151068);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_80151088);
+
+INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_8015108C);

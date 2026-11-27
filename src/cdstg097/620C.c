@@ -1,0 +1,54 @@
+// 620C.c -- BIN\CDSTG.BIN entry 97, the program of map 97; placeholder unit name (R7)
+// Boundaries and evidence: reports/overlays.md.
+
+#include "common.h"
+
+INCLUDE_ASM("asm/cdstg097/nonmatchings/620C", main);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014F040);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014F088);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014F08C);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014F0A0);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014F0A4);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014F0C0);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014F0C4);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014F0C8);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014F0CC);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014F0D0);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014F20C);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014F210);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014F234);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014F238);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014F23C);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014FECC);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014FED0);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014FED4);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014FED8);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014FEDC);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014FEE0);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014FEE4);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014FEF4);
+
+INCLUDE_RODATA("asm/cdstg097/nonmatchings/620C", D_8014FEF8);
