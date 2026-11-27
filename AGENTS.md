@@ -333,7 +333,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Layout van het gat in `unkGame_t` | `unk_B0[0x34]` plus drie records van 0x30 bytes op `unk_E4` | +0xE4 is gekozen omdat drie records dan precies op `unk_174` eindigen; dat is het zachtste stuk van de layout |
 | Ariteit van `func_8007D660` | 33EE8: `func_80047B88`; 712B4: `8225C`, `833C8`, `83874`, `83C74`, `846F4`, `84A88`; 74684: `85EA8`, `86328`, `871B4`, `87520`, `876C4` | 712B4/74684 geven 7 argumenten mee, 62670/7EDCC 6, en de callee leest alleen arg 4 en 5. Waarschijnlijk ontbrak in het origineel een prototype (R25-uitzondering), maar dat is onbewezen. |
 | `CVECTOR`/`DVECTOR` als woord gebruikt (`*(u_long *)&`) | 7762C: `func_800887AC`, `func_800889E8` (een vergelijking met masker 0xFFFFFF); 13CAC: `func_8002A0EC` (kopie van een DVECTOR als `lw`/`sw`, terwijl een gewone toewijzing `lwl`/`lwr` geeft). Alle drie zijn exacte drafts, geparkeerd. | een cast-pun in het origineel (R4), of een union/macro |
-| Ongebruikte stackgebieden (**nieuw bewijs, 2026-11-27:** `func_8002DCFC` krijgt een frame van 0x178 bytes dat niets leest, uit gewone C zonder dummies. GCC maakt zulke ruimte zelf aan voor tijdelijke waarden in bepaalde expressies, onder meer bij het testen van de waarde van een toewijzing. Herbekijk deze gevallen met die vormen.) | 0x40 bytes: `func_800A2C5C` (8CCB8, ruimte voor een `UnkEffectEntry`); 0x20 bytes: `func_80047E08` (33EE8), `func_8007790C` (6824C, een MATRIX); 16 bytes (een `UnkVec_8006C250`): `func_8007B744` (6824C); 0x68 bytes: `func_80024F48` (13CAC); 8 bytes: `func_80089688` (7762C), `func_8002F42C`; 0x14 bytes: `func_80089A50` (7762C); waarschijnlijk ook `func_8008C438` (7762C) (13CAC; de permuter sluit hem alleen met een `volatile`-pad, en dat is een fakematch); 0x440 bytes: `func_8008457C`, `func_80087484`; 0x40 bytes: `func_80083078`; 0x20 bytes (de grootte van een `VagAtr`): `func_80063C94` | wat er in het origineel stond |
+| Ongebruikte stackgebieden (**nieuw bewijs, 2026-11-27:** `func_8002DCFC` krijgt een frame van 0x178 bytes dat niets leest, uit gewone C zonder dummies. GCC maakt zulke ruimte zelf aan voor tijdelijke waarden in bepaalde expressies, onder meer bij het testen van de waarde van een toewijzing. Herbekijk deze gevallen met die vormen.) | 0x40 bytes: `func_800A2C5C` (8CCB8, ruimte voor een `UnkEffectEntry`); 0x20 bytes: `func_80047E08` (33EE8), `func_8007790C` (6824C, een MATRIX); 16 bytes (een `VECTOR`): `func_8007B744` (6824C); 0x68 bytes: `func_80024F48` (13CAC); 8 bytes: `func_80089688` (7762C), `func_8002F42C`; 0x14 bytes: `func_80089A50` (7762C); waarschijnlijk ook `func_8008C438` (7762C) (13CAC; de permuter sluit hem alleen met een `volatile`-pad, en dat is een fakematch); 0x440 bytes: `func_8008457C`, `func_80087484`; 0x40 bytes: `func_80083078`; 0x20 bytes (de grootte van een `VagAtr`): `func_80063C94` | wat er in het origineel stond |
 | No-op-store (`lhu`/`sh` van dezelfde waarde) | 515FC: `func_80063B00` (`MATCH-PENDING`, R17-zelftoewijzing) | een macro, een volatile of een hardwareveld, of een andere bron |
 | Welke callee een waarde teruggeeft | 48D0C: `func_8005C130` | `func_8005C054`, `func_80045954` of `func_80057DEC` als impliciete `int` |
 | Recordgrootte bij `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C` | `D_800D2E12` (= `D_800D2E0C`+6, als byte gebruikt), `D_800D2DFA` | records van 6 bytes met losse +6-globals, of 8 bytes met een member op +6 |
@@ -380,26 +380,15 @@ Alle verzoeken tot en met de structuurlane van 2026-11-26 zijn verwerkt. Nog ope
     - `unk801341E8_t.u8 unk_45`.
   - **`13CAC.h`:** `func_80024C40`.
   - **`D_800D2EA0`** (`u16 *`, gedefinieerd in 11D28.c) staat tijdelijk in `55710.h`. Verhuizen naar `11D28.h`.
-- **Uit de lanes van ronde 4 (2026-11-27):**
-  - **`btl_local.h`:**
-    - het battle-state-record op `UnkCtx_80071C48`+0x25EC wordt `{ u8 bits[2]; s8 counters[16]; u16 values[16]; }`
-      (maakt `func_800487F0`, `80080554`, `800807C4` en `80080720` vrij);
-    - op +0x7120 staan 11 records van 0x5C bytes;
-    - `UnkGroup_80071C48.unk_C`: een struct van 12 bytes (een kopie van `D_80134BD8`);
-    - `UnkUnitStat_8009B90C`: een u8-array op +8, en u16 op +0x5E..+0x68;
-    - `UnkUnit_80071C48`: s16 op +0xD0..+0xDC;
-    - `s32 func_801B583C( void )` (battle-overlay; maakt `func_800258F4` vrij).
-  - **`8CCB8.h`:** `s32 func_8009DFF8( s32 id )`.
-  - **`game_state.h`:**
-    - `unk80120280_t`: `u8 unk_14[4]` wordt `s16 unk_14; s16 unk_16;`, en `u8 unk_1E[2]` wordt `u8 unk_1E; u8 unk_1F;`
-      (maakt `func_8002A83C` vrij);
-    - `unk80120280Ref_t` krijgt zijn volledige 0xB08 bytes (`SVECTOR unk_4[352]` plus 4; maakt `func_800272C4`
-      vrij);
-    - `D_800E112E/F/1130` worden members van `extern unkActorAnim_t D_800E1110` (maakt `func_80034E3C` vrij);
-    - `unkGame_t.unk_470..478` (voor `func_80030568`) en `unkGame_t.unk_4` als `s16` (voor `func_80030058`).
-  - **`33EE8.h`:** `void func_8004CEF8( void );`.
-  - **Optioneel:** de macro's `STEP_UP`/`STEP_DOWN` (13CAC) naar een gedeelde header, zodat 41554 `func_80055D04`
-    ze kan gebruiken.
+- **Na header-lane ronde 5 (2026-11-27):** de verzoeken uit ronde 4 zijn verwerkt. Daarnaast:
+  - `UnkVec_8006C250` is vervangen door PsyQ `VECTOR`;
+  - `UnkUnitDef_8009BA8C` is opgegaan in `unkCharacter_t`.
+
+  Nog open:
+  - **`UnkUnit_80071C48.unk_120`:** nog geen C-gebruiker.
+  - **`u8 D_800D2CAC[2]`:** moet in 1EEF4 gedefinieerd worden (voor `func_80030058`), en `func_80080B90` in 6C9EC
+    moet dan anders gespeld worden (dezelfde bytes).
+  - **`UnkNumRect_8007DDBC`:** is misschien PsyQ `RECT`, maar dat is onbewezen.
 - **Uit lane 8CCB8 (2026-11-27):**
   - **Prototypes:**
     - `6C9EC.h`: `func_80080F64`;
