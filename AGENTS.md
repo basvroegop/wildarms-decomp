@@ -609,6 +609,11 @@ Open:
    - **Gedeelde code:** het grootste deel van hun spelcode is functie voor functie code uit main, met dezelfde
      instructies; alleen de relocaties verschillen. 68 van die functies zijn in main al C en kunnen direct
      overgezet worden. Zie het modulerapport in de commit.
+   - **Overlays (2026-11-27):** `UT0.OVR` is de module `ut0` (geladen op 0x801B0000). De battle-overlays uit de
+     archieven `BIN/CDEF.BIN` en `BIN/CDGD.BIN` zijn de modules `cdef00`–`cdef12` en `cdgd00`–`cdgd20`. Hun blobs
+     worden bij het bouwen uit `extracted/` gesneden en nooit gecommit. In totaal zijn er 38 byte gates.
+     `reports/overlays.md` (kind, laadadres en bewijs per bestand) moet nog geschreven worden. `BIN/CDSTG.BIN` was
+     nog in bewerking. De overige `SYS/*.BIN` zijn nog niet beoordeeld.
    - **Nog open: de overlays** (`SYS/*.BIN`, `UT0.OVR`, `BIN/*`). Oude tekst:
    **`SCUS_946.08`, `OPENING.EXE` en de overlays:** eigen configs en een eigen byte gate. De laadadressen van de
    overlays vind je via de `CdSearchFile`/`CdRead`-calls of de recomp-runtime.
