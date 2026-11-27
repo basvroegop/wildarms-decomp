@@ -142,8 +142,15 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
 
 ### Annotatie, parkeren en assembly
 
+- **Gedeelde bronbestanden over modules (2026-11-27):** een unit die het origineel in meerdere programma's
+  compileerde, staat één keer in `src/main/<unit>.c`, met haar header in `include/main/`. Boot en opening wijzen er
+  in hun config naar met `dir: ../main`. Elk programma compileert het bestand zelf, in zijn eigen linkvolgorde.
+  - **Gedeeld:** 123A8, 1E30C, 51BE4, 53710 en 53D38.
+  - **Namen:** de placeholdernamen van main gelden in alle programma's. `symbols.boot.txt` en
+    `symbols.opening.txt` geven ze hun adres per programma.
+  - **Matched:** een functie in een gedeeld bestand telt als matched in elk programma dat het bestand linkt.
 - **Tooling [geverifieerd]:** splat 0.50.1 (`config/main.yaml`), met alle tools in het image `wildarms-tools`
-  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **34 units** (`src/main/<file-offset>.c`,
+  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **40 units** (na de split van 2026-11-27) (`src/main/<file-offset>.c`,
   placeholdernamen). Bewijs, zekerheid en open grenzen staan in `reports/units.md`.
 - **Een functie omzetten naar C binnen een unit:** verwijder haar `INCLUDE_ASM` en de `INCLUDE_RODATA` van haar
   eigen literals, en schrijf de C op dezelfde plek. De rest gaat vanzelf goed:
@@ -340,6 +347,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | `volatile` op `D_800D3024` | 11D28: `func_8002298C` | alleen de storevolgorde wijst op volatile; geen andere aanwijzing |
 | Eigen declaratie van muisfuncties (`SetMouse`, `MouseRead`, `InitMouse`, `SenseMouse`, `RangeMouse`) | 10770: `func_800213D8`, 966F8: `func_800A7FF0`, 13CAC: `func_80025504`, `func_800255C0` | `MOUSE.OBJ` komt uit de 3.0-set en heeft geen SDK-header; zelf declareren vraagt een R6-uitzondering |
 | Eigenaar van het leadblok 0x80011420–0x80011498 | 13CAC: `func_8002FAA8` schrijft er tijdens het draaien in (dus minstens deels data, geen rodata) | welke unit het bezit, en of het data is |
+| Gemeenschappelijke staart van 10770 | main 10770, boot 8F70, opening 3B9C eindigen met dezelfde vier functies en hetzelfde laatste `.data`-woord, maar de `.data`-tabel ervoor verschilt per programma | één bestand met `#if` per programma, of een apart gemeenschappelijk bestand |
 | Namen uit alleen de linkvolgorde | libsnd `_SsSetNrpnVabAttr15/17/18/19` | namen houden of terug naar placeholders |
 
 ### Verzoeken voor subsysteemheaders (verwerkt door een header-lane)
@@ -470,7 +478,14 @@ Alle verzoeken tot en met de structuurlane van 2026-11-26 zijn verwerkt. Nog ope
   - **`10770.h`:** `D_800D2554` (de tekstafstand) is een struct-member, waarschijnlijk samen met `D_800D2558`. Dat
     blijkt uit de in-struct-aliasregel van GCC 2.7 in `func_800711E0`, en met die wijziging is die functie exact.
     Dit maakt ook open punt 9 af.
-- **Unitgrenzen in main, nu met sterk bewijs (2026-11-27).** De modules boot en opening bevatten deze blokken als
+- **Volgende structurele stap:** `func_8002FAA8` (nu de unit 1EE88, alleen deze functie) hoort waarschijnlijk aan het
+  begin van 1EEF4. Hij spreekt `D_800D2D38` via `$gp` aan en schrijft het leadblok, net als `func_8002FB14` en
+  `func_8002FD50`. Volgens het `$gp`-model is dat bewijs voor dezelfde unit.
+- **Verwijzingen bijgewerkt na de split:**
+  - `func_80065010` staat nu in 53D38 en `func_80063B00` in 51BE4;
+  - `D_800D2EA0` hoort in `123A8.h`;
+  - verwijzingen hieronder naar 515FC en 53710 kunnen nu naar 51BE4, 53D38 of 546B4 wijzen.
+- **Unitgrenzen in main, nu met sterk bewijs (2026-11-27), en verlegd:** De modules boot en opening bevatten deze blokken als
   hele bestanden, steeds met dezelfde begin- en eindfunctie:
   - **515FC** splitst op `func_80062804`. Wat eerst een zwakke grens was, is nu bevestigd.
   - **11D28** splitst op `func_80022FC8`.
