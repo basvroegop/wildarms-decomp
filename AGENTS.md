@@ -397,19 +397,12 @@ Alle verzoeken tot en met de structuurlane van 2026-11-26 zijn verwerkt. Nog ope
   - **`u8 D_800D2CAC[2]`:** moet in 1EEF4 gedefinieerd worden (voor `func_80030058`), en `func_80080B90` in 6C9EC
     moet dan anders gespeld worden (dezelfde bytes).
   - **`UnkNumRect_8007DDBC`:** is misschien PsyQ `RECT`, maar dat is onbewezen.
-- **Uit lane 6C9EC (2026-11-27):**
-  - **`btl_local.h`:**
-    - `UnkUnitStat_8009B90C`: `u8 unk_2C[4][8]` (vier framelijsten; `unk_32` van 74684 wordt `unk_2C[0][6]`), en
-      `u8 unk_8A`/`unk_8B`;
-    - `UnkUnit_80071C48`: `s16 unk_FC` en `u8 unk_FE[2]`;
-    - `UnkNum_8007DDBC`: `s16 unk_44[5]`.
-  - **`33EE8.h`:** `void func_80046274( unkCharacter_t *, s32, s32 )`.
-  - **`game_state.h`:** vijf `s32`-tijden op `D_8010DFB8`+0x130 (`D_8010E0E8`). Het huidige model zet daar
-    `unk_DC[21]`.
-  - **`game_tables.h`:** `D_80019AF2`, de titelstring direct na `D_80019A98[0x5A]`.
-  - **`13CAC.h`:** `func_8002C0F8` geeft een waarde terug.
-  - **Naar een gedeelde header:** `D_801064C0` (nu in `97C70.h`) en `D_8001CC84` (nu in `8CCB8.h`), want ze worden
-    nu door twee units gelezen.
+- **Uit lane 6C9EC (2026-11-27):** verwerkt in header-lane ronde 6.
+- **Na header-lane ronde 6 (2026-11-27):** nog open:
+  - `func_800995D8`: prototype onbewezen. Twee callers geven `(ctx, n)` mee; ze staan nu met een
+    `RULE-EXCEPTION: R25`.
+  - `func_80076714` (6491C): spimdisasm noemt hem "Handwritten", maar hij heeft geen trapping-ops. `cfc2` en
+    `rtpt` komen ook uit de GTE-macro's, dus het bewijs is zwak. Hij blijft open en is niet ORIGINAL-ASM.
 - **Uit lane 8CCB8 (2026-11-27):**
   - **Prototypes:**
     - `6C9EC.h`: `func_80080F64`;

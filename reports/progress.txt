@@ -1,6 +1,6 @@
 module main (extracted/WILDARMS.EXE)
-  matched under the rules   1263 / 1641  functions ( 77.0%)     264088 / 584320   bytes ( 45.2%)
-  bytes matched             1267 / 1641  functions ( 77.2%)     266336 / 584320   bytes ( 45.6%)
+  matched under the rules   1284 / 1641  functions ( 78.2%)     268424 / 584320   bytes ( 45.9%)
+  bytes matched             1288 / 1641  functions ( 78.5%)     270672 / 584320   bytes ( 46.3%)
  unit src/main/10770.c
   matched under the rules     16 / 19    functions ( 84.2%)       1820 / 5560     bytes ( 32.7%)
   bytes matched               16 / 19    functions ( 84.2%)       1820 / 5560     bytes ( 32.7%)
@@ -32,8 +32,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     27 / 44    functions ( 61.4%)       5628 / 26596    bytes ( 21.2%)
   bytes matched               27 / 44    functions ( 61.4%)       5628 / 26596    bytes ( 21.2%)
  unit src/main/33EE8.c
-  matched under the rules    153 / 216   functions ( 70.8%)      17948 / 54892    bytes ( 32.7%)
-  bytes matched              153 / 216   functions ( 70.8%)      17948 / 54892    bytes ( 32.7%)
+  matched under the rules    158 / 216   functions ( 73.1%)      18804 / 54892    bytes ( 34.3%)
+  bytes matched              158 / 216   functions ( 73.1%)      18804 / 54892    bytes ( 34.3%)
  unit src/main/41554.c
   matched under the rules     69 / 79    functions ( 87.3%)      15316 / 23900    bytes ( 64.1%)
   bytes matched               69 / 79    functions ( 87.3%)      15316 / 23900    bytes ( 64.1%)
@@ -62,8 +62,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules      4 / 10    functions ( 40.0%)        288 / 4188     bytes (  6.9%)
   bytes matched                4 / 10    functions ( 40.0%)        288 / 4188     bytes (  6.9%)
  unit src/main/55710.c
-  matched under the rules     26 / 58    functions ( 44.8%)       3912 / 23236    bytes ( 16.8%)
-  bytes matched               26 / 58    functions ( 44.8%)       3912 / 23236    bytes ( 16.8%)
+  matched under the rules     33 / 58    functions ( 56.9%)       4936 / 23236    bytes ( 21.2%)
+  bytes matched               33 / 58    functions ( 56.9%)       4936 / 23236    bytes ( 21.2%)
  unit src/main/5BA18.c
   matched under the rules    118 / 135   functions ( 87.4%)      19424 / 27736    bytes ( 70.0%)
   bytes matched              118 / 135   functions ( 87.4%)      19424 / 27736    bytes ( 70.0%)
@@ -77,8 +77,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     64 / 80    functions ( 80.0%)      11820 / 18336    bytes ( 64.5%)
   bytes matched               64 / 80    functions ( 80.0%)      11820 / 18336    bytes ( 64.5%)
  unit src/main/6C9EC.c
-  matched under the rules     54 / 74    functions ( 73.0%)       9964 / 18632    bytes ( 53.5%)
-  bytes matched               54 / 74    functions ( 73.0%)       9964 / 18632    bytes ( 53.5%)
+  matched under the rules     61 / 74    functions ( 82.4%)      12192 / 18632    bytes ( 65.4%)
+  bytes matched               61 / 74    functions ( 82.4%)      12192 / 18632    bytes ( 65.4%)
  unit src/main/712B4.c
   matched under the rules     16 / 24    functions ( 66.7%)       5372 / 13264    bytes ( 40.5%)
   bytes matched               16 / 24    functions ( 66.7%)       5372 / 13264    bytes ( 40.5%)
@@ -107,8 +107,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     14 / 16    functions ( 87.5%)       4108 / 7020     bytes ( 58.5%)
   bytes matched               14 / 16    functions ( 87.5%)       4108 / 7020     bytes ( 58.5%)
  unit src/main/8CCB8.c
-  matched under the rules    107 / 142   functions ( 75.4%)      16496 / 39488    bytes ( 41.8%)
-  bytes matched              107 / 142   functions ( 75.4%)      16496 / 39488    bytes ( 41.8%)
+  matched under the rules    109 / 142   functions ( 76.8%)      16724 / 39488    bytes ( 42.4%)
+  bytes matched              109 / 142   functions ( 76.8%)      16724 / 39488    bytes ( 42.4%)
  unit src/main/966F8.c
   matched under the rules      7 / 10    functions ( 70.0%)       2376 / 5496     bytes ( 43.2%)
   bytes matched                7 / 10    functions ( 70.0%)       2376 / 5496     bytes ( 43.2%)
