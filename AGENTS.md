@@ -321,9 +321,9 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Type van handlertabel `D_800CA690`/`D_800CA6C4` | 8CCB8: `func_8009DC80`, `func_8009EB60` (roepen de handlers aan met 2 argumenten, de dispatchers met 5 of 6) | tabeltype zonder prototype, of een cast |
 | Returntype van callback `UnkActFn_8008E25C` | 8CCB8: `func_800A32A4`, `A33B0`, `A3170` zijn niet-void in retail; 7762C geeft ze door als dit (void) type | void of int |
 | Returntype van `func_80070600` (5BA18) | 33EE8: `func_80049AC4`, `48604`, `48B7C`, `49A0C`, `49A68`, `49984` (alleen exact als `s32`, wat op een impliciete `int`-definitie wijst; getest: alle C-functies blijven dan exact) | impliciete `int` of niet |
-| Ariteit van `func_80071AAC` | 6C9EC: `func_80081E2C`; 33EE8: `func_8004A964`; 6824C: `func_8007B400`, `func_8007B4A8`, `func_8007BA54`, `func_8007B8E4`, `func_8007C188` | 9 callers geven 1 argument mee, 62670 geeft er 2. Met een prototype van één parameter blijven 5BA18 en 62670 exact. |
+| Ariteit van `func_80071AAC` | 6C9EC: `func_80081E2C`, `func_80080F94`; 33EE8: `func_8004A964`; 6824C: `func_8007B400`, `func_8007B4A8`, `func_8007BA54`, `func_8007B8E4`, `func_8007C188` | 9 callers geven 1 argument mee, 62670 geeft er 2. Met een prototype van één parameter blijven 5BA18 en 62670 exact. |
 | `func_8006C6A0` als `int` gezien | 6824C: `func_80079E64`, `func_80079FF8`, `func_8007B744` | retail slaat het resultaat op zonder sign-extensie (zelfde patroon als `func_800AB91C`) |
-| Aanroep van `func_800AB91C` zonder prototype | 8CCB8: `func_8009D99C`; 858BC: `func_800987B8` (alleen exact als `func_800AB91C`, in 97C70 gedefinieerd als `s16`, ongedeclareerd wordt aangeroepen; retail sign-extendt het resultaat niet) | een ontbrekend prototype in het origineel (R25-uitzondering), net als bij `func_8007D660` |
+| Aanroep van `func_800AB91C`/`func_8009D8D8` zonder prototype (resultaat niet gemaskeerd of gesign-extend) | 6C9EC: `func_8007E340` (`func_8009D8D8`); 8CCB8: `func_8009D99C`; 858BC: `func_800987B8` (alleen exact als `func_800AB91C`, in 97C70 gedefinieerd als `s16`, ongedeclareerd wordt aangeroepen; retail sign-extendt het resultaat niet) | een ontbrekend prototype in het origineel (R25-uitzondering), net als bij `func_8007D660` |
 | Ariteit van `func_8003B270` | 281D4: `func_8003B270` (de gematchte `func_8003B330` geeft 1 argument mee, de definitie en twee andere callers 3) | hetzelfde patroon als bij `func_8007D660` |
 | Leadblok 0x80011420 als parameterblok | 1EEF4: `func_8002FD50`, `func_8002FC1C` lezen en schrijven woorden op +0x10/+0x14/+0x24/+0x28/+0x30/+0x60/+0x68 | gedeeld met het programma dat `Exec` start? (hoort bij de eigenaarsvraag van het leadblok) |
 | `D_8011FB10` als woord of als twee halfwords | 1EEF4: `func_80031188`; 281D4: `func_8003C3A4` | één struct of een union |
@@ -389,6 +389,19 @@ Alle verzoeken tot en met de structuurlane van 2026-11-26 zijn verwerkt. Nog ope
   - **`u8 D_800D2CAC[2]`:** moet in 1EEF4 gedefinieerd worden (voor `func_80030058`), en `func_80080B90` in 6C9EC
     moet dan anders gespeld worden (dezelfde bytes).
   - **`UnkNumRect_8007DDBC`:** is misschien PsyQ `RECT`, maar dat is onbewezen.
+- **Uit lane 6C9EC (2026-11-27):**
+  - **`btl_local.h`:**
+    - `UnkUnitStat_8009B90C`: `u8 unk_2C[4][8]` (vier framelijsten; `unk_32` van 74684 wordt `unk_2C[0][6]`), en
+      `u8 unk_8A`/`unk_8B`;
+    - `UnkUnit_80071C48`: `s16 unk_FC` en `u8 unk_FE[2]`;
+    - `UnkNum_8007DDBC`: `s16 unk_44[5]`.
+  - **`33EE8.h`:** `void func_80046274( unkCharacter_t *, s32, s32 )`.
+  - **`game_state.h`:** vijf `s32`-tijden op `D_8010DFB8`+0x130 (`D_8010E0E8`). Het huidige model zet daar
+    `unk_DC[21]`.
+  - **`game_tables.h`:** `D_80019AF2`, de titelstring direct na `D_80019A98[0x5A]`.
+  - **`13CAC.h`:** `func_8002C0F8` geeft een waarde terug.
+  - **Naar een gedeelde header:** `D_801064C0` (nu in `97C70.h`) en `D_8001CC84` (nu in `8CCB8.h`), want ze worden
+    nu door twee units gelezen.
 - **Uit lane 8CCB8 (2026-11-27):**
   - **Prototypes:**
     - `6C9EC.h`: `func_80080F64`;
