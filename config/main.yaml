@@ -446,7 +446,7 @@ segments:
       # 55710's .sdata ends on "BGD00" (0x112 bytes); retail starts 5BA18's .sdata 4-aligned, which
       # the SUBALIGN(2) link cannot reproduce for a C object: the 2 bytes are linker fill.
       - [0xC1C34, sdata, 5BA18]
-      - [0xC1C48, sdata, 6C9EC]
+      - [0xC1C48, .sdata, 6C9EC]
       - [0xC1C58, .sdata, 712B4]
       # 712B4's .sdata is one byte (D_800D2878); the 3 bytes before 74684's are linker fill
       - [0xC1C5C, .sdata, 74684]

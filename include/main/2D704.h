@@ -32,7 +32,15 @@ typedef struct {
     void    (*unk_4)( unk8012DEA8_t *rec );
 } unk8012DEA8Kind_t;
 
-// this unit's .data (still asm)
+// this unit's .data (still asm); the tables by direction (unkActorBody_t.unk_20, 0..23)
+extern u8   D_800C7DE4[24];         // func_80040030: the animation entry
+extern u8   D_800C7DFC[24];
+extern s8   D_800C7E14[24];         // the x offset
+extern s8   D_800C7E2C[24];         // the z offset
+extern u8   D_800C7E44[24];         // func_80040C64: the animation entry (less 5)
+extern u8   D_800C7E5C[24];
+extern u8   D_800C7E74[24];         // func_800419D8: the animation entry
+extern u8   D_800C7E8C[24];
 extern unk8012DEA8Kind_t D_800C7EA4[];  // per kind; kind 0 (free) has none
 
 // this unit's .sdata
@@ -44,10 +52,20 @@ extern s32  D_800D2DCC;
 extern s32  D_800D2E20;
 extern s32  D_800D2E4C;
 extern s32  D_800D2F8C;
+extern s32  D_800D305C;             // cleared by func_800419D8; func_80041AE8
+extern s32  D_800D3060;
 
 // read only by this unit's C so far (owners open: .bss, .sbss)
 extern unk8012DEA8_t D_8012DEA8[40];
 extern s32  D_800D2CE0;
+extern unkActorAnim_t D_800E0590;
+extern s16  D_8012D828[];           // a trail (func_80040C64 fills 16 entries): animation entry,
+extern s16  D_8012D880[];           // direction,
+extern s32  D_8012DAC0[];           // x
+extern s32  D_8012DB38[];           // and z
+extern RECT D_800D2CA0;             // .sbss common (13CAC reads it too): four halfwords, func_80041AE8
+                                    // sets 0, 0, D_800D305C, D_800D3060
+extern s32  D_8010E160;             // in the range of D_8010DFB8 (see 74684's D_8010E14C)
 
 //
 // 2D704.c
@@ -55,7 +73,13 @@ extern s32  D_800D2CE0;
 void func_8003E324( s32 keep );    // frees the D_8012DEA8 records (with keep > 0, not kinds
                                     // 12, 13 and 15)
 unk8012DEA8_t *func_8003E3A8( s32 i );
+void func_8003E3BC( unk8012DEA8_t *rec, s32 id, s32 arg2 );
+void func_8003EFF0( unk8012DEA8_t *rec, s32 id, s32 arg2 );
+void func_8003F4B8( unk8012DEA8_t *rec, s32 id, s32 arg2 );
+void func_8003FA70( unk8012DEA8_t *rec, s32 id, s32 arg2 );
+void func_80040030( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_8004039C( unk8012DEA8_t *rec, s32 id, s32 arg2 );
+void func_80040C64( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_8004088C( unkActorAnim_t *anim, unkActorBody_t *body, unk80120280_t *layer );
 void func_80040910( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_800409CC( unk8012DEA8_t *rec );
@@ -63,7 +87,11 @@ void func_80040B0C( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_80040B5C( unk8012DEA8_t *rec );
 void func_80040018( s32 n );       // sets D_800D2DCC
 s32  func_80040024( void );
+void func_800419D8( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_80042230( unk8012DEA8_t *rec, s32 id, s32 arg2 );
+void func_800422DC( unk8012DEA8_t *rec );
+void func_80042400( unk8012DEA8_t *rec, s32 id, s32 arg2 );
+void func_80042550( unk8012DEA8_t *rec );
 s32  func_800426A0( s32 kind, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                     s32 arg7, s32 arg8 );   // index of the record it fills, or -1; arg1,
                                             // arg2 go to the kind's init handler

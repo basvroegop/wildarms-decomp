@@ -1,23 +1,179 @@
 // 9EC7C.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
 
 #include "common.h"
+#include <rand.h>
 #include "main/main.h"
 
-INCLUDE_ASM("asm/main/nonmatchings/9EC7C", func_800AF89C);
+UnkList_800B02A0    *D_800D2B88;    /* .sbss: this unit reaches them through $gp */
+UnkFx_800AF9F4      *D_800D2E70;    /* .sbss common */
 
-INCLUDE_ASM("asm/main/nonmatchings/9EC7C", func_800AF9A0);
+/*
+================
+func_800AF89C
 
-INCLUDE_ASM("asm/main/nonmatchings/9EC7C", func_800AF9C8);
+Sets up the 16 semi-transparent 2x2 tiles of D_80104B88 (the last one red, the others grey) and
+opens the panel at 96, 56, 48 x 48
+================
+*/
+void func_800AF89C( void )
+{
+    TILE *tile;
+    s32 i;
+
+    for ( i = 0, tile = D_80104B88; i < 16; i++, tile++ ) {
+        SetTile( tile );
+        SetSemiTrans( tile, 1 );
+        SetShadeTex( tile, 0 );
+        tile->w = 2;
+        tile->h = 2;
+        if ( i == 15 ) {
+            setRGB0( tile, 0x80, 0, 0 );
+        } else {
+            setRGB0( tile, 0x80, 0x80, 0x80 );
+        }
+    }
+    D_800D29B4.x = 96;
+    D_800D29B4.y = 56;
+    D_800D29B4.w = 48;
+    D_800D29B4.h = 48;
+    func_8005530C( &D_800DFF40, &D_800D29B4, 9 );
+}
+
+/*
+================
+func_800AF9A0
+
+Closes the panel D_800DFF40
+================
+*/
+void func_800AF9A0( void )
+{
+    func_8005537C( &D_800DFF40 );
+}
+
+/*
+================
+func_800AF9C8
+
+Leaves (func_800A6DE8) on any of the buttons 0x4280000
+================
+*/
+void func_800AF9C8( s32 pad )
+{
+    if ( pad & 0x4280000 ) {
+        func_800A6DE8();
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/9EC7C", func_800AF9F4);
 
-INCLUDE_ASM("asm/main/nonmatchings/9EC7C", func_800AFD9C);
+/*
+================
+func_800AFD9C
+
+Puts letter i at a random place (x -140..139, y -100..99, z 0x800) as an 11 x 11 quad, with
+random angles and a random glyph of D_80011C3C
+================
+*/
+void func_800AFD9C( s32 i )
+{
+    SVECTOR pos;
+    s32 glyph;
+
+    pos.vx = rand() % 280 - 140;
+    pos.vy = rand() % 200 - 100;
+    pos.vz = 0x800;
+    D_800D2E70->letter[i].unk_0[0].vx = pos.vx;
+    D_800D2E70->letter[i].unk_0[0].vy = pos.vy;
+    D_800D2E70->letter[i].unk_0[0].vz = pos.vz;
+    D_800D2E70->letter[i].unk_0[1].vx = pos.vx + 11;
+    D_800D2E70->letter[i].unk_0[1].vy = pos.vy;
+    D_800D2E70->letter[i].unk_0[1].vz = pos.vz;
+    D_800D2E70->letter[i].unk_0[2].vx = pos.vx;
+    D_800D2E70->letter[i].unk_0[2].vy = pos.vy + 11;
+    D_800D2E70->letter[i].unk_0[2].vz = pos.vz;
+    D_800D2E70->letter[i].unk_0[3].vx = pos.vx + 11;
+    D_800D2E70->letter[i].unk_0[3].vy = pos.vy + 11;
+    D_800D2E70->letter[i].unk_0[3].vz = pos.vz;
+    D_800D2E70->letter[i].unk_20 = rand() & 0xFFF;
+    D_800D2E70->letter[i].unk_22 = rand() & 0xFFF;
+    D_800D2E70->letter[i].unk_24 = rand() & 0xFFF;
+    for ( ;; ) {
+        glyph = rand() % 256;
+        if ( D_80011C3C[glyph]->unk_0 != 0xFF ) {
+            D_800D2E70->letter[i].unk_30 = glyph;
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/9EC7C", func_800AFFAC);
 
-INCLUDE_ASM("asm/main/nonmatchings/9EC7C", func_800B00A0);
+/*
+================
+func_800B00A0
+
+func_80026980( 3 )
+================
+*/
+void func_800B00A0( void )
+{
+    func_80026980( 3 );
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/9EC7C", func_800B00C0);
+#ifdef NON_MATCHING
+/*
+================
+func_800B00C0
+
+The letter effect's frame: turns every letter's three angles by 8, places its quad by them
+(z 0x200 + rcos / 8, x by rsin * 180, y by rsin * 140) and gives a letter that is 0x400 or
+farther a new random glyph; then leaves (func_800A6DE8) if done
+================
+*/
+void func_800B00C0( s32 done )
+{
+    s32 i;
+    s32 glyph;
+    s16 z;
+    s16 x;
+    s16 y;
+
+    for ( i = 0; i < 48; i++ ) {
+        z = rcos( D_800D2E70->letter[i].unk_24 ) / 8 + 0x200;
+        D_800D2E70->letter[i].unk_0[0].vz = z;
+        D_800D2E70->letter[i].unk_0[1].vz = z;
+        D_800D2E70->letter[i].unk_0[2].vz = z;
+        D_800D2E70->letter[i].unk_0[3].vz = z;
+        x = rsin( D_800D2E70->letter[i].unk_20 ) * 180 / 4096;
+        D_800D2E70->letter[i].unk_0[0].vx = x;
+        D_800D2E70->letter[i].unk_0[1].vx = x + 0x21;
+        D_800D2E70->letter[i].unk_0[2].vx = x;
+        D_800D2E70->letter[i].unk_0[3].vx = x + 0x21;
+        y = rsin( D_800D2E70->letter[i].unk_22 ) * 140 / 4096;
+        D_800D2E70->letter[i].unk_0[2].vy = y + 0x21;
+        D_800D2E70->letter[i].unk_0[3].vy = y + 0x21;
+        D_800D2E70->letter[i].unk_0[0].vy = y;
+        D_800D2E70->letter[i].unk_0[1].vy = y;
+        D_800D2E70->letter[i].unk_20 = ( D_800D2E70->letter[i].unk_20 + 8 ) & 0xFFF;
+        D_800D2E70->letter[i].unk_22 = ( D_800D2E70->letter[i].unk_22 + 8 ) & 0xFFF;
+        D_800D2E70->letter[i].unk_24 = ( D_800D2E70->letter[i].unk_24 + 8 ) & 0xFFF;
+        if ( D_800D2E70->letter[i].unk_0[0].vz >= 0x400 ) {
+            for ( ;; ) {
+                glyph = rand() % 256;
+                if ( D_80011C3C[glyph]->unk_0 != 0xFF ) {
+                    D_800D2E70->letter[i].unk_30 = glyph;
+                    break;
+                }
+            }
+        }
+    }
+    if ( done ) {
+        func_800A6DE8();
+    }
+}
+#endif
 
 INCLUDE_RODATA("asm/main/nonmatchings/9EC7C", D_8001F0FC);
 
@@ -25,6 +181,37 @@ INCLUDE_ASM("asm/main/nonmatchings/9EC7C", func_800B02A0);
 
 INCLUDE_ASM("asm/main/nonmatchings/9EC7C", func_800B04FC);
 
-INCLUDE_ASM("asm/main/nonmatchings/9EC7C", func_800B058C);
+/*
+================
+func_800B058C
 
-INCLUDE_ASM("asm/main/nonmatchings/9EC7C", func_800B05B4);
+Closes the panel D_800DFF40
+================
+*/
+void func_800B058C( void )
+{
+    func_8005537C( &D_800DFF40 );
+}
+
+/*
+================
+func_800B05B4
+
+The list window's frame: slides the rows in (8 a frame, until the even rows are at x 0x48) and
+then leaves on the buttons 0x280000; the highlight blinks (unk_4 counts 0..5)
+================
+*/
+void func_800B05B4( s32 pad )
+{
+    UnkList_800B02A0 *list;
+
+    list = D_800D2B88;
+    D_8011FB28.unk_2 = 0x7D00;
+    list->unk_4 = ( list->unk_4 + 1 ) % 6;
+    if ( list->unk_0 < 0x48 ) {
+        list->unk_0 += 8;
+        list->unk_2 -= 8;
+    } else if ( pad & 0x280000 ) {
+        func_800A6DE8();
+    }
+}

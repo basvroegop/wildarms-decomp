@@ -51,5 +51,6 @@
 #include "main/966F8.h"
 #include "main/97C70.h"
 #include "main/9E058.h"
+#include "main/9EC7C.h"
 
 #endif /* MAIN_MAIN_H */

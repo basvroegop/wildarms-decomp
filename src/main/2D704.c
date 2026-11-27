@@ -12,6 +12,8 @@ s32 D_800D2CBC;
 s32 D_800D2E20;
 s32 D_800D2E4C;
 s32 D_800D2F8C;
+s32 D_800D305C;
+s32 D_800D3060;
 
 /*
 ================
@@ -51,7 +53,36 @@ unk8012DEA8_t *func_8003E3A8( s32 i )
     return &D_8012DEA8[i];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003E3BC);
+/*
+================
+func_8003E3BC
+
+Init handler (D_800C7EA4): starts the record's animation id at entry arg2 (flags 0x200 for
+kind 20); a record tied to an actor (unk_7C) with actor flag 0x100000 runs the actor's script
+of kind unk_4->unk_A (func_800500F4), unless D_8010E160 is clear and a script runs already
+================
+*/
+void func_8003E3BC( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+{
+    UnkActor_8003ADE8 *actor;
+
+    rec->unk_64 = 0;
+    func_8002B6B4( &rec->unk_0, id, arg2, 0, rec->unk_60 == 20 ? 0x200 : 0, 1 );
+    rec->unk_0.unk_1D = rec->unk_30.unk_26;
+    if ( rec->unk_7C >= 0 ) {
+        actor = func_8003ADE8( rec->unk_7C );
+        if ( D_8010E160 ) {
+            if ( ( actor->unk_90 & 0x100000 ) && actor->unk_4->unk_A ) {
+                func_800500F4( actor->unk_4->unk_A, 0x1E2, actor );
+            }
+        } else {
+            if ( ( actor->unk_90 & 0x100000 ) && actor->unk_4->unk_A
+                 && D_8012D108.unk_0 == NULL ) {
+                func_800500F4( actor->unk_4->unk_A, 0x1E2, actor );
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003E4C0);
 
@@ -59,15 +90,111 @@ INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003E754);
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003EC40);
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003EFF0);
+/*
+================
+func_8003EFF0
+
+Init handler (D_800C7EA4): while fewer than 8 run (D_800D2E20), plays sound 10 and starts the
+record's animation 0x25A at entry 2 with a 0x18 x 0x18 extent, and D_800E0590's at entry 0x13;
+the record is freed otherwise
+================
+*/
+void func_8003EFF0( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+{
+    if ( D_800D2E20 < 8 ) {
+        func_800641C0( 10, D_800D2FD8 );
+        rec->unk_64 = 0;
+        D_800D2E20++;
+        func_8002B6B4( &rec->unk_0, 0x25A, 2, 0, 0, 1 );
+        rec->unk_30.unk_1E = 0x18;
+        rec->unk_30.unk_1C = 0x18;
+        rec->unk_30.unk_C = 0;
+        rec->unk_30.unk_1A = 0;
+        rec->unk_30.unk_18 = 0;
+        rec->unk_0.unk_1D = rec->unk_30.unk_26;
+        func_8002B6B4( &D_800E0590, 0x25A, 0x13, 0, 2, 0 );
+    } else {
+        rec->unk_60 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003F0B0);
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003F4B8);
+/*
+================
+func_8003F4B8
+
+Init handler (D_800C7EA4): starts the record's animation id at entry arg2 (mirrored at random)
+and sets it up from random bits: unk_64 0..3, unk_68 64..88 (unk_78 192 less), frame 0 and
+unk_18 0..63, a 4 x 4 extent and a direction 0..23; then D_800E0590's animation 0x13
+================
+*/
+void func_8003F4B8( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+{
+    s32 r;
+
+    r = rand();
+    rec->unk_64 = ( r >> 10 ) & 3;
+    func_8002B6B4( &rec->unk_0, id, arg2, r & 1, 0, 0 );
+    rec->unk_68 = ( ( ( r >> 12 ) & 3 ) + 8 ) * 8;
+    rec->unk_78 = rec->unk_68 - 0xC0;
+    rec->unk_0.unk_1A = 0;
+    rec->unk_0.unk_18 = ( r >> 14 ) & 0x3F;
+    rec->unk_0.unk_1D = rec->unk_30.unk_26;
+    r = rand();
+    rec->unk_30.unk_1C = 4;
+    rec->unk_30.unk_1E = 4;
+    rec->unk_6C = 1;
+    rec->unk_30.unk_18 = 0;
+    rec->unk_30.unk_1A = 0;
+    rec->unk_30.unk_20 = r % 24;
+    func_8002B6B4( &D_800E0590, 0x25A, 0x13, 0, 2, 0 );
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003F5D8);
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003FA70);
+/*
+================
+func_8003FA70
+
+Init handler (D_800C7EA4): like func_8003F4B8 (unk_64 1..3 here), with a random direction and
+the extent of the actor the record is tied to (unk_7C); starts its animation id at entry arg2
+and D_800E0590's at entry 0x13
+================
+*/
+void func_8003FA70( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+{
+    UnkActor_8003ADE8 *actor;
+    unkActorBody_t *body;
+    s32 r;
+
+    r = rand();
+    body = &rec->unk_30;
+    rec->unk_64 = ( r >> 10 ) & 3;
+    if ( rec->unk_64 == 0 ) {
+        rec->unk_64 = 3;
+    }
+    rec->unk_68 = ( ( ( r >> 12 ) & 3 ) + 8 ) * 8;
+    rec->unk_78 = rec->unk_68 - 0xC0;
+    rec->unk_0.unk_1A = 0;
+    rec->unk_0.unk_18 = ( r >> 14 ) & 0x3F;
+    r = rand();
+    rec->unk_6C = 1;
+    body->unk_20 = r % 24;
+    if ( rec->unk_7C >= 0 ) {
+        actor = func_8003ADE8( rec->unk_7C );
+    } else {
+        actor = NULL;
+    }
+    // BUG: with no actor (unk_7C < 0) this reads through NULL (R36: as retail)
+    body->unk_18 = actor->unk_3C.unk_18;
+    body->unk_1A = actor->unk_3C.unk_1A;
+    body->unk_1C = actor->unk_3C.unk_1C;
+    body->unk_1E = actor->unk_3C.unk_1E;
+    func_8002B6B4( &rec->unk_0, id, arg2, 0, 0, 0 );
+    rec->unk_0.unk_1D = body->unk_26;
+    func_8002B6B4( &D_800E0590, 0x25A, 0x13, 0, 2, 0 );
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003FBC8);
 
@@ -95,7 +222,32 @@ s32 func_80040024( void )
     return D_800D2DCC;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80040030);
+/*
+================
+func_80040030
+
+Init handler (D_800C7EA4): while fewer than 20 run (D_800D2E4C) and D_800D2DCC is set, moves
+the record by its direction's D_800C7E14, D_800C7E2C offsets (on the side D_800D2CBC, which
+flips each time), starts its animation id at the direction's D_800C7DE4 entry (one more on the
+negative side) and colours it grey D_800D2DCC; the record is freed otherwise
+================
+*/
+void func_80040030( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+{
+    if ( D_800D2E4C < 20 && D_800D2DCC != 0 ) {
+        rec->unk_30.unk_4 += D_800C7E14[rec->unk_30.unk_20] * D_800D2CBC;
+        rec->unk_30.unk_8 += D_800C7E2C[rec->unk_30.unk_20] * D_800D2CBC - 4;
+        rec->unk_6C = 0x80;
+        func_8002B6B4( &rec->unk_0, id, D_800C7DE4[rec->unk_30.unk_20] + ( D_800D2CBC < 1 ),
+                       D_800C7DFC[rec->unk_30.unk_20], 10, 0 );
+        rec->unk_0.unk_1E = rec->unk_0.unk_1F = rec->unk_0.unk_20 = D_800D2DCC;
+        rec->unk_0.unk_1D = rec->unk_30.unk_26;
+        D_800D2E4C++;
+        D_800D2CBC = -D_800D2CBC;
+    } else {
+        rec->unk_60 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80040140);
 
@@ -248,11 +400,89 @@ void func_80040B5C( unk8012DEA8_t *rec )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80040C64);
+/*
+================
+func_80040C64
+
+Init handler (D_800C7EA4): a 12 x 12 extent raised by 4, unk_24 3, unk_6C from D_800D2F38;
+starts its animation id at its direction's D_800C7E44 entry less 5, and D_800E0590's at entry
+0x13; with unk_6C clear, fills the 16 entries of the trail (D_8012DAC0, D_8012DB38,
+D_8012D880, D_8012D828) with its place, direction and animation entry
+================
+*/
+void func_80040C64( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+{
+    unkActorBody_t *body;
+    s32 i;
+
+    body = &rec->unk_30;
+    body->unk_24 = 3;
+    body->unk_1A = -4;
+    rec->unk_68 = 0;
+    body->unk_10 = 0;
+    body->unk_14 = 0;
+    body->unk_18 = 0;
+    body->unk_1C = 12;
+    body->unk_1E = 12;
+    rec->unk_6C = D_800D2F38;
+    func_8002B6B4( &rec->unk_0, id, D_800C7E44[body->unk_20] - 5,
+                   D_800C7E5C[body->unk_20], 0, 0 );
+    rec->unk_0.unk_1D = body->unk_26;
+    func_8002B6B4( &D_800E0590, 0x25A, 0x13, 0, 2, 0 );
+    if ( rec->unk_6C == 0 ) {
+        for ( i = 0; i < 16; i++ ) {
+            D_8012DAC0[i] = body->unk_4;
+            D_8012DB38[i] = body->unk_8;
+            D_8012D880[i] = body->unk_20;
+            D_8012D828[i] = rec->unk_0.unk_14;
+        }
+    }
+    rec->unk_7C = 15;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80040D98);
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_800419D8);
+/*
+================
+func_800419D8
+
+Init handler (D_800C7EA4): a 4 x 4 extent raised by 4, unk_6C from D_800D2F2E, the start place
+kept in unk_70, unk_74; starts its animation id at its direction's D_800C7E74, D_800C7E8C
+entries (or at entry arg2 with flags 0x20 when unk_6C is set), and clears D_800D305C,
+D_800D3060 and the rect D_800D2CA0 with D_800D2F18 set
+================
+*/
+void func_800419D8( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+{
+    unkActorBody_t *body;
+
+    body = &rec->unk_30;
+    body->unk_24 = 5;
+    body->unk_1A = -4;
+    body->unk_1C = 4;
+    body->unk_1E = 4;
+    rec->unk_6C = D_800D2F2E;
+    rec->unk_68 = 0;
+    rec->unk_64 = 0;
+    body->unk_10 = 0;
+    body->unk_14 = 0;
+    body->unk_18 = 0;
+    rec->unk_70 = body->unk_4;
+    rec->unk_74 = body->unk_8;
+    if ( rec->unk_6C == 0 ) {
+        func_8002B6B4( &rec->unk_0, id, D_800C7E74[body->unk_20], D_800C7E8C[body->unk_20], 0, 0 );
+    } else {
+        func_8002B6B4( &rec->unk_0, id, arg2, 0, 0x20, 0 );
+    }
+    rec->unk_0.unk_1D = body->unk_26;
+    D_800D2F18 = 1;
+    D_800D305C = 0;
+    D_800D3060 = 0;
+    D_800D2CA0.h = 0;
+    D_800D2CA0.w = 0;
+    D_800D2CA0.y = 0;
+    D_800D2CA0.x = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80041AE8);
 
@@ -276,11 +506,98 @@ void func_80042230( unk8012DEA8_t *rec, s32 id, s32 arg2 )
     D_800D2F1E++;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_800422DC);
+/*
+================
+func_800422DC
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80042400);
+Update handler (D_800C7EA4): while D_800D2CE0 is set, places the record at distance unk_64 in
+direction unk_6C from its start (unk_70, unk_74), the distance shrinking by unk_24 a frame;
+draws it on the map's layer, and frees it (counting D_800D2F1E down) at distance 0
+================
+*/
+void func_800422DC( unk8012DEA8_t *rec )
+{
+    unk80120280_t *layer;
+    unkActorBody_t *body;
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80042550);
+    layer = D_80133DD8.unk_410->unk_24;
+    body = &rec->unk_30;
+    if ( D_800D2CE0 ) {
+        body->unk_4 = rec->unk_70 + rsin( rec->unk_6C ) * rec->unk_64 / 4096;
+        body->unk_8 = rec->unk_74 + rcos( rec->unk_6C ) * rec->unk_64 / 4096;
+        rec->unk_64 -= body->unk_24;
+    }
+    func_8004088C( &rec->unk_0, body, layer );
+    rec->unk_0.unk_1D = body->unk_26;
+    func_8002C0F8( &rec->unk_0, body->unk_C >> 5, -1, NULL );
+    if ( rec->unk_64 <= 0 ) {
+        rec->unk_60 = 0;
+        D_800D2F1E--;
+    }
+}
+
+/*
+================
+func_80042400
+
+Init handler (D_800C7EA4): keeps the start place in unk_70, unk_74 and aims from there at the
+party leader (unk_6C the direction, unk_68 the distance, both in 1/32 units), starting at
+distance 0; starts its animation id at entry arg2 with flags 0x200 and sets D_800D2F24
+================
+*/
+void func_80042400( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+{
+    s32 dx;
+    s32 dz;
+
+    rec->unk_70 = rec->unk_30.unk_4;
+    rec->unk_74 = rec->unk_30.unk_8;
+    dx = ( rec->unk_70 - D_80133DD8.unk_408->unk_0.unk_4 ) << 5;
+    dz = ( rec->unk_74 - D_80133DD8.unk_408->unk_0.unk_8 ) << 5;
+    rec->unk_6C = ratan2( dx, dz );
+    rec->unk_64 = 0;
+    rec->unk_68 = SquareRoot0( dx * dx + dz * dz );
+    rec->unk_78 = 0;
+    rec->unk_30.unk_4 = rec->unk_70 + rsin( rec->unk_6C ) * rec->unk_64 / 4096;
+    rec->unk_30.unk_8 = rec->unk_74 + rcos( rec->unk_6C ) * rec->unk_64 / 4096;
+    func_8002B6B4( &rec->unk_0, id, arg2, 0, 0x200, 0 );
+    rec->unk_7C = 0;
+    D_800D2F24 = 1;
+}
+
+/*
+================
+func_80042550
+
+Update handler (D_800C7EA4) for func_80042400's records: while D_800D2CE0 is set, spirals out
+from the start (the distance grows by unk_68 / 64 a frame, the direction turns 0x20); draws it
+on the map's layer and frees it after 60 frames, clearing D_800D2F24
+================
+*/
+void func_80042550( unk8012DEA8_t *rec )
+{
+    unk80120280_t *layer;
+    unkActorBody_t *body;
+
+    layer = D_80133DD8.unk_410->unk_24;
+    body = &rec->unk_30;
+    if ( D_800D2CE0 ) {
+        body->unk_4 = rec->unk_70 + rsin( rec->unk_6C ) * rec->unk_64 / 4096;
+        body->unk_8 = rec->unk_74 + rcos( rec->unk_6C ) * rec->unk_64 / 4096;
+        rec->unk_78 += rec->unk_68;
+        rec->unk_64 += rec->unk_78 >> 6;
+        rec->unk_6C += 0x20;
+        rec->unk_7C++;
+        rec->unk_78 &= 0x3F;
+    }
+    func_8004088C( &rec->unk_0, body, layer );
+    rec->unk_0.unk_1D = body->unk_26;
+    func_8002C0F8( &rec->unk_0, body->unk_C >> 5, -1, NULL );
+    if ( rec->unk_7C > 60 ) {
+        rec->unk_60 = 0;
+        D_800D2F24 = 0;
+    }
+}
 
 /*
 ================
