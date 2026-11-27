@@ -1,0 +1,53 @@
+# BIN\CDEF.BIN (file id 22) entry 0 of 13: a battle effect overlay, at 0x8017C000 (reports/overlays.md).
+# Load: func_80069604 (55710) state 7 reads entry D_800D2EA8 (0x7000 bytes at 0x7000 * n) to 0x8017C000.
+# The overlay (rodata, text, data) is 0x4570 bytes; the rest of the slot is stale bytes left in the
+# archive builder's buffer. Cut out of the archive by make blobs; links against WILDARMS.EXE.
+name: CDEF_00.BIN
+sha1: b2ff12b4bf371dec5e3937e023fdbf77b01fd037
+options:
+  basename: cdef00
+  target_path: build/blobs/CDEF_00.BIN
+  elf_path: build/cdef00.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/cdef00
+  src_path: src/cdef00
+  build_path: build/cdef00
+  asset_path: assets/cdef00
+  ld_script_path: build/cdef00.ld
+  ld_dependencies: True
+  find_file_boundaries: True
+  gp_value: 0x800D2540
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  include_asm_macro_style: maspsx_hack
+  migrate_rodata_to_functions: True
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+  symbol_addrs_path: [config/symbols.cdef00.txt, build/symbols.main_ext.txt]
+  undefined_funcs_auto_path: build/cdef00.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/cdef00.undefined_syms_auto.txt
+  subalign: 4
+  ld_align_section_vram_end: False
+  ld_bss_is_noload: True
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+segments:
+  - name: cdef00
+    type: code
+    start: 0x0
+    vram: 0x8017C000
+    align: 4
+    subsegments:
+      # Units from the rodata breaks (a string or const datum after a jump table, or a jump-table
+      # residue change, starts a unit; reports/units.md, section 1). Text cuts sit just before each
+      # unit's first rodata user (position low confidence; reports/overlays.md).
+      - [0x0, .rodata, 70]
+      - [0x70, c, 70]
+      - [0x44A8, data] # not attributed to the units yet
+      # Not the overlay: stale bytes of an earlier, larger image in the archive builder's buffer
+      # (code that starts in the middle of a function; reports/overlays.md).
+      - [0x4570, bin, stale]
+  - [0x7000]

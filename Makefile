@@ -27,7 +27,18 @@ MASPSX_FLAGS := --aspsx-version=2.60 --expand-div --use-comm-section -G8
 
 # Each module is one splat target: config/<m>.yaml, config/symbols.<m>.txt, src/<m>/, asm/<m>/, build/<m>.exe
 # (AGENTS.md section 1). boot = SCUS_946.08, opening = OPENING.EXE, main = WILDARMS.EXE.
-MODULES := main boot opening
+# The overlays (reports/overlays.md) are modules too, built to the retail file: ut0 = SYS\UT0.OVR,
+# cdef00-cdef12 = the entries of BIN\CDEF.BIN, cdgd00-cdgd20 = the overlays in the entries of BIN\CDGD.BIN.
+OVL_CDEF := $(shell seq -f 'cdef%02g' 0 12)
+OVL_CDGD := $(shell seq -f 'cdgd%02g' 0 20)
+MODULES := main boot opening ut0 $(OVL_CDEF) $(OVL_CDGD)
+
+# Overlays that live inside an archive are cut out of it into build/blobs/<ARCHIVE>_<nn>.BIN, which is the
+# module's target (extracted/ is read-only): archive:entry size:overlay bytes per entry:entries, all in
+# 2048-byte sectors. CDEF.BIN: 13 entries of 0x7000, each read whole to 0x8017C000 (func_80069604).
+# CDGD.BIN: 21 entries of 0x2D000 read to 0x801A3000, of which func_80084A88 copies the first 0x2000
+# (the overlay) to 0x8017C000; the rest stays at 0x801A5000 as data.
+BLOBS := CDEF:14:14:13 CDGD:90:4:21
 
 all: $(foreach m,$(MODULES),build/$(m).exe)
 
@@ -36,8 +47,23 @@ all: $(foreach m,$(MODULES),build/$(m).exe)
 # rounded up to 8 as in all three retail programs (OPENING.EXE's .sdata ends 4 bytes short of it): the
 # C objects' empty .bss sections are 16-aligned and would otherwise move it up (AGENTS.md). A module
 # without .sdata keeps splat's placement.
-split:
+# The overlays link against WILDARMS.EXE: their configs read main's symbols, restricted to main's own
+# range (below 0x80140000), so that the names main gives the overlays' addresses (the battle callbacks
+# at 0x8017C000) do not split an overlay's code, and without main's local symbols (a second memset and
+# memcpy inside library objects), which an overlay cannot link to: build/symbols.main_ext.txt.
+blobs:
+	mkdir -p build/blobs
+	set -e; for b in $(BLOBS); do \
+	  IFS=: read -r a stride n cnt <<< "$$b"; \
+	  for ((i = 0; i < cnt; i++)); do \
+	    dd if=extracted/$$a.BIN of=build/blobs/$$(printf '%s_%02d' $$a $$i).BIN bs=2048 \
+	       skip=$$((i * stride)) count=$$n status=none; \
+	  done; \
+	done
+
+split: blobs
 	rm -rf asm
+	awk '!/= 0x80(1[4-9A-F]|[2-9A-F])[0-9A-F]*;/ && !/visibility:local/' config/symbols.main.txt > build/symbols.main_ext.txt
 	set -e; for m in $(MODULES); do \
 	  splat split config/$$m.yaml; \
 	  if grep -q "^ *$${m}_SDATA_END = " build/$$m.ld; then \
@@ -116,4 +142,4 @@ progress: all build/tools/progress
 clean:
 	rm -rf build/*/ build/*.elf build/*.exe build/*.map
 
-.PHONY: all split check clean tools diff rules progress
+.PHONY: all blobs split check clean tools diff rules progress

@@ -1,0 +1,5 @@
+// cdgd14 (CDGD_14.BIN, at 0x8017C000): symbols of the overlay itself. Calls and data outside
+// it are WILDARMS.EXE's (config/symbols.main.txt, filtered by make split into build/symbols.main_ext.txt).
+
+// ===== Rodata: strings and const data stay at file scope (INCLUDE_RODATA before their first user),
+// jump tables migrate into their functions: the order GCC 2.7.2 emits (reports/units.md, section 1) =====

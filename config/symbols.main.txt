@@ -1258,3 +1258,25 @@ func_8017D3E8 = 0x8017D3E8; // type:func
 func_8017D408 = 0x8017D408; // type:func
 func_8017D468 = 0x8017D468; // type:func
 func_8017D4FC = 0x8017D4FC; // type:func
+
+// ===== UT0.OVR (loaded at 0x801B0000; module ut0, reports/overlays.md) =====
+// The entry points main calls: func_800A67B0, func_800A6DE8, func_800A6FB0 and func_800A7128 (8CCB8) one
+// of each group of four, func_800258F4 (13CAC) the pad reader. Placeholder names. (The battle callbacks
+// at 0x8017C000 above are functions of the CDEF effect overlays, modules cdef00-cdef12.)
+func_801B0AD4 = 0x801B0AD4; // type:func
+func_801B20A0 = 0x801B20A0; // type:func
+func_801B2204 = 0x801B2204; // type:func
+func_801B2B50 = 0x801B2B50; // type:func
+func_801B583C = 0x801B583C; // type:func
+func_801B5A48 = 0x801B5A48; // type:func
+func_801B6BCC = 0x801B6BCC; // type:func
+func_801B6EAC = 0x801B6EAC; // type:func
+func_801B6F28 = 0x801B6F28; // type:func
+func_801BB41C = 0x801BB41C; // type:func
+func_801BB6D8 = 0x801BB6D8; // type:func
+func_801BBA3C = 0x801BBA3C; // type:func
+func_801BCEAC = 0x801BCEAC; // type:func
+func_801BD438 = 0x801BD438; // type:func
+func_801BD84C = 0x801BD84C; // type:func
+func_801BDB18 = 0x801BDB18; // type:func
+func_801BDB78 = 0x801BDB78; // type:func

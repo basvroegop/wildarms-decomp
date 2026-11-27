@@ -1,0 +1,49 @@
+# BIN\CDEF.BIN (file id 22) entry 12 of 13: a battle effect overlay, at 0x8017C000 (reports/overlays.md).
+# Load: func_80069604 (55710) state 7 reads entry D_800D2EA8 (0x7000 bytes at 0x7000 * n) to 0x8017C000.
+# The overlay (rodata, text, data) is 0x1CF4 bytes; the rest of the slot is stale bytes left in the
+# archive builder's buffer. Cut out of the archive by make blobs; links against WILDARMS.EXE.
+name: CDEF_12.BIN
+sha1: 474dca78f3828ff05d47861e9ce7b25ed2d71e8e
+options:
+  basename: cdef12
+  target_path: build/blobs/CDEF_12.BIN
+  elf_path: build/cdef12.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/cdef12
+  src_path: src/cdef12
+  build_path: build/cdef12
+  asset_path: assets/cdef12
+  ld_script_path: build/cdef12.ld
+  ld_dependencies: True
+  find_file_boundaries: True
+  gp_value: 0x800D2540
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  include_asm_macro_style: maspsx_hack
+  migrate_rodata_to_functions: True
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+  symbol_addrs_path: [config/symbols.cdef12.txt, build/symbols.main_ext.txt]
+  undefined_funcs_auto_path: build/cdef12.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/cdef12.undefined_syms_auto.txt
+  subalign: 4
+  ld_align_section_vram_end: False
+  ld_bss_is_noload: True
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+segments:
+  - name: cdef12
+    type: code
+    start: 0x0
+    vram: 0x8017C000
+    align: 4
+    subsegments:
+      - [0x0, c, 0]
+      - [0x1CD0, data] # not attributed to the units yet
+      # Not the overlay: stale bytes of an earlier, larger image in the archive builder's buffer
+      # (code that starts in the middle of a function; reports/overlays.md).
+      - [0x1CF4, bin, stale]
+  - [0x7000]

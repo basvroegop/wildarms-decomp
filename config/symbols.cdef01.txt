@@ -1,0 +1,13 @@
+// cdef01 (CDEF_01.BIN, at 0x8017C000): symbols of the overlay itself. Calls and data outside
+// it are WILDARMS.EXE's (config/symbols.main.txt, filtered by make split into build/symbols.main_ext.txt).
+
+// ===== Rodata: strings and const data stay at file scope (INCLUDE_RODATA before their first user),
+// jump tables migrate into their functions: the order GCC 2.7.2 emits (reports/units.md, section 1) =====
+
+// ===== Functions WILDARMS.EXE calls or passes as callbacks at this address (placeholder names; the
+// same address is a function start in this overlay; reports/overlays.md) =====
+func_8017CC50 = 0x8017CC50; // type:func
+func_8017CE20 = 0x8017CE20; // type:func
+func_8017CEB0 = 0x8017CEB0; // type:func
+func_8017CFD0 = 0x8017CFD0; // type:func
+func_8017D1D8 = 0x8017D1D8; // type:func

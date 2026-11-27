@@ -1,0 +1,50 @@
+# BIN\CDGD.BIN (file id 21) entry 16 of 21, first 0x2000 bytes: a guardian overlay, at 0x8017C000
+# (reports/overlays.md). Load: func_80069604 state 6 reads entry D_800D2EB4 (0x2D000 bytes) to 0x801A3000;
+# func_80084A88 copies its first 0x2000 bytes to 0x8017C000. The rest of the entry stays at 0x801A5000 as
+# data and is not part of this module. Cut out of the archive by make blobs; links against WILDARMS.EXE.
+name: CDGD_16.BIN
+sha1: 8660db1f1f7096b9792c8d3707a53349b18afc8a
+options:
+  basename: cdgd16
+  target_path: build/blobs/CDGD_16.BIN
+  elf_path: build/cdgd16.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/cdgd16
+  src_path: src/cdgd16
+  build_path: build/cdgd16
+  asset_path: assets/cdgd16
+  ld_script_path: build/cdgd16.ld
+  ld_dependencies: True
+  find_file_boundaries: True
+  gp_value: 0x800D2540
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  include_asm_macro_style: maspsx_hack
+  migrate_rodata_to_functions: True
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+  symbol_addrs_path: [config/symbols.cdgd16.txt, build/symbols.main_ext.txt]
+  undefined_funcs_auto_path: build/cdgd16.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/cdgd16.undefined_syms_auto.txt
+  subalign: 4
+  ld_align_section_vram_end: False
+  ld_bss_is_noload: True
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+segments:
+  - name: cdgd16
+    type: code
+    start: 0x0
+    vram: 0x8017C000
+    align: 4
+    subsegments:
+      # 1 unit(s), from the rodata breaks (a string or const datum after a jump table, or a
+      # jump-table residue change, starts a unit; reports/units.md, section 1). Text cuts sit just
+      # before each unit's first rodata user (position low confidence; reports/overlays.md).
+      - [0x0, .rodata, 1C]
+      - [0x1C, c, 1C]
+      - [0x1420, data] # not attributed to the units yet
+  - [0x2000]

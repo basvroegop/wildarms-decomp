@@ -1,0 +1,2 @@
+# ORIGINAL-ASM functions (PsyQ library objects) of this overlay. None: the signature set finds no
+# library object in it (its library calls go to WILDARMS.EXE).

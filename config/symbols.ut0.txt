@@ -1,0 +1,39 @@
+// UT0.OVR (0x801B0000): symbols of the overlay itself. Calls and data outside it are WILDARMS.EXE's
+// (config/symbols.main.txt, filtered to main's own range by make split into build/symbols.main_ext.txt).
+
+// ===== Entry points main calls (placeholder names) =====
+// func_800A67B0 / func_800A6DE8 / func_800A6FB0 / func_800A7128 (8CCB8) each call one function of
+// four groups; func_800258F4 (13CAC) calls the pad reader in the utility modes.
+func_801B0AD4 = 0x801B0AD4; // type:func
+func_801B20A0 = 0x801B20A0; // type:func
+func_801B2204 = 0x801B2204; // type:func
+func_801B2B50 = 0x801B2B50; // type:func
+func_801B583C = 0x801B583C; // type:func
+func_801B5A48 = 0x801B5A48; // type:func
+func_801B6BCC = 0x801B6BCC; // type:func
+func_801B6EAC = 0x801B6EAC; // type:func
+func_801B6F28 = 0x801B6F28; // type:func
+func_801BB41C = 0x801BB41C; // type:func
+func_801BB6D8 = 0x801BB6D8; // type:func
+func_801BBA3C = 0x801BBA3C; // type:func
+func_801BCEAC = 0x801BCEAC; // type:func
+func_801BD438 = 0x801BD438; // type:func
+func_801BD84C = 0x801BD84C; // type:func
+func_801BDB18 = 0x801BDB18; // type:func
+func_801BDB78 = 0x801BDB78; // type:func
+
+// ===== Rodata: strings and const data stay at file scope (INCLUDE_RODATA before their first user),
+// jump tables migrate into their functions: the order GCC 2.7.2 emits (reports/units.md, section 1) =====
+D_801B0000 = 0x801B0000; // force_not_migration:True
+D_801B0338 = 0x801B0338; // force_not_migration:True
+D_801B033C = 0x801B033C; // force_not_migration:True
+D_801B0354 = 0x801B0354; // force_not_migration:True
+D_801B035C = 0x801B035C; // force_not_migration:True
+D_801B0368 = 0x801B0368; // force_not_migration:True
+D_801B0620 = 0x801B0620; // force_not_migration:True
+D_801B0624 = 0x801B0624; // force_not_migration:True
+D_801B0628 = 0x801B0628; // force_not_migration:True
+D_801B0630 = 0x801B0630; // force_not_migration:True
+// "SC": func_801B8794 reads both bytes (D_801B07C8 and +1)
+D_801B07C8 = 0x801B07C8; // size:0x3 force_not_migration:True
+D_801B0964 = 0x801B0964; // force_not_migration:True

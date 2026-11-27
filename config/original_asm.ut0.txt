@@ -1,0 +1,2 @@
+# UT0.OVR: ORIGINAL-ASM functions (PsyQ library objects). None: the signature set finds no
+# library object in the overlay (its library calls go to WILDARMS.EXE).
