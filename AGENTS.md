@@ -457,6 +457,15 @@ Alle verzoeken tot en met de structuurlane van 2026-11-26 zijn verwerkt. Nog ope
   - **`10770.h`:** `D_800D2554` (de tekstafstand) is een struct-member, waarschijnlijk samen met `D_800D2558`. Dat
     blijkt uit de in-struct-aliasregel van GCC 2.7 in `func_800711E0`, en met die wijziging is die functie exact.
     Dit maakt ook open punt 9 af.
+- **Unitgrenzen in main, nu met sterk bewijs (2026-11-27).** De modules boot en opening bevatten deze blokken als
+  hele bestanden, steeds met dezelfde begin- en eindfunctie:
+  - **515FC** splitst op `func_80062804`. Wat eerst een zwakke grens was, is nu bevestigd.
+  - **11D28** splitst op `func_80022FC8`.
+  - **53710** is drie bestanden, met grenzen op `func_80064958` en `func_800652D4`. Boot en opening linken het
+    tweede deel vóór het eerste.
+  - **13CAC** splitst op `func_8002EF2C`; `func_8002FAA8` valt buiten dat bestand.
+  - **10770** eindigt met hetzelfde blok van vier functies en dezelfde `.data`-tabel als de eigen code van boot en
+    opening. Waarschijnlijk is het één bronbestand, gebouwd in drie versies.
 - **Zwakke unitgrenzen, niet verlegd:** binnen 515FC op 0x80062804, en `6491C | 6824C`.
 
 ### Rule-wijzigingen ten opzichte van de catalogus
@@ -571,7 +580,16 @@ Open:
    - **`D_800C8928`** hoort bij `472B0` (13e record van `D_800C8868`). Het staat als asm in subsegment
      `472B0_tail`.
    - **Rodata zonder eigenaar:** de gedeelde blokken (§2).
-4. **`SCUS_946.08`, `OPENING.EXE` en de overlays:** eigen configs en een eigen byte gate. De laadadressen van de
+4. ~~`SCUS_946.08` en `OPENING.EXE`~~: klaar (2026-11-27). Ze zijn de modules `boot` en `opening`, met elk een eigen
+   config, symbolen, `config/original_asm.<m>.txt`, `src/<m>/` en een eigen byte gate.
+   - **Libs:** dezelfde PsyQ 3.7-build als main (alle drie hebben dezelfde headerwoorden met versiebyte 0x37), plus
+     LIBSN `SNMAIN` (de crt0 van boot), LIBETC `PAD`, LIBAPI `A22`, de streaming-objecten van libcd, LIBPRESS en
+     `CMB_00`.
+   - **Gedeelde code:** het grootste deel van hun spelcode is functie voor functie code uit main, met dezelfde
+     instructies; alleen de relocaties verschillen. 68 van die functies zijn in main al C en kunnen direct
+     overgezet worden. Zie het modulerapport in de commit.
+   - **Nog open: de overlays** (`SYS/*.BIN`, `UT0.OVR`, `BIN/*`). Oude tekst:
+   **`SCUS_946.08`, `OPENING.EXE` en de overlays:** eigen configs en een eigen byte gate. De laadadressen van de
    overlays vind je via de `CdSearchFile`/`CdRead`-calls of de recomp-runtime.
 5. ~~R6-uitzondering `RECT`~~: klaar. `RECT` komt nu uit `<libgpu.h>`.
 6. ~~Overlappende globals in `D_80133DD8`~~: klaar (header-lane).
