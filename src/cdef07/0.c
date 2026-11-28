@@ -182,7 +182,37 @@ s32 func_8017C5C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 kind, s32 a
     return 0;
 }
 
-INCLUDE_ASM("asm/cdef07/nonmatchings/0", func_8017C704);
+/*
+================
+func_8017C704
+
+Starts effect 0x195 count times on unit, four frames apart: 16 entries of the given kind at its
+place plus its offset; the records' D_8012D3F0 word unk_C is arg4
+================
+*/
+s32 func_8017C704( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 kind, s32 count, s32 arg4 )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    UnkEffect_800877E8 *effect;
+    s32 i;
+    s32 id;
+
+    for ( i = 0; i < 16; i++ ) {
+        entries[i].unk_0 = 4;
+        entries[i].unk_1 = kind;
+        entries[i].unk_4.unk_C = func_80071A8C( unit )->unk_2C;
+        func_8006CEF4( &entries[i].unk_4.unk_C, func_80071A94( unit ) );
+    }
+    for ( i = 0; i < count; i++ ) {
+        id = func_800A1C6C( ctx, 0x195, 16, entries );
+        if ( id >= 0 ) {
+            effect = &D_800D2CDC[id];
+            effect->unk_6 = i * 4;
+            D_8012D3F0[id].unk_C = arg4;
+        }
+    }
+    return 0;
+}
 
 /*
 ================
@@ -259,7 +289,36 @@ s32 func_8017C9A8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdef07/nonmatchings/0", func_8017CAF0);
+/*
+================
+func_8017CAF0
+
+Starts effect 0x197 on target: 16 entries of kind 0x3B at its place plus its offset, on the
+ground; the record keeps target and its func_80071B0C value
+================
+*/
+void func_8017CAF0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    UnkEffect_800877E8 *effect;
+    s32 i;
+    s32 id;
+
+    for ( i = 0; i < 16; i++ ) {
+        entries[i].unk_0 = 4;
+        entries[i].unk_1 = 0x3B;
+        entries[i].unk_4.unk_C = func_80071A8C( target )->unk_2C;
+        func_8006CEF4( &entries[i].unk_4.unk_C, func_80071A94( target ) );
+        entries[i].unk_4.unk_C.vy = 0;
+    }
+    id = func_800A1C6C( ctx, 0x197, 16, entries );
+    if ( id >= 0 ) {
+        effect = &D_800D2CDC[id];
+        effect->unk_6 = 0;
+        D_8012D3F0[id].unk_0 = target;
+        D_8012D3F0[id].unk_C = func_80071B0C( func_80071B00( target ) ) / 256;
+    }
+}
 
 /*
 ================

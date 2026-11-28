@@ -472,7 +472,42 @@ s32 func_8017E8B8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
 
 INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017E9D0);
 
-INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017EDCC);
+/*
+================
+func_8017EDCC
+
+Entry step: at steps 2 and 3 moves the entry and lifts it along a sine of its frames left by
+the target's height; at step 4 by the unit's height, on a sine of twice the rate; at step 5 by
+the unit's height. Each entry's model darkens by 32 per entry from 0xF0
+================
+*/
+void func_8017EDCC( UnkEffect_800877E8 *rec, s32 i, UnkEffectEntry_80087A74 *entry,
+                    UnkModel_800789BC *model )
+{
+    UnkMove_8006C250 *move = &entry->unk_4;
+    s32 n = rec - D_800D2CDC;
+    UnkUnit_80071C48 *target = D_8012D3F0[n].unk_4;
+    s32 rise = func_80071AF4( D_8012D3F0[n].unk_0 );
+    s32 fall = func_80071AF4( target );
+
+    switch ( rec->unk_0 - 1 ) {
+    case 1:
+    case 2:
+        func_8017C910( move );
+        move->unk_2C.vy -= rsin( move->unk_4 << 7 ) * fall / 4096;
+        break;
+    case 3:
+        func_8017C910( move );
+        move->unk_2C.vy -= rsin( ( move->unk_4 << 8 ) % 0x800 ) * rise / 4096;
+        break;
+    case 4:
+        func_8017C910( move );
+        move->unk_2C.vy -= rsin( move->unk_4 << 7 ) * rise / 4096;
+        break;
+    }
+    model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = -0x10 - i * 32;
+    model->unk_1 |= 0x8;
+}
 
 INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017EF64);
 

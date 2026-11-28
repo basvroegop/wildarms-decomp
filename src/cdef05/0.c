@@ -200,9 +200,73 @@ s32 func_8017C5AC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdef05/nonmatchings/0", func_8017C714);
+/*
+================
+func_8017C714
 
-INCLUDE_ASM("asm/cdef05/nonmatchings/0", func_8017C85C);
+Starts effect 0x324 from unit to target: one entry of kind 0x7E from unit's place (plus its
+offset, raised by 0x32) to target's place plus its offset; the record keeps both units and
+0x80 in its word unk_C. R36: an implicit-int definition that falls off its end, as retail
+does: it keeps $v0 live at the exit (the early-out branch leaves its delay slot empty), so it
+is written s32 with no return value
+================
+*/
+s32 func_8017C714( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entry;
+    UnkEffect_800877E8 *effect;
+    s32 id;
+
+    entry.unk_0 = 4;
+    entry.unk_1 = 0x7E;
+    entry.unk_4.unk_C = func_80071A8C( unit )->unk_2C;
+    func_8006CEF4( &entry.unk_4.unk_C, func_80071A94( unit ) );
+    entry.unk_4.unk_C.vy -= 0x3200;
+    entry.unk_4.unk_1C = func_80071A8C( target )->unk_2C;
+    func_8006CEF4( &entry.unk_4.unk_1C, func_80071A94( target ) );
+    id = func_800A1C6C( ctx, 0x324, 1, &entry );
+    if ( id >= 0 ) {
+        effect = &D_800D2CDC[id];
+        effect->unk_6 = 0;
+        D_8012D3F0[id].unk_0 = unit;
+        D_8012D3F0[id].unk_4 = target;
+        D_8012D3F0[id].unk_C = 0x80;
+    }
+}
+
+/*
+================
+func_8017C85C
+
+Starts effect 0x324 from unit to target: one entry of kind 0x6A from unit's place (plus its
+offset, less its func_80071AE8 depth, raised by 0x32) to target's place plus its offset; the
+record keeps both units and 0x50 in its word unk_C. R36: an implicit-int definition that falls
+off its end, as retail does (the early-out branch leaves its delay slot empty)
+================
+*/
+s32 func_8017C85C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entry;
+    UnkEffect_800877E8 *effect;
+    s32 id;
+
+    entry.unk_0 = 4;
+    entry.unk_1 = 0x6A;
+    entry.unk_4.unk_C = func_80071A8C( unit )->unk_2C;
+    func_8006CEF4( &entry.unk_4.unk_C, func_80071A94( unit ) );
+    entry.unk_4.unk_C.vz -= func_80071AE8( unit );
+    entry.unk_4.unk_C.vy -= 0x3200;
+    entry.unk_4.unk_1C = func_80071A8C( target )->unk_2C;
+    func_8006CEF4( &entry.unk_4.unk_1C, func_80071A94( target ) );
+    id = func_800A1C6C( ctx, 0x324, 1, &entry );
+    if ( id >= 0 ) {
+        effect = &D_800D2CDC[id];
+        effect->unk_6 = 0;
+        D_8012D3F0[id].unk_0 = unit;
+        D_8012D3F0[id].unk_4 = target;
+        D_8012D3F0[id].unk_C = 0x50;
+    }
+}
 
 /*
 ================

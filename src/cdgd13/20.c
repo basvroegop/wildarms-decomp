@@ -276,6 +276,38 @@ void func_8017D34C( UnkCtx_80071C48 *ctx, VECTOR *pos, s32 delay )
 
 INCLUDE_ASM("asm/cdgd13/nonmatchings/20", func_8017D444);
 
-INCLUDE_ASM("asm/cdgd13/nonmatchings/20", func_8017D880);
+/*
+================
+func_8017D880
+
+Starts effect 0x623 four times on target, four frames apart: 16 entries of kind 0x53 at pos,
+raised by 0x96 and moved 0x8C forward; the records' D_8012D3F0 word unk_C is 4
+================
+*/
+s32 func_8017D880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, VECTOR *pos )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    UnkEffect_800877E8 *effect;
+    s32 i;
+    s32 id;
+
+    for ( i = 0; i < 16; i++ ) {
+        entries[i].unk_0 = 4;
+        entries[i].unk_1 = 0x53;
+        entries[i].unk_4.unk_C.vx = pos->vx << 8;
+        entries[i].unk_4.unk_C.vy = ( pos->vy - 0x96 ) << 8;
+        entries[i].unk_4.unk_C.vz = ( pos->vz + 0x8C ) << 8;
+    }
+    for ( i = 0; i < 4; i++ ) {
+        id = func_800A1C6C( ctx, 0x623, 16, entries );
+        if ( id >= 0 ) {
+            effect = &D_800D2CDC[id];
+            effect->unk_6 = i * 4;
+            D_8012D3F0[id].unk_C = 4;
+            D_8012D3F0[id].unk_4 = target;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/cdgd13/nonmatchings/20", func_8017D9A0);

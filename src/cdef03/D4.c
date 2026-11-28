@@ -5,6 +5,7 @@
 #include "cdef03/D4.h"
 
 #include <abs.h>
+#include <rand.h>
 
 INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_8017C0D4);
 
@@ -480,7 +481,32 @@ void func_8017D924( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
     func_800A1C3C( ctx, target, unit );
 }
 
-INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_8017DA54);
+/*
+================
+func_8017DA54
+
+Starts effect 0x518 from unit on target: one entry of kind 0x5F at target's place plus its
+offset, for 16 frames; the record keeps both units and target's func_80071B0C value
+================
+*/
+s32 func_8017DA54( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entry;
+    s32 id;
+
+    entry.unk_0 = 2;
+    entry.unk_1 = 0x5F;
+    entry.unk_4.unk_C = func_80071A8C( target )->unk_2C;
+    entry.unk_4.unk_4 = 0x10;
+    func_8006CEF4( &entry.unk_4.unk_C, func_80071A94( target ) );
+    id = func_800A1C6C( ctx, 0x518, 1, &entry );
+    if ( id >= 0 ) {
+        D_8012D3F0[id].unk_C = func_80071B0C( func_80071B00( target ) ) / 256;
+        D_8012D3F0[id].unk_0 = unit;
+        D_8012D3F0[id].unk_4 = target;
+    }
+    return 0;
+}
 
 /*
 ================
@@ -640,9 +666,42 @@ void func_8017E034( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
 
 INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_8017E128);
 
-INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_8017E264);
+/*
+================
+func_8017E264
 
-INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_8017E390);
+Spawns two effect 0x516 pairs, twice, at unit's place plus its offset, of the kinds
+D_801823DC and D_801823E4 give for D_800D28D8, with colour scale (func_8017C6A8). arg2 is not
+read
+================
+*/
+void func_8017E264( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 scale )
+{
+    VECTOR pos[2];
+    s32 i;
+
+    pos[0] = func_80071A8C( unit )->unk_2C;
+    func_8006CEF4( &pos[0], func_80071A94( unit ) );
+    func_8017C6A8( scale, scale, 0, 0, 0, 0 );
+    for ( i = 0; i < 2; i++ ) {
+        func_8017CC44( ctx, pos, D_801823DC[D_800D28D8], 0x10, arg3, 0x7212, 0x08000000 );
+        func_8017CC44( ctx, pos, D_801823E4[D_800D28D8], 0x10, arg3, 0x7212, 0x08000000 );
+    }
+}
+
+/*
+================
+func_8017E390
+
+Command callback: func_8017E264 on unit, 16 frames at colour scale 0x1000
+================
+*/
+s32 func_8017E390( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target,
+                   s32 arg3 )
+{
+    func_8017E264( ctx, unit, arg3, 0x10, 0x1000 );
+    return 0;
+}
 
 /*
 ================
@@ -680,6 +739,101 @@ INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_8017E4CC);
 INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_8017EB3C);
 
 INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_8017EDD8);
+#ifdef NON_MATCHING
+/*
+================
+func_8017EDD8
+
+Effect handler for objs. Step 1: waits out the record's delay unk_6, then shows each obj entry
+and adds what func_8017EB3C returns for it; the record ends when that is 0. Then: each obj
+counts down its frames; once inside its move it is shown again on the first frame, pushed by
+the record's D_8012D3F0 word unk_C (when the flags word has bit 0x1000), moved (func_8017CA70)
+and placed, and dropped when its frames or its animation run out. While entries are left the
+counter D_801823EC runs, and every 12th count plays sound 0x1B if an obj shows animation 0x50,
+0x51, 0x6C, 0x59 or 0x90; else the record ends and takes one from D_800D3034. R36: an
+implicit-int definition that falls off its end, as retail does (the branch past the sound test
+leaves its delay slot empty), so it is written s32 with no return value
+NON_MATCHING: register wall. Same instructions and CFG; retail keeps rec in $s1 and i in $s2,
+this build swaps them. Tried: declaration order, a second loop counter
+================
+*/
+s32 func_8017EDD8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     live;
+    s32                     sound;
+    s32                     n;
+
+    sound = 0;
+    if ( rec->unk_0 == 1 ) {
+        if ( rec->unk_6 != 0 ) {
+            rec->unk_6--;
+            return;
+        }
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                func_800A17F0( entry, obj, entry->unk_1, 0 );
+                live += func_8017EB3C( ctx, rec, entry, i );
+            }
+        }
+        if ( live ) {
+            return;
+        }
+    } else {
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                if ( move->unk_4 != 0 ) {
+                    move->unk_4--;
+                }
+                if ( move->unk_4 < move->unk_0 ) {
+                    if ( move->unk_4 == move->unk_0 - 1 ) {
+                        func_800A17F0( entry, obj, entry->unk_1, 1 );
+                    }
+                    n = rec - D_800D2CDC;
+                    if ( D_8012D3F0[n].unk_8 & 0x1000 ) {
+                        obj->unk_70 += D_8012D3F0[n].unk_C;
+                        obj->unk_74 += D_8012D3F0[n].unk_C;
+                    }
+                    func_8017CA70( move );
+                    func_8006CF9C( move, &obj->unk_4 );
+                    if ( obj->unk_0 ) {
+                        if ( obj->unk_68 == 0x50 || obj->unk_68 == 0x51 || obj->unk_68 == 0x6C ||
+                             obj->unk_68 == 0x59 || obj->unk_68 == 0x90 ) {
+                            sound++;
+                        }
+                        if ( move->unk_4 <= 0 || !obj->unk_66 ) {
+                            entry->unk_0 &= ~0x1;
+                            obj->unk_0 = 0;
+                        } else {
+                            live++;
+                        }
+                    }
+                } else {
+                    live++;
+                }
+            }
+        }
+        if ( live ) {
+            D_801823EC++;
+            if ( sound && D_801823EC % 12 == 0 ) {
+                func_800641E0( 0x1B );
+            }
+            return;
+        }
+    }
+    rec->unk_0 = 0;
+    D_800D3034--;
+}
+#endif
 
 INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_8017F158);
 
@@ -780,7 +934,49 @@ void func_8017FF10( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 arg2,
     }
 }
 
-INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_8017FFE8);
+/*
+================
+func_8017FFE8
+
+Entry step: at step 1 places the entry at its target's place plus its offset as a 12-frame
+move that starts 3 frames per entry later, white, with model D_80182420[k] (k the record's
+D_8012D3F0 word unk_C), and the last entry sets bit 0x80 of the record's flags and moves the
+record on; at step 2 drops the entry. Returns 1 while the entry lives (nothing for other
+steps)
+================
+*/
+s32 func_8017FFE8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
+                   UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model )
+{
+    s32 n = rec - D_800D2CDC;
+    UnkUnit_80071C48 *target = D_8012D3F0[n].unk_4;
+    s32 *flags = &D_8012D3F0[n].unk_8;
+    s32 k = D_8012D3F0[n].unk_C;
+    s32 live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        live = 1;
+        entry->unk_4.unk_0 = 0xC;
+        entry->unk_4.unk_4 = i * 3 + 0xC;
+        entry->unk_4.unk_2C = func_80071A8C( target )->unk_2C;
+        func_8006CEF4( &entry->unk_4.unk_2C, func_80071A94( target ) );
+        model->unk_2 = D_80182420[k];
+        model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0x80;
+        model->unk_1 |= 0x2C;
+        if ( i == rec->unk_4 - 1 ) {
+            *flags |= 0x80;
+            rec->unk_0++;
+        }
+        break;
+    case 2:
+        live = 0;
+        entry->unk_0 &= ~0x1;
+        model->unk_0 = 0;
+        break;
+    }
+    return live;
+}
 
 /*
 ================
@@ -923,7 +1119,30 @@ s32 func_80180708( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
     return live;
 }
 
-INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_8018088C);
+/*
+================
+func_8018088C
+
+At step 2, sound 0x25 when the move has 1 or 4 frames left; entry 0 turns its model to a
+random yaw and keeps it in the record's D_8012D3F0 word unk_C, the others turn 0x400 past it
+================
+*/
+void func_8018088C( UnkEffect_800877E8 *rec, s32 i, UnkEffectEntry_80087A74 *entry,
+                    UnkModel_800789BC *model )
+{
+    s32 *yaw = &D_8012D3F0[rec - D_800D2CDC].unk_C;
+
+    if ( rec->unk_0 - 1 == 1 ) {
+        if ( entry->unk_4.unk_4 == 1 || entry->unk_4.unk_4 == 4 ) {
+            func_800641E0( 0x25 );
+        }
+        if ( i == 0 ) {
+            model->unk_4.unk_4.vy = *yaw = rand() % 0x1000;
+        } else {
+            model->unk_4.unk_4.vy = *yaw + 0x400;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_80180974);
 

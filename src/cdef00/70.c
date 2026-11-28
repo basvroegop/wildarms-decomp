@@ -409,7 +409,32 @@ void func_8017E9D8( UnkEffect_800877E8 *rec, s32 arg1, UnkEffectEntry_80087A74 *
 
 INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017EA28);
 
-INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017EB90);
+/*
+================
+func_8017EB90
+
+Entry step: at step 2 moves the entry, places its model, sways it along the sine of its frames
+left (by the record's D_8012D3F0 word unk_C, scaled from D_80180508 and D_80180520), turns it
+0x100 and on even frames shows func_800A1BB0's kind 0, 0x7F at its place
+================
+*/
+void func_8017EB90( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
+                    UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model )
+{
+    UnkMove_8006C250 *move = &entry->unk_4;
+    s32 n = D_8012D3F0[rec - D_800D2CDC].unk_C;
+
+    if ( rec->unk_0 - 1 == 1 ) {
+        func_8017C6DC( move );
+        func_8017D4B0( entry, model, 0, 0, 0 );
+        move->unk_2C.vx += rsin( move->unk_4 << 7 ) * D_80180508[n] / 4096 << 8;
+        move->unk_2C.vy -= rsin( move->unk_4 << 7 ) * D_80180520[n] / 4096 << 8;
+        model->unk_4.unk_4.vz += 0x100;
+        if ( !( move->unk_4 & 1 ) ) {
+            func_800A1BB0( ctx, 0, 0x7F, move->unk_2C, 0x7D00 );
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017ED20);
 

@@ -97,7 +97,41 @@ INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017C99C);
 
 INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017CA5C);
 
-INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017CC50);
+/*
+================
+func_8017CC50
+
+Follow-up of a kind-4 command: at the place func_8006FC2C gives for unit's command target, on
+the ground, effect 0x384 (func_8017C8C8, from that place to itself), then light vectors
+D_80180C94 (0x1000, 0x1000, 0x1000) and effect 0x57B from unit to target
+================
+*/
+void func_8017CC50( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    VECTOR pos[2];
+
+    func_8006FC2C( ctx, unit, unit->unk_128->unk_4, unit->unk_128->unk_6, &pos[0] );
+    pos[0].vy = 0;
+    pos[1] = pos[0];
+    func_8017C8C8( ctx, pos, 0x1000002, 0, 8 );
+    func_8017C62C( 0x1000, 0x1000, 0x1000, 0, 0, 0 );
+    D_80180CE8.unk_0 = 0xD000041;
+    D_80180CE8.unk_18 = 0x57B;
+    D_80180CE8.unk_6 = 2;
+    D_80180CE8.unk_7 = 0x51;
+    D_80180CE8.unk_4 = 1;
+    D_80180CE8.unk_5 = 1;
+    D_80180CE8.unk_9 = 0x10;
+    D_80180CE8.unk_8 = 0x10;
+    D_80180CE8.unk_C = 0x50;
+    D_80180CE8.unk_10 = 2;
+    D_80180CE8.unk_B = 0;
+    D_80180CE8.unk_14 = 0;
+    D_80180CE8.unk_16 = 0;
+    D_80180CE8.unk_1C = &pos[0];
+    D_80180CE8.unk_20 = &pos[1];
+    func_8017C08C( ctx, unit, target );
+}
 
 /*
 ================

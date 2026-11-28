@@ -20,6 +20,8 @@ extern s32                  D_801804F8;
 extern s32                  D_801804FC;
 extern s32                  D_80180500;
 extern s32                  D_80180504;
+extern s32                  D_80180508[6];  // the sways of func_8017EB90, by the record word
+extern s32                  D_80180520[6];
 extern UnkSpawn_8017C070    D_80180548;     // the spawn record
 
 s32  func_8017C070( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );

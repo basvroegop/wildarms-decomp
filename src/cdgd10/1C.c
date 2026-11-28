@@ -105,7 +105,45 @@ void func_8017C604( UnkCtx_80071C48 *ctx )
     ctx->unk_710A = 4;
 }
 
-INCLUDE_ASM("asm/cdgd10/nonmatchings/1C", func_8017C66C);
+/*
+================
+func_8017C66C
+
+Starts effect 0x5FC on target: 8 entries of kind 0x4F at pos (moved 0x14 right, raised by
+0x104, 0xA0 back), each with a random spread and a start 4 frames after the one before
+================
+*/
+s32 func_8017C66C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target,
+                   VECTOR *pos )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    UnkEffectEntry_80087A74 *entry;
+    s32 i;
+    s32 delay;
+    s32 dx;
+    s32 dz;
+    s32 id;
+
+    for ( i = 0, delay = 0; i < 8; i++, delay += 4 ) {
+        entry = &entries[i];
+        entry->unk_0 = 2;
+        entry->unk_1 = 0x4F;
+        entry->unk_4.unk_C.vx = pos->vx + 0x1400;
+        entry->unk_4.unk_C.vy = pos->vy - 0x10400;
+        entry->unk_4.unk_C.vz = pos->vz - 0xA000;
+        dx = ( ( rand() & 0x3FF ) - 0x1FF ) << 8;
+        dz = ( rand() & 0x1FF ) << 8;
+        entry->unk_4.unk_8 = delay;
+        entry->unk_4.unk_1C.vx = dx;
+        entry->unk_4.unk_1C.vy = 0;
+        entry->unk_4.unk_1C.vz = dz;
+    }
+    id = func_800A1C6C( ctx, 0x5FC, 8, entries );
+    if ( id >= 0 ) {
+        D_8012D3F0[id].unk_4 = target;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/cdgd10/nonmatchings/1C", func_8017C79C);
 

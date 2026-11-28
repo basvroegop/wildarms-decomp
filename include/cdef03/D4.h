@@ -12,6 +12,10 @@
 extern MATRIX               D_8018234C;     // the colour matrix (func_8017C630)
 extern SVECTOR              D_80182374;     // func_8017C6A8
 extern SVECTOR              D_8018237C;
+extern u8                   D_801823DC[8];  // kinds by D_800D28D8 (func_8017E264)
+extern u8                   D_801823E4[8];
+extern s32                  D_801823EC;     // a frame counter (func_8017EDD8)
+extern s32                  D_80182420[8];  // model ids, by the record word (func_8017FFE8)
 extern UnkSpawn_8017C070    D_80182458;     // the spawn record
 
 void func_8017C630( s32 r, s32 g, s32 b );
@@ -30,9 +34,11 @@ void func_8017CB70( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 
 void func_8017CC44( UnkCtx_80071C48 *ctx, VECTOR *pos, s32 kind, s32 arg3, s32 arg4, s32 arg5,
                     s32 flags );
 void func_8017D924( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017DA54( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+s32  func_8017DA54( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 void func_8017DC6C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 void func_8017DD94( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+s32  func_8017EB3C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, UnkEffectEntry_80087A74 *entry,
+                   s32 i );
 void func_8017DB58( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 
 #endif /* CDEF03_D4_H */

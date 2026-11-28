@@ -179,7 +179,31 @@ s32 func_8017CC60( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017CDA4);
+/*
+================
+func_8017CDA4
+
+Starts effect 0x1F8 on target: one entry of kind 0x5F at its place plus its offset, for 16
+frames; the record keeps target and its func_80071B0C value
+================
+*/
+s32 func_8017CDA4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entry;
+    s32 id;
+
+    entry.unk_0 = 2;
+    entry.unk_1 = 0x5F;
+    entry.unk_4.unk_C = func_80071A8C( target )->unk_2C;
+    entry.unk_4.unk_4 = 0x10;
+    func_8006CEF4( &entry.unk_4.unk_C, func_80071A94( target ) );
+    id = func_800A1C6C( ctx, 0x1F8, 1, &entry );
+    if ( id >= 0 ) {
+        D_8012D3F0[id].unk_C = func_80071B0C( func_80071B00( target ) ) / 256;
+        D_8012D3F0[id].unk_0 = target;
+    }
+    return 0;
+}
 
 /*
 ================
@@ -244,7 +268,31 @@ s32 func_8017CF98( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017D090);
+/*
+================
+func_8017D090
+
+Starts effect 0x1FB from unit to target: one entry of kind 0x5C from the one's place to the
+other's (each plus its offset); the record keeps target
+================
+*/
+s32 func_8017D090( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entry;
+    s32 id;
+
+    entry.unk_0 = 2;
+    entry.unk_1 = 0x5C;
+    entry.unk_4.unk_C = func_80071A8C( unit )->unk_2C;
+    entry.unk_4.unk_1C = func_80071A8C( target )->unk_2C;
+    func_8006CEF4( &entry.unk_4.unk_C, func_80071A94( unit ) );
+    func_8006CEF4( &entry.unk_4.unk_1C, func_80071A94( target ) );
+    id = func_800A1C6C( ctx, 0x1FB, 1, &entry );
+    if ( id >= 0 ) {
+        D_8012D3F0[id].unk_4 = target;
+    }
+    return 0;
+}
 
 /*
 ================
@@ -272,3 +320,83 @@ INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017E45C);
 INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017E82C);
 
 INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017EDDC);
+#ifdef NON_MATCHING
+/*
+================
+func_8017EDDC
+
+Effect handler. Step 1: each model entry, on its first frame (16 frames left), shows its model,
+scales it by the record's D_8012D3F0 word unk_C (in 1/60 steps, a quarter of it kept as the
+entry's shrink step) and runs func_8006DCA0 on the record unit's func_80071C04; it places the
+model, and when the delay runs out moves the record on with 4 frames left. Step 2: each model
+shrinks by its step until its frames run out, then is dropped; the record ends when no entry
+is left, and takes one from D_800D3034
+NON_MATCHING: all 16 calls of func_80071C04 in the overlays sign-extend its result to 16 bits
+(before func_8006DCA0, func_8006DCEC and func_80071BF8 alike), so its prototype returns s16
+(5BA18.h, 5BA18.c: a main header change). With that, two registers in step 1 still differ
+================
+*/
+void func_8017EDDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    s32                     i;
+    s32                     live;
+    s32                     n;
+    s32                     scale;
+    s32                     step;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                if ( entry->unk_4.unk_4 == 0x10 ) {
+                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    model->unk_1 |= 0x1;
+                    n = rec - D_800D2CDC;
+                    scale = ( D_8012D3F0[n].unk_C << 12 ) / 60;
+                    entry->unk_4.unk_8 = scale / 4;
+                    model->unk_4.unk_1C.vx = scale;
+                    model->unk_4.unk_1C.vy = scale;
+                    model->unk_4.unk_1C.vz = scale;
+                    func_8006DCA0( ctx, func_80071C04( D_8012D3F0[n].unk_0 ), -1, 1 );
+                }
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                if ( entry->unk_4.unk_4 > 0 ) {
+                    entry->unk_4.unk_4--;
+                } else {
+                    rec->unk_0++;
+                    entry->unk_4.unk_4 = 4;
+                }
+            }
+        }
+        break;
+    case 2:
+        live = 0;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                step = entry->unk_4.unk_8;
+                model->unk_4.unk_1C.vx -= step;
+                model->unk_4.unk_1C.vy -= step;
+                model->unk_4.unk_1C.vz -= step;
+                if ( entry->unk_4.unk_4 > 0 ) {
+                    entry->unk_4.unk_4--;
+                    live++;
+                } else {
+                    entry->unk_0 &= ~0x1;
+                    model->unk_0 = 0;
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+        break;
+    }
+}
+#endif

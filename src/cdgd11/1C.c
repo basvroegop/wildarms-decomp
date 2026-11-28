@@ -177,7 +177,32 @@ s32 func_8017CBF8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdgd11/nonmatchings/1C", func_8017CD2C);
+/*
+================
+func_8017CD2C
+
+Starts effect 0x5ED from unit on target: one entry of kind 0x5F at target's place plus its
+offset, for 16 frames; the record keeps both units and target's func_80071B0C value
+================
+*/
+s32 func_8017CD2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entry;
+    s32 id;
+
+    entry.unk_0 = 2;
+    entry.unk_1 = 0x5F;
+    entry.unk_4.unk_C = func_80071A8C( target )->unk_2C;
+    entry.unk_4.unk_4 = 0x10;
+    func_8006CEF4( &entry.unk_4.unk_C, func_80071A94( target ) );
+    id = func_800A1C6C( ctx, 0x5ED, 1, &entry );
+    if ( id >= 0 ) {
+        D_8012D3F0[id].unk_C = func_80071B0C( func_80071B00( target ) ) / 256;
+        D_8012D3F0[id].unk_0 = unit;
+        D_8012D3F0[id].unk_4 = target;
+    }
+    return 0;
+}
 
 /*
 ================

@@ -181,7 +181,37 @@ s32 func_8017C5C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 kind, s32 t
     return 0;
 }
 
-INCLUDE_ASM("asm/cdef10/nonmatchings/0", func_8017C710);
+/*
+================
+func_8017C710
+
+Starts effect 0x25F count times on unit, four frames apart: 16 entries of the given kind at its
+place plus its offset; the records' D_8012D3F0 word unk_C is arg4
+================
+*/
+s32 func_8017C710( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 kind, s32 count, s32 arg4 )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    UnkEffect_800877E8 *effect;
+    s32 i;
+    s32 id;
+
+    for ( i = 0; i < 16; i++ ) {
+        entries[i].unk_0 = 4;
+        entries[i].unk_1 = kind;
+        entries[i].unk_4.unk_C = func_80071A8C( unit )->unk_2C;
+        func_8006CEF4( &entries[i].unk_4.unk_C, func_80071A94( unit ) );
+    }
+    for ( i = 0; i < count; i++ ) {
+        id = func_800A1C6C( ctx, 0x25F, 16, entries );
+        if ( id >= 0 ) {
+            effect = &D_800D2CDC[id];
+            effect->unk_6 = i * 4;
+            D_8012D3F0[id].unk_C = arg4;
+        }
+    }
+    return 0;
+}
 
 /*
 ================
@@ -210,7 +240,36 @@ void func_8017C874( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
     func_8017C000( ctx, unit, target, 5 );
 }
 
-INCLUDE_ASM("asm/cdef10/nonmatchings/0", func_8017C940);
+/*
+================
+func_8017C940
+
+Starts effect 0x25D on target: 16 entries of kind 0x3B at its place plus its offset, on the
+ground; the record keeps target and its func_80071B0C value
+================
+*/
+void func_8017C940( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    UnkEffect_800877E8 *effect;
+    s32 i;
+    s32 id;
+
+    for ( i = 0; i < 16; i++ ) {
+        entries[i].unk_0 = 4;
+        entries[i].unk_1 = 0x3B;
+        entries[i].unk_4.unk_C = func_80071A8C( target )->unk_2C;
+        func_8006CEF4( &entries[i].unk_4.unk_C, func_80071A94( target ) );
+        entries[i].unk_4.unk_C.vy = 0;
+    }
+    id = func_800A1C6C( ctx, 0x25D, 16, entries );
+    if ( id >= 0 ) {
+        effect = &D_800D2CDC[id];
+        effect->unk_6 = 0;
+        D_8012D3F0[id].unk_0 = target;
+        D_8012D3F0[id].unk_C = func_80071B0C( func_80071B00( target ) ) / 256;
+    }
+}
 
 INCLUDE_ASM("asm/cdef10/nonmatchings/0", func_8017CA80);
 
@@ -297,9 +356,69 @@ s32 func_8017CDA4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     }
 }
 
-INCLUDE_ASM("asm/cdef10/nonmatchings/0", func_8017CE40);
+/*
+================
+func_8017CE40
 
-INCLUDE_ASM("asm/cdef10/nonmatchings/0", func_8017CF80);
+Starts effect 0x261 on target, 0x7F frames: one entry of kind 0x68 at its place plus its
+offset, 48 frames, sized by its func_80071B0C value and its height; the record keeps target
+================
+*/
+s32 func_8017CE40( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entry;
+    UnkEffect_800877E8 *effect;
+    s32 id;
+
+    entry.unk_0 = 4;
+    entry.unk_1 = 0x68;
+    entry.unk_4.unk_C = func_80071A8C( target )->unk_2C;
+    func_8006CEF4( &entry.unk_4.unk_C, func_80071A94( target ) );
+    entry.unk_4.unk_1C.vx = func_80071B0C( func_80071B00( target ) );
+    entry.unk_4.unk_1C.vz = entry.unk_4.unk_1C.vx / 256;
+    entry.unk_4.unk_4 = 0x30;
+    entry.unk_4.unk_0 = ( func_80071AF4( target ) + 0xA00 ) / 32;
+    entry.unk_4.unk_8 = entry.unk_4.unk_1C.vx / 64;
+    id = func_800A1C6C( ctx, 0x261, 1, &entry );
+    if ( id >= 0 ) {
+        effect = &D_800D2CDC[id];
+        effect->unk_6 = 0x7F;
+        D_8012D3F0[id].unk_0 = target;
+    }
+    return 0;
+}
+
+/*
+================
+func_8017CF80
+
+Starts effect 0x261 on target, 0x2F frames: one entry of kind 0x8C at its place plus its
+offset, 48 frames, sized by its func_80071B0C value and its height; the record keeps target
+================
+*/
+s32 func_8017CF80( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entry;
+    UnkEffect_800877E8 *effect;
+    s32 id;
+
+    entry.unk_0 = 4;
+    entry.unk_1 = 0x8C;
+    entry.unk_4.unk_C = func_80071A8C( target )->unk_2C;
+    func_8006CEF4( &entry.unk_4.unk_C, func_80071A94( target ) );
+    entry.unk_4.unk_1C.vx = func_80071B0C( func_80071B00( target ) );
+    entry.unk_4.unk_1C.vz = entry.unk_4.unk_1C.vx / 256;
+    entry.unk_4.unk_4 = 0x30;
+    entry.unk_4.unk_0 = ( func_80071AF4( target ) + 0xA00 ) / 32;
+    entry.unk_4.unk_8 = entry.unk_4.unk_1C.vx / 64;
+    id = func_800A1C6C( ctx, 0x261, 1, &entry );
+    if ( id >= 0 ) {
+        effect = &D_800D2CDC[id];
+        effect->unk_6 = 0x2F;
+        D_8012D3F0[id].unk_0 = target;
+    }
+    return 0;
+}
 
 /*
 ================

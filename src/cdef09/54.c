@@ -4,6 +4,8 @@
 #include "common.h"
 #include "cdef09/54.h"
 
+#include <rand.h>
+
 /*
 ================
 func_8017C054
@@ -92,7 +94,43 @@ s32 func_8017C23C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017C334);
+/*
+================
+func_8017C334
+
+Starts effect 0x44D on target after time frames: one entry of kind 0x66 that falls from above
+it (0x64 over its height) to a random point within its func_80071B0C reach around its place
+plus its offset, on the ground; the record keeps target and arg6 in its word unk_C. kind0 and
+kind1 are not read: the entry is always 4, 0x66, which is what the callers pass
+================
+*/
+s32 func_8017C334( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target,
+                   s32 kind0, s32 kind1, s32 time, s32 arg6 )
+{
+    UnkEffectEntry_80087A74 entry;
+    UnkEffect_800877E8 *effect;
+    s32 reach;
+    s32 id;
+
+    entry.unk_0 = 4;
+    entry.unk_1 = 0x66;
+    entry.unk_4.unk_C = func_80071A8C( target )->unk_2C;
+    func_8006CEF4( &entry.unk_4.unk_C, func_80071A94( target ) );
+    entry.unk_4.unk_C.vy -= 0x6400 + func_80071AF4( target );
+    reach = func_80071B0C( func_80071B00( target ) ) / 256;
+    entry.unk_4.unk_C.vx += ( rand() % ( reach * 2 ) - reach ) << 8;
+    entry.unk_4.unk_C.vz += ( rand() % ( reach * 2 ) - reach ) << 8;
+    entry.unk_4.unk_1C = entry.unk_4.unk_C;
+    entry.unk_4.unk_C.vy = 0;
+    id = func_800A1C6C( ctx, 0x44D, 1, &entry );
+    if ( id >= 0 ) {
+        effect = &D_800D2CDC[id];
+        effect->unk_6 = time;
+        D_8012D3F0[id].unk_C = arg6;
+        D_8012D3F0[id].unk_4 = target;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017C528);
 
@@ -157,6 +195,44 @@ INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017C8C4);
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017CBCC);
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017CFE8);
+#ifdef NON_MATCHING
+/*
+================
+func_8017CFE8
+
+Starts effect 0x451 from unit to target: two entries of kind 0x5D from above unit (at height
+0x258) to as far past target, at the same height; the record keeps both units
+NON_MATCHING: scheduling wall in the loop tail. Retail loads the destination's vz only after
+it stores the new vx (as if the two could alias), and fills the loop branch's delay slot with
+the next iteration's first move; this build hoists the load. Tried: index form, x + (x - c)
+================
+*/
+s32 func_8017CFE8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entries[2];
+    UnkEffectEntry_80087A74 *entry;
+    s32 i;
+    s32 id;
+
+    for ( i = 0; i < 2; i++ ) {
+        entry = &entries[i];
+        entry->unk_0 = 2;
+        entry->unk_1 = 0x5D;
+        entry->unk_4.unk_C = func_80071A8C( unit )->unk_2C;
+        entry->unk_4.unk_C.vy = -0x25800;
+        entry->unk_4.unk_1C = func_80071A8C( target )->unk_2C;
+        entry->unk_4.unk_1C.vy = -0x25800;
+        entry->unk_4.unk_1C.vx += entry->unk_4.unk_1C.vx - entry->unk_4.unk_C.vx;
+        entry->unk_4.unk_1C.vz += entry->unk_4.unk_1C.vz - entry->unk_4.unk_C.vz;
+    }
+    id = func_800A1C6C( ctx, 0x451, 2, entries );
+    if ( id >= 0 ) {
+        D_8012D3F0[id].unk_0 = unit;
+        D_8012D3F0[id].unk_4 = target;
+    }
+    return 0;
+}
+#endif
 
 /*
 ================
@@ -197,7 +273,31 @@ s32 func_8017D140( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017D2B0);
+/*
+================
+func_8017D2B0
+
+Starts effect 0x453 on target: one entry of kind 0x51 at its place plus its offset, for 32
+frames; the record keeps target's func_80071B0C value. Sound 5
+================
+*/
+s32 func_8017D2B0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entry;
+    s32 id;
+
+    entry.unk_0 = 2;
+    entry.unk_1 = 0x51;
+    entry.unk_4.unk_C = func_80071A8C( target )->unk_2C;
+    func_8006CEF4( &entry.unk_4.unk_C, func_80071A94( target ) );
+    entry.unk_4.unk_4 = 0x20;
+    id = func_800A1C6C( ctx, 0x453, 1, &entry );
+    if ( id >= 0 ) {
+        D_8012D3F0[id].unk_C = func_80071B0C( func_80071B00( target ) ) / 256;
+    }
+    func_800641E0( 5 );
+    return 0;
+}
 
 /*
 ================
@@ -254,6 +354,92 @@ INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017F1B8);
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017F53C);
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017F7CC);
+#ifdef NON_MATCHING
+/*
+================
+func_8017F7CC
+
+Effect handler. Step 1: each model entry, on its first frame (32 frames left), shows its model
+black, scaled by the record's D_8012D3F0 word unk_C (in 1/60 steps; a quarter of it in height,
+a 32nd kept as the entry's shrink step); it places the model and brightens it by 4 a frame,
+and when the delay runs out moves the record on with 8 frames left. Step 2: each model
+shrinks by its step until its frames run out, then is dropped; the record ends when no entry
+is left, and takes one from D_800D3034
+NON_MATCHING: register wall. Same instructions and CFG; retail keeps the loop's &entry->unk_4
+in $s3 and move in $s0 (this build swaps them), and holds scale in $a1 and model in $a0 (swapped
+here too; func_8017EDDC in cdef08 shows the same scale swap). Tried: move at loop top, inside
+the block, by index, declared first; scale as a repeated expression
+================
+*/
+void func_8017F7CC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     live;
+    s32                     scale;
+    s32                     step;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                if ( move->unk_4 == 0x20 ) {
+                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    model->unk_1 |= 0x1;
+                    scale = ( D_8012D3F0[rec - D_800D2CDC].unk_C << 12 ) / 60;
+                    move->unk_8 = scale / 32;
+                    model->unk_4.unk_1C.vx = scale;
+                    model->unk_4.unk_1C.vy = scale / 4;
+                    model->unk_4.unk_1C.vz = scale;
+                    model->unk_6C[0] = 0;
+                    model->unk_6C[1] = 0;
+                    model->unk_6C[2] = 0;
+                }
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                if ( move->unk_4 > 0 ) {
+                    move->unk_4--;
+                    model->unk_1 |= 0x8;
+                    model->unk_6C[0] += 4;
+                    model->unk_6C[1] += 4;
+                    model->unk_6C[2] += 4;
+                } else {
+                    rec->unk_0++;
+                    move->unk_4 = 8;
+                }
+            }
+        }
+        break;
+    case 2:
+        live = 0;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                step = entry->unk_4.unk_8;
+                model->unk_4.unk_1C.vx -= step;
+                model->unk_4.unk_1C.vz -= step;
+                if ( entry->unk_4.unk_4 > 0 ) {
+                    entry->unk_4.unk_4--;
+                    live++;
+                } else {
+                    entry->unk_0 &= ~0x1;
+                    model->unk_0 = 0;
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017FAEC);
 

@@ -75,7 +75,23 @@ void func_8017C4F0( UnkCtx_80071C48 *ctx )
     ctx->unk_710A = 4;
 }
 
-INCLUDE_ASM("asm/cdgd06/nonmatchings/1C", func_8017C558);
+/*
+================
+func_8017C558
+
+Places the camera's two ends and starts camera step 8
+================
+*/
+void func_8017C558( UnkCtx_80071C48 *ctx )
+{
+    ctx->unk_7048.unk_2C.vx = 0;
+    ctx->unk_7048.unk_2C.vy = -0x3E800;
+    ctx->unk_7048.unk_2C.vz = -0x32000;
+    ctx->unk_7084.unk_2C.vx = 0;
+    ctx->unk_7084.unk_2C.vy = 0;
+    ctx->unk_7084.unk_2C.vz = 0xFA00;
+    func_80079E64( ctx, 8 );
+}
 
 INCLUDE_ASM("asm/cdgd06/nonmatchings/1C", func_8017C5A4);
 

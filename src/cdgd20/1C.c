@@ -4,6 +4,8 @@
 #include "common.h"
 #include "cdgd20/1C.h"
 
+#include <rand.h>
+
 INCLUDE_ASM("asm/cdgd20/nonmatchings/1C", func_8017C01C);
 
 /*
@@ -255,7 +257,39 @@ s32 func_8017CB20( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
 
 INCLUDE_ASM("asm/cdgd20/nonmatchings/1C", func_8017CBDC);
 
-INCLUDE_ASM("asm/cdgd20/nonmatchings/1C", func_8017CE9C);
+/*
+================
+func_8017CE9C
+
+Starts effect 0x62C four times, four frames apart: 16 entries of kind 0x35 or 0x53 (at
+random) at pos, raised by 0x1C2 and moved 0xA forward; the records' D_8012D3F0 word unk_C
+is 4
+================
+*/
+s32 func_8017CE9C( UnkCtx_80071C48 *ctx, VECTOR *pos )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    UnkEffect_800877E8 *effect;
+    s32 i;
+    s32 id;
+
+    for ( i = 0; i < 16; i++ ) {
+        entries[i].unk_0 = 4;
+        entries[i].unk_1 = ( rand() & 1 ) ? 0x53 : 0x35;
+        entries[i].unk_4.unk_C.vx = pos->vx << 8;
+        entries[i].unk_4.unk_C.vy = ( pos->vy - 0x1C2 ) << 8;
+        entries[i].unk_4.unk_C.vz = ( pos->vz + 0xA ) << 8;
+    }
+    for ( i = 0; i < 4; i++ ) {
+        id = func_800A1C6C( ctx, 0x62C, 16, entries );
+        if ( id >= 0 ) {
+            effect = &D_800D2CDC[id];
+            effect->unk_6 = i * 4;
+            D_8012D3F0[id].unk_C = 4;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/cdgd20/nonmatchings/1C", func_8017CFC8);
 
