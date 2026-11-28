@@ -14,23 +14,25 @@
 // The table at 0x80011420 in WILDARMS.EXE (its lead block): main's objects and library functions
 // for the programs it runs with Exec. The u32 slots hold their own address in retail; main writes
 // them at run time (func_8002FD50). Main's side of the block has no owner yet (AGENTS.md,
-// deferred list), so its type lives here for now
+// deferred list), so its type lives here for now. The members named after a PsyQ function hold
+// that function's address in retail (rsin, rcos, rand, RotMatrix, TransMatrix, ScaleMatrix,
+// LoadImage, DrawSync)
 typedef struct {
     u32                 unk_0;
-    int                 (*unk_4)( int a );                  // rsin
-    int                 (*unk_8)( int a );                  // rcos
-    int                 (*unk_C)( void );                   // rand
+    int                 (*rsin)( int a );
+    int                 (*rcos)( int a );
+    int                 (*rand)( void );
     u32                 unk_10;                             // D_800D2C50 (func_8002FD50)
     u32                 unk_14;                             // func_8002FD50's second argument;
                                                             // main passes it to the handler
     unkGame_t           *unk_18;                            // D_80133DD8
-    u32                 unk_1C;
-    u32                 unk_20;
+    unk80120280_t       *unk_1C;                            // D_80120280 and D_801202E0, the two
+    unk80120280_t       *unk_20;                            // layer records (func_8002FAA8)
     unk800D2D38_t       *unk_24;                            // the record main runs the program for
                                                             // (func_8002FD50)
     s32                 unk_28;                             // D_800D2D1C: actors in unk_2C
     UnkActor_8003ADE8   *unk_2C;                            // D_80120350
-    u32                 unk_30;
+    s32                 unk_30;                             // D_800D2FC0 (func_8002FD50)
     unk8011FB28_t       *unk_34;                            // D_8011FB28
     unk80120340_t       *unk_38;                            // D_80120340
     UnkStruct_80134268  *unk_3C;                            // D_80134268
@@ -38,15 +40,17 @@ typedef struct {
     unk8010DFB8_t       *unk_44;                            // D_8010DFB8
     unk8012D108_t       *unk_48;                            // D_8012D108
     unk8012D0B0_t       *unk_4C;                            // D_8012D0B0
-    MATRIX              *(*unk_50)( SVECTOR *r, MATRIX *m );  // RotMatrix
-    MATRIX              *(*unk_54)( MATRIX *m, VECTOR *v );   // TransMatrix
-    MATRIX              *(*unk_58)( MATRIX *m, VECTOR *v );   // ScaleMatrix
+    MATRIX              *(*RotMatrix)( SVECTOR *r, MATRIX *m );
+    MATRIX              *(*TransMatrix)( MATRIX *m, VECTOR *v );
+    MATRIX              *(*ScaleMatrix)( MATRIX *m, VECTOR *v );
     unk80120240_t       *unk_5C;                            // D_80120240
-    u32                 unk_60;                             // 0 in retail; main writes it
+    u32                 unk_60;                             // flags the map program sets; main
+                                                            // clears them (func_8002FAA8)
     s32                 *unk_64;                            // D_800D2EE8
-    u32                 unk_68;
-    int                 (*unk_6C)( RECT *rect, u_long *p ); // LoadImage
-    int                 (*unk_70)( int mode );              // DrawSync
+    u32                 unk_68;                             // func_8002652C's result
+                                                            // (func_8002FD50)
+    int                 (*LoadImage)( RECT *rect, u_long *p );
+    int                 (*DrawSync)( int mode );
     u8                  *unk_74;                            // D_80019A98
 } unk80011420_t;
 
@@ -60,8 +64,12 @@ typedef struct {
     void                (*unk_4)();
 } unkStageHandler_t;
 
-// The pointer to it, 0x80011420: the first datum of the map unit. It is in .data and every access is
-// lui/lw: no map program has a $gp-relative access, and their exec headers have gp0 0
+// The colour tables in the map data (block -5 + 0x100): 256 colours per image record of the map's
+// D_8012D108.unk_38 (cdstg002's func_8015DD48 and its copies)
+#define CDSTG_MAP_CLUTS     ( (u16 *)0x80164100 )
+
+// The pointer to it, 0x80011420: the first datum of the map unit. It is in .data and every access
+// is lui/lw: the map programs are built with -G0 (no $gp-relative access, gp0 0 in the headers)
 extern unk80011420_t    *D_8015F634;
 
 #endif /* CDSTG_CDSTG_H */

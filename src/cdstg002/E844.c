@@ -15,7 +15,116 @@ INCLUDE_ASM("asm/cdstg002/nonmatchings/E844", func_8015DBB8);
 
 INCLUDE_ASM("asm/cdstg002/nonmatchings/E844", func_8015DCFC);
 
+#ifdef NON_MATCHING
+/*
+================
+func_8015DD48
+================
+*/
+void func_8015DD48( unk800D2D38_t *rec )
+{
+    u16 *src;
+    u16 *dst;
+    s32 done;
+    s32 step;
+    s32 loaded;
+    s32 i;
+    s32 k;
+    s32 n;
+    s32 r;
+    s32 g;
+    s32 b;
+    s32 grey;
+
+    done = 0;
+    if ( rec->unk_4 < 0 ) {
+        if ( rec->unk_10 > 0 ) {
+            rec->unk_10--;
+        }
+        if ( rec->unk_10 == 0 ) {
+            done = 1;
+            rec->unk_4 = 0;
+        }
+    } else {
+        if ( rec->unk_10 < 60 ) {
+            rec->unk_10++;
+        }
+        if ( rec->unk_10 == 60 ) {
+            done = 1;
+        }
+    }
+    step = rec->unk_10 >> 2;
+    if ( done ) {
+        return;
+    }
+    loaded = 0;
+    for ( i = 0; i < 18; i++ ) {
+        if ( D_8015F634->unk_48->unk_38->unk_4[i].unk_0.x < 0 ) {
+            continue;
+        }
+        n = D_8015F634->unk_48->unk_38->unk_4[i].unk_0.w * D_8015F634->unk_48->unk_38->unk_4[i].unk_0.h;
+        dst = D_8015E5E0;
+        src = &CDSTG_MAP_CLUTS[loaded * 256];
+        for ( k = 0; k < n; k++ ) {
+            r = *src & 0x1F;
+            g = ( *src >> 5 ) & 0x1F;
+            b = ( *src >> 10 ) & 0x1F;
+            grey = ( r + g + b ) / 3;
+            if ( r > grey ) {
+                r -= step;
+                if ( r < grey ) {
+                    r = grey;
+                }
+            }
+            if ( r < grey ) {
+                r += step;
+                if ( r > grey ) {
+                    r = grey;
+                }
+            }
+            if ( g > grey ) {
+                g -= step;
+                if ( g < grey ) {
+                    g = grey;
+                }
+            }
+            if ( g < grey ) {
+                g += step;
+                if ( g > grey ) {
+                    g = grey;
+                }
+            }
+            if ( b > grey ) {
+                b -= step;
+                if ( b < grey ) {
+                    b = grey;
+                }
+            }
+            if ( b < grey ) {
+                b += step;
+                if ( b > grey ) {
+                    b = grey;
+                }
+            }
+            *dst++ = r | g << 5 | b << 10 | ( *src++ & 0x8000 );
+        }
+        D_8015F634->LoadImage( &D_8015F634->unk_48->unk_38->unk_4[i].unk_0, (u_long *)D_8015E5E0 );
+        D_8015F634->DrawSync( 0 );
+        loaded++;
+    }
+}
+#else
+// Exact once unk800D2D38_t has members past unk_4 (header request of the cdstg lane: s32
+// unk_8, unk_C, unk_10; s16 unk_14 .. unk_1E); in game_state.h they are still u8 unk_8[0x18]
 INCLUDE_ASM("asm/cdstg002/nonmatchings/E844", func_8015DD48);
+#endif
+
+// the handlers main runs, by script argument
+unkStageHandler_t D_8015E598[3] = {
+    { func_8015D844, func_8015D9E8 },
+    { func_8015DB10, func_8015DBB8 },
+    { func_8015DCFC, func_8015DD48 },
+};
 
 /*
 ================
@@ -39,7 +148,15 @@ int main( int argc, char **argv )
     }
 }
 
-void func_8015E090(void) {
+/*
+================
+func_8015E090
+
+Empty (splat wrote it; its parameters are not known)
+================
+*/
+void func_8015E090( void )
+{
 }
 
 /*
@@ -60,15 +177,50 @@ void func_8015E098( void )
     actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
 }
 
-INCLUDE_ASM("asm/cdstg002/nonmatchings/E844", func_8015E104);
+/*
+================
+func_8015E104
+================
+*/
+void func_8015E104( void )
+{
+    D_8015F634->unk_18->unk_434[0] = 0;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_4 = 0x638;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_8 = 0x260;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_20 = 0xC;
+}
 
-INCLUDE_ASM("asm/cdstg002/nonmatchings/E844", func_8015E144);
+/*
+================
+func_8015E144
+================
+*/
+void func_8015E144( void )
+{
+    D_8015F634->unk_60 = 0x04000400;
+}
 
-INCLUDE_ASM("asm/cdstg002/nonmatchings/E844", func_8015E15C);
+/*
+================
+func_8015E15C
+================
+*/
+s16 func_8015E15C( void )
+{
+    return D_8015F634->unk_18->unk_410->unk_0;
+}
 
 INCLUDE_ASM("asm/cdstg002/nonmatchings/E844", func_8015E184);
 
-INCLUDE_ASM("asm/cdstg002/nonmatchings/E844", func_8015E298);
+/*
+================
+func_8015E298
+================
+*/
+void func_8015E298( void )
+{
+    D_8015F634->unk_60 = 0x40040005;
+}
 
 /*
 ================

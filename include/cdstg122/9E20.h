@@ -7,6 +7,7 @@
 
 s32  func_80158E20( s32 kind );
 void func_80158E7C( void );
+s32  func_80159330( void );
 int  main( int argc, char **argv );
 
 // this unit's .data (still asm)

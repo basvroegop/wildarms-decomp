@@ -42,6 +42,10 @@ MODULES := main boot opening ut0 $(OVL_CDEF) $(OVL_CDGD) $(OVL_STG)
 # lui/addiu, where -G8 puts it in .sdata, which the overlay has no room for. They have no $gp area of
 # their own (an overlay's $gp is main's 0x800D2540).
 $(foreach m,$(OVL_CDEF) $(OVL_CDGD),$(eval build/$(m)/%.o: GSIZE := 0))
+# The CDSTG map programs too: no map program has a $gp-relative access, their exec headers have
+# gp0 0, and their small initialised data is in .data, reached by lui/addiu (cdstg001's 8-byte
+# handler table; -G8 puts it in .sdata).
+$(foreach m,$(OVL_STG),$(eval build/$(m)/%.o: GSIZE := 0))
 
 # Overlays that live inside an archive are cut out of it into build/blobs/<ARCHIVE>_<nn>.BIN, which is the
 # module's target (extracted/ is read-only): archive:entry size:overlay bytes per entry:entries, all in

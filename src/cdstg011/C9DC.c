@@ -15,7 +15,21 @@ int main( int argc, char **argv )
 {
 }
 
-INCLUDE_ASM("asm/cdstg011/nonmatchings/C9DC", func_8015B9FC);
+/*
+================
+func_8015B9FC
+================
+*/
+void func_8015B9FC( void )
+{
+    unk8012D134_t *tile;
+    s32 i;
+
+    for ( i = 0; i < 3; i++ ) {
+        tile = &D_8015F634->unk_48->unk_2C[i];
+        tile->unk_19 = 0;
+    }
+}
 
 /*
 ================

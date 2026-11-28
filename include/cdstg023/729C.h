@@ -7,6 +7,7 @@
 
 void func_801562BC( void );
 void func_80156368( void );
+void func_80156328( void );
 int  main( int argc, char **argv );
 
 #endif /* CDSTG023_729C_H */

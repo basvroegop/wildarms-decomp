@@ -287,19 +287,44 @@ the header address in D_8012D154.
   | 0x8C | 7 | flag 0x1E0 if the leader touches an actor, then an actor definition's unk_C to -1 |
   | 0x54 | 5 | unless main's flags 0xE0000004: the record off once its animation is done |
 
-  The twin finder lists the rest (`make twins A="-m 'cdstg*'"`). The next large classes need the
-  map units' own data typed first: three variants of a "free slot in a table of 32 0x20-byte
-  records" (0x4C x14, 0x48 x14, 0x4C x7; the record layouts differ by program) and a palette fade
-  (0x298 x5).
+  The twin finder lists the rest (`make twins A="-m 'cdstg*'"`). Lane 2 added the free-record
+  setter (0x48 x14) in C, the other two record setters and the palette fade as parked drafts
+  (see part 2), and about 100 smaller functions, many of them per-program variants (actor-kind
+  loops, party and flag setters, area tests).
 - **With the other modules:** nothing shared except the empty functions and 0x20-byte wrappers (the
   0x20 main has the masked bytes of a `void f( void ) { g(); }` wrapper).
 
+### Part 2: data, flags and what blocks the rest
+
+- **Compile flags:** the CDSTG modules build with -G0 (the per-module `GSIZE`). Evidence: no map
+  program has a $gp-relative access, the exec headers have gp0 0, and cdstg001's 8-byte handler
+  table is in .data and reached with lui/addiu (-G8 puts it in .sdata, and the link fails).
+- **Handler tables:** in C (`unkStageHandler_t <table>[n]`, the map unit's .data subsegment) in the
+  73 programs with the 0xB0 or 0x98 main, with a prototype for every handler: init `( s32 n )`,
+  update with the arguments its body reads of main's (record, argv, the table's unk_14). Ten
+  handlers sit in both slots and keep the init form. The 12 programs with the 0xE0 main keep their
+  tables in asm: their update slots are also called with (-argc, argv), so no prototype fits.
+- **The 32 records of a map:** the map descriptor (rodata at 0x8014F040) points at a table of 32
+  0x20-byte records in the map unit's data: main's `unk800D2D38_t` (D_800D2D38), declared as
+  such per program. The map programs use the 0x18 bytes past unk_4 as their own. Over all update
+  handlers of the 127 programs the accesses through the record are words at +8, +C, +10 and
+  halfwords at +14..+1E, with no conflict. `game_state.h` still has `u8 unk_8[0x18]` there (a
+  header request); with those members 33 drafts are byte-exact (checked with a local copy of the
+  header) and parked as INCLUDE_ASM plus a NON_MATCHING draft: the palette fade (5 programs),
+  the free-record setters (14 + 7), the 8-record random spawn (4) and 3 small handlers. Nearly all
+  remaining handlers read that tail.
+- **Memory past the program:** some programs use addresses past t_size (cdstg076's SVECTOR table
+  D_8015DE90, for example): their bss. The modules do not model it yet; C declares such data
+  `extern` and the linker resolves it from the undefined-symbols list.
+- **Also open:** D_8010DFB8 (interface +0x44) is read at +0x58, +0x5C, +0x60 and +0x68 by several
+  maps, inside the opaque `unk_50[0x7C]` of `unk8010DFB8_t` (a header request too).
+
 ### Progress (`make progress`)
 
-All 127 modules: 911 of 1755 functions in C under the rules (before this lane: 2, the two empty
-functions splat writes as C, in cdstg002 and cdstg036), 107256 of 383680 bytes. The 254 NONE2
-functions are excluded as ORIGINAL-ASM. The per-module numbers in the appendix are those of the
-split (before the C).
+All 127 modules: 1089 of 1755 functions in C under the rules (before lane 1: 2; after lane 1:
+911), 122048 of 383680 bytes, plus the 33 parked drafts above. The 254 NONE2 functions are
+excluded as ORIGINAL-ASM. The per-module numbers in the appendix are those of the split (before
+the C).
 
 ## 7. Data files (not modules)
 

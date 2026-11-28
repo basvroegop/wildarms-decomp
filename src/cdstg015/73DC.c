@@ -15,7 +15,18 @@ int main( int argc, char **argv )
 {
 }
 
-INCLUDE_ASM("asm/cdstg015/nonmatchings/73DC", func_801563FC);
+/*
+================
+func_801563FC
+================
+*/
+void func_801563FC( void )
+{
+    D_8015F634->unk_18->unk_434[0] = 0xF;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_4 = 0xFFF0;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_8 = 0xFFF0;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_20 = 0xC;
+}
 
 /*
 ================

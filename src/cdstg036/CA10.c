@@ -9,10 +9,34 @@ INCLUDE_ASM("asm/cdstg036/nonmatchings/CA10", func_8015BA10);
 
 INCLUDE_ASM("asm/cdstg036/nonmatchings/CA10", func_8015BD1C);
 
-void func_8015C1C8(void) {
+/*
+================
+func_8015C1C8
+
+Empty (splat wrote it; its parameters are not known)
+================
+*/
+void func_8015C1C8( void )
+{
 }
 
-INCLUDE_ASM("asm/cdstg036/nonmatchings/CA10", func_8015C1D0);
+/*
+================
+func_8015C1D0
+================
+*/
+s32 func_8015C1D0( void )
+{
+    unkGame_t *game;
+    s32 result;
+
+    game = D_8015F634->unk_18;
+    result = 0;
+    if ( ( game->unk_408->unk_0.unk_0 & 0x81 ) == 1 ) {
+        result = game->unk_410->unk_7C.half.unk_0 == 0;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/cdstg036/nonmatchings/CA10", func_8015C21C);
 
@@ -26,7 +50,112 @@ INCLUDE_ASM("asm/cdstg036/nonmatchings/CA10", func_8015CD54);
 
 INCLUDE_ASM("asm/cdstg036/nonmatchings/CA10", func_8015CEDC);
 
+#ifdef NON_MATCHING
+/*
+================
+func_8015CF28
+
+Fades the map's colour tables toward grey and back: the record's unk_10 counts 0..60 (back to
+0 and the record off when its unk_4 is negative); the colours move a quarter of it per step
+================
+*/
+void func_8015CF28( unk800D2D38_t *rec )
+{
+    u16 *src;
+    u16 *dst;
+    s32 done;
+    s32 step;
+    s32 loaded;
+    s32 i;
+    s32 k;
+    s32 n;
+    s32 r;
+    s32 g;
+    s32 b;
+    s32 grey;
+
+    done = 0;
+    if ( rec->unk_4 < 0 ) {
+        if ( rec->unk_10 > 0 ) {
+            rec->unk_10--;
+        }
+        if ( rec->unk_10 == 0 ) {
+            done = 1;
+            rec->unk_4 = 0;
+        }
+    } else {
+        if ( rec->unk_10 < 60 ) {
+            rec->unk_10++;
+        }
+        if ( rec->unk_10 == 60 ) {
+            done = 1;
+        }
+    }
+    step = rec->unk_10 >> 2;
+    if ( done ) {
+        return;
+    }
+    loaded = 0;
+    for ( i = 0; i < 18; i++ ) {
+        if ( D_8015F634->unk_48->unk_38->unk_4[i].unk_0.x < 0 ) {
+            continue;
+        }
+        n = D_8015F634->unk_48->unk_38->unk_4[i].unk_0.w * D_8015F634->unk_48->unk_38->unk_4[i].unk_0.h;
+        dst = D_8015D850;
+        src = &CDSTG_MAP_CLUTS[loaded * 256];
+        for ( k = 0; k < n; k++ ) {
+            r = *src & 0x1F;
+            g = ( *src >> 5 ) & 0x1F;
+            b = ( *src >> 10 ) & 0x1F;
+            grey = ( r + g + b ) / 3;
+            if ( r > grey ) {
+                r -= step;
+                if ( r < grey ) {
+                    r = grey;
+                }
+            }
+            if ( r < grey ) {
+                r += step;
+                if ( r > grey ) {
+                    r = grey;
+                }
+            }
+            if ( g > grey ) {
+                g -= step;
+                if ( g < grey ) {
+                    g = grey;
+                }
+            }
+            if ( g < grey ) {
+                g += step;
+                if ( g > grey ) {
+                    g = grey;
+                }
+            }
+            if ( b > grey ) {
+                b -= step;
+                if ( b < grey ) {
+                    b = grey;
+                }
+            }
+            if ( b < grey ) {
+                b += step;
+                if ( b > grey ) {
+                    b = grey;
+                }
+            }
+            *dst++ = r | g << 5 | b << 10 | ( *src++ & 0x8000 );
+        }
+        D_8015F634->LoadImage( &D_8015F634->unk_48->unk_38->unk_4[i].unk_0, (u_long *)D_8015D850 );
+        D_8015F634->DrawSync( 0 );
+        loaded++;
+    }
+}
+#else
+// Exact once unk800D2D38_t has members past unk_4 (header request of the cdstg lane: s32
+// unk_8, unk_C, unk_10; s16 unk_14 .. unk_1E); in game_state.h they are still u8 unk_8[0x18]
 INCLUDE_ASM("asm/cdstg036/nonmatchings/CA10", func_8015CF28);
+#endif
 
 /*
 ================
@@ -75,9 +204,28 @@ void func_8015D420( void )
     actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
 }
 
-INCLUDE_ASM("asm/cdstg036/nonmatchings/CA10", func_8015D48C);
+/*
+================
+func_8015D48C
+================
+*/
+void func_8015D48C( void )
+{
+    D_8015F634->unk_18->unk_434[1] = 0;
+    D_8015F634->unk_18->unk_E4[1].unk_0.unk_4 = 0x318;
+    D_8015F634->unk_18->unk_E4[1].unk_0.unk_8 = 0x320;
+    D_8015F634->unk_18->unk_E4[1].unk_0.unk_20 = 0xC;
+}
 
-INCLUDE_ASM("asm/cdstg036/nonmatchings/CA10", func_8015D4CC);
+/*
+================
+func_8015D4CC
+================
+*/
+void func_8015D4CC( void )
+{
+    D_8015F634->unk_60 = 0x04000400;
+}
 
 /*
 ================

@@ -23,6 +23,12 @@ INCLUDE_ASM("asm/cdstg045/nonmatchings/7CF0", func_80156EA8);
 
 INCLUDE_ASM("asm/cdstg045/nonmatchings/7CF0", func_80157140);
 
+// the handlers main runs, by script argument
+unkStageHandler_t D_80157644[2] = {
+    { func_80156D18, func_80156DF8 },
+    { func_80156EA8, func_80157140 },
+};
+
 /*
 ================
 main
@@ -45,9 +51,25 @@ int main( int argc, char **argv )
     }
 }
 
-INCLUDE_ASM("asm/cdstg045/nonmatchings/7CF0", func_801573B0);
+/*
+================
+func_801573B0
+================
+*/
+void func_801573B0( void )
+{
+    D_8015F634->unk_60 = 0x20040002;
+}
 
-INCLUDE_ASM("asm/cdstg045/nonmatchings/7CF0", func_801573C8);
+/*
+================
+func_801573C8
+================
+*/
+void func_801573C8( void )
+{
+    D_8015F634->unk_60 = 0x20000000;
+}
 
 INCLUDE_RODATA("asm/cdstg045/nonmatchings/7CF0", D_8014F040);
 

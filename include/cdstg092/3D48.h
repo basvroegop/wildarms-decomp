@@ -7,9 +7,18 @@
 
 s32  func_8015355C( s32 kind );
 s32  func_80153954( unk800D2D38_t *rec );
+void func_80152D48( s32 n );
+void func_80152F08( unk800D2D38_t *rec );
+void func_80153018( s32 n );
+void func_80153104( unk800D2D38_t *rec );
+void func_80153220( s32 n );
+void func_80153410( unk800D2D38_t *rec );
+void func_801535B8( s32 n );
+void func_80153704( unk800D2D38_t *rec );
+void func_801539A4( unk800D2D38_t *rec );
 int  main( int argc, char **argv );
 
-// this unit's .data (still asm)
-extern unkStageHandler_t    D_80153D4C[];   // the handler table main dispatches through
+// this unit's .data
+extern unkStageHandler_t    D_80153D4C[5];  // the handler table main dispatches through
 
 #endif /* CDSTG092_3D48_H */

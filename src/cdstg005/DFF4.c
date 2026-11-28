@@ -9,11 +9,61 @@ INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015CFF4);
 
 INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D054);
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D0C4);
+/*
+================
+func_8015D0C4
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D10C);
+0 while the player record's unk_5C is positive, else 1, or 2 while it is knocked back
+================
+*/
+s32 func_8015D0C4( void )
+{
+    unk801341E8_t *player;
+    s32 result;
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D134);
+    player = D_8015F634->unk_18->unk_410;
+    result = 0;
+    if ( player->unk_5C <= 0 ) {
+        result = 1;
+        if ( player->unk_74.unk_0 != 0 ) {
+            result = 2;
+        }
+    }
+    return result;
+}
+
+/*
+================
+func_8015D10C
+================
+*/
+s32 func_8015D10C( void )
+{
+    return D_8015F634->unk_18->unk_410->unk_74.unk_0 == 0;
+}
+
+/*
+================
+func_8015D134
+================
+*/
+void func_8015D134( void )
+{
+    unkGame_t *game;
+    unk80133EBC_t *leader;
+    unk801341E8_t *player;
+
+    game = D_8015F634->unk_18;
+    leader = game->unk_408;
+    player = game->unk_410;
+    leader->unk_0.unk_24 = 0;
+    leader->unk_0.unk_0 &= ~0x100;
+    player->unk_5E = D_8015F634->unk_18->unk_410->unk_0;
+    D_801600EC = 0;
+    player->unk_5C = 0x400;
+    player->unk_58 = 1;
+    player->unk_5A = 3;
+}
 
 INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D19C);
 
@@ -48,11 +98,51 @@ s32 func_8015D230( s32 kind )
     return i;
 }
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D28C);
+/*
+================
+func_8015D28C
+
+The integer square root of n (Newton's method)
+================
+*/
+s32 func_8015D28C( s32 n )
+{
+    s32 x;
+    // RULE-EXCEPTION: R30, t is the halved bound and then the previous estimate: retail keeps
+    // both in $a1, and a separate local for the estimate moves the copy (checked)
+    s32 t;
+
+    if ( n == 0 ) {
+        return 0;
+    }
+    x = 1;
+    t = n;
+    while ( x < t ) {
+        x <<= 1;
+        t >>= 1;
+    }
+    do {
+        t = x;
+        x = ( n / t + t ) >> 1;
+    } while ( x < t );
+    return t;
+}
 
 INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D310);
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D3C0);
+/*
+================
+func_8015D3C0
+================
+*/
+void func_8015D3C0( u8 *dst, u8 *src )
+{
+    s32 i;
+
+    for ( i = 0; i < 18; i++ ) {
+        dst[i] = src[i];
+    }
+}
 
 INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D3E8);
 
@@ -60,7 +150,45 @@ INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D61C);
 
 INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D838);
 
+#ifdef NON_MATCHING
+/*
+================
+func_8015D904
+
+Starts up to 8 free records of the map's 32 with id: random unk_14 and unk_16 (rsin( 0x600 ) times
+1..4, / 1024, times 16), the slot in unk_18 and a random delay of 1..64 frames in unk_1E
+================
+*/
+void func_8015D904( s32 id )
+{
+    unk800D2D38_t *rec;
+    s32 n;
+    s32 i;
+
+    rec = D_801601F8;
+    n = 0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( n >= 8 ) {
+            return;
+        }
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = id;
+            rec->unk_14 = ( D_8015F634->rsin( 0x600 ) << 2 ) * ( D_8015F634->rand() % 4 + 1 ) / 4096 * 16;
+            rec->unk_16 = ( D_8015F634->rsin( 0x600 ) << 2 ) * ( D_8015F634->rand() % 4 + 1 ) / 4096 * 16;
+            rec->unk_18 = i;
+            n++;
+            rec->unk_1E = ( D_8015F634->rand() & 0x3F ) + 1;
+            rec->unk_1A = 0;
+            rec->unk_1C = 0;
+            rec->unk_0 = NULL;
+        }
+    }
+}
+#else
+// Exact once unk800D2D38_t has members past unk_4 (header request of the cdstg lane: s32
+// unk_8, unk_C, unk_10; s16 unk_14 .. unk_1E); in game_state.h they are still u8 unk_8[0x18]
 INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D904);
+#endif
 
 INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015DAB4);
 
@@ -70,7 +198,26 @@ INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015DDF8);
 
 INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015DF10);
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015DFBC);
+/*
+================
+func_8015DFBC
+
+1 once the actor's animation has played its entry to the end, or is stopped; else 0
+================
+*/
+s32 func_8015DFBC( UnkActor_8003ADE8 *actor )
+{
+    unkActorAnimEntry_t *entry;
+    s32 done;
+
+    done = 0;
+    entry = &actor->unk_C.unk_0[actor->unk_C.unk_14];
+    if ( ( actor->unk_C.unk_18 == 0 && actor->unk_C.unk_1A + 1 >= entry->unk_0 )
+         || actor->unk_C.unk_18 == 0x8000 ) {
+        done = 1;
+    }
+    return done;
+}
 
 INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_8014F040);
 

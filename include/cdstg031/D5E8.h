@@ -7,9 +7,13 @@
 
 s32  func_8015C718( s32 kind );
 void func_8015C5E8( void );
+void func_8015C774( s32 n );
+void func_8015C840( unk800D2D38_t *rec );
+void func_8015C654( void );
+void func_8015C694( void );
 int  main( int argc, char **argv );
 
-// this unit's .data (still asm)
-extern unkStageHandler_t    D_8015CC3C[];   // the handler table main dispatches through
+// this unit's .data
+extern unkStageHandler_t    D_8015CC3C[1];  // the handler table main dispatches through
 
 #endif /* CDSTG031_D5E8_H */

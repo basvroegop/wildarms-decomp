@@ -55,6 +55,7 @@ segments:
       # to WILDARMS.EXE's table at 0x80011420; the common unit's table; then zeros to the end of the
       # program. The map unit's part is not attributed yet
       - [0xCD58, data]
+      - { start: 0xCD5C, type: .data, name: C528 } # the handler table
       - { start: 0xCD74, type: .data, name: 103D0, dir: ../cdstg000 } # the common unit's table
       - [0xCDA4, data]
   - [0xD040]

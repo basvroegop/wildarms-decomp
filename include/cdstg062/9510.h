@@ -9,6 +9,7 @@ s32  func_80158560( s32 kind );
 void func_801585BC( void );
 void func_80158674( void );
 s32  func_80158510( void );
+void func_80158538( void );
 int  main( int argc, char **argv );
 
 // this unit's .data (still asm)

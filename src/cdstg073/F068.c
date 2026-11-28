@@ -11,7 +11,17 @@ INCLUDE_ASM("asm/cdstg073/nonmatchings/F068", func_8015E154);
 
 INCLUDE_ASM("asm/cdstg073/nonmatchings/F068", func_8015E2A0);
 
-INCLUDE_ASM("asm/cdstg073/nonmatchings/F068", func_8015E348);
+/*
+================
+func_8015E348
+================
+*/
+void func_8015E348( unk800D2D38_t *rec )
+{
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/cdstg073/nonmatchings/F068", func_8015E364);
 
@@ -21,11 +31,49 @@ INCLUDE_ASM("asm/cdstg073/nonmatchings/F068", func_8015E4F0);
 
 INCLUDE_ASM("asm/cdstg073/nonmatchings/F068", func_8015E8BC);
 
+#ifdef NON_MATCHING
+/*
+================
+func_8015EEDC
+
+Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
+unk_10 cleared
+================
+*/
+void func_8015EEDC( s32 id )
+{
+    unk800D2D38_t *rec;
+    s32 i;
+
+    rec = D_8015F590;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = id;
+            rec->unk_0 = NULL;
+            rec->unk_10 = 0;
+            return;
+        }
+    }
+}
+#else
+// Exact once unk800D2D38_t has members past unk_4 (header request of the cdstg lane: s32
+// unk_8, unk_C, unk_10; s16 unk_14 .. unk_1E); in game_state.h they are still u8 unk_8[0x18]
 INCLUDE_ASM("asm/cdstg073/nonmatchings/F068", func_8015EEDC);
+#endif
 
 INCLUDE_ASM("asm/cdstg073/nonmatchings/F068", func_8015EF28);
 
 INCLUDE_ASM("asm/cdstg073/nonmatchings/F068", func_8015F19C);
+
+// the handlers main runs, by script argument
+unkStageHandler_t D_8015F530[6] = {
+    { func_8015E068, func_8015E154 },
+    { func_8015E2A0, func_8015E348 },
+    { func_8015E364, func_8015E450 },
+    { func_8015E4F0, func_8015E8BC },
+    { func_8015EEDC, func_8015EF28 },
+    { NULL, func_8015F19C },
+};
 
 /*
 ================

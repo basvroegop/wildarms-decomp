@@ -4,7 +4,15 @@
 #include "common.h"
 #include "cdstg008/9570.h"
 
-INCLUDE_ASM("asm/cdstg008/nonmatchings/9570", func_80158570);
+/*
+================
+func_80158570
+================
+*/
+void func_80158570( void )
+{
+    D_8015F634->unk_60 = 0x40040000;
+}
 
 /*
 ================

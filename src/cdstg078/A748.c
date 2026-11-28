@@ -17,6 +17,13 @@ INCLUDE_ASM("asm/cdstg078/nonmatchings/A748", func_80159B1C);
 
 INCLUDE_ASM("asm/cdstg078/nonmatchings/A748", func_80159CBC);
 
+// the handlers main runs, by script argument
+unkStageHandler_t D_8015A270[3] = {
+    { func_80159748, func_80159858 },
+    { func_801599AC, func_80159A94 },
+    { func_80159B1C, func_80159CBC },
+};
+
 /*
 ================
 main

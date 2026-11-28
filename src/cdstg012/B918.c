@@ -4,7 +4,15 @@
 #include "common.h"
 #include "cdstg012/B918.h"
 
-INCLUDE_ASM("asm/cdstg012/nonmatchings/B918", func_8015A918);
+/*
+================
+func_8015A918
+================
+*/
+void func_8015A918( void )
+{
+    D_8015F634->unk_60 = 0x40040003;
+}
 
 /*
 ================
@@ -35,11 +43,35 @@ void func_8015A950( void )
     actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
 }
 
-INCLUDE_ASM("asm/cdstg012/nonmatchings/B918", func_8015A9BC);
+/*
+================
+func_8015A9BC
+================
+*/
+void func_8015A9BC( void )
+{
+    D_8015F634->unk_60 = 0x10040002;
+}
 
-INCLUDE_ASM("asm/cdstg012/nonmatchings/B918", func_8015A9D4);
+/*
+================
+func_8015A9D4
+================
+*/
+void func_8015A9D4( void )
+{
+    D_8015F634->unk_60 = 0x10000000;
+}
 
-INCLUDE_ASM("asm/cdstg012/nonmatchings/B918", func_8015A9E8);
+/*
+================
+func_8015A9E8
+================
+*/
+void func_8015A9E8( void )
+{
+    D_8015F634->unk_18->unk_414[1].unk_0 |= 4;
+}
 
 INCLUDE_RODATA("asm/cdstg012/nonmatchings/B918", D_8014F040);
 

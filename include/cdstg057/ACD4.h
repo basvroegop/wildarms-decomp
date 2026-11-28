@@ -7,9 +7,12 @@
 
 s32  func_80159E74( unk800D2D38_t *rec );
 void func_80159EC4( unk800D2D38_t *rec );
+void func_80159F18( s32 id );
+void func_80159F78( void );
 int  main( int argc, char **argv );
 
 // this unit's .data (still asm)
 extern unkStageHandler_t    D_8015A338[];   // the handler table main dispatches through
+extern unk800D2D38_t D_8015A378[32];    // the records main runs the program for (the map descriptor points here)
 
 #endif /* CDSTG057_ACD4_H */

@@ -6,9 +6,18 @@
 #include "cdstg/cdstg.h"
 
 void func_80155554( void );
+void func_80154CC4( s32 n );
+void func_80154DB8( unk800D2D38_t *rec, char **argv, u32 arg );
+void func_80154F6C( s32 n );
+void func_801551EC( unk800D2D38_t *rec );
+void func_8015533C( s32 id );
+void func_80155388( unk800D2D38_t *rec );
 int  main( int argc, char **argv );
 
+// this unit's .data
+extern unkStageHandler_t    D_8015583C[3];  // the handler table main dispatches through
+
 // this unit's .data (still asm)
-extern unkStageHandler_t    D_8015583C[];   // the handler table main dispatches through
+extern unk800D2D38_t D_80155888[32];    // the records main runs the program for (the map descriptor points here)
 
 #endif /* CDSTG079_5CC4_H */

@@ -94,7 +94,33 @@ void func_8015B2A8( void )
     }
 }
 
-INCLUDE_ASM("asm/cdstg119/nonmatchings/C110", func_8015B360);
+/*
+================
+func_8015B360
+
+Which of three areas the party leader stands in (1..3), 0 for none
+================
+*/
+s32 func_8015B360( void )
+{
+    unk80133EBC_t *leader;
+    s32 x;
+    s32 z;
+    s32 area;
+
+    leader = D_8015F634->unk_18->unk_408;
+    x = leader->unk_0.unk_4;
+    z = leader->unk_0.unk_8;
+    area = 0;
+    if ( x >= 0x849 && x <= 0x867 && z >= 0x3F1 && z <= 0x41F ) {
+        area = 1;
+    } else if ( x >= 0x899 && x <= 0x8B7 && z >= 0x3F1 && z <= 0x41F ) {
+        area = 2;
+    } else if ( x >= 0x861 && x <= 0x89F && z >= 0x419 && z <= 0x437 ) {
+        area = 3;
+    }
+    return area;
+}
 
 /*
 ================
@@ -133,11 +159,54 @@ INCLUDE_ASM("asm/cdstg119/nonmatchings/C110", func_8015B630);
 
 INCLUDE_ASM("asm/cdstg119/nonmatchings/C110", func_8015B7F0);
 
-INCLUDE_ASM("asm/cdstg119/nonmatchings/C110", func_8015B900);
+/*
+================
+func_8015B900
+================
+*/
+s32 func_8015B900( void )
+{
+    return D_8015F634->unk_18->unk_474 < 0x29D;
+}
 
-INCLUDE_ASM("asm/cdstg119/nonmatchings/C110", func_8015B920);
+/*
+================
+func_8015B920
 
-INCLUDE_ASM("asm/cdstg119/nonmatchings/C110", func_8015B968);
+Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+================
+*/
+void func_8015B920( s32 id )
+{
+    unk800D2D38_t *rec;
+    s32 i;
+
+    rec = D_8015BF00;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = id;
+            rec->unk_0 = NULL;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_8015B968
+================
+*/
+void func_8015B968( unk800D2D38_t *rec )
+{
+    D_8015F634->unk_60 = 0x02000000;
+    rec->unk_4 = 0;
+}
+
+// the handlers main runs, by script argument
+unkStageHandler_t D_8015BEC0[2] = {
+    { func_8015B4D0, func_8015B630 },
+    { func_8015B920, func_8015B968 },
+};
 
 /*
 ================
@@ -161,7 +230,15 @@ int main( int argc, char **argv )
     }
 }
 
-INCLUDE_ASM("asm/cdstg119/nonmatchings/C110", func_8015BA30);
+/*
+================
+func_8015BA30
+================
+*/
+s32 func_8015BA30( void )
+{
+    return 0;
+}
 
 /*
 ================
@@ -181,7 +258,23 @@ void func_8015BA38( void )
     actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
 }
 
-INCLUDE_ASM("asm/cdstg119/nonmatchings/C110", func_8015BAA4);
+/*
+================
+func_8015BAA4
+
+Every actor of kind 0x47: its unk_64 to 0
+================
+*/
+void func_8015BAA4( void )
+{
+    s32 i;
+
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x47 ) {
+            D_8015F634->unk_2C[i].unk_64 = 0;
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/cdstg119/nonmatchings/C110", D_8014F040);
 

@@ -46,11 +46,54 @@ void func_80159EC4( unk800D2D38_t *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdstg057/nonmatchings/ACD4", func_80159F18);
+/*
+================
+func_80159F18
+
+Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+================
+*/
+void func_80159F18( s32 id )
+{
+    unk800D2D38_t *rec;
+    s32 i;
+
+    rec = D_8015A378;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = id;
+            rec->unk_0 = NULL;
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg057/nonmatchings/ACD4", func_80159F60);
 
-INCLUDE_ASM("asm/cdstg057/nonmatchings/ACD4", func_80159F78);
+/*
+================
+func_80159F78
+
+Every party character's unk_4 down by 42, to 1 at the least
+================
+*/
+void func_80159F78( void )
+{
+    unkGame_t *game;
+    s32 i;
+    s32 id;
+
+    game = D_8015F634->unk_18;
+    for ( i = 0; i < 3; i++ ) {
+        id = game->unk_8.unk_0[i];
+        if ( id >= 0 ) {
+            game->unk_14[id].unk_4 -= 42;
+            if ( game->unk_14[id].unk_4 <= 0 ) {
+                game->unk_14[id].unk_4 = 1;
+            }
+        }
+    }
+}
 
 /*
 ================

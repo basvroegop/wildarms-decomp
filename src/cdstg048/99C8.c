@@ -29,9 +29,68 @@ INCLUDE_ASM("asm/cdstg048/nonmatchings/99C8", func_80159488);
 
 INCLUDE_ASM("asm/cdstg048/nonmatchings/99C8", func_8015950C);
 
-INCLUDE_ASM("asm/cdstg048/nonmatchings/99C8", func_80159758);
+#ifdef NON_MATCHING
+/*
+================
+func_80159758
 
+Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
+unk_10 cleared
+================
+*/
+void func_80159758( s32 id )
+{
+    unk800D2D38_t *rec;
+    s32 i;
+
+    rec = D_80159C58;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = id;
+            rec->unk_0 = NULL;
+            rec->unk_10 = 0;
+            return;
+        }
+    }
+}
+#else
+// Exact once unk800D2D38_t has members past unk_4 (header request of the cdstg lane: s32
+// unk_8, unk_C, unk_10; s16 unk_14 .. unk_1E); in game_state.h they are still u8 unk_8[0x18]
+INCLUDE_ASM("asm/cdstg048/nonmatchings/99C8", func_80159758);
+#endif
+
+#ifdef NON_MATCHING
+/*
+================
+func_801597A4
+================
+*/
+void func_801597A4( unk800D2D38_t *rec )
+{
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    if ( rec->unk_10 == ( ( rec->unk_10 / 30 ) * 0x1E ) ) {
+        D_8015F634->unk_60 = 0x01000009;
+    }
+    rec->unk_10 += 1;
+}
+#else
+// Exact once unk800D2D38_t has members past unk_4 (header request of the cdstg lane: s32
+// unk_8, unk_C, unk_10; s16 unk_14 .. unk_1E); in game_state.h they are still u8 unk_8[0x18]
 INCLUDE_ASM("asm/cdstg048/nonmatchings/99C8", func_801597A4);
+#endif
+
+// the handlers main runs, by script argument
+unkStageHandler_t D_80159BF8[6] = {
+    { func_80158A94, func_80158B04 },
+    { func_80158D2C, func_80158D9C },
+    { func_80158EDC, func_80159064 },
+    { func_80159178, func_8015924C },
+    { func_80159488, func_8015950C },
+    { func_80159758, func_801597A4 },
+};
 
 /*
 ================
@@ -55,9 +114,35 @@ int main( int argc, char **argv )
     }
 }
 
-INCLUDE_ASM("asm/cdstg048/nonmatchings/99C8", func_801598CC);
+/*
+================
+func_801598CC
 
-INCLUDE_ASM("asm/cdstg048/nonmatchings/99C8", func_80159958);
+Every actor of the kind in script variable 18: 64 further in z
+================
+*/
+void func_801598CC( void )
+{
+    UnkActor_8003ADE8 *actor;
+    s32 i;
+
+    actor = D_8015F634->unk_2C;
+    for ( i = 0; i < D_8015F634->unk_28; i++, actor++ ) {
+        if ( actor->unk_4->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
+            D_8015F634->unk_2C[i].unk_3C.unk_8 += 64;
+        }
+    }
+}
+
+/*
+================
+func_80159958
+================
+*/
+void func_80159958( void )
+{
+    D_8015F634->unk_60 = 0x8004000E;
+}
 
 INCLUDE_RODATA("asm/cdstg048/nonmatchings/99C8", D_8014F040);
 

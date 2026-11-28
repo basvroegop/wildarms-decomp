@@ -25,7 +25,45 @@ INCLUDE_ASM("asm/cdstg029/nonmatchings/F508", func_8015F5B4);
 
 INCLUDE_ASM("asm/cdstg029/nonmatchings/F508", func_8015F730);
 
+#ifdef NON_MATCHING
+/*
+================
+func_8015F94C
+
+Starts up to 8 free records of the map's 32 with id: random unk_14 and unk_16 (rsin( 0x600 ) times
+1..4, / 1024, times 16), the slot in unk_18 and a random delay of 1..64 frames in unk_1E
+================
+*/
+void func_8015F94C( s32 id )
+{
+    unk800D2D38_t *rec;
+    s32 n;
+    s32 i;
+
+    rec = D_80161180;
+    n = 0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( n >= 8 ) {
+            return;
+        }
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = id;
+            rec->unk_14 = ( D_8015F634->rsin( 0x600 ) << 2 ) * ( D_8015F634->rand() % 4 + 1 ) / 4096 * 16;
+            rec->unk_16 = ( D_8015F634->rsin( 0x600 ) << 2 ) * ( D_8015F634->rand() % 4 + 1 ) / 4096 * 16;
+            rec->unk_18 = i;
+            n++;
+            rec->unk_1E = ( D_8015F634->rand() & 0x3F ) + 1;
+            rec->unk_1A = 0;
+            rec->unk_1C = 0;
+            rec->unk_0 = NULL;
+        }
+    }
+}
+#else
+// Exact once unk800D2D38_t has members past unk_4 (header request of the cdstg lane: s32
+// unk_8, unk_C, unk_10; s16 unk_14 .. unk_1E); in game_state.h they are still u8 unk_8[0x18]
 INCLUDE_ASM("asm/cdstg029/nonmatchings/F508", func_8015F94C);
+#endif
 
 INCLUDE_ASM("asm/cdstg029/nonmatchings/F508", func_8015FAFC);
 
@@ -37,9 +75,53 @@ INCLUDE_ASM("asm/cdstg029/nonmatchings/F508", func_8015FFF4);
 
 INCLUDE_ASM("asm/cdstg029/nonmatchings/F508", func_80160098);
 
+#ifdef NON_MATCHING
+/*
+================
+func_8016021C
+
+Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
+unk_14 cleared
+================
+*/
+void func_8016021C( s32 id )
+{
+    unk800D2D38_t *rec;
+    s32 i;
+
+    rec = D_80161180;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = id;
+            rec->unk_14 = 0;
+            rec->unk_0 = NULL;
+            return;
+        }
+    }
+}
+#else
+// Exact once unk800D2D38_t has members past unk_4 (header request of the cdstg lane: s32
+// unk_8, unk_C, unk_10; s16 unk_14 .. unk_1E); in game_state.h they are still u8 unk_8[0x18]
 INCLUDE_ASM("asm/cdstg029/nonmatchings/F508", func_8016021C);
+#endif
 
 INCLUDE_ASM("asm/cdstg029/nonmatchings/F508", func_80160268);
+
+// the handlers main runs, by script argument
+unkStageHandler_t D_801610F0[12] = {
+    { func_8015E508, func_8015E778 },
+    { func_8015E508, func_8015E778 },
+    { func_8015E508, func_8015E778 },
+    { func_8015E8BC, func_8015E9A4 },
+    { func_8015EBE8, func_8015ECD8 },
+    { func_8015EF40, func_8015F118 },
+    { func_8015F5B4, func_8015F730 },
+    { func_8015F94C, func_8015FAFC },
+    { func_8015FD88, func_8015FE5C },
+    { func_8015FD88, func_8015FE5C },
+    { func_8015FFF4, func_80160098 },
+    { func_8016021C, func_80160268 },
+};
 
 /*
 ================
@@ -63,17 +145,119 @@ int main( int argc, char **argv )
     }
 }
 
-INCLUDE_ASM("asm/cdstg029/nonmatchings/F508", func_80160434);
+/*
+================
+func_80160434
+================
+*/
+void func_80160434( void )
+{
+    D_8015F634->unk_18->unk_434[2] = 6;
+    D_8015F634->unk_18->unk_E4[2].unk_0.unk_4 = 0xC8;
+    D_8015F634->unk_18->unk_E4[2].unk_0.unk_8 = 0x980;
+    D_8015F634->unk_18->unk_E4[2].unk_0.unk_20 = 0xC;
+}
 
-INCLUDE_ASM("asm/cdstg029/nonmatchings/F508", func_80160474);
+/*
+================
+func_80160474
 
-INCLUDE_ASM("asm/cdstg029/nonmatchings/F508", func_801604F0);
+Every actor of kind 0x8B: its unk_3C.unk_22 to 12
+================
+*/
+void func_80160474( void )
+{
+    s32 i;
 
-INCLUDE_ASM("asm/cdstg029/nonmatchings/F508", func_8016056C);
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x8B ) {
+            D_8015F634->unk_2C[i].unk_3C.unk_22 = 12;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/cdstg029/nonmatchings/F508", func_801605F8);
+/*
+================
+func_801604F0
 
-INCLUDE_ASM("asm/cdstg029/nonmatchings/F508", func_801606E0);
+Every actor of kind 0x8B: its unk_3C.unk_22 to -1
+================
+*/
+void func_801604F0( void )
+{
+    s32 i;
+
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x8B ) {
+            D_8015F634->unk_2C[i].unk_3C.unk_22 = -1;
+        }
+    }
+}
+
+/*
+================
+func_8016056C
+
+Every actor of kind 0x89, 0x8A, 0x3E: its unk_3C.unk_22 to -1
+================
+*/
+void func_8016056C( void )
+{
+    s32 i;
+    s32 kind;
+
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        kind = D_8015F634->unk_2C[i].unk_4->unk_A;
+        if ( kind == 0x89 || kind == 0x8A || kind == 0x3E ) {
+            D_8015F634->unk_2C[i].unk_3C.unk_22 = -1;
+        }
+    }
+}
+
+/*
+================
+func_801605F8
+
+Every actor of kind 0xA6..0xAA: flags 0x10009 on, its body's extent half as large again
+================
+*/
+void func_801605F8( void )
+{
+    s32 i;
+    s32 kind;
+
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        kind = D_8015F634->unk_2C[i].unk_4->unk_A;
+        if ( kind >= 0xA6 && kind <= 0xAA ) {
+            D_8015F634->unk_2C[i].unk_90 |= 0x10009;
+            D_8015F634->unk_2C[i].unk_3C.unk_1C = D_8015F634->unk_2C[i].unk_3C.unk_1C * 3 / 2;
+            D_8015F634->unk_2C[i].unk_3C.unk_1E = D_8015F634->unk_2C[i].unk_3C.unk_1E * 3 / 2;
+        }
+    }
+}
+
+/*
+================
+func_801606E0
+
+Every actor of kind 0xAB..0xAF or 0xBF..0xC8: flags 0x10009 on, its body's extent half as large
+again
+================
+*/
+void func_801606E0( void )
+{
+    s32 i;
+    s32 kind;
+
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        kind = D_8015F634->unk_2C[i].unk_4->unk_A;
+        if ( ( kind >= 0xAB && kind <= 0xAF ) || ( kind >= 0xBF && kind <= 0xC8 ) ) {
+            D_8015F634->unk_2C[i].unk_90 |= 0x10009;
+            D_8015F634->unk_2C[i].unk_3C.unk_1C = D_8015F634->unk_2C[i].unk_3C.unk_1C * 3 / 2;
+            D_8015F634->unk_2C[i].unk_3C.unk_1E = D_8015F634->unk_2C[i].unk_3C.unk_1E * 3 / 2;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg029/nonmatchings/F508", func_801607D4);
 
@@ -103,11 +287,62 @@ void func_80160C28( void )
     actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
 }
 
-INCLUDE_ASM("asm/cdstg029/nonmatchings/F508", func_80160C94);
+/*
+================
+func_80160C94
 
-INCLUDE_ASM("asm/cdstg029/nonmatchings/F508", func_80160D60);
+Character 2: unk_4 from unk_6 (unless flag 0x40 is set), unk_8 from unk_A, and unk_1C one up or
+down by chance, within 0..4
+================
+*/
+void func_80160C94( void )
+{
+    unkGame_t *game;
 
-INCLUDE_ASM("asm/cdstg029/nonmatchings/F508", func_80160D78);
+    game = D_8015F634->unk_18;
+    if ( !( game->unk_14[2].unk_1 & 0x40 ) ) {
+        game->unk_14[2].unk_4 = game->unk_14[2].unk_6;
+    }
+    game->unk_14[2].unk_8 = game->unk_14[2].unk_A;
+    game->unk_14[2].unk_1C += D_8015F634->rand() % 3 - 1;
+    if ( game->unk_14[2].unk_1C < 0 ) {
+        game->unk_14[2].unk_1C = 0;
+    }
+    if ( game->unk_14[2].unk_1C >= 5 ) {
+        game->unk_14[2].unk_1C = 4;
+    }
+}
+
+/*
+================
+func_80160D60
+================
+*/
+void func_80160D60( void )
+{
+    D_8015F634->unk_18->unk_14[2].unk_1 = 0;
+}
+
+/*
+================
+func_80160D78
+
+Character 2 to the place of every actor of kind 0x8B
+================
+*/
+void func_80160D78( void )
+{
+    s32 i;
+
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x8B ) {
+            D_8015F634->unk_18->unk_434[2] = 29;
+            D_8015F634->unk_18->unk_E4[2].unk_0.unk_4 = D_8015F634->unk_2C[i].unk_3C.unk_4;
+            D_8015F634->unk_18->unk_E4[2].unk_0.unk_8 = D_8015F634->unk_2C[i].unk_3C.unk_8;
+            D_8015F634->unk_18->unk_E4[2].unk_0.unk_20 = 12;
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/cdstg029/nonmatchings/F508", D_8014F040);
 

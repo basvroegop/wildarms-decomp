@@ -15,9 +15,41 @@ int main( int argc, char **argv )
 {
 }
 
-INCLUDE_ASM("asm/cdstg052/nonmatchings/B658", func_8015A678);
+/*
+================
+func_8015A678
+================
+*/
+void func_8015A678( void )
+{
+    unk8012D134_t *tile;
+    s32 i;
 
-INCLUDE_ASM("asm/cdstg052/nonmatchings/B658", func_8015A6B8);
+    for ( i = 0; i < 17; i++ ) {
+        tile = &D_8015F634->unk_48->unk_2C[i];
+        tile->unk_19 = 0;
+    }
+}
+
+/*
+================
+func_8015A6B8
+
+Every actor of kind 0x44, 0x4F, 0x5E: its unk_64 to 0
+================
+*/
+void func_8015A6B8( void )
+{
+    s32 i;
+    s32 kind;
+
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        kind = D_8015F634->unk_2C[i].unk_4->unk_A;
+        if ( kind == 0x44 || kind == 0x4F || kind == 0x5E ) {
+            D_8015F634->unk_2C[i].unk_64 = 0;
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/cdstg052/nonmatchings/B658", D_8014F040);
 

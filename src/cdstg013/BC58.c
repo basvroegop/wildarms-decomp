@@ -4,11 +4,43 @@
 #include "common.h"
 #include "cdstg013/BC58.h"
 
-INCLUDE_ASM("asm/cdstg013/nonmatchings/BC58", func_8015AC58);
+/*
+================
+func_8015AC58
+================
+*/
+void func_8015AC58( void )
+{
+    D_8015F634->unk_60 = 0x40040000;
+}
 
-INCLUDE_ASM("asm/cdstg013/nonmatchings/BC58", func_8015AC6C);
+/*
+================
+func_8015AC6C
 
-INCLUDE_ASM("asm/cdstg013/nonmatchings/BC58", func_8015ACE4);
+Every actor of kind 0x21: its unk_64 to 0
+================
+*/
+void func_8015AC6C( void )
+{
+    s32 i;
+
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x21 ) {
+            D_8015F634->unk_2C[i].unk_64 = 0;
+        }
+    }
+}
+
+/*
+================
+func_8015ACE4
+================
+*/
+s16 func_8015ACE4( void )
+{
+    return D_8015F634->unk_18->unk_410->unk_0;
+}
 
 /*
 ================

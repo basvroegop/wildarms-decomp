@@ -4,7 +4,26 @@
 #include "common.h"
 #include "cdstg063/D43C.h"
 
-INCLUDE_ASM("asm/cdstg063/nonmatchings/D43C", func_8015C43C);
+/*
+================
+func_8015C43C
+================
+*/
+void func_8015C43C( void )
+{
+    D_8015F634->unk_18->unk_434[0] = 0x3F;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_4 = 0x300;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_8 = 0xA04;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_20 = 0xC;
+    D_8015F634->unk_18->unk_434[1] = 0x3F;
+    D_8015F634->unk_18->unk_E4[1].unk_0.unk_4 = 0x300;
+    D_8015F634->unk_18->unk_E4[1].unk_0.unk_8 = 0xE64;
+    D_8015F634->unk_18->unk_E4[1].unk_0.unk_20 = 0xC;
+    D_8015F634->unk_18->unk_434[2] = 0x3F;
+    D_8015F634->unk_18->unk_E4[2].unk_0.unk_4 = 0x540;
+    D_8015F634->unk_18->unk_E4[2].unk_0.unk_8 = 0xB44;
+    D_8015F634->unk_18->unk_E4[2].unk_0.unk_20 = 0xC;
+}
 
 /*
 ================
@@ -66,11 +85,35 @@ int main( int argc, char **argv )
 {
 }
 
-INCLUDE_ASM("asm/cdstg063/nonmatchings/D43C", func_8015C60C);
+/*
+================
+func_8015C60C
+================
+*/
+void func_8015C60C( void )
+{
+    D_8015F634->unk_60 = 0x10040008;
+}
 
-INCLUDE_ASM("asm/cdstg063/nonmatchings/D43C", func_8015C624);
+/*
+================
+func_8015C624
+================
+*/
+void func_8015C624( void )
+{
+    D_8015F634->unk_60 = 0x10000000;
+}
 
-INCLUDE_ASM("asm/cdstg063/nonmatchings/D43C", func_8015C638);
+/*
+================
+func_8015C638
+================
+*/
+void func_8015C638( void )
+{
+    D_8015F634->unk_60 = 0x40040000;
+}
 
 /*
 ================

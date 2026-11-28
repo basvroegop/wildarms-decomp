@@ -6,6 +6,8 @@
 #include "cdstg/cdstg.h"
 
 void func_80158E08( void );
+void func_80158D18( void );
+void func_80158D90( void );
 int  main( int argc, char **argv );
 
 #endif /* CDSTG009_9CF8_H */

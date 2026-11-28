@@ -50,6 +50,17 @@ INCLUDE_ASM("asm/cdstg096/nonmatchings/79A4", func_801573E0);
 
 INCLUDE_ASM("asm/cdstg096/nonmatchings/79A4", func_801575C8);
 
+// the handlers main runs, by script argument
+unkStageHandler_t D_80157958[7] = {
+    { func_801569A4, func_80156A00 },
+    { NULL, func_80156C24 },
+    { func_80156C9C, func_80156D70 },
+    { func_80156F94, func_80156FFC },
+    { NULL, func_8015724C },
+    { func_80157384, func_801573E0 },
+    { NULL, func_801575C8 },
+};
+
 /*
 ================
 main

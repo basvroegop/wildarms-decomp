@@ -33,13 +33,50 @@ void func_8015E470( void )
     actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
 }
 
-INCLUDE_ASM("asm/cdstg004/nonmatchings/F450", func_8015E4DC);
+/*
+================
+func_8015E4DC
+
+Every actor of kind 0x30: its unk_64 to 0
+================
+*/
+void func_8015E4DC( void )
+{
+    s32 i;
+
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x30 ) {
+            D_8015F634->unk_2C[i].unk_64 = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg004/nonmatchings/F450", func_8015E554);
 
-INCLUDE_ASM("asm/cdstg004/nonmatchings/F450", func_8015E598);
+/*
+================
+func_8015E598
+================
+*/
+void func_8015E598( void )
+{
+    D_8015F634->unk_18->unk_408->unk_0.unk_4 = D_8015F2B4;
+    D_8015F634->unk_18->unk_408->unk_0.unk_8 = D_8015F2B8;
+}
 
-INCLUDE_ASM("asm/cdstg004/nonmatchings/F450", func_8015E5DC);
+/*
+================
+func_8015E5DC
+================
+*/
+void func_8015E5DC( void )
+{
+    s32 i;
+
+    for ( i = 0; i < 3; i++ ) {
+        D_8015F634->unk_18->unk_414[i].unk_0 = 15;
+    }
+}
 
 INCLUDE_RODATA("asm/cdstg004/nonmatchings/F450", D_8014F040);
 

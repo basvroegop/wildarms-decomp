@@ -66,6 +66,15 @@ s32 func_80153954( unk800D2D38_t *rec )
 
 INCLUDE_ASM("asm/cdstg092/nonmatchings/3D48", func_801539A4);
 
+// the handlers main runs, by script argument
+unkStageHandler_t D_80153D4C[5] = {
+    { func_80152D48, func_80152F08 },
+    { func_80153018, func_80153104 },
+    { func_80153220, func_80153410 },
+    { func_801535B8, func_80153704 },
+    { NULL, func_801539A4 },
+};
+
 /*
 ================
 main

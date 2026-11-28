@@ -9,4 +9,6 @@ s32  func_8015A988( s32 kind );
 
 void func_8015A9E4( void );
 void func_8015AA9C( void );
+
+s32  func_8015AB54( void );
 #endif /* CDSTG050_B988_H */

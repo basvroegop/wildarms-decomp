@@ -5,17 +5,70 @@
 #include <abs.h>
 #include "cdstg040/EB6C.h"
 
-INCLUDE_ASM("asm/cdstg040/nonmatchings/EB6C", func_8015DB6C);
+/*
+================
+func_8015DB6C
+================
+*/
+void func_8015DB6C( void )
+{
+    D_8015F634->unk_18->unk_434[0] = 0x28;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_4 = 0xAA0;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_8 = 0x388;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_20 = 0;
+    D_8015F634->unk_18->unk_434[1] = 0x28;
+    D_8015F634->unk_18->unk_E4[1].unk_0.unk_4 = 0xBE0;
+    D_8015F634->unk_18->unk_E4[1].unk_0.unk_8 = 0x688;
+    D_8015F634->unk_18->unk_E4[1].unk_0.unk_20 = 0;
+    D_8015F634->unk_18->unk_434[2] = 0x28;
+    D_8015F634->unk_18->unk_E4[2].unk_0.unk_4 = 0xD20;
+    D_8015F634->unk_18->unk_E4[2].unk_0.unk_8 = 0x588;
+    D_8015F634->unk_18->unk_E4[2].unk_0.unk_20 = 0;
+}
 
 INCLUDE_ASM("asm/cdstg040/nonmatchings/EB6C", func_8015DC08);
 
-INCLUDE_ASM("asm/cdstg040/nonmatchings/EB6C", func_8015DD0C);
+/*
+================
+func_8015DD0C
+================
+*/
+void func_8015DD0C( void )
+{
+    UnkActor_8003ADE8 *actor;
+    s32 n;
+    s32 i;
+    u8 kind;
+
+    n = D_8015F634->unk_28;
+    actor = D_8015F634->unk_2C;
+    for ( i = 0; i < n; i++, actor++ ) {
+        kind = actor->unk_4->unk_A;
+        if ( kind == 0x7E || kind == 0x7F || kind == 0x80 || kind == 0x81 || kind == 0x82
+             || kind == 0x83 || kind == 0x84 || kind == 0x85 || kind == 0x86 || kind == 0x97
+             || kind == 0x9B || kind == 0x9C ) {
+            actor->unk_C.unk_16 |= 0x400;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg040/nonmatchings/EB6C", func_8015DDD4);
 
 INCLUDE_ASM("asm/cdstg040/nonmatchings/EB6C", func_8015DE40);
 
-INCLUDE_ASM("asm/cdstg040/nonmatchings/EB6C", func_8015DEAC);
+/*
+================
+func_8015DEAC
+================
+*/
+void func_8015DEAC( void )
+{
+    s32 i;
+
+    for ( i = 0; i < 3; i++ ) {
+        D_8015F634->unk_18->unk_414[i].unk_0 |= 2;
+    }
+}
 
 /*
 ================
@@ -87,6 +140,11 @@ void func_8015E000( void )
 INCLUDE_ASM("asm/cdstg040/nonmatchings/EB6C", func_8015E06C);
 
 INCLUDE_ASM("asm/cdstg040/nonmatchings/EB6C", func_8015E128);
+
+// the handlers main runs, by script argument
+unkStageHandler_t D_8015E788[1] = {
+    { func_8015E06C, func_8015E128 },
+};
 
 /*
 ================

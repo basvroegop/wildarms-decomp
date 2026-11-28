@@ -65,13 +65,70 @@ INCLUDE_ASM("asm/cdstg126/nonmatchings/7E74", func_801571F4);
 
 INCLUDE_ASM("asm/cdstg126/nonmatchings/7E74", func_801572B0);
 
-INCLUDE_ASM("asm/cdstg126/nonmatchings/7E74", func_801573C8);
+/*
+================
+func_801573C8
+
+Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+================
+*/
+void func_801573C8( s32 id )
+{
+    unk800D2D38_t *rec;
+    s32 i;
+
+    rec = D_80157980;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = id;
+            rec->unk_0 = NULL;
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg126/nonmatchings/7E74", func_80157410);
 
-INCLUDE_ASM("asm/cdstg126/nonmatchings/7E74", func_801574DC);
+/*
+================
+func_801574DC
 
-INCLUDE_ASM("asm/cdstg126/nonmatchings/7E74", func_80157524);
+Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+================
+*/
+void func_801574DC( s32 id )
+{
+    unk800D2D38_t *rec;
+    s32 i;
+
+    rec = D_80157980;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = id;
+            rec->unk_0 = NULL;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_80157524
+================
+*/
+void func_80157524( unk800D2D38_t *rec )
+{
+    D_8015F634->unk_60 = 0x02000000;
+    rec->unk_4 = 0;
+}
+
+// the handlers main runs, by script argument
+unkStageHandler_t D_8015792C[4] = {
+    { func_80156FA4, func_80157088 },
+    { func_801571F4, func_801572B0 },
+    { func_801573C8, func_80157410 },
+    { func_801574DC, func_80157524 },
+};
 
 /*
 ================
@@ -95,7 +152,27 @@ int main( int argc, char **argv )
     }
 }
 
-INCLUDE_ASM("asm/cdstg126/nonmatchings/7E74", func_801575EC);
+/*
+================
+func_801575EC
+
+Every actor of kind 0x76: animation flag 0x400 on
+================
+*/
+void func_801575EC( void )
+{
+    UnkActor_8003ADE8 *actor;
+    s32 n;
+    s32 i;
+
+    n = D_8015F634->unk_28;
+    actor = D_8015F634->unk_2C;
+    for ( i = 0; i < n; i++, actor++ ) {
+        if ( actor->unk_4->unk_A == 0x76 ) {
+            actor->unk_C.unk_16 |= 0x400;
+        }
+    }
+}
 
 /*
 ================

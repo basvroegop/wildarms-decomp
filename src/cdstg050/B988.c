@@ -81,7 +81,23 @@ void func_8015AA9C( void )
     }
 }
 
-INCLUDE_ASM("asm/cdstg050/nonmatchings/B988", func_8015AB54);
+/*
+================
+func_8015AB54
+================
+*/
+s32 func_8015AB54( void )
+{
+    unkGame_t *game;
+    s32 result;
+
+    game = D_8015F634->unk_18;
+    result = 0;
+    if ( ( game->unk_408->unk_0.unk_0 & 0x81 ) == 1 ) {
+        result = game->unk_410->unk_7C.half.unk_0 == 0;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/cdstg050/nonmatchings/B988", func_8015ABA0);
 

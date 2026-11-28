@@ -5,7 +5,35 @@
 #include <abs.h>
 #include "cdstg049/B2F8.h"
 
-INCLUDE_ASM("asm/cdstg049/nonmatchings/B2F8", func_8015A2F8);
+/*
+================
+func_8015A2F8
+
+The party gathers at the leader: character 0 on its place, 1 and 2 beside it
+================
+*/
+void func_8015A2F8( void )
+{
+    unkGame_t *game;
+    s32 x;
+    s32 z;
+
+    game = D_8015F634->unk_18;
+    x = game->unk_408->unk_0.unk_4;
+    z = game->unk_408->unk_0.unk_8;
+    game->unk_434[2] = 49;
+    game->unk_434[1] = 49;
+    game->unk_434[0] = 49;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_4 = x;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_8 = z;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_20 = 12;
+    D_8015F634->unk_18->unk_E4[1].unk_0.unk_4 = x + 19;
+    D_8015F634->unk_18->unk_E4[1].unk_0.unk_8 = z + 11;
+    D_8015F634->unk_18->unk_E4[1].unk_0.unk_20 = 18;
+    D_8015F634->unk_18->unk_E4[2].unk_0.unk_4 = x - 19;
+    D_8015F634->unk_18->unk_E4[2].unk_0.unk_8 = z + 11;
+    D_8015F634->unk_18->unk_E4[2].unk_0.unk_20 = 6;
+}
 
 /*
 ================
@@ -46,7 +74,33 @@ s32 func_8015A430( s32 n )
     return flag ? -1 : 0;
 }
 
-INCLUDE_ASM("asm/cdstg049/nonmatchings/B2F8", func_8015A47C);
+/*
+================
+func_8015A47C
+
+Places each character whose flag 0x487 + id is clear.
+R36: an implicit-int definition in the original: retail keeps $v0 (the last flag test) live at
+the exit, so it falls off the end with no return, as retail
+================
+*/
+s32 func_8015A47C( void )
+{
+    if ( func_8015A430( 0x487 ) == 0 ) {
+        D_8015F634->unk_18->unk_E4[0].unk_0.unk_4 = 0x280;
+        D_8015F634->unk_18->unk_E4[0].unk_0.unk_8 = 0x28C;
+        D_8015F634->unk_18->unk_E4[0].unk_0.unk_20 = 12;
+    }
+    if ( func_8015A430( 0x488 ) == 0 ) {
+        D_8015F634->unk_18->unk_E4[1].unk_0.unk_4 = 0x293;
+        D_8015F634->unk_18->unk_E4[1].unk_0.unk_8 = 0x297;
+        D_8015F634->unk_18->unk_E4[1].unk_0.unk_20 = 18;
+    }
+    if ( func_8015A430( 0x489 ) == 0 ) {
+        D_8015F634->unk_18->unk_E4[2].unk_0.unk_4 = 0x26D;
+        D_8015F634->unk_18->unk_E4[2].unk_0.unk_8 = 0x297;
+        D_8015F634->unk_18->unk_E4[2].unk_0.unk_20 = 6;
+    }
+}
 
 INCLUDE_ASM("asm/cdstg049/nonmatchings/B2F8", func_8015A554);
 
@@ -86,6 +140,14 @@ s32 func_8015B7BC( s32 kind )
 INCLUDE_ASM("asm/cdstg049/nonmatchings/B2F8", func_8015B818);
 
 INCLUDE_ASM("asm/cdstg049/nonmatchings/B2F8", func_8015B96C);
+
+// the handlers main runs, by script argument
+unkStageHandler_t D_8015C128[4] = {
+    { func_8015A554, func_8015A824 },
+    { func_8015AD2C, func_8015ADE8 },
+    { func_8015B354, func_8015B454 },
+    { func_8015B818, func_8015B96C },
+};
 
 /*
 ================

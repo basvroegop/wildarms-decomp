@@ -8,7 +8,15 @@ INCLUDE_ASM("asm/cdstg069/nonmatchings/E790", func_8015D790);
 
 INCLUDE_ASM("asm/cdstg069/nonmatchings/E790", func_8015D7B4);
 
-INCLUDE_ASM("asm/cdstg069/nonmatchings/E790", func_8015D7D8);
+/*
+================
+func_8015D7D8
+================
+*/
+void func_8015D7D8( void )
+{
+    D_8015F634->unk_60 = 0x8004000E;
+}
 
 /*
 ================

@@ -23,9 +23,38 @@ void func_8015DD7C( void )
     actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
 }
 
-INCLUDE_ASM("asm/cdstg033/nonmatchings/ED7C", func_8015DDE8);
+/*
+================
+func_8015DDE8
+================
+*/
+void func_8015DDE8( void )
+{
+    D_8015F634->unk_18->unk_434[0] = 0x1E;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_4 = 0xFFF0;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_8 = 0xFFF0;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_20 = 0xC;
+}
 
-INCLUDE_ASM("asm/cdstg033/nonmatchings/ED7C", func_8015DE28);
+/*
+================
+func_8015DE28
+
+Every actor of kind 0x3A, 0x7C: its unk_64 to 0
+================
+*/
+void func_8015DE28( void )
+{
+    s32 i;
+    s32 kind;
+
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        kind = D_8015F634->unk_2C[i].unk_4->unk_A;
+        if ( kind == 0x3A || kind == 0x7C ) {
+            D_8015F634->unk_2C[i].unk_64 = 0;
+        }
+    }
+}
 
 /*
 ================
@@ -51,6 +80,11 @@ s32 func_8015DEAC( s32 kind )
 INCLUDE_ASM("asm/cdstg033/nonmatchings/ED7C", func_8015DF08);
 
 INCLUDE_ASM("asm/cdstg033/nonmatchings/ED7C", func_8015DFD4);
+
+// the handlers main runs, by script argument
+unkStageHandler_t D_8015E3D0[1] = {
+    { func_8015DF08, func_8015DFD4 },
+};
 
 /*
 ================

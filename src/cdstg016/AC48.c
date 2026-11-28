@@ -5,11 +5,24 @@
 #include <abs.h>
 #include "cdstg016/AC48.h"
 
-INCLUDE_ASM("asm/cdstg016/nonmatchings/AC48", func_80159C48);
+/*
+================
+func_80159C48
+================
+*/
+void func_80159C48( void )
+{
+    D_8015F634->unk_18->unk_414[0].unk_0 |= 8;
+}
 
 INCLUDE_ASM("asm/cdstg016/nonmatchings/AC48", func_80159C70);
 
 INCLUDE_ASM("asm/cdstg016/nonmatchings/AC48", func_80159D4C);
+
+// the handlers main runs, by script argument
+unkStageHandler_t D_8015A28C[1] = {
+    { func_80159C70, func_80159D4C },
+};
 
 /*
 ================
@@ -33,11 +46,49 @@ int main( int argc, char **argv )
     }
 }
 
-INCLUDE_ASM("asm/cdstg016/nonmatchings/AC48", func_80159EB0);
+/*
+================
+func_80159EB0
 
-INCLUDE_ASM("asm/cdstg016/nonmatchings/AC48", func_80159F28);
+Every actor of kind script variable 18: its unk_64 to 0
+================
+*/
+void func_80159EB0( void )
+{
+    s32 i;
 
-INCLUDE_ASM("asm/cdstg016/nonmatchings/AC48", func_80159F68);
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
+            D_8015F634->unk_2C[i].unk_64 = 0;
+        }
+    }
+}
+
+/*
+================
+func_80159F28
+================
+*/
+void func_80159F28( void )
+{
+    D_8015F634->unk_18->unk_434[0] = 0x10;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_4 = 0x230;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_8 = 0x64;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_20 = 0xC;
+}
+
+/*
+================
+func_80159F68
+================
+*/
+void func_80159F68( void )
+{
+    D_8015F634->unk_18->unk_434[1] = 0x10;
+    D_8015F634->unk_18->unk_E4[1].unk_0.unk_4 = 0xA0;
+    D_8015F634->unk_18->unk_E4[1].unk_0.unk_8 = 0x1DC;
+    D_8015F634->unk_18->unk_E4[1].unk_0.unk_20 = 0;
+}
 
 /*
 ================

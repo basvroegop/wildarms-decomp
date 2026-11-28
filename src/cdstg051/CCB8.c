@@ -59,21 +59,74 @@ void func_8015BE1C( void )
     actor->unk_4->unk_C = -1;
 }
 
-INCLUDE_ASM("asm/cdstg051/nonmatchings/CCB8", func_8015BEA8);
+/*
+================
+func_8015BEA8
+
+Every actor of kind 0x32: its unk_64 to 0
+================
+*/
+void func_8015BEA8( void )
+{
+    s32 i;
+
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x32 ) {
+            D_8015F634->unk_2C[i].unk_64 = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg051/nonmatchings/CCB8", func_8015BF20);
 
 INCLUDE_ASM("asm/cdstg051/nonmatchings/CCB8", func_8015C084);
 
-INCLUDE_ASM("asm/cdstg051/nonmatchings/CCB8", func_8015C218);
+/*
+================
+func_8015C218
 
-INCLUDE_ASM("asm/cdstg051/nonmatchings/CCB8", func_8015C260);
+Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+================
+*/
+void func_8015C218( s32 id )
+{
+    unk800D2D38_t *rec;
+    s32 i;
+
+    rec = D_8015CA20;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = id;
+            rec->unk_0 = NULL;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_8015C260
+================
+*/
+void func_8015C260( unk800D2D38_t *rec )
+{
+    D_8015F634->unk_60 = 0x02000000;
+    rec->unk_4 = 0;
+}
 
 INCLUDE_ASM("asm/cdstg051/nonmatchings/CCB8", func_8015C278);
 
 INCLUDE_ASM("asm/cdstg051/nonmatchings/CCB8", func_8015C334);
 
 INCLUDE_ASM("asm/cdstg051/nonmatchings/CCB8", func_8015C540);
+
+// the handlers main runs, by script argument
+unkStageHandler_t D_8015C908[4] = {
+    { func_8015BF20, func_8015C084 },
+    { func_8015C218, func_8015C260 },
+    { func_8015C278, func_8015C334 },
+    { NULL, func_8015C540 },
+};
 
 /*
 ================
@@ -97,9 +150,25 @@ int main( int argc, char **argv )
     }
 }
 
-INCLUDE_ASM("asm/cdstg051/nonmatchings/CCB8", func_8015C670);
+/*
+================
+func_8015C670
+================
+*/
+void func_8015C670( void )
+{
+    D_8015F634->unk_60 = 0x20040001;
+}
 
-INCLUDE_ASM("asm/cdstg051/nonmatchings/CCB8", func_8015C688);
+/*
+================
+func_8015C688
+================
+*/
+void func_8015C688( void )
+{
+    D_8015F634->unk_60 = 0x20000000;
+}
 
 INCLUDE_RODATA("asm/cdstg051/nonmatchings/CCB8", D_8014F040);
 

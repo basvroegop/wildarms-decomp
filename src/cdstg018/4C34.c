@@ -5,7 +5,15 @@
 #include <abs.h>
 #include "cdstg018/4C34.h"
 
-INCLUDE_ASM("asm/cdstg018/nonmatchings/4C34", func_80153C34);
+/*
+================
+func_80153C34
+================
+*/
+void func_80153C34( void )
+{
+    D_8015F634->unk_60 = 0x4004000A;
+}
 
 INCLUDE_ASM("asm/cdstg018/nonmatchings/4C34", func_80153C4C);
 
@@ -51,6 +59,14 @@ s32 func_801552A0( s32 kind )
 INCLUDE_ASM("asm/cdstg018/nonmatchings/4C34", func_801552FC);
 
 INCLUDE_ASM("asm/cdstg018/nonmatchings/4C34", func_80155420);
+
+// the handlers main runs, by script argument
+unkStageHandler_t D_801558F4[4] = {
+    { func_80153C4C, func_80153DF0 },
+    { func_8015407C, func_801542FC },
+    { func_80154AB8, func_80154FD4 },
+    { func_801552FC, func_80155420 },
+};
 
 /*
 ================

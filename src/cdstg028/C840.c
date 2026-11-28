@@ -15,7 +15,18 @@ int main( int argc, char **argv )
 {
 }
 
-INCLUDE_ASM("asm/cdstg028/nonmatchings/C840", func_8015B860);
+/*
+================
+func_8015B860
+================
+*/
+void func_8015B860( void )
+{
+    D_8015F634->unk_18->unk_434[2] = 0x1C;
+    D_8015F634->unk_18->unk_E4[2].unk_0.unk_4 = 0xC8;
+    D_8015F634->unk_18->unk_E4[2].unk_0.unk_8 = 0x980;
+    D_8015F634->unk_18->unk_E4[2].unk_0.unk_20 = 0xC;
+}
 
 /*
 ================
@@ -42,7 +53,23 @@ void func_8015B8A0( void )
     }
 }
 
-INCLUDE_ASM("asm/cdstg028/nonmatchings/C840", func_8015B920);
+/*
+================
+func_8015B920
+
+Character 2: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+================
+*/
+void func_8015B920( void )
+{
+    unkGame_t *game;
+
+    game = D_8015F634->unk_18;
+    if ( !( game->unk_14[2].unk_1 & 0x40 ) ) {
+        game->unk_14[2].unk_4 = game->unk_14[2].unk_6;
+    }
+    game->unk_14[2].unk_8 = game->unk_14[2].unk_A;
+}
 
 INCLUDE_RODATA("asm/cdstg028/nonmatchings/C840", D_8014F040);
 

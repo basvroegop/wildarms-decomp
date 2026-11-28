@@ -54,9 +54,25 @@ void func_80158BBC( void )
     }
 }
 
-INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", func_80158C74);
+/*
+================
+func_80158C74
+================
+*/
+void func_80158C74( void )
+{
+    D_8015F634->unk_60 = 0x10040001;
+}
 
-INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", func_80158C8C);
+/*
+================
+func_80158C8C
+================
+*/
+void func_80158C8C( void )
+{
+    D_8015F634->unk_60 = 0x10000000;
+}
 
 INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", func_80158CA0);
 
@@ -66,7 +82,26 @@ INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", func_8015926C);
 
 INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", func_80159334);
 
-INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", func_801594B4);
+/*
+================
+func_801594B4
+
+1 once the actor's animation has played its entry to the end, or is stopped; else 0
+================
+*/
+s32 func_801594B4( UnkActor_8003ADE8 *actor )
+{
+    unkActorAnimEntry_t *entry;
+    s32 done;
+
+    done = 0;
+    entry = &actor->unk_C.unk_0[actor->unk_C.unk_14];
+    if ( ( actor->unk_C.unk_18 == 0 && actor->unk_C.unk_1A + 1 >= entry->unk_0 )
+         || actor->unk_C.unk_18 == 0x8000 ) {
+        done = 1;
+    }
+    return done;
+}
 
 INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", func_80159500);
 

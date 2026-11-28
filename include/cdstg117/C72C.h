@@ -6,9 +6,38 @@
 #include "cdstg/cdstg.h"
 
 void func_8015DE4C( void );
+void func_8015B72C( s32 n );
+void func_8015B99C( unk800D2D38_t *rec );
+void func_8015BAE0( s32 n );
+void func_8015BBC8( unk800D2D38_t *rec );
+void func_8015BE0C( s32 n );
+void func_8015BEFC( unk800D2D38_t *rec );
+void func_8015C164( s32 n );
+void func_8015C33C( unk800D2D38_t *rec );
+void func_8015C7D8( s32 n );
+void func_8015C954( unk800D2D38_t *rec );
+void func_8015CB70( s32 id );
+void func_8015CD20( unk800D2D38_t *rec );
+void func_8015CFAC( s32 n );
+void func_8015D080( unk800D2D38_t *rec );
+void func_8015D218( s32 n );
+void func_8015D2BC( unk800D2D38_t *rec, char **argv, u32 arg );
+void func_8015D440( s32 id );
+void func_8015D48C( unk800D2D38_t *rec );
+void func_8015D658( void );
+void func_8015DF84( void );
+void func_8015D698( void );
+void func_8015D714( void );
+void func_8015DEB8( void );
+void func_8015DF9C( void );
+void func_8015D9F8( void );
+void func_8015D81C( void );
 int  main( int argc, char **argv );
 
+// this unit's .data
+extern unkStageHandler_t    D_8015E314[12];  // the handler table main dispatches through
+
 // this unit's .data (still asm)
-extern unkStageHandler_t    D_8015E314[];   // the handler table main dispatches through
+extern unk800D2D38_t D_8015E3A8[32];    // the records main runs the program for (the map descriptor points here)
 
 #endif /* CDSTG117_C72C_H */

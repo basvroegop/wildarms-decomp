@@ -4,7 +4,15 @@
 #include "common.h"
 #include "cdstg026/8F34.h"
 
-INCLUDE_ASM("asm/cdstg026/nonmatchings/8F34", func_80157F34);
+/*
+================
+func_80157F34
+================
+*/
+void func_80157F34( void )
+{
+    D_8015F634->unk_60 = 0x40040002;
+}
 
 /*
 ================

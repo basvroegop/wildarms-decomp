@@ -33,7 +33,18 @@ void func_801562BC( void )
     actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
 }
 
-INCLUDE_ASM("asm/cdstg023/nonmatchings/729C", func_80156328);
+/*
+================
+func_80156328
+================
+*/
+void func_80156328( void )
+{
+    D_8015F634->unk_18->unk_434[0] = 0x1E;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_4 = 0xFFF0;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_8 = 0xFFF0;
+    D_8015F634->unk_18->unk_E4[0].unk_0.unk_20 = 0xC;
+}
 
 /*
 ================

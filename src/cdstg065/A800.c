@@ -82,15 +82,60 @@ void func_80159914( void )
     }
 }
 
-INCLUDE_ASM("asm/cdstg065/nonmatchings/A800", func_801599CC);
+/*
+================
+func_801599CC
 
-INCLUDE_ASM("asm/cdstg065/nonmatchings/A800", func_80159A48);
+Every actor of kind 0x6E: its unk_3C.unk_26 to 1
+================
+*/
+void func_801599CC( void )
+{
+    s32 i;
 
-INCLUDE_ASM("asm/cdstg065/nonmatchings/A800", func_80159AC0);
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x6E ) {
+            D_8015F634->unk_2C[i].unk_3C.unk_26 = 1;
+        }
+    }
+}
+
+/*
+================
+func_80159A48
+
+Every actor of kind 0x6E: its unk_3C.unk_26 to 0
+================
+*/
+void func_80159A48( void )
+{
+    s32 i;
+
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x6E ) {
+            D_8015F634->unk_2C[i].unk_3C.unk_26 = 0;
+        }
+    }
+}
+
+/*
+================
+func_80159AC0
+================
+*/
+void func_80159AC0( void )
+{
+    D_8015F634->unk_60 = 0x80040009;
+}
 
 INCLUDE_ASM("asm/cdstg065/nonmatchings/A800", func_80159AD8);
 
 INCLUDE_ASM("asm/cdstg065/nonmatchings/A800", func_80159B94);
+
+// the handlers main runs, by script argument
+unkStageHandler_t D_8015A1D0[1] = {
+    { func_80159AD8, func_80159B94 },
+};
 
 /*
 ================

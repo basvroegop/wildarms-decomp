@@ -6,9 +6,11 @@
 #include "cdstg/cdstg.h"
 
 void func_8015AACC( void );
+void func_8015A820( s32 n );
+void func_8015A8D0( unk800D2D38_t *rec );
 int  main( int argc, char **argv );
 
-// this unit's .data (still asm)
-extern unkStageHandler_t    D_8015ADB4[];   // the handler table main dispatches through
+// this unit's .data
+extern unkStageHandler_t    D_8015ADB4[1];  // the handler table main dispatches through
 
 #endif /* CDSTG043_B820_H */

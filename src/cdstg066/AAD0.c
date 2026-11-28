@@ -15,7 +15,15 @@ s32 func_80159AD0( void )
     return D_8015F634->unk_18->unk_410->unk_E0;
 }
 
-INCLUDE_ASM("asm/cdstg066/nonmatchings/AAD0", func_80159AF8);
+/*
+================
+func_80159AF8
+================
+*/
+void func_80159AF8( void )
+{
+    D_8015F634->unk_18->unk_414[1].unk_0 |= 8;
+}
 
 INCLUDE_ASM("asm/cdstg066/nonmatchings/AAD0", func_80159B20);
 
@@ -81,9 +89,52 @@ s32 func_80159E58( s32 kind )
     return i;
 }
 
-INCLUDE_ASM("asm/cdstg066/nonmatchings/AAD0", func_80159EB4);
+/*
+================
+func_80159EB4
 
-INCLUDE_ASM("asm/cdstg066/nonmatchings/AAD0", func_80159EFC);
+Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+================
+*/
+void func_80159EB4( s32 id )
+{
+    unk800D2D38_t *rec;
+    s32 i;
+
+    rec = D_8015A480;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = id;
+            rec->unk_0 = NULL;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_80159EFC
+
+Unless flag 0x271 is set: the first actor of kind 0x73, once its body has flag 0x80, to state 8,
+and flag 0x271 on
+================
+*/
+void func_80159EFC( void )
+{
+    s32 id;
+
+    id = func_80159E58( 0x73 );
+    if ( func_80159E0C( 0x271 ) == 0 && ( D_8015F634->unk_2C[id].unk_3C.unk_0 & 0x80 ) ) {
+        D_8015F634->unk_2C[id].unk_8C = 8;
+        func_80159D78( 0x271 );
+    }
+}
+
+// the handlers main runs, by script argument
+unkStageHandler_t D_8015A43C[2] = {
+    { func_80159B20, func_80159C44 },
+    { func_80159EB4, func_80159EFC },
+};
 
 /*
 ================

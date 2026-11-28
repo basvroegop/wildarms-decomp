@@ -15,7 +15,15 @@ s32 func_80158510( void )
     return D_8015F634->unk_18->unk_410->unk_E0;
 }
 
-INCLUDE_ASM("asm/cdstg062/nonmatchings/9510", func_80158538);
+/*
+================
+func_80158538
+================
+*/
+void func_80158538( void )
+{
+    D_8015F634->unk_18->unk_414[2].unk_0 |= 8;
+}
 
 /*
 ================

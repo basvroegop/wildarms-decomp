@@ -5,7 +5,20 @@
 #include <abs.h>
 #include "cdstg019/D62C.h"
 
-INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015C62C);
+/*
+================
+func_8015C62C
+================
+*/
+void func_8015C62C( void )
+{
+    if ( D_8015F634->unk_18->unk_434[0] == 3 ) {
+        D_8015F634->unk_18->unk_434[0] = 20;
+    }
+    if ( D_8015F634->unk_18->unk_434[1] == 3 ) {
+        D_8015F634->unk_18->unk_434[1] = 20;
+    }
+}
 
 INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015C684);
 
@@ -50,6 +63,16 @@ INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015D1CC);
 INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015D290);
 
 INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015D49C);
+
+// the handlers main runs, by script argument
+unkStageHandler_t D_8015D8BC[6] = {
+    { NULL, NULL },
+    { func_8015C73C, func_8015CA58 },
+    { func_8015CD24, func_8015CECC },
+    { func_8015D000, func_8015D000 },
+    { func_8015D0E8, func_8015D290 },
+    { func_8015D0E8, func_8015D49C },
+};
 
 /*
 ================

@@ -66,7 +66,7 @@ void func_8015F45C( void )
         }
         game->unk_14[id].unk_8 = game->unk_14[id].unk_A;
         row = ( game->unk_14[id].unk_1C == 4 ) ? 0 : ( game->unk_14[id].unk_1C == 0 ) ? 1 : 2;
-        game->unk_14[id].unk_1C += D_8015F6DC[row][D_8015F634->unk_C() & 0xF];
+        game->unk_14[id].unk_1C += D_8015F6DC[row][D_8015F634->rand() & 0xF];
         if ( game->unk_14[id].unk_1C >= 5 ) {
             game->unk_14[id].unk_1C = 4;
         }

@@ -591,6 +591,8 @@ static void check_r1_r2(ruleset_t *rs)
             tdef_t *b = &g_td[j];
             if (b->f == a->f || strcmp(a->key, b->key) != 0 || strcmp(a->body, b->body) == 0)
                 continue;
+            if (other_programs(a->f->path, b->f->path))
+                continue; /* two programs, never linked together */
             if (a->f->is_sdk && b->f->is_sdk)
                 continue; /* the SDK's own headers are vendor material, not reconstructed source */
             if (map_has(&seen, a->key))

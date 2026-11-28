@@ -73,9 +73,47 @@ INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_80158B04);
 
 INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_80158C2C);
 
-INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_80158E88);
+/*
+================
+func_80158E88
 
-INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_80158ED0);
+Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+================
+*/
+void func_80158E88( s32 id )
+{
+    unk800D2D38_t *rec;
+    s32 i;
+
+    rec = D_801592F8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = id;
+            rec->unk_0 = NULL;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_80158ED0
+================
+*/
+void func_80158ED0( unk800D2D38_t *rec )
+{
+    D_8015F634->unk_60 = 0x02000000;
+    rec->unk_4 = 0;
+}
+
+// the handlers main runs, by script argument
+unkStageHandler_t D_801592A0[5] = {
+    { func_8015752C, func_80157B24 },
+    { func_8015846C, func_801586F4 },
+    { func_80158844, func_801589A8 },
+    { func_80158B04, func_80158C2C },
+    { func_80158E88, func_80158ED0 },
+};
 
 /*
 ================
@@ -99,7 +137,15 @@ int main( int argc, char **argv )
     }
 }
 
-INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_80158F98);
+/*
+================
+func_80158F98
+================
+*/
+void func_80158F98( void )
+{
+    D_8015F634->unk_60 = 0x80040006;
+}
 
 INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F040);
 

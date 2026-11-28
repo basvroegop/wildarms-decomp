@@ -58,7 +58,15 @@ INCLUDE_ASM("asm/cdstg044/nonmatchings/AB64", func_80159C78);
 
 INCLUDE_ASM("asm/cdstg044/nonmatchings/AB64", func_80159EB0);
 
-INCLUDE_ASM("asm/cdstg044/nonmatchings/AB64", func_8015A074);
+/*
+================
+func_8015A074
+================
+*/
+s32 func_8015A074( void )
+{
+    return ( D_8015F634->unk_18->unk_408->unk_0.unk_0 & 0x81 ) == 1;
+}
 
 INCLUDE_ASM("asm/cdstg044/nonmatchings/AB64", func_8015A0A8);
 

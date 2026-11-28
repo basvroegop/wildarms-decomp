@@ -60,9 +60,38 @@ void func_80159F44( unk800D2D38_t *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdstg053/nonmatchings/AA5C", func_80159F98);
+/*
+================
+func_80159F98
 
-INCLUDE_ASM("asm/cdstg053/nonmatchings/AA5C", func_80159FE0);
+Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+================
+*/
+void func_80159F98( s32 id )
+{
+    unk800D2D38_t *rec;
+    s32 i;
+
+    rec = D_8015A418;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = id;
+            rec->unk_0 = NULL;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_80159FE0
+================
+*/
+void func_80159FE0( unk800D2D38_t *rec )
+{
+    D_8015F634->unk_60 = 0x02000000;
+    rec->unk_4 = 0;
+}
 
 INCLUDE_ASM("asm/cdstg053/nonmatchings/AA5C", func_80159FF8);
 

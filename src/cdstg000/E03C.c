@@ -7,7 +7,15 @@
 
 INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015D03C);
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015D080);
+/*
+================
+func_8015D080
+================
+*/
+void func_8015D080( void )
+{
+    D_8015F634->unk_60 = 0x10040002;
+}
 
 INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015D098);
 
@@ -65,6 +73,19 @@ INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015F0A0);
 INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015F198);
 
 INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015F218);
+
+// the handlers main runs, by script argument
+unkStageHandler_t D_8015F694[9] = {
+    { func_8015D098, func_8015D4B4 },
+    { func_8015DD98, func_8015E028 },
+    { func_8015E404, func_8015E5C8 },
+    { func_8015E824, func_8015E910 },
+    { func_8015EAFC, func_8015EB8C },
+    { NULL, func_8015EDC8 },
+    { func_8015EE48, func_8015EEC8 },
+    { func_8015F020, func_8015F0A0 },
+    { func_8015F198, func_8015F218 },
+};
 
 /*
 ================

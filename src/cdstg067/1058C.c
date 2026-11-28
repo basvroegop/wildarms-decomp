@@ -62,17 +62,96 @@ void func_8015F728( unk800D2D38_t *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdstg067/nonmatchings/1058C", func_8015F77C);
+/*
+================
+func_8015F77C
+
+Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+================
+*/
+void func_8015F77C( s32 id )
+{
+    unk800D2D38_t *rec;
+    s32 i;
+
+    rec = D_80160490;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = id;
+            rec->unk_0 = NULL;
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg067/nonmatchings/1058C", func_8015F7C4);
 
-INCLUDE_ASM("asm/cdstg067/nonmatchings/1058C", func_8015F7DC);
+/*
+================
+func_8015F7DC
 
+Every party character's unk_4 down by 92, to 1 at the least
+================
+*/
+void func_8015F7DC( void )
+{
+    unkGame_t *game;
+    s32 i;
+    s32 id;
+
+    game = D_8015F634->unk_18;
+    for ( i = 0; i < 3; i++ ) {
+        id = game->unk_8.unk_0[i];
+        if ( id >= 0 ) {
+            game->unk_14[id].unk_4 -= 92;
+            if ( game->unk_14[id].unk_4 <= 0 ) {
+                game->unk_14[id].unk_4 = 1;
+            }
+        }
+    }
+}
+
+#ifdef NON_MATCHING
+/*
+================
+func_8015F850
+
+Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
+unk_10 cleared
+================
+*/
+void func_8015F850( s32 id )
+{
+    unk800D2D38_t *rec;
+    s32 i;
+
+    rec = D_80160490;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = id;
+            rec->unk_0 = NULL;
+            rec->unk_10 = 0;
+            return;
+        }
+    }
+}
+#else
+// Exact once unk800D2D38_t has members past unk_4 (header request of the cdstg lane: s32
+// unk_8, unk_C, unk_10; s16 unk_14 .. unk_1E); in game_state.h they are still u8 unk_8[0x18]
 INCLUDE_ASM("asm/cdstg067/nonmatchings/1058C", func_8015F850);
+#endif
 
 INCLUDE_ASM("asm/cdstg067/nonmatchings/1058C", func_8015F89C);
 
-INCLUDE_ASM("asm/cdstg067/nonmatchings/1058C", func_8015F914);
+/*
+================
+func_8015F914
+================
+*/
+s32 func_8015F914( void )
+{
+    return ( D_8015F634->unk_18->unk_408->unk_0.unk_0 & 0x81 ) == 1;
+}
 
 INCLUDE_ASM("asm/cdstg067/nonmatchings/1058C", func_8015F948);
 
@@ -167,9 +246,25 @@ int main( int argc, char **argv )
     }
 }
 
-INCLUDE_ASM("asm/cdstg067/nonmatchings/1058C", func_8015FEF4);
+/*
+================
+func_8015FEF4
+================
+*/
+void func_8015FEF4( void )
+{
+    D_8015F634->unk_60 = 0x10040006;
+}
 
-INCLUDE_ASM("asm/cdstg067/nonmatchings/1058C", func_8015FF0C);
+/*
+================
+func_8015FF0C
+================
+*/
+void func_8015FF0C( void )
+{
+    D_8015F634->unk_60 = 0x10000000;
+}
 
 INCLUDE_ASM("asm/cdstg067/nonmatchings/1058C", func_8015FF20);
 

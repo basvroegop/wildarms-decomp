@@ -15,9 +15,41 @@ int main( int argc, char **argv )
 {
 }
 
-INCLUDE_ASM("asm/cdstg009/nonmatchings/9CF8", func_80158D18);
+/*
+================
+func_80158D18
 
-INCLUDE_ASM("asm/cdstg009/nonmatchings/9CF8", func_80158D90);
+Every actor of kind 0x35: its unk_64 to 0
+================
+*/
+void func_80158D18( void )
+{
+    s32 i;
+
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x35 ) {
+            D_8015F634->unk_2C[i].unk_64 = 0;
+        }
+    }
+}
+
+/*
+================
+func_80158D90
+
+Every actor of kind 0x40: its unk_64 to 0
+================
+*/
+void func_80158D90( void )
+{
+    s32 i;
+
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x40 ) {
+            D_8015F634->unk_2C[i].unk_64 = 0;
+        }
+    }
+}
 
 /*
 ================

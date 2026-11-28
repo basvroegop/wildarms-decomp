@@ -6,9 +6,12 @@
 #include "cdstg/cdstg.h"
 
 s32  func_80154200( s32 kind );
+void func_8015425C( s32 n );
+void func_801542DC( unk800D2D38_t *rec );
+void func_801544E4( unk800D2D38_t *rec );
 int  main( int argc, char **argv );
 
-// this unit's .data (still asm)
-extern unkStageHandler_t    D_80154874[];   // the handler table main dispatches through
+// this unit's .data
+extern unkStageHandler_t    D_80154874[2];  // the handler table main dispatches through
 
 #endif /* CDSTG091_5200_H */

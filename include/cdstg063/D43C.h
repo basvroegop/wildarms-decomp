@@ -8,6 +8,10 @@
 s32  func_8015C4D8( s32 kind );
 void func_8015C64C( void );
 void func_8015C534( void );
+void func_8015C43C( void );
+void func_8015C624( void );
+void func_8015C638( void );
+void func_8015C60C( void );
 int  main( int argc, char **argv );
 
 #endif /* CDSTG063_D43C_H */
