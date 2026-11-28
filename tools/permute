@@ -1,11 +1,14 @@
 #!/bin/sh
 # Bounded decomp-permuter searches on one function (skill `permute`; AGENTS.md: a result is a clue, never source).
 #
-#   tools/permute setup <unit> <func> [src.c]   build/permuter/<func>/base/: base.c (the unit preprocessed with
+#   tools/permute setup [<module>/]<unit> <func> [src.c]
+#                                               build/permuter/<func>/base/: base.c (the unit preprocessed with
 #                                               -DNON_MATCHING -DPERMUTER, other function bodies stripped to
 #                                               prototypes), compile.sh (the Makefile's cc1 | maspsx | as pipeline),
-#                                               target.o (asm/main/nonmatchings/<unit>/<func>.s). [src.c] replaces
-#                                               src/main/<unit>.c, e.g. a scratch copy with a private type.
+#                                               target.o (asm/<module>/nonmatchings/<unit>/<func>.s). <module> defaults
+#                                               to main (e.g. cdef11/24 for an overlay unit); the compile flags are
+#                                               the module's own (its GSIZE). [src.c] replaces
+#                                               src/<module>/<unit>.c, e.g. a scratch copy with a private type.
 #   tools/permute score <func>                  compile base.c and print its score and diff (permuter --debug)
 #   tools/permute try <func> <file.c> [-v]      A/B: score an edited copy of base.c, stack offsets included
 #                                               (-v: the full listing)
@@ -35,12 +38,15 @@ exec "$(dirname "$0")/dk" sh -s "$cmd" "$@" <<'EOF'
 set -e
 cmd=$1; shift
 P=/opt/permuter
-mkvar() { printf 'pv:\n\t@echo $(%s)\n' "$1" | make -s --no-print-directory -f Makefile -f - pv; }
+# A Makefile variable as the module's objects see it (target-specific values such as GSIZE included).
+mkvar() { t=build/${mod:-main}/__permute_pv.o
+          printf '%s:\n\t@echo $(%s)\n' "$t" "$1" | make -s --no-print-directory -f Makefile -f - "$t"; }
 
 case $cmd in
 setup)
-    unit=$1 func=$2 src=${3:-src/main/$1.c}
-    asm=asm/main/nonmatchings/$unit/$func.s
+    case $1 in */*) mod=${1%%/*} unit=${1#*/} ;; *) mod=main unit=$1 ;; esac
+    func=$2 src=${3:-src/$mod/$unit.c}
+    asm=asm/$mod/nonmatchings/$unit/$func.s
     [ -f "$asm" ] || { echo "no $asm (run make split?)" >&2; exit 1; }
     d=build/permuter/$func/base
     rm -rf "$d"; mkdir -p "$d"
