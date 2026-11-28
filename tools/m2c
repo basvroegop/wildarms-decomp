@@ -1,8 +1,15 @@
 #!/bin/sh
-# First-draft C for one function: tools/m2c <unit> <function>   (e.g. tools/m2c 13CAC func_80026838)
-# Context: every project header, preprocessed. The draft must still be rewritten to pass decomp-code-rules.
-[ $# -eq 2 ] || { echo "usage: tools/m2c <unit> <function>" >&2; exit 2; }
+# First-draft C for one function: tools/m2c [<module>/]<unit> <function>
+#   e.g. tools/m2c 13CAC func_80026838 (main), tools/m2c ut0/20A0 func_801B2830 (an overlay unit)
+# Context: common.h, main's headers and the module's own headers, preprocessed. The draft must still be
+# rewritten to pass decomp-code-rules.
+[ $# -eq 2 ] || { echo "usage: tools/m2c [<module>/]<unit> <function>" >&2; exit 2; }
+case $1 in */*) mod=${1%%/*} unit=${1#*/} ;; *) mod=main unit=$1 ;; esac
 exec "$(dirname "$0")/dk" sh -c '
+mod=$1 unit=$2 fn=$3
+hdrs="include/common.h include/main/*.h"
+[ "$mod" != main ] && for h in include/$mod/*.h; do [ -f "$h" ] && hdrs="$hdrs $h"; done
+case $mod in cdstg*) hdrs="$hdrs include/cdstg/*.h" ;; esac
 mkdir -p build/m2c &&
-cat include/common.h include/main/*.h | cpp -P -Iinclude -Iinclude/psyq -D_LANGUAGE_C -DM2CTX -undef -nostdinc -D__GNUC__=2 -Dmips -D__mips__ - > build/m2c/ctx.c &&
-python3 /opt/m2c/m2c.py --target mipsel-gcc-c --context build/m2c/ctx.c "asm/main/nonmatchings/$1/$2.s"' sh "$1" "$2"
+cat $hdrs | cpp -P -Iinclude -Iinclude/psyq -D_LANGUAGE_C -DM2CTX -undef -nostdinc -D__GNUC__=2 -Dmips -D__mips__ - > build/m2c/ctx.c &&
+python3 /opt/m2c/m2c.py --target mipsel-gcc-c --context build/m2c/ctx.c "asm/$mod/nonmatchings/$unit/$fn.s"' sh "$mod" "$unit" "$2"

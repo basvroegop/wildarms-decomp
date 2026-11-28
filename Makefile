@@ -93,10 +93,11 @@ build/blobs/.stamp: $(wildcard extracted/*.BIN)
 	done
 	touch $@
 
+# make split M="ut0 cdef11" re-splits only those modules (their asm/<m>/ and build/<m>.ld).
 split: blobs
-	rm -rf asm
+	$(if $(M),rm -rf $(addprefix asm/,$(M)),rm -rf asm)
 	awk '!/= 0x80(1[4-9A-F]|[2-9A-F])[0-9A-F]*;/ && !/visibility:local/ && !/^(main|__main|__SN_ENTRY_POINT) =/' config/symbols.main.txt > build/symbols.main_ext.txt
-	set -e; for m in $(MODULES); do \
+	set -e; for m in $(or $(M),$(MODULES)); do \
 	  splat split config/$$m.yaml; \
 	  if grep -q "^ *$${m}_SDATA_END = " build/$$m.ld; then \
 	    sed -i "s/^    \.$${m}_bss (NOLOAD) :/    .$${m}_bss ALIGN($${m}_SDATA_END, 8) (NOLOAD) :/" build/$$m.ld; \
