@@ -341,6 +341,11 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   bevatten dezelfde handler die een spawn op een willekeurige plek rond entry 0 doet. Die heeft telkens 0x40
   ongebruikte bytes, precies de grootte van één `UnkEffectEntry_80087A74`. Negen daarvan zijn verder byte-exact, en
   in cdgd20 ligt de 0x40 direct onder een VECTOR die wel gebruikt wordt. Nog 48 handlers hebben dezelfde layout.
+- **F. Het stackobject van `main()` (besluit van de gebruiker, 2026-11-28): een array van OT-pointers.** Bewijs: main
+  vult woorden 0-3 met `ClearOTagR`, en `func_80066BBC` gebruikt woord 4 als OT. Typ het als `u_long *ot[N]` (of een
+  struct die met zo'n array begint, als de bytes meer velden tonen). N en de rest van het object volgen uit main
+  (`func_80038D70`, 1EEF4) en zijn gebruikers; wat niet bewezen is, krijgt een `guess:`-commentaar (D). Het
+  ontgrendelt `func_80069128`, `func_80066BBC` (55710) en de tekenfuncties van 6491C.
 - **B. Ongebruikte stackruimte: niet met dummies.** Eerst een gerichte pass met expressievormen waarbij GCC zelf
   ruimte maakt (zie het bewijs bij `func_8002DCFC`). Wat dan overblijft, blijft open of `MATCH-PENDING`.
 - **Uitgevoerd (2026-11-27):** A, C en de muisfuncties.
@@ -389,7 +394,6 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | `D_8011FB10` als woord of als twee halfwords | 1EEF4: `func_80031188`; 281D4: `func_8003C3A4` | één struct of een union |
 | Twee halfwords als één woord vergeleken | 5BA18: `func_800706E0` (`unit->unk_0`/`unk_2` tegen 0x40001) | union of cast-pun |
 | Twee kleurbytes als één woord getest | 1EEF4: `func_80034330` (`anim+0x1C` tegen 0x80800000) | union of losse bytes |
-| Type van de stackstruct van `main()` | 1EEF4: `func_80038D70` (geeft hem alleen door). **Nieuw bewijs (2026-11-28, lane 55710):** het is een array van OT-pointers: main vult woorden 0-3 met `ClearOTagR`, en `func_80066BBC` gebruikt woord 4 als OT. Blokkeert `func_80069128`, `func_80066BBC` en de 6491C-tekenfuncties `func_80076F40`, `77D08`, `78280`, `784E4`, `787E0`, `78B18`. | een type als `u_long *ot[N]` (of een struct met zo'n array); N en de rest van het object zijn nog open |
 | Layout van het gat in `unkGame_t` | `unk_B0[0x34]` plus drie records van 0x30 bytes op `unk_E4` | +0xE4 is gekozen omdat drie records dan precies op `unk_174` eindigen; dat is het zachtste stuk van de layout |
 | Ariteit van `func_8007D660` | 33EE8: `func_80047B88`; 712B4: `8225C`, `833C8`, `83874`, `83C74`, `846F4`, `84A88`; 74684: `85EA8`, `86328`, `871B4`, `87520`, `876C4` | 712B4/74684 geven 7 argumenten mee, 62670/7EDCC 6, en de callee leest alleen arg 4 en 5. Waarschijnlijk ontbrak in het origineel een prototype (R25-uitzondering), maar dat is onbewezen. |
 | `CVECTOR`/`DVECTOR` als woord gebruikt (`*(u_long *)&`) | 7762C: `func_800887AC`, `func_800889E8` (een vergelijking met masker 0xFFFFFF); 13CAC: `func_8002A0EC` (kopie van een DVECTOR als `lw`/`sw`, terwijl een gewone toewijzing `lwl`/`lwr` geeft). Alle drie zijn exacte drafts, geparkeerd. | een cast-pun in het origineel (R4), of een union/macro |
