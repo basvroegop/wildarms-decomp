@@ -525,9 +525,164 @@ INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017D7F0);
 
 INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017DCDC);
 
-INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017E32C);
+/*
+================
+func_8017E32C
 
-INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017E5C8);
+Sets the entry's move to start at its place and end moved by the record's D_8012D3F0 flags
+(unk_10), per axis x, y, z in bits 8-11, 4-7 and 0-3: a distance in units of 0x40, negative
+with the top bit; bits 0x4000, 0x2000, 0x1000 take a random part of up to twice that off, and
+bits 0x40000, 0x20000, 0x10000 move the start along. Its frames left are its frames plus i, and
+the last entry moves the record on. Returns 1
+================
+*/
+s32 func_8017E32C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, UnkEffectEntry_80087A74 *entry,
+                   s32 i )
+{
+    s32 flags = D_8012D3F0[rec - D_800D2CDC].unk_10;
+    s32 nx;
+    s32 ny;
+    s32 nz;
+    s32 d;
+
+    entry->unk_4.unk_1C = entry->unk_4.unk_C;
+    if ( flags & 0xF00 ) {
+        if ( flags & 0x800 ) {
+            d = -( ( ( flags >> 8 ) & 7 ) << 6 );
+        } else {
+            nx = ( flags >> 8 ) & 7;
+            d = nx << 6;
+            if ( flags & 0x4000 ) {
+                d -= rand() % ( nx << 7 );
+            }
+        }
+        entry->unk_4.unk_1C.vx += d << 8;
+        if ( flags & 0x40000 ) {
+            entry->unk_4.unk_C.vx = entry->unk_4.unk_1C.vx;
+        }
+    }
+    if ( flags & 0xF0 ) {
+        if ( flags & 0x80 ) {
+            d = -( ( ( flags >> 4 ) & 7 ) << 6 );
+        } else {
+            ny = ( flags >> 4 ) & 7;
+            d = ny << 6;
+            if ( flags & 0x2000 ) {
+                d -= rand() % ( ny << 7 );
+            }
+        }
+        entry->unk_4.unk_1C.vy += d << 8;
+        if ( flags & 0x20000 ) {
+            entry->unk_4.unk_C.vy = entry->unk_4.unk_1C.vy;
+        }
+    }
+    if ( flags & 0xF ) {
+        if ( flags & 0x8 ) {
+            d = -( ( flags & 7 ) << 6 );
+        } else {
+            nz = flags & 7;
+            d = nz << 6;
+            if ( flags & 0x1000 ) {
+                d -= rand() % ( nz << 7 );
+            }
+        }
+        entry->unk_4.unk_1C.vz += d << 8;
+        if ( flags & 0x10000 ) {
+            entry->unk_4.unk_C.vz = entry->unk_4.unk_1C.vz;
+        }
+    }
+    entry->unk_4.unk_4 = entry->unk_4.unk_0 + i;
+    if ( i == rec->unk_4 - 1 ) {
+        rec->unk_0++;
+    }
+    return 1;
+}
+
+/*
+================
+func_8017E5C8
+
+Effect handler: waits out the record's timer, then shows the obj of each entry in use (0) and
+sets its move (func_8017E32C). After that it counts each entry's frames down: once they are
+below the move's frames it steps the move (func_8017C910), showing the obj (1) on the first of
+them, until the frames or the obj run out. Every twelfth frame, sound 0x1B while an obj of
+kind 0x50, 0x51, 0x5E or 0x66 is shown; the record ends when no entry is left, and takes one
+from D_800D3034
+================
+*/
+// R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
+// live at the exit)
+s32 func_8017E5C8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     live;
+    s32                     loud;
+
+    loud = 0;
+    if ( rec->unk_0 == 1 ) {
+        if ( rec->unk_6 != 0 ) {
+            rec->unk_6--;
+            return;
+        }
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                func_800A17F0( entry, obj, entry->unk_1, 0 );
+                live += func_8017E32C( ctx, rec, entry, i );
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+    } else {
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                if ( move->unk_4 != 0 ) {
+                    move->unk_4--;
+                }
+                if ( move->unk_4 < move->unk_0 ) {
+                    if ( move->unk_4 == move->unk_0 - 1 ) {
+                        func_800A17F0( entry, obj, entry->unk_1, 1 );
+                    }
+                    func_8017C910( move );
+                    func_8006CF9C( move, &obj->unk_4 );
+                    if ( obj->unk_0 ) {
+                        if ( obj->unk_68 == 0x50 || obj->unk_68 == 0x51 || obj->unk_68 == 0x66 ||
+                             obj->unk_68 == 0x5E ) {
+                            loud++;
+                        }
+                        if ( move->unk_4 <= 0 || !obj->unk_66 ) {
+                            entry->unk_0 &= ~0x1;
+                            obj->unk_0 = 0;
+                        } else {
+                            live++;
+                        }
+                    }
+                } else {
+                    live++;
+                }
+            }
+        }
+        if ( live ) {
+            D_80180B5C++;
+            if ( loud && D_80180B5C % 12 == 0 ) {
+                func_800641E0( 0x1B );
+            }
+        } else {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+    }
+}
 
 /*
 ================

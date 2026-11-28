@@ -21,6 +21,7 @@ extern s32                  D_80180CC0;
 extern s32                  D_80180CC4;
 extern s32                  D_80180CC8;
 extern UnkSpawn_8017C070    D_80180CE8;     // the spawn record
+extern s32                  D_80180D10;     // restarts so far (func_8017E3CC)
 
 void func_8017C5B4( s32 r, s32 g, s32 b );
 void func_8017C62C( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );

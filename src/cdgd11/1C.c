@@ -251,7 +251,84 @@ s32 func_8017CEA0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
 
 INCLUDE_ASM("asm/cdgd11/nonmatchings/1C", func_8017CFC8);
 
-INCLUDE_ASM("asm/cdgd11/nonmatchings/1C", func_8017D490);
+/*
+================
+func_8017D490
+
+Effect handler. Step 1: at 16 frames left shows each entry's model (0x1) at a scale of the
+record's D_8012D3F0 word unk_C / 60, a quarter of it as the shrink step, and runs
+func_8006DCA0 on the record target's func_80071C04 id; counts the frames down, and when they
+run out moves the record on with 4 more. Step 2: each model shrinks by its step while its
+frames last, then is dropped; when no entry is left, runs func_8017CE30 on the record's units,
+ends the record and takes one from D_800D3034
+================
+*/
+void func_8017D490( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    s32                     i;
+    s32                     live;
+    // RULE-EXCEPTION: R30, scale also holds the shrink step in step 2; a second local for it
+    // moves the registers of step 1 (tested)
+    s32                     scale;
+    s32                     n;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                if ( entry->unk_4.unk_4 == 16 ) {
+                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    model->unk_1 |= 0x1;
+                    scale = ( D_8012D3F0[rec - D_800D2CDC].unk_C << 12 ) / 60;
+                    entry->unk_4.unk_8 = scale / 4;
+                    model->unk_4.unk_1C.vx = scale;
+                    model->unk_4.unk_1C.vy = scale;
+                    model->unk_4.unk_1C.vz = scale;
+                    func_8006DCA0( ctx, func_80071C04( D_8012D3F0[rec - D_800D2CDC].unk_4 ), -1,
+                                   1 );
+                }
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                if ( entry->unk_4.unk_4 > 0 ) {
+                    entry->unk_4.unk_4--;
+                } else {
+                    rec->unk_0++;
+                    entry->unk_4.unk_4 = 4;
+                }
+            }
+        }
+        break;
+    case 2:
+        live = 0;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                scale = entry->unk_4.unk_8;
+                model->unk_4.unk_1C.vx -= scale;
+                model->unk_4.unk_1C.vy -= scale;
+                model->unk_4.unk_1C.vz -= scale;
+                if ( entry->unk_4.unk_4 > 0 ) {
+                    entry->unk_4.unk_4--;
+                    live++;
+                } else {
+                    entry->unk_0 &= ~0x1;
+                    model->unk_0 = 0;
+                }
+            }
+        }
+        if ( !live ) {
+            n = rec - D_800D2CDC;
+            func_8017CE30( ctx, D_8012D3F0[n].unk_0, D_8012D3F0[n].unk_4 );
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+        break;
+    }
+}
 
 /*
 ================

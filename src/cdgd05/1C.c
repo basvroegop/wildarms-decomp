@@ -228,7 +228,89 @@ s32 func_8017CA98( UnkCtx_80071C48 *ctx, s32 x, s32 y, s32 z )
     }
 }
 
-INCLUDE_ASM("asm/cdgd05/nonmatchings/1C", func_8017CB20);
+/*
+================
+func_8017CB20
+
+Effect handler: waits out the record's timer, then shows the model of each entry in use at
+three times scale and a random turn, spread around the first entry's place (func_800A385C),
+as a 20-frame move to twice its end point. After that it spins the models a little faster each
+frame and shrinks them to nothing over 20 frames; the record ends when no model is left, and
+takes one from D_800D3034 (as cdgd01's func_8017CFA4)
+================
+*/
+void func_8017CB20( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    VECTOR                  pos;
+    s32                     i;
+    s32                     live;
+    s32                     scale;
+    s32                     frames;
+
+    if ( rec->unk_0 == 1 ) {
+        if ( rec->unk_6 != 0 ) {
+            rec->unk_6--;
+            return;
+        }
+        rec->unk_0++;
+        entry = rec->unk_8;
+        pos = rec->unk_8[0].unk_4.unk_2C;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                model->unk_1 |= 0x1;
+                model->unk_4.unk_1C.vx = model->unk_4.unk_1C.vy = model->unk_4.unk_1C.vz = 0x3000;
+                model->unk_4.unk_4.vx = model->unk_4.unk_4.vy = model->unk_4.unk_4.vz =
+                    rand() & 0xFFF;
+                func_800A385C( entry, pos, i, 1 );
+                entry->unk_4.unk_0 = 20;
+                entry->unk_4.unk_4 = 20;
+                entry->unk_4.unk_1C.vx *= 2;
+                entry->unk_4.unk_1C.vy *= 2;
+                entry->unk_4.unk_1C.vz *= 2;
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+            }
+        }
+        rec->unk_6 = 20;
+    } else {
+        live = 0;
+        entry = rec->unk_8;
+        scale = 6;
+        frames = 20;
+        if ( rec->unk_6 != 0 ) {
+            rec->unk_6--;
+        }
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                model->unk_4.unk_4.vx += ( rand() % 4 + 4 ) * 8 + rec->unk_6 * 6;
+                model->unk_4.unk_4.vy += ( rand() % 4 + 4 ) * 8 + rec->unk_6 * 6;
+                model->unk_4.unk_4.vz += ( rand() % 4 + 4 ) * 8 + rec->unk_6 * 6;
+                if ( model->unk_4.unk_1C.vx > 0 ) {
+                    model->unk_4.unk_1C.vx -= ( scale << 12 ) / frames;
+                    model->unk_4.unk_1C.vy -= ( scale << 12 ) / frames;
+                    model->unk_4.unk_1C.vz -= ( scale << 12 ) / frames;
+                }
+                func_8006C250( &entry->unk_4 );
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                if ( model->unk_0 ) {
+                    if ( rec->unk_6 <= 0 ) {
+                        entry->unk_0 &= ~0x1;
+                        model->unk_0 = 0;
+                    } else {
+                        live++;
+                    }
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+    }
+}
 
 /*
 ================
@@ -265,7 +347,77 @@ s32 func_8017CF24( UnkCtx_80071C48 *ctx, s32 x, s32 y, s32 z )
     return 0;
 }
 
-INCLUDE_ASM("asm/cdgd05/nonmatchings/1C", func_8017CFEC);
+/*
+================
+func_8017CFEC
+
+Effect handler. Step 1: waits out the record's timer, then shows each entry's obj (kind
+unk_1, 0) spread around the first entry's place (func_800A385C, by i & 3), after a delay of
+i * 2 + 1 frames, moving over 16 frames (8 for every fourth). Step 2: counts each delay down
+and shows the obj (1) when it runs out, then steps its move until the obj is done and drops
+it; the record ends when no entry is left, and takes one from D_800D3034
+================
+*/
+void func_8017CFEC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    VECTOR                  pos;
+    s32                     i;
+    s32                     far;
+    s32                     live;
+
+    if ( rec->unk_0 == 1 ) {
+        if ( rec->unk_6 != 0 ) {
+            rec->unk_6--;
+            return;
+        }
+        rec->unk_0++;
+        entry = rec->unk_8;
+        pos = rec->unk_8[0].unk_4.unk_C;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( entry->unk_0 & 0x1 ) {
+                far = i & 3;
+                if ( !func_800A1778( entry, &model, &obj ) ) {
+                    func_800A17F0( entry, obj, entry->unk_1, 0 );
+                    func_800A385C( entry, pos, far, 1 );
+                    entry->unk_4.unk_8 = i * 2 + 1;
+                    entry->unk_4.unk_4 = entry->unk_4.unk_0 = far ? 16 : 8;
+                    func_8006CF9C( &entry->unk_4, &obj->unk_4 );
+                }
+            }
+        }
+    } else {
+        live = 0;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                if ( entry->unk_4.unk_8 != 0 ) {
+                    if ( --entry->unk_4.unk_8 == 0 ) {
+                        func_800A17F0( entry, obj, entry->unk_1, 1 );
+                    }
+                    live++;
+                } else {
+                    func_8006C250( &entry->unk_4 );
+                    func_8006CF9C( &entry->unk_4, &obj->unk_4 );
+                    if ( obj->unk_0 ) {
+                        if ( !obj->unk_66 ) {
+                            entry->unk_0 &= ~0x1;
+                            obj->unk_0 = 0;
+                        } else {
+                            live++;
+                        }
+                    }
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+    }
+}
 
 /*
 ================

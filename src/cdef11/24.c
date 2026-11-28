@@ -282,6 +282,83 @@ void func_8017D188( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 #endif
 
 INCLUDE_ASM("asm/cdef11/nonmatchings/24", func_8017D394);
+#ifdef NON_MATCHING
+/*
+================
+func_8017D394
+
+Effect handler. Step 1: shows each entry's obj (kind unk_1, 1) on a circle of radius
+rec->unk_6 around its place, a turn split evenly between the entries from a random start,
+colours the unit's func_80071AAC object (func_800892C4) and sets D_8017D728 to its height
+step. Step 2: each obj spirals in by 2 a frame, swaying up and down, until its radius runs
+out; while the last one is still in its outer half the object sinks by D_8017D728. When no
+entry is left, drops the colour, ends the record, takes one from D_800D3034 and frees it
+(func_800A189C)
+NON_MATCHING: unfinished draft (the worker stopped here); 154 of 221 words differ, built 0x374
+bytes against 0x36C
+================
+*/
+void func_8017D394( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkObj_8008E14C         *target = func_80071AAC( D_8012D3F0[rec - D_800D2CDC].unk_0 );
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkMove_8006C250        *move;  // BUG: read after the step-2 loop even when no entry set it
+    s32                     i;
+    s32                     live;
+    s32                     angle;
+    s32                     step;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        entry = rec->unk_8;
+        rec->unk_0++;
+        step = 0x1000 / rec->unk_4;
+        angle = rand() & 0xFFF;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                func_800A17F0( entry, obj, entry->unk_1, 1 );
+                entry->unk_4.unk_1C.vx = angle;
+                entry->unk_4.unk_1C.vy = angle;
+                entry->unk_4.unk_1C.vz = rec->unk_6;
+                func_8006CF9C( func_800A1918( &entry->unk_4, entry->unk_4.unk_1C.vy, rec->unk_6 ),
+                               &obj->unk_4 );
+            }
+            angle += step;
+        }
+        func_800892C4( target );
+        D_8017D728 = target->unk_0.unk_1C.vy / 2 / ( rec->unk_6 / 2 ) * 2;
+        break;
+    case 2:
+        live = 0;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                if ( ( move->unk_1C.vz -= 2 ) >= 0 ) {
+                    move->unk_1C.vy += 0x40;
+                    move->unk_1C.vx += 0x100;
+                    func_800A1918( move, move->unk_1C.vy, move->unk_1C.vz );
+                    move->unk_2C.vy = move->unk_C.vy + ( rsin( move->unk_1C.vx ) * move->unk_1C.vz / 4096 << 7 );
+                    live++;
+                    func_8006CF9C( move, &obj->unk_4 );
+                }
+            }
+        }
+        if ( move->unk_1C.vz >= rec->unk_6 / 2 ) {
+            target->unk_0.unk_1C.vy -= D_8017D728;
+        }
+        if ( !live ) {
+            func_80089394( target );
+            rec->unk_0 = 0;
+            D_800D3034--;
+            func_800A189C( rec );
+        }
+        break;
+    }
+}
+#endif
 
 void func_8017D700(void) {
 }

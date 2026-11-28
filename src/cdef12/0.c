@@ -6,7 +6,50 @@
 
 #include <rand.h>
 
-INCLUDE_ASM("asm/cdef12/nonmatchings/0", func_8017C000);
+/*
+================
+func_8017C000
+
+Starts effect 0x4B0 from unit to target: seven pairs of entries (one of kind D_8017DCD8, one of
+kind 0x4F) from unit's place to target's (each plus its offset), spread on a circle, each pair
+after its delay D_8017DCD0, starting at a random pair; then sound 0x1A
+================
+*/
+s32 func_8017C000( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entries[14];
+    s32 i;
+    s32 k;
+    s32 angle;
+    s32 id;
+
+    k = ( rand() % 7 ) * 2;
+    for ( i = 0; i < 14; i++ ) {
+        if ( !( i & 1 ) ) {
+            entries[i].unk_0 = 4;
+            entries[i].unk_1 = D_8017DCD8[k / 2];
+        } else {
+            entries[i].unk_0 = 2;
+            entries[i].unk_1 = 0x4F;
+        }
+        entries[i].unk_4.unk_C = func_80071A8C( unit )->unk_2C;
+        entries[i].unk_4.unk_1C = func_80071A8C( target )->unk_2C;
+        func_8006CEF4( &entries[i].unk_4.unk_C, func_80071A94( unit ) );
+        func_8006CEF4( &entries[i].unk_4.unk_1C, func_80071A94( target ) );
+        angle = ( i / 2 ) * 0x249;
+        entries[i].unk_4.unk_C.vx += ( rcos( angle ) / 128 ) << 8;
+        entries[i].unk_4.unk_C.vy += ( rsin( angle ) / 128 ) << 8;
+        entries[i].unk_4.unk_8 = D_8017DCD0[k / 2];
+        k++;
+        k %= 14;
+    }
+    id = func_800A1C6C( ctx, 0x4B0, 14, entries );
+    if ( id >= 0 ) {
+        D_8012D3F0[id].unk_4 = target;
+    }
+    func_800641E0( 0x1A );
+    return 0;
+}
 
 /*
 ================

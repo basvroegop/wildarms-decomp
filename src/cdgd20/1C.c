@@ -310,10 +310,6 @@ Effect handler. Step 1: shows each entry's model (flags 0x1, 0x20), placed, whit
 func_8006DCA0 on the record target's func_80071C04 id. Step 2: each model, coloured (0x8),
 spins by 0x10 a frame and fades by one a frame until its colour is gone, then is dropped; the
 record ends when no entry is left, and takes one from D_800D3034
-NON_MATCHING: header. Retail sign-extends func_80071C04's result to 16 bits before
-func_8006DCA0, as all 16 overlay calls of it do (see cdef08 func_8017EDDC): its prototype in
-5BA18.h, or func_8006DCA0's id parameter, is 16 bits wide. That sign extension is the only
-difference left
 ================
 */
 void func_8017CBDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )

@@ -326,6 +326,75 @@ s32 func_8017D3BC( UnkCtx_80071C48 *ctx, VECTOR *pos, SVECTOR *rot )
 }
 
 INCLUDE_ASM("asm/cdgd01/nonmatchings/20", func_8017D4A4);
+#ifdef NON_MATCHING
+/*
+================
+func_8017D4A4
+
+Effect handler. Step 1: shows each entry's obj (kind unk_1, 1) and sets its move: from its
+place 1000 out along unk_0 to 150 out, 64 frames. Step 2: steps each move until its frames run
+out, then drops the obj; the record ends when no entry is left, and takes one from D_800D3034
+NON_MATCHING: group B (unused stack), the 0x50 family: retail keeps model and obj at sp+0x60 with
+0x50 bytes of locals below them that nothing reads (as cdgd19 func_8017CEE8). The code is exact with
+them (tested).
+================
+*/
+void func_8017D4A4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                func_800A17F0( entry, obj, entry->unk_1, 1 );
+                move = &entry->unk_4;
+                func_800A1918( move, move->unk_0, 1000 );
+                move->unk_1C.vx = move->unk_2C.vx;
+                move->unk_1C.vy = move->unk_2C.vy;
+                move->unk_1C.vz = move->unk_2C.vz;
+                func_800A1918( move, move->unk_0, 150 );
+                move->unk_C.vx = move->unk_2C.vx;
+                move->unk_C.vy = move->unk_2C.vy;
+                move->unk_C.vz = move->unk_2C.vz;
+                func_8006CF9C( move, &obj->unk_4 );
+                move->unk_8 = 0;
+                move->unk_4 = 64;
+                move->unk_0 = 64;
+            }
+        }
+        break;
+    case 2:
+        live = 0;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                func_8006C250( move );
+                func_8006CF9C( move, &obj->unk_4 );
+                if ( entry->unk_4.unk_4 != 0 ) {
+                    live++;
+                } else {
+                    entry->unk_0 &= ~0x1;
+                    obj->unk_0 = 0;
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+        break;
+    }
+}
+#endif
 
 /*
 ================

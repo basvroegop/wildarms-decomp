@@ -525,7 +525,87 @@ INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017D7F0);
 
 INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017DCDC);
 
-INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017E1FC);
+/*
+================
+func_8017E1FC
+
+Sets the entry's move to start at its place (with bit 0x40000 of the record's D_8012D3F0 word
+unk_8, at the unit's place) and end moved by the record's D_8012D3F0 flags (unk_10), as cdef02's
+func_8017E32C; with bit 0x200000 a y distance below 0 moves the start along and the end twice
+as far, and one above 0 moves the end the other way. Returns 1
+================
+*/
+s32 func_8017E1FC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, UnkEffectEntry_80087A74 *entry,
+                   s32 i )
+{
+    s32 n = rec - D_800D2CDC;
+    s32 flags = D_8012D3F0[n].unk_10;
+    UnkUnit_80071C48 *unit = D_8012D3F0[n].unk_0;
+    s32 nx;
+    s32 ny;
+    s32 nz;
+    s32 d;
+
+    if ( D_8012D3F0[n].unk_8 & 0x40000 ) {
+        entry->unk_4.unk_C = func_80071A8C( unit )->unk_2C;
+    }
+    entry->unk_4.unk_1C = entry->unk_4.unk_C;
+    if ( flags & 0xF00 ) {
+        if ( flags & 0x800 ) {
+            d = -( ( ( flags >> 8 ) & 7 ) << 6 );
+        } else {
+            nx = ( flags >> 8 ) & 7;
+            d = nx << 6;
+            if ( flags & 0x4000 ) {
+                d -= rand() % ( nx << 7 );
+            }
+        }
+        entry->unk_4.unk_1C.vx += d << 8;
+        if ( flags & 0x40000 ) {
+            entry->unk_4.unk_C.vx = entry->unk_4.unk_1C.vx;
+        }
+    }
+    if ( flags & 0xF0 ) {
+        if ( flags & 0x80 ) {
+            d = -( ( ( flags >> 4 ) & 7 ) << 6 );
+        } else {
+            ny = ( flags >> 4 ) & 7;
+            d = ny << 6;
+            if ( flags & 0x2000 ) {
+                d -= rand() % ( ny << 7 );
+            }
+        }
+        if ( flags & 0x200000 ) {
+            if ( d < 0 ) {
+                entry->unk_4.unk_C.vy += d << 8;
+                entry->unk_4.unk_1C.vy = entry->unk_4.unk_C.vy + ( d << 8 );
+            } else {
+                entry->unk_4.unk_1C.vy -= d << 8;
+            }
+        } else {
+            entry->unk_4.unk_1C.vy += d << 8;
+            if ( flags & 0x20000 ) {
+                entry->unk_4.unk_C.vy = entry->unk_4.unk_1C.vy;
+            }
+        }
+    }
+    if ( flags & 0xF ) {
+        if ( flags & 0x8 ) {
+            d = -( ( flags & 7 ) << 6 );
+        } else {
+            nz = flags & 7;
+            d = nz << 6;
+            if ( flags & 0x1000 ) {
+                d -= rand() % ( nz << 7 );
+            }
+        }
+        entry->unk_4.unk_1C.vz += d << 8;
+        if ( flags & 0x10000 ) {
+            entry->unk_4.unk_C.vz = entry->unk_4.unk_1C.vz;
+        }
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017E4E0);
 #ifdef NON_MATCHING
@@ -606,7 +686,56 @@ void func_8017E4E0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 }
 #endif
 
-INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017E758);
+/*
+================
+func_8017E758
+
+Entry step: at step 1 places the model (func_8017D2EC, half a turn), white, in a random one of
+eight colour slots (flags 0x4, 0x8), and the last entry sets bit 0x80 of the record's flags
+and moves the record on; at step 2 drops the entry and shows func_800A1BB0's kind 0, 0x50 at
+its place, every fourth entry runs func_800A1C3C on target, the first colours target's
+func_80071AAC object (D_801804A8, D_801804C8) and the last drops that colour. Returns 1 while
+the entry lives
+================
+*/
+s32 func_8017E758( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
+                   UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model )
+{
+    s32 n = rec - D_800D2CDC;
+    UnkUnit_80071C48 *unit = D_8012D3F0[n].unk_0;
+    UnkUnit_80071C48 *target = D_8012D3F0[n].unk_4;
+    s32 *flags = &D_8012D3F0[n].unk_8;
+    s32 live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        live = 1;
+        func_8017D2EC( entry, model, 0, 0x800, 0 );
+        model->unk_2 = rand() % 8;
+        model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0x80;
+        model->unk_1 |= 0xC;
+        if ( i == rec->unk_4 - 1 ) {
+            *flags |= 0x80;
+            rec->unk_0++;
+        }
+        break;
+    case 2:
+        live = 0;
+        entry->unk_0 &= ~0x1;
+        model->unk_0 = 0;
+        func_800A1BB0( ctx, 0, 0x50, entry->unk_4.unk_2C, 0x7D00 );
+        if ( !( i & 3 ) ) {
+            func_800A1C3C( ctx, target, unit );
+        }
+        if ( i == 0 ) {
+            func_800890F8( func_80071AAC( target ), D_801804A8, D_801804C8 );
+        } else if ( i == rec->unk_4 - 1 ) {
+            func_80089394( func_80071AAC( target ) );
+        }
+        break;
+    }
+    return live;
+}
 
 /*
 ================
@@ -695,7 +824,52 @@ void func_8017EB90( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
 
 INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017ED20);
 
-INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017F4D8);
+/*
+================
+func_8017F4D8
+
+Entry step: sways the entry about its end unk_C by unit's height (func_80071AF4) along its
+frames left: at step 2 x by the cosine (the other way for entries after the first), y against
+the cosine and z against the sine; at step 3 only y, by the sine times 10; at step 9 x by the
+sine (the other way after the first), y against the sine and z against the cosine
+================
+*/
+void func_8017F4D8( UnkEffect_800877E8 *rec, s32 i, UnkEffectEntry_80087A74 *entry,
+                    UnkModel_800789BC *model )
+{
+    UnkMove_8006C250 *move = &entry->unk_4;
+    s32 r = func_80071AF4( D_8012D3F0[rec - D_800D2CDC].unk_0 );
+
+    switch ( rec->unk_0 - 1 ) {
+    case 1:
+        if ( i == 0 ) {
+            move->unk_2C.vx = move->unk_C.vx + rcos( move->unk_4 << 7 ) * r / 4096;
+            move->unk_2C.vy = move->unk_C.vy - rcos( move->unk_4 << 7 ) * r / 4096;
+            move->unk_2C.vz = move->unk_C.vz - rsin( move->unk_4 << 7 ) * r / 4096;
+        } else {
+            move->unk_2C.vx = move->unk_C.vx - rcos( move->unk_4 << 7 ) * r / 4096;
+            move->unk_2C.vy = move->unk_C.vy - rcos( move->unk_4 << 7 ) * r / 4096;
+            move->unk_2C.vz = move->unk_C.vz - rsin( move->unk_4 << 7 ) * r / 4096;
+        }
+        break;
+    case 2:
+        move->unk_2C.vx = move->unk_C.vx;
+        move->unk_2C.vy = move->unk_C.vy + ( rsin( move->unk_4 << 7 ) * 10 / 4096 << 8 );
+        move->unk_2C.vz = move->unk_C.vz;
+        break;
+    case 8:
+        if ( i == 0 ) {
+            move->unk_2C.vx = move->unk_C.vx + rsin( move->unk_4 << 7 ) * r / 4096;
+            move->unk_2C.vy = move->unk_C.vy - rsin( move->unk_4 << 7 ) * r / 4096;
+            move->unk_2C.vz = move->unk_C.vz - rcos( move->unk_4 << 7 ) * r / 4096;
+        } else {
+            move->unk_2C.vx = move->unk_C.vx - rsin( move->unk_4 << 7 ) * r / 4096;
+            move->unk_2C.vy = move->unk_C.vy - rsin( move->unk_4 << 7 ) * r / 4096;
+            move->unk_2C.vz = move->unk_C.vz - rcos( move->unk_4 << 7 ) * r / 4096;
+        }
+        break;
+    }
+}
 
 /*
 ================

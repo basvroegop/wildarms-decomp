@@ -21,6 +21,8 @@ extern VECTOR               D_801823AC[3];  // the places of func_8017E128
 extern u8                   D_801823DC[8];  // kinds by D_800D28D8 (func_8017E264)
 extern u8                   D_801823E4[8];
 extern s32                  D_801823EC;     // a frame counter (func_8017EDD8)
+extern s16                  D_801823F0[12]; // the turns of func_8017FC78's entries
+extern s16                  D_80182408[12]; // their pitches
 extern s32                  D_80182420[8];  // model ids, by the record word (func_8017FFE8)
 extern UnkSpawn_8017C070    D_80182458;     // the spawn record
 

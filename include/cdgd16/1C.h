@@ -17,5 +17,6 @@ void func_8017C578( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_8017C478( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_8017C5F4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 s32  func_8017CAEC( UnkCtx_80071C48 *ctx, VECTOR *pos );
+s32  func_8017CF28( UnkCtx_80071C48 *ctx );
 
 #endif /* CDGD16_1C_H */

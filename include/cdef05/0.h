@@ -8,6 +8,10 @@
 #include "common.h"
 #include "main/main.h"
 
+// .data (still assembly: asm/cdef05/data/5464.data.s)
+extern u8                   D_80181464[7];  // the delays of func_8017D1E8's pairs
+extern u8                   D_8018146C[7];  // their kinds
+
 void func_8017D448( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 void func_8017C000( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 void func_8017C07C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );

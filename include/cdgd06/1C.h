@@ -8,6 +8,9 @@
 #include "common.h"
 #include "main/main.h"
 
+// .data (still assembly: asm/cdgd06/data/1448.data.s)
+extern u8                   D_8017D498;     // 1: one entry per start instead of 16
+
 void func_8017C428( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 void func_8017C4B0( UnkCtx_80071C48 *ctx );
 void func_8017C4F0( UnkCtx_80071C48 *ctx );

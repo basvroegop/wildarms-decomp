@@ -507,7 +507,52 @@ s32 func_8017D178( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdef05/nonmatchings/0", func_8017D1E8);
+/*
+================
+func_8017D1E8
+
+Starts effect 0x32D from unit to target: seven pairs of entries (one of kind D_8018146C, one of
+kind 0x4F) from unit's place to target's (each plus its offset), spread on a circle at depth
+-0x28, each pair after its delay D_80181464, starting at a random pair; then sound 0x1A (as
+cdef12's func_8017C000)
+================
+*/
+s32 func_8017D1E8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entries[14];
+    s32 i;
+    s32 k;
+    s32 angle;
+    s32 id;
+
+    k = ( rand() % 7 ) * 2;
+    for ( i = 0; i < 14; i++ ) {
+        if ( !( i & 1 ) ) {
+            entries[i].unk_0 = 4;
+            entries[i].unk_1 = D_8018146C[k / 2];
+        } else {
+            entries[i].unk_0 = 2;
+            entries[i].unk_1 = 0x4F;
+        }
+        entries[i].unk_4.unk_C = func_80071A8C( unit )->unk_2C;
+        entries[i].unk_4.unk_1C = func_80071A8C( target )->unk_2C;
+        func_8006CEF4( &entries[i].unk_4.unk_C, func_80071A94( unit ) );
+        func_8006CEF4( &entries[i].unk_4.unk_1C, func_80071A94( target ) );
+        angle = ( i / 2 ) * 0x249;
+        entries[i].unk_4.unk_C.vx += ( rcos( angle ) / 256 ) << 8;
+        entries[i].unk_4.unk_C.vy += ( rsin( angle ) / 256 ) << 8;
+        entries[i].unk_4.unk_C.vz = -0x2800;
+        entries[i].unk_4.unk_8 = D_80181464[k / 2];
+        k++;
+        k %= 14;
+    }
+    id = func_800A1C6C( ctx, 0x32D, 14, entries );
+    if ( id >= 0 ) {
+        D_8012D3F0[id].unk_4 = target;
+    }
+    func_800641E0( 0x1A );
+    return 0;
+}
 
 /*
 ================
@@ -659,7 +704,90 @@ void func_8017ECB0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdef05/nonmatchings/0", func_8017EEDC);
+/*
+================
+func_8017EEDC
+
+Effect handler. Step 1: shows each entry's model (0x1), placed, as a 64-frame move after
+i * 8 + 64, turned to face along it (half a turn more when the record target is a party unit)
+and flat (0, 0x100, 0). Step 2: steps each move once its delay is down to 64 frames, widening
+the model by 0x40 a frame, until its frames run out, then drops it; when no entry is left,
+plays sound 0x25, runs func_800A2194 on the record target, ends the record and takes one from
+D_800D3034
+================
+*/
+void func_8017EEDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     live;
+    s32                     angle;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                model->unk_1 |= 0x1;
+                func_8006CF9C( move, &model->unk_4 );
+                entry->unk_4.unk_4 = i * 8 + 0x40;
+                entry->unk_4.unk_0 = 0x40;
+                // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended (5BA18.h)
+                angle = func_8006C6A0( entry->unk_4.unk_C.vz, entry->unk_4.unk_C.vx,
+                                       entry->unk_4.unk_1C.vz, entry->unk_4.unk_1C.vx );
+                model->unk_4.unk_4.vy = angle;
+                if ( D_8012D3F0[rec - D_800D2CDC].unk_4->unk_4 ) {
+                    model->unk_4.unk_4.vy = angle + 0x800;
+                }
+                model->unk_4.unk_4.vx = func_8006C7B8( entry->unk_4.unk_C.vy,
+                                                       entry->unk_4.unk_C.vz,
+                                                       entry->unk_4.unk_1C.vy,
+                                                       entry->unk_4.unk_1C.vz );
+                model->unk_4.unk_1C.vy = 0x100;
+                model->unk_4.unk_1C.vz = 0;
+                model->unk_4.unk_1C.vx = 0;
+            }
+        }
+        break;
+    case 2:
+        live = 0;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                if ( move->unk_4 != 0 ) {
+                    if ( move->unk_4 <= 0x40 ) {
+                        func_8006C250( move );
+                        func_8006CF9C( move, &model->unk_4 );
+                        model->unk_4.unk_1C.vx += 0x40;
+                        model->unk_4.unk_1C.vz += 0x40;
+                    } else {
+                        move->unk_4--;
+                    }
+                    if ( move->unk_4 > 0 ) {
+                        live++;
+                    } else {
+                        entry->unk_0 &= ~0x1;
+                        model->unk_0 = 0;
+                    }
+                }
+            }
+        }
+        if ( !live ) {
+            func_800641E0( 0x25 );
+            func_800A2194( ctx, D_8012D3F0[rec - D_800D2CDC].unk_4, 0x10, 3, 4, 0x70, 0x70 );
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/cdef05/nonmatchings/0", func_8017F220);
 
