@@ -441,6 +441,13 @@ Alle verzoeken tot en met de structuurlane van 2026-11-26 zijn verwerkt. Nog ope
   - **`u8 D_800D2CAC[2]`:** moet in 1EEF4 gedefinieerd worden (voor `func_80030058`), en `func_80080B90` in 6C9EC
     moet dan anders gespeld worden (dezelfde bytes).
   - **`UnkNumRect_8007DDBC`:** is misschien PsyQ `RECT`, maar dat is onbewezen.
+- **Uit lane 33EE8, deel 3 (2026-11-28):**
+  - **`game_tables.h` `unkLevel_t`:** `unk_4_0`/`unk_4_8` worden `u8`-members in plaats van bitfields van 8 bits.
+    De layout blijft gelijk. Getest: maakt `func_80046CE8` exact, en alle 165 gates blijven OK.
+  - **`unk801341E8_t`:** krijgt een subrecord op +0x14A (state, kind). Daarmee is `func_8004AB98` eerlijk te
+    schrijven.
+  - **Nog open, al eerder gevraagd:** prototypes uit 281D4 (`func_8003B330`, `func_8003B8DC`), `D_800D2D4E` als
+    `s16` (1EEF4) en het prototype van `func_8002F130`.
 - **Uit lane 6C9EC (2026-11-27):** verwerkt in header-lane ronde 6.
 - **Na header-lane ronde 6 (2026-11-27):** nog open:
   - `func_800995D8`: prototype onbewezen. Twee callers geven `(ctx, n)` mee; ze staan nu met een

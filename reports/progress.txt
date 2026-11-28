@@ -1,6 +1,6 @@
 module main (extracted/WILDARMS.EXE)
-  matched under the rules   1340 / 1641  functions ( 81.7%)     291060 / 584320   bytes ( 49.8%)
-  bytes matched             1345 / 1641  functions ( 82.0%)     293800 / 584320   bytes ( 50.3%)
+  matched under the rules   1345 / 1641  functions ( 82.0%)     296940 / 584320   bytes ( 50.8%)
+  bytes matched             1350 / 1641  functions ( 82.3%)     299680 / 584320   bytes ( 51.3%)
  unit src/main/10770.c
   matched under the rules     17 / 19    functions ( 89.5%)       2292 / 5560     bytes ( 41.2%)
   bytes matched               17 / 19    functions ( 89.5%)       2292 / 5560     bytes ( 41.2%)
@@ -32,8 +32,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     27 / 44    functions ( 61.4%)       5628 / 26596    bytes ( 21.2%)
   bytes matched               27 / 44    functions ( 61.4%)       5628 / 26596    bytes ( 21.2%)
  unit src/main/33EE8.c
-  matched under the rules    190 / 216   functions ( 88.0%)      34396 / 54892    bytes ( 62.7%)
-  bytes matched              191 / 216   functions ( 88.4%)      34888 / 54892    bytes ( 63.6%)
+  matched under the rules    195 / 216   functions ( 90.3%)      40276 / 54892    bytes ( 73.4%)
+  bytes matched              196 / 216   functions ( 90.7%)      40768 / 54892    bytes ( 74.3%)
  unit src/main/41554.c
   matched under the rules     69 / 79    functions ( 87.3%)      15316 / 23900    bytes ( 64.1%)
   bytes matched               69 / 79    functions ( 87.3%)      15316 / 23900    bytes ( 64.1%)
@@ -122,7 +122,7 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules      9 / 12    functions ( 75.0%)       1492 / 3512     bytes ( 42.5%)
   bytes matched                9 / 12    functions ( 75.0%)       1492 / 3512     bytes ( 42.5%)
  MATCH-PENDING (bytes match, a [match] rule fails): 5
-   func_8004F9D8                src/main/33EE8.c:5227: R17 self-assignment
+   func_8004F9D8                src/main/33EE8.c:5516: R17 self-assignment
    func_8005FE24                src/main/48D0C.c:1745: R17 local 'rect' is never used
    func_800602F8                src/main/48D0C.c:1908: R17 local 'rect' is never used
    func_80063B00                src/main/51BE4.c:745: R17 self-assignment
