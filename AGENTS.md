@@ -331,6 +331,10 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
     blok, na een `return`, en in een inline helper.
 
   Over het accepteren van zo'n restant-local (R17 "genuine", met een R36-label) moet de gebruiker beslissen.
+- **B, extra bewijs uit de overlays (2026-11-28):** tien overlays (cdef08, cdgd00/05/07/09/10/15/17/19/20)
+  bevatten dezelfde handler die een spawn op een willekeurige plek rond entry 0 doet. Die heeft telkens 0x40
+  ongebruikte bytes, precies de grootte van één `UnkEffectEntry_80087A74`. Negen daarvan zijn verder byte-exact, en
+  in cdgd20 ligt de 0x40 direct onder een VECTOR die wel gebruikt wordt. Nog 48 handlers hebben dezelfde layout.
 - **B. Ongebruikte stackruimte: niet met dummies.** Eerst een gerichte pass met expressievormen waarbij GCC zelf
   ruimte maakt (zie het bewijs bij `func_8002DCFC`). Wat dan overblijft, blijft open of `MATCH-PENDING`.
 - **Uitgevoerd (2026-11-27):** A, C en de muisfuncties.
