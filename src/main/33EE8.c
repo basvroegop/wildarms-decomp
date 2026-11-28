@@ -21,12 +21,16 @@ s32 D_800D2640 = 0;
 s16 D_800D2E54;                     /* .sbss common: this unit reaches it through $gp */
 s16 D_800D2E68;
 s32 D_800D2E24;
+s16 D_800D2F18;
+s16 D_800D2F1A;
+s16 D_800D2F1C;
 s16 D_800D2F1E;
 s16 D_800D2F24;
 s16 D_800D2F26;
 s16 D_800D2F2C;
 s16 D_800D2F2E;
 s16 D_800D2F34;
+s16 D_800D2F36;
 s16 D_800D2F38;
 s16 D_800D2F6C;
 s16 D_800D2F6E;
@@ -1220,19 +1224,13 @@ void func_80046BFC( unkCharacter_t *ch, s32 id )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80046CE8);
-#ifdef NON_MATCHING
 /*
 ================
 func_80046CE8
 
 Recomputes ch's unk_6 (unk_20[2] flags 0x60 of entry id) and unk_A (flags 0x18) from its level
-records up to its level; with clamp, unk_4 and unk_8 are cut down to them
-
-NON_MATCHING (exact with a header fix): byte-exact once game_tables.h's unkLevel_t has unk_4_0
-and unk_4_8 as u8 members instead of 8-bit fields (same layout; all gates stay green and no C
-function changes, tested): retail walks each column with a byte pointer from the member's
-address, which a bitfield cannot give. Requested from the shared-headers lane
+records up to its level; with clamp, unk_4 and unk_8 are cut down to them. Each column is
+walked with a byte pointer from the member's address, stepping one record at a time
 ================
 */
 void func_80046CE8( unkCharacter_t *ch, s32 id, s32 clamp )
@@ -1266,7 +1264,6 @@ void func_80046CE8( unkCharacter_t *ch, s32 id, s32 clamp )
         }
     }
 }
-#endif
 
 /*
 ================
@@ -3466,8 +3463,8 @@ s32 func_8004AA24( unk80133EBC_t *rec )
 ================
 func_8004AA90
 
-Starts the player's unk_14A with kind (unk_14C) when nothing else holds the player: no menu
-(D_800D2FB4, D_800D2C38), kind not 0xFF, the player idle (unk_14A, func_8003126C, unk_58,
+Starts the player's action unk_14A with kind when nothing else holds the player: no menu
+(D_800D2FB4, D_800D2C38), kind not 0xFF, the player idle (no action, func_8003126C, unk_58,
 unk_60, the leader's flag 0x80, unk_18 0x8E000) and, for kind 4, no D_8012DEA8 record of kind
 0x10; otherwise clears D_800D2D44
 ================
@@ -3477,18 +3474,353 @@ void func_8004AA90( unkGame_t *game, s32 kind )
     unk801341E8_t *player;
 
     player = game->unk_410;
-    if ( D_800D2FB4 == 0 && D_800D2C38 == 0 && kind != 0xFF && player->unk_14A == 0
+    if ( D_800D2FB4 == 0 && D_800D2C38 == 0 && kind != 0xFF && player->unk_14A.unk_0 == 0
          && !func_8003126C() && player->unk_58 == 0 && player->unk_60 == 0
          && !( game->unk_408->unk_0.unk_0 & 0x80 ) && !( player->unk_18 & 0x8E000 )
-         && ( player->unk_14C != 4 || !func_80042870( 0x10 ) ) ) {
-        player->unk_14A = 1;
-        player->unk_14C = kind;
+         && ( player->unk_14A.unk_2 != 4 || !func_80042870( 0x10 ) ) ) {
+        player->unk_14A.unk_0 = 1;
+        player->unk_14A.unk_2 = kind;
         return;
     }
     D_800D2D44 = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004AB98);
+/*
+================
+Fld_ActorDefFlagOff
+
+Whether def's flag unk_0 is clear, or def has none (invented name, R7). Retail materialises the
+result (1 on the branch, the call's == 0 after it) before func_8004AB98 tests it, as an inlined
+return value is; an || in the test itself branches instead
+================
+*/
+static inline s32 Fld_ActorDefFlagOff( UnkActorDef_800588A4 *def )
+{
+    if ( def->unk_0 < 0 ) {
+        return 1;
+    }
+    return !func_80050E4C( def->unk_0 );
+}
+
+/*
+================
+func_8004AB98
+
+One step of func_800374A0's chain: runs the player's action unk_14A (func_8004AA90 starts it)
+by its kind, with its sound (kind + 10). State 1 starts the action; -1 and -2 run it; on 1 or 3
+afterwards it ends, starting the script of the actor the leader touches when the kind asks for
+it (func_8004AA24), and 1 then goes on to 2, which waits for the player's animation to end
+(kind 7 then takes the map's exit, func_800657C8). Kind 2 also holds the player and the party
+(flags | 0x30000000). D_800D2D44 is cleared once the action is over
+================
+*/
+s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
+{
+    unk801341E8_t       *pl;
+    unk80133EBC_t       *leader;
+    unk801341E8Act_t    *act;
+    UnkActor_8003ADE8   *actor;
+    unkActorAnim_t      *anim;
+    unkActorAnimEntry_t *entry;
+    s32                 x;
+    s32                 z;
+    s32                 i;
+    s32                 n;
+    u8                  c;
+    s32                 touched;
+
+    touched = 0;
+    pl = game->unk_410;
+    leader = game->unk_408;
+    act = &pl->unk_14A;
+    if ( act->unk_0 == 0 ) {
+        return v;
+    }
+    D_8010DFB8.unk_0[13].n = act->unk_2;
+    switch ( act->unk_2 ) {
+    case 0:
+        func_800426A0( 3, 0x25A, 2, leader->unk_0.unk_4, leader->unk_0.unk_8, leader->unk_0.unk_C,
+                       pl->unk_74.unk_0 != 0 ? -1 : leader->unk_0.unk_20, leader->unk_0.unk_26,
+                       -1 );
+        act->unk_0 = 0;
+        break;
+    case 1:
+        if ( act->unk_0 == 1 ) {
+            func_800641E0( act->unk_2 + 10 );
+            x = game->unk_408->unk_0.unk_4;
+            z = game->unk_408->unk_0.unk_8;
+            for ( i = 0; i < 20; i++ ) {
+                func_800426A0( 0x13, 0x25A, 0x2E, x + D_800C8554[i], z + D_800C857C[i],
+                               leader->unk_0.unk_C, -1, leader->unk_0.unk_26, -1 );
+            }
+            act->unk_0 = -1;
+        } else if ( D_800D2F24 == 0 ) {
+            actor = func_8003ADE8( 0 );
+            for ( i = 0; i < D_800D2D1C; i++, actor++ ) {
+                if ( ( actor->unk_3C.unk_0 & 2 ) && actor->unk_4->unk_C != -1
+                     && actor->unk_3C.unk_4 >= D_800D2E88[0] && actor->unk_3C.unk_4 < D_800D2E88[2]
+                     && actor->unk_3C.unk_8 >= D_800D2E88[1] && actor->unk_3C.unk_8 < D_800D2E88[3]
+                     && Fld_ActorDefFlagOff( actor->unk_4 ) ) {
+                    if ( actor->unk_3C.unk_0 & 1 ) {
+                        // BUG: z is not set on this path (retail passes whatever $s2 holds)
+                        n = func_800426A0( 0x14, 0x25A, 0x23,
+                                           actor->unk_3C.unk_8 + actor->unk_3C.unk_1A, z,
+                                           actor->unk_3C.unk_C, -1, actor->unk_3C.unk_26, i );
+                        if ( n >= 0 ) {
+                            func_8003E3A8( n )->unk_0.unk_1C = 3;
+                        }
+                    }
+                    func_800641E0( 0x28 );
+                }
+            }
+            act->unk_0 = 0;
+        }
+        break;
+    case 2:
+        v |= 0x30000000;
+        switch ( act->unk_0 ) {
+        case 1:
+            func_800641E0( act->unk_2 + 10 );
+            act->unk_0 = -1;
+            break;
+        case -1:
+        case -2:
+            if ( pl->unk_58 == 0 ) {
+                act->unk_0 = 0;
+            } else if ( act->unk_0 == -1 ) {
+                x = game->unk_408->unk_0.unk_4;
+                z = game->unk_408->unk_0.unk_8;
+                for ( i = 0; i < 6; i++ ) {
+                    D_800D2F26 = i;
+                    if ( pl->unk_F4 == 2 ) {
+                        break;
+                    }
+                    n = func_800426A0( 0xF, 0x6A, 8, x, z, leader->unk_0.unk_C,
+                                       leader->unk_0.unk_20, leader->unk_0.unk_26, -1 );
+                    if ( n < 0 ) {
+                        break;
+                    }
+                    anim = &func_8003E3A8( n )->unk_0;
+                    anim->unk_1E = anim->unk_1F = anim->unk_20 = 0x40 - i * 8;
+                    anim->unk_1C = 0;
+                }
+                act->unk_0 = -2;
+            }
+            break;
+        }
+        break;
+    case 3:
+        if ( act->unk_0 == 1 ) {
+            act->unk_0 = -1;
+            D_800D2F2C = 0;
+            D_800D2F1A = leader->unk_28;
+        } else if ( act->unk_0 == -1 ) {
+            if ( ++D_800D2F2C == 16 ) {
+                func_800641C0( act->unk_2 + 10, D_800D2FD8 );
+                x = game->unk_408->unk_0.unk_4 + rsin( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) / 512;
+                z = game->unk_408->unk_0.unk_8 - rcos( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) / 512;
+                if ( leader->unk_28 != 0 ) {
+                    actor = func_8003ADE8( leader->unk_28 - 1 );
+                    func_800426A0( 1, 0x25A, 0x24, x, z, leader->unk_0.unk_C - 0x200, -1,
+                                   leader->unk_0.unk_26, -1 );
+                    if ( actor->unk_3C.unk_0 & 0x2000 ) {
+                        touched = 0;
+                    } else {
+                        touched = 1;
+                    }
+                } else {
+                    D_80120240.unk_20.half.unk_0 = 0x1F;
+                    D_80120240.unk_20.half.unk_2 = 0;
+                    for ( i = 0; i < 8; i++ ) {
+                        func_800426A0( 0x15, 0x25A, 0x2B, x, z, leader->unk_0.unk_C, -1,
+                                       leader->unk_0.unk_26, -1 );
+                    }
+                    touched = 0;
+                }
+                act->unk_0 = 1;
+            }
+        }
+        break;
+    case 4:
+        if ( act->unk_0 == 1 ) {
+            func_800641C0( act->unk_2 + 10, D_800D2FD8 );
+            x = game->unk_408->unk_0.unk_4
+                + rsin( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) * 12 / 4096;
+            z = game->unk_408->unk_0.unk_8
+                - rcos( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) * 12 / 4096;
+            for ( i = 0; i < 4; ) {
+                D_800D2F38 = i;
+                n = func_800426A0( 0x10, 0x25A, 0, x, z, 0, game->unk_410->unk_0,
+                                   leader->unk_0.unk_26, -1 );
+                if ( n < 0 ) {
+                    break;
+                }
+                anim = &func_8003E3A8( n )->unk_0;
+                c = 0x80 - i * 32;
+                i++;
+                anim->unk_1E = anim->unk_1F = anim->unk_20 = c;
+            }
+        }
+        break;
+    case 5:
+        if ( act->unk_0 == 1 ) {
+            D_800D2F34 = 0;
+            act->unk_0 = -1;
+        } else if ( act->unk_0 == -1 ) {
+            if ( ++D_800D2F34 == 1 ) {
+                func_800641C0( act->unk_2 + 10, D_800D2FD8 );
+                x = game->unk_408->unk_0.unk_4
+                    + rsin( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) * 12 / 4096;
+                z = game->unk_408->unk_0.unk_8
+                    - rcos( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) * 12 / 4096;
+                func_800426A0( 1, 0x25A, 0x25, x, z, leader->unk_0.unk_C - 0x300, -1,
+                               leader->unk_0.unk_26, -1 );
+                touched = 1;
+                act->unk_0 = 1;
+            }
+        }
+        break;
+    case 6:
+        if ( act->unk_0 == 1 ) {
+            func_800641C0( act->unk_2 + 10, D_800D2FD8 );
+            game->unk_408->unk_0.unk_0 &= ~4;
+            x = game->unk_408->unk_0.unk_4 + rsin( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) / 1024;
+            z = game->unk_408->unk_0.unk_8 - rcos( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) / 1024;
+            for ( i = 0; i < 2; i++ ) {
+                D_800D2F2E = i;
+                if ( func_800426A0( 0x11, 0x25A, 0x2B, x, z, leader->unk_0.unk_C - 0x180,
+                                    game->unk_410->unk_0, leader->unk_0.unk_26, -1 ) < 0 ) {
+                    break;
+                }
+            }
+            act->unk_0 = -1;
+        } else if ( act->unk_0 == -1 && D_800D2F18 == 0 ) {
+            game->unk_408->unk_0.unk_0 |= 4;
+            act->unk_0 = 0;
+        }
+        break;
+    case 7:
+        if ( act->unk_0 == 1 ) {
+            func_800641C0( 0x11, D_800D2FD8 );
+        } else if ( ( D_801322B8.unk_0 & 0xF ) == 0xF ) {
+            act->unk_0 = 2;
+            x = game->unk_408->unk_0.unk_4;
+            z = game->unk_408->unk_0.unk_8;
+            func_8003E3A8( func_800426A0( 0xE, 0x25A, ( rand() & 1 ) | 0x2C, x, z,
+                                          leader->unk_0.unk_C - 0x200, -1, leader->unk_0.unk_26,
+                                          -1 ) )->unk_0.unk_1C = 0;
+        }
+        break;
+    case 8:
+        if ( act->unk_0 == 1 ) {
+            func_800641E0( act->unk_2 + 10 );
+            D_800D2F36 = 60;
+            act->unk_0 = -1;
+        } else if ( act->unk_0 == -1 ) {
+            if ( --D_800D2F36 == 0 ) {
+                act->unk_0 = -2;
+            } else {
+                x = game->unk_408->unk_0.unk_4;
+                z = game->unk_408->unk_0.unk_8;
+                func_800426A0( 0x12, 0x25A, 0x2E, x - 8, z, leader->unk_0.unk_C - 0x2C0, -1,
+                               leader->unk_0.unk_26, -1 );
+            }
+        } else if ( act->unk_0 == -2 ) {
+            if ( D_800D2F1E == 0 ) {
+                touched = 1;
+                func_800641E0( ( act->unk_2 + 10 ) | 0x20000 );
+                act->unk_0 = 3;
+            }
+        }
+        break;
+    case 9:
+        if ( act->unk_0 == 1 ) {
+            func_800641E0( act->unk_2 + 10 );
+            D_800D2F1C = 60;
+            act->unk_0 = -1;
+        } else if ( act->unk_0 == -1 ) {
+            if ( --D_800D2F1C == 0 ) {
+                func_800502E0( 1 );
+                act->unk_0 = -2;
+            }
+        } else if ( act->unk_0 == -2 ) {
+            if ( D_8012D0B0.unk_0 == 2 ) {
+                act->unk_0 = 0;
+            }
+        }
+        break;
+    case 10:
+        if ( act->unk_0 == 1 ) {
+            D_800D2F6C = 0;
+            act->unk_0 = -1;
+        } else if ( act->unk_0 == -1 ) {
+            func_800641C0( act->unk_2 + 10, D_800D2FD8 );
+            x = game->unk_408->unk_0.unk_4
+                + rsin( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) * 12 / 4096;
+            z = game->unk_408->unk_0.unk_8
+                - rcos( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) * 12 / 4096;
+            anim = &func_8003E3A8( func_800426A0( 1, 0x25A, 0x2F, x, z - 4, leader->unk_0.unk_C,
+                                                  -1, leader->unk_0.unk_26, -1 ) )->unk_0;
+            touched = 1;
+            anim->unk_16 |= 2;
+            act->unk_0 = 1;
+        }
+        break;
+    case 11:
+        if ( act->unk_0 == 1 ) {
+            D_800D2F6E = 0;
+            act->unk_0 = -1;
+        } else if ( act->unk_0 == -1 ) {
+            if ( ++D_800D2F6E == 20 ) {
+                func_800641C0( act->unk_2 + 10, D_800D2FD8 );
+                act->unk_0 = 1;
+                touched = 1;
+                if ( leader->unk_28 != 0 ) {
+                    actor = func_8003ADE8( leader->unk_28 - 1 );
+                    if ( actor->unk_90 & 0x80000 ) {
+                        func_800426A0( 1, 0x25A, 0x30, actor->unk_3C.unk_4, actor->unk_3C.unk_8 + 2,
+                                       0, -1, leader->unk_0.unk_26, -1 );
+                    }
+                }
+            }
+        }
+        break;
+    }
+    switch ( act->unk_0 ) {
+    case 1:
+    case 3:
+        if ( touched ) {
+            func_8004AA24( leader );
+        }
+        act->unk_0 = act->unk_0 == 1 ? 2 : 0;
+        break;
+    case 2:
+        anim = &game->unk_410->unk_28;
+        entry = &anim->unk_0[anim->unk_14];
+        if ( ( anim->unk_18 == 0 && anim->unk_1A + 1 >= entry->unk_0 && anim->unk_1C == 1 )
+             || anim->unk_18 >= 0x7000 ) {
+            act->unk_0 = 0;
+            if ( act->unk_2 == 7 ) {
+                func_800641C0( 0x20011, D_800D2FD8 );
+                switch ( func_800657C8() ) {
+                case 0:
+                    break;
+                case 2:
+                    func_80050354( 2 );
+                    break;
+                default:
+                    func_800656DC( -1, -1, 0, 0, 1 );
+                    break;
+                }
+            }
+        }
+        break;
+    }
+    if ( act->unk_0 == 0 ) {
+        D_800D2D44 = 0;
+    }
+    return v;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004BB0C);
 #ifdef NON_MATCHING
@@ -4701,8 +5033,6 @@ s32 func_8004DB04( void )
     return -2;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004DFDC);
-#ifdef NON_MATCHING
 /*
 ================
 func_8004DFDC
@@ -4712,11 +5042,6 @@ for which the animation picks an action of 1EEF4 (0..8; 5, 7 and 8 take n); else
 (-1 func_8004C140's, a negative id a script variable, else the func_8003AE04 actor of that
 kind with mask 2) starts the animation (-1 and -2: its definition's unk_4 and unk_6) with n,
 unless its flag 0x80000000 is set
-
-NON_MATCHING (exact with a 281D4 fix): byte-exact once func_8003B330 is declared and
-defined as ( s32 id, s32 anim, s32 flags ) and passes anim and flags on to func_8003B270, which
-then takes a normal prototype; retail passes three arguments here, and 281D4's func_8003B330
-and func_8003B270 stay exact that way (tested). Requested from 281D4's owner
 ================
 */
 s32 func_8004DFDC( void )
@@ -4779,7 +5104,6 @@ s32 func_8004DFDC( void )
     }
     return -2;
 }
-#endif
 
 /*
 ================
@@ -5151,8 +5475,6 @@ s32 func_8004ED94( s32 op )
     return -2;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004EEE8);
-#ifdef NON_MATCHING
 /*
 ================
 func_8004EEE8
@@ -5161,34 +5483,31 @@ Script command, by the byte after it: 0xFF copies map tiles (pairs of 16-bit des
 source tiles for func_8002F130, ended by 0xFFFF); 0xFE loads images (16-bit resource ids past
 206, ended by 0xFFFF, each with the rect of its plain pixels and the rect of the LZSS data that
 follows them); else it is a state for func_8002F2F4 with each byte after it, ended by 0xFF
-
-NON_MATCHING: retail passes dst and src to func_8002F130 unextended, so this call had no
-s16 prototype in scope (as with func_8007D660; 1E30C's func_8002F130 stays exact as a K&R
-definition with an unprototyped declaration, tested). With that, 1 word: retail builds dst in
-a0 and copies it to a1, GCC builds it in a1
 ================
 */
 s32 func_8004EEE8( void )
 {
     RECT rect;
     u16 *image;
-    s32 dst;
     s32 src;
-    u16 id;
+    // RULE-EXCEPTION: R30, one id for the destination tile, the image and the animated tile:
+    // retail holds all three in $a0 and copies the tile to $a1 for func_8002F130; a local of its
+    // own is built in $a1 directly
+    s32 id;
     s32 mode;
-    u8 i;
 
     mode = *D_8012D108.unk_0++;
     if ( mode == 0xFF ) {
         while ( 1 ) {
-            dst = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
+            id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
             D_8012D108.unk_0 += 2;
-            if ( dst == 0xFFFF ) {
+            if ( id == 0xFFFF ) {
                 break;
             }
             src = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
             D_8012D108.unk_0 += 2;
-            func_8002F130( D_80133DD8.unk_410->unk_24, dst, src );
+            // RULE-EXCEPTION: R25, no parameter list in scope: id and src go unextended (1E30C.h)
+            func_8002F130( D_80133DD8.unk_410->unk_24, id, src );
         }
     } else if ( mode == 0xFE ) {
         while ( 1 ) {
@@ -5219,16 +5538,13 @@ s32 func_8004EEE8( void )
             func_80064958( &rect, (u8 *)image );
         }
     } else {
-        while ( ( i = *D_8012D108.unk_0++ ) != 0xFF ) {
-            func_8002F2F4( i, mode );
+        while ( ( id = *D_8012D108.unk_0++ ) != 0xFF ) {
+            func_8002F2F4( id, mode );
         }
     }
     return -2;
 }
-#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004F1B0);
-#ifdef NON_MATCHING
 /*
 ================
 func_8004F1B0
@@ -5237,10 +5553,6 @@ Script command: the 16-bit id after it, a signed mode byte and four 16-bit value
 unless -1, and a speed); id 0 sets them on the party (func_80034074), -1 on func_8004C140's
 actor, a negative one names a script variable, else the func_8003AE04 actor of that kind with
 mask 2 (func_8003B8DC)
-
-NON_MATCHING (exact with a header fix): byte-exact once func_8003B8DC (281D4) takes s16
-arg4 and arg5: retail sign-extends both at this call, the only one, and func_8003B8DC stays
-exact with s16 (tested). Requested from 281D4's owner
 ================
 */
 s32 func_8004F1B0( void )
@@ -5279,7 +5591,6 @@ s32 func_8004F1B0( void )
     func_8003B8DC( index, mode, x, z, vx, vz );
     return -2;
 }
-#endif
 
 /*
 ================
@@ -5570,8 +5881,6 @@ s32 func_8004FC5C( void )
     return -2;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004FCD8);
-#ifdef NON_MATCHING
 /*
 ================
 func_8004FCD8
@@ -5581,10 +5890,6 @@ c, then a state): a state of 0 or more takes a byte, x, z (16-bit; -2 the leader
 leader's - 16) and a direction byte, each kept unless -1, and places the character
 (func_8003A850, while D_800D2FB4 is set); the player lets go of the character first. State -2
 stops the actor of c, any other negative one makes the player take hold of it
-
-NON_MATCHING (exact with a type fix): byte-exact once 1EEF4's D_800D2D4E is s16 (retail
-loads it with lh for the * 2 here, as 1EEF4's func_800374A0 does; all gates stay green with s16,
-tested). Requested from 1EEF4's owner
 ================
 */
 s32 func_8004FCD8( void )
@@ -5655,7 +5960,6 @@ s32 func_8004FCD8( void )
     D_800D25EC = 1;
     return -2;
 }
-#endif
 
 /*
 ================
@@ -5728,7 +6032,8 @@ func_800500F4
 
 Starts the map's script for actor kind kind, as actor (-1 for none), after clearing flags
 0x1E0..0x1EA (not 0x1E3) and setting flag (unless negative). While a script runs the start
-waits in D_801176E8 (four at most); nothing while D_800D2C38 is set or the player's unk_14C is 9
+waits in D_801176E8 (four at most); nothing while D_800D2C38 is set or the player's action is
+of kind 9
 ================
 */
 void func_800500F4( s32 kind, s32 flag, UnkActor_8003ADE8 *actor )
@@ -5736,7 +6041,7 @@ void func_800500F4( s32 kind, s32 flag, UnkActor_8003ADE8 *actor )
     if ( D_800D2C38 != 0 ) {
         return;
     }
-    if ( D_80133DD8.unk_410->unk_14A != 0 && D_80133DD8.unk_410->unk_14C == 9 ) {
+    if ( D_80133DD8.unk_410->unk_14A.unk_0 != 0 && D_80133DD8.unk_410->unk_14A.unk_2 == 9 ) {
         return;
     }
     D_800D2D44 = 0;
@@ -5865,7 +6170,7 @@ s32 func_80050464( s32 pad )
     D_80133DD8.unk_410->unk_10 = 0;
     if ( !( D_800D2C50 & 0x60000006 ) ) {
         if ( D_8012D108.unk_54 != 0
-             && ( D_80133DD8.unk_410->unk_14A == 0 || D_80133DD8.unk_410->unk_14C != 9 )
+             && ( D_80133DD8.unk_410->unk_14A.unk_0 == 0 || D_80133DD8.unk_410->unk_14A.unk_2 != 9 )
              && D_80133DD8.unk_410->unk_F2 == 0 && !( D_80133DD8.unk_408->unk_0.unk_0 & 0x80 )
              && D_8012D108.unk_58 >= 0 && D_8012D108.unk_58 <= 215998 ) {
             D_8012D108.unk_58 += D_8012D108.unk_54;
@@ -5888,7 +6193,7 @@ s32 func_80050464( s32 pad )
             }
             // the test for a new actor under flag 0x10000 is written in both branches: retail
             // jumps from the first into the one copy GCC keeps (cross-jumping)
-            if ( ( pad & 0x200000 ) && pl->unk_F2 == 0 && pl->unk_F8 == 0 && pl->unk_14A == 0
+            if ( ( pad & 0x200000 ) && pl->unk_F2 == 0 && pl->unk_F8 == 0 && pl->unk_14A.unk_0 == 0
                  && pl->unk_74.unk_0 == 0 && pl->unk_E0 == 0 && pl->unk_E8 == 0 && pl->unk_60 == 0
                  && func_80042870( 0x10 ) == 0 && ok ) {
                 if ( !( game->unk_408->unk_2C & 0x10000 ) ) {

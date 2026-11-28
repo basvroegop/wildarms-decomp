@@ -63,7 +63,9 @@ void func_8002EF2C( void );
 // type gives its bytes; kind 2 packs a VRAM position into it instead (func_8002EFC0)
 void func_8002EF54( s32 flags, s32 x, s32 y, s32 w, s32 h, char *data );
 void func_8002EFC0( void );
-void func_8002F130( unk80120280_t *rec, s16 dst, s16 src );
+// RULE-EXCEPTION: R25, no parameter list: the definition takes s16 dst and src (it sign-extends
+// both on entry), and 33EE8's func_8004EEE8 passes them unextended
+void func_8002F130();
 void func_8002F200( unk80120280_t *rec, s32 i );
 void func_8002F250( void );
 void func_8002F2F4( s32 i, s32 state );

@@ -14,7 +14,8 @@ typedef struct {
     UnkUnit_80071C48    *unk_4;     /* its target */
     s32                 unk_8;
     s32                 unk_C;      /* read as a word by the battle overlays */
-    u8                  unk_10[0x4];
+    s32                 unk_10;     /* a word: every battle-overlay access is lw/sw (cdef04,
+                                       cdef06, cdef08, cdef09); main does not touch it */
 } UnkEffectArg_8012D3F0;
 
 extern UnkEffectArg_8012D3F0 D_8012D3F0[32];
@@ -149,7 +150,10 @@ UnkMove_8006C250 *func_800A19B0( UnkMove_8006C250 *move, s32 angle, s32 r );
 s32  func_800A1A50( s32 x0, s32 y0, s32 x1, s32 y1 );
 s32  func_800A1B10( s32 p0, s32 p1, s32 p2, s32 t );
 void func_800A189C( UnkEffect_800877E8 *effect );
-void func_800A1BB0( UnkCtx_80071C48 *ctx, u8 arg1, u8 arg2, VECTOR pos, s32 time );
+// arg2 is no u8: the callers pass it untruncated (lh of an s16 in func_800A43C8 and func_800A4794,
+// lbu + 1 in the battle overlays), where a u8 parameter gives an andi/lbu. guess: s32; an s16
+// gives the same bytes at every call and in the body, which stores it as a byte
+void func_800A1BB0( UnkCtx_80071C48 *ctx, u8 arg1, s32 arg2, VECTOR pos, s32 time );
 void func_800A1C3C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, UnkUnit_80071C48 *unit );
 s32  func_800A1C6C( UnkCtx_80071C48 *ctx, s32 kind, s32 n, UnkEffectEntry_80087A74 *entries );
 void func_800A17F0( UnkEffectEntry_80087A74 *entry, UnkObj_800A17F0 *obj, s16 arg2, u8 arg3 );

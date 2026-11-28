@@ -20,7 +20,9 @@ extern s16              D_800D25FC;
 extern s32              D_800D2D08;         // also 33EE8
 extern s16              D_800D2D0C;
 extern s16              D_800D2D16;         // also 281D4
-extern u16              D_800D2D4E;         // also 33EE8
+extern s16              D_800D2D4E;         // also 33EE8; the leader's speed unk_24 (0x200,
+                                            // 0x400: func_80030A14), compared signed
+                                            // (func_800374A0)
 extern s32              D_800D2FA0;         // frame counter of func_80031E64
 extern s32              D_800D3038;         // the party leader (func_80030568); passed to
                                             // func_80045F84 by 12B34's func_80024024

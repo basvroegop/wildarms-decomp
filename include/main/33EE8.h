@@ -13,6 +13,8 @@
 
 extern s8               D_800C7F6C[3][16];  // .data (still asm): func_800465D8's unk_1C steps,
                                             // by row (unk_1C at 4, at 0, else)
+extern s16              D_800C8554[20];     // .data (still asm): x and z offsets of the 20
+extern s16              D_800C857C[20];     // effects func_8004AB98 starts around the leader
 extern RECT             D_800C85A4[];       // .data: the text box panel rects (41554); [3] the
                                             // choice panel's, [4]..[6] D_80117A18's ([4] and [5]
                                             // the timer without and with tenths)
@@ -29,13 +31,17 @@ extern s32              D_800D2640;
 extern s16              D_800D2E54;         // .sbss common
 extern s32              D_800D2E24;         // .sbss common: a sound id (func_8004FBC4)
 // .sbss commons this unit reaches through $gp (2D704 reaches some of them absolutely); cleared
-// together by func_8004A9F8
+// together by func_8004A9F8. The counters of func_8004AB98's actions: D_800D2F1A the actor the
+// leader touched (kind 3), D_800D2F1C and D_800D2F36 frames left (kinds 9 and 8)
+extern s16              D_800D2F1A;         // also 281D4
+extern s16              D_800D2F1C;
 extern s16              D_800D2F1E;
 extern s16              D_800D2F24;
 extern s16              D_800D2F26;
 extern s16              D_800D2F2C;
 extern s16              D_800D2F2E;
 extern s16              D_800D2F34;
+extern s16              D_800D2F36;
 extern s16              D_800D2F38;
 extern s16              D_800D2F6C;
 extern s16              D_800D2F6E;
@@ -215,6 +221,7 @@ s32  func_8004A4E4( UnkCtx_80071C48 *ctx );     // the last handler's result (th
 void func_8004A9F8( void );
 s32  func_8004AA24( unk80133EBC_t *rec );
 void func_8004AA90( unkGame_t *game, s32 kind );
+s32  func_8004AB98( unkGame_t *game, s32 v, s32 *p ); // a step of func_800374A0's chain
 void func_8004BB0C( s32 flags );
 void func_8004BBC4( void );
 void func_8004BBE4( void );

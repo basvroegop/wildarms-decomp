@@ -339,6 +339,14 @@ typedef union {
     s32     word;           // both halves at once
 } unk801341E8Pair_t;
 
+// the action the player record runs at unk801341E8_t.unk_14A (placeholder names, R7): started by
+// func_8004AA90, stepped by func_8004AB98, which reaches both halves through a pointer to it
+typedef struct {
+    s16     unk_0;          // its state: 0 none, 1 starting; -1, -2 running; 2, 3 ending
+    s16     unk_2;          // its kind, 0..11 (func_8004AB98 switches on it; 2 and 6 hold the
+                            // player, 9 holds the script starts)
+} unk801341E8Act_t;
+
 // The 0x150-byte player record D_80132308, the target of D_80133DD8.unk_410 (func_80030058 points
 // it there; it ends at 55710's D_80132458; placeholder names, R7). func_80058A08 and
 // func_80058A98 test unk_60 to unk_14A
@@ -384,8 +392,7 @@ typedef struct {
     u8                  unk_FA[0x2];
     unk8012CD38_t       unk_FC;     // a copy of the layer's view (func_800387CC)
     s16                 unk_148;
-    s16                 unk_14A;
-    s16                 unk_14C;
+    unk801341E8Act_t    unk_14A;
     s16                 unk_14E;
 } unk801341E8_t;
 

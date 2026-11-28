@@ -98,7 +98,11 @@ Copies tile src of layer rec over tile dst: the tile record, and its word in eac
 D_8012D108.unk_28->unk_1 rows of unk_28
 ================
 */
-void func_8002F130( unk80120280_t *rec, s16 dst, s16 src )
+// RULE-EXCEPTION: R25, a K&R definition of the declaration without a parameter list (1E30C.h)
+void func_8002F130( rec, dst, src )
+    unk80120280_t *rec;
+    s16 dst;
+    s16 src;
 {
     unkTile_t   *tiles;
     u32         *words;

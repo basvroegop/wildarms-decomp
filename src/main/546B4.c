@@ -165,7 +165,7 @@ s32 func_800657C8( void )
     if ( p->unk_74.unk_0 != 0 || p->unk_7C.word != 0 || p->unk_E0 != 0 ) {
         return 0;
     }
-    if ( p->unk_14A != 0 && ( p->unk_14C == 2 || p->unk_14C == 6 ) ) {
+    if ( p->unk_14A.unk_0 != 0 && ( p->unk_14A.unk_2 == 2 || p->unk_14A.unk_2 == 6 ) ) {
         return 0;
     }
     if ( p->unk_12 != 0 && p->unk_14E > 0 ) {

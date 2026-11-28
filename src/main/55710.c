@@ -29,6 +29,7 @@ s16 D_800D2EAA;
 s16 D_800D2EC4;
 s16 D_800D2EE0;
 s16 D_800D2FA8[2];
+UnkFile_800D2FB0 *D_800D2FB0;
 s16 D_800D2FD0[2];
 s32 D_800D301C;
 
@@ -538,7 +539,22 @@ void func_80068394( void )
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006839C);
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_800686B8);
+/*
+================
+func_800686B8
+
+Sets ctx's two camera points unk_7028 and unk_7038 from the battle file
+================
+*/
+void func_800686B8( UnkCtx_80071C48 *ctx )
+{
+    ctx->unk_7028.vx = D_800D2FB0->unk_14;
+    ctx->unk_7028.vy = D_800D2FB0->unk_18;
+    ctx->unk_7028.vz = D_800D2FB0->unk_1C;
+    ctx->unk_7038.vx = D_800D2FB0->unk_20;
+    ctx->unk_7038.vy = D_800D2FB0->unk_24;
+    ctx->unk_7038.vz = D_800D2FB0->unk_28;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80068708);
 

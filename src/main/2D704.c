@@ -437,7 +437,7 @@ func_80040B5C
 
 Update handler: the body at the leader's place unk_6C frames ago (D_8012DA28, D_8012DA68) on
 the leader's layer, with the player's animation (unk_10, unk_14, and unk_16 | 0x18); the record
-ends when the player's unk_14A is 0
+ends when the player's unk_14A.unk_0 is 0
 ================
 */
 void func_80040B5C( unk8012DEA8_t *rec )
@@ -453,7 +453,7 @@ void func_80040B5C( unk8012DEA8_t *rec )
     rec->unk_0.unk_14 = D_80133DD8.unk_410->unk_28.unk_14;
     rec->unk_0.unk_16 = D_80133DD8.unk_410->unk_28.unk_16 | 0x18;
     func_8002C0F8( &rec->unk_0, rec->unk_30.unk_C >> 5, -1, NULL );
-    if ( D_80133DD8.unk_410->unk_14A == 0 ) {
+    if ( D_80133DD8.unk_410->unk_14A.unk_0 == 0 ) {
         rec->unk_60 = 0;
     }
 }

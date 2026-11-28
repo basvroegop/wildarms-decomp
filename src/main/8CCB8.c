@@ -533,7 +533,35 @@ s32 func_8009E4E0( UnkCtx_80071C48 *ctx, s32 id, s32 arg2, s32 group, s32 slot )
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009E614);
+/*
+================
+func_8009E614
+
+An item handler: target's unk_154 is func_8009E1A0 of id's D_80016460 amount. Before that,
+once per target (unit flag 0x4000), with the chance unk_80[3] of its unk_8 the party gets one
+of entry unk_80[2] (func_80051568, when there is room): message 13; else message 0x3F (the
+chance or the room failed) or 0x44 (taken before, or no chance)
+================
+*/
+s32 func_8009E614( UnkCtx_80071C48 *ctx, s32 id, s32 arg2, s32 group, s32 slot )
+{
+    UnkUnit_80071C48    *target = &ctx->unk_64[group].unk_1C[slot];
+    UnkEntry_80016460   *entry = &D_80016460[id];
+
+    if ( !( target->unk_100 & 0x4000 ) && target->unk_8->unk_80[3] != 0 ) {
+        if ( func_8006C054( 100, target->unk_8->unk_80[3] )
+             && !func_80051568( target->unk_8->unk_80[2], 1 ) ) {
+            func_8007D660( 13, 0, target->unk_8->unk_80[2], 0, 0, 0 );
+            target->unk_100 |= 0x4000;
+        } else {
+            func_8007D660( 0x3F, 0, target->unk_8->unk_80[2], 0, 0, 0 );
+        }
+    } else {
+        func_8007D660( 0x44, 0, target->unk_8->unk_80[2], 0, 0, 0 );
+    }
+    target->unk_154 = func_8009E1A0( ctx, target, entry->unk_2 );
+    return 1;
+}
 
 /*
 ================
@@ -1766,7 +1794,7 @@ func_800A1BB0
 Starts a one-entry effect of kind 100 at pos, its timer set to time
 ================
 */
-void func_800A1BB0( UnkCtx_80071C48 *ctx, u8 arg1, u8 arg2, VECTOR pos, s32 time )
+void func_800A1BB0( UnkCtx_80071C48 *ctx, u8 arg1, s32 arg2, VECTOR pos, s32 time )
 {
     UnkEffectEntry_80087A74 entry;
     s32                     i;

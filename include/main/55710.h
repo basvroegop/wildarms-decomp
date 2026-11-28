@@ -36,6 +36,20 @@ typedef struct {
     s16 unk_A;
 } UnkArea_80069CE0;
 
+// the start of the battle file func_8006760C( 3, 0 ), which 62670's func_800735B4 keeps in
+// D_800D2FB0 (placeholder names, R7)
+typedef struct {
+    u8      unk_0[0x6];     // func_80069CE0 reads bytes from the start
+    s16     unk_6;          // a count (func_8006839C; 62670's func_80073934)
+    u8      unk_8[0xC];
+    s32     unk_14;         // x, y, z of the camera's two points (func_800686B8)
+    s32     unk_18;
+    s32     unk_1C;
+    s32     unk_20;
+    s32     unk_24;
+    s32     unk_28;
+} UnkFile_800D2FB0;
+
 // .data
 extern UnkBar_80066330  D_800C8B2C[8];
 extern VECTOR           D_800C8B7C;         // copied whole into ctx->unk_7540 (func_800678EC)
@@ -89,6 +103,7 @@ extern s32      D_800D2D5C;
 extern s32      D_800D2D78;
 extern s32      D_800D2D7C;
 extern s16      D_800D2FA8[2];      // .sbss common: frames D_800D2FD0[i] is held (func_800664B4)
+extern UnkFile_800D2FB0 *D_800D2FB0;  // .sbss common: the battle file (62670 sets it)
 extern s16      D_800D2FD0[2];      // .sbss common: peak levels (func_800664B4)
 extern POLY_FT4 D_800E6548[256][2]; // .bss common: set up by func_80068E18
 extern POLY_F4  D_80132458[2][8];   // .bss common: the debug meter's bars, per buffer
@@ -127,6 +142,7 @@ s32  func_80067E44( UnkCtx_80071C48 *ctx );
 void func_800680DC( UnkCtx_80071C48 *ctx );
 void func_80068108( void );
 s32  func_800681C8( UnkCtx_80071C48 *ctx );
+void func_800686B8( UnkCtx_80071C48 *ctx );     // ctx's camera points from D_800D2FB0
 void func_80068708( UnkCtx_80071C48 *ctx );
 void func_800689A4( UnkCtx_80071C48 *ctx, s32 arg1 );
 void func_80068BF4( UnkCtx_80071C48 *ctx );

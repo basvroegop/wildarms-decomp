@@ -90,11 +90,9 @@ void func_8003AEB4( s32 area, s32 mark );
 void func_8003B068( UnkActor_8003ADE8 *actor, s32 area );
 void func_8003B11C( s32 arg0 );
 void func_8003B1B0( s32 area );
-// RULE-EXCEPTION: R25, no parameter list: the callee reads (actor, id, flags), func_8003C7CC and
-// func_8003CBCC pass three and func_8003B330 passes the actor alone
-void func_8003B270();
+void func_8003B270( UnkActor_8003ADE8 *actor, s32 id, u32 flags );
 void func_8003B418( s32 id, s32 flags );
-void func_8003B330( s32 id );
+void func_8003B330( s32 id, s32 anim, u32 flags );
 s32  func_8003B3A0( s32 id );
 void func_8003B528( s32 id, s32 flags );
 void func_8003B5F0( s32 id, s32 x, s32 z, s16 dir, s16 layer, s16 arg5, s16 state );
@@ -103,7 +101,7 @@ s32  func_8003B7B4( s32 id );
 void func_8003B83C( s32 id, s32 mode, s32 flag, u8 r, u8 g, u8 b );
 s32  func_8003B8A0( s32 id );
 void func_8003B964( UnkActor_8003ADE8 *actor, s32 x, s32 z, s32 y, s32 layer, s32 fall );
-void func_8003B8DC( s32 id, s16 arg1, s16 arg2, s16 arg3, u16 arg4, u16 arg5 );
+void func_8003B8DC( s32 id, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5 );
 void func_8003BADC( UnkActor_8003ADE8 *actor );
 void func_8003BB38( UnkActor_8003ADE8 *actor );
 s32  func_8003C320( s32 dx, s32 dz );

@@ -409,7 +409,32 @@ void func_8008824C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/7762C", func_8008850C);
+/*
+================
+func_8008850C
+
+Every n frames of src (its move's frames left, unk_4.unk_4), starts one effect of kind 0 at
+src's end point with rec's unk_6 as its unk_1; -1 when it starts none (or rec's unk_6 is
+negative). No caller in retail
+================
+*/
+// guess: rec and src as an effect record and one of its entries (only rec's s16 at +6 and src's
+// word at +8 and VECTOR at +0x30 are read, which fits these types; nothing calls it)
+s32 func_8008850C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, UnkEffectEntry_80087A74 *src,
+                   s32 n )
+{
+    UnkEffectEntry_80087A74 entry;
+    s32                     idx;
+
+    idx = -1;
+    if ( rec->unk_6 >= 0 && src->unk_4.unk_4 % n == 0 ) {
+        entry.unk_0 = 1;
+        entry.unk_1 = rec->unk_6;
+        entry.unk_4.unk_C = src->unk_4.unk_2C;
+        idx = func_800877E8( ctx, 0, 1, &entry );
+    }
+    return idx;
+}
 
 void func_800885C0(void) {
 }

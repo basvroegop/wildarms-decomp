@@ -854,9 +854,45 @@ void func_8006DEFC( s16 arg0, s16 arg1 )
     D_800D2EAA = arg1;
 }
 
-INCLUDE_RODATA("asm/main/nonmatchings/5BA18", D_8001E720);
+/*
+================
+func_8006DF14
 
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006DF14);
+The picture for D_800D2EC4 (its entry of 55710's D_800C8BCC). Without flag 0x80 of D_800D2C4E,
+the byte at 0x801F8000; 0xFF and 0xFE pick by D_80133DD8.unk_6 (below 2: by the player's unk_18
+low nibble, though pics has eight entries; 0xFE then 11 below 32, else 8 or 9 at random); 0xFF
+from 2 on is 0, and an id past 66 wraps to 0. An int: retail returns the table word and the
+random pick unextended. 0x801F8000 is the buffer 13CAC loads an EXE header into (func_80024F48)
+================
+*/
+s32 func_8006DF14( void )
+{
+    s32 pics[8] = { 0, 1, 3, 2, 5, 7, 4, 2 };
+    u8  *given = (u8 *)0x801F8000;
+
+    if ( !( D_800D2C4E & 0x80 ) ) {
+        return *given;
+    }
+    if ( D_800D2EC4 == 0xFF ) {
+        if ( D_80133DD8.unk_6 >= 2 ) {
+            return 0;
+        }
+        return pics[D_80133DD8.unk_410->unk_18 & 0xF];
+    }
+    if ( D_800D2EC4 == 0xFE ) {
+        if ( D_80133DD8.unk_6 < 2 ) {
+            return pics[D_80133DD8.unk_410->unk_18 & 0xF];
+        }
+        if ( D_80133DD8.unk_6 < 32 ) {
+            return 11;
+        }
+        return rand() % 2 + 8;
+    }
+    if ( D_800D2EC4 >= 67 ) {
+        D_800D2EC4 = 0;
+    }
+    return D_800D2EC4;
+}
 
 /*
 ================
@@ -867,7 +903,7 @@ D_800D2EAA unless it is -1; else a number 0..66 stepped by the buttons in D_800D
 for 0x100
 ================
 */
-s32 func_8006E06C( void )
+s32 func_8006E06C( UnkCtx_80071C48 *ctx )
 {
     s32 step;
 
@@ -1590,7 +1626,22 @@ s32 func_8006FFB4( s32 id )
     return func_8006C054( 16, chance[func_8009E06C( id )] );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8007001C);
+/*
+================
+func_8007001C
+
+When unit's current command has unk_3 set: builds message 15 (func_8007D660) for the
+context's unit and the low nibble of the command's unk_1, and clears unk_3
+================
+*/
+void func_8007001C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
+{
+    if ( unit->unk_128->unk_3 != 0 ) {
+        // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
+        func_8007D660( 15, 0, ctx->unk_30, unit->unk_128->unk_1 & 0xF, 0, 0, 0 );
+        unit->unk_128->unk_3 = 0;
+    }
+}
 
 /*
 ================
@@ -1923,6 +1974,66 @@ s32 func_800708E0( UnkCtx_80071C48 *ctx, s32 group, s32 slot, s32 kind )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_800709D0);
+#ifdef NON_MATCHING
+/*
+================
+func_800709D0
+
+Whether the target (group, slot) blocks unit's command: only a group-4 target whose current
+command is of kind 1 can, by the D_800C8F84 chance of its unk_DE[8], state bit 0x12, bit 0x15 of
+unk_F5 with its unk_C at colour 2 of its unk_10 (func_8004600C), the battle's state bit 5, or,
+for a target of kind 1, unk_F9 3 or a command 15 at full unk_C. Sets or clears unit's flag 0x1
+by it, and a blocking target gets func_800808A8( 8 )
+
+NON_MATCHING: one instruction short. Retail tests the command's kind with xori/bnez and jumps to the
+flag-clearing store when it is not 1 (as a branch on a materialised == does); this compare
+branches to the if ( block ) test instead. Tried: an explicit ^, the set/clear inside the kind
+test with its own else, and the kind folded into the set test
+================
+*/
+s32 func_800709D0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 slot )
+{
+    UnkUnit_80071C48 *target;
+    s32 block;
+
+    block = 0;
+    if ( group != 4 ) {
+        unit->unk_100 &= ~1;
+        return 0;
+    }
+    target = &ctx->unk_64[group].unk_1C[slot];
+    if ( target->unk_128->unk_0 == 1 ) {
+        block = func_8006C054( 100, D_800C8F84[target->unk_DE[8]] );
+        if ( func_800705D0( target->unk_1D, 0x12 ) ) {
+            block = 1;
+        }
+        if ( func_800705D0( target->unk_F5, 0x15 )
+             && func_8004600C( target->unk_C, target->unk_10 ) == 2 ) {
+            block = 1;
+        }
+        if ( func_800705D0( ctx->unk_25EC.unk_0, 5 ) ) {
+            block = 1;
+        }
+        if ( target->unk_0 == 1 ) {
+            if ( target->unk_F9 == 3 ) {
+                block = 1;
+            }
+            if ( target->unk_128->unk_1 == 15 && target->unk_C == target->unk_10 ) {
+                block = 1;
+            }
+        }
+    }
+    if ( block ) {
+        unit->unk_100 |= 1;
+    } else {
+        unit->unk_100 &= ~1;
+    }
+    if ( block ) {
+        func_800808A8( target, 8 );
+    }
+    return block;
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_80070B78);
 
@@ -2340,7 +2451,7 @@ s32 func_80071BF8( UnkUnit_80071C48 *unit )
 func_80071C04
 ================
 */
-s32 func_80071C04( UnkUnit_80071C48 *unit )
+s16 func_80071C04( UnkUnit_80071C48 *unit )
 {
     return unit->unk_1D0;
 }
@@ -2888,4 +2999,52 @@ s32 func_800730C0( UnkCtx_80071C48 *ctx )
     return n == D_800D2E68;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_80073150);
+/*
+================
+func_80073150
+
+Battle state handler 0 (D_800C8FD0[0]): step 0 sets the camera moves unk_7048 and unk_7084 up
+and the two camera handlers to 4; step 1 waits for handler unk_7108 to reach 0; step 2 takes the
+picture (func_8006E06C) and goes on to state 1. An int that returns no value, like 62670's
+handlers; its state change is two plain stores (Btl_SetState's parameter makes GCC keep the
+dispatch's constant 1 in a saved register instead)
+================
+*/
+s32 func_80073150( UnkCtx_80071C48 *ctx )
+{
+    D_800D2874 = 0;
+    switch ( ctx->unk_0 ) {
+    case 0:
+        func_80069604( 2, 0 );
+        ctx->unk_7048.unk_1C.vx = -0x2FB00;
+        ctx->unk_7048.unk_1C.vy = -0x5700;
+        ctx->unk_7048.unk_1C.vz = 0x3000;
+        ctx->unk_7084.unk_1C.vx = 0;
+        ctx->unk_7084.unk_1C.vy = -0x3200;
+        ctx->unk_7084.unk_1C.vz = -0xFC00;
+        ctx->unk_7048.unk_0 = 48;
+        ctx->unk_7048.unk_4 = 48;
+        ctx->unk_7048.unk_8 = 0xE0;
+        ctx->unk_7084.unk_0 = 48;
+        ctx->unk_7084.unk_4 = 48;
+        ctx->unk_7084.unk_8 = 0xE0;
+        ctx->unk_7108 = 4;
+        ctx->unk_710A = 4;
+        ctx->unk_0++;
+        break;
+    case 1:
+        func_80069604( 2, 1 );
+        if ( ctx->unk_7108 == 0 ) {
+            func_80069604( 20, 1 );
+            ctx->unk_0++;
+        }
+        break;
+    case 2:
+        D_800D2EAA = func_8006E06C( ctx );
+        func_80069604( 3, 0 );
+        func_80069CE0( 2 );
+        ctx->unk_0 = 0;
+        ctx->unk_2 = 1;
+        break;
+    }
+}

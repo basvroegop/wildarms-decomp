@@ -97,6 +97,8 @@ void func_80087ED0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
 s32  func_80088044( s32 n );
 void func_800880A4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
 void func_8008824C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );   // ctx unused
+s32  func_8008850C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, UnkEffectEntry_80087A74 *src,
+                   s32 n );
 s32  func_800885C8( UnkCtx_80071C48 *ctx );     // falls off its end
 s32  func_80088680( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );    // falls off its end
 void func_80088728( UnkCtx_80071C48 *ctx, s32 r, s32 g, s32 b, s32 frames, s32 relative );

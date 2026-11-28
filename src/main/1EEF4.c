@@ -20,7 +20,7 @@ u8  D_800D2D44;
 s32 D_800D2FA0;
 s32 D_800D3038;
 unk800D2D38_t *D_800D2D38;
-u16 D_800D2D4E;
+s16 D_800D2D4E;
 s16 D_800D2E68;                     /* .sbss common: this unit reaches it through $gp */
 
 /*
@@ -762,7 +762,7 @@ void func_80033134( unkGame_t *game, s32 shakeX, s32 shakeY, s32 n )
     if ( pl->unk_148 != 0 && n < 0 ) {
         return;
     }
-    if ( pl->unk_14A != 0 && pl->unk_14C != 2 ) {
+    if ( pl->unk_14A.unk_0 != 0 && pl->unk_14A.unk_2 != 2 ) {
         return;
     }
     if ( D_800D2D44 ) {
@@ -1083,8 +1083,8 @@ void func_80033AF4( unkGame_t *game )
         game->unk_408->unk_0.unk_0 |= 0x80;
         game->unk_410->unk_F2 = 0;
         game->unk_410->unk_28.unk_16 &= ~0x4;
-        if ( game->unk_410->unk_14A != 0 ) {
-            game->unk_410->unk_14A = 0;
+        if ( game->unk_410->unk_14A.unk_0 != 0 ) {
+            game->unk_410->unk_14A.unk_0 = 0;
             func_8004A9F8();
             game->unk_408->unk_0.unk_0 |= 0x4;
         }
@@ -1561,8 +1561,8 @@ s32 func_800345E4( unkGame_t *game, s32 v, s32 *p )
         if ( n == 0 || pl->unk_74.unk_0 != 0 || ( game->unk_408->unk_0.unk_0 & 0x80 ) ) {
             return v;
         }
-        if ( pl->unk_14A == 0
-             || ( pl->unk_14C != 2 && ( pl->unk_14C != 6 || D_800D2F18 != 2 ) ) ) {
+        if ( pl->unk_14A.unk_0 == 0
+             || ( pl->unk_14A.unk_2 != 2 && ( pl->unk_14A.unk_2 != 6 || D_800D2F18 != 2 ) ) ) {
             func_8003301C( game, D_80011AB0[n - 1], 20 );
         }
     }
@@ -1589,7 +1589,7 @@ s32 func_800346DC( unkGame_t *game, s32 v, s32 *p )
     }
     dir = ( pl->unk_18 >> 13 ) & 7;
     if ( dir != 0 && pl->unk_74.unk_0 == 0 && ( pl->unk_E0 == 0 || pl->unk_E0 >= 4 )
-         && ( pl->unk_14A == 0 || pl->unk_14C != 2 ) ) {
+         && ( pl->unk_14A.unk_0 == 0 || pl->unk_14A.unk_2 != 2 ) ) {
         switch ( dir ) {
         case 1:
             D_800D25FA = 0;
@@ -1641,8 +1641,8 @@ void func_80034898( unkGame_t *game )
     func_80034048( game );
     func_800335C4( game );
     pl = game->unk_410;
-    if ( pl->unk_14A != 0 && pl->unk_14C == 2 ) {
-        pl->unk_14A = 0;
+    if ( pl->unk_14A.unk_0 != 0 && pl->unk_14A.unk_2 == 2 ) {
+        pl->unk_14A.unk_0 = 0;
     }
 }
 

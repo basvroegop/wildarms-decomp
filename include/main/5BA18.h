@@ -70,8 +70,8 @@ void func_8006DD40( u_long *ot, s32 abr );           // a DR_MODE with semi-tran
 void func_8006DDBC( s32 arg0, s32 group, s32 slot, s32 i );
 void func_8006DE08( s32 arg0, s32 group, s32 slot );
 void func_8006DEA4( s32 arg0, s32 group, s32 slot );
-s16  func_8006DF14( void );          // the picture for D_800D2EC4
-s32  func_8006E06C( void );
+s32  func_8006DF14( void );          // the picture for D_800D2EC4
+s32  func_8006E06C( UnkCtx_80071C48 *ctx );     // ctx is not read (func_80073150 passes it)
 void func_8006E1AC( void );
 s32  func_8006E36C( void );
 s32  func_8006E3D0( UnkCtx_80071C48 *ctx, s32 mean );
@@ -112,7 +112,7 @@ s32  func_80070600( UnkUnit_80071C48 *unit, u8 *bits, s32 bit );    // sets bit;
 void func_80070670( UnkUnit_80071C48 *unit, u8 *bits, s32 bit );    // clears bit in bits
 s32  func_800706E0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 slot,
                    s32 sure );
-void func_800709D0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 slot );
+s32  func_800709D0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 slot );
 s32  func_80070B78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_80070FEC( UnkUnit_80071C48 *unit, s32 keep );
 void func_800716DC( s32 arg0 );                     // the callee does not read arg0
@@ -136,7 +136,7 @@ s32  func_80071B0C( u8 i );
 s32  func_80071B7C( u8 kind );
 s32  func_80071BEC( UnkUnit_80071C48 *unit );      // unk_2
 s32  func_80071BF8( UnkUnit_80071C48 *unit );      // unk_0
-s32  func_80071C04( UnkUnit_80071C48 *unit );      // unk_1D0
+s16  func_80071C04( UnkUnit_80071C48 *unit );      // unk_1D0 (the overlay callers sign-extend it)
 s32  func_80071C10( UnkCtx_80071C48 *ctx, s32 group, s32 slot );    // the unit's unk_F1
 UnkUnit_80071C48 *func_80071C48( UnkCtx_80071C48 *ctx, s16 *group, s16 *slot, s32 highest );
 s32  func_80071E14( UnkCtx_80071C48 *ctx, UnkGroup_80071C48 *group );    // mean unk_C
@@ -165,6 +165,7 @@ UnkUnit_80071C48 *func_80072D1C( UnkCtx_80071C48 *ctx, s16 group, s16 *slot );
 s32  func_80072E98( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 s16  func_80073064( UnkUnit_80071C48 *unit, s16 bit );
 s32  func_800730C0( UnkCtx_80071C48 *ctx );
+s32  func_80073150( UnkCtx_80071C48 *ctx );     // battle state handler 0 (6491C's D_800C8FD0)
 void func_80071184( UnkCtx_80071C48 *ctx );         // unk_6F5C = unk_6F7C, unk_6F9C = unk_6FA0
 void func_8007001C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 s32  func_8006FC2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 slot,
@@ -184,6 +185,7 @@ extern u8  D_800C8EB4[5][16];           // a row of D_800C8F08 per unit unk_DE[8
 extern u8  D_800C8F04[4];               // entries used in each row of D_800C8F08
 extern u8  D_800C8F08[4][20];           // command ids (func_8006F100)
 extern s16 D_800C8F58[3][7];            // state bits per kind of func_800708E0, -1 ends
+extern s32 D_800C8F84[5];               // percent chance per unk_DE[8] (func_800709D0)
 extern s16 D_800C8F98[3][3];            // x of each slot of the status window, per party size - 1
 
 //

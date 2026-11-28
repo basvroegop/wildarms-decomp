@@ -14,8 +14,9 @@
 // the 8-byte per-level records listed by D_800187A4 (one table per character)
 typedef struct {
     u32     unk_0;          // the unkCharacter_t unk_20 the level starts at (compared unsigned)
-    u32     unk_4_0 : 8;    // subtracted from unkCharacter_t unk_4 and unk_6
-    u32     unk_4_8 : 8;    // ... unk_8 and unk_A
+    u8      unk_4_0;        // subtracted from unkCharacter_t unk_4 and unk_6 (func_80046CE8
+                            // walks the column with a byte pointer, so a byte, not a field)
+    u8      unk_4_8;        // ... unk_8 and unk_A (likewise)
     u32     unk_4_16 : 4;   // ... unk_C
     u32     unk_4_20 : 4;   // ... unk_E
     u32     unk_4_24 : 4;   // ... unk_10

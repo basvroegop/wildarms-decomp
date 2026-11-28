@@ -646,12 +646,7 @@ Sets the actor's animation up from entry id: resource id / 100 + 400, entry id %
 flags and its low seven bits go to func_8002B6B4, which keeps the animation's own flags
 ================
 */
-// RULE-EXCEPTION: R25, a K&R definition: func_8003B330 below calls it with the actor alone, which
-// a prototyped definition would refuse (281D4.h)
-void func_8003B270( actor, id, flags )
-    UnkActor_8003ADE8 *actor;
-    s32 id;
-    u32 flags;
+void func_8003B270( UnkActor_8003ADE8 *actor, s32 id, u32 flags )
 {
     unkActorAnim_t *anim;
     unkActorAnimEntry_t *entry;
@@ -670,9 +665,12 @@ void func_8003B270( actor, id, flags )
 /*
 ================
 func_8003B330
+
+Turns actor id to its default direction (12, unless flag 0x80 keeps it; unk_22 follows unless it
+is negative) and sets its animation up from entry anim with flags (func_8003B270)
 ================
 */
-void func_8003B330( s32 id )
+void func_8003B330( s32 id, s32 anim, u32 flags )
 {
     UnkActor_8003ADE8 *actor;
 
@@ -684,7 +682,7 @@ void func_8003B330( s32 id )
         if ( actor->unk_3C.unk_22 >= 0 ) {
             actor->unk_3C.unk_22 = actor->unk_3C.unk_20;
         }
-        func_8003B270( actor );
+        func_8003B270( actor, anim, flags );
     }
 }
 
@@ -898,7 +896,7 @@ s32 func_8003B8A0( s32 id )
 func_8003B8DC
 ================
 */
-void func_8003B8DC( s32 id, s16 arg1, s16 arg2, s16 arg3, u16 arg4, u16 arg5 )
+void func_8003B8DC( s32 id, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5 )
 {
     UnkActor_8003ADE8 *actor;
 
