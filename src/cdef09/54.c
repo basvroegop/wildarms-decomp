@@ -133,6 +133,52 @@ s32 func_8017C334( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
 }
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017C528);
+#ifdef NON_MATCHING
+/*
+================
+func_8017C528
+
+Starts effect 0x44E from unit to target twice: eight entries of kind 0x68 from unit's place
+to target's (each plus its offset), D_800D2D30 pointed at the last one's end; each record
+keeps both units, unit's height + 0x1400 (unk_C) and a random phase (unk_10), the second's
+half a turn on; timers 100 and 2
+NON_MATCHING: header. Exact once D_8012D3F0[].unk_10 is an s32 (8CCB8.h has u8 unk_10[4];
+retail stores it with sw; tested with that change).
+================
+*/
+s32 func_8017C528( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entries[8];
+    UnkEffect_800877E8 *effect;
+    s32 i;
+    s32 id;
+    s32 phase;
+
+    for ( i = 0; i < 8; i++ ) {
+        entries[i].unk_0 = 4;
+        entries[i].unk_1 = 0x68;
+        entries[i].unk_4.unk_C = func_80071A8C( unit )->unk_2C;
+        entries[i].unk_4.unk_1C = func_80071A8C( target )->unk_2C;
+        func_8006CEF4( &entries[i].unk_4.unk_C, func_80071A94( unit ) );
+        func_8006CEF4( &entries[i].unk_4.unk_1C, func_80071A94( target ) );
+        D_800D2D30 = &entries[i].unk_4.unk_1C;
+    }
+    phase = rand() & 0xFFF;
+    for ( i = 0; i < 2; i++ ) {
+        id = func_800A1C6C( ctx, 0x44E, 8, entries );
+        if ( id >= 0 ) {
+            effect = &D_800D2CDC[id];
+            effect->unk_6 = ( i != 0 ) ? i * 2 : 100;
+            D_8012D3F0[id].unk_0 = unit;
+            D_8012D3F0[id].unk_4 = target;
+            D_8012D3F0[id].unk_C = func_80071AF4( unit ) + 0x1400;
+            D_8012D3F0[id].unk_10 = phase;
+        }
+        phase += 0x800;
+    }
+    return 0;
+}
+#endif
 
 /*
 ================
@@ -444,6 +490,47 @@ void func_8017F7CC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017FAEC);
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_801803AC);
+#ifdef NON_MATCHING
+/*
+================
+func_801803AC
+
+Lays out a part's 128 lines as a ring: each line from radius D_80180BB0[0] (grey 0x60) out to
+radius D_80180BB0[1] (black), at angle i * 0x20, in the plane z = 0
+NON_MATCHING: referent. This body is exact once D_80180BB0 is declared larger than 8 bytes
+(tested with s32[3]): retail materialises &D_80180BB0 in $s4, the loop-hoisted address GCC
+gives only objects outside -G8 small data. As s32[2] it addresses each word as lui/lw. The
+radii are the last two words of .data (0x80180BB0, 0x80180BB4; the stale tail starts at 0xBB8),
+so they are members of an object that starts earlier, after the VECTOR D_80180B80 (0xB90-0xBAF
+is unreferenced). Its start and type are open
+================
+*/
+void func_801803AC( UnkPartData_80078DB0 *line )
+{
+    s32 i;
+    s32 angle;
+
+    angle = 0;
+    i = 0;
+    while ( i < 128 ) {
+        line->unk_4.vx = rcos( angle ) * D_80180BB0[0] / 4096;
+        line->unk_4.vy = rsin( angle ) * D_80180BB0[0] / 4096;
+        line->unk_4.vz = 0;
+        line->unk_10.vx = rcos( angle ) * D_80180BB0[1] / 4096;
+        line->unk_10.vy = rsin( angle ) * D_80180BB0[1] / 4096;
+        line->unk_10.vz = 0;
+        line->unk_0.r = 0x60;
+        line->unk_0.g = 0x60;
+        line->unk_0.b = 0x60;
+        line->unk_C.r = 0;
+        line->unk_C.g = 0;
+        line->unk_C.b = 0;
+        i++;
+        angle += 0x20;
+        line++;
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_801804EC);
 

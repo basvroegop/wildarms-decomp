@@ -116,6 +116,42 @@ s32 func_8017C678( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
 }
 
 INCLUDE_ASM("asm/cdgd19/nonmatchings/1C", func_8017C770);
+#ifdef NON_MATCHING
+/*
+================
+func_8017C770
+
+Effect handler: while its timer runs, on every fourth frame starts func_8017C8C8 at a random
+place around the first entry's start (x and z within its spread unk_4.unk_4, which then grows
+by 0x20); then it starts func_8017C980 at that start, and the record ends and takes one from
+D_800D3034
+NON_MATCHING: group B (unused stack). Retail's frame is 0x68, this one 0x28: 0x40 bytes of
+locals nothing reads, one UnkEffectEntry_80087A74 (as in cdgd07 func_8017C82C and cdef08
+func_8017E008). cdgd17's func_8017C6FC is this function
+================
+*/
+void func_8017C770( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkMove_8006C250 *move = &rec->unk_8[0].unk_4;
+    s32 d;
+
+    if ( rec->unk_6 != 0 ) {
+        if ( !( rec->unk_6 & 3 ) ) {
+            move->unk_2C.vx = move->unk_C.vx + ( ( rand() % move->unk_4 - move->unk_4 / 2 ) << 8 );
+            d = rand() % move->unk_4 - move->unk_4 / 2;
+            move->unk_2C.vy = move->unk_C.vy;
+            move->unk_2C.vz = move->unk_C.vz + ( d << 8 );
+            func_8017C8C8( ctx, &move->unk_2C );
+            move->unk_4 += 0x20;
+        }
+        rec->unk_6--;
+    } else {
+        func_8017C980( ctx, &move->unk_C );
+        rec->unk_0 = 0;
+        D_800D3034--;
+    }
+}
+#endif
 
 /*
 ================
@@ -208,6 +244,83 @@ s32 func_8017CE58( UnkCtx_80071C48 *ctx, VECTOR *pos )
 }
 
 INCLUDE_ASM("asm/cdgd19/nonmatchings/1C", func_8017CEE8);
+#ifdef NON_MATCHING
+/*
+================
+func_8017CEE8
+
+Effect handler. Step 1: places each entry's model, turned half a turn, at full size. Step 2:
+each model waits out its frames, is shown when they run out, then shrinks by 0x100 a frame
+until it is gone and is dropped; the record ends when no entry is left, and takes one from
+D_800D3034
+NON_MATCHING: group B (unused stack), the 0x50 family: retail keeps model and obj at sp+0x60
+with 0x50 bytes of locals below them that nothing reads (as cdgd06 func_8017D0B4). The body is
+not exact yet either: retail shares step 2's shrink tail between the two arms (0x204 bytes,
+this spelling 0x24C)
+================
+*/
+void func_8017CEE8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    s32                     i;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                model->unk_4.unk_4.vy = 0x800;
+                model->unk_4.unk_1C.vx = model->unk_4.unk_1C.vy = model->unk_4.unk_1C.vz = 0x1000;
+            }
+        }
+        break;
+    case 2:
+        live = 0;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                if ( entry->unk_4.unk_4 != 0 ) {
+                    live++;
+                    entry->unk_4.unk_4--;
+                    if ( entry->unk_4.unk_4 == 0 ) {
+                        model->unk_1 |= 0x1;
+                        model->unk_4.unk_1C.vx -= 0x100;
+                        model->unk_4.unk_1C.vz -= 0x100;
+                        model->unk_4.unk_1C.vy -= 0x100;
+                        if ( model->unk_4.unk_1C.vz <= 0 ) {
+                            entry->unk_0 &= ~0x1;
+                            model->unk_0 = 0;
+                        } else {
+                            live++;
+                        }
+                    }
+                } else {
+                    model->unk_4.unk_1C.vx -= 0x100;
+                    model->unk_4.unk_1C.vz -= 0x100;
+                    model->unk_4.unk_1C.vy -= 0x100;
+                    if ( model->unk_4.unk_1C.vz <= 0 ) {
+                        entry->unk_0 &= ~0x1;
+                        model->unk_0 = 0;
+                    } else {
+                        live++;
+                    }
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+        break;
+    }
+}
+#endif
 
 /*
 ================

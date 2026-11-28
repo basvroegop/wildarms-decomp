@@ -10,6 +10,8 @@
 
 // .data (still assembly: asm/cdef02/data/4AFC.data.s)
 extern UnkSpawn_8017C070    D_80180B7C;     // the spawn record
+extern CVECTOR              D_80180B20;     // a colour, (0x40, 0x40, 0x40) (func_8017CC44); a
+                                            // member of a larger object, see func_8017CC44
 extern MATRIX               D_80180AFC;     // the colour matrix (func_8017C608)
 extern SVECTOR              D_80180B24;     // func_8017C680
 extern SVECTOR              D_80180B2C;

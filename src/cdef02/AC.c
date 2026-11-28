@@ -5,6 +5,7 @@
 #include "cdef02/AC.h"
 
 #include <abs.h>
+#include <rand.h>
 
 INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017C0AC);
 
@@ -169,6 +170,45 @@ void func_8017CB80( UnkCtx_80071C48 *ctx, VECTOR *pos, s32 kind, s32 arg3, s32 a
 }
 
 INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017CC44);
+#ifdef NON_MATCHING
+/*
+================
+func_8017CC44
+
+Command callback: sound 0x1F, effect 0x3EE on target (one entry of kind 0x61 at its place plus
+its offset; the record keeps target), func_8002DC34 (0xFF, 0xFF, 0xFF to 0xFA, 0xFA, 0xFA),
+D_80180B20 set to (0x20, 0x20, 0x20), the context's colours moved (func_80088728,
+func_80088870), and the view turned to that place (func_80079FDC, func_80079FA8)
+NON_MATCHING: referent. The code is exact once D_80180B20 is declared larger than 8 bytes (tested
+with CVECTOR[3]): retail keeps &D_80180B20 in $s0 across the calls, the address CSE GCC gives only
+objects outside -G8 small data. So the colour is a member of a larger object (its .data neighbours
+are the colour matrix D_80180AFC and the light vectors D_80180B24..); its start and type are open,
+as for cdef09's D_80180BB0
+================
+*/
+void func_8017CC44( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entry;
+    s32 id;
+
+    func_800641E0( 0x1F );
+    entry.unk_0 = 2;
+    entry.unk_1 = 0x61;
+    entry.unk_4.unk_C = func_80071A8C( target )->unk_2C;
+    func_8006CEF4( &entry.unk_4.unk_C, func_80071A94( target ) );
+    id = func_800A1C6C( ctx, 0x3EE, 1, &entry );
+    if ( id >= 0 ) {
+        D_8012D3F0[id].unk_4 = target;
+    }
+    func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
+    D_80180B20.r = D_80180B20.g = D_80180B20.b = 0x20;
+    func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
+    func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+    func_80088870( ctx, D_80180B20.r, D_80180B20.g, D_80180B20.b, 0, 0, 4 );
+    func_80079FDC( ctx );
+    func_80079FA8( ctx, entry.unk_4.unk_C );
+}
+#endif
 
 /*
 ================
@@ -422,7 +462,64 @@ s32 func_8017D5FC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017D674);
+/*
+================
+func_8017D674
+
+Scatters the entry's move around pos: on each axis a random offset of up to 31 units, times
+mode at the start and end and times 6 or 1 (by mode) further on to the start point unk_1C.
+================
+*/
+void func_8017D674( UnkEffectEntry_80087A74 *entry, VECTOR pos, s32 mode )
+{
+    s32 kx;
+    s32 ky;
+    s32 kz;
+    s32 r;
+    s32 m;
+    s32 d;
+
+    switch ( mode ) {
+    case 0:
+        kx = ky = kz = 6;
+        break;
+    case 1:
+        kx = 1;
+        ky = 4;
+        kz = 1;
+        break;
+    }
+
+    r = rand();
+    m = r & 0x1F;
+    if ( r & 0x20 ) {
+        d = m << 8;
+    } else {
+        d = -( m << 8 );
+    }
+    entry->unk_4.unk_C.vx = entry->unk_4.unk_2C.vx = pos.vx + d * mode;
+    entry->unk_4.unk_1C.vx = entry->unk_4.unk_2C.vx + d * kx;
+
+    r = rand();
+    m = r & 0x1F;
+    if ( r & 0x20 ) {
+        d = m << 8;
+    } else {
+        d = -( m << 8 );
+    }
+    entry->unk_4.unk_C.vy = entry->unk_4.unk_2C.vy = pos.vy + d * mode;
+    entry->unk_4.unk_1C.vy = entry->unk_4.unk_2C.vy + d * ky;
+
+    r = rand();
+    m = r & 0x1F;
+    if ( r & 0x20 ) {
+        d = m << 8;
+    } else {
+        d = -( m << 8 );
+    }
+    entry->unk_4.unk_C.vz = entry->unk_4.unk_2C.vz = pos.vz + d * mode;
+    entry->unk_4.unk_1C.vz = entry->unk_4.unk_2C.vz + d * kz;
+}
 
 INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017D7F0);
 
@@ -509,7 +606,55 @@ void func_8017EDCC( UnkEffect_800877E8 *rec, s32 i, UnkEffectEntry_80087A74 *ent
     model->unk_1 |= 0x8;
 }
 
-INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017EF64);
+/*
+================
+func_8017EF64
+
+Entry step: at step 1 places the entry at target's place on the ground, still, for 16 frames
+that start 8 frames per entry later (16 + i * 8 left), and the last entry sets bit 0x80 of the
+record's flags and moves the record on; at step 2 drops the entry, runs func_8017CB80 (kinds
+0x66 and 0x5E) at that place plus target's offset, and after the last entry light 0 red
+(func_8017C608) and func_8017CAAC on target. Returns 1 while the entry lives (nothing for
+other steps)
+================
+*/
+s32 func_8017EF64( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
+                   UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model )
+{
+    s32 n = rec - D_800D2CDC;
+    UnkUnit_80071C48 *target = D_8012D3F0[n].unk_4;
+    s32 *flags = &D_8012D3F0[n].unk_8;
+    s32 live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        live = 1;
+        entry->unk_4.unk_0 = 0x10;
+        entry->unk_4.unk_4 = i * 8 + 0x10;
+        entry->unk_4.unk_C = func_80071A8C( target )->unk_2C;
+        entry->unk_4.unk_C.vy = 0;
+        entry->unk_4.unk_1C = entry->unk_4.unk_C;
+        entry->unk_4.unk_2C = entry->unk_4.unk_C;
+        if ( i == rec->unk_4 - 1 ) {
+            *flags |= 0x80;
+            rec->unk_0++;
+        }
+        break;
+    case 2:
+        live = 0;
+        entry->unk_0 &= ~0x1;
+        model->unk_0 = 0;
+        func_8006CEF4( &entry->unk_4.unk_C, func_80071A94( target ) );
+        func_8017CB80( ctx, &entry->unk_4.unk_C, 0x66, 0x10, 0x20, 0x7717, 0 );
+        func_8017CB80( ctx, &entry->unk_4.unk_C, 0x5E, 0x10, 0x20, 0x7717, 0 );
+        if ( i == rec->unk_4 - 1 ) {
+            func_8017C608( 0x1000, 0, 0 );
+            func_8017CAAC( ctx, target, 0, 0, 0x4006 );
+        }
+        break;
+    }
+    return live;
+}
 
 /*
 ================

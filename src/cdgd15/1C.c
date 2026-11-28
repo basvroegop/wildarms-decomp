@@ -4,6 +4,8 @@
 #include "common.h"
 #include "cdgd15/1C.h"
 
+#include <rand.h>
+
 INCLUDE_ASM("asm/cdgd15/nonmatchings/1C", func_8017C01C);
 
 /*
@@ -184,6 +186,44 @@ s32 func_8017CEBC( UnkCtx_80071C48 *ctx, VECTOR *pos )
 }
 
 INCLUDE_ASM("asm/cdgd15/nonmatchings/1C", func_8017CF58);
+#ifdef NON_MATCHING
+/*
+================
+func_8017CF58
+
+Effect handler: while its timer runs, on every other frame starts func_8017D0C0 at a random
+place around the first entry's start (x and z within its spread unk_4.unk_4, which then grows
+by 0x20); then, with D_8017D904 set, it starts func_8017CA80 at that start, and the record
+ends and takes one from D_800D3034
+NON_MATCHING: group B (unused stack). Retail's frame is 0x68, this one 0x28: 0x40 bytes of
+locals nothing reads, one UnkEffectEntry_80087A74 (as in cdgd07 func_8017C82C, cdgd17
+func_8017C6FC and cdef08 func_8017E008)
+================
+*/
+void func_8017CF58( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkMove_8006C250 *move = &rec->unk_8[0].unk_4;
+    s32 d;
+
+    if ( rec->unk_6 != 0 ) {
+        if ( !( rec->unk_6 & 1 ) ) {
+            move->unk_2C.vx = move->unk_C.vx + ( ( rand() % move->unk_4 - move->unk_4 / 2 ) << 8 );
+            d = rand() % move->unk_4 - move->unk_4 / 2;
+            move->unk_2C.vy = move->unk_C.vy;
+            move->unk_2C.vz = move->unk_C.vz + ( d << 8 );
+            func_8017D0C0( ctx, &move->unk_2C );
+            move->unk_4 += 0x20;
+        }
+        rec->unk_6--;
+    } else {
+        if ( D_8017D904 ) {
+            func_8017CA80( ctx, &move->unk_C );
+        }
+        rec->unk_0 = 0;
+        D_800D3034--;
+    }
+}
+#endif
 
 /*
 ================
@@ -204,7 +244,70 @@ void func_8017D0C0( UnkCtx_80071C48 *ctx, VECTOR *pos )
     func_800A1C6C( ctx, 0x60C, 1, &entry );
 }
 
-INCLUDE_ASM("asm/cdgd15/nonmatchings/1C", func_8017D114);
+/*
+================
+func_8017D114
+
+Effect handler. Step 1: shows each entry's model, placed, at height scale 0x2000, coloured
+from D_8017D8E4 at random. Step 2: places each model, turned to a random y angle, shrinking
+by 0x400 a frame in x and z until it is gone, then drops it; the record ends when no entry
+is left, and takes one from D_800D3034
+================
+*/
+void func_8017D114( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     k;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                model->unk_1 |= 0x1;
+                func_8006CF9C( move, &model->unk_4 );
+                model->unk_4.unk_1C.vy = 0x2000;
+                model->unk_1 |= 0x8;
+                k = rand() & 7;
+                model->unk_6C[0] = D_8017D8E4[k].r;
+                model->unk_6C[1] = D_8017D8E4[k].g;
+                model->unk_6C[2] = D_8017D8E4[k].b;
+            }
+        }
+        break;
+    case 2:
+        live = 0;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                func_8006CF9C( move, &model->unk_4 );
+                model->unk_4.unk_4.vy = rand() & 0xFFF;
+                model->unk_4.unk_1C.vx -= 0x400;
+                model->unk_4.unk_1C.vz -= 0x400;
+                if ( model->unk_4.unk_1C.vz > 0 ) {
+                    live++;
+                } else {
+                    entry->unk_0 &= ~0x1;
+                    model->unk_0 = 0;
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+        break;
+    }
+}
 
 /*
 ================

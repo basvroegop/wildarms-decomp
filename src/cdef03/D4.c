@@ -174,7 +174,28 @@ s32 func_8017CD0C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_8017CE8C);
+/*
+================
+func_8017CE8C
+
+Runs func_8017CC44 at target's place plus its offset (pos[0]; pos[1] is unit's): kind 0x74,
+1, 0x20, its arg5 8 plus the depth from target to unit in steps of 64 units (0 to 7), flags
+0x1000
+================
+*/
+s32 func_8017CE8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    VECTOR pos[2];
+    s32 n;
+
+    pos[0] = func_80071A8C( target )->unk_2C;
+    func_8006CEF4( &pos[0], func_80071A94( target ) );
+    pos[1] = func_80071A8C( unit )->unk_2C;
+    func_8006CEF4( &pos[1], func_80071A94( unit ) );
+    n = MAX( MIN( ( pos[0].vz / 256 - pos[1].vz / 256 + 0x40 ) / 64, 7 ), 0 );
+    func_8017CC44( ctx, pos, 0x74, 1, 0x20, n + 8, 0x1000 );
+    return 0;
+}
 
 /*
 ================
@@ -664,7 +685,39 @@ void func_8017E034( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
     func_8017C0D4( ctx, unit, target );
 }
 
-INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_8017E128);
+/*
+================
+func_8017E128
+
+Starts effect 0x519 from unit on target three times, once from each place of D_801823AC:
+eight entries of kind 0x4F there, for 0x100 frames; each record keeps both units, timer 3
+================
+*/
+s32 func_8017E128( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entries[8];
+    UnkEffect_800877E8 *effect;
+    s32 i;
+    s32 j;
+    s32 id;
+
+    for ( i = 0; i < 3; i++ ) {
+        for ( j = 0; j < 8; j++ ) {
+            entries[j].unk_0 = 2;
+            entries[j].unk_1 = 0x4F;
+            entries[j].unk_4.unk_C = D_801823AC[i];
+            entries[j].unk_4.unk_4 = 0x100;
+        }
+        id = func_800A1C6C( ctx, 0x519, 8, entries );
+        if ( id >= 0 ) {
+            effect = &D_800D2CDC[id];
+            effect->unk_6 = 3;
+            D_8012D3F0[id].unk_0 = unit;
+            D_8012D3F0[id].unk_4 = target;
+        }
+    }
+    return 0;
+}
 
 /*
 ================

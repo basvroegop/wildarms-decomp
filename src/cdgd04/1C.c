@@ -4,6 +4,8 @@
 #include "common.h"
 #include "cdgd04/1C.h"
 
+#include <rand.h>
+
 INCLUDE_ASM("asm/cdgd04/nonmatchings/1C", func_8017C01C);
 
 /*
@@ -191,7 +193,64 @@ s32 func_8017C974( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     }
 }
 
-INCLUDE_ASM("asm/cdgd04/nonmatchings/1C", func_8017CA30);
+/*
+================
+func_8017CA30
+
+Effect handler. Step 1: shows each entry's model, placed, sized (0xAAA, 0x2000), for 10
+frames. Step 2: places each model, turned to a random y angle, until its frames run out, then
+drops it; the record ends when no entry is left, and takes one from D_800D3034
+================
+*/
+void func_8017CA30( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                model->unk_1 |= 0x1;
+                func_8006CF9C( move, &model->unk_4 );
+                model->unk_4.unk_1C.vx = 0xAAA;
+                model->unk_4.unk_1C.vy = 0x2000;
+                entry->unk_4.unk_4 = 10;
+            }
+        }
+        break;
+    case 2:
+        live = 0;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                func_8006CF9C( move, &model->unk_4 );
+                model->unk_4.unk_4.vy = rand() & 0xFFF;
+                if ( entry->unk_4.unk_4 > 0 ) {
+                    entry->unk_4.unk_4--;
+                    live++;
+                } else {
+                    entry->unk_0 &= ~0x1;
+                    model->unk_0 = 0;
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+        break;
+    }
+}
 
 /*
 ================
@@ -253,4 +312,65 @@ s32 func_8017D0A8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     }
 }
 
-INCLUDE_ASM("asm/cdgd04/nonmatchings/1C", func_8017D180);
+/*
+================
+func_8017D180
+
+Effect handler. Step 1: shows each entry's model, placed, at height scale 0x2000, for 0x20
+frames. Step 2: places each model, turned to a random y angle, with func_800A2194's hit on the
+record's target at 16 frames left, until its frames run out, then drops it; the record ends
+when no entry is left, and takes one from D_800D3034
+================
+*/
+void func_8017D180( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                model->unk_1 |= 0x1;
+                func_8006CF9C( move, &model->unk_4 );
+                model->unk_4.unk_1C.vy = 0x2000;
+                entry->unk_4.unk_4 = 0x20;
+            }
+        }
+        break;
+    case 2:
+        live = 0;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                func_8006CF9C( move, &model->unk_4 );
+                model->unk_4.unk_4.vy = rand() & 0xFFF;
+                if ( entry->unk_4.unk_4 == 0x10 ) {
+                    func_800A2194( ctx, D_8012D3F0[rec - D_800D2CDC].unk_4, 0x10,
+                                   2, 7, 0x6D, 0x5A );
+                }
+                if ( entry->unk_4.unk_4 > 0 ) {
+                    entry->unk_4.unk_4--;
+                    live++;
+                } else {
+                    entry->unk_0 &= ~0x1;
+                    model->unk_0 = 0;
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+        break;
+    }
+}

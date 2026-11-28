@@ -25,6 +25,8 @@ extern s32                  D_80180520[6];
 extern UnkSpawn_8017C070    D_80180548;     // the spawn record
 
 s32  func_8017C070( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+s32  func_8017E1FC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, UnkEffectEntry_80087A74 *entry,
+                    s32 i );
 void func_8017C598( s32 r, s32 g, s32 b );
 void func_8017C610( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );
 void func_8017C650( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );

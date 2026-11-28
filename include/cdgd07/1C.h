@@ -13,6 +13,7 @@ void func_8017C578( UnkCtx_80071C48 *ctx );
 void func_8017C680( UnkCtx_80071C48 *ctx );
 void func_8017C620( UnkCtx_80071C48 *ctx );
 void func_8017C6C4( UnkCtx_80071C48 *ctx );
+s32  func_8017C978( UnkCtx_80071C48 *ctx, VECTOR *pos );
 s32  func_8017CE9C( UnkCtx_80071C48 *ctx, VECTOR *pos );
 
 #endif /* CDGD07_1C_H */

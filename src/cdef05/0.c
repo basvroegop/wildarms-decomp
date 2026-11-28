@@ -4,6 +4,8 @@
 #include "common.h"
 #include "cdef05/0.h"
 
+#include <rand.h>
+
 /*
 ================
 func_8017C000
@@ -521,7 +523,70 @@ void func_8017D448( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
     func_800A1C3C( ctx, target, unit );
 }
 
-INCLUDE_ASM("asm/cdef05/nonmatchings/0", func_8017D4C0);
+/*
+================
+func_8017D4C0
+
+Effect handler. Step 1: shows each entry's model, placed, at height scale 0x2000, for 0x20
+frames. Step 2: places each model, turned to a random y angle, with func_800A2194's hit and
+func_800A1C3C on the record's target at 16 frames left, until its frames run out, then drops it;
+the record ends when no entry is left, and takes one from D_800D3034
+================
+*/
+void func_8017D4C0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                model->unk_1 |= 0x1;
+                func_8006CF9C( move, &model->unk_4 );
+                model->unk_4.unk_1C.vy = 0x2000;
+                entry->unk_4.unk_4 = 0x20;
+            }
+        }
+        break;
+    case 2:
+        live = 0;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                func_8006CF9C( move, &model->unk_4 );
+                model->unk_4.unk_4.vy = rand() & 0xFFF;
+                if ( entry->unk_4.unk_4 == 0x10 ) {
+                    func_800A2194( ctx, D_8012D3F0[rec - D_800D2CDC].unk_4, 0x10,
+                                   3, 4, 0x6D, 0x6D );
+                    func_800A1C3C( ctx, D_8012D3F0[rec - D_800D2CDC].unk_4,
+                                   D_8012D3F0[rec - D_800D2CDC].unk_0 );
+                }
+                if ( entry->unk_4.unk_4 > 0 ) {
+                    entry->unk_4.unk_4--;
+                    live++;
+                } else {
+                    entry->unk_0 &= ~0x1;
+                    model->unk_0 = 0;
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/cdef05/nonmatchings/0", func_8017D778);
 
@@ -533,7 +598,66 @@ INCLUDE_ASM("asm/cdef05/nonmatchings/0", func_8017E484);
 
 INCLUDE_ASM("asm/cdef05/nonmatchings/0", func_8017E8B0);
 
-INCLUDE_ASM("asm/cdef05/nonmatchings/0", func_8017ECB0);
+/*
+================
+func_8017ECB0
+
+Effect handler. Step 1: each model, on its first frame (0x20 left), is shown at height scale 0
+and then grows by 0x80 a frame; when its frames run out the record moves on, with 0x20 frames
+again. Step 2: each model shrinks by 0x80 a frame; when its frames run out it is dropped and
+the record ends, taking one from D_800D3034
+================
+*/
+void func_8017ECB0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkMove_8006C250        *move;
+    s32                     i;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                if ( entry->unk_4.unk_4 == 0x20 ) {
+                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    model->unk_1 |= 0x1;
+                    model->unk_4.unk_1C.vy = 0;
+                }
+                func_8006CF9C( move, &model->unk_4 );
+                if ( entry->unk_4.unk_4 > 0 ) {
+                    entry->unk_4.unk_4--;
+                    model->unk_4.unk_1C.vy += 0x80;
+                } else {
+                    rec->unk_0++;
+                    entry->unk_4.unk_4 = 0x20;
+                }
+            }
+        }
+        break;
+    case 2:
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                func_8006CF9C( move, &model->unk_4 );
+                if ( entry->unk_4.unk_4 > 0 ) {
+                    entry->unk_4.unk_4--;
+                    model->unk_4.unk_1C.vy -= 0x80;
+                } else {
+                    entry->unk_0 &= ~0x1;
+                    model->unk_0 = 0;
+                    rec->unk_0 = 0;
+                    D_800D3034--;
+                }
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/cdef05/nonmatchings/0", func_8017EEDC);
 

@@ -8,6 +8,10 @@
 #include "common.h"
 #include "main/main.h"
 
+// .data (still assembly)
+extern u8                   D_8017DB7C;     // a flag func_8017C01C sets; its object's extent
+                                            // is open
+
 void func_8017C444( UnkCtx_80071C48 *ctx );
 void func_8017C4E4( UnkCtx_80071C48 *ctx );
 void func_8017C480( UnkCtx_80071C48 *ctx );

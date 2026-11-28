@@ -36,6 +36,47 @@ s32 func_8017C0C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 kind, s32 t
 }
 
 INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017C1F0);
+#ifdef NON_MATCHING
+/*
+================
+func_8017C1F0
+
+Starts effect 0x1F4 from unit on target six times: one entry of kind 0x5E at target's place
+plus its offset, at height 0, its unk_1C.vz target's func_80071B0C value / 256, D_800D2D30
+pointed at that place; record i keeps both units and i (unk_10), its timer i * 4
+NON_MATCHING: header. Exact once D_8012D3F0[].unk_10 is an s32 (8CCB8.h has u8 unk_10[4]; retail
+stores it with sw; tested with that change).
+================
+*/
+s32 func_8017C1F0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entry;
+    UnkEffect_800877E8 *effect;
+    s32 i;
+    s32 id;
+    s32 n;      // BUG: never set; retail stores whatever $s4 holds into unk_C
+
+    entry.unk_0 = 2;
+    entry.unk_1 = 0x5E;
+    entry.unk_4.unk_C = func_80071A8C( target )->unk_2C;
+    func_8006CEF4( &entry.unk_4.unk_C, func_80071A94( target ) );
+    D_800D2D30 = &entry.unk_4.unk_C;
+    entry.unk_4.unk_C.vy = 0;
+    entry.unk_4.unk_1C.vz = func_80071B0C( func_80071B00( target ) ) / 256;
+    for ( i = 0; i < 6; i++ ) {
+        id = func_800A1C6C( ctx, 0x1F4, 1, &entry );
+        if ( id >= 0 ) {
+            effect = &D_800D2CDC[id];
+            effect->unk_6 = i * 4;
+            D_8012D3F0[id].unk_0 = unit;
+            D_8012D3F0[id].unk_4 = target;
+            D_8012D3F0[id].unk_C = n;
+            D_8012D3F0[id].unk_10 = i;
+        }
+    }
+    return 0;
+}
+#endif
 
 /*
 ================
@@ -312,6 +353,26 @@ INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017D1D8);
 INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017DA18);
 
 INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017E008);
+#ifdef NON_MATCHING
+/*
+================
+func_8017E008
+
+Every eighth frame of the record's first entry, shows func_800A1BB0's kind 0, the record's
+unk_6, at the entry's place
+NON_MATCHING: group B (unused stack). Retail's frame is 0x68, this one 0x28: 0x40 more bytes
+of locals that nothing reads, the size of one UnkEffectEntry_80087A74 (func_800A1BB0's own local).
+Also retail passes rec->unk_6 as lh without truncating it to the u8 of func_800A1BB0's prototype
+(as every caller of it with a variable does, main's func_800A43C8 too): its arg2 is not u8
+================
+*/
+void func_8017E008( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, UnkEffectEntry_80087A74 *entry )
+{
+    if ( !( rec->unk_8[0].unk_4.unk_0 & 7 ) ) {
+        func_800A1BB0( ctx, 0, rec->unk_6, entry->unk_4.unk_2C, 0x7D00 );
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017E06C);
 

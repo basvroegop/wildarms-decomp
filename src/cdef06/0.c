@@ -152,6 +152,41 @@ void func_8017C474( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target )
 }
 
 INCLUDE_ASM("asm/cdef06/nonmatchings/0", func_8017C494);
+#ifdef NON_MATCHING
+/*
+================
+func_8017C494
+
+Starts effect 0xCC on target: eight entries of kind 0x3D at its place plus its offset, timer
+0x60; the record keeps target's func_80071B0C value and its height (func_80071AF4), each
+/ 2560; then func_8017C328 on target with time 0
+NON_MATCHING: header. Exact once D_8012D3F0[].unk_10 is an s32 (8CCB8.h has u8 unk_10[4]; retail
+stores it with sw; tested with that change).
+================
+*/
+void func_8017C494( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entries[8];
+    UnkEffect_800877E8 *effect;
+    s32 i;
+    s32 id;
+
+    for ( i = 0; i < 8; i++ ) {
+        entries[i].unk_0 = 0;
+        entries[i].unk_1 = 0x3D;
+        entries[i].unk_4.unk_C = func_80071A8C( target )->unk_2C;
+        func_8006CEF4( &entries[i].unk_4.unk_C, func_80071A94( target ) );
+    }
+    id = func_800A1C6C( ctx, 0xCC, 8, entries );
+    if ( id >= 0 ) {
+        effect = &D_800D2CDC[id];
+        effect->unk_6 = 0x60;
+        D_8012D3F0[id].unk_C = func_80071B0C( func_80071B00( target ) ) / 2560;
+        D_8012D3F0[id].unk_10 = func_80071AF4( target ) / 2560;
+    }
+    func_8017C328( ctx, target, 0 );
+}
+#endif
 
 /*
 ================

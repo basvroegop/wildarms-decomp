@@ -8,10 +8,16 @@
 #include "common.h"
 #include "main/main.h"
 
+// min and max in the form the bytes show: MAX( MIN( x, 7 ), 0 ) evaluates x again after the
+// first test, as only a macro does (func_8017CE8C)
+#define MIN( a, b )             ( ( a ) > ( b ) ? ( b ) : ( a ) )
+#define MAX( a, b )             ( ( a ) < ( b ) ? ( b ) : ( a ) )
+
 // .data (still assembly: asm/cdef03/data/634C.data.s)
 extern MATRIX               D_8018234C;     // the colour matrix (func_8017C630)
 extern SVECTOR              D_80182374;     // func_8017C6A8
 extern SVECTOR              D_8018237C;
+extern VECTOR               D_801823AC[3];  // the places of func_8017E128
 extern u8                   D_801823DC[8];  // kinds by D_800D28D8 (func_8017E264)
 extern u8                   D_801823E4[8];
 extern s32                  D_801823EC;     // a frame counter (func_8017EDD8)

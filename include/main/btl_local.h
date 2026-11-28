@@ -567,6 +567,8 @@ extern UnkStruct_80114CD0 D_80104C88;      // unk_0 tested by the 7D52C state ma
                                             // 712B4, 7762C, 7D52C, 7EDCC)
 extern s32              D_800D301C;         // .sbss common: cleared when a battle starts
                                             // (func_80068C64, 55710, through $gp); 7EDCC, 546B4
+extern VECTOR           *D_800D2D30;        // .sbss common no main code reaches: the battle
+                                            // overlays point it at a place (cdef08, cdef09)
 
 // Main's view of the overlay functions it calls at fixed addresses in 0x8017C000 (and of
 // func_801B583C in UT0.OVR). Each CDEF/CDGD overlay holds its own functions there, and two

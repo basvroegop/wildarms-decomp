@@ -4,6 +4,8 @@
 #include "common.h"
 #include "cdgd05/1C.h"
 
+#include <rand.h>
+
 INCLUDE_ASM("asm/cdgd05/nonmatchings/1C", func_8017C01C);
 
 /*
@@ -126,6 +128,46 @@ s32 func_8017C528( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
 }
 
 INCLUDE_ASM("asm/cdgd05/nonmatchings/1C", func_8017C620);
+#ifdef NON_MATCHING
+/*
+================
+func_8017C620
+
+Effect handler: while its timer runs, on every fourth frame starts func_8017C79C and
+func_8017D280 at a random place around the first entry's start (x and z within its spread
+unk_4.unk_4, which then grows by 0x40); then, with D_8017DB7C set, it starts func_8017D6EC at
+that start, and the record ends and takes one from D_800D3034
+NON_MATCHING: group B (unused stack). Retail's frame is 0x68: 0x40 bytes of locals nothing
+reads, one UnkEffectEntry_80087A74 (as in cdgd07 func_8017C82C)
+================
+*/
+void func_8017C620( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkMove_8006C250 *move = &rec->unk_8[0].unk_4;
+    VECTOR *pos;
+    s32 d;
+
+    if ( rec->unk_6 != 0 ) {
+        if ( !( rec->unk_6 & 3 ) ) {
+            pos = &move->unk_2C;
+            move->unk_2C.vx = move->unk_C.vx + ( ( rand() % move->unk_4 - move->unk_4 / 2 ) << 8 );
+            d = rand() % move->unk_4 - move->unk_4 / 2;
+            move->unk_2C.vy = move->unk_C.vy;
+            move->unk_2C.vz = move->unk_C.vz + ( d << 8 );
+            func_8017C79C( ctx, pos );
+            func_8017D280( ctx, pos );
+            move->unk_4 += 0x40;
+        }
+        rec->unk_6--;
+    } else {
+        if ( D_8017DB7C ) {
+            func_8017D6EC( ctx, &move->unk_C );
+        }
+        rec->unk_0 = 0;
+        D_800D3034--;
+    }
+}
+#endif
 
 /*
 ================

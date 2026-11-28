@@ -8,6 +8,9 @@
 #include "common.h"
 #include "main/main.h"
 
+// .data (still assembly)
+extern CVECTOR              D_8017DA88[8];  // model colours, one picked at random (func_8017D7E4)
+
 void func_8017C4A4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_8017C604( UnkCtx_80071C48 *ctx );
 void func_8017C598( UnkCtx_80071C48 *ctx );

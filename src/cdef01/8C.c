@@ -5,6 +5,7 @@
 #include "cdef01/8C.h"
 
 #include <abs.h>
+#include <rand.h>
 
 INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017C08C);
 
@@ -96,6 +97,54 @@ INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017C8C8);
 INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017C99C);
 
 INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017CA5C);
+#ifdef NON_MATCHING
+/*
+================
+func_8017CA5C
+
+Command callback: light vectors D_80180C94 (0x1000, 0x1000, 0x2000), then effect 0x57B from
+unit's place plus its offset (raised by 0x13600, 0x2800 further in z) to the ground at the
+place func_8006FC2C gives for unit's command target; unk_C 0x50 for a kind-4 command, else
+0x7A, and for other kinds a fade of the context's colour to black over 0x20 frames
+NON_MATCHING: no-op store. This body is exact, but only with pos[0].vx += 0: retail loads vx and
+stores it back unchanged among the offset adds (y -0x13600, z +0x2800). Probably an offset written
+per axis with a zero x (a macro or constant), but that source is not known; kept open with the
+deferred no-op-store case (func_80063B00).
+================
+*/
+void func_8017CA5C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    VECTOR pos[2];
+
+    pos[0] = func_80071A8C( unit )->unk_2C;
+    func_8006CEF4( &pos[0], func_80071A94( unit ) );
+    pos[0].vx += 0;
+    pos[0].vy += -0x13600;
+    pos[0].vz += 0x2800;
+    func_8006FC2C( ctx, unit, unit->unk_128->unk_4, unit->unk_128->unk_6, &pos[1] );
+    pos[1].vy = 0;
+    func_8017C62C( 0x1000, 0x1000, 0x2000, 0, 0, 0 );
+    D_80180CE8.unk_0 = 0xD000201;
+    D_80180CE8.unk_18 = 0x57B;
+    D_80180CE8.unk_6 = 2;
+    D_80180CE8.unk_7 = 0x60;
+    D_80180CE8.unk_4 = 1;
+    D_80180CE8.unk_5 = 1;
+    D_80180CE8.unk_9 = 0x10;
+    D_80180CE8.unk_8 = 0x10;
+    D_80180CE8.unk_C = ( unit->unk_128->unk_1 == 4 ) ? 0x50 : 0x7A;
+    D_80180CE8.unk_10 = 1;
+    D_80180CE8.unk_B = 0;
+    D_80180CE8.unk_14 = 0;
+    D_80180CE8.unk_16 = 0;
+    D_80180CE8.unk_1C = &pos[0];
+    D_80180CE8.unk_20 = &pos[1];
+    func_8017C08C( ctx, unit, target );
+    if ( unit->unk_128->unk_1 != 4 ) {
+        func_80088728( ctx, 0, 0, 0, 0x20, 0 );
+    }
+}
+#endif
 
 /*
 ================
@@ -299,7 +348,66 @@ void func_8017D39C( UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model, s3
     model->unk_4.unk_4.vz = ( rz + 0x1000 ) % 0x1000;
 }
 
-INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017D560);
+/*
+================
+func_8017D560
+
+Scatters the entry's move around pos: on each axis a random offset of up to 31 units, times
+mode at the start and end and times 4 or 1 (by mode) further on to the start point unk_1C.
+================
+*/
+void func_8017D560( UnkEffectEntry_80087A74 *entry, VECTOR pos, s32 mode )
+{
+    s32 kx;
+    s32 ky;
+    s32 kz;
+    s32 r;
+    s32 m;
+    s32 d;
+
+    switch ( mode ) {
+    case 0:
+        kx = 4;
+        ky = 4;
+        kz = 4;
+        break;
+    case 1:
+        kx = 1;
+        ky = 4;
+        kz = 1;
+        break;
+    }
+
+    r = rand();
+    m = r & 0x1F;
+    if ( r & 0x20 ) {
+        d = m << 8;
+    } else {
+        d = -( m << 8 );
+    }
+    entry->unk_4.unk_C.vx = entry->unk_4.unk_2C.vx = pos.vx + d * mode;
+    entry->unk_4.unk_1C.vx = entry->unk_4.unk_2C.vx + d * kx;
+
+    r = rand();
+    m = r & 0x1F;
+    if ( r & 0x20 ) {
+        d = m << 8;
+    } else {
+        d = -( m << 8 );
+    }
+    entry->unk_4.unk_C.vy = entry->unk_4.unk_2C.vy = pos.vy + d * mode;
+    entry->unk_4.unk_1C.vy = entry->unk_4.unk_2C.vy + d * ky;
+
+    r = rand();
+    m = r & 0x1F;
+    if ( r & 0x20 ) {
+        d = m << 8;
+    } else {
+        d = -( m << 8 );
+    }
+    entry->unk_4.unk_C.vz = entry->unk_4.unk_2C.vz = pos.vz + d * mode;
+    entry->unk_4.unk_1C.vz = entry->unk_4.unk_2C.vz + d * kz;
+}
 
 INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017D6DC);
 
@@ -309,8 +417,6 @@ INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017E0E8);
 
 INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017E3CC);
 
-INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017E6D0);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017E6D0
@@ -318,8 +424,6 @@ func_8017E6D0
 Entry step: at step 1 places the model, and the last entry moves the record on; at step 2 runs
 the follow-up callback (func_8017CC50 when the unit's command is of kind 4, else
 func_80180490) and drops the entry. Returns 1 while the entry lives (nothing for other steps)
-NON_MATCHING: retail keeps the result in a saved register ($s2), also on the path that leaves
-it unset; this spelling gets a temporary there
 ================
 */
 s32 func_8017E6D0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
@@ -332,8 +436,8 @@ s32 func_8017E6D0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
 
     switch ( rec->unk_0 ) {
     case 1:
-        func_8017D39C( entry, model, 0, 0, 0 );
         live = 1;
+        func_8017D39C( entry, model, 0, 0, 0 );
         if ( i == rec->unk_4 - 1 ) {
             rec->unk_0++;
         }
@@ -351,7 +455,6 @@ s32 func_8017E6D0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
     }
     return live;
 }
-#endif
 
 INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017E80C);
 

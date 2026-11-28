@@ -262,6 +262,47 @@ s32 func_8017CEC4( UnkCtx_80071C48 *ctx, VECTOR *pos )
 }
 
 INCLUDE_ASM("asm/cdgd00/nonmatchings/1C", func_8017CFB4);
+#ifdef NON_MATCHING
+/*
+================
+func_8017CFB4
+
+Effect handler: while its timer runs, on every other frame starts func_8017CEC4 at a random
+place around the first entry's start (x and z within its spread unk_4.unk_4, which then grows
+by 0x10), and on every eighth frame func_8017D140 at that start and, with D_8017D600 set,
+func_8017C468; then the record ends and takes one from D_800D3034
+NON_MATCHING: group B (unused stack). Retail's frame is 0x68: 0x40 bytes of locals nothing
+reads, one UnkEffectEntry_80087A74 (as in cdgd07 func_8017C82C)
+================
+*/
+void func_8017CFB4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkMove_8006C250 *move;
+    s32 d;
+
+    if ( rec->unk_6 != 0 ) {
+        if ( !( rec->unk_6 & 1 ) ) {
+            move = &rec->unk_8[0].unk_4;
+            move->unk_2C.vx = move->unk_C.vx + ( ( rand() % move->unk_4 - move->unk_4 / 2 ) << 8 );
+            d = rand() % move->unk_4 - move->unk_4 / 2;
+            move->unk_2C.vy = move->unk_C.vy;
+            move->unk_2C.vz = move->unk_C.vz + ( d << 8 );
+            func_8017CEC4( ctx, &move->unk_2C );
+            if ( !( rec->unk_6 & 7 ) ) {
+                func_8017D140( ctx, &move->unk_C );
+                if ( D_8017D600 ) {
+                    func_8017C468( ctx );
+                }
+            }
+            move->unk_4 += 0x10;
+        }
+        rec->unk_6--;
+    } else {
+        rec->unk_0 = 0;
+        D_800D3034--;
+    }
+}
+#endif
 
 /*
 ================

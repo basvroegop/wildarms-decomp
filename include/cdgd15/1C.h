@@ -8,6 +8,11 @@
 #include "common.h"
 #include "main/main.h"
 
+// .data (still assembly; asm/cdgd15/data/1894.data.s)
+extern CVECTOR              D_8017D8E4[8];  // model colours, one picked at random (func_8017D114)
+extern u8                   D_8017D904;     // set by func_8017C01C when the command kind is over
+                                            // 20; its object's extent is open
+
 void func_8017C424( UnkCtx_80071C48 *ctx );
 void func_8017C490( UnkCtx_80071C48 *ctx );
 void func_8017C39C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );

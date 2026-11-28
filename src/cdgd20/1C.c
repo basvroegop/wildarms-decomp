@@ -189,7 +189,7 @@ s32 func_8017C744( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
         effect = &D_800D2CDC[id];
         effect->unk_6 = 0x78;
     }
-    D_8017D8E8 = D_8017D8EC = D_8017D8F0 = 0;
+    D_8017D8E8.unk_0 = D_8017D8E8.unk_4 = D_8017D8E8.unk_8 = 0;
     func_80088728( ctx, 0x80, 0, 0, 0x40, 0 );
     return 0;
 }
@@ -227,6 +227,53 @@ s32 func_8017C874( UnkCtx_80071C48 *ctx, VECTOR *pos )
 }
 
 INCLUDE_ASM("asm/cdgd20/nonmatchings/1C", func_8017C960);
+#ifdef NON_MATCHING
+/*
+================
+func_8017C960
+
+Effect handler: turns the view to (0, 0x7D0, 0) and raises the red of D_8017D8E8 by 0x40 a
+frame up to 0x1000 (func_80088870); while its timer runs, on every other frame starts
+func_8017C874 at a random place around the first entry's start (x and z within its spread
+unk_4.unk_4, which then grows by 0x10); then the record ends, takes one from D_800D3034 and
+starts func_8017D3CC at that start
+NON_MATCHING: group B (unused stack). Retail's frame is 0x88: 0x40 bytes of locals below pos
+that nothing reads, one UnkEffectEntry_80087A74 (as in cdgd07 func_8017C82C). Also retail
+passes &pos to func_80079FA8, whose definition (6824C) takes the VECTOR by value: this
+overlay called it without that prototype (cdgd00's func_8017C01C does the same; R25, open)
+================
+*/
+void func_8017C960( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkMove_8006C250 *move = &rec->unk_8[0].unk_4;
+    VECTOR pos;
+    s32 d;
+
+    pos.vx = 0;
+    pos.vy = 0x7D0;
+    pos.vz = 0;
+    func_80079FA8( ctx, pos );
+    if ( D_8017D8E8.unk_0 < 0x1000 ) {
+        D_8017D8E8.unk_0 += 0x40;
+    }
+    func_80088870( ctx, D_8017D8E8.unk_0, D_8017D8E8.unk_4, D_8017D8E8.unk_8, 0, 0, 2 );
+    if ( rec->unk_6 != 0 ) {
+        if ( !( rec->unk_6 & 1 ) ) {
+            move->unk_2C.vx = move->unk_C.vx + ( ( rand() % move->unk_4 - move->unk_4 / 2 ) << 8 );
+            d = rand() % move->unk_4 - move->unk_4 / 2;
+            move->unk_2C.vy = move->unk_C.vy;
+            move->unk_2C.vz = move->unk_C.vz + ( d << 8 );
+            func_8017C874( ctx, &move->unk_2C );
+            move->unk_4 += 0x10;
+        }
+        rec->unk_6--;
+    } else {
+        rec->unk_0 = 0;
+        D_800D3034--;
+        func_8017D3CC( ctx, &move->unk_C );
+    }
+}
+#endif
 
 /*
 ================
@@ -256,6 +303,74 @@ s32 func_8017CB20( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
 }
 
 INCLUDE_ASM("asm/cdgd20/nonmatchings/1C", func_8017CBDC);
+#ifdef NON_MATCHING
+/*
+================
+func_8017CBDC
+
+Effect handler. Step 1: shows each entry's model (flags 0x1, 0x20), placed, white, and runs
+func_8006DCA0 on the record target's func_80071C04 id. Step 2: each model, coloured (0x8),
+spins by 0x10 a frame and fades by one a frame until its colour is gone, then is dropped; the
+record ends when no entry is left, and takes one from D_800D3034
+NON_MATCHING: header. Retail sign-extends func_80071C04's result to 16 bits before
+func_8006DCA0, as all 16 overlay calls of it do (see cdef08 func_8017EDDC): its prototype in
+5BA18.h, or func_8006DCA0's id parameter, is 16 bits wide. That sign extension is the only
+difference left
+================
+*/
+void func_8017CBDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                model->unk_1 |= 0x1;
+                model->unk_1 |= 0x20;
+                func_8006CF9C( move, &model->unk_4 );
+                model->unk_6C[0] = 0x80;
+                model->unk_6C[1] = 0x80;
+                model->unk_6C[2] = 0x80;
+                func_8006DCA0( ctx, func_80071C04( D_8012D3F0[rec - D_800D2CDC].unk_4 ), -1, 1 );
+            }
+        }
+        break;
+    case 2:
+        live = 0;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                model->unk_1 |= 0x8;
+                model->unk_4.unk_4.vz += 0x10;
+                model->unk_6C[0]--;
+                model->unk_6C[1]--;
+                model->unk_6C[2]--;
+                if ( model->unk_6C[2] != 0 ) {
+                    live++;
+                } else {
+                    entry->unk_0 &= ~0x1;
+                    model->unk_0 = 0;
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+        break;
+    }
+}
+#endif
 
 /*
 ================

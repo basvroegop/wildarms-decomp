@@ -4,6 +4,8 @@
 #include "common.h"
 #include "cdgd07/1C.h"
 
+#include <rand.h>
+
 INCLUDE_ASM("asm/cdgd07/nonmatchings/1C", func_8017C01C);
 
 /*
@@ -152,6 +154,40 @@ s32 func_8017C728( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
 }
 
 INCLUDE_ASM("asm/cdgd07/nonmatchings/1C", func_8017C82C);
+#ifdef NON_MATCHING
+/*
+================
+func_8017C82C
+
+Effect handler: while its timer runs, on every other frame starts func_8017C978 at a random
+place around the first entry's start (x and z within its spread unk_4.unk_4, which then grows
+by 0x20); then the record ends and takes one from D_800D3034
+NON_MATCHING: group B (unused stack). The code is exact but retail's frame is 0x68, this one
+0x28: 0x40 bytes of locals nothing reads, one UnkEffectEntry_80087A74 (as in cdef08
+func_8017E008, also a caller of an effect starter). cdgd10's func_8017D64C is this function
+================
+*/
+void func_8017C82C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkMove_8006C250 *move = &rec->unk_8[0].unk_4;
+    s32 d;
+
+    if ( rec->unk_6 != 0 ) {
+        if ( !( rec->unk_6 & 1 ) ) {
+            move->unk_2C.vx = move->unk_C.vx + ( ( rand() % move->unk_4 - move->unk_4 / 2 ) << 8 );
+            d = rand() % move->unk_4 - move->unk_4 / 2;
+            move->unk_2C.vy = move->unk_C.vy;
+            move->unk_2C.vz = move->unk_C.vz + ( d << 8 );
+            func_8017C978( ctx, &move->unk_2C );
+            move->unk_4 += 0x20;
+        }
+        rec->unk_6--;
+    } else {
+        rec->unk_0 = 0;
+        D_800D3034--;
+    }
+}
+#endif
 
 /*
 ================

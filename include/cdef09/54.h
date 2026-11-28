@@ -8,6 +8,10 @@
 #include "common.h"
 #include "main/main.h"
 
+// .data (still assembly)
+extern s32                  D_80180BB0[2];  // the ring's inner and outer radius (func_801803AC);
+                                            // a member of a larger object: see func_801803AC
+
 void func_8017C878( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 void func_8017D468( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 void func_8017C6E8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
