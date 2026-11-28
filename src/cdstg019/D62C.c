@@ -2,6 +2,8 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include <abs.h>
+#include "cdstg019/D62C.h"
 
 INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015C62C);
 
@@ -9,7 +11,27 @@ INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015C684);
 
 INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015C73C);
 
-INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015C938);
+/*
+================
+func_8015C938
+
+1 once the animation of the record has played its entry to the end, or is stopped; else 0
+================
+*/
+s32 func_8015C938( unk800D2D38_t *rec )
+{
+    unkActorAnim_t *anim;
+    unkActorAnimEntry_t *entry;
+    s32 done;
+
+    anim = rec->unk_0;
+    done = 0;
+    entry = &anim->unk_0[anim->unk_14];
+    if ( ( anim->unk_18 == 0 && anim->unk_1A + 1 >= entry->unk_0 ) || anim->unk_18 == 0x8000 ) {
+        done = 1;
+    }
+    return done;
+}
 
 INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015C988);
 
@@ -29,7 +51,27 @@ INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015D290);
 
 INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015D49C);
 
-INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", main);
+/*
+================
+main
+
+The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
+n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+================
+*/
+int main( int argc, char **argv )
+{
+    unk800D2D38_t *rec;
+
+    if ( argc != 0 ) {
+        D_8015D8BC[argc - 1].unk_0( argc );
+    } else {
+        rec = D_8015F634->unk_24;
+        if ( rec->unk_4 != 0 ) {
+            D_8015D8BC[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/cdstg019/nonmatchings/D62C", D_8014F040);
 

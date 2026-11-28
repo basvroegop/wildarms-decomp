@@ -40,3 +40,14 @@ D_80150D68 = 0x80150D68; // force_not_migration:True
 D_80150D6C = 0x80150D6C; // force_not_migration:True
 D_80150D80 = 0x80150D80; // force_not_migration:True
 D_80150D84 = 0x80150D84; // force_not_migration:True
+
+// ===== The common unit: src/cdstg000/103D0.c, linked by every map program, with cdstg000's names =====
+func_8015F3D0 = 0x80155808; // type:func size:0x28
+func_8015F3F8 = 0x80155830; // type:func size:0x28
+func_8015F420 = 0x80155858; // type:func size:0x3C
+func_8015F45C = 0x80155894; // type:func size:0x168
+func_8015F5C4 = 0x801559FC; // type:func size:0x58
+D_8015F6DC = 0x80155A70; // size:0x30
+
+// ===== The map unit's pointer to WILDARMS.EXE's table at 0x80011420 (include/cdstg/cdstg.h) =====
+D_8015F634 = 0x80155A6C; // size:0x4

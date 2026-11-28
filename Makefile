@@ -135,10 +135,12 @@ check: all
 #   make diff                      the same for every function defined in C under src/<m>/, per module
 #   make rules                     code-rules checker over src/**/*.c and include/**/*.h
 #   make progress                  matched under the rules / bytes matched, per module and unit
+#   make twins [A="-p -m cdstg*"]  functions with equal retail bytes (relocated fields masked) across all
+#                                  modules, with which members are C and which asm (options: twins.c)
 #   build/tools/dmpsx [-v] x.o     GTE placeholders to COP2 commands (run by the C object rule)
 HOSTCC     := gcc
 HOSTCFLAGS := -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare
-TOOL_MAINS := fdiff rulecheck progress dmpsx
+TOOL_MAINS := fdiff rulecheck progress dmpsx twins
 TOOL_LIB   := $(filter-out $(TOOL_MAINS:%=tools/src/%.c),$(wildcard tools/src/*.c))
 
 build/tools/%: tools/src/%.c $(TOOL_LIB) tools/src/common.h
@@ -156,7 +158,10 @@ rules: build/tools/rulecheck
 progress: all blobs build/tools/progress
 	@build/tools/progress $(foreach m,$(MODULES),-m $(m))
 
+twins: all blobs build/tools/twins
+	@build/tools/twins $(A) $(MODULES)
+
 clean:
 	rm -rf build/*/ build/*.elf build/*.exe build/*.map
 
-.PHONY: all blobs split check clean tools diff rules progress
+.PHONY: all blobs split check clean tools diff rules progress twins

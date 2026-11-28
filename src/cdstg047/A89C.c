@@ -2,6 +2,8 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include <abs.h>
+#include "cdstg047/A89C.h"
 
 INCLUDE_ASM("asm/cdstg047/nonmatchings/A89C", func_8015989C);
 
@@ -17,9 +19,45 @@ INCLUDE_ASM("asm/cdstg047/nonmatchings/A89C", func_80159F5C);
 
 INCLUDE_ASM("asm/cdstg047/nonmatchings/A89C", func_8015A268);
 
-INCLUDE_ASM("asm/cdstg047/nonmatchings/A89C", main);
+/*
+================
+main
 
-INCLUDE_ASM("asm/cdstg047/nonmatchings/A89C", func_8015A7F4);
+The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
+n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+================
+*/
+int main( int argc, char **argv )
+{
+    unk800D2D38_t *rec;
+
+    if ( argc != 0 ) {
+        D_8015AACC[argc - 1].unk_0( argc );
+    } else {
+        rec = D_8015F634->unk_24;
+        if ( rec->unk_4 != 0 ) {
+            D_8015AACC[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        }
+    }
+}
+
+/*
+================
+func_8015A7F4
+
+The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
+direction
+================
+*/
+void func_8015A7F4( void )
+{
+    UnkActor_8003ADE8 *actor;
+
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->unk_28 - 1];
+    actor->unk_8E = -1;
+    actor->unk_90 |= 0x40000000;
+    actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
+}
 
 INCLUDE_RODATA("asm/cdstg047/nonmatchings/A89C", D_8014F040);
 

@@ -1,0 +1,15 @@
+// 3D48.h -- what cdstg092's map unit defines (src/cdstg092/3D48.c; placeholder names, R7)
+
+#ifndef CDSTG092_3D48_H
+#define CDSTG092_3D48_H
+
+#include "cdstg/cdstg.h"
+
+s32  func_8015355C( s32 kind );
+s32  func_80153954( unk800D2D38_t *rec );
+int  main( int argc, char **argv );
+
+// this unit's .data (still asm)
+extern unkStageHandler_t    D_80153D4C[];   // the handler table main dispatches through
+
+#endif /* CDSTG092_3D48_H */

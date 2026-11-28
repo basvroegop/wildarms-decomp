@@ -2,6 +2,7 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include "cdstg013/BC58.h"
 
 INCLUDE_ASM("asm/cdstg013/nonmatchings/BC58", func_8015AC58);
 
@@ -9,9 +10,41 @@ INCLUDE_ASM("asm/cdstg013/nonmatchings/BC58", func_8015AC6C);
 
 INCLUDE_ASM("asm/cdstg013/nonmatchings/BC58", func_8015ACE4);
 
-INCLUDE_ASM("asm/cdstg013/nonmatchings/BC58", main);
+/*
+================
+main
 
-INCLUDE_ASM("asm/cdstg013/nonmatchings/BC58", func_8015AD2C);
+The program's entry: this program has no handlers, so it returns at once
+================
+*/
+int main( int argc, char **argv )
+{
+}
+
+/*
+================
+func_8015AD2C
+
+Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+================
+*/
+void func_8015AD2C( void )
+{
+    unkGame_t *game;
+    s32 i;
+    s32 id;
+
+    game = D_8015F634->unk_18;
+    for ( i = 0; i < 3; i++ ) {
+        id = game->unk_8.unk_0[i];
+        if ( id >= 0 ) {
+            if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
+                game->unk_14[id].unk_4 = game->unk_14[id].unk_6;
+            }
+            game->unk_14[id].unk_8 = game->unk_14[id].unk_A;
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/cdstg013/nonmatchings/BC58", D_8014F040);
 

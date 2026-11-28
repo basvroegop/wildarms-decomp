@@ -2,6 +2,8 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include <abs.h>
+#include "cdstg000/E03C.h"
 
 INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015D03C);
 
@@ -25,7 +27,26 @@ INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015E824);
 
 INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015E910);
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015EAA0);
+/*
+================
+func_8015EAA0
+
+The first actor of the map whose definition has the given kind, or the number of actors
+================
+*/
+s32 func_8015EAA0( s32 kind )
+{
+    s32 n;
+    s32 i;
+
+    n = D_8015F634->unk_28;
+    for ( i = 0; i < n; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+            break;
+        }
+    }
+    return i;
+}
 
 INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015EAFC);
 
@@ -45,7 +66,27 @@ INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015F198);
 
 INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015F218);
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", main);
+/*
+================
+main
+
+The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
+n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+================
+*/
+int main( int argc, char **argv )
+{
+    unk800D2D38_t *rec;
+
+    if ( argc != 0 ) {
+        D_8015F694[argc - 1].unk_0( argc );
+    } else {
+        rec = D_8015F634->unk_24;
+        if ( rec->unk_4 != 0 ) {
+            D_8015F694[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F040);
 

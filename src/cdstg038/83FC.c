@@ -2,12 +2,60 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include <abs.h>
+#include "cdstg038/83FC.h"
 
-INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_801573FC);
+/*
+================
+func_801573FC
 
-INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_80157458);
+The first actor of the map whose definition has the given kind, or the number of actors
+================
+*/
+s32 func_801573FC( s32 kind )
+{
+    s32 n;
+    s32 i;
 
-INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_801574A0);
+    n = D_8015F634->unk_28;
+    for ( i = 0; i < n; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+            break;
+        }
+    }
+    return i;
+}
+
+/*
+================
+func_80157458
+
+Sets flag n of the game's flag words (D_80104570)
+================
+*/
+void func_80157458( s32 n )
+{
+    D_8015F634->unk_40[n / 32] |= 1 << ( n % 32 );
+}
+
+/*
+================
+func_801574A0
+
+Sets flag 0x1E0 if the party leader touches an actor, then the animation entry of the first
+actor of kind script variable 1 to -1
+================
+*/
+void func_801574A0( void )
+{
+    UnkActor_8003ADE8 *actor;
+
+    if ( D_8015F634->unk_18->unk_408->unk_28 != 0 ) {
+        func_80157458( 0x1E0 );
+    }
+    actor = &D_8015F634->unk_2C[func_801573FC( D_8015F634->unk_44->unk_0[1].n )];
+    actor->unk_4->unk_C = -1;
+}
 
 INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_8015752C);
 
@@ -29,7 +77,27 @@ INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_80158E88);
 
 INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_80158ED0);
 
-INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", main);
+/*
+================
+main
+
+The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
+n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+================
+*/
+int main( int argc, char **argv )
+{
+    unk800D2D38_t *rec;
+
+    if ( argc != 0 ) {
+        D_801592A0[argc - 1].unk_0( argc );
+    } else {
+        rec = D_8015F634->unk_24;
+        if ( rec->unk_4 != 0 ) {
+            D_801592A0[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_80158F98);
 

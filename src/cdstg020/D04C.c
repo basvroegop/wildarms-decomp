@@ -2,6 +2,8 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include <abs.h>
+#include "cdstg020/D04C.h"
 
 INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", func_8015C04C);
 
@@ -15,7 +17,27 @@ INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", func_8015C6C4);
 
 INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", func_8015C710);
 
-INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", main);
+/*
+================
+main
+
+The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
+n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+================
+*/
+int main( int argc, char **argv )
+{
+    unk800D2D38_t *rec;
+
+    if ( argc != 0 ) {
+        D_8015CF3C[argc - 1].unk_0( argc );
+    } else {
+        rec = D_8015F634->unk_24;
+        if ( rec->unk_4 != 0 ) {
+            D_8015CF3C[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", func_8015CA58);
 
@@ -23,7 +45,30 @@ INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", func_8015CA98);
 
 INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", func_8015CAB0);
 
-INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", func_8015CBC4);
+/*
+================
+func_8015CBC4
+
+Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+================
+*/
+void func_8015CBC4( void )
+{
+    unkGame_t *game;
+    s32 i;
+    s32 id;
+
+    game = D_8015F634->unk_18;
+    for ( i = 0; i < 3; i++ ) {
+        id = game->unk_8.unk_0[i];
+        if ( id >= 0 ) {
+            if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
+                game->unk_14[id].unk_4 = game->unk_14[id].unk_6;
+            }
+            game->unk_14[id].unk_8 = game->unk_14[id].unk_A;
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/cdstg020/nonmatchings/D04C", D_8014F040);
 

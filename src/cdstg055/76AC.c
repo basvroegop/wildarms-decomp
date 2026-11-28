@@ -2,14 +2,44 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include <abs.h>
+#include "cdstg055/76AC.h"
 
-INCLUDE_ASM("asm/cdstg055/nonmatchings/76AC", func_801566AC);
+/*
+================
+func_801566AC
+================
+*/
+s32 func_801566AC( void )
+{
+    return D_8015F634->unk_18->unk_410->unk_E0;
+}
 
 INCLUDE_ASM("asm/cdstg055/nonmatchings/76AC", func_801566D4);
 
 INCLUDE_ASM("asm/cdstg055/nonmatchings/76AC", func_80156750);
 
-INCLUDE_ASM("asm/cdstg055/nonmatchings/76AC", main);
+/*
+================
+main
+
+The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
+n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+================
+*/
+int main( int argc, char **argv )
+{
+    unk800D2D38_t *rec;
+
+    if ( argc != 0 ) {
+        D_80156B68[argc - 1].unk_0( argc );
+    } else {
+        rec = D_8015F634->unk_24;
+        if ( rec->unk_4 != 0 ) {
+            D_80156B68[ABS( rec->unk_4 ) - 1].unk_4( rec );
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/cdstg055/nonmatchings/76AC", D_8014F040);
 

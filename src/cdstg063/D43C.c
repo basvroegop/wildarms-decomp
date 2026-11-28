@@ -2,14 +2,69 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include "cdstg063/D43C.h"
 
 INCLUDE_ASM("asm/cdstg063/nonmatchings/D43C", func_8015C43C);
 
-INCLUDE_ASM("asm/cdstg063/nonmatchings/D43C", func_8015C4D8);
+/*
+================
+func_8015C4D8
 
-INCLUDE_ASM("asm/cdstg063/nonmatchings/D43C", func_8015C534);
+The first actor of the map whose definition has the given kind, or the number of actors
+================
+*/
+s32 func_8015C4D8( s32 kind )
+{
+    s32 n;
+    s32 i;
 
-INCLUDE_ASM("asm/cdstg063/nonmatchings/D43C", main);
+    n = D_8015F634->unk_28;
+    for ( i = 0; i < n; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+            break;
+        }
+    }
+    return i;
+}
+
+/*
+================
+func_8015C534
+
+Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and
+animation flag 2
+================
+*/
+void func_8015C534( void )
+{
+    s32 n;
+    s32 kind;
+    s32 lo;
+    s32 hi;
+    s32 i;
+    s32 id;
+
+    n = D_8015F634->unk_44->unk_0[0].n;
+    kind = D_8015F634->unk_44->unk_0[1].n;
+    lo = D_8015F634->unk_44->unk_0[2].n;
+    hi = D_8015F634->unk_44->unk_0[3].n;
+    for ( i = 0; i < n; i++ ) {
+        id = func_8015C4D8( kind + i );
+        D_8015F634->unk_2C[id].unk_90 = hi << 16 | lo;
+        D_8015F634->unk_2C[id].unk_C.unk_16 |= 2;
+    }
+}
+
+/*
+================
+main
+
+The program's entry: this program has no handlers, so it returns at once
+================
+*/
+int main( int argc, char **argv )
+{
+}
 
 INCLUDE_ASM("asm/cdstg063/nonmatchings/D43C", func_8015C60C);
 
@@ -17,7 +72,30 @@ INCLUDE_ASM("asm/cdstg063/nonmatchings/D43C", func_8015C624);
 
 INCLUDE_ASM("asm/cdstg063/nonmatchings/D43C", func_8015C638);
 
-INCLUDE_ASM("asm/cdstg063/nonmatchings/D43C", func_8015C64C);
+/*
+================
+func_8015C64C
+
+Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+================
+*/
+void func_8015C64C( void )
+{
+    unkGame_t *game;
+    s32 i;
+    s32 id;
+
+    game = D_8015F634->unk_18;
+    for ( i = 0; i < 3; i++ ) {
+        id = game->unk_8.unk_0[i];
+        if ( id >= 0 ) {
+            if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
+                game->unk_14[id].unk_4 = game->unk_14[id].unk_6;
+            }
+            game->unk_14[id].unk_8 = game->unk_14[id].unk_A;
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/cdstg063/nonmatchings/D43C", D_8014F040);
 

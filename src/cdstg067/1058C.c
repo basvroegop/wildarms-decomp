@@ -2,14 +2,65 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include <abs.h>
+#include "cdstg067/1058C.h"
 
-INCLUDE_ASM("asm/cdstg067/nonmatchings/1058C", func_8015F58C);
+/*
+================
+func_8015F58C
+
+The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
+direction
+================
+*/
+void func_8015F58C( void )
+{
+    UnkActor_8003ADE8 *actor;
+
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->unk_28 - 1];
+    actor->unk_8E = -1;
+    actor->unk_90 |= 0x40000000;
+    actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
+}
 
 INCLUDE_ASM("asm/cdstg067/nonmatchings/1058C", func_8015F5F8);
 
-INCLUDE_ASM("asm/cdstg067/nonmatchings/1058C", func_8015F6D8);
+/*
+================
+func_8015F6D8
 
-INCLUDE_ASM("asm/cdstg067/nonmatchings/1058C", func_8015F728);
+1 once the animation of the record has played its entry to the end, or is stopped; else 0
+================
+*/
+s32 func_8015F6D8( unk800D2D38_t *rec )
+{
+    unkActorAnim_t *anim;
+    unkActorAnimEntry_t *entry;
+    s32 done;
+
+    anim = rec->unk_0;
+    done = 0;
+    entry = &anim->unk_0[anim->unk_14];
+    if ( ( anim->unk_18 == 0 && anim->unk_1A + 1 >= entry->unk_0 ) || anim->unk_18 == 0x8000 ) {
+        done = 1;
+    }
+    return done;
+}
+
+/*
+================
+func_8015F728
+
+Unless main's flags 0xE0000004 are set: turns the record off (unk_4 0) once its animation is
+done
+================
+*/
+void func_8015F728( unk800D2D38_t *rec )
+{
+    if ( !( D_8015F634->unk_10 & 0xE0000004 ) && func_8015F6D8( rec ) ) {
+        rec->unk_4 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/cdstg067/nonmatchings/1058C", func_8015F77C);
 
@@ -91,7 +142,30 @@ INCLUDE_RODATA("asm/cdstg067/nonmatchings/1058C", D_80153064);
 
 INCLUDE_ASM("asm/cdstg067/nonmatchings/1058C", func_8015FBEC);
 
-INCLUDE_ASM("asm/cdstg067/nonmatchings/1058C", main);
+/*
+================
+main
+
+The program's entry, run with argc n: n < 0 runs the update handler of entry -n - 1 with -n;
+n > 0 the init handler of entry n - 1; n = 0 the update handler of the entry the record
+WILDARMS.EXE runs the program for names
+================
+*/
+int main( int argc, char **argv )
+{
+    unk800D2D38_t *rec;
+
+    if ( argc < 0 ) {
+        D_801603B0[-argc - 1].unk_4( -argc, argv );
+    } else if ( argc != 0 ) {
+        D_801603B0[argc - 1].unk_0( argc );
+    } else {
+        rec = D_8015F634->unk_24;
+        if ( rec->unk_4 != 0 ) {
+            D_801603B0[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg067/nonmatchings/1058C", func_8015FEF4);
 

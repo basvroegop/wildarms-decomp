@@ -2,14 +2,70 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include <abs.h>
+#include "cdstg041/9290.h"
 
-INCLUDE_ASM("asm/cdstg041/nonmatchings/9290", func_80158290);
+/*
+================
+func_80158290
+================
+*/
+s32 func_80158290( void )
+{
+    return D_8015F634->unk_18->unk_410->unk_E0;
+}
 
-INCLUDE_ASM("asm/cdstg041/nonmatchings/9290", func_801582B8);
+/*
+================
+func_801582B8
 
-INCLUDE_ASM("asm/cdstg041/nonmatchings/9290", func_80158314);
+The first actor of the map whose definition has the given kind, or the number of actors
+================
+*/
+s32 func_801582B8( s32 kind )
+{
+    s32 n;
+    s32 i;
 
-INCLUDE_ASM("asm/cdstg041/nonmatchings/9290", func_8015835C);
+    n = D_8015F634->unk_28;
+    for ( i = 0; i < n; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+            break;
+        }
+    }
+    return i;
+}
+
+/*
+================
+func_80158314
+
+Sets flag n of the game's flag words (D_80104570)
+================
+*/
+void func_80158314( s32 n )
+{
+    D_8015F634->unk_40[n / 32] |= 1 << ( n % 32 );
+}
+
+/*
+================
+func_8015835C
+
+Sets flag 0x1E0 if the party leader touches an actor, then the animation entry of the first
+actor of kind script variable 1 to -1
+================
+*/
+void func_8015835C( void )
+{
+    UnkActor_8003ADE8 *actor;
+
+    if ( D_8015F634->unk_18->unk_408->unk_28 != 0 ) {
+        func_80158314( 0x1E0 );
+    }
+    actor = &D_8015F634->unk_2C[func_801582B8( D_8015F634->unk_44->unk_0[1].n )];
+    actor->unk_4->unk_C = -1;
+}
 
 INCLUDE_ASM("asm/cdstg041/nonmatchings/9290", func_801583E8);
 
@@ -35,7 +91,27 @@ INCLUDE_ASM("asm/cdstg041/nonmatchings/9290", func_80159164);
 
 INCLUDE_ASM("asm/cdstg041/nonmatchings/9290", func_8015917C);
 
-INCLUDE_ASM("asm/cdstg041/nonmatchings/9290", func_80159240);
+/*
+================
+func_80159240
+
+1 once the animation of the record has played its entry to the end, or is stopped; else 0
+================
+*/
+s32 func_80159240( unk800D2D38_t *rec )
+{
+    unkActorAnim_t *anim;
+    unkActorAnimEntry_t *entry;
+    s32 done;
+
+    anim = rec->unk_0;
+    done = 0;
+    entry = &anim->unk_0[anim->unk_14];
+    if ( ( anim->unk_18 == 0 && anim->unk_1A + 1 >= entry->unk_0 ) || anim->unk_18 == 0x8000 ) {
+        done = 1;
+    }
+    return done;
+}
 
 INCLUDE_ASM("asm/cdstg041/nonmatchings/9290", func_80159290);
 
@@ -43,7 +119,27 @@ INCLUDE_ASM("asm/cdstg041/nonmatchings/9290", func_801592B8);
 
 INCLUDE_ASM("asm/cdstg041/nonmatchings/9290", func_80159394);
 
-INCLUDE_ASM("asm/cdstg041/nonmatchings/9290", main);
+/*
+================
+main
+
+The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
+n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+================
+*/
+int main( int argc, char **argv )
+{
+    unk800D2D38_t *rec;
+
+    if ( argc != 0 ) {
+        D_801597A8[argc - 1].unk_0( argc );
+    } else {
+        rec = D_8015F634->unk_24;
+        if ( rec->unk_4 != 0 ) {
+            D_801597A8[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/cdstg041/nonmatchings/9290", D_8014F040);
 

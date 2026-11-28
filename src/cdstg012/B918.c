@@ -2,12 +2,38 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include "cdstg012/B918.h"
 
 INCLUDE_ASM("asm/cdstg012/nonmatchings/B918", func_8015A918);
 
-INCLUDE_ASM("asm/cdstg012/nonmatchings/B918", main);
+/*
+================
+main
 
-INCLUDE_ASM("asm/cdstg012/nonmatchings/B918", func_8015A950);
+The program's entry: this program has no handlers, so it returns at once
+================
+*/
+int main( int argc, char **argv )
+{
+}
+
+/*
+================
+func_8015A950
+
+The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
+direction
+================
+*/
+void func_8015A950( void )
+{
+    UnkActor_8003ADE8 *actor;
+
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->unk_28 - 1];
+    actor->unk_8E = -1;
+    actor->unk_90 |= 0x40000000;
+    actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
+}
 
 INCLUDE_ASM("asm/cdstg012/nonmatchings/B918", func_8015A9BC);
 

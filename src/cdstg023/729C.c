@@ -2,14 +2,63 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include "cdstg023/729C.h"
 
-INCLUDE_ASM("asm/cdstg023/nonmatchings/729C", main);
+/*
+================
+main
 
-INCLUDE_ASM("asm/cdstg023/nonmatchings/729C", func_801562BC);
+The program's entry: this program has no handlers, so it returns at once
+================
+*/
+int main( int argc, char **argv )
+{
+}
+
+/*
+================
+func_801562BC
+
+The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
+direction
+================
+*/
+void func_801562BC( void )
+{
+    UnkActor_8003ADE8 *actor;
+
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->unk_28 - 1];
+    actor->unk_8E = -1;
+    actor->unk_90 |= 0x40000000;
+    actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
+}
 
 INCLUDE_ASM("asm/cdstg023/nonmatchings/729C", func_80156328);
 
-INCLUDE_ASM("asm/cdstg023/nonmatchings/729C", func_80156368);
+/*
+================
+func_80156368
+
+Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+================
+*/
+void func_80156368( void )
+{
+    unkGame_t *game;
+    s32 i;
+    s32 id;
+
+    game = D_8015F634->unk_18;
+    for ( i = 0; i < 3; i++ ) {
+        id = game->unk_8.unk_0[i];
+        if ( id >= 0 ) {
+            if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
+                game->unk_14[id].unk_4 = game->unk_14[id].unk_6;
+            }
+            game->unk_14[id].unk_8 = game->unk_14[id].unk_A;
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/cdstg023/nonmatchings/729C", D_8014F040);
 

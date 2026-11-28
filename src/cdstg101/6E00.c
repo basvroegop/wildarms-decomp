@@ -2,8 +2,18 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include "cdstg101/6E00.h"
 
-INCLUDE_ASM("asm/cdstg101/nonmatchings/6E00", main);
+/*
+================
+main
+
+The program's entry: this program has no handlers, so it returns at once
+================
+*/
+int main( int argc, char **argv )
+{
+}
 
 INCLUDE_RODATA("asm/cdstg101/nonmatchings/6E00", D_8014F040);
 

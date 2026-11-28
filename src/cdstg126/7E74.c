@@ -2,12 +2,60 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include <abs.h>
+#include "cdstg126/7E74.h"
 
-INCLUDE_ASM("asm/cdstg126/nonmatchings/7E74", func_80156E74);
+/*
+================
+func_80156E74
 
-INCLUDE_ASM("asm/cdstg126/nonmatchings/7E74", func_80156ED0);
+The first actor of the map whose definition has the given kind, or the number of actors
+================
+*/
+s32 func_80156E74( s32 kind )
+{
+    s32 n;
+    s32 i;
 
-INCLUDE_ASM("asm/cdstg126/nonmatchings/7E74", func_80156F18);
+    n = D_8015F634->unk_28;
+    for ( i = 0; i < n; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+            break;
+        }
+    }
+    return i;
+}
+
+/*
+================
+func_80156ED0
+
+Sets flag n of the game's flag words (D_80104570)
+================
+*/
+void func_80156ED0( s32 n )
+{
+    D_8015F634->unk_40[n / 32] |= 1 << ( n % 32 );
+}
+
+/*
+================
+func_80156F18
+
+Sets flag 0x1E0 if the party leader touches an actor, then the animation entry of the first
+actor of kind script variable 1 to -1
+================
+*/
+void func_80156F18( void )
+{
+    UnkActor_8003ADE8 *actor;
+
+    if ( D_8015F634->unk_18->unk_408->unk_28 != 0 ) {
+        func_80156ED0( 0x1E0 );
+    }
+    actor = &D_8015F634->unk_2C[func_80156E74( D_8015F634->unk_44->unk_0[1].n )];
+    actor->unk_4->unk_C = -1;
+}
 
 INCLUDE_ASM("asm/cdstg126/nonmatchings/7E74", func_80156FA4);
 
@@ -25,11 +73,47 @@ INCLUDE_ASM("asm/cdstg126/nonmatchings/7E74", func_801574DC);
 
 INCLUDE_ASM("asm/cdstg126/nonmatchings/7E74", func_80157524);
 
-INCLUDE_ASM("asm/cdstg126/nonmatchings/7E74", main);
+/*
+================
+main
+
+The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
+n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+================
+*/
+int main( int argc, char **argv )
+{
+    unk800D2D38_t *rec;
+
+    if ( argc != 0 ) {
+        D_8015792C[argc - 1].unk_0( argc );
+    } else {
+        rec = D_8015F634->unk_24;
+        if ( rec->unk_4 != 0 ) {
+            D_8015792C[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg126/nonmatchings/7E74", func_801575EC);
 
-INCLUDE_ASM("asm/cdstg126/nonmatchings/7E74", func_80157658);
+/*
+================
+func_80157658
+
+The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
+direction
+================
+*/
+void func_80157658( void )
+{
+    UnkActor_8003ADE8 *actor;
+
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->unk_28 - 1];
+    actor->unk_8E = -1;
+    actor->unk_90 |= 0x40000000;
+    actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
+}
 
 INCLUDE_RODATA("asm/cdstg126/nonmatchings/7E74", D_8014F040);
 

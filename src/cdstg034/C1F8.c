@@ -2,8 +2,18 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include "cdstg034/C1F8.h"
 
-INCLUDE_ASM("asm/cdstg034/nonmatchings/C1F8", main);
+/*
+================
+main
+
+The program's entry: this program has no handlers, so it returns at once
+================
+*/
+int main( int argc, char **argv )
+{
+}
 
 INCLUDE_ASM("asm/cdstg034/nonmatchings/C1F8", func_8015B218);
 

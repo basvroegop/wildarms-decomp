@@ -2,14 +2,49 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include <abs.h>
+#include "cdstg057/ACD4.h"
 
 INCLUDE_ASM("asm/cdstg057/nonmatchings/ACD4", func_80159CD4);
 
 INCLUDE_ASM("asm/cdstg057/nonmatchings/ACD4", func_80159D94);
 
-INCLUDE_ASM("asm/cdstg057/nonmatchings/ACD4", func_80159E74);
+/*
+================
+func_80159E74
 
-INCLUDE_ASM("asm/cdstg057/nonmatchings/ACD4", func_80159EC4);
+1 once the animation of the record has played its entry to the end, or is stopped; else 0
+================
+*/
+s32 func_80159E74( unk800D2D38_t *rec )
+{
+    unkActorAnim_t *anim;
+    unkActorAnimEntry_t *entry;
+    s32 done;
+
+    anim = rec->unk_0;
+    done = 0;
+    entry = &anim->unk_0[anim->unk_14];
+    if ( ( anim->unk_18 == 0 && anim->unk_1A + 1 >= entry->unk_0 ) || anim->unk_18 == 0x8000 ) {
+        done = 1;
+    }
+    return done;
+}
+
+/*
+================
+func_80159EC4
+
+Unless main's flags 0xE0000004 are set: turns the record off (unk_4 0) once its animation is
+done
+================
+*/
+void func_80159EC4( unk800D2D38_t *rec )
+{
+    if ( !( D_8015F634->unk_10 & 0xE0000004 ) && func_80159E74( rec ) ) {
+        rec->unk_4 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/cdstg057/nonmatchings/ACD4", func_80159F18);
 
@@ -17,7 +52,30 @@ INCLUDE_ASM("asm/cdstg057/nonmatchings/ACD4", func_80159F60);
 
 INCLUDE_ASM("asm/cdstg057/nonmatchings/ACD4", func_80159F78);
 
-INCLUDE_ASM("asm/cdstg057/nonmatchings/ACD4", main);
+/*
+================
+main
+
+The program's entry, run with argc n: n < 0 runs the update handler of entry -n - 1 with -n;
+n > 0 the init handler of entry n - 1; n = 0 the update handler of the entry the record
+WILDARMS.EXE runs the program for names
+================
+*/
+int main( int argc, char **argv )
+{
+    unk800D2D38_t *rec;
+
+    if ( argc < 0 ) {
+        D_8015A338[-argc - 1].unk_4( -argc, argv );
+    } else if ( argc != 0 ) {
+        D_8015A338[argc - 1].unk_0( argc );
+    } else {
+        rec = D_8015F634->unk_24;
+        if ( rec->unk_4 != 0 ) {
+            D_8015A338[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/cdstg057/nonmatchings/ACD4", D_8014F040);
 

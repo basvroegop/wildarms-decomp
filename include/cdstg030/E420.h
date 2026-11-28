@@ -1,0 +1,15 @@
+// E420.h -- what cdstg030's map unit defines (src/cdstg030/E420.c; placeholder names, R7)
+
+#ifndef CDSTG030_E420_H
+#define CDSTG030_E420_H
+
+#include "cdstg/cdstg.h"
+
+s32  func_8015D550( s32 kind );
+void func_8015D420( void );
+int  main( int argc, char **argv );
+
+// this unit's .data (still asm)
+extern unkStageHandler_t    D_8015DA74[];   // the handler table main dispatches through
+
+#endif /* CDSTG030_E420_H */

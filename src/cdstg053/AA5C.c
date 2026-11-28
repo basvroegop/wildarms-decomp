@@ -2,8 +2,18 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include <abs.h>
+#include "cdstg053/AA5C.h"
 
-INCLUDE_ASM("asm/cdstg053/nonmatchings/AA5C", func_80159A5C);
+/*
+================
+func_80159A5C
+================
+*/
+s32 func_80159A5C( void )
+{
+    return D_8015F634->unk_18->unk_410->unk_E0;
+}
 
 INCLUDE_ASM("asm/cdstg053/nonmatchings/AA5C", func_80159A84);
 
@@ -13,9 +23,42 @@ INCLUDE_ASM("asm/cdstg053/nonmatchings/AA5C", func_80159D28);
 
 INCLUDE_ASM("asm/cdstg053/nonmatchings/AA5C", func_80159E04);
 
-INCLUDE_ASM("asm/cdstg053/nonmatchings/AA5C", func_80159EF4);
+/*
+================
+func_80159EF4
 
-INCLUDE_ASM("asm/cdstg053/nonmatchings/AA5C", func_80159F44);
+1 once the animation of the record has played its entry to the end, or is stopped; else 0
+================
+*/
+s32 func_80159EF4( unk800D2D38_t *rec )
+{
+    unkActorAnim_t *anim;
+    unkActorAnimEntry_t *entry;
+    s32 done;
+
+    anim = rec->unk_0;
+    done = 0;
+    entry = &anim->unk_0[anim->unk_14];
+    if ( ( anim->unk_18 == 0 && anim->unk_1A + 1 >= entry->unk_0 ) || anim->unk_18 == 0x8000 ) {
+        done = 1;
+    }
+    return done;
+}
+
+/*
+================
+func_80159F44
+
+Unless main's flags 0xE0000004 are set: turns the record off (unk_4 0) once its animation is
+done
+================
+*/
+void func_80159F44( unk800D2D38_t *rec )
+{
+    if ( !( D_8015F634->unk_10 & 0xE0000004 ) && func_80159EF4( rec ) ) {
+        rec->unk_4 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/cdstg053/nonmatchings/AA5C", func_80159F98);
 
@@ -23,7 +66,30 @@ INCLUDE_ASM("asm/cdstg053/nonmatchings/AA5C", func_80159FE0);
 
 INCLUDE_ASM("asm/cdstg053/nonmatchings/AA5C", func_80159FF8);
 
-INCLUDE_ASM("asm/cdstg053/nonmatchings/AA5C", main);
+/*
+================
+main
+
+The program's entry, run with argc n: n < 0 runs the update handler of entry -n - 1 with -n;
+n > 0 the init handler of entry n - 1; n = 0 the update handler of the entry the record
+WILDARMS.EXE runs the program for names
+================
+*/
+int main( int argc, char **argv )
+{
+    unk800D2D38_t *rec;
+
+    if ( argc < 0 ) {
+        D_8015A3B4[-argc - 1].unk_4( -argc, argv );
+    } else if ( argc != 0 ) {
+        D_8015A3B4[argc - 1].unk_0( argc );
+    } else {
+        rec = D_8015F634->unk_24;
+        if ( rec->unk_4 != 0 ) {
+            D_8015A3B4[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/cdstg053/nonmatchings/AA5C", D_8014F040);
 

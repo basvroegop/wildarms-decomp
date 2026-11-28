@@ -2,6 +2,8 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include <abs.h>
+#include "cdstg027/E8D8.h"
 
 INCLUDE_ASM("asm/cdstg027/nonmatchings/E8D8", func_8015D8D8);
 
@@ -39,7 +41,27 @@ INCLUDE_ASM("asm/cdstg027/nonmatchings/E8D8", func_8015F5EC);
 
 INCLUDE_ASM("asm/cdstg027/nonmatchings/E8D8", func_8015F638);
 
-INCLUDE_ASM("asm/cdstg027/nonmatchings/E8D8", main);
+/*
+================
+main
+
+The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
+n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+================
+*/
+int main( int argc, char **argv )
+{
+    unk800D2D38_t *rec;
+
+    if ( argc != 0 ) {
+        D_801604C0[argc - 1].unk_0( argc );
+    } else {
+        rec = D_8015F634->unk_24;
+        if ( rec->unk_4 != 0 ) {
+            D_801604C0[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg027/nonmatchings/E8D8", func_8015F804);
 
@@ -63,7 +85,23 @@ INCLUDE_ASM("asm/cdstg027/nonmatchings/E8D8", func_8015FE28);
 
 INCLUDE_ASM("asm/cdstg027/nonmatchings/E8D8", func_8015FF10);
 
-INCLUDE_ASM("asm/cdstg027/nonmatchings/E8D8", func_8015FFF8);
+/*
+================
+func_8015FFF8
+
+The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
+direction
+================
+*/
+void func_8015FFF8( void )
+{
+    UnkActor_8003ADE8 *actor;
+
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->unk_28 - 1];
+    actor->unk_8E = -1;
+    actor->unk_90 |= 0x40000000;
+    actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
+}
 
 INCLUDE_ASM("asm/cdstg027/nonmatchings/E8D8", func_80160064);
 

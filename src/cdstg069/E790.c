@@ -2,6 +2,7 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include "cdstg069/E790.h"
 
 INCLUDE_ASM("asm/cdstg069/nonmatchings/E790", func_8015D790);
 
@@ -9,7 +10,16 @@ INCLUDE_ASM("asm/cdstg069/nonmatchings/E790", func_8015D7B4);
 
 INCLUDE_ASM("asm/cdstg069/nonmatchings/E790", func_8015D7D8);
 
-INCLUDE_ASM("asm/cdstg069/nonmatchings/E790", main);
+/*
+================
+main
+
+The program's entry: this program has no handlers, so it returns at once
+================
+*/
+int main( int argc, char **argv )
+{
+}
 
 INCLUDE_RODATA("asm/cdstg069/nonmatchings/E790", D_8014F040);
 

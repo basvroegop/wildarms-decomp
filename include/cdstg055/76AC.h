@@ -1,0 +1,14 @@
+// 76AC.h -- what cdstg055's map unit defines (src/cdstg055/76AC.c; placeholder names, R7)
+
+#ifndef CDSTG055_76AC_H
+#define CDSTG055_76AC_H
+
+#include "cdstg/cdstg.h"
+
+s32  func_801566AC( void );
+int  main( int argc, char **argv );
+
+// this unit's .data (still asm)
+extern unkStageHandler_t    D_80156B68[];   // the handler table main dispatches through
+
+#endif /* CDSTG055_76AC_H */

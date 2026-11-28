@@ -49,9 +49,12 @@ segments:
       - [0x40, .rodata, F450]
       - [0xF450, c, F450]
       # the five functions all 127 map programs link last (the same bytes in each; reports/overlays.md)
-      - [0xF614, c, F614]
+      - { start: 0xF614, type: c, name: 103D0, dir: ../cdstg000 }
       - [0xF860, asm, psyq/none2] # NONE2.OBJ: __main and the entry (pc0), __SN_ENTRY_POINT
-      # .sdata ($gp base; its first word points to WILDARMS.EXE's table at 0x80011420) and .data, not
-      # attributed to the units yet
+      # .data (no map program has $gp data): the map unit's, whose first word is the pointer D_8015F634
+      # to WILDARMS.EXE's table at 0x80011420; the common unit's table; then zeros to the end of the
+      # program. The map unit's part is not attributed yet
       - [0xF878, data]
+      - { start: 0xF87C, type: .data, name: 103D0, dir: ../cdstg000 } # the common unit's table
+      - [0xF8AC, data]
   - [0x10040]

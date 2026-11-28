@@ -2,20 +2,77 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include <abs.h>
+#include "cdstg030/E420.h"
 
-INCLUDE_ASM("asm/cdstg030/nonmatchings/E420", func_8015D420);
+/*
+================
+func_8015D420
+
+The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
+direction
+================
+*/
+void func_8015D420( void )
+{
+    UnkActor_8003ADE8 *actor;
+
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->unk_28 - 1];
+    actor->unk_8E = -1;
+    actor->unk_90 |= 0x40000000;
+    actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
+}
 
 INCLUDE_ASM("asm/cdstg030/nonmatchings/E420", func_8015D48C);
 
 INCLUDE_ASM("asm/cdstg030/nonmatchings/E420", func_8015D4CC);
 
-INCLUDE_ASM("asm/cdstg030/nonmatchings/E420", func_8015D550);
+/*
+================
+func_8015D550
+
+The first actor of the map whose definition has the given kind, or the number of actors
+================
+*/
+s32 func_8015D550( s32 kind )
+{
+    s32 n;
+    s32 i;
+
+    n = D_8015F634->unk_28;
+    for ( i = 0; i < n; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+            break;
+        }
+    }
+    return i;
+}
 
 INCLUDE_ASM("asm/cdstg030/nonmatchings/E420", func_8015D5AC);
 
 INCLUDE_ASM("asm/cdstg030/nonmatchings/E420", func_8015D678);
 
-INCLUDE_ASM("asm/cdstg030/nonmatchings/E420", main);
+/*
+================
+main
+
+The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
+n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+================
+*/
+int main( int argc, char **argv )
+{
+    unk800D2D38_t *rec;
+
+    if ( argc != 0 ) {
+        D_8015DA74[argc - 1].unk_0( argc );
+    } else {
+        rec = D_8015F634->unk_24;
+        if ( rec->unk_4 != 0 ) {
+            D_8015DA74[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/cdstg030/nonmatchings/E420", D_8014F040);
 

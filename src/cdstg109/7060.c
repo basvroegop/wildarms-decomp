@@ -2,12 +2,33 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include <abs.h>
+#include "cdstg109/7060.h"
 
 INCLUDE_ASM("asm/cdstg109/nonmatchings/7060", func_80156060);
 
 INCLUDE_ASM("asm/cdstg109/nonmatchings/7060", func_80156150);
 
-INCLUDE_ASM("asm/cdstg109/nonmatchings/7060", func_8015626C);
+/*
+================
+func_8015626C
+
+The first actor of the map whose definition has the given kind, or the number of actors
+================
+*/
+s32 func_8015626C( s32 kind )
+{
+    s32 n;
+    s32 i;
+
+    n = D_8015F634->unk_28;
+    for ( i = 0; i < n; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+            break;
+        }
+    }
+    return i;
+}
 
 INCLUDE_ASM("asm/cdstg109/nonmatchings/7060", func_801562C8);
 
@@ -31,7 +52,27 @@ INCLUDE_ASM("asm/cdstg109/nonmatchings/7060", func_80157310);
 
 INCLUDE_ASM("asm/cdstg109/nonmatchings/7060", func_801573CC);
 
-INCLUDE_ASM("asm/cdstg109/nonmatchings/7060", main);
+/*
+================
+main
+
+The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
+n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+================
+*/
+int main( int argc, char **argv )
+{
+    unk800D2D38_t *rec;
+
+    if ( argc != 0 ) {
+        D_80157A7C[argc - 1].unk_0( argc );
+    } else {
+        rec = D_8015F634->unk_24;
+        if ( rec->unk_4 != 0 ) {
+            D_80157A7C[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/cdstg109/nonmatchings/7060", D_8014F040);
 

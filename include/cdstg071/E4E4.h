@@ -1,0 +1,11 @@
+// E4E4.h -- what cdstg071's map unit defines (src/cdstg071/E4E4.c; placeholder names, R7)
+
+#ifndef CDSTG071_E4E4_H
+#define CDSTG071_E4E4_H
+
+#include "cdstg/cdstg.h"
+
+s32  func_8015D4E4( void );
+int  main( int argc, char **argv );
+
+#endif /* CDSTG071_E4E4_H */

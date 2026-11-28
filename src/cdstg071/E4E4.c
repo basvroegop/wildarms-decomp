@@ -2,10 +2,28 @@
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
+#include "cdstg071/E4E4.h"
 
-INCLUDE_ASM("asm/cdstg071/nonmatchings/E4E4", func_8015D4E4);
+/*
+================
+func_8015D4E4
+================
+*/
+s32 func_8015D4E4( void )
+{
+    return D_8015F634->unk_18->unk_410->unk_E0;
+}
 
-INCLUDE_ASM("asm/cdstg071/nonmatchings/E4E4", main);
+/*
+================
+main
+
+The program's entry: this program has no handlers, so it returns at once
+================
+*/
+int main( int argc, char **argv )
+{
+}
 
 INCLUDE_ASM("asm/cdstg071/nonmatchings/E4E4", func_8015D52C);
 

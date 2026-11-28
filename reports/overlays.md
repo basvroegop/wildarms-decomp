@@ -173,7 +173,7 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
 | 0x0-0x40 | A `struct EXEC` (libapi.h): pc0, gp0 0, t_addr 0x8014F040, t_size, s_addr 0x801FFFF0, and "Sony" at +0x3C. Module: a `bin` subsegment. |
 | 0x40-text | .rodata: the map descriptor main reads, followed by the map data (scripts, tables). Mostly unreferenced by the program's code, because main reads it through the descriptor. |
 | text | The map's own C (one unit, two in cdstg050), then the common unit (below), then NONE2.OBJ. |
-| pc0 + 0x10 | .sdata/.data. The first word is the program's own $gp base, a pointer initialised to 0x80011420. That is WILDARMS.EXE's interface table (self-pointer words, rsin, rcos, rand, D_80133DD8, ...; filled in at run time). The program calls main only through this table: for example `jalr` through +0xC for rand. It has no direct `jal` into main. The .data also holds the handler table main dispatches through. |
+| pc0 + 0x10 | .data (the $gp base points here, but no map program has a $gp-relative access, and the header's gp0 is 0: every access is `lui`/`lw`). In order: the map unit's data, whose first word is the pointer `D_8015F634` (cdstg000's name in all programs), initialised to 0x80011420; the common unit's table (0x30 bytes); then zeros to the end of the program. 0x80011420 is WILDARMS.EXE's interface table (self-pointer words, rsin, rcos, rand, D_80133DD8, ...; some slots filled in at run time by func_8002FD50): `unk80011420_t` in `include/cdstg/cdstg.h`. The program calls main only through this table: for example `jalr` through +0xC for rand. It has no direct `jal` into main. The map unit's data also holds the handler table main dispatches through. |
 | 0x40 + t_size - 0x15000 | **Not part of the program** (t_size bounds it). In all entries together it holds 3918 `jr $ra` words: code fragments. Most likely they are stale buffer contents, as in CDEF, but this is **not verified**. |
 | 0x15000-0x91000 | Map data (block -5 at 0x80164000). Not code: 15 `jr $ra` words in 16M words. |
 
@@ -187,7 +187,11 @@ same way as part 1's overlays (a one-unit split first, then the rodata breaks):
 
 - `[0x0, bin, header]`, then a code segment at 0x8014F040 with its own `gp_value`;
 - `[0x40, .rodata, <unit>]`, `[ts, c, <unit>]`, `[pc0 - 0x254, c, <common>]`;
-- `[pc0 - 8, asm, psyq/none2]`, `[pc0 + 0x10, data]`.
+- `[pc0 - 8, asm, psyq/none2]`, `[pc0 + 0x10, data]`, then the common unit's `.data` (its table) and
+  `[table + 0x30, data]` for the zeros after it.
+- The common unit is not a subsegment of its own per program any more: every program links the one
+  file `src/cdstg000/103D0.c` (`{ type: c, name: 103D0, dir: ../cdstg000 }`, and the same for its
+  `.data`), see "Shared code".
 
 ### The text start
 
@@ -212,10 +216,11 @@ unit, and the gate would still pass.
 | function | what it is | evidence |
 |---|---|---|
 | `__SN_ENTRY_POINT` | pc0, the entry stub: `lui/addiu $gp; j main` | NONE2.OBJ signature label |
-| `main` | the dispatcher, 0xB0 bytes in most programs, 0x20 in the 19 programs without map code | NONE2's `j main`, and the `jal __main` GCC puts at the start of main |
+| `main` | the dispatcher: 0xB0 bytes in 72 programs, 0xE0 in 12, 0x98 in 1, 0x20 in 42 (no handlers; among them the 19 programs without map code). See "Shared code" | NONE2's `j main`, and the `jal __main` GCC puts at the start of main |
 
-With argc != 0, main calls the first function of handler-table entry argc - 1 with argc. With argc 0 it
-calls the second function of the entry that the interface table (+0x24) selects. The handler table is in
+With argc > 0, main calls the first function of handler-table entry argc - 1 with argc. With argc 0 it
+calls the second function of the entry that the record at interface table +0x24 selects (main's
+func_8002FD50 stores the record it runs the program for there, an unk800D2D38_t). The handler table is in
 .data: 8-byte entries {init, update}, at 0x8015F694 in cdstg000. Main never calls an address inside a map
 program directly, so nothing was added to `config/symbols.main.txt`. Main's only handle on the program is
 the header address in D_8012D154.
@@ -239,26 +244,62 @@ the header address in D_8012D154.
 ### Shared code
 
 - **The common unit:** the last 0x24C bytes before NONE2 are the same five functions, of 0x28, 0x28, 0x3C,
-  0x168 and 0x58 bytes, in all 127 programs (bytes equal with relocations masked). It is one source file
-  that every map program links last. In 83 programs it follows main directly, in the others more map code
-  comes in between. Each module has it as its own unit (`src/cdstg<nnn>/<pc0 - 0x254>.c`). Once in C it is
-  a candidate for the shared-source model (one file, compiled per program, names per program in the
-  symbols files), like main's shared units.
+  0x168 and 0x58 bytes, in all 127 programs (bytes equal with relocations masked), and the 0x30-byte
+  table `D_8015F6DC` is the last datum before the zeros in all 127. In 83 programs it follows main
+  directly, in the others more map code comes in between. It is one source file that every map
+  program links last, and it is now one file in the tree as well, after the model of main's shared
+  units: `src/cdstg000/103D0.c` (header `include/cdstg000/103D0.h`), built by every program for
+  itself; each `config/symbols.cdstg<nnn>.txt` gives cdstg000's names (`func_8015F3D0` ..
+  `func_8015F5C4`, `D_8015F6DC`, and the map unit's `D_8015F634`) their addresses in that program.
+  All five functions and the table are C and matched under the rules in all 127 programs.
+- **main** is in each program's map unit, not in a shared file: in 44 programs more map code
+  follows it inside the unit, and it comes in four forms (twin finder, `make twins`):
+  - 0xB0, 72 programs: argc > 0 runs the init handler of entry argc - 1, argc 0 the update handler
+    of the entry the record `D_8015F634->unk_24` names (its unk_4, by absolute value), with the
+    record, argv and the table's unk_14;
+  - 0xE0, 12 programs: also argc < 0, the update handler of entry -argc - 1 with -argc and argv;
+  - 0x98, cdstg055 only: the update handler gets only the record;
+  - 0x20, 42 programs: no handlers, only GCC's `__main` call (19 of them have no other code).
+
+  The update slot is called with different arguments in different programs, and with two
+  different argument lists in one program (cdstg005), so the handler entry `unkStageHandler_t`
+  (`include/cdstg/cdstg.h`) declares it without a prototype (RULE-EXCEPTION R25). All 127 mains are
+  C and matched under the rules.
 - **Map code in more than one program:**
   - 7, 39, 72, 75, 82, 85, 90, 93, 94, 97, 99, 101, 103 and 110-115: 19 programs with no map code at
     all, only a 0x20-byte main;
   - 6/116, 10/26, 21/22 and 34/52: identical map code.
 
-  105 of the 127 map units are distinct. Inside them, 109 function classes recur in more than one
-  program. Examples: a 0x5C-byte function in 38 programs, 0x6C in 25, 0x80 in 18. These probably come from
-  copy-paste or shared headers.
-- **With the other modules:** nothing shared except the empty functions and 0x20-byte wrappers.
+  105 of the 127 map units are distinct. Inside them, function classes recur in more than one
+  program, at different places in otherwise different units: copies per program (copy-paste, or
+  the same snippet in more than one map's source), not one shared file. Classes now in C, in every
+  member (one copy per program, the same source):
+
+  | size | programs | what it does |
+  |---|---|---|
+  | 0x5C | 38 | the first actor whose definition has a given kind (unk_4->unk_A), else the actor count |
+  | 0x6C | 25 | the actor the party leader touched: timer -1, flag 0x40000000, the player's direction |
+  | 0x80 | 18 | per party character: unk_4 from unk_6 (unless flag 0x40), unk_8 from unk_A |
+  | 0xB8 | 12 + 7 | script variables 0..3: actor flags for n actors from a kind, animation flag 2 set / cleared |
+  | 0x50 | 12 | 1 when a record's animation has played its entry to the end, or is stopped |
+  | 0x28 | 10 | the player record's unk_E0 |
+  | 0x48 / 0x4C | 9 + 2 + 2 | set, clear and test flag n of the flag words D_80104570 (interface +0x40) |
+  | 0x8C | 7 | flag 0x1E0 if the leader touches an actor, then an actor definition's unk_C to -1 |
+  | 0x54 | 5 | unless main's flags 0xE0000004: the record off once its animation is done |
+
+  The twin finder lists the rest (`make twins A="-m 'cdstg*'"`). The next large classes need the
+  map units' own data typed first: three variants of a "free slot in a table of 32 0x20-byte
+  records" (0x4C x14, 0x48 x14, 0x4C x7; the record layouts differ by program) and a palette fade
+  (0x298 x5).
+- **With the other modules:** nothing shared except the empty functions and 0x20-byte wrappers (the
+  0x20 main has the masked bytes of a `void f( void ) { g(); }` wrapper).
 
 ### Progress (`make progress`)
 
-All 127 modules: 2 of 1755 functions in C under the rules (the two empty functions splat writes as C, in
-cdstg002 and cdstg036), 16 of 383680 bytes. The 254 NONE2 functions are excluded as ORIGINAL-ASM. The
-per-module numbers are in the appendix.
+All 127 modules: 911 of 1755 functions in C under the rules (before this lane: 2, the two empty
+functions splat writes as C, in cdstg002 and cdstg036), 107256 of 383680 bytes. The 254 NONE2
+functions are excluded as ORIGINAL-ASM. The per-module numbers in the appendix are those of the
+split (before the C).
 
 ## 7. Data files (not modules)
 
