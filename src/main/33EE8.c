@@ -343,7 +343,148 @@ void func_80044F88( unkActorBody_t *body )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_800452BC);
+/*
+================
+func_800452BC
+
+Tests the leader's record against the actors on its layer. Actors with flag 9 in unk_90 block
+where they overlap the leader; the others only when the player faces dir (a multiple of 6) and
+the step (dx, dz) along dir would overlap them, the nearest one counting. The last actor hit
+goes to the record's unk_28/unk_2C, the earlier one's unk_64 is cleared. With push set, a
+pushable actor (flag 2) that the leader keeps walking into for 20 frames is moved
+(func_8003CB6C). Returns 1 when the actor hit does not have flag 1
+================
+*/
+s32 func_800452BC( unkGame_t *game, s32 dir, s32 dx, s32 dz, s32 push )
+{
+    unk80133EBC_t *self;
+    UnkActor_8003ADE8 *actor;
+    s32 result;
+    s32 facing;
+    s32 layer;
+    s32 w;
+    s32 d;
+    s32 angle;
+    s32 x;
+    s32 z;
+    s32 nx;
+    s32 nz;
+    s32 distX;
+    s32 distZ;
+    s32 halfW;
+    s32 halfD;
+    s32 best;
+    s32 hit;
+    s32 found;
+    s32 hitFlags;
+    s32 flags;
+    s32 i;
+
+    result = 0;
+    self = game->unk_408;
+    facing = game->unk_410->unk_0;
+    layer = self->unk_0.unk_26;
+    w = self->unk_0.unk_1C;
+    d = self->unk_0.unk_1E;
+    if ( D_800D2C50 & 2 ) {
+        return 0;
+    }
+    angle = ( dir / 3 ) << 9;
+    dx += rsin( angle ) / 4096;
+    dz += -rcos( angle ) / 4096;
+    best = 0x7FFFFFFF;
+    found = 0;
+    hitFlags = 0;
+    actor = &D_80120350[D_800D2D1C - 1];
+    i = D_800D2D1C - 1;
+    x = self->unk_0.unk_4 + self->unk_0.unk_18;
+    z = self->unk_0.unk_8 + self->unk_0.unk_1A;
+    nx = x + dx;
+    nz = z + dz;
+    for ( ; i >= 0; i--, actor-- ) {
+        flags = actor->unk_3C.unk_0;
+        if ( layer != actor->unk_3C.unk_26 || !( flags & 2 ) || !( flags & 0x30001 )
+             || ( flags & 0x60000188 ) ) {
+            continue;
+        }
+        if ( actor->unk_90 & 9 ) {
+            distX = x - ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 );
+            if ( distX < 0 ) {
+                distX = ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 ) - x;
+            }
+            distZ = z - ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A );
+            if ( distZ < 0 ) {
+                distZ = ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A ) - z;
+            }
+            if ( actor->unk_90 & 8 ) {
+                halfW = ( w + actor->unk_3C.unk_1C ) / 2;
+                halfD = ( d + actor->unk_3C.unk_1E ) / 2;
+            } else {
+                halfW = actor->unk_3C.unk_1C / 2;
+                halfD = actor->unk_3C.unk_1E / 2;
+            }
+            hit = halfW >= distX && halfD >= distZ;
+        } else {
+            if ( facing != dir || facing % 6 != 0 ) {
+                continue;
+            }
+            distX = nx - ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 );
+            if ( distX < 0 ) {
+                distX = ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 ) - nx;
+            }
+            distZ = nz - ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A );
+            if ( distZ < 0 ) {
+                distZ = ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A ) - nz;
+            }
+            halfW = ( w + actor->unk_3C.unk_1C ) / 2;
+            halfD = ( d + actor->unk_3C.unk_1E ) / 2;
+            if ( ( ( dz != 0 && distX < halfW && halfD >= distZ )
+                   || ( dx != 0 && halfW >= distX && distZ < halfD ) )
+                 && distX + distZ < best ) {
+                best = distX + distZ;
+                hit = -1;
+            } else {
+                hit = 0;
+            }
+        }
+        if ( hit ) {
+            if ( found != 0 ) {
+                D_80120350[found - 1].unk_64 = 0;
+            }
+            hitFlags = actor->unk_90;
+            found = i + 1;
+            if ( ( hitFlags & 2 ) && game->unk_410->unk_74.unk_0 == 0
+                 && game->unk_410->unk_E8 == 0 ) {
+                hitFlags |= 0x40000000;
+                if ( push != 0 && ( ( dz != 0 && distX < halfW / 2 && halfD >= distZ )
+                                    || ( dx != 0 && halfW >= distX && distZ < halfD / 2 ) ) ) {
+                    if ( ++D_800D2620 >= 20 ) {
+                        D_800D2620 = 20;
+                        if ( !( actor->unk_90 & 0x40000000 ) ) {
+                            func_8003CB6C( actor, ( hitFlags & 0x1000000 ) ? -1 : 8 );
+                        }
+                    }
+                    break;
+                }
+                D_800D2620 = 0;
+            }
+        } else {
+            actor->unk_64 = 0;
+        }
+    }
+    if ( found != 0 ) {
+        if ( D_8012D108.unk_40[D_80120350[found - 1].unk_4->unk_A] != 0 ) {
+            self->unk_28 = found;
+        }
+        self->unk_2C = hitFlags;
+        result = !( hitFlags & 1 );
+    } else {
+        self->unk_28 = 0;
+        self->unk_2C = 0;
+        D_800D2620 = 0;
+    }
+    return result;
+}
 
 /*
 ================
@@ -1088,19 +1229,18 @@ func_80046CE8
 Recomputes ch's unk_6 (unk_20[2] flags 0x60 of entry id) and unk_A (flags 0x18) from its level
 records up to its level; with clamp, unk_4 and unk_8 are cut down to them
 
-NON_MATCHING: 12 words. Retail walks the level bytes with a pointer that starts at levels + 4
-(+ 5) and loads at 0; through unkLevel_t (an index or a record pointer) GCC folds the 4 into
-the load and counts with another register. Retail also reaches the stat pair through a pointer
-(ch + 4, ch + 8), so it reloads ch->unk_2 after every store, as this does. Probably a helper
-given the byte's address (unkLevel_t's bytes are bitfields here), not recovered
+NON_MATCHING (exact with a header fix): byte-exact once game_tables.h's unkLevel_t has unk_4_0
+and unk_4_8 as u8 members instead of 8-bit fields (same layout; all gates stay green and no C
+function changes, tested): retail walks each column with a byte pointer from the member's
+address, which a bitfield cannot give. Requested from the shared-headers lane
 ================
 */
 void func_80046CE8( unkCharacter_t *ch, s32 id, s32 clamp )
 {
-    unkLevel_t *levels;
     u8 flags;
+    unkLevel_t *levels;
     s16 *stat;
-    unkLevel_t *lv;
+    u8 *gain;
     s32 i;
 
     levels = D_800187A4[ch - D_80133DD8.unk_14];
@@ -1108,8 +1248,8 @@ void func_80046CE8( unkCharacter_t *ch, s32 id, s32 clamp )
     if ( flags & 0x60 ) {
         stat = &ch->unk_4;
         ch->unk_6 = 0;
-        for ( i = 0, lv = levels; i <= ch->unk_2; i++, lv++ ) {
-            stat[1] += lv->unk_4_0;
+        for ( gain = &levels->unk_4_0, i = 0; i <= ch->unk_2; i++, gain += sizeof( unkLevel_t ) ) {
+            stat[1] += *gain;
         }
         if ( clamp && stat[1] < stat[0] ) {
             stat[0] = stat[1];
@@ -1118,8 +1258,8 @@ void func_80046CE8( unkCharacter_t *ch, s32 id, s32 clamp )
     if ( flags & 0x18 ) {
         stat = &ch->unk_8;
         ch->unk_A = 0;
-        for ( i = 0, lv = levels; i <= ch->unk_2; i++, lv++ ) {
-            stat[1] += lv->unk_4_8;
+        for ( gain = &levels->unk_4_8, i = 0; i <= ch->unk_2; i++, gain += sizeof( unkLevel_t ) ) {
+            stat[1] += *gain;
         }
         if ( clamp && stat[1] < stat[0] ) {
             stat[0] = stat[1];
@@ -3528,17 +3668,12 @@ void func_8004BF6C( void )
     func_8005529C( &D_80117A18, 0, &D_800C85A4[4], 8 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004BFCC);
-#ifdef NON_MATCHING
 /*
 ================
 func_8004BFCC
 
 Moves the script cursor past the text at it, which ends on 0, 0xFE, 0xFF or 0xFD (Shift-JIS
 lead bytes take their second byte along); 1 when the text holds a 0x1B
-
-NON_MATCHING: control flow: retail copies the whole end test to the loop bottom and reloads the
-byte at the top of the body; GCC keeps one test at the top
 ================
 */
 s32 func_8004BFCC( void )
@@ -3547,11 +3682,8 @@ s32 func_8004BFCC( void )
     u8 c;
 
     found = 0;
-    while ( *D_8012D108.unk_0 != 0 && *D_8012D108.unk_0 != 0xFE && *D_8012D108.unk_0 != 0xFF ) {
-        c = *D_8012D108.unk_0;
-        if ( c == 0xFD ) {
-            break;
-        }
+    while ( *D_8012D108.unk_0 != 0 && *D_8012D108.unk_0 != 0xFE && *D_8012D108.unk_0 != 0xFF
+            && ( c = *D_8012D108.unk_0 ) != 0xFD ) {
         if ( c == 0x1B ) {
             found = 1;
         }
@@ -3563,7 +3695,6 @@ s32 func_8004BFCC( void )
     D_8012D108.unk_0++;
     return found;
 }
-#endif
 
 /*
 ================
@@ -4705,7 +4836,165 @@ s32 func_8004E264( void )
     return -2;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004E418);
+/*
+================
+func_8004E418
+
+Script command, screen effects, by the signed sub-op byte after it: 0 and 1 a fade
+(func_8002DB64), -1 a colour fade from eight bytes (func_8002DC34), -3 three 16-bit values to
+D_8012D108.unk_14..unk_1C, -5 the x and y shake on or off, -10 the view's move and -11 its turn
+(three signed bytes; all 0 resets the view), -12 the colour fade D_8011FB28 (a target colour,
+16-bit frames and a byte; 0 frames sets it at once), -15 the D_80120340 record
+================
+*/
+s32 func_8004E418( void )
+{
+    s16 op;
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 r;
+    u8 g;
+    u8 b;
+    s32 fromR;
+    s32 fromG;
+    s32 fromB;
+    s32 toR;
+    s32 toG;
+    s32 toB;
+    s32 arg6;
+    s32 arg7;
+    s32 n;
+    s32 m;
+
+    op = (s8)*D_8012D108.unk_0++;
+    switch ( op ) {
+    case 0:
+    case 1:
+        func_8002DB64( op );
+        break;
+    case -1:
+        fromR = *D_8012D108.unk_0++;
+        fromG = *D_8012D108.unk_0++;
+        fromB = *D_8012D108.unk_0++;
+        toR = *D_8012D108.unk_0++;
+        toG = *D_8012D108.unk_0++;
+        toB = *D_8012D108.unk_0++;
+        arg6 = *D_8012D108.unk_0++;
+        arg7 = *D_8012D108.unk_0++;
+        func_8002DC34( fromR, fromG, fromB, toR, toG, toB, arg6, arg7 );
+        break;
+    case -3:
+        D_8012D108.unk_14 = (s16)( D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 ) );
+        D_8012D108.unk_0 += 2;
+        D_8012D108.unk_18 = (s16)( D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 ) );
+        D_8012D108.unk_0 += 2;
+        D_8012D108.unk_1C = (s16)( D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 ) );
+        D_8012D108.unk_0 += 2;
+        D_8012D108.unk_60 = 0;
+        D_8012D108.unk_64 = 0;
+        break;
+    case -5:
+        x = *D_8012D108.unk_0++;
+        y = *D_8012D108.unk_0++;
+        if ( x != 0 ) {
+            D_80120240.unk_1C.half.unk_2 = 3;
+        } else {
+            D_80120240.unk_1C.half.unk_2 = 0;
+            D_80120240.unk_1C.half.unk_0 = 1;
+        }
+        if ( y != 0 ) {
+            D_80120240.unk_20.half.unk_2 = 3;
+        } else {
+            D_80120240.unk_20.half.unk_2 = 0;
+            D_80120240.unk_20.half.unk_0 = 1;
+        }
+        func_80026980( 48 );
+        break;
+    case -10:
+        x = (s8)*D_8012D108.unk_0++;
+        y = (s8)*D_8012D108.unk_0++;
+        z = (s8)*D_8012D108.unk_0++;
+        if ( x != 0 ) {
+            D_80120240.unk_0.vx = x;
+        } else {
+            D_80120240.unk_0.vx = 0;
+        }
+        if ( y != 0 ) {
+            D_80120240.unk_0.vy = y;
+        } else {
+            D_80120240.unk_0.vy = 0;
+        }
+        if ( z != 0 ) {
+            D_80120240.unk_0.vz = z;
+        } else {
+            D_80120240.unk_0.vz = 0;
+        }
+        if ( D_80120240.unk_0.vx == 0 && D_80120240.unk_0.vy == 0 && D_80120240.unk_0.vz == 0 ) {
+            func_800267D0( &D_8012CD38 );
+            func_80026980( 60 );
+        }
+        break;
+    case -11:
+        x = (s8)*D_8012D108.unk_0++;
+        y = (s8)*D_8012D108.unk_0++;
+        z = (s8)*D_8012D108.unk_0++;
+        if ( x != 0 ) {
+            D_80120240.unk_10.vx = x;
+        } else {
+            D_80120240.unk_10.vx = 0;
+        }
+        if ( y != 0 ) {
+            D_80120240.unk_10.vy = y;
+        } else {
+            D_80120240.unk_10.vy = 0;
+        }
+        if ( z != 0 ) {
+            D_80120240.unk_10.vz = z;
+        } else {
+            D_80120240.unk_10.vz = 0;
+        }
+        if ( D_80120240.unk_10.vx == 0 && D_80120240.unk_10.vy == 0 && D_80120240.unk_10.vz == 0 ) {
+            func_80026798( &D_8012CD38 );
+            func_80026980( 60 );
+        }
+        break;
+    case -12:
+        D_8011FB28.unk_8 = r = *D_8012D108.unk_0++;
+        D_8011FB28.unk_C = g = *D_8012D108.unk_0++;
+        D_8011FB28.unk_10 = b = *D_8012D108.unk_0++;
+        D_8011FB28.unk_2 = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
+        D_8012D108.unk_0 += 2;
+        D_8011FB28.unk_4 = *D_8012D108.unk_0++;
+        if ( D_8011FB28.unk_2 != 0 ) {
+            D_8011FB28.unk_0 = 1;
+        } else {
+            D_8011FB28.unk_0 = 0;
+            D_8011FB28.unk_6 = r;
+            D_8011FB28.unk_A = g;
+            D_8011FB28.unk_E = b;
+            func_80026980( 3 );
+        }
+        break;
+    case -15:
+        D_80120340.unk_6 = n = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
+        D_8012D108.unk_0 += 2;
+        D_80120340.unk_A = m = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
+        D_8012D108.unk_0 += 2;
+        D_80120340.unk_2 = (s8)*D_8012D108.unk_0++;
+        if ( D_80120340.unk_2 > 0 ) {
+            D_80120340.unk_0 = 1;
+        } else if ( D_80120340.unk_2 < 0 ) {
+            D_80120340.unk_0 = 0;
+        } else {
+            D_80120340.unk_0 = 2;
+            D_80120340.unk_4 = n;
+            D_80120340.unk_8 = m;
+        }
+        break;
+    }
+    return -2;
+}
 
 /*
 ================
@@ -5547,7 +5836,159 @@ void func_800503F0( void )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80050464);
+/*
+================
+func_80050464
+
+The map's part of a frame, given the pad word. Counts the script timer D_8012D108.unk_58 up
+(a tick sound every 60 frames, func_800503F0 at its end); handles the actor the leader touches
+(its script starts with func_800500F4: 0x1E5 for flag 0x40000, 0x1E1 for 0x80004000, else
+0x1E0; flag 4 is a way out, func_8003205C) and the one it stopped touching (0x1E6); then runs
+the script commands while D_800D2C50 has flag 2. Returns pad, without 0x20340000 once the
+script has ended
+================
+*/
+s32 func_80050464( s32 pad )
+{
+    UnkActor_8003ADE8 *actor;
+    unk801341E8_t *pl;
+    unkGame_t *game;
+    s32 ok;
+    s32 touch;
+    s32 bits;
+    s32 kind;
+    s32 flag;
+    s32 op;
+    s32 i;
+
+    touch = 0;
+    D_80133DD8.unk_410->unk_10 = 0;
+    if ( !( D_800D2C50 & 0x60000006 ) ) {
+        if ( D_8012D108.unk_54 != 0
+             && ( D_80133DD8.unk_410->unk_14A == 0 || D_80133DD8.unk_410->unk_14C != 9 )
+             && D_80133DD8.unk_410->unk_F2 == 0 && !( D_80133DD8.unk_408->unk_0.unk_0 & 0x80 )
+             && D_8012D108.unk_58 >= 0 && D_8012D108.unk_58 <= 215998 ) {
+            D_8012D108.unk_58 += D_8012D108.unk_54;
+            if ( D_8012D108.unk_58 % 60 == 0 && D_8010E15C != 0 ) {
+                func_800641E0( D_8010E15C | 0x40000 );
+            }
+            if ( D_8012D108.unk_58 == D_8012D108.unk_5C ) {
+                D_8012D108.unk_54 = 0;
+                func_800503F0();
+            }
+        }
+        game = &D_80133DD8;
+        pl = D_80133DD8.unk_410;
+        if ( D_80133DD8.unk_408->unk_28 != 0 ) {
+            actor = func_8003ADE8( D_80133DD8.unk_408->unk_28 - 1 );
+            ok = 1;
+            if ( pl->unk_12 != 0 && pl->unk_14E == 2 && D_800D25EC != 0
+                 && ( !( actor->unk_90 & 0x800 ) || actor->unk_4->unk_C < 0 ) ) {
+                ok = 0;
+            }
+            // the test for a new actor under flag 0x10000 is written in both branches: retail
+            // jumps from the first into the one copy GCC keeps (cross-jumping)
+            if ( ( pad & 0x200000 ) && pl->unk_F2 == 0 && pl->unk_F8 == 0 && pl->unk_14A == 0
+                 && pl->unk_74.unk_0 == 0 && pl->unk_E0 == 0 && pl->unk_E8 == 0 && pl->unk_60 == 0
+                 && func_80042870( 0x10 ) == 0 && ok ) {
+                if ( !( game->unk_408->unk_2C & 0x10000 ) ) {
+                    touch = 1;
+                    func_8003296C( &D_80133DD8 );
+                } else if ( game->unk_408->unk_2A == 0
+                            || actor->unk_4->unk_A
+                                   != func_8003ADE8( game->unk_408->unk_2A - 1 )->unk_4->unk_A ) {
+                    touch = 1;
+                }
+            } else if ( pl->unk_F2 == 0 && pl->unk_F8 == 0 && ( game->unk_408->unk_2C & 0x10000 ) ) {
+                if ( game->unk_408->unk_2A == 0
+                     || actor->unk_4->unk_A
+                            != func_8003ADE8( game->unk_408->unk_2A - 1 )->unk_4->unk_A ) {
+                    touch = 1;
+                }
+            }
+            if ( touch ) {
+                bits = game->unk_408->unk_2C;
+                if ( bits & 4 ) {
+                    if ( pl->unk_60 == 0 ) {
+                        func_8003205C( game );
+                        game->unk_408->unk_0.unk_24 = D_800D2D4E;
+                    }
+                } else {
+                    kind = actor->unk_4->unk_A;
+                    if ( kind != 0 ) {
+                        // BUG: flag stays unset when unk_C is negative without flag 0x4000
+                        if ( bits & 0x40000 ) {
+                            D_8010DFB8.unk_0[15].n = -1;
+                            flag = 0x1E5;
+                        } else if ( bits & 0x80004000 ) {
+                            if ( actor->unk_4->unk_C >= 0 || ( bits & 0x4000 ) ) {
+                                D_8010DFB8.unk_0[12].n = actor->unk_4->unk_C;
+                                flag = 0x1E1;
+                            }
+                        } else {
+                            flag = 0x1E0;
+                            if ( !( bits & 0x10001 ) ) {
+                                for ( i = 0; i < D_800D2E68; i++ ) {
+                                    D_80133DD8.unk_E4[D_80133DD8.unk_8.unk_0[i]].unk_0.unk_24 =
+                                        D_800D2D4E;
+                                }
+                            }
+                        }
+                        if ( D_8012D108.unk_40[kind] >= 2 ) {
+                            actor->unk_64 = 1;
+                            func_800500F4( kind, flag, actor );
+                        }
+                        game->unk_408->unk_2A = game->unk_408->unk_28;
+                    } else if ( D_800D2FB4 != 0 && pl->unk_12 == 0 ) {
+                        pl->unk_12 = game->unk_408->unk_28;
+                        pl->unk_14E = func_8003ADE8( pl->unk_12 - 1 )->unk_4->unk_6;
+                        if ( pl->unk_14E == 2 ) {
+                            D_800D2604 = 0x40002;
+                        }
+                        if ( pl->unk_14E == 0 || pl->unk_14E == 2 ) {
+                            func_800502E0( abs( pl->unk_0 ) % 24 / 6 + 3 );
+                        }
+                        pl->unk_F4 = 0;
+                        pl->unk_28.unk_16 &= ~4;
+                        func_80040018( 0 );
+                        D_800E1110.unk_1E = D_800E1110.unk_1F = D_800E1110.unk_20 = 0x80;
+                    }
+                }
+            }
+        } else {
+            if ( D_80133DD8.unk_408->unk_2A != 0 ) {
+                D_80133DD8.unk_408->unk_28 = D_80133DD8.unk_408->unk_2A;
+                actor = func_8003ADE8( D_80133DD8.unk_408->unk_2A - 1 );
+                if ( actor->unk_90 & 0x40000 ) {
+                    kind = actor->unk_4->unk_A;
+                    D_8010DFB8.unk_0[15].n = -1;
+                    func_800500F4( kind, 0x1E6, actor );
+                }
+            }
+            game->unk_408->unk_2A = 0;
+        }
+    }
+    if ( ( D_800D2C50 & 0x60000004 ) && D_8010DFB8.unk_D8 == 0 ) {
+        return pad;
+    }
+    if ( D_800D2C50 & 2 ) {
+        do {
+            op = D_8012D108.unk_8;
+            if ( op < 0 ) {
+                if ( D_8012D108.unk_10 != 0
+                     && D_8012D108.unk_0 == D_8012D108.unk_80[D_8012D108.unk_10 - 1].unk_4 ) {
+                    D_8012D108.unk_0 = D_8012D108.unk_80[D_8012D108.unk_10 - 1].unk_0;
+                }
+                op = *D_8012D108.unk_0++;
+            }
+            D_8012D108.unk_8 = D_800C85DC[op]( op, pad );
+        } while ( D_8012D108.unk_8 == -2 );
+        if ( !( D_800D2C50 & 2 ) ) {
+            pad &= 0xDFCBFFFF;
+        }
+    }
+    return pad;
+}
 
 /*
 ================
@@ -5795,7 +6236,91 @@ s32 func_80050FDC( u8 **cursor, s32 set )
     return D_80133DD8.unk_404;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80051010);
+/*
+================
+func_80051010
+
+Script variable: party slot n (set <= 0). With set > 0, n = -1 adds the character of the next
+expression to the party at the leader's place (-1 when the party is full or has it), and
+n = -2 takes it out (-1 when it was not in the party); the leader's record and
+func_80030568 follow the new first slot
+================
+*/
+s32 func_80051010( u8 **cursor, s32 set )
+{
+    s32 id;
+    s32 x;
+    s32 z;
+    s32 dir;
+    s32 i;
+    s32 j;
+    s32 ch;
+
+    id = func_80050C78( cursor );
+    if ( set > 0 ) {
+        if ( id == -1 ) {
+            id = func_80050C78( cursor );
+            if ( D_800D2E68 == 3 ) {
+                id = -1;
+            } else {
+                x = D_80133DD8.unk_408->unk_0.unk_4;
+                z = D_80133DD8.unk_408->unk_0.unk_8;
+                dir = D_80133DD8.unk_408->unk_0.unk_20;
+                for ( i = 0; i < D_800D2E68; i++ ) {
+                    if ( D_80133DD8.unk_8.unk_0[i] == id ) {
+                        id = -1;
+                        break;
+                    }
+                }
+                if ( i >= D_800D2E68 ) {
+                    D_80133DD8.unk_8.unk_0[D_800D2E68++] = id;
+                    D_80133DD8.unk_E4[id].unk_0.unk_4 = x;
+                    D_80133DD8.unk_E4[id].unk_0.unk_8 = z;
+                    D_80133DD8.unk_E4[id].unk_0.unk_20 = dir;
+                    if ( D_800D2E68 >= 2 ) {
+                        for ( j = 0; j < D_800D2E68; j++ ) {
+                            D_80133DD8.unk_43A[D_80133DD8.unk_8.unk_0[j]] = 1;
+                        }
+                        for ( ch = 0; ch < 3; ch++ ) {
+                            if ( func_8003050C( ch ) == 0 && D_80133DD8.unk_43A[ch] != 0 ) {
+                                D_80133DD8.unk_8.unk_0[D_800D2E68++] = ch;
+                                D_80133DD8.unk_E4[ch].unk_0.unk_4 = x;
+                                D_80133DD8.unk_E4[ch].unk_0.unk_8 = z;
+                                D_80133DD8.unk_E4[ch].unk_0.unk_20 = dir;
+                            }
+                        }
+                        D_80133DD8.unk_43A[D_80133DD8.unk_8.unk_0[0]] = 2;
+                    }
+                }
+            }
+        } else if ( id == -2 ) {
+            id = func_80050C78( cursor );
+            for ( i = 0; i < D_800D2E68; i++ ) {
+                if ( D_80133DD8.unk_8.unk_0[i] == id ) {
+                    for ( j = i; j < D_800D2E68 - 1; j++ ) {
+                        D_80133DD8.unk_8.unk_0[j] = D_80133DD8.unk_8.unk_0[j + 1];
+                    }
+                    D_80133DD8.unk_8.unk_0[j] = -1;
+                    D_80133DD8.unk_43A[id] = 0;
+                    if ( --D_800D2E68 == 1 ) {
+                        D_80133DD8.unk_43A[D_80133DD8.unk_8.unk_0[0]] = 0;
+                    }
+                    break;
+                }
+            }
+            if ( i >= D_800D2E68 ) {
+                id = -1;
+            }
+        }
+    } else {
+        id = D_80133DD8.unk_8.unk_0[id];
+    }
+    if ( D_80133DD8.unk_8.unk_0[0] != -1 ) {
+        D_80133DD8.unk_408 = &D_80133DD8.unk_E4[D_80133DD8.unk_8.unk_0[0]];
+        func_80030568( D_80133DD8.unk_8.unk_0[0] );
+    }
+    return id;
+}
 
 /*
 ================

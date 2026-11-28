@@ -93,6 +93,14 @@ typedef s32 (*unkScriptOp_t)( u8 **cursor, s32 set );
 
 extern unkScriptOp_t    D_800C8680[];       // .data (still asm): the script operators
 
+// a script command (the table D_800C85DC, indexed by the opcode byte; 41 of them): returns -2 to
+// go on with the next opcode, -1 to stop for this frame, or an opcode to run again next frame.
+// RULE-EXCEPTION: R25, no parameter list: the commands take ( void ) or ( s32 op ), and
+// func_80050464 calls every one with the opcode and its pad word
+typedef s32 (*unkScriptCmd_t)();
+
+extern unkScriptCmd_t   D_800C85DC[41];     // .data (still asm): the script commands
+
 //
 // 33EE8.c
 //
@@ -101,6 +109,7 @@ s32  func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz );   // 1 +
 void func_80044F64( void );
 void func_80044F78( void );
 void func_80044F88( unkActorBody_t *body );
+s32  func_800452BC( unkGame_t *game, s32 dir, s32 dx, s32 dz, s32 push );
 s32  func_800457C8( unkActorBody_t *body );     // 1 + the actor at body's place, or 0
 void func_800458BC( s32 slot );
 void func_800458D0( s32 slot );
@@ -233,6 +242,7 @@ void func_8004D000( s32 op );
 s32  func_8004D5E0( s32 arg0 );
 s32  func_8004D968( s32 op );
 s32  func_8004E264( void );
+s32  func_8004E418( void );
 s32  func_8004E9F0( void );
 s32  func_8004ECB0( void );
 s32  func_8004ED94( s32 op );
@@ -248,6 +258,7 @@ void func_800500F4( s32 kind, s32 flag, UnkActor_8003ADE8 *actor );
 void func_800502E0( s32 i );
 void func_80050354( s32 i );
 void func_800503F0( void );
+s32  func_80050464( s32 pad );
 u8   *func_80050BD4( u8 *p );
 u8   *func_80050C14( u8 *p );
 u8   *func_80050C4C( u8 *p, s32 cond );
@@ -263,6 +274,7 @@ s32  func_80050E90( u8 **cursor, s32 set );
 s32  func_80050F88( u8 **cursor, s32 set );
 s16  func_80050FD0( void );
 s32  func_80050FDC( u8 **cursor, s32 set );
+s32  func_80051010( u8 **cursor, s32 set );
 s32  func_800513C4( u8 **cursor, s32 set );
 s32  func_80051450( u8 **cursor, s32 set );
 s32  func_800514DC( u8 **cursor, s32 set );
