@@ -6,6 +6,19 @@
 D_80011940 = 0x80011940; // force_not_migration:True
 D_800139A4 = 0x800139A4; // force_not_migration:True
 D_800150E0 = 0x800150E0; // force_not_migration:True
+D_80017A0C = 0x80017A0C; // force_not_migration:True
+D_800114B8 = 0x800114B8; // force_not_migration:True
+// The image blocks: a CLUT of 0x200 bytes, then the compressed image. The code reaches both
+// halves from one address (the CLUT as the image's address - 0x200), so each block is one object
+// starting at its CLUT; the labels above are their images.
+D_80011740 = 0x80011740;
+D_800137A4 = 0x800137A4;
+D_80014EE0 = 0x80014EE0;
+D_8001780C = 0x8001780C;
+
+// ===== Game code =====
+// The boot program's main: GCC calls __main at the start of main only.
+main = 0x80019FB4; // type:func
 
 // ===== PsyQ runtime libraries (text 0x8001DF34-0x80032614) =====
 // Identified with the public signature set github.com/lab313ru/psx_psyq_signatures and by comparison with

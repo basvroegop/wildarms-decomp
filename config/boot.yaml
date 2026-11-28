@@ -287,7 +287,7 @@ segments:
       - [0x231A0, data, psyq/libsnd] # LIBSND.LIB (with LIBAPI COUNTER.OBJ's data, linked between SSSTART and SSCALL)
       - [0x23390, data, psyq/libspu] # LIBSPU.LIB
       # Game .sdata per unit ($gp base at its start); no library .sdata.
-      - [0x23B64, sdata, 8F70]
+      - [0x23B64, .sdata, 8F70]
       - { start: 0x23BAC, type: .sdata, name: 51BE4, dir: ../main }
       - { start: 0x23BBC, type: .sdata, name: 123A8, dir: ../main }
       - { start: 0x23BE8, type: .sdata, name: 53D38, dir: ../main }
