@@ -59,7 +59,10 @@ all: $(foreach m,$(MODULES),build/$(m).exe)
 # memcpy inside library objects), which an overlay cannot link to, and without main's crt0 and main (the
 # CDSTG map programs link their own: NONE2.OBJ's __main and __SN_ENTRY_POINT, and a main):
 # build/symbols.main_ext.txt.
-blobs:
+# A stamp, so that diff and progress (which read the retail blobs) recut them after a clean.
+blobs: build/blobs/.stamp
+
+build/blobs/.stamp: $(wildcard extracted/*.BIN)
 	mkdir -p build/blobs
 	set -e; for b in $(BLOBS); do \
 	  IFS=: read -r a stride n cnt <<< "$$b"; \
@@ -73,6 +76,7 @@ blobs:
 	  dd if=extracted/CDSTG.BIN of=build/blobs/$$(printf 'CDSTG_%03d' $$i).BIN bs=64 \
 	     skip=$$((i * 0x91000 / 64)) count=$$(((t + 0x40) / 64)) status=none; \
 	done
+	touch $@
 
 split: blobs
 	rm -rf asm
@@ -143,13 +147,13 @@ build/tools/%: tools/src/%.c $(TOOL_LIB) tools/src/common.h
 
 tools: $(TOOL_MAINS:%=build/tools/%)
 
-diff: all build/tools/fdiff
+diff: all blobs build/tools/fdiff
 	@build/tools/fdiff $(foreach m,$(MODULES),-m $(m)) $(if $(V),-v) $(F)
 
 rules: build/tools/rulecheck
 	@build/tools/rulecheck
 
-progress: all build/tools/progress
+progress: all blobs build/tools/progress
 	@build/tools/progress $(foreach m,$(MODULES),-m $(m))
 
 clean:
