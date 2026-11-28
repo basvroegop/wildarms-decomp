@@ -302,8 +302,6 @@ s32 func_8017CB20( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     }
 }
 
-INCLUDE_ASM("asm/cdgd20/nonmatchings/1C", func_8017CBDC);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017CBDC
@@ -350,8 +348,8 @@ void func_8017CBDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         entry = rec->unk_8;
         for ( i = 0; i < rec->unk_4; i++, entry++ ) {
             if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                model->unk_1 |= 0x8;
                 model->unk_4.unk_4.vz += 0x10;
+                model->unk_1 |= 0x8;
                 model->unk_6C[0]--;
                 model->unk_6C[1]--;
                 model->unk_6C[2]--;
@@ -370,7 +368,6 @@ void func_8017CBDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         break;
     }
 }
-#endif
 
 /*
 ================

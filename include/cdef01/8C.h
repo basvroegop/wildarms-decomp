@@ -35,8 +35,8 @@ s32  func_8017C08C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
 // who: a unit, or two VECTORs (from, to) when flags has 0x1000000
 void func_8017C8C8( UnkCtx_80071C48 *ctx, void *who, s32 flags, s32 arg3, s32 arg4 );
 void func_8017CC50( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_80180490( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C99C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, VECTOR *pos, s32 arg3, s32 arg4,
+s32  func_80180490( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+s32  func_8017C99C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, VECTOR *pos, s32 arg3, s32 arg4,
                     s32 arg5, s32 arg6, s32 flags );
 
 #endif /* CDEF01_8C_H */

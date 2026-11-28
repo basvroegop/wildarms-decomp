@@ -132,8 +132,6 @@ s32 func_8017C334( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017C528);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017C528
@@ -142,8 +140,6 @@ Starts effect 0x44E from unit to target twice: eight entries of kind 0x68 from u
 to target's (each plus its offset), D_800D2D30 pointed at the last one's end; each record
 keeps both units, unit's height + 0x1400 (unk_C) and a random phase (unk_10), the second's
 half a turn on; timers 100 and 2
-NON_MATCHING: header. Exact once D_8012D3F0[].unk_10 is an s32 (8CCB8.h has u8 unk_10[4];
-retail stores it with sw; tested with that change).
 ================
 */
 s32 func_8017C528( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
@@ -178,7 +174,6 @@ s32 func_8017C528( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     }
     return 0;
 }
-#endif
 
 /*
 ================

@@ -176,14 +176,15 @@ INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017C980);
 ================
 func_8017C980
 
-Spawns effect 0x386 from pos[0] to pos[1]
+Spawns effect 0x386 from pos[0] to pos[1]; returns the spawner's result (cdef01's
+func_80180490 tests it, and retail leaves $v0 alone after the call)
 NON_MATCHING: scheduling wall. Retail stores unk_18 before unk_1C; every order of the unk_0,
 unk_18, unk_1C and unk_20 stores (1C before 20), pos++ and a chained assignment put unk_1C first.
 cdef01's func_8017C99C is the same function (effect 0x57A)
 ================
 */
-void func_8017C980( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, VECTOR *pos, s32 arg3, s32 arg4,
-                    s32 arg5, s32 arg6, s32 flags )
+s32 func_8017C980( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, VECTOR *pos, s32 arg3, s32 arg4,
+                   s32 arg5, s32 arg6, s32 flags )
 {
     D_80180548.unk_18 = 0x386;
     D_80180548.unk_20 = pos + 1;
@@ -200,7 +201,7 @@ void func_8017C980( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, VECTOR *pos, s
     D_80180548.unk_B = 0;
     D_80180548.unk_14 = 0;
     D_80180548.unk_16 = 0;
-    func_8017C070( ctx, unit, unit );
+    return func_8017C070( ctx, unit, unit );
 }
 #endif
 

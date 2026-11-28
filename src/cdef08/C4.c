@@ -35,8 +35,6 @@ s32 func_8017C0C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 kind, s32 t
     return 0;
 }
 
-INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017C1F0);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017C1F0
@@ -44,8 +42,6 @@ func_8017C1F0
 Starts effect 0x1F4 from unit on target six times: one entry of kind 0x5E at target's place
 plus its offset, at height 0, its unk_1C.vz target's func_80071B0C value / 256, D_800D2D30
 pointed at that place; record i keeps both units and i (unk_10), its timer i * 4
-NON_MATCHING: header. Exact once D_8012D3F0[].unk_10 is an s32 (8CCB8.h has u8 unk_10[4]; retail
-stores it with sw; tested with that change).
 ================
 */
 s32 func_8017C1F0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
@@ -76,7 +72,6 @@ s32 func_8017C1F0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     }
     return 0;
 }
-#endif
 
 /*
 ================
@@ -392,9 +387,9 @@ entry's shrink step) and runs func_8006DCA0 on the record unit's func_80071C04; 
 model, and when the delay runs out moves the record on with 4 frames left. Step 2: each model
 shrinks by its step until its frames run out, then is dropped; the record ends when no entry
 is left, and takes one from D_800D3034
-NON_MATCHING: all 16 calls of func_80071C04 in the overlays sign-extend its result to 16 bits
-(before func_8006DCA0, func_8006DCEC and func_80071BF8 alike), so its prototype returns s16
-(5BA18.h, 5BA18.c: a main header change). With that, two registers in step 1 still differ
+NON_MATCHING: register wall in step 1 (func_80071C04 is s16 now). Same instructions and CFG;
+retail holds the D_8012D3F0 index in $a2 and scale in $a1, this build $a1 and $a0. Tried: the
+index as a repeated expression (no n)
 ================
 */
 void func_8017EDDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )

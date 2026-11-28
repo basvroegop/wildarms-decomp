@@ -271,8 +271,6 @@ void func_8017C940( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
     }
 }
 
-INCLUDE_ASM("asm/cdef10/nonmatchings/0", func_8017CA80);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017CA80
@@ -280,8 +278,6 @@ func_8017CA80
 Starts effect 0x25E on target: eight entries of kind 0x3D at its place plus its offset, timer
 0x60; the record keeps target's func_80071B0C value and its height (func_80071AF4), each
 / 2560; then func_8017C940 from unit on target (cdef06's func_8017C494 with effect 0x25E)
-NON_MATCHING: header. Exact once D_8012D3F0[].unk_10 is an s32 (8CCB8.h has u8 unk_10[4];
-retail stores it with sw; tested with that change).
 ================
 */
 void func_8017CA80( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
@@ -306,7 +302,6 @@ void func_8017CA80( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
     }
     func_8017C940( ctx, unit, target );
 }
-#endif
 
 /*
 ================

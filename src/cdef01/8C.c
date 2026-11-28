@@ -541,6 +541,55 @@ s32 func_8017FE20( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
 
 INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017FFEC);
 
-INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_80180490);
+/*
+================
+func_80180490
+
+Command callback: effect 0x57E on the first unit of the first target group, 16 entries (flags
+0x2, kind 0x45) at its place plus its offset with x and z cleared, entry i on i * 4 frames,
+its record's timer 8; light 0 at (0, 0, 0x4000); then up to 16 times func_8017C99C from the
+place func_8006FC2C gives for unit's command (at height 0) with kinds 0x70 and 0x66, until
+one of them fails
+================
+*/
+s32 func_80180490( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    VECTOR                  pos;
+    UnkGroup_80071C48       *group;
+    UnkUnit_80071C48        *who;
+    UnkEffect_800877E8      *effect;
+    s32                     i;
+    s32                     id;
+
+    group = &ctx->unk_64[ctx->unk_54[0]];
+    who = &group->unk_1C[group->unk_C[0]];
+    for ( i = 0; i < 16; i++ ) {
+        entries[i].unk_0 = 2;
+        entries[i].unk_1 = 0x45;
+        entries[i].unk_4.unk_C = func_80071A8C( who )->unk_2C;
+        func_8006CEF4( &entries[i].unk_4.unk_C, func_80071A94( who ) );
+        entries[i].unk_4.unk_C.vx = 0;
+        entries[i].unk_4.unk_C.vy = 0;
+        entries[i].unk_4.unk_4 = i * 4;
+    }
+    id = func_800A1C6C( ctx, 0x57E, 16, entries );
+    if ( id >= 0 ) {
+        effect = &D_800D2CDC[id];
+        effect->unk_6 = 8;
+    }
+    func_8017C5B4( 0, 0, 0x4000 );
+    func_8006FC2C( ctx, unit, unit->unk_128->unk_4, unit->unk_128->unk_6, &pos );
+    pos.vy = 0;
+    for ( i = 0; i < 16; i++ ) {
+        if ( !func_8017C99C( ctx, unit, &pos, 0x70, 0x10, 0x20, 0x257424, 0x80000 ) ) {
+            break;
+        }
+        if ( !func_8017C99C( ctx, unit, &pos, 0x66, 0x10, 0x20, 0x257424, 0x80000 ) ) {
+            break;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_80180698);
