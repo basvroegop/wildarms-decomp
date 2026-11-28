@@ -379,7 +379,6 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Ariteit van `func_80071AAC` | 6C9EC: `func_80081E2C`, `func_80080F94`; 33EE8: `func_8004A964`; 6824C: `func_8007B400`, `func_8007B4A8`, `func_8007BA54`, `func_8007B8E4`, `func_8007C188` | 9 callers geven 1 argument mee, 62670 geeft er 2. Met een prototype van één parameter blijven 5BA18 en 62670 exact. |
 | `func_8006C6A0` als `int` gezien | 6824C: `func_80079E64`, `func_80079FF8`, `func_8007B744` | retail slaat het resultaat op zonder sign-extensie (zelfde patroon als `func_800AB91C`) |
 | Aanroep van `func_800AB91C`/`func_8009D8D8` zonder prototype (resultaat niet gemaskeerd of gesign-extend) | 6C9EC: `func_8007E340` (`func_8009D8D8`); 8CCB8: `func_8009D99C`; 858BC: `func_800987B8` (alleen exact als `func_800AB91C`, in 97C70 gedefinieerd als `s16`, ongedeclareerd wordt aangeroepen; retail sign-extendt het resultaat niet) | een ontbrekend prototype in het origineel (R25-uitzondering), net als bij `func_8007D660` |
-| Ariteit van `func_8003B270` | 281D4: `func_8003B270` (de gematchte `func_8003B330` geeft 1 argument mee, de definitie en twee andere callers 3) | hetzelfde patroon als bij `func_8007D660` |
 | Leadblok 0x80011420 als parameterblok | 1EEF4: `func_8002FD50`, `func_8002FC1C` lezen en schrijven woorden op +0x10/+0x14/+0x24/+0x28/+0x30/+0x60/+0x68 | gedeeld met het programma dat `Exec` start? (hoort bij de eigenaarsvraag van het leadblok) |
 | `D_8011FB10` als woord of als twee halfwords | 1EEF4: `func_80031188`; 281D4: `func_8003C3A4` | één struct of een union |
 | Twee halfwords als één woord vergeleken | 5BA18: `func_800706E0` (`unit->unk_0`/`unk_2` tegen 0x40001) | union of cast-pun |
@@ -392,7 +391,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | No-op-store (load en store van dezelfde waarde) | 51BE4: `func_80063B00` (`lhu`/`sh`); 33EE8: `func_8004F9D8` (`lw`/`sw` van `D_8012D108.unk_5C` in de neergaande tak, terwijl de opgaande tak `end + 59` schrijft). Beide `MATCH-PENDING` (R17-zelftoewijzing). Twee gevallen van hetzelfde patroon wijzen op een gemeenschappelijke vorm (een macro?). | een macro, een volatile of een hardwareveld, of een andere bron |
 | Welke callee een waarde teruggeeft | 48D0C: `func_8005C130` | `func_8005C054`, `func_80045954` of `func_80057DEC` als impliciete `int` |
 | Recordgrootte bij `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C` | `D_800D2E12` (= `D_800D2E0C`+6, als byte gebruikt), `D_800D2DFA`; **nieuw bewijs (2026-11-27):** `func_8008225C` (712B4) en `func_800871B4` (74684) zijn exact met `D_800D2DFA` als losse `s16` | records van 6 bytes met losse +6-globals (nu gesteund), of 8 bytes met een member op +6 |
-| `volatile` op `D_800D3024` | 11D28: `func_8002298C` | alleen de storevolgorde wijst op volatile; geen andere aanwijzing |
+| `volatile` op `D_800D3024` | 11D28: `func_8002298C`; 5BA18: `func_8006C638` | **twee aanwijzingen (2026-11-28):** de storevolgorde in `func_8002298C`, en `func_8006C638` dat de global schrijft en direct weer terugleest |
 | Eigen declaratie van muisfuncties (`SetMouse`, `MouseRead`, `InitMouse`, `SenseMouse`, `RangeMouse`) | 10770: `func_800213D8`, 966F8: `func_800A7FF0`, 13CAC: `func_80025504`, `func_800255C0` | `MOUSE.OBJ` komt uit de 3.0-set en heeft geen SDK-header; zelf declareren vraagt een R6-uitzondering |
 | Eigenaar van het leadblok 0x80011420–0x80011498 | 13CAC: `func_8002FAA8` schrijft er tijdens het draaien in (dus minstens deels data, geen rodata) | welke unit het bezit, en of het data is |
 | Gemeenschappelijke staart van 10770 | main 10770, boot 8F70, opening 3B9C eindigen met dezelfde vier functies en hetzelfde laatste `.data`-woord, maar de `.data`-tabel ervoor verschilt per programma | één bestand met `#if` per programma, of een apart gemeenschappelijk bestand |
@@ -400,149 +399,19 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 
 ### Verzoeken voor subsysteemheaders (verwerkt door een header-lane)
 
-Alle verzoeken tot en met de structuurlane van 2026-11-26 zijn verwerkt. Nog open:
-- **`UnkUnit_80071C48`:** velden op `unk_120` (pas toevoegen zodra gematchte code het type laat zien).
-- **Ontbrekende prototypes:** `func_80044360` (2D704), `func_80044BF4` en `func_800457C8` (33EE8).
-- **281D4 `func_8003A850`:** heeft symbolen nodig voor de defs op 0x80019B34 en de spawn-records op 0x80019B80
-  (geïndexeerd met `c + 1`), plus een spawntype van 0x20 bytes.
-- **Uit lane 1EEF4 (2026-11-26):**
-  - **`D_80133DD8.unk_408`** wijst naar `&unk_E4[party[0]]`, dus `UnkStruct_801341E0` en `UnkStruct_80133EBC` zijn
-    één type. De eerste 0x28 bytes zijn `unkActorBody_t` (nu in `281D4.h`), gevolgd door s16 op 0x28/0x2A en s32
-    op 0x2C.
-  - **`unk_40C`** wijst naar `D_8012F9F8`. Type: s32 op 0x0/0x4; s16 op 0x8/0xC/0xE; s32 op 0x10/0x14; s16 op
-    0x18/0x1A/0x1C.
-  - **`unk801341E8_t`:**
-    - `unk_28` is een `unkActorAnim_t`, met velden op +0x21 (u8) en +0x22/24/26/28 (s16). `unk_4E`/`unk_50`
-      worden members van die anim.
-    - Velden ontbreken: s16 op 0x10, 0x58, 0x5A, 0x5C, 0x76, 0xE2, 0xE8, 0xEA, 0xF0, 0xF8 en 0x148; s32 op 0x78,
-      0xE4 en 0xEC.
-    - `unk_80` is 8 records van 0xC bytes `{u8, u8, s16 ×5}`.
-    - `unk_7C`/`unk_7E` worden als halfword én als woord gelezen: een union.
-  - **`D_8012D108.unk_4C`** wordt `struct EXEC *`.
-  - **`13CAC.h`:** `void func_8002FAA8( void );`.
-- **Uit lane 55710 (2026-11-26):**
-  - **`btl_local.h`, `UnkCtx_80071C48`** (blokkeert het grootste deel van de rest van 55710):
-    - `unk_4` is de pointer naar de state-handler, en `unk_A` is `s16`;
-    - op +0x7048 en +0x7084 staan getypeerde `UnkMove_8006C250`-members;
-    - `s32` op +0x7024..30, +0x7038..40 en +0x7108..14;
-    - het blok 0x6D68–0x6F9x, en +0x7514..20 en +0x752C;
-    - de totale grootte is 0x7578 (`func_800678EC` wist zoveel).
-  - **`D_80104C88`** is een `UnkStruct_80114CD0`, geen `s16`. Hij krijgt `u8 unk_2/3` en `s32 unk_24/28`, en de
-    users lezen `.unk_0`.
-  - **`UnkObj_800A17F0`:** members op +0x50..60, en `s32 unk_78`.
-  - **`game_state.h`:**
-    - `unkGame_t.unk_42C` wordt `u32`, `unk_432` wordt `u16` (`D_8013420A`);
-    - `UnkStruct_801341E0.unk_26`;
-    - `unk801341E8_t.u8 unk_45`.
-  - **`13CAC.h`:** `func_80024C40`.
-  - **`D_800D2EA0`** (`u16 *`, gedefinieerd in 11D28.c) staat tijdelijk in `55710.h`. Verhuizen naar `11D28.h`.
-- **Na header-lane ronde 5 (2026-11-27):** de verzoeken uit ronde 4 zijn verwerkt. Daarnaast:
-  - `UnkVec_8006C250` is vervangen door PsyQ `VECTOR`;
-  - `UnkUnitDef_8009BA8C` is opgegaan in `unkCharacter_t`.
-
-  Nog open:
-  - **`UnkUnit_80071C48.unk_120`:** nog geen C-gebruiker.
-  - **`u8 D_800D2CAC[2]`:** moet in 1EEF4 gedefinieerd worden (voor `func_80030058`), en `func_80080B90` in 6C9EC
-    moet dan anders gespeld worden (dezelfde bytes).
-  - **`UnkNumRect_8007DDBC`:** is misschien PsyQ `RECT`, maar dat is onbewezen.
-- **Uit lane 33EE8, deel 3 (2026-11-28):**
-  - **`game_tables.h` `unkLevel_t`:** `unk_4_0`/`unk_4_8` worden `u8`-members in plaats van bitfields van 8 bits.
-    De layout blijft gelijk. Getest: maakt `func_80046CE8` exact, en alle 165 gates blijven OK.
-  - **`unk801341E8_t`:** krijgt een subrecord op +0x14A (state, kind). Daarmee is `func_8004AB98` eerlijk te
-    schrijven.
-  - **Nog open, al eerder gevraagd:** prototypes uit 281D4 (`func_8003B330`, `func_8003B8DC`), `D_800D2D4E` als
-    `s16` (1EEF4) en het prototype van `func_8002F130`.
-- **Uit lane 6C9EC (2026-11-27):** verwerkt in header-lane ronde 6.
-- **Na header-lane ronde 6 (2026-11-27):** nog open:
-  - `func_800995D8`: prototype onbewezen. Twee callers geven `(ctx, n)` mee; ze staan nu met een
-    `RULE-EXCEPTION: R25`.
-  - `func_80076714` (6491C): spimdisasm noemt hem "Handwritten", maar hij heeft geen trapping-ops. `cfc2` en
-    `rtpt` komen ook uit de GTE-macro's, dus het bewijs is zwak. Hij blijft open en is niet ORIGINAL-ASM.
-- **Uit lane 8CCB8 (2026-11-27):**
-  - **Prototypes:**
-    - `6C9EC.h`: `func_80080F64`;
-    - `33EE8.h`: `func_80048FF8( UnkUnit_80071C48 * )`;
-    - `4F968.h`: `func_80051568`.
-  - **`game_tables.h`:** `UnkEntry_8001DA30.unk_3[7]` splitsen, zodat +4 `u8 unk_4` wordt. `D_8001CC84` verhuist naar
-    `game_tables.h` zodra een tweede unit hem in C leest.
-  - **Unitgrenzen (niet verlegd):**
-    - `func_800A6548`–`func_800A72C0` is een menu- en overlayblok, waarschijnlijk een eigen bestand;
-    - de grens `8B14C | 8CCB8` op 0x8009D8D8 is twijfelachtig, omdat de accessors aan beide kanten tweelingen
-      zijn.
-  - **Voor alle units:** een kleine literal zoals `""` komt onder `-G8` in `.sdata` terecht.
-- **Uit lane 33EE8 (2026-11-27):**
-  - **`game_tables.h`, `UnkStruct_800139CC`:**
-    - bytes 0–1 als u16-bitfield én als byte op +1;
-    - u16 op +8/+A/+C/+E/+0x18;
-    - bytes op +3, +0x1C (nu als u16 gedeclareerd: conflict), +0x1E, +0x1F en +0x21/+0x22.
-
-    Blokkeert 9 functies in 33EE8.
-  - **`game_state.h`, `unk8012D108_t`:**
-    - `unk_4` is een `UnkStruct_8012CC18 *` (de tekstbox);
-    - `unk_40`/`unk_44` zijn `u16 *`;
-    - +0x80 is de loopstack van het script (20 records van 8 bytes);
-    - de callstack op `D_8012D060` krijgt een symbool.
-  - **`game_state.h`, `unk8010DFB8_t`:** begint met s32-scriptvariabelen die voorbij `unk_0[10]` geïndexeerd worden, en
-    heeft een member op +0x4C.
-  - **`btl_local.h`:**
-    - `UnkUnit_80071C48` krijgt een s16 op +0xE0;
-    - **R1-vraag:** `UnkUnitDef_8009BA8C` heeft dezelfde layout als `unkCharacter_t` (`unk_1`, `unk_4..A`, `unk_2E`).
-      Waarschijnlijk één type.
-  - **Ontbrekende prototypes:**
-    - 1EEF4: `func_80030568`;
-    - 2D704: `func_80042870`, `func_800428A8`, `func_800428E0`;
-    - eigenaar nog onbekend: `func_80081D3C`, `func_80080EC4`, `func_8007FA2C`, `func_80043024`, `func_800449B0`,
-      `func_8003E324`, `func_8003E3A8`, `func_800426A0`, `func_8002FC1C`.
-  - **Unitgrenzen binnen 33EE8:** waarschijnlijk minstens vijf bronbestanden, elk met een eigen dispatch-tabel.
-    De sterkste grens ligt op 0x80050BD4: daar begint de expressie-evaluator, en tabel `D_800C8680` noemt alleen
-    functies uit dat bereik. Verder 0x80047114, 0x80048038 en 0x8004AB98/0x8004BB0C. Niet verlegd.
-- **Na header-lane ronde 3 (2026-11-27):** alle verzoeken tot en met de modellen-lane zijn verwerkt. Nog open:
-  - **`UnkVec_8006C250` → PsyQ `VECTOR`.** Het bewijs uit retail is er; voor de omzetting moeten alle users
-    hernoemd worden, waaronder 24 plekken in 6824C.c.
-  - **`UnkUnit_80071C48.unk_120`:** nog geen C-gebruiker.
-  - **6824C `func_8007B000`:** is nu exact, maar staat nog geparkeerd voor de eigenaar van 6824C.
-- **Uit lane 858BC (2026-11-26):**
-  - **`game_state.h`:** `unkList1_t.unk_0` wordt `u8`. Getest: maakt `func_80098B30` exact, en 48D0C blijft
-    gelijk.
-  - **`game_tables.h`:** `D_80016460` declareren, als records van 12 bytes met een u16 op +4 (targetbits 2..6).
-    Maakt `func_8009AF2C` en `func_8009B500` vrij.
-  - **`827E4.h`:** `void func_8009648C( unkWindow_t *win )`, de open-handler in `D_800CA518`. Nodig om de `.data`
-    van 858BC en `func_80096BE8` in C te schrijven.
-  - **Mogelijke unitgrens `827E4 | 858BC` op 0x8009648C:** zwak, niet verlegd.
-- **Uit lane DMPSX (2026-11-26):** `game_state.h` `unk80120280_t` krijgt `u16 unk_18`, `u16 unk_1A` en
-  `DVECTOR *unk_3C`, en `unk80120280Ref_t` een SVECTOR-array op +4. Dat is nodig voor `func_8002A0EC`, al blijft die
-  ook dan op het uitgestelde DVECTOR-besluit wachten.
-- **Uit lane 5BA18 (2026-11-26):**
-  - **Prototypes:**
-    - `33EE8.h`: `s32 func_8004600C( s32, s32 )`;
-    - `8CCB8.h`: `s32 func_8009E06C( s32 id )`;
-    - `858BC.h`: `s32 func_800996D8( ctx, unit )` en `func_80098264( ctx, unit )`;
-    - `6C9EC.h`: `func_8007FEF0`;
-    - `55710.h`: `func_80069CE0`, en `func_80069604` geeft `s32` terug.
-  - **`55710.h`:** `D_800C8B7C` wordt `UnkVec_8006C250`, net als `ctx->unk_7540`.
-  - **`game_tables.h`:**
-    - `UnkStruct_800139CC.unk_1E[6]` splitsen in `unk_1E[2]` en `u8 unk_20[4]` (getest exact);
-    - `D_8001C8D8` en `D_8001D7EA` declareren.
-  - **`10770.h`:** `D_800D2554` (de tekstafstand) is een struct-member, waarschijnlijk samen met `D_800D2558`. Dat
-    blijkt uit de in-struct-aliasregel van GCC 2.7 in `func_800711E0`, en met die wijziging is die functie exact.
-    Dit maakt ook open punt 9 af.
-- **Volgende structurele stap:** `func_8002FAA8` (nu de unit 1EE88, alleen deze functie) hoort waarschijnlijk aan het
-  begin van 1EEF4. Hij spreekt `D_800D2D38` via `$gp` aan en schrijft het leadblok, net als `func_8002FB14` en
-  `func_8002FD50`. Volgens het `$gp`-model is dat bewijs voor dezelfde unit.
-- **Verwijzingen bijgewerkt na de split:**
-  - `func_80065010` staat nu in 53D38 en `func_80063B00` in 51BE4;
-  - `D_800D2EA0` hoort in `123A8.h`;
-  - verwijzingen hieronder naar 515FC en 53710 kunnen nu naar 51BE4, 53D38 of 546B4 wijzen.
-- **Unitgrenzen in main, nu met sterk bewijs (2026-11-27), en verlegd:** De modules boot en opening bevatten deze blokken als
-  hele bestanden, steeds met dezelfde begin- en eindfunctie:
-  - **515FC** splitst op `func_80062804`. Wat eerst een zwakke grens was, is nu bevestigd.
-  - **11D28** splitst op `func_80022FC8`.
-  - **53710** is drie bestanden, met grenzen op `func_80064958` en `func_800652D4`. Boot en opening linken het
-    tweede deel vóór het eerste.
-  - **13CAC** splitst op `func_8002EF2C`; `func_8002FAA8` valt buiten dat bestand.
-  - **10770** eindigt met hetzelfde blok van vier functies en dezelfde `.data`-tabel als de eigen code van boot en
-    opening. Waarschijnlijk is het één bronbestand, gebouwd in drie versies.
-- **Zwakke unitgrenzen, niet verlegd:** binnen 515FC op 0x80062804, en `6491C | 6824C`.
+Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat nog openstaat, staat bij
+"Uitgestelde besluiten" of hieronder.
+- **Zwak, niet beslist:**
+  - `UnkNumRect_8007DDBC` als PsyQ `RECT`;
+  - het prototype van `func_800995D8`;
+  - `func_80076714` (wel of niet ORIGINAL-ASM).
+- **Unitgrenzen, niet verlegd:**
+  - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
+  - binnen 8CCB8 het menublok vanaf 0x800A6548;
+  - `6491C | 6824C` en `827E4 | 858BC`;
+  - `func_8002FAA8` (unit 1EE88) hoort waarschijnlijk in 1EEF4.
+- **Overlays:** `0x8017C654` is in geen enkele entry een functiestart; de `.data` van CDSTG is nog niet aan
+  units toegewezen.
 
 ### Rule-wijzigingen ten opzichte van de catalogus
 
