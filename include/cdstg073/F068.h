@@ -6,7 +6,7 @@
 #include "cdstg/cdstg.h"
 
 void func_8015E068( s32 n );
-void func_8015E154( unk800D2D38_t *rec, char **argv, u32 arg );
+void func_8015E154( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
 void func_8015E2A0( s32 n );
 void func_8015E348( unk800D2D38_t *rec );
 void func_8015E364( s32 n );
@@ -23,5 +23,8 @@ extern unkStageHandler_t    D_8015F530[6];  // the handler table main dispatches
 
 // this unit's .data (still asm)
 extern unk800D2D38_t D_8015F590[32];    // the records main runs the program for (the map descriptor points here)
+extern unkActorAnim_t       D_8015F990[32];  // the animation records of the records
+extern DR_MODE              D_801615C8[2];  // per buffer: the draw mode of D_80162C10
+extern SPRT                 D_80162C10[2];  // per buffer: the screen sprite
 
 #endif /* CDSTG073_F068_H */

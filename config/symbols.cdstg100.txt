@@ -51,3 +51,6 @@ D_8015F6DC = 0x80158C28; // size:0x30
 
 // ===== The map unit's pointer to WILDARMS.EXE's table at 0x80011420 (include/cdstg/cdstg.h) =====
 D_8015F634 = 0x80158BE4; // size:0x4
+
+// ===== The map unit's .data (src/cdstg100/9354.c) =====
+D_80158BE8 = 0x80158BE8; // size:0x30

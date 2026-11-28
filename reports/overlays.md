@@ -346,10 +346,68 @@ the header address in D_8012D154.
 - **D_8010DFB8** (interface +0x44) is read at +0x58, +0x5C, +0x60 and +0x68 by several maps; part 3
   made them members of `unk8010DFB8_t` (header grant).
 
+### Part 4: primitives, record tables, the cluster of 027/029/117
+
+- **Primitive tables are libgpu types.** The map programs keep their GPU primitives per buffer
+  in their data (most past the image, see below): `SPRT [2][4]` and `DR_MODE [2]` (cdstg074, 078,
+  100, 127), `SPRT [2]` (074, 078, 127, 073, 125), `POLY_G4 [2]` (027, 029, 117). The builders use
+  the libgpu macros (`setUV0`, `setWH`, `setXY0`, `setXY4`, `setRGB0..3`, `getClut`, `getTPage`,
+  `addPrim`). Two forms recur and are not libgpu's:
+  - the tag is written as a whole word (`p->tag = 4 << 24`), then `setcode` with the combined
+    code (0x65 = sprite with shading off, 0x3A = semi-transparent POLY_G4): RULE-EXCEPTION R31 at
+    each site, as in main's 9EC7C;
+  - a DR_MODE is built in place (tag word 2 << 24, `_get_mode`, no texture window). libgpu.h has
+    only the function SetDrawMode (its macro came with library 4.6), and retail evaluates the
+    primitive's address afresh at each of the three stores, which only a macro argument gives:
+    `setStgDrawMode` in `include/cdstg/cdstg.h` (invented name).
+- **argv is main's frame struct.** The update handlers read two ordering tables from what main
+  passes as argv: +0 (entry 511, cdstg074) and +0xC (entry 1, cdstg027). `unkStageArg_t`
+  (cdstg.h) models just that; main's own type for it is still open (AGENTS.md deferred list).
+  Handlers that use it are declared `( rec, unkStageArg_t *arg, s32 buf )`: the third argument
+  (interface +0x14) is the buffer index.
+- **Record and place tables in C.** cdstg074, 078, 100 and 127 now have their whole map unit
+  .data in C (`D_8015F634`, the 6-entry place table `unkStagePlace_t` of cdstg.h, the handler
+  table): one `.data` subsegment per program from the pointer on. In 027/029/117 the place
+  tables (`s16` index, `s32 [6]` x / y / flag) are typed in the unit header; their .data is still
+  asm.
+- **Memory past the image (task 3, not done):** the record, animation and primitive tables of
+  most programs lie in the zero tail of the image and past `t_size` (bss: the header's b_addr /
+  b_size are 0, and NONE2 does not clear it). They stay `extern` in the unit headers, resolved
+  from the asm labels or the undefined-symbols list. Modelling them as NOLOAD needs, per
+  program, the end of .data (after the common table), a `bss_size` covering the highest address
+  used, and the zero tail up to `t_size` as an `exe_padding`-style bin segment, as in main.
+- **The 0x268 / 0x244 classes (027/029/117)** closed in plain C: no wall was left once the
+  update handler's structure (unk_4 < 0 first, then the delay, then the drift, then the
+  animation-end test through an `entry` local) was right. Their whole cluster (20 classes)
+  is C except four functions:
+  - func_8015DB48 (0x144) and func_8015E310 (0x1D8): exact only with members of D_8010DFB8
+    that game_state.h does not have (header request below); parked with a draft;
+  - func_8015F158 (0xD4): retail stores the fade's unk_8, reads it back and stores it again
+    (`sh; lhu; sh` through two copies of the pointer): the no-op-store pattern of the deferred
+    list (func_80063B00, func_8004F9D8), a third case; not drafted;
+  - cdstg117's two own functions.
+- **Unused computations (R36).** cdstg074's 0x26C update computes `rec->unk_C / 16 % 256` and
+  never uses it; retail keeps the division's rounding step. The sibling update of the same
+  program makes that value its sprite's v0, so the dead copy is a copy-paste leftover: an R36
+  local, in its 4 programs.
+- **Parked walls:** cdstg035/118 func_8015B7CC / func_801578CC (tile lookup: retail loads the
+  four view fields first and keeps D_8015F634 in a register; permuter without an honest
+  state); cdstg073/125 func_8015E364 and func_8015E450 (exact with D_8010DFB8 +0x50/+0x54 as
+  s32, header request); cdstg035 func_8015A884 / func_8015AB9C (a 120-polygon wave with a
+  texture window built from a local RECT pair by a formula that is not libgpu's `_get_tw`: not
+  attempted yet).
+- **Header requests (game_state.h, `unk8010DFB8_t`):** +0x50 and +0x54 as two s32 (cdstg073,
+  084, 095, 125 read them as words); `s32 unk_78[6]` (+0x78..+0x8F, indexed by the place,
+  cdstg027/029/117's func_8015DB48 writes 1); a word at +0x9C (027/029/117's func_8015E310
+  reads the place index from it). The rest of `unk_6C` is read by single programs at +0x90
+  (cdstg005), +0xB8..+0xC0 (cdstg046).
+
 ### Progress (`make progress`)
 
-All 127 modules: 1129 of 1755 functions in C under the rules (before lane 1: 2; after lane 1:
-911; after part 2: 1089), 131336 of 383680 bytes. The 254 NONE2 functions are
+All 127 modules: 1244 of 1755 functions in C under the rules (before lane 1: 2; after lane 1:
+911; after part 2: 1089; after part 3: 1129), 125980 of 336768 bytes as `make progress` now
+counts them. Programs whose map code is all C: 074, 078, 100, 127, 048, 124 (and the 19 without
+map code). The 254 NONE2 functions are
 excluded as ORIGINAL-ASM. The per-module numbers in the appendix are those of the split (before
 the C).
 

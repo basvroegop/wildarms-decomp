@@ -54,6 +54,23 @@ typedef struct {
     u8                  *unk_74;                            // D_80019A98
 } unk80011420_t;
 
+// What main runs a map program with as argv (func_8002FD50's first argument: the struct in main()'s
+// frame, whose type main has not settled yet, AGENTS.md deferred list). The map programs read two
+// ordering tables from it, to add their primitives to
+typedef struct {
+    u_long              *unk_0;                             // entry 511 (cdstg074)
+    u8                  unk_4[0x8];
+    u_long              *unk_C;                             // entry 1 (cdstg027)
+} unkStageArg_t;
+
+// A place in a map program's table of record places (cdstg074, cdstg078, cdstg100, cdstg127: x,
+// y and four zero bytes; placeholder names, R7)
+typedef struct {
+    s16                 unk_0;
+    s16                 unk_2;
+    u8                  unk_4[0x4];
+} unkStagePlace_t;
+
 // One entry of a map program's handler table (the map unit's .data), by script argument: main
 // runs unk_0 with argc n > 0 (func_8002FB14: Exec( header, n, NULL )), and with argc 0 unk_4 of
 // the entry the record unk_24 of the table names (its unk_4, < 0 while off)
@@ -63,6 +80,14 @@ typedef struct {
     // table's unk_14) in most, also (-argc, argv) in cdstg005's main, (record) in cdstg055's
     void                (*unk_4)();
 } unkStageHandler_t;
+
+// A DR_MODE set up in place, the way the map programs do it: the whole tag word (length 2, no
+// link), the draw mode word and no texture window. libgpu.h has only the function SetDrawMode (its
+// macro setDrawMode came with library 4.6, and stores the length alone). Retail evaluates the
+// primitive's address afresh at each of the three stores, as a macro argument is (cdstg074's
+// func_80155D48 and its copies; invented name, R7)
+#define setStgDrawMode( p, dfe, dtd, tpage ) \
+    ( (p)->tag = 2 << 24, (p)->code[0] = _get_mode( dfe, dtd, tpage ), (p)->code[1] = 0 )
 
 // The colour tables in the map data (block -5 + 0x100): 256 colours per image record of the map's
 // D_8012D108.unk_38 (cdstg002's func_8015DD48 and its copies)

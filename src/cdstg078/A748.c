@@ -5,17 +5,287 @@
 #include <abs.h>
 #include "cdstg078/A748.h"
 
-INCLUDE_ASM("asm/cdstg078/nonmatchings/A748", func_80159748);
+unk80011420_t *D_8015F634 = (unk80011420_t *)0x80011420;
 
-INCLUDE_ASM("asm/cdstg078/nonmatchings/A748", func_80159858);
+// the places func_801599AC gives its records
+unkStagePlace_t D_8015A240[6] = {
+    { 16, 478 },
+    { 16, 372 },
+    { 16, 266 },
+    { 304, 478 },
+    { 304, 372 },
+    { 304, 266 },
+};
 
-INCLUDE_ASM("asm/cdstg078/nonmatchings/A748", func_801599AC);
+/*
+================
+func_80159748
 
-INCLUDE_ASM("asm/cdstg078/nonmatchings/A748", func_80159A94);
+Init handler: unless a record already runs handler 1, takes the first free record for handler n
+and sets up both buffers' sprite and draw mode
+================
+*/
+void func_80159748( s32 n )
+{
+    unk800D2D38_t   *rec;
+    SPRT            *sprt;
+    s32             i;
+    s32             buf;
 
-INCLUDE_ASM("asm/cdstg078/nonmatchings/A748", func_80159B1C);
+    rec = D_8015A370;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 1 ) {
+            return;
+        }
+    }
+    rec = D_8015A370;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_C = 0;
+            rec->unk_16 = 344;
+            rec->unk_1A = D_8015F634->unk_1C->unk_C;
+            rec->unk_1C = D_8015F634->unk_1C->unk_10;
+            // RULE-EXCEPTION: R31, setSprt and setShadeTex( sprt, 1 ) store the length alone (sb)
+            // and the code twice; retail writes the whole tag word, length 4 and no link, and code
+            // 0x65 once
+            for ( buf = 0; buf < 2; buf++ ) {
+                sprt = &D_8015AD90[buf];
+                sprt->tag = 4 << 24;
+                setcode( sprt, 0x65 );
+                sprt->clut = getClut( 0, 488 );
+                setWH( sprt, 320, 192 );
+                setStgDrawMode( &D_8015AD78[buf], 0, 1, getTPage( 0, 1, 832, 0 ) );
+            }
+            return;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/cdstg078/nonmatchings/A748", func_80159CBC);
+/*
+================
+func_80159858
+
+Update handler: keeps the record on the layer, scrolls the sprite's texture down by the
+record's unk_C (8 a frame, in 16ths) and adds the sprite, while above the bottom of the screen,
+and its draw mode to the ordering table
+================
+*/
+void func_80159858( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long  *ot;
+    SPRT    *sprt;
+    s32     x;
+    s32     y;
+    s32     dy;
+    s32     h;
+    s32     v;
+
+    ot = arg->unk_0;
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( D_8015F634->unk_10 & 0x40000000 ) {
+        return;
+    }
+    dy = rec->unk_16 - D_8015F634->unk_1C->unk_10;
+    rec->unk_1A = D_8015F634->unk_1C->unk_C;
+    rec->unk_1C = D_8015F634->unk_1C->unk_10;
+    v = rec->unk_C / 16 % 256;
+    sprt = &D_8015AD90[buf];
+    setXY0( sprt, x, dy + y );
+    setUV0( sprt, 0, v );
+    h = 240 - dy;
+    if ( h > 0 ) {
+        setWH( sprt, 320, h );
+        addPrim( &ot[511], sprt );
+        addPrim( &ot[511], &D_8015AD78[buf] );
+    }
+    rec->unk_C += 8;
+}
+
+/*
+================
+func_801599AC
+
+Init handler: gives the first six free records handler n, a place from D_8015A240 and their
+own animation record (resource 400, entry 14)
+================
+*/
+void func_801599AC( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             count;
+    s32             i;
+
+    rec = D_8015A370;
+    count = 0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( count >= 6 ) {
+            return;
+        }
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_8 = D_8015A240[count].unk_0;
+            rec->unk_C = D_8015A240[count].unk_2;
+            rec->unk_0 = &D_8015A770[i];
+            rec->unk_0->unk_16 = 0x1002;
+            rec->unk_0->unk_1D = 1;
+            rec->unk_0->unk_10 = 400;
+            rec->unk_0->unk_14 = 14;
+            rec->unk_0->unk_26 = 320;
+            rec->unk_0->unk_28 = 240;
+            rec->unk_0->unk_2A = 0;
+            count++;
+        }
+    }
+}
+
+/*
+================
+func_80159A94
+
+Update handler: unless main's flags 0xE0000004 are set, places the record's animation at its
+point on the screen, and moves the point up by one, back down to 488 below 169
+================
+*/
+void func_80159A94( unk800D2D38_t *rec )
+{
+    unk80120280_t   *layer;
+
+    layer = D_8015F634->unk_1C;
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    rec->unk_0->unk_26 = rec->unk_8 - layer->unk_C - 160;
+    rec->unk_0->unk_28 = rec->unk_C - layer->unk_10 - 120;
+    if ( --rec->unk_C < 169 ) {
+        rec->unk_C = 488;
+    }
+}
+
+/*
+================
+func_80159B1C
+
+Init handler: unless a record already runs handler 1, takes the first free record for handler n
+and sets up both buffers' four sprites and draw mode
+================
+*/
+void func_80159B1C( s32 n )
+{
+    unk800D2D38_t   *rec;
+    SPRT            *sprt;
+    s32             i;
+    s32             buf;
+
+    rec = D_8015A370;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 1 ) {
+            return;
+        }
+    }
+    rec = D_8015A370;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_C = 0;
+            rec->unk_16 = 344;
+            rec->unk_1A = D_8015F634->unk_1C->unk_C;
+            rec->unk_1C = D_8015F634->unk_1C->unk_10;
+            // RULE-EXCEPTION: R31, setSprt and setShadeTex( sprt, 1 ) store the length alone (sb)
+            // and the code twice; retail writes the whole tag word, length 4 and no link, and code
+            // 0x65 once
+            for ( buf = 0; buf < 2; buf++ ) {
+                sprt = &D_8015A2D0[buf][0];
+                sprt->tag = 4 << 24;
+                setcode( sprt, 0x65 );
+                sprt->clut = getClut( 0, 489 );
+                setUV0( sprt, 0, 72 );
+                setWH( sprt, 256, 184 );
+                sprt = &D_8015A2D0[buf][1];
+                sprt->tag = 4 << 24;
+                setcode( sprt, 0x65 );
+                sprt->clut = getClut( 0, 489 );
+                setUV0( sprt, 0, 16 );
+                setWH( sprt, 64, 56 );
+                sprt = &D_8015A2D0[buf][2];
+                sprt->tag = 4 << 24;
+                setcode( sprt, 0x65 );
+                sprt->clut = getClut( 0, 489 );
+                setUV0( sprt, 64, 16 );
+                setWH( sprt, 64, 56 );
+                sprt = &D_8015A2D0[buf][3];
+                sprt->tag = 4 << 24;
+                setcode( sprt, 0x65 );
+                sprt->clut = getClut( 0, 489 );
+                setUV0( sprt, 128, 0 );
+                setWH( sprt, 64, 72 );
+                setStgDrawMode( &D_8015A2B8[buf], 0, 1, getTPage( 1, 1, 896, 0 ) );
+            }
+            return;
+        }
+    }
+}
+
+/*
+================
+func_80159CBC
+
+Update handler: keeps the record on the layer, and adds the sprites still above the bottom of
+the screen (by their place below the record's y) and their draw mode to the ordering table
+================
+*/
+void func_80159CBC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long  *ot;
+    SPRT    *sprt;
+    s32     x;
+    s32     y;
+    s32     dy;
+    s32     h;
+    // R36: computed and never used; cdstg074's update handler func_80155A84 makes the same value
+    // its sprite's v0. Retail keeps the rounding step of the division (bgez, addiu 15)
+    s32     v;
+
+    ot = arg->unk_0;
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( D_8015F634->unk_10 & 0x40000000 ) {
+        return;
+    }
+    dy = rec->unk_16 - D_8015F634->unk_1C->unk_10;
+    rec->unk_1A = D_8015F634->unk_1C->unk_C;
+    rec->unk_1C = D_8015F634->unk_1C->unk_10;
+    v = rec->unk_C / 16 % 256;
+    h = 240 - dy;
+    if ( h > 0 ) {
+        sprt = &D_8015A2D0[buf][0];
+        setWH( sprt, 256, h );
+        setXY0( sprt, x, dy + y );
+        addPrim( &ot[511], sprt );
+    }
+    h = 240 - dy;
+    if ( h > 0 ) {
+        sprt = &D_8015A2D0[buf][1];
+        setXY0( sprt, x + 256, dy + y );
+        addPrim( &ot[511], sprt );
+    }
+    h = 184 - dy;
+    if ( h > 0 ) {
+        sprt = &D_8015A2D0[buf][2];
+        setXY0( sprt, x + 256, dy + 56 + y );
+        addPrim( &ot[511], sprt );
+    }
+    h = 128 - dy;
+    if ( h > 0 ) {
+        sprt = &D_8015A2D0[buf][3];
+        setXY0( sprt, x + 256, dy + 112 + y );
+        addPrim( &ot[511], sprt );
+    }
+    addPrim( &ot[511], &D_8015A2B8[buf] );
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_8015A270[3] = {

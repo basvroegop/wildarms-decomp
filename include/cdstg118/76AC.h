@@ -19,4 +19,10 @@ int  main( int argc, char **argv );
 // this unit's .data
 extern unkStageHandler_t    D_80158000[5];  // the handler table main dispatches through
 
+// this unit's data past the program image (its bss; the modules do not model it yet)
+extern unk800D2D38_t        D_8015A608[32]; // the records main runs the program for
+extern unkActorAnim_t       D_8015AA08[32]; // the animation records of the records
+extern s16                  D_8015B00C[2];  // func_801578CC's two timers (guess: an array)
+extern unk800D2D38_t        *D_8015B010;    // the record that counts them
+
 #endif /* CDSTG118_76AC_H */

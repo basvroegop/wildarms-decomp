@@ -2289,11 +2289,11 @@ module cdstg026 (build/blobs/CDSTG_026.BIN)
    __main                       0x801581B8  0x8 bytes
    __SN_ENTRY_POINT             0x801581C0  0x10 bytes
 module cdstg027 (build/blobs/CDSTG_027.BIN)
-  matched under the rules     19 / 39    functions ( 48.7%)       3384 / 11136    bytes ( 30.4%)
-  bytes matched               19 / 39    functions ( 48.7%)       3384 / 11136    bytes ( 30.4%)
+  matched under the rules     36 / 39    functions ( 92.3%)      10128 / 11136    bytes ( 90.9%)
+  bytes matched               36 / 39    functions ( 92.3%)      10128 / 11136    bytes ( 90.9%)
  unit src/cdstg027/E8D8.c
-  matched under the rules     14 / 34    functions ( 41.2%)       2796 / 10548    bytes ( 26.5%)
-  bytes matched               14 / 34    functions ( 41.2%)       2796 / 10548    bytes ( 26.5%)
+  matched under the rules     31 / 34    functions ( 91.2%)       9540 / 10548    bytes ( 90.4%)
+  bytes matched               31 / 34    functions ( 91.2%)       9540 / 10548    bytes ( 90.4%)
  unit src/cdstg000/103D0.c
   matched under the rules      5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
@@ -2317,11 +2317,11 @@ module cdstg028 (build/blobs/CDSTG_028.BIN)
    __main                       0x8015BBAC  0x8 bytes
    __SN_ENTRY_POINT             0x8015BBB4  0x10 bytes
 module cdstg029 (build/blobs/CDSTG_029.BIN)
-  matched under the rules     19 / 39    functions ( 48.7%)       3384 / 11136    bytes ( 30.4%)
-  bytes matched               19 / 39    functions ( 48.7%)       3384 / 11136    bytes ( 30.4%)
+  matched under the rules     36 / 39    functions ( 92.3%)      10128 / 11136    bytes ( 90.9%)
+  bytes matched               36 / 39    functions ( 92.3%)      10128 / 11136    bytes ( 90.9%)
  unit src/cdstg029/F508.c
-  matched under the rules     14 / 34    functions ( 41.2%)       2796 / 10548    bytes ( 26.5%)
-  bytes matched               14 / 34    functions ( 41.2%)       2796 / 10548    bytes ( 26.5%)
+  matched under the rules     31 / 34    functions ( 91.2%)       9540 / 10548    bytes ( 90.4%)
+  bytes matched               31 / 34    functions ( 91.2%)       9540 / 10548    bytes ( 90.4%)
  unit src/cdstg000/103D0.c
   matched under the rules      5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
@@ -2401,11 +2401,11 @@ module cdstg034 (build/blobs/CDSTG_034.BIN)
    __main                       0x8015B544  0x8 bytes
    __SN_ENTRY_POINT             0x8015B54C  0x10 bytes
 module cdstg035 (build/blobs/CDSTG_035.BIN)
-  matched under the rules      7 / 15    functions ( 46.7%)        788 / 6456     bytes ( 12.2%)
-  bytes matched                7 / 15    functions ( 46.7%)        788 / 6456     bytes ( 12.2%)
+  matched under the rules     12 / 15    functions ( 80.0%)       3396 / 6456     bytes ( 52.6%)
+  bytes matched               12 / 15    functions ( 80.0%)       3396 / 6456     bytes ( 52.6%)
  unit src/cdstg035/B5AC.c
-  matched under the rules      2 / 10    functions ( 20.0%)        200 / 5868     bytes (  3.4%)
-  bytes matched                2 / 10    functions ( 20.0%)        200 / 5868     bytes (  3.4%)
+  matched under the rules      7 / 10    functions ( 70.0%)       2808 / 5868     bytes ( 47.9%)
+  bytes matched                7 / 10    functions ( 70.0%)       2808 / 5868     bytes ( 47.9%)
  unit src/cdstg000/103D0.c
   matched under the rules      5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
@@ -2583,11 +2583,11 @@ module cdstg047 (build/blobs/CDSTG_047.BIN)
    __main                       0x8015AAAC  0x8 bytes
    __SN_ENTRY_POINT             0x8015AAB4  0x10 bytes
 module cdstg048 (build/blobs/CDSTG_048.BIN)
-  matched under the rules     10 / 22    functions ( 45.5%)       1124 / 4596     bytes ( 24.5%)
-  bytes matched               10 / 22    functions ( 45.5%)       1124 / 4596     bytes ( 24.5%)
+  matched under the rules     22 / 22    functions (100.0%)       4596 / 4596     bytes (100.0%)
+  bytes matched               22 / 22    functions (100.0%)       4596 / 4596     bytes (100.0%)
  unit src/cdstg048/99C8.c
-  matched under the rules      5 / 17    functions ( 29.4%)        536 / 4008     bytes ( 13.4%)
-  bytes matched                5 / 17    functions ( 29.4%)        536 / 4008     bytes ( 13.4%)
+  matched under the rules     17 / 17    functions (100.0%)       4008 / 4008     bytes (100.0%)
+  bytes matched               17 / 17    functions (100.0%)       4008 / 4008     bytes (100.0%)
  unit src/cdstg000/103D0.c
   matched under the rules      5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
@@ -2936,11 +2936,11 @@ module cdstg072 (build/blobs/CDSTG_072.BIN)
    __main                       0x8015D180  0x8 bytes
    __SN_ENTRY_POINT             0x8015D188  0x10 bytes
 module cdstg073 (build/blobs/CDSTG_073.BIN)
-  matched under the rules      8 / 17    functions ( 47.1%)        868 / 5288     bytes ( 16.4%)
-  bytes matched                8 / 17    functions ( 47.1%)        868 / 5288     bytes ( 16.4%)
+  matched under the rules     12 / 17    functions ( 70.6%)       1724 / 5288     bytes ( 32.6%)
+  bytes matched               12 / 17    functions ( 70.6%)       1724 / 5288     bytes ( 32.6%)
  unit src/cdstg073/F068.c
-  matched under the rules      3 / 12    functions ( 25.0%)        280 / 4700     bytes (  6.0%)
-  bytes matched                3 / 12    functions ( 25.0%)        280 / 4700     bytes (  6.0%)
+  matched under the rules      7 / 12    functions ( 58.3%)       1136 / 4700     bytes ( 24.2%)
+  bytes matched                7 / 12    functions ( 58.3%)       1136 / 4700     bytes ( 24.2%)
  unit src/cdstg000/103D0.c
   matched under the rules      5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
@@ -2950,11 +2950,11 @@ module cdstg073 (build/blobs/CDSTG_073.BIN)
    __main                       0x8015F510  0x8 bytes
    __SN_ENTRY_POINT             0x8015F518  0x10 bytes
 module cdstg074 (build/blobs/CDSTG_074.BIN)
-  matched under the rules      6 / 12    functions ( 50.0%)        764 / 2780     bytes ( 27.5%)
-  bytes matched                6 / 12    functions ( 50.0%)        764 / 2780     bytes ( 27.5%)
+  matched under the rules     12 / 12    functions (100.0%)       2780 / 2780     bytes (100.0%)
+  bytes matched               12 / 12    functions (100.0%)       2780 / 2780     bytes (100.0%)
  unit src/cdstg074/6974.c
-  matched under the rules      1 / 7     functions ( 14.3%)        176 / 2192     bytes (  8.0%)
-  bytes matched                1 / 7     functions ( 14.3%)        176 / 2192     bytes (  8.0%)
+  matched under the rules      7 / 7     functions (100.0%)       2192 / 2192     bytes (100.0%)
+  bytes matched                7 / 7     functions (100.0%)       2192 / 2192     bytes (100.0%)
  unit src/cdstg000/103D0.c
   matched under the rules      5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
@@ -3006,11 +3006,11 @@ module cdstg077 (build/blobs/CDSTG_077.BIN)
    __main                       0x80153B60  0x8 bytes
    __SN_ENTRY_POINT             0x80153B68  0x10 bytes
 module cdstg078 (build/blobs/CDSTG_078.BIN)
-  matched under the rules      6 / 12    functions ( 50.0%)        764 / 2780     bytes ( 27.5%)
-  bytes matched                6 / 12    functions ( 50.0%)        764 / 2780     bytes ( 27.5%)
+  matched under the rules     12 / 12    functions (100.0%)       2780 / 2780     bytes (100.0%)
+  bytes matched               12 / 12    functions (100.0%)       2780 / 2780     bytes (100.0%)
  unit src/cdstg078/A748.c
-  matched under the rules      1 / 7     functions ( 14.3%)        176 / 2192     bytes (  8.0%)
-  bytes matched                1 / 7     functions ( 14.3%)        176 / 2192     bytes (  8.0%)
+  matched under the rules      7 / 7     functions (100.0%)       2192 / 2192     bytes (100.0%)
+  bytes matched                7 / 7     functions (100.0%)       2192 / 2192     bytes (100.0%)
  unit src/cdstg000/103D0.c
   matched under the rules      5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
@@ -3314,11 +3314,11 @@ module cdstg099 (build/blobs/CDSTG_099.BIN)
    __main                       0x801555F8  0x8 bytes
    __SN_ENTRY_POINT             0x80155600  0x10 bytes
 module cdstg100 (build/blobs/CDSTG_100.BIN)
-  matched under the rules      6 / 10    functions ( 60.0%)        764 / 2168     bytes ( 35.2%)
-  bytes matched                6 / 10    functions ( 60.0%)        764 / 2168     bytes ( 35.2%)
+  matched under the rules     10 / 10    functions (100.0%)       2168 / 2168     bytes (100.0%)
+  bytes matched               10 / 10    functions (100.0%)       2168 / 2168     bytes (100.0%)
  unit src/cdstg100/9354.c
-  matched under the rules      1 / 5     functions ( 20.0%)        176 / 1580     bytes ( 11.1%)
-  bytes matched                1 / 5     functions ( 20.0%)        176 / 1580     bytes ( 11.1%)
+  matched under the rules      5 / 5     functions (100.0%)       1580 / 1580     bytes (100.0%)
+  bytes matched                5 / 5     functions (100.0%)       1580 / 1580     bytes (100.0%)
  unit src/cdstg000/103D0.c
   matched under the rules      5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
@@ -3552,11 +3552,11 @@ module cdstg116 (build/blobs/CDSTG_116.BIN)
    __main                       0x8015B99C  0x8 bytes
    __SN_ENTRY_POINT             0x8015B9A4  0x10 bytes
 module cdstg117 (build/blobs/CDSTG_117.BIN)
-  matched under the rules     17 / 39    functions ( 43.6%)       3000 / 11136    bytes ( 26.9%)
-  bytes matched               17 / 39    functions ( 43.6%)       3000 / 11136    bytes ( 26.9%)
+  matched under the rules     34 / 39    functions ( 87.2%)       9744 / 11136    bytes ( 87.5%)
+  bytes matched               34 / 39    functions ( 87.2%)       9744 / 11136    bytes ( 87.5%)
  unit src/cdstg117/C72C.c
-  matched under the rules     12 / 34    functions ( 35.3%)       2412 / 10548    bytes ( 22.9%)
-  bytes matched               12 / 34    functions ( 35.3%)       2412 / 10548    bytes ( 22.9%)
+  matched under the rules     29 / 34    functions ( 85.3%)       9156 / 10548    bytes ( 86.8%)
+  bytes matched               29 / 34    functions ( 85.3%)       9156 / 10548    bytes ( 86.8%)
  unit src/cdstg000/103D0.c
   matched under the rules      5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
@@ -3566,11 +3566,11 @@ module cdstg117 (build/blobs/CDSTG_117.BIN)
    __main                       0x8015E2AC  0x8 bytes
    __SN_ENTRY_POINT             0x8015E2B4  0x10 bytes
 module cdstg118 (build/blobs/CDSTG_118.BIN)
-  matched under the rules      7 / 15    functions ( 46.7%)        788 / 6456     bytes ( 12.2%)
-  bytes matched                7 / 15    functions ( 46.7%)        788 / 6456     bytes ( 12.2%)
+  matched under the rules     12 / 15    functions ( 80.0%)       3396 / 6456     bytes ( 52.6%)
+  bytes matched               12 / 15    functions ( 80.0%)       3396 / 6456     bytes ( 52.6%)
  unit src/cdstg118/76AC.c
-  matched under the rules      2 / 10    functions ( 20.0%)        200 / 5868     bytes (  3.4%)
-  bytes matched                2 / 10    functions ( 20.0%)        200 / 5868     bytes (  3.4%)
+  matched under the rules      7 / 10    functions ( 70.0%)       2808 / 5868     bytes ( 47.9%)
+  bytes matched                7 / 10    functions ( 70.0%)       2808 / 5868     bytes ( 47.9%)
  unit src/cdstg000/103D0.c
   matched under the rules      5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
@@ -3650,11 +3650,11 @@ module cdstg123 (build/blobs/CDSTG_123.BIN)
    __main                       0x8015C09C  0x8 bytes
    __SN_ENTRY_POINT             0x8015C0A4  0x10 bytes
 module cdstg124 (build/blobs/CDSTG_124.BIN)
-  matched under the rules     10 / 22    functions ( 45.5%)       1124 / 4596     bytes ( 24.5%)
-  bytes matched               10 / 22    functions ( 45.5%)       1124 / 4596     bytes ( 24.5%)
+  matched under the rules     22 / 22    functions (100.0%)       4596 / 4596     bytes (100.0%)
+  bytes matched               22 / 22    functions (100.0%)       4596 / 4596     bytes (100.0%)
  unit src/cdstg124/BBC8.c
-  matched under the rules      5 / 17    functions ( 29.4%)        536 / 4008     bytes ( 13.4%)
-  bytes matched                5 / 17    functions ( 29.4%)        536 / 4008     bytes ( 13.4%)
+  matched under the rules     17 / 17    functions (100.0%)       4008 / 4008     bytes (100.0%)
+  bytes matched               17 / 17    functions (100.0%)       4008 / 4008     bytes (100.0%)
  unit src/cdstg000/103D0.c
   matched under the rules      5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
@@ -3664,11 +3664,11 @@ module cdstg124 (build/blobs/CDSTG_124.BIN)
    __main                       0x8015BDBC  0x8 bytes
    __SN_ENTRY_POINT             0x8015BDC4  0x10 bytes
 module cdstg125 (build/blobs/CDSTG_125.BIN)
-  matched under the rules      8 / 17    functions ( 47.1%)        868 / 5288     bytes ( 16.4%)
-  bytes matched                8 / 17    functions ( 47.1%)        868 / 5288     bytes ( 16.4%)
+  matched under the rules     12 / 17    functions ( 70.6%)       1724 / 5288     bytes ( 32.6%)
+  bytes matched               12 / 17    functions ( 70.6%)       1724 / 5288     bytes ( 32.6%)
  unit src/cdstg125/73D8.c
-  matched under the rules      3 / 12    functions ( 25.0%)        280 / 4700     bytes (  6.0%)
-  bytes matched                3 / 12    functions ( 25.0%)        280 / 4700     bytes (  6.0%)
+  matched under the rules      7 / 12    functions ( 58.3%)       1136 / 4700     bytes ( 24.2%)
+  bytes matched                7 / 12    functions ( 58.3%)       1136 / 4700     bytes ( 24.2%)
  unit src/cdstg000/103D0.c
   matched under the rules      5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
@@ -3692,11 +3692,11 @@ module cdstg126 (build/blobs/CDSTG_126.BIN)
    __main                       0x80157910  0x8 bytes
    __SN_ENTRY_POINT             0x80157918  0x10 bytes
 module cdstg127 (build/blobs/CDSTG_127.BIN)
-  matched under the rules      6 / 12    functions ( 50.0%)        764 / 2780     bytes ( 27.5%)
-  bytes matched                6 / 12    functions ( 50.0%)        764 / 2780     bytes ( 27.5%)
+  matched under the rules     12 / 12    functions (100.0%)       2780 / 2780     bytes (100.0%)
+  bytes matched               12 / 12    functions (100.0%)       2780 / 2780     bytes (100.0%)
  unit src/cdstg127/96A0.c
-  matched under the rules      1 / 7     functions ( 14.3%)        176 / 2192     bytes (  8.0%)
-  bytes matched                1 / 7     functions ( 14.3%)        176 / 2192     bytes (  8.0%)
+  matched under the rules      7 / 7     functions (100.0%)       2192 / 2192     bytes (100.0%)
+  bytes matched                7 / 7     functions (100.0%)       2192 / 2192     bytes (100.0%)
  unit src/cdstg000/103D0.c
   matched under the rules      5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
