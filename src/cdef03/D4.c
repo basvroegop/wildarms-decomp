@@ -1417,7 +1417,60 @@ void func_8018088C( UnkEffect_800877E8 *rec, s32 i, UnkEffectEntry_80087A74 *ent
     }
 }
 
-INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_80180974);
+/*
+================
+func_80180974
+
+Entry step: at step 1 starts the entry as a 16-frame move from its place (func_8017C8AC, no
+turn), and the last entry sets bit 0x80 of the record's flags and moves the record on; at step
+2 puts the entry back at its start and drops it, and the last one plays sound 0x1F, starts two
+func_8017CC44 bursts at it (kinds 0x3D, or 0x86 and 0x90 with sound 9 when target has state 3)
+and runs func_800A1C3C on target. Returns 1 while the entry lives (nothing for other steps)
+================
+*/
+s32 func_80180974( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
+                   UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model )
+{
+    s32 n = rec - D_800D2CDC;
+    UnkUnit_80071C48 *unit = D_8012D3F0[n].unk_0;
+    UnkUnit_80071C48 *target = D_8012D3F0[n].unk_4;
+    s32 *flags = &D_8012D3F0[n].unk_8;
+    VECTOR *pos;
+    s32 live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        live = 1;
+        entry->unk_4.unk_0 = 0x10;
+        entry->unk_4.unk_4 = 0x10;
+        func_8017C8AC( entry, model, 0, 0, 0 );
+        if ( i == rec->unk_4 - 1 ) {
+            *flags |= 0x80;
+            rec->unk_0++;
+        }
+        break;
+    case 2:
+        entry->unk_4.unk_C = entry->unk_4.unk_1C;
+        pos = &entry->unk_4.unk_C;
+        if ( i == rec->unk_4 - 1 ) {
+            func_800641E0( 0x1F );
+            if ( !func_800705D0( target->unk_1D, 3 ) ) {
+                func_8017CC44( ctx, pos, 0x3D, 6, 0x20, 0x7222, 0 );
+                func_8017CC44( ctx, pos, 0x3D, 4, 0x20, 0x7222, 0 );
+            } else {
+                func_8017CC44( ctx, pos, 0x86, 6, 0x20, 0x7222, 0 );
+                func_8017CC44( ctx, pos, 0x90, 4, 0x20, 0x7222, 0 );
+                func_800641E0( 9 );
+            }
+            func_800A1C3C( ctx, target, unit );
+        }
+        live = 0;
+        entry->unk_0 &= ~0x1;
+        model->unk_0 = 0;
+        break;
+    }
+    return live;
+}
 
 /*
 ================

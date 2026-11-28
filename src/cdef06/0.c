@@ -249,3 +249,80 @@ INCLUDE_ASM("asm/cdef06/nonmatchings/0", func_8017CF60);
 INCLUDE_ASM("asm/cdef06/nonmatchings/0", func_8017D4F0);
 
 INCLUDE_ASM("asm/cdef06/nonmatchings/0", func_8017DA38);
+#ifdef NON_MATCHING
+/*
+================
+func_8017DA38
+
+Effect handler. Step 1 (after the record's delay): shows each entry's obj (kind unk_1, 1),
+scatters it by a random amount in both directions within the record's D_8012D3F0 ranges (unk_C
+across, unk_10 up, in 10-unit steps), places it and starts it i * 4 + 1 frames later. Step 2:
+counts each entry down, then lets its obj play (unk_66, unk_64 2) and drops the entry once it
+has stopped; the record ends when no entry is left, and takes one from D_800D3034. cdef10's
+func_8017E69C is this function
+NON_MATCHING: first draft, about 240 words differ (this build needs one s-register more; retail
+keeps &entry->unk_4 in $s1 and shifts d by 9 only at each use, after the sign rand())
+================
+*/
+void func_8017DA38( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    s32                     i;
+    s32                     d;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        if ( rec->unk_6 > 0 ) {
+            rec->unk_6--;
+            break;
+        }
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                func_800A17F0( entry, obj, entry->unk_1, 1 );
+                d = rand() % D_8012D3F0[rec - D_800D2CDC].unk_C * 5 * 512;
+                entry->unk_4.unk_2C.vx += ( rand() & 1 ) ? d : -d;
+                d = rand() % D_8012D3F0[rec - D_800D2CDC].unk_C * 5 * 512;
+                entry->unk_4.unk_2C.vz += ( rand() & 1 ) ? d : -d;
+                d = rand() % D_8012D3F0[rec - D_800D2CDC].unk_10 * 5 * 512;
+                entry->unk_4.unk_2C.vy += ( rand() & 1 ) ? d : -d;
+                func_8006CF9C( &entry->unk_4, &obj->unk_4 );
+                obj->unk_66 = 0;
+                entry->unk_4.unk_4 = i * 4 + 1;
+            }
+        }
+        break;
+    case 2:
+        live = 0;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                if ( entry->unk_4.unk_4 != 0 ) {
+                    if ( --entry->unk_4.unk_4 == 0 ) {
+                        obj->unk_66 = 1;
+                        obj->unk_6A = -1;
+                        obj->unk_64 = 2;
+                    }
+                    live++;
+                } else if ( obj->unk_0 != 0 ) {
+                    if ( obj->unk_66 == 0 ) {
+                        entry->unk_0 &= ~0x1;
+                        obj->unk_0 = 0;
+                    } else {
+                        live++;
+                    }
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+        break;
+    }
+}
+#endif

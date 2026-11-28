@@ -8,9 +8,20 @@
 #include "common.h"
 #include "main/main.h"
 
-void func_8017C4AC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C534( UnkCtx_80071C48 *ctx );
-void func_8017C598( UnkCtx_80071C48 *ctx );
+// .data (still assembly)
+extern s32                  D_8017D254[2][4];   // the animations of func_8017C01C's steps, per
+                                                // D_8017D2C4; -1 ends a row
+extern s32                  D_8017D274[3][4];   // per loaded animation: a sound id (-1 none),
+                                                // then up to 3 cue frames (-1 ends)
+extern u8                   D_8017D2C4;     // a flag func_8017C01C sets
+
+s32  func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
+void func_8017C4AC( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
+void func_8017C534( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
+void func_8017C598( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
+s32  func_8017C600( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+s32  func_8017CD24( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target,
+                    VECTOR *pos );
 s32  func_8017C844( UnkCtx_80071C48 *ctx, VECTOR *pos );
 
 #endif /* CDGD09_1C_H */

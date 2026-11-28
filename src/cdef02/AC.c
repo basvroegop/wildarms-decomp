@@ -169,8 +169,6 @@ void func_8017CB80( UnkCtx_80071C48 *ctx, VECTOR *pos, s32 kind, s32 arg3, s32 a
     func_8017C0AC( ctx, NULL, NULL );
 }
 
-INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017CC44);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017CC44
@@ -179,11 +177,6 @@ Command callback: sound 0x1F, effect 0x3EE on target (one entry of kind 0x61 at 
 its offset; the record keeps target), func_8002DC34 (0xFF, 0xFF, 0xFF to 0xFA, 0xFA, 0xFA),
 D_80180B20 set to (0x20, 0x20, 0x20), the context's colours moved (func_80088728,
 func_80088870), and the view turned to that place (func_80079FDC, func_80079FA8)
-NON_MATCHING: referent. The code is exact once D_80180B20 is declared larger than 8 bytes (tested
-with CVECTOR[3]): retail keeps &D_80180B20 in $s0 across the calls, the address CSE GCC gives only
-objects outside -G8 small data. So the colour is a member of a larger object (its .data neighbours
-are the colour matrix D_80180AFC and the light vectors D_80180B24..); its start and type are open,
-as for cdef09's D_80180BB0
 ================
 */
 void func_8017CC44( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target )
@@ -208,7 +201,6 @@ void func_8017CC44( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target )
     func_80079FDC( ctx );
     func_80079FA8( ctx, entry.unk_4.unk_C );
 }
-#endif
 
 /*
 ================

@@ -399,9 +399,133 @@ void func_8017CD54( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
     func_8017C000( ctx, unit, target, 2 );
 }
 
-INCLUDE_ASM("asm/cdef07/nonmatchings/0", func_8017CD74);
+/*
+================
+func_8017CD74
 
-INCLUDE_ASM("asm/cdef07/nonmatchings/0", func_8017CFD4);
+Sets up the n lines from the rays of D_8017FCD4 around obj's screen position: grey to black
+from the inner to the outer end, the outer end shrinking and the ray turning each frame. Returns
+the rays still running. Main's func_80086620 (74684) is this function with its own rays, turning
+16 a frame instead of 32
+================
+*/
+s32 func_8017CD74( UnkPartData_80078DB0 *line, s32 n, UnkObj_8008E14C *obj )
+{
+    UnkRay_80086620 *ray;
+    DVECTOR         centre;
+    s32             len;
+    s32             i;
+    s32             live;
+
+    centre.vx = obj->unk_54 - 160;
+    centre.vy = obj->unk_56 - 120;
+    live = 0;
+    for ( i = 0; i < n; i++, line++ ) {
+        ray = &D_8017FCD4[i];
+        if ( ray->unk_6 != 0 ) {
+            ray->unk_6--;
+            live++;
+            setVector( &line->unk_4, 0, 0, 0 );
+            setVector( &line->unk_10, 0, 0, 0 );
+            line->unk_0.r = 0;
+            line->unk_0.g = 0;
+            line->unk_0.b = 0;
+            line->unk_C.r = 0;
+            line->unk_C.g = 0;
+            line->unk_C.b = 0;
+        } else if ( ray->unk_2 != 0 ) {
+            len = ray->unk_2 - ray->unk_0;
+            if ( len < 0 ) {
+                len = 0;
+            }
+            line->unk_4.vx = centre.vx + rcos( ray->unk_4 ) * len / 4096;
+            line->unk_4.vy = centre.vy + rsin( ray->unk_4 ) * len / 4096;
+            line->unk_4.vz = 0;
+            line->unk_10.vx = centre.vx + rcos( ray->unk_4 ) * ray->unk_2 / 4096;
+            line->unk_10.vy = centre.vy + rsin( ray->unk_4 ) * ray->unk_2 / 4096;
+            line->unk_10.vz = 0;
+            line->unk_0.r = 0;
+            line->unk_0.g = 0;
+            line->unk_0.b = 0;
+            line->unk_C.r = 0x60;
+            line->unk_C.g = 0x60;
+            line->unk_C.b = 0x60;
+            ray->unk_2 -= 24;
+            if ( ray->unk_2 < 0 ) {
+                ray->unk_2 = 0;
+            }
+            ray->unk_4 = ( ray->unk_4 + 32 ) % 4096;
+            live++;
+        }
+    }
+    return live;
+}
+
+/*
+================
+func_8017CFD4
+
+Command handler: step 0 turns the view (func_8017CD34 for command kind 9, else func_8017CD54),
+sets up 64 ray lines (part kind 9) with random lengths, angles and start delays around the
+target's model; step 1 redraws them, restarting each ray that ran out, until no effect is left,
+then frees the parts and runs func_8004A4E4; step 2 waits for D_80104C88. As main's 74684
+handler around func_80086620
+================
+*/
+s32 func_8017CFD4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
+{
+    UnkUnit_80071C48     *target;
+    UnkPartData_80078DB0 *lines;
+    s32                  done;
+    s32                  i;
+
+    target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6];
+    done = 0;
+    switch ( unit->unk_18D ) {
+    case 0:
+        unit->unk_18D++;
+        func_8007D564( ctx, unit );
+        if ( unit->unk_128->unk_1 == 9 ) {
+            func_8017CD34( ctx, unit, target );
+            lines = func_80078DB0( 0, 64, 9, 2 )->unk_54;
+        } else {
+            func_8017CD54( ctx, unit, target );
+            lines = func_80078DB0( 0, 64, 9, 1 )->unk_54;
+        }
+        for ( i = 0; i < 64; i++ ) {
+            D_8017FCD4[i].unk_0 = rand() % 50 + 100;
+            D_8017FCD4[i].unk_2 = 200;
+            D_8017FCD4[i].unk_4 = rand() % 4096;
+            D_8017FCD4[i].unk_6 = i + rand() % 10;
+        }
+        func_8017CD74( lines, 64, func_80071AAC( target ) );
+        break;
+    case 1:
+        lines = D_800D2C44->unk_54;
+        func_8017CD74( lines, 64, func_80071AAC( target ) );
+        for ( i = 0; i < 64; i++ ) {
+            if ( D_8017FCD4[i].unk_2 == 0 ) {
+                D_8017FCD4[i].unk_0 = rand() % 50 + 100;
+                D_8017FCD4[i].unk_2 = 200;
+                D_8017FCD4[i].unk_4 = rand() % 4096;
+                D_8017FCD4[i].unk_6 = 0;
+            }
+        }
+        if ( D_800D3034 <= 0 ) {
+            D_800D3034 = 0;
+            unit->unk_18D++;
+            func_80078D84();
+            func_8004A4E4( ctx );
+        }
+        break;
+    case 2:
+        if ( D_80104C88.unk_0 == 0 ) {
+            done = 1;
+        }
+        break;
+    }
+    return done;
+}
 
 /*
 ================

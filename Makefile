@@ -19,11 +19,12 @@ MASPSX  := python3 /opt/maspsx/maspsx.py
 ASFLAGS := -EL -march=r3000 -mtune=r3000 -no-pad-sections -G0 -Iinclude
 # maspsx alone decides $gp (like aspsx: only for this file's .sdata/.sbss and small commons), so GNU as gets -G0.
 ASFLAGS_C := -EL -march=r3000 -mtune=r3000 -no-pad-sections -G0 -Iinclude
-# GCC 2.7.2 -O2 -G8: settled by trial matches (AGENTS.md section 2).
-CFLAGS  := -O2 -G8 -quiet -w
+# GCC 2.7.2 -O2 -G8: settled by trial matches (AGENTS.md section 2). GSIZE is set per module below.
+GSIZE   := 8
+CFLAGS   = -O2 -G$(GSIZE) -quiet -w
 CPPFLAGS := -Iinclude -Iinclude/psyq -Isrc -D_LANGUAGE_C -DUSE_INCLUDE_ASM -undef -nostdinc -D__GNUC__=2 -Dmips -D__mips__
 # aspsx 2.6x (2.60-2.69 behave the same in maspsx): $gp+offset for the file's own .sdata, never for commons (AGENTS.md).
-MASPSX_FLAGS := --aspsx-version=2.60 --expand-div --use-comm-section -G8
+MASPSX_FLAGS  = --aspsx-version=2.60 --expand-div --use-comm-section -G$(GSIZE)
 
 # Each module is one splat target: config/<m>.yaml, config/symbols.<m>.txt, src/<m>/, asm/<m>/, build/<m>.exe
 # (AGENTS.md section 1). boot = SCUS_946.08, opening = OPENING.EXE, main = WILDARMS.EXE.
@@ -35,6 +36,12 @@ OVL_CDGD := $(shell seq -f 'cdgd%02g' 0 20)
 STG      := $(filter-out 25,$(shell seq 0 127))
 OVL_STG  := $(shell printf 'cdstg%03d ' $(STG))
 MODULES := main boot opening ut0 $(OVL_CDEF) $(OVL_CDGD) $(OVL_STG)
+
+# The battle overlays (CDEF, CDGD) were compiled at -G0 (cc1 and maspsx): retail keeps their small
+# initialised data (a 4-byte CVECTOR initialiser, a 4-byte .data word) in .rodata/.data, addressed with
+# lui/addiu, where -G8 puts it in .sdata, which the overlay has no room for. They have no $gp area of
+# their own (an overlay's $gp is main's 0x800D2540).
+$(foreach m,$(OVL_CDEF) $(OVL_CDGD),$(eval build/$(m)/%.o: GSIZE := 0))
 
 # Overlays that live inside an archive are cut out of it into build/blobs/<ARCHIVE>_<nn>.BIN, which is the
 # module's target (extracted/ is read-only): archive:entry size:overlay bytes per entry:entries, all in

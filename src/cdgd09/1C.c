@@ -7,16 +7,129 @@
 #include <rand.h>
 
 INCLUDE_ASM("asm/cdgd09/nonmatchings/1C", func_8017C01C);
+#ifdef NON_MATCHING
+/*
+================
+func_8017C01C
+
+The guardian's command handler (a D_800C9C74 handler), as cdgd05's: step 0 loads model 0xB at
+scale 0 and plays its first animation of D_8017D254, step 1 grows it to 0x1000, step 3 on frame
+34 flashes the screen and starts the effect of the kind (D_8017D2C4): on the first unit of the
+side, or on every unit of every group, steps 2-4 play the animations of the table one after the
+other, step 5 fades to white once no effect is left, step 6 waits for the fade and returns 1.
+Each frame plays the sound of the loaded animation's D_8017D274 row on its cue frames
+NON_MATCHING: frame and registers. Retail's frame is 8 bytes larger (0x60: done at 0x20, 0x24-0x37
+unread; this build 0x58) and in the loop over every unit it keeps two copies of group (one walks
+unk_C, one bases the unit address). Tried: while loops, a target local, an inline
+&group->unk_1C[group->unk_C[j]] helper. cdgd11, cdgd17 and cdgd19 have the same loop and frame
+================
+*/
+s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    UnkGroup_80071C48 *group;
+    s32               done;
+    s32               anim;
+    s32               k;
+    s32               i;
+    s32               j;
+
+    D_8017D2C4 = unit->unk_128->unk_1 >= 21;
+    done = 0;
+    switch ( unit->unk_18D ) {
+    case 0:
+        unit->unk_18D++;
+        func_8006D258( 1, 0xB, ctx );
+        obj->unk_0.unk_C.vx = 0;
+        obj->unk_0.unk_C.vy = 0;
+        obj->unk_0.unk_C.vz = -0xFA;
+        obj->unk_0.unk_1C.vx = 0;
+        obj->unk_0.unk_1C.vy = 0;
+        obj->unk_0.unk_1C.vz = 0;
+        func_8006DCA0( ctx, 0xB, D_8017D254[D_8017D2C4][0], 4 );
+        func_8017C4AC( ctx, obj );
+        break;
+    case 1:
+        func_8006DCEC( ctx, 0xB, 1 );
+        obj->unk_0.unk_1C.vx += 0x80;
+        obj->unk_0.unk_1C.vy += 0x80;
+        obj->unk_0.unk_1C.vz += 0x80;
+        if ( obj->unk_0.unk_1C.vx >= 0x1000 ) {
+            unit->unk_18D++;
+            func_8017C534( ctx, obj );
+            func_8006DCEC( ctx, 0xB, 0 );
+        }
+        break;
+    case 2:
+    case 3:
+        if ( unit->unk_18D == 3 && obj->unk_A38.unk_14 == 34 ) {
+            func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
+            if ( D_8017D2C4 ) {
+                group = &ctx->unk_64[ctx->unk_54[0]];
+                func_8017C600( ctx, unit, &group->unk_1C[group->unk_C[0]] );
+            } else {
+                for ( i = 0; i < ctx->unk_50; i++ ) {
+                    group = &ctx->unk_64[ctx->unk_54[i]];
+                    for ( j = 0; j < group->unk_A; j++ ) {
+                        func_8017CD24( ctx, unit, &group->unk_1C[group->unk_C[j]],
+                                       &obj->unk_0.unk_C );
+                    }
+                }
+            }
+            func_8017C598( ctx, obj );
+        }
+    case 4:
+        if ( obj->unk_A38.unk_C & 0x1 ) {
+            anim = D_8017D254[D_8017D2C4][unit->unk_18D - 1];
+            if ( anim >= 0 ) {
+                func_8006DCA0( ctx, 0xB, anim, 4 );
+                unit->unk_18D++;
+            } else {
+                unit->unk_18D = 5;
+            }
+        }
+        break;
+    case 5:
+        if ( D_800D3034 <= 0 ) {
+            D_800D3034 = 0;
+            func_8002DC34( 0, 0, 0, 0xFF, 0xFF, 0xFF, 1, 4 );
+            unit->unk_18D++;
+            func_800637F4();
+        }
+        break;
+    case 6:
+        if ( !func_8002DCCC() ) {
+            func_800889E8( ctx, 0, 6 );
+            func_80079FE4( ctx, 1 );
+            done = 1;
+        }
+        break;
+    }
+    k = obj->unk_A38.unk_18;
+    if ( k < 3 ) {
+        if ( k >= 0 && D_8017D274[k][0] >= 0 ) {
+            for ( i = 1; i < 4; i++ ) {
+                if ( D_8017D274[k][i] < 0 ) {
+                    break;
+                }
+                if ( obj->unk_A38.unk_14 == D_8017D274[k][i] ) {
+                    func_800641E0( D_8017D274[k][0] );
+                    break;
+                }
+            }
+        }
+    }
+    return done;
+}
+#endif
 
 /*
 ================
 func_8017C4AC
 
-Command callback: moves the camera eye over 30 frames, and puts the camera target 0x9C above
-the unit
+Moves the camera eye over 30 frames, and puts the camera target 0x9C above the model
 ================
 */
-void func_8017C4AC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+void func_8017C4AC( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
 {
     ctx->unk_7048.unk_2C.vx = 0;
     ctx->unk_7048.unk_2C.vy = 0x4B000;
@@ -28,9 +141,9 @@ void func_8017C4AC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
     ctx->unk_7048.unk_4 = 30;
     ctx->unk_7048.unk_8 = 0;
     ctx->unk_7108 = 4;
-    ctx->unk_7084.unk_2C.vx = unit->unk_C << 8;
-    ctx->unk_7084.unk_2C.vy = ( unit->unk_10 - 0x9C ) << 8;
-    ctx->unk_7084.unk_2C.vz = unit->unk_14 << 8;
+    ctx->unk_7084.unk_2C.vx = obj->unk_0.unk_C.vx << 8;
+    ctx->unk_7084.unk_2C.vy = ( obj->unk_0.unk_C.vy - 0x9C ) << 8;
+    ctx->unk_7084.unk_2C.vz = obj->unk_0.unk_C.vz << 8;
     ctx->unk_710A = 0;
 }
 
@@ -41,7 +154,7 @@ func_8017C534
 Moves the camera eye and target over 32 frames
 ================
 */
-void func_8017C534( UnkCtx_80071C48 *ctx )
+void func_8017C534( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
 {
     ctx->unk_7048.unk_1C.vx = 0x34000;
     ctx->unk_7048.unk_1C.vy = -0xE400;
@@ -66,7 +179,7 @@ func_8017C598
 Sets up the camera moves
 ================
 */
-void func_8017C598( UnkCtx_80071C48 *ctx )
+void func_8017C598( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
 {
     ctx->unk_7048.unk_1C.vx = 0x32400;
     ctx->unk_7048.unk_1C.vy = -0xE200;

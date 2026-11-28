@@ -94,7 +94,33 @@ INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017C7F8);
 
 INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017C8C8);
 
-INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017C99C);
+/*
+================
+func_8017C99C
+
+Spawns effect 0x57A from pos[0] to pos[1]; cdef00's func_8017C980 is the same function
+================
+*/
+s32 func_8017C99C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, VECTOR *pos, s32 arg3, s32 arg4,
+                   s32 arg5, s32 arg6, s32 flags )
+{
+    D_80180CE8.unk_18 = 0x57A;
+    D_80180CE8.unk_6 = 0;
+    D_80180CE8.unk_7 = arg3;
+    D_80180CE8.unk_5 = 1;
+    D_80180CE8.unk_1C = pos;
+    D_80180CE8.unk_20 = pos + 1;
+    D_80180CE8.unk_C = 0;
+    D_80180CE8.unk_B = 0;
+    D_80180CE8.unk_14 = 0;
+    D_80180CE8.unk_16 = 0;
+    D_80180CE8.unk_0 = flags | 0x1000001;
+    D_80180CE8.unk_4 = arg4;
+    D_80180CE8.unk_9 = arg5;
+    D_80180CE8.unk_8 = arg5;
+    D_80180CE8.unk_10 = arg6;
+    return func_8017C08C( ctx, unit, unit );
+}
 
 INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017CA5C);
 #ifdef NON_MATCHING

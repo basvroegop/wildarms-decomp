@@ -86,6 +86,11 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
     en onze bron wordt aan onze kant gemeld.
 - **`char` signedness [open]:** `-funsigned-char` staat uit tot een functie met een gewone `char` het laat zien
   (`lb` of `lbu`). Gebruik tot die tijd expliciet `s8`/`u8`.
+- **`-G0` voor de battle-overlays [geverifieerd 2026-11-28]:** cdef/cdgd worden met `-G0` gecompileerd (cc1 en
+  maspsx; `GSIZE` per module in de Makefile). Bewijs: geen enkele van de 655 functies spreekt iets via `$gp` aan,
+  geen overlay heeft eigen `.sdata`/`.sbss`, en kleine eigen data (een CVECTOR-initialisatie van 4 bytes, losse
+  `.data`-woorden) staat in retail in `.rodata`/`.data` met `lui`/`addiu`. Met `-G0` blijven alle 165 gates OK.
+  De CDSTG-programma's tonen hetzelfde (geen `$gp`-toegang, gp0 0), maar bouwen tot nu toe met `-G8` exact.
 - **`$gp`-model [geverifieerd 2026-11-25]:** maspsx kiest `$gp` zelf, net als aspsx: alleen voor de `.sdata`,
   `.sbss` en kleine commons van het eigen bestand. GNU as draait daarom met **`-G0`**, en maspsx met
   `--use-comm-section` (de standaard van ccpsx). Gevolgen voor de bron:
@@ -395,6 +400,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Eigen declaratie van muisfuncties (`SetMouse`, `MouseRead`, `InitMouse`, `SenseMouse`, `RangeMouse`) | 10770: `func_800213D8`, 966F8: `func_800A7FF0`, 13CAC: `func_80025504`, `func_800255C0` | `MOUSE.OBJ` komt uit de 3.0-set en heeft geen SDK-header; zelf declareren vraagt een R6-uitzondering |
 | Eigenaar van het leadblok 0x80011420–0x80011498 | 13CAC: `func_8002FAA8` schrijft er tijdens het draaien in (dus minstens deels data, geen rodata) | welke unit het bezit, en of het data is |
 | Gemeenschappelijke staart van 10770 | main 10770, boot 8F70, opening 3B9C eindigen met dezelfde vier functies en hetzelfde laatste `.data`-woord, maar de `.data`-tabel ervoor verschilt per programma | één bestand met `#if` per programma, of een apart gemeenschappelijk bestand |
+| `func_80079FA8` krijgt een pointer waar main een `VECTOR` by value declareert | cdgd00: `func_8017C01C` (retail geeft `&pos` mee) | een declaratie aan de overlaykant (R1/R6-botsing) of een aanroep zonder prototype (R25) |
 | Namen uit alleen de linkvolgorde | libsnd `_SsSetNrpnVabAttr15/17/18/19` | namen houden of terug naar placeholders |
 
 ### Verzoeken voor subsysteemheaders (verwerkt door een header-lane)
@@ -410,6 +416,10 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
     daar moet een member komen.
   - `unk80011420_t` (het leadblok als interfacetabel van de mapprogramma's) staat voorlopig in
     `include/cdstg/cdstg.h`. Zodra het leadblok een eigenaar heeft (uitgestelde lijst), neemt main het type over.
+- **Open uit battle-overlays deel 5 (2026-11-28):**
+  - `UnkRay_80086620` van `main/74684.h` naar `btl_local.h` (cdef07 neemt nu `main/74684.h` op);
+  - gedeelde helpers in `btl_local.h` voor `&ctx->unk_64[ctx->unk_54[0]]` en `&group->unk_1C[group->unk_C[j]]`
+    (in elke overlay; zonder byte-effect getest).
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;

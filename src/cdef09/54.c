@@ -484,20 +484,12 @@ void func_8017F7CC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017FAEC);
 
-INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_801803AC);
-#ifdef NON_MATCHING
 /*
 ================
 func_801803AC
 
 Lays out a part's 128 lines as a ring: each line from radius D_80180BB0[0] (grey 0x60) out to
 radius D_80180BB0[1] (black), at angle i * 0x20, in the plane z = 0
-NON_MATCHING: referent. This body is exact once D_80180BB0 is declared larger than 8 bytes
-(tested with s32[3]): retail materialises &D_80180BB0 in $s4, the loop-hoisted address GCC
-gives only objects outside -G8 small data. As s32[2] it addresses each word as lui/lw. The
-radii are the last two words of .data (0x80180BB0, 0x80180BB4; the stale tail starts at 0xBB8),
-so they are members of an object that starts earlier, after the VECTOR D_80180B80 (0xB90-0xBAF
-is unreferenced). Its start and type are open
 ================
 */
 void func_801803AC( UnkPartData_80078DB0 *line )
@@ -525,9 +517,72 @@ void func_801803AC( UnkPartData_80078DB0 *line )
         line++;
     }
 }
-#endif
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_801804EC);
+#ifdef NON_MATCHING
+/*
+================
+func_801804EC
+
+Effect handler. Step 1: sets up the ring of 128 lines (part 0x80, kind 9) at radius 0, fades
+the colour by -0x50, darkens the scene and turns the view from the camera target to D_80180B80
+over 0x80 frames. Step 2 widens the outer radius by 16 a frame and step 3 the inner one by 8,
+each to 200; then the part is dropped. Step 4 restores the colours and view, frees the parts
+and takes one from D_800D3034
+NON_MATCHING: steps 2 and 3, about 55 words. Retail loads the radius into $a1, keeps its address
+in $a3 and the step in $a2 (all argument registers, as if func_801803AC took more arguments than
+the line), and loads D_800D2C44->unk_54 before the test. Tried: the line hoisted or not, both
+branch orders, a radius local
+================
+*/
+s32 func_801804EC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkPartData_80078DB0 *line;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        line = func_80078DB0( 0, 0x80, 9, 1 )->unk_54;
+        D_80180BB0[0] = 0;
+        D_80180BB0[1] = 0;
+        func_801803AC( line );
+        func_80088728( ctx, -0x50, -0x50, -0x50, 0, 1 );
+        setVector( &D_80180B80, 0, -0x1400, 0x3C00 );
+        func_80088870( ctx, 0x4000, 0x4000, 0x4000, 0, 0, 2 );
+        func_80088870( ctx, 0x40, 0x40, 0x40, 0, 0, 4 );
+        func_80079FF8( ctx, 0x80, ctx->unk_7084.unk_2C, D_80180B80 );
+        break;
+    case 2:
+        line = D_800D2C44->unk_54;
+        if ( D_80180BB0[1] >= 200 ) {
+            rec->unk_0++;
+        } else {
+            D_80180BB0[1] += 16;
+            func_801803AC( line );
+        }
+        break;
+    case 3:
+        line = D_800D2C44->unk_54;
+        if ( D_80180BB0[0] >= 200 ) {
+            D_800D2C44->unk_0 = 0;
+            rec->unk_0++;
+        } else {
+            D_80180BB0[0] += 8;
+            func_801803AC( line );
+        }
+        break;
+    case 4:
+        func_800887AC( ctx, 8 );
+        func_800889E8( ctx, 0x20, 6 );
+        func_80079FE4( ctx, 0x20 );
+        func_80078D84();
+        rec->unk_0 = 0;
+        D_800D3034--;
+        break;
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8018074C);
 

@@ -4,8 +4,6 @@
 #include "common.h"
 #include "cdef08/30AC.h"
 
-INCLUDE_ASM("asm/cdef08/nonmatchings/30AC", func_8017F0AC);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017F0AC
@@ -15,11 +13,6 @@ record target's func_80071AAC object (identity colour matrix, grey 0x40) on its 
 (64 frames left), then counts it down and drops the colour when it runs out; the record ends
 when no entry is left, takes one from D_800D3034 and is freed (func_800A189C). cdef11's
 func_8017D188 is this function
-NON_MATCHING: build flags. Exact when the unit is compiled with -G0 (cc1 and maspsx; tested):
-GCC 2.7.2 at -G8 puts the 4-byte initialiser of colour in .sdata, which the overlay link
-discards, where retail has it in .rodata (D_8017C0C0, after the matrix D_8017C0A0). All
-cdef/cdgd units built at -G0 keep their 34 gates OK, so the overlays were probably built at -G0
-(they have no $gp area of their own)
 ================
 */
 void func_8017F0AC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
@@ -57,7 +50,6 @@ void func_8017F0AC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         }
     }
 }
-#endif
 
 INCLUDE_ASM("asm/cdef08/nonmatchings/30AC", func_8017F2B8);
 #ifdef NON_MATCHING
@@ -71,10 +63,9 @@ frames after 0xE0, colours the scene (0x2000 grey, then D_8017F9D4, grey 0x20) a
 camera at the first entry. Step 2: steps each move (func_8006C37C) while its frames last; when
 none is left the record ends, takes one from D_800D3034, is freed (func_800A189C), and the
 colours and camera return over 32 frames
-NON_MATCHING: build flags, as func_8017F0AC: retail keeps &D_8017F9D4 (a 4-byte CVECTOR, the last
-word of .data) in $s0, the hoisted address GCC gives only objects outside -G8 small data, so the
-unit was built at -G0. Also open: retail's frame is 8 bytes smaller and its loop pointer is
-&entry->unk_4 (this build: &entry->unk_4.unk_1C.vz)
+NON_MATCHING: register/frame. The overlays build at -G0 now, which gives retail's hoisted
+&D_8017F9D4; still open: retail's frame is 8 bytes smaller and its loop pointer is
+&entry->unk_4 (this build: &entry->unk_4.unk_1C.vz); 56 of 200 words differ
 ================
 */
 void func_8017F2B8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
@@ -149,7 +140,3 @@ void func_8017F2B8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 #endif
 
 INCLUDE_ASM("asm/cdef08/nonmatchings/30AC", func_8017F5D8);
-
-INCLUDE_RODATA("asm/cdef08/nonmatchings/30AC", D_8017C0A0);
-
-INCLUDE_RODATA("asm/cdef08/nonmatchings/30AC", D_8017C0C0);

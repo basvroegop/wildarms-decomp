@@ -7,6 +7,10 @@
 
 #include "common.h"
 #include "main/main.h"
+#include "main/74684.h"         // UnkRay_80086620
+
+// .data (still assembly: asm/cdef07/data/3CAC.data.s)
+extern UnkRay_80086620      D_8017FCD4[64]; // the rays of func_8017CD74
 
 s32  func_8017C000( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target, s32 n );
 s32  func_8017C120( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target, s32 kind,
@@ -25,6 +29,8 @@ s32  func_8017CC98( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
 void func_8017CD34( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 void func_8017CD54( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 void func_8017D3E8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+s32  func_8017CFD4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+s32  func_8017CD74( UnkPartData_80078DB0 *line, s32 n, UnkObj_8008E14C *obj );
 void func_8017DB0C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
 
 #endif /* CDEF07_0_H */

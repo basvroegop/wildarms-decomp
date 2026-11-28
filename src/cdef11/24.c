@@ -226,8 +226,6 @@ void func_8017CE9C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdef11/nonmatchings/24", func_8017D188);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017D188
@@ -237,11 +235,6 @@ record target's func_80071AAC object (identity colour matrix, grey 0x40) on its 
 (64 frames left), then counts it down and drops the colour when it runs out; the record ends
 when no entry is left, takes one from D_800D3034 and is freed (func_800A189C). cdef08's
 func_8017F0AC is this function
-NON_MATCHING: build flags. Exact when the unit is compiled with -G0 (cc1 and maspsx; tested):
-GCC 2.7.2 at -G8 puts the 4-byte initialiser of colour in .sdata, which the overlay link
-discards, where retail has it in .rodata (D_8017C020, after the matrix D_8017C000). All
-cdef/cdgd units built at -G0 keep their 34 gates OK, so the overlays were probably built at -G0
-(they have no $gp area of their own)
 ================
 */
 void func_8017D188( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
@@ -279,7 +272,6 @@ void func_8017D188( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         }
     }
 }
-#endif
 
 INCLUDE_ASM("asm/cdef11/nonmatchings/24", func_8017D394);
 #ifdef NON_MATCHING
@@ -362,7 +354,3 @@ void func_8017D394( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 
 void func_8017D700(void) {
 }
-
-INCLUDE_RODATA("asm/cdef11/nonmatchings/24", D_8017C000);
-
-INCLUDE_RODATA("asm/cdef11/nonmatchings/24", D_8017C020);

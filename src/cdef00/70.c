@@ -170,40 +170,35 @@ void func_8017C8AC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 flags, s32
 }
 #endif
 
-INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017C980);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017C980
 
 Spawns effect 0x386 from pos[0] to pos[1]; returns the spawner's result (cdef01's
-func_80180490 tests it, and retail leaves $v0 alone after the call)
-NON_MATCHING: scheduling wall. Retail stores unk_18 before unk_1C; every order of the unk_0,
-unk_18, unk_1C and unk_20 stores (1C before 20), pos++ and a chained assignment put unk_1C first.
-cdef01's func_8017C99C is the same function (effect 0x57A)
+func_80180490 tests it, and retail leaves $v0 alone after the call). cdef01's func_8017C99C is
+the same function (effect 0x57A)
 ================
 */
 s32 func_8017C980( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, VECTOR *pos, s32 arg3, s32 arg4,
                    s32 arg5, s32 arg6, s32 flags )
 {
     D_80180548.unk_18 = 0x386;
-    D_80180548.unk_20 = pos + 1;
-    D_80180548.unk_1C = pos;
-    D_80180548.unk_0 = flags | 0x1000001;
-    D_80180548.unk_4 = arg4;
     D_80180548.unk_6 = 0;
     D_80180548.unk_7 = arg3;
     D_80180548.unk_5 = 1;
-    D_80180548.unk_9 = arg5;
-    D_80180548.unk_8 = arg5;
+    D_80180548.unk_1C = pos;
+    D_80180548.unk_20 = pos + 1;
     D_80180548.unk_C = 0;
-    D_80180548.unk_10 = arg6;
     D_80180548.unk_B = 0;
     D_80180548.unk_14 = 0;
     D_80180548.unk_16 = 0;
+    D_80180548.unk_0 = flags | 0x1000001;
+    D_80180548.unk_4 = arg4;
+    D_80180548.unk_9 = arg5;
+    D_80180548.unk_8 = arg5;
+    D_80180548.unk_10 = arg6;
     return func_8017C070( ctx, unit, unit );
 }
-#endif
 
 /*
 ================
