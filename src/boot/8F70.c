@@ -132,9 +132,6 @@ void func_80019BC0( void )
     func_8001AC64();
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: same instructions, register wall, open: retail loads the address of
-// D_80037728[0].disp before it multiplies buf (base in $a3, offset in $v0); this multiplies first.
 /*
 ================
 func_80019CA0
@@ -144,15 +141,9 @@ Copies display buffer buf
 */
 void func_80019CA0( DISPENV *disp, DRAWENV *draw, s32 buf )
 {
-    DISPENV *src;
-
-    src = &D_80037728[buf].disp;
-    *disp = *src;
-    *draw = D_80037728[buf].draw;
+    memcpy( disp, &D_80037728[buf].disp, sizeof( DISPENV ) );
+    memcpy( draw, &D_80037728[buf].draw, sizeof( DRAWENV ) );
 }
-#else
-INCLUDE_ASM("asm/boot/nonmatchings/8F70", func_80019CA0);
-#endif
 
 /*
 ================

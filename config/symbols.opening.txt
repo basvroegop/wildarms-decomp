@@ -1,9 +1,13 @@
 // Symbols of OPENING.EXE (module opening, config/opening.yaml).
 
 // ===== Game rodata =====
-// A table of unit 3B9C that one function reaches but that sits before other 3B9C rodata: migrated into
-// its function it would move behind it (cc1 outputs function bodies after the file-scope data).
-D_80140204 = 0x80140204; // force_not_migration:True
+// The font of unit 3B9C (its CLUT, then the image): one function reaches it, but it is data, not that
+// function's literals, so it stays an INCLUDE_RODATA of its own.
+D_80140004 = 0x80140004; // size:0x1E60 force_not_migration:True
+
+// ===== Game code =====
+// The opening program's main: GCC calls __main at the start of main only.
+main = 0x80143C8C; // type:func
 
 // ===== PsyQ runtime libraries (text 0x80149B74-0x8015F454) =====
 // Identified with the public signature set github.com/lab313ru/psx_psyq_signatures and by comparison with
@@ -350,6 +354,9 @@ StSetMask = 0x801516C0; // type:func size:0x20
 StCdInterrupt = 0x801516E0; // type:func size:0x970
 mem2mem = 0x80152050; // type:func size:0x34
 dma_execute = 0x80152084; // type:func size:0x1BC
+// a .bss common of the stream library (C_002 and C_011 write it; libcd.h does not declare it): the name
+// is the one the PsyQ movie sample declares for this flag (psyq/addons/cd/MOVIE/TUTO0.C, strCallback)
+StCdIntrFlag = 0x801D0BC0; // size:0x4
 
 // LIBETC.LIB PAD.OBJ (PsyQ 3.7 and 4.0 signature; main links MOUSE.OBJ, which carries its own PadInit/PadRead/PadStop, instead)
 PadInit = 0x80152240; // type:func size:0x50

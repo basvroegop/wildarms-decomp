@@ -1,3 +1,4 @@
+gcc -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -o build/tools/progress tools/src/progress.c tools/src/csrc.c tools/src/elf.c tools/src/mips.c tools/src/module.c tools/src/rules.c tools/src/util.c
 module main (extracted/WILDARMS.EXE)
   matched under the rules   1357 / 1641  functions ( 82.7%)     305172 / 584320   bytes ( 52.2%)
   bytes matched             1362 / 1641  functions ( 83.0%)     307912 / 584320   bytes ( 52.7%)
@@ -644,11 +645,11 @@ module main (extracted/WILDARMS.EXE)
    _spu_getInTransfer           0x800C7200  0x18 bytes
    SpuSetCommonAttr             0x800C7218  0xB4E0C bytes
 module boot (extracted/SCUS_946.08)
-  matched under the rules     58 / 72    functions ( 80.6%)      10236 / 17316    bytes ( 59.1%)
-  bytes matched               60 / 72    functions ( 83.3%)      11348 / 17316    bytes ( 65.5%)
+  matched under the rules     59 / 72    functions ( 81.9%)      10432 / 17316    bytes ( 60.2%)
+  bytes matched               61 / 72    functions ( 84.7%)      11544 / 17316    bytes ( 66.7%)
  unit src/boot/8F70.c
-  matched under the rules     11 / 17    functions ( 64.7%)        864 / 4424     bytes ( 19.5%)
-  bytes matched               11 / 17    functions ( 64.7%)        864 / 4424     bytes ( 19.5%)
+  matched under the rules     12 / 17    functions ( 70.6%)       1060 / 4424     bytes ( 24.0%)
+  bytes matched               12 / 17    functions ( 70.6%)       1060 / 4424     bytes ( 24.0%)
  unit src/main/51BE4.c
   matched under the rules     28 / 32    functions ( 87.5%)       5252 / 6956     bytes ( 75.5%)
   bytes matched               29 / 32    functions ( 90.6%)       5656 / 6956     bytes ( 81.3%)
@@ -1099,11 +1100,11 @@ module boot (extracted/SCUS_946.08)
    _spu_getInTransfer           0x80032268  0x18 bytes
    SpuSetCommonAttr             0x80032280  0x394 bytes
 module opening (extracted/OPENING.EXE)
-  matched under the rules     68 / 111   functions ( 61.3%)      11832 / 26584    bytes ( 44.5%)
-  bytes matched               70 / 111   functions ( 63.1%)      12944 / 26584    bytes ( 48.7%)
+  matched under the rules     95 / 111   functions ( 85.6%)      15880 / 26584    bytes ( 59.7%)
+  bytes matched               98 / 111   functions ( 88.3%)      17144 / 26584    bytes ( 64.5%)
  unit src/opening/3B9C.c
-  matched under the rules      6 / 39    functions ( 15.4%)         48 / 10752    bytes (  0.4%)
-  bytes matched                6 / 39    functions ( 15.4%)         48 / 10752    bytes (  0.4%)
+  matched under the rules     33 / 39    functions ( 84.6%)       4096 / 10752    bytes ( 38.1%)
+  bytes matched               34 / 39    functions ( 87.2%)       4248 / 10752    bytes ( 39.5%)
  unit src/main/51BE4.c
   matched under the rules     28 / 32    functions ( 87.5%)       5252 / 6956     bytes ( 75.5%)
   bytes matched               29 / 32    functions ( 90.6%)       5656 / 6956     bytes ( 81.3%)
@@ -1119,7 +1120,8 @@ module opening (extracted/OPENING.EXE)
  unit src/main/53710.c
   matched under the rules      3 / 5     functions ( 60.0%)        712 / 1576     bytes ( 45.2%)
   bytes matched                3 / 5     functions ( 60.0%)        712 / 1576     bytes ( 45.2%)
- MATCH-PENDING (bytes match, a [match] rule fails): 2
+ MATCH-PENDING (bytes match, a [match] rule fails): 3
+   func_801458D4                src/opening/3B9C.c:1207: R17 volatile local 'cnt'
    func_80063B00                src/main/51BE4.c:745: R17 self-assignment
    func_80065010                src/main/53D38.c:267: R17 local 'rect' is never used
  C functions whose bytes do not match: 0

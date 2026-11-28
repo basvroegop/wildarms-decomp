@@ -27,11 +27,11 @@ typedef struct {
     char    *unk_4;                 // the name
 } unkBootFile_t;
 
-// The two display buffers at D_80037728 (placeholder name, R7)
+// The two display buffers (placeholder name, R7; opening's func_80143408 builds the same pair)
 typedef struct {
     DRAWENV draw;
     DISPENV disp;
-} unk80037728_t;
+} unkDisplayBuffer_t;
 
 // .rodata (still assembly)
 extern char             *D_80011430[];      // the directories ("\\EXE\\", "\\SYS\\", ...)
@@ -72,7 +72,7 @@ extern u32              D_8003498C;         // the pad buttons pressed this fram
 extern u32              D_800349B0;         // the pad
 
 // .bss (still assembly)
-extern unk80037728_t    D_80037728[2];      // the display buffers
+extern unkDisplayBuffer_t D_80037728[2];    // the display buffers
 extern u_long           D_8003AB90[2][512]; // the ordering tables
 extern char             D_80046F60[];       // the path of the next program
 

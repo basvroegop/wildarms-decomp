@@ -49,8 +49,8 @@ segments:
       # ../main, so src/main/<unit>.c, built for this module), four of them also in SCUS_946.08: the
       # same instructions, relocated addresses aside, and the same data. Their objects keep main's
       # placeholder names in this module too (config/symbols.opening.txt).
-      - [0x800, rodata] # unattributed lead block: a self-pointer word, then zeros (main's also starts with one)
-      - [0xA04, .rodata, 3B9C]
+      - [0x800, rodata] # unattributed lead block: a self-pointer word (main's also starts with one)
+      - [0x804, .rodata, 3B9C] # from the font (func_801435DC)
       - { start: 0x2A44, type: .rodata, name: 51BE4, dir: ../main } # jtbl of func_80063590
       - { start: 0x2A6C, type: .rodata, name: 123A8, dir: ../main } # "sim:\\AF_E.CD" (func_80023030)
       - { start: 0x2A7C, type: .rodata, name: 53710, dir: ../main } # "0123456789ABCDEF", "", jtbl_80011A0C
@@ -307,7 +307,7 @@ segments:
       - [0x256A0, data, psyq/libspu] # LIBSPU.LIB
       - [0x25E74, data, psyq/libpress] # LIBPRESS.LIB: LIBPRESS.OBJ, then VLC.OBJ's decoding tables
       # Game .sdata per unit ($gp base at its start); no library .sdata.
-      - [0x36FB8, sdata, 3B9C]
+      - [0x36FB8, .sdata, 3B9C]
       - { start: 0x3700C, type: .sdata, name: 51BE4, dir: ../main }
       - { start: 0x3701C, type: .sdata, name: 123A8, dir: ../main }
       - { start: 0x37048, type: .sdata, name: 53D38, dir: ../main }
