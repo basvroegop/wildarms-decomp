@@ -1204,7 +1204,8 @@ sample's strSync)
 */
 void func_801458D4( decEnv_t *dec, s32 mode )
 {
-    volatile u_long cnt;            // volatile: the sample's, a delay loop that must count
+    // volatile: the sample's delay loop, word for word (psyq/addons/cd/MOVIE/TUTO0.C:439)
+    volatile u_long cnt;
 
     cnt = WAIT_TIME;
     while ( dec->isdone == 0 ) {

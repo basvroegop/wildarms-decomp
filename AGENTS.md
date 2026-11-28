@@ -395,7 +395,6 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Eigen declaratie van muisfuncties (`SetMouse`, `MouseRead`, `InitMouse`, `SenseMouse`, `RangeMouse`) | 10770: `func_800213D8`, 966F8: `func_800A7FF0`, 13CAC: `func_80025504`, `func_800255C0` | `MOUSE.OBJ` komt uit de 3.0-set en heeft geen SDK-header; zelf declareren vraagt een R6-uitzondering |
 | Eigenaar van het leadblok 0x80011420–0x80011498 | 13CAC: `func_8002FAA8` schrijft er tijdens het draaien in (dus minstens deels data, geen rodata) | welke unit het bezit, en of het data is |
 | Gemeenschappelijke staart van 10770 | main 10770, boot 8F70, opening 3B9C eindigen met dezelfde vier functies en hetzelfde laatste `.data`-woord, maar de `.data`-tabel ervoor verschilt per programma | één bestand met `#if` per programma, of een apart gemeenschappelijk bestand |
-| `volatile` op een local uit overgebleven bron (2026-11-28) | opening 3B9C: `func_801458D4` (`volatile u_long cnt`, de vertraging in `strSync`; letterlijk zo in Sony's sample `psyq/addons/cd/MOVIE/TUTO0.C:439` uit de SDK-zip). Nu `MATCH-PENDING` (R17). | R17 toestaan voor `volatile` met overgebleven bron als bewijs (checker en profiel aanpassen), of strikt houden |
 | Namen uit alleen de linkvolgorde | libsnd `_SsSetNrpnVabAttr15/17/18/19` | namen houden of terug naar placeholders |
 
 ### Verzoeken voor subsysteemheaders (verwerkt door een header-lane)
@@ -422,7 +421,14 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 ### Rule-wijzigingen ten opzichte van de catalogus
 
 - **Aangescherpt:** geen.
-- **Versoepeld:** geen. R2 blijft streng, ook al schreef veel C uit de jaren negentig `extern`s in de `.c`. Er
+- **Versoepeld (besluit van de gebruiker, 2026-11-28): R17, `volatile` uit overgebleven bron.** Een `volatile`
+  buiten hardwareregisters en interruptdata mag alleen als overgebleven bron (een SDK-sample, een andere
+  originele bron) precies die declaratie heeft. De notitie noemt die bron met pad en regel:
+  `// volatile: ... (psyq/addons/cd/MOVIE/TUTO0.C:439)`. De checker laat een `volatile` local alleen door met
+  een `volatile:`-notitie die een `<bestand>.c:<regel>` of `<bestand>.h:<regel>` noemt. Eerste geval: opening
+  `func_801458D4` (`strSync` uit de moviesample). Niet bedoeld voor `volatile` die alleen uit de bytes is
+  afgeleid (`D_800D300C`, `D_800D3024`): die volgen hun eigen besluit.
+- **Verder versoepeld:** geen. R2 blijft streng, ook al schreef veel C uit de jaren negentig `extern`s in de `.c`. Er
   is geen overgebleven bron die laat zien dat Media.Vision dat deed, en door de gp-relatieve adressering kost
   een verkeerde `extern` hier echt bytes.
 - **Projectspecifiek (verduidelijking, geen nieuwe rule):**
@@ -439,7 +445,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 | R2 | elke global één `extern` in een header, één definitie in de eigenaar-unit | het type en de grootte van de `extern` bepalen gp- versus `lui/addiu`-adressering. Een fout type laat een andere functie mismatchen. Een adres binnen een struct is een member, geen aparte global |
 | R4 | getypte members, geen `*(s16 *)((u8 *)p + 0x1C)` | geldt ook voor de scratchpad (`0x1F800000`): een getypte struct via één macro. Byte-aritmetiek alleen in echte parsers (bestandsformaten voor `.IXA`/`.BIN`) |
 | R13 | vtables uit bewijs | n.v.t. (C) |
-| R17 | geen nepcode (dummy-locals, `volatile`-truc, lege blokken, padding, `do {} while (0)` in een body) | `volatile` mag alleen op hardwareregisters (`0x1F801xxx`) en op data die met interrupts gedeeld wordt, met een `// volatile: <bewijs>`-notitie |
+| R17 | geen nepcode (dummy-locals, `volatile`-truc, lege blokken, padding, `do {} while (0)` in een body) | `volatile` mag alleen op hardwareregisters (`0x1F801xxx`), op data die met interrupts gedeeld wordt, met een `// volatile: <bewijs>`-notitie, en waar overgebleven bron hem heeft (notitie met `<bestand>.c:<regel>`, §2 "Rule-wijzigingen") |
 | R18 | assembly is geen bron | `INCLUDE_ASM` is niet matched. GTE-macro's zijn toegestaan (zie hierboven) |
 
 **[checked]/[evidence], met per-functiecheck en byte gate:**

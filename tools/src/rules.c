@@ -302,6 +302,33 @@ static int note_near(const srcfile_t *f, int line, const char *needle)
     return 0;
 }
 
+/* A "volatile:" note that cites surviving source, "<file>.c:<line>" or "<file>.h:<line>" (any case):
+   the only evidence that admits a volatile local (AGENTS.md, R17 and surviving source) */
+static int note_cites_source(const srcfile_t *f, int line)
+{
+    for (int i = 0; i < f->ncom; i++) {
+        const comment_t *c = &f->com[i];
+        int here = c->line <= line && c->endline >= line;
+        int above = c->endline == line - 1;
+        if (above) {
+            const char *p = f->text + c->off;
+            while (p > f->text && (p[-1] == ' ' || p[-1] == '\t'))
+                p--;
+            above = p == f->text || p[-1] == '\n';
+        }
+        const char *v = (here || above) ? strstr(c->text, "volatile:") : NULL;
+        if (!v)
+            continue;
+        for (const char *q = v; *q; q++) {
+            if (q[0] != '.' || !strchr("cChH", q[1]) || q[2] != ':' || !isdigit((unsigned char)q[3]))
+                continue;
+            if (q > v && (isalnum((unsigned char)q[-1]) || q[-1] == '_'))
+                return 1;
+        }
+    }
+    return 0;
+}
+
 /* ------------------------------------------------------------------ */
 /* R1 and R2 indexes                                                   */
 
@@ -851,8 +878,10 @@ static void check_function(srcfile_t *f, int fi_index, int sdk)
             loc[nloc].r36 = is_r36(f, T[d->name].line);
             nloc++;
             char *nm = tstr(&T[d->name]);
-            if (d->vol_obj && !sdk)
-                add(f, T[d->name].line, "R17", 1, fn, NULL, "volatile local '%s'", nm);
+            if (d->vol_obj && !sdk && !note_cites_source(f, T[d->name].line))
+                add(f, T[d->name].line, "R17", 1, fn, NULL,
+                    "volatile local '%s' (allowed only with a '// volatile: <file>.c:<line>' note "
+                    "citing surviving source)", nm);
             else if (d->vol_any && !sdk && !note_near(f, T[d->name].line, "volatile:"))
                 add(f, T[d->name].line, "R17", 1, fn, NULL,
                     "volatile in local '%s' without a '// volatile: <evidence>' note", nm);
