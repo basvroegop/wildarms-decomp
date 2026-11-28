@@ -11,6 +11,7 @@ s32 D_800D2A2C;
 
 // .sbss commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2)
 u8 D_800D2CAA;
+u32 D_800D2CD0;
 s32 D_800D2CD8;
 s32 D_800D2CF4;
 s32 D_800D2CF8;
@@ -23,6 +24,9 @@ s32 D_800D2D7C;
 UnkObj_800A17F0 *D_800D2C60;
 UnkEffect_800877E8 *D_800D2CDC;
 UnkCtx_80071C48 *D_800D2DB8;
+s32 D_800D2E50;
+DR_MODE *D_800D2E98;
+s32 D_800D2E74;
 s32 D_800D2E7C;
 s16 D_800D2E68;
 s16 D_800D2EAA;
@@ -153,9 +157,8 @@ CVECTOR D_800D2748 = { 0xFF, 0xFF, 0xFF, 0x00 };
 CVECTOR D_800D274C = { 0xFF, 0xFF, 0xFF, 0x34 };
 CVECTOR D_800D2750 = { 0xFF, 0xFF, 0xFF, 0x30 };
 SVECTOR D_800D2754 = { 0 };
-// copied into the context by func_80067F00 (still asm; a named object or the initializer of a
-// local array, open)
-char D_800D275C[] = "@@@";
+// the colour func_80067F00 copies whole into ctx->unk_6FA0
+CVECTOR D_800D275C = { 0x40, 0x40, 0x40, 0x00 };
 // the file tables of the six kinds of func_8006760C, at fixed addresses
 u_long **D_800D2760 = (u_long **)0x80183000;
 u_long **D_800D2764 = (u_long **)0x801A3000;
@@ -379,6 +382,49 @@ void func_800678BC( UnkCtx_80071C48 *ctx )
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_800678EC);
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067B5C);
+#ifdef NON_MATCHING
+/*
+================
+func_80067B5C
+
+Sets up the field model of the battle: file 0 of kind 1 in ctx->unk_6DB4, its textures at
+0x1C0, 0x100 with CLUT row 0x1ED, the view unk_6D68, the grey colour 0x80 (red for field 10)
+and the colour of D_800C8BCC[D_800D2EC4]
+
+NON_MATCHING: every instruction is exact, but retail's frame is 8 bytes larger (one phantom slot,
+a pseudo left dead; AGENTS.md "Fantoomframe"). Tried: tex for every store, the colour stores
+one by one, &D_800C8BCC[...]-> reads, an inline helper for the three file pointers
+================
+*/
+s32 func_80067B5C( UnkCtx_80071C48 *ctx )
+{
+    UnkTex_8006C95C *tex;
+    u_long          *file;
+
+    file = func_8006760C( 1, 0 );
+    tex = &ctx->unk_6DB4;
+    ctx->unk_6DB4.unk_0 = (u8 *)file;
+    ctx->unk_6DB4.unk_8 = (u8 *)file + file[1];
+    ctx->unk_6DB4.unk_4 = tex->unk_0 + ( (u_long *)tex->unk_0 )[2];
+    func_8006CBB8( tex, 0x1C0, 0x100, 0, 0x1ED, 0 );
+    ctx->unk_6D64 = 1;
+    func_8006CE70( &ctx->unk_6D68 );
+    ctx->unk_6DE0.r = ctx->unk_6DE0.g = ctx->unk_6DE0.b = 0x80;
+    ctx->unk_6DE4 = ctx->unk_6DE0;
+    ctx->unk_6DE8.r = D_800C8BCC[D_800D2EC4].unk_0;
+    ctx->unk_6DE8.g = D_800C8BCC[D_800D2EC4].unk_1;
+    ctx->unk_6DE8.b = D_800C8BCC[D_800D2EC4].unk_2;
+    func_80070088( ctx, 0 );
+    if ( D_800D2EC4 == 10 ) {
+        ctx->unk_6DE0.r = 0x80;
+        ctx->unk_6DE0.g = 0x20;
+        ctx->unk_6DE0.b = 0x20;
+        ctx->unk_6DE4 = ctx->unk_6DE0;
+    }
+    func_80076DF0( tex );
+    return 0;
+}
+#endif
 
 /*
 ================
@@ -484,6 +530,91 @@ s32 func_80067E44( UnkCtx_80071C48 *ctx )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067F00);
+#ifdef NON_MATCHING
+/*
+================
+func_80067F00
+
+Sets up the field's light: the point ctx->unk_6EE8 (and the move unk_6EF8 at it), the colour
+matrix unk_6F7C and the colour unk_6FA0, by the field D_800D2EC4 (2, 5, 8, 9 and 10 have their
+own), then the light's handler state
+
+NON_MATCHING: 4 words at the end: retail sets the return value 0 in $v0 before the three
+handler stores and puts -1 in $v1; here GCC loads -1 into $v0 and sets the return value after.
+Tried: the three stores in every order, 0xFFFF for -1
+================
+*/
+s32 func_80067F00( UnkCtx_80071C48 *ctx )
+{
+    ctx->unk_6EE4 = 0;
+    ctx->unk_6EE8.vx = 0;
+    ctx->unk_6EE8.vy = -800;
+    ctx->unk_6EE8.vz = 0;
+    ctx->unk_6F7C = D_800C8BAC;
+    ctx->unk_6FA0 = D_800D275C;
+    switch ( D_800D2EC4 ) {
+    case 2:
+        ctx->unk_6F7C.m[0][2] = 0x800;
+        ctx->unk_6F7C.m[1][2] = 0x800;
+        ctx->unk_6F7C.m[2][2] = 0x800;
+        ctx->unk_6FA0.r = 0x30;
+        ctx->unk_6FA0.g = 0x30;
+        ctx->unk_6FA0.b = 0x30;
+        break;
+    case 5:
+        ctx->unk_6F7C.m[0][2] = 0x555;
+        ctx->unk_6F7C.m[1][2] = 0x555;
+        ctx->unk_6F7C.m[2][2] = 0x555;
+        ctx->unk_6FA0.r = 0x30;
+        ctx->unk_6FA0.g = 0x30;
+        ctx->unk_6FA0.b = 0x30;
+        break;
+    case 8:
+        ctx->unk_6EE8.vx = 0;
+        ctx->unk_6EE8.vy = 1600;
+        ctx->unk_6EE8.vz = 0;
+        ctx->unk_6F7C.m[0][2] = 0x1000;
+        ctx->unk_6F7C.m[1][2] = 0x555;
+        ctx->unk_6F7C.m[2][2] = 0x555;
+        ctx->unk_6FA0.r = 0x30;
+        ctx->unk_6FA0.g = 0x30;
+        ctx->unk_6FA0.b = 0x30;
+        break;
+    case 9:
+        ctx->unk_6EE8.vx = 0;
+        ctx->unk_6EE8.vy = 1600;
+        ctx->unk_6EE8.vz = 0;
+        ctx->unk_6F7C.m[0][2] = 0x800;
+        ctx->unk_6F7C.m[1][2] = 0x800;
+        ctx->unk_6F7C.m[2][2] = 0x800;
+        ctx->unk_6FA0.r = 0x40;
+        ctx->unk_6FA0.g = 0x40;
+        ctx->unk_6FA0.b = 0x40;
+        break;
+    case 10:
+        ctx->unk_6EE8.vx = -464;
+        ctx->unk_6EE8.vy = -656;
+        ctx->unk_6EE8.vz = 432;
+        ctx->unk_6F7C.m[0][2] = 0x1000;
+        ctx->unk_6F7C.m[1][2] = 0x400;
+        ctx->unk_6F7C.m[2][2] = 0x400;
+        ctx->unk_6FA0.r = 0x10;
+        ctx->unk_6FA0.g = 0x10;
+        ctx->unk_6FA0.b = 0x10;
+        break;
+    }
+    ctx->unk_6F34.vx = 0;
+    ctx->unk_6F34.vy = 0;
+    ctx->unk_6F34.vz = 0;
+    func_8006CE9C( &ctx->unk_6EF8 );
+    func_8006CF34( &ctx->unk_6EF8, &ctx->unk_6EE8 );
+    func_80071184( ctx );
+    ctx->unk_701C = 0;
+    ctx->unk_701E = -1;
+    ctx->unk_7020 = 0;
+    return 0;
+}
+#endif
 
 /*
 ================
@@ -559,6 +690,81 @@ void func_800686B8( UnkCtx_80071C48 *ctx )
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80068708);
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_800689A4);
+#ifdef NON_MATCHING
+/*
+================
+func_800689A4
+
+Resets parts of the battle by the bits of what: 0x1 the state flags and counters (with system
+flag 0x2 flags 0x9, and 0x10 or 0x30 for a D_800D2EAA listed in D_800C8CD8; else
+func_8006E4D8) and every unit's unk_100; 0x2 the units and the party order; 0x4 the handlers 2,
+3 and 10; 0x8 unk_28 and handler 11
+
+NON_MATCHING: 8 words, a register swap in the group loop: retail loads the unit index into $v1
+and builds index * 0x1D8 + 0x1C in $v0, here the other way round (the party loop is exact).
+Tried: the declaration orders, unk_1C + index, the store without the unit pointer (worse), the
+permuter (nothing sound)
+================
+*/
+void func_800689A4( UnkCtx_80071C48 *ctx, s32 what )
+{
+    UnkGroup_80071C48   *group;
+    UnkUnit_80071C48    *unit;
+    s32                 i;
+    s32                 j;
+
+    if ( what & 0x1 ) {
+        ctx->unk_38 = 0;
+        ctx->unk_8 = 0;
+        D_8010E14C = 0;
+        if ( D_800D2C50 & 0x2 ) {
+            ctx->unk_A = 0;
+            ctx->unk_38 |= 0x9;
+            for ( i = 0; D_800C8CD8[i].unk_0 >= 0; i++ ) {
+                if ( D_800D2EAA == D_800C8CD8[i].unk_0 ) {
+                    ctx->unk_38 |= 0x10;
+                    if ( D_800C8CD8[i].unk_2 ) {
+                        ctx->unk_38 |= 0x20;
+                    }
+                    break;
+                }
+            }
+        } else {
+            ctx->unk_A = 0;
+            func_8006E4D8( ctx );
+        }
+        ctx->unk_4F = 0;
+        ctx->unk_44 = 0;
+        ctx->unk_40 = 0;
+        ctx->unk_3C = 0;
+        for ( i = 0; i < D_800D2E68; i++ ) {
+            unit = &ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]];
+            unit->unk_100 = 0;
+        }
+        for ( i = 0; i < ctx->unk_50; i++ ) {
+            group = &ctx->unk_64[ctx->unk_54[i]];
+            for ( j = 0; j < group->unk_A; j++ ) {
+                unit = &group->unk_1C[group->unk_C[j]];
+                unit->unk_100 = 0;
+            }
+        }
+    }
+    if ( what & 0x2 ) {
+        func_8007FA2C( 1 );
+        func_8006E1AC();
+    }
+    if ( what & 0x4 ) {
+        func_80081074( ctx, 2 );
+        func_80081074( ctx, 3 );
+        func_80081074( ctx, 10 );
+    }
+    if ( what & 0x8 ) {
+        ctx->unk_28 = 0;
+        func_800807C4();
+        func_80081074( ctx, 11 );
+    }
+}
+#endif
 
 /*
 ================
@@ -708,8 +914,126 @@ void func_80068E98( void )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80068F20);
+#ifdef NON_MATCHING
+/*
+================
+func_80068F20
+
+The battle's frame with the buttons pad (kept in D_800D2CD0 and ctx->unk_7528, the new presses
+in unk_752C): waits for the read of func_80068D1C first; in camera mode (D_800D2D78 0x80, left
+with button 0x08000000) the buttons move the camera; in mode 0 runs the state handler, the
+effects and the camera and light handlers, in mode 1 counts D_800D2E50 down. Returns pad
+
+NON_MATCHING only for the source: byte-exact, but it hands the flat ctx blocks at unk_7024 and
+unk_6EE4 to 6824C as UnkCam_8007A728 and UnkObj_8007AFBC through casts (R4); it needs those
+blocks typed as members (header request), and a prototype for 8CCB8's func_800A1F24
+================
+*/
+s32 func_80068F20( u32 pad )
+{
+    UnkCtx_80071C48 *ctx;
+
+    ctx = D_800D2DB8;
+    D_800D2CD0 = pad;
+    if ( !( D_800D2C50 & 0x40000000 ) ) {
+        return pad;
+    }
+    if ( D_800D301C != -1 ) {
+        func_80068D1C();
+        // R36: no value, as retail: $v0 is what func_80068D1C left
+        return;
+    }
+    ctx->unk_752C = ~ctx->unk_7528 & pad;
+    ctx->unk_7528 = pad;
+    if ( D_800D2D78 & 0x80 ) {
+        if ( pad & 0x08000000 ) {
+            pad &= ~0x08000000;
+            D_800D2D78 &= ~0x80;
+        }
+        func_8006BCCC( pad, ctx );
+    }
+    switch ( D_800D2D78 ) {
+    case 0:
+        if ( ( D_800D2C5C & 0x1 ) && ( pad & 0x08000000 ) ) {
+            D_800D2D78 = 0x80;
+        }
+        ctx->unk_4( ctx->unk_2, ctx );
+        func_800692DC();
+        func_800A1F24( ctx );
+        func_800885C8( ctx );
+        func_80088804( ctx );
+        func_80088AD4( ctx );
+        func_8007A728( ctx, (UnkCam_8007A728 *)&ctx->unk_7024 );
+        func_8007ACB0( ctx, (UnkCam_8007A728 *)&ctx->unk_7024 );
+        func_8007B000( ctx );
+        func_8007AFBC( ctx, (UnkObj_8007AFBC *)&ctx->unk_6EE4 );
+        func_80077A98( ctx );
+        break;
+    case 1:
+        if ( --D_800D2E50 == 0 ) {
+            D_800D2D78 = 0;
+        }
+        break;
+    }
+    if ( !( D_800D2C50 & 0x4 ) ) {
+        if ( ( ctx->unk_0 & 0x8000 )
+             || ( ( D_800D2C4E & 0x22 ) && ( pad & 0x04000A00 ) == 0x04000A00 ) ) {
+            func_80068E98();
+        }
+    }
+    return pad;
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80069128);
+#ifdef NON_MATCHING
+/*
+================
+func_80069128
+
+With system flag 0x40000000 and the battle read done, draws the battle into the OTs ot[] of
+buffer buf: the moves of the camera and the light are scaled down by 256 for the frame, the GTE
+set up for the camera (func_8007790C), then the field, the parts, the models, the effects, the
+numbers and the panels, and the moves scaled back up
+
+NON_MATCHING only for the source: byte-exact (tested with the call below through a cast) once
+three open points are settled: ot is main()'s stack object (deferred: its type; the callees read
+its words 0, 2, 3 and 4 as OTs, so u_long *[5] fits), 7762C defines func_80088C70 as (void) but
+retail passes ctx (R25, like func_800995D8), and 6491C's draw functions and 7EDCC's
+func_800903C0 have no prototypes yet
+================
+*/
+void func_80069128( u_long **ot, s32 buf )
+{
+    UnkCtx_80071C48 *ctx;
+    SVECTOR         rot;
+    SVECTOR         v;
+    VECTOR          out;
+
+    ctx = D_800D2DB8;
+    if ( ( D_800D2C50 & 0x40000000 ) && D_800D301C == -1 ) {
+        D_800D2E98 = D_800D2E18[buf];
+        func_8006C58C( &ctx->unk_7048, 0x100 );
+        func_8006C58C( &ctx->unk_7084, 0x100 );
+        func_8006C58C( &ctx->unk_6EF8, 0x100 );
+        func_8007790C( ctx, &v, &out, &rot );
+        func_80077D08( ot, buf, &v, &out );
+        func_80078B18( ot, buf, &v, &out );
+        func_800787E0( ot, buf, &v, &out );
+        if ( ctx->unk_6D64 ) {
+            func_80078280( ot, buf, &v, &out );
+        }
+        func_800784E4( ot, buf, &v, &out );
+        func_800903C0( ot, buf );
+        func_8006A718( ctx, ot, buf );
+        func_8006B530( ctx, ot, buf );
+        func_8006C54C( &ctx->unk_7048, 0x100 );
+        func_8006C54C( &ctx->unk_7084, 0x100 );
+        func_8006C54C( &ctx->unk_6EF8, 0x100 );
+        func_80088C70( ctx );
+    }
+}
+#endif
 
 /*
 ================
@@ -897,7 +1221,26 @@ void func_8006A6E0( void )
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006A718);
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006AAB4);
+/*
+================
+func_8006AAB4
+
+Sets prim up as sprite i of num: its texture rectangle and its place, at the neutral colour
+================
+*/
+POLY_FT4 *func_8006AAB4( UnkNum_8007DDBC *num, s32 i, POLY_FT4 *prim )
+{
+    POLY_FT4 *next;     // BUG: never set; the callers drop the result
+
+    SetPolyFT4( prim );
+    SetSemiTrans( prim, 0 );
+    SetShadeTex( prim, 0 );
+    setUVWH( prim, num->unk_8[i].unk_0, num->unk_8[i].unk_2, num->unk_8[i].unk_4,
+             num->unk_8[i].unk_6 );
+    setXYWH( prim, num->unk_30[i], num->unk_3A[i], num->unk_8[i].unk_4, num->unk_8[i].unk_6 );
+    setRGB0( prim, 0x80, 0x80, 0x80 );
+    return next;
+}
 
 INCLUDE_RODATA("asm/main/nonmatchings/55710", D_8001E518);
 
@@ -906,12 +1249,99 @@ INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006AC30);
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006B530);
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006BCCC);
+#ifdef NON_MATCHING
+/*
+================
+func_8006BCCC
 
-INCLUDE_RODATA("asm/main/nonmatchings/55710", D_8001E528);
+Moves the camera by the buttons in pad, unless system flag 0x4 is set: bits 0x1..0x200 move
+the point of ctx->unk_7048, bits 0x10..0x800 the one of ctx->unk_7084, by ctx->unk_7520 / 32
+per frame; both of 0xC00 put unk_7084 back at unk_7038
 
-INCLUDE_RODATA("asm/main/nonmatchings/55710", D_8001E538);
+NON_MATCHING: every instruction is exact, but retail's frame is 0x28 (16 bytes at 0x10 that
+nothing touches), this one 0x18 (deferred: unused stack areas). Tried: the step written out in
+every test (worse)
+================
+*/
+void func_8006BCCC( s32 pad, UnkCtx_80071C48 *ctx )
+{
+    s32 step;
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006BE7C);
+    if ( !( D_800D2C50 & 0x4 ) ) {
+        step = ctx->unk_7520 / 32;
+        if ( pad & 0x1 ) {
+            ctx->unk_7048.unk_2C.vz += step << 8;
+        }
+        if ( pad & 0x2 ) {
+            ctx->unk_7048.unk_2C.vz -= step << 8;
+        }
+        if ( pad & 0x4 ) {
+            ctx->unk_7048.unk_2C.vx -= step << 8;
+        }
+        if ( pad & 0x8 ) {
+            ctx->unk_7048.unk_2C.vx += step << 8;
+        }
+        if ( pad & 0x100 ) {
+            ctx->unk_7048.unk_2C.vy -= step << 8;
+        }
+        if ( pad & 0x200 ) {
+            ctx->unk_7048.unk_2C.vy += step << 8;
+        }
+        step = ctx->unk_7520 / 32;
+        if ( pad & 0x10 ) {
+            ctx->unk_7084.unk_2C.vz += step << 8;
+        }
+        if ( pad & 0x20 ) {
+            ctx->unk_7084.unk_2C.vz -= step << 8;
+        }
+        if ( pad & 0x40 ) {
+            ctx->unk_7084.unk_2C.vx -= step << 8;
+        }
+        if ( pad & 0x80 ) {
+            ctx->unk_7084.unk_2C.vx += step << 8;
+        }
+        if ( pad & 0x400 ) {
+            ctx->unk_7084.unk_2C.vy -= step << 8;
+        }
+        if ( pad & 0x800 ) {
+            ctx->unk_7084.unk_2C.vy += step << 8;
+        }
+        if ( ( pad & 0xC00 ) == 0xC00 ) {
+            func_8006CF34( &ctx->unk_7084, &ctx->unk_7038 );
+        }
+    }
+}
+#endif
+
+/*
+================
+func_8006BE7C
+
+With system flag 0x40000000, prints the battle's D_800D2EAA, D_800D2EC4 and D_800D2E74 and the
+two camera points (ctx->unk_7048 and unk_7084) into ot from prim; returns the next free
+primitive. The distance and the two angles between the points are computed and dropped
+================
+*/
+void *func_8006BE7C( u_long *ot, void *prim )
+{
+    UnkCtx_80071C48     *ctx;
+    UnkMove_8006C250    move;
+
+    ctx = D_800D2DB8;
+    if ( !( D_800D2C50 & 0x40000000 ) ) {
+        return prim;
+    }
+    move.unk_C = ctx->unk_7084.unk_2C;
+    move.unk_1C = ctx->unk_7048.unk_2C;
+    func_8006CFF4( &move );
+    func_8006C6A0( move.unk_C.vz, move.unk_C.vx, move.unk_1C.vz, move.unk_1C.vx );
+    func_8006C6A0( move.unk_1C.vz, move.unk_1C.vx, move.unk_C.vz, move.unk_C.vx );
+    prim = func_800647A0( 6, 12, ot, prim, "%3d,%2d %2d\n", D_800D2EAA, D_800D2EC4, D_800D2E74 );
+    return func_800647A0( 6, 188, ot, prim, "(%d,%d,%d[%d,%d,%d", ctx->unk_7048.unk_2C.vx / 256,
+                          ctx->unk_7048.unk_2C.vy / 256, ctx->unk_7048.unk_2C.vz / 256,
+                          ctx->unk_7084.unk_2C.vx / 256, ctx->unk_7084.unk_2C.vy / 256,
+                          ctx->unk_7084.unk_2C.vz / 256 );
+}
 
 /*
 ================

@@ -72,7 +72,7 @@ extern CVECTOR  D_800D2748;         // locals of func_800678EC
 extern CVECTOR  D_800D274C;
 extern CVECTOR  D_800D2750;
 extern SVECTOR  D_800D2754;         // copied whole into ctx->unk_7550 (func_800678EC)
-extern char     D_800D275C[];       // "@@@" of func_80067F00
+extern CVECTOR  D_800D275C;         // the colour of func_80067F00
 
 // the file tables of func_8006760C
 extern u_long   **D_800D2760;
@@ -88,6 +88,7 @@ extern s32 D_800D2A2C;              // .sbss: the state of func_8006933C's read
 
 // read only by this unit's C so far (owners open)
 extern s32      D_800D2E7C;         // .sbss common (5BA18 too)
+extern DR_MODE  *D_800D2E18[2];     // the DR_MODEs per buffer (func_80069128 starts D_800D2E98 at one)
 extern s16      D_800D2EAA;         // .sbss common: -1 none (5BA18, 6824C too)
 extern s16      D_800D2EB4;         // .sbss common 55710 reaches through $gp: indexes 6824C's
                                     // D_800C9174 (712B4 sets it)
@@ -135,20 +136,23 @@ void func_80067698( void );
 void func_80067714( UnkCtx_80071C48 *ctx );
 void func_800677E8( UnkCtx_80071C48 *ctx );
 void func_800678BC( UnkCtx_80071C48 *ctx );     // sets ctx->unk_7514..unk_751C from D_80134268
+s32  func_80067B5C( UnkCtx_80071C48 *ctx );     // sets up the field model
 void func_80067CB4( void );
 void func_80067D30( void );
 s32  func_80067D60( UnkCtx_80071C48 *ctx );     // ctx is not read
 s32  func_80067E44( UnkCtx_80071C48 *ctx );
+s32  func_80067F00( UnkCtx_80071C48 *ctx );     // the field's light
 void func_800680DC( UnkCtx_80071C48 *ctx );
 void func_80068108( void );
 s32  func_800681C8( UnkCtx_80071C48 *ctx );
 void func_800686B8( UnkCtx_80071C48 *ctx );     // ctx's camera points from D_800D2FB0
 void func_80068708( UnkCtx_80071C48 *ctx );
-void func_800689A4( UnkCtx_80071C48 *ctx, s32 arg1 );
+void func_800689A4( UnkCtx_80071C48 *ctx, s32 what );
 void func_80068BF4( UnkCtx_80071C48 *ctx );
 void func_80068C64( void );
 void func_80068D1C( void );
 void func_80068E18( void );
+s32  func_80068F20( u32 pad );     // the battle's frame; returns pad
 void func_80068E98( void );
 void func_800692DC( void );
 s32  func_8006933C( s32 mode, s32 i, s32 offset, u_long *buf, s32 size );
@@ -157,6 +161,8 @@ s32  func_80069CE0( s32 kind );      // kind 1..7 (a jump table); the callers dr
 void func_8006A590( void );
 void func_8006A63C( UnkCtx_80071C48 *ctx );
 void func_8006A6E0( void );
+POLY_FT4 *func_8006AAB4( UnkNum_8007DDBC *num, s32 i, POLY_FT4 *prim );   // returns garbage
+void func_8006BCCC( s32 pad, UnkCtx_80071C48 *ctx );    // moves the camera by the pad
 void *func_8006BE7C( u_long *ot, void *prim );    // returns the next free primitive
 s32  func_8006C054( s32 range, s32 chance );         // 1 when rand() % range < chance
 s32  func_8006C0D8( s32 *weights, s32 n, s32 total );

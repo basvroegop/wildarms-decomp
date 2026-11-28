@@ -15,14 +15,26 @@ extern s32 (*D_800C8FD0[21])( UnkCtx_80071C48 *ctx );
 //
 s32  func_8007553C( s32 state, UnkCtx_80071C48 *ctx );
 void func_80075704( s32 id, UnkCtx_80071C48 *ctx );
+void func_80075D00( UnkObj_8008E14C *obj, s32 idx, s32 flags, UnkAnim_80075704 *anim );
 void func_80075F38( UnkObj_8008E14C *obj, s32 idx, s32 flags, s16 *data );
+void func_80076104( UnkObj_8008E14C *obj, s32 idx, s32 flags );   // empty: command 9
 void func_8007610C( UnkObj_8008E14C *obj, s32 idx );
+void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *normals, MATRIX *work,
+                    MATRIX *base );
+void func_800776F0( UnkPart_80078DB0 *part, LINE_G2 **cursor, UnkPartData_80078DB0 *data,
+                    u_long *ot );     // draws part's lines
+s32  func_80077A98( UnkCtx_80071C48 *ctx );     // runs the models' animations
 void func_80076DF0( UnkTex_8006C95C *tex );
 void func_800789BC( UnkModel_800789BC *rec, s32 id );
 void func_80078A7C( s32 idx, s32 id );
 void func_80078AC0( s32 idx, s32 id, s32 flags );
 void func_80078D84( void );
 UnkPart_80078DB0 *func_80078DB0( s32 idx, s16 count, u8 flags, s16 arg3 );
+
+// this unit's .data (still asm): the argument sizes of the model script's commands 1 and 10, in
+// halfwords, by bits 5-7 of their second byte (func_80075704)
+extern u32 D_800C9024[8];
+extern u32 D_800C9044[8];
 
 // read only by this unit's C so far (owners open: .sbss commons)
 extern s32 D_800D2EB0;              // D_800D2CEC records the parts use

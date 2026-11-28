@@ -14,6 +14,7 @@ s32 D_800D2E4C;
 s32 D_800D2F8C;
 s32 D_800D305C;
 s32 D_800D3060;
+u16 D_800D3048;
 
 /*
 ================
@@ -85,6 +86,75 @@ void func_8003E3BC( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003E4C0);
+#ifdef NON_MATCHING
+/*
+================
+func_8003E4C0
+
+Update handler: follows actor unk_7C when it has one (kind 20: 12 above it, and ends once the
+actor's flag 0x2 is clear), places the draw area as func_80040140 does, and ends when
+func_8002C0F8 says so; counts unk_18 while D_800D2CE0 is clear
+
+NON_MATCHING: same calls and CFG as retail, frame and stack halfword exact; the first test's
+then-branch differs: retail loads D_800D3064 into $v0 after the subtraction (a nop fills the
+load delay), here GCC loads it into $v1 first. Then registers shift down the function. Same
+wall as func_80040140
+================
+*/
+void func_8003E4C0( unk8012DEA8_t *rec )
+{
+    unk80120280_t       *layer;
+    unkActorBody_t      *body;
+    UnkActor_8003ADE8   *actor;
+    s32                 x;
+    s32                 y;
+    s32                 z;
+    s32                 scale;
+    s16                 v;      // the screen x, then the screen y
+
+    layer = D_80133DD8.unk_410->unk_24;
+    body = &rec->unk_30;
+    if ( rec->unk_7C >= 0 ) {
+        actor = func_8003ADE8( rec->unk_7C );
+        rec->unk_30.unk_4 = actor->unk_3C.unk_4;
+        z = actor->unk_3C.unk_8;
+        if ( rec->unk_60 == 20 ) {
+            z -= 12;
+        }
+        rec->unk_30.unk_8 = z;
+        if ( rec->unk_60 == 20 && !( actor->unk_3C.unk_0 & 0x2 ) ) {
+            rec->unk_60 = 0;
+        }
+    }
+    if ( D_800D2FB4 ) {
+        x = ( ( body->unk_4 - layer->unk_C ) & 0xFFF ) - D_800D3064 / 2;
+    } else {
+        x = body->unk_4 - layer->unk_C - D_800D3064 / 2;
+    }
+    v = x * D_800D2C48;
+    rec->unk_0.unk_26 = v;
+    scale = D_800D2C4C;
+    if ( D_800D2FB4 ) {
+        if ( D_800D2FB4 & 0x80 ) {
+            y = ( ( body->unk_8 - layer->unk_10 ) & 0xFFF ) * ( 0x400 / D_800D3058 ) / 16;
+            v = ( -rsin( 0x400 - y ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale;
+        } else {
+            y = ( body->unk_8 - layer->unk_10 ) & 0xFFF;
+            v = ( y - D_800D3066 / 2 ) * scale;
+        }
+    } else {
+        y = body->unk_8 - layer->unk_10;
+        v = ( y - D_800D3066 / 2 ) * scale;
+    }
+    rec->unk_0.unk_28 = v;
+    if ( func_8002C0F8( &rec->unk_0, body->unk_C >> 5, -1, NULL ) ) {
+        rec->unk_60 = 0;
+    }
+    if ( D_800D2CE0 == 0 ) {
+        rec->unk_0.unk_18++;
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003E754);
 
@@ -260,10 +330,13 @@ D_800D2FB4 set and, with its flag 0x80, on a sine wave in y (period D_800D3058);
 D_800D2CE0 set unk_6C counts down and, once at or below unk_1E, the colour fades by one a frame
 until the record ends below 2
 
-NON_MATCHING: retail passes both products through a stack halfword (mflo $t0; sh $t0,
-0x10($sp); lhu $t0, 0x10($sp)) before the store, frame 0x28; no spelling found gives it: s16
-x and y, a (s16) cast, an s16 or u16 local for the product, an inline helper returning s16.
-func_8003E4C0 has the same code (it also uses func_8002C0F8's result, now s32 in 13CAC.h)
+NON_MATCHING: register wall. One s16 local for both products gives retail's stack halfword
+(GCC keeps the HImode result of a multiply in memory: sh, then lhu) and the 0x28 frame; the
+D_800D3064 halving in each branch gives its loads in both, and an s32 scale its lh. Left:
+register choice in both branches of the first test (retail loads D_800D3064 into $v0 after the
+subtraction), the reload of the stack halfword before the store, and the order of the fade's
+byte stores. func_8003E4C0 has the same code (it also uses func_8002C0F8's result, now s32 in
+13CAC.h)
 ================
 */
 void func_80040140( unk8012DEA8_t *rec )
@@ -272,30 +345,32 @@ void func_80040140( unk8012DEA8_t *rec )
     unkActorBody_t *body;
     s32 x;
     s32 y;
-    s16 scale;
+    s32 scale;
+    s16 v;              // the screen x, then the screen y
 
     layer = D_80133DD8.unk_410->unk_24;
     body = &rec->unk_30;
     if ( D_800D2FB4 ) {
-        x = ( body->unk_4 - layer->unk_C ) & 0xFFF;
+        x = ( ( body->unk_4 - layer->unk_C ) & 0xFFF ) - D_800D3064 / 2;
     } else {
-        x = body->unk_4 - layer->unk_C;
+        x = body->unk_4 - layer->unk_C - D_800D3064 / 2;
     }
-    rec->unk_0.unk_26 = ( x - D_800D3064 / 2 ) * D_800D2C48;
+    v = x * D_800D2C48;
+    rec->unk_0.unk_26 = v;
     scale = D_800D2C4C;
     if ( D_800D2FB4 ) {
         if ( D_800D2FB4 & 0x80 ) {
             y = ( ( body->unk_8 - layer->unk_10 ) & 0xFFF ) * ( 0x400 / D_800D3058 ) / 16;
-            rec->unk_0.unk_28 = ( -rsin( 0x400 - y ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 )
-                                * scale;
+            v = ( -rsin( 0x400 - y ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale;
         } else {
             y = ( body->unk_8 - layer->unk_10 ) & 0xFFF;
-            rec->unk_0.unk_28 = ( y - D_800D3066 / 2 ) * scale;
+            v = ( y - D_800D3066 / 2 ) * scale;
         }
     } else {
         y = body->unk_8 - layer->unk_10;
-        rec->unk_0.unk_28 = ( y - D_800D3066 / 2 ) * scale;
+        v = ( y - D_800D3066 / 2 ) * scale;
     }
+    rec->unk_0.unk_28 = v;
     func_8002C0F8( &rec->unk_0, 0, -1, NULL );
     if ( D_800D2CE0 != 0 && --rec->unk_6C <= rec->unk_0.unk_1E ) {
         rec->unk_0.unk_1E--;
@@ -759,14 +834,223 @@ void func_800428A8( s32 kind )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_800428E0);
+/*
+================
+func_800428E0
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80042D68);
+What the ground of kind does to an actor's body (body is actor's unk_3C): 1 and 3 six
+D_8012DEA8 records of kind 4 at it (3 on layer 1), 2 six at the offsets D_800C7F54/D_800C7F5C,
+4 func_8003B964 (fall 1) when its definition has a falling entry, 5 and 99 keep the body's flag
+0x2 (99 also starts the actor's script); then a record of kind 1 for the actor, the sound
+D_800D2E24 (or 44) at its screen x, and func_8003B964 (fall 0) when it has no falling entry
+================
+*/
+void func_800428E0( unkActorBody_t *body, UnkActor_8003ADE8 *actor, s32 kind )
+{
+    s32 frames;
+    s32 id;
+    s32 height;
+    s32 sound;
+    s32 x;
+    s32 z;
+    s32 res;
+    s32 entry;
+    s32 i;
+
+    sound = 0;
+    x = actor->unk_3C.unk_4;
+    z = actor->unk_3C.unk_8;
+    res = actor->unk_C.unk_10;
+    entry = actor->unk_C.unk_14 + 1;
+    actor->unk_3C.unk_0 &= ~0x2;
+    id = actor - func_8003ADE8( 0 );
+    frames = 0;
+    switch ( kind ) {
+    case 1:
+        frames = 5;
+        height = 16;
+        sound = 44;
+        for ( i = 0; i < 6; i++ ) {
+            func_800426A0( 4, res, entry + i % 2, x, z, body->unk_C - 0x300, -1, body->unk_26, -1 );
+        }
+        break;
+    case 2:
+        frames = 6;
+        height = 24;
+        sound = 44;
+        for ( i = 0; i < 6; i++ ) {
+            func_800426A0( 4, res, entry + i, x + D_800C7F54[i], z, body->unk_C + ( D_800C7F5C[i] << 5 ),
+                           -1, body->unk_26, -1 );
+        }
+        break;
+    case 3:
+        frames = 6;
+        height = 16;
+        sound = 44;
+        for ( i = 0; i < 6; i++ ) {
+            func_800426A0( 4, res, entry + i % 2, x, z, body->unk_C - 0x300, -1, 1, -1 );
+        }
+        break;
+    case 4:
+        if ( actor->unk_4->unk_C < 0 && !( actor->unk_90 & 0x80000000 ) ) {
+            func_8003B964( actor, x, z, actor->unk_3C.unk_C, body->unk_26, 1 );
+        }
+        break;
+    case 5:
+        frames = 6;
+        height = 24;
+        actor->unk_3C.unk_0 |= 0x2;
+        break;
+    case 99:
+        if ( ( actor->unk_90 & 0x100000 ) && actor->unk_4->unk_A != 0 && D_8012D108.unk_0 == NULL ) {
+            func_800500F4( actor->unk_4->unk_A, 0x1E2, actor );
+        }
+        actor->unk_3C.unk_0 |= 0x2;
+        break;
+    }
+    if ( frames != 0 ) {
+        func_800426A0( 1, 0x25A, frames, x, z, body->unk_C - ( height << 5 ), -1, body->unk_26, id );
+    }
+    if ( D_800D2E24 >= 0 ) {
+        func_800641C0( D_800D2E24, actor->unk_3C.unk_4 - actor->unk_0->unk_C - D_800D3064 / 2 );
+        D_800D2E24 = -1;
+    } else if ( sound != 0 ) {
+        func_800641C0( sound, actor->unk_3C.unk_4 - actor->unk_0->unk_C - D_800D3064 / 2 );
+    }
+    if ( actor->unk_4->unk_C >= 0 && !( actor->unk_90 & 0x80000000 ) ) {
+        func_8003B964( actor, x, z, actor->unk_3C.unk_C - 0x200, body->unk_26, 0 );
+    }
+}
+
+/*
+================
+func_80042D68
+
+The 3-bit attribute of the quarter tile at body's place moved by dx, dz (its layer's row half
+unk_26 % 2; 5 counts as 0 and 6 as 7). For the leader with D_800D2FB4 set, mode unk_14E 0 of
+D_801341E8 maps it through D_800C7F64, and tiles of kind 0x7000 (and 0x5000 in mode 2, 0x1000
+outside unk_12) count as 0
+================
+*/
+s32 func_80042D68( unkActorBody_t *body, s32 dx, s32 dz )
+{
+    unk80120280_t   *layer;
+    u_long          *attr;
+    s32             x;
+    s32             z;
+    s32             kind;
+    u16             tile;
+    s32             bits;       // the tile's bits 12-14
+
+    x = body->unk_4 + body->unk_18 + dx;
+    z = body->unk_8 + body->unk_1A + dz;
+    layer = &D_80120280[body->unk_26 / 2];
+    x = x < 0 ? layer->unk_8 * 16 + x % ( layer->unk_8 * 16 ) : x;
+    z = z < 0 ? layer->unk_A * 16 + z % ( layer->unk_A * 16 ) : z;
+    tile = layer->unk_20[( ( z + layer->unk_42 ) >> 4 ) % layer->unk_A * layer->unk_8
+                         + ( ( x + layer->unk_40 ) >> 4 ) % layer->unk_8];
+    attr = &layer->unk_28[( tile & 0xFFF ) + layer->unk_1C * (s16)( body->unk_26 % 2 )];
+    if ( x & 8 ) {
+        if ( z & 8 ) {
+            kind = ( *attr >> 29 ) & 7;
+        } else {
+            kind = ( *attr >> 23 ) & 7;
+        }
+    } else {
+        if ( z & 8 ) {
+            kind = ( *attr >> 26 ) & 7;
+        } else {
+            kind = ( *attr >> 20 ) & 7;
+        }
+    }
+    if ( kind == 5 ) {
+        kind = 0;
+    }
+    if ( kind == 6 ) {
+        kind = 7;
+    }
+    if ( D_800D2FB4 && body == &D_80133DD8.unk_408->unk_0 ) {
+        bits = tile & 0x7000;
+        if ( D_80133DD8.unk_410->unk_12 ) {
+            if ( D_80133DD8.unk_410->unk_14E == 0 ) {
+                kind = D_800C7F64[kind];
+            }
+            if ( D_80133DD8.unk_410->unk_14E == 2 && ( bits == 0x5000 || bits == 0x7000 ) ) {
+                kind = 0;
+            }
+        } else if ( bits == 0x1000 || bits == 0x7000 ) {
+            kind = 0;
+        }
+    }
+    return kind;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80043024);
-
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_800434BC);
 #ifdef NON_MATCHING
+/*
+================
+func_80043024
+
+Unless system flag 0x20000000 or 0x40000000 is set, the attribute word of the tile ahead of the
+leader: mask units in its direction (the tile under it with mask 0, which with flag also stores
+the tile, its kind bits and the word in the player record, the word before in unk_1C). The kind
+bits go to D_800D3048 and the word's low half to D_800D304A
+
+NON_MATCHING (needs the player record's unk_1C as an s32, header request): register swaps in
+both tile lookups (retail: the map entry in $a1 and the word's address in $a0, the wrapped z in
+$v0) and in the step z. Tried: the step z's -4 in several places, an inline helper for the
+lookup (worse)
+================
+*/
+s32 func_80043024( unkGame_t *game, s32 mask, s32 flag )
+{
+    unkActorBody_t  *body;
+    unk80120280_t   *layer;
+    s32             row;
+    s32             dx;
+    s32             dz;
+    s32             x;
+    s32             z;
+    u16             tile;
+    u32             *attr;
+
+    if ( !( D_800D2C50 & 0x60000000 ) ) {
+        body = &game->unk_408->unk_0;
+        row = D_800D2FB4 ? 0 : body->unk_26;
+        layer = game->unk_410->unk_24;
+        if ( mask ) {
+            dx = ( rsin( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) * mask >> 8 ) / 4096;
+            dz = -( rcos( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) * mask >> 8 ) / 4096;
+            x = body->unk_4 + body->unk_18 + dx;
+            z = body->unk_8 + body->unk_1A + ( dz - 4 );
+            x = x < 0 ? layer->unk_8 * 16 + x % ( layer->unk_8 * 16 ) : x;
+            z = z < 0 ? layer->unk_A * 16 + z % ( layer->unk_A * 16 ) : z;
+            tile = layer->unk_20[( ( z + layer->unk_42 ) >> 4 ) % layer->unk_A * layer->unk_8
+                                 + ( ( x + layer->unk_40 ) >> 4 ) % layer->unk_8];
+            attr = &layer->unk_28[( tile & 0xFFF ) + layer->unk_1C * ( row % 2 )];
+        } else {
+            x = body->unk_4 + body->unk_18;
+            z = body->unk_8 + body->unk_1A - 4;
+            x = x < 0 ? layer->unk_8 * 16 + x % ( layer->unk_8 * 16 ) : x;
+            z = z < 0 ? layer->unk_A * 16 + z % ( layer->unk_A * 16 ) : z;
+            tile = layer->unk_20[( ( z + layer->unk_42 ) >> 4 ) % layer->unk_A * layer->unk_8
+                                 + ( ( x + layer->unk_40 ) >> 4 ) % layer->unk_8];
+            attr = &layer->unk_28[( tile & 0xFFF ) + layer->unk_1C * ( row % 2 )];
+            if ( flag ) {
+                game->unk_410->unk_20 = tile & 0xFFF;
+                game->unk_410->unk_14 = tile & 0x7000;
+                game->unk_410->unk_1C = game->unk_410->unk_18;
+                game->unk_410->unk_18 = *attr;
+            }
+        }
+        D_800D3048 = tile & 0x7000;
+        D_800D304A = *attr;
+        return *attr;
+    }
+    // R36: falls off the end as retail does, which leaves the flags D_800D2C50 & 0x60000000 in $v0
+}
+#endif
+
 /*
 ================
 func_800434BC
@@ -774,10 +1058,8 @@ func_800434BC
 The word of the layer's unk_28 for the tile under the centre of the actor's extent (as
 func_80043668), in the row half of its layer (unk_26 % 2; row 0 while D_800D2FB4 is set)
 
-NON_MATCHING: 2 words, the last address: retail adds unk_28 and the scaled index into the
-register of unk_28 (addu $v1, $v1, $v0), GCC here into the index's. Tried: the sum as a local,
-its terms swapped, pointer arithmetic. The body pointer needs the ternary for row (an if keeps
-GCC from holding actor + 0x3C in a register)
+The body pointer needs the ternary for row (an if keeps GCC from holding actor + 0x3C in a
+register); the map entry and the word's address are locals, as in func_80042D68
 ================
 */
 s32 func_800434BC( UnkActor_8003ADE8 *actor )
@@ -787,6 +1069,8 @@ s32 func_800434BC( UnkActor_8003ADE8 *actor )
     s32 row;
     s32 x;
     s32 z;
+    u16 tile;
+    u32 *attr;
 
     body = &actor->unk_3C;
     row = D_800D2FB4 ? 0 : body->unk_26;
@@ -795,11 +1079,11 @@ s32 func_800434BC( UnkActor_8003ADE8 *actor )
     z = body->unk_8 + body->unk_1A;
     x = x < 0 ? layer->unk_8 * 16 + x % ( layer->unk_8 * 16 ) : x;
     z = z < 0 ? layer->unk_A * 16 + z % ( layer->unk_A * 16 ) : z;
-    return layer->unk_28[( layer->unk_20[( ( z + layer->unk_42 ) >> 4 ) % layer->unk_A * layer->unk_8
-                                         + ( ( x + layer->unk_40 ) >> 4 ) % layer->unk_8] & 0xFFF )
-                         + layer->unk_1C * ( row % 2 )];
+    tile = layer->unk_20[( ( z + layer->unk_42 ) >> 4 ) % layer->unk_A * layer->unk_8
+                         + ( ( x + layer->unk_40 ) >> 4 ) % layer->unk_8];
+    attr = &layer->unk_28[( tile & 0xFFF ) + layer->unk_1C * ( row % 2 )];
+    return *attr;
 }
-#endif
 
 /*
 ================

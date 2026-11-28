@@ -42,6 +42,9 @@ extern u8   D_800C7E5C[24];
 extern u8   D_800C7E74[24];         // func_800419D8: the animation entry
 extern u8   D_800C7E8C[24];
 extern unk8012DEA8Kind_t D_800C7EA4[];  // per kind; kind 0 (free) has none
+extern s8   D_800C7F54[6];          // func_800428E0: the x and y offsets of the six splashes
+extern s8   D_800C7F5C[6];
+extern u8   D_800C7F64[8];          // func_80042D68: the attribute in mode 0 of D_801341E8
 
 // this unit's .sdata
 extern s32  D_800D261C;             // frames counted by func_800427B8 (also read by 1EEF4)
@@ -58,6 +61,7 @@ extern s32  D_800D3060;
 // read only by this unit's C so far (owners open: .bss, .sbss)
 extern unk8012DEA8_t D_8012DEA8[40];
 extern s32  D_800D2CE0;
+extern u16  D_800D304A;             // the low half of func_80043024's attribute word
 extern unkActorAnim_t D_800E0590;
 extern s16  D_8012D828[];           // a trail (func_80040C64 fills 16 entries): animation entry,
 extern s16  D_8012D880[];           // direction,
@@ -74,6 +78,7 @@ void func_8003E324( s32 keep );    // frees the D_8012DEA8 records (with keep > 
                                     // 12, 13 and 15)
 unk8012DEA8_t *func_8003E3A8( s32 i );
 void func_8003E3BC( unk8012DEA8_t *rec, s32 id, s32 arg2 );
+void func_8003E4C0( unk8012DEA8_t *rec );
 void func_8003EFF0( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_8003F4B8( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_8003FA70( unk8012DEA8_t *rec, s32 id, s32 arg2 );
@@ -100,6 +105,7 @@ s32  func_80042870( s32 kind );    // records of kind in D_8012DEA8
 void func_800428A8( s32 kind );    // frees them
 void func_800428E0( unkActorBody_t *body, UnkActor_8003ADE8 *actor, s32 kind );   // body is
                                                                             // actor's unk_3C
+s32  func_80042D68( unkActorBody_t *body, s32 dx, s32 dz );    // the quarter tile's attribute
 s32  func_80043024( unkGame_t *game, s32 mask, s32 flag );
 s32  func_800434BC( UnkActor_8003ADE8 *actor );
 s32  func_80043668( UnkActor_8003ADE8 *actor );   // the tile under the actor

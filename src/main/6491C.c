@@ -36,8 +36,209 @@ s32 func_8007553C( s32 state, UnkCtx_80071C48 *ctx )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80075704);
+#ifdef NON_MATCHING
+/*
+================
+func_80075704
 
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80075D00);
+Runs the animation of model id for a frame (two with flag 0x8): loads animation unk_17 when it
+changed, runs the frame's commands on the parts (1 and 10 set or add to their rotation, scale
+and translation, 3 numbers a part, 4 sets its matrix, 8 its unk_3), builds the matrices of
+parts 5 on, composes them with their parents' and copies them to ctx, then steps to the next
+frame (flag 0x4: stop after the last, 0x1 done)
+
+NON_MATCHING only for the header: byte-exact once UnkCtx_80071C48 has the members unk_2620
+(MATRIX [13][32]), unk_5A20 (s16 [12][32]) and unk_5D20 (u8 *[3]) (header request)
+================
+*/
+void func_80075704( s32 id, UnkCtx_80071C48 *ctx )
+{
+    UnkObj_8008E14C     *obj;
+    UnkAnim_80075704    *anim;
+    SVECTOR             rot;
+    VECTOR              scale;
+    s32                 passes;
+    s32                 pass;
+    s32                 n;
+    s32                 count;
+    s32                 i;
+    u32                 size;
+    s32                 kind;
+    s32                 part;
+    s32                 parent;     // the command's s16 argument
+
+    obj = &D_800D2C3C[id];
+    anim = &obj->unk_A38;
+    if ( obj->unk_A38.unk_17 != obj->unk_A38.unk_18 ) {
+        obj->unk_A38.unk_18 = obj->unk_A38.unk_17;
+        if ( id < 3 ) {
+            func_80064DA8( (s32 *)func_8006760C( 2, obj->unk_A38.unk_17 + obj->unk_A38.unk_19 ),
+                           ctx->unk_5D20[id], 0 );
+            obj->unk_A38.unk_0 = ctx->unk_5D20[id];
+        } else if ( id == 11 ) {
+            obj->unk_A38.unk_0 =
+                (u8 *)func_8006760C( 6, obj->unk_A38.unk_17 + obj->unk_A38.unk_19 );
+        } else {
+            obj->unk_A38.unk_0 =
+                (u8 *)func_8006760C( 4, obj->unk_A38.unk_17 + obj->unk_A38.unk_19 );
+        }
+        anim->unk_14 = 0;
+        anim->unk_16 = 0;
+        anim->unk_4 = anim->unk_0 + 2;
+        anim->unk_8 = anim->unk_4 + 4;
+        anim->unk_10 = anim->unk_8 + 2;
+        anim->unk_C &= 0xC;
+    }
+    if ( anim->unk_C & 0x1 ) {
+        return;
+    }
+    passes = 1;
+    if ( anim->unk_C & 0x8 ) {
+        passes = 2;
+    }
+    for ( pass = 0; pass < passes; pass++ ) {
+        n = 0;
+        count = anim->unk_4[1];
+        for ( i = 0; i < count; ) {
+            kind = anim->unk_8[1] & 0xF;
+            if ( kind == 1 ) {
+                size = D_800C9024[anim->unk_8[1] >> 5];
+            } else if ( kind == 10 ) {
+                size = D_800C9044[anim->unk_8[1] >> 5];
+            } else {
+                size = anim->unk_8[1] >> 5;
+                if ( kind == 9 ) {
+                    size = 2;
+                }
+            }
+            part = anim->unk_8[0];
+            switch ( anim->unk_8[1] & 0xF ) {
+            case 1:
+                func_80075F38( obj, part, anim->unk_8[1], (s16 *)( anim->unk_8 + 2 ) );
+                break;
+            case 3:
+                obj->unk_B8[part].unk_0 = n;
+                n++;
+                if ( anim->unk_16 < n ) {
+                    anim->unk_16 = n;
+                }
+                if ( anim->unk_14 == 0 ) {
+                    parent = *(s16 *)( anim->unk_8 + 2 );
+                    obj->unk_B8[part].unk_1 = parent;
+                }
+                break;
+            case 4:
+                obj->unk_B8[part].unk_2C = *(MATRIX *)( anim->unk_8 + 2 );
+                break;
+            case 8:
+                obj->unk_B8[part].unk_3 = ( anim->unk_8[1] >> 4 ) & 1;
+                break;
+            case 9:
+                func_80076104( obj, part, anim->unk_8[1] );
+                break;
+            case 10:
+                func_80075D00( obj, part, anim->unk_8[1], anim );
+                break;
+            }
+            i++;
+            anim->unk_8 += size * 2;
+        }
+        for ( i = 5; i < anim->unk_16 + 5; i++ ) {
+            obj->unk_B8[i].unk_2 = 1;
+            rot.vx = obj->unk_B8[i].unk_4.vx;
+            rot.vy = obj->unk_B8[i].unk_4.vy;
+            rot.vz = obj->unk_B8[i].unk_4.vz;
+            RotMatrix( &rot, &obj->unk_B8[i].unk_2C );
+            TransMatrix( &obj->unk_B8[i].unk_2C, &obj->unk_B8[i].unk_1C );
+            scale.vx = obj->unk_B8[i].unk_14.vx;
+            scale.vy = obj->unk_B8[i].unk_14.vy;
+            scale.vz = obj->unk_B8[i].unk_14.vz;
+            ScaleMatrix( &obj->unk_B8[i].unk_2C, &scale );
+        }
+        for ( i = 5; i < anim->unk_16 + 5; i++ ) {
+            if ( obj->unk_B8[i].unk_2 && obj->unk_B8[i].unk_1 >= 5
+                 && obj->unk_B8[i].unk_1 < anim->unk_16 + 5 ) {
+                func_8007610C( obj, i );
+            }
+        }
+        for ( i = 5; i < anim->unk_16 + 5; i++ ) {
+            ctx->unk_2620[id][obj->unk_B8[i].unk_0] = obj->unk_B8[i].unk_2C;
+            ctx->unk_5A20[id][obj->unk_B8[i].unk_0] = obj->unk_B8[i].unk_3;
+        }
+        if ( *(u16 *)( anim->unk_4 + 2 ) < *(u16 *)anim->unk_0 - 1 ) {
+            anim->unk_4 += anim->unk_4[0] * 4;
+            anim->unk_14++;
+        } else {
+            anim->unk_4 = anim->unk_0 + 2;
+            anim->unk_14 = 0;
+            if ( anim->unk_C & 0x4 ) {
+                anim->unk_C |= 0x2;
+            }
+        }
+        anim->unk_8 = anim->unk_4 + 4;
+        if ( anim->unk_C & 0x2 ) {
+            anim->unk_C |= 0x1;
+        }
+    }
+}
+#endif
+
+/*
+================
+func_80075D00
+
+func_80075F38 for command 10 of the model script at anim->unk_8: the three halfwords after the
+command's first two bytes are offsets into anim's file of the rotation, scale and translation
+================
+*/
+void func_80075D00( UnkObj_8008E14C *obj, s32 idx, s32 flags, UnkAnim_80075704 *anim )
+{
+    u16 *offs;
+    s16 *data;
+
+    offs = (u16 *)( anim->unk_8 + 2 );
+    if ( flags & 0x10 ) {
+        obj->unk_B8[idx].unk_2 = 2;
+        if ( flags & 0x20 ) {
+            data = (s16 *)( anim->unk_0 + *offs++ );
+            obj->unk_B8[idx].unk_4.vx += data[0];
+            obj->unk_B8[idx].unk_4.vy += data[1];
+            obj->unk_B8[idx].unk_4.vz += data[2];
+        }
+        if ( flags & 0x40 ) {
+            data = (s16 *)( anim->unk_0 + *offs++ );
+            obj->unk_B8[idx].unk_14.vx = obj->unk_B8[idx].unk_14.vx * data[0] >> 12;
+            obj->unk_B8[idx].unk_14.vy = obj->unk_B8[idx].unk_14.vy * data[1] >> 12;
+            obj->unk_B8[idx].unk_14.vz = obj->unk_B8[idx].unk_14.vz * data[2] >> 12;
+        }
+        if ( flags & 0x80 ) {
+            data = (s16 *)( anim->unk_0 + *offs );
+            obj->unk_B8[idx].unk_1C.vx += data[0];
+            obj->unk_B8[idx].unk_1C.vy += data[1];
+            obj->unk_B8[idx].unk_1C.vz += data[2];
+        }
+    } else {
+        obj->unk_B8[idx].unk_2 = 1;
+        if ( flags & 0x20 ) {
+            data = (s16 *)( anim->unk_0 + *offs++ );
+            obj->unk_B8[idx].unk_4.vx = data[0];
+            obj->unk_B8[idx].unk_4.vy = data[1];
+            obj->unk_B8[idx].unk_4.vz = data[2];
+        }
+        if ( flags & 0x40 ) {
+            data = (s16 *)( anim->unk_0 + *offs++ );
+            obj->unk_B8[idx].unk_14.vx = data[0];
+            obj->unk_B8[idx].unk_14.vy = data[1];
+            obj->unk_B8[idx].unk_14.vz = data[2];
+        }
+        if ( flags & 0x80 ) {
+            data = (s16 *)( anim->unk_0 + *offs );
+            obj->unk_B8[idx].unk_1C.vx = data[0];
+            obj->unk_B8[idx].unk_1C.vy = data[1];
+            obj->unk_B8[idx].unk_1C.vz = data[2];
+        }
+    }
+}
 
 /*
 ================
@@ -97,7 +298,7 @@ func_80076104
 Empty: command 9 of func_80075704's model script lands here
 ================
 */
-void func_80076104( void )
+void func_80076104( UnkObj_8008E14C *obj, s32 idx, s32 flags )
 {
 }
 
@@ -128,6 +329,69 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800761D4);
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80076714);
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80076908);
+#ifdef NON_MATCHING
+/*
+================
+func_80076908
+
+Draws model id's tex into ot: per group (a part) not hidden by bit 0 of ctx->unk_5A20, its
+matrix base times the part's (in ctx->unk_5620), the light matrix and the camera's, then the
+group's blocks of kind 0xA (lit by normals unless flag 0x8) and 0xE, unless tex flag 0x2
+
+NON_MATCHING (needs header request H1 plus unk_5620 and a MATRIX unk_6F3C): register wall.
+Retail copies the three stack arguments into registers at entry (normals $fp, work $s3, base
+spilled to a new slot at 0x28, frame 0x68) and loads the depth 14 at each call; here GCC reads
+normals and base from their incoming slots and hoists 14 into $fp (frame 0x60). Tried: a K&R
+definition, register on the three parameters
+================
+*/
+void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *normals, MATRIX *work,
+                    MATRIX *base )
+{
+    UnkCtx_80071C48 *ctx;
+    u32             g;
+    u32             i;
+
+    ctx = D_800D2DB8;
+    tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
+    tex->unk_2A = *tex->unk_C;
+    tex->unk_C++;
+    for ( g = 0; g < tex->unk_2A; g++ ) {
+        if ( ctx->unk_5A20[id][g] & 0x1 ) {
+            tex->unk_28 = *tex->unk_C;
+            tex->unk_C += tex->unk_28 + 1;
+            continue;
+        }
+        CompMatrix( base, &ctx->unk_2620[id][g], &ctx->unk_5620[g] );
+        MulMatrix0( &ctx->unk_6F3C, &ctx->unk_5620[g], work );
+        SetLightMatrix( work );
+        CompMatrix( &ctx->unk_70C8, &ctx->unk_5620[g], work );
+        SetRotMatrix( work );
+        SetTransMatrix( work );
+        tex->unk_28 = *tex->unk_C;
+        tex->unk_C++;
+        for ( i = 0; i < tex->unk_28; i++ ) {
+            tex->unk_10 = (UnkTexHdr_8006C95C *)( tex->unk_0 + *tex->unk_C );
+            tex->unk_C++;
+            if ( tex->unk_2B & 0x2 ) {
+                continue;
+            }
+            switch ( tex->unk_10->unk_2 & 0xF ) {
+            case 0xA:
+                if ( tex->unk_2B & 0x8 ) {
+                    func_80066DC8( tex->unk_10, tex->unk_4, ot, 14, flag );
+                } else {
+                    func_80066EC8( tex->unk_10, tex->unk_4, normals, &ctx->unk_7538, ot, 14, flag );
+                }
+                break;
+            case 0xE:
+                func_80067438( tex->unk_10, tex->unk_4, ot, 14, flag );
+                break;
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80076B88);
 
@@ -179,7 +443,52 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800770C4);
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80077180);
 
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800776F0);
+/*
+================
+func_800776F0
+
+Draws part's lines (its records at data) into ot from the LINE_G2s at *cursor: each one in front
+(depth below 0x800) at its depth (flag 0x4), at its depth / 32 (flag 0x2) or at the back,
+semi-transparent with flag 0x8, which also adds the DR_MODE of mode unk_2 at the back; *cursor is
+left at the next free LINE_G2
+================
+*/
+void func_800776F0( UnkPart_80078DB0 *part, LINE_G2 **cursor, UnkPartData_80078DB0 *data,
+                    u_long *ot )
+{
+    LINE_G2 *prim;
+    long    p;
+    long    flag;
+    u32     z;          // the sum of the two depths
+    u32     i;
+
+    prim = *cursor;
+    for ( i = 0; i < part->unk_52; i++, prim++, data++ ) {
+        z = RotTransPers( &data->unk_4, (long *)&prim->x0, &p, &flag )
+            + RotTransPers( &data->unk_10, (long *)&prim->x1, &p, &flag );
+        if ( z / 2 < 0x800 ) {
+            setRGB0( prim, data->unk_0.r, data->unk_0.g, data->unk_0.b );
+            setRGB1( prim, data->unk_C.r, data->unk_C.g, data->unk_C.b );
+            setSemiTrans( prim, 0 );
+            if ( part->unk_1 & 0x4 ) {
+                addPrim( ot + z / 2, prim );
+            } else {
+                if ( part->unk_1 & 0x8 ) {
+                    setSemiTrans( prim, 1 );
+                }
+                if ( part->unk_1 & 0x2 ) {
+                    addPrim( ot + z / 64, prim );
+                } else {
+                    addPrim( ot + 0x1FE, prim );
+                }
+            }
+        }
+    }
+    if ( ( part->unk_1 & 0x8 ) && !( part->unk_1 & 0x4 ) ) {
+        func_8006DD40( ot + 0x1FE, part->unk_2 );
+    }
+    *cursor = prim;
+}
 
 #ifdef NON_MATCHING
 // NON_MATCHING: exact (checked) once ctx->unk_70C8 and unk_70E8 are MATRIX and unk_7550 an
@@ -226,7 +535,82 @@ void func_8007790C( UnkCtx_80071C48 *ctx, SVECTOR *v, VECTOR *out, SVECTOR *rot 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_8007790C);
 #endif
 
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80077A98);
+/*
+================
+func_80077A98
+
+Advances the animation clock ctx->unk_7524 by unk_7520 (unless system flag 0x4 is set) and runs
+the animations of the models in use (D_800D2C3C records with flag 0x1): every one each frame in
+mode 1 of D_800D3024, else two of each three at the clock's steps 0x200, 0x400 and 0x600
+================
+*/
+s32 func_80077A98( UnkCtx_80071C48 *ctx )
+{
+    UnkObj_8008E14C *obj;
+    s32             i;
+
+    if ( !( D_800D2C50 & 0x4 ) ) {
+        ctx->unk_7524 += ctx->unk_7520;
+        if ( D_800D3024 & 0x1 ) {
+            obj = D_800D2C3C;
+            for ( i = 0; i < 12; i++, obj++ ) {
+                if ( obj->unk_A54 & 0x1 ) {
+                    func_80075704( i, ctx );
+                }
+            }
+            ctx->unk_7524 &= 0x1FF;
+        } else {
+            switch ( ctx->unk_7524 ) {
+            case 0x200:
+                obj = &D_800D2C3C[1];
+                for ( i = 1; i < 12; i += 3, obj += 3 ) {
+                    if ( obj->unk_A54 & 0x1 ) {
+                        func_80075704( i, ctx );
+                    }
+                }
+                obj = &D_800D2C3C[2];
+                for ( i = 2; i < 12; i += 3, obj += 3 ) {
+                    if ( obj->unk_A54 & 0x1 ) {
+                        func_80075704( i, ctx );
+                    }
+                }
+                break;
+            case 0x400:
+                obj = &D_800D2C3C[0];
+                for ( i = 0; i < 12; i += 3, obj += 3 ) {
+                    if ( obj->unk_A54 & 0x1 ) {
+                        func_80075704( i, ctx );
+                    }
+                }
+                obj = &D_800D2C3C[2];
+                for ( i = 2; i < 12; i += 3, obj += 3 ) {
+                    if ( obj->unk_A54 & 0x1 ) {
+                        func_80075704( i, ctx );
+                    }
+                }
+                break;
+            case 0x600:
+                obj = &D_800D2C3C[0];
+                for ( i = 0; i < 12; i += 3, obj += 3 ) {
+                    if ( obj->unk_A54 & 0x1 ) {
+                        func_80075704( i, ctx );
+                    }
+                }
+                obj = &D_800D2C3C[1];
+                for ( i = 1; i < 12; i += 3, obj += 3 ) {
+                    if ( obj->unk_A54 & 0x1 ) {
+                        func_80075704( i, ctx );
+                    }
+                }
+                break;
+            }
+            if ( ctx->unk_7524 >= 0x600 ) {
+                ctx->unk_7524 -= 0x600;
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80077D08);
 
