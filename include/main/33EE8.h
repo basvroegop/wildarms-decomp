@@ -11,7 +11,11 @@
 #include "main/btl_local.h"
 #include "main/game_tables.h"
 
-extern RECT             D_800C85A4[];       // .data: the text box panel rects (41554)
+extern s8               D_800C7F6C[3][16];  // .data (still asm): func_800465D8's unk_1C steps,
+                                            // by row (unk_1C at 4, at 0, else)
+extern RECT             D_800C85A4[];       // .data: the text box panel rects (41554); [3] the
+                                            // choice panel's, [4]..[6] D_80117A18's ([4] and [5]
+                                            // the timer without and with tenths)
 extern s32              D_800D2620;
 extern s32              D_800D2624;
 extern s16              D_800D2628;
@@ -49,6 +53,24 @@ extern s16              D_800D2C4C;         // set to 1 by func_8004BB0C
 extern s16              D_800D2C6A;         // the screen's columns + 1 (func_8004BB0C)
 extern s16              D_800D2C72;         // its rows + 1
 extern s16              D_800D3052;         // its columns
+extern s16              D_800D2E5C;         // the menu func_8004EAF0 opens
+extern s16              D_800D2E40;         // .sbss common defined here (func_8004D5FC)
+extern s32              D_800D2E2C;         // indexes D_800C75E8 (func_8004BD4C)
+extern s16              D_800C75E8[][3];    // 10770's .data: three halfwords per record for
+                                            // D_800D2D9C (also 1EEF4)
+extern u8               D_800D2DE0;         // .sbss common: nonzero clears the flags and script
+                                            // variables when a map starts (func_8004BD4C)
+extern s32              D_800D2604;         // 281D4's .sdata (still asm)
+extern s32              D_800D2614;
+extern s32              D_8010E158;         // in the range of D_8010DFB8, like 2D704's
+extern s32              D_8010E15C;         // D_8010E160
+extern u16              D_800D3048;         // the ground func_80043024 found (2D704 reaches
+                                            // it through $gp)
+extern s16              D_800D2F80;         // .sbss common defined here: how many script
+                                            // starts wait (at most 4, func_800500F4)
+extern s32              D_801176E8[4];      // the waiting starts: actor kind,
+extern s32              D_801176D8[4];      // flag to set,
+extern UnkActor_8003ADE8 *D_8011FB18[4];    // and actor
 extern u8               *D_800D2C80;        // .sbss commons defined here: parts of the map data
 extern u8               *D_800D2C74;        // (func_8004BBE4); func_80025208's -9 and -16
 
@@ -78,6 +100,7 @@ void func_80044B08( unkActorBody_t *body, s32 *dx, s32 *dz );
 s32  func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz );   // 1 + the actor hit
 void func_80044F64( void );
 void func_80044F78( void );
+void func_80044F88( unkActorBody_t *body );
 s32  func_800457C8( unkActorBody_t *body );     // 1 + the actor at body's place, or 0
 void func_800458BC( s32 slot );
 void func_800458D0( s32 slot );
@@ -97,7 +120,7 @@ s32  func_800460CC( s32 id );          // how many of entry id the list holds
 s32  func_80046124( s32 id );       // equipment slots holding entry id
 s32  func_80046178( s32 ch, s32 slot, s32 i );
 s32  func_800461DC( UnkStruct_800A8950 *rec, s32 i, s32 id );
-void func_80046274( unkCharacter_t *ch, s32 arg1, s32 arg2 );   // fills D_801064C0 from ch
+void func_80046274( unkCharacter_t *ch, s32 slot, s32 list );   // fills D_801064C0 from ch
 void func_800465D8( s32 id, s32 level );
 s32  func_800467C4( s32 id, s32 exp );    // levels gained
 void func_800468F8( void );
@@ -109,11 +132,13 @@ UnkStruct_800139CC *func_8004702C( s32 id );
 s32  func_80047048( s32 id );
 s32  func_80047090( s32 id );
 s32  func_800470BC( UnkStruct_800139CC *rec );
+s32  func_80047114( s32 id, s32 mode, s32 target );    // a D_800C7F9C handler; reads no mode
 s32  func_800475B8( s32 id, s32 mode, s32 target );
 s32  func_80047718( s32 id, s32 mode, s32 target );
 s32  func_800477B4( s32 id, s32 mode, s32 target );
 s32  func_80047874( s32 arg0, s32 arg1, s32 arg2 );    // a D_800C7F9C handler; reads no argument
 s32  func_800478AC( void );         // a D_800C7F9C handler
+s32  func_80047928( void );         // a D_800C7F9C handler
 s32  func_80047C88( s32 id );       // a D_800C7F9C handler; no return value
 s32  func_80047B24( s32 id, s32 arg1, s32 arg2 );
 s32  func_80047D0C( s32 id, s32 mode, s32 target );
@@ -177,7 +202,7 @@ s32  func_8004A26C( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
 void func_8004A338( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
 s32  func_8004A3B4( void );          // func_80047D58 for the battle handlers
 s32  func_8004A45C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-void func_8004A4E4( UnkCtx_80071C48 *ctx );
+s32  func_8004A4E4( UnkCtx_80071C48 *ctx );     // the last handler's result (the callers drop it)
 void func_8004A9F8( void );
 s32  func_8004AA24( unk80133EBC_t *rec );
 void func_8004AA90( unkGame_t *game, s32 kind );
@@ -219,7 +244,7 @@ void func_8004FFDC( void );
 s32  func_80050014( void );
 void func_8005008C( void );
 s32  func_800500AC( void );
-void func_800500F4( u8 arg0, s32 arg1, UnkActor_8003ADE8 *actor );
+void func_800500F4( s32 kind, s32 flag, UnkActor_8003ADE8 *actor );
 void func_800502E0( s32 i );
 void func_80050354( s32 i );
 void func_800503F0( void );
