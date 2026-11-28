@@ -9,7 +9,6 @@ INCLUDE_ASM("asm/cdstg089/nonmatchings/5F98", func_80154F98);
 
 INCLUDE_ASM("asm/cdstg089/nonmatchings/5F98", func_801551C8);
 
-#ifdef NON_MATCHING
 /*
 ================
 func_801553DC
@@ -33,11 +32,6 @@ void func_801553DC( s32 id )
         }
     }
 }
-#else
-// Exact once unk800D2D38_t has members past unk_4 (header request of the cdstg lane: s32
-// unk_8, unk_C, unk_10; s16 unk_14 .. unk_1E); in game_state.h they are still u8 unk_8[0x18]
-INCLUDE_ASM("asm/cdstg089/nonmatchings/5F98", func_801553DC);
-#endif
 
 INCLUDE_ASM("asm/cdstg089/nonmatchings/5F98", func_80155428);
 
@@ -94,7 +88,6 @@ INCLUDE_ASM("asm/cdstg089/nonmatchings/5F98", func_80155820);
 
 INCLUDE_ASM("asm/cdstg089/nonmatchings/5F98", func_80155988);
 
-#ifdef NON_MATCHING
 /*
 ================
 func_80155A18
@@ -118,11 +111,6 @@ void func_80155A18( s32 id )
         }
     }
 }
-#else
-// Exact once unk800D2D38_t has members past unk_4 (header request of the cdstg lane: s32
-// unk_8, unk_C, unk_10; s16 unk_14 .. unk_1E); in game_state.h they are still u8 unk_8[0x18]
-INCLUDE_ASM("asm/cdstg089/nonmatchings/5F98", func_80155A18);
-#endif
 
 /*
 ================
@@ -140,7 +128,6 @@ void func_80155A64( unk800D2D38_t *rec )
     }
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_80155ACC
@@ -164,13 +151,7 @@ void func_80155ACC( s32 id )
         }
     }
 }
-#else
-// Exact once unk800D2D38_t has members past unk_4 (header request of the cdstg lane: s32
-// unk_8, unk_C, unk_10; s16 unk_14 .. unk_1E); in game_state.h they are still u8 unk_8[0x18]
-INCLUDE_ASM("asm/cdstg089/nonmatchings/5F98", func_80155ACC);
-#endif
 
-#ifdef NON_MATCHING
 /*
 ================
 func_80155B18
@@ -185,11 +166,6 @@ void func_80155B18( unk800D2D38_t *rec )
     }
     rec->unk_10 += 1;
 }
-#else
-// Exact once unk800D2D38_t has members past unk_4 (header request of the cdstg lane: s32
-// unk_8, unk_C, unk_10; s16 unk_14 .. unk_1E); in game_state.h they are still u8 unk_8[0x18]
-INCLUDE_ASM("asm/cdstg089/nonmatchings/5F98", func_80155B18);
-#endif
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_80155EA4[7] = {

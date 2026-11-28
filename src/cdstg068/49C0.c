@@ -23,7 +23,6 @@ INCLUDE_ASM("asm/cdstg068/nonmatchings/49C0", func_80153B90);
 
 INCLUDE_ASM("asm/cdstg068/nonmatchings/49C0", func_80153C4C);
 
-#ifdef NON_MATCHING
 /*
 ================
 func_80153D4C
@@ -47,17 +46,11 @@ void func_80153D4C( s32 id )
         }
     }
 }
-#else
-// Exact once unk800D2D38_t has members past unk_4 (header request of the cdstg lane: s32
-// unk_8, unk_C, unk_10; s16 unk_14 .. unk_1E); in game_state.h they are still u8 unk_8[0x18]
-INCLUDE_ASM("asm/cdstg068/nonmatchings/49C0", func_80153D4C);
-#endif
 
 INCLUDE_ASM("asm/cdstg068/nonmatchings/49C0", func_80153D98);
 
 INCLUDE_ASM("asm/cdstg068/nonmatchings/49C0", func_80153F64);
 
-#ifdef NON_MATCHING
 /*
 ================
 func_80153FDC
@@ -81,11 +74,6 @@ void func_80153FDC( s32 id )
         }
     }
 }
-#else
-// Exact once unk800D2D38_t has members past unk_4 (header request of the cdstg lane: s32
-// unk_8, unk_C, unk_10; s16 unk_14 .. unk_1E); in game_state.h they are still u8 unk_8[0x18]
-INCLUDE_ASM("asm/cdstg068/nonmatchings/49C0", func_80153FDC);
-#endif
 
 INCLUDE_ASM("asm/cdstg068/nonmatchings/49C0", func_80154028);
 

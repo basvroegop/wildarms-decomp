@@ -495,7 +495,13 @@ typedef struct {
                                     // the two text lines func_8005403C draws at rows 3, 4; [13]
                                     // a D_80133DD8.unk_174 entry (func_800588A4); [19] tested
                                     // by func_80045F84
-    u8              unk_50[0x7C];
+    u8              unk_50[0x8];
+    s32             unk_58;         // read by the map programs (BIN\CDSTG.BIN): cdstg040 tests
+    s32             unk_5C;         // unk_58..unk_60 for 1, one per character
+    s32             unk_60;
+    u8              unk_64[0x4];
+    s32             unk_68;         // the map programs: an index of 4-byte records (cdstg027)
+    u8              unk_6C[0x60];
     s32             unk_CC;         // the number of the script func_800502E0 started
     u8              unk_D0[0x4];
     s32             unk_D4;         // func_80058A98 tests it for 0 (= D_8010E08C)
@@ -695,7 +701,15 @@ typedef struct {
 typedef struct {
     unkActorAnim_t  *unk_0;         // its animation, set up again while flag 0x1000 is set
     s32             unk_4;          // an id; < 0 while off (func_8002FB14)
-    u8              unk_8[0x18];
+    s32             unk_8;          // the rest is the map program's (BIN\CDSTG.BIN): the
+    s32             unk_C;          // widths of its 127 programs' accesses agree
+    s32             unk_10;
+    s16             unk_14;
+    s16             unk_16;
+    s16             unk_18;
+    s16             unk_1A;
+    s16             unk_1C;
+    s16             unk_1E;
 } unk800D2D38_t;
 
 // one level of the script's loop stack, D_8012D108.unk_80 (func_8004CAEC; placeholder names, R7)

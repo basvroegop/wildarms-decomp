@@ -13,6 +13,7 @@ void func_8015E128( unk800D2D38_t *rec, char **argv, u32 arg );
 void func_8015DB6C( void );
 void func_8015DEAC( void );
 void func_8015DD0C( void );
+void func_8015DC08( void );
 int  main( int argc, char **argv );
 
 // this unit's .data

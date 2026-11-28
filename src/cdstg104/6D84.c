@@ -5,7 +5,6 @@
 #include <abs.h>
 #include "cdstg104/6D84.h"
 
-#ifdef NON_MATCHING
 /*
 ================
 func_80155D84
@@ -29,11 +28,6 @@ void func_80155D84( s32 id )
         }
     }
 }
-#else
-// Exact once unk800D2D38_t has members past unk_4 (header request of the cdstg lane: s32
-// unk_8, unk_C, unk_10; s16 unk_14 .. unk_1E); in game_state.h they are still u8 unk_8[0x18]
-INCLUDE_ASM("asm/cdstg104/nonmatchings/6D84", func_80155D84);
-#endif
 
 INCLUDE_ASM("asm/cdstg104/nonmatchings/6D84", func_80155DD0);
 

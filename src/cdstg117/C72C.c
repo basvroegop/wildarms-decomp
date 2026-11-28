@@ -25,7 +25,6 @@ INCLUDE_ASM("asm/cdstg117/nonmatchings/C72C", func_8015C7D8);
 
 INCLUDE_ASM("asm/cdstg117/nonmatchings/C72C", func_8015C954);
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8015CB70
@@ -59,13 +58,54 @@ void func_8015CB70( s32 id )
         }
     }
 }
-#else
-// Exact once unk800D2D38_t has members past unk_4 (header request of the cdstg lane: s32
-// unk_8, unk_C, unk_10; s16 unk_14 .. unk_1E); in game_state.h they are still u8 unk_8[0x18]
-INCLUDE_ASM("asm/cdstg117/nonmatchings/C72C", func_8015CB70);
-#endif
 
-INCLUDE_ASM("asm/cdstg117/nonmatchings/C72C", func_8015CD20);
+/*
+================
+func_8015CD20
+
+A drifting particle: after its delay unk_1E it takes animation record unk_18 at a random place;
+then it moves by unk_14 / unk_16 (in 1/64) against the player's step, and starts again at the
+top (or the record ends, when unk_4 is negative) once it leaves the screen
+================
+*/
+void func_8015CD20( unk800D2D38_t *rec )
+{
+    unkActorAnim_t *anim;
+
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    if ( rec->unk_1E != 0 ) {
+        if ( --rec->unk_1E == 0 ) {
+            anim = &D_8015E7A8[rec->unk_18];
+            rec->unk_0 = anim;
+            anim->unk_16 = 0x1000;
+            rec->unk_0->unk_1D = 1;
+            rec->unk_0->unk_10 = 400;
+            rec->unk_0->unk_14 = 29;
+            rec->unk_0->unk_26 = D_8015F634->rand() % 320 - 320;
+            rec->unk_0->unk_28 = ( D_8015F634->rand() & 0x7F ) + 120;
+            rec->unk_0->unk_2A = 0;
+        }
+    } else {
+        rec->unk_1A += rec->unk_14;
+        rec->unk_1C += rec->unk_16;
+        rec->unk_0->unk_26 += rec->unk_1A >> 6;
+        rec->unk_0->unk_28 -= rec->unk_1C >> 6;
+        rec->unk_0->unk_26 -= D_8015F634->unk_18->unk_410->unk_4;
+        rec->unk_0->unk_28 -= D_8015F634->unk_18->unk_410->unk_8;
+        rec->unk_1A &= 0x3F;
+        rec->unk_1C &= 0x3F;
+        if ( rec->unk_0->unk_28 < -120 || rec->unk_0->unk_26 > 160 ) {
+            if ( rec->unk_4 < 0 ) {
+                rec->unk_4 = 0;
+                return;
+            }
+            rec->unk_0->unk_26 = D_8015F634->rand() % 320 - 320;
+            rec->unk_0->unk_28 = 104;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg117/nonmatchings/C72C", func_8015CFAC);
 
@@ -75,7 +115,6 @@ INCLUDE_ASM("asm/cdstg117/nonmatchings/C72C", func_8015D218);
 
 INCLUDE_ASM("asm/cdstg117/nonmatchings/C72C", func_8015D2BC);
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8015D440
@@ -99,11 +138,6 @@ void func_8015D440( s32 id )
         }
     }
 }
-#else
-// Exact once unk800D2D38_t has members past unk_4 (header request of the cdstg lane: s32
-// unk_8, unk_C, unk_10; s16 unk_14 .. unk_1E); in game_state.h they are still u8 unk_8[0x18]
-INCLUDE_ASM("asm/cdstg117/nonmatchings/C72C", func_8015D440);
-#endif
 
 INCLUDE_ASM("asm/cdstg117/nonmatchings/C72C", func_8015D48C);
 

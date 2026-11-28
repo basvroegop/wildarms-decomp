@@ -68,7 +68,16 @@ void func_80159F18( s32 id )
     }
 }
 
-INCLUDE_ASM("asm/cdstg057/nonmatchings/ACD4", func_80159F60);
+/*
+================
+func_80159F60
+================
+*/
+void func_80159F60( unk800D2D38_t *rec )
+{
+    D_8015F634->unk_60 = 0x02000000;
+    rec->unk_4 = 0;
+}
 
 /*
 ================
@@ -94,6 +103,12 @@ void func_80159F78( void )
         }
     }
 }
+
+// the handlers main runs, by script argument
+unkStageHandler_t D_8015A338[2] = {
+    { func_80159D94, func_80159EC4 },
+    { func_80159F18, func_80159F60 },
+};
 
 /*
 ================

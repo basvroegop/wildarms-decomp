@@ -15,7 +15,6 @@ INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", func_8015C580);
 
 INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", func_8015C6C4);
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8015C710
@@ -116,11 +115,6 @@ void func_8015C710( unk800D2D38_t *rec )
         loaded++;
     }
 }
-#else
-// Exact once unk800D2D38_t has members past unk_4 (header request of the cdstg lane: s32
-// unk_8, unk_C, unk_10; s16 unk_14 .. unk_1E); in game_state.h they are still u8 unk_8[0x18]
-INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", func_8015C710);
-#endif
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_8015CF3C[3] = {

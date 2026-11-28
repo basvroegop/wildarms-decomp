@@ -26,7 +26,32 @@ void func_8015DB6C( void )
     D_8015F634->unk_18->unk_E4[2].unk_0.unk_20 = 0;
 }
 
-INCLUDE_ASM("asm/cdstg040/nonmatchings/EB6C", func_8015DC08);
+/*
+================
+func_8015DC08
+================
+*/
+void func_8015DC08( void )
+{
+    if ( D_8015F634->unk_44->unk_58 == 1 ) {
+        D_8015F634->unk_18->unk_434[0] = 0x28;
+        D_8015F634->unk_18->unk_E4[0].unk_0.unk_4 = 0x1E0;
+        D_8015F634->unk_18->unk_E4[0].unk_0.unk_8 = 0x55C;
+        D_8015F634->unk_18->unk_E4[0].unk_0.unk_20 = 0;
+    }
+    if ( D_8015F634->unk_44->unk_5C == 1 ) {
+        D_8015F634->unk_18->unk_434[1] = 0x28;
+        D_8015F634->unk_18->unk_E4[1].unk_0.unk_4 = 0x1C8;
+        D_8015F634->unk_18->unk_E4[1].unk_0.unk_8 = 0x57C;
+        D_8015F634->unk_18->unk_E4[1].unk_0.unk_20 = 0;
+    }
+    if ( D_8015F634->unk_44->unk_60 == 1 ) {
+        D_8015F634->unk_18->unk_434[2] = 0x28;
+        D_8015F634->unk_18->unk_E4[2].unk_0.unk_4 = 0x1F8;
+        D_8015F634->unk_18->unk_E4[2].unk_0.unk_8 = 0x57C;
+        D_8015F634->unk_18->unk_E4[2].unk_0.unk_20 = 0;
+    }
+}
 
 /*
 ================

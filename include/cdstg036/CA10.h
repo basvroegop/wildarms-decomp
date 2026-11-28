@@ -11,10 +11,20 @@ void func_8015D4CC( void );
 void func_8015D48C( void );
 void func_8015CF28( unk800D2D38_t *rec );
 s32  func_8015C1D0( void );
+void func_8015BA10( s32 n );
+void func_8015BD1C( unk800D2D38_t *rec, char **argv, u32 arg );
+void func_8015C21C( unk800D2D38_t *rec, char **argv );
+void func_8015C4DC( unk800D2D38_t *rec, char **argv );
+void func_8015CA00( unk800D2D38_t *rec, char **argv );
+void func_8015CCA4( s32 n );
+void func_8015CD54( unk800D2D38_t *rec, char **argv, u32 arg );
+void func_8015CEDC( s32 n );
 int  main( int argc, char **argv );
 
+// this unit's .data
+extern unkStageHandler_t    D_8015D7EC[6];  // the handler table main dispatches through
+
 // this unit's .data (still asm)
-extern unkStageHandler_t    D_8015D7EC[];   // the handler table main dispatches through
 extern u16                  D_8015D850[256];   // the colours func_8015CF28 loads
 
 #endif /* CDSTG036_CA10_H */

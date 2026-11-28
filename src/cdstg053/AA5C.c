@@ -95,6 +95,16 @@ void func_80159FE0( unk800D2D38_t *rec )
 
 INCLUDE_ASM("asm/cdstg053/nonmatchings/AA5C", func_80159FF8);
 
+// the handlers main runs, by script argument
+unkStageHandler_t D_8015A3B4[6] = {
+    { func_80159A84, func_80159B84 },
+    { NULL, func_80159D28 },
+    { NULL, func_80159D28 },
+    { NULL, func_80159D28 },
+    { func_80159E04, func_80159F44 },
+    { func_80159F98, func_80159FE0 },
+};
+
 /*
 ================
 main

@@ -14,10 +14,24 @@ s32  func_8015D0C4( void );
 void func_8015D3C0( u8 *dst, u8 *src );
 void func_8015D134( void );
 s32  func_8015D28C( s32 n );
+void func_8015D61C( s32 n );
+void func_8015D838( unk800D2D38_t *rec );
+void func_8015DAB4( unk800D2D38_t *rec );
+void func_8015DD40( s32 n );
+void func_8015DDF8( unk800D2D38_t *rec );
+void func_8015E008( unk800D2D38_t *rec, char **argv );
+void func_8015E358( s32 n );
+void func_8015E480( unk800D2D38_t *rec, char **argv, u32 arg );
+void func_8015EBB8( unk800D2D38_t *rec, char **argv, u32 arg );
+void func_8015EEC0( unk800D2D38_t *rec, char **argv, u32 arg );
+void func_8015F44C( s32 n );
+void func_8015F6AC( unk800D2D38_t *rec, char **argv, u32 arg );
 int  main( int argc, char **argv );
 
+// this unit's .data
+extern unkStageHandler_t    D_8016012C[9];  // the handler table main dispatches through
+
 // this unit's .data (still asm)
-extern unkStageHandler_t    D_8016012C[];   // the handler table main dispatches through
 extern unk800D2D38_t D_801601F8[32];    // the records main runs the program for (the map descriptor points here)
 extern s32                  D_801600EC;
 

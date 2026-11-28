@@ -300,29 +300,28 @@ the header address in D_8012D154.
   program has a $gp-relative access, the exec headers have gp0 0, and cdstg001's 8-byte handler
   table is in .data and reached with lui/addiu (-G8 puts it in .sdata, and the link fails).
 - **Handler tables:** in C (`unkStageHandler_t <table>[n]`, the map unit's .data subsegment) in the
-  73 programs with the 0xB0 or 0x98 main, with a prototype for every handler: init `( s32 n )`,
+  73 programs with the 0xB0 or 0x98 main (and, since part 3, the 12 with the 0xE0 main), with a prototype for every handler: init `( s32 n )`,
   update with the arguments its body reads of main's (record, argv, the table's unk_14). Ten
-  handlers sit in both slots and keep the init form. The 12 programs with the 0xE0 main keep their
-  tables in asm: their update slots are also called with (-argc, argv), so no prototype fits.
+  handlers sit in both slots and keep the init form. (Part 2 left the 12 programs with the 0xE0 main in asm; part 3 converted them, see below.)
 - **The 32 records of a map:** the map descriptor (rodata at 0x8014F040) points at a table of 32
   0x20-byte records in the map unit's data: main's `unk800D2D38_t` (D_800D2D38), declared as
-  such per program. The map programs use the 0x18 bytes past unk_4 as their own. Over all update
-  handlers of the 127 programs the accesses through the record are words at +8, +C, +10 and
-  halfwords at +14..+1E, with no conflict. `game_state.h` still has `u8 unk_8[0x18]` there (a
-  header request); with those members 33 drafts are byte-exact (checked with a local copy of the
-  header) and parked as INCLUDE_ASM plus a NON_MATCHING draft: the palette fade (5 programs),
-  the free-record setters (14 + 7), the 8-record random spawn (4) and 3 small handlers. Nearly all
-  remaining handlers read that tail.
+  such per program. The map programs use the 0x18 bytes past unk_4 as their own: over all update
+  handlers of the 127 programs the accesses are words at +8, +C, +10 and halfwords at +14..+1E,
+  with no conflict. Part 3 gave the type these members (header grant), and the 33 drafts that
+  waited for them are C.
+- **0xE0 programs:** their handler tables are C too (part 3): the table is plain data, each
+  handler declared as its body reads its arguments; the (-argc, argv) call goes through the
+  unprototyped update slot that already carries the R25 exception.
 - **Memory past the program:** some programs use addresses past t_size (cdstg076's SVECTOR table
   D_8015DE90, for example): their bss. The modules do not model it yet; C declares such data
   `extern` and the linker resolves it from the undefined-symbols list.
-- **Also open:** D_8010DFB8 (interface +0x44) is read at +0x58, +0x5C, +0x60 and +0x68 by several
-  maps, inside the opaque `unk_50[0x7C]` of `unk8010DFB8_t` (a header request too).
+- **D_8010DFB8** (interface +0x44) is read at +0x58, +0x5C, +0x60 and +0x68 by several maps; part 3
+  made them members of `unk8010DFB8_t` (header grant).
 
 ### Progress (`make progress`)
 
-All 127 modules: 1089 of 1755 functions in C under the rules (before lane 1: 2; after lane 1:
-911), 122048 of 383680 bytes, plus the 33 parked drafts above. The 254 NONE2 functions are
+All 127 modules: 1129 of 1755 functions in C under the rules (before lane 1: 2; after lane 1:
+911; after part 2: 1089), 131336 of 383680 bytes. The 254 NONE2 functions are
 excluded as ORIGINAL-ASM. The per-module numbers in the appendix are those of the split (before
 the C).
 
