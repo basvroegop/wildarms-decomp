@@ -326,7 +326,7 @@ main points into any of the data blocks above.
 1. **0x8017C654**, which 7D52C calls, is not a function start in any CDEF/CDGD entry (section 4).
 2. **CDSTG between t_size and 0x15000:** code fragments. Stale buffer contents is the likely reading, but
    it is not verified.
-3. **CDSTG .data:** not attributed to the units. It holds the map unit's handler table and the common
+3. **CDSTG .data:** partly attributed: the common unit's table D_8015F6DC is C in all 127 programs (2026-11-28); the map units' handler tables are still asm. Otherwise not attributed to the units. It holds the map unit's handler table and the common
    unit's tables (for example cdstg000's 0x8015F6DC, signed bytes read by the 0x168-byte function).
 4. **CDSTG bss:** the headers have b_addr/b_size 0, and whether the programs use memory past t_size was not
    checked.
@@ -334,8 +334,7 @@ main points into any of the data blocks above.
    the version is not determined.
 6. **cdstg050** has two map units, from a single const item after the jump tables (rodata 0x8015A978, user
    func_8015B988). That is a low-confidence boundary.
-7. **The common CDSTG unit** is the same source in 127 programs. Once its functions are C, it can move to
-   one shared file, as main's shared units did.
+7. ~~The common CDSTG unit~~: done (2026-11-28), one shared file `src/cdstg000/103D0.c`.
 
 ## Appendix: CDSTG modules
 
