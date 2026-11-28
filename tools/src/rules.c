@@ -329,6 +329,46 @@ static int note_cites_source(const srcfile_t *f, int line)
     return 0;
 }
 
+/* The program a file belongs to on its own: the directory under src/ or include/ when it names one
+   module (boot, opening, ut0, cdefNN, cdgdNN, cdstgNNN), else NULL (main's and other shared files,
+   which every program may include). Globals of two different programs never meet in one link, and
+   the overlays reuse each other's addresses, so R2 compares them only within one program. */
+static int module_of(const char *path, char *out, size_t n)
+{
+    const char *p = strstr(path, "src/");
+    const char *q = strstr(path, "include/");
+    if (q && (!p || q < p))
+        p = q + 8;
+    else if (p)
+        p += 4;
+    else
+        return 0;
+    const char *e = strchr(p, '/');
+    if (!e || (size_t)(e - p) >= n)
+        return 0;
+    memcpy(out, p, e - p);
+    out[e - p] = 0;
+    static const struct { const char *pre; int digits; } k[] = {
+        {"boot", 0}, {"opening", 0}, {"ut", 1}, {"cdef", 2}, {"cdgd", 2}, {"cdstg", 3}};
+    for (size_t i = 0; i < sizeof k / sizeof k[0]; i++) {
+        size_t l = strlen(k[i].pre);
+        if (strncmp(out, k[i].pre, l) != 0 || strlen(out) != l + k[i].digits)
+            continue;
+        int ok = 1;
+        for (const char *c = out + l; *c; c++)
+            ok &= isdigit((unsigned char)*c) != 0;
+        if (ok)
+            return 1;
+    }
+    return 0;
+}
+
+static int other_programs(const char *pa, const char *pb)
+{
+    char ma[32], mb[32];
+    return module_of(pa, ma, sizeof ma) && module_of(pb, mb, sizeof mb) && strcmp(ma, mb) != 0;
+}
+
 /* ------------------------------------------------------------------ */
 /* R1 and R2 indexes                                                   */
 
@@ -625,6 +665,8 @@ static void check_r1_r2(ruleset_t *rs)
                 continue;
             if (a->f->is_sdk && b->f->is_sdk)
                 continue; /* the SDK's own headers are vendor material, not reconstructed source */
+            if (other_programs(a->f->path, b->f->path))
+                continue; /* two programs, never linked together */
             map_put(&done, a->name, (void *)1);
             if (a->f->is_sdk) { /* report on our side of an SDK clash */
                 gdecl_t *t = a; a = b; b = t;
