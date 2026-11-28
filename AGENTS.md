@@ -412,8 +412,6 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   - het prototype van `func_800995D8`;
   - `func_80076714` (wel of niet ORIGINAL-ASM).
 - **Open uit de CDSTG-lane (2026-11-28):**
-  - `unk800D2D38_t` (`game_state.h`): CDSTG leest +0x1E als `s16` (een state), binnen de opake `unk_8[0x18]`;
-    daar moet een member komen.
   - `unk80011420_t` (het leadblok als interfacetabel van de mapprogramma's) staat voorlopig in
     `include/cdstg/cdstg.h`. Zodra het leadblok een eigenaar heeft (uitgestelde lijst), neemt main het type over.
 - **Open uit battle-overlays deel 5 (2026-11-28):**
