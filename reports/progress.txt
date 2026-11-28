@@ -1592,23 +1592,23 @@ module opening (extracted/OPENING.EXE)
    DecDCTvlcSize                0x8015F0C0  0x30 bytes
    DecDCTvlc                    0x8015F0F0  0x364 bytes
 module ut0 (extracted/UT0.OVR)
-  matched under the rules      2 / 47    functions (  4.3%)         16 / 55440    bytes (  0.0%)
-  bytes matched                2 / 47    functions (  4.3%)         16 / 55440    bytes (  0.0%)
+  matched under the rules     31 / 47    functions ( 66.0%)       8892 / 55440    bytes ( 16.0%)
+  bytes matched               31 / 47    functions ( 66.0%)       8892 / 55440    bytes ( 16.0%)
  unit src/ut0/9AC.c
-  matched under the rules      0 / 7     functions (  0.0%)          0 / 5876     bytes (  0.0%)
-  bytes matched                0 / 7     functions (  0.0%)          0 / 5876     bytes (  0.0%)
+  matched under the rules      6 / 7     functions ( 85.7%)       1044 / 5876     bytes ( 17.8%)
+  bytes matched                6 / 7     functions ( 85.7%)       1044 / 5876     bytes ( 17.8%)
  unit src/ut0/20A0.c
-  matched under the rules      1 / 18    functions (  5.6%)          8 / 14760    bytes (  0.1%)
-  bytes matched                1 / 18    functions (  5.6%)          8 / 14760    bytes (  0.1%)
+  matched under the rules     15 / 18    functions ( 83.3%)       4244 / 14760    bytes ( 28.8%)
+  bytes matched               15 / 18    functions ( 83.3%)       4244 / 14760    bytes ( 28.8%)
  unit src/ut0/5A48.c
-  matched under the rules      0 / 7     functions (  0.0%)          0 / 11596    bytes (  0.0%)
-  bytes matched                0 / 7     functions (  0.0%)          0 / 11596    bytes (  0.0%)
+  matched under the rules      3 / 7     functions ( 42.9%)        620 / 11596    bytes (  5.3%)
+  bytes matched                3 / 7     functions ( 42.9%)        620 / 11596    bytes (  5.3%)
  unit src/ut0/8794.c
-  matched under the rules      1 / 5     functions ( 20.0%)          8 / 5832     bytes (  0.1%)
-  bytes matched                1 / 5     functions ( 20.0%)          8 / 5832     bytes (  0.1%)
+  matched under the rules      3 / 5     functions ( 60.0%)       1064 / 5832     bytes ( 18.2%)
+  bytes matched                3 / 5     functions ( 60.0%)       1064 / 5832     bytes ( 18.2%)
  unit src/ut0/9E5C.c
-  matched under the rules      0 / 10    functions (  0.0%)          0 / 17376    bytes (  0.0%)
-  bytes matched                0 / 10    functions (  0.0%)          0 / 17376    bytes (  0.0%)
+  matched under the rules      4 / 10    functions ( 40.0%)       1920 / 17376    bytes ( 11.0%)
+  bytes matched                4 / 10    functions ( 40.0%)       1920 / 17376    bytes ( 11.0%)
  MATCH-PENDING (bytes match, a [match] rule fails): 0
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.ut0.txt; excluded from both numbers): 0

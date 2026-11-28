@@ -79,10 +79,38 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
   func_801BDB78. func_800A7128 calls func_801B0AD4, func_801B5A48, func_801BB41C and func_801BD438.
   func_800258F4 (13CAC) reaches the overlay's pad reader as well. All 17 placeholder names are in
   `config/symbols.ut0.txt` and `config/symbols.main.txt`.
-- **Libraries:** none (`config/original_asm.ut0.txt`).
+- **Libraries:** none (`config/original_asm.ut0.txt`). Every libapi/libgpu/libc call (`_card_*`,
+  `open`/`read`/`erase`, `TestEvent`, `SetPolyFT4`, `sprintf`, ...) goes to WILDARMS.EXE's copy.
+- **Build flags (2026-11-28):** `-G0`, like the battle overlays (Makefile, `build/ut0/%.o: GSIZE := 0`).
+  None of the 47 functions addresses anything through `$gp` (0 of ~16000 instructions; main has
+  ~2300), while its small initialised data (the word D_801BE490, the halfwords D_801BE494 and
+  D_801BFA10 on) sits in its .data and is reached with `lui`/`addiu`, where `-G8` would give it a
+  .sdata of its own.
+- **Source lineage:** the memory card layer follows the PsyQ card samples: the eight events
+  SwCARD/HwCARD x IOE/ERROR/TIMOUT/NEW of `sample/old/ETC/CARD/CARD.C` (func_801B1DB4,
+  func_801B1F68), its `_clear_event`/`_card_event_x` (func_801B0A1C with UnDeliverEvent as in
+  `addons/etc/CARD/MAX/CARD.C`, func_801B5924), and the kanji sample's `ascii2sjis` (func_801B260C,
+  the int-returning `sample/kanji/ASC2SJIS/ASC2SJIS.C`, statement for statement; its two tables are
+  D_801BE390/D_801BE39C). They are compiled into the overlay, not library objects.
+- **Calls without a prototype:** UT0's source had no prototype of func_800A7318/func_800A735C (966F8)
+  in scope: 12 functions pass lhu-loaded halfwords and computed ints unextended into their s16
+  parameters. The C of those functions is parked as exact drafts until 966F8.h drops the two
+  prototypes (a header request; 966F8's own callers follow the definitions, and main stays OK).
+- **Unit evidence found while matching:**
+  - func_801B6F28 (unit 5A48 by its jump table at 0x638) loads "bu%02X:" and "bu%02X:*.*" from
+    20A0's rodata (0x354, 0x35C), and 5A48's own rodata has no copy. Either 20A0 defines them as
+    named const arrays that 5A48 declares, or the 20A0/5A48 cut is wrong; the jump-table order
+    (20A0's at 0x378-0x620, then 5A48's strings at 0x620) supports the cut, so the arrays are the
+    likelier reading.
+  - The .data table D_801BE23C (64 item names, func_801B599C) points at 9AC's rodata strings
+    (0x0-0x2EC), so the first .data object belongs to unit 9AC.
 - **Shared code:** func_801B0AC4, 0x10 bytes. Its masked bytes equal SsSetStereo/_SsVmDamperOff in
   main, boot and opening, but it is only a two-instruction store and is not a library copy.
-- **Progress:** 2 of 47 functions in C (the empty functions).
+- **Progress:** 31 of 47 matched under the rules (was 2). Exact drafts waiting for the 966F8.h request:
+  func_801B8430, func_801B2830, func_801B6BCC, func_801BB6D8, func_801BD84C, func_801BCEAC. Drafts
+  with a residue: func_801B98AC (52 words), func_801BDB78 (32 words). Not started: the eight large
+  functions func_801B0AD4, func_801B2B50, func_801B4738, func_801B5A48, func_801B6F28,
+  func_801B8794, func_801B9E5C, func_801BBA8C.
 
 ## 4. BIN\CDEF.BIN: modules cdef00-cdef12 (part 1)
 

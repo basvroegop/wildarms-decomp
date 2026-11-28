@@ -90,7 +90,8 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
   maspsx; `GSIZE` per module in de Makefile). Bewijs: geen enkele van de 655 functies spreekt iets via `$gp` aan,
   geen overlay heeft eigen `.sdata`/`.sbss`, en kleine eigen data (een CVECTOR-initialisatie van 4 bytes, losse
   `.data`-woorden) staat in retail in `.rodata`/`.data` met `lui`/`addiu`. Met `-G0` blijven alle 165 gates OK.
-  De CDSTG-programma's tonen hetzelfde (geen `$gp`-toegang, gp0 0), maar bouwen tot nu toe met `-G8` exact.
+  CDSTG en ut0 bouwen om dezelfde reden met `-G0` (geen `$gp`-toegang; kleine data via `lui`/`addiu`). Alleen
+  main, boot en opening gebruiken `-G8`.
 - **`$gp`-model [geverifieerd 2026-11-25]:** maspsx kiest `$gp` zelf, net als aspsx: alleen voor de `.sdata`,
   `.sbss` en kleine commons van het eigen bestand. GNU as draait daarom met **`-G0`**, en maspsx met
   `--use-comm-section` (de standaard van ccpsx). Gevolgen voor de bron:
@@ -418,6 +419,16 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   - `UnkRay_80086620` van `main/74684.h` naar `btl_local.h` (cdef07 neemt nu `main/74684.h` op);
   - gedeelde helpers in `btl_local.h` voor `&ctx->unk_64[ctx->unk_54[0]]` en `&group->unk_1C[group->unk_C[j]]`
     (in elke overlay; zonder byte-effect getest).
+- **Open uit de ut0-lane (2026-11-28):**
+  - `966F8.h`: de prototypes van `func_800A7318`/`func_800A735C` laten vallen? ut0 geeft in 12 functies halfwords
+    en ints onuitgebreid door aan hun `s16`-parameters, zoals een aanroep zonder prototype doet. 966F8 zelf roept
+    ze pas na de definities aan; main blijft exact (lokaal getest). Zes exacte ut0-drafts wachten hierop (met
+    `RULE-EXCEPTION: R25` per aanroep). Valt onder besluit A (bewezen per functie).
+  - main-objecten zonder declaratie in main's headers staan voorlopig in `include/ut0/ut0.h` (sectie "move them"):
+    de panelen van `func_800A6548`, `D_800CAC6C`, `D_800D2C40`, `D_800D2C4A`, `D_800D2DF0`, `D_800D2CA8`, en de
+    stringtabellen `D_80019128`, `D_8001945C[21]`, `D_80019528[10]`.
+  - `game_tables.h`: `D_80019600`/`D_80019604` zijn entries 20 en 21 van `char *D_800195B0[22]` (ut0 gebruikt
+    0 en 2-7).
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;

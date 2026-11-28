@@ -46,6 +46,10 @@ $(foreach m,$(OVL_CDEF) $(OVL_CDGD),$(eval build/$(m)/%.o: GSIZE := 0))
 # gp0 0, and their small initialised data is in .data, reached by lui/addiu (cdstg001's 8-byte
 # handler table; -G8 puts it in .sdata).
 $(foreach m,$(OVL_STG),$(eval build/$(m)/%.o: GSIZE := 0))
+# SYS\UT0.OVR was compiled at -G0 as well: none of its 47 functions addresses anything through $gp, and
+# its small initialised data (the word D_801BE490, the halfwords D_801BE494 and D_801BFA10 on) sits in
+# its .data, reached with lui/addiu, where -G8 would put it in a .sdata of its own.
+build/ut0/%.o: GSIZE := 0
 
 # Overlays that live inside an archive are cut out of it into build/blobs/<ARCHIVE>_<nn>.BIN, which is the
 # module's target (extracted/ is read-only): archive:entry size:overlay bytes per entry:entries, all in
