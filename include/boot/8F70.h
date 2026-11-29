@@ -10,6 +10,7 @@
 // D_800D2C86 that the file layer reads, the LZSS ring buffer D_800D2540 and the texture window
 // D_800D2548 (8F70's .sdata has the layout of 10770's), and the STEP_UP/STEP_DOWN fades
 #include "main/10770.h"
+#include "main/11BCC.h"         // the system start-up and shut-down, linked after this file
 #include "main/123A8.h"         // the file layer, linked into this program too
 #include "main/53710.h"         // the printer
 #include "main/53D38.h"         // the LZSS expander
@@ -82,8 +83,8 @@ extern char             D_80046F60[];       // the path of the next program
 s32  func_8004CF6C( void );
 void func_800248B8( void );
 void func_800248CC( void );
-void func_80019BA8( void );
-void func_80019BB0( void );
+void func_80025504( void );
+void func_80025584( void );
 void *func_80025208( s32 id );
 void func_80019BC0( void );
 void func_80019CA0( DISPENV *disp, DRAWENV *draw, s32 buf );
@@ -91,9 +92,5 @@ void func_80019D64( void );
 void func_80019DF0( s32 fade, s32 height );
 void func_80019F38( void );
 void func_80019F9C( void );
-void func_8001AB7C( s32 arg0, s32 arg1 );
-void func_8001AC08( s32 arg0, s32 arg1 );
-void func_8001AC64( void );
-void func_8001ACB0( void );
 
 #endif /* BOOT_8F70_H */

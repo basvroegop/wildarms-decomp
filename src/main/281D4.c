@@ -1046,7 +1046,123 @@ s32 func_8003C320( s32 dx, s32 dz )
     return dir;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003C3A4);
+/*
+================
+func_8003C3A4
+
+While body flag 0x100 is set: with flag 0x1000 the actor turns towards the target place D_8011FB08
+(as 1EEF4's func_80031188 turns the leader), every 30 frames; otherwise it runs its script
+unk_70: two-byte steps (direction, kind; frames), the kind-15 steps three bytes longer with an
+animation (flip, id, entry). 0xFE goes back to the script's start, 0xFF ends it.
+================
+*/
+void func_8003C3A4( UnkActor_8003ADE8 *actor )
+{
+    unkActorBody_t  *body;
+    unkActorAnimEntry_t *entry;
+    unkActorAnimRec_t *rec;
+    s32             dir;
+    s32             turn;
+    s32             done;
+    s32             kind;
+    s32             flip;
+    s32             id;
+    s32             base;
+
+    if ( !( actor->unk_3C.unk_0 & 0x100 ) ) {
+        return;
+    }
+    if ( actor->unk_3C.unk_0 & 0x1000 ) {
+        body = &actor->unk_3C;
+        if ( D_8011FB08.unk_8 == 0 || D_8011FB08.unk_A == 0 ) {
+            D_8011FB08.unk_0 = 0;
+        }
+        if ( D_8011FB08.unk_0 != 0 ) {
+            dir = D_8011FB08.unk_4;
+        } else if ( D_8011FB08.unk_8 == 0 && D_8011FB08.unk_A == 0 ) {
+            body->unk_0 &= ~0x1100;
+            actor->unk_8C = 0;
+        } else {
+            dir = func_8003C320( body->unk_4 - D_8011FB08.unk_C,
+                                 body->unk_8 - D_8011FB08.unk_E ) * 3;
+            D_8011FB08.unk_0 = 30;
+            D_8011FB08.unk_4 = dir;
+        }
+        if ( actor->unk_3C.unk_0 & 0x1000 ) {
+            body->unk_20 = dir;
+            if ( body->unk_22 >= 0 ) {
+                body->unk_22 = dir;
+            }
+            func_80039E78( actor, 0 );
+            func_80039C84( actor );
+        }
+        return;
+    }
+    do {
+        // RULE-EXCEPTION: R30, the step's first byte goes into dir: retail takes its kind with sra
+        // and andi 0xF (cc1 drops both for a byte in a local of its own, which it knows is
+        // zero-extended); it keeps them only for a variable that may be unset on entry, as dir is
+        // on the 0x1100 path above
+        dir = actor->unk_70[0];
+        turn = 0;
+        if ( !( dir & 0x8 ) ) {
+            actor->unk_3C.unk_20 = ( dir & 0xF ) * 3;
+            turn = 1;
+        }
+        kind = dir >> 4 & 0xF;
+        if ( kind != 8 ) {
+            if ( kind == 15 ) {
+                if ( actor->unk_3C.unk_22 >= 0 ) {
+                    actor->unk_3C.unk_22 = 12;
+                }
+                flip = actor->unk_70[2];
+                base = actor->unk_70[4];
+                id = actor->unk_70[3];
+                if ( base != actor->unk_C.unk_14 || base != actor->unk_C.unk_12
+                     || flip != ( actor->unk_C.unk_16 & 1 ) || id + 400 != actor->unk_C.unk_10 ) {
+                    func_8002B6B4( &actor->unk_C, id + 400, base, flip, actor->unk_C.unk_16,
+                                   actor->unk_C.unk_1C );
+                    actor->unk_C.unk_12 = base;
+                    entry = &actor->unk_C.unk_0[actor->unk_C.unk_14];
+                    rec = &actor->unk_C.unk_4[entry->unk_2];
+                    actor->unk_C.unk_18 = rec->unk_0;
+                    actor->unk_C.unk_1A = 0;
+                }
+            } else {
+                actor->unk_3C.unk_22 = kind * 3;
+                func_80039E78( actor, turn << 2 );
+            }
+        }
+        done = actor->unk_74;           // a step whose frames ran out ends the frame's steps
+        if ( done != 0 ) {
+            if ( turn ) {
+                func_80039C84( actor );
+            }
+            actor->unk_74--;
+        }
+        if ( actor->unk_74 != 0 ) {
+            return;
+        }
+        if ( actor->unk_70[0] >> 4 == 15 ) {
+            actor->unk_70 += 5;
+        } else {
+            actor->unk_70 += 2;
+        }
+        if ( actor->unk_70[0] == 0xFE ) {
+            done = 1;
+            actor->unk_70 = actor->unk_6C;
+        }
+        if ( actor->unk_70[0] == 0xFF ) {
+            done = 1;
+            actor->unk_8C = 0;
+            actor->unk_3C.unk_10 = 0;
+            actor->unk_3C.unk_14 = 0;
+            actor->unk_3C.unk_0 &= ~0x100;
+        } else {
+            actor->unk_74 = actor->unk_70[1];
+        }
+    } while ( !done );
+}
 
 /*
 ================

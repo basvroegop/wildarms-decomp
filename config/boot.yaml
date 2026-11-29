@@ -73,10 +73,10 @@ segments:
       - [0x8EE8, rodata, psyq/libspu/spu] # LIBSPU.LIB SPU.OBJ
       - [0x8F30, rodata, psyq/libspu/s_sca] # LIBSPU.LIB S_SCA.OBJ
       # Game code, one C file per translation unit.
-      # 8F70: the boot program (main = func_80019FB4). Its last four functions equal the last four of
-      # main's 10770 (func_800227EC-func_80022920), and its .data has the layout of 10770's first
-      # table (its pointers differ): per program for now (reports/units.md, section 9).
+      # 8F70: the boot program (main = func_80019FB4). Its .data table has the layout of 10770's first
+      # table (its pointers differ). 11BCC after it is main's file (reports/units.md, section 9).
       - [0x8F70, c, 8F70]
+      - { start: 0x9F5C, type: c, name: 11BCC, dir: ../main } # the system start-up and shut-down
       # main's units, linked into this program as whole files (file offsets: this module's)
       - { start: 0xA0B8, type: c, name: 51BE4, dir: ../main } # the sound driver
       - { start: 0xBBE4, type: c, name: 123A8, dir: ../main } # the file layer
@@ -275,6 +275,7 @@ segments:
       - [0x21660, asm, psyq/libspu/s_sca] # LIBSPU.LIB S_SCA.OBJ
       # Game .data.
       - [0x219F4, data, 8F70]
+      - { start: 0x21A98, type: .data, name: 11BCC, dir: ../main } # the BIOS reset vector D_800C7650
       # PsyQ library data, one subsegment per library: each block starts at its 8-byte library header word,
       # or at the first datum its objects reference (as in config/main.yaml).
       - [0x21A9C, data, psyq/libcard] # LIBCARD.LIB: library header word only

@@ -79,13 +79,12 @@ extern s32              D_800C75C8[8];      // .data: the font CLUT rows (func_8
 extern s16              D_800C75E8[][3];    // .data: three halfwords per record for D_800D2D9C
                                             // (33EE8's func_8004BD4C, 1EEF4's func_800313FC,
                                             // which reaches [i][2] as D_800C75EC); [1][2] is
-                                            // the D_800D2DA0 threshold of 2D704's func_800437C0
+                                            // the D_800D2D9C[2] threshold of 2D704's func_800437C0
 extern char             *D_800C7614[2];     // .data: two names (.sdata strings; [0]: the
                                             // PCsim file of func_80025130)
 extern s8               D_800C7620[];       // .data: screen shake offsets
 extern VECTOR           D_800C7640;         // .data: the scale func_80021644 uses while
                                             // D_800D2FB4 bit 0x80 is set
-extern void             (*D_800C7650)( void ); // .data
 
 // read only by this unit's C so far (owners open: .bss commons)
 extern s32              D_800D2EE8;         // subtracted from the view's translation z
@@ -118,9 +117,5 @@ void func_800218A4( void );
 void func_80021904( void );
 void func_80021D14( void );
 void func_80022684( u_long *ot, void *prim );
-void func_800227EC( s32 arg0, s32 arg1 );
-void func_80022878( s32 arg0, s32 arg1 );
-void func_800228D4( void );
-void func_80022920( void );
 
 #endif /* MAIN_10770_H */

@@ -3,10 +3,9 @@
 // position of every file of the game for WILDARMS.EXE (the table at 0x80011020), writes the
 // setting bytes at 0x80011018, and then starts OPENING.EXE, or WILDARMS.EXE with START held,
 // through LoadExec.
-// Its last four functions are main's func_800227EC-func_80022920 (unit 10770): the same
-// instructions, relocated addresses aside, and its .sdata has the layout of 10770's (a deferred
-// decision, AGENTS.md). The small functions at its start stand in for main's functions; those
-// that the units it shares with main call carry main's names (reports/units.md, section 9).
+// Main's 11BCC (the system start-up and shut-down) is linked right after it. This file's .sdata
+// has the layout of 10770's. The small functions at its start stand in for main's functions;
+// those that the units it shares with main call carry main's names (reports/units.md, section 9).
 
 #include "common.h"
 #include <libapi.h>
@@ -84,19 +83,23 @@ void func_800248CC( void )
 
 /*
 ================
-func_80019BA8
+func_80025504
+
+Stands in for main's func_80025504
 ================
 */
-void func_80019BA8( void )
+void func_80025504( void )
 {
 }
 
 /*
 ================
-func_80019BB0
+func_80025584
+
+Stands in for main's func_80025584
 ================
 */
-void func_80019BB0( void )
+void func_80025584( void )
 {
 }
 
@@ -129,7 +132,7 @@ void func_80019BC0( void )
     D_80037728[0].draw.dfe = D_80037728[1].draw.dfe = 0;
     D_80037728[0].draw.isbg = D_80037728[1].draw.isbg = 1;
     D_80037728[0].disp.isinter = D_80037728[1].disp.isinter = 1;
-    func_8001AC64();
+    func_800228D4();
 }
 
 /*
@@ -380,7 +383,7 @@ void main( void )
     D_80034788->unk_7 = 0;
     D_800D2C4E = D_80034788->unk_0;
     D_800D2C86 = D_80034788->unk_7;
-    func_8001AB7C( 1, 0 );
+    func_800227EC( 1, 0 );
     ResetGraph( 0 );
     func_80019BC0();
     func_80019D64();
@@ -529,7 +532,7 @@ void main( void )
         DrawOTag( ot + 511 );
     }
     ResetGraph( 3 );
-    func_8001AC08( 1, 0 );
+    func_80022878( 1, 0 );
     if ( exec ) {
         if ( D_800349B0 & PADstart ) {
             D_800348D4 = D_800114B8;
@@ -543,17 +546,9 @@ void main( void )
         EnterCriticalSection();
         LoadExec( D_80046F60, 0x801FFFF0, 0 );
     } else {
-        func_8001ACB0();
+        func_80022920();
     }
 }
 #else
 INCLUDE_ASM("asm/boot/nonmatchings/8F70", main);
 #endif
-
-INCLUDE_ASM("asm/boot/nonmatchings/8F70", func_8001AB7C);
-
-INCLUDE_ASM("asm/boot/nonmatchings/8F70", func_8001AC08);
-
-INCLUDE_ASM("asm/boot/nonmatchings/8F70", func_8001AC64);
-
-INCLUDE_ASM("asm/boot/nonmatchings/8F70", func_8001ACB0);

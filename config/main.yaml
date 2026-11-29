@@ -101,6 +101,9 @@ segments:
       - [0x10730, rodata, psyq/libspu/s_sca] # LIBSPU.LIB S_SCA.OBJ
       # Game code, one C file per translation unit (boundaries and evidence: reports/units.md).
       - [0x10770, c, 10770]
+      # 11BCC: the system start-up and shut-down, the same file in SCUS_946.08 and OPENING.EXE
+      # (reports/units.md, section 9)
+      - [0x11BCC, c, 11BCC]
       - [0x11D28, c, 11D28]
       - [0x123A8, c, 123A8]
       - [0x12B34, c, 12B34]
@@ -386,6 +389,7 @@ segments:
       - [0xB65F8, asm, psyq/libspu/s_sca] # LIBSPU.LIB S_SCA.OBJ
       # Game .data per unit (attribution: reports/units.md).
       - [0xB698C, data, 10770]
+      - [0xB6A30, .data, 11BCC] # the BIOS reset vector D_800C7650
       - [0xB6A34, data, 13CAC]
       - [0xB6B04, data, 1EEF4]
       - [0xB6B0C, data, 281D4]

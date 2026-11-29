@@ -2,11 +2,10 @@
 // SCUS_946.08 starts this program. It plays the opening movies from the CD (the PsyQ movie
 // sample's player, TUTO0.C) and shows the title over its images from OP0.BIN. START loads the
 // program file D_800D2EA4[1] to 0x80011420 and runs it through Exec; a button combination leaves
-// through LoadExec of MAINMENU, or through the BIOS reset (func_80145D74).
-// Its last four functions are main's func_800227EC-func_80022920 (unit 10770): the same
-// instructions, relocated addresses aside, and its .sdata has the layout of 10770's (a deferred
-// decision, AGENTS.md). The small functions at its start stand in for main's functions; those
-// that the units it shares with main call carry main's names (reports/units.md, section 9).
+// through LoadExec of MAINMENU, or through the BIOS reset (func_80022920).
+// Main's 11BCC (the system start-up and shut-down) is linked right after it. This file's .sdata
+// has the layout of 10770's. The small functions at its start stand in for main's functions;
+// those that the units it shares with main call carry main's names (reports/units.md, section 9).
 
 #include "common.h"
 #include <libapi.h>
@@ -98,23 +97,23 @@ void func_800248CC( void )
 
 /*
 ================
-func_801433B4
+func_80025504
 
 Stands in for main's func_80025504, the mouse set-up
 ================
 */
-void func_801433B4( void )
+void func_80025504( void )
 {
 }
 
 /*
 ================
-func_801433BC
+func_80025584
 
 Stands in for main's func_800255C0
 ================
 */
-void func_801433BC( void )
+void func_80025584( void )
 {
 }
 
@@ -183,7 +182,7 @@ void func_80143408( void )
     D_801CF5E8[0].draw.dfe = D_801CF5E8[1].draw.dfe = 0;
     D_801CF5E8[0].draw.isbg = D_801CF5E8[1].draw.isbg = 1;
     D_801CF5E8[0].disp.isinter = D_801CF5E8[1].disp.isinter = 1;
-    func_80145D28();
+    func_800228D4();
 }
 
 /*
@@ -552,7 +551,7 @@ void main( void )
     D_80176920 = &D_801767BC->unk_5;
     D_80176930 = &D_801767BC->unk_6;
     D_80176928 = &D_801767BC->unk_7;
-    func_80145C40( 1, 0 );
+    func_800227EC( 1, 0 );
     ResetGraph( 0 );
     func_80023220();
     if ( D_800D2C4E & 0x80 ) {
@@ -617,7 +616,7 @@ void main( void )
                 *D_80176920 ^= 1;
             } else if ( code & 0x2 ) {
                 *D_80176928 ^= 1;
-                func_80145D28();
+                func_800228D4();
                 func_80145AAC();
                 func_80143904( 0, 255 );
             }
@@ -684,7 +683,7 @@ void main( void )
             case 1:
                 if ( func_80145B04() || ( D_801769F4 & PADstart ) ) {
                     func_801433DC( D_801769D4 );
-                    func_80145D28();
+                    func_800228D4();
                     D_800D2C50++;
                 }
                 break;
@@ -779,7 +778,7 @@ void main( void )
                     *D_8017691C = 1;
                 } else {
                     ResetGraph( 0 );
-                    func_80145D28();
+                    func_800228D4();
                     mask = 0;
                     if ( ( *D_80176920 & 0x1 ) && ( D_80176A20 & ( PADL1 | PADR1 ) ) == ( PADL1 | PADR1 ) ) {
                         func_80143668( 2 );
@@ -847,11 +846,11 @@ void main( void )
                 if ( func_80143C60() == 0 ) {
                     func_80143C38();
                     ResetGraph( 3 );
-                    func_80145CCC( 1, 0 );
+                    func_80022878( 1, 0 );
                     EnterCriticalSection();
                     Exec( &exec, 0, 0 );
                     ExitCriticalSection();
-                    func_80145C40( 1, 0 );
+                    func_800227EC( 1, 0 );
                     D_800D2C50 = 3;
                 }
                 break;
@@ -1009,13 +1008,13 @@ void main( void )
 quit:
     if ( *D_80176928 & 0x2 ) {
         ResetGraph( 3 );
-        func_80145CCC( 1, 0 );
+        func_80022878( 1, 0 );
         _96_init();
         LoadExec( "cdrom:\\MAINMENU.;1", 0x801FFFF0, 0 );
     } else {
         ResetGraph( 0 );
-        func_80145CCC( 1, 0 );
-        func_80145D74();
+        func_80022878( 1, 0 );
+        func_80022920();
     }
 }
 
@@ -1328,11 +1327,3 @@ void func_80145BC4( DISPENV *disp, DRAWENV *draw )
     disp->isrgb24 = 1;
     disp->disp.w = disp->disp.w * 2 / 3;
 }
-
-INCLUDE_ASM("asm/opening/nonmatchings/3B9C", func_80145C40);
-
-INCLUDE_ASM("asm/opening/nonmatchings/3B9C", func_80145CCC);
-
-INCLUDE_ASM("asm/opening/nonmatchings/3B9C", func_80145D28);
-
-INCLUDE_ASM("asm/opening/nonmatchings/3B9C", func_80145D74);

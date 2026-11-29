@@ -1227,6 +1227,8 @@ void func_80068D1C( void )
 /*
 ================
 func_80068E18
+
+Sets up the quads of 13CAC's second D_800E1140 record as POLY_FT4s, both buffers
 ================
 */
 void func_80068E18( void )
@@ -1236,7 +1238,7 @@ void func_80068E18( void )
 
     for ( i = 0; i < 256; i++ ) {
         for ( j = 0; j < 2; j++ ) {
-            SetPolyFT4( &D_800E6548[i][j] );
+            SetPolyFT4( &D_800E1140[1].unk_4[i].unk_0[j] );
         }
     }
 }

@@ -72,7 +72,6 @@ extern RECT D_800D2CA0;             // .sbss common (13CAC reads it too): four h
 extern s32  D_8010E160;             // in the range of D_8010DFB8 (see 74684's D_8010E14C)
 extern u8   D_80134B58[6][6];       // .bss: the quarter-tile attributes around a place
                                     // (func_800437C0), two rows and columns per tile
-extern s16  D_800D2DA0;             // .sbss common (1EEF4 counts it up by 0x40)
 
 //
 // 2D704.c

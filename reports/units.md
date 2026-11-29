@@ -1,7 +1,7 @@
 # Translation units of the game code (WILDARMS.EXE)
 
-The game text (0x80021390-0x800B0654, 1648 functions) is split into **40 units**, one C file each
-(`src/main/<file offset>.c`; the names are placeholders, R7). Five of them are also linked into
+The game text (0x80021390-0x800B0654, 1648 functions) is split into **41 units**, one C file each
+(`src/main/<file offset>.c`; the names are placeholders, R7). Six of them are also linked into
 SCUS_946.08 and OPENING.EXE (section 9). Each unit's rodata is a paired `.rodata`
 subsegment; its .data, .sdata, .sbss and .bss are named subsegments where they could be attributed.
 The byte gate is green after `rm -rf build asm && make split && make check`.
@@ -67,7 +67,8 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 
 | unit | text | rodata | .data | .sdata | .sbss | .bss | funcs | start-boundary evidence | confidence |
 |---|---|---|---|---|---|---|---|---|---|
-| `10770.c` | 80021390-80022948 | 80011498-800114E4 | 800C75AC-800C7654 | 800D2540-800D2580 | - | - | 19 | module start (first game function after the rodata/text split) | high |
+| `10770.c` | 80021390-800227EC | 80011498-800114E4 | 800C75AC-800C7650 | 800D2540-800D2580 | - | - | 15 | module start (first game function after the rodata/text split) | high |
+| `11BCC.c` | 800227EC-80022948 | - | 800C7650-800C7654 | - | - | - | 4 | boot and opening end their own code with func_800227EC-func_80022920 and the .data word D_800C7650 (section 9); compiled at -G0 | existence high, position high |
 | `11D28.c` | 80022948-80022FC8 | - | - | - | - | - | 7 | $gp/abs conflict on D_800D2C50, D_800D300C, D_800D3024, D_800D3064; start feasible 800227EC..8002298C (7 positions), chosen by hand; end: section 9 | existence high, position medium |
 | `123A8.c` | 80022FC8-80023754 | 800114E4-800114F4 | - | 800D2580-800D25AC | - | - | 13 | boot and opening hold func_80022FC8-func_800236A0 as one file (section 9); rodata 800114E4 J→S | existence high, position high |
 | `12B34.c` | 80023754-800248CC | - | - | - | - | - | 14 | $gp/abs conflict on D_800D2EB8, D_800D2EEC; start feasible 80023314..80023754 (8 positions) | existence medium, position medium |
@@ -202,6 +203,7 @@ source file, linked into each program that has it:
 
 | file | functions | main | SCUS_946.08 | OPENING.EXE | its data |
 |---|---|---|---|---|---|
+| `11BCC.c` | func_800227EC-func_80022920 (4), the system start-up and shut-down | after `10770` | at 0x9F5C, after `8F70` | at 0x6440, after `3B9C` | .data `D_800C7650` (the BIOS reset vector) |
 | `123A8.c` | func_80022FC8-func_800236A0 (13), the file layer | after `11D28` | at file 0xBBE4 | at file 0x80C8 | "sim:\AF_E.CD"; .sdata 0x29 bytes |
 | `1E30C.c` | func_8002EF2C-func_8002F934 (17), the VRAM queue, animated tiles and colours | after `13CAC` | - | at 0x91D0 | .sdata `D_800D25E8` |
 | `51BE4.c` | func_80062804-func_80064200 (32), the sound driver | after `515FC` | at 0xA0B8 | at 0x659C | a jump table; .sdata 0xE bytes |
@@ -251,12 +253,17 @@ built from the same source). What differs is outside them:
 - the alignment of `.sbss`: all three programs start it 8-aligned; in opening that leaves 4 zero bytes
   after the last .sdata object (`53710`'s), now part of `exe_padding`.
 
-**`10770` and the programs' own first unit: not shared.** Main's `10770`, boot's `8F70` and opening's
-`3B9C` end with the same four functions (func_800227EC-func_80022920, the system start-up and shut-down),
-and the last .data word of each is the same `0xBFC00000` (`D_800C7650`, the BIOS reset that
-func_80022920 jumps to). Their first .data table (0x94 bytes) has the same layout, but its pointers differ:
-main's `D_800C75FC` points at three game tables, boot's at one .sbss word (three times), opening's at two;
-the next 0x10 bytes (`D_800C7640`) differ, and the rest of each unit is that program's own code (its
-`main`). That fits one file with program `#if`s as well as a shared tail file after each program's main
-file; the bytes do not tell them apart, so the units stay per program and the four functions stay asm in
-boot and opening (a deferred decision).
+**`11BCC`: the common tail of `10770`, `8F70` and `3B9C` (structure lane, 2026-11-29).** Main's `10770`,
+boot's `8F70` and opening's `3B9C` end with the same four functions (func_800227EC-func_80022920, the system
+start-up and shut-down) and the same last .data word, `0xBFC00000` (`D_800C7650`, the BIOS reset that
+func_80022920 jumps to). Their first .data table (0x94 bytes) has the same layout, but its pointers differ
+(main's `D_800C75FC` points at three game tables, boot's at one .sbss word three times, opening's at two),
+and so do the next 0x10 bytes (`D_800C7640`). Decision G3 (AGENTS.md): the four functions and the word are
+one file, `11BCC.c`, linked after each program's own first file; the tables stay in `10770`/`8F70`/`3B9C`.
+- **-G0.** The word sits in .data in all three programs and func_80022920 reaches it with `lui`/`lw`; at
+  -G8 cc1 puts a 4-byte initialised object in .sdata (measured: the link fails on the discarded
+  `.sdata`). So the file was compiled at -G0 (the Makefile), like the overlays. None of its functions
+  uses `$gp`, so the one object fits all three programs, which fits a file built once and linked into each.
+- **Callees.** Boot's and opening's empty stand-ins for main's mouse set-up and shut-down
+  (func_80025504, func_80025584 in main's `13CAC`) carry main's names, like the other stand-ins.
+- **Gate.** All 165 gates are OK, so the boundary holds in all three programs.

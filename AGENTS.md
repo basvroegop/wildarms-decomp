@@ -151,12 +151,13 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
 - **Gedeelde bronbestanden over modules (2026-11-27):** een unit die het origineel in meerdere programma's
   compileerde, staat één keer in `src/main/<unit>.c`, met haar header in `include/main/`. Boot en opening wijzen er
   in hun config naar met `dir: ../main`. Elk programma compileert het bestand zelf, in zijn eigen linkvolgorde.
-  - **Gedeeld:** 123A8, 1E30C, 51BE4, 53710 en 53D38.
+  - **Gedeeld:** 123A8, 1E30C, 51BE4, 53710, 53D38 en 11BCC (de gemeenschappelijke staart, G3; gebouwd met `-G0`,
+    want het `.data`-woord staat in retail in `.data`, niet in `.sdata`).
   - **Namen:** de placeholdernamen van main gelden in alle programma's. `symbols.boot.txt` en
     `symbols.opening.txt` geven ze hun adres per programma.
   - **Matched:** een functie in een gedeeld bestand telt als matched in elk programma dat het bestand linkt.
 - **Tooling [geverifieerd]:** splat 0.50.1 (`config/main.yaml`), met alle tools in het image `wildarms-tools`
-  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **40 units** (na de split van 2026-11-27) (`src/main/<file-offset>.c`,
+  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **41 units** (na de split van 2026-11-27) (`src/main/<file-offset>.c`,
   placeholdernamen). Bewijs, zekerheid en open grenzen staan in `reports/units.md`.
 - **Een functie omzetten naar C binnen een unit:** verwijder haar `INCLUDE_ASM` en de `INCLUDE_RODATA` van haar
   eigen literals, en schrijf de C op dezelfde plek. De rest gaat vanzelf goed:
@@ -380,12 +381,13 @@ Alleen keuzes zonder byte-effect of die de gate controleert, die terug te draaie
   `func_80085EA8`, ...), is gewoon werk of valt onder een ander open punt (groep B).
 - **G1. Het gat in `unkGame_t`:** blijft `unk_B0[0x34]` plus drie records van 0x30 op `unk_E4`, met een
   `guess:`-commentaar (besluit D: layout zonder byte-effect).
-- **G2. Recordgrootte bij `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C`:** records van 6 bytes met losse globals op +6
-  (`D_800D2DFA`, `D_800D2E12`), zoals de bron nu al heeft en `func_8008225C`/`func_800871B4` steunen.
-- **G3. De gemeenschappelijke staart van 10770** (main, boot, opening: dezelfde vier functies en hetzelfde laatste
+- **G2 ingetrokken (2026-11-29):** niet risicoloos. `UnkStruct_800D2E04` is 8 bytes en 7EDCC gebruikt zijn `unk_6`,
+  terwijl `48D0C.h` `D_800D2E12` (= `D_800D2E0C`+6) als losse global declareert. Terug op de uitgestelde lijst.
+- **G3 (uitgevoerd 2026-11-29: unit 11BCC). De gemeenschappelijke staart van 10770** (main, boot, opening: dezelfde vier functies en hetzelfde laatste
   `.data`-woord): een apart gedeeld bronbestand, volgens het bestaande model (`dir: ../main`, zoals 123A8 en CDSTG's
   103D0). De `.data`-tabel ervoor blijft per programma in 10770/8F70/3B9C. De gate beslist of de grens klopt.
-- **Besluit C uitvoeren:** `func_8003C3A4` (`D_8011FB10`) als union, als dat exact is; anders blijft het open.
+- **Besluit C voor `func_8003C3A4`: uitgevoerd (2026-11-29).** Gewone membervergelijkingen zijn exact (GCC voegt ze
+  samen tot één `lw`), een union was niet nodig.
 
 ### Uitgestelde besluiten
 
@@ -403,11 +405,11 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Type van `D_800F7F28`, en het 3e argument van `func_8006751C` | 6491C-callers. **Nieuw (2026-11-29):** de callee leest het derde argument op +0x10 als woord; de caller geeft `&obj->unk_0` mee, wat op `unk8012CD38_t *` wijst | onbekend |
 | `id` via een inline helper die `u8` teruggeeft | 858BC: `func_800989F0` (retail heeft een extra `andi 0xFF` vóór beide tests; alleen die helper is exact, en er is geen bewijs voor) | helper of andere bron |
 | Leadblok 0x80011420 als parameterblok | 1EEF4: `func_8002FD50`, `func_8002FC1C` lezen en schrijven woorden op +0x10/+0x14/+0x24/+0x28/+0x30/+0x60/+0x68 | gedeeld met het programma dat `Exec` start? (hoort bij de eigenaarsvraag van het leadblok) |
-| `D_8011FB10` als woord of als twee halfwords | 281D4: `func_8003C3A4` (1EEF4 `func_80031188` is C) | valt onder besluit C (union); nog uit te voeren |
 | `CVECTOR`/`DVECTOR` als woord gebruikt (`*(u_long *)&`) | 7762C: `func_800887AC`, `func_800889E8` (een vergelijking met masker 0xFFFFFF); 13CAC: `func_8002A0EC` (kopie van een DVECTOR als `lw`/`sw`, terwijl een gewone toewijzing `lwl`/`lwr` geeft). Alle drie zijn exacte drafts, geparkeerd. | een cast-pun in het origineel (R4), of een union/macro |
 | Ongebruikte stackgebieden (**nieuw bewijs, 2026-11-27:** `func_8002DCFC` krijgt een frame van 0x178 bytes dat niets leest, uit gewone C zonder dummies. GCC maakt zulke ruimte zelf aan voor tijdelijke waarden in bepaalde expressies, onder meer bij het testen van de waarde van een toewijzing. Herbekijk deze gevallen met die vormen.) | 0x40 bytes: `func_800A2C5C` (8CCB8, ruimte voor een `UnkEffectEntry`); 0x20 bytes: `func_80047E08` (33EE8), `func_8007790C` (6824C, een MATRIX); 16 bytes (een `VECTOR`): `func_8007B744` (6824C); 0x68 bytes: `func_80024F48` (13CAC); 8 bytes: `func_80089688` (7762C), `func_8002F42C`; 0x14 bytes: `func_80089A50` (7762C); waarschijnlijk ook `func_8008C438` (7762C) (13CAC; de permuter sluit hem alleen met een `volatile`-pad, en dat is een fakematch); 0x440 bytes: `func_8008457C`, `func_80087484`; 0x40 bytes: `func_80083078`; 0x20 bytes (de grootte van een `VagAtr`): `func_80063C94` | wat er in het origineel stond |
 | No-op-store (load en store van dezelfde waarde) | cdstg027/029/117: `func_8015F158` en zijn tweeling cdstg117 `func_8015CFAC` (derde geval, nog geen draft, 2026-11-28); cdstg098/109: `func_80158398` (`sh; lhu; sh`, vierde geval); 51BE4: `func_80063B00` (`lhu`/`sh`); 33EE8: `func_8004F9D8` (`lw`/`sw` van `D_8012D108.unk_5C` in de neergaande tak, terwijl de opgaande tak `end + 59` schrijft). Beide `MATCH-PENDING` (R17-zelftoewijzing). Twee gevallen van hetzelfde patroon wijzen op een gemeenschappelijke vorm (een macro?). | een macro, een volatile of een hardwareveld, of een andere bron |
 | Lokale variabele met een handleradres (55710) | `func_80068D1C` (al byte-exact), `func_800681C8`, `func_8006839C`: alleen exact met een local die bovenaan het adres van `func_800852A4` krijgt. **Bewijs (2026-11-29):** in `func_8006839C` wordt het adres binnen de lus opnieuw in `$a2` opgebouwd, wat een constante niet doet en een local zonder register wel | de local als echt accepteren (R17-genuine), of zoeken naar een andere bron |
+| Recordgrootte bij `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C` | `D_800D2E12` (= `D_800D2E0C`+6, als byte gebruikt), `D_800D2DFA`; `func_8008225C` (712B4) en `func_800871B4` (74684) zijn exact met `D_800D2DFA` als losse `s16`; maar `UnkStruct_800D2E04` is 8 bytes en 7EDCC gebruikt `unk_6` (2026-11-29) | records van 6 bytes met losse +6-globals, of 8 bytes met een member op +6 |
 | Welke callee een waarde teruggeeft | 48D0C: `func_8005C130` | `func_8005C054`, `func_80045954` of `func_80057DEC` als impliciete `int` |
 | `volatile` op `D_800D3024` | 11D28: `func_8002298C`; 5BA18: `func_8006C638` | **twee aanwijzingen (2026-11-28):** de storevolgorde in `func_8002298C`, en `func_8006C638` dat de global schrijft en direct weer terugleest |
 | Eigenaar van het leadblok 0x80011420–0x80011498 | 13CAC: `func_8002FAA8` schrijft er tijdens het draaien in (dus minstens deels data, geen rodata) | welke unit het bezit, en of het data is |

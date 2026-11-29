@@ -14,6 +14,7 @@
 // D_800D2540 and the texture window D_800D2548 (3B9C's .sdata has the layout of 10770's), and
 // the objects of the units linked into this program
 #include "main/10770.h"
+#include "main/11BCC.h"         // the system start-up and shut-down, linked after this file
 #include "main/123A8.h"         // the file layer
 #include "main/1E30C.h"         // the VRAM queue and the animated colours
 #include "main/51BE4.h"         // the sound driver
@@ -119,8 +120,8 @@ extern u_long           D_801DDA38[RING_SIZE * 512]; // the sample's Ring_Buff
 s32  func_8004CF6C( void );
 void func_800248B8( void );
 void func_800248CC( void );
-void func_801433B4( void );
-void func_801433BC( void );
+void func_80025504( void );
+void func_80025584( void );
 void *func_80025208( s32 id );
 void func_80026980( s32 arg0 );
 void func_801433DC( s16 vol );
@@ -149,9 +150,5 @@ void func_80145A84( void );
 void func_80145AAC( void );
 s32  func_80145B04( void );
 void func_80145BC4( DISPENV *disp, DRAWENV *draw );
-void func_80145C40( s32 arg0, s32 arg1 );
-void func_80145CCC( s32 arg0, s32 arg1 );
-void func_80145D28( void );
-void func_80145D74( void );
 
 #endif /* OPENING_3B9C_H */

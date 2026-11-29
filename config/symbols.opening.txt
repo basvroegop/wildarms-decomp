@@ -910,10 +910,11 @@ timeout = 0x8015EF8C; // type:func size:0x130
 DecDCTvlcSize = 0x8015F0C0; // type:func size:0x30
 DecDCTvlc = 0x8015F0F0; // type:func size:0x364
 
-// ===== Main's units linked into this program (51BE4, 123A8, 53D38, 1E30C and 53710: src/main/<unit>.c) =====
+// ===== Main's units linked into this program (11BCC, 51BE4, 123A8, 53D38, 1E30C and 53710: src/main/<unit>.c) =====
 // One name per object in every program: what these units define, and the objects and functions
 // they reach outside themselves, carry main's placeholder names here too. The addresses come
 // from the units' relocations: the same instruction or data word in this module and in main.
+D_800C7650 = 0x8015F56C;
 D_80011A08 = 0x80142290; // force_not_migration:True
 jtbl_80011A0C = 0x80142294; // size:0x84
 D_8001E298 = 0x8014231C;
@@ -923,9 +924,15 @@ D_8001DCD4 = 0x801423CC;
 func_8004CF6C = 0x8014339C; // type:func
 func_800248B8 = 0x801433A4; // type:func
 func_800248CC = 0x801433AC; // type:func
+func_80025504 = 0x801433B4; // type:func
+func_80025584 = 0x801433BC; // type:func
 func_80025208 = 0x801433C4; // type:func
 func_80026980 = 0x801433CC; // type:func
 func_800542C0 = 0x801433D4; // type:func
+func_800227EC = 0x80145C40; // type:func
+func_80022878 = 0x80145CCC; // type:func
+func_800228D4 = 0x80145D28; // type:func
+func_80022920 = 0x80145D74; // type:func
 func_80062804 = 0x80145D9C; // type:func
 func_800628C8 = 0x80145E60; // type:func
 func_800628F0 = 0x80145E88; // type:func

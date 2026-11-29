@@ -125,7 +125,6 @@ extern UnkFile_800D2FB0 *D_800D2FB0;  // .sbss common: the battle file (62670 se
 extern s16      D_800D2FD0[2];      // .sbss common: peak levels (func_800664B4)
 extern POLY_G4  D_800EB948[2][2];  // .bss common: per buffer, set up by func_80068708; [0] the
                                     // battle's backdrop (func_80078280, 6491C)
-extern POLY_FT4 D_800E6548[256][2]; // .bss common: set up by func_80068E18
 extern POLY_F4  D_80132458[2][8];   // .bss common: the debug meter's bars, per buffer
 extern u8       D_80114D08[2][0x50]; // .bss common: the debug meter's text primitives, per buffer
 extern u8       D_80117718[2][0x140]; // .bss common: func_80066BBC's text primitives, per buffer

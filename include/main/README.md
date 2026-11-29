@@ -47,6 +47,7 @@ its `prefix_topic.c` name.
 | `mouse.h` | the PsyQ 3.0 mouse library (`MOUSE.OBJ`), which no SDK header declares: `InitMouse`, `RangeMouse`, `SenseMouse`, `SetMouse`, `MouseRead` and its record `mouseRead_t` (an R6 exception) | shared-headers lane |
 | `10770.h` | the system globals, text spacing and colour | 10770 |
 | `11D28.h`, `12B34.h`, `1EE88.h`, `1EEF4.h`, `515FC.h`, `546B4.h`, `6491C.h`, `6824C.h`, `712B4.h`, `74684.h`, `7762C.h`, `8ACEC.h`, `8CCB8.h`, `966F8.h`, `9E058.h` | that unit's prototypes and data | the unit |
+| `11BCC.h` | the system start-up and shut-down, the BIOS reset vector `D_800C7650` | 11BCC |
 | `123A8.h` | the file layer: the PCsim name tables, the CD positions and file-id lists | 123A8 |
 | `51BE4.h` | the sound driver: the XA track and music track records, the VAB and voice tables (its sound records are in `game_state.h`) | 51BE4 |
 | `53710.h`, `53D38.h` | the printer's number buffer and texture page; the LZSS stream | the unit |
@@ -70,7 +71,7 @@ its `prefix_topic.c` name.
 
 ## Units other programs link as well
 
-`123A8`, `1E30C`, `51BE4`, `53D38` and `53710` are also linked into SCUS_946.08 and OPENING.EXE
+`11BCC`, `123A8`, `1E30C`, `51BE4`, `53D38` and `53710` are also linked into SCUS_946.08 and OPENING.EXE
 (`reports/units.md`, section 9). Their source and their headers are the same in every program: the
 headers here are those programs' declarations of these files too, and the objects they reach keep
 main's names there (`config/symbols.boot.txt`, `symbols.opening.txt`). A change to such a header or

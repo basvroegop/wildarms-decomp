@@ -50,6 +50,10 @@ $(foreach m,$(OVL_STG),$(eval build/$(m)/%.o: GSIZE := 0))
 # its small initialised data (the word D_801BE490, the halfwords D_801BE494 and D_801BFA10 on) sits in
 # its .data, reached with lui/addiu, where -G8 would put it in a .sdata of its own.
 build/ut0/%.o: GSIZE := 0
+# main's 11BCC (also linked into boot and opening) was compiled at -G0 too: its one datum, the 4-byte
+# word D_800C7650, sits in .data in all three programs, reached with lui/lw, where -G8 puts it in .sdata.
+# None of its functions uses $gp, so one object fits all three programs.
+build/%/src/main/11BCC.o: GSIZE := 0
 
 # Overlays that live inside an archive are cut out of it into build/blobs/<ARCHIVE>_<nn>.BIN, which is the
 # module's target (extracted/ is read-only): archive:entry size:overlay bytes per entry:entries, all in

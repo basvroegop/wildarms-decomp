@@ -847,10 +847,11 @@ _spu_getInTransfer = 0x80032268; // type:func size:0x18
 // LIBSPU.LIB S_SCA.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
 SpuSetCommonAttr = 0x80032280; // type:func size:0x394
 
-// ===== Main's units linked into this program (51BE4, 123A8, 53D38 and 53710: src/main/<unit>.c) =====
+// ===== Main's units linked into this program (11BCC, 51BE4, 123A8, 53D38 and 53710: src/main/<unit>.c) =====
 // One name per object in every program: what these units define, and the objects and functions
 // they reach outside themselves, carry main's placeholder names here too. The addresses come
 // from the units' relocations: the same instruction or data word in this module and in main.
+D_800C7650 = 0x800326B8;
 D_80011A08 = 0x80018B4C; // force_not_migration:True
 jtbl_80011A0C = 0x80018B50; // size:0x84
 D_8001E298 = 0x80018BD8;
@@ -860,7 +861,13 @@ D_8001DCD4 = 0x80018C6C;
 func_8004CF6C = 0x80019B90; // type:func
 func_800248B8 = 0x80019B98; // type:func
 func_800248CC = 0x80019BA0; // type:func
+func_80025504 = 0x80019BA8; // type:func
+func_80025584 = 0x80019BB0; // type:func
 func_80025208 = 0x80019BB8; // type:func
+func_800227EC = 0x8001AB7C; // type:func
+func_80022878 = 0x8001AC08; // type:func
+func_800228D4 = 0x8001AC64; // type:func
+func_80022920 = 0x8001ACB0; // type:func
 func_80062804 = 0x8001ACD8; // type:func
 func_800628C8 = 0x8001AD9C; // type:func
 func_800628F0 = 0x8001ADC4; // type:func
