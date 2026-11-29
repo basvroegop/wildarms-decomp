@@ -432,7 +432,45 @@ void func_80076DF0( UnkTex_8006C95C *tex )
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80076DF0);
 #endif
 
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80076F40);
+/*
+================
+func_80076F40
+
+Draws the first block of each group of tex's model (kind 0x8, func_80067158) at the depth of pos,
+into ot[0] at 11 when D_800C9064 flags the background D_800D2EC4, else into ot[2] at 14, in the
+colour ctx->unk_6DE4
+================
+*/
+void func_80076F40( UnkCtx_80071C48 *ctx, UnkTex_8006C95C *tex, u_long **ot, s32 buf, VECTOR *pos )
+{
+    SVECTOR v;
+    long    sxy;
+    long    p;
+    long    flag;
+    long    otz;
+    u32     g;
+
+    tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
+    tex->unk_2A = *tex->unk_C;
+    tex->unk_C++;
+    for ( g = 0; g < tex->unk_2A; g++ ) {
+        tex->unk_28 = *tex->unk_C;
+        tex->unk_C++;
+        tex->unk_10 = (UnkTexHdr_8006C95C *)( tex->unk_0 + *tex->unk_C );
+        tex->unk_C++;
+        v.vx = pos->vx;
+        v.vy = pos->vy;
+        v.vz = pos->vz;
+        otz = RotTransPers( &v, &sxy, &p, &flag );
+        if ( D_800C9064[D_800D2EC4] ) {
+            func_80067158( tex->unk_10, tex->unk_4, ot[0], 11, ot[0], 11, buf, &ctx->unk_6DE4,
+                           otz );
+        } else {
+            func_80067158( tex->unk_10, tex->unk_4, ot[2], 14, ot[0], 11, buf, &ctx->unk_6DE4,
+                           otz );
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800770C4);
 
@@ -611,7 +649,59 @@ s32 func_80077A98( UnkCtx_80071C48 *ctx )
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80077D08);
 
+#ifdef NON_MATCHING
+// NON_MATCHING (group B, deferred: unused stack areas): exact only with three unused locals
+// between m and rot, of 0x30, 8 and 0x20 bytes (frame 0xD0, here 0x78). They are the sizes and
+// places of func_80077D08's locals between its m and its MATRIX at 0x98 (a VECTOR area of 0x30
+// for func_80076B88, the SVECTOR and MATRIX of the light's turn): this function's declarations
+// look copied from func_80077D08's. The chained colour stores (store, reload, store again) need
+// u_char arms in the clamp
+/*
+================
+func_80078280
+
+Draws the battle's field model ctx->unk_6D68 (func_80076F40), then the backdrop D_800EB948 of
+buffer buf at the back of ot[0], in ctx->unk_6DE4 times the field's colour ctx->unk_6DE8
+================
+*/
+void func_80078280( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
+{
+    UnkCtx_80071C48 *ctx;
+    POLY_G4         *prim;
+    u_long          *back;
+    MATRIX          m;
+    MATRIX          rot;
+    s32             r;
+    s32             g;
+    s32             b;
+
+    ctx = D_800D2DB8;
+    SetRotMatrix( &ctx->unk_7024.unk_A4 );
+    RotMatrix( &ctx->unk_6D68.unk_4, &m );
+    ScaleMatrix( &m, &ctx->unk_6D68.unk_1C );
+    TransMatrix( &m, &ctx->unk_6D68.unk_C );
+    v->vx = ctx->unk_6D68.unk_C.vx - ctx->unk_7024.unk_24[0].unk_2C.vx;
+    v->vy = ctx->unk_6D68.unk_C.vy - ctx->unk_7024.unk_24[0].unk_2C.vy;
+    v->vz = ctx->unk_6D68.unk_C.vz - ctx->unk_7024.unk_24[0].unk_2C.vz;
+    ApplyRotMatrix( v, out );
+    TransMatrix( &ctx->unk_7024.unk_A4, out );
+    SetTransMatrix( &ctx->unk_7024.unk_A4 );
+    MulMatrix0( &ctx->unk_7024.unk_A4, &m, &rot );
+    SetRotMatrix( &rot );
+    func_80076F40( ctx, &ctx->unk_6DB4, ot, buf, &ctx->unk_6D68.unk_C );
+    back = ot[0];
+    prim = &D_800EB948[buf][0];
+    r = ctx->unk_6DE8.r * ctx->unk_6DE4.r / 128;
+    g = ctx->unk_6DE8.g * ctx->unk_6DE4.g / 128;
+    b = ctx->unk_6DE8.b * ctx->unk_6DE4.b / 128;
+    prim->r0 = prim->r1 = prim->r2 = prim->r3 = ( r < 0x100 ) ? (u_char)r : (u_char)0xFF;
+    prim->g0 = prim->g1 = prim->g2 = prim->g3 = ( g < 0x100 ) ? (u_char)g : (u_char)0xFF;
+    prim->b0 = prim->b1 = prim->b2 = prim->b3 = ( b < 0x100 ) ? (u_char)b : (u_char)0xFF;
+    addPrim( back + 0x7FF, prim );
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80078280);
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800784E4);
 

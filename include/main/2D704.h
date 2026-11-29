@@ -69,7 +69,12 @@ extern s32  D_8012DAC0[];           // x
 extern s32  D_8012DB38[];           // and z
 extern RECT D_800D2CA0;             // .sbss common (13CAC reads it too): four halfwords, func_80041AE8
                                     // sets 0, 0, D_800D305C, D_800D3060
-extern s32  D_8010E160;             // in the range of D_8010DFB8 (see 74684's D_8010E14C)
+extern s32  D_8010E160;
+extern u8   D_80134B58[6][6];       // .bss: the quarter-tile attributes around a place
+                                    // (func_800437C0), two rows and columns per tile
+extern s16  D_800D2DA0;             // .sbss common (1EEF4 counts it up by 0x40)
+extern s16  D_800C75EC[];           // 10770's .data (owner header: 10770.h); [3] is the
+                                    // D_800D2DA0 threshold of func_800437C0             // in the range of D_8010DFB8 (see 74684's D_8010E14C)
 
 //
 // 2D704.c
@@ -79,6 +84,7 @@ void func_8003E324( s32 keep );    // frees the D_8012DEA8 records (with keep > 
 unk8012DEA8_t *func_8003E3A8( s32 i );
 void func_8003E3BC( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_8003E4C0( unk8012DEA8_t *rec );
+void func_8003E754( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_8003EFF0( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_8003F4B8( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_8003FA70( unk8012DEA8_t *rec, s32 id, s32 arg2 );
@@ -109,6 +115,8 @@ s32  func_80042D68( unkActorBody_t *body, s32 dx, s32 dz );    // the quarter ti
 s32  func_80043024( unkGame_t *game, s32 mask, s32 flag );
 s32  func_800434BC( UnkActor_8003ADE8 *actor );
 s32  func_80043668( UnkActor_8003ADE8 *actor );   // the tile under the actor
+void func_800437C0( unkActorBody_t *body, s32 x, s32 z );
+s32  func_80043E34( unkActorBody_t *body, s32 *dx, s32 *dz );   // the slope direction, -1 none
 s32  func_80044360( unkActorBody_t *body, s32 *dx, s32 *dz, s32 mode );
 s32  func_800449B0( s32 dx, s32 dz );  // tests the actors at the player's place moved by dx, dz
 

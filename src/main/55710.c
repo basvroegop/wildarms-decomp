@@ -731,7 +731,84 @@ void func_80068108( void )
     }
 }
 
+#ifdef NON_MATCHING
+// NON_MATCHING (needs btl_local.h: UnkGroup_80071C48 unk_0 s32, unk_8 s16, unk_77C s32; the unit's
+// unk_130[8] and unk_190 its step handler; requested). Exact but one thing: retail keeps the
+// address of func_800852A4 in $s5 from the prologue (loop-invariant), here GCC loads it in the
+// loop (frame 0x28, not 0x30). Tried: the store at the top of the body, an up-counting clear loop
+/*
+================
+func_800681C8
+
+Sets up the party group ctx->unk_64[4]: kind 4, D_800D2E68 members, then per member i its unit
+for character i of D_80133DD8 (stats, states, gauges; step handler func_800852A4, offsets
+(0, -50, 0) and (0, -70, -15))
+================
+*/
+s32 func_800681C8( UnkCtx_80071C48 *ctx )
+{
+    UnkGroup_80071C48   *group;
+    UnkUnit_80071C48    *unit;
+    s32                 i;
+    s32                 j;
+
+    group = &ctx->unk_64[4];
+    group->unk_0 = 4;
+    group->unk_6 = 0;
+    group->unk_8 = 0;
+    group->unk_A = D_800D2E68;
+    func_80068108();
+    func_8007E934();
+    group->unk_77C = 0;
+    for ( i = 0; i < 3; i++ ) {
+        unit = &group->unk_1C[i];
+        unit->unk_4 = &D_80133DD8.unk_14[i];
+        unit->unk_0 = i;
+        unit->unk_2 = 4;
+        unit->unk_8 = NULL;
+        unit->unk_1C = unit->unk_4->unk_2;
+        func_800700E4( unit );
+        func_80070160( unit );
+        func_800701DC( unit, 0 );
+        func_8007F5E0( unit, 0 );
+        func_80080284( unit, 0 );
+        func_800808E0( unit, 0 );
+        func_8007054C( unit, 0 );
+        unit->unk_104 = 50;
+        unit->unk_106 = 50;
+        unit->unk_109[0] = 0;
+        unit->unk_109[1] = 0;
+        unit->unk_10B = 0;
+        unit->unk_10C = 0;
+        unit->unk_1D4 = 0;
+        unit->unk_108 = 2;
+        unit->unk_152 = 0;
+        unit->unk_154 = 0;
+        for ( j = 7; j >= 0; j-- ) {
+            unit->unk_130[j] = NULL;
+        }
+        unit->unk_158.vx = 0;
+        unit->unk_158.vy = 0;
+        unit->unk_158.vz = 0;
+        unit->unk_168.vx = 0;
+        unit->unk_168.vy = -50;
+        unit->unk_168.vz = 0;
+        unit->unk_178.vx = 0;
+        unit->unk_178.vy = -70;
+        unit->unk_178.vz = -15;
+        memset( unit->unk_188, 0, 4 );
+        unit->unk_18C = 16;
+        unit->unk_18E = 0;
+        unit->unk_190 = func_800852A4;
+        unit->unk_1D0 = i;
+        func_8006CE9C( &unit->unk_194 );
+        unit->unk_1D2 = 0x1000;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_800681C8);
+#endif
 
 /*
 ================
@@ -1277,7 +1354,90 @@ void func_8006A6E0( void )
     func_8005537C( &D_80114CD0.unk_4 );
 }
 
+#ifdef NON_MATCHING
+// NON_MATCHING only for want of a header change (requested): exact, with 5BA18 still exact, once
+// func_800711E0 takes a third parameter, the buffer: retail loads buf into $a2 for that call
+// (after the last other use of $a2, with the jal clobbering it), and this is its only caller
+/*
+================
+func_8006A718
+
+Draws the two battle panels into ot[4] of main()'s OTs: D_80104C88 (while unk_24 counts down;
+flag 0x2 holds it at 127) with its text centred by width unk_28 (or 248 from x 8) and, with
+flag 0x4, the icon of entry unk_3 beside it, closed by flag 0x1 when ctx->unk_752C has 0x80;
+then D_80114CD0 over a grey semi-transparent backdrop (buffer buf's second D_800EB948)
+================
+*/
+void func_8006A718( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf )
+{
+    UnkStruct_80114CD0  *box;
+    POLY_G4             *prim;
+    u_long              *o;
+    s32                 tx;             // the text's x
+    s32                 w;
+    s32                 x;
+    s32                 y;
+    s32                 n;
+
+    box = &D_80104C88;
+    if ( box->unk_0 ) {
+        if ( box->unk_2 & 0x2 ) {
+            box->unk_24 = 127;
+        }
+        if ( box->unk_24 ) {
+            o = ot[4];
+            func_80057ADC( o, &box->unk_4 );
+            w = box->unk_28;
+            if ( w < 0 ) {
+                tx = 8;
+                w = 248;
+            } else {
+                tx = ( 256 - w ) / 2 + 8;
+            }
+            func_80057310( tx, 10, w, 12, 0, 244, 0x3C0, 0x10F );
+            func_80057424( 0x100, 0x1F4 );
+            if ( box->unk_2 & 0x4 ) {
+                n = box->unk_3;
+                func_80057310( tx - 6, 10, 12, 12, n % 20 * 12, n / 20 * 12,
+                               D_80011C3C[n]->unk_0 * 16, 0x1F3 );
+                func_80057424( 0x340, 0x100 );
+            }
+            func_800555A8( &box->unk_4, o, buf, 0 );
+            if ( --box->unk_24 == 0 ) {
+                box->unk_0 = 0;
+            }
+        } else {
+            box->unk_0 = 0;
+        }
+        if ( box->unk_0 != 1 && ( box->unk_2 & 0x1 ) && ( ctx->unk_752C & 0x80 ) ) {
+            box->unk_24 = 0;
+            box->unk_0 = 0;
+        }
+        if ( box->unk_0 == 1 ) {
+            box->unk_0++;
+        }
+    }
+    box = &D_80114CD0;
+    if ( box->unk_0 ) {
+        prim = &D_800EB948[buf][1];
+        x = D_80134268.unk_8 + box->unk_4.unk_8.x;
+        y = D_80134268.unk_A + box->unk_4.unk_8.y;
+        SetSemiTrans( prim, 1 );
+        setRGB0( prim, 0x20, 0x20, 0x20 );
+        setRGB1( prim, 0x20, 0x20, 0x20 );
+        setRGB2( prim, 0x20, 0x20, 0x20 );
+        setRGB3( prim, 0x20, 0x20, 0x20 );
+        setXYWH( prim, x, y, box->unk_4.unk_8.w, box->unk_4.unk_8.h );
+        o = ot[4];
+        func_800711E0( &box->unk_4, o, buf );
+        addPrim( o, prim );
+        func_8006DD40( o, 2 );
+        func_800555A8( &box->unk_4, o, buf, 0 );
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006A718);
+#endif
 
 /*
 ================

@@ -427,6 +427,17 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   zijn verwerkt. Niet toegepast: gedeelde helpers voor de groepsindexering in `btl_local.h` (kosten bytes in
   `func_8006E36C`, `func_8006D32C`, `func_8006E3D0`). Open: een record op +0x7E in `unk801341E8_t` (splitst de
   `unk_7C`-union; `func_80066BBC`, `func_80033FA0`), en `func_800647A0` zonder prototype bij `func_80066BBC`.
+- **Open uit main-lane 2 (2026-11-29):**
+  - `5BA18`: `func_800711E0( unkPanel_t *panel, u_long *ot, s32 buf )` (de enige caller laadt buf in $a2; de body leest
+    hem niet; 5BA18 blijft exact). Sluit `func_8006A718`.
+  - `btl_local.h`, het gat `UnkCtx_80071C48.unk_5D2C`: u16 count op +0x5D2C, `[256]` quads van vier s16 op +0x5D30,
+    `VECTOR unk_6D30`, `MATRIX unk_6D40`, `SVECTOR *unk_6D60` (1200 records, `pad` is een vlag).
+  - `btl_local.h`, overige velden: `UnkGroup_80071C48` (`s32 unk_0`, `s16 unk_8`, `s32 unk_77C`); unit `unk_130[8]` en
+    `unk_190` als stephandler; `UnkObj_8008E14C` (`SVECTOR unk_4C`, `long unk_54`, `s16 unk_58`, `SVECTOR unk_A68`);
+    `UnkModel_800789BC.unk_50`; de groeprecords op +0x2C van het battlebestand (een `UnkUnitStat_8009B90C` plus vier
+    members van 16 bytes).
+  - `10770.h`: `extern s16 D_800C75EC[]` overnemen van 2D704.h.
+  - `func_80076714` is gecompileerde C (gebruikt `gte_stszotz` via $t4, gewone GCC-uitvoer), geen ORIGINAL-ASM.
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;

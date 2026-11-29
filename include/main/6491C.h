@@ -33,6 +33,7 @@ void func_800784E4( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out );
 void func_800787E0( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out );
 void func_80078B18( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out );
 void func_80076DF0( UnkTex_8006C95C *tex );
+void func_80076F40( UnkCtx_80071C48 *ctx, UnkTex_8006C95C *tex, u_long **ot, s32 buf, VECTOR *pos );
 void func_800789BC( UnkModel_800789BC *rec, s32 id );
 void func_80078A7C( s32 idx, s32 id );
 void func_80078AC0( s32 idx, s32 id, s32 flags );
@@ -43,6 +44,9 @@ UnkPart_80078DB0 *func_80078DB0( s32 idx, s16 count, u8 flags, s16 arg3 );
 // halfwords, by bits 5-7 of their second byte (func_80075704)
 extern u32 D_800C9024[8];
 extern u32 D_800C9044[8];
+// this unit's .data (still asm): per background of D_800C8BCC, whether models draw into the
+// first OT (func_80076F40)
+extern u8 D_800C9064[67];
 
 // read only by this unit's C so far (owners open: .sbss commons)
 extern s32 D_800D2EB0;              // D_800D2CEC records the parts use
