@@ -11,7 +11,7 @@
 // the address of the next .sbss variable), and its .sbss variables
 extern unkPanel_t   D_800D2B08_panels[];
 extern unkPanel_t   D_800D2B18_panels[];
-extern unkPanel_t   D_800D2B20[];
+extern unkPanel_t   D_800D2B20_panels[];   // (at 8CCB8's D_800D2B20; 858BC uses it as well)
 extern s32          D_800D2B08;
 extern s32          D_800D2B0C;
 extern s32          D_800D2B10;

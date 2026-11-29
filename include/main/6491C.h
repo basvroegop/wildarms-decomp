@@ -23,8 +23,9 @@ void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *norm
                     MATRIX *base, s32 flags );
 void func_80076B88( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, VECTOR *out,
                     unk8012CD38_t *view );
+void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32 arg4 );
 void func_800776F0( UnkPart_80078DB0 *part, LINE_G2 **cursor, UnkPartData_80078DB0 *data,
-                    u_long *ot );     // draws part's lines
+                    u_long *ot, MATRIX *m );     // draws part's lines
 s32  func_80077A98( UnkCtx_80071C48 *ctx );     // runs the models' animations
 void func_8007790C( UnkCtx_80071C48 *ctx, SVECTOR *v, VECTOR *out, SVECTOR *rot );
 // the battle's draw functions (func_80069128): main()'s OTs, the buffer and the camera of

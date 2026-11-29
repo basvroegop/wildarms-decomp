@@ -773,9 +773,10 @@ Plays the tones of a sound (sfx->unk_0 records from sfx) on VAB bank at volumes 
 cutting the voices still playing the same slots; the voice tables remember each new voice.
 ================
 */
-#ifdef NON_MATCHING
 void func_80063C94( UnkSfx_8001E2E4 *sfx, s32 bank, s32 slot, s32 left, s32 right )
 {
+    // R36: declared, unused; func_80062A50 uses it at sp+0x10, the same slot among its locals
+    VagAtr attr;
     s32 n;
     s32 i;      // RULE-EXCEPTION: R30, the voice loop and then the voice SsUtKeyOn returns;
                 // retail keeps both in $s0
@@ -803,13 +804,6 @@ void func_80063C94( UnkSfx_8001E2E4 *sfx, s32 bank, s32 slot, s32 left, s32 righ
         }
     }
 }
-#else
-// Not matched (frame): everything but the frame size matches. Retail's frame is 0x20 bytes larger,
-// an area between the outgoing arguments and the spill of left that no instruction touches (the
-// size of a VagAtr). Tried: s16 left/right, s16 slot/bank. Open: what the original had there
-// (AGENTS.md "Uitgestelde besluiten", unused stack areas).
-INCLUDE_ASM("asm/main/nonmatchings/51BE4", func_80063C94);
-#endif
 
 /*
 ================

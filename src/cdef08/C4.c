@@ -347,27 +347,24 @@ INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017D1D8);
 
 INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017DA18);
 
-INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017E008);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017E008
 
 Every eighth frame of the record's first entry, shows func_800A1BB0's kind 0, the record's
 unk_6, at the entry's place
-NON_MATCHING: group B (unused stack). Retail's frame is 0x68, this one 0x28: 0x40 more bytes
-of locals that nothing reads, the size of one UnkEffectEntry_80087A74 (func_800A1BB0's own local).
-Also retail passes rec->unk_6 as lh without truncating it to the u8 of func_800A1BB0's prototype
-(as every caller of it with a variable does, main's func_800A43C8 too): its arg2 is not u8
 ================
 */
 void func_8017E008( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, UnkEffectEntry_80087A74 *entry )
 {
+    // (func_8017C634 builds func_800A1BB0's place in it; this function takes entry's instead)
+    // R36: declared, unused; cdef08 func_8017C634 uses it at sp+0x20
+    UnkEffectEntry_80087A74 spot;
+
     if ( !( rec->unk_8[0].unk_4.unk_0 & 7 ) ) {
         func_800A1BB0( ctx, 0, rec->unk_6, entry->unk_4.unk_2C, 0x7D00 );
     }
 }
-#endif
 
 INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017E06C);
 

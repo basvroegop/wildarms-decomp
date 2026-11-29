@@ -161,6 +161,7 @@ s32  func_801B09AC( char *path, s32 retry );
 void func_801B0A1C( void );
 s32  func_801B0A7C( void );
 void func_801B0AC4( void );
+void func_801B0AD4( u_long *ot, s32 buf );
 void func_801B1DB4( void );
 void func_801B1F68( void );
 
@@ -176,6 +177,7 @@ s32  func_801B2574( s32 card, s32 block );
 int  func_801B260C( u_char ascii_code );
 void func_801B2740( u_char *dst, u_char *src );
 void func_801B2830( s32 inMenu );
+void func_801B2B50( s32 pad );
 void func_801B5144( void );
 s32  func_801B55E0( s32 card );
 u32  func_801B5818( void );
@@ -186,8 +188,10 @@ void func_801B599C( void );
 //
 // 5A48.c
 //
+void func_801B5A48( u_long *ot, s32 buf );
 void func_801B6BCC( u8 arg0 );
 void func_801B6EAC( void );
+void func_801B6F28( s32 pad );
 void func_801B8430( void );
 s32  func_801B85A4( void );
 void func_801B86CC( u_char *p, s16 n, s16 oneBased );
@@ -207,10 +211,10 @@ void func_801B9E5C( u_long *ot, s32 buf );
 void func_801BB41C( u_long *ot, s32 buf );
 void func_801BB6D8( void );
 void func_801BBA8C( void );
-void func_801BCEAC( void );
+void func_801BCEAC( s32 pad );
 void func_801BD438( u_long *ot, s32 buf );
 void func_801BD84C( void );
-void func_801BDB78( void );
+void func_801BDB78( s32 pad );
 void func_801BBA3C( void );
 void func_801BDB18( void );
 

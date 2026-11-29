@@ -21,7 +21,7 @@ Window handler 2 (release): releases the window and its 0 panels
 */
 void func_800964DC( unkWindow_t *win )
 {
-    func_80057E68( win, D_800D2B20, 0 );
+    func_80057E68( win, D_800D2B20_panels, 0 );
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/858BC", func_80096504);
@@ -49,7 +49,7 @@ Window message dispatcher: runs handler msg of D_800CA518
 */
 void func_80096BE8( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800CA518[msg]( win, arg2, arg3, D_800D2B20, D_800CA518_rects, 0, 2 );
+    D_800CA518[msg]( win, arg2, arg3, D_800D2B20_panels, D_800CA518_rects, 0, 2 );
 }
 
 /*

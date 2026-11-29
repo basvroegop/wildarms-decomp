@@ -1177,6 +1177,10 @@ D_800D2B08_panels = 0x800D2B08; // size:0x0 allow_duplicated:True
 D_800D2B08 = 0x800D2B08; // size:0x4 allow_duplicated:True
 D_800D2B18_panels = 0x800D2B18; // size:0x0 allow_duplicated:True
 D_800D2B18 = 0x800D2B18; // size:0x1 allow_duplicated:True
+// and the empty panel list of the window of func_8009648C/func_800964DC (827E4/858BC), at the
+// address of 8CCB8's first .sbss variable, the colour D_800D2B20
+D_800D2B20_panels = 0x800D2B20; // size:0x0 allow_duplicated:True
+D_800D2B20 = 0x800D2B20; // size:0x4 allow_duplicated:True
 // 7EDCC .sbss: the empty panel list of its window (a zero-length list at the address of the
 // .sbss variable after it)
 D_800D2AF0_panels = 0x800D2AF0; // size:0x0 allow_duplicated:True

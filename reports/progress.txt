@@ -1,7 +1,7 @@
 gcc -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -o build/tools/progress tools/src/progress.c tools/src/csrc.c tools/src/elf.c tools/src/mips.c tools/src/module.c tools/src/rules.c tools/src/util.c
 module main (extracted/WILDARMS.EXE)
-  matched under the rules   1388 / 1641  functions ( 84.6%)     326724 / 584320   bytes ( 55.9%)
-  bytes matched             1392 / 1641  functions ( 84.8%)     328756 / 584320   bytes ( 56.3%)
+  matched under the rules   1394 / 1641  functions ( 84.9%)     330548 / 584320   bytes ( 56.6%)
+  bytes matched             1398 / 1641  functions ( 85.2%)     332580 / 584320   bytes ( 56.9%)
  unit src/main/10770.c
   matched under the rules     13 / 15    functions ( 86.7%)       1944 / 5212     bytes ( 37.3%)
   bytes matched               13 / 15    functions ( 86.7%)       1944 / 5212     bytes ( 37.3%)
@@ -54,8 +54,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules      4 / 5     functions ( 80.0%)        820 / 1784     bytes ( 46.0%)
   bytes matched                4 / 5     functions ( 80.0%)        820 / 1784     bytes ( 46.0%)
  unit src/main/51BE4.c
-  matched under the rules     28 / 32    functions ( 87.5%)       5252 / 6956     bytes ( 75.5%)
-  bytes matched               29 / 32    functions ( 90.6%)       5656 / 6956     bytes ( 81.3%)
+  matched under the rules     29 / 32    functions ( 90.6%)       5672 / 6956     bytes ( 81.5%)
+  bytes matched               30 / 32    functions ( 93.8%)       6076 / 6956     bytes ( 87.3%)
  unit src/main/53710.c
   matched under the rules      3 / 5     functions ( 60.0%)        712 / 1576     bytes ( 45.2%)
   bytes matched                3 / 5     functions ( 60.0%)        712 / 1576     bytes ( 45.2%)
@@ -75,11 +75,11 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     16 / 21    functions ( 76.2%)       5148 / 8876     bytes ( 58.0%)
   bytes matched               16 / 21    functions ( 76.2%)       5148 / 8876     bytes ( 58.0%)
  unit src/main/6491C.c
-  matched under the rules     14 / 27    functions ( 51.9%)       5356 / 14640    bytes ( 36.6%)
-  bytes matched               14 / 27    functions ( 51.9%)       5356 / 14640    bytes ( 36.6%)
+  matched under the rules     15 / 27    functions ( 55.6%)       5968 / 14640    bytes ( 40.8%)
+  bytes matched               15 / 27    functions ( 55.6%)       5968 / 14640    bytes ( 40.8%)
  unit src/main/6824C.c
-  matched under the rules     68 / 80    functions ( 85.0%)      12988 / 18336    bytes ( 70.8%)
-  bytes matched               68 / 80    functions ( 85.0%)      12988 / 18336    bytes ( 70.8%)
+  matched under the rules     69 / 80    functions ( 86.2%)      13404 / 18336    bytes ( 73.1%)
+  bytes matched               69 / 80    functions ( 86.2%)      13404 / 18336    bytes ( 73.1%)
  unit src/main/6C9EC.c
   matched under the rules     63 / 74    functions ( 85.1%)      12584 / 18632    bytes ( 67.5%)
   bytes matched               63 / 74    functions ( 85.1%)      12584 / 18632    bytes ( 67.5%)
@@ -111,8 +111,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     14 / 16    functions ( 87.5%)       4108 / 7020     bytes ( 58.5%)
   bytes matched               14 / 16    functions ( 87.5%)       4108 / 7020     bytes ( 58.5%)
  unit src/main/8CCB8.c
-  matched under the rules    124 / 142   functions ( 87.3%)      24636 / 39488    bytes ( 62.4%)
-  bytes matched              124 / 142   functions ( 87.3%)      24636 / 39488    bytes ( 62.4%)
+  matched under the rules    127 / 142   functions ( 89.4%)      27012 / 39488    bytes ( 68.4%)
+  bytes matched              127 / 142   functions ( 89.4%)      27012 / 39488    bytes ( 68.4%)
  unit src/main/966F8.c
   matched under the rules      7 / 10    functions ( 70.0%)       2376 / 5496     bytes ( 43.2%)
   bytes matched                7 / 10    functions ( 70.0%)       2376 / 5496     bytes ( 43.2%)
@@ -647,8 +647,8 @@ module main (extracted/WILDARMS.EXE)
    _spu_getInTransfer           0x800C7200  0x18 bytes
    SpuSetCommonAttr             0x800C7218  0xB4E0C bytes
 module boot (extracted/SCUS_946.08)
-  matched under the rules     64 / 72    functions ( 88.9%)      11488 / 17316    bytes ( 66.3%)
-  bytes matched               65 / 72    functions ( 90.3%)      11892 / 17316    bytes ( 68.7%)
+  matched under the rules     65 / 72    functions ( 90.3%)      11908 / 17316    bytes ( 68.8%)
+  bytes matched               66 / 72    functions ( 91.7%)      12312 / 17316    bytes ( 71.1%)
  unit src/boot/8F70.c
   matched under the rules     12 / 13    functions ( 92.3%)       1060 / 4076     bytes ( 26.0%)
   bytes matched               12 / 13    functions ( 92.3%)       1060 / 4076     bytes ( 26.0%)
@@ -656,8 +656,8 @@ module boot (extracted/SCUS_946.08)
   matched under the rules      4 / 4     functions (100.0%)        348 / 348      bytes (100.0%)
   bytes matched                4 / 4     functions (100.0%)        348 / 348      bytes (100.0%)
  unit src/main/51BE4.c
-  matched under the rules     28 / 32    functions ( 87.5%)       5252 / 6956     bytes ( 75.5%)
-  bytes matched               29 / 32    functions ( 90.6%)       5656 / 6956     bytes ( 81.3%)
+  matched under the rules     29 / 32    functions ( 90.6%)       5672 / 6956     bytes ( 81.5%)
+  bytes matched               30 / 32    functions ( 93.8%)       6076 / 6956     bytes ( 87.3%)
  unit src/main/123A8.c
   matched under the rules     12 / 13    functions ( 92.3%)       1688 / 1932     bytes ( 87.4%)
   bytes matched               12 / 13    functions ( 92.3%)       1688 / 1932     bytes ( 87.4%)
@@ -1104,8 +1104,8 @@ module boot (extracted/SCUS_946.08)
    _spu_getInTransfer           0x80032268  0x18 bytes
    SpuSetCommonAttr             0x80032280  0x394 bytes
 module opening (extracted/OPENING.EXE)
-  matched under the rules    101 / 111   functions ( 91.0%)      17088 / 26584    bytes ( 64.3%)
-  bytes matched              102 / 111   functions ( 91.9%)      17492 / 26584    bytes ( 65.8%)
+  matched under the rules    102 / 111   functions ( 91.9%)      17508 / 26584    bytes ( 65.9%)
+  bytes matched              103 / 111   functions ( 92.8%)      17912 / 26584    bytes ( 67.4%)
  unit src/opening/3B9C.c
   matched under the rules     34 / 35    functions ( 97.1%)       4248 / 10404    bytes ( 40.8%)
   bytes matched               34 / 35    functions ( 97.1%)       4248 / 10404    bytes ( 40.8%)
@@ -1113,8 +1113,8 @@ module opening (extracted/OPENING.EXE)
   matched under the rules      4 / 4     functions (100.0%)        348 / 348      bytes (100.0%)
   bytes matched                4 / 4     functions (100.0%)        348 / 348      bytes (100.0%)
  unit src/main/51BE4.c
-  matched under the rules     28 / 32    functions ( 87.5%)       5252 / 6956     bytes ( 75.5%)
-  bytes matched               29 / 32    functions ( 90.6%)       5656 / 6956     bytes ( 81.3%)
+  matched under the rules     29 / 32    functions ( 90.6%)       5672 / 6956     bytes ( 81.5%)
+  bytes matched               30 / 32    functions ( 93.8%)       6076 / 6956     bytes ( 87.3%)
  unit src/main/123A8.c
   matched under the rules     12 / 13    functions ( 92.3%)       1688 / 1932     bytes ( 87.4%)
   bytes matched               12 / 13    functions ( 92.3%)       1688 / 1932     bytes ( 87.4%)
@@ -1694,11 +1694,11 @@ module cdef07 (build/blobs/CDEF_07.BIN)
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.cdef07.txt; excluded from both numbers): 0
 module cdef08 (build/blobs/CDEF_08.BIN)
-  matched under the rules     16 / 26    functions ( 61.5%)       3508 / 14512    bytes ( 24.2%)
-  bytes matched               16 / 26    functions ( 61.5%)       3508 / 14512    bytes ( 24.2%)
+  matched under the rules     17 / 26    functions ( 65.4%)       3608 / 14512    bytes ( 24.9%)
+  bytes matched               17 / 26    functions ( 65.4%)       3608 / 14512    bytes ( 24.9%)
  unit src/cdef08/C4.c
-  matched under the rules     15 / 23    functions ( 65.2%)       2984 / 12264    bytes ( 24.3%)
-  bytes matched               15 / 23    functions ( 65.2%)       2984 / 12264    bytes ( 24.3%)
+  matched under the rules     16 / 23    functions ( 69.6%)       3084 / 12264    bytes ( 25.1%)
+  bytes matched               16 / 23    functions ( 69.6%)       3084 / 12264    bytes ( 25.1%)
  unit src/cdef08/30AC.c
   matched under the rules      1 / 3     functions ( 33.3%)        524 / 2248     bytes ( 23.3%)
   bytes matched                1 / 3     functions ( 33.3%)        524 / 2248     bytes ( 23.3%)

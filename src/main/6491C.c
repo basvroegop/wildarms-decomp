@@ -484,11 +484,12 @@ func_800776F0
 Draws part's lines (its records at data) into ot from the LINE_G2s at *cursor: each one in front
 (depth below 0x800) at its depth (flag 0x4), at its depth / 32 (flag 0x2) or at the back,
 semi-transparent with flag 0x8, which also adds the DR_MODE of mode unk_2 at the back; *cursor is
-left at the next free LINE_G2
+left at the next free LINE_G2. m, the part's matrix that its only caller func_80078B18 passes,
+is not read
 ================
 */
 void func_800776F0( UnkPart_80078DB0 *part, LINE_G2 **cursor, UnkPartData_80078DB0 *data,
-                    u_long *ot )
+                    u_long *ot, MATRIX *m )
 {
     LINE_G2 *prim;
     long    p;
@@ -777,13 +778,10 @@ void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80077D08);
 #endif
 
-#ifdef NON_MATCHING
-// NON_MATCHING (group B, deferred: unused stack areas): exact only with three unused locals
-// between m and rot, of 0x30, 8 and 0x20 bytes (frame 0xD0, here 0x78). They are the sizes and
-// places of func_80077D08's locals between its m and its MATRIX at 0x98 (a VECTOR area of 0x30
-// for func_80076B88, the SVECTOR and MATRIX of the light's turn): this function's declarations
-// look copied from func_80077D08's. The chained colour stores (store, reload, store again) need
-// u_char arms in the clamp
+// Decision B2: pos, rot and lm are declared and unused. They are func_80077D08's locals between
+// its m and its m2, in the same slots among the locals (that function's sp offsets are 8 higher:
+// its outgoing area is 0x20, this one's 0x18): this function's declarations look copied from
+// it. The chained colour stores (store, reload, store again) need u_char arms in the clamp
 /*
 ================
 func_80078280
@@ -798,7 +796,13 @@ void func_80078280( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     POLY_G4         *prim;
     u_long          *back;
     MATRIX          m;
-    MATRIX          rot;
+    // R36: declared, unused; func_80077D08 uses it at sp+0x40, the same slot among its locals
+    VECTOR          pos[3];
+    // R36: declared, unused; func_80077D08 uses it at sp+0x70, the same slot among its locals
+    SVECTOR         rot;
+    // R36: declared, unused; func_80077D08 uses it at sp+0x78, the same slot among its locals
+    MATRIX          lm;
+    MATRIX          m2;
     s32             r;
     s32             g;
     s32             b;
@@ -814,8 +818,8 @@ void func_80078280( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     ApplyRotMatrix( v, out );
     TransMatrix( &ctx->unk_7024.unk_A4, out );
     SetTransMatrix( &ctx->unk_7024.unk_A4 );
-    MulMatrix0( &ctx->unk_7024.unk_A4, &m, &rot );
-    SetRotMatrix( &rot );
+    MulMatrix0( &ctx->unk_7024.unk_A4, &m, &m2 );
+    SetRotMatrix( &m2 );
     func_80076F40( ctx, &ctx->unk_6DB4, ot, buf, &ctx->unk_6D68.unk_C );
     back = ot[0];
     prim = &D_800EB948[buf][0];
@@ -827,13 +831,77 @@ void func_80078280( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     prim->b0 = prim->b1 = prim->b2 = prim->b3 = ( b < 0x100 ) ? (u_char)b : (u_char)0xFF;
     addPrim( back + 0x7FF, prim );
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80078280);
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800784E4);
 
+#ifdef NON_MATCHING
+// NON_MATCHING: 7 of 119 words differ, all at the func_80077180 call: retail loads a1..a3 and
+// the 5th argument in each branch and shares only the stack store and the jal (cross-jumped).
+// Exact with a static inline that only forwards the five arguments (no evidence for one), not
+// with one call after the branch, a ternary, or locals for ot and the layer. The B2 locals pos,
+// rot and lm (func_80077D08's, as in func_80078280) are in place
+/*
+================
+func_800787E0
+
+Draws the 72 D_800D2C54 models in use (unk_0 set, flag 0x1 of unk_1): the model's matrix in
+the camera (flag 0x20: the camera turned by ctx->unk_7550), its screen position, and its
+polygons into ot[3] (flag 0x2) or ot[2] from buffer buf's primitives (func_80077180)
+================
+*/
+void func_800787E0( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
+{
+    UnkCtx_80071C48     *ctx;
+    UnkModel_800789BC   *rec;
+    MATRIX              m;
+    // R36: declared, unused; func_80077D08 uses it at sp+0x40, the same slot among its locals
+    VECTOR              pos[3];
+    // R36: declared, unused; func_80077D08 uses it at sp+0x70, the same slot among its locals
+    SVECTOR             rot;
+    // R36: declared, unused; func_80077D08 uses it at sp+0x78, the same slot among its locals
+    MATRIX              lm;
+    MATRIX              m2;
+    long                p;
+    long                flag;
+    POLY_FT3            *ft3;
+    POLY_F3             *f3;
+    s32                 i;
+
+    ctx = D_800D2DB8;
+    rec = D_800D2C54;
+    ft3 = D_800D2D70[buf];
+    f3 = D_800D2DD8[buf];
+    for ( i = 0; i < 72; i++, rec++ ) {
+        if ( rec->unk_0 == 0 || !( rec->unk_1 & 0x1 ) ) {
+            continue;
+        }
+        SetRotMatrix( &ctx->unk_7024.unk_A4 );
+        RotMatrixYXZ( &rec->unk_4.unk_4, &m );
+        ScaleMatrix( &m, &rec->unk_4.unk_1C );
+        TransMatrix( &m, &rec->unk_4.unk_C );
+        v->vx = rec->unk_4.unk_C.vx - ctx->unk_7024.unk_24[0].unk_2C.vx;
+        v->vy = rec->unk_4.unk_C.vy - ctx->unk_7024.unk_24[0].unk_2C.vy;
+        v->vz = rec->unk_4.unk_C.vz - ctx->unk_7024.unk_24[0].unk_2C.vz;
+        ApplyRotMatrix( v, out );
+        TransMatrix( &ctx->unk_7024.unk_A4, out );
+        SetTransMatrix( &ctx->unk_7024.unk_A4 );
+        if ( rec->unk_1 & 0x20 ) {
+            MulMatrix0( &ctx->unk_7024.unk_C4, &m, &m2 );
+        } else {
+            MulMatrix0( &ctx->unk_7024.unk_A4, &m, &m2 );
+        }
+        SetRotMatrix( &m2 );
+        RotTransPers( &ctx->unk_7550, &rec->unk_50, &p, &flag );
+        if ( rec->unk_1 & 0x2 ) {
+            func_80077180( rec, &ft3, &f3, ot[3], 3 );
+        } else {
+            func_80077180( rec, &ft3, &f3, ot[2], 2 );
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800787E0);
+#endif
 
 /*
 ================
@@ -894,7 +962,76 @@ void func_80078AC0( s32 idx, s32 id, s32 flags )
     }
 }
 
+#ifdef NON_MATCHING
+// Parked: exact (compiled and gated) with the B2 locals pos, rot and lm (func_80077D08's, as in
+// func_80078280) and the SDK's setVector for the copy of the part's position: retail re-stores
+// vx and vy unchanged next to vz += ctx->unk_751C. That is the load-and-store-back pattern of
+// the deferred no-op stores, which the orchestrator decides; setVector is one SDK form of it
+/*
+================
+func_80078B18
+
+Draws the 16 D_800D2C44 parts in use (unk_0 set, flag 0x1 of unk_1): the part's matrix in the
+camera (flag 0x2) or in the world, shifted back by ctx->unk_751C, and its lines into ot[2]
+(flag 0x4) or ot[3] from buffer buf's LINE_G2s (func_800776F0)
+================
+*/
+void func_80078B18( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
+{
+    UnkCtx_80071C48     *ctx;
+    UnkPart_80078DB0    *part;
+    MATRIX              m;
+    // R36: declared, unused; func_80077D08 uses it at sp+0x40, the same slot among its locals
+    VECTOR              pos[3];
+    // R36: declared, unused; func_80077D08 uses it at sp+0x70, the same slot among its locals
+    SVECTOR             rot;
+    // R36: declared, unused; func_80077D08 uses it at sp+0x78, the same slot among its locals
+    MATRIX              lm;
+    MATRIX              m2;
+    LINE_G2             *line;
+    u_long              *o;
+    s32                 i;
+
+    ctx = D_800D2DB8;
+    part = D_800D2C44;
+    line = D_800D2DE8[buf];
+    for ( i = 0; i < 16; i++, part++ ) {
+        if ( part->unk_0 == 0 || !( part->unk_1 & 0x1 ) ) {
+            continue;
+        }
+        if ( part->unk_1 & 0x2 ) {
+            SetRotMatrix( &ctx->unk_7024.unk_A4 );
+            RotMatrixYXZ( &part->unk_4.unk_4, &m );
+            ScaleMatrix( &m, &part->unk_4.unk_1C );
+            TransMatrix( &m, &part->unk_4.unk_C );
+            v->vx = part->unk_4.unk_C.vx - ctx->unk_7024.unk_24[0].unk_2C.vx;
+            v->vy = part->unk_4.unk_C.vy - ctx->unk_7024.unk_24[0].unk_2C.vy;
+            v->vz = part->unk_4.unk_C.vz - ctx->unk_7024.unk_24[0].unk_2C.vz;
+            ApplyRotMatrix( v, out );
+            TransMatrix( &ctx->unk_7024.unk_A4, out );
+            SetTransMatrix( &ctx->unk_7024.unk_A4 );
+            MulMatrix0( &ctx->unk_7024.unk_A4, &m, &m2 );
+            SetRotMatrix( &m2 );
+        } else {
+            RotMatrixYXZ( &part->unk_4.unk_4, &m );
+            ScaleMatrix( &m, &part->unk_4.unk_1C );
+            *out = part->unk_4.unk_C;
+            setVector( out, out->vx, out->vy, out->vz + ctx->unk_751C );
+            TransMatrix( &m, out );
+            SetRotMatrix( &m );
+            SetTransMatrix( &m );
+        }
+        if ( part->unk_1 & 0x4 ) {
+            o = ot[2];
+        } else {
+            o = ot[3];
+        }
+        func_800776F0( part, &line, &D_800D2CEC[part->unk_50], o, &m );
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80078B18);
+#endif
 
 /*
 ================

@@ -52,7 +52,7 @@ its `prefix_topic.c` name.
 | `51BE4.h` | the sound driver: the XA track and music track records, the VAB and voice tables (its sound records are in `game_state.h`) | 51BE4 |
 | `53710.h`, `53D38.h` | the printer's number buffer and texture page; the LZSS stream | the unit |
 | `1E30C.h` | the VRAM transfer queue, the animated tiles (`D_80104648`) and the colour tables (`D_8012FA58`) | 1E30C |
-| `13CAC.h` | its prototypes, the two records at `D_80120280` (their type is in `game_state.h`), the draw areas `D_80120268`, the records at `D_8012D288` | 13CAC |
+| `13CAC.h` | its prototypes, the five-point polyline `lineF5_t` and its `setLineF5`, the two records at `D_80120280` (their type is in `game_state.h`), the draw areas `D_80120268`, the records at `D_8012D288` | 13CAC |
 | `281D4.h` | the actor records and `func_8003ADE8` (the actor definitions and areas the map points at are in `game_state.h`) | 281D4 |
 | `2D704.h` | its prototypes | 2D704 |
 | `33EE8.h` | the character, entry and list helpers | 33EE8 |

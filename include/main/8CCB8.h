@@ -7,7 +7,7 @@
 #include "main/btl_local.h"
 #include "main/game_tables.h"
 #include "main/menu_window.h"
-#include "main/13CAC.h"          // lineF5_t
+#include "main/13CAC.h"          // lineF5_t, setLineF5
 
 // the 0x14-byte records at 0x8012D3F0, one per effect record of D_800D2CDC (a .bss common,
 // owner open; placeholder names, R7)
@@ -70,11 +70,6 @@ extern RECT             D_800D2914;
 extern RECT             D_800D291C;
 extern RECT             D_800D2924;
 
-// Sets up a lineF5_t the way the SDK's setLineF4 does its type: the length word (7), command
-// 0x48 and the end word. An invented name (R7) after the SDK's; 13CAC's func_8002775C writes the
-// same three fields out (a header request: the macro belongs with lineF5_t in 13CAC.h)
-#define setLineF5( p )  ( ( p )->tag = 0x07000000, ( p )->code = 0x48, ( p )->unk_1C = 0x50005000 )
-
 // the battle overlays' effect handler tables, one per hundred kinds from 200 (func_800A1F24): each
 // at a fixed address in the overlay that holds those kinds (config/symbols.main.txt)
 extern UnkEffectFn_800A1F24 D_8017DE40[100];
@@ -96,6 +91,7 @@ extern POLY_G4          D_8011FAA8[2];      // a colour square, per frame
 extern lineF5_t         D_80113630[2][2];   // outlines, per frame
 
 // .sbss
+extern CVECTOR          D_800D2B20;         // a colour, r = g = b (func_800A4794, func_800A5AC4)
 extern s16              D_800D2B28;         // set while func_800A6DE8 enters the menu below again
 
 // .bss
@@ -104,12 +100,20 @@ extern s32              D_800DD454[5];      // the menu stack's second argument 
 
 // Main's view of the UT0.OVR menu functions the menu stack runs (the prototypes of
 // include/ut0/ut0.h, which declares them for the overlay's own units)
+void func_801B0AD4( u_long *ot, s32 buf );
 void func_801B20A0( void );
 void func_801B2204( void );
+void func_801B2B50( s32 pad );
+void func_801B5A48( u_long *ot, s32 buf );
 void func_801B6BCC( u8 arg0 );
 void func_801B6EAC( void );
+void func_801B6F28( s32 pad );
+void func_801BB41C( u_long *ot, s32 buf );
 void func_801BB6D8( void );
+void func_801BCEAC( s32 pad );
+void func_801BD438( u_long *ot, s32 buf );
 void func_801BD84C( void );
+void func_801BDB78( s32 pad );
 void func_801BBA3C( void );
 void func_801BDB18( void );
 

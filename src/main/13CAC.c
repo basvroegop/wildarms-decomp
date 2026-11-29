@@ -1298,9 +1298,7 @@ void func_8002775C( void )
             win->unk_6 = 4;
             for ( k = 0; k < 2; k++ ) {
                 line = &D_8012D670[j][k];
-                line->tag = 0x07000000;
-                line->code = 0x48;
-                line->unk_1C = 0x50005000;
+                setLineF5( line );
                 setRGB0( line, 0x80, 0x80, 0x80 );
             }
             for ( k = 0; k < 2; k++ ) {

@@ -64,12 +64,16 @@ extern s32  D_800D2D98;
 //
 void func_800A8890( void );
 void func_800A8950( UnkStruct_800A8950 *rec, s32 slot, s32 idx, s32 part );
+void func_800A8D44( u_long *ot, s32 buf );
 void func_800A9D50( s16 i );
 void func_800A9D98( void );
 void func_800A9E4C( void );
 void func_800A9ED4( void );
 void func_800A9F74( void );
+void func_800A9FBC( s32 pad );
+void func_800AAB04( u_long *ot, s32 arg1 );
 void func_800AB368( void );
+void func_800AB3B0( s32 pad );
 // RULE-EXCEPTION: R25, func_800AB91C and func_800AB988 (s16 here) have no declaration: 858BC's
 // func_800987B8 and 8CCB8's func_8009D99C use their results without sign-extending them, as
 // undeclared (int) calls
@@ -79,6 +83,7 @@ s32  func_800ABA18( s32 i );
 void func_800ABA94( u_long *ot, s32 arg1 );
 void func_800AC0B8( void );
 void func_800AC268( void );
+void func_800AC2B0( s32 pad );
 s32  func_800AC994( s32 id );
 void func_800AC9D4( u_long *ot, s32 arg1 );
 void func_800AD114( u_long *ot, s32 arg1 );

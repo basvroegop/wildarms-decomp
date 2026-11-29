@@ -829,7 +829,8 @@ extern s32              D_8012DA68[16];
 // Three halfwords set by 33EE8's func_8004BD4C (owner open). One object: func_80026674 (13CAC)
 // does not move the load of [1] above its store, func_800313FC (1EEF4) steps all three against
 // a table of 6-byte records (D_800C75E8), and 1EEF4's handlers load [2] after their member
-// stores, as for an array element
+// stores, as for an array element. func_800313FC moves each one step a frame towards its
+// D_800C75E8 value: [0] by 8, [1] by 1, [2] by 0x40
 extern s16              D_800D2D9C[3];
 
 // An animation record of the .bss (owner open; 1EEF4, 281D4, 33EE8): 1EEF4's func_80030A14 sets

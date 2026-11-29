@@ -1258,9 +1258,6 @@ void func_8007B678( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
     }
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: exact (checked) only with an unused VECTOR local: retail's frame has an
-// untouched 16-byte area (deferred: unused stack areas). The undeclared call is settled.
 /*
 ================
 func_8007B744
@@ -1272,6 +1269,8 @@ it is (handler 5), in 0x55 frames, the way it faces
 */
 void func_8007B744( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
 {
+    // R36: declared, unused; func_8007B400 uses it at sp+0x20, the same slot among its locals
+    s32                 turns[4];
     UnkMove_8006C250    *move = &ctx->unk_7024.unk_24[0];
     s32                 radius;
     s32                 angle;
@@ -1307,9 +1306,6 @@ void func_8007B744( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
         ctx->unk_7024.unk_E4[0] = 5;
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007B744);
-#endif
 
 #ifdef NON_MATCHING
 // NON_MATCHING: a register wall (the call to func_80071AAC( unit ) is exact): retail

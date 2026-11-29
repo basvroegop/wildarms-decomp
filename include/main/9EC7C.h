@@ -47,7 +47,7 @@ extern TILE             D_80104B88[16];
 //
 // 9EC7C.c
 //
-void func_800AF89C( void );
+void func_800AF89C( s32 arg0 );
 void func_800AF9A0( void );
 void func_800AF9C8( s32 pad );
 void func_800AF9F4( u_long *ot, s32 buf );

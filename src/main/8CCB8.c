@@ -24,7 +24,9 @@ s16     D_800D2C84;
 s16     D_800D2C40;
 s16     D_800D2C4A;
 
-// .sbss
+// .sbss (D_800D2B20 is this unit's own: the asm reaches its bytes as $gp + 1 and + 2, which aspsx
+// does only in the unit's own section, never in a common)
+CVECTOR D_800D2B20;
 s16     D_800D2B28;
 
 /*
@@ -3505,8 +3507,6 @@ void func_800A6548( void )
 
 INCLUDE_RODATA("asm/main/nonmatchings/8CCB8", D_8001EFC0);
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A67B0);
-#ifdef NON_MATCHING
 /*
 ================
 func_800A67B0
@@ -3515,9 +3515,6 @@ Enters menu id: unless D_800D2B28 is set (the menu below is entered again, func_
 pushes it on the menu stack with arg1. Then runs the menu's own entry function, most after the
 menu screen is set up: the screen faded (func_80024950, func_80026838) and the menu's images of
 func_800A6510 loaded to VRAM
-
-NON_MATCHING: exact (compiled and gated) once 9EC7C's func_800AF89C takes the byte it is passed
-(retail sets $a0 to arg1 & 0xFF for it; 9EC7C.h declares it void): a header request
 ================
 */
 void func_800A67B0( s16 id, u8 arg1, u8 arg2 )
@@ -3651,7 +3648,6 @@ void func_800A67B0( s16 id, u8 arg1, u8 arg2 )
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -3724,8 +3720,6 @@ void func_800A6DE8( void )
     D_800D2FF4 = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A6FB0);
-#ifdef NON_MATCHING
 /*
 ================
 func_800A6FB0
@@ -3733,11 +3727,6 @@ func_800A6FB0
 The pad step of the menu on top of the menu stack, while D_800D2C50 bit 29 (a menu is open) is
 set: each menu's own pad function gets pad; after the UT0.OVR menus (1, 5, 6, 9) bit 29 is set
 again if they cleared it (func_80024C40). Returns pad
-
-NON_MATCHING: exact (compiled and gated) with prototypes this unit may not add: 966F8's
-func_800A8224, 97C70's func_800A9FBC, func_800AB3B0 and func_800AC2B0 (s32 pad), UT0.OVR's
-func_801B2B50 and func_801B6F28, and ut0.h's func_801BCEAC and func_801BDB78 taking the pad
-(retail passes it in $a0; their C bodies ignore it): a header request
 ================
 */
 s32 func_800A6FB0( s32 pad )
@@ -3803,21 +3792,13 @@ s32 func_800A6FB0( s32 pad )
     }
     return pad;
 }
-#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A7128);
-#ifdef NON_MATCHING
 /*
 ================
 func_800A7128
 
 Draws the menu on top of the menu stack, while D_800D2C50 bit 29 is set: each menu's own draw
 function into main()'s OT 4 (ot[4] + 1 for menus 1, 5, 6, 9 and 11, else ot[4] + 2) with buf
-
-NON_MATCHING: exact (compiled and gated) with prototypes this unit may not add: 966F8's
-func_800A7998, 97C70's func_800A8D44 and func_800AAB04, 9E058's func_800AEC78 and
-func_800AF580 (u_long *ot, s32 buf), and UT0.OVR's func_801B0AD4, func_801B5A48, func_801BB41C
-and func_801BD438: a header request
 ================
 */
 void func_800A7128( u_long **ot, s32 buf )
@@ -3874,7 +3855,6 @@ void func_800A7128( u_long **ot, s32 buf )
         break;
     }
 }
-#endif
 
 /*
 ================

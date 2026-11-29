@@ -127,11 +127,18 @@ typedef struct {
     char    unk_1[1];   // name, NUL-terminated
 } unkEntryName_t;
 
-// 0x0E-byte records, 15 entries scanned by 4F968's page 10
+// 0x0E-byte records, 15 entries scanned by 4F968's page 10; 1EEF4's func_800349A4 reads the six
+// halfwords of record D_800D2D0C as three pairs: the first goes to func_8004CF78, the other two
+// to records 0 and 1 at D_80133DD8.unk_440 (their unk_4, unk_8)
 typedef struct {
-    u8 unk_0;
-    u8 unk_1;
-    u8 unk_2[12];
+    u8  unk_0;
+    u8  unk_1;
+    s16 unk_2;
+    s16 unk_4;
+    s16 unk_6;
+    s16 unk_8;
+    s16 unk_A;
+    s16 unk_C;
 } UnkStruct_800186CC;
 
 // the 0xA-byte records at 0x8001CC84, by id (used by 5BA18, 6C9EC, 8CCB8; 8CCB8's func_8009EEB8

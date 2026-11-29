@@ -496,7 +496,7 @@ segments:
       - { type: sbss, vram: 0x800D2AD0, name: 7762C }
       - { type: sbss, vram: 0x800D2AE8, name: 7EDCC }
       - { type: sbss, vram: 0x800D2B08, name: 827E4 }
-      - { type: sbss, vram: 0x800D2B28, name: 8CCB8 }
+      - { type: sbss, vram: 0x800D2B20, name: 8CCB8 }
       - { type: sbss, vram: 0x800D2B30, name: 966F8 }
       - { type: sbss, vram: 0x800D2B50, name: 97C70 }
       - { type: sbss, vram: 0x800D2B80, name: 9E058 }

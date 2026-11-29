@@ -395,6 +395,12 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 ### Opgeschoond en beslist door de orchestrator (2026-11-29, op verzoek van de gebruiker)
 
 Alleen keuzes zonder byte-effect of die de gate controleert, die terug te draaien zijn en geen [match]-rule versoepelen.
+- **No-op-stores: de bron is een SDK-macro (orchestrator, 2026-11-29).** Retails laden-en-ongewijzigd-terugschrijven
+  komt exact uit `setVector` (libgpu.h) over de bestaande waarden, bijvoorbeeld `setVector( v, v->vx, v->vy + d, v->vz )`:
+  `func_80078B18` is er byte-exact mee, en battle-overlays deel 5 schreef zulke draaiingen al zo. Dat is R16 (de
+  PsyQ-macro herstellen), geen nieuwe rule. Pas het per functie toe op de 9 gevallen (CDSTG 027/029/117/098/109,
+  cdef01 `func_8017CA5C`, cdgd01 `func_8017C020`, main `func_80063B00`, `func_8004F9D8`) met de SDK-macro die het
+  geeft (`setVector`, `setRGB0`, `setXY0`, ...). Waar geen SDK-macro het patroon geeft, blijft de functie open.
 - **Al beslist en uitgevoerd, van de lijst gehaald:** de handlertabel `D_800CA690`/`D_800CA6C4`, `UnkActFn_8008E25C`,
   `func_80070600`, `func_80071AAC`, `func_8006C6A0`, `func_800AB91C`/`func_8009D8D8` en `func_8007D660` (besluit A); de
   twee woordvergelijkingen (besluit C); de muisfuncties en de libsnd-namen (besluit E); `D_800D2554` (open punt 9).
@@ -427,7 +433,6 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Leadblok 0x80011420 als parameterblok | 1EEF4: `func_8002FD50`, `func_8002FC1C` lezen en schrijven woorden op +0x10/+0x14/+0x24/+0x28/+0x30/+0x60/+0x68 | gedeeld met het programma dat `Exec` start? (hoort bij de eigenaarsvraag van het leadblok) |
 | `CVECTOR`/`DVECTOR` als woord gebruikt (`*(u_long *)&`) | 7762C: `func_800887AC`, `func_800889E8` (een vergelijking met masker 0xFFFFFF); 13CAC: `func_8002A0EC` (kopie van een DVECTOR als `lw`/`sw`, terwijl een gewone toewijzing `lwl`/`lwr` geeft). Alle drie zijn exacte drafts, geparkeerd. | een cast-pun in het origineel (R4), of een union/macro |
 | Ongebruikte stackgebieden zonder zuster | wat buiten besluit B2 valt (geen tweeling met een echte local op dezelfde offset), o.a. de 0x50-onder-model-familie in de overlays (±30), 0x80 (cdgd07 CB88, cdgd12 CF40) | debugrestant of andere bron |
-| No-op-store (load en store van dezelfde waarde) | **9 functies (telling 2026-11-29):** CDSTG 027 `func_8015F158`, 029 `func_8015FD88`, 117 `func_8015CFAC`, 098 `func_80158398` (`sh; lhu; sh`), 109 `func_8015679C`; overlays cdef01 `func_8017CA5C` (draft exact met `pos[0].vx += 0`), cdgd01 `func_8017C020` (laadt en schrijft vx/vz terug naast `vy += 0x80`); 51BE4: `func_80063B00` (`lhu`/`sh`); 33EE8: `func_8004F9D8` (`lw`/`sw` van `D_8012D108.unk_5C` in de neergaande tak, terwijl de opgaande tak `end + 59` schrijft). Beide `MATCH-PENDING` (R17-zelftoewijzing). Twee gevallen van hetzelfde patroon wijzen op een gemeenschappelijke vorm (een macro?). | een macro, een volatile of een hardwareveld, of een andere bron |
 | Lokale variabele met een handleradres (55710) | `func_80068D1C` (al byte-exact), `func_800681C8`, `func_8006839C`: alleen exact met een local die bovenaan het adres van `func_800852A4` krijgt. **Bewijs (2026-11-29):** in `func_8006839C` wordt het adres binnen de lus opnieuw in `$a2` opgebouwd, wat een constante niet doet en een local zonder register wel | de local als echt accepteren (R17-genuine), of zoeken naar een andere bron |
 | Recordgrootte bij `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C` | `D_800D2E12` (= `D_800D2E0C`+6, als byte gebruikt), `D_800D2DFA`; `func_8008225C` (712B4) en `func_800871B4` (74684) zijn exact met `D_800D2DFA` als losse `s16`; maar `UnkStruct_800D2E04` is 8 bytes en 7EDCC gebruikt `unk_6` (2026-11-29) | records van 6 bytes met losse +6-globals, of 8 bytes met een member op +6 |
 | Welke callee een waarde teruggeeft | 48D0C: `func_8005C130` | `func_8005C054`, `func_80045954` of `func_80057DEC` als impliciete `int` |
@@ -455,17 +460,8 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `ctx + 0x50` (`func_8006839C` bereikt `unk_50`..`unk_25E4` via één pointer; raakt ±400 plekken in 36 bestanden), en
   het commentaar "1EEF4 telt het op met 0x40" bij `D_800D2D9C[2]` in `game_state.h` (verloren bij het opvouwen van
   `D_800D2DA0`, 2026-11-29).
-- **Open uit main-lane 3 (2026-11-29)** (bewijspatch: `/tmp/lane-main-3/menu_dispatch_proof.patch`; sluit
-  `func_800A67B0`, `func_800A6FB0`, `func_800A7128`):
-  - `ut0.h`: `func_801BCEAC`/`func_801BDB78` nemen `s32 pad` (de body negeert hem; ut0 blijft exact).
-  - `9EC7C`: `func_800AF89C( s32 )`.
-  - `966F8.h`: `func_800A7998( u_long *ot, s32 buf )`, `func_800A8224( s32 pad )`.
-  - `97C70.h`: `func_800A8D44(ot, buf)`, `func_800AAB04(ot, arg1)`, `func_800A9FBC`/`func_800AB3B0`/`func_800AC2B0( s32 pad )`.
-  - `9E058.h`: `func_800AEC78(ot, buf)`, `func_800AF580(ot, buf)`.
-  - `13CAC.h`: `setLineF5` (nu in 8CCB8.h) naast `lineF5_t`; 13CAC's `func_8002775C` blijft exact ermee.
-  - `game_tables.h`: `UnkStruct_800186CC.unk_2[12]` wordt zes s16-members (`func_800349A4`).
-  - `D_800D2B20`: 8CCB8 spreekt hem via `$gp` aan (moet hem dus definiëren), maar hij ligt in 827E4's `.sbss`; lijkt
-    een lege panellijst (zoals `_rects`), dus een split/structuurkwestie.
+- **Header-lane ronde 10 (2026-11-29):** de verzoeken uit main-lane 3 zijn verwerkt; `D_800D2B20` is 8CCB8's
+  `CVECTOR` (8CCB8's `.sbss` begint nu op 0x800D2B20).
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;

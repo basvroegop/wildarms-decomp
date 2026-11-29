@@ -116,7 +116,7 @@ under the mouse is picked, and the buttons act: 0 takes the picked colour, 1 put
 copies it, 3 puts all colours back and leaves (func_800A6DE8)
 ================
 */
-void func_801BCEAC( void )
+void func_801BCEAC( s32 pad )
 {
     s32 i;
     s32 j;
@@ -305,10 +305,9 @@ void func_801BDB18( void )
 
 // NON_MATCHING: 32 of 433 words differ (without the func_800A7318/func_800A735C prototypes, as
 // 966F8.h now has it). Two spots: the hit test computes x + (w + 0xA8) in retail and (x + w)
-// + 0xA8 here (with its register choice), and case 0 computes D_801BF9F4 AGENTS.md Makefile asm
-// assets build config docker extracted include reports src tools 8 + (i % 2 AGENTS.md Makefile asm
-// assets build config docker extracted include reports src tools 4 + 0x180) in retail. Tried: both
-// groupings written out (GCC then shares x + 0xA8 with the first test), the terms in other orders.
+// + 0xA8 here (with its register choice), and case 0 computes D_801BF9F4 * 8 + (i % 2 * 4 + 0x180)
+// in retail. Tried: both groupings written out (GCC then shares x + 0xA8 with the first test), the
+// terms in other orders.
 INCLUDE_ASM("asm/ut0/nonmatchings/9E5C", func_801BDB78);
 #ifdef NON_MATCHING
 /*
@@ -321,7 +320,7 @@ back; then 2 steps the switch D_801BF9F4, 3 copies the image, 4 puts all back an
 (func_800A6DE8)
 ================
 */
-void func_801BDB78( void )
+void func_801BDB78( s32 pad )
 {
     s32 i;
 

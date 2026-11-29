@@ -993,6 +993,6 @@ void func_8009648C( unkWindow_t *win )
     win->unk_20 = 400;
     win->unk_22 = 0;
     win->unk_24[0] = 0;
-    func_80057DEC( win, D_800D2B20, 0 );
+    func_80057DEC( win, D_800D2B20_panels, 0 );
     func_800458BC( D_800D2C58->unk_2 );
 }

@@ -74,6 +74,11 @@ typedef struct {
     u_long  unk_1C;                 // the end word 0x50005000
 } lineF5_t;
 
+// Sets up a lineF5_t the way the SDK's setLineF4 does its type: the length word (7), command
+// 0x48 and the end word. An invented name (R7) after the SDK's (func_8002775C, 8CCB8's
+// func_800A6548)
+#define setLineF5( p )  ( ( p )->tag = 0x07000000, ( p )->code = 0x48, ( p )->unk_1C = 0x50005000 )
+
 /* The mouse cursor's primitives at D_8010E7C0, one set per frame buffer (placeholder names,
    R7) */
 typedef struct {

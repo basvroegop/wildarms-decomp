@@ -42,7 +42,9 @@ void func_800A73A0( void );
 // s16 parameters of the definitions.)
 s32  func_800A7910( void );
 void func_800A792C( void );
+void func_800A7998( u_long *ot, s32 buf );
 void func_800A7D28( u8 type, u8 id );
 void func_800A7FA0( void );
+void func_800A8224( s32 pad );
 
 #endif /* MAIN_966F8_H */

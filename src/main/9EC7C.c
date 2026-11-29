@@ -12,10 +12,11 @@ UnkFx_800AF9F4      *D_800D2E70;    /* .sbss common */
 func_800AF89C
 
 Sets up the 16 semi-transparent 2x2 tiles of D_80104B88 (the last one red, the others grey) and
-opens the panel at 96, 56, 48 x 48
+opens the panel at 96, 56, 48 x 48. arg0, the menu stack's second argument (func_800A67B0 passes
+it in $a0), is not used
 ================
 */
-void func_800AF89C( void )
+void func_800AF89C( s32 arg0 )
 {
     TILE *tile;
     s32 i;
