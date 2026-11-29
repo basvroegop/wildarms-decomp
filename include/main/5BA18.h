@@ -77,7 +77,7 @@ s32  func_8006E36C( void );
 s32  func_8006E3D0( UnkCtx_80071C48 *ctx, s32 mean );
 s32  func_8006E84C( UnkCtx_80071C48 *ctx );
 void func_8006E4D8( UnkCtx_80071C48 *ctx );
-void func_800711E0( unkPanel_t *panel, u_long *ot );     // the party's status window
+void func_800711E0( unkPanel_t *panel, u_long *ot, s32 buf ); // the party's status window
 s32  func_800716BC( s32 value, s32 max );                // func_8004600C (33EE8)
 void func_8006EB1C( void );
 s32  func_8006F0C4( UnkCtx_80071C48 *ctx );

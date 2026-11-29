@@ -16,11 +16,23 @@
 typedef struct UnkUnit_80071C48 UnkUnit_80071C48;
 typedef struct UnkCtx_80071C48 UnkCtx_80071C48;
 
-// record behind unit->unk_8 (used by 5BA18, 8ACEC)
+// record behind unit->unk_8 (used by 5BA18, 8ACEC): a group record of the battle file, which all
+// units of the group share (func_8006839C, 55710)
 typedef struct {
-    u8  unk_0[0x8];
+    u8  unk_0;                  /* units in the group (func_8006839C) */
+    u8  unk_1[0x3];
+    u16 unk_4;                  /* the group's unk_8 */
+    u16 unk_6;                  /* times 10: the unit's unk_104 */
     u8  unk_8[8];               /* per command slot (the command's unk_2): func_800818B8 (6C9EC) */
-    u8  unk_10[0x1C];
+    u8  unk_10;                 /* the unit's unk_108 */
+    u8  unk_11;                 /* times 10: the unit's unk_106 */
+    u16 unk_12;                 /* the unit's unk_1D2 */
+    s32 unk_14;                 /* unk_14..unk_1C: the unit's unk_168, */
+    s32 unk_18;
+    s32 unk_1C;
+    s32 unk_20;                 /* unk_20..unk_28: its unk_178 (func_8006839C) */
+    s32 unk_24;
+    s32 unk_28;
     u8  unk_2C[4][8];           /* four frame lists of the attack animation, one per command
                                    kind (func_800818DC, 6C9EC); 99 or 0xFF ends a list (74684).
                                    unk_2C[0][6] is an id 0x39..0x43 for func_800641E0 (74684) */
@@ -152,20 +164,23 @@ struct UnkUnit_80071C48 {
     UnkCmd_8008EE10         *unk_128;       /* the current one of unk_110 */
     u16                     unk_12C;
     u16                     unk_12E;        /* a slot of the party group (func_80085138) */
-    UnkEffect_800877E8      *unk_130[6];    /* the unit's effects; func_80090054 ends one */
-    u8                      unk_148[0x8];
+    UnkEffect_800877E8      *unk_130[8];    /* the unit's effects; func_80090054 ends one,
+                                               func_800681C8 (55710) clears all eight */
     s16                     unk_150;        /* 827E4 passes it to func_8007F1CC */
     s16                     unk_152;
     s32                     unk_154;        /* func_80070B78's result (func_80085138) */
     VECTOR                  unk_158;        /* func_8006CF34 starts unk_194 from it */
     VECTOR                  unk_168;        /* offsets func_800719E8 and func_8007197C add */
     VECTOR                  unk_178;
-    u8                      unk_188[0x4];
+    s32                     unk_188;        /* from the battle file slot (func_8006839C);
+                                               func_800681C8 clears it with memset */
     u8                      unk_18C;        /* 62670 passes unk_18C - 1 to func_8006DCA0 */
     u8                      unk_18D;        /* step of the unit's handler (712B4, 74684) */
     u16                     unk_18E;        /* the handler: func_80081074 (6C9EC) runs entry unk_18E of
                                                D_800C957C or D_800C95D4; lhu everywhere */
-    u8                      unk_190[0x4];
+    s32                     (*unk_190)( s32 idx, UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+                                            /* the step handler: func_800681C8 (55710) sets
+                                               74684's func_800852A4 */
     UnkMove_8006C250        unk_194;
     s16                     unk_1D0;
     s16                     unk_1D2;        /* 62670: limit of unk_20/24 of D_800D2C3C's record */
@@ -188,13 +203,14 @@ typedef struct {
 
 // A group of units: 0x780 bytes inside UnkCtx_80071C48 (used by 5BA18, 62670, 7EDCC, 8B14C)
 typedef struct {
-    u8                  unk_0[0x6];
+    s32                 unk_0;          /* kind: func_800681C8 (55710) sets 4 for the party */
+    u8                  unk_4[0x2];
     s16                 unk_6;          /* 62670 compares it with func_8006E84C's result */
-    u8                  unk_8[0x2];
+    s16                 unk_8;
     s16                 unk_A;          /* entries used in unk_C */
     s32                 unk_C[4];       /* indices into unk_1C */
     UnkUnit_80071C48    unk_1C[4];
-    u8                  unk_77C[0x4];
+    s32                 unk_77C;        /* func_800681C8 clears the party's */
 } UnkGroup_80071C48;
 
 // the model data at unk_0 of UnkTex_8006C95C: groups of blocks, each block a header and its
@@ -339,7 +355,7 @@ struct UnkCtx_80071C48 {
     s32                 unk_50;         /* entries used in unk_54 */
     s32                 unk_54[4];      /* indices into unk_64 */
     UnkGroup_80071C48   unk_64[5];      /* 7D52C reaches unk_64[4] directly */
-    u8                  unk_25E4[0x4];
+    s32                 unk_25E4;       /* cleared by func_8006839C (55710) */
     UnkGroup_80071C48   *unk_25E8;      /* party; func_800729F8 indexes its unk_1C */
     UnkState_80080554   unk_25EC;       /* the battle's state bits, counters and values;
                                            func_80070088 clears them */
@@ -351,7 +367,18 @@ struct UnkCtx_80071C48 {
                                            (func_80076908) */
     s16                 unk_5A20[12][32];   /* per model id, its parts' unk_3 (bit 0: hidden) */
     u8                  *unk_5D20[3];   /* per party model (id 0..2), its animation buffer */
-    u8                  unk_5D2C[0x1038];
+    u16                 unk_5D2C;       /* quads used in unk_5D30: func_800761D4 (6491C) adds them
+                                           below 256, func_800784E4 clears it */
+    u8                  unk_5D2E[0x2];
+    s16                 unk_5D30[256][4][2];    /* quads: four corners, x and y each
+                                                   (func_800761D4 copies eight halfwords;
+                                                   func_80076714 projects them with z 0);
+                                                   guess: [4][2] */
+    VECTOR              unk_6D30;       /* VectorNormal output (func_80077D08); func_80076B88
+                                           divides vx << 12 by vy */
+    MATRIX              unk_6D40;       /* func_80076B88: MulMatrix0 output, then SetRotMatrix */
+    SVECTOR             *unk_6D60;      /* 1200 vertices at D_800F7F28 + 0x1800 (func_800678EC,
+                                           55710); pad is a flag, func_80068708 clears it */
     s32                 unk_6D64;       /* flags; bit 0x2: unk_6DEC runs (7762C), waited on by
                                            712B4, 74684 */
     unk8012CD38_t       unk_6D68;       /* a view, reset by func_80067B5C (55710) */
@@ -457,6 +484,13 @@ typedef struct {
     u8      unk_19;
 } UnkAnim_80075704;
 
+// a screen position two ways (placeholder type name, R7): RotTransPers stores both halves at
+// once into the word (func_80077D08, 6491C); 74684's func_80086620 reads x and y
+typedef union {
+    DVECTOR xy;
+    long    sxy;
+} UnkSxy_8008E14C;
+
 // The 0xA94-byte records D_800D2C3C points at, one per unit unk_1D0 id; the third argument of the
 // D_800C9C74 handlers (used by 13CAC, 62670, 74684, 7D52C, 7EDCC). It starts with the unit's
 // view: func_8007553C (6491C) hands the record to the view functions as a view, func_800890F8
@@ -465,16 +499,14 @@ typedef struct {
 typedef struct {
     unk8012CD38_t   unk_0;      /* 62670: unk_0 < 0 counts up, 0 starts, then grows the scale
                                    unk_1C; 74684 sets the facing unk_4.vy (func_8006C6A0) */
-    s16 unk_4C;                 /* added to the translation by func_800890F8 (7762C) */
-    s16 unk_4E;
-    s16 unk_50;
-    u8  unk_52[0x2];
-    s16 unk_54;                 /* screen x (func_80086620 centres on it, - 160) */
-    s16 unk_56;                 /* screen y (- 120) */
-    u8  unk_58[0x4];
+    SVECTOR unk_4C;             /* added to the translation by func_800890F8 (7762C); the
+                                   point func_80077D08 (6491C) projects with RotTransPers */
+    UnkSxy_8008E14C unk_54;     /* its screen position */
+    s16 unk_58;                 /* RotTransPers's result (func_80077D08); 0 off screen */
+    u8  unk_5A[0x2];
     UnkTex_8006C95C unk_5C;     /* set up by func_8006C95C (712B4) */
     u_long  *unk_88;            /* a second kind-6 file of the model (func_80084A88) */
-    u8  unk_8C[0x2C];
+    UnkTex_8006C95C unk_8C;     /* a second set of cursors: 6491C's func_80076B88 walks it */
     UnkPart_8007610C unk_B8[32];   /* the parts of its model (func_80075F38, func_8007610C) */
     UnkAnim_80075704 unk_A38;   /* its animation (func_80075704, func_80075D00) */
     u8  unk_A54;                /* flags: 0x1 tested by the effect handlers (74684); 0x8 set by
@@ -484,7 +516,8 @@ typedef struct {
     u32 unk_A56_4 : 4;          /* its CLUT row (func_80088C70) */
     u8  unk_A57;                /* step of the mode (func_80088C70) */
     VECTOR  unk_A58;            /* the translation plus unk_4C (func_800890F8, 7762C) */
-    u8  unk_A68[0x8];
+    SVECTOR unk_A68;            /* copied whole to ctx->unk_6EE4.unk_50, then each of vx, vy,
+                                   vz turned by 0x80 (func_80077D08, 6491C) */
     MATRIX  unk_A70;            /* a colour matrix and a colour (func_800890F8, 7762C) */
     CVECTOR unk_A90;            /* 0xA94-byte records: D_800D2C3C points at an array of them */
 } UnkObj_8008E14C;
@@ -549,7 +582,8 @@ typedef struct {
     u8              unk_2;
     u8              unk_3;              /* the model id of unk_54 */
     unk8012CD38_t   unk_4;
-    u8              unk_50[0x4];
+    long            unk_50;             /* screen position: RotTransPers's sxy
+                                           (func_800787E0, 6491C) */
     UnkTmd_800789BC unk_54;
     u8              unk_6C[0x4];
 } UnkModel_800789BC;
@@ -576,6 +610,13 @@ typedef struct {
     u8              unk_7C[0x10];
 } UnkObj_800A17F0;
 
+// per D_800D2C3C record, the matrices it was last drawn with (func_80077D08, 6491C; 55710's
+// func_8006AC30 sets them again)
+typedef struct {
+    MATRIX  unk_0;              /* the camera's, ctx->unk_7024.unk_A4 */
+    MATRIX  unk_20;             /* the camera's times the record's */
+} UnkView_8012DBA8;
+
 // the shared battle objects (owners open)
 extern UnkCtx_80071C48  *D_800D2DB8;        // the battle context (also read by 33EE8, 55710, 5BA18,
                                             // 6491C, 6C9EC, 7EDCC, 858BC, 8CCB8)
@@ -583,6 +624,12 @@ extern UnkObj_8008E14C  *D_800D2C3C;        // one record per unk_1D0 id
 extern UnkPart_80078DB0 *D_800D2C44;        // 16 parts (6491C, 55710, 6824C, 74684)
 extern UnkModel_800789BC *D_800D2C54;       // (6491C, 55710, 8CCB8)
 extern UnkPartData_80078DB0 *D_800D2CEC;    // (6491C, 6824C)
+// the battle's primitive pools, one per buffer: set up by func_800678EC and func_80068708 (55710)
+extern POLY_FT4         *D_800D2D68[2];     // 50 sprites (55710's func_8006B530)
+extern POLY_FT3         *D_800D2D70[2];     // 512 (6491C's func_800787E0)
+extern POLY_F3          *D_800D2DD8[2];     // 512 (func_800787E0)
+extern LINE_G2          *D_800D2DE8[2];     // 256 (6491C's func_80078B18)
+extern UnkView_8012DBA8 D_8012DBA8[12];    // .bss (6491C, 55710)
 extern UnkObj_800A17F0  *D_800D2C60;        // (55710, 8CCB8)
 extern UnkList_801179E8 D_801179E8;
 extern UnkStruct_80114CD0 D_80114CD0;

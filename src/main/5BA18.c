@@ -312,9 +312,9 @@ func_8006CED0
 */
 void func_8006CED0( UnkObj_8008E14C *obj, UnkUnit_80071C48 *unit )
 {
-    obj->unk_4C = unit->unk_168.vx;
-    obj->unk_4E = unit->unk_168.vy;
-    obj->unk_50 = unit->unk_168.vz;
+    obj->unk_4C.vx = unit->unk_168.vx;
+    obj->unk_4C.vy = unit->unk_168.vy;
+    obj->unk_4C.vz = unit->unk_168.vz;
 }
 
 /*
@@ -2085,10 +2085,11 @@ The party's status window: per party slot (in reverse for the settings 1 and 3) 
 icons of unit unk_1D at state 0, the D_80114CFC panel at state 1 (for D_80114D00 frames), then
 the names and the two value pairs of the characters at state 0. The store to the text spacing
 D_800D2554 stays above the loads of ch->unk_4/unk_6 because D_800D2554 is an aggregate
-(10770.h)
+(10770.h). buf, the frame's buffer, is not read: its only caller (func_8006A718, 55710) passes
+it in $a2
 ================
 */
-void func_800711E0( unkPanel_t *panel, u_long *ot )
+void func_800711E0( unkPanel_t *panel, u_long *ot, s32 buf )
 {
     s32 step;
     UnkCtx_80071C48 *ctx;

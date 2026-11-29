@@ -866,9 +866,9 @@ void func_800890F8( UnkObj_8008E14C *obj, MATRIX colours, CVECTOR colour )
 
     obj->unk_A54 |= 0x10;
     pos = obj->unk_0.unk_C;
-    pos.vx += obj->unk_4C;
-    pos.vy += obj->unk_4E;
-    pos.vz += obj->unk_50;
+    pos.vx += obj->unk_4C.vx;
+    pos.vy += obj->unk_4C.vy;
+    pos.vz += obj->unk_4C.vz;
     obj->unk_A58 = pos;
     obj->unk_A70 = colours;
     obj->unk_A90 = colour;

@@ -69,12 +69,10 @@ extern s32  D_8012DAC0[];           // x
 extern s32  D_8012DB38[];           // and z
 extern RECT D_800D2CA0;             // .sbss common (13CAC reads it too): four halfwords, func_80041AE8
                                     // sets 0, 0, D_800D305C, D_800D3060
-extern s32  D_8010E160;
+extern s32  D_8010E160;             // in the range of D_8010DFB8 (see 74684's D_8010E14C)
 extern u8   D_80134B58[6][6];       // .bss: the quarter-tile attributes around a place
                                     // (func_800437C0), two rows and columns per tile
 extern s16  D_800D2DA0;             // .sbss common (1EEF4 counts it up by 0x40)
-extern s16  D_800C75EC[];           // 10770's .data (owner header: 10770.h); [3] is the
-                                    // D_800D2DA0 threshold of func_800437C0             // in the range of D_8010DFB8 (see 74684's D_8010E14C)
 
 //
 // 2D704.c

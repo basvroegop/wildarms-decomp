@@ -400,13 +400,14 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | `flags` als `short` of `int` | 41554: `func_80056510` | de callers sign-extenden naar short, de body niet opnieuw; dat kan een definitie zijn die het prototype van de callers niet zag |
 | `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` (+0x1A0/+0x194) | 53710: `func_800653E0`; 74684: `func_80086880` | de grootte van het blok is open. Nieuw bewijs: `func_800A73A0` kopieert één gebied van 0x200 bytes naar `D_8010DFB8`, en dat reikt voorbij +0x1A0. |
 | `D_8012D790`: array of pointer | 13CAC indexeert hem als array van woorden; 55710/6491C laden hem en schrijven via hem als pointer. **Nieuw (2026-11-28):** `func_80067714` behandelt `D_8012D790` als pointer (`lw`, dan `sw zero, 0(v1)`) en `D_800F7F28` als `POLY_FT4[2][625]`, waar 13CAC `s32[2][2]` en `POLY_FT4[2][2][315]` declareert; beide layouts hebben dezelfde stap van 0x6270 bytes per buffer | één declaratie kan niet beide |
-| Type van `D_800F7F28`, en het 3e argument van `func_8006751C` | 6491C-callers | onbekend |
+| Type van `D_800F7F28`, en het 3e argument van `func_8006751C` | 6491C-callers. **Nieuw (2026-11-29):** de callee leest het derde argument op +0x10 als woord; de caller geeft `&obj->unk_0` mee, wat op `unk8012CD38_t *` wijst | onbekend |
 | `id` via een inline helper die `u8` teruggeeft | 858BC: `func_800989F0` (retail heeft een extra `andi 0xFF` vóór beide tests; alleen die helper is exact, en er is geen bewijs voor) | helper of andere bron |
 | Leadblok 0x80011420 als parameterblok | 1EEF4: `func_8002FD50`, `func_8002FC1C` lezen en schrijven woorden op +0x10/+0x14/+0x24/+0x28/+0x30/+0x60/+0x68 | gedeeld met het programma dat `Exec` start? (hoort bij de eigenaarsvraag van het leadblok) |
 | `D_8011FB10` als woord of als twee halfwords | 281D4: `func_8003C3A4` (1EEF4 `func_80031188` is C) | valt onder besluit C (union); nog uit te voeren |
 | `CVECTOR`/`DVECTOR` als woord gebruikt (`*(u_long *)&`) | 7762C: `func_800887AC`, `func_800889E8` (een vergelijking met masker 0xFFFFFF); 13CAC: `func_8002A0EC` (kopie van een DVECTOR als `lw`/`sw`, terwijl een gewone toewijzing `lwl`/`lwr` geeft). Alle drie zijn exacte drafts, geparkeerd. | een cast-pun in het origineel (R4), of een union/macro |
 | Ongebruikte stackgebieden (**nieuw bewijs, 2026-11-27:** `func_8002DCFC` krijgt een frame van 0x178 bytes dat niets leest, uit gewone C zonder dummies. GCC maakt zulke ruimte zelf aan voor tijdelijke waarden in bepaalde expressies, onder meer bij het testen van de waarde van een toewijzing. Herbekijk deze gevallen met die vormen.) | 0x40 bytes: `func_800A2C5C` (8CCB8, ruimte voor een `UnkEffectEntry`); 0x20 bytes: `func_80047E08` (33EE8), `func_8007790C` (6824C, een MATRIX); 16 bytes (een `VECTOR`): `func_8007B744` (6824C); 0x68 bytes: `func_80024F48` (13CAC); 8 bytes: `func_80089688` (7762C), `func_8002F42C`; 0x14 bytes: `func_80089A50` (7762C); waarschijnlijk ook `func_8008C438` (7762C) (13CAC; de permuter sluit hem alleen met een `volatile`-pad, en dat is een fakematch); 0x440 bytes: `func_8008457C`, `func_80087484`; 0x40 bytes: `func_80083078`; 0x20 bytes (de grootte van een `VagAtr`): `func_80063C94` | wat er in het origineel stond |
 | No-op-store (load en store van dezelfde waarde) | cdstg027/029/117: `func_8015F158` en zijn tweeling cdstg117 `func_8015CFAC` (derde geval, nog geen draft, 2026-11-28); cdstg098/109: `func_80158398` (`sh; lhu; sh`, vierde geval); 51BE4: `func_80063B00` (`lhu`/`sh`); 33EE8: `func_8004F9D8` (`lw`/`sw` van `D_8012D108.unk_5C` in de neergaande tak, terwijl de opgaande tak `end + 59` schrijft). Beide `MATCH-PENDING` (R17-zelftoewijzing). Twee gevallen van hetzelfde patroon wijzen op een gemeenschappelijke vorm (een macro?). | een macro, een volatile of een hardwareveld, of een andere bron |
+| Lokale variabele met een handleradres (55710) | `func_80068D1C` (al byte-exact), `func_800681C8`, `func_8006839C`: alleen exact met een local die bovenaan het adres van `func_800852A4` krijgt. **Bewijs (2026-11-29):** in `func_8006839C` wordt het adres binnen de lus opnieuw in `$a2` opgebouwd, wat een constante niet doet en een local zonder register wel | de local als echt accepteren (R17-genuine), of zoeken naar een andere bron |
 | Welke callee een waarde teruggeeft | 48D0C: `func_8005C130` | `func_8005C054`, `func_80045954` of `func_80057DEC` als impliciete `int` |
 | `volatile` op `D_800D3024` | 11D28: `func_8002298C`; 5BA18: `func_8006C638` | **twee aanwijzingen (2026-11-28):** de storevolgorde in `func_8002298C`, en `func_8006C638` dat de global schrijft en direct weer terugleest |
 | Eigenaar van het leadblok 0x80011420–0x80011498 | 13CAC: `func_8002FAA8` schrijft er tijdens het draaien in (dus minstens deels data, geen rodata) | welke unit het bezit, en of het data is |
@@ -427,17 +428,10 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   zijn verwerkt. Niet toegepast: gedeelde helpers voor de groepsindexering in `btl_local.h` (kosten bytes in
   `func_8006E36C`, `func_8006D32C`, `func_8006E3D0`). Open: een record op +0x7E in `unk801341E8_t` (splitst de
   `unk_7C`-union; `func_80066BBC`, `func_80033FA0`), en `func_800647A0` zonder prototype bij `func_80066BBC`.
-- **Open uit main-lane 2 (2026-11-29):**
-  - `5BA18`: `func_800711E0( unkPanel_t *panel, u_long *ot, s32 buf )` (de enige caller laadt buf in $a2; de body leest
-    hem niet; 5BA18 blijft exact). Sluit `func_8006A718`.
-  - `btl_local.h`, het gat `UnkCtx_80071C48.unk_5D2C`: u16 count op +0x5D2C, `[256]` quads van vier s16 op +0x5D30,
-    `VECTOR unk_6D30`, `MATRIX unk_6D40`, `SVECTOR *unk_6D60` (1200 records, `pad` is een vlag).
-  - `btl_local.h`, overige velden: `UnkGroup_80071C48` (`s32 unk_0`, `s16 unk_8`, `s32 unk_77C`); unit `unk_130[8]` en
-    `unk_190` als stephandler; `UnkObj_8008E14C` (`SVECTOR unk_4C`, `long unk_54`, `s16 unk_58`, `SVECTOR unk_A68`);
-    `UnkModel_800789BC.unk_50`; de groeprecords op +0x2C van het battlebestand (een `UnkUnitStat_8009B90C` plus vier
-    members van 16 bytes).
-  - `10770.h`: `extern s16 D_800C75EC[]` overnemen van 2D704.h.
-  - `func_80076714` is gecompileerde C (gebruikt `gte_stszotz` via $t4, gewone GCC-uitvoer), geen ORIGINAL-ASM.
+- **Header-lane ronde 9 (2026-11-29):** de verzoeken uit main-lane 2 zijn verwerkt. `D_800C75EC` bleek een member
+  (`D_800C75E8[i][2]`), en `UnkObj_8008E14C.unk_54` een union (`DVECTOR`/`long`, besluit C). Open: een sub-object op
+  `ctx + 0x50` (`func_8006839C` bereikt `unk_50`..`unk_25E4` via één pointer; raakt ±400 plekken in 36 bestanden), en
+  de R2-overlap `D_800D2DA0` = `D_800D2D9C[2]`.
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;

@@ -254,8 +254,8 @@ void func_8007E088( u_long *ot, unkPanel_t *panel, s32 id )
 
     obj = &D_800D2C3C[id];
     func_80057ADC( ot, panel );
-    func_80057310( obj->unk_54 - D_80134268.unk_8 - panel->unk_8.x - 8,
-                   obj->unk_56 - D_80134268.unk_A - panel->unk_8.y - 32, 16, 16,
+    func_80057310( obj->unk_54.xy.vx - D_80134268.unk_8 - panel->unk_8.x - 8,
+                   obj->unk_54.xy.vy - D_80134268.unk_A - panel->unk_8.y - 32, 16, 16,
                    ( ( D_801322B8.unk_0 * 4 ) & 0x30 ) + 0xA0, 0xA0, 0x3D0, 0x109 );
 }
 

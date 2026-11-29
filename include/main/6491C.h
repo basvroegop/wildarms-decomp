@@ -20,7 +20,9 @@ void func_80075F38( UnkObj_8008E14C *obj, s32 idx, s32 flags, s16 *data );
 void func_80076104( UnkObj_8008E14C *obj, s32 idx, s32 flags );   // empty: command 9
 void func_8007610C( UnkObj_8008E14C *obj, s32 idx );
 void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *normals, MATRIX *work,
-                    MATRIX *base );
+                    MATRIX *base, s32 flags );
+void func_80076B88( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, VECTOR *out,
+                    unk8012CD38_t *view );
 void func_800776F0( UnkPart_80078DB0 *part, LINE_G2 **cursor, UnkPartData_80078DB0 *data,
                     u_long *ot );     // draws part's lines
 s32  func_80077A98( UnkCtx_80071C48 *ctx );     // runs the models' animations

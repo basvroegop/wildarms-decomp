@@ -62,8 +62,6 @@ extern s16              D_800D3052;         // its columns
 extern s16              D_800D2E5C;         // the menu func_8004EAF0 opens
 extern s16              D_800D2E40;         // .sbss common defined here (func_8004D5FC)
 extern s32              D_800D2E2C;         // indexes D_800C75E8 (func_8004BD4C)
-extern s16              D_800C75E8[][3];    // 10770's .data: three halfwords per record for
-                                            // D_800D2D9C (also 1EEF4)
 extern u8               D_800D2DE0;         // .sbss common: nonzero clears the flags and script
                                             // variables when a map starts (func_8004BD4C)
 extern s32              D_800D2604;         // 281D4's .sdata (still asm)

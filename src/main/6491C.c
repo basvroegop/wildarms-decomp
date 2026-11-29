@@ -337,11 +337,12 @@ NON_MATCHING (with H1, unk_5620 and the MATRIX unk_6EE4.unk_58 in place): regist
 Retail copies the three stack arguments into registers at entry (normals $fp, work $s3, base
 spilled to a new slot at 0x28, frame 0x68) and loads the depth 14 at each call; here GCC reads
 normals and base from their incoming slots and hoists 14 into $fp (frame 0x60). Tried: a K&R
-definition, register on the three parameters
+definition, register on the three parameters, the 8th parameter (no change). flags is that 8th
+word: func_80077D08 passes obj->unk_A54 at sp+0x1C, and the body never reads it
 ================
 */
 void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *normals, MATRIX *work,
-                    MATRIX *base )
+                    MATRIX *base, s32 flags )
 {
     UnkCtx_80071C48 *ctx;
     u32             g;
@@ -647,7 +648,134 @@ s32 func_80077A98( UnkCtx_80071C48 *ctx )
     return 0;
 }
 
+#ifdef NON_MATCHING
+// NON_MATCHING: first draft (about 250 words; same calls and CFG, frame 0x108 as retail). The
+// btl_local.h fields it needs are in (unk_6D30, unk_6D60, UnkObj_8008E14C's unk_4C, unk_54,
+// unk_58, unk_8C and unk_A68, D_8012DBA8). Open:
+// - retail loads ot[2] and obj->unk_88 (and computes &obj->unk_5C) before the store of
+//   unk_5C.unk_2B and the blink test, and ot[1] before the vertex loop, but &m, &m2, pos and
+//   &obj->unk_8C at their calls: arguments evaluated before a body, as for an inline helper whose
+//   parameters are only some of them. Helpers taking all of them evaluate &m, &m2 and pos early
+//   too, so the boundary is not found yet
+// - retail steps a pointer to obj->unk_A55, this build one to obj->unk_8C; $s5/$s6 hold &m2 and
+//   out the other way round; the depth's sign extension takes another register
+// - the 8th argument of func_80076908 (obj->unk_A54, at sp+0x1C) is one the callee never reads
+/*
+================
+func_80077D08
+
+Draws the 12 D_800D2C3C records in use (flag 0x1): the record's matrix in the camera (kept in
+D_8012DBA8), its screen position and depth (0 off screen, and then it is not drawn), the light
+(the record's own colour with flag 0x10, else the field's light turned towards it), its model
+(func_80076908; flag 0x4 blinks flag 0x2), and with unk_A55 flag 0x1 its shadow
+(func_80076B88) when the light is high enough
+================
+*/
+void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
+{
+    UnkCtx_80071C48 *ctx;
+    UnkObj_8008E14C *obj;
+    unk8012CD38_t   *view;
+    MATRIX          m;
+    VECTOR          pos[3];
+    SVECTOR         rot;
+    MATRIX          lm;
+    MATRIX          m2;
+    long            p;
+    long            flag;
+    s32             i;
+    s32             k;
+
+    ctx = D_800D2DB8;
+    obj = D_800D2C3C;
+    for ( i = 0; i < 12; i++, obj++ ) {
+        if ( !( obj->unk_A54 & 0x1 ) ) {
+            continue;
+        }
+        view = &obj->unk_0;
+        SetRotMatrix( &ctx->unk_7024.unk_A4 );
+        RotMatrixYXZ( &view->unk_4, &m );
+        ScaleMatrix( &m, &view->unk_1C );
+        TransMatrix( &m, &ctx->unk_7540 );
+        v->vx = view->unk_C.vx - ctx->unk_7024.unk_24[0].unk_2C.vx;
+        v->vy = view->unk_C.vy - ctx->unk_7024.unk_24[0].unk_2C.vy;
+        v->vz = view->unk_C.vz - ctx->unk_7024.unk_24[0].unk_2C.vz;
+        ApplyRotMatrix( v, out );
+        TransMatrix( &ctx->unk_7024.unk_A4, out );
+        SetTransMatrix( &ctx->unk_7024.unk_A4 );
+        MulMatrix0( &ctx->unk_7024.unk_A4, &m, &m2 );
+        SetRotMatrix( &m2 );
+        D_8012DBA8[i].unk_0 = ctx->unk_7024.unk_A4;
+        D_8012DBA8[i].unk_20 = m2;
+        obj->unk_58 = RotTransPers( &obj->unk_4C, &obj->unk_54.sxy, &p, &flag );
+        if ( flag <= 0 || obj->unk_58 >= 0x800 ) {
+            obj->unk_58 = 0;
+            continue;
+        }
+        if ( obj->unk_A54 & 0x10 ) {
+            SetColorMatrix( &obj->unk_A70 );
+            SetBackColor( obj->unk_A90.r, obj->unk_A90.g, obj->unk_A90.b );
+            ctx->unk_6EE4.unk_50 = obj->unk_A68;
+            obj->unk_A68.vx += 0x80;
+            obj->unk_A68.vy += 0x80;
+            obj->unk_A68.vz += 0x80;
+        } else {
+            SetColorMatrix( &ctx->unk_6EE4.unk_78 );
+            SetBackColor( ctx->unk_6EE4.unk_B8.r, ctx->unk_6EE4.unk_B8.g, ctx->unk_6EE4.unk_B8.b );
+            rot.vx = 0;
+            rot.vy = -ratan2( ctx->unk_6EE4.unk_14.unk_2C.vx - view->unk_C.vx,
+                              ctx->unk_6EE4.unk_14.unk_2C.vz - view->unk_C.vz ) & 0xFFF;
+            rot.vz = 0;
+            RotMatrix( &rot, &lm );
+            SetRotMatrix( &lm );
+            v->vx = ctx->unk_6EE4.unk_14.unk_2C.vx - view->unk_C.vx;
+            v->vy = ctx->unk_6EE4.unk_14.unk_2C.vy - view->unk_C.vy;
+            v->vz = ctx->unk_6EE4.unk_14.unk_2C.vz - view->unk_C.vz;
+            ApplyRotMatrix( v, out );
+            rot.vx = ( 0x400 - ratan2( out->vz, ctx->unk_6EE4.unk_14.unk_2C.vy
+                                                - view->unk_C.vy ) ) & 0xFFF;
+            ctx->unk_6EE4.unk_50.vx = rot.vx;
+            ctx->unk_6EE4.unk_50.vy = rot.vy;
+            ctx->unk_6EE4.unk_50.vz = 0;
+        }
+        *v = ctx->unk_6EE4.unk_50;
+        v->vz = 0;
+        RotMatrix( v, &ctx->unk_6EE4.unk_58 );
+        *v = ctx->unk_7550;
+        v->vz = ctx->unk_6EE4.unk_50.vz;
+        RotMatrix( v, &m2 );
+        MulMatrix( &m2, &ctx->unk_6EE4.unk_58 );
+        SetRotMatrix( &m2 );
+        MulMatrix0( &ctx->unk_6EE4.unk_58, &m, &m2 );
+        SetLightMatrix( &m2 );
+        out->vx = view->unk_C.vx - ctx->unk_6EE4.unk_14.unk_2C.vx;
+        if ( ctx->unk_6EE4.unk_14.unk_2C.vy < 0 ) {
+            out->vy = view->unk_C.vy + 70 - ctx->unk_6EE4.unk_14.unk_2C.vy;
+        } else {
+            out->vy = view->unk_C.vy + 70 + ctx->unk_6EE4.unk_14.unk_2C.vy;
+        }
+        out->vz = view->unk_C.vz - ctx->unk_6EE4.unk_14.unk_2C.vz;
+        VectorNormal( out, &ctx->unk_6D30 );
+        obj->unk_5C.unk_2B = obj->unk_A54;
+        if ( ( obj->unk_A54 & 0x4 ) && ( D_801322B8.unk_0 & 0x2 ) ) {
+            obj->unk_A54 ^= 0x2;
+        }
+        func_80076908( &obj->unk_5C, i, ot[2], buf, (u8 *)obj->unk_88, &m2, &m, obj->unk_A54 );
+        if ( ctx->unk_6D30.vy > 0x200 && ( obj->unk_A55 & 0x1 )
+             && ( ctx->unk_7024.unk_9C.vx < 0x800 || ctx->unk_7024.unk_24[0].unk_2C.vy < 0 ) ) {
+            for ( k = 0; k < 1200; k++ ) {
+                if ( ctx->unk_6D60[k].pad == 0 ) {
+                    break;
+                }
+                ctx->unk_6D60[k].pad = 0;
+            }
+            func_80076B88( &obj->unk_8C, i, ot[1], buf, pos, view );
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80077D08);
+#endif
 
 #ifdef NON_MATCHING
 // NON_MATCHING (group B, deferred: unused stack areas): exact only with three unused locals

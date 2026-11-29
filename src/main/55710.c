@@ -21,6 +21,9 @@ s32 D_800D2D54;
 s32 D_800D2D5C;
 s32 D_800D2D78;
 s32 D_800D2D7C;
+UnkObj_8008E14C *D_800D2C3C;
+UnkPart_80078DB0 *D_800D2C44;
+UnkModel_800789BC *D_800D2C54;
 UnkObj_800A17F0 *D_800D2C60;
 UnkEffect_800877E8 *D_800D2CDC;
 UnkCtx_80071C48 *D_800D2DB8;
@@ -30,6 +33,7 @@ s32 D_800D2E74;
 s32 D_800D2E7C;
 s16 D_800D2E68;
 s16 D_800D2EAA;
+s32 D_800D2EB0;
 s16 D_800D2EC4;
 s16 D_800D2EE0;
 s16 D_800D2FA8[2];
@@ -732,10 +736,11 @@ void func_80068108( void )
 }
 
 #ifdef NON_MATCHING
-// NON_MATCHING (needs btl_local.h: UnkGroup_80071C48 unk_0 s32, unk_8 s16, unk_77C s32; the unit's
-// unk_130[8] and unk_190 its step handler; requested). Exact but one thing: retail keeps the
-// address of func_800852A4 in $s5 from the prologue (loop-invariant), here GCC loads it in the
-// loop (frame 0x28, not 0x30). Tried: the store at the top of the body, an up-counting clear loop
+// NON_MATCHING (exact, parked): the btl_local.h fields it needed are in. Retail keeps the address
+// of func_800852A4 in $s5 from the prologue (loop-invariant, frame 0x30); with the address in the
+// store GCC loads it in the loop (frame 0x28). Byte-exact only with the single-use local step, as
+// func_80068D1C with its handler: a temp that steers codegen (Section F), so open. Tried: the
+// store at the top of the body, an up-counting clear loop
 /*
 ================
 func_800681C8
@@ -751,7 +756,9 @@ s32 func_800681C8( UnkCtx_80071C48 *ctx )
     UnkUnit_80071C48    *unit;
     s32                 i;
     s32                 j;
+    s32                 (*step)( s32 idx, UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 
+    step = func_800852A4;
     group = &ctx->unk_64[4];
     group->unk_0 = 4;
     group->unk_6 = 0;
@@ -796,10 +803,10 @@ s32 func_800681C8( UnkCtx_80071C48 *ctx )
         unit->unk_178.vx = 0;
         unit->unk_178.vy = -70;
         unit->unk_178.vz = -15;
-        memset( unit->unk_188, 0, 4 );
+        memset( &unit->unk_188, 0, 4 );
         unit->unk_18C = 16;
         unit->unk_18E = 0;
-        unit->unk_190 = func_800852A4;
+        unit->unk_190 = step;
         unit->unk_1D0 = i;
         func_8006CE9C( &unit->unk_194 );
         unit->unk_1D2 = 0x1000;
@@ -819,7 +826,117 @@ void func_80068394( void )
 {
 }
 
+#ifdef NON_MATCHING
+// NON_MATCHING (exact, parked), two open points:
+// - retail reaches ctx->unk_50 (the count), unk_54 (the list), unk_64 (the groups) and unk_25E4
+//   all from one pointer to ctx + 0x50, spilled to the stack: the code of an object at +0x50 whose
+//   address is taken. Exact with that pointer; the cast to the local stand-in type below is not
+//   source. Proposed: these members as one sub-object of UnkCtx_80071C48 (+0x50..+0x25E8), which
+//   changes some 400 sites in 36 files (header-lane decision)
+// - func_80087778's address is loaded in the loop into $a2, a reload register: a pseudo that got
+//   no register and is rematerialised, as for a local set at the top. Exact only with the
+//   single-use local step (as func_800681C8 and func_80068D1C): Section F until decided
+typedef struct {
+    s32                 unk_0;          // ctx->unk_50
+    s32                 unk_4[4];       // ctx->unk_54
+    UnkGroup_80071C48   unk_14[5];      // ctx->unk_64
+    s32                 unk_2594;       // ctx->unk_25E4
+} UnkGroups_8006839C;
+
+/*
+================
+func_8006839C
+
+Sets up the groups of the battle file D_800D2FB0 as ctx->unk_64[0..]: their list ctx->unk_54,
+then per group its record's units, each pointing at the record (unk_8), with its stats, states
+and gauges (99), its start from its slot (y at most 0), its offsets from the record, step
+handler func_80087778 and model id 3
+================
+*/
+s32 func_8006839C( UnkCtx_80071C48 *ctx )
+{
+    UnkGroups_8006839C      *list;
+    UnkFileGroup_800D2FB0   *rec;
+    UnkFileSlot_800D2FB0    *slot;
+    UnkGroup_80071C48       *group;
+    UnkUnit_80071C48        *unit;
+    s32                     g;
+    s32                     i;
+    s32                     j;
+    s32                     n;
+    s32                     (*step)( s32 idx, UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+
+    step = func_80087778;
+    list = (UnkGroups_8006839C *)&ctx->unk_50;
+    list->unk_0 = D_800D2FB0->unk_6;
+    for ( i = 0; i < list->unk_0; i++ ) {
+        list->unk_4[i] = i;
+    }
+    list->unk_2594 = 0;
+    for ( g = 0; g < D_800D2FB0->unk_6; g++ ) {
+        rec = &D_800D2FB0->unk_2C[g];
+        group = &list->unk_14[g];
+        group->unk_0 = g;
+        group->unk_6 = 0;
+        group->unk_8 = rec->unk_0.unk_4;
+        group->unk_A = rec->unk_0.unk_0;
+        for ( i = 0; i < group->unk_A; i++ ) {
+            group->unk_C[i] = i;
+        }
+        group->unk_77C = 0;
+        for ( n = 0; n < rec->unk_0.unk_0; n++ ) {
+            unit = &group->unk_1C[n];
+            unit->unk_0 = n;
+            unit->unk_2 = g;
+            unit->unk_4 = NULL;
+            unit->unk_8 = &rec->unk_0;
+            unit->unk_1C = rec->unk_0.unk_58;
+            slot = &rec->unk_8C[n];
+            func_800700E4( unit );
+            func_80070160( unit );
+            func_800701DC( unit, 0 );
+            func_8007F5E0( unit, 0 );
+            func_80080284( unit, 0 );
+            func_800808E0( unit, 99 );
+            func_8007054C( unit, 0 );
+            unit->unk_109[0] = rec->unk_0.unk_80[2];
+            unit->unk_109[1] = rec->unk_0.unk_80[3];
+            unit->unk_10B = rec->unk_0.unk_80[4];
+            unit->unk_10C = rec->unk_0.unk_85;
+            unit->unk_104 = rec->unk_0.unk_6 * 10;
+            unit->unk_106 = rec->unk_0.unk_11 * 10;
+            unit->unk_108 = rec->unk_0.unk_10;
+            unit->unk_152 = 0;
+            unit->unk_154 = 0;
+            for ( j = 7; j >= 0; j-- ) {
+                unit->unk_130[j] = NULL;
+            }
+            if ( slot->unk_8 > 0 ) {
+                slot->unk_8 = 0;
+            }
+            unit->unk_158.vx = slot->unk_4;
+            unit->unk_158.vy = slot->unk_8;
+            unit->unk_158.vz = slot->unk_C;
+            unit->unk_168.vx = rec->unk_0.unk_14;
+            unit->unk_168.vy = rec->unk_0.unk_18;
+            unit->unk_168.vz = rec->unk_0.unk_1C;
+            unit->unk_178.vx = rec->unk_0.unk_20;
+            unit->unk_178.vy = rec->unk_0.unk_24;
+            unit->unk_178.vz = rec->unk_0.unk_28;
+            unit->unk_18C = rec->unk_0.unk_8A;
+            unit->unk_188 = slot->unk_0;
+            unit->unk_18E = 0;
+            unit->unk_190 = step;
+            func_8006CE9C( &unit->unk_194 );
+            unit->unk_1D0 = 3;
+            unit->unk_1D2 = rec->unk_0.unk_12;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006839C);
+#endif
 
 /*
 ================
@@ -838,7 +955,86 @@ void func_800686B8( UnkCtx_80071C48 *ctx )
     ctx->unk_7024.unk_4[1].vz = D_800D2FB0->unk_28;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80068708);
+/*
+================
+func_80068708
+
+Resets the battle's records: the flag (pad) of the 1200 vertices at ctx->unk_6D60, the views of
+the 12 D_800D2C3C records, the 72 D_800D2C60 and D_800D2C54 records and the 16 parts, and the
+part records in use (D_800D2EB0); then sets up both buffers' primitives: 512 POLY_FT3 and
+POLY_F3, 256 LINE_G2, the two screen-sized POLY_G4 of D_800EB948 and 50 POLY_FT4, all opaque
+================
+*/
+s32 func_80068708( UnkCtx_80071C48 *ctx )
+{
+    UnkObj_8008E14C     *obj;
+    UnkObj_800A17F0     *rec;
+    UnkModel_800789BC   *model;
+    UnkPart_80078DB0    *part;
+    POLY_FT3            *ft3;
+    POLY_F3             *f3;
+    LINE_G2             *line;
+    POLY_G4             *g4;
+    POLY_FT4            *ft4;
+    s32                 i;
+    s32                 j;
+
+    for ( i = 0; i < 1200; i++ ) {
+        ctx->unk_6D60[i].pad = 0;
+    }
+    for ( j = 0; j < 12; j++ ) {
+        obj = &D_800D2C3C[j];
+        obj->unk_A54 = 0;
+        func_8006CE70( &obj->unk_0 );
+    }
+    for ( j = 0; j < 72; j++ ) {
+        rec = &D_800D2C60[j];
+        rec->unk_0 = 0;
+        func_8006CE70( &rec->unk_4 );
+    }
+    for ( j = 0; j < 72; j++ ) {
+        model = &D_800D2C54[j];
+        model->unk_0 = 0;
+        func_8006CE70( &model->unk_4 );
+    }
+    D_800D2EB0 = 0;
+    for ( j = 0; j < 16; j++ ) {
+        part = &D_800D2C44[j];
+        part->unk_0 = 0;
+        func_8006CE70( &part->unk_4 );
+    }
+    for ( j = 0; j < 2; j++ ) {
+        ft3 = D_800D2D70[j];
+        for ( i = 0; i < 512; i++, ft3++ ) {
+            SetPolyFT3( ft3 );
+            SetSemiTrans( ft3, 0 );
+            SetShadeTex( ft3, 0 );
+        }
+        f3 = D_800D2DD8[j];
+        for ( i = 0; i < 512; i++, f3++ ) {
+            SetPolyF3( f3 );
+            SetSemiTrans( f3, 0 );
+        }
+        line = D_800D2DE8[j];
+        for ( i = 0; i < 256; i++, line++ ) {
+            SetLineG2( line );
+            SetSemiTrans( line, 0 );
+        }
+        g4 = D_800EB948[j];
+        for ( i = 0; i < 2; i++, g4++ ) {
+            SetPolyG4( g4 );
+            SetSemiTrans( g4, 0 );
+            setXY4( g4, 0, 0, 320, 0, 0, 240, 320, 240 );
+        }
+        ft4 = D_800D2D68[j];
+        for ( i = 0; i < 50; i++, ft4++ ) {
+            SetPolyFT4( ft4 );
+            SetSemiTrans( ft4, 0 );
+            SetShadeTex( ft4, 0 );
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_800689A4);
 #ifdef NON_MATCHING
@@ -1354,10 +1550,6 @@ void func_8006A6E0( void )
     func_8005537C( &D_80114CD0.unk_4 );
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING only for want of a header change (requested): exact, with 5BA18 still exact, once
-// func_800711E0 takes a third parameter, the buffer: retail loads buf into $a2 for that call
-// (after the last other use of $a2, with the jal clobbering it), and this is its only caller
 /*
 ================
 func_8006A718
@@ -1435,9 +1627,6 @@ void func_8006A718( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf )
         func_800555A8( &box->unk_4, o, buf, 0 );
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006A718);
-#endif
 
 /*
 ================

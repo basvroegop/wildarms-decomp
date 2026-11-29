@@ -36,6 +36,21 @@ typedef struct {
     s16 unk_A;
 } UnkArea_80069CE0;
 
+// one unit slot of a battle file group (func_8006839C; placeholder names, R7)
+typedef struct {
+    s32     unk_0;          // the unit's unk_188
+    s32     unk_4;          // unk_4..unk_C: the unit's start unk_158; unk_8 is raised to 0
+    s32     unk_8;
+    s32     unk_C;
+} UnkFileSlot_800D2FB0;
+
+// a group of the battle file: its record, which the units point at (unit->unk_8), and its four
+// unit slots
+typedef struct {
+    UnkUnitStat_8009B90C    unk_0;
+    UnkFileSlot_800D2FB0    unk_8C[4];
+} UnkFileGroup_800D2FB0;
+
 // the start of the battle file func_8006760C( 3, 0 ), which 62670's func_800735B4 keeps in
 // D_800D2FB0 (placeholder names, R7)
 typedef struct {
@@ -48,6 +63,8 @@ typedef struct {
     s32     unk_20;
     s32     unk_24;
     s32     unk_28;
+    UnkFileGroup_800D2FB0 unk_2C[4];    // the groups, unk_6 of them (func_8006839C); guess: 4,
+                                        // since the party is ctx->unk_64[4]
 } UnkFile_800D2FB0;
 
 // .data
@@ -149,8 +166,9 @@ s32  func_80067F00( UnkCtx_80071C48 *ctx );     // the field's light
 void func_800680DC( UnkCtx_80071C48 *ctx );
 void func_80068108( void );
 s32  func_800681C8( UnkCtx_80071C48 *ctx );
+s32  func_8006839C( UnkCtx_80071C48 *ctx );     // sets up the enemy groups from D_800D2FB0
 void func_800686B8( UnkCtx_80071C48 *ctx );     // ctx's camera points from D_800D2FB0
-void func_80068708( UnkCtx_80071C48 *ctx );
+s32  func_80068708( UnkCtx_80071C48 *ctx );     // sets up the battle's records and primitives
 void func_800689A4( UnkCtx_80071C48 *ctx, s32 what );
 void func_80068BF4( UnkCtx_80071C48 *ctx );
 void func_80068C64( void );

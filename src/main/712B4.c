@@ -1118,9 +1118,9 @@ s32 func_80084A88( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         rec->unk_A38.unk_C = 0;
         func_80075704( 11, ctx );
         func_8006CE70( &rec->unk_0 );
-        rec->unk_4C = 0;
-        rec->unk_4E = 0;
-        rec->unk_50 = 0;
+        rec->unk_4C.vx = 0;
+        rec->unk_4C.vy = 0;
+        rec->unk_4C.vz = 0;
         func_80026770( &rec->unk_0, 0, 0x800, 0 );
         break;
     case 5:

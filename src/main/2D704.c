@@ -1205,7 +1205,7 @@ Fills D_80134B58 with the quarter-tile attributes (3 bits each) of the 3 x 3 til
 place x, z of body's layer, wrapped around the map. For the party leader on a wrapped map
 (D_800D2FB4), the player record's mode then clears the quarters of other tiles: with unk_12 clear
 those of kinds 1 and 7; else by unk_14E 0 maps them through D_800C7F64, 1 (once D_800D2DA0 has
-reached D_800C75EC[3]) clears all but kind 3, 2 those of kinds 5 and 7
+reached D_800C75E8[1][2]) clears all but kind 3, 2 those of kinds 5 and 7
 ================
 */
 void func_800437C0( unkActorBody_t *body, s32 x, s32 z )
@@ -1259,7 +1259,7 @@ void func_800437C0( unkActorBody_t *body, s32 x, s32 z )
                 }
                 break;
             case 1:
-                if ( D_800D2DA0 < D_800C75EC[3] ) {
+                if ( D_800D2DA0 < D_800C75E8[1][2] ) {
                     break;
                 }
                 for ( cz = tz, i = 0; i < 3; i++ ) {

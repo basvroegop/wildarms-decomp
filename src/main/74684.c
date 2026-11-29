@@ -614,8 +614,8 @@ s32 func_80086620( UnkPartData_80078DB0 *line, s32 n, UnkObj_8008E14C *obj )
     s32             i;
     s32             live;
 
-    centre.vx = obj->unk_54 - 160;
-    centre.vy = obj->unk_56 - 120;
+    centre.vx = obj->unk_54.xy.vx - 160;
+    centre.vy = obj->unk_54.xy.vy - 120;
     live = 0;
     for ( i = 0; i < n; i++, line++ ) {
         ray = &D_800DCAC8[i];
