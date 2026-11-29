@@ -611,6 +611,18 @@ static void check_r1_r2(ruleset_t *rs)
         agg_t *A = &g_agg[a];
         if (!A->members.n || !A->names.n)
             continue;
+        /* A prefix of one or two members named only by offset (unk_0, unk_2) is shared by chance
+           with any struct that starts with the same types: the names say nothing about kinship. */
+        if (A->members.n <= 2) {
+            int named = 0;
+            for (int k = 0; k < A->members.n; k++) {
+                const char *m = A->members.v[k], *u = strstr(m, "unk_");
+                if (!u || (u > m && (isalnum((unsigned char)u[-1]) || u[-1] == '_')))
+                    named = 1;
+            }
+            if (!named)
+                continue;
+        }
         for (int b = 0; b < g_nagg; b++) {
             agg_t *B = &g_agg[b];
             if (a == b || B->is_union != A->is_union || B->members.n <= A->members.n || !B->names.n)
