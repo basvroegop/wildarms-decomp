@@ -1164,12 +1164,6 @@ void func_80054A9C( void )
     D_800D2D64 = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_80054AA8);
-#ifdef NON_MATCHING
-// not exact: same calls, CFG and stores; retail's frame is 8 bytes larger (a phantom slot) and
-// it keeps rec in $s0 and the primitive pointers in $s1 (here swapped). Index and pointer forms
-// of the sprite loop, chained or macro UV stores and declaration order are flat or worse.
-// Register wall, open.
 /*
 ================
 func_80054AA8
@@ -1181,6 +1175,10 @@ void func_80054AA8( void )
 {
     unkPanelPrims_t *rec;
     SPRT *sprt;
+    POLY_G4 *edge;
+    // the texture window of the records set up here (func_800555A8 fills it)
+    // R36: declared, unused; func_800555A8 uses it at sp+0x18
+    RECT tw;
     s32 i;
     s32 j;
     s32 k;
@@ -1191,40 +1189,37 @@ void func_80054AA8( void )
         for ( j = 0; j < 12; j++ ) {
             rec = &D_800D30B0[i][j];
             sprt = rec->unk_C;
-            for ( k = 0; k < 9; k++ ) {
+            for ( k = 0; k < 9; k++, sprt++ ) {
                 SetSprt( sprt );
                 SetSemiTrans( sprt, 0 );
                 SetShadeTex( sprt, 0 );
-                sprt->u0 = 0;
-                sprt->v0 = 0;
-                sprt++;
+                setUV0( sprt, 0, 0 );
             }
             SetTile( &rec->unk_1BC );
             setSemiTrans( &rec->unk_1BC, 1 );
             SetDrawMode( &rec->unk_1D8, 0, 0, GetTPage( 0, 2, 0, 0 ), NULL );
-            SetPolyG4( &rec->unk_12C[0] );
-            SetSemiTrans( &rec->unk_12C[0], 1 );
-            rec->unk_12C[0].r0 = rec->unk_12C[0].g0 = rec->unk_12C[0].b0 = rec->unk_12C[0].r1 =
-                rec->unk_12C[0].g1 = rec->unk_12C[0].b1 = rec->unk_12C[0].r3 =
-                rec->unk_12C[0].g3 = rec->unk_12C[0].b3 = 0;
-            SetPolyG4( &rec->unk_12C[1] );
-            SetSemiTrans( &rec->unk_12C[1], 1 );
-            rec->unk_12C[1].r1 = rec->unk_12C[1].g1 = rec->unk_12C[1].b1 = rec->unk_12C[1].r3 =
-                rec->unk_12C[1].g3 = rec->unk_12C[1].b3 = 0;
-            SetPolyG4( &rec->unk_12C[2] );
-            SetSemiTrans( &rec->unk_12C[2], 1 );
-            rec->unk_12C[2].r0 = rec->unk_12C[2].g0 = rec->unk_12C[2].b0 = rec->unk_12C[2].r2 =
-                rec->unk_12C[2].g2 = rec->unk_12C[2].b2 = rec->unk_12C[2].r3 =
-                rec->unk_12C[2].g3 = rec->unk_12C[2].b3 = 0;
-            SetPolyG4( &rec->unk_12C[3] );
-            SetSemiTrans( &rec->unk_12C[3], 1 );
-            rec->unk_12C[3].r2 = rec->unk_12C[3].g2 = rec->unk_12C[3].b2 = rec->unk_12C[3].r3 =
-                rec->unk_12C[3].g3 = rec->unk_12C[3].b3 = 0;
+            edge = rec->unk_12C;
+            SetPolyG4( edge );
+            SetSemiTrans( edge, 1 );
+            edge->r0 = edge->g0 = edge->b0 = edge->r1 = edge->g1 = edge->b1 = edge->r3 = edge->g3 =
+                edge->b3 = 0;
+            edge++;
+            SetPolyG4( edge );
+            SetSemiTrans( edge, 1 );
+            edge->r1 = edge->g1 = edge->b1 = edge->r3 = edge->g3 = edge->b3 = 0;
+            edge++;
+            SetPolyG4( edge );
+            SetSemiTrans( edge, 1 );
+            edge->r0 = edge->g0 = edge->b0 = edge->r2 = edge->g2 = edge->b2 = edge->r3 = edge->g3 =
+                edge->b3 = 0;
+            edge++;
+            SetPolyG4( edge );
+            SetSemiTrans( edge, 1 );
+            edge->r2 = edge->g2 = edge->b2 = edge->r3 = edge->g3 = edge->b3 = 0;
             SetDrawMode( &rec->unk_1E4, 0, 0, GetTPage( 0, 2, 0, 0 ), NULL );
         }
     }
 }
-#endif
 
 /*
 ================

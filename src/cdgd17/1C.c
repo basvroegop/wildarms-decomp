@@ -222,8 +222,6 @@ s32 func_8017C604( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdgd17/nonmatchings/1C", func_8017C6FC);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017C6FC
@@ -232,13 +230,12 @@ Effect handler: while its timer runs, on every fourth frame starts func_8017C854
 place around the first entry's start (x and z within its spread unk_4.unk_4, which then grows
 by 0x20); then it starts func_8017C90C at that start, and the record ends and takes one from
 D_800D3034
-NON_MATCHING: group B (unused stack). Retail's frame is 0x68, this one 0x28: 0x40 bytes of
-locals nothing reads, one UnkEffectEntry_80087A74 (as in cdgd07 func_8017C82C and cdef08
-func_8017E008). cdgd19's func_8017C770 is this function
 ================
 */
 void func_8017C6FC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 {
+    // R36: declared, unused; cdef08 func_8017C1F0 uses it at sp+0x10
+    UnkEffectEntry_80087A74 entry;
     UnkMove_8006C250 *move = &rec->unk_8[0].unk_4;
     s32 d;
 
@@ -258,7 +255,6 @@ void func_8017C6FC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         D_800D3034--;
     }
 }
-#endif
 
 /*
 ================

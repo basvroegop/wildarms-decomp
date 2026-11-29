@@ -257,13 +257,8 @@ to VRAM; returns nonzero while there is more to expand
 */
 s32 func_80065010( void )
 {
-    // MATCH-PENDING, R17: retail's frame has 8 bytes below the spill slot of chunk that no
-    // instruction touches (the deferred unused-RECT case of 48D0C, AGENTS.md "Uitgestelde
-    // besluiten"). Evidence for a leftover: func_80064958, the one-shot twin of this function,
-    // has its RECT local at that same slot (sp+0x10) with chunk spilled at sp+0x18, as here;
-    // this function keeps the rect in D_800D2ED0 instead. Tried without it: do/while, while and
-    // for outer loops, s16/u16 i, s32 c, s16 count, the code bytes read as in[0]/in[1]; none
-    // adds the slot
+    // this streaming twin keeps the rect in D_800D2ED0; both spill chunk at sp+0x18
+    // R36: declared, unused; func_80064958 uses it at sp+0x10
     RECT rect;
     s16 more;
     s32 left;

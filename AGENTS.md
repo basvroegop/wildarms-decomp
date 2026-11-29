@@ -360,6 +360,11 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
      van dat type;
   4. de functie is verder exact met alleen die ene declaratie (of de set declaraties die de zuster echt gebruikt).
 
+  **Uitgevoerd (2026-11-29):** 18 functies (16 overlays, `func_80065010`, `func_80054AA8`). Afgewezen (voorwaarde 3):
+  48D0C `func_8005FE24`, `func_800602F8`, `func_8005DA60` (`func_80064958` is een ander sjabloon) en de 0x50-familie.
+  Open vraag aan de gebruiker: telt "dezelfde offset" ook als dezelfde plek ten opzichte van de locals, terwijl `sp`
+  verschilt door een ander uitgaand-argumentengebied (cdef08 `func_8017E008`, 6491C `func_80078280`/`784E4`/`787E0`/
+  `78B18`, 51BE4 `func_80063C94`, 6824C `func_8007B744`, cdef00/01 `func_8017DCDC`/`func_8017DBC8`)?
   Het label noemt de zuster en de offset: `// R36: declared, unused; cdef08 func_8017C1F0 uses it at sp+0x10`.
   Gevallen zonder zuster met een echte local op die plek blijven open. De checker verandert niet (een R36-label laat
   een ongebruikte local al door); de reviewer controleert bij de merge dat het label een zuster en offset noemt.

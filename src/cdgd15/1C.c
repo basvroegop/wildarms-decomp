@@ -293,8 +293,6 @@ s32 func_8017CEBC( UnkCtx_80071C48 *ctx, VECTOR *pos )
     return 0;
 }
 
-INCLUDE_ASM("asm/cdgd15/nonmatchings/1C", func_8017CF58);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017CF58
@@ -303,13 +301,12 @@ Effect handler: while its timer runs, on every other frame starts func_8017D0C0 
 place around the first entry's start (x and z within its spread unk_4.unk_4, which then grows
 by 0x20); then, with D_8017D904 set, it starts func_8017CA80 at that start, and the record
 ends and takes one from D_800D3034
-NON_MATCHING: group B (unused stack). Retail's frame is 0x68, this one 0x28: 0x40 bytes of
-locals nothing reads, one UnkEffectEntry_80087A74 (as in cdgd07 func_8017C82C, cdgd17
-func_8017C6FC and cdef08 func_8017E008)
 ================
 */
 void func_8017CF58( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 {
+    // R36: declared, unused; cdef08 func_8017C1F0 uses it at sp+0x10
+    UnkEffectEntry_80087A74 entry;
     UnkMove_8006C250 *move = &rec->unk_8[0].unk_4;
     s32 d;
 
@@ -331,7 +328,6 @@ void func_8017CF58( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         D_800D3034--;
     }
 }
-#endif
 
 /*
 ================
@@ -451,4 +447,124 @@ s32 func_8017D360( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdgd15/nonmatchings/1C", func_8017D46C);
+/*
+================
+func_8017D46C
+
+Effect handler. Step 1, after the record's delay: the record moves on; an entry with a model
+turns it on (func_80078A7C, flag 0x1) and places it, one with an object shows it (kind unk_1, 1)
+at the record's D_8012D3F0 size unk_C and moves it from its place to a random point up to 7
+units off on each axis, times the entry's number, in 12..43 frames (as cdef06's
+func_8017CF60). Step 2: the models go when the record's timer runs out; each object moves and
+shrinks with its frames left and goes once its move ends; the record ends when nothing is
+left, and takes one from D_800D3034 (cdgd13's func_8017D9A0 without its closing effect)
+================
+*/
+void func_8017D46C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    VECTOR                  center;
+    // R36: declared, unused; cdgd13 func_8017D444 uses it at sp+0x20
+    VECTOR                  pos;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    s32                     i;
+    s32                     r;
+    s32                     m;
+    s32                     n;
+    s32                     more;
+
+    if ( rec->unk_0 == 1 ) {
+        if ( rec->unk_6 != 0 ) {
+            rec->unk_6--;
+            return;
+        }
+        rec->unk_0++;
+        entry = rec->unk_8;
+        // R36: copied and never read, as retail (a dead store to the stack, as in cdef06's
+        // func_8017CF60)
+        center = rec->unk_8[0].unk_4.unk_2C;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( entry->unk_0 & 0x1 ) {
+                if ( func_800A1778( entry, &model, &obj ) ) {
+                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    model->unk_1 |= 0x1;
+                    func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                } else {
+                    func_800A17F0( entry, obj, entry->unk_1, 1 );
+                    obj->unk_70 = obj->unk_74 = D_8012D3F0[rec - D_800D2CDC].unk_C << 12;
+
+                    r = rand();
+                    m = r & 7;
+                    if ( r & 0x40 ) {
+                        n = m << 8;
+                    } else {
+                        n = -( m << 8 );
+                    }
+                    entry->unk_4.unk_1C.vx = entry->unk_4.unk_2C.vx;
+                    entry->unk_4.unk_C.vx = entry->unk_4.unk_2C.vx + n * ( i + 1 );
+
+                    r = rand();
+                    m = r & 7;
+                    if ( r & 0x40 ) {
+                        n = m << 8;
+                    } else {
+                        n = -( m << 8 );
+                    }
+                    entry->unk_4.unk_1C.vy = entry->unk_4.unk_2C.vy;
+                    entry->unk_4.unk_C.vy = entry->unk_4.unk_2C.vy + n * ( i + 1 );
+
+                    r = rand();
+                    m = r & 7;
+                    if ( r & 0x40 ) {
+                        n = m << 8;
+                    } else {
+                        n = -( m << 8 );
+                    }
+                    entry->unk_4.unk_1C.vz = entry->unk_4.unk_2C.vz;
+                    entry->unk_4.unk_C.vz = entry->unk_4.unk_2C.vz + n * ( i + 1 );
+
+                    entry->unk_4.unk_4 = entry->unk_4.unk_0 = ( rand() & 0x1F ) + 12;
+                    func_8006CF9C( &entry->unk_4, &obj->unk_4 );
+                }
+            }
+        }
+    } else {
+        // RULE-EXCEPTION: R30, n is the scatter offset in step 1 and the count of what is
+        // left here: retail keeps both in one saved register (as cdef06's func_8017CF60)
+        n = 0;
+        if ( rec->unk_6 < 0x7D00 ) {
+            rec->unk_6--;
+        }
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( entry->unk_0 & 0x1 ) {
+                if ( func_800A1778( entry, &model, &obj ) ) {
+                    if ( model->unk_0 ) {
+                        if ( rec->unk_6 <= 0 ) {
+                            entry->unk_0 &= ~0x1;
+                            model->unk_0 = 0;
+                        } else {
+                            n++;
+                        }
+                    }
+                } else if ( obj->unk_0 ) {
+                    obj->unk_70 = obj->unk_74 = D_8012D3F0[rec - D_800D2CDC].unk_C *
+                                                ( entry->unk_4.unk_4 << 12 ) / entry->unk_4.unk_0;
+                    more = func_8006C250( &entry->unk_4 );
+                    func_8006CF9C( &entry->unk_4, &obj->unk_4 );
+                    if ( !more ) {
+                        entry->unk_0 &= ~0x1;
+                        obj->unk_0 = 0;
+                    } else {
+                        n++;
+                    }
+                }
+            }
+        }
+        if ( !n ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+    }
+}
