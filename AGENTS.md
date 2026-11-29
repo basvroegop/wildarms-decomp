@@ -370,6 +370,23 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   - **Open blijven:** `volatile` op `D_800D3024`, de no-op-store in `func_80063B00`, de `u8`-helper in
     `func_800989F0`, de gemeenschappelijke staart van 10770, en het leadblok.
 
+### Opgeschoond en beslist door de orchestrator (2026-11-29, op verzoek van de gebruiker)
+
+Alleen keuzes zonder byte-effect of die de gate controleert, die terug te draaien zijn en geen [match]-rule versoepelen.
+- **Al beslist en uitgevoerd, van de lijst gehaald:** de handlertabel `D_800CA690`/`D_800CA6C4`, `UnkActFn_8008E25C`,
+  `func_80070600`, `func_80071AAC`, `func_8006C6A0`, `func_800AB91C`/`func_8009D8D8` en `func_8007D660` (besluit A); de
+  twee woordvergelijkingen (besluit C); de muisfuncties en de libsnd-namen (besluit E); `D_800D2554` (open punt 9).
+  Hun gebruikers zijn C en halen de rules. Wat daar nog asm is (`func_8007B744`, `func_8007E340`, `func_8008225C`,
+  `func_80085EA8`, ...), is gewoon werk of valt onder een ander open punt (groep B).
+- **G1. Het gat in `unkGame_t`:** blijft `unk_B0[0x34]` plus drie records van 0x30 op `unk_E4`, met een
+  `guess:`-commentaar (besluit D: layout zonder byte-effect).
+- **G2. Recordgrootte bij `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C`:** records van 6 bytes met losse globals op +6
+  (`D_800D2DFA`, `D_800D2E12`), zoals de bron nu al heeft en `func_8008225C`/`func_800871B4` steunen.
+- **G3. De gemeenschappelijke staart van 10770** (main, boot, opening: dezelfde vier functies en hetzelfde laatste
+  `.data`-woord): een apart gedeeld bronbestand, volgens het bestaande model (`dir: ../main`, zoals 123A8 en CDSTG's
+  103D0). De `.data`-tabel ervoor blijft per programma in 10770/8F70/3B9C. De gate beslist of de grens klopt.
+- **Besluit C uitvoeren:** `func_8003C3A4` (`D_8011FB10`) als union, als dat exact is; anders blijft het open.
+
 ### Uitgestelde besluiten
 
 **Besluit van de gebruiker (2026-11-25):** keuzes die op zwak of onbewezen bewijs rusten, houden we strikt.
@@ -382,33 +399,18 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Fantoomframe van 16 bytes | 41554: `func_8005529C` | geen spelling gevonden die het geeft |
 | `flags` als `short` of `int` | 41554: `func_80056510` | de callers sign-extenden naar short, de body niet opnieuw; dat kan een definitie zijn die het prototype van de callers niet zag |
 | `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` (+0x1A0/+0x194) | 53710: `func_800653E0`; 74684: `func_80086880` | de grootte van het blok is open. Nieuw bewijs: `func_800A73A0` kopieert één gebied van 0x200 bytes naar `D_8010DFB8`, en dat reikt voorbij +0x1A0. |
-| Struct of `s16[2]` voor `D_800D2554`, en waar het aggregaat begint | alle users (beide vormen geven overal dezelfde bytes) | layout |
 | `D_8012D790`: array of pointer | 13CAC indexeert hem als array van woorden; 55710/6491C laden hem en schrijven via hem als pointer. **Nieuw (2026-11-28):** `func_80067714` behandelt `D_8012D790` als pointer (`lw`, dan `sw zero, 0(v1)`) en `D_800F7F28` als `POLY_FT4[2][625]`, waar 13CAC `s32[2][2]` en `POLY_FT4[2][2][315]` declareert; beide layouts hebben dezelfde stap van 0x6270 bytes per buffer | één declaratie kan niet beide |
 | Type van `D_800F7F28`, en het 3e argument van `func_8006751C` | 6491C-callers | onbekend |
 | `id` via een inline helper die `u8` teruggeeft | 858BC: `func_800989F0` (retail heeft een extra `andi 0xFF` vóór beide tests; alleen die helper is exact, en er is geen bewijs voor) | helper of andere bron |
-| Type van handlertabel `D_800CA690`/`D_800CA6C4` | 8CCB8: `func_8009DC80`, `func_8009EB60` (roepen de handlers aan met 2 argumenten, de dispatchers met 5 of 6) | tabeltype zonder prototype, of een cast |
-| Returntype van callback `UnkActFn_8008E25C` | 8CCB8: `func_800A32A4`, `A33B0`, `A3170` zijn niet-void in retail; 7762C geeft ze door als dit (void) type | void of int |
-| Returntype van `func_80070600` (5BA18) | 33EE8: `func_80049AC4`, `48604`, `48B7C`, `49A0C`, `49A68`, `49984` (alleen exact als `s32`, wat op een impliciete `int`-definitie wijst; getest: alle C-functies blijven dan exact) | impliciete `int` of niet |
-| Ariteit van `func_80071AAC` | 6C9EC: `func_80081E2C`, `func_80080F94`; 33EE8: `func_8004A964`; 6824C: `func_8007B400`, `func_8007B4A8`, `func_8007BA54`, `func_8007B8E4`, `func_8007C188` | 9 callers geven 1 argument mee, 62670 geeft er 2. Met een prototype van één parameter blijven 5BA18 en 62670 exact. |
-| `func_8006C6A0` als `int` gezien | 6824C: `func_80079E64`, `func_80079FF8`, `func_8007B744` | retail slaat het resultaat op zonder sign-extensie (zelfde patroon als `func_800AB91C`) |
-| Aanroep van `func_800AB91C`/`func_8009D8D8` zonder prototype (resultaat niet gemaskeerd of gesign-extend) | 6C9EC: `func_8007E340` (`func_8009D8D8`); 8CCB8: `func_8009D99C`; 858BC: `func_800987B8` (alleen exact als `func_800AB91C`, in 97C70 gedefinieerd als `s16`, ongedeclareerd wordt aangeroepen; retail sign-extendt het resultaat niet) | een ontbrekend prototype in het origineel (R25-uitzondering), net als bij `func_8007D660` |
 | Leadblok 0x80011420 als parameterblok | 1EEF4: `func_8002FD50`, `func_8002FC1C` lezen en schrijven woorden op +0x10/+0x14/+0x24/+0x28/+0x30/+0x60/+0x68 | gedeeld met het programma dat `Exec` start? (hoort bij de eigenaarsvraag van het leadblok) |
-| `D_8011FB10` als woord of als twee halfwords | 1EEF4: `func_80031188`; 281D4: `func_8003C3A4` | één struct of een union |
-| Twee halfwords als één woord vergeleken | 5BA18: `func_800706E0` (`unit->unk_0`/`unk_2` tegen 0x40001) | union of cast-pun |
-| Twee kleurbytes als één woord getest | 1EEF4: `func_80034330` (`anim+0x1C` tegen 0x80800000) | union of losse bytes |
-| Layout van het gat in `unkGame_t` | `unk_B0[0x34]` plus drie records van 0x30 bytes op `unk_E4` | +0xE4 is gekozen omdat drie records dan precies op `unk_174` eindigen; dat is het zachtste stuk van de layout |
-| Ariteit van `func_8007D660` | 33EE8: `func_80047B88`; 712B4: `8225C`, `833C8`, `83874`, `83C74`, `846F4`, `84A88`; 74684: `85EA8`, `86328`, `871B4`, `87520`, `876C4` | 712B4/74684 geven 7 argumenten mee, 62670/7EDCC 6, en de callee leest alleen arg 4 en 5. Waarschijnlijk ontbrak in het origineel een prototype (R25-uitzondering), maar dat is onbewezen. |
+| `D_8011FB10` als woord of als twee halfwords | 281D4: `func_8003C3A4` (1EEF4 `func_80031188` is C) | valt onder besluit C (union); nog uit te voeren |
 | `CVECTOR`/`DVECTOR` als woord gebruikt (`*(u_long *)&`) | 7762C: `func_800887AC`, `func_800889E8` (een vergelijking met masker 0xFFFFFF); 13CAC: `func_8002A0EC` (kopie van een DVECTOR als `lw`/`sw`, terwijl een gewone toewijzing `lwl`/`lwr` geeft). Alle drie zijn exacte drafts, geparkeerd. | een cast-pun in het origineel (R4), of een union/macro |
 | Ongebruikte stackgebieden (**nieuw bewijs, 2026-11-27:** `func_8002DCFC` krijgt een frame van 0x178 bytes dat niets leest, uit gewone C zonder dummies. GCC maakt zulke ruimte zelf aan voor tijdelijke waarden in bepaalde expressies, onder meer bij het testen van de waarde van een toewijzing. Herbekijk deze gevallen met die vormen.) | 0x40 bytes: `func_800A2C5C` (8CCB8, ruimte voor een `UnkEffectEntry`); 0x20 bytes: `func_80047E08` (33EE8), `func_8007790C` (6824C, een MATRIX); 16 bytes (een `VECTOR`): `func_8007B744` (6824C); 0x68 bytes: `func_80024F48` (13CAC); 8 bytes: `func_80089688` (7762C), `func_8002F42C`; 0x14 bytes: `func_80089A50` (7762C); waarschijnlijk ook `func_8008C438` (7762C) (13CAC; de permuter sluit hem alleen met een `volatile`-pad, en dat is een fakematch); 0x440 bytes: `func_8008457C`, `func_80087484`; 0x40 bytes: `func_80083078`; 0x20 bytes (de grootte van een `VagAtr`): `func_80063C94` | wat er in het origineel stond |
 | No-op-store (load en store van dezelfde waarde) | cdstg027/029/117: `func_8015F158` en zijn tweeling cdstg117 `func_8015CFAC` (derde geval, nog geen draft, 2026-11-28); cdstg098/109: `func_80158398` (`sh; lhu; sh`, vierde geval); 51BE4: `func_80063B00` (`lhu`/`sh`); 33EE8: `func_8004F9D8` (`lw`/`sw` van `D_8012D108.unk_5C` in de neergaande tak, terwijl de opgaande tak `end + 59` schrijft). Beide `MATCH-PENDING` (R17-zelftoewijzing). Twee gevallen van hetzelfde patroon wijzen op een gemeenschappelijke vorm (een macro?). | een macro, een volatile of een hardwareveld, of een andere bron |
 | Welke callee een waarde teruggeeft | 48D0C: `func_8005C130` | `func_8005C054`, `func_80045954` of `func_80057DEC` als impliciete `int` |
-| Recordgrootte bij `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C` | `D_800D2E12` (= `D_800D2E0C`+6, als byte gebruikt), `D_800D2DFA`; **nieuw bewijs (2026-11-27):** `func_8008225C` (712B4) en `func_800871B4` (74684) zijn exact met `D_800D2DFA` als losse `s16` | records van 6 bytes met losse +6-globals (nu gesteund), of 8 bytes met een member op +6 |
 | `volatile` op `D_800D3024` | 11D28: `func_8002298C`; 5BA18: `func_8006C638` | **twee aanwijzingen (2026-11-28):** de storevolgorde in `func_8002298C`, en `func_8006C638` dat de global schrijft en direct weer terugleest |
-| Eigen declaratie van muisfuncties (`SetMouse`, `MouseRead`, `InitMouse`, `SenseMouse`, `RangeMouse`) | 10770: `func_800213D8`, 966F8: `func_800A7FF0`, 13CAC: `func_80025504`, `func_800255C0` | `MOUSE.OBJ` komt uit de 3.0-set en heeft geen SDK-header; zelf declareren vraagt een R6-uitzondering |
 | Eigenaar van het leadblok 0x80011420–0x80011498 | 13CAC: `func_8002FAA8` schrijft er tijdens het draaien in (dus minstens deels data, geen rodata) | welke unit het bezit, en of het data is |
-| Gemeenschappelijke staart van 10770 | main 10770, boot 8F70, opening 3B9C eindigen met dezelfde vier functies en hetzelfde laatste `.data`-woord, maar de `.data`-tabel ervoor verschilt per programma | één bestand met `#if` per programma, of een apart gemeenschappelijk bestand |
 | `func_80079FA8` krijgt een pointer waar main een `VECTOR` by value declareert | cdgd00: `func_8017C01C` (retail geeft `&pos` mee) | een declaratie aan de overlaykant (R1/R6-botsing) of een aanroep zonder prototype (R25) |
-| Namen uit alleen de linkvolgorde | libsnd `_SsSetNrpnVabAttr15/17/18/19` | namen houden of terug naar placeholders |
 
 ### Verzoeken voor subsysteemheaders (verwerkt door een header-lane)
 
