@@ -356,16 +356,18 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
      (`UnkEffectEntry_80087A74`, `VECTOR`, `MATRIX`, `RECT`, ...);
   2. ze ligt tussen de gedeclareerde locals, waar GCC 2.7 alleen gedeclareerde locals zet, niet in het gebied voor
      temporaries of uitgaande argumenten;
-  3. een tweeling of zusterfunctie uit hetzelfde sjabloon heeft op dezelfde stackoffset een echte, gebruikte local
-     van dat type;
+  3. een tweeling of zusterfunctie uit hetzelfde sjabloon heeft op dezelfde plek een echte, gebruikte local van dat
+     type. **Dezelfde plek** betekent dezelfde positie tussen de locals (besluit van de gebruiker, 2026-11-29): de
+     `sp`-offset mag verschillen door een ander uitgaand-argumentengebied, want dat volgt uit de aanroepen en niet uit
+     de declaraties. Een local die wel geschreven maar nooit gelezen wordt, telt niet als "gebruikt";
   4. de functie is verder exact met alleen die ene declaratie (of de set declaraties die de zuster echt gebruikt).
 
   **Uitgevoerd (2026-11-29):** 18 functies (16 overlays, `func_80065010`, `func_80054AA8`). Afgewezen (voorwaarde 3):
   48D0C `func_8005FE24`, `func_800602F8`, `func_8005DA60` (`func_80064958` is een ander sjabloon) en de 0x50-familie.
-  Open vraag aan de gebruiker: telt "dezelfde offset" ook als dezelfde plek ten opzichte van de locals, terwijl `sp`
-  verschilt door een ander uitgaand-argumentengebied (cdef08 `func_8017E008`, 6491C `func_80078280`/`784E4`/`787E0`/
-  `78B18`, 51BE4 `func_80063C94`, 6824C `func_8007B744`, cdef00/01 `func_8017DCDC`/`func_8017DBC8`)?
-  Het label noemt de zuster en de offset: `// R36: declared, unused; cdef08 func_8017C1F0 uses it at sp+0x10`.
+  Kandidaten onder de relatieve lezing (nog uit te voeren): cdef08 `func_8017E008`, 6491C `func_80078280`/`784E4`/
+  `787E0`/`78B18`, 51BE4 `func_80063C94`, 6824C `func_8007B744`, cdef00/01 `func_8017DCDC`/`func_8017DBC8`.
+  Het label noemt de zuster en de offset: `// R36: declared, unused; cdef08 func_8017C1F0 uses it at sp+0x10`
+  (bij een andere `sp`-offset: `... uses it at sp+0x40, the same slot among its locals`).
   Gevallen zonder zuster met een echte local op die plek blijven open. De checker verandert niet (een R36-label laat
   een ongebruikte local al door); de reviewer controleert bij de merge dat het label een zuster en offset noemt.
 - **B. Ongebruikte stackruimte: niet met dummies.** Eerst een gerichte pass met expressievormen waarbij GCC zelf
