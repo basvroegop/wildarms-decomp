@@ -613,7 +613,7 @@ void func_8015D080( unk800D2D38_t *rec )
     D_8015F634->unk_34->unk_2 = 0x7FFF;
     fade = D_8015F634->unk_34;
     fade->unk_A = fade->unk_C = fade->unk_E = fade->unk_10 = rec->unk_14;
-    D_8015F634->unk_1C->unk_0 |= 3;
+    D_8015F634->unk_1C[0]->unk_0 |= 3;
 }
 
 /*
@@ -668,7 +668,7 @@ void func_8015D2BC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     y;
     s32     c;
 
-    ot = &arg->unk_C[1];
+    ot = &arg->unk_0[3][1];
     x = D_8015F634->unk_3C->unk_8;
     y = D_8015F634->unk_3C->unk_A;
     c = rec->unk_10 / 16;
@@ -843,7 +843,25 @@ void func_8015D714( void )
     }
 }
 
-INCLUDE_ASM("asm/cdstg117/nonmatchings/C72C", func_8015D790);
+/*
+================
+func_8015D790
+
+Every actor of kind 0x89, 0x8A, 0x3E: its unk_3C.unk_22 to -1
+================
+*/
+void func_8015D790( void )
+{
+    s32 i;
+    s32 kind;
+
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        kind = D_8015F634->unk_2C[i].unk_4->unk_A;
+        if ( kind == 0x89 || kind == 0x8A || kind == 0x3E ) {
+            D_8015F634->unk_2C[i].unk_3C.unk_22 = -1;
+        }
+    }
+}
 
 /*
 ================
@@ -867,7 +885,28 @@ void func_8015D81C( void )
     }
 }
 
-INCLUDE_ASM("asm/cdstg117/nonmatchings/C72C", func_8015D904);
+/*
+================
+func_8015D904
+
+Every actor of kind 0xAB..0xAF or 0xBF..0xC8: flags 0x10009 on, its body's extent half as large
+again
+================
+*/
+void func_8015D904( void )
+{
+    s32 i;
+    s32 kind;
+
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        kind = D_8015F634->unk_2C[i].unk_4->unk_A;
+        if ( ( kind >= 0xAB && kind <= 0xAF ) || ( kind >= 0xBF && kind <= 0xC8 ) ) {
+            D_8015F634->unk_2C[i].unk_90 |= 0x10009;
+            D_8015F634->unk_2C[i].unk_3C.unk_1C = D_8015F634->unk_2C[i].unk_3C.unk_1C * 3 / 2;
+            D_8015F634->unk_2C[i].unk_3C.unk_1E = D_8015F634->unk_2C[i].unk_3C.unk_1E * 3 / 2;
+        }
+    }
+}
 
 /*
 ================
@@ -940,9 +979,9 @@ void func_8015DB88( void )
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
         if ( D_8015F634->unk_2C[i].unk_4->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
             D_8015E2C8 = D_8015F634->unk_44->unk_68;
-            D_8015F634->unk_2C[i].unk_3C.unk_4 = D_8015F634->unk_1C->unk_C + D_8015E2CC[D_8015E2C8];
+            D_8015F634->unk_2C[i].unk_3C.unk_4 = D_8015F634->unk_1C[0]->unk_C + D_8015E2CC[D_8015E2C8];
             D_8015F634->unk_2C[i].unk_3C.unk_8 =
-                D_8015F634->unk_1C->unk_10 + D_8015E2E4[D_8015E2C8];
+                D_8015F634->unk_1C[0]->unk_10 + D_8015E2E4[D_8015E2C8];
             D_8015F634->unk_2C[i].unk_3C.unk_26 = D_8015E2FC[D_8015E2C8];
         }
     }
@@ -963,9 +1002,9 @@ void func_8015DC7C( void )
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
         if ( D_8015F634->unk_2C[i].unk_4->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
             place = D_8015E2C8 = D_8015F634->unk_44->unk_68;
-            D_8015F634->unk_2C[i].unk_3C.unk_4 = D_8015F634->unk_1C->unk_C + D_8015E2CC[place];
+            D_8015F634->unk_2C[i].unk_3C.unk_4 = D_8015F634->unk_1C[0]->unk_C + D_8015E2CC[place];
             D_8015F634->unk_2C[i].unk_3C.unk_8 =
-                D_8015F634->unk_1C->unk_10 + D_8015E2E4[place] - 12;
+                D_8015F634->unk_1C[0]->unk_10 + D_8015E2E4[place] - 12;
             D_8015F634->unk_2C[i].unk_3C.unk_26 = 0;
         }
     }
@@ -986,8 +1025,8 @@ void func_8015DD64( void )
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
         if ( D_8015F634->unk_2C[i].unk_4->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
             place = D_8015E2C8 = D_8015F634->unk_44->unk_68;
-            D_8015F634->unk_2C[i].unk_3C.unk_4 = D_8015F634->unk_1C->unk_C + D_8015E2CC[place];
-            D_8015F634->unk_2C[i].unk_3C.unk_8 = D_8015F634->unk_1C->unk_10 + D_8015E2E4[place] - 6;
+            D_8015F634->unk_2C[i].unk_3C.unk_4 = D_8015F634->unk_1C[0]->unk_C + D_8015E2CC[place];
+            D_8015F634->unk_2C[i].unk_3C.unk_8 = D_8015F634->unk_1C[0]->unk_10 + D_8015E2E4[place] - 6;
             D_8015F634->unk_2C[i].unk_3C.unk_26 = 0;
         }
     }

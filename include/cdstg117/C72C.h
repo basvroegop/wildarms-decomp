@@ -36,6 +36,8 @@ void func_8015DB88( void );
 void func_8015DC7C( void );
 void func_8015DD64( void );
 void func_8015D81C( void );
+void func_8015D790( void );
+void func_8015D904( void );
 int  main( int argc, char **argv );
 
 // this unit's .data

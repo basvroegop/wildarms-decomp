@@ -57,13 +57,135 @@ void func_80156F18( void )
     actor->unk_4->unk_C = -1;
 }
 
-INCLUDE_ASM("asm/cdstg126/nonmatchings/7E74", func_80156FA4);
+/*
+================
+func_80156FA4
 
-INCLUDE_ASM("asm/cdstg126/nonmatchings/7E74", func_80157088);
+Init handler: takes the first free record for handler n at the place of the first actor of
+kind script variable 0, for a bounce: x speed script variable 1, falling from 896 up (in 16ths)
+at -128 and gravity 4
+================
+*/
+void func_80156FA4( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+    s32             actor;
 
-INCLUDE_ASM("asm/cdstg126/nonmatchings/7E74", func_801571F4);
+    rec = D_80157980;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            actor = func_80156E74( D_8015F634->unk_44->unk_0[0].n );
+            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.unk_4;
+            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.unk_8;
+            rec->unk_14 = 0;
+            rec->unk_16 = 0;
+            rec->unk_18 = 0x380;
+            rec->unk_1C = 0;
+            rec->unk_1E = -128;
+            rec->unk_1A = D_8015F634->unk_44->unk_0[1].n;
+            rec->unk_10 = 0;
+            return;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/cdstg126/nonmatchings/7E74", func_801572B0);
+/*
+================
+func_80157088
+
+Update handler of func_80156FA4's record: moves the actor of kind script variable 0 along the
+bounce. Each landing (896) sets main's flags 0x1000016 and halves the bounce; it ends once the
+bounce is gone
+================
+*/
+void func_80157088( unk800D2D38_t *rec )
+{
+    s32 actor;
+
+    if ( D_8015F634->unk_10 & 0x60000004 ) {
+        return;
+    }
+    rec->unk_14 += rec->unk_1A;
+    rec->unk_16 += rec->unk_1C += 4;
+    if ( rec->unk_16 > 0x380 ) {
+        D_8015F634->unk_60 = 0x01000016;
+        rec->unk_16 = 0x380;
+        rec->unk_1C = rec->unk_1E = rec->unk_1E / 2;
+        rec->unk_18 /= 3;
+        if ( rec->unk_1C == 0 ) {
+            rec->unk_4 = 0;
+        }
+    }
+    actor = func_80156E74( D_8015F634->unk_44->unk_0[0].n );
+    D_8015F634->unk_2C[actor].unk_3C.unk_4 = rec->unk_8 + rec->unk_14 / 16;
+    D_8015F634->unk_2C[actor].unk_3C.unk_8 = rec->unk_C + rec->unk_16 / 16;
+}
+
+/*
+================
+func_801571F4
+
+Init handler: takes the first free record for handler n at the place of the first actor of
+kind script variable 0, in state 0 with its frame count cleared
+================
+*/
+void func_801571F4( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+    s32             actor;
+
+    rec = D_80157980;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            actor = func_80156E74( D_8015F634->unk_44->unk_0[0].n );
+            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.unk_4;
+            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.unk_8;
+            rec->unk_10 = 0;
+            rec->unk_18 = 0;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_801572B0
+
+Update handler of func_801571F4's record: after 60 frames (state 0) the actor of kind script
+variable 0 gets animation unk_26 0, then (state 1) walks right by 4 until past 688, where it
+gets unk_8C 8 and the record ends
+================
+*/
+void func_801572B0( unk800D2D38_t *rec )
+{
+    s32 actor;
+
+    if ( D_8015F634->unk_10 & 0x60000004 ) {
+        return;
+    }
+    actor = func_80156E74( D_8015F634->unk_44->unk_0[0].n );
+    switch ( rec->unk_10 ) {
+    case 0:
+        if ( ++rec->unk_18 > 60 ) {
+            D_8015F634->unk_2C[actor].unk_3C.unk_26 = 0;
+            rec->unk_10 = 1;
+        }
+        break;
+    case 1:
+        D_8015F634->unk_2C[actor].unk_3C.unk_4 += 4;
+        if ( D_8015F634->unk_2C[actor].unk_3C.unk_4 > 688 ) {
+            D_8015F634->unk_2C[actor].unk_8C = 8;
+            rec->unk_4 = 0;
+        }
+        break;
+    }
+}
 
 /*
 ================
@@ -87,7 +209,40 @@ void func_801573C8( s32 id )
     }
 }
 
-INCLUDE_ASM("asm/cdstg126/nonmatchings/7E74", func_80157410);
+/*
+================
+func_80157410
+
+Update handler: walks each party character right by 4 with the layer's view (x - 160, y - 120)
+on it; once one is past 672, script variable 1 goes to 1 and the record ends
+================
+*/
+void func_80157410( unk800D2D38_t *rec )
+{
+    unk80120280_t   *layer;
+    unkGame_t       *game;
+    s32             i;
+    s32             id;
+
+    layer = D_8015F634->unk_1C[0];
+    if ( D_8015F634->unk_10 & 0x60000004 ) {
+        return;
+    }
+    game = D_8015F634->unk_18;
+    for ( i = 0; i < 3; i++ ) {
+        id = game->unk_8.unk_0[i];
+        if ( id >= 0 ) {
+            game->unk_E4[id].unk_0.unk_4 += 4;
+            layer->unk_C = game->unk_E4[id].unk_0.unk_4 - 160;
+            layer->unk_10 = game->unk_E4[id].unk_0.unk_8 - 120;
+            if ( game->unk_E4[id].unk_0.unk_4 > 672 ) {
+                D_8015F634->unk_44->unk_0[1].n = 1;
+                rec->unk_4 = 0;
+            }
+        }
+    }
+    layer->unk_0 |= 3;
+}
 
 /*
 ================

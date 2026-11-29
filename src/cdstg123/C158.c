@@ -25,15 +25,115 @@ void func_8015B158( void )
 
 INCLUDE_ASM("asm/cdstg123/nonmatchings/C158", func_8015B1D0);
 
-INCLUDE_ASM("asm/cdstg123/nonmatchings/C158", func_8015B52C);
+/*
+================
+func_8015B52C
+
+Sets unk_1A of the first record that runs handler 1 or 2 to 1
+================
+*/
+void func_8015B52C( void )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    rec = D_8015C350;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 1 || rec->unk_4 == 2 ) {
+            rec->unk_1A = 1;
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg123/nonmatchings/C158", func_8015B574);
 
-INCLUDE_ASM("asm/cdstg123/nonmatchings/C158", func_8015B8FC);
+/*
+================
+func_8015B8FC
 
-INCLUDE_ASM("asm/cdstg123/nonmatchings/C158", func_8015B9CC);
+Init handler: takes the first free record for handler n and sets up both buffers' screen quad
+(semi-transparent, black at the top to grey 56 at the bottom) and its draw mode
+================
+*/
+void func_8015B8FC( s32 n )
+{
+    unk800D2D38_t   *rec;
+    POLY_G4         *poly;
+    s32             i;
+    s32             buf;
 
-INCLUDE_ASM("asm/cdstg123/nonmatchings/C158", func_8015BABC);
+    rec = D_8015C350;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            // RULE-EXCEPTION: R31, setPolyG4 and setSemiTrans( poly, 1 ) store the length alone
+            // (sb) and the code twice; retail writes the whole tag word, length 8 and no link,
+            // and code 0x3A once
+            for ( buf = 0; buf < 2; buf++ ) {
+                poly = &D_8015D2A8[buf];
+                poly->tag = 8 << 24;
+                setcode( poly, 0x3A );
+                setRGB0( poly, 0, 0, 0 );
+                setRGB1( poly, 0, 0, 0 );
+                setRGB2( poly, 56, 56, 56 );
+                setRGB3( poly, 56, 56, 56 );
+                setStgDrawMode( &D_8015D290[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
+            }
+            return;
+        }
+    }
+}
+
+/*
+================
+func_8015B9CC
+
+Update handler of func_8015B8FC's record: unless main's flags 0x60000000 are set, adds the
+screen quad and its draw mode to entry 1 of the fourth ordering table
+================
+*/
+void func_8015B9CC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long  *ot;
+    s32     x;
+    s32     y;
+
+    ot = arg->unk_0[3];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( D_8015F634->unk_10 & 0x60000000 ) {
+        return;
+    }
+    setXY4( &D_8015D2A8[buf], x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
+    addPrim( &ot[1], &D_8015D2A8[buf] );
+    addPrim( &ot[1], &D_8015D290[buf] );
+}
+
+/*
+================
+func_8015BABC
+
+Init handler: takes the first free record for handler n, without an animation and with unk_10
+cleared
+================
+*/
+void func_8015BABC( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    rec = D_8015C350;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_10 = 0;
+            rec->unk_0 = NULL;
+            return;
+        }
+    }
+}
 
 /*
 ================

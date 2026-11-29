@@ -93,7 +93,30 @@ void func_80159FE0( unk800D2D38_t *rec )
     rec->unk_4 = 0;
 }
 
-INCLUDE_ASM("asm/cdstg053/nonmatchings/AA5C", func_80159FF8);
+/*
+================
+func_80159FF8
+
+Every party character's unk_4 down by 42, to 1 at the least
+================
+*/
+void func_80159FF8( void )
+{
+    unkGame_t *game;
+    s32 i;
+    s32 id;
+
+    game = D_8015F634->unk_18;
+    for ( i = 0; i < 3; i++ ) {
+        id = game->unk_8.unk_0[i];
+        if ( id >= 0 ) {
+            game->unk_14[id].unk_4 -= 42;
+            if ( game->unk_14[id].unk_4 <= 0 ) {
+                game->unk_14[id].unk_4 = 1;
+            }
+        }
+    }
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_8015A3B4[6] = {

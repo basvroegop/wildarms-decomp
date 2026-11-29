@@ -13,7 +13,29 @@ INCLUDE_ASM("asm/cdstg002/nonmatchings/E844", func_8015DB10);
 
 INCLUDE_ASM("asm/cdstg002/nonmatchings/E844", func_8015DBB8);
 
-INCLUDE_ASM("asm/cdstg002/nonmatchings/E844", func_8015DCFC);
+/*
+================
+func_8015DCFC
+
+Init handler: takes the first free record for handler n, without an animation and with unk_10
+cleared
+================
+*/
+void func_8015DCFC( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    rec = D_8015E9F8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_10 = 0;
+            rec->unk_0 = NULL;
+            return;
+        }
+    }
+}
 
 /*
 ================

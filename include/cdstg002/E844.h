@@ -25,4 +25,7 @@ extern unkStageHandler_t    D_8015E598[3];  // the handler table main dispatches
 // this unit's .data (still asm)
 extern u16                  D_8015E5E0[256];   // the colours func_8015DD48 loads
 
+// this unit's data past the program image (its bss; the modules do not model it yet)
+extern unk800D2D38_t        D_8015E9F8[32]; // the records main runs the program for
+
 #endif /* CDSTG002_E844_H */

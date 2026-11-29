@@ -5,6 +5,65 @@
 #include <abs.h>
 #include "cdstg035/B5AC.h"
 
+// the map data (main reads it through the descriptor at its start); the literals of the C
+// functions follow it in .rodata
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F040);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F088);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F08C);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F0A0);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F0A4);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F190);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F194);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F198);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F19C);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F1A0);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F2DC);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F2E0);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F8A4);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F8A8);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F94C);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_80154078);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8015407C);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_80154080);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_80154084);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_80154120);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_80154124);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_80154148);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8015415C);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_80154190);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_801541B0);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_801541B4);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_801541CC);
+
+INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_801541D0);
+
 /*
 ================
 func_8015A5AC
@@ -71,9 +130,141 @@ void func_8015A770( unk800D2D38_t *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdstg035/nonmatchings/B5AC", func_8015A884);
+/*
+================
+func_8015A884
+
+Init handler: records that run handler 2 or 5 switch to handler n; else takes the first free
+record for handler n, with its counters cleared and a random start line (0..236, a multiple of
+4), and sets up both buffers' 120 semi-transparent textured strips and their texture windows
+================
+*/
+void func_8015A884( s32 n )
+{
+    RECT            tw[2] = { { 0, 0, 128, 128 }, { 0, 0, 256, 256 } };
+    unk800D2D38_t   *rec;
+    POLY_FT4        *poly;
+    s32             count;
+    s32             i;
+    s32             buf;
+
+    count = 0;
+    for ( i = 0; i < 32; i++ ) {
+        if ( D_8015E508[i].unk_4 == 2 || D_8015E508[i].unk_4 == 5 ) {
+            D_8015E508[i].unk_4 = n;
+            count++;
+        }
+    }
+    if ( count != 0 ) {
+        return;
+    }
+    rec = D_8015E508;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_1A = 0;
+            rec->unk_1C = 0;
+            rec->unk_18 = 0;
+            rec->unk_1E = ABS( D_8015F634->rand() ) % 240 & ~3;
+            // RULE-EXCEPTION: R31, setPolyFT4, setSemiTrans and setShadeTex store the length
+            // alone (sb) and the code three times; retail writes the whole tag word, length 9 and
+            // no link, and code 0x2F once
+            for ( buf = 0; buf < 2; buf++ ) {
+                // RULE-EXCEPTION: R30, count is the strips' counter as well: retail keeps both in
+                // one register, and a counter of its own moves the record loop's i
+                for ( count = 0; count < 120; count++ ) {
+                    poly = &D_8015BF58[buf][count];
+                    poly->tag = 9 << 24;
+                    setcode( poly, 0x2F );
+                    poly->tpage = getTPage( 0, 1, 704, 0 );
+                    poly->clut = getClut( 16, 486 );
+                }
+                setStgTexWindow( &D_8015E4D8[buf][0], &tw[0] );
+                setStgTexWindow( &D_8015E4D8[buf][1], &tw[1] );
+            }
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg035/nonmatchings/B5AC", func_8015AB9C);
+
+#ifdef NON_MATCHING
+/*
+================
+func_8015AB9C
+
+Update handler of func_8015A884's record: the wave. Unless main's flags 0x60000004 are set (a
+record turned off is freed), adds the 120 strips (every other one for handler 2) to entry 4 of
+the fifth ordering table, inside their texture window. While main's flags 0x80000004 are clear
+it moves the phases unk_1A, unk_1C on (mod 256) and the start line unk_1E by 4 every 16 frames,
+and bends each strip by the sine of its line: the odd ones over the whole screen, the even ones
+on the start line's band
+
+Parked: same calls and CFG; retail strength-reduces the strip's lower line (i * 2 + 2, from 2
+by 2 * step) and computes i * 2 afresh, where this source reduces i * 2; the record and i swap
+s0 and s1. A separate line variable, ( i + 1 ) * 2 and a local for i * 2 were tried, and the
+permuter found no honest state
+================
+*/
+void func_8015AB9C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long      *ot;
+    POLY_FT4    *poly;
+    s32         step;
+    s32         i;
+    s32         odd;
+    s32         x;
+
+    ot = &arg->unk_0[4][4];
+    if ( D_8015F634->unk_10 & 0x60000004 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    addPrim( ot, &D_8015E4D8[buf][1] );
+    if ( !( D_8015F634->unk_10 & 0x80000004 ) ) {
+        if ( !( ++rec->unk_18 & 0xF ) ) {
+            rec->unk_1E = ( rec->unk_1E + 4 ) % 240;
+        }
+        rec->unk_1A++;
+        rec->unk_1A %= 256;
+        rec->unk_1C++;
+        rec->unk_1C %= 256;
+    }
+    step = 2;
+    if ( rec->unk_4 == 2 ) {
+        step = 1;
+    }
+    for ( i = 0; i < 120; i += step ) {
+        odd = i & 1;
+        x = D_8015F634->rsin( ( ( rec->unk_1A + i ) << 5 ) + ( odd << 11 ) ) / 64;
+        poly = &D_8015BF58[buf][i];
+        if ( !( D_8015F634->unk_10 & 0x80000004 ) ) {
+            if ( odd ) {
+                poly->x0 = poly->x2 = x - 64;
+                poly->y0 = poly->y1 = i * 2;
+                poly->x1 = poly->x3 = x + 384;
+                poly->y2 = poly->y3 = i * 2 + 2;
+            } else if ( ( i * 2 + rec->unk_1E ) % 240 < ( i * 2 + 2 + rec->unk_1E ) % 240 ) {
+                poly->x0 = poly->x2 = x - 64;
+                poly->x1 = poly->x3 = x + 384;
+                poly->y0 = poly->y1 = ( i * 2 + rec->unk_1E ) % 240;
+                poly->y2 = poly->y3 = ( i * 2 + 2 + rec->unk_1E ) % 240;
+            }
+            poly->u0 = poly->u2 = rec->unk_1A / 2;
+            poly->u1 = poly->u3 = rec->unk_1A / 2 + 127;
+            poly->v0 = poly->v1 = rec->unk_1C / 2 + i;
+            poly->v2 = poly->v3 = rec->unk_1C / 2 + i + 1;
+        }
+        addPrim( ot, poly );
+    }
+    addPrim( ot, &D_8015E4D8[buf][0] );
+}
+#endif
 
 /*
 ================
@@ -260,8 +451,8 @@ void func_8015B7CC( unk800D2D38_t *rec )
         rec->unk_16 += rec->unk_1C;
         anim = rec->unk_0;
         if ( anim->unk_1D == 0 ) {
-            view = D_8015F634->unk_20;
-            layer = D_8015F634->unk_1C;
+            view = D_8015F634->unk_1C[1];
+            layer = D_8015F634->unk_1C[0];
             x = anim->unk_26 + ( view->unk_C + 160 );
             z = anim->unk_28 + ( view->unk_10 + 120 );
             if ( layer->unk_20[( ( z + view->unk_42 ) >> 4 ) % layer->unk_A * layer->unk_8
@@ -342,61 +533,3 @@ void func_8015BC80( void )
 {
     D_8015F634->unk_60 = 0x40040010;
 }
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F040);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F088);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F08C);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F0A0);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F0A4);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F190);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F194);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F198);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F19C);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F1A0);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F2DC);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F2E0);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F8A4);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F8A8);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8014F94C);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_80154078);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8015407C);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_80154080);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_80154084);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_80154120);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_80154124);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_80154148);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8015415C);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_80154190);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_801541B0);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_801541B4);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_801541CC);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_801541D0);
-
-INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_8015A59C);

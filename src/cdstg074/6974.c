@@ -45,8 +45,8 @@ void func_80155974( s32 n )
             rec->unk_0 = NULL;
             rec->unk_C = 0;
             rec->unk_16 = 344;
-            rec->unk_1A = D_8015F634->unk_1C->unk_C;
-            rec->unk_1C = D_8015F634->unk_1C->unk_10;
+            rec->unk_1A = D_8015F634->unk_1C[0]->unk_C;
+            rec->unk_1C = D_8015F634->unk_1C[0]->unk_10;
             // RULE-EXCEPTION: R31, setSprt and setShadeTex( sprt, 1 ) store the length alone (sb)
             // and the code twice; retail writes the whole tag word, length 4 and no link, and code
             // 0x65 once
@@ -82,15 +82,15 @@ void func_80155A84( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     h;
     s32     v;
 
-    ot = arg->unk_0;
+    ot = arg->unk_0[0];
     x = D_8015F634->unk_3C->unk_8;
     y = D_8015F634->unk_3C->unk_A;
     if ( D_8015F634->unk_10 & 0x40000000 ) {
         return;
     }
-    dy = rec->unk_16 - D_8015F634->unk_1C->unk_10;
-    rec->unk_1A = D_8015F634->unk_1C->unk_C;
-    rec->unk_1C = D_8015F634->unk_1C->unk_10;
+    dy = rec->unk_16 - D_8015F634->unk_1C[0]->unk_10;
+    rec->unk_1A = D_8015F634->unk_1C[0]->unk_C;
+    rec->unk_1C = D_8015F634->unk_1C[0]->unk_10;
     v = rec->unk_C / 16 % 256;
     sprt = &D_80156FC0[buf];
     setXY0( sprt, x, dy + y );
@@ -153,7 +153,7 @@ void func_80155CC0( unk800D2D38_t *rec )
 {
     unk80120280_t   *layer;
 
-    layer = D_8015F634->unk_1C;
+    layer = D_8015F634->unk_1C[0];
     if ( D_8015F634->unk_10 & 0xE0000004 ) {
         return;
     }
@@ -192,8 +192,8 @@ void func_80155D48( s32 n )
             rec->unk_0 = NULL;
             rec->unk_C = 0;
             rec->unk_16 = 0x158;
-            rec->unk_1A = D_8015F634->unk_1C->unk_C;
-            rec->unk_1C = D_8015F634->unk_1C->unk_10;
+            rec->unk_1A = D_8015F634->unk_1C[0]->unk_C;
+            rec->unk_1C = D_8015F634->unk_1C[0]->unk_10;
             for ( buf = 0; buf < 2; buf++ ) {
                 sprt = &D_80156500[buf][0];
                 sprt->tag = 4 << 24;
@@ -246,15 +246,15 @@ void func_80155EE8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     // its sprite's v0. Retail keeps the rounding step of the division (bgez, addiu 15)
     s32     v;
 
-    ot = arg->unk_0;
+    ot = arg->unk_0[0];
     x = D_8015F634->unk_3C->unk_8;
     y = D_8015F634->unk_3C->unk_A;
     if ( D_8015F634->unk_10 & 0x40000000 ) {
         return;
     }
-    dy = rec->unk_16 - D_8015F634->unk_1C->unk_10;
-    rec->unk_1A = D_8015F634->unk_1C->unk_C;
-    rec->unk_1C = D_8015F634->unk_1C->unk_10;
+    dy = rec->unk_16 - D_8015F634->unk_1C[0]->unk_10;
+    rec->unk_1A = D_8015F634->unk_1C[0]->unk_C;
+    rec->unk_1C = D_8015F634->unk_1C[0]->unk_10;
     v = rec->unk_C / 16 % 256;
     h = 240 - dy;
     if ( h > 0 ) {

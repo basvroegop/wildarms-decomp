@@ -613,7 +613,7 @@ void func_8015F22C( unk800D2D38_t *rec )
     D_8015F634->unk_34->unk_2 = 0x7FFF;
     fade = D_8015F634->unk_34;
     fade->unk_A = fade->unk_C = fade->unk_E = fade->unk_10 = rec->unk_14;
-    D_8015F634->unk_1C->unk_0 |= 3;
+    D_8015F634->unk_1C[0]->unk_0 |= 3;
 }
 
 /*
@@ -668,7 +668,7 @@ void func_8015F468( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     y;
     s32     c;
 
-    ot = &arg->unk_C[1];
+    ot = &arg->unk_0[3][1];
     x = D_8015F634->unk_3C->unk_8;
     y = D_8015F634->unk_3C->unk_A;
     c = rec->unk_10 / 16;
@@ -979,9 +979,9 @@ void func_8015FD34( void )
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
         if ( D_8015F634->unk_2C[i].unk_4->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
             D_80160474 = D_8015F634->unk_44->unk_68;
-            D_8015F634->unk_2C[i].unk_3C.unk_4 = D_8015F634->unk_1C->unk_C + D_80160478[D_80160474];
+            D_8015F634->unk_2C[i].unk_3C.unk_4 = D_8015F634->unk_1C[0]->unk_C + D_80160478[D_80160474];
             D_8015F634->unk_2C[i].unk_3C.unk_8 =
-                D_8015F634->unk_1C->unk_10 + D_80160490[D_80160474];
+                D_8015F634->unk_1C[0]->unk_10 + D_80160490[D_80160474];
             D_8015F634->unk_2C[i].unk_3C.unk_26 = D_801604A8[D_80160474];
         }
     }
@@ -1002,9 +1002,9 @@ void func_8015FE28( void )
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
         if ( D_8015F634->unk_2C[i].unk_4->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
             place = D_80160474 = D_8015F634->unk_44->unk_68;
-            D_8015F634->unk_2C[i].unk_3C.unk_4 = D_8015F634->unk_1C->unk_C + D_80160478[place];
+            D_8015F634->unk_2C[i].unk_3C.unk_4 = D_8015F634->unk_1C[0]->unk_C + D_80160478[place];
             D_8015F634->unk_2C[i].unk_3C.unk_8 =
-                D_8015F634->unk_1C->unk_10 + D_80160490[place] - 12;
+                D_8015F634->unk_1C[0]->unk_10 + D_80160490[place] - 12;
             D_8015F634->unk_2C[i].unk_3C.unk_26 = 0;
         }
     }
@@ -1025,8 +1025,8 @@ void func_8015FF10( void )
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
         if ( D_8015F634->unk_2C[i].unk_4->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
             place = D_80160474 = D_8015F634->unk_44->unk_68;
-            D_8015F634->unk_2C[i].unk_3C.unk_4 = D_8015F634->unk_1C->unk_C + D_80160478[place];
-            D_8015F634->unk_2C[i].unk_3C.unk_8 = D_8015F634->unk_1C->unk_10 + D_80160490[place] - 6;
+            D_8015F634->unk_2C[i].unk_3C.unk_4 = D_8015F634->unk_1C[0]->unk_C + D_80160478[place];
+            D_8015F634->unk_2C[i].unk_3C.unk_8 = D_8015F634->unk_1C[0]->unk_10 + D_80160490[place] - 6;
             D_8015F634->unk_2C[i].unk_3C.unk_26 = 0;
         }
     }

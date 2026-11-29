@@ -402,14 +402,59 @@ the header address in D_8012D154.
   reads the place index from it). The rest of `unk_6C` is read by single programs at +0x90
   (cdstg005), +0xB8..+0xC0 (cdstg046).
 
+### Part 5: the twin porter, texture windows, the pairs
+
+- **Twin porter** (`tools/src/twinport.c`, `make twinport A="SRC:FUNC [DST:FUNC]..."` or
+  `A="-a -m 'cdstg*'"`): copies a function that is C and matched under the rules into the units
+  of its asm twins (masked retail bytes, as `make twins`). It pairs both functions' relocations,
+  renames the function, callees and data to the target program's symbols (by address when the
+  addends differ), and also the names in the copied comments (the target's twin of a source
+  function); it replaces outdated placeholder prototypes in the target header, adds missing
+  prototypes / externs (in address order, in the block of the datum's section) or the shared
+  header, the SDK headers the body needs (`<inline_c.h>`), and drops a target INCLUDE_RODATA that
+  the C now makes (moving the map-data block before the code, see below). A target is kept only
+  if its module builds, the function is exact, the module's gate passes and the rule checker has
+  no new [match] finding; otherwise the unit and header are restored. `-n` dry run, `-T` self-test
+  of the restore path. Part 5 ported 71 functions with it.
+- **Texture windows.** The programs build their DR_TWINs in place with their own window word:
+  `0xE2000000 | y >> 3 << 15 | x >> 3 << 10 | (32 - h / 8) << 5 | (32 - w / 8)`, not libgpu's
+  `_get_tw` (masks and complements; the 3.5 headers have no macro). `setStgTexWindow` in
+  `cdstg.h` (invented name), from a local `RECT tw[]` the C initialises (cdstg035, 044, 073, 098).
+- **Map data before the code.** A C function with a literal (such a RECT table) puts it in
+  .rodata where the compiler meets it; retail has it after the map data. Such a unit has its
+  INCLUDE_RODATA block (the map data) after the #includes instead of at its end (cdstg035, 044,
+  073, 098 and the twins).
+- **Types:** `unkStageArg_t` is main's array of ordering tables (decision F), `u_long *unk_0[5]`
+  (table 4 is used by cdstg035; guess: main's object may be larger). The interface table's layer
+  records are `unk_1C[2]`: cdstg067's spot finder indexes them by direction / 2. The party's
+  spot lists are `unkStageSpot_t` (x, z, direction; -1 ends). Actor behaviours (main's
+  func_8003D060 runs the program with argc < 0 and the actor as argv) are
+  `( s32 n, UnkActor_8003ADE8 *actor )` (cdstg044, 067, 120, 122).
+- **Programs done or nearly:** 098 / 109 / 087 (flakes through inline_c, sprites, fade, band),
+  068 / 086, 081 / 108, 061 / 126, 067 / 120, 030..033, 044 / 122, 064 / 123, 058 / 065 / 084, and
+  cdstg125's twins of cdstg073 (the header lane's members).
+- **R30 exceptions** (one counter for two loops, both in one register in retail): cdstg073
+  func_8015E4F0 (i, rows) and cdstg035 func_8015A884 (count, strips), and their twins.
+- **Parked with drafts** (`#ifdef NON_MATCHING`, the reason in each banner):
+  cdstg098 func_80158FC8 (registers of x, y, buf), cdstg067 func_8015FFF4 (the permuter closes it
+  only with a second copy of the interface pointer), cdstg073 func_8015E8BC (a 0x18-byte frame of
+  which only an SVECTOR is used: an unused stack area, deferred list), cdstg035 func_8015AB9C
+  (strength reduction of the strip's lower line), cdstg044 func_80159C78 (rec / i swap a0 and
+  a1), cdstg037's four (registers, strength reduction).
+- **Deferred, not drafted:** cdstg098 func_80158398 and its twin cdstg109 func_8015679C are a
+  fourth case of the no-op store (`sh; lhu; sh` of the fade's unk_8, as func_8015F158). cdstg117's
+  two own functions: func_8015C164 is a twin of 027's func_8015E310 (still parked by the header
+  lane) and func_8015CFAC one of func_8015F158 (no-op store).
+- **Not modelled (task 3):** no function needed the bss past the image modelled to match; data
+  there stays `extern` (resolved from the undefined-symbols list).
+
 ### Progress (`make progress`)
 
-All 127 modules: 1244 of 1755 functions in C under the rules (before lane 1: 2; after lane 1:
-911; after part 2: 1089; after part 3: 1129), 125980 of 336768 bytes as `make progress` now
-counts them. Programs whose map code is all C: 074, 078, 100, 127, 048, 124 (and the 19 without
-map code). The 254 NONE2 functions are
-excluded as ORIGINAL-ASM. The per-module numbers in the appendix are those of the split (before
-the C).
+All 127 modules: 1370 of 1755 functions in C under the rules (before lane 1: 2; after lane 1:
+911; after part 2: 1089; after part 3: 1129; after part 4: 1244). Programs whose map code is all
+C: 074, 078, 100, 127, 048, 124 (and the 19 without map code), and since part 5 030, 031, 032, 033,
+061, 068, 081, 086, 108, 126. The 254 NONE2 functions are excluded as ORIGINAL-ASM. The
+per-module numbers in the appendix are those of the split (before the C).
 
 ## 7. Data files (not modules)
 

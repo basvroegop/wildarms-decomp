@@ -5,9 +5,74 @@
 #include <abs.h>
 #include "cdstg087/755C.h"
 
-INCLUDE_ASM("asm/cdstg087/nonmatchings/755C", func_8015655C);
+/*
+================
+func_8015655C
 
-INCLUDE_ASM("asm/cdstg087/nonmatchings/755C", func_8015664C);
+Init handler: takes the first free record for handler n and sets up both buffers' four sprites
+(160 x 128 each, a 2 x 2 tiling of the texture) and draw mode
+================
+*/
+void func_8015655C( s32 n )
+{
+    unk800D2D38_t   *rec;
+    SPRT            *sprt;
+    s32             i;
+    s32             buf;
+    s32             k;
+
+    rec = D_80156D40;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            // RULE-EXCEPTION: R31, the sprite's tag as a whole word and code 0x65 at once, as in
+            // cdstg074's func_80155974
+            for ( buf = 0; buf < 2; buf++ ) {
+                for ( k = 0; k < 4; k++ ) {
+                    sprt = &D_80157760[buf][k];
+                    sprt->tag = 4 << 24;
+                    setcode( sprt, 0x65 );
+                    sprt->clut = getClut( 0, 482 );
+                    setUV0( sprt, 0, k / 2 * 128 );
+                    setWH( sprt, 160, 128 );
+                }
+                setStgDrawMode( &D_80157748[buf], 0, 1, getTPage( 0, 1, 448, 0 ) );
+            }
+            return;
+        }
+    }
+}
+
+/*
+================
+func_8015664C
+
+Update handler: unless main's flag 0x40000000 is set, places the four sprites at the view's
+origin and adds them and their draw mode to the ordering table
+================
+*/
+void func_8015664C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long  *ot;
+    SPRT    *sprt;
+    s32     x;
+    s32     y;
+    s32     k;
+
+    ot = &arg->unk_0[0][511];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( D_8015F634->unk_10 & 0x40000000 ) {
+        return;
+    }
+    for ( k = 0; k < 4; k++ ) {
+        sprt = &D_80157760[buf][k];
+        setXY0( sprt, k % 2 * 160 + x, k / 2 * 128 + y );
+        addPrim( ot, sprt );
+    }
+    addPrim( ot, &D_80157748[buf] );
+}
 
 /*
 ================

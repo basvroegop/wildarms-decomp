@@ -77,9 +77,65 @@ s32 func_8015D550( s32 kind )
     return i;
 }
 
-INCLUDE_ASM("asm/cdstg030/nonmatchings/E420", func_8015D5AC);
+/*
+================
+func_8015D5AC
 
-INCLUDE_ASM("asm/cdstg030/nonmatchings/E420", func_8015D678);
+Init handler: takes the first free record for handler n, brightness 128 rising by 1, and gives
+the first actor of kind script variable 9 its colour (animation flag 8) at grey 128
+================
+*/
+void func_8015D5AC( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+    s32             actor;
+
+    rec = D_8015DAB0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_10 = 128;
+            rec->unk_8 = 1;
+            actor = func_8015D550( D_8015F634->unk_44->unk_0[9].n );
+            D_8015F634->unk_2C[actor].unk_C.unk_16 |= 8;
+            D_8015F634->unk_2C[actor].unk_C.unk_1E = D_8015F634->unk_2C[actor].unk_C.unk_1F =
+                D_8015F634->unk_2C[actor].unk_C.unk_20 = 128;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_8015D678
+
+Update handler of func_8015D5AC's record: the actor's grey pulses between 96 and 192 by 1 a
+frame; a record turned off (unk_4 < 0) ends once it is back at 128
+================
+*/
+void func_8015D678( unk800D2D38_t *rec )
+{
+    s32 actor;
+
+    if ( D_8015F634->unk_10 & 0x60000000 ) {
+        return;
+    }
+    rec->unk_10 += rec->unk_8;
+    if ( rec->unk_10 == 192 ) {
+        rec->unk_8 = -1;
+    }
+    if ( rec->unk_10 == 96 ) {
+        rec->unk_8 = 1;
+    }
+    actor = func_8015D550( D_8015F634->unk_44->unk_0[9].n );
+    D_8015F634->unk_2C[actor].unk_C.unk_1E = D_8015F634->unk_2C[actor].unk_C.unk_1F =
+        D_8015F634->unk_2C[actor].unk_C.unk_20 = rec->unk_10;
+    if ( rec->unk_4 < 0 && rec->unk_10 == 128 ) {
+        rec->unk_4 = 0;
+    }
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_8015DA74[1] = {

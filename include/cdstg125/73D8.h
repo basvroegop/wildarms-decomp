@@ -27,4 +27,12 @@ extern unkActorAnim_t       D_80157D00[32];  // the animation records of the rec
 extern DR_MODE              D_80159938[2];  // per buffer: the draw mode of D_8015AF80
 extern SPRT                 D_8015AF80[2];  // per buffer: the screen sprite
 
+// this unit's data past the program image (its bss; the modules do not model it yet)
+extern POLY_FT4             D_80158308[2][64];  // per buffer: the first grid's quads
+extern SVECTOR              D_80159708[64]; // the first grid's points
+extern DR_TWIN              D_80159908[2][2];   // per buffer: the first grid's texture windows
+extern POLY_FT4             D_80159950[2][64];  // per buffer: the second grid's quads
+extern SVECTOR              D_8015AD50[64]; // the second grid's points
+extern DR_TWIN              D_8015AF50[2][2];   // per buffer: the second grid's texture windows
+
 #endif /* CDSTG125_73D8_H */

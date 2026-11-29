@@ -128,7 +128,42 @@ void func_80159AC0( void )
     D_8015F634->unk_60 = 0x80040009;
 }
 
-INCLUDE_ASM("asm/cdstg065/nonmatchings/A800", func_80159AD8);
+/*
+================
+func_80159AD8
+
+Init handler: takes the first free record for handler n, with unk_8 and the three colour phases
+cleared, and sets up both buffers' screen quad and its draw mode
+================
+*/
+void func_80159AD8( s32 n )
+{
+    unk800D2D38_t   *rec;
+    POLY_G4         *poly;
+    s32             i;
+    s32             buf;
+
+    rec = D_8015A208;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_8 = 0;
+            D_8015AC0C = 0;
+            D_8015AC10 = 0;
+            D_8015AC14 = 0;
+            // RULE-EXCEPTION: R31, setPolyG4 stores the length alone (sb); retail writes the
+            // whole tag word, length 8 and no link, then code 0x38
+            for ( buf = 0; buf < 2; buf++ ) {
+                poly = &D_8015AC38[buf];
+                poly->tag = 8 << 24;
+                setcode( poly, 0x38 );
+                setStgDrawMode( &D_8015AC20[buf], 0, 1, getTPage( 0, 1, 0, 0 ) );
+            }
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg065/nonmatchings/A800", func_80159B94);
 

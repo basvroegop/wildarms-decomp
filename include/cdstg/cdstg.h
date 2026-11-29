@@ -26,8 +26,10 @@ typedef struct {
     u32                 unk_14;                             // func_8002FD50's second argument;
                                                             // main passes it to the handler
     unkGame_t           *unk_18;                            // D_80133DD8
-    unk80120280_t       *unk_1C;                            // D_80120280 and D_801202E0, the two
-    unk80120280_t       *unk_20;                            // layer records (func_8002FAA8)
+    unk80120280_t       *unk_1C[2];                         // D_80120280 and D_801202E0, the two
+                                                            // layer records (func_8002FAA8); the
+                                                            // programs index them by a direction
+                                                            // / 2 (cdstg067's func_8015FFF4)
     unk800D2D38_t       *unk_24;                            // the record main runs the program for
                                                             // (func_8002FD50)
     s32                 unk_28;                             // D_800D2D1C: actors in unk_2C
@@ -54,13 +56,13 @@ typedef struct {
     u8                  *unk_74;                            // D_80019A98
 } unk80011420_t;
 
-// What main runs a map program with as argv (func_8002FD50's first argument: the struct in main()'s
-// frame, whose type main has not settled yet, AGENTS.md deferred list). The map programs read two
-// ordering tables from it, to add their primitives to
+// What main runs a map program with as argv: func_8002FD50's first argument, the object in main()'s
+// frame, which is an array of ordering-table pointers (AGENTS.md, decision F: main fills words
+// 0-3 with ClearOTagR, and func_80066BBC uses word 4 as an ordering table as well). The map
+// programs add their primitives to tables 0 (entry 511, cdstg074), 2 (entry 1, cdstg098), 3
+// (entry 1, cdstg027) and 4 (entry 4, cdstg035). guess: 5 entries; main's object may be larger
 typedef struct {
-    u_long              *unk_0;                             // entry 511 (cdstg074)
-    u8                  unk_4[0x8];
-    u_long              *unk_C;                             // entry 1 (cdstg027)
+    u_long              *unk_0[5];
 } unkStageArg_t;
 
 // A place in a map program's table of record places (cdstg074, cdstg078, cdstg100, cdstg127: x,
@@ -70,6 +72,14 @@ typedef struct {
     s16                 unk_2;
     u8                  unk_4[0x4];
 } unkStagePlace_t;
+
+// One of the spots a map program lists for the party (cdstg067, cdstg071, cdstg120: x, z and the
+// direction the party faces there; a direction of -1 ends the list; placeholder names, R7)
+typedef struct {
+    s16                 unk_0;
+    s16                 unk_2;
+    s16                 unk_4;
+} unkStageSpot_t;
 
 // One entry of a map program's handler table (the map unit's .data), by script argument: main
 // runs unk_0 with argc n > 0 (func_8002FB14: Exec( header, n, NULL )), and with argc 0 unk_4 of
@@ -88,6 +98,16 @@ typedef struct {
 // func_80155D48 and its copies; invented name, R7)
 #define setStgDrawMode( p, dfe, dtd, tpage ) \
     ( (p)->tag = 2 << 24, (p)->code[0] = _get_mode( dfe, dtd, tpage ), (p)->code[1] = 0 )
+
+// A DR_TWIN set up in place from a RECT, the way the map programs do it: the whole tag word
+// (length 2, no link), the texture window word and a zero word. The window word is not libgpu's
+// _get_tw (which masks with 0xFF and takes the complement of w - 1, h - 1): the programs shift x
+// and y and divide w and h by 8 (cdstg098's func_80158028 and its copies; invented name, R7)
+#define setStgTexWindow( p, tw ) \
+    ( (p)->tag = 2 << 24, \
+      (p)->code[0] = 0xE2000000 | (tw)->y >> 3 << 15 | (tw)->x >> 3 << 10 | \
+                     ( 32 - (tw)->h / 8 ) << 5 | ( 32 - (tw)->w / 8 ), \
+      (p)->code[1] = 0 )
 
 // The colour tables in the map data (block -5 + 0x100): 256 colours per image record of the map's
 // D_8012D108.unk_38 (cdstg002's func_8015DD48 and its copies)

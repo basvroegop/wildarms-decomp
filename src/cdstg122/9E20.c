@@ -56,7 +56,42 @@ void func_80158E7C( void )
 
 INCLUDE_ASM("asm/cdstg122/nonmatchings/9E20", func_80158F34);
 
-INCLUDE_ASM("asm/cdstg122/nonmatchings/9E20", func_8015916C);
+/*
+================
+func_8015916C
+
+Update handler: unless main's flag 0x40000000 is set, adds the screen sprite (its texture's v
+the record's scroll unk_C / 16, mod 256, on even lines) inside its texture window and draw mode
+to entry 511 of the first ordering table; the scroll follows the player's step in z (8 per
+step) unless main's flag 4 is set
+================
+*/
+void func_8015916C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long  *ot;
+    SPRT    *sprt;
+    s32     x;
+    s32     y;
+    s32     v;
+
+    ot = arg->unk_0[0];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( D_8015F634->unk_10 & 0x40000000 ) {
+        return;
+    }
+    v = rec->unk_C / 16 % 256;
+    addPrim( &ot[511], &D_8015A740[buf][1] );
+    sprt = &D_8015A718[buf];
+    setXY0( sprt, x, y - ( v & 1 ) );
+    setUV0( sprt, 0, v & 0xFE );
+    addPrim( &ot[511], sprt );
+    addPrim( &ot[511], &D_8015A700[buf] );
+    addPrim( &ot[511], &D_8015A740[buf][0] );
+    if ( !( D_8015F634->unk_10 & 4 ) ) {
+        rec->unk_C += D_8015F634->unk_18->unk_410->unk_8 * 8;
+    }
+}
 
 /*
 ================
@@ -68,13 +103,164 @@ s32 func_80159330( void )
     return ( D_8015F634->unk_18->unk_408->unk_0.unk_0 & 0x81 ) == 1;
 }
 
-INCLUDE_ASM("asm/cdstg122/nonmatchings/9E20", func_80159364);
+/*
+================
+func_80159364
 
-INCLUDE_ASM("asm/cdstg122/nonmatchings/9E20", func_80159608);
+Behaviour of an actor (main's func_8003D060 runs the program with it): state 0 waits for the
+party leader (func_80159330) inside its extent; state 1 waits 32 frames; state 2 shakes it
+about its place for 32 frames (D_80159C8C), then makes it fall (state 8, scale 1, grey 128,
+animation resource 400 + unk_6 / 100) and sets main's flags 0x1040003
+================
+*/
+void func_80159364( s32 n, UnkActor_8003ADE8 *actor )
+{
+    unk80133EBC_t   *leader;
+    s32             x;
+    s32             z;
+    s32             dx;
+    s32             dz;
 
-INCLUDE_ASM("asm/cdstg122/nonmatchings/9E20", func_8015970C);
+    leader = D_8015F634->unk_18->unk_408;
+    switch ( actor->unk_8D ) {
+    case 0:
+        if ( !( actor->unk_3C.unk_0 & 1 ) || !func_80159330() ) {
+            return;
+        }
+        x = leader->unk_0.unk_4 + leader->unk_0.unk_18;
+        z = leader->unk_0.unk_8 + leader->unk_0.unk_1A;
+        dx = ABS( x - ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 ) );
+        dz = ABS( z - ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A ) );
+        if ( dx <= actor->unk_3C.unk_1C / 2 && dz <= actor->unk_3C.unk_1E / 2 ) {
+            actor->unk_8E = 1;
+            actor->unk_8D++;
+            return;
+        }
+        break;
+    case 1:
+        if ( --actor->unk_8E == 0 ) {
+            actor->unk_8E = 32;
+            actor->unk_8D++;
+            actor->unk_3C.unk_10 = actor->unk_3C.unk_4;
+            actor->unk_3C.unk_14 = actor->unk_3C.unk_8;
+            return;
+        }
+        break;
+    case 2:
+        if ( --actor->unk_8E == 0 ) {
+            actor->unk_8C = 8;
+            actor->unk_86 = 0x1000;
+            actor->unk_88 = 0x1000;
+            actor->unk_8E = 60;
+            actor->unk_C.unk_1E = actor->unk_C.unk_1F = actor->unk_C.unk_20 = 0x80;
+            actor->unk_84 = 0;
+            actor->unk_3C.unk_0 |= 0x90;
+            actor->unk_C.unk_16 |= 0x1000;
+            actor->unk_C.unk_10 = actor->unk_4->unk_6 / 100 + 400;
+            actor->unk_C.unk_14 = actor->unk_4->unk_6 % 100;
+            D_8015F634->unk_60 = 0x01040003;
+            return;
+        }
+        actor->unk_3C.unk_4 = actor->unk_3C.unk_10 + D_80159C8C[32 - actor->unk_8E];
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/cdstg122/nonmatchings/9E20", func_8015982C);
+/*
+================
+func_80159608
+
+Puts a record at a random point of the screen (in 16ths) with a random speed of 64..126
+================
+*/
+void func_80159608( unk800D2D38_t *rec )
+{
+    rec->unk_14 = ( D_8015F634->rand() % 320 - 160 ) * 16;
+    rec->unk_16 = ( D_8015F634->rand() % 240 - 120 ) * 16;
+    rec->unk_8 = D_8015F634->rand() % 32 * 2 + 64;
+}
+
+/*
+================
+func_8015970C
+
+Init handler: unless a record already runs handler 3, gives the first 15 free records handler
+n at a random point (func_80159608), each with its own animation record (resource 400, entry
+10)
+================
+*/
+void func_8015970C( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             count;
+    s32             i;
+
+    rec = D_80159CF8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 3 ) {
+            return;
+        }
+    }
+    rec = D_80159CF8;
+    count = 0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( count >= 15 ) {
+            return;
+        }
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            func_80159608( rec );
+            rec->unk_0 = &D_8015A0F8[i];
+            rec->unk_0->unk_16 = 0x1000;
+            rec->unk_0->unk_1D = 3;
+            rec->unk_0->unk_10 = 400;
+            rec->unk_0->unk_14 = 10;
+            rec->unk_0->unk_28 = -136;
+            count++;
+            rec->unk_0->unk_2A = 0;
+        }
+    }
+}
+
+/*
+================
+func_8015982C
+
+Update handler of func_8015970C's records: unless main's flags 0xE0000004 are set (a record
+turned off is freed, but still drawn), places the animation at the record's point and moves it
+left by its speed against the player's step, wrapping round the screen
+================
+*/
+void func_8015982C( unk800D2D38_t *rec )
+{
+    s32 dx;
+    s32 dz;
+
+    dx = D_8015F634->unk_18->unk_410->unk_4 * 16;
+    dz = D_8015F634->unk_18->unk_410->unk_8 * 16;
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+    }
+    rec->unk_0->unk_26 = rec->unk_14 / 16;
+    rec->unk_0->unk_28 = rec->unk_16 / 16;
+    rec->unk_14 -= rec->unk_8 - dx;
+    rec->unk_16 += rec->unk_8 - dz;
+    if ( rec->unk_14 > 0xB00 ) {
+        rec->unk_14 = -0xB00;
+    }
+    if ( rec->unk_14 < -0xB00 ) {
+        rec->unk_14 = 0xB00;
+    }
+    if ( rec->unk_16 > 0x880 ) {
+        rec->unk_16 = -0x880;
+    }
+    if ( rec->unk_16 < -0x880 ) {
+        rec->unk_16 = 0x880;
+    }
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_80159CAC[3] = {

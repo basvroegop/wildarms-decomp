@@ -9,7 +9,42 @@ INCLUDE_ASM("asm/cdstg084/nonmatchings/5E84", func_80154E84);
 
 INCLUDE_ASM("asm/cdstg084/nonmatchings/5E84", func_80155250);
 
-INCLUDE_ASM("asm/cdstg084/nonmatchings/5E84", func_80155844);
+/*
+================
+func_80155844
+
+Init handler: takes the first free record for handler n, with unk_8 and the three colour phases
+cleared, and sets up both buffers' screen quad and its draw mode
+================
+*/
+void func_80155844( s32 n )
+{
+    unk800D2D38_t   *rec;
+    POLY_G4         *poly;
+    s32             i;
+    s32             buf;
+
+    rec = D_80156860;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_8 = 0;
+            D_80157264 = 0;
+            D_80157268 = 0;
+            D_8015726C = 0;
+            // RULE-EXCEPTION: R31, setPolyG4 stores the length alone (sb); retail writes the
+            // whole tag word, length 8 and no link, then code 0x38
+            for ( buf = 0; buf < 2; buf++ ) {
+                poly = &D_80156818[buf];
+                poly->tag = 8 << 24;
+                setcode( poly, 0x38 );
+                setStgDrawMode( &D_80156800[buf], 0, 1, getTPage( 0, 1, 0, 0 ) );
+            }
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg084/nonmatchings/5E84", func_80155900);
 

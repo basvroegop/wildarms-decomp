@@ -16,4 +16,7 @@ int  main( int argc, char **argv );
 // this unit's .data
 extern unkStageHandler_t    D_8015CC3C[1];  // the handler table main dispatches through
 
+// this unit's .data (still asm)
+extern unk800D2D38_t        D_8015CC78[32]; // the records main runs the program for
+
 #endif /* CDSTG031_D5E8_H */

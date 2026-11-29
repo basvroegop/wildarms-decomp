@@ -14,6 +14,7 @@ void func_80159A84( s32 n );
 void func_80159B84( unk800D2D38_t *rec, char **argv, u32 arg );
 void func_80159D28( unk800D2D38_t *rec, char **argv );
 void func_80159E04( s32 n );
+void func_80159FF8( void );
 int  main( int argc, char **argv );
 
 // this unit's .data

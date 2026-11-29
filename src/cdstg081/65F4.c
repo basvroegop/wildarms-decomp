@@ -5,21 +5,247 @@
 #include <abs.h>
 #include "cdstg081/65F4.h"
 
-INCLUDE_ASM("asm/cdstg081/nonmatchings/65F4", func_801555F4);
+/*
+================
+func_801555F4
 
-INCLUDE_ASM("asm/cdstg081/nonmatchings/65F4", func_801556B0);
+Init handler: takes the first free record for handler n, brightness 128 moving by 2 (turning
+by -1), and starts main's colour fade (D_8011FB28) at 240, 128, 128
+================
+*/
+void func_801555F4( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
 
-INCLUDE_ASM("asm/cdstg081/nonmatchings/65F4", func_80155798);
+    rec = D_80156110;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_14 = 128;
+            rec->unk_16 = -1;
+            rec->unk_18 = 2;
+            D_8015F634->unk_34->unk_0 = 1;
+            D_8015F634->unk_34->unk_2 = 0x7FFF;
+            D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = 240;
+            D_8015F634->unk_34->unk_A = D_8015F634->unk_34->unk_C = 128;
+            D_8015F634->unk_34->unk_E = D_8015F634->unk_34->unk_10 = 128;
+            rec->unk_0 = NULL;
+            return;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/cdstg081/nonmatchings/65F4", func_8015586C);
+/*
+================
+func_801556B0
 
-INCLUDE_ASM("asm/cdstg081/nonmatchings/65F4", func_801558C0);
+Update handler of func_801555F4's record: moves the brightness unk_14 by unk_18 and turns back
+(at twice unk_16) once it leaves 88..128; the last two components of main's colour fade get it
+================
+*/
+void func_801556B0( unk800D2D38_t *rec )
+{
+    unk8011FB28_t *fade;
 
-INCLUDE_ASM("asm/cdstg081/nonmatchings/65F4", func_80155AEC);
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    rec->unk_14 += rec->unk_18;
+    if ( rec->unk_14 < 88 || rec->unk_14 > 128 ) {
+        rec->unk_16 = -rec->unk_16;
+        rec->unk_18 = rec->unk_16 * 2;
+    }
+    if ( rec->unk_14 > 128 ) {
+        rec->unk_14 = 128;
+    }
+    if ( rec->unk_14 < 88 ) {
+        rec->unk_14 = 88;
+    }
+    D_8015F634->unk_34->unk_2 = 0x7FFF;
+    fade = D_8015F634->unk_34;
+    fade->unk_A = fade->unk_C = fade->unk_E = fade->unk_10 = rec->unk_14;
+    D_8015F634->unk_1C[0]->unk_0 |= 3;
+}
 
-INCLUDE_ASM("asm/cdstg081/nonmatchings/65F4", func_80155B48);
+/*
+================
+func_80155798
 
-INCLUDE_ASM("asm/cdstg081/nonmatchings/65F4", func_80155D30);
+Starts main's screen fade (D_8012D0B0) from the colour (arg0, arg1, arg2) to (arg3, arg4,
+arg5); the sign of arg7 picks the kind, its size goes to unk_4. A copy of WILDARMS.EXE's
+func_8002DC34, through the interface table; nothing in this program calls it
+================
+*/
+void func_80155798( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
+                    s32 arg7 )
+{
+    if ( arg7 != 0 ) {
+        D_8015F634->unk_4C->unk_0 = ( arg7 > 0 ) ? 0x101 : 0x201;
+    } else {
+        D_8015F634->unk_4C->unk_0 = 0;
+    }
+    D_8015F634->unk_4C->unk_2 = arg6;
+    D_8015F634->unk_4C->unk_4 = ABS( arg7 );
+    D_8015F634->unk_4C->unk_6 = arg0;
+    D_8015F634->unk_4C->unk_A = arg1;
+    D_8015F634->unk_4C->unk_E = arg2;
+    D_8015F634->unk_4C->unk_8 = arg3;
+    D_8015F634->unk_4C->unk_C = arg4;
+    D_8015F634->unk_4C->unk_10 = arg5;
+}
+
+/*
+================
+func_8015586C
+
+Init handler: takes the first free record for handler n, with its frame count cleared and the
+first flash 60 frames on
+================
+*/
+void func_8015586C( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    rec = D_80156110;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_10 = 0;
+            rec->unk_18 = 60;
+            rec->unk_0 = NULL;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_801558C0
+
+Update handler of func_8015586C's record: lightning. Every unk_18 frames main's colour fade goes
+back to grey 128 and the next flash is set 20..78 frames on; 8 frames into each period the fade
+starts to 24 (speed 4). A record turned off (unk_4 < 0) is freed, with the fade at 128
+================
+*/
+void func_801558C0( unk800D2D38_t *rec )
+{
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        D_8015F634->unk_34->unk_0 = 1;
+        D_8015F634->unk_34->unk_2 = 0x7FFF;
+        D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = 128;
+        D_8015F634->unk_34->unk_A = D_8015F634->unk_34->unk_C = 128;
+        D_8015F634->unk_34->unk_E = D_8015F634->unk_34->unk_10 = 128;
+        return;
+    }
+    if ( rec->unk_10 % rec->unk_18 == 0 ) {
+        D_8015F634->unk_34->unk_0 = 1;
+        D_8015F634->unk_34->unk_2 = 0x7FFF;
+        D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = 128;
+        D_8015F634->unk_34->unk_A = D_8015F634->unk_34->unk_C = 128;
+        D_8015F634->unk_34->unk_E = D_8015F634->unk_34->unk_10 = 128;
+        rec->unk_18 = D_8015F634->rand() % 30 * 2 + 20;
+        rec->unk_10 = 1;
+    }
+    if ( rec->unk_10 % rec->unk_18 == 8 ) {
+        D_8015F634->unk_34->unk_0 = 1;
+        D_8015F634->unk_34->unk_2 = 0x7FFF;
+        D_8015F634->unk_34->unk_8 = 24;
+        D_8015F634->unk_34->unk_C = 24;
+        D_8015F634->unk_34->unk_10 = 24;
+        D_8015F634->unk_34->unk_4 = 4;
+    }
+    rec->unk_10++;
+}
+
+/*
+================
+func_80155AEC
+
+Init handler: takes the first free record for handler n, at (160, 240), with its frame count
+cleared
+================
+*/
+void func_80155AEC( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    rec = D_80156110;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_8 = 160;
+            rec->unk_C = 240;
+            rec->unk_10 = 0;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_80155B48
+
+Update handler of func_80155AEC's record: a record turned off (unk_4 < 0) is freed; else every
+32 frames gives the first free record handler 4 at a random place about the record's (x -160..
+128, y -80..48, in steps of 32), with its own animation record (resource 402, entry 11)
+================
+*/
+void func_80155B48( unk800D2D38_t *rec )
+{
+    unk800D2D38_t   *spark;
+    s32             i;
+
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    if ( !( rec->unk_10 & 0x1F ) ) {
+        spark = D_80156110;
+        for ( i = 0; i < 32; i++, spark++ ) {
+            if ( spark->unk_4 == 0 ) {
+                spark->unk_4 = 4;
+                spark->unk_8 = rec->unk_8 + ( D_8015F634->rand() % 10 * 32 - 160 );
+                spark->unk_C = rec->unk_C + ( D_8015F634->rand() % 5 * 32 - 80 );
+                spark->unk_10 = 0;
+                spark->unk_0 = &D_80156510[i];
+                spark->unk_0->unk_16 = 0x1000;
+                spark->unk_0->unk_1D = 1;
+                spark->unk_0->unk_10 = 402;
+                spark->unk_0->unk_14 = 11;
+                spark->unk_0->unk_26 = spark->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
+                spark->unk_0->unk_28 = spark->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
+                spark->unk_0->unk_2A = 0;
+                break;
+            }
+        }
+    }
+    rec->unk_10++;
+}
+
+/*
+================
+func_80155D30
+
+Update handler of func_80155B48's records: keeps the animation at the record's place on the
+screen, for 49 frames
+================
+*/
+void func_80155D30( unk800D2D38_t *rec )
+{
+    rec->unk_0->unk_26 = rec->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
+    rec->unk_0->unk_28 = rec->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
+    if ( ++rec->unk_10 >= 49 ) {
+        rec->unk_4 = 0;
+    }
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_801560C0[4] = {
