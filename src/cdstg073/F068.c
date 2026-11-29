@@ -124,9 +124,6 @@ void func_8015E348( unk800D2D38_t *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdstg073/nonmatchings/F068", func_8015E364);
-
-#ifdef NON_MATCHING
 /*
 ================
 func_8015E364
@@ -134,10 +131,6 @@ func_8015E364
 Init handler: takes the first free record for handler n, with its own animation record
 (resource 402, entry 2) and a timer of 3200 (unk_10); at 200, 200 unless D_8010DFB8.unk_54 is
 set, else at the screen's centre
-
-Parked: byte-exact (make diff MATCH) with D_8010DFB8's +0x50..+0x57 as two s32 (unk_50, unk_54)
-in game_state.h, which this lane does not own: a header request (reports/overlays.md section 6).
-The draft compiles only with that member
 ================
 */
 void func_8015E364( s32 n )
@@ -167,11 +160,7 @@ void func_8015E364( s32 n )
         }
     }
 }
-#endif
 
-INCLUDE_ASM("asm/cdstg073/nonmatchings/F068", func_8015E450);
-
-#ifdef NON_MATCHING
 /*
 ================
 func_8015E450
@@ -179,10 +168,6 @@ func_8015E450
 Update handler of func_8015E364's record: turns it off once unk_4 < 0; unless D_8010DFB8.unk_54
 is set, while its animation is right of the centre, moves it to the timer / 16 on both axes and
 counts the timer down by 4
-
-Parked: byte-exact (make diff MATCH) with D_8010DFB8's +0x50..+0x57 as two s32 (unk_50, unk_54)
-in game_state.h, which this lane does not own: a header request (reports/overlays.md section 6).
-The draft compiles only with that member
 ================
 */
 void func_8015E450( unk800D2D38_t *rec )
@@ -196,7 +181,6 @@ void func_8015E450( unk800D2D38_t *rec )
         rec->unk_10 -= 4;
     }
 }
-#endif
 
 INCLUDE_ASM("asm/cdstg073/nonmatchings/F068", func_8015E4F0);
 

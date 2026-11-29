@@ -92,6 +92,14 @@ typedef struct {
     UnkUnit_80071C48        *unk_408;   /* the unit the effect belongs to */
 } UnkEffect_800877E8;
 
+// one ray of a burst (used by 74684's func_80086620 and cdef07's func_8017CD74)
+typedef struct {
+    s16 unk_0;                  /* inner end; the ray is drawn from unk_0 to unk_2 */
+    s16 unk_2;                  /* outer end, shrinks by 24 a frame */
+    s16 unk_4;                  /* angle, turns by 16 a frame */
+    s16 unk_6;                  /* frames before the ray starts */
+} UnkRay_80086620;
+
 // A battle unit: the 0x1D8-byte element that func_80071C48 and func_800729F8 return (used by
 // 5BA18, 62670, 7D52C, 7EDCC, 827E4, 858BC, 8ACEC, 8B14C)
 struct UnkUnit_80071C48 {
@@ -260,12 +268,53 @@ typedef struct {
     s32                 unk_58;     /* the D_800D2C3C record it belongs to */
 } UnkNum_8007DDBC;
 
+// The block at UnkCtx_80071C48.unk_6EE4 (0x140 bytes): one move, run by handler unk_138
+// of D_800C935C (6824C's func_8007AFBC), and the colour moves of 7762C
+typedef struct {
+    u32                 unk_0;      /* flags: 0x1 the move runs, 0x2 unk_C0 runs, 0x4 unk_FC
+                                       runs (7762C) */
+    VECTOR              unk_4;      /* where the move starts from (func_8006CF68,
+                                       func_80067F00) */
+    UnkMove_8006C250    unk_14;
+    SVECTOR             unk_50;
+    MATRIX              unk_58;     /* the light matrix (func_80075704, 6491C) */
+    MATRIX              unk_78;     /* a colour matrix: column 2 is set by func_80088870 */
+    MATRIX              unk_98;     /* what func_800889E8 returns unk_78's column 2 to */
+    CVECTOR             unk_B8;     /* colour set by func_80088870 */
+    CVECTOR             unk_BC;     /* what func_800889E8 returns unk_B8 to */
+    UnkMove_8006C250    unk_C0;     /* moves unk_78's column 2 */
+    UnkMove_8006C250    unk_FC;     /* moves unk_B8 */
+    s16                 unk_138;    /* the handler; 0 stops */
+    s16                 unk_13A;    /* unk_138 when the handler last ran */
+    s32                 unk_13C;
+} UnkObj_8007AFBC;
+
+
+// The camera block at UnkCtx_80071C48.unk_7024 (0xF8 bytes): two moves, each run by a handler,
+// 0 of D_800C9324 and 1 of D_800C9340 (6824C's func_8007A728, func_8007ACB0)
+typedef struct {
+    u32                 unk_0;      /* flags: 0x1 move 0 runs, 0x2 move 1, 0x4 the shake of
+                                       func_8007B000 (set by func_800718C8) */
+    VECTOR              unk_4[2];   /* where move i starts from (func_8006CF68, func_80067E44) */
+    UnkMove_8006C250    unk_24[2];  /* the sign of [0].unk_2C.unk_0 picks the direction of
+                                       func_80079E64 (62670) */
+    SVECTOR             unk_9C;
+    MATRIX              unk_A4;     /* the camera's rotation (func_800776F0, 6491C); copied
+                                       whole into a D_8012DBA8 record (func_80077D08) */
+    MATRIX              unk_C4;     /* unk_A4 times the turn of the ctx's unk_7550
+                                       (func_800776F0) */
+    s16                 unk_E4[2];  /* the handler of move i; 0 stops */
+    s16                 unk_E8[2];  /* unk_E4 when the handler last ran: it starts on a change */
+    UnkUnit_80071C48    *unk_EC[2]; /* the unit move i follows (handlers 5, 6) */
+    s16                 unk_F4;     /* frames of the shake */
+    s16                 unk_F6;     /* its size */
+} UnkCam_8007A728;
+
+
 // The battle context, D_800D2DB8 (searched by func_80071C48; used by 5BA18, 62670, 7D52C, 7EDCC,
-// 827E4, 858BC, 8ACEC, 8B14C). func_800678EC (55710) clears all 0x7578 bytes. Two blocks look like
-// objects of their own: the one at unk_6EE4 (to unk_7024) and the one at unk_7024 (to unk_711C)
-// are passed by address to 6824C's func_8007AFBC and func_8007A728/func_8007ACB0, which run a
-// handler by their unk_701C and unk_7108/unk_710A; they are flat members until their types are
-// settled
+// 827E4, 858BC, 8ACEC, 8B14C). func_800678EC (55710) clears all 0x7578 bytes. The blocks at
+// unk_6EE4 and unk_7024 are objects of their own: func_80068F20 (55710) passes them by address to
+// 6824C's func_8007AFBC and func_8007A728/func_8007ACB0
 struct UnkCtx_80071C48 {
     u16                 unk_0;          /* step within the current state; 0 on entry */
     u16                 unk_2;          /* state (62670's handlers set it with unk_0 = 0) */
@@ -294,7 +343,15 @@ struct UnkCtx_80071C48 {
     UnkGroup_80071C48   *unk_25E8;      /* party; func_800729F8 indexes its unk_1C */
     UnkState_80080554   unk_25EC;       /* the battle's state bits, counters and values;
                                            func_80070088 clears them */
-    u8                  unk_261E[0x4746];
+    u8                  unk_261E[0x2];
+    MATRIX              unk_2620[12][32];   /* per model id, its parts' matrices (func_80075704,
+                                               6491C); guess: 12 rows, one per model id as in
+                                               unk_5A20 */
+    MATRIX              unk_5620[32];   /* a part's matrix in the world, while a model is drawn
+                                           (func_80076908) */
+    s16                 unk_5A20[12][32];   /* per model id, its parts' unk_3 (bit 0: hidden) */
+    u8                  *unk_5D20[3];   /* per party model (id 0..2), its animation buffer */
+    u8                  unk_5D2C[0x1038];
     s32                 unk_6D64;       /* flags; bit 0x2: unk_6DEC runs (7762C), waited on by
                                            712B4, 74684 */
     unk8012CD38_t       unk_6D68;       /* a view, reset by func_80067B5C (55710) */
@@ -321,38 +378,8 @@ struct UnkCtx_80071C48 {
     s16                 unk_6EB8;
     s16                 unk_6EBA;
     u8                  unk_6EBC[0x28];
-    s32                 unk_6EE4;       /* flags; 0x2: unk_6FA4 runs, 0x4: unk_6FE0 runs (7762C) */
-    VECTOR              unk_6EE8;       /* unk_6EF8 starts from it (func_80067F00, 55710) */
-    UnkMove_8006C250    unk_6EF8;
-    SVECTOR             unk_6F34;
-    u8                  unk_6F3C[0x20];
-    MATRIX              unk_6F5C;       /* a colour matrix: column 2 is set by func_80088870 */
-    MATRIX              unk_6F7C;       /* what func_800889E8 returns unk_6F5C's column 2 to */
-    CVECTOR             unk_6F9C;       /* colour set by func_80088870 */
-    CVECTOR             unk_6FA0;       /* what func_800889E8 returns unk_6F9C to */
-    UnkMove_8006C250    unk_6FA4;       /* moves unk_6F5C's column 2 */
-    UnkMove_8006C250    unk_6FE0;       /* moves unk_6F9C */
-    s16                 unk_701C;       /* the D_800C935C handler (func_8007AFBC, 6824C) */
-    s16                 unk_701E;
-    s32                 unk_7020;
-    u32                 unk_7024;       /* flags; 0x4 set by func_800718C8 */
-    VECTOR              unk_7028;       /* unk_7048 starts from it (func_80067E44, 55710) */
-    VECTOR              unk_7038;       /* unk_7084 starts from it */
-    UnkMove_8006C250    unk_7048;       /* the sign of unk_2C.unk_0 picks the direction of
-                                           func_80079E64 (62670) */
-    UnkMove_8006C250    unk_7084;
-    SVECTOR             unk_70C0;
-    MATRIX              unk_70C8;       /* the camera's rotation (func_800776F0, 6491C); copied
-                                           whole into a D_8012DBA8 record (func_80077D08) */
-    MATRIX              unk_70E8;       /* unk_70C8 times the turn of unk_7550 (func_800776F0) */
-    s16                 unk_7108;       /* the D_800C9324 handler (func_8007A728, 6824C) */
-    s16                 unk_710A;       /* the D_800C9340 handler (func_8007ACB0) */
-    s16                 unk_710C;
-    s16                 unk_710E;
-    s32                 unk_7110;
-    UnkUnit_80071C48    *unk_7114;      /* the unit move 1 follows (handlers 5, 6) */
-    s16                 unk_7118;
-    s16                 unk_711A;
+    UnkObj_8007AFBC     unk_6EE4;       /* run by func_8007AFBC (6824C); 7762C moves its colour */
+    UnkCam_8007A728     unk_7024;       /* the camera (func_8007A728, func_8007ACB0) */
     UnkEffect_800877E8  *unk_711C;      /* the effect records */
     UnkNum_8007DDBC     unk_7120[11];
     s32                 unk_7514;       /* func_800678BC (55710) */

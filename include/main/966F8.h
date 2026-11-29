@@ -35,8 +35,11 @@ extern s32              D_80104570[40];     // copied from D_80110630 by func_80
 // 966F8.c
 //
 void func_800A73A0( void );
-void func_800A7318( u_long *data, s16 x, s16 y, s16 w, s16 h );
-void func_800A735C( u_long *data, s16 x, s16 y, s16 w, s16 h );
+// RULE-EXCEPTION: R25, func_800A7318 and func_800A735C (u_long *data, s16 x, s16 y, s16 w, s16 h)
+// have no declaration: ut0 passes halfwords and computed ints into their s16 parameters
+// unextended, in 12 functions, which is a call with no prototype in scope. 966F8's own calls
+// follow the definitions. (An empty parameter list cannot stand here: it conflicts with the
+// s16 parameters of the definitions.)
 s32  func_800A7910( void );
 void func_800A792C( void );
 void func_800A7D28( u8 type, u8 id );

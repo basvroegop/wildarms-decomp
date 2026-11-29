@@ -11,14 +11,7 @@
 extern s32 (*D_800C957C[])( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
 extern s32 (*D_800C95D4[])( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
 
-// the 64 rays of func_80086620 (this unit's .bss, still asm)
-typedef struct {
-    s16 unk_0;                  /* inner end; the ray is drawn from unk_0 to unk_2 */
-    s16 unk_2;                  /* outer end, shrinks by 24 a frame */
-    s16 unk_4;                  /* angle, turns by 16 a frame */
-    s16 unk_6;                  /* frames before the ray starts */
-} UnkRay_80086620;
-
+// the 64 rays of func_80086620 (this unit's .bss, still asm; the type is in btl_local.h)
 extern UnkRay_80086620 D_800DCAC8[64];
 extern CVECTOR D_800D287C;              // .sdata (defined in 74684.c)
 extern s32  D_800D2AB0;             // .sbss (tentative definition in 74684.c): 0x20 after

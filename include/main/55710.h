@@ -109,6 +109,7 @@ extern s16      D_800D2FD0[2];      // .sbss common: peak levels (func_800664B4)
 extern POLY_FT4 D_800E6548[256][2]; // .bss common: set up by func_80068E18
 extern POLY_F4  D_80132458[2][8];   // .bss common: the debug meter's bars, per buffer
 extern u8       D_80114D08[2][0x50]; // .bss common: the debug meter's text primitives, per buffer
+extern u8       D_80117718[2][0x140]; // .bss common: func_80066BBC's text primitives, per buffer
 
 //
 // 55710.c
@@ -117,6 +118,7 @@ void func_80066330( void );
 void func_800664B4( s32 value, s32 i, s32 div );
 void func_8006656C( u_long *ot, s32 buf );
 void func_800667CC( void );
+void func_80066BBC( u_long **ot, s32 buf );     // draws into ot[4] (main()'s OTs, 10770.h)
 // handwritten GTE routines (ORIGINAL-ASM): each draws one block of a model's records (the
 // kind in the comment) into the OT; the callers are 6491C's func_80076908..func_80076F40
 void func_80066DC8( UnkTexHdr_8006C95C *hdr, u8 *verts, u_long *ot, s32 depth, s32 flag );
@@ -154,6 +156,7 @@ void func_80068D1C( void );
 void func_80068E18( void );
 s32  func_80068F20( u32 pad );     // the battle's frame; returns pad
 void func_80068E98( void );
+void func_80069128( u_long **ot, s32 buf );     // draws the battle into main()'s OTs
 void func_800692DC( void );
 s32  func_8006933C( s32 mode, s32 i, s32 offset, u_long *buf, s32 size );
 s32  func_80069604( s32 arg0, s32 arg1 );     // func_80071740 (5BA18) returns its result
@@ -161,6 +164,8 @@ s32  func_80069CE0( s32 kind );      // kind 1..7 (a jump table); the callers dr
 void func_8006A590( void );
 void func_8006A63C( UnkCtx_80071C48 *ctx );
 void func_8006A6E0( void );
+void func_8006A718( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf );
+void func_8006B530( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf );
 POLY_FT4 *func_8006AAB4( UnkNum_8007DDBC *num, s32 i, POLY_FT4 *prim );   // returns garbage
 void func_8006BCCC( s32 pad, UnkCtx_80071C48 *ctx );    // moves the camera by the pad
 void *func_8006BE7C( u_long *ot, void *prim );    // returns the next free primitive

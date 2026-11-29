@@ -1216,23 +1216,23 @@ void func_80033E4C( unk801341E8Entry_t *e, s32 i )
 
     pad = func_80026520();
     if ( pad & 0x2000 ) {
-        e->unk_0 = rand() % 83 - 128;
+        e->unk_0[0] = rand() % 83 - 128;
     } else if ( pad & 0x1000 ) {
         switch ( D_80133DD8.unk_8.unk_0[0] ) {
         case 0:
-            e->unk_0 = 0xD9;
+            e->unk_0[0] = 0xD9;
             break;
         case 1:
-            e->unk_0 = 0xD8;
+            e->unk_0[0] = 0xD8;
             break;
         case 2:
-            e->unk_0 = 0xD7;
+            e->unk_0[0] = 0xD7;
             break;
         }
     } else {
-        e->unk_0 = 0x7A;
+        e->unk_0[0] = 0x7A;
     }
-    e->unk_1 = 0;
+    e->unk_0[1] = 0;
     e->unk_2 = ( pad & 0x3000 ) ? i * 12 : i * 16;
     e->unk_4 = 0;
     e->unk_6 = 32;
@@ -2022,4 +2022,20 @@ s32 func_80038778( s32 v )
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800387CC);
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80038D70);
+/*
+================
+func_80038D70
+
+Unless system flag 0x40000000 or 0x100 is set: func_800387CC on the scratchpad stack, then
+func_80066BBC into main()'s OTs ot of buffer buf
+================
+*/
+void func_80038D70( u_long **ot, s32 buf )
+{
+    if ( !( D_800D2C50 & 0x40000100 ) ) {
+        D_800D2F04 = SetSp( 0x1F8003C0 );
+        func_800387CC( ot, buf );
+        SetSp( D_800D2F04 );
+        func_80066BBC( ot, buf );
+    }
+}

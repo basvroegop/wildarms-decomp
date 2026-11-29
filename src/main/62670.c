@@ -38,8 +38,8 @@ s32 func_80073878( UnkCtx_80071C48 *ctx )
         } else {
             func_80069604( 4, 1 );
         }
-        ctx->unk_7108 = 1;
-        ctx->unk_710A = 1;
+        ctx->unk_7024.unk_E4[0] = 1;
+        ctx->unk_7024.unk_E4[1] = 1;
     } else if ( func_8007BD28( ctx ) == 0 ) {
         func_80069604( 40, 1 );
         func_80071A54();
@@ -523,8 +523,8 @@ s32 func_800749F4( UnkCtx_80071C48 *ctx )
             }
         }
         if ( alive == 0 ) {
-            ctx->unk_7108 = 1;
-            ctx->unk_710A = 1;
+            ctx->unk_7024.unk_E4[0] = 1;
+            ctx->unk_7024.unk_E4[1] = 1;
             func_80063B00( 1 );
             D_80114CD0.unk_0 = 0;
             Btl_SetState( ctx, 10 );
@@ -551,8 +551,8 @@ s32 func_80074C7C( UnkCtx_80071C48 *ctx )
         func_800689A4( ctx, 12 );
         ctx->unk_8 = ( ++ctx->unk_8 > 99 ) ? 99 : ctx->unk_8;
         if ( !( D_800D2EDA & 1 && D_800D2EDA & 2 ) ) {
-            ctx->unk_7108 = 1;
-            ctx->unk_710A = 1;
+            ctx->unk_7024.unk_E4[0] = 1;
+            ctx->unk_7024.unk_E4[1] = 1;
         }
     } else if ( func_8007BD28( ctx ) == 0 ) {
         Btl_SetState( ctx, 7 );
@@ -570,8 +570,8 @@ s32 func_80074D44( UnkCtx_80071C48 *ctx )
 {
     if ( ctx->unk_0 == 0 ) {
         ctx->unk_0++;
-        ctx->unk_7108 = 1;
-        ctx->unk_710A = 1;
+        ctx->unk_7024.unk_E4[0] = 1;
+        ctx->unk_7024.unk_E4[1] = 1;
     } else if ( func_8007BD28( ctx ) == 0 ) {
         Btl_SetState( ctx, 10 );
     }
@@ -598,8 +598,8 @@ s32 func_80074DA8( UnkCtx_80071C48 *ctx )
         ctx->unk_0++;
         func_800798F4();
     } else if ( func_8007BD28( ctx ) == 0 ) {
-        func_80079E64( ctx, ( ctx->unk_7048.unk_2C.vx < 0 ) ? 8 : -8 );
-        ctx->unk_7048.unk_0 = -1;
+        func_80079E64( ctx, ( ctx->unk_7024.unk_24[0].unk_2C.vx < 0 ) ? 8 : -8 );
+        ctx->unk_7024.unk_24[0].unk_0 = -1;
         for ( i = 0; i < D_800D2E68; i++ ) {
             id = D_80134BD8.unk_0[i];
             x = ctx->unk_25E8->unk_1C[id].unk_1D0;
@@ -634,8 +634,8 @@ s32 func_80075358( UnkCtx_80071C48 *ctx )
     switch ( ctx->unk_0 ) {
     case 0:
         ctx->unk_0++;
-        ctx->unk_7108 = 1;
-        ctx->unk_710A = 1;
+        ctx->unk_7024.unk_E4[0] = 1;
+        ctx->unk_7024.unk_E4[1] = 1;
         break;
     case 1:
         if ( func_8007BD28( ctx ) == 0 ) {

@@ -138,20 +138,20 @@ Moves the camera eye over 30 frames, and puts the camera target 0x9C above the m
 */
 void func_8017C428( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
 {
-    ctx->unk_7048.unk_2C.vx = 0;
-    ctx->unk_7048.unk_2C.vy = 0x4B000;
-    ctx->unk_7048.unk_2C.vz = -0x32000;
-    ctx->unk_7048.unk_1C.vx = -0x16300;
-    ctx->unk_7048.unk_1C.vy = -0x32000;
-    ctx->unk_7048.unk_1C.vz = -0x38400;
-    ctx->unk_7048.unk_0 = 30;
-    ctx->unk_7048.unk_4 = 30;
-    ctx->unk_7048.unk_8 = 0;
-    ctx->unk_7108 = 4;
-    ctx->unk_7084.unk_2C.vx = obj->unk_0.unk_C.vx << 8;
-    ctx->unk_7084.unk_2C.vy = ( obj->unk_0.unk_C.vy - 0x9C ) << 8;
-    ctx->unk_7084.unk_2C.vz = obj->unk_0.unk_C.vz << 8;
-    ctx->unk_710A = 0;
+    ctx->unk_7024.unk_24[0].unk_2C.vx = 0;
+    ctx->unk_7024.unk_24[0].unk_2C.vy = 0x4B000;
+    ctx->unk_7024.unk_24[0].unk_2C.vz = -0x32000;
+    ctx->unk_7024.unk_24[0].unk_1C.vx = -0x16300;
+    ctx->unk_7024.unk_24[0].unk_1C.vy = -0x32000;
+    ctx->unk_7024.unk_24[0].unk_1C.vz = -0x38400;
+    ctx->unk_7024.unk_24[0].unk_0 = 30;
+    ctx->unk_7024.unk_24[0].unk_4 = 30;
+    ctx->unk_7024.unk_24[0].unk_8 = 0;
+    ctx->unk_7024.unk_E4[0] = 4;
+    ctx->unk_7024.unk_24[1].unk_2C.vx = obj->unk_0.unk_C.vx << 8;
+    ctx->unk_7024.unk_24[1].unk_2C.vy = ( obj->unk_0.unk_C.vy - 0x9C ) << 8;
+    ctx->unk_7024.unk_24[1].unk_2C.vz = obj->unk_0.unk_C.vz << 8;
+    ctx->unk_7024.unk_E4[1] = 0;
 }
 
 /*
@@ -163,13 +163,13 @@ Sets up the camera moves
 */
 void func_8017C4B0( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
 {
-    ctx->unk_7048.unk_1C.vx = 0x34000;
-    ctx->unk_7048.unk_1C.vy = -0xE400;
-    ctx->unk_7048.unk_1C.vz = 0x46000;
-    ctx->unk_7048.unk_0 = 32;
-    ctx->unk_7048.unk_4 = 32;
-    ctx->unk_7048.unk_8 = 0;
-    ctx->unk_7108 = 4;
+    ctx->unk_7024.unk_24[0].unk_1C.vx = 0x34000;
+    ctx->unk_7024.unk_24[0].unk_1C.vy = -0xE400;
+    ctx->unk_7024.unk_24[0].unk_1C.vz = 0x46000;
+    ctx->unk_7024.unk_24[0].unk_0 = 32;
+    ctx->unk_7024.unk_24[0].unk_4 = 32;
+    ctx->unk_7024.unk_24[0].unk_8 = 0;
+    ctx->unk_7024.unk_E4[0] = 4;
 }
 
 /*
@@ -181,20 +181,20 @@ Sets up the camera moves
 */
 void func_8017C4F0( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
 {
-    ctx->unk_7048.unk_1C.vx = 0x3B400;
-    ctx->unk_7048.unk_1C.vy = -0x3200;
-    ctx->unk_7048.unk_1C.vz = 0x6E000;
-    ctx->unk_7048.unk_0 = 24;
-    ctx->unk_7048.unk_4 = 24;
-    ctx->unk_7048.unk_8 = 0;
-    ctx->unk_7108 = 4;
-    ctx->unk_7084.unk_1C.vx = 0;
-    ctx->unk_7084.unk_1C.vy = -0x2BC00;
-    ctx->unk_7084.unk_1C.vz = -0xFA00;
-    ctx->unk_7084.unk_0 = 24;
-    ctx->unk_7084.unk_4 = 24;
-    ctx->unk_7084.unk_8 = 0;
-    ctx->unk_710A = 4;
+    ctx->unk_7024.unk_24[0].unk_1C.vx = 0x3B400;
+    ctx->unk_7024.unk_24[0].unk_1C.vy = -0x3200;
+    ctx->unk_7024.unk_24[0].unk_1C.vz = 0x6E000;
+    ctx->unk_7024.unk_24[0].unk_0 = 24;
+    ctx->unk_7024.unk_24[0].unk_4 = 24;
+    ctx->unk_7024.unk_24[0].unk_8 = 0;
+    ctx->unk_7024.unk_E4[0] = 4;
+    ctx->unk_7024.unk_24[1].unk_1C.vx = 0;
+    ctx->unk_7024.unk_24[1].unk_1C.vy = -0x2BC00;
+    ctx->unk_7024.unk_24[1].unk_1C.vz = -0xFA00;
+    ctx->unk_7024.unk_24[1].unk_0 = 24;
+    ctx->unk_7024.unk_24[1].unk_4 = 24;
+    ctx->unk_7024.unk_24[1].unk_8 = 0;
+    ctx->unk_7024.unk_E4[1] = 4;
 }
 
 /*
@@ -206,12 +206,12 @@ Places the camera's two ends and starts camera step 8
 */
 void func_8017C558( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
 {
-    ctx->unk_7048.unk_2C.vx = 0;
-    ctx->unk_7048.unk_2C.vy = -0x3E800;
-    ctx->unk_7048.unk_2C.vz = -0x32000;
-    ctx->unk_7084.unk_2C.vx = 0;
-    ctx->unk_7084.unk_2C.vy = 0;
-    ctx->unk_7084.unk_2C.vz = 0xFA00;
+    ctx->unk_7024.unk_24[0].unk_2C.vx = 0;
+    ctx->unk_7024.unk_24[0].unk_2C.vy = -0x3E800;
+    ctx->unk_7024.unk_24[0].unk_2C.vz = -0x32000;
+    ctx->unk_7024.unk_24[1].unk_2C.vx = 0;
+    ctx->unk_7024.unk_24[1].unk_2C.vy = 0;
+    ctx->unk_7024.unk_24[1].unk_2C.vz = 0xFA00;
     func_80079E64( ctx, 8 );
 }
 

@@ -18,36 +18,6 @@
 #include <memory.h>
 #include <strings.h>
 
-// ===== main's objects that main's headers do not declare yet =====
-// Header request: these belong in main's headers (8CCB8, the menu block from func_800A6548,
-// and game_tables.h); move them there and drop them here.
-
-extern char             *D_800195B0[22];    // messages; game_tables.h has entries 20 and 21 as
-                                            // D_80019600 and D_80019604: fold them into this
-extern char             *D_8001945C[21];    // the colour screen's texts ("Item" .. "Icon");
-                                            // [20] is a message argument (func_801BB6D8)
-extern char             *D_80019528[10];    // the button screen's texts ("0 Corner" ..
-                                            // "Window"); [9] is a message argument
-                                            // (func_801BD84C)
-extern char             *D_80019128[];      // messages: a flag byte (1: with sound 3), then the
-                                            // text (func_801B2300)
-extern unkPanel_t       D_800DFE48;         // panels of func_800A6548 (8CCB8)
-extern unkPanel_t       D_800DFE60;
-extern unkPanel_t       D_800DFE80;
-extern unkPanel_t       D_800E0560;
-extern unkPanel_t       D_80104420;
-extern unkPanel_t       D_80104440;
-extern unkPanel_t       D_80114DF0[3];
-extern unkPanel_t       D_8012DB20;
-extern unkPanel_t       D_8012DB78;
-extern unkPanel_t       D_8012DB90;
-extern unkPanel_t       D_8012F2A8;
-extern RECT             D_800CAC6C[3];      // the rects of the panels D_80114DF0 (966F8 .data)
-extern s16              D_800D2CA8;
-extern s16              D_800D2C40;         // the file and card of the menus of 5A48
-extern s16              D_800D2C4A;
-extern s16              D_800D2DF0;
-
 // ===== .rodata still assembly: strings whose first users are asm =====
 
 extern char             D_801B0368[];       // "bu%02X:%s"

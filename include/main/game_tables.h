@@ -203,12 +203,17 @@ extern char             *D_80017EF4[];
 extern char             *D_80017EFC[];
 extern char             *D_80017FAC[];      // { "-------", "Cannot select." } (4F968, 48D0C)
 extern char             *D_80018198[];      // string table (4F968)
+extern char             *D_80019128[];      // messages: a flag byte (1: with sound 3), then the
+                                            // text (UT0.OVR's func_801B2300)
+extern char             *D_8001945C[21];    // the colour screen's texts ("Item" .. "Icon");
+                                            // [20] is a message argument (UT0.OVR)
+extern char             *D_80019528[10];    // the button screen's texts ("0 Corner" ..
+                                            // "Window"); [9] is a message argument (UT0.OVR)
 extern UnkStruct_800186CC D_800186CC[];
 extern u8               D_8001879E[];       // 0xFF-terminated list of excluded entries (4F968)
 extern unkLevel_t       *D_800187A4[];      // per character
-extern char             *D_80019600;        // string pointer (D_80019600 and D_80019604 look
-extern char             *D_80019604;        // like entries 20 and 21 of a 22-pointer table at
-                                            // 0x800195B0)
+extern char             *D_800195B0[22];    // messages: [20] and [21] are 97C70's titles,
+                                            // [0] and [2]..[7] the load screen's (UT0.OVR)
 extern s16              D_80019760[][8];    // stat value per ARM id and level
 extern u16              D_800197E4[][7][3]; // upgrade cost per ARM id, level and stat
 extern u8               D_80019938[][2][4][4];

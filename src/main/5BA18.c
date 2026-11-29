@@ -1936,7 +1936,7 @@ void func_800707F4( UnkCtx_80071C48 *ctx, VECTOR *pos )
     }
     func_80088870( ctx, 0x2000, 0x800, 0x800, -12, 0, 2 );
     func_80088870( ctx, 0x10, 0x10, 0x10, -12, 0, 4 );
-    ctx->unk_6EF8.unk_2C = *pos;
+    ctx->unk_6EE4.unk_14.unk_2C = *pos;
     func_80079FE4( ctx, 0x20 );
     func_800641E0( 0x1A );
 }
@@ -2071,8 +2071,8 @@ func_80071184
 */
 void func_80071184( UnkCtx_80071C48 *ctx )
 {
-    ctx->unk_6F5C = ctx->unk_6F7C;
-    ctx->unk_6F9C = ctx->unk_6FA0;
+    ctx->unk_6EE4.unk_78 = ctx->unk_6EE4.unk_98;
+    ctx->unk_6EE4.unk_B8 = ctx->unk_6EE4.unk_BC;
 }
 
 u8 D_800D2A50;                      /* .sbss: func_800711E0's frame counter (bit 0 blinks) */
@@ -2239,9 +2239,9 @@ func_800718C8
 */
 void func_800718C8( UnkCtx_80071C48 *ctx, s32 arg1, s16 arg2 )
 {
-    ctx->unk_7024 |= 0x4;
-    ctx->unk_7118 = arg2;
-    ctx->unk_711A = arg2;
+    ctx->unk_7024.unk_0 |= 0x4;
+    ctx->unk_7024.unk_F4 = arg2;
+    ctx->unk_7024.unk_F6 = arg2;
 }
 
 /*
@@ -3003,11 +3003,11 @@ s32 func_800730C0( UnkCtx_80071C48 *ctx )
 ================
 func_80073150
 
-Battle state handler 0 (D_800C8FD0[0]): step 0 sets the camera moves unk_7048 and unk_7084 up
-and the two camera handlers to 4; step 1 waits for handler unk_7108 to reach 0; step 2 takes the
-picture (func_8006E06C) and goes on to state 1. An int that returns no value, like 62670's
-handlers; its state change is two plain stores (Btl_SetState's parameter makes GCC keep the
-dispatch's constant 1 in a saved register instead)
+Battle state handler 0 (D_800C8FD0[0]): step 0 sets the camera moves unk_7024.unk_24[0] and
+unk_7024.unk_24[1] up and the two camera handlers to 4; step 1 waits for handler unk_7024.unk_E4[0]
+to reach 0; step 2 takes the picture (func_8006E06C) and goes on to state 1. An int that returns no
+value, like 62670's handlers; its state change is two plain stores (Btl_SetState's parameter makes
+GCC keep the dispatch's constant 1 in a saved register instead)
 ================
 */
 s32 func_80073150( UnkCtx_80071C48 *ctx )
@@ -3016,25 +3016,25 @@ s32 func_80073150( UnkCtx_80071C48 *ctx )
     switch ( ctx->unk_0 ) {
     case 0:
         func_80069604( 2, 0 );
-        ctx->unk_7048.unk_1C.vx = -0x2FB00;
-        ctx->unk_7048.unk_1C.vy = -0x5700;
-        ctx->unk_7048.unk_1C.vz = 0x3000;
-        ctx->unk_7084.unk_1C.vx = 0;
-        ctx->unk_7084.unk_1C.vy = -0x3200;
-        ctx->unk_7084.unk_1C.vz = -0xFC00;
-        ctx->unk_7048.unk_0 = 48;
-        ctx->unk_7048.unk_4 = 48;
-        ctx->unk_7048.unk_8 = 0xE0;
-        ctx->unk_7084.unk_0 = 48;
-        ctx->unk_7084.unk_4 = 48;
-        ctx->unk_7084.unk_8 = 0xE0;
-        ctx->unk_7108 = 4;
-        ctx->unk_710A = 4;
+        ctx->unk_7024.unk_24[0].unk_1C.vx = -0x2FB00;
+        ctx->unk_7024.unk_24[0].unk_1C.vy = -0x5700;
+        ctx->unk_7024.unk_24[0].unk_1C.vz = 0x3000;
+        ctx->unk_7024.unk_24[1].unk_1C.vx = 0;
+        ctx->unk_7024.unk_24[1].unk_1C.vy = -0x3200;
+        ctx->unk_7024.unk_24[1].unk_1C.vz = -0xFC00;
+        ctx->unk_7024.unk_24[0].unk_0 = 48;
+        ctx->unk_7024.unk_24[0].unk_4 = 48;
+        ctx->unk_7024.unk_24[0].unk_8 = 0xE0;
+        ctx->unk_7024.unk_24[1].unk_0 = 48;
+        ctx->unk_7024.unk_24[1].unk_4 = 48;
+        ctx->unk_7024.unk_24[1].unk_8 = 0xE0;
+        ctx->unk_7024.unk_E4[0] = 4;
+        ctx->unk_7024.unk_E4[1] = 4;
         ctx->unk_0++;
         break;
     case 1:
         func_80069604( 2, 1 );
-        if ( ctx->unk_7108 == 0 ) {
+        if ( ctx->unk_7024.unk_E4[0] == 0 ) {
             func_80069604( 20, 1 );
             ctx->unk_0++;
         }

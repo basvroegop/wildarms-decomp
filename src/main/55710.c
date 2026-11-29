@@ -157,7 +157,7 @@ CVECTOR D_800D2748 = { 0xFF, 0xFF, 0xFF, 0x00 };
 CVECTOR D_800D274C = { 0xFF, 0xFF, 0xFF, 0x34 };
 CVECTOR D_800D2750 = { 0xFF, 0xFF, 0xFF, 0x30 };
 SVECTOR D_800D2754 = { 0 };
-// the colour func_80067F00 copies whole into ctx->unk_6FA0
+// the colour func_80067F00 copies whole into ctx->unk_6EE4.unk_BC
 CVECTOR D_800D275C = { 0x40, 0x40, 0x40, 0x00 };
 // the file tables of the six kinds of func_8006760C, at fixed addresses
 u_long **D_800D2760 = (u_long **)0x80183000;
@@ -256,6 +256,79 @@ void func_80066BB4( void )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80066BBC);
+#ifdef NON_MATCHING
+/*
+================
+func_80066BBC
+
+Steps and prints the player record's eight one-character records into ot[4] of main()'s OTs:
+one waiting (unk_2 > 0) counts down while the mode unk_7C.half.unk_2 is 3 and stops otherwise;
+one running rises (unk_4 by unk_6, which counts down to a restart, func_80033E4C) and sways
+(unk_8 by unk_A, which turns at 0 with a new random speed of 8..23)
+
+NON_MATCHING (23 of 131 words, all in the print's y): three open points.
+- y: retail computes ( e->unk_4 >> 5 ) - 120 and D_80134268.unk_A - 32 apart and adds them last;
+  every spelling tried here folds one of the two constants into the sum (8 forms).
+- mode: retail keeps &pl->unk_7C.half.unk_2 (+0x7E), not pl, in a register, as 1EEF4's draft
+  func_80033FA0 does; the pointer local below stands in for that. Both would follow from a
+  record at +0x7E that holds the mode and the eight entries (a layout change of
+  unk801341E8_t, whose unk_7C union would then be two objects; not made).
+- the call: retail passes x and y unextended into func_800647A0's u16 and s16 parameters, a
+  call with no prototype in scope (53710.h; without it every other C function stays exact)
+================
+*/
+void func_80066BBC( u_long **ot, s32 buf )
+{
+    unk801341E8_t       *pl;
+    unk801341E8Entry_t  *e;
+    void                *prim;
+    s16                 x;
+    s16                 y;
+    s16                 *mode;
+    s32                 i;
+
+    prim = D_80117718[buf];
+    pl = D_80133DD8.unk_410;
+    mode = &pl->unk_7C.half.unk_2;
+    e = pl->unk_80;
+    for ( i = 0; i < 8; i++, e++ ) {
+        if ( e->unk_2 > 0 ) {
+            if ( *mode == 3 ) {
+                e->unk_2--;
+            } else {
+                e->unk_2 = -1;
+            }
+        } else if ( e->unk_2 == 0 ) {
+            e->unk_4 += e->unk_6;
+            if ( --e->unk_6 == 0 ) {
+                if ( *mode == 3 ) {
+                    func_80033E4C( e, 7 );
+                } else {
+                    e->unk_2 = -1;
+                }
+            }
+            if ( e->unk_2 == 0 ) {
+                e->unk_8 += e->unk_A;
+                if ( e->unk_A > 0 ) {
+                    if ( --e->unk_A == 0 ) {
+                        e->unk_A = -( ( rand() & 0xF ) + 8 );
+                    }
+                } else {
+                    if ( ++e->unk_A == 0 ) {
+                        e->unk_A = ( rand() & 0xF ) + 8;
+                    }
+                }
+                x = ( e->unk_8 >> 5 ) + 160;
+                y = ( e->unk_4 >> 5 ) - 120;
+                prim = func_800647A0( D_80133DD8.unk_410->unk_28.unk_26 + x + D_80134268.unk_8,
+                                      D_80133DD8.unk_410->unk_28.unk_28 - y + D_80134268.unk_A - 32,
+                                      ot[4] + 1, prim, e->unk_0 );
+            }
+        }
+    }
+}
+#endif
+
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80066DC8);
 
@@ -499,33 +572,34 @@ s32 func_80067D60( UnkCtx_80071C48 *ctx )
 ================
 func_80067E44
 
-Resets ctx's two moves unk_7048 and unk_7084 to start from their places unk_7028 (-800, -2048,
--860) and unk_7038 (0, -50, 0), with their handlers unk_7108, unk_710A at 0 and unk_710C,
-unk_710E at -1; clears the flags unk_7024 and the turn unk_70C0
+Resets ctx's two moves unk_7024.unk_24[0] and unk_7024.unk_24[1] to start from their places
+unk_7024.unk_4[0] (-800, -2048, -860) and unk_7024.unk_4[1] (0, -50, 0), with their handlers
+unk_7024.unk_E4[0], unk_7024.unk_E4[1] at 0 and unk_7024.unk_E8[0], unk_7024.unk_E8[1] at -1; clears
+the flags unk_7024.unk_0 and the turn unk_7024.unk_9C
 ================
 */
 s32 func_80067E44( UnkCtx_80071C48 *ctx )
 {
-    ctx->unk_7028.vx = -800;
-    ctx->unk_7028.vy = -2048;
-    ctx->unk_7024 = 0;
-    ctx->unk_7028.vz = -860;
-    ctx->unk_70C0.vx = 0;
-    ctx->unk_70C0.vy = 0;
-    ctx->unk_70C0.vz = 0;
-    func_8006CE9C( &ctx->unk_7048 );
-    func_8006CF34( &ctx->unk_7048, &ctx->unk_7028 );
-    ctx->unk_7108 = 0;
-    ctx->unk_710C = -1;
-    ctx->unk_7110 = 0;
-    ctx->unk_7038.vx = 0;
-    ctx->unk_7038.vy = -50;
-    ctx->unk_7038.vz = 0;
-    func_8006CE9C( &ctx->unk_7084 );
-    func_8006CF34( &ctx->unk_7084, &ctx->unk_7038 );
-    ctx->unk_710A = 0;
-    ctx->unk_710E = -1;
-    ctx->unk_7114 = 0;
+    ctx->unk_7024.unk_4[0].vx = -800;
+    ctx->unk_7024.unk_4[0].vy = -2048;
+    ctx->unk_7024.unk_0 = 0;
+    ctx->unk_7024.unk_4[0].vz = -860;
+    ctx->unk_7024.unk_9C.vx = 0;
+    ctx->unk_7024.unk_9C.vy = 0;
+    ctx->unk_7024.unk_9C.vz = 0;
+    func_8006CE9C( &ctx->unk_7024.unk_24[0] );
+    func_8006CF34( &ctx->unk_7024.unk_24[0], &ctx->unk_7024.unk_4[0] );
+    ctx->unk_7024.unk_E4[0] = 0;
+    ctx->unk_7024.unk_E8[0] = -1;
+    ctx->unk_7024.unk_EC[0] = 0;
+    ctx->unk_7024.unk_4[1].vx = 0;
+    ctx->unk_7024.unk_4[1].vy = -50;
+    ctx->unk_7024.unk_4[1].vz = 0;
+    func_8006CE9C( &ctx->unk_7024.unk_24[1] );
+    func_8006CF34( &ctx->unk_7024.unk_24[1], &ctx->unk_7024.unk_4[1] );
+    ctx->unk_7024.unk_E4[1] = 0;
+    ctx->unk_7024.unk_E8[1] = -1;
+    ctx->unk_7024.unk_EC[1] = 0;
     return 0;
 }
 
@@ -535,9 +609,9 @@ INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067F00);
 ================
 func_80067F00
 
-Sets up the field's light: the point ctx->unk_6EE8 (and the move unk_6EF8 at it), the colour
-matrix unk_6F7C and the colour unk_6FA0, by the field D_800D2EC4 (2, 5, 8, 9 and 10 have their
-own), then the light's handler state
+Sets up the field's light: the point ctx->unk_6EE4.unk_4 (and the move unk_6EE4.unk_14 at it), the
+colour matrix unk_6EE4.unk_98 and the colour unk_6EE4.unk_BC, by the field D_800D2EC4 (2, 5, 8, 9
+and 10 have their own), then the light's handler state
 
 NON_MATCHING: 4 words at the end: retail sets the return value 0 in $v0 before the three
 handler stores and puts -1 in $v1; here GCC loads -1 into $v0 and sets the return value after.
@@ -546,72 +620,72 @@ Tried: the three stores in every order, 0xFFFF for -1
 */
 s32 func_80067F00( UnkCtx_80071C48 *ctx )
 {
-    ctx->unk_6EE4 = 0;
-    ctx->unk_6EE8.vx = 0;
-    ctx->unk_6EE8.vy = -800;
-    ctx->unk_6EE8.vz = 0;
-    ctx->unk_6F7C = D_800C8BAC;
-    ctx->unk_6FA0 = D_800D275C;
+    ctx->unk_6EE4.unk_0 = 0;
+    ctx->unk_6EE4.unk_4.vx = 0;
+    ctx->unk_6EE4.unk_4.vy = -800;
+    ctx->unk_6EE4.unk_4.vz = 0;
+    ctx->unk_6EE4.unk_98 = D_800C8BAC;
+    ctx->unk_6EE4.unk_BC = D_800D275C;
     switch ( D_800D2EC4 ) {
     case 2:
-        ctx->unk_6F7C.m[0][2] = 0x800;
-        ctx->unk_6F7C.m[1][2] = 0x800;
-        ctx->unk_6F7C.m[2][2] = 0x800;
-        ctx->unk_6FA0.r = 0x30;
-        ctx->unk_6FA0.g = 0x30;
-        ctx->unk_6FA0.b = 0x30;
+        ctx->unk_6EE4.unk_98.m[0][2] = 0x800;
+        ctx->unk_6EE4.unk_98.m[1][2] = 0x800;
+        ctx->unk_6EE4.unk_98.m[2][2] = 0x800;
+        ctx->unk_6EE4.unk_BC.r = 0x30;
+        ctx->unk_6EE4.unk_BC.g = 0x30;
+        ctx->unk_6EE4.unk_BC.b = 0x30;
         break;
     case 5:
-        ctx->unk_6F7C.m[0][2] = 0x555;
-        ctx->unk_6F7C.m[1][2] = 0x555;
-        ctx->unk_6F7C.m[2][2] = 0x555;
-        ctx->unk_6FA0.r = 0x30;
-        ctx->unk_6FA0.g = 0x30;
-        ctx->unk_6FA0.b = 0x30;
+        ctx->unk_6EE4.unk_98.m[0][2] = 0x555;
+        ctx->unk_6EE4.unk_98.m[1][2] = 0x555;
+        ctx->unk_6EE4.unk_98.m[2][2] = 0x555;
+        ctx->unk_6EE4.unk_BC.r = 0x30;
+        ctx->unk_6EE4.unk_BC.g = 0x30;
+        ctx->unk_6EE4.unk_BC.b = 0x30;
         break;
     case 8:
-        ctx->unk_6EE8.vx = 0;
-        ctx->unk_6EE8.vy = 1600;
-        ctx->unk_6EE8.vz = 0;
-        ctx->unk_6F7C.m[0][2] = 0x1000;
-        ctx->unk_6F7C.m[1][2] = 0x555;
-        ctx->unk_6F7C.m[2][2] = 0x555;
-        ctx->unk_6FA0.r = 0x30;
-        ctx->unk_6FA0.g = 0x30;
-        ctx->unk_6FA0.b = 0x30;
+        ctx->unk_6EE4.unk_4.vx = 0;
+        ctx->unk_6EE4.unk_4.vy = 1600;
+        ctx->unk_6EE4.unk_4.vz = 0;
+        ctx->unk_6EE4.unk_98.m[0][2] = 0x1000;
+        ctx->unk_6EE4.unk_98.m[1][2] = 0x555;
+        ctx->unk_6EE4.unk_98.m[2][2] = 0x555;
+        ctx->unk_6EE4.unk_BC.r = 0x30;
+        ctx->unk_6EE4.unk_BC.g = 0x30;
+        ctx->unk_6EE4.unk_BC.b = 0x30;
         break;
     case 9:
-        ctx->unk_6EE8.vx = 0;
-        ctx->unk_6EE8.vy = 1600;
-        ctx->unk_6EE8.vz = 0;
-        ctx->unk_6F7C.m[0][2] = 0x800;
-        ctx->unk_6F7C.m[1][2] = 0x800;
-        ctx->unk_6F7C.m[2][2] = 0x800;
-        ctx->unk_6FA0.r = 0x40;
-        ctx->unk_6FA0.g = 0x40;
-        ctx->unk_6FA0.b = 0x40;
+        ctx->unk_6EE4.unk_4.vx = 0;
+        ctx->unk_6EE4.unk_4.vy = 1600;
+        ctx->unk_6EE4.unk_4.vz = 0;
+        ctx->unk_6EE4.unk_98.m[0][2] = 0x800;
+        ctx->unk_6EE4.unk_98.m[1][2] = 0x800;
+        ctx->unk_6EE4.unk_98.m[2][2] = 0x800;
+        ctx->unk_6EE4.unk_BC.r = 0x40;
+        ctx->unk_6EE4.unk_BC.g = 0x40;
+        ctx->unk_6EE4.unk_BC.b = 0x40;
         break;
     case 10:
-        ctx->unk_6EE8.vx = -464;
-        ctx->unk_6EE8.vy = -656;
-        ctx->unk_6EE8.vz = 432;
-        ctx->unk_6F7C.m[0][2] = 0x1000;
-        ctx->unk_6F7C.m[1][2] = 0x400;
-        ctx->unk_6F7C.m[2][2] = 0x400;
-        ctx->unk_6FA0.r = 0x10;
-        ctx->unk_6FA0.g = 0x10;
-        ctx->unk_6FA0.b = 0x10;
+        ctx->unk_6EE4.unk_4.vx = -464;
+        ctx->unk_6EE4.unk_4.vy = -656;
+        ctx->unk_6EE4.unk_4.vz = 432;
+        ctx->unk_6EE4.unk_98.m[0][2] = 0x1000;
+        ctx->unk_6EE4.unk_98.m[1][2] = 0x400;
+        ctx->unk_6EE4.unk_98.m[2][2] = 0x400;
+        ctx->unk_6EE4.unk_BC.r = 0x10;
+        ctx->unk_6EE4.unk_BC.g = 0x10;
+        ctx->unk_6EE4.unk_BC.b = 0x10;
         break;
     }
-    ctx->unk_6F34.vx = 0;
-    ctx->unk_6F34.vy = 0;
-    ctx->unk_6F34.vz = 0;
-    func_8006CE9C( &ctx->unk_6EF8 );
-    func_8006CF34( &ctx->unk_6EF8, &ctx->unk_6EE8 );
+    ctx->unk_6EE4.unk_50.vx = 0;
+    ctx->unk_6EE4.unk_50.vy = 0;
+    ctx->unk_6EE4.unk_50.vz = 0;
+    func_8006CE9C( &ctx->unk_6EE4.unk_14 );
+    func_8006CF34( &ctx->unk_6EE4.unk_14, &ctx->unk_6EE4.unk_4 );
     func_80071184( ctx );
-    ctx->unk_701C = 0;
-    ctx->unk_701E = -1;
-    ctx->unk_7020 = 0;
+    ctx->unk_6EE4.unk_138 = 0;
+    ctx->unk_6EE4.unk_13A = -1;
+    ctx->unk_6EE4.unk_13C = 0;
     return 0;
 }
 #endif
@@ -674,17 +748,17 @@ INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006839C);
 ================
 func_800686B8
 
-Sets ctx's two camera points unk_7028 and unk_7038 from the battle file
+Sets ctx's two camera points unk_7024.unk_4[0] and unk_7024.unk_4[1] from the battle file
 ================
 */
 void func_800686B8( UnkCtx_80071C48 *ctx )
 {
-    ctx->unk_7028.vx = D_800D2FB0->unk_14;
-    ctx->unk_7028.vy = D_800D2FB0->unk_18;
-    ctx->unk_7028.vz = D_800D2FB0->unk_1C;
-    ctx->unk_7038.vx = D_800D2FB0->unk_20;
-    ctx->unk_7038.vy = D_800D2FB0->unk_24;
-    ctx->unk_7038.vz = D_800D2FB0->unk_28;
+    ctx->unk_7024.unk_4[0].vx = D_800D2FB0->unk_14;
+    ctx->unk_7024.unk_4[0].vy = D_800D2FB0->unk_18;
+    ctx->unk_7024.unk_4[0].vz = D_800D2FB0->unk_1C;
+    ctx->unk_7024.unk_4[1].vx = D_800D2FB0->unk_20;
+    ctx->unk_7024.unk_4[1].vy = D_800D2FB0->unk_24;
+    ctx->unk_7024.unk_4[1].vz = D_800D2FB0->unk_28;
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80068708);
@@ -913,8 +987,6 @@ void func_80068E98( void )
     func_80024C40( 0x40000000 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80068F20);
-#ifdef NON_MATCHING
 /*
 ================
 func_80068F20
@@ -923,10 +995,6 @@ The battle's frame with the buttons pad (kept in D_800D2CD0 and ctx->unk_7528, t
 in unk_752C): waits for the read of func_80068D1C first; in camera mode (D_800D2D78 0x80, left
 with button 0x08000000) the buttons move the camera; in mode 0 runs the state handler, the
 effects and the camera and light handlers, in mode 1 counts D_800D2E50 down. Returns pad
-
-NON_MATCHING only for the source: byte-exact, but it hands the flat ctx blocks at unk_7024 and
-unk_6EE4 to 6824C as UnkCam_8007A728 and UnkObj_8007AFBC through casts (R4); it needs those
-blocks typed as members (header request), and a prototype for 8CCB8's func_800A1F24
 ================
 */
 s32 func_80068F20( u32 pad )
@@ -963,10 +1031,10 @@ s32 func_80068F20( u32 pad )
         func_800885C8( ctx );
         func_80088804( ctx );
         func_80088AD4( ctx );
-        func_8007A728( ctx, (UnkCam_8007A728 *)&ctx->unk_7024 );
-        func_8007ACB0( ctx, (UnkCam_8007A728 *)&ctx->unk_7024 );
+        func_8007A728( ctx, &ctx->unk_7024 );
+        func_8007ACB0( ctx, &ctx->unk_7024 );
         func_8007B000( ctx );
-        func_8007AFBC( ctx, (UnkObj_8007AFBC *)&ctx->unk_6EE4 );
+        func_8007AFBC( ctx, &ctx->unk_6EE4 );
         func_80077A98( ctx );
         break;
     case 1:
@@ -983,10 +1051,7 @@ s32 func_80068F20( u32 pad )
     }
     return pad;
 }
-#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80069128);
-#ifdef NON_MATCHING
 /*
 ================
 func_80069128
@@ -995,12 +1060,6 @@ With system flag 0x40000000 and the battle read done, draws the battle into the 
 buffer buf: the moves of the camera and the light are scaled down by 256 for the frame, the GTE
 set up for the camera (func_8007790C), then the field, the parts, the models, the effects, the
 numbers and the panels, and the moves scaled back up
-
-NON_MATCHING only for the source: byte-exact (tested with the call below through a cast) once
-three open points are settled: ot is main()'s stack object (deferred: its type; the callees read
-its words 0, 2, 3 and 4 as OTs, so u_long *[5] fits), 7762C defines func_80088C70 as (void) but
-retail passes ctx (R25, like func_800995D8), and 6491C's draw functions and 7EDCC's
-func_800903C0 have no prototypes yet
 ================
 */
 void func_80069128( u_long **ot, s32 buf )
@@ -1013,9 +1072,9 @@ void func_80069128( u_long **ot, s32 buf )
     ctx = D_800D2DB8;
     if ( ( D_800D2C50 & 0x40000000 ) && D_800D301C == -1 ) {
         D_800D2E98 = D_800D2E18[buf];
-        func_8006C58C( &ctx->unk_7048, 0x100 );
-        func_8006C58C( &ctx->unk_7084, 0x100 );
-        func_8006C58C( &ctx->unk_6EF8, 0x100 );
+        func_8006C58C( &ctx->unk_7024.unk_24[0], 0x100 );
+        func_8006C58C( &ctx->unk_7024.unk_24[1], 0x100 );
+        func_8006C58C( &ctx->unk_6EE4.unk_14, 0x100 );
         func_8007790C( ctx, &v, &out, &rot );
         func_80077D08( ot, buf, &v, &out );
         func_80078B18( ot, buf, &v, &out );
@@ -1027,13 +1086,12 @@ void func_80069128( u_long **ot, s32 buf )
         func_800903C0( ot, buf );
         func_8006A718( ctx, ot, buf );
         func_8006B530( ctx, ot, buf );
-        func_8006C54C( &ctx->unk_7048, 0x100 );
-        func_8006C54C( &ctx->unk_7084, 0x100 );
-        func_8006C54C( &ctx->unk_6EF8, 0x100 );
+        func_8006C54C( &ctx->unk_7024.unk_24[0], 0x100 );
+        func_8006C54C( &ctx->unk_7024.unk_24[1], 0x100 );
+        func_8006C54C( &ctx->unk_6EE4.unk_14, 0x100 );
         func_80088C70( ctx );
     }
 }
-#endif
 
 /*
 ================
@@ -1254,9 +1312,9 @@ INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006BCCC);
 ================
 func_8006BCCC
 
-Moves the camera by the buttons in pad, unless system flag 0x4 is set: bits 0x1..0x200 move
-the point of ctx->unk_7048, bits 0x10..0x800 the one of ctx->unk_7084, by ctx->unk_7520 / 32
-per frame; both of 0xC00 put unk_7084 back at unk_7038
+Moves the camera by the buttons in pad, unless system flag 0x4 is set: bits 0x1..0x200 move the
+point of ctx->unk_7024.unk_24[0], bits 0x10..0x800 the one of ctx->unk_7024.unk_24[1], by
+ctx->unk_7520 / 32 per frame; both of 0xC00 put unk_7024.unk_24[1] back at unk_7024.unk_4[1]
 
 NON_MATCHING: every instruction is exact, but retail's frame is 0x28 (16 bytes at 0x10 that
 nothing touches), this one 0x18 (deferred: unused stack areas). Tried: the step written out in
@@ -1270,44 +1328,44 @@ void func_8006BCCC( s32 pad, UnkCtx_80071C48 *ctx )
     if ( !( D_800D2C50 & 0x4 ) ) {
         step = ctx->unk_7520 / 32;
         if ( pad & 0x1 ) {
-            ctx->unk_7048.unk_2C.vz += step << 8;
+            ctx->unk_7024.unk_24[0].unk_2C.vz += step << 8;
         }
         if ( pad & 0x2 ) {
-            ctx->unk_7048.unk_2C.vz -= step << 8;
+            ctx->unk_7024.unk_24[0].unk_2C.vz -= step << 8;
         }
         if ( pad & 0x4 ) {
-            ctx->unk_7048.unk_2C.vx -= step << 8;
+            ctx->unk_7024.unk_24[0].unk_2C.vx -= step << 8;
         }
         if ( pad & 0x8 ) {
-            ctx->unk_7048.unk_2C.vx += step << 8;
+            ctx->unk_7024.unk_24[0].unk_2C.vx += step << 8;
         }
         if ( pad & 0x100 ) {
-            ctx->unk_7048.unk_2C.vy -= step << 8;
+            ctx->unk_7024.unk_24[0].unk_2C.vy -= step << 8;
         }
         if ( pad & 0x200 ) {
-            ctx->unk_7048.unk_2C.vy += step << 8;
+            ctx->unk_7024.unk_24[0].unk_2C.vy += step << 8;
         }
         step = ctx->unk_7520 / 32;
         if ( pad & 0x10 ) {
-            ctx->unk_7084.unk_2C.vz += step << 8;
+            ctx->unk_7024.unk_24[1].unk_2C.vz += step << 8;
         }
         if ( pad & 0x20 ) {
-            ctx->unk_7084.unk_2C.vz -= step << 8;
+            ctx->unk_7024.unk_24[1].unk_2C.vz -= step << 8;
         }
         if ( pad & 0x40 ) {
-            ctx->unk_7084.unk_2C.vx -= step << 8;
+            ctx->unk_7024.unk_24[1].unk_2C.vx -= step << 8;
         }
         if ( pad & 0x80 ) {
-            ctx->unk_7084.unk_2C.vx += step << 8;
+            ctx->unk_7024.unk_24[1].unk_2C.vx += step << 8;
         }
         if ( pad & 0x400 ) {
-            ctx->unk_7084.unk_2C.vy -= step << 8;
+            ctx->unk_7024.unk_24[1].unk_2C.vy -= step << 8;
         }
         if ( pad & 0x800 ) {
-            ctx->unk_7084.unk_2C.vy += step << 8;
+            ctx->unk_7024.unk_24[1].unk_2C.vy += step << 8;
         }
         if ( ( pad & 0xC00 ) == 0xC00 ) {
-            func_8006CF34( &ctx->unk_7084, &ctx->unk_7038 );
+            func_8006CF34( &ctx->unk_7024.unk_24[1], &ctx->unk_7024.unk_4[1] );
         }
     }
 }
@@ -1317,9 +1375,9 @@ void func_8006BCCC( s32 pad, UnkCtx_80071C48 *ctx )
 ================
 func_8006BE7C
 
-With system flag 0x40000000, prints the battle's D_800D2EAA, D_800D2EC4 and D_800D2E74 and the
-two camera points (ctx->unk_7048 and unk_7084) into ot from prim; returns the next free
-primitive. The distance and the two angles between the points are computed and dropped
+With system flag 0x40000000, prints the battle's D_800D2EAA, D_800D2EC4 and D_800D2E74 and the two
+camera points (ctx->unk_7024.unk_24[0] and unk_7024.unk_24[1]) into ot from prim; returns the next
+free primitive. The distance and the two angles between the points are computed and dropped
 ================
 */
 void *func_8006BE7C( u_long *ot, void *prim )
@@ -1331,16 +1389,19 @@ void *func_8006BE7C( u_long *ot, void *prim )
     if ( !( D_800D2C50 & 0x40000000 ) ) {
         return prim;
     }
-    move.unk_C = ctx->unk_7084.unk_2C;
-    move.unk_1C = ctx->unk_7048.unk_2C;
+    move.unk_C = ctx->unk_7024.unk_24[1].unk_2C;
+    move.unk_1C = ctx->unk_7024.unk_24[0].unk_2C;
     func_8006CFF4( &move );
     func_8006C6A0( move.unk_C.vz, move.unk_C.vx, move.unk_1C.vz, move.unk_1C.vx );
     func_8006C6A0( move.unk_1C.vz, move.unk_1C.vx, move.unk_C.vz, move.unk_C.vx );
     prim = func_800647A0( 6, 12, ot, prim, "%3d,%2d %2d\n", D_800D2EAA, D_800D2EC4, D_800D2E74 );
-    return func_800647A0( 6, 188, ot, prim, "(%d,%d,%d[%d,%d,%d", ctx->unk_7048.unk_2C.vx / 256,
-                          ctx->unk_7048.unk_2C.vy / 256, ctx->unk_7048.unk_2C.vz / 256,
-                          ctx->unk_7084.unk_2C.vx / 256, ctx->unk_7084.unk_2C.vy / 256,
-                          ctx->unk_7084.unk_2C.vz / 256 );
+    return func_800647A0( 6, 188, ot, prim, "(%d,%d,%d[%d,%d,%d",
+                          ctx->unk_7024.unk_24[0].unk_2C.vx / 256,
+                          ctx->unk_7024.unk_24[0].unk_2C.vy / 256,
+                          ctx->unk_7024.unk_24[0].unk_2C.vz / 256,
+                          ctx->unk_7024.unk_24[1].unk_2C.vx / 256,
+                          ctx->unk_7024.unk_24[1].unk_2C.vy / 256,
+                          ctx->unk_7024.unk_24[1].unk_2C.vz / 256 );
 }
 
 /*

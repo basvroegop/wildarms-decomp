@@ -550,7 +550,7 @@ s32 func_801804EC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         setVector( &D_80180B80, 0, -0x1400, 0x3C00 );
         func_80088870( ctx, 0x4000, 0x4000, 0x4000, 0, 0, 2 );
         func_80088870( ctx, 0x40, 0x40, 0x40, 0, 0, 4 );
-        func_80079FF8( ctx, 0x80, ctx->unk_7084.unk_2C, D_80180B80 );
+        func_80079FF8( ctx, 0x80, ctx->unk_7024.unk_24[1].unk_2C, D_80180B80 );
         break;
     case 2:
         line = D_800D2C44->unk_54;

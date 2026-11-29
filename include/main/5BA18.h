@@ -166,7 +166,8 @@ s32  func_80072E98( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 s16  func_80073064( UnkUnit_80071C48 *unit, s16 bit );
 s32  func_800730C0( UnkCtx_80071C48 *ctx );
 s32  func_80073150( UnkCtx_80071C48 *ctx );     // battle state handler 0 (6491C's D_800C8FD0)
-void func_80071184( UnkCtx_80071C48 *ctx );         // unk_6F5C = unk_6F7C, unk_6F9C = unk_6FA0
+// func_80071184: ctx->unk_6EE4's unk_78 = unk_98, unk_B8 = unk_BC
+void func_80071184( UnkCtx_80071C48 *ctx );
 void func_8007001C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 s32  func_8006FC2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 slot,
                     VECTOR *pos );     // R36: falls off its end (implicit int)

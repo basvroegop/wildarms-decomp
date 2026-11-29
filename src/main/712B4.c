@@ -1192,8 +1192,8 @@ s32 func_80084DD4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             pos.unk_8[3] += add;
         }
         func_8006D290( 1, ctx );
-        ctx->unk_7108 = 1;
-        ctx->unk_710A = 1;
+        ctx->unk_7024.unk_E4[0] = 1;
+        ctx->unk_7024.unk_E4[1] = 1;
         D_80134268.unk_1 = D_800D2878;
         D_800D2878 = -1;
         break;

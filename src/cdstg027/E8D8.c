@@ -67,9 +67,6 @@ void func_8015D8D8( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg027/nonmatchings/E8D8", func_8015DB48);
-
-#ifdef NON_MATCHING
 /*
 ================
 func_8015DB48
@@ -78,10 +75,6 @@ Update handler of func_8015D8D8's records: ends a record with unk_4 < 0. Handler
 delay unk_1E, raises the animation by 8 a frame; once it is 32 or less from the top, keeps its
 place in D_80160FD8 / D_80160FF0 for the place index, sets the index's word of D_8010DFB8.unk_78
 and main's flags 0x1040004. Handler 3 places the animation there
-
-Parked: byte-exact (make diff MATCH) with D_8010DFB8.unk_78 as s32[6] (+0x78..+0x90, out of
-unk_6C) in game_state.h, which this lane does not own: a header request (reports/overlays.md
-section 6). The draft below compiles only with that member
 ================
 */
 void func_8015DB48( unk800D2D38_t *rec )
@@ -117,7 +110,6 @@ void func_8015DB48( unk800D2D38_t *rec )
         break;
     }
 }
-#endif
 
 /*
 ================

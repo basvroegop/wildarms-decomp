@@ -6,6 +6,7 @@
 #include "common.h"
 #include "main/btl_local.h"
 #include "main/game_tables.h"
+#include "main/menu_window.h"
 
 // the 0x14-byte records at 0x8012D3F0, one per effect record of D_800D2CDC (a .bss common,
 // owner open; placeholder names, R7)
@@ -40,6 +41,7 @@ extern UnkItemFn_800CA6C4 D_800CA6C4[16]; // by id (func_8009EBE8)
 extern s16              D_800CA714[8];      // the bits func_8009FDE0 tries (7 used)
 extern s16              D_800CA724[4];      // the bits func_800A0674 tries
 extern s32              D_800CAAD8[8];      // per bit of func_800A2D98's bits
+extern RECT             D_800CAC6C[3];      // the rects of the panels D_80114DF0 (func_800A6548)
 
 // .sdata
 extern s16              D_800D28D8;
@@ -54,6 +56,23 @@ extern RECT             D_800D290C;
 extern RECT             D_800D2914;
 extern RECT             D_800D291C;
 extern RECT             D_800D2924;
+
+// the menu block from func_800A6548: its panels and the file and card of the load and save menus,
+// which UT0.OVR uses as well (.sbss/.bss commons, owners open; func_800A6548 reaches
+// D_800D2C40 and D_800D2C4A through $gp, so the unit that holds it defines them)
+extern s16              D_800D2C40;         // the file of the menus (ut0's 5A48)
+extern s16              D_800D2C4A;         // and the card
+extern unkPanel_t       D_800DFE48;
+extern unkPanel_t       D_800DFE60;
+extern unkPanel_t       D_800DFE80;
+extern unkPanel_t       D_800E0560;
+extern unkPanel_t       D_80104420;
+extern unkPanel_t       D_80104440;
+extern unkPanel_t       D_80114DF0[3];
+extern unkPanel_t       D_8012DB20;
+extern unkPanel_t       D_8012DB78;
+extern unkPanel_t       D_8012DB90;
+extern unkPanel_t       D_8012F2A8;
 
 //
 // 8CCB8.c
@@ -157,6 +176,7 @@ void func_800A1BB0( UnkCtx_80071C48 *ctx, u8 arg1, s32 arg2, VECTOR pos, s32 tim
 void func_800A1C3C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, UnkUnit_80071C48 *unit );
 s32  func_800A1C6C( UnkCtx_80071C48 *ctx, s32 kind, s32 n, UnkEffectEntry_80087A74 *entries );
 void func_800A17F0( UnkEffectEntry_80087A74 *entry, UnkObj_800A17F0 *obj, s16 arg2, u8 arg3 );
+void func_800A1F24( UnkCtx_80071C48 *ctx );      // runs the handlers of the 32 D_8012D7C0 entries
 s32  func_800A2194( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 count, s32 n,
                     s32 arg5, s32 arg6 );
 s32  func_800A2310( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 count, s32 n,

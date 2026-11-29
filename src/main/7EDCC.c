@@ -205,7 +205,7 @@ Runs func_8009007C on every party member and every unit of the groups in unk_54,
 D_800D2C50 bit 30 is set, D_800D301C is -1 and the battle state is 6 or later
 ================
 */
-void func_800903C0( void )
+void func_800903C0( u_long **ot, s32 buf )
 {
     UnkCtx_80071C48 *ctx;
     UnkGroup_80071C48 *group;

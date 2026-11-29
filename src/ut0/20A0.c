@@ -217,11 +217,6 @@ void func_801B2740( u_char *dst, u_char *src )
     }
 }
 
-// NON_MATCHING: exact once this unit sees no prototype of func_800A7318 and func_800A735C (header
-// request: 966F8.h; retail passes their x and y unextended into the s16 parameters, as an
-// undeclared call does). Then each call gets RULE-EXCEPTION: R25.
-INCLUDE_ASM("asm/ut0/nonmatchings/20A0", func_801B2830);
-#ifdef NON_MATCHING
 /*
 ================
 func_801B2830
@@ -262,6 +257,8 @@ void func_801B2830( s32 inMenu )
                     D_801BF3EC = 0;
                     D_801BE4B0 = 0;
                 } else {
+                    // RULE-EXCEPTION: R25, no prototype in scope (966F8.h); the arguments are
+                    // constants, so the bytes are the same either way
                     func_800A735C( D_800D3000, 0x382, 0x108, 8, 32 );
                     func_800A7318( D_800D3000, 0x182, 0x108, 8, 32 );
                     D_800C87BC[1].unk_2 = getClut( 0x3D0, 0x100 );
@@ -283,6 +280,8 @@ void func_801B2830( s32 inMenu )
                     func_801B2300( 5, 0, 0 );
                 } else {
                     D_801BFA02 = 1;
+                    // RULE-EXCEPTION: R25, no prototype in scope (966F8.h); the arguments are
+                    // constants, so the bytes are the same either way
                     func_800A735C( D_800D3000, 0x382, 0x108, 8, 32 );
                     func_800A7318( D_800D3000, 0x182, 0x108, 8, 32 );
                     D_800C87BC[1].unk_2 = getClut( 0x3D0, 0x100 );
@@ -304,7 +303,6 @@ void func_801B2830( s32 inMenu )
         break;
     }
 }
-#endif
 
 INCLUDE_RODATA("asm/ut0/nonmatchings/20A0", D_801B0354);
 

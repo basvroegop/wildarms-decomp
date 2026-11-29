@@ -6,11 +6,6 @@
 
 INCLUDE_ASM("asm/ut0/nonmatchings/5A48", func_801B5A48);
 
-// NON_MATCHING: exact once this unit sees no prototype of func_800A7318 and func_800A735C (header
-// request: 966F8.h; retail passes their x and y unextended into the s16 parameters, as an
-// undeclared call does). Then each call gets RULE-EXCEPTION: R25.
-INCLUDE_ASM("asm/ut0/nonmatchings/5A48", func_801B6BCC);
-#ifdef NON_MATCHING
 /*
 ================
 func_801B6BCC
@@ -55,6 +50,8 @@ void func_801B6BCC( u8 arg0 )
     }
     D_801BE4B8 = 3;
     D_800D3000 = D_80110630;
+    // RULE-EXCEPTION: R25, no prototype in scope (966F8.h); the arguments are
+    // constants, so the bytes are the same either way
     func_800A735C( D_800D3000, 0x382, 0x108, 8, 32 );
     func_800A7318( D_800D3000, 0x182, 0x108, 8, 32 );
     func_800540F4( (u8 *)D_800195B0[0], 0, 500, 26, 0, 0x304 );
@@ -65,7 +62,6 @@ void func_801B6BCC( u8 arg0 )
     func_800540F4( (u8 *)D_800195B0[6], 0x190, 0x10C, 21, 0, 0x303 );
     func_800540F4( (u8 *)D_800195B0[7], 0x190, 0x118, 21, 0, 0x303 );
 }
-#endif
 
 /*
 ================
@@ -97,12 +93,6 @@ INCLUDE_RODATA("asm/ut0/nonmatchings/5A48", D_801B0630);
 
 INCLUDE_ASM("asm/ut0/nonmatchings/5A48", func_801B6F28);
 
-// NON_MATCHING: exact (all 0x174 bytes) once this unit sees no prototype of func_800A7318 and
-// func_800A735C (header request: 966F8.h; retail passes x and y unextended to their s16
-// parameters, as an undeclared call does). Then: RULE-EXCEPTION: R25 at both calls, and
-// RULE-EXCEPTION: R16 at the CLUT, which retail computes without getClut's "& 0x3f".
-INCLUDE_ASM("asm/ut0/nonmatchings/5A48", func_801B8430);
-#ifdef NON_MATCHING
 /*
 ================
 func_801B8430
@@ -120,15 +110,19 @@ void func_801B8430( void )
                        17, 0, D_800D2558 | 0x300 );
         x = 0x140 + D_800D2C40 % 8 * 8;
         y = 0x180 + D_800D2C4A * 64 + D_800D2C40 / 8 * 32;
+        // RULE-EXCEPTION: R25, no prototype in scope (966F8.h): retail passes the computed
+        // x and y unextended into the s16 parameters
         func_800A735C( D_800D3000, x, y, 8, 32 );
-        D_800C87BC[1].unk_2 = ( ( 0x180 + D_800D2C4A * 16 ) >> 4 ) | ( ( 0x1E6 + D_800D2C40 ) << 6 );
+        // RULE-EXCEPTION: R16, the CLUT of column 0x180 + card * 16: retail has no '& 0x3f', so
+        // getClut (and setClut) adds an andi (40 of 97 words differ)
+        D_800C87BC[1].unk_2 = ( ( 0x180 + D_800D2C4A * 16 ) >> 4 )
+                            | ( ( 0x1E6 + D_800D2C40 ) << 6 );
     } else {
         func_800A735C( D_800D3000, 0x382, 0x108, 8, 32 );
         D_800C87BC[1].unk_2 = getClut( 0x3D0, 0x100 );
     }
     func_800A7318( D_800D3000, 0x182, 0x108, 8, 32 );
 }
-#endif
 
 /*
 ================

@@ -64,6 +64,8 @@ extern u8               D_800D2C86;         // .sbss common; bit 0x2: demo build
 extern u8               D_800D2CAB;         // .sbss common; main reaches it through $gp
 extern unk80011018_t    *D_800D2544;        // .sdata: the setting bytes
 extern u8               D_800D2C68;         // .sbss common; set by func_800248B8
+extern s16              D_800D2CA8;         // .sbss common; main reads it absolutely (so another
+                                            // unit defines it), UT0.OVR clears it
 extern s16              D_800D2C48;         // .sbss common; main reaches it through $gp
                                             // (1EEF4, 281D4 absolutely)
 // the frame step: main copies it from the VSync counter D_801322B8.unk_8 each frame. Retail
@@ -88,6 +90,13 @@ extern s16              D_800D2FB6;         // .sbss common: the debug line's fi
 // volatile: shared with the VSync and DrawSync callbacks
 extern volatile unk801322B8_t D_801322B8;
 extern jmp_buf          D_8012CBE8;         // main's setjmp, longjmp'd to by func_80021D14
+
+// main()'s OTs (decision F): a local array u_long *ot[5] of main, which it fills each frame with
+// ClearOTagR and hands to the draw functions as u_long **ot with the buffer buf (func_8002AE34,
+// func_80038D70, func_80069128, func_8002FD50, func_800A7128, func_8002D518): [0] and [2] OTs of
+// 0x800 entries (the second at D_8011BAA0), [1] and [3] of 0x200 (the second at D_80116698), [4]
+// the 10 entries of D_80117A48 for the buffer (55710's func_80066BBC draws into it). guess: 5
+// words; main writes words 0..4, and the word after them is the frame's padding either way
 
 //
 // 10770.c

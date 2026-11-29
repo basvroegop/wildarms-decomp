@@ -67,7 +67,49 @@ void func_8015E508( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg029/nonmatchings/F508", func_8015E778);
+/*
+================
+func_8015E778
+
+Update handler of func_8015E508's records: ends a record with unk_4 < 0. Handler 2: after the
+delay unk_1E, raises the animation by 8 a frame; once it is 32 or less from the top, keeps its
+place in D_80161C08 / D_80161C20 for the place index, sets the index's word of D_8010DFB8.unk_78
+and main's flags 0x1040004. Handler 3 places the animation there
+================
+*/
+void func_8015E778( unk800D2D38_t *rec )
+{
+    s32 idx;
+
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    idx = rec->unk_18;
+    switch ( rec->unk_4 ) {
+    case 2:
+        if ( rec->unk_1E != 0 ) {
+            rec->unk_1E--;
+        } else {
+            rec->unk_16 -= 8;
+        }
+        rec->unk_0->unk_28 = rec->unk_1C - rec->unk_16 - 120;
+        if ( rec->unk_16 <= 32 ) {
+            D_80161C08[idx] = rec->unk_0->unk_26;
+            D_80161C20[idx] = rec->unk_1C - 124;
+            D_8015F634->unk_44->unk_78[idx] = 1;
+            D_8015F634->unk_60 = 0x1040004;
+        }
+        break;
+    case 3:
+        rec->unk_0->unk_26 = D_80161C08[idx];
+        rec->unk_0->unk_28 = D_80161C20[idx];
+        break;
+    }
+}
 
 /*
 ================

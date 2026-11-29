@@ -1200,6 +1200,8 @@ D_800D29B4 = 0x800D29B4; // type:RECT size:0x8
 // the party's actor definitions and kind records, by character id + 1 (func_8003A850)
 D_80019B34 = 0x80019B34; // size:0x48
 D_80019B80 = 0x80019B80; // size:0x80
+// the 22 message pointers (game_tables.h); 97C70 reads [20] and [21], UT0.OVR [0] and [2]..[7]
+D_800195B0 = 0x800195B0; // size:0x58
 
 // ===== Battle overlay (loaded at 0x8017C000, not split yet) =====
 // Functions that 7762C's command handlers pass to its drivers as callbacks (called through the

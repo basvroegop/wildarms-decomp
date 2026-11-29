@@ -17,20 +17,20 @@ Sets up the camera moves
 */
 void func_8017C370( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
 {
-    ctx->unk_7048.unk_2C.vx = ((unit->unk_C + 0x16C) << 8);
-    ctx->unk_7048.unk_2C.vy = (( unit->unk_10 - 0xAA ) << 8);
-    ctx->unk_7048.unk_2C.vz = ((unit->unk_14 + 0x270) << 8);
-    ctx->unk_7108 = 0;
-    ctx->unk_7084.unk_2C.vx = unit->unk_C << 8;
-    ctx->unk_7084.unk_2C.vy = unit->unk_10 << 8;
-    ctx->unk_7084.unk_2C.vz = unit->unk_14 << 8;
-    ctx->unk_7084.unk_1C.vx = unit->unk_C << 8;
-    ctx->unk_7084.unk_1C.vy = (( unit->unk_10 - 0xAA ) << 8);
-    ctx->unk_7084.unk_1C.vz = unit->unk_14 << 8;
-    ctx->unk_7084.unk_0 = 16;
-    ctx->unk_7084.unk_4 = 16;
-    ctx->unk_7084.unk_8 = 0;
-    ctx->unk_710A = 4;
+    ctx->unk_7024.unk_24[0].unk_2C.vx = ((unit->unk_C + 0x16C) << 8);
+    ctx->unk_7024.unk_24[0].unk_2C.vy = (( unit->unk_10 - 0xAA ) << 8);
+    ctx->unk_7024.unk_24[0].unk_2C.vz = ((unit->unk_14 + 0x270) << 8);
+    ctx->unk_7024.unk_E4[0] = 0;
+    ctx->unk_7024.unk_24[1].unk_2C.vx = unit->unk_C << 8;
+    ctx->unk_7024.unk_24[1].unk_2C.vy = unit->unk_10 << 8;
+    ctx->unk_7024.unk_24[1].unk_2C.vz = unit->unk_14 << 8;
+    ctx->unk_7024.unk_24[1].unk_1C.vx = unit->unk_C << 8;
+    ctx->unk_7024.unk_24[1].unk_1C.vy = (( unit->unk_10 - 0xAA ) << 8);
+    ctx->unk_7024.unk_24[1].unk_1C.vz = unit->unk_14 << 8;
+    ctx->unk_7024.unk_24[1].unk_0 = 16;
+    ctx->unk_7024.unk_24[1].unk_4 = 16;
+    ctx->unk_7024.unk_24[1].unk_8 = 0;
+    ctx->unk_7024.unk_E4[1] = 4;
 }
 
 /*
@@ -42,13 +42,13 @@ Sets up the camera moves
 */
 void func_8017C428( UnkCtx_80071C48 *ctx )
 {
-    ctx->unk_7048.unk_1C.vx = -0x7D000;
-    ctx->unk_7048.unk_1C.vy = -0x67200;
-    ctx->unk_7048.unk_1C.vz = 0x96000;
-    ctx->unk_7048.unk_0 = 128;
-    ctx->unk_7048.unk_4 = 128;
-    ctx->unk_7048.unk_8 = 0;
-    ctx->unk_7108 = 4;
+    ctx->unk_7024.unk_24[0].unk_1C.vx = -0x7D000;
+    ctx->unk_7024.unk_24[0].unk_1C.vy = -0x67200;
+    ctx->unk_7024.unk_24[0].unk_1C.vz = 0x96000;
+    ctx->unk_7024.unk_24[0].unk_0 = 128;
+    ctx->unk_7024.unk_24[0].unk_4 = 128;
+    ctx->unk_7024.unk_24[0].unk_8 = 0;
+    ctx->unk_7024.unk_E4[0] = 4;
 }
 
 /*

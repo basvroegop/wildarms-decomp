@@ -41,11 +41,6 @@ void func_801BB41C( u_long *ot, s32 buf )
     func_801B9E5C( ot, buf );
 }
 
-// NON_MATCHING: exact once this unit sees no prototype of func_800A7318 and func_800A735C (header
-// request: 966F8.h; retail passes their x and y unextended into the s16 parameters, as an
-// undeclared call does). Then each call gets RULE-EXCEPTION: R25.
-INCLUDE_ASM("asm/ut0/nonmatchings/9E5C", func_801BB6D8);
-#ifdef NON_MATCHING
 /*
 ================
 func_801BB6D8
@@ -72,6 +67,8 @@ void func_801BB6D8( void )
     func_8005530C( &D_8012DB20, &D_800D28DC, 10 );
     func_8005530C( &D_8012DB78, &D_800D28E4, 10 );
     for ( i = 0; i < 6; i++ ) {
+        // RULE-EXCEPTION: R25, no prototype in scope (966F8.h): retail passes the computed
+        // x and y unextended into the s16 parameters
         func_800A735C( D_801BF9A8->unk_584, 0x380 + i * 4, 0x128, 4, 16 );
         func_800A735C( D_801BF9A8->unk_684, 0x3D0, 0x102 + i, 16, 1 );
         func_800A7318( D_801BF9A8->unk_584, 0x180 + i % 4 * 4, 0x128 + i / 4 * 16, 4, 16 );
@@ -95,7 +92,6 @@ void func_801BB6D8( void )
     D_8012D228.unk_0.x = 0xA0;
     D_8012D228.unk_0.y = 0x78;
 }
-#endif
 
 /*
 ================
@@ -111,11 +107,6 @@ void func_801BBA3C( void )
 
 INCLUDE_ASM("asm/ut0/nonmatchings/9E5C", func_801BBA8C);
 
-// NON_MATCHING: exact once this unit sees no prototype of func_800A7318 and func_800A735C (header
-// request: 966F8.h; retail passes their x and y unextended into the s16 parameters, as an
-// undeclared call does). Then each call gets RULE-EXCEPTION: R25.
-INCLUDE_ASM("asm/ut0/nonmatchings/9E5C", func_801BCEAC);
-#ifdef NON_MATCHING
 /*
 ================
 func_801BCEAC
@@ -149,6 +140,8 @@ void func_801BCEAC( void )
             func_800641E0( 1 );
             switch ( i ) {
             case 0:
+                // RULE-EXCEPTION: R25, no prototype in scope (966F8.h): retail passes the computed
+                // x and y unextended into the s16 parameters
                 func_800A735C( D_801BF9A8->unk_584, 0x180 + D_801BF9DC % 4 * 4,
                                0x128 + D_801BF9DC / 4 * 16, 4, 16 );
                 func_800A735C( D_801BF9A8->unk_684, 0x180, 0x1E6 + D_801BF9DC, 16, 1 );
@@ -196,7 +189,6 @@ void func_801BCEAC( void )
         }
     }
 }
-#endif
 
 /*
 ================
@@ -249,11 +241,6 @@ void func_801BD438( u_long *ot, s32 buf )
     func_801B9E5C( ot, buf );
 }
 
-// NON_MATCHING: exact once this unit sees no prototype of func_800A7318 and func_800A735C (header
-// request: 966F8.h; retail passes their x and y unextended into the s16 parameters, as an
-// undeclared call does). Then each call gets RULE-EXCEPTION: R25.
-INCLUDE_ASM("asm/ut0/nonmatchings/9E5C", func_801BD84C);
-#ifdef NON_MATCHING
 /*
 ================
 func_801BD84C
@@ -285,6 +272,8 @@ void func_801BD84C( void )
     D_800C87BC[1].unk_5 = 8;
     func_8005530C( &D_8012DB90, &D_800D28EC, 0x400A );
     for ( i = 0; i < 4; i++ ) {
+        // RULE-EXCEPTION: R25, no prototype in scope (966F8.h): retail passes the computed
+        // x and y unextended into the s16 parameters
         func_800A735C( D_801BF9A8->unk_584, 0x382 + i % 2 * 4, 0x108 + i / 2 * 16, 4, 16 );
         func_800A7318( D_801BF9A8->unk_584, 0x182 + i % 2 * 4, 0x108 + i / 2 * 16, 4, 16 );
         func_800A7318( D_801BF9A8->unk_584, 0x1A0 + i % 2 * 4, 0x128 + i / 2 * 16, 4, 16 );
@@ -300,7 +289,6 @@ void func_801BD84C( void )
     D_8012D228.unk_0.x = 0xA0;
     D_8012D228.unk_0.y = 0x78;
 }
-#endif
 
 /*
 ================
@@ -315,8 +303,8 @@ void func_801BDB18( void )
     D_8012D228.unk_1A = ( D_8012D228.unk_1A | 0x80 ) & 0x81;
 }
 
-// NON_MATCHING: 32 of 433 words differ, measured without the func_800A7318/func_800A735C prototypes
-// (header request: 966F8.h). Two spots: the hit test computes x + (w + 0xA8) in retail and (x + w)
+// NON_MATCHING: 32 of 433 words differ (without the func_800A7318/func_800A735C prototypes, as
+// 966F8.h now has it). Two spots: the hit test computes x + (w + 0xA8) in retail and (x + w)
 // + 0xA8 here (with its register choice), and case 0 computes D_801BF9F4 AGENTS.md Makefile asm
 // assets build config docker extracted include reports src tools 8 + (i % 2 AGENTS.md Makefile asm
 // assets build config docker extracted include reports src tools 4 + 0x180) in retail. Tried: both

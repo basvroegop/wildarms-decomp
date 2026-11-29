@@ -964,8 +964,8 @@ s32 func_80087520( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         unit->unk_18D++;
         // RULE-EXCEPTION: R25, a seventh argument the callee does not read (6C9EC.h)
         func_8007D660( 2, ctx->unk_2C, ctx->unk_30, 0, 0, 0, 0 );
-        ctx->unk_7108 = 1;
-        ctx->unk_710A = 1;
+        ctx->unk_7024.unk_E4[0] = 1;
+        ctx->unk_7024.unk_E4[1] = 1;
         break;
     case 1:
         if ( D_80104C88.unk_0 == 0 ) {
@@ -1011,8 +1011,8 @@ s32 func_800876C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         func_8006DCA0( ctx, unit->unk_1D0, -1, 8 );
         // RULE-EXCEPTION: R25, a seventh argument the callee does not read (6C9EC.h)
         func_8007D660( 0x29, ctx->unk_2C, ctx->unk_30, 0, 0, 0, 0 );
-        ctx->unk_7108 = 1;
-        ctx->unk_710A = 1;
+        ctx->unk_7024.unk_E4[0] = 1;
+        ctx->unk_7024.unk_E4[1] = 1;
     } else if ( D_80104C88.unk_0 == 0 ) {
         unit->unk_18D = 0;
         unit->unk_18E = 0;

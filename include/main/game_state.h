@@ -312,8 +312,8 @@ typedef struct {
 // one of the eight 0xC-byte records at unk801341E8_t.unk_80 (stepped by 55710's func_80066BBC;
 // placeholder names, R7)
 typedef struct {
-    u8      unk_0;
-    u8      unk_1;
+    char    unk_0[2];       // a one-character text: the character and its NUL (func_80033E4C
+                            // sets it, func_80066BBC prints it)
     s16     unk_2;          // frames to wait, < 0 off
     s16     unk_4;
     s16     unk_6;          // frames left of unk_4's step
@@ -359,8 +359,9 @@ typedef struct {
     s16                 unk_10;
     s16                 unk_12;
     s32                 unk_14;
-    s32                 unk_18;
-    u8                  unk_1C[0x4];
+    s32                 unk_18;     // the attribute word of the tile it stands on
+                                    // (func_80043024)
+    s32                 unk_1C;     // and the one before it (func_80043024)
     s32                 unk_20;     // the tile it stands on (func_800374A0)
     unk80120280_t       *unk_24;    // the layer record of the map (func_80026EF0, func_8002F42C)
     unkActorAnim_t      unk_28;
@@ -495,13 +496,19 @@ typedef struct {
                                     // the two text lines func_8005403C draws at rows 3, 4; [13]
                                     // a D_80133DD8.unk_174 entry (func_800588A4); [19] tested
                                     // by func_80045F84
-    u8              unk_50[0x8];
+    s32             unk_50;         // the map programs read +0x50 and +0x54 as words
+    s32             unk_54;         // (cdstg073, 084, 095, 125); cdstg073 tests unk_54 for 0
     s32             unk_58;         // read by the map programs (BIN\CDSTG.BIN): cdstg040 tests
     s32             unk_5C;         // unk_58..unk_60 for 1, one per character
     s32             unk_60;
     u8              unk_64[0x4];
     s32             unk_68;         // the map programs: an index of 4-byte records (cdstg027)
-    u8              unk_6C[0x60];
+    u8              unk_6C[0xC];
+    s32             unk_78[6];      // the map programs: one word per place (cdstg027's
+                                    // func_8015DB48 sets the place's to 1)
+    u8              unk_90[0xC];
+    s32             unk_9C;         // a place index (cdstg027's func_8015E310 loads it as a word)
+    u8              unk_A0[0x2C];
     s32             unk_CC;         // the number of the script func_800502E0 started
     u8              unk_D0[0x4];
     s32             unk_D4;         // func_80058A98 tests it for 0 (= D_8010E08C)
@@ -872,6 +879,9 @@ extern s32              D_800D2E80;         // 48D0C, 827E4: rows of the list wi
 extern s32              D_800D2E94;         // commons, defined by both)
 extern s32              D_800D2F88;         // 48D0C, 827E4: rows shown
 extern u8               D_800D2FB4;         // 472B0, 48D0C, 4F968
+
+// .sbss commons in main's range that only the overlays use so far
+extern s16              D_800D2DF0;         // UT0.OVR: the load screen's state (func_801B6BCC)
 
 /*
 ================

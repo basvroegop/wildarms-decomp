@@ -996,7 +996,7 @@ leader: mask units in its direction (the tile under it with mask 0, which with f
 the tile, its kind bits and the word in the player record, the word before in unk_1C). The kind
 bits go to D_800D3048 and the word's low half to D_800D304A
 
-NON_MATCHING (needs the player record's unk_1C as an s32, header request): register swaps in
+NON_MATCHING (with the player record's unk_1C as an s32, 234 of 295 words): register swaps in
 both tile lookups (retail: the map entry in $a1 and the word's address in $a0, the wrapped z in
 $v0) and in the step z. Tried: the step z's -4 in several places, an inline helper for the
 lookup (worse)

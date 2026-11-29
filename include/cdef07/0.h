@@ -7,7 +7,6 @@
 
 #include "common.h"
 #include "main/main.h"
-#include "main/74684.h"         // UnkRay_80086620
 
 // .data (still assembly: asm/cdef07/data/3CAC.data.s)
 extern UnkRay_80086620      D_8017FCD4[64]; // the rays of func_8017CD74

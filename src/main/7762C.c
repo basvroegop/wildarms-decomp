@@ -564,8 +564,8 @@ void func_80088804( UnkCtx_80071C48 *ctx )
 ================
 func_80088870
 
-Sets column 2 of the colour matrix unk_6F5C (kind 2) or the colour unk_6F9C (kind 4) to r, g, b
-(added to it when relative): at once, over frames, or at once and then back over -frames
+Sets column 2 of the colour matrix unk_6EE4.unk_78 (kind 2) or the colour unk_6EE4.unk_B8 (kind 4)
+to r, g, b (added to it when relative): at once, over frames, or at once and then back over -frames
 (func_800889E8)
 ================
 */
@@ -575,54 +575,54 @@ void func_80088870( UnkCtx_80071C48 *ctx, s32 r, s32 g, s32 b, s32 frames, s32 r
     switch ( kind ) {
     case 2:
         if ( relative ) {
-            r += ctx->unk_6F5C.m[0][2];
-            g += ctx->unk_6F5C.m[1][2];
-            b += ctx->unk_6F5C.m[2][2];
+            r += ctx->unk_6EE4.unk_78.m[0][2];
+            g += ctx->unk_6EE4.unk_78.m[1][2];
+            b += ctx->unk_6EE4.unk_78.m[2][2];
         }
         if ( frames <= 0 ) {
-            ctx->unk_6F5C.m[0][2] = r;
-            ctx->unk_6F5C.m[1][2] = g;
-            ctx->unk_6F5C.m[2][2] = b;
+            ctx->unk_6EE4.unk_78.m[0][2] = r;
+            ctx->unk_6EE4.unk_78.m[1][2] = g;
+            ctx->unk_6EE4.unk_78.m[2][2] = b;
             if ( frames != 0 ) {
                 func_800889E8( ctx, -frames, 2 );
             } else {
-                ctx->unk_6EE4 &= ~0x2;
+                ctx->unk_6EE4.unk_0 &= ~0x2;
             }
         } else {
-            ctx->unk_6FA4.unk_1C.vx = r;
-            ctx->unk_6FA4.unk_1C.vy = g;
-            ctx->unk_6FA4.unk_1C.vz = b;
-            ctx->unk_6FA4.unk_0 = ctx->unk_6FA4.unk_4 = frames;
-            ctx->unk_6FA4.unk_C.vx = ctx->unk_6F5C.m[0][2];
-            ctx->unk_6FA4.unk_C.vy = ctx->unk_6F5C.m[1][2];
-            ctx->unk_6FA4.unk_C.vz = ctx->unk_6F5C.m[2][2];
-            ctx->unk_6EE4 |= 0x2;
+            ctx->unk_6EE4.unk_C0.unk_1C.vx = r;
+            ctx->unk_6EE4.unk_C0.unk_1C.vy = g;
+            ctx->unk_6EE4.unk_C0.unk_1C.vz = b;
+            ctx->unk_6EE4.unk_C0.unk_0 = ctx->unk_6EE4.unk_C0.unk_4 = frames;
+            ctx->unk_6EE4.unk_C0.unk_C.vx = ctx->unk_6EE4.unk_78.m[0][2];
+            ctx->unk_6EE4.unk_C0.unk_C.vy = ctx->unk_6EE4.unk_78.m[1][2];
+            ctx->unk_6EE4.unk_C0.unk_C.vz = ctx->unk_6EE4.unk_78.m[2][2];
+            ctx->unk_6EE4.unk_0 |= 0x2;
         }
         break;
     case 4:
         if ( relative ) {
-            r += ctx->unk_6F9C.r;
-            g += ctx->unk_6F9C.g;
-            b += ctx->unk_6F9C.b;
+            r += ctx->unk_6EE4.unk_B8.r;
+            g += ctx->unk_6EE4.unk_B8.g;
+            b += ctx->unk_6EE4.unk_B8.b;
         }
         if ( frames <= 0 ) {
-            ctx->unk_6F9C.r = r;
-            ctx->unk_6F9C.g = g;
-            ctx->unk_6F9C.b = b;
+            ctx->unk_6EE4.unk_B8.r = r;
+            ctx->unk_6EE4.unk_B8.g = g;
+            ctx->unk_6EE4.unk_B8.b = b;
             if ( frames != 0 ) {
                 func_800889E8( ctx, -frames, 4 );
             } else {
-                ctx->unk_6EE4 &= ~0x4;
+                ctx->unk_6EE4.unk_0 &= ~0x4;
             }
         } else {
-            ctx->unk_6FE0.unk_1C.vx = r;
-            ctx->unk_6FE0.unk_1C.vy = g;
-            ctx->unk_6FE0.unk_1C.vz = b;
-            ctx->unk_6FE0.unk_0 = ctx->unk_6FE0.unk_4 = frames;
-            ctx->unk_6FE0.unk_C.vx = ctx->unk_6F9C.r;
-            ctx->unk_6FE0.unk_C.vy = ctx->unk_6F9C.g;
-            ctx->unk_6FE0.unk_C.vz = ctx->unk_6F9C.b;
-            ctx->unk_6EE4 |= 0x4;
+            ctx->unk_6EE4.unk_FC.unk_1C.vx = r;
+            ctx->unk_6EE4.unk_FC.unk_1C.vy = g;
+            ctx->unk_6EE4.unk_FC.unk_1C.vz = b;
+            ctx->unk_6EE4.unk_FC.unk_0 = ctx->unk_6EE4.unk_FC.unk_4 = frames;
+            ctx->unk_6EE4.unk_FC.unk_C.vx = ctx->unk_6EE4.unk_B8.r;
+            ctx->unk_6EE4.unk_FC.unk_C.vy = ctx->unk_6EE4.unk_B8.g;
+            ctx->unk_6EE4.unk_FC.unk_C.vz = ctx->unk_6EE4.unk_B8.b;
+            ctx->unk_6EE4.unk_0 |= 0x4;
         }
         break;
     }
@@ -632,23 +632,25 @@ void func_80088870( UnkCtx_80071C48 *ctx, s32 r, s32 g, s32 b, s32 frames, s32 r
 ================
 func_800889E8
 
-Moves what kinds selects (func_80088870) back to unk_6F7C and unk_6FA0 over frames
+Moves what kinds selects (func_80088870) back to unk_6EE4.unk_98 and unk_6EE4.unk_BC over frames
 ================
 */
 void func_800889E8( UnkCtx_80071C48 *ctx, s32 frames, s32 kinds )
 {
     if ( kinds & 0x2 ) {
-        if ( ctx->unk_6F5C.m[0][2] != ctx->unk_6F7C.m[0][2]
-             || ctx->unk_6F5C.m[1][2] != ctx->unk_6F7C.m[1][2]
-             || ctx->unk_6F5C.m[2][2] != ctx->unk_6F7C.m[2][2] ) {
-            func_80088870( ctx, ctx->unk_6F7C.m[0][2], ctx->unk_6F7C.m[1][2],
-                           ctx->unk_6F7C.m[2][2], frames, 0, 2 );
+        if ( ctx->unk_6EE4.unk_78.m[0][2] != ctx->unk_6EE4.unk_98.m[0][2]
+             || ctx->unk_6EE4.unk_78.m[1][2] != ctx->unk_6EE4.unk_98.m[1][2]
+             || ctx->unk_6EE4.unk_78.m[2][2] != ctx->unk_6EE4.unk_98.m[2][2] ) {
+            func_80088870( ctx, ctx->unk_6EE4.unk_98.m[0][2], ctx->unk_6EE4.unk_98.m[1][2],
+                           ctx->unk_6EE4.unk_98.m[2][2], frames, 0, 2 );
         }
     }
     if ( kinds & 0x4 ) {
-        if ( ctx->unk_6F9C.r != ctx->unk_6FA0.r || ctx->unk_6F9C.g != ctx->unk_6FA0.g
-             || ctx->unk_6F9C.b != ctx->unk_6FA0.b ) {
-            func_80088870( ctx, ctx->unk_6FA0.r, ctx->unk_6FA0.g, ctx->unk_6FA0.b, frames, 0, 4 );
+        if ( ctx->unk_6EE4.unk_B8.r != ctx->unk_6EE4.unk_BC.r
+             || ctx->unk_6EE4.unk_B8.g != ctx->unk_6EE4.unk_BC.g
+             || ctx->unk_6EE4.unk_B8.b != ctx->unk_6EE4.unk_BC.b ) {
+            func_80088870( ctx, ctx->unk_6EE4.unk_BC.r, ctx->unk_6EE4.unk_BC.g,
+                           ctx->unk_6EE4.unk_BC.b, frames, 0, 4 );
         }
     }
 }
@@ -664,22 +666,22 @@ void func_80088AD4( UnkCtx_80071C48 *ctx )
 {
     s32 busy;
 
-    if ( ctx->unk_6EE4 & 0x2 ) {
-        busy = func_8006C250( &ctx->unk_6FA4 );
-        ctx->unk_6F5C.m[0][2] = ctx->unk_6FA4.unk_2C.vx;
-        ctx->unk_6F5C.m[1][2] = ctx->unk_6FA4.unk_2C.vy;
-        ctx->unk_6F5C.m[2][2] = ctx->unk_6FA4.unk_2C.vz;
+    if ( ctx->unk_6EE4.unk_0 & 0x2 ) {
+        busy = func_8006C250( &ctx->unk_6EE4.unk_C0 );
+        ctx->unk_6EE4.unk_78.m[0][2] = ctx->unk_6EE4.unk_C0.unk_2C.vx;
+        ctx->unk_6EE4.unk_78.m[1][2] = ctx->unk_6EE4.unk_C0.unk_2C.vy;
+        ctx->unk_6EE4.unk_78.m[2][2] = ctx->unk_6EE4.unk_C0.unk_2C.vz;
         if ( !busy ) {
-            ctx->unk_6EE4 &= ~0x2;
+            ctx->unk_6EE4.unk_0 &= ~0x2;
         }
     }
-    if ( ctx->unk_6EE4 & 0x4 ) {
-        busy = func_8006C250( &ctx->unk_6FE0 );
-        ctx->unk_6F9C.r = ctx->unk_6FE0.unk_2C.vx;
-        ctx->unk_6F9C.g = ctx->unk_6FE0.unk_2C.vy;
-        ctx->unk_6F9C.b = ctx->unk_6FE0.unk_2C.vz;
+    if ( ctx->unk_6EE4.unk_0 & 0x4 ) {
+        busy = func_8006C250( &ctx->unk_6EE4.unk_FC );
+        ctx->unk_6EE4.unk_B8.r = ctx->unk_6EE4.unk_FC.unk_2C.vx;
+        ctx->unk_6EE4.unk_B8.g = ctx->unk_6EE4.unk_FC.unk_2C.vy;
+        ctx->unk_6EE4.unk_B8.b = ctx->unk_6EE4.unk_FC.unk_2C.vz;
         if ( !busy ) {
-            ctx->unk_6EE4 &= ~0x4;
+            ctx->unk_6EE4.unk_0 &= ~0x4;
         }
     }
 }
@@ -730,7 +732,7 @@ CLUT row 0x1E8 + unk_A56_4: modes 0..3 load a CLUT from file 0x2E + mode + 4 * u
 unk_A57 a frame up to 0x20
 ================
 */
-void func_80088C70( void )
+void func_80088C70( UnkCtx_80071C48 *ctx )
 {
     UnkObj_8008E14C     *obj;
     UnkImage_80088C70   img;

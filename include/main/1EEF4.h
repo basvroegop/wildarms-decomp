@@ -121,5 +121,8 @@ void func_800351B0( unkGame_t *game, s32 n );
 void func_800365D8( unkGame_t *game, s32 *dx, s32 *dz );
 s32  func_800374A0( s32 v );
 s32  func_80038778( s32 v );
+// guess: ot and buf unused: the body reads neither, and func_80038D70 passes them
+void func_800387CC( u_long **ot, s32 buf );
+void func_80038D70( u_long **ot, s32 buf );     // main()'s OTs (10770.h)
 
 #endif /* MAIN_1EEF4_H */

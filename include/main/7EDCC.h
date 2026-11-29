@@ -49,6 +49,8 @@ extern unkWindow_t      D_8012F550[11];     // the battle menus' windows
 s32  func_8008FCF8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
 s32  func_8008FDC0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
 void func_8009007C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+// guess: ot and buf unused: the body reads neither, and func_80069128 passes them
+void func_800903C0( u_long **ot, s32 buf );
 void func_80090540( void );
 void func_8009059C( UnkSprite_8012F4A8 *sprite, s32 on );
 void func_80090624( s32 group, s32 on );

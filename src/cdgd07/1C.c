@@ -67,9 +67,9 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 func_80088728( ctx, 0, 0, 0, 0x20, 0 );
                 func_80088870( ctx, 0x7000, 0x7000, 0x7000, 0, 0, 2 );
                 func_80088870( ctx, 0, 0, 0, 0, 0, 4 );
-                ctx->unk_6EF8.unk_2C.vx = obj->unk_0.unk_C.vx << 8;
-                ctx->unk_6EF8.unk_2C.vy = ( obj->unk_0.unk_C.vy + 0x1F4 ) << 8;
-                ctx->unk_6EF8.unk_2C.vz = ( obj->unk_0.unk_C.vz + 0x50 ) << 8;
+                ctx->unk_6EE4.unk_14.unk_2C.vx = obj->unk_0.unk_C.vx << 8;
+                ctx->unk_6EE4.unk_14.unk_2C.vy = ( obj->unk_0.unk_C.vy + 0x1F4 ) << 8;
+                ctx->unk_6EE4.unk_14.unk_2C.vz = ( obj->unk_0.unk_C.vz + 0x50 ) << 8;
                 D_8017D27C = 0;
                 func_8017C620( ctx, obj );
                 group = &ctx->unk_64[ctx->unk_54[0]];
@@ -81,9 +81,9 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             func_80088728( ctx, 0, 0, 0, 0x20, 0 );
             func_80088870( ctx, 0x7000, 0x7000, 0x7000, 0, 0, 2 );
             func_80088870( ctx, 0, 0, 0, 0, 0, 4 );
-            ctx->unk_6EF8.unk_2C.vx = obj->unk_0.unk_C.vx << 8;
-            ctx->unk_6EF8.unk_2C.vy = ( obj->unk_0.unk_C.vy + 0x1F4 ) << 8;
-            ctx->unk_6EF8.unk_2C.vz = ( obj->unk_0.unk_C.vz + 0x50 ) << 8;
+            ctx->unk_6EE4.unk_14.unk_2C.vx = obj->unk_0.unk_C.vx << 8;
+            ctx->unk_6EE4.unk_14.unk_2C.vy = ( obj->unk_0.unk_C.vy + 0x1F4 ) << 8;
+            ctx->unk_6EE4.unk_14.unk_2C.vz = ( obj->unk_0.unk_C.vz + 0x50 ) << 8;
             D_8017D27C = 0;
             func_8017CE9C( ctx, &obj->unk_0.unk_C );
         }
@@ -141,14 +141,14 @@ Sets up the camera moves
 */
 void func_8017C578( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
 {
-    ctx->unk_7048.unk_2C.vx = 0x38C00;
-    ctx->unk_7048.unk_2C.vy = -0xB000;
-    ctx->unk_7048.unk_2C.vz = 0x1F000;
-    ctx->unk_7108 = 0;
-    ctx->unk_7084.unk_2C.vx = 0;
-    ctx->unk_7084.unk_2C.vy = -0x7A00;
-    ctx->unk_7084.unk_2C.vz = 0x3000;
-    ctx->unk_710A = 0;
+    ctx->unk_7024.unk_24[0].unk_2C.vx = 0x38C00;
+    ctx->unk_7024.unk_24[0].unk_2C.vy = -0xB000;
+    ctx->unk_7024.unk_24[0].unk_2C.vz = 0x1F000;
+    ctx->unk_7024.unk_E4[0] = 0;
+    ctx->unk_7024.unk_24[1].unk_2C.vx = 0;
+    ctx->unk_7024.unk_24[1].unk_2C.vy = -0x7A00;
+    ctx->unk_7024.unk_24[1].unk_2C.vz = 0x3000;
+    ctx->unk_7024.unk_E4[1] = 0;
 }
 
 /*
@@ -160,20 +160,20 @@ Moves the camera eye and target over 16 frames
 */
 void func_8017C5BC( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
 {
-    ctx->unk_7048.unk_1C.vx = -0x21400;
-    ctx->unk_7048.unk_1C.vy = -0x8000;
-    ctx->unk_7048.unk_1C.vz = -0x4000;
-    ctx->unk_7048.unk_0 = 16;
-    ctx->unk_7048.unk_4 = 16;
-    ctx->unk_7048.unk_8 = 0;
-    ctx->unk_7108 = 4;
-    ctx->unk_7084.unk_1C.vx = 0;
-    ctx->unk_7084.unk_1C.vy = -0xAA00;
-    ctx->unk_7084.unk_1C.vz = -0xB000;
-    ctx->unk_7084.unk_0 = 16;
-    ctx->unk_7084.unk_4 = 16;
-    ctx->unk_7084.unk_8 = 0;
-    ctx->unk_710A = 4;
+    ctx->unk_7024.unk_24[0].unk_1C.vx = -0x21400;
+    ctx->unk_7024.unk_24[0].unk_1C.vy = -0x8000;
+    ctx->unk_7024.unk_24[0].unk_1C.vz = -0x4000;
+    ctx->unk_7024.unk_24[0].unk_0 = 16;
+    ctx->unk_7024.unk_24[0].unk_4 = 16;
+    ctx->unk_7024.unk_24[0].unk_8 = 0;
+    ctx->unk_7024.unk_E4[0] = 4;
+    ctx->unk_7024.unk_24[1].unk_1C.vx = 0;
+    ctx->unk_7024.unk_24[1].unk_1C.vy = -0xAA00;
+    ctx->unk_7024.unk_24[1].unk_1C.vz = -0xB000;
+    ctx->unk_7024.unk_24[1].unk_0 = 16;
+    ctx->unk_7024.unk_24[1].unk_4 = 16;
+    ctx->unk_7024.unk_24[1].unk_8 = 0;
+    ctx->unk_7024.unk_E4[1] = 4;
 }
 
 /*
@@ -185,20 +185,20 @@ Sets up the camera moves
 */
 void func_8017C620( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
 {
-    ctx->unk_7048.unk_1C.vx = 0;
-    ctx->unk_7048.unk_1C.vy = -0x55800;
-    ctx->unk_7048.unk_1C.vz = -0x32000;
-    ctx->unk_7048.unk_0 = 16;
-    ctx->unk_7048.unk_4 = 16;
-    ctx->unk_7048.unk_8 = 0;
-    ctx->unk_7108 = 4;
-    ctx->unk_7084.unk_1C.vx = 0;
-    ctx->unk_7084.unk_1C.vy = -0xAA00;
-    ctx->unk_7084.unk_1C.vz = 0x4000;
-    ctx->unk_7084.unk_0 = 16;
-    ctx->unk_7084.unk_4 = 16;
-    ctx->unk_7084.unk_8 = 0;
-    ctx->unk_710A = 4;
+    ctx->unk_7024.unk_24[0].unk_1C.vx = 0;
+    ctx->unk_7024.unk_24[0].unk_1C.vy = -0x55800;
+    ctx->unk_7024.unk_24[0].unk_1C.vz = -0x32000;
+    ctx->unk_7024.unk_24[0].unk_0 = 16;
+    ctx->unk_7024.unk_24[0].unk_4 = 16;
+    ctx->unk_7024.unk_24[0].unk_8 = 0;
+    ctx->unk_7024.unk_E4[0] = 4;
+    ctx->unk_7024.unk_24[1].unk_1C.vx = 0;
+    ctx->unk_7024.unk_24[1].unk_1C.vy = -0xAA00;
+    ctx->unk_7024.unk_24[1].unk_1C.vz = 0x4000;
+    ctx->unk_7024.unk_24[1].unk_0 = 16;
+    ctx->unk_7024.unk_24[1].unk_4 = 16;
+    ctx->unk_7024.unk_24[1].unk_8 = 0;
+    ctx->unk_7024.unk_E4[1] = 4;
 }
 
 /*
@@ -210,14 +210,14 @@ Sets up the camera moves
 */
 void func_8017C680( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
 {
-    ctx->unk_7048.unk_2C.vx = 0x38C00;
-    ctx->unk_7048.unk_2C.vy = -0xB000;
-    ctx->unk_7048.unk_2C.vz = 0x1F000;
-    ctx->unk_7108 = 0;
-    ctx->unk_7084.unk_2C.vx = 0;
-    ctx->unk_7084.unk_2C.vy = -0x7A00;
-    ctx->unk_7084.unk_2C.vz = 0x3000;
-    ctx->unk_710A = 0;
+    ctx->unk_7024.unk_24[0].unk_2C.vx = 0x38C00;
+    ctx->unk_7024.unk_24[0].unk_2C.vy = -0xB000;
+    ctx->unk_7024.unk_24[0].unk_2C.vz = 0x1F000;
+    ctx->unk_7024.unk_E4[0] = 0;
+    ctx->unk_7024.unk_24[1].unk_2C.vx = 0;
+    ctx->unk_7024.unk_24[1].unk_2C.vy = -0x7A00;
+    ctx->unk_7024.unk_24[1].unk_2C.vz = 0x3000;
+    ctx->unk_7024.unk_E4[1] = 0;
 }
 
 /*
@@ -229,20 +229,20 @@ Sets up the camera moves
 */
 void func_8017C6C4( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
 {
-    ctx->unk_7048.unk_1C.vx = 0;
-    ctx->unk_7048.unk_1C.vy = -0x26A00;
-    ctx->unk_7048.unk_1C.vz = 0x36000;
-    ctx->unk_7048.unk_0 = 16;
-    ctx->unk_7048.unk_4 = 16;
-    ctx->unk_7048.unk_8 = 0;
-    ctx->unk_7108 = 4;
-    ctx->unk_7084.unk_1C.vx = 0;
-    ctx->unk_7084.unk_1C.vy = -0xAA00;
-    ctx->unk_7084.unk_1C.vz = -0xF000;
-    ctx->unk_7084.unk_0 = 16;
-    ctx->unk_7084.unk_4 = 16;
-    ctx->unk_7084.unk_8 = 0;
-    ctx->unk_710A = 4;
+    ctx->unk_7024.unk_24[0].unk_1C.vx = 0;
+    ctx->unk_7024.unk_24[0].unk_1C.vy = -0x26A00;
+    ctx->unk_7024.unk_24[0].unk_1C.vz = 0x36000;
+    ctx->unk_7024.unk_24[0].unk_0 = 16;
+    ctx->unk_7024.unk_24[0].unk_4 = 16;
+    ctx->unk_7024.unk_24[0].unk_8 = 0;
+    ctx->unk_7024.unk_E4[0] = 4;
+    ctx->unk_7024.unk_24[1].unk_1C.vx = 0;
+    ctx->unk_7024.unk_24[1].unk_1C.vy = -0xAA00;
+    ctx->unk_7024.unk_24[1].unk_1C.vz = -0xF000;
+    ctx->unk_7024.unk_24[1].unk_0 = 16;
+    ctx->unk_7024.unk_24[1].unk_4 = 16;
+    ctx->unk_7024.unk_24[1].unk_8 = 0;
+    ctx->unk_7024.unk_E4[1] = 4;
 }
 
 /*

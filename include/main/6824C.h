@@ -6,43 +6,7 @@
 #include "common.h"
 #include "main/btl_local.h"
 
-// The block at ctx->unk_7024 (0xF8 bytes, flat members of UnkCtx_80071C48 so far): two moves,
-// each run by a handler, 0 of D_800C9324 and 1 of D_800C9340 (func_8007A728, func_8007ACB0)
-typedef struct {
-    u32                 unk_0;      /* flags: 0x1 move 0 runs, 0x2 move 1, 0x4 the shake of
-                                       func_8007B000 */
-    VECTOR              unk_4[2];   /* where move i starts from (func_8006CF68) */
-    UnkMove_8006C250    unk_24[2];
-    SVECTOR             unk_9C;
-    u8                  unk_A4[0x20];
-    u8                  unk_C4[0x20];
-    s16                 unk_E4[2];  /* the handler of move i; 0 stops */
-    s16                 unk_E8[2];  /* unk_E4 when the handler last ran: it starts on a change */
-    UnkUnit_80071C48    *unk_EC[2]; /* the unit move i follows (handlers 5, 6) */
-    s16                 unk_F4;     /* frames of the shake */
-    s16                 unk_F6;     /* its size */
-} UnkCam_8007A728;
-
 typedef s32 (*UnkCamFn_8007A728)( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam, s32 idx );
-
-// The block at ctx->unk_6EE4 (0x140 bytes, flat members of UnkCtx_80071C48 so far): one move,
-// run by handler unk_138 of D_800C935C (func_8007AFBC)
-typedef struct {
-    u32                 unk_0;      /* flags: 0x1 the move runs */
-    VECTOR              unk_4;      /* where the move starts from (func_8006CF68) */
-    UnkMove_8006C250    unk_14;
-    SVECTOR             unk_50;
-    u8                  unk_58[0x20];
-    MATRIX              unk_78;
-    MATRIX              unk_98;
-    CVECTOR             unk_B8;
-    CVECTOR             unk_BC;
-    UnkMove_8006C250    unk_C0;
-    UnkMove_8006C250    unk_FC;
-    s16                 unk_138;    /* the handler; 0 stops */
-    s16                 unk_13A;    /* unk_138 when the handler last ran */
-    s32                 unk_13C;
-} UnkObj_8007AFBC;
 
 typedef s32 (*UnkObjFn_8007AFBC)( UnkCtx_80071C48 *ctx, UnkObj_8007AFBC *obj );
 

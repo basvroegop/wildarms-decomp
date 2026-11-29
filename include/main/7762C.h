@@ -109,7 +109,7 @@ void func_80088870( UnkCtx_80071C48 *ctx, s32 r, s32 g, s32 b, s32 frames, s32 r
 void func_800889E8( UnkCtx_80071C48 *ctx, s32 frames, s32 kinds );
 void func_80088AD4( UnkCtx_80071C48 *ctx );
 void func_80088B88( UnkCtx_80071C48 *ctx, s32 id, s32 mode, s32 n );   // ctx unused
-void func_80088C70( void );
+void func_80088C70( UnkCtx_80071C48 *ctx );   // guess: ctx unused; func_80069128 passes it
 void func_80088EF4( UnkObj_8008E14C *obj );
 void func_800890F8( UnkObj_8008E14C *obj, MATRIX colours, CVECTOR colour );
 void func_800891F4( UnkObj_8008E14C *obj );
