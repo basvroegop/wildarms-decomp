@@ -6,17 +6,129 @@
 
 #include <rand.h>
 
-INCLUDE_ASM("asm/cdgd11/nonmatchings/1C", func_8017C01C);
+/*
+================
+func_8017C01C
+
+The guardian's command handler (a D_800C9C74 handler), as cdgd09's: step 0 loads model 0xB at
+scale 0 and plays its first animation of D_8017DAC8, step 1 grows it to 0x1000 and fades the
+screen in, step 2 starts the effect of the kind (D_8017DB18): the first kind on frame 40 with
+func_8017D7B0, the second on frame 85 on every unit of every group; steps 2-4 play the
+animations of the table one after the other once no effect is left, step 5 fades to white,
+step 6 waits for the fade and returns 1. Each frame plays the sound of the loaded animation's
+D_8017DAE8 row on its cue frames
+================
+*/
+s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    UnkGroup_80071C48 *group;
+    s32               done;
+    s32               anim;
+    s32               k;
+    s32               row;
+    s32               i;
+    s32               j;
+
+    D_8017DB18 = unit->unk_128->unk_1 >= 21;
+    done = 0;
+    switch ( unit->unk_18D ) {
+    case 0:
+        unit->unk_18D++;
+        func_8006D258( 1, 0xB, ctx );
+        obj->unk_0.unk_C.vx = 0;
+        obj->unk_0.unk_C.vy = 0;
+        obj->unk_0.unk_C.vz = -0xFA;
+        obj->unk_0.unk_1C.vx = 0;
+        obj->unk_0.unk_1C.vy = 0;
+        obj->unk_0.unk_1C.vz = 0;
+        func_8006DCA0( ctx, 0xB, D_8017DAC8[D_8017DB18][0], 4 );
+        func_8017C4A4( ctx, obj );
+        break;
+    case 1:
+        func_8006DCEC( ctx, 0xB, 1 );
+        obj->unk_0.unk_1C.vx += 0x80;
+        obj->unk_0.unk_1C.vy += 0x80;
+        obj->unk_0.unk_1C.vz += 0x80;
+        if ( obj->unk_0.unk_1C.vx >= 0x1000 ) {
+            unit->unk_18D++;
+            func_8017C52C( ctx, obj );
+            func_8006DCEC( ctx, 0xB, 0 );
+            func_80088728( ctx, 0, 0, 0, 0x20, 0 );
+        }
+        break;
+    case 2:
+        if ( !D_8017DB18 ) {
+            if ( obj->unk_A38.unk_14 == 40 ) {
+                unit->unk_18D++;
+                func_8017C590( ctx, obj );
+                func_8017D7B0( ctx, unit, NULL );
+            }
+        } else if ( obj->unk_A38.unk_14 == 85 ) {
+            unit->unk_18D++;
+            func_8017C5CC( ctx, obj );
+            for ( i = 0; i < ctx->unk_50; i++ ) {
+                k = ctx->unk_54[i];
+                group = &ctx->unk_64[k];
+                for ( j = 0; j < group->unk_A; j++ ) {
+                    func_8017CBF8( ctx, unit, &ctx->unk_64[k].unk_1C[group->unk_C[j]],
+                                   &obj->unk_0.unk_C );
+                }
+            }
+        }
+    case 3:
+    case 4:
+        if ( ( obj->unk_A38.unk_C & 0x1 ) && D_800D3034 <= 0 ) {
+            D_800D3034 = 0;
+            anim = D_8017DAC8[D_8017DB18][unit->unk_18D - 1];
+            if ( anim >= 0 ) {
+                func_8006DCA0( ctx, 0xB, anim, 4 );
+                unit->unk_18D++;
+            } else {
+                unit->unk_18D = 5;
+            }
+        }
+        break;
+    case 5:
+        if ( D_800D3034 <= 0 ) {
+            D_800D3034 = 0;
+            func_8002DC34( 0, 0, 0, 0xFF, 0xFF, 0xFF, 1, 4 );
+            unit->unk_18D++;
+            func_800637F4();
+        }
+        break;
+    case 6:
+        if ( !func_8002DCCC() ) {
+            func_800889E8( ctx, 0, 6 );
+            func_80079FE4( ctx, 1 );
+            done = 1;
+        }
+        break;
+    }
+    row = obj->unk_A38.unk_18;
+    if ( row < 3 ) {
+        if ( row >= 0 && D_8017DAE8[row][0] >= 0 ) {
+            for ( i = 1; i < 4; i++ ) {
+                if ( D_8017DAE8[row][i] < 0 ) {
+                    break;
+                }
+                if ( obj->unk_A38.unk_14 == D_8017DAE8[row][i] ) {
+                    func_800641E0( D_8017DAE8[row][0] );
+                    break;
+                }
+            }
+        }
+    }
+    return done;
+}
 
 /*
 ================
 func_8017C4A4
 
-Command callback: moves the camera eye over 30 frames, and puts the camera target 0x9C above
-the unit
+Moves the camera eye over 30 frames, and puts the camera target 0x9C above the model
 ================
 */
-void func_8017C4A4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+void func_8017C4A4( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
 {
     ctx->unk_7024.unk_24[0].unk_2C.vx = 0;
     ctx->unk_7024.unk_24[0].unk_2C.vy = 0x4B000;
@@ -28,9 +140,9 @@ void func_8017C4A4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
     ctx->unk_7024.unk_24[0].unk_4 = 30;
     ctx->unk_7024.unk_24[0].unk_8 = 0;
     ctx->unk_7024.unk_E4[0] = 4;
-    ctx->unk_7024.unk_24[1].unk_2C.vx = unit->unk_C << 8;
-    ctx->unk_7024.unk_24[1].unk_2C.vy = ( unit->unk_10 - 0x9C ) << 8;
-    ctx->unk_7024.unk_24[1].unk_2C.vz = unit->unk_14 << 8;
+    ctx->unk_7024.unk_24[1].unk_2C.vx = obj->unk_0.unk_C.vx << 8;
+    ctx->unk_7024.unk_24[1].unk_2C.vy = ( obj->unk_0.unk_C.vy - 0x9C ) << 8;
+    ctx->unk_7024.unk_24[1].unk_2C.vz = obj->unk_0.unk_C.vz << 8;
     ctx->unk_7024.unk_E4[1] = 0;
 }
 
@@ -41,7 +153,7 @@ func_8017C52C
 Moves the camera eye and target over 32 frames
 ================
 */
-void func_8017C52C( UnkCtx_80071C48 *ctx )
+void func_8017C52C( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
 {
     ctx->unk_7024.unk_24[0].unk_1C.vx = 0x34000;
     ctx->unk_7024.unk_24[0].unk_1C.vy = -0xE400;
@@ -66,7 +178,7 @@ func_8017C590
 Sets up the camera moves
 ================
 */
-void func_8017C590( UnkCtx_80071C48 *ctx )
+void func_8017C590( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
 {
     ctx->unk_7024.unk_24[0].unk_1C.vx = -0x1F400;
     ctx->unk_7024.unk_24[0].unk_1C.vy = -0x3200;
@@ -84,7 +196,7 @@ func_8017C5CC
 Sets up the camera moves
 ================
 */
-void func_8017C5CC( UnkCtx_80071C48 *ctx )
+void func_8017C5CC( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
 {
     ctx->unk_7024.unk_24[0].unk_1C.vx = -0x1F400;
     ctx->unk_7024.unk_24[0].unk_1C.vy = -0x25800;

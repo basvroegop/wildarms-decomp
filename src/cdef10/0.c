@@ -550,9 +550,242 @@ INCLUDE_ASM("asm/cdef10/nonmatchings/0", func_8017DD8C);
 
 INCLUDE_ASM("asm/cdef10/nonmatchings/0", func_8017E154);
 
-INCLUDE_ASM("asm/cdef10/nonmatchings/0", func_8017E69C);
+/*
+================
+func_8017E69C
 
-INCLUDE_ASM("asm/cdef10/nonmatchings/0", func_8017EA98);
+Effect handler. Step 1 (after the record's delay): shows each entry's obj (kind unk_1, 1),
+scatters it by a random amount in both directions within the record's D_8012D3F0 ranges (unk_C
+across, unk_10 up, in 10-unit steps), places it and starts it i * 4 + 1 frames later. Step 2:
+counts each entry down, then lets its obj play (unk_66, unk_64 2) and drops the entry once it
+has stopped; the record ends when no entry is left, and takes one from D_800D3034. cdef10's
+func_8017E69C is this function
+================
+*/
+void func_8017E69C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     n;
+    s32                     d;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        if ( rec->unk_6 > 0 ) {
+            rec->unk_6--;
+            break;
+        }
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                func_800A17F0( entry, obj, entry->unk_1, 1 );
+                n = rand() % D_8012D3F0[rec - D_800D2CDC].unk_C * 5;
+                if ( rand() & 1 ) {
+                    d = n << 9;
+                } else {
+                    d = -( n << 9 );
+                }
+                move->unk_2C.vx += d;
+                n = rand() % D_8012D3F0[rec - D_800D2CDC].unk_C * 5;
+                if ( rand() & 1 ) {
+                    d = n << 9;
+                } else {
+                    d = -( n << 9 );
+                }
+                move->unk_2C.vz += d;
+                n = rand() % D_8012D3F0[rec - D_800D2CDC].unk_10 * 5;
+                if ( rand() & 1 ) {
+                    d = n << 9;
+                } else {
+                    d = -( n << 9 );
+                }
+                move->unk_2C.vy += d;
+                func_8006CF9C( &entry->unk_4, &obj->unk_4 );
+                obj->unk_66 = 0;
+                move->unk_4 = i * 4 + 1;
+            }
+        }
+        break;
+    case 2:
+        live = 0;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                if ( entry->unk_4.unk_4 == 0 ) {
+                    if ( obj->unk_0 != 0 ) {
+                        if ( obj->unk_66 == 0 ) {
+                            entry->unk_0 &= ~0x1;
+                            obj->unk_0 = 0;
+                        } else {
+                            live++;
+                        }
+                    }
+                } else {
+                    if ( --entry->unk_4.unk_4 == 0 ) {
+                        obj->unk_66 = 1;
+                        obj->unk_6A = -1;
+                        obj->unk_64 = 2;
+                    }
+                    live++;
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+        break;
+    }
+}
+
+/*
+================
+func_8017EA98
+
+Effect handler. Step 1, after the record's delay: the record moves on; an entry with a model
+turns it on (func_80078A7C, flag 0x1) and places it, one with an object shows it (kind unk_1, 1)
+at the record's D_8012D3F0 size unk_C and moves it from its place to a random point up to 7
+units off on each axis, times the entry's number, in 12..43 frames; the light D_8017F714 starts
+at 0x20 and the camera looks at the first entry's start (at height 0). Step 2: the models go
+when the record's timer runs out; each object moves and shrinks with its frames left and goes
+once its move ends; while something is left the light grows by one up to 0x80 and the camera
+keeps looking, else the record ends, and once D_800D3034 runs out the colours go back
+================
+*/
+void func_8017EA98( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    VECTOR                  center;
+    VECTOR                  pos;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    s32                     i;
+    s32                     r;
+    s32                     m;
+    s32                     n;
+    s32                     more;
+
+    if ( rec->unk_0 == 1 ) {
+        if ( rec->unk_6 != 0 ) {
+            rec->unk_6--;
+            return;
+        }
+        rec->unk_0++;
+        entry = rec->unk_8;
+        // R36: copied and never read, as retail (a dead store to the stack; func_8017D7F0 in
+        // cdef00 has the same)
+        center = rec->unk_8[0].unk_4.unk_2C;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( entry->unk_0 & 0x1 ) {
+                if ( func_800A1778( entry, &model, &obj ) ) {
+                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    model->unk_1 |= 0x1;
+                    func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                } else {
+                    func_800A17F0( entry, obj, entry->unk_1, 1 );
+                    obj->unk_70 = obj->unk_74 = D_8012D3F0[rec - D_800D2CDC].unk_C << 12;
+
+                    r = rand();
+                    m = r & 7;
+                    if ( r & 0x40 ) {
+                        n = m << 8;
+                    } else {
+                        n = -( m << 8 );
+                    }
+                    entry->unk_4.unk_1C.vx = entry->unk_4.unk_2C.vx;
+                    entry->unk_4.unk_C.vx = entry->unk_4.unk_2C.vx + n * ( i + 1 );
+
+                    r = rand();
+                    m = r & 7;
+                    if ( r & 0x40 ) {
+                        n = m << 8;
+                    } else {
+                        n = -( m << 8 );
+                    }
+                    entry->unk_4.unk_1C.vy = entry->unk_4.unk_2C.vy;
+                    entry->unk_4.unk_C.vy = entry->unk_4.unk_2C.vy + n * ( i + 1 );
+
+                    r = rand();
+                    m = r & 7;
+                    if ( r & 0x40 ) {
+                        n = m << 8;
+                    } else {
+                        n = -( m << 8 );
+                    }
+                    entry->unk_4.unk_1C.vz = entry->unk_4.unk_2C.vz;
+                    entry->unk_4.unk_C.vz = entry->unk_4.unk_2C.vz + n * ( i + 1 );
+
+                    entry->unk_4.unk_4 = entry->unk_4.unk_0 = ( rand() & 0x1F ) + 12;
+                    func_8006CF9C( &entry->unk_4, &obj->unk_4 );
+                }
+            }
+        }
+        D_8017F714.r = D_8017F714.g = D_8017F714.b = 0x20;
+        func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+        func_80088870( ctx, D_8017F714.r, D_8017F714.g, D_8017F714.b, 0, 0, 4 );
+        func_80079FDC( ctx );
+        pos = rec->unk_8[0].unk_4.unk_1C;
+        pos.vy = 0;
+        func_80079FA8( ctx, pos );
+    } else {
+        // RULE-EXCEPTION: R30, n is the scatter offset in step 1 and the count of what is
+        // left here: retail keeps both in one saved register
+        n = 0;
+        if ( rec->unk_6 < 0x7D00 ) {
+            rec->unk_6--;
+        }
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( entry->unk_0 & 0x1 ) {
+                if ( func_800A1778( entry, &model, &obj ) ) {
+                    if ( model->unk_0 ) {
+                        if ( rec->unk_6 <= 0 ) {
+                            entry->unk_0 &= ~0x1;
+                            model->unk_0 = 0;
+                        } else {
+                            n++;
+                        }
+                    }
+                } else if ( obj->unk_0 ) {
+                    obj->unk_70 = obj->unk_74 = D_8012D3F0[rec - D_800D2CDC].unk_C *
+                                                ( entry->unk_4.unk_4 << 12 ) / entry->unk_4.unk_0;
+                    more = func_8006C250( &entry->unk_4 );
+                    func_8006CF9C( &entry->unk_4, &obj->unk_4 );
+                    if ( !more ) {
+                        entry->unk_0 &= ~0x1;
+                        obj->unk_0 = 0;
+                    } else {
+                        n++;
+                    }
+                }
+            }
+        }
+        if ( n ) {
+            if ( D_8017F714.r < 0x80 ) {
+                D_8017F714.r++;
+                D_8017F714.g++;
+                D_8017F714.b++;
+                func_80088870( ctx, D_8017F714.r, D_8017F714.g, D_8017F714.b, 0, 0, 4 );
+            }
+            pos = rec->unk_8[0].unk_4.unk_1C;
+            pos.vy = 0;
+            func_80079FA8( ctx, pos );
+        } else {
+            rec->unk_0 = 0;
+            if ( --D_800D3034 <= 0 ) {
+                D_800D3034 = 0;
+                func_800889E8( ctx, 0x20, 6 );
+                func_80079FE4( ctx, 0x20 );
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdef10/nonmatchings/0", func_8017F028);
 

@@ -181,6 +181,90 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
   cdgd03/07.
 - **Progress:** 2 of 292 functions in C (the empty functions).
 
+### Part 6 (2026-11-29): what closed, and why
+
+cdef/cdgd under the rules: 479 -> 501 of 655 (cdef 260 -> 275, cdgd 219 -> 226).
+
+- **The guardian loop wall** (cdgd09 func_8017C01C): retail's second copy of group is cse2's copy
+  of the group address recomputed from the index inside the inner loop, spelled
+  `&ctx->unk_64[k].unk_1C[group->unk_C[j]]` with `k = ctx->unk_54[i]` (as main's func_8008225C).
+  The same spelling closed cdgd03, 04, 11, 14, 17 and 19. Where k is also the animation row of
+  the sound cue (cdgd09, 17, 19, 14, 04, 03) one local is needed (RULE-EXCEPTION: R30); cdgd11
+  needs two. The camera setups of those overlays take (ctx, obj).
+- **One local for two meanings** (the permuter's lead): cdef06 func_8017CF60 keeps the scatter
+  offset of step 1 and the live count of step 2 in one saved register (R30), and so do its
+  twins cdef07 func_8017E4F0 and cdef10 func_8017EA98.
+- **Declaration order:** a `move = &entry->unk_4` pointer declared before the flags pointer
+  fixes the prologue schedule of the entry steps (cdef03 func_8017F8D4; cdef01 func_8017E80C
+  down to 34 words).
+- **Jump tables decide case labels:** cdgd19 func_8017C01C's case 4 enters after the step-3
+  block, which only the gate shows (fdiff compares the function, not its table).
+- **The spawner** (cdef00 func_8017C070 and its twin cdef01 func_8017C08C; cdef02
+  func_8017C0AC and cdef03 func_8017C0D4 add the objects' scale): the record loop and the
+  model loop share one counter (BUG, R36).
+- **Others:** cdef00 func_8017D7F0 (MIN/MAX in the form a < b ? a : b; `( flags & 0x20 ) != 0`)
+  and its twins cdef01 func_8017D6DC, cdef02 func_8017D7F0; cdef06 func_8017DA38 (twin cdef10
+  func_8017E69C), func_8017CB60 (implicit int: retail keeps $v0 live at the exit, so a
+  delay slot stays empty); cdef05 func_8017DB18.
+
+### Part 6 (2026-11-29): unused stack areas (group B) in cdef/cdgd
+
+Offsets are retail's (`sp+`); "tested" means the parked draft is byte-exact once an unused local
+of the named type is declared first (compiled in the real unit, then removed again).
+
+- **Blocked only by group B (13; 10 retested 2026-11-29, cdgd01 func_8017D4A4 and cdef00 func_8017CC70 from the earlier lanes' notes, cdef01 func_8017DBC8 by its twin):**
+  - 0x40 = one `UnkEffectEntry_80087A74`, at sp+0x10 (frame 0x68, no other locals): cdgd00
+    func_8017CFB4, cdgd05 func_8017C620, cdgd07 func_8017C82C, cdgd09 func_8017C6F8, cdgd10
+    func_8017D64C, cdgd15 func_8017CF58, cdgd17 func_8017C6FC, cdgd19 func_8017C770; at sp+0x20,
+    above the outgoing arguments (frame 0x68): cdef08 func_8017E008. Siblings with a real
+    `UnkEffectEntry_80087A74 entry` at sp+0x10 in a 0x68 frame: cdef08 func_8017C1F0, cdef09
+    func_8017C07C (spawners).
+  - 16 bytes = one `VECTOR`, directly below model (sp+0x28, model sp+0x38): cdef00 func_8017DCDC
+    and its byte twin cdef01 func_8017DBC8. Sibling: cdef00 func_8017D7F0 keeps a VECTOR it
+    writes and never reads directly below its model (sp+0x18, model sp+0x28).
+  - 0x50 below model and obj (sp+0x10, model sp+0x60): cdgd01 func_8017D4A4 (tested by an
+    earlier lane). No matched overlay function has model at sp+0x60.
+  - 0x20 above entry's VECTOR (sp+0x30): cdef00 func_8017CC70 (the draft's note: code exact).
+- **Group B and something else:** cdgd19 func_8017CEE8 (shared shrink tail), cdgd06
+  func_8017D0B4 and its twins cdgd12 func_8017CA9C, cdgd16 func_8017CB94 (loop pointer), cdgd20
+  func_8017C960 (R25: &pos to func_80079FA8), cdef06 func_8017D4F0 and twins cdef07 func_8017EFC8,
+  cdef10 func_8017E154 (unused VECTOR at sp+0x20 below pos; registers and frame still open;
+  cdef06 func_8017CF60 has its never-read center VECTOR at the same offset).
+- **Not yet drafted, same layouts (candidates):**
+  - VECTOR below model (sp+0x20, model sp+0x30, frame 0x78): cdgd13 func_8017D9A0, cdgd15
+    func_8017D46C, cdgd18 func_8017CCC0, cdgd20 func_8017CFC8, cdef05 func_8017E8B0; matched
+    siblings with a real `VECTOR pos` at sp+0x20 and model at sp+0x30 in a 0x78 frame: cdgd13
+    func_8017D444, cdgd00 func_8017CA00, cdgd01 func_8017CFA4, cdgd02 func_8017CE48 and 8 more.
+    Also VECTOR below model at sp+0x28 (model sp+0x38): cdef02 func_8017DCDC, cdef03
+    func_8017E4CC (larger siblings of cdef00 func_8017DCDC).
+  - 0x40 at sp+0x10, model sp+0x50: cdgd18 func_8017C760, cdef07 func_8017DD20, cdef10
+    func_8017D984; matched sibling cdef06 func_8017CB60 has a real `UnkEffectEntry_80087A74 burst`
+    at sp+0x10 and model at sp+0x50 (frame 0x98).
+  - 0x40 at sp+0x20 above the outgoing arguments, model sp+0x60: cdef06 func_8017C798 (twins
+    cdef07 func_8017E128, cdef10 func_8017DD8C), cdef09 func_8017EDA8, func_8017E9F0,
+    func_8017F53C, func_8018074C, func_8017D4D8, cdef04 func_8017C7F4, cdef10 func_8017F490;
+    cdef09 func_8017DD28 has 0x40 at sp+0x28 (model sp+0x90).
+  - 0x50 at sp+0x10, model sp+0x60 (the 0x50 family, about 30): cdgd09 func_8017C8FC (twins
+    cdgd17 func_8017C9C0, cdgd19 func_8017CA30), cdgd02 func_8017D69C (twin cdgd20
+    func_8017D49C), cdgd03 func_8017D630, cdgd00 func_8017D1EC, cdgd01 func_8017D788, cdgd05
+    func_8017D32C, func_8017D78C, func_8017C818, cdgd07 func_8017CF34, cdgd08 func_8017C644,
+    func_8017CAD0, func_8017CF28, cdgd12 func_8017C79C, func_8017D3BC, cdgd14 func_8017C79C,
+    func_8017D444, cdgd15 func_8017CB10, cdgd16 func_8017D044, cdgd17 func_8017D368, cdgd18
+    func_8017D52C, cdgd19 func_8017D66C, cdef02 func_801800EC, func_80180484, cdef05
+    func_8017D778, func_80180114, func_801804E4, cdef07 func_8017F978. No sibling with a real
+    0x50-byte local there.
+  - 0x50 above the outgoing arguments, model sp+0x70 (frame 0xB0): cdgd00 func_8017C580, cdgd01
+    func_8017CBF4, cdgd02 func_8017CA50, cdgd03 func_8017CC58, cdgd06 func_8017C7D8, cdgd09
+    func_8017CF0C, cdgd11 func_8017C780, cdgd13 func_8017CF70, cdgd14 func_8017CFF0, cdgd17
+    func_8017CFC4 (twin cdgd19 func_8017D2C8), cdef07 func_8017EA80, cdef07 func_8017F510 (twin
+    cdef10 func_8017F028; frame 0xC0), cdef03 func_80181EE4 (frame 0xC8).
+  - 0x80 at sp+0x10, model sp+0x90 (two entries' worth): cdgd07 func_8017CB88, cdgd12
+    func_8017CF40. 0x44 below model sp+0x60: cdef07 func_8017D59C, cdef10 func_8017D1D8.
+- **No-op stores:** cdef01 func_8017CA5C (drafted, otherwise exact) and cdgd01 func_8017C020
+  (not drafted; retail loads the model's turn vx and vz and stores them back unchanged beside
+  vy += 0x80, in step 1). A scan of every open cdef/cdgd function for a load stored back
+  unchanged finds only these two.
+
 ## 6. BIN\CDSTG.BIN: modules cdstg000-cdstg127 (this lane)
 
 ### Load and run

@@ -31,5 +31,9 @@ void func_8017D3E8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
 s32  func_8017CFD4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 s32  func_8017CD74( UnkPartData_80078DB0 *line, s32 n, UnkObj_8008E14C *obj );
 void func_8017DB0C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
+void func_8017E4F0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
+
+// this unit's .data (still asm)
+extern CVECTOR D_8017FED4;      // the light colour of func_8017E4F0
 
 #endif /* CDEF07_0_H */

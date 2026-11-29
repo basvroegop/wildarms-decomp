@@ -8,6 +8,11 @@
 #include "common.h"
 #include "main/main.h"
 
+// min and max in the form the bytes show (func_8017D7F0: a < b ? a : b; cdef03's D4.h has the
+// other form)
+#define MIN( a, b )             ( ( a ) < ( b ) ? ( a ) : ( b ) )
+#define MAX( a, b )             ( ( a ) > ( b ) ? ( a ) : ( b ) )
+
 // .data (still assembly: asm/cdef02/data/4AFC.data.s)
 extern UnkSpawn_8017C070    D_80180B7C;     // the spawn record
 extern CVECTOR              D_80180B20;     // a colour, (0x40, 0x40, 0x40) (func_8017CC44)
@@ -40,5 +45,7 @@ void func_8017CAAC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 
 void func_8017CB80( UnkCtx_80071C48 *ctx, VECTOR *pos, s32 kind, s32 arg3, s32 arg4, s32 arg5,
                     s32 flags );
 s32  func_8017CFC8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017D7F0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
+void func_8017D674( UnkEffectEntry_80087A74 *entry, VECTOR pos, s32 mode );
 
 #endif /* CDEF02_AC_H */

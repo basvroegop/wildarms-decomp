@@ -8,6 +8,11 @@
 #include "common.h"
 #include "main/main.h"
 
+// min and max in the form the bytes show (func_8017D7F0: a < b ? a : b; cdef03's D4.h has the
+// other form)
+#define MIN( a, b )             ( ( a ) < ( b ) ? ( a ) : ( b ) )
+#define MAX( a, b )             ( ( a ) > ( b ) ? ( a ) : ( b ) )
+
 // .data (still assembly: asm/cdef00/data/44A8.data.s)
 extern MATRIX               D_801804A8;     // the colour matrix (func_8017C598)
 extern SVECTOR              D_801804D0;     // func_8017C610
@@ -23,6 +28,7 @@ extern s32                  D_80180504;
 extern s32                  D_80180508[6];  // the sways of func_8017EB90, by the record word
 extern s32                  D_80180520[6];
 extern CVECTOR              D_801804C8;     // grey 0x40 (func_8017E758)
+extern CVECTOR              D_801804CC;     // the light colour of func_8017DCDC
 extern UnkSpawn_8017C070    D_80180548;     // the spawn record
 
 s32  func_8017C070( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
@@ -40,6 +46,8 @@ s32  func_8017C980( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, VECTOR *pos, s
 void func_8017D2EC( UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz );
 void func_8017D4B0( UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz );
 void func_8017D674( UnkEffectEntry_80087A74 *entry, VECTOR pos, s32 mode );
+void func_8017D7F0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
+void func_8017DCDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
 void func_8017CC10( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 
 #endif /* CDEF00_70_H */

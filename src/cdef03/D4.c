@@ -7,7 +7,107 @@
 #include <abs.h>
 #include <rand.h>
 
-INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_8017C0D4);
+/*
+================
+func_8017C0D4
+
+The spawner: starts D_80182458.unk_5 effect records of kind unk_18, each of unk_4 entries
+(unk_6, unk_7) moving from unit's place to target's (plus their offsets and, with flags
+0x10000000 / 0x20000000, unk_14 / unk_16 times their heights), or with flags 0x01000000 from
+*unk_1C to *unk_20; flags 0x02000000 scatter the end, 0x40000000 stagger the frames left (unk_8
++ unk_9 * i + a random part); each record's timer is unk_B (times the entry count with flag
+0x80000000), its D_8012D3F0 record gets unit, target, flags, unk_C and unk_10, and flags
+0x04000000 / 0x08000000 set its models' turn (D_80182384) and scale (D_80182374), and 0x08000000
+its objects' scale (x and y): cdef00's func_8017C0D4 with the objects. Returns 0 if
+a record could not be started, else 1
+================
+*/
+s32 func_8017C0D4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    UnkEffect_800877E8      *effect;
+    s32                     i;
+    s32                     j;
+    s32                     id;
+
+    for ( i = 0; i < D_80182458.unk_4; i++ ) {
+        entries[i].unk_0 = D_80182458.unk_6;
+        entries[i].unk_1 = D_80182458.unk_7;
+        if ( !( D_80182458.unk_0 & 0x1000000 ) ) {
+            entries[i].unk_4.unk_C = func_80071A8C( unit )->unk_2C;
+            entries[i].unk_4.unk_1C = func_80071A8C( target )->unk_2C;
+            func_8006CEF4( &entries[i].unk_4.unk_C, func_80071A94( unit ) );
+            func_8006CEF4( &entries[i].unk_4.unk_1C, func_80071A94( target ) );
+            if ( D_80182458.unk_0 & 0x10000000 ) {
+                entries[i].unk_4.unk_C.vy += func_80071AF4( unit ) * D_80182458.unk_14;
+            }
+            if ( D_80182458.unk_0 & 0x20000000 ) {
+                entries[i].unk_4.unk_1C.vy += func_80071AF4( target ) * D_80182458.unk_16;
+            }
+        } else {
+            entries[i].unk_4.unk_C = *D_80182458.unk_1C;
+            entries[i].unk_4.unk_1C = *D_80182458.unk_20;
+            entries[i].unk_4.unk_2C = *D_80182458.unk_1C;
+        }
+        if ( D_80182458.unk_0 & 0x2000000 ) {
+            entries[i].unk_4.unk_1C.vx += ( 0x40 - ( rand() & 0x7F ) ) << 8;
+            entries[i].unk_4.unk_1C.vy += ( 0x40 - ( rand() & 0x7F ) ) << 8;
+        }
+        if ( D_80182458.unk_0 & 0x40000000 ) {
+            entries[i].unk_4.unk_4 = D_80182458.unk_8 + D_80182458.unk_9 * i +
+                                 rand() % ( D_80182458.unk_9 >> 2 );
+        } else {
+            entries[i].unk_4.unk_4 = D_80182458.unk_9;
+        }
+        entries[i].unk_4.unk_0 = D_80182458.unk_8;
+        entries[i].unk_4.unk_8 = D_80182458.unk_A;
+    }
+    for ( j = 0; j < D_80182458.unk_5; j++ ) {
+        id = func_800A1C6C( ctx, D_80182458.unk_18, D_80182458.unk_4, entries );
+        if ( id >= 0 ) {
+            effect = &D_800D2CDC[id];
+            if ( D_80182458.unk_0 & 0x80000000 ) {
+                effect->unk_6 = D_80182458.unk_B * i;
+            } else {
+                effect->unk_6 = D_80182458.unk_B;
+            }
+            D_8012D3F0[id].unk_0 = unit;
+            D_8012D3F0[id].unk_4 = target;
+            D_8012D3F0[id].unk_8 = D_80182458.unk_0;
+            D_8012D3F0[id].unk_C = D_80182458.unk_C;
+            D_8012D3F0[id].unk_10 = D_80182458.unk_10;
+            entry = effect->unk_8;
+            if ( D_80182458.unk_0 & 0xC000000 ) {
+                // BUG: j, the record counter, is also the counter of this loop (R36: retail keeps
+                // both in one register, so after a record with models the loop goes on from its
+                // entry count)
+                for ( j = 0; j < effect->unk_4; j++, entry++ ) {
+                    if ( func_800A1778( entry, &model, &obj ) ) {
+                        if ( D_80182458.unk_0 & 0x4000000 ) {
+                            model->unk_4.unk_4.vx = D_80182384.vx;
+                            model->unk_4.unk_4.vy = D_80182384.vy;
+                            model->unk_4.unk_4.vz = D_80182384.vz;
+                        }
+                        if ( D_80182458.unk_0 & 0x8000000 ) {
+                            model->unk_4.unk_1C.vx = D_80182374.vx;
+                            model->unk_4.unk_1C.vy = D_80182374.vy;
+                            model->unk_4.unk_1C.vz = D_80182374.vz;
+                        }
+                    } else if ( D_80182458.unk_0 & 0x8000000 ) {
+                        obj->unk_70 = D_80182374.vx;
+                        obj->unk_74 = D_80182374.vy;
+                    }
+                }
+            }
+        } else {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 /*
 ================
@@ -960,6 +1060,117 @@ s32 func_8017EDD8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 #endif
 
 INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_8017F158);
+#ifdef NON_MATCHING
+/*
+================
+func_8017F158
+
+Entry step: at step 1 (64 frames) starts the entry still at target's place (plus its offset),
+its model in colour slot 2 for the first entry, else 6 (flags 0x4, 0x20), and the last entry
+sets bit 0x80 of the record's flags and moves the record on; steps 2-4 (16 frames each) run
+func_8017E264 on target with kinds 0, 1, 2 (step 2 first clears flag bit 0x1 and model bit
+0x1 and sets the colour scale 0x2000) and func_800A1C3C from the unit, which also ends the
+entry at step 2 or 3 when D_800D28D8 allows no more steps (0 more at kind 0, 1 at 4, else 2);
+step 5 drops the entry. Returns 1 while the entry lives (nothing for other steps)
+NON_MATCHING: register allocation (212 words; built 0x10 bytes short). Retail has one more
+value living across the calls: it spills unit (sp+0x20) as well as i (sp+0x18) and keeps steps
+in $fp; this build keeps unit in $fp. Same calls and CFG otherwise
+================
+*/
+s32 func_8017F158( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
+                   UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model )
+{
+    s32                     n = rec - D_800D2CDC;
+    s32                     *flags = &D_8012D3F0[n].unk_8;
+    UnkUnit_80071C48        *unit = D_8012D3F0[n].unk_0;
+    UnkUnit_80071C48        *target = D_8012D3F0[n].unk_4;
+    UnkMove_8006C250        *move = &entry->unk_4;
+    s32                     steps;
+    s32                     live;
+
+    switch ( D_800D28D8 ) {
+    case 0:
+        steps = 2;
+        break;
+    case 1:
+    case 2:
+    case 3:
+        steps = 0;
+        break;
+    case 4:
+        steps = 1;
+        break;
+    }
+    switch ( rec->unk_0 ) {
+    case 1:
+        move->unk_0 = 64;
+        move->unk_4 = 64;
+        move->unk_C = func_80071A8C( target )->unk_2C;
+        func_8006CEF4( &move->unk_C, func_80071A94( target ) );
+        move->unk_1C = move->unk_C;
+        move->unk_2C = move->unk_C;
+        live = 1;
+        if ( i == 0 ) {
+            model->unk_2 = 2;
+        } else {
+            model->unk_2 = 6;
+        }
+        model->unk_1 |= 0x24;
+        if ( i == rec->unk_4 - 1 ) {
+            *flags |= 0x80;
+            rec->unk_0++;
+        }
+        break;
+    case 2:
+        *flags &= ~0x1;
+        model->unk_1 &= ~0x1;
+        func_8017C6A8( 0x2000, 0x2000, 0, 0, 0, 0 );
+        move->unk_0 = 16;
+        move->unk_4 = 16;
+        func_8017E264( ctx, target, 0, move->unk_4, 0x2000 );
+        if ( steps <= 0 ) {
+            func_800A1C3C( ctx, target, unit );
+            entry->unk_0 &= ~0x1;
+            model->unk_0 = 0;
+        }
+        live = 1;
+        if ( i == rec->unk_4 - 1 ) {
+            rec->unk_0++;
+        }
+        break;
+    case 3:
+        move->unk_0 = 16;
+        move->unk_4 = 16;
+        func_8017E264( ctx, target, 1, move->unk_4, 0x2000 );
+        if ( steps < 2 ) {
+            func_800A1C3C( ctx, target, unit );
+            entry->unk_0 &= ~0x1;
+            model->unk_0 = 0;
+        }
+        live = 1;
+        if ( i == rec->unk_4 - 1 ) {
+            rec->unk_0++;
+        }
+        break;
+    case 4:
+        move->unk_0 = 16;
+        move->unk_4 = 16;
+        func_8017E264( ctx, target, 2, move->unk_4, 0x2000 );
+        func_800A1C3C( ctx, target, unit );
+        live = 1;
+        if ( i == rec->unk_4 - 1 ) {
+            rec->unk_0++;
+        }
+        break;
+    case 5:
+        live = 0;
+        entry->unk_0 &= ~0x1;
+        model->unk_0 = 0;
+        break;
+    }
+    return live;
+}
+#endif
 
 /*
 ================
@@ -1053,7 +1264,82 @@ void func_8017F7D8( UnkEffect_800877E8 *rec, s32 arg1, UnkEffectEntry_80087A74 *
     }
 }
 
-INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_8017F8D4);
+/*
+================
+func_8017F8D4
+
+Entry step: at step 1 (12 frames) turns the model (func_8017C8AC), and the last entry sets bit
+0x80 of the record's flags and moves the record on; at step 2 (16 frames) the last entry shows
+func_800A1BB0's kind 0, 0x49 at its place and moves the record on; at step 3 (12 frames) the
+entry starts from its end toward the place func_8006FC2C gives for unit's command (at height
+0), turns the model, and the last sets bit 0x200 and moves the record on; at step 4 (8 frames)
+the entry starts from its end, and the last moves its start to that place, spawns kinds 0x6C
+and 0x59 there (func_8017CC44) and moves the record on; then (and at step 5) drops the entry.
+Returns 1 while the entry lives
+================
+*/
+s32 func_8017F8D4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
+                   UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model )
+{
+    s32                     n = rec - D_800D2CDC;
+    UnkMove_8006C250        *move = &entry->unk_4;
+    s32                     *flags = &D_8012D3F0[n].unk_8;
+    UnkUnit_80071C48        *unit = D_8012D3F0[n].unk_0;
+    VECTOR                  *pos;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        move->unk_0 = 12;
+        move->unk_4 = 12;
+        func_8017C8AC( entry, model, 0, 0, 0 );
+        live = 1;
+        if ( i == rec->unk_4 - 1 ) {
+            *flags |= 0x80;
+            rec->unk_0++;
+        }
+        break;
+    case 2:
+        move->unk_0 = 16;
+        move->unk_4 = 16;
+        live = 1;
+        if ( i == rec->unk_4 - 1 ) {
+            func_800A1BB0( ctx, 0, 0x49, move->unk_2C, 0x7D00 );
+            rec->unk_0++;
+        }
+        break;
+    case 3:
+        move->unk_0 = 12;
+        move->unk_4 = 12;
+        move->unk_C = move->unk_1C;
+        func_8006FC2C( ctx, unit, unit->unk_128->unk_4, unit->unk_128->unk_6, &move->unk_1C );
+        move->unk_1C.vy = 0;
+        func_8017C8AC( entry, model, 0, 0, 0 );
+        live = 1;
+        if ( i == rec->unk_4 - 1 ) {
+            *flags |= 0x200;
+            rec->unk_0++;
+        }
+        break;
+    case 4:
+        move->unk_0 = 8;
+        move->unk_4 = 8;
+        move->unk_C = move->unk_1C;
+        pos = &move->unk_C;
+        if ( i == rec->unk_4 - 1 ) {
+            func_8006FC2C( ctx, unit, unit->unk_128->unk_4, unit->unk_128->unk_6, pos );
+            func_8017CC44( ctx, pos, 0x6C, 0x10, 0x20, 0x7717, 0 );
+            func_8017CC44( ctx, pos, 0x59, 0x10, 0x20, 0x7717, 0 );
+            rec->unk_0++;
+        }
+    case 5:
+        live = 0;
+        entry->unk_0 &= ~0x1;
+        model->unk_0 = 0;
+        break;
+    }
+    return live;
+}
 
 /*
 ================
@@ -1487,6 +1773,78 @@ void func_80180BC4( UnkEffect_800877E8 *rec, s32 arg1, UnkEffectEntry_80087A74 *
 }
 
 INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_80180C04);
+#ifdef NON_MATCHING
+/*
+================
+func_80180C04
+
+Entry step: at step 1 starts the entry at unit's place, moving over i + 16 frames toward the
+place func_8006FC2C gives for unit's command, with z i * 0x1400 at the start and that much
+further at the end; the model at scale 0x2000 turned by i * 64 + 0x800 (func_8017C6E8), grey
+i * 8, in colour slot 7 (flags 0x4, 0x8), and the last entry sets bit 0x80 of the record's
+flags and moves the record on; at step 2 the last entry runs func_800A1C3C from the unit on
+every unit of every group, moves its end to the command's place and spawns kinds 0x50 and 0x51
+there (func_8017CC44); then drops the entry. Returns 1 while the entry lives (nothing for other
+steps)
+NON_MATCHING: first draft, register allocation (159 words, same calls and CFG; built 4 bytes
+short). Retail holds ctx $s5, rec $s2, i $s1, entry $s4, the flags pointer $s3, unit $s6 and
+live $s7 (set to 1 right after func_8006FC2C, so it lives across the calls); this build sinks
+live = 1 and colours the rest differently. Tried: the orders of the initialisers
+================
+*/
+s32 func_80180C04( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
+                   UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model )
+{
+    UnkMove_8006C250        *move = &entry->unk_4;
+    s32                     n = rec - D_800D2CDC;
+    s32                     *flags = &D_8012D3F0[n].unk_8;
+    UnkUnit_80071C48        *unit = D_8012D3F0[n].unk_0;
+    UnkGroup_80071C48       *group;
+    VECTOR                  *pos;
+    s32                     live;
+    s32                     j;
+    s32                     k;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        move->unk_4 = move->unk_0 = i + 16;
+        move->unk_C = func_80071A8C( unit )->unk_2C;
+        func_8006FC2C( ctx, unit, unit->unk_128->unk_4, unit->unk_128->unk_6, &move->unk_1C );
+        live = 1;
+        move->unk_C.vz = i * 0x1400;
+        move->unk_1C = move->unk_C;
+        move->unk_1C.vz += i * 0x1400;
+        model->unk_4.unk_1C.vx = 0x2000;
+        func_8017C6E8( entry, model, ( i << 6 ) + 0x800, 0, 0 );
+        model->unk_2 = 7;
+        model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = i * 8;
+        model->unk_1 |= 0xC;
+        if ( i == rec->unk_4 - 1 ) {
+            *flags |= 0x80;
+            rec->unk_0++;
+        }
+        break;
+    case 2:
+        if ( i == rec->unk_4 - 1 ) {
+            for ( k = 0; k < ctx->unk_50; k++ ) {
+                group = &ctx->unk_64[ctx->unk_54[k]];
+                for ( j = 0; j < group->unk_A; j++ ) {
+                    func_800A1C3C( ctx, &group->unk_1C[group->unk_C[j]], unit );
+                }
+            }
+            pos = &move->unk_1C;
+            func_8006FC2C( ctx, unit, unit->unk_128->unk_4, unit->unk_128->unk_6, pos );
+            func_8017CC44( ctx, pos, 0x50, 0x10, 0x20, 0x7525, 0 );
+            func_8017CC44( ctx, pos, 0x51, 0x10, 0x20, 0x7525, 0 );
+        }
+        live = 0;
+        entry->unk_0 &= ~0x1;
+        model->unk_0 = 0;
+        break;
+    }
+    return live;
+}
+#endif
 
 /*
 ================

@@ -372,6 +372,112 @@ void func_8017E008( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, UnkEffectEntr
 INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017E06C);
 
 INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017E45C);
+#ifdef NON_MATCHING
+/*
+================
+func_8017E45C
+
+Effect handler; plays sound 9 every 24 frames. Step 1: the record moves on and each entry
+shows its object (kind unk_1, 1) at the centre of a circle, angle i * 0x1000 / n (unk_1C.vy,
+func_800A1918). Step 2: each entry waits out its frames, then its radius grows by 10 a frame
+up to the first entry's unk_4, when it gets a random 16..30 frame wait; once every radius is
+out the record moves on. Step 3: each entry waits again, then rises by 0xA00 a frame and goes
+once its height is no longer below 0; the record ends when none is left, takes one from
+D_800D3034 and is freed (func_800A189C)
+NON_MATCHING: register allocation (77 words, same instructions and CFG apart from the frame):
+retail gives rec $s5, i $s4 and the angle step / live count $s3, and its frame is 8 bytes
+smaller (0x50); this build rec $s4, i $s3, step $s5, frame 0x58. Step 2 in retail walks
+&entry->unk_4.unk_8 where this build walks &entry->unk_4.unk_1C.vz. Tried: one local for step
+and live, the angle step in the body, step 2 without the move pointer (worse)
+================
+*/
+void func_8017E45C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     angle;
+    s32                     step;
+    s32                     live;
+
+    if ( !( rec->unk_6 % 24 ) ) {
+        func_800641E0( 9 );
+    }
+    rec->unk_6++;
+    switch ( rec->unk_0 ) {
+    case 1:
+        entry = rec->unk_8;
+        rec->unk_0++;
+        angle = 0;
+        step = 0x1000 / rec->unk_4;
+        for ( i = 0; i < rec->unk_4; i++, entry++, angle += step ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                func_800A17F0( entry, obj, entry->unk_1, 1 );
+                entry->unk_4.unk_1C.vy = angle;
+                entry->unk_4.unk_1C.vz = 0;
+                func_8006CF9C( func_800A1918( &entry->unk_4, entry->unk_4.unk_1C.vy,
+                                              entry->unk_4.unk_1C.vz ),
+                               &obj->unk_4 );
+            }
+        }
+        break;
+    case 2:
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                if ( move->unk_0 != 0 ) {
+                    move->unk_0--;
+                } else {
+                    move->unk_1C.vz += 10;
+                }
+                func_8006CF9C( func_800A1918( move, move->unk_1C.vy, move->unk_1C.vz ),
+                               &obj->unk_4 );
+                if ( move->unk_1C.vz < rec->unk_8[0].unk_4.unk_4 ) {
+                    live++;
+                } else {
+                    move->unk_1C.vz = rec->unk_8[0].unk_4.unk_4;
+                    move->unk_8 = rand() % 8 * 2 + 16;
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0++;
+        }
+        break;
+    case 3:
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                if ( move->unk_8 != 0 ) {
+                    move->unk_8--;
+                } else {
+                    move->unk_2C.vy += 0xA00;
+                    func_8006CF9C( func_800A1918( move, move->unk_1C.vy, move->unk_1C.vz ),
+                                   &obj->unk_4 );
+                }
+                if ( move->unk_2C.vy < 0 ) {
+                    live++;
+                } else {
+                    entry->unk_0 &= ~0x1;
+                    obj->unk_0 = 0;
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+            func_800A189C( rec );
+        }
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017E82C);
 

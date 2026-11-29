@@ -601,6 +601,32 @@ static int declared_in(vfs_t *v, const strvec_t *files, const char *name, const 
 
 /* Names a file defines that a body could use: macros, typedefs, struct/union/enum tags, enum constants
    and functions with bodies (static inline helpers). */
+/* the text of #define name in path (whitespace runs as one blank), or NULL */
+static const char *macro_text(const char *path, const char *name)
+{
+    if (!file_exists(path))
+        return NULL;
+    srcfile_t *f = src_load(path);
+    for (int i = 0; i < f->ndir; i++)
+        if (f->dir[i].macro && !strcmp(f->dir[i].macro, name)) {
+            const char *t = f->dir[i].text;
+            char *o = xmalloc(strlen(t) + 1), *w = o;
+            int blank = 0;
+            for (; *t; t++)
+                if (isspace((unsigned char)*t))
+                    blank = 1;
+                else {
+                    if (blank && w > o)
+                        *w++ = ' ';
+                    blank = 0;
+                    *w++ = *t;
+                }
+            *w = 0;
+            return o;
+        }
+    return NULL;
+}
+
 static int file_defines(const char *path, const char *name)
 {
     if (!file_exists(path))
@@ -837,8 +863,14 @@ static char *header_add_proto(const char *h, const char *line)
     for (size_t p = 0; h[p];) {
         size_t e = line_end(h, p);
         if (h[p] != ' ' && h[p] != '/' && h[p] != '#' && h[p] != '\n' && memchr(h + p, '(', e - p) &&
-            strncmp(h + p, "extern", 6))
+            strncmp(h + p, "extern", 6)) {
+            /* a prototype over several lines ends at its ';' */
+            while (h[e] && !memchr(h + p, ';', e - p)) {
+                p = e;
+                e = line_end(h, p);
+            }
             last = e;
+        }
         p = e;
     }
     if (last >= 0)
@@ -1257,6 +1289,19 @@ static void build_plan(plan_t *p, ruleset_t *rs)
                 for (int k = 1; k < sinc.n; k++)
                     if (!strncmp(sinc.v[k], priv, strlen(priv)) && strcmp(p->smod, p->dmod) &&
                         file_defines(sinc.v[k], id)) {
+                        /* a macro the target's own headers define the same way (each overlay its own MIN) */
+                        const char *mt = macro_text(sinc.v[k], id);
+                        if (mt) {
+                            if (!dinc.n)
+                                include_closure(df->unit, NULL, &dinc);
+                            int same = 0;
+                            for (int d = 0; d < dinc.n && !same; d++) {
+                                const char *dt = macro_text(dinc.v[d], id);
+                                same = dt && !strcmp(dt, mt);
+                            }
+                            if (same)
+                                continue;
+                        }
                         notport(p, "the body uses %s, which %s defines: move it to a shared header first", id,
                                 sinc.v[k]);
                         return;

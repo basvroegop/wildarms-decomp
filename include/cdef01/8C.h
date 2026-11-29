@@ -8,6 +8,11 @@
 #include "common.h"
 #include "main/main.h"
 
+// min and max in the form the bytes show (func_8017D7F0: a < b ? a : b; cdef03's D4.h has the
+// other form)
+#define MIN( a, b )             ( ( a ) < ( b ) ? ( a ) : ( b ) )
+#define MAX( a, b )             ( ( a ) > ( b ) ? ( a ) : ( b ) )
+
 // .data (still assembly: asm/cdef01/data/4C68.data.s)
 extern MATRIX               D_80180C68;     // the colour matrix (func_8017C5B4)
 extern SVECTOR              D_80180C94;     // func_8017C62C
@@ -39,5 +44,7 @@ void func_8017CC50( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
 s32  func_80180490( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 s32  func_8017C99C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, VECTOR *pos, s32 arg3, s32 arg4,
                     s32 arg5, s32 arg6, s32 flags );
+void func_8017D6DC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
+void func_8017D560( UnkEffectEntry_80087A74 *entry, VECTOR pos, s32 mode );
 
 #endif /* CDEF01_8C_H */

@@ -17,6 +17,7 @@
 extern MATRIX               D_8018234C;     // the colour matrix (func_8017C630)
 extern SVECTOR              D_80182374;     // func_8017C6A8
 extern SVECTOR              D_8018237C;
+extern SVECTOR              D_80182384;     // the spawner's turn (func_8017C0D4; nothing sets it)
 extern VECTOR               D_801823AC[3];  // the places of func_8017E128
 extern u8                   D_801823DC[8];  // kinds by D_800D28D8 (func_8017E264)
 extern u8                   D_801823E4[8];
