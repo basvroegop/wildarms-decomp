@@ -433,7 +433,8 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Header-lane ronde 9 (2026-11-29):** de verzoeken uit main-lane 2 zijn verwerkt. `D_800C75EC` bleek een member
   (`D_800C75E8[i][2]`), en `UnkObj_8008E14C.unk_54` een union (`DVECTOR`/`long`, besluit C). Open: een sub-object op
   `ctx + 0x50` (`func_8006839C` bereikt `unk_50`..`unk_25E4` via één pointer; raakt ±400 plekken in 36 bestanden), en
-  de R2-overlap `D_800D2DA0` = `D_800D2D9C[2]`.
+  het commentaar "1EEF4 telt het op met 0x40" bij `D_800D2D9C[2]` in `game_state.h` (verloren bij het opvouwen van
+  `D_800D2DA0`, 2026-11-29).
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
