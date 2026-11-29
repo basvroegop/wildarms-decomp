@@ -1120,6 +1120,9 @@ D_800D276C = 0x800D276C; // size:0x4
 D_800D2770 = 0x800D2770; // size:0x4
 D_800D2774 = 0x800D2774; // size:0x4
 // 97C70 .data and .sdata
+D_800CAAD8 = 0x800CAAD8; // size:0x20
+D_800CAAF8 = 0x800CAAF8; // size:0x2C
+D_800CAB24 = 0x800CAB24; // size:0x148
 D_800CAD08 = 0x800CAD08; // size:0xC
 D_800D2954 = 0x800D2954; // size:0x8
 D_800D295C = 0x800D295C; // size:0x8
@@ -1260,6 +1263,22 @@ func_8017D3E8 = 0x8017D3E8; // type:func
 func_8017D408 = 0x8017D408; // type:func
 func_8017D468 = 0x8017D468; // type:func
 func_8017D4FC = 0x8017D4FC; // type:func
+
+// The effect handler tables of the battle overlays, by effect kind (func_800A1F24, 8CCB8): one per
+// hundred kinds from 200 to 1499, each at its fixed address in the overlay of those kinds
+D_8017DE40 = 0x8017DE40; // size:0x190
+D_8017CA88 = 0x8017CA88; // size:0x190
+D_8017FCAC = 0x8017FCAC; // size:0x190
+D_8017F974 = 0x8017F974; // size:0x190
+D_8017F6EC = 0x8017F6EC; // size:0x190
+D_8017D708 = 0x8017D708; // size:0x190
+D_80181474 = 0x80181474; // size:0x190
+D_80180538 = 0x80180538; // size:0x190
+D_80180B60 = 0x80180B60; // size:0x190
+D_80180B10 = 0x80180B10; // size:0x190
+D_8017DCE0 = 0x8017DCE0; // size:0x190
+D_80182440 = 0x80182440; // size:0x190
+D_80180CCC = 0x80180CCC; // size:0x190
 
 // ===== UT0.OVR (loaded at 0x801B0000; module ut0, reports/overlays.md) =====
 // The entry points main calls: func_800A67B0, func_800A6DE8, func_800A6FB0 and func_800A7128 (8CCB8) one

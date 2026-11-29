@@ -21,6 +21,7 @@ s32 D_800D2FA0;
 s32 D_800D3038;
 unk800D2D38_t *D_800D2D38;
 s16 D_800D2D4E;
+s32 D_800D2F3C;
 s16 D_800D2E68;                     /* .sbss common: this unit reaches it through $gp */
 
 /*
@@ -1851,7 +1852,134 @@ void func_800351B0( unkGame_t *game, s32 n )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80035238);
+/*
+================
+func_80035238
+
+One step of func_800374A0's chain: the player's flash of 24 (func_800351B0 starts it with
+unk_F8). State 1 lights one cell at random every 16 frames and brightens the lit ones until all
+24 are lit, then state 2 holds them for unk_F0 frames, state 3 dims them back and ends; the
+actor's colour of D_800E1110 drops meanwhile and comes back. unk_F8 above 100 runs the states
+to the end in one frame
+================
+*/
+s32 func_80035238( unkGame_t *game, s32 v )
+{
+    unk801341E8_t   *pl = game->unk_410;
+    s32             n;      // RULE-EXCEPTION: R30, also the random first cell of state 1:
+                            // retail keeps both in $a3 (one pseudo; a second local takes $a2,
+                            // 6 words)
+    s32             i;
+
+    if ( pl->unk_F8 == 0 ) {
+        return v;
+    }
+    switch ( pl->unk_F8 & 3 ) {
+    case 1:
+        for ( ;; ) {
+            if ( ( ++pl->unk_28.unk_22 >> 4 ) & 1 ) {
+                n = rand() % 24;
+                for ( i = 0; i < 24; i++ ) {
+                    if ( D_80106460[( n + i ) % 24] == 0 ) {
+                        D_80104CC0[( n + i ) % 24] = 8;
+                        break;
+                    }
+                }
+            }
+            n = 0;
+            for ( i = 0; i < 24; i++ ) {
+                if ( D_80104CC0[i] != 0 ) {
+                    n++;
+                    D_80106460[i] -= D_80104CC0[i]++ / 8;
+                }
+            }
+            if ( n >= 24 ) {
+                D_800D2F3C = pl->unk_F0;
+                pl->unk_F0 = 120;
+                pl->unk_F8++;
+            }
+            if ( D_800E1110.unk_1E >= 5 ) {
+                D_800E1110.unk_1E -= 2;
+            }
+            if ( D_800E1110.unk_1F >= 5 ) {
+                D_800E1110.unk_1F -= 2;
+            }
+            if ( D_800E1110.unk_20 >= 5 ) {
+                D_800E1110.unk_20 -= 2;
+            }
+            if ( pl->unk_F8 > 100 ) {
+                if ( n < 24 ) {
+                    continue;
+                }
+            } else if ( !( D_801322B8.unk_0 & 7 ) ) {
+                pl->unk_10 = 0x80;
+            }
+            break;
+        }
+        if ( pl->unk_F8 < 100 ) {
+            break;
+        }
+        // fall through
+    case 2:
+        for ( ;; ) {
+            if ( --pl->unk_F0 <= 0 ) {
+                pl->unk_F8++;
+            } else {
+                for ( i = 0; i < 24; i++ ) {
+                    D_80106460[i] -= D_80104CC0[i]++ / 8;
+                }
+            }
+            if ( pl->unk_F8 > 100 ) {
+                if ( --pl->unk_F0 <= 0 ) {
+                    break;
+                }
+                continue;
+            } else if ( !( D_801322B8.unk_0 & 7 ) ) {
+                pl->unk_10 = 0x80;
+            }
+            break;
+        }
+        break;
+    case 3:
+        n = 0;
+        for ( i = 0; i < 24; i++ ) {
+            if ( D_80106460[i] == 0 ) {
+                n++;
+            } else {
+                D_80106460[i] += D_80104CC0[i]-- / 8;
+                if ( D_80106460[i] > 0 ) {
+                    D_80106460[i] = 0;
+                }
+            }
+        }
+        if ( n >= 24 ) {
+            pl->unk_F8 = 0;
+            pl->unk_28.unk_16 &= ~0x204;
+            if ( pl->unk_F4 != 0 ) {
+                pl->unk_F0 = D_800D2F3C;
+                pl->unk_F4 = 1;
+                pl->unk_28.unk_21 = 1;
+                pl->unk_28.unk_22 = 0;
+                pl->unk_28.unk_24 = 6;
+                pl->unk_28.unk_16 |= 0x4;
+            }
+        }
+        if ( D_800E1110.unk_1E < 0x80 ) {
+            D_800E1110.unk_1E += 2;
+        }
+        if ( D_800E1110.unk_1F < 0x80 ) {
+            D_800E1110.unk_1F += 2;
+        }
+        if ( D_800E1110.unk_20 < 0x80 ) {
+            D_800E1110.unk_20 += 2;
+        }
+        if ( !( D_801322B8.unk_0 & 7 ) ) {
+            pl->unk_10 = 0x100;
+        }
+        break;
+    }
+    return v;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800356FC);
 

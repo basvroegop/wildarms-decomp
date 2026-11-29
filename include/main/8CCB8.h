@@ -7,6 +7,7 @@
 #include "main/btl_local.h"
 #include "main/game_tables.h"
 #include "main/menu_window.h"
+#include "main/13CAC.h"          // lineF5_t
 
 // the 0x14-byte records at 0x8012D3F0, one per effect record of D_800D2CDC (a .bss common,
 // owner open; placeholder names, R7)
@@ -32,15 +33,27 @@ typedef s32 (*UnkItemFn_800CA690)();
 // func_8009EB60 with two (id, target)
 typedef s32 (*UnkItemFn_800CA6C4)();
 
+// the handlers of D_800CA72C and D_800CAA84, by id: unit acts with id on the unit of group and
+// slot (placeholder name, R7)
+typedef s32 (*UnkUnitFn_800CA72C)( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
+
+// the handlers of the effect records by kind (func_800A1F24), as 7762C's D_800C9614 below 100
+typedef void (*UnkEffectFn_800A1F24)( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
+
 // .data
 extern s8               D_800CA688[8];      // added to a chance, by unit 0's unk_DE[8]
 extern UnkItemFn_800CA690 D_800CA690[8];  // by kind (func_8009DD08)
 extern s8               D_800CA6B0[8];      // the same, by unit 1's unk_DE[8]
 extern s16              D_800CA6B8[6];      // func_8009E3A4's amount for id 15, by D_800D28D8
 extern UnkItemFn_800CA6C4 D_800CA6C4[16]; // by id (func_8009EBE8)
+extern u8               D_800CA704[16];     // the entry ids func_8009F76C can steal
 extern s16              D_800CA714[8];      // the bits func_8009FDE0 tries (7 used)
 extern s16              D_800CA724[4];      // the bits func_800A0674 tries
+extern UnkUnitFn_800CA72C D_800CA72C[41]; // by command id (func_800A0A54)
+extern UnkUnitFn_800CA72C D_800CAA84[21]; // by command id mod 21 (func_800A152C)
 extern s32              D_800CAAD8[8];      // per bit of func_800A2D98's bits
+extern UnkEffectFn_800A1F24 D_800CAAF8[11]; // kinds 100..110, this unit's
+extern UnkEffectFn_800A1F24 D_800CAB24[82]; // kinds 1500.., the battle overlays' (0x8017C000)
 extern RECT             D_800CAC6C[3];      // the rects of the panels D_80114DF0 (func_800A6548)
 
 // .sdata
@@ -56,6 +69,49 @@ extern RECT             D_800D290C;
 extern RECT             D_800D2914;
 extern RECT             D_800D291C;
 extern RECT             D_800D2924;
+
+// Sets up a lineF5_t the way the SDK's setLineF4 does its type: the length word (7), command
+// 0x48 and the end word. An invented name (R7) after the SDK's; 13CAC's func_8002775C writes the
+// same three fields out (a header request: the macro belongs with lineF5_t in 13CAC.h)
+#define setLineF5( p )  ( ( p )->tag = 0x07000000, ( p )->code = 0x48, ( p )->unk_1C = 0x50005000 )
+
+// the battle overlays' effect handler tables, one per hundred kinds from 200 (func_800A1F24): each
+// at a fixed address in the overlay that holds those kinds (config/symbols.main.txt)
+extern UnkEffectFn_800A1F24 D_8017DE40[100];
+extern UnkEffectFn_800A1F24 D_8017CA88[100];
+extern UnkEffectFn_800A1F24 D_8017FCAC[100];
+extern UnkEffectFn_800A1F24 D_8017F974[100];
+extern UnkEffectFn_800A1F24 D_8017F6EC[100];
+extern UnkEffectFn_800A1F24 D_8017D708[100];
+extern UnkEffectFn_800A1F24 D_80181474[100];
+extern UnkEffectFn_800A1F24 D_80180538[100];
+extern UnkEffectFn_800A1F24 D_80180B60[100];
+extern UnkEffectFn_800A1F24 D_80180B10[100];
+extern UnkEffectFn_800A1F24 D_8017DCE0[100];
+extern UnkEffectFn_800A1F24 D_80182440[100];
+extern UnkEffectFn_800A1F24 D_80180CCC[100];
+
+// .bss commons the menu block sets up (owners open; UT0.OVR's func_801B0AD4 draws them)
+extern POLY_G4          D_8011FAA8[2];      // a colour square, per frame
+extern lineF5_t         D_80113630[2][2];   // outlines, per frame
+
+// .sbss
+extern s16              D_800D2B28;         // set while func_800A6DE8 enters the menu below again
+
+// .bss
+extern s32              D_800DD454[5];      // the menu stack's second argument per level (the
+                                            // menu ids are 11D28's D_801136AC); a byte
+
+// Main's view of the UT0.OVR menu functions the menu stack runs (the prototypes of
+// include/ut0/ut0.h, which declares them for the overlay's own units)
+void func_801B20A0( void );
+void func_801B2204( void );
+void func_801B6BCC( u8 arg0 );
+void func_801B6EAC( void );
+void func_801BB6D8( void );
+void func_801BD84C( void );
+void func_801BBA3C( void );
+void func_801BDB18( void );
 
 // the menu block from func_800A6548: its panels and the file and card of the load and save menus,
 // which UT0.OVR uses as well (.sbss/.bss commons, owners open; func_800A6548 reaches
@@ -108,7 +164,7 @@ s32  func_8009E0E0( UnkUnit_80071C48 *unit, s32 i );
 s32  func_8009E164( UnkCtx_80071C48 *ctx, s32 range, s32 chance );
 s32  func_8009E1A0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 percent );
 s32  func_8009E1F0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 percent );
-void func_8009EBE8( UnkCtx_80071C48 *ctx );
+s32  func_8009EBE8( UnkCtx_80071C48 *ctx );     // the last handler's result
 UnkEntry_8001CC84 *func_8009EEB8( s32 id );
 s32  func_8009EED4( s32 id );       // flag 0x1 of id's record
 s32  func_8009EEF8( s32 id );       // flag 0x2 of id's record (func_8009EEB8)
@@ -151,7 +207,7 @@ s32  func_800A03A0( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
 s32  func_800A0458( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
 s32  func_800A0514( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
 s32  func_800A05C8( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
-void func_800A0A54( UnkCtx_80071C48 *ctx );
+s32  func_800A0A54( UnkCtx_80071C48 *ctx );     // the last handler's result
 UnkEntry_8001DA30 *func_800A0D2C( s32 id );
 s32  func_800A0674( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
 s32  func_800A0788( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
@@ -161,7 +217,7 @@ s32  func_800A0E40( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
 s32  func_800A0EE8( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
 s32  func_800A0F88( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
 s32  func_800A10E8( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
-void func_800A152C( UnkCtx_80071C48 *ctx );
+s32  func_800A152C( UnkCtx_80071C48 *ctx );     // the last handler's result
 s32  func_800A1778( UnkEffectEntry_80087A74 *entry, UnkModel_800789BC **model,
                     UnkObj_800A17F0 **obj );    // 1: the entry is a model, 0: an obj
 UnkMove_8006C250 *func_800A1918( UnkMove_8006C250 *move, s32 angle, s32 r );
@@ -176,7 +232,7 @@ void func_800A1BB0( UnkCtx_80071C48 *ctx, u8 arg1, s32 arg2, VECTOR pos, s32 tim
 void func_800A1C3C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, UnkUnit_80071C48 *unit );
 s32  func_800A1C6C( UnkCtx_80071C48 *ctx, s32 kind, s32 n, UnkEffectEntry_80087A74 *entries );
 void func_800A17F0( UnkEffectEntry_80087A74 *entry, UnkObj_800A17F0 *obj, s16 arg2, u8 arg3 );
-void func_800A1F24( UnkCtx_80071C48 *ctx );      // runs the handlers of the 32 D_8012D7C0 entries
+s32  func_800A1F24( UnkCtx_80071C48 *ctx );      // the D_8012D7C0 records' handlers; no value
 s32  func_800A2194( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 count, s32 n,
                     s32 arg5, s32 arg6 );
 s32  func_800A2310( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 count, s32 n,
@@ -203,10 +259,17 @@ void func_800A34B0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_800A3620( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
 s32  func_800A3514( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 void func_800A385C( UnkEffectEntry_80087A74 *entry, VECTOR pos, s32 far, s32 spread );
-s32  func_800A6510( s32 i );
+// the handlers of D_800CAAF8 after func_800A3620, kinds 101..110
+void func_800A39A4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
+void func_800A3FEC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
+void func_800A43C8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
+void func_800A52C4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
+void *func_800A6510( s32 i );
 void func_800A6548( void );
 void func_800A67B0( s16 arg0, u8 arg1, u8 arg2 );
 void func_800A6DE8( void );
+s32  func_800A6FB0( s32 pad );
+void func_800A7128( u_long **ot, s32 buf );
 void *func_800A72C0( u_long *ot, void *prim );    // returns the next free primitive
 
 #endif /* MAIN_8CCB8_H */

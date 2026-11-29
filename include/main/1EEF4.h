@@ -24,6 +24,8 @@ extern s16              D_800D2D4E;         // also 33EE8; the leader's speed un
                                             // 0x400: func_80030A14), compared signed
                                             // (func_800374A0)
 extern s32              D_800D2FA0;         // frame counter of func_80031E64
+extern s32              D_800D2F3C;         // the player's unk_F0, kept while func_80035238
+                                            // flashes
 extern s32              D_800D3038;         // the party leader (func_80030568); passed to
                                             // func_80045F84 by 12B34's func_80024024
 
@@ -118,6 +120,7 @@ void func_800350A8( unkGame_t *game, s32 n );
 void func_80035120( unkGame_t *game );
 s32  func_80035150( unkGame_t *game, s32 v );
 void func_800351B0( unkGame_t *game, s32 n );
+s32  func_80035238( unkGame_t *game, s32 v );
 void func_800365D8( unkGame_t *game, s32 *dx, s32 *dz );
 s32  func_800374A0( s32 v );
 s32  func_80038778( s32 v );

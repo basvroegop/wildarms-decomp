@@ -455,6 +455,17 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `ctx + 0x50` (`func_8006839C` bereikt `unk_50`..`unk_25E4` via één pointer; raakt ±400 plekken in 36 bestanden), en
   het commentaar "1EEF4 telt het op met 0x40" bij `D_800D2D9C[2]` in `game_state.h` (verloren bij het opvouwen van
   `D_800D2DA0`, 2026-11-29).
+- **Open uit main-lane 3 (2026-11-29)** (bewijspatch: `/tmp/lane-main-3/menu_dispatch_proof.patch`; sluit
+  `func_800A67B0`, `func_800A6FB0`, `func_800A7128`):
+  - `ut0.h`: `func_801BCEAC`/`func_801BDB78` nemen `s32 pad` (de body negeert hem; ut0 blijft exact).
+  - `9EC7C`: `func_800AF89C( s32 )`.
+  - `966F8.h`: `func_800A7998( u_long *ot, s32 buf )`, `func_800A8224( s32 pad )`.
+  - `97C70.h`: `func_800A8D44(ot, buf)`, `func_800AAB04(ot, arg1)`, `func_800A9FBC`/`func_800AB3B0`/`func_800AC2B0( s32 pad )`.
+  - `9E058.h`: `func_800AEC78(ot, buf)`, `func_800AF580(ot, buf)`.
+  - `13CAC.h`: `setLineF5` (nu in 8CCB8.h) naast `lineF5_t`; 13CAC's `func_8002775C` blijft exact ermee.
+  - `game_tables.h`: `UnkStruct_800186CC.unk_2[12]` wordt zes s16-members (`func_800349A4`).
+  - `D_800D2B20`: 8CCB8 spreekt hem via `$gp` aan (moet hem dus definiëren), maar hij ligt in 827E4's `.sbss`; lijkt
+    een lege panellijst (zoals `_rects`), dus een split/structuurkwestie.
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;

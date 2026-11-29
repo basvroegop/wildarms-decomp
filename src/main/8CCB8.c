@@ -19,7 +19,13 @@ RECT    D_800D2914 = { 16, 56, 288, 96 };
 RECT    D_800D291C = { 16, 152, 288, 48 };
 RECT    D_800D2924 = { 80, 72, 160, 64 };
 
-s16     D_800D2E68;                 /* .sbss common: this unit reaches it through $gp */
+s16     D_800D2E68;                 /* .sbss commons: this unit reaches them through $gp */
+s16     D_800D2C84;
+s16     D_800D2C40;
+s16     D_800D2C4A;
+
+// .sbss
+s16     D_800D2B28;
 
 /*
 ================
@@ -219,39 +225,46 @@ Runs the D_800CA690 handler of the kind of party unit 0's command on its targets
 slot, or with slot -1 the command's slot; slot -1 there means every unit of the group, and group
 -1 every unit of every group in use. Returns the last handler's result
 
-NON_MATCHING: registers and loop bases: retail loads the command's kind, slot and group in
-that order, keeps group and the party loop's counter in one register and bases that loop at
-ctx + 0x1E00; this is 4 bytes longer. u8/s16 locals and three spellings of the party loop tried
+NON_MATCHING: 4 instructions: the command pointer gets $v0 where retail gives it $a1 (the
+copied slot's register), so -1 lands in $a0 and the delay slots differ. The structure is
+func_8009EBE8's, which is exact: the party loop indexes ctx->unk_64[group] (retail's ctx + 0x1E00
+base) with its own counter, and the group loop has its own group variable. u8/s16 locals and
+the order of the slot test tried
 ================
 */
 s32 func_8009DD08( UnkCtx_80071C48 *ctx, s32 slot, s32 n )
 {
-    UnkCmd_8008EE10     *cmd = ctx->unk_25E8->unk_1C[0].unk_128;
-    s32                 kind = cmd->unk_1;
-    s32                 i = cmd->unk_2;
-    s32                 group = cmd->unk_4;
+    UnkCmd_8008EE10     *cmd;
+    s32                 kind;
+    s32                 i;
+    s32                 group;
     UnkGroup_80071C48   *grp;
     s32                 g;
+    s32                 k;
     s32                 j;
     s32                 result;
 
+    cmd = ctx->unk_25E8->unk_1C[0].unk_128;
+    kind = cmd->unk_1;
+    i = cmd->unk_2;
+    group = cmd->unk_4;
     if ( slot == -1 ) {
         slot = cmd->unk_6;
     }
     if ( group == 4 ) {
         if ( slot == -1 ) {
-            for ( j = 0; j < D_800D2E68; j++ ) {
-                result = D_800CA690[kind]( ctx, kind, i, 4, ctx->unk_64[4].unk_C[j], n );
+            for ( g = 0; g < D_800D2E68; g++ ) {
+                result = D_800CA690[kind]( ctx, kind, i, 4, ctx->unk_64[group].unk_C[g], n );
             }
         } else {
             result = D_800CA690[kind]( ctx, kind, i, 4, slot, n );
         }
     } else if ( group == -1 ) {
         for ( g = 0; g < ctx->unk_50; g++ ) {
-            group = ctx->unk_54[g];
-            grp = &ctx->unk_64[group];
+            k = ctx->unk_54[g];
+            grp = &ctx->unk_64[k];
             for ( j = 0; j < grp->unk_A; j++ ) {
-                result = D_800CA690[kind]( ctx, kind, i, group, grp->unk_C[j], n );
+                result = D_800CA690[kind]( ctx, kind, i, k, grp->unk_C[j], n );
             }
         }
     } else if ( slot == -1 ) {
@@ -714,7 +727,64 @@ s32 func_8009EB60( void )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009EBE8);
+/*
+================
+func_8009EBE8
+
+Runs the D_800CA6C4 handler of the item id (its low four bits) of party unit 1's command on its
+targets: the unit of the command's group and slot, every party member (slot -1 of group 4),
+every unit of the groups in use (group -1) or of the group (slot -1); then updates every unit
+(func_8007FA2C) and pays for the list slot (func_8009E0E0). Returns the last handler's result
+================
+*/
+s32 func_8009EBE8( UnkCtx_80071C48 *ctx )
+{
+    UnkCmd_8008EE10     *cmd;
+    s32                 id;
+    s32                 i;
+    UnkUnit_80071C48    *unit;
+    s32                 group;
+    s32                 slot;
+    UnkGroup_80071C48   *grp;
+    s32                 g;
+    s32                 k;
+    s32                 j;
+    s32                 result;
+
+    unit = &ctx->unk_25E8->unk_1C[1];
+    cmd = unit->unk_128;
+    id = cmd->unk_1 & 0xF;
+    i = cmd->unk_2;
+    group = cmd->unk_4;
+    slot = cmd->unk_6;
+    if ( group == 4 ) {
+        if ( slot == -1 ) {
+            for ( g = 0; g < D_800D2E68; g++ ) {
+                result = D_800CA6C4[id]( ctx, id, i, 4, ctx->unk_64[group].unk_C[g] );
+            }
+        } else {
+            result = D_800CA6C4[id]( ctx, id, i, 4, slot );
+        }
+    } else if ( group == -1 ) {
+        for ( g = 0; g < ctx->unk_50; g++ ) {
+            k = ctx->unk_54[g];
+            grp = &ctx->unk_64[k];
+            for ( j = 0; j < grp->unk_A; j++ ) {
+                result = D_800CA6C4[id]( ctx, id, i, k, grp->unk_C[j] );
+            }
+        }
+    } else if ( slot == -1 ) {
+        grp = &ctx->unk_64[group];
+        for ( j = 0; j < grp->unk_A; j++ ) {
+            result = D_800CA6C4[id]( ctx, id, i, group, grp->unk_C[j] );
+        }
+    } else {
+        result = D_800CA6C4[id]( ctx, id, i, group, slot );
+    }
+    func_8007FA2C( 1 );
+    func_8009E0E0( unit, i );
+    return result;
+}
 
 /*
 ================
@@ -1031,7 +1101,77 @@ s32 func_8009F660( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009F76C);
+/*
+================
+func_8009F76C
+
+Steals for unit: collects the inventory slots whose entry is one of the 16 kinds of
+D_800CA704 and has a count left after the items the party's later commands (from ctx->unk_28
+on) will use up; unless unit already holds one (unk_10C), takes one at random into unk_10B
+(unk_10C 100) and message 0x41, else message 0x3F; then func_8009F188
+================
+*/
+s32 func_8009F76C( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
+{
+    UnkCtx_80071C48     *ctx = D_800D2DB8;
+    UnkStruct_800139CC  *rec;
+    UnkUnit_80071C48    *member;
+    s32                 n = 0;
+    s32                 i;
+    s32                 j;
+    s32                 k;
+    s32                 g;
+    s32                 s;
+    s32                 count;
+    s32                 entry;
+    s32                 msg;
+
+    for ( i = 0; i < 0x100; i++ ) {
+        count = D_80133DD8.unk_274[i];
+        entry = D_80133DD8.unk_174[i];
+        if ( count == 0 ) {
+            continue;
+        }
+        for ( k = ctx->unk_28 + 1; k < ctx->unk_C; k++ ) {
+            g = ctx->unk_10[k] >> 8;
+            s = ctx->unk_10[k] & 0xFF;
+            if ( g != 4 ) {
+                continue;
+            }
+            rec = func_8004702C( entry );
+            member = &ctx->unk_64[g].unk_1C[s];
+            if ( ( member->unk_110[0].unk_0 & 0xF ) == 4 && member->unk_110[0].unk_1 == entry ) {
+                count -= rec->unk_2.half & 0x1;
+            }
+            if ( s == 1 && ( member->unk_110[1].unk_0 & 0xF ) == 4
+                 && member->unk_110[1].unk_1 == entry ) {
+                count -= rec->unk_2.half & 0x1;
+            }
+        }
+        if ( count == 0 ) {
+            continue;
+        }
+        for ( j = 0; j < 16; j++ ) {
+            if ( D_80133DD8.unk_174[i] == D_800CA704[j] ) {
+                D_8010E6C0[n++] = i;
+            }
+        }
+    }
+    if ( n != 0 && unit->unk_10C == 0 ) {
+        i = rand() % n;
+        unit->unk_10B = D_80133DD8.unk_174[D_8010E6C0[i]];
+        unit->unk_10C = 100;
+        D_80133DD8.unk_274[D_8010E6C0[i]]--;
+        msg = 0x41;
+    } else {
+        msg = 0x3F;
+    }
+    // BUG: with nothing stolen i is still 256, past the slots: the message
+    // names whatever entry D_8010E6C0[256] holds (message 0x3F presumably does not show it)
+    // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
+    func_8007D660( msg, 0, D_80133DD8.unk_174[D_8010E6C0[i]], 0, 0, 0 );
+    return func_8009F188( unit, id, group, slot );
+}
 
 /*
 ================
@@ -1481,6 +1621,70 @@ s32 func_800A091C( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A0A54);
+#ifdef NON_MATCHING
+/*
+================
+func_800A0A54
+
+Runs the D_800CA72C handler of the command's id of the acting unit on its targets: the unit of
+the command's group and slot, every party member in the fight (slot -1 of group 4), every unit
+of the groups in use (group -1) or of the group (slot -1); then updates every unit
+(func_8007FA2C). Returns the last handler's result
+
+NON_MATCHING: registers and loop invariants: retail spills unit and keeps result in $fp (this
+the other way round), and in the party loop hoists only D_800CA72C's base and walks
+D_80134BD8 by pointer, where this hoists &D_800CA72C[id]. Indexing the party group as
+ctx->unk_64[group] gives retail's ctx + 0x1E64 base (as in func_8009EBE8, exact). Literal 4, a
+group pointer before the loop, a unit pointer local (func_800A152C's form) and declaration order
+tried
+================
+*/
+s32 func_800A0A54( UnkCtx_80071C48 *ctx )
+{
+    UnkUnit_80071C48    *unit;
+    s32                 id;
+    s32                 group;
+    s32                 slot;
+    UnkGroup_80071C48   *grp;
+    s32                 g;
+    s32                 k;
+    s32                 j;
+    s32                 result;
+
+    unit = &ctx->unk_64[ctx->unk_2C].unk_1C[ctx->unk_30];
+    id = unit->unk_128->unk_1;
+    group = unit->unk_128->unk_4;
+    slot = unit->unk_128->unk_6;
+    if ( group == 4 ) {
+        if ( slot == -1 ) {
+            for ( g = 0; g < D_800D2E68; g++ ) {
+                if ( ctx->unk_64[group].unk_1C[D_80134BD8.unk_0[g]].unk_C != 0 ) {
+                    result = D_800CA72C[id]( unit, id, 4, D_80134BD8.unk_0[g] );
+                }
+            }
+        } else {
+            result = D_800CA72C[id]( unit, id, 4, slot );
+        }
+    } else if ( group == -1 ) {
+        for ( g = 0; g < ctx->unk_50; g++ ) {
+            k = ctx->unk_54[g];
+            grp = &ctx->unk_64[k];
+            for ( j = 0; j < grp->unk_A; j++ ) {
+                result = D_800CA72C[id]( unit, id, k, grp->unk_C[j] );
+            }
+        }
+    } else if ( slot == -1 ) {
+        grp = &ctx->unk_64[group];
+        for ( j = 0; j < grp->unk_A; j++ ) {
+            result = D_800CA72C[id]( unit, id, group, grp->unk_C[j] );
+        }
+    } else {
+        result = D_800CA72C[id]( unit, id, group, slot );
+    }
+    func_8007FA2C( 1 );
+    return result;
+}
+#endif
 
 /*
 ================
@@ -1628,9 +1832,119 @@ s32 func_800A10E8( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A1264);
+/*
+================
+func_800A1264
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A152C);
+Heals the target by id's D_8001DA30 amount times unit's unk_DE[2]; ids from 21 first give every
+unit of the groups in use the share func_8006C180 takes of that amount (at most 9999), and heal
+by their sum over D_800D2E68 instead. Units whose record has flag 0x10 in unk_87 take state bit
+9 instead. Nothing with state bit 9 or 1
+================
+*/
+s32 func_800A1264( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
+{
+    UnkEntry_8001DA30   *entry;
+    UnkCtx_80071C48     *ctx = D_800D2DB8;
+    UnkGroup_80071C48   *grp;
+    UnkUnit_80071C48    *target;    // RULE-EXCEPTION: R30, also each unit of the loop: retail
+                                    // keeps both in $s0 (one pseudo; a second local gives other
+                                    // registers in 173 of 177 words)
+    s32                 i;
+    s32                 j;
+    s32                 value;
+    s32                 sum;
+    s32                 heal;
+    s32                 old;
+
+    entry = func_800A0D2C( id );
+    if ( id >= 21 ) {
+        for ( i = 0, sum = 0; i < ctx->unk_50; i++ ) {
+            grp = &ctx->unk_64[ctx->unk_54[i]];
+            for ( j = 0; j < grp->unk_A; j++ ) {
+                target = &grp->unk_1C[grp->unk_C[j]];
+                if ( target->unk_8->unk_87 & 0x10 ) {
+                    target->unk_154 = target->unk_C;
+                    func_80070600( target, target->unk_1D, 9 );
+                } else {
+                    value = unit->unk_DE[2] * entry->unk_0;
+                    if ( value >= 10000 ) {
+                        value = 9999;
+                    }
+                    target->unk_154 = value;
+                    sum += func_8006C180( value, 10, 0 );
+                }
+            }
+        }
+    }
+    if ( id < 21 ) {
+        heal = entry->unk_0 * unit->unk_DE[2];
+    } else {
+        heal = sum / D_800D2E68;
+    }
+    target = &ctx->unk_64[group].unk_1C[slot];
+    if ( func_800705D0( target->unk_1D, 9 ) ) {
+        heal = 0;
+    }
+    if ( func_800705D0( target->unk_1D, 1 ) ) {
+        heal = 0;
+    }
+    old = target->unk_C;
+    target->unk_C = old + heal;
+    if ( target->unk_C > target->unk_10 ) {
+        target->unk_C = target->unk_10;
+    }
+    target->unk_154 = target->unk_C - old;
+    func_8007DDBC( 5, group, slot );
+    target->unk_154 = 0;
+    func_8007012C( target );
+    if ( target->unk_4 != NULL ) {
+        func_8006D880( ctx, target->unk_0 );
+    }
+    return 1;
+}
+
+/*
+================
+func_800A152C
+
+Runs the D_800CAA84 handler of the acting unit's command id (mod 21) with the id: on every party
+member in the fight (with an unk_C, or any for id 0x25) when id's D_8001DA30 entry has unk_9 set,
+else on every unit of the groups in use; then updates every unit (func_8007FA2C). Returns the
+last handler's result
+================
+*/
+s32 func_800A152C( UnkCtx_80071C48 *ctx )
+{
+    UnkUnit_80071C48    *unit = &ctx->unk_64[ctx->unk_2C].unk_1C[ctx->unk_30];
+    UnkGroup_80071C48   *grp;
+    UnkUnit_80071C48    *target;
+    s32                 id = (u8)( unit->unk_128->unk_1 % 21 );    // as 712B4's func_80084A88
+    s32                 group;
+    s32                 i;
+    s32                 j;
+    s32                 result;     // BUG: unset when no handler runs (retail returns its stack
+                                    // slot as is); the callers ignore it
+
+    if ( func_800A0D2C( unit->unk_128->unk_1 )->unk_9 ) {
+        for ( i = 0; i < D_800D2E68; i++ ) {
+            target = &ctx->unk_64[4].unk_1C[D_80134BD8.unk_0[i]];
+            if ( target->unk_C != 0 || unit->unk_128->unk_1 == 0x25 ) {
+                result = D_800CAA84[id]( unit, unit->unk_128->unk_1, 4, D_80134BD8.unk_0[i] );
+            }
+        }
+    } else {
+        for ( i = 0; i < ctx->unk_50; i++ ) {
+            group = ctx->unk_54[i];
+            grp = &ctx->unk_64[group];
+            for ( j = 0; j < grp->unk_A; j++ ) {
+                result = D_800CAA84[id]( unit, unit->unk_128->unk_1, group, grp->unk_C[j] );
+            }
+        }
+    }
+    func_8007FA2C( 1 );
+    return result;
+}
 
 /*
 ================
@@ -1820,9 +2134,121 @@ void func_800A1C3C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, UnkUnit_8007
     func_80080F64( ctx, target->unk_2, target->unk_0, unit );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A1C6C);
+/*
+================
+func_800A1C6C
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A1F24);
+Starts an effect of kind with the n entries: takes the first free one of the 32 effect records
+(D_800D2CDC), copies the entries in (marked in use, each with its place from func_8006DB40, its
+move starting where it starts) and resets their models or objects (func_800A1778); returns the
+record's index, or -1 when none is free or func_8006DB40 has no place
+================
+*/
+s32 func_800A1C6C( UnkCtx_80071C48 *ctx, s32 kind, s32 n, UnkEffectEntry_80087A74 *entries )
+{
+    UnkEffect_800877E8      *rec = D_800D2CDC;
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    s32                     i;
+    s32                     j;
+
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_0 != 0 ) {
+            continue;
+        }
+        rec->unk_2 = kind;
+        rec->unk_4 = n;
+        for ( j = 0, entry = rec->unk_8; j < rec->unk_4; j++, entry++, entries++ ) {
+            entry->unk_0 = entries->unk_0 | 0x1;
+            entry->unk_1 = entries->unk_1;
+            entry->unk_3 = entries->unk_3;
+            if ( j != 0 ) {
+                if ( ( entry->unk_2 = func_8006DB40( ctx, rec->unk_8[j - 1].unk_2 + 1, rec, j ) )
+                     == 0xFF ) {
+                    return -1;
+                }
+            } else {
+                if ( ( entry->unk_2 = func_8006DB40( ctx, 0, rec, 0 ) ) == 0xFF ) {
+                    return -1;
+                }
+            }
+            entry->unk_4 = entries->unk_4;
+            entry->unk_4.unk_2C = entry->unk_4.unk_C;
+        }
+        for ( j = 0, entry = rec->unk_8; j < rec->unk_4; j++, entry++ ) {
+            if ( func_800A1778( entry, &model, &obj ) ) {
+                model->unk_0 = 1;
+                model->unk_1 &= ~0x1;
+                model->unk_1 &= ~0x4;
+                func_80026674( &model->unk_4 );
+            } else {
+                obj->unk_0 = 1;
+                obj->unk_66 = 0;
+                obj->unk_74 = 0x1000;
+                obj->unk_70 = 0x1000;
+            }
+        }
+        rec->unk_0 = 1;
+        D_800D3034++;
+        return i;
+    }
+    return -1;
+}
+
+/*
+================
+func_800A1F24
+
+Runs the handler of each effect record in the list D_8012D7C0 (up to 32, -1 ends) by its kind:
+100..110 this unit's D_800CAAF8, from 200 on the battle overlay's table of its hundred, from
+1500 D_800CAB24; kinds below 100 are 7762C's (func_800885C8)
+================
+*/
+// R36: falls off the end, as retail ($v0 is live at the exit), like 7762C's func_800885C8
+s32 func_800A1F24( UnkCtx_80071C48 *ctx )
+{
+    UnkEffect_800877E8  *rec;
+    s32                 i;
+
+    for ( i = 0; i < 32; i++ ) {
+        if ( D_8012D7C0[i] == -1 ) {
+            break;
+        }
+        rec = &D_800D2CDC[D_8012D7C0[i]];
+        if ( rec->unk_2 >= 1500 ) {
+            D_800CAB24[rec->unk_2 - 1500]( ctx, rec );
+        } else if ( rec->unk_2 >= 1400 ) {
+            D_80180CCC[rec->unk_2 - 1400]( ctx, rec );
+        } else if ( rec->unk_2 >= 1300 ) {
+            D_80182440[rec->unk_2 - 1300]( ctx, rec );
+        } else if ( rec->unk_2 >= 1200 ) {
+            D_8017DCE0[rec->unk_2 - 1200]( ctx, rec );
+        } else if ( rec->unk_2 >= 1100 ) {
+            D_80180B10[rec->unk_2 - 1100]( ctx, rec );
+        } else if ( rec->unk_2 >= 1000 ) {
+            D_80180B60[rec->unk_2 - 1000]( ctx, rec );
+        } else if ( rec->unk_2 >= 900 ) {
+            D_80180538[rec->unk_2 - 900]( ctx, rec );
+        } else if ( rec->unk_2 >= 800 ) {
+            D_80181474[rec->unk_2 - 800]( ctx, rec );
+        } else if ( rec->unk_2 >= 700 ) {
+            D_8017D708[rec->unk_2 - 700]( ctx, rec );
+        } else if ( rec->unk_2 >= 600 ) {
+            D_8017F6EC[rec->unk_2 - 600]( ctx, rec );
+        } else if ( rec->unk_2 >= 500 ) {
+            D_8017F974[rec->unk_2 - 500]( ctx, rec );
+        } else if ( rec->unk_2 >= 400 ) {
+            D_8017FCAC[rec->unk_2 - 400]( ctx, rec );
+        } else if ( rec->unk_2 >= 300 ) {
+            D_8017CA88[rec->unk_2 - 300]( ctx, rec );
+        } else if ( rec->unk_2 >= 200 ) {
+            D_8017DE40[rec->unk_2 - 200]( ctx, rec );
+        } else if ( rec->unk_2 >= 100 ) {
+            D_800CAAF8[rec->unk_2 - 100]( ctx, rec );
+        }
+    }
+}
 
 /*
 ================
@@ -1928,7 +2354,60 @@ s32 func_800A2470( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 c
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A25B0);
+/*
+================
+func_800A25B0
+
+Starts count effects of kind 0x65, n entries each, scattered at random around unit's start
+position plus slot 3 of the battle file's first group (by the size of the unit's
+func_80071B0C, and up by its func_80071AF4 over 4); entries alternate arg6 and arg5. With one
+started, sound 9 (func_800641E0)
+================
+*/
+s32 func_800A25B0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 count, s32 n,
+                   s32 arg5, s32 arg6 )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    UnkFileSlot_800D2FB0    *slot = &D_800D2FB0->unk_2C[0].unk_8C[3];
+    s32                     size;
+    s32                     depth;
+    s32                     i;
+    s32                     k;
+    UnkEffect_800877E8      *effect;
+    s32                     sound = -1;
+
+    size = func_80071B0C( func_80071B00( unit ) );
+    depth = func_80071AF4( unit ) / 4;
+    for ( i = 0; i < n; i++ ) {
+        entries[i].unk_0 = 0;
+        if ( i & 1 ) {
+            entries[i].unk_1 = arg5;
+        } else {
+            entries[i].unk_1 = arg6;
+        }
+        entries[i].unk_4.unk_C = func_80071A8C( unit )->unk_2C;
+        entries[i].unk_4.unk_C.vx = ( unit->unk_158.vx + slot->unk_4 ) << 8;
+        entries[i].unk_4.unk_C.vy = ( unit->unk_158.vy + slot->unk_8 ) << 8;
+        entries[i].unk_4.unk_C.vz = ( unit->unk_158.vz + slot->unk_C ) << 8;
+        entries[i].unk_4.unk_C.vx += rand() % size - size / 2;
+        entries[i].unk_4.unk_C.vz += rand() % size - size / 2;
+        entries[i].unk_4.unk_C.vy -= rand() % depth;
+    }
+    for ( i = 0; i < count; i++ ) {
+        k = func_800A1C6C( ctx, 0x65, n, entries );
+        if ( k >= 0 ) {
+            effect = &D_800D2CDC[k];
+            effect->unk_6 = i * 4;
+            D_8012D3F0[k].unk_0 = unit;
+            D_8012D3F0[k].unk_8 = arg2;
+            sound = 9;
+        }
+    }
+    if ( sound >= 0 ) {
+        func_800641E0( 9 );     // the constant: retail loads 9 here, not sound
+    }
+    return 0;
+}
 
 /*
 ================
@@ -2052,27 +2531,20 @@ void func_800A2C54( void )
 {
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A2C5C);
-#ifdef NON_MATCHING
 /*
 ================
 func_800A2C5C
 
 Starts a one-entry effect of kind 0x67 at unit's top
-
-NON_MATCHING: retail's frame is 0x40 bytes larger (0xA0, not 0x60) with
-nothing stored there: room for a second UnkEffectEntry_80087A74 that is never used. Otherwise exact
-(an unused-stack-area case, AGENTS.md Uitgestelde besluiten). The slot lies above entry, so it is
-a local declared after it, a temporary or an inlined helper's frame. Tried, all flat: the
-assignment tested in the if (i = ...), the entry set up by an inline helper (by pointer and as
-the whole call), the effect record through an inline accessor, *func_80071A8C copied whole. An
-inline helper returning the entry by value or taking it by value gives a 0x40 temporary, but
-with a copy loop retail does not have
 ================
 */
 s32 func_800A2C5C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 id )
 {
     UnkEffectEntry_80087A74 entry;
+    // decision B2: cdef06 func_8017C000 is the same template (entries at the unit's top, then
+    // the record's timer and func_80071AE8 / 256)
+    // R36: declared, unused; cdef06 func_8017C000 uses its entries[1] at sp+0x50
+    UnkEffectEntry_80087A74 next;
     s32                     i;
     UnkEffect_800877E8      *effect;
 
@@ -2091,7 +2563,6 @@ s32 func_800A2C5C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 id )
     }
     return 0;
 }
-#endif
 
 /*
 ================
@@ -2480,10 +2951,351 @@ void func_800A385C( UnkEffectEntry_80087A74 *entry, VECTOR pos, s32 far, s32 spr
 #endif
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A39A4);
+#ifdef NON_MATCHING
+/*
+================
+func_800A39A4
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A3FEC);
+The handler of the effects of kind 101: after the timer, on its first step it shows each entry
+around the first entry's start (func_800A385C; by fours when the record's D_8012D3F0 word
+unk_8 is below 16), the models at three times their size with a random frame, each starting
+one frame after the one before; with unk_8 2 the unit's object takes func_800892C4. Then it turns
+the models (the faster the less time is left), shrinks them and moves the entries, freeing the
+done ones; below 16 it also shrinks the unit's object back
+
+NON_MATCHING: registers only (6 words): rand() % 7 into model->unk_2 gets $v0/$v1/$a0 where
+retail has $a1 for the quotient and remainder and $a0 for model. A local for it, 7U and a (u8)
+cast tried. The permuter closes it with an int temporary for rand() % 7 declared before all
+other locals: an allocation-order device (Section F), not adopted
+================
+*/
+void func_800A39A4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkObj_8008E14C         *unitObj;
+    VECTOR                  pos;
+    s32                     arg;
+    s32                     phase;
+    s32                     done;
+    s32                     i;
+    s32                     live;
+
+    arg = D_8012D3F0[rec - D_800D2CDC].unk_8;
+    if ( rec->unk_0 == 1 ) {
+        if ( rec->unk_6 != 0 ) {
+            rec->unk_6--;
+            return;
+        }
+        rec->unk_0++;
+        entry = rec->unk_8;
+        pos = rec->unk_8[0].unk_4.unk_C;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( !( entry->unk_0 & 0x1 ) ) {
+                continue;
+            }
+            phase = i;
+            if ( arg < 16 ) {
+                phase = i & 3;
+            }
+            if ( func_800A1778( entry, &model, &obj ) ) {
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                model->unk_1 &= ~0x1;
+                model->unk_1 |= 0x4;
+                model->unk_2 = rand() % 7;
+                model->unk_4.unk_1C.vz = model->unk_4.unk_1C.vy = model->unk_4.unk_1C.vx = 0x3000;
+                func_800A385C( entry, pos, i, arg < 16 );
+                entry->unk_4.unk_8 = i + 1;
+                entry->unk_4.unk_0 = 20;
+                entry->unk_4.unk_4 = 20;
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                rec->unk_6 = 20;
+            } else {
+                func_800A17F0( entry, obj, entry->unk_1, 0 );
+                func_800A385C( entry, pos, phase, arg < 16 );
+                entry->unk_4.unk_8 = i + 1;
+                entry->unk_4.unk_4 = entry->unk_4.unk_0 = phase ? 16 : 8;
+                func_8006CF9C( &entry->unk_4, &obj->unk_4 );
+            }
+        }
+        if ( arg == 2 ) {
+            // RULE-EXCEPTION: R25, a callee without a parameter list (5BA18.h)
+            func_800892C4( func_80071AAC( D_8012D3F0[rec - D_800D2CDC].unk_0 ) );
+        }
+        return;
+    }
+    live = 0;
+    entry = rec->unk_8;
+    for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+        if ( !( entry->unk_0 & 0x1 ) ) {
+            continue;
+        }
+        if ( func_800A1778( entry, &model, &obj ) ) {
+            model->unk_4.unk_4.vx += ( rand() % 4 + 4 ) * 8 + rec->unk_6 * 6;
+            model->unk_4.unk_4.vy += ( rand() % 4 + 4 ) * 8 + rec->unk_6 * 6;
+            model->unk_4.unk_4.vz += ( rand() % 4 + 4 ) * 8 + rec->unk_6 * 6;
+            if ( model->unk_4.unk_1C.vx != 0 ) {
+                model->unk_4.unk_1C.vx -= 0x200;
+                model->unk_4.unk_1C.vy -= 0x200;
+                model->unk_4.unk_1C.vz -= 0x200;
+            }
+            if ( entry->unk_4.unk_8 != 0 ) {
+                if ( --entry->unk_4.unk_8 == 0 ) {
+                    model->unk_1 |= 0x1;
+                }
+                live++;
+            } else {
+                done = func_8006C250( &entry->unk_4 );
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                if ( model->unk_0 ) {
+                    if ( done ) {
+                        live++;
+                    } else {
+                        entry->unk_0 &= ~0x1;
+                        model->unk_0 = 0;
+                    }
+                }
+            }
+        } else if ( entry->unk_4.unk_8 != 0 ) {
+            if ( --entry->unk_4.unk_8 == 0 ) {
+                func_800A17F0( entry, obj, entry->unk_1, 1 );
+            }
+            live++;
+        } else {
+            func_8006C250( &entry->unk_4 );
+            func_8006CF9C( &entry->unk_4, &obj->unk_4 );
+            if ( obj->unk_0 ) {
+                if ( !obj->unk_66 ) {
+                    entry->unk_0 &= ~0x1;
+                    obj->unk_0 = 0;
+                } else {
+                    live++;
+                }
+            }
+        }
+    }
+    if ( arg < 16 ) {
+        // RULE-EXCEPTION: R25, a callee without a parameter list (5BA18.h)
+        unitObj = func_80071AAC( D_8012D3F0[rec - D_800D2CDC].unk_0 );
+        if ( unitObj->unk_0.unk_1C.vx > 0 ) {
+            live++;
+            if ( ( unitObj->unk_0.unk_1C.vy -= 0x80 ) <= 0 ) {
+                unitObj->unk_0.unk_1C.vy = 0;
+                unitObj->unk_0.unk_1C.vx -= 0x100;
+                if ( ( unitObj->unk_0.unk_1C.vz -= 0x100 ) <= 0 ) {
+                    live--;
+                    unitObj->unk_0.unk_1C.vz = 0;
+                    unitObj->unk_0.unk_1C.vx = 0;
+                }
+            }
+        }
+    }
+    if ( !live ) {
+        rec->unk_0 = 0;
+        D_800D3034--;
+    }
+}
+#endif
+
+/*
+================
+func_800A3FEC
+
+The handler of the effects of kind 102: after the timer, on its first step it shows each entry's
+model at three times its size, turned at random, and places it around the first entry's end
+(func_800A385C), each 20 frames long; then it turns the models a little more each frame (the
+faster the less time is left), shrinks them and moves them, freeing them at the end
+================
+*/
+void func_800A3FEC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    VECTOR                  pos;
+    s32                     i;
+    s32                     live;
+
+    if ( rec->unk_0 == 1 ) {
+        if ( rec->unk_6 != 0 ) {
+            rec->unk_6--;
+            return;
+        }
+        rec->unk_0++;
+        entry = rec->unk_8;
+        pos = rec->unk_8[0].unk_4.unk_2C;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( !( entry->unk_0 & 0x1 ) ) {
+                continue;
+            }
+            if ( !func_800A1778( entry, &model, &obj ) ) {
+                continue;
+            }
+            func_80078A7C( entry->unk_2, entry->unk_1 );
+            model->unk_1 |= 0x1;
+            if ( entry->unk_4.unk_4 >= 0 ) {
+                model->unk_1 |= 0x4;
+                model->unk_2 = entry->unk_4.unk_4;
+            }
+            model->unk_4.unk_1C.vz = model->unk_4.unk_1C.vy = model->unk_4.unk_1C.vx = 0x3000;
+            model->unk_4.unk_4.vx = model->unk_4.unk_4.vy = model->unk_4.unk_4.vz = rand() & 0xFFF;
+            func_800A385C( entry, pos, i, 1 );
+            entry->unk_4.unk_0 = 20;
+            entry->unk_4.unk_4 = 20;
+            func_8006CF9C( &entry->unk_4, &model->unk_4 );
+            rec->unk_6 = 20;
+        }
+        return;
+    }
+    live = 0;
+    if ( rec->unk_6 < 0x7D00 ) {
+        rec->unk_6--;
+    }
+    entry = rec->unk_8;
+    for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+        if ( !( entry->unk_0 & 0x1 ) ) {
+            continue;
+        }
+        if ( !func_800A1778( entry, &model, &obj ) ) {
+            continue;
+        }
+        model->unk_4.unk_4.vx += ( rand() % 4 + 4 ) * 8 + rec->unk_6 * 6;
+        model->unk_4.unk_4.vy += ( rand() % 4 + 4 ) * 8 + rec->unk_6 * 6;
+        model->unk_4.unk_4.vz += ( rand() % 4 + 4 ) * 8 + rec->unk_6 * 6;
+        model->unk_4.unk_1C.vx -= 0x266;
+        model->unk_4.unk_1C.vy -= 0x266;
+        model->unk_4.unk_1C.vz -= 0x266;
+        func_8006C250( &entry->unk_4 );
+        func_8006CF9C( &entry->unk_4, &model->unk_4 );
+        if ( model->unk_0 ) {
+            if ( rec->unk_6 <= 0 ) {
+                entry->unk_0 &= ~0x1;
+                model->unk_0 = 0;
+            } else {
+                live++;
+            }
+        }
+    }
+    if ( !live ) {
+        rec->unk_0 = 0;
+        D_800D3034--;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A43C8);
+#ifdef NON_MATCHING
+/*
+================
+func_800A43C8
+
+The handler of the effects of kind 103: from timer 60 down it waits, then shows the entries
+32 frames long, the models stretched in y and the objects on a circle around the first entry
+(func_800A1918), evenly spaced; then it spins the models, and the objects circle inwards and
+rise, with a trail of func_800A1BB0, freeing them at the centre
+
+NON_MATCHING: loop.c reduces &entry->unk_4 to an induction register ($s3) that retail forms
+as entry + 4 at each call, so this needs a seventh saved register (7 words longer). Loop
+increment order and the order of the field copies tried. The unused 0x40 bytes at sp+0x20 are
+a declared entry (decision B2: func_800A4EB4's at sp+0x10, the same slot among its locals)
+================
+*/
+void func_800A43C8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 spawn;      // R36: declared, unused; func_800A4EB4 uses it at sp+0x10, the same slot among its locals
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    s32                     step;
+    s32                     angle;
+    s32                     i;
+    s32                     live;
+
+    if ( rec->unk_0 == 1 ) {
+        if ( rec->unk_6 != 60 ) {
+            rec->unk_6--;
+            return;
+        }
+        rec->unk_0++;
+        entry = rec->unk_8;
+        angle = 0;
+        step = 0x1000 / rec->unk_4;
+        for ( i = 0; i < rec->unk_4; i++, entry++, angle += step ) {
+            if ( !( entry->unk_0 & 0x1 ) ) {
+                continue;
+            }
+            if ( func_800A1778( entry, &model, &obj ) ) {
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                model->unk_1 |= 0x1;
+                model->unk_4.unk_1C.vy = 0x800;
+                entry->unk_4.unk_1C.vy = 0;
+                entry->unk_4.unk_0 = 32;
+                entry->unk_4.unk_4 = 32;
+                entry->unk_4.unk_C.vx = entry->unk_4.unk_2C.vx;
+                entry->unk_4.unk_1C.vx = entry->unk_4.unk_2C.vx;
+                entry->unk_4.unk_C.vy = entry->unk_4.unk_2C.vy;
+                entry->unk_4.unk_C.vz = entry->unk_4.unk_2C.vz;
+                entry->unk_4.unk_1C.vz = entry->unk_4.unk_2C.vz;
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                rec->unk_6 = 32;
+            } else {
+                func_800A17F0( entry, obj, entry->unk_1, 1 );
+                entry->unk_4.unk_1C.vy = angle;
+                entry->unk_4.unk_1C.vz = rec->unk_8[0].unk_4.unk_1C.vz;
+                func_8006CF9C( func_800A1918( &entry->unk_4, entry->unk_4.unk_1C.vy,
+                                              entry->unk_4.unk_1C.vz ),
+                               &obj->unk_4 );
+            }
+        }
+        return;
+    }
+    rand();
+    live = 0;
+    entry = rec->unk_8;
+    for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+        if ( !( entry->unk_0 & 0x1 ) ) {
+            continue;
+        }
+        if ( func_800A1778( entry, &model, &obj ) ) {
+            rec->unk_6--;
+            func_8006C250( &entry->unk_4 );
+            model->unk_4.unk_4.vy += 0x100;
+            func_8006CF9C( &entry->unk_4, &model->unk_4 );
+            if ( model->unk_0 ) {
+                if ( rec->unk_6 <= 0 ) {
+                    entry->unk_0 &= ~0x1;
+                    model->unk_0 = 0;
+                } else {
+                    live++;
+                }
+            }
+        } else {
+            obj = &D_800D2C60[entry->unk_2];
+            if ( obj->unk_66 && obj->unk_0 ) {
+                entry->unk_4.unk_2C.vy -= 0x100;
+                entry->unk_4.unk_1C.vz -= 2;
+                entry->unk_4.unk_1C.vy += 0x100;
+                if ( entry->unk_4.unk_1C.vz > 0 ) {
+                    live++;
+                    func_8006CF9C( func_800A1918( &entry->unk_4, entry->unk_4.unk_1C.vy,
+                                                  entry->unk_4.unk_1C.vz ),
+                                   &obj->unk_4 );
+                    func_800A1BB0( ctx, 0, rec->unk_6, entry->unk_4.unk_2C, 0x7D00 );
+                } else {
+                    entry->unk_4.unk_1C.vz = 0;
+                    entry->unk_0 &= ~0x1;
+                    obj->unk_0 = 0;
+                }
+            }
+        }
+    }
+    if ( !live ) {
+        rec->unk_0 = 0;
+        D_800D3034--;
+        func_800A189C( rec );
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A4794);
 
@@ -2492,6 +3304,135 @@ INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A4AA8);
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A4EB4);
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A52C4);
+#ifdef NON_MATCHING
+/*
+================
+func_800A52C4
+
+The handler of the effects of kind 108: step 1 sets up each entry's model, step 2 shows them
+flat and bright (the third one turned), step 3 turns the second and third ones opposite ways and
+grows them to full height, step 4 (after the timer 60) shrinks the first one back and fades the
+others out, ending the effect when none is left
+
+NON_MATCHING: the frame only (0x98, retail 0x90): the area above the locals holds five 8-byte
+slots for dead pseudos where retail has four (the twin func_800A4EB4 has the same layout as
+retail: entry at sp+0x10, model, obj, four slots). Code otherwise exact. Removing single
+constructs (the inner switches, the colour chain, the i == 2 turn) leaves five
+================
+*/
+void func_800A52C4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 spawn;      // R36: declared, unused; func_800A4EB4 uses it at sp+0x10
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    s32                     i;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+            }
+        }
+        break;
+    case 2:
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                model->unk_1 |= 0x1;
+                model->unk_4.unk_1C.vy = 0;
+                if ( i == 2 ) {
+                    model->unk_4.unk_4.vx = 0x800;
+                }
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0x80;
+                model->unk_1 |= 0x8;
+            }
+        }
+        rec->unk_0++;
+        break;
+    case 3:
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                switch ( i ) {
+                case 1:
+                    model->unk_4.unk_4.vy -= 0x40;
+                    break;
+                case 2:
+                    model->unk_4.unk_4.vy += 0x40;
+                    break;
+                }
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                if ( ( model->unk_4.unk_1C.vy += 0x80 ) < 0x1000 ) {
+                    live++;
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_6 = 60;
+            rec->unk_0++;
+        }
+        break;
+    case 4:
+        entry = rec->unk_8;
+        live = 0;
+        rec->unk_6--;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( !( entry->unk_0 & 0x1 ) || !func_800A1778( entry, &model, &obj ) ) {
+                continue;
+            }
+            switch ( i ) {
+            case 1:
+                model->unk_4.unk_4.vy -= 0x40;
+                break;
+            case 2:
+                model->unk_4.unk_4.vy += 0x40;
+                break;
+            }
+            func_8006CF9C( &entry->unk_4, &model->unk_4 );
+            if ( !model->unk_0 ) {
+                continue;
+            }
+            if ( i == 0 ) {
+                if ( ( model->unk_4.unk_1C.vy -= 0x80 ) > 0 ) {
+                    live++;
+                } else {
+                    entry->unk_0 &= ~0x1;
+                    model->unk_0 = 0;
+                }
+            } else {
+                if ( model->unk_6C[0] ) {
+                    model->unk_6C[0] -= 8;
+                }
+                if ( model->unk_6C[1] ) {
+                    model->unk_6C[1] -= 8;
+                }
+                if ( model->unk_6C[2] ) {
+                    model->unk_6C[2] -= 8;
+                }
+                model->unk_1 |= 0x8;
+                if ( model->unk_6C[0] ) {
+                    live++;
+                } else {
+                    entry->unk_0 &= ~0x1;
+                    model->unk_0 = 0;
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A5730);
 
@@ -2503,27 +3444,437 @@ INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A5EAC);
 ================
 func_800A6510
 
-Word i of the buffer func_80025208 keeps for -3
+Entry i of the buffer func_80025208 keeps for -3: a table of the menus' images, LZSS data
+(func_80064958) or raw (LoadImage)
 ================
 */
-s32 func_800A6510( s32 i )
+void *func_800A6510( s32 i )
 {
-    s32 *table = func_80025208( -3 );
+    void **table = func_80025208( -3 );
 
     return table[i];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A6548);
+/*
+================
+func_800A6548
+
+Sets up the menu block: its panels (func_8005529C) and those of 966F8 and 97C70, the file and
+card of the load and save menus, the colour square D_8011FAA8 and the outlines D_80113630 of
+both frames; the menu stack starts empty
+================
+*/
+void func_800A6548( void )
+{
+    POLY_G4     *poly;
+    s32         i;
+    s32         j;
+
+    func_8005529C( &D_800E0560, 0, &D_800D28F4, 0 );
+    func_8005529C( &D_80104420, 0, &D_800D28FC, 0 );
+    func_8005529C( &D_80104440, 0, &D_800D2904, 0 );
+    func_8005529C( &D_8012F2A8, 0, &D_800D290C, 1 );
+    func_800A792C();
+    func_800A8890();
+    func_8005529C( &D_8012DB20, 0, &D_800D28DC, 0xA );
+    func_8005529C( &D_8012DB78, 0, &D_800D28E4, 0xA );
+    func_8005529C( &D_8012DB90, 0, &D_800D28EC, 0x400A );
+    func_8005529C( &D_800DFE48, 0, &D_800D2914, 8 );
+    func_8005529C( &D_800DFE60, 0, &D_800D291C, 8 );
+    func_8005529C( &D_800DFE80, 0, &D_800D2924, 8 );
+    for ( i = 0; i < 3; i++ ) {
+        func_8005529C( &D_80114DF0[i], 0, &D_800CAC6C[i], 8 );
+    }
+    D_800D2C40 = 0;
+    D_800D2C4A = 0;
+    for ( i = 0; i < 2; i++ ) {
+        poly = &D_8011FAA8[i];
+        SetPolyG4( poly );
+        setRGB0( poly, 0xFF, 0xFF, 0xFF );
+        setRGB1( poly, 0, 0, 0xFF );
+        setRGB2( poly, 0, 0xFF, 0 );
+        setRGB3( poly, 0xFF, 0, 0 );
+        for ( j = 0; j < 2; j++ ) {
+            setLineF5( &D_80113630[i][j] );
+        }
+    }
+    func_800AEC44();
+    D_800D2C84 = 0;
+    D_800D2B28 = 0;
+}
 
 INCLUDE_RODATA("asm/main/nonmatchings/8CCB8", D_8001EFC0);
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A67B0);
+#ifdef NON_MATCHING
+/*
+================
+func_800A67B0
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A6DE8);
+Enters menu id: unless D_800D2B28 is set (the menu below is entered again, func_800A6DE8),
+pushes it on the menu stack with arg1. Then runs the menu's own entry function, most after the
+menu screen is set up: the screen faded (func_80024950, func_80026838) and the menu's images of
+func_800A6510 loaded to VRAM
+
+NON_MATCHING: exact (compiled and gated) once 9EC7C's func_800AF89C takes the byte it is passed
+(retail sets $a0 to arg1 & 0xFF for it; 9EC7C.h declares it void): a header request
+================
+*/
+void func_800A67B0( s16 id, u8 arg1, u8 arg2 )
+{
+    RECT rect;
+
+    D_800D2C50 |= 0x28000000;
+    if ( D_800D2B28 == 0 ) {
+        D_801136AC[D_800D2C84 + 1] = id;
+        D_800DD454[D_800D2C84 + 1] = arg1;
+        D_800D2C84++;
+    }
+    D_800D2B28 = 0;
+    switch ( D_801136AC[D_800D2C84] ) {
+    case 1:
+        func_80024950( 0x20000000, 0 );
+        func_80026838( 0x10 );
+        setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
+        func_80064958( &rect, func_800A6510( 1 ) );
+        setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
+        LoadImage( &rect, func_800A6510( 0 ) );
+        DrawSync( 0 );
+        func_801B20A0();
+        break;
+    case 2:
+        func_80024950( 0x20000000, 0 );
+        func_80026838( 0x10 );
+        setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
+        func_80064958( &rect, func_800A6510( 3 ) );
+        setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
+        LoadImage( &rect, func_800A6510( 2 ) );
+        DrawSync( 0 );
+        func_80024C40( 0x20000000 );
+        func_800A7D28( arg1, arg2 );
+        break;
+    case 3:
+        func_80026838( 1 );
+        func_800A9ED4();
+        break;
+    case 4:
+        func_80026838( 1 );
+        func_800AB288();
+        break;
+    case 5:
+        D_800D2C50 |= 0x200;
+        func_80024950( 0x20000000, 0 );
+        func_80026838( 0x10 );
+        setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
+        func_80064958( &rect, func_800A6510( 5 ) );
+        setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
+        LoadImage( &rect, func_800A6510( 4 ) );
+        setRECT( &rect, 0x190, 0x1E6, 0x10, 0x10 );
+        LoadImage( &rect, func_800A6510( 6 ) );
+        DrawSync( 0 );
+        func_80022948( 0, 0, 0 );
+        func_801BB6D8();
+        break;
+    case 6:
+        D_800D2C50 |= 0x200;
+        func_80024950( 0x20000000, 0 );
+        func_80026838( 0x10 );
+        setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
+        func_80064958( &rect, func_800A6510( 5 ) );
+        setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
+        LoadImage( &rect, func_800A6510( 4 ) );
+        DrawSync( 0 );
+        func_80022948( 0, 0, 0 );
+        func_801BD84C();
+        break;
+    case 7:
+        func_80026838( 1 );
+        func_800AC0B8();
+        break;
+    case 8:
+        func_80026838( 1 );
+        func_800AD6F8( arg1 );
+        break;
+    case 9:
+        func_80024950( 0x20000000, 0 );
+        func_80026838( 0x10 );
+        setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
+        func_80064958( &rect, func_800A6510( 5 ) );
+        setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
+        LoadImage( &rect, func_800A6510( 4 ) );
+        DrawSync( 0 );
+        setRECT( &rect, 0x180, 0x138, 0x4, 0x30 );
+        if ( D_800D2C86 == 0 ) {
+            LoadImage( &rect, func_800A6510( 7 ) );
+        } else {
+            LoadImage( &rect, func_800A6510( 9 ) );
+        }
+        DrawSync( 0 );
+        setRECT( &rect, 0x180, 0x168, 0x10, 0x1 );
+        if ( D_800D2C86 == 0 ) {
+            LoadImage( &rect, func_800A6510( 8 ) );
+        } else {
+            LoadImage( &rect, func_800A6510( 10 ) );
+        }
+        DrawSync( 0 );
+        func_801B6BCC( arg1 );
+        break;
+    case 10:
+        func_80026838( 1 );
+        func_800AE788();
+        break;
+    case 11:
+        func_80026838( 1 );
+        func_800AEFD8();
+        break;
+    case 12:
+        func_80024950( 0x20000000, arg1 + 1 );
+        func_80026838( 0x10 );
+        setRECT( &rect, 0x180, 0x100, 0x20, 0x80 );
+        func_80064958( &rect, func_800A6510( 1 ) );
+        setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x1 );
+        LoadImage( &rect, func_800A6510( 0 ) );
+        DrawSync( 0 );
+        func_80024C40( 0x20000000 );
+        func_80022948( 0, 0, 0 );
+        func_800AF89C( arg1 );
+        break;
+    case 13:
+        D_800D2C50 |= 0x200;
+        func_80026838( 0x10 );
+        func_80022948( 0, 0, 0 );
+        func_800AFFAC();
+        break;
+    case 14:
+        func_80026838( 1 );
+        func_800B04FC();
+        break;
+    }
+}
+#endif
+
+/*
+================
+func_800A6DE8
+
+Leaves the menu on top of the menu stack: its own leave function, with the screen colour put
+back (func_800268DC) for menus 5, 6, 12 and 13; then pops it, and either clears the menu flags
+of D_800D2C50 when the stack is empty or enters the menu below again (func_800A67B0, with
+D_800D2B28 set); the buttons read are cleared
+================
+*/
+void func_800A6DE8( void )
+{
+    switch ( D_801136AC[D_800D2C84] ) {
+    case 1:
+        func_801B2204();
+        break;
+    case 2:
+        func_800A7FA0();
+        break;
+    case 3:
+        func_800A9F74();
+        break;
+    case 4:
+        func_800AB368();
+        break;
+    case 5:
+        func_801BBA3C();
+        func_800268DC( -1, -1, -1 );
+        break;
+    case 6:
+        func_801BDB18();
+        func_800268DC( -1, -1, -1 );
+        break;
+    case 7:
+        func_800AC268();
+        break;
+    case 8:
+        func_800AD900();
+        break;
+    case 9:
+        func_801B6EAC();
+        break;
+    case 10:
+        func_800AE92C();
+        break;
+    case 11:
+        func_800AF0CC();
+        break;
+    case 12:
+        func_800AF9A0();
+        func_800268DC( -1, -1, -1 );
+        break;
+    case 13:
+        func_800B00A0();
+        func_800268DC( -1, -1, -1 );
+        break;
+    case 14:
+        func_800B058C();
+        break;
+    }
+    if ( --D_800D2C84 == 0 ) {
+        D_800D2C50 &= ~0x28000200;
+        func_80026838( 1 );
+    } else {
+        D_800D2B28 = 1;
+        func_800A67B0( D_801136AC[D_800D2C84], D_800DD454[D_800D2C84], 0 );
+    }
+    D_800D3018 = 0;
+    D_800D2FF4 = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A6FB0);
+#ifdef NON_MATCHING
+/*
+================
+func_800A6FB0
+
+The pad step of the menu on top of the menu stack, while D_800D2C50 bit 29 (a menu is open) is
+set: each menu's own pad function gets pad; after the UT0.OVR menus (1, 5, 6, 9) bit 29 is set
+again if they cleared it (func_80024C40). Returns pad
+
+NON_MATCHING: exact (compiled and gated) with prototypes this unit may not add: 966F8's
+func_800A8224, 97C70's func_800A9FBC, func_800AB3B0 and func_800AC2B0 (s32 pad), UT0.OVR's
+func_801B2B50 and func_801B6F28, and ut0.h's func_801BCEAC and func_801BDB78 taking the pad
+(retail passes it in $a0; their C bodies ignore it): a header request
+================
+*/
+s32 func_800A6FB0( s32 pad )
+{
+    if ( !( D_800D2C50 & 0x20000000 ) ) {
+        return pad;
+    }
+    switch ( D_801136AC[D_800D2C84] ) {
+    case 1:
+        func_801B2B50( pad );
+        if ( !( D_800D2C50 & 0x20000000 ) ) {
+            func_80024C40( 0x20000000 );
+        }
+        return pad;
+    case 2:
+        func_800A8224( pad );
+        return pad;
+    case 3:
+        func_800A9FBC( pad );
+        return pad;
+    case 4:
+        func_800AB3B0( pad );
+        return pad;
+    case 5:
+        func_801BCEAC( pad );
+        if ( !( D_800D2C50 & 0x20000000 ) ) {
+            func_80024C40( 0x20000000 );
+        }
+        return pad;
+    case 6:
+        func_801BDB78( pad );
+        if ( !( D_800D2C50 & 0x20000000 ) ) {
+            func_80024C40( 0x20000000 );
+        }
+        return pad;
+    case 7:
+        func_800AC2B0( pad );
+        return pad;
+    case 8:
+        func_800AE180( pad );
+        return pad;
+    case 9:
+        func_801B6F28( pad );
+        if ( !( D_800D2C50 & 0x20000000 ) ) {
+            func_80024C40( 0x20000000 );
+        }
+        return pad;
+    case 10:
+        func_800AE974( pad );
+        return pad;
+    case 11:
+        func_800AF0F4( pad );
+        return pad;
+    case 12:
+        func_800AF9C8( pad );
+        return pad;
+    case 13:
+        func_800B00C0( pad );
+        return pad;
+    case 14:
+        func_800B05B4( pad );
+        return pad;
+    }
+    return pad;
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A7128);
+#ifdef NON_MATCHING
+/*
+================
+func_800A7128
+
+Draws the menu on top of the menu stack, while D_800D2C50 bit 29 is set: each menu's own draw
+function into main()'s OT 4 (ot[4] + 1 for menus 1, 5, 6, 9 and 11, else ot[4] + 2) with buf
+
+NON_MATCHING: exact (compiled and gated) with prototypes this unit may not add: 966F8's
+func_800A7998, 97C70's func_800A8D44 and func_800AAB04, 9E058's func_800AEC78 and
+func_800AF580 (u_long *ot, s32 buf), and UT0.OVR's func_801B0AD4, func_801B5A48, func_801BB41C
+and func_801BD438: a header request
+================
+*/
+void func_800A7128( u_long **ot, s32 buf )
+{
+    u_long  *menuOt;
+    s32     id = D_801136AC[D_800D2C84];
+
+    menuOt = ot[4] + ( ( id == 11 || id == 1 || id == 5 || id == 6 || id == 9 ) ? 1 : 2 );
+    if ( !( D_800D2C50 & 0x20000000 ) ) {
+        return;
+    }
+    switch ( D_801136AC[D_800D2C84] ) {
+    case 1:
+        func_801B0AD4( menuOt, buf );
+        break;
+    case 2:
+        func_800A7998( menuOt, buf );
+        break;
+    case 3:
+        func_800A8D44( menuOt, buf );
+        break;
+    case 4:
+        func_800AAB04( menuOt, buf );
+        break;
+    case 5:
+        func_801BB41C( menuOt, buf );
+        break;
+    case 6:
+        func_801BD438( menuOt, buf );
+        break;
+    case 7:
+        func_800ABA94( menuOt, buf );
+        break;
+    case 8:
+        func_800AD4A4( menuOt, buf );
+        break;
+    case 9:
+        func_801B5A48( menuOt, buf );
+        break;
+    case 10:
+        func_800AE594( menuOt, buf );
+        break;
+    case 11:
+        func_800AEC78( menuOt, buf );
+        break;
+    case 12:
+        func_800AF580( menuOt, buf );
+        break;
+    case 13:
+        func_800AF9F4( menuOt, buf );
+        break;
+    case 14:
+        func_800B02A0( menuOt );
+        break;
+    }
+}
+#endif
 
 /*
 ================
