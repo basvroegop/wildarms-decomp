@@ -14,4 +14,8 @@ int  main( int argc, char **argv );
 // this unit's .data
 extern unkStageHandler_t    D_80157A20[2];  // the handler table main dispatches through
 
+// this unit's .data (still asm)
+extern unk800D2D38_t        D_80157A60[32]; // the records main runs the program for
+extern unkActorAnim_t       D_80157E60[32]; // the animation records of the records
+
 #endif /* CDSTG102_77F8_H */

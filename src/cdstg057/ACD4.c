@@ -5,7 +5,44 @@
 #include <abs.h>
 #include "cdstg057/ACD4.h"
 
-INCLUDE_ASM("asm/cdstg057/nonmatchings/ACD4", func_80159CD4);
+/*
+================
+func_80159CD4
+
+1 when the string of script variable 0 is the one D_8015A334 points at ("Demon Gate"), else 0
+================
+*/
+s32 func_80159CD4( void )
+{
+    char    *a;
+    char    *b;
+    s32     len;
+    s32     i;
+
+    // RULE-EXCEPTION: R30, i is the first string's length as well: retail keeps both in one
+    // register, and a length of its own moves it
+    a = D_8015F634->unk_44->unk_0[0].str;
+    i = 0;
+    while ( *a++ != '\0' ) {
+        i++;
+    }
+    b = D_8015A334;
+    len = 0;
+    while ( *b++ != '\0' ) {
+        len++;
+    }
+    if ( i != len ) {
+        return 0;
+    }
+    a = D_8015F634->unk_44->unk_0[0].str;
+    b = D_8015A334;
+    for ( i = 0; i < len; i++ ) {
+        if ( *b++ != *a++ ) {
+            break;
+        }
+    }
+    return i >= len;
+}
 
 INCLUDE_ASM("asm/cdstg057/nonmatchings/ACD4", func_80159D94);
 

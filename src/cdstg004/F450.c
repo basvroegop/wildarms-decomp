@@ -51,7 +51,19 @@ void func_8015E4DC( void )
     }
 }
 
-INCLUDE_ASM("asm/cdstg004/nonmatchings/F450", func_8015E554);
+/*
+================
+func_8015E554
+
+Keeps the party leader's place in D_8015F2B4 / D_8015F2B8: 1 once it is past z 1200, else 0
+================
+*/
+s32 func_8015E554( void )
+{
+    D_8015F2B4 = D_8015F634->unk_18->unk_408->unk_0.unk_4;
+    D_8015F2B8 = D_8015F634->unk_18->unk_408->unk_0.unk_8;
+    return D_8015F2B8 > 1200;
+}
 
 /*
 ================

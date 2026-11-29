@@ -5,17 +5,118 @@
 #include <abs.h>
 #include "cdstg076/4C58.h"
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80153C58);
+/*
+================
+func_80153C58
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80153D38);
+Init handler: points D_8015DE50 at the work area D_80159A00; unless a record of handler 1
+runs already, takes the first free record for handler n and sets up both buffers' two black
+tiles
+================
+*/
+void func_80153C58( s32 n )
+{
+    unk800D2D38_t   *rec;
+    TILE            *tile;
+    s32             i;
+    s32             buf;
+    s32             j;
+
+    D_8015DE50 = &D_80159A00;
+    rec = D_80158FF8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 1 ) {
+            return;
+        }
+    }
+    rec = D_80158FF8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            // RULE-EXCEPTION: R31, setTile stores the length alone (sb); retail writes the
+            // whole tag word, length 3 and no link, then code 0x61
+            for ( buf = 0; buf < 2; buf++ ) {
+                for ( j = 0; j < 2; j++ ) {
+                    tile = &D_8015DE50->unk_0[buf][j];
+                    tile->tag = 3 << 24;
+                    setcode( tile, 0x61 );
+                    setRGB0( tile, 0, 0, 0 );
+                }
+            }
+            return;
+        }
+    }
+}
+
+/*
+================
+func_80153D38
+
+Update handler of func_80153C58's record: adds the buffer's two tiles to ordering table 3
+(entry 1), 320 x 64 at the top and the bottom of the screen
+================
+*/
+void func_80153D38( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    TILE    *tile;
+    u_long  *ot;
+    s32     x;
+    s32     y;
+    s32     j;
+
+    ot = &arg->unk_0[3][1];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A - 32;
+    for ( j = 0; j < 2; j++ ) {
+        tile = &D_8015DE50->unk_0[buf][j];
+        tile->y0 = y;
+        y += 208;
+        tile->x0 = x;
+        setWH( tile, 320, 64 );
+        addPrim( ot, tile );
+    }
+}
 
 INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80153DDC);
 
 INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_801540C0);
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80154358);
+/*
+================
+func_80154358
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_8015439C);
+Sets unk_1A of the first record of handler 2
+================
+*/
+void func_80154358( void )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    rec = D_80158FF8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 2 ) {
+            rec->unk_1A = 1;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_8015439C
+
+Starts point i of the work area again: at 0, -256, with a random z and unk_6 in -120..119
+================
+*/
+void func_8015439C( s32 i )
+{
+    D_8015DE50->unk_3B20[i].unk_0 = 0;
+    D_8015DE50->unk_3B20[i].unk_2 = -256;
+    D_8015DE50->unk_3B20[i].unk_4 = D_8015F634->rand() % 240 - 120;
+    D_8015DE50->unk_3B20[i].unk_6 = D_8015F634->rand() % 240 - 120;
+}
 
 INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_8015448C);
 
@@ -25,37 +126,355 @@ INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80154958);
 
 INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80154A5C);
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80154C08);
+/*
+================
+func_80154C08
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80154CE4);
+Init handler: takes the first free record for handler n and sets up both buffers' shaded band
+(black at the top, 0x2D grey at the bottom, subtractive) and its draw mode
+================
+*/
+void func_80154C08( s32 n )
+{
+    unk800D2D38_t   *rec;
+    POLY_G4         *poly;
+    s32             i;
+    s32             buf;
+
+    rec = D_80158FF8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            // RULE-EXCEPTION: R31, setPolyG4 stores the length alone (sb); retail writes the
+            // whole tag word, length 8 and no link, then code 0x3A
+            for ( buf = 0; buf < 2; buf++ ) {
+                poly = &D_8015DE50->unk_4160[buf];
+                poly->tag = 8 << 24;
+                setcode( poly, 0x3A );
+                setRGB0( poly, 0, 0, 0 );
+                setRGB1( poly, 0, 0, 0 );
+                setRGB2( poly, 0x2D, 0x2D, 0x2D );
+                setRGB3( poly, 0x2D, 0x2D, 0x2D );
+                setStgDrawMode( &D_8015DE50->unk_41A8[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
+            }
+            return;
+        }
+    }
+}
+
+/*
+================
+func_80154CE4
+
+Update handler of func_80154C08's record: adds the buffer's band (320 x 144, 32 below the top of
+the screen) and its draw mode to ordering table 3 (entry 1)
+================
+*/
+void func_80154CE4( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long  *ot;
+    s32     x;
+    s32     y;
+
+    ot = arg->unk_0[3];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    setXY4( &D_8015DE50->unk_4160[buf], x, y + 32, x + 320, y + 32, x, y + 176, x + 320, y + 176 );
+    addPrim( &ot[1], &D_8015DE50->unk_4160[buf] );
+    addPrim( &ot[1], &D_8015DE50->unk_41A8[buf] );
+}
 
 INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80154DDC);
 
 INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80154F04);
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_801550F4);
+/*
+================
+func_801550F4
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_801551A0);
+Init handler: takes the first free record for handler n with unk_1A cleared, and starts main's
+colour fade: on, 0x7FFF, colours 160, 160 and 128 x 4
+================
+*/
+void func_801550F4( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    rec = D_80158FF8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_1A = 0;
+            D_8015F634->unk_34->unk_0 = 1;
+            D_8015F634->unk_34->unk_2 = 0x7FFF;
+            D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = 160;
+            D_8015F634->unk_34->unk_A = D_8015F634->unk_34->unk_C = 128;
+            D_8015F634->unk_34->unk_E = D_8015F634->unk_34->unk_10 = 128;
+            rec->unk_0 = NULL;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_801551A0
+
+Update handler of func_801550F4's record: the fade's last four colours swing by 24 around 96
+with the cosine of the record's angle unk_1A (up by 64 a frame), and the first layer record
+gets flags 3
+================
+*/
+void func_801551A0( unk800D2D38_t *rec )
+{
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    rec->unk_14 = D_8015F634->rcos( rec->unk_1A ) * 24 / 4096 + 96;
+    rec->unk_1A += 64;
+    D_8015F634->unk_34->unk_2 = 0x7FFF;
+    D_8015F634->unk_34->unk_A = D_8015F634->unk_34->unk_C = D_8015F634->unk_34->unk_E =
+        D_8015F634->unk_34->unk_10 = rec->unk_14;
+    D_8015F634->unk_1C[0]->unk_0 |= 3;
+}
 
 INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80155270);
 
 INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80155420);
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80155698);
+/*
+================
+func_80155698
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80155778);
+Gives the record a random speed (8..23) in the direction angle: its step unk_1A, unk_1C
+================
+*/
+void func_80155698( unk800D2D38_t *rec, s16 angle )
+{
+    s32 s;
+    s32 c;
+    s32 speed;
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_801558B4);
+    s = D_8015F634->rsin( angle );
+    c = D_8015F634->rcos( angle );
+    speed = D_8015F634->rand() % 16 + 8;
+    rec->unk_1A = speed * c / 4096;
+    rec->unk_1C = speed * s / 4096;
+}
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_8015596C);
+/*
+================
+func_80155778
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80155AA4);
+Init handler: takes the first 24 free records for handler n, at script variables 0, 1 (in
+tiles), each going out in its own direction (170 apart) for 64 frames, with its own animation
+record (resource 403, entry 6)
+================
+*/
+void func_80155778( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             count;
+    s32             i;
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80155B8C);
+    rec = D_80158FF8;
+    count = 0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( count >= 24 ) {
+            break;
+        }
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            func_80155698( rec, count * 170 );
+            rec->unk_14 = D_8015F634->unk_44->unk_0[0].n * 16;
+            rec->unk_16 = D_8015F634->unk_44->unk_0[1].n * 16;
+            rec->unk_18 = 64;
+            rec->unk_0 = &D_801593F8[i];
+            rec->unk_0->unk_16 = 0x1000;
+            rec->unk_0->unk_1D = 1;
+            rec->unk_0->unk_10 = 403;
+            rec->unk_0->unk_14 = 6;
+            count++;
+            rec->unk_0->unk_2A = 0;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80155C70);
+/*
+================
+func_801558B4
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80155D5C);
+Update handler of func_80155778's records: unless main's flags 0xE0000004, keeps the animation
+at the record's place (in 16ths) on the screen, moves the record by its step, and ends it once
+its frames unk_18 have run out
+================
+*/
+void func_801558B4( unk800D2D38_t *rec )
+{
+    unk80120280_t *layer;
+
+    layer = D_8015F634->unk_1C[0];
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    rec->unk_0->unk_26 = rec->unk_14 / 16 - layer->unk_C - 160;
+    rec->unk_0->unk_28 = rec->unk_16 / 16 - layer->unk_10 - 120;
+    rec->unk_14 += rec->unk_1A;
+    rec->unk_16 += rec->unk_1C;
+    if ( --rec->unk_18 == 0 ) {
+        rec->unk_4 = 0;
+    }
+}
+
+/*
+================
+func_8015596C
+
+Starts the record over at a random place (x -64..63, y -104..-199, in 16ths) with a random
+step (x -24..23, y 64..127)
+================
+*/
+void func_8015596C( unk800D2D38_t *rec )
+{
+    rec->unk_14 = ( D_8015F634->rand() % 128 - 64 ) * 16;
+    rec->unk_16 = ( -104 - D_8015F634->rand() % 96 ) * 16;
+    rec->unk_1A = D_8015F634->rand() % 48 - 24;
+    rec->unk_1C = D_8015F634->rand() % 64 + 64;
+}
+
+/*
+================
+func_80155AA4
+
+Init handler: takes the first 28 free records for handler n, each started over by
+func_8015596C, with its own animation record (resource 403, entry 10)
+================
+*/
+void func_80155AA4( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             count;
+    s32             i;
+
+    rec = D_80158FF8;
+    count = 0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( count >= 28 ) {
+            break;
+        }
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            func_8015596C( rec );
+            rec->unk_0 = &D_801593F8[i];
+            rec->unk_0->unk_16 = 0x1002;
+            rec->unk_0->unk_1D = 1;
+            rec->unk_0->unk_10 = 403;
+            rec->unk_0->unk_14 = 10;
+            count++;
+            rec->unk_0->unk_2A = 0;
+        }
+    }
+}
+
+/*
+================
+func_80155B8C
+
+Update handler of func_80155AA4's records: unless main's flags 0xE0000004, keeps the animation
+at the record's place (in 16ths) and moves the record by its step; below y 0x580 it starts
+over at the top (y -0x680) with its animation restarted
+================
+*/
+void func_80155B8C( unk800D2D38_t *rec )
+{
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+    }
+    rec->unk_0->unk_26 = rec->unk_14 / 16;
+    rec->unk_0->unk_28 = rec->unk_16 / 16;
+    rec->unk_14 += rec->unk_1A;
+    rec->unk_16 += rec->unk_1C;
+    if ( rec->unk_16 >= 0x580 ) {
+        func_8015596C( rec );
+        rec->unk_16 = -0x680;
+        rec->unk_0->unk_1A = -1;
+        rec->unk_0->unk_18 = 0;
+    }
+}
+
+/*
+================
+func_80155C70
+
+Starts point i of D_8015DE90 again: x -250..249, y -200..199, z 0x1000
+================
+*/
+void func_80155C70( s32 i )
+{
+    D_8015DE90[i].vx = D_8015F634->rand() % 500 - 250;
+    D_8015DE90[i].vy = D_8015F634->rand() % 400 - 200;
+    D_8015DE90[i].vz = 0x1000;
+}
+
+/*
+================
+func_80155D5C
+
+Init handler: takes the first free record for handler n, clears the turn D_8015DE38, sets the
+translation (0, -64, 512) and the scale (1.5, 1.5, 1), and starts the 128 points of
+D_8015DE90 with their quads (8 x 8) in both buffers and their order D_80158EF8 (4 i)
+================
+*/
+void func_80155D5C( s32 n )
+{
+    unk800D2D38_t   *rec;
+    POLY_FT4        *poly;
+    s32             i;
+    s32             buf;
+    s32             j;
+
+    rec = D_80158FF8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            D_8015DE38.vx = 0;
+            D_8015DE38.vy = 0;
+            D_8015DE38.vz = 0;
+            D_8015DE58.vx = 0;
+            D_8015DE58.vy = -64;
+            D_8015DE58.vz = 512;
+            D_8015DE40.vx = 0x1800;
+            D_8015DE40.vy = 0x1800;
+            D_8015DE40.vz = 0x1000;
+            // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
+            // whole tag word, length 9 and no link, then code 0x2F
+            for ( buf = 0; buf < 2; buf++ ) {
+                for ( j = 0; j < 128; j++ ) {
+                    func_80155C70( j );
+                    D_80158EF8[j] = j * 4;
+                    poly = &D_801566F8[buf][j];
+                    poly->tag = 9 << 24;
+                    setcode( poly, 0x2F );
+                    poly->tpage = getTPage( 0, 1, 704, 256 );
+                    poly->clut = getClut( 0, 497 );
+                    setUV4( poly, 0, 0, 8, 0, 0, 8, 8, 8 );
+                }
+            }
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80155EDC);
 

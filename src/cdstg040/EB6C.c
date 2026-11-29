@@ -77,9 +77,53 @@ void func_8015DD0C( void )
     }
 }
 
-INCLUDE_ASM("asm/cdstg040/nonmatchings/EB6C", func_8015DDD4);
+/*
+================
+func_8015DDD4
 
-INCLUDE_ASM("asm/cdstg040/nonmatchings/EB6C", func_8015DE40);
+The first actor of kind script variable 18: its direction and unk_22 to -1
+================
+*/
+void func_8015DDD4( void )
+{
+    UnkActor_8003ADE8   *actor;
+    s32                 n;
+    s32                 i;
+
+    n = D_8015F634->unk_28;
+    actor = D_8015F634->unk_2C;
+    for ( i = 0; i < n; i++, actor++ ) {
+        if ( actor->unk_4->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
+            actor->unk_3C.unk_20 = -1;
+            actor->unk_3C.unk_22 = -1;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_8015DE40
+
+The first actor of kind script variable 18: its direction and unk_22 to 12
+================
+*/
+void func_8015DE40( void )
+{
+    UnkActor_8003ADE8   *actor;
+    s32                 n;
+    s32                 i;
+
+    n = D_8015F634->unk_28;
+    actor = D_8015F634->unk_2C;
+    for ( i = 0; i < n; i++, actor++ ) {
+        if ( actor->unk_4->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
+            actor->unk_3C.unk_20 = 12;
+            actor->unk_3C.unk_22 = 12;
+            return;
+        }
+    }
+}
 
 /*
 ================

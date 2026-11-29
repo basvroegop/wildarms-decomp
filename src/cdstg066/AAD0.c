@@ -214,7 +214,22 @@ void func_8015A0D8( void )
     }
 }
 
-INCLUDE_ASM("asm/cdstg066/nonmatchings/AAD0", func_8015A190);
+/*
+================
+func_8015A190
+
+1 while the party leader is inside x 664..696, z 2557..2587, else 0
+================
+*/
+s32 func_8015A190( void )
+{
+    s32 x;
+    s32 z;
+
+    x = D_8015F634->unk_18->unk_408->unk_0.unk_4;
+    z = D_8015F634->unk_18->unk_408->unk_0.unk_8;
+    return x >= 664 && x <= 696 && z >= 2557 && z <= 2587;
+}
 
 INCLUDE_RODATA("asm/cdstg066/nonmatchings/AAD0", D_8014F040);
 

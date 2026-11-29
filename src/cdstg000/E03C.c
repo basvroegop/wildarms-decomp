@@ -7,6 +7,30 @@
 
 INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015D03C);
 
+#ifdef NON_MATCHING
+/*
+================
+func_8015D03C
+
+1 when the player record's unk_12 is set and its unk_14E is 2, else 0
+
+Parked: retail keeps the player record in a0 and unk_12 in v1; every spelling tried
+(&&, ?:, a result local set first or later, if / return) puts the record in v1 or a0 with
+unk_12 in v0 (permuter: no honest state)
+================
+*/
+s32 func_8015D03C( void )
+{
+    unk801341E8_t *player;
+
+    player = D_8015F634->unk_18->unk_410;
+    if ( player->unk_12 != 0 ) {
+        return player->unk_14E == 2;
+    }
+    return 0;
+}
+#endif
+
 /*
 ================
 func_8015D080
@@ -25,15 +49,171 @@ INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015DD98);
 
 INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015E028);
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015E404);
+/*
+================
+func_8015E404
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015E5C8);
+Init handler: takes the first eight free records for handler n, each at a random place
+(x 96..223, y 240..367) with a random sideways step (16..79, either way, in unk_1A) and fall
+speed (16..47), a delay of 60 frames and its own animation record (resource 401, entry 3)
+================
+*/
+void func_8015E404( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             count;
+    s32             i;
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015E6B8);
+    rec = D_8015F710;
+    count = 0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( count >= 8 ) {
+            break;
+        }
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_8 = ( D_8015F634->rand() & 0x7F ) + 96;
+            rec->unk_C = ( D_8015F634->rand() & 0x7F ) + 240;
+            rec->unk_14 = ( D_8015F634->rand() & 0x3F ) + 16;
+            rec->unk_1A = D_8015F634->rand() & 1 ? 1 : -1;
+            count++;
+            rec->unk_16 = ( D_8015F634->rand() & 0x1F ) + 16;
+            rec->unk_1C = 0;
+            rec->unk_10 = 60;
+            rec->unk_0 = &D_8015FB10[i];
+            rec->unk_0->unk_16 = 0x1002;
+            rec->unk_0->unk_1D = 1;
+            rec->unk_0->unk_10 = 401;
+            rec->unk_0->unk_14 = 3;
+            rec->unk_0->unk_26 = 320;
+            rec->unk_0->unk_28 = 240;
+            rec->unk_0->unk_2A = 0;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015E824);
+/*
+================
+func_8015E5C8
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015E910);
+Update handler: unless main's flags 0xE0000004, once the delay unk_10 has run out, the record
+falls: x by unk_14 / 16 times unk_1A (unk_14 going down to -96), y by its speed unk_16 in 16ths
+(the fraction kept in unk_1C); its animation follows, and the record ends above y -6
+================
+*/
+void func_8015E5C8( unk800D2D38_t *rec )
+{
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    if ( --rec->unk_10 > 0 ) {
+        return;
+    }
+    rec->unk_10 = 0;
+    rec->unk_8 -= ( rec->unk_14 >> 4 ) * rec->unk_1A;
+    if ( rec->unk_14 > -96 ) {
+        rec->unk_14--;
+    }
+    rec->unk_1C += rec->unk_16;
+    rec->unk_C -= rec->unk_1C >> 4;
+    rec->unk_1C &= 0xF;
+    rec->unk_0->unk_26 = rec->unk_8 - 160;
+    rec->unk_0->unk_28 = rec->unk_C - 120;
+    if ( rec->unk_C < -6 ) {
+        rec->unk_4 = 0;
+    }
+}
+
+/*
+================
+func_8015E6B8
+
+Starts the record over: at a random height (x -120..119 tiles, z 120, in 16ths), with a random
+step (x -16..15, z 16..51), a random delay below 300 (unk_1A), and its animation at 208, 120
+================
+*/
+void func_8015E6B8( unk800D2D38_t *rec )
+{
+    rec->unk_8 = ( D_8015F634->rand() % 240 - 120 ) * 16;
+    rec->unk_C = 0x780;
+    rec->unk_14 = D_8015F634->rand() % 32 - 16;
+    rec->unk_16 = D_8015F634->rand() % 36 + 16;
+    rec->unk_1A = D_8015F634->rand() % 300;
+    rec->unk_0->unk_26 = 208;
+    rec->unk_0->unk_28 = 120;
+}
+
+/*
+================
+func_8015E824
+
+Init handler: takes the first two free records for handler n, each started over by
+func_8015E6B8 and its delay cleared again, with its own animation record (resource 401, entry 3)
+================
+*/
+void func_8015E824( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             count;
+    s32             i;
+
+    rec = D_8015F710;
+    count = 0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( count >= 2 ) {
+            break;
+        }
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            func_8015E6B8( rec );
+            rec->unk_1A = 0;
+            rec->unk_0 = &D_8015FB10[i];
+            rec->unk_0->unk_16 = 0x1002;
+            rec->unk_0->unk_1D = 1;
+            rec->unk_0->unk_10 = 401;
+            rec->unk_0->unk_14 = 3;
+            rec->unk_0->unk_2A = 0;
+            count++;
+        }
+    }
+}
+
+/*
+================
+func_8015E910
+
+Update handler of func_8015E824's records: unless main's flags 0xE0000004. While the player
+record's unk_12 is set and its unk_14E is 1, the animation stays at 208, 120; otherwise, once
+the delay unk_1A has run out, the record drifts by its step against the player's step, and
+starts over by func_8015E6B8 once it is more than 0xB00 / 0x780 off in x / z
+================
+*/
+void func_8015E910( unk800D2D38_t *rec )
+{
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    if ( D_8015F634->unk_18->unk_410->unk_12 != 0 && D_8015F634->unk_18->unk_410->unk_14E == 1 ) {
+        rec->unk_0->unk_26 = 208;
+        rec->unk_0->unk_28 = 120;
+        return;
+    }
+    if ( --rec->unk_1A > 0 ) {
+        return;
+    }
+    rec->unk_1A = 0;
+    rec->unk_8 = rec->unk_8 + rec->unk_14 - D_8015F634->unk_18->unk_410->unk_4 * 16;
+    rec->unk_C = rec->unk_C - rec->unk_16 - D_8015F634->unk_18->unk_410->unk_8 * 16;
+    rec->unk_0->unk_26 = rec->unk_8 / 16;
+    rec->unk_0->unk_28 = rec->unk_C / 16;
+    if ( ABS( rec->unk_C ) > 0x780 || ABS( rec->unk_8 ) > 0xB00 ) {
+        func_8015E6B8( rec );
+    }
+}
 
 /*
 ================
@@ -56,23 +236,206 @@ s32 func_8015EAA0( s32 kind )
     return i;
 }
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015EAFC);
+/*
+================
+func_8015EAFC
+
+Init handler: takes the first free record for handler n with unk_8 0, unk_C 8 and unk_10
+cleared
+================
+*/
+void func_8015EAFC( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    rec = D_8015F710;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            // R36: the actor's index is looked up and not used
+            func_8015EAA0( D_8015F634->unk_44->unk_0[0].n );
+            rec->unk_8 = 0;
+            rec->unk_C = 8;
+            rec->unk_10 = 0;
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015EB8C);
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015EDC8);
+/*
+================
+func_8015EDC8
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015EE48);
+Update handler: moves the record by its step (unk_14, unk_16, in 16ths), puts its animation
+there, and ends the record after 24 frames
+================
+*/
+void func_8015EDC8( unk800D2D38_t *rec )
+{
+    rec->unk_8 += rec->unk_14;
+    rec->unk_C += rec->unk_16;
+    rec->unk_0->unk_26 = rec->unk_8 / 16;
+    rec->unk_0->unk_28 = rec->unk_C / 16;
+    if ( ++rec->unk_10 >= 24 ) {
+        rec->unk_4 = 0;
+    }
+}
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015EEC8);
+/*
+================
+func_8015EE48
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015F020);
+Init handler: takes the first free record for handler n, for the actor of the kind in script
+variable 0 (unk_18), with unk_10 cleared
+================
+*/
+void func_8015EE48( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015F0A0);
+    rec = D_8015F710;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_18 = func_8015EAA0( D_8015F634->unk_44->unk_0[0].n );
+            rec->unk_10 = 0;
+            return;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015F198);
+/*
+================
+func_8015EEC8
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015F218);
+Update handler of func_8015EE48's record: every 420 frames puts its actor on one of the eight
+spots D_8015F63C at random; the count stops while the party leader is within 16 of the actor
+================
+*/
+void func_8015EEC8( unk800D2D38_t *rec )
+{
+    unk80133EBC_t       *leader;
+    s32                 spot;
+    s32                 dx;
+    s32                 dz;
+
+    if ( rec->unk_10 == 0 ) {
+        spot = D_8015F634->rand() % 8;
+        D_8015F634->unk_2C[rec->unk_18].unk_3C.unk_4 = D_8015F63C[spot][0];
+        D_8015F634->unk_2C[rec->unk_18].unk_3C.unk_8 = D_8015F63C[spot][1];
+        rec->unk_10 = 420;
+    }
+    leader = D_8015F634->unk_18->unk_408;
+    dx = ABS( D_8015F634->unk_2C[rec->unk_18].unk_3C.unk_4 - leader->unk_0.unk_4 );
+    dz = ABS( D_8015F634->unk_2C[rec->unk_18].unk_3C.unk_8 - leader->unk_0.unk_8 );
+    if ( dx > 16 || dz > 16 ) {
+        rec->unk_10--;
+    }
+}
+
+/*
+================
+func_8015F020
+
+Init handler: as func_8015EE48
+================
+*/
+void func_8015F020( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    rec = D_8015F710;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_18 = func_8015EAA0( D_8015F634->unk_44->unk_0[0].n );
+            rec->unk_10 = 0;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_8015F0A0
+
+Update handler of func_8015F020's record: every 300 frames puts its actor on one of the four
+spots D_8015F65C at random
+================
+*/
+void func_8015F0A0( unk800D2D38_t *rec )
+{
+    s32 spot;
+
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    if ( rec->unk_10 == 0 ) {
+        spot = D_8015F634->rand() % 4;
+        D_8015F634->unk_2C[rec->unk_18].unk_3C.unk_4 = D_8015F65C[spot][0];
+        D_8015F634->unk_2C[rec->unk_18].unk_3C.unk_8 = D_8015F65C[spot][1];
+        rec->unk_10 = 300;
+    }
+    rec->unk_10--;
+}
+
+/*
+================
+func_8015F198
+
+Init handler: as func_8015EE48
+================
+*/
+void func_8015F198( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    rec = D_8015F710;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_18 = func_8015EAA0( D_8015F634->unk_44->unk_0[0].n );
+            rec->unk_10 = 0;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_8015F218
+
+Update handler of func_8015F198's record: every 300 frames puts its actor on one of the ten
+spots D_8015F66C at random
+================
+*/
+void func_8015F218( unk800D2D38_t *rec )
+{
+    s32 spot;
+
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    if ( rec->unk_10 == 0 ) {
+        spot = D_8015F634->rand() % 10;
+        D_8015F634->unk_2C[rec->unk_18].unk_3C.unk_4 = D_8015F66C[spot][0];
+        D_8015F634->unk_2C[rec->unk_18].unk_3C.unk_8 = D_8015F66C[spot][1];
+        rec->unk_10 = 300;
+    }
+    rec->unk_10--;
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_8015F694[9] = {

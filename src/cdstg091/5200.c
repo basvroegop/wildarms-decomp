@@ -26,11 +26,49 @@ s32 func_80154200( s32 kind )
     return i;
 }
 
-INCLUDE_ASM("asm/cdstg091/nonmatchings/5200", func_8015425C);
+/*
+================
+func_8015425C
+
+Init handler: takes the first free record for handler n, for the actor of the kind in script
+variable 0 (unk_18), with unk_10 cleared
+================
+*/
+void func_8015425C( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    rec = D_801548B8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_10 = 0;
+            rec->unk_18 = func_80154200( D_8015F634->unk_44->unk_0[0].n );
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg091/nonmatchings/5200", func_801542DC);
 
-INCLUDE_ASM("asm/cdstg091/nonmatchings/5200", func_801544E4);
+/*
+================
+func_801544E4
+
+Update handler: keeps the animation at the record's place on the screen, and ends the record
+after 25 frames
+================
+*/
+void func_801544E4( unk800D2D38_t *rec )
+{
+    rec->unk_0->unk_26 = rec->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
+    rec->unk_0->unk_28 = rec->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
+    if ( ++rec->unk_10 >= 25 ) {
+        rec->unk_4 = 0;
+    }
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_80154874[2] = {

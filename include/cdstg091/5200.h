@@ -14,4 +14,7 @@ int  main( int argc, char **argv );
 // this unit's .data
 extern unkStageHandler_t    D_80154874[2];  // the handler table main dispatches through
 
+// this unit's data past the program image (its bss; the modules do not model it yet)
+extern unk800D2D38_t        D_801548B8[32]; // the records main runs the program for
+
 #endif /* CDSTG091_5200_H */

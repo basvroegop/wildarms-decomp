@@ -142,7 +142,19 @@ s32 func_80159240( unk800D2D38_t *rec )
     return done;
 }
 
-INCLUDE_ASM("asm/cdstg041/nonmatchings/9290", func_80159290);
+/*
+================
+func_80159290
+
+Update handler: ends the record after 41 frames
+================
+*/
+void func_80159290( unk800D2D38_t *rec )
+{
+    if ( ++rec->unk_10 > 40 ) {
+        rec->unk_4 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/cdstg041/nonmatchings/9290", func_801592B8);
 

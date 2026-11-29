@@ -7,7 +7,63 @@
 
 INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015CFF4);
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D054);
+#ifdef NON_MATCHING
+/*
+================
+func_8015CFF4
+
+Copies the five strings D_801600D8 into main's 18-byte name slots (interface +0x74)
+
+Parked: retail's copy loop is not rotated (the test at the top, a jump back at the end)
+and keeps one register less; GCC rotates both the while and the for ( ;; ) / break form
+================
+*/
+void func_8015CFF4( void )
+{
+    char    *src;
+    u8      *dst;
+    s32     i;
+
+    for ( i = 0; i < 5; i++ ) {
+        dst = D_8015F634->unk_74 + i * 18;
+        src = D_801600D8[i];
+        while ( ( *dst = *src ) != '\0' ) {
+            dst++;
+            src++;
+        }
+    }
+}
+#endif
+
+/*
+================
+func_8015D054
+
+0 the first time; after that 2 while the party leader's x has not changed since the last
+call, else 1 with main's result flag 0x10000000 or 0; keeps the x in D_801600EC
+================
+*/
+s32 func_8015D054( void )
+{
+    unk80133EBC_t   *leader;
+    s32             ret;
+
+    leader = D_8015F634->unk_18->unk_408;
+    ret = 0;
+    if ( D_801600EC == 0 ) {
+        D_801600EC = leader->unk_0.unk_4;
+    } else {
+        if ( D_8015F634->unk_68 & 0x10000000 ) {
+            ret = 1;
+        }
+        if ( D_801600EC == leader->unk_0.unk_4 ) {
+            ret = 2;
+        } else {
+            D_801600EC = leader->unk_0.unk_4;
+        }
+    }
+    return ret;
+}
 
 /*
 ================
@@ -65,7 +121,32 @@ void func_8015D134( void )
     player->unk_5A = 3;
 }
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D19C);
+/*
+================
+func_8015D19C
+
+Which of five 8-wide columns from x 120 on the party leader stands in (0..3, 4 past them)
+================
+*/
+s32 func_8015D19C( void )
+{
+    s32 x;
+    s32 col;
+
+    x = D_8015F634->unk_18->unk_408->unk_0.unk_4 - 120;
+    if ( x < 8 ) {
+        col = 0;
+    } else if ( x < 16 ) {
+        col = 1;
+    } else if ( x < 24 ) {
+        col = 2;
+    } else if ( x < 32 ) {
+        col = 3;
+    } else {
+        col = 4;
+    }
+    return col;
+}
 
 /*
 ================

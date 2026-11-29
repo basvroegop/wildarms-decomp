@@ -532,12 +532,50 @@ the header address in D_8012D154.
 - **Not modelled (task 3):** no function needed the bss past the image modelled to match; data
   there stays `extern` (resolved from the undefined-symbols list).
 
+### Part 6: twin groups, small singles, the 076 work area
+
+- **Twin porter:** the dry run (`-n -a`) at the start found no new port-now group. This part
+  ported 13 functions with it (084's slot allocator family to 096/106, 106's scroller to 018,
+  027's place init to 029/117, 036's word test to 051/057, 038's drift update to 079/102), and
+  five by hand where one constant or table differs (106's spawner in 096/106 with scale 0, the
+  sprite-pair init 106 -> 018, the drift init 038 -> 079 / 102).
+- **Forms that closed walls** (each an A/B in the real unit, all plain C):
+  - a strength-reduced s16 copy (027 func_8015E310): the delay is `count * 16 + 1`, not a
+    second counter;
+  - random offsets as `base + ( rand() % m - k )` (096's sparks), `( rsin( 0x600 ) << 2 ) *
+    ( rand() % 4 + 1 )` (038's drift init);
+  - per-branch divisions that cross-jumping merges (`dy = rec->unk_C / 16` in both arms,
+    106 func_80158E48);
+  - a local for a value read after byte stores (`bright` before setRGB0) and for the fade
+    (`fade = rec->unk_8`), separate loop counters where retail keeps two registers;
+  - actor loops as `n = unk_28; actor = unk_2C; for ( ...; actor++ )` (040, 047), with the
+    leader as the only local (000 func_8015EEC8).
+- **Bugs kept (R36):** 106 func_80158BC8 sets each sprite's v0 from a local `row` that nothing
+  writes (retail reads a saved register; the texture windows say `j` was meant). 000
+  func_8015EAFC looks up an actor and drops the result.
+- **R31 exception, new kind:** 096 func_80156D70 ors the colour table's x into the clut word
+  unmasked (`483 << 6 | x >> 4`); libgpu's getClut masks with 0x3F (3.5 and 4.4 alike).
+- **Data typed:** the 076 work area `unkStage076Work_t` (D_8015DE50 points at D_80159A00): the
+  black tiles, the 128 points at +0x3B20, the shaded band and its draw mode; the rest of it
+  (+0x40..+0x3B20, +0x3F20..+0x4160, past +0x41C0) is used by the 13 functions still in asm
+  and stays unk. cdstg000's spot tables (`s16 [n][2]`), 106's quad row (SVECTOR / MATRIX /
+  POLY_FT4 [2][11], the same shape as 098's flakes), and the primitive tables of 084, 096,
+  106, 018, 038, 076 as libgpu types.
+- **Parked with drafts** (reason in each banner): cdstg084 func_80155900 (the same wall as
+  098's func_80158FC8: x / y / buf registers), cdstg106 func_801592C0 (ot / shape registers;
+  the permuter cannot parse the GTE macros), cdstg000 func_8015D03C (register choice of a
+  0x44 test; permuter: no honest state), cdstg038 func_801589A8 (load order of the layer and
+  screen-offset records), cdstg005 func_8015CFF4 (retail's copy loop is not rotated).
+- **Not touched (deferred):** group B, cdstg073 func_8015E8BC / cdstg125 func_80156C2C (an
+  unused 0x18-byte frame); the no-op stores, cdstg027 func_8015F158, cdstg029 func_8015FD88,
+  cdstg117 func_8015CFAC, cdstg098 func_80158398, cdstg109 func_8015679C.
+
 ### Progress (`make progress`)
 
-All 127 modules: 1370 of 1755 functions in C under the rules (before lane 1: 2; after lane 1:
-911; after part 2: 1089; after part 3: 1129; after part 4: 1244). Programs whose map code is all
+All 127 modules: 1455 of 1755 functions in C under the rules (before lane 1: 2; after lane 1:
+911; after part 2: 1089; after part 3: 1129; after part 4: 1244; after part 5: 1370). Programs whose map code is all
 C: 074, 078, 100, 127, 048, 124 (and the 19 without map code), and since part 5 030, 031, 032, 033,
-061, 068, 081, 086, 108, 126. The 254 NONE2 functions are excluded as ORIGINAL-ASM. The
+061, 068, 081, 086, 108, 126, and since part 6 004, 069 and 096. The 254 NONE2 functions are excluded as ORIGINAL-ASM. The
 per-module numbers in the appendix are those of the split (before the C).
 
 ## 7. Data files (not modules)

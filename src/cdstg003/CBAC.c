@@ -9,7 +9,25 @@ INCLUDE_ASM("asm/cdstg003/nonmatchings/CBAC", func_8015BBAC);
 
 INCLUDE_ASM("asm/cdstg003/nonmatchings/CBAC", func_8015BDA0);
 
-INCLUDE_ASM("asm/cdstg003/nonmatchings/CBAC", func_8015C038);
+/*
+================
+func_8015C038
+
+Gives the record animation record i (resource 403, entry entry, mode unk_1D), at full colour
+================
+*/
+void func_8015C038( unk800D2D38_t *rec, s32 i, s32 mode, s32 entry )
+{
+    rec->unk_0 = &D_8015D8F0[i];
+    rec->unk_0->unk_16 = 0x1008;
+    rec->unk_0->unk_1D = mode;
+    rec->unk_0->unk_10 = 403;
+    rec->unk_0->unk_14 = entry;
+    rec->unk_0->unk_2A = 0;
+    rec->unk_0->unk_1E = 0x80;
+    rec->unk_0->unk_1F = 0x80;
+    rec->unk_0->unk_20 = 0x80;
+}
 
 INCLUDE_ASM("asm/cdstg003/nonmatchings/CBAC", func_8015C0B0);
 

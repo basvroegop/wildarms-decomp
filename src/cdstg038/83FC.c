@@ -61,13 +61,176 @@ INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_8015752C);
 
 INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_80157B24);
 
-INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_8015846C);
+/*
+================
+func_8015846C
 
-INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_801586F4);
+Init handler: takes the first 24 free records for handler n, each drifting left and down by a
+random multiple (1..4) of 4 sin 0x600 (in 16ths), with its own animation record
+(resource 400, entry 10 or 11) at a random place along the top
+================
+*/
+void func_8015846C( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             count;
+    s32             i;
 
-INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_80158844);
+    rec = D_801592F8;
+    count = 0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( count >= 24 ) {
+            break;
+        }
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_14 = ( D_8015F634->rsin( 0x600 ) << 2 ) * ( D_8015F634->rand() % 4 + 1 ) / 4096 * 16;
+            rec->unk_16 = ( D_8015F634->rsin( 0x600 ) << 2 ) * ( D_8015F634->rand() % 4 + 1 ) / 4096 * 16;
+            rec->unk_1A = 0;
+            rec->unk_1C = 0;
+            rec->unk_0 = &D_801596F8[i];
+            rec->unk_0->unk_16 = 0x1000;
+            rec->unk_0->unk_1D = 0;
+            rec->unk_0->unk_10 = 400;
+            count++;
+            rec->unk_0->unk_14 = D_8015F634->rand() % 2 + 10;
+            rec->unk_0->unk_26 = D_8015F634->rand() % 480 - 160;
+            rec->unk_0->unk_28 = -120 - ( D_8015F634->rand() & 0x7F );
+            rec->unk_0->unk_2A = 0;
+        }
+    }
+}
+
+/*
+================
+func_801586F4
+
+Update handler of func_8015846C's records: unless main's flags 0xE0000004, the record's
+animation drifts left by unk_14 and down by unk_16 (in 16ths; the fractions kept in unk_1A,
+unk_1C); once it is past the bottom or the left edge, it starts again at a random x along the
+top, or ends if the record is turned off
+================
+*/
+void func_801586F4( unk800D2D38_t *rec )
+{
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    rec->unk_1A -= rec->unk_14;
+    rec->unk_1C += rec->unk_16;
+    rec->unk_0->unk_26 += rec->unk_1A >> 4;
+    rec->unk_0->unk_28 += rec->unk_1C >> 4;
+    rec->unk_1A &= 0xF;
+    rec->unk_1C &= 0xF;
+    if ( rec->unk_0->unk_28 > 120 || rec->unk_0->unk_26 < -160 ) {
+        if ( rec->unk_4 < 0 ) {
+            rec->unk_4 = 0;
+            return;
+        }
+        rec->unk_0->unk_26 = D_8015F634->rand() % 480 - 160;
+        rec->unk_0->unk_28 = -136;
+    }
+}
+
+/*
+================
+func_80158844
+
+Init handler: a record of handler -n (turned off) is turned on again as n; else takes the first
+free record for handler n, and the first time also sets up both buffers' two textured quads
+================
+*/
+void func_80158844( s32 n )
+{
+    unk800D2D38_t   *rec;
+    POLY_FT4        *poly;
+    s32             i;
+    s32             buf;
+
+    rec = D_801592F8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == ABS( n ) ) {
+            rec->unk_4 = n;
+            rec->unk_8 = 0;
+            return;
+        }
+    }
+    rec = D_801592F8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_8 = 0;
+            if ( D_8015929C == 0 ) {
+                // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes
+                // the whole tag word, length 9 and no link, then the code
+                for ( buf = 0; buf < 2; buf++ ) {
+                    poly = &D_80159D00[buf][0];
+                    poly->tag = 9 << 24;
+                    setcode( poly, 0x2F );
+                    poly->tpage = getTPage( 0, 2, 704, 256 );
+                    poly->clut = getClut( 64, 497 );
+                    setUV4( poly, 0, 112, 96, 112, 0, 208, 96, 208 );
+                    poly = &D_80159D00[buf][1];
+                    setcode( poly, 0x2D );
+                    poly->tpage = getTPage( 0, 1, 704, 256 );
+                    poly->tag = 9 << 24;
+                    poly->clut = getClut( 64, 497 );
+                    setUV4( poly, 96, 112, 192, 112, 96, 208, 192, 208 );
+                }
+                D_8015929C = 1;
+            }
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_801589A8);
+
+#ifdef NON_MATCHING
+/*
+================
+func_801589A8
+
+Update handler of func_80158844's record: unless main's flags 0x40000000, and while unk_8 is
+0, adds both quads of the buffer to ordering table 3 (entry 1), 96 x 96 around the party
+leader on the screen
+
+Parked: the right size and both quads' addresses as in retail, but the loads of the
+layer record and the screen offset come in the other order (unk_3C before unk_1C), and every
+register after them differs; the other operand order gives a word less
+================
+*/
+void func_801589A8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    POLY_FT4        *right;
+    POLY_FT4        *left;
+    u_long          *ot;
+    unk80133EBC_t   *leader;
+    s16             x;
+    s16             y;
+
+    ot = arg->unk_0[3];
+    if ( D_8015F634->unk_10 & 0x40000000 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    if ( rec->unk_8 == 0 ) {
+        right = &D_80159D00[buf][1];
+        left = &D_80159D00[buf][0];
+        leader = D_8015F634->unk_18->unk_408;
+        x = D_8015F634->unk_3C->unk_8 + ( leader->unk_0.unk_4 - D_8015F634->unk_1C[0]->unk_C );
+        y = D_8015F634->unk_3C->unk_A - 8 + ( leader->unk_0.unk_8 - D_8015F634->unk_1C[0]->unk_10 );
+        setXY4( right, x - 48, y - 48, x + 48, y - 48, x - 48, y + 48, x + 48, y + 48 );
+        addPrim( &ot[1], right );
+        setXY4( left, x - 48, y - 48, x + 48, y - 48, x - 48, y + 48, x + 48, y + 48 );
+        addPrim( &ot[1], left );
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_80158B04);
 

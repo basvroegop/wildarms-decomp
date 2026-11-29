@@ -18,12 +18,14 @@ void func_8015C540( unk800D2D38_t *rec );
 void func_8015C688( void );
 void func_8015C670( void );
 void func_8015BEA8( void );
+s32  func_8015BCB8( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
 extern unkStageHandler_t    D_8015C908[4];  // the handler table main dispatches through
 
 // this unit's .data (still asm)
+extern char                 *D_8015C904;    // the word func_8015BCB8 looks for ("Metal Bird")
 extern unk800D2D38_t D_8015CA20[32];    // the records main runs the program for (the map descriptor points here)
 
 #endif /* CDSTG051_CCB8_H */

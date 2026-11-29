@@ -208,7 +208,44 @@ int main( int argc, char **argv )
     }
 }
 
-INCLUDE_ASM("asm/cdstg036/nonmatchings/CA10", func_8015D2A0);
+/*
+================
+func_8015D2A0
+
+1 when the string of script variable 0 is the one D_8015D81C points at ("Emiko"), else 0
+================
+*/
+s32 func_8015D2A0( void )
+{
+    char    *a;
+    char    *b;
+    s32     len;
+    s32     i;
+
+    // RULE-EXCEPTION: R30, i is the first string's length as well: retail keeps both in one
+    // register, and a length of its own moves it
+    a = D_8015F634->unk_44->unk_0[0].str;
+    i = 0;
+    while ( *a++ != '\0' ) {
+        i++;
+    }
+    b = D_8015D81C;
+    len = 0;
+    while ( *b++ != '\0' ) {
+        len++;
+    }
+    if ( i != len ) {
+        return 0;
+    }
+    a = D_8015F634->unk_44->unk_0[0].str;
+    b = D_8015D81C;
+    for ( i = 0; i < len; i++ ) {
+        if ( *b++ != *a++ ) {
+            break;
+        }
+    }
+    return i >= len;
+}
 
 INCLUDE_ASM("asm/cdstg036/nonmatchings/CA10", func_8015D360);
 

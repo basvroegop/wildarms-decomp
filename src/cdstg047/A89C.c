@@ -5,7 +5,28 @@
 #include <abs.h>
 #include "cdstg047/A89C.h"
 
-INCLUDE_ASM("asm/cdstg047/nonmatchings/A89C", func_8015989C);
+/*
+================
+func_8015989C
+
+Makes the party leader touch the first actor of kind 0x5C (unk_28 and unk_2A: 1 + its index)
+================
+*/
+void func_8015989C( void )
+{
+    UnkActor_8003ADE8   *actor;
+    s32                 n;
+    s32                 i;
+
+    n = D_8015F634->unk_28;
+    actor = D_8015F634->unk_2C;
+    for ( i = 0; i < n; i++, actor++ ) {
+        if ( actor->unk_4->unk_A == 0x5C ) {
+            break;
+        }
+    }
+    D_8015F634->unk_18->unk_408->unk_28 = D_8015F634->unk_18->unk_408->unk_2A = i + 1;
+}
 
 INCLUDE_ASM("asm/cdstg047/nonmatchings/A89C", func_80159918);
 

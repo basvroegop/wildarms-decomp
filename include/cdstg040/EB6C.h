@@ -14,6 +14,8 @@ void func_8015DB6C( void );
 void func_8015DEAC( void );
 void func_8015DD0C( void );
 void func_8015DC08( void );
+void func_8015DDD4( void );
+void func_8015DE40( void );
 int  main( int argc, char **argv );
 
 // this unit's .data

@@ -9,9 +9,76 @@ INCLUDE_ASM("asm/cdstg079/nonmatchings/5CC4", func_80154CC4);
 
 INCLUDE_ASM("asm/cdstg079/nonmatchings/5CC4", func_80154DB8);
 
-INCLUDE_ASM("asm/cdstg079/nonmatchings/5CC4", func_80154F6C);
+/*
+================
+func_80154F6C
 
-INCLUDE_ASM("asm/cdstg079/nonmatchings/5CC4", func_801551EC);
+Init handler: takes the first 24 free records for handler n, each drifting left and down by a
+random multiple (1..2) of 4 sin 0x600 (in 16ths), with its own animation record
+(resource 400, entry 10 or 11) at a random place along the top
+================
+*/
+void func_80154F6C( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             count;
+    s32             i;
+
+    rec = D_80155888;
+    count = 0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( count >= 24 ) {
+            break;
+        }
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_14 = ( D_8015F634->rsin( 0x600 ) << 2 ) * ( D_8015F634->rand() % 2 + 1 ) / 4096 * 16;
+            rec->unk_16 = ( D_8015F634->rsin( 0x600 ) << 2 ) * ( D_8015F634->rand() % 2 + 1 ) / 4096 * 16;
+            rec->unk_1A = 0;
+            rec->unk_1C = 0;
+            rec->unk_0 = &D_80155C88[i];
+            rec->unk_0->unk_16 = 0x1000;
+            rec->unk_0->unk_1D = 1;
+            rec->unk_0->unk_10 = 400;
+            count++;
+            rec->unk_0->unk_14 = D_8015F634->rand() % 2 + 10;
+            rec->unk_0->unk_26 = D_8015F634->rand() % 480 - 160;
+            rec->unk_0->unk_28 = -120 - ( D_8015F634->rand() & 0x7F );
+            rec->unk_0->unk_2A = 0;
+        }
+    }
+}
+
+/*
+================
+func_801551EC
+
+Update handler of func_80154F6C's records: unless main's flags 0xE0000004, the record's
+animation drifts left by unk_14 and down by unk_16 (in 16ths; the fractions kept in unk_1A,
+unk_1C); once it is past the bottom or the left edge, it starts again at a random x along the
+top, or ends if the record is turned off
+================
+*/
+void func_801551EC( unk800D2D38_t *rec )
+{
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    rec->unk_1A -= rec->unk_14;
+    rec->unk_1C += rec->unk_16;
+    rec->unk_0->unk_26 += rec->unk_1A >> 4;
+    rec->unk_0->unk_28 += rec->unk_1C >> 4;
+    rec->unk_1A &= 0xF;
+    rec->unk_1C &= 0xF;
+    if ( rec->unk_0->unk_28 > 120 || rec->unk_0->unk_26 < -160 ) {
+        if ( rec->unk_4 < 0 ) {
+            rec->unk_4 = 0;
+            return;
+        }
+        rec->unk_0->unk_26 = D_8015F634->rand() % 480 - 160;
+        rec->unk_0->unk_28 = -136;
+    }
+}
 
 /*
 ================

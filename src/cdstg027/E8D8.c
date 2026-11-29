@@ -299,7 +299,47 @@ void func_8015E0A8( unk800D2D38_t *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdstg027/nonmatchings/E8D8", func_8015E310);
+/*
+================
+func_8015E310
+
+Init handler: picks a random place (x -160..159, y -120..119) for the place index of
+D_8010DFB8.unk_9C, and takes up to three free records for handler n there, their delays 1, 17
+and 33 (the later two up to 7 frames more), each with its slot, a random direction and its
+number among the three
+================
+*/
+void func_8015E310( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             place;
+    s32             count;
+    s32             i;
+
+    place = D_8015F634->unk_44->unk_9C;
+    D_80160F70[place] = D_8015F634->rand() % 320 - 160;
+    D_80160F80[place] = D_8015F634->rand() % 240 - 120;
+    count = 0;
+    rec = D_80160550;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( count >= 3 ) {
+            break;
+        }
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_1E = count * 16 + 1;
+            if ( rec->unk_1E != 1 ) {
+                rec->unk_1E += D_8015F634->rand() & 7;
+            }
+            rec->unk_10 = i;
+            rec->unk_1C = i;
+            rec->unk_18 = D_8015F634->rand() & 1;
+            rec->unk_8 = count++;
+            rec->unk_C = place;
+            rec->unk_0 = NULL;
+        }
+    }
+}
 
 /*
 ================

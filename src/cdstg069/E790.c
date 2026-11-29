@@ -4,9 +4,25 @@
 #include "common.h"
 #include "cdstg069/E790.h"
 
-INCLUDE_ASM("asm/cdstg069/nonmatchings/E790", func_8015D790);
+/*
+================
+func_8015D790
+================
+*/
+void func_8015D790( void )
+{
+    D_8015F634->unk_48->unk_2C[7].unk_19 = 2;
+}
 
-INCLUDE_ASM("asm/cdstg069/nonmatchings/E790", func_8015D7B4);
+/*
+================
+func_8015D7B4
+================
+*/
+void func_8015D7B4( void )
+{
+    D_8015F634->unk_48->unk_2C[7].unk_19 = 1;
+}
 
 /*
 ================

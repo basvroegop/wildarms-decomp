@@ -19,12 +19,14 @@ void func_8015CA00( unk800D2D38_t *rec, char **argv );
 void func_8015CCA4( s32 n );
 void func_8015CD54( unk800D2D38_t *rec, char **argv, u32 arg );
 void func_8015CEDC( s32 n );
+s32  func_8015D2A0( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
 extern unkStageHandler_t    D_8015D7EC[6];  // the handler table main dispatches through
 
 // this unit's .data (still asm)
+extern char                 *D_8015D81C;    // the word func_8015D2A0 looks for ("Emiko")
 extern u16                  D_8015D850[256];   // the colours func_8015CF28 loads
 
 // this unit's data past the program image (its bss; the modules do not model it yet)

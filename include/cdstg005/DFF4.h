@@ -26,6 +26,9 @@ void func_8015EBB8( unk800D2D38_t *rec, char **argv, u32 arg );
 void func_8015EEC0( unk800D2D38_t *rec, char **argv, u32 arg );
 void func_8015F44C( s32 n );
 void func_8015F6AC( unk800D2D38_t *rec, char **argv, u32 arg );
+void func_8015CFF4( void );
+s32  func_8015D054( void );
+s32  func_8015D19C( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
@@ -33,6 +36,7 @@ extern unkStageHandler_t    D_8016012C[9];  // the handler table main dispatches
 
 // this unit's .data (still asm)
 extern unk800D2D38_t D_801601F8[32];    // the records main runs the program for (the map descriptor points here)
-extern s32                  D_801600EC;
+extern char                 *D_801600D8[5]; // the names func_8015CFF4 copies
+extern s32                  D_801600EC;     // the party leader's last x (func_8015D054)
 
 #endif /* CDSTG005_DFF4_H */
