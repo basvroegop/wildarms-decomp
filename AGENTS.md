@@ -349,6 +349,20 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   struct die met zo'n array begint, als de bytes meer velden tonen). N en de rest van het object volgen uit main
   (`func_80038D70`, 1EEF4) en zijn gebruikers; wat niet bewezen is, krijgt een `guess:`-commentaar (D). Het
   ontgrendelt `func_80069128`, `func_80066BBC` (55710) en de tekenfuncties van 6491C.
+- **B2. Ongebruikte stackruimte als gedeclareerde, ongebruikte local (besluit van de gebruiker, 2026-11-29).** Een
+  gedeclareerde local die nergens gebruikt wordt, telt als echt (R17-genuine, met een R36-label) als aan **alle vier**
+  voorwaarden voldaan is:
+  1. de ongelezen stackruimte is precies de grootte van één type dat de functie of haar familie gebruikt
+     (`UnkEffectEntry_80087A74`, `VECTOR`, `MATRIX`, `RECT`, ...);
+  2. ze ligt tussen de gedeclareerde locals, waar GCC 2.7 alleen gedeclareerde locals zet, niet in het gebied voor
+     temporaries of uitgaande argumenten;
+  3. een tweeling of zusterfunctie uit hetzelfde sjabloon heeft op dezelfde stackoffset een echte, gebruikte local
+     van dat type;
+  4. de functie is verder exact met alleen die ene declaratie (of de set declaraties die de zuster echt gebruikt).
+
+  Het label noemt de zuster en de offset: `// R36: declared, unused; cdef08 func_8017C1F0 uses it at sp+0x10`.
+  Gevallen zonder zuster met een echte local op die plek blijven open. De checker verandert niet (een R36-label laat
+  een ongebruikte local al door); de reviewer controleert bij de merge dat het label een zuster en offset noemt.
 - **B. Ongebruikte stackruimte: niet met dummies.** Eerst een gerichte pass met expressievormen waarbij GCC zelf
   ruimte maakt (zie het bewijs bij `func_8002DCFC`). Wat dan overblijft, blijft open of `MATCH-PENDING`.
 - **Uitgevoerd (2026-11-27):** A, C en de muisfuncties.
@@ -397,7 +411,6 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 
 | geval | functies | wat er beslist moet worden |
 |---|---|---|
-| Ongebruikte `RECT` (frame van 8 bytes) | 48D0C: `func_8005FE24`, `func_800602F8` (en de draft `func_8005DA60`); 53710: `func_80065010`; 41554: `func_80054AA8` (draft) | debug-restant (R17-genuine), kopieerrestant of nog onbekende bron. Nieuw bewijs: de tweeling `func_80064958` heeft een echte `RECT` op dezelfde stackplek. |
 | Fantoomframe van 16 bytes | 41554: `func_8005529C` | geen spelling gevonden die het geeft |
 | `flags` als `short` of `int` | 41554: `func_80056510` | de callers sign-extenden naar short, de body niet opnieuw; dat kan een definitie zijn die het prototype van de callers niet zag |
 | `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` (+0x1A0/+0x194) | 53710: `func_800653E0`; 74684: `func_80086880` | de grootte van het blok is open. Nieuw bewijs: `func_800A73A0` kopieert één gebied van 0x200 bytes naar `D_8010DFB8`, en dat reikt voorbij +0x1A0. |
@@ -406,7 +419,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | `id` via een inline helper die `u8` teruggeeft | 858BC: `func_800989F0` (retail heeft een extra `andi 0xFF` vóór beide tests; alleen die helper is exact, en er is geen bewijs voor) | helper of andere bron |
 | Leadblok 0x80011420 als parameterblok | 1EEF4: `func_8002FD50`, `func_8002FC1C` lezen en schrijven woorden op +0x10/+0x14/+0x24/+0x28/+0x30/+0x60/+0x68 | gedeeld met het programma dat `Exec` start? (hoort bij de eigenaarsvraag van het leadblok) |
 | `CVECTOR`/`DVECTOR` als woord gebruikt (`*(u_long *)&`) | 7762C: `func_800887AC`, `func_800889E8` (een vergelijking met masker 0xFFFFFF); 13CAC: `func_8002A0EC` (kopie van een DVECTOR als `lw`/`sw`, terwijl een gewone toewijzing `lwl`/`lwr` geeft). Alle drie zijn exacte drafts, geparkeerd. | een cast-pun in het origineel (R4), of een union/macro |
-| Ongebruikte stackgebieden (**nieuw bewijs, 2026-11-27:** `func_8002DCFC` krijgt een frame van 0x178 bytes dat niets leest, uit gewone C zonder dummies. GCC maakt zulke ruimte zelf aan voor tijdelijke waarden in bepaalde expressies, onder meer bij het testen van de waarde van een toewijzing. Herbekijk deze gevallen met die vormen.) | 0x40 bytes: `func_800A2C5C` (8CCB8, ruimte voor een `UnkEffectEntry`); 0x20 bytes: `func_80047E08` (33EE8), `func_8007790C` (6824C, een MATRIX); 16 bytes (een `VECTOR`): `func_8007B744` (6824C); 0x68 bytes: `func_80024F48` (13CAC); 8 bytes: `func_80089688` (7762C), `func_8002F42C`; 0x14 bytes: `func_80089A50` (7762C); waarschijnlijk ook `func_8008C438` (7762C) (13CAC; de permuter sluit hem alleen met een `volatile`-pad, en dat is een fakematch); 0x440 bytes: `func_8008457C`, `func_80087484`; 0x40 bytes: `func_80083078`; 0x20 bytes (de grootte van een `VagAtr`): `func_80063C94` | wat er in het origineel stond |
+| Ongebruikte stackgebieden zonder zuster | wat buiten besluit B2 valt (geen tweeling met een echte local op dezelfde offset), o.a. de 0x50-onder-model-familie in de overlays (±30), 0x80 (cdgd07 CB88, cdgd12 CF40) | debugrestant of andere bron |
 | No-op-store (load en store van dezelfde waarde) | **9 functies (telling 2026-11-29):** CDSTG 027 `func_8015F158`, 029 `func_8015FD88`, 117 `func_8015CFAC`, 098 `func_80158398` (`sh; lhu; sh`), 109 `func_8015679C`; overlays cdef01 `func_8017CA5C` (draft exact met `pos[0].vx += 0`), cdgd01 `func_8017C020` (laadt en schrijft vx/vz terug naast `vy += 0x80`); 51BE4: `func_80063B00` (`lhu`/`sh`); 33EE8: `func_8004F9D8` (`lw`/`sw` van `D_8012D108.unk_5C` in de neergaande tak, terwijl de opgaande tak `end + 59` schrijft). Beide `MATCH-PENDING` (R17-zelftoewijzing). Twee gevallen van hetzelfde patroon wijzen op een gemeenschappelijke vorm (een macro?). | een macro, een volatile of een hardwareveld, of een andere bron |
 | Lokale variabele met een handleradres (55710) | `func_80068D1C` (al byte-exact), `func_800681C8`, `func_8006839C`: alleen exact met een local die bovenaan het adres van `func_800852A4` krijgt. **Bewijs (2026-11-29):** in `func_8006839C` wordt het adres binnen de lus opnieuw in `$a2` opgebouwd, wat een constante niet doet en een local zonder register wel | de local als echt accepteren (R17-genuine), of zoeken naar een andere bron |
 | Recordgrootte bij `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C` | `D_800D2E12` (= `D_800D2E0C`+6, als byte gebruikt), `D_800D2DFA`; `func_8008225C` (712B4) en `func_800871B4` (74684) zijn exact met `D_800D2DFA` als losse `s16`; maar `UnkStruct_800D2E04` is 8 bytes en 7EDCC gebruikt `unk_6` (2026-11-29) | records van 6 bytes met losse +6-globals, of 8 bytes met een member op +6 |
