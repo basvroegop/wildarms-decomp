@@ -739,11 +739,67 @@ the header address in D_8012D154.
 - **Map code all C since part 7:** 002, 014, 016, 021, 022, 024, 027, 029, 040, 043, 051, 055,
   057, 058, 064, 065, 066, 077, 080, 087, 088, 098, 102, 105, 109, 117, 121, 123.
 
+### Part 8 (stopped early): the 083/084/079 families, unsigned texel offsets
+
+From the merge commit (the lane was stopped before writing this section):
+- **andi 0xFE closed** (cdstg017 `func_8015BC28`, 060 `func_8015A68C`, 079 `func_80154DB8`): the
+  texel offsets are unsigned (`u_long u, v`); `u & 0xFE` then stays an `andi` on the word.
+- **R31, new kind:** retail stores a primitive's length alone (`sb`) with `setSemiTrans`.
+- 083's animation records, flakes and strips, 084's two-grid init, 095's three-layer scroll, 050's
+  three-sprite fade and 053's quad scroller in C; 001's grid init (R30, generic i / j).
+- Parked: 083 `func_80152B24` (R25: a second parameter main never passes; a hoisted CLUT
+  constant), 084 `func_80155250` and 001 `func_80153F40` (16 unused bytes, B2 without a sibling).
+
+### Part 9: the opcode-similarity sweep, constant association, argv as the actor
+
+- **Finding twins that are not twins.** `make twins` masks relocations but not immediates, so
+  functions from one template with other constants (clut, tpage, counts, entries) were never
+  grouped. Comparing the opcode sequences of every asm function with every C function (difflib
+  ratio, registers and immediates ignored) found ~40 such pairs at 0.8..1.0; most ported by
+  hand with the constants changed (the 045, 046, 049, 059, 089, 092, 104, 107 inits and
+  updates, 036's and 047's copies of 050's / 044's / 059's / 038's functions, 019's of 003's).
+- **The constant-association wall is a spelling.** GCC 2.7's folder moves a constant from one
+  operand of `+` to the other: `(P - K) + Q` becomes `P + (Q - K)`, `(P - K) - Q` becomes
+  `P - (Q + K)`. So retail's `div + (x - 8)` comes from `div - 8 + x`, `A - B + (c - 160)` from
+  `A - B - 160 + c`, `a - (s * 16 + 4)` from `a - 4 - s * 16`, `(x - 64) + r` from
+  `x - ( 64 - r )` (cdstg051's spark spawner). Closed with it: 003 `func_8015C168`,
+  `func_8015C438`, 091 `func_801542DC`, 041 `func_80158518`, 107 `func_801562EC`. 020
+  `func_8015C240` and its twin 003 `func_8015BDA0` lose their steering locals and keep one
+  register choice (kind's load), still parked.
+- **argv is the actor.** 050's `func_8015ABA0` (and 036's copy `func_8015C4DC`) keep the argument
+  and the actor in two registers (a copy at the start): `( s32 n, char **argv )` with
+  `actor = (UnkActor_8003ADE8 *)argv;` after the leader's load gives it. The other behaviours
+  keep the typed parameter.
+- **The map data as an object.** A unit whose C emits jump tables needs them right after the map
+  data, 4-aligned; GCC aligns `.rdata` jump tables to 8 in the same section, so the map data is
+  its own `rodata` subsegment (`mapdata`, cdstg050). Literals of C functions still follow the
+  map data in the unit's .rodata (the INCLUDE_RODATA block moved up front), and a string after a
+  literal gets its own symbol (cdstg036 `D_8015BA08`, "Emiko").
+- **Forms:** declaration order decides a register pair where nothing else does (045's quad
+  init); a record pointer loop (`rec = D; ...; rec++`) instead of `D[i]` (046's turn-off loop);
+  locals for values read before stores that may alias (036's `time`, 041's colour); statement
+  order of stores the scheduler keeps (041, 092, 089).
+- **R30 / R36:** 092 `func_801535B8` keeps the speed in the actor's register as 077 (R30); 092
+  `func_80153704` looks an actor up and drops the result (R36, as 000's `func_8015EAFC`).
+- **Types and data:** 107's particles `unkStage107Particle_t`; 076's work area member
+  `unk_4020` (four textured quads); 041's, 046's, 089's, 092's, 107's record and animation
+  tables, primitives and draw modes declared (in .data or past the image, by address).
+- **Parked / left:** 059 `func_801550CC` (the wave update: 035's strength-reduction wall; 047
+  `func_8015A268`, 036 `func_8015BD1C`, 118 `func_80156C9C` are the same family); 076
+  `func_80154A5C` (four quads, not drafted); 000 `func_8015E028` (grey from `D_800D2EE8` with
+  `srl`: retail shifts it unsigned, main declares it `s32`; constants in saved registers).
+- **Blocked on main's headers:** 046 `func_8015A070`, `func_8015A104`, `func_8015A198` read and
+  write `D_8010DFB8` +0xBC / +0xC0 as words (not members of `unk8010DFB8_t`); 041
+  `func_80159394` passes an animation's +0x26..+0x2D (`unk_26`, `unk_28`, `unk_2A`, `unk_2C`) by
+  value to `func_8015917C` (`lhu` of all four, packed into a0 / a1): an `SVECTOR`-like member of
+  `unkActorAnim_t`.
+
 ### Progress (`make progress`)
 
-All 127 modules: 1557 of 1755 functions in C under the rules (before lane 1: 2; after lane 1:
+All 127 modules: 1660 of 1755 functions in C under the rules (before lane 1: 2; after lane 1:
 911; after part 2: 1089; after part 3: 1129; after part 4: 1244; after part 5: 1370; after part 6:
-1455). Programs whose map code is all
+1455; after part 7: 1557; after part 8: 1582; after part 9: 1660). Map code all C since part 9:
+045, 089, 091, 092, 107 (and 050's unit B988). Programs whose map code is all
 C: 074, 078, 100, 127, 048, 124 (and the 19 without map code), and since part 5 030, 031, 032, 033,
 061, 068, 081, 086, 108, 126, and since part 6 004, 069 and 096, and since part 7 the 28 listed there. The 254 NONE2 functions are excluded as ORIGINAL-ASM. The
 per-module numbers in the appendix are those of the split (before the C).

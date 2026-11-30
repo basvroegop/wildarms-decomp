@@ -49,7 +49,11 @@ segments:
       # Units from the rodata breaks (a string or const datum after a jump table, or a jump-table
       # residue change, starts a unit; reports/units.md, section 1). Text cuts sit just before each
       # unit's first rodata user (position low confidence; reports/overlays.md).
-      - [0x40, .rodata, B988]
+      # the map data (main reads it through the descriptor at its start) is an object of its own,
+      # linked before the code: B988's jump tables follow it at 0xB94C, 4-aligned, which GCC's
+      # .align 3 for them would not give in the same section
+      - [0x40, rodata, mapdata]
+      - [0xB94C, .rodata, B988]
       - [0xB978, .rodata, C988]
       - [0xB988, c, B988]
       - [0xC988, c, C988]

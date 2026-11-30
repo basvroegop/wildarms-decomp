@@ -51,9 +51,6 @@ void func_8015425C( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg091/nonmatchings/5200", func_801542DC);
-
-#ifdef NON_MATCHING
 /*
 ================
 func_801542DC
@@ -61,12 +58,8 @@ func_801542DC
 Update handler: each frame, takes the first free record for handler 2 at a random place by the
 actor of the kind in script variable 0 (x -64..56 in steps of 8, z 80..95 past it), with its
 own animation record (resource 402, entry 9) at that place on the screen; counts the frames in
-unk_10. A record with a negative id ends
-
-Parked: 39 of 130 words differ, all in the two random places: retail adds x - 64 to rand() % 16
-* 8 and z to rand() % 16 + 80, where GCC folds the constants the other way ((r * 8 - 64) + x, (z
-+ 80) + r). Five spellings of each sum were compiled (operand order, parentheses, (r - 8) * 8);
-permuter (temps, default): only a state that swaps the two rand() calls.
+unk_10. A record with a negative id ends. The two sums are spelled so that GCC's folder keeps
+retail's terms (x - 64, rand() % 16 + 80), as in cdstg051's spark spawner
 ================
 */
 void func_801542DC( unk800D2D38_t *rec )
@@ -85,9 +78,9 @@ void func_801542DC( unk800D2D38_t *rec )
         if ( spark->unk_4 == 0 ) {
             spark->unk_4 = 2;
             spark->unk_8 =
-                D_8015F634->unk_2C[actor].unk_3C.unk_4 - 64 + D_8015F634->rand() % 16 * 8;
+                D_8015F634->unk_2C[actor].unk_3C.unk_4 - ( 64 - D_8015F634->rand() % 16 * 8 );
             spark->unk_C =
-                D_8015F634->unk_2C[actor].unk_3C.unk_8 + ( D_8015F634->rand() % 16 + 80 );
+                D_8015F634->unk_2C[actor].unk_3C.unk_8 + 80 + D_8015F634->rand() % 16;
             spark->unk_10 = 0;
             spark->unk_0 = &D_80154CB8[i];
             spark->unk_0->unk_16 = 0x1000;
@@ -102,7 +95,6 @@ void func_801542DC( unk800D2D38_t *rec )
     }
     rec->unk_10++;
 }
-#endif
 
 /*
 ================

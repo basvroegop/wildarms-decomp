@@ -5,67 +5,8 @@
 #include <abs.h>
 #include "cdstg059/5AA4.h"
 
-/*
-================
-func_80154AA4
-
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
-================
-*/
-void func_80154AA4( void )
-{
-    unkGame_t *game;
-    s32 i;
-    s32 id;
-
-    game = D_8015F634->unk_18;
-    for ( i = 0; i < 3; i++ ) {
-        id = game->unk_8.unk_0[i];
-        if ( id >= 0 ) {
-            if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
-                game->unk_14[id].unk_4 = game->unk_14[id].unk_6;
-            }
-            game->unk_14[id].unk_8 = game->unk_14[id].unk_A;
-        }
-    }
-}
-
-INCLUDE_ASM("asm/cdstg059/nonmatchings/5AA4", func_80154B24);
-
-INCLUDE_ASM("asm/cdstg059/nonmatchings/5AA4", func_80154C10);
-
-INCLUDE_ASM("asm/cdstg059/nonmatchings/5AA4", func_80154DC0);
-
-INCLUDE_ASM("asm/cdstg059/nonmatchings/5AA4", func_801550CC);
-
-// the handlers main runs, by script argument
-unkStageHandler_t D_801558C0[2] = {
-    { func_80154B24, func_80154C10 },
-    { func_80154DC0, func_801550CC },
-};
-
-/*
-================
-main
-
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
-================
-*/
-int main( int argc, char **argv )
-{
-    unk800D2D38_t *rec;
-
-    if ( argc != 0 ) {
-        D_801558C0[argc - 1].unk_0( argc );
-    } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_801558C0[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
-        }
-    }
-}
-
+// the map data (main reads it through the descriptor at its start); the literals of the C
+// functions follow it in .rodata
 INCLUDE_RODATA("asm/cdstg059/nonmatchings/5AA4", D_8014F040);
 
 INCLUDE_RODATA("asm/cdstg059/nonmatchings/5AA4", D_8014F088);
@@ -138,4 +79,271 @@ INCLUDE_RODATA("asm/cdstg059/nonmatchings/5AA4", D_80151468);
 
 INCLUDE_RODATA("asm/cdstg059/nonmatchings/5AA4", D_8015146C);
 
-INCLUDE_RODATA("asm/cdstg059/nonmatchings/5AA4", D_80154A94);
+/*
+================
+func_80154AA4
+
+Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+================
+*/
+void func_80154AA4( void )
+{
+    unkGame_t *game;
+    s32 i;
+    s32 id;
+
+    game = D_8015F634->unk_18;
+    for ( i = 0; i < 3; i++ ) {
+        id = game->unk_8.unk_0[i];
+        if ( id >= 0 ) {
+            if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
+                game->unk_14[id].unk_4 = game->unk_14[id].unk_6;
+            }
+            game->unk_14[id].unk_8 = game->unk_14[id].unk_A;
+        }
+    }
+}
+
+/*
+================
+func_80154B24
+
+Init handler: unless a record already runs handler 1, takes the first free record for handler
+n, without an animation and with its scroll unk_8, unk_C cleared, and sets up both buffers'
+sprite (322 x 242, semi-transparent mode 1, unshaded) and its draw mode (as cdstg017's
+func_8015BB3C)
+================
+*/
+void func_80154B24( s32 n )
+{
+    unk800D2D38_t   *rec;
+    SPRT            *sprt;
+    s32             i;
+    s32             buf;
+
+    rec = D_80157EB0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 1 ) {
+            return;
+        }
+    }
+    rec = D_80157EB0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_8 = 0;
+            rec->unk_C = 0;
+            // RULE-EXCEPTION: R31, setSprt, setSemiTrans and setShadeTex store the length alone
+            // (sb) and the code more than once; retail writes the whole tag word, length 4 and
+            // no link, then code 0x67
+            for ( buf = 0; buf < 2; buf++ ) {
+                sprt = &D_801588D0[buf];
+                sprt->tag = 4 << 24;
+                setcode( sprt, 0x67 );
+                sprt->clut = getClut( 0, 484 );
+                setWH( sprt, 322, 242 );
+                setStgDrawMode( &D_801588B8[buf], 0, 1, getTPage( 0, 1, 576, 0 ) );
+            }
+            return;
+        }
+    }
+}
+
+/*
+================
+func_80154C10
+
+Update handler of func_80154B24's record: unless main's flags 0x40000000, the buffer's sprite and
+its draw mode into entry 1 of ordering table 3, its texture at the scroll (unk_8, unk_C) / 16
+mod 256 (the even part; the odd pixel moves the sprite instead, as cdstg017's func_8015BC28);
+unless main's flag 0x4 the scroll moves with the player's step, 16 per unit, plus 8 in x and z
+================
+*/
+void func_80154C10( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long  *ot;
+    SPRT    *sprt;
+    s32     x;
+    s32     y;
+    u_long  u;      // the texel offsets, unsigned: retail masks them with andi 0xFE
+    u_long  v;
+
+    ot = &arg->unk_0[3][1];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( D_8015F634->unk_10 & 0x40000000 ) {
+        return;
+    }
+    u = rec->unk_8 / 16 % 256;
+    v = rec->unk_C / 16 % 256;
+    sprt = &D_801588D0[buf];
+    setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
+    setUV0( sprt, u & 0xFE, v & 0xFE );
+    addPrim( ot, sprt );
+    addPrim( ot, &D_801588B8[buf] );
+    if ( D_8015F634->unk_10 & 0x4 ) {
+        return;
+    }
+    rec->unk_8 += D_8015F634->unk_18->unk_410->unk_4 * 16 + 8;
+    rec->unk_C += D_8015F634->unk_18->unk_410->unk_8 * 16 + 8;
+}
+
+/*
+================
+func_80154DC0
+
+Init handler: records that run handler 2 switch to handler n; else takes the first free record
+for handler n, with its counters cleared and a random start line (0..236, a multiple of 4), and
+sets up both buffers' 120 semi-transparent textured strips and their texture windows (as
+cdstg035's func_8015A884)
+================
+*/
+void func_80154DC0( s32 n )
+{
+    RECT            tw[2] = { { 0, 0, 128, 128 }, { 0, 0, 256, 256 } };
+    unk800D2D38_t   *rec;
+    POLY_FT4        *poly;
+    s32             count;
+    s32             i;
+    s32             buf;
+
+    count = 0;
+    for ( i = 0; i < 32; i++ ) {
+        if ( D_80157EB0[i].unk_4 == 2 ) {
+            D_80157EB0[i].unk_4 = n;
+            count++;
+        }
+    }
+    if ( count != 0 ) {
+        return;
+    }
+    rec = D_80157EB0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_1A = 0;
+            rec->unk_1C = 0;
+            rec->unk_18 = 0;
+            rec->unk_1E = ABS( D_8015F634->rand() ) % 240 & ~3;
+            // RULE-EXCEPTION: R31, setPolyFT4, setSemiTrans and setShadeTex store the length
+            // alone (sb) and the code three times; retail writes the whole tag word, length 9 and
+            // no link, and code 0x2F once
+            for ( buf = 0; buf < 2; buf++ ) {
+                // RULE-EXCEPTION: R30, count is the strips' counter as well: retail keeps both in
+                // one register, as cdstg035's func_8015A884
+                for ( count = 0; count < 120; count++ ) {
+                    poly = &D_80155900[buf][count];
+                    poly->tag = 9 << 24;
+                    setcode( poly, 0x2F );
+                    poly->tpage = getTPage( 0, 1, 576, 0 );
+                    poly->clut = getClut( 0, 484 );
+                }
+                setStgTexWindow( &D_80157E80[buf][0], &tw[0] );
+                setStgTexWindow( &D_80157E80[buf][1], &tw[1] );
+            }
+            return;
+        }
+    }
+}
+
+INCLUDE_ASM("asm/cdstg059/nonmatchings/5AA4", func_801550CC);
+
+#ifdef NON_MATCHING
+/*
+================
+func_801550CC
+
+Update handler of func_80154DC0's record: cdstg035's wave (func_8015AB9C), every other strip
+for handler 3. Parked with the same wall as there (and the twin cdstg047 func_8015A268): retail
+keeps the strip's lower line i * 2 + 2 as an induction variable (from 2 by 2 * step) and computes
+i * 2 afresh into a register of its own before the odd test; locals for the lines (both, or
+either) do not give it
+================
+*/
+void func_801550CC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long      *ot;
+    POLY_FT4    *poly;
+    s32         step;
+    s32         i;
+    s32         odd;
+    s32         x;
+
+    ot = &arg->unk_0[4][4];
+    if ( D_8015F634->unk_10 & 0x60000004 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    addPrim( ot, &D_80157E80[buf][1] );
+    if ( !( D_8015F634->unk_10 & 0x80000004 ) ) {
+        if ( !( ++rec->unk_18 & 0xF ) ) {
+            rec->unk_1E = ( rec->unk_1E + 4 ) % 240;
+        }
+        rec->unk_1A++;
+        rec->unk_1A %= 256;
+        rec->unk_1C++;
+        rec->unk_1C %= 256;
+    }
+    step = 2;
+    if ( rec->unk_4 == 3 ) {
+        step = 1;
+    }
+    for ( i = 0; i < 120; i += step ) {
+        odd = i & 1;
+        x = D_8015F634->rsin( ( ( rec->unk_1A + i ) << 5 ) + ( odd << 11 ) ) / 64;
+        poly = &D_80155900[buf][i];
+        if ( !( D_8015F634->unk_10 & 0x80000004 ) ) {
+            if ( odd ) {
+                poly->x0 = poly->x2 = x - 64;
+                poly->y0 = poly->y1 = i * 2;
+                poly->x1 = poly->x3 = x + 384;
+                poly->y2 = poly->y3 = i * 2 + 2;
+            } else if ( ( i * 2 + rec->unk_1E ) % 240 < ( i * 2 + 2 + rec->unk_1E ) % 240 ) {
+                poly->x0 = poly->x2 = x - 64;
+                poly->x1 = poly->x3 = x + 384;
+                poly->y0 = poly->y1 = ( i * 2 + rec->unk_1E ) % 240;
+                poly->y2 = poly->y3 = ( i * 2 + 2 + rec->unk_1E ) % 240;
+            }
+            poly->u0 = poly->u2 = rec->unk_1A / 2;
+            poly->u1 = poly->u3 = rec->unk_1A / 2 + 127;
+            poly->v0 = poly->v1 = rec->unk_1C / 2 + i;
+            poly->v2 = poly->v3 = rec->unk_1C / 2 + i + 1;
+        }
+        addPrim( ot, poly );
+    }
+    addPrim( ot, &D_80157E80[buf][0] );
+}
+#endif
+
+// the handlers main runs, by script argument
+unkStageHandler_t D_801558C0[2] = {
+    { func_80154B24, func_80154C10 },
+    { func_80154DC0, func_801550CC },
+};
+
+/*
+================
+main
+
+The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
+n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+================
+*/
+int main( int argc, char **argv )
+{
+    unk800D2D38_t *rec;
+
+    if ( argc != 0 ) {
+        D_801558C0[argc - 1].unk_0( argc );
+    } else {
+        rec = D_8015F634->unk_24;
+        if ( rec->unk_4 != 0 ) {
+            D_801558C0[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        }
+    }
+}

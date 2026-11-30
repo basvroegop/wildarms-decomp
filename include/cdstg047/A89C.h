@@ -18,4 +18,13 @@ int  main( int argc, char **argv );
 // this unit's .data
 extern unkStageHandler_t    D_8015AACC[3];  // the handler table main dispatches through
 
+// this unit's .data (still asm)
+extern s16                  D_8015AAC8;     // 1 once func_80159918 has set up D_8015DAD0
+extern POLY_FT4             D_8015AB18[2][120]; // per buffer: the wave's strips
+
+// this unit's data past the program image (its bss; the modules do not model it yet)
+extern DR_TWIN              D_8015D098[2][2];   // per buffer: the strips' texture windows
+extern unk800D2D38_t        D_8015D0C8[32];     // the records main runs the program for
+extern POLY_FT4             D_8015DAD0[2][2]; // per buffer: two textured quads side by side
+
 #endif /* CDSTG047_A89C_H */

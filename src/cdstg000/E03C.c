@@ -45,7 +45,51 @@ INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015D098);
 
 INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015D4B4);
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015DD98);
+/*
+================
+func_8015DD98
+
+Init handler: starts up to 3 free records with handler n: random unk_14 (rsin( 0x600 ) times
+2..4) and unk_16 (times 1..3; / 1024, times 16), the slot in unk_18 and a random delay of 1..64
+frames in unk_1E, with its own animation record (resource 402, entry 0, grey 32) at a random
+place left of the screen (as cdstg005's func_8015D904)
+================
+*/
+void func_8015DD98( s32 n )
+{
+    unk800D2D38_t *rec;
+    s32 count;
+    s32 i;
+
+    rec = D_8015F710;
+    count = 0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( count >= 3 ) {
+            return;
+        }
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_14 =
+                ( D_8015F634->rsin( 0x600 ) << 2 ) * ( D_8015F634->rand() % 3 + 2 ) / 4096 * 16;
+            rec->unk_16 =
+                ( D_8015F634->rsin( 0x600 ) << 2 ) * ( D_8015F634->rand() % 3 + 1 ) / 4096 * 16;
+            rec->unk_18 = i;
+            count++;
+            rec->unk_1E = ( D_8015F634->rand() & 0x3F ) + 1;
+            rec->unk_1A = 0;
+            rec->unk_1C = 0;
+            rec->unk_0 = &D_8015FB10[i];
+            rec->unk_0->unk_16 = 0x101A;
+            rec->unk_0->unk_10 = 402;
+            rec->unk_0->unk_14 = 0;
+            rec->unk_0->unk_1D = 1;
+            rec->unk_0->unk_26 = D_8015F634->rand() % 320 - 320;
+            rec->unk_0->unk_28 = 184;
+            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_1E = rec->unk_0->unk_1F = rec->unk_0->unk_20 = 32;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015E028);
 
@@ -264,7 +308,51 @@ void func_8015EAFC( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015EB8C);
+/*
+================
+func_8015EB8C
+
+Update handler: a record turned off (unk_4 < 0) is freed; else every other frame gives the first
+free record handler 6 at the record's place plus a step along an angle that turns 0x100 every 2
+frames (in 16ths), moving on by that step, with its own animation record (resource 400, entry
+script variable 0 + 32) there (as cdstg073's func_8015EF28)
+================
+*/
+void func_8015EB8C( unk800D2D38_t *rec )
+{
+    unk800D2D38_t   *spark;
+    s32             i;
+    s32             angle;
+
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    if ( !( rec->unk_10 & 1 ) ) {
+        spark = D_8015F710;
+        for ( i = 0; i < 32; i++, spark++ ) {
+            if ( spark->unk_4 == 0 ) {
+                spark->unk_4 = 6;
+                angle = rec->unk_10 / 2 * 256 & 0xF00;
+                spark->unk_8 = ( rec->unk_8 + D_8015F634->rcos( angle ) / 512 ) * 16;
+                spark->unk_C = ( rec->unk_C + D_8015F634->rsin( angle ) / 512 ) * 16;
+                spark->unk_10 = 0;
+                spark->unk_14 = D_8015F634->rcos( angle ) / 512;
+                spark->unk_16 = D_8015F634->rsin( angle ) / 512;
+                spark->unk_0 = &D_8015FB10[i];
+                spark->unk_0->unk_16 = 0x1000;
+                spark->unk_0->unk_1D = 0;
+                spark->unk_0->unk_10 = 400;
+                spark->unk_0->unk_14 = D_8015F634->unk_44->unk_0[0].n + 32;
+                spark->unk_0->unk_26 = spark->unk_8 / 16;
+                spark->unk_0->unk_28 = spark->unk_C / 16;
+                spark->unk_0->unk_2A = 0;
+                break;
+            }
+        }
+    }
+    rec->unk_10++;
+}
 
 /*
 ================

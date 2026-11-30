@@ -71,16 +71,16 @@ INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", func_8015C240);
 ================
 func_8015C240
 
-Update handler of func_8015C04C's records: the record's sprite, at its place in 16ths less the
-view's origin and (128, 64), into entry 511 of the first ordering table; unless main's flags
-0x404, the place then moves against the player's step (times 16, plus 4) and wraps around at
-0x1C00 by 0x1400. A record with a negative id ends
+Update handler of func_8015C04C's records: the record's sprite, at its place in 16ths less
+(128, 64) from the view's origin, into entry 511 of the first ordering table; unless main's
+flags 0x404, the place then moves against the player's step (times 16, plus 4) and wraps around
+at 0x1C00 by 0x1400. A record with a negative id ends
 
-Parked: 37 of 166 words differ, register and schedule only: retail computes x - 128 and y - 64
-just before their first stores and loads kind right after unk_8 (permuter, decl and temps
-families: no honest state; its best states add an empty if or a branch with two equal arms). The
-interface pointer is one local (retail keeps it in t2 through the stores), and dx / dy keep the
-step's + 4 together (a - (b * 16 + 4) folds otherwise).
+Parked: the constant association is solved (div - 128 + x keeps x - 128 together, unk_8 - 4 -
+step * 16 keeps step * 16 + 4; the old draft's locals and interface copy are gone); one
+register choice is left: retail loads kind right after unk_10 into the register it shifts in
+place (t0, before x and y), this source later into another, which costs a delay slot (the same
+in cdstg003's twin func_8015BDA0). Declaration orders and kind first were compiled
 ================
 */
 void func_8015C240( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
@@ -90,37 +90,28 @@ void func_8015C240( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         x;
     s32         y;
     s32         kind;
-    s32         dx;
-    s32         dy;
-    s32         sx;
-    s32         sy;
-    unk80011420_t *ifc;
 
-    ifc = D_8015F634;
     ot = &arg->unk_0[0][511];
-    sx = ifc->unk_3C->unk_8;
-    sy = ifc->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
     if ( rec->unk_4 < 0 ) {
         rec->unk_4 = 0;
         return;
     }
-    x = sx - 128;
     poly = &D_8015D388[buf][rec->unk_10];
     kind = rec->unk_1A;
-    y = sy - 64;
     setXY4( poly,
-            rec->unk_8 / 16 + x, rec->unk_C / 16 + y,
-            rec->unk_8 / 16 + x + D_8015CEAC[kind].w, rec->unk_C / 16 + y,
-            rec->unk_8 / 16 + x, rec->unk_C / 16 + y + D_8015CEAC[kind].h,
-            rec->unk_8 / 16 + x + D_8015CEAC[kind].w, rec->unk_C / 16 + y + D_8015CEAC[kind].h );
+            rec->unk_8 / 16 - 128 + x, rec->unk_C / 16 - 64 + y,
+            D_8015CEAC[kind].w + ( rec->unk_8 / 16 - 128 + x ), rec->unk_C / 16 - 64 + y,
+            rec->unk_8 / 16 - 128 + x, D_8015CEAC[kind].h + ( rec->unk_C / 16 - 64 + y ),
+            D_8015CEAC[kind].w + ( rec->unk_8 / 16 - 128 + x ),
+            D_8015CEAC[kind].h + ( rec->unk_C / 16 - 64 + y ) );
     addPrim( ot, poly );
-    if ( ifc->unk_10 & 0x404 ) {
+    if ( D_8015F634->unk_10 & 0x404 ) {
         return;
     }
-    dx = ifc->unk_18->unk_410->unk_4 * 16 + 4;
-    rec->unk_8 -= dx;
-    dy = ifc->unk_18->unk_410->unk_8 * 16 + 4;
-    rec->unk_C -= dy;
+    rec->unk_8 = rec->unk_8 - 4 - D_8015F634->unk_18->unk_410->unk_4 * 16;
+    rec->unk_C = rec->unk_C - 4 - D_8015F634->unk_18->unk_410->unk_8 * 16;
     if ( rec->unk_8 > 0x1C00 ) {
         rec->unk_8 -= 0x1C00;
     }

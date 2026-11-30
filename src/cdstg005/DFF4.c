@@ -231,7 +231,33 @@ INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D3E8);
 
 INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D61C);
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D838);
+/*
+================
+func_8015D838
+
+Update handler: unless main's flags 0xE0000004, ends the record once its frames unk_10 have run
+out; else keeps the animation at the record's place (unk_1A, unk_1C) plus its offset (unk_14,
+unk_16, in 16ths) on the screen and moves the offset by the step (unk_8, unk_C; as cdstg076's
+func_801558B4)
+================
+*/
+void func_8015D838( unk800D2D38_t *rec )
+{
+    unk80120280_t *layer;
+
+    layer = D_8015F634->unk_1C[0];
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    if ( --rec->unk_10 == 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    rec->unk_0->unk_26 = rec->unk_1A + rec->unk_14 / 16 - layer->unk_C - 160;
+    rec->unk_0->unk_28 = rec->unk_1C + rec->unk_16 / 16 - layer->unk_10 - 120;
+    rec->unk_14 += rec->unk_8;
+    rec->unk_16 += rec->unk_C;
+}
 
 /*
 ================
@@ -267,11 +293,119 @@ void func_8015D904( s32 id )
     }
 }
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015DAB4);
+/*
+================
+func_8015DAB4
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015DD40);
+A drifting particle: after its delay unk_1E it takes animation record unk_18 at a random place;
+then it moves by unk_14 / unk_16 (in 1/64) against the player's step, and starts again at the
+top (or the record ends, when unk_4 is negative) once it leaves the screen (cdstg027's
+func_8015EECC with entry 9)
+================
+*/
+void func_8015DAB4( unk800D2D38_t *rec )
+{
+    unkActorAnim_t *anim;
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015DDF8);
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    if ( rec->unk_1E != 0 ) {
+        if ( --rec->unk_1E == 0 ) {
+            anim = &D_801605F8[rec->unk_18];
+            rec->unk_0 = anim;
+            anim->unk_16 = 0x1000;
+            rec->unk_0->unk_1D = 1;
+            rec->unk_0->unk_10 = 400;
+            rec->unk_0->unk_14 = 9;
+            rec->unk_0->unk_26 = D_8015F634->rand() % 320 - 320;
+            rec->unk_0->unk_28 = ( D_8015F634->rand() & 0x7F ) + 120;
+            rec->unk_0->unk_2A = 0;
+        }
+    } else {
+        rec->unk_1A += rec->unk_14;
+        rec->unk_1C += rec->unk_16;
+        rec->unk_0->unk_26 += rec->unk_1A >> 6;
+        rec->unk_0->unk_28 -= rec->unk_1C >> 6;
+        rec->unk_0->unk_26 -= D_8015F634->unk_18->unk_410->unk_4;
+        rec->unk_0->unk_28 -= D_8015F634->unk_18->unk_410->unk_8;
+        rec->unk_1A &= 0x3F;
+        rec->unk_1C &= 0x3F;
+        if ( rec->unk_0->unk_28 < -120 || rec->unk_0->unk_26 > 160 ) {
+            if ( rec->unk_4 < 0 ) {
+                rec->unk_4 = 0;
+                return;
+            }
+            rec->unk_0->unk_26 = D_8015F634->rand() % 320 - 320;
+            rec->unk_0->unk_28 = 104;
+        }
+    }
+}
+
+/*
+================
+func_8015DD40
+
+Init handler: takes the first free record for handler n, brightness 128 moving by 1 (turning
+by -1), and starts main's colour fade (D_8011FB28) at (160, 128, 128) (as cdstg068's
+func_801539D8)
+================
+*/
+void func_8015DD40( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    rec = D_801601F8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_14 = 128;
+            rec->unk_16 = -1;
+            rec->unk_18 = 1;
+            D_8015F634->unk_34->unk_0 = 1;
+            D_8015F634->unk_34->unk_2 = 0x7FFF;
+            D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = 160;
+            D_8015F634->unk_34->unk_A = D_8015F634->unk_34->unk_C = 128;
+            D_8015F634->unk_34->unk_E = D_8015F634->unk_34->unk_10 = 128;
+            rec->unk_0 = NULL;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_8015DDF8
+
+Update handler: moves the brightness unk_14 by unk_18 and turns back (at once or twice unk_16,
+at random) once it leaves 104..128; the last two components of main's colour fade get it (as
+cdstg081's func_801556B0)
+================
+*/
+void func_8015DDF8( unk800D2D38_t *rec )
+{
+    unk8011FB28_t *fade;
+
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    rec->unk_14 += rec->unk_18;
+    if ( rec->unk_14 < 104 || rec->unk_14 > 128 ) {
+        rec->unk_16 = -rec->unk_16;
+        rec->unk_18 = rec->unk_16 << ( D_8015F634->rand() & 1 );
+    }
+    if ( rec->unk_14 > 128 ) {
+        rec->unk_14 = 128;
+    }
+    if ( rec->unk_14 < 104 ) {
+        rec->unk_14 = 104;
+    }
+    D_8015F634->unk_34->unk_2 = 0x7FFF;
+    fade = D_8015F634->unk_34;
+    fade->unk_A = fade->unk_C = fade->unk_E = fade->unk_10 = rec->unk_14;
+    D_8015F634->unk_1C[0]->unk_0 |= 3;
+}
 
 INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015DF10);
 

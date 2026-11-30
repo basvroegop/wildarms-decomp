@@ -122,7 +122,48 @@ INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_8015448C);
 
 INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_801545F0);
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80154958);
+/*
+================
+func_80154958
+
+Init handler: takes the first free record for handler n, without an animation and with unk_8
+cleared, sets up both buffers' four semi-transparent textured quads of the work area, and keeps
+layer record 0's place (D_8015DE8C, D_8015E290; as cdstg096's func_80156C9C)
+================
+*/
+void func_80154958( s32 n )
+{
+    unk800D2D38_t   *rec;
+    POLY_FT4        *poly;
+    s32             i;
+    s32             buf;
+    s32             j;
+
+    rec = D_80158FF8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_8 = 0;
+            // RULE-EXCEPTION: R31, setPolyFT4 and setSemiTrans store the length alone (sb) and
+            // the code twice; retail writes the whole tag word, length 9 and no link, then code
+            // 0x2F
+            for ( buf = 0; buf < 2; buf++ ) {
+                for ( j = 0; j < 4; j++ ) {
+                    poly = &D_8015DE50->unk_4020[buf][j];
+                    poly->tag = 9 << 24;
+                    setcode( poly, 0x2F );
+                    poly->tpage = getTPage( 0, 3, 384, 0 );
+                    poly->clut = getClut( 0, 481 );
+                    setUV4( poly, 0, 200, 127, 200, 0, 240, 127, 240 );
+                }
+            }
+            D_8015DE8C = D_8015F634->unk_1C[0]->unk_C;
+            D_8015E290 = D_8015F634->unk_1C[0]->unk_10;
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80154A5C);
 
@@ -245,9 +286,88 @@ void func_801551A0( unk800D2D38_t *rec )
     D_8015F634->unk_1C[0]->unk_0 |= 3;
 }
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80155270);
+/*
+================
+func_80155270
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80155420);
+Starts up to 16 free records with handler n: random unk_14 and unk_16 (rsin( 0x600 ) times
+1..4, / 1024, times 16), the slot in unk_18 and a random delay of 1..64 frames in unk_1E (as
+cdstg005's func_8015D904)
+================
+*/
+void func_80155270( s32 n )
+{
+    unk800D2D38_t *rec;
+    s32 count;
+    s32 i;
+
+    rec = D_80158FF8;
+    count = 0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( count >= 16 ) {
+            return;
+        }
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_14 =
+                ( D_8015F634->rsin( 0x600 ) << 2 ) * ( D_8015F634->rand() % 4 + 1 ) / 4096 * 16;
+            rec->unk_16 =
+                ( D_8015F634->rsin( 0x600 ) << 2 ) * ( D_8015F634->rand() % 4 + 1 ) / 4096 * 16;
+            rec->unk_18 = i;
+            count++;
+            rec->unk_1E = ( D_8015F634->rand() & 0x3F ) + 1;
+            rec->unk_1A = 0;
+            rec->unk_1C = 0;
+            rec->unk_0 = NULL;
+        }
+    }
+}
+
+/*
+================
+func_80155420
+
+A drifting particle (cdstg027's func_8015EECC without main's flags test): a record turned off
+is freed at once; after its delay unk_1E it takes animation record unk_18 (resource 403, entry
+1) at a random place; then it moves by unk_14 / unk_16 (in 1/64) against the player's step, and
+starts again at the top once it leaves the screen
+================
+*/
+void func_80155420( unk800D2D38_t *rec )
+{
+    unkActorAnim_t *anim;
+
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    if ( rec->unk_1E != 0 ) {
+        if ( --rec->unk_1E == 0 ) {
+            anim = &D_801593F8[rec->unk_18];
+            rec->unk_0 = anim;
+            anim->unk_16 = 0x1000;
+            rec->unk_0->unk_1D = 1;
+            rec->unk_0->unk_10 = 403;
+            rec->unk_0->unk_14 = 1;
+            rec->unk_0->unk_26 = D_8015F634->rand() % 320 - 320;
+            rec->unk_0->unk_28 = ( D_8015F634->rand() & 0x7F ) + 88;
+            rec->unk_0->unk_2A = 0;
+        }
+    } else {
+        rec->unk_1A += rec->unk_14;
+        rec->unk_1C += rec->unk_16;
+        rec->unk_0->unk_26 += rec->unk_1A >> 6;
+        rec->unk_0->unk_28 -= rec->unk_1C >> 6;
+        rec->unk_0->unk_26 -= D_8015F634->unk_18->unk_410->unk_4;
+        rec->unk_0->unk_28 -= D_8015F634->unk_18->unk_410->unk_8;
+        rec->unk_1A &= 0x3F;
+        rec->unk_1C &= 0x3F;
+        if ( rec->unk_0->unk_28 < -104 || rec->unk_0->unk_26 > 160 ) {
+            rec->unk_0->unk_26 = D_8015F634->rand() % 320 - 320;
+            rec->unk_0->unk_28 = 88;
+        }
+    }
+}
 
 /*
 ================

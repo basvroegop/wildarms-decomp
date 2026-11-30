@@ -476,6 +476,11 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Header-lane ronde 12 (2026-11-30):** de verzoeken uit main-lane 6b zijn verwerkt (`D_8012D108.unk_74` als union
   van de twee views, besluit C; `D_800C892C` hoort bij 48D0C). Open: 7EDCC's `.sdata` naar de dot-vorm zodra
   `func_80092E0C` C is (die mist alleen nog 8 frame-bytes zonder B2-zuster).
+- **Open uit CDSTG deel 9 (2026-12-01):** `unk8010DFB8_t` +0xBC/+0xC0 als woorden (cdstg046); `unkActorAnim_t`
+  +0x26..+0x2D als SVECTOR-achtig member (cdstg041 `func_80159394` geeft ze by value door); `D_800D2EE8` unsigned?
+  (cdstg000 `func_8015E028` schuift hem met `srl`).
+- **Bekende spelling (CDSTG deel 9):** GCC 2.7 vouwt een constante over een `+`: `(P - K) + Q` wordt `P + (Q - K)`.
+  Retails `div + (x - 8)` komt dus uit `div - 8 + x`. Dat is gewone C, geen fakematch; herbekijk zulke muren zo.
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;

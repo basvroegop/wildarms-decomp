@@ -21,7 +21,8 @@ typedef struct {
     TILE                unk_0[2][2];    // two black tiles (func_80153C58)
     u8                  unk_40[0x3AE0];
     unkStage076Point_t  unk_3B20[128];  // func_8015439C
-    u8                  unk_3F20[0x240];
+    u8                  unk_3F20[0x100];
+    POLY_FT4            unk_4020[2][4]; // four textured quads (func_80154958)
     POLY_G4             unk_4160[2];    // a shaded band (func_80154C08)
     DR_MODE             unk_41A8[2];    // its draw mode
     u8                  unk_41C0[0x64];
@@ -69,6 +70,8 @@ extern unkStage076Work_t    *D_8015DE50;    // points at D_80159A00 (func_80153C
 extern SVECTOR              D_8015DE38;     // the points' turn
 extern VECTOR               D_8015DE40;     // their scale
 extern VECTOR               D_8015DE58;     // their translation
+extern s32                  D_8015DE8C;     // layer record 0's unk_C when func_80154958 ran
 extern SVECTOR              D_8015DE90[];
+extern s32                  D_8015E290;     // and its unk_10
 
 #endif /* CDSTG076_4C58_H */

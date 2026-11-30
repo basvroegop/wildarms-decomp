@@ -8,8 +8,9 @@
 s32  func_8015570C( s32 kind );
 s32  func_8015563C( unk800D2D38_t *rec );
 void func_80154F98( s32 n );
-void func_801551C8( unk800D2D38_t *rec, char **argv, u32 arg );
+void func_801551C8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
 void func_801553DC( s32 id );
+void func_80155428( unk800D2D38_t *rec, s32 i );
 void func_801554D0( unk800D2D38_t *rec );
 void func_8015568C( unk800D2D38_t *rec );
 void func_80155768( s32 n );
@@ -26,5 +27,11 @@ extern unkStageHandler_t    D_80155EA4[7];  // the handler table main dispatches
 
 // this unit's .data (still asm)
 extern unk800D2D38_t D_80155F10[32];    // the records main runs the program for (the map descriptor points here)
+
+// this unit's data past the program image (its bss; the modules do not model it yet)
+extern unkActorAnim_t       D_80156310[32]; // the animation records of the records
+extern DR_MODE              D_80156918[2];      // per buffer: func_80154F98's draw mode
+extern SPRT                 D_80156930[2];      // per buffer: its sprite
+extern DR_TWIN              D_80156958[2][2];   // per buffer: the tile's and the page's texture window
 
 #endif /* CDSTG089_5F98_H */

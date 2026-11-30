@@ -78,9 +78,83 @@ INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", func_80158CA0);
 
 INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", func_80158EAC);
 
-INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", func_8015926C);
+/*
+================
+func_8015926C
 
-INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", func_80159334);
+Init handler: takes the first free record for handler n, with its own animation record
+(resource 400, entry 13) at the place the actor behaviour func_80159500 last saw its actor at
+(D_8015B120, D_8015B124), unk_1A cleared and unk_1C at 60 (as cdstg073's func_8015E2A0)
+================
+*/
+void func_8015926C( s32 n )
+{
+    unk800D2D38_t *rec;
+    s32 i;
+
+    rec = D_8015A718;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = &D_8015AB18[i];
+            rec->unk_0->unk_16 = 0x1002;
+            rec->unk_0->unk_1D = 0;
+            rec->unk_0->unk_10 = 400;
+            rec->unk_0->unk_14 = 13;
+            rec->unk_0->unk_26 = D_8015B120;
+            rec->unk_0->unk_28 = D_8015B124;
+            rec->unk_0->unk_2A = 0;
+            rec->unk_1A = 0;
+            rec->unk_1C = 60;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_80159334
+
+Update handler of func_8015926C's record: unless main's flags 0xE0000004, the animation moves
+against the player's step; state 0 plays entry 13, state 1 entry 15 after 30 frames, and the
+record ends 30 frames later (or when turned off)
+================
+*/
+void func_80159334( unk800D2D38_t *rec )
+{
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    rec->unk_0->unk_26 -= D_8015F634->unk_18->unk_410->unk_4;
+    rec->unk_0->unk_28 -= D_8015F634->unk_18->unk_410->unk_8;
+    switch ( rec->unk_1A ) {
+    case 0:
+        rec->unk_1A++;
+        rec->unk_1C = 30;
+        rec->unk_0->unk_16 |= 0x1000;
+        rec->unk_0->unk_10 = 400;
+        rec->unk_0->unk_14 = 13;
+        break;
+    case 1:
+        if ( --rec->unk_1C == 0 ) {
+            rec->unk_1C = 30;
+            rec->unk_1A++;
+            rec->unk_0->unk_16 |= 0x1000;
+            rec->unk_0->unk_10 = 400;
+            rec->unk_0->unk_14 = 15;
+        }
+        break;
+    case 2:
+        if ( --rec->unk_1C == 0 ) {
+            rec->unk_4 = 0;
+        }
+        break;
+    }
+}
 
 /*
 ================
@@ -105,9 +179,96 @@ s32 func_801594B4( UnkActor_8003ADE8 *actor )
 
 INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", func_80159500);
 
-INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", func_80159CC4);
+/*
+================
+func_80159CC4
 
-INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", func_80159DE0);
+Init handler: turns off every record of handler 1; then, unless a record already runs handler
+4, takes the first free record for handler n, without an animation and with its scroll unk_8,
+unk_C cleared, and sets up both buffers' sprite (322 x 242, semi-transparent mode 2, unshaded)
+and its draw mode (as cdstg059's func_80154B24)
+================
+*/
+void func_80159CC4( s32 n )
+{
+    unk800D2D38_t   *rec;
+    SPRT            *sprt;
+    s32             i;
+    s32             buf;
+
+    rec = D_8015A718;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 1 ) {
+            rec->unk_4 = 0;
+        }
+    }
+    rec = D_8015A718;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 4 ) {
+            return;
+        }
+    }
+    rec = D_8015A718;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_8 = 0;
+            rec->unk_C = 0;
+            // RULE-EXCEPTION: R31, setSprt, setSemiTrans and setShadeTex store the length alone
+            // (sb) and the code more than once; retail writes the whole tag word, length 4 and
+            // no link, then code 0x67
+            for ( buf = 0; buf < 2; buf++ ) {
+                sprt = &D_8015A6F0[buf];
+                sprt->tag = 4 << 24;
+                setcode( sprt, 0x67 );
+                sprt->clut = getClut( 0, 487 );
+                setWH( sprt, 322, 242 );
+                setStgDrawMode( &D_8015A638[buf], 0, 1, getTPage( 0, 2, 768, 0 ) );
+            }
+            return;
+        }
+    }
+}
+
+/*
+================
+func_80159DE0
+
+Update handler of func_80159CC4's record: unless main's flags 0x40000000, the buffer's sprite and
+its draw mode into entry 1 of ordering table 3, its texture at the scroll (unk_8, unk_C) / 16
+mod 256 (the even part; the odd pixel moves the sprite instead, as cdstg017's func_8015BC28);
+unless main's flag 0x4 the scroll moves with the player's step, 16 per unit, plus 8 in x and -8 in z
+================
+*/
+void func_80159DE0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long  *ot;
+    SPRT    *sprt;
+    s32     x;
+    s32     y;
+    u_long  u;      // the texel offsets, unsigned: retail masks them with andi 0xFE
+    u_long  v;
+
+    ot = &arg->unk_0[3][1];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( D_8015F634->unk_10 & 0x40000000 ) {
+        return;
+    }
+    u = rec->unk_8 / 16 % 256;
+    v = rec->unk_C / 16 % 256;
+    sprt = &D_8015A6F0[buf];
+    setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
+    setUV0( sprt, u & 0xFE, v & 0xFE );
+    addPrim( ot, sprt );
+    addPrim( ot, &D_8015A638[buf] );
+    if ( D_8015F634->unk_10 & 0x4 ) {
+        return;
+    }
+    rec->unk_8 += D_8015F634->unk_18->unk_410->unk_4 * 16 + 8;
+    rec->unk_C += D_8015F634->unk_18->unk_410->unk_8 * 16 - 8;
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_8015A5CC[4] = {

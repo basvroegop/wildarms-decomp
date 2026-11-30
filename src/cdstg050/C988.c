@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include <abs.h>
+#include "cdstg050/B988.h"
 #include "cdstg050/C988.h"
 
 /*

@@ -20,7 +20,35 @@ void func_8015C62C( void )
     }
 }
 
-INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015C684);
+/*
+================
+func_8015C684
+
+Every free record becomes handler 4, not running (unk_18 0), with animation record i
+(resource 403, entry 12) in the middle of the screen (as cdstg003's func_8015C0B0)
+================
+*/
+void func_8015C684( void )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    rec = D_8015D920;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = 4;
+            rec->unk_18 = 0;
+            rec->unk_0 = &D_8015DD20[i];
+            rec->unk_0->unk_16 = 0x1000;
+            rec->unk_0->unk_1D = 0;
+            rec->unk_0->unk_10 = 403;
+            rec->unk_0->unk_14 = 12;
+            rec->unk_0->unk_26 = 320;
+            rec->unk_0->unk_28 = 240;
+            rec->unk_0->unk_2A = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015C73C);
 
@@ -84,7 +112,35 @@ INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015CA58);
 
 INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015CD24);
 
-INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015CECC);
+/*
+================
+func_8015CECC
+
+Update handler: unless main's flags 0xE0000004, every 20 frames (unk_18) the animation starts
+again at a new random spot by the record's place (unk_14, unk_16). A record with a negative id
+ends (as cdstg003's func_8015C884)
+================
+*/
+void func_8015CECC( unk800D2D38_t *rec )
+{
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    if ( --rec->unk_18 != 0 ) {
+        return;
+    }
+    rec->unk_18 = 20;
+    rec->unk_0->unk_1A = -1;
+    rec->unk_0->unk_18 = 0;
+    rec->unk_0->unk_26 =
+        rec->unk_14 + ( D_8015F634->rand() & 0x1F ) - D_8015F634->unk_1C[0]->unk_C - 176;
+    rec->unk_0->unk_28 =
+        rec->unk_16 + D_8015F634->rand() % 48 - D_8015F634->unk_1C[0]->unk_10 - 144;
+}
 
 /*
 ================
@@ -122,7 +178,46 @@ void func_8015D000( unk800D2D38_t *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015D0E8);
+/*
+================
+func_8015D0E8
+
+Init handler: takes the first free record for handler n, with unk_8 and unk_10 cleared (for
+handler 6 also the place unk_14, unk_16 at 0x6E40, 0x2E40 and unk_1A, unk_1C cleared), with
+animation record i (resource 403, entry 5) in the middle of the screen; then the free records
+become handler 4 (func_8015C684)
+================
+*/
+void func_8015D0E8( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    rec = D_8015D920;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_8 = 0;
+            rec->unk_10 = 0;
+            if ( n == 6 ) {
+                rec->unk_14 = 0x6E40;
+                rec->unk_16 = 0x2E40;
+                rec->unk_1A = 0;
+                rec->unk_1C = 0;
+            }
+            rec->unk_0 = &D_8015DD20[i];
+            rec->unk_0->unk_16 = 0x1000;
+            rec->unk_0->unk_1D = 1;
+            rec->unk_0->unk_10 = 403;
+            rec->unk_0->unk_14 = 5;
+            rec->unk_0->unk_26 = 320;
+            rec->unk_0->unk_28 = 240;
+            rec->unk_0->unk_2A = 0;
+            break;
+        }
+    }
+    func_8015C684();
+}
 
 INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015D1CC);
 

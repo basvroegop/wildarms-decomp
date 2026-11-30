@@ -212,9 +212,64 @@ s32 func_801552A0( s32 kind )
     return i;
 }
 
-INCLUDE_ASM("asm/cdstg018/nonmatchings/4C34", func_801552FC);
+/*
+================
+func_801552FC
 
-INCLUDE_ASM("asm/cdstg018/nonmatchings/4C34", func_80155420);
+Init handler: takes the first free record for handler n, without an animation, at the place of
+the actor of kind 58, 32 on in z (in 16ths), with a step of 4 per unit in the direction of
+script variable 5 (unk_14 its sine, unk_16 its cosine part; as cdstg087's func_801567C4)
+================
+*/
+void func_801552FC( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             actor;
+    s32             dir;
+    s32             i;
+
+    rec = D_80156148;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            actor = func_801552A0( 58 );
+            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.unk_4 << 4;
+            rec->unk_C = ( D_8015F634->unk_2C[actor].unk_3C.unk_8 + 32 ) << 4;
+            dir = D_8015F634->unk_44->unk_0[5].n;
+            rec->unk_14 = D_8015F634->rsin( dir ) / 1024 * 16;
+            rec->unk_16 = D_8015F634->rcos( dir ) / 1024 * 16;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_80155420
+
+Update handler of func_801552FC's record: unless main's flags 0x60000000, puts the actor of kind
+59 at the record's place, then moves the place by its step. A record with a negative id ends
+(as cdstg088's func_801530AC)
+================
+*/
+void func_80155420( unk800D2D38_t *rec )
+{
+    s32 actor;
+
+    if ( D_8015F634->unk_10 & 0x60000000 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    actor = func_801552A0( 59 );
+    D_8015F634->unk_2C[actor].unk_3C.unk_4 = rec->unk_8 / 16;
+    D_8015F634->unk_2C[actor].unk_3C.unk_8 = rec->unk_C / 16;
+    rec->unk_8 += rec->unk_14;
+    rec->unk_C += rec->unk_16;
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_801558F4[4] = {

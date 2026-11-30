@@ -66,6 +66,67 @@ void func_8015BBAC( s32 n )
 
 INCLUDE_ASM("asm/cdstg003/nonmatchings/CBAC", func_8015BDA0);
 
+#ifdef NON_MATCHING
+/*
+================
+func_8015BDA0
+
+Update handler of func_8015BBAC's records: the buffer's sprite of the record's place at its
+(unk_8, unk_C) / 16 less (128, 64) from the view's origin, the size of its kind's texture area,
+into entry 511 of the first ordering table; unless main's flag 0x4 the place moves against the
+player's step (times 16, plus 4), wrapping at 0x1C00 and 0x1400 (a record turned off is freed)
+
+Parked: cdstg020's func_8015C240 with flag 0x4 instead of 0x404. The constant association is
+solved (div - 128 + x keeps x - 128 together; unk_8 - 4 - step * 16 keeps step * 16 + 4); what is
+left is one instruction: retail loads kind (unk_1A) right after unk_10 into the register it
+shifts in place (t0), this source later into another (v1), which costs a delay slot. All
+declaration orders, kind first, kind as s16 (loads early but sign-extends) were compiled
+================
+*/
+void func_8015BDA0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long      *ot;
+    POLY_FT4    *poly;
+    s32         x;
+    s32         y;
+    s32         kind;
+
+    ot = &arg->unk_0[0][511];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    poly = &D_8015D040[buf][rec->unk_10];
+    kind = rec->unk_1A;
+    setXY4( poly,
+            rec->unk_8 / 16 - 128 + x, rec->unk_C / 16 - 64 + y,
+            D_8015CF54[kind].w + ( rec->unk_8 / 16 - 128 + x ), rec->unk_C / 16 - 64 + y,
+            rec->unk_8 / 16 - 128 + x, D_8015CF54[kind].h + ( rec->unk_C / 16 - 64 + y ),
+            D_8015CF54[kind].w + ( rec->unk_8 / 16 - 128 + x ),
+            D_8015CF54[kind].h + ( rec->unk_C / 16 - 64 + y ) );
+    addPrim( ot, poly );
+    if ( D_8015F634->unk_10 & 0x4 ) {
+        return;
+    }
+    rec->unk_8 = rec->unk_8 - 4 - D_8015F634->unk_18->unk_410->unk_4 * 16;
+    rec->unk_C = rec->unk_C - 4 - D_8015F634->unk_18->unk_410->unk_8 * 16;
+    if ( rec->unk_8 > 0x1C00 ) {
+        rec->unk_8 -= 0x1C00;
+    }
+    if ( rec->unk_8 < 0 ) {
+        rec->unk_8 += 0x1C00;
+    }
+    if ( rec->unk_C > 0x1400 ) {
+        rec->unk_C -= 0x1400;
+    }
+    if ( rec->unk_C < 0 ) {
+        rec->unk_C += 0x1400;
+    }
+}
+#endif
+
 /*
 ================
 func_8015C038
@@ -111,9 +172,6 @@ void func_8015C0B0( void )
     }
 }
 
-INCLUDE_ASM("asm/cdstg003/nonmatchings/CBAC", func_8015C168);
-
-#ifdef NON_MATCHING
 /*
 ================
 func_8015C168
@@ -121,12 +179,8 @@ func_8015C168
 Init handler: takes the first two free records for handler n at the party leader's place
 (unk_14, unk_16), each with its own angle (0 and 0x800, unk_18), unk_1C 5 + its number, unk_1E
 and unk_8 cleared, and animation record i (entry 6) 24 out from the place along the angle; then
-the free records become risers (func_8015C0B0)
-
-Parked: 50 of 107 words differ: retail adds (r * 24 / 4096 - 160) as one term to unk_14 - unk_C,
-where GCC's folder moves the -160 out of it. Exact only with an (s16) cast on the term, which
-changes nothing but the folding (a steering cast, not counted); s32 or s16 locals for the term
-are worse. The same constant association as cdstg091's func_801542DC.
+the free records become risers (func_8015C0B0). The places are spelled A - B - 160 + c, which
+GCC's folder turns into retail's A - B + (c - 160)
 ================
 */
 void func_8015C168( s32 n )
@@ -152,16 +206,15 @@ void func_8015C168( s32 n )
             rec->unk_18 = angle;
             rec->unk_8 = 0;
             func_8015C038( rec, i, 0, 6 );
-            rec->unk_0->unk_26 = rec->unk_14 - D_8015F634->unk_1C[0]->unk_C +
-                                 ( D_8015F634->rcos( angle ) * 24 / 4096 - 160 );
-            rec->unk_0->unk_28 = rec->unk_16 - D_8015F634->unk_1C[0]->unk_10 +
-                                 ( D_8015F634->rsin( angle ) * 24 / 4096 - 120 );
+            rec->unk_0->unk_26 = rec->unk_14 - D_8015F634->unk_1C[0]->unk_C - 160 +
+                                 D_8015F634->rcos( angle ) * 24 / 4096;
+            rec->unk_0->unk_28 = rec->unk_16 - D_8015F634->unk_1C[0]->unk_10 - 120 +
+                                 D_8015F634->rsin( angle ) * 24 / 4096;
             count++;
         }
     }
     func_8015C0B0();
 }
-#endif
 
 /*
 ================
@@ -219,7 +272,67 @@ void func_8015C368( unk800D2D38_t *src, s16 rise )
     }
 }
 
-INCLUDE_ASM("asm/cdstg003/nonmatchings/CBAC", func_8015C438);
+/*
+================
+func_8015C438
+
+Update handler of func_8015C168's records: unless main's flags 0xE0000004, state 0 waits for
+func_8015C318 and starts the animation (entry 5); state 1 circles the place (unk_14, unk_16)
+24 out, the angle unk_18 going down 0x40 a frame, until unk_1C turns are done; then (states 2
+and 3) it flies off in a straight line from the place, in 16ths, for 64 frames (the record is
+freed then). Every 4th frame of a running record func_8015C368 starts a riser from it. State
+1's places are spelled A - B - 160 + c, which GCC's folder turns into retail's A - B + (c - 160)
+================
+*/
+void func_8015C438( unk800D2D38_t *rec )
+{
+    unk80120280_t   *layer;
+    s32             angle;
+
+    layer = D_8015F634->unk_1C[0];
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    switch ( rec->unk_1E ) {
+    case 0:
+        if ( func_8015C318( rec ) ) {
+            rec->unk_1E = 1;
+            rec->unk_0->unk_1A = -1;
+            rec->unk_0->unk_18 = 0;
+            rec->unk_0->unk_14 = 5;
+        }
+        break;
+    case 1:
+        angle = rec->unk_18;
+        rec->unk_0->unk_26 =
+            rec->unk_14 - layer->unk_C - 160 + D_8015F634->rcos( angle ) * 24 / 4096;
+        rec->unk_0->unk_28 =
+            rec->unk_16 - layer->unk_10 - 120 + D_8015F634->rsin( angle ) * 24 / 4096;
+        rec->unk_18 = ( rec->unk_18 - 64 ) & 0xFFF;
+        if ( rec->unk_18 == 0 && --rec->unk_1C == 0 ) {
+            rec->unk_1E = 3;
+            rec->unk_18 = 64;
+            rec->unk_14 = ( rec->unk_14 + 24 ) * 16;
+            rec->unk_16 *= 16;
+            rec->unk_1A = ( 0x3000 - rec->unk_14 ) / 64;
+            rec->unk_1C = ( 0x700 - rec->unk_16 ) / 64;
+        }
+        break;
+    case 2:
+    case 3:
+        rec->unk_14 += rec->unk_1A;
+        rec->unk_16 += rec->unk_1C;
+        rec->unk_0->unk_26 = rec->unk_14 / 16 - layer->unk_C - 160;
+        rec->unk_0->unk_28 = rec->unk_16 / 16 - layer->unk_10 - 120;
+        if ( --rec->unk_18 == 0 ) {
+            rec->unk_4 = 0;
+        }
+        break;
+    }
+    if ( !( ++rec->unk_8 & 3 ) && rec->unk_1E != 0 ) {
+        func_8015C368( rec, 0 );
+    }
+}
 
 /*
 ================
