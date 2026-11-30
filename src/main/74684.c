@@ -519,7 +519,43 @@ s32 func_80085EA8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 }
 #endif
 
-INCLUDE_ASM("asm/main/nonmatchings/74684", func_800861F4);
+/*
+================
+func_800861F4
+
+First step: unless unk_154 is negative or state bit 9 is set, func_8007DDBC sprite kind 4 for the
+target. Next step: once func_80080F94 is done, func_8006DCA0 and func_80082084, then step 10 (for
+flag 0x8000 of unk_88 the menu record's sound 0x2A and func_80090540); otherwise func_8006DCA0
+(-1, 1 with state bit 8) and step 9
+================
+*/
+// R36: falls off the end, as retail (a handler: the s32 of its table's type)
+s32 func_800861F4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    if ( unit->unk_18D == 0 ) {
+        unit->unk_18D++;
+        if ( unit->unk_154 >= 0 && !func_800705D0( unit->unk_1D, 9 ) ) {
+            func_8007DDBC( 4, ctx->unk_2C, ctx->unk_30 );
+        }
+    } else if ( func_80080F94( ctx, unit, ctx->unk_2C, ctx->unk_30 ) ) {
+        func_8006DCA0( ctx, unit->unk_1D0, -1, 1 );
+        func_80082084( ctx, unit );
+        unit->unk_18D = 0;
+        unit->unk_18E = 10;
+        if ( unit->unk_8->unk_88 & 0x8000 ) {
+            D_800D2DF4.unk_6 = 0x2A;
+            func_80090540();
+        }
+    } else {
+        if ( func_800705D0( unit->unk_1D, 8 ) ) {
+            func_8006DCA0( ctx, unit->unk_1D0, -1, 1 );
+        } else {
+            func_8006DCA0( ctx, unit->unk_1D0, 0, 0 );
+        }
+        unit->unk_18D = 0;
+        unit->unk_18E = 9;
+    }
+}
 
 /*
 ================

@@ -172,7 +172,7 @@ void func_800686B8( UnkCtx_80071C48 *ctx );     // ctx's camera points from D_80
 s32  func_80068708( UnkCtx_80071C48 *ctx );     // sets up the battle's records and primitives
 void func_800689A4( UnkCtx_80071C48 *ctx, s32 what );
 void func_80068BF4( UnkCtx_80071C48 *ctx );
-void func_80068C64( void );
+void func_80068C64( s32 arg0 );       // arg0: 546B4 func_800653E0 passes 0, unread
 void func_80068D1C( void );
 void func_80068E18( void );
 s32  func_80068F20( u32 pad );     // the battle's frame; returns pad

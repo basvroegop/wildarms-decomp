@@ -1145,6 +1145,8 @@ D_800C8978_rects = 0x800C8978; // type:RECT size:0x0
 D_800C8AB8_rects = 0x800C8AB8; // type:RECT size:0x0
 D_800C8AD0_rects = 0x800C8AD0; // type:RECT size:0x0
 D_800C8990 = 0x800C8990; // size:0x10
+// in 472B0_tail, after D_800C885C[12]: three offsets by party size that func_80059A3C (48D0C) adds
+D_800C892C = 0x800C892C; // size:0xC
 // 827E4 .data and .sdata: the empty rect lists of the windows without panels (zero-length RECT
 // arrays at the address of the handler table after each)
 D_800CA470_rects = 0x800CA470; // type:RECT size:0x0

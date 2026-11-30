@@ -470,6 +470,13 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Header-lane ronde 11 (2026-11-30):** de verzoeken uit main-lane 4 en 5 zijn verwerkt (`UnkMdl_800761D4`,
   `func_8009E300( ctx, s32 arg1 )` met ongelezen arg1, `D_800D2DB0` in 55710). Open: `D_800D2E98` (55710 definieert hem,
   extern staat in `5BA18.h`).
+- **Open uit main-lane 6b (2026-11-30):**
+  - `btl_local.h`: `UnkGroup_80071C48.unk_8` als `u16` (retail indexeert `D_8001A434` met `lhu`, `func_80092E0C`).
+  - `game_tables.h`: extern `char *D_8001A434[]` (groepnamen als "Gagison", geïndexeerd met `unk_8`).
+  - 6C9EC: `func_8007E088` krijgt een vierde, ongelezen parameter (alle zes aanroepen in `func_80092E0C` geven -1 in `$a3`).
+  - `game_state.h`: een echt type voor `D_8012D108.unk_74` (`func_800654E0` gebruikt het als `T **[2][idx]` en als `T *[idx]`).
+  - 7EDCC: `.sdata` naar de dot-vorm zodra `func_80092E0C` C is ("%1d" wordt dan een literal).
+  - `D_800C892C` (12 bytes, `s16[3][2]`, offsets per partygrootte) staat nog in `472B0_tail`; eigenaar open.
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;

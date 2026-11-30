@@ -9,6 +9,7 @@ s16 D_800D2E68;
 s32 D_800D2F4C;
 s32 D_800D2E80;
 s32 D_800D2E94;
+UnkStruct_800D2E04 D_800D2E0C;
 
 /*
 ================
@@ -46,7 +47,139 @@ s32 func_8005992C( void )
     return leader;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_80059A3C);
+/*
+================
+func_80059A3C
+
+Runs the party menu for one frame (the twin of 472B0's func_80058A98 for the record D_800D2E0C):
+state 0 opens the n party windows (three in the flag-0x1F7 case, else the party size) on pad
+0x8000000, placed by the party size; state 1 hands the pad to the active window, picks the
+character (func_80030568) or cancels, and moves the cursor with 0x4000/0x8000. Returns the pad
+bits left over
+================
+*/
+s32 func_80059A3C( s32 pad )
+{
+    unkWindow_t *win;
+    s32 n;
+    s32 i;
+    s32 ok;
+
+    if ( !( D_800D2C50 & 0x20000000 ) ) {
+        if ( D_800D2E12 != 0 || func_80050E4C( 0x1F7 ) != 0 ) {
+            n = 3;
+        } else {
+            n = D_800D2E68;
+        }
+        D_800D2C6C = &D_800D2E0C;
+        switch ( D_800D2C6C->unk_0 ) {
+        case 0:
+            if ( func_80058A08() == 0 ) {
+                break;
+            }
+            if ( D_800D2E12 == 0
+                 && ( ( D_800D2C50 & 0x60000006 ) || D_800D2C38 != 0 || D_8010DFB8.unk_D4 != 0
+                      || ( D_800D25FA | D_800D25FC ) != 0 || D_800D2638 != 0
+                      || D_80133DD8.unk_410->unk_14A.unk_0 != 0 || D_800D2D44 != 0
+                      || D_80133DD8.unk_410->unk_F2 != 0
+                      || ( D_80133DD8.unk_410->unk_60 != 0 && D_80133DD8.unk_410->unk_62 != 3 ) ) ) {
+                if ( D_800D2C4F != 0 && ( pad & 0x8000000 ) ) {
+                    func_80024F48();
+                }
+                break;
+            }
+            if ( !( pad & 0x8000000 ) && D_800D2E12 == 0 ) {
+                break;
+            }
+            D_800D2C6C->unk_2 = func_8005992C();
+            D_800D2C50 |= 0x8000004;
+            D_800D2C6C->unk_0 = 1;
+            for ( i = 0; i < n; i++ ) {
+                win = &D_8012F738[9 + i];
+                win->unk_1C = ( i == D_800D2C6C->unk_2 ) ? 0xC0000000 : 0x80000000;
+                win->unk_18( 1, win, 0, 0, D_800D2D00[i] );
+                // the y adds the same first entry of the row as the x (retail reads offset 0 for
+                // both). The row is dereferenced (*row): written [n - 1][0], GCC keeps an addiu -1
+                // that retail folds into the table address
+                win->unk_0.unk_8.x = D_800C885C[9 + i].unk_0.x
+                                     + ( ( D_800D2E12 != 0 || func_80050E4C( 0x1F7 ) != 0 )
+                                             ? 0 : *D_800C892C[n - 1] );
+                win->unk_0.unk_8.y = D_800C885C[9 + i].unk_0.y
+                                     + ( ( D_800D2E12 != 0 || func_80050E4C( 0x1F7 ) != 0 )
+                                             ? 0 : *D_800C892C[n - 1] );
+            }
+            func_800641E0( 0x18 );
+            break;
+        case 1:
+            D_800D2CB4 &= ~0x4;
+            for ( i = 0; i < D_800D2660; i++ ) {
+                win = D_8012F978[D_8012FA18[i]];
+                if ( !( win->unk_1C & 0x40000000 ) ) {
+                    continue;
+                }
+                win->unk_18( 3, win );
+                if ( pad & 0x8280000 ) {
+                    ok = 1;
+                    if ( pad & 0x8200000 ) {
+                        if ( func_80050E4C( D_800D2D00[D_800D2C6C->unk_2] + 0x1F4 ) != 0 ) {
+                            func_800641E0( 3 );
+                            ok = 0;
+                        } else {
+                            func_800641E0( 1 );
+                            D_8010DFB8.unk_12C = D_800D2D00[D_800D2C6C->unk_2];
+                            func_80030568( D_800D2D00[D_800D2C6C->unk_2] );
+                            pad &= ~0x28200000;
+                        }
+                    } else {
+                        func_800641E0( 0x19 );
+                        D_8010DFB8.unk_12C = D_80133DD8.unk_8.unk_0[0];
+                    }
+                    if ( ok ) {
+                        D_800D2C6C->unk_0 = 0;
+                        D_800D2C50 &= ~0x8000005;
+                        for ( i = 0; i < D_800D2660; i++ ) {
+                            win = D_8012F978[D_8012FA18[i]];
+                            if ( win->unk_1C & 0x80000000 ) {
+                                win->unk_1C &= 0x3FFFFFFF;
+                                win->unk_18( 2, win );
+                            }
+                        }
+                        pad = 0;
+                        D_800D2E12 = 0;
+                    }
+                }
+                if ( pad & 0xC000 ) {
+                    for ( i = 0; i < D_800D2660; i++ ) {
+                        win = D_8012F978[D_8012FA18[i]];
+                        if ( win->unk_1C & 0x40000000 ) {
+                            win->unk_1C &= ~0x40000000;
+                        }
+                    }
+                    if ( ( pad & 0x4000 ) && D_800D2C6C->unk_2 > 0 ) {
+                        D_800D2C6C->unk_2--;
+                        func_800641E0( 0 );
+                    }
+                    if ( ( pad & 0x8000 ) && D_800D2C6C->unk_2 < n - 1 ) {
+                        D_800D2C6C->unk_2++;
+                        func_800641E0( 0 );
+                    }
+                    for ( i = 0; i < n; i++ ) {
+                        win = &D_8012F738[9 + i];
+                        win->unk_1C = ( i == D_800D2C6C->unk_2 ) ? 0xC0000000 : 0x80000000;
+                        win->unk_18( 1, win, 0, 0, D_800D2D00[i] );
+                    }
+                }
+                break;
+            }
+            D_800D2CB4 |= 0x4;
+            break;
+        }
+        if ( D_800D2C50 & 0x4 ) {
+            D_800D2C50 |= 0x8000000;
+        }
+    }
+    return pad;
+}
 
 /*
 ================

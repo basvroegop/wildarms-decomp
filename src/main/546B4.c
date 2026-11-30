@@ -86,7 +86,41 @@ s32 func_800653D0( void )
     return D_800E10F8.unk_0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/546B4", func_800653E0);
+/*
+================
+func_800653E0
+
+Runs the pending start of D_800E10F8: flags 0x2 or 0x4 drop it while D_800D2C50 bit 0x2 is set;
+flag 0x2 alone sets it to 5; otherwise sets the game up (func_800641E0 with D_8010E158, or 0x30)
+and starts the battle at unk_2, unk_4 with the effect in mode unk_10
+================
+*/
+void func_800653E0( void )
+{
+    UnkStruct_800E10F8 *p;
+
+    p = &D_800E10F8;
+    if ( p->unk_0 == 0 ) {
+        return;
+    }
+    if ( ( p->unk_0 & 6 ) && ( D_800D2C50 & 2 ) ) {
+        p->unk_0 = 0;
+    } else if ( p->unk_0 & 2 ) {
+        p->unk_0 = 5;
+    } else {
+        func_8003296C( &D_80133DD8 );
+        if ( D_8010E158 != 0 ) {
+            func_800641E0( D_8010E158 | 0x40000 );
+        } else {
+            func_800641E0( 0x30 );
+        }
+        func_8006DEFC( p->unk_2, p->unk_4 );
+        func_80068C64( 0 );
+        func_800652D4();
+        D_800D2C68 = 0;
+        func_80065310( p->unk_10 );
+    }
+}
 
 /*
 ================

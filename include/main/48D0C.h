@@ -77,11 +77,15 @@ extern s32              D_800D2F4C;
 extern u8               D_800D2C5C;
 extern s16              D_800D2D00[];
 extern u8               D_800D2E12;
+// in 472B0_tail (owner open): by party size n, [n - 1][0] is added to both the x and the y of
+// the party windows (func_80059A3C); guess: an x, y pair per size
+extern s16              D_800C892C[3][2];
 
 //
 // 48D0C.c
 //
 s32  func_8005992C( void );
+s32  func_80059A3C( s32 pad );        // the party menu for one frame (main); returns pad
 s32  func_8005AFAC( s32 id );
 s32  func_8005B55C( s32 index, s32 value );
 s32  func_8005BF74( s32 id );

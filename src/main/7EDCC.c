@@ -609,9 +609,230 @@ void func_80092A10( unkWindow_t *win )
     func_80057E68( win, D_800D2AF0_panels, 0 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_80092A38);
+/*
+================
+func_80092A38
 
+Window handler 3 (update): modes 800/801 pick a party slot, 802/803 a second one (as 827E4's
+func_800934A8, with this window's D_800D2AF0 x D_800D2AF4 grid and func_8007EFE8)
+================
+*/
+s32 func_80092A38( unkWindow_t *win )
+{
+    UnkCtx_80071C48 *ctx;
+    s32 id;
+    s32 result;
+
+    D_800D2F28 = 1;
+    id = D_80134BD8.unk_0[D_800D2C58->unk_2];
+    ctx = D_800D2DB8;
+    D_800D2C50 |= 0x02000000;
+    result = 0;
+    switch ( win->unk_20 ) {
+    case 800:
+        D_800D2C58->unk_2 = win->unk_24[0];
+        switch ( func_80057FF0( win, D_800D2AF0, D_800D2AF4, 1, 0 ) ) {
+        case 1:
+            D_800D2F28 = 0;
+            D_800D2C50 &= ~0x02000000;
+            switch ( win->unk_28 ) {
+            case 3:
+                result = 0x40003;
+                break;
+            case 4:
+                result = 0x40004;
+                break;
+            case 6:
+                result = 0x40006;
+                break;
+            case 7:
+                result = 0x40007;
+                break;
+            default:
+                result = 0x80000;
+                break;
+            }
+            if ( result != 0 ) {
+                win->unk_20 = 801;
+            }
+            break;
+        case 2:
+            D_800D2F28 = 0;
+            win->unk_20 = 0;
+            D_800D2C50 &= ~0x02000000;
+            result = 0x10000;
+            break;
+        case 3:
+            break;
+        }
+        break;
+    case 801:
+        win->unk_20 = 800;
+        break;
+    case 802:
+        D_800D2C58->unk_4 = win->unk_24[1];
+        switch ( func_80057FF0( win, D_800D2AF0, D_800D2AF4, 1, 1 ) ) {
+        case 1:
+            D_800D2F28 = 0;
+            win->unk_20 = 803;
+            D_800D2C50 &= ~0x02000000;
+            result = 0x280000;
+            switch ( win->unk_28 ) {
+            case 10:
+                if ( id == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 4 && !( win->unk_1C & 0x1000 ) ) {
+                    result = 0x41203;
+                    func_8007EFE8( win, D_800D2AF8, D_800D2B00, D_800D2C58->unk_2, 1 );
+                } else {
+                    func_8007EFE8( win, D_800D2AF8, D_800D2B00, D_800D2C58->unk_2, 0 );
+                }
+                break;
+            case 3:
+            case 60:
+                if ( D_800D2F08 == 1 ) {
+                    func_8007EFE8( win, D_800D2AF8, D_800D2B00, D_800D2C58->unk_2, 1 );
+                } else {
+                    func_8007EFE8( win, D_800D2AF8, D_800D2B00, D_800D2C58->unk_2, 0 );
+                }
+                break;
+            }
+            break;
+        case 2:
+            result = 0x10000;
+            D_800D2F28 = 0;
+            D_800D2C50 &= ~0x02000000;
+            D_800D2C58->unk_4 = -1;
+            win->unk_20 = 0;
+            if ( win->unk_28 == 10 && ( win->unk_1C & 0x1000 ) ) {
+                win->unk_20 = 803;
+                result = 0x11000;
+            }
+            break;
+        case 3:
+            break;
+        }
+        break;
+    case 803:
+        win->unk_20 = 802;
+        break;
+    }
+    return result;
+}
+
+#ifdef NON_MATCHING
+// NON_MATCHING: frame and one register. Needs, to compile at all: UnkGroup_80071C48.unk_8 as u16
+// (retail indexes D_8001A434 with lhu; btl_local.h, header request), an extern for D_8001A434
+// (char *[], names: shared tables), func_8007E088 with a fourth parameter it does not read
+// (retail passes -1 in $a3 at all six calls; 6C9EC) and 7EDCC's .sdata in the dot form ("%1d").
+// Then everything matches but: retail's frame is 8 bytes larger (0x80; ot spilled at sp+0x20,
+// sp+0x18..0x1F untouched) and every group or slot index (ctx->unk_54[i], unk_C[j]) is loaded
+// into $a2, where GCC here picks $t0/$v0/$v1. Both point at one more spilled pseudo in retail
+// (reload's registers, its dead stores deleted). Tried: one g for every group index (t0), g as
+// a third parameter (the dispatcher passes three), loop 1 by index g (worse).
+/*
+================
+func_80092E0C
+
+Window handler 4 (draw): the groups' names and sizes, the cursor box of modes 800-802 and the
+cursor sprites over the units it points at
+================
+*/
+s32 func_80092E0C( unkWindow_t *win, u_long *ot )
+{
+    UnkCtx_80071C48 *ctx;
+    unkPanel_t *panel;
+    UnkGroup_80071C48 *group;
+    s32 n;
+    s32 count;
+    s32 g;
+    s32 i;
+    s32 j;
+
+    panel = &win->unk_0;
+    ctx = D_800D2DB8;
+    n = ctx->unk_50;
+    if ( panel->unk_0 != 3 ) {
+        return;
+    }
+    func_80057ADC( ot, panel );
+    if ( !( win->unk_1C & 0x40000000 ) && D_800D2C58->unk_2 >= 0 ) {
+        win->unk_24[0] = D_800D2C58->unk_2;
+    }
+    for ( i = 0; i < ctx->unk_50; i++ ) {
+        group = &ctx->unk_64[ctx->unk_54[i]];
+        D_800D2554.unk_0 = -8;
+        func_80057704( 10, i * 12 + 9, D_800D2558, 0, D_8001A434[group->unk_8] );
+        D_800D2554.unk_0 = 8;
+        func_80057704( 94, i * 12 + 9, D_800D2558, 0, "%1d", group->unk_A );
+    }
+    func_80057424( 0x3C0, 0x100 );
+    if ( win->unk_20 != 0 ) {
+        if ( win->unk_20 == 800 ) {
+            if ( win->unk_1C & 0x400 ) {
+                func_800574CC( 8, 9, 96, n * 12, 2 );
+            } else {
+                func_800574CC( 8, win->unk_24[0] * 21 + 9, 96, 12, 2 );
+            }
+        }
+        if ( win->unk_20 == 801 ) {
+            func_800574CC( 8, win->unk_24[0] * 12 + 9, 96, 12, 9000 );
+        }
+        if ( win->unk_20 == 802 ) {
+            if ( win->unk_1C & 0x400 ) {
+                func_800574CC( 8, 9, 96, n * 12, 2 );
+            } else if ( win->unk_1C & 0x800 ) {
+                func_800574CC( 8, win->unk_24[1] * 12 + 9, 96, 12, 2 );
+            } else {
+                func_800574CC( 8, D_800D2AF8[win->unk_24[1]] * 12 + 9, 96, 12, 2 );
+            }
+        }
+    }
+    if ( win->unk_20 != 0 ) {
+        if ( win->unk_20 == 800 ) {
+            if ( win->unk_1C & 0x400 ) {
+                for ( i = 0; i < n; i++ ) {
+                    g = ctx->unk_54[i];
+                    func_8007E088( ot, panel, ctx->unk_64[g].unk_1C[0].unk_1D0, -1 );
+                }
+            } else {
+                g = ctx->unk_54[win->unk_24[0]];
+                func_8007E088( ot, panel, ctx->unk_64[g].unk_1C[0].unk_1D0, -1 );
+            }
+        }
+        if ( win->unk_20 == 801 ) {
+            func_8007E088( ot, panel, win->unk_24[0], -1 );
+        }
+        if ( win->unk_20 == 802 ) {
+            if ( win->unk_1C & 0x400 ) {
+                for ( i = 0; i < n; i++ ) {
+                    g = ctx->unk_54[i];
+                    count = ctx->unk_64[g].unk_A;
+                    for ( j = 0; j < count; j++ ) {
+                        func_8007E088( ot, panel,
+                                       ctx->unk_64[g].unk_1C[ctx->unk_64[g].unk_C[j]].unk_1D0, -1 );
+                    }
+                }
+            } else if ( win->unk_1C & 0x800 ) {
+                i = win->unk_24[1];
+                g = ctx->unk_54[i];
+                count = ctx->unk_64[g].unk_A;
+                for ( j = 0; j < count; j++ ) {
+                    func_8007E088( ot, panel, ctx->unk_64[g].unk_1C[ctx->unk_64[g].unk_C[j]].unk_1D0,
+                                   -1 );
+                }
+            } else {
+                g = ctx->unk_54[D_800D2AF8[win->unk_24[1]]];
+                func_8007E088( ot, panel,
+                               ctx->unk_64[g].unk_1C[ctx->unk_64[g].unk_C[D_800D2B00[win->unk_24[1]]]]
+                                   .unk_1D0,
+                               -1 );
+            }
+        }
+        func_80057424( 0x380, 0x100 );
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_80092E0C);
+#endif
 
 /*
 ================

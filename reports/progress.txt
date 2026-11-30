@@ -1,7 +1,7 @@
 gcc -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -o build/tools/progress tools/src/progress.c tools/src/csrc.c tools/src/elf.c tools/src/mips.c tools/src/module.c tools/src/rules.c tools/src/util.c
 module main (extracted/WILDARMS.EXE)
-  matched under the rules   1408 / 1641  functions ( 85.8%)     336952 / 584320   bytes ( 57.7%)
-  bytes matched             1412 / 1641  functions ( 86.0%)     338984 / 584320   bytes ( 58.0%)
+  matched under the rules   1415 / 1641  functions ( 86.2%)     342304 / 584320   bytes ( 58.6%)
+  bytes matched             1419 / 1641  functions ( 86.5%)     344336 / 584320   bytes ( 58.9%)
  unit src/main/10770.c
   matched under the rules     13 / 15    functions ( 86.7%)       1944 / 5212     bytes ( 37.3%)
   bytes matched               13 / 15    functions ( 86.7%)       1944 / 5212     bytes ( 37.3%)
@@ -30,8 +30,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     64 / 80    functions ( 80.0%)      12388 / 37600    bytes ( 32.9%)
   bytes matched               64 / 80    functions ( 80.0%)      12388 / 37600    bytes ( 32.9%)
  unit src/main/281D4.c
-  matched under the rules     38 / 46    functions ( 82.6%)       9424 / 21808    bytes ( 43.2%)
-  bytes matched               38 / 46    functions ( 82.6%)       9424 / 21808    bytes ( 43.2%)
+  matched under the rules     41 / 46    functions ( 89.1%)      11420 / 21808    bytes ( 52.4%)
+  bytes matched               41 / 46    functions ( 89.1%)      11420 / 21808    bytes ( 52.4%)
  unit src/main/2D704.c
   matched under the rules     31 / 44    functions ( 70.5%)       9568 / 26596    bytes ( 36.0%)
   bytes matched               31 / 44    functions ( 70.5%)       9568 / 26596    bytes ( 36.0%)
@@ -45,8 +45,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     12 / 13    functions ( 92.3%)       5540 / 6748     bytes ( 82.1%)
   bytes matched               12 / 13    functions ( 92.3%)       5540 / 6748     bytes ( 82.1%)
  unit src/main/48D0C.c
-  matched under the rules     43 / 54    functions ( 79.6%)       9672 / 27740    bytes ( 34.9%)
-  bytes matched               45 / 54    functions ( 83.3%)      10808 / 27740    bytes ( 39.0%)
+  matched under the rules     44 / 54    functions ( 81.5%)      11504 / 27740    bytes ( 41.5%)
+  bytes matched               46 / 54    functions ( 85.2%)      12640 / 27740    bytes ( 45.6%)
  unit src/main/4F968.c
   matched under the rules      5 / 7     functions ( 71.4%)       1640 / 7044     bytes ( 23.3%)
   bytes matched                5 / 7     functions ( 71.4%)       1640 / 7044     bytes ( 23.3%)
@@ -63,8 +63,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules      5 / 5     functions (100.0%)       2428 / 2428     bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)       2428 / 2428     bytes (100.0%)
  unit src/main/546B4.c
-  matched under the rules      4 / 10    functions ( 40.0%)        288 / 4188     bytes (  6.9%)
-  bytes matched                4 / 10    functions ( 40.0%)        288 / 4188     bytes (  6.9%)
+  matched under the rules      5 / 10    functions ( 50.0%)        524 / 4188     bytes ( 12.5%)
+  bytes matched                5 / 10    functions ( 50.0%)        524 / 4188     bytes ( 12.5%)
  unit src/main/55710.c
   matched under the rules     40 / 58    functions ( 69.0%)       8408 / 23236    bytes ( 36.2%)
   bytes matched               40 / 58    functions ( 69.0%)       8408 / 23236    bytes ( 36.2%)
@@ -87,8 +87,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     19 / 24    functions ( 79.2%)       7336 / 13264    bytes ( 55.3%)
   bytes matched               19 / 24    functions ( 79.2%)       7336 / 13264    bytes ( 55.3%)
  unit src/main/74684.c
-  matched under the rules     12 / 18    functions ( 66.7%)       4412 / 9540     bytes ( 46.2%)
-  bytes matched               12 / 18    functions ( 66.7%)       4412 / 9540     bytes ( 46.2%)
+  matched under the rules     13 / 18    functions ( 72.2%)       4720 / 9540     bytes ( 49.5%)
+  bytes matched               13 / 18    functions ( 72.2%)       4720 / 9540     bytes ( 49.5%)
  unit src/main/7762C.c
   matched under the rules     98 / 106   functions ( 92.5%)      15980 / 26980    bytes ( 59.2%)
   bytes matched               98 / 106   functions ( 92.5%)      15980 / 26980    bytes ( 59.2%)
@@ -96,8 +96,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     15 / 15    functions (100.0%)       6304 / 6304     bytes (100.0%)
   bytes matched               15 / 15    functions (100.0%)       6304 / 6304     bytes (100.0%)
  unit src/main/7EDCC.c
-  matched under the rules     19 / 24    functions ( 79.2%)       3692 / 14872    bytes ( 24.8%)
-  bytes matched               19 / 24    functions ( 79.2%)       3692 / 14872    bytes ( 24.8%)
+  matched under the rules     20 / 24    functions ( 83.3%)       4672 / 14872    bytes ( 31.4%)
+  bytes matched               20 / 24    functions ( 83.3%)       4672 / 14872    bytes ( 31.4%)
  unit src/main/827E4.c
   matched under the rules     27 / 32    functions ( 84.4%)       6292 / 12504    bytes ( 50.3%)
   bytes matched               27 / 32    functions ( 84.4%)       6292 / 12504    bytes ( 50.3%)
@@ -127,8 +127,8 @@ module main (extracted/WILDARMS.EXE)
   bytes matched                9 / 12    functions ( 75.0%)       1492 / 3512     bytes ( 42.5%)
  MATCH-PENDING (bytes match, a [match] rule fails): 4
    func_8004F9D8                src/main/33EE8.c:5815: R17 self-assignment
-   func_8005FE24                src/main/48D0C.c:1745: R17 local 'rect' is never used
-   func_800602F8                src/main/48D0C.c:1908: R17 local 'rect' is never used
+   func_8005FE24                src/main/48D0C.c:1878: R17 local 'rect' is never used
+   func_800602F8                src/main/48D0C.c:2041: R17 local 'rect' is never used
    func_80063B00                src/main/51BE4.c:748: R17 self-assignment
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.txt; excluded from both numbers): 514

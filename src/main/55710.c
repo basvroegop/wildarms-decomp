@@ -1144,7 +1144,7 @@ battles in D_80133DD8.unk_432 (up to 0xFFFF), takes the picture D_800D2EC4 from 
 runs func_80063B00 on D_800D2CCC and resets the context's moves and parts
 ================
 */
-void func_80068C64( void )
+void func_80068C64( s32 arg0 )
 {
     UnkCtx_80071C48 *ctx;
 

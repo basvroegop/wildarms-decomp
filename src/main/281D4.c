@@ -143,7 +143,6 @@ s32 func_8003A130( unkActorBody_t *body, s32 i )
 {
     UnkActor_8003ADE8 *actor;
     s32 hit;
-    s32 flags;
     s32 x;
     s32 z;
     s32 distX;
@@ -156,22 +155,23 @@ s32 func_8003A130( unkActorBody_t *body, s32 i )
     x = body->unk_4 + body->unk_18;
     z = body->unk_8 + body->unk_1A;
     for ( ; i < D_800D2D1C; i++, actor++ ) {
-        if ( body != &actor->unk_3C && ( ( flags = actor->unk_3C.unk_0 ) & 2 ) && !( flags & 8 )
-             && actor->unk_4->unk_B != 0 && body->unk_26 == actor->unk_3C.unk_26
-             && actor->unk_8C != 4 ) {
-            distX = x - ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 );
-            if ( distX < 0 ) {
-                distX = ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 ) - x;
-            }
-            distZ = z - ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A );
-            if ( distZ < 0 ) {
-                distZ = ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A ) - z;
-            }
-            halfW = ( body->unk_1C + actor->unk_3C.unk_1C ) / 2;
-            halfD = ( body->unk_1E + actor->unk_3C.unk_1E ) / 2;
-            if ( distX <= halfW && distZ <= halfD ) {
-                hit = i + 1;
-                break;
+        if ( body != &actor->unk_3C && ( actor->unk_3C.unk_0 & 2 ) ) {
+            if ( !( actor->unk_3C.unk_0 & 8 ) && actor->unk_4->unk_B != 0
+                 && body->unk_26 == actor->unk_3C.unk_26 && actor->unk_8C != 4 ) {
+                distX = x - ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 );
+                if ( distX < 0 ) {
+                    distX = ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 ) - x;
+                }
+                distZ = z - ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A );
+                if ( distZ < 0 ) {
+                    distZ = ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A ) - z;
+                }
+                halfW = ( body->unk_1C + actor->unk_3C.unk_1C ) / 2;
+                halfD = ( body->unk_1E + actor->unk_3C.unk_1E ) / 2;
+                if ( distX <= halfW && distZ <= halfD ) {
+                    hit = i + 1;
+                    break;
+                }
             }
         }
     }
@@ -180,8 +180,10 @@ s32 func_8003A130( unkActorBody_t *body, s32 i )
 #else
 // Not matched (schedule): 7 words. Everything matches but the place of hit = 0, which retail
 // sets first and this source after the address of actor; all 24 orders of the four set-up
-// statements were compiled. The flags test reads unk_0 once through flags: written as two reads,
-// GCC folds the two bit tests into one ( & 0xA == 2 ), which retail does not.
+// statements and of their declarations were compiled: with hit = 0 before actor, GCC copies i
+// out of $a1 (43 words). The & 2 and & 8 tests are two nested ifs: as one condition GCC folds
+// them into ( & 0xA ) == 2, which retail does not. Tried also: indexing D_80120350[i] (no
+// pointer), direct returns instead of hit, continue statements for the tests.
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003A130);
 #endif
 
@@ -610,33 +612,26 @@ Moves the actors with flag 0x20000000 from the area's placed rectangle to its ti
 the flag.
 ================
 */
-#ifdef NON_MATCHING
 void func_8003B1B0( s32 area )
 {
-    UnkArea_8012D138 *rec;
-    UnkActor_8003ADE8 *actor;
-    s32 x;
-    s32 z;
-    s32 i;
+    UnkArea_8012D138    *rec;
+    UnkActor_8003ADE8   *actor;
+    s32                 x;
+    s32                 z;
+    s32                 i;
 
     rec = &D_8012D108.unk_30[area];
     x = rec->unk_0 * 16;
     z = rec->unk_2 * 16;
-    for ( i = 0, actor = D_80120350; i < D_800D2D1C; i++, actor++ ) {
+    actor = D_80120350;
+    for ( i = 0; i < D_800D2D1C; i++, actor++ ) {
         if ( actor->unk_3C.unk_0 & 0x20000000 ) {
             actor->unk_3C.unk_4 += x - rec->unk_8 * 16;
-            actor->unk_3C.unk_0 &= ~0x20000000;
             actor->unk_3C.unk_8 += z - rec->unk_A * 16;
+            actor->unk_3C.unk_0 &= ~0x20000000;
         }
     }
 }
-#else
-// Not matched (register/schedule): call set, CFG and the hoisted rec->unk_0 * 16, rec->unk_2 * 16
-// match. Retail walks the actors with a pointer to unk_3C (flags, x, z at 0, 4, 8) and keeps rec
-// in $a2; GCC here picks unk_3C.unk_8 as the base. Tried: index and pointer loops, init orders,
-// a pointer to the body.
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003B1B0);
-#endif
 
 /*
 ================
@@ -1201,7 +1196,80 @@ void func_8003C6E0( UnkActor_8003ADE8 *actor )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003C7CC);
+/*
+================
+func_8003C7CC
+
+Unless flag 0x1: moves the actor by speed unk_88 (spent one per frame) along direction unk_86,
+the steps adding up in unk_7C, unk_80 (1/4096 units) and checked by func_80044360. Then the
+bounce state unk_8D: 0 climbs, 1 falls back to the ground and halves unk_9E on landing, 2 once
+it is spent: the actor takes its definition's state and animation, and with flag 0x200000 calls
+func_800500F4 (0x1E2) with script variable 14 set to the kind of the actor it lands on, or 0
+================
+*/
+void func_8003C7CC( UnkActor_8003ADE8 *actor )
+{
+    s32 dx;
+    s32 dz;
+    s16 hit;
+
+    if ( !( actor->unk_90 & 0x1 ) ) {
+        actor->unk_3C.unk_10 += actor->unk_88;
+        actor->unk_3C.unk_14 = actor->unk_3C.unk_10 >> 7;
+        actor->unk_3C.unk_10 &= 0x7F;
+        if ( actor->unk_88 != 0 ) {
+            actor->unk_88--;
+        }
+        actor->unk_7C += rsin( actor->unk_86 * 170 ) * actor->unk_3C.unk_14;
+        actor->unk_80 += rcos( actor->unk_86 * 170 ) * actor->unk_3C.unk_14;
+        dx = actor->unk_7C / 4096;
+        dz = -( actor->unk_80 / 4096 );
+        func_80044360( &actor->unk_3C, &dx, &dz, 3 );
+        actor->unk_3C.unk_4 += dx;
+        actor->unk_3C.unk_8 += dz;
+        actor->unk_7C %= 4096;
+        // BUG: unk_80 keeps only bit 12 instead of its remainder (% 4096, as unk_7C); retail andi
+        actor->unk_80 &= 0x1000;
+    }
+    switch ( actor->unk_8D ) {
+    case 0:
+        actor->unk_9C -= 4;
+        actor->unk_3C.unk_C -= actor->unk_9C;
+        if ( actor->unk_9C <= 0 ) {
+            actor->unk_8D++;
+        }
+        break;
+    case 1:
+        actor->unk_9C += 4;
+        actor->unk_3C.unk_C += actor->unk_9C;
+        if ( actor->unk_3C.unk_C >= 0 ) {
+            actor->unk_3C.unk_C = 0;
+            actor->unk_9C = actor->unk_9E = actor->unk_9E / 2;
+            if ( actor->unk_9C == 0 ) {
+                actor->unk_8D = 2;
+                if ( !( actor->unk_90 & 0x1 ) ) {
+                    actor->unk_90 &= 0x7FFFFFFF;
+                    actor->unk_8C = actor->unk_4->unk_8;
+                    actor->unk_8E = 0;
+                    func_8003B270( actor, actor->unk_4->unk_4, 0 );
+                    if ( ( actor->unk_90 & 0x200000 ) && actor->unk_4->unk_A != 0
+                         && D_8012D108.unk_0 == NULL ) {
+                        hit = func_80039FEC( &actor->unk_3C, 0, 0, 0 );
+                        if ( hit != 0 ) {
+                            D_8010DFB8.unk_0[14].n = func_8003ADE8( hit - 1 )->unk_4->unk_A;
+                        } else {
+                            D_8010DFB8.unk_0[14].n = 0;
+                        }
+                        func_800500F4( actor->unk_4->unk_A, 0x1E2, actor );
+                    }
+                }
+            }
+        }
+        break;
+    case 2:             // landed
+        break;
+    }
+}
 
 /*
 ================
@@ -1250,7 +1318,103 @@ void func_8003CB6C( UnkActor_8003ADE8 *actor, s32 time )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003CBCC);
+/*
+================
+func_8003CBCC
+
+With timer unk_8E set: counts a positive one down, sets the step size unk_24 (0x100, or 0x200 /
+0x400 by flag 0x20000000 while negative), steps through func_80039C84 and applies unk_94, unk_98
+(sound 0x36 at count 7). Then, unless flag 0x40000000 holds it, it tests the four corner tiles:
+with all four 0x20 or 0x30 the actor takes its definition's animation unk_6; else the actor it
+touches (func_800457C8) gets func_800500F4 0x1E5 (script variable 15 this actor's kind), and
+0x1E6 once it leaves. A finished actor takes its definition's state and step size again
+================
+*/
+void func_8003CBCC( UnkActor_8003ADE8 *actor )
+{
+    s32 tile[4];
+    s32 x;
+    s32 z;
+    s32 flat;
+    s32 hit;
+
+    if ( actor->unk_8E == 0 ) {
+        return;
+    }
+    if ( actor->unk_8E > 0 ) {
+        actor->unk_8E--;
+    }
+    actor->unk_3C.unk_24 = ( actor->unk_8E >= 0 ) ? 0x100
+                                                  : ( actor->unk_90 & 0x20000000 ) ? 0x200 : 0x400;
+    func_80039C84( actor );
+    if ( ( actor->unk_94 | actor->unk_98 ) == 0 ) {
+        actor->unk_90 &= ~0x40000000;
+    } else {
+        if ( actor->unk_8E <= 0 ) {
+            actor->unk_3C.unk_4 += actor->unk_94;
+            actor->unk_3C.unk_8 += actor->unk_98;
+            actor->unk_98 = 0;
+            actor->unk_94 = 0;
+            if ( actor->unk_8E == 0 ) {
+                actor->unk_90 &= ~0x40000000;
+            }
+        }
+        if ( actor->unk_3C.unk_24 == 0x100 && actor->unk_8E == 7 ) {
+            func_800641C0( 0x36, actor->unk_C.unk_26 );
+        }
+    }
+    if ( !( actor->unk_90 & 0x40000000 ) || actor->unk_8E < 0 ) {
+        x = actor->unk_3C.unk_4;
+        z = actor->unk_3C.unk_8;
+        actor->unk_3C.unk_4 = x - 1;
+        actor->unk_3C.unk_8 = z - 1;
+        tile[0] = func_800434BC( actor ) & 0x3F0;
+        actor->unk_3C.unk_4 = x + 1;
+        actor->unk_3C.unk_8 = z - 1;
+        tile[1] = func_800434BC( actor ) & 0x3F0;
+        actor->unk_3C.unk_4 = x - 1;
+        actor->unk_3C.unk_8 = z + 1;
+        tile[2] = func_800434BC( actor ) & 0x3F0;
+        actor->unk_3C.unk_4 = x + 1;
+        actor->unk_3C.unk_8 = z + 1;
+        tile[3] = func_800434BC( actor ) & 0x3F0;
+        actor->unk_3C.unk_4 = x;
+        actor->unk_3C.unk_8 = z;
+        flat = 0;
+        if ( ( tile[0] == 0x20 || tile[0] == 0x30 ) && ( tile[1] == 0x20 || tile[1] == 0x30 )
+             && ( tile[2] == 0x20 || tile[2] == 0x30 ) && ( tile[3] == 0x20 || tile[3] == 0x30 ) ) {
+            flat = 1;
+        }
+        if ( ( actor->unk_90 & 0x60000000 ) != 0x40000000 && flat ) {
+            func_8003BADC( actor );
+            func_8003B270( actor, actor->unk_4->unk_6, 0 );
+        } else if ( D_80133DD8.unk_410->unk_14A.unk_0 == 0
+                    || D_80133DD8.unk_410->unk_14A.unk_2 != 9 ) {
+            hit = func_800457C8( &actor->unk_3C );
+            if ( hit != 0 ) {
+                D_800D2620 = 0;
+                D_8010DFB8.unk_0[15].n = actor->unk_4->unk_A;
+                func_800500F4( D_80120350[hit - 1].unk_4->unk_A, 0x1E5, &D_80120350[hit - 1] );
+                actor->unk_68 = hit;
+                if ( actor->unk_8E < 0 ) {
+                    actor->unk_90 &= ~0x40000000;
+                }
+            } else {
+                if ( actor->unk_68 != 0 ) {
+                    D_8010DFB8.unk_0[15].n = actor->unk_4->unk_A;
+                    func_800500F4( D_80120350[actor->unk_68 - 1].unk_4->unk_A, 0x1E6,
+                                   &D_80120350[actor->unk_68 - 1] );
+                }
+                actor->unk_68 = 0;
+            }
+        }
+    }
+    if ( !( actor->unk_90 & 0x40000000 ) ) {
+        actor->unk_8C = actor->unk_4->unk_8;
+        actor->unk_3C.unk_24 = actor->unk_4->unk_9 * 16;
+        actor->unk_8E = 0;
+    }
+}
 
 /*
 ================
