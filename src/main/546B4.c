@@ -26,6 +26,7 @@ RECT D_800D2A1C;
 
 // .sbss commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2)
 u8 D_800D2C94;
+s16 D_800D2FB6;
 s16 D_800D2FC0;
 
 /*
@@ -132,7 +133,50 @@ void func_800654CC( void )
     D_800E10F8.unk_1 = 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/546B4", func_800654E0);
+/*
+================
+func_800654E0
+
+While D_800E10F8.unk_1 is set and the map has tables at D_8012D108.unk_74: takes the record of
+the party leader's place into D_8012D108.unk_78 (on the world map that of the first region of
+unk_7C it stands in, D_800D2FB6; elsewhere that of rectangle D_800D2FC0), counts its list into
+D_800E10F8.unk_6 and clears unk_1
+================
+*/
+void func_800654E0( void )
+{
+    UnkStruct_800E10F8  *p;
+    UnkRegion_8012D184  *region;
+    s32                 x;
+    s32                 z;
+
+    p = &D_800E10F8;
+    if ( p->unk_1 == 0 ) {
+        return;
+    }
+    if ( D_8012D108.unk_74.unk_0 != NULL ) {
+        if ( D_800D2FB4 ) {
+            region = D_8012D108.unk_7C[D_80133DD8.unk_410->unk_12 != 0];
+            D_800D2FB6 = 0;
+            x = D_80133DD8.unk_408->unk_0.unk_4 >> 4;
+            z = D_80133DD8.unk_408->unk_0.unk_8 >> 4;
+            while ( x < region->unk_0 || region->unk_2 < x || z < region->unk_1
+                    || region->unk_3 < z ) {
+                D_800D2FB6++;
+                region++;
+            }
+            D_8012D108.unk_78 =
+                D_8012D108.unk_74.unk_1[D_80133DD8.unk_410->unk_12 != 0][D_800D2FB6];
+            for ( p->unk_6 = 0; D_8012D108.unk_78->unk_2[p->unk_6] != -1; p->unk_6++ ) {
+            }
+        } else {
+            D_8012D108.unk_78 = D_8012D108.unk_74.unk_0[D_800D2FC0];
+            for ( p->unk_6 = 0; D_8012D108.unk_78->unk_2[p->unk_6] != -1; p->unk_6++ ) {
+            }
+        }
+    }
+    p->unk_1 = 0;
+}
 
 #ifdef NON_MATCHING
 // NON_MATCHING: the s16 parameters give retail's sll/bgez tests and its untruncated store of

@@ -191,10 +191,6 @@ s32 func_8008FDC0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     return D_800CA2A0[index]( ctx, unit, obj );
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: exact once func_800877E8 (7762C) takes kind and n as s32 (header request): retail
-// passes both on unextended, and func_800877E8 itself truncates n (sll 16 before its first test).
-// Against the current s16 prototype GCC sign-extends both arguments (4 words, 0xC bytes longer)
 /*
 ================
 func_8008FE78
@@ -250,9 +246,6 @@ UnkEffect_800877E8 *func_8008FE78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit,
     }
     return rec;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_8008FE78);
-#endif
 
 /*
 ================
@@ -719,15 +712,14 @@ s32 func_80092A38( unkWindow_t *win )
 }
 
 #ifdef NON_MATCHING
-// NON_MATCHING: frame and one register. Needs, to compile at all: UnkGroup_80071C48.unk_8 as u16
-// (retail indexes D_8001A434 with lhu; btl_local.h, header request), an extern for D_8001A434
-// (char *[], names: shared tables), func_8007E088 with a fourth parameter it does not read
-// (retail passes -1 in $a3 at all six calls; 6C9EC) and 7EDCC's .sdata in the dot form ("%1d").
-// Then everything matches but: retail's frame is 8 bytes larger (0x80; ot spilled at sp+0x20,
-// sp+0x18..0x1F untouched) and every group or slot index (ctx->unk_54[i], unk_C[j]) is loaded
-// into $a2, where GCC here picks $t0/$v0/$v1. Both point at one more spilled pseudo in retail
-// (reload's registers, its dead stores deleted). Tried: one g for every group index (t0), g as
-// a third parameter (the dispatcher passes three), loop 1 by index g (worse).
+// NON_MATCHING: the frame only (30 words, all sp offsets). Needs, to compile: 7EDCC's .sdata in
+// the dot form ("%1d"). Retail's frame is 8 bytes larger (0x80): ot is spilled at sp+0x20, and
+// sp+0x18..0x1F is never touched. Something allocated before reload's spill slots takes those 8
+// bytes (a declared aggregate or an expression temporary); a tested assignment for the cursor
+// (count = D_800D2C58->unk_2) gives 57 words. With one g for every group index and one s for
+// every slot index (both spilled and reloaded into $a2, as in retail) every instruction but the
+// frame offsets matches. No sister handler has a used 8-byte local there (827E4's func_80093834,
+// func_8009488C: frame 0x78), so decision B2 does not apply
 /*
 ================
 func_80092E0C
@@ -744,6 +736,7 @@ s32 func_80092E0C( unkWindow_t *win, u_long *ot )
     s32 n;
     s32 count;
     s32 g;
+    s32 s;
     s32 i;
     s32 j;
 
@@ -758,7 +751,8 @@ s32 func_80092E0C( unkWindow_t *win, u_long *ot )
         win->unk_24[0] = D_800D2C58->unk_2;
     }
     for ( i = 0; i < ctx->unk_50; i++ ) {
-        group = &ctx->unk_64[ctx->unk_54[i]];
+        g = ctx->unk_54[i];
+        group = &ctx->unk_64[g];
         D_800D2554.unk_0 = -8;
         func_80057704( 10, i * 12 + 9, D_800D2558, 0, D_8001A434[group->unk_8] );
         D_800D2554.unk_0 = 8;
@@ -807,8 +801,8 @@ s32 func_80092E0C( unkWindow_t *win, u_long *ot )
                     g = ctx->unk_54[i];
                     count = ctx->unk_64[g].unk_A;
                     for ( j = 0; j < count; j++ ) {
-                        func_8007E088( ot, panel,
-                                       ctx->unk_64[g].unk_1C[ctx->unk_64[g].unk_C[j]].unk_1D0, -1 );
+                        s = ctx->unk_64[g].unk_C[j];
+                        func_8007E088( ot, panel, ctx->unk_64[g].unk_1C[s].unk_1D0, -1 );
                     }
                 }
             } else if ( win->unk_1C & 0x800 ) {
@@ -816,15 +810,13 @@ s32 func_80092E0C( unkWindow_t *win, u_long *ot )
                 g = ctx->unk_54[i];
                 count = ctx->unk_64[g].unk_A;
                 for ( j = 0; j < count; j++ ) {
-                    func_8007E088( ot, panel, ctx->unk_64[g].unk_1C[ctx->unk_64[g].unk_C[j]].unk_1D0,
-                                   -1 );
+                    s = ctx->unk_64[g].unk_C[j];
+                    func_8007E088( ot, panel, ctx->unk_64[g].unk_1C[s].unk_1D0, -1 );
                 }
             } else {
                 g = ctx->unk_54[D_800D2AF8[win->unk_24[1]]];
-                func_8007E088( ot, panel,
-                               ctx->unk_64[g].unk_1C[ctx->unk_64[g].unk_C[D_800D2B00[win->unk_24[1]]]]
-                                   .unk_1D0,
-                               -1 );
+                s = ctx->unk_64[g].unk_C[D_800D2B00[win->unk_24[1]]];
+                func_8007E088( ot, panel, ctx->unk_64[g].unk_1C[s].unk_1D0, -1 );
             }
         }
         func_80057424( 0x380, 0x100 );

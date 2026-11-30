@@ -245,10 +245,10 @@ void func_8007E064( s32 kind )
 func_8007E088
 
 Draws the 16 x 16 cursor sprite (one of four frames by the frame counter) above unit record
-id's screen place, in the panel's coordinates
+id's screen place, in the panel's coordinates (arg3 is not read: 7EDCC passes -1, 827E4 0)
 ================
 */
-void func_8007E088( u_long *ot, unkPanel_t *panel, s32 id )
+void func_8007E088( u_long *ot, unkPanel_t *panel, s32 id, s32 arg3 )
 {
     UnkObj_8008E14C *obj;
 

@@ -1,7 +1,7 @@
 gcc -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -o build/tools/progress tools/src/progress.c tools/src/csrc.c tools/src/elf.c tools/src/mips.c tools/src/module.c tools/src/rules.c tools/src/util.c
 module main (extracted/WILDARMS.EXE)
-  matched under the rules   1415 / 1641  functions ( 86.2%)     342304 / 584320   bytes ( 58.6%)
-  bytes matched             1419 / 1641  functions ( 86.5%)     344336 / 584320   bytes ( 58.9%)
+  matched under the rules   1417 / 1641  functions ( 86.3%)     343288 / 584320   bytes ( 58.8%)
+  bytes matched             1421 / 1641  functions ( 86.6%)     345320 / 584320   bytes ( 59.1%)
  unit src/main/10770.c
   matched under the rules     13 / 15    functions ( 86.7%)       1944 / 5212     bytes ( 37.3%)
   bytes matched               13 / 15    functions ( 86.7%)       1944 / 5212     bytes ( 37.3%)
@@ -63,8 +63,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules      5 / 5     functions (100.0%)       2428 / 2428     bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)       2428 / 2428     bytes (100.0%)
  unit src/main/546B4.c
-  matched under the rules      5 / 10    functions ( 50.0%)        524 / 4188     bytes ( 12.5%)
-  bytes matched                5 / 10    functions ( 50.0%)        524 / 4188     bytes ( 12.5%)
+  matched under the rules      6 / 10    functions ( 60.0%)       1032 / 4188     bytes ( 24.6%)
+  bytes matched                6 / 10    functions ( 60.0%)       1032 / 4188     bytes ( 24.6%)
  unit src/main/55710.c
   matched under the rules     40 / 58    functions ( 69.0%)       8408 / 23236    bytes ( 36.2%)
   bytes matched               40 / 58    functions ( 69.0%)       8408 / 23236    bytes ( 36.2%)
@@ -96,8 +96,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     15 / 15    functions (100.0%)       6304 / 6304     bytes (100.0%)
   bytes matched               15 / 15    functions (100.0%)       6304 / 6304     bytes (100.0%)
  unit src/main/7EDCC.c
-  matched under the rules     20 / 24    functions ( 83.3%)       4672 / 14872    bytes ( 31.4%)
-  bytes matched               20 / 24    functions ( 83.3%)       4672 / 14872    bytes ( 31.4%)
+  matched under the rules     21 / 24    functions ( 87.5%)       5148 / 14872    bytes ( 34.6%)
+  bytes matched               21 / 24    functions ( 87.5%)       5148 / 14872    bytes ( 34.6%)
  unit src/main/827E4.c
   matched under the rules     27 / 32    functions ( 84.4%)       6292 / 12504    bytes ( 50.3%)
   bytes matched               27 / 32    functions ( 84.4%)       6292 / 12504    bytes ( 50.3%)
@@ -127,8 +127,8 @@ module main (extracted/WILDARMS.EXE)
   bytes matched                9 / 12    functions ( 75.0%)       1492 / 3512     bytes ( 42.5%)
  MATCH-PENDING (bytes match, a [match] rule fails): 4
    func_8004F9D8                src/main/33EE8.c:5815: R17 self-assignment
-   func_8005FE24                src/main/48D0C.c:1878: R17 local 'rect' is never used
-   func_800602F8                src/main/48D0C.c:2041: R17 local 'rect' is never used
+   func_8005FE24                src/main/48D0C.c:1884: R17 local 'rect' is never used
+   func_800602F8                src/main/48D0C.c:2047: R17 local 'rect' is never used
    func_80063B00                src/main/51BE4.c:748: R17 self-assignment
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.txt; excluded from both numbers): 514

@@ -44,7 +44,7 @@ s32  func_8007DAF4( UnkCtx_80071C48 *ctx );
 void func_8007DB28( UnkNum_8007DDBC *num, UnkObj_8008E14C *obj, s32 value );
 void func_8007DDBC( s32 kind, s32 group, s32 slot );
 void func_8007E064( s32 kind );
-void func_8007E088( u_long *ot, unkPanel_t *panel, s32 id );
+void func_8007E088( u_long *ot, unkPanel_t *panel, s32 id, s32 arg3 );
 void func_8007E160( u8 *arg0, u8 *arg1, UnkCtx_80071C48 *ctx );
 s32  func_8007E220( s32 id, s32 member );
 s32  func_8007E2B0( s32 id, s32 member );

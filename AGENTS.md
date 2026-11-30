@@ -470,13 +470,9 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Header-lane ronde 11 (2026-11-30):** de verzoeken uit main-lane 4 en 5 zijn verwerkt (`UnkMdl_800761D4`,
   `func_8009E300( ctx, s32 arg1 )` met ongelezen arg1, `D_800D2DB0` in 55710). Open: `D_800D2E98` (55710 definieert hem,
   extern staat in `5BA18.h`).
-- **Open uit main-lane 6b (2026-11-30):**
-  - `btl_local.h`: `UnkGroup_80071C48.unk_8` als `u16` (retail indexeert `D_8001A434` met `lhu`, `func_80092E0C`).
-  - `game_tables.h`: extern `char *D_8001A434[]` (groepnamen als "Gagison", geïndexeerd met `unk_8`).
-  - 6C9EC: `func_8007E088` krijgt een vierde, ongelezen parameter (alle zes aanroepen in `func_80092E0C` geven -1 in `$a3`).
-  - `game_state.h`: een echt type voor `D_8012D108.unk_74` (`func_800654E0` gebruikt het als `T **[2][idx]` en als `T *[idx]`).
-  - 7EDCC: `.sdata` naar de dot-vorm zodra `func_80092E0C` C is ("%1d" wordt dan een literal).
-  - `D_800C892C` (12 bytes, `s16[3][2]`, offsets per partygrootte) staat nog in `472B0_tail`; eigenaar open.
+- **Header-lane ronde 12 (2026-11-30):** de verzoeken uit main-lane 6b zijn verwerkt (`D_8012D108.unk_74` als union
+  van de twee views, besluit C; `D_800C892C` hoort bij 48D0C). Open: 7EDCC's `.sdata` naar de dot-vorm zodra
+  `func_80092E0C` C is (die mist alleen nog 8 frame-bytes zonder B2-zuster).
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
@@ -602,7 +598,7 @@ Open:
      - **Waarschijnlijk:** één bestand per window.
      - **Gevolg:** splitsen vóór die functies met gewone literals in C komen.
    - **`D_800C8928`** hoort bij `472B0` (13e record van `D_800C8868`). Het staat als asm in subsegment
-     `472B0_tail`.
+     `472B0_tail` (nog 4 bytes; de 12 bytes erna, `D_800C892C`, horen sinds ronde 12 bij 48D0C).
    - **Rodata zonder eigenaar:** de gedeelde blokken (§2).
 4. ~~`SCUS_946.08` en `OPENING.EXE`~~: klaar (2026-11-27). Ze zijn de modules `boot` en `opening`, met elk een eigen
    config, symbolen, `config/original_asm.<m>.txt`, `src/<m>/` en een eigen byte gate.

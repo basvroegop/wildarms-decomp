@@ -96,7 +96,7 @@ extern s32  D_8012D860[4];          // hits per unit of a group (func_80089A50),
 //
 // 7762C.c
 //
-s32  func_800877E8( UnkCtx_80071C48 *ctx, s16 kind, s16 n, UnkEffectEntry_80087A74 *entries );
+s32  func_800877E8( UnkCtx_80071C48 *ctx, s32 kind, s32 n, UnkEffectEntry_80087A74 *entries );
 void func_80087A74( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 flag );   // ctx unused
 void func_80087DA8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
 void func_80087DC8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );

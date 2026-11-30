@@ -206,7 +206,8 @@ typedef struct {
     s32                 unk_0;          /* kind: func_800681C8 (55710) sets 4 for the party */
     u8                  unk_4[0x2];
     s16                 unk_6;          /* 62670 compares it with func_8006E84C's result */
-    s16                 unk_8;
+    u16                 unk_8;          /* the group's name in D_8001A434 (loaded with lhu:
+                                           func_8007D660, func_80092E0C) */
     s16                 unk_A;          /* entries used in unk_C */
     s32                 unk_C[4];       /* indices into unk_1C */
     UnkUnit_80071C48    unk_1C[4];

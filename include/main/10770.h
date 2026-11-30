@@ -88,8 +88,6 @@ extern VECTOR           D_800C7640;         // .data: the scale func_80021644 us
 
 // read only by this unit's C so far (owners open: .bss commons)
 extern s32              D_800D2EE8;         // subtracted from the view's translation z
-extern s16              D_800D2FB6;         // .sbss common: the debug line's first number with
-                                            // D_800D2FB4 set (func_80022684)
 // volatile: shared with the VSync and DrawSync callbacks
 extern volatile unk801322B8_t D_801322B8;
 extern jmp_buf          D_8012CBE8;         // main's setjmp, longjmp'd to by func_80021D14

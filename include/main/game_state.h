@@ -702,6 +702,24 @@ typedef struct {
                                    D_800E10F8.unk_6 */
 } UnkStruct_8012D180;
 
+// the map's tables of UnkStruct_8012D180 records at D_8012D108.unk_74 (placeholder names, R7):
+// one pointer, two layouts (decision C), read by func_800654E0 (546B4). On the world map
+// (D_800D2FB4) it points at two tables, picked by the player record's unk_12, each by region
+// (D_800D2FB6); on other maps at one table, by D_800D2FC0 rectangle
+typedef union {
+    UnkStruct_8012D180  **unk_0;    // by D_800D2FC0 rectangle
+    UnkStruct_8012D180  ***unk_1;   // the world map: [unk_12 != 0][region]
+} unk8012D17C_t;
+
+// a region of the world map in D_8012D108.unk_7C's lists (placeholder names, R7): a tile
+// rectangle, both edges inside; func_800654E0 takes the first one the party leader stands in
+typedef struct {
+    u8  unk_0;                  // x from
+    u8  unk_1;                  // z from
+    u8  unk_2;                  // x to
+    u8  unk_3;                  // z to
+} UnkRegion_8012D184;
+
 // The 32 0x20-byte records D_800D2D38 points at: part of the map data (func_8004BBE4 sets
 // D_800D2D38 from the map's pointer table), run by the map's exec (func_8002FB14,
 // func_8002FD50; placeholder names, R7)
@@ -770,9 +788,10 @@ typedef struct {
     UnkSfx_8001E2E4     *unk_68;
     u8                  *unk_6C;
     u8                  *unk_70;
-    u8                  *unk_74;
+    unk8012D17C_t       unk_74;
     UnkStruct_8012D180  *unk_78;    // set by func_800654E0
-    u8                  *unk_7C;
+    UnkRegion_8012D184  **unk_7C;   // the world map's two region lists, picked like unk_74's
+                                    // tables (func_800654E0)
     unk8012D188_t       unk_80[20]; // the loop stack (func_8004CAEC)
 } unk8012D108_t;
 
@@ -880,6 +899,9 @@ extern s32              D_800D2E80;         // 48D0C, 827E4: rows of the list wi
 extern s32              D_800D2E94;         // commons, defined by both)
 extern s32              D_800D2F88;         // 48D0C, 827E4: rows shown
 extern u8               D_800D2FB4;         // 472B0, 48D0C, 4F968
+extern s16              D_800D2FB6;         // the world map's region the party leader is in
+                                            // (func_800654E0, 546B4); the debug line's first
+                                            // number with D_800D2FB4 set (func_80022684, 10770)
 
 // .sbss commons in main's range that only the overlays use so far
 extern s16              D_800D2DF0;         // UT0.OVR: the load screen's state (func_801B6BCC)

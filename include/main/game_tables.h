@@ -230,6 +230,8 @@ extern char             D_80019AF2[];       // "Best 5 Runners!!", the title of 
 extern u8               *D_80019B08[];      // scripts func_800502E0 starts by number
 extern UnkActorDef_800588A4 D_80019B34[4];  // the party's actor definitions, per character id
 extern unkActorKind_t   D_80019B80[4];      // + 1 (func_8003A850); the kind records alike
+extern char             *D_8001A434[256];   // the groups' names ("Gagison" ..), by a battle
+                                            // group's unk_8 (6C9EC, 7EDCC)
 extern u8               *D_8001BB48[];      // (6C9EC, 7D52C)
 extern UnkEntry_8001C8D8 *D_8001C8D8[214]; // func_80071740 takes [0] when its own list is empty
 extern UnkEntry_8001CC84 D_8001CC84[];      // by command id (5BA18, 6C9EC, 8CCB8)

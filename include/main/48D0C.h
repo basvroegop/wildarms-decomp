@@ -14,6 +14,10 @@ extern unkPanel_t   D_800DC938[2];
 extern unkPanel_t   D_800DC968[2];
 extern unkPanel_t   D_800DC998[4];
 
+// this unit's .data: by party size n, [n - 1][0] is added to both the x and the y of the party
+// windows (func_80059A3C); guess: an x, y pair per size
+extern s16         D_800C892C[3][2];
+
 // this unit's .data: the rect lists and the handler tables of its windows
 extern RECT         D_800C8938[2];
 extern RECT         D_800C8990[2];
@@ -77,9 +81,6 @@ extern s32              D_800D2F4C;
 extern u8               D_800D2C5C;
 extern s16              D_800D2D00[];
 extern u8               D_800D2E12;
-// in 472B0_tail (owner open): by party size n, [n - 1][0] is added to both the x and the y of
-// the party windows (func_80059A3C); guess: an x, y pair per size
-extern s16              D_800C892C[3][2];
 
 //
 // 48D0C.c

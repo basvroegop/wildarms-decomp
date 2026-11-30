@@ -397,10 +397,11 @@ segments:
       - [0xB734C, data, 33EE8]
       - [0xB7B0C, data, 41554]
       - [0xB7BD0, data, 472B0]
-      # 0x800C8928 is the last 16-byte record of 472B0's dispatcher table D_800C8868 (a dispatcher,
-      # a RECT and a flag), not 48D0C data: it stays asm here for its owner.
+      # 0x800C8928 is the last word of 472B0's window descriptors D_800C885C[13] (the 13th one's
+      # dispatcher), not 48D0C data: it stays asm here for its owner. 48D0C's .data starts with
+      # D_800C892C (its func_80059A3C is the only user).
       - [0xB7D08, data, 472B0_tail]
-      - [0xB7D18, .data, 48D0C]
+      - [0xB7D0C, .data, 48D0C]
       - [0xB7EC8, .data, 4F968]
       - [0xB7EF4, .data, 515FC]
       - [0xB7F0C, .data, 55710]

@@ -34,7 +34,7 @@ Starts an effect of kind with the n entries src in a free one of ctx's 32 effect
 with a free model or obj (func_8006DBF8, from 0x47 down); returns its index, or -1
 ================
 */
-s32 func_800877E8( UnkCtx_80071C48 *ctx, s16 kind, s16 n, UnkEffectEntry_80087A74 *src )
+s32 func_800877E8( UnkCtx_80071C48 *ctx, s32 kind, s32 n, UnkEffectEntry_80087A74 *src )
 {
     UnkEffect_800877E8      *rec;
     UnkEffectEntry_80087A74 *entry;
