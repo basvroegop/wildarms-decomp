@@ -77,16 +77,13 @@ void func_8002298C( void )
     DrawSync( 0 );
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: 0x14 bytes short. Retail keeps left and top apart from left - 32 and top - 32
-// and adds them to each ( x - 32 ) term; GCC here reassociates left + ( x - 32 ) into
-// ( left - 32 ) + x, sharing the D_800D2FE0 value. The source form that blocks it is open.
 /*
 ================
 func_80022BB8
 
 Sets the bounds around the screen centre: the screen's, and those of the two records
-D_8012D288[0] and [1]
+D_8012D288[0] and [1]. Each sum is written with the constant next to left / top: GCC 2.7
+folds ( P - K ) + Q into P + ( Q - K ), which gives retail's left + ( x - 32 )
 ================
 */
 void func_80022BB8( void )
@@ -101,21 +98,18 @@ void func_80022BB8( void )
     left = -w / 2;
     top = -h / 2;
     D_800D2FE0 = left - 32;
+    D_800D2FE4 = top - 32;
     D_800D2FE2 = w / 2 + 32;
     D_800D2FE8 = h / 2 + 64;
-    D_800D2FE4 = top - 32;
-    D_800D2FE6 = left + ( D_8012D288[0].unk_8 - 32 );
-    D_800D2FF2 = top + ( D_8012D288[0].unk_A - 32 );
-    D_800D2FF0 = left + ( D_8012D288[0].unk_8 + 32 ) + D_8012D288[0].unk_4 * 16;
-    D_800D2FFA = top + ( D_8012D288[0].unk_A + 64 ) + D_8012D288[0].unk_6 * 16;
-    D_800D2FF8 = left + ( D_8012D288[1].unk_8 - 32 );
-    D_800D2FFE = top + ( D_8012D288[1].unk_A - 32 );
-    D_800D2FFC = left + ( D_8012D288[1].unk_8 + 32 ) + D_8012D288[1].unk_4 * 16;
-    D_800D3008 = top + ( D_8012D288[1].unk_A + 64 ) + D_8012D288[1].unk_6 * 16;
+    D_800D2FE6 = left - 32 + D_8012D288[0].unk_8;
+    D_800D2FF2 = top - 32 + D_8012D288[0].unk_A;
+    D_800D2FF0 = left + 32 + D_8012D288[0].unk_8 + D_8012D288[0].unk_4 * 16;
+    D_800D2FFA = top + 64 + D_8012D288[0].unk_A + D_8012D288[0].unk_6 * 16;
+    D_800D2FF8 = left - 32 + D_8012D288[1].unk_8;
+    D_800D2FFE = top - 32 + D_8012D288[1].unk_A;
+    D_800D2FFC = left + 32 + D_8012D288[1].unk_8 + D_8012D288[1].unk_4 * 16;
+    D_800D3008 = top + 64 + D_8012D288[1].unk_A + D_8012D288[1].unk_6 * 16;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/11D28", func_80022BB8);
-#endif
 
 /*
 ================

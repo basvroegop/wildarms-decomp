@@ -157,6 +157,9 @@ check: all
 #   make progress                  matched under the rules / bytes matched, per module and unit
 #   make twins [A="-p -m cdstg*"]  functions with equal retail bytes (relocated fields masked) across all
 #                                  modules, with which members are C and which asm (options: twins.c)
+#   make twins A="-t [-a] [-m main]"  template mode: asm functions with the shape of a C function (opcodes
+#                                  and registers; immediates, stack offsets, relocations masked) or a near
+#                                  opcode match, with the immediates / callees / data that differ
 #   make twinport A="SRC:FUNC [DST:FUNC]..."  port a C-matched function into its asm twins' units, keep
 #                                  the exact ones (options and steps: tools/src/twinport.c; -n dry run,
 #                                  -a every twin group with a C member)

@@ -3439,6 +3439,98 @@ void func_800A52C4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A5730);
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A5AC4);
+#ifdef NON_MATCHING
+// NON_MATCHING: cdef05's func_8017E8B0 with this unit's colour, kind 0x67 every other frame and
+// 0x68 for func_800A2194 (found by `make twins A="-t"`). Exact but for D_800D2B20: retail writes
+// and reads its bytes as $gp + 1 / + 2, which maspsx (as aspsx 2.6x) does only for the unit's own
+// .sbss, never for a common, so D_800D2B20 must be a static in 8CCB8's .sbss (dot form). Tried:
+// `static CVECTOR D_800D2B20;` and `static s16 D_800D2B28;` with the .sbss in dot form: this
+// function is then exact, but 8CCB8's retail .sbss is 0x10 bytes and only 4 + 2 of them are
+// referenced (D_800D2B24 and D_800D2B2C are unreferenced), so the units after it shift by 4.
+// Filling the holes needs unused statics without evidence (R17): open, see the deferred list.
+/*
+================
+func_800A5AC4
+
+Effect handler, as cdef05's func_8017E8B0: plays sound 0xF every third frame. Step 1: the
+record moves on and each entry with an object shows it (kind unk_1, 1) as a 32-frame move; the
+colour D_800D2B20 starts at 0x20. Step 2: each object steps and places its move, shows
+func_800A1BB0's kind 0, 0x67 at its place every other frame, and when its frames run out plays
+sound 9 and hits the record's target (func_800A2194, func_800A1C3C); when none is left the
+record ends, takes one from D_800D3034, is freed (func_800A189C) and the colours go back. After
+either step, while the record runs, the camera looks at the first entry's place
+================
+*/
+void func_800A5AC4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    // R36: declared, unused; cdgd13 func_8017D444 uses it at sp+0x20
+    VECTOR                  pos;
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     live;
+
+    if ( rec->unk_6 % 3 == 0 ) {
+        func_800641E0( 0xF );
+    }
+    rec->unk_6++;
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                func_800A17F0( entry, obj, entry->unk_1, 1 );
+                func_8006CF9C( move, &obj->unk_4 );
+                move->unk_4 = 26;
+                move->unk_0 = 32;
+            }
+        }
+        D_800D2B20.r = D_800D2B20.g = D_800D2B20.b = 0x20;
+        func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
+        func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+        func_80088870( ctx, D_800D2B20.r, D_800D2B20.g, D_800D2B20.b, 0, 0, 4 );
+        func_80079FDC( ctx );
+        func_80079FA8( ctx, rec->unk_8[0].unk_4.unk_2C );
+        break;
+    case 2:
+        live = 0;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                func_8006C250( move );
+                func_8006CF9C( move, &obj->unk_4 );
+                if ( !( move->unk_4 & 1 ) ) {
+                    func_800A1BB0( ctx, 0, 0x67, move->unk_2C, 0x7D00 );
+                }
+                if ( move->unk_4 > 0 ) {
+                    live++;
+                } else {
+                    func_800641E0( 9 );
+                    func_800A2194( ctx, D_8012D3F0[rec - D_800D2CDC].unk_4, 0x10, 3, 4, 0x68, 0x68 );
+                    func_800A1C3C( ctx, D_8012D3F0[rec - D_800D2CDC].unk_4,
+                                   D_8012D3F0[rec - D_800D2CDC].unk_0 );
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+            func_800A189C( rec );
+            func_800889E8( ctx, 0x20, 6 );
+            func_80079FE4( ctx, 0x20 );
+            func_800887AC( ctx, 0x20 );
+            return;
+        }
+        func_80079FA8( ctx, rec->unk_8[0].unk_4.unk_2C );
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A5EAC);
 
