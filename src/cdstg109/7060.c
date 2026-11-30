@@ -272,7 +272,37 @@ void func_80156648( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     D_8015860C = ( D_8015860C + 32 ) & 0xFFF;
 }
 
-INCLUDE_ASM("asm/cdstg109/nonmatchings/7060", func_8015679C);
+/*
+================
+func_8015679C
+
+Init handler: takes the first free record for handler n, at brightness 128 (unk_14) going down
+(unk_16 -1, unk_18 1) without an animation, and starts main's colour fade: the first component
+to 240 for handler 4, else 160, the other two to grey 128
+================
+*/
+void func_8015679C( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    rec = D_80157BF8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_14 = 128;
+            rec->unk_16 = -1;
+            rec->unk_18 = 1;
+            D_8015F634->unk_34->unk_0 = 1;
+            D_8015F634->unk_34->unk_2 = 0x7FFF;
+            D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = n == 4 ? 240 : 160;
+            D_8015F634->unk_34->unk_A = D_8015F634->unk_34->unk_C = 128;
+            D_8015F634->unk_34->unk_E = D_8015F634->unk_34->unk_10 = 128;
+            rec->unk_0 = NULL;
+            return;
+        }
+    }
+}
 
 /*
 ================
@@ -508,7 +538,56 @@ void func_80157310( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg109/nonmatchings/7060", func_801573CC);
+/*
+================
+func_801573CC
+
+Update handler: unless main's flag 0x40000000 is set (a record turned off is freed), draws the
+screen quad, additive, into entry 1 of the third ordering table: its corners mix three colour
+waves (amplitudes 100, 70 and 45, phases D_801585FC, D_80158600, D_80158604), all faded in by
+the sine of the record's unk_8, which grows by 8 a frame up to 0x400
+================
+*/
+void func_801573CC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long  *ot;
+    POLY_G4 *poly;
+    s32     x;
+    s32     y;
+    s32     fade;
+    s32     a;
+    s32     b;
+    s32     c;
+
+    ot = arg->unk_0[2];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( D_8015F634->unk_10 & 0x40000000 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    poly = &D_80157BB0[buf];
+    fade = rec->unk_8;
+    a = D_8015F634->rsin( fade ) * 100 / 4096 * D_8015F634->rsin( D_801585FC ) / 4096;
+    b = D_8015F634->rsin( fade ) * 70 / 4096 * D_8015F634->rsin( D_80158600 ) / 4096;
+    c = D_8015F634->rsin( fade ) * 45 / 4096 * D_8015F634->rsin( D_80158604 ) / 4096;
+    setRGB0( poly, a, b, 0 );
+    setRGB1( poly, a, c, b );
+    setRGB2( poly, a, c, 0 );
+    setRGB3( poly, a, b, c );
+    setXY4( poly, x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
+    D_801585FC = ( D_801585FC + 16 ) & 0x7FF;
+    D_80158600 = ( D_80158600 + 24 ) & 0x7FF;
+    D_80158604 = ( D_80158604 + 24 ) & 0x7FF;
+    addPrim( &ot[1], poly );
+    addPrim( &ot[1], &D_80157B08[buf] );
+    if ( rec->unk_8 != 0x400 ) {
+        rec->unk_8 += 8;
+    }
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_80157A7C[6] = {

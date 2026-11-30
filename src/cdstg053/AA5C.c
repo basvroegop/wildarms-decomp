@@ -15,13 +15,128 @@ s32 func_80159A5C( void )
     return D_8015F634->unk_18->unk_410->unk_E0;
 }
 
-INCLUDE_ASM("asm/cdstg053/nonmatchings/AA5C", func_80159A84);
+/*
+================
+func_80159A84
+
+Init handler: unless a record already runs handler 1, takes the first free record for handler
+n, without an animation and with its scroll unk_C cleared, and sets up both buffers' six
+semi-transparent quads (160 x 128 texels each)
+================
+*/
+void func_80159A84( s32 n )
+{
+    unk800D2D38_t   *rec;
+    POLY_FT4        *poly;
+    s32             i;
+    s32             buf;
+    s32             k;
+
+    rec = D_8015A418;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 1 ) {
+            return;
+        }
+    }
+    rec = D_8015A418;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_C = 0;
+            // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
+            // whole tag word, length 9 and no link, then code 0x2D
+            for ( buf = 0; buf < 2; buf++ ) {
+                for ( k = 0; k < 6; k++ ) {
+                    poly = &D_8015AE20[buf][k];
+                    poly->tag = 9 << 24;
+                    setcode( poly, 0x2D );
+                    poly->tpage = getTPage( 0, 1, 576, 0 );
+                    poly->clut = getClut( 0, 484 );
+                    setUV4( poly, 0, 0, 160, 0, 0, 128, 160, 128 );
+                }
+            }
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg053/nonmatchings/AA5C", func_80159B84);
 
-INCLUDE_ASM("asm/cdstg053/nonmatchings/AA5C", func_80159D28);
+/*
+================
+func_80159D28
 
-INCLUDE_ASM("asm/cdstg053/nonmatchings/AA5C", func_80159E04);
+Actor behaviour: the actor sways in x about the place it had when it started (unk_9C), its
+offset unk_9E going up by 2 a frame to 80 (state unk_8D 1) and down by 2 to -80 (state 2); it
+starts going up when run with n 2, else down. Run with n 4, the actor keeps its place
+================
+*/
+void func_80159D28( s32 n, UnkActor_8003ADE8 *actor )
+{
+    unkActorBody_t *body;
+
+    body = &actor->unk_3C;
+    switch ( actor->unk_8D ) {
+    case 0:
+        actor->unk_8D = n == 2 ? 1 : 2;
+        actor->unk_9C = body->unk_4;
+        actor->unk_9E = 0;
+        break;
+    case 1:
+        actor->unk_9E += 2;
+        if ( actor->unk_9E > 80 ) {
+            actor->unk_8D = 2;
+        }
+        break;
+    case 2:
+        actor->unk_9E -= 2;
+        if ( actor->unk_9E < -80 ) {
+            actor->unk_8D = 1;
+        }
+        break;
+    }
+    if ( n != 4 ) {
+        body->unk_4 = actor->unk_9C + actor->unk_9E;
+    }
+}
+
+/*
+================
+func_80159E04
+
+Init handler: takes the first free record for handler n and gives it its own animation record
+(resource 400, entry 25) at the party leader's place on the screen (layer record 0's offsets,
+160 and 104 off), then sets main's flags word unk_60 to 0x01040000 (cdstg057's func_80159D94
+with another entry and the flags)
+================
+*/
+void func_80159E04( s32 n )
+{
+    unk800D2D38_t   *rec;
+    unk80133EBC_t   *leader;
+    unk80120280_t   *layer;
+    s32             i;
+
+    leader = D_8015F634->unk_18->unk_408;
+    layer = D_8015F634->unk_1C[0];
+    rec = D_8015A418;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = &D_8015A818[i];
+            rec->unk_0->unk_16 = 0x1000;
+            rec->unk_0->unk_1D = 1;
+            rec->unk_0->unk_10 = 400;
+            rec->unk_0->unk_14 = 25;
+            rec->unk_0->unk_26 = leader->unk_0.unk_4 - layer->unk_C - 160;
+            rec->unk_0->unk_28 = leader->unk_0.unk_8 - layer->unk_10 - 104;
+            rec->unk_0->unk_2A = 0;
+            D_8015F634->unk_60 = 0x01040000;
+            return;
+        }
+    }
+}
 
 /*
 ================

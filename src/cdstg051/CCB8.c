@@ -114,9 +114,96 @@ void func_8015BEA8( void )
     }
 }
 
-INCLUDE_ASM("asm/cdstg051/nonmatchings/CCB8", func_8015BF20);
+/*
+================
+func_8015BF20
 
-INCLUDE_ASM("asm/cdstg051/nonmatchings/CCB8", func_8015C084);
+Init handler: unless a record already runs handler 1, takes the first free record for handler
+n, without an animation and with unk_C cleared, and sets up both buffers' sprite (320 x 176,
+semi-transparent), its draw mode and two semi-transparent quads on the texture's band below it
+(160 x 64 texels)
+================
+*/
+void func_8015BF20( s32 n )
+{
+    unk800D2D38_t   *rec;
+    SPRT            *sprt;
+    POLY_FT4        *poly;
+    s32             i;
+    s32             buf;
+    s32             k;
+
+    rec = D_8015CA20;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 1 ) {
+            return;
+        }
+    }
+    rec = D_8015CA20;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_C = 0;
+            // RULE-EXCEPTION: R31, setSprt / setPolyFT4 and setSemiTrans store the length alone
+            // (sb) and the code twice; retail writes the whole tag word, length 4 or 9 and no
+            // link, and code 0x65 or 0x2D once
+            for ( buf = 0; buf < 2; buf++ ) {
+                sprt = &D_8015C958[buf];
+                sprt->tag = 4 << 24;
+                setcode( sprt, 0x65 );
+                sprt->clut = getClut( 16, 488 );
+                setUV0( sprt, 0, 0 );
+                setWH( sprt, 320, 176 );
+                setStgDrawMode( &D_8015D428[buf], 0, 1, getTPage( 0, 1, 832, 0 ) );
+                for ( k = 0; k < 2; k++ ) {
+                    poly = &D_8015C980[buf][k];
+                    poly->tag = 9 << 24;
+                    setcode( poly, 0x2D );
+                    poly->tpage = getTPage( 0, 1, 832, 0 );
+                    poly->clut = getClut( 16, 488 );
+                    setUV4( poly, 0, 176, 160, 176, 0, 240, 160, 240 );
+                }
+            }
+            return;
+        }
+    }
+}
+
+/*
+================
+func_8015C084
+
+Update handler of func_8015BF20's record: unless main's flags 0x40000000, the buffer's sprite
+at the view's origin, its draw mode and the two quads on the band below it (176..240; the
+second one mirrored, on the right half) into entry 511 of the first ordering table
+================
+*/
+void func_8015C084( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long      *ot;
+    SPRT        *sprt;
+    POLY_FT4    *poly;
+    s32         x;
+    s32         y;
+
+    ot = &arg->unk_0[0][511];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( D_8015F634->unk_10 & 0x40000000 ) {
+        return;
+    }
+    sprt = &D_8015C958[buf];
+    setXY0( sprt, x, y );
+    addPrim( ot, sprt );
+    addPrim( ot, &D_8015D428[buf] );
+    poly = &D_8015C980[buf][0];
+    setXY4( poly, x, y + 176, x + 160, y + 176, x, y + 240, x + 160, y + 240 );
+    addPrim( ot, poly );
+    poly = &D_8015C980[buf][1];
+    setXY4( poly, x + 320, y + 176, x + 159, y + 176, x + 320, y + 240, x + 159, y + 240 );
+    addPrim( ot, poly );
+}
 
 /*
 ================
@@ -151,11 +238,93 @@ void func_8015C260( unk800D2D38_t *rec )
     rec->unk_4 = 0;
 }
 
-INCLUDE_ASM("asm/cdstg051/nonmatchings/CCB8", func_8015C278);
+/*
+================
+func_8015C278
 
-INCLUDE_ASM("asm/cdstg051/nonmatchings/CCB8", func_8015C334);
+Init handler: takes the first free record for handler n, without an animation and with unk_10
+cleared, at the place of the actor of the kind in script variable 0, 32 up in z
+================
+*/
+void func_8015C278( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             actor;
+    s32             i;
 
-INCLUDE_ASM("asm/cdstg051/nonmatchings/CCB8", func_8015C540);
+    rec = D_8015CA20;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            actor = func_8015BD78( D_8015F634->unk_44->unk_0[0].n );
+            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.unk_4;
+            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.unk_8 - 32;
+            rec->unk_10 = 0;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_8015C334
+
+Update handler of func_8015C278's record: every 12 frames (unk_10) takes the first free record
+for handler 4 as a spark at a random spot within 32 of the record's place, with its own
+animation record (resource 400, entry 36 or 37) there on the screen. A record with a negative
+id ends
+================
+*/
+void func_8015C334( unk800D2D38_t *rec )
+{
+    unk800D2D38_t   *spark;
+    s32             i;
+
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    if ( rec->unk_10 % 12 == 0 ) {
+        spark = D_8015CA20;
+        for ( i = 0; i < 32; i++, spark++ ) {
+            if ( spark->unk_4 == 0 ) {
+                spark->unk_4 = 4;
+                spark->unk_8 = rec->unk_8 - ( 32 - D_8015F634->rand() % 64 );
+                spark->unk_C = rec->unk_C - ( 32 - D_8015F634->rand() % 64 );
+                spark->unk_10 = 0;
+                spark->unk_0 = &D_8015CE20[i];
+                spark->unk_0->unk_16 = 0x1000;
+                spark->unk_0->unk_1D = 0;
+                spark->unk_0->unk_10 = 400;
+                spark->unk_0->unk_14 = ( D_8015F634->rand() & 1 ) + 36;
+                spark->unk_0->unk_26 = spark->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
+                spark->unk_0->unk_28 = spark->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
+                spark->unk_0->unk_2A = 0;
+                break;
+            }
+        }
+    }
+    rec->unk_10++;
+}
+
+/*
+================
+func_8015C540
+
+Update handler: unk_C down by one per frame; the animation's offsets are (unk_8, unk_C) less layer
+record 0's unk_C / unk_10 and the half screen (160, 120); the record goes off after 40 frames
+================
+*/
+void func_8015C540( unk800D2D38_t *rec )
+{
+    rec->unk_C--;
+    rec->unk_0->unk_26 = rec->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
+    rec->unk_0->unk_28 = rec->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
+    if ( ++rec->unk_10 >= 40 ) {
+        rec->unk_4 = 0;
+    }
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_8015C908[4] = {

@@ -20,7 +20,9 @@
       mapped name renamed (comments too).
    3. The target unit's header (include/<m>/<unit>.h, created if missing) gets the prototype or extern
       of each referenced symbol it cannot see yet, copied from the source's declaration and renamed;
-      a declaration that comes from a shared header becomes an #include of that header instead.
+      a declaration that comes from a shared header becomes an #include of that header instead. A
+      function no header of the source declares (a handler defined before its table) gets a prototype
+      made from the head of its C definition in the source unit.
    4. The modules are rebuilt; a target is kept only if its module builds, the function is byte-exact,
       the module's byte gate (config/checksums.sha1) passes and the rule checker has no [match] finding
       for it. Otherwise its unit and header are restored byte for byte, and the module is rebuilt.
@@ -826,6 +828,28 @@ static char *source_definition(const char *path, const char *name, srcfile_t **o
     return NULL;
 }
 
+/* A prototype made from the head of name's C definition in path (return type through the parameter
+   list, then ';'), for a function no header declares (handlers defined before their table). NULL for
+   no definition, a static function or a K&R definition (parameter declarations after the list). */
+static char *proto_from_definition(const char *path, const char *name)
+{
+    srcfile_t *f = src_load(path);
+    for (int i = 0; i < f->nfn; i++) {
+        cfunc_t *c = &f->fn[i];
+        if (strcmp(c->name, name) || c->open < 0)
+            continue;
+        int start = f->tok[c->head].off, end = f->tok[c->open].off;
+        while (end > start && isspace((unsigned char)f->text[end - 1]))
+            end--;
+        if (end <= start || f->text[end - 1] != ')' || !strncmp(f->text + start, "static", 6))
+            return NULL;
+        if (line_start(f->text, start) != (size_t)start)
+            return NULL;
+        return xasprintf("%.*s;\n", end - start, f->text + start);
+    }
+    return NULL;
+}
+
 /* Section of a target symbol in the linked module: "past" (absolute: the undefined-symbols list),
    ".rodata", ".data" ... */
 static const char *target_section(mod_t *x, const char *sym)
@@ -1429,8 +1453,13 @@ static void build_plan(plan_t *p, ruleset_t *rs)
             decl = find_decl(t, x);
             from = sinc.v[k];
         }
+        /* no header declares it (a handler defined before its table): the prototype comes from the
+           source definition, and goes into the target's unit header */
+        int from_defn = 0;
+        if (!decl && (decl = proto_from_definition(sf->unit, x)))
+            from_defn = 1;
         char *priv = xasprintf("include/%s/", p->smod);
-        int is_private = decl && !strncmp(from, priv, strlen(priv));
+        int is_private = decl && (from_defn || !strncmp(from, priv, strlen(priv)));
         free(priv);
         char *nd = NULL;
         if (is_private) {
@@ -1484,7 +1513,8 @@ static void build_plan(plan_t *p, ruleset_t *rs)
         if (seen)
             continue;
         if (!decl) {
-            notport(p, "no declaration of %s in a header the source includes", x);
+            notport(p, "no declaration of %s in a header the source includes, and no C definition with a "
+                       "prototype in %s", x, sf->unit);
             return;
         }
         if (!is_private) {

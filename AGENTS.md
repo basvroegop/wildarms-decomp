@@ -271,7 +271,7 @@ Wie wat bezit, staat in `include/main/README.md`. Regels voor lanes:
 | eerste C-concept | `tools/m2c <unit> <func>` (m2c, gepind in het image). De uitvoer is een concept, nooit bron: herschrijf het tot het de rules haalt |
 | twin finder | `tools/dk make twins A="-p -m 'cdstg*'"`: groepen gelijke functies over alle modules (relocaties gemaskeerd); `-p` = groepen met een C- en een asm-lid |
 | twin porter | `tools/dk make twinport A="SRC:FUNC [DST:FUNC]..."` (of `-a -m 'cdstg*'`): zet een gematchte functie over naar haar tweelingen, met hernoemde symbolen; houdt alleen exacte resultaten die de gate en de rules halen (`-n` dry run) |
-| permuter | `/opt/permuter` in het image. Alleen voor een gediagnosticeerde register- of schedulingmuur (skill `permute`). Een resultaat is een aanwijzing, geen bron (R17) |
+| permuter | `tools/permute setup [<module>/]<unit> <func>` werkt ook op GTE-functies (asm in `PERM_IGNORE`, operanden in `PERM_PRETEND`; setup controleert dat de basis gelijk compileert). `/opt/permuter` in het image. Alleen voor een gediagnosticeerde register- of schedulingmuur (skill `permute`). Een resultaat is een aanwijzing, geen bron (R17) |
 
 De Makefile draait met `pipefail`: een fout van cc1 in de pijp `cpp | cc1 | maspsx | as` laat de build falen.
 Vóór 2026-11-25 ging zo'n fout ongemerkt verloren. Met `.DELETE_ON_ERROR` (2026-11-26) blijft na een mislukte
@@ -403,6 +403,9 @@ Alleen keuzes zonder byte-effect of die de gate controleert, die terug te draaie
   geeft (`setVector`, `setRGB0`, `setXY0`, ...). Ook `applyVector( v, dx, dy, dz, op )` geeft het patroon (een
   component 0 is laden-en-terugschrijven; cdef01 `func_8017CA5C`, cdgd01 `func_8017C020`). Waar geen SDK-macro het
   patroon geeft, blijft de functie open: `func_8004F9D8` (één `s32`-woord) en `func_80063B00` (één `s16`-vlag).
+  **Derde bron (CDSTG deel 7, 2026-11-30):** een geketende toewijzing met een conditionele waarde,
+  `a->x = a->y = c ? 240 : 160;`, laat GCC 2.7 zelf het binnenste veld herladen en terugschrijven. Zo sloten de vijf
+  CDSTG-gevallen, zonder macro.
 - **Al beslist en uitgevoerd, van de lijst gehaald:** de handlertabel `D_800CA690`/`D_800CA6C4`, `UnkActFn_8008E25C`,
   `func_80070600`, `func_80071AAC`, `func_8006C6A0`, `func_800AB91C`/`func_8009D8D8` en `func_8007D660` (besluit A); de
   twee woordvergelijkingen (besluit C); de muisfuncties en de libsnd-namen (besluit E); `D_800D2554` (open punt 9).

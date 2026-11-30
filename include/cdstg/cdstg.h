@@ -81,6 +81,16 @@ typedef struct {
     s16                 unk_4;
 } unkStageSpot_t;
 
+// A sprite's place in a map program's table: x and y (the records keep them in 16ths) and its
+// kind, the entry of the program's RECT table of texture areas (cdstg003, cdstg020: 15 places,
+// the fourth halfword 0; placeholder names, R7)
+typedef struct {
+    s16                 unk_0;
+    s16                 unk_2;
+    s16                 unk_4;
+    s16                 unk_6;
+} unkStageSprite_t;
+
 // One entry of a map program's handler table (the map unit's .data), by script argument: main
 // runs unk_0 with argc n > 0 (func_8002FB14: Exec( header, n, NULL )), and with argc 0 unk_4 of
 // the entry the record unk_24 of the table names (its unk_4, < 0 while off)

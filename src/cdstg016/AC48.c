@@ -15,9 +15,72 @@ void func_80159C48( void )
     D_8015F634->unk_18->unk_414[0].unk_0 |= 8;
 }
 
-INCLUDE_ASM("asm/cdstg016/nonmatchings/AC48", func_80159C70);
+/*
+================
+func_80159C70
 
-INCLUDE_ASM("asm/cdstg016/nonmatchings/AC48", func_80159D4C);
+Init handler: unless a record already runs handler 1, takes the first free record for handler
+n and sets up both buffers' quad: semi-transparent (mode 2), the whole 256 x 256 texture
+================
+*/
+void func_80159C70( s32 n )
+{
+    unk800D2D38_t   *rec;
+    POLY_FT4        *poly;
+    s32             i;
+    s32             buf;
+
+    rec = D_8015A318;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 1 ) {
+            return;
+        }
+    }
+    rec = D_8015A318;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
+            // whole tag word, length 9 and no link, then code 0x2F
+            for ( buf = 0; buf < 2; buf++ ) {
+                poly = &D_8015A2C8[buf];
+                poly->tag = 9 << 24;
+                setcode( poly, 0x2F );
+                poly->tpage = getTPage( 0, 2, 960, 0 );
+                poly->clut = getClut( 0, 490 );
+                setUV4( poly, 0, 0, 255, 0, 0, 255, 255, 255 );
+            }
+            return;
+        }
+    }
+}
+
+/*
+================
+func_80159D4C
+
+Update handler of func_80159C70's record: unless main's flags 0x60000000, the buffer's quad over
+the screen and 32 past each edge, into entry 1 of the fourth ordering table
+================
+*/
+void func_80159D4C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long      *ot;
+    POLY_FT4    *poly;
+    s32         x;
+    s32         y;
+
+    ot = &arg->unk_0[3][1];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( D_8015F634->unk_10 & 0x60000000 ) {
+        return;
+    }
+    poly = &D_8015A2C8[buf];
+    setXY4( poly, x - 32, y - 32, x + 352, y - 32, x - 32, y + 288, x + 352, y + 288 );
+    addPrim( ot, poly );
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_8015A28C[1] = {

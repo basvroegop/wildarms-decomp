@@ -46,7 +46,39 @@ s32 func_8015C938( unk800D2D38_t *rec )
     return done;
 }
 
-INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015C988);
+/*
+================
+func_8015C988
+
+Starts the first record of handler 4 that is not running (unk_18 0) at the place of src's
+animation, in map coordinates (layer record 0's offsets and the half screen added): its
+animation from the start, unk_18 1, and unk_1E 1 when rise is set (func_8015D000 then moves
+it down by 2 a frame)
+================
+*/
+void func_8015C988( unk800D2D38_t *src, s16 rise )
+{
+    unk80120280_t   *layer;
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    layer = D_8015F634->unk_1C[0];
+    rec = D_8015D920;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 4 && rec->unk_18 == 0 ) {
+            rec->unk_14 = src->unk_0->unk_26 + layer->unk_C + 160;
+            rec->unk_16 = src->unk_0->unk_28 + layer->unk_10 + 120;
+            rec->unk_0->unk_1A = -1;
+            rec->unk_0->unk_18 = 0;
+            rec->unk_18 = 1;
+            rec->unk_1E = 0;
+            if ( rise ) {
+                rec->unk_1E = 1;
+            }
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015CA58);
 
@@ -54,7 +86,41 @@ INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015CD24);
 
 INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015CECC);
 
-INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015D000);
+/*
+================
+func_8015D000
+
+Update handler of the records func_8015C988 starts: unless main's flags 0xE0000004, while
+running (unk_18) the animation is drawn at the record's place (unk_14, unk_16) less layer record
+0's offsets and the half screen, moving down by 2 a frame when unk_1E is 1, until it has played
+(func_8015C938). A record with a negative id ends
+================
+*/
+void func_8015D000( unk800D2D38_t *rec )
+{
+    unk80120280_t   *layer;
+
+    layer = D_8015F634->unk_1C[0];
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    if ( rec->unk_18 == 0 ) {
+        return;
+    }
+    if ( func_8015C938( rec ) ) {
+        rec->unk_18 = 0;
+        return;
+    }
+    rec->unk_0->unk_26 = rec->unk_14 - layer->unk_C - 160;
+    rec->unk_0->unk_28 = rec->unk_16 - layer->unk_10 - 120;
+    if ( rec->unk_1E == 1 ) {
+        rec->unk_16 += 2;
+    }
+}
 
 INCLUDE_ASM("asm/cdstg019/nonmatchings/D62C", func_8015D0E8);
 
@@ -69,7 +135,8 @@ unkStageHandler_t D_8015D8BC[6] = {
     { NULL, NULL },
     { func_8015C73C, func_8015CA58 },
     { func_8015CD24, func_8015CECC },
-    { func_8015D000, func_8015D000 },
+    // an update handler in the init slot as well: main would run it with argc as its record
+    { (void (*)( s32 n ))func_8015D000, func_8015D000 },
     { func_8015D0E8, func_8015D290 },
     { func_8015D0E8, func_8015D49C },
 };

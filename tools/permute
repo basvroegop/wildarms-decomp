@@ -53,6 +53,83 @@ setup)
     $(mkvar CPP) $(mkvar CPPFLAGS) -DNON_MATCHING -DPERMUTER "$src" > "$d/base.c"
     python3 $P/strip_other_fns.py "$d/base.c" "$func"
     grep -q "^[^;]*\b$func *(.*)[^;]*\$" "$d/base.c" || { echo "$func has no body in $src under NON_MATCHING" >&2; exit 1; }
+    # pycparser cannot parse every asm operand (the GTE macros of <inline_c.h> pass `(char *)&v + 2`). Each asm
+    # statement goes through unparsed as PERM_IGNORE( stmt ), followed by PERM_PRETEND( (void)( operand ); ... )
+    # so the randomizer still sees the variables it uses; the pretend statements are dropped before compiling,
+    # so the compiled base is the unwrapped source's (checked below against base.o).
+    cp "$d/base.c" "$d/base.plain.c"
+    python3 - "$d/base.c" <<'PY'
+import re, sys
+def wrap(src):
+    out, i, n = [], 0, 0
+    pat = re.compile(r'\b(?:__asm__|__asm|asm)\b(?=\s*(?:volatile|__volatile__)?\s*\()')
+    while True:
+        m = pat.search(src, i)
+        if not m:
+            out.append(src[i:]); break
+        out.append(src[i:m.start()])
+        j = m.end()
+        # skip qualifiers up to the opening parenthesis
+        k = j
+        while k < len(src) and src[k] != '(' and src[k] != ';':
+            k += 1
+        if k >= len(src) or src[k] != '(':
+            out.append(src[m.start():m.end()]); i = m.end(); continue
+        depth, p, instr = 0, k, False
+        while p < len(src):
+            c = src[p]
+            if instr:
+                if c == '\\': p += 1
+                elif c == '"': instr = False
+            elif c == '"': instr = True
+            elif c == '(': depth += 1
+            elif c == ')':
+                depth -= 1
+                if depth == 0: break
+            p += 1
+        body_end = p + 1
+        q = body_end
+        while q < len(src) and src[q] in ' \t': q += 1
+        stmt_end = q + 1 if q < len(src) and src[q] == ';' else body_end
+        stmt = src[m.start():stmt_end]
+        if stmt_end == body_end: stmt += ';'
+        # operand expressions: the parenthesised part after each constraint string, outside strings
+        inner = src[k + 1:body_end - 1]
+        ops, s, instr, t = [], 0, False, 0
+        while t < len(inner):
+            c = inner[t]
+            if instr:
+                if c == '\\': t += 1
+                elif c == '"': instr = False
+                t += 1; continue
+            if c == '"':
+                instr = True; t += 1; continue
+            if c == '(':
+                d, u = 0, t
+                while u < len(inner):
+                    if inner[u] == '(': d += 1
+                    elif inner[u] == ')':
+                        d -= 1
+                        if d == 0: break
+                    u += 1
+                ops.append(inner[t:u + 1]); t = u + 1; continue
+            t += 1
+        # PERM_IGNORE's argument is split on parentheses without regard to strings: keep it balanced
+        bare = re.sub(r'"(\\.|[^"\\])*"', '""', stmt)
+        if bare.count('(') != bare.count(')'):
+            sys.exit('tools/permute: unbalanced parentheses in an asm string: ' + stmt[:80])
+        pretend = ' '.join('(void)%s;' % o for o in ops)
+        out.append('PERM_IGNORE( %s )' % stmt)
+        if pretend:
+            out.append(' PERM_PRETEND( %s )' % pretend)
+        n += 1
+        i = stmt_end
+    return ''.join(out), n
+path = sys.argv[1]
+text, n = wrap(open(path).read())
+open(path, 'w').write(text)
+print(f'{n} asm statements wrapped in PERM_IGNORE', file=sys.stderr)
+PY
     cat > "$d/compile.sh" <<SH
 #!/bin/sh
 # Invoked by the permuter as: compile.sh input.c -o output.o (input is already preprocessed)
@@ -62,7 +139,24 @@ SH
     # The split still names some struct members as globals (AGENTS.md section 6, overlapping globals: the
     # asm says D_80133DE0 where C says D_80133DD8.unk_8). For scoring only, equate each D_ symbol that only
     # the target uses to the nearest D_ symbol at or below it that the C uses, so the relocations compare.
-    "$d/compile.sh" "$d/base.c" -o "$d/base.o"
+    "$d/compile.sh" "$d/base.plain.c" -o "$d/base.o"
+    if grep -q PERM_IGNORE "$d/base.c"; then
+        # The base as the permuter compiles it (PERM macros evaluated, parsed by pycparser, printed back) must
+        # give base.o's code.
+        PYTHONPATH=$P python3 - "$d/base.c" "$d/base.rt.c" <<'PY'
+import sys
+from src.perm.parse import perm_parse
+from src.perm.eval import perm_evaluate_one
+from src import ast_util
+text, _ = perm_evaluate_one(perm_parse(open(sys.argv[1]).read()))
+open(sys.argv[2], "w").write(ast_util.to_c(ast_util.parse_c(text)))
+PY
+        "$d/compile.sh" "$d/base.rt.c" -o "$d/base.rt.o"
+        dis() { mips-linux-gnu-objdump -dr -j .text "$1" | sed -n '/^ *[0-9a-f]*:/s/^ *[0-9a-f]*:\t//p'; }
+        [ "$(dis "$d/base.o" | md5sum)" = "$(dis "$d/base.rt.o" | md5sum)" ] ||
+            { echo "tools/permute: the PERM_IGNORE base compiles differently from the plain source" >&2; exit 1; }
+        echo "asm statements: unparsed (PERM_IGNORE); the base's round trip compiles identically"
+    fi
     mips-linux-gnu-nm "$d/base.o" | awk '{print $NF}' > "$d/base.syms"
     grep -o '\bD_[0-9A-F]\{8\}\b' "$asm" | sort -u | python3 -c '
 import sys

@@ -108,7 +108,52 @@ INCLUDE_ASM("asm/cdstg049/nonmatchings/B2F8", func_8015A824);
 
 INCLUDE_ASM("asm/cdstg049/nonmatchings/B2F8", func_8015AD2C);
 
-INCLUDE_ASM("asm/cdstg049/nonmatchings/B2F8", func_8015ADE8);
+/*
+================
+func_8015ADE8
+
+Update handler of func_8015AD2C's record: unless main's flags 0x40000000, adds the buffer's
+screen quad and its draw mode to ordering table 0 (entry 511): its corners' red and blue swing
+with the three colour phases, scaled by the record's fade-in unk_8 (up by 8 a frame to 0x400;
+cdstg084's func_80155900 without its colour offsets)
+================
+*/
+void func_8015ADE8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    POLY_G4     *poly;
+    u_long      *ot;
+    s32         x;
+    s32         y;
+    s32         fade;
+    s32         blue;
+    s32         red0;
+    s32         red1;
+
+    ot = arg->unk_0[0];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( D_8015F634->unk_10 & 0x40000000 ) {
+        return;
+    }
+    poly = &D_8015F3B0[buf];
+    fade = rec->unk_8;
+    blue = D_8015F634->rsin( fade ) * 100 / 4096 * D_8015F634->rsin( D_8015F12C ) / 4096;
+    red0 = D_8015F634->rsin( fade ) * 70 / 4096 * D_8015F634->rsin( D_8015F130 ) / 4096;
+    red1 = D_8015F634->rsin( fade ) * 45 / 4096 * D_8015F634->rsin( D_8015F134 ) / 4096;
+    setRGB0( poly, red0, 0, blue );
+    setRGB1( poly, red1, 0, blue );
+    setRGB2( poly, red1, 0, blue );
+    setRGB3( poly, red0, 0, blue );
+    setXY4( poly, x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
+    D_8015F12C = ( D_8015F12C + 16 ) & 0x7FF;
+    D_8015F130 = ( D_8015F130 + 24 ) & 0x7FF;
+    D_8015F134 = ( D_8015F134 + 24 ) & 0x7FF;
+    addPrim( &ot[511], poly );
+    addPrim( &ot[511], &D_8015F398[buf] );
+    if ( rec->unk_8 != 0x400 ) {
+        rec->unk_8 += 8;
+    }
+}
 
 INCLUDE_ASM("asm/cdstg049/nonmatchings/B2F8", func_8015B10C);
 

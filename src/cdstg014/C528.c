@@ -169,9 +169,71 @@ void func_8015B804( unk800D2D38_t *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdstg014/nonmatchings/C528", func_8015B86C);
+/*
+================
+func_8015B86C
 
-INCLUDE_ASM("asm/cdstg014/nonmatchings/C528", func_8015B920);
+Init handler: takes the first free record for handler n, at brightness 0x200 (unk_14) with
+unk_18 cleared and no animation, and starts main's colour fade from dark (32, 32, 128)
+================
+*/
+void func_8015B86C( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    rec = D_8015BDA8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_14 = 0x200;
+            rec->unk_18 = 0;
+            D_8015F634->unk_34->unk_0 = 1;
+            D_8015F634->unk_34->unk_2 = 0x7FFF;
+            D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = 32;
+            D_8015F634->unk_34->unk_A = D_8015F634->unk_34->unk_C = 32;
+            D_8015F634->unk_34->unk_E = D_8015F634->unk_34->unk_10 = 128;
+            rec->unk_0 = NULL;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_8015B920
+
+Update handler of func_8015B86C's record: unless main's flags 0xE0000004, the brightness unk_14
+goes up by 3 a frame, and the first two components of main's colour fade follow it (/ 16); at
+0x600 main's flags word unk_60 is set to 0x01060008 once (unk_18). At 0x800 the record ends and
+the fade stops at grey 128. Layer record 0 gets flags 0x3
+================
+*/
+void func_8015B920( unk800D2D38_t *rec )
+{
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    if ( rec->unk_14 >= 0x800 ) {
+        rec->unk_4 = 0;
+        D_8015F634->unk_34->unk_0 = 0;
+        D_8015F634->unk_34->unk_2 = 0;
+        D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = 128;
+        D_8015F634->unk_34->unk_A = D_8015F634->unk_34->unk_C = 128;
+        D_8015F634->unk_34->unk_E = D_8015F634->unk_34->unk_10 = 128;
+        D_8015F634->unk_1C[0]->unk_0 |= 3;
+        return;
+    }
+    rec->unk_14 += 3;
+    if ( rec->unk_14 >= 0x600 && rec->unk_18 == 0 ) {
+        rec->unk_18 = 1;
+        D_8015F634->unk_60 = 0x01060008;
+    }
+    D_8015F634->unk_34->unk_2 = 0x7FFF;
+    D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = D_8015F634->unk_34->unk_A =
+        D_8015F634->unk_34->unk_C = rec->unk_14 / 16;
+    D_8015F634->unk_1C[0]->unk_0 |= 3;
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_8015BD5C[3] = {

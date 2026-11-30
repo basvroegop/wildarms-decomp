@@ -9,7 +9,7 @@ s32  func_80159800( s32 kind );
 void func_8015985C( void );
 void func_80159914( void );
 void func_80159AD8( s32 n );
-void func_80159B94( unk800D2D38_t *rec, char **argv, u32 arg );
+void func_80159B94( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
 void func_80159AC0( void );
 void func_801599CC( void );
 void func_80159A48( void );

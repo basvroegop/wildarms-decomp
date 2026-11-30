@@ -15,9 +15,77 @@ s32 func_801566AC( void )
     return D_8015F634->unk_18->unk_410->unk_E0;
 }
 
-INCLUDE_ASM("asm/cdstg055/nonmatchings/76AC", func_801566D4);
+/*
+================
+func_801566D4
 
-INCLUDE_ASM("asm/cdstg055/nonmatchings/76AC", func_80156750);
+Init handler: unless a record already runs handler 1, takes the first free record for handler
+n, with unk_14 cleared and no animation
+================
+*/
+void func_801566D4( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    rec = D_80156BA0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 1 ) {
+            return;
+        }
+    }
+    rec = D_80156BA0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_14 = 0;
+            rec->unk_0 = NULL;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_80156750
+
+Update handler: random flashes. Without one (unk_14 0), one chance in 256 a frame starts one:
+main's flags word unk_60 to 0x01040000, a length unk_18 of 0..127 and the count unk_16 from 0.
+Once the count is past the length + 128, or main's flags 0xE0000004 are set, or the record is
+turned off (negative id: freed), a running flash ends with unk_60 0x01060000
+================
+*/
+void func_80156750( unk800D2D38_t *rec )
+{
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        if ( rec->unk_14 != 0 ) {
+            D_8015F634->unk_60 = 0x01060000;
+            rec->unk_14 = 0;
+        }
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        if ( rec->unk_14 != 0 ) {
+            D_8015F634->unk_60 = 0x01060000;
+            rec->unk_14 = 0;
+        }
+        return;
+    }
+    if ( rec->unk_14 != 0 ) {
+        if ( ++rec->unk_16 > rec->unk_18 + 128 ) {
+            D_8015F634->unk_60 = 0x01060000;
+            rec->unk_14 = 0;
+        }
+        return;
+    }
+    if ( ( D_8015F634->rand() & 0xFF ) == 0 ) {
+        D_8015F634->unk_60 = 0x01040000;
+        rec->unk_14 = 1;
+        rec->unk_16 = 0;
+        rec->unk_18 = D_8015F634->rand() & 0x7F;
+    }
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_80156B68[1] = {

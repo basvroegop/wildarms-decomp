@@ -3,6 +3,8 @@
 
 #include "common.h"
 #include <abs.h>
+#include <inline_c.h>
+#include <gtemac.h>
 #include "cdstg005/DFF4.h"
 
 INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015CFF4);
@@ -352,13 +354,189 @@ INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015EBB8);
 
 INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015EEC0);
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015F294);
+/*
+================
+func_8015F294
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015F35C);
+Gives quad i a random step: 1..3 in x and y, none in z
+================
+*/
+void func_8015F294( s32 i )
+{
+    D_80160FC8[i].vx = D_8015F634->rand() % 3 + 1;
+    D_80160FC8[i].vy = D_8015F634->rand() % 3 + 1;
+    D_80160FC8[i].vz = 0;
+}
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015F44C);
+/*
+================
+func_8015F35C
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015F6AC);
+Starts quad i again: at a random point of the screen (x -160..159, y -120..119), 512 deep, with
+a new step (func_8015F294)
+================
+*/
+void func_8015F35C( s32 i )
+{
+    D_80160D78[i].vx = D_8015F634->rand() % 320 - 160;
+    D_80160D78[i].vy = D_8015F634->rand() % 240 - 120;
+    D_80160D78[i].vz = 512;
+    func_8015F294( i );
+}
+
+/*
+================
+func_8015F44C
+
+Init handler: unless a record already runs handler 9, takes the first free record for handler
+n, clears the three turns and sets up the 32 quads: started by func_8015F35C, at scale 1,
+unturned, each with a random colour of D_801600F0 and a semi-transparent quad per buffer, and
+both buffers' draw mode
+================
+*/
+void func_8015F44C( s32 n )
+{
+    unk800D2D38_t   *rec;
+    POLY_F4         *poly;
+    s32             i;
+    s32             buf;
+    s32             k;
+    s32             c;
+
+    rec = D_801601F8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 9 ) {
+            return;
+        }
+    }
+    rec = D_801601F8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            D_801610C8.vx = D_801610C8.vy = D_801610C8.vz = 0;
+            D_80160C70.vx = D_80160C70.vy = D_80160C70.vz = 0;
+            D_80160FA0.vx = D_80160FA0.vy = D_80160FA0.vz = 0;
+            // RULE-EXCEPTION: R31, setPolyF4 and setSemiTrans( poly, 1 ) store the length alone
+            // (sb) and the code twice; retail writes the whole tag word, length 5 and no link,
+            // and code 0x2A once
+            for ( k = 0; k < 32; k++ ) {
+                c = D_8015F634->rand() % 7;
+                for ( buf = 0; buf < 2; buf++ ) {
+                    func_8015F35C( k );
+                    D_80160C78[k].vx = 0x1000;
+                    D_80160C78[k].vy = 0x1000;
+                    D_80160C78[k].vz = 0x1000;
+                    D_80160E98[k].vx = D_80160E98[k].vy = D_80160E98[k].vz = 0;
+                    poly = &D_80161118[buf][k];
+                    poly->tag = 5 << 24;
+                    setcode( poly, 0x2A );
+                    setRGB0( poly, D_801600F0[c].r, D_801600F0[c].g, D_801600F0[c].b );
+                    setStgDrawMode( &D_80161100[buf], 0, 1, getTPage( 0, 1, 0, 0 ) );
+                }
+            }
+            return;
+        }
+    }
+}
+
+/*
+================
+func_8015F6AC
+
+Update handler: the 32 quads. Each one is placed in the view: its point turned by D_801610C8,
+then the turn D_80160C70, its own turn D_80160E98 and scale D_80160C78 about it (as cdstg098's
+func_801588EC); its quad goes into entry 1 of the fourth ordering table. Unless main's flag
+0x4, it moves by its step against the player's, its turn moves on by a random 0..56 about x
+and y, and past x +-176 or y +-136 it comes in again from the other side with a new step. The
+draw mode goes in last
+================
+*/
+void func_8015F6AC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long  *ot;
+    POLY_F4 *poly;
+    s32     dx;
+    s32     dz;
+    s32     i;
+
+    ot = &arg->unk_0[3][1];
+    dx = D_8015F634->unk_18->unk_410->unk_4;
+    dz = D_8015F634->unk_18->unk_410->unk_8;
+    D_8015F634->RotMatrix( &D_801610C8, &D_801610E0 );
+    for ( i = 0; i < 32; i++ ) {
+        gte_SetRotMatrix( &D_801610E0 );
+        gte_SetTransMatrix( &D_801610E0 );
+        gte_ApplyRotMatrix( &D_80160D78[i], &D_801610D0 );
+        D_8015F634->TransMatrix( &D_80160E78, &D_801610D0 );
+        D_8015F634->RotMatrix( &D_80160C70, &D_80160E78 );
+        gte_ldclmv( &D_80160E78 );
+        gte_rtir();
+        gte_stclmv( &D_80160E78 );
+        gte_ldclmv( (char *)&D_80160E78 + 2 );
+        gte_rtir();
+        gte_stclmv( (char *)&D_80160E78 + 2 );
+        gte_ldclmv( (char *)&D_80160E78 + 4 );
+        gte_rtir();
+        gte_stclmv( (char *)&D_80160E78 + 4 );
+        // BUG: ScaleMatrix and TransMatrix take a VECTOR (longs); the scale and D_80160FA0 are
+        // SVECTORs
+        D_8015F634->ScaleMatrix( &D_80160E78, &D_80160C78[i] );
+        D_8015F634->RotMatrix( &D_80160E98[i], &D_80160FA8 );
+        D_8015F634->TransMatrix( &D_80160FA8, &D_80160FA0 );
+        gte_SetRotMatrix( &D_80160FA8 );
+        gte_SetTransMatrix( &D_80160FA8 );
+        gte_ldclmv( &D_80160E78 );
+        gte_rtir();
+        gte_stclmv( &D_80160E78 );
+        gte_ldclmv( (char *)&D_80160E78 + 2 );
+        gte_rtir();
+        gte_stclmv( (char *)&D_80160E78 + 2 );
+        gte_ldclmv( (char *)&D_80160E78 + 4 );
+        gte_rtir();
+        gte_stclmv( (char *)&D_80160E78 + 4 );
+        gte_SetRotMatrix( &D_80160E78 );
+        gte_SetTransMatrix( &D_80160E78 );
+        poly = &D_80161118[buf][i];
+        gte_ldv0( &D_8016010C[0] );
+        gte_rtps();
+        gte_stsxy( &poly->x0 );
+        gte_ldv0( &D_8016010C[1] );
+        gte_rtps();
+        gte_stsxy( &poly->x1 );
+        gte_ldv0( &D_8016010C[2] );
+        gte_rtps();
+        gte_stsxy( &poly->x2 );
+        gte_ldv0( &D_8016010C[3] );
+        gte_rtps();
+        gte_stsxy( &poly->x3 );
+        addPrim( ot, poly );
+        if ( D_8015F634->unk_10 & 0x4 ) {
+            continue;
+        }
+        D_80160D78[i].vx += D_80160FC8[i].vx - dx;
+        D_80160D78[i].vy += D_80160FC8[i].vy - dz;
+        D_80160E98[i].vx += D_8015F634->rand() % 8 * 8;
+        D_80160E98[i].vy += D_8015F634->rand() % 8 * 8;
+        if ( D_80160D78[i].vx > 176 ) {
+            D_80160D78[i].vx = -176;
+            func_8015F294( i );
+        }
+        if ( D_80160D78[i].vx < -176 ) {
+            D_80160D78[i].vx = 176;
+            func_8015F294( i );
+        }
+        if ( D_80160D78[i].vy > 136 ) {
+            D_80160D78[i].vy = -136;
+            func_8015F294( i );
+        }
+        if ( D_80160D78[i].vy < -136 ) {
+            D_80160D78[i].vy = 136;
+            func_8015F294( i );
+        }
+    }
+    addPrim( ot, &D_80161100[buf] );
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_8016012C[9] = {

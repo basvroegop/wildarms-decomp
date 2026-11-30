@@ -10,14 +10,18 @@ void func_8015C73C( s32 n );
 void func_8015CA58( unk800D2D38_t *rec );
 void func_8015CD24( s32 n );
 void func_8015CECC( unk800D2D38_t *rec );
-void func_8015D000( s32 n );     // also an update handler (handler table)
+void func_8015D000( unk800D2D38_t *rec );
 void func_8015D0E8( s32 n );
 void func_8015D290( unk800D2D38_t *rec );
 void func_8015D49C( unk800D2D38_t *rec );
 void func_8015C62C( void );
+void func_8015C988( unk800D2D38_t *src, s16 rise );
 int  main( int argc, char **argv );
 
 // this unit's .data
 extern unkStageHandler_t    D_8015D8BC[6];  // the handler table main dispatches through
+
+// this unit's .data (still asm)
+extern unk800D2D38_t        D_8015D920[32]; // the records main runs the program for
 
 #endif /* CDSTG019_D62C_H */

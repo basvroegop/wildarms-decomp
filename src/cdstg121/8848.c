@@ -5,9 +5,75 @@
 #include <abs.h>
 #include "cdstg121/8848.h"
 
-INCLUDE_ASM("asm/cdstg121/nonmatchings/8848", func_80157848);
+/*
+================
+func_80157848
 
-INCLUDE_ASM("asm/cdstg121/nonmatchings/8848", func_801578F8);
+Init handler: takes the first eight free records for handler n, each with its own angle (0x200
+apart, in unk_10), radii unk_1A and unk_1C of 0, and its own animation record (resource 400,
+entry 20)
+================
+*/
+void func_80157848( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             count;
+    s32             i;
+
+    rec = D_80157E18;
+    count = 0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( count >= 8 ) {
+            break;
+        }
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_1A = 0;
+            rec->unk_1C = 0;
+            rec->unk_10 = count << 9;
+            rec->unk_0 = &D_80158218[i];
+            rec->unk_0->unk_16 = 0x1000;
+            rec->unk_0->unk_1D = 3;
+            rec->unk_0->unk_10 = 400;
+            rec->unk_0->unk_14 = 20;
+            rec->unk_0->unk_2A = 0;
+            count++;
+        }
+    }
+}
+
+/*
+================
+func_801578F8
+
+Update handler: unless main's flags 0xE0000004, the record's animation circles the point of
+script variables 0 and 1, at radii unk_1A (x) and unk_1C (y), its angle unk_10 going on by 0x40
+a frame. The radii grow by 2 a frame; once the record's id is negative they shrink by 2, and at
+0 the record ends and sets script variable 2 to 1
+================
+*/
+void func_801578F8( unk800D2D38_t *rec )
+{
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    rec->unk_0->unk_26 =
+        D_8015F634->unk_44->unk_0[0].n + D_8015F634->rcos( rec->unk_10 ) * rec->unk_1A / 4096;
+    rec->unk_0->unk_28 =
+        D_8015F634->unk_44->unk_0[1].n + D_8015F634->rsin( rec->unk_10 ) * rec->unk_1C / 4096;
+    rec->unk_10 += 0x40;
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_1A -= 2;
+        rec->unk_1C -= 2;
+        if ( rec->unk_1A == 0 ) {
+            rec->unk_4 = 0;
+            D_8015F634->unk_44->unk_0[2].n = 1;
+        }
+    } else {
+        rec->unk_1A += 2;
+        rec->unk_1C += 2;
+    }
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_80157DDC[1] = {

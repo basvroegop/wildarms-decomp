@@ -5,7 +5,52 @@
 #include <abs.h>
 #include "cdstg079/5CC4.h"
 
-INCLUDE_ASM("asm/cdstg079/nonmatchings/5CC4", func_80154CC4);
+/*
+================
+func_80154CC4
+
+Init handler: unless a record already runs handler 1, takes the first free record for handler
+n, without an animation, with its scroll unk_8, unk_C cleared and unk_16 at 0x300, and sets up
+both buffers' sprite (322 x 242, semi-transparent mode 2, unshaded) and its draw mode (as
+cdstg017's func_8015BB3C)
+================
+*/
+void func_80154CC4( s32 n )
+{
+    unk800D2D38_t   *rec;
+    SPRT            *sprt;
+    s32             i;
+    s32             buf;
+
+    rec = D_80155888;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 1 ) {
+            return;
+        }
+    }
+    rec = D_80155888;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_8 = 0;
+            rec->unk_C = 0;
+            rec->unk_16 = 0x300;
+            // RULE-EXCEPTION: R31, setSprt, setSemiTrans and setShadeTex store the length alone
+            // (sb) and the code more than once; retail writes the whole tag word, length 4 and
+            // no link, then code 0x67
+            for ( buf = 0; buf < 2; buf++ ) {
+                sprt = &D_801562A8[buf];
+                sprt->tag = 4 << 24;
+                setcode( sprt, 0x67 );
+                sprt->clut = getClut( 0, 484 );
+                setWH( sprt, 322, 242 );
+                setStgDrawMode( &D_80156290[buf], 0, 1, getTPage( 0, 2, 576, 0 ) );
+            }
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg079/nonmatchings/5CC4", func_80154DB8);
 
@@ -104,7 +149,48 @@ void func_8015533C( s32 id )
     }
 }
 
-INCLUDE_ASM("asm/cdstg079/nonmatchings/5CC4", func_80155388);
+/*
+================
+func_80155388
+
+Update handler: random flashes (cdstg055's func_80156750 with other flag words). Without one
+(unk_14 0), one chance in 256 a frame starts one: main's flags word unk_60 to 0x01040004, a
+length unk_18 of 0..127 and the count unk_16 from 0.
+Once the count is past the length + 128, or main's flags 0xE0000004 are set, or the record is
+turned off (negative id: freed), a running flash ends with unk_60 0x01060004
+================
+*/
+void func_80155388( unk800D2D38_t *rec )
+{
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        if ( rec->unk_14 != 0 ) {
+            D_8015F634->unk_60 = 0x01060004;
+            rec->unk_14 = 0;
+        }
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        if ( rec->unk_14 != 0 ) {
+            D_8015F634->unk_60 = 0x01060004;
+            rec->unk_14 = 0;
+        }
+        return;
+    }
+    if ( rec->unk_14 != 0 ) {
+        if ( ++rec->unk_16 > rec->unk_18 + 128 ) {
+            D_8015F634->unk_60 = 0x01060004;
+            rec->unk_14 = 0;
+        }
+        return;
+    }
+    if ( ( D_8015F634->rand() & 0xFF ) == 0 ) {
+        D_8015F634->unk_60 = 0x01040004;
+        rec->unk_14 = 1;
+        rec->unk_16 = 0;
+        rec->unk_18 = D_8015F634->rand() & 0x7F;
+    }
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_8015583C[3] = {

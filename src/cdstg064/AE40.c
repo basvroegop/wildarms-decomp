@@ -5,6 +5,70 @@
 #include <abs.h>
 #include "cdstg064/AE40.h"
 
+// the map data (main reads it through the descriptor at its start); the literals of the C
+// functions follow it in .rodata
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F040);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F088);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F08C);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F0A0);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F0A4);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F314);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F318);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F31C);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F3C0);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F3C4);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F500);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F504);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014FC0C);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014FC10);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014FCD8);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801527B8);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801527BC);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801527C0);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801527C4);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_80152820);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_80152824);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_80152884);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_80152894);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801528B0);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801528CC);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801528DC);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801528EC);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801529D8);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801529DC);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801529F4);
+
+INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801529F8);
+
 /*
 ================
 func_80159E40
@@ -23,7 +87,64 @@ void func_80159E40( void )
     }
 }
 
-INCLUDE_ASM("asm/cdstg064/nonmatchings/AE40", func_80159EB8);
+/*
+================
+func_80159EB8
+
+Init handler: unless a record already runs handler 1, takes the first free record for handler
+n (unk_C 0x200, unk_8 and unk_10 cleared, unk_1A 2), and sets up both buffers' 20 sprites (32 x
+160, each with the texture area and window of its kind, by column % 10: D_8015ADA0), their draw
+mode, and a texture window of the whole page after them
+================
+*/
+void func_80159EB8( s32 n )
+{
+    RECT            tw[7] = { { 0, 0, 256, 32 }, { 0, 0, 256, 32 }, { 0, 32, 256, 32 },
+                              { 0, 32, 256, 32 }, { 0, 0, 256, 32 }, { 0, 0, 256, 32 },
+                              { 0, 0, 256, 256 } };
+    unk800D2D38_t   *rec;
+    SPRT            *sprt;
+    s32             i;
+    s32             buf;
+    s32             j;
+    s32             kind;
+
+    rec = D_8015B038;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 1 ) {
+            return;
+        }
+    }
+    rec = D_8015B038;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_C = 0x200;
+            rec->unk_8 = 0;
+            rec->unk_10 = 0;
+            rec->unk_1A = 2;
+            // RULE-EXCEPTION: R31, setSprt and setSemiTrans( sprt, 1 ) store the length alone
+            // (sb) and the code twice; retail writes the whole tag word, length 4 and no link,
+            // and code 0x65 once
+            for ( buf = 0; buf < 2; buf++ ) {
+                for ( j = 0; j < 20; j++ ) {
+                    sprt = &D_8015BA58[buf][j];
+                    sprt->tag = 4 << 24;
+                    setcode( sprt, 0x65 );
+                    sprt->clut = getClut( 0, 486 );
+                    kind = D_8015ADA0[j % 10];
+                    setUV0( sprt, D_8015ADB4[kind].x, D_8015ADB4[kind].y );
+                    setWH( sprt, 32, 160 );
+                    setStgTexWindow( &D_8015BD78[buf][j], &tw[kind] );
+                }
+                setStgDrawMode( &D_8015BA40[buf], 0, 1, getTPage( 1, 1, 704, 0 ) );
+                setStgTexWindow( &D_8015BF60[buf], &tw[6] );
+            }
+            return;
+        }
+    }
+}
 
 /*
 ================
@@ -46,7 +167,80 @@ void func_8015A214( void )
     }
 }
 
-INCLUDE_ASM("asm/cdstg064/nonmatchings/AE40", func_8015A25C);
+/*
+================
+func_8015A25C
+
+Update handler of func_80159EB8's record: unless main's flags 0x60000000, adds to ordering
+table 0 (entry 511) the buffer's page window, then the 20 sprites with their texture windows
+(two rows of ten, 32 apart, the rows 160 apart from unk_C / 16 - 32 up, moved with the screen
+offset and the view's shake), and the draw mode. unk_C scrolls by the speed unk_8 (down while
+the id is 1, else up) and wraps in 0..0x200. With unk_1A 1 the speed goes up by one every 4
+frames to 32, then unk_1A goes to 0 with unk_10 -300; with unk_1A 0, once unk_10 is past 0, it
+goes down by one every 8 frames
+================
+*/
+void func_8015A25C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long      *ot;
+    SPRT        *sprt;
+    s32         x;
+    s32         y;
+    s32         shakex;
+    s32         shakey;
+    s32         top;
+    s32         j;
+
+    ot = &arg->unk_0[0][511];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( D_8015F634->unk_10 & 0x60000000 ) {
+        return;
+    }
+    shakex = D_8015F634->unk_5C->unk_18[D_8015F634->unk_5C->unk_1C.half.unk_0];
+    shakey = D_8015F634->unk_5C->unk_18[D_8015F634->unk_5C->unk_20.half.unk_0];
+    top = rec->unk_C / 16;
+    addPrim( ot, &D_8015BF60[buf] );
+    for ( j = 0; j < 20; j++ ) {
+        sprt = &D_8015BA58[buf][j];
+        setXY0( sprt, j % 10 * 32 + x + shakex, top + ( j / 10 * 160 - 32 ) + y + shakey );
+        addPrim( ot, sprt );
+        addPrim( ot, &D_8015BD78[buf][j] );
+    }
+    addPrim( ot, &D_8015BA40[buf] );
+    if ( rec->unk_4 == 1 ) {
+        rec->unk_C -= rec->unk_8;
+        if ( rec->unk_C / 16 <= 0 ) {
+            rec->unk_C += 0x200;
+        }
+    } else {
+        rec->unk_C += rec->unk_8;
+        if ( rec->unk_C / 16 >= 32 ) {
+            rec->unk_C -= 0x200;
+        }
+    }
+    if ( rec->unk_1A == 0 ) {
+        if ( rec->unk_8 == 0 ) {
+            return;
+        }
+        if ( ++rec->unk_10 < 0 ) {
+            return;
+        }
+        if ( rec->unk_10 & 7 ) {
+            return;
+        }
+        rec->unk_8--;
+    } else if ( rec->unk_1A == 1 ) {
+        if ( rec->unk_8 != 32 ) {
+            if ( ( ++rec->unk_10 & 3 ) == 0 ) {
+                rec->unk_8++;
+            }
+        } else {
+            rec->unk_1A = 0;
+            rec->unk_10 = -300;
+        }
+    }
+}
 
 /*
 ================
@@ -265,67 +459,3 @@ int main( int argc, char **argv )
         }
     }
 }
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F040);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F088);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F08C);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F0A0);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F0A4);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F314);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F318);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F31C);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F3C0);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F3C4);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F500);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014F504);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014FC0C);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014FC10);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_8014FCD8);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801527B8);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801527BC);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801527C0);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801527C4);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_80152820);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_80152824);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_80152884);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_80152894);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801528B0);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801528CC);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801528DC);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801528EC);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801529D8);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801529DC);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801529F4);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801529F8);
-
-INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_80159E08);

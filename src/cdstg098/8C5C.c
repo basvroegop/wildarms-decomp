@@ -271,7 +271,37 @@ void func_80158244( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     D_8015A204 = ( D_8015A204 + 32 ) & 0xFFF;
 }
 
-INCLUDE_ASM("asm/cdstg098/nonmatchings/8C5C", func_80158398);
+/*
+================
+func_80158398
+
+Init handler: takes the first free record for handler n, at brightness 128 (unk_14) going down
+(unk_16 -1, unk_18 1) without an animation, and starts main's colour fade: the first component
+to 240 for handler 4, else 160, the other two to grey 128
+================
+*/
+void func_80158398( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    rec = D_801597F0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_14 = 128;
+            rec->unk_16 = -1;
+            rec->unk_18 = 1;
+            D_8015F634->unk_34->unk_0 = 1;
+            D_8015F634->unk_34->unk_2 = 0x7FFF;
+            D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = n == 4 ? 240 : 160;
+            D_8015F634->unk_34->unk_A = D_8015F634->unk_34->unk_C = 128;
+            D_8015F634->unk_34->unk_E = D_8015F634->unk_34->unk_10 = 128;
+            rec->unk_0 = NULL;
+            return;
+        }
+    }
+}
 
 /*
 ================
@@ -507,9 +537,6 @@ void func_80158F0C( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg098/nonmatchings/8C5C", func_80158FC8);
-
-#ifdef NON_MATCHING
 /*
 ================
 func_80158FC8
@@ -518,9 +545,6 @@ Update handler: unless main's flag 0x40000000 is set (a record turned off is fre
 screen quad, additive, into entry 1 of the third ordering table: its corners mix three colour
 waves (amplitudes 100, 70 and 45, phases D_8015A1F4, D_8015A1F8, D_8015A1FC), all faded in by
 the sine of the record's unk_8, which grows by 8 a frame up to 0x400
-
-Parked: x, y and buf get s6, s7, s5 where retail has s5, s6, s7, and retail computes the draw
-mode's address before the quad's colours (permuter: no honest state)
 ================
 */
 void func_80158FC8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
@@ -554,16 +578,15 @@ void func_80158FC8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     setRGB2( poly, a, c, 0 );
     setRGB3( poly, a, b, c );
     setXY4( poly, x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
-    addPrim( &ot[1], poly );
-    addPrim( &ot[1], &D_80159700[buf] );
     D_8015A1F4 = ( D_8015A1F4 + 16 ) & 0x7FF;
     D_8015A1F8 = ( D_8015A1F8 + 24 ) & 0x7FF;
     D_8015A1FC = ( D_8015A1FC + 24 ) & 0x7FF;
+    addPrim( &ot[1], poly );
+    addPrim( &ot[1], &D_80159700[buf] );
     if ( rec->unk_8 != 0x400 ) {
         rec->unk_8 += 8;
     }
 }
-#endif
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_80159678[6] = {

@@ -5,13 +5,207 @@
 #include <abs.h>
 #include "cdstg020/D04C.h"
 
-INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", func_8015C04C);
+/*
+================
+func_8015C04C
+
+Init handler: unless a record already runs handler 1, takes the first 15 free records for
+handler n, one per place of D_8015CEC4 (its index in unk_10, x and y in 16ths in unk_8 and unk_C,
+its kind in unk_1A), and sets up both buffers' sprite for each: a semi-transparent POLY_FT4 with
+the texture area of its kind
+================
+*/
+void func_8015C04C( s32 n )
+{
+    unk800D2D38_t   *rec;
+    POLY_FT4        *poly;
+    s32             i;
+    s32             count;
+    s32             kind;
+    s32             buf;
+
+    rec = D_8015D850;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 1 ) {
+            return;
+        }
+    }
+    rec = D_8015D850;
+    count = 0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( count >= 15 ) {
+            break;
+        }
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_10 = count;
+            rec->unk_8 = D_8015CEC4[count].unk_0 << 4;
+            rec->unk_C = D_8015CEC4[count].unk_2 << 4;
+            kind = D_8015CEC4[count].unk_4;
+            rec->unk_1A = kind;
+            // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
+            // whole tag word, length 9 and no link, then code 0x2D
+            for ( buf = 0; buf < 2; buf++ ) {
+                poly = &D_8015D388[buf][count];
+                poly->tag = 9 << 24;
+                setcode( poly, 0x2D );
+                poly->tpage = getTPage( 0, 1, 896, 0 );
+                poly->clut = getClut( 0, 489 );
+                setUV4( poly,
+                        D_8015CEAC[kind].x, D_8015CEAC[kind].y,
+                        D_8015CEAC[kind].x + D_8015CEAC[kind].w, D_8015CEAC[kind].y,
+                        D_8015CEAC[kind].x, D_8015CEAC[kind].y + D_8015CEAC[kind].h,
+                        D_8015CEAC[kind].x + D_8015CEAC[kind].w,
+                        D_8015CEAC[kind].y + D_8015CEAC[kind].h );
+            }
+            count++;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", func_8015C240);
 
-INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", func_8015C4D8);
+#ifdef NON_MATCHING
+/*
+================
+func_8015C240
 
-INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", func_8015C580);
+Update handler of func_8015C04C's records: the record's sprite, at its place in 16ths less the
+view's origin and (128, 64), into entry 511 of the first ordering table; unless main's flags
+0x404, the place then moves against the player's step (times 16, plus 4) and wraps around at
+0x1C00 by 0x1400. A record with a negative id ends
+
+Parked: 37 of 166 words differ, register and schedule only: retail computes x - 128 and y - 64
+just before their first stores and loads kind right after unk_8 (permuter, decl and temps
+families: no honest state; its best states add an empty if or a branch with two equal arms). The
+interface pointer is one local (retail keeps it in t2 through the stores), and dx / dy keep the
+step's + 4 together (a - (b * 16 + 4) folds otherwise).
+================
+*/
+void func_8015C240( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long      *ot;
+    POLY_FT4    *poly;
+    s32         x;
+    s32         y;
+    s32         kind;
+    s32         dx;
+    s32         dy;
+    s32         sx;
+    s32         sy;
+    unk80011420_t *ifc;
+
+    ifc = D_8015F634;
+    ot = &arg->unk_0[0][511];
+    sx = ifc->unk_3C->unk_8;
+    sy = ifc->unk_3C->unk_A;
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    x = sx - 128;
+    poly = &D_8015D388[buf][rec->unk_10];
+    kind = rec->unk_1A;
+    y = sy - 64;
+    setXY4( poly,
+            rec->unk_8 / 16 + x, rec->unk_C / 16 + y,
+            rec->unk_8 / 16 + x + D_8015CEAC[kind].w, rec->unk_C / 16 + y,
+            rec->unk_8 / 16 + x, rec->unk_C / 16 + y + D_8015CEAC[kind].h,
+            rec->unk_8 / 16 + x + D_8015CEAC[kind].w, rec->unk_C / 16 + y + D_8015CEAC[kind].h );
+    addPrim( ot, poly );
+    if ( ifc->unk_10 & 0x404 ) {
+        return;
+    }
+    dx = ifc->unk_18->unk_410->unk_4 * 16 + 4;
+    rec->unk_8 -= dx;
+    dy = ifc->unk_18->unk_410->unk_8 * 16 + 4;
+    rec->unk_C -= dy;
+    if ( rec->unk_8 > 0x1C00 ) {
+        rec->unk_8 -= 0x1C00;
+    }
+    if ( rec->unk_8 < 0 ) {
+        rec->unk_8 += 0x1C00;
+    }
+    if ( rec->unk_C > 0x1400 ) {
+        rec->unk_C -= 0x1400;
+    }
+    if ( rec->unk_C < 0 ) {
+        rec->unk_C += 0x1400;
+    }
+}
+#endif
+
+/*
+================
+func_8015C4D8
+
+Init handler: takes the first free record for handler n, with unk_0, unk_14 and unk_10 cleared,
+and sets up both buffers' semi-transparent quad and its draw mode (as cdstg027's func_8015F3C4)
+================
+*/
+void func_8015C4D8( s32 n )
+{
+    unk800D2D38_t *rec;
+    POLY_G4 *poly;
+    s32 i;
+    s32 buf;
+
+    rec = D_8015D850;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_14 = 0;
+            rec->unk_10 = 0;
+            // RULE-EXCEPTION: R31, setPolyG4 and setSemiTrans( poly, 1 ) store the length alone
+            // (sb) and the code twice; retail writes the whole tag word, length 8 and no link,
+            // and code 0x3A once
+            for ( buf = 0; buf < 2; buf++ ) {
+                poly = &D_8015E258[buf];
+                poly->tag = 8 << 24;
+                setcode( poly, 0x3A );
+                setStgDrawMode( &D_8015D838[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
+            }
+            return;
+        }
+    }
+}
+
+/*
+================
+func_8015C580
+
+Update handler: draws func_8015C4D8's quad over the whole screen, the top corners at grey
+unk_14 / 16 and the bottom ones black, into entry 1 of the fourth ordering table; for 64 frames
+unk_14 goes up by 22 a frame (cdstg002's func_8015DBB8 with another table)
+================
+*/
+void func_8015C580( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long  *ot;
+    POLY_G4 *poly;
+    s32     x;
+    s32     y;
+    s32     c;
+
+    poly = &D_8015E258[buf];
+    ot = &arg->unk_0[3][1];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    c = rec->unk_14 / 16;
+    setRGB0( poly, c, c, c );
+    setRGB1( poly, c, c, c );
+    setRGB2( poly, 0, 0, 0 );
+    setRGB3( poly, 0, 0, 0 );
+    setXY4( poly, x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
+    addPrim( ot, poly );
+    addPrim( ot, &D_8015D838[buf] );
+    if ( rec->unk_10 < 64 ) {
+        rec->unk_10++;
+        rec->unk_14 += 22;
+    }
+}
 
 /*
 ================
@@ -190,7 +384,40 @@ void func_8015CA98( void )
     D_8015F634->unk_60 = 0x04000400;
 }
 
-INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", func_8015CAB0);
+/*
+================
+func_8015CAB0
+
+Loads the map's CLUTs unchanged: for each of the 18 rects of D_8012D108's unk_38 in use (x not
+negative), the next 256-entry CLUT of the map data is copied to D_8015D188 and loaded into it
+(func_8015C710 loads them faded to grey)
+================
+*/
+void func_8015CAB0( void )
+{
+    s32 i;
+    s32 n;
+    s32 k;
+    s32 loaded;
+    u16 *dst;
+    u16 *src;
+
+    loaded = 0;
+    for ( i = 0; i < 18; i++ ) {
+        if ( D_8015F634->unk_48->unk_38->unk_4[i].unk_0.x < 0 ) {
+            continue;
+        }
+        n = D_8015F634->unk_48->unk_38->unk_4[i].unk_0.w * D_8015F634->unk_48->unk_38->unk_4[i].unk_0.h;
+        src = &CDSTG_MAP_CLUTS[loaded * 256];
+        dst = D_8015D188;
+        for ( k = 0; k < n; k++ ) {
+            *dst++ = *src++;
+        }
+        D_8015F634->LoadImage( &D_8015F634->unk_48->unk_38->unk_4[i].unk_0, (u_long *)D_8015D188 );
+        D_8015F634->DrawSync( 0 );
+        loaded++;
+    }
+}
 
 /*
 ================

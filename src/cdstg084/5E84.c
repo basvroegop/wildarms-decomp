@@ -46,9 +46,6 @@ void func_80155844( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg084/nonmatchings/5E84", func_80155900);
-
-#ifdef NON_MATCHING
 /*
 ================
 func_80155900
@@ -56,10 +53,6 @@ func_80155900
 Update handler of func_80155844's record: unless main's flags 0x40000000, adds the buffer's
 screen quad and its draw mode to ordering table 0 (entry 511): its corners' red and blue swing
 with the three colour phases, scaled by the record's fade-in unk_8 (up by 8 a frame to 0x400)
-
-Parked: the wall of cdstg098's func_80158FC8 (the same function): x, y and buf get
-s6, s7, s5 where retail has s5, s6, s7, and the phase updates are scheduled after the draw
-mode's addPrim instead of between its words
 ================
 */
 void func_80155900( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
@@ -93,16 +86,15 @@ void func_80155900( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     setRGB2( poly, red1, 0, blue );
     setRGB3( poly, red0, 0, blue );
     setXY4( poly, x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
-    addPrim( &ot[511], poly );
-    addPrim( &ot[511], &D_80156800[buf] );
     D_80157264 = ( D_80157264 + 16 ) & 0x7FF;
     D_80157268 = ( D_80157268 + 24 ) & 0x7FF;
     D_8015726C = ( D_8015726C + 24 ) & 0x7FF;
+    addPrim( &ot[511], poly );
+    addPrim( &ot[511], &D_80156800[buf] );
     if ( rec->unk_8 != 0x400 ) {
         rec->unk_8 += 8;
     }
 }
-#endif
 
 /*
 ================

@@ -5,13 +5,151 @@
 #include <abs.h>
 #include "cdstg002/E844.h"
 
-INCLUDE_ASM("asm/cdstg002/nonmatchings/E844", func_8015D844);
+/*
+================
+func_8015D844
 
-INCLUDE_ASM("asm/cdstg002/nonmatchings/E844", func_8015D9E8);
+Init handler: takes the first eight free records for handler n, each at a random place
+(x 96..223, y 240..367) with a random sideways step (16..79, either way, in unk_1A) and speed
+(16..47), and its own animation record (resource 400, entry 55; as cdstg000's func_8015E404)
+================
+*/
+void func_8015D844( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             count;
+    s32             i;
 
-INCLUDE_ASM("asm/cdstg002/nonmatchings/E844", func_8015DB10);
+    rec = D_8015E9F8;
+    count = 0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( count >= 8 ) {
+            break;
+        }
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_8 = ( D_8015F634->rand() & 0x7F ) + 96;
+            rec->unk_C = ( D_8015F634->rand() & 0x7F ) + 240;
+            rec->unk_14 = ( D_8015F634->rand() & 0x3F ) + 16;
+            rec->unk_1A = D_8015F634->rand() & 1 ? 1 : -1;
+            count++;
+            rec->unk_16 = ( D_8015F634->rand() & 0x1F ) + 16;
+            rec->unk_1C = 0;
+            rec->unk_0 = &D_8015EDF8[i];
+            rec->unk_0->unk_16 = 0x1000;
+            rec->unk_0->unk_1D = 2;
+            rec->unk_0->unk_10 = 400;
+            rec->unk_0->unk_14 = 55;
+            rec->unk_0->unk_2A = 0;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/cdstg002/nonmatchings/E844", func_8015DBB8);
+/*
+================
+func_8015D9E8
+
+Update handler: unless main's flags 0xE0000004, the record moves: below y 240 against the
+game's unk_410 step first, then x by unk_14 / 16 times unk_1A (unk_14 going down by one a
+frame), y by its speed unk_16 in 16ths (the fraction kept in unk_1C); its animation follows,
+and the record ends above y -32 or when its id is negative
+================
+*/
+void func_8015D9E8( unk800D2D38_t *rec )
+{
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    if ( rec->unk_C <= 240 ) {
+        rec->unk_8 -= D_8015F634->unk_18->unk_410->unk_4;
+        rec->unk_C -= D_8015F634->unk_18->unk_410->unk_8;
+    }
+    rec->unk_8 -= ( rec->unk_14 >> 4 ) * rec->unk_1A;
+    rec->unk_14--;
+    rec->unk_1C += rec->unk_16;
+    rec->unk_C -= rec->unk_1C >> 4;
+    rec->unk_1C &= 0xF;
+    rec->unk_0->unk_26 = rec->unk_8 - 160;
+    rec->unk_0->unk_28 = rec->unk_C - 120;
+    if ( rec->unk_C < -32 ) {
+        rec->unk_4 = 0;
+    }
+}
+
+/*
+================
+func_8015DB10
+
+Init handler: takes the first free record for handler n, with unk_0, unk_14 and unk_10 cleared,
+and sets up both buffers' semi-transparent quad and its draw mode (as cdstg027's func_8015F3C4)
+================
+*/
+void func_8015DB10( s32 n )
+{
+    unk800D2D38_t *rec;
+    POLY_G4 *poly;
+    s32 i;
+    s32 buf;
+
+    rec = D_8015E9F8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_14 = 0;
+            rec->unk_10 = 0;
+            // RULE-EXCEPTION: R31, setPolyG4 and setSemiTrans( poly, 1 ) store the length alone
+            // (sb) and the code twice; retail writes the whole tag word, length 8 and no link,
+            // and code 0x3A once
+            for ( buf = 0; buf < 2; buf++ ) {
+                poly = &D_8015F400[buf];
+                poly->tag = 8 << 24;
+                setcode( poly, 0x3A );
+                setStgDrawMode( &D_8015E9E0[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
+            }
+            return;
+        }
+    }
+}
+
+/*
+================
+func_8015DBB8
+
+Update handler: draws func_8015DB10's quad over the whole screen, the top corners at grey
+unk_14 / 16 and the bottom ones black, into entry 1 of the third ordering table; for 64 frames
+unk_14 goes up by 22 a frame
+================
+*/
+void func_8015DBB8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long  *ot;
+    POLY_G4 *poly;
+    s32     x;
+    s32     y;
+    s32     c;
+
+    poly = &D_8015F400[buf];
+    ot = &arg->unk_0[2][1];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    c = rec->unk_14 / 16;
+    setRGB0( poly, c, c, c );
+    setRGB1( poly, c, c, c );
+    setRGB2( poly, 0, 0, 0 );
+    setRGB3( poly, 0, 0, 0 );
+    setXY4( poly, x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
+    addPrim( ot, poly );
+    addPrim( ot, &D_8015E9E0[buf] );
+    if ( rec->unk_10 < 64 ) {
+        rec->unk_10++;
+        rec->unk_14 += 22;
+    }
+}
 
 /*
 ================
@@ -226,7 +364,40 @@ s16 func_8015E15C( void )
     return D_8015F634->unk_18->unk_410->unk_0;
 }
 
-INCLUDE_ASM("asm/cdstg002/nonmatchings/E844", func_8015E184);
+/*
+================
+func_8015E184
+
+Loads the map's CLUTs unchanged: for each of the 18 rects of D_8012D108's unk_38 in use (x not
+negative), the next 256-entry CLUT of the map data is copied to D_8015E7E0 and loaded into it
+(func_8015DD48 loads them faded to grey)
+================
+*/
+void func_8015E184( void )
+{
+    s32 i;
+    s32 n;
+    s32 k;
+    s32 loaded;
+    u16 *dst;
+    u16 *src;
+
+    loaded = 0;
+    for ( i = 0; i < 18; i++ ) {
+        if ( D_8015F634->unk_48->unk_38->unk_4[i].unk_0.x < 0 ) {
+            continue;
+        }
+        n = D_8015F634->unk_48->unk_38->unk_4[i].unk_0.w * D_8015F634->unk_48->unk_38->unk_4[i].unk_0.h;
+        src = &CDSTG_MAP_CLUTS[loaded * 256];
+        dst = D_8015E7E0;
+        for ( k = 0; k < n; k++ ) {
+            *dst++ = *src++;
+        }
+        D_8015F634->LoadImage( &D_8015F634->unk_48->unk_38->unk_4[i].unk_0, (u_long *)D_8015E7E0 );
+        D_8015F634->DrawSync( 0 );
+        loaded++;
+    }
+}
 
 /*
 ================

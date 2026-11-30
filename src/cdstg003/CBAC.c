@@ -5,7 +5,64 @@
 #include <abs.h>
 #include "cdstg003/CBAC.h"
 
-INCLUDE_ASM("asm/cdstg003/nonmatchings/CBAC", func_8015BBAC);
+/*
+================
+func_8015BBAC
+
+Init handler: unless a record already runs handler 1, takes the first 15 free records for
+handler n, one per place of D_8015CF6C (its index in unk_10, x and y in 16ths in unk_8 and unk_C,
+its kind in unk_1A), and sets up both buffers' sprite for each: a semi-transparent POLY_FT4 with
+the texture area of its kind
+================
+*/
+void func_8015BBAC( s32 n )
+{
+    unk800D2D38_t   *rec;
+    POLY_FT4        *poly;
+    s32             i;
+    s32             count;
+    s32             kind;
+    s32             buf;
+
+    rec = D_8015D4F0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 1 ) {
+            return;
+        }
+    }
+    rec = D_8015D4F0;
+    count = 0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( count >= 15 ) {
+            break;
+        }
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_10 = count;
+            rec->unk_8 = D_8015CF6C[count].unk_0 << 4;
+            rec->unk_C = D_8015CF6C[count].unk_2 << 4;
+            kind = D_8015CF6C[count].unk_4;
+            rec->unk_1A = kind;
+            // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
+            // whole tag word, length 9 and no link, then code 0x2D
+            for ( buf = 0; buf < 2; buf++ ) {
+                poly = &D_8015D040[buf][count];
+                poly->tag = 9 << 24;
+                setcode( poly, 0x2D );
+                poly->tpage = getTPage( 0, 1, 896, 0 );
+                poly->clut = getClut( 0, 489 );
+                setUV4( poly,
+                        D_8015CF54[kind].x, D_8015CF54[kind].y,
+                        D_8015CF54[kind].x + D_8015CF54[kind].w, D_8015CF54[kind].y,
+                        D_8015CF54[kind].x, D_8015CF54[kind].y + D_8015CF54[kind].h,
+                        D_8015CF54[kind].x + D_8015CF54[kind].w,
+                        D_8015CF54[kind].y + D_8015CF54[kind].h );
+            }
+            count++;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg003/nonmatchings/CBAC", func_8015BDA0);
 
@@ -29,9 +86,82 @@ void func_8015C038( unk800D2D38_t *rec, s32 i, s32 mode, s32 entry )
     rec->unk_0->unk_20 = 0x80;
 }
 
-INCLUDE_ASM("asm/cdstg003/nonmatchings/CBAC", func_8015C0B0);
+/*
+================
+func_8015C0B0
+
+Every free record becomes a riser (handler 4, not running: unk_18 0) with animation record i
+(entry 12) in the middle of the screen
+================
+*/
+void func_8015C0B0( void )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    rec = D_8015D4F0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = 4;
+            rec->unk_18 = 0;
+            func_8015C038( rec, i, 0, 12 );
+            rec->unk_0->unk_26 = 320;
+            rec->unk_0->unk_28 = 240;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg003/nonmatchings/CBAC", func_8015C168);
+
+#ifdef NON_MATCHING
+/*
+================
+func_8015C168
+
+Init handler: takes the first two free records for handler n at the party leader's place
+(unk_14, unk_16), each with its own angle (0 and 0x800, unk_18), unk_1C 5 + its number, unk_1E
+and unk_8 cleared, and animation record i (entry 6) 24 out from the place along the angle; then
+the free records become risers (func_8015C0B0)
+
+Parked: 50 of 107 words differ: retail adds (r * 24 / 4096 - 160) as one term to unk_14 - unk_C,
+where GCC's folder moves the -160 out of it. Exact only with an (s16) cast on the term, which
+changes nothing but the folding (a steering cast, not counted); s32 or s16 locals for the term
+are worse. The same constant association as cdstg091's func_801542DC.
+================
+*/
+void func_8015C168( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             count;
+    s32             angle;
+    s32             i;
+
+    rec = D_8015D4F0;
+    count = 0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( count >= 2 ) {
+            break;
+        }
+        if ( rec->unk_4 == 0 ) {
+            angle = count * 0x800;
+            rec->unk_4 = n;
+            rec->unk_14 = D_8015F634->unk_18->unk_408->unk_0.unk_4;
+            rec->unk_16 = D_8015F634->unk_18->unk_408->unk_0.unk_8;
+            rec->unk_1C = count + 5;
+            rec->unk_1E = 0;
+            rec->unk_18 = angle;
+            rec->unk_8 = 0;
+            func_8015C038( rec, i, 0, 6 );
+            rec->unk_0->unk_26 = rec->unk_14 - D_8015F634->unk_1C[0]->unk_C +
+                                 ( D_8015F634->rcos( angle ) * 24 / 4096 - 160 );
+            rec->unk_0->unk_28 = rec->unk_16 - D_8015F634->unk_1C[0]->unk_10 +
+                                 ( D_8015F634->rsin( angle ) * 24 / 4096 - 120 );
+            count++;
+        }
+    }
+    func_8015C0B0();
+}
+#endif
 
 /*
 ================
@@ -55,26 +185,210 @@ s32 func_8015C318( unk800D2D38_t *rec )
     return done;
 }
 
-INCLUDE_ASM("asm/cdstg003/nonmatchings/CBAC", func_8015C368);
+/*
+================
+func_8015C368
+
+Starts the first record of handler 4 that is not running (unk_18 0) at the place of src's
+animation, in map coordinates (layer record 0's offsets and the half screen added): its
+animation from the start, unk_18 1, and unk_1E 1 when rise is set (func_8015C9B4 then moves
+it down by 2 a frame)
+================
+*/
+void func_8015C368( unk800D2D38_t *src, s16 rise )
+{
+    unk80120280_t   *layer;
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    layer = D_8015F634->unk_1C[0];
+    rec = D_8015D4F0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 4 && rec->unk_18 == 0 ) {
+            rec->unk_14 = src->unk_0->unk_26 + layer->unk_C + 160;
+            rec->unk_16 = src->unk_0->unk_28 + layer->unk_10 + 120;
+            rec->unk_0->unk_1A = -1;
+            rec->unk_0->unk_18 = 0;
+            rec->unk_18 = 1;
+            rec->unk_1E = 0;
+            if ( rise ) {
+                rec->unk_1E = 1;
+            }
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg003/nonmatchings/CBAC", func_8015C438);
 
-INCLUDE_ASM("asm/cdstg003/nonmatchings/CBAC", func_8015C704);
+/*
+================
+func_8015C704
 
-INCLUDE_ASM("asm/cdstg003/nonmatchings/CBAC", func_8015C884);
+Init handler: takes the first two free records for handler n at the place in script variables 0
+and 1 (unk_14, unk_16), with delays of 20 and 30 frames (unk_18) and animation record i (mode 1,
+entry 7) at a random spot by the place on the screen (x 0..31, y 0..47 past it)
+================
+*/
+void func_8015C704( s32 n )
+{
+    unk800D2D38_t   *rec;
+    unk80120280_t   *layer;
+    s32             count;
+    s32             i;
 
-INCLUDE_ASM("asm/cdstg003/nonmatchings/CBAC", func_8015C9B4);
+    layer = D_8015F634->unk_1C[0];
+    rec = D_8015D4F0;
+    count = 0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( count >= 2 ) {
+            break;
+        }
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_14 = D_8015F634->unk_44->unk_0[0].n;
+            rec->unk_16 = D_8015F634->unk_44->unk_0[1].n;
+            rec->unk_18 = count * 10 + 20;
+            func_8015C038( rec, i, 1, 7 );
+            count++;
+            rec->unk_0->unk_26 =
+                rec->unk_14 + ( D_8015F634->rand() & 0x1F ) - layer->unk_C - 176;
+            rec->unk_0->unk_28 = rec->unk_16 + D_8015F634->rand() % 48 - layer->unk_10 - 144;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/cdstg003/nonmatchings/CBAC", func_8015CA9C);
+/*
+================
+func_8015C884
 
-INCLUDE_ASM("asm/cdstg003/nonmatchings/CBAC", func_8015CB40);
+Update handler of func_8015C704's records: unless main's flags 0xE0000004, every 20 frames
+(unk_18) the animation starts again at a new random spot by the record's place (as
+func_8015C704 places it). A record with a negative id ends
+================
+*/
+void func_8015C884( unk800D2D38_t *rec )
+{
+    unk80120280_t *layer;
+
+    layer = D_8015F634->unk_1C[0];
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    if ( --rec->unk_18 != 0 ) {
+        return;
+    }
+    rec->unk_18 = 20;
+    rec->unk_0->unk_1A = -1;
+    rec->unk_0->unk_18 = 0;
+    rec->unk_0->unk_26 = rec->unk_14 + ( D_8015F634->rand() & 0x1F ) - layer->unk_C - 176;
+    rec->unk_0->unk_28 = rec->unk_16 + D_8015F634->rand() % 48 - layer->unk_10 - 144;
+}
+
+/*
+================
+func_8015C9B4
+
+Update handler of the records func_8015C368 starts: unless main's flags 0xE0000004, while
+running (unk_18) the animation is drawn at the record's place (unk_14, unk_16) less layer record
+0's offsets and the half screen, moving down by 2 a frame when unk_1E is 1, until it has played
+(func_8015C318). A record with a negative id ends
+================
+*/
+void func_8015C9B4( unk800D2D38_t *rec )
+{
+    unk80120280_t   *layer;
+
+    layer = D_8015F634->unk_1C[0];
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    if ( rec->unk_18 == 0 ) {
+        return;
+    }
+    if ( func_8015C318( rec ) ) {
+        rec->unk_18 = 0;
+        return;
+    }
+    rec->unk_0->unk_26 = rec->unk_14 - layer->unk_C - 160;
+    rec->unk_0->unk_28 = rec->unk_16 - layer->unk_10 - 120;
+    if ( rec->unk_1E == 1 ) {
+        rec->unk_16 += 2;
+    }
+}
+
+/*
+================
+func_8015CA9C
+
+The record's step for the angle: unk_1A its cosine / 64, unk_1C its sine times 42 / 4096
+================
+*/
+void func_8015CA9C( unk800D2D38_t *rec, s16 angle )
+{
+    s32 s;
+
+    s = D_8015F634->rsin( angle );
+    rec->unk_1A = D_8015F634->rcos( angle ) / 64;
+    rec->unk_1C = s * 42 / 4096;
+}
+
+/*
+================
+func_8015CB40
+
+Init handler: takes the first eight free records for handler n, at (0x6E00, 0x3F00) with unk_18
+0x40 and unk_1E 2, each with the step of its own angle (0x200 apart, func_8015CA9C) and
+animation record i (entry 5) in the middle of the screen; then the free records become risers
+(func_8015C0B0)
+================
+*/
+void func_8015CB40( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             count;
+    s32             i;
+
+    rec = D_8015D4F0;
+    count = 0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( count >= 8 ) {
+            break;
+        }
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_14 = 0x6E00;
+            rec->unk_16 = 0x3F00;
+            rec->unk_18 = 0x40;
+            rec->unk_4 = n;
+            rec->unk_8 = 0;
+            rec->unk_1E = 2;
+            rec->unk_1A = 0;
+            rec->unk_1C = 0;
+            func_8015CA9C( rec, count << 9 );
+            func_8015C038( rec, i, 0, 5 );
+            count++;
+            rec->unk_0->unk_26 = 320;
+            rec->unk_0->unk_28 = 240;
+        }
+    }
+    func_8015C0B0();
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_8015CFE4[5] = {
     { func_8015BBAC, func_8015BDA0 },
     { func_8015C168, func_8015C438 },
     { func_8015C704, func_8015C884 },
-    { func_8015C9B4, func_8015C9B4 },
+    // an update handler in the init slot as well: main would run it with argc as its record
+    { (void (*)( s32 n ))func_8015C9B4, func_8015C9B4 },
     { func_8015CB40, func_8015C438 },
 };
 

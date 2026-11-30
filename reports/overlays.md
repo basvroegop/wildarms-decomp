@@ -570,12 +570,69 @@ the header address in D_8012D154.
   unused 0x18-byte frame); the no-op stores, cdstg027 func_8015F158, cdstg029 func_8015FD88,
   cdstg117 func_8015CFAC, cdstg098 func_80158398, cdstg109 func_8015679C.
 
+### Part 7: tools, the last twin groups, the "no-op stores"
+
+- **Tools.** `tools/permute setup` now wraps every asm statement of the preprocessed base in
+  `PERM_IGNORE` (with a `PERM_PRETEND` of its operands), so GTE functions (`<inline_c.h>`) can be
+  permuted; setup checks that the base, as the permuter prints it back, compiles to the plain
+  source's code. `twinport` takes a prototype from the source definition when no header has one
+  (the cdef/cdgd handlers defined before their table).
+- **Twin groups.** Every group with an asm member and no C member was looked at. Ported or
+  written in both programs: 021/022, 051/088, 002/020 (three), 043/121 (two), 102/005 (four),
+  003/019 (two), 064/123 (two), 058/049/065, 020/003. The remaining groups are the parked walls
+  below and the B2 pair 073/125.
+- **The no-op stores were not no-op stores.** cdstg027 `func_8015F158`, 029, 117, 098
+  `func_80158398`, 109: `fade->unk_6 = fade->unk_8 = n == 9 ? 240 : 160;`. GCC 2.7 itself reloads
+  and stores back the inner member of a chained assignment whose value is a conditional. No macro
+  (`setVector` does not apply: the fade has no vector fields), no `volatile`. Main's
+  `func_80063B00` / `func_8004F9D8` may be the same form (not checked: main is not this lane's).
+- **Parked walls closed.** cdstg084 `func_80155900` and cdstg098 `func_80158FC8` (+ cdstg109): the
+  three colour-phase updates come *before* the two addPrims (058/049/065's twin showed it); the
+  register difference of the old drafts followed from the order.
+- **Forms that closed functions** (each an A/B in the real unit, plain C):
+  - one interface or layer pointer local where retail never reloads it (020, 057, 053's
+    `func_80159E04`); an actor body pointer local (053's `func_80159D28`);
+  - an identical statement written in both arms of an if/else, merged by cross-jumping:
+    014's `func_8015B920` (the closing `unk_1C[0]->unk_0 |= 3`), 080's line wave (the call and its
+    scaling), 080's band (`+ 172` in each arm);
+  - `count * 10 + 20` instead of a delay counter (003's `func_8015C704`: GCC's strength
+    reduction gives retail's separate register);
+  - a default store before the test (`unk_1E = 0; if ( rise ) unk_1E = 1;`), `turn = 0` before
+    the flags test (024);
+  - statement order for loads the scheduler cannot move (002's `func_8015DBB8`, 040's phases
+    between the colours and the corners).
+- **Exceptions.** RULE-EXCEPTION R30 in cdstg066 `func_80159B20` (the triangle loop counts in the
+  record loop's register, as in cdstg073). cdstg003/019's handler in both slots is now typed as
+  the update handler it is, with a cast in the init slot of the table.
+- **New walls, parked with drafts:**
+  - *andi 0xFE* (cdstg017 `func_8015BC28`, cdstg060 `func_8015A68C`; cdstg079 `func_80154DB8`
+    is the same, not drafted): retail masks the texture offset with `andi 0xFE`; GCC narrows the
+    mask to the byte store and keeps -2 in a register. An int temporary for the mask is exact in
+    017 but not in 060, so it is not the source.
+  - *constant association* (cdstg091 `func_801542DC`, cdstg003 `func_8015C168`): retail adds
+    `(r * 24 / 4096 - 160)` as one term; GCC's folder moves the constant out. An `(s16)` cast on
+    the term closes 003's, but changes nothing else: a steering cast, not counted.
+  - cdstg020 `func_8015C240` (37 words, registers; the permuter's best states add junk).
+- **B2 (relative reading).** cdstg073 `func_8015E8BC` / cdstg125 `func_80156C2C`: 16 unused bytes
+  at sp+8 (a VECTOR's size) in a leaf; the template has no other member, and 073's init has a
+  `RECT tw[3]` (0x18 bytes), so no sibling has a real local in that slot. Not applied.
+- **Later in part 7.** cdstg051/088's spark spawner closed with `x - ( 32 - rand() % 64 )` (the
+  same constant-association shape; the subtraction keeps the constant with the base). The same
+  spelling does not close 091's or 003's. Two more R30 exceptions of the "generic local" kind
+  (the team reuses a dead local): cdstg077 `func_80153074` (the tile loop in the re-entry
+  count's register) and cdstg088 `func_80152F74` (the speed in the actor index's local; the
+  permuter found it). cdstg077 and 080 are all C now (the drift, band, line-wave and mover
+  templates of 038, 098, 087).
+- **Map code all C since part 7:** 002, 014, 016, 021, 022, 024, 027, 029, 040, 043, 051, 055,
+  057, 058, 064, 065, 066, 077, 080, 087, 088, 098, 102, 105, 109, 117, 121, 123.
+
 ### Progress (`make progress`)
 
-All 127 modules: 1455 of 1755 functions in C under the rules (before lane 1: 2; after lane 1:
-911; after part 2: 1089; after part 3: 1129; after part 4: 1244; after part 5: 1370). Programs whose map code is all
+All 127 modules: 1557 of 1755 functions in C under the rules (before lane 1: 2; after lane 1:
+911; after part 2: 1089; after part 3: 1129; after part 4: 1244; after part 5: 1370; after part 6:
+1455). Programs whose map code is all
 C: 074, 078, 100, 127, 048, 124 (and the 19 without map code), and since part 5 030, 031, 032, 033,
-061, 068, 081, 086, 108, 126, and since part 6 004, 069 and 096. The 254 NONE2 functions are excluded as ORIGINAL-ASM. The
+061, 068, 081, 086, 108, 126, and since part 6 004, 069 and 096, and since part 7 the 28 listed there. The 254 NONE2 functions are excluded as ORIGINAL-ASM. The
 per-module numbers in the appendix are those of the split (before the C).
 
 ## 7. Data files (not modules)

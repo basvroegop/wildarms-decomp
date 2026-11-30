@@ -25,9 +25,84 @@ void func_80159AF8( void )
     D_8015F634->unk_18->unk_414[1].unk_0 |= 8;
 }
 
-INCLUDE_ASM("asm/cdstg066/nonmatchings/AAD0", func_80159B20);
+/*
+================
+func_80159B20
 
-INCLUDE_ASM("asm/cdstg066/nonmatchings/AAD0", func_80159C44);
+Init handler: unless a record already runs handler 1, takes the first free record for handler
+n and sets up both buffers' two semi-transparent shaded triangles (one corner 0xA0 0x88 0xB8,
+the others 0x20 0 0x20) and their draw mode
+================
+*/
+void func_80159B20( s32 n )
+{
+    unk800D2D38_t   *rec;
+    POLY_G3         *poly;
+    s32             i;
+    s32             buf;
+
+    rec = D_8015A480;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 1 ) {
+            return;
+        }
+    }
+    rec = D_8015A480;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            // RULE-EXCEPTION: R31, setPolyG3 and setSemiTrans( poly, 1 ) store the length alone
+            // (sb) and the code twice; retail writes the whole tag word, length 6 and no link,
+            // and code 0x32 once
+            for ( buf = 0; buf < 2; buf++ ) {
+                // RULE-EXCEPTION: R30, retail counts the triangles in the record loop's
+                // register (i is dead here: the loop returns after it)
+                for ( i = 0; i < 2; i++ ) {
+                    poly = &D_8015AEA0[buf][i];
+                    poly->tag = 6 << 24;
+                    setcode( poly, 0x32 );
+                    setRGB0( poly, 0xA0, 0x88, 0xB8 );
+                    setRGB1( poly, 0x20, 0, 0x20 );
+                    setRGB2( poly, 0x20, 0, 0x20 );
+                }
+                setStgDrawMode( &D_8015AE88[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
+            }
+            return;
+        }
+    }
+}
+
+/*
+================
+func_80159C44
+
+Update handler of func_80159B20's record: unless main's flags 0x60000000, the buffer's two
+triangles over the screen (the bright corners top left and bottom right) and their draw mode,
+into entry 1 of the fourth ordering table
+================
+*/
+void func_80159C44( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long  *ot;
+    POLY_G3 *poly;
+    s32     x;
+    s32     y;
+
+    ot = &arg->unk_0[3][1];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( D_8015F634->unk_10 & 0x60000000 ) {
+        return;
+    }
+    poly = &D_8015AEA0[buf][0];
+    setXY3( poly, x, y, x + 320, y, x, y + 240 );
+    addPrim( ot, poly );
+    poly = &D_8015AEA0[buf][1];
+    setXY3( poly, x + 320, y + 240, x, y + 240, x + 320, y );
+    addPrim( ot, poly );
+    addPrim( ot, &D_8015AE88[buf] );
+}
 
 /*
 ================

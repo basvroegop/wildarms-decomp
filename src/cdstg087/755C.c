@@ -95,9 +95,66 @@ s32 func_80156768( s32 kind )
     return i;
 }
 
-INCLUDE_ASM("asm/cdstg087/nonmatchings/755C", func_801567C4);
+/*
+================
+func_801567C4
 
-INCLUDE_ASM("asm/cdstg087/nonmatchings/755C", func_80156900);
+Init handler: takes the first free record for handler n, without an animation, at the place of
+the actor of the kind in script variable 0 (in 16ths), with a step of 12 in the direction of
+script variable 1 (unk_14 its sine, unk_16 its cosine part)
+================
+*/
+void func_801567C4( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             actor;
+    s32             dir;
+    s32             i;
+
+    rec = D_80156D40;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            actor = func_80156768( D_8015F634->unk_44->unk_0[0].n );
+            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.unk_4 << 4;
+            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.unk_8 << 4;
+            dir = D_8015F634->unk_44->unk_0[1].n;
+            rec->unk_14 = D_8015F634->rsin( dir ) * 12 / 4096;
+            rec->unk_16 = D_8015F634->rcos( dir ) * 12 / 4096;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_80156900
+
+Update handler of func_801567C4's record: unless main's flags 0x60000000, puts the actor of the
+kind in script variable 0 at the record's place, then moves the place by its step; below x 0x130
+(in 16ths), or with a negative id, the record ends
+================
+*/
+void func_80156900( unk800D2D38_t *rec )
+{
+    s32 actor;
+
+    if ( D_8015F634->unk_10 & 0x60000000 ) {
+        return;
+    }
+    if ( rec->unk_4 >= 0 ) {
+        actor = func_80156768( D_8015F634->unk_44->unk_0[0].n );
+        D_8015F634->unk_2C[actor].unk_3C.unk_4 = rec->unk_8 / 16;
+        D_8015F634->unk_2C[actor].unk_3C.unk_8 = rec->unk_C / 16;
+        rec->unk_8 += rec->unk_14;
+        rec->unk_C += rec->unk_16;
+        if ( rec->unk_8 >= 0x130 ) {
+            return;
+        }
+    }
+    rec->unk_4 = 0;
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_80156D00[2] = {

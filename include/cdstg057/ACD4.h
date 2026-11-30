@@ -20,5 +20,6 @@ extern unkStageHandler_t    D_8015A338[2];  // the handler table main dispatches
 // this unit's .data (still asm)
 extern char                 *D_8015A334;    // the word func_80159CD4 looks for ("Demon Gate")
 extern unk800D2D38_t D_8015A378[32];    // the records main runs the program for (the map descriptor points here)
+extern unkActorAnim_t       D_8015A778[32]; // per record: the animation of func_80159D94's
 
 #endif /* CDSTG057_ACD4_H */

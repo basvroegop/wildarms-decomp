@@ -29,7 +29,37 @@ void func_80154728( void )
     }
 }
 
-INCLUDE_ASM("asm/cdstg021/nonmatchings/5728", func_801547A8);
+/*
+================
+func_801547A8
+
+Per party character: unk_4 down by 9999, but not below 1; the same for unk_8, except for
+character 0
+================
+*/
+void func_801547A8( void )
+{
+    unkGame_t *game;
+    s32 i;
+    s32 id;
+
+    game = D_8015F634->unk_18;
+    for ( i = 0; i < 3; i++ ) {
+        id = game->unk_8.unk_0[i];
+        if ( id >= 0 ) {
+            game->unk_14[id].unk_4 -= 9999;
+            if ( game->unk_14[id].unk_4 <= 0 ) {
+                game->unk_14[id].unk_4 = 1;
+            }
+            if ( id != 0 ) {
+                game->unk_14[id].unk_8 -= 9999;
+                if ( game->unk_14[id].unk_8 <= 0 ) {
+                    game->unk_14[id].unk_8 = 1;
+                }
+            }
+        }
+    }
+}
 
 /*
 ================

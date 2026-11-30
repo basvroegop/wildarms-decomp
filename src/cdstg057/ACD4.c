@@ -44,7 +44,40 @@ s32 func_80159CD4( void )
     return i >= len;
 }
 
-INCLUDE_ASM("asm/cdstg057/nonmatchings/ACD4", func_80159D94);
+/*
+================
+func_80159D94
+
+Init handler: takes the first free record for handler n and gives it its own animation record
+(resource 400, entry 30) at the party leader's place on the screen (layer record 0's offsets,
+160 and 104 off)
+================
+*/
+void func_80159D94( s32 n )
+{
+    unk800D2D38_t   *rec;
+    unk80133EBC_t   *leader;
+    unk80120280_t   *layer;
+    s32             i;
+
+    leader = D_8015F634->unk_18->unk_408;
+    layer = D_8015F634->unk_1C[0];
+    rec = D_8015A378;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = &D_8015A778[i];
+            rec->unk_0->unk_16 = 0x1000;
+            rec->unk_0->unk_1D = 1;
+            rec->unk_0->unk_10 = 400;
+            rec->unk_0->unk_14 = 30;
+            rec->unk_0->unk_26 = leader->unk_0.unk_4 - layer->unk_C - 160;
+            rec->unk_0->unk_28 = leader->unk_0.unk_8 - layer->unk_10 - 104;
+            rec->unk_0->unk_2A = 0;
+            return;
+        }
+    }
+}
 
 /*
 ================

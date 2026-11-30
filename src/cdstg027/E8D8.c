@@ -608,7 +608,37 @@ void func_8015EECC( unk800D2D38_t *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdstg027/nonmatchings/E8D8", func_8015F158);
+/*
+================
+func_8015F158
+
+Init handler: takes the first free record for handler n, at brightness 128 (unk_14) going down
+(unk_16 -1, unk_18 1) without an animation, and starts main's colour fade: the first component
+to 240 for handler 9, else 160, the other two to grey 128
+================
+*/
+void func_8015F158( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    rec = D_80160550;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_14 = 128;
+            rec->unk_16 = -1;
+            rec->unk_18 = 1;
+            D_8015F634->unk_34->unk_0 = 1;
+            D_8015F634->unk_34->unk_2 = 0x7FFF;
+            D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = n == 9 ? 240 : 160;
+            D_8015F634->unk_34->unk_A = D_8015F634->unk_34->unk_C = 128;
+            D_8015F634->unk_34->unk_E = D_8015F634->unk_34->unk_10 = 128;
+            rec->unk_0 = NULL;
+            return;
+        }
+    }
+}
 
 /*
 ================

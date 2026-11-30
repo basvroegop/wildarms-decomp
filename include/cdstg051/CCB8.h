@@ -10,7 +10,7 @@ void func_8015BDD4( s32 n );
 void func_8015BE1C( void );
 void func_8015C218( s32 id );
 void func_8015BF20( s32 n );
-void func_8015C084( unk800D2D38_t *rec, char **argv, u32 arg );
+void func_8015C084( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
 void func_8015C260( unk800D2D38_t *rec );
 void func_8015C278( s32 n );
 void func_8015C334( unk800D2D38_t *rec );
@@ -25,7 +25,15 @@ int  main( int argc, char **argv );
 extern unkStageHandler_t    D_8015C908[4];  // the handler table main dispatches through
 
 // this unit's .data (still asm)
+extern SPRT                 D_8015C958[2];  // per buffer: func_8015BF20's sprite
+extern POLY_FT4             D_8015C980[2][2];   // per buffer: func_8015BF20's two quads
+
+// this unit's .data (still asm)
 extern char                 *D_8015C904;    // the word func_8015BCB8 looks for ("Metal Bird")
 extern unk800D2D38_t D_8015CA20[32];    // the records main runs the program for (the map descriptor points here)
+extern unkActorAnim_t       D_8015CE20[32]; // per record: the animation of func_8015C334's sparks
+
+// this unit's data past the program image (its bss; the modules do not model it yet)
+extern DR_MODE              D_8015D428[2];  // per buffer: the draw mode of D_8015C958
 
 #endif /* CDSTG051_CCB8_H */
