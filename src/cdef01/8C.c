@@ -981,12 +981,10 @@ model turned to face along it, white, in colour slot 5 (flags 0x4, 0x8), and the
 sets bit 0x80 of the record's flags and moves the record on; at step 2 drops the entry, and the
 first one plays sound 9 and runs func_800A2194 and func_800A1C3C on target. Returns 1 while the
 entry lives (nothing for other steps)
-NON_MATCHING: scheduling wall, 5 words. Same instructions, registers and CFG; retail computes d = i
-* 10 after the first rsin call returns, this build before it. Tried: d declared before or after
-angle and live, d set at the top of the step, after func_8006CF68, after live, as its initialiser,
-and i * 10 written out at each use (loses the CSE).
-A permuter run (2026-11-29) reaches exact only with the first rsin( angle ) in a temporary
-set before d = i * 10, which is a scheduling device, not evidence of the source.
+MATCH-PENDING (by review): exact only with d = i * 10 assigned inside the first offset's
+product, which places it after the first rsin call as retail has it; set as a statement it comes
+first (5 words). The embedded assignment only steers the order (Section F), so it is not the
+source
 ================
 */
 s32 func_8017ECC4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
@@ -1009,8 +1007,7 @@ s32 func_8017ECC4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
         live = 1;
         angle = ratan2( move->unk_C.vx / 256 - move->unk_1C.vx / 256,
                         move->unk_C.vz / 256 - move->unk_1C.vz / 256 );
-        d = i * 10;
-        move->unk_C.vx += ( rsin( angle ) * d / 4096 ) << 8;
+        move->unk_C.vx += ( rsin( angle ) * ( d = i * 10 ) / 4096 ) << 8;
         move->unk_C.vz += ( rcos( angle ) * d / 4096 ) << 8;
         move->unk_1C = move->unk_C;
         move->unk_1C.vx += ( rsin( angle ) * d / 4096 ) << 8;

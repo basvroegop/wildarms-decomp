@@ -265,6 +265,54 @@ of the named type is declared first (compiled in the real unit, then removed aga
   vy += 0x80, in step 1). A scan of every open cdef/cdgd function for a load stored back
   unchanged finds only these two.
 
+### Part 7 (2026-11-30): what closed, and why
+
+cdef/cdgd under the rules: 519 -> 528 of 655 (cdef 280 -> 287, cdgd 239 -> 241).
+
+- **Twin porter:** the dry run (`-n -a -m 'cdef*' -m 'cdgd*'`) finds no group with a C and an asm
+  member; the 11 all-asm groups are the parked walls and the deferred group B families.
+- **The record's end test in each step** (cdef00 func_8017E4E0, cdef03 func_8017EDD8): the old
+  rec / i register swap closes when `rec->unk_0 = 0; D_800D3034--;` is written in each step's
+  branch instead of once after the if / else; cross-jumping merges the copies, and the extra
+  references give rec retail's register. This is the plain C behind the permuter's
+  `do { } while ( 0 )` states of part 6.
+- **One local for scale and the shrink step** (RULE-EXCEPTION R30): cdef08 func_8017EDDC (the
+  permuter's only exact state) and cdef09 func_8017F7CC (with move used in step 2 as in step 1).
+- **One index local in a cue** (R30): cdgd20 func_8017C01C's 123 cue loads the group's index and
+  then the unit's slot into one local `n`; the 140 cue keeps the plain expression. Its flag
+  D_8017D8E4 is now declared (u8; R2 compares globals within one program only).
+- **An assignment inside an expression:** cdef01 func_8017ECC4 sets `d = i * 10` inside the
+  first offset's product, which is where retail computes it (after the first rsin returns).
+- **Store order from chained assignments:** cdgd03 func_8017C97C (the spawner of func_8017CA80's
+  template) writes `unk_0 = unk_4 = n` and `D_8012D3F0[id].unk_0` before `.unk_4`.
+- **B2 (relative reading), new:** cdef04 func_8017C7F4 and its twin-in-all-but-constants cdef10
+  func_8017F490 (turn 0xC0, kind rec->unk_6) have the unused 0x40 at sp+0x20, directly below model
+  and above the outgoing arguments: cdef06 func_8017CB60's burst holds the same slot among its
+  locals (its sp+0x10). The same layout and sibling hold for cdef06 func_8017C798 (twins cdef07
+  func_8017E128, cdef10 func_8017DD8C) and cdef09 func_8017F53C, parked with drafts.
+- **Parked with drafts (reason in each banner):** cdef06 func_8017C798 (17 words: the step-2
+  loop's strength reduction base), cdef09 func_8017F53C (22 words: angle / move against entry
+  registers; the permuter is exact only with a `do { } while ( 0 )` around a step body).
+- **Tried, still open:**
+  - the flags-0x01000000 spawn family (cdef00 C7DC/C8AC, cdef01 C7F8/C8C8, cdef02 CAAC, cdef03
+    CB70): a pos pointer local with pos++ / ++pos / pos += 1, the record field read back,
+    target set before the test, the else first, unit reused; the permuter (default, temps)
+    finds no honest state;
+  - cdef01 func_8017E80C (permuter best 90 of 190, a dead copy of i), cdgd18 func_8017C760 (move
+    set after the step's tests: worse), cdef03 func_80180C04 (live = 1 before the call, or not
+    set), cdef09 func_8017CFE8;
+  - cdef02 func_8017F280 is a layout matter, not code: its rodata initialiser must end AC.c's
+    .rodata with retail's pad word before jtbl_8017C038, which `subalign: 4` cannot give
+    (request below).
+- **Requests (tools and config, not this lane's):**
+  - `tools/permute setup` finds no body when the definition's parameters wrap onto a second
+    line (`grep` on one line); every overlay handler is written that way. Workaround used: a
+    scratch copy with the header joined, passed as `[src.c]`.
+  - The permuter crashes on cdgd20 func_8017C01C ("No field unk_C in struct None" in its type
+    map, also "struct deref of non-struct s32"); its single-pass families exit at once.
+  - cdef02 func_8017F280: the section alignment of a C object's .rodata with a jump table (8),
+    or a pad after the last object of a unit's .rodata, as aspsx may emit.
+
 ## 6. BIN\CDSTG.BIN: modules cdstg000-cdstg127 (this lane)
 
 ### Load and run

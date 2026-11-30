@@ -910,8 +910,6 @@ s32 func_8017E1FC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, UnkEffectEntry
     return 1;
 }
 
-INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017E4E0);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017E4E0
@@ -921,13 +919,6 @@ its count plus its index, and the last entry moves the record on. Step 2: each e
 down; once under its count it shows its object (and runs func_8017E1FC) on the first frame,
 moves (func_8017C6DC) and places it, and drops it when its frames or the object's unk_66 run
 out. The record ends when no entry is left, and takes one from D_800D3034
-NON_MATCHING: register wall, the one of cdef03 func_8017EDD8. Same instructions and CFG; retail
-keeps rec in $s2 and i in $s3, this build swaps them. Tried: declaration order, where live is
-cleared, rec->unk_8[i] in step 1, a move pointer in step 1.
-A permuter run (2026-11-29) reaches exact only by wrapping one statement of either step in
-do { } while ( 0 ) (rec->unk_0++, the delay, entry = rec->unk_8, the D_800D3034 drop): the loop
-notes weight rec above i. That points at a macro with its own block, which is not evidenced;
-&rec->unk_8[i] in either loop is worse.
 ================
 */
 void func_8017E4E0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
@@ -956,6 +947,10 @@ void func_8017E4E0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 }
             }
         }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
     } else {
         entry = rec->unk_8;
         live = 0;
@@ -973,7 +968,7 @@ void func_8017E4E0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                     func_8017C6DC( move );
                     func_8006CF9C( move, &obj->unk_4 );
                     if ( obj->unk_0 ) {
-                        if ( entry->unk_4.unk_4 <= 0 || !obj->unk_66 ) {
+                        if ( entry->unk_4.unk_4 <= 0 || !obj->unk_50.unk_16 ) {
                             entry->unk_0 &= ~0x1;
                             obj->unk_0 = 0;
                         } else {
@@ -985,13 +980,12 @@ void func_8017E4E0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 }
             }
         }
-    }
-    if ( !live ) {
-        rec->unk_0 = 0;
-        D_800D3034--;
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
     }
 }
-#endif
 
 /*
 ================

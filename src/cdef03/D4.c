@@ -962,8 +962,6 @@ s32 func_8017EB3C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, UnkEffectEntry
     return 1;
 }
 
-INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_8017EDD8);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017EDD8
@@ -977,8 +975,6 @@ counter D_801823EC runs, and every 12th count plays sound 0x1B if an obj shows a
 0x51, 0x6C, 0x59 or 0x90; else the record ends and takes one from D_800D3034. R36: an
 implicit-int definition that falls off its end, as retail does (the branch past the sound test
 leaves its delay slot empty), so it is written s32 with no return value
-NON_MATCHING: register wall. Same instructions and CFG; retail keeps rec in $s1 and i in $s2,
-this build swaps them. Tried: declaration order, a second loop counter
 ================
 */
 s32 func_8017EDD8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
@@ -1006,8 +1002,9 @@ s32 func_8017EDD8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 live += func_8017EB3C( ctx, rec, entry, i );
             }
         }
-        if ( live ) {
-            return;
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
         }
     } else {
         entry = rec->unk_8;
@@ -1024,17 +1021,18 @@ s32 func_8017EDD8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                     }
                     n = rec - D_800D2CDC;
                     if ( D_8012D3F0[n].unk_8 & 0x1000 ) {
-                        obj->unk_70 += D_8012D3F0[n].unk_C;
-                        obj->unk_74 += D_8012D3F0[n].unk_C;
+                        obj->unk_70.vx += D_8012D3F0[n].unk_C;
+                        obj->unk_70.vy += D_8012D3F0[n].unk_C;
                     }
                     func_8017CA70( move );
                     func_8006CF9C( move, &obj->unk_4 );
                     if ( obj->unk_0 ) {
-                        if ( obj->unk_68 == 0x50 || obj->unk_68 == 0x51 || obj->unk_68 == 0x6C ||
-                             obj->unk_68 == 0x59 || obj->unk_68 == 0x90 ) {
+                        if ( obj->unk_50.unk_18 == 0x50 || obj->unk_50.unk_18 == 0x51 ||
+                             obj->unk_50.unk_18 == 0x6C || obj->unk_50.unk_18 == 0x59 ||
+                             obj->unk_50.unk_18 == 0x90 ) {
                             sound++;
                         }
-                        if ( move->unk_4 <= 0 || !obj->unk_66 ) {
+                        if ( move->unk_4 <= 0 || !obj->unk_50.unk_16 ) {
                             entry->unk_0 &= ~0x1;
                             obj->unk_0 = 0;
                         } else {
@@ -1051,13 +1049,12 @@ s32 func_8017EDD8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             if ( sound && D_801823EC % 12 == 0 ) {
                 func_800641E0( 0x1B );
             }
-            return;
+        } else {
+            rec->unk_0 = 0;
+            D_800D3034--;
         }
     }
-    rec->unk_0 = 0;
-    D_800D3034--;
 }
-#endif
 
 INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_8017F158);
 #ifdef NON_MATCHING

@@ -319,7 +319,63 @@ void func_8017C910( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
     ctx->unk_7024.unk_E4[1] = 4;
 }
 
-INCLUDE_ASM("asm/cdgd03/nonmatchings/1C", func_8017C97C);
+/*
+================
+func_8017C97C
+
+Starts effect 0x5E3 from unit to target: for the second kind (D_8017DA80) 16 entries of kind 1
+at target's place plus its offset, moved up to 0x7F units at random across and at height
+pos->vz - 0x74, each to rise from there by up to 0x1FF units over 16 to 19 frames; else 8
+entries of kind 0 from pos (moved at random by up to 0x3F units) to target's place plus its
+offset over 8 frames. The entries start two frames apart
+================
+*/
+s32 func_8017C97C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target,
+                   VECTOR *pos )
+{
+    UnkEffectEntry_80087A74 entries[16];
+    s32 n;
+    s32 i;
+    s32 j;
+    s32 id;
+
+    n = 8;
+    if ( D_8017DA80 ) {
+        n = 16;
+    }
+    for ( j = 0; j < 1; j++ ) {
+        for ( i = 0; i < n; i++ ) {
+            entries[i].unk_0 = 2;
+            entries[i].unk_1 = D_8017DA80 != 0;
+            if ( D_8017DA80 ) {
+                entries[i].unk_4.unk_C = func_80071A8C( target )->unk_2C;
+                func_8006CEF4( &entries[i].unk_4.unk_C, func_80071A94( target ) );
+                entries[i].unk_4.unk_C.vx += ( ( rand() & 0xFF ) - 0x7F ) << 8;
+                entries[i].unk_4.unk_C.vy += ( ( rand() & 0xFF ) - 0x7F ) << 8;
+                entries[i].unk_4.unk_C.vz = ( pos->vz - 0x74 ) << 8;
+                entries[i].unk_4.unk_1C = func_80071A8C( target )->unk_2C;
+                func_8006CEF4( &entries[i].unk_4.unk_1C, func_80071A94( target ) );
+                entries[i].unk_4.unk_1C.vx = entries[i].unk_4.unk_C.vx;
+                entries[i].unk_4.unk_1C.vy = entries[i].unk_4.unk_C.vy;
+                entries[i].unk_4.unk_1C.vz += ( rand() & 0x1FF ) << 8;
+            } else {
+                entries[i].unk_4.unk_C.vx = ( pos->vx + ( rand() & 0x7F ) - 0x3F ) << 8;
+                entries[i].unk_4.unk_C.vy = ( pos->vy + ( rand() & 0x3F ) ) << 8;
+                entries[i].unk_4.unk_C.vz = ( pos->vz + 0x43 ) << 8;
+                entries[i].unk_4.unk_1C = func_80071A8C( target )->unk_2C;
+                func_8006CEF4( &entries[i].unk_4.unk_1C, func_80071A94( target ) );
+            }
+            entries[i].unk_4.unk_0 = entries[i].unk_4.unk_4 = D_8017DA80 ? ( rand() & 3 ) + 16 : 8;
+            entries[i].unk_4.unk_8 = i * 2 + j;
+        }
+        id = func_800A1C6C( ctx, 0x5E3, n, entries );
+        if ( id >= 0 ) {
+            D_8012D3F0[id].unk_0 = unit;
+            D_8012D3F0[id].unk_4 = target;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/cdgd03/nonmatchings/1C", func_8017CC58);
 

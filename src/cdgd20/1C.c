@@ -6,8 +6,6 @@
 
 #include <rand.h>
 
-INCLUDE_ASM("asm/cdgd20/nonmatchings/1C", func_8017C01C);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017C01C
@@ -15,12 +13,9 @@ func_8017C01C
 The guardian's command handler (a D_800C9C74 handler), as cdgd05's: step 0 loads model 0xB at
 scale 0 and plays its first animation of D_8017D894, step 1 grows it to 0x1000, step 2 runs the
 camera and effect cues of the kind (D_8017D8E4), steps 2-4 play the animations of the table one
-after the other, step 5 drops the model of the second kind to scale 0 and fades to white once no effect is left, step 6 waits for the fade and
-returns 1. Each frame plays the sound of the loaded animation's D_8017D8B4 row on its cue frames
-NON_MATCHING: register wall, 4 words: in the frame-123 cue retail loads the group's unk_C[0] into
-$v1, this build into $v0 (the 140 cue is exact). Tried: a Btl_FirstUnit-style inline helper, the
-expression without group. Also open: the flag D_8017D8E4 (u8) is not declared, because the rule
-checker's R2 compares globals across modules and cdgd15 has a CVECTOR[8] at the same address
+after the other, step 5 drops the model of the second kind to scale 0 and fades to white once no
+effect is left, step 6 waits for the fade and returns 1. Each frame plays the sound of the loaded
+animation's D_8017D8B4 row on its cue frames
 ================
 */
 s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
@@ -31,6 +26,7 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     s32               anim;
     s32               k;
     s32               i;
+    s32               n;
 
     D_8017D8E4 = unit->unk_128->unk_1 >= 21;
     done = 0;
@@ -66,8 +62,12 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             } else if ( obj->unk_A38.unk_14 == 107 ) {
                 func_8017C610( ctx, obj );
             } else if ( obj->unk_A38.unk_14 == 123 ) {
-                group = &ctx->unk_64[ctx->unk_54[0]];
-                target = &group->unk_1C[group->unk_C[0]];
+                // RULE-EXCEPTION: R30, n is the group's index, then the unit's slot: retail
+                // loads the slot into the index's register (the 140 cue below does not)
+                n = ctx->unk_54[0];
+                group = &ctx->unk_64[n];
+                n = group->unk_C[0];
+                target = &group->unk_1C[n];
                 func_8017C744( ctx, unit, target );
             }
         } else {
@@ -131,7 +131,6 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     }
     return done;
 }
-#endif
 
 /*
 ================

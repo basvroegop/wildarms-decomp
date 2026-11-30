@@ -478,8 +478,6 @@ void func_8017E45C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 
 INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017E82C);
 
-INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017EDDC);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017EDDC
@@ -490,9 +488,6 @@ entry's shrink step) and runs func_8006DCA0 on the record unit's func_80071C04; 
 model, and when the delay runs out moves the record on with 4 frames left. Step 2: each model
 shrinks by its step until its frames run out, then is dropped; the record ends when no entry
 is left, and takes one from D_800D3034
-NON_MATCHING: register wall in step 1 (func_80071C04 is s16 now). Same instructions and CFG;
-retail holds the D_8012D3F0 index in $a2 and scale in $a1, this build $a1 and $a0. Tried: the
-index as a repeated expression (no n)
 ================
 */
 void func_8017EDDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
@@ -504,7 +499,6 @@ void func_8017EDDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     s32                     live;
     s32                     n;
     s32                     scale;
-    s32                     step;
 
     switch ( rec->unk_0 ) {
     case 1:
@@ -538,10 +532,12 @@ void func_8017EDDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         for ( i = 0; i < rec->unk_4; i++, entry++ ) {
             if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
                 func_8006CF9C( &entry->unk_4, &model->unk_4 );
-                step = entry->unk_4.unk_8;
-                model->unk_4.unk_1C.vx -= step;
-                model->unk_4.unk_1C.vy -= step;
-                model->unk_4.unk_1C.vz -= step;
+                // RULE-EXCEPTION: R30, scale is also the shrink step here: retail keeps both in
+                // one register (a second local moves the index and scale of step 1)
+                scale = entry->unk_4.unk_8;
+                model->unk_4.unk_1C.vx -= scale;
+                model->unk_4.unk_1C.vy -= scale;
+                model->unk_4.unk_1C.vz -= scale;
                 if ( entry->unk_4.unk_4 > 0 ) {
                     entry->unk_4.unk_4--;
                     live++;
@@ -558,4 +554,3 @@ void func_8017EDDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         break;
     }
 }
-#endif

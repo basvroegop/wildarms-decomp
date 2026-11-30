@@ -393,9 +393,89 @@ INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017EDA8);
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017F1B8);
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017F53C);
-
-INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017F7CC);
 #ifdef NON_MATCHING
+/*
+================
+func_8017F53C
+
+Effect handler. Step 1: the record moves on and each entry shows its object (kind unk_1, 1) on a
+circle around its place, at angle i * ( 0x1000 / n + 0x800 ) and its radius (unk_1C.vz,
+func_800A1918). Step 2: the first entry turns by 0x80 a frame and rises by its unk_0, the others
+turn back and sink; every other frame each shows func_800A1BB0's kind 0, 0x23 at its place; the
+record ends when every entry's frames are out, takes one from D_800D3034 and is freed
+(func_800A189C)
+NON_MATCHING: register wall (22 words, same instructions and CFG): retail keeps the angle and
+step 2's move in $s1 and entry in $s2, this build the reverse. B2 holds for the unused 0x40
+(cdef06 func_8017CB60's burst). Tried: declaration orders, if / else if, case 2 first, the angle
+step spellings (only `angle += step, angle += 0x800` gives retail's two adds); the permuter
+reaches exact only by wrapping a step body in do { } while ( 0 ) (as cdef00 func_8017E4E0
+before its fix)
+================
+*/
+void func_8017F53C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    // cdef06 func_8017CB60 uses it at sp+0x10, the same slot among its locals (here sp+0x20,
+    // above the outgoing arguments). R36: declared, unused
+    UnkEffectEntry_80087A74 burst;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     angle;
+    s32                     step;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        angle = 0;
+        step = 0x1000 / rec->unk_4;
+        for ( i = 0; i < rec->unk_4; i++, entry++, angle += step, angle += 0x800 ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                func_800A17F0( entry, obj, entry->unk_1, 1 );
+                entry->unk_4.unk_1C.vy = angle;
+                func_8006CF9C( func_800A1918( &entry->unk_4, entry->unk_4.unk_1C.vy,
+                                              entry->unk_4.unk_1C.vz ),
+                               &obj->unk_4 );
+            }
+        }
+        break;
+    case 2:
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                if ( i == 0 ) {
+                    entry->unk_4.unk_2C.vy -= entry->unk_4.unk_0;
+                    entry->unk_4.unk_1C.vy += 0x80;
+                } else {
+                    entry->unk_4.unk_2C.vy += entry->unk_4.unk_0;
+                    entry->unk_4.unk_1C.vy -= 0x80;
+                }
+                func_8006CF9C( func_800A1918( &entry->unk_4, move->unk_1C.vy, move->unk_1C.vz ),
+                               &obj->unk_4 );
+                if ( move->unk_4 & 1 ) {
+                    func_800A1BB0( ctx, 0, 0x23, entry->unk_4.unk_2C, 0x7D00 );
+                }
+                if ( move->unk_4 > 0 ) {
+                    move->unk_4--;
+                    live++;
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+            func_800A189C( rec );
+        }
+        break;
+    }
+}
+#endif
+
 /*
 ================
 func_8017F7CC
@@ -406,10 +486,6 @@ a 32nd kept as the entry's shrink step); it places the model and brightens it by
 and when the delay runs out moves the record on with 8 frames left. Step 2: each model
 shrinks by its step until its frames run out, then is dropped; the record ends when no entry
 is left, and takes one from D_800D3034
-NON_MATCHING: register wall. Same instructions and CFG; retail keeps the loop's &entry->unk_4
-in $s3 and move in $s0 (this build swaps them), and holds scale in $a1 and model in $a0 (swapped
-here too; func_8017EDDC in cdef08 shows the same scale swap). Tried: move at loop top, inside
-the block, by index, declared first; scale as a repeated expression
 ================
 */
 void func_8017F7CC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
@@ -421,7 +497,6 @@ void func_8017F7CC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     s32                     i;
     s32                     live;
     s32                     scale;
-    s32                     step;
 
     switch ( rec->unk_0 ) {
     case 1:
@@ -460,12 +535,15 @@ void func_8017F7CC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         entry = rec->unk_8;
         for ( i = 0; i < rec->unk_4; i++, entry++ ) {
             if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_8006CF9C( &entry->unk_4, &model->unk_4 );
-                step = entry->unk_4.unk_8;
-                model->unk_4.unk_1C.vx -= step;
-                model->unk_4.unk_1C.vz -= step;
-                if ( entry->unk_4.unk_4 > 0 ) {
-                    entry->unk_4.unk_4--;
+                move = &entry->unk_4;
+                func_8006CF9C( move, &model->unk_4 );
+                // RULE-EXCEPTION: R30, scale is also the shrink step here: retail keeps both in
+                // one register (as cdef08 func_8017EDDC)
+                scale = move->unk_8;
+                model->unk_4.unk_1C.vx -= scale;
+                model->unk_4.unk_1C.vz -= scale;
+                if ( move->unk_4 > 0 ) {
+                    move->unk_4--;
                     live++;
                 } else {
                     entry->unk_0 &= ~0x1;
@@ -480,7 +558,6 @@ void func_8017F7CC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         break;
     }
 }
-#endif
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017FAEC);
 
