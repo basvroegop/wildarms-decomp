@@ -331,7 +331,7 @@ void func_8017CB80( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                     func_8006C250( &entry->unk_4 );
                     func_8006CF9C( &entry->unk_4, &obj->unk_4 );
                     if ( obj->unk_0 ) {
-                        if ( !obj->unk_66 ) {
+                        if ( !obj->unk_50.unk_16 ) {
                             entry->unk_0 &= ~0x1;
                             obj->unk_0 = 0;
                         } else {

@@ -97,8 +97,8 @@ s32 func_8017C0D4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
                             model->unk_4.unk_1C.vz = D_80182374.vz;
                         }
                     } else if ( D_80182458.unk_0 & 0x8000000 ) {
-                        obj->unk_70 = D_80182374.vx;
-                        obj->unk_74 = D_80182374.vy;
+                        obj->unk_70.vx = D_80182374.vx;
+                        obj->unk_70.vy = D_80182374.vy;
                     }
                 }
             }

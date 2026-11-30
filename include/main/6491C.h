@@ -19,6 +19,9 @@ void func_80075D00( UnkObj_8008E14C *obj, s32 idx, s32 flags, UnkAnim_80075704 *
 void func_80075F38( UnkObj_8008E14C *obj, s32 idx, s32 flags, s16 *data );
 void func_80076104( UnkObj_8008E14C *obj, s32 idx, s32 flags );   // empty: command 9
 void func_8007610C( UnkObj_8008E14C *obj, s32 idx );
+// a D_800D2C60 record's model (its unk_50): its quads, in two passes (func_800784E4)
+void func_800761D4( UnkMdl_800761D4 *mdl, s32 buf, s32 pass, s32 flags );
+void func_80076714( unk800E1140_t *dst, UnkMdl_800761D4 *mdl, u_long *ot, s32 buf, s32 layer );
 void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *normals, MATRIX *work,
                     MATRIX *base, s32 flags );
 void func_80076B88( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, VECTOR *out,

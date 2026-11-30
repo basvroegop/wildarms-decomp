@@ -833,31 +833,13 @@ void func_80078280( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
 }
 
 #ifdef NON_MATCHING
-// NON_MATCHING: byte-exact (compiled) only with three things this tree cannot hold yet:
+// NON_MATCHING: byte-exact (compiled) only with two things this tree cannot hold yet:
 // - a volatile read of D_800D3024 in the wait loop (retail reloads it on each pass; a plain read
 //   is hoisted out of the loop). volatile on D_800D3024 is on the deferred list;
-// - a type for the 0x20-byte object at rec->unk_50 (func_800761D4 and func_80076714 take its
-//   address; func_800761D4 reads +0x18/+0x1A, this function stores +0x1E) and unk_70 as the
-//   VECTOR ScaleMatrix reads: header requests for UnkObj_800A17F0 (btl_local.h);
 // - a static inline that only forwards func_80076714's five arguments (the same tail as
 //   func_800787E0: retail loads a0..a3 in each branch and shares only the stack store and the jal).
 // The setVector copy of the part's position and the B2 locals pos, rot and lm (func_80077D08's)
 // are in place. p is set only inside the wait loop, as retail (s4 is not set when it does not run)
-typedef struct {
-    u_long  *unk_0;
-    u8      *unk_4;
-    u8      *unk_8;
-    u8      *unk_C;
-    u8      *unk_10;
-    u8      unk_14[0x4];
-    s16     unk_18;
-    s16     unk_1A;
-    u8      unk_1C[0x2];
-    u16     unk_1E;
-} UnkMdl_800761D4;
-void func_800761D4( UnkMdl_800761D4 *mdl, s32 buf, s32 pass, s32 flags );
-void func_80076714( unk800E1140_t *dst, UnkMdl_800761D4 *mdl, u_long *ot, s32 buf, s32 layer );
-
 static inline void func_800784E4_draw( unk800E1140_t *dst, UnkMdl_800761D4 *mdl, u_long *ot,
                                        s32 buf, s32 layer )
 {
@@ -897,9 +879,9 @@ void func_800784E4( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
         if ( !( rec->unk_0 & 0x1 ) ) {
             continue;
         }
-        mdl = (UnkMdl_800761D4 *)&rec->unk_50;
+        mdl = &rec->unk_50;
         for ( j = 0; j < *(volatile s32 *)&D_800D3024 - 1; j++ ) {
-            p = (UnkMdl_800761D4 *)&D_800D2C60[i].unk_50;
+            p = &D_800D2C60[i].unk_50;
         }
         func_800761D4( p, buf, 1, rec->unk_0 );
         func_800761D4( p, buf, 0, rec->unk_0 );
@@ -911,13 +893,13 @@ void func_800784E4( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
         if ( !( rec->unk_0 & 0x1 ) ) {
             continue;
         }
-        mdl = (UnkMdl_800761D4 *)&rec->unk_50;
+        mdl = &rec->unk_50;
         if ( rec->unk_0 & 0x4 ) {
             RotMatrix( &rec->unk_4.unk_4, &m );
             *out = rec->unk_4.unk_C;
             setVector( out, out->vx, out->vy, out->vz + ctx->unk_751C );
             TransMatrix( &m, out );
-            ScaleMatrix( &m, (VECTOR *)&rec->unk_70 );
+            ScaleMatrix( &m, &rec->unk_70 );
             SetRotMatrix( &m );
             SetTransMatrix( &m );
         } else {
@@ -930,7 +912,7 @@ void func_800784E4( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
             ApplyRotMatrix( v, out );
             TransMatrix( &ctx->unk_7024.unk_A4, out );
             SetTransMatrix( &ctx->unk_7024.unk_A4 );
-            ScaleMatrix( &m, (VECTOR *)&rec->unk_70 );
+            ScaleMatrix( &m, &rec->unk_70 );
             MulMatrix0( &ctx->unk_7024.unk_C4, &m, &m2 );
             SetRotMatrix( &m2 );
         }

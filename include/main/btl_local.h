@@ -588,26 +588,33 @@ typedef struct {
     u8              unk_6C[0x4];
 } UnkModel_800789BC;
 
+// The 0x20-byte model at +0x50 of a D_800D2C60 record: func_800761D4 and func_80076714 (6491C)
+// take its address
+typedef struct {
+    u_long          *unk_0;             /* a file of func_8006760C (func_80067D60, 55710) */
+    u8              *unk_4;             /* into unk_0: 16 bytes past its header, plus the */
+    u8              *unk_8;             /* byte offset in its word 0 (unk_4) .. word 3 */
+    u8              *unk_C;             /* (unk_10) */
+    u8              *unk_10;
+    u8              unk_14;
+    u8              unk_15;
+    u8              unk_16;
+    u8              unk_17;
+    s16             unk_18;             /* read by func_800761D4 */
+    s16             unk_1A;
+    u8              unk_1C[0x2];
+    u16             unk_1E;             /* ctx->unk_5D2C after its quads (func_800784E4) */
+} UnkMdl_800761D4;
+
 // The 0x8C-byte records at D_800D2C60 (func_800A1778, func_800A17F0, func_800718F0)
 typedef struct {
     s32             unk_0;              /* flags, 0 when free; 0x2, 0x4, 0x8 (func_800A17F0) */
     unk8012CD38_t   unk_4;
-    u_long          *unk_50;            /* a file of func_8006760C (func_80067D60, 55710) */
-    u8              *unk_54;            /* into unk_50: 16 bytes past its header, plus the */
-    u8              *unk_58;            /* byte offset in its word 0 (unk_54) .. word 3 */
-    u8              *unk_5C;            /* (unk_60) */
-    u8              *unk_60;
-    u8              unk_64;
-    u8              unk_65;
-    u8              unk_66;
-    u8              unk_67;
-    s16             unk_68;
-    s16             unk_6A;
-    u8              unk_6C[0x4];
-    s32             unk_70;             /* unk_70..unk_78: 0x1000 from func_800718F0, */
-    s32             unk_74;             /* func_80067D60 */
-    s32             unk_78;
-    u8              unk_7C[0x10];
+    UnkMdl_800761D4 unk_50;
+    VECTOR          unk_70;             /* the scale for ScaleMatrix (func_800784E4); vx and vy
+                                           0x1000 from func_800718F0 and func_800A1C6C, set by
+                                           func_80067D60 and the effect overlays */
+    u8              unk_80[0xC];
 } UnkObj_800A17F0;
 
 // per D_800D2C3C record, the matrices it was last drawn with (func_80077D08, 6491C; 55710's
@@ -733,6 +740,12 @@ void func_8017CDE4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
 void func_8017CC44( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
 void func_8017CFC8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_8017D040( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+
+// cdef01's effect functions that func_8008A320 (7762C) calls; retail passes no target to CE20
+// and CFD0 (cdef01 defines them as command callbacks whose target they never read)
+void func_8017CE20( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+void func_8017CEB0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017CFD0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 
 // command handlers that 7762C's D_800C98AC handlers hand on to
 s32  func_8017C6F4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );

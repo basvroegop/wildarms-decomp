@@ -153,7 +153,7 @@ s32  func_8009E040( s32 id );
 s32  func_8009E06C( s32 id );       // the first byte of id's D_80016460 record (func_8009DFD8)
 s32  func_8009E090( s32 id );
 s32  func_8009E0B4( s32 i );
-void func_8009E300( UnkCtx_80071C48 *ctx );
+void func_8009E300( UnkCtx_80071C48 *ctx, s32 arg1 );   // arg1: func_8008B468 passes 0, unread
 s32  func_8009EA30( UnkCtx_80071C48 *ctx, s32 tries );
 // the handlers listed by D_800CA6C4, by id (func_8009EBE8)
 s32  func_8009E228( UnkCtx_80071C48 *ctx, s32 id, s32 arg2, s32 group, s32 slot );

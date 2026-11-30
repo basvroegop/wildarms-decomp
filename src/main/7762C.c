@@ -160,7 +160,7 @@ void func_80087A74( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 flag )
             } else {
                 func_8006CF9C( &entry->unk_4, &obj->unk_4 );
                 if ( obj->unk_0 ) {
-                    if ( rec->unk_6 <= 0 || !obj->unk_66
+                    if ( rec->unk_6 <= 0 || !obj->unk_50.unk_16
                          || ( flag && !( D_800D2C3C[unit->unk_1D0].unk_A54 & 0x1 ) ) ) {
                         entry->unk_0 = 0;
                         obj->unk_0 = 0;
@@ -336,7 +336,7 @@ void func_800880A4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             done = 1;
         } else if ( rec->unk_6 < 0x7D00 ) {
             done = --rec->unk_6 == 0;
-        } else if ( obj->unk_66 == 0 ) {
+        } else if ( obj->unk_50.unk_16 == 0 ) {
             done = 1;
         }
         if ( done ) {
@@ -398,7 +398,7 @@ void func_8008824C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 pos.vz + ( rcos( entry->unk_4.unk_4 ) * entry->unk_4.unk_0 / 4096 << 8 );
             func_8006CF9C( &entry->unk_4, &obj->unk_4 );
             if ( obj->unk_0 ) {
-                if ( rec->unk_6 <= 0 || !obj->unk_66 ) {
+                if ( rec->unk_6 <= 0 || !obj->unk_50.unk_16 ) {
                     entry->unk_0 = 0;
                     obj->unk_0 = 0;
                 } else {
@@ -1276,11 +1276,6 @@ s32 func_8008A158( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     return done;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: exact (compiled) and passes the rules, parked only for main's view of three cdef01
-// functions it calls (btl_local.h, a header request): func_8017CE20( ctx, unit ),
-// func_8017CEB0( ctx, unit, target ), func_8017CFD0( ctx, unit ). Retail passes two arguments to
-// CE20 and CFD0 (cdef01 defines them with an unused target)
 /*
 ================
 func_8008A320
@@ -1362,9 +1357,6 @@ s32 func_8008A320( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     }
     return done;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/7762C", func_8008A320);
-#endif
 
 /*
 ================
@@ -1735,11 +1727,10 @@ INCLUDE_ASM("asm/main/nonmatchings/7762C", func_8008AF94);
 
 #ifdef NON_MATCHING
 // NON_MATCHING: 3 words, the schedule of the step-0 loop's set-up only (retail loads the -1 into
-// $a0 before i = 7, here after; for/do/while forms and the place of i = 7 tried; the permuter
-// closes it only with a local set to -1 before unit->unk_18D++, a fakematch). Also parked:
-// retail calls func_8009E300( ctx, 0 ) with two arguments where 8CCB8 defines it with one (its
-// prototype in 8CCB8.h); with a declaration without parameter list and ( ctx, 0 ) here the rest
-// is as above (decision A form, not decided: deferred)
+// $a0 before i = 7, here after: the -1 is the first insn of the join block, which the then-arm's
+// j steals into its delay slot; for/do/while forms, for ( i = 8; --i >= 0; ), the place of i = 7
+// and the loop before the increment tried; the permuter closes it only with a local set to -1
+// before unit->unk_18D++, a fakematch)
 /*
 ================
 func_8008B468
@@ -1794,7 +1785,7 @@ s32 func_8008B468( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             }
             func_8006DCA0( ctx, unit->unk_1D0, 1, 4 );
             if ( flags & 0x20 ) {
-                func_8009E300( ctx );   // retail: ( ctx, 0 ), see above
+                func_8009E300( ctx, 0 );
             }
             if ( act2 == NULL ) {
                 unit->unk_18D++;

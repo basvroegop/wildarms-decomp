@@ -208,7 +208,6 @@ extern u8  D_800D2A50;                  // func_800711E0's frame counter (bit 0 
 //
 extern s16 D_800D2EA8;
 extern s32 D_800D2D60;                  // .sbss: func_80071740's last entry index (mode 2)
-extern s32 D_800D2DB0;                  // .sbss common: 55710's func_80069604 reads it through $gp
 extern s16 D_800D2EB6;
 extern DR_MODE *D_800D2E98;             // .sbss common: the next free DR_MODE (func_8006DD40)
 extern u8  D_80114CFC[4];               // .bss commons: set by func_8007171C, the next object

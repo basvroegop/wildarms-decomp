@@ -761,7 +761,7 @@ void func_8017E3CC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                     func_8017C6F8( move );
                     func_8006CF9C( move, &obj->unk_4 );
                     if ( obj->unk_0 ) {
-                        if ( move->unk_4 <= 0 || !obj->unk_66 ) {
+                        if ( move->unk_4 <= 0 || !obj->unk_50.unk_16 ) {
                             if ( ( flags & 0x80000 ) && rec->unk_4 * 12 >= D_80180D10 ) {
                                 live++;
                                 D_80180D10++;

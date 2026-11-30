@@ -431,7 +431,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 |---|---|---|
 | Fantoomframe van 16 bytes | 41554: `func_8005529C` | geen spelling gevonden die het geeft |
 | `flags` als `short` of `int` | 41554: `func_80056510` | de callers sign-extenden naar short, de body niet opnieuw; dat kan een definitie zijn die het prototype van de callers niet zag |
-| `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` (+0x1A0/+0x194) | 53710: `func_800653E0`; 74684: `func_80086880` | de grootte van het blok is open. Nieuw bewijs: `func_800A73A0` kopieert één gebied van 0x200 bytes naar `D_8010DFB8`, en dat reikt voorbij +0x1A0. | **Nieuw (2026-11-30):** `func_80024C40` (13CAC) adresseert `D_8010E148` alleen zo als hij een member op +0x190 is.
+| `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` (+0x1A0/+0x194) | 53710: `func_800653E0`; 74684: `func_80086880` | de grootte van het blok is open. Nieuw bewijs: `func_800A73A0` kopieert één gebied van 0x200 bytes naar `D_8010DFB8`, en dat reikt voorbij +0x1A0. | **Nieuw (2026-11-30):** `func_80024C40` (13CAC) adresseert `D_8010E148` alleen zo als hij een member op +0x190 is. **Getest (ronde 11):** `D_8010E148`/`D_8010E14C` opvouwen in een blok van 0x198 houdt alles exact (patch `/mnt/user/appdata/wildarms-wt/fold-0x198.patch`); `D_8010E150` (+0x198) kan in geen enkel aggregaat > 8 bytes zonder dat `func_8004C150` 15 woorden verliest, dus een fold tot +0x1A0 kan niet.
 | `D_8012D790`: array of pointer | 13CAC indexeert hem als array van woorden; 55710/6491C laden hem en schrijven via hem als pointer. **Nieuw (2026-11-28):** `func_80067714` behandelt `D_8012D790` als pointer (`lw`, dan `sw zero, 0(v1)`) en `D_800F7F28` als `POLY_FT4[2][625]`, waar 13CAC `s32[2][2]` en `POLY_FT4[2][2][315]` declareert; beide layouts hebben dezelfde stap van 0x6270 bytes per buffer | één declaratie kan niet beide |
 | Type van `D_800F7F28`, en het 3e argument van `func_8006751C` | 6491C-callers. **Nieuw (2026-11-29):** de callee leest het derde argument op +0x10 als woord; de caller geeft `&obj->unk_0` mee, wat op `unk8012CD38_t *` wijst | onbekend |
 | `id` via een inline helper die `u8` teruggeeft | 858BC: `func_800989F0` (retail heeft een extra `andi 0xFF` vóór beide tests; alleen die helper is exact, en er is geen bewijs voor) | helper of andere bron |
@@ -467,13 +467,9 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `D_800D2DA0`, 2026-11-29).
 - **Header-lane ronde 10 (2026-11-29):** de verzoeken uit main-lane 3 zijn verwerkt; `D_800D2B20` is 8CCB8's
   `CVECTOR` (8CCB8's `.sbss` begint nu op 0x800D2B20).
-- **Open uit main-lane 4 (2026-11-30):** `btl_local.h` `UnkObj_800A17F0`: +0x50..+0x6F als eigen type van 0x20 bytes
-  (`s16` op +0x18/+0x1A, `u16` op +0x1E; adres naar `func_800761D4`/`func_80076714`), en `unk_70` als `VECTOR` (de
-  schaal voor `ScaleMatrix`). Eigenaar van `D_800D2DB0` is waarschijnlijk 55710 (`$gp` in `func_80069604`).
-- **Open uit main-lane 5 (2026-11-30):** `btl_local.h` (`!BTL_OVERLAY`): `func_8017CE20( ctx, unit )`, `func_8017CEB0( ctx, unit, target )`,
-  `func_8017CFD0( ctx, unit )` (patch `/mnt/user/appdata/wildarms-wt/request-btl_local-8017CE20.patch`; sluit `func_8008A320`).
-  `func_8009E300` wordt vanuit `func_8008B468` met `( ctx, 0 )` aangeroepen, 8CCB8 definieert hem met één parameter
-  (een ongebruikte tweede parameter, zoals bij de `pad`-gevallen, of besluit A).
+- **Header-lane ronde 11 (2026-11-30):** de verzoeken uit main-lane 4 en 5 zijn verwerkt (`UnkMdl_800761D4`,
+  `func_8009E300( ctx, s32 arg1 )` met ongelezen arg1, `D_800D2DB0` in 55710). Open: `D_800D2E98` (55710 definieert hem,
+  extern staat in `5BA18.h`).
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;

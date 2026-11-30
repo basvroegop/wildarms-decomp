@@ -2320,8 +2320,8 @@ func_800718E0
 */
 void func_800718E0( UnkObj_800A17F0 *obj, s32 arg1 )
 {
-    obj->unk_68 = arg1;
-    obj->unk_6A = -1;
+    obj->unk_50.unk_18 = arg1;
+    obj->unk_50.unk_1A = -1;
 }
 
 /*
@@ -2341,13 +2341,13 @@ s32 func_800718F0( UnkObj_800A17F0 *obj, s32 flags, s32 arg2, s32 arg3, s32 arg4
         func_800718E0( obj, arg2 );
     }
     if ( arg3 >= 0 ) {
-        obj->unk_64 = arg3;
+        obj->unk_50.unk_14 = arg3;
     }
     if ( arg4 >= 0 ) {
-        obj->unk_66 = arg4;
+        obj->unk_50.unk_16 = arg4;
     }
     if ( scale ) {
-        obj->unk_70 = obj->unk_74 = 0x1000;
+        obj->unk_70.vx = obj->unk_70.vy = 0x1000;
     }
 }
 

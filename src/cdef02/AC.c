@@ -97,8 +97,8 @@ s32 func_8017C0AC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
                             model->unk_4.unk_1C.vz = D_80180B24.vz;
                         }
                     } else if ( D_80180B7C.unk_0 & 0x8000000 ) {
-                        obj->unk_70 = D_80180B24.vx;
-                        obj->unk_74 = D_80180B24.vy;
+                        obj->unk_70.vx = D_80180B24.vx;
+                        obj->unk_70.vy = D_80180B24.vy;
                     }
                 }
             }
@@ -842,11 +842,11 @@ s32 func_8017E5C8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                     func_8017C910( move );
                     func_8006CF9C( move, &obj->unk_4 );
                     if ( obj->unk_0 ) {
-                        if ( obj->unk_68 == 0x50 || obj->unk_68 == 0x51 || obj->unk_68 == 0x66 ||
-                             obj->unk_68 == 0x5E ) {
+                        if ( obj->unk_50.unk_18 == 0x50 || obj->unk_50.unk_18 == 0x51
+                          || obj->unk_50.unk_18 == 0x66 || obj->unk_50.unk_18 == 0x5E ) {
                             loud++;
                         }
-                        if ( move->unk_4 <= 0 || !obj->unk_66 ) {
+                        if ( move->unk_4 <= 0 || !obj->unk_50.unk_16 ) {
                             entry->unk_0 &= ~0x1;
                             obj->unk_0 = 0;
                         } else {

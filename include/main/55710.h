@@ -120,6 +120,8 @@ extern s32      D_800D2D54;
 extern s32      D_800D2D5C;
 extern s32      D_800D2D78;
 extern s32      D_800D2D7C;
+extern s32      D_800D2DB0;         // .sbss common 55710 reaches through $gp (func_80069604);
+                                    // 5BA18's func_80071740 sets it (mode 2)
 extern s16      D_800D2FA8[2];      // .sbss common: frames D_800D2FD0[i] is held (func_800664B4)
 extern UnkFile_800D2FB0 *D_800D2FB0;  // .sbss common: the battle file (62670 sets it)
 extern s16      D_800D2FD0[2];      // .sbss common: peak levels (func_800664B4)

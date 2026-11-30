@@ -459,10 +459,10 @@ s32 func_8009E228( UnkCtx_80071C48 *ctx, s32 id, s32 arg2, s32 group, s32 slot )
 func_8009E300
 
 D_800D28D8: party unit 1's unk_C as a share of its unk_10, 0 below a tenth, then 1..4 at 40, 70
-and 99 percent
+and 99 percent. arg1 is never read (its only caller, func_8008B468, passes 0)
 ================
 */
-void func_8009E300( UnkCtx_80071C48 *ctx )
+void func_8009E300( UnkCtx_80071C48 *ctx, s32 arg1 )
 {
     UnkUnit_80071C48 *unit = &ctx->unk_25E8->unk_1C[1];
 
@@ -1981,13 +1981,13 @@ Sets up obj for an effect entry
 */
 void func_800A17F0( UnkEffectEntry_80087A74 *entry, UnkObj_800A17F0 *obj, s16 arg2, u8 arg3 )
 {
-    obj->unk_68 = arg2;
-    obj->unk_6A = -1;
-    obj->unk_66 = arg3;
+    obj->unk_50.unk_18 = arg2;
+    obj->unk_50.unk_1A = -1;
+    obj->unk_50.unk_16 = arg3;
     if ( entry->unk_0 & 0x4 ) {
-        obj->unk_64 = entry->unk_3 + 1;
+        obj->unk_50.unk_14 = entry->unk_3 + 1;
     } else {
-        obj->unk_64 = 2;
+        obj->unk_50.unk_14 = 2;
     }
     if ( entry->unk_0 & 0x8 ) {
         obj->unk_0 |= 0x2;
@@ -2186,9 +2186,9 @@ s32 func_800A1C6C( UnkCtx_80071C48 *ctx, s32 kind, s32 n, UnkEffectEntry_80087A7
                 func_80026674( &model->unk_4 );
             } else {
                 obj->unk_0 = 1;
-                obj->unk_66 = 0;
-                obj->unk_74 = 0x1000;
-                obj->unk_70 = 0x1000;
+                obj->unk_50.unk_16 = 0;
+                obj->unk_70.vy = 0x1000;
+                obj->unk_70.vx = 0x1000;
             }
         }
         rec->unk_0 = 1;
@@ -2890,7 +2890,7 @@ void func_800A3620( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                     }
                 }
             } else if ( obj->unk_0 ) {
-                if ( rec->unk_6 <= 0 || !obj->unk_66 ) {
+                if ( rec->unk_6 <= 0 || !obj->unk_50.unk_16 ) {
                     entry->unk_0 &= ~0x1;
                     obj->unk_0 = 0;
                 } else {

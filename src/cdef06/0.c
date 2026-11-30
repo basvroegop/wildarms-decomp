@@ -296,7 +296,7 @@ s32 func_8017CB60( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 move = &entry->unk_4;
                 if ( move->unk_4 != 0 ) {
                     if ( --move->unk_4 == 0 ) {
-                        obj->unk_66 = 1;
+                        obj->unk_50.unk_16 = 1;
                     }
                 } else {
                     move->unk_1C.vz -= 0x20;
@@ -394,7 +394,7 @@ void func_8017CF60( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                     func_8006CF9C( &entry->unk_4, &model->unk_4 );
                 } else {
                     func_800A17F0( entry, obj, entry->unk_1, 1 );
-                    obj->unk_70 = obj->unk_74 = D_8012D3F0[rec - D_800D2CDC].unk_C << 12;
+                    obj->unk_70.vx = obj->unk_70.vy = D_8012D3F0[rec - D_800D2CDC].unk_C << 12;
 
                     r = rand();
                     m = r & 7;
@@ -458,7 +458,7 @@ void func_8017CF60( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                         }
                     }
                 } else if ( obj->unk_0 ) {
-                    obj->unk_70 = obj->unk_74 = D_8012D3F0[rec - D_800D2CDC].unk_C *
+                    obj->unk_70.vx = obj->unk_70.vy = D_8012D3F0[rec - D_800D2CDC].unk_C *
                                                 ( entry->unk_4.unk_4 << 12 ) / entry->unk_4.unk_0;
                     more = func_8006C250( &entry->unk_4 );
                     func_8006CF9C( &entry->unk_4, &obj->unk_4 );
@@ -663,7 +663,7 @@ void func_8017DA38( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 }
                 move->unk_2C.vy += d;
                 func_8006CF9C( &entry->unk_4, &obj->unk_4 );
-                obj->unk_66 = 0;
+                obj->unk_50.unk_16 = 0;
                 move->unk_4 = i * 4 + 1;
             }
         }
@@ -675,7 +675,7 @@ void func_8017DA38( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
                 if ( entry->unk_4.unk_4 == 0 ) {
                     if ( obj->unk_0 != 0 ) {
-                        if ( obj->unk_66 == 0 ) {
+                        if ( obj->unk_50.unk_16 == 0 ) {
                             entry->unk_0 &= ~0x1;
                             obj->unk_0 = 0;
                         } else {
@@ -684,9 +684,9 @@ void func_8017DA38( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                     }
                 } else {
                     if ( --entry->unk_4.unk_4 == 0 ) {
-                        obj->unk_66 = 1;
-                        obj->unk_6A = -1;
-                        obj->unk_64 = 2;
+                        obj->unk_50.unk_16 = 1;
+                        obj->unk_50.unk_1A = -1;
+                        obj->unk_50.unk_14 = 2;
                     }
                     live++;
                 }
