@@ -41,6 +41,7 @@ u8  D_800D2F48;
 u8  D_800D2F50;
 u8  D_800D2F70;
 u8  D_800D2E9C;
+s16 D_800D2E68;
 
 /*
 ================
@@ -104,7 +105,108 @@ void func_80024950( s32 flag, s32 which )
     }
 }
 
+#ifdef NON_MATCHING
+// NON_MATCHING: 6 words, the frame only (retail 0x28, here 0x20: an 8-byte slot nothing reads,
+// a dead pseudo's; while/for/do forms of the loops, an if/else for the early return, a bound
+// local and a record pointer tried). Two findings for the rest:
+// - ret and i are one variable in retail (both in $a1: the result of the CD polls and the party
+//   index); with two locals the poll result goes to $v0. Needs a RULE-EXCEPTION: R30 if kept;
+// - retail forms &D_8010E148 once in $v1 for the test and the store, which GCC does here only when
+//   it is a member of a larger object (D_8010DFB8.unk_0[100], +0x190, closes it): evidence for
+//   the deferred block size of D_8010DFB8 (AGENTS.md, D_8010E158/D_8010E14C)
+/*
+================
+func_80024C40
+
+On flag 0x40000000: sets up the field again after a menu or a battle. The mouse goes back to its
+place and the VSync mode to 0; with D_800D2C50 bit 0x8000 only the layers come back. Otherwise
+the map is read again (func_8002425C/func_800242AC after a battle, func_80024560/func_800245BC
+else, each until both reads succeed), the field is restarted and every party member with no
+unk_4 left gets 1. On flag 0x20000000: only func_800248CC
+================
+*/
+void func_80024C40( s32 flag )
+{
+    s32     i;
+
+    switch ( flag ) {
+    case 0x40000000:
+        D_8012D228.unk_1A |= 0x80;
+        SetMouse( 1, 312, 24 );
+        D_800D3024 = 0;
+        if ( D_800D2C50 & 0x8000 ) {
+            D_8010E148 = 0;
+            func_80023FA8();
+            func_800241F0();
+            func_80021D14();
+            return;
+        }
+        if ( D_8010E148 != 0 ) {
+            D_8010E148 = 0;
+            do {
+                func_8002425C();
+                while ( ( i = func_80023314() ) > 0 ) {
+                }
+                if ( i != 0 ) {
+                    continue;
+                }
+                func_800242AC();
+                while ( ( i = func_8002338C() ) > 0 ) {
+                }
+            } while ( i != 0 );
+            func_80063B00( 0x18000 );
+            func_800246CC();
+            func_8004BBE4();
+            func_80062E5C();
+            func_800247AC( 0 );
+            func_8002FAA8();
+        } else {
+            do {
+                func_80024560();
+                while ( ( i = func_80023314() ) > 0 ) {
+                }
+                if ( i != 0 ) {
+                    continue;
+                }
+                func_800245BC();
+                while ( ( i = func_8002338C() ) > 0 ) {
+                }
+            } while ( i != 0 );
+            func_80063B00( 0x4000 );
+            func_80063B00( 0x18000 );
+            func_800247AC( 1 );
+        }
+        func_80023FA8();
+        func_800248B8();
+        func_800248CC();
+        func_80063B00( 0x20000 );
+        func_80063058();
+        func_80024024();
+        func_8002423C();
+        func_80038DF4( &D_80133DD8, 0, 0 );
+        func_800272C4();
+        if ( D_80120280[1].unk_0 & 0x30000 ) {
+            func_8002A488( &D_80120280[1] );
+        }
+        func_80063B00( D_800D2D18 );
+        for ( i = 0; i < D_800D2E68; i++ ) {
+            if ( D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[i]].unk_4 <= 0 ) {
+                D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[i]].unk_4 = 1;
+            }
+        }
+        func_80043024( &D_80133DD8, 0, 1 );
+        func_800468F8();
+        func_80031338();
+        D_800D2D98 = 1;
+        break;
+    case 0x20000000:
+        func_800248CC();
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80024C40);
+#endif
 
 /*
 ================

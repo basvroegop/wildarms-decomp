@@ -29,8 +29,10 @@ typedef struct {
 } UnkFx_800C966C;
 
 // this unit's .data (still asm): by unkCmd unk_1
+extern s32            D_800C965C[4];      // the record's frames for the steps of func_8008A320
 extern UnkFx_800C966C D_800C966C[];
 extern UnkFx_800C966C D_800C976C[];
+extern s32            D_800C9724[3][6];   // the frames of func_8008B468's steps (-1: none)
 
 // this unit's .sdata
 extern CVECTOR D_800D2880;              // the colour of func_800891F4 and func_800892C4
@@ -42,6 +44,12 @@ extern s32  D_800D2894[2];
 // this unit's .sbss
 extern s16  D_800D2AD0;
 extern s16  D_800D2AD4;
+extern s32  D_800D2CC4;             // cleared by func_8008B468
+extern u8   D_800D2AD8;             // func_8008C438's count of group 4's targets for flags 8
+extern u8   D_800D2ADC[8];          // func_8008C438: bit 32 of each target (guess: 8, $gp reaches [0])
+
+// this unit's .bss (still asm)
+extern s32  D_800DCCC8[8];          // the target slots of func_8008B468's act, -1 for none
 extern s16  D_800D3050;             // a .sbss common this unit reaches through $gp (8CCB8 reads it)
 extern s16  D_800D303C;             // the same
 
@@ -124,6 +132,8 @@ s32  func_80089F54( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14
                    UnkFxActFn_800C966C act, UnkFxActFn_800C966C act2, UnkFxActFn_800C966C act3 );
 s32  func_8008A158( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj, s32 flags,
                    UnkFxActFn_800C966C act, UnkFxActFn_800C966C act2, UnkFxActFn_800C966C act3 );
+s32  func_8008A320( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj, s32 flags,
+                   UnkFxActFn_800C966C act, UnkFxActFn_800C966C act2, UnkFxActFn_800C966C act3 );
 s32  func_8008A668( s32 arg0, s32 arg1, s32 arg2, s32 arg3 );
 s32  func_8008A670( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
 s32  func_8008A738( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj, s32 flags,
@@ -133,6 +143,8 @@ s32  func_8008AA74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14
 s32  func_8008AE00( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj, s32 flags,
                    UnkFxActFn_800C966C act, UnkFxActFn_800C966C act2, UnkFxActFn_800C966C act3 );
 s32  func_8008AF94( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj, s32 flags,
+                   UnkFxActFn_800C966C act, UnkFxActFn_800C966C act2, UnkFxActFn_800C966C act3 );
+s32  func_8008B468( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj, s32 flags,
                    UnkFxActFn_800C966C act, UnkFxActFn_800C966C act2, UnkFxActFn_800C966C act3 );
 s32  func_8008BB90( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
 void func_8008BC58( void );

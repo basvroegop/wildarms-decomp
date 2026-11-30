@@ -1,7 +1,7 @@
 gcc -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -o build/tools/progress tools/src/progress.c tools/src/csrc.c tools/src/elf.c tools/src/mips.c tools/src/module.c tools/src/rules.c tools/src/util.c
 module main (extracted/WILDARMS.EXE)
-  matched under the rules   1405 / 1641  functions ( 85.6%)     335316 / 584320   bytes ( 57.4%)
-  bytes matched             1409 / 1641  functions ( 85.9%)     337348 / 584320   bytes ( 57.7%)
+  matched under the rules   1406 / 1641  functions ( 85.7%)     336072 / 584320   bytes ( 57.5%)
+  bytes matched             1410 / 1641  functions ( 85.9%)     338104 / 584320   bytes ( 57.9%)
  unit src/main/10770.c
   matched under the rules     13 / 15    functions ( 86.7%)       1944 / 5212     bytes ( 37.3%)
   bytes matched               13 / 15    functions ( 86.7%)       1944 / 5212     bytes ( 37.3%)
@@ -36,8 +36,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     31 / 44    functions ( 70.5%)       9568 / 26596    bytes ( 36.0%)
   bytes matched               31 / 44    functions ( 70.5%)       9568 / 26596    bytes ( 36.0%)
  unit src/main/33EE8.c
-  matched under the rules    201 / 216   functions ( 93.1%)      47156 / 54892    bytes ( 85.9%)
-  bytes matched              202 / 216   functions ( 93.5%)      47648 / 54892    bytes ( 86.8%)
+  matched under the rules    202 / 216   functions ( 93.5%)      47912 / 54892    bytes ( 87.3%)
+  bytes matched              203 / 216   functions ( 94.0%)      48404 / 54892    bytes ( 88.2%)
  unit src/main/41554.c
   matched under the rules     70 / 79    functions ( 88.6%)      15876 / 23900    bytes ( 66.4%)
   bytes matched               70 / 79    functions ( 88.6%)      15876 / 23900    bytes ( 66.4%)
@@ -126,7 +126,7 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules      9 / 12    functions ( 75.0%)       1492 / 3512     bytes ( 42.5%)
   bytes matched                9 / 12    functions ( 75.0%)       1492 / 3512     bytes ( 42.5%)
  MATCH-PENDING (bytes match, a [match] rule fails): 4
-   func_8004F9D8                src/main/33EE8.c:5829: R17 self-assignment
+   func_8004F9D8                src/main/33EE8.c:5815: R17 self-assignment
    func_8005FE24                src/main/48D0C.c:1745: R17 local 'rect' is never used
    func_800602F8                src/main/48D0C.c:1908: R17 local 'rect' is never used
    func_80063B00                src/main/51BE4.c:748: R17 self-assignment

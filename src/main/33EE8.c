@@ -1113,8 +1113,6 @@ void func_800468F8( void )
     D_800D2628 = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80046908);
-#ifdef NON_MATCHING
 /*
 ================
 func_80046908
@@ -1124,11 +1122,6 @@ it is a step (D_800D262C counts four). Each step a party member may lose its fla
 and 0x10 (1 in 16), gains 1 of unk_4 up to unk_6 or, each fourth step, of unk_8 up to unk_A by
 its equipment (D_800139CC flags), and with flag 0x80 loses D_80011AB0[0] of unk_4 (to 1) with
 a screen flash
-
-NON_MATCHING: 5 words, registers only: retail loads the step x into v0 and takes its absolute
-value in a copy (a2), and leaves the delay slot of the second test empty; here x is loaded
-straight into a2. Tried: the order of the loads and tests, assignment in the test, a ternary,
-the declaration order, || for the | test
 ================
 */
 void func_80046908( void )
@@ -1144,14 +1137,8 @@ void func_80046908( void )
         func_800468F8();
         D_800D262C = 0;
     } else {
-        dx = player->unk_4;
-        dz = player->unk_8;
-        if ( dx < 0 ) {
-            dx = -dx;
-        }
-        if ( dz < 0 ) {
-            dz = -dz;
-        }
+        dx = abs( player->unk_4 );
+        dz = abs( player->unk_8 );
         if ( dx | dz ) {
             D_800D2628 += dx;
             D_800D262A += dz;
@@ -1193,7 +1180,6 @@ void func_80046908( void )
         }
     }
 }
-#endif
 
 /*
 ================
