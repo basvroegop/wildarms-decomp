@@ -52,6 +52,11 @@ setup)
     rm -rf "$d"; mkdir -p "$d"
     $(mkvar CPP) $(mkvar CPPFLAGS) -DNON_MATCHING -DPERMUTER "$src" > "$d/base.c"
     python3 $P/strip_other_fns.py "$d/base.c" "$func"
+    # The permuter's type map loses members of untagged aggregates ("No field unk_C in struct None"):
+    # give each "typedef struct {" / "typedef union {" a tag of its own. Tags do not change the code.
+    awk '{ while (match($0, /typedef (struct|union)[ \t]*\{/)) { n++; kw = substr($0, RSTART + 8, RLENGTH - 9); sub(/[ \t]*$/, "", kw);
+            $0 = substr($0, 1, RSTART - 1) "typedef " kw " _perm_anon" n " {" substr($0, RSTART + RLENGTH) } print }' \
+        "$d/base.c" > "$d/base.c.tmp" && mv "$d/base.c.tmp" "$d/base.c"
     # A definition: "func(" ... ")" then "{", with no ";" in between (the parameters may wrap onto
     # several lines, as every overlay handler's do).
     tr '\n' ' ' < "$d/base.c" | grep -q "\b$func *([^;{]*) *{" || { echo "$func has no body in $src under NON_MATCHING" >&2; exit 1; }
