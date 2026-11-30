@@ -378,6 +378,49 @@ draft.
   FAEC; cdef12 func_8017D6AC and cdgd10 func_8017D16C have unused 0x40 / 0x20 first locals
   (group B, no sibling with a real local there yet).
 
+### Part 9 (2026-11-30): what closed, and why
+
+cdef/cdgd under the rules: 548 -> 554 of 655 (cdef 303 -> 309, cdgd 245).
+
+- **Twin porter:** a same-unit twin whose source calls a function with no declaration in sight
+  (the R25 exception of func_8006C6A0) now ports with the call left unprototyped; a callee the
+  target's own unit defines in C needs nothing when defined first, and otherwise gets its
+  prototype from that definition (cdef05 func_8017C394 is s32 where its twin's func_8017C234 is
+  void). Test: cdef05 func_8017FB40 reverted to asm and ported from func_8017DEB0 gives the hand
+  port byte for byte. The dry run finds no further C/asm twin group in cdef/cdgd.
+- **Template copies with other constants** (the CDSTG part 9 lead): a scratch scan of every
+  cdef/cdgd and main function, opcodes and registers with all immediates masked (also opcodes
+  alone), finds no group with an asm overlay member and a C member.
+- **cdef05 func_8018087C** (CLUT fade to the complement and back): D_801814B0 is one
+  u16[4][256] (rows 0..2 saved, row 3 the work row; retail addresses row 3 as base + 0x600), so
+  the two splat labels are one object (config/symbols.cdef05.txt). Retail keeps &area in one
+  register from the struct copy on (as main's func_80069CE0 does with its copies of D_800C8DBC):
+  a pointer to the copy. Step 1 clears its row count before the step's stores.
+- **cdef09, group B under B2** (the unused 0x40 above the outgoing arguments is cdef06
+  func_8017CB60's burst slot, first among the locals): func_8018074C (same template as cdef08
+  func_8017F2B8: entry set first, the angle step in the for header, live counted after the
+  place call), func_8017E9F0 (move set first in each body, used for every field),
+  func_8017DD28 (its colour MATRIX and CVECTOR are local initialisers: the unit's rodata
+  D_8017C030/D_8017C050, INCLUDE_RODATA lines gone), func_8017D4D8 (the scatter offset as its
+  own local `ofs`, the length with its own `dist`), func_8017EDA8 (step 1 also works through
+  move, set after func_800A17F0: that alone gives move retail's register in both steps; with
+  &entry->unk_4 written out in step 1, rec / i / move came out renumbered).
+- **Parked with drafts (reason in each banner):** cdef05 func_8017F220 (260 words: the entry
+  loop's strength-reduced pointer; moving move into each path as in the cdef09 handlers does
+  not help), cdef09 func_8017E194 (step 1's head: retail reloads unk_4 around the step
+  store, as if the step were a stack variable), cdef08 func_8017F2B8 (53 words now; retail
+  reduces move to its own register and copies it).
+- **Tried, still open:** cdef09 func_8017CFE8 (the late load of the end's vz is not a constant
+  association; retail loads it after storing vx).
+- **Permuter:** its type map crashes on the unnamed `typedef struct { ... }` types ("No field
+  unk_C in struct None"); naming each anonymous struct in a scratch base.c (`typedef struct
+  _anonN {`) lets the searches run. Request for tools/permute: do that in `setup`.
+- **Not attempted:** the F084 family (cdef00 FAF4, cdef01 F084, cdef02 F7E0, cdef03 80FC0),
+  cdef00 ED20, cdef08 C6F4, D1D8. cdef09 func_8017FAEC looked at only: four steps with a
+  camera call per step; 0x30 unread bytes at sp+0x20 (no type or sibling: group B without a
+  sibling), and step 3 adds jitter to a VECTOR at sp+0x50 that is never initialised or read
+  (an original bug, R36, once the rest is written).
+
 ## 6. BIN\CDSTG.BIN: modules cdstg000-cdstg127 (this lane)
 
 ### Load and run

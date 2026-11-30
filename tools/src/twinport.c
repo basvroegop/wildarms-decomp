@@ -22,7 +22,9 @@
       of each referenced symbol it cannot see yet, copied from the source's declaration and renamed;
       a declaration that comes from a shared header becomes an #include of that header instead. A
       function no header of the source declares (a handler defined before its table) gets a prototype
-      made from the head of its C definition in the source unit.
+      made from the head of its C definition in the source unit. A function the source calls with no
+      declaration in sight at all (an R25 exception: no prototype, as retail's call shows) stays
+      undeclared in the target too.
    4. The modules are rebuilt; a target is kept only if its module builds, the function is byte-exact,
       the module's byte gate (config/checksums.sha1) passes and the rule checker has no [match] finding
       for it. Otherwise its unit and header are restored byte for byte, and the module is rebuilt.
@@ -601,6 +603,24 @@ static int declared_in(vfs_t *v, const strvec_t *files, const char *name, const 
     return 0;
 }
 
+/* Does any file of the list declare or define name in its code (comments and strings blanked)? */
+static int declared_in_code(vfs_t *v, const strvec_t *files, const char *name)
+{
+    for (int i = 0; i < files->n; i++) {
+        const char *t = vfs_text(v, files->v[i]);
+        if (!has_word(t, name))
+            continue;
+        char *c = strip_comments(t);
+        strvec_t one = {0};
+        sv_push(&one, files->v[i]);
+        int seen = declared_in(v, &one, name, c);
+        free(c);
+        if (seen)
+            return 1;
+    }
+    return 0;
+}
+
 /* Names a file defines that a body could use: macros, typedefs, struct/union/enum tags, enum constants
    and functions with bodies (static inline helpers). */
 /* the text of #define name in path (whitespace runs as one blank), or NULL */
@@ -848,6 +868,16 @@ static char *proto_from_definition(const char *path, const char *name)
         return xasprintf("%.*s;\n", end - start, f->text + start);
     }
     return NULL;
+}
+
+/* Offset of name's C definition (its head) in path, or -1. */
+static long defn_offset(const char *path, const char *name)
+{
+    srcfile_t *f = src_load(path);
+    for (int i = 0; i < f->nfn; i++)
+        if (!strcmp(f->fn[i].name, name) && f->fn[i].open >= 0)
+            return f->tok[f->fn[i].head].off;
+    return -1;
 }
 
 /* Section of a target symbol in the linked module: "past" (absolute: the undefined-symbols list),
@@ -1490,6 +1520,21 @@ static void build_plan(plan_t *p, ruleset_t *rs)
                 }
             }
         }
+        /* a function the target's own unit defines in C: defined before the target, it needs
+           nothing; after it, its prototype comes from its own definition, not from the source's
+           (the twin's callee may differ in return type: an implicit int, a void) */
+        if (strcmp(y, p->dname)) {
+            long off = defn_offset(c_path, y);
+            if (off >= 0 && off < il)
+                continue;
+            char *own = off >= 0 ? proto_from_definition(c_path, y) : NULL;
+            if (own) {
+                nd = own;
+                is_private = 1;
+                if (!decl)
+                    decl = own;
+            }
+        }
         /* a declaration the target's unit header already has: replaced when the source's differs
            (an earlier placeholder prototype) */
         char *old = find_decl(htext, y);
@@ -1513,6 +1558,13 @@ static void build_plan(plan_t *p, ruleset_t *rs)
         if (seen)
             continue;
         if (!decl) {
+            /* the source sees no declaration of x at all (its unit and every file it includes): it
+               calls x without a prototype (an R25 exception, e.g. func_8006C6A0), and so does the
+               target; the byte gate decides whether the target's view agrees */
+            if (!declared_in_code(&vfs, &sinc, x)) {
+                hl = xasprintf("%s(%s: called without a prototype, as in the source)\n", hl, y);
+                continue;
+            }
             notport(p, "no declaration of %s in a header the source includes, and no C definition with a "
                        "prototype in %s", x, sf->unit);
             return;

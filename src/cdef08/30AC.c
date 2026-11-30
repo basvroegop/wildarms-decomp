@@ -66,7 +66,9 @@ colours and camera return over 32 frames
 NON_MATCHING: register/frame. The overlays build at -G0 now, which gives retail's hoisted
 &D_8017F9D4; still open: retail's frame is 8 bytes smaller and its loop pointer is
 &entry->unk_4 (this build: &entry->unk_4.unk_1C.vz); 56 of 200 words differ (53 with the angle
-step in the for header; move set at the loop top: worse)
+step in the for header, kept here as cdef09 func_8018074C, the same template, has it; move set at
+the loop top, move from rec->unk_8[i], or step 2 without move: worse). Retail reduces move to a
+register of its own (rec + 0xC, 0x40 a pass) and copies it after func_800A17F0
 ================
 */
 void func_8017F2B8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
@@ -86,7 +88,7 @@ void func_8017F2B8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         entry = rec->unk_8;
         angle = 0;
         step = 0x1000 / rec->unk_4;
-        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+        for ( i = 0; i < rec->unk_4; i++, entry++, angle += step ) {
             if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
                 func_800A17F0( entry, obj, entry->unk_1, 1 );
                 move = &entry->unk_4;
@@ -107,7 +109,6 @@ void func_8017F2B8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 move->unk_1C.vy = move->unk_2C.vy;
                 move->unk_1C.vz = move->unk_2C.vz;
             }
-            angle += step;
         }
         D_8017F9D4.r = D_8017F9D4.g = D_8017F9D4.b = 0x20;
         func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );

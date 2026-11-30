@@ -1667,11 +1667,11 @@ module cdef04 (build/blobs/CDEF_04.BIN)
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.cdef04.txt; excluded from both numbers): 0
 module cdef05 (build/blobs/CDEF_05.BIN)
-  matched under the rules     30 / 35    functions ( 85.7%)      14904 / 21604    bytes ( 69.0%)
-  bytes matched               30 / 35    functions ( 85.7%)      14904 / 21604    bytes ( 69.0%)
+  matched under the rules     31 / 35    functions ( 88.6%)      16444 / 21604    bytes ( 76.1%)
+  bytes matched               31 / 35    functions ( 88.6%)      16444 / 21604    bytes ( 76.1%)
  unit src/cdef05/0.c
-  matched under the rules     30 / 35    functions ( 85.7%)      14904 / 21604    bytes ( 69.0%)
-  bytes matched               30 / 35    functions ( 85.7%)      14904 / 21604    bytes ( 69.0%)
+  matched under the rules     31 / 35    functions ( 88.6%)      16444 / 21604    bytes ( 76.1%)
+  bytes matched               31 / 35    functions ( 88.6%)      16444 / 21604    bytes ( 76.1%)
  MATCH-PENDING (bytes match, a [match] rule fails): 0
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.cdef05.txt; excluded from both numbers): 0
@@ -1706,11 +1706,11 @@ module cdef08 (build/blobs/CDEF_08.BIN)
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.cdef08.txt; excluded from both numbers): 0
 module cdef09 (build/blobs/CDEF_09.BIN)
-  matched under the rules     17 / 28    functions ( 60.7%)       5876 / 19132    bytes ( 30.7%)
-  bytes matched               17 / 28    functions ( 60.7%)       5876 / 19132    bytes ( 30.7%)
+  matched under the rules     22 / 28    functions ( 78.6%)      12092 / 19132    bytes ( 63.2%)
+  bytes matched               22 / 28    functions ( 78.6%)      12092 / 19132    bytes ( 63.2%)
  unit src/cdef09/54.c
-  matched under the rules     17 / 28    functions ( 60.7%)       5876 / 19132    bytes ( 30.7%)
-  bytes matched               17 / 28    functions ( 60.7%)       5876 / 19132    bytes ( 30.7%)
+  matched under the rules     22 / 28    functions ( 78.6%)      12092 / 19132    bytes ( 63.2%)
+  bytes matched               22 / 28    functions ( 78.6%)      12092 / 19132    bytes ( 63.2%)
  MATCH-PENDING (bytes match, a [match] rule fails): 0
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.cdef09.txt; excluded from both numbers): 0

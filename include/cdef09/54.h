@@ -11,6 +11,7 @@
 // .data (still assembly)
 extern s32                  D_80180B3C[8];  // the groups func_8017CBCC picked
 extern s32                  D_80180B5C[8];  // and their slots
+extern CVECTOR              D_80180B7C;     // the light colour of func_8018074C
 extern VECTOR               D_80180B80;     // where func_801804EC turns the view to
 extern s32                  D_80180BB0[2];  // the ring's inner and outer radius (func_801803AC)
 

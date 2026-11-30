@@ -12,6 +12,7 @@
 extern u8                   D_80181464[7];  // the delays of func_8017D1E8's pairs
 extern u8                   D_8018146C[7];  // their kinds
 extern CVECTOR              D_801814AC;     // the light colour of func_8017DB18
+extern u16                  D_801814B0[4][256]; // func_8018087C's CLUT rows: 0..2 saved, 3 the work row
 
 void func_8017D448( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 void func_8017C000( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );

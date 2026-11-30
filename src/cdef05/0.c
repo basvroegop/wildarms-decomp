@@ -1161,6 +1161,162 @@ void func_8017EEDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 }
 
 INCLUDE_ASM("asm/cdef05/nonmatchings/0", func_8017F220);
+#ifdef NON_MATCHING
+/*
+================
+func_8017F220
+
+Effect handler. The record's place is the target unit's (func_80071A8C) raised by its
+func_80071A94 offset. Step 1: the record moves on; each entry with a model turns it on
+(func_80078A7C, flags 0x1 and 0x4, unk_2 3) at the place plus ofs[][i], aims it at a random
+point along x (( rand() % 64 - 32 ) * 0xA00), half a turn more when the record target is a
+party unit, and stretches it to that length; an entry without one shows its object (kind unk_1,
+1) at the place plus ofs[][i - 2]. Step 2: each model steps its move with a random jitter of
+-3..2 * 0xA00 on each axis, aims and stretches the same way and shows func_800A1BB0's kind 0,
+0x6D at the move's end every sixth frame until its frames run out; each object stays at its
+place, counting its frames down. When nothing is left, sound 0x25, func_8017C2B4 from the unit
+on the target, and the record ends, taking one from D_800D3034
+NON_MATCHING: 260 of 584 words differ: the entry loop's strength-reduced pointer (retail
+walks &entry->unk_4.unk_2C.vz in step 1 and computes &entry->unk_4 from entry, apart) and the s0 /
+s1 choice in step 2; the prologue schedules the ofs stores in source order
+================
+*/
+void func_8017F220( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkMove_8006C250        aim;
+    VECTOR                  d;
+    s32                     ofs[3][2];
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     live;
+    s32                     angle;
+    s32                     dy;
+    s32                     dxz;
+
+    ofs[0][0] = -0x5000;
+    ofs[0][1] = 0x5000;
+    ofs[1][0] = -0x6400;
+    ofs[1][1] = -0x6400;
+    ofs[2][0] = -0xBE00;
+    ofs[2][1] = -0xBE00;
+    aim.unk_C = func_80071A8C( D_8012D3F0[rec - D_800D2CDC].unk_0 )->unk_2C;
+    func_8006CEF4( &aim.unk_C, func_80071A94( D_8012D3F0[rec - D_800D2CDC].unk_0 ) );
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( entry->unk_0 & 0x1 ) {
+                if ( func_800A1778( entry, &model, &obj ) ) {
+                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    model->unk_1 |= 0x1;
+                    model->unk_1 |= 0x4;
+                    model->unk_2 = 3;
+                    aim.unk_2C.vx = aim.unk_C.vx + ofs[0][i];
+                    aim.unk_2C.vy = aim.unk_C.vy + ofs[1][i];
+                    aim.unk_2C.vz = aim.unk_C.vz + ofs[2][i];
+                    func_8006CF9C( &aim, &model->unk_4 );
+                    entry->unk_4.unk_C.vx = ( rand() % 64 - 32 ) * 0xA00;
+                    entry->unk_4.unk_C.vy = 0;
+                    entry->unk_4.unk_C.vz = 0;
+                    // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
+                    // (5BA18.h)
+                    angle = func_8006C6A0( aim.unk_2C.vz, aim.unk_2C.vx, entry->unk_4.unk_C.vz,
+                                           entry->unk_4.unk_C.vx );
+                    model->unk_4.unk_4.vy = angle;
+                    if ( D_8012D3F0[rec - D_800D2CDC].unk_4->unk_4 ) {
+                        model->unk_4.unk_4.vy = angle + 0x800;
+                    }
+                    model->unk_4.unk_4.vx = func_8006C7B8( aim.unk_2C.vy, aim.unk_2C.vz,
+                                                           entry->unk_4.unk_C.vy,
+                                                           entry->unk_4.unk_C.vz ) & 0xFFF;
+                    dy = ( entry->unk_4.unk_C.vy - aim.unk_2C.vy ) / 256;
+                    d.vx = ( entry->unk_4.unk_C.vx - aim.unk_2C.vx ) / 256;
+                    d.vy = ( entry->unk_4.unk_C.vy - aim.unk_2C.vy ) / 256;
+                    d.vz = ( entry->unk_4.unk_C.vz - aim.unk_2C.vz ) / 256;
+                    dxz = SquareRoot0( d.vx * d.vx + d.vz * d.vz );
+                    model->unk_4.unk_1C.vy = ( SquareRoot0( dy * dy + dxz * dxz ) << 12 ) / 100;
+                } else {
+                    func_800A17F0( entry, obj, entry->unk_1, 1 );
+                    entry->unk_4.unk_2C.vx = aim.unk_C.vx + ofs[0][i - 2];
+                    entry->unk_4.unk_2C.vy = aim.unk_C.vy + ofs[1][i - 2];
+                    entry->unk_4.unk_2C.vz = aim.unk_C.vz + ofs[2][i - 2];
+                    move = &entry->unk_4;
+                    func_8006CF9C( move, &obj->unk_4 );
+                }
+            }
+        }
+        break;
+    case 2:
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( entry->unk_0 & 0x1 ) {
+                move = &entry->unk_4;
+                if ( func_800A1778( entry, &model, &obj ) ) {
+                    aim.unk_2C.vx = aim.unk_C.vx + ofs[0][i];
+                    aim.unk_2C.vy = aim.unk_C.vy + ofs[1][i];
+                    aim.unk_2C.vz = aim.unk_C.vz + ofs[2][i];
+                    func_8006CF9C( &aim, &model->unk_4 );
+                    func_8006C250( move );
+                    entry->unk_4.unk_2C.vx += ( rand() % 6 - 3 ) * 0xA00;
+                    entry->unk_4.unk_2C.vy += ( rand() % 6 - 3 ) * 0xA00;
+                    entry->unk_4.unk_2C.vz += ( rand() % 6 - 3 ) * 0xA00;
+                    // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
+                    // (5BA18.h)
+                    angle = func_8006C6A0( aim.unk_2C.vz, aim.unk_2C.vx, entry->unk_4.unk_2C.vz,
+                                           entry->unk_4.unk_2C.vx );
+                    model->unk_4.unk_4.vy = angle;
+                    if ( D_8012D3F0[rec - D_800D2CDC].unk_4->unk_4 ) {
+                        model->unk_4.unk_4.vy = angle + 0x800;
+                    }
+                    model->unk_4.unk_4.vx = func_8006C7B8( aim.unk_2C.vy, aim.unk_2C.vz,
+                                                           entry->unk_4.unk_2C.vy,
+                                                           entry->unk_4.unk_2C.vz );
+                    dy = ( entry->unk_4.unk_2C.vy - aim.unk_2C.vy ) / 256;
+                    d.vx = ( entry->unk_4.unk_2C.vx - aim.unk_2C.vx ) / 256;
+                    d.vy = ( entry->unk_4.unk_2C.vy - aim.unk_2C.vy ) / 256;
+                    d.vz = ( entry->unk_4.unk_2C.vz - aim.unk_2C.vz ) / 256;
+                    dxz = SquareRoot0( d.vx * d.vx + d.vz * d.vz );
+                    model->unk_4.unk_1C.vy = ( SquareRoot0( dy * dy + dxz * dxz ) << 12 ) / 100;
+                    if ( entry->unk_4.unk_4 % 6 == 0 ) {
+                        func_800641E0( 0x1B );
+                        func_800A1BB0( ctx, 0, 0x6D, entry->unk_4.unk_2C, 0x7D00 );
+                    }
+                    if ( entry->unk_4.unk_4 > 0 ) {
+                        live++;
+                    } else {
+                        entry->unk_0 &= ~0x1;
+                        model->unk_0 = 0;
+                    }
+                } else {
+                    entry->unk_4.unk_2C.vx = aim.unk_C.vx + ofs[0][i - 2];
+                    entry->unk_4.unk_2C.vy = aim.unk_C.vy + ofs[1][i - 2];
+                    entry->unk_4.unk_2C.vz = aim.unk_C.vz + ofs[2][i - 2];
+                    func_8006CF9C( &entry->unk_4, &obj->unk_4 );
+                    if ( entry->unk_4.unk_4 > 0 ) {
+                        entry->unk_4.unk_4--;
+                        live++;
+                    } else {
+                        entry->unk_0 &= ~0x1;
+                        obj->unk_0 = 0;
+                    }
+                }
+            }
+        }
+        if ( !live ) {
+            func_800641E0( 0x25 );
+            func_8017C2B4( ctx, D_8012D3F0[rec - D_800D2CDC].unk_0, D_8012D3F0[rec - D_800D2CDC].unk_4 );
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+        break;
+    }
+}
+#endif
 
 /*
 ================
@@ -1295,7 +1451,183 @@ INCLUDE_ASM("asm/cdef05/nonmatchings/0", func_80180114);
 
 INCLUDE_ASM("asm/cdef05/nonmatchings/0", func_801804E4);
 
-INCLUDE_ASM("asm/cdef05/nonmatchings/0", func_8018087C);
+/*
+================
+func_8018087C
+
+Effect handler that fades the target unit's CLUT row (D_800C8DE0's place, down by the unit's
+unk_0) to its complement and back, through the buffer D_801814B0 (rows 0..2 saved, row 3 the
+work row). Step 1 saves the row (StoreImage). Step 2 moves each colour's r, g and b by the
+timer (unk_6, +4 a frame) toward 0x1F minus itself, then holds from 0x21 and at 0x61 runs
+func_8017C07C from the unit on the target. Step 3 moves them back the same way; at 0x21 the
+record ends and takes one from D_800D3034. Bit 0x8000 of the unit's unk_100 is set while it runs
+================
+*/
+void func_8018087C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkArea_80069CE0 area;
+    UnkArea_80069CE0 *pa;   // retail keeps &area in one register from the copy on (so does
+                            // func_80069CE0 with its copies of D_800C8DBC)
+    RECT             rect;
+    UnkUnit_80071C48 *unit;
+    u16              *src;
+    u16              *dst;
+    s32              i;
+    s32              j;
+    s32              r;
+    s32              g;
+    s32              b;
+    s32              tr;
+    s32              tg;
+    s32              tb;
+
+    area = D_800C8DE0;
+    pa = &area;
+    DrawSync( 0 );
+    unit = D_8012D3F0[rec - D_800D2CDC].unk_4;
+    unit->unk_100 |= 0x8000;
+    pa->unk_6 += unit->unk_0;
+    switch ( rec->unk_0 ) {
+    case 1:
+        i = 0;  // retail clears the row count before the step's stores
+        rec->unk_0++;
+        rec->unk_6 = 0;
+        for ( ; i < 1; i++ ) {
+            setRECT( &rect, pa->unk_4, pa->unk_6, 0x70, 1 );
+            StoreImage( &rect, (u_long *)D_801814B0[unit->unk_0 + i] );
+            DrawSync( 0 );
+            pa->unk_6++;
+        }
+        break;
+    case 2:
+        rec->unk_6 += 4;
+        if ( rec->unk_6 > 0x60 ) {
+            rec->unk_6 = 0;
+            rec->unk_0++;
+            func_8006DCEC( ctx, unit->unk_1D0, 0 );
+            func_8017C07C( ctx, D_8012D3F0[rec - D_800D2CDC].unk_0, D_8012D3F0[rec - D_800D2CDC].unk_4 );
+        } else if ( rec->unk_6 > 0x20 ) {
+            func_8006DCEC( ctx, unit->unk_1D0, 1 );
+        } else {
+            for ( i = 0; i < 1; i++ ) {
+                src = D_801814B0[unit->unk_0 + i];
+                dst = D_801814B0[3];
+                for ( j = 0; j < 0x70; j++ ) {
+                    r = *src & 0x1F;
+                    g = ( *src >> 5 ) & 0x1F;
+                    b = ( *src >> 10 ) & 0x1F;
+                    tr = 0x1F - r;
+                    tg = 0x1F - g;
+                    tb = 0x1F - b;
+                    if ( tr < r ) {
+                        r -= rec->unk_6;
+                        if ( r < tr ) {
+                            r = tr;
+                        }
+                    }
+                    if ( r < tr ) {
+                        r += rec->unk_6;
+                        if ( r > tr ) {
+                            r = tr;
+                        }
+                    }
+                    if ( tg < g ) {
+                        g -= rec->unk_6;
+                        if ( g < tg ) {
+                            g = tg;
+                        }
+                    }
+                    if ( g < tg ) {
+                        g += rec->unk_6;
+                        if ( g > tg ) {
+                            g = tg;
+                        }
+                    }
+                    if ( tb < b ) {
+                        b -= rec->unk_6;
+                        if ( b < tb ) {
+                            b = tb;
+                        }
+                    }
+                    if ( b < tb ) {
+                        b += rec->unk_6;
+                        if ( b > tb ) {
+                            b = tb;
+                        }
+                    }
+                    *dst++ = r | ( g << 5 ) | ( b << 10 ) | ( *src++ & 0x8000 );
+                }
+                setRECT( &rect, pa->unk_4, pa->unk_6, 0x70, 1 );
+                LoadImage( &rect, (u_long *)D_801814B0[3] );
+                DrawSync( 0 );
+                pa->unk_6++;
+            }
+        }
+        break;
+    case 3:
+        rec->unk_6 += 4;
+        if ( rec->unk_6 > 0x20 ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+            unit->unk_100 &= ~0x8000;
+        } else {
+            for ( i = 0; i < 1; i++ ) {
+                src = D_801814B0[unit->unk_0 + i];
+                dst = D_801814B0[3];
+                for ( j = 0; j < 0x70; j++ ) {
+                    tr = *src & 0x1F;
+                    tg = ( *src >> 5 ) & 0x1F;
+                    tb = ( *src >> 10 ) & 0x1F;
+                    r = 0x1F - tr;
+                    g = 0x1F - tg;
+                    b = 0x1F - tb;
+                    if ( tr < r ) {
+                        r -= rec->unk_6;
+                        if ( r < tr ) {
+                            r = tr;
+                        }
+                    }
+                    if ( r < tr ) {
+                        r += rec->unk_6;
+                        if ( r > tr ) {
+                            r = tr;
+                        }
+                    }
+                    if ( tg < g ) {
+                        g -= rec->unk_6;
+                        if ( g < tg ) {
+                            g = tg;
+                        }
+                    }
+                    if ( g < tg ) {
+                        g += rec->unk_6;
+                        if ( g > tg ) {
+                            g = tg;
+                        }
+                    }
+                    if ( tb < b ) {
+                        b -= rec->unk_6;
+                        if ( b < tb ) {
+                            b = tb;
+                        }
+                    }
+                    if ( b < tb ) {
+                        b += rec->unk_6;
+                        if ( b > tb ) {
+                            b = tb;
+                        }
+                    }
+                    *dst++ = r | ( g << 5 ) | ( b << 10 ) | ( *src++ & 0x8000 );
+                }
+                setRECT( &rect, pa->unk_4, pa->unk_6, 0x70, 1 );
+                LoadImage( &rect, (u_long *)D_801814B0[3] );
+                DrawSync( 0 );
+                pa->unk_6++;
+            }
+        }
+        break;
+    }
+}
 
 /*
 ================

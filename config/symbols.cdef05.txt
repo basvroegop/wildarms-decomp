@@ -13,3 +13,6 @@ func_8017C2B4 = 0x8017C2B4; // type:func
 // ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
 // owner open; btl_local.h, 8CCB8.h) =====
 D_8012D3F0 = 0x8012D3F0; // size:0x280
+
+// ===== .data (still asm): func_8018087C's CLUT buffer, rows 0..2 saved and 3 the work row =====
+D_801814B0 = 0x801814B0; // size:0x800
