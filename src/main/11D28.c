@@ -30,11 +30,6 @@ void func_80022980( s32 arg0 )
     D_800D2EFC = arg0;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: exact if D_800D3024 is volatile (retail keeps its store ahead of the volatile
-// stores to D_800D300C and D_801322B8; as a plain object GCC schedules it after them). The only
-// evidence for volatile is this store order, so the declaration is left plain: deferred
-// (AGENTS.md, "Uitgestelde besluiten").
 /*
 ================
 func_8002298C
@@ -81,9 +76,6 @@ void func_8002298C( void )
     ClearImage( &rect, 0, 0, 0 );
     DrawSync( 0 );
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/11D28", func_8002298C);
-#endif
 
 #ifdef NON_MATCHING
 // NON_MATCHING: 0x14 bytes short. Retail keeps left and top apart from left - 32 and top - 32

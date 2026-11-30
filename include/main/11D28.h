@@ -18,7 +18,9 @@ extern s32              D_80104F00;         // display mask, applied by func_800
 extern s32              D_80104F04;         // the display mask last applied
 extern s32              D_80104F08;         // the frame buffer drawn into, 0 or 1
 extern s32              D_800D3014;
-extern s32              D_800D3024;         // VSync mode of the main loop
+extern volatile s32     D_800D3024;         // VSync mode of the main loop; volatile: see below
+// volatile: re-read after its own store (func_8006C638), reloaded on each pass of a wait loop
+// (func_800784E4), stored ahead of the volatile D_800D300C (func_8002298C)
 extern s16              D_800D3064;         // width of ? (func_80022BB8 centres on it;
 extern s16              D_800D3066;         // height of ? 13CAC reads both signed)
 extern s16              D_800D2FE0;         // bounds around the screen centre (func_80022BB8)

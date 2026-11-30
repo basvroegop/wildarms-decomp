@@ -7,12 +7,6 @@
 
 s16 D_800D2E68;                     /* .sbss common: this unit reaches it through $gp */
 
-#ifdef NON_MATCHING
-// NON_MATCHING: exact (compiled) only with a volatile read of D_800D3024 in the index: retail
-// stores mode and loads it back for the table index; a plain object gives the index from s0.
-// Not from an aliasing store (unk_7524 first: the load stays ahead of both stores in retail).
-// volatile on D_800D3024 is deferred (AGENTS.md); this is its second witness, after 11D28's
-// func_8002298C
 /*
 ================
 func_8006C638
@@ -30,9 +24,6 @@ void func_8006C638( s32 mode )
     ctx->unk_7520 = D_800C8E04[D_800D3024];
     ctx->unk_7524 = 0;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006C638);
-#endif
 
 /*
 ================

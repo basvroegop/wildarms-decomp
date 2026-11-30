@@ -117,11 +117,12 @@ void func_8006656C( u_long *ot, s32 buf )
     RECT rect;
     DR_AREA *area;
     u32 div;
+    u32 mode;
 
     if ( D_800D2C4E & 0x4 ) {
         div = 1;
-        if ( D_800D3024 != 0 ) {
-            div = D_800D3024;
+        if ( ( mode = D_800D3024 ) != 0 ) {
+            div = mode;
         }
 
         bar = &D_80132458[buf][0];

@@ -1,7 +1,7 @@
 gcc -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -o build/tools/progress tools/src/progress.c tools/src/csrc.c tools/src/elf.c tools/src/mips.c tools/src/module.c tools/src/rules.c tools/src/util.c
 module main (extracted/WILDARMS.EXE)
-  matched under the rules   1417 / 1641  functions ( 86.3%)     343288 / 584320   bytes ( 58.8%)
-  bytes matched             1421 / 1641  functions ( 86.6%)     345320 / 584320   bytes ( 59.1%)
+  matched under the rules   1419 / 1641  functions ( 86.5%)     343948 / 584320   bytes ( 58.9%)
+  bytes matched             1423 / 1641  functions ( 86.7%)     345980 / 584320   bytes ( 59.2%)
  unit src/main/10770.c
   matched under the rules     13 / 15    functions ( 86.7%)       1944 / 5212     bytes ( 37.3%)
   bytes matched               13 / 15    functions ( 86.7%)       1944 / 5212     bytes ( 37.3%)
@@ -9,8 +9,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules      4 / 4     functions (100.0%)        348 / 348      bytes (100.0%)
   bytes matched                4 / 4     functions (100.0%)        348 / 348      bytes (100.0%)
  unit src/main/11D28.c
-  matched under the rules      4 / 7     functions ( 57.1%)        528 / 1664     bytes ( 31.7%)
-  bytes matched                4 / 7     functions ( 57.1%)        528 / 1664     bytes ( 31.7%)
+  matched under the rules      5 / 7     functions ( 71.4%)       1084 / 1664     bytes ( 65.1%)
+  bytes matched                5 / 7     functions ( 71.4%)       1084 / 1664     bytes ( 65.1%)
  unit src/main/123A8.c
   matched under the rules     12 / 13    functions ( 92.3%)       1688 / 1932     bytes ( 87.4%)
   bytes matched               12 / 13    functions ( 92.3%)       1688 / 1932     bytes ( 87.4%)
@@ -69,8 +69,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     40 / 58    functions ( 69.0%)       8408 / 23236    bytes ( 36.2%)
   bytes matched               40 / 58    functions ( 69.0%)       8408 / 23236    bytes ( 36.2%)
  unit src/main/5BA18.c
-  matched under the rules    127 / 135   functions ( 94.1%)      23124 / 27736    bytes ( 83.4%)
-  bytes matched              127 / 135   functions ( 94.1%)      23124 / 27736    bytes ( 83.4%)
+  matched under the rules    128 / 135   functions ( 94.8%)      23228 / 27736    bytes ( 83.7%)
+  bytes matched              128 / 135   functions ( 94.8%)      23228 / 27736    bytes ( 83.7%)
  unit src/main/62670.c
   matched under the rules     16 / 21    functions ( 76.2%)       5148 / 8876     bytes ( 58.0%)
   bytes matched               16 / 21    functions ( 76.2%)       5148 / 8876     bytes ( 58.0%)

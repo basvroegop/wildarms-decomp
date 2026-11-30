@@ -370,6 +370,10 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   (bij een andere `sp`-offset: `... uses it at sp+0x40, the same slot among its locals`).
   Gevallen zonder zuster met een echte local op die plek blijven open. De checker verandert niet (een R36-label laat
   een ongebruikte local al door); de reviewer controleert bij de merge dat het label een zuster en offset noemt.
+- **H. `volatile` op `D_800D3024` (besluit van de gebruiker, 2026-11-30): geaccepteerd**, zoals `D_800D300C`. Bewijs:
+  `func_8006C638` leest hem direct na zijn eigen store terug, de lege wachtlus in `func_800784E4` laadt hem elke ronde,
+  en `func_8002298C` zet de store vóór die van `D_800D300C`. Met `volatile` blijven alle C-functies exact; 55710's
+  `func_8006656C` leest hem één keer (`if ( ( mode = D_800D3024 ) != 0 ) div = mode;`), zoals retail.
 - **B. Ongebruikte stackruimte: niet met dummies.** Eerst een gerichte pass met expressievormen waarbij GCC zelf
   ruimte maakt (zie het bewijs bij `func_8002DCFC`). Wat dan overblijft, blijft open of `MATCH-PENDING`.
 - **Uitgevoerd (2026-11-27):** A, C en de muisfuncties.
@@ -441,7 +445,6 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Lokale variabele met een handleradres (55710) | `func_80068D1C` (al byte-exact), `func_800681C8`, `func_8006839C`: alleen exact met een local die bovenaan het adres van `func_800852A4` krijgt. **Bewijs (2026-11-29):** in `func_8006839C` wordt het adres binnen de lus opnieuw in `$a2` opgebouwd, wat een constante niet doet en een local zonder register wel | de local als echt accepteren (R17-genuine), of zoeken naar een andere bron |
 | Recordgrootte bij `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C` | `D_800D2E12` (= `D_800D2E0C`+6, als byte gebruikt), `D_800D2DFA`; `func_8008225C` (712B4) en `func_800871B4` (74684) zijn exact met `D_800D2DFA` als losse `s16`; maar `UnkStruct_800D2E04` is 8 bytes en 7EDCC gebruikt `unk_6` (2026-11-29) | records van 6 bytes met losse +6-globals, of 8 bytes met een member op +6 |
 | Welke callee een waarde teruggeeft | 48D0C: `func_8005C130` | `func_8005C054`, `func_80045954` of `func_80057DEC` als impliciete `int` |
-| `volatile` op `D_800D3024` | 11D28: `func_8002298C`; 5BA18: `func_8006C638`; 6491C: `func_800784E4` | **onderzocht (2026-11-30):** met `volatile` zijn alle drie exact; de lege vertragingslus in `func_800784E4` (`for (i = 0; i < D_800D3024 - 1; i++) ;`) leest hem elke ronde. Alle andere C-functies blijven exact; alleen 55710 `func_8006656C` moet hem één keer lezen (`if ( ( mode = D_800D3024 ) != 0 ) div = mode;`, exact). Patch: `/mnt/user/appdata/wildarms-wt/volatile-D_800D3024.patch` (+2 matched) | `volatile` accepteren (zoals `D_800D300C`), of niet |
 | Eigenaar van het leadblok 0x80011420–0x80011498 | 13CAC: `func_8002FAA8` schrijft er tijdens het draaien in (dus minstens deels data, geen rodata) | welke unit het bezit, en of het data is |
 | `func_80079FA8` krijgt een pointer waar main een `VECTOR` by value declareert | cdgd00: `func_8017C01C` (retail geeft `&pos` mee) | een declaratie aan de overlaykant (R1/R6-botsing) of een aanroep zonder prototype (R25) |
 
