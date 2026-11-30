@@ -52,7 +52,46 @@ void func_80154CC4( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg079/nonmatchings/5CC4", func_80154DB8);
+/*
+================
+func_80154DB8
+
+Update handler of func_80154CC4's record: unless main's flags 0x40000000 (a record turned off
+is freed), the buffer's sprite and its draw mode into entry 1 of ordering table 3, its texture
+at the scroll (unk_8, unk_C) / 16 mod 256 (the even part; the odd pixel moves the sprite
+instead, as cdstg017's func_8015BC28); the scroll moves with the player's step, 16 per unit,
+plus 8 in x and -8 in z
+================
+*/
+void func_80154DB8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long  *ot;
+    SPRT    *sprt;
+    s32     x;
+    s32     y;
+    u_long  u;      // the texel offsets, unsigned: retail masks them with andi 0xFE
+    u_long  v;
+
+    ot = arg->unk_0[3];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( D_8015F634->unk_10 & 0x40000000 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    u = rec->unk_8 / 16 % 256;
+    v = rec->unk_C / 16 % 256;
+    sprt = &D_801562A8[buf];
+    setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
+    setUV0( sprt, u & 0xFE, v & 0xFE );
+    addPrim( &ot[1], sprt );
+    addPrim( &ot[1], &D_80156290[buf] );
+    rec->unk_8 += D_8015F634->unk_18->unk_410->unk_4 * 16 + 8;
+    rec->unk_C += D_8015F634->unk_18->unk_410->unk_8 * 16 - 8;
+}
 
 /*
 ================

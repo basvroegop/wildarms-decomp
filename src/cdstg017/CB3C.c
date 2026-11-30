@@ -50,9 +50,6 @@ void func_8015BB3C( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg017/nonmatchings/CB3C", func_8015BC28);
-
-#ifdef NON_MATCHING
 /*
 ================
 func_8015BC28
@@ -61,14 +58,6 @@ Update handler of func_8015BB3C's record: unless main's flags 0x40000000, the bu
 its draw mode into entry 511 of the first ordering table, its texture at the scroll (unk_8,
 unk_C) / 16 mod 256 (the even part; the odd pixel moves the sprite instead); unless main's flag
 0x4 the scroll moves with the player's step, 8 per unit
-
-Parked: 77 of 109 words differ, from one spot: retail masks the texture offset with andi 0xFE,
-where GCC turns u & 0xFE into and -2 (it knows the bits of the % 256 result) and allocates the
-rest around the extra constant. Declaration orders (40 tried) change nothing; u, v as u8 / s8 /
-s16 / u16 are worse. Permuter (types): exact only with u & 0xFE in an int temporary before
-setUV0; texel locals tu / tv for both are exact too, but cdstg060's twin form computes its masks
-inline just before the stores, so the temporaries only steer codegen (a fakematch, not the
-source).
 ================
 */
 void func_8015BC28( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
@@ -77,8 +66,8 @@ void func_8015BC28( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     SPRT    *sprt;
     s32     x;
     s32     y;
-    s32     u;
-    s32     v;
+    u_long  u;      // the texel offsets, unsigned: retail masks them with andi 0xFE
+    u_long  v;
 
     ot = &arg->unk_0[0][511];
     x = D_8015F634->unk_3C->unk_8;
@@ -99,7 +88,6 @@ void func_8015BC28( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     rec->unk_8 += D_8015F634->unk_18->unk_410->unk_4 << 3;
     rec->unk_C += D_8015F634->unk_18->unk_410->unk_8 << 3;
 }
-#endif
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_8015C0F0[1] = {

@@ -61,7 +61,46 @@ void func_80159A84( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg053/nonmatchings/AA5C", func_80159B84);
+/*
+================
+func_80159B84
+
+Update handler of func_80159A84's record: unless main's flags 0x40000000, adds to ordering
+table 0 (entry 511) the buffer's six quads: three rows of two, 160 x 128 each, the left one
+mirrored (width -161, so it ends at x - 1), scrolled down by unk_C / 16 within 128 and moved
+with the screen offset; then, unless main's flags 4, unk_C goes back by eight times the
+player record's unk_8. The scroll is read as unsigned (retail shifts it with srl)
+================
+*/
+void func_80159B84( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long      *ot;
+    POLY_FT4    *poly;
+    s32         x;
+    s32         y;
+    u_long      scroll;
+    s32         i;
+
+    ot = &arg->unk_0[0][511];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( D_8015F634->unk_10 & 0x40000000 ) {
+        return;
+    }
+    scroll = rec->unk_C;
+    for ( i = 0; i < 6; i++ ) {
+        poly = &D_8015AE20[buf][i];
+        if ( i % 2 == 0 ) {
+            setXYWH( poly, x + 160, ( scroll >> 4 & 0x7F ) + i / 2 * 128 - 128 + y, -161, 128 );
+        } else {
+            setXYWH( poly, x + 160, ( scroll >> 4 & 0x7F ) + i / 2 * 128 - 128 + y, 160, 128 );
+        }
+        addPrim( ot, poly );
+    }
+    if ( !( D_8015F634->unk_10 & 4 ) ) {
+        rec->unk_C -= D_8015F634->unk_18->unk_410->unk_8 * 8;
+    }
+}
 
 /*
 ================

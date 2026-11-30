@@ -3,11 +3,228 @@
 
 #include "common.h"
 #include <abs.h>
+#include <inline_c.h>
 #include "cdstg084/5E84.h"
 
-INCLUDE_ASM("asm/cdstg084/nonmatchings/5E84", func_80154E84);
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F040);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F088);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F08C);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F0A0);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F0A4);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F0D8);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F0DC);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F0E0);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F0E4);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F0E8);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F20C);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F210);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F4D0);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F4D4);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_80150A2C);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_80150A30);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_80150A34);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_80150A38);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_80150A5C);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_80150A60);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_80150A64);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_80150A78);
+
+INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_80150A7C);
+
+/*
+================
+func_80154E84
+
+Init handler: a record that runs handler 1 switches to handler n; else takes the first free
+record for handler n and sets up both buffers' two 8 x 8 grids of semi-transparent textured
+quads (their points D_801586B8 and D_80159CE8: 128 apart, rising and sinking by 16 a step) and
+their texture windows
+================
+*/
+void func_80154E84( s32 n )
+{
+    RECT            tw[3] = { { 0, 0, 128, 128 }, { 0, 0, 256, 256 }, { 0, 0, 256, 256 } };
+    unk800D2D38_t   *rec;
+    POLY_FT4        *poly;
+    SVECTOR         *v;
+    s32             count;
+    s32             i;
+    s32             buf;
+    s32             col;
+
+    count = 0;
+    for ( i = 0; i < 32; i++ ) {
+        if ( D_80156860[i].unk_4 == 1 ) {
+            D_80156860[i].unk_4 = n;
+            count++;
+        }
+    }
+    if ( count != 0 ) {
+        return;
+    }
+    rec = D_80156860;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            // RULE-EXCEPTION: R31, setPolyFT4, setSemiTrans and setShadeTex store the length
+            // alone (sb) and the code three times; retail writes the whole tag word, length 9 and
+            // no link, and code 0x2F once
+            for ( buf = 0; buf < 2; buf++ ) {
+                // RULE-EXCEPTION: R30, the record loop's i counts the grid's rows as well: retail
+                // keeps both in one register (t0), and a row variable of its own moves it
+                for ( i = 0; i < 8; i++ ) {
+                    for ( col = 0; col < 8; col++ ) {
+                        poly = &D_80157278[buf][i * 8 + col];
+                        poly->tag = 9 << 24;
+                        setcode( poly, 0x2F );
+                        poly->tpage = getTPage( 0, 2, 384, 0 );
+                        poly->clut = getClut( 0, 481 );
+                        v = &D_801586B8[i * 8 + col];
+                        v->vx = i * 128;
+                        v->vy = -16 * col;
+                        v->vz = 0x400 - col * 128;
+                        poly = &D_801588E8[buf][i * 8 + col];
+                        poly->tag = 9 << 24;
+                        setcode( poly, 0x2F );
+                        poly->tpage = getTPage( 0, 2, 384, 0 );
+                        poly->clut = getClut( 0, 481 );
+                        v = &D_80159CE8[i * 8 + col];
+                        v->vy = col * 16;
+                        v->vx = i * 128;
+                        v->vz = 0x400 - col * 128;
+                    }
+                }
+                setStgTexWindow( &D_801588B8[buf][0], &tw[2] );
+                setStgTexWindow( &D_801588B8[buf][1], &tw[1] );
+                setStgTexWindow( &D_80159EE8[buf][0], &tw[2] );
+                setStgTexWindow( &D_80159EE8[buf][1], &tw[1] );
+            }
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg084/nonmatchings/5E84", func_80155250);
+
+#ifdef NON_MATCHING
+/*
+================
+func_80155250
+
+Update handler of func_80154E84's record: unless main's flag 0x40000000 is set (a record turned
+off is freed), projects both grids (each quad 128 wide and deep, the first one stepping down by
+16, the second up) into entry 1 of the first ordering table, inside their texture windows; the
+texture scrolls by 4 a frame (the frame count D_801567A0), as cdstg073's func_8015E8BC
+
+Parked: retail has a 0x18-byte frame of which only the SVECTOR at sp+0 is used: 16 unused bytes
+at sp+8 (a VECTOR's size), as in cdstg073's func_8015E8BC and cdstg001's func_80153F40; no
+sibling has a real local in that slot (decision B2, deferred). The draft also differs in
+registers (buf in t4, not t5; D_8015F634 in v0, not a2), not pursued while the frame is open
+================
+*/
+void func_80155250( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    SVECTOR     v;
+    u_long      *ot;
+    POLY_FT4    *poly;
+    SVECTOR     *p;
+    s32         row;
+    s32         col;
+    s32         u;
+
+    if ( D_8015F634->unk_10 & 0x40000000 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    ot = arg->unk_0[0];
+    addPrim( &ot[1], &D_801588B8[buf][1] );
+    for ( row = 0; row < 8; row++ ) {
+        u = row % 2 * 64;
+        for ( col = 0; col < 8; col++ ) {
+            p = &D_801586B8[row * 8 + col];
+            poly = &D_80157278[buf][row * 8 + col];
+            setVector( &v, p->vx - 512, p->vy, p->vz );
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x0 );
+            setVector( &v, p->vx - 384, p->vy, p->vz );
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x1 );
+            setVector( &v, p->vx - 512, p->vy - 16, p->vz - 128 );
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x2 );
+            setVector( &v, p->vx - 384, p->vy - 16, p->vz - 128 );
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x3 );
+            poly->u0 = poly->u2 = u;
+            poly->u1 = poly->u3 = u + 64;
+            poly->v0 = poly->v1 = ( -D_801567A0 * 4 & 0x7F ) + col % 2 * 64;
+            poly->v2 = poly->v3 = ( -D_801567A0 * 4 & 0x7F ) + col % 2 * 64 + 64;
+            addPrim( &ot[1], poly );
+        }
+    }
+    addPrim( &ot[1], &D_801588B8[buf][0] );
+    addPrim( &ot[1], &D_80159EE8[buf][1] );
+    for ( row = 0; row < 8; row++ ) {
+        u = row % 2 * 64;
+        for ( col = 0; col < 8; col++ ) {
+            p = &D_80159CE8[row * 8 + col];
+            poly = &D_801588E8[buf][row * 8 + col];
+            setVector( &v, p->vx - 512, p->vy, p->vz );
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x0 );
+            setVector( &v, p->vx - 384, p->vy, p->vz );
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x1 );
+            setVector( &v, p->vx - 512, p->vy + 16, p->vz - 128 );
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x2 );
+            setVector( &v, p->vx - 384, p->vy + 16, p->vz - 128 );
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x3 );
+            poly->u0 = poly->u2 = u;
+            poly->u1 = poly->u3 = u + 64;
+            poly->v0 = poly->v1 = ( -D_801567A0 * 4 & 0x7F ) + col % 2 * 64;
+            poly->v2 = poly->v3 = ( -D_801567A0 * 4 & 0x7F ) + col % 2 * 64 + 64;
+            addPrim( &ot[1], poly );
+        }
+    }
+    addPrim( &ot[1], &D_80159EE8[buf][0] );
+    D_801567A0++;
+}
+#endif
 
 /*
 ================
@@ -331,51 +548,3 @@ int main( int argc, char **argv )
         }
     }
 }
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F040);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F088);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F08C);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F0A0);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F0A4);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F0D8);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F0DC);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F0E0);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F0E4);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F0E8);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F20C);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F210);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F4D0);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_8014F4D4);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_80150A2C);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_80150A30);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_80150A34);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_80150A38);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_80150A5C);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_80150A60);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_80150A64);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_80150A78);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_80150A7C);
-
-INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_80154E6C);

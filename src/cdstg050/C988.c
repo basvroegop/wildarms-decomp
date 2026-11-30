@@ -5,9 +5,116 @@
 #include <abs.h>
 #include "cdstg050/C988.h"
 
-INCLUDE_ASM("asm/cdstg050/nonmatchings/C988", func_8015B988);
+/*
+================
+func_8015B988
 
-INCLUDE_ASM("asm/cdstg050/nonmatchings/C988", func_8015BC28);
+Init handler: takes the first free record for handler n with its brightness unk_10 at 0, and
+sets up both buffers' three semi-transparent sprites (one 256 x 240, two 32 x 240, all from
+v 8), their draw mode and two texture windows (a 16-wide strip and the whole page)
+================
+*/
+void func_8015B988( s32 n )
+{
+    RECT            tw[2] = { { 0, 0, 16, 256 }, { 0, 0, 256, 256 } };
+    unk800D2D38_t   *rec;
+    SPRT            *sprt;
+    s32             i;
+    s32             buf;
+
+    rec = D_8015C368;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_10 = 0;
+            // RULE-EXCEPTION: R31, setSprt and setSemiTrans store the length alone (sb) and the
+            // code twice; retail writes the whole tag word, length 4 and no link, then code 0x66
+            for ( buf = 0; buf < 2; buf++ ) {
+                sprt = &D_8015C2F0[buf];
+                sprt->tag = 4 << 24;
+                setcode( sprt, 0x66 );
+                sprt->clut = getClut( 0, 489 );
+                setWH( sprt, 256, 240 );
+                setUV0( sprt, 0, 8 );
+                setRGB0( sprt, 0xC0, 0xC0, 0xC0 );
+                sprt = &D_8015C318[buf];
+                sprt->tag = 4 << 24;
+                setcode( sprt, 0x66 );
+                sprt->clut = getClut( 0, 489 );
+                setWH( sprt, 32, 240 );
+                setUV0( sprt, 0, 8 );
+                setRGB0( sprt, 0xC0, 0xC0, 0xC0 );
+                sprt = &D_8015C340[buf];
+                sprt->tag = 4 << 24;
+                setcode( sprt, 0x66 );
+                sprt->clut = getClut( 0, 489 );
+                setWH( sprt, 32, 240 );
+                setUV0( sprt, 0, 8 );
+                setRGB0( sprt, 0xC0, 0xC0, 0xC0 );
+                setStgDrawMode( &D_8015CD70[buf], 0, 1, getTPage( 0, 2, 896, 0 ) );
+                setStgTexWindow( &D_8015CD88[buf][0], &tw[0] );
+                setStgTexWindow( &D_8015CD88[buf][1], &tw[1] );
+            }
+            return;
+        }
+    }
+}
+
+/*
+================
+func_8015BC28
+
+Update handler of func_8015B988's record: unless main's flags 0x40000000, the brightness goes
+up by 2 to 0xC0 while script variable 0 is 0, else down by 2 (the record is freed once it is
+below 0); then adds to entry 1 of ordering table 3 the wide sprite at the screen offset + 32
+inside the strip window, the two narrow ones at 0 and 288 inside the page window, and the draw
+mode, all at the brightness of the frame before
+================
+*/
+void func_8015BC28( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long      *ot;
+    SPRT        *sprt;
+    s32         x;
+    s32         y;
+    s32         bright;
+
+    ot = &arg->unk_0[3][1];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( D_8015F634->unk_10 & 0x40000000 ) {
+        return;
+    }
+    if ( D_8015F634->unk_44->unk_0[0].n == 0 ) {
+        bright = rec->unk_10;
+        if ( bright < 0xC0 ) {
+            rec->unk_10 = bright + 2;
+        }
+    } else {
+        if ( rec->unk_10 < 0 ) {
+            rec->unk_4 = 0;
+            return;
+        }
+        bright = rec->unk_10;
+        rec->unk_10 -= 2;
+    }
+    sprt = &D_8015C2F0[buf];
+    setXY0( sprt, x + 32, y );
+    setRGB0( sprt, bright, bright, bright );
+    addPrim( ot, sprt );
+    addPrim( ot, &D_8015CD88[buf][1] );
+    sprt = &D_8015C318[buf];
+    setXY0( sprt, x, y );
+    setRGB0( sprt, bright, bright, bright );
+    addPrim( ot, sprt );
+    sprt = &D_8015C340[buf];
+    setXY0( sprt, x + 288, y );
+    setRGB0( sprt, bright, bright, bright );
+    addPrim( ot, sprt );
+    addPrim( ot, &D_8015CD88[buf][0] );
+    addPrim( ot, &D_8015CD70[buf] );
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_8015C298[5] = {
@@ -86,4 +193,3 @@ void func_8015BFB0( void )
     }
 }
 
-INCLUDE_RODATA("asm/cdstg050/nonmatchings/C988", D_8015A978);

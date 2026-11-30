@@ -61,9 +61,6 @@ void func_8015A560( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg060/nonmatchings/B560", func_8015A68C);
-
-#ifdef NON_MATCHING
 /*
 ================
 func_8015A68C
@@ -73,10 +70,6 @@ sprites and their draw mode into entry 511 of the first ordering table, the seco
 texture at the scroll (unk_8, unk_C) / 16 mod 256, the first's at (unk_14, unk_16) / 16 mod 256
 (the even part; the odd pixel moves the sprite instead, as cdstg017's func_8015BC28); unless
 main's flag 0x4 both scrolls move with the player's step, 16 per unit, plus 4 and 2
-
-Parked: the wall of cdstg017's func_8015BC28: retail masks the texture offsets with andi 0xFE,
-where GCC narrows the four masks to the byte store and keeps -2 in a register; the rest follows
-from that register (138 of 176 words).
 ================
 */
 void func_8015A68C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
@@ -85,8 +78,8 @@ void func_8015A68C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     SPRT    *sprt;
     s32     x;
     s32     y;
-    s32     u;
-    s32     v;
+    u_long  u;      // the texel offsets, unsigned: retail masks them with andi 0xFE
+    u_long  v;
 
     ot = &arg->unk_0[0][511];
     x = D_8015F634->unk_3C->unk_8;
@@ -115,7 +108,6 @@ void func_8015A68C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     rec->unk_14 += D_8015F634->unk_18->unk_410->unk_4 * 16 + 2;
     rec->unk_16 += D_8015F634->unk_18->unk_410->unk_8 * 16 + 2;
 }
-#endif
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_8015AC88[1] = {
