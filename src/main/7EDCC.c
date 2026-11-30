@@ -191,11 +191,144 @@ s32 func_8008FDC0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     return D_800CA2A0[index]( ctx, unit, obj );
 }
 
+#ifdef NON_MATCHING
+// NON_MATCHING: exact once func_800877E8 (7762C) takes kind and n as s32 (header request): retail
+// passes both on unextended, and func_800877E8 itself truncates n (sll 16 before its first test).
+// Against the current s16 prototype GCC sign-extends both arguments (4 words, 0xC bytes longer)
+/*
+================
+func_8008FE78
+
+Starts an effect of kind for the unit in its effect slot slot, with n entries placed at the unit
+(mode 0: unk_168, 1: unk_178 raised 0x1400, 2: unk_168 raised by 0x1000 and the unit's
+height); when the slot already holds one, moves its entries to the unit instead. Returns the
+slot's effect, NULL when none could start
+================
+*/
+UnkEffect_800877E8 *func_8008FE78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 slot, s32 n,
+                                   s32 flags, s32 arg5, s32 arg6, s32 kind, s32 mode )
+{
+    UnkEffectEntry_80087A74 entries[2];
+    VECTOR                  pos;
+    UnkEffect_800877E8      *rec;
+    s32                     idx;
+    s32                     i;
+
+    flags &= ~0x8;
+    if ( unit->unk_130[slot] == NULL ) {
+        for ( i = 0; i < n; i++ ) {
+            entries[i].unk_0 = flags;
+            entries[i].unk_1 = arg5;
+            entries[i].unk_3 = arg6;
+            if ( mode == 0 ) {
+                func_800719E8( &entries[i].unk_4.unk_C, unit, 0 );
+            } else if ( mode == 1 ) {
+                func_8007197C( &entries[i].unk_4.unk_C, unit, -0x1400 );
+            } else {
+                func_800719E8( &entries[i].unk_4.unk_C, unit, 0 );
+                entries[i].unk_4.unk_C.vy -= 0x1000 + func_80071AF4( unit );
+            }
+            entries[i].unk_4.unk_4 = ( i << 11 ) + ( slot << 8 );
+            entries[i].unk_4.unk_0 = 20;
+            entries[i].unk_4.unk_8 = 0x60;
+        }
+        idx = func_800877E8( ctx, kind, n, entries );
+        if ( idx >= 0 ) {
+            rec = &ctx->unk_711C[idx];
+            rec->unk_6 = 0x7D00;
+            rec->unk_408 = unit;
+        } else {
+            rec = NULL;
+        }
+    } else {
+        rec = unit->unk_130[slot];
+        for ( i = 0; i < n; i++ ) {
+            func_8007197C( &pos, unit, 0 );
+            rec->unk_8[i].unk_4.unk_2C.vx = pos.vx;
+            rec->unk_8[i].unk_4.unk_2C.vz = pos.vz;
+        }
+    }
+    return rec;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_8008FE78);
+#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_80090054);
+/*
+================
+func_80090054
 
+Ends the effect in the unit's effect slot slot (its timer to 1); returns NULL for the slot
+================
+*/
+UnkEffect_800877E8 *func_80090054( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 slot )
+{
+    if ( unit->unk_130[slot] != NULL ) {
+        unit->unk_130[slot]->unk_6 = 1;
+    }
+    return NULL;
+}
+
+#ifdef NON_MATCHING
+// NON_MATCHING: retail's frame is 0x80 bytes larger (0xB8), unread, between the outgoing
+// arguments and the saved registers: exactly two UnkEffectEntry_80087A74, the entries array that
+// func_8008FE78 fills. With that one unused declaration (below) the function is exact; without
+// it the frame is 0x38. No sister function with a used local of that type in that slot, so this
+// stays open under decision B2 (deferred list: unused stack areas without a sister)
+/*
+================
+func_8009007C
+
+Keeps the unit's state effects in step with its state bits (2-6, 8 and 0x19, in effect slots
+2-6, 0 and 1): starts or moves the effect of each bit that is set, ends the others; all end
+while the unit's record has flag 0x1 clear
+================
+*/
+void func_8009007C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
+{
+    UnkEffectEntry_80087A74 entries[2];     // unused: see the NON_MATCHING note
+    s32 shown;
+
+    shown = D_800D2C3C[unit->unk_1D0].unk_A54 & 0x1;
+    if ( shown && func_800705D0( unit->unk_1D, 2 ) ) {
+        unit->unk_130[2] = func_8008FE78( ctx, unit, 2, 1, 0xC, 0x4F, 0, 0, 2 );
+    } else {
+        unit->unk_130[2] = func_80090054( ctx, unit, 2 );
+    }
+    if ( shown && func_800705D0( unit->unk_1D, 3 ) ) {
+        unit->unk_130[3] = func_8008FE78( ctx, unit, 3, 1, 0xC, 0xD, 0, 0, 2 );
+    } else {
+        unit->unk_130[3] = func_80090054( ctx, unit, 3 );
+    }
+    if ( shown && func_800705D0( unit->unk_1D, 4 ) ) {
+        unit->unk_130[4] = func_8008FE78( ctx, unit, 4, 2, 0xC, 0xE, 0, 3, 1 );
+    } else {
+        unit->unk_130[4] = func_80090054( ctx, unit, 4 );
+    }
+    if ( shown && func_800705D0( unit->unk_1D, 5 ) ) {
+        unit->unk_130[5] = func_8008FE78( ctx, unit, 5, 1, 0x8, 0xF, 0, 1, 1 );
+    } else {
+        unit->unk_130[5] = func_80090054( ctx, unit, 5 );
+    }
+    if ( shown && func_800705D0( unit->unk_1D, 6 ) ) {
+        unit->unk_130[6] = func_8008FE78( ctx, unit, 6, 1, 0xC, 0x10, 0, 3, 2 );
+    } else {
+        unit->unk_130[6] = func_80090054( ctx, unit, 6 );
+    }
+    if ( shown && func_800705D0( unit->unk_1D, 8 ) ) {
+        unit->unk_130[0] = func_8008FE78( ctx, unit, 0, 1, 0x8, 0x11, 0, 1, 1 );
+    } else {
+        unit->unk_130[0] = func_80090054( ctx, unit, 0 );
+    }
+    if ( shown && func_800705D0( unit->unk_1D, 0x19 ) ) {
+        unit->unk_130[1] = func_8008FE78( ctx, unit, 1, 1, 0x2, 0x5C, 0x10, 4, 0 );
+    } else {
+        unit->unk_130[1] = func_80090054( ctx, unit, 1 );
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_8009007C);
+#endif
 
 /*
 ================
