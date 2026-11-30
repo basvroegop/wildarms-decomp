@@ -52,7 +52,9 @@ setup)
     rm -rf "$d"; mkdir -p "$d"
     $(mkvar CPP) $(mkvar CPPFLAGS) -DNON_MATCHING -DPERMUTER "$src" > "$d/base.c"
     python3 $P/strip_other_fns.py "$d/base.c" "$func"
-    grep -q "^[^;]*\b$func *(.*)[^;]*\$" "$d/base.c" || { echo "$func has no body in $src under NON_MATCHING" >&2; exit 1; }
+    # A definition: "func(" ... ")" then "{", with no ";" in between (the parameters may wrap onto
+    # several lines, as every overlay handler's do).
+    tr '\n' ' ' < "$d/base.c" | grep -q "\b$func *([^;{]*) *{" || { echo "$func has no body in $src under NON_MATCHING" >&2; exit 1; }
     # pycparser cannot parse every asm operand (the GTE macros of <inline_c.h> pass `(char *)&v + 2`). Each asm
     # statement goes through unparsed as PERM_IGNORE( stmt ), followed by PERM_PRETEND( (void)( operand ); ... )
     # so the randomizer still sees the variables it uses; the pretend statements are dropped before compiling,
