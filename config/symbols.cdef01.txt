@@ -15,3 +15,6 @@ func_8017D1D8 = 0x8017D1D8; // type:func
 // ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
 // owner open; btl_local.h, 8CCB8.h) =====
 D_8012D3F0 = 0x8012D3F0; // size:0x280
+
+// ===== This overlay's .data =====
+D_80180C90 = 0x80180C90; // size:0x4

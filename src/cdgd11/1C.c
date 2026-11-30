@@ -361,7 +361,114 @@ s32 func_8017CEA0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdgd11/nonmatchings/1C", func_8017CFC8);
+/*
+================
+func_8017CFC8
+
+Effect handler, as cdef01 func_8017F90C (with the models facing half a turn more when the record
+target is a party unit) but without the light, the camera and the objects' trail; when nothing
+is left, func_8017CD2C and func_8017CEA0 run from the unit on the target and the record ends,
+takes one from D_800D3034 and is freed
+================
+*/
+void func_8017CFC8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    VECTOR                  prev;
+    VECTOR                  next;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     live;
+    s32                     angle;
+    s32                     dy;
+    s32                     dxz;
+    s32                     dist;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            move = &entry->unk_4;
+            if ( entry->unk_0 & 0x1 ) {
+                if ( func_800A1778( entry, &model, &obj ) ) {
+                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    model->unk_1 |= 0x1;
+                    model->unk_1 |= 0x4;
+                    model->unk_2 = 6;
+                    func_8006CF9C( move, &model->unk_4 );
+                    // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
+                    // (5BA18.h)
+                    angle = func_8006C6A0( entry->unk_4.unk_C.vz, entry->unk_4.unk_C.vx,
+                                           entry->unk_4.unk_1C.vz, entry->unk_4.unk_1C.vx );
+                    model->unk_4.unk_4.vy = angle;
+                    if ( D_8012D3F0[rec - D_800D2CDC].unk_4->unk_4 ) {
+                        model->unk_4.unk_4.vy = angle + 0x800;
+                    }
+                    model->unk_4.unk_4.vx = func_8006C7B8( entry->unk_4.unk_C.vy,
+                                                           entry->unk_4.unk_C.vz,
+                                                           entry->unk_4.unk_1C.vy,
+                                                           entry->unk_4.unk_1C.vz );
+                    model->unk_4.unk_1C.vy = 0;
+                    entry->unk_4.unk_0 = 16;
+                    entry->unk_4.unk_4 = 16;
+                } else {
+                    func_800A17F0( entry, obj, entry->unk_1, 1 );
+                    entry->unk_4.unk_0 = 16;
+                    entry->unk_4.unk_4 = 16;
+                    func_8006CF9C( move, &obj->unk_4 );
+                }
+            }
+        }
+        break;
+    case 2:
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            move = &entry->unk_4;
+            if ( entry->unk_0 & 0x1 ) {
+                if ( func_800A1778( entry, &model, &obj ) ) {
+                    prev = move->unk_2C;
+                    func_8006C250( move );
+                    next = move->unk_2C;
+                    move->unk_2C = prev;
+                    func_8006CF9C( move, &model->unk_4 );
+                    prev = move->unk_1C;
+                    move->unk_1C = next;
+                    dy = move->unk_C.vy - move->unk_2C.vy;
+                    dxz = func_8006CFF4( move );
+                    dist = SquareRoot0( dy * dy + dxz * dxz );
+                    model->unk_4.unk_1C.vy = ( dist << 12 ) / 100;
+                    move->unk_1C = prev;
+                    if ( move->unk_4 <= 0 ) {
+                        entry->unk_0 &= ~0x1;
+                        model->unk_0 = 0;
+                    } else {
+                        live++;
+                    }
+                } else {
+                    func_8006C250( move );
+                    func_8006CF9C( move, &obj->unk_4 );
+                    if ( move->unk_4 > 0 ) {
+                        live++;
+                    }
+                }
+            }
+        }
+        if ( !live ) {
+            func_8017CD2C( ctx, D_8012D3F0[rec - D_800D2CDC].unk_0,
+                           D_8012D3F0[rec - D_800D2CDC].unk_4 );
+            func_8017CEA0( ctx, D_8012D3F0[rec - D_800D2CDC].unk_0,
+                           D_8012D3F0[rec - D_800D2CDC].unk_4 );
+            rec->unk_0 = 0;
+            D_800D3034--;
+            func_800A189C( rec );
+        }
+        break;
+    }
+}
 
 /*
 ================

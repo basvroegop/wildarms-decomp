@@ -313,6 +313,71 @@ cdef/cdgd under the rules: 519 -> 528 of 655 (cdef 280 -> 287, cdgd 239 -> 241).
   - cdef02 func_8017F280: the section alignment of a C object's .rodata with a jump table (8),
     or a pad after the last object of a unit's .rodata, as aspsx may emit.
 
+### Part 8 (2026-11-30): what closed, and why
+
+cdef/cdgd under the rules: 527 -> 548 of 655 (cdef 286 -> 303, cdgd 241 -> 245). 20 are first
+drafts of functions no lane had drafted (a callee-multiset comparison against the matched C
+functions, a scratch script, found their siblings); cdef11 func_8017D394 finished an unfinished
+draft.
+
+- **The "aim along the step" handler** (models that stretch toward where their move went this
+  frame): save the move's place, step it (func_8006C250), put the model at the old place
+  (func_8006CF9C), then swap the new place into unk_1C so func_8006CFF4 measures the step, and
+  swap it back. Two VECTOR locals (prev, next) declared first; the length is
+  `SquareRoot0( dy * dy + dxz * dxz ) << 12 / 100` with its own local (dist), which puts the
+  call before the model's shrink as retail has it. Closed: cdef05 func_8017DEB0 (and its byte
+  twin func_8017FB40, by hand: twinport refuses a same-unit twin whose source calls an
+  undeclared function), func_80180E80 (with a delay), cdef01 func_8017F90C, func_8017FFEC (the
+  length is called for and dropped), cdef08 func_8017E82C, cdef11 func_8017C508, cdef12
+  func_8017C854, func_8017CE3C, cdgd10 func_8017C79C, cdgd11 func_8017CFC8, cdgd13
+  func_8017C8B4, cdgd15 func_8017C65C.
+- **The camera call at the end of each step** (cdef12 func_8017CE3C/C854, cdef11 func_8017C508,
+  cdef05 func_8017E484, cdef08 func_8017F5D8): writing `func_80079FA8( ctx, ... )` in each case
+  (and in step 2 as the else of the "nothing left" test) instead of once after the switch gives
+  the record pointer the extra references that win it retail's register over the live count;
+  cross-jumping merges the copies again. The permuter's only exact states for CE3C moved that
+  call into the default case: the clue, not the source.
+- **Where move is set** decides the loop's strength-reduced pointer: at the loop top (before the
+  in-use test) when retail walks &entry->unk_4 from the start, inside the test when retail
+  computes it in a delay slot there; frames and places read through entry->unk_4 when retail
+  walks &entry->unk_4.unk_4 (cdef09 func_8017F1B8).
+- **Declaration order:** cdef02 func_8017E9D0 (entry step) is exact with move declared first, as
+  its sibling func_8017E8B8 has it; with move last only the prologue's schedule differs.
+- **Statement order the scheduler keeps:** cdgd15 func_8017C65C writes the model's width before
+  its flag 0x8; cdgd10 func_8017C79C counts live after the call; cdef08 func_8017DA18 sets vz
+  before vy = 0 and unk_0 before unk_4 = 0; cdef09 func_8017C8C4 stores the record's unk_C and
+  unk_10 before its units.
+- **Local tables from the unit's first rodata:** cdef09 func_8017C8C4's three s16[8] tables are
+  D_8017C000-D_8017C020 (their INCLUDE_RODATA lines are gone; GCC emits the initialisers in the
+  same place). D_80180C90 (cdef01) is one CVECTOR (config/symbols.cdef01.txt now sizes it).
+- **Also new C:** cdef05 func_8017E484 (as func_8017E8B0), cdef08 func_8017E06C (a ring that
+  widens, turns and sinks), func_8017DA18 (models thrown along a func_800A1B10 arc).
+- **setVector, and one local for step and count:** cdef11 func_8017D394 sets the circle with
+  `setVector( &entry->unk_4.unk_1C, angle, angle, rec->unk_6 )` (retail reloads vy for the call
+  and stores vz in its delay slot, which the three plain stores do not give), counts live after
+  func_8006CF9C (the permuter's lead), and keeps the angle step of step 1 and the live count of
+  step 2 in one local n (RULE-EXCEPTION R30, as cdef06 func_8017CF60). The same sharing does not
+  move cdef08 func_8017E45C, func_8017F2B8 or cdef06 func_8017C798.
+- **Tried, still open:**
+  - cdef03 func_8017F158: retail keeps live in $s6 and spills unit; that needs live to cross a
+    call, which `live = 1` at the start of each case gives (scheduling then sinks it, as
+    retail shows), but then live, not unit, is spilled. Move declared first changes nothing.
+    Permuter (decl, default, 15 min): best 1060.
+  - cdef09 func_801804EC: `return 0` in each case gives retail's per-case exits; the register
+    wall (a1/a2/a3) stays. Permuter (default, temps, 10 min): best 350.
+  - cdef09 func_8017CBCC: first draft parked (register allocation, 0x28 bytes short).
+  - cdef08 func_8017F2B8 (the angle step in the for header: 53 words; frame 8 bytes too big),
+    func_8017E45C, cdef01 func_8017ECC4 (i * 10 written inline four times is not CSEd across
+    the rounding branches: worse).
+  - cdef02 func_8017F280: unchanged. GNU as without `-no-pad-sections` would pad AC.o's
+    .rodata to its jump table's 8, which is retail's layout, but that flag is global and no
+    evidence yet says aspsx pads; left as a request.
+- **Not attempted (large, or group B):** the F084 family (cdef00 FAF4, cdef01 F084, cdef02
+  F7E0, cdef03 80FC0: one dispatcher with spilled mode and two jump tables), cdef00 ED20, cdef05
+  F220, 8087C (pixel fades through StoreImage), cdef08 C6F4 (40-case switch), D1D8, cdef09 E194,
+  FAEC; cdef12 func_8017D6AC and cdgd10 func_8017D16C have unused 0x40 / 0x20 first locals
+  (group B, no sibling with a real local there yet).
+
 ## 6. BIN\CDSTG.BIN: modules cdstg000-cdstg127 (this lane)
 
 ### Load and run

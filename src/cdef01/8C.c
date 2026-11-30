@@ -1067,7 +1067,126 @@ void func_8017EFF4( UnkEffect_800877E8 *rec, s32 arg1, UnkEffectEntry_80087A74 *
 
 INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017F084);
 
-INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017F90C);
+/*
+================
+func_8017F90C
+
+Effect handler. Step 1: the record moves on; each entry with a model turns it on (func_80078A7C,
+flags 0x1 and 0x4, unk_2 = 6) facing along its move (func_8006C6A0, pitched by func_8006C7B8),
+flat (unk_1C.vy 0); an entry without one shows its object (kind unk_1, 1); both over 16 frames.
+The light D_80180C90 starts at 0x20. Step 2: each model steps its move but stays at the place
+before the step and stretches to the length of the step (from its start's height,
+func_8006CFF4); each object steps and shows func_800A1BB0's kind 0, 0x69 at its place every
+fourth frame; both go once their frames run out. When nothing is left, the screen fades
+(func_8002DC34), the record ends, takes one from D_800D3034, is freed and the colours go back.
+While the record runs the camera looks at the first entry's place
+================
+*/
+void func_8017F90C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    VECTOR                  prev;
+    VECTOR                  next;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     live;
+    s32                     dy;
+    s32                     dxz;
+    s32                     dist;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            move = &entry->unk_4;
+            if ( entry->unk_0 & 0x1 ) {
+                if ( func_800A1778( entry, &model, &obj ) ) {
+                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    model->unk_1 |= 0x1;
+                    model->unk_1 |= 0x4;
+                    model->unk_2 = 6;
+                    func_8006CF9C( move, &model->unk_4 );
+                    // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
+                    // (5BA18.h)
+                    model->unk_4.unk_4.vy = func_8006C6A0( entry->unk_4.unk_C.vz,
+                                                           entry->unk_4.unk_C.vx,
+                                                           entry->unk_4.unk_1C.vz,
+                                                           entry->unk_4.unk_1C.vx );
+                    model->unk_4.unk_4.vx = func_8006C7B8( entry->unk_4.unk_C.vy,
+                                                           entry->unk_4.unk_C.vz,
+                                                           entry->unk_4.unk_1C.vy,
+                                                           entry->unk_4.unk_1C.vz );
+                    model->unk_4.unk_1C.vy = 0;
+                    entry->unk_4.unk_0 = 16;
+                    entry->unk_4.unk_4 = 16;
+                } else {
+                    func_800A17F0( entry, obj, entry->unk_1, 1 );
+                    entry->unk_4.unk_0 = 16;
+                    entry->unk_4.unk_4 = 16;
+                    func_8006CF9C( move, &obj->unk_4 );
+                }
+            }
+        }
+        D_80180C90.r = D_80180C90.g = D_80180C90.b = 0x20;
+        func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+        func_80088870( ctx, D_80180C90.r, D_80180C90.g, D_80180C90.b, 0, 0, 4 );
+        func_80079FDC( ctx );
+        break;
+    case 2:
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            move = &entry->unk_4;
+            if ( entry->unk_0 & 0x1 ) {
+                if ( func_800A1778( entry, &model, &obj ) ) {
+                    prev = move->unk_2C;
+                    func_8006C250( move );
+                    next = move->unk_2C;
+                    move->unk_2C = prev;
+                    func_8006CF9C( move, &model->unk_4 );
+                    prev = move->unk_1C;
+                    move->unk_1C = next;
+                    dy = move->unk_C.vy - move->unk_2C.vy;
+                    dxz = func_8006CFF4( move );
+                    dist = SquareRoot0( dy * dy + dxz * dxz );
+                    model->unk_4.unk_1C.vy = ( dist << 12 ) / 100;
+                    move->unk_1C = prev;
+                    if ( move->unk_4 <= 0 ) {
+                        entry->unk_0 &= ~0x1;
+                        model->unk_0 = 0;
+                    } else {
+                        live++;
+                    }
+                } else {
+                    func_8006C250( move );
+                    func_8006CF9C( move, &obj->unk_4 );
+                    if ( !( move->unk_4 & 3 ) ) {
+                        func_800A1BB0( ctx, 0, 0x69, move->unk_2C, 0x7D00 );
+                    }
+                    if ( move->unk_4 > 0 ) {
+                        live++;
+                    }
+                }
+            }
+        }
+        if ( !live ) {
+            func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
+            rec->unk_0 = 0;
+            D_800D3034--;
+            func_800A189C( rec );
+            func_800889E8( ctx, 0x20, 6 );
+            func_80079FE4( ctx, 0x20 );
+            return;
+        }
+        break;
+    default:
+        return;
+    }
+    func_80079FA8( ctx, rec->unk_8[0].unk_4.unk_2C );
+}
 
 /*
 ================
@@ -1113,7 +1232,126 @@ s32 func_8017FE20( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017FFEC);
+/*
+================
+func_8017FFEC
+
+Effect handler. Step 1 waits out the record's timer unk_6, then moves on; each entry with a model
+turns it on (func_80078A7C, flags 0x1 and 0x4, unk_2 = 6) facing along its move (func_8006C6A0;
+pitched by func_8006C7B8 less a quarter) at scale 0x1000, 0x1000, 0, over 4 frames; an entry
+without one shows its object (kind unk_1, 1) over 16. Step 2: each model steps its move but stays
+at the place before the step and spins (unk_1C.vz += 0xAAA); once its frames are out it shrinks
+by 0x200 a frame and goes at 0. Each object steps, shows func_800A1BB0's kind 0, 0x7A at its
+place every fourth frame and runs func_800A1C3C on the record target from the unit when its
+frames run out. When nothing is left the record ends, takes one from D_800D3034 and is freed
+================
+*/
+void func_8017FFEC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    VECTOR                  prev;
+    VECTOR                  next;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    UnkMove_8006C250        *move;
+    UnkUnit_80071C48        *unit;
+    UnkUnit_80071C48        *target;
+    s32                     i;
+    s32                     live;
+
+    unit = D_8012D3F0[rec - D_800D2CDC].unk_0;
+    target = D_8012D3F0[rec - D_800D2CDC].unk_4;
+    switch ( rec->unk_0 ) {
+    case 1:
+        if ( rec->unk_6 != 0 ) {
+            rec->unk_6--;
+            break;
+        }
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            move = &entry->unk_4;
+            if ( entry->unk_0 & 0x1 ) {
+                if ( func_800A1778( entry, &model, &obj ) ) {
+                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    model->unk_1 |= 0x1;
+                    model->unk_1 |= 0x4;
+                    model->unk_2 = 6;
+                    func_8006CF9C( move, &model->unk_4 );
+                    // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
+                    // (5BA18.h)
+                    model->unk_4.unk_4.vy = func_8006C6A0( entry->unk_4.unk_C.vz,
+                                                           entry->unk_4.unk_C.vx,
+                                                           entry->unk_4.unk_1C.vz,
+                                                           entry->unk_4.unk_1C.vx );
+                    model->unk_4.unk_4.vx = func_8006C7B8( entry->unk_4.unk_C.vy,
+                                                           entry->unk_4.unk_C.vz,
+                                                           entry->unk_4.unk_1C.vy,
+                                                           entry->unk_4.unk_1C.vz ) - 0x400;
+                    model->unk_4.unk_1C.vx = model->unk_4.unk_1C.vy = 0x1000;
+                    model->unk_4.unk_1C.vz = 0;
+                    entry->unk_4.unk_0 = 4;
+                    entry->unk_4.unk_4 = 4;
+                } else {
+                    func_800A17F0( entry, obj, entry->unk_1, 1 );
+                    entry->unk_4.unk_0 = 16;
+                    entry->unk_4.unk_4 = 16;
+                    func_8006CF9C( move, &obj->unk_4 );
+                }
+            }
+        }
+        break;
+    case 2:
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            move = &entry->unk_4;
+            if ( entry->unk_0 & 0x1 ) {
+                if ( func_800A1778( entry, &model, &obj ) ) {
+                    prev = move->unk_2C;
+                    func_8006C250( move );
+                    next = move->unk_2C;
+                    move->unk_2C = prev;
+                    func_8006CF9C( move, &model->unk_4 );
+                    prev = move->unk_1C;
+                    move->unk_1C = next;
+                    // the length of the step is not used here, as in retail (the handlers that
+                    // stretch the model along it use it: func_8017F90C)
+                    func_8006CFF4( move );
+                    move->unk_1C = prev;
+                    model->unk_4.unk_1C.vz += 0xAAA;
+                    if ( move->unk_4 == 0 ) {
+                        model->unk_4.unk_1C.vx -= 0x200;
+                        model->unk_4.unk_1C.vy -= 0x200;
+                    }
+                    if ( model->unk_4.unk_1C.vx <= 0 ) {
+                        entry->unk_0 &= ~0x1;
+                        model->unk_0 = 0;
+                    } else {
+                        live++;
+                    }
+                } else {
+                    func_8006C250( move );
+                    func_8006CF9C( move, &obj->unk_4 );
+                    if ( ( move->unk_4 & 3 ) == 1 ) {
+                        func_800A1BB0( ctx, 0, 0x7A, move->unk_2C, 0x7D00 );
+                    }
+                    if ( move->unk_4 > 0 ) {
+                        live++;
+                    } else {
+                        func_800A1C3C( ctx, target, unit );
+                    }
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+            func_800A189C( rec );
+        }
+        break;
+    }
+}
 
 /*
 ================

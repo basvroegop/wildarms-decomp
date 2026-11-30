@@ -231,9 +231,136 @@ void func_8017C878( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
     func_800A2ACC( ctx, target, 0x18, 0x18 );
 }
 
-INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017C8C4);
+/*
+================
+func_8017C8C4
+
+Starts effect 0x450 for part n (0..7) of a series: one entry of kind kinds[n] from unit's place
+to target's (each plus its offset), with a random unk_8 (-900..899) and frame count (-550..-351);
+the record keeps both units, valC[n] (unk_C) and val10[n] (unk_10) and waits n * 12 frames. The
+first part points D_800D2D30 at its end (a stack local: BUG, dangling once this returns)
+================
+*/
+s32 func_8017C8C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target, s32 n )
+{
+    UnkEffectEntry_80087A74 entry;
+    // per n: the entry's kind, and the record's unk_C and unk_10
+    s16                     kinds[8] = { 0x5C, 0x4A, 0x72, 0x73, 0x74, 0x75, 0x76, 0x77 };
+    s16                     valC[8]  = { 0x2D, 0x2A, 0x24, 0x27, 0x30, 0x33, 0x36, 0x39 };
+    s16                     val10[8] = { 0x70, 0x79, 0x78, 0x6F, 0x7A, 0x7B, 0x7C, 0x7D };
+    UnkEffect_800877E8      *effect;
+    s32                     id;
+
+    entry.unk_0 = 4;
+    entry.unk_1 = kinds[n];
+    entry.unk_4.unk_C = func_80071A8C( unit )->unk_2C;
+    entry.unk_4.unk_1C = func_80071A8C( target )->unk_2C;
+    func_8006CEF4( &entry.unk_4.unk_C, func_80071A94( unit ) );
+    func_8006CEF4( &entry.unk_4.unk_1C, func_80071A94( target ) );
+    entry.unk_4.unk_8 = rand() % 1800 - 900;
+    entry.unk_4.unk_0 = rand() % 200 - 550;
+    id = func_800A1C6C( ctx, 0x450, 1, &entry );
+    if ( id >= 0 ) {
+        effect = &D_800D2CDC[id];
+        effect->unk_6 = n * 12;
+        D_8012D3F0[id].unk_C = valC[n];
+        D_8012D3F0[id].unk_10 = val10[n];
+        D_8012D3F0[id].unk_0 = unit;
+        D_8012D3F0[id].unk_4 = target;
+    }
+    if ( n == 0 ) {
+        D_800D2D30 = &entry.unk_4.unk_1C;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017CBCC);
+#ifdef NON_MATCHING
+/*
+================
+func_8017CBCC
+
+Command driver: step 0 lists the live party slots (when unit has no character), then picks 8
+targets, each a random unit of a random group (or a random listed party slot), noted in
+D_80180B3C / D_80180B5C; each target func_800705D0 finds with bit 23 is listed in D_80104458
+(func_800A3060, once per unit), and func_8017C8C4 starts part i on it. Step 1, once D_800D3034
+is down, runs func_80081C1C on the listed ones and func_80080EE4 on the other live ones, then
+func_8004A4E4; returns 1 when done
+NON_MATCHING: first draft, register allocation (built 0x28 bytes short, frame 0x50 against
+0x60). Retail spills ret, count and the party group pointer and walks D_80104458[i].unk_0 and
+.unk_4 as two pointers (fp, s5) and D_80180B5C by an i * 4 offset; the slot list is filled
+through a pointer that only moves on a live slot
+================
+*/
+s32 func_8017CBCC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    s32                 slots[4];
+    s32                 ret;
+    s32                 count;
+    UnkGroup_80071C48   *party;
+    UnkUnit_80071C48    *target;
+    s32                 i;
+    s32                 group;
+    s32                 slot;
+
+    ret = 0;
+    switch ( unit->unk_18D ) {
+    case 0:
+        unit->unk_18D++;
+        func_8008BC58();
+        func_8007D5B8( ctx, unit );
+        if ( unit->unk_4 == NULL ) {
+            count = 0;
+            for ( i = 0; i < ctx->unk_64[4].unk_A; i++ ) {
+                slots[count] = ctx->unk_64[4].unk_C[i];
+                if ( ctx->unk_64[4].unk_1C[slots[count]].unk_C != 0 ) {
+                    count++;
+                }
+            }
+        }
+        party = &ctx->unk_64[4];
+        for ( i = 0; i < 8; i++ ) {
+            if ( unit->unk_4 != NULL ) {
+                group = ctx->unk_54[rand() % ctx->unk_50];
+                D_80180B3C[i] = group;
+                slot = ctx->unk_64[group].unk_C[rand() % ctx->unk_64[group].unk_A];
+                D_80180B5C[i] = slot;
+                target = &ctx->unk_64[group].unk_1C[slot];
+            } else {
+                D_80180B3C[i] = 4;
+                slot = slots[rand() % count];
+                D_80180B5C[i] = slot;
+                target = &party->unk_1C[slot];
+            }
+            if ( !( unit->unk_100 & 0x40 ) && func_800705D0( target->unk_1D, 23 ) ) {
+                func_800A3060( ctx, unit, target );
+                D_80104458[i].unk_0 = unit;
+                D_80104458[i].unk_4 = target;
+                target->unk_100 |= 0x40;
+            }
+            func_8017C8C4( ctx, unit, target, i );
+        }
+        break;
+    case 1:
+        if ( D_800D3034 <= 0 ) {
+            D_800D3034 = 0;
+            for ( i = 0; i < 8; i++ ) {
+                group = D_80180B3C[i];
+                slot = D_80180B5C[i];
+                if ( D_80104458[i].unk_4 != NULL ) {
+                    func_80081C1C( ctx, D_80104458[i].unk_0, D_80104458[i].unk_4 );
+                } else if ( ctx->unk_64[group].unk_1C[slot].unk_C != 0 ) {
+                    func_80080EE4( ctx, group, slot );
+                }
+            }
+            func_8004A4E4( ctx );
+            ret = 1;
+        }
+        break;
+    }
+    return ret;
+}
+#endif
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017CFE8);
 #ifdef NON_MATCHING
@@ -390,7 +517,88 @@ INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017E9F0);
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017EDA8);
 
-INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017F1B8);
+/*
+================
+func_8017F1B8
+
+Effect handler, as cdef05 func_8017D4C0: step 1 shows each entry's model (func_80078A7C, flag
+0x1), placed, at height scale 0x2000, as a 64-frame move. Step 2 steps and places each model;
+entry 0 shows func_800A1BB0's kind 0, 0x67 (and four frames later 0x5A) at its place on the
+ground every eight frames and picks a random y angle, each later entry turning a quarter more;
+at 32 frames left entry 0 plays sound 0x1C and hits the record's target (func_800A2194,
+func_800A1C3C). A model whose frames run out is dropped; the record ends when no entry is left,
+and takes one from D_800D3034
+================
+*/
+void func_8017F1B8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     live;
+    s32                     angle;  // BUG: set by entry 0 only; unset if entry 0 is not shown
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                model->unk_1 |= 0x1;
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                entry->unk_4.unk_0 = 0x40;
+                entry->unk_4.unk_4 = 0x40;
+                model->unk_4.unk_1C.vy = 0x2000;
+            }
+        }
+        break;
+    case 2:
+        live = 0;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                func_8006C250( move );
+                func_8006CF9C( move, &model->unk_4 );
+                if ( i == 0 ) {
+                    if ( !( entry->unk_4.unk_4 & 7 ) ) {
+                        entry->unk_4.unk_2C.vy = 0;
+                        func_800A1BB0( ctx, 0, 0x67, entry->unk_4.unk_2C, 0x7D00 );
+                    }
+                    if ( ( entry->unk_4.unk_4 & 7 ) == 4 ) {
+                        entry->unk_4.unk_2C.vy = 0;
+                        func_800A1BB0( ctx, 0, 0x5A, entry->unk_4.unk_2C, 0x7D00 );
+                    }
+                    angle = rand() & 0xFFF;
+                } else {
+                    angle += 0x400;
+                }
+                model->unk_4.unk_4.vy = angle;
+                if ( entry->unk_4.unk_4 > 0 ) {
+                    if ( entry->unk_4.unk_4 == 0x20 && i == 0 ) {
+                        func_800641E0( 0x1C );
+                        func_800A2194( ctx, D_8012D3F0[rec - D_800D2CDC].unk_4, 0x10, 3, 2,
+                                       0x6D, 0x6D );
+                        func_800A1C3C( ctx, D_8012D3F0[rec - D_800D2CDC].unk_4,
+                                       D_8012D3F0[rec - D_800D2CDC].unk_0 );
+                    }
+                    live++;
+                } else {
+                    entry->unk_0 &= ~0x1;
+                    model->unk_0 = 0;
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017F53C);
 #ifdef NON_MATCHING
@@ -662,12 +870,6 @@ s32 func_801804EC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 #endif
 
 INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8018074C);
-
-INCLUDE_RODATA("asm/cdef09/nonmatchings/54", D_8017C000);
-
-INCLUDE_RODATA("asm/cdef09/nonmatchings/54", D_8017C010);
-
-INCLUDE_RODATA("asm/cdef09/nonmatchings/54", D_8017C020);
 
 INCLUDE_RODATA("asm/cdef09/nonmatchings/54", D_8017C030);
 

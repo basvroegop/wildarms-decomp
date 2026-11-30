@@ -1071,7 +1071,9 @@ entry at step 2 or 3 when D_800D28D8 allows no more steps (0 more at kind 0, 1 a
 step 5 drops the entry. Returns 1 while the entry lives (nothing for other steps)
 NON_MATCHING: register allocation (212 words; built 0x10 bytes short). Retail has one more
 value living across the calls: it spills unit (sp+0x20) as well as i (sp+0x18) and keeps steps
-in $fp; this build keeps unit in $fp. Same calls and CFG otherwise
+in $fp; this build keeps unit in $fp. Same calls and CFG otherwise. Part 8: live = 1 at the
+start of each case makes live cross calls (scheduling sinks the store, as retail shows), but
+then live is spilled instead of unit; move declared first changes nothing
 ================
 */
 s32 func_8017F158( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,

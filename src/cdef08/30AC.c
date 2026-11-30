@@ -65,7 +65,8 @@ none is left the record ends, takes one from D_800D3034, is freed (func_800A189C
 colours and camera return over 32 frames
 NON_MATCHING: register/frame. The overlays build at -G0 now, which gives retail's hoisted
 &D_8017F9D4; still open: retail's frame is 8 bytes smaller and its loop pointer is
-&entry->unk_4 (this build: &entry->unk_4.unk_1C.vz); 56 of 200 words differ
+&entry->unk_4 (this build: &entry->unk_4.unk_1C.vz); 56 of 200 words differ (53 with the angle
+step in the for header; move set at the loop top: worse)
 ================
 */
 void func_8017F2B8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
@@ -139,4 +140,87 @@ void func_8017F2B8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 }
 #endif
 
-INCLUDE_ASM("asm/cdef08/nonmatchings/30AC", func_8017F5D8);
+/*
+================
+func_8017F5D8
+
+Effect handler, as cdef05 func_8017DB18: step 1 turns each entry's model on (func_80078A7C,
+flag 0x1) facing along its move (func_8006C6A0, pitched by func_8006C7B8) at scale 0x400, over
+32 frames; the light D_8017F9D4 starts at 0x20. Step 2 steps and places each move, shows
+func_800A1BB0's kind 0, 0x58 at its place every fourth frame and drops the model once its frames
+run out; when none is left func_800A2470 runs on the record target, the record ends, takes one
+from D_800D3034 and the colours go back. While the record runs the camera looks at the first
+entry's place
+================
+*/
+void func_8017F5D8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            move = &entry->unk_4;
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                model->unk_1 |= 0x1;
+                func_8006CF9C( move, &model->unk_4 );
+                // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
+                // (5BA18.h)
+                model->unk_4.unk_4.vy = func_8006C6A0( entry->unk_4.unk_C.vz,
+                                                       entry->unk_4.unk_C.vx,
+                                                       entry->unk_4.unk_1C.vz,
+                                                       entry->unk_4.unk_1C.vx );
+                model->unk_4.unk_4.vx = func_8006C7B8( entry->unk_4.unk_C.vy,
+                                                       entry->unk_4.unk_C.vz,
+                                                       entry->unk_4.unk_1C.vy,
+                                                       entry->unk_4.unk_1C.vz );
+                model->unk_4.unk_1C.vx = model->unk_4.unk_1C.vy = model->unk_4.unk_1C.vz = 0x400;
+                entry->unk_4.unk_0 = 32;
+                entry->unk_4.unk_4 = 32;
+            }
+        }
+        D_8017F9D4.r = D_8017F9D4.g = D_8017F9D4.b = 0x20;
+        func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+        func_80088870( ctx, D_8017F9D4.r, D_8017F9D4.g, D_8017F9D4.b, 0, 0, 4 );
+        func_80079FDC( ctx );
+        func_80079FA8( ctx, rec->unk_8[0].unk_4.unk_2C );
+        break;
+    case 2:
+        live = 0;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            move = &entry->unk_4;
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_8006C250( move );
+                func_8006CF9C( move, &model->unk_4 );
+                if ( !( move->unk_4 & 3 ) ) {
+                    func_800A1BB0( ctx, 0, 0x58, move->unk_2C, 0x7D00 );
+                }
+                if ( move->unk_4 > 0 ) {
+                    live++;
+                } else {
+                    entry->unk_0 &= ~0x1;
+                    model->unk_0 = 0;
+                }
+            }
+        }
+        if ( !live ) {
+            func_800A2470( ctx, D_8012D3F0[rec - D_800D2CDC].unk_4, 2, 2, 0xA );
+            rec->unk_0 = 0;
+            D_800D3034--;
+            func_800889E8( ctx, 0x20, 6 );
+            func_80079FE4( ctx, 0x20 );
+            return;
+        }
+        func_80079FA8( ctx, rec->unk_8[0].unk_4.unk_2C );
+        break;
+    }
+}

@@ -9,6 +9,7 @@
 #include "main/main.h"
 
 // .data (still assembly: asm/cdef08/data/3974.data.s)
-extern CVECTOR              D_8017F9D4;     // the colour of func_8017F2B8
+extern CVECTOR              D_8017F9D4;     // the light colour of C4.c func_8017E82C and of
+                                            // func_8017F2B8
 
 #endif /* CDEF08_30AC_H */
