@@ -400,7 +400,9 @@ Alleen keuzes zonder byte-effect of die de gate controleert, die terug te draaie
   `func_80078B18` is er byte-exact mee, en battle-overlays deel 5 schreef zulke draaiingen al zo. Dat is R16 (de
   PsyQ-macro herstellen), geen nieuwe rule. Pas het per functie toe op de 9 gevallen (CDSTG 027/029/117/098/109,
   cdef01 `func_8017CA5C`, cdgd01 `func_8017C020`, main `func_80063B00`, `func_8004F9D8`) met de SDK-macro die het
-  geeft (`setVector`, `setRGB0`, `setXY0`, ...). Waar geen SDK-macro het patroon geeft, blijft de functie open.
+  geeft (`setVector`, `setRGB0`, `setXY0`, ...). Ook `applyVector( v, dx, dy, dz, op )` geeft het patroon (een
+  component 0 is laden-en-terugschrijven; cdef01 `func_8017CA5C`, cdgd01 `func_8017C020`). Waar geen SDK-macro het
+  patroon geeft, blijft de functie open: `func_8004F9D8` (één `s32`-woord) en `func_80063B00` (één `s16`-vlag).
 - **Al beslist en uitgevoerd, van de lijst gehaald:** de handlertabel `D_800CA690`/`D_800CA6C4`, `UnkActFn_8008E25C`,
   `func_80070600`, `func_80071AAC`, `func_8006C6A0`, `func_800AB91C`/`func_8009D8D8` en `func_8007D660` (besluit A); de
   twee woordvergelijkingen (besluit C); de muisfuncties en de libsnd-namen (besluit E); `D_800D2554` (open punt 9).
@@ -462,6 +464,9 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `D_800D2DA0`, 2026-11-29).
 - **Header-lane ronde 10 (2026-11-29):** de verzoeken uit main-lane 3 zijn verwerkt; `D_800D2B20` is 8CCB8's
   `CVECTOR` (8CCB8's `.sbss` begint nu op 0x800D2B20).
+- **Open uit main-lane 4 (2026-11-30):** `btl_local.h` `UnkObj_800A17F0`: +0x50..+0x6F als eigen type van 0x20 bytes
+  (`s16` op +0x18/+0x1A, `u16` op +0x1E; adres naar `func_800761D4`/`func_80076714`), en `unk_70` als `VECTOR` (de
+  schaal voor `ScaleMatrix`). Eigenaar van `D_800D2DB0` is waarschijnlijk 55710 (`$gp` in `func_80069604`).
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;

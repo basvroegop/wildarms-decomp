@@ -832,7 +832,118 @@ void func_80078280( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     addPrim( back + 0x7FF, prim );
 }
 
+#ifdef NON_MATCHING
+// NON_MATCHING: byte-exact (compiled) only with three things this tree cannot hold yet:
+// - a volatile read of D_800D3024 in the wait loop (retail reloads it on each pass; a plain read
+//   is hoisted out of the loop). volatile on D_800D3024 is on the deferred list;
+// - a type for the 0x20-byte object at rec->unk_50 (func_800761D4 and func_80076714 take its
+//   address; func_800761D4 reads +0x18/+0x1A, this function stores +0x1E) and unk_70 as the
+//   VECTOR ScaleMatrix reads: header requests for UnkObj_800A17F0 (btl_local.h);
+// - a static inline that only forwards func_80076714's five arguments (the same tail as
+//   func_800787E0: retail loads a0..a3 in each branch and shares only the stack store and the jal).
+// The setVector copy of the part's position and the B2 locals pos, rot and lm (func_80077D08's)
+// are in place. p is set only inside the wait loop, as retail (s4 is not set when it does not run)
+typedef struct {
+    u_long  *unk_0;
+    u8      *unk_4;
+    u8      *unk_8;
+    u8      *unk_C;
+    u8      *unk_10;
+    u8      unk_14[0x4];
+    s16     unk_18;
+    s16     unk_1A;
+    u8      unk_1C[0x2];
+    u16     unk_1E;
+} UnkMdl_800761D4;
+void func_800761D4( UnkMdl_800761D4 *mdl, s32 buf, s32 pass, s32 flags );
+void func_80076714( unk800E1140_t *dst, UnkMdl_800761D4 *mdl, u_long *ot, s32 buf, s32 layer );
+
+static inline void func_800784E4_draw( unk800E1140_t *dst, UnkMdl_800761D4 *mdl, u_long *ot,
+                                       s32 buf, s32 layer )
+{
+    func_80076714( dst, mdl, ot, buf, layer );
+}
+
+/*
+================
+func_800784E4
+
+Draws the 72 D_800D2C60 objects in use (flag 0x1 of unk_0): first their quads (func_800761D4,
+two passes), then each in the camera (flag 0x4: in the world, shifted back by ctx->unk_751C)
+into ot[3] (flag 0x2) or ot[2] (func_80076714)
+================
+*/
+void func_800784E4( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
+{
+    UnkCtx_80071C48     *ctx;
+    UnkObj_800A17F0     *rec;
+    UnkMdl_800761D4     *mdl;
+    MATRIX              m;
+    // R36: declared, unused; func_80077D08 uses it at sp+0x40, the same slot among its locals
+    VECTOR              pos[3];
+    // R36: declared, unused; func_80077D08 uses it at sp+0x70, the same slot among its locals
+    SVECTOR             rot;
+    // R36: declared, unused; func_80077D08 uses it at sp+0x78, the same slot among its locals
+    MATRIX              lm;
+    MATRIX              m2;
+    UnkMdl_800761D4     *p;
+    s32                 i;
+    u32                 j;
+
+    rec = D_800D2C60;
+    ctx = D_800D2DB8;
+    ctx->unk_5D2C = 0;
+    for ( i = 0; i < 72; i++, rec++ ) {
+        if ( !( rec->unk_0 & 0x1 ) ) {
+            continue;
+        }
+        mdl = (UnkMdl_800761D4 *)&rec->unk_50;
+        for ( j = 0; j < *(volatile s32 *)&D_800D3024 - 1; j++ ) {
+            p = (UnkMdl_800761D4 *)&D_800D2C60[i].unk_50;
+        }
+        func_800761D4( p, buf, 1, rec->unk_0 );
+        func_800761D4( p, buf, 0, rec->unk_0 );
+        mdl->unk_1E = ctx->unk_5D2C;
+    }
+    rec = D_800D2C60;
+    ctx->unk_5D2C = 0;
+    for ( i = 0; i < 72; i++, rec++ ) {
+        if ( !( rec->unk_0 & 0x1 ) ) {
+            continue;
+        }
+        mdl = (UnkMdl_800761D4 *)&rec->unk_50;
+        if ( rec->unk_0 & 0x4 ) {
+            RotMatrix( &rec->unk_4.unk_4, &m );
+            *out = rec->unk_4.unk_C;
+            setVector( out, out->vx, out->vy, out->vz + ctx->unk_751C );
+            TransMatrix( &m, out );
+            ScaleMatrix( &m, (VECTOR *)&rec->unk_70 );
+            SetRotMatrix( &m );
+            SetTransMatrix( &m );
+        } else {
+            SetRotMatrix( &ctx->unk_7024.unk_A4 );
+            RotMatrix( &rec->unk_4.unk_4, &m );
+            TransMatrix( &m, &rec->unk_4.unk_C );
+            v->vx = rec->unk_4.unk_C.vx - ctx->unk_7024.unk_24[0].unk_2C.vx;
+            v->vy = rec->unk_4.unk_C.vy - ctx->unk_7024.unk_24[0].unk_2C.vy;
+            v->vz = rec->unk_4.unk_C.vz - ctx->unk_7024.unk_24[0].unk_2C.vz;
+            ApplyRotMatrix( v, out );
+            TransMatrix( &ctx->unk_7024.unk_A4, out );
+            SetTransMatrix( &ctx->unk_7024.unk_A4 );
+            ScaleMatrix( &m, (VECTOR *)&rec->unk_70 );
+            MulMatrix0( &ctx->unk_7024.unk_C4, &m, &m2 );
+            SetRotMatrix( &m2 );
+        }
+        if ( rec->unk_0 & 0x2 ) {
+            func_800784E4_draw( D_800E1140, mdl, ot[3], buf, 3 );
+        } else {
+            func_800784E4_draw( D_800E1140, mdl, ot[2], buf, 2 );
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800784E4);
+#endif
 
 #ifdef NON_MATCHING
 // NON_MATCHING: 7 of 119 words differ, all at the func_80077180 call: retail loads a1..a3 and
@@ -962,11 +1073,6 @@ void func_80078AC0( s32 idx, s32 id, s32 flags )
     }
 }
 
-#ifdef NON_MATCHING
-// Parked: exact (compiled and gated) with the B2 locals pos, rot and lm (func_80077D08's, as in
-// func_80078280) and the SDK's setVector for the copy of the part's position: retail re-stores
-// vx and vy unchanged next to vz += ctx->unk_751C. That is the load-and-store-back pattern of
-// the deferred no-op stores, which the orchestrator decides; setVector is one SDK form of it
 /*
 ================
 func_80078B18
@@ -1029,9 +1135,6 @@ void func_80078B18( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
         func_800776F0( part, &line, &D_800D2CEC[part->unk_50], o, &m );
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80078B18);
-#endif
 
 /*
 ================

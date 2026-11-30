@@ -1606,9 +1606,6 @@ s32 func_8007C06C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     // R36: falls off its end, like retail (implicit int)
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: exact (checked). Parked with func_8007C188 and func_8007C368, which share its
-// turns (one rodata copy, D_8001E8CC): they leave INCLUDE_RODATA together.
 /*
 ================
 func_8007C0F0
@@ -1624,16 +1621,7 @@ void func_8007C0F0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
         func_8007BA54( ctx, unit, 16, 0, 0, turns, 7, 0x300 );
     }
 }
-#else
-INCLUDE_RODATA("asm/main/nonmatchings/6824C", D_8001E8CC);
 
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007C0F0);
-#endif
-
-#ifdef NON_MATCHING
-// NON_MATCHING: a register wall (the call to func_80071AAC( unit ) is exact): retail
-// gives turn $s0, 0x200 $s1, &unit->unk_194.unk_2C $s2 and angle $s3; here angle takes $s0 and
-// the rest shift up by one. Tried: angle as s16 (worse). Same calls, CFG and stores.
 /*
 ================
 func_8007C188
@@ -1645,7 +1633,6 @@ high up at a random one of seven turns around unit down to it
 void func_8007C188( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
 {
     s32 turns[7] = { 0, -0x200, -0x400, -0x600, 0x200, 0x400, 0x600 };
-    s32 angle;
     s32 turn;
 
     if ( again == 0 ) {
@@ -1654,13 +1641,15 @@ void func_8007C188( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
         ctx->unk_7024.unk_24[1].unk_1C = ctx->unk_7024.unk_24[1].unk_2C;
         ctx->unk_7024.unk_24[1].unk_C = ctx->unk_7024.unk_24[1].unk_1C;
         ctx->unk_7024.unk_E4[1] = 0;
-        angle = func_80071AAC( unit )->unk_0.unk_4.vy;
+        // RULE-EXCEPTION: R30, again holds the angle from here: retail gives it the last saved
+        // register (s3) after turn, 0x200 and the position; an angle local of its own takes s0
+        again = func_80071AAC( unit )->unk_0.unk_4.vy;
         turn = turns[rand() % 7];
-        func_80081F84( &ctx->unk_7024.unk_24[0].unk_C, &unit->unk_194.unk_2C, angle, unit->unk_108,
+        func_80081F84( &ctx->unk_7024.unk_24[0].unk_C, &unit->unk_194.unk_2C, again, unit->unk_108,
                        turn, 0x200 );
         ctx->unk_7024.unk_24[0].unk_C.vy = -300 << 8;
         ctx->unk_7024.unk_24[0].unk_2C = ctx->unk_7024.unk_24[0].unk_C;
-        func_80081F84( &ctx->unk_7024.unk_24[0].unk_1C, &unit->unk_194.unk_2C, angle, unit->unk_108,
+        func_80081F84( &ctx->unk_7024.unk_24[0].unk_1C, &unit->unk_194.unk_2C, again, unit->unk_108,
                        turn, 0x200 );
         ctx->unk_7024.unk_24[0].unk_1C.vy = -0x2000;
         ctx->unk_7024.unk_24[0].unk_0 = 32;
@@ -1669,12 +1658,7 @@ void func_8007C188( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
         ctx->unk_7024.unk_E4[0] = 4;
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007C188);
-#endif
 
-#ifdef NON_MATCHING
-// NON_MATCHING: exact (checked); parked with func_8007C0F0 (see there).
 /*
 ================
 func_8007C368
@@ -1704,9 +1688,6 @@ void func_8007C368( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
         ctx->unk_7024.unk_E4[0] = 5;
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007C368);
-#endif
 
 /*
 ================
@@ -2011,9 +1992,6 @@ void func_8007D11C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     func_8007CF18( ctx, unit, unit, 0 );
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: register wall: retail keeps kind in $v0 and moves kind + 1 into $a3; here GCC
-// builds kind in $a3. Tried: kind++ before the call, 1 + kind, kind = 1 / 2 by an if (CFG changes).
 /*
 ================
 func_8007D140
@@ -2023,15 +2001,15 @@ void func_8007D140( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
 {
     s32 kind;
 
-    kind = ( unit->unk_100 & 0x404 ) != 0;
+    kind = 0;
+    if ( unit->unk_100 & 0x404 ) {
+        kind = 1;
+    }
     if ( target->unk_8->unk_88 & 0x8000 ) {
         kind += 2;
     }
-    func_8007CF18( ctx, unit, target, 1 + kind );
+    func_8007CF18( ctx, unit, target, kind + 1 );
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007D140);
-#endif
 
 /*
 ================

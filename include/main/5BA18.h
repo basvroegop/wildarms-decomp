@@ -142,13 +142,13 @@ UnkUnit_80071C48 *func_80071C48( UnkCtx_80071C48 *ctx, s16 *group, s16 *slot, s3
 s32  func_80071E14( UnkCtx_80071C48 *ctx, UnkGroup_80071C48 *group );    // mean unk_C
 UnkGroup_80071C48 *func_80071EAC( UnkCtx_80071C48 *ctx, s16 *group );
 UnkUnit_80071C48 *func_80072048( UnkCtx_80071C48 *ctx, s16 *group, s16 *slot, u8 min );
-s32  func_800721F0( UnkCtx_80071C48 *ctx, s16 group, u8 mask, s32 arg3 );
+s32  func_800721F0( UnkCtx_80071C48 *ctx, s16 value, u8 mask, s32 kind );   // counts units
 s32  func_8007240C( UnkCtx_80071C48 *ctx, s32 group );
 s32  func_80072438( UnkCtx_80071C48 *ctx, u8 arg1 );
 s32  func_80072460( UnkCtx_80071C48 *ctx, s32 mask, s32 arg2 );
 s32  func_80072488( UnkCtx_80071C48 *ctx, s16 group, u8 mask );
 UnkUnit_80071C48 *func_800724FC( UnkCtx_80071C48 *ctx, s16 *group, s16 *slot, u8 mask );
-s32  func_8007281C( UnkCtx_80071C48 *ctx, s16 *group, s16 *slot, s32 mask );
+UnkUnit_80071C48 *func_8007281C( UnkCtx_80071C48 *ctx, s16 *group, s16 *slot, s16 mode );
 UnkUnit_80071C48 *func_800729F8( s32 id );
 void func_80072A6C( UnkCtx_80071C48 *ctx, s32 slot, s32 which, s32 kind, s32 arg4, s32 arg5,
                     s32 group, s32 target, s32 arg8 );
@@ -179,6 +179,9 @@ VECTOR           *func_80071AA4( UnkUnit_80071C48 *unit );     // &unit->unk_178
 //
 // this unit's .data (still assembly)
 //
+extern s32 D_800C8E04[5];               // per VSync mode of D_800D3024: the battle's frame step
+                                        // (func_8006C638 puts it in ctx->unk_7520)
+extern UnkEntry_8001C8D8 **D_800C8FAC[6];  // per kind, the entry lists by index (func_80071740)
 extern s32 D_800C8E18[6];               // level differences: func_8006E4D8 takes the first above
 extern s32 D_800C8E30[7];               // added to the rank, by that difference
 extern s32 D_800C8E4C[5];               // percent chance per rank (func_8006E4D8)
@@ -204,6 +207,8 @@ extern u8  D_800D2A50;                  // func_800711E0's frame counter (bit 0 
 // read only by this unit's C so far (owners open: .sbss commons)
 //
 extern s16 D_800D2EA8;
+extern s32 D_800D2D60;                  // .sbss: func_80071740's last entry index (mode 2)
+extern s32 D_800D2DB0;                  // .sbss common: 55710's func_80069604 reads it through $gp
 extern s16 D_800D2EB6;
 extern DR_MODE *D_800D2E98;             // .sbss common: the next free DR_MODE (func_8006DD40)
 extern u8  D_80114CFC[4];               // .bss commons: set by func_8007171C, the next object

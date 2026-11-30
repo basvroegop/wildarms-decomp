@@ -218,8 +218,6 @@ s32 func_8017C99C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, VECTOR *pos, s3
     return func_8017C08C( ctx, unit, unit );
 }
 
-INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017CA5C);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017CA5C
@@ -227,11 +225,8 @@ func_8017CA5C
 Command callback: light vectors D_80180C94 (0x1000, 0x1000, 0x2000), then effect 0x57B from
 unit's place plus its offset (raised by 0x13600, 0x2800 further in z) to the ground at the
 place func_8006FC2C gives for unit's command target; unk_C 0x50 for a kind-4 command, else
-0x7A, and for other kinds a fade of the context's colour to black over 0x20 frames
-NON_MATCHING: no-op store. This body is exact, but only with pos[0].vx += 0: retail loads vx and
-stores it back unchanged among the offset adds (y -0x13600, z +0x2800). Probably an offset written
-per axis with a zero x (a macro or constant), but that source is not known; kept open with the
-deferred no-op-store case (func_80063B00).
+0x7A, and for other kinds a fade of the context's colour to black over 0x20 frames. The
+offset is the SDK's applyVector: retail loads vx and stores it back with its zero added
 ================
 */
 void func_8017CA5C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
@@ -240,9 +235,7 @@ void func_8017CA5C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
 
     pos[0] = func_80071A8C( unit )->unk_2C;
     func_8006CEF4( &pos[0], func_80071A94( unit ) );
-    pos[0].vx += 0;
-    pos[0].vy += -0x13600;
-    pos[0].vz += 0x2800;
+    applyVector( &pos[0], 0, -0x13600, 0x2800, += );
     func_8006FC2C( ctx, unit, unit->unk_128->unk_4, unit->unk_128->unk_6, &pos[1] );
     pos[1].vy = 0;
     func_8017C62C( 0x1000, 0x1000, 0x2000, 0, 0, 0 );
@@ -266,7 +259,6 @@ void func_8017CA5C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
         func_80088728( ctx, 0, 0, 0, 0x20, 0 );
     }
 }
-#endif
 
 /*
 ================

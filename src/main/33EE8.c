@@ -5823,7 +5823,9 @@ s32 func_8004F9D8( void )
         if ( D_8012D108.unk_5C < start ) {
             D_8012D108.unk_54 = -1;
             // MATCH-PENDING: retail reloads unk_5C and stores it back unchanged here (lw, sw);
-            // the statement that compiled to it is unknown (the up branch adds 59 to the end)
+            // the statement that compiled to it is unknown (the up branch adds 59 to the end).
+            // Not setVector or another SDK macro: retail stores only this one word, not the
+            // words around it
             D_8012D108.unk_5C = D_8012D108.unk_5C;
         }
         if ( noTenths ) {

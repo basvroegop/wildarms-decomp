@@ -7,7 +7,32 @@
 
 s16 D_800D2E68;                     /* .sbss common: this unit reaches it through $gp */
 
+#ifdef NON_MATCHING
+// NON_MATCHING: exact (compiled) only with a volatile read of D_800D3024 in the index: retail
+// stores mode and loads it back for the table index; a plain object gives the index from s0.
+// Not from an aliasing store (unk_7524 first: the load stays ahead of both stores in retail).
+// volatile on D_800D3024 is deferred (AGENTS.md); this is its second witness, after 11D28's
+// func_8002298C
+/*
+================
+func_8006C638
+
+Waits for the GPU, sets the VSync mode D_800D3024 and the battle's step for it
+================
+*/
+void func_8006C638( s32 mode )
+{
+    UnkCtx_80071C48 *ctx;
+
+    ctx = D_800D2DB8;
+    DrawSync( 0 );
+    D_800D3024 = mode;
+    ctx->unk_7520 = D_800C8E04[D_800D3024];
+    ctx->unk_7524 = 0;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006C638);
+#endif
 
 /*
 ================
@@ -1056,20 +1081,14 @@ s32 func_8006E3D0( UnkCtx_80071C48 *ctx, s32 mean )
     return n;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006E4D8);
-#ifdef NON_MATCHING
 /*
 ================
 func_8006E4D8
 
 Sets ctx flag 0x2 one time in ten; then flag 0x1 by a chance (D_800C8E4C) of the rank: the
 party's mean unk_DE[8] plus D_800C8E30 by how far the party's mean unk_DE[3] is above the groups'
-(D_800C8E18); a party unit with state bit 13 clears 0x2 again.
-
-NON_MATCHING: 14 words, register allocation only: the threshold loop's table cursor and
-difference (a0/a1) and the last loop's index temporary (v0/v1) are swapped. Tried: the
-difference as a compound assignment, the compare reversed, a while loop, other counters,
-break for return, declaration orders, and a 7-minute permuter run (best 40, no usable form)
+(D_800C8E18); a party unit with state bit 13 clears 0x2 again. id is the unit's index in its
+unk_1C in every loop
 ================
 */
 void func_8006E4D8( UnkCtx_80071C48 *ctx )
@@ -1078,6 +1097,7 @@ void func_8006E4D8( UnkCtx_80071C48 *ctx )
     UnkUnit_80071C48 *unit;
     s32 level[2];
     s32 rank;
+    s32 id;
     s32 i;
     s32 j;
 
@@ -1087,24 +1107,30 @@ void func_8006E4D8( UnkCtx_80071C48 *ctx )
     rank = 0;
     ctx->unk_38 |= 0x2;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        rank += ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]].unk_DE[8];
+        id = D_80134BD8.unk_0[i];
+        rank += ctx->unk_25E8->unk_1C[id].unk_DE[8];
     }
     rank /= D_800D2E68;
     level[0] = 0;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        level[0] += ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]].unk_DE[3];
+        id = D_80134BD8.unk_0[i];
+        level[0] += ctx->unk_25E8->unk_1C[id].unk_DE[3];
     }
     level[0] /= D_800D2E68;
     level[1] = 0;
     for ( i = 0; i < ctx->unk_50; i++ ) {
         grp = &ctx->unk_64[ctx->unk_54[i]];
         for ( j = 0; j < grp->unk_A; j++ ) {
-            level[1] += grp->unk_1C[grp->unk_C[j]].unk_DE[3];
+            id = grp->unk_C[j];
+            level[1] += grp->unk_1C[id].unk_DE[3];
         }
     }
     level[1] /= func_8006E36C();
+    // RULE-EXCEPTION: R30, j (the group loop's counter) holds the level difference here: retail
+    // keeps it in the register of j and the table cursor in the next; a local of its own swaps them
+    j = level[0] - level[1];
     for ( i = 0; i < 6; i++ ) {
-        if ( level[0] - level[1] < D_800C8E18[i] ) {
+        if ( j < D_800C8E18[i] ) {
             break;
         }
     }
@@ -1120,14 +1146,14 @@ void func_8006E4D8( UnkCtx_80071C48 *ctx )
         return;
     }
     for ( i = 0; i < D_800D2E68; i++ ) {
-        unit = &ctx->unk_64[4].unk_1C[D_80134BD8.unk_0[i]];
+        id = D_80134BD8.unk_0[i];
+        unit = &ctx->unk_64[4].unk_1C[id];
         if ( unit->unk_C != 0 && func_800705D0( unit->unk_F5, 13 ) ) {
             ctx->unk_38 &= ~0x2;
             return;
         }
     }
 }
-#endif
 
 
 INCLUDE_RODATA("asm/main/nonmatchings/5BA18", D_8001E740);
@@ -2209,7 +2235,49 @@ void func_8007171C( s32 i, u8 arg1 )
     D_80114D00[i] = 0x40;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_80071740);
+/*
+================
+func_80071740
+
+Takes entry list idx of kind as D_800D2DC4 (an empty one: D_8001C8D8[0], and in mode 0
+func_80090540); then mode 0 keeps its first id in D_800D2EA8 and opens func_80069604( 7, 0 ),
+mode 1 func_80069604( 7, 1 ), mode 2 keeps its last index and first id for func_80069604( 0x46,
+1 ). Returns 1, 0 in mode 0, or func_80069604's result
+================
+*/
+s32 func_80071740( s32 arg0, s32 kind, s32 idx, s32 mode )
+{
+    UnkEntry_8001C8D8   *list;
+    s32                 ret;
+
+    list = D_800C8FAC[kind][idx];
+    ret = 1;
+    if ( list->unk_0 == 0 ) {
+        D_800D2DC4 = D_8001C8D8[0];
+        if ( mode == 0 ) {
+            func_80090540();
+        }
+    } else {
+        D_800D2DC4 = list;
+        D_800D2EB6 = list->unk_0 - 1;
+        switch ( mode ) {
+        case 0:
+            D_800D2EA8 = list->unk_2[0];
+            func_80069604( 7, 0 );
+            ret = 0;
+            break;
+        case 1:
+            ret = func_80069604( 7, 1 );
+            break;
+        case 2:
+            D_800D2D60 = list->unk_0 - 1;
+            D_800D2DB0 = list->unk_2[0];
+            ret = func_80069604( 0x46, 1 );
+            break;
+        }
+    }
+    return ret;
+}
 
 /*
 ================
@@ -2647,7 +2715,79 @@ UnkUnit_80071C48 *func_80072048( UnkCtx_80071C48 *ctx, s16 *group, s16 *slot, u8
     return NULL;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_800721F0);
+/*
+================
+func_800721F0
+
+Counts the units of all groups that pass test kind: 0 unk_DE[4] at least value, 1 a bit of
+mask in unk_F1, 2 open to mode value (func_8007FEF0), 3 a bit of mask in unk_F2, unk_F4 or
+unk_F3, 4 in unk_F4 or unk_F3
+================
+*/
+s32 func_800721F0( UnkCtx_80071C48 *ctx, s16 value, u8 mask, s32 kind )
+{
+    UnkGroup_80071C48   *grp;
+    UnkUnit_80071C48    *unit;
+    s16                 level;
+    s16                 mode;
+    u8                  bits;
+    u8                  states;
+    s16                 n;
+    s32                 i;
+    s32                 j;
+
+    switch ( kind ) {
+    case 0:
+        level = value;
+        break;
+    case 1:
+        bits = mask;
+        break;
+    case 2:
+        mode = value;
+        break;
+    case 3:
+    case 4:
+        states = mask;
+        break;
+    }
+    n = 0;
+    for ( i = 0; i < ctx->unk_50; i++ ) {
+        grp = &ctx->unk_64[ctx->unk_54[i]];
+        for ( j = 0; j < grp->unk_A; j++ ) {
+            unit = &grp->unk_1C[grp->unk_C[j]];
+            switch ( kind ) {
+            case 0:
+                if ( unit->unk_DE[4] >= level ) {
+                    n++;
+                }
+                break;
+            case 1:
+                if ( unit->unk_F1 & bits ) {
+                    n++;
+                }
+                break;
+            case 2:
+                if ( !func_8007FEF0( unit, mode ) ) {
+                    n++;
+                }
+                break;
+            case 3:
+                if ( ( unit->unk_F2 & states ) || ( unit->unk_F4 & states )
+                     || ( unit->unk_F3 & states ) ) {
+                    n++;
+                }
+                break;
+            case 4:
+                if ( ( unit->unk_F4 & states ) || ( unit->unk_F3 & states ) ) {
+                    n++;
+                }
+                break;
+            }
+        }
+    }
+    return n;
+}
 
 /*
 ================
@@ -2781,7 +2921,46 @@ UnkUnit_80071C48 *func_800724FC( UnkCtx_80071C48 *ctx, s16 *group, s16 *slot, u8
     return &ctx->unk_64[*group].unk_1C[*slot];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8007281C);
+/*
+================
+func_8007281C
+
+One of the units of all groups open to mode (func_8007FEF0), at random; its group and slot go
+to *group and *slot. NULL when there is none
+================
+*/
+UnkUnit_80071C48 *func_8007281C( UnkCtx_80071C48 *ctx, s16 *group, s16 *slot, s16 mode )
+{
+    UnkGroup_80071C48   *grp;
+    s16                 groups[8];
+    s16                 slots[8];
+    s16                 n;
+    s32                 g;
+    s32                 k;
+    s32                 i;
+    s32                 j;
+
+    n = 0;
+    for ( i = 0; i < ctx->unk_50; i++ ) {
+        g = ctx->unk_54[i];
+        grp = &ctx->unk_64[g];
+        for ( j = 0; j < grp->unk_A; j++ ) {
+            k = grp->unk_C[j];
+            if ( !func_8007FEF0( &grp->unk_1C[k], mode ) ) {
+                groups[n] = g;
+                slots[n] = k;
+                n++;
+            }
+        }
+    }
+    if ( n != 0 ) {
+        i = rand() % n;
+        *group = groups[i];
+        *slot = slots[i];
+        return &ctx->unk_64[*group].unk_1C[*slot];
+    }
+    return NULL;
+}
 
 /*
 ================
@@ -2963,7 +3142,56 @@ UnkUnit_80071C48 *func_80072D1C( UnkCtx_80071C48 *ctx, s16 group, s16 *slot )
     return &ctx->unk_64[group].unk_1C[*slot];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_80072E98);
+/*
+================
+func_80072E98
+
+Of the units of all groups with the highest unk_DE[4], one at random: twice its unk_DE[4] less
+unit's unk_DE[5], spread by 10 percent (func_8006C180), then lowered by the D_8001D7EA percentage
+of unit's unk_FA
+================
+*/
+s32 func_80072E98( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
+{
+    UnkGroup_80071C48   *grp;
+    UnkUnit_80071C48    *cand;
+    s16                 groups[8];
+    s16                 slots[8];
+    s16                 n;
+    s32                 high;
+    s32                 g;
+    s32                 k;
+    s32                 i;
+    s32                 j;
+
+    high = 0;
+    n = 0;
+    for ( i = 0; i < ctx->unk_50; i++ ) {
+        g = ctx->unk_54[i];
+        grp = &ctx->unk_64[g];
+        for ( j = 0; j < grp->unk_A; j++ ) {
+            k = grp->unk_C[j];
+            cand = &grp->unk_1C[k];
+            if ( cand->unk_DE[4] == high ) {
+                groups[n] = g;
+                slots[n] = k;
+                n++;
+            } else if ( high < cand->unk_DE[4] ) {
+                high = cand->unk_DE[4];
+                n = 1;
+                groups[0] = g;
+                slots[0] = k;
+            }
+        }
+    }
+    i = rand() % n;
+    g = groups[i];
+    k = slots[i];
+    cand = &ctx->unk_64[g].unk_1C[k];
+    return func_8006C180( func_8006C180( cand->unk_DE[4] * 2 - unit->unk_DE[5], 10,
+                                         0 ),
+                          D_8001D7EA[unit->unk_FA], -1 );
+}
 
 /*
 ================

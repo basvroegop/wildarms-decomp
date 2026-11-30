@@ -1121,8 +1121,6 @@ void func_8007F710( UnkUnit_80071C48 *unit )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007FA2C);
-#ifdef NON_MATCHING
 /*
 ================
 func_8007FA2C
@@ -1130,9 +1128,6 @@ func_8007FA2C
 Runs func_8007F5E0 and func_80080284 with flag on every party unit (and func_8007054C) and on
 every unit of the groups in ctx->unk_54
 
-NON_MATCHING: same instructions and control flow; register allocation only (8 words: the
-inner loop loads the unit index into $v0 where retail uses $v1, as in the first loop). Tried:
-an index local, pointer + index, a second unit local, declaration orders
 ================
 */
 void func_8007FA2C( s32 flag )
@@ -1140,12 +1135,14 @@ void func_8007FA2C( s32 flag )
     UnkCtx_80071C48 *ctx;
     UnkGroup_80071C48 *group;
     UnkUnit_80071C48 *unit;
+    s32 id;             // the unit's index in its group's unk_1C, in both loops
     s32 i;
     s32 j;
 
     ctx = D_800D2DB8;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        unit = &ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]];
+        id = D_80134BD8.unk_0[i];
+        unit = &ctx->unk_25E8->unk_1C[id];
         func_8007F5E0( unit, flag );
         func_80080284( unit, flag );
         func_8007054C( unit, flag );
@@ -1153,13 +1150,13 @@ void func_8007FA2C( s32 flag )
     for ( i = 0; i < ctx->unk_50; i++ ) {
         group = &ctx->unk_64[ctx->unk_54[i]];
         for ( j = 0; j < group->unk_A; j++ ) {
-            unit = &group->unk_1C[group->unk_C[j]];
+            id = group->unk_C[j];
+            unit = &group->unk_1C[id];
             func_8007F5E0( unit, flag );
             func_80080284( unit, flag );
         }
     }
 }
-#endif
 
 /*
 ================

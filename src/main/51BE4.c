@@ -741,7 +741,10 @@ void func_80063B00( s32 id )
     } else if ( id & 0x10000 ) {
         if ( id & 0x8000 ) {
             // MATCH-PENDING: retail reloads and stores unk_2 unchanged here (lhu, sh); the
-            // statement that compiled to it is unknown
+            // statement that compiled to it is unknown. No SDK macro writes one s16 flags
+            // field. Any |= of a constant 0 gives the bytes (|= 0x8000 >> 16 is exact);
+            // |= ( id & 0x8000 ) >> 16 (a typo of the 0x80000 >> 16 below?) gives the same
+            // instructions but keeps the mask in a0 (6 words, registers only)
             D_8012CBA8[0].unk_2 = D_8012CBA8[0].unk_2;
         }
         func_8006346C( &D_8012CBA8[0] );
