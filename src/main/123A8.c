@@ -126,10 +126,11 @@ void func_800231F0( u_char intr, u_char *result )
 }
 
 #ifdef NON_MATCHING
-// NON_MATCHING: same CFG, size, calls and stores. Register wall, open: retail copies the address
-// of D_8011FBA0 from $v0 into $a0 before the pointer stores (one move more), and holds
-// D_800D2584 in $v0 where this holds it in $v1. Tried: id set at the top (no copy, 4 bytes
-// short), the file id pointers through id (same), an indexed loop (GCC reverses it).
+// NON_MATCHING: byte-exact draft, parked on the deferred row "CVECTOR/DVECTOR als woord
+// gebruikt": it clears a missing file's CD position as a word through a cast-pun of the CdlLOC
+// (R4). The table is words (boot fills it as words, with -1 at the end), but neither a union
+// member nor an s32 table gives retail's reload of D_800D2580 after each store: GCC 2.7 then
+// hoists the load out of the loop. Only the pun of the CdlLOC address keeps the reload.
 /*
 ================
 func_80023220
@@ -144,10 +145,10 @@ void func_80023220( void )
     u16             *id;
     unkFileEntry_t  *entry;
 
+    D_800D2EA4 = &D_8011FBA0[0];
     D_800D2EEC = &D_8011FBA0[2];
     D_800D2EB8 = &D_8011FBA0[16];
     D_800D2EDC = &D_8011FBA0[23];
-    D_800D2EA4 = &D_8011FBA0[0];
     D_800D2EA0 = &D_8011FBA0[17];
     D_800D2DA8 = &D_800D2580[2];
     D_800D2D48 = &D_800D2580[16];
@@ -161,9 +162,9 @@ void func_80023220( void )
     if ( D_800D2C4E & 0x40 ) {
         return;
     }
-    D_800D2D80 = (unkFileEntry_t *)( (char *)D_800D2584 + D_800D2584->unk_8 );
     D_800D2D90 = (s32 *)( (char *)D_800D2584 + D_800D2584->unk_0 );
     D_800D2D94 = (s32 *)( (char *)D_800D2584 + D_800D2584->unk_4 );
+    D_800D2D80 = (unkFileEntry_t *)( (char *)D_800D2584 + D_800D2584->unk_8 );
     entry = D_800D2D80;
     for ( i = 0; i < 256; i++, entry++ ) {
         if ( entry->unk_0 == 0 ) {

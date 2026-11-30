@@ -1598,8 +1598,8 @@ module opening (extracted/OPENING.EXE)
    DecDCTvlcSize                0x8015F0C0  0x30 bytes
    DecDCTvlc                    0x8015F0F0  0x364 bytes
 module ut0 (extracted/UT0.OVR)
-  matched under the rules     37 / 47    functions ( 78.7%)      13804 / 55440    bytes ( 24.9%)
-  bytes matched               37 / 47    functions ( 78.7%)      13804 / 55440    bytes ( 24.9%)
+  matched under the rules     39 / 47    functions ( 83.0%)      16516 / 55440    bytes ( 29.8%)
+  bytes matched               39 / 47    functions ( 83.0%)      16516 / 55440    bytes ( 29.8%)
  unit src/ut0/9AC.c
   matched under the rules      6 / 7     functions ( 85.7%)       1044 / 5876     bytes ( 17.8%)
   bytes matched                6 / 7     functions ( 85.7%)       1044 / 5876     bytes ( 17.8%)
@@ -1610,11 +1610,11 @@ module ut0 (extracted/UT0.OVR)
   matched under the rules      5 / 7     functions ( 71.4%)       1728 / 11596    bytes ( 14.9%)
   bytes matched                5 / 7     functions ( 71.4%)       1728 / 11596    bytes ( 14.9%)
  unit src/ut0/8794.c
-  matched under the rules      3 / 5     functions ( 60.0%)       1064 / 5832     bytes ( 18.2%)
-  bytes matched                3 / 5     functions ( 60.0%)       1064 / 5832     bytes ( 18.2%)
+  matched under the rules      4 / 5     functions ( 80.0%)       2044 / 5832     bytes ( 35.0%)
+  bytes matched                4 / 5     functions ( 80.0%)       2044 / 5832     bytes ( 35.0%)
  unit src/ut0/9E5C.c
-  matched under the rules      7 / 10    functions ( 70.0%)       4924 / 17376    bytes ( 28.3%)
-  bytes matched                7 / 10    functions ( 70.0%)       4924 / 17376    bytes ( 28.3%)
+  matched under the rules      8 / 10    functions ( 80.0%)       6656 / 17376    bytes ( 38.3%)
+  bytes matched                8 / 10    functions ( 80.0%)       6656 / 17376    bytes ( 38.3%)
  MATCH-PENDING (bytes match, a [match] rule fails): 0
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.ut0.txt; excluded from both numbers): 0

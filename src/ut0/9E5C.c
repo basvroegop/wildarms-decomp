@@ -303,13 +303,6 @@ void func_801BDB18( void )
     D_8012D228.unk_1A = ( D_8012D228.unk_1A | 0x80 ) & 0x81;
 }
 
-// NON_MATCHING: 32 of 433 words differ (without the func_800A7318/func_800A735C prototypes, as
-// 966F8.h now has it). Two spots: the hit test computes x + (w + 0xA8) in retail and (x + w)
-// + 0xA8 here (with its register choice), and case 0 computes D_801BF9F4 * 8 + (i % 2 * 4 + 0x180)
-// in retail. Tried: both groupings written out (GCC then shares x + 0xA8 with the first test), the
-// terms in other orders.
-INCLUDE_ASM("asm/ut0/nonmatchings/9E5C", func_801BDB78);
-#ifdef NON_MATCHING
 /*
 ================
 func_801BDB78
@@ -330,9 +323,9 @@ void func_801BDB78( s32 pad )
     }
     for ( i = 0; i < 9; i++ ) {
         if ( D_801BF9EC >= D_801BE424[i].x + 0xA8
-          && D_801BF9EC < D_801BE424[i].x + D_801BE424[i].w + 0xA8
+          && D_801BF9EC < D_801BE424[i].x + 0xA8 + D_801BE424[i].w
           && D_801BF9F0 >= D_801BE424[i].y + 0x10
-          && D_801BF9F0 < D_801BE424[i].y + D_801BE424[i].h + 0x10 ) {
+          && D_801BF9F0 < D_801BE424[i].y + 0x10 + D_801BE424[i].h ) {
             func_800641E0( 1 );
             D_8010DFB8.unk_0[0].str = D_80019528[9];
             D_801BF9DC = i;
@@ -343,6 +336,9 @@ void func_801BDB78( s32 pad )
     for ( i = 0; i < 2; i++ ) {
         if ( D_801BF9E0[i] == 1 ) {
             func_800641E0( 1 );
+            // RULE-EXCEPTION: R25, no prototype of func_800A735C/func_800A7318 in scope (966F8.h):
+            // here and below retail passes the halfwords and computed ints unextended into
+            // their s16 parameters
             switch ( i ) {
             case 0:
                 func_800A735C( D_801BF9A8->unk_604, 0x180 + D_801BE424[D_801BF9DC].u / 4,
@@ -375,7 +371,7 @@ void func_801BDB78( s32 pad )
             case 0:
                 D_801BF9F4 = ( D_801BF9F4 + 1 ) % 4;
                 for ( ; i < 4; i++ ) {
-                    func_800A735C( D_801BF9A8->unk_604, 0x180 + i % 2 * 4 + D_801BF9F4 * 8,
+                    func_800A735C( D_801BF9A8->unk_604, D_801BF9F4 * 8 + 0x180 + i % 2 * 4,
                                    0x1C0 + i / 2 * 16, 4, 16 );
                     func_800A7318( D_801BF9A8->unk_604, 0x182 + i % 2 * 4, 0x108 + i / 2 * 16, 4,
                                    16 );
@@ -407,4 +403,3 @@ void func_801BDB78( s32 pad )
         }
     }
 }
-#endif

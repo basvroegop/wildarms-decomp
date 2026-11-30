@@ -74,12 +74,6 @@ void func_801B9660( void )
     }
 }
 
-// NON_MATCHING: 52 of 244 words differ, all in the last loop (the lineF5_t set-up): retail
-// loads D_801BF9A8 again after the code store and uses the new pointer for unk_1C only, where
-// this draft keeps one load per pass and strength-reduces j. Tried: the three stores in other
-// orders, setcode() (it reloads before the tag as well), a cast store of the tag word.
-INCLUDE_ASM("asm/ut0/nonmatchings/8794", func_801B98AC);
-#ifdef NON_MATCHING
 /*
 ================
 func_801B98AC
@@ -146,13 +140,10 @@ void func_801B98AC( void )
         setWH( tile, 0x18, 4 );
 
         for ( j = 0; j < 6; j++ ) {
-            D_801BF9A8->unk_2D0[i][j].code = 0x48;
-            D_801BF9A8->unk_2D0[i][j].tag = 0x07000000;
-            D_801BF9A8->unk_2D0[i][j].unk_1C = 0x50005000;
+            setLineF5( &D_801BF9A8->unk_2D0[i][j] );
         }
     }
 }
-#endif
 
 /*
 ================

@@ -36,13 +36,15 @@ typedef struct {
 
 // One save of a memory card (0x30 bytes; placeholder names, R7)
 typedef struct {
-    s16                 unk_0;              // 1: in use
-    u8                  unk_2;
-    u8                  unk_3;
-    u8                  unk_4[0x12];
+    s16                 unk_0;              // 1: in use, 0 empty, -1 unreadable, -2 not looked at
+    u8                  unk_2;              // the play time: minutes
+    u8                  unk_3;              // and hours (func_801B5A48)
+    char                unk_4[0x12];        // the leader's name (printed with "%8s")
     s16                 unk_16;             // the location's name, in D_80018198 (func_801B8430)
-    u8                  unk_18[0x14];
-    u32                 unk_2C;
+    s32                 unk_18[3];          // the party: a character per place, -1 for none
+    u16                 unk_24[3];          // their levels, less one
+    u8                  unk_2A[0x2];
+    u32                 unk_2C;             // 0: character 2 shows face 3 (func_801B5A48)
 } unkCardSave_t;
 
 // The primitives of the memory card screen, per frame buffer, in the data block D_80110630
@@ -85,6 +87,7 @@ extern u_short          D_801BE390[3][2];   // the sample's ascii_table: the Shi
                                             // '0', 'A' and 'a', and that ASCII code
 extern u_short          D_801BE39C[33];     // the sample's ascii_k_table: the Shift-JIS codes
                                             // of the ASCII symbols
+extern s16              D_801BE3E0[3][3];   // the party order per D_800D2CA8 (func_801B5A48)
 extern unkCardSprite_t  D_801BE424[9];      // the buttons of the colour screen (func_801BD438)
 extern u32              D_801BE490;         // the last memory card event, a bit (func_801B583C)
 extern s16              D_801BE494;         // 1 while the memory card events are open
@@ -97,16 +100,24 @@ extern s16              D_801BE4AC;
 extern s16              D_801BE4B0;
 extern s16              D_801BE4B4;         // the save being loaded (func_801B9660)
 extern s16              D_801BE4B8;
+extern u_long           D_801BE520[8];      // a file's 16 x 1 CLUT, saved over a copy (func_801B4738)
+extern u_long           D_801BE540[0x60];   // and its 4 x 0x30 icon
 extern unkCardFile_t    D_801BE6C0[2][15];  // the directory of each card
 extern char             D_801BF188[15][0x16]; // the names of the files erased (func_801B5144)
 extern s16              D_801BF2D4;         // files in D_801BF188
 extern s16              D_801BF2D8;         // their card
 extern s16              D_801BF2E0[2];      // files in each card's D_801BE6C0
 extern s16              D_801BF2E4[2][15];
+extern struct DIRENTRY  D_801BF324;         // firstfile's answer (func_801B4738)
+extern char             D_801BF34C[0x10];   // the copy's temporary file name (func_801B4738)
 extern char             D_801BF35C[0x28];   // a file name (func_801B9660)
+extern char             D_801BF384[0x28];   // the copy's file name (func_801B4738)
 extern s16              D_801BF3AC;         // a count down, or the file of func_801B5144
 extern s16              D_801BF3B0;         // the card func_801B2830 checks
 extern long             D_801BF3B4;         // its descriptor
+extern long             D_801BF3B8;         // the copy's descriptor (func_801B4738)
+extern u_long           *D_801BF3BC;        // the copy's buffer
+extern long             D_801BF3C0;         // the copy's offset
 extern u_long           D_801BF3C4;         // the memory card events: SwCARD (func_801B1DB4)
 extern u_long           D_801BF3C8;
 extern u_long           D_801BF3CC;

@@ -312,7 +312,178 @@ INCLUDE_RODATA("asm/ut0/nonmatchings/20A0", D_801B0368);
 
 INCLUDE_ASM("asm/ut0/nonmatchings/20A0", func_801B2B50);
 
+#ifdef NON_MATCHING
+// NON_MATCHING: 39 of 643 words differ, all in case 21: retail copies func_801B252C's result
+// out of $v0 into $a3 (the other card in $a2), where this keeps it in $v0. Reusing ev for the
+// slot closes case 21 but moves ev from $v1 to $a3 in cases 15 and 17, so retail's slot is a
+// local of its own that lives in more than one block. Tried: the four stores in other orders,
+// chained assignments (D_801BF2D8 = slot = ..., D_801BF2D8 = unk_5A = slot), u32/s32 slot,
+// declaration order; permuter (default, 15 min) best 120. Wall: register (allocation), open.
+/*
+================
+func_801B4738
+
+Copies the D_801BFA0E files after D_801BFA0C of card D_801BF3F4 to the other card, one step per
+call (D_801BFA16, from 10): per file, unless the other card has it already, create the
+temporary file there, copy 0x1000 bytes at a time (30 retries), rename it, add it to the other
+card's directory and copy its icon and CLUT in VRAM to its new slot; 0x63 when done, 100 on an
+error
+================
+*/
+void func_801B4738( void )
+{
+    u32 ev;
+    s32 slot;
+
+    switch ( D_801BFA16 ) {
+    case 10:
+        func_801B0A1C();
+        D_801BF3BC = D_80110630;
+        D_801BF3AC = D_801BFA0C;
+        D_801BFA16++;
+        break;
+    case 11:
+        sprintf( D_801BF34C, D_801BE384, ( ( D_801BF3F4 + 1 ) & 1 ) * 16 );
+        sprintf( D_801BF384, D_801B0368, ( ( D_801BF3F4 + 1 ) & 1 ) * 16,
+                 D_801BE6C0[D_801BF3F4][D_801BF3AC].unk_0 );
+        if ( firstfile( D_801BF384, &D_801BF324 ) != NULL ) {
+            D_801BFA16 = 27;
+        } else {
+            D_801BF3B8 = open( D_801BF34C,
+                               ( D_801BE6C0[D_801BF3F4][D_801BF3AC].unk_16 << 16 ) | O_CREAT );
+            if ( D_801BF3B8 != -1 ) {
+                close( D_801BF3B8 );
+                D_801BFA16++;
+            } else {
+                D_801BFA16 = 100;
+            }
+        }
+        break;
+    case 12:
+        sprintf( D_801BF35C, D_801B0368, D_801BF3F4 * 16,
+                 D_801BE6C0[D_801BF3F4][D_801BF3AC].unk_0 );
+        D_801BF3B4 = open( D_801BF35C, O_RDONLY | O_NOWAIT );
+        if ( D_801BF3B4 != -1 ) {
+            D_801BFA16++;
+        } else {
+            D_801BFA16 = 26;
+        }
+        break;
+    case 13:
+        D_801BF3B8 = open( D_801BF34C, O_WRONLY | O_NOWAIT );
+        if ( D_801BF3B8 != -1 ) {
+            D_801BF3C0 = 0;
+            D_801BFA10 = 0;
+            D_801BFA16++;
+        } else {
+            D_801BFA16 = 26;
+        }
+        break;
+    case 14:
+        lseek( D_801BF3B4, D_801BF3C0, SEEK_SET );
+        while ( read( D_801BF3B4, D_801BF3BC, 0x1000 ) != 0 ) {
+        }
+        D_801BFA16++;
+        break;
+    case 15:
+        ev = func_801B5818();
+        if ( ev ) {
+            if ( ev & 1 ) {
+                D_801BFA10 = 0;
+                D_801BFA16++;
+            } else if ( ( ev & 8 ) && ++D_801BFA10 < 30 ) {
+                D_801BFA16 = 14;
+            } else {
+                close( D_801BF3B4 );
+                close( D_801BF3B8 );
+                D_801BFA16 = 100;
+            }
+        }
+        break;
+    case 16:
+        lseek( D_801BF3B8, D_801BF3C0, SEEK_SET );
+        while ( write( D_801BF3B8, D_801BF3BC, 0x1000 ) != 0 ) {
+        }
+        D_801BFA16++;
+        break;
+    case 17:
+        ev = func_801B5818();
+        if ( ev ) {
+            if ( ev & 1 ) {
+                D_801BFA16++;
+                D_801BF3C0 += 0x1000;
+            } else if ( ( ev & 8 ) && ++D_801BFA10 < 30 ) {
+                D_801BFA16 = 16;
+            } else {
+                close( D_801BF3B4 );
+                close( D_801BF3B8 );
+                D_801BFA16 = 100;
+            }
+        }
+        break;
+    case 18:
+        D_801BFA16 = 14;
+        if ( D_801BF3C0 >= D_801BE6C0[D_801BF3F4][D_801BF3AC].unk_16 * 0x2000 ) {
+            D_801BFA16 = 19;
+        }
+        break;
+    case 19:
+        close( D_801BF3B4 );
+        close( D_801BF3B8 );
+        D_801BFA10 = 0;
+        D_801BFA16++;
+        break;
+    case 20:
+        if ( rename( D_801BF34C, D_801BF384 ) == 1 ) {
+            D_801BFA16++;
+        } else if ( ++D_801BFA10 > 30 ) {
+            D_801BFA16 = 100;
+        }
+        break;
+    case 21:
+        D_801BE6C0[( D_801BF3F4 + 1 ) & 1][D_801BF2E0[( D_801BF3F4 + 1 ) & 1]]
+            = D_801BE6C0[D_801BF3F4][D_801BF3AC];
+        slot = func_801B252C( ( D_801BF3F4 + 1 ) & 1 );
+        D_801BF2D8 = slot;
+        D_801BFA16++;
+        D_801BF2E4[( D_801BF3F4 + 1 ) & 1][slot] = 1;
+        D_801BE6C0[( D_801BF3F4 + 1 ) & 1][D_801BF2E0[( D_801BF3F4 + 1 ) & 1]].unk_5A = slot;
+        break;
+    case 22:
+        func_800A735C( D_801BE520, D_801BF3F4 * 16 + 0x180,
+                       D_801BE6C0[D_801BF3F4][D_801BF3AC].unk_5A + 0x1F0, 16, 1 );
+        D_801BFA16++;
+        break;
+    case 23:
+        func_800A735C( D_801BE540, D_801BE6C0[D_801BF3F4][D_801BF3AC].unk_5A * 4 + 0x180,
+                       D_801BF3F4 * 0x30 + 0x100, 4, 0x30 );
+        D_801BFA16++;
+        break;
+    case 24:
+        func_800A7318( D_801BE520, ( ( D_801BF3F4 + 1 ) & 1 ) * 16 + 0x180, D_801BF2D8 + 0x1F0,
+                       16, 1 );
+        D_801BFA16++;
+        break;
+    case 25:
+        func_800A7318( D_801BE540, D_801BF2D8 * 4 + 0x180, ( ( D_801BF3F4 + 1 ) & 1 ) * 0x30 + 0x100,
+                       4, 0x30 );
+        D_801BFA16++;
+        break;
+    case 26:
+        D_801BF2E0[( D_801BF3F4 + 1 ) & 1]++;
+        D_801BFA16++;
+        break;
+    case 27:
+        D_801BFA16 = 11;
+        if ( ++D_801BF3AC >= D_801BFA0C + D_801BFA0E ) {
+            D_801BFA16 = 0x63;
+        }
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/ut0/nonmatchings/20A0", func_801B4738);
+#endif
 
 /*
 ================
