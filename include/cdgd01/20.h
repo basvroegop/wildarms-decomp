@@ -26,5 +26,10 @@ void func_8017C838( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
 void func_8017C958( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
 
 s32  func_8017C020( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
+s32  func_8017CA80( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target,
+                    VECTOR *pos );
+void func_8017CEBC( UnkCtx_80071C48 *ctx, s32 x, s32 y, s32 z, s32 delay );
+s32  func_8017D3BC( UnkCtx_80071C48 *ctx, VECTOR *pos, SVECTOR *rot );
+s32  func_8017D6C0( UnkCtx_80071C48 *ctx, VECTOR *pos );
 
 #endif /* CDGD01_20_H */

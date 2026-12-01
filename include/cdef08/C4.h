@@ -8,6 +8,9 @@
 #include "common.h"
 #include "main/main.h"
 
+// .data (still assembly: asm/cdef08/data/3974.data.s)
+extern s32                  D_8017F994[16]; // frames to wait, one per frame line (func_8017C6F4)
+
 s32  func_8017C0C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 kind, s32 time );
 void func_8017D18C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 void func_8017C354( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );

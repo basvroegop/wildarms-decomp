@@ -267,7 +267,139 @@ void func_8017C508( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdef11/nonmatchings/24", func_8017CA8C);
+/*
+================
+func_8017CA8C
+
+Effect handler (byte twin of main's func_800A4EB4). Step 1: the record moves on; an entry with
+a model shows it (func_80078A7C, flag 0x1) at its place, one with an object shows it (kind
+unk_1, 0) on a circle around its place at angle i * 0x1000 / n - 0xA66 and the first entry's
+radius (func_800A19B0). Step 2: the timer counts down (below 0x7D00); each entry falls by 0x4000
+a frame down to height -0x1400. Once it is down, a model shakes by up to 7 units on each axis and
+an object plays (unk_50.unk_16). When the timer runs out each model is dropped and leaves effect
+0x64 (one entry of kind 0x42 at its place), each object is dropped; until then the objects
+move round their circle, their scale flickering between 0x2000 and 0x1000 every two frames. The
+record ends when no entry is left, and takes one from D_800D3034
+================
+*/
+void func_8017CA8C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkEffectEntry_80087A74 spawn;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     angle;
+    s32                     step;
+    s32                     live;
+    s32                     ground;
+    s32                     x;
+    s32                     y;
+    s32                     z;
+
+    if ( rec->unk_0 == 1 ) {
+        rec->unk_0++;
+        entry = rec->unk_8;
+        angle = 0;
+        step = 0x1000 / rec->unk_4;
+        for ( i = 0; i < rec->unk_4; i++, entry++, angle += step ) {
+            if ( entry->unk_0 & 0x1 ) {
+                if ( func_800A1778( entry, &model, &obj ) ) {
+                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    model->unk_1 |= 0x1;
+                    move = &entry->unk_4;
+                    func_8006CF9C( move, &model->unk_4 );
+                } else {
+                    func_800A17F0( entry, obj, entry->unk_1, 0 );
+                    move = &entry->unk_4;
+                    move->unk_1C.vy = angle - 0xA66;
+                    move->unk_1C.vz = rec->unk_8[0].unk_4.unk_1C.vz;
+                    func_8006CF9C( func_800A19B0( move, move->unk_1C.vy, move->unk_1C.vz ),
+                                   &obj->unk_4 );
+                }
+            }
+        }
+    } else {
+        live = 0;
+        if ( rec->unk_6 < 0x7D00 ) {
+            rec->unk_6--;
+        }
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( !( entry->unk_0 & 0x1 ) ) {
+                continue;
+            }
+            // RULE-EXCEPTION: R30, one local for the ground height and the "still falling" test:
+            // retail keeps -0x1400 in $s3, stores it, and clears that register on landing; a
+            // separate flag puts 0 / 1 there and the height in another register
+            ground = -0x1400;
+            move = &entry->unk_4;
+            if ( move->unk_C.vy >= ground ) {
+                move->unk_C.vy = ground;
+                ground = 0;
+            } else {
+                move->unk_C.vy += 0x4000;
+            }
+            if ( func_800A1778( entry, &model, &obj ) ) {
+                if ( !model->unk_0 ) {
+                    continue;
+                }
+                if ( rec->unk_6 <= 0 ) {
+                    entry->unk_0 &= ~0x1;
+                    model->unk_0 = 0;
+                    spawn.unk_0 = 0;
+                    spawn.unk_1 = 0x42;
+                    spawn.unk_4.unk_C = move->unk_2C;
+                    func_800A1C6C( ctx, 0x64, 1, &spawn );
+                } else {
+                    x = move->unk_C.vx;
+                    if ( !ground ) {
+                        x += ( rand() & 7 ) << 8;
+                    }
+                    move->unk_2C.vx = x;
+                    y = move->unk_C.vy;
+                    if ( !ground ) {
+                        y += ( rand() & 7 ) << 8;
+                    }
+                    move->unk_2C.vy = y;
+                    z = move->unk_C.vz;
+                    if ( !ground ) {
+                        z += ( rand() & 7 ) << 8;
+                    }
+                    move->unk_2C.vz = z;
+                    func_8006CF9C( move, &model->unk_4 );
+                    live++;
+                }
+            } else {
+                if ( !ground ) {
+                    obj->unk_50.unk_16 = 1;
+                }
+                if ( !obj->unk_0 ) {
+                    continue;
+                }
+                if ( rec->unk_6 <= 0 ) {
+                    entry->unk_0 &= ~0x1;
+                    obj->unk_0 = 0;
+                } else {
+                    func_8006CF9C( func_800A19B0( move, move->unk_1C.vy, move->unk_1C.vz ),
+                                   &obj->unk_4 );
+                    move->unk_4++;
+                    if ( move->unk_4 & 2 ) {
+                        obj->unk_70.vx = obj->unk_70.vy = 0x2000;
+                    } else {
+                        obj->unk_70.vx = obj->unk_70.vy = 0x1000;
+                    }
+                    live++;
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+    }
+}
 
 /*
 ================

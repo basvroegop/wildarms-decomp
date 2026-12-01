@@ -28,6 +28,7 @@ extern s32                  D_80180B50;
 extern s32                  D_80180B54;
 extern s32                  D_80180B58;
 extern s32                  D_80180B5C;     // a frame counter (func_8017E5C8)
+extern s32                  D_80180BA0;     // frames run (func_8017F7E0)
 
 void func_8017C608( s32 r, s32 g, s32 b );
 void func_8017C680( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );
@@ -47,5 +48,15 @@ void func_8017CB80( UnkCtx_80071C48 *ctx, VECTOR *pos, s32 kind, s32 arg3, s32 a
 s32  func_8017CFC8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 void func_8017D7F0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
 void func_8017D674( UnkEffectEntry_80087A74 *entry, VECTOR pos, s32 mode );
+s32  func_8017E8B8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
+                    UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model );
+s32  func_8017E9D0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
+                    UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model );
+void func_8017EDCC( UnkEffect_800877E8 *rec, s32 i, UnkEffectEntry_80087A74 *entry,
+                    UnkModel_800789BC *model );
+s32  func_8017EF64( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
+                    UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model );
+void func_8017F198( UnkEffect_800877E8 *rec, s32 arg1, UnkEffectEntry_80087A74 *entry,
+                    UnkModel_800789BC *model );
 
 #endif /* CDEF02_AC_H */

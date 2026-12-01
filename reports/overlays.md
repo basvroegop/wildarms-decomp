@@ -421,6 +421,60 @@ cdef/cdgd under the rules: 548 -> 554 of 655 (cdef 303 -> 309, cdgd 245).
   sibling), and step 3 adds jitter to a VECTOR at sp+0x50 that is never initialised or read
   (an original bug, R36, once the rest is written).
 
+### Part 10 (2026-12-01): what closed, and why
+
+cdef/cdgd under the rules: 554 -> 566 of 655 (cdef 309 -> 320, cdgd 245 -> 246).
+
+- **The loop pointer is whatever the calls take.** GCC strength-reduces the entry loop from the
+  address the source spells most: writing the place call as `func_800A1918( &entry->unk_4, ... )`
+  (fields still through `move`) makes `&entry->unk_4` the loop pointer with `move` a copy, as
+  retail has it. Closed: cdgd18 func_8017C760; cdef06 func_8017C798 (also `move` set after the
+  radius step and `live++` after the call) and its byte twins cdef07 func_8017E128 and cdef10
+  func_8017DD8C (twinport); cdef01 func_8017F084 (`func_8006CF9C( &entry->unk_4, ... )`).
+  Conversely cdef09 func_8017F53C needed `move` in step 1 too, which drops entry's references
+  below the angle's and move's.
+- **The mode dispatchers** (cdef00 func_8017FAF4, cdef01 func_8017F084, cdef02 func_8017F7E0,
+  cdef03 func_80180FC0): one source shape, with each overlay's entry steps. The record word unk_10
+  picks the mode; every switch lists labels up to the module's last mode (cdef01/02 have an empty
+  `case 8`), which is why the tables are 9 (13, 6) words long and why GCC hoists `mode * 4` out of
+  step 2's loop. The colour steps are plain `if ( c < 0x80 ) c += 8; else-if ( c ) c -= 8;`;
+  cdef03 sets the matrix per branch, and `if ( !live ) ... else if ( flags & 0x800 )` gives
+  retail's shared func_80079158 tail.
+- **cdef02's units:** func_8017F280 and its kinds initialiser (with the pad word) end AC.c's
+  .rodata; func_8017F7E0's jump tables start 34A0.c's (renamed from 3280.c, text cut at 0x34A0),
+  8-aligned at 0x8017C038, as GCC aligns them within the object. That was the evidence of the
+  pad word; the boundary moved in config/cdef02.yaml. func_8017F280 itself stays parked (its C
+  initialiser has no pad word).
+- **Cross-jumped tails show where a statement sits.** cdef00 func_8017ED20 (the swing entry
+  step of mode 1): retail merges the tails of the i == 0 / else arms, which only happens when the
+  vy update is in both arms (after vx, before vz for the dx/dz arms; with the func_80071AF4 call
+  for the unit arms); `move` set before the two size calls fixes the switch index's register.
+- **Locals for values the switch carries:** cdef08 func_8017C6F4 keeps group and slot in a1/a2
+  until step 34's message call (locals, not re-reads), the square's bounds in two stack arrays
+  `x[2]`, `y[2]` and walks the lines with `lines++`; a `part = &D_800D2C44[i]` pointer (main's
+  idiom for parts) gives the base-first add. cdef11 func_8017CA8C (byte twin of main's
+  func_800A4EB4, which main can now port): one local holds the ground height -0x1400 and then
+  0 once landed (RULE-EXCEPTION R30: retail keeps both in $s3); `live = 0` before the timer test
+  gives retail's `slt` on the loop entry.
+- **Drafts closer:** cdef09 func_801804EC (56 words: a radius pointer and a return per step;
+  left: the pointer's register, so the two call tails cross-jump here), cdef08 func_8017E45C
+  (registers and frame only: step 2's tests through entry->unk_4 and the place call on
+  &entry->unk_4 give retail's loop pointer; left: one dead-pseudo frame slot more than retail and
+  a register rotation; the permuter's exact states all add fake code).
+- **Tried, still open:** cdef09 func_8017CFE8 (the vz / vx interleave: statement orders, a dx /
+  dz pair, the forms of the sum; the permuter's best state reads C.vz into a temporary first),
+  cdef08 func_8017F2B8 (the permuter's best state computes &entry->unk_4 before func_800A17F0
+  and copies it after: a clue for retail's reduced move register, no plain form found), the
+  flags-0x01000000 spawners (cdef00 C7DC / C8AC etc.: a pos pointer, the if inverted, target
+  from pos; CSE always folds the copy that retail keeps), cdef09 func_8017E194.
+- **Group B without a sibling (deferred):** cdef00 func_8017CC70 (0x20 above entry: no sibling
+  declares a second local after entry); cdef00/01/02/03 func_8017DCDC / DBC8 / DCDC / E4CC (no
+  member of the family reads the VECTOR at sp+0x28); cdgd11 func_8017D8A8 (0x58 unread bytes);
+  the 0x50 family and cdgd19 func_8017CEE8.
+- **R25 scan (header round 13):** `<rand.h>` in cdef06 and cdgd18, prototypes for cdgd01's
+  func_8017CA80 / CEBC / D3BC / D6C0 and cdgd06's func_8017C558; the only implicit declarations
+  left are the decision-A calls of func_8006C6A0.
+
 ## 6. BIN\CDSTG.BIN: modules cdstg000-cdstg127 (this lane)
 
 ### Load and run

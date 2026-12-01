@@ -4,6 +4,8 @@
 #include "common.h"
 #include "cdef06/0.h"
 
+#include <rand.h>
+
 /*
 ================
 func_8017C000
@@ -240,8 +242,6 @@ s32 func_8017C65C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     return 0;
 }
 
-INCLUDE_ASM("asm/cdef06/nonmatchings/0", func_8017C798);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017C798
@@ -254,11 +254,7 @@ entry's unk_8, then waits out its frames; then it rises by 0x600 a frame to its 
 object stops, and one entry picked at random shows func_800A1BB0's kind 0, unk_1 + 1 at its place
 (while the record's timer unk_6 is not negative). The camera follows the first entry still
 playing; the record ends when none is left, takes one from D_800D3034, is freed (func_800A189C)
-and the colours and view go back
-NON_MATCHING: loop wall (17 words, same instructions otherwise): in step 2 retail strength-reduces
-the entry's fields from &entry->unk_4 ($s0) and copies it into move, this build from &entry->unk_1
-and computes move apart. B2 holds for the unused 0x40 (cdef06 func_8017CB60's burst). Tried: move
-at the loop top (worse), after obj, after the radius step, the tests through entry->unk_4.
+and the colours and view go back. B2 holds for the unused 0x40 (cdef06 func_8017CB60's burst).
 cdef07 func_8017E128 and cdef10 func_8017DD8C are the same function
 ================
 */
@@ -303,9 +299,9 @@ void func_8017C798( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         for ( i = 0; i < rec->unk_4; i++, entry++ ) {
             if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
                 obj = &D_800D2C60[entry->unk_2];
-                move = &entry->unk_4;
                 if ( obj->unk_50.unk_16 ) {
-                    move->unk_1C.vz += 4;
+                    entry->unk_4.unk_1C.vz += 4;
+                    move = &entry->unk_4;
                     if ( move->unk_1C.vz >= rec->unk_8[0].unk_4.unk_8 ) {
                         move->unk_1C.vz = rec->unk_8[0].unk_4.unk_8;
                         if ( move->unk_4 != 0 ) {
@@ -321,9 +317,10 @@ void func_8017C798( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                             }
                         }
                     }
-                    live++;
-                    func_8006CF9C( func_800A1918( move, move->unk_1C.vy, move->unk_1C.vz ),
+                    func_8006CF9C( func_800A1918( &entry->unk_4, move->unk_1C.vy,
+                                                  move->unk_1C.vz ),
                                    &obj->unk_4 );
+                    live++;
                 }
             }
         }
@@ -338,7 +335,6 @@ void func_8017C798( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         }
     }
 }
-#endif
 
 /*
 ================

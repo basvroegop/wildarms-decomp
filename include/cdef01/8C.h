@@ -27,6 +27,7 @@ extern s32                  D_80180CC0;
 extern s32                  D_80180CC4;
 extern s32                  D_80180CC8;
 extern UnkSpawn_8017C070    D_80180CE8;     // the spawn record
+extern s32                  D_80180D0C;     // frames run (func_8017F084)
 extern s32                  D_80180D10;     // restarts so far (func_8017E3CC)
 
 void func_8017C5B4( s32 r, s32 g, s32 b );
@@ -46,6 +47,10 @@ s32  func_80180490( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
 s32  func_8017C99C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, VECTOR *pos, s32 arg3, s32 arg4,
                     s32 arg5, s32 arg6, s32 flags );
 void func_8017D6DC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
+s32  func_8017E80C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
+                    UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model );
+s32  func_8017ECC4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
+                    UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model );
 void func_8017D560( UnkEffectEntry_80087A74 *entry, VECTOR pos, s32 mode );
 
 #endif /* CDEF01_8C_H */

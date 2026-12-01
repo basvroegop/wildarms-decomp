@@ -1116,8 +1116,6 @@ void func_8017F1B8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017F53C);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017F53C
@@ -1128,12 +1126,6 @@ func_800A1918). Step 2: the first entry turns by 0x80 a frame and rises by its u
 turn back and sink; every other frame each shows func_800A1BB0's kind 0, 0x23 at its place; the
 record ends when every entry's frames are out, takes one from D_800D3034 and is freed
 (func_800A189C)
-NON_MATCHING: register wall (22 words, same instructions and CFG): retail keeps the angle and
-step 2's move in $s1 and entry in $s2, this build the reverse. B2 holds for the unused 0x40
-(cdef06 func_8017CB60's burst). Tried: declaration orders, if / else if, case 2 first, the angle
-step spellings (only `angle += step, angle += 0x800` gives retail's two adds); the permuter
-reaches exact only by wrapping a step body in do { } while ( 0 ) (as cdef00 func_8017E4E0
-before its fix)
 ================
 */
 void func_8017F53C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
@@ -1159,9 +1151,9 @@ void func_8017F53C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         for ( i = 0; i < rec->unk_4; i++, entry++, angle += step, angle += 0x800 ) {
             if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
                 func_800A17F0( entry, obj, entry->unk_1, 1 );
-                entry->unk_4.unk_1C.vy = angle;
-                func_8006CF9C( func_800A1918( &entry->unk_4, entry->unk_4.unk_1C.vy,
-                                              entry->unk_4.unk_1C.vz ),
+                move = &entry->unk_4;
+                move->unk_1C.vy = angle;
+                func_8006CF9C( func_800A1918( move, move->unk_1C.vy, move->unk_1C.vz ),
                                &obj->unk_4 );
             }
         }
@@ -1198,7 +1190,6 @@ void func_8017F53C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -1330,15 +1321,17 @@ the colour by -0x50, darkens the scene and turns the view from the camera target
 over 0x80 frames. Step 2 widens the outer radius by 16 a frame and step 3 the inner one by 8,
 each to 200; then the part is dropped. Step 4 restores the colours and view, frees the parts
 and takes one from D_800D3034
-NON_MATCHING: steps 2 and 3, about 55 words. Retail loads the radius into $a1, keeps its address
-in $a3 and the step in $a2 (all argument registers, as if func_801803AC took more arguments than
-the line), and loads D_800D2C44->unk_54 before the test. Tried: the line hoisted or not, both
-branch orders, a radius local
+NON_MATCHING: steps 2 and 3, 56 words (lane 10: a radius pointer and a return in each
+step give retail's per-step exits, a1 for the radius and a2 for the step's copy). Left: retail
+loads D_800D2C44 into $v1 and keeps the radius pointer in $a3 (step 2) / $a2 (step 3), this
+build $v0 and $v1, so its two call tails cross-jump into one. Earlier: the line hoisted or not,
+both branch orders, a radius value local
 ================
 */
 s32 func_801804EC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 {
     UnkPartData_80078DB0 *line;
+    s32                  *radius;
 
     switch ( rec->unk_0 ) {
     case 1:
@@ -1354,22 +1347,26 @@ s32 func_801804EC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         func_80079FF8( ctx, 0x80, ctx->unk_7024.unk_24[1].unk_2C, D_80180B80 );
         break;
     case 2:
+        radius = &D_80180BB0[1];
         line = D_800D2C44->unk_54;
-        if ( D_80180BB0[1] >= 200 ) {
+        if ( *radius >= 200 ) {
             rec->unk_0++;
         } else {
-            D_80180BB0[1] += 16;
+            *radius += 16;
             func_801803AC( line );
+            return 0;
         }
         break;
     case 3:
+        radius = &D_80180BB0[0];
         line = D_800D2C44->unk_54;
-        if ( D_80180BB0[0] >= 200 ) {
+        if ( *radius >= 200 ) {
             D_800D2C44->unk_0 = 0;
             rec->unk_0++;
         } else {
-            D_80180BB0[0] += 8;
+            *radius += 8;
             func_801803AC( line );
+            return 0;
         }
         break;
     case 4:

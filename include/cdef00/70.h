@@ -30,8 +30,11 @@ extern s32                  D_80180520[6];
 extern CVECTOR              D_801804C8;     // grey 0x40 (func_8017E758)
 extern CVECTOR              D_801804CC;     // the light colour of func_8017DCDC
 extern UnkSpawn_8017C070    D_80180548;     // the spawn record
+extern s32                  D_8018056C;     // frames run (func_8017FAF4)
 
 s32  func_8017C070( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+s32  func_8017ED20( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
+                    UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model );
 s32  func_8017E1FC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, UnkEffectEntry_80087A74 *entry,
                     s32 i );
 void func_8017C598( s32 r, s32 g, s32 b );

@@ -17,6 +17,7 @@ extern u8                   D_8017D498;     // 1: one entry per start instead of
 
 s32  func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
 void func_8017C428( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
+void func_8017C558( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
 void func_8017C4B0( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
 void func_8017C4F0( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
 s32  func_8017C5A4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );

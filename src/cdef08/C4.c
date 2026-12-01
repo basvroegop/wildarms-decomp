@@ -179,7 +179,212 @@ s32 func_8017C634( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017C6F4);
+/*
+================
+func_8017C6F4
+
+Command handler: a closing frame of 16 line squares round the target's screen place. Step 0
+shows the command (func_8007D564), sets the frame delays (D_8017F994: the first 0, the rest 1)
+and plays sound 0x22. Steps 1-16 each, once its delay has run out, set up part k (4 lines,
+kind 1): a square from (-150, -110)..(150, 110) about the screen centre towards the target's
+screen place in 16 steps, its corners white and black in turn. Step 17 sets the delays again
+(the first 8, the rest 0); steps 18-33 drop the parts one by one, and step 18 + k jumps to step
+39 when func_8004A45C says the command is over. Steps 34-38 show the battle messages msg..msg + 4
+(0x10, or 0x16 for a target with stats flag 0x8000) with the target's name, unk_1C, unk_C /
+unk_10, unk_14 / unk_18 and its func_8006C510 rank, each once D_80104C88 is idle; step 39 frees
+the parts, runs func_8004A4E4 and returns 1
+================
+*/
+s32 func_8017C6F4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
+{
+    UnkUnit_80071C48     *target;
+    UnkObj_8008E14C      *obj;
+    UnkPartData_80078DB0 *lines;
+    UnkPart_80078DB0     *part;
+    s32                  x[2];
+    s32                  y[2];
+    VECTOR               pos;
+    s32                  group;
+    s32                  slot;
+    s32                  msg;
+    s32                  done;
+    s32                  i;
+
+    group = unit->unk_128->unk_4;
+    slot = unit->unk_128->unk_6;
+    target = &ctx->unk_64[group].unk_1C[slot];
+    obj = &D_800D2C3C[target->unk_1D0];
+    pos.vx = obj->unk_54.xy.vx - 160;
+    pos.vy = obj->unk_54.xy.vy - 120;
+    pos.vz = 0;
+    if ( target->unk_8->unk_88 & 0x8000 ) {
+        msg = 0x16;
+    } else {
+        msg = 0x10;
+    }
+    done = 0;
+    switch ( unit->unk_18D ) {
+    case 0:
+        unit->unk_18D++;
+        func_8007D564( ctx, unit );
+        D_8017F994[0] = 0;
+        for ( i = 1; i < 16; i++ ) {
+            D_8017F994[i] = 1;
+        }
+        func_800641E0( 0x22 );
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+        i = unit->unk_18D - 1;
+        if ( D_8017F994[i] ) {
+            D_8017F994[i]--;
+            break;
+        }
+        lines = func_80078DB0( i, 4, 1, 0 )->unk_54;
+        x[0] = pos.vx + ( -150 - pos.vx ) * ( 15 - i ) / 16 - 8;
+        y[0] = pos.vy + ( -110 - pos.vy ) * ( 15 - i ) / 16 - 8;
+        x[1] = pos.vx + ( 150 - pos.vx ) * ( 15 - i ) / 16 + 8;
+        y[1] = pos.vy + ( 110 - pos.vy ) * ( 15 - i ) / 16 + 8;
+        lines->unk_4.vx = x[0];
+        lines->unk_4.vy = y[0];
+        lines->unk_4.vz = 0;
+        lines->unk_10.vx = x[1];
+        lines->unk_10.vy = y[0];
+        lines->unk_10.vz = 0;
+        lines->unk_0.r = 0xFF;
+        lines->unk_0.g = 0xFF;
+        lines->unk_0.b = 0xFF;
+        lines->unk_C.r = 0;
+        lines->unk_C.g = 0;
+        lines->unk_C.b = 0;
+        lines++;
+        lines->unk_4.vx = x[1];
+        lines->unk_4.vy = y[0];
+        lines->unk_4.vz = 0;
+        lines->unk_10.vx = x[1];
+        lines->unk_10.vy = y[1];
+        lines->unk_10.vz = 0;
+        lines->unk_0.r = 0;
+        lines->unk_0.g = 0;
+        lines->unk_0.b = 0;
+        lines->unk_C.r = 0xFF;
+        lines->unk_C.g = 0xFF;
+        lines->unk_C.b = 0xFF;
+        lines++;
+        lines->unk_4.vx = x[1];
+        lines->unk_4.vy = y[1];
+        lines->unk_4.vz = 0;
+        lines->unk_10.vx = x[0];
+        lines->unk_10.vy = y[1];
+        lines->unk_10.vz = 0;
+        lines->unk_0.r = 0xFF;
+        lines->unk_0.g = 0xFF;
+        lines->unk_0.b = 0xFF;
+        lines->unk_C.r = 0;
+        lines->unk_C.g = 0;
+        lines->unk_C.b = 0;
+        lines++;
+        lines->unk_4.vx = x[0];
+        lines->unk_4.vy = y[1];
+        lines->unk_4.vz = 0;
+        lines->unk_10.vx = x[0];
+        lines->unk_10.vy = y[0];
+        lines->unk_10.vz = 0;
+        lines->unk_0.r = 0;
+        lines->unk_0.g = 0;
+        lines->unk_0.b = 0;
+        lines->unk_C.r = 0xFF;
+        lines->unk_C.g = 0xFF;
+        lines->unk_C.b = 0xFF;
+        unit->unk_18D++;
+        break;
+    case 17:
+        unit->unk_18D++;
+        D_8017F994[0] = 8;
+        for ( i = 1; i < 16; i++ ) {
+            D_8017F994[i] = 0;
+        }
+        break;
+    case 18:
+    case 19:
+    case 20:
+    case 21:
+    case 22:
+    case 23:
+    case 24:
+    case 25:
+    case 26:
+    case 27:
+    case 28:
+    case 29:
+    case 30:
+    case 31:
+    case 32:
+    case 33:
+        i = unit->unk_18D - 18;
+        if ( D_8017F994[i] ) {
+            D_8017F994[i]--;
+            break;
+        }
+        part = &D_800D2C44[i];
+        part->unk_0 = 0;
+        unit->unk_18D++;
+        if ( func_8004A45C( ctx, unit ) ) {
+            unit->unk_18D = 39;
+        }
+        break;
+    case 34:
+        func_8007D660( msg, group, slot, 0, 0, 1 );
+        unit->unk_18D++;
+        break;
+    case 35:
+        if ( D_80104C88.unk_0 == 0 ) {
+            func_8007D660( msg + 1, 0, 0, target->unk_1C, 0, 1 );
+            unit->unk_18D++;
+        }
+        break;
+    case 36:
+        if ( D_80104C88.unk_0 == 0 ) {
+            func_8007D660( msg + 2, 0, 0, target->unk_C, target->unk_10, 1 );
+            unit->unk_18D++;
+        }
+        break;
+    case 37:
+        if ( D_80104C88.unk_0 == 0 ) {
+            func_8007D660( msg + 3, 0, 0, target->unk_14, target->unk_18, 1 );
+            unit->unk_18D++;
+        }
+        break;
+    case 38:
+        if ( D_80104C88.unk_0 == 0 ) {
+            func_8007D660( msg + 4, 0, 0, func_8006C510( target->unk_F1, 8 ) + 1, 0, 1 );
+            unit->unk_18D++;
+        }
+        break;
+    case 39:
+        if ( D_80104C88.unk_0 == 0 ) {
+            func_80078D84();
+            done = 1;
+            func_8004A4E4( ctx );
+        }
+        break;
+    }
+    return done;
+}
 
 /*
 ================
@@ -567,11 +772,11 @@ up to the first entry's unk_4, when it gets a random 16..30 frame wait; once eve
 out the record moves on. Step 3: each entry waits again, then rises by 0xA00 a frame and goes
 once its height is no longer below 0; the record ends when none is left, takes one from
 D_800D3034 and is freed (func_800A189C)
-NON_MATCHING: register allocation (77 words, same instructions and CFG apart from the frame):
-retail gives rec $s5, i $s4 and the angle step / live count $s3, and its frame is 8 bytes
-smaller (0x50); this build rec $s4, i $s3, step $s5, frame 0x58. Step 2 in retail walks
-&entry->unk_4.unk_8 where this build walks &entry->unk_4.unk_1C.vz. Tried: one local for step
-and live, the angle step in the body, step 2 without the move pointer (worse)
+NON_MATCHING: registers and frame only (lane 10: step 2's tests through entry->unk_4 and the
+place call on &entry->unk_4 give retail's loop pointer &entry->unk_4.unk_8 and CFG). Retail
+gives rec $s5, i $s4 and the angle step / live count $s3, and its frame is 8 bytes smaller
+(0x50: three dead-pseudo slots, this build four); this build rec $s4, i $s3, step $s5. Tried:
+one local for step and live, the sound test as == 0
 ================
 */
 void func_8017E45C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
@@ -612,18 +817,19 @@ void func_8017E45C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         for ( i = 0; i < rec->unk_4; i++, entry++ ) {
             if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
                 move = &entry->unk_4;
-                if ( move->unk_0 != 0 ) {
-                    move->unk_0--;
+                if ( entry->unk_4.unk_0 != 0 ) {
+                    entry->unk_4.unk_0--;
                 } else {
-                    move->unk_1C.vz += 10;
+                    entry->unk_4.unk_1C.vz += 10;
                 }
-                func_8006CF9C( func_800A1918( move, move->unk_1C.vy, move->unk_1C.vz ),
+                func_8006CF9C( func_800A1918( &entry->unk_4, move->unk_1C.vy,
+                                              move->unk_1C.vz ),
                                &obj->unk_4 );
                 if ( move->unk_1C.vz < rec->unk_8[0].unk_4.unk_4 ) {
                     live++;
                 } else {
                     move->unk_1C.vz = rec->unk_8[0].unk_4.unk_4;
-                    move->unk_8 = rand() % 8 * 2 + 16;
+                    entry->unk_4.unk_8 = rand() % 8 * 2 + 16;
                 }
             }
         }

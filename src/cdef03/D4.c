@@ -1874,7 +1874,287 @@ void func_80180F30( UnkEffect_800877E8 *rec, s32 arg1, UnkEffectEntry_80087A74 *
     }
 }
 
-INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_80180FC0);
+/*
+================
+func_80180FC0
+
+Effect handler that runs the entry steps by mode: cdef01's func_8017F084 with this overlay's
+steps (modes 0-2, 4-7, 9-12), func_8017CA70 as the plain step and the light D_80182370; in
+step 1 flag 0x20000 also turns the colour matrix down (0x800 instead of 0x2000), flag 0x40000
+shows the record's unk_C every third frame, flag 0x400 shows it, and flag 0x2 alone returns the
+colours
+================
+*/
+void func_80180FC0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    UnkMove_8006C250        *move;
+    s32                     flags;
+    s32                     mode;
+    s32                     i;
+    s32                     live;
+
+    D_8018247C++;
+    flags = D_8012D3F0[rec - D_800D2CDC].unk_8;
+    mode = D_8012D3F0[rec - D_800D2CDC].unk_10;
+    if ( rec->unk_0 == 1 ) {
+        if ( rec->unk_6 ) {
+            rec->unk_6--;
+            return;
+        }
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( !( entry->unk_0 & 0x1 ) || !func_800A1778( entry, &model, &obj ) ) {
+                continue;
+            }
+            func_80078A7C( entry->unk_2, entry->unk_1 );
+            move = &entry->unk_4;
+            switch ( mode ) {
+            case 0:
+                func_8017C6E8( entry, model, 0, 0, 0 );
+                live++;
+                if ( i == rec->unk_4 - 1 ) {
+                    rec->unk_0++;
+                }
+                break;
+            case 1:
+                live += func_8017F558( ctx, rec, i, entry, model );
+                break;
+            case 2:
+                live += func_8017F8D4( ctx, rec, i, entry, model );
+                break;
+            case 4:
+                live += func_8017FC78( ctx, rec, i, entry, model );
+                break;
+            case 5:
+                live += func_80180974( ctx, rec, i, entry, model );
+                break;
+            case 6:
+                live += func_8017FFE8( ctx, rec, i, entry, model );
+                break;
+            case 7:
+                live += func_80180C04( ctx, rec, i, entry, model );
+                break;
+            case 9:
+                live += func_8017F158( ctx, rec, i, entry, model );
+                break;
+            case 10:
+                live += func_801801C8( ctx, rec, i, entry, model );
+                break;
+            case 11:
+                live += func_8018053C( ctx, rec, i, entry, model );
+                break;
+            case 12:
+                live += func_80180708( ctx, rec, i, entry, model );
+                break;
+            }
+            if ( ( flags & 0x2 ) && i == 0 ) {
+                if ( !( flags & 0x20000 ) ) {
+                    if ( flags & 0x4000 ) {
+                        if ( D_80182370.r < 0x80 ) {
+                            D_80182370.r += 8;
+                        }
+                    } else {
+                        if ( D_80182370.r ) {
+                            D_80182370.r -= 8;
+                        }
+                    }
+                    if ( flags & 0x8000 ) {
+                        if ( D_80182370.g < 0x80 ) {
+                            D_80182370.g += 8;
+                        }
+                    } else {
+                        if ( D_80182370.g ) {
+                            D_80182370.g -= 8;
+                        }
+                    }
+                    if ( flags & 0x10000 ) {
+                        if ( D_80182370.b < 0x80 ) {
+                            D_80182370.b += 8;
+                        }
+                    } else {
+                        if ( D_80182370.b ) {
+                            D_80182370.b -= 8;
+                        }
+                    }
+                    func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
+                    func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+                } else {
+                    D_80182370.r = D_80182370.g = D_80182370.b = 0x20;
+                    func_80088728( ctx, 0, 0, 0, 0x10, 0 );
+                    func_80088870( ctx, 0x800, 0x800, 0x800, 0, 0, 2 );
+                }
+                func_80088870( ctx, D_80182370.r, D_80182370.g, D_80182370.b, 0, 0, 4 );
+                func_80079FDC( ctx );
+                func_80079FA8( ctx, move->unk_2C );
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        } else if ( flags & 0x800 ) {
+            func_80079158( 0 );
+        }
+    } else {
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( !( entry->unk_0 & 0x1 ) || !func_800A1778( entry, &model, &obj ) ) {
+                continue;
+            }
+            move = &entry->unk_4;
+            if ( move->unk_4 ) {
+                move->unk_4--;
+            }
+            if ( move->unk_4 >= move->unk_0 ) {
+                live++;
+                continue;
+            }
+            if ( flags & 0x1 ) {
+                model->unk_1 |= 0x1;
+            }
+            if ( flags & 0x80 ) {
+                switch ( mode ) {
+                case 0:
+                    break;
+                case 1:
+                    func_8017F7D8( rec, i, entry, model );
+                    break;
+                case 2:
+                    func_8017FBC8( rec, i, entry, model );
+                    break;
+                case 4:
+                    func_8017FF10( ctx, rec, i, entry, model );
+                    break;
+                case 5:
+                    func_80180BC4( rec, i, entry, model );
+                    break;
+                case 6:
+                    func_80180194( rec, i, entry, model );
+                    break;
+                case 7:
+                    func_80180F30( rec, i, entry, model );
+                    break;
+                case 9:
+                    func_8017F4F8( rec, i, entry, model );
+                    break;
+                case 10:
+                    func_801804B8( rec, i, entry, model );
+                    break;
+                case 11:
+                    func_801806BC( rec, i, entry, model );
+                    break;
+                case 12:
+                    func_8018088C( rec, i, entry, model );
+                    break;
+                }
+            } else {
+                func_8017CA70( move );
+            }
+            func_8006CF9C( &entry->unk_4, &model->unk_4 );
+            if ( flags & ( 0x200 | 0x40000 ) ) {
+                if ( ( flags & 0x200 ) || !( move->unk_4 % 3 ) ) {
+                    func_800A1BB0( ctx, 0, D_8012D3F0[rec - D_800D2CDC].unk_C, move->unk_2C,
+                                   0x7D00 );
+                }
+            }
+            if ( ( flags & 0x400 ) && move->unk_4 == 3 ) {
+                func_800A1BB0( ctx, 0, D_8012D3F0[rec - D_800D2CDC].unk_C, move->unk_2C, 0x7D00 );
+            }
+            if ( move->unk_4 > 0 ) {
+                live++;
+            } else {
+                switch ( mode ) {
+                case 0:
+                    entry->unk_0 &= ~0x1;
+                    model->unk_0 = 0;
+                    break;
+                case 1:
+                    live += func_8017F558( ctx, rec, i, entry, model );
+                    break;
+                case 2:
+                    live += func_8017F8D4( ctx, rec, i, entry, model );
+                    break;
+                case 4:
+                    live += func_8017FC78( ctx, rec, i, entry, model );
+                    break;
+                case 5:
+                    live += func_80180974( ctx, rec, i, entry, model );
+                    break;
+                case 6:
+                    live += func_8017FFE8( ctx, rec, i, entry, model );
+                    break;
+                case 7:
+                    live += func_80180C04( ctx, rec, i, entry, model );
+                    break;
+                case 9:
+                    live += func_8017F158( ctx, rec, i, entry, model );
+                    break;
+                case 10:
+                    live += func_801801C8( ctx, rec, i, entry, model );
+                    break;
+                case 11:
+                    live += func_8018053C( ctx, rec, i, entry, model );
+                    break;
+                case 12:
+                    live += func_80180708( ctx, rec, i, entry, model );
+                    break;
+                }
+            }
+            if ( ( flags & 0x2 ) && i == 0 ) {
+                if ( !( flags & 0x20000 ) ) {
+                    if ( flags & 0x4000 ) {
+                        if ( D_80182370.r < 0x80 ) {
+                            D_80182370.r += 8;
+                        }
+                    } else {
+                        if ( D_80182370.r ) {
+                            D_80182370.r -= 8;
+                        }
+                    }
+                    if ( flags & 0x8000 ) {
+                        if ( D_80182370.g < 0x80 ) {
+                            D_80182370.g += 8;
+                        }
+                    } else {
+                        if ( D_80182370.g ) {
+                            D_80182370.g -= 8;
+                        }
+                    }
+                    if ( flags & 0x10000 ) {
+                        if ( D_80182370.b < 0x80 ) {
+                            D_80182370.b += 8;
+                        }
+                    } else {
+                        if ( D_80182370.b ) {
+                            D_80182370.b -= 8;
+                        }
+                    }
+                }
+                func_80088870( ctx, D_80182370.r, D_80182370.g, D_80182370.b, 0, 0, 4 );
+                func_80079FA8( ctx, move->unk_2C );
+            }
+        }
+        if ( !live ) {
+            if ( flags & 0x800 ) {
+                func_80079158( 2 );
+            }
+            if ( flags & 0x2 ) {
+                func_800889E8( ctx, 0x20, 6 );
+                func_80079FE4( ctx, 0x20 );
+                func_800887AC( ctx, 0x20 );
+            }
+            rec->unk_0 = 0;
+            D_800D3034--;
+        } else if ( flags & 0x800 ) {
+            func_80079158( 1 );
+        }
+    }
+}
+
 
 /*
 ================

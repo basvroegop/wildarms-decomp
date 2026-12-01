@@ -4,6 +4,8 @@
 #include "common.h"
 #include "cdgd18/1C.h"
 
+#include <rand.h>
+
 /*
 ================
 func_8017C01C
@@ -254,8 +256,6 @@ s32 func_8017C628( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdgd18/nonmatchings/1C", func_8017C760);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017C760
@@ -268,11 +268,7 @@ each entry waits out its unk_0, then grows (and widens its circle) while above -
 shrinks, narrows and slows its rise unk_8 by 8 a frame; every frame it turns by -0x80 and rises
 by unk_8, and its grey moves by unk_4. In step 2 a grey reaching 0x80 turns the fade around;
 in step 3 the models go once their grey is 0. When nothing is left step 2 moves on to step 3,
-and step 3 ends the record and takes one from D_800D3034
-NON_MATCHING: 12 words, one wall left: in steps 2 and 3 retail's loop pointer is
-&entry->unk_4 with move a copy of it, here GCC keeps &entry->unk_4.unk_8 and recomputes move
-from entry (tried: the step's tests through entry->unk_4, the update through entry->unk_4;
-permuter, decl and temps, 300 s each: no better state). Group B holds for it (decision B2):
+and step 3 ends the record and takes one from D_800D3034. Group B holds for it (decision B2):
 the unused 0x40 at sp+0x10 is cdef06 func_8017CB60's burst at the same offset
 ================
 */
@@ -339,7 +335,8 @@ s32 func_8017C760( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 }
                 move->unk_2C.vy -= move->unk_8;
                 move->unk_1C.vy -= 0x80;
-                func_8006CF9C( func_800A1918( move, move->unk_1C.vy, move->unk_1C.vz ),
+                func_8006CF9C( func_800A1918( &entry->unk_4, move->unk_1C.vy,
+                                              move->unk_1C.vz ),
                                &model->unk_4 );
                 model->unk_4.unk_4.vy = -move->unk_1C.vy + 0x400;
                 if ( model->unk_6C[0] ) {
@@ -379,7 +376,6 @@ s32 func_8017C760( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         break;
     }
 }
-#endif
 
 /*
 ================

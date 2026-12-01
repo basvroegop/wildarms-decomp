@@ -1065,7 +1065,231 @@ void func_8017EFF4( UnkEffect_800877E8 *rec, s32 arg1, UnkEffectEntry_80087A74 *
     }
 }
 
-INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017F084);
+/*
+================
+func_8017F084
+
+Effect handler that runs the entry steps by mode: the record's D_8012D3F0 word unk_10 picks the
+entry step (0 a plain model, 1 func_8017E6D0, 2 func_8017E80C, 3 func_8017ECC4; 8 none), unk_8
+holds the flags. Counts the frames in D_80180D0C. Step 1, after the record's delay: shows each
+entry's model (func_80078A7C) and runs the mode's first step (mode 0 places the model, and the
+last entry moves the record on). Step 2: each entry waits until its frames left drop below its
+frame count, then (flag 0x1) shows its model, steps it (with flag 0x80 by modes 2 and 3, else
+func_8017C6F8) and places it; flag 0x200 shows func_800A1BB0's kind 0, the record's unk_C at the
+entry's place every frame, flag 0x400 kind 0, 0x50 on its third frame from the end; when its
+frames run out the mode ends it (mode 0 drops it). In both steps, with flag 0x2 the first entry
+steers the light D_80180C90 (flag 0x20000 grey 0x20 in step 1, else each of r, g, b up by 8 below
+0x80 with flags 0x4000, 0x8000, 0x10000, or down by 8 to 0), sets the colour matrix and looks at
+the entry's place; step 1 skips this with flag 0x1000. With nothing left the record ends and
+takes one from D_800D3034 (after step 2, flag 0x800 runs func_80079158 2, and flags 0x2 without
+0x2000 return the colours); otherwise flag 0x800 runs func_80079158 with the step (0 or 1)
+================
+*/
+void func_8017F084( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    UnkMove_8006C250        *move;
+    s32                     flags;
+    s32                     mode;
+    s32                     i;
+    s32                     live;
+
+    D_80180D0C++;
+    flags = D_8012D3F0[rec - D_800D2CDC].unk_8;
+    mode = D_8012D3F0[rec - D_800D2CDC].unk_10;
+    if ( rec->unk_0 == 1 ) {
+        if ( rec->unk_6 ) {
+            rec->unk_6--;
+            return;
+        }
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( !( entry->unk_0 & 0x1 ) || !func_800A1778( entry, &model, &obj ) ) {
+                continue;
+            }
+            func_80078A7C( entry->unk_2, entry->unk_1 );
+            move = &entry->unk_4;
+            switch ( mode ) {
+            case 0:
+                func_8017D1D8( entry, model, 0, 0, 0 );
+                live++;
+                if ( i == rec->unk_4 - 1 ) {
+                    rec->unk_0++;
+                }
+                break;
+            case 1:
+                live += func_8017E6D0( ctx, rec, i, entry, model );
+                break;
+            case 2:
+                live += func_8017E80C( ctx, rec, i, entry, model );
+                break;
+            case 3:
+                live += func_8017ECC4( ctx, rec, i, entry, model );
+                break;
+            case 8:     // the jump table runs to mode 8 in all three switches
+                break;
+            }
+            if ( ( flags & 0x2 ) && i == 0 && !( flags & 0x1000 ) ) {
+                if ( !( flags & 0x20000 ) ) {
+                    if ( flags & 0x4000 ) {
+                        if ( D_80180C90.r < 0x80 ) {
+                            D_80180C90.r += 8;
+                        }
+                    } else {
+                        if ( D_80180C90.r ) {
+                            D_80180C90.r -= 8;
+                        }
+                    }
+                    if ( flags & 0x8000 ) {
+                        if ( D_80180C90.g < 0x80 ) {
+                            D_80180C90.g += 8;
+                        }
+                    } else {
+                        if ( D_80180C90.g ) {
+                            D_80180C90.g -= 8;
+                        }
+                    }
+                    if ( flags & 0x10000 ) {
+                        if ( D_80180C90.b < 0x80 ) {
+                            D_80180C90.b += 8;
+                        }
+                    } else {
+                        if ( D_80180C90.b ) {
+                            D_80180C90.b -= 8;
+                        }
+                    }
+                } else {
+                    D_80180C90.r = D_80180C90.g = D_80180C90.b = 0x20;
+                }
+                func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
+                func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+                func_80088870( ctx, D_80180C90.r, D_80180C90.g, D_80180C90.b, 0, 0, 4 );
+                func_80079FDC( ctx );
+                func_80079FA8( ctx, move->unk_2C );
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        } else if ( flags & 0x800 ) {
+            func_80079158( 0 );
+        }
+    } else {
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( !( entry->unk_0 & 0x1 ) || !func_800A1778( entry, &model, &obj ) ) {
+                continue;
+            }
+            move = &entry->unk_4;
+            if ( move->unk_4 ) {
+                move->unk_4--;
+            }
+            if ( move->unk_4 >= move->unk_0 ) {
+                live++;
+                continue;
+            }
+            if ( flags & 0x1 ) {
+                model->unk_1 |= 0x1;
+            }
+            if ( flags & 0x80 ) {
+                switch ( mode ) {
+                case 0:
+                case 1:
+                    break;
+                case 2:
+                    func_8017EAA8( ctx, rec, i, entry, model );
+                    break;
+                case 3:
+                    func_8017EFF4( rec, i, entry, model );
+                    break;
+                case 8:
+                    break;
+                }
+            } else {
+                func_8017C6F8( move );
+            }
+            func_8006CF9C( &entry->unk_4, &model->unk_4 );
+            if ( flags & 0x200 ) {
+                func_800A1BB0( ctx, 0, D_8012D3F0[rec - D_800D2CDC].unk_C, move->unk_2C, 0x7D00 );
+            }
+            if ( ( flags & 0x400 ) && move->unk_4 == 3 ) {
+                func_800A1BB0( ctx, 0, 0x50, move->unk_2C, 0x7D00 );
+            }
+            if ( move->unk_4 > 0 ) {
+                live++;
+            } else {
+                switch ( mode ) {
+                case 0:
+                    entry->unk_0 &= ~0x1;
+                    model->unk_0 = 0;
+                    break;
+                case 1:
+                    live += func_8017E6D0( ctx, rec, i, entry, model );
+                    break;
+                case 2:
+                    live += func_8017E80C( ctx, rec, i, entry, model );
+                    break;
+                case 3:
+                    live += func_8017ECC4( ctx, rec, i, entry, model );
+                    break;
+                case 8:
+                    break;
+                }
+            }
+            if ( ( flags & 0x2 ) && i == 0 ) {
+                if ( !( flags & 0x20000 ) ) {
+                    if ( flags & 0x4000 ) {
+                        if ( D_80180C90.r < 0x80 ) {
+                            D_80180C90.r += 8;
+                        }
+                    } else {
+                        if ( D_80180C90.r ) {
+                            D_80180C90.r -= 8;
+                        }
+                    }
+                    if ( flags & 0x8000 ) {
+                        if ( D_80180C90.g < 0x80 ) {
+                            D_80180C90.g += 8;
+                        }
+                    } else {
+                        if ( D_80180C90.g ) {
+                            D_80180C90.g -= 8;
+                        }
+                    }
+                    if ( flags & 0x10000 ) {
+                        if ( D_80180C90.b < 0x80 ) {
+                            D_80180C90.b += 8;
+                        }
+                    } else {
+                        if ( D_80180C90.b ) {
+                            D_80180C90.b -= 8;
+                        }
+                    }
+                }
+                func_80088870( ctx, D_80180C90.r, D_80180C90.g, D_80180C90.b, 0, 0, 4 );
+                func_80079FA8( ctx, move->unk_2C );
+            }
+        }
+        if ( !live ) {
+            if ( flags & 0x800 ) {
+                func_80079158( 2 );
+            }
+            if ( ( flags & 0x2002 ) == 0x2 ) {
+                func_800889E8( ctx, 0x20, 6 );
+                func_80079FE4( ctx, 0x20 );
+                func_800887AC( ctx, 0x20 );
+            }
+            rec->unk_0 = 0;
+            D_800D3034--;
+        } else if ( flags & 0x800 ) {
+            func_80079158( 1 );
+        }
+    }
+}
 
 /*
 ================
