@@ -269,6 +269,7 @@ Wie wat bezit, staat in `include/main/README.md`. Regels voor lanes:
 | voortgang | `tools/dk make progress`: matched onder de rules en bytes matched, per module en unit, plus `MATCH-PENDING` |
 | baseline | `reports/progress.txt`, bijgewerkt bij elke merge (orchestrator) |
 | eerste C-concept | `tools/m2c <unit> <func>` (m2c, gepind in het image). De uitvoer is een concept, nooit bron: herschrijf het tot het de rules haalt |
+| drafts | `tools/dk make drafts`: compileert elke unit met `NON_MATCHING` (de geparkeerde drafts) en meldt drafts die niet meer compileren, bijvoorbeeld na een headerwijziging. Draai hem na elke headerronde |
 | twin finder | `tools/dk make twins A="-p -m 'cdstg*'"`: groepen gelijke functies over alle modules (relocaties gemaskeerd); `-p` = groepen met een C- en een asm-lid |
 | template finder | `tools/dk make twins A="-t -m main"` (`-a`: ook sjablonen met alleen asm-leden; `-r 0.8`: drempel voor bijna-paren; `-q`: alleen paarregels): per asm-functie de C-functie (gematcht onder de rules) met hetzelfde sjabloon (opcodes en registers; immediates, stackoffsets en relocaties gemaskeerd), of een bijna-paar (opcodes alleen, banded LCS, score ≥ 0.90), met per paar welke immediates, callees en data verschillen. Bytetweelingen laat hij aan `twinport`. ±25 s over alle modules |
 | twin porter | `tools/dk make twinport A="SRC:FUNC [DST:FUNC]..."` (of `-a -m 'cdstg*'`): zet een gematchte functie over naar haar tweelingen, met hernoemde symbolen; houdt alleen exacte resultaten die de gate en de rules halen (`-n` dry run) |

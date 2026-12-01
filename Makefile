@@ -179,6 +179,14 @@ tools: $(TOOL_MAINS:%=build/tools/%)
 diff: all blobs build/tools/fdiff
 	@build/tools/fdiff $(foreach m,$(or $(M),$(MODULES)),-m $(m)) $(if $(V),-v) $(F)
 
+# make drafts: compile every C file with NON_MATCHING defined (the parked drafts), without -O so it is quick,
+# and list the errors. A draft that no longer compiles has fallen behind a header change.
+drafts:
+	@n=0; for f in $(wildcard src/*/*.c); do \
+	  out=$$($(CPP) $(CPPFLAGS) -DNON_MATCHING $$f 2>&1 | $(CC1) -quiet -w -o /dev/null 2>&1 | grep -v "^ *In function"); \
+	  if [ -n "$$out" ]; then echo "$$out" | sed "s|^|$$f: |"; n=$$((n + 1)); fi; \
+	done; echo "drafts: $$n file(s) with errors"; [ $$n -eq 0 ]
+
 rules: build/tools/rulecheck
 	@build/tools/rulecheck
 
@@ -194,4 +202,4 @@ twinport: all blobs build/tools/twinport build/tools/rulecheck
 clean:
 	rm -rf build/*/ build/*.elf build/*.exe build/*.map
 
-.PHONY: all blobs split check clean tools diff rules progress twins twinport
+.PHONY: all blobs split check clean tools diff rules progress drafts twins twinport
