@@ -79,7 +79,7 @@ s32  func_8006E84C( UnkCtx_80071C48 *ctx );
 void func_8006E4D8( UnkCtx_80071C48 *ctx );
 void func_800711E0( unkPanel_t *panel, u_long *ot, s32 buf ); // the party's status window
 s32  func_800716BC( s32 value, s32 max );                // func_8004600C (33EE8)
-void func_8006EB1C( void );
+s32  func_8006EB1C( void );                           // implicit int: $v0 live at the exit
 s32  func_8006F0C4( UnkCtx_80071C48 *ctx );
 void func_8006F100( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 cmd );  // unkCmd unk_0
 s32  func_8006F330( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
@@ -185,6 +185,8 @@ extern UnkEntry_8001C8D8 **D_800C8FAC[6];  // per kind, the entry lists by index
 extern s32 D_800C8E18[6];               // level differences: func_8006E4D8 takes the first above
 extern s32 D_800C8E30[7];               // added to the rank, by that difference
 extern s32 D_800C8E4C[5];               // percent chance per rank (func_8006E4D8)
+extern s32 D_800C8E60[10];              // speed differences: func_8006EB1C takes the first above
+extern s32 D_800C8E88[11];              // percent chance of a swap, by that difference
 extern u8  D_800C8EB4[5][16];           // a row of D_800C8F08 per unit unk_DE[8], 16 to draw
 extern u8  D_800C8F04[4];               // entries used in each row of D_800C8F08
 extern u8  D_800C8F08[4][20];           // command ids (func_8006F100)

@@ -1218,7 +1218,142 @@ s32 func_8006E84C( UnkCtx_80071C48 *ctx )
 }
 #endif
 
+/*
+================
+func_8006EB1C
+
+Builds the turn order in ctx->unk_10 (unk_C entries, group << 8 | slot): the units of the groups in
+use sorted by speed (unk_DE[3]), the party merged in in its own order (unk_150), then neighbours
+whose speeds lie close swap at random (D_800C8E60, D_800C8E88). Unit 1 of the party goes first
+with unk_F9 1; with unk_F9 4 and its second command of kind 2 its two commands swap
+================
+*/
+#ifdef NON_MATCHING
+// MATCH-PENDING draft. Two deferred questions stand between it and retail:
+// 1. The group loop: retail keeps ctx + 0x50 in a register and reaches unk_50, unk_54[] and
+//    unk_64[] from it (lw 0(t3), lw 4(t5), lh 0x1E(t3 + group * 0x780)), the deferred
+//    "sub-object at ctx + 0x50". With a typed pointer to such a sub-object (a test-only local
+//    type) the loop is exact.
+// 2. The command swap: retail copies UnkCmd_8008EE10 with lw/sw, so the record is word-aligned;
+//    btl_local.h's u8/s16 record gives lwl/lwr. __attribute__((aligned(4))) on the typedef (test
+//    only) fixes it and leaves every other main C function exact. Header request in the lane report.
+// With both, 17 words differ: k (the count, then the sort's slot) and best trade $a3 and $t0. The
+// permuter's only exact state adds "k = i + 1; for ( j = k; ...", a steering assignment (not taken).
+// Evidence kept: k counts the group loop and n = k after it (retail copies $a3 to $t4); j++, k++ in
+// the loop increment; the clear loop counts up (GCC reverses it); diff and the table index sit in
+// the registers of k and j; the s32 return: retail keeps $v0 live at the exit (no delay-slot fill).
+// R36: falls off the end, like retail (implicit int, decision A)
+s32 func_8006EB1C( void )
+{
+    UnkCtx_80071C48 *ctx;
+    s16 party[4];
+    s16 ids[8];
+    s16 speeds[8];
+    s16 order[12];
+    UnkCmd_8008EE10 cmd;
+    s32 best;
+    s32 bestId;
+    s32 diff;
+    s32 group;
+    s32 id;
+    s32 n;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    ctx = D_800D2DB8;
+    for ( i = 0; i < D_800D2E68; i++ ) {
+        id = D_80134BD8.unk_0[i];
+        party[ctx->unk_25E8->unk_1C[id].unk_150] = id;
+    }
+    k = 0;
+    for ( i = 0; i < ctx->unk_50; i++ ) {
+        group = ctx->unk_54[i];
+        for ( j = 0; j < ctx->unk_64[group].unk_A; j++, k++ ) {
+            id = ctx->unk_64[group].unk_C[j];
+            ids[k] = ( group << 8 ) | ( id & 0xFF );
+            speeds[k] = ctx->unk_64[group].unk_1C[id].unk_DE[3];
+        }
+    }
+    n = k;
+    for ( i = 0; i < n - 1; i++ ) {
+        best = speeds[i];
+        bestId = ids[i];
+        for ( j = i + 1; j < n; j++ ) {
+            k = i;
+            if ( best < speeds[j] ) {
+                best = speeds[j];
+                bestId = ids[j];
+                k = j;
+            }
+            speeds[k] = speeds[i];
+            ids[k] = ids[i];
+            speeds[i] = best;
+            ids[i] = bestId;
+        }
+    }
+    for ( i = 0; i < 11; i++ ) {
+        ctx->unk_10[i] = 0xFFFF;
+    }
+    ctx->unk_C = 0;
+    j = 0;
+    for ( i = 0; i < D_800D2E68; i++ ) {
+        id = party[i];
+        for ( ; j < n; j++ ) {
+            if ( ctx->unk_25E8->unk_1C[id].unk_DE[3] >= speeds[j] ) {
+                break;
+            }
+            ctx->unk_10[ctx->unk_C] = ids[j];
+            order[ctx->unk_C] = speeds[j];
+            ctx->unk_C++;
+        }
+        ctx->unk_10[ctx->unk_C] = ( 4 << 8 ) | ( party[i] & 0xFF );
+        order[ctx->unk_C] = ctx->unk_25E8->unk_1C[id].unk_DE[3];
+        ctx->unk_C++;
+    }
+    for ( ; j < n; j++ ) {
+        ctx->unk_10[ctx->unk_C] = ids[j];
+        order[ctx->unk_C] = speeds[j];
+        ctx->unk_C++;
+    }
+    for ( i = ctx->unk_C - 1; i > 0; i-- ) {
+        if ( ( ctx->unk_10[i] >> 8 ) == 4 && ( ctx->unk_10[i - 1] >> 8 ) == 4 ) {
+            continue;
+        }
+        diff = order[i] - order[i - 1];
+        for ( j = 0; j < 10; j++ ) {
+            if ( diff < D_800C8E60[j] ) {
+                break;
+            }
+        }
+        if ( func_8006C054( 100, D_800C8E88[j] ) ) {
+            func_8006C4FC( &ctx->unk_10[i], &ctx->unk_10[i - 1] );
+            func_8006C4FC( &order[i], &order[i - 1] );
+        }
+    }
+    if ( ctx->unk_25E8->unk_1C[1].unk_F9 == 1 ) {
+        for ( i = 0; i < ctx->unk_C; i++ ) {
+            if ( ctx->unk_10[i] == 0x401 ) {
+                break;
+            }
+        }
+        if ( i == ctx->unk_C ) {
+            return;
+        }
+        func_8006C4FC( &ctx->unk_10[i], &ctx->unk_10[0] );
+    }
+    if ( ctx->unk_25E8->unk_1C[1].unk_F9 == 4 && ctx->unk_25E8->unk_1C[1].unk_110[1].unk_0 == 2 ) {
+        cmd = ctx->unk_25E8->unk_1C[1].unk_110[0];
+        ctx->unk_25E8->unk_1C[1].unk_110[0] = ctx->unk_25E8->unk_1C[1].unk_110[1];
+        ctx->unk_25E8->unk_1C[1].unk_110[1] = cmd;
+        ctx->unk_25E8->unk_1C[1].unk_110[0].unk_0 |= 0x10;
+        ctx->unk_25E8->unk_1C[1].unk_110[1].unk_0 &= 0xF;
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006EB1C);
+#endif
+
 
 /*
 ================

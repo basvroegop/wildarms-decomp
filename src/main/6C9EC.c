@@ -1935,7 +1935,160 @@ s32 func_80080F94( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_80081074);
+/*
+================
+func_80081074
+
+Runs step mode over every unit: the party first (group 4, in party order), then the units of the
+groups in use. Returns what some modes count (1: the handlers in use, 5: the units with state
+bit 8 or 3, 6: the party's moves still running, 8: the moves of the others, 14: the units with
+stat flag 0x8000)
+================
+*/
+s32 func_80081074( UnkCtx_80071C48 *ctx, s32 mode )
+{
+    UnkObj_8008E14C *obj;
+    UnkUnit_80071C48 *unit;
+    UnkGroup_80071C48 *grp;
+    s32 handler;
+    s32 group;
+    s32 count;
+    s32 slot;
+    s32 i;
+    s32 j;
+    s32 n;
+
+    count = 0;
+    for ( i = 0; i < D_800D2E68; i++ ) {
+        slot = D_80134BD8.unk_0[i];
+        unit = &ctx->unk_25E8->unk_1C[slot];
+        ctx->unk_30 = slot;
+        obj = &D_800D2C3C[unit->unk_1D0];
+        switch ( mode ) {
+        case 0:
+            handler = unit->unk_18E;
+            func_800852A4( handler, ctx, unit );
+            if ( handler != unit->unk_18E && unit->unk_18D == 0 && unit->unk_18E == 0
+                 && unit->unk_F9 == 4 && unit->unk_128 == &unit->unk_110[1] ) {
+                D_800D2874 = slot + 1;
+            }
+            break;
+        case 1:
+            count += unit->unk_18E;
+            break;
+        case 2:
+            func_8006DE08( 0, 4, slot );
+            break;
+        case 3:
+            func_8006DEA4( 0, 4, slot );
+            break;
+        case 10:
+            unit->unk_100 &= 0x4000;
+            break;
+        case 4:
+            func_800804C4( ctx, unit );
+            break;
+        case 6:
+            count = func_8006C250( &unit->unk_194 );
+            break;
+        case 7:
+            unit->unk_100 |= 0x200;
+            if ( func_8006F734( unit ) ) {
+                func_80026770( &obj->unk_0, 0, 0x800, 0 );
+                func_8006DCA0( ctx, unit->unk_1D0, 0, 4 );
+            } else {
+                func_8006DCA0( ctx, unit->unk_1D0, 4, 4 );
+            }
+            break;
+        case 9:
+            if ( func_8006F734( unit ) ) {
+                func_80026770( &obj->unk_0, 0, 0x800, 0 );
+            }
+            break;
+        case 11:
+            obj->unk_A38.unk_C &= ~0x8;
+            break;
+        case 12:
+            if ( func_8006F734( unit ) && unit->unk_4->unk_2E != 0 && !( unit->unk_100 & 0x200 ) ) {
+                func_800995E0( ctx, unit );
+            }
+            break;
+        case 13:
+            if ( func_8006F734( unit ) ) {
+                unit->unk_100 &= ~0x200;
+            } else {
+                unit->unk_100 |= 0x200;
+            }
+            break;
+        case 14:
+            break;
+        }
+    }
+    n = 0;
+    for ( i = 0; i < ctx->unk_50; i++ ) {
+        group = ctx->unk_54[i];
+        grp = &ctx->unk_64[group];
+        ctx->unk_2C = group;
+        for ( j = 0; j < grp->unk_A; j++, n++ ) {
+            slot = grp->unk_C[j];
+            unit = &grp->unk_1C[slot];
+            ctx->unk_30 = slot;
+            obj = &D_800D2C3C[unit->unk_1D0];
+            switch ( mode ) {
+            case 0:
+                func_80087778( unit->unk_18E, ctx, unit );
+                break;
+            case 1:
+                count += unit->unk_18E;
+                break;
+            case 2:
+                func_8006DE08( 0, group, slot );
+                break;
+            case 3:
+                func_8006DEA4( 0, group, slot );
+                break;
+            case 10:
+                unit->unk_100 &= 0x4000;
+                break;
+            case 4:
+                func_800804C4( ctx, unit );
+                break;
+            case 5:
+                if ( func_800705D0( unit->unk_1D, 8 ) || func_800705D0( unit->unk_1D, 3 ) ) {
+                    count++;
+                }
+                break;
+            case 7:
+                func_8006CF68( &unit->unk_194, &unit->unk_158 );
+                unit->unk_194.unk_C = unit->unk_194.unk_1C;
+                unit->unk_194.unk_C.vz += 0x64000;
+                unit->unk_194.unk_2C = unit->unk_194.unk_C;
+                unit->unk_194.unk_4 = -( n + 1 ) * 6;
+                unit->unk_194.unk_0 = 16;
+                unit->unk_194.unk_8 = 0;
+            case 8:
+                if ( unit->unk_194.unk_4 >= 0 ) {
+                    count += func_8006C250( &unit->unk_194 );
+                } else {
+                    if ( ++unit->unk_194.unk_4 == 0 ) {
+                        unit->unk_194.unk_4 = unit->unk_194.unk_0;
+                    }
+                    count++;
+                }
+                break;
+            case 11:
+                obj->unk_A38.unk_C &= ~0x8;
+                break;
+            case 14:
+                if ( unit->unk_8->unk_88 & 0x8000 ) {
+                    count++;
+                }
+                break;
+            }
+        }
+    }
+    return count;
+}
 
 /*
 ================

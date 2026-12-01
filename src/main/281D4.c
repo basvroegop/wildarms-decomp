@@ -1002,7 +1002,132 @@ void func_8003BB38( UnkActor_8003ADE8 *actor )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003BC4C);
+/*
+================
+func_8003BC4C
+
+Wander handler of an actor: while it is held (unk_64) it stops and turns to face the party leader;
+on attribute 0x30001 it picks a new random direction (one of 0, 6, 12, 18) or a pause every
+unk_8E frames, steps (func_80039C84) and stops when the step would leave the screen and both
+D_8012D288 windows
+================
+*/
+void func_8003BC4C( UnkActor_8003ADE8 *actor )
+{
+    s32 r;
+    s16 dir;
+    unk80133EBC_t place;   // a place record like the party's (only x and z are set)
+    s32 y;
+    s32 sx;
+    s32 sy;
+    s32 scale;
+    s32 xscale;
+    s32 in;
+
+    if ( actor->unk_64 != 0 ) {
+        actor->unk_94 = 0;
+        actor->unk_98 = 0;
+        if ( !( actor->unk_90 & 0x400 ) && actor->unk_3C.unk_20 >= 0 && !( actor->unk_90 & 0x1 ) ) {
+            dir = ( D_80133DD8.unk_410->unk_0 + 12 ) % 24;
+            actor->unk_3C.unk_20 = dir;
+            if ( actor->unk_3C.unk_22 >= 0 ) {
+                actor->unk_3C.unk_22 = dir;
+            }
+            actor->unk_8E = 0;
+            func_80039E78( actor, 0 );
+        }
+        return;
+    }
+    if ( !( actor->unk_3C.unk_0 & 0x30001 ) ) {
+        goto stop;
+    }
+    if ( actor->unk_8E != 0 ) {
+        actor->unk_8E--;
+    } else {
+        r = rand();
+        actor->unk_8E = r & 0x3F;
+        actor->unk_3C.unk_10 = 0;
+        actor->unk_3C.unk_14 = 0;
+        if ( ( ( r >> 6 ) & 3 ) == 0 ) {
+            actor->unk_8C = -ABS( actor->unk_8C );
+            func_80039E78( actor, 0 );
+        } else if ( actor->unk_3C.unk_20 >= 0 ) {
+            dir = ( ( r >> 8 ) & 3 ) * 6;
+            actor->unk_3C.unk_20 = dir;
+            actor->unk_8C = ABS( actor->unk_8C );
+            if ( actor->unk_3C.unk_22 >= 0 ) {
+                actor->unk_3C.unk_22 = dir;
+            }
+            func_80039E78( actor, 4 );
+        }
+    }
+    if ( actor->unk_8C < 0 ) {
+        goto stop;
+    }
+    func_80039C84( actor );
+    place.unk_0.unk_4 = actor->unk_3C.unk_4 + actor->unk_94;
+    place.unk_0.unk_8 = actor->unk_3C.unk_8 + actor->unk_98;
+    if ( actor->unk_C.unk_16 & 0x2 ) {
+        if ( D_800D2FB4 ) {
+            sx = ( ( ( place.unk_0.unk_4 - actor->unk_0->unk_C ) & 0xFFF )
+                - D_800D3064 / 2 ) * D_800D2C48;
+        } else {
+            sx = ( place.unk_0.unk_4 - actor->unk_0->unk_C - D_800D3064 / 2 ) * D_800D2C48;
+        }
+    } else {
+        // times the scale and back again, as retail does (mult, then div by the same value)
+        xscale = D_800D2C48;
+        if ( D_800D2FB4 ) {
+            sx = ( ( ( place.unk_0.unk_4 - actor->unk_0->unk_C ) & 0xFFF )
+                - D_800D3064 / 2 ) * xscale / xscale;
+        } else {
+            sx = ( place.unk_0.unk_4 - actor->unk_0->unk_C - D_800D3064 / 2 ) * xscale / xscale;
+        }
+    }
+    scale = D_800D2C4C;
+    if ( D_800D2FB4 ) {
+        if ( D_800D2FB4 & 0x80 ) {
+            y = ( ( place.unk_0.unk_8 - actor->unk_0->unk_10 ) & 0xFFF )
+                * ( 0x400 / D_800D3058 ) / 16;
+            sy = ( -rsin( 0x400 - y ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale;
+        } else {
+            sy = ( ( ( place.unk_0.unk_8 - actor->unk_0->unk_10 ) & 0xFFF )
+                - D_800D3066 / 2 ) * scale;
+        }
+    } else {
+        sy = ( place.unk_0.unk_8 - actor->unk_0->unk_10 - D_800D3066 / 2 ) * scale;
+    }
+    if ( D_800D2FE0 < sx && sx < D_800D2FE2 && D_800D2FE4 < sy && sy < D_800D2FE8 ) {
+        return;
+    }
+    if ( D_800D2D8C != 0 && ( D_80120280[1].unk_0 & 0x30000 ) ) {
+        in = 0;
+        if ( D_80120280[1].unk_0 & 0x10000 ) {
+            sx = place.unk_0.unk_4 - D_8012D288[0].unk_0 * 16 + D_8012D288[0].unk_8
+                - D_800D3064 / 2;
+            sy = place.unk_0.unk_8 - D_8012D288[0].unk_2 * 16 - 8 + D_8012D288[0].unk_A
+                - D_800D3066 / 2;
+            if ( D_800D2FE6 < sx && sx < D_800D2FF0 && D_800D2FF2 < sy && sy < D_800D2FFA ) {
+                in = 1;
+            }
+        }
+        if ( D_80120280[1].unk_0 & 0x20000 ) {
+            sx = place.unk_0.unk_4 - D_8012D288[1].unk_0 * 16 + D_8012D288[1].unk_8
+                - D_800D3064 / 2;
+            sy = place.unk_0.unk_8 - D_8012D288[1].unk_2 * 16 - 8 + D_8012D288[1].unk_A
+                - D_800D3066 / 2;
+            if ( D_800D2FF8 < sx && sx < D_800D2FFC && D_800D2FFE < sy && sy < D_800D3008 ) {
+                in = 1;
+            }
+        }
+        if ( in ) {
+            return;
+        }
+    }
+stop:
+    actor->unk_94 = 0;
+    actor->unk_98 = 0;
+}
 
 /*
 ================

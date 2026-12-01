@@ -2805,7 +2805,253 @@ s32 func_80035238( unkGame_t *game, s32 v )
     return v;
 }
 
+/*
+================
+func_800356FC
+
+Checks the party leader's step dx, dz for the frame and then takes it: on attribute 0x1C00 ground
+(func_80043024) facing a straight direction it counts unk_E2 and at 31 calls func_80033518, a blocked
+step shakes the screen (func_80033134); a follower (unk_12) is set down beside the leader when the
+ground on both sides of it is 0x6000 (unk_14E 0) or with pad bit 0x80000 when it is not 0x3000,
+0x4000 or 0x5000 (unk_14E 2). Then the leader moves and the other party members get its place
+================
+*/
+#ifdef NON_MATCHING
+// MATCH-PENDING draft (906 of 950 words, one instruction short; the calls, branches and the frame
+// with hit[4] at sp+0x20 agree, spills aside). The wall is the one of 33EE8's func_80047928:
+// retail forms &D_800D3048 in $s0 after the first probe of each pair ("lui/addiu $s0" at 0x4D0,
+// 0x534, 0x9B4, 0xA20, 0xA9C, 0xB08) and reads both probes through it, which costs a saved
+// register, so x goes to $fp, z to the stack and moved to $s7 (here x $s6, z $s7, moved on the
+// stack). GCC 2.7 reads the symbol each time. Tried: a pointer local (function-wide and scoped to
+// one pair): propagated away. In a small scratch function a pointer local does give retail's
+// shape ("jal; la $16; lhu 0($16)"), so the source likely held the address in a variable or a
+// helper; which one is open.
+// BUG: moved is read uninitialized when the first test fails (retail never writes $s7 on that path).
+void func_800356FC( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk )
+{
+    unk80133EBC_t       *rec;
+    unk801341E8_t       *pl;
+    UnkActor_8003ADE8   *actor;
+    s32                 hit[4];
+    s32                 ground;
+    s32                 moved;
+    s32                 x;
+    s32                 z;
+    s32                 px;
+    s32                 pz;
+    s32                 mx;
+    s32                 mz;
+    s32                 n;
+    s32                 i;
+
+    x = *dx;
+    z = *dz;
+    rec = game->unk_408;
+    pl = game->unk_410;
+    if ( func_8002FF34() == 0 ) {
+        if ( D_800D2D9C[2] >= D_800C75E8[1][2] && ( rec->unk_0.unk_0 & 0x4 ) && pl->unk_E0 == 0 ) {
+            moved = func_80044360( &rec->unk_0, dx, dz, 0 );
+            if ( moved ) {
+                D_8012CCD8[pl->unk_0] = 0;
+                if ( func_80033358( game ) ) {
+                    ground = func_80043024( game, 0xC00, 0 );
+                    if ( ( ground & 0x1C00 ) && pl->unk_0 % 6 == 0 ) {
+                        func_80033518( game, x, z, ( ground >> 6 ) & 0x70 );
+                    } else {
+                        func_80033134( game, x, z, 1 );
+                    }
+                }
+            } else if ( pl->unk_0 % 6 == 0 && func_80033358( game ) ) {
+                if ( ( x != 0 && *dx == 0 ) || ( z != 0 && *dz == 0 ) ) {
+                    func_80033134( game, x, z, 1 );
+                }
+            }
+            if ( pl->unk_12 != 0 && pl->unk_14E == 1 ) {
+                if ( ABS( x ) >= 4 || ABS( z ) >= 4 ) {
+                    if ( *dx != x || *dz != z ) {
+                        *dx = *dz = 0;
+                        moved = 1;
+                        D_8012CCD8[pl->unk_0] = 0;
+                    }
+                } else if ( *dx * x < 0 || *dz * z < 0 ) {
+                    D_8012CCD8[pl->unk_0] = 0;
+                }
+            }
+        }
+        if ( pl->unk_74.unk_0 == 0 && ( func_80043024( game, 0x800, 0 ) & 0x80000 )
+             && func_80033358( game ) ) {
+            func_80033134( game, x, z, 1 );
+        }
+        if ( ( rec->unk_0.unk_0 & 0x4 ) && pl->unk_E0 == 0 ) {
+            if ( moved ) {
+                ground = func_80043024( game, 0xC00, 0 );
+            }
+            if ( moved && ( ground & 0x1C00 ) && pl->unk_0 % 6 == 0 ) {
+                pl->unk_E2++;
+                if ( pl->unk_E2 >= 31 ) {
+                    func_80033518( game, x, z, ( ground >> 6 ) & 0x70 );
+                }
+            } else {
+                pl->unk_E2 = 0;
+            }
+        }
+        if ( pl->unk_12 != 0 && pl->unk_14E == 0 && D_800D25EC != 0 && pl->unk_0 % 3 == 0 ) {
+            px = game->unk_408->unk_0.unk_4;
+            pz = game->unk_408->unk_0.unk_8;
+            if ( pl->unk_0 == 0 || pl->unk_0 == 12 ) {
+                game->unk_408->unk_0.unk_4 = px + 7;
+                func_80043024( game, 0xC00, 0 );
+                hit[0] = D_800D3048;
+                game->unk_408->unk_0.unk_4 = px - 7;
+                func_80043024( game, 0xC00, 0 );
+                hit[1] = D_800D3048;
+                mx = 0;
+                mz = pl->unk_0 == 0 ? -16 : 16;
+            } else {
+                game->unk_408->unk_0.unk_8 = pz + 7;
+                func_80043024( game, 0xC00, 0 );
+                hit[0] = D_800D3048;
+                game->unk_408->unk_0.unk_8 = pz - 7;
+                func_80043024( game, 0xC00, 0 );
+                hit[1] = D_800D3048;
+                mx = pl->unk_0 == 18 ? -16 : 16;
+                mz = 0;
+            }
+            game->unk_408->unk_0.unk_4 = px;
+            game->unk_408->unk_0.unk_8 = pz;
+            func_80043024( game, 0xC00, 0 );
+            if ( hit[0] == 0x5000 || hit[1] == 0x5000 ) {
+                *dx = x = *dz = z = 0;
+            }
+            if ( hit[0] == hit[1] && hit[0] == 0x6000 && func_800449B0( mx, mz ) == 0 && moved
+                 && game->unk_408->unk_0.unk_20 == pl->unk_0 && pl->unk_0 % 6 == 0 ) {
+                D_800D25EC = 0;
+                n = ABS( pl->unk_12 ) - 1;
+                actor = func_8003ADE8( n );
+                func_8003B418( n, 2 );
+                func_8003B5F0( n, game->unk_408->unk_0.unk_4, game->unk_408->unk_0.unk_8, -1,
+                               game->unk_408->unk_0.unk_26, 0, -1 );
+                actor->unk_3C.unk_20 = actor->unk_3C.unk_22 = pl->unk_0;
+                func_80039E78( actor, 0 );
+                pl->unk_12 = 0;
+                game->unk_440[pl->unk_14E].unk_4 = actor->unk_3C.unk_4;
+                game->unk_440[pl->unk_14E].unk_8 = actor->unk_3C.unk_8;
+                game->unk_440[pl->unk_14E].unk_2 = actor->unk_3C.unk_22;
+                func_800502E0( ABS( pl->unk_0 ) % 24 / 6 + 3 );
+            }
+        }
+        if ( !( rec->unk_0.unk_0 & 0x100 ) ) {
+            if ( func_80044BF4( &rec->unk_0, 0, dx, dz ) && func_80033358( game ) ) {
+                func_80033134( game, x, z, 1 );
+            }
+            if ( func_800452BC( game, dir, *dx, *dz, walk ) && func_80033358( game ) ) {
+                func_80033134( game, x, z, 1 );
+                if ( pl->unk_14A.unk_2 == 2 ) {
+                    if ( pl->unk_14A.unk_0 == -2 ) {
+                        func_8004AA24( game->unk_408 );
+                    }
+                } else if ( rec->unk_28 != 0 ) {
+                    actor = func_8003ADE8( rec->unk_28 - 1 );
+                    if ( actor->unk_90 & 0x400000 ) {
+                        actor->unk_64 = 1;
+                        func_800500F4( actor->unk_4->unk_A, 0x1EA, actor );
+                    }
+                }
+            }
+        }
+    }
+    if ( pl->unk_12 != 0 && pl->unk_14E == 2 && D_800D25EC != 0 && D_800D2C50 == 0
+         && ( v & 0x80000 ) ) {
+        func_80043024( game, 0, 0 );
+        hit[0] = D_800D3048;
+        if ( hit[0] != 0x5000 && hit[0] != 0x3000 && hit[0] != 0x4000 && pl->unk_0 % 6 == 0 ) {
+            px = game->unk_408->unk_0.unk_4;
+            pz = game->unk_408->unk_0.unk_8;
+            if ( pl->unk_0 == 0 || pl->unk_0 == 12 ) {
+                game->unk_408->unk_0.unk_8 = pl->unk_0 == 0 ? pz - 8 : pz + 8;
+                game->unk_408->unk_0.unk_4 = px + 7;
+                func_80043024( game, 0, 0 );
+                hit[0] = D_800D3048;
+                game->unk_408->unk_0.unk_4 = px - 7;
+                func_80043024( game, 0, 0 );
+                hit[1] = D_800D3048;
+                game->unk_408->unk_0.unk_8 = pl->unk_0 == 0 ? pz - 24 : pz + 28;
+                game->unk_408->unk_0.unk_4 = px + 7;
+                func_80043024( game, 0, 0 );
+                hit[2] = D_800D3048;
+                game->unk_408->unk_0.unk_4 = px - 7;
+                func_80043024( game, 0, 0 );
+                hit[3] = D_800D3048;
+                mx = 0;
+                mz = pl->unk_0 == 0 ? -16 : 16;
+            } else {
+                game->unk_408->unk_0.unk_4 = pl->unk_0 == 18 ? px - 8 : px + 8;
+                game->unk_408->unk_0.unk_8 = pz + 7;
+                func_80043024( game, 0, 0 );
+                hit[0] = D_800D3048;
+                game->unk_408->unk_0.unk_8 = pz - 7;
+                func_80043024( game, 0, 0 );
+                hit[1] = D_800D3048;
+                game->unk_408->unk_0.unk_4 = pl->unk_0 == 18 ? px - 25 : px + 25;
+                game->unk_408->unk_0.unk_8 = pz + 7;
+                func_80043024( game, 0, 0 );
+                hit[2] = D_800D3048;
+                game->unk_408->unk_0.unk_8 = pz - 7;
+                func_80043024( game, 0, 0 );
+                hit[3] = D_800D3048;
+                mx = pl->unk_0 == 18 ? -16 : 16;
+                mz = 0;
+            }
+            game->unk_408->unk_0.unk_4 = px;
+            game->unk_408->unk_0.unk_8 = pz;
+            func_80043024( game, 0xC00, 0 );
+            if ( hit[0] != 0x5000 && hit[0] != 0x3000 && hit[0] != 0x4000
+                 && hit[1] != 0x5000 && hit[1] != 0x3000 && hit[1] != 0x4000
+                 && hit[2] != 0x5000 && hit[2] != 0x3000 && hit[2] != 0x4000
+                 && hit[3] != 0x5000 && hit[3] != 0x3000 && hit[3] != 0x4000
+                 && func_800449B0( mx, mz ) == 0 && game->unk_408->unk_0.unk_20 == pl->unk_0 ) {
+                D_800D25EC = 0;
+                n = ABS( pl->unk_12 ) - 1;
+                actor = func_8003ADE8( n );
+                func_8003B418( n, 2 );
+                func_8003B5F0( n, game->unk_408->unk_0.unk_4, game->unk_408->unk_0.unk_8, -1,
+                               game->unk_408->unk_0.unk_26, 0, -1 );
+                actor->unk_3C.unk_20 = actor->unk_3C.unk_22 = pl->unk_0;
+                func_80039E78( actor, 0 );
+                pl->unk_12 = 0;
+                game->unk_440[pl->unk_14E].unk_4 = actor->unk_3C.unk_4;
+                game->unk_440[pl->unk_14E].unk_8 = actor->unk_3C.unk_8;
+                game->unk_440[pl->unk_14E].unk_2 = actor->unk_3C.unk_22;
+                func_800502E0( ABS( game->unk_410->unk_0 ) % 24 / 6 + 3 );
+                D_800D2604 = 0;
+            }
+        }
+    }
+    if ( rec->unk_28 != 0 && ( rec->unk_2C & 3 ) != 1 && pl->unk_74.unk_0 != 0 ) {
+        func_8003ADE8( rec->unk_28 - 1 )->unk_64 = 0;
+        rec->unk_28 = 0;
+        rec->unk_2A = 0;
+    }
+    x = rec->unk_0.unk_4 + *dx;
+    z = rec->unk_0.unk_8 + *dz;
+    if ( D_800D2FB4 == 0 ) {
+        rec->unk_0.unk_4 = x;
+        rec->unk_0.unk_8 = z;
+    } else {
+        rec->unk_0.unk_4 = x & 0xFFF;
+        rec->unk_0.unk_8 = z & 0xFFF;
+    }
+    for ( i = 1; i < D_800D2E68; i++ ) {
+        game->unk_E4[game->unk_8.unk_0[i]].unk_0.unk_0 = rec->unk_0.unk_0;
+        game->unk_E4[game->unk_8.unk_0[i]].unk_0.unk_4 = rec->unk_0.unk_4;
+        game->unk_E4[game->unk_8.unk_0[i]].unk_0.unk_8 = rec->unk_0.unk_8;
+        game->unk_E4[game->unk_8.unk_0[i]].unk_0.unk_C = rec->unk_0.unk_C;
+        game->unk_E4[game->unk_8.unk_0[i]].unk_0.unk_20 = rec->unk_0.unk_20;
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800356FC);
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800365D8);
 #ifdef NON_MATCHING
