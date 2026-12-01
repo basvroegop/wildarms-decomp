@@ -964,7 +964,9 @@ With state bit 0xE set, lowers the target's value of that bit by id's D_8001CC84
 -100 at most) and shows the change
 
 NON_MATCHING: register allocation only: retail gives ctx and old $s1, slot $s2 and group $s3;
-this gives ctx and old $s3, group $s2 and slot $s1. All declaration orders tried
+this gives ctx and old $s3, group $s2 and slot $s1. All declaration orders tried. Sweep
+(2026-12-01): the permuter's exact states (13) all route func_8009EF48's result or id through
+old (an R30 reuse) before the test: not taken
 ================
 */
 s32 func_8009F454( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )

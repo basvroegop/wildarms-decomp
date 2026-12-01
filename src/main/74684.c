@@ -44,6 +44,8 @@ s32 func_80085314( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 // NON_MATCHING: register wall, 4 words. Retail divides the func_8006FF60 result by 20 in $a2
 // (the argument register) where GCC here keeps it in $v0. The permuter closes it only by
 // sharing one local between move.unk_2C.unk_0 (step 0) and the distance (R30): not source.
+// Sweep (2026-12-01): a dist local for the quotient (or for the result, divided at the call):
+// flat (permuter score 130 either way)
 /*
 ================
 func_80085324
@@ -403,9 +405,10 @@ s32 func_80085C4C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 
 INCLUDE_ASM("asm/main/nonmatchings/74684", func_80085EA8);
 #ifdef NON_MATCHING
-// NON_MATCHING: retail's frame is 0x40 bytes larger (0x68), unread, as in func_800846F4 and
-// func_800871B4 (declared-local storage; the evidence is at func_800846F4, 712B4); and retail
-// keeps the -1 for D_800D2AB0 in $a2, not $v0. Otherwise exact
+// NON_MATCHING: 2 words: retail keeps the -1 for D_800D2AB0 in $a2, not $v0. The frame is
+// retail's with the declared, unused move of decision B2 (func_80085324 uses it at sp+0x18, as
+// func_800846F4 does, 712B4). Sweep (2026-12-01): permuter default and decl, 5 minutes each:
+// nothing below the base
 /*
 ================
 func_80085EA8
@@ -422,6 +425,8 @@ and 11 end the command (step 7 unless flag 0x8)
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
 s32 func_80085EA8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
 {
+    // R36: declared, unused; func_80085324 uses it at sp+0x18
+    UnkMove_8006C250    move;
     UnkUnit_80071C48    *target;
     s32                 kind;
 
@@ -907,10 +912,10 @@ INCLUDE_ASM("asm/main/nonmatchings/74684", func_80086880);
 
 INCLUDE_ASM("asm/main/nonmatchings/74684", func_800871B4);
 #ifdef NON_MATCHING
-// NON_MATCHING: two walls. With D_800D2DFA as an s16 of its own (not D_800D2DF4.unk_6) the
-// stores of the sound fall below the reload of unk_128 as in retail (see func_8008225C, 712B4);
-// then only the frame differs: retail's is 0x40 bytes larger (0x70), unread, as in
-// func_800846F4 (712B4; declared-local storage, the evidence is there)
+// NON_MATCHING: one wall left, the deferred record size at D_800D2DF4: with D_800D2DFA as an s16
+// of its own (not D_800D2DF4.unk_6) the stores of the sound fall below the reload of unk_128 as
+// in retail (see func_8008225C, 712B4). The frame is retail's with the declared, unused move of
+// decision B2 (sweep 2026-12-01; func_80085324 uses it, as func_800846F4 does)
 /*
 ================
 func_800871B4
@@ -925,6 +930,9 @@ waiting for D_80104C88
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
 s32 func_800871B4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
 {
+    // R36: declared, unused; func_80085324 uses it at sp+0x18, the same slot among its locals
+    UnkMove_8006C250    move;
+
     if ( unit->unk_128->unk_0 == 0xFE ) {
         switch ( unit->unk_18D ) {
         case 0:

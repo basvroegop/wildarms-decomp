@@ -271,6 +271,9 @@ void func_800246CC( void )
 // NON_MATCHING: retail holds the address of D_8012D108.unk_38 in $s4 across the calls and
 // reloads the pointer through it: what GCC does for a member of a larger object. With the block
 // typed (game_state.h) the loop is retail's; the scheduling of the loop set-up is left (16 words).
+// Sweep (2026-12-01): n = 0 after the call, as retail clears $s2 there: closer (permuter score
+// 215, was 290). Left: retail copies clut out of $v0 after the loop's hoisted set-up (&unk_38 in
+// $s4, the giv 4 in $s0), GCC before it
 /*
 ================
 func_800247AC
@@ -285,8 +288,8 @@ void func_800247AC( s32 arg0 )
     s32     n;
     u_char  *clut;
 
-    n = 0;
     clut = func_80025208( 200 );
+    n = 0;
     for ( i = 0; i < 18; i++ ) {
         if ( D_8012D108.unk_38->unk_4[i].unk_0.x >= 0 ) {
             LoadImage( &D_8012D108.unk_38->unk_4[i].unk_0, (u_long *)clut );

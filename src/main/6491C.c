@@ -833,11 +833,10 @@ void func_80078280( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
 }
 
 #ifdef NON_MATCHING
-// NON_MATCHING: byte-exact (compiled) only with two things this tree cannot hold yet:
-// - a volatile read of D_800D3024 in the wait loop (retail reloads it on each pass; a plain read
-//   is hoisted out of the loop). volatile on D_800D3024 is on the deferred list;
-// - a static inline that only forwards func_80076714's five arguments (the same tail as
-//   func_800787E0: retail loads a0..a3 in each branch and shares only the stack store and the jal).
+// NON_MATCHING: byte-exact (compiled) only with a static inline that only forwards
+// func_80076714's five arguments (the same tail as func_800787E0: retail loads a0..a3 in each
+// branch and shares only the stack store and the jal). The volatile read of D_800D3024 in the wait
+// loop is decision H's (11D28.h) since 2026-11-30 (sweep 2026-12-01: the cast is gone).
 // The setVector copy of the part's position and the B2 locals pos, rot and lm (func_80077D08's)
 // are in place. p is set only inside the wait loop, as retail (s4 is not set when it does not run)
 static inline void func_800784E4_draw( unk800E1140_t *dst, UnkMdl_800761D4 *mdl, u_long *ot,
@@ -880,7 +879,7 @@ void func_800784E4( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
             continue;
         }
         mdl = &rec->unk_50;
-        for ( j = 0; j < *(volatile s32 *)&D_800D3024 - 1; j++ ) {
+        for ( j = 0; j < D_800D3024 - 1; j++ ) {
             p = &D_800D2C60[i].unk_50;
         }
         func_800761D4( p, buf, 1, rec->unk_0 );

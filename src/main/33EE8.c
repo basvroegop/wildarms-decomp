@@ -108,7 +108,8 @@ as body does. *dx, *dz get the move left; 1 + the actor that stopped it, -1 when
 was stopped, else 0
 
 NON_MATCHING: 43 words, registers only (call set, CFG and frame match): retail holds the move
-in t7/t8 and the distances in t6/t5, GCC in t5/t6 and t3/t2
+in t7/t8 and the distances in t6/t5, GCC in t5/t6 and t3/t2. Sweep (2026-12-01): the builtin
+abs() for absX, absZ is far worse (permuter score 2193, base 290): retail's two-armed form stays
 ================
 */
 s32 func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz )
@@ -1651,7 +1652,9 @@ actor of kind 2, if there is one; then starts the map's script 1; 1
 NON_MATCHING: registers only. Retail holds &D_800D3048 in s1 and reads it through that
 register after each probe, which needs one more saved register; GCC reloads the symbol each
 time. Tried: a pointer local (propagated away); without the game local the leader's address
-is formed from &D_80133DD8 too
+is formed from &D_80133DD8 too. Sweep (2026-12-01): D_800D3048 as the first member of a 4-byte
+aggregate (with D_800D304A; a probe, as in 13CAC's D_8010E148) is still read by address each
+time. 1EEF4's func_800356FC (asm) also holds &D_800D3048 in $s0
 ================
 */
 s32 func_80047928( void )
@@ -2249,8 +2252,6 @@ s32 func_8004874C( UnkUnit_80071C48 *unit, s32 id )
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_800487F0);
-#ifdef NON_MATCHING
 /*
 ================
 func_800487F0
@@ -2259,11 +2260,6 @@ D_800C839C handler: sets one of the battle's flag bits 1..7 (value 1 of the batt
 record): the one of the status mask of the unit's entry (D_800139CC unk_2.byte[1]) when the
 current unit has a definition and that bit is still clear, else a random clear one;
 func_8007D660 effect 0x36 shows it; 1
-
-NON_MATCHING: 4 words, registers only (calls, CFG, frame and the state record pointer in s0
-match): retail loads the entry id into a1 (ctx's register, dead by then), GCC into v1. Tried:
-the entry as s16, an assignment in the test, no entry local, a record pointer, reusing the
-unused id (36 words), where state is set, and the order of the locals
 ================
 */
 s32 func_800487F0( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 )
@@ -2271,19 +2267,18 @@ s32 func_800487F0( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 )
     UnkCtx_80071C48 *ctx;
     UnkUnit_80071C48 *cur;
     UnkState_80080554 *state;
-    s32 entry;
+    s32 i;      // RULE-EXCEPTION: R30, the entry, then the loop counter: retail keeps both in a1
     u16 flags;
     s32 n;
-    s32 i;
 
     ctx = D_800D2DB8;
     n = 0;
     cur = &ctx->unk_64[ctx->unk_2C].unk_1C[ctx->unk_30];
     state = &ctx->unk_25EC;
     if ( cur->unk_4 != NULL ) {
-        entry = unit->unk_4->unk_24[1];
-        if ( entry >= 0 ) {
-            n = D_800139CC[entry].unk_2.byte[1];
+        i = unit->unk_4->unk_24[1];
+        if ( i >= 0 ) {
+            n = D_800139CC[i].unk_2.byte[1];
         }
     }
     if ( n == 0 || ( state->unk_12[1] & n ) ) {
@@ -2309,7 +2304,6 @@ s32 func_800487F0( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 )
     func_8007D660( 0x36, arg2, arg3, n + 1, 0, 0 );
     return 1;
 }
-#endif
 
 /*
 ================

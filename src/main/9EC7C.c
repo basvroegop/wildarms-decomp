@@ -161,6 +161,10 @@ void func_800B00A0( void )
 
 INCLUDE_ASM("asm/main/nonmatchings/9EC7C", func_800B00C0);
 #ifdef NON_MATCHING
+// NON_MATCHING (sweep 2026-12-01, first note): 34 of 120 words, registers. Retail computes z, x,
+// y and the glyph all in $a1 (z from the rcos quotient in $v1, the struct base in $v0); here z
+// and x get $v0/$v1. s32 z, x, y are closer (permuter score 285, base 420); declaration orders
+// flat. Open
 /*
 ================
 func_800B00C0

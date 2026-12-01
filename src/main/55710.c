@@ -621,7 +621,10 @@ and 10 have their own), then the light's handler state
 
 NON_MATCHING: 4 words at the end: retail sets the return value 0 in $v0 before the three
 handler stores and puts -1 in $v1; here GCC loads -1 into $v0 and sets the return value after.
-Tried: the three stores in every order, 0xFFFF for -1
+Tried: the three stores in every order, 0xFFFF for -1. Sweep (2026-12-01): byte-exact as soon as one
+of the three 5BA18 callees before the stores (func_8006CE9C, func_8006CF34, func_80071184) is
+declared non-void (permuter, then compiled in the tree: all 3850 C functions stay exact), as for
+48D0C's func_8005C130: the deferred "which callee returns a value" (implicit int) case
 ================
 */
 s32 func_80067F00( UnkCtx_80071C48 *ctx )
@@ -1038,8 +1041,6 @@ s32 func_80068708( UnkCtx_80071C48 *ctx )
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_800689A4);
-#ifdef NON_MATCHING
 /*
 ================
 func_800689A4
@@ -1048,17 +1049,13 @@ Resets parts of the battle by the bits of what: 0x1 the state flags and counters
 flag 0x2 flags 0x9, and 0x10 or 0x30 for a D_800D2EAA listed in D_800C8CD8; else
 func_8006E4D8) and every unit's unk_100; 0x2 the units and the party order; 0x4 the handlers 2,
 3 and 10; 0x8 unk_28 and handler 11
-
-NON_MATCHING: 8 words, a register swap in the group loop: retail loads the unit index into $v1
-and builds index * 0x1D8 + 0x1C in $v0, here the other way round (the party loop is exact).
-Tried: the declaration orders, unk_1C + index, the store without the unit pointer (worse), the
-permuter (nothing sound)
 ================
 */
 void func_800689A4( UnkCtx_80071C48 *ctx, s32 what )
 {
     UnkGroup_80071C48   *group;
     UnkUnit_80071C48    *unit;
+    s32                 id;     // the unit's index in its group's unk_1C, in both loops
     s32                 i;
     s32                 j;
 
@@ -1087,13 +1084,15 @@ void func_800689A4( UnkCtx_80071C48 *ctx, s32 what )
         ctx->unk_40 = 0;
         ctx->unk_3C = 0;
         for ( i = 0; i < D_800D2E68; i++ ) {
-            unit = &ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]];
+            id = D_80134BD8.unk_0[i];
+            unit = &ctx->unk_25E8->unk_1C[id];
             unit->unk_100 = 0;
         }
         for ( i = 0; i < ctx->unk_50; i++ ) {
             group = &ctx->unk_64[ctx->unk_54[i]];
             for ( j = 0; j < group->unk_A; j++ ) {
-                unit = &group->unk_1C[group->unk_C[j]];
+                id = group->unk_C[j];
+                unit = &group->unk_1C[id];
                 unit->unk_100 = 0;
             }
         }
@@ -1113,7 +1112,6 @@ void func_800689A4( UnkCtx_80071C48 *ctx, s32 what )
         func_80081074( ctx, 11 );
     }
 }
-#endif
 
 /*
 ================

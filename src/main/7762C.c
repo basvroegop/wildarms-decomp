@@ -25,7 +25,10 @@ u8  D_800D2ADC[8];
 // NON_MATCHING: same calls, branches and frame; loop wall. GCC strength-reduces the
 // rec->unk_8[i - 1] address of the first inner loop into its own induction register, where
 // retail recomputes ( i - 1 ) << 6 each time; the extra register pushes idx and the hoisted
-// constant 1 out of $s7/$fp. Index, pointer and record-pointer spellings tried.
+// constant 1 out of $s7/$fp. Index, pointer and record-pointer spellings tried. Sweep
+// (2026-12-01): the near twin func_800A1C6C (8CCB8, `make twins A="-t"`) walks an entry pointer
+// and assigns in the tests; ported here it is worse (168 of 170 words): retail indexes
+// rec->unk_8[i] through its own induction pointer, so the index form stays
 /*
 ================
 func_800877E8

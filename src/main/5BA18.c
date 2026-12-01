@@ -1158,7 +1158,8 @@ func_8006E84C
 2 or 4 by a func_8006C054 chance from the party's and the groups' mean unk_1C, the unk_DE[8] bonus
 of the party and its units in state 0x12 (always 2 in mode 3, or once func_80081074 counts
 every unit); 6 when ctx flag 0x8 is set. NON_MATCHING: register allocation only (ctx, extra
-and state get s2, s3, s4 in another order than retail)
+and state get s2, s3, s4 in another order than retail). Sweep (2026-12-01): one id local for the
+party and the group loop (func_8007FA2C's form, which closed func_800689A4): flat (18 words)
 ================
 */
 s32 func_8006E84C( UnkCtx_80071C48 *ctx )

@@ -183,7 +183,9 @@ s32 func_8003A130( unkActorBody_t *body, s32 i )
 // statements and of their declarations were compiled: with hit = 0 before actor, GCC copies i
 // out of $a1 (43 words). The & 2 and & 8 tests are two nested ifs: as one condition GCC folds
 // them into ( & 0xA ) == 2, which retail does not. Tried also: indexing D_80120350[i] (no
-// pointer), direct returns instead of hit, continue statements for the tests.
+// pointer), direct returns instead of hit, continue statements for the tests. Sweep
+// (2026-12-01): abs() for the two distances is far worse (permuter score 2445, base 210; retail
+// subtracts the other way round on the negative path)
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003A130);
 #endif
 

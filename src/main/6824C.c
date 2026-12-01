@@ -624,7 +624,11 @@ s32 func_8007A1CC( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam, s32 idx )
 // NON_MATCHING: same calls, CFG and stores; schedule wall at the end. Retail computes
 // &cam->unk_E4[idx] and the return value before the stores to unk_0/unk_4 of the move; here they
 // follow them. Tried: chained assignments of the zeros and of the vector copies, the handler swap
-// ahead of the zeros (worse).
+// ahead of the zeros (worse). Sweep (2026-12-01): byte-exact, with its twin func_8007A8AC, when
+// func_8006CF68 (5BA18) is declared non-void: every exact permuter state (21) changes only that
+// declaration, and in the tree all other C functions stay exact (func_80078DB0 needs
+// func_8006CE70 void, so not every 5BA18 helper was an implicit int). Deferred: "which callee
+// returns a value" (implicit-int definition, decision A only when proven)
 /*
 ================
 func_8007A294
@@ -813,7 +817,8 @@ s32 func_8007A7E4( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam, s32 idx )
 }
 
 #ifdef NON_MATCHING
-// NON_MATCHING: the twin of func_8007A294, with the same schedule wall.
+// NON_MATCHING: the twin of func_8007A294, with the same schedule wall (and the same closure with
+// a non-void func_8006CF68, see there).
 /*
 ================
 func_8007A8AC
@@ -1307,9 +1312,6 @@ void func_8007B744( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
     }
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: a register wall (the call to func_80071AAC( unit ) is exact): retail
-// keeps ctx in $s0 and unit in $s1, here they swap. Same calls, CFG and stores.
 /*
 ================
 func_8007B8E4
@@ -1322,6 +1324,7 @@ ctx->unk_7024 follows unit (handler 6) and move 0 stops at one of the turns of D
 void func_8007B8E4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
 {
     s32 angle;
+    s32 turn;
 
     switch ( again ) {
     case 0:
@@ -1333,8 +1336,9 @@ void func_8007B8E4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
         ctx->unk_7024.unk_EC[1] = unit;
         ctx->unk_7024.unk_E4[1] = 6;
         angle = func_80071AAC( unit )->unk_0.unk_4.vy;
+        turn = D_800C9380[rand() % 4];     // as func_8007BA54 picks its turn
         func_80081F84( &ctx->unk_7024.unk_24[0].unk_2C, &unit->unk_194.unk_2C, angle, unit->unk_108,
-                       D_800C9380[rand() % 4], 0x200 );
+                       turn, 0x200 );
         ctx->unk_7024.unk_24[0].unk_2C.vy = -0x2000;
         ctx->unk_7024.unk_24[0].unk_2C.vz = 0;
         ctx->unk_7024.unk_E4[0] = 0;
@@ -1344,14 +1348,13 @@ void func_8007B8E4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007B8E4);
-#endif
 
 #ifdef NON_MATCHING
 // NON_MATCHING: a register wall (the call to func_80071AAC( unit ) is exact): retail
 // leaves dist in its stack slot (loaded at the call) and gives angle $s4 and turn count's $s1;
 // here dist takes $s3 and angle $s0. Tried: local order, move last. Same calls, CFG and stores.
+// Sweep (2026-12-01): permuter default, 6 minutes: best state reuses angle for a load in the
+// halfway branch (R30 fake, not taken)
 /*
 ================
 func_8007BA54

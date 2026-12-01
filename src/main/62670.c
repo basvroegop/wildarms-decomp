@@ -580,7 +580,9 @@ s32 func_80074D44( UnkCtx_80071C48 *ctx )
 INCLUDE_ASM("asm/main/nonmatchings/62670", func_80074DA8);
 #ifdef NON_MATCHING
 // not exact: only the callee-saved registers of ctx and x are swapped (s1/s2); local order,
-// s16 x and the condition shapes do not change it
+// s16 x and the condition shapes do not change it. Sweep (2026-12-01): the draft called
+// func_800798F4 without ctx (stale since 6824C.h gave it the parameter; fixed, retail passes ctx
+// in $a0); a unit pointer local is worse (21 words); permuter default 6 minutes: best 405
 /*
 ================
 func_80074DA8
@@ -596,7 +598,7 @@ s32 func_80074DA8( UnkCtx_80071C48 *ctx )
 
     if ( ctx->unk_0 == 0 ) {
         ctx->unk_0++;
-        func_800798F4();
+        func_800798F4( ctx );
     } else if ( func_8007BD28( ctx ) == 0 ) {
         func_80079E64( ctx, ( ctx->unk_7024.unk_24[0].unk_2C.vx < 0 ) ? 8 : -8 );
         ctx->unk_7024.unk_24[0].unk_0 = -1;

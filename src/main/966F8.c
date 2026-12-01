@@ -204,7 +204,9 @@ void func_800A7FA0( void )
 // NON_MATCHING: 3 words, schedule only: retail hoists the mouse record's address (for y, $t7)
 // out of the letter loop before the divide-by-5 constant ($t6), GCC after it. Tried: the
 // orders of the x sum (this one is the closest), local orders, a pointer to the record.
-// The mouse position is read unsigned (mouse.h); one counter serves the rows and the buttons
+// The mouse position is read unsigned (mouse.h); one counter serves the rows and the buttons.
+// Sweep (2026-12-01), permuter default 6 minutes: exact only with a single-use temporary for
+// D_8012D228.unk_0.x read before left's sum (Section F, not taken)
 /*
 ================
 func_800A7FF0

@@ -1319,7 +1319,9 @@ void func_800437C0( unkActorBody_t *body, s32 x, s32 z )
 // copy, negate), so fold did not make an ABS_EXPR of it; here GCC reassociates to x - ( px + 4 )
 // and negates in place (bgez). The switch then reloads the quarter and tests it against 5
 // again (retail), where here CSE reuses the first test, probably a consequence of the first.
-// Tried: ABS on a temporary, written-out ternaries (< 0 and > 0 forms), five associations
+// Tried: ABS on a temporary, written-out ternaries (< 0 and > 0 forms), five associations.
+// Sweep (2026-12-01): the same distance as func_80044360, where the association forms of
+// CDSTG part 9 and the builtin abs() were compiled; none keeps ( x - 4 ) - px
 /*
 ================
 func_80043E34
@@ -1460,7 +1462,12 @@ INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80043E34);
 // NON_MATCHING: 11 words, the registers of the distance ( x - 4 ) - px: retail takes x - 4 in a
 // temporary ($v0) and the difference in $a3, here the difference reuses x - 4's register. In one
 // statement GCC reassociates the sum to x - ( px + 4 ) (five spellings tried); the two
-// statements below give retail's order. The rest (loops, the abs, the tests) is exact
+// statements below give retail's order. The rest (loops, the abs, the tests) is exact.
+// Sweep (2026-12-01), with the constant association of CDSTG part 9 in mind (permuter scores,
+// base 75): x - 4 - px 140, x - px - 4 515, -px + x - 4 515, x + ( -4 - px ) 110, ( x - 4 ) + -px
+// 140; with abs(): ddx = x - 4 - px; adx = abs( ddx ); 60 (retail's registers, but still
+// x - ( px + 4 ) and the negation in place), the two statements with abs() 530. The ternary,
+// if/else and >= 0 forms of the abs are no closer. Open
 /*
 ================
 func_80044360

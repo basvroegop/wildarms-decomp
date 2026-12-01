@@ -183,7 +183,9 @@ void func_800654E0( void )
 // arg0. Left: retail keeps &D_800E10F8 in $s0 for unk_0, unk_4, unk_6 and unk_10 but stores
 // unk_2 by absolute address, and does not duplicate the unk_10 store into both arg1 arms; neither
 // direct member access nor a local pointer gives that mix. Wall: CSE of the struct address
-// (register/schedule class), open
+// (register/schedule class), open. Sweep (2026-12-01): unk_2 stored by member
+// (D_800E10F8.unk_2), the rest through p: worse (permuter score 1491, base 1475); permuter
+// default, 10 minutes: best 450, an if/else with the same store in both arms (not source)
 /*
 ================
 func_800656DC
@@ -214,10 +216,6 @@ void func_800656DC( s16 arg0, s16 arg1, u8 arg2, s32 arg3, s32 arg4 )
 INCLUDE_ASM("asm/main/nonmatchings/546B4", func_800656DC);
 #endif
 
-#ifdef NON_MATCHING
-// NON_MATCHING: 2 words. Retail adds the record offset to the pointer (addu base, offset); every
-// spelling of the indexing tried (unk_2C[i], unk_2C + i, a local pointer, an int index) adds the
-// pointer to the offset. Register/schedule class, open
 /*
 ================
 func_800657C8
@@ -249,17 +247,15 @@ s32 func_800657C8( void )
     if ( p->unk_12 != 0 && p->unk_14E > 0 ) {
         return 0;
     }
-    return D_8012D108.unk_2C[D_800D2FC0].unk_19;
+    return Fld_GetRect( D_800D2FC0 )->unk_19;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/546B4", func_800657C8);
-#endif
 
 #ifdef NON_MATCHING
 // NON_MATCHING: 16 words, register/schedule class. Retail reads and writes D_800E10F8.unk_8 by
 // absolute address, while GCC here keeps &D_800E10F8.unk_8 in a register for the read and the
 // write (and so gives dx, dy other registers); +=, a plain assignment and summing into the locals
-// first all keep it. Open
+// first all keep it. Open. Sweep (2026-12-01): retail's order (load both, add, sum, store both) as
+// dx += unk_8; dy += unk_C; steps from dx + dy; then the stores: worse (985, base 350)
 /*
 ================
 func_800659B0

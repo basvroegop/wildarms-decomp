@@ -399,7 +399,9 @@ character 2 (with D_800D28BC set) that of func_80047EE4's entry
 
 NON_MATCHING: case 1 only, register allocation (retail holds the 2 in $v1, D_800D2F08 in $v0
 and the 3 in $a0, and fills the branch delay slot with the 3). Tried: nested ifs, a command
-pointer local, % 16, an early return
+pointer local, % 16, an early return. Sweep (2026-12-01): 2 == D_800D2F08 and split ifs flat;
+the permuter's exact states (13) all hold the constant 1 (character 1) in a local used as the
+index of unk_14, unk_1C and unk_110: a steering temporary, not taken
 ================
 */
 s32 func_8007E554( s32 id )

@@ -755,10 +755,11 @@ INCLUDE_RODATA("asm/main/nonmatchings/712B4", D_8001EB30);
 
 INCLUDE_ASM("asm/main/nonmatchings/712B4", func_80083C74);
 #ifdef NON_MATCHING
-// NON_MATCHING: same calls and CFG as retail. Left: the frame (retail's is 0x48 larger: the
-// unread 0x40 below frames[], as in func_800846F4, and $s7 saved), the stores of the sounds (with
-// D_800D2DFA as an s16 of its own they fall as in retail, see func_8008225C), and two register
-// swaps: the step byte in $a1 for $a0 at character 1, and time/&unit->unk_194 in $s0/$s1
+// NON_MATCHING: same calls, CFG and frame as retail (the frame with the declared, unused move of
+// decision B2, sweep 2026-12-01, as func_800846F4). Left: the stores of the sounds (with
+// D_800D2DFA as an s16 of its own they fall as in retail, see func_8008225C: the deferred record
+// size at D_800D2DF4), and two register swaps: the step byte in $a1 for $a0 at character 1, and
+// time/&unit->unk_194 in $s0/$s1
 /*
 ================
 func_80083C74
@@ -776,6 +777,9 @@ frames[0] (func_800A2C08 or func_800A2BBC) and func_800817D4
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
 s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
 {
+    // R36: declared, unused; func_80085324 (74684) uses it at sp+0x18, the same slot among its
+    // locals
+    UnkMove_8006C250    move;
     s32                 frames[3] = { 3, 0x1C, 0x19 };
     UnkCmd_8008EE10     *cmd;
     UnkUnit_80071C48    *target;
@@ -960,18 +964,6 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 
 INCLUDE_ASM("asm/main/nonmatchings/712B4", func_8008457C);
 
-INCLUDE_ASM("asm/main/nonmatchings/712B4", func_800846F4);
-#ifdef NON_MATCHING
-// NON_MATCHING: exact but for the frame: retail's is 0x40 bytes larger (0x70) with nothing in
-// the extra bytes: one 8-aligned BLKmode slot, the size of a UnkMove_8006C250 (0x3C; the first
-// local of func_8008225C). The same unread 0x40 is in func_80083078, func_80085EA8,
-// func_800871B4 and func_80083C74 (0x440 in func_8008457C, func_80087484). func_80083C74 shows
-// what it is: there the 0x40 lies below its s32[3] local, which is initialised by the first
-// statement, so it is storage made when the locals are declared, not a temporary, an inlined
-// helper's frame or a dead pseudo's slot (those are all placed after the declared locals).
-// Expression forms tried, all flat (frame and code unchanged): ++ and += 1 for unk_18D, if/else
-// for both sound ternaries, < 1 for <= 0, the VECTOR copies as one chained assignment. Only an
-// unused aggregate local gives the bytes (a dummy, R17), so the source behind it stays open
 /*
 ================
 func_800846F4
@@ -987,6 +979,11 @@ without bit 10) and step 15
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
 s32 func_800846F4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
 {
+    // step 0 is the end of func_80085324's step 0 (a move set up in move), with the unit's own
+    // place as the target
+    // R36: declared, unused; func_80085324 (74684) uses it at sp+0x18
+    UnkMove_8006C250    move;
+
     switch ( unit->unk_18D ) {
     case 0:
         unit->unk_18D++;
@@ -1026,7 +1023,6 @@ s32 func_800846F4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         break;
     }
 }
-#endif
 
 /*
 ================
