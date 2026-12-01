@@ -246,6 +246,95 @@ void func_8003E754( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003EC40);
+#ifdef NON_MATCHING
+/*
+================
+func_8003EC40
+
+Update handler: kinds 6 and 10 fall by unk_68 (counted down each frame), kind 11 too until it
+is back at -32 and ends; then circles round unk_70, unk_74 at half the radius unk_64 in its
+direction, places the draw area as func_80040140 does, ends when func_8002C0F8 says so and
+otherwise turns (unk_64 counts up) while it has a direction; counts unk_18 while D_800D2CE0 is
+clear
+
+NON_MATCHING (same size, calls and CFG; prologue, the switch and the circle exact): only the
+placement wall of func_80040140 is left. Measured here (lane main-10): compiled with
+-fno-schedule-insns the then-arm comes out as retail's (D_800D3064 loaded into $v0 after the
+subtraction), so retail's first scheduling pass did not hoist that load; but the matched
+neighbours of 2D704 need that pass, so it is not a per-file flag. Tried: the arm as two
+statements, `>> 1`, the half first, the difference in x before the test, and the ternary form
+(GCC then loads D_800D3064 before the test)
+================
+*/
+void func_8003EC40( unk8012DEA8_t *rec )
+{
+    unkActorAnim_t  *anim;
+    unk80120280_t   *layer;
+    unkActorBody_t  *body;
+    s32             angle;
+    s32             r;
+    s32             x;
+    s32             y;
+    s32             scale;
+    s16             v;      // the screen x, then the screen y
+
+    layer = D_80133DD8.unk_410->unk_24;
+    body = &rec->unk_30;
+    anim = &rec->unk_0;
+    switch ( rec->unk_60 ) {
+    case 6:
+    case 10:
+        if ( D_800D2CE0 ) {
+            rec->unk_68--;
+            body->unk_C += rec->unk_68;
+        }
+        break;
+    case 11:
+        if ( D_800D2CE0 ) {
+            rec->unk_68--;
+            body->unk_C += rec->unk_68;
+            if ( body->unk_C >= -32 ) {
+                rec->unk_60 = 0;
+                body->unk_C = -32;
+            }
+        }
+        break;
+    }
+    angle = body->unk_20 * 170;
+    r = rec->unk_64 >> 1;
+    body->unk_4 = rec->unk_70 - rsin( angle ) * r / 4096;
+    body->unk_8 = rec->unk_74 + rcos( angle ) * r / 4096;
+    if ( D_800D2FB4 ) {
+        x = ( ( body->unk_4 - layer->unk_C ) & 0xFFF ) - D_800D3064 / 2;
+    } else {
+        x = body->unk_4 - layer->unk_C - D_800D3064 / 2;
+    }
+    v = x * D_800D2C48;
+    anim->unk_26.vx = v;
+    scale = D_800D2C4C;
+    if ( D_800D2FB4 ) {
+        if ( D_800D2FB4 & 0x80 ) {
+            y = ( ( body->unk_8 - layer->unk_10 ) & 0xFFF ) * ( 0x400 / D_800D3058 ) / 16;
+            v = ( -rsin( 0x400 - y ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale;
+        } else {
+            y = ( body->unk_8 - layer->unk_10 ) & 0xFFF;
+            v = ( y - D_800D3066 / 2 ) * scale;
+        }
+    } else {
+        y = body->unk_8 - layer->unk_10;
+        v = ( y - D_800D3066 / 2 ) * scale;
+    }
+    anim->unk_26.vy = v;
+    if ( func_8002C0F8( anim, body->unk_C >> 5, -1, NULL ) ) {
+        rec->unk_60 = 0;
+    } else if ( D_800D2CE0 && body->unk_20 >= 0 ) {
+        rec->unk_64++;
+    }
+    if ( D_800D2CE0 == 0 ) {
+        anim->unk_18++;
+    }
+}
+#endif
 
 /*
 ================

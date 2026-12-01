@@ -81,6 +81,9 @@ extern s32              D_800D2F4C;
 extern u8               D_800D2C5C;
 extern s16              D_800D2D00[];
 extern u8               D_800D2E12;
+extern char             D_80011B00[4][19];  // the class names ("Outcast", "Swordsman", "Magician",
+                                            // "Mouse"; shared rodata, func_8005F278)
+extern char             D_80011B4C[5][7];   // the condition words ("WORST" .. "BEST"; likewise)
 
 //
 // 48D0C.c

@@ -9,6 +9,7 @@ s16 D_800D2E68;
 s32 D_800D2F4C;
 s32 D_800D2E80;
 s32 D_800D2E94;
+s16 D_800D2D50;
 UnkStruct_800D2E04 D_800D2E0C;
 
 /*
@@ -1730,6 +1731,116 @@ char D_800D26E4[] = "%2d%%";
 char D_800D26EC[] = "%7ld";
 
 INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005F278);
+#ifdef NON_MATCHING
+/*
+================
+func_8005F278
+
+Window handler 4 (draw): the status of the current character. The frame pieces of
+D_800C8A28.., the face (func_80045F84, func_80045FB0), the state icons of unk_1, the equipment
+icons, the tool of unk_2F[unk_0]; then the level, the two value pairs coloured by
+func_8004600C, the nine stats of D_801064C0 (func_80046274), the experience and what the next
+level needs (D_800187A4; none at the top level D_800D2D50), the class name, the equipment
+names, the tool name and, with unk_1 clear, the character's D_800179EC text
+
+NON_MATCHING (same size, calls, CFG and data; 34 of 488 words): (1) the frame: retail's is 0x58,
+GCC makes 0x50; retail has 8 bytes below the saved registers that no instruction touches, the
+48D0C window-draw family of func_8005FE24, func_800602F8 and func_8005DA60 (an unused RECT
+gives it, which is the deferred case, so it is not used here); (2) registers in the face's
+texture u: retail computes face / 2 into $t0, face % 2 * 9 into $t1 and pose * 3 into $v1,
+GCC here pose * 3 first. Tried: the call inside the argument, pose * 24 + face % 2 * 72,
+(face % 2 * 3 + pose) * 24, both operand orders, `<< 4` and hex constants. With the RECT in
+place only those 12 words of (2) are left. Its literals are string literals; while it is
+asm, 48D0C keeps them as the named arrays below
+================
+*/
+void func_8005F278( unkWindow_t *win, u_long *ot )
+{
+    unkCharacter_t  *ch;
+    s32             id;
+    unkLevel_t      *levels;
+    s32             i;
+    s32             face;
+    s32             pose;
+    s32             tool;
+
+    id = D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2];
+    ch = &D_80133DD8.unk_14[id];
+    levels = D_800187A4[id];
+    if ( win->unk_0.unk_0 == 3 ) {
+        func_80057ADC( ot, &win->unk_0 );
+        func_80046274( ch, -1, -1 );
+        for ( i = 0; i < 20; i++ ) {
+            func_80057310( D_800C8A28[i], D_800C8A3C[i], D_800C8A50[i], D_800C8A64[i], D_800C8A78[i],
+                           D_800C8A8C[i], 0x3C0, 0x107 );
+        }
+        func_80057424( 0x380, 0x100 );
+        func_80057310( 20, 10, 96, 12, 0, 244, 0x3C0, 0x10F );
+        func_80057424( 0, 0x1F4 );
+        face = func_80045F84( id );
+        pose = func_80045FB0( ch->unk_4, ch->unk_6, ch->unk_1 );
+        func_80057310( 136, 8, 24, 32, ( pose * 3 + face % 2 * 9 ) * 8, face / 2 * 32 + 192,
+                       face * 16, 0x1EC );
+        func_80057424( 0x3C0, 0x1C0 );
+        for ( i = 0; i < 8; i++ ) {
+            if ( ch->unk_1 & ( 0x80 >> i ) ) {
+                func_80057310( i * 8 + 192, 32, 8, 8, i * 8, 56, 0x3D0, 0x101 );
+            }
+        }
+        func_80057424( 0x380, 0x100 );
+        for ( i = 0; i < 5; i++ ) {
+            if ( ch->unk_24[i] >= 0 ) {
+                func_80057310( 40, i * 16 + 56, 12, 12, ch->unk_24[i] % 20 * 12,
+                               ch->unk_24[i] / 20 * 12, D_80011C3C[ch->unk_24[i]]->unk_0 * 16,
+                               0x1F3 );
+            }
+        }
+        func_80057424( 0x340, 0x100 );
+        tool = ch->unk_2F[ch->unk_0];
+        if ( tool != 0xFF ) {
+            func_80057310( 40, 152, 16, 16, tool * 16, 104, 0x3F0, tool + 0x100 );
+            func_80057424( 0x380, 0x100 );
+        }
+        D_800D2554.unk_0 = 8;
+        func_80057704( 28, 28, D_800D2558, 0, "%2d", ch->unk_2 + 1 );
+        func_80057704( 184, 6, func_8004600C( ch->unk_4, ch->unk_6 ), 0, "%4d/%4d", ch->unk_4,
+                       ch->unk_6 );
+        func_80057704( 184, 16, func_8004600C( ch->unk_8, ch->unk_A ), 0, "%4d/%4d", ch->unk_8,
+                       ch->unk_A );
+        D_800D2554.unk_0 = 7;
+        for ( i = 0; i < 4; i++ ) {
+            func_80057704( 192, i * 18 + 56, D_800D2558, 0, "%3d", D_801064C0[0][i] );
+        }
+        for ( ; i < 7; i++ ) {
+            func_80057704( 244, i * 18 - 16, D_800D2558, 0, "%3d", D_801064C0[0][i] );
+        }
+        func_80057704( 244, 110, D_800D2558, 0, "%2d%%", D_801064C0[0][7] );
+        func_80057704( 200, 128, D_800D2558, 0, D_80011B4C[D_801064C0[0][8]] );
+        func_80057704( 208, 146, D_800D2558, 0, "%7ld", ch->unk_20 );
+        if ( ch->unk_2 == D_800D2D50 ) {
+            func_80057704( 208, 158, D_800D2558, 0, D_80017FAC[0] );
+        } else {
+            func_80057704( 208, 158, D_800D2558, 0, "%7ld", levels[ch->unk_2 + 1].unk_0 - ch->unk_20 );
+        }
+        D_800D2554.unk_0 = -8;
+        func_80057704( 48, 28, D_800D2558, 0, D_80011B00[id] );
+        D_800D2554.unk_0 = -7;
+        for ( i = 0; i < 5; i++ ) {
+            if ( ch->unk_24[i] >= 0 ) {
+                func_80057704( 56, i * 16 + 57, D_800D2558, 0, D_80011C3C[ch->unk_24[i]]->unk_1 );
+            }
+        }
+        D_800D2554.unk_0 = -8;
+        if ( tool != 0xFF ) {
+            func_80057704( 60, 156, D_800D2558, 0, D_80017FD0[tool] );
+        }
+        if ( ch->unk_1 == 0 ) {
+            func_80057704( 192, 30, D_800D2558, 0, D_800179EC[id * 6 + ch->unk_2E] );
+        }
+        func_80057424( 0x3C0, 0x100 );
+    }
+}
+#endif
 
 RECT D_800C8A08[4] = {
     { 0, 0, 272, 48 },

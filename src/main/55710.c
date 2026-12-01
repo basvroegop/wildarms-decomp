@@ -8,6 +8,7 @@
 // .sbss
 s32 D_800D2A28;
 s32 D_800D2A2C;
+s32 D_800D2A30;
 
 // .sbss commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2)
 u8 D_800D2CAA;
@@ -27,6 +28,8 @@ UnkPart_80078DB0 *D_800D2C44;
 UnkModel_800789BC *D_800D2C54;
 UnkObj_800A17F0 *D_800D2C60;
 UnkEffect_800877E8 *D_800D2CDC;
+UnkPartData_80078DB0 *D_800D2CEC;
+UnkEntry_8001C8D8 *D_800D2DC4;
 UnkCtx_80071C48 *D_800D2DB8;
 s32 D_800D2E50;
 DR_MODE *D_800D2E98;
@@ -41,6 +44,8 @@ s16 D_800D2FA8[2];
 UnkFile_800D2FB0 *D_800D2FB0;
 s16 D_800D2FD0[2];
 s32 D_800D301C;
+u8 *D_800D3020;      // type open (see 55710.h)
+s16 D_800D3034;
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80066330);
 #ifdef NON_MATCHING
@@ -250,7 +255,103 @@ void func_800667CC( void )
     ExitCriticalSection();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80066800);
+/*
+================
+func_80066800
+
+The debug view keys, with debug flag 0x1 of D_800D2C5C: key 0x1000 turns the free view
+(D_800D2C50 bit 31) on, else off. While it is on, 0x1000000 ends it; in flags 0x22 of
+D_800D2C4E, 0x8000000 hands over to func_800656DC once func_800657C8 allows it (and swallows
+pad), 0x2000000 steps the leader's layer. 0x4000000 with 0x500 toggles flag 0x20 of D_800D2C4E.
+Without flags 0x60000000, in flags 0x22 and with 0x2000 held, the keys turn and move the view
+D_8012CD38 (D_800D2744 counts a step of 8 frames); then func_80026980 rebuilds it
+================
+*/
+u32 func_80066800( u32 pad )
+{
+    unk8012CD38_t   *view;
+    s32             moved;
+
+    moved = 0;
+    if ( D_800D2C5C & 0x1 ) {
+        if ( !( D_800D2C50 & 0x60000004 ) ) {
+            if ( pad & 0x1000 ) {
+                D_800D2C50 |= 0x80000000;
+            } else {
+                D_800D2C50 &= 0x7FFFFFFF;
+            }
+        }
+        if ( D_800D2C50 < 0 ) {
+            if ( pad & 0x1000000 ) {
+                D_800D2C50 &= 0x7FFFFFFF;
+            } else if ( D_800D2C4E & 0x22 ) {
+                if ( pad & 0x8000000 ) {
+                    if ( func_800657C8() ) {
+                        func_800656DC( -1, -1, 0, 0, 0 );
+                        pad = 0;
+                        D_800D2C50 &= 0x7FFFFFFF;
+                    }
+                } else if ( pad & 0x2000000 ) {
+                    D_80133DD8.unk_408->unk_0.unk_26 = ( D_80133DD8.unk_408->unk_0.unk_26 + 1 ) & 3;
+                    D_80133DD8.unk_410->unk_28.unk_1D = D_80133DD8.unk_408->unk_0.unk_26;
+                    D_800D2C50 &= 0x7FFFFFFF;
+                    D_80133DD8.unk_410->unk_24 = &D_80120280[D_80133DD8.unk_408->unk_0.unk_26 / 2];
+                }
+            }
+        }
+        if ( pad & 0x4000000 ) {
+            if ( ( pad & 0x500 ) == 0x500 ) {
+                D_800D2C4E ^= 0x20;
+                D_800D2C50 &= 0x7FFFFFFF;
+            }
+        }
+        view = &D_8012CD38;
+        if ( !( D_800D2C50 & 0x60000000 ) && ( D_800D2C4E & 0x22 ) && ( pad & 0x2000 ) ) {
+            if ( pad & 0x4000000 ) {
+                func_80026674( view );
+                moved = -1;
+            }
+            if ( ( pad & 0x1 ) && view->unk_4.vx > -1024 ) {
+                func_80026770( view, -32, 0, 0 );
+                moved = -1;
+            }
+            if ( ( pad & 0x2 ) && view->unk_4.vx < 0 ) {
+                func_80026770( view, 32, 0, 0 );
+                moved = -1;
+            }
+            if ( D_800D2744 == 0 ) {
+                if ( pad & 0x4 ) {
+                    D_800D2744 = 8;
+                }
+                if ( pad & 0x8 ) {
+                    D_800D2744 = -8;
+                }
+            }
+            if ( pad & 0x100 ) {
+                func_800267A8( view, 0, 0, -8 );
+                moved = -1;
+            }
+            if ( pad & 0x200 ) {
+                func_800267A8( view, 0, 0, 8 );
+                moved = -1;
+            }
+        }
+        if ( D_800D2744 > 0 ) {
+            func_80026770( view, 0, 0, 64 );
+            moved = -1;
+            D_800D2744--;
+        }
+        if ( D_800D2744 < 0 ) {
+            func_80026770( view, 0, 0, -64 );
+            moved = -1;
+            D_800D2744++;
+        }
+        if ( moved ) {
+            func_80026980( 0x30 );
+        }
+    }
+    return pad;
+}
 
 /*
 ================
@@ -405,6 +506,42 @@ void func_80067698( void )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067714);
+#ifdef NON_MATCHING
+/*
+================
+func_80067714
+
+Sets flags 0x3 of ctx, clears the word D_8012D790 points at, and makes the 625 POLY_FT4s of each
+of the two buffers at D_800F7F28 opaque, shaded textured quads in grey ctx->unk_6E96
+
+NON_MATCHING: written against the declarations of the deferred D_8012D790/D_800F7F28 (AGENTS.md):
+retail loads D_8012D790 as a pointer and walks D_800F7F28 as 2 buffers of 625 quads at a stride
+of 0x6270 bytes, while 13CAC declares them s32[2][2] and POLY_FT4[2][2][315]. Measured
+(lane main-10): with `extern s32 *D_8012D790;` and `extern POLY_FT4 D_800F7F28[2][630];` in
+scope, `*D_8012D790 = 0;` and `prim = D_800F7F28[buf];` make this body byte-exact. The scalar
+pointer is also what lets GCC 2.7 hoist the load of D_8012D790 above the store to ctx->unk_6E78
+(a fixed scalar does not alias a struct member); an array element cannot be hoisted so
+================
+*/
+void func_80067714( UnkCtx_80071C48 *ctx )
+{
+    POLY_FT4        *prim;
+    s32             buf;
+    s32             i;
+
+    ctx->unk_6E78 |= 0x3;
+    *(s32 *)D_8012D790[0][0] = 0;   // the pointer view (see the note above)
+    for ( buf = 0; buf < 2; buf++ ) {
+        prim = D_800F7F28[buf][0];
+        for ( i = 0; i < 625; i++, prim++ ) {
+            SetPolyFT4( prim );
+            SetSemiTrans( prim, 0 );
+            SetShadeTex( prim, 1 );
+            prim->r0 = prim->g0 = prim->b0 = ctx->unk_6E96;
+        }
+    }
+}
+#endif
 
 /*
 ================
@@ -459,7 +596,76 @@ void func_800678BC( UnkCtx_80071C48 *ctx )
     ctx->unk_751C = 0x200;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_800678EC);
+// the battle overlay's work area at a fixed address: 32 effect records, 12 unit objects, then
+// D_800D3020's area (invented name)
+#define BTL_WORK_AREA       0x8016B578
+// the size of one party model's animation buffer, three of them from D_8010EE30 (invented name)
+#define BTL_ANIM_BUF_SIZE   0x1800
+
+/*
+================
+func_800678EC
+
+Clears all of ctx and sets up a battle: the colours, vector, turn and matrix from .data, the
+screen offsets (func_800678BC), and carves the pools: per buffer the POLY_FT3s, sprites and
+DR_MODEs in D_800EB9D8 and the POLY_F3s and lines in D_80106538; the objects, models and parts
+in the second record of the field's D_800E1140 (marked in use and empty, as func_8002B510 does);
+the part data and vertices in D_800F7F28; the effects and unit objects in the overlay's work
+area; the party's animation buffers, and the party group ctx->unk_64[4]
+================
+*/
+void func_800678EC( UnkCtx_80071C48 *ctx )
+{
+    s32             i;
+    u8              *pool;
+
+    memset( ctx, 0, sizeof( *ctx ) );
+    ctx->unk_7534 = D_800D2748;
+    ctx->unk_7538 = D_800D274C;
+    ctx->unk_753C = D_800D2750;
+    ctx->unk_7540 = D_800C8B7C;
+    ctx->unk_7550 = D_800D2754;
+    ctx->unk_7558 = D_800C8B8C;
+    func_800678BC( ctx );
+    for ( i = 0; i < 2; i++ ) {
+        pool = (u8 *)D_800EB9D8[i];
+        D_800D2D70[i] = (POLY_FT3 *)pool;
+        pool += 512 * sizeof( POLY_FT3 );
+        D_800D2D68[i] = (POLY_FT4 *)pool;
+        pool += 50 * sizeof( POLY_FT4 );
+        D_800D2E18[i] = (DR_MODE *)pool;
+    }
+    for ( i = 0; i < 2; i++ ) {
+        pool = (u8 *)D_80106538[i];
+        D_800D2DD8[i] = (POLY_F3 *)pool;
+        pool += 512 * sizeof( POLY_F3 );
+        D_800D2DE8[i] = (LINE_G2 *)pool;
+    }
+    D_800E1140[1].unk_2 = 1;
+    D_800E1140[1].unk_0 = 0;
+    pool = (u8 *)D_800E1140[1].unk_4;
+    D_800D2C60 = (UnkObj_800A17F0 *)pool;
+    pool += 72 * sizeof( UnkObj_800A17F0 );
+    D_800D2C54 = (UnkModel_800789BC *)pool;
+    pool += 72 * sizeof( UnkModel_800789BC );
+    D_800D2C44 = (UnkPart_80078DB0 *)pool;
+    pool = (u8 *)D_800F7F28;
+    D_800D2CEC = (UnkPartData_80078DB0 *)pool;
+    pool += 256 * sizeof( UnkPartData_80078DB0 );
+    ctx->unk_6D60 = (SVECTOR *)pool;
+    pool = (u8 *)BTL_WORK_AREA;
+    D_800D2CDC = (UnkEffect_800877E8 *)pool;
+    pool += 32 * sizeof( UnkEffect_800877E8 );
+    D_800D2C3C = (UnkObj_8008E14C *)pool;
+    ctx->unk_711C = D_800D2CDC;
+    pool += 12 * sizeof( UnkObj_8008E14C );
+    for ( i = 0; i < 3; i++ ) {
+        ctx->unk_5D20[i] = (u8 *)D_8010EE30 + i * BTL_ANIM_BUF_SIZE;
+    }
+    D_800D3020 = pool;
+    ctx->unk_25E8 = &ctx->unk_64[4];
+    D_800D3034 = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067B5C);
 #ifdef NON_MATCHING
@@ -557,19 +763,19 @@ s32 func_80067D60( UnkCtx_80071C48 *ctx )
 
     for ( i = 0; i < 72; i++ ) {
         obj = &D_800D2C60[i];
-        obj->unk_50 = func_8006760C( 1, 1 );
-        obj->unk_54 = (u8 *)obj->unk_50 + ( obj->unk_50[0] + 16 );
-        obj->unk_58 = (u8 *)obj->unk_50 + ( obj->unk_50[1] + 16 );
-        obj->unk_5C = (u8 *)obj->unk_50 + ( obj->unk_50[2] + 16 );
-        obj->unk_60 = (u8 *)obj->unk_50 + ( obj->unk_50[3] + 16 );
-        obj->unk_6A = -1;
-        obj->unk_66 = 1;
-        obj->unk_68 = 0;
-        obj->unk_65 = 0;
-        obj->unk_64 = 0;
-        obj->unk_78 = 0x1000;
-        obj->unk_74 = 0x1000;
-        obj->unk_70 = 0x1000;
+        obj->unk_50.unk_0 = func_8006760C( 1, 1 );
+        obj->unk_50.unk_4 = (u8 *)obj->unk_50.unk_0 + ( obj->unk_50.unk_0[0] + 16 );
+        obj->unk_50.unk_8 = (u8 *)obj->unk_50.unk_0 + ( obj->unk_50.unk_0[1] + 16 );
+        obj->unk_50.unk_C = (u8 *)obj->unk_50.unk_0 + ( obj->unk_50.unk_0[2] + 16 );
+        obj->unk_50.unk_10 = (u8 *)obj->unk_50.unk_0 + ( obj->unk_50.unk_0[3] + 16 );
+        obj->unk_50.unk_1A = -1;
+        obj->unk_50.unk_16 = 1;
+        obj->unk_50.unk_18 = 0;
+        obj->unk_50.unk_15 = 0;
+        obj->unk_50.unk_14 = 0;
+        obj->unk_70.vz = 0x1000;
+        obj->unk_70.vy = 0x1000;
+        obj->unk_70.vx = 0x1000;
     }
     return 0;
 }
@@ -1483,7 +1689,169 @@ INCLUDE_RODATA("asm/main/nonmatchings/55710", D_8001E50C);
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80069604);
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80069CE0);
+/*
+================
+func_80069CE0
+
+Loads one part of the battle's images to VRAM, by kind: each area of .data names a CLUT row
+(unk_4, unk_6) and an image place (unk_0, unk_2) and the file ids of both (unk_8, unk_A) of one
+kind of func_8006760C. Kind 1: the areas D_800C8DBC (2 steps), D_800C8DC8 (4), D_800C8DD4 (2)
+of kind 1, and keeps D_800C8DE0 in D_800DCA28[0]; kind 2: three steps of kind 2 from there and
+D_800C8DEC into D_800DCA28[1] (D_800D2A30 99 when called again out of turn); kind 3: the six
+slots of the battle file (D_800D2FB0) of kind 3 from there, by their sizes; kind 4: D_800C8DF8
+of kind 6; kind 7: D_800C8DF8 with the entry D_800D2DC4's ids of kind 5. Returns 1 once kinds
+2..4 and 7 are done
+================
+*/
+s32 func_80069CE0( s32 kind )
+{
+    UnkArea_80069CE0 area0;
+    UnkArea_80069CE0 area1;
+    UnkArea_80069CE0 area2;
+    UnkArea_80069CE0 area;
+    RECT             rect;
+    UnkArea_80069CE0 *pa;
+    s32              i;
+    s32              done;
+
+    done = 0;
+    switch ( kind ) {
+    case 1:
+        D_800D2A30 = 0;
+        area0 = D_800C8DBC;
+        pa = &area0;
+        for ( i = 0; i < 2; i++ ) {
+            setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
+            DrawSync( 0 );
+            LoadImage( &rect, func_8006760C( 1, pa->unk_8 ) );
+            setRECT( &rect, pa->unk_0, pa->unk_2, 0x40, 0x100 );
+            func_80064958( &rect, (u8 *)func_8006760C( 1, pa->unk_A ) );
+            pa->unk_6++;
+            pa->unk_0 += 0x40;
+            pa->unk_8 += 2;
+            pa->unk_A += 2;
+        }
+        area1 = D_800C8DC8;
+        pa = &area1;
+        for ( i = 0; i < 4; i++ ) {
+            setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
+            DrawSync( 0 );
+            LoadImage( &rect, func_8006760C( 1, pa->unk_8 ) );
+            setRECT( &rect, pa->unk_0, pa->unk_2, 0x40, 0x100 );
+            func_80064958( &rect, (u8 *)func_8006760C( 1, pa->unk_A ) );
+            pa->unk_6++;
+            pa->unk_0 += 0x40;
+            pa->unk_8 += 2;
+            pa->unk_A += 2;
+        }
+        area2 = D_800C8DD4;
+        pa = &area2;
+        for ( i = 0; i < 2; i++ ) {
+            setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
+            DrawSync( 0 );
+            LoadImage( &rect, func_8006760C( 1, pa->unk_8 ) );
+            setRECT( &rect, pa->unk_0, pa->unk_2, 0x40, 0x100 );
+            func_80064958( &rect, (u8 *)func_8006760C( 1, pa->unk_A ) );
+            pa->unk_6++;
+            pa->unk_0 += 0x40;
+            pa->unk_8 += 2;
+            pa->unk_A += 2;
+        }
+        D_800DCA28[0] = D_800C8DE0;
+        return done;
+    case 2:
+        pa = &D_800DCA28[0];
+        switch ( D_800D2A30 ) {
+        case 0:
+            for ( i = 0; i < 3; i++ ) {
+                setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
+                DrawSync( 0 );
+                LoadImage( &rect, func_8006760C( 2, pa->unk_8 ) );
+                setRECT( &rect, pa->unk_0, pa->unk_2, 0x40, 0x100 );
+                func_80064958( &rect, (u8 *)func_8006760C( 2, pa->unk_A ) );
+                pa->unk_0 += 0x40;
+                pa->unk_A += 1;
+                pa->unk_6++;
+                pa->unk_8 += 4;
+            }
+            D_800D2A30++;
+            // fall through
+        case 1:
+            D_800D2A30 = 0;
+            D_800DCA28[1] = D_800C8DEC;
+            done = 1;
+            break;
+        default:
+            D_800DCA28[1] = D_800C8DEC;
+            D_800D2A30 = 99;
+            done = 1;
+            break;
+        }
+        break;
+    case 3:
+        pa = &D_800DCA28[1];
+        if ( D_800D2A30 == 0 ) {
+            for ( i = 0; i < 6; i++ ) {
+                switch ( D_800D2FB0->unk_0[i] ) {
+                case 1:
+                    setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
+                    DrawSync( 0 );
+                    LoadImage( &rect, func_8006760C( 3, pa->unk_8 ) );
+                    setRECT( &rect, pa->unk_0, pa->unk_2, 0x40, 0x100 );
+                    func_80064958( &rect, (u8 *)func_8006760C( 3, pa->unk_A ) );
+                    pa->unk_0 += 0x40;
+                    pa->unk_6++;
+                    pa->unk_A += 2;
+                    break;
+                case 2:
+                    setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
+                    DrawSync( 0 );
+                    LoadImage( &rect, func_8006760C( 3, pa->unk_8 ) );
+                    setRECT( &rect, pa->unk_0, pa->unk_2, 0x80, 0x100 );
+                    func_80064958( &rect, (u8 *)func_8006760C( 3, pa->unk_A ) );
+                    pa->unk_0 += 0x80;
+                    pa->unk_6 += 2;
+                    pa->unk_A += 2;
+                    break;
+                }
+                pa->unk_8 += 2;
+            }
+            D_800D2A30++;
+        }
+        D_800D2A30 = 0;
+        done = 1;
+        break;
+    case 4:
+        area = D_800C8DF8;
+        D_800D2A30 = 0;
+        setRECT( &rect, area.unk_4, area.unk_6, 0x100, 1 );
+        DrawSync( 0 );
+        LoadImage( &rect, func_8006760C( 6, area.unk_8 ) );
+        setRECT( &rect, area.unk_0, area.unk_2, 0x80, 0x100 );
+        func_80064958( &rect, (u8 *)func_8006760C( 6, area.unk_A ) );
+        area.unk_6 += 2;
+        area.unk_0 += 0x80;
+        area.unk_A += 2;
+        area.unk_8 += 2;
+        done = 1;
+        break;
+    case 7:
+        area = D_800C8DF8;
+        done = 1;
+        D_800D2A30 = 0;
+        setRECT( &rect, area.unk_4, area.unk_6, 0x100, 1 );
+        DrawSync( 0 );
+        LoadImage( &rect, func_8006760C( 5, D_800D2DC4->unk_2[1] ) );
+        setRECT( &rect, area.unk_0, area.unk_2, 0x40, 0x100 );
+        func_80064958( &rect, (u8 *)func_8006760C( 5, D_800D2DC4->unk_2[2] ) );
+        area.unk_6 += 1;
+        area.unk_0 += 0x40;
+        area.unk_A += 1;
+        area.unk_8 += 1;
+        break;
+    }
+    return done;
+}
 
 /*
 ================

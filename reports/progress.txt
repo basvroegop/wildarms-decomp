@@ -1,7 +1,7 @@
 gcc -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -o build/tools/progress tools/src/progress.c tools/src/csrc.c tools/src/elf.c tools/src/mips.c tools/src/module.c tools/src/rules.c tools/src/util.c
 module main (extracted/WILDARMS.EXE)
-  matched under the rules   1439 / 1641  functions ( 87.7%)     358920 / 584320   bytes ( 61.4%)
-  bytes matched             1443 / 1641  functions ( 87.9%)     360952 / 584320   bytes ( 61.8%)
+  matched under the rules   1442 / 1641  functions ( 87.9%)     362716 / 584320   bytes ( 62.1%)
+  bytes matched             1446 / 1641  functions ( 88.1%)     364748 / 584320   bytes ( 62.4%)
  unit src/main/10770.c
   matched under the rules     13 / 15    functions ( 86.7%)       1944 / 5212     bytes ( 37.3%)
   bytes matched               13 / 15    functions ( 86.7%)       1944 / 5212     bytes ( 37.3%)
@@ -66,8 +66,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules      7 / 10    functions ( 70.0%)       1520 / 4188     bytes ( 36.3%)
   bytes matched                7 / 10    functions ( 70.0%)       1520 / 4188     bytes ( 36.3%)
  unit src/main/55710.c
-  matched under the rules     41 / 58    functions ( 70.7%)       9000 / 23236    bytes ( 38.7%)
-  bytes matched               41 / 58    functions ( 70.7%)       9000 / 23236    bytes ( 38.7%)
+  matched under the rules     44 / 58    functions ( 75.9%)      12796 / 23236    bytes ( 55.1%)
+  bytes matched               44 / 58    functions ( 75.9%)      12796 / 23236    bytes ( 55.1%)
  unit src/main/5BA18.c
   matched under the rules    128 / 135   functions ( 94.8%)      23228 / 27736    bytes ( 83.7%)
   bytes matched              128 / 135   functions ( 94.8%)      23228 / 27736    bytes ( 83.7%)
@@ -127,8 +127,8 @@ module main (extracted/WILDARMS.EXE)
   bytes matched                9 / 12    functions ( 75.0%)       1492 / 3512     bytes ( 42.5%)
  MATCH-PENDING (bytes match, a [match] rule fails): 4
    func_8004F9D8                src/main/33EE8.c:5809: R17 self-assignment
-   func_8005FE24                src/main/48D0C.c:1885: R17 local 'rect' is never used
-   func_800602F8                src/main/48D0C.c:2048: R17 local 'rect' is never used
+   func_8005FE24                src/main/48D0C.c:1996: R17 local 'rect' is never used
+   func_800602F8                src/main/48D0C.c:2159: R17 local 'rect' is never used
    func_80063B00                src/main/51BE4.c:748: R17 self-assignment
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.txt; excluded from both numbers): 514

@@ -100,8 +100,12 @@ extern u_long   **D_800D2770;
 extern u_long   **D_800D2774;
 
 extern s16 D_800D3034;              // frame counter waited on by the 7D52C handlers
+extern u8  *D_800D3020;             // .sbss common: the overlay work area after its unit objects
+                                    // (func_800678EC); type open, no other reader known
 extern s32 D_800D2A28;              // .sbss: the id func_80067CB4 gets from func_8002F6E8, -1 none
 extern s32 D_800D2A2C;              // .sbss: the state of func_8006933C's read
+extern s32 D_800D2A30;              // .sbss: func_80069CE0's step state (0, 99 out of turn)
+extern UnkArea_80069CE0 D_800DCA28[2];  // .bss: the areas func_80069CE0 continues from
 extern DR_MODE *D_800D2E98;         // .sbss common: the next free DR_MODE (5BA18's func_8006DD40)
 
 // read only by this unit's C so far (owners open)
@@ -139,6 +143,7 @@ void func_80066330( void );
 void func_800664B4( s32 value, s32 i, s32 div );
 void func_8006656C( u_long *ot, s32 buf );
 void func_800667CC( void );
+u32  func_80066800( u32 pad );          // the debug view keys; returns pad, 0 once used
 void func_80066BBC( u_long **ot, s32 buf );     // draws into ot[4] (main()'s OTs, 10770.h)
 // handwritten GTE routines (ORIGINAL-ASM): each draws one block of a model's records (the
 // kind in the comment) into the OT; the callers are 6491C's func_80076908..func_80076F40

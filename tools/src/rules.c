@@ -627,6 +627,8 @@ static void check_r1_r2(ruleset_t *rs)
             agg_t *B = &g_agg[b];
             if (a == b || B->is_union != A->is_union || B->members.n <= A->members.n || !B->names.n)
                 continue;
+            if (A->f->is_sdk && B->f->is_sdk)
+                continue; /* two SDK types (POLY_FT3 and POLY_FT4): vendor layouts, not a copied prefix */
             int k;
             for (k = 0; k < A->members.n; k++)
                 if (strcmp(A->members.v[k], B->members.v[k]) != 0)

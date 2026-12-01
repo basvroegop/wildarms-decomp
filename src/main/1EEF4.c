@@ -3112,7 +3112,7 @@ s32 func_80036AFC( unkGame_t *game, s32 v, s32 walk )
     }
     if ( pl->unk_14A.unk_2 == 6 && D_800D2F18 == 2 && !( D_800D2C50 & 0x60000006 ) ) {
         pl->unk_4 = D_800D2DFC;
-        pl->unk_8 = D_800D2E0A;    // the scalar view (see the note above)
+        pl->unk_8 = D_800D2E04.unk_6;  // retail wants a scalar D_800D2E0A here (see the note above)
     }
     func_800356FC( game, v, pl->unk_0, &pl->unk_4, &pl->unk_8, walk );
     func_800659B0();
