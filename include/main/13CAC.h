@@ -142,9 +142,12 @@ extern unk80104748_t    D_80104748[2];      // per D_80120280 record
 // names, R7; owners open: rest_bss)
 extern s32              D_8012D750[2][2];
 extern s32              D_8012D780[2][2];
-// D_8012D790: 55710's func_80067714 and 6491C's func_800770C4 (both unreachable, parked) load it
-// as an s32 * and dereference it; open, see AGENTS.md (deferred list)
+// D_8012D790: 13CAC's layer counts. The dead battle functions 55710 func_80067714 and 6491C
+// func_800770C4 were compiled against another declaration, a pointer (decision I in AGENTS.md):
+// those two units define D_8012D790_AS_POINTER and declare it themselves
+#ifndef D_8012D790_AS_POINTER
 extern s32              D_8012D790[2][2];
+#endif
 extern s32              D_8012DAA8[2][2];
 // per layer and frame buffer: where the layer's primitives start in the pools; [i + 1] is
 // layer i's D_8012D780, D_8012DAA8, D_8012D790 after its last full draw (func_8002A83C)

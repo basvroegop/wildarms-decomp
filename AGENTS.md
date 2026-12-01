@@ -376,6 +376,12 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   `func_8006C638` leest hem direct na zijn eigen store terug, de lege wachtlus in `func_800784E4` laadt hem elke ronde,
   en `func_8002298C` zet de store vóór die van `D_800D300C`. Met `volatile` blijven alle C-functies exact; 55710's
   `func_8006656C` leest hem één keer (`if ( ( mode = D_800D3024 ) != 0 ) div = mode;`), zoals retail.
+- **I. `D_8012D790`: twee declaraties in het origineel (besluit van de gebruiker, 2026-12-01).** 13CAC gebruikt de
+  global als laagaantallen (`s32[2][2]`); de onbereikbare functies 55710 `func_80067714` en 6491C `func_800770C4` zijn
+  alleen exact met `extern s32 *D_8012D790;`. Die twee units definiëren `D_8012D790_AS_POINTER` (verbergt 13CAC.h's
+  declaratie) en declareren de pointer zelf, met een `BUG`-label en `// RULE-EXCEPTION: R2` op de declaratieregel. De
+  checker laat R2 alleen door met die notitie op of direct boven de regel; elke andere R2-uitzondering vraagt een
+  besluit van de gebruiker.
 - **B. Ongebruikte stackruimte: niet met dummies.** Eerst een gerichte pass met expressievormen waarbij GCC zelf
   ruimte maakt (zie het bewijs bij `func_8002DCFC`). Wat dan overblijft, blijft open of `MATCH-PENDING`.
 - **Uitgevoerd (2026-11-27):** A, C en de muisfuncties.
@@ -438,7 +444,6 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Fantoomframe van 16 bytes | 41554: `func_8005529C` | geen spelling gevonden die het geeft |
 | `flags` als `short` of `int` | 41554: `func_80056510` | de callers sign-extenden naar short, de body niet opnieuw; dat kan een definitie zijn die het prototype van de callers niet zag |
 | `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` (+0x1A0/+0x194) | 53710: `func_800653E0`; 74684: `func_80086880` | de grootte van het blok is open. Nieuw bewijs: `func_800A73A0` kopieert één gebied van 0x200 bytes naar `D_8010DFB8`, en dat reikt voorbij +0x1A0. | **Nieuw (2026-11-30):** `func_80024C40` (13CAC) adresseert `D_8010E148` alleen zo als hij een member op +0x190 is. **Getest (ronde 11):** `D_8010E148`/`D_8010E14C` opvouwen in een blok van 0x198 houdt alles exact (patch `/mnt/user/appdata/wildarms-wt/fold-0x198.patch`); `D_8010E150` (+0x198) kan in geen enkel aggregaat > 8 bytes zonder dat `func_8004C150` 15 woorden verliest, dus een fold tot +0x1A0 kan niet.
-| `D_8012D790`: twee declaraties in het origineel | **Onderzocht (2026-12-01, lane main-11):** een bss-common van 16 bytes (0x8012D790-0x8012D79F); alleen 13CAC schrijft er, altijd laagaantallen (`s32[2][2]`). De pointerlezers 55710 `func_80067714` (via `func_800677E8`) en 6491C `func_800770C4` zijn **onbereikbaar** (geen `jal`, geen datawoord, geen adres, in main en alle overlays) en zijn alleen exact met een gewone `extern s32 *D_8012D790;`; een array van pointers, struct of union geeft 13 woorden verschil. Het origineel compileerde die units dus tegen een andere declaratie (een bug die nooit draaide) | de afwijkende declaratie accepteren in die twee units (`BUG`-label, `RULE-EXCEPTION: R2`), of de twee dode functies geparkeerd laten |
 | `id` via een inline helper die `u8` teruggeeft | 858BC: `func_800989F0` (retail heeft een extra `andi 0xFF` vóór beide tests; alleen die helper is exact, en er is geen bewijs voor) | helper of andere bron |
 | Leadblok 0x80011420 als parameterblok | 1EEF4: `func_8002FD50`, `func_8002FC1C` lezen en schrijven woorden op +0x10/+0x14/+0x24/+0x28/+0x30/+0x60/+0x68 | gedeeld met het programma dat `Exec` start? (hoort bij de eigenaarsvraag van het leadblok) |
 | `CVECTOR`/`DVECTOR` als woord gebruikt (`*(u_long *)&`) | 123A8: `func_80023220` (byte-exact draft; wist een positie met `*(u_long *)&D_800D2580[i] = 0`, alleen de pun houdt retails herlaad, 2026-12-01); 7762C: `func_800887AC`, `func_800889E8` (een vergelijking met masker 0xFFFFFF); 13CAC: `func_8002A0EC` (kopie van een DVECTOR als `lw`/`sw`, terwijl een gewone toewijzing `lwl`/`lwr` geeft). Alle drie zijn exacte drafts, geparkeerd. | een cast-pun in het origineel (R4), of een union/macro |

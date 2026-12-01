@@ -681,6 +681,9 @@ static void check_r1_r2(ruleset_t *rs)
                 continue;
             if (a->f->is_sdk && b->f->is_sdk)
                 continue; /* the SDK's own headers are vendor material, not reconstructed source */
+            /* a user ruling recorded at the declaration (AGENTS.md, decision I) */
+            if (note_near(a->f, a->line, "RULE-EXCEPTION: R2") || note_near(b->f, b->line, "RULE-EXCEPTION: R2"))
+                continue;
             if (other_programs(a->f->path, b->f->path))
                 continue; /* two programs, never linked together */
             map_put(&done, a->name, (void *)1);
@@ -695,7 +698,7 @@ static void check_r1_r2(ruleset_t *rs)
     /* R2: an extern of a global outside a header (file scope; local externs are handled per function). */
     for (int i = 0; i < g_ngd; i++) {
         gdecl_t *g = &g_gd[i];
-        if (g->is_extern && !g->f->is_header)
+        if (g->is_extern && !g->f->is_header && !note_near(g->f, g->line, "RULE-EXCEPTION: R2"))
             add(g->f, g->line, "R2", 1, NULL, g->name, "extern '%s' outside a header: declare it once in its header",
                 g->name);
     }

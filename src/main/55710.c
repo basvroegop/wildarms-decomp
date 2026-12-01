@@ -1,9 +1,16 @@
 // 55710.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
 
+#define D_8012D790_AS_POINTER   /* decision I: see 13CAC.h */
 #include "common.h"
 #include <libapi.h>
 #include <rand.h>
 #include "main/main.h"
+
+// BUG: the original compiled this unit against a pointer declaration of 13CAC's layer counts
+// D_8012D790 (decision I): only the unreachable func_80067714 reads it, as a pointer.
+// RULE-EXCEPTION: R2, retail loads it as an s32 * and stores through it; no declaration shared
+// with 13CAC gives those bytes (an array of pointers, struct or union: 13 words differ)
+extern s32              *D_8012D790;    // RULE-EXCEPTION: R2, decision I (see above)
 
 // .sbss
 s32 D_800D2A28;
@@ -505,8 +512,6 @@ void func_80067698( void )
     func_800995D0();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067714);
-#ifdef NON_MATCHING
 /*
 ================
 func_80067714
@@ -514,15 +519,9 @@ func_80067714
 Sets flags 0x3 of ctx, clears the word D_8012D790 points at, and makes the 625 POLY_FT4s of each
 of the two buffers at D_800F7F28 opaque, shaded textured quads in grey ctx->unk_6E96
 
-NON_MATCHING (deferred, AGENTS.md: D_8012D790): exact only where `extern s32 *D_8012D790;` is
-in scope instead of 13CAC's s32 D_8012D790[2][2] (measured, lanes main-10 and main-11). A scalar
-pointer lets GCC 2.7 hoist its load above the store to ctx->unk_6E78; a union member or an array
-of pointers does not (13 words differ). 13CAC is the only unit that stores to 0x8012D790..9F,
-and it stores layer counts, so this dereferences a count: the two units must have seen
-different declarations. This function is unreachable: its only caller, func_800677E8, is
-referenced nowhere (no jal, data word or address pair in main, UT0.OVR or any CDEF, CDGD or
-CDSTG entry). D_800F7F28 as declared is exact: D_800F7F28[buf][0] walks 625 of the buffer's 630
-quads
+BUG: D_8012D790 is 13CAC's layer counts; this unit saw it declared as a pointer, so the store
+goes to whatever a count addresses. Unreachable: its only caller, func_800677E8, is referenced
+nowhere (no jal, data word or address pair in main, UT0.OVR or any CDEF, CDGD or CDSTG entry)
 ================
 */
 void func_80067714( UnkCtx_80071C48 *ctx )
@@ -532,7 +531,7 @@ void func_80067714( UnkCtx_80071C48 *ctx )
     s32             i;
 
     ctx->unk_6E78 |= 0x3;
-    *(s32 *)D_8012D790[0][0] = 0;   // the pointer view (see the note above)
+    *D_8012D790 = 0;
     for ( buf = 0; buf < 2; buf++ ) {
         prim = D_800F7F28[buf][0];
         for ( i = 0; i < 625; i++, prim++ ) {
@@ -543,7 +542,6 @@ void func_80067714( UnkCtx_80071C48 *ctx )
         }
     }
 }
-#endif
 
 /*
 ================

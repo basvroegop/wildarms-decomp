@@ -1,7 +1,14 @@
 // 6491C.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
 
+#define D_8012D790_AS_POINTER   /* decision I: see 13CAC.h */
 #include "common.h"
 #include "main/main.h"
+
+// BUG: the original compiled this unit against a pointer declaration of 13CAC's layer counts
+// D_8012D790 (decision I): only the unreachable func_800770C4 reads it, as a pointer.
+// RULE-EXCEPTION: R2, retail loads it as an s32 * and stores through it; no declaration shared
+// with 13CAC gives those bytes (an array of pointers, struct or union: 13 words differ)
+extern s32              *D_8012D790;    // RULE-EXCEPTION: R2, decision I (see above)
 
 s16 D_800D2E68;                     /* .sbss common: this unit reaches it through $gp */
 
@@ -473,8 +480,6 @@ void func_80076F40( UnkCtx_80071C48 *ctx, UnkTex_8006C95C *tex, u_long **ot, s32
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800770C4);
-#ifdef NON_MATCHING
 /*
 ================
 func_800770C4
@@ -482,10 +487,8 @@ func_800770C4
 When ctx's grey unk_6E96 is set and its flags 0xC0000000 are, adds the first *D_8012D790 quads
 of buffer buf of D_800F7F28 (set up by 55710's func_80067714) to entry 0x7FF of ot
 
-NON_MATCHING (deferred, AGENTS.md: D_8012D790): byte-exact (lane main-11) only where
-`extern s32 *D_8012D790;` is in scope, with `i < *D_8012D790` and prim = &D_800F7F28[buf][0][0].
-It dereferences a layer count of 13CAC, as func_80067714 does; like it, this function is
-referenced nowhere (no jal, data word or address pair in main or any overlay)
+BUG: dereferences 13CAC's layer count D_8012D790 as a pointer (this unit's declaration, decision
+I). Referenced nowhere (no jal, data word or address pair in main or any overlay)
 ================
 */
 void func_800770C4( u_long *ot, s32 buf, UnkCtx_80071C48 *ctx )
@@ -500,11 +503,10 @@ void func_800770C4( u_long *ot, s32 buf, UnkCtx_80071C48 *ctx )
         return;
     }
     prim = &D_800F7F28[buf][0][0];
-    for ( i = 0; i < *(s32 *)D_8012D790[0][0]; i++, prim++ ) {    // the pointer view (see above)
+    for ( i = 0; i < *D_8012D790; i++, prim++ ) {
         addPrim( &ot[0x7FF], prim );
     }
 }
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80077180);
 
