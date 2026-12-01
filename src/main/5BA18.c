@@ -360,9 +360,15 @@ void func_8006CF34( UnkMove_8006C250 *move, VECTOR *pos )
 /*
 ================
 func_8006CF68
+
+Sets where move ends (unk_1C) to pos. R36: an implicit-int definition that falls off its end
+(no return value)
 ================
 */
-void func_8006CF68( UnkMove_8006C250 *move, VECTOR *pos )
+// RULE-EXCEPTION: R25, an int with no return value: 6824C's func_8007A294 and func_8007A8AC
+// compute their own return value and the next index ahead of the stores only as GCC schedules
+// after a call that returns a value (both are exact only with this type)
+s32 func_8006CF68( UnkMove_8006C250 *move, VECTOR *pos )
 {
     move->unk_1C.vx = pos->vx << 8;
     move->unk_1C.vy = pos->vy << 8;
@@ -2053,7 +2059,126 @@ s32 func_800709D0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 
 }
 #endif
 
+#ifdef NON_MATCHING
+/*
+================
+func_80070B78
+
+The amount of unit's pending action against it (its unk_154 or the stats of the unit of its
+unk_12C and unk_12E, by the kind of that unit's command), times unk_152 (then cleared), not
+below 0, scaled by func_80080284( unit, 7 ) / 16 and at most 9999; unk_10E[0] gets the kind's
+element byte. With state bit 9 its unk_C; the command ids 0x33 (kinds 0xFE and 3 for slot 2)
+and 0xE, 0x47, 0x48 (kind 0xFD) give unk_154 as it is (retail cross-jumps the three returns)
+
+NON_MATCHING: first draft (2026-12-01). Same opcodes as retail (tested with the two fields
+below in a private copy of game_tables.h); left: unit, kind and value rotate through $s0..$s2
+(retail: unit $s2, kind $s1, value $s0). Needs from game_tables.h (requested): a byte unk_5 at
++5 of UnkEntry_80015F2C and a byte unk_3 at +3 of UnkEntry_8001CC84 (retail reads both with
+lbu); until then this block does not compile
+================
+*/
+s32 func_80070B78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
+{
+    UnkUnit_80071C48    *actor;
+    s32                 value;
+    s32                 slot;
+    s32                 def;
+    s32                 kind;
+    s32                 id;
+    u8                  cmd;
+
+    slot = unit->unk_12E;
+    actor = &ctx->unk_64[unit->unk_12C].unk_1C[slot];
+    kind = actor->unk_128->unk_0;
+    id = actor->unk_128->unk_1;
+    if ( func_800705D0( unit->unk_1D, 9 ) ) {
+        unit->unk_152 = 0;
+        return unit->unk_C;
+    }
+    def = unit->unk_DE[5];
+    if ( unit->unk_100 & 0x1 ) {
+        def = 0;
+    }
+    switch ( kind ) {
+    case 0xFF:
+        value = func_8006C180( func_8006C180( actor->unk_DE[4] * 2 - def, 10, 0 ),
+                               D_8001D7EA[unit->unk_FA], -1 );
+        unit->unk_10E[0] = actor->unk_F0;
+        break;
+    case 1:
+        value = func_8006C180( func_8006C180( actor->unk_DE[4] * 2 - def, 10, 0 ),
+                               D_8001D7EA[actor->unk_FA], 1 );
+        if ( func_800705D0( actor->unk_F5, 0x16 ) && func_8006C054( 100, 75 ) ) {
+            value *= 2;
+        }
+        unit->unk_10E[0] = actor->unk_F0;
+        break;
+    case 3:
+        if ( unit->unk_100 & 0x880 ) {
+            slot = 2;
+        }
+        switch ( slot ) {
+        case 0:
+            value = func_8006C180( func_8006C180( unit->unk_154, 10, 0 ),
+                                   D_8001D7EA[actor->unk_FA], 1 );
+            unit->unk_10E[0] = D_80015F2C[id].unk_5;
+            break;
+        case 1:
+            value = func_8006C180( func_8006C180( unit->unk_154, 10, 0 ),
+                                   D_8001D7EA[actor->unk_FA], 1 );
+            unit->unk_10E[0] = D_80016460[id & 0xF].unk_5;
+            if ( ( id & 0xF ) == 12 ) {
+                unit->unk_10E[0] |= actor->unk_F0;
+            }
+            break;
+        case 2:
+            if ( actor->unk_128->unk_1 == 0x33 ) {
+                unit->unk_152 = 0;
+                return unit->unk_154;
+            }
+            value = func_8006C180( func_8006C180( unit->unk_154 - unit->unk_DE[6], 10, 0 ),
+                                   D_8001D7EA[actor->unk_FA], 1 );
+            unit->unk_10E[0] = D_800173E4[id].unk_7;
+            break;
+        }
+        break;
+    case 5:
+        value = func_8006C180( unit->unk_154 - unit->unk_DE[6], 10, 0 );
+        unit->unk_10E[0] = D_8001DA30[id].unk_2;
+        break;
+    case 0xFE:
+        if ( actor->unk_128->unk_1 == 0x33 ) {
+            unit->unk_152 = 0;
+            return unit->unk_154;
+        }
+        value = func_8006C180( unit->unk_154 - unit->unk_DE[6], 10, 0 );
+        unit->unk_10E[0] = D_800173E4[id].unk_7;
+        break;
+    case 0xFD:
+        cmd = actor->unk_128->unk_1;
+        if ( cmd == 0xE || cmd == 0x47 || cmd == 0x48 ) {
+            unit->unk_152 = 0;
+            return unit->unk_154;
+        }
+        value = func_8006C180( unit->unk_154, 10, 0 );
+        unit->unk_10E[0] = D_8001CC84[id].unk_3;
+        break;
+    }
+    // BUG: value is not set for any other kind (R36: as retail)
+    value *= unit->unk_152;
+    unit->unk_152 = 0;
+    if ( value < 0 ) {
+        value = 0;
+    }
+    value = value * func_80080284( unit, 7 ) / 16;
+    if ( value >= 10000 ) {
+        value = 9999;
+    }
+    return value;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_80070B78);
+#endif
 
 /*
 ================

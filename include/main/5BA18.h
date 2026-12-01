@@ -45,7 +45,7 @@ void func_8006CED0( UnkObj_8008E14C *obj, UnkUnit_80071C48 *unit );    // unk_4C
 void func_8006CEF4( VECTOR *pos, VECTOR *add );     // pos += add << 8
 void func_8006CF9C( UnkMove_8006C250 *move, unk8012CD38_t *view );   // translation = unk_2C / 256
 void func_8006CF34( UnkMove_8006C250 *move, VECTOR *pos );   // unk_2C = pos << 8
-void func_8006CF68( UnkMove_8006C250 *move, VECTOR *pos );   // unk_1C = pos << 8
+s32  func_8006CF68( UnkMove_8006C250 *move, VECTOR *pos );   // unk_1C = pos << 8; implicit int
 s32  func_8006CFF4( UnkMove_8006C250 *move );        // its length in x and z
 void func_8006D090( UnkMove_8006C250 *move, s32 scale );
 void func_8006D158( UnkMove_8006C250 *move, s32 dist );

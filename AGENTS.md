@@ -446,7 +446,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Lokale variabele met een handleradres (55710) | `func_80068D1C` (al byte-exact), `func_800681C8`, `func_8006839C`: alleen exact met een local die bovenaan het adres van `func_800852A4` krijgt. **Bewijs (2026-11-29):** in `func_8006839C` wordt het adres binnen de lus opnieuw in `$a2` opgebouwd, wat een constante niet doet en een local zonder register wel | de local als echt accepteren (R17-genuine), of zoeken naar een andere bron |
 | Recordgrootte bij `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C` | `D_800D2E12` (= `D_800D2E0C`+6, als byte gebruikt), `D_800D2DFA`; `func_8008225C` (712B4) en `func_800871B4` (74684) zijn exact met `D_800D2DFA` als losse `s16`; maar `UnkStruct_800D2E04` is 8 bytes en 7EDCC gebruikt `unk_6` (2026-11-29) | records van 6 bytes met losse +6-globals, of 8 bytes met een member op +6 |
 | 8CCB8's `.sbss` in de dot-vorm met `D_800D2B20`/`D_800D2B28` als `static` | 8CCB8: `func_800A5AC4` (sjabloon van cdef05 `func_8017E8B0`), later `func_800A4794`: retail spreekt `D_800D2B20` aan als `$gp+1`/`+2`, wat alleen kan bij een definitie in 8CCB8's eigen `.sbss`, niet als common. Retail's `.sbss` is 0x10 bytes; 10 daarvan hebben geen bekende gebruiker | de statics plus de ongebruikte ruimte definiëren (lijkt op B2, maar dan voor data), of open laten |
-| Welke callee een waarde teruggeeft | 48D0C: `func_8005C130`; **nieuw (sweep 2026-12-01):** 5BA18 `func_8007A294`/`func_8007A8AC` worden exact als `func_8006CF68` niet-void is (alle 21 exacte permuter-states veranderen alleen die declaratie), `func_80067F00` als één van `func_8006CE9C`/`func_8006CF34`/`func_80071184` niet-void is; alle 5BA18-voids als `s32` breekt alleen `func_80078DB0` (`func_8006CE70` moet void blijven) | `func_8005C054`, `func_80045954` of `func_80057DEC` als impliciete `int` |
+| Welke callee een waarde teruggeeft | 48D0C: `func_8005C130`; **(2026-12-01)** `func_8006CF68` is uitgevoerd onder A (`func_8007A294`/`func_8007A8AC` matched); `func_8006CF34` is zijn regel-voor-regel-tweeling, een zachte aanwijzing voor `func_80067F00`; **nieuw (sweep 2026-12-01):** 5BA18 `func_8007A294`/`func_8007A8AC` worden exact als `func_8006CF68` niet-void is (alle 21 exacte permuter-states veranderen alleen die declaratie), `func_80067F00` als één van `func_8006CE9C`/`func_8006CF34`/`func_80071184` niet-void is; alle 5BA18-voids als `s32` breekt alleen `func_80078DB0` (`func_8006CE70` moet void blijven) | `func_8005C054`, `func_80045954` of `func_80057DEC` als impliciete `int` |
 | Eigenaar van het leadblok 0x80011420–0x80011498 | 13CAC: `func_8002FAA8` schrijft er tijdens het draaien in (dus minstens deels data, geen rodata) | welke unit het bezit, en of het data is |
 | `func_80079FA8` krijgt een pointer waar main een `VECTOR` by value declareert | cdgd00: `func_8017C01C` (retail geeft `&pos` mee) | een declaratie aan de overlaykant (R1/R6-botsing) of een aanroep zonder prototype (R25) |
 
@@ -483,6 +483,15 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   (cdstg000 `func_8015E028` schuift hem met `srl`).
 - **Bekende spelling (CDSTG deel 9):** GCC 2.7 vouwt een constante over een `+`: `(P - K) + Q` wordt `P + (Q - K)`.
   Retails `div + (x - 8)` komt dus uit `div - 8 + x`. Dat is gewone C, geen fakematch; herbekijk zulke muren zo.
+- **Open uit main-lane 7 (2026-12-01):**
+  - `712B4`: `func_80081F84` zonder parameterlijst gedeclareerd en K&R gedefinieerd (`s16 angle; u8 kind;`), met
+    `RULE-EXCEPTION: R25` (besluit A, bewezen: `func_8007BA54` wordt exact en `func_8007C188` verliest zijn R30;
+    alle 165 gates OK). Patch: `/mnt/user/appdata/wildarms-wt/req-func_80081F84-kr.patch`.
+  - `game_tables.h`: byte `unk_5` op +5 van `UnkEntry_80015F2C` (check 8B14C, dat +4 als halfword leest) en byte
+    `unk_3` op +3 van `UnkEntry_8001CC84` (`func_80070B78` leest beide met `lbu`).
+  - `rand()`: ±50 units (cdstg, opening 3B9C, cdef06, cdgd18) roepen `rand` aan zonder `<rand.h>`; `include/` declareert
+    hem niet. Elke aanroep hoort een prototype te hebben (R25) uit de SDK-header (R6).
+  - Layout: bij welk groter object hoort 0x800C9468 (`func_8007F42C` is exact zodra het > 8 bytes is)?
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;

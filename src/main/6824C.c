@@ -4,6 +4,7 @@
 #include "main/main.h"
 
 #include <abs.h>
+#include <rand.h>
 
 #ifdef NON_MATCHING
 // this unit's .sbss (statics: 0x800D2A80 lies between 62670's and 6C9EC's); stays with the draft
@@ -87,11 +88,6 @@ s32 func_80078E6C( UnkUnit_80071C48 *unit, s32 again )
 INCLUDE_ASM("asm/main/nonmatchings/6824C", func_80078E6C);
 #endif
 
-#ifdef NON_MATCHING
-// NON_MATCHING: same calls, CFG and stores; schedule residue: retail fills the delay slot of
-// rcos with the rand() % 60 and moves angle += 16 up past the last stores. Tried: radius in one
-// statement (worse), 60 + first (worse), while/do-while/increment in the body, chained colour
-// stores.
 /*
 ================
 func_80079158
@@ -105,7 +101,7 @@ void func_80079158( s32 step )
     UnkPart_80078DB0        *part;
     UnkPartData_80078DB0    *line;
     s32                     angle;
-    s32                     radius;
+    s32                     extra;
 
     part = D_800D2C44;
     switch ( step ) {
@@ -114,11 +110,10 @@ void func_80079158( s32 step )
         // fall through
     case 1:
         line = part->unk_54;
-        for ( angle = 0; angle < 0x1000; angle += 16 ) {
-            radius = rand() % 60;
-            radius += 60;
-            line->unk_4.vx = rcos( angle ) * radius / 4096;
-            line->unk_4.vy = rsin( angle ) * radius / 4096;
+        for ( angle = 0; angle < 0x1000; angle += 16, line++ ) {
+            extra = rand() % 60;
+            line->unk_4.vx = rcos( angle ) * ( 60 + extra ) / 4096;
+            line->unk_4.vy = rsin( angle ) * ( 60 + extra ) / 4096;
             line->unk_4.vz = 0;
             line->unk_10.vx = rcos( angle ) * 200 / 4096;
             line->unk_10.vy = rsin( angle ) * 200 / 4096;
@@ -129,7 +124,6 @@ void func_80079158( s32 step )
             line->unk_C.r = 0x80;
             line->unk_C.g = 0x80;
             line->unk_C.b = 0x80;
-            line++;
         }
         break;
     case 2:
@@ -138,9 +132,6 @@ void func_80079158( s32 step )
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_80079158);
-#endif
 
 /*
 ================
@@ -161,8 +152,15 @@ void func_80079324( UnkCtx_80071C48 *ctx, s32 mask )
 
 #ifdef NON_MATCHING
 // NON_MATCHING: exact but for the unused search loop: here it leaves an 8-byte phantom slot
-// (frame 0x48, retail 0x40) and swaps i and the unk_54 cursor ($a1/$a2). Tried: while, goto,
-// nested ifs, a unit local, no group local, local order.
+// (frame 0x48, retail 0x40) and swaps i and the unk_54 cursor ($a1/$a2). The unit local (as in
+// func_8006E3D0) gives retail's address order in its index. The slot is the pseudo of the
+// loop's copied entry test (i < ctx->unk_50): combine folds i = 0 into it (blez) and leaves a
+// USE of the dead pseudo after the code label that ends the early-return block, and reload
+// gives it a slot (func_8006E3D0 has no label before its loop). Tried: while, goto, continue,
+// nested ifs, an if/else instead of the return, a local bound, ctx->unk_50 > i, ++i, the
+// unit taken before the unk_A test, local order. Permuter (2026-12-01, decl and control with
+// stack diffs, 10 minutes): only do { } while ( 0 ) around the group (fixes the swap, not the
+// slot; Section F).
 /*
 ================
 func_80079348
@@ -178,6 +176,7 @@ void func_80079348( UnkCtx_80071C48 *ctx )
     UnkGroup_80071C48   *group;
     VECTOR              to0;
     VECTOR              to1;
+    UnkUnit_80071C48    *unit;
     s32                 i;
     s32                 x;
     s32                 z;
@@ -190,8 +189,11 @@ void func_80079348( UnkCtx_80071C48 *ctx )
     // R36: the search's result is not used, as in retail
     for ( i = 0; i < ctx->unk_50; i++ ) {
         group = &ctx->unk_64[ctx->unk_54[i]];
-        if ( group->unk_A != 0 && ( group->unk_1C[group->unk_C[0]].unk_8->unk_88 & 0x8000 ) ) {
-            break;
+        if ( group->unk_A != 0 ) {
+            unit = &group->unk_1C[group->unk_C[0]];
+            if ( unit->unk_8->unk_88 & 0x8000 ) {
+                break;
+            }
         }
     }
     if ( D_80134268.unk_1 == 2 ) {
@@ -620,15 +622,6 @@ s32 func_8007A1CC( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam, s32 idx )
     return 0;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: same calls, CFG and stores; schedule wall at the end. Retail computes
-// &cam->unk_E4[idx] and the return value before the stores to unk_0/unk_4 of the move; here they
-// follow them. Tried: chained assignments of the zeros and of the vector copies, the handler swap
-// ahead of the zeros (worse). Sweep (2026-12-01): byte-exact, with its twin func_8007A8AC, when
-// func_8006CF68 (5BA18) is declared non-void: every exact permuter state (21) changes only that
-// declaration, and in the tree all other C functions stay exact (func_80078DB0 needs
-// func_8006CE70 void, so not every 5BA18 helper was an implicit int). Deferred: "which callee
-// returns a value" (implicit-int definition, decision A only when proven)
 /*
 ================
 func_8007A294
@@ -654,9 +647,6 @@ s32 func_8007A294( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam, s32 idx )
     cam->unk_E4[idx] = 0;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007A294);
-#endif
 
 /*
 ================
@@ -816,9 +806,6 @@ s32 func_8007A7E4( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam, s32 idx )
     return 0;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: the twin of func_8007A294, with the same schedule wall (and the same closure with
-// a non-void func_8006CF68, see there).
 /*
 ================
 func_8007A8AC
@@ -844,9 +831,6 @@ s32 func_8007A8AC( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam, s32 idx )
     cam->unk_E4[idx] = 0;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007A8AC);
-#endif
 
 /*
 ================
@@ -1350,11 +1334,14 @@ void func_8007B8E4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
 }
 
 #ifdef NON_MATCHING
-// NON_MATCHING: a register wall (the call to func_80071AAC( unit ) is exact): retail
-// leaves dist in its stack slot (loaded at the call) and gives angle $s4 and turn count's $s1;
-// here dist takes $s3 and angle $s0. Tried: local order, move last. Same calls, CFG and stores.
-// Sweep (2026-12-01): permuter default, 6 minutes: best state reuses angle for a load in the
-// halfway branch (R30 fake, not taken)
+// NON_MATCHING: byte-exact (2026-12-01) when the call has no prototype in scope: with the s16
+// angle of 712B4.h the conversion pseudo gives dist $s3 and angle $s0, where retail leaves dist
+// in its stack slot (loaded at the call) and gives angle $s4 and turn $s1. Proof in the tree:
+// with 712B4.h declaring func_80081F84() and a K&R definition (s16 angle, u8 kind), this
+// function, func_80081F84 itself and every caller are exact, and func_8007C188 then matches
+// with an angle local of its own (no R30 exception). Requested from 712B4 (decision A). The
+// halfway branch reads unit's vx for its z step (a shipped bug; with vz it does not match) and
+// stores the 0 in vy after the z step
 /*
 ================
 func_8007BA54
@@ -1394,9 +1381,10 @@ void func_8007BA54( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 frames, s3
         ctx->unk_7024.unk_24[0].unk_1C = ctx->unk_7024.unk_24[0].unk_2C;
         ctx->unk_7024.unk_24[0].unk_1C.vx
             += ( unit->unk_194.unk_2C.vx - ctx->unk_7024.unk_24[0].unk_2C.vx ) / 2;
-        ctx->unk_7024.unk_24[0].unk_1C.vy = 0;
+        // BUG: the z step takes unit's vx, not its vz (R36: as retail)
         ctx->unk_7024.unk_24[0].unk_1C.vz
-            += ( unit->unk_194.unk_2C.vz - ctx->unk_7024.unk_24[0].unk_2C.vz ) / 2;
+            += ( unit->unk_194.unk_2C.vx - ctx->unk_7024.unk_24[0].unk_2C.vz ) / 2;
+        ctx->unk_7024.unk_24[0].unk_1C.vy = 0;
         func_8006CEF4( &ctx->unk_7024.unk_24[0].unk_1C, &unit->unk_168 );
     }
     move->unk_0 = frames;
@@ -1645,7 +1633,9 @@ void func_8007C188( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
         ctx->unk_7024.unk_24[1].unk_C = ctx->unk_7024.unk_24[1].unk_1C;
         ctx->unk_7024.unk_E4[1] = 0;
         // RULE-EXCEPTION: R30, again holds the angle from here: retail gives it the last saved
-        // register (s3) after turn, 0x200 and the position; an angle local of its own takes s0
+        // register (s3) after turn, 0x200 and the position; an angle local of its own takes s0.
+        // That is the s16 prototype of func_80081F84: without one in scope (requested, see
+        // func_8007BA54) an angle local matches
         again = func_80071AAC( unit )->unk_0.unk_4.vy;
         turn = turns[rand() % 7];
         func_80081F84( &ctx->unk_7024.unk_24[0].unk_C, &unit->unk_194.unk_2C, again, unit->unk_108,

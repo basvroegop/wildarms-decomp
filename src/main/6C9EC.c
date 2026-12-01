@@ -952,7 +952,10 @@ whose value in the unit is not negative are cleared (func_80070670); the flags l
 
 NON_MATCHING: retail ends the loop at a register (the list pointer + 4); GCC here folds the
 bound into the constant D_800C9468 + 4 (lui, addiu), one word more. Tried: an index, a
-pointer, a pointer local
+pointer, a pointer local, a pointer stepped with i. Byte-exact (2026-12-01) as soon as cc1
+sees the object as larger than 8 bytes (not small data), and retail agrees: its 4 initialised
+bytes lie in .data, where GCC -G8 would put a 4-byte array in .sdata. So 0x800C9468 is part of
+a larger object (with D_800C946C, the tail of D_800C9420, or another); which is open (layout)
 ================
 */
 u8 func_8007F42C( UnkUnit_80071C48 *unit, u8 flags )
@@ -2110,19 +2113,12 @@ s32 func_80081A90( UnkUnit_80071C48 *unit )
     return n;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_80081BA0);
-#ifdef NON_MATCHING
 /*
 ================
 func_80081BA0
 
-0 when func_800818B8 gives 3..5; else by func_800819B4: 1 for 0, 2 for 1 or 2, 0 otherwise
-
-NON_MATCHING: the first switch is exact. For the second, retail keeps a compare tree (< 3,
-> 0, != 0) with each result loaded in a jump's delay slot; GCC here turns cases 1, 2 against
-the default into 2 * (n < 3). Tried: a result variable, default first or last, an if chain,
-case 1 and 2 apart, the second switch nested in the first's default, an if (n < 3) tree (closest:
-13 words, its return 2 goes in bgtz's delay slot where retail keeps a j/li block after return 1)
+0 when func_800818B8 gives 3..5; else by the 2-bit field of func_800819B4: 1 for 0, 2 for 1 or
+2, 0 for 3
 ================
 */
 s32 func_80081BA0( UnkUnit_80071C48 *unit )
@@ -2139,10 +2135,11 @@ s32 func_80081BA0( UnkUnit_80071C48 *unit )
     case 1:
     case 2:
         return 2;
+    case 3:
+        return 0;
     }
     return 0;
 }
-#endif
 
 /*
 ================
