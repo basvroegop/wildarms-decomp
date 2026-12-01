@@ -175,8 +175,9 @@ build/tools/%: tools/src/%.c $(TOOL_LIB) tools/src/common.h
 
 tools: $(TOOL_MAINS:%=build/tools/%)
 
+# make diff [F="f1 f2"] [M="cdef08 main"] [V=1]: per-function check; M limits it to those modules.
 diff: all blobs build/tools/fdiff
-	@build/tools/fdiff $(foreach m,$(MODULES),-m $(m)) $(if $(V),-v) $(F)
+	@build/tools/fdiff $(foreach m,$(or $(M),$(MODULES)),-m $(m)) $(if $(V),-v) $(F)
 
 rules: build/tools/rulecheck
 	@build/tools/rulecheck
