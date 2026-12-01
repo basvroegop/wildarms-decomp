@@ -964,7 +964,7 @@ s32 func_800987B8( s32 mask )
             }
             D_8010E6C0[n] = id;
             D_80104E00[n] = D_80133DD8.unk_374[i].unk_4;
-            if ( D_80104E00[n] == 0 || !( ( D_80015F2C[D_8010E6C0[n]].unk_4 >> 2 & 0x1F ) & mask ) ) {
+            if ( D_80104E00[n] == 0 || !( D_80015F2C[D_8010E6C0[n]].unk_4_2 & mask ) ) {
                 continue;
             }
             // RULE-EXCEPTION: R25, undeclared: retail uses the s16 result unextended (97C70.h)

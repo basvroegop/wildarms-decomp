@@ -4149,7 +4149,7 @@ s32 func_8004C454( void )
     switch ( *D_8012D108.unk_0++ ) {
     case 0:
         D_800D2FB8 = 0;
-        D_800D2F90 = D_80133DD8.unk_410->unk_28.unk_28 >= 19 ? &D_800C85A4[1] : &D_800C85A4[0];
+        D_800D2F90 = D_80133DD8.unk_410->unk_28.unk_26.vy >= 19 ? &D_800C85A4[1] : &D_800C85A4[0];
         break;
     case 1:
     case 2:

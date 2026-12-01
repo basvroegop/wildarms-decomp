@@ -206,9 +206,9 @@ void func_801587F4( s32 n )
             rec->unk_0->unk_1D = 1;
             rec->unk_0->unk_10 = 400;
             rec->unk_0->unk_14 = 14;
-            rec->unk_0->unk_28 = -136;
+            rec->unk_0->unk_26.vy = -136;
             count++;
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vz = 0;
         }
     }
 }
@@ -236,8 +236,8 @@ void func_80158914( unk800D2D38_t *rec )
     if ( rec->unk_4 < 0 ) {
         rec->unk_4 = 0;
     }
-    rec->unk_0->unk_26 = rec->unk_14 / 16 - D_8015F634->rsin( rec->unk_1A ) / 256;
-    rec->unk_0->unk_28 = rec->unk_16 / 16;
+    rec->unk_0->unk_26.vx = rec->unk_14 / 16 - D_8015F634->rsin( rec->unk_1A ) / 256;
+    rec->unk_0->unk_26.vy = rec->unk_16 / 16;
     rec->unk_14 += rec->unk_1E - dx;
     rec->unk_16 += rec->unk_C - dz;
     rec->unk_1A += rec->unk_8;
@@ -326,9 +326,9 @@ void func_80158BB8( unk800D2D38_t *rec )
             rec->unk_0->unk_16 = 0x1200;
             rec->unk_0->unk_10 = 400;
             rec->unk_0->unk_14 = 13;
-            rec->unk_0->unk_26 = D_8015A214;
-            rec->unk_0->unk_28 = D_8015A218;
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vx = D_8015A214;
+            rec->unk_0->unk_26.vy = D_8015A218;
+            rec->unk_0->unk_26.vz = 0;
             rec->unk_0->unk_1D = 1;
             rec->unk_14 = D_8015F634->rand() & 0x1F;
             rec->unk_1A = 0;
@@ -336,25 +336,25 @@ void func_80158BB8( unk800D2D38_t *rec )
     } else {
         rec->unk_1A += rec->unk_14;
         if ( rec->unk_18 != 0 ) {
-            rec->unk_0->unk_26 += rec->unk_1A >> 5;
+            rec->unk_0->unk_26.vx += rec->unk_1A >> 5;
         } else {
-            rec->unk_0->unk_26 -= rec->unk_1A >> 5;
+            rec->unk_0->unk_26.vx -= rec->unk_1A >> 5;
         }
         rec->unk_1A &= 0x1F;
-        rec->unk_0->unk_28--;
-        rec->unk_0->unk_26 -= D_8015F634->unk_18->unk_410->unk_4;
-        rec->unk_0->unk_28 -= D_8015F634->unk_18->unk_410->unk_8;
-        if ( rec->unk_0->unk_26 < -192 ) {
-            rec->unk_0->unk_26 = -192;
+        rec->unk_0->unk_26.vy--;
+        rec->unk_0->unk_26.vx -= D_8015F634->unk_18->unk_410->unk_4;
+        rec->unk_0->unk_26.vy -= D_8015F634->unk_18->unk_410->unk_8;
+        if ( rec->unk_0->unk_26.vx < -192 ) {
+            rec->unk_0->unk_26.vx = -192;
         }
-        if ( rec->unk_0->unk_26 > 192 ) {
-            rec->unk_0->unk_26 = 192;
+        if ( rec->unk_0->unk_26.vx > 192 ) {
+            rec->unk_0->unk_26.vx = 192;
         }
-        if ( rec->unk_0->unk_28 < -152 ) {
-            rec->unk_0->unk_28 = -152;
+        if ( rec->unk_0->unk_26.vy < -152 ) {
+            rec->unk_0->unk_26.vy = -152;
         }
-        if ( rec->unk_0->unk_28 > 152 ) {
-            rec->unk_0->unk_28 = 152;
+        if ( rec->unk_0->unk_26.vy > 152 ) {
+            rec->unk_0->unk_26.vy = 152;
         }
         anim = rec->unk_0;
         entry = &anim->unk_0[anim->unk_14];
@@ -402,10 +402,10 @@ void func_80158EC8( s32 n )
             rec->unk_0->unk_16 = 0x1200;
             rec->unk_0->unk_10 = 400;
             rec->unk_0->unk_14 = 13;
-            rec->unk_0->unk_26 = rec->unk_8;
-            rec->unk_0->unk_28 = rec->unk_C;
+            rec->unk_0->unk_26.vx = rec->unk_8;
+            rec->unk_0->unk_26.vy = rec->unk_C;
             count++;
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vz = 0;
             rec->unk_0->unk_1D = 1;
         }
     }
@@ -431,8 +431,8 @@ void func_80159000( unk800D2D38_t *rec )
     }
     rec->unk_14 += D_8015F634->rcos( rec->unk_1E ) / 2048;
     rec->unk_16 += D_8015F634->rsin( rec->unk_1E ) / 2048;
-    rec->unk_0->unk_26 = rec->unk_14 + rec->unk_8;
-    rec->unk_0->unk_28 = rec->unk_16 + rec->unk_C;
+    rec->unk_0->unk_26.vx = rec->unk_14 + rec->unk_8;
+    rec->unk_0->unk_26.vy = rec->unk_16 + rec->unk_C;
     anim = rec->unk_0;
     entry = &anim->unk_0[anim->unk_14];
     if ( anim->unk_18 == 0x8000 || ( anim->unk_18 == 1 && anim->unk_1A + 1 == entry->unk_0 ) ) {
@@ -478,8 +478,8 @@ void func_80159164( unk800D2D38_t *rec )
 func_8015917C
 
 Gives the first free record handler 7, with unk_10 cleared and its own animation record
-(resource 400, mode 2, entry 21) at pos, 16 up (as cdstg083's func_80154038). guess: pos is an
-SVECTOR (8 bytes by value, x and y read); func_80159394 passes an animation's +0x26..+0x2D
+(resource 400, mode 2, entry 21) at pos, 16 up (as cdstg083's func_80154038). pos is an
+SVECTOR by value (x and y read): func_80159394 passes an animation's unk_26
 ================
 */
 void func_8015917C( SVECTOR pos )
@@ -497,9 +497,9 @@ void func_8015917C( SVECTOR pos )
             rec->unk_0->unk_1D = 2;
             rec->unk_0->unk_10 = 400;
             rec->unk_0->unk_14 = 21;
-            rec->unk_0->unk_26 = pos.vx;
-            rec->unk_0->unk_28 = pos.vy - 16;
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vx = pos.vx;
+            rec->unk_0->unk_26.vy = pos.vy - 16;
+            rec->unk_0->unk_26.vz = 0;
             return;
         }
     }
@@ -571,18 +571,14 @@ void func_801592B8( s32 n )
             rec->unk_0->unk_1D = 3;
             rec->unk_0->unk_10 = 400;
             rec->unk_0->unk_14 = 20;
-            rec->unk_0->unk_26 = D_80159798[count] - 160;
-            rec->unk_0->unk_28 = -152;
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vx = D_80159798[count] - 160;
+            rec->unk_0->unk_26.vy = -152;
+            rec->unk_0->unk_26.vz = 0;
             count++;
         }
     }
 }
 
-
-INCLUDE_ASM("asm/cdstg041/nonmatchings/9290", func_80159394);
-
-#ifdef NON_MATCHING
 /*
 ================
 func_80159394
@@ -590,10 +586,6 @@ func_80159394
 Update handler: while the delay unk_10 runs, counts it down (main's unk_60 0x1040003 at its
 end); then the animation sinks 4 a frame, every 6th frame func_8015917C starts a splash at its
 position, and the record ends below y 152
-
-Parked: byte-exact (2026-12-01) only through the cast below. Retail passes the animation's
-+0x26..+0x2D by value (lhu of all four halfwords, packed into a0 / a1): an SVECTOR member of
-unkActorAnim_t at +0x26 (header request; unk_26 / unk_28 / unk_2A / unk_2C today)
 ================
 */
 void func_80159394( unk800D2D38_t *rec )
@@ -604,16 +596,15 @@ void func_80159394( unk800D2D38_t *rec )
         }
         return;
     }
-    rec->unk_0->unk_28 += 4;
+    rec->unk_0->unk_26.vy += 4;
     if ( rec->unk_8 % 6 == 0 ) {
-        func_8015917C( *(SVECTOR *)&rec->unk_0->unk_26 );
+        func_8015917C( rec->unk_0->unk_26 );
     }
     rec->unk_8++;
-    if ( rec->unk_0->unk_28 > 152 ) {
+    if ( rec->unk_0->unk_26.vy > 152 ) {
         rec->unk_4 = 0;
     }
 }
-#endif
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_801597A8[7] = {

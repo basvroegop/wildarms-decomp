@@ -116,9 +116,9 @@ void func_8015318C( s32 n )
             rec->unk_0->unk_1D = 1;
             rec->unk_0->unk_10 = 401;
             rec->unk_0->unk_14 = 0;
-            rec->unk_0->unk_26 = D_8015F634->unk_2C[actor].unk_3C.unk_4 - layer->unk_C - 160;
-            rec->unk_0->unk_28 = D_8015F634->unk_2C[actor].unk_3C.unk_8 - layer->unk_10 - 104;
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vx = D_8015F634->unk_2C[actor].unk_3C.unk_4 - layer->unk_C - 160;
+            rec->unk_0->unk_26.vy = D_8015F634->unk_2C[actor].unk_3C.unk_8 - layer->unk_10 - 104;
+            rec->unk_0->unk_26.vz = 0;
             return;
         }
     }
@@ -221,9 +221,9 @@ void func_8015343C( unk800D2D38_t *rec )
                 spark->unk_0->unk_1D = 1;
                 spark->unk_0->unk_10 = 400;
                 spark->unk_0->unk_14 = ( D_8015F634->rand() & 1 ) + 43;
-                spark->unk_0->unk_26 = spark->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
-                spark->unk_0->unk_28 = spark->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
-                spark->unk_0->unk_2A = 0;
+                spark->unk_0->unk_26.vx = spark->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
+                spark->unk_0->unk_26.vy = spark->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
+                spark->unk_0->unk_26.vz = 0;
                 break;
             }
         }
@@ -242,8 +242,8 @@ record 0's unk_C / unk_10 and the half screen (160, 120); the record goes off af
 void func_80153648( unk800D2D38_t *rec )
 {
     rec->unk_C--;
-    rec->unk_0->unk_26 = rec->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
-    rec->unk_0->unk_28 = rec->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
+    rec->unk_0->unk_26.vx = rec->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
+    rec->unk_0->unk_26.vy = rec->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
     if ( ++rec->unk_10 >= 40 ) {
         rec->unk_4 = 0;
     }

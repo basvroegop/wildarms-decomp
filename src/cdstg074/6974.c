@@ -133,9 +133,9 @@ void func_80155BD8( s32 n )
             rec->unk_0->unk_1D = 1;
             rec->unk_0->unk_10 = 400;
             rec->unk_0->unk_14 = 14;
-            rec->unk_0->unk_26 = 320;
-            rec->unk_0->unk_28 = 240;
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vx = 320;
+            rec->unk_0->unk_26.vy = 240;
+            rec->unk_0->unk_26.vz = 0;
             count++;
         }
     }
@@ -157,8 +157,8 @@ void func_80155CC0( unk800D2D38_t *rec )
     if ( D_8015F634->unk_10 & 0xE0000004 ) {
         return;
     }
-    rec->unk_0->unk_26 = rec->unk_8 - layer->unk_C - 160;
-    rec->unk_0->unk_28 = rec->unk_C - layer->unk_10 - 120;
+    rec->unk_0->unk_26.vx = rec->unk_8 - layer->unk_C - 160;
+    rec->unk_0->unk_26.vy = rec->unk_C - layer->unk_10 - 120;
     if ( --rec->unk_C < 169 ) {
         rec->unk_C = 488;
     }

@@ -36,7 +36,7 @@ void func_80157848( s32 n )
             rec->unk_0->unk_1D = 3;
             rec->unk_0->unk_10 = 400;
             rec->unk_0->unk_14 = 20;
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vz = 0;
             count++;
         }
     }
@@ -57,9 +57,9 @@ void func_801578F8( unk800D2D38_t *rec )
     if ( D_8015F634->unk_10 & 0xE0000004 ) {
         return;
     }
-    rec->unk_0->unk_26 =
+    rec->unk_0->unk_26.vx =
         D_8015F634->unk_44->unk_0[0].n + D_8015F634->rcos( rec->unk_10 ) * rec->unk_1A / 4096;
-    rec->unk_0->unk_28 =
+    rec->unk_0->unk_26.vy =
         D_8015F634->unk_44->unk_0[1].n + D_8015F634->rsin( rec->unk_10 ) * rec->unk_1C / 4096;
     rec->unk_10 += 0x40;
     if ( rec->unk_4 < 0 ) {

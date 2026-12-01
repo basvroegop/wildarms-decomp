@@ -1333,15 +1333,6 @@ void func_8007B8E4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
     }
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: byte-exact (2026-12-01) when the call has no prototype in scope: with the s16
-// angle of 712B4.h the conversion pseudo gives dist $s3 and angle $s0, where retail leaves dist
-// in its stack slot (loaded at the call) and gives angle $s4 and turn $s1. Proof in the tree:
-// with 712B4.h declaring func_80081F84() and a K&R definition (s16 angle, u8 kind), this
-// function, func_80081F84 itself and every caller are exact, and func_8007C188 then matches
-// with an angle local of its own (no R30 exception). Requested from 712B4 (decision A). The
-// halfway branch reads unit's vx for its z step (a shipped bug; with vz it does not match) and
-// stores the 0 in vy after the z step
 /*
 ================
 func_8007BA54
@@ -1392,9 +1383,6 @@ void func_8007BA54( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 frames, s3
     move->unk_8 = step;
     ctx->unk_7024.unk_E4[0] = 4;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_8007BA54);
-#endif
 
 /*
 ================
@@ -1624,6 +1612,7 @@ high up at a random one of seven turns around unit down to it
 void func_8007C188( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
 {
     s32 turns[7] = { 0, -0x200, -0x400, -0x600, 0x200, 0x400, 0x600 };
+    s32 angle;
     s32 turn;
 
     if ( again == 0 ) {
@@ -1632,17 +1621,13 @@ void func_8007C188( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
         ctx->unk_7024.unk_24[1].unk_1C = ctx->unk_7024.unk_24[1].unk_2C;
         ctx->unk_7024.unk_24[1].unk_C = ctx->unk_7024.unk_24[1].unk_1C;
         ctx->unk_7024.unk_E4[1] = 0;
-        // RULE-EXCEPTION: R30, again holds the angle from here: retail gives it the last saved
-        // register (s3) after turn, 0x200 and the position; an angle local of its own takes s0.
-        // That is the s16 prototype of func_80081F84: without one in scope (requested, see
-        // func_8007BA54) an angle local matches
-        again = func_80071AAC( unit )->unk_0.unk_4.vy;
+        angle = func_80071AAC( unit )->unk_0.unk_4.vy;
         turn = turns[rand() % 7];
-        func_80081F84( &ctx->unk_7024.unk_24[0].unk_C, &unit->unk_194.unk_2C, again, unit->unk_108,
+        func_80081F84( &ctx->unk_7024.unk_24[0].unk_C, &unit->unk_194.unk_2C, angle, unit->unk_108,
                        turn, 0x200 );
         ctx->unk_7024.unk_24[0].unk_C.vy = -300 << 8;
         ctx->unk_7024.unk_24[0].unk_2C = ctx->unk_7024.unk_24[0].unk_C;
-        func_80081F84( &ctx->unk_7024.unk_24[0].unk_1C, &unit->unk_194.unk_2C, again, unit->unk_108,
+        func_80081F84( &ctx->unk_7024.unk_24[0].unk_1C, &unit->unk_194.unk_2C, angle, unit->unk_108,
                        turn, 0x200 );
         ctx->unk_7024.unk_24[0].unk_1C.vy = -0x2000;
         ctx->unk_7024.unk_24[0].unk_0 = 32;

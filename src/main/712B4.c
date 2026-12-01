@@ -46,8 +46,14 @@ out = base plus the offset of length func_80071B7C( kind ) / 256 * scale / 4096 
 angle + turn, on the x/z plane
 ================
 */
-void func_80081F84( VECTOR *out, VECTOR *base, s16 angle, u8 kind, s32 turn,
-                    s32 scale )
+// RULE-EXCEPTION: R25, a K&R definition of the declaration without a parameter list (712B4.h)
+void func_80081F84( out, base, angle, kind, turn, scale )
+    VECTOR *out;
+    VECTOR *base;
+    s16 angle;
+    u8 kind;
+    s32 turn;
+    s32 scale;
 {
     s32 len;
     s32 dir;

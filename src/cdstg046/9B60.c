@@ -101,9 +101,9 @@ void func_8015926C( s32 n )
             rec->unk_0->unk_1D = 0;
             rec->unk_0->unk_10 = 400;
             rec->unk_0->unk_14 = 13;
-            rec->unk_0->unk_26 = D_8015B120;
-            rec->unk_0->unk_28 = D_8015B124;
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vx = D_8015B120;
+            rec->unk_0->unk_26.vy = D_8015B124;
+            rec->unk_0->unk_26.vz = 0;
             rec->unk_1A = 0;
             rec->unk_1C = 60;
             return;
@@ -129,8 +129,8 @@ void func_80159334( unk800D2D38_t *rec )
         rec->unk_4 = 0;
         return;
     }
-    rec->unk_0->unk_26 -= D_8015F634->unk_18->unk_410->unk_4;
-    rec->unk_0->unk_28 -= D_8015F634->unk_18->unk_410->unk_8;
+    rec->unk_0->unk_26.vx -= D_8015F634->unk_18->unk_410->unk_4;
+    rec->unk_0->unk_26.vy -= D_8015F634->unk_18->unk_410->unk_8;
     switch ( rec->unk_1A ) {
     case 0:
         rec->unk_1A++;
@@ -303,11 +303,68 @@ int main( int argc, char **argv )
     }
 }
 
-INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", func_8015A070);
+/*
+================
+func_8015A070
 
-INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", func_8015A104);
+Saves the place (x and z) of the first actor of kind 0x62 in the script block's unk_BC and
+unk_C0
+================
+*/
+void func_8015A070( void )
+{
+    s32 i;
 
-INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", func_8015A198);
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x62 ) {
+            D_8015F634->unk_44->unk_BC = D_8015F634->unk_2C[i].unk_3C.unk_4;
+            D_8015F634->unk_44->unk_C0 = D_8015F634->unk_2C[i].unk_3C.unk_8;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_8015A104
+
+Saves the place (x and z) of the first actor of kind 0x6E in the script block's unk_BC and
+unk_C0
+================
+*/
+void func_8015A104( void )
+{
+    s32 i;
+
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x6E ) {
+            D_8015F634->unk_44->unk_BC = D_8015F634->unk_2C[i].unk_3C.unk_4;
+            D_8015F634->unk_44->unk_C0 = D_8015F634->unk_2C[i].unk_3C.unk_8;
+            return;
+        }
+    }
+}
+
+/*
+================
+func_8015A198
+
+Puts the first actor of kind 0x6E back at the place the script block's unk_BC and unk_C0 hold
+(func_8015A104)
+================
+*/
+void func_8015A198( void )
+{
+    s32 i;
+
+    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
+        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x6E ) {
+            D_8015F634->unk_2C[i].unk_3C.unk_4 = D_8015F634->unk_44->unk_BC;
+            D_8015F634->unk_2C[i].unk_3C.unk_8 = D_8015F634->unk_44->unk_C0;
+            return;
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/cdstg046/nonmatchings/9B60", D_8014F040);
 

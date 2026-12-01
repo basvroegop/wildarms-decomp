@@ -14,6 +14,7 @@ extern s32              D_800D3030;
 //
 void func_80023754( void );
 void func_80023A28( void );
+void func_80023C3C( void );
 void func_80023FA8( void );
 void func_800241F0( void );
 void func_80024024( void );

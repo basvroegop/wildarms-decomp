@@ -244,10 +244,11 @@ typedef struct {
                                     // reads it signed
     s16     unk_22;
     s16     unk_24;
-    s16     unk_26;                 // x and y offsets of the draw area (func_8002E9D8;
-    s16     unk_28;                 // func_8004C454; func_800365D8)
-    s16     unk_2A;                 // copied with unk_26, unk_28 (func_8003DD70)
-    u8      unk_2C[0x4];
+    SVECTOR unk_26;                 // vx, vy: x and y offsets of the draw area (func_8002E9D8;
+                                    // func_8004C454; func_800365D8); vz copied with them
+                                    // (func_8003DD70); cdstg041's func_80159394 passes the
+                                    // whole vector by value
+    u8      unk_2E[0x2];
 } unkActorAnim_t;
 
 // an actor's body (281D4's actors at +0x3C, the character records at D_80133DD8.unk_E4 at +0;
@@ -508,7 +509,10 @@ typedef struct {
                                     // func_8015DB48 sets the place's to 1)
     u8              unk_90[0xC];
     s32             unk_9C;         // a place index (cdstg027's func_8015E310 loads it as a word)
-    u8              unk_A0[0x2C];
+    u8              unk_A0[0x1C];
+    s32             unk_BC;         // a place, x and z: cdstg046 saves an actor's position
+    s32             unk_C0;         // here and puts it back (func_8015A070, func_8015A198)
+    u8              unk_C4[0x8];
     s32             unk_CC;         // the number of the script func_800502E0 started
     u8              unk_D0[0x4];
     s32             unk_D4;         // func_80058A98 tests it for 0 (= D_8010E08C)

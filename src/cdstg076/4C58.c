@@ -697,22 +697,22 @@ void func_80155420( unk800D2D38_t *rec )
             rec->unk_0->unk_1D = 1;
             rec->unk_0->unk_10 = 403;
             rec->unk_0->unk_14 = 1;
-            rec->unk_0->unk_26 = D_8015F634->rand() % 320 - 320;
-            rec->unk_0->unk_28 = ( D_8015F634->rand() & 0x7F ) + 88;
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vx = D_8015F634->rand() % 320 - 320;
+            rec->unk_0->unk_26.vy = ( D_8015F634->rand() & 0x7F ) + 88;
+            rec->unk_0->unk_26.vz = 0;
         }
     } else {
         rec->unk_1A += rec->unk_14;
         rec->unk_1C += rec->unk_16;
-        rec->unk_0->unk_26 += rec->unk_1A >> 6;
-        rec->unk_0->unk_28 -= rec->unk_1C >> 6;
-        rec->unk_0->unk_26 -= D_8015F634->unk_18->unk_410->unk_4;
-        rec->unk_0->unk_28 -= D_8015F634->unk_18->unk_410->unk_8;
+        rec->unk_0->unk_26.vx += rec->unk_1A >> 6;
+        rec->unk_0->unk_26.vy -= rec->unk_1C >> 6;
+        rec->unk_0->unk_26.vx -= D_8015F634->unk_18->unk_410->unk_4;
+        rec->unk_0->unk_26.vy -= D_8015F634->unk_18->unk_410->unk_8;
         rec->unk_1A &= 0x3F;
         rec->unk_1C &= 0x3F;
-        if ( rec->unk_0->unk_28 < -104 || rec->unk_0->unk_26 > 160 ) {
-            rec->unk_0->unk_26 = D_8015F634->rand() % 320 - 320;
-            rec->unk_0->unk_28 = 88;
+        if ( rec->unk_0->unk_26.vy < -104 || rec->unk_0->unk_26.vx > 160 ) {
+            rec->unk_0->unk_26.vx = D_8015F634->rand() % 320 - 320;
+            rec->unk_0->unk_26.vy = 88;
         }
     }
 }
@@ -770,7 +770,7 @@ void func_80155778( s32 n )
             rec->unk_0->unk_10 = 403;
             rec->unk_0->unk_14 = 6;
             count++;
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vz = 0;
         }
     }
 }
@@ -792,8 +792,8 @@ void func_801558B4( unk800D2D38_t *rec )
     if ( D_8015F634->unk_10 & 0xE0000004 ) {
         return;
     }
-    rec->unk_0->unk_26 = rec->unk_14 / 16 - layer->unk_C - 160;
-    rec->unk_0->unk_28 = rec->unk_16 / 16 - layer->unk_10 - 120;
+    rec->unk_0->unk_26.vx = rec->unk_14 / 16 - layer->unk_C - 160;
+    rec->unk_0->unk_26.vy = rec->unk_16 / 16 - layer->unk_10 - 120;
     rec->unk_14 += rec->unk_1A;
     rec->unk_16 += rec->unk_1C;
     if ( --rec->unk_18 == 0 ) {
@@ -846,7 +846,7 @@ void func_80155AA4( s32 n )
             rec->unk_0->unk_10 = 403;
             rec->unk_0->unk_14 = 10;
             count++;
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vz = 0;
         }
     }
 }
@@ -868,8 +868,8 @@ void func_80155B8C( unk800D2D38_t *rec )
     if ( rec->unk_4 < 0 ) {
         rec->unk_4 = 0;
     }
-    rec->unk_0->unk_26 = rec->unk_14 / 16;
-    rec->unk_0->unk_28 = rec->unk_16 / 16;
+    rec->unk_0->unk_26.vx = rec->unk_14 / 16;
+    rec->unk_0->unk_26.vy = rec->unk_16 / 16;
     rec->unk_14 += rec->unk_1A;
     rec->unk_16 += rec->unk_1C;
     if ( rec->unk_16 >= 0x580 ) {

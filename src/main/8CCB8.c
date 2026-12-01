@@ -807,7 +807,7 @@ func_8009EED4
 */
 s32 func_8009EED4( s32 id )
 {
-    return func_8009EEB8( id )->unk_2 & 0x1;
+    return func_8009EEB8( id )->unk_2_0 & 0x1;
 }
 
 /*
@@ -817,7 +817,7 @@ func_8009EEF8
 */
 s32 func_8009EEF8( s32 id )
 {
-    return func_8009EEB8( id )->unk_2 & 0x2;
+    return func_8009EEB8( id )->unk_2_0 & 0x2;
 }
 
 /*
@@ -827,7 +827,7 @@ func_8009EF1C
 */
 s32 func_8009EF1C( s32 id )
 {
-    return ( func_8009EEB8( id )->unk_2 >> 2 ) & 0x1F;
+    return func_8009EEB8( id )->unk_2_2;
 }
 
 /*

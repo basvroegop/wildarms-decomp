@@ -102,6 +102,7 @@ extern u_long   **D_800D2774;
 extern s16 D_800D3034;              // frame counter waited on by the 7D52C handlers
 extern s32 D_800D2A28;              // .sbss: the id func_80067CB4 gets from func_8002F6E8, -1 none
 extern s32 D_800D2A2C;              // .sbss: the state of func_8006933C's read
+extern DR_MODE *D_800D2E98;         // .sbss common: the next free DR_MODE (5BA18's func_8006DD40)
 
 // read only by this unit's C so far (owners open)
 extern s32      D_800D2E7C;         // .sbss common (5BA18 too)
@@ -158,6 +159,7 @@ void func_80067698( void );
 void func_80067714( UnkCtx_80071C48 *ctx );
 void func_800677E8( UnkCtx_80071C48 *ctx );
 void func_800678BC( UnkCtx_80071C48 *ctx );     // sets ctx->unk_7514..unk_751C from D_80134268
+void func_800678EC( UnkCtx_80071C48 *ctx );     // clears all of ctx, sets up its pools (btl_local.h)
 s32  func_80067B5C( UnkCtx_80071C48 *ctx );     // sets up the field model
 void func_80067CB4( void );
 void func_80067D30( void );

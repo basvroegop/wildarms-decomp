@@ -216,6 +216,7 @@ void func_8004A338( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
 s32  func_8004A3B4( void );          // func_80047D58 for the battle handlers
 s32  func_8004A45C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 s32  func_8004A4E4( UnkCtx_80071C48 *ctx );     // the last handler's result (the callers drop it)
+s32  func_8004A964( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
 void func_8004A9F8( void );
 s32  func_8004AA24( unk80133EBC_t *rec );
 void func_8004AA90( unkGame_t *game, s32 kind );

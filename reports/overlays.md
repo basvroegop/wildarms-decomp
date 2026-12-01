@@ -831,11 +831,11 @@ From the merge commit (the lane was stopped before writing this section):
   `func_8015A268`, 036 `func_8015BD1C`, 118 `func_80156C9C` are the same family); 076
   `func_80154A5C` (four quads, not drafted); 000 `func_8015E028` (grey from `D_800D2EE8` with
   `srl`: retail shifts it unsigned, main declares it `s32`; constants in saved registers).
-- **Blocked on main's headers:** 046 `func_8015A070`, `func_8015A104`, `func_8015A198` read and
-  write `D_8010DFB8` +0xBC / +0xC0 as words (not members of `unk8010DFB8_t`); 041
-  `func_80159394` passes an animation's +0x26..+0x2D (`unk_26`, `unk_28`, `unk_2A`, `unk_2C`) by
-  value to `func_8015917C` (`lhu` of all four, packed into a0 / a1): an `SVECTOR`-like member of
-  `unkActorAnim_t`.
+- **Blocked on main's headers (done in header lane 13):** 046 `func_8015A070`, `func_8015A104`,
+  `func_8015A198` read and write `D_8010DFB8` +0xBC / +0xC0 as words (now `unk_BC`, `unk_C0` of
+  `unk8010DFB8_t`); 041 `func_80159394` passes an animation's +0x26..+0x2D by value to
+  `func_8015917C` (`lhu` of all four, packed into a0 / a1): now the `SVECTOR` `unk_26` of
+  `unkActorAnim_t`. All four are C and matched.
 
 ### Part 10: the near pairs, register choices from locals, undrafted singles
 

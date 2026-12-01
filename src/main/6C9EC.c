@@ -2082,7 +2082,7 @@ s32 func_800819B4( UnkUnit_80071C48 *unit )
 func_80081A90
 
 func_800819B4's 2-bit field for the unit's command slot kind (0 for other kinds), or 3 when
-the command's D_8001CC84 record has target kind bits 0, 1 or 3 (bits 2, 3, 5 of unk_2)
+the command's D_8001CC84 record has target kind bits 0, 1 or 3 (bits 0, 1, 3 of unk_2_2)
 ================
 */
 s32 func_80081A90( UnkUnit_80071C48 *unit )
@@ -2107,7 +2107,7 @@ s32 func_80081A90( UnkUnit_80071C48 *unit )
         n = 0;
         break;
     }
-    if ( ( D_8001CC84[unit->unk_128->unk_1].unk_2 >> 2 ) & 0xB ) {
+    if ( D_8001CC84[unit->unk_128->unk_1].unk_2_2 & 0xB ) {
         n = 3;
     }
     return n;

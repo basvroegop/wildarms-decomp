@@ -40,9 +40,9 @@ void func_80152C94( s32 n )
             rec->unk_0->unk_10 = 400;
             count++;
             rec->unk_0->unk_14 = D_8015F634->rand() % 2 + 2;
-            rec->unk_0->unk_26 = D_8015F634->rand() % 320 - 320;
-            rec->unk_0->unk_28 = -120 - ( D_8015F634->rand() & 0x3F );
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vx = D_8015F634->rand() % 320 - 320;
+            rec->unk_0->unk_26.vy = -120 - ( D_8015F634->rand() & 0x3F );
+            rec->unk_0->unk_26.vz = 0;
         }
     }
 }
@@ -64,16 +64,16 @@ void func_80152F1C( unk800D2D38_t *rec )
     }
     rec->unk_1A += rec->unk_14;
     rec->unk_1C += rec->unk_16;
-    rec->unk_0->unk_26 += rec->unk_1A >> 5;
-    rec->unk_0->unk_28 += rec->unk_1C >> 6;
+    rec->unk_0->unk_26.vx += rec->unk_1A >> 5;
+    rec->unk_0->unk_26.vy += rec->unk_1C >> 6;
     rec->unk_1A &= 0x1F;
     rec->unk_1C &= 0x3F;
-    if ( rec->unk_0->unk_28 > 120 || rec->unk_0->unk_26 > 160 ) {
+    if ( rec->unk_0->unk_26.vy > 120 || rec->unk_0->unk_26.vx > 160 ) {
         if ( rec->unk_10 > 420 ) {
             rec->unk_4 = 0;
         } else {
-            rec->unk_0->unk_26 = D_8015F634->rand() % 320 - 320;
-            rec->unk_0->unk_28 = -136;
+            rec->unk_0->unk_26.vx = D_8015F634->rand() % 320 - 320;
+            rec->unk_0->unk_26.vy = -136;
         }
     }
     rec->unk_10++;
@@ -195,9 +195,9 @@ void func_80153258( s32 n )
             rec->unk_0->unk_1D = 0;
             rec->unk_0->unk_10 = 402;
             rec->unk_0->unk_14 = 18;
-            rec->unk_0->unk_26 = 160;
-            rec->unk_0->unk_28 = -152 - count * 76;
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vx = 160;
+            rec->unk_0->unk_26.vy = -152 - count * 76;
+            rec->unk_0->unk_26.vz = 0;
             count++;
         }
     }
@@ -218,13 +218,13 @@ void func_80153328( unk800D2D38_t *rec )
         return;
     }
     rec->unk_1C += rec->unk_16 - D_8015F634->unk_48->unk_18;
-    rec->unk_0->unk_28 += rec->unk_1C >> 4;
+    rec->unk_0->unk_26.vy += rec->unk_1C >> 4;
     rec->unk_1C &= 0xF;
-    if ( rec->unk_0->unk_28 > 176 ) {
+    if ( rec->unk_0->unk_26.vy > 176 ) {
         if ( rec->unk_4 < 0 ) {
             rec->unk_4 = 0;
         } else {
-            rec->unk_0->unk_28 = -128;
+            rec->unk_0->unk_26.vy = -128;
         }
     }
 }

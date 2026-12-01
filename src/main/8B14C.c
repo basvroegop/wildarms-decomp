@@ -718,7 +718,7 @@ func_8009D840
 */
 s32 func_8009D840( s32 id )
 {
-    u16 flags = func_8009D824( id )->unk_4;
+    u16 flags = func_8009D824( id )->unk_4_0;
 
     return ( D_800D2C50 & 0x40000000 ) ? ( flags & 0x1 ) : ( flags & 0x2 );
 }
@@ -730,7 +730,7 @@ func_8009D888
 */
 s32 func_8009D888( s32 id )
 {
-    return ( func_8009D824( id )->unk_4 >> 2 ) & 0x1F;
+    return func_8009D824( id )->unk_4_2;
 }
 
 /*

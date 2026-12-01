@@ -1362,7 +1362,7 @@ void func_8003CBCC( UnkActor_8003ADE8 *actor )
             }
         }
         if ( actor->unk_3C.unk_24 == 0x100 && actor->unk_8E == 7 ) {
-            func_800641C0( 0x36, actor->unk_C.unk_26 );
+            func_800641C0( 0x36, actor->unk_C.unk_26.vx );
         }
     }
     if ( !( actor->unk_90 & 0x40000000 ) || actor->unk_8E < 0 ) {
@@ -1562,9 +1562,9 @@ void func_8003DD70( s32 arg0, s32 arg1 )
             func_8002C0F8( anim, y, -1, view );
         }
         if ( ABS( actor->unk_8C ) == 4 ) {
-            D_80104610.unk_26 = anim->unk_26;
-            D_80104610.unk_28 = anim->unk_28;
-            D_80104610.unk_2A = anim->unk_2A;
+            D_80104610.unk_26.vx = anim->unk_26.vx;
+            D_80104610.unk_26.vy = anim->unk_26.vy;
+            D_80104610.unk_26.vz = anim->unk_26.vz;
             func_8002C0F8( &D_80104610, 0, -1, NULL );
         }
     }

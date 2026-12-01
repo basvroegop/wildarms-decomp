@@ -2035,8 +2035,8 @@ void func_800365D8( unkGame_t *game, s32 *dx, s32 *dz )
         } else if ( nx + D_800D3064 > D_800D2E88[2] ) {
             mx = 0;
             x = D_800D2E88[2] - D_800D3064;
-        } else if ( D_8012D108.unk_1C != 0 || ( game->unk_410->unk_28.unk_26 < 0 && mx < 0 )
-                    || ( game->unk_410->unk_28.unk_26 > 0 && mx > 0 ) ) {
+        } else if ( D_8012D108.unk_1C != 0 || ( game->unk_410->unk_28.unk_26.vx < 0 && mx < 0 )
+                    || ( game->unk_410->unk_28.unk_26.vx > 0 && mx > 0 ) ) {
             x = nx;
         } else {
             mx = 0;
@@ -2049,8 +2049,8 @@ void func_800365D8( unkGame_t *game, s32 *dx, s32 *dz )
             z = D_800D2E88[3] - D_800D3066;
         } else if ( D_8012D108.unk_1C != 0 ) {
             z = nz;
-        } else if ( ( game->unk_410->unk_28.unk_28 < 16 && mz < 0 )
-                    || ( game->unk_410->unk_28.unk_28 > 16 && mz > 0 ) ) {
+        } else if ( ( game->unk_410->unk_28.unk_26.vy < 16 && mz < 0 )
+                    || ( game->unk_410->unk_28.unk_26.vy > 16 && mz > 0 ) ) {
             z = nz;
         } else {
             mz = 0;
@@ -2059,21 +2059,21 @@ void func_800365D8( unkGame_t *game, s32 *dx, s32 *dz )
         x = nx;
         z = nz;
     } else {
-        if ( ( game->unk_410->unk_28.unk_26 < 0 && *dx < 0 )
-             || ( game->unk_410->unk_28.unk_26 > 0 && *dx > 0 ) ) {
+        if ( ( game->unk_410->unk_28.unk_26.vx < 0 && *dx < 0 )
+             || ( game->unk_410->unk_28.unk_26.vx > 0 && *dx > 0 ) ) {
             x = nx;
         } else {
             mx = 0;
         }
         if ( D_800D2FB4 & 0x80 ) {
-            if ( ( game->unk_410->unk_28.unk_28 < 48 && mz < 0 )
-                 || ( game->unk_410->unk_28.unk_28 > 48 && mz > 0 ) ) {
+            if ( ( game->unk_410->unk_28.unk_26.vy < 48 && mz < 0 )
+                 || ( game->unk_410->unk_28.unk_26.vy > 48 && mz > 0 ) ) {
                 z = nz;
             } else {
                 mz = 0;
             }
-        } else if ( ( game->unk_410->unk_28.unk_28 < 16 && mz < 0 )
-                    || ( game->unk_410->unk_28.unk_28 > 16 && mz > 0 ) ) {
+        } else if ( ( game->unk_410->unk_28.unk_26.vy < 16 && mz < 0 )
+                    || ( game->unk_410->unk_28.unk_26.vy > 16 && mz > 0 ) ) {
             z = nz;
         } else {
             mz = 0;

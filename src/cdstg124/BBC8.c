@@ -23,7 +23,7 @@ void func_8015ABC8( unk800D2D38_t *rec, s32 speed )
     rec->unk_0->unk_1D = 1;
     rec->unk_0->unk_10 = 403;
     rec->unk_0->unk_14 = 18;
-    rec->unk_0->unk_2A = 0;
+    rec->unk_0->unk_26.vz = 0;
 }
 
 /*
@@ -64,8 +64,8 @@ void func_8015AD04( unk800D2D38_t *rec )
     if ( D_8015F634->unk_10 & 0xE0000004 ) {
         return;
     }
-    rec->unk_0->unk_26 = D_8015F634->rcos( rec->unk_10 ) * rec->unk_8 / 4096;
-    rec->unk_0->unk_28 = D_8015F634->rsin( rec->unk_10 ) * rec->unk_8 / 4096 - 64;
+    rec->unk_0->unk_26.vx = D_8015F634->rcos( rec->unk_10 ) * rec->unk_8 / 4096;
+    rec->unk_0->unk_26.vy = D_8015F634->rsin( rec->unk_10 ) * rec->unk_8 / 4096 - 64;
     if ( rec->unk_14 < 64 ) {
         rec->unk_14++;
     }
@@ -99,7 +99,7 @@ void func_8015AE44( unk800D2D38_t *rec, s32 speed )
     rec->unk_0->unk_1D = 1;
     rec->unk_0->unk_10 = 403;
     rec->unk_0->unk_14 = 18;
-    rec->unk_0->unk_2A = 0;
+    rec->unk_0->unk_26.vz = 0;
 }
 
 /*
@@ -140,8 +140,8 @@ void func_8015AF9C( unk800D2D38_t *rec )
     if ( D_8015F634->unk_10 & 0xE0000004 ) {
         return;
     }
-    rec->unk_0->unk_26 = D_8015F634->rcos( rec->unk_10 ) * rec->unk_8 / 4096;
-    rec->unk_0->unk_28 = D_8015F634->rsin( rec->unk_10 ) * rec->unk_8 / 4096 - 72;
+    rec->unk_0->unk_26.vx = D_8015F634->rcos( rec->unk_10 ) * rec->unk_8 / 4096;
+    rec->unk_0->unk_26.vy = D_8015F634->rsin( rec->unk_10 ) * rec->unk_8 / 4096 - 72;
     if ( rec->unk_14 < 64 ) {
         rec->unk_14++;
     }
@@ -188,9 +188,9 @@ void func_8015B0DC( s32 n )
             rec->unk_0->unk_1D = 1;
             rec->unk_0->unk_10 = 400;
             rec->unk_0->unk_14 = 25;
-            rec->unk_0->unk_26 = D_8015F634->rand() % 320 - 160;
-            rec->unk_0->unk_28 = -120 - ( D_8015F634->rand() & 0x7F );
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vx = D_8015F634->rand() % 320 - 160;
+            rec->unk_0->unk_26.vy = -120 - ( D_8015F634->rand() & 0x7F );
+            rec->unk_0->unk_26.vz = 0;
         }
     }
 }
@@ -211,15 +211,15 @@ void func_8015B264( unk800D2D38_t *rec )
     }
     rec->unk_1C -= D_8015F634->unk_18->unk_410->unk_8;
     rec->unk_1C += rec->unk_16;
-    rec->unk_0->unk_28 += rec->unk_1C >> 4;
+    rec->unk_0->unk_26.vy += rec->unk_1C >> 4;
     rec->unk_1C &= 0xF;
-    if ( rec->unk_0->unk_28 > 120 ) {
+    if ( rec->unk_0->unk_26.vy > 120 ) {
         if ( rec->unk_4 < 0 ) {
             rec->unk_4 = 0;
             return;
         }
-        rec->unk_0->unk_26 = D_8015F634->rand() % 320 - 160;
-        rec->unk_0->unk_28 = -136;
+        rec->unk_0->unk_26.vx = D_8015F634->rand() % 320 - 160;
+        rec->unk_0->unk_26.vy = -136;
     }
 }
 
@@ -281,9 +281,9 @@ void func_8015B44C( unk800D2D38_t *rec )
             rec->unk_0->unk_16 = 0x1000;
             rec->unk_0->unk_10 = 602;
             rec->unk_0->unk_14 = 3;
-            rec->unk_0->unk_26 = D_8015F634->rand() % 320 - 160;
-            rec->unk_0->unk_28 = D_8015F634->rand() % 240 - 120;
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vx = D_8015F634->rand() % 320 - 160;
+            rec->unk_0->unk_26.vy = D_8015F634->rand() % 240 - 120;
+            rec->unk_0->unk_26.vz = 0;
             rec->unk_0->unk_1D = 1;
             rec->unk_14 = D_8015F634->rand() & 0x1F;
             rec->unk_1A = 0;
@@ -291,12 +291,12 @@ void func_8015B44C( unk800D2D38_t *rec )
     } else {
         rec->unk_1A += rec->unk_14;
         if ( rec->unk_18 != 0 ) {
-            rec->unk_0->unk_26 += rec->unk_1A >> 5;
+            rec->unk_0->unk_26.vx += rec->unk_1A >> 5;
         } else {
-            rec->unk_0->unk_26 -= rec->unk_1A >> 5;
+            rec->unk_0->unk_26.vx -= rec->unk_1A >> 5;
         }
         rec->unk_1A &= 0x1F;
-        rec->unk_0->unk_28--;
+        rec->unk_0->unk_26.vy--;
         anim = rec->unk_0;
         entry = &anim->unk_0[anim->unk_14];
         if ( anim->unk_18 == 1 && anim->unk_1A + 1 == entry->unk_0 ) {
@@ -366,22 +366,22 @@ void func_8015B70C( unk800D2D38_t *rec )
             rec->unk_0->unk_16 = 0x1000;
             rec->unk_0->unk_10 = 400;
             rec->unk_0->unk_14 = 23;
-            rec->unk_0->unk_26 = D_8015BDD8[place] + ( D_8015F634->rand() & 0xF ) - 7;
-            rec->unk_0->unk_28 = D_8015BDE8[place] - ( D_8015F634->rand() & 0xF );
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vx = D_8015BDD8[place] + ( D_8015F634->rand() & 0xF ) - 7;
+            rec->unk_0->unk_26.vy = D_8015BDE8[place] - ( D_8015F634->rand() & 0xF );
+            rec->unk_0->unk_26.vz = 0;
             rec->unk_0->unk_1D = 1;
             rec->unk_14 = D_8015F634->rand() & 0xF;
             rec->unk_1A = 0;
         }
     } else {
         rec->unk_1A += rec->unk_14;
-        if ( rec->unk_0->unk_26 >= D_8015BDD8[place] ) {
-            rec->unk_0->unk_26 += rec->unk_1A >> 5;
+        if ( rec->unk_0->unk_26.vx >= D_8015BDD8[place] ) {
+            rec->unk_0->unk_26.vx += rec->unk_1A >> 5;
         } else {
-            rec->unk_0->unk_26 -= rec->unk_1A >> 5;
+            rec->unk_0->unk_26.vx -= rec->unk_1A >> 5;
         }
         rec->unk_1A &= 0x1F;
-        rec->unk_0->unk_28--;
+        rec->unk_0->unk_26.vy--;
         anim = rec->unk_0;
         entry = &anim->unk_0[anim->unk_14];
         rec->unk_16++;

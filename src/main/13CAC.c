@@ -2152,8 +2152,8 @@ void func_8002BE88( unkActorAnim_t *anim, s32 n, s32 dy, s32 project, unk8012CD3
         list = &D_800E1140[n / 2];
         odd = n % 2;
         i = list->unk_0;
-        x = anim->unk_26;
-        y = anim->unk_28;
+        x = anim->unk_26.vx;
+        y = anim->unk_26.vy;
         p = &list->unk_4[i].unk_0[D_80104F08];
         z = &list->unk_5004[i];
         setcode( p, 0x2C );
@@ -2425,10 +2425,10 @@ void func_8002E9D8( u_long *ot, s32 i )
     sh -= 8;
     win = &screen[1];
     if ( D_80120340.unk_0 != 0 && !( D_800D2C50 & 0x40000000 ) ) {
-        win->x = x + ( D_80133DD8.unk_410->unk_28.unk_26 + sw / 2 ) - w / 2;
+        win->x = x + ( D_80133DD8.unk_410->unk_28.unk_26.vx + sw / 2 ) - w / 2;
         D_80120230[1].w = w;
         D_80120230[1].h = h;
-        D_80120230[1].y = y + ( D_80133DD8.unk_410->unk_28.unk_28 + ( sh / 2 - 16 ) ) - h / 2;
+        D_80120230[1].y = y + ( D_80133DD8.unk_410->unk_28.unk_26.vy + ( sh / 2 - 16 ) ) - h / 2;
         func_8002E8C0( win );
         SetDrawArea( &D_80120268[i], win );
     } else {
@@ -2493,8 +2493,9 @@ void func_8002EC48( u_long *ot, s32 buf )
         sprt->v0 = 0xF4;
         sprt->h = 12;
         sprt->w = D_800D2EBC;
-        sprt->x0 = D_80134268.unk_8 + ( pl->unk_28.unk_26 + D_800D3064 / 2 - D_800D2EBC / 2 );
-        sprt->y0 = D_80134268.unk_A + ( pl->unk_28.unk_28 + D_800D3066 / 2 + 12 ) - D_800D2E9C / 2;
+        sprt->x0 = D_80134268.unk_8 + ( pl->unk_28.unk_26.vx + D_800D3064 / 2 - D_800D2EBC / 2 );
+        sprt->y0 = D_80134268.unk_A + ( pl->unk_28.unk_26.vy + D_800D3066 / 2 + 12 )
+                   - D_800D2E9C / 2;
         sprt->clut = GetClut( 0x3C0, 0x10F );
         addPrim( ot, sprt );
         mode = &D_8012CED0[buf];

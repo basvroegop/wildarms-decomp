@@ -66,7 +66,10 @@ typedef struct {
     u8  unk_0;
     u8  unk_1;
     u16 unk_2;
-    u16 unk_4;      // bits 0x1, 0x2; bits 2..6 a 5-bit value (8B14C)
+    u16 unk_4_0 : 2;            // flags 0x1, 0x2 (func_8009D840)
+    u16 unk_4_2 : 5;            // a 5-bit value (func_8009D888; 858BC tests it against a mask)
+    u16 unk_4_7 : 1;
+    u8  unk_5;                  // copied to the unit's unk_10E (func_80070B78)
     u8  unk_6[0x2];
     u8  unk_8;
     u8  unk_9[0x3];
@@ -145,8 +148,10 @@ typedef struct {
 // returns one; placeholder names, R7)
 typedef struct {
     u16 unk_0;                  /* a percentage of the target's (func_8009F188, func_8009F660) */
-    u16 unk_2;                  /* flags 0x1, 0x2; bits 2..6 a 5-bit value; 5BA18 reads the
-                                   high byte alone, 6C9EC the halfword */
+    u16 unk_2_0 : 2;            /* flags 0x1, 0x2 (func_8009EED4, func_8009EEF8) */
+    u16 unk_2_2 : 5;            /* a 5-bit value (func_8009EF1C) */
+    u16 unk_2_7 : 1;
+    u8  unk_3;                  /* copied to the unit's unk_10E (func_80070B78) */
     u8  unk_4;
     u8  unk_5;                  /* a chance out of 100 (func_8009EF48) */
     u8  unk_6[0x4];

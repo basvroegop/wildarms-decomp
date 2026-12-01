@@ -71,9 +71,9 @@ void func_80159D94( s32 n )
             rec->unk_0->unk_1D = 1;
             rec->unk_0->unk_10 = 400;
             rec->unk_0->unk_14 = 30;
-            rec->unk_0->unk_26 = leader->unk_0.unk_4 - layer->unk_C - 160;
-            rec->unk_0->unk_28 = leader->unk_0.unk_8 - layer->unk_10 - 104;
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vx = leader->unk_0.unk_4 - layer->unk_C - 160;
+            rec->unk_0->unk_26.vy = leader->unk_0.unk_8 - layer->unk_10 - 104;
+            rec->unk_0->unk_26.vz = 0;
             return;
         }
     }

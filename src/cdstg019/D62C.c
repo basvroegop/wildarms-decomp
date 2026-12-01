@@ -43,9 +43,9 @@ void func_8015C684( void )
             rec->unk_0->unk_1D = 0;
             rec->unk_0->unk_10 = 403;
             rec->unk_0->unk_14 = 12;
-            rec->unk_0->unk_26 = 320;
-            rec->unk_0->unk_28 = 240;
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vx = 320;
+            rec->unk_0->unk_26.vy = 240;
+            rec->unk_0->unk_26.vz = 0;
         }
     }
 }
@@ -88,11 +88,11 @@ void func_8015C73C( s32 n )
             rec->unk_0->unk_1D = 0;
             rec->unk_0->unk_10 = 403;
             rec->unk_0->unk_14 = 6;
-            rec->unk_0->unk_26 = rec->unk_14 - D_8015F634->unk_1C[0]->unk_C - 160 +
+            rec->unk_0->unk_26.vx = rec->unk_14 - D_8015F634->unk_1C[0]->unk_C - 160 +
                                  D_8015F634->rcos( angle ) * 24 / 4096;
-            rec->unk_0->unk_28 = rec->unk_16 - D_8015F634->unk_1C[0]->unk_10 - 120 +
+            rec->unk_0->unk_26.vy = rec->unk_16 - D_8015F634->unk_1C[0]->unk_10 - 120 +
                                  D_8015F634->rsin( angle ) * 24 / 4096;
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vz = 0;
             count++;
         }
     }
@@ -141,8 +141,8 @@ void func_8015C988( unk800D2D38_t *src, s16 rise )
     rec = D_8015D920;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->unk_4 == 4 && rec->unk_18 == 0 ) {
-            rec->unk_14 = src->unk_0->unk_26 + layer->unk_C + 160;
-            rec->unk_16 = src->unk_0->unk_28 + layer->unk_10 + 120;
+            rec->unk_14 = src->unk_0->unk_26.vx + layer->unk_C + 160;
+            rec->unk_16 = src->unk_0->unk_26.vy + layer->unk_10 + 120;
             rec->unk_0->unk_1A = -1;
             rec->unk_0->unk_18 = 0;
             rec->unk_18 = 1;
@@ -187,9 +187,9 @@ void func_8015CA58( unk800D2D38_t *rec )
         break;
     case 1:
         angle = rec->unk_18;
-        rec->unk_0->unk_26 =
+        rec->unk_0->unk_26.vx =
             rec->unk_14 - layer->unk_C - 160 + D_8015F634->rcos( angle ) * 24 / 4096;
-        rec->unk_0->unk_28 =
+        rec->unk_0->unk_26.vy =
             rec->unk_16 - layer->unk_10 - 120 + D_8015F634->rsin( angle ) * 24 / 4096;
         rec->unk_18 = ( rec->unk_18 - 64 ) & 0xFFF;
         if ( rec->unk_18 == 0 && --rec->unk_1C == 0 ) {
@@ -204,8 +204,8 @@ void func_8015CA58( unk800D2D38_t *rec )
     case 2:
         rec->unk_14 += rec->unk_1A;
         rec->unk_16 += rec->unk_1C;
-        rec->unk_0->unk_26 = rec->unk_14 / 16 - layer->unk_C - 160;
-        rec->unk_0->unk_28 = rec->unk_16 / 16 - layer->unk_10 - 120;
+        rec->unk_0->unk_26.vx = rec->unk_14 / 16 - layer->unk_C - 160;
+        rec->unk_0->unk_26.vy = rec->unk_16 / 16 - layer->unk_10 - 120;
         if ( --rec->unk_18 == 0 ) {
             rec->unk_4 = 0;
         }
@@ -249,11 +249,11 @@ void func_8015CD24( s32 n )
             rec->unk_0->unk_10 = 403;
             rec->unk_0->unk_14 = 7;
             count++;
-            rec->unk_0->unk_26 = rec->unk_14 + ( D_8015F634->rand() & 0x1F ) -
+            rec->unk_0->unk_26.vx = rec->unk_14 + ( D_8015F634->rand() & 0x1F ) -
                                  D_8015F634->unk_1C[0]->unk_C - 176;
-            rec->unk_0->unk_28 = rec->unk_16 + D_8015F634->rand() % 48 -
+            rec->unk_0->unk_26.vy = rec->unk_16 + D_8015F634->rand() % 48 -
                                  D_8015F634->unk_1C[0]->unk_10 - 144;
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vz = 0;
         }
     }
 }
@@ -282,9 +282,9 @@ void func_8015CECC( unk800D2D38_t *rec )
     rec->unk_18 = 20;
     rec->unk_0->unk_1A = -1;
     rec->unk_0->unk_18 = 0;
-    rec->unk_0->unk_26 =
+    rec->unk_0->unk_26.vx =
         rec->unk_14 + ( D_8015F634->rand() & 0x1F ) - D_8015F634->unk_1C[0]->unk_C - 176;
-    rec->unk_0->unk_28 =
+    rec->unk_0->unk_26.vy =
         rec->unk_16 + D_8015F634->rand() % 48 - D_8015F634->unk_1C[0]->unk_10 - 144;
 }
 
@@ -317,8 +317,8 @@ void func_8015D000( unk800D2D38_t *rec )
         rec->unk_18 = 0;
         return;
     }
-    rec->unk_0->unk_26 = rec->unk_14 - layer->unk_C - 160;
-    rec->unk_0->unk_28 = rec->unk_16 - layer->unk_10 - 120;
+    rec->unk_0->unk_26.vx = rec->unk_14 - layer->unk_C - 160;
+    rec->unk_0->unk_26.vy = rec->unk_16 - layer->unk_10 - 120;
     if ( rec->unk_1E == 1 ) {
         rec->unk_16 += 2;
     }
@@ -356,9 +356,9 @@ void func_8015D0E8( s32 n )
             rec->unk_0->unk_1D = 1;
             rec->unk_0->unk_10 = 403;
             rec->unk_0->unk_14 = 5;
-            rec->unk_0->unk_26 = 320;
-            rec->unk_0->unk_28 = 240;
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vx = 320;
+            rec->unk_0->unk_26.vy = 240;
+            rec->unk_0->unk_26.vz = 0;
             break;
         }
     }
@@ -423,13 +423,13 @@ void func_8015D290( unk800D2D38_t *rec )
     rec->unk_1A += rec->unk_14;
     rec->unk_10++;
     rec->unk_1C += rec->unk_16;
-    rec->unk_0->unk_26 = rec->unk_1A / 16;
-    rec->unk_0->unk_28 = rec->unk_1C / 16;
+    rec->unk_0->unk_26.vx = rec->unk_1A / 16;
+    rec->unk_0->unk_26.vy = rec->unk_1C / 16;
     if ( ++rec->unk_8 % 3 == 0 ) {
         func_8015C988( rec, 0 );
     }
-    if ( rec->unk_0->unk_26 < -180 || rec->unk_0->unk_26 > 180 ||
-         rec->unk_0->unk_28 < -140 || rec->unk_0->unk_28 > 140 ) {
+    if ( rec->unk_0->unk_26.vx < -180 || rec->unk_0->unk_26.vx > 180 ||
+         rec->unk_0->unk_26.vy < -140 || rec->unk_0->unk_26.vy > 140 ) {
         rec->unk_14 = 0;
         rec->unk_16 = 0;
     }
@@ -457,8 +457,8 @@ void func_8015D49C( unk800D2D38_t *rec )
         rec->unk_4 = 0;
         return;
     }
-    rec->unk_0->unk_26 = ( rec->unk_14 - rec->unk_1A ) / 16 - layer->unk_C - 160;
-    rec->unk_0->unk_28 = ( rec->unk_16 - rec->unk_1C ) / 16 - layer->unk_10 - 120;
+    rec->unk_0->unk_26.vx = ( rec->unk_14 - rec->unk_1A ) / 16 - layer->unk_C - 160;
+    rec->unk_0->unk_26.vy = ( rec->unk_16 - rec->unk_1C ) / 16 - layer->unk_10 - 120;
     rec->unk_1C += 4;
     if ( ++rec->unk_8 % 7 == 0 ) {
         func_8015C988( rec, 1 );

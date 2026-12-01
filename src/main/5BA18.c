@@ -2070,11 +2070,13 @@ below 0, scaled by func_80080284( unit, 7 ) / 16 and at most 9999; unk_10E[0] ge
 element byte. With state bit 9 its unk_C; the command ids 0x33 (kinds 0xFE and 3 for slot 2)
 and 0xE, 0x47, 0x48 (kind 0xFD) give unk_154 as it is (retail cross-jumps the three returns)
 
-NON_MATCHING: first draft (2026-12-01). Same opcodes as retail (tested with the two fields
-below in a private copy of game_tables.h); left: unit, kind and value rotate through $s0..$s2
-(retail: unit $s2, kind $s1, value $s0). Needs from game_tables.h (requested): a byte unk_5 at
-+5 of UnkEntry_80015F2C and a byte unk_3 at +3 of UnkEntry_8001CC84 (retail reads both with
-lbu); until then this block does not compile
+NON_MATCHING: same opcodes as retail (2026-12-01; the two bytes it reads, unk_5 of
+UnkEntry_80015F2C and unk_3 of UnkEntry_8001CC84, are in game_tables.h now); left: unit, kind
+and value rotate through $s0..$s2 (retail: value $s0, kind $s1, unit $s2). A global-alloc
+priority wall: value is live from the entry (the uninitialised default path), so its priority
+is the lowest of the three. Exact only when every value reference from the multiply on is
+weighted by two loop levels (the tail inside two nested do { } while ( 0 ): a fakematch, R17).
+A third pseudo for the tail (s4) and a static inline helper for it (score 373) do not help
 ================
 */
 s32 func_80070B78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )

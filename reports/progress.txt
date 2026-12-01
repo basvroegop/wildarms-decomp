@@ -1,7 +1,7 @@
 gcc -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -o build/tools/progress tools/src/progress.c tools/src/csrc.c tools/src/elf.c tools/src/mips.c tools/src/module.c tools/src/rules.c tools/src/util.c
 module main (extracted/WILDARMS.EXE)
-  matched under the rules   1429 / 1641  functions ( 87.1%)     348148 / 584320   bytes ( 59.6%)
-  bytes matched             1433 / 1641  functions ( 87.3%)     350180 / 584320   bytes ( 59.9%)
+  matched under the rules   1430 / 1641  functions ( 87.1%)     348760 / 584320   bytes ( 59.7%)
+  bytes matched             1434 / 1641  functions ( 87.4%)     350792 / 584320   bytes ( 60.0%)
  unit src/main/10770.c
   matched under the rules     13 / 15    functions ( 86.7%)       1944 / 5212     bytes ( 37.3%)
   bytes matched               13 / 15    functions ( 86.7%)       1944 / 5212     bytes ( 37.3%)
@@ -78,8 +78,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     16 / 27    functions ( 59.3%)       6588 / 14640    bytes ( 45.0%)
   bytes matched               16 / 27    functions ( 59.3%)       6588 / 14640    bytes ( 45.0%)
  unit src/main/6824C.c
-  matched under the rules     77 / 80    functions ( 96.2%)      15904 / 18336    bytes ( 86.7%)
-  bytes matched               77 / 80    functions ( 96.2%)      15904 / 18336    bytes ( 86.7%)
+  matched under the rules     78 / 80    functions ( 97.5%)      16516 / 18336    bytes ( 90.1%)
+  bytes matched               78 / 80    functions ( 97.5%)      16516 / 18336    bytes ( 90.1%)
  unit src/main/6C9EC.c
   matched under the rules     65 / 74    functions ( 87.8%)      13092 / 18632    bytes ( 70.3%)
   bytes matched               65 / 74    functions ( 87.8%)      13092 / 18632    bytes ( 70.3%)
@@ -2491,11 +2491,11 @@ module cdstg040 (build/blobs/CDSTG_040.BIN)
    __main                       0x8015E76C  0x8 bytes
    __SN_ENTRY_POINT             0x8015E774  0x10 bytes
 module cdstg041 (build/blobs/CDSTG_041.BIN)
-  matched under the rules     25 / 26    functions ( 96.2%)       5120 / 5356     bytes ( 95.6%)
-  bytes matched               25 / 26    functions ( 96.2%)       5120 / 5356     bytes ( 95.6%)
+  matched under the rules     26 / 26    functions (100.0%)       5356 / 5356     bytes (100.0%)
+  bytes matched               26 / 26    functions (100.0%)       5356 / 5356     bytes (100.0%)
  unit src/cdstg041/9290.c
-  matched under the rules     20 / 21    functions ( 95.2%)       4532 / 4768     bytes ( 95.1%)
-  bytes matched               20 / 21    functions ( 95.2%)       4532 / 4768     bytes ( 95.1%)
+  matched under the rules     21 / 21    functions (100.0%)       4768 / 4768     bytes (100.0%)
+  bytes matched               21 / 21    functions (100.0%)       4768 / 4768     bytes (100.0%)
  unit src/cdstg000/103D0.c
   matched under the rules      5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
@@ -2561,11 +2561,11 @@ module cdstg045 (build/blobs/CDSTG_045.BIN)
    __main                       0x80157628  0x8 bytes
    __SN_ENTRY_POINT             0x80157630  0x10 bytes
 module cdstg046 (build/blobs/CDSTG_046.BIN)
-  matched under the rules     15 / 21    functions ( 71.4%)       2508 / 6428     bytes ( 39.0%)
-  bytes matched               15 / 21    functions ( 71.4%)       2508 / 6428     bytes ( 39.0%)
+  matched under the rules     18 / 21    functions ( 85.7%)       2956 / 6428     bytes ( 46.0%)
+  bytes matched               18 / 21    functions ( 85.7%)       2956 / 6428     bytes ( 46.0%)
  unit src/cdstg046/9B60.c
-  matched under the rules     10 / 16    functions ( 62.5%)       1920 / 5840     bytes ( 32.9%)
-  bytes matched               10 / 16    functions ( 62.5%)       1920 / 5840     bytes ( 32.9%)
+  matched under the rules     13 / 16    functions ( 81.2%)       2368 / 5840     bytes ( 40.5%)
+  bytes matched               13 / 16    functions ( 81.2%)       2368 / 5840     bytes ( 40.5%)
  unit src/cdstg000/103D0.c
   matched under the rules      5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)

@@ -133,7 +133,7 @@ void func_8003E4C0( unk8012DEA8_t *rec )
         x = body->unk_4 - layer->unk_C - D_800D3064 / 2;
     }
     v = x * D_800D2C48;
-    rec->unk_0.unk_26 = v;
+    rec->unk_0.unk_26.vx = v;
     scale = D_800D2C4C;
     if ( D_800D2FB4 ) {
         if ( D_800D2FB4 & 0x80 ) {
@@ -147,7 +147,7 @@ void func_8003E4C0( unk8012DEA8_t *rec )
         y = body->unk_8 - layer->unk_10;
         v = ( y - D_800D3066 / 2 ) * scale;
     }
-    rec->unk_0.unk_28 = v;
+    rec->unk_0.unk_26.vy = v;
     if ( func_8002C0F8( &rec->unk_0, body->unk_C >> 5, -1, NULL ) ) {
         rec->unk_60 = 0;
     }
@@ -445,7 +445,7 @@ void func_80040140( unk8012DEA8_t *rec )
         x = body->unk_4 - layer->unk_C - D_800D3064 / 2;
     }
     v = x * D_800D2C48;
-    rec->unk_0.unk_26 = v;
+    rec->unk_0.unk_26.vx = v;
     scale = D_800D2C4C;
     if ( D_800D2FB4 ) {
         if ( D_800D2FB4 & 0x80 ) {
@@ -459,7 +459,7 @@ void func_80040140( unk8012DEA8_t *rec )
         y = body->unk_8 - layer->unk_10;
         v = ( y - D_800D3066 / 2 ) * scale;
     }
-    rec->unk_0.unk_28 = v;
+    rec->unk_0.unk_26.vy = v;
     func_8002C0F8( &rec->unk_0, 0, -1, NULL );
     if ( D_800D2CE0 != 0 && --rec->unk_6C <= rec->unk_0.unk_1E ) {
         rec->unk_0.unk_1E--;
@@ -497,14 +497,14 @@ INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80040420);
 ================
 func_8004088C
 
-Places anim's draw area (unk_26, unk_28) at body's place on layer, centred on the screen
+Places anim's draw area (unk_26.vx, unk_26.vy) at body's place on layer, centred on the screen
 (D_800D3064 x D_800D3066) and scaled by D_800D2C48, D_800D2C4C
 ================
 */
 void func_8004088C( unkActorAnim_t *anim, unkActorBody_t *body, unk80120280_t *layer )
 {
-    anim->unk_26 = ( body->unk_4 - layer->unk_C - D_800D3064 / 2 ) * D_800D2C48;
-    anim->unk_28 = ( body->unk_8 - layer->unk_10 - D_800D3066 / 2 ) * D_800D2C4C;
+    anim->unk_26.vx = ( body->unk_4 - layer->unk_C - D_800D3064 / 2 ) * D_800D2C48;
+    anim->unk_26.vy = ( body->unk_8 - layer->unk_10 - D_800D3066 / 2 ) * D_800D2C4C;
 }
 
 /*
@@ -845,7 +845,7 @@ s32 func_800426A0( s32 kind, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
             rec->unk_30.unk_C = rec->unk_78 = arg5;
             rec->unk_30.unk_20 = arg6;
             rec->unk_30.unk_26 = arg7;
-            rec->unk_0.unk_26 = rec->unk_0.unk_28 = rec->unk_0.unk_2A = 0;
+            rec->unk_0.unk_26.vx = rec->unk_0.unk_26.vy = rec->unk_0.unk_26.vz = 0;
             rec->unk_7C = arg8;
             D_800C7EA4[rec->unk_60].unk_0( rec, arg1, arg2 );
             D_800D2F8C = ( D_800D2F8C + 1 ) % 40;

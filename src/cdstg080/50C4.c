@@ -261,10 +261,10 @@ void func_801547EC( s32 n )
             rec->unk_0->unk_10 = 400;
             rec->unk_0->unk_14 = 5;
             rec->unk_0->unk_1E = rec->unk_0->unk_1F = rec->unk_0->unk_20 = 0x80;
-            rec->unk_0->unk_26 = count * 16 - layer->unk_C - 32;
-            rec->unk_0->unk_28 = 32 - layer->unk_10;
+            rec->unk_0->unk_26.vx = count * 16 - layer->unk_C - 32;
+            rec->unk_0->unk_26.vy = 32 - layer->unk_10;
             count++;
-            rec->unk_0->unk_2A = 0;
+            rec->unk_0->unk_26.vz = 0;
         }
     }
 }

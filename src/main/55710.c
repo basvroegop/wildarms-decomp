@@ -326,9 +326,10 @@ void func_80066BBC( u_long **ot, s32 buf )
                 }
                 x = ( e->unk_8 >> 5 ) + 160;
                 y = ( e->unk_4 >> 5 ) - 120;
-                prim = func_800647A0( D_80133DD8.unk_410->unk_28.unk_26 + x + D_80134268.unk_8,
-                                      D_80133DD8.unk_410->unk_28.unk_28 - y + D_80134268.unk_A - 32,
-                                      ot[4] + 1, prim, e->unk_0 );
+                prim = func_800647A0(
+                    D_80133DD8.unk_410->unk_28.unk_26.vx + x + D_80134268.unk_8,
+                    D_80133DD8.unk_410->unk_28.unk_26.vy - y + D_80134268.unk_A - 32,
+                    ot[4] + 1, prim, e->unk_0 );
             }
         }
     }
