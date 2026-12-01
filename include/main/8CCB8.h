@@ -267,6 +267,7 @@ void func_800A385C( UnkEffectEntry_80087A74 *entry, VECTOR pos, s32 far, s32 spr
 void func_800A39A4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
 void func_800A3FEC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
 void func_800A43C8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
+void func_800A4EB4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
 void func_800A52C4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
 void *func_800A6510( s32 i );
 void func_800A6548( void );
