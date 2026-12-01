@@ -1984,7 +1984,7 @@ func_800A17F0
 Sets up obj for an effect entry
 ================
 */
-void func_800A17F0( UnkEffectEntry_80087A74 *entry, UnkObj_800A17F0 *obj, s16 arg2, u8 arg3 )
+void func_800A17F0( UnkEffectEntry_80087A74 *entry, UnkObj_800A17F0 *obj, s32 arg2, s32 arg3 )
 {
     obj->unk_50.unk_18 = arg2;
     obj->unk_50.unk_1A = -1;

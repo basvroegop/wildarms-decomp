@@ -447,6 +447,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | Recordgrootte bij `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C` | `D_800D2E12` (= `D_800D2E0C`+6, als byte gebruikt), `D_800D2DFA`; `func_8008225C` (712B4) en `func_800871B4` (74684) zijn exact met `D_800D2DFA` als losse `s16`; maar `UnkStruct_800D2E04` is 8 bytes en 7EDCC gebruikt `unk_6` (2026-11-29) | records van 6 bytes met losse +6-globals, of 8 bytes met een member op +6 |
 | 8CCB8's `.sbss` in de dot-vorm met `D_800D2B20`/`D_800D2B28` als `static` | 8CCB8: `func_800A5AC4` (sjabloon van cdef05 `func_8017E8B0`), later `func_800A4794`: retail spreekt `D_800D2B20` aan als `$gp+1`/`+2`, wat alleen kan bij een definitie in 8CCB8's eigen `.sbss`, niet als common. Retail's `.sbss` is 0x10 bytes; 10 daarvan hebben geen bekende gebruiker | de statics plus de ongebruikte ruimte definiëren (lijkt op B2, maar dan voor data), of open laten |
 | Registerprioriteit door een ongeïnitialiseerde local | 5BA18 `func_80070B78`: dezelfde opcodes als retail, drie registers gewisseld; `value` is ongeïnitialiseerd op het default-pad van de switch, dus de allocator rekent hem live vanaf de entry. Alleen exact met twee geneste `do { } while ( 0 )` (fakematch) | een andere bron of open laten |
+| `D_80117A38` als groter of ongesized object | 1EEF4 `func_800329B8`: retail houdt het adres van `D_80117A38` over een call in `$s0`, wat GCC alleen doet bij een object dat niet klein is (> 8 bytes of zonder grootte). Met `s32[3]` en `[0]` is de functie byte-exact, maar het object lijkt een losse 4-byte variabele tussen `D_80117A18` en libcd's `D_80117A3C` | hoort hij bij een groter object (eigenaar?), of open laten; de `extern x[]`-vorm is verboden |
 | Welke callee een waarde teruggeeft | 48D0C: `func_8005C130`; **(2026-12-01)** `func_8006CF68` is uitgevoerd onder A (`func_8007A294`/`func_8007A8AC` matched); `func_8006CF34` is zijn regel-voor-regel-tweeling, een zachte aanwijzing voor `func_80067F00`; **nieuw (sweep 2026-12-01):** 5BA18 `func_8007A294`/`func_8007A8AC` worden exact als `func_8006CF68` niet-void is (alle 21 exacte permuter-states veranderen alleen die declaratie), `func_80067F00` als één van `func_8006CE9C`/`func_8006CF34`/`func_80071184` niet-void is; alle 5BA18-voids als `s32` breekt alleen `func_80078DB0` (`func_8006CE70` moet void blijven) | `func_8005C054`, `func_80045954` of `func_80057DEC` als impliciete `int` |
 | Eigenaar van het leadblok 0x80011420–0x80011498 | 13CAC: `func_8002FAA8` schrijft er tijdens het draaien in (dus minstens deels data, geen rodata) | welke unit het bezit, en of het data is |
 | `func_80079FA8` krijgt een pointer waar main een `VECTOR` by value declareert | cdgd00: `func_8017C01C` (retail geeft `&pos` mee) | een declaratie aan de overlaykant (R1/R6-botsing) of een aanroep zonder prototype (R25) |
@@ -485,16 +486,9 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   K&R onder besluit A, `unkActorAnim_t.unk_26` als `SVECTOR`, `unk8010DFB8_t.unk_BC`/`unk_C0`, tabelrecords met bitfields).
   `D_800D2EE8` blijft signed (main's `func_80044F88` bewijst het); de unsigned view hoort bij cdstg's interfaceveld `unk_64`.
   De `<rand.h>`- en prototypegaten in cdef06, cdgd18, cdgd01 en cdgd06 zijn gedicht (overlays deel 10).
-- **Open uit main-lane 8 (2026-12-01)** (patches met alle gebruikers in `/mnt/user/appdata/wildarms-wt/patches-main8/`):
-  - `unk8012D130_t`: `s8 unk_3[3]` (partylid per slot) in plaats van `unk_3` + `unk_4[2]`; en `unk801341E8_t.unk_C` als
-    `s16 unk_C, unk_E`. Sluit `func_80030A14` (byte-exact).
-  - `unk801341E8_t` +0x58..+0x5F als sub-struct van 8 bytes ("dash", via `&pl->unk_58`; `func_800329B8`; ±15 plekken).
-  - `unk801341E8_t` +0x60..+0x73 als sub-struct van 0x14 bytes ("lift", via `&pl->unk_60`; `func_8003214C`,
-    `func_800313FC`; ±20 plekken).
-  - `33EE8.h`: prototype `func_80046908( void )`.
-- **Afwerkpunt: snelheidstest op de framerteller.** 1EEF4 test `!( D_801322B8.unk_0 & N )` met N = 0, 3, 7 (drie keer
-  met 0 in `func_800349A4`). Waarschijnlijk een macro of benoemde constante in het origineel; herstel hem als macro
-  (R16). Mogelijk verklaart hij ook 2D704 `func_8003E754` (leest de teller en gooit de waarde weg).
+- **Header-lane ronde 14 (2026-12-01):** de verzoeken uit main-lane 8 en overlays deel 11 zijn verwerkt (dash- en
+  lift-sub-structs, `VSYNC_EVERY( mask )` in `10770.h` (verzonnen naam), `func_800A17F0( …, s32, s32 )`). Open: de draft van
+  55710 `func_80067D60` gebruikt membernamen die niet meer bestaan (al stuk vóór deze ronde).
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;

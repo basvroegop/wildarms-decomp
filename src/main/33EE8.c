@@ -3455,7 +3455,7 @@ void func_8004AA90( unkGame_t *game, s32 kind )
 
     player = game->unk_410;
     if ( D_800D2FB4 == 0 && D_800D2C38 == 0 && kind != 0xFF && player->unk_14A.unk_0 == 0
-         && !func_8003126C() && player->unk_58 == 0 && player->unk_60 == 0
+         && !func_8003126C() && player->unk_58.unk_0 == 0 && player->unk_60.unk_0 == 0
          && !( game->unk_408->unk_0.unk_0 & 0x80 ) && !( player->unk_18 & 0x8E000 )
          && ( player->unk_14A.unk_2 != 4 || !func_80042870( 0x10 ) ) ) {
         player->unk_14A.unk_0 = 1;
@@ -3565,7 +3565,7 @@ s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
             break;
         case -1:
         case -2:
-            if ( pl->unk_58 == 0 ) {
+            if ( pl->unk_58.unk_0 == 0 ) {
                 act->unk_0 = 0;
             } else if ( act->unk_0 == -1 ) {
                 x = game->unk_408->unk_0.unk_4;
@@ -4691,8 +4691,8 @@ s32 func_8004D174( void )
                     func_8003B11C( D_800D2630 );
                 }
             }
-            if ( kept && D_80133DD8.unk_410->unk_60 != 0 ) {
-                D_80133DD8.unk_410->unk_60 = 0;
+            if ( kept && D_80133DD8.unk_410->unk_60.unk_0 != 0 ) {
+                D_80133DD8.unk_410->unk_60.unk_0 = 0;
             }
             func_8003E324( 1 );
             func_8004CF78( x, z, dir );
@@ -6176,8 +6176,8 @@ s32 func_80050464( s32 pad )
             // the test for a new actor under flag 0x10000 is written in both branches: retail
             // jumps from the first into the one copy GCC keeps (cross-jumping)
             if ( ( pad & 0x200000 ) && pl->unk_F2 == 0 && pl->unk_F8 == 0 && pl->unk_14A.unk_0 == 0
-                 && pl->unk_74.unk_0 == 0 && pl->unk_E0 == 0 && pl->unk_E8 == 0 && pl->unk_60 == 0
-                 && func_80042870( 0x10 ) == 0 && ok ) {
+                 && pl->unk_74.unk_0 == 0 && pl->unk_E0 == 0 && pl->unk_E8 == 0
+                 && pl->unk_60.unk_0 == 0 && func_80042870( 0x10 ) == 0 && ok ) {
                 if ( !( game->unk_408->unk_2C & 0x10000 ) ) {
                     touch = 1;
                     func_8003296C( &D_80133DD8 );
@@ -6196,7 +6196,7 @@ s32 func_80050464( s32 pad )
             if ( touch ) {
                 bits = game->unk_408->unk_2C;
                 if ( bits & 4 ) {
-                    if ( pl->unk_60 == 0 ) {
+                    if ( pl->unk_60.unk_0 == 0 ) {
                         func_8003205C( game );
                         game->unk_408->unk_0.unk_24 = D_800D2D4E;
                     }

@@ -81,7 +81,7 @@ s32 func_8015D0C4( void )
 
     player = D_8015F634->unk_18->unk_410;
     result = 0;
-    if ( player->unk_5C <= 0 ) {
+    if ( player->unk_58.unk_4 <= 0 ) {
         result = 1;
         if ( player->unk_74.unk_0 != 0 ) {
             result = 2;
@@ -116,11 +116,11 @@ void func_8015D134( void )
     player = game->unk_410;
     leader->unk_0.unk_24 = 0;
     leader->unk_0.unk_0 &= ~0x100;
-    player->unk_5E = D_8015F634->unk_18->unk_410->unk_0;
+    player->unk_58.unk_6 = D_8015F634->unk_18->unk_410->unk_0;
     D_801600EC = 0;
-    player->unk_5C = 0x400;
-    player->unk_58 = 1;
-    player->unk_5A = 3;
+    player->unk_58.unk_4 = 0x400;
+    player->unk_58.unk_0 = 1;
+    player->unk_58.unk_2 = 3;
 }
 
 /*

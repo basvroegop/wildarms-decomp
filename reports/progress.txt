@@ -1,7 +1,7 @@
 gcc -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -o build/tools/progress tools/src/progress.c tools/src/csrc.c tools/src/elf.c tools/src/mips.c tools/src/module.c tools/src/rules.c tools/src/util.c
 module main (extracted/WILDARMS.EXE)
-  matched under the rules   1436 / 1641  functions ( 87.5%)     353776 / 584320   bytes ( 60.5%)
-  bytes matched             1440 / 1641  functions ( 87.8%)     355808 / 584320   bytes ( 60.9%)
+  matched under the rules   1439 / 1641  functions ( 87.7%)     358920 / 584320   bytes ( 61.4%)
+  bytes matched             1443 / 1641  functions ( 87.9%)     360952 / 584320   bytes ( 61.8%)
  unit src/main/10770.c
   matched under the rules     13 / 15    functions ( 86.7%)       1944 / 5212     bytes ( 37.3%)
   bytes matched               13 / 15    functions ( 86.7%)       1944 / 5212     bytes ( 37.3%)
@@ -27,14 +27,14 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules      0 / 1     functions (  0.0%)          0 / 108      bytes (  0.0%)
   bytes matched                0 / 1     functions (  0.0%)          0 / 108      bytes (  0.0%)
  unit src/main/1EEF4.c
-  matched under the rules     65 / 80    functions ( 81.2%)      13420 / 37600    bytes ( 35.7%)
-  bytes matched               65 / 80    functions ( 81.2%)      13420 / 37600    bytes ( 35.7%)
+  matched under the rules     67 / 80    functions ( 83.8%)      17304 / 37600    bytes ( 46.0%)
+  bytes matched               67 / 80    functions ( 83.8%)      17304 / 37600    bytes ( 46.0%)
  unit src/main/281D4.c
   matched under the rules     41 / 46    functions ( 89.1%)      11420 / 21808    bytes ( 52.4%)
   bytes matched               41 / 46    functions ( 89.1%)      11420 / 21808    bytes ( 52.4%)
  unit src/main/2D704.c
-  matched under the rules     31 / 44    functions ( 70.5%)       9568 / 26596    bytes ( 36.0%)
-  bytes matched               31 / 44    functions ( 70.5%)       9568 / 26596    bytes ( 36.0%)
+  matched under the rules     32 / 44    functions ( 72.7%)      10828 / 26596    bytes ( 40.7%)
+  bytes matched               32 / 44    functions ( 72.7%)      10828 / 26596    bytes ( 40.7%)
  unit src/main/33EE8.c
   matched under the rules    203 / 216   functions ( 94.0%)      48372 / 54892    bytes ( 88.1%)
   bytes matched              204 / 216   functions ( 94.4%)      48864 / 54892    bytes ( 89.0%)
@@ -127,8 +127,8 @@ module main (extracted/WILDARMS.EXE)
   bytes matched                9 / 12    functions ( 75.0%)       1492 / 3512     bytes ( 42.5%)
  MATCH-PENDING (bytes match, a [match] rule fails): 4
    func_8004F9D8                src/main/33EE8.c:5809: R17 self-assignment
-   func_8005FE24                src/main/48D0C.c:1884: R17 local 'rect' is never used
-   func_800602F8                src/main/48D0C.c:2047: R17 local 'rect' is never used
+   func_8005FE24                src/main/48D0C.c:1885: R17 local 'rect' is never used
+   func_800602F8                src/main/48D0C.c:2048: R17 local 'rect' is never used
    func_80063B00                src/main/51BE4.c:748: R17 self-assignment
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.txt; excluded from both numbers): 514
@@ -1658,11 +1658,11 @@ module cdef03 (build/blobs/CDEF_03.BIN)
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.cdef03.txt; excluded from both numbers): 0
 module cdef04 (build/blobs/CDEF_04.BIN)
-  matched under the rules      5 / 6     functions ( 83.3%)       1212 / 2624     bytes ( 46.2%)
-  bytes matched                5 / 6     functions ( 83.3%)       1212 / 2624     bytes ( 46.2%)
+  matched under the rules      6 / 6     functions (100.0%)       2624 / 2624     bytes (100.0%)
+  bytes matched                6 / 6     functions (100.0%)       2624 / 2624     bytes (100.0%)
  unit src/cdef04/0.c
-  matched under the rules      5 / 6     functions ( 83.3%)       1212 / 2624     bytes ( 46.2%)
-  bytes matched                5 / 6     functions ( 83.3%)       1212 / 2624     bytes ( 46.2%)
+  matched under the rules      6 / 6     functions (100.0%)       2624 / 2624     bytes (100.0%)
+  bytes matched                6 / 6     functions (100.0%)       2624 / 2624     bytes (100.0%)
  MATCH-PENDING (bytes match, a [match] rule fails): 0
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.cdef04.txt; excluded from both numbers): 0

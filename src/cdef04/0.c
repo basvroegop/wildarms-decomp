@@ -96,8 +96,6 @@ s32 func_8017C170( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdef04/nonmatchings/0", func_8017C270);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017C270
@@ -110,9 +108,6 @@ on every even frame above 2 (not entry 4) a burst of kind 0x64 starts at the ent
 the entry's scale; the step ends when no entry has frames left. Step 3: the entries count their
 frames back up to 32, showing model D_8012D3F0's unk_C (entry 4: unk_10), flag 1 on even
 frames; then the record takes one from D_800D3034 and is freed (func_800A189C)
-NON_MATCHING: byte-exact once func_800A17F0 takes int arguments (8CCB8.h declares s16 arg2,
-u8 arg3: retail passes the model id as the full lw word, which an s16 parameter narrows to lh).
-Every gate stays green with `s32 arg2, s32 arg3` in 8CCB8.h and 8CCB8.c (header request)
 ================
 */
 void func_8017C270( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
@@ -232,8 +227,6 @@ void func_8017C270( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         break;
     }
 }
-#endif
-
 
 /*
 ================

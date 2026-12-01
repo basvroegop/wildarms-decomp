@@ -1310,7 +1310,7 @@ func_8003CB6C
 */
 void func_8003CB6C( UnkActor_8003ADE8 *actor, s32 time )
 {
-    if ( D_80133DD8.unk_410->unk_60 == 0 ) {
+    if ( D_80133DD8.unk_410->unk_60.unk_0 == 0 ) {
         actor->unk_90 |= 0x40000000;
         if ( time < 0 ) {
             actor->unk_90 |= 0x20000000;

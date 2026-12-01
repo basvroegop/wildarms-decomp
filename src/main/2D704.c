@@ -157,11 +157,6 @@ void func_8003E4C0( unk8012DEA8_t *rec )
 }
 #endif
 
-#ifdef NON_MATCHING
-// NON_MATCHING: exact but for one extra read in each of kinds 9, 10 and 11: retail reads the
-// volatile VSync counter D_801322B8.unk_0 twice (lw $v1, then lw $a1) and uses only the second
-// for the % 24 (unsigned: multu, srl). Tried: the counter as u32 (cast and in the type), % 24U,
-// a non-volatile object, a volatile u32 member; all read it once
 /*
 ================
 func_8003E754
@@ -213,14 +208,18 @@ void func_8003E754( unk8012DEA8_t *rec, s32 id, s32 arg2 )
         flags = 2;
         break;
     case 9:
-        body->unk_20 = (u32)D_801322B8.unk_0 % 24;
+        if ( VSYNC_EVERY( 0 ) ) {
+            body->unk_20 = (u32)D_801322B8.unk_0 % 24;
+        }
         angle = body->unk_20 * 170;
         rec->unk_70 -= rsin( angle ) / 512;
         rec->unk_74 += rcos( angle ) / 512;
         rec->unk_68 = 0;
         break;
     case 10:
-        body->unk_20 = (u32)D_801322B8.unk_0 % 24;
+        if ( VSYNC_EVERY( 0 ) ) {
+            body->unk_20 = (u32)D_801322B8.unk_0 % 24;
+        }
         angle = body->unk_20 * 170;
         rec->unk_70 -= rsin( angle ) / 1024;
         rec->unk_74 += rcos( angle ) / 1024;
@@ -229,7 +228,9 @@ void func_8003E754( unk8012DEA8_t *rec, s32 id, s32 arg2 )
         body->unk_20 = -1;
         break;
     case 11:
-        body->unk_20 = (u32)D_801322B8.unk_0 % 24;
+        if ( VSYNC_EVERY( 0 ) ) {
+            body->unk_20 = (u32)D_801322B8.unk_0 % 24;
+        }
         angle = body->unk_20 * 170;
         rec->unk_70 -= rsin( angle ) / 1024;
         rec->unk_74 += rcos( angle ) / 1024;
@@ -243,9 +244,6 @@ void func_8003E754( unk8012DEA8_t *rec, s32 id, s32 arg2 )
     func_8002B6B4( &rec->unk_0, id, arg2, 0, flags, 1 );
     rec->unk_0.unk_1D = body->unk_26;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003E754);
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003EC40);
 
@@ -1566,7 +1564,7 @@ s32 func_80044360( unkActorBody_t *body, s32 *dx, s32 *dz, s32 mode )
             adz = ddz < 0 ? -ddz : ddz;
             if ( adx <= hw && adz <= hd )
             if ( adx < hw && adz < hd ) {
-                if ( body == &D_80133DD8.unk_408->unk_0 && D_80133DD8.unk_410->unk_60 == 0
+                if ( body == &D_80133DD8.unk_408->unk_0 && D_80133DD8.unk_410->unk_60.unk_0 == 0
                      && D_80134B58[i][j] == 5 ) {
                     D_800D304E++;
                     continue;

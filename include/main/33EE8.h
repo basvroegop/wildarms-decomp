@@ -137,6 +137,7 @@ void func_80046274( unkCharacter_t *ch, s32 slot, s32 list );   // fills D_80106
 void func_800465D8( s32 id, s32 level );
 s32  func_800467C4( s32 id, s32 exp );    // levels gained
 void func_800468F8( void );
+void func_80046908( void );
 void func_80046BFC( unkCharacter_t *ch, s32 id );
 void func_80046CE8( unkCharacter_t *ch, s32 id, s32 clamp );
 void func_80046E1C( unkCharacter_t *ch );

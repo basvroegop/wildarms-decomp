@@ -322,6 +322,27 @@ typedef struct {
     s16     unk_A;
 } unk801341E8Entry_t;
 
+// the dash in unk801341E8_t.unk_58 (invented name, R7). A struct: func_800329B8 reaches all
+// four halfwords through a pointer to it
+typedef struct {
+    s16     unk_0;          // 0 off, 1 building up, 2 slowing down
+    s16     unk_2;          // its stage: 1 started, 2 or 3 running at speed
+    s16     unk_4;          // its speed, up to D_800D2D16
+    s16     unk_6;          // the direction it runs in
+} unk801341E8Dash_t;
+
+// the actor the player carries, unk801341E8_t.unk_60 (invented name, R7). A struct:
+// func_8003214C reaches it through a pointer to it
+typedef struct {
+    s16     unk_0;          // the actor's id + 1 (func_8003205C), negated once grabbed
+    s16     unk_2;          // its state, 1..6 (func_8003214C)
+    s16     unk_4;          // frames of the state
+    s16     unk_6;
+    s32     unk_8;          // x and z distance from the leader
+    s32     unk_C;
+    s32     unk_10;         // its height, up to 23
+} unk801341E8Lift_t;
+
 // the knock-back in unk801341E8_t.unk_74 (placeholder names, R7). A struct: func_80033134 reads
 // its unk_0 through a pointer to it
 typedef struct {
@@ -356,7 +377,8 @@ typedef struct {
     s16                 unk_2;
     s32                 unk_4;      // the step x and z of the frame (func_800659B0)
     s32                 unk_8;
-    u8                  unk_C[0x4];
+    s16                 unk_C;      // x and z in tiles: unk_408's unk_4, unk_8 / 16
+    s16                 unk_E;      // (func_80030A14)
     s16                 unk_10;
     s16                 unk_12;
     s32                 unk_14;
@@ -366,17 +388,8 @@ typedef struct {
     s32                 unk_20;     // the tile it stands on (func_800374A0)
     unk80120280_t       *unk_24;    // the layer record of the map (func_80026EF0, func_8002F42C)
     unkActorAnim_t      unk_28;
-    s16                 unk_58;
-    s16                 unk_5A;
-    s16                 unk_5C;
-    s16                 unk_5E;
-    s16                 unk_60;
-    s16                 unk_62;
-    s16                 unk_64;
-    s16                 unk_66;
-    s32                 unk_68;
-    s32                 unk_6C;
-    s32                 unk_70;
+    unk801341E8Dash_t   unk_58;
+    unk801341E8Lift_t   unk_60;
     unk801341E8Knock_t  unk_74;
     unk801341E8Pair_t   unk_7C;
     unk801341E8Entry_t  unk_80[8];
@@ -591,8 +604,8 @@ typedef struct {
     u8      unk_0;          // passed to func_8004BB0C (func_8004BD4C)
     u8      unk_1;          // words per entry of a layer's unk_28 (func_8002F130)
     u8      unk_2;          // nonzero: the map has resource -4's second part (func_8004BBE4)
-    s8      unk_3;          // func_80030A14
-    u8      unk_4[0x2];
+    s8      unk_3[3];       // per party slot: the character id a new party starts with, < 0
+                            // for none (func_80030A14)
     u8      unk_6[3];       // per character id: the actor kind of a character not in the party
                             // (func_8003AA14)
     u8      unk_9;          // func_8003AA14, func_800374A0, func_8004F618

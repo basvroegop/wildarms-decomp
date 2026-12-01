@@ -30,7 +30,7 @@ func_8015F3F8
 */
 s32 func_8015F3F8( void )
 {
-    return D_8015F634->unk_18->unk_410->unk_58;
+    return D_8015F634->unk_18->unk_410->unk_58.unk_0;
 }
 
 /*

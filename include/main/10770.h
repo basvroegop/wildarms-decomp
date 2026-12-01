@@ -90,6 +90,10 @@ extern VECTOR           D_800C7640;         // .data: the scale func_80021644 us
 extern s32              D_800D2EE8;         // subtracted from the view's translation z
 // volatile: shared with the VSync and DrawSync callbacks
 extern volatile unk801322B8_t D_801322B8;
+// true on every (mask + 1)th VSync, mask 2^n - 1 (invented name, R7). A macro: 1EEF4 tests the
+// counter this way with masks 7, 3 and 0, and with 0 retail still loads the volatile counter
+// for nothing (func_800349A4, 2D704's func_8003E754, which then loads it again for its % 24)
+#define VSYNC_EVERY( mask )     ( !( D_801322B8.unk_0 & ( mask ) ) )
 extern jmp_buf          D_8012CBE8;         // main's setjmp, longjmp'd to by func_80021D14
 
 // main()'s OTs (decision F): a local array u_long *ot[5] of main, which it fills each frame with

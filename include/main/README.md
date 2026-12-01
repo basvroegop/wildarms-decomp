@@ -45,7 +45,7 @@ its `prefix_topic.c` name.
 | `game_tables.h` | the const game tables 0x80011A90-0x8001E50C and their record types; the fonts in the zero table 0x8001F110-0x80020910 | open (unattributed rodata); shared-headers lane |
 | `btl_local.h` | the battle context, group, unit and command types, the context's state record and number records, `Btl_SetState`, the shared battle objects (`D_800D2DB8`, `D_800D2C3C`, ...), the battle overlay prototypes | the battle units together; shared-headers lane |
 | `mouse.h` | the PsyQ 3.0 mouse library (`MOUSE.OBJ`), which no SDK header declares: `InitMouse`, `RangeMouse`, `SenseMouse`, `SetMouse`, `MouseRead` and its record `mouseRead_t` (an R6 exception) | shared-headers lane |
-| `10770.h` | the system globals, text spacing and colour | 10770 |
+| `10770.h` | the system globals, text spacing and colour, the frame timing `D_801322B8` and its rate test `VSYNC_EVERY` | 10770 |
 | `11D28.h`, `12B34.h`, `1EE88.h`, `1EEF4.h`, `515FC.h`, `546B4.h`, `6491C.h`, `6824C.h`, `712B4.h`, `74684.h`, `7762C.h`, `8ACEC.h`, `8CCB8.h`, `966F8.h`, `9E058.h` | that unit's prototypes and data | the unit |
 | `11BCC.h` | the system start-up and shut-down, the BIOS reset vector `D_800C7650` | 11BCC |
 | `123A8.h` | the file layer: the PCsim name tables, the CD positions and file-id lists | 123A8 |
