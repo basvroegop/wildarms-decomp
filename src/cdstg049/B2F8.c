@@ -374,7 +374,41 @@ s32 func_8015B7BC( s32 kind )
     return i;
 }
 
-INCLUDE_ASM("asm/cdstg049/nonmatchings/B2F8", func_8015B818);
+/*
+================
+func_8015B818
+
+Init handler: takes the first free record for handler n, between the actors of kind 87 + script
+variables 0 and 1 (their places unk_14, unk_16 and unk_1A, unk_1C, their indexes unk_18 and
+unk_1E): its place (unk_8, unk_C) is half way, unk_10 cleared
+================
+*/
+void func_8015B818( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             id;
+    s32             i;
+
+    rec = D_8015E728;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            id = func_8015B7BC( D_8015F634->unk_44->unk_0[0].n + 87 );
+            rec->unk_14 = D_8015F634->unk_2C[id].unk_3C.unk_4;
+            rec->unk_16 = D_8015F634->unk_2C[id].unk_3C.unk_8;
+            rec->unk_18 = id;
+            id = func_8015B7BC( D_8015F634->unk_44->unk_0[1].n + 87 );
+            rec->unk_1A = D_8015F634->unk_2C[id].unk_3C.unk_4;
+            rec->unk_1C = D_8015F634->unk_2C[id].unk_3C.unk_8;
+            rec->unk_1E = id;
+            rec->unk_8 = rec->unk_14 + ( rec->unk_1A - rec->unk_14 ) / 2;
+            rec->unk_C = rec->unk_16 + ( rec->unk_1C - rec->unk_16 ) / 2;
+            rec->unk_10 = 0;
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg049/nonmatchings/B2F8", func_8015B96C);
 

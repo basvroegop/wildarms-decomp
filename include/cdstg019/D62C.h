@@ -13,6 +13,7 @@ void func_8015CECC( unk800D2D38_t *rec );
 void func_8015D000( unk800D2D38_t *rec );
 void func_8015C684( void );
 void func_8015D0E8( s32 n );
+void func_8015D1CC( unk800D2D38_t *rec, s16 angle, s16 x, s16 y );
 void func_8015D290( unk800D2D38_t *rec );
 void func_8015D49C( unk800D2D38_t *rec );
 void func_8015C62C( void );

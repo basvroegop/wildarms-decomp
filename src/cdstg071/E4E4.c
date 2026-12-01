@@ -25,7 +25,53 @@ int main( int argc, char **argv )
 {
 }
 
-INCLUDE_ASM("asm/cdstg071/nonmatchings/E4E4", func_8015D52C);
+/*
+================
+func_8015D52C
+
+Finds the party's spot (main's unk_470, unk_474) in spot list script variable 0: the first
+script variable 1 party characters face its direction, the map's view takes the layer of that
+direction (/ 2), and main's flags get 0x10040006 for direction 0, else 0x10000000
+
+The script variables and the spot are read through D_8015F634; the interface local is taken
+after them (retail copies the loaded pointer into a register of its own)
+================
+*/
+void func_8015D52C( void )
+{
+    unk80011420_t   *ifc;
+    unkStageSpot_t  *spots;
+    s32             count;
+    s32             list;
+    s32             x;
+    s32             z;
+    s32             i;
+    s32             k;
+
+    count = D_8015F634->unk_44->unk_0[1].n;
+    x = D_8015F634->unk_18->unk_470;
+    z = D_8015F634->unk_18->unk_474;
+    list = D_8015F634->unk_44->unk_0[0].n;
+    ifc = D_8015F634;
+    for ( i = 0; ; i++ ) {
+        spots = D_8015D900[list];
+        if ( spots[i].unk_4 == -1 ) {
+            return;
+        }
+        if ( x == spots[i].unk_0 && z == spots[i].unk_2 ) {
+            for ( k = 0; k < count; k++ ) {
+                ifc->unk_18->unk_E4[ifc->unk_18->unk_8.unk_0[k]].unk_0.unk_26 = spots[i].unk_4;
+                ifc->unk_18->unk_410->unk_24 = ifc->unk_1C[spots[i].unk_4 / 2];
+            }
+            if ( spots[i].unk_4 == 0 ) {
+                ifc->unk_60 = 0x10040006;
+            } else {
+                ifc->unk_60 = 0x10000000;
+            }
+            return;
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/cdstg071/nonmatchings/E4E4", D_8014F040);
 

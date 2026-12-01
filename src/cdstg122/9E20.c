@@ -5,6 +5,92 @@
 #include <abs.h>
 #include "cdstg122/9E20.h"
 
+// the map data (main reads it through the descriptor at its start); the literals of the C
+// functions follow it in .rodata
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F040);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F088);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F08C);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F0A0);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F0A4);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F260);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F264);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F268);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F35C);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F360);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F494);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F498);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014FC68);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014FC6C);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152358);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8015235C);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152360);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152364);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_801523D8);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_801523DC);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152420);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152430);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152440);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152450);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152460);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152470);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152480);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8015248C);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152498);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_801524A8);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_801524B4);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_801524C0);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_801524CC);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_801524D8);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_801524E4);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_801524F0);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152500);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152510);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152514);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8015252C);
+
+INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152530);
+
+
 /*
 ================
 func_80158E20
@@ -54,7 +140,55 @@ void func_80158E7C( void )
     }
 }
 
-INCLUDE_ASM("asm/cdstg122/nonmatchings/9E20", func_80158F34);
+/*
+================
+func_80158F34
+
+Init handler: unless a record already runs handler 1, takes the first free record for handler n
+(its scroll unk_C at 0) and sets up both buffers' screen sprite, its draw mode and two texture
+windows (a 128 x 128 tile, then the whole page again)
+
+The running test counts in a local of its own (j): retail keeps that counter in another
+register than the take loop's i
+================
+*/
+void func_80158F34( s32 n )
+{
+    RECT            tw[2] = { { 0, 0, 128, 128 }, { 0, 0, 256, 256 } };
+    unk800D2D38_t   *rec;
+    SPRT            *sprt;
+    s32             i;
+    s32             buf;
+    s32             j;
+
+    rec = D_80159CF8;
+    for ( j = 0; j < 32; j++, rec++ ) {
+        if ( rec->unk_4 == 1 ) {
+            return;
+        }
+    }
+    rec = D_80159CF8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_C = 0;
+            // RULE-EXCEPTION: R31, the sprite's tag as a whole word and code 0x65 at once, as in
+            // cdstg074's func_80155974
+            for ( buf = 0; buf < 2; buf++ ) {
+                sprt = &D_8015A718[buf];
+                sprt->tag = 4 << 24;
+                setcode( sprt, 0x65 );
+                sprt->clut = getClut( 0, 486 );
+                setWH( sprt, 320, 242 );
+                setStgDrawMode( &D_8015A700[buf], 0, 1, getTPage( 0, 1, 704, 0 ) );
+                setStgTexWindow( &D_8015A740[buf][0], &tw[0] );
+                setStgTexWindow( &D_8015A740[buf][1], &tw[1] );
+            }
+            return;
+        }
+    }
+}
 
 /*
 ================
@@ -293,87 +427,3 @@ int main( int argc, char **argv )
         }
     }
 }
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F040);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F088);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F08C);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F0A0);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F0A4);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F260);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F264);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F268);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F35C);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F360);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F494);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014F498);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014FC68);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8014FC6C);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152358);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8015235C);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152360);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152364);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_801523D8);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_801523DC);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152420);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152430);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152440);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152450);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152460);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152470);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152480);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8015248C);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152498);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_801524A8);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_801524B4);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_801524C0);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_801524CC);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_801524D8);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_801524E4);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_801524F0);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152500);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152510);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152514);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_8015252C);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80152530);
-
-INCLUDE_RODATA("asm/cdstg122/nonmatchings/9E20", D_80158E10);

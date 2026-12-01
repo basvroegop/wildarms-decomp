@@ -148,11 +148,183 @@ void func_80159918( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg047/nonmatchings/A89C", func_80159A7C);
+/*
+================
+func_80159A7C
 
-INCLUDE_ASM("asm/cdstg047/nonmatchings/A89C", func_80159BD8);
+Update handler of func_80159918's record: unless main's flags 0x40000000, and while unk_8 is
+0, adds both quads of the buffer to ordering table 3 (entry 1), 96 x 96 around the party
+leader on the screen
 
-INCLUDE_ASM("asm/cdstg047/nonmatchings/A89C", func_80159D00);
+The quads' corners are locals of their own (x0, x1, y0, y1), as are x and y: retail computes
+x's corners before it loads y's operands
+================
+*/
+void func_80159A7C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long          *ot;
+    unk80133EBC_t   *leader;
+    s16             x;
+    s16             y;
+    s16             x0;
+    s16             x1;
+    s16             y0;
+    s16             y1;
+
+    ot = arg->unk_0[3];
+    if ( D_8015F634->unk_10 & 0x40000000 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    if ( rec->unk_8 == 0 ) {
+        leader = D_8015F634->unk_18->unk_408;
+        x = leader->unk_0.unk_4 - D_8015F634->unk_1C[0]->unk_C + D_8015F634->unk_3C->unk_8;
+        y = leader->unk_0.unk_8 - D_8015F634->unk_1C[0]->unk_10 - 8 + D_8015F634->unk_3C->unk_A;
+        x0 = x - 48;
+        x1 = x + 48;
+        y0 = y - 48;
+        y1 = y + 48;
+        setXY4( &D_8015DAD0[buf][1], x0, y0, x1, y0, x0, y1, x1, y1 );
+        addPrim( &ot[1], &D_8015DAD0[buf][1] );
+        setXY4( &D_8015DAD0[buf][0], x0, y0, x1, y0, x0, y1, x1, y1 );
+        addPrim( &ot[1], &D_8015DAD0[buf][0] );
+    }
+}
+
+/*
+================
+func_80159BD8
+
+Init handler: a record of handler n has its counter unk_8 cleared; else the first free record
+takes handler n (unk_8 cleared) and main's colour fade stops (its components at 0), layer record
+0 getting flags 0x3. A record of handler 1 gets unk_8 1 (cdstg038's func_80158B04 with handler 1)
+================
+*/
+void func_80159BD8( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             slot;
+    s32             found;
+    s32             other;
+    s32             i;
+
+    slot = -1;
+    found = -1;
+    other = -1;
+    rec = D_8015D0C8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 && slot == -1 ) {
+            slot = i;
+        }
+        if ( rec->unk_4 == n ) {
+            found = i;
+        }
+        if ( rec->unk_4 == 1 ) {
+            other = i;
+        }
+    }
+    rec = D_8015D0C8;
+    if ( found != -1 ) {
+        rec[found].unk_8 = 0;
+    } else if ( slot != -1 ) {
+        rec[slot].unk_4 = n;
+        rec[slot].unk_0 = NULL;
+        rec[slot].unk_8 = 0;
+        D_8015F634->unk_34->unk_0 = 0;
+        D_8015F634->unk_34->unk_6 = 0;
+        D_8015F634->unk_34->unk_A = 0;
+        D_8015F634->unk_34->unk_E = 0;
+        D_8015F634->unk_34->unk_2 = 0;
+        D_8015F634->unk_34->unk_4 = 0;
+        D_8015F634->unk_1C[0]->unk_0 |= 3;
+    }
+    if ( other != -1 ) {
+        D_8015D0C8[other].unk_8 = 1;
+    }
+}
+
+/*
+================
+func_80159D00
+
+Update handler of func_80159BD8's record: unless main's flags 0xE0000004 (a record turned off is
+freed), a timeline in frames (unk_8): at 0 main's colour fade starts towards grey 128 and the
+record D_80120340 is cleared; at 1080 the fade goes towards 64, at 1400 towards black; at 1416
+towards grey 128 again, D_80120340 gets 2 and 0x60, 0x60, and the record of handler 1 has its
+counter cleared; at 1432 the fade stops at grey 128, layer record 0 gets flags 0x3 and the
+record ends (cdstg038's func_80158C2C with handler 1)
+================
+*/
+void func_80159D00( unk800D2D38_t *rec )
+{
+    unk800D2D38_t   *other;
+    s32             i;
+
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    switch ( rec->unk_8 ) {
+    case 0:
+        D_8015F634->unk_34->unk_0 = 1;
+        D_8015F634->unk_34->unk_8 = 128;
+        D_8015F634->unk_34->unk_C = 128;
+        D_8015F634->unk_34->unk_10 = 128;
+        D_8015F634->unk_34->unk_2 = 0x7D00;
+        D_8015F634->unk_34->unk_4 = 8;
+        D_8015F634->unk_38->unk_0 = 0;
+        break;
+    case 1080:
+        D_8015F634->unk_34->unk_0 = 1;
+        D_8015F634->unk_34->unk_8 = 64;
+        D_8015F634->unk_34->unk_C = 64;
+        D_8015F634->unk_34->unk_10 = 64;
+        D_8015F634->unk_34->unk_2 = 0x7D00;
+        D_8015F634->unk_34->unk_4 = 1;
+        break;
+    case 1400:
+        D_8015F634->unk_34->unk_0 = 1;
+        D_8015F634->unk_34->unk_8 = 0;
+        D_8015F634->unk_34->unk_C = 0;
+        D_8015F634->unk_34->unk_10 = 0;
+        D_8015F634->unk_34->unk_2 = 32;
+        D_8015F634->unk_34->unk_4 = 1;
+        break;
+    case 1416:
+        D_8015F634->unk_34->unk_0 = 1;
+        D_8015F634->unk_34->unk_8 = 128;
+        D_8015F634->unk_34->unk_C = 128;
+        D_8015F634->unk_34->unk_10 = 128;
+        D_8015F634->unk_34->unk_2 = 0x100;
+        D_8015F634->unk_34->unk_4 = 4;
+        D_8015F634->unk_38->unk_0 = 2;
+        D_8015F634->unk_38->unk_4 = 0x60;
+        D_8015F634->unk_38->unk_8 = 0x60;
+        other = D_8015D0C8;
+        for ( i = 0; i < 32; i++, other++ ) {
+            if ( other->unk_4 == 1 ) {
+                other->unk_8 = 0;
+                break;
+            }
+        }
+        break;
+    case 1432:
+        D_8015F634->unk_34->unk_0 = 0;
+        D_8015F634->unk_34->unk_6 = 128;
+        D_8015F634->unk_34->unk_A = 128;
+        D_8015F634->unk_34->unk_E = 128;
+        D_8015F634->unk_1C[0]->unk_0 |= 3;
+        rec->unk_4 = 0;
+        break;
+    }
+    rec->unk_8++;
+}
 
 /*
 ================

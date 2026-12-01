@@ -10,6 +10,7 @@ s32  func_8015D208( void );
 s32  func_8015D10C( void );
 void func_8015D904( s32 id );
 s32  func_8015DFBC( UnkActor_8003ADE8 *actor );
+void func_8015DF10( UnkActor_8003ADE8 *actor );
 s32  func_8015D0C4( void );
 void func_8015D3C0( u8 *dst, u8 *src );
 void func_8015D134( void );
@@ -39,12 +40,14 @@ extern unkStageHandler_t    D_8016012C[9];  // the handler table main dispatches
 // this unit's .data (still asm)
 extern CVECTOR              D_801600F0[7];  // the colours of func_8015F44C's quads
 extern SVECTOR              D_8016010C[4];  // the quads' corners
+extern POLY_FT4             D_801601A8[2];  // per buffer: func_8015E358's left quad
 extern unk800D2D38_t D_801601F8[32];    // the records main runs the program for (the map descriptor points here)
 extern unkActorAnim_t       D_801605F8[32]; // the animation records of the records
 extern char                 *D_801600D8[5]; // the names func_8015CFF4 copies
 extern s32                  D_801600EC;     // the party leader's last x (func_8015D054)
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
+extern POLY_FT4             D_80160C20[2];  // per buffer: func_8015E358's right quad
 extern SVECTOR              D_80160C70;     // func_8015F44C's quads: a turn
 extern SVECTOR              D_80160C78[32]; // per quad: its scale
 extern SVECTOR              D_80160D78[32]; // per quad: its point

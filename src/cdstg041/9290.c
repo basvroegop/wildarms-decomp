@@ -473,7 +473,37 @@ void func_80159164( unk800D2D38_t *rec )
     rec->unk_4 = 0;
 }
 
-INCLUDE_ASM("asm/cdstg041/nonmatchings/9290", func_8015917C);
+/*
+================
+func_8015917C
+
+Gives the first free record handler 7, with unk_10 cleared and its own animation record
+(resource 400, mode 2, entry 21) at pos, 16 up (as cdstg083's func_80154038). guess: pos is an
+SVECTOR (8 bytes by value, x and y read); func_80159394 passes an animation's +0x26..+0x2D
+================
+*/
+void func_8015917C( SVECTOR pos )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    rec = D_80159810;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = 7;
+            rec->unk_10 = 0;
+            rec->unk_0 = &D_80159C10[i];
+            rec->unk_0->unk_16 = 0x1002;
+            rec->unk_0->unk_1D = 2;
+            rec->unk_0->unk_10 = 400;
+            rec->unk_0->unk_14 = 21;
+            rec->unk_0->unk_26 = pos.vx;
+            rec->unk_0->unk_28 = pos.vy - 16;
+            rec->unk_0->unk_2A = 0;
+            return;
+        }
+    }
+}
 
 /*
 ================
@@ -549,7 +579,41 @@ void func_801592B8( s32 n )
     }
 }
 
+
 INCLUDE_ASM("asm/cdstg041/nonmatchings/9290", func_80159394);
+
+#ifdef NON_MATCHING
+/*
+================
+func_80159394
+
+Update handler: while the delay unk_10 runs, counts it down (main's unk_60 0x1040003 at its
+end); then the animation sinks 4 a frame, every 6th frame func_8015917C starts a splash at its
+position, and the record ends below y 152
+
+Parked: byte-exact (2026-12-01) only through the cast below. Retail passes the animation's
++0x26..+0x2D by value (lhu of all four halfwords, packed into a0 / a1): an SVECTOR member of
+unkActorAnim_t at +0x26 (header request; unk_26 / unk_28 / unk_2A / unk_2C today)
+================
+*/
+void func_80159394( unk800D2D38_t *rec )
+{
+    if ( rec->unk_10 != 0 ) {
+        if ( --rec->unk_10 == 0 ) {
+            D_8015F634->unk_60 = 0x1040003;
+        }
+        return;
+    }
+    rec->unk_0->unk_28 += 4;
+    if ( rec->unk_8 % 6 == 0 ) {
+        func_8015917C( *(SVECTOR *)&rec->unk_0->unk_26 );
+    }
+    rec->unk_8++;
+    if ( rec->unk_0->unk_28 > 152 ) {
+        rec->unk_4 = 0;
+    }
+}
+#endif
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_801597A8[7] = {

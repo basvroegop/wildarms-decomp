@@ -185,9 +185,6 @@ void func_80158844( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_801589A8);
-
-#ifdef NON_MATCHING
 /*
 ================
 func_801589A8
@@ -196,19 +193,20 @@ Update handler of func_80158844's record: unless main's flags 0x40000000, and wh
 0, adds both quads of the buffer to ordering table 3 (entry 1), 96 x 96 around the party
 leader on the screen
 
-Parked: the right size and both quads' addresses as in retail, but the loads of the
-layer record and the screen offset come in the other order (unk_3C before unk_1C), and every
-register after them differs; the other operand order gives a word less
+The quads' corners are locals of their own (x0, x1, y0, y1), as are x and y: retail computes
+x's corners before it loads y's operands
 ================
 */
 void func_801589A8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
 {
-    POLY_FT4        *right;
-    POLY_FT4        *left;
     u_long          *ot;
     unk80133EBC_t   *leader;
     s16             x;
     s16             y;
+    s16             x0;
+    s16             x1;
+    s16             y0;
+    s16             y1;
 
     ot = arg->unk_0[3];
     if ( D_8015F634->unk_10 & 0x40000000 ) {
@@ -219,22 +217,151 @@ void func_801589A8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         return;
     }
     if ( rec->unk_8 == 0 ) {
-        right = &D_80159D00[buf][1];
-        left = &D_80159D00[buf][0];
         leader = D_8015F634->unk_18->unk_408;
-        x = D_8015F634->unk_3C->unk_8 + ( leader->unk_0.unk_4 - D_8015F634->unk_1C[0]->unk_C );
-        y = D_8015F634->unk_3C->unk_A - 8 + ( leader->unk_0.unk_8 - D_8015F634->unk_1C[0]->unk_10 );
-        setXY4( right, x - 48, y - 48, x + 48, y - 48, x - 48, y + 48, x + 48, y + 48 );
-        addPrim( &ot[1], right );
-        setXY4( left, x - 48, y - 48, x + 48, y - 48, x - 48, y + 48, x + 48, y + 48 );
-        addPrim( &ot[1], left );
+        x = leader->unk_0.unk_4 - D_8015F634->unk_1C[0]->unk_C + D_8015F634->unk_3C->unk_8;
+        y = leader->unk_0.unk_8 - D_8015F634->unk_1C[0]->unk_10 - 8 + D_8015F634->unk_3C->unk_A;
+        x0 = x - 48;
+        x1 = x + 48;
+        y0 = y - 48;
+        y1 = y + 48;
+        setXY4( &D_80159D00[buf][1], x0, y0, x1, y0, x0, y1, x1, y1 );
+        addPrim( &ot[1], &D_80159D00[buf][1] );
+        setXY4( &D_80159D00[buf][0], x0, y0, x1, y0, x0, y1, x1, y1 );
+        addPrim( &ot[1], &D_80159D00[buf][0] );
     }
 }
-#endif
 
-INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_80158B04);
+/*
+================
+func_80158B04
 
-INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_80158C2C);
+Init handler: a record of handler n has its counter unk_8 cleared; else the first free record
+takes handler n (unk_8 cleared) and main's colour fade stops (its components at 0), layer record
+0 getting flags 0x3. A record of handler 3 gets unk_8 1
+================
+*/
+void func_80158B04( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             slot;
+    s32             found;
+    s32             other;
+    s32             i;
+
+    slot = -1;
+    found = -1;
+    other = -1;
+    rec = D_801592F8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 && slot == -1 ) {
+            slot = i;
+        }
+        if ( rec->unk_4 == n ) {
+            found = i;
+        }
+        if ( rec->unk_4 == 3 ) {
+            other = i;
+        }
+    }
+    rec = D_801592F8;
+    if ( found != -1 ) {
+        rec[found].unk_8 = 0;
+    } else if ( slot != -1 ) {
+        rec[slot].unk_4 = n;
+        rec[slot].unk_0 = NULL;
+        rec[slot].unk_8 = 0;
+        D_8015F634->unk_34->unk_0 = 0;
+        D_8015F634->unk_34->unk_6 = 0;
+        D_8015F634->unk_34->unk_A = 0;
+        D_8015F634->unk_34->unk_E = 0;
+        D_8015F634->unk_34->unk_2 = 0;
+        D_8015F634->unk_34->unk_4 = 0;
+        D_8015F634->unk_1C[0]->unk_0 |= 3;
+    }
+    if ( other != -1 ) {
+        D_801592F8[other].unk_8 = 1;
+    }
+}
+
+/*
+================
+func_80158C2C
+
+Update handler of func_80158B04's record: unless main's flags 0xE0000004 (a record turned off is
+freed), a timeline in frames (unk_8): at 0 main's colour fade starts towards grey 128 and the
+record D_80120340 is cleared; at 1080 the fade goes towards 64, at 1400 towards black; at 1416
+towards grey 128 again, D_80120340 gets 2 and 0x60, 0x60, and the record of handler 3 has its
+counter cleared; at 1432 the fade stops at grey 128, layer record 0 gets flags 0x3 and the
+record ends
+================
+*/
+void func_80158C2C( unk800D2D38_t *rec )
+{
+    unk800D2D38_t   *other;
+    s32             i;
+
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    switch ( rec->unk_8 ) {
+    case 0:
+        D_8015F634->unk_34->unk_0 = 1;
+        D_8015F634->unk_34->unk_8 = 128;
+        D_8015F634->unk_34->unk_C = 128;
+        D_8015F634->unk_34->unk_10 = 128;
+        D_8015F634->unk_34->unk_2 = 0x7D00;
+        D_8015F634->unk_34->unk_4 = 8;
+        D_8015F634->unk_38->unk_0 = 0;
+        break;
+    case 1080:
+        D_8015F634->unk_34->unk_0 = 1;
+        D_8015F634->unk_34->unk_8 = 64;
+        D_8015F634->unk_34->unk_C = 64;
+        D_8015F634->unk_34->unk_10 = 64;
+        D_8015F634->unk_34->unk_2 = 0x7D00;
+        D_8015F634->unk_34->unk_4 = 1;
+        break;
+    case 1400:
+        D_8015F634->unk_34->unk_0 = 1;
+        D_8015F634->unk_34->unk_8 = 0;
+        D_8015F634->unk_34->unk_C = 0;
+        D_8015F634->unk_34->unk_10 = 0;
+        D_8015F634->unk_34->unk_2 = 32;
+        D_8015F634->unk_34->unk_4 = 1;
+        break;
+    case 1416:
+        D_8015F634->unk_34->unk_0 = 1;
+        D_8015F634->unk_34->unk_8 = 128;
+        D_8015F634->unk_34->unk_C = 128;
+        D_8015F634->unk_34->unk_10 = 128;
+        D_8015F634->unk_34->unk_2 = 0x100;
+        D_8015F634->unk_34->unk_4 = 4;
+        D_8015F634->unk_38->unk_0 = 2;
+        D_8015F634->unk_38->unk_4 = 0x60;
+        D_8015F634->unk_38->unk_8 = 0x60;
+        other = D_801592F8;
+        for ( i = 0; i < 32; i++, other++ ) {
+            if ( other->unk_4 == 3 ) {
+                other->unk_8 = 0;
+                break;
+            }
+        }
+        break;
+    case 1432:
+        D_8015F634->unk_34->unk_0 = 0;
+        D_8015F634->unk_34->unk_6 = 128;
+        D_8015F634->unk_34->unk_A = 128;
+        D_8015F634->unk_34->unk_E = 128;
+        D_8015F634->unk_1C[0]->unk_0 |= 3;
+        rec->unk_4 = 0;
+        break;
+    }
+    rec->unk_8++;
+}
 
 /*
 ================

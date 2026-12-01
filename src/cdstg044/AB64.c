@@ -90,8 +90,6 @@ INCLUDE_RODATA("asm/cdstg044/nonmatchings/AB64", D_8015252C);
 
 INCLUDE_RODATA("asm/cdstg044/nonmatchings/AB64", D_80152530);
 
-INCLUDE_RODATA("asm/cdstg044/nonmatchings/AB64", D_80159B54);
-
 /*
 ================
 func_80159B64
@@ -141,9 +139,6 @@ void func_80159BC0( void )
     }
 }
 
-INCLUDE_ASM("asm/cdstg044/nonmatchings/AB64", func_80159C78);
-
-#ifdef NON_MATCHING
 /*
 ================
 func_80159C78
@@ -152,8 +147,8 @@ Init handler: unless a record already runs handler 1, takes the first free recor
 (its scroll unk_C at 0) and sets up both buffers' screen sprite, its draw mode and two texture
 windows (a 128 x 128 tile, then the whole page again)
 
-Parked: the record pointer and i swap a0 and a1 (in both loops); the same shape matches in
-cdstg074's func_80155974 (permuter: no honest state)
+The running test counts in a local of its own (j): retail keeps that counter in another
+register than the take loop's i
 ================
 */
 void func_80159C78( s32 n )
@@ -163,9 +158,10 @@ void func_80159C78( s32 n )
     SPRT            *sprt;
     s32             i;
     s32             buf;
+    s32             j;
 
     rec = D_8015AA38;
-    for ( i = 0; i < 32; i++, rec++ ) {
+    for ( j = 0; j < 32; j++, rec++ ) {
         if ( rec->unk_4 == 1 ) {
             return;
         }
@@ -192,7 +188,6 @@ void func_80159C78( s32 n )
         }
     }
 }
-#endif
 
 /*
 ================

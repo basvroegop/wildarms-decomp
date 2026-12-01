@@ -29,13 +29,164 @@ void func_80155D84( s32 id )
     }
 }
 
-INCLUDE_ASM("asm/cdstg104/nonmatchings/6D84", func_80155DD0);
+/*
+================
+func_80155DD0
 
-INCLUDE_ASM("asm/cdstg104/nonmatchings/6D84", func_80156118);
+Update handler (a record turned off is freed): every 16 frames (unk_10) the first free record
+becomes handler 2, at a random angle from 256..1023 200 out from the screen's middle, in 16ths
+(unk_8, unk_C), with its own animation record (resource 401, entry 0) there, and a step (unk_14,
+unk_16) of 32, 64 or 96 / 4096 along a random angle from 320..831
+================
+*/
+void func_80155DD0( unk800D2D38_t *src )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+    s32             angle;
+    s32             speed;
+
+    if ( src->unk_4 < 0 ) {
+        src->unk_4 = 0;
+        return;
+    }
+    if ( !( src->unk_10 & 0xF ) ) {
+        rec = D_80156AF8;
+        for ( i = 0; i < 32; i++, rec++ ) {
+            if ( rec->unk_4 == 0 ) {
+                rec->unk_4 = 2;
+                angle = D_8015F634->rand() % 768 + 256;
+                rec->unk_8 = ( D_8015F634->unk_1C[0]->unk_C + 160 -
+                               D_8015F634->rsin( angle ) * 200 / 4096 ) * 16;
+                rec->unk_C = ( D_8015F634->unk_1C[0]->unk_10 + 160 +
+                               D_8015F634->rcos( angle ) * 200 / 4096 ) * 16;
+                rec->unk_0 = &D_80156EF8[i];
+                rec->unk_0->unk_16 = 0x1000;
+                rec->unk_0->unk_1D = 0;
+                rec->unk_0->unk_10 = 401;
+                rec->unk_0->unk_14 = 0;
+                rec->unk_0->unk_26 = rec->unk_8 / 16 - D_8015F634->unk_1C[0]->unk_C - 160;
+                rec->unk_0->unk_28 = rec->unk_C / 16 - D_8015F634->unk_1C[0]->unk_10 - 120;
+                rec->unk_0->unk_2A = 0;
+                angle = D_8015F634->rand() % 512 + 320;
+                speed = ( D_8015F634->rand() % 3 + 1 ) * 32;
+                rec->unk_14 = speed * D_8015F634->rsin( angle ) / 4096;
+                rec->unk_16 = speed * D_8015F634->rcos( angle ) / 4096;
+                break;
+            }
+        }
+    }
+    src->unk_10++;
+}
+
+/*
+================
+func_80156118
+
+Update handler: the record's place (unk_8, unk_C, in 16ths) moves by its step (unk_14 right,
+unk_16 up) and its animation follows it on the screen; the record ends past x 180
+================
+*/
+void func_80156118( unk800D2D38_t *rec )
+{
+    rec->unk_8 += rec->unk_14;
+    rec->unk_C -= rec->unk_16;
+    rec->unk_0->unk_26 = rec->unk_8 / 16 - D_8015F634->unk_1C[0]->unk_C - 160;
+    rec->unk_0->unk_28 = rec->unk_C / 16 - D_8015F634->unk_1C[0]->unk_10 - 120;
+    if ( rec->unk_0->unk_26 >= 180 ) {
+        rec->unk_4 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/cdstg104/nonmatchings/6D84", func_801561C8);
 
-INCLUDE_ASM("asm/cdstg104/nonmatchings/6D84", func_80156434);
+#ifdef NON_MATCHING
+/*
+================
+func_801561C8
+
+Init handler: takes the first three free records for handler n (unk_10 cleared), placed k / 1..3
+of the way along a line at angle 0x400, 48 long, from (196, 824) (in 16ths, unk_8 and unk_C), with
+a step (unk_14, unk_16) of 1 / 16 of the way back, and each its own animation record (resource
+401, mode 1, entry k, black) there. Both offsets use rsin (rcos for z may have been meant)
+
+Parked: retail multiplies the count by rsin( 0x400 ) * 48 as a whole (shifts, then mult); GCC's
+folder turns ( rsin * 48 ) * count into rsin * ( count * 48 ), which loop strength-reduces.
+Only a temporary for rsin * 48 keeps the product (11 words off: the count's increment after the
+call); not adopted (a steering temporary). count as s16 or long, other operand orders: no
+================
+*/
+void func_801561C8( s32 n )
+{
+    unk800D2D38_t   *rec;
+    s32             count;
+    s32             i;
+
+    rec = D_80156AF8;
+    count = 0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( count >= 3 ) {
+            break;
+        }
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_10 = 0;
+            count++;
+            rec->unk_8 = ( 196 - D_8015F634->rsin( 0x400 ) * 48 * count / 4096 ) * 16;
+            rec->unk_C = ( D_8015F634->rsin( 0x400 ) * 48 * count / 4096 + 824 ) * 16;
+            rec->unk_14 = ( 196 - rec->unk_8 / 16 ) / 16;
+            rec->unk_16 = ( 824 - rec->unk_C / 16 ) / 16;
+            rec->unk_0 = &D_80156EF8[i];
+            rec->unk_0->unk_16 = 0x1008;
+            rec->unk_0->unk_1E = 0;
+            rec->unk_0->unk_1F = 0;
+            rec->unk_0->unk_20 = 0;
+            rec->unk_0->unk_1D = 1;
+            rec->unk_0->unk_10 = 401;
+            rec->unk_0->unk_14 = count;
+            rec->unk_0->unk_26 = rec->unk_8 / 16 - D_8015F634->unk_1C[0]->unk_C - 160;
+            rec->unk_0->unk_28 = rec->unk_C / 16 - D_8015F634->unk_1C[0]->unk_10 - 120;
+            rec->unk_0->unk_2A = 0;
+        }
+    }
+}
+#endif
+
+/*
+================
+func_80156434
+
+Update handler of func_801561C8's records: unless main's flags 0xE0000004, and while script
+variable 0 is set, the animation sits at the record's place; for 256 frames (unk_10) it brightens
+by 2 a frame up to 32 and the place moves by the step (unk_14, unk_16), then it darkens by 4 a
+frame down to 0
+================
+*/
+void func_80156434( unk800D2D38_t *rec )
+{
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    if ( D_8015F634->unk_44->unk_0[0].n == 0 ) {
+        return;
+    }
+    rec->unk_0->unk_26 = rec->unk_8 / 16 - D_8015F634->unk_1C[0]->unk_C - 160;
+    rec->unk_0->unk_28 = rec->unk_C / 16 - D_8015F634->unk_1C[0]->unk_10 - 120;
+    if ( rec->unk_10 < 256 ) {
+        if ( rec->unk_0->unk_1E < 32 ) {
+            rec->unk_0->unk_1E += 2;
+            rec->unk_0->unk_1F += 2;
+            rec->unk_0->unk_20 += 2;
+        }
+        rec->unk_8 += rec->unk_14;
+        rec->unk_C += rec->unk_16;
+    } else if ( rec->unk_0->unk_1E != 0 ) {
+        rec->unk_0->unk_1E -= 4;
+        rec->unk_0->unk_1F -= 4;
+        rec->unk_0->unk_20 -= 4;
+    }
+    rec->unk_10++;
+}
 
 /*
 ================

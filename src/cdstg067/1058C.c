@@ -512,9 +512,6 @@ void func_8015FF74( void )
     }
 }
 
-INCLUDE_ASM("asm/cdstg067/nonmatchings/1058C", func_8015FFF4);
-
-#ifdef NON_MATCHING
 /*
 ================
 func_8015FFF4
@@ -523,9 +520,8 @@ Finds the party's spot (main's unk_470, unk_474) in spot list script variable 0:
 script variable 1 party characters face its direction, the map's view takes the layer of that
 direction (/ 2), and main's flags get 0x10040006 for direction 0, else 0x10000000
 
-Parked: retail keeps the interface pointer in a register through the stores (a local copy) but
-in two pseudos (a2, copied from v0); the permuter closes it only with a second copy of the
-pointer (new_var = ifc), which is not source
+The script variables and the spot are read through D_8015F634; the interface local is taken
+after them (retail copies the loaded pointer into a register of its own)
 ================
 */
 void func_8015FFF4( void )
@@ -539,11 +535,11 @@ void func_8015FFF4( void )
     s32             i;
     s32             k;
 
+    count = D_8015F634->unk_44->unk_0[1].n;
+    x = D_8015F634->unk_18->unk_470;
+    z = D_8015F634->unk_18->unk_474;
+    list = D_8015F634->unk_44->unk_0[0].n;
     ifc = D_8015F634;
-    count = ifc->unk_44->unk_0[1].n;
-    x = ifc->unk_18->unk_470;
-    z = ifc->unk_18->unk_474;
-    list = ifc->unk_44->unk_0[0].n;
     for ( i = 0; ; i++ ) {
         spots = D_80160448[list];
         if ( spots[i].unk_4 == -1 ) {
@@ -563,4 +559,3 @@ void func_8015FFF4( void )
         }
     }
 }
-#endif

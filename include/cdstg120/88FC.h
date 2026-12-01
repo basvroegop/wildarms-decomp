@@ -21,6 +21,7 @@ void func_80157CB8( s32 n, UnkActor_8003ADE8 *actor );
 void func_80157F5C( s32 n, UnkActor_8003ADE8 *actor );
 void func_80158290( void );
 void func_801582E4( void );
+void func_80158364( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
@@ -28,6 +29,7 @@ extern unkStageHandler_t    D_80158720[5];  // the handler table main dispatches
 
 // this unit's .data (still asm)
 extern s8                   D_80158700[32]; // the shake of func_80157CB8's actor: x offsets
+extern unkStageSpot_t       *D_801587B8[5]; // the party's spot lists, by script variable 0
 extern unk800D2D38_t D_80158800[32];    // the records main runs the program for (the map descriptor points here)
 
 // this unit's data past the program image (its bss; the modules do not model it yet)

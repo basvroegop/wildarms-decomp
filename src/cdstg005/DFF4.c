@@ -213,6 +213,47 @@ s32 func_8015D28C( s32 n )
 
 INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D310);
 
+#ifdef NON_MATCHING
+/*
+================
+func_8015D310
+
+How far the actor main's D_8015F634->unk_48->unk_20 names is from the spot (0x250, 0x48), in
+rings: 0 below 4, 1 below 12, 2 below 20, 3 below 36, else 4
+
+Parked: registers. Retail keeps the actor's index in the register of the distance, and dz in the
+one of the ring (generic locals?); with both reuses (R30) 3 words are left: retail loads z
+before it builds 0x48 in the ring's register. The permuter closes it only with ring = 0x48;
+ring = ring - z (not adopted). The plain form below is 42 words off
+================
+*/
+s32 func_8015D310( void )
+{
+    UnkActor_8003ADE8   *actor;
+    s32                 dx;
+    s32                 dz;
+    s32                 dist;
+    s32                 ring;
+
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_48->unk_20];
+    dx = 0x250 - actor->unk_3C.unk_4;
+    dz = 0x48 - actor->unk_3C.unk_8;
+    dist = func_8015D28C( dx * dx + dz * dz );
+    if ( dist < 4 ) {
+        ring = 0;
+    } else if ( dist < 12 ) {
+        ring = 1;
+    } else if ( dist < 20 ) {
+        ring = 2;
+    } else if ( dist < 36 ) {
+        ring = 3;
+    } else {
+        ring = 4;
+    }
+    return ring;
+}
+#endif
+
 /*
 ================
 func_8015D3C0
@@ -407,7 +448,18 @@ void func_8015DDF8( unk800D2D38_t *rec )
     D_8015F634->unk_1C[0]->unk_0 |= 3;
 }
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015DF10);
+/*
+================
+func_8015DF10
+
+Puts the actor on a random tile of the 6 x 4 from (0x38, 0x3E0), 16 per tile
+================
+*/
+void func_8015DF10( UnkActor_8003ADE8 *actor )
+{
+    actor->unk_3C.unk_4 = D_8015F634->rand() % 6 * 16 + 0x38;
+    actor->unk_3C.unk_8 = D_8015F634->rand() % 4 * 16 + 0x3E0;
+}
 
 /*
 ================
@@ -480,7 +532,53 @@ INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_80155BD4);
 
 INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015E008);
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015E358);
+/*
+================
+func_8015E358
+
+Init handler: takes the first free record for handler n (unk_C 0x800, the rest cleared) and sets
+up both buffers' two semi-transparent textured quads side by side (96 and 56 texels wide)
+================
+*/
+void func_8015E358( s32 n )
+{
+    s32             i;
+    unk800D2D38_t   *rec;
+    POLY_FT4        *poly;
+    s32             buf;
+
+    rec = D_801601F8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_8 = 0;
+            rec->unk_C = 0x800;
+            rec->unk_10 = 0;
+            rec->unk_14 = 0;
+            // RULE-EXCEPTION: R31, setPolyFT4 and setSemiTrans store the length alone (sb) and
+            // the code twice; retail writes the whole tag word, length 9 and no link, and code
+            // 0x2E once
+            for ( buf = 0; buf < 2; buf++ ) {
+                poly = &D_801601A8[buf];
+                poly->tag = 9 << 24;
+                setcode( poly, 0x2E );
+                setRGB0( poly, 128, 128, 128 );
+                poly->tpage = getTPage( 0, 1, 704, 256 );
+                poly->clut = getClut( 160, 497 );
+                setUV4( poly, 0, 48, 96, 48, 0, 80, 96, 80 );
+                poly = &D_80160C20[buf];
+                poly->tag = 9 << 24;
+                setcode( poly, 0x2E );
+                setRGB0( poly, 128, 128, 128 );
+                poly->tpage = getTPage( 0, 1, 704, 256 );
+                poly->clut = getClut( 160, 497 );
+                setUV4( poly, 96, 48, 152, 48, 96, 80, 152, 80 );
+            }
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015E480);
 

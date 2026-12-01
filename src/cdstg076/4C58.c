@@ -3,7 +3,54 @@
 
 #include "common.h"
 #include <abs.h>
+#include <inline_c.h>
 #include "cdstg076/4C58.h"
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F040);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F088);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F08C);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F0A0);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F0A4);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F128);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F12C);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F130);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F1D4);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F1D8);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F304);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F308);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F658);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F65C);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_80151EC0);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_80151EC4);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_80151EC8);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_80151ECC);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_80151FD0);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_80151FD4);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_80151FD8);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_80151FE4);
+
+INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_80151FE8);
 
 /*
 ================
@@ -78,9 +125,107 @@ void func_80153D38( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     }
 }
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80153DDC);
+/*
+================
+func_80153DDC
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_801540C0);
+Init handler: takes the first free record for handler n (unk_8 32, unk_C 0x200, unk_10 and
+unk_1A cleared) and sets up both buffers' ten semi-transparent sprites (32 x 176, each with the
+texture area of its kind D_80156604 and that area's texture window), their draw mode, and the
+whole page's texture window (as cdstg064's func_80159EB8)
+================
+*/
+void func_80153DDC( s32 n )
+{
+    RECT            tw[7] = { { 0, 0, 256, 32 }, { 0, 0, 256, 32 }, { 0, 32, 256, 32 },
+                              { 0, 32, 256, 32 }, { 0, 0, 256, 32 }, { 0, 0, 256, 32 },
+                              { 0, 0, 256, 256 } };
+    unk800D2D38_t   *rec;
+    SPRT            *sprt;
+    s32             i;
+    s32             buf;
+    s32             j;
+    s32             kind;
+
+    rec = D_80158FF8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_8 = 32;
+            rec->unk_C = 0x200;
+            rec->unk_10 = 0;
+            rec->unk_1A = 0;
+            // RULE-EXCEPTION: R31, setSprt and setSemiTrans( sprt, 1 ) store the length alone
+            // (sb) and the code twice; retail writes the whole tag word, length 4 and no link,
+            // and code 0x65 once
+            for ( buf = 0; buf < 2; buf++ ) {
+                for ( j = 0; j < 10; j++ ) {
+                    sprt = &D_8015DE50->unk_40[buf][j];
+                    sprt->tag = 4 << 24;
+                    setcode( sprt, 0x65 );
+                    sprt->clut = getClut( 0, 486 );
+                    kind = D_80156604[j];
+                    setUV0( sprt, D_80156618[kind].x, D_80156618[kind].y );
+                    setWH( sprt, 32, 176 );
+                    setStgTexWindow( &D_8015DE50->unk_1E8[buf][j], &tw[kind] );
+                }
+                setStgDrawMode( &D_8015DE50->unk_1D0[buf], 0, 1, getTPage( 1, 1, 704, 0 ) );
+                setStgTexWindow( &D_8015DE50->unk_2D8[buf], &tw[6] );
+            }
+            return;
+        }
+    }
+}
+
+/*
+================
+func_801540C0
+
+Update handler of func_80153DDC's record (a record turned off is freed): adds the ten sprites, a
+row 32 apart scrolled down by unk_C / 16 and shaken with the view, with their texture windows
+inside the whole page's and the draw mode, to entry 511 of the first ordering table; the scroll
+runs up by unk_8 and wraps at 0x200, and while unk_1A is 1 the speed drops by 1 every 8 frames
+down to 0 (as cdstg064's func_8015A25C)
+================
+*/
+void func_801540C0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long  *ot;
+    SPRT    *sprt;
+    s32     x;
+    s32     y;
+    s32     shakex;
+    s32     shakey;
+    s32     top;
+    s32     j;
+
+    ot = &arg->unk_0[0][511];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    shakex = D_8015F634->unk_5C->unk_18[D_8015F634->unk_5C->unk_1C.half.unk_0];
+    shakey = D_8015F634->unk_5C->unk_18[D_8015F634->unk_5C->unk_20.half.unk_0];
+    top = rec->unk_C / 16;
+    addPrim( ot, &D_8015DE50->unk_2D8[buf] );
+    for ( j = 0; j < 10; j++ ) {
+        sprt = &D_8015DE50->unk_40[buf][j];
+        setXY0( sprt, j * 32 + x + shakex, top + y + shakey );
+        addPrim( ot, sprt );
+        addPrim( ot, &D_8015DE50->unk_1E8[buf][j] );
+    }
+    addPrim( ot, &D_8015DE50->unk_1D0[buf] );
+    rec->unk_C -= rec->unk_8;
+    if ( rec->unk_C / 16 <= 0 ) {
+        rec->unk_C += 0x200;
+    }
+    if ( rec->unk_1A == 1 && rec->unk_8 != 0 && !( ++rec->unk_10 & 7 ) ) {
+        rec->unk_8--;
+    }
+}
 
 /*
 ================
@@ -118,9 +263,120 @@ void func_8015439C( s32 i )
     D_8015DE50->unk_3B20[i].unk_6 = D_8015F634->rand() % 240 - 120;
 }
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_8015448C);
+/*
+================
+func_8015448C
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_801545F0);
+Init handler: takes the first free record for handler n, clears the work area's unk_3AF0, and
+starts the 128 points (func_8015439C) with their counters 4 apart, moves and scales, and both
+buffers' quads (semi-transparent, an 8 x 8 texel)
+================
+*/
+void func_8015448C( s32 n )
+{
+    unk800D2D38_t   *rec;
+    POLY_FT4        *poly;
+    s32             i;
+    s32             buf;
+    s32             k;
+
+    rec = D_80158FF8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            D_8015DE50->unk_3AF0.vx = D_8015DE50->unk_3AF0.vy = D_8015DE50->unk_3AF0.vz = 0;
+            // RULE-EXCEPTION: R31, setPolyFT4 and setSemiTrans store the length alone (sb) and
+            // the code twice; retail writes the whole tag word, length 9 and no link, and code
+            // 0x2F once
+            for ( buf = 0; buf < 2; buf++ ) {
+                for ( k = 0; k < 128; k++ ) {
+                    func_8015439C( k );
+                    D_8015DE50->unk_3F20[k] = k * 4;
+                    D_8015DE50->unk_2AF0[k].vx = 0;
+                    D_8015DE50->unk_2AF0[k].vy = 0;
+                    D_8015DE50->unk_2AF0[k].vz = 0x200;
+                    D_8015DE50->unk_32F0[k].vx = 0x800;
+                    D_8015DE50->unk_32F0[k].vy = 0x800;
+                    D_8015DE50->unk_32F0[k].vz = 0x1000;
+                    poly = &D_8015DE50->unk_2F0[buf][k];
+                    poly->tag = 9 << 24;
+                    setcode( poly, 0x2F );
+                    poly->tpage = getTPage( 0, 1, 704, 256 );
+                    poly->clut = getClut( 0, 497 );
+                    setUV4( poly, 0, 0, 8, 0, 0, 8, 8, 8 );
+                }
+            }
+            return;
+        }
+    }
+}
+
+/*
+================
+func_801545F0
+
+Update handler of func_8015448C's record (a record turned off is freed): every point's counter
+runs down; below 5 the point moves by its step (its quad's move from the point, in 16ths, and its
+scale grows by 0x80), and once negative its quad is turned, scaled and moved through the GTE and
+added to entry 1 of the fourth ordering table. Below -20, or 168 / 80 off the middle, the point
+starts again (func_8015439C) from 16 up, at half size, after 10 frames
+================
+*/
+void func_801545F0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long      *ot;
+    POLY_FT4    *poly;
+    s32         k;
+
+    ot = &arg->unk_0[3][1];
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    for ( k = 0; k < 128; k++ ) {
+        if ( --D_8015DE50->unk_3F20[k] >= 5 ) {
+            continue;
+        }
+        if ( D_8015DE50->unk_3F20[k] < -20 || ABS( D_8015DE50->unk_2AF0[k].vx ) >= 168 ||
+             ABS( D_8015DE50->unk_2AF0[k].vy ) >= 80 ) {
+            func_8015439C( k );
+            D_8015DE50->unk_2AF0[k].vy = -16;
+            D_8015DE50->unk_32F0[k].vy = D_8015DE50->unk_32F0[k].vx = 0x400;
+            D_8015DE50->unk_2AF0[k].vx = 0;
+            D_8015DE50->unk_3F20[k] = 10;
+            continue;
+        }
+        D_8015DE50->unk_2AF0[k].vx = D_8015DE50->unk_3B20[k].unk_0 / 16;
+        D_8015DE50->unk_2AF0[k].vy = D_8015DE50->unk_3B20[k].unk_2 / 16;
+        D_8015DE50->unk_3B20[k].unk_0 += D_8015DE50->unk_3B20[k].unk_4;
+        D_8015DE50->unk_3B20[k].unk_2 += D_8015DE50->unk_3B20[k].unk_6;
+        D_8015DE50->unk_32F0[k].vx += 0x80;
+        D_8015DE50->unk_32F0[k].vy += 0x80;
+        if ( D_8015DE50->unk_3F20[k] < 0 ) {
+            // the turn is a VECTOR (func_8015448C clears it as three words), handed over as is
+            D_8015F634->RotMatrix( &D_8015DE50->unk_3AF0, &D_8015DE50->unk_3B00 );
+            D_8015F634->ScaleMatrix( &D_8015DE50->unk_3B00, &D_8015DE50->unk_32F0[k] );
+            D_8015F634->TransMatrix( &D_8015DE50->unk_3B00, &D_8015DE50->unk_2AF0[k] );
+            gte_SetRotMatrix( &D_8015DE50->unk_3B00 );
+            gte_SetTransMatrix( &D_8015DE50->unk_3B00 );
+            poly = &D_8015DE50->unk_2F0[buf][k];
+            gte_ldv0( &D_80156648[0] );
+            gte_rtps();
+            gte_stsxy( &poly->x0 );
+            gte_ldv0( &D_80156648[1] );
+            gte_rtps();
+            gte_stsxy( &poly->x1 );
+            gte_ldv0( &D_80156648[2] );
+            gte_rtps();
+            gte_stsxy( &poly->x2 );
+            gte_ldv0( &D_80156648[3] );
+            gte_rtps();
+            gte_stsxy( &poly->x3 );
+            addPrim( ot, poly );
+        }
+    }
+}
 
 /*
 ================
@@ -230,9 +486,101 @@ void func_80154CE4( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     addPrim( &ot[1], &D_8015DE50->unk_41A8[buf] );
 }
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80154DDC);
+/*
+================
+func_80154DDC
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80154F04);
+Init handler: takes the first free record for handler n; for handler 6 (unk_8 0) both buffers'
+black tile and its draw mode, else (unk_8 255) the white tile and its own
+================
+*/
+void func_80154DDC( s32 n )
+{
+    unk800D2D38_t   *rec;
+    TILE            *tile;
+    s32             i;
+    s32             buf;
+
+    rec = D_80158FF8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            // RULE-EXCEPTION: R31, setTile and setSemiTrans store the length alone (sb) and the
+            // code twice; retail writes the whole tag word, length 3 and no link, and code 0x63 once
+            if ( n == 6 ) {
+                rec->unk_8 = 0;
+                for ( buf = 0; buf < 2; buf++ ) {
+                    tile = &D_8015DE50->unk_41C0[buf];
+                    tile->tag = 3 << 24;
+                    setcode( tile, 0x63 );
+                    setRGB0( tile, 0, 0, 0 );
+                    setStgDrawMode( &D_8015DE50->unk_41E0[buf], 0, 0, getTPage( 0, 1, 0, 0 ) );
+                }
+            } else {
+                rec->unk_8 = 255;
+                for ( buf = 0; buf < 2; buf++ ) {
+                    tile = &D_8015DE50->unk_41F8[buf];
+                    tile->tag = 3 << 24;
+                    setcode( tile, 0x63 );
+                    setRGB0( tile, 255, 255, 255 );
+                    setStgDrawMode( &D_8015DE50->unk_4218[buf], 0, 0, getTPage( 0, 1, 0, 0 ) );
+                }
+            }
+            return;
+        }
+    }
+}
+
+/*
+================
+func_80154F04
+
+Update handler of func_80154DDC's record (a record turned off is freed): adds its tile (320 x 144,
+32 below the view's origin, grey unk_8) and draw mode to entry 1 of the fourth ordering table;
+handler 6's (black) brightens by 4 a frame up to 255, the other (white) darkens by 2 down to 0
+================
+*/
+void func_80154F04( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long  *ot;
+    TILE    *tile;
+    s32     x;
+    s32     y;
+    s32     bright;
+
+    ot = arg->unk_0[3];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    bright = rec->unk_8;
+    if ( rec->unk_4 == 6 ) {
+        tile = &D_8015DE50->unk_41C0[buf];
+        setXY0( tile, x, y + 32 );
+        setRGB0( tile, bright, bright, bright );
+        setWH( tile, 320, 144 );
+        addPrim( &ot[1], tile );
+        addPrim( &ot[1], &D_8015DE50->unk_41E0[buf] );
+        rec->unk_8 += 4;
+        if ( rec->unk_8 >= 256 ) {
+            rec->unk_8 = 255;
+        }
+    } else {
+        tile = &D_8015DE50->unk_41F8[buf];
+        setXY0( tile, x, y + 32 );
+        setRGB0( tile, bright, bright, bright );
+        setWH( tile, 320, 144 );
+        addPrim( &ot[1], tile );
+        addPrim( &ot[1], &D_8015DE50->unk_4218[buf] );
+        rec->unk_8 -= 2;
+        if ( rec->unk_8 < 0 ) {
+            rec->unk_8 = 0;
+        }
+    }
+}
 
 /*
 ================
@@ -635,51 +983,3 @@ int main( int argc, char **argv )
         }
     }
 }
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F040);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F088);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F08C);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F0A0);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F0A4);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F128);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F12C);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F130);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F1D4);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F1D8);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F304);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F308);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F658);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_8014F65C);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_80151EC0);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_80151EC4);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_80151EC8);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_80151ECC);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_80151FD0);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_80151FD4);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_80151FD8);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_80151FE4);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_80151FE8);
-
-INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_80153C20);

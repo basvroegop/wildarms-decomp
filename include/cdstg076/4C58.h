@@ -15,33 +15,44 @@ typedef struct {
 } unkStage076Point_t;
 
 // The work area D_8015DE50 points at (D_80159A00, past the program image; placeholder names,
-// R7): its primitives and points, per buffer. guess: the members past unk_41C0 are not typed
-// yet, and the end is open
+// R7): its primitives and points, per buffer. guess: the end is open
 typedef struct {
     TILE                unk_0[2][2];    // two black tiles (func_80153C58)
-    u8                  unk_40[0x3AE0];
+    SPRT                unk_40[2][10];  // ten sprites (func_80153DDC)
+    DR_MODE             unk_1D0[2];     // their draw mode
+    DR_TWIN             unk_1E8[2][10]; // their texture windows
+    DR_TWIN             unk_2D8[2];     // the whole page again
+    POLY_FT4            unk_2F0[2][128];    // the points' quads (func_8015448C)
+    VECTOR              unk_2AF0[128];  // per point: a move (0, 0, 0x200 at the start)
+    VECTOR              unk_32F0[128];  // per point: a scale (0x800, 0x800, 0x1000 at the start)
+    VECTOR              unk_3AF0;       // the points' turn (cleared by func_8015448C); func_801545F0
+                                        // hands it to RotMatrix as an SVECTOR
+    MATRIX              unk_3B00;       // a point's matrix (func_801545F0)
     unkStage076Point_t  unk_3B20[128];  // func_8015439C
-    u8                  unk_3F20[0x100];
+    s16                 unk_3F20[128];  // per point: a counter, 4 apart at the start
     POLY_FT4            unk_4020[2][4]; // four textured quads (func_80154958)
     POLY_G4             unk_4160[2];    // a shaded band (func_80154C08)
     DR_MODE             unk_41A8[2];    // its draw mode
-    u8                  unk_41C0[0x64];
+    TILE                unk_41C0[2];    // a black semi-transparent tile (func_80154DDC, handler 6)
+    DR_MODE             unk_41E0[2];    // its draw mode
+    TILE                unk_41F8[2];    // a white one (other handlers)
+    DR_MODE             unk_4218[2];    // its draw mode
 } unkStage076Work_t;
 
 void func_80153C58( s32 n );
 void func_80153D38( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
 void func_80153DDC( s32 n );
-void func_801540C0( unk800D2D38_t *rec, char **argv, u32 arg );
+void func_801540C0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
 void func_80154358( void );
 void func_8015448C( s32 n );
-void func_801545F0( unk800D2D38_t *rec, char **argv, u32 arg );
+void func_801545F0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
 void func_80154958( s32 n );
 void func_80154A5C( unk800D2D38_t *rec, char **argv, u32 arg );
 void func_8015439C( s32 i );
 void func_80154C08( s32 n );
 void func_80154CE4( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
 void func_80154DDC( s32 n );
-void func_80154F04( unk800D2D38_t *rec, char **argv, u32 arg );
+void func_80154F04( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
 void func_801550F4( s32 n );
 void func_801551A0( unk800D2D38_t *rec );
 void func_80155270( s32 n );
@@ -59,6 +70,13 @@ int  main( int argc, char **argv );
 
 // this unit's .data
 extern unkStageHandler_t    D_80156668[12];  // the handler table main dispatches through
+
+// this unit's .data (still asm)
+extern SVECTOR              D_80156648[4];  // the corners of a point's quad (func_801545F0)
+
+// this unit's .data (still asm)
+extern s16                  D_80156604[10]; // the kinds of func_80153DDC's sprites
+extern RECT                 D_80156618[6];  // per kind: its texture area (x, y used as u0, v0)
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern POLY_FT4             D_801566F8[2][128]; // per buffer: the quads of the points D_8015DE90

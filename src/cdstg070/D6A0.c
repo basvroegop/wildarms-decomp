@@ -61,7 +61,51 @@ void func_8015C6A0( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg070/nonmatchings/D6A0", func_8015C7FC);
+/*
+================
+func_8015C7FC
+
+Update handler of func_8015C6A0's record: unless main's flags 0x40000000, and while unk_8 is
+0, adds both quads of the buffer to ordering table 3 (entry 1), 96 x 96 around the party
+leader on the screen
+
+The quads' corners are locals of their own (x0, x1, y0, y1), as are x and y: retail computes
+x's corners before it loads y's operands
+================
+*/
+void func_8015C7FC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long          *ot;
+    unk80133EBC_t   *leader;
+    s16             x;
+    s16             y;
+    s16             x0;
+    s16             x1;
+    s16             y0;
+    s16             y1;
+
+    ot = arg->unk_0[3];
+    if ( D_8015F634->unk_10 & 0x40000000 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    if ( rec->unk_8 == 0 ) {
+        leader = D_8015F634->unk_18->unk_408;
+        x = leader->unk_0.unk_4 - D_8015F634->unk_1C[0]->unk_C + D_8015F634->unk_3C->unk_8;
+        y = leader->unk_0.unk_8 - D_8015F634->unk_1C[0]->unk_10 - 8 + D_8015F634->unk_3C->unk_A;
+        x0 = x - 48;
+        x1 = x + 48;
+        y0 = y - 48;
+        y1 = y + 48;
+        setXY4( &D_8015D6B8[buf][1], x0, y0, x1, y0, x0, y1, x1, y1 );
+        addPrim( &ot[1], &D_8015D6B8[buf][1] );
+        setXY4( &D_8015D6B8[buf][0], x0, y0, x1, y0, x0, y1, x1, y1 );
+        addPrim( &ot[1], &D_8015D6B8[buf][0] );
+    }
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_8015CC74[1] = {

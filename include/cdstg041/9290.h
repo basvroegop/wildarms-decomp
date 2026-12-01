@@ -11,6 +11,7 @@ s32  func_80159240( unk800D2D38_t *rec );
 s32  func_80158290( void );
 void func_8015835C( void );
 void func_8015911C( s32 id );
+void func_8015917C( SVECTOR pos );
 void func_801583E8( s32 n );
 void func_80158518( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
 void func_80158664( unk800D2D38_t *rec );

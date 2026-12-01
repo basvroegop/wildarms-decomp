@@ -837,12 +837,64 @@ From the merge commit (the lane was stopped before writing this section):
   value to `func_8015917C` (`lhu` of all four, packed into a0 / a1): an `SVECTOR`-like member of
   `unkActorAnim_t`.
 
+### Part 10: the near pairs, register choices from locals, undrafted singles
+
+- **Near pairs (template tool):** 019 `func_8015CA58` / `func_8015C73C` (003's handlers with
+  states 0-2 and the animation start written out), 044 `func_80159C78` + 122's twin, 041
+  `func_8015917C`, 076 `func_80153DDC`, 037 / 119 `func_8015D964` (an else-if chain). 083
+  `func_80152B24` stays parked: the loop pass hoists the CLUT constant (`-dL` shows the movable
+  budget running out one constant later than retail); a flat 48-strip index and a strip pointer
+  were tried.
+- **All-asm template groups:** 038 / 047 `func_80158B04` (the record pointer reset after the
+  scan, the free slot as `rec[slot]`), `func_80158C2C` (the fade timeline); 038 `func_801589A8`
+  with 047 / 070 (the quads' corners as locals `x0, x1, y0, y1`); 037 / 119's three and 067 /
+  071 / 120's spot finder (below).
+- **Forms that closed register walls** (each an A/B in the real unit, plain C):
+  - a loop counter of its own for a separate loop (044's running test `j`): retail keeps it in
+    another register than the take loop's `i`;
+  - an index set twice in the loop body (`quad = k * 2; ...; quad++;`, 037 `func_8015DCFC`):
+    GCC recomputes the second address from it, as retail does, instead of strength-reducing
+    `k * 2 + 1`;
+  - the interface local taken *after* the reads through `D_8015F634` (037 `func_8015E01C`, 067
+    `func_8015FFF4` and twins): retail copies the loaded pointer into a register of its own. This
+    closes the old 067 wall (part 6 had only a permuter copy);
+  - corner locals where retail reads every operand before the first store (018
+    `func_80153DF0`'s eight, 038's four); `setXY4` on the array element instead of a pointer
+    local (037 `func_8015DE5C`);
+  - the OT entry's address up front (`ot = &arg->unk_0[3][1]`), `col++; col %= w;` instead of
+    `col = ( col + 1 ) % w` (062 `func_80158DFC`), a store moved last to pick the strength-reduced
+    base (049 `func_8015B818`), declaration order for a rec / i pair (005 `func_8015E358`).
+- **Undrafted singles written:** 005 `func_8015DF10`, `func_8015E358`; 018 all eight (the streak
+  records `unkStage018Streak_t` / `unkStage018Spark_t`, the lines and tiles, the GTE update
+  `func_80154FD4`); 019 all; 049 `func_8015B818`; 062 `func_8015872C`, `func_801589A0`,
+  `func_80158DFC`, `func_80159470`; 076 `func_801540C0`, `func_8015448C`, `func_801545F0`,
+  `func_80154DDC`, `func_80154F04` (the work area typed further: sprites, texture windows, the
+  point quads, moves, scales, the turn and its matrix, the tiles); 104 `func_80155DD0`,
+  `func_80156118`, `func_80156434`.
+- **Bugs kept (R36 / BUG):** 062 `func_80158DFC` and `func_80159008` wrap the row by the layer's
+  width and the column by its height before their loops wrap them the other way; 104
+  `func_801561C8` uses `rsin` for both offsets. 076 `func_801545F0` hands the work area's VECTOR
+  turn to `RotMatrix` (declared with an SVECTOR) as is.
+- **Parked with drafts:** 041 `func_80159394` (exact through an SVECTOR cast of the animation's
+  +0x26..+0x2D; header request), 104 `func_801561C8` (fold: `( rsin * 48 ) * count` becomes
+  `rsin * ( count * 48 )`, which loop strength-reduces; only a temporary keeps it), 005
+  `func_8015D310` (registers; with the actor index in the distance's local and dz in the ring's,
+  3 words), 062 `func_80159008` (registers, 14 words: ddx and its absolute value swap). 020 / 003
+  `func_8015C240` / `func_8015BDA0`: `s16 kind` gives retail's register but adds the extension; a
+  RECT pointer and other orders: no.
+- **Not attempted (largest / GTE heavy):** 000 `func_8015D098`, `func_8015D4B4`; 005
+  `func_8015D3E8`, `func_8015D61C`, `func_8015E008`, `func_8015E480`, `func_8015EBB8`,
+  `func_8015EEC0`; 038 `func_8015752C`, `func_80157B24`; 046 `func_80158CA0`, `func_80158EAC`,
+  `func_80159500`; 049 `func_8015A824`, `func_8015B10C`, `func_8015B454`, `func_8015B96C`; 076
+  `func_80154A5C`, `func_80155EDC`; the wave family (059, 047, 036, 035 / 118).
+
 ### Progress (`make progress`)
 
-All 127 modules: 1660 of 1755 functions in C under the rules (before lane 1: 2; after lane 1:
+All 127 modules: 1711 of 1755 functions in C under the rules (before lane 1: 2; after lane 1:
 911; after part 2: 1089; after part 3: 1129; after part 4: 1244; after part 5: 1370; after part 6:
-1455; after part 7: 1557; after part 8: 1582; after part 9: 1660). Map code all C since part 9:
-045, 089, 091, 092, 107 (and 050's unit B988). Programs whose map code is all
+1455; after part 7: 1557; after part 8: 1582; after part 9: 1660; after part 10: 1711). Map code all C since part 9:
+045, 089, 091, 092, 107 (and 050's unit B988); since part 10: 018, 019, 037, 044, 067,
+071, 119, 120, 122. Programs whose map code is all
 C: 074, 078, 100, 127, 048, 124 (and the 19 without map code), and since part 5 030, 031, 032, 033,
 061, 068, 081, 086, 108, 126, and since part 6 004, 069 and 096, and since part 7 the 28 listed there. The 254 NONE2 functions are excluded as ORIGINAL-ASM. The
 per-module numbers in the appendix are those of the split (before the C).

@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include <abs.h>
+#include <inline_c.h>
 #include "cdstg018/4C34.h"
 
 // the map data (main reads it through the descriptor at its start); the literals of the C
@@ -63,9 +64,125 @@ void func_80153C34( void )
     D_8015F634->unk_60 = 0x4004000A;
 }
 
-INCLUDE_ASM("asm/cdstg018/nonmatchings/4C34", func_80153C4C);
+/*
+================
+func_80153C4C
 
-INCLUDE_ASM("asm/cdstg018/nonmatchings/4C34", func_80153DF0);
+Init handler: a record of handler -n (turned off) is turned on again as n; else the first free
+record takes handler n, and the first time also sets up both buffers' six semi-transparent
+quads (three pairs, each lit at a different corner) and their draw mode (as cdstg037's
+func_8015DCFC)
+================
+*/
+void func_80153C4C( s32 n )
+{
+    unk800D2D38_t   *rec;
+    POLY_G4         *poly;
+    s32             i;
+    s32             buf;
+    s32             k;
+    s32             quad;
+
+    rec = D_80156148;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == ABS( n ) ) {
+            rec->unk_4 = n;
+            return;
+        }
+    }
+    rec = D_80156148;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            if ( D_80155808 == 0 ) {
+                // RULE-EXCEPTION: R31, setPolyG4 and setSemiTrans( poly, 1 ) store the length
+                // alone (sb) and the code twice; retail writes the whole tag word, length 8 and
+                // no link, and code 0x3A once
+                for ( buf = 0; buf < 2; buf++ ) {
+                    for ( k = 0; k < 3; k++ ) {
+                        quad = k * 2;
+                        poly = &D_80156B68[buf][quad];
+                        poly->tag = 8 << 24;
+                        setcode( poly, 0x3A );
+                        setRGB0( poly, 1, 1, 1 );
+                        setRGB1( poly, 0xB0, 0xB0, 0xB0 );
+                        setRGB2( poly, 1, 1, 1 );
+                        setRGB3( poly, 1, 1, 1 );
+                        quad++;
+                        poly = &D_80156B68[buf][quad];
+                        poly->tag = 8 << 24;
+                        setcode( poly, 0x3A );
+                        setRGB0( poly, 0xB0, 0xB0, 0xB0 );
+                        setRGB1( poly, 1, 1, 1 );
+                        setRGB2( poly, 1, 1, 1 );
+                        setRGB3( poly, 1, 1, 1 );
+                    }
+                    setStgDrawMode( &D_80156B50[buf], 0, 1, getTPage( 0, 1, 0, 0 ) );
+                }
+                D_80155808 = 1;
+            }
+            return;
+        }
+    }
+}
+
+/*
+================
+func_80153DF0
+
+Update handler of func_80153C4C's record: unless main's flags 0x60000000 (a record turned off is
+freed), places the six quads at their corners of D_80155868 about the spot D_8015580C of the
+interface's unk_30, in map coordinates, and adds them and their draw mode to entry 1 of the
+fourth ordering table (as cdstg037's func_8015DE5C). The corners are locals of their own:
+retail reads all eight before it stores any
+================
+*/
+void func_80153DF0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long  *ot;
+    s32     spot;
+    s16     x;
+    s16     y;
+    s16     ox;
+    s16     oy;
+    s16     x0;
+    s16     y0;
+    s16     x1;
+    s16     y1;
+    s16     x2;
+    s16     y2;
+    s16     x3;
+    s16     y3;
+    s32     k;
+
+    ot = &arg->unk_0[3][1];
+    spot = D_8015F634->unk_30;
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    ox = D_8015F634->unk_1C[0]->unk_C;
+    oy = D_8015F634->unk_1C[0]->unk_10;
+    if ( D_8015F634->unk_10 & 0x60000000 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    for ( k = 0; k < 6; k++ ) {
+        x0 = x + ( D_8015580C[spot][0] + D_80155868[k][0] - ox );
+        y0 = y + ( D_8015580C[spot][1] + D_80155868[k][1] - oy );
+        x1 = x + ( D_8015580C[spot][0] + D_80155868[k][2] - ox );
+        y1 = y + ( D_8015580C[spot][1] + D_80155868[k][3] - oy );
+        x2 = x + ( D_8015580C[spot][0] + D_80155868[k][4] - ox );
+        y2 = y + ( D_8015580C[spot][1] + D_80155868[k][5] - oy );
+        x3 = x + ( D_8015580C[spot][0] + D_80155868[k][6] - ox );
+        y3 = y + ( D_8015580C[spot][1] + D_80155868[k][7] - oy );
+        setXY4( &D_80156B68[buf][k], x0, y0, x1, y1, x2, y2, x3, y3 );
+        addPrim( ot, &D_80156B68[buf][k] );
+    }
+    addPrim( ot, &D_80156B50[buf] );
+}
 
 /*
 ================
@@ -179,17 +296,227 @@ void func_801542FC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     }
 }
 
-INCLUDE_ASM("asm/cdstg018/nonmatchings/4C34", func_801545D0);
+/*
+================
+func_801545D0
 
-INCLUDE_ASM("asm/cdstg018/nonmatchings/4C34", func_801547D8);
+Starts streak i again: at a random point of the screen (x -160..159, y -120..119, z 512..1023)
+for both ends, with a random speed 8..15 and z / speed steps
+================
+*/
+void func_801545D0( s32 i )
+{
+    D_80156D18[i].unk_0.vx = D_80156D18[i].unk_8.vx = D_8015F634->rand() % 320 - 160;
+    D_80156D18[i].unk_0.vy = D_80156D18[i].unk_8.vy = D_8015F634->rand() % 240 - 120;
+    D_80156D18[i].unk_0.vz = D_80156D18[i].unk_8.vz = D_8015F634->rand() % 512 + 512;
+    D_80156D18[i].unk_20 = D_80156D18[i].unk_22 = D_8015F634->rand() % 8 + 8;
+    D_80156D18[i].unk_24 = 0;
+    D_80156D18[i].unk_26 = 0;
+    D_80156D18[i].unk_18 = 0;
+    D_80156D18[i].unk_1A = 0;
+    D_80156D18[i].unk_1C = D_80156D18[i].unk_0.vz / D_80156D18[i].unk_20;
+}
 
-INCLUDE_ASM("asm/cdstg018/nonmatchings/4C34", func_80154AB8);
+/*
+================
+func_801547D8
 
-INCLUDE_ASM("asm/cdstg018/nonmatchings/4C34", func_80154C40);
+Starts streak i's tile again at a random point of the screen (x -160..159, y -120..119): while
+script variable 1 is 0 at z 256..511 with a speed of 12..19, else at z 128..255 with 24..31; z /
+speed steps, and the speed then 5 (15) more
+================
+*/
+void func_801547D8( s32 i )
+{
+    D_80156D18[i].unk_10.vx = D_8015F634->rand() % 320 - 160;
+    D_80156D18[i].unk_10.vy = D_8015F634->rand() % 240 - 120;
+    if ( D_8015F634->unk_44->unk_0[1].n == 0 ) {
+        D_80156D18[i].unk_10.vz = D_8015F634->rand() % 256 + 256;
+        D_80157718[i].unk_8 = D_8015F634->rand() % 8 + 12;
+    } else {
+        D_80157718[i].unk_8 = D_8015F634->rand() % 8 + 24;
+        D_80156D18[i].unk_10.vz = D_8015F634->rand() % 128 + 128;
+    }
+    D_80157718[i].unk_0 = 0;
+    D_80157718[i].unk_2 = 0;
+    D_80157718[i].unk_4 = D_80156D18[i].unk_10.vz / D_80157718[i].unk_8;
+    if ( D_8015F634->unk_44->unk_0[1].n == 0 ) {
+        D_80157718[i].unk_8 += 5;
+    } else {
+        D_80157718[i].unk_8 += 15;
+    }
+}
 
-INCLUDE_ASM("asm/cdstg018/nonmatchings/4C34", func_80154F1C);
+/*
+================
+func_80154AB8
 
-INCLUDE_ASM("asm/cdstg018/nonmatchings/4C34", func_80154FD4);
+Init handler: the turn, move (0, 0, 0x200) and scale (1.0) of func_80154FD4 and the colour pick
+D_80157A98 start again; the first free record takes handler n, and both buffers' 64 lines
+(semi-transparent, grey 128; func_801545D0) and 64 tiles (2 x 2, semi-transparent, grey 128;
+func_801547D8) are set up
+================
+*/
+void func_80154AB8( s32 n )
+{
+    unk800D2D38_t   *rec;
+    LINE_F2         *line;
+    TILE            *tile;
+    s32             i;
+    s32             buf;
+    s32             k;
+
+    D_80157A38.vx = 0;
+    D_80157A38.vy = 0;
+    D_80157A38.vz = 0;
+    D_80157A50.vx = 0;
+    D_80157A50.vy = 0;
+    D_80157A50.vz = 0x200;
+    D_80157A40.vx = 0x1000;
+    D_80157A40.vy = 0x1000;
+    D_80157A40.vz = 0x1000;
+    D_80157A98 = 0;
+    rec = D_80156148;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            // RULE-EXCEPTION: R31, setLineF2 / setTile and setSemiTrans store the length alone
+            // (sb) and the code twice; retail writes the whole tag word, length 3 and no link,
+            // and code 0x42 / 0x62 once
+            for ( buf = 0; buf < 2; buf++ ) {
+                for ( k = 0; k < 64; k++ ) {
+                    func_801545D0( k );
+                    line = &D_80157AA0[buf][k];
+                    line->tag = 3 << 24;
+                    setcode( line, 0x42 );
+                    setRGB0( line, 128, 128, 128 );
+                    func_801547D8( k );
+                    tile = &D_80155948[buf][k];
+                    tile->tag = 3 << 24;
+                    setcode( tile, 0x62 );
+                    setWH( tile, 2, 2 );
+                    setRGB0( tile, 128, 128, 128 );
+                }
+            }
+            return;
+        }
+    }
+}
+
+/*
+================
+func_80154C40
+
+Moves the 64 streaks: the line's first point by the step (unk_18, unk_1A, unk_1C; z towards the
+eye), and once its count unk_22 has run out (unk_24 set; it starts again at unk_20) the second;
+when both have arrived the streak starts again (func_801545D0), and is hidden (unk_26) while
+script variable 2 is 1. The tiles move by their own steps and start again (func_801547D8) when
+their count runs out
+================
+*/
+void func_80154C40( void )
+{
+    s32 i;
+
+    for ( i = 0; i < 64; i++ ) {
+        if ( D_80156D18[i].unk_24 == 0 ) {
+            D_80156D18[i].unk_0.vx += D_80156D18[i].unk_18;
+            D_80156D18[i].unk_0.vy += D_80156D18[i].unk_1A;
+            D_80156D18[i].unk_0.vz -= D_80156D18[i].unk_1C;
+        } else {
+            D_80156D18[i].unk_8.vx += D_80156D18[i].unk_18;
+            D_80156D18[i].unk_8.vy += D_80156D18[i].unk_1A;
+            D_80156D18[i].unk_8.vz -= D_80156D18[i].unk_1C;
+        }
+        if ( D_80156D18[i].unk_22 != 0 ) {
+            D_80156D18[i].unk_22--;
+        } else {
+            D_80156D18[i].unk_24 = 1;
+            D_80156D18[i].unk_22 = D_80156D18[i].unk_20;
+        }
+        if ( D_80156D18[i].unk_22 == 0 && D_80156D18[i].unk_24 == 1 ) {
+            func_801545D0( i );
+            if ( D_8015F634->unk_44->unk_0[2].n == 1 ) {
+                D_80156D18[i].unk_26 = 1;
+            }
+        }
+        D_80156D18[i].unk_10.vx += D_80157718[i].unk_0;
+        D_80156D18[i].unk_10.vy += D_80157718[i].unk_2;
+        D_80156D18[i].unk_10.vz -= D_80157718[i].unk_4;
+        if ( --D_80157718[i].unk_8 == 0 ) {
+            func_801547D8( i );
+        }
+    }
+}
+
+/*
+================
+func_80154F1C
+
+Gives the line and the tile colour D_80157A98 mod 7 of D_801558C8. i (their index) is not read
+================
+*/
+void func_80154F1C( LINE_F2 *line, TILE *tile, s32 i )
+{
+    s32 k;
+
+    k = D_80157A98 % 7;
+    setRGB0( line, D_801558C8[k][0], D_801558C8[k][2], D_801558C8[k][1] );
+    setRGB0( tile, D_801558C8[k][0], D_801558C8[k][2], D_801558C8[k][1] );
+}
+
+/*
+================
+func_80154FD4
+
+Update handler: unless main's flag 0x40000000 is set, turns the streaks (by -8 a frame down to
+-0x400 about x while script variable 0 is 1), scales and moves them (D_80157A38, D_80157A40,
+D_80157A50 through D_80157A60), and adds every streak's line (unless hidden) and tile, in its
+colour, to entry 509 of the first ordering table; then moves them (func_80154C40) and the
+colour pick D_80157A98 on
+================
+*/
+void func_80154FD4( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long  *ot;
+    LINE_F2 *line;
+    TILE    *tile;
+    s32     i;
+
+    ot = &arg->unk_0[0][509];
+    if ( D_8015F634->unk_10 & 0x40000000 ) {
+        return;
+    }
+    if ( D_8015F634->unk_44->unk_0[0].n == 1 && D_80157A38.vx != -0x400 ) {
+        D_80157A38.vx -= 8;
+    }
+    D_8015F634->RotMatrix( &D_80157A38, &D_80157A60 );
+    D_8015F634->ScaleMatrix( &D_80157A60, &D_80157A40 );
+    D_8015F634->TransMatrix( &D_80157A60, &D_80157A50 );
+    gte_SetRotMatrix( &D_80157A60 );
+    gte_SetTransMatrix( &D_80157A60 );
+    for ( i = 0; i < 64; i++ ) {
+        line = &D_80157AA0[buf][i];
+        tile = &D_80155948[buf][i];
+        func_80154F1C( line, tile, i );
+        if ( D_80156D18[i].unk_26 == 0 ) {
+            gte_ldv0( &D_80156D18[i].unk_0 );
+            gte_rtps();
+            gte_stsxy( &line->x0 );
+            gte_ldv0( &D_80156D18[i].unk_8 );
+            gte_rtps();
+            gte_stsxy( &line->x1 );
+            addPrim( ot, line );
+        }
+        gte_ldv0( &D_80156D18[i].unk_10 );
+        gte_rtps();
+        gte_stsxy( &tile->x0 );
+        addPrim( ot, tile );
+    }
+    func_80154C40();
+    D_80157A98++;
+}
 
 /*
 ================

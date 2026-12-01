@@ -6,7 +6,7 @@
 #include "cdstg/cdstg.h"
 
 void func_8015C6A0( s32 n );
-void func_8015C7FC( unk800D2D38_t *rec, char **argv, u32 arg );
+void func_8015C7FC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
 int  main( int argc, char **argv );
 
 // this unit's .data (still asm)
