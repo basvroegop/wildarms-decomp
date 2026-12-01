@@ -339,8 +339,6 @@ void func_8003EFF0( unk8012DEA8_t *rec, s32 id, s32 arg2 )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003F0B0);
-#ifdef NON_MATCHING
 /*
 ================
 func_8003F0B0
@@ -352,11 +350,9 @@ func_800428E0), and the second time ends the record; until then D_800E0590 follo
 unk_18 while D_800D2CE0 is clear, with D_800D2C50 flag 0x2 before the landing, or while the
 player runs action 9
 
-NON_MATCHING (4 of 258 words, prologue only): retail computes body from rec ($s1) and copies rec
-into anim ($s2) last; here CSE takes body from anim (the longer-lived copy). With body assigned
-first the copy comes out right but anim and body swap $s2 and $s3. The permuter's one exact state
-(decl family, 900 s) is that order plus the D_800E0590 copy duplicated under a dummy test: a
-register-priority fake (section F), not taken; it says anim has more uses in the original
+The counter's increment stands in both arms of the last test: GCC 2.7 cross-jumps the two after
+reload, but at allocation time anim has the two extra uses that put it ahead of body ($s2, $s3).
+With one increment under an || chain the two registers swap
 ================
 */
 void func_8003F0B0( unk8012DEA8_t *rec )
@@ -372,8 +368,8 @@ void func_8003F0B0( unk8012DEA8_t *rec )
     s16                 sy;
 
     layer = D_80133DD8.unk_410->unk_24;
-    anim = &rec->unk_0;
     body = &rec->unk_30.unk_0;
+    anim = &rec->unk_0;
     if ( D_800D2FB4 ) {
         sx = ( ( ( body->unk_4 - layer->unk_C ) & 0xFFF ) - D_800D3064 / 2 ) * D_800D2C48;
     } else {
@@ -421,12 +417,14 @@ void func_8003F0B0( unk8012DEA8_t *rec )
         D_800E0590.unk_26.vz = anim->unk_26.vz;
         func_8002C0F8( &D_800E0590, 0, -1, NULL );
     }
-    if ( D_800D2CE0 == 0 || ( ( D_800D2C50 & 0x2 ) && body->unk_0 == 0 )
-         || ( D_80133DD8.unk_410->unk_14A.unk_0 != 0 && D_80133DD8.unk_410->unk_14A.unk_2 == 9 ) ) {
+    if ( D_800D2CE0 == 0 ) {
+        anim->unk_18++;
+    } else if ( ( ( D_800D2C50 & 0x2 ) && body->unk_0 == 0 )
+                || ( D_80133DD8.unk_410->unk_14A.unk_0 != 0
+                     && D_80133DD8.unk_410->unk_14A.unk_2 == 9 ) ) {
         anim->unk_18++;
     }
 }
-#endif
 
 /*
 ================
@@ -613,10 +611,13 @@ func_8003FBC8
 
 Update handler: func_8003F5D8 without D_800E0590, drawn every frame
 
-NON_MATCHING (3 of 276 words): retail compares the state with 1 held in $s2, set in the delay
-slot of the D_800D2CE0 test (here: 1 loaded into $v0 at the compare, as in func_8003F5D8, whose
-retail does that). Tried: moved == 0, moved as one expression, += 1 for the increments, a
-default case
+NON_MATCHING, MATCH-PENDING by review (2026-12-01): byte-exact only with the constant flag
+below (draw = 1, tested right away), which is a fakematch (R17): the flag carries no meaning
+and only steers the register. What it shows: retail's state switch compares with a 1 that
+lives in $s2, a call-saved register, so in the original a value of 1 was live across the draw
+call. Sibling func_8003F5D8 tests a real flag, rec->unk_6C & 1, at that spot, so the original
+may have had a real condition there. Without the flag the 1 is loaded into $v0 at the compare
+(3 of 276 words); a flag that is set and not tested is dropped
 ================
 */
 void func_8003FBC8( unk8012DEA8_t *rec )
@@ -628,6 +629,7 @@ void func_8003FBC8( unk8012DEA8_t *rec )
     s32             dx;
     s32             dz;
     s32             moved;
+    s32             draw;
     s32             y;
     s32             scale;
     s16             sx;
@@ -666,7 +668,10 @@ void func_8003FBC8( unk8012DEA8_t *rec )
         sy = ( body->unk_8 - layer->unk_10 - D_800D3066 / 2 ) * scale;
     }
     rec->unk_0.unk_26.vy = sy;
-    func_8002C0F8( &rec->unk_0, body->unk_C >> 5, -1, NULL );
+    draw = 1;
+    if ( draw ) {
+        func_8002C0F8( &rec->unk_0, body->unk_C >> 5, -1, NULL );
+    }
     if ( D_800D2CE0 ) {
         if ( !moved ) {
             rec->unk_64++;

@@ -1514,6 +1514,19 @@ as u16 (lhu; game_state.h request). Forms the bytes force, each worth a second l
   loads rec->unk_8 before the wrap test and multiplies in both arms, which is fold
   distributing the product over a ?: operand
 - setTileXY4's word copies (the deferred DVECTOR-as-word row)
+
+Diagnosis (lane trial, 2026-12-01; the wall is global allocation order, measured with -dl/-dg):
+- x, flip, col: GCC gives $t6, $t7, $t8 in priority order (floor_log2( refs ) * refs / length,
+  refs weighted 3 in the column loop). Here flip 18/249, col 19/296, x 17/289, so flip, col, x;
+  retail needs x first: x has at least four more weighted uses in the original (two more in the
+  row loop, or two in the column loop), or col and flip fewer
+- the 0x2000 quad: retail's u and end sit in $v1, $a0 in four arms but in $a0, $a1 in this one,
+  so they are not one pseudo across the arms (one pseudo has one register), and the quad pointer
+  is allocated before this arm's u. Tried without closing it: u and end as block locals per arm,
+  an own quad pointer for this arm, the other arms writing through ft4 and top, u and end as
+  plain expressions (changes the code shape), the wraps as per-arm statements (y: the registers
+  of the whole function shift; x: one more instruction). Each also regroups the stack slots,
+  which this draft has right
 ================
 */
 void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )

@@ -75,11 +75,12 @@ void func_80030F18( void );
 void func_80030F3C( s32 skip, s32 n );
 s32  func_80030F84( s32 skip );
 s32  func_80030FE0( void );
-s32  func_80031010( unkGame_t *game );
+s32  func_80031010( unkGame_t *game, s32 v );   // v unread (func_800374A0 passes it)
 s32  func_80031188( unkGame_t *game, s32 dir );   // turns the leader to D_8011FB08
 s32  func_8003126C( void );        // 1 while the player is busy
 void func_80031338( void );
 s32  func_80031E64( unkGame_t *game, s32 v, s32 *p );
+s32  func_8003214C( unkGame_t *game, s32 v, s32 *p );
 s32  func_8003203C( void );
 void func_8003205C( unkGame_t *game );
 void func_800320D4( unkGame_t *game );
@@ -121,12 +122,12 @@ s32  func_800346DC( unkGame_t *game, s32 v, s32 *p );
 void func_80034898( unkGame_t *game );
 void func_80034914( unkGame_t *game );
 void func_80034DAC( unkGame_t *game );
-s32  func_80034E3C( unkGame_t *game, s32 v );
+s32  func_80034E3C( unkGame_t *game, s32 v, s32 *p );   // p unread (func_800374A0 passes it)
 void func_800350A8( unkGame_t *game, s32 n );
 void func_80035120( unkGame_t *game );
-s32  func_80035150( unkGame_t *game, s32 v );
+s32  func_80035150( unkGame_t *game, s32 v, s32 *p );   // p unread (func_800374A0 passes it)
 void func_800351B0( unkGame_t *game, s32 n );
-s32  func_80035238( unkGame_t *game, s32 v );
+s32  func_80035238( unkGame_t *game, s32 v, s32 *p );   // p unread (func_800374A0 passes it)
 void func_800356FC( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk );
 void func_800356FC( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk );
 void func_800365D8( unkGame_t *game, s32 *dx, s32 *dz );
