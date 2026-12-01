@@ -26,6 +26,7 @@ extern s16              D_800D2D4E;         // also 33EE8; the leader's speed un
 extern s32              D_800D2FA0;         // frame counter of func_80031E64
 extern s32              D_800D2F3C;         // the player's unk_F0, kept while func_80035238
                                             // flashes
+extern s16              D_800D2D4C;         // cleared by func_80030A14
 extern s32              D_800D3038;         // the party leader (func_80030568); passed to
                                             // func_80045F84 by 12B34's func_80024024
 
@@ -35,6 +36,10 @@ extern s16              D_800D2F18;         // also 281D4, 2D704, 33EE8
 extern s32              D_800D2FD8;
 extern u16              D_800D304E;
 extern s32              D_8012CCD8[24];
+extern s16              D_800D2DFC;         // read with D_800D2E04.unk_6 as a place (func_80036AFC)
+extern s32              D_80117A34;         // ground attribute 0x40000 under the leader this
+extern s32              D_80117A38;         // frame and the one before (func_800329B8)
+extern unkActorAnim_t   D_800E05C0;         // set up like D_800E1110 (func_80030A14)
 extern s32              D_80104CC0[24];     // also 13CAC
 extern s32              D_80106460[24];     // also 13CAC
 extern s32              D_8010E150;         // set to -1 by func_80030568 (also 33EE8)
@@ -79,6 +84,7 @@ s32  func_8003203C( void );
 void func_8003205C( unkGame_t *game );
 void func_800320D4( unkGame_t *game );
 void func_8003296C( unkGame_t *game );
+s32  func_800329B8( unkGame_t *game, s32 v, s32 *p );
 void func_8003301C( unkGame_t *game, s32 amount, s32 time );
 void func_80033134( unkGame_t *game, s32 shakeX, s32 shakeY, s32 n );
 void func_80033300( unkGame_t *game );
@@ -121,7 +127,9 @@ void func_80035120( unkGame_t *game );
 s32  func_80035150( unkGame_t *game, s32 v );
 void func_800351B0( unkGame_t *game, s32 n );
 s32  func_80035238( unkGame_t *game, s32 v );
+void func_800356FC( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk );
 void func_800365D8( unkGame_t *game, s32 *dx, s32 *dz );
+s32  func_80036AFC( unkGame_t *game, s32 v, s32 walk );
 s32  func_800374A0( s32 v );
 s32  func_80038778( s32 v );
 // guess: ot and buf unused: the body reads neither, and func_80038D70 passes them

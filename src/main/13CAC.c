@@ -2176,7 +2176,118 @@ void func_8002BE88( unkActorAnim_t *anim, s32 n, s32 dy, s32 project, unk8012CD3
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002C0F8);
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002D518);
+/*
+================
+func_8002D518
+
+Links the frame's quads of both D_800E1140 records into main()'s OTs (ot[2 * i], ot[2 * i + 1]
+by the depth's 0x200 bit; -2 to ot[4][3], -4 and -3 to ot[4][8..9]); depths with 0x800 or 0x1000
+clip to D_8012D288 window 1 or 2 through a DR_AREA, and the record's draw area comes first. A
+pending D_800D3070 line goes in at D_800D29CC's depth
+================
+*/
+void func_8002D518( u_long **ot, s32 buf )
+{
+    s32                 i;
+    unk800E1140Entry_t  *entry;
+    u32                 *depth;
+    u_long              *top;
+    unk800E1140_t       *rec;
+    DR_AREA             *area;
+    POLY_FT4            *poly;
+    u_long              *ot0;
+    u_long              *ot1;
+    unk8012D288_t       *w;
+    RECT                rect;
+    s32                 j;
+    s32                 z;
+    s32                 win;
+
+    if ( D_800D2C50 & 0x40000000 ) {
+        return;
+    }
+    area = D_8010EE30[buf];
+    for ( i = 0, rec = D_800E1140; i < 2; i++, rec++ ) {
+        entry = rec->unk_4;
+        depth = rec->unk_5004;
+        top = ot[4];
+        ot0 = ot[i * 2];
+        ot1 = ot[i * 2 + 1];
+        if ( ( D_80120280[i].unk_0 & 0x30000 ) && D_800D2D8C == 0 ) {
+            continue;
+        }
+        if ( D_80120340.unk_0 == 0 ) {
+            rect.x = D_80134268.unk_8;
+            rect.y = D_80134268.unk_A + D_80104F08 * D_80134268.unk_E;
+            rect.w = D_80134268.unk_C;
+            rect.h = D_80134268.unk_E;
+            func_8002E8C0( &rect );
+            SetDrawArea( area, &rect );
+            addPrim( &ot0[2], area );
+            area++;
+            SetDrawArea( area, &rect );
+            addPrim( &ot1[2], area );
+            area++;
+        }
+        if ( D_800D29C8[i] != 0 ) {
+            if ( D_800D29CC[i] >= 0x200 ) {
+                D_800D29CC[i] -= 0x200;
+                if ( D_800D29CC[i] >= 0 && D_800D29CC[i] < 0x200 ) {
+                    addPrim( &ot1[D_800D29CC[i]], &D_800D3070[i][buf] );
+                }
+            } else if ( D_800D29CC[i] >= 0 ) {
+                addPrim( &ot0[D_800D29CC[i]], &D_800D3070[i][buf] );
+            }
+            D_800D29C8[i] = 0;
+        }
+        for ( j = 0; j < rec->unk_0; j++, entry++, depth++ ) {
+            if ( *depth == 0xFFFFFFFF ) {
+                continue;
+            }
+            z = *depth;
+            poly = &entry->unk_0[buf];
+            if ( z >= 0x1000 ) {
+                z -= 0x1000;
+                win = 2;
+            } else {
+                win = 0;
+                if ( z >= 0x800 ) {
+                    z -= 0x800;
+                    win = 1;
+                }
+            }
+            if ( win != 0 ) {
+                w = &D_8012D288[win - 1];
+                rect.x = w->unk_8 + D_80134268.unk_8 + 1;
+                rect.y = D_80134268.unk_A + ( w->unk_A + buf * D_80134268.unk_E ) + 1;
+                rect.w = w->unk_4 * 16 - 1;
+                rect.h = w->unk_6 * 16 - 1;
+                func_8002E8C0( &rect );
+                SetDrawArea( area, &rect );
+            }
+            if ( z >= 0x200 ) {
+                z -= 0x200;
+                if ( z >= 0 && z < 0x200 ) {
+                    addPrim( &ot1[z], poly );
+                    if ( win != 0 ) {
+                        addPrim( &ot1[z], area );
+                        area++;
+                    }
+                }
+            } else if ( z >= 0 ) {
+                addPrim( &ot0[z], poly );
+                if ( win != 0 ) {
+                    addPrim( &ot0[z], area );
+                    area++;
+                }
+            } else if ( z == -2 ) {
+                addPrim( &top[3], poly );
+            } else if ( z == -4 || z == -3 ) {
+                addPrim( &top[12 + z], poly );
+            }
+        }
+    }
+}
 
 /*
 ================

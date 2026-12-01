@@ -55,7 +55,7 @@ typedef struct {
 
 /* The two 0x5404-byte records at D_800E1140 (placeholder names, R7) */
 typedef struct {
-    s16                 unk_0;
+    u16                 unk_0;      // quads used (func_8002D518 reads it unsigned)
     s16                 unk_2;      // func_8002B510 sets 1
     unk800E1140Entry_t  unk_4[256];
     u32                 unk_5004[256];  // each quad's depth (func_8002BE88)
@@ -125,6 +125,9 @@ extern u8               D_800D2F70;         // .sbss common
 extern u8               D_800D2E9C;         // .sbss common: the rise of the actor name (func_8002EC48)
 extern unk800E1140_t    D_800E1140[2];
 extern LINE_F2          D_800D3070[2][2];   // per frame buffer (func_8002B510)
+extern u8               D_800D29C8[4];      // .sbss (asm yet): per record, a D_800D3070 line is
+extern s32              D_800D29CC[3];      // pending at this depth (func_8002C0F8, func_8002D518)
+extern DR_AREA          D_8010EE30[2][256]; // per frame buffer (func_8002D518); guess: 256
 extern POLY_F4          D_8011FB40[2][2];   // per D_8012D288 window, per frame buffer
 extern lineF5_t         D_8012D670[2][2];   // the outline of each D_8012D288 window, per frame
                                             // buffer
@@ -236,6 +239,7 @@ void func_8002DCFC( u_long *ot, s32 buf );
 void func_8002DC34( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                     s32 arg7 );
 s32  func_8002DCCC( void );
+void func_8002D518( u_long **ot, s32 buf );    // main()'s OTs (10770.h)
 void func_8002E8C0( RECT *r );
 void func_8002E9D8( u_long *ot, s32 i );
 void func_8002EBBC( u_long *ot, s32 i );

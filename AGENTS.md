@@ -485,6 +485,16 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   K&R onder besluit A, `unkActorAnim_t.unk_26` als `SVECTOR`, `unk8010DFB8_t.unk_BC`/`unk_C0`, tabelrecords met bitfields).
   `D_800D2EE8` blijft signed (main's `func_80044F88` bewijst het); de unsigned view hoort bij cdstg's interfaceveld `unk_64`.
   De `<rand.h>`- en prototypegaten in cdef06, cdgd18, cdgd01 en cdgd06 zijn gedicht (overlays deel 10).
+- **Open uit main-lane 8 (2026-12-01)** (patches met alle gebruikers in `/mnt/user/appdata/wildarms-wt/patches-main8/`):
+  - `unk8012D130_t`: `s8 unk_3[3]` (partylid per slot) in plaats van `unk_3` + `unk_4[2]`; en `unk801341E8_t.unk_C` als
+    `s16 unk_C, unk_E`. Sluit `func_80030A14` (byte-exact).
+  - `unk801341E8_t` +0x58..+0x5F als sub-struct van 8 bytes ("dash", via `&pl->unk_58`; `func_800329B8`; ±15 plekken).
+  - `unk801341E8_t` +0x60..+0x73 als sub-struct van 0x14 bytes ("lift", via `&pl->unk_60`; `func_8003214C`,
+    `func_800313FC`; ±20 plekken).
+  - `33EE8.h`: prototype `func_80046908( void )`.
+- **Afwerkpunt: snelheidstest op de framerteller.** 1EEF4 test `!( D_801322B8.unk_0 & N )` met N = 0, 3, 7 (drie keer
+  met 0 in `func_800349A4`). Waarschijnlijk een macro of benoemde constante in het origineel; herstel hem als macro
+  (R16). Mogelijk verklaart hij ook 2D704 `func_8003E754` (leest de teller en gooit de waarde weg).
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
