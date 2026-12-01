@@ -46,6 +46,67 @@ typedef struct {
     s16                     unk_9E;     // unk_9C - 0xC0
 } UnkActor_8003ADE8;
 
+// Provisional views of sections 1..3 of an actor's animation (game_state.h types unkActorAnimRec_t
+// and unkActorAnim_t.unk_8/unk_C need them; header request, placeholder names, R7): a 4-byte
+// record whose second halfword indexes the next section, and section 3's 0x1A-byte cells
+typedef struct {
+    u16     unk_0;
+    u16     unk_2;
+} unkActorAnimPart_t;
+
+typedef struct {
+    u8      unk_0;                  // x in the sheet: / 24 the column
+    u8      unk_1;                  // bits 5..7: the row
+    u8      unk_2[0x18];
+} unkActorAnimCell_t;
+
+// this unit's .data (still asm): the leader's animation entry and flags (bit 0 the flip, the
+// rest / 2 picks the resource of D_800C7D50) by state, each by the view-relative direction 0..23
+// (func_80038DF4)
+extern u8   D_800C772C[24];             // standing ([12]: the fixed pose of unk_7C state 3)
+extern u8   D_800C7744[24];
+extern u8   D_800C775C[24];
+extern u8   D_800C7774[24];
+extern u8   D_800C778C[24];
+extern u8   D_800C77A4[24];
+extern u8   D_800C77BC[24];
+extern u8   D_800C77D4[24];
+extern u8   D_800C77EC[24];
+extern u8   D_800C7804[24];
+extern u8   D_800C781C[24];
+extern u8   D_800C7834[24];
+extern u8   D_800C784C[24];
+extern u8   D_800C7864[24];
+extern u8   D_800C787C[24];
+extern u8   D_800C7894[24];
+extern u8   D_800C78AC[24];
+extern u8   D_800C78C4[24];
+extern u8   D_800C78DC[24];
+extern u8   D_800C78F4[24];
+extern u8   D_800C790C[24];
+extern u8   D_800C7924[24];
+extern u8   D_800C793C[24];
+extern u8   D_800C7954[24];
+extern u8   D_800C796C[24];
+extern u8   D_800C7984[24];
+extern u8   D_800C799C[24];
+extern u8   D_800C79B4[24];
+extern u8   D_800C79CC[24];
+extern u8   D_800C79E4[24];
+extern u8   D_800C79FC[24];
+extern u8   D_800C7A14[24];
+extern u8   *D_800C7C3C[12];            // by the action kind (unk_14A.unk_2): entry and flags
+extern u8   *D_800C7C6C[12];
+extern u8   D_800C7C9C[12];             // func_8002B6B4's last argument
+extern u8   D_800C7CA8[24];
+extern u8   D_800C7CC0[24];             // the entry of D_800E1110
+extern u8   D_800C7CD8[24];
+extern u8   D_800C7CF0[24];
+extern u8   D_800C7D08[24];
+extern u8   D_800C7D20[24];
+extern u8   D_800C7D38[24];
+extern u16  D_800C7D50[8];              // the animation resources
+
 // this unit's .data (still asm): the animation entry and its flip, by the view-relative
 // direction (func_80039E78): for 2 x 12 directions, by 2 x 2 (body flag 0x40) and 2 x 4 (0x80)
 extern u8   D_800C7D60[12];
@@ -55,8 +116,11 @@ extern u8   D_800C7D90[24];
 extern u8   D_800C7DA8[8];
 extern u8   D_800C7DB0[8];
 
-// this unit's .sdata (still asm)
+// this unit's .sdata (D_800D2604 and D_800D2614: 33EE8.h)
+extern s16  D_800D2600;                 // frames the leader has stood idle, up to 0x708
+                                        // (func_80038DF4)
 extern s16  D_800D2602;                 // 1EEF4 clears it (func_80033300)
+extern s16  D_800D2608;                 // steps counted for D_800D2604's sound (func_80038DF4)
 extern s32  D_800D260C;                 // a sound id (1EEF4: func_800346DC)
 extern s16  D_800D2610;                 // 1 while it plays
 extern s32  D_800D2618;                 // a sound id (1EEF4: func_8003301C)

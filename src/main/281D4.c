@@ -7,9 +7,380 @@
 #include <abs.h>
 #include "main/main.h"
 
+// .sdata: func_80038DF4 reaches these through $gp; 1EEF4 and 33EE8 absolutely
+s16 D_800D2600 = 0;
+s16 D_800D2602 = 0;
+s32 D_800D2604 = 0;
+s16 D_800D2608 = 0;
+s32 D_800D260C = 0;
+s16 D_800D2610 = 0;
+s32 D_800D2614 = 0;
+s32 D_800D2618 = 0;
+
 s32 D_800D2D1C;                     /* .sbss common: this unit reaches it through $gp */
 
+#ifdef NON_MATCHING
+/*
+================
+func_80038DF4
+
+Picks the party leader's animation for the frame from its state, by its view-relative direction
+(func_8002FFBC, unless the record's flag 2 holds it): the fall of D_800D2D9C[2], the carrying,
+dash and lift states, the actions of unk_14A (D_800C7C3C..), knock-back, pushing, walking
+(arg2) or standing, after 0x708 idle frames (D_800D2600) the idle pose. Sets the record and
+D_800E1110 up when the choice or the ground kind ((unk_18 >> 4) & 0x3F) changed, starts the
+step sounds every 16 or 32 frames, and loads the sheet of the frame's cell into VRAM when it
+changed (D_800D302C, D_800D3030)
+
+NON_MATCHING (lane main-13): permuter score 2000, same calls and CFG. Left: the order of the two
++26 blocks of the fall (retail keeps the inner one of the nested ifs where cross-jumping, here
+the outer), the leader's direction in a1 (here a0), and the tail, where retail reaches the
+animation record through a register (addiu a2, s0, 0x28, rematerialised) and here through pl.
+Open forms: sections 1..3 of the animation through the provisional unkActorAnimPart_t and
+unkActorAnimCell_t casts (header request: type unkActorAnimRec_t.unk_2 as u16 and
+unkActorAnim_t.unk_8/unk_C as those records in game_state.h)
+================
+*/
+void func_80038DF4( unkGame_t *game, s32 arg1, s32 arg2 )
+{
+    unk80133EBC_t       *lead;
+    unk801341E8_t       *pl;
+    unkActorAnim_t      *anim;
+    unkActorAnimEntry_t *entry;
+    unkActorAnimCell_t  *cell;
+    s32                 dir;
+    s32                 hold;
+    s32                 reset;
+    s32                 changed;
+    s32                 mask;
+    s32                 mode;
+    s32                 prev;
+    s32                 sheet;
+    s32                 at;
+    s32                 base;
+    u32                 frame;
+    s32                 id;
+    s32                 pose;
+    s32                 anim2;
+    s32                 flags;
+
+    lead = game->unk_408;
+    hold = 0;
+    pl = game->unk_410;
+    anim2 = 0;
+    if ( lead->unk_0.unk_22 >= 0 ) {
+        if ( pl->unk_28.unk_16 & 2 ) {
+            dir = lead->unk_0.unk_22;
+        } else {
+            dir = func_8002FFBC( lead->unk_0.unk_22 );
+        }
+    } else if ( pl->unk_28.unk_16 & 2 ) {
+        dir = lead->unk_0.unk_20;
+    } else {
+        dir = func_8002FFBC( lead->unk_0.unk_20 );
+    }
+    pl->unk_28.unk_16 &= ~2;
+    if ( D_800D2D9C[2] ) {
+        if ( D_800D2E2C ) {
+            if ( pl->unk_28.unk_10 == 400 ) {
+                if ( pl->unk_12 > 0 ) {
+                    anim = &pl->unk_28;
+                    entry = &anim->unk_0[anim->unk_14];
+                    if ( ( anim->unk_18 == 0 && anim->unk_1A + 1 >= entry->unk_0
+                           && anim->unk_1C == 1 )
+                         || anim->unk_18 == 0x8000 ) {
+                        pose = D_800C7CA8[dir];
+                        anim2 = D_800C7CC0[dir];
+                        flags = D_800C7CD8[dir];
+                        pl->unk_12 = -pl->unk_12;
+                    } else {
+                        flags = D_800C7CD8[dir];
+                        pose = D_800C7CA8[dir] + 26;
+                        anim2 = D_800C7CC0[dir] + 26;
+                    }
+                } else {
+                    pose = D_800C7CA8[dir];
+                    anim2 = D_800C7CC0[dir];
+                    flags = D_800C7CD8[dir];
+                }
+            } else {
+                flags = D_800C7CD8[dir];
+                pose = D_800C7CA8[dir] + 26;
+                anim2 = D_800C7CC0[dir] + 26;
+            }
+        } else {
+            if ( pl->unk_12 < 0 ) {
+                pl->unk_12 = -pl->unk_12;
+            }
+            flags = D_800C7CD8[dir];
+            pose = D_800C7CA8[dir] + 52;
+            anim2 = D_800C7CC0[dir] + 52;
+        }
+        if ( D_800C75E8[1][2] < D_800D2D9C[2] && ( D_801322B8.unk_0 & 1 ) ) {
+            pl->unk_10 = 8;
+        }
+        pl->unk_28.unk_16 |= 2;
+    } else if ( pl->unk_12 && pl->unk_14E == 0 && D_800D25EC == 1 ) {
+        pose = D_800C7CF0[dir];
+        flags = D_800C7D08[dir];
+    } else if ( pl->unk_12 && pl->unk_14E == 2 && D_800D25EC == 1 ) {
+        if ( arg2 ) {
+            pose = D_800C7D20[dir];
+            flags = D_800C7D38[dir];
+        } else {
+            pose = D_800C7D20[dir / 3 * 3] + 78;
+            flags = D_800C7D38[dir / 3 * 3];
+        }
+    } else if ( pl->unk_7C.half.unk_2 ) {
+        switch ( pl->unk_7C.half.unk_2 ) {
+        case 1:
+            pose = 28;
+            flags = 2;
+            break;
+        case 2:
+            pose = 18;
+            flags = 0;
+            break;
+        case 3:
+            pose = D_800C772C[12];
+            flags = D_800C7744[12];
+            break;
+        case 4:
+            pose = D_800C79FC[dir];
+            flags = D_800C7A14[dir];
+            break;
+        case 5:
+            pose = D_800C787C[dir];
+            flags = D_800C7894[dir];
+            break;
+        }
+    } else if ( pl->unk_14A.unk_0 ) {
+        pose = D_800C7C3C[pl->unk_14A.unk_2][dir];
+        hold = D_800C7C9C[pl->unk_14A.unk_2];
+        flags = D_800C7C6C[pl->unk_14A.unk_2][dir];
+        switch ( pl->unk_14A.unk_2 ) {
+        case 2:
+            if ( !( pl->unk_58.unk_0 < 2 && pl->unk_58.unk_2 == 2 )
+                 && pl->unk_58.unk_4 < D_800D2D16 ) {
+                pose = D_800C787C[dir];
+                flags = D_800C7894[dir];
+            }
+            break;
+        case 3:
+            if ( !D_800D2F1A || ( func_8003ADE8( D_800D2F1A - 1 )->unk_90 & 1 ) ) {
+                pose += 3;
+            }
+            break;
+        case 6:
+            if ( D_800D2F18 == 2 ) {
+                pose = D_800C778C[dir];
+                flags = D_800C77A4[dir];
+            }
+            break;
+        }
+    } else if ( pl->unk_18 & 0x80000 ) {
+        if ( arg2 && ( pl->unk_0 == 0 || pl->unk_0 == 3 || pl->unk_0 == 21 ) ) {
+            pose = 45;
+        } else if ( arg2 && ( pl->unk_0 == 12 || pl->unk_0 == 9 || pl->unk_0 == 15 ) ) {
+            pose = 46;
+        } else {
+            pose = 45;
+            pl->unk_28.unk_16 |= 1;
+        }
+        flags = 2;
+    } else if ( lead->unk_0.unk_0 & 0x80 ) {
+        pose = D_800C78DC[dir];
+        flags = D_800C78F4[dir];
+    } else if ( pl->unk_7C.half.unk_0 ) {
+        pose = D_800C790C[dir];
+        flags = D_800C7924[dir];
+    } else if ( pl->unk_74.unk_0 < 0 ) {
+        pose = D_800C77BC[dir];
+        flags = D_800C77D4[dir];
+    } else if ( pl->unk_74.unk_0 > 0 ) {
+        pose = D_800C77EC[dir];
+        flags = D_800C7804[dir];
+    } else if ( pl->unk_E8 ) {
+        pose = D_800C778C[dir];
+        flags = D_800C77A4[dir];
+    } else if ( pl->unk_E0 ) {
+        if ( pl->unk_E0 < 4 ) {
+            pose = D_800C78AC[dir];
+            flags = D_800C78C4[dir];
+        } else {
+            pose = D_800C790C[dir];
+            flags = D_800C7924[dir];
+        }
+    } else if ( pl->unk_E2 ) {
+        pose = D_800C787C[dir];
+        flags = D_800C7894[dir];
+    } else if ( ( lead->unk_0.unk_0 & 0x100 ) && lead->unk_0.unk_24 > 0x200 ) {
+        pose = D_800C784C[dir];
+        flags = D_800C7864[dir];
+        if ( !( rand() & 0xF ) ) {
+            pl->unk_10 = 1;
+        }
+    } else if ( pl->unk_58.unk_0 ) {
+        if ( ( pl->unk_58.unk_0 < 2 && pl->unk_58.unk_2 == 2 ) || pl->unk_58.unk_4 >= D_800D2D16 ) {
+            pose = D_800C784C[dir];
+            flags = D_800C7864[dir];
+        } else {
+            pose = D_800C787C[dir];
+            flags = D_800C7894[dir];
+        }
+    } else if ( pl->unk_60.unk_0 ) {
+        if ( pl->unk_60.unk_2 == 3 ) {
+            if ( arg2 ) {
+                pose = D_800C79CC[dir];
+                flags = D_800C79E4[dir];
+            } else {
+                pose = D_800C799C[dir];
+                flags = D_800C79B4[dir];
+            }
+        } else {
+            if ( pl->unk_60.unk_2 < 3 ) {
+                pose = D_800C796C[dir];
+                flags = D_800C7984[dir];
+            } else {
+                pose = D_800C781C[dir];
+                flags = D_800C7834[dir];
+            }
+            hold = 1;
+            if ( pl->unk_60.unk_6 ) {
+                pose += 3;
+            }
+        }
+    } else if ( ( lead->unk_2C & 0x40000000 ) && arg2 ) {
+        pose = D_800C79FC[dir];
+        flags = D_800C7A14[dir];
+    } else if ( !( lead->unk_2C & 0x40000000 ) && arg2 ) {
+        if ( D_80117A34 && !( arg1 & 0x1000000F ) ) {
+            pose = D_800C793C[dir];
+            flags = D_800C7954[dir];
+        } else {
+            pose = D_800C775C[dir];
+            flags = D_800C7774[dir];
+        }
+    } else {
+        if ( D_800D2600 >= 0x708 ) {
+            pose = 19;
+            flags = 0;
+        } else {
+            pose = D_800C772C[dir];
+            flags = D_800C7744[dir];
+        }
+        if ( !arg1 && !D_800D2C50 && D_800D2600 < 0x708 ) {
+            D_800D2600++;
+        }
+    }
+    if ( arg1 || D_800D2C50 ) {
+        D_800D2600 = 0;
+    }
+    if ( func_8002FF34() ) {
+        mode = 0;
+        prev = 0;
+    } else {
+        mode = ( pl->unk_18 >> 4 ) & 0x3F;
+        prev = ( pl->unk_1C >> 4 ) & 0x3F;
+        if ( mode == 1 ) {
+            if ( arg2 ) {
+                D_800D2602++;
+            } else {
+                D_800D2602 = 0;
+            }
+        } else {
+            D_800D2602 = 0;
+            if ( D_800D2604 ) {
+                if ( arg2 ) {
+                    D_800D2608++;
+                } else {
+                    D_800D2608 = 0;
+                }
+            }
+        }
+    }
+    if ( mode == 2 || mode == 3 ) {
+        reset = 0;
+        if ( D_8012D108.unk_0 == NULL ) {
+            if ( lead->unk_28 ) {
+                if ( pl->unk_14A.unk_2 != 6 ) {
+                    reset = ( lead->unk_2C & 1 ) ? 0 : -1;
+                }
+            } else if ( pl->unk_14A.unk_2 != 6 || D_800D2F18 != 2 ) {
+                reset = -1;
+            }
+            if ( reset ) {
+                func_80033AF4( &D_80133DD8 );
+                func_800502E0( 0 );
+                D_80133DD8.unk_408->unk_28 = D_80133DD8.unk_408->unk_2A =
+                    D_80133DD8.unk_408->unk_2C = 0;
+            }
+        }
+        if ( ( lead->unk_0.unk_0 & 0x80 ) && mode == 3 ) {
+            game->unk_40C->unk_18 = 1;
+        }
+    }
+    id = D_800C7D50[flags >> 1];
+    flags &= 1;
+    changed = 0;
+    if ( pose != pl->unk_28.unk_14 || id != pl->unk_28.unk_10 || flags != ( pl->unk_28.unk_16 & 1 ) ) {
+        func_8002B6B4( &pl->unk_28, id, pose, flags, pl->unk_28.unk_16, hold );
+        changed = 1;
+    }
+    if ( changed || mode != prev ) {
+        if ( pl->unk_12 ) {
+            if ( pl->unk_14E == 1 ) {
+                func_8002B6B4( &D_800E1110, id, anim2, flags, D_800E1110.unk_16, 0 );
+            }
+        } else if ( mode == 1 && pl->unk_74.unk_0 == 0 ) {
+            D_800E1110.unk_16 &= ~0x102;
+            func_8002B6B4( &D_800E1110, 602, 18, 0, D_800E1110.unk_16, 0 );
+            func_80040018( 0 );
+        } else {
+            D_800E1110.unk_16 |= 0x102;
+            func_8002B6B4( &D_800E1110, 602, 0, 0, D_800E1110.unk_16, 0 );
+            if ( prev == 1 ) {
+                func_80040018( 0x60 );
+            }
+        }
+    }
+    if ( arg2 && pl->unk_74.unk_0 == 0 ) {
+        mask = 0xF;
+        if ( pl->unk_12 && pl->unk_14E == 2 ) {
+            mask = 0x1F;
+        }
+        if ( mode == 1 ) {
+            if ( ( pl->unk_58.unk_0 == 0 || pl->unk_58.unk_4 < D_800D2D16 / 2 )
+                 && ( D_800D2602 & mask ) == 1 && D_800D2614 ) {
+                func_800641C0( D_800D2614, pl->unk_28.unk_26.vx );
+            }
+        } else if ( D_800D2604 && ( D_800D2608 & mask ) == 1 ) {
+            func_800641C0( D_800D2604, pl->unk_28.unk_26.vx );
+        }
+    }
+    anim = &pl->unk_28;
+    frame = anim->unk_0[anim->unk_14].unk_2;
+    if ( anim->unk_1A >= 0 ) {
+        frame += anim->unk_1A;
+    }
+    cell = &( (unkActorAnimCell_t *)anim->unk_C )
+               [( (unkActorAnimPart_t *)anim->unk_8 )[( (unkActorAnimPart_t *)anim->unk_4 )[frame]
+                                                         .unk_2].unk_2];
+    if ( pl->unk_12 == 0 ) {
+        sheet = anim->unk_10;
+        at = sheet - 0x68;
+        base = ( ( cell->unk_1 >> 5 ) * 10 + (u8)( cell->unk_0 / 24 ) ) * 0x300;
+        if ( D_800D302C != at || D_800D3030 != base ) {
+            func_8002EF54( 0, 0, 0x1EB, 0x100, 1, (char *)func_80025208( 100 ) + ( at << 9 ) );
+            func_8002EF54( 0, 0x140, 0x100, 12, 32, (char *)func_80025208( sheet - 3 ) + base );
+            D_800D3030 = base;
+            D_800D302C = at;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_80038DF4);
+#endif
 
 /*
 ================

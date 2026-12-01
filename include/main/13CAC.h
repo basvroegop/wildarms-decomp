@@ -219,9 +219,9 @@ void func_800272C4( void );
 void func_80027654( void );
 void func_8002775C( void );
 void func_80027A94( unk80120280_t *rec, s32 x, s32 y );
-void func_80027B58( unk80120280_t *rec, s32 buf, s32 n );   // n: the layer, or 1, 2 for the
+void func_80027B58( unk80120280_t *rec, s32 buf, u32 n );   // n: the layer, or 1, 2 for the
                                                             // D_8012D288 windows
-void func_800286F4( unk80120280_t *rec, s32 buf, s32 n );
+void func_800286F4( unk80120280_t *rec, s32 buf, u32 n );
 void func_80029854( unk80120280_t *rec, s32 buf, s32 n );
 void func_8002A0EC( unk80120280_t *rec, s32 i );    // i: the record's index (unused)
 void func_8002A488( unk80120280_t *rec );

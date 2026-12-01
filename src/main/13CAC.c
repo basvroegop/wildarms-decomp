@@ -1480,9 +1480,268 @@ void func_80027A94( unk80120280_t *rec, s32 x, s32 y )
     v[3].vy = y + 4;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80027B58);
+/* ===== Layer tiles ===== */
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800286F4);
+/* Copies four screen points of a layer grid into quad p (invented name, R7). Retail moves each
+   point as one word (lw/sw), which a DVECTOR assignment does not give (lwl/lwr): the cast pun
+   is the deferred DVECTOR-as-word row, so the drafts using it stay parked */
+#define setTileXY4( p, a, b, c, d )                                                             \
+    ( *(u_long *)&( p )->x0 = *(u_long *)( a ), *(u_long *)&( p )->x1 = *(u_long *)( b ),      \
+      *(u_long *)&( p )->x2 = *(u_long *)( c ), *(u_long *)&( p )->x3 = *(u_long *)( d ) )
+
+#ifdef NON_MATCHING
+/*
+================
+func_80027B58
+
+Draws layer n's tile rows (n 0, 1: the scroll view of that layer, cols 20 or 21 by rows 14 or
+15; with rec flags 0x30000 window n >= 2 of D_8012D288) from the grid points rec->unk_3C into
+the pools after what they hold: the base tiles into D_800EB9D8, the upper tiles by kind into
+D_800E1140's depth-sorted quads (0x2000) or D_80106538 (0x4000 and 0x6000 flagged 0x80). The
+other layers wrap their tiles at unk_52 x unk_54 back to the rectangle's start. Ends with the
+new counts (D_8012D780, D_8012DAA8)
+
+NON_MATCHING (lane main-13): same instructions and stack layout; left is register choice in the
+column loop (retail: x t6, col t8, flip t7; here x t8, col t7, flip t6), the 0x2000 quad in v1
+(here a1) and the map index added as map + i (here i + map). Needs unk80120280_t.unk_14/unk_16
+as u16 (lhu; game_state.h request). Forms the bytes force, each worth a second look:
+- half = n; n = n != 0: retail computes the layer into n's own stack slot and keeps n in the
+  next one (both spilled), as only a reused parameter gives (R30)
+- col and row also count the wraps before the loops (they share the loop counters' homes, R30)
+- "wrapY && y >= wrapY" in the wrap loop: the only test found that gives retail's unrotated
+  loop with the wrapY test at the bottom
+- the wrap of y inside the row product (an embedded assignment, not allowed as is): retail
+  loads rec->unk_8 before the wrap test and multiplies in both arms, which is fold
+  distributing the product over a ?: operand
+- setTileXY4's word copies (the deferred DVECTOR-as-word row)
+================
+*/
+void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
+{
+    unk8012D288_t       *win;
+    unkTile_t           *tiles;
+    unkTile_t           *tile;
+    u16                 *map;
+    DVECTOR             *pts;
+    DVECTOR             *p0;
+    DVECTOR             *p1;
+    DVECTOR             *p2;
+    DVECTOR             *p3;
+    POLY_FT4            *ft4;
+    POLY_FT4            *top;
+    POLY_FT4            *prim;
+    u8                  *ft4Flag;
+    u8                  *topFlag;
+    unk800E1140Entry_t  *entry;
+    u32                 *depth;
+    s32                 *count;
+    u32                 half;
+    s32                 z;
+    s32                 ofs;
+    s32                 wrapX;
+    s32                 wrapY;
+    s32                 startX;
+    s32                 startY;
+    u32                 cols;
+    u32                 rows;
+    u32                 row;
+    u32                 col;
+    u32                 x0;
+    u32                 x;
+    u32                 y;
+    u32                 id;
+    u32                 flip;
+    u16                 upper;
+    s32                 size;
+    s32                 u;
+    u8                  end;
+    u8                  r;
+    u8                  g;
+    u8                  b;
+
+    half = n;
+    n = n != 0;
+    count = &D_8012D750[n][buf];
+    entry = &D_800E1140[n].unk_4[*count];
+    depth = &D_800E1140[n].unk_5004[*count];
+    r = D_8011FB28.unk_6;
+    g = D_8011FB28.unk_A;
+    b = D_8011FB28.unk_E;
+    ft4 = &D_800EB9D8[buf][0][D_8012D800[n][buf] + D_8012D780[n][buf]];
+    ft4Flag = &D_80104F70[buf][0][D_8012D800[n][buf] + D_8012D780[n][buf]];
+    top = &D_80106538[buf][0][D_8012DB00[n][buf] + D_8012DAA8[n][buf]];
+    topFlag = &D_8010EB20[buf][0][D_8012DB00[n][buf] + D_8012DAA8[n][buf]];
+    map = rec->unk_20;
+    tiles = rec->unk_24;
+    pts = rec->unk_3C;
+    wrapX = rec != D_80133DD8.unk_410->unk_24 ? rec->unk_52 : 0;
+    wrapY = rec != D_80133DD8.unk_410->unk_24 ? rec->unk_54 : 0;
+    startX = ( D_800D2E88[0] + rec->unk_40 ) / 16;
+    startY = ( D_800D2E88[1] + rec->unk_42 ) / 16;
+    if ( rec->unk_0 & 0x30000 ) {
+        z = half << 11;
+        half = half >= 2;
+        win = &D_8012D288[half];
+        x0 = win->unk_0;
+        y = win->unk_2;
+        cols = win->unk_4;
+        rows = win->unk_6;
+        size = 16;
+    } else {
+        z = 0;
+        half = 0;
+        x0 = rec->unk_14;
+        y = rec->unk_16;
+        cols = rec->unk_18 ? 21 : 20;
+        rows = rec->unk_1A ? 15 : 14;
+        size = func_800267E4( rec->unk_4 ) ? 15 : 16;
+    }
+    if ( wrapX ) {
+        for ( col = 0; x0 >= wrapX; col++ ) {
+            x0 -= wrapX;
+        }
+        if ( col ) {
+            x0 += startX;
+        }
+    }
+    if ( wrapY ) {
+        for ( row = 0; wrapY && y >= wrapY; row++ ) {
+            y -= wrapY;
+        }
+        if ( row ) {
+            y += startY;
+        }
+    }
+    for ( row = 0; row < rows; row++, y++ ) {
+        p0 = &pts[row * 22] + half * 11;
+        p1 = p0 + 1;
+        p2 = p0 + 22;
+        p3 = p0 + 23;
+        ofs = ( wrapY && y >= wrapY ? ( y = startY ) : y ) * rec->unk_8;
+        x = x0;
+        for ( col = 0; col < cols; col++, x++, p0++, p1++, p2++, p3++ ) {
+            if ( wrapX && x >= wrapX ) {
+                x = startX;
+            }
+            id = map[ofs + x];
+            tile = &tiles[id & 0xFFF];
+            flip = ( id & 0x1000 ) >> 12;
+            upper = tile->unk_6;
+            if ( ( id & 0xFFF ) && !( upper & 0x1000 ) ) {
+                prim = ft4;
+                prim->tpage = tile->unk_4;
+                prim->clut = tile->unk_2;
+                prim->u0 = prim->u2 = tile->unk_0;
+                u = tile->unk_0 + size;
+                end = ( u & 0xFF ) ? u : 0xFF;
+                prim->u1 = prim->u3 = end;
+                prim->v0 = prim->v1 = tile->unk_1;
+                u = tile->unk_1 + size;
+                end = ( u & 0xFF ) ? u : 0xFF;
+                prim->v2 = prim->v3 = end;
+                prim->code = 0x2C | ( ( upper & 0x8000 ) >> 14 );
+                prim->r0 = r;
+                prim->g0 = g;
+                prim->b0 = b;
+                setTileXY4( prim, p0, p1, p2, p3 );
+                ft4++;
+                *ft4Flag++ = flip;
+            }
+            if ( upper & 0xFFF ) {
+                tile = &tiles[upper & 0xFFF];
+                if ( ( upper & 0x6000 ) == 0x2000 ) {
+                    prim = &entry->unk_0[buf];
+                    setcode( prim, 0x2C );
+                    prim->tpage = tile->unk_4;
+                    prim->clut = tile->unk_2;
+                    prim->u0 = prim->u2 = tile->unk_0;
+                    u = tile->unk_0 + size;
+                    end = ( u & 0xFF ) ? u : 0xFF;
+                    prim->u1 = prim->u3 = end;
+                    prim->v0 = prim->v1 = tile->unk_1;
+                    u = tile->unk_1 + size;
+                    end = ( u & 0xFF ) ? u : 0xFF;
+                    prim->v2 = prim->v3 = end;
+                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    prim->r0 = r;
+                    prim->g0 = g;
+                    prim->b0 = b;
+                    setTileXY4( prim, p0, p1, p2, p3 );
+                    *depth = 0x1C0 - prim->y2 + z;
+                    if ( flip ) {
+                        *depth += 0x200;
+                    }
+                    depth++;
+                    entry++;
+                    ( *count )++;
+                } else if ( ( upper & 0x6000 ) == 0x4000 ) {
+                    prim = top;
+                    prim->tpage = tile->unk_4;
+                    prim->clut = tile->unk_2;
+                    prim->u0 = prim->u2 = tile->unk_0;
+                    u = tile->unk_0 + size;
+                    end = ( u & 0xFF ) ? u : 0xFF;
+                    prim->u1 = prim->u3 = end;
+                    prim->v0 = prim->v1 = tile->unk_1;
+                    u = tile->unk_1 + size;
+                    end = ( u & 0xFF ) ? u : 0xFF;
+                    prim->v2 = prim->v3 = end;
+                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    prim->r0 = r;
+                    prim->g0 = g;
+                    prim->b0 = b;
+                    setTileXY4( prim, p0, p1, p2, p3 );
+                    top++;
+                    *topFlag++ = flip | 0x80;
+                } else if ( ( upper & 0x6000 ) == 0x6000 ) {
+                    prim = top;
+                    prim->tpage = tile->unk_4;
+                    prim->clut = tile->unk_2;
+                    prim->u0 = prim->u2 = tile->unk_0;
+                    u = tile->unk_0 + size;
+                    end = ( u & 0xFF ) ? u : 0xFF;
+                    prim->u1 = prim->u3 = end;
+                    prim->v0 = prim->v1 = tile->unk_1;
+                    u = tile->unk_1 + size;
+                    end = ( u & 0xFF ) ? u : 0xFF;
+                    prim->v2 = prim->v3 = end;
+                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    prim->r0 = r;
+                    prim->g0 = g;
+                    prim->b0 = b;
+                    setTileXY4( prim, p0, p1, p2, p3 );
+                    top++;
+                    *topFlag++ = flip | 0x80;
+                } else {
+                    prim = top;
+                    prim->tpage = tile->unk_4;
+                    prim->clut = tile->unk_2;
+                    prim->u0 = prim->u2 = tile->unk_0;
+                    u = tile->unk_0 + size;
+                    end = ( u & 0xFF ) ? u : 0xFF;
+                    prim->u1 = prim->u3 = end;
+                    prim->v0 = prim->v1 = tile->unk_1;
+                    u = tile->unk_1 + size;
+                    end = ( u & 0xFF ) ? u : 0xFF;
+                    prim->v2 = prim->v3 = end;
+                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    prim->r0 = r;
+                    prim->g0 = g;
+                    prim->b0 = b;
+                    setTileXY4( prim, p0, p1, p2, p3 );
+                    top++;
+                    *topFlag++ = flip;
+                }
+            }
+        }
+    }
+    D_8012D780[n][buf] = ft4 - &D_800EB9D8[buf][0][D_8012D800[n][buf]];
+    D_8012DAA8[n][buf] = top - &D_80106538[buf][0][D_8012DB00[n][buf]];
+}
+#else
+INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80027B58);
+#endif
+
 #ifdef NON_MATCHING
 /*
 ================
@@ -1496,81 +1755,80 @@ D_80106538, and where the area D_800D2CC0.. (D_800D3054 x D_800D3040) differs fr
 (the map at D_800D2C8C.., or the halfwords in D_800D2540) a glowing copy of the source tile into
 D_800F7F28. Ends with the new counts (D_8012D780, D_8012DAA8, D_8012D790)
 
-NON_MATCHING (lane main-11, first draft): same instruction count (0x1160 bytes retail, 0x11F8
-built), about 60% of the opcodes aligned. Known differences: retail loads rec->unk_14/unk_16 with
-lhu (unsigned; game_state.h declares them s16), compares n >= 2 unsigned (sltiu), and keeps
-n, the layer and the window index in shared stack slots. Open R4 forms in this draft: the grid
-points are copied into the quads as words (lw/sw, the deferred DVECTOR question of
-func_8002A0EC), and D_800D2540 (u8 *) is read as halfwords. The five quad fills are
-open-coded; func_80027B58 and func_80029854 have the same five, so the fill is probably one
-macro or helper to recover with them
+NON_MATCHING (lane main-13, rewritten on func_80027B58's shape): far off (permuter score
+12100). Retail spills rec and keeps y in fp, s6 and t4 as its reload registers; here GCC keeps
+rec in fp. The stack homes give the order the spilled locals were declared in (half, col, row,
+z, cell, map, tiles, ft4, semi, entry, depth, count, ft4Flag, cols, rows, r, g, b, win, from0,
+from1, glow, the area) but declaring them so changes nothing. Same open forms as
+func_80027B58 (u16 scroll, half/n, setTileXY4), plus D_800D2540 (u8 *) read as halfwords
 ================
 */
-void func_800286F4( unk80120280_t *rec, s32 buf, s32 n )
+void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
 {
-    unk8012D288_t       *win;
-    unkTile_t           *tiles;
-    unkTile_t           *tile;
-    u16                 *map;
+    u32                 half;
+    u32                 col;
+    u32                 row;
+    s32                 z;
     u16                 *cell;
-    DVECTOR             *pts;
-    DVECTOR             *p0;
-    DVECTOR             *p1;
-    DVECTOR             *p2;
-    DVECTOR             *p3;
+    u16                 *map;
+    unkTile_t           *tiles;
     POLY_FT4            *ft4;
     POLY_FT4            *semi;
-    POLY_FT4            *top;
-    POLY_FT4            *prim;
-    u8                  *ft4Flag;
-    u8                  *semiFlag;
-    u8                  *topFlag;
     unk800E1140Entry_t  *entry;
     u32                 *depth;
     s32                 *count;
-    s32                 layer;
-    s32                 half;
-    s32                 z;
+    u8                  *ft4Flag;
     u32                 cols;
     u32                 rows;
-    u32                 row;
-    u32                 col;
-    u32                 x;
-    u32                 y;
-    u32                 id;
-    u32                 upper;
-    u32                 alt;
-    u32                 probe;
-    s32                 size;
-    s32                 u;
-    u8                  hit;
-    u8                  flip;
     u8                  r;
     u8                  g;
     u8                  b;
-    u8                  dim;
-    u8                  lit;
-    s32                 glow;
+    unk8012D288_t       *win;
     s32                 from0;
     s32                 from1;
+    s32                 glow;
     s32                 areaX;
     s32                 areaY;
     s32                 srcX;
     s32                 srcY;
     s32                 areaW;
     s32                 areaH;
+    unkTile_t           *tile;
+    DVECTOR             *pts;
+    DVECTOR             *p0;
+    DVECTOR             *p1;
+    DVECTOR             *p2;
+    DVECTOR             *p3;
+    POLY_FT4            *top;
+    POLY_FT4            *prim;
+    u8                  *semiFlag;
+    u8                  *topFlag;
+    u32                 x;
+    u32                 y;
+    u32                 id;
+    u32                 alt;
+    u32                 probe;
+    u32                 flip;
+    u32                 upper;
+    s32                 size;
+    s32                 u;
+    u8                  end;
+    u8                  hit;
+    u8                  dim;
+    u8                  lit;
 
-    layer = n != 0;
-    count = &D_8012D750[layer][buf];
-    entry = &D_800E1140[layer].unk_4[*count];
-    depth = &D_800E1140[layer].unk_5004[*count];
-    ft4 = &D_800EB9D8[buf][0][D_8012D800[layer][buf] + D_8012D780[layer][buf]];
-    ft4Flag = &D_80104F70[buf][0][D_8012D800[layer][buf] + D_8012D780[layer][buf]];
-    top = &D_80106538[buf][0][D_8012DB00[layer][buf] + D_8012DAA8[layer][buf]];
-    topFlag = &D_8010EB20[buf][0][D_8012DB00[layer][buf] + D_8012DAA8[layer][buf]];
-    semi = &D_800F7F28[buf][0][D_8012D848[layer][buf] + D_8012D790[layer][buf]];
-    semiFlag = &D_8010E1B8[buf][0][D_8012D848[layer][buf] + D_8012D790[layer][buf]];
+    half = n;
+    n = n != 0;
+    count = &D_8012D750[n][buf];
+    entry = &D_800E1140[n].unk_4[*count];
+    depth = &D_800E1140[n].unk_5004[*count];
     glow = D_800D2638;
+    ft4 = &D_800EB9D8[buf][0][D_8012D800[n][buf] + D_8012D780[n][buf]];
+    ft4Flag = &D_80104F70[buf][0][D_8012D800[n][buf] + D_8012D780[n][buf]];
+    top = &D_80106538[buf][0][D_8012DB00[n][buf] + D_8012DAA8[n][buf]];
+    topFlag = &D_8010EB20[buf][0][D_8012DB00[n][buf] + D_8012DAA8[n][buf]];
+    semi = &D_800F7F28[buf][0][D_8012D848[n][buf] + D_8012D790[n][buf]];
+    semiFlag = &D_8010E1B8[buf][0][D_8012D848[n][buf] + D_8012D790[n][buf]];
     lit = glow;
     dim = 0x80 - glow;
     r = D_8011FB28.unk_6;
@@ -1588,8 +1846,8 @@ void func_800286F4( unk80120280_t *rec, s32 buf, s32 n )
     areaW = D_800D3054;
     areaH = D_800D3040;
     if ( rec->unk_0 & 0x10000 ) {
-        z = n << 10;
-        half = n >= 2;
+        z = half << 10;
+        half = half >= 2;
         win = &D_8012D288[half];
         cols = win->unk_4;
         rows = win->unk_6;
@@ -1606,8 +1864,8 @@ void func_800286F4( unk80120280_t *rec, s32 buf, s32 n )
     } else {
         y = rec->unk_16;
     }
-    for ( row = 0; row < rows; row++, y++, pts += 22 ) {
-        p0 = &pts[half * 11];
+    for ( row = 0; row < rows; row++, y++ ) {
+        p0 = &pts[row * 22] + half * 11;
         p1 = p0 + 1;
         p2 = p0 + 22;
         p3 = p0 + 23;
@@ -1618,11 +1876,11 @@ void func_800286F4( unk80120280_t *rec, s32 buf, s32 n )
         }
         cell = &map[y * rec->unk_8 + x];
         for ( col = 0; col < cols; col++, x++, p0++, p1++, p2++, p3++, cell++ ) {
+            hit = 0;
             id = *cell;
             tile = &tiles[id & 0xFFF];
             flip = ( id & 0x1000 ) >> 12;
             upper = tile->unk_6;
-            hit = 0;
             if ( glow != 0 && y >= areaY && y < areaY + areaH && x >= areaX && x < areaX + areaW ) {
                 if ( from1 >= 0 && from0 >= 0 ) {
                     alt = map[( srcY + ( y - areaY ) ) * rec->unk_8 + srcX + ( x - areaX )];
@@ -1650,27 +1908,25 @@ void func_800286F4( unk80120280_t *rec, s32 buf, s32 n )
                 prim->clut = tile->unk_2;
                 prim->u0 = prim->u2 = tile->unk_0;
                 u = tile->unk_0 + size;
-                prim->u1 = prim->u3 = ( u & 0xFF ) ? u : 0xFF;
+                end = ( u & 0xFF ) ? u : 0xFF;
+                prim->u1 = prim->u3 = end;
                 prim->v0 = prim->v1 = tile->unk_1;
                 u = tile->unk_1 + size;
-                prim->v2 = prim->v3 = ( u & 0xFF ) ? u : 0xFF;
+                end = ( u & 0xFF ) ? u : 0xFF;
+                prim->v2 = prim->v3 = end;
                 prim->code = 0x2C | ( ( upper & 0x8000 ) >> 14 );
                 prim->r0 = hit ? dim : r;
                 prim->g0 = hit ? dim : g;
                 prim->b0 = hit ? dim : b;
-                *(u_long *)&prim->x0 = *(u_long *)p0;
-                *(u_long *)&prim->x1 = *(u_long *)p1;
-                *(u_long *)&prim->x2 = *(u_long *)p2;
-                *(u_long *)&prim->x3 = *(u_long *)p3;
+                setTileXY4( prim, p0, p1, p2, p3 );
                 ft4++;
                 *ft4Flag++ = flip;
             }
             if ( upper & 0xFFF ) {
                 tile = &tiles[upper & 0xFFF];
-                switch ( upper & 0x6000 ) {
-                case 0x2000:
+                if ( ( upper & 0x6000 ) == 0x2000 ) {
                     prim = &entry->unk_0[buf];
-                    prim->code = 0x2C;
+                    setcode( prim, 0x2C );
                     if ( hit ) {
                         prim->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
                     } else {
@@ -1679,27 +1935,25 @@ void func_800286F4( unk80120280_t *rec, s32 buf, s32 n )
                     prim->clut = tile->unk_2;
                     prim->u0 = prim->u2 = tile->unk_0;
                     u = tile->unk_0 + size;
-                    prim->u1 = prim->u3 = ( u & 0xFF ) ? u : 0xFF;
+                    end = ( u & 0xFF ) ? u : 0xFF;
+                    prim->u1 = prim->u3 = end;
                     prim->v0 = prim->v1 = tile->unk_1;
                     u = tile->unk_1 + size;
-                    prim->v2 = prim->v3 = ( u & 0xFF ) ? u : 0xFF;
+                    end = ( u & 0xFF ) ? u : 0xFF;
+                    prim->v2 = prim->v3 = end;
                     prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
                     prim->r0 = hit ? dim : r;
                     prim->g0 = hit ? dim : g;
                     prim->b0 = hit ? dim : b;
-                    *(u_long *)&prim->x0 = *(u_long *)p0;
-                    *(u_long *)&prim->x1 = *(u_long *)p1;
-                    *(u_long *)&prim->x2 = *(u_long *)p2;
-                    *(u_long *)&prim->x3 = *(u_long *)p3;
-                    *depth = z + 0x1C0 - prim->y2;
+                    setTileXY4( prim, p0, p1, p2, p3 );
+                    *depth = 0x1C0 - prim->y2 + z;
                     if ( flip ) {
                         *depth += 0x200;
                     }
                     depth++;
                     entry++;
                     ( *count )++;
-                    break;
-                case 0x4000:
+                } else if ( ( upper & 0x6000 ) == 0x4000 ) {
                     prim = top;
                     if ( hit ) {
                         prim->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
@@ -1709,22 +1963,20 @@ void func_800286F4( unk80120280_t *rec, s32 buf, s32 n )
                     prim->clut = tile->unk_2;
                     prim->u0 = prim->u2 = tile->unk_0;
                     u = tile->unk_0 + size;
-                    prim->u1 = prim->u3 = ( u & 0xFF ) ? u : 0xFF;
+                    end = ( u & 0xFF ) ? u : 0xFF;
+                    prim->u1 = prim->u3 = end;
                     prim->v0 = prim->v1 = tile->unk_1;
                     u = tile->unk_1 + size;
-                    prim->v2 = prim->v3 = ( u & 0xFF ) ? u : 0xFF;
+                    end = ( u & 0xFF ) ? u : 0xFF;
+                    prim->v2 = prim->v3 = end;
                     prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
                     prim->r0 = hit ? dim : r;
                     prim->g0 = hit ? dim : g;
                     prim->b0 = hit ? dim : b;
-                    *(u_long *)&prim->x0 = *(u_long *)p0;
-                    *(u_long *)&prim->x1 = *(u_long *)p1;
-                    *(u_long *)&prim->x2 = *(u_long *)p2;
-                    *(u_long *)&prim->x3 = *(u_long *)p3;
+                    setTileXY4( prim, p0, p1, p2, p3 );
                     top++;
-                    *topFlag = flip | 0x80;
-                    break;
-                case 0x6000:
+                    *topFlag++ = flip | 0x80;
+                } else if ( ( upper & 0x6000 ) == 0x6000 ) {
                     prim = top;
                     if ( hit ) {
                         prim->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
@@ -1734,22 +1986,20 @@ void func_800286F4( unk80120280_t *rec, s32 buf, s32 n )
                     prim->clut = tile->unk_2;
                     prim->u0 = prim->u2 = tile->unk_0;
                     u = tile->unk_0 + size;
-                    prim->u1 = prim->u3 = ( u & 0xFF ) ? u : 0xFF;
+                    end = ( u & 0xFF ) ? u : 0xFF;
+                    prim->u1 = prim->u3 = end;
                     prim->v0 = prim->v1 = tile->unk_1;
                     u = tile->unk_1 + size;
-                    prim->v2 = prim->v3 = ( u & 0xFF ) ? u : 0xFF;
+                    end = ( u & 0xFF ) ? u : 0xFF;
+                    prim->v2 = prim->v3 = end;
                     prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
                     prim->r0 = hit ? dim : r;
                     prim->g0 = hit ? dim : g;
                     prim->b0 = hit ? dim : b;
-                    *(u_long *)&prim->x0 = *(u_long *)p0;
-                    *(u_long *)&prim->x1 = *(u_long *)p1;
-                    *(u_long *)&prim->x2 = *(u_long *)p2;
-                    *(u_long *)&prim->x3 = *(u_long *)p3;
+                    setTileXY4( prim, p0, p1, p2, p3 );
                     top++;
-                    *topFlag = flip | 0x80;
-                    break;
-                default:
+                    *topFlag++ = flip | 0x80;
+                } else {
                     prim = top;
                     if ( hit ) {
                         prim->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
@@ -1759,23 +2009,20 @@ void func_800286F4( unk80120280_t *rec, s32 buf, s32 n )
                     prim->clut = tile->unk_2;
                     prim->u0 = prim->u2 = tile->unk_0;
                     u = tile->unk_0 + size;
-                    prim->u1 = prim->u3 = ( u & 0xFF ) ? u : 0xFF;
+                    end = ( u & 0xFF ) ? u : 0xFF;
+                    prim->u1 = prim->u3 = end;
                     prim->v0 = prim->v1 = tile->unk_1;
                     u = tile->unk_1 + size;
-                    prim->v2 = prim->v3 = ( u & 0xFF ) ? u : 0xFF;
+                    end = ( u & 0xFF ) ? u : 0xFF;
+                    prim->v2 = prim->v3 = end;
                     prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
                     prim->r0 = hit ? dim : r;
                     prim->g0 = hit ? dim : g;
                     prim->b0 = hit ? dim : b;
-                    *(u_long *)&prim->x0 = *(u_long *)p0;
-                    *(u_long *)&prim->x1 = *(u_long *)p1;
-                    *(u_long *)&prim->x2 = *(u_long *)p2;
-                    *(u_long *)&prim->x3 = *(u_long *)p3;
+                    setTileXY4( prim, p0, p1, p2, p3 );
                     top++;
-                    *topFlag = flip;
-                    break;
+                    *topFlag++ = flip;
                 }
-                topFlag++;
             }
             if ( hit ) {
                 tile = &tiles[alt & 0xFFF];
@@ -1785,15 +2032,14 @@ void func_800286F4( unk80120280_t *rec, s32 buf, s32 n )
                 flip = ( alt & 0x1000 ) >> 12;
                 prim->u0 = prim->u2 = tile->unk_0;
                 u = tile->unk_0 + size;
-                prim->u1 = prim->u3 = ( u & 0xFF ) ? u : 0xFF;
+                end = ( u & 0xFF ) ? u : 0xFF;
+                prim->u1 = prim->u3 = end;
                 prim->v0 = prim->v1 = tile->unk_1;
                 u = tile->unk_1 + size;
-                prim->v2 = prim->v3 = ( u & 0xFF ) ? u : 0xFF;
+                end = ( u & 0xFF ) ? u : 0xFF;
+                prim->v2 = prim->v3 = end;
                 prim->r0 = prim->g0 = prim->b0 = lit;
-                *(u_long *)&prim->x0 = *(u_long *)p0;
-                *(u_long *)&prim->x1 = *(u_long *)p1;
-                *(u_long *)&prim->x2 = *(u_long *)p2;
-                *(u_long *)&prim->x3 = *(u_long *)p3;
+                setTileXY4( prim, p0, p1, p2, p3 );
                 semi++;
                 *semiFlag++ = flip;
                 if ( tile->unk_6 & 0xFFF ) {
@@ -1803,28 +2049,201 @@ void func_800286F4( unk80120280_t *rec, s32 buf, s32 n )
                     prim->clut = tile->unk_2;
                     prim->u0 = prim->u2 = tile->unk_0;
                     u = tile->unk_0 + size;
-                    prim->u1 = prim->u3 = ( u & 0xFF ) ? u : 0xFF;
+                    end = ( u & 0xFF ) ? u : 0xFF;
+                    prim->u1 = prim->u3 = end;
                     prim->v0 = prim->v1 = tile->unk_1;
                     u = tile->unk_1 + size;
-                    prim->v2 = prim->v3 = ( u & 0xFF ) ? u : 0xFF;
+                    end = ( u & 0xFF ) ? u : 0xFF;
+                    prim->v2 = prim->v3 = end;
                     prim->r0 = prim->g0 = prim->b0 = lit;
-                    *(u_long *)&prim->x0 = *(u_long *)p0;
-                    *(u_long *)&prim->x1 = *(u_long *)p1;
-                    *(u_long *)&prim->x2 = *(u_long *)p2;
-                    *(u_long *)&prim->x3 = *(u_long *)p3;
+                    setTileXY4( prim, p0, p1, p2, p3 );
                     semi++;
                     *semiFlag++ = flip;
                 }
             }
         }
     }
-    D_8012D780[layer][buf] = ft4 - &D_800EB9D8[buf][0][D_8012D800[layer][buf]];
-    D_8012DAA8[layer][buf] = top - &D_80106538[buf][0][D_8012DB00[layer][buf]];
-    D_8012D790[layer][buf] = semi - &D_800F7F28[buf][0][D_8012D848[layer][buf]];
+    D_8012D780[n][buf] = ft4 - &D_800EB9D8[buf][0][D_8012D800[n][buf]];
+    D_8012DAA8[n][buf] = top - &D_80106538[buf][0][D_8012DB00[n][buf]];
+    D_8012D790[n][buf] = semi - &D_800F7F28[buf][0][D_8012D848[n][buf]];
 }
+#else
+INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800286F4);
 #endif
 
+#ifdef NON_MATCHING
+/*
+================
+func_80029854
+
+The layer drawing of func_80027B58 for the world map (D_800D2FB4): D_800D2C6A columns by
+D_800D2C78 rows of the grid, with 15-texel tiles, the map wrapping every 256 tiles, and with
+D_800D2FB4 bit 7 only the cells the mask D_8012D108.unk_70 lets through. No tile is flipped:
+flip stays 0, kept in a variable as in its sibling
+
+NON_MATCHING (lane main-13): byte-exact with unk80120280_t.unk_14/unk_16 as u16 (retail loads
+them with lhu; game_state.h request). Left open: the word copies of setTileXY4 (the deferred
+DVECTOR-as-word row). flip must be a u32 set once per cell: as u8 or s32 GCC folds the 0 into
+some of its uses
+================
+*/
+void func_80029854( unk80120280_t *rec, s32 buf, s32 layer )
+{
+    unkTile_t           *tiles;
+    unkTile_t           *tile;
+    u16                 *map;
+    DVECTOR             *pts;
+    DVECTOR             *p0;
+    DVECTOR             *p1;
+    DVECTOR             *p2;
+    DVECTOR             *p3;
+    POLY_FT4            *ft4;
+    POLY_FT4            *top;
+    POLY_FT4            *prim;
+    u8                  *ft4Flag;
+    u8                  *topFlag;
+    unk800E1140Entry_t  *entry;
+    u32                 *depth;
+    s32                 *count;
+    u8                  *mask;
+    s32                 masked;
+    s32                 ofs;
+    u32                 row;
+    u32                 col;
+    u32                 x;
+    u32                 y;
+    u32                 id;
+    u16                 upper;
+    u32                 flip;
+    u8                  r;
+    u8                  g;
+    u8                  b;
+
+    count = &D_8012D750[layer][buf];
+    entry = &D_800E1140[layer].unk_4[*count];
+    depth = &D_800E1140[layer].unk_5004[*count];
+    ft4 = &D_800EB9D8[buf][0][D_8012D800[layer][buf]];
+    ft4Flag = &D_80104F70[buf][0][D_8012D800[layer][buf]];
+    top = &D_80106538[buf][0][D_8012DB00[layer][buf]];
+    topFlag = &D_8010EB20[buf][0][D_8012DB00[layer][buf]];
+    mask = D_8012D108.unk_70;
+    r = D_8011FB28.unk_6;
+    g = D_8011FB28.unk_A;
+    b = D_8011FB28.unk_E;
+    y = rec->unk_16;
+    masked = D_800D2FB4 & 0x80;
+    map = rec->unk_20;
+    tiles = rec->unk_24;
+    pts = rec->unk_3C;
+    for ( row = 0; row < D_800D2C78; row++, y++ ) {
+        x = rec->unk_14;
+        p0 = &pts[row * D_800D2C70];
+        p1 = p0 + 1;
+        p2 = p0 + D_800D2C70;
+        p3 = p2 + 1;
+        ofs = ( y & 0xFF ) * rec->unk_8;
+        for ( col = 0; col < D_800D2C6A; col++, x++, p0++, p1++, p2++, p3++ ) {
+            if ( masked && !*mask++ ) {
+                continue;
+            }
+            id = map[ofs + ( x & 0xFF )] & 0xFFF;
+            tile = &tiles[id];
+            upper = tile->unk_6;
+            flip = 0;
+            if ( id && !( upper & 0x1000 ) ) {
+                prim = ft4;
+                prim->tpage = tile->unk_4;
+                prim->clut = tile->unk_2;
+                prim->u0 = prim->u2 = tile->unk_0;
+                prim->u1 = prim->u3 = tile->unk_0 + 15;
+                prim->v0 = prim->v1 = tile->unk_1;
+                prim->v2 = prim->v3 = tile->unk_1 + 15;
+                prim->code = 0x2C | ( ( upper & 0x8000 ) >> 14 );
+                prim->r0 = r;
+                prim->g0 = g;
+                prim->b0 = b;
+                setTileXY4( prim, p0, p1, p2, p3 );
+                ft4++;
+                *ft4Flag++ = flip;
+            }
+            if ( upper & 0xFFF ) {
+                tile = &tiles[tile->unk_6 & 0xFFF];
+                if ( ( upper & 0x6000 ) == 0x2000 ) {
+                    prim = &entry->unk_0[buf];
+                    setcode( prim, 0x2C );
+                    prim->tpage = tile->unk_4;
+                    prim->clut = tile->unk_2;
+                    prim->u0 = prim->u2 = tile->unk_0;
+                    prim->u1 = prim->u3 = tile->unk_0 + 15;
+                    prim->v0 = prim->v1 = tile->unk_1;
+                    prim->v2 = prim->v3 = tile->unk_1 + 15;
+                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    prim->r0 = r;
+                    prim->g0 = g;
+                    prim->b0 = b;
+                    setTileXY4( prim, p0, p1, p2, p3 );
+                    *depth = 0x1C0 - prim->y2;
+                    if ( flip ) {
+                        *depth += 0x200;
+                    }
+                    depth++;
+                    entry++;
+                    ( *count )++;
+                } else if ( ( upper & 0x6000 ) == 0x4000 ) {
+                    prim = top;
+                    prim->tpage = tile->unk_4;
+                    prim->clut = tile->unk_2;
+                    prim->u0 = prim->u2 = tile->unk_0;
+                    prim->u1 = prim->u3 = tile->unk_0 + 15;
+                    prim->v0 = prim->v1 = tile->unk_1;
+                    prim->v2 = prim->v3 = tile->unk_1 + 15;
+                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    prim->r0 = r;
+                    prim->g0 = g;
+                    prim->b0 = b;
+                    setTileXY4( prim, p0, p1, p2, p3 );
+                    top++;
+                    *topFlag++ = flip | 0x80;
+                } else if ( ( upper & 0x6000 ) == 0x6000 ) {
+                    prim = top;
+                    prim->tpage = tile->unk_4;
+                    prim->clut = tile->unk_2;
+                    prim->u0 = prim->u2 = tile->unk_0;
+                    prim->u1 = prim->u3 = tile->unk_0 + 15;
+                    prim->v0 = prim->v1 = tile->unk_1;
+                    prim->v2 = prim->v3 = tile->unk_1 + 15;
+                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    prim->r0 = r;
+                    prim->g0 = g;
+                    prim->b0 = b;
+                    setTileXY4( prim, p0, p1, p2, p3 );
+                    top++;
+                    *topFlag++ = flip | 0x80;
+                } else {
+                    prim = top;
+                    prim->tpage = tile->unk_4;
+                    prim->clut = tile->unk_2;
+                    prim->u0 = prim->u2 = tile->unk_0;
+                    prim->u1 = prim->u3 = tile->unk_0 + 15;
+                    prim->v0 = prim->v1 = tile->unk_1;
+                    prim->v2 = prim->v3 = tile->unk_1 + 15;
+                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    prim->r0 = r;
+                    prim->g0 = g;
+                    prim->b0 = b;
+                    setTileXY4( prim, p0, p1, p2, p3 );
+                    top++;
+                    *topFlag++ = flip;
+                }
+            }
+        }
+    }
+    D_8012D780[layer][buf] = ft4 - &D_800EB9D8[buf][0][D_8012D800[layer][buf]];
+    D_8012DAA8[layer][buf] = top - &D_80106538[buf][0][D_8012DB00[layer][buf]];
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80029854);
+#endif
 
 #ifdef NON_MATCHING
 // NON_MATCHING: exact (all 0x39C bytes) with the game_state.h members it uses (unk_18, unk_1A,

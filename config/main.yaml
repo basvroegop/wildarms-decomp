@@ -446,7 +446,7 @@ segments:
       # the SUBALIGN(2) link cannot reproduce for a C object: the 2 bytes are linker fill.
       # 281D4's .sdata: func_80038DF4 reaches D_800D2600..D_800D2614 through $gp, 1EEF4 and 33EE8
       # reach them only absolutely (1EEF4 reaches D_800D25EC..D_800D25FC through $gp)
-      - [0xC19E0, sdata, 281D4]
+      - [0xC19E0, .sdata, 281D4]
       - [0xC19FC, .sdata, 2D704]
       - [0xC1A00, .sdata, 33EE8]
       - [0xC1A24, .sdata, 41554]
