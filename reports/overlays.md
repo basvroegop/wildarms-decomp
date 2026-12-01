@@ -475,6 +475,56 @@ cdef/cdgd under the rules: 554 -> 566 of 655 (cdef 309 -> 320, cdgd 245 -> 246).
   func_8017CA80 / CEBC / D3BC / D6C0 and cdgd06's func_8017C558; the only implicit declarations
   left are the decision-A calls of func_8006C6A0.
 
+### Part 11 (2026-12-01): what closed, and why
+
+cdef/cdgd under the rules: 566 -> 567 of 655 (cdef 320 -> 321, cdgd 246).
+
+- **cdef08 func_8017D1D8** (undrafted until now): the command driver of 7762C's func_8008BC8C
+  for one group (start func_8017D090, func_8017D18C on the unlisted targets, func_80081C1C on
+  the listed pairs, then a scale from unk_1D2 and unk_104). Three levers:
+  - the target's slot as its own statement (`slot = ctx->unk_64[group].unk_C[j];`) puts the
+    slot load before the unit->unk_128 reload, as retail has it;
+  - `j++, n++` with D_80104458[n] in steps 0 and 1 (main's template) gives retail's order of
+    the counter's increment and the end test;
+  - step 2 starts n at 0 and never moves it (BUG, R36: with n++ retail's index from a register
+    holding 0 is lost), so every target asks about the first listed pair.
+- **A constant moves across a product.** GCC 2.7 folds `a * 48 * b` to `a * (b * 48)`; retail's
+  `(a * 48)` first comes from `a * ( ( 48 - lv ) * 48 )` (also `a * ( 48 * ( 48 - lv ) )`;
+  `48 * a * b` and `b * ( a * 48 )` give the other operand order; measured on small probes).
+- **cdef04 func_8017C270** (undrafted until now): byte-exact, parked. Retail passes the model
+  id to func_800A17F0 as the full lw word; 8CCB8.h declares `s16 arg2, u8 arg3`, which narrows
+  the load to lh. With `s32 arg2, s32 arg3` in 8CCB8.h and 8CCB8.c every gate stays green (main's
+  callers pass u8 and 0 / 1 only; the body stores sh / sb either way): header request. Its
+  record id and the entries' model id share one local (RULE-EXCEPTION R30: retail keeps both in
+  $a2), and step 3's flag is an if / else around the call (cross-jumped), not `!( x & 1 )`.
+- **Spawners (cdef00 C7DC / C8AC and copies):** retail's `$v0 = $a1` copy survives CSE only
+  when unit is assigned in the then arm before pos is used, and target needs an assignment in
+  each arm. `pos = (VECTOR *)unit; unit = NULL; ...; target = unit;` / `else target = unit;` is
+  byte-exact (all six would close), but the dead store reads as steering: not taken, noted in
+  the drafts.
+- **cdef05 func_8017F220:** `move` set before the object's unk_2C stores gives retail's step-1
+  loop pointer (&entry->unk_4.unk_2C.vz, the last address of the body); left: a $s0/$s1
+  swap in both steps (retail keeps move in $s0; in step 1 combine folds it into the call's $a0
+  here) and the prologue's ofs schedule. The initialiser form is a .rodata copy (no).
+- **cdef03 func_8017F158:** `live = 1` at the start of case 1 (before its calls; the scheduler
+  sinks it, as retail shows) and after the calls in cases 2-4 makes live cross calls, so unit
+  is spilled at sp+0x20 as in retail (frame 0x50); left: model / steps / live in $s6 / $s7 /
+  $fp against retail's $s7 / $fp / $s6, and case 1's tail cross-jumps into cases 2-4's here.
+  live = 1 at the start of every case spills unit again into $fp.
+- **Tried, still open:** cdef09 func_801804EC (two radius pointers, one per step, give retail's
+  per-step pointer registers in principle, but the switch value's copy then moves to $a1;
+  permuter (default, 15 min): only fake states), cdef09 func_8017CFE8 (statement orders of vy
+  / vx / vz change nothing: the sched1 order decides; retail's to.vz reuses from.vx's $v0;
+  permuter (default, 20 min) best 220, reading to.vz into a temporary first), cdef08
+  func_8017E45C (the fourth dead slot is the switch index's sign extension, which the matched
+  siblings E06C / DA18 also have; retail has three), cdef08 func_8017F2B8 (spelling the place
+  calls on &entry->unk_4 changes nothing), cdef09 func_8017E194 (statement orders of step 1's
+  head; retail rematerialises unk_4 for the loop test), cdef03 func_80180C04 (live set before
+  or after func_8006FC2C: same colouring), cdef01 func_8017E80C (unchanged).
+- **Tool note:** `make diff F=<func>` checks the name in every module that has it, one line
+  per module; a script that takes the first line can report another module's function (this
+  lane's first C270 / D1D8 readings). Scratch scripts here call `build/tools/fdiff -m <module>`.
+
 ## 6. BIN\CDSTG.BIN: modules cdstg000-cdstg127 (this lane)
 
 ### Load and run

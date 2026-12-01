@@ -197,7 +197,11 @@ NON_MATCHING: retail copies the pointer to $v0 and steps it there; this
 spelling stores $a1 and computes the second pointer apart. Also tried: a VECTOR *pos local
 with pos++, a static inline helper taking the pointer, a chained assignment, reusing unit for
 NULL (loses the else). The same wall is in cdef01 func_8017C7F8/C8C8, cdef02 func_8017CAAC and
-cdef03 func_8017CB70
+cdef03 func_8017CB70. Lane 11: the copy survives CSE only when unit is assigned in the then
+arm before pos is used (CSE then cannot fold pos back into unit), and target needs its own
+assignment in both arms: `pos = (VECTOR *)unit; unit = NULL; ...; target = unit;` with
+`else target = unit;` is byte-exact, but its dead store reads as steering (not taken).
+target set after the if, a ?: target, or the stores through target all merge target with unit
 ================
 */
 void func_8017C7DC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 flags )

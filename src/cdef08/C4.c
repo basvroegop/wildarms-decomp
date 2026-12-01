@@ -549,7 +549,135 @@ void func_8017D18C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
     func_800A2ACC( ctx, target, 0x58, 0x58 );
 }
 
-INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017D1D8);
+/*
+================
+func_8017D1D8
+
+Command driver (the template of 7762C's func_8008BC8C for one group): step 0 starts
+func_8017D090 on each live target of the command's group (or its one slot) and lists each
+target func_800705D0 finds with bit 23 in D_80104458 (func_800A3060, once per unit). Step 1,
+once D_800D3034 is down, runs func_8017D18C on the targets not listed. Step 2, once
+D_800D3034 is down again, runs func_8004A4E4, then func_80081C1C on a listed pair or, for a
+target with bit 25, sets its model's scale from its unk_1D2 and unk_104 (half the height with
+bit 32); returns 1 when done
+================
+*/
+s32 func_8017D1D8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    UnkUnit_80071C48    *target;
+    UnkObj_8008E14C     *view;
+    s32                 ret;
+    s32                 group;
+    s32                 j;
+    s32                 n;
+    s32                 slot;
+
+    ret = 0;
+    switch ( unit->unk_18D ) {
+    case 0:
+        unit->unk_18D++;
+        func_8008BC58();
+        func_8007D5B8( ctx, unit );
+        if ( unit->unk_128->unk_6 < 0 ) {
+            group = unit->unk_128->unk_4;
+            n = 0;
+            for ( j = 0; j < ctx->unk_64[group].unk_A; j++, n++ ) {
+                slot = ctx->unk_64[group].unk_C[j];
+                    target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[slot];
+                if ( !( unit->unk_100 & 0x40 ) && func_800705D0( target->unk_1D, 23 ) ) {
+                    func_800A3060( ctx, unit, target );
+                    D_80104458[n].unk_0 = unit;
+                    D_80104458[n].unk_4 = target;
+                    target->unk_100 |= 0x40;
+                }
+                if ( target->unk_C != 0 ) {
+                    func_8017D090( ctx, unit, target );
+                }
+            }
+        } else {
+            target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6];
+            if ( !( unit->unk_100 & 0x40 ) && func_800705D0( target->unk_1D, 23 ) ) {
+                func_800A3060( ctx, unit, target );
+                D_80104458[0].unk_0 = unit;
+                D_80104458[0].unk_4 = target;
+                target->unk_100 |= 0x40;
+            }
+            func_8017D090( ctx, unit, target );
+        }
+        break;
+    case 1:
+        if ( D_800D3034 <= 0 ) {
+            D_800D3034 = 0;
+            unit->unk_18D++;
+            if ( unit->unk_128->unk_6 < 0 ) {
+                group = unit->unk_128->unk_4;
+                n = 0;
+                for ( j = 0; j < ctx->unk_64[group].unk_A; j++, n++ ) {
+                    slot = ctx->unk_64[group].unk_C[j];
+                    target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[slot];
+                    if ( D_80104458[n].unk_4 == NULL ) {
+                        func_8017D18C( ctx, unit, target );
+                    }
+                }
+            } else {
+                target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6];
+                if ( D_80104458[0].unk_4 == NULL ) {
+                    func_8017D18C( ctx, unit, target );
+                }
+            }
+        }
+        break;
+    case 2:
+        if ( D_800D3034 <= 0 ) {
+            D_800D3034 = 0;
+            func_8004A4E4( ctx );
+            if ( unit->unk_128->unk_6 < 0 ) {
+                group = unit->unk_128->unk_4;
+                n = 0;
+                // BUG: n never moves on (steps 0 and 1 count it with j), so every target asks
+                // about the first listed pair (R36: with n++ retail's constant index is lost)
+                for ( j = 0; j < ctx->unk_64[group].unk_A; j++ ) {
+                    slot = ctx->unk_64[group].unk_C[j];
+                    target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[slot];
+                    if ( D_80104458[n].unk_4 != NULL ) {
+                        func_80081C1C( ctx, D_80104458[n].unk_0, D_80104458[n].unk_4 );
+                    } else if ( func_800705D0( target->unk_1D, 25 ) ) {
+                        // the full scale in 48ths, less one 48th per 10 of unk_104 (retail
+                        // truncates the step to s16 and the count to u16)
+                        view = &D_800D2C3C[target->unk_1D0];
+                        view->unk_0.unk_1C.vx = view->unk_0.unk_1C.vy = view->unk_0.unk_1C.vz =
+                            (s16)( target->unk_1D2 / 48 ) *
+                            ( ( 48 - (u16)( target->unk_104 / 10 ) ) * 48 ) / 48;
+                        if ( func_800705D0( target->unk_1D, 32 ) ) {
+                            view->unk_0.unk_1C.vy =
+                                (s16)( target->unk_1D2 / 48 ) *
+                                ( ( 48 - (u16)( target->unk_104 / 10 ) ) * 48 ) / 96;
+                        }
+                    }
+                }
+            } else {
+                target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6];
+                if ( D_80104458[0].unk_4 != NULL ) {
+                    func_80081C1C( ctx, D_80104458[0].unk_0, D_80104458[0].unk_4 );
+                } else if ( func_800705D0( target->unk_1D, 25 ) ) {
+                    view = &D_800D2C3C[target->unk_1D0];
+                    view->unk_0.unk_1C.vx = view->unk_0.unk_1C.vy = view->unk_0.unk_1C.vz =
+                        (s16)( target->unk_1D2 / 48 ) *
+                        ( ( 48 - (u16)( target->unk_104 / 10 ) ) * 48 ) / 48;
+                    if ( func_800705D0( target->unk_1D, 32 ) ) {
+                        view->unk_0.unk_1C.vy =
+                            (s16)( target->unk_1D2 / 48 ) *
+                            ( ( 48 - (u16)( target->unk_104 / 10 ) ) * 48 ) / 96;
+                    }
+                }
+            }
+            ret = 1;
+        }
+        break;
+    }
+    return ret;
+}
+
 
 /*
 ================

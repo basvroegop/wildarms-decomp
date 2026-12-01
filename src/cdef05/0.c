@@ -1176,9 +1176,12 @@ party unit, and stretches it to that length; an entry without one shows its obje
 0x6D at the move's end every sixth frame until its frames run out; each object stays at its
 place, counting its frames down. When nothing is left, sound 0x25, func_8017C2B4 from the unit
 on the target, and the record ends, taking one from D_800D3034
-NON_MATCHING: 260 of 584 words differ: the entry loop's strength-reduced pointer (retail
-walks &entry->unk_4.unk_2C.vz in step 1 and computes &entry->unk_4 from entry, apart) and the s0 /
-s1 choice in step 2; the prologue schedules the ofs stores in source order
+NON_MATCHING: 261 of 584 words differ. Lane 11: move set before the object's unk_2C stores
+(and the stores through it) gives retail's step-1 loop pointer &entry->unk_4.unk_2C.vz; left
+is a register swap (retail keeps move in $s0 and the loop pointer in $s1 in both steps, this
+build the reverse; in step 1 combine folds move into the call's $a0) and the prologue, where
+retail schedules the ofs stores in source order. Tried: move after the model test in step 2
+(worse), the ofs initialiser (a .rodata copy)
 ================
 */
 void func_8017F220( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
@@ -1241,10 +1244,10 @@ void func_8017F220( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                     model->unk_4.unk_1C.vy = ( SquareRoot0( dy * dy + dxz * dxz ) << 12 ) / 100;
                 } else {
                     func_800A17F0( entry, obj, entry->unk_1, 1 );
-                    entry->unk_4.unk_2C.vx = aim.unk_C.vx + ofs[0][i - 2];
-                    entry->unk_4.unk_2C.vy = aim.unk_C.vy + ofs[1][i - 2];
-                    entry->unk_4.unk_2C.vz = aim.unk_C.vz + ofs[2][i - 2];
                     move = &entry->unk_4;
+                    move->unk_2C.vx = aim.unk_C.vx + ofs[0][i - 2];
+                    move->unk_2C.vy = aim.unk_C.vy + ofs[1][i - 2];
+                    move->unk_2C.vz = aim.unk_C.vz + ofs[2][i - 2];
                     func_8006CF9C( move, &obj->unk_4 );
                 }
             }

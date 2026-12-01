@@ -1069,11 +1069,12 @@ func_8017E264 on target with kinds 0, 1, 2 (step 2 first clears flag bit 0x1 and
 0x1 and sets the colour scale 0x2000) and func_800A1C3C from the unit, which also ends the
 entry at step 2 or 3 when D_800D28D8 allows no more steps (0 more at kind 0, 1 at 4, else 2);
 step 5 drops the entry. Returns 1 while the entry lives (nothing for other steps)
-NON_MATCHING: register allocation (212 words; built 0x10 bytes short). Retail has one more
-value living across the calls: it spills unit (sp+0x20) as well as i (sp+0x18) and keeps steps
-in $fp; this build keeps unit in $fp. Same calls and CFG otherwise. Part 8: live = 1 at the
-start of each case makes live cross calls (scheduling sinks the store, as retail shows), but
-then live is spilled instead of unit; move declared first changes nothing
+NON_MATCHING: register allocation (118 words; built 0xC bytes short). Lane 11: live = 1 at
+the start of case 1 (it crosses that case's calls; the scheduler sinks the store, as retail
+shows) and after the calls in cases 2-4 spills unit at sp+0x20 and i at sp+0x18 as retail
+does. Left: retail keeps live, model and steps in $s6, $s7 and $fp, this build model, steps and
+live; and case 1's flag-and-step tail cross-jumps into cases 2-4's here. live = 1 at the start
+of every case puts unit back in $fp (part 8); move declared first changes nothing
 ================
 */
 s32 func_8017F158( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
@@ -1102,13 +1103,13 @@ s32 func_8017F158( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
     }
     switch ( rec->unk_0 ) {
     case 1:
+        live = 1;
         move->unk_0 = 64;
         move->unk_4 = 64;
         move->unk_C = func_80071A8C( target )->unk_2C;
         func_8006CEF4( &move->unk_C, func_80071A94( target ) );
         move->unk_1C = move->unk_C;
         move->unk_2C = move->unk_C;
-        live = 1;
         if ( i == 0 ) {
             model->unk_2 = 2;
         } else {

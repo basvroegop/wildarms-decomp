@@ -1694,11 +1694,11 @@ module cdef07 (build/blobs/CDEF_07.BIN)
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.cdef07.txt; excluded from both numbers): 0
 module cdef08 (build/blobs/CDEF_08.BIN)
-  matched under the rules     23 / 26    functions ( 88.5%)      10624 / 14512    bytes ( 73.2%)
-  bytes matched               23 / 26    functions ( 88.5%)      10624 / 14512    bytes ( 73.2%)
+  matched under the rules     24 / 26    functions ( 92.3%)      12736 / 14512    bytes ( 87.8%)
+  bytes matched               24 / 26    functions ( 92.3%)      12736 / 14512    bytes ( 87.8%)
  unit src/cdef08/C4.c
-  matched under the rules     21 / 23    functions ( 91.3%)       9176 / 12264    bytes ( 74.8%)
-  bytes matched               21 / 23    functions ( 91.3%)       9176 / 12264    bytes ( 74.8%)
+  matched under the rules     22 / 23    functions ( 95.7%)      11288 / 12264    bytes ( 92.0%)
+  bytes matched               22 / 23    functions ( 95.7%)      11288 / 12264    bytes ( 92.0%)
  unit src/cdef08/30AC.c
   matched under the rules      2 / 3     functions ( 66.7%)       1448 / 2248     bytes ( 64.4%)
   bytes matched                2 / 3     functions ( 66.7%)       1448 / 2248     bytes ( 64.4%)
