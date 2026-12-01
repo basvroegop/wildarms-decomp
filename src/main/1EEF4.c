@@ -1022,14 +1022,6 @@ void func_800320D4( unkGame_t *game )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_8003214C);
-#ifdef NON_MATCHING
-// NON_MATCHING (96 of 518 words; same size, calls, CFG and stack): register allocation only.
-// The lift is unk801341E8Lift_t (&pl->unk_60, as retail). Retail: lift $s0, the player record
-// $s1 then actor $s1, id $s2; here the player record $s0, lift $s1, actor $s2, id $s4. Tried: a
-// pl local, the id as ABS into s16, every declaration moved to the top or the bottom (no
-// change), lift taken after the D_800D2C50 test (worse); the permuter's best (score 170 from
-// 480) splits lift into a second pointer from case 4 on (not source)
 /*
 ================
 func_8003214C
@@ -1078,36 +1070,11 @@ s32 func_8003214C( unkGame_t *game, s32 v, s32 *p )
         }
         break;
     case 2:
-        if ( lift->unk_8 > 0 ) {
-            lift->unk_8 -= 2;
-            if ( lift->unk_8 < 0 ) {
-                lift->unk_8 = 0;
-            }
-        }
-        if ( lift->unk_8 < 0 ) {
-            lift->unk_8 += 2;
-            if ( lift->unk_8 > 0 ) {
-                lift->unk_8 = 0;
-            }
-        }
-        if ( lift->unk_C > 0 ) {
-            lift->unk_C -= 2;
-            if ( lift->unk_C < 0 ) {
-                lift->unk_C = 0;
-            }
-        }
-        if ( lift->unk_C < 0 ) {
-            lift->unk_C += 2;
-            if ( lift->unk_C > 0 ) {
-                lift->unk_C = 0;
-            }
-        }
-        if ( lift->unk_10 < 23 ) {
-            lift->unk_10 += 4;
-            if ( lift->unk_10 >= 24 ) {
-                lift->unk_10 = 23;
-            }
-        }
+        STEP_DOWN( lift->unk_8, 0, 2 );
+        STEP_UP( lift->unk_8, 0, 2 );
+        STEP_DOWN( lift->unk_C, 0, 2 );
+        STEP_UP( lift->unk_C, 0, 2 );
+        STEP_UP( lift->unk_10, 23, 4 );
         if ( !( lift->unk_8 | lift->unk_C ) && lift->unk_10 == 23 ) {
             anim = &game->unk_410->unk_28;
             entry = &anim->unk_0[anim->unk_14];
@@ -1127,16 +1094,14 @@ s32 func_8003214C( unkGame_t *game, s32 v, s32 *p )
         }
         break;
     case 5:
-        rsin( (s16)( game->unk_410->unk_0 / 3 ) << 9 );
-        rcos( (s16)( game->unk_410->unk_0 / 3 ) << 9 );
+        // x and z are set again below the switch; these values are never used. Retail keeps
+        // both calls and a branch between them (the rounding of / 4096, removed later as dead):
+        // without it the /3 constant lives in one block and takes $s0 from lift
+        x = rsin( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) / 4096;
+        z = rcos( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) / 4096;
         lift->unk_8 += 5;
         lift->unk_C += 5;
-        if ( lift->unk_10 > 0 ) {
-            lift->unk_10 -= lift->unk_4 >> 2;
-            if ( lift->unk_10 < 0 ) {
-                lift->unk_10 = 0;
-            }
-        }
+        STEP_DOWN( lift->unk_10, 0, lift->unk_4 >> 2 );
         lift->unk_4++;
         if ( lift->unk_10 == 0 ) {
             lift->unk_2 = 6;
@@ -1217,7 +1182,6 @@ s32 func_8003214C( unkGame_t *game, s32 v, s32 *p )
     }
     return v;
 }
-#endif
 
 /*
 ================

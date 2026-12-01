@@ -32,13 +32,19 @@ D_800E1110 up when the choice or the ground kind ((unk_18 >> 4) & 0x3F) changed,
 step sounds every 16 or 32 frames, and loads the sheet of the frame's cell into VRAM when it
 changed (D_800D302C, D_800D3030)
 
-NON_MATCHING (lane main-13): permuter score 2000, same calls and CFG. Left: the order of the two
-+26 blocks of the fall (retail keeps the inner one of the nested ifs where cross-jumping, here
-the outer), the leader's direction in a1 (here a0), and the tail, where retail reaches the
-animation record through a register (addiu a2, s0, 0x28, rematerialised) and here through pl.
-Open forms: sections 1..3 of the animation through the provisional unkActorAnimPart_t and
-unkActorAnimCell_t casts (header request: type unkActorAnimRec_t.unk_2 as u16 and
-unkActorAnim_t.unk_8/unk_C as those records in game_state.h)
+NON_MATCHING (same calls and CFG, 4 bytes short): only the tail after the frame record. Retail
+loads unk_4 before the unk_1A test and reaches the animation record after it through a register
+(addiu a2, s0, 0x28 in the delay slot, then 8/0xC/0x10(a2)); here cse follows the skip of
+`frame += unk_1A` and folds anim + n into pl (a second single-set pointer for the tail folds
+the same; frame as one expression with ?: is worse). Found: the frame record through entry
+(retail adds base + index, as in the fall); the fall tests unk_10 != 400 first (cross-jumping
+then keeps the inner +26 block, as retail), with anim set before that test; hold = anim2 = 0
+(retail's store of hold fills the load delay of lead); D_800D2D9C[2] > D_800C75E8[1][2]
+(retail loads the fall first); case 3 of unk_14A as two ifs, one pose += 3 each (cross-jumped;
+the extra pose ref ranks pose above flags, which gives retail's $s1/$s2). Open forms: sections
+1..3 of the animation through the provisional unkActorAnimPart_t and unkActorAnimCell_t casts
+(header request: type unkActorAnimRec_t.unk_2 as u16 and unkActorAnim_t.unk_8/unk_C as those
+records in game_state.h)
 ================
 */
 void func_80038DF4( unkGame_t *game, s32 arg1, s32 arg2 )
@@ -65,9 +71,8 @@ void func_80038DF4( unkGame_t *game, s32 arg1, s32 arg2 )
     s32                 flags;
 
     lead = game->unk_408;
-    hold = 0;
+    hold = anim2 = 0;
     pl = game->unk_410;
-    anim2 = 0;
     if ( lead->unk_0.unk_22 >= 0 ) {
         if ( pl->unk_28.unk_16 & 2 ) {
             dir = lead->unk_0.unk_22;
@@ -82,9 +87,13 @@ void func_80038DF4( unkGame_t *game, s32 arg1, s32 arg2 )
     pl->unk_28.unk_16 &= ~2;
     if ( D_800D2D9C[2] ) {
         if ( D_800D2E2C ) {
-            if ( pl->unk_28.unk_10 == 400 ) {
+            anim = &pl->unk_28;
+            if ( anim->unk_10 != 400 ) {
+                flags = D_800C7CD8[dir];
+                pose = D_800C7CA8[dir] + 26;
+                anim2 = D_800C7CC0[dir] + 26;
+            } else {
                 if ( pl->unk_12 > 0 ) {
-                    anim = &pl->unk_28;
                     entry = &anim->unk_0[anim->unk_14];
                     if ( ( anim->unk_18 == 0 && anim->unk_1A + 1 >= entry->unk_0
                            && anim->unk_1C == 1 )
@@ -103,10 +112,6 @@ void func_80038DF4( unkGame_t *game, s32 arg1, s32 arg2 )
                     anim2 = D_800C7CC0[dir];
                     flags = D_800C7CD8[dir];
                 }
-            } else {
-                flags = D_800C7CD8[dir];
-                pose = D_800C7CA8[dir] + 26;
-                anim2 = D_800C7CC0[dir] + 26;
             }
         } else {
             if ( pl->unk_12 < 0 ) {
@@ -116,7 +121,7 @@ void func_80038DF4( unkGame_t *game, s32 arg1, s32 arg2 )
             pose = D_800C7CA8[dir] + 52;
             anim2 = D_800C7CC0[dir] + 52;
         }
-        if ( D_800C75E8[1][2] < D_800D2D9C[2] && ( D_801322B8.unk_0 & 1 ) ) {
+        if ( D_800D2D9C[2] > D_800C75E8[1][2] && ( D_801322B8.unk_0 & 1 ) ) {
             pl->unk_10 = 8;
         }
         pl->unk_28.unk_16 |= 2;
@@ -167,7 +172,9 @@ void func_80038DF4( unkGame_t *game, s32 arg1, s32 arg2 )
             }
             break;
         case 3:
-            if ( !D_800D2F1A || ( func_8003ADE8( D_800D2F1A - 1 )->unk_90 & 1 ) ) {
+            if ( !D_800D2F1A ) {
+                pose += 3;
+            } else if ( func_8003ADE8( D_800D2F1A - 1 )->unk_90 & 1 ) {
                 pose += 3;
             }
             break;
@@ -359,7 +366,8 @@ void func_80038DF4( unkGame_t *game, s32 arg1, s32 arg2 )
         }
     }
     anim = &pl->unk_28;
-    frame = anim->unk_0[anim->unk_14].unk_2;
+    entry = &anim->unk_0[anim->unk_14];
+    frame = entry->unk_2;
     if ( anim->unk_1A >= 0 ) {
         frame += anim->unk_1A;
     }

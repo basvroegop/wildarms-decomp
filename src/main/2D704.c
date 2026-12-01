@@ -1083,8 +1083,6 @@ void func_80040C64( unk8012DEA8_t *rec, s32 id, s32 arg2 )
     rec->unk_7C = 15;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80040D98);
-#ifdef NON_MATCHING
 /*
 ================
 func_80040D98
@@ -1101,13 +1099,6 @@ waits for the script (D_8012D108) and goes on to 1 with sounds 0x1E6 and 0x1E7. 
 the animation of its direction less 5 (10 after a hit). The others take their place, direction
 and animation from the trail, four entries apart. The first shifts the trail by one each frame
 and puts its own place at the end; all draw while on screen (the others only while they move)
-
-NON_MATCHING (22 of 784 words, same size and CFG): moved and the /3 constant (then z) swap $s2
-and $s3, and case 2's first draw = 0 sits in the delay slot of the D_800D2CE0 test in retail
-while its second (in the unk_7C == 0 path) is kept; written so, GCC drops the second as
-redundant, so here case 2 ends in one draw = 0 after the test. Found: the place is a whole
-unk80133EBC_t (retail stores the hit through place + 0x28), the speed is rsin << 4 (not * 16),
-the hit sound goes through one local in both arms (cross-jumped tail, moved = 3 after the call)
 ================
 */
 void func_80040D98( unk8012DEA8_t *rec )
@@ -1155,8 +1146,9 @@ void func_80040D98( unk8012DEA8_t *rec )
                         actor = func_8003ADE8( hit - 1 );
                         if ( actor->unk_90 & 0x80004000 ) {
                             if ( ( actor->unk_90 & 0x4000 ) || actor->unk_4->unk_C != -1 ) {
-                                moved = 1;
-                                if ( !( D_800D2C50 & 0x2 ) ) {
+                                if ( D_800D2C50 & 0x2 ) {
+                                    moved = 1;
+                                } else {
                                     D_8010DFB8.unk_0[12].n = actor->unk_4->unk_C;
                                     sound = 0x1E1;
                                     func_800500F4( actor->unk_4->unk_A, sound, actor );
@@ -1165,9 +1157,10 @@ void func_80040D98( unk8012DEA8_t *rec )
                                     rec->unk_68 = 3;
                                 }
                             }
-                        } else {
-                            moved = 1;
-                            if ( ( actor->unk_90 & 0x8000000 ) && !( D_800D2C50 & 0x2 ) ) {
+                        } else if ( actor->unk_90 & 0x8000000 ) {
+                            if ( D_800D2C50 & 0x2 ) {
+                                moved = 1;
+                            } else {
                                 place->unk_0.unk_4 = actor->unk_3C.unk_4;
                                 place->unk_0.unk_8 = actor->unk_3C.unk_8;
                                 sound = -1;
@@ -1179,6 +1172,8 @@ void func_80040D98( unk8012DEA8_t *rec )
                                 func_80050DC0( 0x1E7 );
                                 rec->unk_68 = 3;
                             }
+                        } else {
+                            moved = 1;
                         }
                     }
                 } else {
@@ -1257,9 +1252,9 @@ void func_80040D98( unk8012DEA8_t *rec )
                 place->unk_0.unk_8 = D_80133DD8.unk_408->unk_0.unk_8;
                 if ( rec->unk_7C != 0 ) {
                     rec->unk_7C--;
-                    break;
+                } else {
+                    rec->unk_60 = 0;
                 }
-                rec->unk_60 = 0;
             }
             draw = 0;
             break;
@@ -1332,7 +1327,6 @@ void func_80040D98( unk8012DEA8_t *rec )
         }
     }
 }
-#endif
 
 /*
 ================
@@ -1393,11 +1387,16 @@ slide: D_800D2F18 1 starts the RECT D_800D2CA0 from 0, 0 towards the offset, 2 s
 y by the swing until they reach it (then 3, and ends the record), 0 ends it. Drawn while on
 screen
 
-NON_MATCHING (19 of 466 words, same size and CFG): only the followers' step of D_800D2CA0 (case
-2's else): retail reaches its x through the address in a register (lui/addiu, then 0($v1)) and
-stores x, h, D_800D2DFC, y, w, D_800D2E0A in that order; here x is absolute and the stores keep
-source order. Tried: three store orders, setRECT, a RECT pointer (worse). Found: case 0 first
-in the switch (retail cross-jumps its end into case 2's)
+NON_MATCHING (19 of 466 words, same size and CFG; deferred): only the followers' step of
+D_800D2CA0 (case 2's else): retail reaches its x through the address in a register (lui/addiu,
+then 0($v1)) and stores x, h, D_800D2DFC, y, w, D_800D2E0A in that order. Cause found: GCC did
+not see D_800D2CA0 as small data in this unit (memory_address passes a constant address through
+a register, and cse folds it back only for a -G symbol). With `extern RECT D_800D2CA0[];` and
+[0] (or -G0) this draft is byte-exact, the store order included, and all 165 gates stay OK; but
+that form is the forbidden unsized extern (R6), and 13CAC (the definer: $gp at +0, an 8-byte
+.sbss common) needs it small. Same class as the deferred D_80117A38 row: the declaration 2D704
+saw (unsized, or a larger object) is for the user to decide. Found earlier: case 0 first in the
+switch (retail cross-jumps its end into case 2's)
 ================
 */
 void func_80041AE8( unk8012DEA8_t *rec )
