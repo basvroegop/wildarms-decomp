@@ -176,6 +176,10 @@ extern s16              D_80011AB0[3];      // 10, 100, 500 (func_800345E4)
 extern s16              D_80011AB6;         // 8 (func_80033134)
 extern char             D_80011ABC[][17];   // character names, 17 bytes each (also read by
                                             // 33EE8, 41554, 48D0C, 5BA18, 6C9EC, 966F8, 97C70)
+extern char             D_80011B00[4][19];  // the class names ("Outcast", "Swordsman", "Magician",
+                                            // "Mouse"; 48D0C's func_8005F278)
+extern char             D_80011B4C[5][7];   // the condition words ("WORST" .. "BEST";
+                                            // func_8005F278)
 extern char             *D_80011B74[];      // icon captions
 extern unkEntryName_t   *D_80011C3C[];
 extern char             *D_80012B18[];
@@ -235,14 +239,21 @@ extern char             D_80019AF2[];       // "Best 5 Runners!!", the title of 
 extern u8               *D_80019B08[];      // scripts func_800502E0 starts by number
 extern UnkActorDef_800588A4 D_80019B34[4];  // the party's actor definitions, per character id
 extern unkActorKind_t   D_80019B80[4];      // + 1 (func_8003A850); the kind records alike
+// func_8007D660 (6C9EC), the battle messages:
+extern char             *D_80019DAC[];      // texts by message id; the first character is
+                                            // skipped by some (D_80019DB0 is entry 1)
+extern char             *D_80019E00[];      // [0]: names of 8 bytes each, copied whole
 extern char             *D_8001A434[256];   // the groups' names ("Gagison" ..), by a battle
                                             // group's unk_8 (6C9EC, 7EDCC)
 extern u8               *D_8001BB48[];      // (6C9EC, 7D52C)
 extern UnkEntry_8001C8D8 *D_8001C8D8[214]; // func_80071740 takes [0] when its own list is empty
 extern UnkEntry_8001CC84 D_8001CC84[];      // by command id (5BA18, 6C9EC, 8CCB8)
+extern char             *D_8001D4E4[3][4];  // message arguments (func_8007D660)
 extern s16              D_8001D7CC[];       // func_800808A8 (6C9EC)
 extern s16              D_8001D7EA[5];      // 0, 10, ... 40, by a battle unit's unk_FA (5BA18,
                                             // 6C9EC)
+extern char             *D_8001D7F8[];      // texts, the first character skipped
+                                            // (func_8007D660)
 extern UnkEntry_8001C8D8 *D_8001D930[21]; // by D_800D2EB4, the place of a summon (func_80084A88)
 extern UnkEntry_8001DA30 D_8001DA30[];
 extern u_long *const    D_8001E508;         // the last word of the tables: a load buffer,

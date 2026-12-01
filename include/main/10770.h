@@ -80,6 +80,8 @@ extern s16              D_800C75E8[][3];    // .data: three halfwords per record
                                             // (33EE8's func_8004BD4C, 1EEF4's func_800313FC,
                                             // which reaches [i][2] as D_800C75EC); [1][2] is
                                             // the D_800D2D9C[2] threshold of 2D704's func_800437C0
+extern char             **D_800C75FC[3];    // .data: the name tables D_80015DD0, D_80015F90,
+                                            // D_80016524 (func_8007D660, 48D0C's func_8005CBB8)
 extern char             *D_800C7614[2];     // .data: two names (.sdata strings; [0]: the
                                             // PCsim file of func_80025130)
 extern s8               D_800C7620[];       // .data: screen shake offsets

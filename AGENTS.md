@@ -495,19 +495,19 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Header-lane ronde 14 (2026-12-01):** de verzoeken uit main-lane 8 en overlays deel 11 zijn verwerkt (dash- en
   lift-sub-structs, `VSYNC_EVERY( mask )` in `10770.h` (verzonnen naam), `func_800A17F0( …, s32, s32 )`). Open: de draft van
   55710 `func_80067D60` gebruikt membernamen die niet meer bestaan (al stuk vóór deze ronde).
-- **Open uit main-lane 10 (2026-12-01):** `game_tables.h`: `D_80011B00` (`char[4][19]`, klassennamen "Outcast", "Swordsman",
-  "Magician", "Mouse") en `D_80011B4C` (`char[5][7]`, "WORST" tot "BEST"), nu voorlopig in `48D0C.h`.
-- **Open uit main-lane 11 (2026-12-01):** `btl_local.h` `UnkTex_8006C95C`: `u8 unk_20[0x8]` wordt `u8 unk_20[0x4]; u8 *unk_24;`
-  (schaduwvertices, `func_8006751C` leest +0x24). `game_state.h` `unk80120280_t.unk_14`/`unk_16` mogelijk `u16` (`lhu` in
-  `func_800286F4`). `D_800F7F28` blijft `[2][2][315]` met een `guess:` (plat `[2][630]` geeft dezelfde bytes; besluit D).
-- **Open uit main-lane 12 (2026-12-01):** `btl_local.h` `UnkCmd_8008EE10` 4-byte uitgelijnd (`func_8006EB1C` kopieert hem
-  met `lw`/`sw`); `game_tables.h` voor `func_8007D660`: `D_80019DAC` (`char *[]`, `D_80019DB0` = entry +1), `D_80011C3C`,
-  `D_8001D4E4` (`[][4]`), `D_80019E00`, `D_8001D7F8`, en `D_800C9420`/`D_800C75FC` met eigenaar; `D_800DCAA2`/`D_800DCAA9`
-  zijn members van `D_800DCA98`, `D_80104CAC`/`D_80104C8A` van `D_80104C88`.
-- **Open uit main-lane 13 (2026-12-01):** `game_state.h`: `unk80120280_t.unk_14`/`unk_16` als `u16` (alle drie de 13CAC-
-  drafts lezen ze met `lhu`); `unkActorAnimRec_t.unk_2` als `u16`, `unkActorAnim_t.unk_8` als pointer naar records van 4
-  bytes, `unk_C` naar cellen van 0x1A bytes (nu voorlopig `unkActorAnimPart_t`/`unkActorAnimCell_t` in `281D4.h`);
-  `D_800D2604`/`D_800D2614` van `33EE8.h` naar `281D4.h`.
+- **Header-lane ronde 15 (2026-12-01):** de verzoeken uit main-lane 10, 11 en 12 zijn verwerkt: `UnkTex_8006C95C.unk_24`,
+  `unk80120280_t.unk_14`/`unk_16` als `u16` (alle drie de lezers `lhu`), `D_80011B00`/`D_80011B4C` in `game_tables.h`,
+  `UnkCmd_8008EE10` met `__attribute__(( aligned( 4 ) ))` (een `u32`-bitfield voor de vier bytes verschuift main's data), de
+  tabellen van `func_8007D660` (`D_800C9420` in `6C9EC.h`, `D_800C75FC` in `10770.h`). `unk8012DEA8_t.unk_30` is een hele
+  `unk80133EBC_t` (2D704 schrijft het geraakte actor-id via place + 0x28).
+- **Bekende spelling (header-lane ronde 15): de plaatsingsmuur.** Retail berekent het hele product in elke tak:
+  `sx = ( ( ( x - layer->unk_C ) & 0xFFF ) - D_800D3064 / 2 ) * D_800D2C48;` in de ene, zonder `& 0xFFF` in de andere. GCC
+  2.7 cross-jumpt dan de gemeenschappelijke staart (halvering, schaal, vermenigvuldiging) en dat geeft retails registers en
+  volgorde. Een `x = ...;` per tak met het product erna geeft de muur. Zo sloten 2D704 `func_80040140`, `func_8003E4C0`,
+  `func_8003EC40` (en de nieuwe `func_8003F5D8`, `func_80040420`); 281D4's `func_8003BC4C` heeft dezelfde vorm.
+- **Open uit main-lane 13 (2026-12-01):** `game_state.h`: `unkActorAnimRec_t.unk_2` als `u16`, `unkActorAnim_t.unk_8` als
+  pointer naar records van 4 bytes, `unk_C` naar cellen van 0x1A bytes (nu voorlopig `unkActorAnimPart_t`/
+  `unkActorAnimCell_t` in `281D4.h`); `D_800D2604`/`D_800D2614` van `33EE8.h` naar `281D4.h`.
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;

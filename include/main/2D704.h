@@ -12,14 +12,15 @@
 // func_8002B6B4 (func_8003E3BC, func_8004039C, func_80040B0C), and a body at +0x30
 typedef struct unk8012DEA8_s {
     unkActorAnim_t  unk_0;
-    unkActorBody_t  unk_30;     // its place: func_8004088C takes it as a body; unk_26 the layer
-                                // (func_800409CC: the leader's), unk_20 set by func_800426A0
-    u8              unk_58[0x8];
+    unk80133EBC_t   unk_30;     // its place, a record like the party's (its unk_28: 1 + the
+                                // actor func_80040D98 hits): func_8004088C takes unk_0 as a
+                                // body; unk_0.unk_26 the layer (func_800409CC: the leader's),
+                                // unk_0.unk_20 set by func_800426A0
     s32             unk_60;     // kind, 0 for a free record
     s32             unk_64;
     s32             unk_68;
     s32             unk_6C;
-    s32             unk_70;     // unk_70..unk_78 start as unk_30's unk_4..unk_C
+    s32             unk_70;     // unk_70..unk_78 start as unk_30.unk_0.unk_4..unk_C
     s32             unk_74;
     s32             unk_78;
     s32             unk_7C;

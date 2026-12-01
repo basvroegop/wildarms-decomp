@@ -92,8 +92,8 @@ typedef struct {
     s16             unk_A;
     s32             unk_C;          // x, set from the view's place (func_80026EF0)
     s32             unk_10;         // y
-    s16             unk_14;         // the scroll in tiles, x and y (func_8002A83C)
-    s16             unk_16;
+    u16             unk_14;         // the scroll in tiles, x and y (func_8002A83C; func_80027B58,
+    u16             unk_16;         // func_800286F4 and func_80029854 read them with lhu)
     u16             unk_18;         // x and y shift of the layer grid (func_8002A0EC; func_800286F4
     u16             unk_1A;         // tests unk_18 against 0)
     u16             unk_1C;         // from resource 202: the row length of unk_28

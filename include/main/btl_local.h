@@ -63,7 +63,9 @@ typedef struct {
     u8  unk_8B;                 /* four 2-bit fields, one per command kind (func_800819B4, 6C9EC) */
 } UnkUnitStat_8009B90C;
 
-// record behind unit->unk_128 (used by 6C9EC, 74684, 7D52C, 8ACEC, 8B14C)
+// record behind unit->unk_128 (used by 6C9EC, 74684, 7D52C, 8ACEC, 8B14C). Word-aligned: 5BA18's
+// func_8006EB1C copies whole records with lw/sw (a 2-aligned record gives lwl/lwr); no member
+// is read as a word, so the alignment is stated rather than modelled by a guessed member
 typedef struct {
     u8  unk_0;
     u8  unk_1;                  /* index into D_8001BB48 and D_800C9C74 */
@@ -71,7 +73,7 @@ typedef struct {
     u8  unk_3;
     s16 unk_4;                  /* group */
     s16 unk_6;                  /* slot, -1 = every party member */
-} UnkCmd_8008EE10;
+} __attribute__(( aligned( 4 ) )) UnkCmd_8008EE10;
 
 // 0x3C-byte record stepped by func_8006C250 (used by 55710, 7D52C). Its three positions are
 // PsyQ VECTORs: 6824C's func_80078E6C copies one whole into a view's VECTOR translation
@@ -255,7 +257,8 @@ typedef struct {
     UnkTexFT3_8006C95C  *unk_14;    /* its records, by kind */
     UnkTexGT3_8006C95C  *unk_18;
     UnkTexG3_8006C95C   *unk_1C;
-    u8                  unk_20[0x8];
+    u8                  unk_20[0x4];
+    u8                  *unk_24;    /* the shadow vertices func_8006751C (55710) reads */
     u16                 unk_28;     /* blocks left in the group */
     u8                  unk_2A;     /* groups */
     u8                  unk_2B;

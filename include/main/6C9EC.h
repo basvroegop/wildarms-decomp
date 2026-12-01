@@ -8,6 +8,7 @@
 #include "main/btl_local.h"
 
 // this unit's .data (still asm)
+extern u8   D_800C9420[72];         // the kind of each message id (func_8007D660's switch)
 extern u8   D_800C9468[4];          // state bits 11..14 (func_8007F42C)
 extern VECTOR D_800C946C[8];            // the targets func_8007F4C0 picks from
 extern s16  D_800C94EC[5];          // state bits (padded to 6 entries, like the next two) whose
