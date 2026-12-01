@@ -47,7 +47,7 @@ void func_80154358( void );
 void func_8015448C( s32 n );
 void func_801545F0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
 void func_80154958( s32 n );
-void func_80154A5C( unk800D2D38_t *rec, char **argv, u32 arg );
+void func_80154A5C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
 void func_8015439C( s32 i );
 void func_80154C08( s32 n );
 void func_80154CE4( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );

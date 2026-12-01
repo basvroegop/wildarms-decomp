@@ -15,15 +15,16 @@ s32  func_8015D0C4( void );
 void func_8015D3C0( u8 *dst, u8 *src );
 void func_8015D134( void );
 s32  func_8015D28C( s32 n );
+s32  func_8015D3E8( void );
 void func_8015D61C( s32 n );
 void func_8015D838( unk800D2D38_t *rec );
 void func_8015DAB4( unk800D2D38_t *rec );
 void func_8015DD40( s32 n );
 void func_8015DDF8( unk800D2D38_t *rec );
-void func_8015E008( unk800D2D38_t *rec, char **argv );
+void func_8015E008( s32 n, UnkActor_8003ADE8 *actor );
 void func_8015E358( s32 n );
 void func_8015E480( unk800D2D38_t *rec, char **argv, u32 arg );
-void func_8015EBB8( unk800D2D38_t *rec, char **argv, u32 arg );
+void func_8015EBB8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
 void func_8015EEC0( unk800D2D38_t *rec, char **argv, u32 arg );
 void func_8015F44C( s32 n );
 void func_8015F6AC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
@@ -47,6 +48,7 @@ extern char                 *D_801600D8[5]; // the names func_8015CFF4 copies
 extern s32                  D_801600EC;     // the party leader's last x (func_8015D054)
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
+extern s32                  D_80160BFC;     // where func_8015EBB8's quads came to rest: x
 extern POLY_FT4             D_80160C20[2];  // per buffer: func_8015E358's right quad
 extern SVECTOR              D_80160C70;     // func_8015F44C's quads: a turn
 extern SVECTOR              D_80160C78[32]; // per quad: its scale

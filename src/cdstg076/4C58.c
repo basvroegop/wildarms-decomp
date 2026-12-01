@@ -423,6 +423,62 @@ void func_80154958( s32 n )
 
 INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80154A5C);
 
+#ifdef NON_MATCHING
+/*
+================
+func_80154A5C
+
+Update handler of func_80154958's record: adds the four quads (the second and fourth mirrored)
+at the scroll unk_8 and script variable 0 below the screen offset, with layer record 0's move
+since the init (D_8015E290), to entry 1 of ordering table 2; the scroll goes 32 to the left per
+frame and wraps at -512
+
+Parked, about 100 words off: retail sets every x before any y (it loads D_8015E290 after the x
+stores), keeps rec->unk_8 in a register and builds the quads' x as unk_8 + (x + K) except two
+(the first and third, left + 256: setXYWH?); the y as dy + (y + 36), its bottom once as top + 140
+and once as dy + (y + 176). The scheduler's order is not reached yet
+================
+*/
+void func_80154A5C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long      *ot;
+    s32         x;
+    s32         y;
+    s32         dy;
+    s32         dx;
+    s32         left;
+    s32         top;
+    s32         j;
+
+    ot = &arg->unk_0[2][1];
+    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->unk_8;
+    dy = D_8015F634->unk_44->unk_0[0].n;
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    dx = rec->unk_8;
+    y += D_8015E290 - D_8015F634->unk_1C[0]->unk_10;
+    top = dy + 36 + y;
+    left = dx + x;
+    setXYWH( &D_8015DE50->unk_4020[buf][0], left, top, 256, 140 );
+    setXY4( &D_8015DE50->unk_4020[buf][1], dx + 512 + x, top, dx + 256 + x, top,
+            dx + 512 + x, dy + 176 + y, dx + 256 + x, dy + 176 + y );
+    left = dx + 512 + x;
+    setXYWH( &D_8015DE50->unk_4020[buf][2], left, top, 256, 140 );
+    setXY4( &D_8015DE50->unk_4020[buf][3], dx + 1024 + x, top, dx + 768 + x, top,
+            dx + 1024 + x, dy + 176 + y, dx + 768 + x, dy + 176 + y );
+    for ( j = 0; j < 4; j++ ) {
+        addPrim( ot, &D_8015DE50->unk_4020[buf][j] );
+    }
+    rec->unk_8 -= 32;
+    if ( rec->unk_8 < -511 ) {
+        rec->unk_8 += 512;
+    }
+}
+#endif
+
 /*
 ================
 func_80154C08

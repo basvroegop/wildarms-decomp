@@ -5,6 +5,72 @@
 #include <abs.h>
 #include "cdstg000/E03C.h"
 
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F040);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F088);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F08C);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F0A0);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F0A4);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F0C0);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F0C4);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F0C8);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F0CC);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F0D0);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F20C);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F210);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014FA94);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014FA98);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014FB90);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014FB94);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154940);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154944);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154948);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8015494C);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154988);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8015498C);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154BC8);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154BCC);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154BD4);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154C9C);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154D18);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154D1C);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154D24);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154DE8);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154E4C);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154E74);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154E98);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154EAC);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154EC0);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154EDC);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154EF0);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154EFC);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154F08);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154F24);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154F64);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154F70);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154F84);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154F90);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154F9C);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154FA8);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154FB4);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154FC0);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154FD4);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154FE8);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80155004);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80155010);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80155024);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_801550B0);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_801550C8);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_801550D4);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_801552A0);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_801552AC);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_801552B8);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_801552C4);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_801552F4);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_801552F8);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80155310);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80155314);
+INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8015D024);
+
 INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015D03C);
 
 #ifdef NON_MATCHING
@@ -42,6 +108,105 @@ void func_8015D080( void )
 }
 
 INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015D098);
+
+#ifdef NON_MATCHING
+/*
+================
+func_8015D098
+
+Init handler: turns every record of handler 1 to handler n; if there was none, takes the first
+free record for handler n and sets up both buffers' six textured quads (their points D_80160438
+in a row, 64 apart, at y -184, z -16), two texture windows, and three semi-transparent shaded
+bands (green-grey and grey fading to black, and a white one) with their draw modes and points
+
+Parked (registers): retail keeps the -16 of the quads' z in s0 from the quad loop to the second
+band's point (a value set in the loop and used after it); here GCC hoists it and puts the code
+0x2D in s0 instead
+================
+*/
+void func_8015D098( s32 n )
+{
+    RECT            tw[3] = { { 0, 0, 64, 128 }, { 0, 0, 256, 256 }, { 128, 0, 128, 128 } };
+    unk800D2D38_t   *rec;
+    POLY_FT4        *poly;
+    POLY_G4         *band;
+    SVECTOR         *v;
+    s32             i;
+    s32             count;
+    s32             buf;
+    s32             k;
+    s32             z;
+
+    count = 0;
+    for ( i = 0; i < 32; i++ ) {
+        if ( D_8015F710[i].unk_4 == 1 ) {
+            D_8015F710[i].unk_4 = n;
+            count++;
+        }
+    }
+    if ( count != 0 ) {
+        return;
+    }
+    rec = D_8015F710;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            for ( buf = 0; buf < 2; buf++ ) {
+                for ( k = 0; k < 6; k++ ) {
+                    poly = &D_80160258[buf][k];
+                    poly->tag = 9 << 24;
+                    setcode( poly, 0x2D );
+                    poly->tpage = getTPage( 0, 1, 384, 0 );
+                    poly->clut = getClut( 112, 481 );
+                    v = &D_80160438[k];
+                    v->vx = k * 64 - 200;
+                    v->vy = -184;
+                    v->vz = z = -16;
+                }
+                setStgTexWindow( &D_80160468[buf][0], &tw[2] );
+                setStgTexWindow( &D_80160468[buf][1], &tw[1] );
+                band = &D_80160160[buf][0];
+                band->r0 = band->r1 = 0xE8;
+                band->g0 = band->g1 = 0xF0;
+                band->b0 = band->b1 = 0xB8;
+                band->tag = 8 << 24;
+                setcode( band, 0x3A );
+                band->r2 = band->g2 = band->b2 = band->r3 = band->g3 = band->b3 = 0;
+                D_80160238[0].vx = -200;
+                D_80160238[0].vy = -184;
+                D_80160238[0].vz = 0;
+                setStgDrawMode( &D_80160118[buf][0], 0, 1, getTPage( 0, 1, 0, 0 ) );
+                band = &D_80160160[buf][1];
+                band->r0 = band->r1 = 0xAE;
+                band->g0 = band->g1 = 0xB4;
+                band->b0 = band->b1 = 0x8A;
+                band->tag = 8 << 24;
+                setcode( band, 0x3A );
+                band->r2 = band->g2 = band->b2 = band->r3 = band->g3 = band->b3 = 0;
+                D_80160238[1].vx = -200;
+                D_80160238[1].vy = -184;
+                D_80160238[1].vz = z;
+                setStgDrawMode( &D_80160118[buf][1], 0, 1, getTPage( 0, 1, 0, 0 ) );
+                band = &D_80160160[buf][2];
+                band->r0 = band->r1 = 0xFF;
+                band->g0 = band->g1 = 0xFF;
+                band->b0 = band->b1 = 0xFF;
+                band->r2 = band->r3 = 0xFF;
+                band->g2 = band->g3 = 0xFF;
+                band->b2 = band->b3 = 0xFF;
+                band->tag = 8 << 24;
+                setcode( band, 0x3A );
+                D_80160238[2].vx = -200;
+                D_80160238[2].vy = -184;
+                D_80160238[2].vz = 4;
+                setStgDrawMode( &D_80160118[buf][2], 0, 1, getTPage( 0, 1, 0, 0 ) );
+            }
+            return;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015D4B4);
 
@@ -91,7 +256,70 @@ void func_8015DD98( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015E028);
+/*
+================
+func_8015E028
+
+Update handler of func_8015DD98's records: unless main's flags 0xE0000004, the animation's grey
+follows main's D_800D2EE8 (0x90 less half of it); after the delay unk_1E it drifts by unk_14 /
+unk_16 (in 1/128) against the player's step; leaving the band y -184..184 it comes back at the
+other edge at a random x, leaving x -256..256 (-352..352 while the player record's unk_12 is set
+and its unk_14E is 1) at the other side at a random y, and then takes a new random drift
+================
+*/
+void func_8015E028( unk800D2D38_t *rec )
+{
+    s32 moved;
+    s32 limit;
+    s32 edge;
+
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    rec->unk_0->unk_1E = rec->unk_0->unk_1F = rec->unk_0->unk_20 = 0x90 - *D_8015F634->unk_64 / 2;
+    if ( rec->unk_1E != 0 ) {
+        rec->unk_1E--;
+        return;
+    }
+    rec->unk_1A += rec->unk_14;
+    rec->unk_1C += rec->unk_16;
+    rec->unk_0->unk_26.vx += rec->unk_1A >> 7;
+    rec->unk_0->unk_26.vy -= rec->unk_1C >> 7;
+    rec->unk_0->unk_26.vx -= D_8015F634->unk_18->unk_410->unk_4;
+    rec->unk_0->unk_26.vy -= D_8015F634->unk_18->unk_410->unk_8;
+    moved = 0;
+    edge = 184;
+    rec->unk_1A &= 0x7F;
+    rec->unk_1C &= 0x7F;
+    if ( rec->unk_0->unk_26.vy < -edge ) {
+        moved = 1;
+        rec->unk_0->unk_26.vx = D_8015F634->rand() % 320 - 320;
+        rec->unk_0->unk_26.vy = edge;
+    } else if ( rec->unk_0->unk_26.vy > edge ) {
+        moved = 1;
+        rec->unk_0->unk_26.vx = D_8015F634->rand() % 320 - 320;
+        rec->unk_0->unk_26.vy = -edge;
+    }
+    limit = 256;
+    if ( D_8015F634->unk_18->unk_410->unk_12 != 0 && D_8015F634->unk_18->unk_410->unk_14E == 1 ) {
+        limit = 352;
+    }
+    if ( rec->unk_0->unk_26.vx < -limit ) {
+        rec->unk_0->unk_26.vx = limit;
+        moved++;
+        rec->unk_0->unk_26.vy = D_8015F634->rand() % 240;
+    } else if ( rec->unk_0->unk_26.vx > limit ) {
+        rec->unk_0->unk_26.vx = -limit;
+        moved++;
+        rec->unk_0->unk_26.vy = D_8015F634->rand() % 240;
+    }
+    if ( moved ) {
+        rec->unk_14 =
+            ( D_8015F634->rsin( 0x600 ) << 2 ) * ( ( D_8015F634->rand() & 3 ) + 2 ) / 4096 * 16;
+        rec->unk_16 =
+            ( D_8015F634->rsin( 0x600 ) << 2 ) * ( D_8015F634->rand() % 3 + 1 ) / 4096 * 16;
+    }
+}
 
 /*
 ================
@@ -560,132 +788,3 @@ int main( int argc, char **argv )
     }
 }
 
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F040);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F088);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F08C);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F0A0);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F0A4);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F0C0);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F0C4);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F0C8);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F0CC);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F0D0);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F20C);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F210);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014FA94);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014FA98);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014FB90);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014FB94);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154940);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154944);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154948);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8015494C);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154988);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8015498C);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154BC8);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154BCC);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154BD4);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154C9C);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154D18);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154D1C);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154D24);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154DE8);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154E4C);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154E74);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154E98);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154EAC);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154EC0);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154EDC);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154EF0);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154EFC);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154F08);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154F24);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154F64);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154F70);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154F84);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154F90);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154F9C);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154FA8);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154FB4);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154FC0);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154FD4);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80154FE8);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80155004);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80155010);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80155024);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_801550B0);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_801550C8);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_801550D4);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_801552A0);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_801552AC);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_801552B8);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_801552C4);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_801552F4);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_801552F8);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80155310);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80155314);
-
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8015D024);

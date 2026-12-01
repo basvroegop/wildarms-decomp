@@ -36,6 +36,14 @@ extern unk800D2D38_t        D_8015F710[32];     // the records main runs the pro
 extern unkActorAnim_t       D_8015FB10[32];     // the animation records of the records
 
 // this unit's .data
-extern unkStageHandler_t    D_8015F694[9];  // the handler table main dispatches through
+extern unkStageHandler_t    D_8015F694[9];
+
+// this unit's data past the program image (its bss; the modules do not model it yet)
+extern DR_MODE              D_80160118[2][3];   // per buffer: the draw modes of D_80160160
+extern POLY_G4              D_80160160[2][3];   // per buffer: three shaded bands
+extern SVECTOR              D_80160238[3];      // their points
+extern POLY_FT4             D_80160258[2][6];   // per buffer: six textured quads
+extern SVECTOR              D_80160438[6];      // their points
+extern DR_TWIN              D_80160468[2][2];   // per buffer: their texture windows  // the handler table main dispatches through
 
 #endif /* CDSTG000_E03C_H */

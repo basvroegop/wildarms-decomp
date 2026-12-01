@@ -223,6 +223,81 @@ void func_8015A554( s32 n )
 
 INCLUDE_ASM("asm/cdstg049/nonmatchings/B2F8", func_8015A824);
 
+#ifdef NON_MATCHING
+/*
+================
+func_8015A824
+
+Update handler of func_8015A554's record: cdstg059's wave (func_801550CC) without the handler
+switch, every other strip unless the record runs handler 1, its brightness unk_8 rising by 2 to
+0xC0. Parked with the wave family's wall (cdstg035 func_8015AB9C): retail keeps the strip's lower
+line i * 2 + 2 as an induction variable and computes i * 2 afresh; GCC reduces i * 2 instead
+(-dL: the long-lived giv is i * 2). A second counter for the line, a local for it set at the
+top, ( i + 1 ) * 2: no
+================
+*/
+void func_8015A824( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long      *ot;
+    POLY_FT4    *poly;
+    s32         step;
+    s32         i;
+    s32         odd;
+    s32         x;
+
+    ot = &arg->unk_0[4][4];
+    if ( D_8015F634->unk_10 & 0x60000004 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    addPrim( ot, &D_8015E6F8[buf][1] );
+    if ( !( D_8015F634->unk_10 & 0x80000004 ) ) {
+        if ( !( ++rec->unk_18 & 0xF ) ) {
+            rec->unk_1E = ( rec->unk_1E + 4 ) % 240;
+        }
+        rec->unk_1A++;
+        rec->unk_1A %= 256;
+        rec->unk_1C++;
+        rec->unk_1C %= 256;
+    }
+    if ( rec->unk_8 != 0xC0 ) {
+        rec->unk_8 += 2;
+    }
+    step = 2;
+    if ( rec->unk_4 == 1 ) {
+        step = 1;
+    }
+    for ( i = 0; i < 120; i += step ) {
+        odd = i & 1;
+        x = D_8015F634->rsin( ( ( rec->unk_1A + i ) << 5 ) + ( odd << 11 ) ) / 64;
+        poly = &D_8015C178[buf][i];
+        if ( !( D_8015F634->unk_10 & 0x80000004 ) ) {
+            if ( odd ) {
+                poly->x0 = poly->x2 = x - 64;
+                poly->y0 = poly->y1 = i * 2;
+                poly->x1 = poly->x3 = x + 384;
+                poly->y2 = poly->y3 = i * 2 + 2;
+            } else if ( ( i * 2 + rec->unk_1E ) % 240 < ( i * 2 + 2 + rec->unk_1E ) % 240 ) {
+                poly->x0 = poly->x2 = x - 64;
+                poly->x1 = poly->x3 = x + 384;
+                poly->y0 = poly->y1 = ( i * 2 + rec->unk_1E ) % 240;
+                poly->y2 = poly->y3 = ( i * 2 + 2 + rec->unk_1E ) % 240;
+            }
+            poly->u0 = poly->u2 = rec->unk_1A / 2;
+            poly->u1 = poly->u3 = rec->unk_1A / 2 + 127;
+            poly->v0 = poly->v1 = rec->unk_1C / 2 + i;
+            poly->v2 = poly->v3 = rec->unk_1C / 2 + i + 1;
+        }
+        setRGB0( poly, rec->unk_8, rec->unk_8, rec->unk_8 );
+        addPrim( ot, poly );
+    }
+    addPrim( ot, &D_8015E6F8[buf][0] );
+}
+#endif
+
 /*
 ================
 func_8015AD2C
@@ -307,7 +382,27 @@ void func_8015ADE8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     }
 }
 
-INCLUDE_ASM("asm/cdstg049/nonmatchings/B2F8", func_8015B10C);
+/*
+================
+func_8015B10C
+
+Starts line i again: both ends at a random point of the screen (in 16ths), 6..11 steps, a step
+per frame that reaches the target point (D_8015C120, D_8015C124) in that many, and 3 steps less
+left (as cdstg018's func_801545D0)
+================
+*/
+void func_8015B10C( s32 i )
+{
+    D_8015F138[i].unk_0.vx = D_8015F138[i].unk_4.vx = D_8015F634->rand() % 320 * 16;
+    D_8015F138[i].unk_0.vy = D_8015F138[i].unk_4.vy = D_8015F634->rand() % 240 * 16;
+    D_8015F138[i].unk_C = D_8015F138[i].unk_E = D_8015F634->rand() % 6 + 6;
+    D_8015F138[i].unk_10 = 0;
+    D_8015F138[i].unk_12 = 0;
+    D_8015F138[i].unk_8.vx = ( D_8015C120 * 16 - D_8015F138[i].unk_0.vx ) / D_8015F138[i].unk_C;
+    D_8015F138[i].unk_8.vy = ( D_8015C124 * 16 - D_8015F138[i].unk_0.vy ) / D_8015F138[i].unk_C;
+    D_8015F138[i].unk_C -= 3;
+    D_8015F138[i].unk_E = D_8015F138[i].unk_C;
+}
 
 /*
 ================
@@ -351,7 +446,61 @@ void func_8015B354( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg049/nonmatchings/B2F8", func_8015B454);
+/*
+================
+func_8015B454
+
+Update handler of func_8015B354's records: unless main's flag 0x40000000 is set, once the
+record's delay unk_18 has run out, adds its line (the record's number unk_10; both ends in 16ths
+from the view's origin, colour unk_12 mod 7 of D_8015C0F4) to entry 510 of the first ordering
+table; moves the head by the step until the steps have run out, then the tail, and starts the
+line again (func_8015B10C) when the tail has run out as well
+================
+*/
+void func_8015B454( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long  *ot;
+    LINE_F2 *line;
+    s32     x;
+    s32     y;
+    s32     i;
+    s32     c;
+
+    ot = arg->unk_0[0];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( D_8015F634->unk_10 & 0x40000000 ) {
+        return;
+    }
+    if ( --rec->unk_18 > 0 ) {
+        return;
+    }
+    i = rec->unk_10;
+    rec->unk_18 = 0;
+    c = D_8015F138[i].unk_12 % 7;
+    line = &D_8015F3F8[buf][i];
+    setXY2( line, D_8015F138[i].unk_0.vx / 16 + x, D_8015F138[i].unk_0.vy / 16 + y,
+            D_8015F138[i].unk_4.vx / 16 + x, D_8015F138[i].unk_4.vy / 16 + y );
+    setRGB0( line, D_8015C0F4[c][0], D_8015C0F4[c][2], D_8015C0F4[c][1] );
+    addPrim( &ot[510], line );
+    if ( D_8015F138[i].unk_10 == 0 ) {
+        D_8015F138[i].unk_0.vx += D_8015F138[i].unk_8.vx;
+        D_8015F138[i].unk_0.vy += D_8015F138[i].unk_8.vy;
+    } else {
+        D_8015F138[i].unk_4.vx += D_8015F138[i].unk_8.vx;
+        D_8015F138[i].unk_4.vy += D_8015F138[i].unk_8.vy;
+    }
+    if ( D_8015F138[i].unk_E != 0 ) {
+        D_8015F138[i].unk_E--;
+    } else {
+        D_8015F138[i].unk_10 = 1;
+        D_8015F138[i].unk_E = D_8015F138[i].unk_C;
+    }
+    D_8015F138[i].unk_12++;
+    if ( D_8015F138[i].unk_E == 0 && D_8015F138[i].unk_10 == 1 ) {
+        func_8015B10C( i );
+    }
+}
 
 /*
 ================
@@ -410,7 +559,72 @@ void func_8015B818( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg049/nonmatchings/B2F8", func_8015B96C);
+/*
+================
+func_8015B96C
+
+Update handler of func_8015B818's record: unless main's flags 0x60000004, turns both actors
+about the record's place (unk_8, unk_C) by unk_10, and main's records unk_E4 of script variables 0
+and 1 with them; at a half turn (0x800) each stands on the other's starting place; the turn goes
+on by 0x20 per frame, and the record ends after the half turn
+================
+*/
+void func_8015B96C( unk800D2D38_t *rec )
+{
+    s32 id;
+    s32 angle;
+    s32 x;
+    s32 z;
+    s32 dx0;
+    s32 dz0;
+    s32 dx1;
+    s32 dz1;
+
+    if ( D_8015F634->unk_10 & 0x60000004 ) {
+        return;
+    }
+    id = rec->unk_18;
+    angle = rec->unk_10;
+    x = rec->unk_8;
+    z = rec->unk_C;
+    dx0 = x - rec->unk_14;
+    dz0 = z - rec->unk_16;
+    dx1 = x - rec->unk_1A;
+    dz1 = z - rec->unk_1C;
+    D_8015F634->unk_2C[id].unk_3C.unk_4 =
+        x - ( dx0 * D_8015F634->rcos( angle ) - dz0 * D_8015F634->rsin( angle ) ) / 4096;
+    D_8015F634->unk_2C[id].unk_3C.unk_8 =
+        z - ( dx0 * D_8015F634->rsin( angle ) + dz0 * D_8015F634->rcos( angle ) ) / 4096;
+    D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[0].n].unk_0.unk_4 =
+        D_8015F634->unk_2C[id].unk_3C.unk_4;
+    D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[0].n].unk_0.unk_8 =
+        D_8015F634->unk_2C[id].unk_3C.unk_8;
+    if ( rec->unk_10 == 0x800 ) {
+        D_8015F634->unk_2C[id].unk_3C.unk_4 = rec->unk_1A;
+        D_8015F634->unk_2C[id].unk_3C.unk_8 = rec->unk_1C;
+        D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[0].n].unk_0.unk_4 = rec->unk_1A;
+        D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[0].n].unk_0.unk_8 = rec->unk_1C;
+    }
+    id = rec->unk_1E;
+    D_8015F634->unk_2C[id].unk_3C.unk_4 =
+        x - ( dx1 * D_8015F634->rcos( angle ) - dz1 * D_8015F634->rsin( angle ) ) / 4096;
+    D_8015F634->unk_2C[id].unk_3C.unk_8 =
+        z - ( dx1 * D_8015F634->rsin( angle ) + dz1 * D_8015F634->rcos( angle ) ) / 4096;
+    D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[1].n].unk_0.unk_4 =
+        D_8015F634->unk_2C[id].unk_3C.unk_4;
+    D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[1].n].unk_0.unk_8 =
+        D_8015F634->unk_2C[id].unk_3C.unk_8;
+    if ( rec->unk_10 == 0x800 ) {
+        D_8015F634->unk_2C[id].unk_3C.unk_4 = rec->unk_14;
+        D_8015F634->unk_2C[id].unk_3C.unk_8 = rec->unk_16;
+        D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[1].n].unk_0.unk_4 = rec->unk_14;
+        D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[1].n].unk_0.unk_8 = rec->unk_16;
+    }
+    rec->unk_10 += 0x20;
+    if ( rec->unk_10 > 0x800 ) {
+        rec->unk_4 = 0;
+    }
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_8015C128[4] = {

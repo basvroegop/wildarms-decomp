@@ -46,7 +46,11 @@ segments:
     vram: 0x8014F040
     align: 4
     subsegments:
-      - [0x40, .rodata, DFF4]
+      # the map data (main reads it through the descriptor at its start) is an object of its own,
+      # linked before the code: func_8015E008's jump table follows it at 0xDFBC, 4-aligned, which
+      # GCC's .align 3 for it would not give in the same section (as cdstg050)
+      - [0x40, rodata, mapdata]
+      - [0xDFBC, .rodata, DFF4]
       - [0xDFF4, c, DFF4]
       # the five functions all 127 map programs link last (the same bytes in each; reports/overlays.md)
       - { start: 0x10E70, type: c, name: 103D0, dir: ../cdstg000 }

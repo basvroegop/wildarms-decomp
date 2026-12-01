@@ -110,10 +110,11 @@ of the way along a line at angle 0x400, 48 long, from (196, 824) (in 16ths, unk_
 a step (unk_14, unk_16) of 1 / 16 of the way back, and each its own animation record (resource
 401, mode 1, entry k, black) there. Both offsets use rsin (rcos for z may have been meant)
 
-Parked: retail multiplies the count by rsin( 0x400 ) * 48 as a whole (shifts, then mult); GCC's
-folder turns ( rsin * 48 ) * count into rsin * ( count * 48 ), which loop strength-reduces.
-Only a temporary for rsin * 48 keeps the product (11 words off: the count's increment after the
-call); not adopted (a steering temporary). count as s16 or long, other operand orders: no
+Parked, 7 words off: count * 48 * rsin( 0x400 ) gives retail's grouping (GCC 2.7 reassociates
+it to count * ( rsin * 48 ): shifts, then the mult). Left: retail increments the count after the
+first rsin call (and keeps 0x400 in the call's delay slot); count++ as a statement before the
+line stays before the call; ++count inside the expression goes after it, but then sched2 puts it
+in the call's delay slot and 0x400 into the branch before
 ================
 */
 void func_801561C8( s32 n )
@@ -132,8 +133,8 @@ void func_801561C8( s32 n )
             rec->unk_4 = n;
             rec->unk_10 = 0;
             count++;
-            rec->unk_8 = ( 196 - D_8015F634->rsin( 0x400 ) * 48 * count / 4096 ) * 16;
-            rec->unk_C = ( D_8015F634->rsin( 0x400 ) * 48 * count / 4096 + 824 ) * 16;
+            rec->unk_8 = ( 196 - count * 48 * D_8015F634->rsin( 0x400 ) / 4096 ) * 16;
+            rec->unk_C = ( count * 48 * D_8015F634->rsin( 0x400 ) / 4096 + 824 ) * 16;
             rec->unk_14 = ( 196 - rec->unk_8 / 16 ) / 16;
             rec->unk_16 = ( 824 - rec->unk_C / 16 ) / 16;
             rec->unk_0 = &D_80156EF8[i];

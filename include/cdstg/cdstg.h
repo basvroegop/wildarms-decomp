@@ -48,7 +48,9 @@ typedef struct {
     unk80120240_t       *unk_5C;                            // D_80120240
     u32                 unk_60;                             // flags the map program sets; main
                                                             // clears them (func_8002FAA8)
-    s32                 *unk_64;                            // D_800D2EE8
+    u32                 *unk_64;                            // D_800D2EE8; the map programs read
+                                                            // it unsigned (cdstg000's func_8015E028
+                                                            // shifts it with srl), main as s32
     u32                 unk_68;                             // func_8002652C's result
                                                             // (func_8002FD50)
     int                 (*LoadImage)( RECT *rect, u_long *p );

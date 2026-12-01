@@ -74,9 +74,143 @@ void func_80158C8C( void )
     D_8015F634->unk_60 = 0x10000000;
 }
 
-INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", func_80158CA0);
+/*
+================
+func_80158CA0
 
-INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", func_80158EAC);
+Init handler: unless a record already runs handler 1, turns off every record of handler 4 and
+takes the first free record for handler n (unk_8, unk_C cleared); sets up both buffers' screen
+sprite (322 x 242, unshaded) and its draw mode, and four semi-transparent 144 x 112 sprites (their
+places D_8015A498 scaled by 16, every other one from v 112) and theirs (as cdstg062's
+func_8015872C)
+================
+*/
+void func_80158CA0( s32 n )
+{
+    unk800D2D38_t   *rec;
+    SPRT            *sprt;
+    s32             i;
+    s32             buf;
+    s32             k;
+
+    rec = D_8015A718;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 1 ) {
+            return;
+        }
+    }
+    rec = D_8015A718;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 4 ) {
+            rec->unk_4 = 0;
+        }
+    }
+    rec = D_8015A718;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            rec->unk_8 = 0;
+            rec->unk_C = 0;
+            // RULE-EXCEPTION: R31, setSprt and setSemiTrans store the length alone (sb) and the
+            // code twice; retail writes the whole tag word, length 4 and no link, then the code
+            for ( buf = 0; buf < 2; buf++ ) {
+                sprt = &D_8015B148[buf];
+                sprt->tag = 4 << 24;
+                setcode( sprt, 0x64 );
+                sprt->clut = getClut( 0, 488 );
+                setWH( sprt, 322, 242 );
+                setRGB0( sprt, 0x80, 0x80, 0x80 );
+                setStgDrawMode( &D_8015B130[buf], 0, 1, getTPage( 0, 1, 832, 0 ) );
+                for ( k = 0; k < 4; k++ ) {
+                    D_8015A498[k][2] = D_8015A498[k][0] * 16;
+                    D_8015A498[k][3] = D_8015A498[k][1] * 16;
+                    sprt = &D_8015A650[buf][k];
+                    sprt->tag = 4 << 24;
+                    setcode( sprt, 0x66 );
+                    sprt->clut = getClut( 0, 489 );
+                    setUV0( sprt, 0, ( k & 1 ) * 112 );
+                    setWH( sprt, 144, 112 );
+                    setRGB0( sprt, 0x80, 0x80, 0x80 );
+                }
+                setStgDrawMode( &D_8015A620[buf], 0, 1, getTPage( 0, 1, 896, 0 ) );
+            }
+            return;
+        }
+    }
+}
+
+/*
+================
+func_80158EAC
+
+Update handler of func_80158CA0's record: unless main's flag 0x40000000 is set, adds the four
+sprites (at their places D_8015A498, in 16ths, less (144, 112) from the view's origin), their draw
+mode, the screen sprite (its texture at the scroll unk_8, unk_C / 16 mod 256, as func_80159DE0)
+and its draw mode to entry 511 of the first ordering table, all in main's fade colour; unless
+main's flag 4 is set, the places move against the player's step (times 16, plus 8) and wrap
+around at 0x1D00 by 0x1600, and the scroll with it (plus 4)
+================
+*/
+void func_80158EAC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long  *ot;
+    SPRT    *sprt;
+    s32     x;
+    s32     y;
+    s32     r;
+    s32     g;
+    s32     b;
+    s32     k;
+    u_long  u;      // the texel offsets, unsigned: retail masks them with andi 0xFE
+    u_long  v;
+
+    ot = &arg->unk_0[0][511];
+    x = D_8015F634->unk_3C->unk_8;
+    y = D_8015F634->unk_3C->unk_A;
+    if ( D_8015F634->unk_10 & 0x40000000 ) {
+        return;
+    }
+    r = D_8015F634->unk_34->unk_6;
+    g = D_8015F634->unk_34->unk_A;
+    b = D_8015F634->unk_34->unk_E;
+    for ( k = 0; k < 4; k++ ) {
+        sprt = &D_8015A650[buf][k];
+        setXY0( sprt, D_8015A498[k][2] / 16 - 144 + x, D_8015A498[k][3] / 16 - 112 + y );
+        setRGB0( sprt, r, g, b );
+        addPrim( ot, sprt );
+        if ( !( D_8015F634->unk_10 & 4 ) ) {
+            D_8015A498[k][2] = D_8015A498[k][2] - 8 - D_8015F634->unk_18->unk_410->unk_4 * 16;
+            D_8015A498[k][3] = D_8015A498[k][3] - 8 - D_8015F634->unk_18->unk_410->unk_8 * 16;
+            if ( D_8015A498[k][2] > 0x1D00 ) {
+                D_8015A498[k][2] -= 0x1D00;
+            }
+            if ( D_8015A498[k][2] < 0 ) {
+                D_8015A498[k][2] += 0x1D00;
+            }
+            if ( D_8015A498[k][3] > 0x1600 ) {
+                D_8015A498[k][3] -= 0x1600;
+            }
+            if ( D_8015A498[k][3] < 0 ) {
+                D_8015A498[k][3] += 0x1600;
+            }
+        }
+    }
+    addPrim( ot, &D_8015A620[buf] );
+    u = rec->unk_8 / 16 % 256;
+    v = rec->unk_C / 16 % 256;
+    sprt = &D_8015B148[buf];
+    setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
+    setUV0( sprt, u & 0xFE, v & 0xFE );
+    setRGB0( sprt, r, g, b );
+    addPrim( ot, sprt );
+    addPrim( ot, &D_8015B130[buf] );
+    if ( D_8015F634->unk_10 & 4 ) {
+        return;
+    }
+    rec->unk_8 += D_8015F634->unk_18->unk_410->unk_4 * 16 + 4;
+    rec->unk_C += D_8015F634->unk_18->unk_410->unk_8 * 16 + 4;
+}
 
 /*
 ================

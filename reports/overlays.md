@@ -992,11 +992,69 @@ From the merge commit (the lane was stopped before writing this section):
   `func_80159500`; 049 `func_8015A824`, `func_8015B10C`, `func_8015B454`, `func_8015B96C`; 076
   `func_80154A5C`, `func_80155EDC`; the wave family (059, 047, 036, 035 / 118).
 
+### Part 11: goto loops, constants in variables, the map data as its own object
+
+- **Closed (9):** 005 `func_8015CFF4`, `func_8015D61C`, `func_8015E008`; 046 `func_80158CA0`,
+  `func_80158EAC` (cdstg062's sprite-set init and update with a screen sprite); 049
+  `func_8015B10C`, `func_8015B454` (the line record `unkStage049Line_t`, as cdstg018's streaks),
+  `func_8015B96C` (two actors' half turn); 000 `func_8015E028`.
+- **Forms that closed functions** (each an A/B in the real unit, plain C):
+  - *a goto loop* (005 `func_8015CFF4`): retail tests at the top of the copy loop and jumps back
+    at its end; GCC 2.7 rotates a while and a for ( ;; ) / break, a label it leaves alone;
+  - *a value advanced with a counter is the counter times a constant* (005 `func_8015D61C`):
+    retail's angle register that grows by 0xBA per record taken is `count * 0xBA` (GCC's
+    strength reduction), not a variable of its own;
+  - *a constant in a callee-saved register is a variable* (000 `func_8015E028`): retail keeps 184
+    and -184 in s2 / s3 across rand() calls; one local `edge = 184` used as `edge` and `-edge`
+    gives it, two constants do not;
+  - *store before reload* (049 `func_8015B10C`): the zero stores before the divisions make GCC
+    reload the step count from memory as retail does (the scheduler moves them after);
+  - statement order inside a switch case where retail reads the definition before the stores
+    (005 `func_8015E008`, case 12); `s32` for a modulo result (049 `func_8015B454`).
+- **The map data as an object of its own** (005, as cdstg050): the first jump table in C
+  (`func_8015E008`) follows the map data 4-aligned, which GCC's `.align 3` for it does not give in
+  the same section, so `config/cdstg005.yaml` splits `[0x40, rodata, mapdata]` from
+  `[0xDFBC, .rodata, DFF4]` and the unit's INCLUDE_RODATA list is gone. In cdstg000 the
+  INCLUDE_RODATA list moved to the top of the unit, so that `func_8015D098`'s RECT initializer
+  (D_8015D024, the last rodata before the text) can follow it once that function is C.
+- **cdstg.h:** the interface's `unk_64` (main's D_800D2EE8) is `u32 *`: the map programs shift it
+  with `srl` (000 `func_8015E028`); main keeps its own `s32` declaration. No other map C reads it.
+- **Prototypes:** the update handlers 046 `func_80158EAC`, 049 `func_8015A824` /
+  `func_8015B454`, 005 `func_8015EBB8`, 076 `func_80154A5C` take `( rec, unkStageArg_t *arg,
+  s32 buf )`; 005 `func_8015E008` is a behaviour `( s32 n, UnkActor_8003ADE8 *actor )`; 005
+  `func_8015D3E8` is `s32 ( void )`.
+- **New drafts (parked):**
+  - 005 `func_8015D3E8` (the time and the best-times table): byte-exact only with a cast-pun
+    `*(s32 *)D_8015F634->unk_44 = ...` for script variable 0 (R4, not adopted). Retail reloads
+    D_8015F634 after that store only, which GCC 2.7's CSE does after a store not into a struct
+    (MEM_IN_STRUCT_P); member spellings keep the pointer and are 109 words off. Open: the
+    original's spelling of that one store. The shift loop is exact with `*( unk_130 + i )`.
+  - 005 `func_8015EBB8` (two quads sliding in and fading; scheduling of the fade and the y
+    corners) and its sibling `func_8015EEC0` (not drafted, the same template).
+  - 000 `func_8015D098` (203 words; the quads' z = -16 lives in s0 from the quad loop to a band's
+    point in retail, GCC hoists it).
+  - 049 `func_8015A824` (the wave family's induction wall: GCC reduces i * 2, retail i * 2 + 2;
+    a second counter, a local, ( i + 1 ) * 2: no).
+  - 076 `func_80154A5C` (four quads; retail sets every x before any y; ~100 words).
+- **Improved drafts:** 104 `func_801561C8` is 7 words off with `count * 48 * rsin( 0x400 )`
+  (retail's grouping after GCC's reassociation); left is where the count's increment lands
+  relative to the first rsin call. 106 `func_801592C0`: the shape pointer set inside the loop is
+  hoisted after i as in retail, but the register order still differs (not adopted, 68 words).
+- **Tried without result:** 000 `func_8015D03C` (the full chain gives the record in a0, the
+  result register still differs), 005 `func_8015D310` (exact only with the permuter's
+  `ring = 0x48; ring -= z`), 035 `func_8015B7CC` (a 20-minute permuter run: best state a
+  `do { } while ( 0 )` around the view load, junk).
+- **Tools** (`/tmp/lane-cdstg-11/`, not committed): `fc.py` compiles one or many variants of a
+  function in one container run (cpp | cc1 | maspsx | as | dmpsx) and compares them with the
+  function's `.s` (relocated fields masked) in about a second; `perm_decls.py` and
+  `perm_lines.py` try every order of a declaration block or of given statements after an
+  anchor.
+
 ### Progress (`make progress`)
 
-All 127 modules: 1711 of 1755 functions in C under the rules (before lane 1: 2; after lane 1:
+All 127 modules: 1724 of 1755 functions in C under the rules (before lane 1: 2; after lane 1:
 911; after part 2: 1089; after part 3: 1129; after part 4: 1244; after part 5: 1370; after part 6:
-1455; after part 7: 1557; after part 8: 1582; after part 9: 1660; after part 10: 1711). Map code all C since part 9:
+1455; after part 7: 1557; after part 8: 1582; after part 9: 1660; after part 10: 1711; after part 11: 1724). Map code all C since part 9:
 045, 089, 091, 092, 107 (and 050's unit B988); since part 10: 018, 019, 037, 044, 067,
 071, 119, 120, 122. Programs whose map code is all
 C: 074, 078, 100, 127, 048, 124 (and the 19 without map code), and since part 5 030, 031, 032, 033,

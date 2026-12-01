@@ -7,17 +7,14 @@
 #include <gtemac.h>
 #include "cdstg005/DFF4.h"
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015CFF4);
-
-#ifdef NON_MATCHING
 /*
 ================
 func_8015CFF4
 
 Copies the five strings D_801600D8 into main's 18-byte name slots (interface +0x74)
 
-Parked: retail's copy loop is not rotated (the test at the top, a jump back at the end)
-and keeps one register less; GCC rotates both the while and the for ( ;; ) / break form
+The copy is a goto loop: retail tests at the top and jumps back at the end, which GCC 2.7
+gives only for a label (it rotates a while and a for ( ;; ) / break)
 ================
 */
 void func_8015CFF4( void )
@@ -29,13 +26,14 @@ void func_8015CFF4( void )
     for ( i = 0; i < 5; i++ ) {
         dst = D_8015F634->unk_74 + i * 18;
         src = D_801600D8[i];
-        while ( ( *dst = *src ) != '\0' ) {
+    copy:
+        if ( ( *dst = *src ) != '\0' ) {
             dst++;
             src++;
+            goto copy;
         }
     }
 }
-#endif
 
 /*
 ================
@@ -270,7 +268,98 @@ void func_8015D3C0( u8 *dst, u8 *src )
 
 INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D3E8);
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D61C);
+#ifdef NON_MATCHING
+/*
+================
+func_8015D3E8
+
+The time unk_58 of main's record D_8012D108 (frames, rounded down to tenths of a second) into
+script variables 0..2 (hours, minutes, tenths); its rank among the five best times unk_130: the
+later ones and their names (main's 18-byte name slots, func_8015D3C0) move down one, the time
+takes its place, and script variable 9 gets the rank; 1, or 0 and -1 when it is not among them
+
+Parked, byte-exact only with a cast-pun (R4): retail reloads D_8015F634 after the store of script
+variable 0 and only there, which GCC 2.7's CSE does after a store that is not into a struct
+(MEM_IN_STRUCT_P), here *(s32 *)D_8015F634->unk_44. Member spellings (unk_0[0].n, unk_0->n) keep
+the pointer and are 109 words off. The shift loop is exact with pointer arithmetic on unk_130
+================
+*/
+s32 func_8015D3E8( void )
+{
+    s32 rank;
+    s32 i;
+
+    D_8015F634->unk_48->unk_58 = D_8015F634->unk_48->unk_58 / 6 * 6;
+    *(s32 *)D_8015F634->unk_44 = D_8015F634->unk_48->unk_58 / 3600;
+    D_8015F634->unk_44->unk_0[1].n = D_8015F634->unk_48->unk_58 / 60 % 60;
+    D_8015F634->unk_44->unk_0[2].n = D_8015F634->unk_48->unk_58 % 60 / 6;
+    for ( rank = 0; rank < 5; rank++ ) {
+        if ( D_8015F634->unk_44->unk_130[rank] >= D_8015F634->unk_48->unk_58 ) {
+            break;
+        }
+    }
+    if ( rank != 5 ) {
+        if ( rank < 4 ) {
+            for ( i = 3; i >= rank; i-- ) {
+                *( D_8015F634->unk_44->unk_130 + i + 1 ) = *( D_8015F634->unk_44->unk_130 + i );
+                func_8015D3C0( D_8015F634->unk_74 + ( i + 1 ) * 18, D_8015F634->unk_74 + i * 18 );
+            }
+        }
+        D_8015F634->unk_44->unk_130[rank] = D_8015F634->unk_48->unk_58;
+        D_8015F634->unk_44->unk_0[9].n = rank;
+        return 1;
+    }
+    D_8015F634->unk_44->unk_0[9].n = -1;
+    return 0;
+}
+#endif
+
+/*
+================
+func_8015D61C
+
+Init handler: takes the first 22 free records for handler n, each spreading from (0x180, 0x290)
+in its own direction (the count times 0xBA) at a random speed of 0..28 (twice that in x), 20 frames,
+with its own animation record (resource 400, entry 15) at that place on the screen
+================
+*/
+void func_8015D61C( s32 n )
+{
+    unk800D2D38_t       *rec;
+    unk80120280_t       *layer;
+    s32                 count;
+    s32                 speed;
+    s32                 i;
+
+    layer = D_8015F634->unk_1C[0];
+    rec = D_801601F8;
+    count = 0;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( count >= 22 ) {
+            return;
+        }
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            speed = ( D_8015F634->rand() & 7 ) * 4;
+            rec->unk_8 = speed * 2 * D_8015F634->rcos( count * 0xBA ) / 4096;
+            rec->unk_C = speed * D_8015F634->rsin( count * 0xBA ) / 4096;
+            rec->unk_10 = 20;
+            rec->unk_1A = 0x180;
+            rec->unk_1C = 0x290;
+            rec->unk_14 = 0;
+            rec->unk_16 = 0;
+            rec->unk_0 = &D_801605F8[i];
+            rec->unk_0->unk_16 = 0x1000;
+            rec->unk_0->unk_1D = 0;
+            rec->unk_0->unk_10 = 400;
+            rec->unk_0->unk_14 = 15;
+            rec->unk_0->unk_26.vx = rec->unk_1A + rec->unk_14 / 16 - layer->unk_C - 160;
+            rec->unk_0->unk_26.vy = rec->unk_1C + rec->unk_16 / 16 - layer->unk_10 - 120;
+            count++;
+            rec->unk_0->unk_26.vz = 0;
+        }
+    }
+}
 
 /*
 ================
@@ -482,55 +571,108 @@ s32 func_8015DFBC( UnkActor_8003ADE8 *actor )
     return done;
 }
 
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_8014F040);
+/*
+================
+func_8015E008
 
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_8014F088);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_8014F08C);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_8014F0A0);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_8014F0A4);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_8014F0C0);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_8014F0C4);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_8014F0C8);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_8014F0CC);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_8014F0D0);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_8014F1F4);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_8014F1F8);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_8014F7BC);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_8014F7C0);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_8014F864);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_80155B40);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_80155B44);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_80155B48);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_80155B4C);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_80155BB0);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_80155BB4);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_80155BB8);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_80155BD0);
-
-INCLUDE_RODATA("asm/cdstg005/nonmatchings/DFF4", D_80155BD4);
-
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015E008);
+Actor behaviour (state unk_8D, timer unk_8E, resource 400): waits for script variable 36 to be
+1, then plays entry 13; puts itself on a random tile (func_8015DF10) with entry 11 and main's
+flags 0x1040002, plays entry 12 on its own layer 0 for 16..64 frames, comes back on layer 1
+with entry 13 and plays it out, then waits 8..64 frames and starts over at the random tile.
+State 0x45 (main's) restarts it at the come-back, in a loop of its own (10..11) while script
+variable 36 is 3; state 12 puts it at x (kind * 16 - 0x3F8), z 0x3AC with entry 11, and state
+13 back to 0 with entry 14
+================
+*/
+void func_8015E008( s32 n, UnkActor_8003ADE8 *actor )
+{
+    if ( actor->unk_8C == 0x45 ) {
+        actor->unk_8C = 0x44;
+        actor->unk_8E = 1;
+        if ( D_8015F634->unk_44->unk_0[36].n == 3 ) {
+            actor->unk_8D = 10;
+        } else {
+            actor->unk_8D = 4;
+        }
+    }
+    switch ( actor->unk_8D ) {
+    case 0:
+        if ( D_8015F634->unk_44->unk_0[36].n == 1 ) {
+            actor->unk_C.unk_10 = 400;
+            actor->unk_C.unk_14 = 13;
+            actor->unk_C.unk_16 |= 0x1000;
+            actor->unk_8D++;
+        }
+        break;
+    case 1:
+        if ( func_8015DFBC( actor ) ) {
+            actor->unk_8D++;
+        }
+        break;
+    case 2:
+        func_8015DF10( actor );
+        actor->unk_C.unk_10 = 400;
+        actor->unk_C.unk_14 = 11;
+        actor->unk_8D++;
+        actor->unk_C.unk_16 |= 0x1000;
+        D_8015F634->unk_60 = 0x1040002;
+        break;
+    case 3:
+        if ( func_8015DFBC( actor ) ) {
+            actor->unk_C.unk_10 = 400;
+            actor->unk_C.unk_14 = 12;
+            actor->unk_3C.unk_0 |= 0x2000;
+            actor->unk_C.unk_16 |= 0x1000;
+            actor->unk_8E = ( D_8015F634->rand() % 7 + 2 ) * 8;
+            actor->unk_3C.unk_26 = 0;
+            actor->unk_8D++;
+        }
+        break;
+    case 4:
+    case 10:
+        if ( --actor->unk_8E == 0 ) {
+            actor->unk_C.unk_10 = 400;
+            actor->unk_C.unk_14 = 13;
+            actor->unk_3C.unk_26 = 1;
+            actor->unk_C.unk_16 |= 0x1000;
+            actor->unk_8D++;
+        }
+        break;
+    case 5:
+    case 11:
+        if ( func_8015DFBC( actor ) ) {
+            if ( D_8015F634->unk_44->unk_0[36].n != 3 || actor->unk_8D == 11 ) {
+                actor->unk_8E = ( D_8015F634->rand() % 8 + 1 ) * 8;
+                actor->unk_8D++;
+            } else {
+                actor->unk_8E = 1;
+                actor->unk_8D = 10;
+            }
+        }
+        break;
+    case 6:
+        if ( --actor->unk_8E == 0 ) {
+            actor->unk_8D = 2;
+        }
+        break;
+    case 12:
+        actor->unk_3C.unk_4 = actor->unk_4->unk_A * 16 - 0x3F8;
+        actor->unk_3C.unk_8 = 0x3AC;
+        actor->unk_C.unk_16 |= 0x1000;
+        actor->unk_C.unk_10 = 400;
+        actor->unk_C.unk_14 = 11;
+        actor->unk_8D++;
+        break;
+    case 13:
+        if ( func_8015DFBC( actor ) ) {
+            actor->unk_C.unk_10 = 400;
+            actor->unk_C.unk_14 = 14;
+            actor->unk_8D = 0;
+            actor->unk_C.unk_16 |= 0x1000;
+        }
+        break;
+    }
+}
 
 /*
 ================
@@ -583,6 +725,81 @@ void func_8015E358( s32 n )
 INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015E480);
 
 INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015EBB8);
+
+#ifdef NON_MATCHING
+/*
+================
+func_8015EBB8
+
+Update handler of func_8015E358's record (state unk_10): the left quad slides in from the right
+edge over 32 frames (104 / 16 per frame), then fades out by 2 from 128 where it came to rest
+(D_80160BFC); then the right quad the same (94 / 16 per frame), and the record ends
+
+Parked (scheduling): retail loads the fade into a register with lw and stores the y = 74 corners
+before the colour, the place D_80160BFC after it; in the slides it builds the quad's address
+between the bias and the shift of the / 16
+================
+*/
+void func_8015EBB8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long      *ot;
+    POLY_FT4    *poly;
+    s32         x;
+    s32         c;
+
+    ot = arg->unk_0[3];
+    switch ( rec->unk_10 ) {
+    case 0:
+        x = 320 - rec->unk_14 * 104 / 16;
+        poly = &D_801601A8[buf];
+        setXY4( poly, x, 74, x + 96, 74, x, 106, x + 96, 106 );
+        addPrim( &ot[1], poly );
+        D_80160BFC = x;
+        if ( ++rec->unk_14 >= 32 ) {
+            rec->unk_8 = 128;
+            rec->unk_10++;
+        }
+        break;
+    case 1:
+        poly = &D_801601A8[buf];
+        c = rec->unk_8;
+        setRGB0( poly, c, c, c );
+        x = D_80160BFC;
+        setXY4( poly, x, 74, x + 96, 74, x, 106, x + 96, 106 );
+        addPrim( &ot[1], poly );
+        rec->unk_8 -= 2;
+        if ( rec->unk_8 == 0 ) {
+            rec->unk_8 = 128;
+            rec->unk_14 = 0;
+            rec->unk_10++;
+        }
+        break;
+    case 2:
+        x = 320 - rec->unk_14 * 94 / 16;
+        poly = &D_80160C20[buf];
+        setXY4( poly, x, 74, x + 56, 74, x, 106, x + 56, 106 );
+        addPrim( &ot[1], poly );
+        D_80160BFC = x;
+        if ( ++rec->unk_14 >= 32 ) {
+            rec->unk_8 = 128;
+            rec->unk_10++;
+        }
+        break;
+    case 3:
+        poly = &D_80160C20[buf];
+        c = rec->unk_8;
+        setRGB0( poly, c, c, c );
+        x = D_80160BFC;
+        setXY4( poly, x, 74, x + 56, 74, x, 106, x + 56, 106 );
+        addPrim( &ot[1], poly );
+        rec->unk_8 -= 2;
+        if ( rec->unk_8 == 0 ) {
+            rec->unk_4 = 0;
+        }
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015EEC0);
 
