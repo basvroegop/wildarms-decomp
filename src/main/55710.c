@@ -514,13 +514,15 @@ func_80067714
 Sets flags 0x3 of ctx, clears the word D_8012D790 points at, and makes the 625 POLY_FT4s of each
 of the two buffers at D_800F7F28 opaque, shaded textured quads in grey ctx->unk_6E96
 
-NON_MATCHING: written against the declarations of the deferred D_8012D790/D_800F7F28 (AGENTS.md):
-retail loads D_8012D790 as a pointer and walks D_800F7F28 as 2 buffers of 625 quads at a stride
-of 0x6270 bytes, while 13CAC declares them s32[2][2] and POLY_FT4[2][2][315]. Measured
-(lane main-10): with `extern s32 *D_8012D790;` and `extern POLY_FT4 D_800F7F28[2][630];` in
-scope, `*D_8012D790 = 0;` and `prim = D_800F7F28[buf];` make this body byte-exact. The scalar
-pointer is also what lets GCC 2.7 hoist the load of D_8012D790 above the store to ctx->unk_6E78
-(a fixed scalar does not alias a struct member); an array element cannot be hoisted so
+NON_MATCHING (deferred, AGENTS.md: D_8012D790): exact only where `extern s32 *D_8012D790;` is
+in scope instead of 13CAC's s32 D_8012D790[2][2] (measured, lanes main-10 and main-11). A scalar
+pointer lets GCC 2.7 hoist its load above the store to ctx->unk_6E78; a union member or an array
+of pointers does not (13 words differ). 13CAC is the only unit that stores to 0x8012D790..9F,
+and it stores layer counts, so this dereferences a count: the two units must have seen
+different declarations. This function is unreachable: its only caller, func_800677E8, is
+referenced nowhere (no jal, data word or address pair in main, UT0.OVR or any CDEF, CDGD or
+CDSTG entry). D_800F7F28 as declared is exact: D_800F7F28[buf][0] walks 625 of the buffer's 630
+quads
 ================
 */
 void func_80067714( UnkCtx_80071C48 *ctx )

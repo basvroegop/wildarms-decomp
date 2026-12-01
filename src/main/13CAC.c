@@ -1483,6 +1483,346 @@ void func_80027A94( unk80120280_t *rec, s32 x, s32 y )
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80027B58);
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800286F4);
+#ifdef NON_MATCHING
+/*
+================
+func_800286F4
+
+The layer drawing of func_80027B58 with the glow of an area (D_800D2638): draws layer n's tile
+rows (n 0: the scroll view, cols 20 or 21 by rows 14 or 15; n 1, 2: D_8012D288 window n - 1)
+from the grid points rec->unk_3C into the pools after what they hold: the base tiles into
+D_800EB9D8, the upper tiles into D_800E1140's quads (kind 0x2000, with their depth) or
+D_80106538, and where the area D_800D2CC0.. (D_800D3054 x D_800D3040) differs from its source
+(the map at D_800D2C8C.., or the halfwords in D_800D2540) a glowing copy of the source tile into
+D_800F7F28. Ends with the new counts (D_8012D780, D_8012DAA8, D_8012D790)
+
+NON_MATCHING (lane main-11, first draft): same instruction count (0x1160 bytes retail, 0x11F8
+built), about 60% of the opcodes aligned. Known differences: retail loads rec->unk_14/unk_16 with
+lhu (unsigned; game_state.h declares them s16), compares n >= 2 unsigned (sltiu), and keeps
+n, the layer and the window index in shared stack slots. Open R4 forms in this draft: the grid
+points are copied into the quads as words (lw/sw, the deferred DVECTOR question of
+func_8002A0EC), and D_800D2540 (u8 *) is read as halfwords. The five quad fills are
+open-coded; func_80027B58 and func_80029854 have the same five, so the fill is probably one
+macro or helper to recover with them
+================
+*/
+void func_800286F4( unk80120280_t *rec, s32 buf, s32 n )
+{
+    unk8012D288_t       *win;
+    unkTile_t           *tiles;
+    unkTile_t           *tile;
+    u16                 *map;
+    u16                 *cell;
+    DVECTOR             *pts;
+    DVECTOR             *p0;
+    DVECTOR             *p1;
+    DVECTOR             *p2;
+    DVECTOR             *p3;
+    POLY_FT4            *ft4;
+    POLY_FT4            *semi;
+    POLY_FT4            *top;
+    POLY_FT4            *prim;
+    u8                  *ft4Flag;
+    u8                  *semiFlag;
+    u8                  *topFlag;
+    unk800E1140Entry_t  *entry;
+    u32                 *depth;
+    s32                 *count;
+    s32                 layer;
+    s32                 half;
+    s32                 z;
+    u32                 cols;
+    u32                 rows;
+    u32                 row;
+    u32                 col;
+    u32                 x;
+    u32                 y;
+    u32                 id;
+    u32                 upper;
+    u32                 alt;
+    u32                 probe;
+    s32                 size;
+    s32                 u;
+    u8                  hit;
+    u8                  flip;
+    u8                  r;
+    u8                  g;
+    u8                  b;
+    u8                  dim;
+    u8                  lit;
+    s32                 glow;
+    s32                 from0;
+    s32                 from1;
+    s32                 areaX;
+    s32                 areaY;
+    s32                 srcX;
+    s32                 srcY;
+    s32                 areaW;
+    s32                 areaH;
+
+    layer = n != 0;
+    count = &D_8012D750[layer][buf];
+    entry = &D_800E1140[layer].unk_4[*count];
+    depth = &D_800E1140[layer].unk_5004[*count];
+    ft4 = &D_800EB9D8[buf][0][D_8012D800[layer][buf] + D_8012D780[layer][buf]];
+    ft4Flag = &D_80104F70[buf][0][D_8012D800[layer][buf] + D_8012D780[layer][buf]];
+    top = &D_80106538[buf][0][D_8012DB00[layer][buf] + D_8012DAA8[layer][buf]];
+    topFlag = &D_8010EB20[buf][0][D_8012DB00[layer][buf] + D_8012DAA8[layer][buf]];
+    semi = &D_800F7F28[buf][0][D_8012D848[layer][buf] + D_8012D790[layer][buf]];
+    semiFlag = &D_8010E1B8[buf][0][D_8012D848[layer][buf] + D_8012D790[layer][buf]];
+    glow = D_800D2638;
+    lit = glow;
+    dim = 0x80 - glow;
+    r = D_8011FB28.unk_6;
+    g = D_8011FB28.unk_A;
+    b = D_8011FB28.unk_E;
+    map = rec->unk_20;
+    tiles = rec->unk_24;
+    pts = rec->unk_3C;
+    from0 = D_800D2630;
+    from1 = D_800D2634;
+    areaX = D_800D2CC0;
+    areaY = D_800D2CC8;
+    srcX = D_800D2C8C;
+    srcY = D_800D2C90;
+    areaW = D_800D3054;
+    areaH = D_800D3040;
+    if ( rec->unk_0 & 0x10000 ) {
+        z = n << 10;
+        half = n >= 2;
+        win = &D_8012D288[half];
+        cols = win->unk_4;
+        rows = win->unk_6;
+        size = 16;
+    } else {
+        z = 0;
+        half = 0;
+        cols = rec->unk_18 ? 21 : 20;
+        rows = rec->unk_1A ? 15 : 14;
+        size = func_800267E4( rec->unk_4 ) ? 15 : 16;
+    }
+    if ( rec->unk_0 & 0x10000 ) {
+        y = win->unk_2;
+    } else {
+        y = rec->unk_16;
+    }
+    for ( row = 0; row < rows; row++, y++, pts += 22 ) {
+        p0 = &pts[half * 11];
+        p1 = p0 + 1;
+        p2 = p0 + 22;
+        p3 = p0 + 23;
+        if ( rec->unk_0 & 0x10000 ) {
+            x = win->unk_0;
+        } else {
+            x = rec->unk_14;
+        }
+        cell = &map[y * rec->unk_8 + x];
+        for ( col = 0; col < cols; col++, x++, p0++, p1++, p2++, p3++, cell++ ) {
+            id = *cell;
+            tile = &tiles[id & 0xFFF];
+            flip = ( id & 0x1000 ) >> 12;
+            upper = tile->unk_6;
+            hit = 0;
+            if ( glow != 0 && y >= areaY && y < areaY + areaH && x >= areaX && x < areaX + areaW ) {
+                if ( from1 >= 0 && from0 >= 0 ) {
+                    alt = map[( srcY + ( y - areaY ) ) * rec->unk_8 + srcX + ( x - areaX )];
+                    probe = alt;
+                } else {
+                    alt = ( (u16 *)D_800D2540 )[( y - areaY ) * areaW + ( x - areaX )];
+                    probe = id;
+                    if ( from1 < 0 ) {
+                        probe = alt;
+                        dim = glow;
+                        lit = 0x80 - glow;
+                    }
+                }
+                if ( id != alt && ( ( probe & 0x8000 ) || ( id & 0x8000 ) ) ) {
+                    hit = 1;
+                }
+            }
+            if ( ( id & 0xFFF ) && !( upper & 0x1000 ) ) {
+                prim = ft4;
+                if ( hit ) {
+                    prim->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
+                } else {
+                    prim->tpage = tile->unk_4;
+                }
+                prim->clut = tile->unk_2;
+                prim->u0 = prim->u2 = tile->unk_0;
+                u = tile->unk_0 + size;
+                prim->u1 = prim->u3 = ( u & 0xFF ) ? u : 0xFF;
+                prim->v0 = prim->v1 = tile->unk_1;
+                u = tile->unk_1 + size;
+                prim->v2 = prim->v3 = ( u & 0xFF ) ? u : 0xFF;
+                prim->code = 0x2C | ( ( upper & 0x8000 ) >> 14 );
+                prim->r0 = hit ? dim : r;
+                prim->g0 = hit ? dim : g;
+                prim->b0 = hit ? dim : b;
+                *(u_long *)&prim->x0 = *(u_long *)p0;
+                *(u_long *)&prim->x1 = *(u_long *)p1;
+                *(u_long *)&prim->x2 = *(u_long *)p2;
+                *(u_long *)&prim->x3 = *(u_long *)p3;
+                ft4++;
+                *ft4Flag++ = flip;
+            }
+            if ( upper & 0xFFF ) {
+                tile = &tiles[upper & 0xFFF];
+                switch ( upper & 0x6000 ) {
+                case 0x2000:
+                    prim = &entry->unk_0[buf];
+                    prim->code = 0x2C;
+                    if ( hit ) {
+                        prim->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
+                    } else {
+                        prim->tpage = tile->unk_4;
+                    }
+                    prim->clut = tile->unk_2;
+                    prim->u0 = prim->u2 = tile->unk_0;
+                    u = tile->unk_0 + size;
+                    prim->u1 = prim->u3 = ( u & 0xFF ) ? u : 0xFF;
+                    prim->v0 = prim->v1 = tile->unk_1;
+                    u = tile->unk_1 + size;
+                    prim->v2 = prim->v3 = ( u & 0xFF ) ? u : 0xFF;
+                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    prim->r0 = hit ? dim : r;
+                    prim->g0 = hit ? dim : g;
+                    prim->b0 = hit ? dim : b;
+                    *(u_long *)&prim->x0 = *(u_long *)p0;
+                    *(u_long *)&prim->x1 = *(u_long *)p1;
+                    *(u_long *)&prim->x2 = *(u_long *)p2;
+                    *(u_long *)&prim->x3 = *(u_long *)p3;
+                    *depth = z + 0x1C0 - prim->y2;
+                    if ( flip ) {
+                        *depth += 0x200;
+                    }
+                    depth++;
+                    entry++;
+                    ( *count )++;
+                    break;
+                case 0x4000:
+                    prim = top;
+                    if ( hit ) {
+                        prim->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
+                    } else {
+                        prim->tpage = tile->unk_4;
+                    }
+                    prim->clut = tile->unk_2;
+                    prim->u0 = prim->u2 = tile->unk_0;
+                    u = tile->unk_0 + size;
+                    prim->u1 = prim->u3 = ( u & 0xFF ) ? u : 0xFF;
+                    prim->v0 = prim->v1 = tile->unk_1;
+                    u = tile->unk_1 + size;
+                    prim->v2 = prim->v3 = ( u & 0xFF ) ? u : 0xFF;
+                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    prim->r0 = hit ? dim : r;
+                    prim->g0 = hit ? dim : g;
+                    prim->b0 = hit ? dim : b;
+                    *(u_long *)&prim->x0 = *(u_long *)p0;
+                    *(u_long *)&prim->x1 = *(u_long *)p1;
+                    *(u_long *)&prim->x2 = *(u_long *)p2;
+                    *(u_long *)&prim->x3 = *(u_long *)p3;
+                    top++;
+                    *topFlag = flip | 0x80;
+                    break;
+                case 0x6000:
+                    prim = top;
+                    if ( hit ) {
+                        prim->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
+                    } else {
+                        prim->tpage = tile->unk_4;
+                    }
+                    prim->clut = tile->unk_2;
+                    prim->u0 = prim->u2 = tile->unk_0;
+                    u = tile->unk_0 + size;
+                    prim->u1 = prim->u3 = ( u & 0xFF ) ? u : 0xFF;
+                    prim->v0 = prim->v1 = tile->unk_1;
+                    u = tile->unk_1 + size;
+                    prim->v2 = prim->v3 = ( u & 0xFF ) ? u : 0xFF;
+                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    prim->r0 = hit ? dim : r;
+                    prim->g0 = hit ? dim : g;
+                    prim->b0 = hit ? dim : b;
+                    *(u_long *)&prim->x0 = *(u_long *)p0;
+                    *(u_long *)&prim->x1 = *(u_long *)p1;
+                    *(u_long *)&prim->x2 = *(u_long *)p2;
+                    *(u_long *)&prim->x3 = *(u_long *)p3;
+                    top++;
+                    *topFlag = flip | 0x80;
+                    break;
+                default:
+                    prim = top;
+                    if ( hit ) {
+                        prim->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
+                    } else {
+                        prim->tpage = tile->unk_4;
+                    }
+                    prim->clut = tile->unk_2;
+                    prim->u0 = prim->u2 = tile->unk_0;
+                    u = tile->unk_0 + size;
+                    prim->u1 = prim->u3 = ( u & 0xFF ) ? u : 0xFF;
+                    prim->v0 = prim->v1 = tile->unk_1;
+                    u = tile->unk_1 + size;
+                    prim->v2 = prim->v3 = ( u & 0xFF ) ? u : 0xFF;
+                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    prim->r0 = hit ? dim : r;
+                    prim->g0 = hit ? dim : g;
+                    prim->b0 = hit ? dim : b;
+                    *(u_long *)&prim->x0 = *(u_long *)p0;
+                    *(u_long *)&prim->x1 = *(u_long *)p1;
+                    *(u_long *)&prim->x2 = *(u_long *)p2;
+                    *(u_long *)&prim->x3 = *(u_long *)p3;
+                    top++;
+                    *topFlag = flip;
+                    break;
+                }
+                topFlag++;
+            }
+            if ( hit ) {
+                tile = &tiles[alt & 0xFFF];
+                prim = semi;
+                prim->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
+                prim->clut = tile->unk_2;
+                flip = ( alt & 0x1000 ) >> 12;
+                prim->u0 = prim->u2 = tile->unk_0;
+                u = tile->unk_0 + size;
+                prim->u1 = prim->u3 = ( u & 0xFF ) ? u : 0xFF;
+                prim->v0 = prim->v1 = tile->unk_1;
+                u = tile->unk_1 + size;
+                prim->v2 = prim->v3 = ( u & 0xFF ) ? u : 0xFF;
+                prim->r0 = prim->g0 = prim->b0 = lit;
+                *(u_long *)&prim->x0 = *(u_long *)p0;
+                *(u_long *)&prim->x1 = *(u_long *)p1;
+                *(u_long *)&prim->x2 = *(u_long *)p2;
+                *(u_long *)&prim->x3 = *(u_long *)p3;
+                semi++;
+                *semiFlag++ = flip;
+                if ( tile->unk_6 & 0xFFF ) {
+                    tile = &tiles[tile->unk_6 & 0xFFF];
+                    prim = semi;
+                    prim->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
+                    prim->clut = tile->unk_2;
+                    prim->u0 = prim->u2 = tile->unk_0;
+                    u = tile->unk_0 + size;
+                    prim->u1 = prim->u3 = ( u & 0xFF ) ? u : 0xFF;
+                    prim->v0 = prim->v1 = tile->unk_1;
+                    u = tile->unk_1 + size;
+                    prim->v2 = prim->v3 = ( u & 0xFF ) ? u : 0xFF;
+                    prim->r0 = prim->g0 = prim->b0 = lit;
+                    *(u_long *)&prim->x0 = *(u_long *)p0;
+                    *(u_long *)&prim->x1 = *(u_long *)p1;
+                    *(u_long *)&prim->x2 = *(u_long *)p2;
+                    *(u_long *)&prim->x3 = *(u_long *)p3;
+                    semi++;
+                    *semiFlag++ = flip;
+                }
+            }
+        }
+    }
+    D_8012D780[layer][buf] = ft4 - &D_800EB9D8[buf][0][D_8012D800[layer][buf]];
+    D_8012DAA8[layer][buf] = top - &D_80106538[buf][0][D_8012DB00[layer][buf]];
+    D_8012D790[layer][buf] = semi - &D_800F7F28[buf][0][D_8012D848[layer][buf]];
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80029854);
 
@@ -1818,7 +2158,92 @@ void func_8002AD28( u_long *ot, u_long *ots, s32 buf, s32 i )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002AE34);
+/*
+================
+func_8002AE34
+
+Adds the layers of D_80120280 that are lit and drawn (flags 0xC0000000) to the OT pair of their
+rectangle, ot[unk_44 * 2] and the one after it (a primitive whose flag byte, less bit 0x80, is
+set goes to the second): the textured quads of D_800EB9D8 last to first at entry 0x1F9, the
+semi-transparent ones of D_800F7F28 at entry 1, and those of D_80106538 at 0x1F8 (flag 0x80) or
+2. The window outlines (func_8002AD28) go first: the one D_800D26F4 names, and a windowed
+layer's own while D_800D2D8C is set; without D_800D2D8C, or with D_800D26F4, a windowed layer
+is not drawn
+================
+*/
+void func_8002AE34( u_long **ot, s32 buf )
+{
+    s32             i;
+    unk80120280_t   *rec;
+    u_long          *ots;
+    u_long          *ot0;
+    u_long          *ot1;
+    POLY_FT4        *prim;
+    u8              *flag;
+    s32             j;
+    s32             n;
+
+    ots = ot[4];
+    if ( D_800D26F4 != 0 ) {
+        func_8002AD28( NULL, ots, buf, D_800D26F4 - 1 );
+    }
+    for ( rec = D_80120280, i = 0; i < D_800D2D14; i++, rec++ ) {
+        if ( rec->unk_1E == 0 || ( rec->unk_0 & 0xC0000000 ) != 0xC0000000 ) {
+            continue;
+        }
+        ot0 = ot[rec->unk_44 * 2];
+        ot1 = ot[rec->unk_44 * 2 + 1];
+        if ( rec->unk_0 & 0x30000 ) {
+            if ( D_800D2D8C == 0 || D_800D26F4 != 0 ) {
+                continue;
+            }
+            if ( rec->unk_0 & 0x10000 ) {
+                func_8002AD28( &ot0[0x1FA], ots, buf, 0 );
+            }
+            if ( rec->unk_0 & 0x20000 ) {
+                func_8002AD28( &ot0[0x1FA], ots, buf, 1 );
+            }
+        }
+        prim = &D_800EB9D8[buf][0][D_8012D800[i][buf]] + D_8012D780[i][buf] - 1;
+        flag = &D_80104F70[buf][0][D_8012D800[i][buf]] + D_8012D780[i][buf] - 1;
+        n = D_8012D780[i][buf];
+        for ( j = 0; j < n; j++, prim--, flag-- ) {
+            if ( *flag ) {
+                addPrim( &ot1[0x1F9], prim );
+            } else {
+                addPrim( &ot0[0x1F9], prim );
+            }
+        }
+        n = D_8012D790[i][buf];
+        prim = &D_800F7F28[buf][0][D_8012D848[i][buf]];
+        flag = &D_8010E1B8[buf][0][D_8012D848[i][buf]];
+        for ( j = 0; j < n; j++, prim++, flag++ ) {
+            if ( *flag ) {
+                addPrim( &ot1[1], prim );
+            } else {
+                addPrim( &ot0[1], prim );
+            }
+        }
+        n = D_8012DAA8[i][buf];
+        prim = &D_80106538[buf][0][D_8012DB00[i][buf]];
+        flag = &D_8010EB20[buf][0][D_8012DB00[i][buf]];
+        for ( j = 0; j < n; j++, prim++, flag++ ) {
+            if ( *flag & 0x80 ) {
+                if ( *flag & 0x7F ) {
+                    addPrim( &ot1[0x1F8], prim );
+                } else {
+                    addPrim( &ot0[0x1F8], prim );
+                }
+            } else {
+                if ( *flag & 0x7F ) {
+                    addPrim( &ot1[2], prim );
+                } else {
+                    addPrim( &ot0[2], prim );
+                }
+            }
+        }
+    }
+}
 
 #ifdef NON_MATCHING
 // NON_MATCHING: same calls and CFG. Retail forms &D_80120240.unk_1C first and derives the move

@@ -142,7 +142,9 @@ extern unk80104748_t    D_80104748[2];      // per D_80120280 record
 // names, R7; owners open: rest_bss)
 extern s32              D_8012D750[2][2];
 extern s32              D_8012D780[2][2];
-extern s32              D_8012D790[2][2];   // also 55710, 6824C
+// D_8012D790: 55710's func_80067714 and 6491C's func_800770C4 (both unreachable, parked) load it
+// as an s32 * and dereference it; open, see AGENTS.md (deferred list)
+extern s32              D_8012D790[2][2];
 extern s32              D_8012DAA8[2][2];
 // per layer and frame buffer: where the layer's primitives start in the pools; [i + 1] is
 // layer i's D_8012D780, D_8012DAA8, D_8012D790 after its last full draw (func_8002A83C)
@@ -159,7 +161,10 @@ extern s32              D_800D2F68;
 extern s16              D_800D2EBC;         // the actor name's width (func_8002EC48)
 extern SPRT             D_8012D088[2];      // the actor name, per frame buffer
 extern DR_MODE          D_8012CED0[2];
-// the layers' primitive pools, per frame buffer and layer, and their flags (also 55710, 6824C)
+// the layers' primitive pools, per frame buffer and layer, and their flags (also 55710, 6824C).
+// guess: [buf][layer][n]. func_800272C4 sets them up per layer, but the draws index a layer from
+// its start in the buffer (D_8012D800, D_8012D848, D_8012DB00; layer 1 starts where layer 0
+// ends), as [buf][0][start + k]; [2][630] is byte-identical for every user (lane main-11)
 extern POLY_FT4         D_800EB9D8[2][2][315];
 extern u8               D_80104F70[2][2][315];
 extern POLY_FT4         D_800F7F28[2][2][315];  // semi-transparent
@@ -221,6 +226,7 @@ void func_8002A49C( unk80120280_t *rec, s32 buf );
 s32  func_8002A83C( s32 arg0 );
 void func_8002A6F4( void );
 void func_8002AD28( u_long *ot, u_long *ots, s32 buf, s32 i );
+void func_8002AE34( u_long **ot, s32 buf );
 void func_8002B510( void );
 void func_8002B670( void );
 void func_8002B6A4( unkActorAnim_t *rec );

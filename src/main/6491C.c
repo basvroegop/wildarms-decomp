@@ -474,6 +474,37 @@ void func_80076F40( UnkCtx_80071C48 *ctx, UnkTex_8006C95C *tex, u_long **ot, s32
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800770C4);
+#ifdef NON_MATCHING
+/*
+================
+func_800770C4
+
+When ctx's grey unk_6E96 is set and its flags 0xC0000000 are, adds the first *D_8012D790 quads
+of buffer buf of D_800F7F28 (set up by 55710's func_80067714) to entry 0x7FF of ot
+
+NON_MATCHING (deferred, AGENTS.md: D_8012D790): byte-exact (lane main-11) only where
+`extern s32 *D_8012D790;` is in scope, with `i < *D_8012D790` and prim = &D_800F7F28[buf][0][0].
+It dereferences a layer count of 13CAC, as func_80067714 does; like it, this function is
+referenced nowhere (no jal, data word or address pair in main or any overlay)
+================
+*/
+void func_800770C4( u_long *ot, s32 buf, UnkCtx_80071C48 *ctx )
+{
+    POLY_FT4        *prim;
+    s32             i;
+
+    if ( ctx->unk_6E96 == 0 ) {
+        return;
+    }
+    if ( ( ctx->unk_6E78 & 0xC0000000 ) != 0xC0000000 ) {
+        return;
+    }
+    prim = &D_800F7F28[buf][0][0];
+    for ( i = 0; i < *(s32 *)D_8012D790[0][0]; i++, prim++ ) {    // the pointer view (see above)
+        addPrim( &ot[0x7FF], prim );
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80077180);
 
