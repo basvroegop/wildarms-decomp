@@ -26,5 +26,6 @@ s32  func_8017C854( UnkCtx_80071C48 *ctx, VECTOR *pos );
 s32  func_8017C604( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 s32  func_8017CDE8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target,
                     VECTOR *pos );
+s32  func_8017D278( UnkCtx_80071C48 *ctx, VECTOR *pos, VECTOR *dest );
 
 #endif /* CDGD17_1C_H */
