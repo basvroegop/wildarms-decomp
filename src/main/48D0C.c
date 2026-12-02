@@ -1989,10 +1989,8 @@ void func_8005FE24( unkWindow_t *win, u_long *ot )
     s32 shade;
     s32 i;
     s32 colour;
-    // MATCH-PENDING, R17: same unused 8-byte stack object as func_800602F8 (and func_8005DA60).
-    // Retail's frame starts with a slot no instruction touches, below the reload slot of panel:
-    // it is a stack object made when the locals are expanded, not a pseudo spilled later. The
-    // unused RECT gives exactly that; the source behind it is still open
+    // EU (cdk) keeps the same 8 bytes (make eucheck: source; cdk makes no phantom slots), below
+    // the reload slot of panel; the window functions use RECTs. R36: declared, unused
     RECT rect;
 
     id = D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2];
@@ -2153,9 +2151,8 @@ void func_800602F8( unkWindow_t *win, u_long *ot )
     s32 i;
     s32 shade;
     s32 colour;
-    // MATCH-PENDING, R17: retail's frame has 8 bytes more that no instruction touches. GCC 2.7.2
-    // reserves such a slot for a pseudo that combine leaves dead (see func_8005D658); retail has
-    // one more of them than this source. The unused RECT stands in for it until the source is found
+    // EU (cdk) keeps the same 8 bytes (make eucheck: source; cdk makes no phantom slots), so it
+    // is a declared object; the window functions use RECTs. R36: declared, unused
     RECT rect;
 
     panel = &win->unk_0;
