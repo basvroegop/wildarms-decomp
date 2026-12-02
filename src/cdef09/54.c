@@ -731,13 +731,20 @@ with its last 48 frames (from the effect's unk_C / 256), holding its centre; at 
 func_800A2194's hit and func_800A1C3C run on the target. When none is left the record ends,
 takes one from D_800D3034, is freed, and (if the scene was coloured) the colours and camera
 return over 32 frames
-NON_MATCHING: first draft, the rest aligns but step 1's head is two words short: retail
-increments unk_0 before it loads unk_4 for the step, stores the step to sp+0x38 and loads
-unk_4 again for the loop test (as if the step were a stack variable before CSE); this build
-loads it once. Also open: live serves as step 1's colour flag (R30)
+NON_MATCHING: only step 1's head differs (2 words). Retail increments unk_0 before it loads
+unk_4 for the step and loads unk_4 again for the loop test; this build loads it once (CSE)
+and increments after the division. A struct store between the division and the loop test
+gives the reload (GCC 2.7's CSE drops struct-field loads on a struct store; case 2 reuses its
+load), but then the scheduler keeps the increment after the division; all 24 orders of the
+head's four statements tried. Lane 12: step 3 walks entry->unk_4.unk_8 as retail once its
+fields are read through entry->unk_4 with move (set before the timer test) for func_8006C250
+and after the place call, which takes &entry->unk_4; the empty last delay slot is the implicit
+int (s32, R36)
 ================
 */
-void func_8017E194( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+// R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
+// live at the exit)
+s32 func_8017E194( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 {
     VECTOR                  centre;
     UnkModel_800789BC       *model;
@@ -822,19 +829,19 @@ void func_8017E194( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         for ( i = 0; i < rec->unk_4; i++, entry++ ) {
             if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
                 move = &entry->unk_4;
-                if ( move->unk_4 ) {
-                    if ( move->unk_4 <= 0x30 ) {
+                if ( entry->unk_4.unk_4 ) {
+                    if ( entry->unk_4.unk_4 <= 0x30 ) {
                         func_8006C250( move );
-                        centre = move->unk_C;
-                        move->unk_C = move->unk_2C;
-                        move->unk_8 += 0x100;
-                        r = D_8012D3F0[rec - D_800D2CDC].unk_C * move->unk_4 / move->unk_0 / 256;
+                        centre = entry->unk_4.unk_C;
+                        entry->unk_4.unk_C = entry->unk_4.unk_2C;
+                        entry->unk_4.unk_8 += 0x100;
+                        r = D_8012D3F0[rec - D_800D2CDC].unk_C * entry->unk_4.unk_4 / entry->unk_4.unk_0 / 256;
                     } else {
-                        move->unk_4--;
-                        centre = move->unk_C;
+                        entry->unk_4.unk_4--;
+                        centre = entry->unk_4.unk_C;
                         r = D_8012D3F0[rec - D_800D2CDC].unk_C / 256;
                     }
-                    func_8006CF9C( func_800A19B0( move, move->unk_8, r ), &obj->unk_4 );
+                    func_8006CF9C( func_800A19B0( &entry->unk_4, entry->unk_4.unk_8, r ), &obj->unk_4 );
                     move->unk_C = centre;
                     if ( move->unk_4 > 0 ) {
                         live++;
