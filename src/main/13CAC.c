@@ -1482,6 +1482,18 @@ void func_80027A94( unk80120280_t *rec, s32 x, s32 y )
 
 /* ===== Layer tiles ===== */
 
+/* Sets the far texture edge a and b of a tile: the near one plus the tile size, or 255 where
+   that wraps to 0 (invented name, R7) */
+#define setTileEdge( a, b, near )                                                               \
+    {                                                                                           \
+        s32 u;                                                                                  \
+        u8  end;                                                                                \
+                                                                                                \
+        u = ( near );                                                                           \
+        end = ( u & 0xFF ) ? u : 0xFF;                                                          \
+        ( a ) = ( b ) = end;                                                                    \
+    }
+
 /* Copies four screen points of a layer grid into quad p (invented name, R7). Retail moves each
    point as one word (lw/sw), which a DVECTOR assignment does not give (lwl/lwr): the cast pun
    is the deferred DVECTOR-as-word row, so the drafts using it stay parked */
@@ -1501,62 +1513,62 @@ D_800E1140's depth-sorted quads (0x2000) or D_80106538 (0x4000 and 0x6000 flagge
 other layers wrap their tiles at unk_52 x unk_54 back to the rectangle's start. Ends with the
 new counts (D_8012D780, D_8012DAA8)
 
-NON_MATCHING (lane main-13): same instructions and stack layout; left is register choice in the
-column loop (retail: x t6, col t8, flip t7; here x t8, col t7, flip t6), the 0x2000 quad in v1
-(here a1) and the map index added as map + i (here i + map). Needs unk80120280_t.unk_14/unk_16
-as u16 (lhu; game_state.h request). Forms the bytes force, each worth a second look:
+NON_MATCHING (header lane 16): same instructions, stack layout and arms as retail; 16 words
+left, all register choice (below). Forms the bytes force, each worth a second look:
+- the declaration order: reload gives the spilled locals their stack homes in declaration order
+  (half 0x18 ... pts 0x98, as retail)
 - half = n; n = n != 0: retail computes the layer into n's own stack slot and keeps n in the
   next one (both spilled), as only a reused parameter gives (R30)
 - col and row also count the wraps before the loops (they share the loop counters' homes, R30)
 - "wrapY && y >= wrapY" in the wrap loop: the only test found that gives retail's unrotated
   loop with the wrapY test at the bottom
-- the wrap of y inside the row product (an embedded assignment, not allowed as is): retail
-  loads rec->unk_8 before the wrap test and multiplies in both arms, which is fold
-  distributing the product over a ?: operand
+- the wraps of y and x inside the row product and the map index (embedded assignments, not
+  allowed as is): retail loads rec->unk_8 before the y test and multiplies in both arms, and
+  adds the map base first (map + i), both fold distributing over a ?: operand. Probably one
+  wrap macro in the original
+- setTileEdge with its own u and end per edge (a helper: one pseudo per use is what puts the
+  0x2000 quad in $v1 and that arm's u and end in $a0, $a1, as retail)
 - setTileXY4's word copies (the deferred DVECTOR-as-word row)
 
-Diagnosis (lane trial, 2026-12-01; the wall is global allocation order, measured with -dl/-dg):
-- x, flip, col: GCC gives $t6, $t7, $t8 in priority order (floor_log2( refs ) * refs / length,
-  refs weighted 3 in the column loop). Here flip 18/249, col 19/296, x 17/289, so flip, col, x;
-  retail needs x first: x has at least four more weighted uses in the original (two more in the
-  row loop, or two in the column loop), or col and flip fewer
-- the 0x2000 quad: retail's u and end sit in $v1, $a0 in four arms but in $a0, $a1 in this one,
-  so they are not one pseudo across the arms (one pseudo has one register), and the quad pointer
-  is allocated before this arm's u. Tried without closing it: u and end as block locals per arm,
-  an own quad pointer for this arm, the other arms writing through ft4 and top, u and end as
-  plain expressions (changes the code shape), the wraps as per-arm statements (y: the registers
-  of the whole function shift; x: one more instruction). Each also regroups the stack slots,
-  which this draft has right
+Left (diagnosis with -dl/-dg and the permuter, 2026-12-02):
+- x $t7, flip $t6 (retail x $t6, flip $t7): global allocation order. x has 20 weighted refs
+  over 293 insns, flip 18 over 249, col 19 over 300; x needs exactly one more use in the row
+  loop (or two refs outside it) that leaves no instruction: an empty asm use of x after x = x0
+  gives retail here, and the permuter's best state (score 35) reuses x as a temporary for r at
+  the top ("x = D_8011FB28.unk_6; r = x;", which combine folds away). The original probably
+  reused x somewhere before the loops (like n, col and row), but where is not known
+- id $v0 (retail $v1): local allocation order in the cell's first block; retail allocates the
+  tile index (id & 0xFFF) << 3 before id, here id goes first. Not found
 ================
 */
 void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
 {
-    unk8012D288_t       *win;
-    unkTile_t           *tiles;
-    unkTile_t           *tile;
-    u16                 *map;
-    DVECTOR             *pts;
-    DVECTOR             *p0;
-    DVECTOR             *p1;
-    DVECTOR             *p2;
-    DVECTOR             *p3;
-    POLY_FT4            *ft4;
-    POLY_FT4            *top;
-    POLY_FT4            *prim;
-    u8                  *ft4Flag;
-    u8                  *topFlag;
-    unk800E1140Entry_t  *entry;
-    u32                 *depth;
-    s32                 *count;
     u32                 half;
     s32                 z;
-    s32                 ofs;
     s32                 wrapX;
     s32                 wrapY;
+    s32                 ofs;
     s32                 startX;
     s32                 startY;
     u32                 cols;
     u32                 rows;
+    u16                 *map;
+    unkTile_t           *tiles;
+    POLY_FT4            *ft4;
+    unk800E1140Entry_t  *entry;
+    u32                 *depth;
+    s32                 *count;
+    u8                  *ft4Flag;
+    DVECTOR             *pts;
+    unk8012D288_t       *win;
+    unkTile_t           *tile;
+    DVECTOR             *p0;
+    DVECTOR             *p1;
+    DVECTOR             *p2;
+    DVECTOR             *p3;
+    POLY_FT4            *top;
+    POLY_FT4            *prim;
+    u8                  *topFlag;
     u32                 row;
     u32                 col;
     u32                 x0;
@@ -1566,8 +1578,6 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
     u32                 flip;
     u16                 upper;
     s32                 size;
-    s32                 u;
-    u8                  end;
     u8                  r;
     u8                  g;
     u8                  b;
@@ -1633,10 +1643,7 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
         ofs = ( wrapY && y >= wrapY ? ( y = startY ) : y ) * rec->unk_8;
         x = x0;
         for ( col = 0; col < cols; col++, x++, p0++, p1++, p2++, p3++ ) {
-            if ( wrapX && x >= wrapX ) {
-                x = startX;
-            }
-            id = map[ofs + x];
+            id = map[ofs + ( wrapX && x >= wrapX ? ( x = startX ) : x )];
             tile = &tiles[id & 0xFFF];
             flip = ( id & 0x1000 ) >> 12;
             upper = tile->unk_6;
@@ -1645,13 +1652,9 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
                 prim->tpage = tile->unk_4;
                 prim->clut = tile->unk_2;
                 prim->u0 = prim->u2 = tile->unk_0;
-                u = tile->unk_0 + size;
-                end = ( u & 0xFF ) ? u : 0xFF;
-                prim->u1 = prim->u3 = end;
+                setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
                 prim->v0 = prim->v1 = tile->unk_1;
-                u = tile->unk_1 + size;
-                end = ( u & 0xFF ) ? u : 0xFF;
-                prim->v2 = prim->v3 = end;
+                setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
                 prim->code = 0x2C | ( ( upper & 0x8000 ) >> 14 );
                 prim->r0 = r;
                 prim->g0 = g;
@@ -1668,13 +1671,9 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
                     prim->tpage = tile->unk_4;
                     prim->clut = tile->unk_2;
                     prim->u0 = prim->u2 = tile->unk_0;
-                    u = tile->unk_0 + size;
-                    end = ( u & 0xFF ) ? u : 0xFF;
-                    prim->u1 = prim->u3 = end;
+                    setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
                     prim->v0 = prim->v1 = tile->unk_1;
-                    u = tile->unk_1 + size;
-                    end = ( u & 0xFF ) ? u : 0xFF;
-                    prim->v2 = prim->v3 = end;
+                    setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
                     prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
                     prim->r0 = r;
                     prim->g0 = g;
@@ -1692,13 +1691,9 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
                     prim->tpage = tile->unk_4;
                     prim->clut = tile->unk_2;
                     prim->u0 = prim->u2 = tile->unk_0;
-                    u = tile->unk_0 + size;
-                    end = ( u & 0xFF ) ? u : 0xFF;
-                    prim->u1 = prim->u3 = end;
+                    setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
                     prim->v0 = prim->v1 = tile->unk_1;
-                    u = tile->unk_1 + size;
-                    end = ( u & 0xFF ) ? u : 0xFF;
-                    prim->v2 = prim->v3 = end;
+                    setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
                     prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
                     prim->r0 = r;
                     prim->g0 = g;
@@ -1711,13 +1706,9 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
                     prim->tpage = tile->unk_4;
                     prim->clut = tile->unk_2;
                     prim->u0 = prim->u2 = tile->unk_0;
-                    u = tile->unk_0 + size;
-                    end = ( u & 0xFF ) ? u : 0xFF;
-                    prim->u1 = prim->u3 = end;
+                    setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
                     prim->v0 = prim->v1 = tile->unk_1;
-                    u = tile->unk_1 + size;
-                    end = ( u & 0xFF ) ? u : 0xFF;
-                    prim->v2 = prim->v3 = end;
+                    setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
                     prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
                     prim->r0 = r;
                     prim->g0 = g;
@@ -1730,13 +1721,9 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
                     prim->tpage = tile->unk_4;
                     prim->clut = tile->unk_2;
                     prim->u0 = prim->u2 = tile->unk_0;
-                    u = tile->unk_0 + size;
-                    end = ( u & 0xFF ) ? u : 0xFF;
-                    prim->u1 = prim->u3 = end;
+                    setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
                     prim->v0 = prim->v1 = tile->unk_1;
-                    u = tile->unk_1 + size;
-                    end = ( u & 0xFF ) ? u : 0xFF;
-                    prim->v2 = prim->v3 = end;
+                    setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
                     prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
                     prim->r0 = r;
                     prim->g0 = g;
@@ -1773,7 +1760,8 @@ NON_MATCHING (lane main-13, rewritten on func_80027B58's shape): far off (permut
 rec in fp. The stack homes give the order the spilled locals were declared in (half, col, row,
 z, cell, map, tiles, ft4, semi, entry, depth, count, ft4Flag, cols, rows, r, g, b, win, from0,
 from1, glow, the area) but declaring them so changes nothing. Same open forms as
-func_80027B58 (u16 scroll, half/n, setTileXY4), plus D_800D2540 (u8 *) read as halfwords
+func_80027B58 (u16 scroll, half/n, setTileXY4, setTileEdge), plus D_800D2540 (u8 *) read as
+halfwords
 ================
 */
 void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
@@ -1824,8 +1812,6 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
     u32                 flip;
     u32                 upper;
     s32                 size;
-    s32                 u;
-    u8                  end;
     u8                  hit;
     u8                  dim;
     u8                  lit;
@@ -1920,13 +1906,9 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
                 }
                 prim->clut = tile->unk_2;
                 prim->u0 = prim->u2 = tile->unk_0;
-                u = tile->unk_0 + size;
-                end = ( u & 0xFF ) ? u : 0xFF;
-                prim->u1 = prim->u3 = end;
+                setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
                 prim->v0 = prim->v1 = tile->unk_1;
-                u = tile->unk_1 + size;
-                end = ( u & 0xFF ) ? u : 0xFF;
-                prim->v2 = prim->v3 = end;
+                setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
                 prim->code = 0x2C | ( ( upper & 0x8000 ) >> 14 );
                 prim->r0 = hit ? dim : r;
                 prim->g0 = hit ? dim : g;
@@ -1947,13 +1929,9 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
                     }
                     prim->clut = tile->unk_2;
                     prim->u0 = prim->u2 = tile->unk_0;
-                    u = tile->unk_0 + size;
-                    end = ( u & 0xFF ) ? u : 0xFF;
-                    prim->u1 = prim->u3 = end;
+                    setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
                     prim->v0 = prim->v1 = tile->unk_1;
-                    u = tile->unk_1 + size;
-                    end = ( u & 0xFF ) ? u : 0xFF;
-                    prim->v2 = prim->v3 = end;
+                    setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
                     prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
                     prim->r0 = hit ? dim : r;
                     prim->g0 = hit ? dim : g;
@@ -1975,13 +1953,9 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
                     }
                     prim->clut = tile->unk_2;
                     prim->u0 = prim->u2 = tile->unk_0;
-                    u = tile->unk_0 + size;
-                    end = ( u & 0xFF ) ? u : 0xFF;
-                    prim->u1 = prim->u3 = end;
+                    setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
                     prim->v0 = prim->v1 = tile->unk_1;
-                    u = tile->unk_1 + size;
-                    end = ( u & 0xFF ) ? u : 0xFF;
-                    prim->v2 = prim->v3 = end;
+                    setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
                     prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
                     prim->r0 = hit ? dim : r;
                     prim->g0 = hit ? dim : g;
@@ -1998,13 +1972,9 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
                     }
                     prim->clut = tile->unk_2;
                     prim->u0 = prim->u2 = tile->unk_0;
-                    u = tile->unk_0 + size;
-                    end = ( u & 0xFF ) ? u : 0xFF;
-                    prim->u1 = prim->u3 = end;
+                    setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
                     prim->v0 = prim->v1 = tile->unk_1;
-                    u = tile->unk_1 + size;
-                    end = ( u & 0xFF ) ? u : 0xFF;
-                    prim->v2 = prim->v3 = end;
+                    setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
                     prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
                     prim->r0 = hit ? dim : r;
                     prim->g0 = hit ? dim : g;
@@ -2021,13 +1991,9 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
                     }
                     prim->clut = tile->unk_2;
                     prim->u0 = prim->u2 = tile->unk_0;
-                    u = tile->unk_0 + size;
-                    end = ( u & 0xFF ) ? u : 0xFF;
-                    prim->u1 = prim->u3 = end;
+                    setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
                     prim->v0 = prim->v1 = tile->unk_1;
-                    u = tile->unk_1 + size;
-                    end = ( u & 0xFF ) ? u : 0xFF;
-                    prim->v2 = prim->v3 = end;
+                    setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
                     prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
                     prim->r0 = hit ? dim : r;
                     prim->g0 = hit ? dim : g;
@@ -2044,13 +2010,9 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
                 prim->clut = tile->unk_2;
                 flip = ( alt & 0x1000 ) >> 12;
                 prim->u0 = prim->u2 = tile->unk_0;
-                u = tile->unk_0 + size;
-                end = ( u & 0xFF ) ? u : 0xFF;
-                prim->u1 = prim->u3 = end;
+                setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
                 prim->v0 = prim->v1 = tile->unk_1;
-                u = tile->unk_1 + size;
-                end = ( u & 0xFF ) ? u : 0xFF;
-                prim->v2 = prim->v3 = end;
+                setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
                 prim->r0 = prim->g0 = prim->b0 = lit;
                 setTileXY4( prim, p0, p1, p2, p3 );
                 semi++;
@@ -2061,13 +2023,9 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
                     prim->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
                     prim->clut = tile->unk_2;
                     prim->u0 = prim->u2 = tile->unk_0;
-                    u = tile->unk_0 + size;
-                    end = ( u & 0xFF ) ? u : 0xFF;
-                    prim->u1 = prim->u3 = end;
+                    setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
                     prim->v0 = prim->v1 = tile->unk_1;
-                    u = tile->unk_1 + size;
-                    end = ( u & 0xFF ) ? u : 0xFF;
-                    prim->v2 = prim->v3 = end;
+                    setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
                     prim->r0 = prim->g0 = prim->b0 = lit;
                     setTileXY4( prim, p0, p1, p2, p3 );
                     semi++;
@@ -2808,8 +2766,8 @@ void func_8002B6B4( unkActorAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, 
     if ( res != NULL && arg2 >= 0 ) {
         rec->unk_0 = (unkActorAnimEntry_t *)&res->unk_10[res->unk_0[0]];
         rec->unk_4 = (unkActorAnimRec_t *)&res->unk_10[res->unk_0[1]];
-        rec->unk_8 = &res->unk_10[res->unk_0[2]];
-        rec->unk_C = &res->unk_10[res->unk_0[3]];
+        rec->unk_8 = (unkActorAnimPart_t *)&res->unk_10[res->unk_0[2]];
+        rec->unk_C = (unkActorAnimCell_t *)&res->unk_10[res->unk_0[3]];
     }
 }
 

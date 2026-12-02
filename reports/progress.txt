@@ -1,7 +1,7 @@
 gcc -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -o build/tools/progress tools/src/progress.c tools/src/csrc.c tools/src/elf.c tools/src/mips.c tools/src/module.c tools/src/rules.c tools/src/util.c
 module main (extracted/WILDARMS.EXE)
-  matched under the rules   1457 / 1641  functions ( 88.8%)     390700 / 584320   bytes ( 66.9%)
-  bytes matched             1461 / 1641  functions ( 89.0%)     392732 / 584320   bytes ( 67.2%)
+  matched under the rules   1458 / 1641  functions ( 88.8%)     394428 / 584320   bytes ( 67.5%)
+  bytes matched             1462 / 1641  functions ( 89.1%)     396460 / 584320   bytes ( 67.8%)
  unit src/main/10770.c
   matched under the rules     13 / 15    functions ( 86.7%)       1944 / 5212     bytes ( 37.3%)
   bytes matched               13 / 15    functions ( 86.7%)       1944 / 5212     bytes ( 37.3%)
@@ -30,8 +30,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     69 / 80    functions ( 86.2%)      24200 / 37600    bytes ( 64.4%)
   bytes matched               69 / 80    functions ( 86.2%)      24200 / 37600    bytes ( 64.4%)
  unit src/main/281D4.c
-  matched under the rules     42 / 46    functions ( 91.3%)      13168 / 21808    bytes ( 60.4%)
-  bytes matched               42 / 46    functions ( 91.3%)      13168 / 21808    bytes ( 60.4%)
+  matched under the rules     43 / 46    functions ( 93.5%)      16896 / 21808    bytes ( 77.5%)
+  bytes matched               43 / 46    functions ( 93.5%)      16896 / 21808    bytes ( 77.5%)
  unit src/main/2D704.c
   matched under the rules     39 / 44    functions ( 88.6%)      19512 / 26596    bytes ( 73.4%)
   bytes matched               39 / 44    functions ( 88.6%)      19512 / 26596    bytes ( 73.4%)

@@ -19,7 +19,6 @@ s32 D_800D2618 = 0;
 
 s32 D_800D2D1C;                     /* .sbss common: this unit reaches it through $gp */
 
-#ifdef NON_MATCHING
 /*
 ================
 func_80038DF4
@@ -31,20 +30,6 @@ dash and lift states, the actions of unk_14A (D_800C7C3C..), knock-back, pushing
 D_800E1110 up when the choice or the ground kind ((unk_18 >> 4) & 0x3F) changed, starts the
 step sounds every 16 or 32 frames, and loads the sheet of the frame's cell into VRAM when it
 changed (D_800D302C, D_800D3030)
-
-NON_MATCHING (same calls and CFG, 4 bytes short): only the tail after the frame record. Retail
-loads unk_4 before the unk_1A test and reaches the animation record after it through a register
-(addiu a2, s0, 0x28 in the delay slot, then 8/0xC/0x10(a2)); here cse follows the skip of
-`frame += unk_1A` and folds anim + n into pl (a second single-set pointer for the tail folds
-the same; frame as one expression with ?: is worse). Found: the frame record through entry
-(retail adds base + index, as in the fall); the fall tests unk_10 != 400 first (cross-jumping
-then keeps the inner +26 block, as retail), with anim set before that test; hold = anim2 = 0
-(retail's store of hold fills the load delay of lead); D_800D2D9C[2] > D_800C75E8[1][2]
-(retail loads the fall first); case 3 of unk_14A as two ifs, one pose += 3 each (cross-jumped;
-the extra pose ref ranks pose above flags, which gives retail's $s1/$s2). Open forms: sections
-1..3 of the animation through the provisional unkActorAnimPart_t and unkActorAnimCell_t casts
-(header request: type unkActorAnimRec_t.unk_2 as u16 and unkActorAnim_t.unk_8/unk_C as those
-records in game_state.h)
 ================
 */
 void func_80038DF4( unkGame_t *game, s32 arg1, s32 arg2 )
@@ -53,6 +38,8 @@ void func_80038DF4( unkGame_t *game, s32 arg1, s32 arg2 )
     unk801341E8_t       *pl;
     unkActorAnim_t      *anim;
     unkActorAnimEntry_t *entry;
+    unkActorAnimRec_t   *rec;
+    unkActorAnimPart_t  *part;
     unkActorAnimCell_t  *cell;
     s32                 dir;
     s32                 hold;
@@ -368,12 +355,9 @@ void func_80038DF4( unkGame_t *game, s32 arg1, s32 arg2 )
     anim = &pl->unk_28;
     entry = &anim->unk_0[anim->unk_14];
     frame = entry->unk_2;
-    if ( anim->unk_1A >= 0 ) {
-        frame += anim->unk_1A;
-    }
-    cell = &( (unkActorAnimCell_t *)anim->unk_C )
-               [( (unkActorAnimPart_t *)anim->unk_8 )[( (unkActorAnimPart_t *)anim->unk_4 )[frame]
-                                                         .unk_2].unk_2];
+    rec = &anim->unk_4[anim->unk_1A >= 0 ? frame + anim->unk_1A : frame];
+    part = &anim->unk_8[rec->unk_2];
+    cell = &anim->unk_C[part->unk_2];
     if ( pl->unk_12 == 0 ) {
         sheet = anim->unk_10;
         at = sheet - 0x68;
@@ -386,9 +370,6 @@ void func_80038DF4( unkGame_t *game, s32 arg1, s32 arg2 )
         }
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_80038DF4);
-#endif
 
 /*
 ================

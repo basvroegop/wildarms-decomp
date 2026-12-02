@@ -46,20 +46,6 @@ typedef struct {
     s16                     unk_9E;     // unk_9C - 0xC0
 } UnkActor_8003ADE8;
 
-// Provisional views of sections 1..3 of an actor's animation (game_state.h types unkActorAnimRec_t
-// and unkActorAnim_t.unk_8/unk_C need them; header request, placeholder names, R7): a 4-byte
-// record whose second halfword indexes the next section, and section 3's 0x1A-byte cells
-typedef struct {
-    u16     unk_0;
-    u16     unk_2;
-} unkActorAnimPart_t;
-
-typedef struct {
-    u8      unk_0;                  // x in the sheet: / 24 the column
-    u8      unk_1;                  // bits 5..7: the row
-    u8      unk_2[0x18];
-} unkActorAnimCell_t;
-
 // this unit's .data (still asm): the leader's animation entry and flags (bit 0 the flip, the
 // rest / 2 picks the resource of D_800C7D50) by state, each by the view-relative direction 0..23
 // (func_80038DF4)
@@ -125,13 +111,15 @@ extern void (*D_800C7DB8[64])( UnkActor_8003ADE8 *actor );
 // func_8003D060
 extern u32  D_80011480;
 
-// this unit's .sdata (D_800D2604 and D_800D2614: 33EE8.h)
+// this unit's .sdata
 extern s16  D_800D2600;                 // frames the leader has stood idle, up to 0x708
                                         // (func_80038DF4)
 extern s16  D_800D2602;                 // 1EEF4 clears it (func_80033300)
+extern s32  D_800D2604;                 // the step sound (func_80038DF4); 33EE8 sets and clears it
 extern s16  D_800D2608;                 // steps counted for D_800D2604's sound (func_80038DF4)
 extern s32  D_800D260C;                 // a sound id (1EEF4: func_800346DC)
 extern s16  D_800D2610;                 // 1 while it plays
+extern s32  D_800D2614;                 // the step sound of mode 1 (func_80038DF4)
 extern s32  D_800D2618;                 // a sound id (1EEF4: func_8003301C)
 
 // .sbss common this unit reaches through $gp (defined here)

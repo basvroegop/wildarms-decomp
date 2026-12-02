@@ -3537,7 +3537,7 @@ s32 func_800374A0( s32 v )
             if ( ( D_80133DD8.unk_408->unk_0.unk_0 & 0x1 ) && pl->unk_74.unk_0 == 0
                  && !( D_80133DD8.unk_408->unk_0.unk_0 & 0x80 ) && func_80040024()
                  && VSYNC_EVERY( 7 ) ) {
-                func_800426A0( 5, 0x25A, ( ( (u32)D_801322B8.unk_0 & 0xF ) >> 3 ) + 7, body->unk_4,
+                func_800426A0( 5, 0x25A, ( ( D_801322B8.unk_0 & 0xF ) >> 3 ) + 7, body->unk_4,
                                body->unk_8, body->unk_C, body->unk_20, body->unk_26, -1 );
             }
             if ( pl->unk_10 ) {

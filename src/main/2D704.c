@@ -198,7 +198,7 @@ void func_8003E754( unk8012DEA8_t *rec, s32 id, s32 arg2 )
         break;
     case 9:
         if ( VSYNC_EVERY( 0 ) ) {
-            body->unk_20 = (u32)D_801322B8.unk_0 % 24;
+            body->unk_20 = D_801322B8.unk_0 % 24;
         }
         angle = body->unk_20 * 170;
         rec->unk_70 -= rsin( angle ) / 512;
@@ -207,7 +207,7 @@ void func_8003E754( unk8012DEA8_t *rec, s32 id, s32 arg2 )
         break;
     case 10:
         if ( VSYNC_EVERY( 0 ) ) {
-            body->unk_20 = (u32)D_801322B8.unk_0 % 24;
+            body->unk_20 = D_801322B8.unk_0 % 24;
         }
         angle = body->unk_20 * 170;
         rec->unk_70 -= rsin( angle ) / 1024;
@@ -218,7 +218,7 @@ void func_8003E754( unk8012DEA8_t *rec, s32 id, s32 arg2 )
         break;
     case 11:
         if ( VSYNC_EVERY( 0 ) ) {
-            body->unk_20 = (u32)D_801322B8.unk_0 % 24;
+            body->unk_20 = D_801322B8.unk_0 % 24;
         }
         angle = body->unk_20 * 170;
         rec->unk_70 -= rsin( angle ) / 1024;

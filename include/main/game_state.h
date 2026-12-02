@@ -218,16 +218,29 @@ typedef struct {
 /* one 4-byte record of section 1 of an actor's animation (placeholder names, R7) */
 typedef struct {
     u16     unk_0;                  // copied to unkActorAnim_t.unk_18 (func_8003B270)
-    u8      unk_2[0x2];
+    u16     unk_2;                  // its record in section 2 (func_80038DF4)
 } unkActorAnimRec_t;
+
+/* one 4-byte record of section 2 of an actor's animation (placeholder names, R7) */
+typedef struct {
+    u16     unk_0;
+    u16     unk_2;                  // its cell in section 3 (func_80038DF4)
+} unkActorAnimPart_t;
+
+/* one 0x1A-byte cell of section 3 of an actor's animation (placeholder names, R7) */
+typedef struct {
+    u8      unk_0;                  // x in the sheet: / 24 the column (func_80038DF4)
+    u8      unk_1;                  // bits 5..7: the row
+    u8      unk_2[0x18];
+} unkActorAnimCell_t;
 
 /* The animation record func_8002B6B4 (13CAC) sets up from a resource of four sections; 281D4's
    actors hold one at +0xC, the player record D_80132308 at +0x28 (placeholder names, R7) */
 typedef struct {
     unkActorAnimEntry_t *unk_0;     // section 0: the animation table
     unkActorAnimRec_t *unk_4;       // section 1
-    u8      *unk_8;                 // sections 2..3
-    u8      *unk_C;
+    unkActorAnimPart_t *unk_8;      // section 2
+    unkActorAnimCell_t *unk_C;      // section 3
     s16     unk_10;                 // the resource id
     s16     unk_12;                 // the base entry (func_8003B270: id % 100)
     s16     unk_14;                 // the entry of unk_0 playing

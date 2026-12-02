@@ -506,9 +506,16 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   2.7 cross-jumpt dan de gemeenschappelijke staart (halvering, schaal, vermenigvuldiging) en dat geeft retails registers en
   volgorde. Een `x = ...;` per tak met het product erna geeft de muur. Zo sloten 2D704 `func_80040140`, `func_8003E4C0`,
   `func_8003EC40` (en de nieuwe `func_8003F5D8`, `func_80040420`); 281D4's `func_8003BC4C` heeft dezelfde vorm.
-- **Open uit main-lane 13 (2026-12-01):** `game_state.h`: `unkActorAnimRec_t.unk_2` als `u16`, `unkActorAnim_t.unk_8` als
-  pointer naar records van 4 bytes, `unk_C` naar cellen van 0x1A bytes (nu voorlopig `unkActorAnimPart_t`/
-  `unkActorAnimCell_t` in `281D4.h`); `D_800D2604`/`D_800D2614` van `33EE8.h` naar `281D4.h`.
+- **Header-lane ronde 16 (2026-12-02):** de verzoeken uit main-lane 13 zijn verwerkt: de secties van een actoranimatie
+  in `game_state.h` (`unkActorAnimRec_t.unk_2` als `u16`, `unk_8`/`unk_C` als `unkActorAnimPart_t *`/`unkActorAnimCell_t *`),
+  `D_800D2604`/`D_800D2614` in `281D4.h`, en `unk801322B8_t.unk_0`/`unk_8` als `u32` (de lezers schuiven en delen
+  unsigned; `unk_8` volgt omdat `func_8002298C` beide in één geketende toewijzing wist). 281D4 `func_80038DF4` matcht.
+- **Bekende spelling (header-lane ronde 16): een `?:`-index.** `&p[c ? i + d : i]` laat fold de som over beide armen
+  verdelen: de basis wordt vóór de test geladen, retail telt basis + index op (basis eerst), en cse volgt de join van
+  de armen niet, zodat een pointer-local erna in een register blijft (`func_80038DF4`; ook de wraps in 13CAC
+  `func_80027B58`). Een toewijzing aan een pointer-local (`part = &a->unk_8[i];`) geeft ook basis-eerst.
+- **Bekende spelling (header-lane ronde 16): stackhomes in declaratievolgorde.** Reload geeft gespilde locals hun
+  stackslot in declaratievolgorde; de volgorde van retails homes is dus de declaratievolgorde (13CAC `func_80027B58`).
 - **Open uit main-lane 14 (2026-12-02):** `game_tables.h`: `char *D_8001B000[11]` (de commandotitels) en `char *D_8001D5F4`
   ("Force limited to once a turn!") van `7EDCC.h`; 5BA18.h/6C9EC.h: `arg0` als `unkWindow_t *` in `func_8006DDBC`,
   `func_8006DE08`, `func_8006DEA4`, `func_8007E964`, `func_8007E9F0`, `func_8007EFB0` (7EDCC geeft vensterpointers mee).
@@ -530,7 +537,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   een `volatile:`-notitie die een `<bestand>.c:<regel>` of `<bestand>.h:<regel>` noemt. Eerste geval: opening
   `func_801458D4` (`strSync` uit de moviesample). Niet bedoeld voor `volatile` die alleen uit de bytes is
   afgeleid (`D_800D300C`, `D_800D3024`): die volgen hun eigen besluit.
-- **Verder versoepeld:** geen. R2 blijft streng, ook al schreef veel C uit de jaren negentig `extern`s in de `.c`. Er
+- **Verder versoepeld:** alleen besluit I (R2 voor `D_8012D790` in twee units, met notitie). R2 blijft verder streng, ook al schreef veel C uit de jaren negentig `extern`s in de `.c`. Er
   is geen overgebleven bron die laat zien dat Media.Vision dat deed, en door de gp-relatieve adressering kost
   een verkeerde `extern` hier echt bytes.
 - **Projectspecifiek (verduidelijking, geen nieuwe rule):**
