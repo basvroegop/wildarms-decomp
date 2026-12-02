@@ -21,20 +21,13 @@ s32 D_800D2CC4;
 u8  D_800D2AD8;
 u8  D_800D2ADC[8];
 
-#ifdef NON_MATCHING
-// NON_MATCHING: same calls, branches and frame; loop wall. GCC strength-reduces the
-// rec->unk_8[i - 1] address of the first inner loop into its own induction register, where
-// retail recomputes ( i - 1 ) << 6 each time; the extra register pushes idx and the hoisted
-// constant 1 out of $s7/$fp. Index, pointer and record-pointer spellings tried. Sweep
-// (2026-12-01): the near twin func_800A1C6C (8CCB8, `make twins A="-t"`) walks an entry pointer
-// and assigns in the tests; ported here it is worse (168 of 170 words): retail indexes
-// rec->unk_8[i] through its own induction pointer, so the index form stays
 /*
 ================
 func_800877E8
 
 Starts an effect of kind with the n entries src in a free one of ctx's 32 effect records, each
-with a free model or obj (func_8006DBF8, from 0x47 down); returns its index, or -1
+with a free model or obj (func_8006DBF8, from 0x47 down); returns its index, or -1. Each entry
+is copied from src and then marked in use (bit 0 of unk_0)
 ================
 */
 s32 func_800877E8( UnkCtx_80071C48 *ctx, s32 kind, s32 n, UnkEffectEntry_80087A74 *src )
@@ -54,17 +47,17 @@ s32 func_800877E8( UnkCtx_80071C48 *ctx, s32 kind, s32 n, UnkEffectEntry_80087A7
         rec->unk_2 = kind;
         rec->unk_4 = n;
         for ( i = 0; i < rec->unk_4; i++, src++ ) {
-            rec->unk_8[i].unk_0 = src->unk_0 | 0x1;
+            rec->unk_8[i].unk_0 = src->unk_0;
+            rec->unk_8[i].unk_0 |= 0x1;
             rec->unk_8[i].unk_1 = src->unk_1;
             rec->unk_8[i].unk_3 = src->unk_3;
             if ( i != 0 ) {
-                rec->unk_8[i].unk_2 = func_8006DBF8( ctx, rec->unk_8[i - 1].unk_2 - 1, rec, i );
-                if ( rec->unk_8[i].unk_2 == 0xFF ) {
+                if ( ( rec->unk_8[i].unk_2 =
+                           func_8006DBF8( ctx, rec->unk_8[i - 1].unk_2 - 1, rec, i ) ) == 0xFF ) {
                     return -1;
                 }
             } else {
-                rec->unk_8[0].unk_2 = func_8006DBF8( ctx, 0x47, rec, 0 );
-                if ( rec->unk_8[0].unk_2 == 0xFF ) {
+                if ( ( rec->unk_8[0].unk_2 = func_8006DBF8( ctx, 0x47, rec, 0 ) ) == 0xFF ) {
                     return -1;
                 }
             }
@@ -87,9 +80,6 @@ s32 func_800877E8( UnkCtx_80071C48 *ctx, s32 kind, s32 n, UnkEffectEntry_80087A7
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/7762C", func_800877E8);
-#endif
 
 /*
 ================
