@@ -256,10 +256,12 @@ INCLUDE_ASM("asm/cdstg059/nonmatchings/5AA4", func_801550CC);
 func_801550CC
 
 Update handler of func_80154DC0's record: cdstg035's wave (func_8015AB9C), every other strip
-for handler 3. Parked with the same wall as there (and the twin cdstg047 func_8015A268): retail
-keeps the strip's lower line i * 2 + 2 as an induction variable (from 2 by 2 * step) and computes
-i * 2 afresh into a register of its own before the odd test; locals for the lines (both, or
-either) do not give it
+for handler 3. 
+Parked, 10 words off (2026-12-02): the strip's upper line as a local y = i * 2 set before the odd
+test and the lower line as ( i + 1 ) * 2 give retail's induction variables (only i * 2 + 2 is
+reduced; i * 2 is computed afresh before the test). Left: retail's v2 is rec->unk_1C / 2 + ( i + 1 )
+with i + 1 computed afresh; spelled so, GCC combines that i + 1 with the two inside the lower lines
+and reduces it (-dL: worth while with three, not with two); without the grouping it adds i, then 1
 ================
 */
 void func_801550CC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
@@ -270,6 +272,7 @@ void func_801550CC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         i;
     s32         odd;
     s32         x;
+    s32         y;
 
     ot = &arg->unk_0[4][4];
     if ( D_8015F634->unk_10 & 0x60000004 ) {
@@ -298,16 +301,17 @@ void func_801550CC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         x = D_8015F634->rsin( ( ( rec->unk_1A + i ) << 5 ) + ( odd << 11 ) ) / 64;
         poly = &D_80155900[buf][i];
         if ( !( D_8015F634->unk_10 & 0x80000004 ) ) {
+            y = i * 2;
             if ( odd ) {
                 poly->x0 = poly->x2 = x - 64;
-                poly->y0 = poly->y1 = i * 2;
+                poly->y0 = poly->y1 = y;
                 poly->x1 = poly->x3 = x + 384;
-                poly->y2 = poly->y3 = i * 2 + 2;
-            } else if ( ( i * 2 + rec->unk_1E ) % 240 < ( i * 2 + 2 + rec->unk_1E ) % 240 ) {
+                poly->y2 = poly->y3 = ( i + 1 ) * 2;
+            } else if ( ( y + rec->unk_1E ) % 240 < ( ( i + 1 ) * 2 + rec->unk_1E ) % 240 ) {
                 poly->x0 = poly->x2 = x - 64;
                 poly->x1 = poly->x3 = x + 384;
-                poly->y0 = poly->y1 = ( i * 2 + rec->unk_1E ) % 240;
-                poly->y2 = poly->y3 = ( i * 2 + 2 + rec->unk_1E ) % 240;
+                poly->y0 = poly->y1 = ( y + rec->unk_1E ) % 240;
+                poly->y2 = poly->y3 = ( ( i + 1 ) * 2 + rec->unk_1E ) % 240;
             }
             poly->u0 = poly->u2 = rec->unk_1A / 2;
             poly->u1 = poly->u3 = rec->unk_1A / 2 + 127;

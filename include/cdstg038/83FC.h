@@ -30,4 +30,16 @@ extern unk800D2D38_t D_801592F8[32];    // the records main runs the program for
 extern unkActorAnim_t       D_801596F8[32]; // the animation records of the records
 extern POLY_FT4             D_80159D00[2][2]; // per buffer: two textured quads side by side
 
+// this unit's data past the program image (its bss; the modules do not model it yet)
+extern DR_MODE              D_80159DA8[2][3];   // per buffer: the draw modes of D_80159F30
+extern POLY_FT4             D_80159DF0[2][4];   // per buffer: four textured quads (func_8015752C)
+extern POLY_G4              D_80159F30[2][3];   // per buffer: shaded bands
+extern DR_TWIN              D_8015A008[2][2];   // per buffer: texture windows
+extern SVECTOR              D_8015A038[2];      // the bands' points
+extern POLY_FT4             D_8015A058[2][5];   // per buffer: five textured quads in a row
+extern SVECTOR              D_8015A1E8[5];      // their points
+extern DR_TWIN              D_8015A210[2][2];   // per buffer: their texture windows
+extern DR_MODE              D_8015A240[2];      // per buffer: the draw mode of D_8015A258
+extern POLY_G4              D_8015A258[2];      // per buffer: a white band
+
 #endif /* CDSTG038_83FC_H */

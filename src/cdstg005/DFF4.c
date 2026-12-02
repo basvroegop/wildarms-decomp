@@ -722,39 +722,120 @@ void func_8015E358( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015E480);
+/*
+================
+func_8015E480
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015EBB8);
+Update handler of func_8015E358's record (state unk_10): the left quad turns (unk_C, 256 per
+frame) about the screen's middle and opens (half size 48 / 4096 and 1 / 256 of the sine of unk_8,
+16 per frame) until unk_8 passes 0x400; its corners stay in D_80160BFC..D_80160C18. Then it
+fades out by 2 from 128 there; then the right quad fades out by 2 from (132, 74), its place
+(unk_14, unk_16) moving by the view's origin every frame, and the record ends
+================
+*/
+void func_8015E480( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long      *ot;
+    POLY_FT4    *poly;
+    s32         cx;
+    s32         cy;
+    // RULE-EXCEPTION: R30, x and y are the corner offsets (state 0) and the quad's place (state
+    // 2): retail keeps both in the same saved registers ($s3, $s2), which state 2 alone (no
+    // calls) would not use
+    s32         x;
+    s32         y;
+    s32         c;
 
-#ifdef NON_MATCHING
+    ot = &arg->unk_0[3][1];
+    cx = D_8015F634->unk_3C->unk_8;
+    cy = D_8015F634->unk_3C->unk_A;
+    switch ( rec->unk_10 ) {
+    case 0:
+        x = D_8015F634->rsin( rec->unk_8 ) * 48 / 4096;
+        y = D_8015F634->rsin( rec->unk_8 ) / 256;
+        D_80160BFC = cx + 160 - ( ( -x ) * D_8015F634->rcos( rec->unk_C )
+                                  - ( -y ) * D_8015F634->rsin( rec->unk_C ) ) / 4096;
+        D_80160C04 = cy + 90 - ( ( -x ) * D_8015F634->rsin( rec->unk_C )
+                                 + ( -y ) * D_8015F634->rcos( rec->unk_C ) ) / 4096;
+        D_80160C00 = cx + 160 - ( x * D_8015F634->rcos( rec->unk_C )
+                                  - ( -y ) * D_8015F634->rsin( rec->unk_C ) ) / 4096;
+        D_80160C0C = cy + 90 - ( x * D_8015F634->rsin( rec->unk_C )
+                                 + ( -y ) * D_8015F634->rcos( rec->unk_C ) ) / 4096;
+        D_80160C08 = cx + 160 - ( ( -x ) * D_8015F634->rcos( rec->unk_C )
+                                  - y * D_8015F634->rsin( rec->unk_C ) ) / 4096;
+        D_80160C14 = cy + 90 - ( ( -x ) * D_8015F634->rsin( rec->unk_C )
+                                 + y * D_8015F634->rcos( rec->unk_C ) ) / 4096;
+        D_80160C10 = cx + 160 - ( x * D_8015F634->rcos( rec->unk_C )
+                                  - y * D_8015F634->rsin( rec->unk_C ) ) / 4096;
+        D_80160C18 = cy + 90 - ( x * D_8015F634->rsin( rec->unk_C )
+                                 + y * D_8015F634->rcos( rec->unk_C ) ) / 4096;
+        poly = &D_801601A8[buf];
+        setXY4( poly, D_80160BFC, D_80160C04, D_80160C00, D_80160C0C, D_80160C08, D_80160C14,
+                D_80160C10, D_80160C18 );
+        addPrim( ot, poly );
+        rec->unk_8 = ( rec->unk_8 + 16 ) & 0xFFF;
+        rec->unk_C = ( rec->unk_C + 256 ) & 0xFFF;
+        if ( rec->unk_8 > 0x400 ) {
+            rec->unk_8 = 128;
+            rec->unk_10++;
+        }
+        break;
+    case 1:
+        poly = &D_801601A8[buf];
+        c = rec->unk_8;
+        setRGB0( poly, c, c, c );
+        setXY4( poly, D_80160BFC, D_80160C04, D_80160C00, D_80160C0C, D_80160C08, D_80160C14,
+                D_80160C10, D_80160C18 );
+        addPrim( ot, poly );
+        rec->unk_8 -= 2;
+        if ( rec->unk_8 == 0 ) {
+            rec->unk_8 = 128;
+            rec->unk_14 = 132;
+            rec->unk_16 = 74;
+            rec->unk_10++;
+        }
+        break;
+    case 2:
+        poly = &D_80160C20[buf];
+        x = rec->unk_14 + cx;
+        y = rec->unk_16 + cy;
+        c = rec->unk_8;
+        setRGB0( poly, c, c, c );
+        setXY4( poly, x, y, x + 56, y, x, y + 32, x + 56, y + 32 );
+        addPrim( ot, poly );
+        rec->unk_14 = x;
+        rec->unk_16 = y;
+        rec->unk_8 -= 2;
+        if ( rec->unk_8 == 0 ) {
+            rec->unk_4 = 0;
+        }
+        break;
+    }
+}
+
 /*
 ================
 func_8015EBB8
 
 Update handler of func_8015E358's record (state unk_10): the left quad slides in from the right
-edge over 32 frames (104 / 16 per frame), then fades out by 2 from 128 where it came to rest
-(D_80160BFC); then the right quad the same (94 / 16 per frame), and the record ends
-
-Parked (scheduling): retail loads the fade into a register with lw and stores the y = 74 corners
-before the colour, the place D_80160BFC after it; in the slides it builds the quad's address
-between the bias and the shift of the / 16
+edge over 32 frames (104 / 16 per frame, its x in D_80160BFC), then fades out by 2 from 128
+where it came to rest; then the right quad the same (94 / 16 per frame), and the record ends
 ================
 */
 void func_8015EBB8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
-    s32         x;
     s32         c;
 
-    ot = arg->unk_0[3];
+    ot = &arg->unk_0[3][1];
     switch ( rec->unk_10 ) {
     case 0:
-        x = 320 - rec->unk_14 * 104 / 16;
+        D_80160BFC = 320 - rec->unk_14 * 104 / 16;
         poly = &D_801601A8[buf];
-        setXY4( poly, x, 74, x + 96, 74, x, 106, x + 96, 106 );
-        addPrim( &ot[1], poly );
-        D_80160BFC = x;
+        setXY4( poly, D_80160BFC, 74, D_80160BFC + 96, 74, D_80160BFC, 106,
+                D_80160BFC + 96, 106 );
+        addPrim( ot, poly );
         if ( ++rec->unk_14 >= 32 ) {
             rec->unk_8 = 128;
             rec->unk_10++;
@@ -764,9 +845,9 @@ void func_8015EBB8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         poly = &D_801601A8[buf];
         c = rec->unk_8;
         setRGB0( poly, c, c, c );
-        x = D_80160BFC;
-        setXY4( poly, x, 74, x + 96, 74, x, 106, x + 96, 106 );
-        addPrim( &ot[1], poly );
+        setXY4( poly, D_80160BFC, 74, D_80160BFC + 96, 74, D_80160BFC, 106,
+                D_80160BFC + 96, 106 );
+        addPrim( ot, poly );
         rec->unk_8 -= 2;
         if ( rec->unk_8 == 0 ) {
             rec->unk_8 = 128;
@@ -775,11 +856,11 @@ void func_8015EBB8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         }
         break;
     case 2:
-        x = 320 - rec->unk_14 * 94 / 16;
+        D_80160BFC = 320 - rec->unk_14 * 94 / 16;
         poly = &D_80160C20[buf];
-        setXY4( poly, x, 74, x + 56, 74, x, 106, x + 56, 106 );
-        addPrim( &ot[1], poly );
-        D_80160BFC = x;
+        setXY4( poly, D_80160BFC, 74, D_80160BFC + 56, 74, D_80160BFC, 106,
+                D_80160BFC + 56, 106 );
+        addPrim( ot, poly );
         if ( ++rec->unk_14 >= 32 ) {
             rec->unk_8 = 128;
             rec->unk_10++;
@@ -789,9 +870,9 @@ void func_8015EBB8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         poly = &D_80160C20[buf];
         c = rec->unk_8;
         setRGB0( poly, c, c, c );
-        x = D_80160BFC;
-        setXY4( poly, x, 74, x + 56, 74, x, 106, x + 56, 106 );
-        addPrim( &ot[1], poly );
+        setXY4( poly, D_80160BFC, 74, D_80160BFC + 56, 74, D_80160BFC, 106,
+                D_80160BFC + 56, 106 );
+        addPrim( ot, poly );
         rec->unk_8 -= 2;
         if ( rec->unk_8 == 0 ) {
             rec->unk_4 = 0;
@@ -799,9 +880,74 @@ void func_8015EBB8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         break;
     }
 }
-#endif
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015EEC0);
+/*
+================
+func_8015EEC0
+
+Update handler of func_8015E358's record (state unk_10): the left quad rises out of the line
+y = 106 over 32 frames, its texture following (its height in D_80160C04), then fades out by 2
+from 128; then the right quad the same, and the record ends
+================
+*/
+void func_8015EEC0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long      *ot;
+    POLY_FT4    *poly;
+    s32         c;
+
+    ot = &arg->unk_0[3][1];
+    switch ( rec->unk_10 ) {
+    case 0:
+        poly = &D_801601A8[buf];
+        D_80160C04 = rec->unk_14;
+        setXY4( poly, 112, 106 - D_80160C04, 208, 106 - D_80160C04, 112, 106, 208, 106 );
+        setUV4( poly, 0, 48, 96, 48, 0, D_80160C04 + 48, 96, D_80160C04 + 48 );
+        addPrim( ot, poly );
+        if ( ++rec->unk_14 > 32 ) {
+            rec->unk_8 = 128;
+            rec->unk_10++;
+        }
+        break;
+    case 1:
+        poly = &D_801601A8[buf];
+        c = rec->unk_8;
+        setRGB0( poly, c, c, c );
+        setXY4( poly, 112, 106 - D_80160C04, 208, 106 - D_80160C04, 112, 106, 208, 106 );
+        setUV4( poly, 0, 48, 96, 48, 0, D_80160C04 + 48, 96, D_80160C04 + 48 );
+        addPrim( ot, poly );
+        rec->unk_8 -= 2;
+        if ( rec->unk_8 == 0 ) {
+            rec->unk_8 = 128;
+            rec->unk_14 = 0;
+            rec->unk_10++;
+        }
+        break;
+    case 2:
+        poly = &D_80160C20[buf];
+        D_80160C04 = rec->unk_14;
+        setXY4( poly, 132, 106 - D_80160C04, 188, 106 - D_80160C04, 132, 106, 188, 106 );
+        setUV4( poly, 96, 48, 152, 48, 96, D_80160C04 + 48, 152, D_80160C04 + 48 );
+        addPrim( ot, poly );
+        if ( ++rec->unk_14 > 32 ) {
+            rec->unk_8 = 128;
+            rec->unk_10++;
+        }
+        break;
+    case 3:
+        poly = &D_80160C20[buf];
+        c = rec->unk_8;
+        setRGB0( poly, c, c, c );
+        setXY4( poly, 132, 106 - D_80160C04, 188, 106 - D_80160C04, 132, 106, 188, 106 );
+        setUV4( poly, 96, 48, 152, 48, 96, D_80160C04 + 48, 152, D_80160C04 + 48 );
+        addPrim( ot, poly );
+        rec->unk_8 -= 2;
+        if ( rec->unk_8 == 0 ) {
+            rec->unk_4 = 0;
+        }
+        break;
+    }
+}
 
 /*
 ================

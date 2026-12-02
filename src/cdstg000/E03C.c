@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include <abs.h>
+#include <inline_c.h>
 #include "cdstg000/E03C.h"
 
 INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8014F040);
@@ -209,6 +210,179 @@ void func_8015D098( s32 n )
 #endif
 
 INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015D4B4);
+
+#ifdef NON_MATCHING
+/*
+================
+func_8015D4B4
+
+Update handler of func_8015D098's record: unless main's flags 0x40000000, while the player
+record's unk_12 is set and its unk_14E is 1, projects the shaded bands 0 and 2 (400 wide; band
+0's height a quarter of the view's x turn, band 2 20 deep) into entry 5 of ordering table 4 with
+their draw modes; unless its unk_F2 is 2 or 3, also band 1 (64 down and 64 deep) and the six
+textured quads (64 x 48, 128 deep) into entry 1 of ordering table 0 inside their texture
+windows, the texture scrolled by the layer's place (x / 4, y / 8) and the frame count
+D_8015F638 / 2; the frame count goes up by one
+
+Parked: exact except the frame (2026-12-02). Retail has a 0x20-byte frame of which only the
+SVECTOR at sp+0 is used: 16 unused bytes at sp+8 (a VECTOR's size), as in cdstg001's
+func_80153F40 and the grid updates of cdstg073 / 125; no sibling has a real local in that slot
+(decision B2, deferred). The band points go through a pointer (the first field by register, the
+others by address, as retail), the texture u as one expression per pair
+================
+*/
+void func_8015D4B4( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    unk80120280_t   *layer;
+    unk8012CD38_t   *view;
+    unk801341E8_t   *player;
+    POLY_G4         *band;
+    POLY_FT4        *poly;
+    u_long          *ot;
+    SVECTOR         v;
+    SVECTOR         *p;
+    s32             x;
+    s32             y;
+    s32             k;
+
+    if ( D_8015F634->unk_10 & 0x40000000 ) {
+        return;
+    }
+    layer = D_8015F634->unk_1C[0];
+    x = layer->unk_C;
+    view = layer->unk_4;
+    if ( x < 0 ) {
+        x = layer->unk_8 * 16 + x % ( layer->unk_8 * 16 );
+    }
+    y = layer->unk_10;
+    if ( y < 0 ) {
+        y = layer->unk_A * 16 + y % ( layer->unk_A * 16 );
+    }
+    player = D_8015F634->unk_18->unk_410;
+    ot = &arg->unk_0[4][4];
+    if ( player->unk_12 != 0 && player->unk_14E == 1 ) {
+        v.vz = 0;
+        p = D_80160238;
+        band = &D_80160160[buf][0];
+        v.vx = p->vx;
+        v.vy = p->vy;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &band->x0 );
+        v.vx = p->vx + 400;
+        v.vy = p->vy;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &band->x1 );
+        v.vx = p->vx;
+        v.vy = p->vy - view->unk_4.vx / 4;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &band->x2 );
+        v.vx = p->vx + 400;
+        v.vy = p->vy - view->unk_4.vx / 4;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &band->x3 );
+        addPrim( &ot[1], band );
+        addPrim( &ot[1], &D_80160118[buf][0] );
+        p += 2;
+        band = &D_80160160[buf][2];
+        v.vy = p->vy;
+        v.vx = p->vx;
+        v.vz = p->vz;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &band->x0 );
+        v.vx = p->vx + 400;
+        v.vz = p->vz;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &band->x1 );
+        v.vx = p->vx;
+        v.vz = p->vz - 20;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &band->x2 );
+        v.vx = p->vx + 400;
+        v.vz = p->vz - 20;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &band->x3 );
+        addPrim( &ot[1], band );
+        addPrim( &ot[1], &D_80160118[buf][2] );
+    }
+    player = D_8015F634->unk_18->unk_410;
+    if ( player->unk_F2 != 2 && player->unk_F2 != 3 && player->unk_12 != 0
+         && player->unk_14E == 1 ) {
+        p = &D_80160238[1];
+        band = &D_80160160[buf][1];
+        v.vx = p->vx;
+        v.vy = p->vy;
+        v.vz = p->vz;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &band->x0 );
+        v.vx = p->vx + 400;
+        v.vy = p->vy;
+        v.vz = p->vz;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &band->x1 );
+        v.vx = p->vx;
+        v.vy = p->vy + 64;
+        v.vz = p->vz - 64;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &band->x2 );
+        v.vx = p->vx + 400;
+        v.vy = p->vy + 64;
+        v.vz = p->vz - 64;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &band->x3 );
+        addPrim( &ot[1], band );
+        addPrim( &ot[1], &D_80160118[buf][1] );
+        ot = arg->unk_0[0];
+        addPrim( &ot[1], &D_80160468[buf][1] );
+        for ( k = 0; k < 6; k++ ) {
+            p = &D_80160438[k];
+            v.vx = p->vx;
+            v.vy = p->vy;
+            v.vz = p->vz;
+            poly = &D_80160258[buf][k];
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x0 );
+            v.vx = p->vx + 64;
+            v.vy = p->vy;
+            v.vz = p->vz;
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x1 );
+            v.vx = p->vx;
+            v.vy = p->vy + 48;
+            v.vz = p->vz - 128;
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x2 );
+            v.vx = p->vx + 64;
+            v.vy = p->vy + 48;
+            v.vz = p->vz - 128;
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x3 );
+            poly->u0 = poly->u2 = x / 4 % 128 + k % 2 * 64;
+            poly->u1 = poly->u3 = x / 4 % 128 + k % 2 * 64 + 64;
+            poly->v0 = poly->v1 = ( -D_8015F638 >> 1 ) + y / 8 & 0x7F;
+            poly->v2 = poly->v3 = ( ( -D_8015F638 >> 1 ) + y / 8 & 0x7F ) + 64;
+            addPrim( &ot[1], poly );
+        }
+        addPrim( &ot[1], &D_80160468[buf][0] );
+    }
+    D_8015F638++;
+}
+#endif
 
 /*
 ================

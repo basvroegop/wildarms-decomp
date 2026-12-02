@@ -524,6 +524,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Open uit main-lane 14 (2026-12-02):** `game_tables.h`: `char *D_8001B000[11]` (de commandotitels) en `char *D_8001D5F4`
   ("Force limited to once a turn!") van `7EDCC.h`; 5BA18.h/6C9EC.h: `arg0` als `unkWindow_t *` in `func_8006DDBC`,
   `func_8006DE08`, `func_8006DEA4`, `func_8007E964`, `func_8007E9F0`, `func_8007EFB0` (7EDCC geeft vensterpointers mee).
+- **Open uit CDSTG deel 12 (2026-12-02):** `game_state.h` `unk8010DFB8_t`: `s32 unk_B8` op +0xB8 (nu in `unk_A0[0x1C]`); cdstg046 `func_80159500` leest en wist hem als woord.
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;

@@ -98,9 +98,6 @@ void func_80156118( unk800D2D38_t *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdstg104/nonmatchings/6D84", func_801561C8);
-
-#ifdef NON_MATCHING
 /*
 ================
 func_801561C8
@@ -108,13 +105,7 @@ func_801561C8
 Init handler: takes the first three free records for handler n (unk_10 cleared), placed k / 1..3
 of the way along a line at angle 0x400, 48 long, from (196, 824) (in 16ths, unk_8 and unk_C), with
 a step (unk_14, unk_16) of 1 / 16 of the way back, and each its own animation record (resource
-401, mode 1, entry k, black) there. Both offsets use rsin (rcos for z may have been meant)
-
-Parked, 7 words off: count * 48 * rsin( 0x400 ) gives retail's grouping (GCC 2.7 reassociates
-it to count * ( rsin * 48 ): shifts, then the mult). Left: retail increments the count after the
-first rsin call (and keeps 0x400 in the call's delay slot); count++ as a statement before the
-line stays before the call; ++count inside the expression goes after it, but then sched2 puts it
-in the call's delay slot and 0x400 into the branch before
+401, mode 1, entry k, black) there; k is the count of records taken so far plus one
 ================
 */
 void func_801561C8( s32 n )
@@ -132,9 +123,9 @@ void func_801561C8( s32 n )
         if ( rec->unk_4 == 0 ) {
             rec->unk_4 = n;
             rec->unk_10 = 0;
-            count++;
-            rec->unk_8 = ( 196 - count * 48 * D_8015F634->rsin( 0x400 ) / 4096 ) * 16;
-            rec->unk_C = ( count * 48 * D_8015F634->rsin( 0x400 ) / 4096 + 824 ) * 16;
+            rec->unk_8 = ( 196 - ( count + 1 ) * 48 * D_8015F634->rsin( 0x400 ) / 4096 ) * 16;
+            // rsin again, as retail (rcos may have been meant)
+            rec->unk_C = ( ( count + 1 ) * 48 * D_8015F634->rsin( 0x400 ) / 4096 + 824 ) * 16;
             rec->unk_14 = ( 196 - rec->unk_8 / 16 ) / 16;
             rec->unk_16 = ( 824 - rec->unk_C / 16 ) / 16;
             rec->unk_0 = &D_80156EF8[i];
@@ -144,14 +135,14 @@ void func_801561C8( s32 n )
             rec->unk_0->unk_20 = 0;
             rec->unk_0->unk_1D = 1;
             rec->unk_0->unk_10 = 401;
-            rec->unk_0->unk_14 = count;
+            rec->unk_0->unk_14 = count + 1;
             rec->unk_0->unk_26.vx = rec->unk_8 / 16 - D_8015F634->unk_1C[0]->unk_C - 160;
             rec->unk_0->unk_26.vy = rec->unk_C / 16 - D_8015F634->unk_1C[0]->unk_10 - 120;
             rec->unk_0->unk_26.vz = 0;
+            count++;
         }
     }
 }
-#endif
 
 /*
 ================

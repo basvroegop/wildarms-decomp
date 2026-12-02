@@ -5,6 +5,38 @@
 #include <abs.h>
 #include "cdstg038/83FC.h"
 
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F040);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F088);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F08C);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F0A0);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F0A4);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F190);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F194);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F198);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F3CC);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F3D0);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F4FC);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F500);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014FA24);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014FA28);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_80151110);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_80151114);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_80151118);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8015111C);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_80151158);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8015115C);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_80151180);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8015118C);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_80151198);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_801511A4);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_801511B0);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_801511F8);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_801511FC);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_80151214);
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_80151218);
+// the texture windows of func_8015752C (its RECT tw[3]; goes once that function is C)
+INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_801573E4);
+
 /*
 ================
 func_801573FC
@@ -58,6 +90,140 @@ void func_801574A0( void )
 }
 
 INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_8015752C);
+
+#ifdef NON_MATCHING
+/*
+================
+func_8015752C
+
+Init handler: turns every record of handler 1 to handler n; if there was none, takes the first
+free record for handler n and sets up both buffers' four textured quads (D_80159DF0), the row of
+five textured quads (D_8015A058) and their points (D_8015A1E8: x -160 + 64 k, y -48), the texture
+windows from the local RECTs, two shaded bands (D_80159F30) with their points D_8015A038 and draw
+modes, and a white band (D_8015A258) with its draw mode
+
+Parked (2026-12-02): the quads' texture coordinates are chained assignments (retail stores them
+in pairs: v2 = v3, u0 = u2, u1 = u3, v0 = v1); the INCLUDE_RODATA list moved to the top so the
+RECT initializer can follow it. Left are registers: retail hoists the clut 0x7A0A and the -48 of
+the row loop into the buffer loop (loop.c here finds -48 not desirable) and spills the row's
+base, which shifts the allocation of the whole function (frame 0x48 here 0x40)
+================
+*/
+void func_8015752C( s32 n )
+{
+    RECT            tw[3] = { { 0, 0, 64, 128 }, { 0, 0, 256, 256 }, { 128, 0, 128, 128 } };
+    unk800D2D38_t   *rec;
+    POLY_FT4        *poly;
+    POLY_G4         *band;
+    SVECTOR         *p;
+    s32             count;
+    s32             i;
+    s32             buf;
+    s32             k;
+
+    count = 0;
+    rec = D_801592F8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 1 ) {
+            rec->unk_4 = n;
+            count++;
+        }
+    }
+    if ( count != 0 ) {
+        return;
+    }
+    rec = D_801592F8;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->unk_4 == 0 ) {
+            rec->unk_4 = n;
+            rec->unk_0 = NULL;
+            for ( buf = 0; buf < 2; buf++ ) {
+                poly = &D_80159DF0[buf][0];
+                poly->tag = 9 << 24;
+                setcode( poly, 0x2D );
+                poly->tpage = getTPage( 0, 1, 704, 0 );
+                poly->clut = getClut( 0, 486 );
+                poly->u0 = poly->u2 = 0;
+poly->u1 = poly->u3 = 255;
+poly->v0 = poly->v1 = 0;
+poly->v2 = poly->v3 = 80;
+                poly = &D_80159DF0[buf][1];
+                poly->tag = 9 << 24;
+                setcode( poly, 0x2D );
+                poly->tpage = getTPage( 0, 1, 704, 0 );
+                poly->clut = getClut( 0, 486 );
+                poly->u0 = poly->u2 = 0;
+poly->u1 = poly->u3 = 255;
+poly->v0 = poly->v1 = 80;
+poly->v2 = poly->v3 = 144;
+                poly = &D_80159DF0[buf][2];
+                poly->tag = 9 << 24;
+                setcode( poly, 0x2D );
+                poly->tpage = getTPage( 0, 1, 704, 0 );
+                poly->clut = getClut( 0, 486 );
+                poly->u0 = poly->u2 = 0;
+poly->u1 = poly->u3 = 64;
+poly->v0 = poly->v1 = 144;
+poly->v2 = poly->v3 = 224;
+                poly = &D_80159DF0[buf][3];
+                poly->tag = 9 << 24;
+                setcode( poly, 0x2D );
+                poly->tpage = getTPage( 0, 1, 704, 0 );
+                poly->clut = getClut( 0, 486 );
+                poly->u0 = poly->u2 = 64;
+poly->u1 = poly->u3 = 128;
+poly->v0 = poly->v1 = 144;
+poly->v2 = poly->v3 = 208;
+                setStgTexWindow( &D_8015A008[buf][1], &tw[1] );
+                for ( k = 0; k < 5; k++ ) {
+                    poly = &D_8015A058[buf][k];
+                    poly->tag = 9 << 24;
+                    setcode( poly, 0x2D );
+                    poly->tpage = getTPage( 0, 1, 832, 0 );
+                    poly->clut = getClut( 160, 488 );
+                    p = &D_8015A1E8[k];
+                    p->vx = k * 64 - 160;
+                    p->vy = -48;
+                    p->vz = 0;
+                }
+                setStgTexWindow( &D_8015A210[buf][0], &tw[2] );
+                setStgTexWindow( &D_8015A210[buf][1], &tw[1] );
+                band = &D_80159F30[buf][0];
+                band->tag = 8 << 24;
+                setcode( band, 0x3A );
+                setRGB0( band, 232, 240, 184 );
+                setRGB1( band, 232, 240, 184 );
+                setRGB2( band, 0, 0, 0 );
+                setRGB3( band, 0, 0, 0 );
+                D_8015A038[0].vx = -160;
+                D_8015A038[0].vy = -112;
+                D_8015A038[0].vz = 0;
+                setStgDrawMode( &D_80159DA8[buf][0], 0, 1, getTPage( 0, 1, 0, 0 ) );
+                band = &D_80159F30[buf][1];
+                band->tag = 8 << 24;
+                setcode( band, 0x3A );
+                setRGB0( band, 174, 180, 138 );
+                setRGB1( band, 174, 180, 138 );
+                setRGB2( band, 0, 0, 0 );
+                setRGB3( band, 0, 0, 0 );
+                D_8015A038[1].vx = -160;
+                D_8015A038[1].vy = -48;
+                D_8015A038[1].vz = 0;
+                setStgDrawMode( &D_80159DA8[buf][1], 0, 1, getTPage( 0, 1, 0, 0 ) );
+                band = &D_8015A258[buf];
+                band->tag = 8 << 24;
+                setcode( band, 0x38 );
+                setRGB0( band, 255, 255, 255 );
+                setRGB1( band, 255, 255, 255 );
+                setRGB2( band, 255, 255, 255 );
+                setRGB3( band, 255, 255, 255 );
+                setStgDrawMode( &D_8015A240[buf], 0, 1, getTPage( 0, 1, 0, 0 ) );
+            }
+            return;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_80157B24);
 
@@ -437,62 +603,3 @@ void func_80158F98( void )
     D_8015F634->unk_60 = 0x80040006;
 }
 
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F040);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F088);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F08C);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F0A0);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F0A4);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F190);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F194);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F198);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F3CC);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F3D0);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F4FC);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F500);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014FA24);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014FA28);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_80151110);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_80151114);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_80151118);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8015111C);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_80151158);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8015115C);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_80151180);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8015118C);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_80151198);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_801511A4);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_801511B0);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_801511F8);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_801511FC);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_80151214);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_80151218);
-
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_801573E4);

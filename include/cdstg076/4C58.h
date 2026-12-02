@@ -64,7 +64,7 @@ void func_8015596C( unk800D2D38_t *rec );
 void func_80155AA4( s32 n );
 void func_80155B8C( unk800D2D38_t *rec );
 void func_80155D5C( s32 n );
-void func_80155EDC( unk800D2D38_t *rec, char **argv, u32 arg );
+void func_80155EDC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
 void func_80155C70( s32 i );
 int  main( int argc, char **argv );
 
@@ -84,10 +84,13 @@ extern s16                  D_80158EF8[128];    // the points' order (func_80155
 extern unk800D2D38_t        D_80158FF8[32]; // the records main runs the program for
 extern unkActorAnim_t       D_801593F8[32]; // the animation records of the records
 extern unkStage076Work_t    D_80159A00;     // the work area
+extern s16                  D_8015DC30[128];    // the points' depth when last drawn (func_80155EDC)
+extern s16                  D_8015DD38[128];    // the points drawn this frame, or -1
 extern unkStage076Work_t    *D_8015DE50;    // points at D_80159A00 (func_80153C58)
 extern SVECTOR              D_8015DE38;     // the points' turn
 extern VECTOR               D_8015DE40;     // their scale
 extern VECTOR               D_8015DE58;     // their translation
+extern MATRIX               D_8015DE68;     // their matrix (func_80155EDC)
 extern s32                  D_8015DE8C;     // layer record 0's unk_C when func_80154958 ran
 extern SVECTOR              D_8015DE90[];
 extern s32                  D_8015E290;     // and its unk_10

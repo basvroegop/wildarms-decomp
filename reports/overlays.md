@@ -1040,6 +1040,20 @@ From the merge commit (the lane was stopped before writing this section):
   (retail's grouping after GCC's reassociation); left is where the count's increment lands
   relative to the first rsin call. 106 `func_801592C0`: the shape pointer set inside the loop is
   hoisted after i as in retail, but the register order still differs (not adopted, 68 words).
+- **New drafts (parked):**
+  - 000 `func_8015D4B4` (the bands and textured quads through the GTE): exact except the frame:
+    16 unused bytes at sp+8 (a VECTOR's size) beside the used SVECTOR at sp+0, the same as
+    cdstg001 `func_80153F40` and the grid updates of 073 / 125 (B2 without a sibling, deferred).
+    The band points go through a pointer (`p = D_80160238; ... p += 2;`): retail reads the first
+    field by register and the others by address, which is what GCC makes of a pointer known to
+    hold a constant address; the texture u as one expression per pair; the second ordering table
+    in the same `ot`;
+  - 038 `func_8015752C` (init of the quads, bands and texture windows): the texture coordinates
+    are chained assignments (retail stores the pairs v2 = v3, u0 = u2, u1 = u3, v0 = v1), the
+    unit's INCLUDE_RODATA list moved to the top so the local `RECT tw[3]` initializer can follow
+    it (D_801573E4 stays last until the function is C). Left are registers: retail hoists the
+    clut 0x7A0A and the -48 of the row loop into the buffer loop (here loop.c finds -48 not
+    desirable) and spills the row's base, which shifts the whole allocation (frame 0x48 / 0x40).
 - **Tried without result:** 000 `func_8015D03C` (the full chain gives the record in a0, the
   result register still differs), 005 `func_8015D310` (exact only with the permuter's
   `ring = 0x48; ring -= z`), 035 `func_8015B7CC` (a 20-minute permuter run: best state a
@@ -1050,11 +1064,60 @@ From the merge commit (the lane was stopped before writing this section):
   `perm_lines.py` try every order of a declaration block or of given statements after an
   anchor.
 
+### Part 12: per-use offsets, globals drawn from, the wave family's induction variables
+
+- **Closed (5):** 104 `func_801561C8`; 076 `func_80155EDC` (the GTE points); 005 `func_8015E480`
+  (the turning quad), `func_8015EBB8`, `func_8015EEC0` (the sliding and rising quads).
+- **Forms that closed functions** (each an A/B in the real unit, plain C):
+  - *the entry as `count + 1`, `count++` at the end of the block* (104 `func_801561C8`): retail
+    increments the count after the first `rsin` call; a statement before the line, or `++count`
+    in the expression, puts it before (or into the call's delay slot). With `( count + 1 )` in the
+    uses CSE keeps the sum, and the increment at the end becomes the add retail has;
+  - *a global set first and drawn from* (005 `func_8015EBB8`, as `func_8015EEC0`):
+    `D_80160BFC = 320 - rec->unk_14 * 104 / 16;` before the quad's address, then `setXY4` from
+    `D_80160BFC`. The old draft's local `x` with the store after `addPrim` scheduled differently;
+  - *generic locals shared by states* (005 `func_8015E480`): the corner offsets of state 0 and the
+    place of state 2 live in the same saved registers, which state 2 (no calls) would not use, so
+    they are the same `x`, `y` (`RULE-EXCEPTION: R30`); the colour read once into `c`;
+  - *the primitive's address as a pointer local after the point's last field* (076
+    `func_80155EDC`), and for the second loop's `D_8015DD38[i]`.
+- **The wave family (035 `func_8015AB9C`, 049 `func_8015A824`, 059 `func_801550CC`) to 10 words:**
+  the strip's upper line as a local `y = i * 2` set just before the odd test (one use, so loop.c
+  does not reduce it, and it is computed afresh as retail does) and the lower line as
+  `( i + 1 ) * 2` (one reduced induction variable from 2, by `2 * step`). Left: retail's v2 is
+  `rec->unk_1C / 2 + ( i + 1 )` with `i + 1` computed afresh; spelled so, loop.c combines that
+  `i + 1` with the two inside the lower lines and finds the three worth reducing (`-dL`: two are
+  not, 124 vs 187); without the grouping GCC adds `i`, then 1. 047, 036 and 118 have no drafts yet
+  (the same body with other constants).
+- **Improved, still parked:**
+  - 005 `func_8015D310`: exact with `m = 0x48; m -= actor->z;` and `n * n` written as
+    `( 0x250 - x ) * ( 0x250 - x )`, plus `n`, `m` reused for the index/distance and dz/ring
+    (`/tmp/lane-cdstg-12/d310/g1.c`); not adopted (the 0x48 form is register steering);
+  - 035 `func_8015B7CC` (and 118 `func_801578CC`): `x = anim->unk_26.vx + 160 + view->unk_C`
+    gives retail's association (`vx + ( C + 160 )`); left are the loads of the view's four fields
+    (retail loads all four before the first division and reuses the view's register for the
+    layer), 39 words; statement orders do not change the schedule;
+  - 062 `func_80159008`: `abs()` (abs.h) gives retail's registers for ddx / adx (copy, then
+    negate) but negates in place; the ternary keeps GCC's CSE swap (`adx = minus; ddx = adx`,
+    cse.c's copy swap when adx is used later than ddx). Open.
+- **Tried without result:** 000 `func_8015D03C` (`r = 0` first moves the record to a0, but the
+  result lands in v1: unk_12 must be allocated after a value already in v0); 083 `func_80152B24`
+  (loop.c's movable budget: retail stops one constant earlier; all statement orders of the strip
+  store); 020 / 003 (setXYWH, all four corner forms: the kind's load stays late unless x1 is
+  `div + w - 128 + x`, which then adds in another order); 076 `func_80154A5C` (statement orders).
+- **Header request (not applied, `include/main` is not this lane's):** 046 `func_80159500` (the
+  behaviour of argv's actor, not drafted) reads and clears `D_8015F634->unk_44->unk_B8` as a word
+  (`lw`/`sw` at +0xB8 of `unk8010DFB8_t`, inside `unk_A0[0x1C]`): a member `s32 unk_B8` at +0xB8.
+- **Tools** (`/tmp/lane-cdstg-12/`, not committed): `fc.py` now also prints a sequence diff
+  (`-d`, relocations masked on both sides) and runs any number of variants from a script file;
+  `dump.sh` compiles one variant with cc1 dumps (`-dl -dg`, `-dL`, `-dS`) and cuts out the
+  function; `putdraft.py` replaces a parked draft and its note.
+
 ### Progress (`make progress`)
 
-All 127 modules: 1724 of 1755 functions in C under the rules (before lane 1: 2; after lane 1:
+All 127 modules: 1729 of 1755 functions in C under the rules (before lane 1: 2; after lane 1:
 911; after part 2: 1089; after part 3: 1129; after part 4: 1244; after part 5: 1370; after part 6:
-1455; after part 7: 1557; after part 8: 1582; after part 9: 1660; after part 10: 1711; after part 11: 1724). Map code all C since part 9:
+1455; after part 7: 1557; after part 8: 1582; after part 9: 1660; after part 10: 1711; after part 11: 1724; after part 12: 1729). Map code all C since part 9:
 045, 089, 091, 092, 107 (and 050's unit B988); since part 10: 018, 019, 037, 044, 067,
 071, 119, 120, 122. Programs whose map code is all
 C: 074, 078, 100, 127, 048, 124 (and the 19 without map code), and since part 5 030, 031, 032, 033,

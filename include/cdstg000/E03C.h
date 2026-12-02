@@ -7,7 +7,7 @@
 
 s32  func_8015EAA0( s32 kind );
 void func_8015D098( s32 n );
-void func_8015D4B4( unk800D2D38_t *rec, char **argv, u32 arg );
+void func_8015D4B4( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
 void func_8015DD98( s32 n );
 void func_8015E028( unk800D2D38_t *rec );
 void func_8015E404( s32 n );
@@ -39,6 +39,7 @@ extern unkActorAnim_t       D_8015FB10[32];     // the animation records of the 
 extern unkStageHandler_t    D_8015F694[9];
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
+extern u32                  D_8015F638;         // a frame count (func_8015D4B4)
 extern DR_MODE              D_80160118[2][3];   // per buffer: the draw modes of D_80160160
 extern POLY_G4              D_80160160[2][3];   // per buffer: three shaded bands
 extern SVECTOR              D_80160238[3];      // their points

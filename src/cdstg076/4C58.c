@@ -1000,7 +1000,80 @@ void func_80155D5C( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/4C58", func_80155EDC);
+/*
+================
+func_80155EDC
+
+Update handler of func_80155D5C's record: turns, scales and moves the points' matrix D_8015DE68
+(D_8015DE38, D_8015DE40, D_8015DE58) into the GTE; a point still waiting (D_80158EF8) counts
+down and is not drawn, the others come 160 nearer (started again by func_80155C70 at 0x200 or
+less) and get their 12 x 12 quad projected around them; then the quads drawn this frame
+(D_8015DD38) go into entry 1 of the fourth ordering table
+================
+*/
+void func_80155EDC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long      *ot;
+    POLY_FT4    *poly;
+    SVECTOR     v;
+    s32         i;
+
+    ot = &arg->unk_0[3][1];
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    D_8015F634->RotMatrix( &D_8015DE38, &D_8015DE68 );
+    D_8015F634->ScaleMatrix( &D_8015DE68, &D_8015DE40 );
+    D_8015F634->TransMatrix( &D_8015DE68, &D_8015DE58 );
+    gte_SetRotMatrix( &D_8015DE68 );
+    gte_SetTransMatrix( &D_8015DE68 );
+    for ( i = 0; i < 128; i++ ) {
+        if ( D_80158EF8[i] != 0 ) {
+            D_80158EF8[i]--;
+            D_8015DC30[i] = D_8015DE90[i].vz;
+            D_8015DD38[i] = -1;
+        } else {
+            D_8015DE90[i].vz -= 160;
+            if ( D_8015DE90[i].vz <= 0x200 ) {
+                func_80155C70( i );
+            }
+            v.vx = D_8015DE90[i].vx - 6;
+            v.vy = D_8015DE90[i].vy - 6;
+            v.vz = D_8015DE90[i].vz;
+            poly = &D_801566F8[buf][i];
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x0 );
+            v.vx = D_8015DE90[i].vx + 6;
+            v.vy = D_8015DE90[i].vy - 6;
+            v.vz = D_8015DE90[i].vz;
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x1 );
+            v.vx = D_8015DE90[i].vx - 6;
+            v.vy = D_8015DE90[i].vy + 6;
+            v.vz = D_8015DE90[i].vz;
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x2 );
+            v.vx = D_8015DE90[i].vx + 6;
+            v.vy = D_8015DE90[i].vy + 6;
+            v.vz = D_8015DE90[i].vz;
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x3 );
+            D_8015DC30[i] = D_8015DE90[i].vz;
+            D_8015DD38[i] = i;
+        }
+    }
+    for ( i = 0; i < 128; i++ ) {
+        if ( D_8015DD38[i] != -1 ) {
+            poly = &D_801566F8[buf][D_8015DD38[i]];
+            addPrim( ot, poly );
+        }
+    }
+}
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_80156668[12] = {
