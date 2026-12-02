@@ -3115,6 +3115,12 @@ INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800365D8);
 // statement: a temp-split (decomp-code-rules section F), so not taken. The control family's
 // exact states (46) instead wrap one statement near the x clamp in "do { } while (0)" -- the
 // section F pointer to a macro; which macro is open.
+// Sweep 2 (2026-12-02): the x clamp's third test split like the z clamp's (D_8012D108.unk_1C first,
+// then the direction test, each with x = nx): worse (670 against 55); x + mx at its uses and the
+// edge test as D_800D2E88[2] - D_800D3064 < nx: worse. Permuter control 5 minutes: 16 exact states,
+// each either the split right-edge clamp or a do { } while ( 0 ) around one x = nx (the clamp's
+// third arm or the unk_1C arm of the D_800D2FB4 branch): x needs one more weighted reference, as in
+// 33EE8 func_8004A45C (closed by an assignment in two arms); no such natural arm found here yet
 /*
 ================
 func_800365D8

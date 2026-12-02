@@ -583,6 +583,9 @@ INCLUDE_ASM("asm/main/nonmatchings/62670", func_80074DA8);
 // s16 x and the condition shapes do not change it. Sweep (2026-12-01): the draft called
 // func_800798F4 without ctx (stale since 6824C.h gave it the parameter; fixed, retail passes ctx
 // in $a0); a unit pointer local is worse (21 words); permuter default 6 minutes: best 405
+// Sweep 2 (2026-12-02): -dg: ctx is allocated before x; retail gives x its register first. Tried:
+// no x local (2158 against 495), x block-scoped or declared first (503), a group pointer for
+// ctx->unk_25E8 before or in the loop (920..1653)
 /*
 ================
 func_80074DA8

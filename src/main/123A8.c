@@ -125,12 +125,14 @@ void func_800231F0( u_char intr, u_char *result )
     }
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: byte-exact draft, parked on the deferred row "CVECTOR/DVECTOR als woord
-// gebruikt": it clears a missing file's CD position as a word through a cast-pun of the CdlLOC
-// (R4). The table is words (boot fills it as words, with -1 at the end), but neither a union
-// member nor an s32 table gives retail's reload of D_800D2580 after each store: GCC 2.7 then
-// hoists the load out of the loop. Only the pun of the CdlLOC address keeps the reload.
+/* Clears CD position loc, as one word (invented name, R7) */
+// RULE-EXCEPTION: R4, decision K: the four bytes of a CdlLOC cleared as one word. Measured in
+// func_80023220 (retail 0xF4 bytes): four byte stores give 0x100 bytes; D_800D2580 as a union of
+// CdlLOC and u_long (or an s32 table) gives 0xEC: GCC 2.7 then hoists the load of D_800D2580 out
+// of the loop, where retail reloads it after each store, as only the store through the
+// position's address gives
+#define clearCdLoc( loc )       ( *(u_long *)( loc ) = 0 )
+
 /*
 ================
 func_80023220
@@ -168,13 +170,10 @@ void func_80023220( void )
     entry = D_800D2D80;
     for ( i = 0; i < 256; i++, entry++ ) {
         if ( entry->unk_0 == 0 ) {
-            *(u_long *)&D_800D2580[i] = 0;
+            clearCdLoc( &D_800D2580[i] );
         }
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/123A8", func_80023220);
-#endif
 
 /*
 ================

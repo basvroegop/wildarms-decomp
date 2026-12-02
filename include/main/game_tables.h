@@ -181,6 +181,9 @@ extern char             D_80011B00[4][19];  // the class names ("Outcast", "Swor
 extern char             D_80011B4C[5][7];   // the condition words ("WORST" .. "BEST";
                                             // func_8005F278)
 extern char             *D_80011B74[];      // icon captions
+extern char             *D_8001B000[11];    // the captions of the battle commands, by their
+                                            // unk_15 ("Fight: Attack the enemy." ..; 7EDCC)
+extern char             *D_8001D5F4;        // "Force limited to once a turn!" (7EDCC, 858BC)
 extern unkEntryName_t   *D_80011C3C[];
 extern char             *D_80012B18[];
 extern UnkStruct_800139CC D_800139CC[];

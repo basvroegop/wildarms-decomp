@@ -234,12 +234,6 @@ void func_800A9F74( void )
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9FBC);
 
-INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800AAB04);
-#ifdef NON_MATCHING
-// not exact (10 words): in the single-entry branch retail loads id, then stores D_800D2554 = -7
-// and reads D_800D2558 after D_80011C3C[id]; GCC puts the store before the id load (this order)
-// or sinks it past D_80011C3C[id] (id first: 19 words). Calls, CFG and registers agree
-// (register/schedule wall, permuter)
 /*
 ================
 func_800AAB04
@@ -287,8 +281,8 @@ void func_800AAB04( u_long *ot, s32 arg1 )
         }
     } else {
         func_80057ADC( ot, &D_800DD50C );
-        D_800D2554.unk_0 = -7;
         id = D_8010E6C0[D_800DD4C8.unk_24[0]];
+        D_800D2554.unk_0 = -7;
         func_80057704( 25, 24, D_800D2558, 0, D_800D2990, D_80011C3C[id]->unk_1 );
         func_80057704( 8, 80, 4, 0, D_800195B0[21] );
         D_800D2554.unk_0 = 8;
@@ -331,7 +325,6 @@ void func_800AAB04( u_long *ot, s32 arg1 )
     }
 }
 
-#endif
 
 /*
 ================

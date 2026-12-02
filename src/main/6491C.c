@@ -965,6 +965,10 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800784E4);
 // Exact with a static inline that only forwards the five arguments (no evidence for one), not
 // with one call after the branch, a ternary, or locals for ot and the layer. The B2 locals pos,
 // rot and lm (func_80077D08's, as in func_80078280) are in place
+// Sweep 2 (2026-12-02): the cause is the order of the argument set-up: calls.c stores the stack
+// argument before it loads the register arguments, and ot[k] stays a memory operand until then, so
+// the arms differ in their last loads and only the jal is shared; the forwarder's parameters are
+// loaded early. A per-arm local for ot[k] is worse (1361 against 445)
 /*
 ================
 func_800787E0

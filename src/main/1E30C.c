@@ -36,6 +36,8 @@ func_8002EF54
 
 Queues one entry for func_8002EFC0: its kind and flags, its rect and its data. Register wall:
 retail keeps the count in $v0 and the offsets in $v1, this keeps them the other way round
+Sweep 2 (2026-12-02): the count increment in the last index (D_8011FE38[D_800D2E58++]) and setRECT
+for the rectangle: worse (965..2605 against 70)
 ================
 */
 void func_8002EF54( s32 flags, s32 x, s32 y, s32 w, s32 h, char *data )

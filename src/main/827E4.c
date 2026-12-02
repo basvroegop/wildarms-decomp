@@ -574,13 +574,6 @@ UnkStruct_800139CC *func_800950C8( s32 id )
     return &D_800139CC[id];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_800950E4);
-#ifdef NON_MATCHING
-// not exact: retail tests D_800D2C50 in each arm (only the flags & 2 tail is shared); GCC
-// merges the two tests into one. Sweep (2026-12-01): one `return flags & 2;` after the if/else,
-// each arm keeping its own test and `return flags & 1;`: GCC cross-jumps the two tests (0xA4
-// bytes, retail 0xC0). Retail's first arm branches to the shared tail on a clear bit, the second
-// returns flags & 1 from its delay slot, so the two test sequences differed in the original
 /*
 ================
 func_800950E4
@@ -597,19 +590,12 @@ s32 func_800950E4( s32 id )
     ctx = D_800D2DB8;
     if ( D_80134BD8.unk_0[D_800D2C58->unk_2] == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 1 ) {
         flags = func_800950C8( id )->unk_1C.half >> 9;
-        if ( D_800D2C50 & 0x40000000 ) {
-            return flags & 1;
-        }
-        return flags & 2;
+        return ( D_800D2C50 & 0x40000000 ) ? flags & 1 : flags & 2;
     } else {
         flags = func_800950C8( id )->unk_2.half >> 1;
-        if ( D_800D2C50 & 0x40000000 ) {
-            return flags & 1;
-        }
-        return flags & 2;
+        return ( D_800D2C50 & 0x40000000 ) ? flags & 1 : flags & 2;
     }
 }
-#endif
 
 /*
 ================

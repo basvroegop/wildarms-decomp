@@ -409,6 +409,10 @@ INCLUDE_ASM("asm/main/nonmatchings/74684", func_80085EA8);
 // retail's with the declared, unused move of decision B2 (func_80085324 uses it at sp+0x18, as
 // func_800846F4 does, 712B4). Sweep (2026-12-01): permuter default and decl, 5 minutes each:
 // nothing below the base
+// Sweep 2 (2026-12-02): permuter control 5 minutes: nothing below the base. The -1 is a local
+// pseudo of its block (cc1 -dl), which local-alloc gives $v0 when nothing else is live; retail's
+// $a2 means the value lived where $v0..$a1 were taken, or had a copy preference for $a2 (obj's
+// register, dead on that path)
 /*
 ================
 func_80085EA8

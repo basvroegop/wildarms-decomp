@@ -395,7 +395,8 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **K. Woordkopie via een cast (besluit van de gebruiker, 2026-12-02): toegestaan, smal.** `*(u_long *)&x` (twee
   halfwords of een `DVECTOR`/`CVECTOR` als één woord, retail `lw`/`sw`) mag alleen (1) binnen één benoemde macro per
   patroon, nooit los in een functie, (2) als per patroon is aangetoond dat een gewone toewijzing en een union andere
-  bytes geven, en (3) met `// RULE-EXCEPTION: R4, <bewijs>` bij de macro. Eerste geval: `setTileXY4` in 13CAC.
+  bytes geven, en (3) met `// RULE-EXCEPTION: R4, <bewijs>` bij de macro. Toegepast (2026-12-02): `setTileXY4` en `setVertexXY` (13CAC),
+  `clearCdLoc` (123A8), elk met de bytegroottes van toewijzing en union als bewijs.
 - **B. Ongebruikte stackruimte: niet met dummies.** Eerst een gerichte pass met expressievormen waarbij GCC zelf
   ruimte maakt (zie het bewijs bij `func_8002DCFC`). Wat dan overblijft, blijft open of `MATCH-PENDING`.
 - **Uitgevoerd (2026-11-27):** A, C en de muisfuncties.
@@ -527,9 +528,6 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `func_80027B58`). Een toewijzing aan een pointer-local (`part = &a->unk_8[i];`) geeft ook basis-eerst.
 - **Bekende spelling (header-lane ronde 16): stackhomes in declaratievolgorde.** Reload geeft gespilde locals hun
   stackslot in declaratievolgorde; de volgorde van retails homes is dus de declaratievolgorde (13CAC `func_80027B58`).
-- **Open uit main-lane 14 (2026-12-02):** `game_tables.h`: `char *D_8001B000[11]` (de commandotitels) en `char *D_8001D5F4`
-  ("Force limited to once a turn!") van `7EDCC.h`; 5BA18.h/6C9EC.h: `arg0` als `unkWindow_t *` in `func_8006DDBC`,
-  `func_8006DE08`, `func_8006DEA4`, `func_8007E964`, `func_8007E9F0`, `func_8007EFB0` (7EDCC geeft vensterpointers mee).
 - **Open uit CDSTG deel 12 (2026-12-02):** `game_state.h` `unk8010DFB8_t`: `s32 unk_B8` op +0xB8 (nu in `unk_A0[0x1C]`); cdstg046 `func_80159500` leest en wist hem als woord.
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;

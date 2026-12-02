@@ -546,6 +546,10 @@ s32 func_8003A130( unkActorBody_t *body, s32 i )
 // pointer), direct returns instead of hit, continue statements for the tests. Sweep
 // (2026-12-01): abs() for the two distances is far worse (permuter score 2445, base 210; retail
 // subtracts the other way round on the negative path)
+// Sweep 2 (2026-12-02): hit = 0 first with actor set in the for header (485 against 210); permuter
+// temps and decl, 4 minutes each: best 120 (body copied into a second local), not source
+// Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8,
+// u8; func_8007E340 closed with a u8 flag): none closer than the base
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003A130);
 #endif
 

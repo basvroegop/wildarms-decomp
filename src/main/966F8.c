@@ -207,6 +207,9 @@ void func_800A7FA0( void )
 // The mouse position is read unsigned (mouse.h); one counter serves the rows and the buttons.
 // Sweep (2026-12-01), permuter default 6 minutes: exact only with a single-use temporary for
 // D_8012D228.unk_0.x read before left's sum (Section F, not taken)
+// Sweep 2 (2026-12-02): a static inline point-in-rectangle helper taking the mouse record's address
+// (both loops, the shared four-way test) is far worse (5720 against 60): GCC materialises the test
+// as a value
 /*
 ================
 func_800A7FF0

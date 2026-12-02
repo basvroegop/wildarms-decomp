@@ -1338,6 +1338,8 @@ INCLUDE_ASM("asm/main/nonmatchings/41554", func_8005529C);
 // not exact: retail's frame is 0x28, 16 bytes more than this body needs, with no stack access
 // in them (a phantom frame; AGENTS.md "Checkerconventies"). Same instructions otherwise. An
 // unused RECT, s16/s8 arg1, a split counter and the assignment inside the call are flat. Open.
+// Sweep 2 (2026-12-02): K&R definitions with int, short or char arg1 and int or short flags: flat
+// or worse
 /*
 ================
 func_8005529C

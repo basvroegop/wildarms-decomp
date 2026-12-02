@@ -1608,6 +1608,8 @@ s32 func_8008AE00( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 // loads the command's group (unk_128->unk_4) into $a0 where GCC here takes $v0/$v1 (the target
 // at the top, the two group loops). A cmd local, the group spelling and the order of the
 // D_800D3050 stores tried.
+// Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8,
+// u8; func_8007E340 closed with a u8 flag): none closer than the base
 /*
 ================
 func_8008AF94
@@ -1734,6 +1736,10 @@ INCLUDE_ASM("asm/main/nonmatchings/7762C", func_8008AF94);
 // j steals into its delay slot; for/do/while forms, for ( i = 8; --i >= 0; ), the place of i = 7
 // and the loop before the increment tried; the permuter closes it only with a local set to -1
 // before unit->unk_18D++, a fakematch)
+// Sweep 2 (2026-12-02): the clear loop counting up with D_800DCCC8[7 - i] (GCC does not reverse it;
+// worse, 4105 against 2730). The -1 and i = 7 are independent leaves of the join block, so sched
+// keeps their RTL order: the -1 must have been set before i = 7, which the loop's hoisting does not
+// give (loop.c puts moved constants right before the loop, after the init)
 /*
 ================
 func_8008B468

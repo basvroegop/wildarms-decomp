@@ -235,6 +235,8 @@ the order of the slot test tried. Root (2026-12-01): cse keeps -1 in one registe
 -1 tests, where retail loads it afresh for each; the permuter (score 455 -> 160) only gets there
 by duplicating slot = cmd->unk_6 in a dummy if/else. Testing slot before the field reads fixes
 the length (33 words left) but not the -1 register
+Sweep 2 (2026-12-02): slot = ( slot == -1 ) ? cmd->unk_6 : slot, the slot test before the field
+reads, a separate local for the incoming slot, slot < 0: all worse (515..1280 against 455)
 ================
 */
 s32 func_8009DD08( UnkCtx_80071C48 *ctx, s32 slot, s32 n )
@@ -957,39 +959,34 @@ s32 func_8009F430( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     return func_8009EF48( unit, id, group, slot, 1 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009F454);
-#ifdef NON_MATCHING
 /*
 ================
 func_8009F454
 
 With state bit 0xE set, lowers the target's value of that bit by id's D_8001CC84 amount (to
 -100 at most) and shows the change
-
-NON_MATCHING: register allocation only: retail gives ctx and old $s1, slot $s2 and group $s3;
-this gives ctx and old $s3, group $s2 and slot $s1. All declaration orders tried. Sweep
-(2026-12-01): the permuter's exact states (13) all route func_8009EF48's result or id through
-old (an R30 reuse) before the test: not taken
 ================
 */
 s32 func_8009F454( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 {
     UnkCtx_80071C48     *ctx = D_800D2DB8;
     UnkUnit_80071C48    *target;
-    s32                 old;
+    // RULE-EXCEPTION: R30, the test's result and then the old value: with a local of its own
+    // for the result, slot and group trade $s1/$s2 against retail
+    s32                 n;
 
-    if ( func_8009EF48( unit, id, group, slot, 0xE ) ) {
+    n = func_8009EF48( unit, id, group, slot, 0xE );
+    if ( n ) {
         target = &ctx->unk_64[group].unk_1C[slot];
-        old = target->unk_5C[0xE];
+        n = target->unk_5C[0xE];
         target->unk_5C[0xE] -= func_8009EEB8( id )->unk_0;
         if ( target->unk_5C[0xE] < -100 ) {
             target->unk_5C[0xE] = -100;
         }
-        func_8007D660( 0x32, group, slot, old - target->unk_5C[0xE], 0, 0 );
+        func_8007D660( 0x32, group, slot, n - target->unk_5C[0xE], 0, 0 );
     }
     return 1;
 }
-#endif
 
 /*
 ================
@@ -1242,6 +1239,10 @@ The target's unk_154: its unk_C less its last digit (at least 1), or less 1 belo
 
 NON_MATCHING: register allocation only: retail keeps target in $a2 and cut in $a1,
 this has them swapped (same instructions); local order, a ternary and a reused parameter tried
+Sweep 2 (2026-12-02): -dg: global allocation order rem, value, target, cut; retail needs cut before
+target (cut $a1 makes target take $a2). Tried: cut = 1 before the value test, cut = value % 10 with
+0 made 1, cut = 1 in the else arm with one store, the value < 10 arm first, target->unk_C read at
+each use (all flat or worse)
 
 R36: falls off the end, like retail
 ================
@@ -2967,6 +2968,10 @@ NON_MATCHING: registers only (6 words): rand() % 7 into model->unk_2 gets $v0/$v
 retail has $a1 for the quotient and remainder and $a0 for model. A local for it, 7U and a (u8)
 cast tried. The permuter closes it with an int temporary for rand() % 7 declared before all
 other locals: an allocation-order device (Section F), not adopted
+Sweep 2 (2026-12-02): rand() % 7 through one of the existing locals (done, live or phase, an R30
+reuse): worse (125..145 against 55)
+Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8, u8;
+func_8007E340 closed with a u8 flag): none closer than the base
 ================
 */
 void func_800A39A4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
@@ -3683,6 +3688,8 @@ NON_MATCHING: loop.c and registers: retail reduces only the work row ((i + 2) <<
 forms the saved row as buf + (i << 9) at each row, keeping i; this also reduces the saved row
 (and case 1 then puts i in $s1, not $s4). Tried: row pointers with *p++, src[j]/dst[j],
 buf[i][j], LoadImage of dst or of buf[i + 2] (this one is the closest)
+Sweep 2 (2026-12-02): src indexed as buf[i][j] with *dst++, *src++ with buf[i + 2][j], both indexed,
+src[j] with *dst++: all worse (9040..12000 against 4065)
 ================
 */
 void func_800A5EAC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )

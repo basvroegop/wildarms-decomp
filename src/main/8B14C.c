@@ -336,6 +336,10 @@ s32 func_8009C654( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
 // spell's refs (a do/while (0) round a `spell = -1`, or round the search loops), the one weight
 // that tips the priority; none is source. Starting spell's life after the first call gives
 // retail's registers but moves the -1 out of the prologue. Wall: register (priority), open.
+// Sweep 2 (2026-12-02): forms that add one spell reference outside the loops (the bits 0x2 test
+// inverted, the last search arm inverted, spell != -1 for the tests, an early exit of the outer
+// search loop on spell >= 0, the bits 0x1 arm with one slot = -1 under a spell test): flat or worse
+// (153..1470 against 145)
 /*
 ================
 func_8009CA04

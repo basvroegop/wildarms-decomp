@@ -75,14 +75,19 @@ func_8006C7E0
 
 The signed step from angle from to angle to (both taken modulo 0x1000), within -0x800..0x800
 
-NON_MATCHING: 9 words. Retail keeps the difference in a second register and sign-extends the
+NON_MATCHING: 3 words. Retail keeps the difference in a second register and sign-extends the
 wrapped result (sll/sra 16) on that path only; GCC drops the extension in every spelling tried
-(s16 or s32 parameters, return type and difference, a (s16) cast, an s16 result variable)
+(s16 or s32 parameters, return type and difference, a (s16) cast, an s16 result variable).
+Sweep 2 (2026-12-02): an s16 d returned early (below) gives retail's copy of d into $v1 and its
+branch layout (permuter score 260, was 605); the narrowing of the wrapped value is still dropped
+(combine proves -( -d & 0xFFF ) fits a short). Tried with it: an s32 return type, the result
+through d or returned directly, ( from - to ) & 0xFFF, the negation and mask as separate
+statements, the wrap inside an if around one return
 ================
 */
 s16 func_8006C7E0( s16 from, s16 to )
 {
-    s32 d;
+    s16 d;
 
     from &= 0xFFF;
     to &= 0xFFF;
@@ -97,9 +102,10 @@ s16 func_8006C7E0( s16 from, s16 to )
         to |= 0x1000;
     }
     d = to - from;
-    if ( d > 0x800 ) {
-        return -( -d & 0xFFF );
+    if ( d <= 0x800 ) {
+        return d;
     }
+    d = -( -d & 0xFFF );
     return d;
 }
 #endif
@@ -628,6 +634,9 @@ func_8006D880
 
 NON_MATCHING: schedule only; retail loads unit->unk_1D0 for the first call before the branch on
 unk_10D (into the load delay slot of unk_10D)
+Sweep 2 (2026-12-02): retail's lh of unk_1D0 for the first call sits before the unk_10D branch, so
+it was in the block before the branch in RTL (sched2 does not cross blocks); the arms in the other
+order (unk_10D == 0 first) are worse (640 against 160)
 ================
 */
 void func_8006D880( UnkCtx_80071C48 *ctx, s32 slot )
@@ -823,7 +832,7 @@ void func_8006DD40( u_long *ot, s32 abr )
 func_8006DDBC
 ================
 */
-void func_8006DDBC( s32 arg0, s32 group, s32 slot, s32 i )
+void func_8006DDBC( unkWindow_t *win, s32 group, s32 slot, s32 i )
 {
     UnkGroup_80071C48 *grp;
     UnkUnit_80071C48 *unit;
@@ -841,15 +850,15 @@ func_8006DE08
 Clears both commands of the unit and its unk_10D
 ================
 */
-void func_8006DE08( s32 arg0, s32 group, s32 slot )
+void func_8006DE08( unkWindow_t *win, s32 group, s32 slot )
 {
     UnkCtx_80071C48 *ctx;
     UnkGroup_80071C48 *grp;
     UnkUnit_80071C48 *unit;
 
     ctx = D_800D2DB8;
-    func_8006DDBC( arg0, group, slot, 0 );
-    func_8006DDBC( arg0, group, slot, 1 );
+    func_8006DDBC( win, group, slot, 0 );
+    func_8006DDBC( win, group, slot, 1 );
     grp = &ctx->unk_64[group];
     unit = &grp->unk_1C[slot];
     unit->unk_10D = 0;
@@ -860,7 +869,7 @@ void func_8006DE08( s32 arg0, s32 group, s32 slot )
 func_8006DEA4
 ================
 */
-void func_8006DEA4( s32 arg0, s32 group, s32 slot )
+void func_8006DEA4( unkWindow_t *win, s32 group, s32 slot )
 {
     func_800808E0( &D_800D2DB8->unk_64[group].unk_1C[slot], 2 );
 }
@@ -1166,6 +1175,8 @@ of the party and its units in state 0x12 (always 2 in mode 3, or once func_80081
 every unit); 6 when ctx flag 0x8 is set. NON_MATCHING: register allocation only (ctx, extra
 and state get s2, s3, s4 in another order than retail). Sweep (2026-12-01): one id local for the
 party and the group loop (func_8007FA2C's form, which closed func_800689A4): flat (18 words)
+Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8, u8;
+func_8007E340 closed with a u8 flag): none closer than the base
 ================
 */
 s32 func_8006E84C( UnkCtx_80071C48 *ctx )
@@ -2803,6 +2814,8 @@ func_80071C48
 One of the units in the groups in use with the lowest unk_C (the highest when highest is set),
 at random; its group and slot go to *group and *slot. NON_MATCHING: register allocation only
 (best, j, id and the group pointer get other temporaries than in retail)
+Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8, u8;
+func_8007E340 closed with a u8 flag): none closer than the base
 ================
 */
 UnkUnit_80071C48 *func_80071C48( UnkCtx_80071C48 *ctx, s16 *group, s16 *slot, s32 highest )

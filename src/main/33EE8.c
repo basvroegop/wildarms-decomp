@@ -1033,6 +1033,8 @@ unk_1C moves by a random step of D_800C7F6C, kept within 0..4
 NON_MATCHING: 16 words, registers and schedule only: retail loads D_800187A4[id] into v0
 and adds level * 8 into a1 after the load; GCC shifts level first and adds into a0. Tried: an
 index or a pointer sum, either operand order, lv before ch, lv += level, no lv
+Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8, u8;
+func_8007E340 closed with a u8 flag): none closer than the base
 ================
 */
 void func_800465D8( s32 id, s32 level )
@@ -1389,6 +1391,8 @@ NON_MATCHING: registers only (call set, CFG, frame and size match): retail gives
 the unit s0, the amount s1 and the first old value s7, GCC ctx s7, the unit s1, the amount s0
 and old s5 (the record offset follows). Tried: the declaration order, the 0xFFFF test on the
 field or the amount
+Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8, u8;
+func_8007E340 closed with a u8 flag): none closer than the base
 ================
 */
 s32 func_80047114( s32 id, s32 mode, s32 target )
@@ -1986,6 +1990,8 @@ NON_MATCHING: registers only (call set, CFG and frame match). Retail keeps the h
 and the result in one register, as one variable (an R30 case, as in 97C70); with that, slot and
 its clamped copy first sit in s6 and s3 where GCC gives s3 and s6, and the loop's temporaries
 shift by one register. Tried: the declaration order, the amount as a ternary or inverted if
+Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8, u8;
+func_8007E340 closed with a u8 flag): none closer than the base
 ================
 */
 s32 func_80048038( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
@@ -3240,16 +3246,12 @@ s32 func_8004A3B4( void )
     return D_800C839C[id]( NULL, id, 4, target );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004A45C);
-#ifdef NON_MATCHING
 /*
 ================
 func_8004A45C
 
-1 while the battle's state bit 2 is set, except for unit 2 with unk_F9 at 1 in group 4
-
-NON_MATCHING: register allocation only: retail gives result s1 and unit s2, GCC the reverse.
-The permuter closes it only by wrapping the return in do { } while ( 0 ) (a fakematch)
+1 while the battle's state bit 2 is set, except for unit 2 with unk_F9 at 1 in group 4: any unit
+of another group counts, and in group 4 every other one
 ================
 */
 s32 func_8004A45C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
@@ -3258,13 +3260,14 @@ s32 func_8004A45C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
 
     result = 0;
     if ( func_800705D0( ctx->unk_25EC.unk_0, 2 ) ) {
-        if ( ctx->unk_2C != 4 || unit->unk_F9 != 1 || unit->unk_0 != 2 ) {
+        if ( ctx->unk_2C != 4 ) {
+            result = 1;
+        } else if ( unit->unk_F9 != 1 || unit->unk_0 != 2 ) {
             result = 1;
         }
     }
     return result;
 }
-#endif
 
 /*
 ================
@@ -3814,6 +3817,8 @@ instead of 20 x 14)
 NON_MATCHING (exact, parked): exact only with the single-use locals scale and dist (w and h are
 used more than once); a direct store, a ternary or an if/else flips the branch. A temp that
 steers codegen (Section F), so open
+Sweep 2 (2026-12-02): w reused for the scale and the distance (one generic local) or the scale and
+distance stored directly: worse (740, 435 against 0)
 ================
 */
 void func_8004BB0C( s32 flags )
@@ -5645,6 +5650,10 @@ go to the target place D_8011FB08, whose timer is cleared
 NON_MATCHING: 13 words, schedule only (calls, CFG, registers match):
 retail sets the return value -2 after the D_8011FB08 stores, GCC before them (so
 reorg also copies it into the last test's delay slot). Tried: chained and separate stores
+Sweep 2 (2026-12-02): cc1 dumps: sched1 moves v0 = -2 above the five stores (the stores
+anti-depend on the return USE, -2 is a true dependence of it, and the class rule then schedules
+the stores later). Tried: the stores and return -2 in both arms (worse), the unk_0 store first
+(300 against 260), chained stores (260)
 ================
 */
 s32 func_8004F458( void )
@@ -6455,6 +6464,8 @@ Flag i of D_80104570: -1 when set, else 0
 NON_MATCHING (exact, parked): byte-exact only with the single-use locals word and bit, which
 keep GCC from folding the test into (word >> r) & 1; its siblings func_80050DC0 and
 func_80050E04 match only without them. A temp that steers codegen (Section F), so open
+Sweep 2 (2026-12-02): an if with return -1 / return 0, a ?:, the plain -( ( ... ) != 0 ), and a word
+or a bit local alone all fold into the shift (850..1190 against 0); only both locals keep the and
 ================
 */
 s32 func_80050E4C( s32 i )

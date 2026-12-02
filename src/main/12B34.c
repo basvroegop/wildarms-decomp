@@ -274,6 +274,7 @@ void func_800246CC( void )
 // Sweep (2026-12-01): n = 0 after the call, as retail clears $s2 there: closer (permuter score
 // 215, was 290). Left: retail copies clut out of $v0 after the loop's hoisted set-up (&unk_38 in
 // $s4, the giv 4 in $s0), GCC before it
+// Sweep 2 (2026-12-02): clut as u_long *, the loop as do/while, clut = clut + 0x200: flat (215)
 /*
 ================
 func_800247AC

@@ -1495,8 +1495,11 @@ void func_80027A94( unk80120280_t *rec, s32 x, s32 y )
     }
 
 /* Copies four screen points of a layer grid into quad p (invented name, R7). Retail moves each
-   point as one word (lw/sw), which a DVECTOR assignment does not give (lwl/lwr): the cast pun
-   is the deferred DVECTOR-as-word row, so the drafts using it stay parked */
+   point as one word (lw/sw). */
+// RULE-EXCEPTION: R4, decision K: a word copy of each DVECTOR point. Measured in func_80029854:
+// halfword assignments (x0 = a->vx, y0 = a->vy, ...) give 0xA04 bytes and a DVECTOR assignment
+// 0x96C (lwl/lwr), retail 0x898; a union cannot stand in, as the destination is libgpu's
+// POLY_FT4 (R6)
 #define setTileXY4( p, a, b, c, d )                                                             \
     ( *(u_long *)&( p )->x0 = *(u_long *)( a ), *(u_long *)&( p )->x1 = *(u_long *)( b ),      \
       *(u_long *)&( p )->x2 = *(u_long *)( c ), *(u_long *)&( p )->x3 = *(u_long *)( d ) )
@@ -2042,7 +2045,6 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800286F4);
 #endif
 
-#ifdef NON_MATCHING
 /*
 ================
 func_80029854
@@ -2052,17 +2054,20 @@ D_800D2C78 rows of the grid, with 15-texel tiles, the map wrapping every 256 til
 D_800D2FB4 bit 7 only the cells the mask D_8012D108.unk_70 lets through. No tile is flipped:
 flip stays 0, kept in a variable as in its sibling
 
-NON_MATCHING (lane main-13): byte-exact with unk80120280_t.unk_14/unk_16 as u16 (retail loads
-them with lhu; game_state.h request). Left open: the word copies of setTileXY4 (the deferred
-DVECTOR-as-word row). flip must be a u32 set once per cell: as u8 or s32 GCC folds the 0 into
-some of its uses
+flip must be a u32 set once per cell: as u8 or s32 GCC folds the 0 into some of its uses. The
+locals are declared in the order of retail's stack homes for the spilled ones (y, ofs, masked,
+map, tiles, count, pts at sp+0x10..0x40)
 ================
 */
 void func_80029854( unk80120280_t *rec, s32 buf, s32 layer )
 {
+    u32                 y;
+    s32                 ofs;
+    s32                 masked;
+    u16                 *map;
     unkTile_t           *tiles;
     unkTile_t           *tile;
-    u16                 *map;
+    s32                 *count;
     DVECTOR             *pts;
     DVECTOR             *p0;
     DVECTOR             *p1;
@@ -2075,14 +2080,10 @@ void func_80029854( unk80120280_t *rec, s32 buf, s32 layer )
     u8                  *topFlag;
     unk800E1140Entry_t  *entry;
     u32                 *depth;
-    s32                 *count;
     u8                  *mask;
-    s32                 masked;
-    s32                 ofs;
     u32                 row;
     u32                 col;
     u32                 x;
-    u32                 y;
     u32                 id;
     u16                 upper;
     u32                 flip;
@@ -2212,19 +2213,16 @@ void func_80029854( unk80120280_t *rec, s32 buf, s32 layer )
     D_8012D780[layer][buf] = ft4 - &D_800EB9D8[buf][0][D_8012D800[layer][buf]];
     D_8012DAA8[layer][buf] = top - &D_80106538[buf][0][D_8012DB00[layer][buf]];
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80029854);
-#endif
 
-#ifdef NON_MATCHING
-// NON_MATCHING: exact (all 0x39C bytes) with the game_state.h members it uses (unk_18, unk_1A,
-// unk_3C and unk80120280Ref_t.unk_4). Open: retail copies pos into a vertex as one word (lw/sw);
-// a DVECTOR assignment gives lwl/lwr, so this draft keeps a u_long cast pun (R4, a deferred
-// decision like 7762C's CVECTOR word compare)
-// Rechecked under the ruling of 2026-11-27 (unions): still open. With pos a union of DVECTOR and
-// u_long (and the grid points a union of SVECTOR and u_long), GCC 2.7 keeps pos in a register and
-// builds it with and/or (0x3E8 bytes); retail keeps it in its stack slot (sh, then lw), as only a
-// taken address gives. (7762C's CVECTOR compares were field compares that GCC merges.)
+/* Copies the screen point d into the x and y of grid vertex v (invented name, R7). Retail moves
+   it as one word (lw/sw), reading d from its stack slot */
+// RULE-EXCEPTION: R4, decision K: a DVECTOR copied as one word into an SVECTOR's vx, vy.
+// Measured in func_8002A0EC (retail 0x39C bytes): halfword assignments (v->vx = d.vx, v->vy =
+// d.vy) give 0x3C0 bytes, a DVECTOR assignment 0x3B4 (lwl/lwr); with d a union of DVECTOR and
+// u_long (and the vertices a union of SVECTOR and u_long) GCC keeps d in a register and builds
+// it with and/or (0x3E8 bytes, sweep of 2026-11-27)
+#define setVertexXY( v, d )     ( *(u_long *)&( v )->vx = *(u_long *)&( d ) )
+
 /*
 ================
 func_8002A0EC
@@ -2234,7 +2232,7 @@ centred on D_800D3064 x D_800D3066 and moved by unk_18/unk_1A) into the screen p
 once after its unk_38 word was set. With D_800D2FB4 bit 7 the rows follow a sine wave
 ================
 */
-void func_8002A0EC( unk80120280_t *rec, s32 i )
+void func_8002A0EC( unk80120280_t *rec, s32 index )
 {
     DVECTOR pos;
     SVECTOR *v;
@@ -2262,7 +2260,7 @@ void func_8002A0EC( unk80120280_t *rec, s32 i )
                          * D_800D3066 / 4096 + D_800D3066 / 2 - 24;
                 pos.vx = x0;
                 for ( j = 0; j < w; j++, v++, sxy++ ) {
-                    *(u_long *)v = *(u_long *)&pos;
+                    setVertexXY( v, pos );
                     gte_ldv0( v );
                     gte_rtps();
                     pos.vx += 16;
@@ -2278,7 +2276,7 @@ void func_8002A0EC( unk80120280_t *rec, s32 i )
             for ( i = 0; i < h; i++ ) {
                 pos.vx = x0;
                 for ( j = 0; j < w; j++, v++, sxy++ ) {
-                    *(u_long *)v = *(u_long *)&pos;
+                    setVertexXY( v, pos );
                     gte_ldv0( v );
                     gte_rtps();
                     pos.vx += 16;
@@ -2296,7 +2294,7 @@ void func_8002A0EC( unk80120280_t *rec, s32 i )
         for ( i = 0; i < h; i++ ) {
             pos.vx = x0;
             for ( j = 0; j < w; j++, v++, sxy++ ) {
-                *(u_long *)v = *(u_long *)&pos;
+                setVertexXY( v, pos );
                 gte_ldv0( v );
                 gte_rtps();
                 pos.vx += 16;
@@ -2306,9 +2304,6 @@ void func_8002A0EC( unk80120280_t *rec, s32 i )
         }
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002A0EC);
-#endif
 
 /*
 ================

@@ -329,8 +329,6 @@ s32 func_8007E2B0( s32 id, s32 member )
     // R36: no return for any other member; it falls off the end, as retail
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007E340);
-#ifdef NON_MATCHING
 /*
 ================
 func_8007E340
@@ -338,17 +336,16 @@ func_8007E340
 Whether character member (1 or 2) can pay for entry index (member 1: D_80133DD8.unk_3A4) or id
 (member 2: func_80047EE4) from its unk_8, less what its pending command of kind 3 takes (as
 func_8007E554); not while state bit 2 is set or with flags 0x30 in its unk_1. Member 0 gives
-func_8009D8D8( index )
+func_8009D8D8( index ). The ok flag is a u8: as an int, GCC computes the sign test in its
+register instead of $v0
 
-NON_MATCHING: register allocation as in func_8007E554 (the 2, D_800D2F08 and the 3 of member 1;
-the subtraction and nor before the srl into ok). Tried: !( < 0 ), -=, u32 ok, 2 == D_800D2F08.
 The unmasked func_8009D8D8 result is settled: the call is undeclared (8CCB8.h)
 ================
 */
 s32 func_8007E340( s32 index, s32 id, s32 member )
 {
     UnkCtx_80071C48 *ctx;
-    s32 ok;
+    u8 ok;
     s32 n;
 
     ctx = D_800D2DB8;
@@ -357,12 +354,12 @@ s32 func_8007E340( s32 index, s32 id, s32 member )
         // RULE-EXCEPTION: R25, undeclared: retail returns the u16 result unmasked (8CCB8.h)
         return func_8009D8D8( index );
     case 1:
-        if ( func_800705D0( ctx->unk_25E8->unk_1C[1].unk_1D, 2 ) ) {
+        if ( func_800705D0( ctx->unk_25E8->unk_1C[member].unk_1D, 2 ) ) {
             return 0;
         }
-        n = D_80133DD8.unk_14[1].unk_8;
-        if ( D_800D2F08 == 2 && ( ctx->unk_25E8->unk_1C[1].unk_110[1].unk_0 & 0xF ) == 3 ) {
-            n -= D_80133DD8.unk_3A4[ctx->unk_25E8->unk_1C[1].unk_110[1].unk_2].unk_1;
+        n = D_80133DD8.unk_14[member].unk_8;
+        if ( D_800D2F08 == 2 && ( ctx->unk_25E8->unk_1C[member].unk_110[1].unk_0 & 0xF ) == 3 ) {
+            n -= D_80133DD8.unk_3A4[ctx->unk_25E8->unk_1C[member].unk_110[1].unk_2].unk_1;
         }
         ok = 0;
         if ( !( D_80133DD8.unk_14[member].unk_1 & 0x30 ) ) {
@@ -370,12 +367,12 @@ s32 func_8007E340( s32 index, s32 id, s32 member )
         }
         return ok;
     case 2:
-        if ( func_800705D0( ctx->unk_25E8->unk_1C[2].unk_1D, 2 ) ) {
+        if ( func_800705D0( ctx->unk_25E8->unk_1C[member].unk_1D, 2 ) ) {
             return 0;
         }
-        n = D_80133DD8.unk_14[2].unk_8;
-        if ( D_800D28BC != 0 && ( ctx->unk_25E8->unk_1C[2].unk_110[1].unk_0 & 0xF ) == 3 ) {
-            n -= func_80047EE4( ctx->unk_25E8->unk_1C[2].unk_110[1].unk_1 )->unk_1;
+        n = D_80133DD8.unk_14[member].unk_8;
+        if ( D_800D28BC != 0 && ( ctx->unk_25E8->unk_1C[member].unk_110[1].unk_0 & 0xF ) == 3 ) {
+            n -= func_80047EE4( ctx->unk_25E8->unk_1C[member].unk_110[1].unk_1 )->unk_1;
         }
         ok = 0;
         if ( !( D_80133DD8.unk_14[member].unk_1 & 0x30 ) ) {
@@ -385,10 +382,7 @@ s32 func_8007E340( s32 index, s32 id, s32 member )
     }
     // R36: no return for any other member; it falls off the end, as retail
 }
-#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007E554);
-#ifdef NON_MATCHING
 /*
 ================
 func_8007E554
@@ -396,12 +390,6 @@ func_8007E554
 The unk_8 of character 1 or 2 (id), less what the party member's pending command of kind 3
 takes: for character 1 (with D_800D2F08 2) the unk_1 of its D_80133DD8.unk_3A4 entry, for
 character 2 (with D_800D28BC set) that of func_80047EE4's entry
-
-NON_MATCHING: case 1 only, register allocation (retail holds the 2 in $v1, D_800D2F08 in $v0
-and the 3 in $a0, and fills the branch delay slot with the 3). Tried: nested ifs, a command
-pointer local, % 16, an early return. Sweep (2026-12-01): 2 == D_800D2F08 and split ifs flat;
-the permuter's exact states (13) all hold the constant 1 (character 1) in a local used as the
-index of unk_14, unk_1C and unk_110: a steering temporary, not taken
 ================
 */
 s32 func_8007E554( s32 id )
@@ -412,22 +400,21 @@ s32 func_8007E554( s32 id )
     ctx = D_800D2DB8;
     switch ( id ) {
     case 1:
-        n = D_80133DD8.unk_14[1].unk_8;
-        if ( D_800D2F08 == 2 && ( ctx->unk_25E8->unk_1C[1].unk_110[1].unk_0 & 0xF ) == 3 ) {
-            n -= D_80133DD8.unk_3A4[ctx->unk_25E8->unk_1C[1].unk_110[1].unk_2].unk_1;
+        n = D_80133DD8.unk_14[id].unk_8;
+        if ( D_800D2F08 == 2 && ( ctx->unk_25E8->unk_1C[id].unk_110[1].unk_0 & 0xF ) == 3 ) {
+            n -= D_80133DD8.unk_3A4[ctx->unk_25E8->unk_1C[id].unk_110[1].unk_2].unk_1;
         }
         break;
     case 2:
-        n = D_80133DD8.unk_14[2].unk_8;
-        if ( D_800D28BC != 0 && ( ctx->unk_25E8->unk_1C[2].unk_110[1].unk_0 & 0xF ) == 3 ) {
-            n -= func_80047EE4( ctx->unk_25E8->unk_1C[2].unk_110[1].unk_1 )->unk_1;
+        n = D_80133DD8.unk_14[id].unk_8;
+        if ( D_800D28BC != 0 && ( ctx->unk_25E8->unk_1C[id].unk_110[1].unk_0 & 0xF ) == 3 ) {
+            n -= func_80047EE4( ctx->unk_25E8->unk_1C[id].unk_110[1].unk_1 )->unk_1;
         }
         break;
     }
     // BUG: n is not set for any other id (R36: retail returns whatever $s0 held)
     return n;
 }
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007E640);
 #ifdef NON_MATCHING
@@ -444,6 +431,8 @@ NON_MATCHING: only the frame: retail's is 0x30, GCC here makes 0x28 (one 8-byte 
 the unused stack area; the instructions and registers are retail's). Tried: nested ifs, a
 command pointer for the last test, while and split for loops. An open case of the deferred
 "ongebruikte stackgebieden" (16 bytes)
+Sweep 2 (2026-12-02): chr instead of 1 as the index of character 1's unit (as func_8007E554 closed
+with id): flat (the frame is the only difference)
 ================
 */
 s32 func_8007E640( s32 slot )
@@ -539,17 +528,17 @@ void func_8007E934( void )
 ================
 func_8007E964
 
-func_8006DE08( arg0, 4, ... ) for every party member, then the party group's unk_6 becomes 2
+func_8006DE08( win, 4, ... ) for every party member, then the party group's unk_6 becomes 2
 ================
 */
-void func_8007E964( s32 arg0 )
+void func_8007E964( unkWindow_t *win )
 {
     UnkCtx_80071C48 *ctx;
     s32 i;
 
     ctx = D_800D2DB8;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        func_8006DE08( arg0, 4, D_80134BD8.unk_0[i] );
+        func_8006DE08( win, 4, D_80134BD8.unk_0[i] );
     }
     ctx->unk_25E8->unk_6 = 2;
 }
@@ -558,18 +547,18 @@ void func_8007E964( s32 arg0 )
 ================
 func_8007E9F0
 
-func_8006DE08( arg0, 4, ... ) for every party member; the party group's unk_6 becomes 0 and
+func_8006DE08( win, 4, ... ) for every party member; the party group's unk_6 becomes 0 and
 func_800689A4( ctx, 2 ) runs
 ================
 */
-void func_8007E9F0( s32 arg0 )
+void func_8007E9F0( unkWindow_t *win )
 {
     UnkCtx_80071C48 *ctx;
     s32 i;
 
     ctx = D_800D2DB8;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        func_8006DE08( arg0, 4, D_80134BD8.unk_0[i] );
+        func_8006DE08( win, 4, D_80134BD8.unk_0[i] );
     }
     ctx->unk_25E8->unk_6 = 0;
     func_800689A4( ctx, 2 );
@@ -773,10 +762,10 @@ void func_8007EF14( UnkCtx_80071C48 *ctx, s32 id )
 ================
 func_8007EFB0
 
-func_8007EF14 for the character in party slot i (arg0 is not read)
+func_8007EF14 for the character in party slot i (win is not read)
 ================
 */
-void func_8007EFB0( s32 arg0, s32 i )
+void func_8007EFB0( unkWindow_t *win, s32 i )
 {
     func_8007EF14( D_800D2DB8, D_80134BD8.unk_0[i] );
 }
@@ -851,6 +840,8 @@ value (func_8006C4FC)
 
 NON_MATCHING: same instructions and control flow; register allocation only (retail keeps the
 party pointer of the loop in the register its address was built in, GCC here copies it)
+Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8, u8;
+func_8007E340 closed with a u8 flag): none closer than the base
 ================
 */
 void func_8007F1CC( s32 slot, s32 value )
