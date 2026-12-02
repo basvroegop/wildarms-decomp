@@ -1961,6 +1961,8 @@ void func_8008BC58( void )
 }
 
 #ifdef NON_MATCHING
+// (2026-12-02, lane 14) the loop variables declared per case block, as in func_8008CC7C (450 ->
+// 408 words).
 // NON_MATCHING: the register wall of func_8008CC7C (frame 0x70 here, 0x58 in retail: GCC here
 // gives act a saved register and spills the loop bounds, retail reads act from its incoming
 // slot). The code after the frame is not verified.
@@ -1978,16 +1980,17 @@ s32 func_8008BC8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 {
     UnkUnit_80071C48    *target;
     s32                 ret;
-    s32                 i;
-    s32                 first;
-    s32                 end;
-    s32                 group;
-    s32                 j;
-    s32                 n;
 
     ret = 0;
     switch ( unit->unk_18D ) {
-    case 0:
+    case 0: {
+        s32                 i;
+        s32                 first;
+        s32                 end;
+        s32                 group;
+        s32                 j;
+        s32                 n;
+
         unit->unk_18D++;
         func_8008BC58();
         if ( start != NULL ) {
@@ -2033,8 +2036,16 @@ s32 func_8008BC8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             func_80081E2C( ctx, target );
         }
         break;
+    }
     case 1:
         if ( D_800D3034 <= 0 ) {
+            s32                 i;
+            s32                 first;
+            s32                 end;
+            s32                 group;
+            s32                 j;
+            s32                 n;
+
             D_800D3034 = 0;
             unit->unk_18D++;
             n = 0;
@@ -2067,6 +2078,13 @@ s32 func_8008BC8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         break;
     case 2:
         if ( D_800D3034 <= 0 ) {
+            s32                 i;
+            s32                 first;
+            s32                 end;
+            s32                 group;
+            s32                 j;
+            s32                 n;
+
             D_800D3034 = 0;
             n = 0;
             if ( unit->unk_128->unk_6 < 0 ) {
@@ -2324,6 +2342,8 @@ INCLUDE_ASM("asm/main/nonmatchings/7762C", func_8008C438);
 #endif
 
 #ifdef NON_MATCHING
+// (2026-12-02, lane 14) the loop variables declared per case block: end then gets $fp and the
+// frame shrinks (298 -> 254 words); retail's slotFn in $s4 and act read from its slot remain.
 // NON_MATCHING: register wall (allocation). Same calls, branches and stack use of ret; GCC here
 // keeps act in a saved register and spills end and slotFn (frame 0x68), where retail keeps end in
 // $fp and slotFn in $s4 and reads act from its incoming slot each time (frame 0x50). Declaration
@@ -2343,16 +2363,17 @@ s32 func_8008CC7C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 {
     UnkUnit_80071C48    *target;
     s32                 ret;
-    s32                 i;
-    s32                 first;
-    s32                 end;
-    s32                 group;
-    s32                 j;
-    s32                 n;
 
     ret = 0;
     switch ( unit->unk_18D ) {
-    case 0:
+    case 0: {
+        s32             i;
+        s32             first;
+        s32             end;
+        s32             group;
+        s32             j;
+        s32             n;
+
         unit->unk_18D++;
         func_8008BC58();
         if ( start != NULL ) {
@@ -2394,8 +2415,16 @@ s32 func_8008CC7C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             }
         }
         break;
+    }
     case 1:
         if ( D_800D3034 <= 0 ) {
+            s32                 i;
+            s32                 first;
+            s32                 end;
+            s32                 group;
+            s32                 j;
+            s32                 n;
+
             D_800D3034 = 0;
             n = 0;
             if ( unit->unk_128->unk_6 < 0 ) {
@@ -2408,10 +2437,12 @@ s32 func_8008CC7C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 for ( i = first; i < end; i++ ) {
                     group = ( unit->unk_128->unk_4 < 0 ) ? ctx->unk_54[i] : unit->unk_128->unk_4;
                     for ( j = 0; j < ctx->unk_64[group].unk_A; j++, n++ ) {
-                        if ( D_80104458[n].unk_4 != NULL ) {
+                        if ( D_80104458[n].unk_4 == NULL ) {
+                            if ( slotFn != NULL ) {
+                                slotFn( ctx, group, ctx->unk_64[group].unk_C[j] );
+                            }
+                        } else {
                             func_80081C1C( ctx, D_80104458[n].unk_0, D_80104458[n].unk_4 );
-                        } else if ( slotFn != NULL ) {
-                            slotFn( ctx, group, ctx->unk_64[group].unk_C[j] );
                         }
                     }
                 }
