@@ -1092,6 +1092,21 @@ static void check_function(srcfile_t *f, int fi_index, int sdk)
     for (int k = 0; k < n && !sdk; k++)
         add(f, lines[k], "R4", 1, fn, NULL, "fixed offset through a byte-pointer cast: use a typed member");
 
+    /* R4 word copies through a cast, *( T * )&x, loose in a function body. Decision K allows them only
+       inside one named macro per pattern (a #define, which is not part of a function body here). */
+    if (!sdk)
+        for (int i = o + 1; i + 5 < c; i++) {
+            if (!tok_is(&T[i], "*") || !tok_is(&T[i + 1], "("))
+                continue;
+            int j = i + 2;
+            while (j < c && (T[j].kind == T_ID) && !tok_is(&T[j], "*"))
+                j++;
+            if (j == i + 2 || !tok_is(&T[j], "*") || !tok_is(&T[j + 1], ")") || !tok_is(&T[j + 2], "&"))
+                continue;
+            add(f, T[i].line, "R4", 1, fn, NULL,
+                "word copy through a cast outside a macro: decision K allows it only inside one named macro");
+        }
+
     if (!sdk) {
         /* R7 placeholders in the function, its locals and parameters, and what it references. */
         map_t seen = {0};
