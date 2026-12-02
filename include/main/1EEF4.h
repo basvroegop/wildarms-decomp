@@ -61,6 +61,7 @@ extern unk80011A94_t    D_80011A94[3];
 //
 void func_8002FB14( s32 n );
 void func_8002FC1C( s32 flags );    // flag bits 24.. pick what it sets up
+void func_8002FD50( u_long **ot, s32 buf );
 s32  func_8002FF34( void );
 void func_8002FF70( s16 layer );
 s32  func_8002FFBC( s32 dir );      // dir turned by the view, 0..23

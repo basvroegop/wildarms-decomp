@@ -11,52 +11,7 @@
 #include "common.h"
 #include "main/main.h"
 
-// The table at 0x80011420 in WILDARMS.EXE (its lead block): main's objects and library functions
-// for the programs it runs with Exec. The u32 slots hold their own address in retail; main writes
-// them at run time (func_8002FD50). Main's side of the block has no owner yet (AGENTS.md,
-// deferred list), so its type lives here for now. The members named after a PsyQ function hold
-// that function's address in retail (rsin, rcos, rand, RotMatrix, TransMatrix, ScaleMatrix,
-// LoadImage, DrawSync)
-typedef struct {
-    u32                 unk_0;
-    int                 (*rsin)( int a );
-    int                 (*rcos)( int a );
-    int                 (*rand)( void );
-    u32                 unk_10;                             // D_800D2C50 (func_8002FD50)
-    u32                 unk_14;                             // func_8002FD50's second argument;
-                                                            // main passes it to the handler
-    unkGame_t           *unk_18;                            // D_80133DD8
-    unk80120280_t       *unk_1C[2];                         // D_80120280 and D_801202E0, the two
-                                                            // layer records (func_8002FAA8); the
-                                                            // programs index them by a direction
-                                                            // / 2 (cdstg067's func_8015FFF4)
-    unk800D2D38_t       *unk_24;                            // the record main runs the program for
-                                                            // (func_8002FD50)
-    s32                 unk_28;                             // D_800D2D1C: actors in unk_2C
-    UnkActor_8003ADE8   *unk_2C;                            // D_80120350
-    s32                 unk_30;                             // D_800D2FC0 (func_8002FD50)
-    unk8011FB28_t       *unk_34;                            // D_8011FB28
-    unk80120340_t       *unk_38;                            // D_80120340
-    UnkStruct_80134268  *unk_3C;                            // D_80134268
-    s32                 *unk_40;                            // D_80104570
-    unk8010DFB8_t       *unk_44;                            // D_8010DFB8
-    unk8012D108_t       *unk_48;                            // D_8012D108
-    unk8012D0B0_t       *unk_4C;                            // D_8012D0B0
-    MATRIX              *(*RotMatrix)( SVECTOR *r, MATRIX *m );
-    MATRIX              *(*TransMatrix)( MATRIX *m, VECTOR *v );
-    MATRIX              *(*ScaleMatrix)( MATRIX *m, VECTOR *v );
-    unk80120240_t       *unk_5C;                            // D_80120240
-    u32                 unk_60;                             // flags the map program sets; main
-                                                            // clears them (func_8002FAA8)
-    u32                 *unk_64;                            // D_800D2EE8; the map programs read
-                                                            // it unsigned (cdstg000's func_8015E028
-                                                            // shifts it with srl), main as s32
-    u32                 unk_68;                             // func_8002652C's result
-                                                            // (func_8002FD50)
-    int                 (*LoadImage)( RECT *rect, u_long *p );
-    int                 (*DrawSync)( int mode );
-    u8                  *unk_74;                            // D_80019A98
-} unk80011420_t;
+// The table at 0x80011420 in WILDARMS.EXE, unk80011420_t, is main's: include/main/game_state.h
 
 // What main runs a map program with as argv: func_8002FD50's first argument, the object in main()'s
 // frame, which is an array of ordering-table pointers (AGENTS.md, decision F: main fills words

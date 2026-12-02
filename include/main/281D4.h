@@ -15,7 +15,7 @@ typedef struct {
 } unkActorSpawn_t;
 
 // the 0xA0-byte entries of D_80120350 that func_8003ADE8 returns (used by 281D4, 33EE8, 472B0)
-typedef struct {
+struct UnkActor_8003ADE8 {
     unk80120280_t           *unk_0;     // the record of its layer pair (func_8003B5F0)
     UnkActorDef_800588A4    *unk_4;
     unkActorSpawn_t         *unk_8;
@@ -44,7 +44,7 @@ typedef struct {
     s32                     unk_98;
     s16                     unk_9C;     // func_8003B964: 64..88
     s16                     unk_9E;     // unk_9C - 0xC0
-} UnkActor_8003ADE8;
+};
 
 // this unit's .data (still asm): the leader's animation entry and flags (bit 0 the flip, the
 // rest / 2 picks the resource of D_800C7D50) by state, each by the view-relative direction 0..23
@@ -105,11 +105,6 @@ extern u8   D_800C7DB0[8];
 // this unit's .data (still asm): the actor state handlers, by the state (func_8003D060; states
 // from 64 on run the map's exec instead)
 extern void (*D_800C7DB8[64])( UnkActor_8003ADE8 *actor );
-
-// provisional (the lead block 0x80011420 has no owner yet, AGENTS.md deferred list): the flags a
-// map program leaves at +0x60 (cdstg.h's unk80011420_t.unk_60), read only by the parked draft of
-// func_8003D060
-extern u32  D_80011480;
 
 // this unit's .sdata
 extern s16  D_800D2600;                 // frames the leader has stood idle, up to 0x708

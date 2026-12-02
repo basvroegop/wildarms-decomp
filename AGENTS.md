@@ -390,7 +390,8 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   basis) in `.rdata` (dus `const` in C). Twee lezingen, met dezelfde bytes: (A) een apart data-object dat vóór 10770 gelinkt
   is; (B) het eerste `const`-datum van 10770.c. Een C-definitie vraagt casts van de eigen adressen in de initialisaties.
   **Besluit van de gebruiker (2026-12-02):** de eigenaar blijft open en de data blijft asm (geen bewijs dat A en B
-  onderscheidt); type en `extern` staan in `game_state.h`, de users lezen members.
+  onderscheidt); type en `extern unk80011420_t D_80011420;` staan in `game_state.h`, de users lezen members.
+  Daarmee matchen `func_8003D060`, `func_8004ECF8`, `func_8002FC1C`, `func_8002FD50`. `func_8002FAA8` (1EE88) is nog asm.
 - **K. Woordkopie via een cast (besluit van de gebruiker, 2026-12-02): toegestaan, smal.** `*(u_long *)&x` (twee
   halfwords of een `DVECTOR`/`CVECTOR` als één woord, retail `lw`/`sw`) mag alleen (1) binnen één benoemde macro per
   patroon, nooit los in een functie, (2) als per patroon is aangetoond dat een gewone toewijzing en een union andere

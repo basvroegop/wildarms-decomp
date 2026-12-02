@@ -13,6 +13,11 @@
 #include "main/menu_window.h"
 #include "main/mouse.h"
 
+// defined in the unit headers, which main.h includes after this one; the lead block
+// (unk80011420_t) points at both
+typedef struct UnkActor_8003ADE8 UnkActor_8003ADE8;     // 281D4.h
+typedef struct unk8012D0B0_t unk8012D0B0_t;             // 13CAC.h
+
 /* Move cur one step toward target, without passing it (invented names, R7): 13CAC's
    func_8002DCFC steps each colour component of its fades this way, and 41554's func_80055D04 a
    sprite's brightness and size. The test on the assignment's value is what retail shows: with
@@ -825,6 +830,54 @@ typedef struct {
     unk8012D188_t       unk_80[20]; // the loop stack (func_8004CAEC)
 } unk8012D108_t;
 
+// The table at 0x80011420, the lead block of the image: main's objects and library functions for
+// the map programs it runs with Exec (BIN\CDSTG.BIN, include/cdstg/cdstg.h; they reach it only
+// through this address). One object in main as well: func_8002FAA8 reaches unk_1C/unk_20 from
+// the address of unk_60, func_8002FD50 unk_24 and unk_60 from that of unk_10. The slots main
+// fills at run time (unk_0, unk_10..unk_30, unk_68) hold their own address in retail, unk_60
+// holds 0. The members named after a PsyQ function hold that function's address in retail (rsin,
+// rcos, rand, RotMatrix, TransMatrix, ScaleMatrix, LoadImage, DrawSync)
+typedef struct {
+    u32                 unk_0;
+    int                 (*rsin)( int a );
+    int                 (*rcos)( int a );
+    int                 (*rand)( void );
+    u32                 unk_10;                             // D_800D2C50 (func_8002FD50)
+    u32                 unk_14;                             // func_8002FD50's second argument;
+                                                            // main passes it to the handler
+    unkGame_t           *unk_18;                            // D_80133DD8
+    unk80120280_t       *unk_1C[2];                         // D_80120280 and D_801202E0, the two
+                                                            // layer records (func_8002FAA8); the
+                                                            // programs index them by a direction
+                                                            // / 2 (cdstg067's func_8015FFF4)
+    unk800D2D38_t       *unk_24;                            // the record main runs the program for
+                                                            // (func_8002FD50)
+    s32                 unk_28;                             // D_800D2D1C: actors in unk_2C
+    UnkActor_8003ADE8   *unk_2C;                            // D_80120350
+    s32                 unk_30;                             // D_800D2FC0 (func_8002FD50)
+    unk8011FB28_t       *unk_34;                            // D_8011FB28
+    unk80120340_t       *unk_38;                            // D_80120340
+    UnkStruct_80134268  *unk_3C;                            // D_80134268
+    s32                 *unk_40;                            // D_80104570
+    unk8010DFB8_t       *unk_44;                            // D_8010DFB8
+    unk8012D108_t       *unk_48;                            // D_8012D108
+    unk8012D0B0_t       *unk_4C;                            // D_8012D0B0
+    MATRIX              *(*RotMatrix)( SVECTOR *r, MATRIX *m );
+    MATRIX              *(*TransMatrix)( MATRIX *m, VECTOR *v );
+    MATRIX              *(*ScaleMatrix)( MATRIX *m, VECTOR *v );
+    unk80120240_t       *unk_5C;                            // D_80120240
+    u32                 unk_60;                             // flags the map program sets; main
+                                                            // clears them (func_8002FAA8)
+    u32                 *unk_64;                            // D_800D2EE8; the map programs read
+                                                            // it unsigned (cdstg000's func_8015E028
+                                                            // shifts it with srl), main as s32
+    u32                 unk_68;                             // func_8002652C's result
+                                                            // (func_8002FD50)
+    int                 (*LoadImage)( RECT *rect, u_long *p );
+    int                 (*DrawSync)( int mode );
+    u8                  *unk_74;                            // D_80019A98
+} unk80011420_t;
+
 // The mouse and controller block at D_8012D228 (used by 10770, 13CAC, 55710, 966F8; placeholder
 // names, R7). One object: func_800213D8 passes MouseRead the block's address, formed from that of
 // unk_1A, and func_800258F4 reaches the controller buffers from the address of unk_8
@@ -860,7 +913,7 @@ extern unk800D2D38_t    *D_800D2D38;        // .sbss common, defined by the unit
                                             // through $gp (13CAC, 1EEF4, 33EE8)
 extern s16              D_800D2FC0;         // the D_8012D108.unk_2C rectangle the view is in; a
                                             // .sbss common, defined by the units that reach it
-                                            // through $gp (10770, 13CAC, 33EE8)
+                                            // through $gp (10770, 13CAC, 1EEF4, 33EE8)
 
 extern s16              D_800D2DC0;         // cleared when a script starts (func_800502E0);
                                             // .sbss common (1EEF4 reaches it through $gp)
@@ -887,6 +940,12 @@ extern s16              D_800D2D9C[3];
 // or 4 and back up to 0x80. The asm still reaches unk_16, unk_1D..unk_20, unk_26 and unk_28 as
 // D_800E1126, D_800E112D..D_800E1130, D_800E1136 and D_800E1138
 extern unkActorAnim_t   D_800E1110;
+
+// The lead block (unk80011420_t). Owner open (AGENTS.md, decision J): a data-only object linked
+// before 10770 (reading A) or 10770.c's first const datum (reading B); it is .rodata, so a C
+// definition would be const. Its data stays asm (the lead rodata subsegment) until that is decided.
+// Written by 1EE88, 1EEF4 and 33EE8, read by 281D4
+extern unk80011420_t    D_80011420;
 
 // the mouse and the controllers (owner open: .bss)
 extern unk8012D228_t    D_8012D228;

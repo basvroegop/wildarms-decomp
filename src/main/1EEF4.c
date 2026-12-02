@@ -29,6 +29,7 @@ s16 D_800D2D8C;
 s16 D_800D2DC0;
 s32 D_800D302C;
 s32 D_800D3030;
+s16 D_800D2FC0;                     /* .sbss common: this unit reaches it through $gp */
 
 /*
 ================
@@ -65,9 +66,97 @@ void func_8002FB14( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_8002FC1C);
+/*
+================
+func_8002FC1C
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_8002FD50);
+Does what a map program asked for in the lead block's unk_60 (flags), then clears it: each of the
+top 8 bits picks a setting, and the low 24 bits are its value (a sound id, or the system flags
+to toggle)
+================
+*/
+void func_8002FC1C( s32 flags )
+{
+    if ( flags & 0x1000000 ) {
+        func_800641E0( flags & 0xFFFFFF );
+    }
+    if ( flags & 0x2000000 ) {
+        func_80033134( &D_80133DD8, 0, 0, -1 );
+    }
+    if ( flags & 0x4000000 ) {
+        D_800D2C50 ^= flags & 0xFFFFFF;
+    }
+    if ( flags & 0x8000000 ) {
+        D_800D2C94 = 0;
+    }
+    if ( flags & 0x10000000 ) {
+        D_800D2604 = flags & 0xFFFFFF;
+        D_800D2608 = 0;
+    }
+    if ( flags & 0x40000000 ) {
+        D_800D2614 = flags & 0xFFFFFF;
+    }
+    if ( flags & 0x20000000 ) {
+        D_800D260C = flags & 0xFFFFFF;
+        D_800D2610 = 0;
+    }
+    if ( flags & 0x80000000 ) {
+        D_800D2618 = flags & 0xFFFFFF;
+    }
+    D_80011420.unk_60 = 0;
+}
+
+/*
+================
+func_8002FD50
+
+Runs the map's exec (D_8012D108.unk_4C) with argc 0 and main()'s OTs as argv, on the
+scratchpad stack, for each D_800D2D38 record in use, after filling in the lead block (the system
+flags, buf, the actors, the rectangle the view is in, func_8002652C's result); then the setup
+the program asked for (func_8002FC1C) and the record's animation. Not while D_800D2C50 has
+0x40000100
+================
+*/
+void func_8002FD50( u_long **ot, s32 buf )
+{
+    unk800D2D38_t   *rec;
+    s32             i;
+
+    if ( !( D_800D2C50 & 0x40000100 ) ) {
+        D_800D2F04 = SetSp( 0x1F8003C0 );
+        D_80011420.unk_10 = D_800D2C50;
+        D_80011420.unk_14 = buf;
+        D_80011420.unk_28 = D_800D2D1C;
+        D_80011420.unk_30 = D_800D2FC0;
+        D_80011420.unk_68 = func_8002652C();
+        func_80021644( D_80133DD8.unk_410->unk_24->unk_4 );
+        if ( D_8012D108.unk_4C != NULL ) {
+            for ( rec = D_800D2D38, i = 0; i < 32; i++, rec++ ) {
+                if ( rec->unk_4 == 0 ) {
+                    continue;
+                }
+                D_80011420.unk_24 = rec;
+                Exec( D_8012D108.unk_4C, 0, (char **)ot );
+                if ( D_80011420.unk_60 != 0 ) {
+                    func_8002FC1C( D_80011420.unk_60 );
+                }
+                if ( rec->unk_0 == NULL ) {
+                    continue;
+                }
+                if ( rec->unk_0->unk_16 & 0x1000 ) {
+                    rec->unk_0->unk_16 &= ~0x1000;
+                    func_8002B6B4( rec->unk_0, rec->unk_0->unk_10, rec->unk_0->unk_14,
+                                   rec->unk_0->unk_16 & 1, rec->unk_0->unk_16, 0 );
+                }
+                if ( D_800D2C50 & 0x20000004 ) {
+                    rec->unk_0->unk_18++;
+                }
+                func_8002C0F8( rec->unk_0, 0, -1, NULL );
+            }
+        }
+        SetSp( D_800D2F04 );
+    }
+}
 
 /*
 ================

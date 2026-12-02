@@ -26,7 +26,7 @@ typedef struct {
 
 /* The screen fade at D_8012D0B0 (func_8002DB64, func_8002DC34; used by 10770, 1EEF4, 33EE8;
    placeholder names, R7) */
-typedef struct {
+struct unk8012D0B0_t {
     s16     unk_0;                  // 0: off; low byte < 0x80 while fading (func_8002DCCC)
     s16     unk_2;
     s16     unk_4;
@@ -39,7 +39,7 @@ typedef struct {
     u8      unk_12[0x2];
     TILE    unk_14[2];              // per frame buffer (func_8002DAC4)
     DR_MODE unk_34[2];              // its blend mode unk_2, per frame buffer (func_8002DCFC)
-} unk8012D0B0_t;
+};
 
 /* A resource of four sections (func_8002B6B4): their offsets from unk_10, then the data
    (placeholder names, R7) */

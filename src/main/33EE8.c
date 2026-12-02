@@ -5409,7 +5409,30 @@ s32 func_8004ECB0( void )
     return -2;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004ECF8);
+/*
+================
+func_8004ECF8
+
+Script command: calls the code at the 32-bit address after it, with the actor count in the lead
+block (unk_28) and the address in its unk_0; the result goes to D_800D2D98. Then the setup the
+called code asked for in the lead block's unk_60 (func_8002FC1C)
+================
+*/
+s32 func_8004ECF8( void )
+{
+    u32 addr;
+
+    D_80011420.unk_28 = D_800D2D1C;
+    addr = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 ) | ( D_8012D108.unk_0[2] << 16 )
+         | ( D_8012D108.unk_0[3] << 24 );
+    D_8012D108.unk_0 += 4;
+    D_80011420.unk_0 = addr;
+    D_800D2D98 = ( (s32 (*)( void ))addr )();
+    if ( D_80011420.unk_60 != 0 ) {
+        func_8002FC1C( D_80011420.unk_60 );
+    }
+    return -2;
+}
 
 /*
 ================

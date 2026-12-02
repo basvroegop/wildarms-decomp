@@ -1933,10 +1933,6 @@ unk_26) and sets body flag 0x1 / anim flag 0x2000 while it is in view, 0x10000 /
 0x20000 / 0x8000 while it is under window 1 or 2 of D_8012D288
 ================
 */
-// Parked: byte-exact (gate OK with it compiled, commit 0c0e03d4), but it reads the lead block's
-// word at +0x60 (D_80011480, cdstg.h's unk80011420_t.unk_60), whose owner and declaration are on
-// the deferred list; 281D4.h declares it provisionally. Unpark once the lead block has an owner.
-#ifdef NON_MATCHING
 void func_8003D060( void )
 {
     s32 win1;           // the leader's layer record has window 1 / 2 of D_8012D288 on
@@ -2055,8 +2051,8 @@ void func_8003D060( void )
         if ( state >= 64 ) {
             // the map program gets the actor as its argv
             Exec( D_8012D108.unk_4C, 64 - state, (char **)actor );
-            if ( D_80011480 != 0 ) {
-                func_8002FC1C( D_80011480 );
+            if ( D_80011420.unk_60 != 0 ) {
+                func_8002FC1C( D_80011420.unk_60 );
             }
             if ( anim->unk_16 & 0x1000 ) {
                 anim->unk_16 &= ~0x1000;
@@ -2184,9 +2180,6 @@ void func_8003D060( void )
         }
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003D060);
-#endif
 
 /*
 ================
