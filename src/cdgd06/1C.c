@@ -423,8 +423,6 @@ s32 func_8017D028( UnkCtx_80071C48 *ctx, s32 x, s32 y, s32 z )
     return 0;
 }
 
-INCLUDE_ASM("asm/cdgd06/nonmatchings/1C", func_8017D0B4);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017D0B4
@@ -433,18 +431,19 @@ Effect handler: shows the model of each entry in use at scale 0 and the record's
 grows the models, each after its delay unk_4.unk_0, lowering all but the first, and fades
 their colours by the record's step unk_6: up to 0x80 (step 2), then, with the step negated,
 down to 0 (step 3), when the record ends and takes one from D_800D3034
-NON_MATCHING: retail's frame has 0x50 more bytes of locals below model and obj (an unused
-local of that size closes it, which the rules do not allow), and its loop keeps a pointer to
-entry->unk_4.unk_2C.vz where this spelling keeps one to entry->unk_4
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
 // live at the exit)
 s32 func_8017D0B4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 {
+    // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
+    // type of model->unk_4. R36: declared, unused
+    unk8012CD38_t           view;
     UnkEffectEntry_80087A74 *entry;
     UnkModel_800789BC       *model;
     UnkObj_800A17F0         *obj;
+    UnkMove_8006C250        *move;
     s32                     i;
     s32                     live;
 
@@ -475,14 +474,15 @@ s32 func_8017D0B4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 model->unk_4.unk_1C.vx += 0x100;
                 model->unk_4.unk_1C.vy += 0x100;
                 model->unk_4.unk_1C.vz += 0x100;
-                if ( entry->unk_4.unk_0 != 0 ) {
-                    if ( --entry->unk_4.unk_0 == 0 ) {
+                move = &entry->unk_4;
+                if ( move->unk_0 != 0 ) {
+                    if ( --move->unk_0 == 0 ) {
                         model->unk_1 |= 0x1;
                     }
                 } else {
                     if ( i != 0 ) {
-                        entry->unk_4.unk_2C.vz -= entry->unk_4.unk_4;
-                        func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                        move->unk_2C.vz -= move->unk_4;
+                        func_8006CF9C( move, &model->unk_4 );
                     }
                     if ( model->unk_6C[0] != 0 ) {
                         model->unk_6C[0] += rec->unk_6;
@@ -515,7 +515,7 @@ s32 func_8017D0B4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         if ( !live ) {
             if ( rec->unk_0 == 2 ) {
                 rec->unk_0 = 3;
-                rec->unk_6 = -rec->unk_6;
+                rec->unk_6 *= -1;
             } else {
                 rec->unk_0 = 0;
                 D_800D3034--;
@@ -524,4 +524,3 @@ s32 func_8017D0B4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         break;
     }
 }
-#endif
