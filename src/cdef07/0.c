@@ -1031,6 +1031,11 @@ the models by 2 a frame and drops them. When no entry is left in a step, the nex
 after step 4 the record ends and takes one from D_800D3034
 NON_MATCHING: one word: retail computes move as entry + 4 ($s5 = $s1 + 4); this spelling copies
 the loop's &entry->unk_4 register. The frame is exact with the B3 view.
+NON_MATCHING: one word: retail computes move as entry + 4 ($s5 = $s1 + 4); this spelling copies
+the loop's &entry->unk_4 register. The frame is exact with the B3 view. EU (cdk) agrees with
+move-> for every access and &entry->unk_4 as the two calls' first argument (EU differs only in
+which of $s4/$s5 holds rec). Tried (2026-12-03): move set per step, one nested call, move as the
+first argument; a permuter run (15 min) found no exact state
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -1085,15 +1090,15 @@ s32 func_8017F510( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         live = 0;
         for ( i = 0; i < rec->unk_4; i++, entry++ ) {
             if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                entry->unk_4.unk_1C.vy += 0x40;
                 move = &entry->unk_4;
+                move->unk_1C.vy += 0x40;
                 if ( rec->unk_0 == 2 ) {
                     if ( model->unk_4.unk_1C.vx < 0x3000 ) {
                         model->unk_4.unk_1C.vx += 0x100;
                         model->unk_4.unk_1C.vz += 0x100;
                     }
-                    entry->unk_4.unk_1C.vz += 4;
-                    if ( entry->unk_4.unk_1C.vz < rec->unk_8[0].unk_4.unk_8 ) {
+                    move->unk_1C.vz += 4;
+                    if ( move->unk_1C.vz < rec->unk_8[0].unk_4.unk_8 ) {
                         live++;
                     }
                 } else if ( rec->unk_0 == 3 ) {
