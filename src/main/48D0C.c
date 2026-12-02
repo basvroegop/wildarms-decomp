@@ -1376,7 +1376,6 @@ s32 func_8005D9F4( unkWindow_t *win, s32 value )
     return value;
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005DA60
@@ -1385,14 +1384,17 @@ Window handler 4 (draw): the five equipment slots of the current character, thei
 from D_80011C3C, and the cursor
 ================
 */
-void func_8005DA60( unkWindow_t *win, u_long *ot )
+// R36: no return value; falls off the end as retail does (implicit int: retail fills the last
+// bne slot with li a0 because $v0 is live at the exit; decision A)
+s32 func_8005DA60( unkWindow_t *win, u_long *ot )
 {
     unkPanel_t *panel;
     unkCharacter_t *ch;
     s32 shade;
     s32 i;
     s32 y;
-    // R17: unused 8-byte stack object, as in func_8005FE24 and func_800602F8
+    // EU (cdk) keeps the same 8 bytes (make eucheck: source), as in func_8005FE24 and
+    // func_800602F8; the window functions use RECTs. R36: declared, unused
     RECT rect;
 
     ch = &D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
@@ -1435,14 +1437,6 @@ void func_8005DA60( unkWindow_t *win, u_long *ot )
         }
     }
 }
-#else
-// Not matched (closes with a header change). With an s32 shade (shade in s7, as retail) and the
-// unused RECT of func_8005FE24 the frame and registers match; left is the last bne slot, which
-// retail fills with li a0 because $v0 is live at the exit. Every permuter family (stack diffs)
-// tops out at that state plus a non-void return type: declared s32 (falling off its end, R36)
-// in main.h and here, this draft is byte-exact and the other C functions still match.
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005DA60);
-#endif
 
 RECT D_800C89B8[2] = {
     { 0, 0, 144, 96 },
