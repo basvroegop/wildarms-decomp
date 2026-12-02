@@ -191,6 +191,85 @@ void func_80156984( s32 n )
 
 INCLUDE_ASM("asm/cdstg118/nonmatchings/76AC", func_80156C9C);
 
+#ifdef NON_MATCHING
+/*
+================
+func_80156C9C
+
+Update handler of func_80156984's record, cdstg035's func_8015AB9C byte for byte (the draft is
+ported): the wave. Unless main's flags 0x60000004 are set (a record turned off is freed), adds
+the 120 strips (every other one for handler 2) to entry 4 of the fifth ordering table, inside
+their texture window. While main's flags 0x80000004 are clear it moves the phases unk_1A, unk_1C
+on (mod 256) and the start line unk_1E by 4 every 16 frames, and bends each strip by the sine of
+its line: the odd ones over the whole screen, the even ones on the start line's band
+
+Parked, 10 words off (2026-12-02): the strip's upper line as a local y = i * 2 set before the odd
+test and the lower line as ( i + 1 ) * 2 give retail's induction variables (only i * 2 + 2 is
+reduced; i * 2 is computed afresh before the test). Left: retail's v2 is rec->unk_1C / 2 + ( i + 1 )
+with i + 1 computed afresh; spelled so, GCC combines that i + 1 with the two inside the lower lines
+and reduces it (-dL: worth while with three, not with two); without the grouping it adds i, then 1
+================
+*/
+void func_80156C9C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    u_long      *ot;
+    POLY_FT4    *poly;
+    s32         step;
+    s32         i;
+    s32         odd;
+    s32         x;
+    s32         y;
+
+    ot = &arg->unk_0[4][4];
+    if ( D_8015F634->unk_10 & 0x60000004 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    addPrim( ot, &D_8015A5D8[buf][1] );
+    if ( !( D_8015F634->unk_10 & 0x80000004 ) ) {
+        if ( !( ++rec->unk_18 & 0xF ) ) {
+            rec->unk_1E = ( rec->unk_1E + 4 ) % 240;
+        }
+        rec->unk_1A++;
+        rec->unk_1A %= 256;
+        rec->unk_1C++;
+        rec->unk_1C %= 256;
+    }
+    step = 2;
+    if ( rec->unk_4 == 2 ) {
+        step = 1;
+    }
+    for ( i = 0; i < 120; i += step ) {
+        odd = i & 1;
+        x = D_8015F634->rsin( ( ( rec->unk_1A + i ) << 5 ) + ( odd << 11 ) ) / 64;
+        poly = &D_80158058[buf][i];
+        if ( !( D_8015F634->unk_10 & 0x80000004 ) ) {
+            y = i * 2;
+            if ( odd ) {
+                poly->x0 = poly->x2 = x - 64;
+                poly->y0 = poly->y1 = y;
+                poly->x1 = poly->x3 = x + 384;
+                poly->y2 = poly->y3 = ( i + 1 ) * 2;
+            } else if ( ( y + rec->unk_1E ) % 240 < ( ( i + 1 ) * 2 + rec->unk_1E ) % 240 ) {
+                poly->x0 = poly->x2 = x - 64;
+                poly->x1 = poly->x3 = x + 384;
+                poly->y0 = poly->y1 = ( y + rec->unk_1E ) % 240;
+                poly->y2 = poly->y3 = ( ( i + 1 ) * 2 + rec->unk_1E ) % 240;
+            }
+            poly->u0 = poly->u2 = rec->unk_1A / 2;
+            poly->u1 = poly->u3 = rec->unk_1A / 2 + 127;
+            poly->v0 = poly->v1 = rec->unk_1C / 2 + i;
+            poly->v2 = poly->v3 = rec->unk_1C / 2 + i + 1;
+        }
+        addPrim( ot, poly );
+    }
+    addPrim( ot, &D_8015A5D8[buf][0] );
+}
+#endif
+
 /*
 ================
 func_80157174
