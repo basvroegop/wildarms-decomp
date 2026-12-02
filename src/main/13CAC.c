@@ -478,10 +478,6 @@ void func_80025584( void )
     }
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: exact but for the frame: retail's is 8 bytes larger (0x30) with nothing in the
-// extra slot, the deferred unused-stack case (group B). Tried: a do/while loop, a draw-mode
-// pointer, the held buttons through a separate store, getTPage. The mouse calls are exact.
 /*
 ================
 func_800255C0
@@ -494,6 +490,9 @@ cursor's draw modes up
 void func_800255C0( void )
 {
     s32 i;
+    // EU (cdk) keeps the same 8 bytes (make eucheck: source); one RECT, the type of the texture
+    // window D_800D2548 this function passes to SetDrawMode. R36: declared, unused
+    RECT rect;
 
     if ( !D_800D2C4F ) {
         SenseMouse( 2, 2 );
@@ -513,9 +512,6 @@ void func_800255C0( void )
     }
     D_800D25E0[0] = 0;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800255C0);
-#endif
 
 /*
 ================
