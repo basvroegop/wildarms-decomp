@@ -339,6 +339,86 @@ void func_80157674( s32 n )
 
 INCLUDE_ASM("asm/cdstg118/nonmatchings/76AC", func_801578CC);
 
+#ifdef NON_MATCHING
+/*
+================
+func_801578CC
+
+Update handler of func_80157674's records (cdstg035's func_8015B7CC, byte for byte): circles
+the animation about the point against the player's step. While it is on the ground (unk_1D 0) it takes depth 3 over a tile of the layer
+with bits 0x7000; else it now and then jumps (unk_18 up to -384, then back down to 0). The
+first record counts the timers: every 40 frames main's flags 0x1040004, every 64 plus a random
+part 0x1040008. A record ends once it is off the screen or unk_4 is negative
+
+Parked (39 words, 2026-12-02): x = vx + 160 + view->unk_C gives retail's association
+(vx + ( C + 160 )); left are the loads: retail loads the view's four fields before the first
+division and reuses the view's register for the layer; statement orders do not move them
+================
+*/
+void func_801578CC( unk800D2D38_t *rec )
+{
+    unkActorAnim_t *anim;
+    unk80120280_t *view;
+    unk80120280_t *layer;
+    s32 x;
+    s32 z;
+
+    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+        return;
+    }
+    if ( rec->unk_4 >= 0 ) {
+        rec->unk_8 -= D_8015F634->unk_18->unk_410->unk_4;
+        rec->unk_C -= D_8015F634->unk_18->unk_410->unk_8;
+        rec->unk_0->unk_26.vx =
+            rec->unk_8 + D_8015F634->rsin( rec->unk_14 & 0xFFF ) * rec->unk_1E / 4096;
+        rec->unk_0->unk_26.vy =
+            rec->unk_C + D_8015F634->rsin( rec->unk_16 & 0xFFF ) * rec->unk_1E / 4096;
+        rec->unk_14 += rec->unk_1A;
+        rec->unk_16 += rec->unk_1C;
+        anim = rec->unk_0;
+        if ( anim->unk_1D == 0 ) {
+            view = D_8015F634->unk_1C[1];
+            layer = D_8015F634->unk_1C[0];
+            x = anim->unk_26.vx + 160 + view->unk_C;
+            z = anim->unk_26.vy + 120 + view->unk_10;
+            if ( layer->unk_20[( ( z + view->unk_42 ) >> 4 ) % layer->unk_A * layer->unk_8
+                               + ( ( x + view->unk_40 ) >> 4 ) % layer->unk_8] & 0x7000 ) {
+                anim->unk_1D = 3;
+            }
+        } else if ( anim->unk_26.vz == 0 ) {
+            if ( ( D_8015F634->rand() & 0xFF ) == 0 ) {
+                rec->unk_0->unk_26.vz -= rec->unk_18;
+            }
+        } else {
+            anim->unk_26.vz -= rec->unk_18;
+            if ( rec->unk_18 > 0 ) {
+                if ( rec->unk_0->unk_26.vz < -384 ) {
+                    rec->unk_18 = -rec->unk_18;
+                }
+            } else if ( rec->unk_0->unk_26.vz >= 0 ) {
+                rec->unk_0->unk_26.vz = 0;
+                rec->unk_18 = -rec->unk_18;
+            }
+        }
+        if ( rec == D_8015B010 ) {
+            if ( ++D_8015B00C[0] > 40 ) {
+                D_8015B00C[0] = 0;
+                D_8015F634->unk_60 = 0x1040004;
+            }
+            if ( ++D_8015B00C[1] >= 64 ) {
+                D_8015B00C[1] = D_8015F634->rand() & 0x1F;
+                D_8015F634->unk_60 = 0x1040008;
+            }
+        }
+        if ( rec->unk_0->unk_26.vx >= -176 && rec->unk_0->unk_26.vx <= 176
+             && rec->unk_0->unk_26.vy >= -136 && rec->unk_0->unk_26.vy <= 136 ) {
+            return;
+        }
+    }
+    rec->unk_4 = 0;
+}
+#endif
+
 // the handlers main runs, by script argument
 unkStageHandler_t D_80158000[5] = {
     { func_801566AC, func_80156870 },
