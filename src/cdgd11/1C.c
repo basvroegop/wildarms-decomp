@@ -702,4 +702,47 @@ s32 func_8017D7B0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdgd11/nonmatchings/1C", func_8017D8A8);
+/*
+================
+func_8017D8A8
+
+Effect handler: while its timer runs, on every other frame moves the first entry's place to a
+random point around its start (x and z within its spread unk_4.unk_4, which then grows by 0x20)
+and starts func_8017C62C; then the record ends, takes one from D_800D3034 and hits every unit of
+every group (func_800A2470). The pattern of cdgd07's func_8017C82C
+================
+*/
+void func_8017D8A8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    // EU (cdk) keeps 0x40 here (make eucheck: mixed; the rest of the US gap is 2.7.2's own);
+    // cdgd07 func_8017C82C has the same entry. R36: declared, unused
+    UnkEffectEntry_80087A74 entry;
+    UnkMove_8006C250 *move = &rec->unk_8[0].unk_4;
+    UnkGroup_80071C48 *group;
+    s32 d;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    if ( rec->unk_6 != 0 ) {
+        if ( !( rec->unk_6 & 1 ) ) {
+            move->unk_2C.vx = move->unk_C.vx + ( ( rand() % move->unk_4 - move->unk_4 / 2 ) << 8 );
+            d = rand() % move->unk_4 - move->unk_4 / 2;
+            move->unk_2C.vy = move->unk_C.vy;
+            move->unk_2C.vz = move->unk_C.vz + ( d << 8 );
+            func_8017C62C( ctx, NULL, NULL );
+            move->unk_4 += 0x20;
+        }
+        rec->unk_6--;
+    } else {
+        rec->unk_0 = 0;
+        D_800D3034--;
+        for ( i = 0; i < ctx->unk_50; i++ ) {
+            k = ctx->unk_54[i];
+            group = &ctx->unk_64[k];
+            for ( j = 0; j < group->unk_A; j++ ) {
+                func_800A2470( ctx, &ctx->unk_64[k].unk_1C[group->unk_C[j]], 6, 1, 0xA );
+            }
+        }
+    }
+}
