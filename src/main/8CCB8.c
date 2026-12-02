@@ -3684,6 +3684,102 @@ void func_800A52C4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 #endif
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A5730);
+#ifdef NON_MATCHING
+/*
+================
+func_800A5730
+
+Effect handler: shows the model of each entry in use (func_80078A7C, flags 0x1, 0x4 and 0x8,
+colour slot 2) at its place at scale (0x1800, 0x1000, 0x1800), turned half a turn about y, in
+the record's colour; then fades the colours by the record's step unk_6: up to 0x80 (step 2),
+then, with the step negated, down to 0 (step 3), when the record ends, takes one from
+D_800D3034 and, without a unit of its own, hits the record's target (func_800A2470)
+NON_MATCHING: case 1's loop: retail addresses entry->unk_2 and unk_1 off entry and passes entry
++ 4, where GCC here strength-reduces &entry->unk_4 into a register of its own (a dead move =
+&entry->unk_4 in step 2 gives retail's code, which is not source). Frame exact with the B3 view
+(EU keeps the same 0x50)
+================
+*/
+// R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
+// live at the exit)
+s32 func_800A5730( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
+    // type of model->unk_4. R36: declared, unused
+    unk8012CD38_t           view;
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    s32                     i;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                model->unk_1 |= 0x1;
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                model->unk_4.unk_1C.vx = model->unk_4.unk_1C.vz = 0x1800;
+                model->unk_4.unk_1C.vy = 0x1000;
+                model->unk_4.unk_4.vy += 0x800;
+                model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = rec->unk_6;
+                model->unk_2 = 2;
+                model->unk_1 |= 0x4 | 0x8;
+            }
+        }
+        break;
+    case 2:
+    case 3:
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                if ( model->unk_6C[0] != 0 ) {
+                    model->unk_6C[0] += rec->unk_6;
+                }
+                if ( model->unk_6C[1] != 0 ) {
+                    model->unk_6C[1] += rec->unk_6;
+                }
+                if ( model->unk_6C[2] != 0 ) {
+                    model->unk_6C[2] += rec->unk_6;
+                }
+                model->unk_1 |= 0x8;
+                if ( rec->unk_0 == 2 ) {
+                    if ( model->unk_6C[0] >= 0x80 ) {
+                        model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0x80;
+                    } else {
+                        live++;
+                    }
+                } else if ( rec->unk_0 == 3 ) {
+                    if ( model->unk_6C[0] == 0 ) {
+                        entry->unk_0 &= ~0x1;
+                        model->unk_0 = 0;
+                        model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0;
+                    } else {
+                        live++;
+                    }
+                }
+            }
+        }
+        if ( !live ) {
+            if ( rec->unk_0 == 2 ) {
+                rec->unk_0 = 3;
+                rec->unk_6 *= -1;
+            } else {
+                rec->unk_0 = 0;
+                D_800D3034--;
+                if ( D_8012D3F0[rec - D_800D2CDC].unk_0 == NULL ) {
+                    func_800A2470( ctx, D_8012D3F0[rec - D_800D2CDC].unk_4, 2, 2, 10 );
+                }
+            }
+        }
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A5AC4);
 #ifdef NON_MATCHING
