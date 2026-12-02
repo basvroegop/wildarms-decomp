@@ -323,7 +323,7 @@ s32 func_8017C780( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                         model->unk_4.unk_4.vx += 0x80;
                         model->unk_4.unk_4.vy += 0x80;
                         model->unk_4.unk_4.vz += 0x80;
-                        if ( entry->unk_4.unk_4 != 0 ) {
+                        if ( move->unk_4 != 0 ) {
                             model->unk_1 |= 0x8;
                             live++;
                             if ( model->unk_6C[0] ) {
@@ -350,7 +350,7 @@ s32 func_8017C780( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                             obj->unk_70.vx += 0x400;
                             obj->unk_70.vy += 0x400;
                         }
-                        if ( entry->unk_4.unk_4 != 0 ) {
+                        if ( move->unk_4 != 0 ) {
                             live++;
                         } else {
                             entry->unk_0 &= ~0x1;
