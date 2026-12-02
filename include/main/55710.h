@@ -213,6 +213,7 @@ void func_8006A590( void );
 void func_8006A63C( UnkCtx_80071C48 *ctx );
 void func_8006A6E0( void );
 void func_8006A718( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf );
+void func_8006AC30( UnkCtx_80071C48 *ctx, u8 *list, u8 n, s32 kind );
 void func_8006B530( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf );
 POLY_FT4 *func_8006AAB4( UnkNum_8007DDBC *num, s32 i, POLY_FT4 *prim );   // returns garbage
 void func_8006BCCC( s32 pad, UnkCtx_80071C48 *ctx );    // moves the camera by the pad
