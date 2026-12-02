@@ -1159,11 +1159,64 @@ From the merge commit (the lane was stopped before writing this section):
   `dump.sh` compiles one variant with cc1 dumps (`-dl -dg`, `-dL`, `-dS`) and cuts out the
   function; `putdraft.py` replaces a parked draft and its note.
 
+### Part 13: drafts for the undrafted, the wave family's giv count, why some walls stay
+
+- **Closed:** none; 1729 of 1755 as before. New drafts and ports, all parked:
+  - 046 `func_80159500` (the route walker, an actor behaviour `( s32 n, UnkActor_8003ADE8 *actor )`):
+    the eight routes `unkStage046Route_t D_8015A4B8[8]` (start x, z, speed, three legs `{ length,
+    entry, dx, dz }`) and the walker's state (`D_8015A5A8`..`D_8015A5C8`, `D_8015B11A`/`B`) typed in
+    the unit header. Proved with an uncommitted copy of `game_state.h` that has `s32 unk_B8`: then
+    2 places off. Retail loads `D_8015F634` at the top, before the state test, and uses that copy
+    only for the first `rsin` (only a single-use local gives it; the permuter's best state is that
+    local), and the registers of `rand() % 8` and the route's start differ in state 0. The draft
+    reaches +0xB8 through a cast until the header has the member (drafts are not checked).
+  - 038 `func_80157B24` (the GTE update of 038's bands and quads): 3 words and the frame off. The
+    four quads read each corner through a pointer (`p = &D_8015921C[i][j]`; retail forms the
+    address per corner), which took it from 120 to 3 words. Left: retail loads the layer into the
+    interface pointer's register (a2, here v0; the `-dg` dump shows no preference that would give
+    it). The frame has 16 unread bytes at sp+8 beside the SVECTOR at sp+0, as 000 `func_8015D4B4`,
+    001 `func_80153F40` and 073 / 125's grid updates: a fifth case of the same layout, still
+    without a B2 sibling (the draft holds it with an unused VECTOR).
+  - Ports of byte twins (same wall, same draft): 118 `func_801578CC` (035's `func_8015B7CC`, 39
+    words), 118 `func_80156C9C` (035's wave), 047 `func_8015A268` (059's wave). 036
+    `func_8015BD1C` is not a byte twin of any wave (266 lines differ) and stays undrafted.
+- **The wave family (035, 049, 059 and now 047, 118), measured with `-dL`:** retail reduces one
+  giv `i * 2 + 2` (s3) and leaves `i * 2` (y, a user variable, non-replaceable) and the v line's
+  `i + 1` unreduced. `( i + 1 ) * 2` expands as an inner `i + 1` giv plus the `* 2` giv, so two
+  lower lines give two inner `i + 1` givs; with the v line's grouped `( i + 1 )` that is three
+  identical givs, which `combine_givs` joins and finds worth reducing (lifetime 3, benefit 4: 372
+  against the loop's 187 insns); two alone are not (124). `i * 2 + 2` has no inner `i + 1`, but
+  CSE rewrites it to `y + 2`, which is not a giv (y is non-replaceable), so nothing is reduced.
+  Locals `y0 = i * 2; y1 = ( i + 1 ) * 2;` make the v line's `i + 1` come out as retail's, but
+  then y1 is a non-replaceable giv and not reduced (-4588). A second counter `next += step * 2`
+  gives the v line but moves the counter's set-up and the colour stores (21 words). So the source
+  must give the lower line a direct `mult 2 add 2` giv in each arm without an `i + 1` temporary
+  and without CSE seeing `y`; no spelling found.
+- **005 `func_8015D3E8` and decision K:** K does not cover it. K is about a word copy of two
+  halfwords or a vector; here the store of script variable 0 is a scalar store. What it needs is a
+  store GCC 2.7 does not mark MEM_IN_STRUCT_P: an INDIRECT_REF at offset 0 through an `s32 *`
+  (`p[0]`, `*p`; `p[1]` is a PLUS_EXPR and in-struct, which is why variables 1, 2 and 9 do not
+  reload the pointer). Every member spelling (ARRAY_REF, COMPONENT_REF, a union array) is
+  in-struct. The interface table has no `s32 *` to the script variables, so the original
+  probably had one (a pointer member or a local); not adopted, still parked.
+- **Tried without result:** 062 `func_80159008` (the absolute value as `adx = ddx; if ( ... )`,
+  in place, `ABS()`, without a `ddx` variable: always the same CSE copy swap or worse); 020
+  `func_8015C240` (the kind's load at every statement position: retail's kind is live while
+  `unk_10` still is, which no position gives); 035 / 118 tile lookup (locals for the four view
+  fields compile identically; the order is the scheduler's and the registers follow anim's t0);
+  005 `func_8015D310` (`-z + 0x48` is 2 words off, the steering form 0); 106 `func_801592C0`
+  (shape before the call, no shape local).
+- **Header request (repeated):** `unk8010DFB8_t.unk_B8` (`s32` at +0xB8, in `unk_A0[0x1C]` now) for
+  046 `func_80159500`.
+- **Tools** (`/tmp/lane-cdstg-13/`, not committed): lane 12's `fc.py`, `dump.sh`, `perm_lines.py`,
+  `perm_decls.py` (now ranked by the sequence diff), `mvdecl.py` (one declaration at every
+  position), `symmap.py` (data names between byte twins, for porting drafts).
+
 ### Progress (`make progress`)
 
 All 127 modules: 1729 of 1755 functions in C under the rules (before lane 1: 2; after lane 1:
 911; after part 2: 1089; after part 3: 1129; after part 4: 1244; after part 5: 1370; after part 6:
-1455; after part 7: 1557; after part 8: 1582; after part 9: 1660; after part 10: 1711; after part 11: 1724; after part 12: 1729). Map code all C since part 9:
+1455; after part 7: 1557; after part 8: 1582; after part 9: 1660; after part 10: 1711; after part 11: 1724; after part 12: 1729; after part 13: 1729). Map code all C since part 9:
 045, 089, 091, 092, 107 (and 050's unit B988); since part 10: 018, 019, 037, 044, 067,
 071, 119, 120, 122. Programs whose map code is all
 C: 074, 078, 100, 127, 048, 124 (and the 19 without map code), and since part 5 030, 031, 032, 033,
