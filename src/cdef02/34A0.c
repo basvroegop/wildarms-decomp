@@ -311,7 +311,108 @@ void func_8017F7E0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 }
 
 
-INCLUDE_ASM("asm/cdef02/nonmatchings/34A0", func_801800EC);
+/*
+================
+func_801800EC
+
+Effect handler. Step 1: the record moves on and each entry with a model turns it on
+(func_80078A7C, flags 0x1, 0x4) on a circle around its place, angle i * 0x1000 / n
+(unk_4.unk_1C.vy) at radius 0x37 (unk_1C.vz), facing out, at scale (0x2000, 0), colour slot the
+record's unk_6 and grey unk_4.unk_4. Steps 2 and 3: each entry turns by -0x80 on its circle and
+its model grows by 0x80 in height; its lit colours move by unk_4.unk_4. In step 2 a red of 0x80
+turns the fade around; in step 3 a model whose red is 0 goes. When nothing is left step 2 moves
+on to step 3, and step 3 ends the record and takes one from D_800D3034
+================
+*/
+// R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
+// live at the exit, so a delay slot stays empty; as cdgd18's func_8017C760)
+s32 func_801800EC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
+    // type of model->unk_4. R36: declared, unused
+    unk8012CD38_t           view;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    s32                     i;
+    s32                     angle;
+    s32                     step;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        angle = 0;
+        step = 0x1000 / rec->unk_4;
+        for ( i = 0; i < rec->unk_4; i++, entry++, angle += step ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                model->unk_1 |= 0x1;
+                entry->unk_4.unk_1C.vy = angle;
+                entry->unk_4.unk_1C.vx = 0;
+                entry->unk_4.unk_1C.vz = 0x37;
+                func_8006CF9C( func_800A1918( &entry->unk_4, entry->unk_4.unk_1C.vy,
+                                              entry->unk_4.unk_1C.vz ),
+                               &model->unk_4 );
+                model->unk_4.unk_4.vy = -entry->unk_4.unk_1C.vy + 0x400;
+                model->unk_4.unk_1C.vy = 0;
+                model->unk_4.unk_1C.vx = 0x2000;
+                model->unk_2 = rec->unk_6;
+                model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = entry->unk_4.unk_4;
+                model->unk_1 |= 0x1 | 0x4;
+            }
+        }
+        break;
+    case 2:
+    case 3:
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                entry->unk_4.unk_1C.vy -= 0x80;
+                func_8006CF9C( func_800A1918( &entry->unk_4, entry->unk_4.unk_1C.vy,
+                                              entry->unk_4.unk_1C.vz ),
+                               &model->unk_4 );
+                model->unk_4.unk_4.vy = -entry->unk_4.unk_1C.vy + 0x400;
+                model->unk_4.unk_1C.vy += 0x80;
+                if ( model->unk_6C[0] ) {
+                    model->unk_6C[0] += entry->unk_4.unk_4;
+                }
+                if ( model->unk_6C[1] ) {
+                    model->unk_6C[1] += entry->unk_4.unk_4;
+                }
+                if ( model->unk_6C[2] ) {
+                    model->unk_6C[2] += entry->unk_4.unk_4;
+                }
+                model->unk_1 |= 0x8;
+                if ( rec->unk_0 == 2 ) {
+                    if ( model->unk_6C[0] == 0x80 ) {
+                        entry->unk_4.unk_4 = -entry->unk_4.unk_4;
+                    } else {
+                        live++;
+                    }
+                } else if ( rec->unk_0 == 3 ) {
+                    if ( model->unk_6C[0] == 0 ) {
+                        entry->unk_0 &= ~0x1;
+                        model->unk_0 = 0;
+                    } else {
+                        live++;
+                    }
+                }
+            }
+        }
+        if ( !live ) {
+            if ( rec->unk_0 == 2 ) {
+                rec->unk_0 = 3;
+            } else {
+                rec->unk_0 = 0;
+                D_800D3034--;
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/cdef02/nonmatchings/34A0", func_80180484);
 
