@@ -1712,6 +1712,8 @@ INCLUDE_ASM("asm/main/nonmatchings/7762C", func_8008AF94);
 #endif
 
 #ifdef NON_MATCHING
+// (2026-12-02, lane 14) frames for flag 0x10 as an if/else: same US bytes, and EU (make eucheck)
+// goes from 140 words off to the same 2 words as US, so the remaining wall is in both builds.
 // NON_MATCHING: 3 words, the schedule of the step-0 loop's set-up only (retail loads the -1 into
 // $a0 before i = 7, here after: the -1 is the first insn of the join block, which the then-arm's
 // j steals into its delay slot; for/do/while forms, for ( i = 8; --i >= 0; ), the place of i = 7
@@ -1748,9 +1750,10 @@ s32 func_8008B468( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 
     ret = 0;
     if ( flags & 0x10 ) {
-        frames = D_800C9724[2];
         if ( unit->unk_18D < 5 ) {
             frames = D_800C9724[1];
+        } else {
+            frames = D_800C9724[2];
         }
     } else {
         frames = D_800C9724[0];
