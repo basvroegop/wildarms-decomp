@@ -319,10 +319,8 @@ Alleen de succesregel van de byte gate telt. Een functie is pas matched als de g
   - **Waar de bron nog open is:** `func_8005DA60` en `func_8005C130` (48D0C) sluiten alleen met een niet-void
     returntype. Bij C130 moet het een callee zijn (`func_8005C054`, `func_80045954` of `func_80057DEC`), maar
     welke is onbewezen.
-- **Ongebruikt stackobject van 8 bytes:** `func_8005FE24`, `func_800602F8` en `func_8005DA60` (alle drie in 48D0C)
-  matchen alleen met een ongebruikte `RECT` (8 bytes). Ze zijn `MATCH-PENDING`. Mogelijke echte oorzaak: een
-  `RECT`-local die alleen in een debugbuild gebruikt werd. Dat is genuine volgens R17, maar onbewezen.
-  **Besluit van de gebruiker (2026-11-25): strikt.** Ze blijven `MATCH-PENDING`. Zie "Uitgestelde besluiten".
+- **Ongebruikt stackobject van 8 bytes:** `func_8005FE24`, `func_800602F8` en `func_8005DA60` (48D0C) zijn sinds
+  2026-12-02 matched onder besluit B3: EU houdt dezelfde `RECT`-ruimte (`make eucheck`: source).
 - **Lege functies** die splat als `void f(void) {}` schrijft, tellen mee als matched. Hun prototype (de
   parameters) is nog niet bewezen.
 
@@ -486,7 +484,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | `flags` als `short` of `int` | 41554: `func_80056510` | de callers sign-extenden naar short, de body niet opnieuw; dat kan een definitie zijn die het prototype van de callers niet zag |
 | `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` (+0x1A0/+0x194) | 53710: `func_800653E0`; 74684: `func_80086880` | de grootte van het blok is open. Nieuw bewijs: `func_800A73A0` kopieert één gebied van 0x200 bytes naar `D_8010DFB8`, en dat reikt voorbij +0x1A0. | **Nieuw (2026-11-30):** `func_80024C40` (13CAC) adresseert `D_8010E148` alleen zo als hij een member op +0x190 is. **Getest (ronde 11):** `D_8010E148`/`D_8010E14C` opvouwen in een blok van 0x198 houdt alles exact (patch `/mnt/user/appdata/wildarms-wt/fold-0x198.patch`); `D_8010E150` (+0x198) kan in geen enkel aggregaat > 8 bytes zonder dat `func_8004C150` 15 woorden verliest, dus een fold tot +0x1A0 kan niet.
 | `id` via een inline helper die `u8` teruggeeft | 858BC: `func_800989F0` (retail heeft een extra `andi 0xFF` vóór beide tests; alleen die helper is exact, en er is geen bewijs voor) | helper of andere bron |
-| Ongebruikte stackgebieden zonder zuster | wat buiten besluit B2 valt (geen tweeling met een echte local op dezelfde offset), o.a. de 0x50-onder-model-familie in de overlays (±30), 0x80 (cdgd07 CB88, cdgd12 CF40) | debugrestant of andere bron |
+| Ongebruikte stackgebieden zonder zuster | na besluit B3 (2026-12-02) alleen nog gaten die niet in één type passen: 33EE8 `func_80047E08` (0x20), 13CAC `func_80024F48` (0x68), 712B4 `func_8008457C`/`func_80087484` (0x440 = 17 effect-entries), cdgd10 `func_8017D16C` (0x20 onder model); plus de CDSTG-gevallen (geen EU-sleutel) en de 'mixed'-gevallen | een ander type, een array, of een spelling |
 | Lokale variabele met een handleradres (55710) | `func_80068D1C` (al byte-exact), `func_800681C8`, `func_8006839C`: alleen exact met een local die bovenaan het adres van `func_800852A4` krijgt. **Bewijs (2026-11-29):** in `func_8006839C` wordt het adres binnen de lus opnieuw in `$a2` opgebouwd, wat een constante niet doet en een local zonder register wel | de local als echt accepteren (R17-genuine), of zoeken naar een andere bron |
 | Recordgrootte bij `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C` | `D_800D2E12` (= `D_800D2E0C`+6, als byte gebruikt), `D_800D2DFA`; `func_8008225C` (712B4) en `func_800871B4` (74684) zijn exact met `D_800D2DFA` als losse `s16`; maar `UnkStruct_800D2E04` is 8 bytes en 7EDCC gebruikt `unk_6` (2026-11-29) | records van 6 bytes met losse +6-globals, of 8 bytes met een member op +6 |
 | 8CCB8's `.sbss` in de dot-vorm met `D_800D2B20`/`D_800D2B28` als `static` | 8CCB8: `func_800A5AC4` (sjabloon van cdef05 `func_8017E8B0`), later `func_800A4794`: retail spreekt `D_800D2B20` aan als `$gp+1`/`+2`, wat alleen kan bij een definitie in 8CCB8's eigen `.sbss`, niet als common. Retail's `.sbss` is 0x10 bytes; 10 daarvan hebben geen bekende gebruiker | de statics plus de ongebruikte ruimte definiëren (lijkt op B2, maar dan voor data), of open laten |
@@ -562,6 +560,15 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   worth while, X vs Y": GCC 2.7.2 reduceert een adres als `&a[i - 1]` niet meer zodra de lus ±63 instructies heeft.
   Een extra statement in de lus (`x = src->y; x |= 1;` in plaats van één expressie) kan zo de vorm van retail geven
   (`func_800877E8`).
+- **Bekende spellingen (B3-lane, 2026-12-02):**
+  - drie `+=` op één struct, geschreven x, y, z, geven stores in de volgorde x, z, y;
+  - een `move`-local die op meer dan één plek gezet wordt, houdt 2.7.2 ervan af `&entry->unk_4` een eigen
+    lusregister te geven (sloot meerdere step-1-lussen);
+  - `rec->unk_6 *= -1` geeft retails `lh`, `= -rec->unk_6` geeft `lhu`;
+  - EU's code beslist tussen entry- en move-toegang (cdgd01 D4A4, cdgd06 C7D8, cdgd14 C79C, cdgd00 C580).
+- **Open uit de B3-lane:** 7EDCC `func_80092E0C` (8 bytes, waarschijnlijk een `RECT`) wacht op 7EDCC's `.sdata` in de
+  dot-vorm; cdef07 `func_8017F510` (1 woord) en tweeling cdef10 `func_8017F028`; cdef06 `func_8017D4F0` en tweelingen
+  (spill-muur, geen B3).
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
