@@ -431,7 +431,104 @@ s32 func_8017CE30( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     }
 }
 
-INCLUDE_ASM("asm/cdgd12/nonmatchings/20", func_8017CF40);
+/*
+================
+func_8017CF40
+
+Effect handler. Step 1: the record moves on and each entry with a model turns it on
+(func_80078A7C, flags 0x1 and 0x4, colour slot 8) at its place with no width or depth, at an
+angle i * 0x1000 / n and the first entry's unk_4.unk_1C.vz. Then every frame each entry turns by
+0x40 and counts up its unk_4.unk_4, starting func_8017D270 at its place every fourth frame; step
+2 widens each model by 0x100 a frame while its vz grows by 4 up to the first entry's
+unk_4.unk_8, step 3 waits out the record's unk_6, step 4 narrows them again and drops them once
+vz is down to 0. When no entry is left in a step, the next one starts; after step 4 the record
+ends and takes one from D_800D3034
+================
+*/
+// R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
+// live at the exit, so a delay slot stays empty; as cdgd18's func_8017C760)
+s32 func_8017CF40( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    // EU (cdk) keeps the same 0x80 below model and obj (make eucheck: source); the starters
+    // of the family (cdef01, cdef05, cdef08, cdef09, cdef11, cdef12) use entries[2].
+    // R36: declared, unused
+    UnkEffectEntry_80087A74 entries[2];
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     angle;
+    s32                     step;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        angle = 0;
+        step = 0x1000 / rec->unk_4;
+        for ( i = 0; i < rec->unk_4; i++, entry++, angle += step ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                model->unk_1 |= 0x1;
+                move = &entry->unk_4;
+                move->unk_1C.vy = angle;
+                move->unk_1C.vz = rec->unk_8[0].unk_4.unk_1C.vz;
+                func_8006CF9C( move, &model->unk_4 );
+                model->unk_4.unk_1C.vx = model->unk_4.unk_1C.vz = 0;
+                model->unk_1 |= 0x4;
+                model->unk_2 = 8;
+            }
+        }
+        break;
+    case 2:
+    case 3:
+    case 4:
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                move->unk_1C.vy += 0x40;
+                if ( rec->unk_0 == 2 ) {
+                    move->unk_1C.vz += 4;
+                    if ( move->unk_1C.vz < rec->unk_8[0].unk_4.unk_8 ) {
+                        live++;
+                        model->unk_4.unk_1C.vx += 0x100;
+                        model->unk_4.unk_1C.vz += 0x100;
+                    }
+                } else if ( rec->unk_0 == 3 ) {
+                    if ( rec->unk_6 != 0 ) {
+                        live++;
+                        rec->unk_6--;
+                    }
+                } else if ( rec->unk_0 == 4 ) {
+                    move->unk_1C.vz -= 4;
+                    if ( move->unk_1C.vz <= 0 ) {
+                        entry->unk_0 &= ~0x1;
+                        model->unk_0 = 0;
+                    } else {
+                        live++;
+                        model->unk_4.unk_1C.vx -= 0x100;
+                        model->unk_4.unk_1C.vz -= 0x100;
+                    }
+                }
+                move->unk_4++;
+                if ( !( move->unk_4 & 3 ) ) {
+                    func_8017D270( ctx, &move->unk_2C, move->unk_1C.vz );
+                }
+            }
+        }
+        if ( !live ) {
+            if ( ++rec->unk_0 >= 5 ) {
+                rec->unk_0 = 0;
+                D_800D3034--;
+            }
+        }
+        break;
+    }
+}
 
 /*
 ================
