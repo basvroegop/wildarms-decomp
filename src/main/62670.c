@@ -577,15 +577,6 @@ s32 func_80074D44( UnkCtx_80071C48 *ctx )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/62670", func_80074DA8);
-#ifdef NON_MATCHING
-// not exact: only the callee-saved registers of ctx and x are swapped (s1/s2); local order,
-// s16 x and the condition shapes do not change it. Sweep (2026-12-01): the draft called
-// func_800798F4 without ctx (stale since 6824C.h gave it the parameter; fixed, retail passes ctx
-// in $a0); a unit pointer local is worse (21 words); permuter default 6 minutes: best 405
-// Sweep 2 (2026-12-02): -dg: ctx is allocated before x; retail gives x its register first. Tried:
-// no x local (2158 against 495), x block-scoped or declared first (503), a group pointer for
-// ctx->unk_25E8 before or in the loop (920..1653)
 /*
 ================
 func_80074DA8
@@ -609,8 +600,14 @@ s32 func_80074DA8( UnkCtx_80071C48 *ctx )
             id = D_80134BD8.unk_0[i];
             x = ctx->unk_25E8->unk_1C[id].unk_1D0;
             if ( func_8006F804( ctx, 4, id ) != 0 ) {
-                if ( id == 2 && ctx->unk_25E8->unk_1C[2].unk_DE[8] >= 4 && ( rand() & 3 ) == 0 ) {
-                    func_8006DCA0( ctx, x, 10, 0 );
+                // three calls, as retail's register order shows (x is allocated before ctx);
+                // jump2 cross-jumps the two plain ones
+                if ( id == 2 && ctx->unk_25E8->unk_1C[2].unk_DE[8] >= 4 ) {
+                    if ( ( rand() & 3 ) == 0 ) {
+                        func_8006DCA0( ctx, x, 10, 0 );
+                    } else {
+                        func_8006DCA0( ctx, x, 3, 4 );
+                    }
                 } else {
                     func_8006DCA0( ctx, x, 3, 4 );
                 }
@@ -619,7 +616,6 @@ s32 func_80074DA8( UnkCtx_80071C48 *ctx )
         Btl_SetState( ctx, 19 );
     }
 }
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/62670", func_80074F0C);
 
