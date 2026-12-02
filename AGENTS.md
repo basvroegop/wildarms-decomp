@@ -246,13 +246,21 @@ Wie wat bezit, staat in `include/main/README.md`. Regels voor lanes:
 1. **PsyQ-SDK:** de headers (`libgpu.h`, `libgte.h`, `libcd.h`, `libspu.h`, `libetc.h`, `libapi.h`) en de
    `.LIB`/`.OBJ`-signatures van de versie die we vaststellen.
 2. **Strings in de binaries:** menu- en itemteksten, `printf`-formaten, `cdrom:\…`-paden.
-3. **Sibling binaries [aanname: nog niet verzameld]:**
-   - de Japanse release (SCPS-10028);
-   - de Europese release;
-   - demoschijven met Wild Arms-builds.
+3. **Sibling binaries [geverifieerd 2026-12-02]:** de EU- (SCES-00321) en JP-schijf (SCPS-10028) staan in
+   `/mnt/user/appdata/wildarms-regions/{eu,jp}/extracted/` (zelfde 51 bestandsnamen als US; nooit committen).
+   Geen van beide heeft symbolen of debugstrings met spelnamen.
+   - **EU = dezelfde bron, gebouwd met GCC 2.8.1** (PsyQ-libs uit 1997/98, `sys.c 1.140`). Bewijs: van de 709
+     C-functies van main met een EU-tegenhanger geven er 666 onder 2.8.1 precies het EU-frame (en onder 2.7.2 het
+     US-frame). Dat is een **tweede antwoordsleutel**: echte bron compileert met 2.8.1 naar EU's code.
+   - **Fantoomslots tegenover gedeclareerde locals:** 2.8.1 maakt het 8-byte-fantoomframe van 2.7.2 niet
+     (`func_8002F328`), maar houdt een ongebruikte gedeclareerde `RECT` wel (`func_80065010`: EU 0x48; zonder de
+     `RECT` geeft 2.8.1 0x40). Ontbreekt in een draft onder 2.7.2 en 2.8.1 evenveel ruimte ten opzichte van US en
+     EU, dan zit die ruimte in de bron; verdwijnt het tekort onder 2.8.1, dan is het een 2.7.2-artefact van de
+     spelling.
+   - **JP is een eerdere, andere build** (text 0xCB000, libs uit 1995/96); maar ±380 US-functies hebben daar
+     dezelfde opcodes. Nog niet verder gebruikt.
+   - demoschijven: niet verzameld.
 
-   Een build met andere optimalisatie of symbolen kan namen en typen leveren. Verschillen tussen regio's
-   wijzen data-units aan.
 4. **Gedrag uit de recomp-runtime (§4):** telt alleen als ondersteunend bewijs voor een verzonnen naam, nooit
    als "origineel".
 
@@ -706,4 +714,5 @@ Open:
     (`5BA18`) en alle 20 functies van `62670`. Waarschijnlijk hoort hij bij `62670`, en is `func_80073150` daar de
     eerste functie.
 13. ~~Niet-additieve typewijzigingen~~: klaar (`unk_110[2]`, party als struct van 12 bytes, `unk_408`).
-14. **Sibling binaries** (JP SCPS-10028, PAL, demo's) verzamelen en controleren op symbolen.
+14. ~~Sibling binaries~~: EU en JP verzameld (2026-12-02), geen symbolen; EU is een 2.8.1-build van dezelfde bron (§2,
+    bewijsbronnen 3). Open: de EU-kruiscontrole als tool, en demoschijven.
