@@ -354,21 +354,20 @@ void func_8017CC10( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
     func_800A2194( ctx, target, 0x10, 4, 8, 0x50, 0x50 );
 }
 
-INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017CC70);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017CC70
 
 Shows func_800A1BB0's kind 4, 0x49 for 0x46 frames at unit's place plus its offset and
 D_800C962C
-NON_MATCHING: group B (unused stack). The code is exact; retail's frame is 0x90, this one 0x70:
-0x20 bytes of locals above entry that nothing reads (entry's VECTOR sits at sp+0x30 in both)
 ================
 */
 void func_8017CC70( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
 {
     UnkEffectEntry_80087A74 entry;
+    // EU (cdk) keeps the same 0x20 above entry (make eucheck: source); func_8017CA40 and
+    // func_8017CD4C use their pos[2]. R36: declared, unused
+    VECTOR                  pos[2];
 
     entry.unk_4.unk_C = func_80071A8C( unit )->unk_2C;
     func_8006CEF4( &entry.unk_4.unk_C, func_80071A94( unit ) );
@@ -377,7 +376,6 @@ void func_8017CC70( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     entry.unk_4.unk_C.vz += D_800C962C.vz;
     func_800A1BB0( ctx, 4, 0x49, entry.unk_4.unk_C, 0x46 );
 }
-#endif
 
 /*
 ================
