@@ -506,4 +506,67 @@ s32 func_8017D278( UnkCtx_80071C48 *ctx, VECTOR *pos, VECTOR *dest )
     return 0;
 }
 
-INCLUDE_ASM("asm/cdgd17/nonmatchings/1C", func_8017D368);
+/*
+================
+func_8017D368
+
+Effect handler. Step 1: the record moves on and each entry with a model turns it on
+(func_80078A7C, flags 0x1, 0x4 and 0x8) at its place with the entry's scale unk_4.unk_1C,
+turned a quarter (0x400) about z, colour slot 6 or 7 at random and grey 0x40. Step 2: each
+model fades by 8 a frame and is dropped once its colour is gone; the record ends when no entry
+is left, and takes one from D_800D3034
+================
+*/
+void func_8017D368( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
+    // type of model->unk_4. R36: declared, unused
+    unk8012CD38_t           view;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    s32                     i;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                model->unk_1 |= 0x1;
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                model->unk_4.unk_1C.vx = entry->unk_4.unk_1C.vx;
+                model->unk_4.unk_1C.vy = entry->unk_4.unk_1C.vy;
+                model->unk_4.unk_1C.vz = entry->unk_4.unk_1C.vz;
+                model->unk_4.unk_4.vz += 0x400;
+                model->unk_1 |= 0x4 | 0x8;
+                model->unk_2 = ( rand() & 1 ) ? 6 : 7;
+                model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0x40;
+            }
+        }
+        break;
+    case 2:
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                model->unk_6C[0] -= 8;
+                model->unk_6C[1] -= 8;
+                model->unk_6C[2] -= 8;
+                if ( model->unk_6C[0] != 0 ) {
+                    live++;
+                } else {
+                    entry->unk_0 &= ~0x1;
+                    model->unk_0 = 0;
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+        break;
+    }
+}
