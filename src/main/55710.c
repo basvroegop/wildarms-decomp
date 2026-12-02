@@ -686,7 +686,8 @@ declared local (decision B3); RECT is a guess, as in func_80067D60
 */
 s32 func_80067B5C( UnkCtx_80071C48 *ctx )
 {
-    RECT            rect;   // R36: declared, unused; EU (cdk) keeps the same 0x8 (make eucheck: mixed)
+    // R36: declared, unused; EU (cdk) keeps the same 0x8 (make eucheck: mixed)
+    RECT            rect;
     UnkTex_8006C95C *tex;
     u_long          *file;
 
@@ -756,7 +757,8 @@ one, and nothing in the bytes tells the type
 */
 s32 func_80067D60( UnkCtx_80071C48 *ctx )
 {
-    RECT            rect;   // R36: declared, unused; EU (cdk) keeps the same 0x8 (make eucheck: source)
+    // R36: declared, unused; EU (cdk) keeps the same 0x8 (make eucheck: source)
+    RECT            rect;
     UnkObj_800A17F0 *obj;
     UnkMdl_800761D4 *mdl;
     s32             i;
@@ -2181,9 +2183,161 @@ POLY_FT4 *func_8006AAB4( UnkNum_8007DDBC *num, s32 i, POLY_FT4 *prim )
     return next;
 }
 
-INCLUDE_RODATA("asm/main/nonmatchings/55710", D_8001E518);
+/*
+================
+func_8006AC30
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006AC30);
+Stacks the n number records in list (kind 0: the party's, 1: the others') so that they do not
+cover each other: takes the box of their D_800D2C3C records on screen (kind 1 first projects
+every live unit again, lifted to the mean height of the units), then gives each record a y
+offset in D_800DCA58: to the box's mean y when the box is flat, minus the records before it on
+the same unit (D_800DCA40), and a sway along the depth (rcos of its place in the box)
+================
+*/
+void func_8006AC30( UnkCtx_80071C48 *ctx, u8 *list, u8 n, s32 kind )
+{
+    SVECTOR             pos;
+    SVECTOR             box[2] = { { 320, 240, 0x800, 0 }, { 0, 0, 0, 0 } };  // min, max of
+                                    // x, y and the depth; pad: the sums of y and the heights
+    long                p;
+    long                flag;
+    UnkNum_8007DDBC     *num;
+    UnkObj_8008E14C     *obj;
+    UnkGroup_80071C48   *group;
+    UnkUnit_80071C48    *unit;
+    s32                 count;
+    s32                 dy;
+    s32                 avg;
+    s32                 dz;
+    s32                 step;
+    s32                 scale;
+    s32                 angle;
+    s32                 i;
+    s32                 j;
+
+    if ( kind == 0 ) {
+        for ( i = 0; i < n; i++ ) {
+            num = &ctx->unk_7120[list[i]];
+            obj = &D_800D2C3C[num->unk_58];
+            if ( obj->unk_54.xy.vx < box[0].vx ) {
+                box[0].vx = obj->unk_54.xy.vx;
+            }
+            if ( obj->unk_54.xy.vx > box[1].vx ) {
+                box[1].vx = obj->unk_54.xy.vx;
+            }
+            if ( obj->unk_54.xy.vy < box[0].vy ) {
+                box[0].vy = obj->unk_54.xy.vy;
+            }
+            if ( obj->unk_54.xy.vy > box[1].vy ) {
+                box[1].vy = obj->unk_54.xy.vy;
+            }
+            if ( obj->unk_58 < box[0].vz ) {
+                box[0].vz = obj->unk_58;
+            }
+            if ( obj->unk_58 > box[1].vz ) {
+                box[1].vz = obj->unk_58;
+            }
+            box[0].pad += obj->unk_54.xy.vy;
+        }
+        count = n;
+    } else {
+        count = 0;
+        for ( i = 0; i < ctx->unk_50; i++ ) {
+            group = &ctx->unk_64[ctx->unk_54[i]];
+            for ( j = 0; j < group->unk_A; j++ ) {
+                unit = &group->unk_1C[group->unk_C[j]];
+                obj = &D_800D2C3C[unit->unk_1D0];
+                if ( obj->unk_0.unk_1C.vy != 0 ) {
+                    count++;
+                    box[1].pad += obj->unk_4C.vy
+                                  + ( obj->unk_0.unk_C.vy << 12 ) / obj->unk_0.unk_1C.vy;
+                }
+            }
+        }
+        if ( count == 0 ) {
+            count = 1;
+        }
+        avg = box[1].pad / count;
+        for ( i = 0; i < ctx->unk_50; i++ ) {
+            group = &ctx->unk_64[ctx->unk_54[i]];
+            for ( j = 0; j < group->unk_A; j++ ) {
+                unit = &group->unk_1C[group->unk_C[j]];
+                obj = &D_800D2C3C[unit->unk_1D0];
+                if ( obj->unk_0.unk_1C.vy != 0 ) {
+                    SetRotMatrix( &D_8012DBA8[unit->unk_1D0].unk_20 );
+                    SetTransMatrix( &D_8012DBA8[unit->unk_1D0].unk_0 );
+                    pos.vx = obj->unk_4C.vx;
+                    pos.vy = ( -obj->unk_0.unk_C.vy << 12 ) / obj->unk_0.unk_1C.vy
+                             + ( avg << 12 ) / obj->unk_0.unk_1C.vy;
+                    pos.vz = obj->unk_4C.vz;
+                    obj->unk_58 = RotTransPers( &pos, &obj->unk_54.sxy, &p, &flag );
+                    if ( obj->unk_54.xy.vx < box[0].vx ) {
+                        box[0].vx = obj->unk_54.xy.vx;
+                    }
+                    if ( obj->unk_54.xy.vx > box[1].vx ) {
+                        box[1].vx = obj->unk_54.xy.vx;
+                    }
+                    if ( obj->unk_54.xy.vy < box[0].vy ) {
+                        box[0].vy = obj->unk_54.xy.vy;
+                    }
+                    if ( obj->unk_54.xy.vy > box[1].vy ) {
+                        box[1].vy = obj->unk_54.xy.vy;
+                    }
+                    if ( obj->unk_58 < box[0].vz ) {
+                        box[0].vz = obj->unk_58;
+                    }
+                    if ( obj->unk_58 > box[1].vz ) {
+                        box[1].vz = obj->unk_58;
+                    }
+                    box[0].pad += obj->unk_54.xy.vy;
+                }
+            }
+        }
+    }
+    avg = box[0].pad / count;
+    dy = box[1].vy - box[0].vy;
+    dz = box[1].vz - box[0].vz;
+    if ( dz != 0 ) {
+        if ( n < 4 ) {
+            step = dz / 6;
+        } else if ( n < 8 ) {
+            step = dz / 5;
+        } else {
+            step = dz / 4;
+        }
+    } else {
+        step = 0;
+    }
+    for ( i = 0; i < n; i++ ) {
+        num = &ctx->unk_7120[list[i]];
+        obj = &D_800D2C3C[num->unk_58];
+        // BUG: scale keeps the previous record's value (or none) when unk_58 is 0
+        if ( obj->unk_58 != 0 ) {
+            scale = 0x4000 / obj->unk_58;
+        }
+        if ( scale < 0x40 ) {
+            scale = 0x40;
+        }
+        if ( scale > 0x80 ) {
+            scale = 0x80;
+        }
+        scale /= 5;
+        if ( dz != 0 ) {
+            angle = ( ( obj->unk_58 - box[0].vz ) << 11 ) / dz - 0x800;
+        } else {
+            angle = 0;
+        }
+        if ( dy < step ) {
+            D_800DCA58[list[i]] = avg - obj->unk_54.xy.vy;
+        } else {
+            D_800DCA58[list[i]] = 0;
+        }
+        D_800DCA58[list[i]] += -scale * ( D_800DCA40[num->unk_58].unk_0 - 1 );
+        D_800DCA58[list[i]] += scale * D_800DCA40[num->unk_58].unk_1;
+        D_800DCA40[num->unk_58].unk_1++;
+        D_800DCA58[list[i]] += -rcos( angle ) * step / 4096;
+    }
+}
 
 /*
 ================
