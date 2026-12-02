@@ -334,10 +334,10 @@ s32 func_8017C7D8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                     move = &entry->unk_4;
                     func_8006C250( move );
                     func_8006CF9C( move, &model->unk_4 );
-                    if ( move->unk_4 != 0 ) {
+                    if ( entry->unk_4.unk_4 != 0 ) {
                         live++;
                     } else {
-                        move->unk_8 = -1;
+                        entry->unk_4.unk_8 = -1;
                         func_8017CAD8( ctx, move->unk_2C.vx, move->unk_2C.vy, move->unk_2C.vz, 4 );
                         live++;
                         if ( D_8017D498 ) {
