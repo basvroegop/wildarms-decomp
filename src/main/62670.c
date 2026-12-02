@@ -166,7 +166,9 @@ s32 func_800735B4( UnkCtx_80071C48 *ctx )
         func_8006839C( ctx );
         func_800686B8( ctx );
         func_8006CF34( &ctx->unk_6EE4.unk_14, &ctx->unk_6EE4.unk_4 );
-        Btl_SetState( ctx, 3 );
+        // open-coded: through Btl_SetState's parameter GCC reuses the switch value for the 3
+        ctx->unk_0 = 0;
+        ctx->unk_2 = 3;
         break;
     }
 }
