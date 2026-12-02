@@ -69,6 +69,8 @@ NON_MATCHING: register/frame. The overlays build at -G0 now, which gives retail'
 step in the for header, kept here as cdef09 func_8018074C, the same template, has it; move set at
 the loop top, move from rec->unk_8[i], or step 2 without move: worse). Retail reduces move to a
 register of its own (rec + 0xC, 0x40 a pass) and copies it after func_800A17F0
+Lane 12: the 8 frame bytes are one dead-pseudo slot (combine leaves the copied entry tests of
+both loops and the switch index's sign extension; retail has one fewer, as cdef08 E45C)
 ================
 */
 void func_8017F2B8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )

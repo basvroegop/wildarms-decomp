@@ -905,6 +905,10 @@ place call on &entry->unk_4 give retail's loop pointer &entry->unk_4.unk_8 and C
 gives rec $s5, i $s4 and the angle step / live count $s3, and its frame is 8 bytes smaller
 (0x50: three dead-pseudo slots, this build four); this build rec $s4, i $s3, step $s5. Tried:
 one local for step and live, the sound test as == 0
+Lane 12: the permuter's only exact state (frame included) adds a never-read `live = 0;` in
+case 1 before `angle = 0;` (steering, not taken); live = 0 once before the switch, live shared
+with step (R30) or with angle: worse. The extra slot is not the switch index's: matched sibling
+E06C keeps all four dead pseudos (three loop entry tests and the switch index)
 ================
 */
 void func_8017E45C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )

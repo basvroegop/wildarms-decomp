@@ -373,6 +373,9 @@ Starts effect 0x451 from unit to target: two entries of kind 0x5D from above uni
 NON_MATCHING: scheduling wall in the loop tail. Retail loads the destination's vz only after
 it stores the new vx (as if the two could alias), and fills the loop branch's delay slot with
 the next iteration's first move; this build hoists the load. Tried: index form, x + (x - c)
+Lane 12: from / to pointer locals (other base registers for the alias test), the indexed
+entries[i] form, and to.vy copied from from.vy: no change or worse; the order is sched1's
+priority, not a memory dependence
 ================
 */
 s32 func_8017CFE8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
@@ -1333,6 +1336,8 @@ step give retail's per-step exits, a1 for the radius and a2 for the step's copy)
 loads D_800D2C44 into $v1 and keeps the radius pointer in $a3 (step 2) / $a2 (step 3), this
 build $v0 and $v1, so its two call tails cross-jump into one. Earlier: the line hoisted or not,
 both branch orders, a radius value local
+Lane 12: steps 2 and 3 as one static inline helper that reports a full radius: worse (2.7
+does not fold the inlined flag, 9 words more)
 ================
 */
 s32 func_801804EC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )

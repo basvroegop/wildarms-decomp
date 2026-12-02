@@ -842,6 +842,9 @@ calls), this build rec $s5, unit $s4, i $s1. The move pointer declared before th
 fixes the prologue schedule (as cdef03 func_8017F8D4). Tried: the order of the initialisers, a
 separate counter j (i then stays out of the saved registers), the move local dropped (loses the
 hoisted &entry->unk_4)
+Lane 12: global alloc's priority (log2(refs) * refs / live length) gives this build unit 0.34
+over rec 0.30 and the loop-1 pointer 0.82 over i 0.78; retail needs the reverse of both. The
+permuter (decl 900 s, control 600 s) gets to 75 only with fake references (`i++; i--;`)
 ================
 */
 s32 func_8017E80C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
