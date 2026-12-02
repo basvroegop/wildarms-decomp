@@ -742,44 +742,42 @@ void func_80067D30( void )
     func_8002EFC0();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067D60);
-#ifdef NON_MATCHING
 /*
 ================
 func_80067D60
 
 Loads file 1 of kind 1 into each of the 72 records of D_800D2C60 and sets up their pointers
-into it, flags and scale 0x1000 (ctx is not read)
-
-NON_MATCHING: only the frame: retail's is 0x30, GCC here makes 0x28 (8 bytes that nothing
-reads, an unused stack area as in AGENTS.md's deferred decisions). Tried: a local for the file,
-chained stores, a do-while
+into it, flags and scale 0x1000 (ctx is not read). The 8 bytes at sp+0x10 that nothing touches
+are a declared local (decision B3); RECT is a guess: the unit's file loaders (func_80069CE0) use
+one, and nothing in the bytes tells the type
 ================
 */
 s32 func_80067D60( UnkCtx_80071C48 *ctx )
 {
+    RECT            rect;   // R36: declared, unused; EU (cdk) keeps the same 0x8 (make eucheck: source)
     UnkObj_800A17F0 *obj;
+    UnkMdl_800761D4 *mdl;
     s32             i;
 
     for ( i = 0; i < 72; i++ ) {
         obj = &D_800D2C60[i];
-        obj->unk_50.unk_0 = func_8006760C( 1, 1 );
-        obj->unk_50.unk_4 = (u8 *)obj->unk_50.unk_0 + ( obj->unk_50.unk_0[0] + 16 );
-        obj->unk_50.unk_8 = (u8 *)obj->unk_50.unk_0 + ( obj->unk_50.unk_0[1] + 16 );
-        obj->unk_50.unk_C = (u8 *)obj->unk_50.unk_0 + ( obj->unk_50.unk_0[2] + 16 );
-        obj->unk_50.unk_10 = (u8 *)obj->unk_50.unk_0 + ( obj->unk_50.unk_0[3] + 16 );
-        obj->unk_50.unk_1A = -1;
-        obj->unk_50.unk_16 = 1;
-        obj->unk_50.unk_18 = 0;
-        obj->unk_50.unk_15 = 0;
-        obj->unk_50.unk_14 = 0;
+        mdl = &obj->unk_50;
+        mdl->unk_0 = func_8006760C( 1, 1 );
+        mdl->unk_4 = (u8 *)mdl->unk_0 + ( mdl->unk_0[0] + 16 );
+        mdl->unk_8 = (u8 *)mdl->unk_0 + ( mdl->unk_0[1] + 16 );
+        mdl->unk_C = (u8 *)mdl->unk_0 + ( mdl->unk_0[2] + 16 );
+        mdl->unk_10 = (u8 *)mdl->unk_0 + ( mdl->unk_0[3] + 16 );
+        mdl->unk_1A = -1;
+        mdl->unk_16 = 1;
+        mdl->unk_18 = 0;
+        mdl->unk_15 = 0;
+        mdl->unk_14 = 0;
         obj->unk_70.vz = 0x1000;
         obj->unk_70.vy = 0x1000;
         obj->unk_70.vx = 0x1000;
     }
     return 0;
 }
-#endif
 
 /*
 ================
