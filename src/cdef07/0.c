@@ -1016,4 +1016,95 @@ INCLUDE_ASM("asm/cdef07/nonmatchings/0", func_8017EFC8);
 
 INCLUDE_ASM("asm/cdef07/nonmatchings/0", func_8017F510);
 
-INCLUDE_ASM("asm/cdef07/nonmatchings/0", func_8017F978);
+/*
+================
+func_8017F978
+
+Effect handler. Step 1: the record moves on and each entry with a model turns it on
+(func_80078A7C, flags 0x1 and 0x4, colour slot 1) at its place at scale 0, red unk_4.unk_4.
+Steps 2 and 3: each model turns by -0x200 a frame and its red moves by unk_4.unk_4; in step 2
+it grows by 0x80 a frame and a red of 0x80 turns the fade around; in step 3 the entry sinks by
+0x2000 and its model narrows by 0x100 a frame, and a model whose red is 0 goes. When nothing is
+left step 2 moves on to step 3, and step 3 ends the record and takes one from D_800D3034
+================
+*/
+// R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
+// live at the exit, so a delay slot stays empty; as cdgd18's func_8017C760)
+s32 func_8017F978( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
+    // type of model->unk_4. R36: declared, unused
+    unk8012CD38_t           view;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                model->unk_1 |= 0x1;
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                model->unk_4.unk_1C.vy = model->unk_4.unk_1C.vx = model->unk_4.unk_1C.vz = 0;
+                model->unk_6C[0] = entry->unk_4.unk_4;
+                model->unk_1 |= 0x4;
+                model->unk_2 = 1;
+            }
+        }
+        break;
+    case 2:
+    case 3:
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                if ( rec->unk_0 != 2 ) {
+                    entry->unk_4.unk_2C.vy -= 0x2000;
+                }
+                func_8006CF9C( move, &model->unk_4 );
+                if ( rec->unk_0 == 2 ) {
+                    model->unk_4.unk_1C.vy += 0x80;
+                    model->unk_4.unk_1C.vx += 0x80;
+                    model->unk_4.unk_1C.vz += 0x80;
+                } else {
+                    model->unk_4.unk_1C.vx -= 0x100;
+                    model->unk_4.unk_1C.vz -= 0x100;
+                }
+                model->unk_4.unk_4.vy -= 0x200;
+                if ( model->unk_6C[0] ) {
+                    model->unk_6C[0] += move->unk_4;
+                }
+                if ( rec->unk_0 == 2 ) {
+                    if ( model->unk_6C[0] == 0x80 ) {
+                        move->unk_4 = -move->unk_4;
+                    } else {
+                        live++;
+                    }
+                } else if ( rec->unk_0 == 3 ) {
+                    if ( model->unk_6C[0] == 0 ) {
+                        entry->unk_0 &= ~0x1;
+                        model->unk_0 = 0;
+                    } else {
+                        live++;
+                    }
+                }
+            }
+        }
+        if ( !live ) {
+            if ( rec->unk_0 == 2 ) {
+                rec->unk_0 = 3;
+            } else {
+                rec->unk_0 = 0;
+                D_800D3034--;
+            }
+        }
+        break;
+    }
+}
