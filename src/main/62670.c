@@ -9,8 +9,10 @@ s16 D_800D2E68;
 u8  D_800D2EDA;
 
 // This unit's own .sbss (asm still): tentative definitions, so that GCC reaches them through $gp
+s32     D_800D2A58;
 s32     D_800D2A5C;
 u_long  *D_800D2A6C;
+u8      D_800D2A70[3];
 
 // The battle state handlers below are int functions that return no value (an implicit-int
 // definition in the original, most likely): retail keeps $v0 live at their exits, which a void
@@ -96,9 +98,78 @@ s32 func_80073290( UnkCtx_80071C48 *ctx )
 }
 #endif
 
-INCLUDE_RODATA("asm/main/nonmatchings/62670", D_8001E7E0);
+/*
+================
+func_800735B4
 
-INCLUDE_ASM("asm/main/nonmatchings/62670", func_800735B4);
+Battle state handler: steps 0..2 run the party units' moves unk_194 (a move that counts up from
+below 0 restarts the record's animation at its end, and marks D_800D2A70[id]; a mark at frame 18
+plays sound 0x16 and calls func_800A2E80) until every record's animation is done; step 3 loads
+the battle file and sets up the groups and the camera, then state 3
+================
+*/
+s32 func_800735B4( UnkCtx_80071C48 *ctx )
+{
+    // R36: declared, unused; the texture positions of func_80073290, copied in but never read
+    UnkTexPos_80084DD4  pos = { 0x340, 0, 0, 0x1E8, { 0, 1, 2, 3 } };
+    UnkUnit_80071C48    *unit;
+    UnkObj_8008E14C     *rec;
+    s32                 id;
+    s32                 i;
+    s32                 done;
+
+    switch ( ctx->unk_0 ) {
+    case 0:
+        D_800D2A58 = 0;
+        D_800D3034 = 0;
+        ctx->unk_0++;
+        // fall through
+    case 1:
+    case 2:
+        done = 0;
+        for ( i = 0; i < D_800D2E68; i++ ) {
+            id = D_80134BD8.unk_0[i];
+            unit = &ctx->unk_25E8->unk_1C[id];
+            rec = &D_800D2C3C[unit->unk_1D0];
+            if ( unit->unk_194.unk_4 < 0 ) {
+                if ( ++unit->unk_194.unk_4 == 0 ) {
+                    unit->unk_194.unk_4 = unit->unk_194.unk_0;
+                    rec->unk_A38.unk_C = ( rec->unk_A38.unk_C & ~0x1 ) | 0x4;
+                    D_800D2A70[id] = 1;
+                }
+            } else {
+                func_8006C250( &unit->unk_194 );
+                if ( rec->unk_A38.unk_14 == 18 && D_800D2A70[id] ) {
+                    func_800641E0( 0x16 );
+                    D_800D2A70[id] = 0;
+                    func_800A2E80( ctx, unit );
+                }
+                if ( rec->unk_A38.unk_C & 0x1 ) {
+                    done++;
+                }
+            }
+        }
+        if ( done == D_800D2E68 ) {
+            ctx->unk_0++;
+        }
+        if ( D_800D2A58 == 0 ) {
+            D_800D2A58 = func_80069604( 3, 1 );
+        }
+        break;
+    case 3:
+        func_80069604( 0x1E, 1 );
+        D_800D2FB0 = (UnkFile_800D2FB0 *)func_8006760C( 3, 0 );
+        if ( D_800D2C4E & 0x80 ) {
+            func_80069604( 4, 0 );
+        }
+        func_80069CE0( 3 );
+        func_8006839C( ctx );
+        func_800686B8( ctx );
+        func_8006CF34( &ctx->unk_6EE4.unk_14, &ctx->unk_6EE4.unk_4 );
+        Btl_SetState( ctx, 3 );
+        break;
+    }
+}
 
 /*
 ================
