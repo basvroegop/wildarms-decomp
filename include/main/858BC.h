@@ -104,6 +104,10 @@ extern s16  D_800D28C8[4];
 extern s32  D_800DD430[8];          // the unit's unk_8->unk_74 flags (func_80097AC8)
 extern u8   D_800DD450[2];          // its unk_8->unk_6A bytes
 
+// the empty panel list of its window (a zero-length list at the address of 8CCB8's first .sbss
+// variable, the colour D_800D2B20)
+extern unkPanel_t   D_800D2B20_panels[];
+
 // .sbss common this unit reaches through $gp
 extern UnkTmdConv_80097728 *D_800D2F84;
 
@@ -113,6 +117,7 @@ extern s16  D_800D2D34;             // an entry id, set by func_80030058 (1EEF4)
 //
 // 858BC.c
 //
+void func_8009648C( unkWindow_t *win );
 void func_800964DC( unkWindow_t *win );
 s32  func_80096504( unkWindow_t *win );
 void func_8009693C( unkWindow_t *win, u_long *ot );

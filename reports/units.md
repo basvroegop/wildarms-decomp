@@ -1,6 +1,6 @@
 # Translation units of the game code (WILDARMS.EXE)
 
-The game text (0x80021390-0x800B0654, 1648 functions) is split into **41 units**, one C file each
+The game text (0x80021390-0x800B0654, 1648 functions) is split into **44 units**, one C file each
 (`src/main/<file offset>.c`; the names are placeholders, R7). Six of them are also linked into
 SCUS_946.08 and OPENING.EXE (section 9). Each unit's rodata is a paired `.rodata`
 subsegment; its .data, .sdata, .sbss and .bss are named subsegments where they could be attributed.
@@ -81,7 +81,9 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | `33EE8.c` | 80044B08-80052174 | 800115FC-8001169C | 800C7F6C-800C872C | 800D2620-800D2644 | - | - | 216 | rodata 800115FC jtbl residue 0→4; $gp/abs conflict on D_800D2F1E, D_800D2F24, D_800D2F2E, D_800D2F38; start feasible 80044360..8004A9F8 (114 positions) | existence high, position low |
 | `41554.c` | 80052174-80057ED0 | 8001169C-80011774 | 800C872C-800C87F0 | 800D2644-800D267C | 800D29D8-800D29E0 | 800D30B0-800DC548 | 79 | rodata 8001169C J→S; start feasible 8004ECB0..80052814 (73 positions) | existence high, position medium |
 | `472B0.c` | 80057ED0-8005992C | 80011774-800117B8 | 800C87F0-800C8928 | - | - | 800DC548-800DC8D8 | 13 | $gp/abs conflict on D_800D2660, D_800D2F60; start feasible 80056BE0..80058A98 (34 positions) | existence medium, position low |
-| `48D0C.c` | 8005992C-80060588 | 800117B8-800118D8 | 800C8928-800C8AE8 | 800D267C-800D26F4 | 800D29E0-800D29E4 | 800DC8D8-800DC9F8 | 54 | rodata 800117B8 jtbl residue 4→0; start feasible 8005992C..8005B0E0 (11 positions) | existence high, position medium |
+| `48D0C.c` | 8005992C-8005AFAC | - | 800C892C-800C8960 | 800D267C-800D2698 | 800D29E0-800D29E4 | 800DC8D8-800DC908 | 7 | rodata 800117B8 jtbl residue 4→0 (now `4A38C`'s first table); start feasible 8005992C..8005B0E0 (11 positions); end: section 10 | existence high, position medium |
+| `4A38C.c` | 8005AFAC-8005EE40 | 800117B8-80011878 | 800C8960-800C8A08 | 800D2698-800D26D4 | - | 800DC908-800DC998 | 32 | own copy of `48D0C`'s "%2d" (section 10); start at the first window after `48D0C`'s handler table and dispatcher | existence high, position medium |
+| `4E220.c` | 8005EE40-80060588 | 80011878-800118D8 | 800C8A08-800C8AE8 | 800D26D4-800D26F4 | - | 800DC998-800DC9F8 | 15 | own copies of `4A38C`'s "%2d", "%4d/%4d", "%3d", "%2d%%" (section 10); feasible range one position under window integrity | existence high, position high |
 | `4F968.c` | 80060588-8006210C | 800118D8-800119CC | 800C8AE8-800C8B14 | 800D26F4-800D2728 | - | - | 7 | rodata 800118D8 J→S; start feasible 800602F8..8006062C (5 positions) | existence high, position medium |
 | `515FC.c` | 8006210C-80062804 | - | 800C8B14-800C8B2C | - | - | - | 5 | rodata 800119CC jtbl residue 0→4 (now `51BE4`'s); start moved to func_8006210C (2026-11-26, section 8): its .data handler table D_800C8B14 lists func_8006210C and func_800621F4 | existence high, position high |
 | `51BE4.c` | 80062804-80064330 | 800119CC-800119F4 | - | 800D2728-800D2738 | - | - | 32 | boot and opening hold func_80062804-func_80064200 as one file (section 9) | existence high, position high |
@@ -99,8 +101,9 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | `7762C.c` | 800877E8-8008E14C | 8001ECCC-8001EDB8 | 800C9614-800C9A64 | 800D2880-800D289C | 800D2AD0-800D2AE8 | 800DCCC8-800DCCE8 | 106 | rodata 8001ECCC J→D; start moved to func_800877E8 (2026-11-26, section 8): 74684's handler table D_800C95D4 ends at func_800876C4, and func_800877E8 on is the effect system this unit's D_800C9614 dispatches; bss from D_800DCCC8, used only here | existence high, position high |
 | `7D52C.c` | 8008E14C-8008F9EC | 8001EDB8-8001EE28 | 800C9A64-800C9FCC | - | - | - | 15 | rodata 8001EDB8 jtbl residue 4→0; start feasible 8008CC7C..8008E25C (64 positions) | existence high, position low |
 | `7EDCC.c` | 8008F9EC-80093404 | 8001EE28-8001EE64 | 800C9FCC-800CA470 | 800D289C-800D28A0 | 800D2AE8-800D2B08 | 800DCCE8-800DD2E8 | 24 | rodata 8001EE28 J→D; start feasible 8008EE10..80090810 (29 positions) | existence high, position low |
-| `827E4.c` | 80093404-800964DC | 8001EE64-8001EF24 | 800CA470-800CA518 | 800D28A0-800D28C0 | 800D2B08-800D2B20 | 800DD2E8-800DD430 | 32 | rodata 8001EE64 jtbl residue 0→4; start feasible 80092928..80093E68 (13 positions) | existence high, position medium |
-| `858BC.c` | 800964DC-8009B90C | 8001EF24-8001EF68 | 800CA518-800CA658 | 800D28C0-800D28D0 | - | 800DD430-800DD454 | 68 | rodata 8001EF24 J→D; start feasible 80096410..80096504 (5 positions) | existence high, position medium |
+| `827E4.c` | 80093404-80093DA8 | - | 800CA470-800CA488 | 800D28A0-800D28A8 | - | - | 5 | rodata 8001EE64 jtbl residue 0→4 (now `83188`'s first table); start feasible 80092928..80093E68 (13 positions) | existence high, position medium |
+| `83188.c` | 80093DA8-8009648C | 8001EE64-8001EF24 | 800CA488-800CA518 | 800D28A8-800D28C0 | 800D2B08-800D2B20 | 800DD2E8-800DD430 | 26 | own copies of `827E4`'s "%8s" and "%4d" (section 10); feasible range one position under window integrity | existence high, position high |
+| `858BC.c` | 8009648C-8009B90C | 8001EF24-8001EF68 | 800CA518-800CA658 | 800D28C0-800D28D0 | - | 800DD430-800DD454 | 69 | rodata 8001EF24 J→D; start at func_8009648C, the open handler its table D_800CA518 lists (section 10) | existence high, position high |
 | `8ACEC.c` | 8009B90C-8009BD6C | 8001EF68-8001EF94 | - | - | - | - | 4 | rodata 8001EF68 jtbl residue 4→0; start feasible 8009A8E8..8009BA8C (9 positions) | existence high, position medium |
 | `8B14C.c` | 8009BD6C-8009D8D8 | 8001EF94-8001EFC0 | 800CA658-800CA688 | 800D28D0-800D28D8 | - | - | 16 | rodata 8001EF94 jtbl residue 0→4; start feasible 8009BD6C..8009CE78 (9 positions) | existence high, position medium |
 | `8CCB8.c` | 8009D8D8-800A7318 | 8001EFC0-8001F0A8 | 800CA688-800CAC84 | 800D28D8-800D2930 | 800D2B20-800D2B30 | 800DD454-800DD468 | 142 | rodata 8001EFC0 J→D; start feasible 8009D824..800A67B0 (137 positions) | existence high, position low |
@@ -267,3 +270,55 @@ one file, `11BCC.c`, linked after each program's own first file; the tables stay
 - **Callees.** Boot's and opening's empty stand-ins for main's mouse set-up and shut-down
   (func_80025504, func_80025584 in main's `13CAC`) carry main's names, like the other stand-ins.
 - **Gate.** All 165 gates are OK, so the boundary holds in all three programs.
+
+## 10. 48D0C and 827E4 split by their literal copies (structural lane, 2026-12-03)
+
+**Evidence.** GCC merges equal string literals within one file (the named interim arrays in our C
+don't, so that is retail's own evidence). Retail has separate copies, so the users of two copies of
+one string are in two files. The .sdata of the old `48D0C` holds four sets, in link order:
+
+| .sdata | strings | user |
+|---|---|---|
+| 800D267C-800D2698 | "%8s" "%2d" "%4d/%4d" "%3d" "%7ld" | func_8005A3EC (window D_800C8948) |
+| 800D2698 | "%2d" | func_8005B5F8 (window D_800C8960) |
+| 800D269C-800D26B8 | "%10s" "%3d" "%2d%%" "%3d/%d" | func_8005CBB8 (window D_800C89A0) |
+| 800D26B8-800D26D4 | "%8s" "%2d" "%4d/%4d" "%3d" "%2d%%" | func_8005E17C (window D_800C89F0) |
+| 800D26D4-800D26F4 | "%2d" "%4d/%4d" "%3d" "%2d%%" "%7ld" | func_8005F278 (window D_800C8AA0) |
+
+and the old `827E4` two: "%8s" "%4d" (func_80093834, window D_800CA470) | "%d" "%8s" "OK?"
+(func_800942A8) "%4d" "/" (func_8009488C) and the word D_800D28BC. The EU release has the same
+.sdata, byte for byte. Needed cuts: A3EC | B5F8, CBB8 | E17C and E17C | F278 in 48D0C (A3EC, CBB8 and
+B5F8, CBB8 are compatible), 93834 | 942A8 in 827E4.
+
+**Position: window integrity.** Every window in these units is [helpers it alone calls] [open, release,
+update, draw] [its rect list and handler table] [its dispatcher], and every handler table lists only
+its own window's handlers. None of the needed cuts can fall inside a window without splitting a table
+from the handlers it lists or from the dispatcher that reads it, so each cut falls between two windows:
+- **`4A38C` at 0x8005AFAC**: after `48D0C`'s table D_800C8948 and dispatcher func_8005AF50.
+  func_8005AFAC is called only by func_8005B0E0 and func_8005B55C (window D_800C8960), so it opens the
+  new file; at 0x8005B028 it would be a helper of the other file. Medium.
+- **`4E220` at 0x8005EE40**: the only window boundary between func_8005E17C and func_8005F278. High.
+- **`83188` at 0x80093DA8**: the only window boundary between func_80093834 and func_800942A8. High.
+- **`858BC` now starts at 0x8009648C**: `858BC`'s table D_800CA518 lists func_8009648C as its open
+  handler (the same evidence as `4F968 | 515FC`, section 8), and its empty panel list D_800D2B20_panels
+  is used only by that window. High.
+
+The rodata (jump tables, all 0x20 bytes and 8-aligned), the .data (rects and tables, multiples of 8),
+the gp/absolute accesses (no conflicts) and the bss give no further cuts and no contradiction. The .bss
+panels follow the files: D_800DC8D8 (`48D0C`), D_800DC908/938/968 (`4A38C`), D_800DC998 (`4E220`), and
+all of the old `827E4`'s .sbss/.bss is `83188`'s (`827E4`'s window uses the empty list at 0x800D2B08, a
+zero-length object that ends up at the next file's first .sbss variable).
+
+**Not cut (two-way): CBB8 | E17C.** func_8005CBB8 (window D_800C89A0) and func_8005E17C (window
+D_800C89F0) share "%3d" and "%2d%%", so they are two files, but the window between them (D_800C89C8:
+func_8005D5F8..func_8005DDB0, mode 300, no strings, no file-local data or calls with either side;
+its helper func_8005D9F4 is also called from `4E220`'s func_8005FE24) fits either. Both stay in
+`4A38C` until there is evidence; while one of the two functions is asm (named arrays) the bytes don't
+depend on it. The cut must be placed before the second of them becomes C: at 0x8005D5F8 or 0x8005DE0C.
+
+**Not cut (no evidence):** the windows without strings (D_800C8978 after func_8005B5F8's window;
+D_800C8AB8 and D_800C8AD0 after func_8005F278's; the 827E4 windows D_800CA4C0, D_800CA4D8, D_800CA500)
+may be files of their own (AGENTS.md: probably one file per window), but nothing in the binary shows it.
+The .sbss word D_800D29E0 stays in `48D0C`'s subsegment; its only user is `546B4` (through $gp), so it
+is probably `546B4`'s first .sbss variable (open).
+

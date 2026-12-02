@@ -57,7 +57,7 @@ its `prefix_topic.c` name.
 | `2D704.h` | its prototypes | 2D704 |
 | `33EE8.h` | the character, entry and list helpers | 33EE8 |
 | `472B0.h` | the main menu and the window helpers the menu units share (`func_80057FF0` cursor, `func_800584F8`, `func_8005852C`); its data and sbss | 472B0 |
-| `48D0C.h` | the main menu's windows: panels, rect lists, handler tables, interim string symbols | 48D0C |
+| `48D0C.h`, `4A38C.h`, `4E220.h` | the party menu frame and the main menu's windows (48D0C was split into these three files): panels, rect lists, handler tables, interim string symbols | the unit |
 | `4F968.h` | the menu pages of the settings block | 4F968 |
 | `55710.h` | its prototypes, the frame counter `D_800D3034` | 55710 |
 | `5BA18.h` | the battle unit and group helpers | 5BA18 |
@@ -65,7 +65,7 @@ its `prefix_topic.c` name.
 | `6C9EC.h` | its prototypes, `D_800D2874` | 6C9EC |
 | `7D52C.h` | the command handler types and tables, its prototypes | 7D52C |
 | `7EDCC.h` | the battle menus: sprites, windows, tables, the saved party `D_800DD2D8` | 7EDCC |
-| `827E4.h` | its windows: panels, rect lists, handler tables, the party order lists | 827E4 |
+| `827E4.h`, `83188.h` | their windows (827E4 was split into these two files): panels, rect lists, handler tables, the party order lists | the unit |
 | `858BC.h`, `8B14C.h` | the battle action helpers and handlers, `8B14C`'s data | the unit |
 | `97C70.h` | the sell and ARM upgrade menus: rects, sbss, bss, strings | 97C70 |
 

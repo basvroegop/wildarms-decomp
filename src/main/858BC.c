@@ -14,6 +14,22 @@ s16 D_800D28C8[4] = { 1, 2, 0, 0 };
 
 /*
 ================
+func_8009648C
+
+Window handler 1 (open)
+================
+*/
+void func_8009648C( unkWindow_t *win )
+{
+    win->unk_20 = 400;
+    win->unk_22 = 0;
+    win->unk_24[0] = 0;
+    func_80057DEC( win, D_800D2B20_panels, 0 );
+    func_800458BC( D_800D2C58->unk_2 );
+}
+
+/*
+================
 func_800964DC
 
 Window handler 2 (release): releases the window and its 0 panels

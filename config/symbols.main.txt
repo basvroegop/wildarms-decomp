@@ -1138,8 +1138,9 @@ D_800D299C = 0x800D299C; // size:0x2
 D_800D29A0 = 0x800D29A0; // size:0x4
 D_800D29A4 = 0x800D29A4; // size:0x5
 D_800D29AC = 0x800D29AC; // size:0x8
-// 48D0C .data: the empty rect lists of the windows without panels (zero-length RECT arrays at
-// the address of the handler table after each), and the RECT[2] whose fields func_8005CBB8 reads
+// 4A38C and 4E220 .data: the empty rect lists of the windows without panels (zero-length RECT
+// arrays at the address of the handler table after each), and the RECT[2] whose fields
+// func_8005CBB8 (4A38C) reads
 D_800C8960_rects = 0x800C8960; // type:RECT size:0x0
 D_800C8978_rects = 0x800C8978; // type:RECT size:0x0
 D_800C8AB8_rects = 0x800C8AB8; // type:RECT size:0x0
@@ -1147,7 +1148,7 @@ D_800C8AD0_rects = 0x800C8AD0; // type:RECT size:0x0
 D_800C8990 = 0x800C8990; // size:0x10
 // in 472B0_tail, after D_800C885C[12]: three offsets by party size that func_80059A3C (48D0C) adds
 D_800C892C = 0x800C892C; // size:0xC
-// 827E4 .data and .sdata: the empty rect lists of the windows without panels (zero-length RECT
+// 827E4 and 83188 .data and .sdata: the empty rect lists of the windows without panels (zero-length RECT
 // arrays at the address of the handler table after each)
 D_800CA470_rects = 0x800CA470; // type:RECT size:0x0
 D_800CA4D8_rects = 0x800CA4D8; // type:RECT size:0x0
@@ -1173,13 +1174,13 @@ D_800D28B0 = 0x800D28B0; // size:0x4
 D_800D28B4 = 0x800D28B4; // size:0x4
 D_800D28B8 = 0x800D28B8; // size:0x2
 D_800D28BC = 0x800D28BC; // size:0x4
-// 827E4 .sbss: the empty panel lists of its windows without panels (zero-length lists at the
+// 827E4 and 83188 .sbss: the empty panel lists of their windows without panels (zero-length lists at the
 // address of the .sbss variable after each)
 D_800D2B08_panels = 0x800D2B08; // size:0x0 allow_duplicated:True
 D_800D2B08 = 0x800D2B08; // size:0x4 allow_duplicated:True
 D_800D2B18_panels = 0x800D2B18; // size:0x0 allow_duplicated:True
 D_800D2B18 = 0x800D2B18; // size:0x1 allow_duplicated:True
-// and the empty panel list of the window of func_8009648C/func_800964DC (827E4/858BC), at the
+// and the empty panel list of the window of func_8009648C/func_800964DC (858BC), at the
 // address of 8CCB8's first .sbss variable, the colour D_800D2B20
 D_800D2B20_panels = 0x800D2B20; // size:0x0 allow_duplicated:True
 D_800D2B20 = 0x800D2B20; // size:0x4 allow_duplicated:True
