@@ -221,6 +221,8 @@ check: all
 #                                  the exact ones (options and steps: tools/src/twinport.c; -n dry run,
 #                                  -a every twin group with a C member)
 #   build/tools/dmpsx [-v] x.o     GTE placeholders to COP2 commands (run by the C object rule)
+#   make eucheck [M=] [F=] [V=1]   the EU cross-check: our C compiled with the EU release's compiler
+#                                  against the EU code (tools/src/eucheck.c, reports/eucheck.md)
 HOSTCC     := gcc
 HOSTCFLAGS := -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare
 TOOL_MAINS := fdiff rulecheck progress dmpsx twins twinport eucheck
