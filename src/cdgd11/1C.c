@@ -717,7 +717,7 @@ void func_8017D8A8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     // EU (cdk) keeps 0x40 here (make eucheck: mixed; the rest of the US gap is 2.7.2's own);
     // cdgd07 func_8017C82C has the same entry. R36: declared, unused
     UnkEffectEntry_80087A74 entry;
-    UnkMove_8006C250 *move = &rec->unk_8[0].unk_4;
+    UnkMove_8006C250 *move;
     UnkGroup_80071C48 *group;
     s32 d;
     s32 i;
@@ -726,6 +726,7 @@ void func_8017D8A8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 
     if ( rec->unk_6 != 0 ) {
         if ( !( rec->unk_6 & 1 ) ) {
+            move = &rec->unk_8[0].unk_4;
             move->unk_2C.vx = move->unk_C.vx + ( ( rand() % move->unk_4 - move->unk_4 / 2 ) << 8 );
             d = rand() % move->unk_4 - move->unk_4 / 2;
             move->unk_2C.vy = move->unk_C.vy;
