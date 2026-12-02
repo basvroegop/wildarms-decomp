@@ -165,28 +165,23 @@ s32 func_80093E68( unkWindow_t *win )
     return ret;
 }
 
-// interim: the .sdata literals of func_800942A8, named while it is still asm
-char D_800D28A8[] = "%d";
-char D_800D28AC[] = "%8s";
-char D_800D28B0[] = "OK?";
-
-INCLUDE_ASM("asm/main/nonmatchings/83188", func_800942A8);
-#ifdef NON_MATCHING
-// not exact: retail's frame is 8 bytes larger (one dead pseudo on the stack) and it does not
-// hoist the -1 of the two list loops into a saved register; the strings are literals here, so
-// D_800D28A8..D_800D28B0 become literals once this is C
 /*
 ================
 func_800942A8
 
 Window handler 4 (draw): the slot numbers, the party in its old order (or "OK?" in mode 3),
-the new order so far, and the cursor
+the new order so far, and the cursor. Each list row is at y = row * 16 + 10, like the slot
+numbers: retail keeps that y in a register of its own (a reduced induction variable), so the
+row is counted, not the y
 ================
 */
 void func_800942A8( unkWindow_t *win, u_long *ot )
 {
+    // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
+    // R36: declared, unused
+    RECT rect;
     s32 i;
-    s32 y;
+    s32 row;    // rows drawn of the old order
     s32 id;
 
     if ( win->unk_0.unk_0 == 3 ) {
@@ -198,12 +193,12 @@ void func_800942A8( unkWindow_t *win, u_long *ot )
         func_80057424( 0x3C0, 0x100 );
         D_800D2554.unk_0 = -8;
         if ( win->unk_20 != 3 ) {
-            y = 10;
+            row = 0;
             for ( i = 0; i < D_800D2E68; i++ ) {
                 id = D_800DD318[i];
                 if ( id != -1 ) {
-                    func_80057704( 112, y, D_800D2558, 0, "%8s", D_80011ABC[id] );
-                    y += 16;
+                    func_80057704( 112, row * 16 + 10, D_800D2558, 0, "%8s", D_80011ABC[id] );
+                    row++;
                 }
             }
         } else {
@@ -211,14 +206,12 @@ void func_800942A8( unkWindow_t *win, u_long *ot )
             func_80057704( 152, 42, D_800D2558, 0, "OK?" );
         }
         D_800D2554.unk_0 = -8;
-        y = 10;
         for ( i = 0; i < D_800D2E68; i++ ) {
             id = D_800DD324[i];
             if ( id == -1 ) {
                 break;
             }
-            func_80057704( 24, y, D_800D2558, 0, "%8s", D_80011ABC[id] );
-            y += 16;
+            func_80057704( 24, i * 16 + 10, D_800D2558, 0, "%8s", D_80011ABC[id] );
         }
         func_80057424( 0x3C0, 0x100 );
         if ( win->unk_20 != 3 ) {
@@ -228,7 +221,6 @@ void func_800942A8( unkWindow_t *win, u_long *ot )
         }
     }
 }
-#endif
 
 RECT D_800CA488[2] = {
     { 0, 0, 96, 64 },

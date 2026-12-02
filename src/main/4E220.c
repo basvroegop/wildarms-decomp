@@ -155,6 +155,9 @@ asm, 48D0C keeps them as the named arrays below
 */
 void func_8005F278( unkWindow_t *win, u_long *ot )
 {
+    // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
+    // R36: declared, unused
+    RECT            rect;
     unkCharacter_t  *ch;
     s32             id;
     unkLevel_t      *levels;

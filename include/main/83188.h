@@ -41,9 +41,6 @@ extern s32  D_800D2EAC;
 extern s32  D_800D2EC0;
 
 // interim: .sdata literals of functions still in asm
-extern char D_800D28A8[];
-extern char D_800D28AC[];
-extern char D_800D28B0[];
 extern char D_800D28B4[];
 extern char D_800D28B8[];
 
