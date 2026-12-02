@@ -4,6 +4,8 @@
 #include "common.h"
 #include <libapi.h>
 #include <rand.h>
+#include <memory.h>
+#include <strings.h>
 #include "main/main.h"
 
 // BUG: the original compiled this unit against a pointer declaration of 13CAC's layer counts
@@ -44,6 +46,9 @@ s32 D_800D2E74;
 s32 D_800D2E7C;
 s16 D_800D2E68;
 s16 D_800D2EAA;
+s16 D_800D2EA8;
+s16 D_800D2EB4;
+s16 D_800D2EB6;
 s32 D_800D2EB0;
 s16 D_800D2EC4;
 s16 D_800D2EE0;
@@ -1678,9 +1683,170 @@ s32 func_8006933C( s32 mode, s32 i, s32 offset, u_long *buf, s32 size )
     return done;
 }
 
-INCLUDE_RODATA("asm/main/nonmatchings/55710", D_8001E50C);
+/*
+================
+func_80069604
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80069604);
+Loads one of the battle's files, by kind: 1 the field (D_800D2EC4) to 0x80183000, 2 and 5 the
+monsters to 0x801A3000 (file 2 with D_8010DFB8's variable 19 set, else 1), 3 and 4 the two
+parts of D_800D2EAA's file to 0x801D0000 and 0x801D0800, 6 the summon place D_800D2EB4, 7 file
+D_800D2EB6 + 5 to 0x8017C000. With D_800D2C4E bit 0x80 the file is read from the disc a step
+per call (func_8006933C; kind 1 by its own state D_800D301C), and kind 10 * k first polls the
+read in progress; without it kind 10 * k copies the file from the development kit's memory at
+0x80200000.. or reads it by name (func_800236A0). cont 0 starts a new read. Returns 1 once
+the file is in; func_80090540 runs when a kind 6 or 7 read has just finished
+================
+*/
+s32 func_80069604( s32 kind, s32 cont )
+{
+    char    path[2][100];
+    s32     done;
+    s32     state;
+    s32     ret;
+    s32     n;          // RULE-EXCEPTION: R30, the file number of kinds 2 and 5 and the offset
+                        // of the others: retail builds the file number in $a2, the offset's
+                        // register, and copies it to $a1 for the call (a local of its own
+                        // goes straight to $a1)
+    s32     size;
+
+    done = 0;
+    if ( cont == 0 ) {
+        D_800D2A2C = 0;
+    }
+    state = D_800D2A2C;
+    switch ( kind ) {
+    case 1:
+        D_800D2A2C = 0;
+        n = D_800D2EC4 * 0x3A000;
+        if ( D_800D2C4E & 0x80 ) {
+            switch ( D_800D301C ) {
+            case 0:
+                func_800234C0( D_800D2EA0, n );
+                D_800D301C++;
+                break;
+            case 1:
+                ret = func_80023314();
+                if ( ret < 0 ) {
+                    D_800D301C--;
+                } else if ( ret == 0 ) {
+                    func_8002356C( D_800D2EA0, (u_long *)0x80183000, 0x3A000 );
+                    D_800D301C++;
+                }
+                break;
+            case 2:
+                ret = func_8002338C();
+                if ( ret < 0 ) {
+                    D_800D301C = 0;
+                } else if ( ret == 0 ) {
+                    done = 1;
+                    D_800D301C = -1;
+                }
+                break;
+            }
+        } else {
+            memcpy( (void *)0x80183000, (void *)0x80200000, 0x3A000 );
+            D_800D301C = -1;
+        }
+        break;
+    case 20:
+    case 50:
+        if ( D_800D2C4E & 0x80 ) {
+            done = func_8006933C( 0, 0, 0, NULL, 0 );
+        } else {
+            if ( kind == 50 ) {
+                memcpy( (void *)0x801A3000, (void *)0x80280000, 0x2D000 );
+            } else {
+                memcpy( (void *)0x801A3000, (void *)0x80280000, 0x35800 );
+            }
+            break;
+        }
+        // fall through
+    case 2:
+    case 5:
+        if ( kind == 5 || kind == 50 ) {
+            size = 0x2D000;
+        } else {
+            size = 0x35800;
+        }
+        n = 1;
+        if ( D_8010DFB8.unk_0[19].n != 0 ) {
+            n = 2;
+        }
+        if ( D_800D2C4E & 0x80 ) {
+            done = func_8006933C( 1, n, 0, (u_long *)0x801A3000, size );
+        }
+        break;
+    case 30:
+        if ( D_800D2C4E & 0x80 ) {
+            func_8006933C( 0, 0, 0, NULL, 0 );
+        } else {
+            memcpy( (void *)0x801D0000, (void *)0x80300000, 0x20000 );
+            break;
+        }
+        // fall through
+    case 3:
+        n = D_800D2EAA * 0x47800;
+        if ( D_800D2C4E & 0x80 ) {
+            done = func_8006933C( 1, 3, n, (u_long *)0x801D0000, 0x20000 );
+        }
+        break;
+    case 40:
+        if ( D_800D2C4E & 0x80 ) {
+            func_8006933C( 0, 0, 0, NULL, 0 );
+        } else {
+            memcpy( (void *)0x801D0800, (void *)0x80380000, 0x27800 );
+            break;
+        }
+        // fall through
+    case 4:
+        n = D_800D2EAA * 0x47800 + 0x20000;
+        if ( D_800D2C4E & 0x80 ) {
+            done = func_8006933C( 1, 3, n, (u_long *)0x801D0800, 0x27800 );
+        }
+        break;
+    case 60:
+        if ( D_800D2C4E & 0x80 ) {
+            func_8006933C( 0, 0, 0, NULL, 0 );
+        } else {
+            strcpy( path[0], D_800C8D68[D_800D2EB4] );
+            strcpy( path[1], "BATL\\BIN\\" );
+            strcat( path[1], D_800C8D68[D_800D2EB4] + 1 );
+            func_800236A0( path[0], D_800C7614[0], (void *)0x801A3000, 0x2000 );
+            func_800236A0( path[1], D_800C7614[2], (void *)0x801A5000, 0x2B000 );
+        }
+        // fall through
+    case 6:
+        n = D_800D2EB4 * 0x2D000;
+        if ( D_800D2C4E & 0x80 ) {
+            done = func_8006933C( 1, 4, n, (u_long *)0x801A3000, 0x2D000 );
+            if ( D_800D2A2C == 99 && state != D_800D2A2C ) {
+                func_80090540();
+            }
+        } else if ( kind == 60 ) {
+            func_80090540();
+        }
+        break;
+    case 70:
+        if ( D_800D2C4E & 0x80 ) {
+            func_8006933C( 0, 0, 0, NULL, 0 );
+        } else {
+            func_800236A0( D_800C8D34[D_800D2DB0], D_800C7614[0], (void *)0x8017C000, 0x7000 );
+        }
+        // fall through
+    case 7:
+        n = D_800D2EA8 * 0x7000;
+        if ( D_800D2C4E & 0x80 ) {
+            done = func_8006933C( 1, D_800D2EB6 + 5, n, (u_long *)0x8017C000, 0x7000 );
+            if ( D_800D2A2C == 99 && state != D_800D2A2C ) {
+                func_80090540();
+            }
+        } else if ( kind == 70 ) {
+            func_80090540();
+        }
+        break;
+    }
+    return done;
+}
 
 /*
 ================

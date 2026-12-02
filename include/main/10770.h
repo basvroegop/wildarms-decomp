@@ -85,8 +85,9 @@ extern s16              D_800C75E8[][3];    // .data: three halfwords per record
                                             // the D_800D2D9C[2] threshold of 2D704's func_800437C0
 extern char             **D_800C75FC[3];    // .data: the name tables D_80015DD0, D_80015F90,
                                             // D_80016524 (func_8007D660, 48D0C's func_8005CBB8)
-extern char             *D_800C7614[2];     // .data: two names (.sdata strings; [0]: the
-                                            // PCsim file of func_80025130)
+extern char             *D_800C7614[3];     // .data: three names (.sdata strings; [0]: the
+                                            // PCsim file of func_80025130; [0] and [2]: the
+                                            // files of 55710's func_80069604)
 extern s8               D_800C7620[];       // .data: screen shake offsets
 extern VECTOR           D_800C7640;         // .data: the scale func_80021644 uses while
                                             // D_800D2FB4 bit 0x80 is set
