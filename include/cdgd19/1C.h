@@ -13,6 +13,8 @@ extern s32                  D_8017D8E4[2][4];   // the animations of func_8017C0
                                                 // D_8017D954; -1 ends a row
 extern s32                  D_8017D904[3][4];   // per loaded animation: a sound id (-1 none),
                                                 // then up to 3 cue frames (-1 ends)
+extern CVECTOR              D_8017D934[8];  // the colours func_8017CA30 picks from (0 or 1
+                                            // per channel)
 extern u8                   D_8017D954;     // a flag func_8017C01C sets
 
 void func_8017C608( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
