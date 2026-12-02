@@ -4,8 +4,15 @@
 #define MAIN_62670_H
 
 #include "common.h"
+#include "main/712B4.h"
 
 extern u8   D_800D2EDA;             // .sbss common; flags 0x1, 0x2
+
+extern s32      D_800D2A5C;         // .sbss (asm still): the record func_80073290 sets up next
+extern u_long   *D_800D2A6C;        // .sbss (asm still): 0x80176000 from func_80073290
+
+extern UnkTexPos_80084DD4 D_800C8FC4;   // .data (asm still): the first record's texture positions
+extern UnkTexPos_80084DD4 D_800DCA88;   // .bss (asm still): the next record's (func_80073290)
 
 // read only by this unit's C so far (owners open)
 extern s32  D_800D2CCC;

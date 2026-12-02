@@ -8,6 +8,10 @@
 s16 D_800D2E68;
 u8  D_800D2EDA;
 
+// This unit's own .sbss (asm still): tentative definitions, so that GCC reaches them through $gp
+s32     D_800D2A5C;
+u_long  *D_800D2A6C;
+
 // The battle state handlers below are int functions that return no value (an implicit-int
 // definition in the original, most likely): retail keeps $v0 live at their exits, which a void
 // function does not (func_800745E4, func_80074C7C)
@@ -15,6 +19,82 @@ u8  D_800D2EDA;
 INCLUDE_RODATA("asm/main/nonmatchings/62670", D_8001E7D4);
 
 INCLUDE_ASM("asm/main/nonmatchings/62670", func_80073290);
+#ifdef NON_MATCHING
+// NON_MATCHING (main-lane 15): US 25 words, the schedule of the second model's block (retail sets
+// the arguments of func_80075704 early, a1 before the temporaries; stores B0 after A50). EU (cdk)
+// 12 words. EU shows tex->unk_24 through the tex pointer and anim's stores through anim.
+/*
+================
+func_80073290
+
+Battle state handler: step 0 copies the texture positions D_800C8FC4 to D_800DCA88; then once a
+frame one of the three D_800D2C3C records 0..2 gets its model (file D_800DCA88.unk_8[0]), its second
+file and model (unk_8[1], unk_8[2]) and animation unk_8[3], played to frame 10, and the next record
+the next positions; after the third, state 2
+================
+*/
+s32 func_80073290( UnkCtx_80071C48 *ctx )
+{
+    s32                 add[3] = { 16, 16, 14 };
+    UnkTexPos_80084DD4  *pos;
+    UnkObj_8008E14C     *rec;
+    UnkTex_8006C95C     *tex;
+    UnkAnim_80075704    *anim;
+    s32                 i;
+    s32                 n;
+
+    if ( ctx->unk_0 == 0 ) {
+        ctx->unk_0++;
+        D_800DCA88 = D_800C8FC4;
+        D_800D2A5C = 0;
+        D_800D2A6C = (u_long *)0x80176000;
+    } else {
+        pos = &D_800DCA88;
+        i = D_800D2A5C++;
+        if ( i < 3 ) {
+            rec = &D_800D2C3C[i];
+            anim = &rec->unk_A38;
+            tex = &rec->unk_5C;
+            tex->unk_0 = (u8 *)func_8006760C( 2, pos->unk_8[0] );
+            tex->unk_8 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_4;
+            tex->unk_4 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_8;
+            func_8006C95C( &rec->unk_5C, pos->unk_0, pos->unk_2, pos->unk_4, pos->unk_6, 0 );
+            rec->unk_88 = func_8006760C( 2, pos->unk_8[1] );
+            tex = &rec->unk_8C;
+            tex->unk_0 = (u8 *)func_8006760C( 2, pos->unk_8[2] );
+            tex->unk_8 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_4;
+            tex->unk_4 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_8;
+            tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
+            rec->unk_A55 |= 0x1;
+            tex->unk_24 = ctx->unk_6D60;
+            anim->unk_18 = 0xFF;
+            anim->unk_17 = 5;
+            anim->unk_C = 4;
+            anim->unk_19 = pos->unk_8[3];
+            func_80075704( i, ctx );
+            while ( anim->unk_14 < 10 ) {
+                func_80075704( i, ctx );
+            }
+            anim->unk_C |= 0x1;
+            func_8006CE70( &rec->unk_0 );
+            func_8006CED0( rec, &ctx->unk_25E8->unk_1C[i] );
+            func_80070FEC( &ctx->unk_25E8->unk_1C[i], 0 );
+            pos->unk_6++;
+            pos->unk_0 += 0x40;
+            n = add[i];
+            pos->unk_8[0] += n;
+            pos->unk_8[1] += n;
+            pos->unk_8[2] += n;
+            pos->unk_8[3] += n;
+        } else {
+            func_8006D420( ctx );
+            func_8006D290( 1, ctx );
+            Btl_SetState( ctx, 2 );
+        }
+    }
+    func_80069604( 3, 1 );
+}
+#endif
 
 INCLUDE_RODATA("asm/main/nonmatchings/62670", D_8001E7E0);
 
