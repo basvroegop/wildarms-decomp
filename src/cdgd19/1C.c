@@ -475,8 +475,6 @@ s32 func_8017CE58( UnkCtx_80071C48 *ctx, VECTOR *pos )
     return 0;
 }
 
-INCLUDE_ASM("asm/cdgd19/nonmatchings/1C", func_8017CEE8);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017CEE8
@@ -485,17 +483,17 @@ Effect handler. Step 1: places each entry's model, turned half a turn, at full s
 each model waits out its frames, is shown when they run out, then shrinks by 0x100 a frame
 until it is gone and is dropped; the record ends when no entry is left, and takes one from
 D_800D3034
-NON_MATCHING: group B (unused stack), the 0x50 family: retail keeps model and obj at sp+0x60
-with 0x50 bytes of locals below them that nothing reads (as cdgd06 func_8017D0B4). The body is
-not exact yet either: retail shares step 2's shrink tail between the two arms (0x204 bytes,
-this spelling 0x24C)
 ================
 */
 void func_8017CEE8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 {
+    // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
+    // type of model->unk_4. R36: declared, unused
+    unk8012CD38_t           view;
     UnkEffectEntry_80087A74 *entry;
     UnkModel_800789BC       *model;
     UnkObj_800A17F0         *obj;
+    UnkMove_8006C250        *move;
     s32                     i;
     s32                     live;
 
@@ -506,7 +504,8 @@ void func_8017CEE8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         for ( i = 0; i < rec->unk_4; i++, entry++ ) {
             if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
                 func_80078A7C( entry->unk_2, entry->unk_1 );
-                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                move = &entry->unk_4;
+                func_8006CF9C( move, &model->unk_4 );
                 model->unk_4.unk_4.vy = 0x800;
                 model->unk_4.unk_1C.vx = model->unk_4.unk_1C.vy = model->unk_4.unk_1C.vz = 0x1000;
             }
@@ -517,31 +516,22 @@ void func_8017CEE8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         entry = rec->unk_8;
         for ( i = 0; i < rec->unk_4; i++, entry++ ) {
             if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                if ( entry->unk_4.unk_4 != 0 ) {
+                move = &entry->unk_4;
+                if ( move->unk_4 != 0 ) {
                     live++;
-                    entry->unk_4.unk_4--;
-                    if ( entry->unk_4.unk_4 == 0 ) {
-                        model->unk_1 |= 0x1;
-                        model->unk_4.unk_1C.vx -= 0x100;
-                        model->unk_4.unk_1C.vz -= 0x100;
-                        model->unk_4.unk_1C.vy -= 0x100;
-                        if ( model->unk_4.unk_1C.vz <= 0 ) {
-                            entry->unk_0 &= ~0x1;
-                            model->unk_0 = 0;
-                        } else {
-                            live++;
-                        }
+                    if ( --move->unk_4 != 0 ) {
+                        continue;
                     }
+                    model->unk_1 |= 0x1;
+                }
+                model->unk_4.unk_1C.vx -= 0x100;
+                model->unk_4.unk_1C.vy -= 0x100;
+                model->unk_4.unk_1C.vz -= 0x100;
+                if ( model->unk_4.unk_1C.vz <= 0 ) {
+                    entry->unk_0 &= ~0x1;
+                    model->unk_0 = 0;
                 } else {
-                    model->unk_4.unk_1C.vx -= 0x100;
-                    model->unk_4.unk_1C.vz -= 0x100;
-                    model->unk_4.unk_1C.vy -= 0x100;
-                    if ( model->unk_4.unk_1C.vz <= 0 ) {
-                        entry->unk_0 &= ~0x1;
-                        model->unk_0 = 0;
-                    } else {
-                        live++;
-                    }
+                    live++;
                 }
             }
         }
@@ -552,7 +542,6 @@ void func_8017CEE8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         break;
     }
 }
-#endif
 
 /*
 ================
