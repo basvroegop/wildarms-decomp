@@ -955,11 +955,9 @@ void func_800893A8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 kind )
 }
 
 #ifdef NON_MATCHING
-// NON_MATCHING: frame wall. Retail's frame is 8 bytes larger (vars = 8: the saved registers start
-// at 0x18) and its registers are shifted by one (flags in $s1, the target in $s0, ret in $s7),
-// with otherwise the same code. A local for flags & 0x800, the forms of frames and of the
-// D_800D2884 count tried; the 8 bytes look like the phantom slot of a pseudo left dead
-// (AGENTS.md, checker conventions), source not found.
+// NON_MATCHING (12 of 242 words): flags and the target swap $s0 and $s1, all else exact. The
+// frame and register shift came from the count of frames: written as an if/else on flags & 0xFF
+// (EU's code has that shape too, make eucheck: EU@cdk 5 words) it gives retail's 0x40 frame.
 /*
 ================
 func_80089688
@@ -978,12 +976,12 @@ s32 func_80089688( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     UnkGroup_80071C48   *group;
     s32                 ret;
     s32                 i;
-    s32                 n;
 
     ret = 0;
-    frames = D_800C964C[1];
     if ( !( flags & 0x800 ) ) {
         frames = D_800C964C[0];
+    } else {
+        frames = D_800C964C[1];
     }
     target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6];
     switch ( unit->unk_18D ) {
@@ -1002,11 +1000,11 @@ s32 func_80089688( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         if ( obj->unk_A38.unk_14 == frames[D_800D2888] + 1 ) {
             unit->unk_18D++;
             obj->unk_A38.unk_C |= 0x1;
-            n = flags & 0xFF;
-            if ( n == 0 ) {
-                n = -1;
+            if ( ( flags & 0xFF ) == 0 ) {
+                D_800D2884 = -1;
+            } else {
+                D_800D2884 = flags & 0xFF;
             }
-            D_800D2884 = n;
             func_800641E0( 0x180000 );
             if ( act != NULL ) {
                 act( ctx, unit, target, 0 );
