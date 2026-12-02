@@ -468,7 +468,7 @@ segments:
       # 712B4's .sdata is one byte (D_800D2878); the 3 bytes before 74684's are linker fill
       - [0xC1C5C, .sdata, 74684]
       - [0xC1C60, .sdata, 7762C]
-      - [0xC1C7C, sdata, 7EDCC]
+      - [0xC1C7C, .sdata, 7EDCC]
       - [0xC1C80, .sdata, 827E4]
       - [0xC1CA0, .sdata, 858BC]
       - [0xC1CB0, sdata, 8B14C]

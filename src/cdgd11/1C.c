@@ -251,7 +251,128 @@ s32 func_8017C62C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdgd11/nonmatchings/1C", func_8017C780);
+/*
+================
+func_8017C780
+
+Effect handler. Step 1: the record moves on; each entry with a model turns it on (func_80078A7C,
+flags 0x1 and 0x8) at its place at size 0x4000 (0x6000 with D_8017DB18), turned at random (the
+same angle about all three axes), grey 4; an entry with an object places it at scale 0. The
+colour D_8017DB1C starts at 0x1000. Step 2: an entry counts down its delay unk_4.unk_8, and an
+object shows (kind unk_1, 1) when it runs out; then each entry steps its move: a model turns by
+0x80 a frame and brightens by 4 up to 0x80, an object grows by 0x400 a frame up to 0x4000; either
+goes when its frames run out. Each frame of step 2 raises the colour by 0x80 up to 0x4000 and
+sets it (func_80088870); when nothing is left the record ends and takes one from D_800D3034
+================
+*/
+// R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
+// live at the exit, so a delay slot stays empty; as cdgd18's func_8017C760)
+s32 func_8017C780( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    // EU (cdk) keeps 0x50 below model and obj (make eucheck: mixed; the rest of the US gap is
+    // 2.7.2's own): one view, the type of model->unk_4. R36: declared, unused
+    unk8012CD38_t           view;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( entry->unk_0 & 0x1 ) {
+                if ( func_800A1778( entry, &model, &obj ) ) {
+                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    model->unk_1 |= 0x1;
+                    move = &entry->unk_4;
+                    func_8006CF9C( move, &model->unk_4 );
+                    model->unk_4.unk_1C.vx = model->unk_4.unk_1C.vy = model->unk_4.unk_1C.vz =
+                        D_8017DB18 ? 0x6000 : 0x4000;
+                    model->unk_4.unk_4.vx = model->unk_4.unk_4.vy = model->unk_4.unk_4.vz =
+                        rand() & 0xFFF;
+                    model->unk_1 |= 0x8;
+                    model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 4;
+                } else {
+                    move = &entry->unk_4;
+                    func_8006CF9C( move, &obj->unk_4 );
+                    obj->unk_70.vx = obj->unk_70.vy = 0;
+                }
+            }
+        }
+        D_8017DB1C.vx = D_8017DB1C.vy = D_8017DB1C.vz = 0x1000;
+        break;
+    case 2:
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( entry->unk_0 & 0x1 ) {
+                if ( entry->unk_4.unk_8 != 0 ) {
+                    if ( --entry->unk_4.unk_8 == 0 && !func_800A1778( entry, &model, &obj ) ) {
+                        func_800A17F0( entry, obj, entry->unk_1, 1 );
+                    }
+                    live++;
+                } else {
+                    if ( func_800A1778( entry, &model, &obj ) ) {
+                        move = &entry->unk_4;
+                        func_8006C250( move );
+                        func_8006CF9C( move, &model->unk_4 );
+                        model->unk_4.unk_4.vx += 0x80;
+                        model->unk_4.unk_4.vy += 0x80;
+                        model->unk_4.unk_4.vz += 0x80;
+                        if ( move->unk_4 != 0 ) {
+                            model->unk_1 |= 0x8;
+                            live++;
+                            if ( model->unk_6C[0] ) {
+                                model->unk_6C[0] += 4;
+                            }
+                            if ( model->unk_6C[1] ) {
+                                model->unk_6C[1] += 4;
+                            }
+                            if ( model->unk_6C[2] ) {
+                                model->unk_6C[2] += 4;
+                            }
+                            if ( model->unk_6C[0] >= 0x80 ) {
+                                model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0x80;
+                            }
+                        } else {
+                            entry->unk_0 &= ~0x1;
+                            model->unk_0 = 0;
+                        }
+                    } else {
+                        move = &entry->unk_4;
+                        func_8006C250( move );
+                        func_8006CF9C( move, &obj->unk_4 );
+                        if ( obj->unk_70.vx < 0x4000 ) {
+                            obj->unk_70.vx += 0x400;
+                            obj->unk_70.vy += 0x400;
+                        }
+                        if ( move->unk_4 != 0 ) {
+                            live++;
+                        } else {
+                            entry->unk_0 &= ~0x1;
+                            obj->unk_0 = 0;
+                        }
+                    }
+                }
+            }
+        }
+        if ( D_8017DB1C.vx < 0x4000 ) {
+            D_8017DB1C.vx += 0x80;
+            D_8017DB1C.vy += 0x80;
+            D_8017DB1C.vz += 0x80;
+        }
+        func_80088870( ctx, D_8017DB1C.vx, D_8017DB1C.vy, D_8017DB1C.vz, 0, 0, 2 );
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+        break;
+    }
+}
 
 /*
 ================
@@ -581,4 +702,48 @@ s32 func_8017D7B0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdgd11/nonmatchings/1C", func_8017D8A8);
+/*
+================
+func_8017D8A8
+
+Effect handler: while its timer runs, on every other frame moves the first entry's place to a
+random point around its start (x and z within its spread unk_4.unk_4, which then grows by 0x20)
+and starts func_8017C62C; then the record ends, takes one from D_800D3034 and hits every unit of
+every group (func_800A2470). The pattern of cdgd07's func_8017C82C
+================
+*/
+void func_8017D8A8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    // EU (cdk) keeps 0x40 here (make eucheck: mixed; the rest of the US gap is 2.7.2's own);
+    // cdgd07 func_8017C82C has the same entry. R36: declared, unused
+    UnkEffectEntry_80087A74 entry;
+    UnkMove_8006C250 *move;
+    UnkGroup_80071C48 *group;
+    s32 d;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    if ( rec->unk_6 != 0 ) {
+        if ( !( rec->unk_6 & 1 ) ) {
+            move = &rec->unk_8[0].unk_4;
+            move->unk_2C.vx = move->unk_C.vx + ( ( rand() % move->unk_4 - move->unk_4 / 2 ) << 8 );
+            d = rand() % move->unk_4 - move->unk_4 / 2;
+            move->unk_2C.vy = move->unk_C.vy;
+            move->unk_2C.vz = move->unk_C.vz + ( d << 8 );
+            func_8017C62C( ctx, NULL, NULL );
+            move->unk_4 += 0x20;
+        }
+        rec->unk_6--;
+    } else {
+        rec->unk_0 = 0;
+        D_800D3034--;
+        for ( i = 0; i < ctx->unk_50; i++ ) {
+            k = ctx->unk_54[i];
+            group = &ctx->unk_64[k];
+            for ( j = 0; j < group->unk_A; j++ ) {
+                func_800A2470( ctx, &ctx->unk_64[k].unk_1C[group->unk_C[j]], 6, 1, 0xA );
+            }
+        }
+    }
+}

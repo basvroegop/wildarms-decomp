@@ -1281,15 +1281,6 @@ s32 func_80092A38( unkWindow_t *win )
     return result;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: the frame only (30 words, all sp offsets). Needs, to compile: 7EDCC's .sdata in
-// the dot form ("%1d"). Retail's frame is 8 bytes larger (0x80): ot is spilled at sp+0x20, and
-// sp+0x18..0x1F is never touched. Something allocated before reload's spill slots takes those 8
-// bytes (a declared aggregate or an expression temporary); a tested assignment for the cursor
-// (count = D_800D2C58->unk_2) gives 57 words. With one g for every group index and one s for
-// every slot index (both spilled and reloaded into $a2, as in retail) every instruction but the
-// frame offsets matches. No sister handler has a used 8-byte local there (827E4's func_80093834,
-// func_8009488C: frame 0x78), so decision B2 does not apply
 /*
 ================
 func_80092E0C
@@ -1309,6 +1300,9 @@ s32 func_80092E0C( unkWindow_t *win, u_long *ot )
     s32 s;
     s32 i;
     s32 j;
+    // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
+    // R36: declared, unused
+    RECT rect;
 
     panel = &win->unk_0;
     ctx = D_800D2DB8;
@@ -1392,9 +1386,6 @@ s32 func_80092E0C( unkWindow_t *win, u_long *ot )
         func_80057424( 0x380, 0x100 );
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_80092E0C);
-#endif
 
 /*
 ================

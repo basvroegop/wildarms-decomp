@@ -15,6 +15,7 @@
 
 // .data (still assembly: asm/cdef01/data/4C68.data.s)
 extern MATRIX               D_80180C68;     // the colour matrix (func_8017C5B4)
+extern CVECTOR              D_80180C8C;     // the unit object's colour of func_8017DBC8
 extern CVECTOR              D_80180C90;     // the light colour of func_8017F90C
 extern SVECTOR              D_80180C94;     // func_8017C62C
 extern SVECTOR              D_80180C9C;

@@ -715,8 +715,6 @@ void func_8017D7F0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017DCDC);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017DCDC
@@ -729,15 +727,15 @@ screen fades from grey, the light goes to D_801804CC and the camera looks at the
 Step 2: each entry places its model; on the first the colour's nonzero parts below 0x80 grow by
 unk_10; once D_800D3034 is down to 1 the models are dropped, the record ends and the colours
 go back
-NON_MATCHING: group B (unused stack). This body is exact, but only with an unused VECTOR
-declared first: retail's frame is 0x88 with 16 bytes below model that nothing touches (sp+0x28;
-its sibling func_8017D7F0 copies the first entry's place into such a VECTOR and never reads it).
 cdef01 func_8017DBC8 is the same function
 ================
 */
 void func_8017DCDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 {
-    VECTOR                  pos;    // group B: the unused 16 bytes of retail's frame
+    // EU (cdk) keeps 16 bytes below model (make eucheck: the frame matches EU's with it; the
+    // rest of the US gap is 2.7.2's own); a VECTOR, as the place its sibling func_8017D7F0
+    // copies. R36: declared, unused
+    VECTOR                  pos;
     UnkModel_800789BC       *model;
     UnkObj_800A17F0         *obj;
     s32                     live;
@@ -833,7 +831,6 @@ void func_8017DCDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         break;
     }
 }
-#endif
 
 /*
 ================
