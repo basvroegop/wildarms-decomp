@@ -313,6 +313,177 @@ s32 func_801594B4( UnkActor_8003ADE8 *actor )
 
 INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", func_80159500);
 
+#ifdef NON_MATCHING
+/*
+================
+func_80159500
+
+Actor behaviour: the actor walks one of eight routes (D_8015A4B8, picked at random) leg by leg,
+swaying about its path while a leg has no step, and spawns func_8015926C's record now and then;
+states 100..103 (when D_8010DFB8's word at +0xB8 is 1) stop it, play entries 18..20 and clear
+the word again
+
+Parked (2026-12-02), needs the header request for unk8010DFB8_t.unk_B8 (the draft reaches the
+word through a cast until then). With a local header copy that has the member it is 2 places
+off: retail loads D_8015F634 at the top, before the state test, and uses it only for the first
+rsin (only a single-use local gives that; the permuter's best state is the same local), and the
+registers of rand() % 8 and the route's start (x, z) in state 0
+================
+*/
+void func_80159500( s32 n, UnkActor_8003ADE8 *actor )
+{
+    D_8015B120 = actor->unk_C.unk_26.vx;
+    D_8015B124 = actor->unk_C.unk_26.vy;
+    if ( actor->unk_8D < 100 ) {
+        if ( actor->unk_8D == 2 ) {
+            D_8015A5B4 += 0x60;
+        }
+        if ( D_8015A5AC ) {
+            D_8015A5B8 += D_8015A5AC;
+        } else {
+            D_8015A5B8 = D_8015F634->rsin( D_8015A5B4 ) * 3 / 4096;
+        }
+        if ( D_8015A5B0 ) {
+            D_8015A5BC += D_8015A5B0;
+        } else {
+            D_8015A5BC = D_8015F634->rsin( D_8015A5B4 ) * 3 / 4096;
+        }
+        actor->unk_3C.unk_4 = D_8015A5C4 + D_8015A5B8;
+        actor->unk_3C.unk_8 = D_8015A5C8 + D_8015A5BC;
+        if ( *(s32 *)&D_8015F634->unk_44->unk_A0[0x18] == 1 ) {
+            actor->unk_8D = 100;
+        }
+    }
+    switch ( actor->unk_8D ) {
+    case 0:
+        actor->unk_90 |= 0x100000;
+        actor->unk_4->unk_B = 99;
+        D_8015B11A = D_8015F634->rand() % 8;
+        D_8015A5C4 = D_8015A4B8[D_8015B11A].unk_0;
+        D_8015A5C8 = D_8015A4B8[D_8015B11A].unk_2;
+        actor->unk_8E = 60;
+        actor->unk_C.unk_10 = 400;
+        actor->unk_C.unk_14 = 17;
+        actor->unk_3C.unk_1C = actor->unk_3C.unk_1E = 16;
+        D_8015B11B = 0;
+        D_8015A5A8 = 0;
+        D_8015A5AC = 0;
+        D_8015A5B0 = 0;
+        D_8015A5B8 = 0;
+        D_8015A5BC = 0;
+        actor->unk_3C.unk_18 = 0;
+        actor->unk_3C.unk_1A = 0;
+        actor->unk_C.unk_16 |= 0x1000;
+        actor->unk_8D++;
+        break;
+    case 1:
+        if ( --actor->unk_8E == 0 ) {
+            D_8015A5A8 = D_8015A4B8[D_8015B11A].unk_6[D_8015B11B].unk_0
+                         / D_8015A4B8[D_8015B11A].unk_4;
+            D_8015A5AC = D_8015A4B8[D_8015B11A].unk_6[D_8015B11B].unk_4
+                         * D_8015A4B8[D_8015B11A].unk_4;
+            D_8015A5B0 = D_8015A4B8[D_8015B11A].unk_6[D_8015B11B].unk_6
+                         * D_8015A4B8[D_8015B11A].unk_4;
+            actor->unk_8E = 1;
+            actor->unk_C.unk_16 = ( actor->unk_C.unk_16 | 0x1000 ) & ~1;
+            actor->unk_8D++;
+            actor->unk_C.unk_14 = ABS( D_8015A4B8[D_8015B11A].unk_6[D_8015B11B].unk_2 );
+            if ( D_8015A4B8[D_8015B11A].unk_6[D_8015B11B].unk_2 < 0 ) {
+                actor->unk_C.unk_16 |= 1;
+            }
+            D_8015F634->unk_60 = 0x1040002;
+        } else if ( !( actor->unk_8E & 3 ) ) {
+            func_8015926C( 2 );
+        }
+        break;
+    case 2:
+        if ( --D_8015A5A8 == 0 ) {
+            D_8015A5C4 += D_8015A5B8;
+            D_8015A5C8 += D_8015A5BC;
+            D_8015A5B8 = 0;
+            D_8015A5BC = 0;
+            D_8015B11B++;
+            if ( D_8015A4B8[D_8015B11A].unk_6[D_8015B11B].unk_0 > 0 ) {
+                D_8015F634->unk_60 = 0x1060002;
+                actor->unk_8D = 1;
+                actor->unk_8E = 1;
+            } else {
+                D_8015A5A8 = 60;
+                D_8015A5AC = 0;
+                D_8015A5B0 = 0;
+                actor->unk_8D = 3;
+                actor->unk_8E = 4;
+            }
+        } else if ( --actor->unk_8E == 0 ) {
+            actor->unk_8E = 4;
+            func_8015926C( 2 );
+        }
+        break;
+    case 3:
+        if ( --D_8015A5A8 == 0 ) {
+            D_8015A5A8 = 0;
+            D_8015A5AC = 0;
+            D_8015A5B0 = 0;
+            actor->unk_8D = 4;
+        } else if ( --actor->unk_8E == 0 ) {
+            actor->unk_8E = 4;
+            func_8015926C( 2 );
+        }
+        break;
+    case 4:
+        D_8015F634->unk_60 = 0x1060002;
+        actor->unk_C.unk_10 = 400;
+        actor->unk_C.unk_14 = 16;
+        actor->unk_8D++;
+        actor->unk_C.unk_16 |= 0x1000;
+        break;
+    case 5:
+        if ( func_801594B4( actor ) ) {
+            actor->unk_8D = 0;
+            actor->unk_C.unk_14 = -1;
+        }
+        break;
+    case 100:
+        actor->unk_90 &= ~0x100000;
+        actor->unk_4->unk_B = 0;
+        actor->unk_C.unk_10 = 400;
+        actor->unk_C.unk_14 = 18;
+        actor->unk_3C.unk_1C = actor->unk_3C.unk_1E = 23;
+        actor->unk_8D++;
+        actor->unk_C.unk_16 |= 0x1000;
+        break;
+    case 101:
+        if ( func_801594B4( actor ) ) {
+            actor->unk_8E = 120;
+            actor->unk_C.unk_10 = 400;
+            actor->unk_C.unk_14 = 19;
+            actor->unk_8D++;
+            actor->unk_C.unk_16 |= 0x1000;
+            D_8015F634->unk_60 = 0x1040000;
+        }
+        break;
+    case 102:
+        if ( --actor->unk_8E == 0 ) {
+            actor->unk_8D++;
+            actor->unk_C.unk_10 = 400;
+            actor->unk_C.unk_14 = 20;
+            actor->unk_C.unk_16 |= 0x1000;
+            actor->unk_90 &= ~0x10000;
+        } else {
+            actor->unk_90 |= 0x10000;
+        }
+        break;
+    case 103:
+        if ( func_801594B4( actor ) ) {
+            actor->unk_8D = 0;
+            actor->unk_C.unk_14 = -1;
+            *(s32 *)&D_8015F634->unk_44->unk_A0[0x18] = 0;
+        }
+        break;
+    }
+}
+#endif
+
 /*
 ================
 func_80159CC4
