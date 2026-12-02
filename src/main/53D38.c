@@ -182,7 +182,6 @@ void func_80064DA8( s32 *src, u8 *dst, s32 size )
     u16 flags;
     s32 i;
     s32 j;
-    s32 c;
 
     bzero( D_800D2540, 0xFEE );
     flags = 0;
@@ -197,10 +196,8 @@ void func_80064DA8( s32 *src, u8 *dst, s32 size )
             flags = *in++ | 0xFF00;
         }
         if ( flags & 1 ) {
-            c = *in++;
+            *out++ = *ring++ = *in++;
             size--;
-            *ring++ = c;
-            *out++ = c;
             ring = (u8 *)( (u32)ring & 0xFFFF0FFF );
         } else {
             i = *in++;
@@ -209,11 +206,9 @@ void func_80064DA8( s32 *src, u8 *dst, s32 size )
             j = ( j & 0x0F ) + 2;
             from = D_800D2540 + i;
             while ( j-- >= 0 ) {
-                c = *from++;
+                *out++ = *ring++ = *from++;
                 from = (u8 *)( (u32)from & 0xFFFF0FFF );
                 size--;
-                *ring++ = c;
-                *out++ = c;
                 ring = (u8 *)( (u32)ring & 0xFFFF0FFF );
             }
         }
