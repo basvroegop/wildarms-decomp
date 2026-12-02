@@ -386,6 +386,10 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   welke unit het blok definieert en of het data is (schrijvers zoals `func_8002FAA8`, linkvolgorde, sectiebereik), zet het
   type `unk80011420_t` over naar main's headers en de definitie naar die unit. De gate controleert elke byte. Wijst het
   bewijs twee kanten op, dan stopt de lane en gaat de keuze terug naar de gebruiker.
+  **Uitkomst (2026-12-02):** het is één object (`func_8002FAA8`/`func_8002FD50` bereiken meerdere members vanaf één
+  basis) in `.rdata` (dus `const` in C). Twee lezingen, met dezelfde bytes: (A) een apart data-object dat vóór 10770 gelinkt
+  is; (B) het eerste `const`-datum van 10770.c. Een C-definitie vraagt casts van de eigen adressen in de initialisaties.
+  Voorlopig: type en `extern` in `game_state.h`, de data blijft asm; eigenaar open (gebruiker).
 - **K. Woordkopie via een cast (besluit van de gebruiker, 2026-12-02): toegestaan, smal.** `*(u_long *)&x` (twee
   halfwords of een `DVECTOR`/`CVECTOR` als één woord, retail `lw`/`sw`) mag alleen (1) binnen één benoemde macro per
   patroon, nooit los in een functie, (2) als per patroon is aangetoond dat een gewone toewijzing en een union andere
