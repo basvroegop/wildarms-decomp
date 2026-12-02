@@ -667,23 +667,19 @@ void func_800678EC( UnkCtx_80071C48 *ctx )
     D_800D3034 = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067B5C);
-#ifdef NON_MATCHING
 /*
 ================
 func_80067B5C
 
 Sets up the field model of the battle: file 0 of kind 1 in ctx->unk_6DB4, its textures at
 0x1C0, 0x100 with CLUT row 0x1ED, the view unk_6D68, the grey colour 0x80 (red for field 10)
-and the colour of D_800C8BCC[D_800D2EC4]
-
-NON_MATCHING: every instruction is exact, but retail's frame is 8 bytes larger (one phantom slot,
-a pseudo left dead; AGENTS.md "Fantoomframe"). Tried: tex for every store, the colour stores
-one by one, &D_800C8BCC[...]-> reads, an inline helper for the three file pointers
+and the colour of D_800C8BCC[D_800D2EC4]. The 8 bytes at sp+0x18 that nothing touches are a
+declared local (decision B3); RECT is a guess, as in func_80067D60
 ================
 */
 s32 func_80067B5C( UnkCtx_80071C48 *ctx )
 {
+    RECT            rect;   // R36: declared, unused; EU (cdk) keeps the same 0x8 (make eucheck: mixed)
     UnkTex_8006C95C *tex;
     u_long          *file;
 
@@ -710,7 +706,6 @@ s32 func_80067B5C( UnkCtx_80071C48 *ctx )
     func_80076DF0( tex );
     return 0;
 }
-#endif
 
 /*
 ================
