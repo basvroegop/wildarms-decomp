@@ -2233,15 +2233,12 @@ s32 func_8006C250( UnkMove_8006C250 *move )
     return left;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006C37C);
-#ifdef NON_MATCHING
 /*
 ================
 func_8006C37C
 
 Eases a move from unk_1C towards unk_C into unk_2C: the distance shrinks by unk_8 / 256 for every
-elapsed frame; returns the frames that were left. NON_MATCHING: the loop counters (retail
-decrements, then compares with -1, and keeps a 0x18-byte frame)
+elapsed frame; returns the frames that were left
 ================
 */
 s32 func_8006C37C( UnkMove_8006C250 *move )
@@ -2256,33 +2253,28 @@ s32 func_8006C37C( UnkMove_8006C250 *move )
     if ( move->unk_4 < 0 ) {
         move->unk_4 = 0;
     }
+    n = move->unk_0 - move->unk_4;
     dx = move->unk_C.vx - move->unk_1C.vx;
     dy = move->unk_C.vy - move->unk_1C.vy;
     dz = move->unk_C.vz - move->unk_1C.vz;
-    n = move->unk_0 - move->unk_4;
-
-    i = n;
-    while ( i-- ) {
+    for ( i = n - 1; i != -1; i-- ) {
         if ( dx == 0 ) {
             break;
         }
         dx = dx * move->unk_8 / 256;
     }
-    i = n;
-    while ( i-- ) {
+    for ( i = n - 1; i != -1; i-- ) {
         if ( dy == 0 ) {
             break;
         }
         dy = dy * move->unk_8 / 256;
     }
-    i = n;
-    while ( i-- ) {
+    for ( i = n - 1; i != -1; i-- ) {
         if ( dz == 0 ) {
             break;
         }
         dz = dz * move->unk_8 / 256;
     }
-
     move->unk_2C.vx = move->unk_1C.vx + dx;
     move->unk_2C.vy = move->unk_1C.vy + dy;
     move->unk_2C.vz = move->unk_1C.vz + dz;
@@ -2292,7 +2284,6 @@ s32 func_8006C37C( UnkMove_8006C250 *move )
     }
     return left;
 }
-#endif
 
 /*
 ================
