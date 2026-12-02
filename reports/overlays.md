@@ -525,6 +525,52 @@ cdef/cdgd under the rules: 566 -> 567 of 655 (cdef 320 -> 321, cdgd 246).
   per module; a script that takes the first line can report another module's function (this
   lane's first C270 / D1D8 readings). Scratch scripts here call `build/tools/fdiff -m <module>`.
 
+### Part 12 (2026-12-02): what closed, and why
+
+cdef/cdgd under the rules: 568 -> 569 of 655 (cdef 322 -> 323, cdgd 246).
+
+- **A constant moves across a product, again** (cdef01 func_8017ECC4, MATCH-PENDING by review
+  until now): the offsets are `rsin( angle ) * 10 * i / 4096`. GCC 2.7 folds that to
+  `rsin( angle ) * ( i * 10 )`, computes i * 10 after the first rsin and keeps it for all four
+  offsets, which is retail's order; the embedded `d = i * 10` and the local are gone.
+  `( i * 10 )` written out four times is not CSEd (52 words off).
+- **cdef09 func_8017E194, down to step 1's head (2 words):**
+  - step 3: retail walks `&entry->unk_4.unk_8`; that comes out when step 3 reads its fields
+    through `entry->unk_4`, with `move` (set before the timer test) only for func_8006C250 and
+    after the place call, and the place call takes `&entry->unk_4` (part 10's lever);
+  - the empty last delay slot is the implicit int (s32, R36), as cdef06 func_8017CB60;
+  - left: retail increments unk_0 before loading unk_4 for the step and loads unk_4 again for
+    the loop test. GCC 2.7's CSE drops every struct-field entry on a struct store
+    (`nonscalar` in note_mem_written), so the reload means a struct store between the division
+    and the loop test (case 2, with none, reuses its load); with the increment there the
+    scheduler keeps it after the division. All 24 orders of the head's four statements tried.
+- **A scan for implicit int:** every parked draft compiled with `void` -> `s32`: no other one
+  improves.
+- **Clues, not adopted (steering):**
+  - cdef08 func_8017E45C: the permuter's only exact state (frame included) adds a never-read
+    `live = 0;` in case 1. Plain variants (live = 0 once before the switch; live shared with
+    step or with angle, R30): worse. Matched sibling E06C keeps all four dead pseudos, so the
+    missing slot is not the switch index's;
+  - the flags-0x01000000 spawners: retail's `$v0` copy is CSE's class leader (make_regs_eqv):
+    pos leads only if it outlives unit or unit is killed, both of which need a dead store
+    (lane 11's `unit = NULL`, or `pos = NULL` after `target = unit` in the else, also exact).
+    Without one, unit leads (pos or target at the top, pos as the parameter, the test
+    inverted, a ?: target, a pos++ walk: all 3 words off);
+  - cdef01 func_8017E80C: by global alloc's priority (log2(refs) * refs / live length) this
+    build ranks unit 0.34 over rec 0.30 and the loop-1 pointer 0.82 over i 0.78; retail needs
+    both the other way. The permuter (decl 900 s, control 600 s) reaches 75 only with
+    `i++; i--;`.
+- **Tried, still open:** cdef09 func_8017CFE8 (from / to pointer locals, indexed entries,
+  to.vy from from.vy), func_801804EC (steps 2 and 3 as one static inline helper: 9 words
+  longer, 2.7 does not fold the inlined flag), cdef08 func_8017F2B8 (the 8 frame bytes are one
+  dead-pseudo slot, as in E45C). cdef01 func_80180698 (never drafted) is the 0x50 family
+  (model at sp+0x78, 0x50 unread below it).
+- **Tools (scratch, /tmp/lane-ovl-12):** `f.py` compiles one unit with a variant in place of
+  an INCLUDE_ASM (cpp | cc1 | maspsx | as | dmpsx, about 1 s) and compares the function with
+  retail, relocated fields masked; `var.py` runs a list of textual variants through it;
+  `dump.sh` writes cc1's per-pass RTL dumps (`-dl -dg`: "Register N used X times across Y
+  insns" gives global alloc's priorities); `drafts.py` scores every parked draft.
+
 ## 6. BIN\CDSTG.BIN: modules cdstg000-cdstg127 (this lane)
 
 ### Load and run
