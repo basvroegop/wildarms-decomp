@@ -15,6 +15,8 @@ extern s32                  D_8017DB68[3][4];   // per loaded animation: a sound
                                                 // then up to 3 cue frames (-1 ends)
 extern s32                  D_8017DBAC;     // func_8017C020's frame count, from step 0
 extern u8                   D_8017DB98;     // the repeat count of the effect starts, less one
+extern VECTOR               D_8017DB9C;     // guess: a colour for func_80088870 (r, g, b in
+                                            // vx..vz), raised by func_8017CBF4
 
 // the camera moves of func_8017C020: it passes all of them its model obj (retail sets a1), which
 // only func_8017C838 and func_8017C958 read
