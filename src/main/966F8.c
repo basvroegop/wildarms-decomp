@@ -200,16 +200,10 @@ void func_800A7FA0( void )
     D_80120340.unk_0 = 0;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: 3 words, schedule only: retail hoists the mouse record's address (for y, $t7)
-// out of the letter loop before the divide-by-5 constant ($t6), GCC after it. Tried: the
-// orders of the x sum (this one is the closest), local orders, a pointer to the record.
-// The mouse position is read unsigned (mouse.h); one counter serves the rows and the buttons.
-// Sweep (2026-12-01), permuter default 6 minutes: exact only with a single-use temporary for
-// D_8012D228.unk_0.x read before left's sum (Section F, not taken)
-// Sweep 2 (2026-12-02): a static inline point-in-rectangle helper taking the mouse record's address
-// (both loops, the shared four-way test) is far worse (5720 against 60): GCC materialises the test
-// as a value
+// The left edge of letter column col on the name screen: groups of five, 16 apart, the groups 84
+// apart (invented name)
+#define NAME_LETTER_X( col )    ( 38 + ( col ) / 5 * 84 + ( col ) % 5 * 16 )
+
 /*
 ================
 func_800A7FF0
@@ -222,7 +216,6 @@ click there (D_800D2FF4 bit 30) adds 0x200000 to buttons; bit 31 adds 0x80000
 u32 func_800A7FF0( u32 buttons )
 {
     s32 col;
-    s32 left;
     s32 i;
 
     if ( D_8012D228.unk_1A == 0 ) {
@@ -230,8 +223,8 @@ u32 func_800A7FF0( u32 buttons )
     }
     for ( i = 0; i < 6; i++ ) {
         for ( col = 0; col < 15; col++ ) {
-            left = 38 + col / 5 * 84 + col % 5 * 16;
-            if ( D_8012D228.unk_0.x < left || D_8012D228.unk_0.x > left + 12
+            if ( D_8012D228.unk_0.x < NAME_LETTER_X( col )
+                 || D_8012D228.unk_0.x > NAME_LETTER_X( col ) + 12
                  || D_8012D228.unk_0.y < i * 16 + 90 || D_8012D228.unk_0.y > i * 16 + 106 ) {
                 continue;
             }
@@ -264,8 +257,6 @@ u32 func_800A7FF0( u32 buttons )
     }
     return buttons;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/966F8", func_800A7FF0);
-#endif
+
 
 INCLUDE_ASM("asm/main/nonmatchings/966F8", func_800A8224);
