@@ -197,6 +197,10 @@ s32 func_80073878( UnkCtx_80071C48 *ctx )
     }
 }
 
+// MATCH-PENDING (R4): the first word of a battle file slot holds four file ids (kind 4: the
+// model, its second file, the second model, the animation); func_8006839C (55710) copies it whole
+// to the unit's unk_188. Header request: unk_0 as a union of the word and u8[4] (55710.h), which
+// replaces this cast
 #define SLOT_FILE( slot, i )   ( ( (u8 *)&( slot )->unk_0 )[i] )
 
 /*
