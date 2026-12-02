@@ -557,11 +557,6 @@ s32 func_8005B55C( s32 index, s32 value )
     return value;
 }
 
-// interim: the .sdata literal of func_8005B5F8, named while it is still asm (its draft below
-// uses the literal)
-char D_800D2698[] = "%2d";
-
-#ifdef NON_MATCHING
 /*
 ================
 func_8005B5F8
@@ -570,18 +565,21 @@ Window handler 4 (draw): two columns of D_8010E6C0 entries from row unk_22 with 
 name, the scroll bar and the cursors
 ================
 */
-void func_8005B5F8( unkWindow_t *win, u_long *ot )
+// R36: no return value; falls off the end as retail does (implicit int: retail fills the last
+// bne slot with the cursor's x because $v0 is live at the exit; decision A)
+s32 func_8005B5F8( unkWindow_t *win, u_long *ot )
 {
     unkPanel_t *panel;
     s32 shade;
     s32 height;
     s32 i;
     s32 slot;
-    s32 id;
-    s32 count;
-    s32 x;
-    s32 y;
+    s32 id;     // RULE-EXCEPTION: R30, also the count and the cursor's y: retail keeps the
+                // three in one pseudo (a count local of its own moves a register)
     s32 w;
+    // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
+    // R36: declared, unused
+    RECT rect;
 
     panel = &win->unk_0;
     if ( win->unk_0.unk_0 == 3 ) {
@@ -610,11 +608,11 @@ void func_8005B5F8( unkWindow_t *win, u_long *ot )
             if ( D_80104E00[i + win->unk_22] != 0 && i + win->unk_22 < 256 ) {
                 panel->unk_6 = func_8005B55C( i + win->unk_22, shade );
                 if ( D_800D2C50 & 0x40000000 ) {
-                    count = func_8007E640( i + win->unk_22 );
+                    id = func_8007E640( i + win->unk_22 );
                 } else {
-                    count = D_80104E00[i + win->unk_22];
+                    id = D_80104E00[i + win->unk_22];
                 }
-                func_80057704( ( ( i % 2 ) << 7 ) | 116, i / 2 * 12 + 13, D_800D2558, 0, "%2d", count );
+                func_80057704( ( ( i % 2 ) << 7 ) | 116, i / 2 * 12 + 13, D_800D2558, 0, "%2d", id );
             }
         }
         D_800D2554.unk_0 = -7;
@@ -628,33 +626,27 @@ void func_8005B5F8( unkWindow_t *win, u_long *ot )
         }
         func_80057424( 0x3C0, 0x100 );
         panel->unk_6 = shade;
-        x = ( ( ( win->unk_24[0] - win->unk_22 ) % 2 ) << 7 ) + 10;
-        y = ( win->unk_24[0] - win->unk_22 ) / 2 * 12 + 12;
+        // RULE-EXCEPTION: R30, i and id are the cursor's x and y from here: retail keeps them in
+        // the loop index's and the entry id's registers
+        i = ( ( ( win->unk_24[0] - win->unk_22 ) % 2 ) << 7 ) + 10;
+        id = ( win->unk_24[0] - win->unk_22 ) / 2 * 12 + 12;
         w = 124;
         if ( win->unk_20 == 100 ) {
-            func_800574CC( x, y, w, 12, 2 );
+            func_800574CC( i, id, w, 12, 2 );
         }
         if ( win->unk_20 == 101 ) {
             if ( win->unk_24[0] >= win->unk_22 && win->unk_24[0] < win->unk_22 + D_800D2E80 ) {
-                func_800574CC( x, y, w, 12, 1 );
+                func_800574CC( i, id, w, 12, 1 );
             }
-            x = ( ( ( win->unk_24[1] - win->unk_22 ) % 2 ) << 7 ) + 10;
-            y = ( win->unk_24[1] - win->unk_22 ) / 2 * 12 + 12;
-            func_800574CC( x, y, w, 12, 2 );
+            i = ( ( ( win->unk_24[1] - win->unk_22 ) % 2 ) << 7 ) + 10;
+            id = ( win->unk_24[1] - win->unk_22 ) / 2 * 12 + 12;
+            func_800574CC( i, id, w, 12, 2 );
         }
         if ( win->unk_20 == 102 ) {
-            func_800574CC( x, y, w, 12, 1 );
+            func_800574CC( i, id, w, 12, 1 );
         }
     }
 }
-#else
-// Not matched (register/frame: the call set, CFG and loops match. Left: retail keeps the
-// entry id (loops 1, 3) and the count (loop 2) in one pseudo, and x, y in the same registers as
-// i and that pseudo; reusing i and id for them (R30) brings it to the frame and one move. Retail's
-// frame is also 8 bytes larger, one more dead pseudo (see func_8005D658). Open: the local census
-// or helper that explains both.)
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005B5F8);
-#endif
 
 RECT D_800C8960_rects[] = {};
 unkWindowHandler_t D_800C8960[6] = {

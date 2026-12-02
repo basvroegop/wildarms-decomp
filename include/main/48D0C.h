@@ -49,7 +49,6 @@ extern char         D_800D2680[];
 extern char         D_800D2684[];
 extern char         D_800D268C[];
 extern char         D_800D2690[];
-extern char         D_800D2698[];
 extern char         D_800D269C[];
 extern char         D_800D26A4[];
 extern char         D_800D26A8[];
@@ -96,7 +95,7 @@ s32  func_8005D9F4( unkWindow_t *win, s32 value );
 
 // window handlers of this unit that its handler tables list ahead of their C definitions
 void func_8005A3EC( unkWindow_t *win, u_long *ot );
-void func_8005B5F8( unkWindow_t *win, u_long *ot );
+s32  func_8005B5F8( unkWindow_t *win, u_long *ot );   // implicit int (falls off its end)
 s32  func_8005BC28( unkWindow_t *win );
 void func_8005C130( unkWindow_t *win );
 s32  func_8005C2A0( unkWindow_t *win );
