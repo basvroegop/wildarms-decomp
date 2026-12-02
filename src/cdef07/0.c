@@ -1030,8 +1030,6 @@ unk_4.unk_8, step 3 waits out the record's unk_6 and then fades the colours back
 the models by 2 a frame and drops them. When no entry is left in a step, the next one starts;
 after step 4 the record ends and takes one from D_800D3034
 NON_MATCHING: one word: retail computes move as entry + 4 ($s5 = $s1 + 4); this spelling copies
-the loop's &entry->unk_4 register. The frame is exact with the B3 view.
-NON_MATCHING: one word: retail computes move as entry + 4 ($s5 = $s1 + 4); this spelling copies
 the loop's &entry->unk_4 register. The frame is exact with the B3 view. EU (cdk) agrees with
 move-> for every access and &entry->unk_4 as the two calls' first argument (EU differs only in
 which of $s4/$s5 holds rec). Tried (2026-12-03): move set per step, one nested call, move as the
