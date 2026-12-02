@@ -34,8 +34,9 @@
       (only under cdk). The unread stack bytes of retail (gap): bytes between the outgoing-argument area
       and the saved registers that no sp-relative load or store touches and no address-taken
       (addiu r, sp, k) object covers (an object reaches to the next touched or taken offset), for US
-      and EU. An open function without a draft frame is classed on its gaps: source (EU has the same
-      gap), artefact (EU has none), mixed.
+      and EU; unknown (-1) when sp is copied or added in a register. An open function without a
+      compiled draft is classed on its gaps: source (EU has the same gap, within 8 bytes of alignment
+      padding), artefact (EU has under 8), mixed.
 
    Output: per module a summary, then one line per C function and draft (-a: every game function), then
    the lists: (a) matched under the rules, not exact against EU; (b) open functions with a stack shortfall
@@ -185,6 +186,12 @@ static int stack_gap(const uint32_t *w, int n)
         int imm = (int16_t)(w[i] & 0xFFFF);
         if (op == 3 || (op == 0 && (w[i] & 0x3F) == 9))
             calls = 1;
+        /* sp copied or added in a register: an object whose reach is unknown */
+        if (op == 0 && (w[i] & 0x3F) == 0x21 && (rs == 29 || rt == 29) && ((w[i] >> 11) & 31) != 29) {
+            free(touched);
+            free(taken);
+            return -1;
+        }
         if (rs != 29 || imm < 0 || imm >= frame)
             continue;
         if (is_mem(op)) {
@@ -795,13 +802,16 @@ static const char *short_class(int dus, int deu, int have_eu)
     return NULL;
 }
 
+/* Gaps within alignment padding (under 8 bytes) of each other count as the same. */
 static const char *gap_class(int gus, int geu, int have_eu)
 {
     if (!have_eu)
         return "no-eu";
-    if (gus == geu)
+    if (geu < 0)
+        return "mixed";
+    if (abs(gus - geu) < 8)
         return "source";
-    if (geu == 0)
+    if (geu < 8)
         return "artefact";
     return "mixed";
 }
@@ -1028,9 +1038,9 @@ static int do_module(const char *name, ruleset_t *rs, strvec_t *cn, strvec_t *cf
         if (matched && x->have_eu && !x->eu.exact && !x->eu.slots) {
             char se[16];
             cmp_str(se, sizeof(se), &x->eu);
-            sv_push(&L->a, xasprintf("%-8s %-24s %-6s of %3d words  frame EU %d ours %d%s", name, x->f->name, se,
-                                     x->eu.nwords, x->eu.frame_ret, x->eu.frame_ours,
-                                     x->same_as_us ? "  (EU = US bytes)" : ""));
+            sv_push(&L->a, xasprintf("%-8s %-24s %-6s of %3d words  frame EU %3d ours %3d  r%.2f%s", name, x->f->name,
+                                     se, x->eu.nwords, x->eu.frame_ret, x->eu.frame_ours, x->ratio,
+                                     x->same_as_us ? "  EU = US bytes" : ""));
         }
         /* (b) open functions with a stack shortfall or unread stack bytes */
         if (!matched && x->kind != K_ORIG) {
@@ -1038,7 +1048,7 @@ static int do_module(const char *name, ruleset_t *rs, strvec_t *cn, strvec_t *cf
             if (x->have_us && dus < 0) {
                 cls = short_class(dus, deu, x->have_eu);
                 why = "frame";
-            } else if (x->gap_us >= 8) {
+            } else if (!x->have_us && x->gap_us >= 8) {
                 cls = gap_class(x->gap_us, x->gap_eu, has_eu);
                 why = "gap";
             }
