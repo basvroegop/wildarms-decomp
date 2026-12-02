@@ -11,6 +11,9 @@ u8  D_800D2EDA;
 // This unit's own .sbss (asm still): tentative definitions, so that GCC reaches them through $gp
 s32     D_800D2A58;
 s32     D_800D2A5C;
+s32     D_800D2A60;
+s32     D_800D2A64;
+s32     D_800D2A68;
 u_long  *D_800D2A6C;
 u8      D_800D2A70[3];
 
@@ -194,7 +197,84 @@ s32 func_80073878( UnkCtx_80071C48 *ctx )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/62670", func_80073934);
+#define SLOT_FILE( slot, i )   ( ( (u8 *)&( slot )->unk_0 )[i] )
+
+/*
+================
+func_80073934
+
+Battle state handler: once a frame sets up the next unit of the battle file's groups: its record
+id (from 3 on), the record's two models and animation from the slot's four file ids (kind 4), the
+texture place from the group (none when 0xFF), and its start; units with flag 0x8000 appear at once
+(func_8006D258), the others grow from scale 0 after 3 frames each. After the last group, state 5
+================
+*/
+s32 func_80073934( UnkCtx_80071C48 *ctx )
+{
+    UnkFileGroup_800D2FB0   *group;
+    UnkFileSlot_800D2FB0    *slot;
+    UnkUnit_80071C48        *unit;
+    UnkObj_8008E14C         *rec;
+    UnkTex_8006C95C         *tex;
+    UnkAnim_80075704        *anim;
+    s32                     n;
+
+    if ( ctx->unk_0 == 0 ) {
+        D_800D2A60 = 0;
+        D_800D2A5C = 0;
+        D_800D2A64 = 3;
+        D_800D2A68 = 0;
+        ctx->unk_0++;
+    } else if ( D_800D2A60 < D_800D2FB0->unk_6 ) {
+        n = D_800D2A5C++;
+        group = &D_800D2FB0->unk_2C[D_800D2A60];
+        if ( n < group->unk_0.unk_0 ) {
+            slot = &group->unk_8C[n];
+            unit = &ctx->unk_64[D_800D2A60].unk_1C[n];
+            unit->unk_1D0 = D_800D2A64++;
+            rec = &D_800D2C3C[unit->unk_1D0];
+            tex = &rec->unk_5C;
+            tex->unk_0 = (u8 *)func_8006760C( 4, SLOT_FILE( slot, 0 ) );
+            tex->unk_8 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_4;
+            tex->unk_4 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_8;
+            if ( group->unk_0.unk_1[0] != 0xFF ) {
+                func_8006C95C( tex, ( group->unk_0.unk_1[0] << 6 ) + 0x140, 0, 0,
+                               group->unk_0.unk_1[1] + 0x1E0, group->unk_0.unk_1[2] );
+            }
+            rec->unk_88 = func_8006760C( 4, SLOT_FILE( slot, 1 ) );
+            tex = &rec->unk_8C;
+            tex->unk_0 = (u8 *)func_8006760C( 4, SLOT_FILE( slot, 2 ) );
+            tex->unk_8 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_4;
+            tex->unk_4 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_8;
+            tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
+            tex->unk_24 = (u8 *)ctx->unk_6D60;
+            rec->unk_A55 |= 0x1;
+            anim = &rec->unk_A38;
+            anim->unk_17 = 0;
+            anim->unk_18 = 0xFF;
+            anim->unk_19 = SLOT_FILE( slot, 3 );
+            anim->unk_C = 0;
+            func_80075704( unit->unk_1D0, ctx );
+            func_8006CE70( &rec->unk_0 );
+            func_8006CED0( rec, unit );
+            func_80070FEC( unit, 0 );
+            func_8006CF34( &unit->unk_194, &unit->unk_158 );
+            if ( unit->unk_8->unk_88 & 0x8000 ) {
+                func_8006D258( 1, unit->unk_1D0, ctx );
+                rec->unk_0.unk_0 = 1;
+            } else {
+                rec->unk_0.unk_1C.vx = rec->unk_0.unk_1C.vy = rec->unk_0.unk_1C.vz = 0;
+                rec->unk_0.unk_0 = -( D_800D2A68 * 3 );
+            }
+            D_800D2A68++;
+        } else {
+            D_800D2A60++;
+            D_800D2A5C = 0;
+        }
+    } else {
+        Btl_SetState( ctx, 5 );
+    }
+}
 
 /*
 ================
