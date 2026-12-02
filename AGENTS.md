@@ -406,6 +406,18 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   **Besluit van de gebruiker (2026-12-02):** de eigenaar blijft open en de data blijft asm (geen bewijs dat A en B
   onderscheidt); type en `extern unk80011420_t D_80011420;` staan in `game_state.h`, de users lezen members.
   Daarmee matchen `func_8003D060`, `func_8004ECF8`, `func_8002FC1C`, `func_8002FD50`. `func_8002FAA8` (1EE88) is nog asm.
+- **B3. EU-bewijs vervangt de zuster bij B2 (besluit van de gebruiker, 2026-12-02).** Een gedeclareerde, ongebruikte
+  local telt ook zonder zuster als echt (R17-genuine, R36-label) als (1) `make eucheck` het ongelezen gebied als
+  **source** indeelt (EU's cdk-build heeft dezelfde ruimte, en cdk maakt geen dode-pseudo-slots), (2) de grootte precies
+  één type is dat de functie of haar familie gebruikt (B2.1), (3) het gebied tussen de gedeclareerde locals ligt (B2.2)
+  en (4) de functie verder exact is met alleen die declaratie (B2.4). Het label noemt het EU-bewijs:
+  `// R36: declared, unused; EU (cdk) keeps the same 0x40 (make eucheck: source)`. **Mixed**: alleen het deel van
+  EU's grootte; de rest is een spelling. **Artefact**: geen local, zoek de spelling. De reviewer controleert de klasse
+  met `make eucheck F=<func>`.
+- **L. Gematcht maar niet EU (besluit van de gebruiker, 2026-12-02): blijft matched, wel herwerken.** De 303 functies
+  uit lijst (a) van `reports/eucheck.md` tellen als matched (US-bytes en rules kloppen). Ze staan op een herwerklijst;
+  lanes zoeken met EU de echte spelling, eerst de vier waar EU's bytes gelijk zijn aan US (`func_80063F48`,
+  `func_80064DA8`, `func_8007BD34`, `func_80092928`). Een herschrijving moet de US-gate en de rules blijven halen.
 - **K. Woordkopie via een cast (besluit van de gebruiker, 2026-12-02): toegestaan, smal.** `*(u_long *)&x` (twee
   halfwords of een `DVECTOR`/`CVECTOR` als één woord, retail `lw`/`sw`) mag alleen (1) binnen één benoemde macro per
   patroon, nooit los in een functie, (2) als per patroon is aangetoond dat een gewone toewijzing en een union andere
