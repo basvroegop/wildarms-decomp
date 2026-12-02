@@ -109,6 +109,9 @@ void func_800623DC( unkWindow_t *win, u_long *ot )
     s32 shade;
     s32 face;
     s32 i;
+    // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
+    // R36: declared, unused
+    RECT rect;
 
     panel = &win->unk_0;
     if ( panel->unk_0 == 3 ) {
@@ -170,10 +173,12 @@ void func_800623DC( unkWindow_t *win, u_long *ot )
     }
 }
 #else
-// Not matched (frame/schedule): call set and CFG match. Left: retail's frame is 8 bytes larger
-// (one dead pseudo); and the two dimming paths join in one store of shade / 4 or shade (srl),
-// where here each path stores. (With D_800D2554 an aggregate, 10770.h, its store stays above
-// the load of win->unk_24[0] as in retail.)
+// Not matched (6 words): with the RECT of B3 (EU keeps the same 8 bytes) the frame and the
+// registers are retail's. Left: the two dimming paths join in one store of shade / 4 or shade
+// (srl), where here each path stores. Tried (2026-12-03): a dim local with one ternary store, the
+// dimming test as one ?: condition (both move registers); a permuter run found no exact state.
+// (With D_800D2554 an aggregate, 10770.h, its store stays above the load of win->unk_24[0] as
+// in retail.)
 INCLUDE_ASM("asm/main/nonmatchings/515FC", func_800623DC);
 #endif
 
