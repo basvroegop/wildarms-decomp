@@ -16,6 +16,8 @@ s32     D_800D2A64;
 s32     D_800D2A68;
 u_long  *D_800D2A6C;
 u8      D_800D2A70[3];
+s32     D_800D2A74;
+s32     D_800D2A78;
 
 // The battle state handlers below are int functions that return no value (an implicit-int
 // definition in the original, most likely): retail keeps $v0 live at their exits, which a void
@@ -63,7 +65,7 @@ s32 func_80073290( UnkCtx_80071C48 *ctx )
             tex->unk_8 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_4;
             tex->unk_4 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_8;
             tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
-            tex->unk_24 = ctx->unk_6D60;
+            tex->unk_24 = (u8 *)ctx->unk_6D60;
             rec->unk_A55 |= 0x1;
             anim->unk_18 = 0xFF;
             anim->unk_19 = pos->unk_8[3];
@@ -846,7 +848,129 @@ s32 func_80074DA8( UnkCtx_80071C48 *ctx )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/62670", func_80074F0C);
+/*
+================
+func_80074F0C
+
+Battle state handler, the end of a won battle: step 0 shares the experience ctx->unk_3C among the
+living party (doubled with state bit 6) and shows message 9; steps 2, 4, 6 give it to party
+member (step - 2) / 2 and show message 11 for a level gained (else skip to the next member);
+step 8 adds the gold unk_40 (doubled with state bit 6 or, for the first unit with bit 12 in
+unk_F5, by a 25% chance) and unk_44 to D_80133DD8.unk_404 (at most 9999999) with message 12;
+step 10 shows message 13 for each of the unk_4F items in unk_48 that func_80051568 takes; the
+odd steps and 11 wait for the message box D_80104C88; step 12 goes to state 10
+================
+*/
+s32 func_80074F0C( UnkCtx_80071C48 *ctx )
+{
+    UnkState_80080554   *state;
+    UnkUnit_80071C48    *unit;
+    s32                 found;
+    s32                 id;
+    s32                 i;
+
+    state = &ctx->unk_25EC;
+    switch ( ctx->unk_0 ) {
+    case 0:
+        found = -1;
+        ctx->unk_0++;
+        for ( i = 0; i < D_800D2E68; i++ ) {
+            id = D_80134BD8.unk_0[i];
+            unit = &ctx->unk_64[4].unk_1C[id];
+            if ( func_8006F804( ctx, 4, id ) && !func_800705D0( unit->unk_1D, 5 ) ) {
+                found = 0;
+            }
+        }
+        if ( found == 0 && ctx->unk_3C != 0 ) {
+            // guess: the experience pool is unsigned (retail divides with divu)
+            D_800D2A74 = (u32)ctx->unk_3C / func_8006F780( ctx );
+            if ( D_800D2A74 == 0 ) {
+                D_800D2A74 = 1;
+            }
+            if ( func_800705D0( state->unk_0, 6 ) ) {
+                D_800D2A74 *= 2;
+            }
+            func_8007D660( 9, 0, 0, D_800D2A74, 0, 3 );
+        } else {
+            ctx->unk_0 = 8;
+        }
+        break;
+    case 2:
+    case 4:
+    case 6:
+        i = ( ctx->unk_0 - 2 ) / 2;
+        if ( i == D_800D2E68 ) {
+            ctx->unk_0 = 8;
+            break;
+        }
+        id = D_80134BD8.unk_0[i];
+        unit = &ctx->unk_64[4].unk_1C[id];
+        if ( func_8006F804( ctx, 4, id ) && !func_800705D0( unit->unk_1D, 5 ) ) {
+            D_800D2A78 = func_800467C4( id, D_800D2A74 );
+            if ( D_800D2A78 != 0 ) {
+                func_8007D660( 11, 4, id, 0, 0, 3 );
+                ctx->unk_0++;
+                break;
+            }
+        }
+        ctx->unk_0 += 2;
+        break;
+    case 1:
+    case 3:
+    case 5:
+    case 7:
+    case 9:
+        if ( D_80104C88.unk_0 == 0 ) {
+            ctx->unk_0++;
+        }
+        break;
+    case 8:
+        if ( ctx->unk_40 != 0 || ctx->unk_44 != 0 ) {
+            if ( func_800705D0( state->unk_0, 6 ) ) {
+                ctx->unk_40 *= 2;
+            }
+            for ( i = 0; i < D_800D2E68; i++ ) {
+                id = D_80134BD8.unk_0[i];
+                unit = &ctx->unk_64[4].unk_1C[id];
+                if ( unit->unk_C && func_800705D0( unit->unk_F5, 12 ) ) {
+                    if ( func_8006C054( 100, 25 ) ) {
+                        ctx->unk_40 *= 2;
+                    }
+                    break;
+                }
+            }
+            D_80133DD8.unk_404 += ctx->unk_40;
+            D_80133DD8.unk_404 += ctx->unk_44;
+            if ( D_80133DD8.unk_404 > 9999999 ) {
+                D_80133DD8.unk_404 = 9999999;
+            }
+            func_8007D660( 12, 0, 0, ctx->unk_40 + ctx->unk_44, 0, 3 );
+            ctx->unk_0++;
+        } else {
+            ctx->unk_0 = 10;
+        }
+        break;
+    case 10:
+        if ( ctx->unk_4F != 0 ) {
+            i = --ctx->unk_4F;
+            if ( !func_80051568( ctx->unk_48[i], 1 ) ) {
+                func_8007D660( 13, 0, ctx->unk_48[i], 0, 0, 3 );
+                ctx->unk_0++;
+            }
+        } else {
+            ctx->unk_0 = 12;
+        }
+        break;
+    case 11:
+        if ( D_80104C88.unk_0 == 0 ) {
+            ctx->unk_0 = 10;
+        }
+        break;
+    case 12:
+        Btl_SetState( ctx, 10 );
+        break;
+    }
+}
 
 /*
 ================
