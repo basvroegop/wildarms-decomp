@@ -555,7 +555,577 @@ void func_80090A9C( void )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_80090C0C);
+/*
+================
+func_80090C0C
+
+Runs the battle command menu for one frame (the battle twin of 472B0's func_80058A98). States
+(D_800D2C6C->unk_0): 0 waits for the party's turn (ctx->unk_38 bit 2) and opens the first ring,
+1 picks one of its commands (sprites 0-4: Fight, Equip, Unit, Auto Battle, Run; captions
+D_8001B000), 2 runs the window of that command, 3 picks a command of the second ring (sprites
+5-9: Attack, Force, Skill, Item, Defend) for the party member in D_800D2C58->unk_2, 4 runs the
+window of that command and moves on to the next member. The pad bits 0x1..0x8 hold a direction,
+0x200000 selects, 0x80000 goes back, 0x10 shows the caption. noRun is 1 when the battle cannot
+be run from (D_800D2C50 bit 1, "Can't run from this battle!"), 2 when every party member is out
+(state bits 3, 8 or 9, "Unable to run!!!")
+================
+*/
+void func_80090C0C( s32 pad )
+{
+    UnkCtx_80071C48 *ctx;
+    unkWindow_t *win;
+    unkWindow_t *other;
+    u8 *bits;
+    s32 noRun;
+    s32 i;
+    s32 j;
+    s32 id;
+    s32 ret;
+    s32 handled;
+    s32 depth;
+
+    ctx = D_800D2DB8;
+    if ( !( D_800D2C50 & 0x40000000 ) ) {
+        return;
+    }
+    D_800D2C6C = &D_800D2DF4;
+    D_800D2C58 = &D_80117698;
+    noRun = 0;
+    if ( D_800D2C50 & 0x2 ) {
+        noRun = 1;
+    } else {
+        // RULE-EXCEPTION: R30, j counts here and holds a window index in the window loops:
+        // retail keeps both in one saved register ($s1, which the index alone, live across no
+        // call, would not get); a separate count local reallocates the whole function
+        j = 0;
+        for ( i = 0; i < D_800D2E68; i++ ) {
+            id = D_80134BD8.unk_0[i];
+            bits = ctx->unk_25E8->unk_1C[id].unk_1D;
+            if ( func_800705D0( bits, 3 ) || func_800705D0( bits, 8 )
+                 || func_800705D0( bits, 9 ) ) {
+                j++;
+            }
+        }
+        if ( j == D_800D2E68 ) {
+            noRun = 2;
+        }
+    }
+
+    switch ( D_800D2C6C->unk_0 ) {
+    case 0:
+        if ( ctx->unk_38 & 0x4 ) {
+            D_800DD2D8 = D_80133DD8.unk_8;
+            D_80133DD8.unk_8 = D_80134BD8;
+            func_8007E934();
+            func_8006C638( 2 );
+            if ( D_80134268.unk_2 != 0 ) {
+                if ( D_800D2C58->unk_2 < 0 ) {
+                    D_800D2C58->unk_2 = 0;
+                }
+                if ( D_800D2C58->unk_2 >= D_800D2E68 ) {
+                    D_800D2C58->unk_2 = D_800D2E68 - 1;
+                }
+            } else {
+                func_800585CC( D_800D2C58 );
+            }
+            func_80057208();
+            D_800D2C50 |= 0x4;
+            func_80090624( 1, 1 );
+            func_80090624( 2, 0 );
+            D_800D2C6C->unk_0 = 1;
+            D_800D2C6C->unk_2 = D_800D2C58->unk_0;
+            D_800D2AEC = 1;
+            D_800D2AE8 = 1;
+            D_800D2C6C->unk_4 = 0;
+            win = &D_8012F550[0];
+            win->unk_1C = 0x80000000;
+            win->unk_18( 1, win );
+            win = &D_8012F550[8];
+            win->unk_1C = 0x80000000;
+            win->unk_18( 1, win );
+        }
+        break;
+
+    case 1:
+        D_800D2C50 &= ~0x8000000;
+        D_800D2C58->unk_0 = D_800D2C6C->unk_2;
+        // RULE-EXCEPTION: R30, i keeps the previous command until the loop below: retail holds
+        // it in the loop counter's register ($s3); a separate local (any declaration order, s16
+        // as well) gets $s0
+        i = D_800D2C6C->unk_2;
+        if ( ctx->unk_752C & 0xF ) {
+            func_800641E0( 0 );
+        }
+        if ( D_80134268.unk_6 != 0 ) {
+            D_800D2C6C->unk_2 = func_80090810( pad, 0 );
+        } else if ( pad & 0x1 ) {
+            D_800D2C6C->unk_2 = 1;
+        } else if ( pad & 0x2 ) {
+            D_800D2C6C->unk_2 = 2;
+        } else if ( pad & 0x4 ) {
+            D_800D2C6C->unk_2 = 3;
+        } else if ( pad & 0x8 ) {
+            D_800D2C6C->unk_2 = 4;
+        } else {
+            D_800D2C6C->unk_2 = 0;
+        }
+        if ( i != D_800D2C6C->unk_2 ) {
+            D_800D2C6C->unk_4 = 0;
+        }
+        if ( D_800D2C6C->unk_2 == 4 && noRun ) {
+            D_800D2C64->unk_0 = 0;
+        }
+        D_800D2C6C->unk_4 = ( D_800D2C6C->unk_4 + D_800D300C ) & 0x1F;
+        for ( i = 0; i < 5; i++ ) {
+            if ( i == D_800D2C6C->unk_2 ) {
+                D_8012F390[i].unk_10 |= 0x4000;
+                if ( D_800D2C6C->unk_4 < 0x10 ) {
+                    func_800559A4( &D_8012F390[i], 0xFF, 0 );
+                    func_80055998( &D_8012F390[i], D_800D300C + 0x12, D_800D300C + 0x12 );
+                }
+            } else {
+                func_800559A4( &D_8012F390[i], 0x70, 0 );
+            }
+        }
+        if ( pad & 0x200000 ) {
+            if ( D_8012F390[D_800D2C6C->unk_2].unk_14 == 99 ) {
+                func_80057208();
+                if ( noRun ) {
+                    func_800641E0( 3 );
+                    break;
+                }
+                func_800641E0( 1 );
+                // BUG: win is not set on this path (nor in the other calls of state 1 and 3
+                // that pass it before assigning it); none of the callees reads it
+                func_8007E964( win );
+                func_800906C8( win, 7 );
+                break;
+            }
+            func_80057208();
+            func_800641E0( 1 );
+            if ( D_8012F390[D_800D2C6C->unk_2].unk_14 == 50 ) {
+                func_8007E9F0( win );
+                func_80090624( 1, 0 );
+                func_80090624( 2, 1 );
+                D_800D2AEC = 1;
+                D_800D2AE8 = 1;
+                D_800D2C6C->unk_0 = 3;
+                D_800D2C6C->unk_2 = 5;
+                D_800D2C6C->unk_4 = 0;
+                D_800D2C58->unk_2 = func_8007F378( win, 0, 1 );
+                if ( D_800D2C58->unk_2 == -1 ) {
+                    func_80081074( ctx, 2 );
+                    func_80081074( ctx, 3 );
+                    func_800906C8( win, 7 );
+                } else {
+                    win = &D_8012F550[7];
+                    win->unk_1C = 0xC0000000;
+                    win->unk_18( 1, win );
+                    func_8006DE08( win, 4, D_80134BD8.unk_0[D_800D2C58->unk_2] );
+                    func_8006DEA4( win, 4, D_80134BD8.unk_0[D_800D2C58->unk_2] );
+                }
+                D_800D2F08 = 0;
+                break;
+            }
+            D_800D2C6C->unk_0 = 2;
+            D_800D2C50 |= 0x8000000;
+            func_80090624( 1, 0 );
+            switch ( D_8012F390[D_800D2C6C->unk_2].unk_14 ) {
+            case 4:
+            case 6:
+                win = &D_8012F550[0];
+                break;
+            case 9:
+                win = &D_8012F550[9];
+                break;
+            }
+            win->unk_28 = D_8012F390[D_800D2C6C->unk_2].unk_14;
+            win->unk_1C = 0xC0000100;
+            win->unk_18( 1, win );
+        } else {
+            if ( pad & 0x40000 ) {
+                D_800D2C64->unk_0 = 0;
+            }
+            if ( D_800D2C64->unk_0 >= 0 ) {
+                if ( pad & 0x10 ) {
+                    func_8005715C( D_8001B000[D_8012F390[D_800D2C6C->unk_2].unk_15],
+                                   D_800D2C58->unk_0 != D_800D2C6C->unk_2
+                                       || D_800D2C64->unk_0 == 0,
+                                   24, 190, 272, 32, 8 );
+                } else if ( D_800D2C6C->unk_2 == 4 && noRun ) {
+                    func_8005715C( D_80019DAC[noRun == 1 ? 28 : 6], 1, 24, 190, 272, 32, 8 );
+                } else {
+                    func_80057208();
+                }
+            }
+        }
+        break;
+
+    case 2:
+        handled = 0;
+        for ( i = 0; i < D_800D2660; i++ ) {
+            j = D_8012FA18[i];
+            win = D_8012F978[j];
+            if ( !( win->unk_1C & 0x40000000 ) ) {
+                continue;
+            }
+            ret = win->unk_18( 3, win );
+            if ( ret & 0x30000 ) {
+                win->unk_1C &= ~0x40000000;
+                if ( ret & 0x20000 ) {
+                    win->unk_18( 2, win );
+                }
+                if ( D_800D2F60 > 0 ) {
+                    D_800D2F60--;
+                    other = D_801044F8[D_800D2F60];
+                    other->unk_1C = 0xC0000000;
+                }
+            }
+            if ( ret & 0x100000 ) {
+                other = win;
+                for ( ;; ) {
+                    other->unk_1C &= ~0x40000000;
+                    other->unk_18( 2, other );
+                    if ( --D_800D2F60 < 0 ) {
+                        break;
+                    }
+                    other = D_801044F8[D_800D2F60];
+                }
+                D_800D2F60 = 0;
+            }
+            if ( ret & 0x200000 ) {
+                func_80057208();
+                func_800906C8( other, 3 );
+                D_800D2F60 = 0;
+            }
+            if ( ret & 0x40000 ) {
+                if ( D_800D2F60 + 1 < D_800D2660 ) {
+                    other = &D_8012F550[ret & 0xFF];
+                    depth = D_800D2F60++;
+                    win->unk_1C &= ~0x40000000;
+                    D_801044F8[depth] = win;
+                    other->unk_28 = win->unk_28;
+                    other->unk_1C = ( ret & 0x8F00 ) | 0xC0000000;
+                    other->unk_18( 1, other );
+                }
+            }
+            handled++;
+            break;
+        }
+        if ( handled == 0 ) {
+            D_800D2C6C->unk_0 = 1;
+            func_80090624( 1, 1 );
+        }
+        break;
+
+    case 3:
+        D_800D2C50 &= ~0x8000000;
+        D_800D2C58->unk_0 = D_800D2C6C->unk_2;
+        id = D_80134BD8.unk_0[D_800D2C58->unk_2];
+        i = D_800D2C6C->unk_2;      // the previous command, as in state 1
+        if ( ctx->unk_752C & 0xF ) {
+            func_800641E0( 0 );
+        }
+        if ( D_80134268.unk_6 != 0 ) {
+            D_800D2C6C->unk_2 = func_80090810( pad, 1 );
+        } else if ( pad & 0x1 ) {
+            D_800D2C6C->unk_2 = 7;
+        } else if ( pad & 0x2 ) {
+            D_800D2C6C->unk_2 = 6;
+        } else if ( pad & 0x4 ) {
+            D_800D2C6C->unk_2 = 8;
+        } else if ( pad & 0x8 ) {
+            D_800D2C6C->unk_2 = 9;
+        } else {
+            D_800D2C6C->unk_2 = 5;
+        }
+        if ( i != D_800D2C6C->unk_2 ) {
+            D_800D2C6C->unk_4 = 0;
+        }
+        if ( D_800D2C6C->unk_2 == 6 && ctx->unk_25E8->unk_1C[id].unk_FB ) {
+            D_800D2C64->unk_0 = 0;
+        }
+        D_800D2C6C->unk_4 = ( D_800D2C6C->unk_4 + D_800D300C ) & 0x1F;
+        for ( i = 5; i < 10; i++ ) {
+            if ( i == D_800D2C6C->unk_2 ) {
+                D_8012F390[i].unk_10 |= 0x4000;
+                if ( D_800D2C6C->unk_4 < 0x10 ) {
+                    func_800559A4( &D_8012F390[i], 0xFF, 0 );
+                    func_80055998( &D_8012F390[i], D_800D300C + 0x12, D_800D300C + 0x12 );
+                }
+            } else {
+                func_800559A4( &D_8012F390[i], 0x70, 0 );
+            }
+        }
+        if ( pad & 0x200000 ) {
+            if ( D_8012F390[D_800D2C6C->unk_2].unk_14 == 61 ) {
+                func_800641E0( 1 );
+                switch ( D_800D2F08 ) {
+                case 0:
+                    func_8007EB3C( win, D_800D2C58->unk_2, 1 );
+                    break;
+                case 1:
+                    func_8007EB3C( win, D_800D2C58->unk_2, 0 );
+                    D_800D2F08 = 2;
+                    break;
+                case 2:
+                    func_8007EB3C( win, D_800D2C58->unk_2, 2 );
+                    D_800D2F08 = 0;
+                    break;
+                }
+                func_80057208();
+                win = &D_8012F550[7];
+                D_800D2F60 = 0;
+                win->unk_1C &= 0x3FFFFFFF;
+                win->unk_18( 3, win );
+                win->unk_18( 2, win );
+                if ( func_8007F378( win, D_800D2C58->unk_2 + 1, 1 ) == -1 && D_800D2F08 == 0 ) {
+                    func_8007EFB0( win, D_800D2C58->unk_2 );
+                    func_800906C8( win, 7 );
+                    break;
+                }
+                func_80090624( 2, 1 );
+                D_800D2AEC = 1;
+                D_800D2AE8 = 1;
+                D_800D2C6C->unk_0 = 3;
+                D_800D2C6C->unk_4 = 0;
+                if ( D_800D2F08 == 0 ) {
+                    func_8007EFB0( win, D_800D2C58->unk_2 );
+                    D_800D2C58->unk_2 = func_8007F378( win, D_800D2C58->unk_2 + 1, 1 );
+                    func_8006DE08( win, 4, D_80134BD8.unk_0[D_800D2C58->unk_2] );
+                    func_8006DEA4( win, 4, D_80134BD8.unk_0[D_800D2C58->unk_2] );
+                } else {
+                    func_8006DDBC( win, 4, D_80134BD8.unk_0[D_800D2C58->unk_2], 0 );
+                }
+                win = &D_8012F550[7];
+                win->unk_1C = 0xC0000000;
+                win->unk_18( 1, win );
+            } else if ( D_800D2C6C->unk_2 == 6 && ctx->unk_25E8->unk_1C[id].unk_FB ) {
+                func_800641E0( 3 );
+                break;
+            } else {
+                func_800641E0( 1 );
+                func_80057208();
+                D_800D2C6C->unk_0 = 4;
+                D_800D2C50 |= 0x8000000;
+                func_80090624( 2, 0 );
+                switch ( D_8012F390[D_800D2C6C->unk_2].unk_14 ) {
+                case 1:
+                    win = &D_8012F550[1];
+                    break;
+                case 3:
+                    win = &D_8012F550[3];
+                    break;
+                case 10:
+                    win = &D_8012F550[10];
+                    break;
+                case 60:
+                    win = &D_8012F550[8];
+                    break;
+                }
+                win->unk_28 = D_8012F390[D_800D2C6C->unk_2].unk_14;
+                win->unk_1C = 0xC0000200;
+                win->unk_18( 1, win );
+                win = &D_8012F550[7];
+                win->unk_1C &= ~0x40000000;
+                win->unk_18( 3, win );
+                break;
+            }
+        }
+        if ( pad & 0x80000 ) {
+            func_80057208();
+            if ( ctx->unk_25E8->unk_1C[id].unk_FB && D_800D2F08 != 2 ) {
+                func_8006DE08( win, 4, D_80134BD8.unk_0[D_800D2C58->unk_2] );
+                func_8006DEA4( win, 4, D_80134BD8.unk_0[D_800D2C58->unk_2] );
+                D_800D2F08 = 0;
+            } else if ( func_8007F378( win, D_800D2C58->unk_2 - 1, -1 ) == -1 && D_800D2F08 == 0 ) {
+                func_800641E0( 2 );
+                func_80090624( 1, 1 );
+                func_80090624( 2, 0 );
+                win = &D_8012F550[7];
+                D_800D2AEC = 1;
+                D_800D2AE8 = 1;
+                D_800D2C6C->unk_0 = 1;
+                D_800D2C6C->unk_2 = 0;
+                D_800D2C6C->unk_4 = 0;
+                win->unk_1C &= 0x3FFFFFFF;
+                win->unk_18( 3, win );
+                win->unk_18( 2, win );
+                break;
+            } else {
+                func_80090624( 2, 1 );
+                win = &D_8012F550[7];
+                D_800D2AEC = 1;
+                D_800D2AE8 = 1;
+                D_800D2C6C->unk_0 = 3;
+                D_800D2C6C->unk_4 = 0;
+                win->unk_1C &= 0x3FFFFFFF;
+                win->unk_18( 3, win );
+                win->unk_18( 2, win );
+                if ( D_800D2F08 != 0 ) {
+                    func_8006DDBC( win, 4, D_80134BD8.unk_0[D_800D2C58->unk_2], 1 );
+                    D_800D2F08 = 1;
+                } else {
+                    D_800D2C58->unk_2 = func_8007F378( win, D_800D2C58->unk_2 - 1, -1 );
+                    func_8006DE08( win, 4, D_80134BD8.unk_0[D_800D2C58->unk_2] );
+                    func_8006DEA4( win, 4, D_80134BD8.unk_0[D_800D2C58->unk_2] );
+                }
+                win = &D_8012F550[7];
+                win->unk_1C = 0xC0000000;
+                win->unk_18( 1, win );
+                break;
+            }
+        }
+        if ( pad & 0x40000 ) {
+            D_800D2C64->unk_0 = 0;
+        }
+        if ( D_800D2C64->unk_0 >= 0 ) {
+            if ( pad & 0x10 ) {
+                func_8005715C( D_8001B000[D_8012F390[D_800D2C6C->unk_2].unk_15],
+                               D_800D2C58->unk_0 != D_800D2C6C->unk_2 || D_800D2C64->unk_0 == 0,
+                               24, 190, 272, 32, 8 );
+            } else if ( D_800D2C6C->unk_2 == 6 && ctx->unk_25E8->unk_1C[id].unk_FB ) {
+                func_8005715C( D_8001D5F4, 1, 24, 190, 272, 32, 8 );
+            } else {
+                func_80057208();
+            }
+        }
+        // fall through
+    case 4:
+        D_800D2F28 = 0;
+        handled = 0;
+        for ( i = 0; i < D_800D2660; i++ ) {
+            j = D_8012FA18[i];
+            win = D_8012F978[j];
+            if ( !( win->unk_1C & 0x40000000 ) ) {
+                continue;
+            }
+            ret = win->unk_18( 3, win );
+            if ( ret & 0x30000 ) {
+                win->unk_1C &= ~0x40000000;
+                if ( ret & 0x20000 ) {
+                    win->unk_18( 2, win );
+                }
+                if ( D_800D2F60 > 0 ) {
+                    D_800D2F60--;
+                    other = D_801044F8[D_800D2F60];
+                    other->unk_1C = 0xC0000000;
+                    other->unk_1C |= ret & 0x1000;
+                }
+            }
+            if ( ret & 0x100000 ) {
+                other = win;
+                for ( ;; ) {
+                    other->unk_1C &= ~0x40000000;
+                    other->unk_18( 2, other );
+                    if ( --D_800D2F60 < 0 ) {
+                        break;
+                    }
+                    other = D_801044F8[D_800D2F60];
+                }
+                D_800D2F60 = 0;
+            }
+            if ( ret & 0x200000 ) {
+                func_80057208();
+                D_800D2C50 &= ~0x8000000;
+                for ( i = 0; i < D_800D2660; i++ ) {
+                    j = D_8012FA18[i];
+                    other = D_8012F978[j];
+                    if ( other->unk_1C & 0x80000000 ) {
+                        other->unk_1C &= 0x3FFFFFFF;
+                        other->unk_18( 2, other );
+                    }
+                }
+                D_800D2F60 = 0;
+            }
+            if ( ret & 0x40000 ) {
+                if ( D_800D2F60 + 1 < D_800D2660 ) {
+                    other = &D_8012F550[ret & 0xFF];
+                    depth = D_800D2F60++;
+                    win->unk_1C &= ~0x40000000;
+                    D_801044F8[depth] = win;
+                    other->unk_28 = win->unk_28;
+                    other->unk_1C = ( ret & 0x9F00 ) | 0xC0000000;
+                    other->unk_18( 1, other );
+                }
+            }
+            if ( ret & 0x80000 ) {
+                switch ( win->unk_28 ) {
+                case 0:
+                case 10:
+                    break;
+                case 60:
+                    switch ( D_800D2F08 ) {
+                    case 0:
+                        func_8007EA84( win, D_800D2C58->unk_2, 1 );
+                        break;
+                    case 1:
+                        func_8007EA84( win, D_800D2C58->unk_2, 0 );
+                        D_800D2F08 = 2;
+                        break;
+                    case 2:
+                        func_8007EA84( win, D_800D2C58->unk_2, 2 );
+                        D_800D2F08 = 0;
+                        break;
+                    }
+                    break;
+                case 1:
+                    if ( D_800D2F08 == 1 ) {
+                        D_800D2F08 = 2;
+                    } else {
+                        D_800D2F08 = 0;
+                    }
+                    break;
+                case 3:
+                    if ( D_800D2F08 == 1 ) {
+                        D_800D2F08 = 2;
+                    } else {
+                        D_800D2F08 = 0;
+                    }
+                    break;
+                }
+                if ( func_8007F378( win, D_800D2C58->unk_2 + 1, 1 ) == -1 && D_800D2F08 == 0 ) {
+                    func_8007EFB0( win, D_800D2C58->unk_2 );
+                    func_800906C8( win, 7 );
+                } else {
+                    func_80090624( 2, 1 );
+                    win = &D_8012F550[0];
+                    win->unk_1C = 0x80000000;
+                    win->unk_18( 1, win );
+                    win = &D_8012F550[8];
+                    win->unk_1C = 0x80000000;
+                    win->unk_18( 1, win );
+                    D_800D2AEC = 1;
+                    D_800D2AE8 = 1;
+                    D_800D2C6C->unk_0 = 3;
+                    D_800D2C6C->unk_4 = 0;
+                    if ( D_800D2F08 == 0 ) {
+                        func_8007EFB0( win, D_800D2C58->unk_2 );
+                        D_800D2C58->unk_2 = func_8007F378( win, D_800D2C58->unk_2 + 1, 1 );
+                        func_8006DE08( win, 4, D_80134BD8.unk_0[D_800D2C58->unk_2] );
+                        func_8006DEA4( win, 4, D_80134BD8.unk_0[D_800D2C58->unk_2] );
+                    } else {
+                        func_8006DDBC( win, 4, D_80134BD8.unk_0[D_800D2C58->unk_2], 0 );
+                    }
+                    win = &D_8012F550[7];
+                    win->unk_1C = 0xC0000000;
+                    win->unk_18( 1, win );
+                }
+            }
+            handled++;
+            break;
+        }
+        if ( handled == 0 ) {
+            func_80090624( 2, 1 );
+            D_800D2C6C->unk_0 = 3;
+            D_800D2C6C->unk_4 = 0;
+            win = &D_8012F550[7];
+            win->unk_1C = 0xC0000000;
+            win->unk_18( 1, win );
+        }
+        break;
+    }
+}
 
 /*
 ================

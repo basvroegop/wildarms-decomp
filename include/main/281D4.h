@@ -116,6 +116,15 @@ extern u8   D_800C7D90[24];
 extern u8   D_800C7DA8[8];
 extern u8   D_800C7DB0[8];
 
+// this unit's .data (still asm): the actor state handlers, by the state (func_8003D060; states
+// from 64 on run the map's exec instead)
+extern void (*D_800C7DB8[64])( UnkActor_8003ADE8 *actor );
+
+// provisional (the lead block 0x80011420 has no owner yet, AGENTS.md deferred list): the flags a
+// map program leaves at +0x60 (cdstg.h's unk80011420_t.unk_60), read only by the parked draft of
+// func_8003D060
+extern u32  D_80011480;
+
 // this unit's .sdata (D_800D2604 and D_800D2614: 33EE8.h)
 extern s16  D_800D2600;                 // frames the leader has stood idle, up to 0x708
                                         // (func_80038DF4)

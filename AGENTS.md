@@ -456,7 +456,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | `D_800D2CA0` als groter of ongesized object (gezien vanuit 2D704) | 2D704 `func_80041AE8`: met `extern RECT D_800D2CA0[];` en `[0]` (of -G0) byte-exact, inclusief storevolgorde; alle gates OK. Maar 13CAC (eigenaar) bereikt hem via `$gp` en heeft hem klein nodig (2026-12-01, proeflane Opus) | zelfde soort vraag als `D_80117A38`: is het een groter object, of een unit die hem anders zag |
 | Adres van `D_800D3048` in een saved register | 33EE8 `func_80047928`, 1EEF4 `func_800356FC` (906 woorden, bijna alles registers): retail houdt `&D_800D3048` per probe-paar in `$s0`; een pointer-local wordt weggepropageerd. In een kleine testfunctie geeft een pointer-local wel retails vorm | welke variabele of helper het origineel had |
 | Welke callee een waarde teruggeeft | 48D0C: `func_8005C130`; **(2026-12-01)** `func_8006CF68` is uitgevoerd onder A (`func_8007A294`/`func_8007A8AC` matched); `func_8006CF34` is zijn regel-voor-regel-tweeling, een zachte aanwijzing voor `func_80067F00`; **nieuw (sweep 2026-12-01):** 5BA18 `func_8007A294`/`func_8007A8AC` worden exact als `func_8006CF68` niet-void is (alle 21 exacte permuter-states veranderen alleen die declaratie), `func_80067F00` als één van `func_8006CE9C`/`func_8006CF34`/`func_80071184` niet-void is; alle 5BA18-voids als `s32` breekt alleen `func_80078DB0` (`func_8006CE70` moet void blijven) | `func_8005C054`, `func_80045954` of `func_80057DEC` als impliciete `int` |
-| Eigenaar van het leadblok 0x80011420–0x80011498 | 13CAC: `func_8002FAA8` schrijft er tijdens het draaien in (dus minstens deels data, geen rodata) | welke unit het bezit, en of het data is |
+| Eigenaar van het leadblok 0x80011420–0x80011498 | 13CAC: `func_8002FAA8` schrijft er tijdens het draaien in (dus minstens deels data, geen rodata); 281D4 `func_8003D060` is byte-exact en wacht alleen op het leadblokwoord `D_80011480` (+0x60, cdstg.h's `unk_60`; 2026-12-02) | welke unit het bezit, en of het data is |
 | `func_80079FA8` krijgt een pointer waar main een `VECTOR` by value declareert | cdgd00: `func_8017C01C` (retail geeft `&pos` mee) | een declaratie aan de overlaykant (R1/R6-botsing) of een aanroep zonder prototype (R25) |
 
 ### Verzoeken voor subsysteemheaders (verwerkt door een header-lane)
@@ -509,6 +509,9 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Open uit main-lane 13 (2026-12-01):** `game_state.h`: `unkActorAnimRec_t.unk_2` als `u16`, `unkActorAnim_t.unk_8` als
   pointer naar records van 4 bytes, `unk_C` naar cellen van 0x1A bytes (nu voorlopig `unkActorAnimPart_t`/
   `unkActorAnimCell_t` in `281D4.h`); `D_800D2604`/`D_800D2614` van `33EE8.h` naar `281D4.h`.
+- **Open uit main-lane 14 (2026-12-02):** `game_tables.h`: `char *D_8001B000[11]` (de commandotitels) en `char *D_8001D5F4`
+  ("Force limited to once a turn!") van `7EDCC.h`; 5BA18.h/6C9EC.h: `arg0` als `unkWindow_t *` in `func_8006DDBC`,
+  `func_8006DE08`, `func_8006DEA4`, `func_8007E964`, `func_8007E9F0`, `func_8007EFB0` (7EDCC geeft vensterpointers mee).
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;

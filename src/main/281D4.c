@@ -1941,7 +1941,271 @@ void func_8003CFCC( void )
     }
 }
 
+/*
+================
+func_8003D060
+
+Updates every actor for one frame: clears flag 0x2000 of the ones too far from the leader, runs
+the handler of its state (D_800C7DB8; states from 64 on run the map's exec with argc 64 - state),
+moves it by its step (stopping it on the target of D_8011FB08), places it on the screen (anim
+unk_26) and sets body flag 0x1 / anim flag 0x2000 while it is in view, 0x10000 / 0x4000 and
+0x20000 / 0x8000 while it is under window 1 or 2 of D_8012D288
+================
+*/
+// Parked: byte-exact (gate OK with it compiled, commit 0c0e03d4), but it reads the lead block's
+// word at +0x60 (D_80011480, cdstg.h's unk80011420_t.unk_60), whose owner and declaration are on
+// the deferred list; 281D4.h declares it provisionally. Unpark once the lead block has an owner.
+#ifdef NON_MATCHING
+void func_8003D060( void )
+{
+    s32 win1;           // the leader's layer record has window 1 / 2 of D_8012D288 on
+    s32 win2;
+    s32 left;           // the view bounds (func_80022BB8), cached
+    s32 right;
+    s32 top;
+    s32 bottom;
+    s32 left1;          // the bounds of window 1 and 2
+    s32 right1;
+    s32 top1;
+    s32 bottom1;
+    s32 left2;
+    s32 right2;
+    s32 top2;
+    s32 bottom2;
+    s32 dx0;            // the step to the D_8011FB08 target before the move
+    s32 dz0;
+    s32 lx;             // the leader's extent: centre and size
+    s32 lz;
+    s32 lw;
+    s32 ld;
+    s16 sy;
+    UnkActor_8003ADE8 *actor;
+    unk80120280_t *layer;
+    unkActorAnim_t *anim;
+    s32 flags;
+    s8 state;
+    s32 n;
+    s32 i;
+    s32 dx;
+    s32 dz;
+    s32 sx;
+    s32 sz;
+    s32 in;
+    s32 scale;
+    s32 row;
+    s32 halfW;
+    unk8012D288_t *area1;
+    unk8012D288_t *area2;
+    SVECTOR *pos;
+    s32 halfD;
+
+    area1 = &D_8012D288[0];
+    area2 = &D_8012D288[1];
+    lx = D_80133DD8.unk_408->unk_0.unk_4 + D_80133DD8.unk_408->unk_0.unk_18;
+    lz = D_80133DD8.unk_408->unk_0.unk_8 + D_80133DD8.unk_408->unk_0.unk_1A;
+    lw = D_80133DD8.unk_408->unk_0.unk_1C;
+    ld = D_80133DD8.unk_408->unk_0.unk_1E;
+    if ( D_800D2D8C != 0 ) {
+        win1 = D_80120280[1].unk_0 & 0x10000;
+        win2 = D_80120280[1].unk_0 & 0x20000;
+    } else {
+        win2 = 0;
+        win1 = 0;
+    }
+    left = D_800D2FE0;
+    if ( D_800D2FB4 ) {
+        if ( D_800D2FB4 & 0x80 ) {
+            top = D_800D2FE4 - 16;
+        } else {
+            top = D_800D2FE4 - 32;
+        }
+    } else {
+        top = D_800D2FE4;
+    }
+    bottom = D_800D2FE8;
+    right = D_800D2FE2;
+    if ( D_800D2FB4 ) {
+        bottom += 16;
+    }
+    n = D_800D2D1C;
+    left1 = D_800D2FE6;
+    top1 = D_800D2FF2;
+    right1 = D_800D2FF0;
+    bottom1 = D_800D2FFA;
+    left2 = D_800D2FF8;
+    top2 = D_800D2FFE;
+    right2 = D_800D2FFC;
+    bottom2 = D_800D3008;
+    for ( i = 0, actor = D_80120350; i < n; i++, actor++ ) {
+        actor->unk_3C.unk_0 &= ~0x10000000;
+    }
+    for ( i = 0, actor = D_80120350; i < n; i++, actor++ ) {
+        flags = actor->unk_3C.unk_0;
+        if ( !( flags & 0x2 ) ) {
+            continue;
+        }
+        if ( flags & 0x40000000 ) {
+            continue;
+        }
+        dx = ABS( lx - ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 ) );
+        dz = ABS( lz - ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A ) );
+        halfW = ( lw + actor->unk_3C.unk_1C ) / 2;
+        halfD = ( ld + actor->unk_3C.unk_1E ) / 2;
+        if ( !( actor->unk_90 & 0x80000000 ) && ( halfW < dx || halfD < dz ) ) {
+            actor->unk_3C.unk_0 = flags & ~0x2000;
+        }
+        layer = actor->unk_0;
+        anim = &actor->unk_C;
+        actor->unk_98 = 0;
+        actor->unk_94 = 0;
+        if ( anim->unk_16 & 0x2000 ) {
+            if ( ( layer->unk_24[func_80043668( actor )].unk_6 & 0x6000 ) == 0x6000 ) {
+                anim->unk_16 |= 0x800;
+            } else {
+                anim->unk_16 &= ~0x800;
+            }
+        }
+        state = ABS( actor->unk_8C );
+        if ( flags & 0x20000008 ) {
+            state = 9;
+        } else if ( actor->unk_90 & 0x40000000 ) {
+            state = 10;
+        }
+        if ( state >= 64 ) {
+            // the map program gets the actor as its argv
+            Exec( D_8012D108.unk_4C, 64 - state, (char **)actor );
+            if ( D_80011480 != 0 ) {
+                func_8002FC1C( D_80011480 );
+            }
+            if ( anim->unk_16 & 0x1000 ) {
+                anim->unk_16 &= ~0x1000;
+                func_8002B6B4( anim, anim->unk_10, anim->unk_14, anim->unk_16 & 1, anim->unk_16,
+                               0 );
+            }
+        } else {
+            D_800C7DB8[state]( actor );
+        }
+        if ( ( state == 1 || state == 3 ) && !( flags & 0x100 )
+             && ( actor->unk_94 | actor->unk_98 ) != 0 ) {
+            func_80044B08( &actor->unk_3C, &actor->unk_94, &actor->unk_98 );
+        }
+        if ( actor->unk_3C.unk_0 & 0x1000 ) {
+            if ( D_8011FB08.unk_8 != 0 ) {
+                dx0 = actor->unk_3C.unk_4 - D_8011FB08.unk_8;
+            } else {
+                actor->unk_94 = 0;
+            }
+            if ( D_8011FB08.unk_A != 0 ) {
+                dz0 = actor->unk_3C.unk_8 - D_8011FB08.unk_A;
+            } else {
+                actor->unk_98 = 0;
+            }
+        }
+        actor->unk_3C.unk_4 += actor->unk_94;
+        actor->unk_3C.unk_8 += actor->unk_98;
+        if ( D_800D2FB4 ) {
+            actor->unk_3C.unk_4 &= 0xFFF;
+            actor->unk_3C.unk_8 &= 0xFFF;
+        }
+        if ( actor->unk_3C.unk_0 & 0x1000 ) {
+            if ( D_8011FB08.unk_8 != 0 ) {
+                if ( dx0 * ( actor->unk_3C.unk_4 - D_8011FB08.unk_8 ) <= 0 ) {
+                    actor->unk_3C.unk_4 = D_8011FB08.unk_8;
+                    D_8011FB08.unk_8 = 0;
+                }
+            } else {
+                actor->unk_3C.unk_4 = D_8011FB08.unk_C;
+            }
+            if ( D_8011FB08.unk_A != 0 ) {
+                if ( dz0 * ( actor->unk_3C.unk_8 - D_8011FB08.unk_A ) <= 0 ) {
+                    actor->unk_3C.unk_8 = D_8011FB08.unk_A;
+                    D_8011FB08.unk_A = 0;
+                }
+            } else {
+                actor->unk_3C.unk_8 = D_8011FB08.unk_E;
+            }
+        }
+        pos = &anim->unk_26;
+        scale = D_800D2C4C;
+        if ( D_800D2FB4 ) {
+            if ( D_800D2FB4 & 0x80 ) {
+                row = ( ( actor->unk_3C.unk_8 - layer->unk_10 ) & 0xFFF )
+                      * ( 0x400 / D_800D3058 ) / 16;
+                sy = ( -rsin( 0x400 - row ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale;
+            } else {
+                sy = ( ( ( actor->unk_3C.unk_8 - layer->unk_10 ) & 0xFFF ) - D_800D3066 / 2 )
+                     * scale;
+            }
+        } else {
+            sy = ( actor->unk_3C.unk_8 - layer->unk_10 - D_800D3066 / 2 ) * scale;
+        }
+        pos->vy = sy;
+        if ( D_800D2FB4 ) {
+            if ( anim->unk_16 & 0x2 ) {
+                pos->vx = ( ( ( actor->unk_3C.unk_4 - layer->unk_C ) & 0xFFF )
+                            - D_800D3064 / 2 ) * D_800D2C48;
+            } else {
+                // times the scale and back again, as retail does (mult, then div by the same
+                // value, like func_8003BC4C)
+                pos->vx = ( ( ( actor->unk_3C.unk_4 - layer->unk_C ) & 0xFFF )
+                            - D_800D3064 / 2 ) * D_800D2C48 / D_800D2C48;
+            }
+            if ( D_800D2FB4 & 0x80 ) {
+                dx = ( ( actor->unk_3C.unk_4 - layer->unk_C ) & 0xFFF ) - D_800D3064 / 2;
+                dz = ( ( actor->unk_3C.unk_8 - layer->unk_10 ) & 0xFFF ) - D_800D3066 / 2;
+                in = left < dx && dx < right && top < dz && dz < bottom;
+            } else {
+                dx = ABS( D_80133DD8.unk_408->unk_0.unk_4 - actor->unk_3C.unk_4 ) & 0xFFF;
+                dz = ABS( D_80133DD8.unk_408->unk_0.unk_8 - actor->unk_3C.unk_8 ) & 0xFFF;
+                in = dx < 0xC0 && dz < 0x98;
+                if ( !in ) {
+                    in = dx < 0xC0 && dz >= 0xF69;
+                }
+                if ( !in ) {
+                    in = dx >= 0xF41 && dz < 0x98;
+                }
+            }
+        } else {
+            pos->vx = ( actor->unk_3C.unk_4 - layer->unk_C - D_800D3064 / 2 ) * D_800D2C48;
+            if ( actor->unk_90 & 0x2000 ) {
+                in = pos->vx > -224 && pos->vx < 224 && pos->vy > -176 && pos->vy < 240;
+            } else {
+                in = left < pos->vx && pos->vx < right && top < pos->vy
+                     && pos->vy < bottom;
+            }
+        }
+        if ( in ) {
+            actor->unk_3C.unk_0 |= 0x1;
+            anim->unk_16 |= 0x2000;
+        } else {
+            actor->unk_3C.unk_0 &= ~0x1;
+            anim->unk_16 &= ~0x2000;
+        }
+        actor->unk_3C.unk_0 &= ~0x30000;
+        anim->unk_16 &= 0x3FFF;
+        if ( win1 ) {
+            sx = actor->unk_3C.unk_4 - area1->unk_0 * 16 + area1->unk_8 - D_800D3064 / 2;
+            sz = actor->unk_3C.unk_8 - area1->unk_2 * 16 - 8 + area1->unk_A
+                 - D_800D3066 / 2;
+            if ( left1 < sx && sx < right1 && top1 < sz && sz < bottom1 ) {
+                actor->unk_3C.unk_0 |= 0x10000;
+                anim->unk_16 |= 0x4000;
+            }
+        }
+        if ( win2 ) {
+            sx = actor->unk_3C.unk_4 - area2->unk_0 * 16 + area2->unk_8 - D_800D3064 / 2;
+            sz = actor->unk_3C.unk_8 - area2->unk_2 * 16 - 8 + area2->unk_A
+                 - D_800D3066 / 2;
+            if ( left2 < sx && sx < right2 && top2 < sz && sz < bottom2 ) {
+                actor->unk_3C.unk_0 |= 0x20000;
+                anim->unk_16 |= 0x8000;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003D060);
+#endif
 
 /*
 ================

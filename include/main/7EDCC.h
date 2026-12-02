@@ -42,6 +42,9 @@ extern unkParty_t       D_800DD2D8;         // this unit's .bss: the party, save
 // read only by this unit's C so far (owners open)
 extern UnkSprite_8012F4A8 D_8012F390[10];   // ten 0x1C-byte sprites right before D_8012F4A8
 extern unkWindow_t      D_8012F550[11];     // the battle menus' windows
+extern char             *D_8001B000[11];    // the captions of the D_8012F390 commands, by
+                                            // their unk_15 ("Fight: Attack the enemy." ..)
+extern char             *D_8001D5F4;        // "Force limited to once a turn!" (also 858BC)
 
 //
 // 7EDCC.c
