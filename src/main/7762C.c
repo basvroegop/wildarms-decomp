@@ -1055,10 +1055,6 @@ s32 func_80089688( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 INCLUDE_ASM("asm/main/nonmatchings/7762C", func_80089688);
 #endif
 
-#ifdef NON_MATCHING
-// NON_MATCHING: frame wall, as func_80089688. Retail's frame is 0x50 with 0x14 bytes at 0x14 that
-// no instruction touches (ret spilled to 0x10); GCC here gives 0x40. An unused stack area
-// (AGENTS.md, deferred decisions); the code after the frame is not verified.
 /*
 ================
 func_80089A50
@@ -1076,14 +1072,14 @@ s32 func_80089A50( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     UnkGroup_80071C48   *group;
     s32                 ret;
     s32                 i;
-    s32                 n;
     s32                 k;
 
-    frames = D_800C964C[1];
+    ret = 0;
     if ( !( flags & 0x800 ) ) {
         frames = D_800C964C[0];
+    } else {
+        frames = D_800C964C[1];
     }
-    ret = 0;
     target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6];
     switch ( unit->unk_18D ) {
     case 0:
@@ -1101,11 +1097,11 @@ s32 func_80089A50( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         if ( obj->unk_A38.unk_14 == frames[D_800D2888] + 1 ) {
             unit->unk_18D++;
             obj->unk_A38.unk_C |= 0x1;
-            n = flags & 0xFF;
-            if ( n == 0 ) {
-                n = -1;
+            if ( ( flags & 0xFF ) == 0 ) {
+                D_800D2884 = -1;
+            } else {
+                D_800D2884 = flags & 0xFF;
             }
-            D_800D2884 = n;
             func_800641E0( 0x180000 );
             if ( act != NULL ) {
                 act( ctx, unit, target, 0 );
@@ -1165,9 +1161,6 @@ s32 func_80089A50( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/7762C", func_80089A50);
-#endif
 
 /*
 ================
