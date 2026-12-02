@@ -502,7 +502,70 @@ s32 func_80082ED0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/712B4", func_80083078);
+/*
+================
+func_80083078
+
+A unit's turn under state 0x28 (a handler of the unit table). Step 0: the unit's target is
+ctx->unk_64[unk_12C].unk_1C[unk_12E]; when the target's command is none (0xFF) and the unit has
+state 0x28, the state's value unk_5C[0x28] drops by func_8006C180 of twice the target's stat
+unk_DE[4] (10 percent); at 0 the state goes and func_800A33B0 runs for the unit alone, else
+against the target; then the unit's next handler is 0x15. Otherwise, with flag 0x100 or a none
+command of the target with unk_6 set, an idle unit (unk_0 0) and state 0x2B, the model plays
+(func_8006DCA0); with the target's command none the unit's effects follow (func_800A2D5C,
+func_800A2D98 with the target's unk_F0, and with flag 0x1 func_800707F4 at its place and
+func_800A2E04). Later steps wait for the animation (obj->unk_A38.unk_C bit 0x1): the next
+handler is 0 with flag 0x8, else 7
+================
+*/
+// R36: falls off the end, as retail (a handler: the s32 of its table's type, as func_80083C74)
+s32 func_80083078( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    // EU (cdk) keeps the same 0x40 (make eucheck: source); one move, as func_80083C74's.
+    // R36: declared, unused
+    UnkMove_8006C250    move;
+    UnkUnit_80071C48    *target;
+
+    if ( unit->unk_18D == 0 ) {
+        unit->unk_18D++;
+        target = &ctx->unk_64[unit->unk_12C].unk_1C[unit->unk_12E];
+        if ( target->unk_128->unk_0 == 0xFF && func_800705D0( unit->unk_1D, 0x28 ) ) {
+            unit->unk_5C[0x28] -= func_8006C180( target->unk_DE[4] * 2, 10, 0 );
+            if ( unit->unk_5C[0x28] > 0 ) {
+                func_800A33B0( ctx, target, unit );
+            } else {
+                func_80070670( unit, unit->unk_1D, 0x28 );
+                func_800A33B0( ctx, NULL, unit );
+            }
+            unit->unk_18D = 0;
+            unit->unk_18E = 0x15;
+            return;
+        }
+        if ( ( unit->unk_100 & 0x100 )
+             || ( target->unk_128->unk_0 == 0xFF && target->unk_128->unk_6 != 0
+                  && unit->unk_0 == 0 && func_800705D0( unit->unk_1D, 0x2B ) ) ) {
+            func_8006DCA0( ctx, unit->unk_1D0, 2, 4 );
+        }
+        if ( target->unk_128->unk_0 == 0xFF ) {
+            func_800A2D5C( ctx, unit );
+            if ( target->unk_F0 ) {
+                func_800A2D98( ctx, unit, target->unk_F0 );
+            }
+            if ( unit->unk_100 & 0x1 ) {
+                func_800707F4( ctx, &func_80071A8C( unit )->unk_2C );
+                func_800A2E04( ctx, unit );
+            }
+        }
+    } else if ( obj->unk_A38.unk_C & 0x1 ) {
+        if ( unit->unk_100 & 0x8 ) {
+            unit->unk_18D = 0;
+            unit->unk_18E = 0;
+        } else {
+            unit->unk_18D = 0;
+            unit->unk_18E = 7;
+        }
+    }
+}
 
 /*
 ================
