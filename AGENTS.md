@@ -555,6 +555,13 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Bekende spelling (header-lane ronde 16): stackhomes in declaratievolgorde.** Reload geeft gespilde locals hun
   stackslot in declaratievolgorde; de volgorde van retails homes is dus de declaratievolgorde (13CAC `func_80027B58`).
 - **Open uit CDSTG deel 12 (2026-12-02):** `game_state.h` `unk8010DFB8_t`: `s32 unk_B8` op +0xB8 (nu in `unk_A0[0x1C]`); cdstg046 `func_80159500` leest en wist hem als woord.
+- **Open uit main-lane 14 (2026-12-02):** `btl_local.h`: misschien een sub-object op `UnkCtx_80071C48` +0x6D64
+  (`unk_6D64`..`unk_6DE8`); EU's code van `func_80067B5C` houdt een pointer naar `ctx + 0x6D64` in `$s3`. Nog open:
+  de aanroep van `func_800647A0` zonder prototype in `func_80066BBC`.
+- **Bekende spelling (main-lane 14): de lusdrempel van strength reduction.** `cc1 -dL` toont per lus "giv ... not
+  worth while, X vs Y": GCC 2.7.2 reduceert een adres als `&a[i - 1]` niet meer zodra de lus ±63 instructies heeft.
+  Een extra statement in de lus (`x = src->y; x |= 1;` in plaats van één expressie) kan zo de vorm van retail geven
+  (`func_800877E8`).
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
