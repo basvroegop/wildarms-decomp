@@ -18,6 +18,8 @@ extern s32              *D_8012D790;    // RULE-EXCEPTION: R2, decision I (see a
 s32 D_800D2A28;
 s32 D_800D2A2C;
 s32 D_800D2A30;
+u8 D_800D2A38;
+u8 D_800D2A3C;
 
 // .sbss commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2)
 u8 D_800D2CAA;
@@ -2183,7 +2185,149 @@ INCLUDE_RODATA("asm/main/nonmatchings/55710", D_8001E518);
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006AC30);
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006B530);
+/*
+================
+func_8006B530
+
+Draws the number records ctx->unk_7120 into ot[4] of main()'s OTs (sprites from D_800D2D68):
+first counts the live ones per D_800D2C3C record (D_800DCA40) and lists them, the party's
+(records 0..2, units in D_80134BD8) and the others', for func_8006AC30 to stack; then kind 0
+fades out by 0x10 a frame, kinds 4..6 are drawn at their record's screen position, scaled by
+the record's depth (0x4000 / unk_58, 0x40..0x80) and grown by unk_4E, each sprite turning
+about its middle by unk_44 (CLUT row 13, 14 for kind 5, the font's for kind 6)
+================
+*/
+void func_8006B530( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf )
+{
+    s32             i;
+    s32             clut;
+    UnkObj_8008E14C *obj;
+    UnkNum_8007DDBC *num;
+    POLY_FT4        *prim;
+    s32             flags;
+    s32             scale;
+    s32             x;
+    s32             y;
+    s32             w;
+    s32             h;
+    s32             half;
+    s32             c;
+    s32             j;
+    s32             k;
+
+    flags = 0;
+    for ( i = 0; i < 11; i++ ) {
+        D_800DCA40[i].unk_0 = D_800DCA40[i].unk_1 = 0;
+    }
+    D_800D2A3C = 0;
+    D_800D2A38 = 0;
+    for ( i = 0; i < 11; i++ ) {
+        num = &ctx->unk_7120[i];
+        obj = &D_800D2C3C[num->unk_58];
+        if ( num->unk_0 != 0 && obj->unk_58 > 0 ) {
+            D_800DCA40[num->unk_58].unk_0++;
+            if ( num->unk_58 < 3 ) {
+                for ( k = 0; k < D_800D2E68; k++ ) {
+                    if ( i == D_80134BD8.unk_0[k] ) {
+                        break;
+                    }
+                }
+                if ( k < D_800D2E68 ) {
+                    D_800D2A40[D_800D2A38] = i;
+                    D_800D2A38++;
+                    flags |= 0x1;
+                }
+            } else {
+                D_800D2A44[D_800D2A3C] = i;
+                D_800D2A3C++;
+                flags |= 0x2;
+            }
+        }
+    }
+    if ( flags & 0x1 ) {
+        func_8006AC30( ctx, D_800D2A40, D_800D2A38, 0 );
+    }
+    if ( flags & 0x2 ) {
+        func_8006AC30( ctx, D_800D2A44, D_800D2A3C, 1 );
+    }
+
+    prim = D_800D2D68[buf];
+    for ( i = 0; i < 11; i++ ) {
+        num = &ctx->unk_7120[i];
+        if ( num->unk_0 == 0 ) {
+            continue;
+        }
+        switch ( num->unk_4 ) {
+        case 0:
+            if ( num->unk_4E != 0 ) {
+                num->unk_4E -= 0x10;
+            }
+            if ( num->unk_0 == 1 && num->unk_4E == 0 && --num->unk_54 == 0 ) {
+                num->unk_0 = 0;
+            }
+            for ( j = 0; j < num->unk_50; j++ ) {
+                func_8006AAB4( num, j, prim );
+                prim->clut = GetClut( 0x3E0, 0x10A );
+                prim->tpage = GetTPage( 0, 1, 0x380, 0x100 );
+                addPrim( ot[4], prim );
+                prim++;
+            }
+            break;
+        case 4:
+        case 5:
+        case 6:
+            obj = &D_800D2C3C[num->unk_58];
+            if ( obj->unk_58 > 0 ) {
+                clut = 13;
+                if ( num->unk_4 == 5 ) {
+                    clut = 14;
+                }
+                for ( j = 0; j < num->unk_50; j++ ) {
+                    func_8006AAB4( num, j, prim );
+                    scale = 0;
+                    if ( obj->unk_58 != 0 ) {
+                        scale = 0x4000 / obj->unk_58;
+                    }
+                    if ( scale < 0x40 ) {
+                        scale = 0x40;
+                    }
+                    if ( scale > 0x80 ) {
+                        scale = 0x80;
+                    }
+                    scale = scale * num->unk_4E / 16;
+                    x = num->unk_30[j] * scale / 64 + obj->unk_54.xy.vx;
+                    y = num->unk_3A[j] * scale / 64 + obj->unk_54.xy.vy;
+                    w = num->unk_8[j].unk_4 * scale / 64;
+                    h = num->unk_8[j].unk_6 * scale / 64;
+                    half = w / 2;
+                    c = half * rcos( num->unk_44[j] * 16 ) / 4096;
+                    x = x + half - c;
+                    setXY4( prim, x, y + D_800DCA58[i], x + c * 2, y + D_800DCA58[i],
+                            x, y + D_800DCA58[i] + h, x + c * 2, y + D_800DCA58[i] + h );
+                    if ( num->unk_4 == 6 ) {
+                        prim->clut = GetClut( 0x3C0, D_800C75C8[D_800D2558] + 0x100 );
+                        prim->tpage = GetTPage( 0, 1, 0x3C0, 0x100 );
+                    } else {
+                        prim->clut = GetClut( 0x3E0, clut + 0x100 );
+                        prim->tpage = GetTPage( 0, 1, 0x380, 0x100 );
+                    }
+                    addPrim( ot[4], prim );
+                    prim++;
+                    if ( ( num->unk_44[j] += 16 ) > 0 ) {
+                        num->unk_44[j] = 0;
+                    }
+                    if ( ( num->unk_4E += 2 ) > 16 ) {
+                        num->unk_4E = 16;
+                    }
+                }
+            }
+            if ( num->unk_0 == 1 && --num->unk_54 == 0 ) {
+                num->unk_0 = 0;
+            }
+            break;
+        }
+    }
+}
 
 /*
 ================
