@@ -18,13 +18,6 @@ u8      D_800D2A70[3];
 // definition in the original, most likely): retail keeps $v0 live at their exits, which a void
 // function does not (func_800745E4, func_80074C7C)
 
-INCLUDE_RODATA("asm/main/nonmatchings/62670", D_8001E7D4);
-
-INCLUDE_ASM("asm/main/nonmatchings/62670", func_80073290);
-#ifdef NON_MATCHING
-// NON_MATCHING (main-lane 15): US 25 words, the schedule of the second model's block (retail sets
-// the arguments of func_80075704 early, a1 before the temporaries; stores B0 after A50). EU (cdk)
-// 12 words. EU shows tex->unk_24 through the tex pointer and anim's stores through anim.
 /*
 ================
 func_80073290
@@ -60,19 +53,19 @@ s32 func_80073290( UnkCtx_80071C48 *ctx )
             tex->unk_0 = (u8 *)func_8006760C( 2, pos->unk_8[0] );
             tex->unk_8 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_4;
             tex->unk_4 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_8;
-            func_8006C95C( &rec->unk_5C, pos->unk_0, pos->unk_2, pos->unk_4, pos->unk_6, 0 );
+            func_8006C95C( tex, pos->unk_0, pos->unk_2, pos->unk_4, pos->unk_6, 0 );
             rec->unk_88 = func_8006760C( 2, pos->unk_8[1] );
             tex = &rec->unk_8C;
             tex->unk_0 = (u8 *)func_8006760C( 2, pos->unk_8[2] );
             tex->unk_8 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_4;
             tex->unk_4 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_8;
             tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
-            rec->unk_A55 |= 0x1;
             tex->unk_24 = ctx->unk_6D60;
+            rec->unk_A55 |= 0x1;
             anim->unk_18 = 0xFF;
+            anim->unk_19 = pos->unk_8[3];
             anim->unk_17 = 5;
             anim->unk_C = 4;
-            anim->unk_19 = pos->unk_8[3];
             func_80075704( i, ctx );
             while ( anim->unk_14 < 10 ) {
                 func_80075704( i, ctx );
@@ -96,7 +89,6 @@ s32 func_80073290( UnkCtx_80071C48 *ctx )
     }
     func_80069604( 3, 1 );
 }
-#endif
 
 /*
 ================
