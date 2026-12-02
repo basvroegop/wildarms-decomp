@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include <abs.h>
+#include <inline_c.h>
 #include "cdstg038/83FC.h"
 
 INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_8014F040);
@@ -144,36 +145,36 @@ void func_8015752C( s32 n )
                 poly->tpage = getTPage( 0, 1, 704, 0 );
                 poly->clut = getClut( 0, 486 );
                 poly->u0 = poly->u2 = 0;
-poly->u1 = poly->u3 = 255;
-poly->v0 = poly->v1 = 0;
-poly->v2 = poly->v3 = 80;
+                poly->u1 = poly->u3 = 255;
+                poly->v0 = poly->v1 = 0;
+                poly->v2 = poly->v3 = 80;
                 poly = &D_80159DF0[buf][1];
                 poly->tag = 9 << 24;
                 setcode( poly, 0x2D );
                 poly->tpage = getTPage( 0, 1, 704, 0 );
                 poly->clut = getClut( 0, 486 );
                 poly->u0 = poly->u2 = 0;
-poly->u1 = poly->u3 = 255;
-poly->v0 = poly->v1 = 80;
-poly->v2 = poly->v3 = 144;
+                poly->u1 = poly->u3 = 255;
+                poly->v0 = poly->v1 = 80;
+                poly->v2 = poly->v3 = 144;
                 poly = &D_80159DF0[buf][2];
                 poly->tag = 9 << 24;
                 setcode( poly, 0x2D );
                 poly->tpage = getTPage( 0, 1, 704, 0 );
                 poly->clut = getClut( 0, 486 );
                 poly->u0 = poly->u2 = 0;
-poly->u1 = poly->u3 = 64;
-poly->v0 = poly->v1 = 144;
-poly->v2 = poly->v3 = 224;
+                poly->u1 = poly->u3 = 64;
+                poly->v0 = poly->v1 = 144;
+                poly->v2 = poly->v3 = 224;
                 poly = &D_80159DF0[buf][3];
                 poly->tag = 9 << 24;
                 setcode( poly, 0x2D );
                 poly->tpage = getTPage( 0, 1, 704, 0 );
                 poly->clut = getClut( 0, 486 );
                 poly->u0 = poly->u2 = 64;
-poly->u1 = poly->u3 = 128;
-poly->v0 = poly->v1 = 144;
-poly->v2 = poly->v3 = 208;
+                poly->u1 = poly->u3 = 128;
+                poly->v0 = poly->v1 = 144;
+                poly->v2 = poly->v3 = 208;
                 setStgTexWindow( &D_8015A008[buf][1], &tw[1] );
                 for ( k = 0; k < 5; k++ ) {
                     poly = &D_8015A058[buf][k];
@@ -226,6 +227,204 @@ poly->v2 = poly->v3 = 208;
 #endif
 
 INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_80157B24);
+
+#ifdef NON_MATCHING
+/*
+================
+func_80157B24
+
+Update handler of func_8015752C's record: unless main's flag 0x40000000, projects the two shaded
+bands (points D_8015A038), the row of five textured quads (D_8015A1E8; u scrolls with the
+layer's x / 4, v with the frame count D_80159218) and the four quads (corners D_8015921C) and the
+white band through the GTE into entry 511 of the first ordering table, with their draw modes and
+texture windows
+
+Parked (2026-12-02): exact except 3 words and the frame. The frame: retail has 16 unread bytes
+at sp+8 beside the SVECTOR at sp+0 (as cdstg000 func_8015D4B4, 001 func_80153F40, 073 / 125's
+grid updates: an unused area without a B2 sibling, deferred); the draft holds them with an
+unused VECTOR. The 3 words: retail loads the layer into the interface pointer's register (a2),
+here v0 (layer local or not, the wrap as if or ?:, permuter: no state). The four quads read
+each corner through a pointer (retail forms its address per corner)
+================
+*/
+void func_80157B24( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+{
+    SVECTOR         v;
+    // R36: declared, unused: retail's frame has 16 unread bytes at sp+8 (a VECTOR's size); no
+    // sibling with a used local there (B2 not met), so the function stays parked
+    VECTOR          w;
+    u_long          *ot;
+    SVECTOR         *p;
+    unk80120280_t   *layer;
+    POLY_G4         *band;
+    POLY_FT4        *poly;
+    s32             scroll;
+    s32             k;
+    s32             i;
+
+    if ( D_8015F634->unk_10 & 0x40000000 ) {
+        return;
+    }
+    if ( rec->unk_4 < 0 ) {
+        rec->unk_4 = 0;
+        return;
+    }
+    layer = D_8015F634->unk_1C[0];
+    scroll = layer->unk_C;
+    if ( scroll < 0 ) {
+        scroll = layer->unk_8 * 16 + scroll % ( layer->unk_8 * 16 );
+    }
+    ot = arg->unk_0[0];
+
+    p = D_8015A038;
+    band = &D_80159F30[buf][0];
+    v.vz = 0;
+    v.vx = p->vx;
+    v.vy = p->vy + 80;
+    gte_ldv0( &v );
+    gte_rtps();
+    gte_stsxy( &band->x0 );
+    v.vx = p->vx + 320;
+    v.vy = p->vy + 80;
+    gte_ldv0( &v );
+    gte_rtps();
+    gte_stsxy( &band->x1 );
+    v.vx = p->vx;
+    v.vy = p->vy + 104;
+    gte_ldv0( &v );
+    gte_rtps();
+    gte_stsxy( &band->x2 );
+    v.vx = p->vx + 320;
+    v.vy = p->vy + 104;
+    gte_ldv0( &v );
+    gte_rtps();
+    gte_stsxy( &band->x3 );
+    addPrim( &ot[511], band );
+    addPrim( &ot[511], &D_80159DA8[buf][0] );
+
+    p++;
+    band = &D_80159F30[buf][1];
+    v.vx = p->vx;
+    v.vy = p->vy;
+    v.vz = p->vz;
+    gte_ldv0( &v );
+    gte_rtps();
+    gte_stsxy( &band->x0 );
+    v.vx = p->vx + 320;
+    v.vy = p->vy;
+    v.vz = p->vz;
+    gte_ldv0( &v );
+    gte_rtps();
+    gte_stsxy( &band->x1 );
+    v.vx = p->vx;
+    v.vy = p->vy - 32;
+    v.vz = p->vz - 16;
+    gte_ldv0( &v );
+    gte_rtps();
+    gte_stsxy( &band->x2 );
+    v.vx = p->vx + 320;
+    v.vy = p->vy - 32;
+    v.vz = p->vz - 16;
+    gte_ldv0( &v );
+    gte_rtps();
+    gte_stsxy( &band->x3 );
+    addPrim( &ot[511], band );
+    addPrim( &ot[511], &D_80159DA8[buf][1] );
+    addPrim( &ot[511], &D_8015A210[buf][1] );
+
+    for ( k = 0; k < 5; k++ ) {
+        p = &D_8015A1E8[k];
+        poly = &D_8015A058[buf][k];
+        v.vx = p->vx;
+        v.vy = p->vy;
+        v.vz = p->vz;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &poly->x0 );
+        v.vx = p->vx + 64;
+        v.vy = p->vy;
+        v.vz = p->vz;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &poly->x1 );
+        v.vx = p->vx;
+        v.vy = p->vy - 56;
+        v.vz = p->vz - 64;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &poly->x2 );
+        v.vx = p->vx + 64;
+        v.vy = p->vy - 56;
+        v.vz = p->vz - 64;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &poly->x3 );
+        poly->u0 = poly->u2 = scroll / 4 % 128 + k % 2 * 64;
+        poly->u1 = poly->u3 = scroll / 4 % 128 + k % 2 * 64 + 64;
+        poly->v0 = poly->v1 = -D_80159218 / 2 % 128;
+        poly->v2 = poly->v3 = -D_80159218 / 2 % 128 + 64;
+        addPrim( &ot[511], poly );
+    }
+    addPrim( &ot[511], &D_8015A210[buf][0] );
+
+    for ( i = 0; i < 4; i++ ) {
+        poly = &D_80159DF0[buf][i];
+        p = &D_8015921C[i][0];
+        v.vz = p->vz;
+        v.vx = p->vx - 160;
+        v.vy = p->vy - 112;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &poly->x0 );
+        p = &D_8015921C[i][1];
+        v.vx = p->vx - 160;
+        v.vy = p->vy - 112;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &poly->x1 );
+        p = &D_8015921C[i][2];
+        v.vx = p->vx - 160;
+        v.vy = p->vy - 112;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &poly->x2 );
+        p = &D_8015921C[i][3];
+        v.vx = p->vx - 160;
+        v.vy = p->vy - 112;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &poly->x3 );
+        addPrim( &ot[511], poly );
+    }
+    addPrim( &ot[511], &D_8015A008[buf][1] );
+
+    band = &D_8015A258[buf];
+    v.vz = 0;
+    v.vx = -160;
+    v.vy = -48;
+    gte_ldv0( &v );
+    gte_rtps();
+    gte_stsxy( &band->x0 );
+    v.vx = 160;
+    v.vy = -48;
+    gte_ldv0( &v );
+    gte_rtps();
+    gte_stsxy( &band->x1 );
+    v.vx = -160;
+    v.vy = -32;
+    gte_ldv0( &v );
+    gte_rtps();
+    gte_stsxy( &band->x2 );
+    v.vx = 160;
+    v.vy = -32;
+    gte_ldv0( &v );
+    gte_rtps();
+    gte_stsxy( &band->x3 );
+    addPrim( &ot[511], band );
+    addPrim( &ot[511], &D_8015A240[buf] );
+    D_80159218++;
+}
+#endif
 
 /*
 ================

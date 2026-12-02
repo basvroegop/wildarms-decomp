@@ -8,7 +8,7 @@
 void func_801566AC( s32 n );
 void func_80156870( unk800D2D38_t *rec );
 void func_80156984( s32 n );
-void func_80156C9C( unk800D2D38_t *rec, char **argv, u32 arg );
+void func_80156C9C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
 void func_80157174( s32 n );
 void func_801573B4( unk800D2D38_t *rec );
 void func_80157674( s32 n );
