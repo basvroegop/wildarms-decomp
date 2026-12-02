@@ -1551,7 +1551,114 @@ void func_8017FB40( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     func_80079FA8( ctx, rec->unk_8[0].unk_4.unk_2C );
 }
 
-INCLUDE_ASM("asm/cdef05/nonmatchings/0", func_80180114);
+/*
+================
+func_80180114
+
+Effect handler: shows the model of each entry in use at scale 0, tipped a quarter (0x400) about
+x, in the record's colour; then grows the models (0x40 a frame) and turns them (0x40 about x and
+y, 0x10 about z), with a random colour slot (flag 0x4) once their delay is out, each after its
+delay unk_4.unk_0, lowering all but the first, and fades their colours by the record's step
+unk_6: up to 0x80 (step 2), then, with the step negated, down to 0 (step 3), when the record
+ends and takes one from D_800D3034
+================
+*/
+// R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
+// live at the exit)
+s32 func_80180114( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
+    // type of model->unk_4. R36: declared, unused
+    unk8012CD38_t           view;
+    UnkEffectEntry_80087A74 *entry;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                model->unk_1 |= 0x1;
+                entry->unk_4.unk_0 = 0;
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                model->unk_4.unk_4.vx = 0x400;
+                model->unk_4.unk_1C.vx = 0;
+                model->unk_4.unk_1C.vy = 0;
+                model->unk_4.unk_1C.vz = 0;
+                model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = rec->unk_6;
+                model->unk_1 |= 0x8;
+            }
+        }
+        break;
+    case 2:
+    case 3:
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                model->unk_4.unk_4.vz += 0x10;
+                model->unk_4.unk_4.vx += 0x40;
+                model->unk_4.unk_4.vy += 0x40;
+                model->unk_4.unk_1C.vx += 0x40;
+                model->unk_4.unk_1C.vy += 0x40;
+                model->unk_4.unk_1C.vz += 0x40;
+                move = &entry->unk_4;
+                if ( move->unk_0 != 0 ) {
+                    if ( --move->unk_0 == 0 ) {
+                        model->unk_1 |= 0x1;
+                    }
+                } else {
+                    if ( i != 0 ) {
+                        move->unk_2C.vz -= move->unk_4;
+                        func_8006CF9C( move, &model->unk_4 );
+                    }
+                    model->unk_2 = rand() & 7;
+                    if ( model->unk_6C[0] != 0 ) {
+                        model->unk_6C[0] += rec->unk_6;
+                    }
+                    if ( model->unk_6C[1] != 0 ) {
+                        model->unk_6C[1] += rec->unk_6;
+                    }
+                    if ( model->unk_6C[2] != 0 ) {
+                        model->unk_6C[2] += rec->unk_6;
+                    }
+                    model->unk_1 |= 0x4 | 0x8;
+                    if ( rec->unk_0 == 2 ) {
+                        if ( model->unk_6C[0] >= 0x80 ) {
+                            model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0x80;
+                        } else {
+                            live++;
+                        }
+                    } else if ( rec->unk_0 == 3 ) {
+                        if ( model->unk_6C[0] == 0 ) {
+                            entry->unk_0 &= ~0x1;
+                            model->unk_0 = 0;
+                            model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0;
+                        } else {
+                            live++;
+                        }
+                    }
+                }
+            }
+        }
+        if ( !live ) {
+            if ( rec->unk_0 == 2 ) {
+                rec->unk_0 = 3;
+                rec->unk_6 *= -1;
+            } else {
+                rec->unk_0 = 0;
+                D_800D3034--;
+            }
+        }
+        break;
+    }
+}
 
 /*
 ================
