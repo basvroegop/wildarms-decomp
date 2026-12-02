@@ -25,6 +25,18 @@ CFLAGS   = -O2 -G$(GSIZE) -quiet -w
 CPPFLAGS := -Iinclude -Iinclude/psyq -Isrc -D_LANGUAGE_C -DUSE_INCLUDE_ASM -undef -nostdinc -D__GNUC__=2 -Dmips -D__mips__
 # aspsx 2.6x (2.60-2.69 behave the same in maspsx): $gp+offset for the file's own .sdata, never for commons (AGENTS.md).
 MASPSX_FLAGS  = --aspsx-version=2.60 --expand-div --use-comm-section -G$(GSIZE)
+# The EU release (SCES-00321) is the same source built with a later compiler: Cygnus GCC 2.7.2-970404
+# (SN 32.3.7.0004, decompals' gcc-2.7.2-cdk), aspsx 2.6x as for US. make eucheck compiles our C with it
+# and compares with the EU code; the compiler and aspsx version were measured (reports/eucheck.md),
+# override EU_CC_VER / EU_CC1 / EU_ASPSX to measure again. The image has it in /opt/cc/2.7.2-cdk
+# (docker/Dockerfile); an older image gets it fetched into build/cc/.
+EU_CC_VER ?= 2.7.2-cdk
+EU_CC1    ?= $(or $(wildcard /opt/cc/$(EU_CC_VER)/cc1),build/cc/$(EU_CC_VER)/cc1)
+EU_ASPSX  ?= 2.60
+EU_MASPSX_FLAGS = --aspsx-version=$(EU_ASPSX) --expand-div --use-comm-section -G$(GSIZE)
+# The drafts: NON_MATCHING on, and every INCLUDE_ASM left out (a draft that sits next to its INCLUDE_ASM
+# instead of in its #else would otherwise define the function twice).
+NM_CPPFLAGS := -DNON_MATCHING '-DINCLUDE_ASM(FOLDER,NAME)='
 
 # Each module is one splat target: config/<m>.yaml, config/symbols.<m>.txt, src/<m>/, asm/<m>/, build/<m>.exe
 # (AGENTS.md section 1). boot = SCUS_946.08, opening = OPENING.EXE, main = WILDARMS.EXE.
@@ -54,6 +66,8 @@ build/ut0/%.o: GSIZE := 0
 # word D_800C7650, sits in .data in all three programs, reached with lui/lw, where -G8 puts it in .sdata.
 # None of its functions uses $gp, so one object fits all three programs.
 build/%/src/main/11BCC.o: GSIZE := 0
+# The EU cross-check's objects (build/eu/<m>/, build/eu-nm/<m>/, build/us-nm/<m>/) use the module's GSIZE too.
+$(foreach m,$(OVL_CDEF) $(OVL_CDGD) $(OVL_STG) ut0,$(foreach d,eu eu-nm us-nm,$(eval build/$(d)/$(m)/%.o: GSIZE := 0)))
 
 # Overlays that live inside an archive are cut out of it into build/blobs/<ARCHIVE>_<nn>.BIN, which is the
 # module's target (extracted/ is read-only): archive:entry size:overlay bytes per entry:entries, all in
@@ -93,6 +107,28 @@ build/blobs/.stamp: $(wildcard extracted/*.BIN)
 	set -e; for i in $(STG); do \
 	  t=$$(od -An -tu4 -j$$((i * 0x91000 + 12)) -N4 extracted/CDSTG.BIN); \
 	  dd if=extracted/CDSTG.BIN of=build/blobs/$$(printf 'CDSTG_%03d' $$i).BIN bs=64 \
+	     skip=$$((i * 0x91000 / 64)) count=$$(((t + 0x40) / 64)) status=none; \
+	done
+	touch $@
+
+# The EU release (SCES-00321) for the EU cross-check (make eucheck): extracted-eu/ (tools/dk mounts it,
+# never committed). Its archives have the US layout (same entry strides, overlay sizes and CDSTG EXEC
+# headers), so they are cut the same way, into build/blobs-eu/.
+blobs-eu: build/blobs-eu/.stamp
+
+build/blobs-eu/.stamp: $(wildcard extracted-eu/*.BIN)
+	@[ -f extracted-eu/WILDARMS.EXE ] || { echo "extracted-eu/: no EU files (WILDARMS_EU, tools/dk)"; exit 1; }
+	mkdir -p build/blobs-eu
+	set -e; for b in $(BLOBS); do \
+	  IFS=: read -r a stride n cnt <<< "$$b"; \
+	  for ((i = 0; i < cnt; i++)); do \
+	    dd if=extracted-eu/$$a.BIN of=build/blobs-eu/$$(printf '%s_%02d' $$a $$i).BIN bs=2048 \
+	       skip=$$((i * stride)) count=$$n status=none; \
+	  done; \
+	done
+	set -e; for i in $(STG); do \
+	  t=$$(od -An -tu4 -j$$((i * 0x91000 + 12)) -N4 extracted-eu/CDSTG.BIN); \
+	  dd if=extracted-eu/CDSTG.BIN of=build/blobs-eu/$$(printf 'CDSTG_%03d' $$i).BIN bs=64 \
 	     skip=$$((i * 0x91000 / 64)) count=$$(((t + 0x40) / 64)) status=none; \
 	done
 	touch $@
@@ -142,6 +178,27 @@ build/$(1)/%.o: %.c Makefile $$(HEADERS) $$$$(wildcard asm/*/nonmatchings/$$$$(n
 build/$(1)/%.o: %.bin
 	@mkdir -p $$(dir $$@)
 	$$(OBJCOPY) -I binary -O elf32-tradlittlemips -B mips $$< $$@
+
+# The EU cross-check's objects (make eucheck): the module's C units compiled with the EU compiler
+# (build/eu/), and the parked drafts (NON_MATCHING, INCLUDE_ASM left out) with the EU compiler
+# (build/eu-nm/) and with ours (build/us-nm/).
+$(1)_CO  := $$(foreach o,$$($(1)_O),$$(if $$(wildcard $$(patsubst build/$(1)/%.o,%.c,$$(o))),$$(o)))
+EU_OBJS_$(1) := $$(foreach d,eu eu-nm us-nm,$$(patsubst build/$(1)/%,build/$$(d)/$(1)/%,$$($(1)_CO)))
+
+build/eu/$(1)/%.o: %.c Makefile $$(HEADERS) $$$$(wildcard asm/*/nonmatchings/$$$$(notdir $$$$*)/*.s) build/tools/dmpsx $$(EU_CC1)
+	@mkdir -p $$(dir $$@)
+	$$(CPP) $$(CPPFLAGS) $$< | $$(EU_CC1) $$(CFLAGS) | $$(MASPSX) $$(EU_MASPSX_FLAGS) | $$(AS) $$(ASFLAGS_C) -o $$@
+	build/tools/dmpsx $$@
+
+build/eu-nm/$(1)/%.o: %.c Makefile $$(HEADERS) build/tools/dmpsx $$(EU_CC1)
+	@mkdir -p $$(dir $$@)
+	$$(CPP) $$(CPPFLAGS) $$(NM_CPPFLAGS) $$< | $$(EU_CC1) $$(CFLAGS) | $$(MASPSX) $$(EU_MASPSX_FLAGS) | $$(AS) $$(ASFLAGS_C) -o $$@
+	build/tools/dmpsx $$@
+
+build/us-nm/$(1)/%.o: %.c Makefile $$(HEADERS) build/tools/dmpsx
+	@mkdir -p $$(dir $$@)
+	$$(CPP) $$(CPPFLAGS) $$(NM_CPPFLAGS) $$< | $$(CC1) $$(CFLAGS) | $$(MASPSX) $$(MASPSX_FLAGS) | $$(AS) $$(ASFLAGS_C) -o $$@
+	build/tools/dmpsx $$@
 endef
 $(foreach m,$(MODULES),$(eval $(call MODULE_RULES,$(m))))
 
@@ -164,9 +221,11 @@ check: all
 #                                  the exact ones (options and steps: tools/src/twinport.c; -n dry run,
 #                                  -a every twin group with a C member)
 #   build/tools/dmpsx [-v] x.o     GTE placeholders to COP2 commands (run by the C object rule)
+#   make eucheck [M=] [F=] [V=1]   the EU cross-check: our C compiled with the EU release's compiler
+#                                  against the EU code (tools/src/eucheck.c, reports/eucheck.md)
 HOSTCC     := gcc
 HOSTCFLAGS := -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare
-TOOL_MAINS := fdiff rulecheck progress dmpsx twins twinport
+TOOL_MAINS := fdiff rulecheck progress dmpsx twins twinport eucheck
 TOOL_LIB   := $(filter-out $(TOOL_MAINS:%=tools/src/%.c),$(wildcard tools/src/*.c))
 
 build/tools/%: tools/src/%.c $(TOOL_LIB) tools/src/common.h
@@ -199,7 +258,24 @@ twins: all blobs build/tools/twins
 twinport: all blobs build/tools/twinport build/tools/rulecheck
 	@build/tools/twinport $(A)
 
+# make eucheck [M="main cdef08"] [F="f1 f2"] [V=1] [A="-a"]: the EU cross-check (tools/src/eucheck.c,
+# reports/eucheck.md). Compiles every C unit of the modules with the EU compiler (and the drafts with
+# both compilers), finds every US function's EU counterpart and compares. -k: a draft that does not
+# compile only loses that unit's drafts (the tool says which objects are missing).
+eucheck: all blobs blobs-eu build/tools/eucheck build/tools/dmpsx $(EU_CC1)
+	@m=$$(build/tools/eucheck -l $(foreach m,$(or $(M),$(MODULES)),-m $(m))); \
+	  $(MAKE) --no-print-directory -k eu-objs EUM="$$m" >/dev/null 2>build/eucheck-compile.log \
+	  || echo "eucheck: some objects did not compile (build/eucheck-compile.log)"
+	@build/tools/eucheck $(foreach m,$(or $(M),$(MODULES)),-m $(m)) $(if $(V),-v) $(A) $(F)
+
+eu-objs: $(foreach m,$(EUM),$(EU_OBJS_$(m)))
+
+# The EU compiler for an image that predates it (decompals/old-gcc, as in docker/Dockerfile).
+build/cc/%/cc1:
+	mkdir -p $(dir $@)
+	curl -sSL https://github.com/decompals/old-gcc/releases/download/0.17/gcc-$*.tar.gz | tar xz -C $(dir $@)
+
 clean:
 	rm -rf build/*/ build/*.elf build/*.exe build/*.map
 
-.PHONY: all blobs split check clean tools diff rules progress drafts twins twinport
+.PHONY: all blobs blobs-eu split check clean tools diff rules progress drafts twins twinport eucheck eu-objs

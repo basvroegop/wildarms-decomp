@@ -24,4 +24,8 @@ RUN git clone -q https://github.com/matt-kempster/m2c /opt/m2c && git -C /opt/m2
 ARG PERMUTER=860b6d95b5350c2677c89b0c195c7bf3bb6bad0b
 RUN git clone -q https://github.com/simonlindholm/decomp-permuter /opt/permuter && git -C /opt/permuter checkout -q $PERMUTER && \
     /opt/venv/bin/pip install --no-cache-dir toml Levenshtein
+# The EU release's compiler (Cygnus 2.7.2-970404, SN 32.3.7.0004) for make eucheck (reports/eucheck.md).
+RUN mkdir -p /opt/cc/2.7.2-cdk && \
+    curl -sSL https://github.com/decompals/old-gcc/releases/download/$OLDGCC/gcc-2.7.2-cdk.tar.gz \
+    | tar xz -C /opt/cc/2.7.2-cdk
 WORKDIR /work
