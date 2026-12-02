@@ -508,8 +508,6 @@ s32 func_8017D3BC( UnkCtx_80071C48 *ctx, VECTOR *pos, SVECTOR *rot )
     return 0;
 }
 
-INCLUDE_ASM("asm/cdgd01/nonmatchings/20", func_8017D4A4);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017D4A4
@@ -517,13 +515,13 @@ func_8017D4A4
 Effect handler. Step 1: shows each entry's obj (kind unk_1, 1) and sets its move: from its
 place 1000 out along unk_0 to 150 out, 64 frames. Step 2: steps each move until its frames run
 out, then drops the obj; the record ends when no entry is left, and takes one from D_800D3034
-NON_MATCHING: group B (unused stack), the 0x50 family: retail keeps model and obj at sp+0x60 with
-0x50 bytes of locals below them that nothing reads (as cdgd19 func_8017CEE8). The code is exact with
-them (tested).
 ================
 */
 void func_8017D4A4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 {
+    // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
+    // type of obj->unk_4. R36: declared, unused
+    unk8012CD38_t           view;
     UnkEffectEntry_80087A74 *entry;
     UnkModel_800789BC       *model;
     UnkObj_800A17F0         *obj;
@@ -562,7 +560,7 @@ void func_8017D4A4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 move = &entry->unk_4;
                 func_8006C250( move );
                 func_8006CF9C( move, &obj->unk_4 );
-                if ( entry->unk_4.unk_4 != 0 ) {
+                if ( move->unk_4 != 0 ) {
                     live++;
                 } else {
                     entry->unk_0 &= ~0x1;
@@ -577,7 +575,6 @@ void func_8017D4A4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         break;
     }
 }
-#endif
 
 /*
 ================
