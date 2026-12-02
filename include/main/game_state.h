@@ -540,7 +540,9 @@ typedef struct {
                                     // func_8015DB48 sets the place's to 1)
     u8              unk_90[0xC];
     s32             unk_9C;         // a place index (cdstg027's func_8015E310 loads it as a word)
-    u8              unk_A0[0x1C];
+    u8              unk_A0[0x18];
+    s32             unk_B8;         // the map programs: cdstg046's func_80159500 tests it for 1
+                                    // and clears it
     s32             unk_BC;         // a place, x and z: cdstg046 saves an actor's position
     s32             unk_C0;         // here and puts it back (func_8015A070, func_8015A198)
     u8              unk_C4[0x8];

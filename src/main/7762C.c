@@ -21,20 +21,13 @@ s32 D_800D2CC4;
 u8  D_800D2AD8;
 u8  D_800D2ADC[8];
 
-#ifdef NON_MATCHING
-// NON_MATCHING: same calls, branches and frame; loop wall. GCC strength-reduces the
-// rec->unk_8[i - 1] address of the first inner loop into its own induction register, where
-// retail recomputes ( i - 1 ) << 6 each time; the extra register pushes idx and the hoisted
-// constant 1 out of $s7/$fp. Index, pointer and record-pointer spellings tried. Sweep
-// (2026-12-01): the near twin func_800A1C6C (8CCB8, `make twins A="-t"`) walks an entry pointer
-// and assigns in the tests; ported here it is worse (168 of 170 words): retail indexes
-// rec->unk_8[i] through its own induction pointer, so the index form stays
 /*
 ================
 func_800877E8
 
 Starts an effect of kind with the n entries src in a free one of ctx's 32 effect records, each
-with a free model or obj (func_8006DBF8, from 0x47 down); returns its index, or -1
+with a free model or obj (func_8006DBF8, from 0x47 down); returns its index, or -1. Each entry
+is copied from src and then marked in use (bit 0 of unk_0)
 ================
 */
 s32 func_800877E8( UnkCtx_80071C48 *ctx, s32 kind, s32 n, UnkEffectEntry_80087A74 *src )
@@ -54,17 +47,17 @@ s32 func_800877E8( UnkCtx_80071C48 *ctx, s32 kind, s32 n, UnkEffectEntry_80087A7
         rec->unk_2 = kind;
         rec->unk_4 = n;
         for ( i = 0; i < rec->unk_4; i++, src++ ) {
-            rec->unk_8[i].unk_0 = src->unk_0 | 0x1;
+            rec->unk_8[i].unk_0 = src->unk_0;
+            rec->unk_8[i].unk_0 |= 0x1;
             rec->unk_8[i].unk_1 = src->unk_1;
             rec->unk_8[i].unk_3 = src->unk_3;
             if ( i != 0 ) {
-                rec->unk_8[i].unk_2 = func_8006DBF8( ctx, rec->unk_8[i - 1].unk_2 - 1, rec, i );
-                if ( rec->unk_8[i].unk_2 == 0xFF ) {
+                if ( ( rec->unk_8[i].unk_2 =
+                           func_8006DBF8( ctx, rec->unk_8[i - 1].unk_2 - 1, rec, i ) ) == 0xFF ) {
                     return -1;
                 }
             } else {
-                rec->unk_8[0].unk_2 = func_8006DBF8( ctx, 0x47, rec, 0 );
-                if ( rec->unk_8[0].unk_2 == 0xFF ) {
+                if ( ( rec->unk_8[0].unk_2 = func_8006DBF8( ctx, 0x47, rec, 0 ) ) == 0xFF ) {
                     return -1;
                 }
             }
@@ -87,9 +80,6 @@ s32 func_800877E8( UnkCtx_80071C48 *ctx, s32 kind, s32 n, UnkEffectEntry_80087A7
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/7762C", func_800877E8);
-#endif
 
 /*
 ================
@@ -965,11 +955,9 @@ void func_800893A8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 kind )
 }
 
 #ifdef NON_MATCHING
-// NON_MATCHING: frame wall. Retail's frame is 8 bytes larger (vars = 8: the saved registers start
-// at 0x18) and its registers are shifted by one (flags in $s1, the target in $s0, ret in $s7),
-// with otherwise the same code. A local for flags & 0x800, the forms of frames and of the
-// D_800D2884 count tried; the 8 bytes look like the phantom slot of a pseudo left dead
-// (AGENTS.md, checker conventions), source not found.
+// NON_MATCHING (12 of 242 words): flags and the target swap $s0 and $s1, all else exact. The
+// frame and register shift came from the count of frames: written as an if/else on flags & 0xFF
+// (EU's code has that shape too, make eucheck: EU@cdk 5 words) it gives retail's 0x40 frame.
 /*
 ================
 func_80089688
@@ -988,12 +976,12 @@ s32 func_80089688( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     UnkGroup_80071C48   *group;
     s32                 ret;
     s32                 i;
-    s32                 n;
 
     ret = 0;
-    frames = D_800C964C[1];
     if ( !( flags & 0x800 ) ) {
         frames = D_800C964C[0];
+    } else {
+        frames = D_800C964C[1];
     }
     target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6];
     switch ( unit->unk_18D ) {
@@ -1012,11 +1000,11 @@ s32 func_80089688( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         if ( obj->unk_A38.unk_14 == frames[D_800D2888] + 1 ) {
             unit->unk_18D++;
             obj->unk_A38.unk_C |= 0x1;
-            n = flags & 0xFF;
-            if ( n == 0 ) {
-                n = -1;
+            if ( ( flags & 0xFF ) == 0 ) {
+                D_800D2884 = -1;
+            } else {
+                D_800D2884 = flags & 0xFF;
             }
-            D_800D2884 = n;
             func_800641E0( 0x180000 );
             if ( act != NULL ) {
                 act( ctx, unit, target, 0 );
@@ -1067,10 +1055,6 @@ s32 func_80089688( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 INCLUDE_ASM("asm/main/nonmatchings/7762C", func_80089688);
 #endif
 
-#ifdef NON_MATCHING
-// NON_MATCHING: frame wall, as func_80089688. Retail's frame is 0x50 with 0x14 bytes at 0x14 that
-// no instruction touches (ret spilled to 0x10); GCC here gives 0x40. An unused stack area
-// (AGENTS.md, deferred decisions); the code after the frame is not verified.
 /*
 ================
 func_80089A50
@@ -1088,14 +1072,14 @@ s32 func_80089A50( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     UnkGroup_80071C48   *group;
     s32                 ret;
     s32                 i;
-    s32                 n;
     s32                 k;
 
-    frames = D_800C964C[1];
+    ret = 0;
     if ( !( flags & 0x800 ) ) {
         frames = D_800C964C[0];
+    } else {
+        frames = D_800C964C[1];
     }
-    ret = 0;
     target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6];
     switch ( unit->unk_18D ) {
     case 0:
@@ -1113,11 +1097,11 @@ s32 func_80089A50( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         if ( obj->unk_A38.unk_14 == frames[D_800D2888] + 1 ) {
             unit->unk_18D++;
             obj->unk_A38.unk_C |= 0x1;
-            n = flags & 0xFF;
-            if ( n == 0 ) {
-                n = -1;
+            if ( ( flags & 0xFF ) == 0 ) {
+                D_800D2884 = -1;
+            } else {
+                D_800D2884 = flags & 0xFF;
             }
-            D_800D2884 = n;
             func_800641E0( 0x180000 );
             if ( act != NULL ) {
                 act( ctx, unit, target, 0 );
@@ -1177,9 +1161,6 @@ s32 func_80089A50( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/7762C", func_80089A50);
-#endif
 
 /*
 ================
@@ -1731,6 +1712,8 @@ INCLUDE_ASM("asm/main/nonmatchings/7762C", func_8008AF94);
 #endif
 
 #ifdef NON_MATCHING
+// (2026-12-02, lane 14) frames for flag 0x10 as an if/else: same US bytes, and EU (make eucheck)
+// goes from 140 words off to the same 2 words as US, so the remaining wall is in both builds.
 // NON_MATCHING: 3 words, the schedule of the step-0 loop's set-up only (retail loads the -1 into
 // $a0 before i = 7, here after: the -1 is the first insn of the join block, which the then-arm's
 // j steals into its delay slot; for/do/while forms, for ( i = 8; --i >= 0; ), the place of i = 7
@@ -1767,9 +1750,10 @@ s32 func_8008B468( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 
     ret = 0;
     if ( flags & 0x10 ) {
-        frames = D_800C9724[2];
         if ( unit->unk_18D < 5 ) {
             frames = D_800C9724[1];
+        } else {
+            frames = D_800C9724[2];
         }
     } else {
         frames = D_800C9724[0];
@@ -1977,6 +1961,8 @@ void func_8008BC58( void )
 }
 
 #ifdef NON_MATCHING
+// (2026-12-02, lane 14) the loop variables declared per case block, as in func_8008CC7C (450 ->
+// 408 words).
 // NON_MATCHING: the register wall of func_8008CC7C (frame 0x70 here, 0x58 in retail: GCC here
 // gives act a saved register and spills the loop bounds, retail reads act from its incoming
 // slot). The code after the frame is not verified.
@@ -1994,16 +1980,17 @@ s32 func_8008BC8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 {
     UnkUnit_80071C48    *target;
     s32                 ret;
-    s32                 i;
-    s32                 first;
-    s32                 end;
-    s32                 group;
-    s32                 j;
-    s32                 n;
 
     ret = 0;
     switch ( unit->unk_18D ) {
-    case 0:
+    case 0: {
+        s32                 i;
+        s32                 first;
+        s32                 end;
+        s32                 group;
+        s32                 j;
+        s32                 n;
+
         unit->unk_18D++;
         func_8008BC58();
         if ( start != NULL ) {
@@ -2049,8 +2036,16 @@ s32 func_8008BC8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             func_80081E2C( ctx, target );
         }
         break;
+    }
     case 1:
         if ( D_800D3034 <= 0 ) {
+            s32                 i;
+            s32                 first;
+            s32                 end;
+            s32                 group;
+            s32                 j;
+            s32                 n;
+
             D_800D3034 = 0;
             unit->unk_18D++;
             n = 0;
@@ -2083,6 +2078,13 @@ s32 func_8008BC8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         break;
     case 2:
         if ( D_800D3034 <= 0 ) {
+            s32                 i;
+            s32                 first;
+            s32                 end;
+            s32                 group;
+            s32                 j;
+            s32                 n;
+
             D_800D3034 = 0;
             n = 0;
             if ( unit->unk_128->unk_6 < 0 ) {
@@ -2340,6 +2342,11 @@ INCLUDE_ASM("asm/main/nonmatchings/7762C", func_8008C438);
 #endif
 
 #ifdef NON_MATCHING
+// (2026-12-02, lane 14) the loop variables declared per case block: end then gets $fp and the
+// frame shrinks (298 -> 255 words, frame 0x58 against 0x50, ctx in $s3 as retail); slot read
+// before the test as retail does. Left: in step 1 GCC strength-reduces &ctx->unk_54[i] into its
+// own register (cc1 -dL: "giv ... reduced", 62 vs 60 insns in the outer loop), which spills end
+// to 0x18; retail recomputes it, so its step-1 loop has at least 63 insns (source not found).
 // NON_MATCHING: register wall (allocation). Same calls, branches and stack use of ret; GCC here
 // keeps act in a saved register and spills end and slotFn (frame 0x68), where retail keeps end in
 // $fp and slotFn in $s4 and reads act from its incoming slot each time (frame 0x50). Declaration
@@ -2359,16 +2366,17 @@ s32 func_8008CC7C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 {
     UnkUnit_80071C48    *target;
     s32                 ret;
-    s32                 i;
-    s32                 first;
-    s32                 end;
-    s32                 group;
-    s32                 j;
-    s32                 n;
 
     ret = 0;
     switch ( unit->unk_18D ) {
-    case 0:
+    case 0: {
+        s32             i;
+        s32             first;
+        s32             end;
+        s32             group;
+        s32             j;
+        s32             n;
+
         unit->unk_18D++;
         func_8008BC58();
         if ( start != NULL ) {
@@ -2410,8 +2418,17 @@ s32 func_8008CC7C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             }
         }
         break;
+    }
     case 1:
         if ( D_800D3034 <= 0 ) {
+            s32                 i;
+            s32                 slot;
+            s32                 first;
+            s32                 end;
+            s32                 group;
+            s32                 j;
+            s32                 n;
+
             D_800D3034 = 0;
             n = 0;
             if ( unit->unk_128->unk_6 < 0 ) {
@@ -2424,10 +2441,13 @@ s32 func_8008CC7C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 for ( i = first; i < end; i++ ) {
                     group = ( unit->unk_128->unk_4 < 0 ) ? ctx->unk_54[i] : unit->unk_128->unk_4;
                     for ( j = 0; j < ctx->unk_64[group].unk_A; j++, n++ ) {
-                        if ( D_80104458[n].unk_4 != NULL ) {
+                        slot = ctx->unk_64[group].unk_C[j];
+                        if ( D_80104458[n].unk_4 == NULL ) {
+                            if ( slotFn != NULL ) {
+                                slotFn( ctx, group, slot );
+                            }
+                        } else {
                             func_80081C1C( ctx, D_80104458[n].unk_0, D_80104458[n].unk_4 );
-                        } else if ( slotFn != NULL ) {
-                            slotFn( ctx, group, ctx->unk_64[group].unk_C[j] );
                         }
                     }
                 }

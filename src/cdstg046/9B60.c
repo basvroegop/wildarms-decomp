@@ -320,13 +320,11 @@ func_80159500
 
 Actor behaviour: the actor walks one of eight routes (D_8015A4B8, picked at random) leg by leg,
 swaying about its path while a leg has no step, and spawns func_8015926C's record now and then;
-states 100..103 (when D_8010DFB8's word at +0xB8 is 1) stop it, play entries 18..20 and clear
-the word again
+states 100..103 (when D_8010DFB8's unk_B8 is 1) stop it, play entries 18..20 and clear it
+again
 
-Parked (2026-12-02), needs the header request for unk8010DFB8_t.unk_B8 (the draft reaches the
-word through a cast until then). With a local header copy that has the member it is 2 places
-off: retail loads D_8015F634 at the top, before the state test, and uses it only for the first
-rsin (only a single-use local gives that; the permuter's best state is the same local), and the
+Parked (2026-12-02), 2 places off: retail loads D_8015F634 at the top, before the state test,
+and uses it only for the first rsin (only a single-use local gives that; the permuter's best state is the same local), and the
 registers of rand() % 8 and the route's start (x, z) in state 0
 ================
 */
@@ -350,7 +348,7 @@ void func_80159500( s32 n, UnkActor_8003ADE8 *actor )
         }
         actor->unk_3C.unk_4 = D_8015A5C4 + D_8015A5B8;
         actor->unk_3C.unk_8 = D_8015A5C8 + D_8015A5BC;
-        if ( *(s32 *)&D_8015F634->unk_44->unk_A0[0x18] == 1 ) {
+        if ( D_8015F634->unk_44->unk_B8 == 1 ) {
             actor->unk_8D = 100;
         }
     }
@@ -477,7 +475,7 @@ void func_80159500( s32 n, UnkActor_8003ADE8 *actor )
         if ( func_801594B4( actor ) ) {
             actor->unk_8D = 0;
             actor->unk_C.unk_14 = -1;
-            *(s32 *)&D_8015F634->unk_44->unk_A0[0x18] = 0;
+            D_8015F634->unk_44->unk_B8 = 0;
         }
         break;
     }

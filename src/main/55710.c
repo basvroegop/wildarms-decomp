@@ -4,6 +4,8 @@
 #include "common.h"
 #include <libapi.h>
 #include <rand.h>
+#include <memory.h>
+#include <strings.h>
 #include "main/main.h"
 
 // BUG: the original compiled this unit against a pointer declaration of 13CAC's layer counts
@@ -16,6 +18,8 @@ extern s32              *D_8012D790;    // RULE-EXCEPTION: R2, decision I (see a
 s32 D_800D2A28;
 s32 D_800D2A2C;
 s32 D_800D2A30;
+u8 D_800D2A38;
+u8 D_800D2A3C;
 
 // .sbss commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2)
 u8 D_800D2CAA;
@@ -44,6 +48,9 @@ s32 D_800D2E74;
 s32 D_800D2E7C;
 s16 D_800D2E68;
 s16 D_800D2EAA;
+s16 D_800D2EA8;
+s16 D_800D2EB4;
+s16 D_800D2EB6;
 s32 D_800D2EB0;
 s16 D_800D2EC4;
 s16 D_800D2EE0;
@@ -667,23 +674,20 @@ void func_800678EC( UnkCtx_80071C48 *ctx )
     D_800D3034 = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067B5C);
-#ifdef NON_MATCHING
 /*
 ================
 func_80067B5C
 
 Sets up the field model of the battle: file 0 of kind 1 in ctx->unk_6DB4, its textures at
 0x1C0, 0x100 with CLUT row 0x1ED, the view unk_6D68, the grey colour 0x80 (red for field 10)
-and the colour of D_800C8BCC[D_800D2EC4]
-
-NON_MATCHING: every instruction is exact, but retail's frame is 8 bytes larger (one phantom slot,
-a pseudo left dead; AGENTS.md "Fantoomframe"). Tried: tex for every store, the colour stores
-one by one, &D_800C8BCC[...]-> reads, an inline helper for the three file pointers
+and the colour of D_800C8BCC[D_800D2EC4]. The 8 bytes at sp+0x18 that nothing touches are a
+declared local (decision B3); RECT is a guess, as in func_80067D60
 ================
 */
 s32 func_80067B5C( UnkCtx_80071C48 *ctx )
 {
+    // R36: declared, unused; EU (cdk) keeps the same 0x8 (make eucheck: mixed)
+    RECT            rect;
     UnkTex_8006C95C *tex;
     u_long          *file;
 
@@ -710,7 +714,6 @@ s32 func_80067B5C( UnkCtx_80071C48 *ctx )
     func_80076DF0( tex );
     return 0;
 }
-#endif
 
 /*
 ================
@@ -742,44 +745,43 @@ void func_80067D30( void )
     func_8002EFC0();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067D60);
-#ifdef NON_MATCHING
 /*
 ================
 func_80067D60
 
 Loads file 1 of kind 1 into each of the 72 records of D_800D2C60 and sets up their pointers
-into it, flags and scale 0x1000 (ctx is not read)
-
-NON_MATCHING: only the frame: retail's is 0x30, GCC here makes 0x28 (8 bytes that nothing
-reads, an unused stack area as in AGENTS.md's deferred decisions). Tried: a local for the file,
-chained stores, a do-while
+into it, flags and scale 0x1000 (ctx is not read). The 8 bytes at sp+0x10 that nothing touches
+are a declared local (decision B3); RECT is a guess: the unit's file loaders (func_80069CE0) use
+one, and nothing in the bytes tells the type
 ================
 */
 s32 func_80067D60( UnkCtx_80071C48 *ctx )
 {
+    // R36: declared, unused; EU (cdk) keeps the same 0x8 (make eucheck: source)
+    RECT            rect;
     UnkObj_800A17F0 *obj;
+    UnkMdl_800761D4 *mdl;
     s32             i;
 
     for ( i = 0; i < 72; i++ ) {
         obj = &D_800D2C60[i];
-        obj->unk_50.unk_0 = func_8006760C( 1, 1 );
-        obj->unk_50.unk_4 = (u8 *)obj->unk_50.unk_0 + ( obj->unk_50.unk_0[0] + 16 );
-        obj->unk_50.unk_8 = (u8 *)obj->unk_50.unk_0 + ( obj->unk_50.unk_0[1] + 16 );
-        obj->unk_50.unk_C = (u8 *)obj->unk_50.unk_0 + ( obj->unk_50.unk_0[2] + 16 );
-        obj->unk_50.unk_10 = (u8 *)obj->unk_50.unk_0 + ( obj->unk_50.unk_0[3] + 16 );
-        obj->unk_50.unk_1A = -1;
-        obj->unk_50.unk_16 = 1;
-        obj->unk_50.unk_18 = 0;
-        obj->unk_50.unk_15 = 0;
-        obj->unk_50.unk_14 = 0;
+        mdl = &obj->unk_50;
+        mdl->unk_0 = func_8006760C( 1, 1 );
+        mdl->unk_4 = (u8 *)mdl->unk_0 + ( mdl->unk_0[0] + 16 );
+        mdl->unk_8 = (u8 *)mdl->unk_0 + ( mdl->unk_0[1] + 16 );
+        mdl->unk_C = (u8 *)mdl->unk_0 + ( mdl->unk_0[2] + 16 );
+        mdl->unk_10 = (u8 *)mdl->unk_0 + ( mdl->unk_0[3] + 16 );
+        mdl->unk_1A = -1;
+        mdl->unk_16 = 1;
+        mdl->unk_18 = 0;
+        mdl->unk_15 = 0;
+        mdl->unk_14 = 0;
         obj->unk_70.vz = 0x1000;
         obj->unk_70.vy = 0x1000;
         obj->unk_70.vx = 0x1000;
     }
     return 0;
 }
-#endif
 
 /*
 ================
@@ -1685,9 +1687,170 @@ s32 func_8006933C( s32 mode, s32 i, s32 offset, u_long *buf, s32 size )
     return done;
 }
 
-INCLUDE_RODATA("asm/main/nonmatchings/55710", D_8001E50C);
+/*
+================
+func_80069604
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80069604);
+Loads one of the battle's files, by kind: 1 the field (D_800D2EC4) to 0x80183000, 2 and 5 the
+monsters to 0x801A3000 (file 2 with D_8010DFB8's variable 19 set, else 1), 3 and 4 the two
+parts of D_800D2EAA's file to 0x801D0000 and 0x801D0800, 6 the summon place D_800D2EB4, 7 file
+D_800D2EB6 + 5 to 0x8017C000. With D_800D2C4E bit 0x80 the file is read from the disc a step
+per call (func_8006933C; kind 1 by its own state D_800D301C), and kind 10 * k first polls the
+read in progress; without it kind 10 * k copies the file from the development kit's memory at
+0x80200000.. or reads it by name (func_800236A0). cont 0 starts a new read. Returns 1 once
+the file is in; func_80090540 runs when a kind 6 or 7 read has just finished
+================
+*/
+s32 func_80069604( s32 kind, s32 cont )
+{
+    char    path[2][100];
+    s32     done;
+    s32     state;
+    s32     ret;
+    s32     n;          // RULE-EXCEPTION: R30, the file number of kinds 2 and 5 and the offset
+                        // of the others: retail builds the file number in $a2, the offset's
+                        // register, and copies it to $a1 for the call (a local of its own
+                        // goes straight to $a1)
+    s32     size;
+
+    done = 0;
+    if ( cont == 0 ) {
+        D_800D2A2C = 0;
+    }
+    state = D_800D2A2C;
+    switch ( kind ) {
+    case 1:
+        D_800D2A2C = 0;
+        n = D_800D2EC4 * 0x3A000;
+        if ( D_800D2C4E & 0x80 ) {
+            switch ( D_800D301C ) {
+            case 0:
+                func_800234C0( D_800D2EA0, n );
+                D_800D301C++;
+                break;
+            case 1:
+                ret = func_80023314();
+                if ( ret < 0 ) {
+                    D_800D301C--;
+                } else if ( ret == 0 ) {
+                    func_8002356C( D_800D2EA0, (u_long *)0x80183000, 0x3A000 );
+                    D_800D301C++;
+                }
+                break;
+            case 2:
+                ret = func_8002338C();
+                if ( ret < 0 ) {
+                    D_800D301C = 0;
+                } else if ( ret == 0 ) {
+                    done = 1;
+                    D_800D301C = -1;
+                }
+                break;
+            }
+        } else {
+            memcpy( (void *)0x80183000, (void *)0x80200000, 0x3A000 );
+            D_800D301C = -1;
+        }
+        break;
+    case 20:
+    case 50:
+        if ( D_800D2C4E & 0x80 ) {
+            done = func_8006933C( 0, 0, 0, NULL, 0 );
+        } else {
+            if ( kind == 50 ) {
+                memcpy( (void *)0x801A3000, (void *)0x80280000, 0x2D000 );
+            } else {
+                memcpy( (void *)0x801A3000, (void *)0x80280000, 0x35800 );
+            }
+            break;
+        }
+        // fall through
+    case 2:
+    case 5:
+        if ( kind == 5 || kind == 50 ) {
+            size = 0x2D000;
+        } else {
+            size = 0x35800;
+        }
+        n = 1;
+        if ( D_8010DFB8.unk_0[19].n != 0 ) {
+            n = 2;
+        }
+        if ( D_800D2C4E & 0x80 ) {
+            done = func_8006933C( 1, n, 0, (u_long *)0x801A3000, size );
+        }
+        break;
+    case 30:
+        if ( D_800D2C4E & 0x80 ) {
+            func_8006933C( 0, 0, 0, NULL, 0 );
+        } else {
+            memcpy( (void *)0x801D0000, (void *)0x80300000, 0x20000 );
+            break;
+        }
+        // fall through
+    case 3:
+        n = D_800D2EAA * 0x47800;
+        if ( D_800D2C4E & 0x80 ) {
+            done = func_8006933C( 1, 3, n, (u_long *)0x801D0000, 0x20000 );
+        }
+        break;
+    case 40:
+        if ( D_800D2C4E & 0x80 ) {
+            func_8006933C( 0, 0, 0, NULL, 0 );
+        } else {
+            memcpy( (void *)0x801D0800, (void *)0x80380000, 0x27800 );
+            break;
+        }
+        // fall through
+    case 4:
+        n = D_800D2EAA * 0x47800 + 0x20000;
+        if ( D_800D2C4E & 0x80 ) {
+            done = func_8006933C( 1, 3, n, (u_long *)0x801D0800, 0x27800 );
+        }
+        break;
+    case 60:
+        if ( D_800D2C4E & 0x80 ) {
+            func_8006933C( 0, 0, 0, NULL, 0 );
+        } else {
+            strcpy( path[0], D_800C8D68[D_800D2EB4] );
+            strcpy( path[1], "BATL\\BIN\\" );
+            strcat( path[1], D_800C8D68[D_800D2EB4] + 1 );
+            func_800236A0( path[0], D_800C7614[0], (void *)0x801A3000, 0x2000 );
+            func_800236A0( path[1], D_800C7614[2], (void *)0x801A5000, 0x2B000 );
+        }
+        // fall through
+    case 6:
+        n = D_800D2EB4 * 0x2D000;
+        if ( D_800D2C4E & 0x80 ) {
+            done = func_8006933C( 1, 4, n, (u_long *)0x801A3000, 0x2D000 );
+            if ( D_800D2A2C == 99 && state != D_800D2A2C ) {
+                func_80090540();
+            }
+        } else if ( kind == 60 ) {
+            func_80090540();
+        }
+        break;
+    case 70:
+        if ( D_800D2C4E & 0x80 ) {
+            func_8006933C( 0, 0, 0, NULL, 0 );
+        } else {
+            func_800236A0( D_800C8D34[D_800D2DB0], D_800C7614[0], (void *)0x8017C000, 0x7000 );
+        }
+        // fall through
+    case 7:
+        n = D_800D2EA8 * 0x7000;
+        if ( D_800D2C4E & 0x80 ) {
+            done = func_8006933C( 1, D_800D2EB6 + 5, n, (u_long *)0x8017C000, 0x7000 );
+            if ( D_800D2A2C == 99 && state != D_800D2A2C ) {
+                func_80090540();
+            }
+        } else if ( kind == 70 ) {
+            func_80090540();
+        }
+        break;
+    }
+    return done;
+}
 
 /*
 ================
@@ -2020,14 +2183,306 @@ POLY_FT4 *func_8006AAB4( UnkNum_8007DDBC *num, s32 i, POLY_FT4 *prim )
     return next;
 }
 
-INCLUDE_RODATA("asm/main/nonmatchings/55710", D_8001E518);
+/*
+================
+func_8006AC30
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006AC30);
+Stacks the n number records in list (kind 0: the party's, 1: the others') so that they do not
+cover each other: takes the box of their D_800D2C3C records on screen (kind 1 first projects
+every live unit again, lifted to the mean height of the units), then gives each record a y
+offset in D_800DCA58: to the box's mean y when the box is flat, minus the records before it on
+the same unit (D_800DCA40), and a sway along the depth (rcos of its place in the box)
+================
+*/
+void func_8006AC30( UnkCtx_80071C48 *ctx, u8 *list, u8 n, s32 kind )
+{
+    SVECTOR             pos;
+    SVECTOR             box[2] = { { 320, 240, 0x800, 0 }, { 0, 0, 0, 0 } };  // min, max of
+                                    // x, y and the depth; pad: the sums of y and the heights
+    long                p;
+    long                flag;
+    UnkNum_8007DDBC     *num;
+    UnkObj_8008E14C     *obj;
+    UnkGroup_80071C48   *group;
+    UnkUnit_80071C48    *unit;
+    s32                 count;
+    s32                 dy;
+    s32                 avg;
+    s32                 dz;
+    s32                 step;
+    s32                 scale;
+    s32                 angle;
+    s32                 i;
+    s32                 j;
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006B530);
+    if ( kind == 0 ) {
+        for ( i = 0; i < n; i++ ) {
+            num = &ctx->unk_7120[list[i]];
+            obj = &D_800D2C3C[num->unk_58];
+            if ( obj->unk_54.xy.vx < box[0].vx ) {
+                box[0].vx = obj->unk_54.xy.vx;
+            }
+            if ( obj->unk_54.xy.vx > box[1].vx ) {
+                box[1].vx = obj->unk_54.xy.vx;
+            }
+            if ( obj->unk_54.xy.vy < box[0].vy ) {
+                box[0].vy = obj->unk_54.xy.vy;
+            }
+            if ( obj->unk_54.xy.vy > box[1].vy ) {
+                box[1].vy = obj->unk_54.xy.vy;
+            }
+            if ( obj->unk_58 < box[0].vz ) {
+                box[0].vz = obj->unk_58;
+            }
+            if ( obj->unk_58 > box[1].vz ) {
+                box[1].vz = obj->unk_58;
+            }
+            box[0].pad += obj->unk_54.xy.vy;
+        }
+        count = n;
+    } else {
+        count = 0;
+        for ( i = 0; i < ctx->unk_50; i++ ) {
+            group = &ctx->unk_64[ctx->unk_54[i]];
+            for ( j = 0; j < group->unk_A; j++ ) {
+                unit = &group->unk_1C[group->unk_C[j]];
+                obj = &D_800D2C3C[unit->unk_1D0];
+                if ( obj->unk_0.unk_1C.vy != 0 ) {
+                    count++;
+                    box[1].pad += obj->unk_4C.vy
+                                  + ( obj->unk_0.unk_C.vy << 12 ) / obj->unk_0.unk_1C.vy;
+                }
+            }
+        }
+        if ( count == 0 ) {
+            count = 1;
+        }
+        avg = box[1].pad / count;
+        for ( i = 0; i < ctx->unk_50; i++ ) {
+            group = &ctx->unk_64[ctx->unk_54[i]];
+            for ( j = 0; j < group->unk_A; j++ ) {
+                unit = &group->unk_1C[group->unk_C[j]];
+                obj = &D_800D2C3C[unit->unk_1D0];
+                if ( obj->unk_0.unk_1C.vy != 0 ) {
+                    SetRotMatrix( &D_8012DBA8[unit->unk_1D0].unk_20 );
+                    SetTransMatrix( &D_8012DBA8[unit->unk_1D0].unk_0 );
+                    pos.vx = obj->unk_4C.vx;
+                    pos.vy = ( -obj->unk_0.unk_C.vy << 12 ) / obj->unk_0.unk_1C.vy
+                             + ( avg << 12 ) / obj->unk_0.unk_1C.vy;
+                    pos.vz = obj->unk_4C.vz;
+                    obj->unk_58 = RotTransPers( &pos, &obj->unk_54.sxy, &p, &flag );
+                    if ( obj->unk_54.xy.vx < box[0].vx ) {
+                        box[0].vx = obj->unk_54.xy.vx;
+                    }
+                    if ( obj->unk_54.xy.vx > box[1].vx ) {
+                        box[1].vx = obj->unk_54.xy.vx;
+                    }
+                    if ( obj->unk_54.xy.vy < box[0].vy ) {
+                        box[0].vy = obj->unk_54.xy.vy;
+                    }
+                    if ( obj->unk_54.xy.vy > box[1].vy ) {
+                        box[1].vy = obj->unk_54.xy.vy;
+                    }
+                    if ( obj->unk_58 < box[0].vz ) {
+                        box[0].vz = obj->unk_58;
+                    }
+                    if ( obj->unk_58 > box[1].vz ) {
+                        box[1].vz = obj->unk_58;
+                    }
+                    box[0].pad += obj->unk_54.xy.vy;
+                }
+            }
+        }
+    }
+    avg = box[0].pad / count;
+    dy = box[1].vy - box[0].vy;
+    dz = box[1].vz - box[0].vz;
+    if ( dz != 0 ) {
+        if ( n < 4 ) {
+            step = dz / 6;
+        } else if ( n < 8 ) {
+            step = dz / 5;
+        } else {
+            step = dz / 4;
+        }
+    } else {
+        step = 0;
+    }
+    for ( i = 0; i < n; i++ ) {
+        num = &ctx->unk_7120[list[i]];
+        obj = &D_800D2C3C[num->unk_58];
+        // BUG: scale keeps the previous record's value (or none) when unk_58 is 0
+        if ( obj->unk_58 != 0 ) {
+            scale = 0x4000 / obj->unk_58;
+        }
+        if ( scale < 0x40 ) {
+            scale = 0x40;
+        }
+        if ( scale > 0x80 ) {
+            scale = 0x80;
+        }
+        scale /= 5;
+        if ( dz != 0 ) {
+            angle = ( ( obj->unk_58 - box[0].vz ) << 11 ) / dz - 0x800;
+        } else {
+            angle = 0;
+        }
+        if ( dy < step ) {
+            D_800DCA58[list[i]] = avg - obj->unk_54.xy.vy;
+        } else {
+            D_800DCA58[list[i]] = 0;
+        }
+        D_800DCA58[list[i]] += -scale * ( D_800DCA40[num->unk_58].unk_0 - 1 );
+        D_800DCA58[list[i]] += scale * D_800DCA40[num->unk_58].unk_1;
+        D_800DCA40[num->unk_58].unk_1++;
+        D_800DCA58[list[i]] += -rcos( angle ) * step / 4096;
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006BCCC);
-#ifdef NON_MATCHING
+/*
+================
+func_8006B530
+
+Draws the number records ctx->unk_7120 into ot[4] of main()'s OTs (sprites from D_800D2D68):
+first counts the live ones per D_800D2C3C record (D_800DCA40) and lists them, the party's
+(records 0..2, units in D_80134BD8) and the others', for func_8006AC30 to stack; then kind 0
+fades out by 0x10 a frame, kinds 4..6 are drawn at their record's screen position, scaled by
+the record's depth (0x4000 / unk_58, 0x40..0x80) and grown by unk_4E, each sprite turning
+about its middle by unk_44 (CLUT row 13, 14 for kind 5, the font's for kind 6)
+================
+*/
+void func_8006B530( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf )
+{
+    s32             i;
+    s32             clut;
+    UnkObj_8008E14C *obj;
+    UnkNum_8007DDBC *num;
+    POLY_FT4        *prim;
+    s32             flags;
+    s32             scale;
+    s32             x;
+    s32             y;
+    s32             w;
+    s32             h;
+    s32             half;
+    s32             c;
+    s32             j;
+    s32             k;
+
+    flags = 0;
+    for ( i = 0; i < 11; i++ ) {
+        D_800DCA40[i].unk_0 = D_800DCA40[i].unk_1 = 0;
+    }
+    D_800D2A3C = 0;
+    D_800D2A38 = 0;
+    for ( i = 0; i < 11; i++ ) {
+        num = &ctx->unk_7120[i];
+        obj = &D_800D2C3C[num->unk_58];
+        if ( num->unk_0 != 0 && obj->unk_58 > 0 ) {
+            D_800DCA40[num->unk_58].unk_0++;
+            if ( num->unk_58 < 3 ) {
+                for ( k = 0; k < D_800D2E68; k++ ) {
+                    if ( i == D_80134BD8.unk_0[k] ) {
+                        break;
+                    }
+                }
+                if ( k < D_800D2E68 ) {
+                    D_800D2A40[D_800D2A38] = i;
+                    D_800D2A38++;
+                    flags |= 0x1;
+                }
+            } else {
+                D_800D2A44[D_800D2A3C] = i;
+                D_800D2A3C++;
+                flags |= 0x2;
+            }
+        }
+    }
+    if ( flags & 0x1 ) {
+        func_8006AC30( ctx, D_800D2A40, D_800D2A38, 0 );
+    }
+    if ( flags & 0x2 ) {
+        func_8006AC30( ctx, D_800D2A44, D_800D2A3C, 1 );
+    }
+
+    prim = D_800D2D68[buf];
+    for ( i = 0; i < 11; i++ ) {
+        num = &ctx->unk_7120[i];
+        if ( num->unk_0 == 0 ) {
+            continue;
+        }
+        switch ( num->unk_4 ) {
+        case 0:
+            if ( num->unk_4E != 0 ) {
+                num->unk_4E -= 0x10;
+            }
+            if ( num->unk_0 == 1 && num->unk_4E == 0 && --num->unk_54 == 0 ) {
+                num->unk_0 = 0;
+            }
+            for ( j = 0; j < num->unk_50; j++ ) {
+                func_8006AAB4( num, j, prim );
+                prim->clut = GetClut( 0x3E0, 0x10A );
+                prim->tpage = GetTPage( 0, 1, 0x380, 0x100 );
+                addPrim( ot[4], prim );
+                prim++;
+            }
+            break;
+        case 4:
+        case 5:
+        case 6:
+            obj = &D_800D2C3C[num->unk_58];
+            if ( obj->unk_58 > 0 ) {
+                clut = 13;
+                if ( num->unk_4 == 5 ) {
+                    clut = 14;
+                }
+                for ( j = 0; j < num->unk_50; j++ ) {
+                    func_8006AAB4( num, j, prim );
+                    scale = 0;
+                    if ( obj->unk_58 != 0 ) {
+                        scale = 0x4000 / obj->unk_58;
+                    }
+                    if ( scale < 0x40 ) {
+                        scale = 0x40;
+                    }
+                    if ( scale > 0x80 ) {
+                        scale = 0x80;
+                    }
+                    scale = scale * num->unk_4E / 16;
+                    x = num->unk_30[j] * scale / 64 + obj->unk_54.xy.vx;
+                    y = num->unk_3A[j] * scale / 64 + obj->unk_54.xy.vy;
+                    w = num->unk_8[j].unk_4 * scale / 64;
+                    h = num->unk_8[j].unk_6 * scale / 64;
+                    half = w / 2;
+                    c = half * rcos( num->unk_44[j] * 16 ) / 4096;
+                    x = x + half - c;
+                    setXY4( prim, x, y + D_800DCA58[i], x + c * 2, y + D_800DCA58[i],
+                            x, y + D_800DCA58[i] + h, x + c * 2, y + D_800DCA58[i] + h );
+                    if ( num->unk_4 == 6 ) {
+                        prim->clut = GetClut( 0x3C0, D_800C75C8[D_800D2558] + 0x100 );
+                        prim->tpage = GetTPage( 0, 1, 0x3C0, 0x100 );
+                    } else {
+                        prim->clut = GetClut( 0x3E0, clut + 0x100 );
+                        prim->tpage = GetTPage( 0, 1, 0x380, 0x100 );
+                    }
+                    addPrim( ot[4], prim );
+                    prim++;
+                    if ( ( num->unk_44[j] += 16 ) > 0 ) {
+                        num->unk_44[j] = 0;
+                    }
+                    if ( ( num->unk_4E += 2 ) > 16 ) {
+                        num->unk_4E = 16;
+                    }
+                }
+            }
+            if ( num->unk_0 == 1 && --num->unk_54 == 0 ) {
+                num->unk_0 = 0;
+            }
+            break;
+        }
+    }
+}
+
 /*
 ================
 func_8006BCCC
@@ -2035,15 +2490,12 @@ func_8006BCCC
 Moves the camera by the buttons in pad, unless system flag 0x4 is set: bits 0x1..0x200 move the
 point of ctx->unk_7024.unk_24[0], bits 0x10..0x800 the one of ctx->unk_7024.unk_24[1], by
 ctx->unk_7520 / 32 per frame; both of 0xC00 put unk_7024.unk_24[1] back at unk_7024.unk_4[1]
-
-NON_MATCHING: every instruction is exact, but retail's frame is 0x28 (16 bytes at 0x10 that
-nothing touches), this one 0x18 (deferred: unused stack areas). Tried: the step written out in
-every test (worse)
 ================
 */
 void func_8006BCCC( s32 pad, UnkCtx_80071C48 *ctx )
 {
-    s32 step;
+    VECTOR  pos;    // R36: declared, unused; EU (cdk) keeps the same 0x10 (make eucheck: source)
+    s32     step;
 
     if ( !( D_800D2C50 & 0x4 ) ) {
         step = ctx->unk_7520 / 32;
@@ -2089,7 +2541,6 @@ void func_8006BCCC( s32 pad, UnkCtx_80071C48 *ctx )
         }
     }
 }
-#endif
 
 /*
 ================
@@ -2233,15 +2684,12 @@ s32 func_8006C250( UnkMove_8006C250 *move )
     return left;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006C37C);
-#ifdef NON_MATCHING
 /*
 ================
 func_8006C37C
 
 Eases a move from unk_1C towards unk_C into unk_2C: the distance shrinks by unk_8 / 256 for every
-elapsed frame; returns the frames that were left. NON_MATCHING: the loop counters (retail
-decrements, then compares with -1, and keeps a 0x18-byte frame)
+elapsed frame; returns the frames that were left
 ================
 */
 s32 func_8006C37C( UnkMove_8006C250 *move )
@@ -2256,33 +2704,28 @@ s32 func_8006C37C( UnkMove_8006C250 *move )
     if ( move->unk_4 < 0 ) {
         move->unk_4 = 0;
     }
+    n = move->unk_0 - move->unk_4;
     dx = move->unk_C.vx - move->unk_1C.vx;
     dy = move->unk_C.vy - move->unk_1C.vy;
     dz = move->unk_C.vz - move->unk_1C.vz;
-    n = move->unk_0 - move->unk_4;
-
-    i = n;
-    while ( i-- ) {
+    for ( i = n - 1; i != -1; i-- ) {
         if ( dx == 0 ) {
             break;
         }
         dx = dx * move->unk_8 / 256;
     }
-    i = n;
-    while ( i-- ) {
+    for ( i = n - 1; i != -1; i-- ) {
         if ( dy == 0 ) {
             break;
         }
         dy = dy * move->unk_8 / 256;
     }
-    i = n;
-    while ( i-- ) {
+    for ( i = n - 1; i != -1; i-- ) {
         if ( dz == 0 ) {
             break;
         }
         dz = dz * move->unk_8 / 256;
     }
-
     move->unk_2C.vx = move->unk_1C.vx + dx;
     move->unk_2C.vy = move->unk_1C.vy + dy;
     move->unk_2C.vz = move->unk_1C.vz + dz;
@@ -2292,7 +2735,6 @@ s32 func_8006C37C( UnkMove_8006C250 *move )
     }
     return left;
 }
-#endif
 
 /*
 ================

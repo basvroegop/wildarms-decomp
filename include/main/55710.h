@@ -13,6 +13,13 @@ typedef struct {
     s16 unk_4[3];               /* colour */
 } UnkBar_80066330;
 
+// per D_800D2C3C record, its number records in this frame (func_8006B530 counts them in unk_0;
+// func_8006AC30 reads unk_0 and steps unk_1)
+typedef struct {
+    u8  unk_0;
+    u8  unk_1;
+} UnkNumCount_8006B530;
+
 // the entry of D_800C8BCC per D_800D2EC4 (func_80067B5C, func_80067CB4)
 typedef struct {
     u8  unk_0;
@@ -106,6 +113,15 @@ extern s32 D_800D2A28;              // .sbss: the id func_80067CB4 gets from fun
 extern s32 D_800D2A2C;              // .sbss: the state of func_8006933C's read
 extern s32 D_800D2A30;              // .sbss: func_80069CE0's step state (0, 99 out of turn)
 extern UnkArea_80069CE0 D_800DCA28[2];  // .bss: the areas func_80069CE0 continues from
+extern u8  D_800D2A38;              // .sbss: entries in D_800D2A40 (func_8006B530)
+extern u8  D_800D2A3C;              // .sbss: entries in D_800D2A44
+extern u8  D_800D2A40[4];           // .sbss: the number records of party units (func_8006B530)
+extern u8  D_800D2A44[12];          // .sbss: the number records of the others (size: to the end
+                                    // of .sbss)
+extern UnkNumCount_8006B530 D_800DCA40[11];   // .bss: per D_800D2C3C record (func_8006B530,
+                                              // func_8006AC30)
+extern s32 D_800DCA58[12];          // .bss: per number record, added to its y (func_8006AC30
+                                    // sets it; size: to the end of .bss)
 extern DR_MODE *D_800D2E98;         // .sbss common: the next free DR_MODE (5BA18's func_8006DD40)
 
 // read only by this unit's C so far (owners open)
@@ -197,6 +213,7 @@ void func_8006A590( void );
 void func_8006A63C( UnkCtx_80071C48 *ctx );
 void func_8006A6E0( void );
 void func_8006A718( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf );
+void func_8006AC30( UnkCtx_80071C48 *ctx, u8 *list, u8 n, s32 kind );
 void func_8006B530( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf );
 POLY_FT4 *func_8006AAB4( UnkNum_8007DDBC *num, s32 i, POLY_FT4 *prim );   // returns garbage
 void func_8006BCCC( s32 pad, UnkCtx_80071C48 *ctx );    // moves the camera by the pad
