@@ -416,8 +416,6 @@ s32 func_8007E554( s32 id )
     return n;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007E640);
-#ifdef NON_MATCHING
 /*
 ================
 func_8007E640
@@ -427,16 +425,13 @@ members before the current one (D_800D2C58->unk_2) hold, when the entry is used 
 (D_800139CC flag 0x1 of unk_2); character 1's second command counts too, also for the current
 member with D_800D2F08 2
 
-NON_MATCHING: only the frame: retail's is 0x30, GCC here makes 0x28 (one 8-byte slot fewer of
-the unused stack area; the instructions and registers are retail's). Tried: nested ifs, a
-command pointer for the last test, while and split for loops. An open case of the deferred
-"ongebruikte stackgebieden" (16 bytes)
-Sweep 2 (2026-12-02): chr instead of 1 as the index of character 1's unit (as func_8007E554 closed
-with id): flat (the frame is the only difference)
 ================
 */
 s32 func_8007E640( s32 slot )
 {
+    // EU (cdk) keeps the same 8 bytes (make eucheck: source); one command, the type of cmd.
+    // R36: declared, unused
+    UnkCmd_8008EE10 spare;
     UnkCtx_80071C48 *ctx;
     UnkStruct_800139CC *entry;
     UnkCmd_8008EE10 *cmd;
@@ -467,7 +462,6 @@ s32 func_8007E640( s32 slot )
     }
     return n;
 }
-#endif
 
 /*
 ================

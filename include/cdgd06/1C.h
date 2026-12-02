@@ -14,6 +14,8 @@ extern s32                  D_8017D448[2][4];   // the animations of func_8017C0
 extern s32                  D_8017D468[3][4];   // per loaded animation: a sound id (-1 none),
                                                 // then up to 3 cue frames (-1 ends)
 extern u8                   D_8017D498;     // 1: one entry per start instead of 16
+extern VECTOR               D_8017D49C;     // guess: a colour for func_80088870 (r, g, b in
+                                            // vx..vz), raised by func_8017C7D8
 
 s32  func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
 void func_8017C428( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );

@@ -10,6 +10,8 @@
 
 // .data (still assembly; asm/cdgd00/data/15B0.data.s)
 extern u8                   D_8017D600;     // set by func_8017C01C from the command kind
+extern VECTOR               D_8017D604;     // guess: a colour for func_80088870 (r, g, b in
+                                            // vx..vz), raised by func_8017C580
 
 void func_8017C428( UnkCtx_80071C48 *ctx );
 void func_8017C370( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );

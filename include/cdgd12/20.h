@@ -24,5 +24,6 @@ s32  func_8017C668( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
                     VECTOR *pos );
 s32  func_8017CE30( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
 s32  func_8017CA14( UnkCtx_80071C48 *ctx, s32 x, s32 y, s32 z );
+s32  func_8017D270( UnkCtx_80071C48 *ctx, VECTOR *pos, s32 n );
 
 #endif /* CDGD12_20_H */

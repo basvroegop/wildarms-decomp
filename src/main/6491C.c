@@ -558,10 +558,6 @@ void func_800776F0( UnkPart_80078DB0 *part, LINE_G2 **cursor, UnkPartData_80078D
     *cursor = prim;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: with ctx->unk_7024.unk_A4 and unk_C4 as MATRIX and unk_7550 an SVECTOR (the
-// lwl/lwr copy is SVECTOR's 2-byte alignment), exact only with an unused MATRIX local: retail's
-// frame has an untouched 0x20-byte area (deferred: unused stack areas).
 /*
 ================
 func_8007790C
@@ -574,6 +570,9 @@ the camera's rotation and ctx->unk_7024.unk_C4 that times the turn of ctx->unk_7
 void func_8007790C( UnkCtx_80071C48 *ctx, SVECTOR *v, VECTOR *out, SVECTOR *rot )
 {
     MATRIX m;
+    // EU (cdk) keeps the same 0x20 (make eucheck: source); one MATRIX, the type of m.
+    // R36: declared, unused
+    MATRIX lm;
 
     SetGeomOffset( ctx->unk_7514, ctx->unk_7518 );
     SetGeomScreen( ctx->unk_751C );
@@ -601,9 +600,6 @@ void func_8007790C( UnkCtx_80071C48 *ctx, SVECTOR *v, VECTOR *out, SVECTOR *rot 
     RotMatrix( v, &ctx->unk_7024.unk_C4 );
     MulMatrix2( &ctx->unk_7024.unk_C4, &ctx->unk_7024.unk_A4 );
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_8007790C);
-#endif
 
 /*
 ================

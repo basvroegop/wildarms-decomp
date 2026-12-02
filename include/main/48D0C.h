@@ -101,7 +101,7 @@ s32  func_8005BC28( unkWindow_t *win );
 void func_8005C130( unkWindow_t *win );
 s32  func_8005C2A0( unkWindow_t *win );
 void func_8005CBB8( unkWindow_t *win, u_long *ot );
-void func_8005DA60( unkWindow_t *win, u_long *ot );
+s32  func_8005DA60( unkWindow_t *win, u_long *ot );   // implicit int (falls off its end)
 void func_8005E17C( unkWindow_t *win, u_long *ot );
 void func_8005F278( unkWindow_t *win, u_long *ot );
 void func_8005FE24( unkWindow_t *win, u_long *ot );

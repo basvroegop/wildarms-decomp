@@ -292,7 +292,118 @@ s32 func_8017C844( UnkCtx_80071C48 *ctx, VECTOR *pos )
     return 0;
 }
 
-INCLUDE_ASM("asm/cdgd09/nonmatchings/1C", func_8017C8FC);
+/*
+================
+func_8017C8FC
+
+Effect handler. Step 1: the record moves on and each entry with a model turns it on
+(func_80078A7C, flag 0x1) at its place at scale 0, coloured by row unk_4.unk_0 of D_8017D2A4
+(a random row when it is negative) times the record's unk_6, which becomes the entry's count.
+Steps 2 and 3: each model turns by unk_4.unk_8, widens by unk_4.unk_4 << 8 and grows by 0x100;
+its count and its lit colours move by unk_6. In step 2 a count reaching 0x80 holds the colours
+at 0x80; in step 3 a count reaching 0 drops the model. When nothing is left step 2 moves on to
+step 3 with unk_6 negated, and step 3 ends the record and takes one from D_800D3034
+================
+*/
+// R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
+// live at the exit, so a delay slot stays empty; as cdgd18's func_8017C760)
+s32 func_8017C8FC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
+    // type of model->unk_4. R36: declared, unused
+    unk8012CD38_t           view;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     c;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                move = &entry->unk_4;
+                model->unk_1 |= 0x1;
+                func_8006CF9C( move, &model->unk_4 );
+                model->unk_4.unk_1C.vx = 0;
+                model->unk_4.unk_1C.vy = 0;
+                model->unk_4.unk_1C.vz = 0;
+                model->unk_1 |= 0x8;
+                c = move->unk_0;
+                if ( c < 0 ) {
+                    c = rand() & 7;
+                }
+                model->unk_6C[0] = D_8017D2A4[c].r * rec->unk_6;
+                model->unk_6C[1] = D_8017D2A4[c].g * rec->unk_6;
+                model->unk_6C[2] = D_8017D2A4[c].b * rec->unk_6;
+                move->unk_0 = rec->unk_6;
+            }
+        }
+        break;
+    case 2:
+    case 3:
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                model->unk_4.unk_4.vy += move->unk_8;
+                model->unk_4.unk_1C.vx += move->unk_4 << 8;
+                model->unk_4.unk_1C.vy += 0x100;
+                model->unk_4.unk_1C.vz += move->unk_4 << 8;
+                move->unk_0 += rec->unk_6;
+                if ( model->unk_6C[0] ) {
+                    model->unk_6C[0] += rec->unk_6;
+                }
+                if ( model->unk_6C[1] ) {
+                    model->unk_6C[1] += rec->unk_6;
+                }
+                if ( model->unk_6C[2] ) {
+                    model->unk_6C[2] += rec->unk_6;
+                }
+                model->unk_1 |= 0x8;
+                if ( rec->unk_0 == 2 ) {
+                    if ( move->unk_0 >= 0x80 ) {
+                        if ( model->unk_6C[0] ) {
+                            model->unk_6C[0] = 0x80;
+                        }
+                        if ( model->unk_6C[1] ) {
+                            model->unk_6C[1] = 0x80;
+                        }
+                        if ( model->unk_6C[2] ) {
+                            model->unk_6C[2] = 0x80;
+                        }
+                    } else {
+                        live++;
+                    }
+                } else if ( rec->unk_0 == 3 ) {
+                    if ( move->unk_0 <= 0 ) {
+                        entry->unk_0 &= ~0x1;
+                        model->unk_0 = 0;
+                        model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0;
+                    } else {
+                        live++;
+                    }
+                }
+            }
+        }
+        if ( !live ) {
+            if ( rec->unk_0 == 2 ) {
+                rec->unk_0 = 3;
+                rec->unk_6 *= -1;
+            } else {
+                rec->unk_0 = 0;
+                D_800D3034--;
+            }
+        }
+        break;
+    }
+}
 
 /*
 ================
@@ -337,4 +448,86 @@ s32 func_8017CD24( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdgd09/nonmatchings/1C", func_8017CF0C);
+/*
+================
+func_8017CF0C
+
+Effect handler. Step 1: the record moves on and each entry with a model places it
+(func_80078A7C) at scale (0x1000, 0x200, 0x2000), turned a quarter (0x400) about z, flag 0x4,
+colour slot 6, and the colour D_8017D2C8 starts at 0x1000. Step 2: an entry whose delay
+unk_4.unk_8 runs turns its model on (flag 0x1) when the delay runs out; any other steps its
+move, narrows by 0x200 and deepens by 0x100; once its frames run out the model goes. Each frame
+of step 2 raises the colour by 0x80 up to 0x4000 and sets it (func_80088870). When nothing is
+left the record ends, takes one from D_800D3034 and hits the record's target (func_800A2194)
+================
+*/
+void func_8017CF0C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
+    // type of model->unk_4. R36: declared, unused
+    unk8012CD38_t           view;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                move = &entry->unk_4;
+                func_8006CF9C( move, &model->unk_4 );
+                model->unk_4.unk_1C.vx = 0x1000;
+                model->unk_4.unk_1C.vy = 0x200;
+                model->unk_4.unk_1C.vz = 0x2000;
+                model->unk_4.unk_4.vz += 0x400;
+                model->unk_1 |= 0x4;
+                model->unk_2 = 6;
+            }
+        }
+        D_8017D2C8.vx = D_8017D2C8.vy = D_8017D2C8.vz = 0x1000;
+        break;
+    case 2:
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( entry->unk_0 & 0x1 ) {
+                if ( entry->unk_4.unk_8 != 0 ) {
+                    if ( --entry->unk_4.unk_8 == 0 ) {
+                        model->unk_1 |= 0x1;
+                    }
+                    live++;
+                } else if ( func_800A1778( entry, &model, &obj ) ) {
+                    move = &entry->unk_4;
+                    func_8006C250( move );
+                    func_8006CF9C( move, &model->unk_4 );
+                    model->unk_4.unk_1C.vx -= 0x200;
+                    model->unk_4.unk_1C.vz += 0x100;
+                    if ( move->unk_4 != 0 ) {
+                        live++;
+                    } else {
+                        entry->unk_0 &= ~0x1;
+                        model->unk_0 = 0;
+                    }
+                }
+            }
+        }
+        if ( D_8017D2C8.vx < 0x4000 ) {
+            D_8017D2C8.vx += 0x80;
+            D_8017D2C8.vy += 0x80;
+            D_8017D2C8.vz += 0x80;
+        }
+        func_80088870( ctx, D_8017D2C8.vx, D_8017D2C8.vy, D_8017D2C8.vz, 0, 0, 2 );
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+            func_800A2194( ctx, D_8012D3F0[rec - D_800D2CDC].unk_4, 0x10, 2, 7, 0x91, 0x88 );
+        }
+        break;
+    }
+}
