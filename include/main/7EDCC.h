@@ -26,6 +26,7 @@ extern RECT                 D_800CA458_rects[];
 extern unkWindowHandler_t   D_800CA458[6];
 
 // this unit's .sbss
+extern char         D_800D289C[];   // .sdata: "%1d" (func_80092E0C)
 extern s16          D_800D2AE8;
 extern s16          D_800D2AEC;
 extern unkPanel_t   D_800D2AF0_panels[];    // the window's empty panel list (zero-length list)

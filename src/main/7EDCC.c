@@ -1281,6 +1281,10 @@ s32 func_80092A38( unkWindow_t *win )
     return result;
 }
 
+// interim: the .sdata literal of func_80092E0C, named while it is still asm (its C will use it
+// as a string literal)
+char D_800D289C[] = "%1d";
+
 #ifdef NON_MATCHING
 // NON_MATCHING: the frame only (30 words, all sp offsets). Needs, to compile: 7EDCC's .sdata in
 // the dot form ("%1d"). Retail's frame is 8 bytes larger (0x80): ot is spilled at sp+0x20, and
