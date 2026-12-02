@@ -5,6 +5,13 @@ cd "$(dirname "$0")/.." || exit 1
 main="$(cd "$(git rev-parse --git-common-dir)/.." && pwd)"
 ext="${WILDARMS_EXTRACTED:-$main/extracted}"
 [ -d extracted ] || mkdir extracted
+# The EU release's files (the EU cross-check, make eucheck; never committed), mounted when present.
+eu="${WILDARMS_EU:-$main/../wildarms-regions/eu/extracted}"
+eumount=""
+if [ -d "$eu" ]; then
+    [ -d extracted-eu ] || mkdir extracted-eu
+    eumount="-v $(cd "$eu" && pwd):/work/extracted-eu:ro"
+fi
 psyq="$main/include/psyq"
 [ -d include/psyq ] || mkdir -p include/psyq
-exec docker run --rm -i -u "$(id -u):$(id -g)" -v "$PWD:/work" -v "$ext:/work/extracted:ro" -v "$psyq:/work/include/psyq:ro" wildarms-tools "$@"
+exec docker run --rm -i -u "$(id -u):$(id -g)" -v "$PWD:/work" -v "$ext:/work/extracted:ro" -v "$psyq:/work/include/psyq:ro" $eumount wildarms-tools "$@"

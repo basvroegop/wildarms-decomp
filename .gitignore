@@ -2,6 +2,7 @@
 *.chd
 disc/
 extracted/
+extracted-eu/
 # generated
 build/
 asm/
