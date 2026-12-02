@@ -1,4 +1,3 @@
-gcc -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -o build/tools/progress tools/src/progress.c tools/src/csrc.c tools/src/elf.c tools/src/mips.c tools/src/module.c tools/src/rules.c tools/src/util.c
 module main (extracted/WILDARMS.EXE)
   matched under the rules   1471 / 1641  functions ( 89.6%)     405224 / 584320   bytes ( 69.3%)
   bytes matched             1475 / 1641  functions ( 89.9%)     407256 / 584320   bytes ( 69.7%)
@@ -1628,11 +1627,11 @@ module cdef00 (build/blobs/CDEF_00.BIN)
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.cdef00.txt; excluded from both numbers): 0
 module cdef01 (build/blobs/CDEF_01.BIN)
-  matched under the rules     29 / 35    functions ( 82.9%)      14716 / 19420    bytes ( 75.8%)
-  bytes matched               29 / 35    functions ( 82.9%)      14716 / 19420    bytes ( 75.8%)
+  matched under the rules     30 / 35    functions ( 85.7%)      15532 / 19420    bytes ( 80.0%)
+  bytes matched               30 / 35    functions ( 85.7%)      15532 / 19420    bytes ( 80.0%)
  unit src/cdef01/8C.c
-  matched under the rules     29 / 35    functions ( 82.9%)      14716 / 19420    bytes ( 75.8%)
-  bytes matched               29 / 35    functions ( 82.9%)      14716 / 19420    bytes ( 75.8%)
+  matched under the rules     30 / 35    functions ( 85.7%)      15532 / 19420    bytes ( 80.0%)
+  bytes matched               30 / 35    functions ( 85.7%)      15532 / 19420    bytes ( 80.0%)
  MATCH-PENDING (bytes match, a [match] rule fails): 0
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.cdef01.txt; excluded from both numbers): 0

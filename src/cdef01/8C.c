@@ -842,6 +842,9 @@ calls), this build rec $s5, unit $s4, i $s1. The move pointer declared before th
 fixes the prologue schedule (as cdef03 func_8017F8D4). Tried: the order of the initialisers, a
 separate counter j (i then stays out of the saved registers), the move local dropped (loses the
 hoisted &entry->unk_4)
+Lane 12: global alloc's priority (log2(refs) * refs / live length) gives this build unit 0.34
+over rec 0.30 and the loop-1 pointer 0.82 over i 0.78; retail needs the reverse of both. The
+permuter (decl 900 s, control 600 s) gets to 75 only with fake references (`i++; i--;`)
 ================
 */
 s32 func_8017E80C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
@@ -969,8 +972,6 @@ void func_8017EAA8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
     }
 }
 
-INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017ECC4);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017ECC4
@@ -981,10 +982,8 @@ model turned to face along it, white, in colour slot 5 (flags 0x4, 0x8), and the
 sets bit 0x80 of the record's flags and moves the record on; at step 2 drops the entry, and the
 first one plays sound 9 and runs func_800A2194 and func_800A1C3C on target. Returns 1 while the
 entry lives (nothing for other steps)
-MATCH-PENDING (by review): exact only with d = i * 10 assigned inside the first offset's
-product, which places it after the first rsin call as retail has it; set as a statement it comes
-first (5 words). The embedded assignment only steers the order (Section F), so it is not the
-source
+The offsets are rsin( angle ) * 10 * i: GCC 2.7 moves the constant across the product
+(rsin( angle ) * ( i * 10 )) and computes i * 10 once, after the first rsin, as retail does
 ================
 */
 s32 func_8017ECC4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
@@ -996,7 +995,6 @@ s32 func_8017ECC4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
     UnkUnit_80071C48 *unit = D_8012D3F0[n].unk_0;
     UnkUnit_80071C48 *target = D_8012D3F0[n].unk_4;
     s32 angle;
-    s32 d;
     s32 live;
 
     switch ( rec->unk_0 ) {
@@ -1007,11 +1005,11 @@ s32 func_8017ECC4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
         live = 1;
         angle = ratan2( move->unk_C.vx / 256 - move->unk_1C.vx / 256,
                         move->unk_C.vz / 256 - move->unk_1C.vz / 256 );
-        move->unk_C.vx += ( rsin( angle ) * ( d = i * 10 ) / 4096 ) << 8;
-        move->unk_C.vz += ( rcos( angle ) * d / 4096 ) << 8;
+        move->unk_C.vx += ( rsin( angle ) * 10 * i / 4096 ) << 8;
+        move->unk_C.vz += ( rcos( angle ) * 10 * i / 4096 ) << 8;
         move->unk_1C = move->unk_C;
-        move->unk_1C.vx += ( rsin( angle ) * d / 4096 ) << 8;
-        move->unk_1C.vz += ( rcos( angle ) * d / 4096 ) << 8;
+        move->unk_1C.vx += ( rsin( angle ) * 10 * i / 4096 ) << 8;
+        move->unk_1C.vz += ( rcos( angle ) * 10 * i / 4096 ) << 8;
         model->unk_4.unk_4.vy = angle + 0x400;
         model->unk_2 = 5;
         model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0x80;
@@ -1034,7 +1032,6 @@ s32 func_8017ECC4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
     }
     return live;
 }
-#endif
 
 /*
 ================

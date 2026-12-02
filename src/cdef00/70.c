@@ -202,6 +202,11 @@ arm before pos is used (CSE then cannot fold pos back into unit), and target nee
 assignment in both arms: `pos = (VECTOR *)unit; unit = NULL; ...; target = unit;` with
 `else target = unit;` is byte-exact, but its dead store reads as steering (not taken).
 target set after the if, a ?: target, or the stores through target all merge target with unit
+Lane 12: the copy is CSE's choice of class leader (make_regs_eqv): the stores use pos only if
+pos outlives unit (`pos = NULL` after `target = unit` in the else: exact, but a dead store) or
+unit is killed (lane 11's form). Without a dead store unit leads: pos / target at the top, pos
+as the parameter (unit cast in the else), the test inverted, target from ?: before or after
+the stores, a pos++ walk; all 3 words off
 ================
 */
 void func_8017C7DC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 flags )
