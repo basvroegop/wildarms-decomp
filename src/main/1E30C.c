@@ -224,7 +224,6 @@ void func_8002F388( void )
     }
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8002F42C
@@ -235,6 +234,9 @@ whose frame time runs out shows its next frame (state 2 plays once); redraws if 
 */
 void func_8002F42C( void )
 {
+    // EU (cdk) keeps the same 8 bytes (make eucheck: source); one RECT, a type the tile and
+    // colour animations of this unit use. R36: declared, unused
+    RECT            rect;
     unk80120280_t   *layer;
     s32             i;
     s32             shown;
@@ -270,9 +272,6 @@ void func_8002F42C( void )
         func_80026980( 3 );
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/1E30C", func_8002F42C);
-#endif
 
 /*
 ================
