@@ -2026,8 +2026,6 @@ INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006AC30);
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006B530);
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006BCCC);
-#ifdef NON_MATCHING
 /*
 ================
 func_8006BCCC
@@ -2035,15 +2033,12 @@ func_8006BCCC
 Moves the camera by the buttons in pad, unless system flag 0x4 is set: bits 0x1..0x200 move the
 point of ctx->unk_7024.unk_24[0], bits 0x10..0x800 the one of ctx->unk_7024.unk_24[1], by
 ctx->unk_7520 / 32 per frame; both of 0xC00 put unk_7024.unk_24[1] back at unk_7024.unk_4[1]
-
-NON_MATCHING: every instruction is exact, but retail's frame is 0x28 (16 bytes at 0x10 that
-nothing touches), this one 0x18 (deferred: unused stack areas). Tried: the step written out in
-every test (worse)
 ================
 */
 void func_8006BCCC( s32 pad, UnkCtx_80071C48 *ctx )
 {
-    s32 step;
+    VECTOR  pos;    // R36: declared, unused; EU (cdk) keeps the same 0x10 (make eucheck: source)
+    s32     step;
 
     if ( !( D_800D2C50 & 0x4 ) ) {
         step = ctx->unk_7520 / 32;
@@ -2089,7 +2084,6 @@ void func_8006BCCC( s32 pad, UnkCtx_80071C48 *ctx )
         }
     }
 }
-#endif
 
 /*
 ================
