@@ -249,14 +249,19 @@ Wie wat bezit, staat in `include/main/README.md`. Regels voor lanes:
 3. **Sibling binaries [geverifieerd 2026-12-02]:** de EU- (SCES-00321) en JP-schijf (SCPS-10028) staan in
    `/mnt/user/appdata/wildarms-regions/{eu,jp}/extracted/` (zelfde 51 bestandsnamen als US; nooit committen).
    Geen van beide heeft symbolen of debugstrings met spelnamen.
-   - **EU = dezelfde bron, gebouwd met GCC 2.8.1** (PsyQ-libs uit 1997/98, `sys.c 1.140`). Bewijs: van de 709
-     C-functies van main met een EU-tegenhanger geven er 666 onder 2.8.1 precies het EU-frame (en onder 2.7.2 het
-     US-frame). Dat is een **tweede antwoordsleutel**: echte bron compileert met 2.8.1 naar EU's code.
-   - **Fantoomslots tegenover gedeclareerde locals:** 2.8.1 maakt het 8-byte-fantoomframe van 2.7.2 niet
-     (`func_8002F328`), maar houdt een ongebruikte gedeclareerde `RECT` wel (`func_80065010`: EU 0x48; zonder de
-     `RECT` geeft 2.8.1 0x40). Ontbreekt in een draft onder 2.7.2 en 2.8.1 evenveel ruimte ten opzichte van US en
-     EU, dan zit die ruimte in de bron; verdwijnt het tekort onder 2.8.1, dan is het een 2.7.2-artefact van de
-     spelling.
+   - **EU = dezelfde bron, gebouwd met Cygnus GCC 2.7.2-970404** (`SN32.3.7.0004 (SonyPSX)`, decompals'
+     `gcc-2.7.2-cdk`, `/opt/cc/2.7.2-cdk`), aspsx 2.60 en dezelfde `-G` als US; PsyQ-libs uit 1997/98. Gemeten met
+     `make eucheck` (zie Commando's en `reports/eucheck.md`): cdk reproduceert EU exact voor 84% van main's C-functies
+     (2.7.2-psx 37%, 2.8.1 19%), en het frame voor 2218 van 2239. CDSTG heeft geen sleutel: 108 programma's zijn
+     byte-identiek aan US, de andere 19 verschillen alleen in data.
+   - **Een tweede antwoordsleutel.** Echte bron compileert onder cdk naar EU's code. Geeft onze bron dat niet, dan
+     verschilt onze spelling ergens die 2.7.2 niet ziet (of de EU-bron veranderde). Zijn EU's bytes gelijk aan US
+     (de EU-build veranderde niets), dan is zo'n verschil zeker een andere spelling dan het origineel.
+   - **Fantoomslots tegenover gedeclareerde locals:** cdk maakt de dode-pseudo-slots van 2.7.2 niet, maar houdt een
+     ongebruikt gedeclareerd aggregaat wel (`func_80065010`: 72 met de `RECT`, 64 zonder; EU 72). `eucheck` deelt elk
+     tekort en elk ongelezen stackgebied in als **source** (ook in EU: gedeclareerd object), **artefact** (alleen
+     2.7.2: een andere spelling zoeken) of **mixed**. 42 van de 44 B2-locals met een R36-label geven onder cdk EU's
+     frame.
    - **JP is een eerdere, andere build** (text 0xCB000, libs uit 1995/96); maar ±380 US-functies hebben daar
      dezelfde opcodes. Nog niet verder gebruikt.
    - demoschijven: niet verzameld.
@@ -280,6 +285,7 @@ Wie wat bezit, staat in `include/main/README.md`. Regels voor lanes:
 | drafts | `tools/dk make drafts`: compileert elke unit met `NON_MATCHING` (de geparkeerde drafts) en meldt drafts die niet meer compileren, bijvoorbeeld na een headerwijziging. Draai hem na elke headerronde |
 | twin finder | `tools/dk make twins A="-p -m 'cdstg*'"`: groepen gelijke functies over alle modules (relocaties gemaskeerd); `-p` = groepen met een C- en een asm-lid |
 | template finder | `tools/dk make twins A="-t -m main"` (`-a`: ook sjablonen met alleen asm-leden; `-r 0.8`: drempel voor bijna-paren; `-q`: alleen paarregels): per asm-functie de C-functie (gematcht onder de rules) met hetzelfde sjabloon (opcodes en registers; immediates, stackoffsets en relocaties gemaskeerd), of een bijna-paar (opcodes alleen, banded LCS, score ≥ 0.90), met per paar welke immediates, callees en data verschillen. Bytetweelingen laat hij aan `twinport`. ±25 s over alle modules |
+| EU-kruiscontrole | `tools/dk make eucheck` (`M=`, `F=`, `V=1`, `A=-a`): compileert onze C en de drafts met EU's compiler (cdk) en vergelijkt met EU's code; lijsten (a) gematcht maar niet EU, (b) stackgaten source/artefact/mixed, (c) drafts exact tegen EU. Uitleg en cijfers: `reports/eucheck.md` |
 | twin porter | `tools/dk make twinport A="SRC:FUNC [DST:FUNC]..."` (of `-a -m 'cdstg*'`): zet een gematchte functie over naar haar tweelingen, met hernoemde symbolen; houdt alleen exacte resultaten die de gate en de rules halen (`-n` dry run) |
 | permuter | `tools/permute setup [<module>/]<unit> <func>` werkt ook op GTE-functies (asm in `PERM_IGNORE`, operanden in `PERM_PRETEND`; setup controleert dat de basis gelijk compileert). `/opt/permuter` in het image. Alleen voor een gediagnosticeerde register- of schedulingmuur (skill `permute`). Een resultaat is een aanwijzing, geen bron (R17) |
 
@@ -714,5 +720,5 @@ Open:
     (`5BA18`) en alle 20 functies van `62670`. Waarschijnlijk hoort hij bij `62670`, en is `func_80073150` daar de
     eerste functie.
 13. ~~Niet-additieve typewijzigingen~~: klaar (`unk_110[2]`, party als struct van 12 bytes, `unk_408`).
-14. ~~Sibling binaries~~: EU en JP verzameld (2026-12-02), geen symbolen; EU is een 2.8.1-build van dezelfde bron (§2,
-    bewijsbronnen 3). Open: de EU-kruiscontrole als tool, en demoschijven.
+14. ~~Sibling binaries~~: EU en JP verzameld (2026-12-02), geen symbolen; EU is een cdk-build (Cygnus 2.7.2-970404) van dezelfde
+    bron (§2, bewijsbronnen 3); `make eucheck` is de kruiscontrole. Open: demoschijven.
