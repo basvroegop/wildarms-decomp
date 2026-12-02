@@ -2343,7 +2343,10 @@ INCLUDE_ASM("asm/main/nonmatchings/7762C", func_8008C438);
 
 #ifdef NON_MATCHING
 // (2026-12-02, lane 14) the loop variables declared per case block: end then gets $fp and the
-// frame shrinks (298 -> 254 words); retail's slotFn in $s4 and act read from its slot remain.
+// frame shrinks (298 -> 255 words, frame 0x58 against 0x50, ctx in $s3 as retail); slot read
+// before the test as retail does. Left: in step 1 GCC strength-reduces &ctx->unk_54[i] into its
+// own register (cc1 -dL: "giv ... reduced", 62 vs 60 insns in the outer loop), which spills end
+// to 0x18; retail recomputes it, so its step-1 loop has at least 63 insns (source not found).
 // NON_MATCHING: register wall (allocation). Same calls, branches and stack use of ret; GCC here
 // keeps act in a saved register and spills end and slotFn (frame 0x68), where retail keeps end in
 // $fp and slotFn in $s4 and reads act from its incoming slot each time (frame 0x50). Declaration
@@ -2419,6 +2422,7 @@ s32 func_8008CC7C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     case 1:
         if ( D_800D3034 <= 0 ) {
             s32                 i;
+            s32                 slot;
             s32                 first;
             s32                 end;
             s32                 group;
@@ -2437,9 +2441,10 @@ s32 func_8008CC7C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 for ( i = first; i < end; i++ ) {
                     group = ( unit->unk_128->unk_4 < 0 ) ? ctx->unk_54[i] : unit->unk_128->unk_4;
                     for ( j = 0; j < ctx->unk_64[group].unk_A; j++, n++ ) {
+                        slot = ctx->unk_64[group].unk_C[j];
                         if ( D_80104458[n].unk_4 == NULL ) {
                             if ( slotFn != NULL ) {
-                                slotFn( ctx, group, ctx->unk_64[group].unk_C[j] );
+                                slotFn( ctx, group, slot );
                             }
                         } else {
                             func_80081C1C( ctx, D_80104458[n].unk_0, D_80104458[n].unk_4 );
