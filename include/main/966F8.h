@@ -6,7 +6,18 @@
 #include "common.h"
 #include "main/menu_window.h"
 
+// a sprite of the name screen: its place and size and its texture offset (placeholder name, R7)
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+    s16 u;
+    s16 v;
+} UnkSprite_800A7998;
+
 extern RECT             D_800CAC84[6];      // .data: the six buttons under the letters
+extern UnkSprite_800A7998 D_800CACB4[6];    // .data (asm still): the buttons' sprites
 extern RECT             D_800D2930;         // .sdata: the rects of the three panels
 extern RECT             D_800D2938;
 extern RECT             D_800D2940;         // set up by func_800A7D28
