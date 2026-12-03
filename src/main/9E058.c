@@ -8,7 +8,53 @@ RECT    D_800D29B4 = { 48, 40, 224, 160 };
 s16     D_800D2B80;                 /* .sbss: this unit reaches them through $gp */
 s16     D_800D2B84;
 
-INCLUDE_ASM("asm/main/nonmatchings/9E058", func_800AEC78);
+/*
+================
+func_800AEC78
+
+Draws the panel: the title and the six entries' names, the two column headings and row labels,
+the frames of the twelve bindings, each binding's button glyph (D_800CAD50, by bit number)
+centred in its frame, and the cursor box of D_800D2B84's row (D_800CADB0) in column D_800D2B80
+================
+*/
+void func_800AEC78( u_long *ot, s32 buf )
+{
+    s32     n;
+    s32     i;
+    s32     j;
+
+    func_80057ADC( ot, &D_800DFF40 );
+    D_800D2554.unk_0 = -7;
+    func_80057704( 8, 8, D_800D2558, 0, D_80019A08[0] );
+    for ( i = 0; i < 6; i++ ) {
+        func_80057704( 16, i * 13 + 32, D_800D2558, 0, D_80019A08[i + 1] );
+    }
+    for ( i = 0; i < 2; i++ ) {
+        func_80057704( 80, i * 13 + 117, D_800D2558, 0, D_80019A08[i + 7] );
+        func_80057704( i * 64 + 82, 20, D_800D2558, 0, D_80019A08[i + 11] );
+    }
+    for ( i = 0; i < 6; i++ ) {
+        for ( j = 0; j < 2; j++ ) {
+            func_80057704( j * 64 + 80, i * 13 + 32, D_800D2558, 0, D_80019A08[9] );
+            func_80057704( j * 64 + 136, i * 13 + 32, D_800D2558, 0, D_80019A08[10] );
+        }
+    }
+    func_80057424( 0x3C0, 0x100 );
+    for ( i = 0; i < 6; i++ ) {
+        for ( j = 0; j < 2; j++ ) {
+            if ( D_800DD5D0[i][j] != 0 ) {
+                n = D_800DD5D0[i][j] - 1;
+                func_80057310( j * 64 + 88 + ( 48 - D_800CAD50[n].w ) / 2, i * 13 + 32,
+                               D_800CAD50[n].w, D_800CAD50[n].h, D_800CAD50[n].x, D_800CAD50[n].y,
+                               0x3D0, 0x10C );
+            }
+        }
+    }
+    func_80057424( 0x380, 0x100 );
+    func_800574CC( D_800CADB0[D_800D2B84].x + D_800D2B80 * 64, D_800CADB0[D_800D2B84].y,
+                   D_800CADB0[D_800D2B84].w, D_800CADB0[D_800D2B84].h, 2 );
+    func_800555A8( &D_800DFF40, ot, buf, 0 );
+}
 
 /*
 ================
