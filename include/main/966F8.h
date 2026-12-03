@@ -18,6 +18,8 @@ typedef struct {
 
 extern RECT             D_800CAC84[6];      // .data: the six buttons under the letters
 extern UnkSprite_800A7998 D_800CACB4[6];    // .data (asm still): the buttons' sprites
+extern s16              D_800CACFC[6];      // .data (asm still): per button, the letter column
+                                            // above it (func_800A8224 uses 3..5)
 extern RECT             D_800D2930;         // .sdata: the rects of the three panels
 extern RECT             D_800D2938;
 extern RECT             D_800D2940;         // set up by func_800A7D28
@@ -41,6 +43,7 @@ extern u_long           *D_800D3000;        // image data for func_800A7318 (D_8
 extern u_long           D_80110630[];
 extern s16              D_80111AE2;
 extern s32              D_80104570[40];     // copied from D_80110630 by func_800A73A0
+extern char             D_800193FC[];       // shared .rodata: the name screen's letters, 15 a row
 
 //
 // 966F8.c
