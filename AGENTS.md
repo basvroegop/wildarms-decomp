@@ -157,7 +157,7 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
     `symbols.opening.txt` geven ze hun adres per programma.
   - **Matched:** een functie in een gedeeld bestand telt als matched in elk programma dat het bestand linkt.
 - **Tooling [geverifieerd]:** splat 0.50.1 (`config/main.yaml`), met alle tools in het image `wildarms-tools`
-  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **41 units** (na de split van 2026-11-27) (`src/main/<file-offset>.c`,
+  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **44 units** (na de split van 2026-12-03) (`src/main/<file-offset>.c`,
   placeholdernamen). Bewijs, zekerheid en open grenzen staan in `reports/units.md`.
 - **Een functie omzetten naar C binnen een unit:** verwijder haar `INCLUDE_ASM` en de `INCLUDE_RODATA` van haar
   eigen literals, en schrijf de C op dezelfde plek. De rest gaat vanzelf goed:
@@ -572,7 +572,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
-  - `6491C | 6824C` en `827E4 | 858BC`;
+  - `6491C | 6824C`;
   - `func_8002FAA8` (unit 1EE88) hoort waarschijnlijk in 1EEF4.
 - **Overlays:** `0x8017C654` is in geen enkele entry een functiestart; de `.data` van CDSTG is nog niet aan
   units toegewezen.
@@ -688,11 +688,10 @@ Open:
    - **Open:** 10 grensposities met lage zekerheid.
    - **Waarschijnlijk meerdere units:** `33EE8` (216 functies), `8CCB8` (142), `5BA18` (135), `7762C` (98) en
      `13CAC` (84).
-   - **`48D0C` is waarschijnlijk ook meerdere bronbestanden** (2026-11-25):
-     - **Bewijs:** retail heeft aparte kopieën van `"%2d"`, `"%4d/%4d"`, `"%3d"`, `"%2d%%"`, `"%8s"` en
-       `"%7ld"` in A3EC, B5F8, CBB8, E17C en F278, terwijl GCC gelijke literals binnen één bestand samenvoegt.
-     - **Waarschijnlijk:** één bestand per window.
-     - **Gevolg:** splitsen vóór die functies met gewone literals in C komen.
+   - **`48D0C` gesplitst (2026-12-03)** op de aparte literalkopieën: `48D0C` | `4A38C` (0x8005AFAC, zekerheid
+     medium; ook 0x8005B028 kan) | `4E220` (0x8005EE40). **Open:** de grens tussen `func_8005CBB8` en `func_8005E17C`
+     (beide in `4A38C`, gedeelde `"%3d"`/`"%2d%%"`): 0x8005D5F8 of 0x8005DE0C. Beslissen vóór de tweede van die twee C
+     wordt. Bewijs: `reports/units.md` §10.
    - **`D_800C8928`** hoort bij `472B0` (13e record van `D_800C8868`). Het staat als asm in subsegment
      `472B0_tail` (nog 4 bytes; de 12 bytes erna, `D_800C892C`, horen sinds ronde 12 bij 48D0C).
    - **Rodata zonder eigenaar:** de gedeelde blokken (§2).
@@ -740,8 +739,8 @@ Open:
 10. **R30-patroon:** in `97C70`/`4F968` staan 7 onderbouwde `RULE-EXCEPTION: R30`, en in `858BC` nog 4 (2026-11-26). Retail houdt twee betekenissen
     in één pseudo, en een tweede local verplaatst een register. Waarschijnlijk hergebruikte het team generieke
     locals (`n`, `i`, `id`). Elke uitzondering blijft bewijs uit de bytes nodig hebben.
-11. **`827E4` is waarschijnlijk meerdere bronbestanden:** er zijn dubbele `"%8s"`/`"%4d"`-literals, en het eerste
-    bestand eindigt vóór `func_80093DA8`.
+11. ~~`827E4` meerdere bronbestanden~~: gesplitst (2026-12-03): `827E4` | `83188` (0x80093DA8); `858BC` begint nu op
+    0x8009648C (`D_800CA518` noemt `func_8009648C` als open-handler).
 12. **Tabel `D_800C8FD0`** (battle-state-handlers) staat in de `.data` van `6491C`, maar noemt `func_80073150`
     (`5BA18`) en alle 20 functies van `62670`. Waarschijnlijk hoort hij bij `62670`, en is `func_80073150` daar de
     eerste functie.
