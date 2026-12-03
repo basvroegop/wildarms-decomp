@@ -121,16 +121,6 @@ s32 func_8005EEB0( unkWindow_t *win )
     return result;
 }
 
-// interim: the .sdata literals of func_8005F278, named while it is still asm (its C will
-// use them as string literals)
-char D_800D26D4[] = "%2d";
-char D_800D26D8[] = "%4d/%4d";
-char D_800D26E0[] = "%3d";
-char D_800D26E4[] = "%2d%%";
-char D_800D26EC[] = "%7ld";
-
-INCLUDE_ASM("asm/main/nonmatchings/4E220", func_8005F278);
-#ifdef NON_MATCHING
 /*
 ================
 func_8005F278
@@ -141,16 +131,6 @@ icons, the tool of unk_2F[unk_0]; then the level, the two value pairs coloured b
 func_8004600C, the nine stats of D_801064C0 (func_80046274), the experience and what the next
 level needs (D_800187A4; none at the top level D_800D2D50), the class name, the equipment
 names, the tool name and, with unk_1 clear, the character's D_800179EC text
-
-NON_MATCHING (same size, calls, CFG and data; 34 of 488 words): (1) the frame: retail's is 0x58,
-GCC makes 0x50; retail has 8 bytes below the saved registers that no instruction touches, the
-48D0C window-draw family of func_8005FE24, func_800602F8 and func_8005DA60 (an unused RECT
-gives it, which is the deferred case, so it is not used here); (2) registers in the face's
-texture u: retail computes face / 2 into $t0, face % 2 * 9 into $t1 and pose * 3 into $v1,
-GCC here pose * 3 first. Tried: the call inside the argument, pose * 24 + face % 2 * 72,
-(face % 2 * 3 + pose) * 24, both operand orders, `<< 4` and hex constants. With the RECT in
-place only those 12 words of (2) are left. Its literals are string literals; while it is
-asm, 48D0C keeps them as the named arrays below
 ================
 */
 void func_8005F278( unkWindow_t *win, u_long *ot )
@@ -164,6 +144,8 @@ void func_8005F278( unkWindow_t *win, u_long *ot )
     s32             i;
     s32             face;
     s32             pose;
+    s32             col;    // the face's first column in the face sheet, in 8-pixel units (two
+                            // faces per row, three 24-pixel poses each)
     s32             tool;
 
     id = D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2];
@@ -181,7 +163,8 @@ void func_8005F278( unkWindow_t *win, u_long *ot )
         func_80057424( 0, 0x1F4 );
         face = func_80045F84( id );
         pose = func_80045FB0( ch->unk_4, ch->unk_6, ch->unk_1 );
-        func_80057310( 136, 8, 24, 32, ( pose * 3 + face % 2 * 9 ) * 8, face / 2 * 32 + 192,
+        col = face % 2 * 9;
+        func_80057310( 136, 8, 24, 32, ( pose * 3 + col ) * 8, face / 2 * 32 + 192,
                        face * 16, 0x1EC );
         func_80057424( 0x3C0, 0x1C0 );
         for ( i = 0; i < 8; i++ ) {
@@ -242,7 +225,6 @@ void func_8005F278( unkWindow_t *win, u_long *ot )
         func_80057424( 0x3C0, 0x100 );
     }
 }
-#endif
 
 RECT D_800C8A08[4] = {
     { 0, 0, 272, 48 },

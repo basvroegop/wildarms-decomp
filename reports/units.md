@@ -287,8 +287,8 @@ one string are in two files. The .sdata of the old `48D0C` holds four sets, in l
 
 and the old `827E4` two: "%8s" "%4d" (func_80093834, window D_800CA470) | "%d" "%8s" "OK?"
 (func_800942A8) "%4d" "/" (func_8009488C) and the word D_800D28BC. The EU release has the same
-.sdata, byte for byte. Needed cuts: A3EC | B5F8, CBB8 | E17C and E17C | F278 in 48D0C (A3EC, CBB8 and
-B5F8, CBB8 are compatible), 93834 | 942A8 in 827E4.
+.sdata, byte for byte. Needed cuts: A3EC | B5F8, CBB8 | E17C and E17C | F278 in 48D0C (B5F8 and CBB8 share no
+string; A3EC and CBB8 share "%3d", which the first cut separates), 93834 | 942A8 in 827E4.
 
 **Position: window integrity.** Every window in these units is [helpers it alone calls] [open, release,
 update, draw] [its rect list and handler table] [its dispatcher], and every handler table lists only

@@ -21,13 +21,6 @@ extern unkWindowHandler_t   D_800C8AD0[6];
 extern RECT         D_800C8AB8_rects[];
 extern RECT         D_800C8AD0_rects[];
 
-// 4E220 .sdata: string literals of func_8005F278, named until it is C
-extern char         D_800D26D4[];
-extern char         D_800D26D8[];
-extern char         D_800D26E0[];
-extern char         D_800D26E4[];
-extern char         D_800D26EC[];
-
 // six 20-entry byte tables read by func_8005F278 (placeholder names, R7)
 extern u8           D_800C8A28[20];
 extern u8           D_800C8A3C[20];
