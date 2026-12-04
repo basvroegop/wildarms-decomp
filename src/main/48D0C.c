@@ -293,6 +293,24 @@ s32 func_8005A208( unkWindow_t *win )
     return result;
 }
 
+// interim: the .sdata literals of func_8005A3EC, named while it is still asm (its C will
+// use them as string literals)
+char D_800D267C[] = "%8s";
+char D_800D2680[] = "%2d";
+char D_800D2684[] = "%4d/%4d";
+char D_800D268C[] = "%3d";
+char D_800D2690[] = "%7ld";
+
+INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005A3EC);
+#ifdef NON_MATCHING
+// NON_MATCHING: same calls, constants and data; three register/schedule walls left.
+// (1) Entry: retail copies ot to $a0 at once and reloads win into $a1 for the early field reads
+//     (the call's own argument register); this gives $t2 and the copy in the bne delay slot.
+// (2) The portrait loop: retail keeps face in $s2 apart from id ($s0) and ch ($s1); here face
+//     shares id's register, and every later saved register shifts by one.
+// (3) The word search: retail's loop is unrotated (test at the top, j back) and indexes
+//     (row * 7 + i) + base without strength reduction. A for (;;) with the tests as a break gives
+//     the unrotated shape but still a pointer giv; the for/while forms here are rotated.
 /*
 ================
 func_8005A3EC
@@ -447,6 +465,7 @@ void func_8005A3EC( unkWindow_t *win, u_long *ot )
         }
     }
 }
+#endif
 
 RECT D_800C8938[2] = {
     { 0, 0, 128, 160 },
