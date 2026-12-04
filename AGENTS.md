@@ -301,7 +301,7 @@ Alleen de succesregel van de byte gate telt. Een functie is pas matched als de g
   commentaarregel er direct boven, `R36` of `BUG` staat. Dat label vraagt het bewijs uit R36.
 - **R13:** niet geïmplementeerd. Het project is C, dus de rule is niet van toepassing.
 - **Bekende gaten** (de reviewer let erop):
-  - R4 vangt niet `((u8 *)p)[N]` en niet `(s32)p + N`;
+  - R4 vangt niet `((u8 *)p)[N]` zonder `&` en niet `(s32)p + N` (wel `((T *)&x)[i]`, sinds 2026-12-04);
   - R17 vangt geen locals die geschreven maar nooit gelezen worden;
   - `volatile` in `#define`-bodies wordt niet gecontroleerd;
   - `#if`-takken worden zonder preprocessor gelezen.
@@ -571,10 +571,8 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Open uit de B3-lane:** 7EDCC `func_80092E0C` (8 bytes, waarschijnlijk een `RECT`) wacht op 7EDCC's `.sdata` in de
   dot-vorm; cdef07 `func_8017F510` (1 woord) en tweeling cdef10 `func_8017F028`; cdef06 `func_8017D4F0` en tweelingen
   (spill-muur, geen B3).
-- **Open uit main-lane 15 (2026-12-04):** 62670 `func_80073934` is byte-exact (US en EU) maar `MATCH-PENDING` (R4): de
-  bestands-ids van een battleslot gaan via `SLOT_FILE( slot, i )` = `((u8 *)&slot->unk_0)[i]`. Headerverzoek: `unk_0` als
-  union van het woord en `u8[4]` (55710.h; besluit C). **Checkergat:** R4 ziet `((u8 *)&x)[i]` niet, dus `make progress`
-  telt deze functie nog als matched (één te hoog) tot de union er is of de checker het vangt.
+- **Opgelost (main-lane 16, 2026-12-04):** `UnkFileSlot_800D2FB0.unk_0` is een union (`word`/`file[4]`, besluit C);
+  `func_80073934` matched. R4 vangt nu ook `((T *)&x)[i]`.
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
