@@ -802,6 +802,33 @@ static int find_offset_casts(const tok_t *T, int s, int e, int any_offset, int *
     return n;
 }
 
+/* Scan [s, e) for an indexed pointer cast of an address, ( ( T * )&x )[i]: a second view of x's
+   storage through a cast (R4; decision C wants a union member). Returns the number of lines found. */
+static int find_addr_index_casts(const tok_t *T, int s, int e, int *lines, int maxl)
+{
+    int n = 0;
+    for (int g = s; g + 1 < e && n < maxl; g++) {
+        if (!tok_is(&T[g], "(") || !tok_is(&T[g + 1], "("))
+            continue;
+        int gm = T[g].match;
+        if (gm <= g || gm + 1 >= e || !tok_is(&T[gm + 1], "["))
+            continue;
+        int j = g + 2;
+        while (j < gm && T[j].kind == T_ID)
+            j++;
+        if (j == g + 2 || j >= gm || !tok_is(&T[j], "*"))
+            continue;
+        while (j < gm && tok_is(&T[j], "*"))
+            j++;
+        if (j + 1 >= gm || !tok_is(&T[j], ")") || T[g + 1].match != j || !tok_is(&T[j + 1], "&"))
+            continue;
+        if (primary_end(T, j + 1, gm) != gm)
+            continue;
+        lines[n++] = T[g].line;
+    }
+    return n;
+}
+
 /* ------------------------------------------------------------------ */
 /* R7 placeholders                                                     */
 
@@ -1092,6 +1119,11 @@ static void check_function(srcfile_t *f, int fi_index, int sdk)
     for (int k = 0; k < n && !sdk; k++)
         add(f, lines[k], "R4", 1, fn, NULL, "fixed offset through a byte-pointer cast: use a typed member");
 
+    /* R4 indexed views through a cast, ( ( T * )&x )[i]. */
+    n = find_addr_index_casts(T, o + 1, c, lines, 64);
+    for (int k = 0; k < n && !sdk; k++)
+        add(f, lines[k], "R4", 1, fn, NULL, "indexed view through a pointer cast, ((T *)&x)[i]: use a union member");
+
     /* R4 word copies through a cast, *( T * )&x, loose in a function body. Decision K allows them only
        inside one named macro per pattern (a #define, which is not part of a function body here). */
     if (!sdk)
@@ -1234,6 +1266,9 @@ static void check_file_scope(srcfile_t *f)
             int lines[4];
             if (!has_offsetof && find_offset_casts(M, s, e, 1, lines, 4))
                 add(f, dv->line, "R4", 1, NULL, dv->macro, "offset macro '%s': use a typed member", dv->macro);
+            if (find_addr_index_casts(M, s, e, lines, 4) && !note_near(f, dv->line, "RULE-EXCEPTION: R4"))
+                add(f, dv->line, "R4", 1, NULL, dv->macro,
+                    "macro '%s' indexes a pointer cast of an address, ((T *)&x)[i]: use a union member", dv->macro);
             if (has_asm && strncmp(dv->macro, "gte_", 4) != 0)
                 add(f, dv->line, "R18", 1, NULL, dv->macro, "macro '%s' expands to inline assembly", dv->macro);
         }
