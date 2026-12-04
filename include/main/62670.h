@@ -4,8 +4,20 @@
 #define MAIN_62670_H
 
 #include "common.h"
+#include "main/712B4.h"
 
 extern u8   D_800D2EDA;             // .sbss common; flags 0x1, 0x2
+
+extern s32      D_800D2A58;         // .sbss (asm still): func_80069604's result, once (func_800735B4)
+extern s32      D_800D2A5C;         // .sbss (asm still): the record func_80073290 sets up next
+extern u_long   *D_800D2A6C;        // .sbss (asm still): 0x80176000 from func_80073290
+extern u8       D_800D2A70[3];      // .sbss (asm still): per party id, a sound to play at frame 18
+                                    // (func_800735B4); guess: 3, the asm label has 4 bytes
+extern s32      D_800D2A74;         // .sbss (asm still): each party member's experience
+extern s32      D_800D2A78;         // .sbss (asm still): levels gained (func_800467C4)
+
+extern UnkTexPos_80084DD4 D_800C8FC4;   // .data (asm still): the first record's texture positions
+extern UnkTexPos_80084DD4 D_800DCA88;   // .bss (asm still): the next record's (func_80073290)
 
 // read only by this unit's C so far (owners open)
 extern s32  D_800D2CCC;

@@ -37,7 +37,7 @@ s16  func_8006C7B8( s32 z0, s32 x0, s32 z1, s32 x1 );  // minus func_8006C6A0
 void func_8006C638( s32 mode );     // DrawSync, then D_800D3024 = mode
 void func_8006C864( UnkTmd_800789BC *tmd, u_short x, u_long y, u_short cx, u_short cy );
 void func_8006CDCC( u_long *ot, u_long *end );     // skips the empty entries of a reverse OT
-void func_8006C95C( UnkTex_8006C95C *tex, u16 tx, u16 ty, s32 cx, s32 cy, s32 tp );
+void func_8006C95C( UnkTex_8006C95C *tex, s32 tx, s32 ty, s32 cx, s32 cy, s32 tp );
 void func_8006CBB8( UnkTex_8006C95C *tex, u16 tx, u16 ty, s32 cx, s32 cy, s32 tp );
 void func_8006CE70( unk8012CD38_t *view );          // zero rotation and translation, unit scale
 void func_8006CE9C( UnkMove_8006C250 *move );

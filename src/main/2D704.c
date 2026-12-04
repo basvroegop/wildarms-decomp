@@ -2291,6 +2291,14 @@ INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80043E34);
 #endif
 
 #ifdef NON_MATCHING
+// NON_MATCHING (main-lane 15, 2026-12-02): the probe origin as its own local (cx = x - 4,
+// cz = z - 12) is exact against EU under cdk (make eucheck); US 17 words, one decision: cse1 makes
+// adx the canonical register of ddx's value (adx = cx - px; ddx = adx), retail keeps ddx
+// (subu into $a3, adx a copy). cse's make_regs_eqv swaps when the copy lives longer and beyond the
+// cse block; cdk swaps too (EU has adx first), so the US source differs in something that moves
+// 2.7.2's cse block bounds. Tried with cx: the abs as if/else, >= 0 (2 words in US but 15 in EU),
+// copy-then-negate, assignment in the test, 0 > ddx; the two extent tests as one condition or as
+// a continue: all 17. Earlier notes (one-statement and two-statement ddx, no cx):
 // NON_MATCHING: 11 words, the registers of the distance ( x - 4 ) - px: retail takes x - 4 in a
 // temporary ($v0) and the difference in $a3, here the difference reuses x - 4's register. In one
 // statement GCC reassociates the sum to x - ( px + 4 ) (five spellings tried); the two
@@ -2327,6 +2335,8 @@ s32 func_80044360( unkActorBody_t *body, s32 *dx, s32 *dz, s32 mode )
     s32             tz;
     s32             px;
     s32             pz;
+    s32             cx;
+    s32             cz;
     s32             ddx;
     s32             ddz;
     s32             adx;
@@ -2390,11 +2400,11 @@ s32 func_80044360( unkActorBody_t *body, s32 *dx, s32 *dz, s32 mode )
                     continue;
                 }
             }
-            ddx = x - 4;
-            ddx -= px;
+            cx = x - 4;
+            ddx = cx - px;
             adx = ddx < 0 ? -ddx : ddx;
-            ddz = z - 12;
-            ddz -= pz;
+            cz = z - 12;
+            ddz = cz - pz;
             adz = ddz < 0 ? -ddz : ddz;
             if ( adx <= hw && adz <= hd )
             if ( adx < hw && adz < hd ) {

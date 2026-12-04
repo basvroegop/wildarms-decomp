@@ -153,10 +153,11 @@ void func_8006C864( UnkTmd_800789BC *tmd, u_short x, u_long y, u_short cx, u_sho
 func_8006C95C
 
 Points every record of the kind 0x8 and 0xA blocks of tex's model at texture page tx, ty (tp
-the colour mode) and CLUT cx, cy
+the colour mode) and CLUT cx, cy. tx and ty are ints, used as u16: 62670's func_80073934 passes
+( x << 6 ) + 0x140 computed as an int (with a u16 parameter GCC narrows it and masks the byte)
 ================
 */
-void func_8006C95C( UnkTex_8006C95C *tex, u16 tx, u16 ty, s32 cx, s32 cy, s32 tp )
+void func_8006C95C( UnkTex_8006C95C *tex, s32 tx, s32 ty, s32 cx, s32 cy, s32 tp )
 {
     u_short tpage;
     u_short clut;
@@ -164,7 +165,7 @@ void func_8006C95C( UnkTex_8006C95C *tex, u16 tx, u16 ty, s32 cx, s32 cy, s32 tp
     u_long  g;
     s32     i;
 
-    tpage = ( tp << 7 ) | ( ( ty >> 4 ) & 0xFF0 ) | ( tx >> 6 );
+    tpage = ( tp << 7 ) | ( ( (u16)ty >> 4 ) & 0xFF0 ) | ( (u16)tx >> 6 );
     clut = cx | ( cy << 6 );
     tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
     groups = *tex->unk_C;

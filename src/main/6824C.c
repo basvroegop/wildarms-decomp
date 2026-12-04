@@ -1423,8 +1423,12 @@ s32 func_8007BD34( UnkCtx_80071C48 *ctx, s32 arg1, s32 arg2 )
     s32 result;
 
     result = 0;
-    if ( D_800D2E74 != 0 && D_800D2E74 == 1 ) {
+    switch ( D_800D2E74 ) {
+    case 0:
+        break;
+    case 1:
         result = arg1 < arg2 * 3 / 4;
+        break;
     }
     return result;
 }

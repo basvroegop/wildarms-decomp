@@ -118,7 +118,61 @@ void func_800A792C( void )
     func_8005529C( &D_800DD498, 0, &D_800D2940, 8 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/966F8", func_800A7998);
+/*
+================
+func_800A7998
+
+Draws the name screen: the six letter rows, the buttons 3..5 (the one under the cursor bright),
+the cursor box on the letter, the name with its text cursor, and for a character (type 0, 5)
+its portrait; then the three panels
+================
+*/
+void func_800A7998( u_long *ot, s32 buf )
+{
+    s32 i;
+
+    func_80057ADC( ot, &D_800DD468 );
+    for ( i = 0; i < 6; i++ ) {
+        func_80057310( 16, i * 16 + 16, 240, 12, 0, D_800D2B30 * 72 + i * 12 + 12, 0x1A0, 0x1E6 );
+    }
+    for ( i = 3; i < 6; i++ ) {
+        if ( D_800D2B3C == 6 && D_800D2B38 == i ) {
+            D_800DD468.unk_6 = 0x80;
+        } else {
+            D_800DD468.unk_6 = 0x40;
+        }
+        func_80057310( D_800CACB4[i].x, D_800CACB4[i].y, D_800CACB4[i].w, D_800CACB4[i].h,
+                       D_800CACB4[i].u, D_800CACB4[i].v, 0x1A0, 0x1E6 );
+    }
+    D_800DD468.unk_6 = 0x80;
+    func_80057424( 0x180, 0x100 );
+    if ( D_800D2B3C < 6 ) {
+        // the letter box: NAME_LETTER_X - 26, with the group and column as shorts (retail
+        // truncates both)
+        func_800574CC( 12 + (s16)( D_800D2B38 / 5 ) * 84 + (s16)( D_800D2B38 % 5 ) * 16,
+                       D_800D2B3C * 16 + 14, 16, 16, 2 );
+    }
+    func_80057ADC( ot, &D_800DD498 );
+    if ( D_800D2B34 < D_800D2B48 ) {
+        func_800574CC( D_800D2B34 * 8 + 16, 9, 8, 14, 1 );
+    }
+    D_800D2554.unk_0 = -8;
+    func_80057704( 16, 10, D_800D2558, 0, D_800D2948, D_800DD4B0 );
+    func_80057424( 0x3C0, 0x100 );
+    func_80057ADC( ot, &D_800DD480 );
+    if ( D_800D2B40 == 0 || D_800D2B40 == 5 ) {
+        // RULE-EXCEPTION: R30, retail keeps the portrait in $s1, the loop counter's register (a
+        // local of its own is allocated to $v0)
+        i = func_80045F84( D_800D2B44 );
+        func_80057310( 12, 8, 24, 32, i % 2 * 72, i / 2 * 32 + 192, i * 16, 0x1EC );
+        func_80057424( 0x3C0, 0x1C0 );
+    }
+    func_800555A8( &D_800DD468, ot, buf, 0 );
+    func_800555A8( &D_800DD498, ot, buf, 0 );
+    if ( D_800D2B40 == 0 || D_800D2B40 == 5 ) {
+        func_800555A8( &D_800DD480, ot, buf, 0 );
+    }
+}
 
 /*
 ================
@@ -200,16 +254,10 @@ void func_800A7FA0( void )
     D_80120340.unk_0 = 0;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: 3 words, schedule only: retail hoists the mouse record's address (for y, $t7)
-// out of the letter loop before the divide-by-5 constant ($t6), GCC after it. Tried: the
-// orders of the x sum (this one is the closest), local orders, a pointer to the record.
-// The mouse position is read unsigned (mouse.h); one counter serves the rows and the buttons.
-// Sweep (2026-12-01), permuter default 6 minutes: exact only with a single-use temporary for
-// D_8012D228.unk_0.x read before left's sum (Section F, not taken)
-// Sweep 2 (2026-12-02): a static inline point-in-rectangle helper taking the mouse record's address
-// (both loops, the shared four-way test) is far worse (5720 against 60): GCC materialises the test
-// as a value
+// The left edge of letter column col on the name screen: groups of five, 16 apart, the groups 84
+// apart (invented name)
+#define NAME_LETTER_X( col )    ( 38 + ( col ) / 5 * 84 + ( col ) % 5 * 16 )
+
 /*
 ================
 func_800A7FF0
@@ -222,7 +270,6 @@ click there (D_800D2FF4 bit 30) adds 0x200000 to buttons; bit 31 adds 0x80000
 u32 func_800A7FF0( u32 buttons )
 {
     s32 col;
-    s32 left;
     s32 i;
 
     if ( D_8012D228.unk_1A == 0 ) {
@@ -230,8 +277,8 @@ u32 func_800A7FF0( u32 buttons )
     }
     for ( i = 0; i < 6; i++ ) {
         for ( col = 0; col < 15; col++ ) {
-            left = 38 + col / 5 * 84 + col % 5 * 16;
-            if ( D_8012D228.unk_0.x < left || D_8012D228.unk_0.x > left + 12
+            if ( D_8012D228.unk_0.x < NAME_LETTER_X( col )
+                 || D_8012D228.unk_0.x > NAME_LETTER_X( col ) + 12
                  || D_8012D228.unk_0.y < i * 16 + 90 || D_8012D228.unk_0.y > i * 16 + 106 ) {
                 continue;
             }
@@ -264,8 +311,176 @@ u32 func_800A7FF0( u32 buttons )
     }
     return buttons;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/966F8", func_800A7FF0);
-#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/966F8", func_800A8224);
+
+/*
+================
+func_800A8224
+
+The name screen's input (pad: the buttons): up, down, left and right move the cursor over the six
+letter rows (15 columns) and the button row 6 (buttons 3..5; D_800CACFC maps a button to the
+column above it); select types the letter at the name's text cursor or presses a button (3, 4
+move the text cursor, 5 ends: trailing spaces cut, the name stored by its type, then
+func_800A6DE8); 0x80000 deletes the last letter, 0x400000 and 0x1000000 move the text cursor,
+0x8000000 jumps to button 5. The first call only arms it
+================
+*/
+void func_800A8224( s32 pad )
+{
+    s32 found;
+    s32 i;
+
+    if ( D_800D2B4C == 0 ) {
+        D_800D2B4C = 1;
+        return;
+    }
+    if ( pad & 0x4000 ) {
+        if ( D_800D2B3C == 6 ) {
+            D_800D2B38 = D_800CACFC[D_800D2B38];
+        }
+        if ( --D_800D2B3C < 0 ) {
+            D_800D2B3C = 0;
+        } else {
+            func_800641E0( 0 );
+        }
+    }
+    if ( pad & 0x8000 ) {
+        if ( D_800D2B3C == 5 ) {
+            for ( i = 3; i < 6; i++ ) {
+                if ( D_800CACFC[i] >= D_800D2B38 ) {
+                    D_800D2B38 = i;
+                    break;
+                }
+            }
+        }
+        if ( ++D_800D2B3C >= 7 ) {
+            D_800D2B3C = 6;
+        } else {
+            func_800641E0( 0 );
+        }
+    }
+    if ( pad & 0x10000 ) {
+        D_800D2B38--;
+        if ( D_800D2B3C == 6 ) {
+            if ( D_800D2B38 < 3 ) {
+                D_800D2B38 = 3;
+            } else {
+                func_800641E0( 0 );
+            }
+        } else if ( D_800D2B38 < 0 ) {
+            D_800D2B38 = 0;
+        } else {
+            func_800641E0( 0 );
+        }
+    }
+    if ( pad & 0x20000 ) {
+        if ( D_800D2B3C != 6 ) {
+            if ( ++D_800D2B38 >= 15 ) {
+                D_800D2B38 = 14;
+            } else {
+                func_800641E0( 0 );
+            }
+        } else {
+            if ( ++D_800D2B38 >= 6 ) {
+                D_800D2B38 = 5;
+            } else {
+                func_800641E0( 0 );
+            }
+        }
+    }
+    if ( pad & 0x200000 ) {
+        if ( D_800D2B3C != 6 ) {
+            if ( D_800D2B34 != D_800D2B48 ) {
+                func_800641E0( 1 );
+                strncpy( &D_800DD4B0[D_800D2B34], &D_800193FC[D_800D2B3C * 15 + D_800D2B38], 1 );
+                D_800D2B34++;
+            }
+        } else {
+            switch ( D_800D2B38 ) {
+            case 3:
+                if ( --D_800D2B34 < 0 ) {
+                    D_800D2B34 = 0;
+                } else {
+                    func_800641E0( 0 );
+                }
+                break;
+            case 4:
+                if ( ++D_800D2B34 > D_800D2B48 ) {
+                    D_800D2B34 = D_800D2B48;
+                } else {
+                    func_800641E0( 0 );
+                }
+                break;
+            case 5:
+                func_800641E0( 1 );
+                D_800DD4B0[D_800D2B48] = 0;
+                found = 0;
+                for ( i = D_800D2B48 - 1; i >= 0; i-- ) {
+                    if ( D_800DD4B0[i] != ' ' ) {
+                        found = 1;
+                        break;
+                    }
+                }
+                if ( found ) {
+                    for ( i = D_800D2B48 - 1; i >= 0; i-- ) {
+                        if ( D_800DD4B0[i] != ' ' ) {
+                            break;
+                        }
+                        D_800DD4B0[i] = 0;
+                    }
+                    switch ( D_800D2B40 ) {
+                    case 0:
+                        strcpy( D_80011ABC[D_800D2B44], D_800DD4B0 );
+                        D_8010DFB8.unk_0[9].str = D_80011ABC[D_800D2B44];
+                        break;
+                    case 1:
+                        strcpy( D_80015DD0[D_800D2B44] + 1, D_800DD4B0 );
+                        break;
+                    case 2:
+                        strcpy( D_80015F90[D_800D2B44] + 1, D_800DD4B0 );
+                        break;
+                    case 3:
+                        strcpy( D_80016524[D_800D2B44] + 1, D_800DD4B0 );
+                        break;
+                    case 4:
+                        strcpy( D_8010DFB8.unk_0[D_800D2B44].str, D_800DD4B0 );
+                        break;
+                    case 5:
+                        strcpy( (char *)&D_80019A98[D_8010DFB8.unk_0[9].n * 18], D_800DD4B0 );
+                        break;
+                    }
+                    func_800A6DE8();
+                }
+                break;
+            }
+        }
+    } else if ( pad & 0x80000 ) {
+        if ( D_800D2B34 != 0 ) {
+            func_800641E0( 2 );
+            if ( --D_800D2B34 < 0 ) {
+                D_800D2B34 = 0;
+            }
+            strncpy( &D_800DD4B0[D_800D2B34], D_800D2950, 1 );
+        }
+    } else {
+        if ( pad & 0x400000 ) {
+            if ( --D_800D2B34 < 0 ) {
+                D_800D2B34 = 0;
+            } else {
+                func_800641E0( 0 );
+            }
+        }
+        if ( pad & 0x1000000 ) {
+            if ( ++D_800D2B34 > D_800D2B48 ) {
+                D_800D2B34 = D_800D2B48;
+            } else {
+                func_800641E0( 0 );
+            }
+        }
+        if ( pad & 0x8000000 ) {
+            func_800641E0( 0 );
+            D_800D2B38 = 5;
+            D_800D2B3C = 6;
+        }
+    }
+}

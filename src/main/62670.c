@@ -8,17 +8,167 @@
 s16 D_800D2E68;
 u8  D_800D2EDA;
 
+// This unit's own .sbss (asm still): tentative definitions, so that GCC reaches them through $gp
+s32     D_800D2A58;
+s32     D_800D2A5C;
+s32     D_800D2A60;
+s32     D_800D2A64;
+s32     D_800D2A68;
+u_long  *D_800D2A6C;
+u8      D_800D2A70[3];
+s32     D_800D2A74;
+s32     D_800D2A78;
+
 // The battle state handlers below are int functions that return no value (an implicit-int
 // definition in the original, most likely): retail keeps $v0 live at their exits, which a void
 // function does not (func_800745E4, func_80074C7C)
 
-INCLUDE_RODATA("asm/main/nonmatchings/62670", D_8001E7D4);
+/*
+================
+func_80073290
 
-INCLUDE_ASM("asm/main/nonmatchings/62670", func_80073290);
+Battle state handler: step 0 copies the texture positions D_800C8FC4 to D_800DCA88; then once a
+frame one of the three D_800D2C3C records 0..2 gets its model (file D_800DCA88.unk_8[0]), its second
+file and model (unk_8[1], unk_8[2]) and animation unk_8[3], played to frame 10, and the next record
+the next positions; after the third, state 2
+================
+*/
+s32 func_80073290( UnkCtx_80071C48 *ctx )
+{
+    s32                 add[3] = { 16, 16, 14 };
+    UnkTexPos_80084DD4  *pos;
+    UnkObj_8008E14C     *rec;
+    UnkTex_8006C95C     *tex;
+    UnkAnim_80075704    *anim;
+    s32                 i;
+    s32                 n;
 
-INCLUDE_RODATA("asm/main/nonmatchings/62670", D_8001E7E0);
+    if ( ctx->unk_0 == 0 ) {
+        ctx->unk_0++;
+        D_800DCA88 = D_800C8FC4;
+        D_800D2A5C = 0;
+        D_800D2A6C = (u_long *)0x80176000;
+    } else {
+        pos = &D_800DCA88;
+        i = D_800D2A5C++;
+        if ( i < 3 ) {
+            rec = &D_800D2C3C[i];
+            anim = &rec->unk_A38;
+            tex = &rec->unk_5C;
+            tex->unk_0 = (u8 *)func_8006760C( 2, pos->unk_8[0] );
+            tex->unk_8 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_4;
+            tex->unk_4 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_8;
+            func_8006C95C( tex, pos->unk_0, pos->unk_2, pos->unk_4, pos->unk_6, 0 );
+            rec->unk_88 = func_8006760C( 2, pos->unk_8[1] );
+            tex = &rec->unk_8C;
+            tex->unk_0 = (u8 *)func_8006760C( 2, pos->unk_8[2] );
+            tex->unk_8 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_4;
+            tex->unk_4 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_8;
+            tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
+            tex->unk_24 = (u8 *)ctx->unk_6D60;
+            rec->unk_A55 |= 0x1;
+            anim->unk_18 = 0xFF;
+            anim->unk_19 = pos->unk_8[3];
+            anim->unk_17 = 5;
+            anim->unk_C = 4;
+            func_80075704( i, ctx );
+            while ( anim->unk_14 < 10 ) {
+                func_80075704( i, ctx );
+            }
+            anim->unk_C |= 0x1;
+            func_8006CE70( &rec->unk_0 );
+            func_8006CED0( rec, &ctx->unk_25E8->unk_1C[i] );
+            func_80070FEC( &ctx->unk_25E8->unk_1C[i], 0 );
+            pos->unk_6++;
+            pos->unk_0 += 0x40;
+            n = add[i];
+            pos->unk_8[0] += n;
+            pos->unk_8[1] += n;
+            pos->unk_8[2] += n;
+            pos->unk_8[3] += n;
+        } else {
+            func_8006D420( ctx );
+            func_8006D290( 1, ctx );
+            Btl_SetState( ctx, 2 );
+        }
+    }
+    func_80069604( 3, 1 );
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/62670", func_800735B4);
+/*
+================
+func_800735B4
+
+Battle state handler: steps 0..2 run the party units' moves unk_194 (a move that counts up from
+below 0 restarts the record's animation at its end, and marks D_800D2A70[id]; a mark at frame 18
+plays sound 0x16 and calls func_800A2E80) until every record's animation is done; step 3 loads
+the battle file and sets up the groups and the camera, then state 3
+================
+*/
+s32 func_800735B4( UnkCtx_80071C48 *ctx )
+{
+    // R36: declared, unused; the texture positions of func_80073290, copied in but never read
+    UnkTexPos_80084DD4  pos = { 0x340, 0, 0, 0x1E8, { 0, 1, 2, 3 } };
+    UnkUnit_80071C48    *unit;
+    UnkObj_8008E14C     *rec;
+    s32                 id;
+    s32                 i;
+    s32                 done;
+
+    switch ( ctx->unk_0 ) {
+    case 0:
+        D_800D2A58 = 0;
+        D_800D3034 = 0;
+        ctx->unk_0++;
+        // fall through
+    case 1:
+    case 2:
+        done = 0;
+        for ( i = 0; i < D_800D2E68; i++ ) {
+            id = D_80134BD8.unk_0[i];
+            unit = &ctx->unk_25E8->unk_1C[id];
+            rec = &D_800D2C3C[unit->unk_1D0];
+            if ( unit->unk_194.unk_4 < 0 ) {
+                if ( ++unit->unk_194.unk_4 == 0 ) {
+                    unit->unk_194.unk_4 = unit->unk_194.unk_0;
+                    rec->unk_A38.unk_C = ( rec->unk_A38.unk_C & ~0x1 ) | 0x4;
+                    D_800D2A70[id] = 1;
+                }
+            } else {
+                func_8006C250( &unit->unk_194 );
+                if ( rec->unk_A38.unk_14 == 18 && D_800D2A70[id] ) {
+                    func_800641E0( 0x16 );
+                    D_800D2A70[id] = 0;
+                    func_800A2E80( ctx, unit );
+                }
+                if ( rec->unk_A38.unk_C & 0x1 ) {
+                    done++;
+                }
+            }
+        }
+        if ( done == D_800D2E68 ) {
+            ctx->unk_0++;
+        }
+        if ( D_800D2A58 == 0 ) {
+            D_800D2A58 = func_80069604( 3, 1 );
+        }
+        break;
+    case 3:
+        func_80069604( 0x1E, 1 );
+        D_800D2FB0 = (UnkFile_800D2FB0 *)func_8006760C( 3, 0 );
+        if ( D_800D2C4E & 0x80 ) {
+            func_80069604( 4, 0 );
+        }
+        func_80069CE0( 3 );
+        func_8006839C( ctx );
+        func_800686B8( ctx );
+        func_8006CF34( &ctx->unk_6EE4.unk_14, &ctx->unk_6EE4.unk_4 );
+        // open-coded: through Btl_SetState's parameter GCC reuses the switch value for the 3
+        ctx->unk_0 = 0;
+        ctx->unk_2 = 3;
+        break;
+    }
+}
 
 /*
 ================
@@ -49,7 +199,88 @@ s32 func_80073878( UnkCtx_80071C48 *ctx )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/62670", func_80073934);
+// MATCH-PENDING (R4): the first word of a battle file slot holds four file ids (kind 4: the
+// model, its second file, the second model, the animation); func_8006839C (55710) copies it whole
+// to the unit's unk_188. Header request: unk_0 as a union of the word and u8[4] (55710.h), which
+// replaces this cast
+#define SLOT_FILE( slot, i )   ( ( (u8 *)&( slot )->unk_0 )[i] )
+
+/*
+================
+func_80073934
+
+Battle state handler: once a frame sets up the next unit of the battle file's groups: its record
+id (from 3 on), the record's two models and animation from the slot's four file ids (kind 4), the
+texture place from the group (none when 0xFF), and its start; units with flag 0x8000 appear at once
+(func_8006D258), the others grow from scale 0 after 3 frames each. After the last group, state 5
+================
+*/
+s32 func_80073934( UnkCtx_80071C48 *ctx )
+{
+    UnkFileGroup_800D2FB0   *group;
+    UnkFileSlot_800D2FB0    *slot;
+    UnkUnit_80071C48        *unit;
+    UnkObj_8008E14C         *rec;
+    UnkTex_8006C95C         *tex;
+    UnkAnim_80075704        *anim;
+    s32                     n;
+
+    if ( ctx->unk_0 == 0 ) {
+        D_800D2A60 = 0;
+        D_800D2A5C = 0;
+        D_800D2A64 = 3;
+        D_800D2A68 = 0;
+        ctx->unk_0++;
+    } else if ( D_800D2A60 < D_800D2FB0->unk_6 ) {
+        n = D_800D2A5C++;
+        group = &D_800D2FB0->unk_2C[D_800D2A60];
+        if ( n < group->unk_0.unk_0 ) {
+            slot = &group->unk_8C[n];
+            unit = &ctx->unk_64[D_800D2A60].unk_1C[n];
+            unit->unk_1D0 = D_800D2A64++;
+            rec = &D_800D2C3C[unit->unk_1D0];
+            tex = &rec->unk_5C;
+            tex->unk_0 = (u8 *)func_8006760C( 4, SLOT_FILE( slot, 0 ) );
+            tex->unk_8 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_4;
+            tex->unk_4 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_8;
+            if ( group->unk_0.unk_1[0] != 0xFF ) {
+                func_8006C95C( tex, ( group->unk_0.unk_1[0] << 6 ) + 0x140, 0, 0,
+                               group->unk_0.unk_1[1] + 0x1E0, group->unk_0.unk_1[2] );
+            }
+            rec->unk_88 = func_8006760C( 4, SLOT_FILE( slot, 1 ) );
+            tex = &rec->unk_8C;
+            tex->unk_0 = (u8 *)func_8006760C( 4, SLOT_FILE( slot, 2 ) );
+            tex->unk_8 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_4;
+            tex->unk_4 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_8;
+            tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
+            tex->unk_24 = (u8 *)ctx->unk_6D60;
+            rec->unk_A55 |= 0x1;
+            anim = &rec->unk_A38;
+            anim->unk_17 = 0;
+            anim->unk_18 = 0xFF;
+            anim->unk_19 = SLOT_FILE( slot, 3 );
+            anim->unk_C = 0;
+            func_80075704( unit->unk_1D0, ctx );
+            func_8006CE70( &rec->unk_0 );
+            func_8006CED0( rec, unit );
+            func_80070FEC( unit, 0 );
+            func_8006CF34( &unit->unk_194, &unit->unk_158 );
+            if ( unit->unk_8->unk_88 & 0x8000 ) {
+                func_8006D258( 1, unit->unk_1D0, ctx );
+                rec->unk_0.unk_0 = 1;
+            } else {
+                rec->unk_0.unk_1C.vx = rec->unk_0.unk_1C.vy = rec->unk_0.unk_1C.vz = 0;
+                rec->unk_0.unk_0 = -( D_800D2A68 * 3 );
+            }
+            D_800D2A68++;
+        } else {
+            D_800D2A60++;
+            D_800D2A5C = 0;
+        }
+    } else {
+        Btl_SetState( ctx, 5 );
+    }
+}
 
 /*
 ================
@@ -577,15 +808,6 @@ s32 func_80074D44( UnkCtx_80071C48 *ctx )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/62670", func_80074DA8);
-#ifdef NON_MATCHING
-// not exact: only the callee-saved registers of ctx and x are swapped (s1/s2); local order,
-// s16 x and the condition shapes do not change it. Sweep (2026-12-01): the draft called
-// func_800798F4 without ctx (stale since 6824C.h gave it the parameter; fixed, retail passes ctx
-// in $a0); a unit pointer local is worse (21 words); permuter default 6 minutes: best 405
-// Sweep 2 (2026-12-02): -dg: ctx is allocated before x; retail gives x its register first. Tried:
-// no x local (2158 against 495), x block-scoped or declared first (503), a group pointer for
-// ctx->unk_25E8 before or in the loop (920..1653)
 /*
 ================
 func_80074DA8
@@ -609,8 +831,14 @@ s32 func_80074DA8( UnkCtx_80071C48 *ctx )
             id = D_80134BD8.unk_0[i];
             x = ctx->unk_25E8->unk_1C[id].unk_1D0;
             if ( func_8006F804( ctx, 4, id ) != 0 ) {
-                if ( id == 2 && ctx->unk_25E8->unk_1C[2].unk_DE[8] >= 4 && ( rand() & 3 ) == 0 ) {
-                    func_8006DCA0( ctx, x, 10, 0 );
+                // three calls, as retail's register order shows (x is allocated before ctx);
+                // jump2 cross-jumps the two plain ones
+                if ( id == 2 && ctx->unk_25E8->unk_1C[2].unk_DE[8] >= 4 ) {
+                    if ( ( rand() & 3 ) == 0 ) {
+                        func_8006DCA0( ctx, x, 10, 0 );
+                    } else {
+                        func_8006DCA0( ctx, x, 3, 4 );
+                    }
                 } else {
                     func_8006DCA0( ctx, x, 3, 4 );
                 }
@@ -619,9 +847,130 @@ s32 func_80074DA8( UnkCtx_80071C48 *ctx )
         Btl_SetState( ctx, 19 );
     }
 }
-#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/62670", func_80074F0C);
+/*
+================
+func_80074F0C
+
+Battle state handler, the end of a won battle: step 0 shares the experience ctx->unk_3C among the
+living party (doubled with state bit 6) and shows message 9; steps 2, 4, 6 give it to party
+member (step - 2) / 2 and show message 11 for a level gained (else skip to the next member);
+step 8 adds the gold unk_40 (doubled with state bit 6 or, for the first unit with bit 12 in
+unk_F5, by a 25% chance) and unk_44 to D_80133DD8.unk_404 (at most 9999999) with message 12;
+step 10 shows message 13 for each of the unk_4F items in unk_48 that func_80051568 takes; the
+odd steps and 11 wait for the message box D_80104C88; step 12 goes to state 10
+================
+*/
+s32 func_80074F0C( UnkCtx_80071C48 *ctx )
+{
+    UnkState_80080554   *state;
+    UnkUnit_80071C48    *unit;
+    s32                 found;
+    s32                 id;
+    s32                 i;
+
+    state = &ctx->unk_25EC;
+    switch ( ctx->unk_0 ) {
+    case 0:
+        found = -1;
+        ctx->unk_0++;
+        for ( i = 0; i < D_800D2E68; i++ ) {
+            id = D_80134BD8.unk_0[i];
+            unit = &ctx->unk_64[4].unk_1C[id];
+            if ( func_8006F804( ctx, 4, id ) && !func_800705D0( unit->unk_1D, 5 ) ) {
+                found = 0;
+            }
+        }
+        if ( found == 0 && ctx->unk_3C != 0 ) {
+            // guess: the experience pool is unsigned (retail divides with divu)
+            D_800D2A74 = (u32)ctx->unk_3C / func_8006F780( ctx );
+            if ( D_800D2A74 == 0 ) {
+                D_800D2A74 = 1;
+            }
+            if ( func_800705D0( state->unk_0, 6 ) ) {
+                D_800D2A74 *= 2;
+            }
+            func_8007D660( 9, 0, 0, D_800D2A74, 0, 3 );
+        } else {
+            ctx->unk_0 = 8;
+        }
+        break;
+    case 2:
+    case 4:
+    case 6:
+        i = ( ctx->unk_0 - 2 ) / 2;
+        if ( i == D_800D2E68 ) {
+            ctx->unk_0 = 8;
+            break;
+        }
+        id = D_80134BD8.unk_0[i];
+        unit = &ctx->unk_64[4].unk_1C[id];
+        if ( func_8006F804( ctx, 4, id ) && !func_800705D0( unit->unk_1D, 5 ) ) {
+            D_800D2A78 = func_800467C4( id, D_800D2A74 );
+            if ( D_800D2A78 != 0 ) {
+                func_8007D660( 11, 4, id, 0, 0, 3 );
+                ctx->unk_0++;
+                break;
+            }
+        }
+        ctx->unk_0 += 2;
+        break;
+    case 1:
+    case 3:
+    case 5:
+    case 7:
+    case 9:
+        if ( D_80104C88.unk_0 == 0 ) {
+            ctx->unk_0++;
+        }
+        break;
+    case 8:
+        if ( ctx->unk_40 != 0 || ctx->unk_44 != 0 ) {
+            if ( func_800705D0( state->unk_0, 6 ) ) {
+                ctx->unk_40 *= 2;
+            }
+            for ( i = 0; i < D_800D2E68; i++ ) {
+                id = D_80134BD8.unk_0[i];
+                unit = &ctx->unk_64[4].unk_1C[id];
+                if ( unit->unk_C && func_800705D0( unit->unk_F5, 12 ) ) {
+                    if ( func_8006C054( 100, 25 ) ) {
+                        ctx->unk_40 *= 2;
+                    }
+                    break;
+                }
+            }
+            D_80133DD8.unk_404 += ctx->unk_40;
+            D_80133DD8.unk_404 += ctx->unk_44;
+            if ( D_80133DD8.unk_404 > 9999999 ) {
+                D_80133DD8.unk_404 = 9999999;
+            }
+            func_8007D660( 12, 0, 0, ctx->unk_40 + ctx->unk_44, 0, 3 );
+            ctx->unk_0++;
+        } else {
+            ctx->unk_0 = 10;
+        }
+        break;
+    case 10:
+        if ( ctx->unk_4F != 0 ) {
+            i = --ctx->unk_4F;
+            if ( !func_80051568( ctx->unk_48[i], 1 ) ) {
+                func_8007D660( 13, 0, ctx->unk_48[i], 0, 0, 3 );
+                ctx->unk_0++;
+            }
+        } else {
+            ctx->unk_0 = 12;
+        }
+        break;
+    case 11:
+        if ( D_80104C88.unk_0 == 0 ) {
+            ctx->unk_0 = 10;
+        }
+        break;
+    case 12:
+        Btl_SetState( ctx, 10 );
+        break;
+    }
+}
 
 /*
 ================
