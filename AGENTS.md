@@ -569,6 +569,10 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Open uit de B3-lane:** 7EDCC `func_80092E0C` (8 bytes, waarschijnlijk een `RECT`) wacht op 7EDCC's `.sdata` in de
   dot-vorm; cdef07 `func_8017F510` (1 woord) en tweeling cdef10 `func_8017F028`; cdef06 `func_8017D4F0` en tweelingen
   (spill-muur, geen B3).
+- **Open uit main-lane 15 (2026-12-04):** 62670 `func_80073934` is byte-exact (US en EU) maar `MATCH-PENDING` (R4): de
+  bestands-ids van een battleslot gaan via `SLOT_FILE( slot, i )` = `((u8 *)&slot->unk_0)[i]`. Headerverzoek: `unk_0` als
+  union van het woord en `u8[4]` (55710.h; besluit C). **Checkergat:** R4 ziet `((u8 *)&x)[i]` niet, dus `make progress`
+  telt deze functie nog als matched (één te hoog) tot de union er is of de checker het vangt.
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
