@@ -112,18 +112,14 @@ void func_800AF0CC( void )
     func_8005537C( &D_800DFF40 );
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: same calls and branches; 4 bytes short, from the rebinding block on: register
-// and address-order differences (retail holds the D_800DD5D0 base in $t0 and the found bit in
-// $a3, and builds the slot address as row + base, then column + that). Class: register/schedule
-// (permuter candidate) after a lifetime pass on slot and the loop pointers.
 /*
 ================
 func_800AF0F4
 
 The pad input of the panel: moves the cursor (rows 0..7, columns 0..1), binds the pressed
-button to the entry under the cursor (taking it off the entry that had it), resets the bindings
-(row 6) or applies them to D_800C7654 (row 7, refused while an entry has none)
+button to the entry under the cursor (pressing its own button again clears it; an entry that had
+the button, among rows 0..4 or within row 5, gets the old binding), resets the bindings (row 6)
+or applies them to D_800C7654 (row 7, refused while an entry has none)
 ================
 */
 void func_800AF0F4( s32 pad )
@@ -131,7 +127,6 @@ void func_800AF0F4( s32 pad )
     s32     i;
     s32     j;
     s32     bit;
-    s32     *slot;
 
     if ( D_800D2B84 == 8 ) {
         D_800D2B84 = 7;
@@ -171,9 +166,8 @@ void func_800AF0F4( s32 pad )
     if ( D_800D2FF4 != 0 && D_800D2FF4 < 0x1000 && D_800D2B84 < 6 ) {
         func_800641E0( 1 );
         bit = func_800AEFA8( D_800D2FF4 );
-        slot = &D_800DD5D0[D_800D2B84][D_800D2B80];
-        if ( *slot == bit ) {
-            *slot = 0;
+        if ( D_800DD5D0[D_800D2B84][D_800D2B80] == bit ) {
+            D_800DD5D0[D_800D2B84][D_800D2B80] = 0;
             return;
         }
         if ( D_800D2B84 < 5 ) {
@@ -187,7 +181,7 @@ void func_800AF0F4( s32 pad )
         } else {
             for ( j = 0; j < 2; j++ ) {
                 if ( D_800DD5D0[5][j] == bit ) {
-                    D_800DD5D0[5][j] = *slot;
+                    D_800DD5D0[5][j] = D_800DD5D0[D_800D2B84][D_800D2B80];
                 }
             }
         }
@@ -225,8 +219,51 @@ void func_800AF0F4( s32 pad )
         func_800A6DE8();
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/9E058", func_800AF0F4);
-#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/9E058", func_800AF580);
+/*
+================
+func_800AF580
+
+Draws the map panel: the leader's dot (D_80104B88[15], blinking) and a dot for each of the 15
+places of D_800186CC in the current region that is known (flag 460 + i, or D_800D2C4E & 0x22),
+at their x, z / scale (32 on region 1, 10 elsewhere, offset -24, -26) in the panel, then the map
+image and the panel
+================
+*/
+void func_800AF580( u_long *ot, s32 buf )
+{
+    TILE    *tile;
+    s32     scale;
+    s32     dx;
+    s32     dy;
+    s32     i;
+
+    if ( ( D_800D2FB4 & 0x7F ) != 1 ) {
+        scale = 10;
+        dx = -24;
+        dy = -26;
+    } else {
+        scale = 32;
+        dx = 0;
+        dy = 0;
+    }
+    tile = &D_80104B88[15];
+    SetSemiTrans( tile, ( D_801322B8.unk_0 >> 5 ) & 1 );
+    tile->x0 = D_800DFF40.unk_8.x + D_80133DD8.unk_408->unk_0.unk_4 / scale + D_80134268.unk_8 + dx;
+    tile->y0 = D_800DFF40.unk_8.y + D_80133DD8.unk_408->unk_0.unk_8 / scale + D_80134268.unk_A + dy;
+    AddPrim( ot, tile );
+    tile = D_80104B88;
+    for ( i = 0; i < 15; i++ ) {
+        if ( ( func_80050E4C( i + 460 ) || ( D_800D2C4E & 0x22 ) )
+             && D_800186CC[i].unk_1 == ( D_800D2FB4 & 0x7F ) - 1 ) {
+            tile->x0 = D_800DFF40.unk_8.x + D_800186CC[i].unk_2 / scale + D_80134268.unk_8 + dx;
+            tile->y0 = D_800DFF40.unk_8.y + D_800186CC[i].unk_4 / scale + D_80134268.unk_A + dy;
+            AddPrim( ot, tile );
+            tile++;
+        }
+    }
+    func_80057ADC( ot, &D_800DFF40 );
+    func_80057310( 0, 0, 128, 128, 0, 0, 0x1A0, 0x1E6 );
+    func_80057424( 0x180, 0x100 );
+    func_800555A8( &D_800DFF40, ot, buf, 0 );
+}

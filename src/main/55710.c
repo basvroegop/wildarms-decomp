@@ -1138,7 +1138,7 @@ s32 func_8006839C( UnkCtx_80071C48 *ctx )
             unit->unk_178.vy = rec->unk_0.unk_24;
             unit->unk_178.vz = rec->unk_0.unk_28;
             unit->unk_18C = rec->unk_0.unk_8A;
-            unit->unk_188 = slot->unk_0;
+            unit->unk_188 = slot->unk_0.word;
             unit->unk_18E = 0;
             unit->unk_190 = step;
             func_8006CE9C( &unit->unk_194 );

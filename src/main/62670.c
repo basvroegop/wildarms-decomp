@@ -199,12 +199,6 @@ s32 func_80073878( UnkCtx_80071C48 *ctx )
     }
 }
 
-// MATCH-PENDING (R4): the first word of a battle file slot holds four file ids (kind 4: the
-// model, its second file, the second model, the animation); func_8006839C (55710) copies it whole
-// to the unit's unk_188. Header request: unk_0 as a union of the word and u8[4] (55710.h), which
-// replaces this cast
-#define SLOT_FILE( slot, i )   ( ( (u8 *)&( slot )->unk_0 )[i] )
-
 /*
 ================
 func_80073934
@@ -240,16 +234,16 @@ s32 func_80073934( UnkCtx_80071C48 *ctx )
             unit->unk_1D0 = D_800D2A64++;
             rec = &D_800D2C3C[unit->unk_1D0];
             tex = &rec->unk_5C;
-            tex->unk_0 = (u8 *)func_8006760C( 4, SLOT_FILE( slot, 0 ) );
+            tex->unk_0 = (u8 *)func_8006760C( 4, slot->unk_0.file[0] );
             tex->unk_8 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_4;
             tex->unk_4 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_8;
             if ( group->unk_0.unk_1[0] != 0xFF ) {
                 func_8006C95C( tex, ( group->unk_0.unk_1[0] << 6 ) + 0x140, 0, 0,
                                group->unk_0.unk_1[1] + 0x1E0, group->unk_0.unk_1[2] );
             }
-            rec->unk_88 = func_8006760C( 4, SLOT_FILE( slot, 1 ) );
+            rec->unk_88 = func_8006760C( 4, slot->unk_0.file[1] );
             tex = &rec->unk_8C;
-            tex->unk_0 = (u8 *)func_8006760C( 4, SLOT_FILE( slot, 2 ) );
+            tex->unk_0 = (u8 *)func_8006760C( 4, slot->unk_0.file[2] );
             tex->unk_8 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_4;
             tex->unk_4 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_8;
             tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
@@ -258,7 +252,7 @@ s32 func_80073934( UnkCtx_80071C48 *ctx )
             anim = &rec->unk_A38;
             anim->unk_17 = 0;
             anim->unk_18 = 0xFF;
-            anim->unk_19 = SLOT_FILE( slot, 3 );
+            anim->unk_19 = slot->unk_0.file[3];
             anim->unk_C = 0;
             func_80075704( unit->unk_1D0, ctx );
             func_8006CE70( &rec->unk_0 );

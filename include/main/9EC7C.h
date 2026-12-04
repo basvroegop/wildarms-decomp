@@ -41,7 +41,7 @@ typedef struct {
 extern UnkList_800B02A0 *D_800D2B88;    // .sbss: the list window's work area
 extern UnkFx_800AF9F4   *D_800D2E70;    // .sbss common: the letter effect's work area
 
-// read only by this unit's C so far (owner open: .bss common)
+// read by this unit's and 9E058's C (owner open: .bss common); [15] is the map panel's leader dot
 extern TILE             D_80104B88[16];
 
 //

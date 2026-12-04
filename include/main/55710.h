@@ -45,7 +45,11 @@ typedef struct {
 
 // one unit slot of a battle file group (func_8006839C; placeholder names, R7)
 typedef struct {
-    s32     unk_0;          // the unit's unk_188
+    union {
+        s32 word;           // the unit's unk_188, copied whole (func_8006839C)
+        u8  file[4];        // its four file ids, kind 4: the model, its second file, the second
+                            // model, the animation (62670's func_80073934)
+    }       unk_0;
     s32     unk_4;          // unk_4..unk_C: the unit's start unk_158; unk_8 is raised to 0
     s32     unk_8;
     s32     unk_C;
