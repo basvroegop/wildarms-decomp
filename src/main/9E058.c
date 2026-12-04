@@ -229,4 +229,50 @@ void func_800AF0F4( s32 pad )
 INCLUDE_ASM("asm/main/nonmatchings/9E058", func_800AF0F4);
 #endif
 
-INCLUDE_ASM("asm/main/nonmatchings/9E058", func_800AF580);
+/*
+================
+func_800AF580
+
+Draws the map panel: the leader's dot (D_80104B88[15], blinking) and a dot for each of the 15
+places of D_800186CC in the current region that is known (flag 460 + i, or D_800D2C4E & 0x22),
+at their x, z / scale (32 on region 1, 10 elsewhere, offset -24, -26) in the panel, then the map
+image and the panel
+================
+*/
+void func_800AF580( u_long *ot, s32 buf )
+{
+    TILE    *tile;
+    s32     scale;
+    s32     dx;
+    s32     dy;
+    s32     i;
+
+    if ( ( D_800D2FB4 & 0x7F ) != 1 ) {
+        scale = 10;
+        dx = -24;
+        dy = -26;
+    } else {
+        scale = 32;
+        dx = 0;
+        dy = 0;
+    }
+    tile = &D_80104B88[15];
+    SetSemiTrans( tile, ( D_801322B8.unk_0 >> 5 ) & 1 );
+    tile->x0 = D_800DFF40.unk_8.x + D_80133DD8.unk_408->unk_0.unk_4 / scale + D_80134268.unk_8 + dx;
+    tile->y0 = D_800DFF40.unk_8.y + D_80133DD8.unk_408->unk_0.unk_8 / scale + D_80134268.unk_A + dy;
+    AddPrim( ot, tile );
+    tile = D_80104B88;
+    for ( i = 0; i < 15; i++ ) {
+        if ( ( func_80050E4C( i + 460 ) || ( D_800D2C4E & 0x22 ) )
+             && D_800186CC[i].unk_1 == ( D_800D2FB4 & 0x7F ) - 1 ) {
+            tile->x0 = D_800DFF40.unk_8.x + D_800186CC[i].unk_2 / scale + D_80134268.unk_8 + dx;
+            tile->y0 = D_800DFF40.unk_8.y + D_800186CC[i].unk_4 / scale + D_80134268.unk_A + dy;
+            AddPrim( ot, tile );
+            tile++;
+        }
+    }
+    func_80057ADC( ot, &D_800DFF40 );
+    func_80057310( 0, 0, 128, 128, 0, 0, 0x1A0, 0x1E6 );
+    func_80057424( 0x180, 0x100 );
+    func_800555A8( &D_800DFF40, ot, buf, 0 );
+}
