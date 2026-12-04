@@ -326,7 +326,9 @@ Alleen de succesregel van de byte gate telt. Een functie is pas matched als de g
 
 ### Campagne-afspraken
 
-- **Maximaal twee lanes tegelijk** (besluit van de gebruiker, 2026-11-26). Zo blijft de campagne binnen de
+- **Eén lane tegelijk** (besluit van de gebruiker, 2026-12-04, bij 6% van de weeklimiet; was twee sinds 2026-11-26).
+  Kleine lanes met een korte, vaste lijst, zodat er weinig halverwege wegvalt.
+- *(oud)* **Maximaal twee lanes tegelijk** (besluit van de gebruiker, 2026-11-26). Zo blijft de campagne binnen de
   gebruikslimiet van 5 uur, en valt er minder werk halverwege weg. Lanes die alleen draaien (headers, structuur)
   tellen als één.
 - **Workers committen vaak.** Een worker die stopt op de limiet, kan niet hervat worden. Een nieuwe worker gaat
