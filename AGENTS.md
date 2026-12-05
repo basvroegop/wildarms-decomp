@@ -573,6 +573,8 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   (spill-muur, geen B3).
 - **Opgelost (main-lane 16, 2026-12-04):** `UnkFileSlot_800D2FB0.unk_0` is een union (`word`/`file[4]`, besluit C);
   `func_80073934` matched. R4 vangt nu ook `((T *)&x)[i]`.
+- **Open uit ut0 (lane 26, 2026-12-05):** EU's `func_801B4738` leest `D_801BFA0C`/`D_801BFA0E` op +4/+6 vanaf één basis;
+  waarschijnlijk elementen 2 en 3 van `D_801BFA08` (de toestand per kaart). Headervraag, geen US-bytes.
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
