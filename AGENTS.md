@@ -575,6 +575,9 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `func_80073934` matched. R4 vangt nu ook `((T *)&x)[i]`.
 - **Open uit ut0 (lane 26, 2026-12-05):** EU's `func_801B4738` leest `D_801BFA0C`/`D_801BFA0E` op +4/+6 vanaf één basis;
   waarschijnlijk elementen 2 en 3 van `D_801BFA08` (de toestand per kaart). Headervraag, geen US-bytes.
+- **Open uit ut0 (lane 27, 2026-12-05):** `extern char *D_80019978[3]` (de twee save-titels) staat voorlopig in `ut0.h`; hoort
+  in `game_tables.h` (headerverzoek). `unkCardHeader_t` volgt de `_CARD`-layout van de SDK-samples uit het geheugen van de
+  worker (de samples zitten niet in de zip): de layout nog een `guess:`-commentaar geven.
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
