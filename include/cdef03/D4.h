@@ -15,6 +15,7 @@
 
 // .data (still assembly: asm/cdef03/data/634C.data.s)
 extern MATRIX               D_8018234C;     // the colour matrix (func_8017C630)
+extern CVECTOR              D_8018236C;     // the unit object's colour of func_8017E4CC
 extern CVECTOR              D_80182370;     // the light colour of func_80180FC0: (0x40, 0x40, 0x40)
 extern SVECTOR              D_80182374;     // func_8017C6A8
 extern SVECTOR              D_8018237C;

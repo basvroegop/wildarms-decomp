@@ -709,7 +709,165 @@ void func_8017D7F0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017DCDC);
+/*
+================
+func_8017DCDC
+
+Effect handler, cdef01's func_8017DBC8 with the light steered by flags. Step 1, after the
+record's delay: with flag 0x4 colours the unit's object (func_800890F8, D_80180AFC, D_80180B1C);
+each entry with an object shows its model (func_80078A7C, flag 0x1 sets its bit 0x1) and the
+last moves the record on; with flag 0x2 the first entry steers the light D_80180B20 (flag
+0x20000 grey 0x20, else each of r, g, b up by 8 below 0x80 with flags 0x4000, 0x8000, 0x10000,
+or down by 8 to 0), sets the colour matrix and looks at its place. Step 2: each entry places its
+model and steers the light the same way (not with 0x20000); once D_800D3034 is down to 1 the
+models are dropped, the record ends and (without flag 0x40000) the colours go back
+================
+*/
+void func_8017DCDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    // EU (cdk) keeps the same 16 bytes below model (make eucheck: source): a VECTOR, as in
+    // cdef01's func_8017DBC8. R36: declared, unused
+    VECTOR                  pos;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    s32                     live;
+    s32                     n = rec - D_800D2CDC;
+    UnkUnit_80071C48        *unit = D_8012D3F0[n].unk_0;
+    s32                     flags = D_8012D3F0[n].unk_8;
+    UnkEffectEntry_80087A74 *entry;
+    UnkMove_8006C250        *move;
+    s32                     i;
+
+    move = NULL;
+    switch ( rec->unk_0 ) {
+    case 1:
+        if ( rec->unk_6 != 0 ) {
+            rec->unk_6--;
+            break;
+        }
+        entry = rec->unk_8;
+        if ( flags & 0x4 ) {
+            func_800890F8( func_80071AAC( unit ), D_80180AFC, D_80180B1C );
+        }
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                move = &entry->unk_4;
+                if ( flags & 0x1 ) {
+                    model->unk_1 |= 0x1;
+                }
+                live++;
+                if ( i == rec->unk_4 - 1 ) {
+                    rec->unk_0++;
+                }
+                if ( ( flags & 0x2 ) && i == 0 ) {
+                    if ( !( flags & 0x20000 ) ) {
+                        if ( flags & 0x4000 ) {
+                            if ( D_80180B20.r < 0x80 ) {
+                                D_80180B20.r += 8;
+                            }
+                        } else {
+                            if ( D_80180B20.r ) {
+                                D_80180B20.r -= 8;
+                            }
+                        }
+                        if ( flags & 0x8000 ) {
+                            if ( D_80180B20.g < 0x80 ) {
+                                D_80180B20.g += 8;
+                            }
+                        } else {
+                            if ( D_80180B20.g ) {
+                                D_80180B20.g -= 8;
+                            }
+                        }
+                        if ( flags & 0x10000 ) {
+                            if ( D_80180B20.b < 0x80 ) {
+                                D_80180B20.b += 8;
+                            }
+                        } else {
+                            if ( D_80180B20.b ) {
+                                D_80180B20.b -= 8;
+                            }
+                        }
+                    } else {
+                        D_80180B20.r = D_80180B20.g = D_80180B20.b = 0x20;
+                    }
+                    func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
+                    func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+                    func_80088870( ctx, D_80180B20.r, D_80180B20.g, D_80180B20.b, 0, 0, 4 );
+                    func_80079FDC( ctx );
+                    func_80079FA8( ctx, move->unk_2C );
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+        break;
+    case 2:
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                func_8006CF9C( move, &model->unk_4 );
+                if ( D_800D3034 == 1 ) {
+                    entry->unk_0 &= ~0x1;
+                    model->unk_0 = 0;
+                }
+                if ( ( flags & 0x2 ) && i == 0 ) {
+                    if ( !( flags & 0x20000 ) ) {
+                        if ( flags & 0x4000 ) {
+                            if ( D_80180B20.r < 0x80 ) {
+                                D_80180B20.r += 8;
+                            }
+                        } else {
+                            if ( D_80180B20.r ) {
+                                D_80180B20.r -= 8;
+                            }
+                        }
+                        if ( flags & 0x8000 ) {
+                            if ( D_80180B20.g < 0x80 ) {
+                                D_80180B20.g += 8;
+                            }
+                        } else {
+                            if ( D_80180B20.g ) {
+                                D_80180B20.g -= 8;
+                            }
+                        }
+                        if ( flags & 0x10000 ) {
+                            if ( D_80180B20.b < 0x80 ) {
+                                D_80180B20.b += 8;
+                            }
+                        } else {
+                            if ( D_80180B20.b ) {
+                                D_80180B20.b -= 8;
+                            }
+                        }
+                    }
+                    func_80088870( ctx, D_80180B20.r, D_80180B20.g, D_80180B20.b, 0, 0, 4 );
+                    func_80079FA8( ctx, move->unk_2C );
+                }
+            }
+        }
+        if ( D_800D3034 == 1 ) {
+            D_800D3034--;
+            rec->unk_0 = 0;
+            if ( !( flags & 0x40000 ) ) {
+                if ( ( flags & 0x2 ) && move != NULL ) {
+                    func_800889E8( ctx, 0x20, 6 );
+                    func_80079FE4( ctx, 0x20 );
+                    func_800887AC( ctx, 0x20 );
+                }
+            }
+            if ( flags & 0x4 ) {
+                func_80089394( func_80071AAC( unit ) );
+            }
+        }
+        break;
+    }
+}
 
 /*
 ================
