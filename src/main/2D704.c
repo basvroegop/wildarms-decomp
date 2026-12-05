@@ -1917,10 +1917,11 @@ leader: mask units in its direction (the tile under it with mask 0, which with f
 the tile, its kind bits and the word in the player record, the word before in unk_1C). The kind
 bits go to D_800D3048 and the word's low half to D_800D304A
 
-NON_MATCHING (with the player record's unk_1C as an s32, 234 of 295 words): register swaps in
-both tile lookups (retail: the map entry in $a1 and the word's address in $a0, the wrapped z in
-$v0) and in the step z. Tried: the step z's -4 in several places, an inline helper for the
-lookup (worse)
+NON_MATCHING (with the player record's unk_1C as an s32, 20 of 294 words): only the wrapped z
+of both tile lookups sits in $v1 (retail $v0, the sum with unk_42 then in $v1). Closed so far:
+the step z as ( z + y ) - 4 + dz (retail's y + ( dz - 4 ), the fold of CDSTG part 9) and the
+tile as a u32 (as a u16 tile and attr swap $a0/$a1). Tried (lane 22): tile/attr and x/z
+declaration order, unk_42 + z, the ternary as z >= 0, the wrap inside the index (worse)
 ================
 */
 s32 func_80043024( unkGame_t *game, s32 mask, s32 flag )
@@ -1932,7 +1933,7 @@ s32 func_80043024( unkGame_t *game, s32 mask, s32 flag )
     s32             dz;
     s32             x;
     s32             z;
-    u16             tile;
+    u32             tile;
     u32             *attr;
 
     if ( !( D_800D2C50 & 0x60000000 ) ) {
@@ -1943,7 +1944,7 @@ s32 func_80043024( unkGame_t *game, s32 mask, s32 flag )
             dx = ( rsin( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) * mask >> 8 ) / 4096;
             dz = -( rcos( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) * mask >> 8 ) / 4096;
             x = body->unk_4 + body->unk_18 + dx;
-            z = body->unk_8 + body->unk_1A + ( dz - 4 );
+            z = body->unk_8 + body->unk_1A - 4 + dz;
             x = x < 0 ? layer->unk_8 * 16 + x % ( layer->unk_8 * 16 ) : x;
             z = z < 0 ? layer->unk_A * 16 + z % ( layer->unk_A * 16 ) : z;
             tile = layer->unk_20[( ( z + layer->unk_42 ) >> 4 ) % layer->unk_A * layer->unk_8
