@@ -164,14 +164,14 @@ void func_801B5A48( u_long *ot, s32 buf )
     for ( i = 0; i < 2; i++ ) {
         for ( j = 0; j < 15; j++ ) {
             if ( D_801BF408[i][j].unk_0 != -2 ) {
-                u = 0xA0;
+                face = 0xA0;
                 if ( D_801BFA08[i] == 100 ) {
-                    u = D_801BF408[i][j].unk_0 * 16 + 0xB0;
+                    face = D_801BF408[i][j].unk_0 * 16 + 0xB0;
                     D_800DFE48.unk_6 = 0x80;
                 } else {
                     D_800DFE48.unk_6 = 0x20;
                 }
-                func_80057310( j * 18 + 10, i * 40 + 0x15, 0x10, 0x10, u, 0x68, 0x1A0, 0x1E9 );
+                func_80057310( j * 18 + 10, i * 40 + 0x15, 0x10, 0x10, face, 0x68, 0x1A0, 0x1E9 );
             }
         }
     }
