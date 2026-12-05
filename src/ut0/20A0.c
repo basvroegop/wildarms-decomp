@@ -342,9 +342,7 @@ void func_801B4738( void )
         sprintf( D_801BF34C, D_801BE384, ( ( D_801BF3F4 + 1 ) & 1 ) * 16 );
         sprintf( D_801BF384, D_801B0368, ( ( D_801BF3F4 + 1 ) & 1 ) * 16,
                  D_801BE6C0[D_801BF3F4][D_801BF3AC].unk_0 );
-        if ( firstfile( D_801BF384, &D_801BF324 ) != NULL ) {
-            D_801BFA16 = 27;
-        } else {
+        if ( firstfile( D_801BF384, &D_801BF324 ) == NULL ) {
             D_801BF3B8 = open( D_801BF34C,
                                ( D_801BE6C0[D_801BF3F4][D_801BF3AC].unk_16 << 16 ) | O_CREAT );
             if ( D_801BF3B8 != -1 ) {
@@ -353,6 +351,8 @@ void func_801B4738( void )
             } else {
                 D_801BFA16 = 100;
             }
+        } else {
+            D_801BFA16 = 27;
         }
         break;
     case 12:
