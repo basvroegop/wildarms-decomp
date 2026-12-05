@@ -349,8 +349,6 @@ s32 func_8017C874( UnkCtx_80071C48 *ctx, VECTOR *pos )
     return 0;
 }
 
-INCLUDE_ASM("asm/cdgd20/nonmatchings/1C", func_8017C960);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017C960
@@ -360,14 +358,12 @@ frame up to 0x1000 (func_80088870); while its timer runs, on every other frame s
 func_8017C874 at a random place around the first entry's start (x and z within its spread
 unk_4.unk_4, which then grows by 0x10); then the record ends, takes one from D_800D3034 and
 starts func_8017D3CC at that start
-NON_MATCHING: group B (unused stack). Retail's frame is 0x88: 0x40 bytes of locals below pos
-that nothing reads, one UnkEffectEntry_80087A74 (as in cdgd07 func_8017C82C). Also retail
-passes &pos to func_80079FA8, whose definition (6824C) takes the VECTOR by value: this
-overlay called it without that prototype (cdgd00's func_8017C01C does the same; R25, open)
 ================
 */
 void func_8017C960( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 {
+    // R36: declared, unused; EU (cdk) keeps the same 0x40 (make eucheck: source)
+    UnkEffectEntry_80087A74 entry;
     UnkMove_8006C250 *move = &rec->unk_8[0].unk_4;
     VECTOR pos;
     s32 d;
@@ -375,7 +371,13 @@ void func_8017C960( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     pos.vx = 0;
     pos.vy = 0x7D0;
     pos.vz = 0;
-    func_80079FA8( ctx, pos );
+    // BUG: passes &pos where func_80079FA8 (6824C) takes the VECTOR by value: main's callers
+    // pass the four words in a1-a3 and at sp+0x10, retail here passes a1 = sp+0x60 (the
+    // callee stores the address as vx and a2, a3, sp+0x10 as vy..pad). As cdgd00's
+    // func_8017C01C.
+    // RULE-EXCEPTION: R25, the overlay called it without 6824C's prototype; the cast stands
+    // for that call, since main.h brings the prototype into this unit
+    ( (void (*)()) func_80079FA8 )( ctx, &pos );
     if ( D_8017D8E8.unk_0 < 0x1000 ) {
         D_8017D8E8.unk_0 += 0x40;
     }
@@ -396,7 +398,6 @@ void func_8017C960( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         func_8017D3CC( ctx, &move->unk_C );
     }
 }
-#endif
 
 /*
 ================
