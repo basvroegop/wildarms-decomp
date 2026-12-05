@@ -340,6 +340,8 @@ s32 func_8009C654( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
 // inverted, the last search arm inverted, spell != -1 for the tests, an early exit of the outer
 // search loop on spell >= 0, the bits 0x1 arm with one slot = -1 under a spell test): flat or worse
 // (153..1470 against 145)
+// Lane 20 (2026-12-05): ret as `i`, the search test as two nested ifs, a separate count local:
+// flat (29 words) or worse
 /*
 ================
 func_8009CA04

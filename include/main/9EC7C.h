@@ -14,7 +14,7 @@ typedef struct {
     s16     unk_24;
     s16     unk_26[4];
     s16     unk_2E;
-    s16     unk_30;         // the glyph: an entry of D_80011C3C whose palette is not 0xFF
+    u16     unk_30;         // the glyph: an entry of D_80011C3C whose palette is not 0xFF
 } UnkLetter_800AF9F4;
 
 // the work area of func_800AF9F4's letter effect, in the buffer D_80110630 (placeholder
