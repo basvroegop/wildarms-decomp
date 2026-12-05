@@ -209,10 +209,7 @@ void func_800B00C0( s32 done )
     }
 }
 
-INCLUDE_RODATA("asm/main/nonmatchings/9EC7C", D_8001F0FC);
 
-INCLUDE_ASM("asm/main/nonmatchings/9EC7C", func_800B02A0);
-#ifdef NON_MATCHING
 /*
 ================
 func_800B02A0
@@ -220,12 +217,6 @@ func_800B02A0
 Draws the list window: the title D_80019AF2, then five rows of a name (D_80019A98, 18 bytes
 each) and "No%d  %02d:%02d.%d", a rank (equal times share it) and a time in frames as
 minutes, seconds and tenths; the row of script variable 9 blinks
-
-NON_MATCHING: 8 words of register allocation (retail holds min, sec, tenth in $s6, $s2, $s7,
-GCC in $s2, $s7, $s6). Tried: the declaration order, a time local, the order of the three
-computations, y as i * 16 + 32; a 15-minute permuter run (decl family) found nothing. The
-declarations are in (unk_130, D_80019AF2); 9EC7C's .sdata is the "%s" here: it goes to the dot
-form with this function, and D_8001F0FC leaves INCLUDE_RODATA (checked)
 ================
 */
 void func_800B02A0( u_long *ot )
@@ -244,8 +235,8 @@ void func_800B02A0( u_long *ot )
     func_80057704( 96, 8, 3, 0, D_80019AF2 );
     rank = 1;
     for ( i = 0, y = 32; i < 5; y += 16, i++ ) {
-        min = D_8010DFB8.unk_130[i] / 3600;
-        sec = D_8010DFB8.unk_130[i] / 60 - min * 60;
+        min = D_8010DFB8.unk_130[i] / 60 / 60;
+        sec = D_8010DFB8.unk_130[i] / 60 % 60;
         tenth = D_8010DFB8.unk_130[i] % 60 / 6;
         if ( i == D_800D2B88->unk_6 ) {
             colour = D_800D2B88->unk_4 + 1;
@@ -267,7 +258,6 @@ void func_800B02A0( u_long *ot )
     }
     func_80057424( 0x3C0, 0x100 );
 }
-#endif
 
 /*
 ================
