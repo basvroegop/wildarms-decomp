@@ -27,7 +27,6 @@ void func_801B5A48( u_long *ot, s32 buf )
 {
     s32 i;
     s32 j;
-    s32 chr;
     s32 face;
     s32 w;
     s32 u;
@@ -40,22 +39,22 @@ void func_801B5A48( u_long *ot, s32 buf )
     }
     if ( D_801BFA02 == 5 ) {
         for ( i = 0; i < 3; i++ ) {
-            chr = D_801BE3E0[D_800D2CA8][i];
-            func_80057ADC( ot, &D_80114DF0[chr] );
-            D_80114DF0[chr].unk_6 = ( i == 0 ) ? 0x80 : 0x40;
-            func_80057310( 0xC, 0x1C, 0xA8, 0xC, 0x40, chr * 12, 0x3C0, 0x10F );
+            j = D_801BE3E0[D_800D2CA8][i];
+            func_80057ADC( ot, &D_80114DF0[j] );
+            D_80114DF0[j].unk_6 = ( i == 0 ) ? 0x80 : 0x40;
+            func_80057310( 0xC, 0x1C, 0xA8, 0xC, 0x40, j * 12, 0x3C0, 0x10F );
             func_80057424( 0x180, 0x100 );
             if ( i == 0 ) {
                 func_800574CC( 8, 0x1B, 0xB0, 0xE, 2 );
             } else {
                 func_800574CC( 8, 0x1C, 0xB0, 0xC, 0x1F40 );
             }
-            face = func_80045F84( chr );
+            face = func_80045F84( j );
             func_80057310( 0xC, 8, 0x18, 0x20, face % 2 * 0x48, face / 2 * 32 + 0xC0, face * 16,
                            0x1EC );
             func_80057424( 0x3C0, 0x1C0 );
-            func_800555A8( &D_80114DF0[chr], ot, buf, 0 );
-            if ( chr == 1 ) {
+            func_800555A8( &D_80114DF0[j], ot, buf, 0 );
+            if ( j == 1 ) {
                 D_80114DF0[1].unk_6 = 0x80;
                 D_800D2554.unk_0 = -8;
                 func_80057704( -8, 0x66, D_800D2558, 0, D_800195B0[8] );
@@ -203,10 +202,10 @@ void func_801B5A48( u_long *ot, s32 buf )
         func_80057424( 0x80, 0x1F4 );
         if ( D_801BF408[D_800D2C4A][D_800D2C40].unk_0 == 1 ) {
             for ( i = 0; i < 3; i++ ) {
-                chr = D_801BF408[D_800D2C4A][D_800D2C40].unk_18[i];
-                if ( chr != -1 ) {
-                    face = chr;
-                    if ( chr == 2 && D_801BF408[D_800D2C4A][D_800D2C40].unk_2C == 0 ) {
+                j = D_801BF408[D_800D2C4A][D_800D2C40].unk_18[i];
+                if ( j != -1 ) {
+                    face = j;
+                    if ( j == 2 && D_801BF408[D_800D2C4A][D_800D2C40].unk_2C == 0 ) {
                         face = 3;
                     }
                     func_80057310( i * 0x2C + 0x94, 8, 0x18, 0x20, face % 2 * 0x48, face / 2 * 32 + 0xC0,
