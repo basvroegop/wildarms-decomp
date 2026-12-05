@@ -527,4 +527,137 @@ void func_8017D3C0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdef12/nonmatchings/0", func_8017D6AC);
+/*
+================
+func_8017D6AC
+
+Effect handler. Step 1 plays sound 0x1B and moves on; each entry's model shows (func_80078A7C).
+Entry 0 (flags 0x1, 0x4, a random model 0..7) starts its arc at unk_C, faces unk_1C (turned
+half round when the record's target has unk_4 set) at scale 0x4000, 0x1000; every later entry
+(flags 0x4, 0x8, model 6, colour rec->unk_6) waits i * 6 frames. Step 2 flies entry 0 along the
+arc from unk_C to unk_1C (func_800A1B10 per axis; the peak is unk_8 in x, unk_0 in y and 0 in
+z), the time counting up by 0x10 to 0x200, facing its way and shrinking by 1/32 a frame; each
+later entry, once its wait runs out, shows at entry 0's place with its facing and scale, then
+fades by 4 a frame and goes at 0. The record ends when no entry is left, and takes one from
+D_800D3034
+================
+*/
+void func_8017D6AC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    // R36: declared, unused; EU (cdk) keeps the same 0x40 (make eucheck: source)
+    UnkEffectEntry_80087A74 burst;
+    SVECTOR                 rot;
+    VECTOR                  scale;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    UnkEffectEntry_80087A74 *first;
+    UnkMove_8006C250        *move;
+    s32                     i;
+    s32                     live;
+    s32                     angle;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        func_800641E0( 0x1B );
+        entry = rec->unk_8;
+        rec->unk_0++;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            move = &entry->unk_4;
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                if ( i == 0 ) {
+                    model->unk_1 |= 0x1;
+                    model->unk_1 |= 0x4;
+                    model->unk_2 = rand() & 0x7;
+                    move->unk_2C = move->unk_C;
+                    // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
+                    // (5BA18.h)
+                    angle = func_8006C6A0( move->unk_2C.vz, move->unk_2C.vx,
+                                           move->unk_1C.vz, move->unk_1C.vx );
+                    model->unk_4.unk_4.vy = angle;
+                    if ( D_8012D3F0[rec - D_800D2CDC].unk_4->unk_4 ) {
+                        model->unk_4.unk_4.vy = angle + 0x800;
+                    }
+                    model->unk_4.unk_4.vx = func_8006C7B8( move->unk_2C.vy, move->unk_2C.vz,
+                                                           move->unk_1C.vy, move->unk_1C.vz );
+                    func_8006CF9C( move, &model->unk_4 );
+                    model->unk_4.unk_1C.vy = 0x1000;
+                    model->unk_4.unk_1C.vx = 0x4000;
+                } else {
+                    model->unk_1 |= 0xC;
+                    model->unk_2 = 6;
+                    model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = rec->unk_6;
+                    move->unk_4 = i * 6;
+                }
+            }
+        }
+        break;
+    case 2:
+        live = 0;
+        first = entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            move = &entry->unk_4;
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                if ( i == 0 ) {
+                    angle = func_8006C6A0( move->unk_2C.vz, move->unk_2C.vx,
+                                           move->unk_1C.vz, move->unk_1C.vx );
+                    model->unk_4.unk_4.vy = angle;
+                    if ( D_8012D3F0[rec - D_800D2CDC].unk_4->unk_4 ) {
+                        model->unk_4.unk_4.vy = angle + 0x800;
+                    }
+                    model->unk_4.unk_4.vx = func_8006C7B8( move->unk_2C.vy, move->unk_2C.vz,
+                                                           move->unk_1C.vy, move->unk_1C.vz );
+                    rot.vy = model->unk_4.unk_4.vy;
+                    rot.vx = model->unk_4.unk_4.vx;
+                    model->unk_4.unk_1C.vy -= model->unk_4.unk_1C.vy / 32;
+                    model->unk_4.unk_1C.vx -= model->unk_4.unk_1C.vx / 32;
+                    scale.vy = model->unk_4.unk_1C.vy;
+                    scale.vx = model->unk_4.unk_1C.vx;
+                    move->unk_2C.vx = func_800A1B10( move->unk_C.vx / 256, move->unk_8,
+                                                     move->unk_1C.vx / 256, move->unk_4 ) << 8;
+                    move->unk_2C.vy = func_800A1B10( move->unk_C.vy / 256, move->unk_0,
+                                                     move->unk_1C.vy / 256, move->unk_4 ) << 8;
+                    move->unk_2C.vz = func_800A1B10( move->unk_C.vz / 256, 0,
+                                                     move->unk_1C.vz / 256, move->unk_4 ) << 8;
+                    func_8006CF9C( move, &model->unk_4 );
+                    if ( move->unk_4 < 0x200 ) {
+                        live++;
+                    } else {
+                        entry->unk_0 &= ~0x1;
+                        model->unk_0 = 0;
+                    }
+                    move->unk_4 += 0x10;
+                } else if ( move->unk_4 != 0 ) {
+                    if ( --move->unk_4 == 0 ) {
+                        model->unk_1 |= 0x1;
+                        // BUG: rot.vz is never set; entry 0 writes only vx and vy
+                        model->unk_4.unk_4.vx = rot.vx;
+                        model->unk_4.unk_4.vy = rot.vy;
+                        model->unk_4.unk_4.vz = rot.vz;
+                        model->unk_4.unk_1C.vx = scale.vx;
+                        model->unk_4.unk_1C.vy = scale.vy;
+                        move->unk_2C = first->unk_4.unk_2C;
+                        func_8006CF9C( move, &model->unk_4 );
+                    }
+                    live++;
+                } else {
+                    model->unk_6C[0] -= 4;
+                    model->unk_6C[1] -= 4;
+                    model->unk_6C[2] -= 4;
+                    if ( model->unk_6C[0] == 0 ) {
+                        entry->unk_0 &= ~0x1;
+                        model->unk_0 = 0;
+                    } else {
+                        live++;
+                    }
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+        }
+        break;
+    }
+}
