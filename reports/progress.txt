@@ -1928,11 +1928,11 @@ module cdgd19 (build/blobs/CDGD_19.BIN)
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.cdgd19.txt; excluded from both numbers): 0
 module cdgd20 (build/blobs/CDGD_20.BIN)
-  matched under the rules     15 / 16    functions ( 93.8%)       5816 / 6264     bytes ( 92.8%)
-  bytes matched               15 / 16    functions ( 93.8%)       5816 / 6264     bytes ( 92.8%)
+  matched under the rules     16 / 16    functions (100.0%)       6264 / 6264     bytes (100.0%)
+  bytes matched               16 / 16    functions (100.0%)       6264 / 6264     bytes (100.0%)
  unit src/cdgd20/1C.c
-  matched under the rules     15 / 16    functions ( 93.8%)       5816 / 6264     bytes ( 92.8%)
-  bytes matched               15 / 16    functions ( 93.8%)       5816 / 6264     bytes ( 92.8%)
+  matched under the rules     16 / 16    functions (100.0%)       6264 / 6264     bytes (100.0%)
+  bytes matched               16 / 16    functions (100.0%)       6264 / 6264     bytes (100.0%)
  MATCH-PENDING (bytes match, a [match] rule fails): 0
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.cdgd20.txt; excluded from both numbers): 0
