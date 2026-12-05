@@ -2163,6 +2163,9 @@ NON_MATCHING: one instruction short. Retail tests the command's kind with xori/b
 flag-clearing store when it is not 1 (as a branch on a materialised == does); this compare
 branches to the if ( block ) test instead. Tried: an explicit ^, the set/clear inside the kind
 test with its own else, and the kind folded into the set test
+Lane 21: a static inline returning cmd->unk_0 == 1 gives retail's xori/bnez (3 words left: the
+branch is not threaded past the if ( block ) test); block = unk_0 == 1; if ( block ) threads but
+drops the block = 0 at the top. A one-case switch, an else { block = 0; }: flat
 ================
 */
 s32 func_800709D0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 slot )
