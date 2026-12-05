@@ -17,6 +17,7 @@
 extern UnkSpawn_8017C070    D_80180B7C;     // the spawn record
 extern CVECTOR              D_80180B20;     // a colour, (0x40, 0x40, 0x40) (func_8017CC44)
 extern MATRIX               D_80180AFC;     // the colour matrix (func_8017C608)
+extern CVECTOR              D_80180B1C;     // the unit object's colour of func_8017DCDC
 extern SVECTOR              D_80180B24;     // func_8017C680
 extern SVECTOR              D_80180B2C;
 extern SVECTOR              D_80180B34;     // func_8017C6C0
