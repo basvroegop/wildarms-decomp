@@ -332,6 +332,7 @@ void func_801B6F28( s32 pad )
 {
     s32 i;
     s32 j;
+    s32 file;
     s32 moved;
     s32 x;
     s32 y;
@@ -369,11 +370,11 @@ void func_801B6F28( s32 pad )
         }
         switch ( D_801BFA1E ) {
         case 0:
-            for ( i = 0; i < 2; i++ ) {
-                for ( j = 14; j >= 0; j-- ) {
-                    D_801BF408[i][j].unk_0 = -2;
+            for ( j = 0; j < 2; j++ ) {
+                for ( file = 14; file >= 0; file-- ) {
+                    D_801BF408[j][file].unk_0 = -2;
                 }
-                D_801BF2E0[i] = 0;
+                D_801BF2E0[j] = 0;
             }
             if ( D_801BE4B8 & 1 ) {
                 D_801BFA08[0] = 0;
