@@ -16,12 +16,20 @@ levels, name and play time. Nothing in state 0x63
 */
 void func_801B5A48( u_long *ot, s32 buf )
 {
+    // RULE-EXCEPTION: R30, i is the loops' index, state 4's message width and the mode buttons'
+    // brightness: retail keeps all three in $s5; with a width of its own the frame grows by 8
+    // bytes, with a brightness of its own that goes to $s0
     s32 i;
+    // RULE-EXCEPTION: R30, j is the party member (state 5) and the save column: retail's column
+    // loops give j + 1 the higher register ($s0) only with one pseudo for both
     s32 j;
+    // RULE-EXCEPTION: R30, face is the portrait and a save icon's u: retail has the icon's u in
+    // the portrait's $t1; a u of its own goes to $t0
     s32 face;
     s32 w;
     s32 u;
-    s16 *shade;
+    s16 *shade;     // the brightness of the panel being drawn (unk_6): retail holds this
+                    // address, not the panel's, in state 3 (and derives the panel from it)
 
     if ( D_801BFA02 == 0x63 ) {
         return;
