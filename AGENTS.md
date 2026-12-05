@@ -577,7 +577,8 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   waarschijnlijk elementen 2 en 3 van `D_801BFA08` (de toestand per kaart). Headervraag, geen US-bytes.
 - **Open uit ut0 (lane 27, 2026-12-05):** `extern char *D_80019978[3]` (de twee save-titels) staat voorlopig in `ut0.h`; hoort
   in `game_tables.h` (headerverzoek). `unkCardHeader_t` volgt de `_CARD`-layout van de SDK-samples uit het geheugen van de
-  worker (de samples zitten niet in de zip): de layout nog een `guess:`-commentaar geven.
+  worker (de samples zitten niet in de zip); `guess:`-commentaar staat er sinds lane 28. Ook: `extern s16 D_800D2C5E;` staat
+  voorlopig in `ut0.h` en hoort in `10770.h` (lane 29).
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
