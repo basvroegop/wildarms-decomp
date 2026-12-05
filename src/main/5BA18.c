@@ -1165,22 +1165,14 @@ void func_8006E4D8( UnkCtx_80071C48 *ctx )
     }
 }
 
-
-INCLUDE_RODATA("asm/main/nonmatchings/5BA18", D_8001E740);
-
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006E84C);
-#ifdef NON_MATCHING
 /*
 ================
 func_8006E84C
 
 2 or 4 by a func_8006C054 chance from the party's and the groups' mean unk_1C, the unk_DE[8] bonus
 of the party and its units in state 0x12 (always 2 in mode 3, or once func_80081074 counts
-every unit); 6 when ctx flag 0x8 is set. NON_MATCHING: register allocation only (ctx, extra
-and state get s2, s3, s4 in another order than retail). Sweep (2026-12-01): one id local for the
-party and the group loop (func_8007FA2C's form, which closed func_800689A4): flat (18 words)
-Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8, u8;
-func_8007E340 closed with a u8 flag): none closer than the base
+every unit); 6 when ctx flag 0x8 is set. The chance is built up in one local: the mean bonus,
+then the level difference and state added to it (a separate sum swaps ctx and the bonus in s2/s3)
 ================
 */
 s32 func_8006E84C( UnkCtx_80071C48 *ctx )
@@ -1189,7 +1181,7 @@ s32 func_8006E84C( UnkCtx_80071C48 *ctx )
     s32 bonus[5] = { 0, 10, 20, 30, 50 };
     UnkGroup_80071C48 *group;
     UnkUnit_80071C48 *unit;
-    s32 extra;
+    s32 chance;
     s32 state;
     s32 ok;
     s32 n;
@@ -1205,18 +1197,18 @@ s32 func_8006E84C( UnkCtx_80071C48 *ctx )
     } else {
         state = 0;
         level[0] = 0;
-        extra = 0;
+        chance = 0;
         for ( i = 0; i < D_800D2E68; i++ ) {
             unit = &ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]];
             level[0] += unit->unk_1C;
-            extra += bonus[unit->unk_DE[8]];
+            chance += bonus[unit->unk_DE[8]];
             if ( func_800705D0( unit->unk_1D, 0x12 ) ) {
                 state += 10;
             }
         }
         level[0] /= D_800D2E68;
         level[1] = 0;
-        extra /= D_800D2E68;
+        chance /= D_800D2E68;
         for ( i = 0; i < ctx->unk_50; i++ ) {
             group = &ctx->unk_64[ctx->unk_54[i]];
             for ( j = 0; j < group->unk_A; j++ ) {
@@ -1224,14 +1216,14 @@ s32 func_8006E84C( UnkCtx_80071C48 *ctx )
             }
         }
         level[1] /= func_8006E36C();
-        ok = func_8006C054( 100, ( level[0] + 8 - level[1] ) * 5 + extra + state );
+        chance = ( level[0] + 8 - level[1] ) * 5 + chance + state;
+        ok = func_8006C054( 100, chance );
     }
     if ( ok ) {
         return 2;
     }
     return 4;
 }
-#endif
 
 /*
 ================
