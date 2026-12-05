@@ -202,14 +202,14 @@ void func_801B5A48( u_long *ot, s32 buf )
         }
         func_80057424( 0x80, 0x1F4 );
         if ( D_801BF408[D_800D2C4A][D_800D2C40].unk_0 == 1 ) {
-            for ( i = 0, x = 0x94; i < 3; i++, x += 0x2C ) {
+            for ( i = 0; i < 3; i++ ) {
                 chr = D_801BF408[D_800D2C4A][D_800D2C40].unk_18[i];
                 if ( chr != -1 ) {
                     face = chr;
                     if ( chr == 2 && D_801BF408[D_800D2C4A][D_800D2C40].unk_2C == 0 ) {
                         face = 3;
                     }
-                    func_80057310( x, 8, 0x18, 0x20, face % 2 * 0x48, face / 2 * 32 + 0xC0,
+                    func_80057310( i * 0x2C + 0x94, 8, 0x18, 0x20, face % 2 * 0x48, face / 2 * 32 + 0xC0,
                                    face * 16, 0x1EC );
                     func_80057424( 0x3C0, 0x1C0 );
                 }
