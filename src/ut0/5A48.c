@@ -333,12 +333,14 @@ void func_801B6F28( s32 pad )
     s32 i;
     s32 j;
     s32 moved;
+    s32 x;
+    s32 y;
+    struct DIRENTRY *dir;
 
     if ( D_801BFA02 >= 1 && D_801BFA02 <= 3 ) {
         func_801B2830( 1 );
     }
-    switch ( D_801BFA02 ) {
-    case 0:
+    if ( D_801BFA02 == 0 ) {
         if ( D_801BE4B0 == 1 ) {
             if ( pad & 0x10000 ) {
                 if ( --D_801BE4B4 < 0 ) {
@@ -420,7 +422,7 @@ void func_801B6F28( s32 pad )
             break;
         case 5:
             D_801BFA08[D_801BF3B0] = 0;
-            D_801BE4B8 = D_801BE4B8 + 1 + D_801BF3B0;
+            D_801BE4B8 += D_801BF3B0 + 1;
             D_801BFA1E++;
             break;
         case 6:
@@ -466,10 +468,10 @@ void func_801B6F28( s32 pad )
             erase( D_801BF34C );
             D_801BF3AC = 0;
             sprintf( D_801BF34C, D_801B035C, D_801BF3B0 * 16 );
-            if ( firstfile( D_801BF34C, &D_801BF324 ) != NULL ) {
-                do {
-                    D_801BF3AC += D_801BF324.size / 0x2000;
-                } while ( nextfile( &D_801BF324 ) != NULL );
+            dir = firstfile( D_801BF34C, &D_801BF324 );
+            while ( dir != NULL ) {
+                D_801BF3AC += D_801BF324.size / 0x2000;
+                dir = nextfile( &D_801BF324 );
             }
             D_801BF2E0[D_801BF3B0] = D_801BF3AC;
             D_801BFA1E++;
@@ -493,8 +495,11 @@ void func_801B6F28( s32 pad )
             }
             break;
         case 15:
-            sprintf( D_801BF35C, ( D_800D2C86 == 0 ) ? D_801BE380 : D_801BE37C, D_801BF3B0 * 16,
-                     D_801BF3AC );
+            if ( D_800D2C86 == 0 ) {
+                sprintf( D_801BF35C, D_801BE380, D_801BF3B0 * 16, D_801BF3AC );
+            } else {
+                sprintf( D_801BF35C, D_801BE37C, D_801BF3B0 * 16, D_801BF3AC );
+            }
             D_801BF3B4 = open( D_801BF35C, O_RDONLY | O_NOWAIT );
             if ( D_801BF3B4 != -1 ) {
                 D_801BFA1E = 19;
@@ -526,8 +531,9 @@ void func_801B6F28( s32 pad )
         case 21:
             D_801BF408[D_801BF3B0][D_801BF3AC] = SAVE_DATA->unk_220;
             D_801BF408[D_801BF3B0][D_801BF3AC].unk_0 = 1;
-            func_800A7318( D_800D3000, 0x140 + D_801BF3AC % 8 * 8,
-                           0x180 + D_801BF3B0 * 64 + D_801BF3AC / 8 * 32, 8, 32 );
+            x = 0x140 + D_801BF3AC % 8 * 8;
+            y = 0x180 + D_801BF3B0 * 64 + D_801BF3AC / 8 * 32;
+            func_800A7318( D_800D3000, x, y, 8, 32 );
             func_800A7318( SAVE_DATA->unk_200, 0x180 + D_801BF3B0 * 16, 0x1E6 + D_801BF3AC, 16, 1 );
             D_801BFA1E = 30;
             break;
@@ -569,8 +575,7 @@ void func_801B6F28( s32 pad )
             D_801BFA1E = 0;
             break;
         }
-        break;
-    case 1:
+    } else if ( D_801BFA02 == 1 ) {
         if ( pad & 0x10000 ) {
             if ( --D_801BF3E8 < 0 ) {
                 D_801BF3E8 = 0;
@@ -630,8 +635,7 @@ void func_801B6F28( s32 pad )
             func_800A6DE8();
             return;
         }
-        break;
-    case 2:
+    } else if ( D_801BFA02 == 2 ) {
         moved = 0;
         if ( ( pad & 0x4000 ) && D_800D2C4A == 1 && D_801BFA08[0] == 100 ) {
             D_800D2C4A = 0;
@@ -678,8 +682,7 @@ void func_801B6F28( s32 pad )
             func_800A7318( D_800D3000, 0x182, 0x108, 8, 32 );
             D_800C87BC[1].unk_2 = getClut( 0x3D0, 0x100 );
         }
-        break;
-    case 3:
+    } else if ( D_801BFA02 == 3 ) {
         if ( pad & 0x10000 ) {
             if ( --D_801BE4B4 < 0 ) {
                 D_801BE4B4 = 0;
@@ -716,8 +719,7 @@ void func_801B6F28( s32 pad )
             func_800641E0( 2 );
             D_801BFA02 = 2;
         }
-        break;
-    case 4:
+    } else if ( D_801BFA02 == 4 ) {
         if ( D_801BFA1E < 101 ) {
             switch ( D_800D2DF0 ) {
             case 1:
@@ -734,8 +736,7 @@ void func_801B6F28( s32 pad )
             D_801BE4B8 = 3;
             return;
         }
-        break;
-    case 5:
+    } else if ( D_801BFA02 == 5 ) {
         if ( pad & 0x4000 ) {
             if ( --D_800D2CA8 < 0 ) {
                 D_800D2CA8 = 0;
@@ -760,8 +761,7 @@ void func_801B6F28( s32 pad )
             func_800641E0( 2 );
             D_801BFA02 = D_800D2C5E;
         }
-        break;
-    case 0x63:
+    } else if ( D_801BFA02 == 0x63 ) {
         if ( D_800D2DF0 != 1 ) {
             D_800D2C5E = 1;
         }
