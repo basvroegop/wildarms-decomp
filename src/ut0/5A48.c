@@ -31,6 +31,7 @@ void func_801B5A48( u_long *ot, s32 buf )
     s32 face;
     s32 w;
     s32 u;
+    s32 title;
     s32 bright;
     s16 *shade;
 
@@ -78,12 +79,12 @@ void func_801B5A48( u_long *ot, s32 buf )
         func_800555A8( &D_800DFE80, ot, buf, 0 );
     }
     if ( D_801BFA02 == 3 ) {
-        u = ( D_800D2DF0 == 1 ) ? 0 : 0x58;
+        title = ( D_800D2DF0 == 1 ) ? 0 : 0x58;
         w = 0x40;
         if ( D_800D2DF0 == 1 ) {
             w = 0x58;
         }
-        func_80057310( ( D_800D2924.w - w ) / 2, 0x10, w, 0xC, u, 0xF4, 0x3C0, 0x10F );
+        func_80057310( ( D_800D2924.w - w ) / 2, 0x10, w, 0xC, title, 0xF4, 0x3C0, 0x10F );
         func_80057424( 0x100, 0x1F4 );
         shade = &D_800DFE80.unk_6;
         *shade = ( D_801BE4B4 == 0 ) ? 0x80 : 0x40;
