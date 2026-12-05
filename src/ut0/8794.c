@@ -98,7 +98,9 @@ void func_801B8794( void )
     case 6:
         D_800D3000 = D_80110630;
         SAVE_RECORD->unk_0 = 1;
-        memcpy( SAVE_RECORD->unk_18, &D_80133DD8.unk_8, 12 );
+        SAVE_RECORD->unk_18[0] = D_80133DD8.unk_8.unk_0[0];
+        SAVE_RECORD->unk_18[1] = D_80133DD8.unk_8.unk_0[1];
+        SAVE_RECORD->unk_18[2] = D_80133DD8.unk_8.unk_0[2];
         for ( x = 0; x < 3; x++ ) {
             if ( D_80133DD8.unk_8.unk_0[x] != -1 ) {
                 SAVE_RECORD->unk_24[x] = D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[x]].unk_2;

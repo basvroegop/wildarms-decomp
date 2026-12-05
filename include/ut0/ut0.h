@@ -73,15 +73,15 @@ typedef struct {
 } unkCardPrims_t;
 
 // The header of a memory card file, its first 0x200 bytes (the layout of the card samples'
-// header; placeholder names, R7)
+// header, bytes only: retail copies the magic byte by byte; placeholder names, R7)
 typedef struct {
     char                unk_0[2];           // the magic, "SC"
     u8                  unk_2;              // the icon: 0x11..0x13 for 1..3 frames
     u8                  unk_3;              // the size in blocks
     char                unk_4[0x40];        // the title, Shift-JIS
     u8                  unk_44[0x1C];
-    u_long              unk_60[8];          // the icon's 16 x 1 CLUT
-    u_long              unk_80[0x60];       // and its 4 x 0x30 image, three frames
+    u8                  unk_60[0x20];       // the icon's 16 x 1 CLUT
+    u8                  unk_80[3][0x80];    // and its 4 x 0x30 image, three frames
 } unkCardHeader_t;
 
 // The record of the save in the save data block D_800D3000 (= D_80110630), at byte 0x220: the
