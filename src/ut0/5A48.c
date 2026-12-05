@@ -34,6 +34,7 @@ void func_801B5A48( u_long *ot, s32 buf )
     s32 u;
     s32 bright;
     unkPanel_t *panel;
+    s16 *shade;
 
     if ( D_801BFA02 == 0x63 ) {
         return;
@@ -86,14 +87,14 @@ void func_801B5A48( u_long *ot, s32 buf )
         }
         func_80057310( ( D_800D2924.w - w ) / 2, 0x10, w, 0xC, u, 0xF4, 0x3C0, 0x10F );
         func_80057424( 0x100, 0x1F4 );
-        panel = &D_800DFE80;
-        panel->unk_6 = ( D_801BE4B4 == 0 ) ? 0x80 : 0x40;
+        shade = &D_800DFE80.unk_6;
+        *shade = ( D_801BE4B4 == 0 ) ? 0x80 : 0x40;
         func_80057310( 0x20, 0x24, 0x20, 0xC, 0x80, 0x60, 0x1A0, 0x1E7 );
-        panel->unk_6 = ( D_801BE4B4 == 1 ) ? 0x80 : 0x40;
+        *shade = ( D_801BE4B4 == 1 ) ? 0x80 : 0x40;
         func_80057310( 0x60, 0x24, 0x20, 0xC, 0x80, 0x6C, 0x1A0, 0x1E7 );
         func_80057424( 0x180, 0x100 );
-        panel->unk_6 = 0x80;
-        func_800555A8( panel, ot, buf, 0 );
+        *shade = 0x80;
+        func_800555A8( &D_800DFE80, ot, buf, 0 );
     }
     if ( D_801BFA02 == 4 ) {
         if ( D_801BFA1E < 101 ) {
