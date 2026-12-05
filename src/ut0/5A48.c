@@ -335,6 +335,7 @@ void func_801B6F28( s32 pad )
     s32 moved;
     s32 x;
     s32 y;
+    u32 event;
     struct DIRENTRY *dir;
 
     if ( D_801BFA02 >= 1 && D_801BFA02 <= 3 ) {
@@ -390,7 +391,7 @@ void func_801B6F28( s32 pad )
             if ( D_801BE4B8 & ( D_801BF3B0 + 1 ) ) {
                 if ( func_801B55E0( D_801BF3B0 ) == 1 ) {
                     D_801BFA1E = 3;
-                    D_801BE4B8 = D_801BE4B8 - 1 - D_801BF3B0;
+                    D_801BE4B8 -= D_801BF3B0 + 1;
                 }
             } else {
                 D_801BFA1E = 3;
@@ -431,9 +432,9 @@ void func_801B6F28( s32 pad )
             D_801BFA1E++;
             break;
         case 7:
-            i = func_801B5818();
-            if ( i != 0 ) {
-                if ( i & 1 ) {
+            event = func_801B5818();
+            if ( event != 0 ) {
+                if ( event & 1 ) {
                     D_801BFA1E++;
                 } else {
                     D_801BFA1E = 9;
@@ -516,11 +517,11 @@ void func_801B6F28( s32 pad )
             D_801BFA1E++;
             break;
         case 20:
-            i = func_801B5818();
-            if ( i != 0 ) {
-                if ( i & 1 ) {
+            event = func_801B5818();
+            if ( event != 0 ) {
+                if ( event & 1 ) {
                     D_801BFA1E++;
-                } else if ( ( i & 8 ) && ++D_801BFA10 < 30 ) {
+                } else if ( ( event & 8 ) && ++D_801BFA10 < 30 ) {
                     D_801BFA1E = 19;
                 } else {
                     D_801BFA1E = 0;
