@@ -4,15 +4,6 @@
 #include "common.h"
 #include "ut0/ut0.h"
 
-#ifdef NON_MATCHING
-// NON_MATCHING: draft, same calls and control flow (about 0x10 bytes short). Open, in order:
-// - retail holds the brightness address (D_800DFE80.unk_6, D_800DFE48.unk_6) in a saved
-//   register in state 3 and in each D_800D2DF0 case, and derives &D_800DFE80 from it (s0 - 6),
-//   as from a panel pointer whose first use is ->unk_6; a plain local pointer folds back to
-//   %lo stores (tried);
-// - retail spills ot (0x20) and keeps $fp for the save list's row; the save number loop has
-//   separate induction variables for j + 1, j * 18 + 9 and j * 18 + 12, where this has one.
-// The card save record's fields (unkCardSave_t) are typed from this function.
 /*
 ================
 func_801B5A48
@@ -30,8 +21,6 @@ void func_801B5A48( u_long *ot, s32 buf )
     s32 face;
     s32 w;
     s32 u;
-    s32 title;
-    s32 bright;
     s16 *shade;
 
     if ( D_801BFA02 == 0x63 ) {
@@ -78,12 +67,12 @@ void func_801B5A48( u_long *ot, s32 buf )
         func_800555A8( &D_800DFE80, ot, buf, 0 );
     }
     if ( D_801BFA02 == 3 ) {
-        title = ( D_800D2DF0 == 1 ) ? 0 : 0x58;
+        u = ( D_800D2DF0 == 1 ) ? 0 : 0x58;
         w = 0x40;
         if ( D_800D2DF0 == 1 ) {
             w = 0x58;
         }
-        func_80057310( ( D_800D2924.w - w ) / 2, 0x10, w, 0xC, title, 0xF4, 0x3C0, 0x10F );
+        func_80057310( ( D_800D2924.w - w ) / 2, 0x10, w, 0xC, u, 0xF4, 0x3C0, 0x10F );
         func_80057424( 0x100, 0x1F4 );
         shade = &D_800DFE80.unk_6;
         *shade = ( D_801BE4B4 == 0 ) ? 0x80 : 0x40;
@@ -243,9 +232,6 @@ void func_801B5A48( u_long *ot, s32 buf )
     func_800555A8( &D_800DFE60, ot, buf, 0 );
     func_800555A8( &D_800DFE48, ot, buf, 0 );
 }
-#else
-INCLUDE_ASM("asm/ut0/nonmatchings/5A48", func_801B5A48);
-#endif
 
 /*
 ================
@@ -323,14 +309,6 @@ void func_801B6EAC( void )
         func_8005537C( &D_80114DF0[i] );
     }
 }
-
-INCLUDE_RODATA("asm/ut0/nonmatchings/5A48", D_801B0620);
-
-INCLUDE_RODATA("asm/ut0/nonmatchings/5A48", D_801B0624);
-
-INCLUDE_RODATA("asm/ut0/nonmatchings/5A48", D_801B0628);
-
-INCLUDE_RODATA("asm/ut0/nonmatchings/5A48", D_801B0630);
 
 INCLUDE_ASM("asm/ut0/nonmatchings/5A48", func_801B6F28);
 
