@@ -97,11 +97,11 @@ void func_801B5A48( u_long *ot, s32 buf )
     }
     if ( D_801BFA02 == 4 ) {
         if ( D_801BFA1E < 101 ) {
-            w = 0x60;
+            i = 0x60;
             if ( D_800D2DF0 == 1 ) {
-                w = 0x58;
+                i = 0x58;
             }
-            func_80057310( ( 0xA0 - w ) / 2, 0x1A, w, 0xC, 0, 0xF4, 0x3C0, 0x10F );
+            func_80057310( ( 0xA0 - i ) / 2, 0x1A, i, 0xC, 0, 0xF4, 0x3C0, 0x10F );
         } else {
             func_80057310( 0x40, 0x24, 0x20, 0xC, 0x80, 0x60, 0x1A0, 0x1E7 );
             func_80057424( 0x180, 0x100 );
