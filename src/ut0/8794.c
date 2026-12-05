@@ -97,44 +97,44 @@ void func_801B8794( void )
         break;
     case 6:
         D_800D3000 = D_80110630;
-        SAVE_RECORD->unk_0 = 1;
-        SAVE_RECORD->unk_18[0] = D_80133DD8.unk_8.unk_0[0];
-        SAVE_RECORD->unk_18[1] = D_80133DD8.unk_8.unk_0[1];
-        SAVE_RECORD->unk_18[2] = D_80133DD8.unk_8.unk_0[2];
+        SAVE_DATA->unk_220.unk_0 = 1;
+        SAVE_DATA->unk_220.unk_18[0] = D_80133DD8.unk_8.unk_0[0];
+        SAVE_DATA->unk_220.unk_18[1] = D_80133DD8.unk_8.unk_0[1];
+        SAVE_DATA->unk_220.unk_18[2] = D_80133DD8.unk_8.unk_0[2];
         for ( x = 0; x < 3; x++ ) {
             if ( D_80133DD8.unk_8.unk_0[x] != -1 ) {
-                SAVE_RECORD->unk_24[x] = D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[x]].unk_2;
+                SAVE_DATA->unk_220.unk_24[x] = D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[x]].unk_2;
             } else {
-                SAVE_RECORD->unk_24[x] = 0;
+                SAVE_DATA->unk_220.unk_24[x] = 0;
             }
         }
-        SAVE_RECORD->unk_2 = D_80133DD8.unk_0 / 3600 % 60;
-        SAVE_RECORD->unk_3 = D_80133DD8.unk_0 / 216000;
-        SAVE_RECORD->unk_16 = D_80133DD8.unk_6;
-        SAVE_RECORD->unk_2C = D_8010DFB8.unk_0[19].n;
-        memset( SAVE_RECORD->unk_4, 0, 0x12 );
-        memcpy( SAVE_RECORD->unk_4, D_80011ABC[D_80133DD8.unk_8.unk_0[0]],
+        SAVE_DATA->unk_220.unk_2 = D_80133DD8.unk_0 / 3600 % 60;
+        SAVE_DATA->unk_220.unk_3 = D_80133DD8.unk_0 / 216000;
+        SAVE_DATA->unk_220.unk_16 = D_80133DD8.unk_6;
+        SAVE_DATA->unk_220.unk_2C = D_8010DFB8.unk_0[19].n;
+        memset( SAVE_DATA->unk_220.unk_4, 0, 0x12 );
+        memcpy( SAVE_DATA->unk_220.unk_4, D_80011ABC[D_80133DD8.unk_8.unk_0[0]],
                 strlen( D_80011ABC[D_80133DD8.unk_8.unk_0[0]] ) );
-        func_800A735C( D_800D3000, 0x382, 0x108, 8, 32 );
-        func_800A735C( D_800D3000 + 0x80, 0x3D0, 0x100, 16, 1 );
+        func_800A735C( SAVE_DATA->unk_0, 0x382, 0x108, 8, 32 );
+        func_800A735C( SAVE_DATA->unk_200, 0x3D0, 0x100, 16, 1 );
         for ( x = 0; x < 6; x++ ) {
-            func_800A735C( D_800D3000 + 0x94 + x * 0x20, 0x380 + x * 4, 0x128, 4, 16 );
-            func_800A735C( D_800D3000 + 0x314 + x * 8, 0x3D0, 0x102 + x, 16, 1 );
+            func_800A735C( SAVE_DATA->unk_250[x], 0x380 + x * 4, 0x128, 4, 16 );
+            func_800A735C( SAVE_DATA->unk_C50[x], 0x3D0, 0x102 + x, 16, 1 );
         }
         for ( x = 6; x < 20; x++ ) {
-            func_800A735C( D_800D3000 + 0x94 + x * 0x20, 0x380 + ( x - 6 ) * 4, 0x140, 4, 16 );
-            func_800A735C( D_800D3000 + 0x314 + x * 8, 0x3E0, 0x100 + ( x - 6 ), 16, 1 );
+            func_800A735C( SAVE_DATA->unk_250[x], 0x380 + ( x - 6 ) * 4, 0x140, 4, 16 );
+            func_800A735C( SAVE_DATA->unk_C50[x], 0x3E0, 0x100 + ( x - 6 ), 16, 1 );
         }
-        memcpy( D_800D3000 + 0x3B4, D_80011ABC, 0x44 );
-        memcpy( D_800D3000 + 0x3C5, D_80016524[0], 0x580 );
-        memcpy( D_800D3000 + 0x525, D_80015DD0[7], 0x16 );
-        memcpy( D_800D3000 + 0x52B, &D_80133DD8, 0x47C );
-        memcpy( D_800D3000 + 0x64A, &D_80134268, 0x10 );
-        memcpy( D_800D3000 + 0x64E, D_80104570, 0xA0 );
-        memcpy( D_800D3000 + 0x676, &D_8010DFB8, 0x200 );
-        memcpy( D_800D3000 + 0x6F6, D_800C7654, 0xA0 );
-        memcpy( D_800D3000 + 0x71E, D_80019A98, 0x5A );
-        memset( (u8 *)D_800D3000 + 0x1CD2, 0, 0x12C );
+        memcpy( SAVE_DATA->unk_ED0, D_80011ABC, 0x44 );
+        memcpy( SAVE_DATA->unk_F14, D_80016524[0], 0x580 );
+        memcpy( SAVE_DATA->unk_1494, D_80015DD0[7], 0x16 );
+        memcpy( SAVE_DATA->unk_14AC, &D_80133DD8, 0x47C );
+        memcpy( SAVE_DATA->unk_1928, &D_80134268, 0x10 );
+        memcpy( SAVE_DATA->unk_1938, D_80104570, 0xA0 );
+        memcpy( SAVE_DATA->unk_19D8, &D_8010DFB8, 0x200 );
+        memcpy( SAVE_DATA->unk_1BD8, D_800C7654, 0xA0 );
+        memcpy( SAVE_DATA->unk_1C78, D_80019A98, 0x5A );
+        memset( SAVE_DATA->unk_1CD2, 0, 0x12C );
         D_801BFA10 = 0;
         D_801BFA1E++;
         break;
@@ -165,11 +165,11 @@ void func_801B8794( void )
     case 0x62:
         if ( rename( D_801BF34C, D_801BF35C ) == 1 ) {
             D_801BFA1E++;
-            memcpy( &D_801BF408[D_800D2C4A][D_800D2C40], SAVE_RECORD, sizeof( unkCardSave_t ) );
+            memcpy( &D_801BF408[D_800D2C4A][D_800D2C40], &SAVE_DATA->unk_220, sizeof( unkCardSave_t ) );
             x = 0x140 + D_800D2C40 % 8 * 8;
             y = 0x180 + D_800D2C4A * 64 + D_800D2C40 / 8 * 32;
-            func_800A7318( D_800D3000, x, y, 8, 32 );
-            func_800A7318( D_800D3000 + 0x80, 0x180 + D_800D2C4A * 16, 0x1E6 + D_800D2C40, 16, 1 );
+            func_800A7318( SAVE_DATA->unk_0, x, y, 8, 32 );
+            func_800A7318( SAVE_DATA->unk_200, 0x180 + D_800D2C4A * 16, 0x1E6 + D_800D2C40, 16, 1 );
             func_801B8430();
         } else if ( ++D_801BFA10 >= 31 ) {
             D_801BFA1E = 100;

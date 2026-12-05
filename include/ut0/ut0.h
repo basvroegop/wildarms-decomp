@@ -84,9 +84,30 @@ typedef struct {
     u8                  unk_80[3][0x80];    // and its 4 x 0x30 image, three frames
 } unkCardHeader_t;
 
-// The record of the save in the save data block D_800D3000 (= D_80110630), at byte 0x220: the
-// block is the save file after its header (func_801B8794 writes it, main's func_800A73A0 reads it)
-#define SAVE_RECORD     ( (unkCardSave_t *)( D_800D3000 + 0x88 ) )
+// The save data in the block D_80110630: the save file after its header, 0x1E00 bytes
+// (func_801B8794 writes it; main's func_800A73A0 reads it back with the same offsets; placeholder
+// names, R7)
+typedef struct {
+    u_long              unk_0[0x80];        // the save's image, 8 x 32 (VRAM 0x382, 0x108)
+    u_long              unk_200[8];         // and its CLUT (0x3D0, 0x100)
+    unkCardSave_t       unk_220;            // the record the file list shows (D_801BF408)
+    u_long              unk_250[20][0x20];  // the images of VRAM 0x380, 0x128 and 0x140, 4 x 16
+    u_long              unk_C50[20][8];     // and their CLUTs
+    char                unk_ED0[4][17];     // D_80011ABC, the character names
+    char                unk_F14[0x580];     // the item names (D_80016524)
+    char                unk_1494[0x16];     // D_80015DD0[7]
+    u8                  unk_14AA[0x2];
+    u_long              unk_14AC[0x11F];    // D_80133DD8, the game state
+    u_long              unk_1928[4];        // D_80134268, the settings
+    s32                 unk_1938[40];       // D_80104570
+    u_long              unk_19D8[0x80];     // D_8010DFB8
+    s32                 unk_1BD8[20][2];    // D_800C7654
+    u8                  unk_1C78[0x5A];     // D_80019A98
+    u8                  unk_1CD2[0x12C];    // cleared
+} unkSaveData_t;
+
+// The save data block D_800D3000 (= D_80110630) as save data
+#define SAVE_DATA       ( (unkSaveData_t *)D_800D3000 )
 
 // A sprite: its screen rectangle and its texture position (placeholder name, R7)
 typedef struct {
