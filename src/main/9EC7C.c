@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include <rand.h>
+#include <inline_c.h>
 #include "main/main.h"
 
 UnkList_800B02A0    *D_800D2B88;    /* .sbss: this unit reaches them through $gp */
@@ -66,7 +67,80 @@ void func_800AF9C8( s32 pad )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/9EC7C", func_800AF9F4);
+/*
+================
+func_800AF9F4
+
+Draws the letter effect into ot: projects every letter's four corners into its quad of draw
+buffer buf (the glyph's place in the 20-wide font page, its palette, grey 0xC0 less the depth
+/ 6), then sorts the letters by depth and links their quads back to front
+================
+*/
+void func_800AF9F4( u_long *ot, s32 buf )
+{
+    SVECTOR v;
+    POLY_FT4 *poly;
+    s32 n;      // RULE-EXCEPTION: R30, the glyph, the grey and the sort's inner index: retail
+                // keeps all three in $a2; a separate glyph, grey or index swaps $a1/$a2/$a3
+                // (31 words)
+    s32 i;
+    s32 z;
+    s32 id;
+
+    RotMatrix( &D_800D2E70->rot, &D_800D2E70->m );
+    ScaleMatrix( &D_800D2E70->m, &D_800D2E70->scale );
+    TransMatrix( &D_800D2E70->m, &D_800D2E70->trans );
+    SetRotMatrix( &D_800D2E70->m );
+    SetTransMatrix( &D_800D2E70->m );
+    for ( i = 0; i < 48; i++ ) {
+        poly = &D_800D2E70->poly[buf][i];
+        v.vx = D_800D2E70->letter[i].unk_0[0].vx;
+        v.vy = D_800D2E70->letter[i].unk_0[0].vy;
+        v.vz = D_800D2E70->letter[i].unk_0[0].vz;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &poly->x0 );
+        v.vx = D_800D2E70->letter[i].unk_0[1].vx;
+        v.vy = D_800D2E70->letter[i].unk_0[1].vy;
+        v.vz = D_800D2E70->letter[i].unk_0[1].vz;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &poly->x1 );
+        v.vx = D_800D2E70->letter[i].unk_0[2].vx;
+        v.vy = D_800D2E70->letter[i].unk_0[2].vy;
+        v.vz = D_800D2E70->letter[i].unk_0[2].vz;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &poly->x2 );
+        v.vx = D_800D2E70->letter[i].unk_0[3].vx;
+        v.vy = D_800D2E70->letter[i].unk_0[3].vy;
+        v.vz = D_800D2E70->letter[i].unk_0[3].vz;
+        gte_ldv0( &v );
+        gte_rtps();
+        gte_stsxy( &poly->x3 );
+        n = D_800D2E70->letter[i].unk_30;
+        setUVWH( poly, n % 20 * 12, n / 20 * 12, 11, 11 );
+        poly->clut = D_80011C3C[n]->unk_0 | 0x7CC0;
+        n = 0xC0 - D_800D2E70->letter[i].unk_0[0].vz / 6;
+        setRGB0( poly, n, n, n );
+        D_800D2E70->z[i] = D_800D2E70->letter[i].unk_0[0].vz;
+        D_800D2E70->order[i] = i;
+    }
+    for ( i = 0; i < 47; i++ ) {
+        for ( n = i + 1; n < 48; n++ ) {
+            if ( D_800D2E70->z[n] < D_800D2E70->z[i] ) {
+                z = D_800D2E70->z[i];
+                D_800D2E70->z[i] = D_800D2E70->z[n];
+                D_800D2E70->z[n] = z;
+                id = D_800D2E70->order[i];
+                D_800D2E70->order[i] = D_800D2E70->order[n];
+                D_800D2E70->order[n] = id;
+            }
+        }
+        poly = &D_800D2E70->poly[buf][D_800D2E70->order[i]];
+        addPrim( ot, poly );
+    }
+}
 
 /*
 ================
