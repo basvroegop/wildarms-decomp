@@ -2774,7 +2774,7 @@ s32 func_80071BEC( UnkUnit_80071C48 *unit )
 func_80071BF8
 ================
 */
-s32 func_80071BF8( UnkUnit_80071C48 *unit )
+s16 func_80071BF8( UnkUnit_80071C48 *unit )
 {
     return unit->unk_0;
 }

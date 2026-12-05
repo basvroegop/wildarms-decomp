@@ -135,7 +135,7 @@ s32  func_80071B00( UnkUnit_80071C48 *unit );      // unk_108
 s32  func_80071B0C( u8 i );
 s32  func_80071B7C( u8 kind );
 s32  func_80071BEC( UnkUnit_80071C48 *unit );      // unk_2
-s32  func_80071BF8( UnkUnit_80071C48 *unit );      // unk_0
+s16  func_80071BF8( UnkUnit_80071C48 *unit );      // unk_0 (the overlay callers sign-extend it)
 s16  func_80071C04( UnkUnit_80071C48 *unit );      // unk_1D0 (the overlay callers sign-extend it)
 s32  func_80071C10( UnkCtx_80071C48 *ctx, s32 group, s32 slot );    // the unit's unk_F1
 UnkUnit_80071C48 *func_80071C48( UnkCtx_80071C48 *ctx, s16 *group, s16 *slot, s32 highest );

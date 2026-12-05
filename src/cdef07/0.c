@@ -1126,7 +1126,112 @@ void func_8017E4F0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdef07/nonmatchings/0", func_8017EA80);
+/*
+================
+func_8017EA80
+
+Effect handler. Step 1: the record moves on and each entry's model shows (func_80078A7C, flag
+0x1) at its place with no width or depth scale; the light D_8017FED8 starts at 0x20 and the
+camera looks at the first entry's place. Step 2: each model grows by 0x100 in width and depth
+until 0x1000. Step 3: waits while the record's target object still has its colour mode on
+(unk_A54 0x20). Step 4: each model shrinks by 0x100 and goes at 0, while the light dims to
+0x20; in steps 2 and 3 it brightens to 0x80. When nothing counts as left the record moves on;
+after step 2 the target gets colour mode 4 (func_80088B88) unless it has no character, no
+unk_C or its command is over (func_8004A45C), else step 3 is skipped; after step 4 the record
+ends, takes one from D_800D3034 and sets the colours and view back
+================
+*/
+// R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
+// live at the exit)
+s32 func_8017EA80( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    // R36: declared, unused; EU (cdk) keeps the same 0x40 (make eucheck: source)
+    UnkEffectEntry_80087A74 burst;
+    // R36: declared, unused; cdef07 func_8017D59C uses it at sp+0x60
+    VECTOR                  pos;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkUnit_80071C48        *target = D_8012D3F0[rec - D_800D2CDC].unk_4;
+    UnkEffectEntry_80087A74 *entry;
+    s32                     i;
+    s32                     live;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                model->unk_1 |= 0x1;
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                model->unk_4.unk_1C.vx = model->unk_4.unk_1C.vz = 0;
+            }
+        }
+        D_8017FED8.r = D_8017FED8.g = D_8017FED8.b = 0x20;
+        func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
+        func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+        func_80088870( ctx, D_8017FED8.r, D_8017FED8.g, D_8017FED8.b, 0, 0, 4 );
+        func_80079FDC( ctx );
+        func_80079FA8( ctx, rec->unk_8[0].unk_4.unk_2C );
+        break;
+    case 2:
+    case 3:
+    case 4:
+        live = 0;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                if ( rec->unk_0 == 2 ) {
+                    model->unk_4.unk_1C.vx += 0x100;
+                    model->unk_4.unk_1C.vz += 0x100;
+                    if ( model->unk_4.unk_1C.vx < 0x1000 ) {
+                        live++;
+                    }
+                } else if ( rec->unk_0 == 3 ) {
+                    if ( func_80071AAC( target )->unk_A54 & 0x20 ) {
+                        live++;
+                    }
+                } else if ( rec->unk_0 == 4 ) {
+                    model->unk_4.unk_1C.vx -= 0x100;
+                    model->unk_4.unk_1C.vz -= 0x100;
+                    if ( model->unk_4.unk_1C.vx <= 0 ) {
+                        entry->unk_0 &= ~0x1;
+                        model->unk_0 = 0;
+                    } else {
+                        live++;
+                    }
+                }
+            }
+        }
+        if ( rec->unk_0 == 4 ) {
+            if ( D_8017FED8.r > 0x20 ) {
+                func_80088870( ctx, --D_8017FED8.r, --D_8017FED8.g, --D_8017FED8.b, 0, 0, 4 );
+            }
+        } else if ( D_8017FED8.r < 0x80 ) {
+            func_80088870( ctx, ++D_8017FED8.r, ++D_8017FED8.g, ++D_8017FED8.b, 0, 0, 4 );
+        }
+        func_80079FA8( ctx, rec->unk_8[0].unk_4.unk_2C );
+        if ( !live ) {
+            if ( rec->unk_0 == 2 ) {
+                if ( target->unk_4 && target->unk_C
+                     && !func_8004A45C( ctx, D_8012D3F0[rec - D_800D2CDC].unk_0 ) ) {
+                    func_80088B88( ctx, func_80071C04( target ), 4, func_80071BF8( target ) );
+                } else {
+                    rec->unk_0++;
+                }
+            }
+            if ( ++rec->unk_0 >= 5 ) {
+                rec->unk_0 = 0;
+                D_800D3034--;
+                func_800889E8( ctx, 0x20, 6 );
+                func_80079FE4( ctx, 0x20 );
+                func_800887AC( ctx, 0x20 );
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/cdef07/nonmatchings/0", func_8017EFC8);
 
