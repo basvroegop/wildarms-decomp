@@ -113,30 +113,30 @@ void func_801B5A48( u_long *ot, s32 buf )
     }
 
     func_80057ADC( ot, &D_800DFE48 );
-    bright = 0x80;
     if ( D_801BFA02 == 1 ) {
         bright = func_801B0A7C();
+    } else {
+        bright = 0x80;
     }
-    shade = &D_800DFE48.unk_6;
     switch ( D_800D2DF0 ) {
     case 0:
-        *shade = ( D_801BF3E8 == 0 ) ? bright : 0x40;
+        D_800DFE48.unk_6 = ( D_801BF3E8 == 0 ) ? bright : 0x40;
         func_80057310( 0, -0x10, 0x60, 0x10, 0xA0, 0x28, 0x1A0, 0x1E7 );
-        *shade = ( D_801BF3E8 == 1 ) ? bright : 0x40;
+        D_800DFE48.unk_6 = ( D_801BF3E8 == 1 ) ? bright : 0x40;
         func_80057310( 0x60, -0x10, 0x60, 0x10, 0xA0, 0x48, 0x1A0, 0x1E7 );
-        *shade = ( D_801BF3E8 == 2 ) ? bright : 0x40;
+        D_800DFE48.unk_6 = ( D_801BF3E8 == 2 ) ? bright : 0x40;
         func_80057310( 0xC0, -0x10, 0x60, 0x10, 0xA0, 0x58, 0x1A0, 0x1E7 );
         break;
     case 1:
-        *shade = ( D_801BF3E8 == 0 ) ? bright : 0x40;
+        D_800DFE48.unk_6 = ( D_801BF3E8 == 0 ) ? bright : 0x40;
         func_80057310( 0, -0x10, 0x60, 0x10, 0xA0, 0x38, 0x1A0, 0x1E7 );
-        *shade = ( D_801BF3E8 == 1 ) ? bright : 0x40;
+        D_800DFE48.unk_6 = ( D_801BF3E8 == 1 ) ? bright : 0x40;
         func_80057310( 0x60, -0x10, 0x60, 0x10, 0xA0, 0x58, 0x1A0, 0x1E7 );
         break;
     case 2:
-        *shade = ( D_801BF3E8 == 0 ) ? bright : 0x40;
+        D_800DFE48.unk_6 = ( D_801BF3E8 == 0 ) ? bright : 0x40;
         func_80057310( 0, -0x10, 0x60, 0x10, 0xA0, 0x28, 0x1A0, 0x1E7 );
-        *shade = ( D_801BF3E8 == 1 ) ? bright : 0x40;
+        D_800DFE48.unk_6 = ( D_801BF3E8 == 1 ) ? bright : 0x40;
         func_80057310( 0x60, -0x10, 0x60, 0x10, 0xA0, 0x58, 0x1A0, 0x1E7 );
         break;
     }
