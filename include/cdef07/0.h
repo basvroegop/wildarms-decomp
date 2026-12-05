@@ -36,5 +36,6 @@ void func_8017E128( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
 
 // this unit's .data (still asm)
 extern CVECTOR D_8017FED4;      // the light colour of func_8017E4F0
+extern CVECTOR D_8017FED8;      // the light colour of func_8017EA80
 
 #endif /* CDEF07_0_H */
