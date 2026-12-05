@@ -159,12 +159,6 @@ void func_800B00A0( void )
     func_80026980( 3 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/9EC7C", func_800B00C0);
-#ifdef NON_MATCHING
-// NON_MATCHING (sweep 2026-12-01, first note): 34 of 120 words, registers. Retail computes z, x,
-// y and the glyph all in $a1 (z from the rcos quotient in $v1, the struct base in $v0); here z
-// and x get $v0/$v1. s32 z, x, y are closer (permuter score 285, base 420); declaration orders
-// flat. Open
 /*
 ================
 func_800B00C0
@@ -177,35 +171,34 @@ farther a new random glyph; then leaves (func_800A6DE8) if done
 void func_800B00C0( s32 done )
 {
     s32 i;
-    s32 glyph;
-    s16 z;
-    s16 x;
-    s16 y;
+    s32 v;      // RULE-EXCEPTION: R30, the depth, x, y and then the glyph: retail computes all
+                // four in $a1; separate locals differ (s32 z, x, y: 56 words, s16: 91; a
+                // separate glyph alone goes to $a0)
 
     for ( i = 0; i < 48; i++ ) {
-        z = rcos( D_800D2E70->letter[i].unk_24 ) / 8 + 0x200;
-        D_800D2E70->letter[i].unk_0[0].vz = z;
-        D_800D2E70->letter[i].unk_0[1].vz = z;
-        D_800D2E70->letter[i].unk_0[2].vz = z;
-        D_800D2E70->letter[i].unk_0[3].vz = z;
-        x = rsin( D_800D2E70->letter[i].unk_20 ) * 180 / 4096;
-        D_800D2E70->letter[i].unk_0[0].vx = x;
-        D_800D2E70->letter[i].unk_0[1].vx = x + 0x21;
-        D_800D2E70->letter[i].unk_0[2].vx = x;
-        D_800D2E70->letter[i].unk_0[3].vx = x + 0x21;
-        y = rsin( D_800D2E70->letter[i].unk_22 ) * 140 / 4096;
-        D_800D2E70->letter[i].unk_0[2].vy = y + 0x21;
-        D_800D2E70->letter[i].unk_0[3].vy = y + 0x21;
-        D_800D2E70->letter[i].unk_0[0].vy = y;
-        D_800D2E70->letter[i].unk_0[1].vy = y;
+        v = rcos( D_800D2E70->letter[i].unk_24 ) / 8 + 0x200;
+        D_800D2E70->letter[i].unk_0[0].vz = v;
+        D_800D2E70->letter[i].unk_0[1].vz = v;
+        D_800D2E70->letter[i].unk_0[2].vz = v;
+        D_800D2E70->letter[i].unk_0[3].vz = v;
+        v = rsin( D_800D2E70->letter[i].unk_20 ) * 180 / 4096;
+        D_800D2E70->letter[i].unk_0[0].vx = v;
+        D_800D2E70->letter[i].unk_0[1].vx = v + 0x21;
+        D_800D2E70->letter[i].unk_0[2].vx = v;
+        D_800D2E70->letter[i].unk_0[3].vx = v + 0x21;
+        v = rsin( D_800D2E70->letter[i].unk_22 ) * 140 / 4096;
+        D_800D2E70->letter[i].unk_0[0].vy = v;
+        D_800D2E70->letter[i].unk_0[1].vy = v;
+        D_800D2E70->letter[i].unk_0[2].vy = v + 0x21;
+        D_800D2E70->letter[i].unk_0[3].vy = v + 0x21;
         D_800D2E70->letter[i].unk_20 = ( D_800D2E70->letter[i].unk_20 + 8 ) & 0xFFF;
         D_800D2E70->letter[i].unk_22 = ( D_800D2E70->letter[i].unk_22 + 8 ) & 0xFFF;
         D_800D2E70->letter[i].unk_24 = ( D_800D2E70->letter[i].unk_24 + 8 ) & 0xFFF;
         if ( D_800D2E70->letter[i].unk_0[0].vz >= 0x400 ) {
             for ( ;; ) {
-                glyph = rand() % 256;
-                if ( D_80011C3C[glyph]->unk_0 != 0xFF ) {
-                    D_800D2E70->letter[i].unk_30 = glyph;
+                v = rand() % 256;
+                if ( D_80011C3C[v]->unk_0 != 0xFF ) {
+                    D_800D2E70->letter[i].unk_30 = v;
                     break;
                 }
             }
@@ -215,7 +208,6 @@ void func_800B00C0( s32 done )
         func_800A6DE8();
     }
 }
-#endif
 
 INCLUDE_RODATA("asm/main/nonmatchings/9EC7C", D_8001F0FC);
 
