@@ -73,7 +73,9 @@ typedef struct {
 } unkCardPrims_t;
 
 // The header of a memory card file, its first 0x200 bytes (the layout of the card samples'
-// header, bytes only: retail copies the magic byte by byte; placeholder names, R7)
+// header, bytes only: retail copies the magic byte by byte; placeholder names, R7).
+// guess: the member layout follows the SDK card samples' header from memory, not a header file
+// (decision D)
 typedef struct {
     char                unk_0[2];           // the magic, "SC"
     u8                  unk_2;              // the icon: 0x11..0x13 for 1..3 frames

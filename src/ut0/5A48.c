@@ -4,15 +4,6 @@
 #include "common.h"
 #include "ut0/ut0.h"
 
-#ifdef NON_MATCHING
-// NON_MATCHING: draft, same calls and control flow (about 0x10 bytes short). Open, in order:
-// - retail holds the brightness address (D_800DFE80.unk_6, D_800DFE48.unk_6) in a saved
-//   register in state 3 and in each D_800D2DF0 case, and derives &D_800DFE80 from it (s0 - 6),
-//   as from a panel pointer whose first use is ->unk_6; a plain local pointer folds back to
-//   %lo stores (tried);
-// - retail spills ot (0x20) and keeps $fp for the save list's row; the save number loop has
-//   separate induction variables for j + 1, j * 18 + 9 and j * 18 + 12, where this has one.
-// The card save record's fields (unkCardSave_t) are typed from this function.
 /*
 ================
 func_801B5A48
@@ -25,37 +16,42 @@ levels, name and play time. Nothing in state 0x63
 */
 void func_801B5A48( u_long *ot, s32 buf )
 {
+    // RULE-EXCEPTION: R30, i is the loops' index, state 4's message width and the mode buttons'
+    // brightness: retail keeps all three in $s5; with a width of its own the frame grows by 8
+    // bytes, with a brightness of its own that goes to $s0
     s32 i;
+    // RULE-EXCEPTION: R30, j is the party member (state 5) and the save column: retail's column
+    // loops give j + 1 the higher register ($s0) only with one pseudo for both
     s32 j;
-    s32 chr;
+    // RULE-EXCEPTION: R30, face is the portrait and a save icon's u: retail has the icon's u in
+    // the portrait's $t1; a u of its own goes to $t0
     s32 face;
     s32 w;
-    s32 x;
     s32 u;
-    s32 bright;
-    unkPanel_t *panel;
+    s16 *shade;     // the brightness of the panel being drawn (unk_6): retail holds this
+                    // address, not the panel's, in state 3 (and derives the panel from it)
 
     if ( D_801BFA02 == 0x63 ) {
         return;
     }
     if ( D_801BFA02 == 5 ) {
         for ( i = 0; i < 3; i++ ) {
-            chr = D_801BE3E0[D_800D2CA8][i];
-            func_80057ADC( ot, &D_80114DF0[chr] );
-            D_80114DF0[chr].unk_6 = ( i == 0 ) ? 0x80 : 0x40;
-            func_80057310( 0xC, 0x1C, 0xA8, 0xC, 0x40, chr * 12, 0x3C0, 0x10F );
+            j = D_801BE3E0[D_800D2CA8][i];
+            func_80057ADC( ot, &D_80114DF0[j] );
+            D_80114DF0[j].unk_6 = ( i == 0 ) ? 0x80 : 0x40;
+            func_80057310( 0xC, 0x1C, 0xA8, 0xC, 0x40, j * 12, 0x3C0, 0x10F );
             func_80057424( 0x180, 0x100 );
             if ( i == 0 ) {
                 func_800574CC( 8, 0x1B, 0xB0, 0xE, 2 );
             } else {
                 func_800574CC( 8, 0x1C, 0xB0, 0xC, 0x1F40 );
             }
-            face = func_80045F84( chr );
+            face = func_80045F84( j );
             func_80057310( 0xC, 8, 0x18, 0x20, face % 2 * 0x48, face / 2 * 32 + 0xC0, face * 16,
                            0x1EC );
             func_80057424( 0x3C0, 0x1C0 );
-            func_800555A8( &D_80114DF0[chr], ot, buf, 0 );
-            if ( chr == 1 ) {
+            func_800555A8( &D_80114DF0[j], ot, buf, 0 );
+            if ( j == 1 ) {
                 D_80114DF0[1].unk_6 = 0x80;
                 D_800D2554.unk_0 = -8;
                 func_80057704( -8, 0x66, D_800D2558, 0, D_800195B0[8] );
@@ -86,22 +82,22 @@ void func_801B5A48( u_long *ot, s32 buf )
         }
         func_80057310( ( D_800D2924.w - w ) / 2, 0x10, w, 0xC, u, 0xF4, 0x3C0, 0x10F );
         func_80057424( 0x100, 0x1F4 );
-        panel = &D_800DFE80;
-        panel->unk_6 = ( D_801BE4B4 == 0 ) ? 0x80 : 0x40;
+        shade = &D_800DFE80.unk_6;
+        *shade = ( D_801BE4B4 == 0 ) ? 0x80 : 0x40;
         func_80057310( 0x20, 0x24, 0x20, 0xC, 0x80, 0x60, 0x1A0, 0x1E7 );
-        panel->unk_6 = ( D_801BE4B4 == 1 ) ? 0x80 : 0x40;
+        *shade = ( D_801BE4B4 == 1 ) ? 0x80 : 0x40;
         func_80057310( 0x60, 0x24, 0x20, 0xC, 0x80, 0x6C, 0x1A0, 0x1E7 );
         func_80057424( 0x180, 0x100 );
-        panel->unk_6 = 0x80;
-        func_800555A8( panel, ot, buf, 0 );
+        *shade = 0x80;
+        func_800555A8( &D_800DFE80, ot, buf, 0 );
     }
     if ( D_801BFA02 == 4 ) {
         if ( D_801BFA1E < 101 ) {
-            w = 0x60;
+            i = 0x60;
             if ( D_800D2DF0 == 1 ) {
-                w = 0x58;
+                i = 0x58;
             }
-            func_80057310( ( 0xA0 - w ) / 2, 0x1A, w, 0xC, 0, 0xF4, 0x3C0, 0x10F );
+            func_80057310( ( 0xA0 - i ) / 2, 0x1A, i, 0xC, 0, 0xF4, 0x3C0, 0x10F );
         } else {
             func_80057310( 0x40, 0x24, 0x20, 0xC, 0x80, 0x60, 0x1A0, 0x1E7 );
             func_80057424( 0x180, 0x100 );
@@ -113,30 +109,30 @@ void func_801B5A48( u_long *ot, s32 buf )
     }
 
     func_80057ADC( ot, &D_800DFE48 );
-    bright = 0x80;
     if ( D_801BFA02 == 1 ) {
-        bright = func_801B0A7C();
+        i = func_801B0A7C();
+    } else {
+        i = 0x80;
     }
-    panel = &D_800DFE48;
     switch ( D_800D2DF0 ) {
     case 0:
-        panel->unk_6 = ( D_801BF3E8 == 0 ) ? bright : 0x40;
+        D_800DFE48.unk_6 = ( D_801BF3E8 == 0 ) ? i : 0x40;
         func_80057310( 0, -0x10, 0x60, 0x10, 0xA0, 0x28, 0x1A0, 0x1E7 );
-        panel->unk_6 = ( D_801BF3E8 == 1 ) ? bright : 0x40;
+        D_800DFE48.unk_6 = ( D_801BF3E8 == 1 ) ? i : 0x40;
         func_80057310( 0x60, -0x10, 0x60, 0x10, 0xA0, 0x48, 0x1A0, 0x1E7 );
-        panel->unk_6 = ( D_801BF3E8 == 2 ) ? bright : 0x40;
+        D_800DFE48.unk_6 = ( D_801BF3E8 == 2 ) ? i : 0x40;
         func_80057310( 0xC0, -0x10, 0x60, 0x10, 0xA0, 0x58, 0x1A0, 0x1E7 );
         break;
     case 1:
-        panel->unk_6 = ( D_801BF3E8 == 0 ) ? bright : 0x40;
+        D_800DFE48.unk_6 = ( D_801BF3E8 == 0 ) ? i : 0x40;
         func_80057310( 0, -0x10, 0x60, 0x10, 0xA0, 0x38, 0x1A0, 0x1E7 );
-        panel->unk_6 = ( D_801BF3E8 == 1 ) ? bright : 0x40;
+        D_800DFE48.unk_6 = ( D_801BF3E8 == 1 ) ? i : 0x40;
         func_80057310( 0x60, -0x10, 0x60, 0x10, 0xA0, 0x58, 0x1A0, 0x1E7 );
         break;
     case 2:
-        panel->unk_6 = ( D_801BF3E8 == 0 ) ? bright : 0x40;
+        D_800DFE48.unk_6 = ( D_801BF3E8 == 0 ) ? i : 0x40;
         func_80057310( 0, -0x10, 0x60, 0x10, 0xA0, 0x28, 0x1A0, 0x1E7 );
-        panel->unk_6 = ( D_801BF3E8 == 1 ) ? bright : 0x40;
+        D_800DFE48.unk_6 = ( D_801BF3E8 == 1 ) ? i : 0x40;
         func_80057310( 0x60, -0x10, 0x60, 0x10, 0xA0, 0x58, 0x1A0, 0x1E7 );
         break;
     }
@@ -151,8 +147,11 @@ void func_801B5A48( u_long *ot, s32 buf )
         for ( j = 0; j < 15; j++ ) {
             if ( D_801BF408[i][j].unk_0 != -2 && D_801BFA08[i] == 100 ) {
                 D_800DFE48.unk_6 = 0x80;
-                func_80057704( ( j < 9 ) ? j * 18 + 9 : j * 18 + 12, i * 40 + 0x23, 3, 1, "%2d",
-                               j + 1 );
+                if ( j < 9 ) {
+                    func_80057704( j * 18 + 9, i * 40 + 0x23, 3, 1, "%2d", j + 1 );
+                } else {
+                    func_80057704( j * 18 + 12, i * 40 + 0x23, 3, 1, "%2d", j + 1 );
+                }
             }
         }
     }
@@ -161,14 +160,14 @@ void func_801B5A48( u_long *ot, s32 buf )
     for ( i = 0; i < 2; i++ ) {
         for ( j = 0; j < 15; j++ ) {
             if ( D_801BF408[i][j].unk_0 != -2 ) {
-                u = 0xA0;
+                face = 0xA0;
                 if ( D_801BFA08[i] == 100 ) {
-                    u = D_801BF408[i][j].unk_0 * 16 + 0xB0;
+                    face = D_801BF408[i][j].unk_0 * 16 + 0xB0;
                     D_800DFE48.unk_6 = 0x80;
                 } else {
                     D_800DFE48.unk_6 = 0x20;
                 }
-                func_80057310( j * 18 + 10, i * 40 + 0x15, 0x10, 0x10, u, 0x68, 0x1A0, 0x1E9 );
+                func_80057310( j * 18 + 10, i * 40 + 0x15, 0x10, 0x10, face, 0x68, 0x1A0, 0x1E9 );
             }
         }
     }
@@ -199,22 +198,22 @@ void func_801B5A48( u_long *ot, s32 buf )
         }
         func_80057424( 0x80, 0x1F4 );
         if ( D_801BF408[D_800D2C4A][D_800D2C40].unk_0 == 1 ) {
-            for ( i = 0, x = 0x94; i < 3; i++, x += 0x2C ) {
-                chr = D_801BF408[D_800D2C4A][D_800D2C40].unk_18[i];
-                if ( chr != -1 ) {
-                    face = chr;
-                    if ( chr == 2 && D_801BF408[D_800D2C4A][D_800D2C40].unk_2C == 0 ) {
+            for ( i = 0; i < 3; i++ ) {
+                j = D_801BF408[D_800D2C4A][D_800D2C40].unk_18[i];
+                if ( j != -1 ) {
+                    face = j;
+                    if ( j == 2 && D_801BF408[D_800D2C4A][D_800D2C40].unk_2C == 0 ) {
                         face = 3;
                     }
-                    func_80057310( x, 8, 0x18, 0x20, face % 2 * 0x48, face / 2 * 32 + 0xC0,
+                    func_80057310( i * 0x2C + 0x94, 8, 0x18, 0x20, face % 2 * 0x48, face / 2 * 32 + 0xC0,
                                    face * 16, 0x1EC );
                     func_80057424( 0x3C0, 0x1C0 );
                 }
             }
             func_80057310( 0x50, 0xD, 0x18, 8, 0xE8, 0x18, 0x3C0, 0x107 );
-            for ( i = 0, x = 0xAC; i < 3; i++, x += 0x2C ) {
+            for ( i = 0; i < 3; i++ ) {
                 if ( D_801BF408[D_800D2C4A][D_800D2C40].unk_18[i] != -1 ) {
-                    func_80057310( x, 0xF, 0x10, 8, 0x28, 0x10, 0x3C0, 0x107 );
+                    func_80057310( i * 0x2C + 0xAC, 0xF, 0x10, 8, 0x28, 0x10, 0x3C0, 0x107 );
                 }
             }
             func_80057424( 0x380, 0x100 );
@@ -227,9 +226,9 @@ void func_801B5A48( u_long *ot, s32 buf )
             func_80057704( 0x78, 0xA, D_800D2558, 0, ":" );
             func_80057704( 0x80, 0xA, D_800D2558, 0, "%02d",
                            D_801BF408[D_800D2C4A][D_800D2C40].unk_2 );
-            for ( i = 0, x = 0xAC; i < 3; i++, x += 0x2C ) {
+            for ( i = 0; i < 3; i++ ) {
                 if ( D_801BF408[D_800D2C4A][D_800D2C40].unk_18[i] != -1 ) {
-                    func_80057704( x, 0x1A, D_800D2558, 0, "%2d",
+                    func_80057704( i * 0x2C + 0xAC, 0x1A, D_800D2558, 0, "%2d",
                                    D_801BF408[D_800D2C4A][D_800D2C40].unk_24[i] + 1 );
                 }
             }
@@ -241,9 +240,6 @@ void func_801B5A48( u_long *ot, s32 buf )
     func_800555A8( &D_800DFE60, ot, buf, 0 );
     func_800555A8( &D_800DFE48, ot, buf, 0 );
 }
-#else
-INCLUDE_ASM("asm/ut0/nonmatchings/5A48", func_801B5A48);
-#endif
 
 /*
 ================
@@ -321,14 +317,6 @@ void func_801B6EAC( void )
         func_8005537C( &D_80114DF0[i] );
     }
 }
-
-INCLUDE_RODATA("asm/ut0/nonmatchings/5A48", D_801B0620);
-
-INCLUDE_RODATA("asm/ut0/nonmatchings/5A48", D_801B0624);
-
-INCLUDE_RODATA("asm/ut0/nonmatchings/5A48", D_801B0628);
-
-INCLUDE_RODATA("asm/ut0/nonmatchings/5A48", D_801B0630);
 
 INCLUDE_ASM("asm/ut0/nonmatchings/5A48", func_801B6F28);
 
