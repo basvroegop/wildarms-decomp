@@ -709,10 +709,24 @@ void func_8017D7F0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     }
 }
 
+/*
+================
+func_8017DCDC
+
+Effect handler, cdef01's func_8017DBC8 with the light steered by flags. Step 1, after the
+record's delay: with flag 0x4 colours the unit's object (func_800890F8, D_80180AFC, D_80180B1C);
+each entry with an object shows its model (func_80078A7C, flag 0x1 sets its bit 0x1) and the
+last moves the record on; with flag 0x2 the first entry steers the light D_80180B20 (flag
+0x20000 grey 0x20, else each of r, g, b up by 8 below 0x80 with flags 0x4000, 0x8000, 0x10000,
+or down by 8 to 0), sets the colour matrix and looks at its place. Step 2: each entry places its
+model and steers the light the same way (not with 0x20000); once D_800D3034 is down to 1 the
+models are dropped, the record ends and (without flag 0x40000) the colours go back
+================
+*/
 void func_8017DCDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 {
-    // EU (cdk) keeps 16 bytes below model (make eucheck): a VECTOR, as in cdef01's
-    // func_8017DBC8. R36: declared, unused
+    // EU (cdk) keeps the same 16 bytes below model (make eucheck: source): a VECTOR, as in
+    // cdef01's func_8017DBC8. R36: declared, unused
     VECTOR                  pos;
     UnkModel_800789BC       *model;
     UnkObj_800A17F0         *obj;
