@@ -1755,8 +1755,8 @@ from D_800D3034 and the units' colours go back (func_80089394)
 */
 void func_80180698( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 {
-    // R36: declared, unused; EU (cdk) keeps the same 0x50 below model and obj (make eucheck:
-    // source): one view, the type of model->unk_4
+    // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
+    // type of model->unk_4. R36: declared, unused
     unk8012CD38_t           view;
     UnkModel_800789BC       *model;
     UnkObj_800A17F0         *obj;
