@@ -319,6 +319,11 @@ void func_801B6EAC( void )
 }
 
 #ifdef NON_MATCHING
+// NON_MATCHING: same size and calls, 384 of 1346 words differ, almost all a one-word shift.
+// Open: case 11's firstfile loop (retail tests at the top and jumps back, keeps &D_801BF324 in
+// $s0 and loads .size absolutely; while/for/for(;;) rotate it, a goto loop loses $s0); case 21's
+// copy (retail adds the base after (card * 15 + file) * 48, ours adds the row first: one sll);
+// the compare constants 1 and 2 (and moved) in $a0/$a1 swapped; case 0's j and row offset swapped
 /*
 ================
 func_801B6F28
