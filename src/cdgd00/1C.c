@@ -1,12 +1,124 @@
 // 1C.c -- BIN\CDGD.BIN entry 0, a guardian overlay; placeholder unit name (R7)
 // Boundaries and evidence: reports/overlays.md.
 
+#define FUNC_80079FA8_UNPROTOTYPED   // see the call below (BUG, R25)
+
 #include "common.h"
 #include "cdgd00/1C.h"
 
 #include <rand.h>
 
 INCLUDE_ASM("asm/cdgd00/nonmatchings/1C", func_8017C01C);
+#ifdef NON_MATCHING
+/*
+================
+func_8017C01C
+
+The guardian's command handler (a D_800C9C74 handler), as cdgd10's: step 0 loads model 0xB at
+scale 0 and plays its first animation of D_8017D5B0, step 1 grows it to 0x1000, step 2 at frame
+30 of its animation sets the camera, fades the colour back, turns the view and starts
+func_8017CE18 at the model; steps 2-4 play the animations of the table one after the other,
+step 5 fades to white once no effect is left, step 6 waits for the fade and returns 1. Each
+frame plays the sound of D_8017D5D0's first row on its cue frames
+NON_MATCHING: two walls left (lane ovl-18). (1) Frame: retail's is 0x60, this 0x48; the 0x18
+bytes above pos that nothing reads are not one type (make eucheck: source, gap 28 in US and EU),
+so no B3 local; a VECTOR plus a RECT there closes the frame (probe only). (2) With that frame
+the only difference is ctx and obj swapped between s0 and s1. The tail is exact with the
+template's row variable k (cdgd10/cdgd20 read it from obj->unk_A38.unk_18; here it is 0); a
+constant [0] index lets cse keep the table's address in a register. The &pos call is proven
+(see func_8017C960 in cdgd20)
+================
+*/
+s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    VECTOR pos;
+    s32    done;
+    s32    anim;
+    s32    k;
+    s32    i;
+
+    D_8017D600 = unit->unk_128->unk_1 >= 21;
+    done = 0;
+    switch ( unit->unk_18D ) {
+    case 0:
+        unit->unk_18D++;
+        func_8006D258( 1, 0xB, ctx );
+        obj->unk_0.unk_C.vx = 0;
+        obj->unk_0.unk_C.vy = 0;
+        obj->unk_0.unk_C.vz = -0xC8;
+        obj->unk_0.unk_1C.vx = 0;
+        obj->unk_0.unk_1C.vy = 0;
+        obj->unk_0.unk_1C.vz = 0;
+        func_8006DCA0( ctx, 0xB, D_8017D5B0[D_8017D600][0], 4 );
+        func_8017C370( ctx, obj );
+        break;
+    case 1:
+        func_8006DCEC( ctx, 0xB, 1 );
+        obj->unk_0.unk_1C.vx += 0x100;
+        obj->unk_0.unk_1C.vy += 0x100;
+        obj->unk_0.unk_1C.vz += 0x100;
+        if ( obj->unk_0.unk_1C.vx >= 0x1000 ) {
+            unit->unk_18D++;
+            func_8006DCEC( ctx, 0xB, 0 );
+        }
+        break;
+    case 2:
+        if ( obj->unk_A38.unk_14 == 30 ) {
+            func_8017C428( ctx, obj );
+            func_80088728( ctx, 0, 0, 0, 0x20, 0 );
+            setVector( &pos, 0, 0x3E8, 0 );
+            // BUG: passes &pos where func_80079FA8 (6824C) takes the VECTOR by value (as cdgd20's
+            // func_8017C960). RULE-EXCEPTION: R25, called without 6824C's prototype
+            func_80079FA8( ctx, &pos );
+            setVector( &pos, 0, 0x7D0, 0 );
+            func_8007A148( ctx, &ctx->unk_6EE4.unk_14.unk_2C, &pos, 0x10 );
+            func_8017CE18( ctx, &obj->unk_0.unk_C );
+        }
+    case 3:
+    case 4:
+        if ( obj->unk_A38.unk_C & 0x1 ) {
+            anim = D_8017D5B0[D_8017D600][unit->unk_18D - 1];
+            if ( anim >= 0 ) {
+                func_8006DCA0( ctx, 0xB, anim, 4 );
+                unit->unk_18D++;
+            } else {
+                unit->unk_18D = 5;
+            }
+        }
+        break;
+    case 5:
+        if ( D_800D3034 <= 0 ) {
+            D_800D3034 = 0;
+            func_8002DC34( 0, 0, 0, 0xFF, 0xFF, 0xFF, 1, 4 );
+            unit->unk_18D++;
+            func_800637F4();
+        }
+        break;
+    case 6:
+        if ( !func_8002DCCC() ) {
+            func_800889E8( ctx, 0, 6 );
+            func_80079FE4( ctx, 1 );
+            done = 1;
+        }
+        break;
+    }
+    k = 0;
+    if ( k < 3 ) {
+        if ( k >= 0 && D_8017D5D0[k][0] >= 0 ) {
+            for ( i = 1; i < 4; i++ ) {
+                if ( D_8017D5D0[k][i] < 0 ) {
+                    break;
+                }
+                if ( obj->unk_A38.unk_14 == D_8017D5D0[k][i] ) {
+                    func_800641E0( D_8017D5D0[k][0] );
+                    break;
+                }
+            }
+        }
+    }
+    return done;
+}
+#endif
 
 /*
 ================
@@ -15,18 +127,18 @@ func_8017C370
 Sets up the camera moves
 ================
 */
-void func_8017C370( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
+void func_8017C370( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
 {
-    ctx->unk_7024.unk_24[0].unk_2C.vx = ((unit->unk_C + 0x16C) << 8);
-    ctx->unk_7024.unk_24[0].unk_2C.vy = (( unit->unk_10 - 0xAA ) << 8);
-    ctx->unk_7024.unk_24[0].unk_2C.vz = ((unit->unk_14 + 0x270) << 8);
+    ctx->unk_7024.unk_24[0].unk_2C.vx = ((obj->unk_0.unk_C.vx + 0x16C) << 8);
+    ctx->unk_7024.unk_24[0].unk_2C.vy = (( obj->unk_0.unk_C.vy - 0xAA ) << 8);
+    ctx->unk_7024.unk_24[0].unk_2C.vz = ((obj->unk_0.unk_C.vz + 0x270) << 8);
     ctx->unk_7024.unk_E4[0] = 0;
-    ctx->unk_7024.unk_24[1].unk_2C.vx = unit->unk_C << 8;
-    ctx->unk_7024.unk_24[1].unk_2C.vy = unit->unk_10 << 8;
-    ctx->unk_7024.unk_24[1].unk_2C.vz = unit->unk_14 << 8;
-    ctx->unk_7024.unk_24[1].unk_1C.vx = unit->unk_C << 8;
-    ctx->unk_7024.unk_24[1].unk_1C.vy = (( unit->unk_10 - 0xAA ) << 8);
-    ctx->unk_7024.unk_24[1].unk_1C.vz = unit->unk_14 << 8;
+    ctx->unk_7024.unk_24[1].unk_2C.vx = obj->unk_0.unk_C.vx << 8;
+    ctx->unk_7024.unk_24[1].unk_2C.vy = obj->unk_0.unk_C.vy << 8;
+    ctx->unk_7024.unk_24[1].unk_2C.vz = obj->unk_0.unk_C.vz << 8;
+    ctx->unk_7024.unk_24[1].unk_1C.vx = obj->unk_0.unk_C.vx << 8;
+    ctx->unk_7024.unk_24[1].unk_1C.vy = (( obj->unk_0.unk_C.vy - 0xAA ) << 8);
+    ctx->unk_7024.unk_24[1].unk_1C.vz = obj->unk_0.unk_C.vz << 8;
     ctx->unk_7024.unk_24[1].unk_0 = 16;
     ctx->unk_7024.unk_24[1].unk_4 = 16;
     ctx->unk_7024.unk_24[1].unk_8 = 0;
@@ -40,7 +152,8 @@ func_8017C428
 Sets up the camera moves
 ================
 */
-void func_8017C428( UnkCtx_80071C48 *ctx )
+// obj is not read (func_8017C01C passes it, as the other guardians' camera setups that read it)
+void func_8017C428( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
 {
     ctx->unk_7024.unk_24[0].unk_1C.vx = -0x7D000;
     ctx->unk_7024.unk_24[0].unk_1C.vy = -0x67200;
