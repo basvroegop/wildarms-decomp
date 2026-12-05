@@ -306,9 +306,18 @@ INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005A3EC);
 // NON_MATCHING: same calls, constants and data; three register/schedule walls left.
 // (1) Entry: retail copies ot to $a0 at once and reloads win into $a1 for the early field reads
 //     (the call's own argument register); this gives $t2 and the copy in the bne delay slot.
-// (2) The portrait loop: retail keeps face in $s2 apart from id ($s0) and ch ($s1); here face
-//     shares id's register, and every later saved register shifts by one.
-// (3) The word search: retail's loop is unrotated (test at the top, j back) and indexes
+// (2) Closed by one local for the portrait index and the status bit counter (permuter decl,
+//     lane perm-19: 2935 -> 2500; the merged pseudo gets retail's $s2). Two meanings in one
+//     local: needs RULE-EXCEPTION: R30 with this evidence once the function matches.
+//     The portrait column as ( face % 2 * 9 + pose * 3 ) * 8 (permuter control): 2140. Left
+//     there: t0/t1 swapped and retail sums into pose * 3's register (a temp for face % 2 * 9
+//     gives 2040: not source).
+// (3) Lane perm-19: retail hoists ' ', the table base and row * 7 out of the loop and adds
+//     (row * 7 + i) + base each round, i never reduced. Scores of loop forms (base 2500):
+//     do { if ( c == ' ' || c == '\0' ) break; i++; } while ( 1 ) 1940, the goto loop 1980,
+//     for ( i = 0; i < 7; i++ ) with the tests as a break 2150; the permuter's states hold ' '
+//     in a local or make the table volatile (fakes, 2375 / 2105).
+//     Earlier: the word search: retail's loop is unrotated (test at the top, j back) and indexes
 //     (row * 7 + i) + base without strength reduction. A for (;;) with the tests as a break gives
 //     the unrotated shape but still a pointer giv; the for/while forms here are rotated.
 /*
@@ -323,7 +332,6 @@ void func_8005A3EC( unkWindow_t *win, u_long *ot )
     RECT            rect;
     unkCharacter_t  *ch;
     s32             i;
-    s32             j;
     s32             id;
     s32             face;
     s32             pose;
@@ -367,16 +375,17 @@ void func_8005A3EC( unkWindow_t *win, u_long *ot )
             ch = &D_80133DD8.unk_14[id];
             face = func_80045F84( id );
             pose = func_80045FB0( ch->unk_4, ch->unk_6, ch->unk_1 );
-            func_80057310( 16, i * 48 + 8, 24, 32, ( pose * 3 + face % 2 * 9 ) * 8,
+            func_80057310( 16, i * 48 + 8, 24, 32, ( face % 2 * 9 + pose * 3 ) * 8,
                            face / 2 * 32 + 192, face * 16, 0x1EC );
             func_80057424( 0x3C0, 0x1C0 );
         }
         for ( i = 0; i < D_800D2E68; i++ ) {
             id = D_80133DD8.unk_8.unk_0[i];
             ch = &D_80133DD8.unk_14[id];
-            for ( j = 0; j < 8; j++ ) {
-                if ( ch->unk_1 & ( 0x80 >> j ) ) {
-                    func_80057310( j * 8 + 52, i * 48 + 45, 8, 8, j * 8, 56, 0x3D0, 0x101 );
+            for ( face = 0; face < 8; face++ ) {
+                if ( ch->unk_1 & ( 0x80 >> face ) ) {
+                    func_80057310( face * 8 + 52, i * 48 + 45, 8, 8, face * 8, 56, 0x3D0,
+                                   0x101 );
                 }
             }
         }
