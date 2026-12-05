@@ -4,20 +4,20 @@
 #include "common.h"
 #include "ut0/ut0.h"
 
-#ifdef NON_MATCHING
-// NON_MATCHING: draft, not compared yet
 /*
 ================
 func_801B8794
 
 Saves the game as save D_800D2C40 of card D_800D2C4A, one step per call (D_801BFA1E): erase the
-old temporary file, create it, write the header and the save data (30 tries for each), rename it
-to the save's name, then copy the save's record into D_801BF408 and its icon to VRAM
+save's old file, create the temporary file, write the header and the save data (30 tries for
+each), rename it to the save's name, then copy the save's record into D_801BF408 and its icon to
+VRAM
 ================
 */
 void func_801B8794( void )
 {
     s32 x;
+    s32 y;
     u32 ev;
 
     switch ( D_801BFA1E ) {
@@ -165,9 +165,10 @@ void func_801B8794( void )
     case 0x62:
         if ( rename( D_801BF34C, D_801BF35C ) == 1 ) {
             D_801BFA1E++;
-            D_801BF408[D_800D2C4A][D_800D2C40] = *SAVE_RECORD;
+            memcpy( &D_801BF408[D_800D2C4A][D_800D2C40], SAVE_RECORD, sizeof( unkCardSave_t ) );
             x = 0x140 + D_800D2C40 % 8 * 8;
-            func_800A7318( D_800D3000, x, 0x180 + D_800D2C4A * 64 + D_800D2C40 / 8 * 32, 8, 32 );
+            y = 0x180 + D_800D2C4A * 64 + D_800D2C40 / 8 * 32;
+            func_800A7318( D_800D3000, x, y, 8, 32 );
             func_800A7318( D_800D3000 + 0x80, 0x180 + D_800D2C4A * 16, 0x1E6 + D_800D2C40, 16, 1 );
             func_801B8430();
         } else if ( ++D_801BFA10 >= 31 ) {
@@ -184,11 +185,6 @@ void func_801B8794( void )
         break;
     }
 }
-#else
-INCLUDE_RODATA("asm/ut0/nonmatchings/8794", D_801B07C8);
-
-INCLUDE_ASM("asm/ut0/nonmatchings/8794", func_801B8794);
-#endif
 
 /*
 ================
