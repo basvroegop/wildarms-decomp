@@ -20,12 +20,17 @@
 
 // ===== .rodata still assembly: strings whose first users are asm =====
 
+extern char             D_801B0354[];       // "bu%02X:"
+extern char             D_801B035C[];       // "bu%02X:*.*"
 extern char             D_801B0368[];       // "bu%02X:%s"
 
 // ===== main's objects that main's headers do not declare yet (header request: game_tables.h) =====
 
 extern char             *D_80019978[3];     // .rodata: [1], [2] the Shift-JIS titles of a save
                                             // (func_801B8794)
+extern s16              D_800D2C5E;         // .sbss: 1..3, set before func_800A6DE8; state 5
+                                            // goes back to it (func_801B6F28; header
+                                            // request: main's 10770.h)
 
 // ===== .data (still assembly, owners open) =====
 
