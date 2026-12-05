@@ -2209,9 +2209,13 @@ s32 func_8003DCF4( s32 arg0 )
 
 INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003DD70);
 #ifdef NON_MATCHING
-// NON_MATCHING: same calls and CFG; register allocation. Retail keeps actor, body, anim and an
-// actor + 0x8C base in four registers and the count and D_800D2634 on the stack (0x50 frame);
-// this source folds actor into the base (0x48 frame). actor++ and &D_80120350[i] tried.
+// NON_MATCHING (262 of 334 words; frame, stack homes, giv base actor + 0x8C and prologue exact):
+// lane 22 fixed the draft (body/anim had become "body = body"), t declared before n (stack homes
+// 0x10/0x18), the windows as two pointers set before the loop (retail sets $s6/$s7 before the
+// entry test, so not hoisted invariants), anim set after the skip test (anim at the top makes
+// loop.c pick base + 0x36). Open: anim's set lands in the D_800D2C50 test's delay slot (retail
+// the bltz before it); unk_16 |= 0x10 reuses the |= 0x8 value (retail reloads); the window
+// sums load win->unk_2 late and swap $a0/$a1
 /*
 ================
 func_8003DD70
@@ -2229,24 +2233,28 @@ void func_8003DD70( s32 arg0, s32 arg1 )
     unkActorBody_t      *body;
     unkActorAnim_t      *anim;
     unk8012CD38_t       *view;
+    unk8012D288_t       *win0;
+    unk8012D288_t       *win1;
     u32                 flags;
     s32                 fade;
-    s32                 n;
     s32                 t;
+    s32                 n;
     s32                 i;
     s32                 y;
 
     fade = D_800D2638;
     n = D_800D2D1C;
     t = D_800D2634;
+    win0 = &D_8012D288[0];
+    win1 = &D_8012D288[1];
     for ( i = 0, actor = D_80120350; i < n; i++, actor++ ) {
-        body = body;
-        anim = anim;
+        body = &actor->unk_3C;
         flags = body->unk_0;
         if ( !( flags & 0x2 ) || !( flags & 0x30001 ) || ( flags & 0x40000000 )
-             || anim->unk_14 < 0 ) {
+             || actor->unk_C.unk_14 < 0 ) {
             continue;
         }
+        anim = &actor->unk_C;
         if ( D_800D2C50 & 0x20000404 ) {
             anim->unk_18++;
         }
@@ -2271,18 +2279,18 @@ void func_8003DD70( s32 arg0, s32 arg1 )
         }
         if ( D_800D2D8C != 0 ) {
             if ( flags & 0x10000 ) {
-                D_8012D288[0].unk_C = D_8012D288[0].unk_8
-                                      + ( body->unk_4 - D_8012D288[0].unk_0 * 16 )
+                win0->unk_C = win0->unk_8
+                                      + ( body->unk_4 - win0->unk_0 * 16 )
                                       - D_800D3064 / 2;
-                D_8012D288[0].unk_E = body->unk_8 - D_8012D288[0].unk_2 * 16
-                                      + ( D_8012D288[0].unk_A - 8 ) - D_800D3066 / 2;
+                win0->unk_E = body->unk_8 - win0->unk_2 * 16
+                                      + ( win0->unk_A - 8 ) - D_800D3066 / 2;
             }
             if ( flags & 0x20000 ) {
-                D_8012D288[1].unk_C = D_8012D288[1].unk_8
-                                      + ( body->unk_4 - D_8012D288[1].unk_0 * 16 )
+                win1->unk_C = win1->unk_8
+                                      + ( body->unk_4 - win1->unk_0 * 16 )
                                       - D_800D3064 / 2;
-                D_8012D288[1].unk_E = body->unk_8 - D_8012D288[1].unk_2 * 16
-                                      + ( D_8012D288[1].unk_A - 8 ) - D_800D3066 / 2;
+                win1->unk_E = body->unk_8 - win1->unk_2 * 16
+                                      + ( win1->unk_A - 8 ) - D_800D3066 / 2;
             }
         }
         y = body->unk_C >> 5;
