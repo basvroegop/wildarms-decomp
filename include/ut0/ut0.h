@@ -22,6 +22,11 @@
 
 extern char             D_801B0368[];       // "bu%02X:%s"
 
+// ===== main's objects that main's headers do not declare yet (header request: game_tables.h) =====
+
+extern char             *D_80019978[3];     // .rodata: [1], [2] the Shift-JIS titles of a save
+                                            // (func_801B8794)
+
 // ===== .data (still assembly, owners open) =====
 
 // One file of a memory card's directory (0x5C bytes; placeholder names, R7)
@@ -67,6 +72,22 @@ typedef struct {
     u_long              unk_6A4[8];
 } unkCardPrims_t;
 
+// The header of a memory card file, its first 0x200 bytes (the layout of the card samples'
+// header; placeholder names, R7)
+typedef struct {
+    char                unk_0[2];           // the magic, "SC"
+    u8                  unk_2;              // the icon: 0x11..0x13 for 1..3 frames
+    u8                  unk_3;              // the size in blocks
+    char                unk_4[0x40];        // the title, Shift-JIS
+    u8                  unk_44[0x1C];
+    u_long              unk_60[8];          // the icon's 16 x 1 CLUT
+    u_long              unk_80[0x60];       // and its 4 x 0x30 image, three frames
+} unkCardHeader_t;
+
+// The record of the save in the save data block D_800D3000 (= D_80110630), at byte 0x220: the
+// block is the save file after its header (func_801B8794 writes it, main's func_800A73A0 reads it)
+#define SAVE_RECORD     ( (unkCardSave_t *)( D_800D3000 + 0x88 ) )
+
 // A sprite: its screen rectangle and its texture position (placeholder name, R7)
 typedef struct {
     s16                 x;
@@ -100,8 +121,9 @@ extern s16              D_801BE4AC;
 extern s16              D_801BE4B0;
 extern s16              D_801BE4B4;         // the save being loaded (func_801B9660)
 extern s16              D_801BE4B8;
-extern u_long           D_801BE520[8];      // a file's 16 x 1 CLUT, saved over a copy (func_801B4738)
-extern u_long           D_801BE540[0x60];   // and its 4 x 0x30 icon
+extern unkCardHeader_t  D_801BE4C0;         // the header of the save written (func_801B8794); its
+                                            // CLUT and icon also hold a file's over a copy
+                                            // (func_801B4738)
 extern unkCardFile_t    D_801BE6C0[2][15];  // the directory of each card
 extern char             D_801BF188[15][0x16]; // the names of the files erased (func_801B5144)
 extern s16              D_801BF2D4;         // files in D_801BF188
@@ -210,6 +232,7 @@ void func_801B86CC( u_char *p, s16 n, s16 oneBased );
 //
 // 8794.c
 //
+void func_801B8794( void );
 void func_801B9660( void );
 void func_801B98AC( void );
 void func_801B9C80( lineF5_t *line, u_long *ot, unkPanel_t *panel, s32 x, s32 y, s32 w, s32 h,
