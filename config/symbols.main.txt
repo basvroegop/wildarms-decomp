@@ -1212,6 +1212,10 @@ D_80019B34 = 0x80019B34; // size:0x48
 D_80019B80 = 0x80019B80; // size:0x80
 // the 22 message pointers (game_tables.h); 97C70 reads [20] and [21], UT0.OVR [0] and [2]..[7]
 D_800195B0 = 0x800195B0; // size:0x58
+// a name table (game_tables.h); UT0.OVR's func_801B8794 saves name [7]
+D_80015DD0 = 0x80015DD0;
+// three pointers: [1], [2] the Shift-JIS titles of a save (UT0.OVR's func_801B8794)
+D_80019978 = 0x80019978; // size:0xC
 
 // ===== Battle overlay (loaded at 0x8017C000, not split yet) =====
 // Functions that 7762C's command handlers pass to its drivers as callbacks (called through the

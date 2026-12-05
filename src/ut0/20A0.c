@@ -447,23 +447,23 @@ void func_801B4738( void )
         D_801BF2E4[( D_801BF3F4 + 1 ) & 1][i] = 1;
         break;
     case 22:
-        func_800A735C( D_801BE520, D_801BF3F4 * 16 + 0x180,
+        func_800A735C( D_801BE4C0.unk_60, D_801BF3F4 * 16 + 0x180,
                        D_801BE6C0[D_801BF3F4][D_801BF3AC].unk_5A + 0x1F0, 16, 1 );
         D_801BFA16++;
         break;
     case 23:
-        func_800A735C( D_801BE540, D_801BE6C0[D_801BF3F4][D_801BF3AC].unk_5A * 4 + 0x180,
+        func_800A735C( D_801BE4C0.unk_80, D_801BE6C0[D_801BF3F4][D_801BF3AC].unk_5A * 4 + 0x180,
                        D_801BF3F4 * 0x30 + 0x100, 4, 0x30 );
         D_801BFA16++;
         break;
     case 24:
-        func_800A7318( D_801BE520, ( ( D_801BF3F4 + 1 ) & 1 ) * 16 + 0x180, D_801BF2D8 + 0x1F0,
-                       16, 1 );
+        func_800A7318( D_801BE4C0.unk_60, ( ( D_801BF3F4 + 1 ) & 1 ) * 16 + 0x180,
+                       D_801BF2D8 + 0x1F0, 16, 1 );
         D_801BFA16++;
         break;
     case 25:
-        func_800A7318( D_801BE540, D_801BF2D8 * 4 + 0x180, ( ( D_801BF3F4 + 1 ) & 1 ) * 0x30 + 0x100,
-                       4, 0x30 );
+        func_800A7318( D_801BE4C0.unk_80, D_801BF2D8 * 4 + 0x180,
+                       ( ( D_801BF3F4 + 1 ) & 1 ) * 0x30 + 0x100, 4, 0x30 );
         D_801BFA16++;
         break;
     case 26:
