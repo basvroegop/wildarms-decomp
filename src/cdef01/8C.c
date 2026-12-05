@@ -1740,4 +1740,134 @@ s32 func_80180490( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_80180698);
+/*
+================
+func_80180698
+
+Effect handler. Step 1: colours every unit of every target group (func_800890F8, D_80180C68,
+D_80180C88); each entry with an object shows its model (func_80078A7C, flags 0x1 and 0x8) at
+its place with no scale and colour (0, 0, 8), and starts its move's unk_0 at the record's
+unk_6 with phase 0. Step 2: after the entry's frames left (move unk_4), each model turns and
+grows; in phase 0 unk_0 and the model's nonzero colours grow by unk_6 until 0x80 (phase 1),
+then shrink by it until the model is dropped. When none is left the record ends, takes one
+from D_800D3034 and the units' colours go back (func_80089394)
+================
+*/
+void func_80180698( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    // R36: declared, unused; EU (cdk) keeps the same 0x50 below model and obj (make eucheck:
+    // source): one view, the type of model->unk_4
+    unk8012CD38_t           view;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    UnkMove_8006C250        *move;
+    UnkGroup_80071C48       *group;
+    s32                     live;
+    s32                     i;
+    s32                     j;
+    s32                     k;
+
+    switch ( rec->unk_0 ) {
+    case 1:
+        rec->unk_0++;
+        entry = rec->unk_8;
+        for ( i = 0; i < ctx->unk_50; i++ ) {
+            k = ctx->unk_54[i];
+            group = &ctx->unk_64[k];
+            for ( j = 0; j < group->unk_A; j++ ) {
+                func_800890F8( func_80071AAC( &group->unk_1C[group->unk_C[j]] ), D_80180C68,
+                               D_80180C88 );
+            }
+        }
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                func_80078A7C( entry->unk_2, entry->unk_1 );
+                model->unk_1 |= 0x1;
+                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                model->unk_4.unk_1C.vx = model->unk_4.unk_1C.vy = model->unk_4.unk_1C.vz = 0;
+                model->unk_1 |= 0x8;
+                model->unk_6C[0] = model->unk_6C[1] = 0;
+                model->unk_6C[2] = 8;
+                entry->unk_4.unk_0 = rec->unk_6;
+                entry->unk_4.unk_8 = 0;
+            }
+        }
+        break;
+    case 2:
+        entry = rec->unk_8;
+        live = 0;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->unk_4;
+                if ( move->unk_4 != 0 ) {
+                    move->unk_4--;
+                    live++;
+                } else {
+                    model->unk_4.unk_4.vy += 0x40;
+                    model->unk_4.unk_1C.vx += 0x2AA;
+                    model->unk_4.unk_1C.vy += 0x200;
+                    model->unk_4.unk_1C.vz += 0x2AA;
+                    model->unk_1 |= 0x8;
+                    if ( move->unk_8 == 0 ) {
+                        move->unk_0 += rec->unk_6;
+                        if ( model->unk_6C[0] != 0 ) {
+                            model->unk_6C[0] += rec->unk_6;
+                        }
+                        if ( model->unk_6C[1] != 0 ) {
+                            model->unk_6C[1] += rec->unk_6;
+                        }
+                        if ( model->unk_6C[2] != 0 ) {
+                            model->unk_6C[2] += rec->unk_6;
+                        }
+                        if ( move->unk_0 >= 0x80 ) {
+                            if ( model->unk_6C[0] != 0 ) {
+                                model->unk_6C[0] = 0x80;
+                            }
+                            if ( model->unk_6C[1] != 0 ) {
+                                model->unk_6C[1] = 0x80;
+                            }
+                            if ( model->unk_6C[2] != 0 ) {
+                                model->unk_6C[2] = 0x80;
+                            }
+                            move->unk_8 = 1;
+                        }
+                        live++;
+                    } else {
+                        move->unk_0 -= rec->unk_6;
+                        if ( model->unk_6C[0] != 0 ) {
+                            model->unk_6C[0] -= rec->unk_6;
+                        }
+                        if ( model->unk_6C[1] != 0 ) {
+                            model->unk_6C[1] -= rec->unk_6;
+                        }
+                        if ( model->unk_6C[2] != 0 ) {
+                            model->unk_6C[2] -= rec->unk_6;
+                        }
+                        if ( move->unk_0 <= 0 ) {
+                            entry->unk_0 &= ~0x1;
+                            model->unk_0 = 0;
+                            model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0;
+                        } else {
+                            live++;
+                        }
+                    }
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+            func_800889E8( ctx, 0x20, 6 );
+            func_80079FE4( ctx, 1 );
+            for ( i = 0; i < ctx->unk_50; i++ ) {
+                k = ctx->unk_54[i];
+            group = &ctx->unk_64[k];
+                for ( j = 0; j < group->unk_A; j++ ) {
+                    func_80089394( func_80071AAC( &group->unk_1C[group->unk_C[j]] ) );
+                }
+            }
+        }
+        break;
+    }
+}
