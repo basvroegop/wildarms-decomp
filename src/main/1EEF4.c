@@ -3121,6 +3121,9 @@ INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800365D8);
 // each either the split right-edge clamp or a do { } while ( 0 ) around one x = nx (the clamp's
 // third arm or the unk_1C arm of the D_800D2FB4 branch): x needs one more weighted reference, as in
 // 33EE8 func_8004A45C (closed by an assignment in two arms); no such natural arm found here yet
+// Lane perm-19 (decl and temps, 30 min each): 13 exact states, all the same right-edge split
+// (x = D_800D2E88[2]; x -= D_800D3064; or x = D_800D3064; x = D_800D2E88[2] - x;) or
+// nx = x; nx += mx; -- nothing new
 /*
 ================
 func_800365D8
