@@ -16,7 +16,10 @@ VRAM
 */
 void func_801B8794( void )
 {
-    s32 x;
+    // RULE-EXCEPTION: R30, i holds erase's answer (state 1), the slot (state 6) and the image's
+    // x (state 0x62), as in func_801B5144: retail keeps all three in $s2; split, the answer goes
+    // to $v1 and x out of $s2 (one word short each)
+    s32 i;
     s32 y;
     u32 ev;
 
@@ -38,10 +41,10 @@ void func_801B8794( void )
         D_801BFA1E++;
         break;
     case 1:
-        x = func_801B09AC( D_801BF35C, 1 );
-        if ( x == 1 ) {
+        i = func_801B09AC( D_801BF35C, 1 );
+        if ( i == 1 ) {
             D_801BFA1E++;
-        } else if ( x == 2 ) {
+        } else if ( i == 2 ) {
             D_801BFA1E = 100;
         }
         break;
@@ -101,11 +104,11 @@ void func_801B8794( void )
         SAVE_DATA->unk_220.unk_18[0] = D_80133DD8.unk_8.unk_0[0];
         SAVE_DATA->unk_220.unk_18[1] = D_80133DD8.unk_8.unk_0[1];
         SAVE_DATA->unk_220.unk_18[2] = D_80133DD8.unk_8.unk_0[2];
-        for ( x = 0; x < 3; x++ ) {
-            if ( D_80133DD8.unk_8.unk_0[x] != -1 ) {
-                SAVE_DATA->unk_220.unk_24[x] = D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[x]].unk_2;
+        for ( i = 0; i < 3; i++ ) {
+            if ( D_80133DD8.unk_8.unk_0[i] != -1 ) {
+                SAVE_DATA->unk_220.unk_24[i] = D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[i]].unk_2;
             } else {
-                SAVE_DATA->unk_220.unk_24[x] = 0;
+                SAVE_DATA->unk_220.unk_24[i] = 0;
             }
         }
         SAVE_DATA->unk_220.unk_2 = D_80133DD8.unk_0 / 3600 % 60;
@@ -117,13 +120,13 @@ void func_801B8794( void )
                 strlen( D_80011ABC[D_80133DD8.unk_8.unk_0[0]] ) );
         func_800A735C( SAVE_DATA->unk_0, 0x382, 0x108, 8, 32 );
         func_800A735C( SAVE_DATA->unk_200, 0x3D0, 0x100, 16, 1 );
-        for ( x = 0; x < 6; x++ ) {
-            func_800A735C( SAVE_DATA->unk_250[x], 0x380 + x * 4, 0x128, 4, 16 );
-            func_800A735C( SAVE_DATA->unk_C50[x], 0x3D0, 0x102 + x, 16, 1 );
+        for ( i = 0; i < 6; i++ ) {
+            func_800A735C( SAVE_DATA->unk_250[i], 0x380 + i * 4, 0x128, 4, 16 );
+            func_800A735C( SAVE_DATA->unk_C50[i], 0x3D0, 0x102 + i, 16, 1 );
         }
-        for ( x = 6; x < 20; x++ ) {
-            func_800A735C( SAVE_DATA->unk_250[x], 0x380 + ( x - 6 ) * 4, 0x140, 4, 16 );
-            func_800A735C( SAVE_DATA->unk_C50[x], 0x3E0, 0x100 + ( x - 6 ), 16, 1 );
+        for ( i = 6; i < 20; i++ ) {
+            func_800A735C( SAVE_DATA->unk_250[i], 0x380 + ( i - 6 ) * 4, 0x140, 4, 16 );
+            func_800A735C( SAVE_DATA->unk_C50[i], 0x3E0, 0x100 + ( i - 6 ), 16, 1 );
         }
         memcpy( SAVE_DATA->unk_ED0, D_80011ABC, 0x44 );
         memcpy( SAVE_DATA->unk_F14, D_80016524[0], 0x580 );
@@ -165,10 +168,13 @@ void func_801B8794( void )
     case 0x62:
         if ( rename( D_801BF34C, D_801BF35C ) == 1 ) {
             D_801BFA1E++;
-            memcpy( &D_801BF408[D_800D2C4A][D_800D2C40], &SAVE_DATA->unk_220, sizeof( unkCardSave_t ) );
-            x = 0x140 + D_800D2C40 % 8 * 8;
+            // memcpy, not an assignment: retail adds the flat index (card * 15 + save) * 0x30 to
+            // the base; a struct assignment adds card * 0x2D0 to it first
+            memcpy( &D_801BF408[D_800D2C4A][D_800D2C40], &SAVE_DATA->unk_220,
+                    sizeof( unkCardSave_t ) );
+            i = 0x140 + D_800D2C40 % 8 * 8;
             y = 0x180 + D_800D2C4A * 64 + D_800D2C40 / 8 * 32;
-            func_800A7318( SAVE_DATA->unk_0, x, y, 8, 32 );
+            func_800A7318( SAVE_DATA->unk_0, i, y, 8, 32 );
             func_800A7318( SAVE_DATA->unk_200, 0x180 + D_800D2C4A * 16, 0x1E6 + D_800D2C40, 16, 1 );
             func_801B8430();
         } else if ( ++D_801BFA10 >= 31 ) {
