@@ -1,6 +1,8 @@
 // 1C.c -- BIN\CDGD.BIN entry 0, a guardian overlay; placeholder unit name (R7)
 // Boundaries and evidence: reports/overlays.md.
 
+#define FUNC_80079FA8_UNPROTOTYPED   // see the call below (BUG, R25)
+
 #include "common.h"
 #include "cdgd00/1C.h"
 
@@ -67,7 +69,7 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             setVector( &pos, 0, 0x3E8, 0 );
             // BUG: passes &pos where func_80079FA8 (6824C) takes the VECTOR by value (as cdgd20's
             // func_8017C960). RULE-EXCEPTION: R25, called without 6824C's prototype
-            ( (void (*)()) func_80079FA8 )( ctx, &pos );
+            func_80079FA8( ctx, &pos );
             setVector( &pos, 0, 0x7D0, 0 );
             func_8007A148( ctx, &ctx->unk_6EE4.unk_14.unk_2C, &pos, 0x10 );
             func_8017CE18( ctx, &obj->unk_0.unk_C );

@@ -64,7 +64,10 @@ void func_8007D564( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_8007D5B8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_80079FE4( UnkCtx_80071C48 *ctx, s32 frames );
 void func_80079BF8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2 );
+// cdgd00 and cdgd20 call it without this prototype, passing &pos (AGENTS.md "Uitgestelde besluiten")
+#ifndef FUNC_80079FA8_UNPROTOTYPED
 void func_80079FA8( UnkCtx_80071C48 *ctx, VECTOR pos );
+#endif
 void func_80079FDC( UnkCtx_80071C48 *ctx );
 s32  func_8007A1A0( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam, s32 idx );
 s32  func_8007A1CC( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam, s32 idx );

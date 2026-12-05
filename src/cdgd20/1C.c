@@ -1,6 +1,8 @@
 // 1C.c -- BIN\CDGD.BIN entry 20, a guardian overlay; placeholder unit name (R7)
 // Boundaries and evidence: reports/overlays.md.
 
+#define FUNC_80079FA8_UNPROTOTYPED   // see the call below (BUG, R25)
+
 #include "common.h"
 #include "cdgd20/1C.h"
 
@@ -375,9 +377,9 @@ void func_8017C960( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     // pass the four words in a1-a3 and at sp+0x10, retail here passes a1 = sp+0x60 (the
     // callee stores the address as vx and a2, a3, sp+0x10 as vy..pad). As cdgd00's
     // func_8017C01C.
-    // RULE-EXCEPTION: R25, the overlay called it without 6824C's prototype; the cast stands
-    // for that call, since main.h brings the prototype into this unit
-    ( (void (*)()) func_80079FA8 )( ctx, &pos );
+    // RULE-EXCEPTION: R25, the overlay called it without 6824C's prototype (the bytes: a1 = &pos,
+    // nothing in a2, a3, sp+0x10)
+    func_80079FA8( ctx, &pos );
     if ( D_8017D8E8.unk_0 < 0x1000 ) {
         D_8017D8E8.unk_0 += 0x40;
     }
