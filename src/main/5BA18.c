@@ -83,6 +83,8 @@ branch layout (permuter score 260, was 605); the narrowing of the wrapped value 
 (combine proves -( -d & 0xFFF ) fits a short). Tried with it: an s32 return type, the result
 through d or returned directly, ( from - to ) & 0xFFF, the negation and mask as separate
 statements, the wrap inside an if around one return
+Sweep 3 (2026-12-05): from = to - from (the parameter as the difference), a ?: return, a (u16)
+cast on -d: all keep the same 8 words (the narrowing is dropped)
 ================
 */
 s16 func_8006C7E0( s16 from, s16 to )
@@ -638,6 +640,7 @@ unk_10D (into the load delay slot of unk_10D)
 Sweep 2 (2026-12-02): retail's lh of unk_1D0 for the first call sits before the unk_10D branch, so
 it was in the block before the branch in RTL (sched2 does not cross blocks); the arms in the other
 order (unk_10D == 0 first) are worse (640 against 160)
+Sweep 3 (2026-12-05): no new form tried beyond the base; still open
 ================
 */
 void func_8006D880( UnkCtx_80071C48 *ctx, s32 slot )
