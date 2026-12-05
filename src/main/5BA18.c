@@ -2823,6 +2823,9 @@ at random; its group and slot go to *group and *slot. NON_MATCHING: register all
 (best, j, id and the group pointer get other temporaries than in retail)
 Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8, u8;
 func_8007E340 closed with a u8 flag): none closer than the base
+Lane 21: declaration order, no unit/c local, best via if, the update block reordered, a ?: test:
+flat or worse. The permuter's only exact state duplicates the update block under if ( ctx || best )
+(a fakematch): retail weights best higher than j and the pointers, the source of that weight is open
 ================
 */
 UnkUnit_80071C48 *func_80071C48( UnkCtx_80071C48 *ctx, s16 *group, s16 *slot, s32 highest )
