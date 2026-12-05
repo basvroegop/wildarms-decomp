@@ -3564,7 +3564,12 @@ retail: entry at sp+0x10, model, obj, four slots). Code otherwise exact. The fiv
 the four copied loop entry tests (combine folds i = 0 into blez and leaves a USE of the slt
 pseudo) and the shift pair of the switch, whose HImode copy case 1's rec->unk_0++ reuses
 (without that ++ the frame is 0x90). Tried: loop header forms, while, rec->unk_4 > i, a local
-for the switch value, s32 cast; the permuter (default, decl, --stack-diffs) found nothing
+for the switch value, s32 cast; the permuter (default, decl, --stack-diffs) found nothing.
+Lane perm-19 (default and decl, --stack-diffs, 30 min each): the only exact states put a dead
+live = 0 in case 1 or case 2 and start that loop at i = live (fake: live is unused there).
+Clue: the extra slot is case 1's or case 2's folded i = 0 entry test, not the switch. Not it:
+i = live = 0 or i = live in case 3/4 (frame unchanged), one live = 0 before the switch (code
+changes)
 ================
 */
 void func_800A52C4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
