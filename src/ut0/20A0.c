@@ -312,13 +312,6 @@ INCLUDE_RODATA("asm/ut0/nonmatchings/20A0", D_801B0368);
 
 INCLUDE_ASM("asm/ut0/nonmatchings/20A0", func_801B2B50);
 
-#ifdef NON_MATCHING
-// NON_MATCHING: 39 of 643 words differ, all in case 21: retail copies func_801B252C's result
-// out of $v0 into $a3 (the other card in $a2), where this keeps it in $v0. Reusing ev for the
-// slot closes case 21 but moves ev from $v1 to $a3 in cases 15 and 17, so retail's slot is a
-// local of its own that lives in more than one block. Tried: the four stores in other orders,
-// chained assignments (D_801BF2D8 = slot = ..., D_801BF2D8 = unk_5A = slot), u32/s32 slot,
-// declaration order; permuter (default, 15 min) best 120. Wall: register (allocation), open.
 /*
 ================
 func_801B4738
@@ -333,7 +326,10 @@ error
 void func_801B4738( void )
 {
     u32 ev;
-    s32 slot;
+    // RULE-EXCEPTION: R30, i is rename's result and the new file's slot in turn, as in
+    // func_801B5144: retail keeps the slot out of $v0 (in $a3, a pseudo that lives across the
+    // cases); a slot local of its own stays in $v0 (39 words or more, in any store order)
+    s32 i;
 
     switch ( D_801BFA16 ) {
     case 10:
@@ -434,7 +430,8 @@ void func_801B4738( void )
         D_801BFA16++;
         break;
     case 20:
-        if ( rename( D_801BF34C, D_801BF384 ) == 1 ) {
+        i = rename( D_801BF34C, D_801BF384 );
+        if ( i == 1 ) {
             D_801BFA16++;
         } else if ( ++D_801BFA10 > 30 ) {
             D_801BFA16 = 100;
@@ -443,11 +440,11 @@ void func_801B4738( void )
     case 21:
         D_801BE6C0[( D_801BF3F4 + 1 ) & 1][D_801BF2E0[( D_801BF3F4 + 1 ) & 1]]
             = D_801BE6C0[D_801BF3F4][D_801BF3AC];
-        slot = func_801B252C( ( D_801BF3F4 + 1 ) & 1 );
-        D_801BF2D8 = slot;
+        i = func_801B252C( ( D_801BF3F4 + 1 ) & 1 );
+        D_801BF2D8 = i;
         D_801BFA16++;
-        D_801BF2E4[( D_801BF3F4 + 1 ) & 1][slot] = 1;
-        D_801BE6C0[( D_801BF3F4 + 1 ) & 1][D_801BF2E0[( D_801BF3F4 + 1 ) & 1]].unk_5A = slot;
+        D_801BE6C0[( D_801BF3F4 + 1 ) & 1][D_801BF2E0[( D_801BF3F4 + 1 ) & 1]].unk_5A = i;
+        D_801BF2E4[( D_801BF3F4 + 1 ) & 1][i] = 1;
         break;
     case 22:
         func_800A735C( D_801BE520, D_801BF3F4 * 16 + 0x180,
@@ -481,9 +478,6 @@ void func_801B4738( void )
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/ut0/nonmatchings/20A0", func_801B4738);
-#endif
 
 /*
 ================
