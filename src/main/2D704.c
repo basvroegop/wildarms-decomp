@@ -2147,14 +2147,14 @@ void func_800437C0( unkActorBody_t *body, s32 x, s32 z )
 }
 
 #ifdef NON_MATCHING
-// NON_MATCHING (structure exact up to the inner loop): two residues. The distances: retail
-// computes ( x - 4 ) - px once and takes its absolute value as a two-armed conditional (bltz,
-// copy, negate), so fold did not make an ABS_EXPR of it; here GCC reassociates to x - ( px + 4 )
-// and negates in place (bgez). The switch then reloads the quarter and tests it against 5
-// again (retail), where here CSE reuses the first test, probably a consequence of the first.
-// Tried: ABS on a temporary, written-out ternaries (< 0 and > 0 forms), five associations.
-// Sweep (2026-12-01): the same distance as func_80044360, where the association forms of
-// CDSTG part 9 and the builtin abs() were compiled; none keeps ( x - 4 ) - px
+// NON_MATCHING (160 of 330 words; up to the inner loop exact): the distances. Retail computes
+// d = ( x - 4 ) - px in place (x - ( px + 4 ) gives that order, ABS of it folds differently) and
+// takes |d| two-armed with a copy (bltz, copy; j, ddx = d; ddx = -copy); an if/else on d >= 0
+// gets that order, but jump.c turns it into ddx = d; if ( d < 0 ) ddx = -d. With the two arms
+// the switch's reload and retest of the quarter appear (the extended block ends at the join).
+// Tried (lane 22): ABS( d ), d < 0 ? -d : d, if/else on d < 0, libmath's _ABS form (all fold or
+// convert to one arm), five associations of the distance; also the SDK ABS( x - ( px + 4 ) ).
+// The doubled range test (<= then <) is retail's (four slt/branch pairs)
 /*
 ================
 func_80043E34
@@ -2182,6 +2182,7 @@ s32 func_80043E34( unkActorBody_t *body, s32 *dx, s32 *dz )
     s32             pz;
     s32             i;
     s32             j;
+    s32             d;
     s32             ddx;
     s32             ddz;
     s32             hw;
@@ -2215,8 +2216,18 @@ s32 func_80043E34( unkActorBody_t *body, s32 *dx, s32 *dz )
         px = tx * 16;
         for ( j = 0; j < 6; j++ ) {
             if ( D_80134B58[i][j] < 5 ) {
-                ddx = ABS( x - 4 - px );
-                ddz = ABS( z - 12 - pz );
+                d = x - ( px + 4 );
+                if ( d >= 0 ) {
+                    ddx = d;
+                } else {
+                    ddx = -d;
+                }
+                d = z - ( pz + 12 );
+                if ( d >= 0 ) {
+                    ddz = d;
+                } else {
+                    ddz = -d;
+                }
                 hw = ( body->unk_1C + 8 ) / 2;
                 hd = ( body->unk_1E + 8 ) / 2;
                 if ( ddx <= hw && ddz <= hd )
