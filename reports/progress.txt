@@ -1604,14 +1604,14 @@ module opening (extracted/OPENING.EXE)
    DecDCTvlcSize                0x8015F0C0  0x30 bytes
    DecDCTvlc                    0x8015F0F0  0x364 bytes
 module ut0 (extracted/UT0.OVR)
-  matched under the rules     39 / 47    functions ( 83.0%)      16516 / 55440    bytes ( 29.8%)
-  bytes matched               39 / 47    functions ( 83.0%)      16516 / 55440    bytes ( 29.8%)
+  matched under the rules     40 / 47    functions ( 85.1%)      19088 / 55440    bytes ( 34.4%)
+  bytes matched               40 / 47    functions ( 85.1%)      19088 / 55440    bytes ( 34.4%)
  unit src/ut0/9AC.c
   matched under the rules      6 / 7     functions ( 85.7%)       1044 / 5876     bytes ( 17.8%)
   bytes matched                6 / 7     functions ( 85.7%)       1044 / 5876     bytes ( 17.8%)
  unit src/ut0/20A0.c
-  matched under the rules     16 / 18    functions ( 88.9%)       5044 / 14760    bytes ( 34.2%)
-  bytes matched               16 / 18    functions ( 88.9%)       5044 / 14760    bytes ( 34.2%)
+  matched under the rules     17 / 18    functions ( 94.4%)       7616 / 14760    bytes ( 51.6%)
+  bytes matched               17 / 18    functions ( 94.4%)       7616 / 14760    bytes ( 51.6%)
  unit src/ut0/5A48.c
   matched under the rules      5 / 7     functions ( 71.4%)       1728 / 11596    bytes ( 14.9%)
   bytes matched                5 / 7     functions ( 71.4%)       1728 / 11596    bytes ( 14.9%)
