@@ -10,6 +10,8 @@
 
 // .data (still assembly: asm/cdef10/data/36DC.data.s)
 extern u8                   D_8017F6DC[8];  // the entry kinds of func_8017CC1C
+extern u8                   D_8017F6E4[48]; // the model kinds of func_8017D1D8, by entry (guess:
+                                            // the size runs to the next label)
 
 s32  func_8017C000( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target, s32 n );
 s32  func_8017C120( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target, s32 kind,
