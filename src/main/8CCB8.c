@@ -2951,8 +2951,6 @@ void func_800A385C( UnkEffectEntry_80087A74 *entry, VECTOR pos, s32 far, s32 spr
     entry->unk_4.unk_1C.vz = entry->unk_4.unk_2C.vz + d * scale;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A39A4);
-#ifdef NON_MATCHING
 /*
 ================
 func_800A39A4
@@ -2963,15 +2961,6 @@ unk_8 is below 16), the models at three times their size with a random frame, ea
 one frame after the one before; with unk_8 2 the unit's object takes func_800892C4. Then it turns
 the models (the faster the less time is left), shrinks them and moves the entries, freeing the
 done ones; below 16 it also shrinks the unit's object back
-
-NON_MATCHING: registers only (6 words): rand() % 7 into model->unk_2 gets $v0/$v1/$a0 where
-retail has $a1 for the quotient and remainder and $a0 for model. A local for it, 7U and a (u8)
-cast tried. The permuter closes it with an int temporary for rand() % 7 declared before all
-other locals: an allocation-order device (Section F), not adopted
-Sweep 2 (2026-12-02): rand() % 7 through one of the existing locals (done, live or phase, an R30
-reuse): worse (125..145 against 55)
-Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8, u8;
-func_8007E340 closed with a u8 flag): none closer than the base
 ================
 */
 void func_800A39A4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
@@ -2986,6 +2975,7 @@ void func_800A39A4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     s32                     done;
     s32                     i;
     s32                     live;
+    s32                     frame;
 
     arg = D_8012D3F0[rec - D_800D2CDC].unk_8;
     if ( rec->unk_0 == 1 ) {
@@ -3008,7 +2998,8 @@ void func_800A39A4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 func_80078A7C( entry->unk_2, entry->unk_1 );
                 model->unk_1 &= ~0x1;
                 model->unk_1 |= 0x4;
-                model->unk_2 = rand() % 7;
+                frame = rand() % 7;
+                model->unk_2 = frame;
                 model->unk_4.unk_1C.vz = model->unk_4.unk_1C.vy = model->unk_4.unk_1C.vx = 0x3000;
                 func_800A385C( entry, pos, i, arg < 16 );
                 entry->unk_4.unk_8 = i + 1;
@@ -3101,7 +3092,6 @@ void func_800A39A4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         D_800D3034--;
     }
 }
-#endif
 
 /*
 ================

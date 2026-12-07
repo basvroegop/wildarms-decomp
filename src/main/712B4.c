@@ -820,14 +820,6 @@ void func_80083B1C( UnkCtx_80071C48 *ctx, UnkCmd_8008EE10 *cmd )
     cmd->unk_6 = slot;
 }
 
-INCLUDE_RODATA("asm/main/nonmatchings/712B4", D_8001EB30);
-
-INCLUDE_ASM("asm/main/nonmatchings/712B4", func_80083C74);
-#ifdef NON_MATCHING
-// NON_MATCHING: same calls, CFG and frame as retail (the frame with the declared, unused move of
-// decision B2, sweep 2026-12-01, as func_800846F4). Left (with the loose D_800D2DFA of
-// decision N): two register swaps, the step byte in $a1 for $a0 at character 1, and
-// time/&unit->unk_194 in $s0/$s1
 /*
 ================
 func_80083C74
@@ -845,9 +837,8 @@ frames[0] (func_800A2C08 or func_800A2BBC) and func_800817D4
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
 s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
 {
-    // R36: declared, unused; func_80085324 (74684) uses it at sp+0x18, the same slot among its
-    // locals
-    UnkMove_8006C250    move;
+    // decision B2: func_80085324 (74684) uses it at sp+0x18, the same slot among its locals
+    UnkMove_8006C250    move;       // R36: declared, unused
     s32                 frames[3] = { 3, 0x1C, 0x19 };
     UnkCmd_8008EE10     *cmd;
     UnkUnit_80071C48    *target;
@@ -857,7 +848,8 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     s32                 i;
     s32                 sound;
     s32                 id;
-    s32                 time;
+    s32                 dist;
+    s32                 cost;
 
     switch ( ctx->unk_30 ) {
     case 0:
@@ -881,9 +873,8 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         switch ( unit->unk_18D ) {
         case 0:
             unit->unk_18D++;
-            cmd = unit->unk_128;
-            if ( D_80133DD8.unk_3A4[cmd->unk_2].unk_0 >= 0x10 ) {
-                if ( !func_8006FFB4( cmd->unk_1 ) ) {
+            if ( D_80133DD8.unk_3A4[unit->unk_128->unk_2].unk_0 >= 0x10 ) {
+                if ( !func_8006FFB4( unit->unk_128->unk_1 ) ) {
                     goto miss;
                 }
                 unit->unk_128->unk_3 = 1;
@@ -932,12 +923,13 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                     cmd = unit->unk_128;
                     if ( cmd->unk_1 == 0 || cmd->unk_1 == 5 ) {
                         target = &ctx->unk_64[cmd->unk_4].unk_1C[cmd->unk_6];
-                        func_8006D158( &unit->unk_194, unit->unk_104 + target->unk_104 );
+                        dist = unit->unk_104 + target->unk_104;
+                        func_8006D158( &unit->unk_194, dist );
                         func_8007D184( ctx, unit, target );
                     } else {
-                        time = func_8006FF60( ctx, cmd->unk_4, cmd->unk_6, unit->unk_104 );
-                        func_8006D158( &unit->unk_194, time );
-                        func_8007B138( ctx, &unit->unk_194, time / 20 );
+                        dist = func_8006FF60( ctx, cmd->unk_4, cmd->unk_6, unit->unk_104 );
+                        func_8006D158( &unit->unk_194, dist );
+                        func_8007B138( ctx, &unit->unk_194, dist / 20 );
                     }
                     unit->unk_18D = 0;
                     unit->unk_18E = 12;
@@ -994,7 +986,8 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 D_800D3034 = 0;
                 if ( unit->unk_F9 != 1 || unit->unk_0 != 2 ) {
                     id = func_800705D0( unit->unk_1D, 41 ) ? 0x36 : unit->unk_128->unk_1;
-                    if ( D_80133DD8.unk_14[2].unk_8 - D_800173E4[id].unk_1 < 0 ) {
+                    cost = D_800173E4[id].unk_1;
+                    if ( D_80133DD8.unk_14[2].unk_8 - cost < 0 ) {
                         unit->unk_18D++;
                         // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list
                         func_8007D660( 0x42, 0, 0, 0, 0, 0 );
@@ -1028,7 +1021,6 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         break;
     }
 }
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/712B4", func_8008457C);
 
