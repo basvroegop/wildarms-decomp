@@ -1260,6 +1260,8 @@ the calls' &entry->unk_4 and copied from it; retail leaves move unreduced ($s1 +
 giv still carries the field addresses. move as the calls' argument (9 words; then nothing is
 left to combine with), move set at the loop top, the step accesses through entry->unk_4:
 unchanged
+Lane 45: exact (US) with a second, dead `move = &entry->unk_4` in both for headers (move set
+twice per loop, so not a giv); EU (cdk) gets worse (55 -> 66 words): a dead store, not taken
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
