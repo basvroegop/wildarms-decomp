@@ -880,15 +880,22 @@ func_80095BF4
 Window handler 3 (update): the list of character id's entries (D_8010E6C0), in one or two
 columns. Mode 200 picks an entry and uses it (func_8007EBF4); with window flag 0x8000 mode 201
 only picks the entry for func_8007EC70, else mode 201 picks the target of the entry
+
+MATCH-PENDING (B3: no single 16-byte type found): byte-exact only with an unused local of 9 to
+16 bytes. EU (cdk) keeps the same 0x10 (make eucheck: source), but no sibling window function
+(83188, 827E4, 4F968, 515FC, 97C70) declares a RECT[2] or uses a 16-byte type; they declare
+single RECTs (8 bytes, too small here)
 ================
 */
 s32 func_80095BF4( unkWindow_t *win )
 {
-    // EU (cdk) keeps the same 0x10 (make eucheck: source); a list of two RECTs, as the window's
-    // rects D_800CA4F0. R36: declared, unused
+    // R36: declared, unused; EU (cdk) keeps the same 0x10 (make eucheck: source); the type is
+    // not proven (see above)
     RECT rects[2];
     UnkCtx_80071C48 *ctx;
-    s32 refresh;    // never set here; retail keeps the test
+    s32 refresh;    // set to 0 at entry and never again: retail zeroes $s7 after
+                    // func_8005C05C and only tests it before func_80045954 (a dead test, as
+                    // func_800952EC's flag, which its swap path does set)
     s32 cursor;
     s32 changed;
     s32 result;
