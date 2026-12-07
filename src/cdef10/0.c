@@ -482,8 +482,6 @@ s32 func_8017D0C0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     return 0;
 }
 
-INCLUDE_ASM("asm/cdef10/nonmatchings/0", func_8017D1D8);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017D1D8
@@ -498,8 +496,6 @@ and brightens each lit colour channel by its unk_4 and shows that colour; at ste
 reaching 0x80 turns its step round, at step 3 one reaching 0 goes. When no entry counts as
 left, step 2 moves on to 3, and step 3 ends the record and takes one from D_800D3034; the last
 one sets the colours and view back
-NON_MATCHING: entry and move/live swap $s1/$s2 (17 words); the permuter's exact states only
-wrap step 1's loop body in do { } while ( 0 ) or duplicate a branch (loop-depth weighting)
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -558,24 +554,25 @@ s32 func_8017D1D8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         for ( i = 0; i < rec->unk_4; i++, entry++ ) {
             if ( entry->unk_0 & 0x1 ) {
                 if ( func_800A1778( entry, &model, &obj ) ) {
-                        entry->unk_4.unk_1C.vy -= 0x80;
-                    func_8006CF9C( func_800A1918( &entry->unk_4, entry->unk_4.unk_1C.vy, entry->unk_4.unk_1C.vz ),
+                    move = &entry->unk_4;
+                    move->unk_1C.vy -= 0x80;
+                    func_8006CF9C( func_800A1918( move, move->unk_1C.vy, move->unk_1C.vz ),
                                    &model->unk_4 );
-                    model->unk_4.unk_4.vy = -entry->unk_4.unk_1C.vy + 0x400;
+                    model->unk_4.unk_4.vy = -move->unk_1C.vy + 0x400;
                     model->unk_4.unk_1C.vy += 0x100;
                     if ( model->unk_6C[0] ) {
-                        model->unk_6C[0] += entry->unk_4.unk_4;
+                        model->unk_6C[0] += move->unk_4;
                     }
                     if ( model->unk_6C[1] ) {
-                        model->unk_6C[1] += entry->unk_4.unk_4;
+                        model->unk_6C[1] += move->unk_4;
                     }
                     if ( model->unk_6C[2] ) {
-                        model->unk_6C[2] += entry->unk_4.unk_4;
+                        model->unk_6C[2] += move->unk_4;
                     }
                     model->unk_1 |= 0x8;
                     if ( rec->unk_0 == 2 ) {
                         if ( model->unk_6C[0] == 0x80 ) {
-                            entry->unk_4.unk_4 = -entry->unk_4.unk_4;
+                            move->unk_4 = -move->unk_4;
                         } else {
                             live++;
                         }
@@ -610,7 +607,6 @@ s32 func_8017D1D8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         break;
     }
 }
-#endif
 
 /*
 ================
