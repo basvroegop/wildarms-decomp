@@ -5,7 +5,7 @@
 #include "ut0/ut0.h"
 
 #ifdef NON_MATCHING
-// NON_MATCHING: same size as retail; 149 of 1392 words differ (the turning states' registers, the second drawing area).
+// NON_MATCHING: same size as retail; 127 of 1392 words differ, all in the turning states (registers).
 /*
 ================
 func_801B9E5C
@@ -132,7 +132,7 @@ void func_801B9E5C( u_long *ot, s32 buf )
     AddPrim( ot, &D_801BF9A8->unk_0[buf] );
     if ( D_801BF9BC >= 5 ) {
         setRECT( &rect, D_80134268.unk_8 + 24,
-                 D_80104F08 * D_80134268.unk_E + D_80134268.unk_A + 32, 128, 128 );
+                 D_80104F08 * D_80134268.unk_E + 32 + D_80134268.unk_A, 128, 128 );
         SetDrawArea( &D_801BF9A8->unk_2A0[buf][1], &rect );
         AddPrim( ot, &D_801BF9A8->unk_2A0[buf][1] );
     }
