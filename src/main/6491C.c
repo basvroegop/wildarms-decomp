@@ -531,7 +531,6 @@ void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long
     UnkTmdNF3_80077180  *nf3;
     POLY_FT3            *pft3;
     POLY_F3             *pf3;
-    SVECTOR             *vert;
     long                opz;
     u_long              otz;
     u_long              i;
@@ -554,8 +553,8 @@ void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long
             ctx->unk_7534.cd = hdr->mode;
             hdr++;
             tnf3 = (UnkTmdTNF3_80077180 *)hdr;
-            vert = (SVECTOR *)tmd->unk_C;
-            gte_ldv3( &vert[tnf3->v0], &vert[tnf3->v1], &vert[tnf3->v2] );
+            gte_ldv3( (SVECTOR *)tmd->unk_C + tnf3->v0, (SVECTOR *)tmd->unk_C + tnf3->v1,
+                      (SVECTOR *)tmd->unk_C + tnf3->v2 );
             gte_rtpt();
             gte_nclip();
             gte_stopz( &opz );
@@ -606,8 +605,8 @@ void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long
             ctx->unk_7534.cd = hdr->mode;
             hdr++;
             nf3 = (UnkTmdNF3_80077180 *)hdr;
-            vert = (SVECTOR *)tmd->unk_C;
-            gte_ldv3( &vert[nf3->v0], &vert[nf3->v1], &vert[nf3->v2] );
+            gte_ldv3( (SVECTOR *)tmd->unk_C + nf3->v0, (SVECTOR *)tmd->unk_C + nf3->v1,
+                      (SVECTOR *)tmd->unk_C + nf3->v2 );
             gte_rtpt();
             gte_nclip();
             gte_stopz( &opz );
