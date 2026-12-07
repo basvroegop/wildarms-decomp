@@ -454,7 +454,8 @@ void func_800A9F74( void )
 // later block with a test that cross-jumping then removes (`if ( id ) X; else X;`), so retail's id
 // lived longer or had fewer references than here; no source form found yet (a second item local
 // for modes 2..101 or for mode 1, no reload in mode 1, a slot helper, other orders of the count
-// expression: all worse)
+// expression: all worse). Lane 42: greg id 9180 (28 refs / 122) against max 6881 (16 / 93);
+// retail needs max first. One shared flag test for modes 2..99 (max = 0 before the slot test): 54
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9FBC);
 #ifdef NON_MATCHING
 /*
