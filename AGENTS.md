@@ -588,6 +588,13 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `firstfile`/`nextfile`-lus), komt dat uit *eerste element apart + `while ( next(...) )`*: GCC voegt de twee gelijke
   staarten samen tot retails vorm. `while`/`for`/`for (;;)` zetten de test onderaan. Een binnenlus die retail aflopend
   toont, kan in de bron oplopend staan (`for ( j = 0; j < 15; j++ )`); GCC keert hem zelf om (ut0 `func_801B2B50`).
+- **Bekende spelling (lane 41): een staart per tak verhoogt de registerprioriteit.** Staat dezelfde statement aan het eind
+  van beide takken (`if ( pass ) *depth += pass << 11;`), dan telt GCC 2.7 de extra referenties mee voor de
+  registerprioriteit, en voegt hij de kopieën pas na de allocatie samen (cross-jumping). Zo wisselen twee variabelen van
+  register zonder dat de code verandert (13CAC `func_8002C0F8`; verwant aan de plaatsingsmuur).
+- **Open toolchainvraag (lane 41): `.sbss` met 8-byte-statics.** maspsx (aspsx 2.60) lijnt een static van 8 bytes uit op 8,
+  maar retail heeft zulke objecten op adressen die alleen 4-uitgelijnd zijn (13CAC `D_800D29CC`, 546B4 `D_800D2A1C`). Dat
+  blokkeert de dot-vorm van die `.sbss`-subsegmenten, net als de 8CCB8-rij. Uitzoeken of het origineel anders uitlijnde.
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
