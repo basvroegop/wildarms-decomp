@@ -12,8 +12,6 @@ typedef struct {
     s16 unk_10[8];
 } UnkStruct_800DD56C;
 
-extern char D_8001F0F0[];           // "%2ld/%2d", this unit's own .rodata string
-
 /* 97C70 .sdata and .data */
 extern RECT D_800D2954;
 extern RECT D_800D295C;
@@ -21,13 +19,6 @@ extern RECT D_800D2964;
 extern RECT D_800D296C;
 extern RECT D_800D2974;
 extern RECT D_800D297C;
-extern char D_800D2984[];           // format strings, while func_800ABA94 (asm) uses them
-extern char D_800D2988[];
-extern char D_800D2990[];
-extern char D_800D2998[];
-extern char D_800D299C[];
-extern char D_800D29A0[];
-extern char D_800D29A4[];
 extern RECT D_800D29AC;
 extern s16  D_800CAD08[6];
 
