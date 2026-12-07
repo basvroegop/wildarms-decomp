@@ -286,11 +286,11 @@ void func_801B0AD4( u_long *ot, s32 buf )
     setRGB1( poly, 45 - red2, 0, 100 - blue );
     setRGB2( poly, red2 + 45, 0, 100 - blue );
     setRGB3( poly, 45 - red, 0, blue + 100 );
-    setXY4( poly, D_80134268.unk_8, D_80134268.unk_A, D_80134268.unk_8 + 320, D_80134268.unk_A,
-            D_80134268.unk_8, D_80134268.unk_A + 240, D_80134268.unk_8 + 320, D_80134268.unk_A + 240 );
     D_801BE4A4 = ( D_801BE4A4 + 0x10 ) & 0xFFF;
     D_801BE4A8 = ( D_801BE4A8 + 0x18 ) & 0xFFF;
     D_801BE4AC = ( D_801BE4AC + 0x18 ) & 0xFFF;
+    setXY4( poly, D_80134268.unk_8, D_80134268.unk_A, D_80134268.unk_8 + 320, D_80134268.unk_A,
+            D_80134268.unk_8, D_80134268.unk_A + 240, D_80134268.unk_8 + 320, D_80134268.unk_A + 240 );
     AddPrim( ot + 1, poly );
     SetDrawMode( &D_800DFF28[buf], 1, 1, GetTPage( 0, 1, 0x180, 0x100 ), &D_800D2548 );
     AddPrim( ot + 1, &D_800DFF28[buf] );
