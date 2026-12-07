@@ -398,7 +398,54 @@ void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *norm
 }
 #endif
 
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80076B88);
+/*
+================
+func_80076B88
+
+Draws the shadow of model id's tex into ot: per group (a part) not hidden by bit 0 of
+ctx->unk_5A20, the shadow blocks (kind 0xC) in the part's matrix (ctx->unk_5620), their vertices
+cast along the light ctx->unk_6D30 onto the ground (func_8006751C) and drawn in the camera turned
+by ctx->unk_7558 (func_80067354, depth 9)
+================
+*/
+void func_80076B88( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, VECTOR *out,
+                    unk8012CD38_t *view )
+{
+    UnkCtx_80071C48 *ctx;
+    s32             dx;
+    s32             dz;
+    u32             g;
+    s32             i;
+
+    ctx = D_800D2DB8;
+    tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
+    tex->unk_2A = *tex->unk_C;
+    tex->unk_C++;
+    for ( g = 0; g < tex->unk_2A; g++ ) {
+        if ( ctx->unk_5A20[id][g] & 0x1 ) {
+            tex->unk_28 = *tex->unk_C;
+            tex->unk_C += tex->unk_28 + 1;
+            continue;
+        }
+        dx = ( ctx->unk_6D30.vx << 12 ) / ctx->unk_6D30.vy;
+        dz = ( ctx->unk_6D30.vz << 12 ) / ctx->unk_6D30.vy;
+        MulMatrix0( &ctx->unk_7024.unk_A4, &ctx->unk_7558, &ctx->unk_6D40 );
+        tex->unk_28 = *tex->unk_C;
+        tex->unk_C++;
+        for ( i = 0; i < tex->unk_28; i++ ) {
+            SetRotMatrix( &ctx->unk_5620[g] );
+            SetTransMatrix( &ctx->unk_5620[g] );
+            tex->unk_10 = (UnkTexHdr_8006C95C *)( tex->unk_0 + *tex->unk_C );
+            tex->unk_C++;
+            if ( ( tex->unk_10->unk_2 & 0xF ) == 0xC ) {
+                func_8006751C( tex, out, view, dx, dz );
+                SetRotMatrix( &ctx->unk_6D40 );
+                SetTransMatrix( &ctx->unk_7024.unk_A4 );
+                func_80067354( tex->unk_10, tex->unk_24, ot, 9, flag );
+            }
+        }
+    }
+}
 
 #ifdef NON_MATCHING
 // NON_MATCHING: the group walk is exact; loop wall in the record loop: retail keeps two
