@@ -470,8 +470,8 @@ void func_800A9FBC( s32 pad )
     s32 slot;
     s32 max;
     s32 afford;
-    s32 found;
     s32 i;
+    unkCharacter_t *ch;
 
     redraw = 0;
     D_800D2B64 = -1;
@@ -480,7 +480,11 @@ void func_800A9FBC( s32 pad )
             D_800D2B60 = -1;
         }
         if ( D_800D2B60 == 0 ) {
-            func_800A9D50( D_800D2B68 == 0 ? 0 : 5 );
+            if ( D_800D2B68 == 0 ) {
+                func_800A9D50( 0 );
+            } else {
+                func_800A9D50( 5 );
+            }
         }
         win = &D_800DD4C8;
         prev = win->unk_24[0];
@@ -523,7 +527,7 @@ void func_800A9FBC( s32 pad )
         }
     } else if ( D_800D2B58 == 1 ) {
         id = D_8010E6C0[D_800DD4C8.unk_24[0]];
-        max = 99 - func_80046124( id ) - func_800460CC( id );
+        max = 99 - func_800460CC( id ) - func_80046124( id );
         afford = D_80133DD8.unk_404 / D_800139CC[id].unk_1A;
         if ( afford < max ) {
             max = afford;
@@ -575,20 +579,20 @@ void func_800A9FBC( s32 pad )
                 }
             }
             if ( slot == 0 || slot == 2 || slot == 3 ) {
-                found = 0;
+                max = 0;
                 for ( i = 0; i < 3; i++ ) {
                     if ( D_80133DD8.unk_8.unk_0[i] != -1 ) {
                         for ( slot = 0; slot < 5; slot++ ) {
                             if ( ( D_800139CC[id].unk_1 >> ( 4 - slot ) ) & 1 ) {
                                 if ( ( D_800139CC[id].unk_0_0 >> D_80133DD8.unk_8.unk_0[i] ) & 1 ) {
-                                    found = 1;
+                                    max = 1;
                                 }
                                 break;
                             }
                         }
                     }
                 }
-                if ( found == 1 ) {
+                if ( max == 1 ) {
                     D_800D2B58 = 100;
                     func_800A9D50( 10 );
                 } else {
@@ -643,11 +647,11 @@ void func_800A9FBC( s32 pad )
                 id = D_8010E6C0[D_800DD4C8.unk_24[0]];
                 for ( i = 0; i < 3; i++ ) {
                     if ( D_80133DD8.unk_8.unk_0[i] != -1 ) {
+                        ch = &D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[i]];
                         for ( slot = 0; slot < 5; slot++ ) {
                             if ( ( D_800139CC[id].unk_1 >> ( 4 - slot ) ) & 1 ) {
                                 if ( ( D_800139CC[id].unk_0_0 >> D_80133DD8.unk_8.unk_0[i] ) & 1 ) {
-                                    func_80046EE0( &D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[i]],
-                                                   slot, func_80046058( id ) );
+                                    func_80046EE0( ch, slot, func_80046058( id ) );
                                 }
                                 break;
                             }
@@ -703,7 +707,11 @@ void func_800A9FBC( s32 pad )
                 func_800A9D98();
                 D_800D2B58 = 0;
                 D_800D2B60 = -1;
-                func_800A9D50( D_800D2B68 == 0 ? 0 : 5 );
+                if ( D_800D2B68 == 0 ) {
+                    func_800A9D50( 0 );
+                } else {
+                    func_800A9D50( 5 );
+                }
             }
         }
     }
@@ -713,7 +721,11 @@ void func_800A9FBC( s32 pad )
         func_800A9D98();
         D_800D2B58 = 0;
         D_800D2B60 = -1;
-        func_800A9D50( D_800D2B68 == 0 ? 0 : 5 );
+        if ( D_800D2B68 == 0 ) {
+            func_800A9D50( 0 );
+        } else {
+            func_800A9D50( 5 );
+        }
     }
     if ( D_800D2B64 >= 0 ) {
         if ( redraw ) {
