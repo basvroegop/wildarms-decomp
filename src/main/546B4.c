@@ -329,7 +329,6 @@ void func_80065B20( u_long *ot, s32 buf )
     s32         j;
     s32         x;
     s32         y;
-    s32         y2;
     s32         rx;
     s32         ry;
 
@@ -359,14 +358,12 @@ void func_80065B20( u_long *ot, s32 buf )
     switch ( D_800D29E0 ) {
     case 0:
         for ( j = 0; j < 15; j++ ) {
-            y = j * 16;
             for ( i = 0; i < 20; i++ ) {
-                x = i * 16;
                 p->r0 = p->g0 = p->b0 = D_800D29F4;
-                p->u0 = p->u2 = x;
-                p->u1 = p->u3 = x + 16;
-                p->v0 = p->v1 = y - 16;
-                p->v2 = p->v3 = y;
+                p->u0 = p->u2 = i * 16;
+                p->u1 = p->u3 = i * 16 + 16;
+                p->v0 = p->v1 = j * 16 - 16;
+                p->v2 = p->v3 = j * 16;
                 if ( p->u1 == 0 ) {
                     p->u1--;
                     p->u3--;
@@ -375,14 +372,14 @@ void func_80065B20( u_long *ot, s32 buf )
                     p->v2--;
                     p->v3--;
                 }
-                x += rand() % ( D_800D29F0 / 2 ) - D_800D29F0 / 4;
-                y2 = y + 8 + ( rand() % ( D_800D29F0 / 2 ) - D_800D29F0 / 4 );
+                x = i * 16 + ( rand() % ( D_800D29F0 / 2 ) - D_800D29F0 / 4 );
+                y = j * 16 + 8 + ( rand() % ( D_800D29F0 / 2 ) - D_800D29F0 / 4 );
                 p->x0 = p->x2 = x;
                 p->x1 = p->x3 = x + 16;
-                p->y0 = p->y1 = y2;
-                p->y2 = p->y3 = y2 + 16;
-                if ( x >= 160 - D_800D29E8 && x <= 160 + D_800D29E8 && y2 >= 120 - D_800D29EC
-                     && y2 <= 120 + D_800D29EC ) {
+                p->y0 = p->y1 = y;
+                p->y2 = p->y3 = y + 16;
+                if ( x >= 160 - D_800D29E8 && x <= 160 + D_800D29E8 && y >= 120 - D_800D29EC
+                     && y <= 120 + D_800D29EC ) {
                     addPrim( ot + 3, p );
                 }
                 p++;
