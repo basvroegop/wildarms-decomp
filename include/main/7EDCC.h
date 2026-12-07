@@ -34,7 +34,12 @@ extern s32          D_800D2AF4;
 extern u8           D_800D2AF8[];
 extern u8           D_800D2B00[];
 
-extern UnkStruct_800D2E04 D_800D2DF4;      // the menu record of the battle menus (.sbss common)
+// the menu record of the battle menus (.sbss common). Units compiled against loose fields of it
+// (decision N in AGENTS.md: 712B4, 74684 read +6 as D_800D2DFA) define D_800D2DF4_AS_FIELDS and
+// declare the field themselves
+#ifndef D_800D2DF4_AS_FIELDS
+extern UnkStruct_800D2E04 D_800D2DF4;
+#endif
 extern UnkIcon_800C87F0 D_800CA2F4[10];     // still asm data
 extern UnkPrims_800DC548 D_800DCCE8[10];    // this unit's .bss
 extern unkParty_t       D_800DD2D8;         // this unit's .bss: the party, saved

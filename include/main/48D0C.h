@@ -27,7 +27,6 @@ extern char         D_800D2690[];
 
 // read only by this unit's C so far (owners open)
 extern s16              D_800D2D00[];
-extern u8               D_800D2E12;
 
 //
 // 48D0C.c

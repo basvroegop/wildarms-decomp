@@ -147,7 +147,9 @@ typedef struct {
 } unkMenuState_t;
 
 // 8-byte menu records (used by 472B0, 48D0C (func_80059A3C, still asm), 7EDCC); D_800D2C6C points
-// at the current one. .sbss commons: each unit that reaches them through $gp defines them
+// at the current one. .sbss commons: each unit that reaches them through $gp defines them.
+// Units compiled against loose fields of a record (decision N) hide its extern with a guard
+// (D_800D2DF4_AS_FIELDS in 7EDCC.h, D_800D2E04_/D_800D2E0C_AS_FIELDS in 472B0.h)
 typedef struct {
     u16 unk_0;                  /* menu state 0..2 (func_80058A98 switches on it unsigned) */
     s16 unk_2;                  /* selected icon, 0..5 */

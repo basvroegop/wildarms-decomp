@@ -36,7 +36,7 @@ extern s16              D_800D2F18;         // also 281D4, 2D704, 33EE8
 extern s32              D_800D2FD8;
 extern u16              D_800D304E;
 extern s32              D_8012CCD8[24];
-extern s16              D_800D2DFC;         // read with D_800D2E04.unk_6 as a place (func_80036AFC)
+extern s16              D_800D2DFC;         // read with D_800D2E0A as a place (func_80036AFC)
 extern s32              D_80117A34;         // ground attribute 0x40000 under the leader this
 extern s32              D_80117A38;         // frame and the one before (func_800329B8)
 extern unkActorAnim_t   D_800E05C0;         // set up like D_800E1110 (func_80030A14)
