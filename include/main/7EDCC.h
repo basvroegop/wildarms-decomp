@@ -55,6 +55,7 @@ void func_8009007C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 // guess: ot and buf unused: the body reads neither, and func_80069128 passes them
 void func_800903C0( u_long **ot, s32 buf );
 void func_80090540( void );
+s32  func_80090584( s32 index );               // x of window index's placement in D_800CA3A8
 void func_8009059C( UnkSprite_8012F4A8 *sprite, s32 on );
 void func_80090624( s32 group, s32 on );
 void func_800906C8( unkWindow_t *win, s32 flags );

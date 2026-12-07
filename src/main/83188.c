@@ -361,6 +361,123 @@ char D_800D28B8[] = "/";
 s32 D_800D28BC = 0;
 
 INCLUDE_ASM("asm/main/nonmatchings/83188", func_8009488C);
+#ifdef NON_MATCHING
+/*
+================
+func_8009488C
+
+Window handler 4 (draw): the current character's status panel: the gauge (two gouraud quads of
+D_800DD370[buf], the part still to come and the whole), its level boxes, the state icons and the
+two value pairs of ch
+================
+*/
+void func_8009488C( unkWindow_t *win, u_long *ot, s32 buf )
+{
+    // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
+    // R36: declared, unused
+    RECT rect;
+    s32 id;
+    unkCharacter_t *ch;
+    s32 rx;
+    s32 ry;
+    s32 ox;
+    s32 oy;
+    UnkCtx_80071C48 *ctx;
+    POLY_G4 *p;
+    s32 level;  // RULE-EXCEPTION: R30, the gauge's filled part, then the gauge level: retail
+                // keeps both in $s2
+    s32 i;      // RULE-EXCEPTION: R30, the gauge, then the loop index: retail keeps both in $s0
+
+    id = D_80134BD8.unk_0[D_800D2C58->unk_2];
+    ch = &D_80133DD8.unk_14[id];
+    ctx = D_800D2DB8;
+    if ( win->unk_0.unk_0 == 3 ) {
+        func_80057ADC( ot, &win->unk_0 );
+        if ( D_800D2F28 != 0 ) {
+            win->unk_0.unk_8.x = 640;
+        } else {
+            win->unk_0.unk_8.x = func_80090584( 7 );
+        }
+        func_80046274( ch, -1, -1 );
+        rx = D_800CA4B0[0].x;
+        ry = D_800CA4B0[0].y;
+        ox = D_80134268.unk_8 + win->unk_0.unk_8.x;
+        oy = D_80134268.unk_A + win->unk_0.unk_8.y;
+        func_80057310( rx + 12, ry + 28, 16, 8, 40, 0, 960, 263 );
+        func_80057310( rx + 92, ry + 28, 16, 8, 40, 8, 960, 263 );
+        func_80057310( rx + 8, ry + 44, 32, 8, 112, 40, 960, 263 );
+        func_80057424( 896, 256 );
+        p = D_800DD370[buf];
+        func_800808E0( &ctx->unk_25E8->unk_1C[id], 5 );
+        i = ctx->unk_25E8->unk_1C[id].unk_FC;
+        level = i - ctx->unk_25E8->unk_1C[id].unk_FB;
+        if ( level < 0 ) {
+            level = i;
+        }
+        if ( level != i ) {
+            p->y0 = oy + ( ry + 41 );
+            p->y1 = oy + ( ry + 41 );
+            p->y2 = oy + ( ry + 41 ) + 10;
+            p->y3 = oy + ( ry + 41 ) + 10;
+            p->x0 = ox + level * 126 / 100 + ( rx + 41 );
+            p->x2 = ox + level * 126 / 100 + ( rx + 41 );
+            p->x1 = ox + level * 126 / 100 + ( rx + 41 ) + 1 + ( i - level ) * 126 / 100;
+            p->x3 = ox + level * 126 / 100 + ( rx + 41 ) + 1 + ( i - level ) * 126 / 100;
+            addPrim( ot, p );
+        }
+        p++;
+        if ( i != 0 ) {
+            setRGB0( p, 0, 0, i * 48 / 100 + 64 );
+            setRGB1( p, 0, i * 191 / 100 + 64, i * 191 / 100 + 64 );
+            setRGB2( p, 0, 0, i * 48 / 100 + 64 );
+            setRGB3( p, 0, i * 191 / 100 + 64, i * 191 / 100 + 64 );
+            p->x0 = ox + ( rx + 41 );
+            p->y0 = oy + ( ry + 41 );
+            p->x1 = ox + 41 + rx - ( level != i ? 1 : 0 ) + i * 126 / 100;
+            p->y1 = oy + ( ry + 41 );
+            p->x2 = ox + ( rx + 41 );
+            p->y2 = oy + ( ry + 41 ) + 10;
+            p->x3 = ox + 41 + rx - ( level != i ? 1 : 0 ) + i * 126 / 100;
+            p->y3 = ry + oy + 51;
+            addPrim( ot, p );
+        }
+        func_80057310( rx + 40, ry + 40, 128, 12, 0, 176, 976, 257 );
+        level = ctx->unk_25E8->unk_1C[id].unk_FA;
+        for ( i = 0; i < level; i++ ) {
+            func_80057310( rx + 40 + i * 32, ry + 52, 32, 8, 128, 176, 992, 268 );
+        }
+        for ( i = level; i < 4; i++ ) {
+            func_80057310( rx + 40 + i * 32, ry + 52, 32, 8, 128, 184, 992, 268 );
+        }
+        func_80057424( 896, 256 );
+        func_80057310( rx + 8, ry + 10, 96, 12, 0, 244, 960, 271 );
+        func_80057424( 64, 500 );
+        for ( i = 0; i < 8; i++ ) {
+            if ( ctx->unk_25E8->unk_1C[id].unk_1D[0] & ( 0x80 >> i ) ) {
+                func_80057310( rx + 104 + i * 8, ry + 8, 8, 8, i * 8, 56, 976, 257 );
+            }
+        }
+        func_80057424( 896, 256 );
+        D_800D2554.unk_0 = 6;
+        func_80057704( rx + 28, ry + 28, func_8004600C( ch->unk_4, ch->unk_6 ), 1, "%4d",
+                       ch->unk_4 );
+        D_800D2554.unk_0 = 8;
+        func_80057704( rx + 52, ry + 28, func_8004600C( ch->unk_4, ch->unk_6 ), 1, "/" );
+        D_800D2554.unk_0 = 6;
+        func_80057704( rx + 60, ry + 28, func_8004600C( ch->unk_4, ch->unk_6 ), 1, "%4d",
+                       ch->unk_6 );
+        D_800D2554.unk_0 = 6;
+        func_80057704( rx + 108, ry + 28, func_8004600C( ch->unk_8, ch->unk_A ), 1, "%4d",
+                       ch->unk_8 );
+        D_800D2554.unk_0 = 8;
+        func_80057704( rx + 132, ry + 28, func_8004600C( ch->unk_8, ch->unk_A ), 1, "/" );
+        D_800D2554.unk_0 = 6;
+        func_80057704( rx + 140, ry + 28, func_8004600C( ch->unk_8, ch->unk_A ), 1, "%4d",
+                       ch->unk_A );
+        func_80057424( 960, 256 );
+    }
+}
+#endif
 
 RECT D_800CA4B0[2] = {
     { 0, 0, 176, 64 },
@@ -756,7 +873,235 @@ void func_80095BCC( unkWindow_t *win )
     func_80057E68( win, D_800DD400, 2 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/83188", func_80095BF4);
+/*
+================
+func_80095BF4
+
+Window handler 3 (update): the list of character id's entries (D_8010E6C0), in one or two
+columns. Mode 200 picks an entry and uses it (func_8007EBF4); with window flag 0x8000 mode 201
+only picks the entry for func_8007EC70, else mode 201 picks the target of the entry
+
+MATCH-PENDING (B3: no single 16-byte type found): byte-exact only with an unused local of 9 to
+16 bytes. EU (cdk) keeps the same 0x10 (make eucheck: source), but no sibling window function
+(83188, 827E4, 4F968, 515FC, 97C70) declares a RECT[2] or uses a 16-byte type; they declare
+single RECTs (8 bytes, too small here)
+================
+*/
+s32 func_80095BF4( unkWindow_t *win )
+{
+    // R36: declared, unused; EU (cdk) keeps the same 0x10 (make eucheck: source); the type is
+    // not proven (see above)
+    RECT rects[2];
+    UnkCtx_80071C48 *ctx;
+    s32 refresh;    // set to 0 at entry and never again: retail zeroes $s7 after
+                    // func_8005C05C and only tests it before func_80045954 (a dead test, as
+                    // func_800952EC's flag, which its swap path does set)
+    s32 cursor;
+    s32 changed;
+    s32 result;
+    s32 prev;
+    s32 id;
+    s32 cols;
+    s32 flags;
+    char **texts;
+
+    cursor = -1;
+    changed = 0;
+    result = 0;
+    ctx = D_800D2DB8;
+    win->unk_0.unk_8.x = 40;
+    id = func_8005C05C( win );
+    refresh = 0;
+    if ( id != 0 ) {
+        cols = 2;
+    } else {
+        cols = 1;
+    }
+    D_800D2C58->unk_14[id] = win->unk_22;
+    D_800D2CB4 &= ~0x2;
+    switch ( win->unk_20 ) {
+    case 200:
+        D_800D2C58->unk_1A[id] = win->unk_24[0];
+        D_800D2C58->unk_E[id] = D_8010E6C0[win->unk_24[0]];
+        prev = win->unk_24[0];
+        switch ( func_80057FF0( win, D_800D2D5A, D_800D2F88 / cols, cols, 0 ) ) {
+        case -1:
+            cursor = win->unk_24[0];
+            if ( prev != cursor || func_80057238() != 0 ) {
+                changed = 1;
+            }
+            break;
+        case 1:
+            if ( D_8010E6C0[win->unk_24[0]] != 0xFF
+                 && func_8007E340( win->unk_24[0], D_800D2C58->unk_E[id], id ) != 0
+                 && func_8007E220( D_800D2C58->unk_E[id], id ) != 0 ) {
+                func_800641E0( 1 );
+                win->unk_20 = 202;
+                D_800D2B18 = flags = func_8007E2B0( D_800D2C58->unk_E[id], id );
+                if ( flags != 0 ) {
+                    result = 0x40200;
+                    if ( flags & 7 ) {
+                        result = 0x40208;
+                    }
+                    if ( flags & 0xA ) {
+                        result |= 0x400;
+                    } else if ( flags & 1 ) {
+                        result |= 0x800;
+                    }
+                    win->unk_0.unk_8.x = 640;
+                } else if ( id == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 4 ) {
+                    win->unk_20 = 201;
+                    win->unk_1C |= 0x1000;
+                    win->unk_24[1] = win->unk_24[0];
+                } else {
+                    result = 0x280000;
+                }
+                // BUG: no kind: the callee reads its fifth argument from a stack slot this call
+                // leaves as it was
+                func_8007EBF4( win, D_800D2C58->unk_2, D_8010E6C0[win->unk_24[0]], 0 );
+                D_800D28BC = 1;
+                D_800D2EAC = -1;
+            } else {
+                func_800641E0( 3 );
+            }
+            break;
+        case 2:
+            win->unk_20 = 200;
+            result = 0x20000;
+            break;
+        case 0:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            break;
+        }
+        break;
+    case 201:
+        D_800D2C58->unk_1A[id] = win->unk_24[1];
+        D_800D2C58->unk_E[id] = D_8010E6C0[win->unk_24[1]];
+        prev = win->unk_24[1];
+        switch ( func_80057FF0( win, D_800D2D5A, D_800D2F88 / cols, cols, 1 ) ) {
+        case -1:
+            cursor = win->unk_24[1];
+            if ( prev != cursor || func_80057238() != 0 ) {
+                changed = 1;
+            }
+            break;
+        case 1:
+            if ( win->unk_1C & 0x8000 ) {
+                if ( D_8010E6C0[win->unk_24[1]] != 0xFF ) {
+                    func_800641E0( 1 );
+                    switch ( D_800D2F08 ) {
+                    case 0:
+                        func_8007EC70( win, D_800D2C58->unk_2, win->unk_24[1], 1 );
+                        break;
+                    case 1:
+                        func_8007EC70( win, D_800D2C58->unk_2, win->unk_24[1], 0 );
+                        break;
+                    case 2:
+                        func_8007EC70( win, D_800D2C58->unk_2, win->unk_24[1], 2 );
+                        break;
+                    }
+                    result = 0x280000;
+                    win->unk_0.unk_8.x = 640;
+                    win->unk_20 = 200;
+                } else {
+                    func_800641E0( 3 );
+                }
+            } else if ( D_8010E6C0[win->unk_24[1]] != 0xFF
+                        && func_8007E340( win->unk_24[1], D_800D2C58->unk_E[id], id ) != 0
+                        && func_8007E220( D_800D2C58->unk_E[id], id ) != 0 ) {
+                func_800641E0( 1 );
+                win->unk_20 = 203;
+                flags = func_8007E2B0( D_800D2C58->unk_E[id], id );
+                if ( flags != 0 ) {
+                    result = 0x40200;
+                    if ( flags & 7 ) {
+                        result = 0x40208;
+                    }
+                    if ( flags & 0xA ) {
+                        result |= 0x400;
+                    } else if ( flags & 1 ) {
+                        result |= 0x800;
+                    }
+                    win->unk_0.unk_8.x = 640;
+                } else {
+                    result = 0x280000;
+                }
+                switch ( D_800D2F08 ) {
+                case 0:
+                    if ( win->unk_1C & 0x1000 ) {
+                        func_8007EBF4( win, D_800D2C58->unk_2, D_8010E6C0[win->unk_24[1]],
+                                       win->unk_24[1], 2 );
+                        if ( flags != 0 ) {
+                            result |= 0x1000;
+                        }
+                    } else {
+                        func_8007EBF4( win, D_800D2C58->unk_2, D_8010E6C0[win->unk_24[1]],
+                                       win->unk_24[1], 1 );
+                    }
+                    break;
+                case 1:
+                    func_8007EBF4( win, D_800D2C58->unk_2, D_8010E6C0[win->unk_24[1]],
+                                   win->unk_24[1], 0 );
+                    break;
+                case 2:
+                    func_8007EBF4( win, D_800D2C58->unk_2, D_8010E6C0[win->unk_24[1]],
+                                   win->unk_24[1], 2 );
+                    break;
+                }
+                D_800D28BC = 0;
+                D_800D2EAC = -1;
+            } else {
+                func_800641E0( 3 );
+            }
+            break;
+        case 2:
+            if ( win->unk_1C & 0x8000 ) {
+                win->unk_1C &= ~0x8000;
+                result = 0x60001;
+            } else if ( win->unk_1C & 0x1000 ) {
+                win->unk_20 = 200;
+                if ( D_800D2B18 != 0 ) {
+                    result = 0x10000;
+                    win->unk_0.unk_8.x = 640;
+                }
+            } else {
+                win->unk_20 = 201;
+                result = 0x20000;
+            }
+            D_800D28BC = 0;
+            D_800D2EAC = -1;
+            break;
+        case 0:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            break;
+        }
+        break;
+    case 202:
+        win->unk_20 = 200;
+        break;
+    case 203:
+        win->unk_20 = 201;
+        break;
+    }
+    if ( refresh ) {
+        func_80045954( win, ( win->unk_1C & 0x8000 ) ? func_8003050C( 0 ) - 1 : D_800D2C58->unk_2 );
+    }
+    if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
+        texts = D_800C7608[id];
+        func_8005715C( D_8010E6C0[cursor] != 0xFF ? texts[D_8010E6C0[cursor]] : NULL, changed, win->unk_0.unk_8.x,
+                       win->unk_0.unk_8.y + win->unk_0.unk_8.h - 32, win->unk_0.unk_8.w, 32, 10 );
+    } else {
+        func_80057208();
+    }
+    D_800D2CB4 |= 0x2;
+    return result;
+}
 
 /*
 ================

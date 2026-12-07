@@ -58,7 +58,10 @@ void func_8007E964( unkWindow_t *win );
 void func_8007E9F0( unkWindow_t *win );
 void func_8007EA84( unkWindow_t *win, s32 slot, s32 which );
 void func_8007EB3C( unkWindow_t *win, s32 slot, s32 which );
-void func_8007EBF4( unkWindow_t *win, s32 slot, s32 id, s32 target, s32 kind );
+// RULE-EXCEPTION: R25, no parameter list: the definition takes ( unkWindow_t *win, s32 slot,
+// s32 id, s32 target, s32 kind ); its only caller, 83188's func_80095BF4, passes five arguments
+// three times and four once (retail stores no fifth argument before that call)
+void func_8007EBF4();
 void func_8007EC70( unkWindow_t *win, s32 slot, s32 id, s32 which );
 void func_8007ECD4( unkWindow_t *win, s32 slot, s32 id, s32 target, s32 which, s32 group );
 void func_8007EE0C( unkWindow_t *win, s32 slot, s32 id, s32 kind );

@@ -56,7 +56,7 @@ s32  func_80095904( s32 slot, s32 value, unkPanel_t *panel );
 s32  func_80093E68( unkWindow_t *win );
 void func_800942A8( unkWindow_t *win, u_long *ot );
 void func_800945F4( unkPanel_t *base );
-void func_8009488C( unkWindow_t *win, u_long *ot );
+void func_8009488C( unkWindow_t *win, u_long *ot, s32 buf );
 s32  func_800952EC( unkWindow_t *win );
 s32  func_80095BF4( unkWindow_t *win );
 
