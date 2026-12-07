@@ -5,7 +5,8 @@
 #include "ut0/ut0.h"
 
 #ifdef NON_MATCHING
-// NON_MATCHING: same size as retail; 13 of 1392 words differ: x2 and y2 of the turning states swap $s2 and $s3.
+// NON_MATCHING: same size as retail; 13 of 1392 words differ: x2 and y2 of the turning states swap $s2 and
+// $s3. The permuter closes it only by merging locals (x2 with the mode, or extra copies of y2).
 /*
 ================
 func_801B9E5C
