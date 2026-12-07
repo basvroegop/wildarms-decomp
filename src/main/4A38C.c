@@ -1,6 +1,8 @@
 // 4A38C.c -- purpose open (placeholder unit name, R7): main menu windows split off 48D0C by their
 // own copies of "%2d" and "%3d" (boundary evidence in reports/units.md)
 
+#define FUNC_800AB9D0_UNPROTOTYPED  // func_8005CBB8 (R25, decision A)
+
 #include "common.h"
 #include "main/main.h"
 
@@ -634,6 +636,9 @@ s32 func_8005C2A0( unkWindow_t *win )
         unkList1_t  e1;
         u8          e2;
     } tmp;
+    // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
+    // R36: declared, unused
+    RECT rect;
 
     game = &D_80133DD8;
     refresh = 0;
@@ -808,12 +813,11 @@ s32 func_8005C2A0( unkWindow_t *win )
     return result;
 }
 #else
-// Not matched (schedule, registers and frame, all in the one-byte swap of case 2). A/B: retail
-// reads unk_3C4[unk_24] before the tmp store, which GCC only allows when that store is not a
-// struct/union MEM (sched.c MEM_IN_STRUCT_P); `*(u8 *)&tmp` there gives retail's schedule. Retail
-// also adds index + base, and has one more reload slot above tmp (a dead pseudo, see
-// func_8005D658, not an unused local: a RECT lands below tmp). The permuter families only
-// finds temporaries around the unk_24 read. Open: the case-2 spelling that gives all three.
+// Not matched (schedule only: 7 words in the one-byte swap of case 2; the frame matches with the
+// RECT above). Retail reads unk_24[0] ahead of the tmp store, which sched.c only allows when that
+// store is not a struct/union MEM (true_dependence: MEM_IN_STRUCT_P); `*(u8 *)&tmp` there gives
+// retail's schedule (a cast-pun, not source). Retail also adds index + base for unk_3C4 (ours
+// base + index); D_80133DD8.unk_3C4 instead of game-> is worse. Open: the case-2 spelling.
 INCLUDE_ASM("asm/main/nonmatchings/4A38C", func_8005C2A0);
 #endif
 
@@ -869,6 +873,199 @@ s32 func_8005CA40( unkWindow_t *win, s32 index, s32 value )
     return result;
 }
 
+#ifdef NON_MATCHING
+/*
+================
+func_8005CBB8
+
+Window handler 4 (draw): the list of the current character (D_8010E6C0 view), one or two
+columns of icon and name from row unk_22 (list 0 also the bars and the two values of each
+entry), the scroll bar, the cursors, and the help line or the count of the entry under the
+cursor
+================
+*/
+void func_8005CBB8( unkWindow_t *win, u_long *ot )
+{
+    unkPanel_t *panel;
+    s32 split;
+    s32 list;
+    char **names;
+    char *name;
+    s32 scale;
+    s32 height;
+    s32 shade;
+    s32 i;
+    s32 slot;
+    s32 id;
+    s32 icon;
+    s32 row;    // RULE-EXCEPTION: R30, also the icon's CLUT column in the first loop: retail
+                // keeps both in one register (s3); a CLUT local of its own moves row to s0
+    s32 y;
+    s32 w;
+    char *text;
+    s32 left;
+    s32 top;
+    // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
+    // R36: declared, unused
+    RECT rect;
+
+    split = 144;
+    if ( D_800D2C50 & 0x40000000 ) {
+        split = 80;
+    }
+    D_800C8990[1].y = split;
+    D_800C8990[0].h = split;
+    panel = &win->unk_0;
+    if ( win->unk_0.unk_0 == 3 ) {
+        func_80057ADC( ot, &win->unk_0 );
+        list = func_8005C05C( win );
+        names = D_800C75FC[list];
+        scale = 1;
+        if ( list != 0 ) {
+            scale = 2;
+        }
+        if ( D_800D2F88 < D_800D2D5A ) {
+            height = ( D_800D2F88 - scale ) / scale * 12;
+            func_80057A7C( ( win->unk_20 == 200 ? win->unk_24[0] : win->unk_24[1] ) * height
+                           / ( D_800D2D5A - 1 ) + 12 );
+        }
+        shade = panel->unk_6;
+        for ( i = 0; i < D_800D2F88; i++ ) {
+            slot = i + win->unk_22;
+            if ( D_8010E6C0[slot] != 0xFF && slot < 64 ) {
+                switch ( list ) {
+                case 0:
+                    icon = 0x104;
+                    row = 2;
+                    break;
+                case 1:
+                    icon = 0x105;
+                    row = 0;
+                    break;
+                case 2:
+                    if ( ( D_8010E6C0[slot] >> 4 ) & 1 ) {
+                        icon = 0x107;
+                        row = 11;
+                    } else {
+                        icon = 0x106;
+                        row = 1;
+                    }
+                    break;
+                }
+                panel->unk_6 = func_8005CA40( win, i + win->unk_22, shade );
+                func_80057310( i % scale * 112 | 12, i / scale * 12 + 12, 12, 12, icon % 20 * 12,
+                               icon / 20 * 12, row * 16, 0x1F3 );
+            }
+        }
+        // R36 guess: retail counts on to D_800D2E94 here with an empty body (code compiled out)
+        for ( ; i < D_800D2E94; i++ ) {
+        }
+        func_80057424( 0x340, 0x100 );
+        D_800D2554.unk_0 = -7;
+        for ( i = 0; i < D_800D2F88; i++ ) {
+            id = D_8010E6C0[i + win->unk_22];
+            if ( id != 0xFF && i + win->unk_22 < 64 ) {
+                panel->unk_6 = func_8005CA40( win, i + win->unk_22, shade );
+                D_800D2554.unk_0 = -7;
+                name = names[id];
+                func_80057704( i % scale * 112 + 24, i / scale * 12 + 13, D_800D2558, 0, "%10s",
+                               name + 1 );
+            }
+        }
+        func_80057424( 0x3C0, 0x100 );
+        if ( list == 0 ) {
+            for ( i = 0; i < D_800D2F88; i++ ) {
+                if ( D_8010E6C0[i + win->unk_22] != 0xFF && i + win->unk_22 < 64 ) {
+                    panel->unk_6 = func_8005CA40( win, i + win->unk_22, shade );
+                    func_80057310( 132, i * 12 + 14, 24, 8, 144, 0, 0x3C0, 0x107 );
+                    func_80057310( 184, i * 12 + 14, 24, 8, 112, 48, 0x3C0, 0x107 );
+                }
+            }
+            func_80057424( 0x380, 0x100 );
+            D_800D2554.unk_0 = 6;
+            for ( i = 0; i < D_800D2F88; i++ ) {
+                if ( D_8010E6C0[i + win->unk_22] != 0xFF && i + win->unk_22 < 64 ) {
+                    panel->unk_6 = func_8005CA40( win, i + win->unk_22, shade );
+                    // RULE-EXCEPTION: R25, undeclared: retail uses the s16 result unextended
+                    // (97C70.h)
+                    func_80057704( 156, i * 12 + 15, D_800D2558, 1, "%3d",
+                                   func_800AB91C( i + win->unk_22 ) );
+                    func_80057704( 208, i * 12 + 15, D_800D2558, 1, "%2d%%",
+                                   func_800AB988( i + win->unk_22 ) );
+                }
+            }
+            func_80057424( 0x3C0, 0x100 );
+        }
+        panel->unk_6 = shade;
+        w = 220;
+        if ( list != 0 ) {
+            w = 108;
+        }
+        // RULE-EXCEPTION: R30, i is the cursor's x from here: retail keeps it in the loop index's
+        // register (a local of its own swaps the x and y registers, here and in EU's build)
+        i = ( win->unk_24[0] - win->unk_22 ) % scale * 112 + 10;
+        y = ( win->unk_24[0] - win->unk_22 ) / scale * 12 + 12;
+        if ( win->unk_20 == 200 ) {
+            func_800574CC( i, y, w, 12, 2 );
+        }
+        if ( win->unk_20 == 201 ) {
+            if ( D_800D2C50 & 0x40000000 ) {
+                if ( win->unk_24[0] >= win->unk_22 && win->unk_24[0] < win->unk_22 + D_800D2E94
+                     && ( win->unk_1C & 0x1000 ) ) {
+                    func_800574CC( i, y, w, 12, D_8010E6C0[win->unk_24[0]] != 0xFF
+                                   ? D_8010E6C0[win->unk_24[0]] + 2000 : 9000 );
+                }
+            } else if ( !( win->unk_1C & 0x8000 ) ) {
+                if ( win->unk_24[0] >= win->unk_22 && win->unk_24[0] < win->unk_22 + D_800D2E94 ) {
+                    func_800574CC( i, y, w, 12, 1 );
+                }
+            }
+            i = ( win->unk_24[1] - win->unk_22 ) % scale * 112 + 10;
+            y = ( win->unk_24[1] - win->unk_22 ) / scale * 12 + 12;
+            func_800574CC( i, y, w, 12, 2 );
+        }
+        if ( win->unk_20 == 202 ) {
+            func_800574CC( i, y, w, 12, 1 );
+        }
+        if ( D_800D2F4C != 0 ) {
+            func_80057310( 16, 154, 240, 12, 0, 244, 0x3C0, 0x10F );
+            func_80057424( 0, 0x1F4 );
+        } else {
+            if ( win->unk_20 == 200 ) {
+                row = win->unk_24[0];
+            } else {
+                row = win->unk_24[1];
+            }
+            D_800D2554.unk_0 = -8;
+            D_8010DFB8.unk_0[0].n = D_80104E00[row];
+            if ( list != 0 ) {
+                D_8010DFB8.unk_0[1].n = func_8007E554( list );
+            } else {
+                D_8010DFB8.unk_0[1].n = func_800AB9D0( row );
+            }
+            D_8010DFB8.unk_0[2].str = D_8010DFB8.unk_0[0].n >= 10 ? D_80017EFC[9] + 2 : D_80017EFC[9];
+            if ( D_8010E6C0[row] != 0xFF ) {
+                text = D_80017EFC[list + 6];
+            } else {
+                text = NULL;
+            }
+            if ( text != NULL ) {
+                left = D_800C8990[1].x;
+                top = D_800C8990[1].y + 10;
+                func_80057704( left + 16, top, D_800D2558, 0, text );
+                D_800D2554.unk_0 = 7;
+                func_80057704( left + 160, top, D_800D2558, 0, "%3d/%d", D_8010DFB8.unk_0[0].n,
+                               D_8010DFB8.unk_0[1].n );
+                func_80057424( 0x3C0, 0x100 );
+            }
+        }
+    }
+}
+#else
+// Not matched (draft): registers only, 3 words. Loop 2 loads the entry straight into id's
+// register where retail (and EU) test it in v1 and copy it to s1. Tried: id set before or inside
+// the test, u8/s16 id, id also set in loop 1 (spills), id as icon or y, a slot local.
+
 // interim: the .sdata literals of func_8005CBB8, named while it is still asm (its C will
 // use them as string literals)
 char D_800D269C[] = "%10s";
@@ -877,6 +1074,7 @@ char D_800D26A8[] = "%2d%%";
 char D_800D26B0[] = "%3d/%d";
 
 INCLUDE_ASM("asm/main/nonmatchings/4A38C", func_8005CBB8);
+#endif
 
 RECT D_800C8990[2] = {
     { 0, 0, 240, 144 },

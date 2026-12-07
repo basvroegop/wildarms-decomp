@@ -68,7 +68,10 @@ void func_800AB3B0( s32 pad );
 // RULE-EXCEPTION: R25, func_800AB91C and func_800AB988 (s16 here) have no declaration: 858BC's
 // func_800987B8 and 8CCB8's func_8009D99C use their results without sign-extending them, as
 // undeclared (int) calls
+// 4A38C calls it without this prototype: its func_8005CBB8 stores the result unextended
+#ifndef FUNC_800AB9D0_UNPROTOTYPED
 s16  func_800AB9D0( s32 i );
+#endif
 void func_800AB288( void );
 s32  func_800ABA18( s32 i );
 void func_800ABA94( u_long *ot, s32 arg1 );
