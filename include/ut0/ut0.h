@@ -58,11 +58,11 @@ typedef struct {
 } unkCardSave_t;
 
 // A 4-bit 16 x 16 icon in the colour screen's buffers: as words for func_800A7318/func_800A735C, and as
-// 16 rows of 8 bytes, two pixels each (the low nibble is the left pixel) for func_801BBA8C's edits
+// bytes, 8 a row, two pixels each (the low nibble is the left pixel), for func_801BBA8C's edits
 // (placeholder names, R7)
 typedef union {
     u_long              w[0x20];
-    u8                  px[16][8];
+    u8                  px[0x80];
 } unkCardIcon_t;
 
 // The primitives of the memory card screen, per frame buffer, in the data block D_80110630

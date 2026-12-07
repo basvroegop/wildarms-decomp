@@ -337,9 +337,7 @@ picks a colour or starts a tool, and the other button picks the colour under the
 */
 void func_801BBA8C( s32 pad )
 {
-    s32 speed;
     s32 i;
-    s32 j;
     s32 x;
     s32 y;
     u_short colour;
@@ -347,28 +345,30 @@ void func_801BBA8C( s32 pad )
     s16 g;
     s16 b;
 
-    speed = 2;
+    // RULE-EXCEPTION: R30, i is the mouse's step first and the loops' count after: retail keeps
+    // both in $s0, which the step alone would not get (it lives across no call)
+    i = 2;
     if ( pad & 0xF00 ) {
-        speed = 4;
+        i = 4;
     }
     if ( pad & 1 ) {
         if ( D_8012D228.unk_0.y > 16 ) {
-            D_8012D228.unk_0.y -= speed;
+            D_8012D228.unk_0.y -= i;
         }
     }
     if ( pad & 2 ) {
         if ( D_8012D228.unk_0.y < 236 ) {
-            D_8012D228.unk_0.y += speed;
+            D_8012D228.unk_0.y += i;
         }
     }
     if ( pad & 4 ) {
         if ( D_8012D228.unk_0.x > 8 ) {
-            D_8012D228.unk_0.x -= speed;
+            D_8012D228.unk_0.x -= i;
         }
     }
     if ( pad & 8 ) {
         if ( D_8012D228.unk_0.x < 312 ) {
-            D_8012D228.unk_0.x += speed;
+            D_8012D228.unk_0.x += i;
         }
     }
     if ( pad & 0x80 ) {
@@ -387,17 +387,17 @@ void func_801BBA8C( s32 pad )
         switch ( D_801BF9BC ) {
         case 1:
             if ( D_801BF9B8 == 1 ) {
-                colour = D_801BF9A8->unk_684[D_801BF9C4 + 1];
-                r = colour & 0x1F;
-                g = ( colour & 0x3E0 ) >> 5;
-                b = ( colour & 0x7C00 ) >> 10;
+                r = D_801BF9A8->unk_684[D_801BF9C4 + 1] & 0x1F;
+                g = ( D_801BF9A8->unk_684[D_801BF9C4 + 1] & 0x3E0 ) >> 5;
+                b = ( D_801BF9A8->unk_684[D_801BF9C4 + 1] & 0x7C00 ) >> 10;
                 for ( i = 1; i < 16; i++ ) {
-                    D_801BF9A8->unk_4D0[i - 1][0] = ( D_801BF9A8->unk_684[i] & 0x1F ) << 5;
-                    D_801BF9A8->unk_4D0[i - 1][1] = ( ( D_801BF9A8->unk_684[i] & 0x3E0 ) >> 5 ) << 5;
-                    D_801BF9A8->unk_4D0[i - 1][2] = ( ( D_801BF9A8->unk_684[i] & 0x7C00 ) >> 10 ) << 5;
-                    D_801BF9A8->unk_52A[i - 1][0] = r - ( D_801BF9A8->unk_684[i] & 0x1F );
-                    D_801BF9A8->unk_52A[i - 1][1] = g - ( ( D_801BF9A8->unk_684[i] & 0x3E0 ) >> 5 );
-                    D_801BF9A8->unk_52A[i - 1][2] = b - ( ( D_801BF9A8->unk_684[i] & 0x7C00 ) >> 10 );
+                    colour = D_801BF9A8->unk_684[i];
+                    D_801BF9A8->unk_4D0[i - 1][0] = ( colour & 0x1F ) << 5;
+                    D_801BF9A8->unk_4D0[i - 1][1] = ( ( colour & 0x3E0 ) >> 5 ) << 5;
+                    D_801BF9A8->unk_4D0[i - 1][2] = ( ( colour & 0x7C00 ) >> 10 ) << 5;
+                    D_801BF9A8->unk_52A[i - 1][0] = r - ( colour & 0x1F );
+                    D_801BF9A8->unk_52A[i - 1][1] = g - ( ( colour & 0x3E0 ) >> 5 );
+                    D_801BF9A8->unk_52A[i - 1][2] = b - ( ( colour & 0x7C00 ) >> 10 );
                 }
             } else if ( D_801BF9B8 > 33 ) {
                 D_801BF9BC = 0;
@@ -423,10 +423,10 @@ void func_801BBA8C( s32 pad )
         case 2:
             if ( D_801BF9B8 > 0x800 ) {
                 D_801BF9BC = 0;
-                for ( i = 0; i < 16; i++ ) {
-                    for ( j = 0; j < 8; j++ ) {
-                        D_801BF9A8->unk_604.px[i][7 - j] = ( D_801BF9A8->unk_584.px[i][j] & 0xF ) << 4
-                                                         | D_801BF9A8->unk_584.px[i][j] >> 4;
+                for ( y = 0; y < 16; y++ ) {
+                    for ( x = 0; x < 8; x++ ) {
+                        D_801BF9A8->unk_604.px[7 - x + y * 8] = ( D_801BF9A8->unk_584.px[y * 8 + x] & 0xF ) << 4
+                                                         | D_801BF9A8->unk_584.px[y * 8 + x] >> 4;
                     }
                 }
                 D_801BF9A8->unk_584 = D_801BF9A8->unk_604;
@@ -436,8 +436,8 @@ void func_801BBA8C( s32 pad )
         case 3:
             if ( D_801BF9B8 > 0x800 ) {
                 D_801BF9BC = 0;
-                for ( i = 0; i < 16; i++ ) {
-                    memcpy( D_801BF9A8->unk_604.px[15 - i], D_801BF9A8->unk_584.px[i], 8 );
+                for ( y = 0; y < 16; y++ ) {
+                    memcpy( &D_801BF9A8->unk_604.px[( 15 - y ) * 8], &D_801BF9A8->unk_584.px[y * 8], 8 );
                 }
                 D_801BF9A8->unk_584 = D_801BF9A8->unk_604;
                 func_800A7318( D_801BF9A8->unk_584.w, 0x18B, 0x108, 4, 16 );
@@ -446,23 +446,23 @@ void func_801BBA8C( s32 pad )
         case 4:
             if ( D_801BF9B8 > 0x400 ) {
                 D_801BF9BC = 0;
-                for ( i = 0; i < 16; i++ ) {
-                    for ( j = 0; j < 16; j++ ) {
-                        if ( !( i & 1 ) ) {
-                            if ( !( j & 1 ) ) {
-                                D_801BF9A8->unk_604.px[j][7 - i / 2] =
-                                    ( D_801BF9A8->unk_584.px[i][j / 2] & 0xF ) << 4;
+                for ( y = 0; y < 16; y++ ) {
+                    for ( x = 0; x < 16; x++ ) {
+                        if ( !( y & 1 ) ) {
+                            if ( !( x & 1 ) ) {
+                                D_801BF9A8->unk_604.px[7 - y / 2 + x * 8] =
+                                    ( D_801BF9A8->unk_584.px[y * 8 + x / 2] & 0xF ) << 4;
                             } else {
-                                D_801BF9A8->unk_604.px[j][7 - i / 2] =
-                                    D_801BF9A8->unk_584.px[i][j / 2] & 0xF0;
+                                D_801BF9A8->unk_604.px[7 - y / 2 + x * 8] =
+                                    D_801BF9A8->unk_584.px[y * 8 + x / 2] & 0xF0;
                             }
                         } else {
-                            if ( !( j & 1 ) ) {
-                                D_801BF9A8->unk_604.px[j][7 - i / 2] |=
-                                    D_801BF9A8->unk_584.px[i][j / 2] & 0xF;
+                            if ( !( x & 1 ) ) {
+                                D_801BF9A8->unk_604.px[7 - y / 2 + x * 8] |=
+                                    D_801BF9A8->unk_584.px[y * 8 + x / 2] & 0xF;
                             } else {
-                                D_801BF9A8->unk_604.px[j][7 - i / 2] |=
-                                    D_801BF9A8->unk_584.px[i][j / 2] >> 4;
+                                D_801BF9A8->unk_604.px[7 - y / 2 + x * 8] |=
+                                    D_801BF9A8->unk_584.px[y * 8 + x / 2] >> 4;
                             }
                         }
                     }
@@ -474,8 +474,8 @@ void func_801BBA8C( s32 pad )
         case 5:
             if ( D_801BF9B8 > 16 ) {
                 D_801BF9BC = 0;
-                for ( i = 0; i < 16; i++ ) {
-                    memcpy( D_801BF9A8->unk_604.px[( i - 1 ) & 0xF], D_801BF9A8->unk_584.px[i], 8 );
+                for ( y = 0; y < 16; y++ ) {
+                    memcpy( &D_801BF9A8->unk_604.px[( ( y - 1 ) & 0xF ) * 8], &D_801BF9A8->unk_584.px[y * 8], 8 );
                 }
                 D_801BF9A8->unk_584 = D_801BF9A8->unk_604;
                 func_800A7318( D_801BF9A8->unk_584.w, 0x18B, 0x108, 4, 16 );
@@ -484,8 +484,8 @@ void func_801BBA8C( s32 pad )
         case 6:
             if ( D_801BF9B8 > 16 ) {
                 D_801BF9BC = 0;
-                for ( i = 0; i < 16; i++ ) {
-                    memcpy( D_801BF9A8->unk_604.px[( i + 1 ) & 0xF], D_801BF9A8->unk_584.px[i], 8 );
+                for ( y = 0; y < 16; y++ ) {
+                    memcpy( &D_801BF9A8->unk_604.px[( ( y + 1 ) & 0xF ) * 8], &D_801BF9A8->unk_584.px[y * 8], 8 );
                 }
                 D_801BF9A8->unk_584 = D_801BF9A8->unk_604;
                 func_800A7318( D_801BF9A8->unk_584.w, 0x18B, 0x108, 4, 16 );
@@ -495,14 +495,14 @@ void func_801BBA8C( s32 pad )
             if ( D_801BF9B8 > 16 ) {
                 D_801BF9BC = 0;
                 memset( D_801BF9A8->unk_604.w, 0, 0x80 );
-                for ( i = 0; i < 16; i++ ) {
-                    for ( j = 0; j < 16; j++ ) {
-                        if ( !( j & 1 ) ) {
-                            D_801BF9A8->unk_604.px[i][( ( j - 1 ) & 0xF ) >> 1] |=
-                                ( D_801BF9A8->unk_584.px[i][j / 2] & 0xF ) << 4;
+                for ( y = 0; y < 16; y++ ) {
+                    for ( x = 0; x < 16; x++ ) {
+                        if ( !( x & 1 ) ) {
+                            D_801BF9A8->unk_604.px[y * 8 + ( ( ( x - 1 ) & 0xF ) >> 1 )] |=
+                                ( D_801BF9A8->unk_584.px[y * 8 + x / 2] & 0xF ) << 4;
                         } else {
-                            D_801BF9A8->unk_604.px[i][( ( j - 1 ) & 0xF ) >> 1] |=
-                                D_801BF9A8->unk_584.px[i][j / 2] >> 4;
+                            D_801BF9A8->unk_604.px[y * 8 + ( ( ( x - 1 ) & 0xF ) >> 1 )] |=
+                                D_801BF9A8->unk_584.px[y * 8 + x / 2] >> 4;
                         }
                     }
                 }
@@ -514,14 +514,14 @@ void func_801BBA8C( s32 pad )
             if ( D_801BF9B8 > 16 ) {
                 D_801BF9BC = 0;
                 memset( D_801BF9A8->unk_604.w, 0, 0x80 );
-                for ( i = 0; i < 16; i++ ) {
-                    for ( j = 0; j < 16; j++ ) {
-                        if ( !( j & 1 ) ) {
-                            D_801BF9A8->unk_604.px[i][( ( j + 1 ) & 0xF ) >> 1] |=
-                                ( D_801BF9A8->unk_584.px[i][j / 2] & 0xF ) << 4;
+                for ( y = 0; y < 16; y++ ) {
+                    for ( x = 0; x < 16; x++ ) {
+                        if ( !( x & 1 ) ) {
+                            D_801BF9A8->unk_604.px[y * 8 + ( ( ( x + 1 ) & 0xF ) >> 1 )] |=
+                                ( D_801BF9A8->unk_584.px[y * 8 + x / 2] & 0xF ) << 4;
                         } else {
-                            D_801BF9A8->unk_604.px[i][( ( j + 1 ) & 0xF ) >> 1] |=
-                                D_801BF9A8->unk_584.px[i][j / 2] >> 4;
+                            D_801BF9A8->unk_604.px[y * 8 + ( ( ( x + 1 ) & 0xF ) >> 1 )] |=
+                                D_801BF9A8->unk_584.px[y * 8 + x / 2] >> 4;
                         }
                     }
                 }
@@ -539,11 +539,11 @@ void func_801BBA8C( s32 pad )
             x = ( D_801BF9EC - 24 ) / 8;
             y = ( D_801BF9F0 - 32 ) / 8;
             if ( !( x & 1 ) ) {
-                D_801BF9A8->unk_584.px[y][x / 2] =
-                    ( D_801BF9A8->unk_584.px[y][x / 2] & 0xF0 ) | ( D_801BF9C4 + 1 );
+                D_801BF9A8->unk_584.px[y * 8 + x / 2] =
+                    ( D_801BF9A8->unk_584.px[y * 8 + x / 2] & 0xF0 ) | ( D_801BF9C4 + 1 );
             } else {
-                D_801BF9A8->unk_584.px[y][x / 2] =
-                    ( D_801BF9A8->unk_584.px[y][x / 2] & 0xF ) | ( D_801BF9C4 + 1 ) << 4;
+                D_801BF9A8->unk_584.px[y * 8 + x / 2] =
+                    ( D_801BF9A8->unk_584.px[y * 8 + x / 2] & 0xF ) | ( D_801BF9C4 + 1 ) << 4;
             }
             func_800A7318( D_801BF9A8->unk_584.w, 0x18B, 0x108, 4, 16 );
         }
@@ -575,8 +575,12 @@ void func_801BBA8C( s32 pad )
                         }
                         break;
                     }
-                } else if ( D_801BF9EC >= 56 && D_801BF9EC < 64 && D_801BF9F0 >= i * 9 + 186
-                         && D_801BF9F0 < i * 9 + 194 ) {
+                    D_801BF9A8->unk_684[D_801BF9C4 + 1] = r | g << 5 | b << 10 | 0x8000;
+                    func_800A7318( D_801BF9A8->unk_684, 0x1A0, 0x1E6, 16, 1 );
+                    break;
+                }
+                if ( D_801BF9EC >= 56 && D_801BF9EC < 64 && D_801BF9F0 >= i * 9 + 186
+                  && D_801BF9F0 < i * 9 + 194 ) {
                     switch ( i ) {
                     case 0:
                         if ( ++r > 31 ) {
@@ -594,8 +598,12 @@ void func_801BBA8C( s32 pad )
                         }
                         break;
                     }
-                } else if ( D_801BF9EC >= 67 && D_801BF9EC < 115 && D_801BF9F0 >= i * 9 + 187
-                         && D_801BF9F0 < i * 9 + 191 ) {
+                    D_801BF9A8->unk_684[D_801BF9C4 + 1] = r | g << 5 | b << 10 | 0x8000;
+                    func_800A7318( D_801BF9A8->unk_684, 0x1A0, 0x1E6, 16, 1 );
+                    break;
+                }
+                if ( D_801BF9EC >= 67 && D_801BF9EC < 115 && D_801BF9F0 >= i * 9 + 187
+                  && D_801BF9F0 < i * 9 + 191 ) {
                     switch ( i ) {
                     case 0:
                         r = ( D_801BF9EC - 67 ) * 2 / 3;
@@ -607,12 +615,10 @@ void func_801BBA8C( s32 pad )
                         b = ( D_801BF9EC - 67 ) * 2 / 3;
                         break;
                     }
-                } else {
-                    continue;
+                    D_801BF9A8->unk_684[D_801BF9C4 + 1] = r | g << 5 | b << 10 | 0x8000;
+                    func_800A7318( D_801BF9A8->unk_684, 0x1A0, 0x1E6, 16, 1 );
+                    break;
                 }
-                D_801BF9A8->unk_684[D_801BF9C4 + 1] = r | g << 5 | b << 10 | 0x8000;
-                func_800A7318( D_801BF9A8->unk_684, 0x1A0, 0x1E6, 16, 1 );
-                break;
             }
         }
     }
@@ -667,9 +673,9 @@ void func_801BBA8C( s32 pad )
             x = ( D_801BF9EC - 24 ) / 8;
             y = ( D_801BF9F0 - 32 ) / 8;
             if ( !( x & 1 ) ) {
-                D_801BF9C4 = ( D_801BF9A8->unk_584.px[y][x / 2] & 0xF ) - 1;
+                D_801BF9C4 = ( D_801BF9A8->unk_584.px[y * 8 + x / 2] & 0xF ) - 1;
             } else {
-                D_801BF9C4 = ( D_801BF9A8->unk_584.px[y][x / 2] >> 4 ) - 1;
+                D_801BF9C4 = ( D_801BF9A8->unk_584.px[y * 8 + x / 2] >> 4 ) - 1;
             }
             D_801BF9C8 = 0;
         }
