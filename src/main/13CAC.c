@@ -3012,8 +3012,7 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
     s16                 x;
     s16                 yy;
     s16                 z;
-    s32                 f4;
-    s32                 f10;
+    u16                 flags;
     unkActorAnimEntry_t *e;
     s32                 *depth;
     s32                 i;
@@ -3070,16 +3069,15 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
     x = anim->unk_26.vx;
     yy = anim->unk_26.vy;
     z = anim->unk_26.vz;
-    f2 = anim->unk_16 & 2;
-    f1 = anim->unk_16 & 1;
-    f8 = anim->unk_16 & 8;
-    f20 = anim->unk_16 & 0x20;
-    f100 = anim->unk_16 & 0x100;
-    f200 = anim->unk_16 & 0x200;
-    f400 = anim->unk_16 & 0x400;
-    f800 = anim->unk_16 & 0x800;
-    f4 = anim->unk_16 & 4;
-    f10 = anim->unk_16 & 0x10;
+    flags = anim->unk_16;
+    f2 = flags & 2;
+    f1 = flags & 1;
+    f8 = flags & 8;
+    f20 = flags & 0x20;
+    f100 = flags & 0x100;
+    f200 = flags & 0x200;
+    f400 = flags & 0x400;
+    f800 = flags & 0x800;
     for ( pass = 0; pass < 3; pass++ ) {
         if ( pass == 1 ) {
             if ( !( anim->unk_16 & 0x4000 ) ) {
@@ -3127,7 +3125,7 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
         }
         if ( rec->unk_2 == 0xFFFF ) {
             count = 0;
-        } else if ( f4 ) {
+        } else if ( ( flags & 4 ) ) {
             dir = abs( anim->unk_21 );
             if ( anim->unk_21 >= 0 ) {
                 count = cell->unk_5;
@@ -3143,7 +3141,7 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
         }
         for ( i = 0; i < count; i++, entry++, depth++ ) {
             poly = &entry->unk_0[D_80104F00.unk_8];
-            if ( ( cell->unk_18 & 2 ) || f10 ) {
+            if ( ( cell->unk_18 & 2 ) || ( flags & 0x10 ) ) {
                 setcode( poly, 0x2E );
             } else {
                 setcode( poly, 0x2C );
@@ -3156,7 +3154,7 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
                 setRGB0( poly, D_8011FB28.unk_6, D_8011FB28.unk_A, D_8011FB28.unk_E );
             }
             if ( anim->unk_10 >= 104 && anim->unk_10 <= 106 ) {
-                if ( f10 ) {
+                if ( ( flags & 0x10 ) ) {
                     poly->tpage = GetTPage( 1, 1, 0x140, 0x100 );
                 } else {
                     poly->tpage = GetTPage( 1, 0, 0x140, 0x100 );
@@ -3167,7 +3165,7 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
                 poly->v0 = poly->v1 = 0;
                 poly->v2 = poly->v3 = cell->unk_5;
             } else {
-                if ( f10 ) {
+                if ( ( flags & 0x10 ) ) {
                     poly->tpage = ( cell->unk_6 & ~0x60 ) | 0x20;
                 } else {
                     poly->tpage = cell->unk_6;
@@ -3205,7 +3203,7 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
                 }
                 gte_stsxy( &poly->x3 );
             } else {
-                if ( f4 ) {
+                if ( ( flags & 4 ) ) {
                     switch ( dir ) {
                     case 0:
                         poly->v2 = poly->v3 = poly->v0 + i;
@@ -3327,7 +3325,7 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
                 *depth -= 1;
             }
             list->unk_0++;
-            if ( !f4 ) {
+            if ( !( flags & 4 ) ) {
                 cell++;
             }
         }
