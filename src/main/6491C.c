@@ -342,11 +342,12 @@ Draws model id's tex into ot: per group (a part) not hidden by bit 0 of ctx->unk
 matrix base times the part's (in ctx->unk_5620), the light matrix and the camera's, then the
 group's blocks of kind 0xA (lit by normals unless flag 0x8) and 0xE, unless tex flag 0x2
 
-NON_MATCHING (with H1, unk_5620 and the MATRIX unk_6EE4.unk_58 in place): register wall.
-Retail copies the three stack arguments into registers at entry (normals $fp, work $s3, base
-spilled to a new slot at 0x28, frame 0x68) and loads the depth 14 at each call; here GCC reads
-normals and base from their incoming slots and hoists 14 into $fp (frame 0x60). Tried: a K&R
-definition, register on the three parameters, the 8th parameter (no change). flags is that 8th
+NON_MATCHING only for want of a decision: byte-exact in US (2.7.2) and in EU (cdk, make eucheck)
+with the three stack arguments copied into locals at entry (lane 52). Retail gives them homes of
+their own (normals $fp, work $s3, base a new slot at 0x28, frame 0x68); read directly, GCC uses
+their incoming slots (frame 0x60). func_80076B88 has the same copies of its two stack arguments.
+Not found: another spelling (a K&R definition, register on the parameters: no change). flags is
+the 8th
 word: func_80077D08 passes obj->unk_A54 at sp+0x1C, and the body never reads it
 ================
 */
@@ -354,9 +355,15 @@ void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *norm
                     MATRIX *base, s32 flags )
 {
     UnkCtx_80071C48 *ctx;
+    u8              *n;         // the stack arguments, copied (see above)
+    MATRIX          *w;
+    MATRIX          *b;
     u32             g;
     u32             i;
 
+    n = normals;
+    w = work;
+    b = base;
     ctx = D_800D2DB8;
     tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
     tex->unk_2A = *tex->unk_C;
@@ -367,12 +374,12 @@ void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *norm
             tex->unk_C += tex->unk_28 + 1;
             continue;
         }
-        CompMatrix( base, &ctx->unk_2620[id][g], &ctx->unk_5620[g] );
-        MulMatrix0( &ctx->unk_6EE4.unk_58, &ctx->unk_5620[g], work );
-        SetLightMatrix( work );
-        CompMatrix( &ctx->unk_7024.unk_A4, &ctx->unk_5620[g], work );
-        SetRotMatrix( work );
-        SetTransMatrix( work );
+        CompMatrix( b, &ctx->unk_2620[id][g], &ctx->unk_5620[g] );
+        MulMatrix0( &ctx->unk_6EE4.unk_58, &ctx->unk_5620[g], w );
+        SetLightMatrix( w );
+        CompMatrix( &ctx->unk_7024.unk_A4, &ctx->unk_5620[g], w );
+        SetRotMatrix( w );
+        SetTransMatrix( w );
         tex->unk_28 = *tex->unk_C;
         tex->unk_C++;
         for ( i = 0; i < tex->unk_28; i++ ) {
@@ -386,7 +393,7 @@ void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *norm
                 if ( tex->unk_2B & 0x8 ) {
                     func_80066DC8( tex->unk_10, tex->unk_4, ot, 14, flag );
                 } else {
-                    func_80066EC8( tex->unk_10, tex->unk_4, normals, &ctx->unk_7538, ot, 14, flag );
+                    func_80066EC8( tex->unk_10, tex->unk_4, n, &ctx->unk_7538, ot, 14, flag );
                 }
                 break;
             case 0xE:
@@ -398,6 +405,8 @@ void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *norm
 }
 #endif
 
+INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80076B88);
+#ifdef NON_MATCHING
 /*
 ================
 func_80076B88
@@ -406,6 +415,11 @@ Draws the shadow of model id's tex into ot: per group (a part) not hidden by bit
 ctx->unk_5A20, the shadow blocks (kind 0xC) in the part's matrix (ctx->unk_5620), their vertices
 cast along the light ctx->unk_6D30 onto the ground (func_8006751C) and drawn in the camera turned
 by ctx->unk_7558 (func_80067354, depth 9)
+
+NON_MATCHING only for want of a decision: byte-exact in US (2.7.2) and in EU (cdk, make eucheck)
+with out and view copied into locals at entry (as func_80076908's stack arguments) and an unused
+MATRIX (B3: EU keeps the same 0x20 between the locals). Read directly, GCC uses their incoming
+slots and the frame is 0x30 smaller
 ================
 */
 void func_80076B88( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, VECTOR *out,
@@ -416,8 +430,9 @@ void func_80076B88( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, VECTOR *
     s32             dz;
     u32             g;
     s32             i;
+    // R36: declared, unused; EU (cdk) keeps the same 0x20 (make eucheck: source)
     MATRIX          m;
-    VECTOR          *o;
+    VECTOR          *o;         // the stack arguments, copied (see above)
     unk8012CD38_t   *w;
 
     o = out;
@@ -451,6 +466,7 @@ void func_80076B88( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, VECTOR *
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // NON_MATCHING: the group walk is exact; loop wall in the record loop: retail keeps two
@@ -562,6 +578,8 @@ void func_800770C4( u_long *ot, s32 buf, UnkCtx_80071C48 *ctx )
     }
 }
 
+INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80077180);
+#ifdef NON_MATCHING
 /*
 ================
 func_80077180
@@ -572,6 +590,13 @@ its run of mode 0x21 (flat, not lit) as POLY_F3s, each one facing the camera (or
 mode bit 0x2) and in front (depth below 0x800) into ot at its depth (layer 2) or its depth / 32.
 rec's flag 0x8 takes the colour from unk_6C, 0x10 makes the textured ones opaque, 0x4 puts them
 on CLUT row unk_2 (8: black and opaque); *ft3 and *f3 are left at the next free primitives
+
+NON_MATCHING: same size, CFG and instructions; 30 of 348 words differ, all register numbers
+(retail: tmd $a2, i $t8, ctx $t7; here $t9, $t7, $t6). Declaration order does not move them;
+without the tmd local 339 words differ. Open as well: the guard before each run. Retail tests
+the mode, then the count, then the mode again at the loop top; only an if around the loop gives
+that (while ( mode && i < n ), for with a break, while ( mode ) with the count inside: the
+mode test at the bottom or no entry test)
 ================
 */
 void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32 layer )
@@ -687,6 +712,7 @@ void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long
     *ft3 = pft3;
     *f3 = pf3;
 }
+#endif
 
 /*
 ================
