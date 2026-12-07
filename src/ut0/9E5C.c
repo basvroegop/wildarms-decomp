@@ -5,7 +5,7 @@
 #include "ut0/ut0.h"
 
 #ifdef NON_MATCHING
-// NON_MATCHING: same size as retail (0x15C0); 223 of 1392 words differ, mostly the first switch cases' registers.
+// NON_MATCHING: same size as retail; 149 of 1392 words differ (the turning states' registers, the second drawing area).
 /*
 ================
 func_801B9E5C
@@ -29,9 +29,9 @@ void func_801B9E5C( u_long *ot, s32 buf )
     s32 y3;
     s32 i;
     u_short colour;
-    u8 r;
-    u8 g;
-    u8 b;
+    s16 r;
+    s16 g;
+    s16 b;
     s32 mode;
 
     if ( D_801BF9BC >= 5 ) {
@@ -141,11 +141,9 @@ void func_801B9E5C( u_long *ot, s32 buf )
     for ( i = 0; i < 15; i++ ) {
         colour = D_801BF9A8->unk_684[i + 1];
         r = colour & 0x1F;
-        D_801BF9A8->unk_C0[buf][i].r0 = r * 8;
         g = ( colour & 0x3E0 ) >> 5;
         b = ( colour & 0x7C00 ) >> 10;
-        D_801BF9A8->unk_C0[buf][i].g0 = g * 8;
-        D_801BF9A8->unk_C0[buf][i].b0 = b * 8;
+        setRGB0( &D_801BF9A8->unk_C0[buf][i], r * 8, g * 8, b * 8 );
         setXY0( &D_801BF9A8->unk_C0[buf][i], i * 8 + 28 + D_80134268.unk_8,
                 D_80134268.unk_A + 165 );
         AddPrim( ot, &D_801BF9A8->unk_C0[buf][i] );
