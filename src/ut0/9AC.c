@@ -81,18 +81,21 @@ card's file icons, one per block, the mode buttons, the card labels and the colo
 */
 void func_801B0AD4( u_long *ot, s32 buf )
 {
+    // RULE-EXCEPTION: R30, i is the index of the block counts, the card and the buttons' index:
+    // retail keeps all of them in $s3; with a card of its own the icon loops' registers move
     s32 i;
+    // RULE-EXCEPTION: R30, j is the panel buttons' index, the blocks before the file and the file:
+    // retail keeps all three in $s5 (the same test as i)
     s32 j;
-    s32 n;
-    s32 blocks;
-    s32 x;
+    s32 n;          // icons drawn on the card
+    s32 blocks;     // the file's blocks (or the card's), then the block being drawn
     s32 u;
     s32 v;
     s32 r;
     s32 g;
     s32 b;
-    s16 red;
-    s16 red2;
+    s16 red;        // the colour square's red, on one diagonal
+    s16 red2;       // and on the other
     s16 blue;
     POLY_G4 *poly;
 
@@ -115,23 +118,27 @@ void func_801B0AD4( u_long *ot, s32 buf )
         case 2:
             func_80057310( 0x28, 0x10, 0x10, 0x10,
                            D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_5A * 16,
-                           ( D_801BF3F4 * 3 + D_801BF3E4 / 12 % D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_58 ) * 16,
-                           D_801BF3F4 * 16 + 0x180, D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_5A + 0x1F0 );
+                           ( D_801BF3F4 * 3
+                             + D_801BF3E4 / 12 % D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_58 ) * 16,
+                           D_801BF3F4 * 16 + 0x180,
+                           D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_5A + 0x1F0 );
             func_80057310( 0x90, 0x10, 8, 0x10, ( ( D_801BF3F4 + 1 ) & 1 ) * 8 + 0x40, 0xC0, 0x1A0,
                            0x1E6 );
             func_80057310( 0x38, 0x10, D_801BE34C[D_801BE4B0 / 2 - 1].w,
-                           D_801BE34C[D_801BE4B0 / 2 - 1].h, 0x30, ( D_801BE4B0 / 2 - 1 ) * 16 + 0x60,
-                           0x1A0, 0x1E6 );
+                           D_801BE34C[D_801BE4B0 / 2 - 1].h, 0x30,
+                           ( D_801BE4B0 / 2 - 1 ) * 16 + 0x60, 0x1A0, 0x1E6 );
             break;
         case 4:
             func_80057310( 0x20, 0x10, 0x10, 0x10,
                            D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_5A * 16,
-                           ( D_801BF3F4 * 3 + D_801BF3E4 / 12 % D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_58 ) * 16,
-                           D_801BF3F4 * 16 + 0x180, D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_5A + 0x1F0 );
+                           ( D_801BF3F4 * 3
+                             + D_801BF3E4 / 12 % D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_58 ) * 16,
+                           D_801BF3F4 * 16 + 0x180,
+                           D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_5A + 0x1F0 );
             func_80057310( 0xA0, 0x10, 8, 0x10, D_801BF3F4 * 8 + 0x40, 0xC0, 0x1A0, 0x1E6 );
             func_80057310( 0x30, 0x10, D_801BE34C[D_801BE4B0 / 2 - 1].w,
-                           D_801BE34C[D_801BE4B0 / 2 - 1].h, 0x30, ( D_801BE4B0 / 2 - 1 ) * 16 + 0x60,
-                           0x1A0, 0x1E6 );
+                           D_801BE34C[D_801BE4B0 / 2 - 1].h, 0x30,
+                           ( D_801BE4B0 / 2 - 1 ) * 16 + 0x60, 0x1A0, 0x1E6 );
             break;
         case 3:
             func_80057310( 0x80, 8, 8, 0x10, D_801BF3F4 * 8 + 0x40, 0xC0, 0x1A0, 0x1E6 );
@@ -288,7 +295,8 @@ void func_801B0AD4( u_long *ot, s32 buf )
     D_801BE4A8 = ( D_801BE4A8 + 0x18 ) & 0xFFF;
     D_801BE4AC = ( D_801BE4AC + 0x18 ) & 0xFFF;
     setXY4( poly, D_80134268.unk_8, D_80134268.unk_A, D_80134268.unk_8 + 320, D_80134268.unk_A,
-            D_80134268.unk_8, D_80134268.unk_A + 240, D_80134268.unk_8 + 320, D_80134268.unk_A + 240 );
+            D_80134268.unk_8, D_80134268.unk_A + 240,
+            D_80134268.unk_8 + 320, D_80134268.unk_A + 240 );
     AddPrim( ot + 1, poly );
     SetDrawMode( &D_800DFF28[buf], 1, 1, GetTPage( 0, 1, 0x180, 0x100 ), &D_800D2548 );
     AddPrim( ot + 1, &D_800DFF28[buf] );
