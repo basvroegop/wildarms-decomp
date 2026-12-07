@@ -607,10 +607,9 @@ INCLUDE_RODATA("asm/main/nonmatchings/41554", D_800116A8);
 
 INCLUDE_ASM("asm/main/nonmatchings/41554", func_80053598);
 #ifdef NON_MATCHING
-// not exact (47 of 681 words): same size, frame, CFG, calls and stores; registers only (the
-// play time: the /60 constant in $s1, not $s2; the glyph x0 and y0 sums group their terms
-// differently; the icon id and palette swap $t1 and $v1; the cursor x adds width + 10 as one
-// term in retail). Open
+// not exact (23 of 681 words): same size, frame, CFG, calls and stores; registers only (the
+// play time: the /60 constant in $s1, not $s2, and hours/minutes swap $s0/$s2; the icon id and
+// palette swap $t1 and $v1). Open
 /*
 ================
 func_80053598
@@ -681,9 +680,9 @@ void func_80053598( u_long *ot, s32 buf )
                 prim = line->unk_C[buf];
                 mode = &prim->unk_14;
                 prim->unk_0.w = ( line->unk_8 != 0 ) ? line->unk_8 - 1 : line->unk_6 * D_800D2F94;
-                prim->unk_0.x0 = box->unk_8.unk_8.x + D_80134268.unk_8 + ABS( D_8012CC18.unk_AC ) + 10;
+                prim->unk_0.x0 = box->unk_8.unk_8.x + D_80134268.unk_8 + 10 + ABS( D_8012CC18.unk_AC );
                 prim->unk_0.y0 = box->unk_8.unk_8.y + D_80134268.unk_A + 8
-                               + ( ( prim->unk_0.h != 16 ) ? y + 2 : y ) - box->unk_AA;
+                               + ( ( prim->unk_0.h != 16 ) ? 2 : 0 ) + y - box->unk_AA;
                 if ( line->unk_8 == 0 ) {
                     row = n;
                     width = line->unk_6 * D_800D2F94;
@@ -736,7 +735,7 @@ void func_80053598( u_long *ot, s32 buf )
                     func_80057424( 0x340, 0x100 );
                 } else {
                     if ( box->unk_9E == 0 && !( D_800D2C50 & 0x20000000 ) ) {
-                        func_80057310( ( box->unk_8.unk_2 & 1 ) ? ABS( D_8012CC18.unk_AC ) + ( width + 10 )
+                        func_80057310( ( box->unk_8.unk_2 & 1 ) ? ABS( D_8012CC18.unk_AC ) + 10 + width
                                                                 : panel->unk_8.w - 18,
                                        ( box->unk_8.unk_2 & 1 ) ? row * 16 + 10 : panel->unk_8.h - 20,
                                        10, 12, ( ( D_8012CC18.unk_B6 += D_800D300C ) >> 3 & 7 ) * 10 + 0xB0,
