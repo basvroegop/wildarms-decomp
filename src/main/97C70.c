@@ -780,23 +780,23 @@ s32 func_800ABA18( s32 i )
 
 INCLUDE_RODATA("asm/main/nonmatchings/97C70", D_8001F0F0);
 
-INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800ABA94);
-#ifdef NON_MATCHING
-// not exact (13 words): loop-invariant motion; GCC hoists the constants 32 and 499 of the second
-// loop into saved registers, retail rebuilds them per row (only 156 is hoisted there). loop.c
-// moves a one-insn constant only while the loop has at most ~20 insns (this loop has 20; one extra
-// insn keeps 499 in place), so retail's loop body was larger before flow/combine trimmed it. An
-// icon number in a variable (n % 20 * 12, n / 20 * 12, as in func_800AD114) does not give it
 /*
 ================
 func_800ABA94
+
+Draws the ARM upgrade list: per ARM its name, the three stat levels and the level count, the ARM
+icon and the stat labels; then the cursor, or the confirm panel in mode 2.
 ================
 */
 void func_800ABA94( u_long *ot, s32 arg1 )
 {
     s32 i;
-    s32 n;
-    s32 id;
+    s32 n;      // RULE-EXCEPTION: R30, the ARM in the first loop, the icon number in the second
+    s32 id;     // RULE-EXCEPTION: R30, the ARM's slot in the first loop, the icon's CLUT row in the
+                // second. The icon's n = 260 and id = 2 are dead after folding but stay in the loop
+                // until flow, because both are used elsewhere: loop.c then moves them, then 156, and
+                // no longer has the threshold for 32 and 499, as retail (one-use locals are deleted
+                // by cse first, and 32 is hoisted as well)
     s16 x;
     s16 w;
 
@@ -815,7 +815,9 @@ void func_800ABA94( u_long *ot, s32 arg1 )
         }
         func_80057424( 960, 256 );
         for ( i = 0; i < D_800D2D5A; i++ ) {
-            func_80057310( 11, i * 16 + 10, 12, 12, 0, 156, 32, 499 );
+            n = 260;
+            id = 2;
+            func_80057310( 11, i * 16 + 10, 12, 12, n % 20 * 12, n / 20 * 12, id * 16, 499 );
         }
         func_80057424( 832, 256 );
         for ( i = 0; i < D_800D2D5A; i++ ) {
@@ -872,7 +874,6 @@ void func_800ABA94( u_long *ot, s32 arg1 )
         func_800555A8( &D_800DD524, ot - 1, arg1, 0 );
     }
 }
-#endif
 
 /*
 ================
