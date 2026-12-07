@@ -898,10 +898,10 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
     s32 slot;
     s32 id;
     s32 icon;
-    s32 clut;
+    s32 row;    // RULE-EXCEPTION: R30, also the icon's CLUT column in the first loop: retail
+                // keeps both in one register (s3); a CLUT local of its own moves row to s0
     s32 y;
     s32 w;
-    s32 row;
     char *text;
     s32 left;
     s32 top;
@@ -936,25 +936,25 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
                 switch ( list ) {
                 case 0:
                     icon = 0x104;
-                    clut = 2;
+                    row = 2;
                     break;
                 case 1:
                     icon = 0x105;
-                    clut = 0;
+                    row = 0;
                     break;
                 case 2:
                     if ( ( D_8010E6C0[slot] >> 4 ) & 1 ) {
                         icon = 0x107;
-                        clut = 11;
+                        row = 11;
                     } else {
                         icon = 0x106;
-                        clut = 1;
+                        row = 1;
                     }
                     break;
                 }
                 panel->unk_6 = func_8005CA40( win, i + win->unk_22, shade );
                 func_80057310( i % scale * 112 | 12, i / scale * 12 + 12, 12, 12, icon % 20 * 12,
-                               icon / 20 * 12, clut * 16, 0x1F3 );
+                               icon / 20 * 12, row * 16, 0x1F3 );
             }
         }
         // R36 guess: retail counts on to D_800D2E94 here with an empty body (code compiled out)
@@ -1062,10 +1062,9 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
     }
 }
 #else
-// Not matched (draft): registers only, 8 words. row takes s0 where retail has s3, and loop 2
-// loads the entry straight into id's register where retail (and EU) test it in v1 and copy it
-// to s1. Tried for the copy: id set before or inside the test, u8/s16 id, id also set in loop 1
-// (spills). The permuter's best states only move temporaries.
+// Not matched (draft): registers only, 3 words. Loop 2 loads the entry straight into id's
+// register where retail (and EU) test it in v1 and copy it to s1. Tried: id set before or inside
+// the test, u8/s16 id, id also set in loop 1 (spills), id as icon or y, a slot local.
 
 // interim: the .sdata literals of func_8005CBB8, named while it is still asm (its C will
 // use them as string literals)
