@@ -4,6 +4,8 @@
 #include "common.h"
 #include "main/main.h"
 
+#include <inline_c.h>
+
 // BUG: the original compiled this unit against a pointer declaration of 13CAC's layer counts
 // D_8012D790 (decision I): only the unreachable func_800770C4 reads it, as a pointer.
 // RULE-EXCEPTION: R2, retail loads it as an s32 * and stores through it; no declaration shared
@@ -508,7 +510,123 @@ void func_800770C4( u_long *ot, s32 buf, UnkCtx_80071C48 *ctx )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80077180);
+/*
+================
+func_80077180
+
+Draws the first object of rec's TMD model (its matrix set on the GTE) from the primitives at
+*ft3 and *f3: first its run of mode 0x25 packets (textured, flat, not lit) as POLY_FT3s, then
+its run of mode 0x21 (flat, not lit) as POLY_F3s, each one facing the camera (or two-sided,
+mode bit 0x2) and in front (depth below 0x800) into ot at its depth (layer 2) or its depth / 32.
+rec's flag 0x8 takes the colour from unk_6C, 0x10 makes the textured ones opaque, 0x4 puts them
+on CLUT row unk_2 (8: black and opaque); *ft3 and *f3 are left at the next free primitives
+================
+*/
+void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32 layer )
+{
+    UnkCtx_80071C48     *ctx;
+    UnkTmd_800789BC     *tmd;
+    UnkTmdTNF3_80077180 *tnf3;
+    UnkTmdNF3_80077180  *nf3;
+    POLY_FT3            *pft3;
+    POLY_F3             *pf3;
+    SVECTOR             *vert;
+    u_long              *p;
+    long                opz;
+    u_long              otz;
+    u_long              i;
+
+    tmd = &rec->unk_54;
+    tmd->unk_8 = (u_long *)tmd->unk_4;
+    tmd->unk_C = tmd->unk_4 + tmd->unk_8[0];
+    tmd->unk_10 = tmd->unk_4 + tmd->unk_8[2];
+    tmd->unk_14 = tmd->unk_4 + tmd->unk_8[4];
+    i = 0;
+    ctx = D_800D2DB8;
+    p = (u_long *)tmd->unk_14;
+    pft3 = *ft3;
+    pf3 = *f3;
+    while ( ( ( (UnkTmdHdr_8006C864 *)p )->mode & 0x25 ) == 0x25 && i < tmd->unk_8[5] ) {
+        ctx->unk_7534.cd = ( (UnkTmdHdr_8006C864 *)p )->mode;
+        p++;
+        tnf3 = (UnkTmdTNF3_80077180 *)p;
+        vert = (SVECTOR *)tmd->unk_C;
+        gte_ldv3( &vert[tnf3->v0], &vert[tnf3->v1], &vert[tnf3->v2] );
+        gte_rtpt();
+        gte_nclip();
+        gte_stopz( &opz );
+        gte_avsz3();
+        if ( ( ctx->unk_7534.cd & 0x2 ) || opz > 0 ) {
+            gte_stsxy3( &pft3->x0, &pft3->x1, &pft3->x2 );
+            gte_stotz( &otz );
+            if ( otz < 0x800 ) {
+                if ( rec->unk_1 & 0x10 ) {
+                    pft3->code = ctx->unk_7534.cd & 0xFC;
+                } else {
+                    pft3->code = ctx->unk_7534.cd & 0xFE;
+                }
+                if ( rec->unk_1 & 0x8 ) {
+                    setRGB0( pft3, rec->unk_6C[0], rec->unk_6C[1], rec->unk_6C[2] );
+                } else {
+                    setRGB0( pft3, tnf3->r0, tnf3->g0, tnf3->b0 );
+                }
+                setUV3( pft3, tnf3->tu0, tnf3->tv0, tnf3->tu1, tnf3->tv1, tnf3->tu2, tnf3->tv2 );
+                pft3->tpage = tnf3->tpage;
+                pft3->clut = tnf3->clut;
+                if ( rec->unk_1 & 0x4 ) {
+                    pft3->clut &= 0xFFC0;
+                    if ( rec->unk_2 == 8 ) {
+                        setRGB0( pft3, 0, 0, 0 );
+                        setSemiTrans( pft3, 0 );
+                    } else {
+                        pft3->clut |= rec->unk_2;
+                    }
+                }
+                if ( layer == 2 ) {
+                    addPrim( ot + otz, pft3 );
+                } else {
+                    addPrim( ot + ( otz >> 5 ), pft3 );
+                }
+                pft3++;
+            }
+        }
+        p += sizeof( UnkTmdTNF3_80077180 ) / sizeof( u_long );
+        i++;
+    }
+    while ( ( ( (UnkTmdHdr_8006C864 *)p )->mode & 0x25 ) == 0x21 && i < tmd->unk_8[5] ) {
+        ctx->unk_7534.cd = ( (UnkTmdHdr_8006C864 *)p )->mode;
+        p++;
+        nf3 = (UnkTmdNF3_80077180 *)p;
+        vert = (SVECTOR *)tmd->unk_C;
+        gte_ldv3( &vert[nf3->v0], &vert[nf3->v1], &vert[nf3->v2] );
+        gte_rtpt();
+        gte_nclip();
+        gte_stopz( &opz );
+        gte_avsz3();
+        if ( ( ctx->unk_7534.cd & 0x2 ) || opz > 0 ) {
+            gte_stsxy3( &pf3->x0, &pf3->x1, &pf3->x2 );
+            gte_stotz( &otz );
+            if ( otz < 0x800 ) {
+                pf3->code = ctx->unk_7534.cd & 0xF0;
+                if ( rec->unk_1 & 0x8 ) {
+                    setRGB0( pf3, rec->unk_6C[0], rec->unk_6C[1], rec->unk_6C[2] );
+                } else {
+                    setRGB0( pf3, nf3->r0, nf3->g0, nf3->b0 );
+                }
+                if ( layer == 2 ) {
+                    addPrim( ot + otz, pf3 );
+                } else {
+                    addPrim( ot + ( otz >> 5 ), pf3 );
+                }
+                pf3++;
+            }
+        }
+        p += sizeof( UnkTmdNF3_80077180 ) / sizeof( u_long );
+        i++;
+    }
+    *ft3 = pft3;
+    *f3 = pf3;
+}
 
 /*
 ================
