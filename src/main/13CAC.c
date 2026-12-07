@@ -1557,7 +1557,7 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
     unkTile_t           *tiles;
     POLY_FT4            *ft4;
     unk800E1140Entry_t  *entry;
-    u32                 *depth;
+    s32                 *depth;
     s32                 *count;
     u8                  *ft4Flag;
     DVECTOR             *pts;
@@ -1777,7 +1777,7 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
     POLY_FT4            *ft4;
     POLY_FT4            *semi;
     unk800E1140Entry_t  *entry;
-    u32                 *depth;
+    s32                 *depth;
     s32                 *count;
     u8                  *ft4Flag;
     u32                 cols;
@@ -2077,7 +2077,7 @@ void func_80029854( unk80120280_t *rec, s32 buf, s32 layer )
     u8                  *ft4Flag;
     u8                  *topFlag;
     unk800E1140Entry_t  *entry;
-    u32                 *depth;
+    s32                 *depth;
     u8                  *mask;
     u32                 row;
     u32                 col;
@@ -2948,7 +2948,7 @@ void func_8002BE88( unkActorAnim_t *anim, s32 n, s32 dy, s32 project, unk8012CD3
 {
     unk800E1140_t *list;
     POLY_FT4 *p;
-    u32 *z;
+    s32 *z;
     u16 i;
     s32 odd;
     s16 x;
@@ -3014,7 +3014,7 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
     s32                 f4;
     s32                 f10;
     unkActorAnimEntry_t *e;
-    u32                 *depth;
+    s32                 *depth;
     s32                 i;
     s32                 j;
     s32                 sx;
@@ -3192,8 +3192,8 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
                 gte_ldv3( &sv[0], &sv[1], &sv[2] );
                 gte_rtpt();
                 sv[3].vx = x + ( ( cell->unk_8[3].vx * sx ) >> 12 );
-                sv[3].vz = y;
                 sv[3].vy = yy + ( ( cell->unk_8[3].vy * sy ) >> 12 );
+                sv[3].vz = y;
                 gte_stsxy3_ft4( poly );
                 gte_ldv0( &sv[3] );
                 gte_rtps();
@@ -3237,8 +3237,8 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
                     case 2:
                         poly->u1 = poly->u3 = poly->u0 + i;
                         poly->u0 = poly->u2 = poly->u0 + i;
-                        xy[0].vx = xy[2].vx = ( ( c0->vx + i ) * sx ) >> 12;
                         amp = (s16)( anim->unk_22 / 3 );
+                        xy[0].vx = xy[2].vx = ( ( c0->vx + i ) * sx ) >> 12;
                         xy[1].vx = xy[3].vx = ( ( c0->vx + i + 1 ) * sx ) >> 12;
                         a = rsin( ( ( D_801322B8.unk_0 * 4 + i * 4 ) & 0xFFF ) << 5 ) * ( amp & 0xFF )
                             / 4096;
@@ -3267,6 +3267,9 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
                         break;
                     }
                     *depth = func_8002B7E8( poly, xy, x, yy, z, y, project, cur );
+                    if ( n ) {
+                        *depth += 0x200;
+                    }
                 } else if ( f20 ) {
                     setLineF2( &D_800D3070[half][D_80104F00.unk_8] );
                     xy[0].vx = ( D_800D2CA0.x * sx ) >> 12;
@@ -3292,13 +3295,10 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
                     *depth = func_8002B7E8( poly, xy, x, yy, z, y, project, cur );
                     if ( f2 || f100 ) {
                         *depth = n ? 0x3F7 : 0x1F7;
-                        goto banked;
+                    } else if ( n ) {
+                        *depth += 0x200;
                     }
                 }
-                if ( n ) {
-                    *depth += 0x200;
-                }
-            banked:
                 if ( pass ) {
                     *depth += pass << 11;
                 }
@@ -3356,7 +3356,7 @@ void func_8002D518( u_long **ot, s32 buf )
 {
     s32                 i;
     unk800E1140Entry_t  *entry;
-    u32                 *depth;
+    s32                 *depth;
     u_long              *top;
     unk800E1140_t       *rec;
     DR_AREA             *area;
@@ -3407,7 +3407,7 @@ void func_8002D518( u_long **ot, s32 buf )
             D_800D29C8[i] = 0;
         }
         for ( j = 0; j < rec->unk_0; j++, entry++, depth++ ) {
-            if ( *depth == 0xFFFFFFFF ) {
+            if ( *depth == -1 ) {
                 continue;
             }
             z = *depth;
