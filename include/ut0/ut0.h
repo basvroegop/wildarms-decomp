@@ -57,6 +57,14 @@ typedef struct {
     u32                 unk_2C;             // 0: character 2 shows face 3 (func_801B5A48)
 } unkCardSave_t;
 
+// A 4-bit 16 x 16 icon in the colour screen's buffers: as words for func_800A7318/func_800A735C, and as
+// 16 rows of 8 bytes, two pixels each (the low nibble is the left pixel) for func_801BBA8C's edits
+// (placeholder names, R7)
+typedef union {
+    u_long              w[0x20];
+    u8                  px[16][8];
+} unkCardIcon_t;
+
 // The primitives of the memory card screen, per frame buffer, in the data block D_80110630
 // (func_801B98AC sets them up; placeholder names, R7)
 typedef struct {
@@ -70,11 +78,12 @@ typedef struct {
     TILE                unk_470[2];         // red
     TILE                unk_490[2];         // green
     TILE                unk_4B0[2];         // blue
-    u8                  unk_4D0[0xB4];
-    u_long              unk_584[0x20];      // image buffers: a 4 x 16 icon (func_801BB6D8)
-    u_long              unk_604[0x20];
+    s16                 unk_4D0[15][3];     // the fade: colours 1..15, r, g, b times 32
+    s16                 unk_52A[15][3];     // and their steps (func_801BBA8C)
+    unkCardIcon_t       unk_584;            // image buffers: a 4 x 16 icon (func_801BB6D8)
+    unkCardIcon_t       unk_604;
     u_short             unk_684[16];        // and a 16 x 1 CLUT
-    u_long              unk_6A4[8];
+    u_short             unk_6A4[16];
 } unkCardPrims_t;
 
 // The header of a memory card file, its first 0x200 bytes (the layout of the card samples'
@@ -275,7 +284,7 @@ void func_801B9C80( lineF5_t *line, u_long *ot, unkPanel_t *panel, s32 x, s32 y,
 void func_801B9E5C( u_long *ot, s32 buf );
 void func_801BB41C( u_long *ot, s32 buf );
 void func_801BB6D8( void );
-void func_801BBA8C( void );
+void func_801BBA8C( s32 pad );
 void func_801BCEAC( s32 pad );
 void func_801BD438( u_long *ot, s32 buf );
 void func_801BD84C( void );
