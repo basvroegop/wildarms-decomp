@@ -826,8 +826,8 @@ INCLUDE_ASM("asm/main/nonmatchings/712B4", func_80083C74);
 #ifdef NON_MATCHING
 // NON_MATCHING: same calls, CFG and frame as retail (the frame with the declared, unused move of
 // decision B2, sweep 2026-12-01, as func_800846F4). Left (with the loose D_800D2DFA of
-// decision N; cost loaded first, as US and EU, lane 51): two register swaps, the step byte in
-// $a1 for $a0 at character 1, and time/&unit->unk_194 in $s0/$s1 (US 15 words, EU@cdk 15)
+// decision N; lane 51: cost loaded first, dist set in both branches): one register swap, the
+// step byte in $a1 for $a0 at character 1 (US 6 words, EU@cdk 6 at the kind loop)
 /*
 ================
 func_80083C74
@@ -857,7 +857,7 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     s32                 i;
     s32                 sound;
     s32                 id;
-    s32                 time;
+    s32                 dist;
     s32                 cost;
 
     switch ( ctx->unk_30 ) {
@@ -933,12 +933,13 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                     cmd = unit->unk_128;
                     if ( cmd->unk_1 == 0 || cmd->unk_1 == 5 ) {
                         target = &ctx->unk_64[cmd->unk_4].unk_1C[cmd->unk_6];
-                        func_8006D158( &unit->unk_194, unit->unk_104 + target->unk_104 );
+                        dist = unit->unk_104 + target->unk_104;
+                        func_8006D158( &unit->unk_194, dist );
                         func_8007D184( ctx, unit, target );
                     } else {
-                        time = func_8006FF60( ctx, cmd->unk_4, cmd->unk_6, unit->unk_104 );
-                        func_8006D158( &unit->unk_194, time );
-                        func_8007B138( ctx, &unit->unk_194, time / 20 );
+                        dist = func_8006FF60( ctx, cmd->unk_4, cmd->unk_6, unit->unk_104 );
+                        func_8006D158( &unit->unk_194, dist );
+                        func_8007B138( ctx, &unit->unk_194, dist / 20 );
                     }
                     unit->unk_18D = 0;
                     unit->unk_18E = 12;
