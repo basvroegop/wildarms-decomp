@@ -204,7 +204,6 @@ extern unkPanel_t   D_800DFF40;         // a panel (97C70, 9E058, 9EC7C); owner 
 extern s32          D_800D2644;
 extern s32          D_800D2648;
 extern s32          D_800D264C;
-extern char         D_800D2650[];       // "%7ld" of func_80053598, while it is asm
 extern u8           D_800D2655;         /* the font of D_8001F110 (func_80054A38) */
 extern s32          D_800D2658;         /* panels in D_8012CF20 */
 extern s32          D_800D265C;         /* sprites in D_8012F2C0 */
