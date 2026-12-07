@@ -1533,9 +1533,9 @@ left, all register choice (below). Forms the bytes force, each worth a second lo
 - setTileXY4's word copies (the deferred DVECTOR-as-word row)
 - the stores through ft4 and top themselves, the spelling func_800286F4 needs (same bytes here)
 
-Left (lane main-49): 17 words, the same residue in US (2.7.2) and EU (cdk), so a spelling:
-- the map read adds the index first (addu v0,v0,map; retail map first); map[x + ofs], *( map
-  + ofs + x ), ( map + ofs )[x] and an unsigned ofs do not give it
+Left (lane main-49): 16 words, the same residue in US (2.7.2) and EU (cdk), so a spelling.
+cell = &map[ofs + x]; id = *cell; (as func_800286F4 reads its cell) is what adds the map base
+first, as retail (a plain map[ofs + x] adds the index first: 17 words in both)
 - the column registers rotate: x, col, flip in $t8, $t7, $t6 (retail $t6, $t8, $t7); global
   allocation order (lane main-13 found x one weighted use short with the embedded wrap)
 ================
@@ -1552,6 +1552,7 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
     u32                 cols;
     u32                 rows;
     u16                 *map;
+    u16                 *cell;
     unkTile_t           *tiles;
     POLY_FT4            *ft4;
     unk800E1140Entry_t  *entry;
@@ -1645,7 +1646,8 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
             if ( wrapX && x >= wrapX ) {
                 x = startX;
             }
-            id = map[ofs + x];
+            cell = &map[ofs + x];
+            id = *cell;
             tile = &tiles[id & 0xFFF];
             flip = ( id & 0x1000 ) >> 12;
             upper = tile->unk_6;
