@@ -601,15 +601,6 @@ void func_80053358( void )
     }
 }
 
-INCLUDE_RODATA("asm/main/nonmatchings/41554", D_8001169C);
-
-INCLUDE_RODATA("asm/main/nonmatchings/41554", D_800116A8);
-
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_80053598);
-#ifdef NON_MATCHING
-// not exact (23 of 681 words): same size, frame, CFG, calls and stores; registers only (the
-// play time: the /60 constant in $s1, not $s2, and hours/minutes swap $s0/$s2; the icon id and
-// palette swap $t1 and $v1). Open
 /*
 ================
 func_80053598
@@ -644,7 +635,7 @@ void func_80053598( u_long *ot, s32 buf )
     if ( !( D_800D2C50 & 0x60000006 ) && D_8012D108.unk_54 != 0 && ( D_800D2C38 | D_800D2C7C ) == 0 ) {
         D_800D2554.unk_0 = 8;
         hours = D_8012D108.unk_58 / 3600;
-        minutes = D_8012D108.unk_58 / 60 - hours * 60;
+        minutes = D_8012D108.unk_58 / 60 % 60;
         func_80057ADC( ot, &D_80117A18 );
         if ( D_8012D108.unk_56 != 0 ) {
             func_80057704( 12, 10, D_800D2558, 0, "%02d:%02d", hours, minutes );
@@ -708,9 +699,8 @@ void func_80053598( u_long *ot, s32 buf )
                     func_80057394( 10, 8, 16, 16, D_8012CC18.unk_AE * 16, 0x68, 0x3F0, D_8012CC18.unk_AE + 0x100 );
                     func_80057424( 0x380, 0x100 );
                 } else {
-                    id = D_8012CC18.unk_AE;
-                    if ( id >= 0x100 ) {
-                        if ( id / 16 & 1 ) {
+                    if ( D_8012CC18.unk_AE >= 0x100 ) {
+                        if ( D_8012CC18.unk_AE / 16 & 1 ) {
                             id = 0x107;
                             pal = 11;
                         } else {
@@ -718,6 +708,7 @@ void func_80053598( u_long *ot, s32 buf )
                             pal = 1;
                         }
                     } else {
+                        id = D_8012CC18.unk_AE;
                         pal = D_80011C3C[id]->unk_0;
                     }
                     func_80057394( 10, 10, 12, 12, id % 20 * 12, id / 20 * 12, pal * 16, 0x1F3 );
@@ -771,7 +762,6 @@ void func_80053598( u_long *ot, s32 buf )
         }
     }
 }
-#endif
 
 /*
 ================
