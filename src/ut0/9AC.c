@@ -258,11 +258,7 @@ void func_801B0AD4( u_long *ot, s32 buf )
         func_80057310( i * 0x30 + 0x10, 0x28, 0x30, 0x10, 0, i * 16 + 0x60, 0x1A0, 0x1E6 );
     }
     for ( i = 0; i < 2; i++ ) {
-        if ( D_801BFA08[i] == -1 ) {
-            D_8012F2A8.unk_6 = 0x20;
-        } else {
-            D_8012F2A8.unk_6 = 0x80;
-        }
+        D_8012F2A8.unk_6 = ( D_801BFA08[i] == -1 ) ? 0x20 : 0x80;
         func_80057310( 0x10, i * 0x38 + 0x3F, 0x20, 0xC, i * 32, 0xC0, 0x1A0, 0x1E6 );
     }
     D_8012F2A8.unk_6 = 0x80;
