@@ -236,10 +236,11 @@ void func_80060B6C( unkWindow_t *win )
 
 INCLUDE_ASM("asm/main/nonmatchings/4F968", func_80060B94);
 #ifdef NON_MATCHING
-// not exact (7 words): the opening test. Retail loads unk_24 before unk_20 and does the sll of
-// its sign extension before the branch (the sra lands in the delay slot); GCC loads unk_20 first
-// and extends after the branch. Same calls, CFG and registers; s32/u16 sel and declaration order
-// are worse or flat (register/schedule wall, permuter)
+// not exact (7 words): the opening test. Retail (and EU's cdk build) loads unk_24 before unk_20
+// and does the sll of sel's sign extension before the branch, the sra in the fall-through; GCC
+// extends both after the branch, and an s32 sel or a copy in the first block becomes one lh. The
+// split needs a shift in the first block that we have no source for. Same calls, CFG and
+// registers; 30 min of permuter (4 families) found only do { } while ( 0 ) states
 /*
 ================
 func_80060B94
