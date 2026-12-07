@@ -580,6 +580,10 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   een `guess:`). De opmerkingen met unitnamen in de subsysteemheaders volgen de split van 48D0C en 827E4.
   Open: `unkCardHeader_t` volgt de `_CARD`-layout van de SDK-samples uit het geheugen van de worker (de samples zitten niet
   in de zip); `guess:`-commentaar staat er sinds lane 28.
+- **Bekende spelling (lane 33): een lus met de test bovenaan.** Waar retail test-bovenaan-en-terugspringen heeft (een
+  `firstfile`/`nextfile`-lus), komt dat uit *eerste element apart + `while ( next(...) )`*: GCC voegt de twee gelijke
+  staarten samen tot retails vorm. `while`/`for`/`for (;;)` zetten de test onderaan. Een binnenlus die retail aflopend
+  toont, kan in de bron oplopend staan (`for ( j = 0; j < 15; j++ )`); GCC keert hem zelf om (ut0 `func_801B2B50`).
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
