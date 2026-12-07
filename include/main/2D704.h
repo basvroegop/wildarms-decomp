@@ -68,8 +68,6 @@ extern s16  D_8012D828[];           // a trail (func_80040C64 fills 16 entries):
 extern s16  D_8012D880[];           // direction,
 extern s32  D_8012DAC0[];           // x
 extern s32  D_8012DB38[];           // and z
-extern RECT D_800D2CA0;             // .sbss common (13CAC reads it too): four halfwords, func_80041AE8
-                                    // sets 0, 0, D_800D305C, D_800D3060
 extern s32  D_8010E160;             // in the range of D_8010DFB8 (see 74684's D_8010E14C)
 extern u8   D_80134B58[6][6];       // .bss: the quarter-tile attributes around a place
                                     // (func_800437C0), two rows and columns per tile
