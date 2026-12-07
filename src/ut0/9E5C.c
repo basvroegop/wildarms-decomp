@@ -5,7 +5,7 @@
 #include "ut0/ut0.h"
 
 #ifdef NON_MATCHING
-// NON_MATCHING: same size as retail; 67 of 1392 words differ, all in the turning states (registers).
+// NON_MATCHING: same size as retail; 13 of 1392 words differ: x2 and y2 of the turning states swap $s2 and $s3.
 /*
 ================
 func_801B9E5C
@@ -77,10 +77,10 @@ void func_801B9E5C( u_long *ot, s32 buf )
         y0 = 96 - ( 68 * rsin( D_801BF9B8 ) + 68 * rcos( D_801BF9B8 ) ) / ONE;
         x1 = 88 - ( -68 * rcos( D_801BF9B8 ) - 68 * rsin( D_801BF9B8 ) ) / ONE;
         y1 = 96 - ( -68 * rsin( D_801BF9B8 ) + 68 * rcos( D_801BF9B8 ) ) / ONE;
-        x2 = 88 - ( 68 * rcos( D_801BF9B8 ) + 68 * rsin( D_801BF9B8 ) ) / ONE;
-        y2 = 96 - ( 68 * rsin( D_801BF9B8 ) - 68 * rcos( D_801BF9B8 ) ) / ONE;
-        x3 = 88 - ( -68 * rcos( D_801BF9B8 ) + 68 * rsin( D_801BF9B8 ) ) / ONE;
-        y3 = 96 - ( -68 * rsin( D_801BF9B8 ) - 68 * rcos( D_801BF9B8 ) ) / ONE;
+        x2 = 88 - ( 68 * rcos( D_801BF9B8 ) - -68 * rsin( D_801BF9B8 ) ) / ONE;
+        y2 = 96 - ( 68 * rsin( D_801BF9B8 ) + -68 * rcos( D_801BF9B8 ) ) / ONE;
+        x3 = 88 - ( -68 * rcos( D_801BF9B8 ) - -68 * rsin( D_801BF9B8 ) ) / ONE;
+        y3 = 96 - ( -68 * rsin( D_801BF9B8 ) + -68 * rcos( D_801BF9B8 ) ) / ONE;
         x0 += D_80134268.unk_8;
         y0 += D_80134268.unk_A;
         x1 += D_80134268.unk_8;
