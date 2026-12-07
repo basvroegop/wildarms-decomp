@@ -323,7 +323,6 @@ void func_801BBA3C( void )
     D_8012D228.unk_1A = ( D_8012D228.unk_1A | 0x80 ) & 0x81;
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_801BBA8C
@@ -643,6 +642,8 @@ void func_801BBA8C( s32 pad )
                 D_801BF9E0[i + 2] = 1;
             }
         } else if ( D_801BF9EC >= 184 ) {
+            // the wide button: each bound is its own test in retail (four slti); in one && chain
+            // GCC merges each pair into an unsigned range test
             if ( D_801BF9EC < 216 ) {
                 if ( D_801BF9F0 >= 196 ) {
                     if ( D_801BF9F0 < 208 ) {
@@ -689,9 +690,6 @@ void func_801BBA8C( s32 pad )
         }
     }
 }
-#else
-INCLUDE_ASM("asm/ut0/nonmatchings/9E5C", func_801BBA8C);
-#endif
 
 /*
 ================
