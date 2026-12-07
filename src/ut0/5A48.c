@@ -323,6 +323,8 @@ void func_801B6EAC( void )
 // $a0 where retail has $a1 (case 0's row offset and inner counter move with it). Case 11 (first file +
 // while nextfile), case 21's copy (`*( row + file )`), x as i and the moved flag as file match; tried
 // without effect or worse: j merged with i, file or y, case 0's inner counter as j or y
+// Lane 42: greg order j 15555 (14/27), i 14545, file 13600, row 10769; retail wants file in $v1
+// (beside event), row $a0, j $a1. Case 14's loop on file, i or y instead of j: 2 words shorter.
 /*
 ================
 func_801B6F28
