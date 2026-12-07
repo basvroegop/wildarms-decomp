@@ -5,7 +5,7 @@
 #include "ut0/ut0.h"
 
 #ifdef NON_MATCHING
-// NON_MATCHING: first draft, not yet compiled against retail (the build host hung; lane 30).
+// NON_MATCHING: compiled; 0x1548 of 0x15C0 bytes, ~594 instruction lines differ (lane 30, WIP).
 /*
 ================
 func_801B9E5C
@@ -27,7 +27,6 @@ void func_801B9E5C( u_long *ot, s32 buf )
     s32 y2;
     s32 x3;
     s32 y3;
-    s32 d;
     s32 i;
     u_short colour;
     s32 r;
@@ -50,20 +49,28 @@ void func_801B9E5C( u_long *ot, s32 buf )
         x1 = 88 - -68 * rcos( D_801BF9B8 ) / ONE;
         x2 = 88 - 68 * rcos( D_801BF9B8 ) / ONE;
         x3 = 88 - -68 * rcos( D_801BF9B8 ) / ONE;
+        x0 += D_80134268.unk_8;
+        x1 += D_80134268.unk_8;
+        y0 = y1 = D_80134268.unk_A + 28;
+        x2 += D_80134268.unk_8;
+        x3 += D_80134268.unk_8;
+        y2 = y3 = D_80134268.unk_A + 164;
         D_801BF9B8 = ( D_801BF9B8 + 0x40 ) & 0xFFF;
-        setXY4( &D_801BF9A8->unk_0[buf], x0 + D_80134268.unk_8, D_80134268.unk_A + 28,
-                x1 + D_80134268.unk_8, D_80134268.unk_A + 28, x2 + D_80134268.unk_8,
-                D_80134268.unk_A + 164, x3 + D_80134268.unk_8, D_80134268.unk_A + 164 );
+        setXY4( &D_801BF9A8->unk_0[buf], x0, y0, x1, y1, x2, y2, x3, y3 );
         break;
     case 3:
         y0 = 96 - 68 * rcos( D_801BF9B8 ) / ONE;
         y1 = 96 - 68 * rcos( D_801BF9B8 ) / ONE;
         y2 = 96 - -68 * rcos( D_801BF9B8 ) / ONE;
         y3 = 96 - -68 * rcos( D_801BF9B8 ) / ONE;
+        y0 += D_80134268.unk_A;
+        y1 += D_80134268.unk_A;
+        x0 = x2 = D_80134268.unk_8 + 20;
+        y2 += D_80134268.unk_A;
+        x1 = x3 = D_80134268.unk_8 + 156;
+        y3 += D_80134268.unk_A;
         D_801BF9B8 = ( D_801BF9B8 + 0x40 ) & 0xFFF;
-        setXY4( &D_801BF9A8->unk_0[buf], D_80134268.unk_8 + 20, y0 + D_80134268.unk_A,
-                D_80134268.unk_8 + 156, y1 + D_80134268.unk_A, D_80134268.unk_8 + 20,
-                y2 + D_80134268.unk_A, D_80134268.unk_8 + 156, y3 + D_80134268.unk_A );
+        setXY4( &D_801BF9A8->unk_0[buf], x0, y0, x1, y1, x2, y2, x3, y3 );
         break;
     case 4:
         x0 = 88 - ( 68 * rcos( D_801BF9B8 ) - 68 * rsin( D_801BF9B8 ) ) / ONE;
@@ -74,40 +81,46 @@ void func_801B9E5C( u_long *ot, s32 buf )
         y2 = 96 - ( 68 * rsin( D_801BF9B8 ) - 68 * rcos( D_801BF9B8 ) ) / ONE;
         x3 = 88 - ( -68 * rcos( D_801BF9B8 ) + 68 * rsin( D_801BF9B8 ) ) / ONE;
         y3 = 96 - ( -68 * rsin( D_801BF9B8 ) - 68 * rcos( D_801BF9B8 ) ) / ONE;
+        x0 += D_80134268.unk_8;
+        y0 += D_80134268.unk_A;
+        x1 += D_80134268.unk_8;
+        y1 += D_80134268.unk_A;
+        x2 += D_80134268.unk_8;
+        y2 += D_80134268.unk_A;
+        x3 += D_80134268.unk_8;
+        y3 += D_80134268.unk_A;
         D_801BF9B8 = ( D_801BF9B8 + 0x40 ) & 0xFFF;
-        setXY4( &D_801BF9A8->unk_0[buf], x0 + D_80134268.unk_8, y0 + D_80134268.unk_A,
-                x1 + D_80134268.unk_8, y1 + D_80134268.unk_A, x2 + D_80134268.unk_8,
-                y2 + D_80134268.unk_A, x3 + D_80134268.unk_8, y3 + D_80134268.unk_A );
+        setXY4( &D_801BF9A8->unk_0[buf], x0, y0, x1, y1, x2, y2, x3, y3 );
         break;
     case 5:
         setXYWH( &D_801BF9A8->unk_50[buf], D_80134268.unk_8 + 20,
-                 D_80134268.unk_A + 156 - D_801BF9B8 / 2, 136, 136 );
+                 D_80134268.unk_A + ( 156 - D_801BF9B8 / 2 ), 136, 136 );
         AddPrim( ot, &D_801BF9A8->unk_50[buf] );
         setXYWH( &D_801BF9A8->unk_0[buf], D_80134268.unk_8 + 20,
-                 D_80134268.unk_A + 28 - D_801BF9B8 / 2, 136, 136 );
+                 D_80134268.unk_A + ( 28 - D_801BF9B8 / 2 ), 136, 136 );
         D_801BF9B8++;
         break;
     case 6:
         setXYWH( &D_801BF9A8->unk_50[buf], D_80134268.unk_8 + 20,
-                 D_80134268.unk_A - 100 + D_801BF9B8 / 2, 136, 136 );
+                 D_80134268.unk_A + ( D_801BF9B8 / 2 - 100 ), 136, 136 );
         AddPrim( ot, &D_801BF9A8->unk_50[buf] );
         setXYWH( &D_801BF9A8->unk_0[buf], D_80134268.unk_8 + 20,
-                 D_80134268.unk_A + 28 + D_801BF9B8 / 2, 136, 136 );
+                 D_80134268.unk_A + ( D_801BF9B8 / 2 + 28 ), 136, 136 );
         D_801BF9B8++;
         break;
     case 7:
-        setXYWH( &D_801BF9A8->unk_50[buf], D_80134268.unk_8 + 148 - D_801BF9B8 / 2,
+        setXYWH( &D_801BF9A8->unk_50[buf], D_80134268.unk_8 + ( 148 - D_801BF9B8 / 2 ),
                  D_80134268.unk_A + 28, 136, 136 );
         AddPrim( ot, &D_801BF9A8->unk_50[buf] );
-        setXYWH( &D_801BF9A8->unk_0[buf], D_80134268.unk_8 + 20 - D_801BF9B8 / 2,
+        setXYWH( &D_801BF9A8->unk_0[buf], D_80134268.unk_8 + ( 20 - D_801BF9B8 / 2 ),
                  D_80134268.unk_A + 28, 136, 136 );
         D_801BF9B8++;
         break;
     case 8:
-        setXYWH( &D_801BF9A8->unk_50[buf], D_80134268.unk_8 - 108 + D_801BF9B8 / 2,
+        setXYWH( &D_801BF9A8->unk_50[buf], D_80134268.unk_8 + ( D_801BF9B8 / 2 - 108 ),
                  D_80134268.unk_A + 28, 136, 136 );
         AddPrim( ot, &D_801BF9A8->unk_50[buf] );
-        setXYWH( &D_801BF9A8->unk_0[buf], D_80134268.unk_8 + 20 + D_801BF9B8 / 2,
+        setXYWH( &D_801BF9A8->unk_0[buf], D_80134268.unk_8 + ( D_801BF9B8 / 2 + 20 ),
                  D_80134268.unk_A + 28, 136, 136 );
         D_801BF9B8++;
         break;
