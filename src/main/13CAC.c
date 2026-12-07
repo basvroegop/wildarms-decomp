@@ -3045,6 +3045,8 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
     DVECTOR             *c2;
     DVECTOR             *c3;
     DVECTOR             xy[4];
+    // R36: declared, unused; EU (cdk) keeps the same 0x10 (make eucheck: source)
+    VECTOR              vec;
     SVECTOR             sv[4];
 
     cur = &D_8012CD38;
