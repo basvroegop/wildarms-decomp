@@ -2394,8 +2394,6 @@ void func_80181BB8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_80181EE4);
-#ifdef NON_MATCHING
 /*
 ================
 func_80181EE4
@@ -2409,10 +2407,6 @@ growth round, at step 3 one reaching 0 goes. When none counts as left, step 2 hi
 the groups in ctx->unk_54 (func_800A1C3C), runs func_8017CC44 kinds 0x50 and 0x51 at the place
 func_8006FC2C gives for the unit's command target and moves on to 3; step 3 ends the record
 and takes one from D_800D3034
-NON_MATCHING: 7 words, a register swap: retail keeps unit in $fp and move in $s7, this spelling
-the other way round (same instructions otherwise; frame exact with the B3/B2 view). Tried: move
-or entry->unk_4 for each access, declaration order, nested ifs, move set in step 1 too (2 words
-in US but 73 in EU, against 38), two permuter runs (4 min; only fake states reach 0)
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -2445,12 +2439,13 @@ s32 func_80181EE4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
                 func_80078A7C( entry->unk_2, entry->unk_1 );
                 model->unk_1 |= 0x1;
-                entry->unk_4.unk_1C.vy = angle;
-                entry->unk_4.unk_1C.vx = 0;
-                entry->unk_4.unk_1C.vz = 0;
-                func_8006CF9C( func_800A1918( &entry->unk_4, entry->unk_4.unk_1C.vy, entry->unk_4.unk_1C.vz ),
+                move = &entry->unk_4;
+                move->unk_1C.vy = angle;
+                move->unk_1C.vx = 0;
+                move->unk_1C.vz = 0;
+                func_8006CF9C( func_800A1918( move, move->unk_1C.vy, move->unk_1C.vz ),
                                &model->unk_4 );
-                model->unk_4.unk_4.vy = -entry->unk_4.unk_1C.vy + 0x400;
+                model->unk_4.unk_4.vy = -move->unk_1C.vy + 0x400;
                 model->unk_4.unk_1C.vx = model->unk_4.unk_1C.vy = 0;
                 model->unk_2 = 8;
                 model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0x80;
@@ -2506,4 +2501,3 @@ s32 func_80181EE4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         break;
     }
 }
-#endif
