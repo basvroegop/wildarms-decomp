@@ -145,7 +145,7 @@ void func_800A8950( UnkStruct_800A8950 *rec, s32 slot, s32 idx, s32 part )
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A8D44);
 #ifdef NON_MATCHING
-// NON_MATCHING: first draft; 926 of 1035 words off (size 0x102C vs 0x100C)
+// NON_MATCHING: registers/scheduling left: colour and x go through $t1 in retail, slot giv registers swapped in the first loop and in the portrait loop; size 0x1008 vs 0x100C
 /*
 ================
 func_800A8D44
@@ -160,28 +160,30 @@ void func_800A8D44( u_long *ot, s32 buf )
     s32 slot;
     s32 i;
     s32 part;
+    s32 entry;
     s32 id;
-    s32 face;
-    s32 u;
     s32 x;
+    s32 colour;
     unkCharacter_t *ch;
 
-    id = D_8010E6C0[D_800DD4C8.unk_24[0]];
+    entry = D_8010E6C0[D_800DD4C8.unk_24[0]];
     for ( slot = 0; slot < 3; slot++ ) {
         if ( D_80133DD8.unk_8.unk_0[slot] != -1 ) {
             D_800D2B50[slot] = 0;
             ch = &D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[slot]];
             for ( part = 0; part < 5; part++ ) {
-                if ( ( D_800139CC[id].unk_1 >> ( 4 - part ) ) & 1 ) {
+                if ( ( D_800139CC[entry].unk_1 >> ( 4 - part ) ) & 1 ) {
                     break;
                 }
             }
             if ( part == 5 ) {
                 D_800D2B50[slot] = 0x7FFE;
-            } else if ( !( ( D_800139CC[id].unk_0_0 >> D_80133DD8.unk_8.unk_0[slot] ) & 1 ) ) {
+            } else if ( ( D_800139CC[entry].unk_0_0 >> D_80133DD8.unk_8.unk_0[slot] ) & 1 ) {
+                if ( ch->unk_24[part] == entry ) {
+                    D_800D2B50[slot] = 1000;
+                }
+            } else {
                 D_800D2B50[slot] = 0x7FFF;
-            } else if ( ch->unk_24[part] == id ) {
-                D_800D2B50[slot] = 1000;
             }
             // ch is read as the UnkStruct_800A8950 func_800A8950 takes (see 33EE8's func_80046274)
             func_800A8950( (UnkStruct_800A8950 *)ch, slot, D_800DD4C8.unk_24[0], part );
@@ -208,17 +210,17 @@ void func_800A8D44( u_long *ot, s32 buf )
                     func_80057704( slot * 38 + 168, i * 8 + 40, D_800D2558, 1, D_800D2984,
                                    D_800DD56C[slot].unk_0[i] );
                     if ( D_800DD56C[slot].unk_0[i] != D_800DD56C[slot].unk_10[i] ) {
-                        func_80057704( slot * 38 + 189, i * 8 + 40,
-                                       D_800DD56C[slot].unk_0[i] < D_800DD56C[slot].unk_10[i] ? 3 : 7,
-                                       1, D_800D2984, D_800DD56C[slot].unk_10[i] );
+                        colour = D_800DD56C[slot].unk_0[i] < D_800DD56C[slot].unk_10[i] ? 3 : 7;
+                        func_80057704( slot * 38 + 189, i * 8 + 40, colour, 1, D_800D2984,
+                                       D_800DD56C[slot].unk_10[i] );
                     }
                 }
                 func_80057704( slot * 38 + 168, 96, D_800D2558, 1, D_800D2988,
                                D_800DD56C[slot].unk_0[7] );
                 if ( D_800DD56C[slot].unk_0[7] != D_800DD56C[slot].unk_10[7] ) {
-                    func_80057704( slot * 38 + 189, 96,
-                                   D_800DD56C[slot].unk_0[7] < D_800DD56C[slot].unk_10[7] ? 3 : 7, 1,
-                                   D_800D2988, D_800DD56C[slot].unk_10[7] );
+                    colour = D_800DD56C[slot].unk_0[7] < D_800DD56C[slot].unk_10[7] ? 3 : 7;
+                    func_80057704( slot * 38 + 189, 96, colour, 1, D_800D2988,
+                                   D_800DD56C[slot].unk_10[7] );
                 }
             }
         }
@@ -270,19 +272,19 @@ void func_800A8D44( u_long *ot, s32 buf )
     for ( slot = 0; slot < 3; slot++ ) {
         if ( D_80133DD8.unk_8.unk_0[slot] != -1 ) {
             D_800DD50C.unk_6 = 128;
-            face = func_80045F84( D_80133DD8.unk_8.unk_0[slot] );
+            id = func_80045F84( D_80133DD8.unk_8.unk_0[slot] );
             if ( D_800D2B50[slot] == 0x7FFF ) {
-                u = 48;
+                i = 48;
                 D_800DD50C.unk_6 = 64;
             } else {
-                u = D_800D2B50[slot] != 0x7FFE ? 24 : 0;
+                i = D_800D2B50[slot] != 0x7FFE ? 24 : 0;
             }
             if ( D_800D2B58 == 0 || D_800D2B58 >= 102 ) {
                 x = slot * 38 + 14;
             } else {
                 x = slot * 38 + 174;
             }
-            func_80057310( x, 6, 24, 32, face % 2 * 72 + u, face / 2 * 32 + 192, face * 16, 492 );
+            func_80057310( x, 6, 24, 32, id % 2 * 72 + i, id / 2 * 32 + 192, id * 16, 492 );
             func_80057424( 960, 448 );
         }
     }
