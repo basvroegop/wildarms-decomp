@@ -416,7 +416,12 @@ void func_80076B88( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, VECTOR *
     s32             dz;
     u32             g;
     s32             i;
+    MATRIX          m;
+    VECTOR          *o;
+    unk8012CD38_t   *w;
 
+    o = out;
+    w = view;
     ctx = D_800D2DB8;
     tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
     tex->unk_2A = *tex->unk_C;
@@ -438,7 +443,7 @@ void func_80076B88( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, VECTOR *
             tex->unk_10 = (UnkTexHdr_8006C95C *)( tex->unk_0 + *tex->unk_C );
             tex->unk_C++;
             if ( ( tex->unk_10->unk_2 & 0xF ) == 0xC ) {
-                func_8006751C( tex, out, view, dx, dz );
+                func_8006751C( tex, o, w, dx, dz );
                 SetRotMatrix( &ctx->unk_6D40 );
                 SetTransMatrix( &ctx->unk_7024.unk_A4 );
                 func_80067354( tex->unk_10, tex->unk_24, ot, 9, flag );
