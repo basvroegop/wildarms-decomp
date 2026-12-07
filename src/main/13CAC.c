@@ -2983,6 +2983,24 @@ void func_8002BE88( unkActorAnim_t *anim, s32 n, s32 dy, s32 project, unk8012CD3
 }
 
 #ifdef NON_MATCHING
+// NON_MATCHING: same instructions as retail but for three things. (1) depth and i swap $s2/$s3
+// (global-alloc priority: i 74 refs over 615 insns beats depth 75 over 668; moving i = 0, the
+// increments, the inner loop's spelling: no change). (2) Retail reads D_800D2CA0.x through $gp:
+// 13CAC's .sbss is still asm. (3) Retail's frame has 16 unread bytes between xy and sv (a
+// VECTOR-sized local, no B2 sister known); without them every sp offset is 16 off (with a
+// VECTOR there the frame is 440 as in retail and only (1) and (2) remain)
+/*
+================
+func_8002C0F8
+
+Steps anim (the frame unk_1A of entry unk_14 while the hold unk_18 runs out; unk_1C loops) and
+queues its cell's quads in D_800E1140[unk_1D / 2] (odd unk_1D: 0x200 deeper). Up to three passes:
+the anim, then copies at the D_8012D288 windows 1 and 2 (flags 0x4000, 0x8000). Flag 2 with a
+moving view goes through the GTE; flag 4 cuts the cell into 1-pixel strips (rows or columns by
+|unk_21|) that wave with rsin (or D_80106460); flag 0x20 places the D_800D3070 line from
+D_800D2CA0 instead. Returns 1 when unk_1C runs out (with unk_18 0x8000)
+================
+*/
 s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
 {
     s32                 amp;
@@ -3026,7 +3044,6 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
     DVECTOR             *c2;
     DVECTOR             *c3;
     DVECTOR             xy[4];
-    VECTOR              probe;
     SVECTOR             sv[4];
 
     cur = &D_8012CD38;
