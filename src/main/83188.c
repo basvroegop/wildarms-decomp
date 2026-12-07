@@ -373,16 +373,20 @@ two value pairs of ch
 */
 void func_8009488C( unkWindow_t *win, u_long *ot, s32 buf )
 {
+    // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
+    // R36: declared, unused
+    RECT rect;
     s32 id;
     unkCharacter_t *ch;
-    UnkCtx_80071C48 *ctx;
     s32 rx;
     s32 ry;
     s32 ox;
     s32 oy;
+    UnkCtx_80071C48 *ctx;
     POLY_G4 *p;
-    s32 level;
-    s32 i;
+    s32 level;  // RULE-EXCEPTION: R30, the gauge's filled part, then the gauge level: retail
+                // keeps both in $s2
+    s32 i;      // RULE-EXCEPTION: R30, the gauge, then the loop index: retail keeps both in $s0
 
     id = D_80134BD8.unk_0[D_800D2C58->unk_2];
     ch = &D_80133DD8.unk_14[id];
@@ -411,10 +415,14 @@ void func_8009488C( unkWindow_t *win, u_long *ot, s32 buf )
             level = i;
         }
         if ( level != i ) {
-            p->y0 = p->y1 = oy + ( ry + 41 );
-            p->y2 = p->y3 = p->y0 + 10;
-            p->x0 = p->x2 = ox + level * 126 / 100 + ( rx + 41 );
-            p->x1 = p->x3 = p->x0 + 1 + ( i - level ) * 126 / 100;
+            p->y0 = oy + ( ry + 41 );
+            p->y1 = oy + ( ry + 41 );
+            p->y2 = oy + ( ry + 41 ) + 10;
+            p->y3 = oy + ( ry + 41 ) + 10;
+            p->x0 = ox + level * 126 / 100 + ( rx + 41 );
+            p->x2 = ox + level * 126 / 100 + ( rx + 41 );
+            p->x1 = ox + level * 126 / 100 + ( rx + 41 ) + 1 + ( i - level ) * 126 / 100;
+            p->x3 = ox + level * 126 / 100 + ( rx + 41 ) + 1 + ( i - level ) * 126 / 100;
             addPrim( ot, p );
         }
         p++;
