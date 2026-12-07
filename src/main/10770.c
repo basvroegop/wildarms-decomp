@@ -281,11 +281,7 @@ void func_80021D14( void )
     longjmp( D_8012CBE8, 0 );
 }
 
-INCLUDE_RODATA("asm/main/nonmatchings/10770", D_80011498);
-
-INCLUDE_ASM("asm/main/nonmatchings/10770", main);
-#ifdef NON_MATCHING
-// NON_MATCHING: 27 words long (0x9A8 against 0x93C), one cause: retail keeps &D_80104F08 in $s4
+// NON_MATCHING: 27 words long (0x9A8 against 0x93C), one cause: retail keeps &D_80104F00.unk_8 in $s4
 // over the loop, which GCC does only for an object that is not small data (> 8 bytes or no
 // size); as the 4-byte s32 of 11D28.h each use is lui/lw. Viewed through a larger object the
 // draft is byte-exact (deferred decision, like D_80117A38: a member of a larger object?)
@@ -336,40 +332,40 @@ void main( void )
             D_800D2F58 = 0;
         }
         if ( !( D_800D2C50 & 0x80000000 ) ) {
-            D_80104F08 ^= 1;
+            D_80104F00.unk_8 ^= 1;
         }
         D_800D3010 = D_800D3014;
         pad = func_80066800( pad );
         func_800653E0();
         if ( D_800D2C50 & 0x40000000 ) {
-            ot[0] = D_80117AA0[0][D_80104F08];
+            ot[0] = D_80117AA0[0][D_80104F00.unk_8];
             ClearOTagR( ot[0], 0x800 );
-            ot[1] = D_80115698[0][D_80104F08];
+            ot[1] = D_80115698[0][D_80104F00.unk_8];
             ClearOTagR( ot[1], 0x200 );
-            ot[2] = D_80117AA0[1][D_80104F08];
+            ot[2] = D_80117AA0[1][D_80104F00.unk_8];
             ClearOTagR( ot[2], 0x800 );
-            ot[3] = D_80115698[1][D_80104F08];
+            ot[3] = D_80115698[1][D_80104F00.unk_8];
             ClearOTagR( ot[3], 0x200 );
         } else {
             for ( i = 0; i < 4; i += 2 ) {
                 if ( D_800D3010 & ( 1 << i ) ) {
-                    ot[i] = D_80117AA0[i / 2][D_80104F08];
+                    ot[i] = D_80117AA0[i / 2][D_80104F00.unk_8];
                     ClearOTagR( ot[i], 0x200 );
                 }
             }
             for ( i = 1; i < 4; i += 2 ) {
                 if ( D_800D3010 & ( 1 << i ) ) {
-                    ot[i] = D_80115698[i / 2][D_80104F08];
+                    ot[i] = D_80115698[i / 2][D_80104F00.unk_8];
                     ClearOTagR( ot[i], 0x200 );
                 }
             }
         }
-        root = D_80117A48[D_80104F08];
+        root = D_80117A48[D_80104F00.unk_8];
         ot[4] = root;
         ClearOTagR( root, 10 );
         func_8002198C();
         func_80063A84();
-        func_80022E0C( D_80104F08 );
+        func_80022E0C( D_80104F00.unk_8 );
         func_8002EF2C();
         func_80054A9C();
         func_8005708C();
@@ -381,8 +377,8 @@ void main( void )
         if ( !( D_800D2C50 & 0x80000000 ) ) {
             if ( D_800D2C50 & 0x4000000 ) {
                 func_80068F20( pad );
-                func_80069128( ot, D_80104F08 );
-                func_80065B20( root, D_80104F08 );
+                func_80069128( ot, D_80104F00.unk_8 );
+                func_80065B20( root, D_80104F00.unk_8 );
             } else {
                 func_8002F388();
                 state = D_800D2C7C;
@@ -431,36 +427,36 @@ void main( void )
                     pad = func_80058A98( pad );
                     pad = func_80059A3C( pad );
                     func_80090C0C( pad );
-                    func_80022E0C( D_80104F08 );
+                    func_80022E0C( D_80104F00.unk_8 );
                     pad = func_80038778( pad );
                     D_800D2C94 = Fld_GetRect( D_800D2FC0 )->unk_19;
                     pad = func_8002A83C( pad );
                     pad = func_8003DCF4( pad );
                     pad = func_80068F20( pad );
-                    func_8002AE34( ot, D_80104F08 );
-                    func_8003E2AC( ot[1], D_80104F08 );
-                    func_80038D70( ot, D_80104F08 );
-                    func_80069128( ot, D_80104F08 );
-                    func_8002FD50( ot, D_80104F08 );
+                    func_8002AE34( ot, D_80104F00.unk_8 );
+                    func_8003E2AC( ot[1], D_80104F00.unk_8 );
+                    func_80038D70( ot, D_80104F00.unk_8 );
+                    func_80069128( ot, D_80104F00.unk_8 );
+                    func_8002FD50( ot, D_80104F00.unk_8 );
                 }
                 func_80056808();
                 func_80053358();
                 func_80055D04();
                 func_800A6FB0( pad );
                 func_80055518();
-                func_80026538( root + 1, D_80104F08 );
-                func_800A7128( ot, D_80104F08 );
-                func_80053598( root + 1, D_80104F08 );
-                func_80056068( root + 1, D_80104F08 );
-                func_80056990( root + 1, D_80104F08 );
-                func_8002D518( ot, D_80104F08 );
-                func_80066BB4( root + 1, D_80104F08 );
-                func_8002EC48( root + 1, D_80104F08 );
+                func_80026538( root + 1, D_80104F00.unk_8 );
+                func_800A7128( ot, D_80104F00.unk_8 );
+                func_80053598( root + 1, D_80104F00.unk_8 );
+                func_80056068( root + 1, D_80104F00.unk_8 );
+                func_80056990( root + 1, D_80104F00.unk_8 );
+                func_8002D518( ot, D_80104F00.unk_8 );
+                func_80066BB4( root + 1, D_80104F00.unk_8 );
+                func_8002EC48( root + 1, D_80104F00.unk_8 );
             }
         }
-        func_8002DCFC( root + 1, D_80104F08 );
-        func_8002EBBC( root + 3, D_80104F08 );
-        func_8002E9D8( root + 8, D_80104F08 );
+        func_8002DCFC( root + 1, D_80104F00.unk_8 );
+        func_8002EBBC( root + 3, D_80104F00.unk_8 );
+        func_8002E9D8( root + 8, D_80104F00.unk_8 );
         if ( D_800D2C50 & 0x40000000 ) {
             AddPrims( root + 7, ot[0] + 0x7FF, ot[0] );
             AddPrims( root + 6, ot[1] + 0x1FF, ot[1] );
@@ -473,16 +469,16 @@ void main( void )
                 }
             }
         }
-        func_80022684( root, D_80114E40[D_80104F08] );
+        func_80022684( root, D_80114E40[D_80104F00.unk_8] );
         func_800215D8();
         DrawSync( 0 );
         D_801322B8.unk_24 = 1;
         func_80065010();
         func_8002EFC0();
         VSync( D_800D3024 );
-        func_8006656C( root, D_80104F08 );
+        func_8006656C( root, D_80104F00.unk_8 );
         func_800667CC();
-        func_80022EE0( root + 9, D_80104F08 );
+        func_80022EE0( root + 9, D_80104F00.unk_8 );
         func_8002B368();
         D_800D300C = D_801322B8.unk_8 ? D_801322B8.unk_8 : 1;
         D_801322B8.unk_8 = 0;
@@ -500,7 +496,6 @@ void main( void )
         func_80024F48();
     }
 }
-#endif
 
 /*
 ================
@@ -528,7 +523,7 @@ void func_80022684( u_long *ot, void *prim )
             prim = func_800647A0( 0, 12, ot, prim, "%2d (%04X,%04X)%2d %3d(%3d)\n",
                                   D_800D2FB4 ? D_800D2FB6 : D_800D2FC0, pos->unk_0.unk_4, pos->unk_0.unk_8,
                                   game->unk_410->unk_0, pos->unk_28, id );
-            setRECT( &rect, 0, D_80104F08 * D_80134268.unk_E, D_80134268.unk_C, D_80134268.unk_E );
+            setRECT( &rect, 0, D_80104F00.unk_8 * D_80134268.unk_E, D_80134268.unk_C, D_80134268.unk_E );
             SetDrawArea( prim, &rect );
             AddPrim( ot, prim );
         }

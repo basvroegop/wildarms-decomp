@@ -37,7 +37,7 @@ void func_801B9E5C( u_long *ot, s32 buf )
     s32 mode;
 
     if ( D_801BF9BC >= 5 ) {
-        setRECT( &rect, D_80134268.unk_8, D_80134268.unk_A + D_80104F08 * D_80134268.unk_E, 320,
+        setRECT( &rect, D_80134268.unk_8, D_80134268.unk_A + D_80104F00.unk_8 * D_80134268.unk_E, 320,
                  240 );
         SetDrawArea( &D_801BF9A8->unk_2A0[buf][0], &rect );
         AddPrim( ot, &D_801BF9A8->unk_2A0[buf][0] );
@@ -134,7 +134,7 @@ void func_801B9E5C( u_long *ot, s32 buf )
     AddPrim( ot, &D_801BF9A8->unk_0[buf] );
     if ( D_801BF9BC >= 5 ) {
         setRECT( &rect, D_80134268.unk_8 + 24,
-                 D_80104F08 * D_80134268.unk_E + 32 + D_80134268.unk_A, 128, 128 );
+                 D_80104F00.unk_8 * D_80134268.unk_E + 32 + D_80134268.unk_A, 128, 128 );
         SetDrawArea( &D_801BF9A8->unk_2A0[buf][1], &rect );
         AddPrim( ot, &D_801BF9A8->unk_2A0[buf][1] );
     }

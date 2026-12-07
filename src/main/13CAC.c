@@ -2438,7 +2438,7 @@ s32 func_8002A83C( s32 arg0 )
 
     if ( !( D_800D2C50 & 0x40000000 ) ) {
         D_800D2F04 = SetSp( 0x1F8003C0 );
-        buf = D_80104F08;
+        buf = D_80104F00.unk_8;
         if ( D_800D2638 != 0 ) {
             func_8004CEF8();
         }
@@ -2962,7 +2962,7 @@ void func_8002BE88( unkActorAnim_t *anim, s32 n, s32 dy, s32 project, unk8012CD3
         i = list->unk_0;
         x = anim->unk_26.vx;
         y = anim->unk_26.vy;
-        p = &list->unk_4[i].unk_0[D_80104F08];
+        p = &list->unk_4[i].unk_0[D_80104F00.unk_8];
         z = &list->unk_5004[i];
         setcode( p, 0x2C );
         setRGB0( p, D_8011FB28.unk_6, D_8011FB28.unk_A, D_8011FB28.unk_E );
@@ -3026,7 +3026,7 @@ void func_8002D518( u_long **ot, s32 buf )
         }
         if ( D_80120340.unk_0 == 0 ) {
             rect.x = D_80134268.unk_8;
-            rect.y = D_80134268.unk_A + D_80104F08 * D_80134268.unk_E;
+            rect.y = D_80134268.unk_A + D_80104F00.unk_8 * D_80134268.unk_E;
             rect.w = D_80134268.unk_C;
             rect.h = D_80134268.unk_E;
             func_8002E8C0( &rect );
