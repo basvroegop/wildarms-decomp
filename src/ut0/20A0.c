@@ -325,6 +325,9 @@ void func_801B2B50( s32 pad )
 {
     s32 changed;
     s32 i;
+    // RULE-EXCEPTION: R30, j is case 0's slot index and the other card's block count of modes 10
+    // and 11 in turn: retail keeps all three in one pseudo ($a2 in each); a count local of its own
+    // gets a lower allocation priority and swaps $a2/$a3 in both loops (38 to 43 words)
     s32 j;
     s32 own;
     s32 result;
