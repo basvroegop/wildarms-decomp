@@ -5,6 +5,22 @@
 #include <setjmp.h>
 #include "main/main.h"
 
+// .sdata, in retail order (boot's 8F70 has the same layout). main reaches D_800D2544 through $gp.
+// The strings are named arrays: the .data (still assembly) points at them. D_800D2550 and
+// D_800D2560 have no users found yet
+u8              *D_800D2540 = (u8 *)0x80010000;
+unk80011018_t   *D_800D2544 = (unk80011018_t *)0x80011018;
+RECT            D_800D2548 = { 0, 0, 0, 0 };
+s32             D_800D2550 = 0;
+unk800D2554_t   D_800D2554 = { 8, 10 };
+s32             D_800D2558 = 1;
+s32             D_800D255C = 6;
+char            D_800D2560[] = "";
+char            *D_800D2564 = D_800D2560;
+char            D_800D2568[] = ".BIN";
+char            D_800D2570[] = ".ADR";
+char            D_800D2578[] = ".OVR";
+
 s16 D_800D2C38;                     /* .sbss commons: this unit reaches them through $gp */
 s32 D_800D2C50;
 u8  D_800D2C4E;
