@@ -209,10 +209,13 @@ extern s16              D_801BF9F0;
 extern s16              D_801BF9F4;
 extern s16              D_801BF9F8;
 extern s16              D_801BFA02;
-extern s16              D_801BFA08[2];      // per card, the state of func_801B55E0: 100 ready,
-                                            // 50 unformatted, -1 none
-extern s16              D_801BFA0C;         // the first file chosen, and the count after it
-extern s16              D_801BFA0E;
+extern s16              D_801BFA08[4];      // [0], [1] per card, the state of func_801B55E0:
+                                            // 100 ready, 50 unformatted, -1 none; [2] the
+                                            // first file chosen, [3] the count after it. One
+                                            // object: EU's func_801B4738 reads [2] and [3] at
+                                            // +4/+6 from one base (lane 26); the US bytes are
+                                            // the same either way (guess: an array, not a
+                                            // struct)
 extern s16              D_801BFA10;         // erase retries (func_801B09AC)
 extern s16              D_801BFA12;         // frames waited for the card's info (func_801B2830)
 extern s16              D_801BFA14;         // a frame counter: the cursor's pulse (func_801B0A7C)

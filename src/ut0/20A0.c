@@ -316,8 +316,8 @@ INCLUDE_ASM("asm/ut0/nonmatchings/20A0", func_801B2B50);
 ================
 func_801B4738
 
-Copies the D_801BFA0E files after D_801BFA0C of card D_801BF3F4 to the other card, one step per
-call (D_801BFA16, from 10): per file, unless the other card has it already, create the
+Copies the D_801BFA08[3] files after D_801BFA08[2] of card D_801BF3F4 to the other card, one step
+per call (D_801BFA16, from 10): per file, unless the other card has it already, create the
 temporary file there, copy 0x1000 bytes at a time (30 retries), rename it, add it to the other
 card's directory and copy its icon and CLUT in VRAM to its new slot; 0x63 when done, 100 on an
 error
@@ -335,7 +335,7 @@ void func_801B4738( void )
     case 10:
         func_801B0A1C();
         D_801BF3BC = D_80110630;
-        D_801BF3AC = D_801BFA0C;
+        D_801BF3AC = D_801BFA08[2];
         D_801BFA16++;
         break;
     case 11:
@@ -472,7 +472,7 @@ void func_801B4738( void )
         break;
     case 27:
         D_801BFA16 = 11;
-        if ( ++D_801BF3AC >= D_801BFA0C + D_801BFA0E ) {
+        if ( ++D_801BF3AC >= D_801BFA08[2] + D_801BFA08[3] ) {
             D_801BFA16 = 0x63;
         }
         break;
@@ -483,7 +483,7 @@ void func_801B4738( void )
 ================
 func_801B5144
 
-Erases the D_801BFA0E files after D_801BFA0C of card D_801BF3F4, last first, one step per call
+Erases the D_801BFA08[3] files after D_801BFA08[2] of card D_801BF3F4, last first, one step per call
 (D_801BFA16, from 10): a wait of 20 frames, then per file erase it (func_801B09AC), note its name
 in D_801BF188, free its slot and close up the directory; 0x63 when done, 100 on an error
 ================
@@ -509,7 +509,7 @@ void func_801B5144( void )
     case 12:
         D_801BF2D4 = 0;
         D_801BF2D8 = D_801BF3F4;
-        D_801BF3AC = D_801BFA0C + D_801BFA0E;
+        D_801BF3AC = D_801BFA08[2] + D_801BFA08[3];
         D_801BFA16++;
         break;
     case 13:
@@ -539,7 +539,7 @@ void func_801B5144( void )
         break;
     case 16:
         D_801BFA16 = 13;
-        if ( D_801BF3AC <= D_801BFA0C ) {
+        if ( D_801BF3AC <= D_801BFA08[2] ) {
             D_801BFA16 = 0x63;
         }
         break;
