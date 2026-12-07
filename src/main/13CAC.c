@@ -2982,7 +2982,366 @@ void func_8002BE88( unkActorAnim_t *anim, s32 n, s32 dy, s32 project, unk8012CD3
     }
 }
 
+#ifdef NON_MATCHING
+s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
+{
+    s32                 amp;
+    s32                 count;
+    s32                 n;
+    s32                 pass;
+    s32                 half;
+    s32                 orig;
+    unkActorAnimRec_t   *rec;
+    unkActorAnimPart_t  *part;
+    unkActorAnimCell_t  *cell;
+    unkActorAnimCell_t  *cell0;
+    unk800E1140_t       *list;
+    unk800E1140Entry_t  *entry;
+    u16                 project;
+    u16                 f2;
+    u16                 f1;
+    u16                 f8;
+    u16                 f20;
+    s16                 dir;
+    u16                 f100;
+    u16                 f200;
+    u16                 f400;
+    u16                 f800;
+    unk8012CD38_t       *cur;
+    s16                 x;
+    s16                 yy;
+    s16                 z;
+    s32                 f4;
+    s32                 f10;
+    unkActorAnimEntry_t *e;
+    u32                 *depth;
+    s32                 i;
+    s32                 j;
+    s32                 sx;
+    s32                 sy;
+    s32                 a;
+    POLY_FT4            *poly;
+    DVECTOR             *c0;
+    DVECTOR             *c1;
+    DVECTOR             *c2;
+    DVECTOR             *c3;
+    DVECTOR             xy[4];
+    SVECTOR             sv[4];
+
+    cur = &D_8012CD38;
+    if ( view != NULL ) {
+        cur = view;
+    }
+    project = 0;
+    if ( func_800267E4( cur )
+         || ( D_80120240.unk_1C.half.unk_2 | D_80120240.unk_20.half.unk_2 ) != 0
+         || id != -1 || D_800D2EE8 != 0 ) {
+        project = 1;
+    }
+    n = anim->unk_1D;
+    orig = n;
+    if ( anim->unk_10 == 900 ) {
+        func_8002BE88( anim, n, y, project, cur );
+        return 0;
+    }
+    e = &anim->unk_0[anim->unk_14];
+    if ( anim->unk_18 == 0 ) {
+        if ( ++anim->unk_1A >= e->unk_0 ) {
+            anim->unk_1A = 0;
+            if ( anim->unk_1C != 0 && --anim->unk_1C == 0 ) {
+                return 1;
+            }
+        }
+        rec = &anim->unk_4[e->unk_2 + anim->unk_1A];
+        if ( rec->unk_2 != 0xFFFF ) {
+            part = &anim->unk_8[rec->unk_2];
+            cell = &anim->unk_C[part->unk_2];
+        }
+        anim->unk_18 = rec->unk_0;
+    } else {
+        rec = &anim->unk_4[e->unk_2 + anim->unk_1A];
+        if ( rec->unk_2 != 0xFFFF ) {
+            part = &anim->unk_8[rec->unk_2];
+            cell = &anim->unk_C[part->unk_2];
+        }
+    }
+    x = anim->unk_26.vx;
+    yy = anim->unk_26.vy;
+    z = anim->unk_26.vz;
+    f2 = anim->unk_16 & 2;
+    f1 = anim->unk_16 & 1;
+    f8 = anim->unk_16 & 8;
+    f20 = anim->unk_16 & 0x20;
+    f100 = anim->unk_16 & 0x100;
+    f200 = anim->unk_16 & 0x200;
+    f400 = anim->unk_16 & 0x400;
+    f800 = anim->unk_16 & 0x800;
+    f4 = anim->unk_16 & 4;
+    f10 = anim->unk_16 & 0x10;
+    for ( pass = 0; pass < 3; pass++ ) {
+        switch ( pass ) {
+        case 1:
+            if ( !( anim->unk_16 & 0x4000 ) ) {
+                continue;
+            }
+            break;
+        case 2:
+            if ( !( anim->unk_16 & 0x8000 ) ) {
+                continue;
+            }
+            break;
+        }
+        if ( pass != 0 ) {
+            cell = cell0;
+            n = 2;
+            x = D_8012D288[pass - 1].unk_C;
+            yy = D_8012D288[pass - 1].unk_E;
+            z = anim->unk_26.vz;
+            if ( orig & 1 ) {
+                n = 3;
+            }
+            project = 0;
+        } else {
+            cell0 = cell;
+            if ( !( anim->unk_16 & 0x2000 ) ) {
+                continue;
+            }
+        }
+        half = n / 2;
+        list = &D_800E1140[half];
+        n %= 2;
+        entry = &list->unk_4[list->unk_0];
+        depth = &list->unk_5004[list->unk_0];
+        if ( view != NULL ) {
+            sx = cur->unk_1C.vx;
+            if ( f1 ) {
+                sx = -sx;
+            }
+            sy = cur->unk_1C.vy;
+        } else {
+            sx = 0x1000;
+            if ( f1 ) {
+                sx = -0x1000;
+            }
+            sy = 0x1000;
+        }
+        if ( rec->unk_2 == 0xFFFF ) {
+            count = 0;
+        } else if ( f4 ) {
+            dir = anim->unk_21;
+            if ( anim->unk_21 < 0 ) {
+                dir = -dir;
+            }
+            if ( anim->unk_21 >= 0 ) {
+                count = cell->unk_5;
+            } else {
+                count = cell->unk_4;
+            }
+            amp = ( anim->unk_22 / 3 < anim->unk_24 ) ? anim->unk_22 / 3 : anim->unk_24;
+            if ( anim == &D_80133DD8.unk_410->unk_28 && D_80133DD8.unk_410->unk_F4 == 2 ) {
+                count = 0;
+            }
+        } else {
+            count = part->unk_0;
+        }
+        for ( i = 0; i < count; i++, entry++, depth++ ) {
+            poly = &entry->unk_0[D_80104F00.unk_8];
+            if ( ( cell->unk_18 & 2 ) || f10 ) {
+                setcode( poly, 0x2E );
+            } else {
+                setcode( poly, 0x2C );
+            }
+            if ( f800 ) {
+                setRGB0( poly, 0x50, 0x50, 0x50 );
+            } else if ( f8 ) {
+                setRGB0( poly, anim->unk_1E, anim->unk_1F, anim->unk_20 );
+            } else {
+                setRGB0( poly, D_8011FB28.unk_6, D_8011FB28.unk_A, D_8011FB28.unk_E );
+            }
+            if ( (u16)anim->unk_10 - 104 < 3 ) {
+                poly->tpage = GetTPage( 1, f10 ? 1 : 0, 0x140, 0x100 );
+                poly->clut = GetClut( 0, 0x1EB );
+                poly->u0 = poly->u2 = 0;
+                poly->v0 = poly->v1 = 0;
+                poly->u1 = poly->u3 = cell->unk_4;
+                poly->v2 = poly->v3 = cell->unk_5;
+            } else {
+                if ( f10 ) {
+                    poly->tpage = ( cell->unk_6 & ~0x60 ) | 0x20;
+                } else {
+                    poly->tpage = cell->unk_6;
+                }
+                poly->clut = cell->unk_2;
+                poly->u0 = poly->u2 = cell->unk_0;
+                poly->u1 = poly->u3 = cell->unk_0 + cell->unk_4;
+                poly->v0 = poly->v1 = cell->unk_1;
+                poly->v2 = poly->v3 = cell->unk_1 + cell->unk_5;
+            }
+            c0 = &cell->unk_8[0];
+            c1 = &cell->unk_8[1];
+            c2 = &cell->unk_8[2];
+            c3 = &cell->unk_8[3];
+            if ( f2 && project ) {
+                func_8002175C( cur );
+                sv[0].vx = x + ( ( cell->unk_8[0].vx * sx ) >> 12 );
+                sv[1].vx = x + ( ( cell->unk_8[1].vx * sx ) >> 12 );
+                sv[2].vx = x + ( ( cell->unk_8[2].vx * sx ) >> 12 );
+                sv[0].vy = yy + ( ( cell->unk_8[0].vy * sy ) >> 12 );
+                sv[1].vy = yy + ( ( cell->unk_8[1].vy * sy ) >> 12 );
+                sv[2].vy = yy + ( ( cell->unk_8[2].vy * sy ) >> 12 );
+                sv[0].vz = sv[1].vz = sv[2].vz = y;
+                gte_ldv3( &sv[0], &sv[1], &sv[2] );
+                gte_rtpt();
+                sv[3].vx = x + ( ( cell->unk_8[3].vx * sx ) >> 12 );
+                sv[3].vz = y;
+                sv[3].vy = yy + ( ( cell->unk_8[3].vy * sy ) >> 12 );
+                gte_stsxy3_ft4( poly );
+                gte_ldv0( &sv[3] );
+                gte_rtps();
+                *depth = n ? 0x3F7 : 0x1F7;
+                if ( pass ) {
+                    *depth += pass << 11;
+                }
+                gte_stsxy( &poly->x3 );
+            } else {
+                if ( f4 ) {
+                    switch ( dir ) {
+                    case 0:
+                        poly->v2 = poly->v3 = poly->v0 + i;
+                        poly->v0 = poly->v1 = poly->v0 + i;
+                        xy[0].vy = xy[1].vy = ( ( c0->vy + i ) * sy ) >> 12;
+                        xy[2].vy = xy[3].vy = ( ( c0->vy + 1 + i ) * sy ) >> 12;
+                        a = rsin( ( ( D_801322B8.unk_0 * 4 + i * 4 ) & 0xFFF ) << 5 ) * (u8)amp
+                            / 4096;
+                        xy[0].vx = ( ( c0->vx + a + anim->unk_22 / 4 ) * sx ) >> 12;
+                        xy[1].vx = ( ( c1->vx + a - anim->unk_22 / 4 ) * sx ) >> 12;
+                        xy[2].vx = ( ( c2->vx + a + anim->unk_22 / 4 ) * sx ) >> 12;
+                        xy[3].vx = ( ( c3->vx + a - anim->unk_22 / 4 ) * sx ) >> 12;
+                        break;
+                    case 1:
+                        poly->v2 = poly->v3 = poly->v0 + i;
+                        poly->v0 = poly->v1 = poly->v0 + i;
+                        xy[0].vy = xy[1].vy = ( ( c0->vy + i ) * sy ) >> 12;
+                        xy[2].vy = xy[3].vy = ( ( c0->vy + 1 + i ) * sy ) >> 12;
+                        if ( i & 1 ) {
+                            a = rsin( ( ( D_801322B8.unk_0 * 4 + i * 4 ) & 0xFFF ) << 5 )
+                                * (u8)amp / 4096;
+                        } else {
+                            a = -rsin( ( ( D_801322B8.unk_0 * 4 + i * 4 ) & 0xFFF ) << 5 )
+                                * (u8)amp / 4096;
+                        }
+                        xy[0].vx = ( ( c0->vx + a + anim->unk_22 / 4 ) * sx ) >> 12;
+                        xy[1].vx = ( ( c1->vx + a - anim->unk_22 / 4 ) * sx ) >> 12;
+                        xy[2].vx = ( ( c2->vx + a + anim->unk_22 / 4 ) * sx ) >> 12;
+                        xy[3].vx = ( ( c3->vx + a - anim->unk_22 / 4 ) * sx ) >> 12;
+                        break;
+                    case 2:
+                        poly->u1 = poly->u3 = poly->u0 + i;
+                        poly->u0 = poly->u2 = poly->u0 + i;
+                        xy[0].vx = xy[2].vx = ( ( c0->vx + i ) * sx ) >> 12;
+                        amp = anim->unk_22 / 3;
+                        xy[1].vx = xy[3].vx = ( ( c0->vx + 1 + i ) * sx ) >> 12;
+                        a = rsin( ( ( D_801322B8.unk_0 * 4 + i * 4 ) & 0xFFF ) << 5 ) * (u8)amp
+                            / 4096;
+                        xy[0].vy = ( ( c0->vy + a + anim->unk_22 / 4 ) * sy ) >> 12;
+                        xy[1].vy = ( ( c1->vy + a + anim->unk_22 / 4 ) * sy ) >> 12;
+                        xy[2].vy = ( ( c2->vy + a - anim->unk_22 / 4 ) * sy ) >> 12;
+                        xy[3].vy = ( ( c3->vy + a - anim->unk_22 / 4 ) * sy ) >> 12;
+                        break;
+                    case 3:
+                        poly->u1 = poly->u3 = poly->u0 + i;
+                        poly->u0 = poly->u2 = poly->u0 + i;
+                        xy[0].vx = xy[2].vx = ( ( c0->vx + i ) * sx ) >> 12;
+                        xy[1].vx = xy[3].vx = ( ( c0->vx + 1 + i ) * sx ) >> 12;
+                        a = D_80106460[i] * 2;
+                        if ( a < -0x400 ) {
+                            a = -0x400;
+                        }
+                        amp = D_80106460[i] / 3;
+                        if ( amp < -0x400 ) {
+                            amp = -0x400;
+                        }
+                        xy[0].vy = ( ( c0->vy + a ) * sy ) >> 12;
+                        xy[1].vy = ( ( c1->vy + a ) * sy ) >> 12;
+                        xy[2].vy = ( ( c2->vy + amp ) * sy ) >> 12;
+                        xy[3].vy = ( ( c3->vy + amp ) * sy ) >> 12;
+                        break;
+                    }
+                    *depth = func_8002B7E8( poly, xy, x, yy, z, y, project, cur );
+                } else if ( f20 ) {
+                    setLineF2( &D_800D3070[half][D_80104F00.unk_8] );
+                    xy[0].vx = ( D_800D2CA0.x * sx ) >> 12;
+                    xy[2].vx = ( D_800D2CA0.w * sx ) >> 12;
+                    xy[0].vy = ( D_800D2CA0.y * sy ) >> 12;
+                    xy[2].vy = ( D_800D2CA0.h * sy ) >> 12;
+                    D_800D29CC[half] = func_8002BBAC( &D_800D3070[half][D_80104F00.unk_8], xy, x,
+                                                      yy, z, y, project, cur );
+                    if ( n ) {
+                        D_800D29CC[half] += 0x200;
+                    }
+                    D_800D29C8[half]++;
+                    break;
+                } else {
+                    xy[0].vx = ( c0->vx * sx ) >> 12;
+                    xy[1].vx = ( c1->vx * sx ) >> 12;
+                    xy[2].vx = ( c2->vx * sx ) >> 12;
+                    xy[3].vx = ( c3->vx * sx ) >> 12;
+                    xy[0].vy = ( c0->vy * sy ) >> 12;
+                    xy[1].vy = ( c1->vy * sy ) >> 12;
+                    xy[2].vy = ( c2->vy * sy ) >> 12;
+                    xy[3].vy = ( c3->vy * sy ) >> 12;
+                    *depth = func_8002B7E8( poly, xy, x, yy, z, y, project, cur );
+                    if ( f2 || f100 ) {
+                        *depth = n ? 0x3F7 : 0x1F7;
+                        goto banked;
+                    }
+                }
+                if ( n ) {
+                    *depth += 0x200;
+                }
+            banked:
+                if ( pass ) {
+                    *depth += pass << 11;
+                }
+                if ( i > 0 ) {
+                    if ( *depth < depth[-1] ) {
+                        for ( j = 1; j <= i; j++ ) {
+                            depth[-j] = *depth;
+                        }
+                    } else {
+                        *depth = depth[-1];
+                    }
+                }
+            }
+            if ( id >= 0 ) {
+                *depth = id;
+            }
+            if ( f200 ) {
+                *depth = -2;
+            }
+            if ( f400 ) {
+                *depth = -3 - n;
+            }
+            if ( f100 ) {
+                *depth -= 1;
+            }
+            list->unk_0++;
+            if ( !f4 ) {
+                cell++;
+            }
+        }
+    }
+    if ( anim->unk_18 == 0x8000 && anim->unk_1C != 0 && --anim->unk_1C == 0 ) {
+        return 1;
+    }
+    if ( anim->unk_18 != 0 && anim->unk_18 != 0x8000 ) {
+        anim->unk_18--;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002C0F8);
+#endif
 
 /*
 ================
