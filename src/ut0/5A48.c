@@ -387,8 +387,8 @@ void func_801B6F28( s32 pad )
             if ( D_801BE4B8 & 2 ) {
                 D_801BFA08[1] = 0;
             }
-            D_801BFA0C = 0;
-            D_801BFA0E = 0;
+            D_801BFA08[2] = 0;
+            D_801BFA08[3] = 0;
             D_801BF3B0 = 0;
             D_801BFA1C = 0;
             D_801BFA1E++;

@@ -1,8 +1,8 @@
 // menu_window.h -- the window system: panels, windows, menu sprites and the text box
 //
 // Owner: 41554, the unit that defines the panel, window, sprite, text and text box helpers
-// declared at the end. Every menu unit (472B0, 48D0C, 4F968, 515FC, 53710, 7EDCC, 827E4,
-// 97C70, 9E058, 9EC7C) builds on these types.
+// declared at the end. Every menu unit (472B0, 48D0C, 4A38C, 4E220, 4F968, 515FC, 53710, 7EDCC,
+// 827E4, 83188, 97C70, 9E058, 9EC7C) builds on these types.
 
 #ifndef MAIN_MENU_WINDOW_H
 #define MAIN_MENU_WINDOW_H
@@ -29,7 +29,7 @@ typedef struct {
 // it uses of (window, arg, arg, panels, rects, panel count, arg6)
 typedef void (*unkWindowHandler_t)();
 
-// A window (used by 472B0, 48D0C, 4F968, 515FC, 53710, 7EDCC, 827E4, 97C70)
+// A window (used by 472B0, 48D0C, 4A38C, 4E220, 4F968, 515FC, 53710, 7EDCC, 827E4, 83188, 97C70)
 typedef struct unkWindow_s {
     unkPanel_t  unk_0;
     s32         (*unk_18)();    // message dispatcher. Unprototyped: func_80056510 and
@@ -37,8 +37,8 @@ typedef struct unkWindow_s {
                                 // message 3; the drawing callers also pass the OT
     u32         unk_1C;     // flags; bits 24-27: menu page (func_8006062C), bit 31 cleared by
                             // func_8005852C, 0x400 locks the cursor (func_80057FF0). One word,
-                            // not a bitfield: 48D0C tests it with word masks, and GCC reads
-                            // the page ( >> 24 & 0xF ) with the same lbu
+                            // not a bitfield: 48D0C and 4A38C test it with word masks, and GCC
+                            // reads the page ( >> 24 & 0xF ) with the same lbu
     u16         unk_20;     // mode or menu page (always read unsigned)
     s16         unk_22;     // first visible row
     s16         unk_24[2];  // cursor pair: [0] the cursor row, [1] the second cursor (the
@@ -178,8 +178,8 @@ typedef struct {
     s16             unk_B8;
 } UnkStruct_8012CC18;
 
-// the empty panel list passed by the windows without panels (used by 48D0C, 4F968, 515FC,
-// 546B4): a zero-length list at the address of the .sbss variable D_800D29E0 (546B4.h)
+// the empty panel list passed by the windows without panels (used by 4A38C, 4E220, 4F968,
+// 515FC, 546B4): a zero-length list at the address of the .sbss variable D_800D29E0 (546B4.h)
 extern unkPanel_t   D_800D29E0_panels[];
 
 // the window list of func_80056510 (41554 owns the count, it reaches it through $gp), in the

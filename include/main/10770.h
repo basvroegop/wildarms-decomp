@@ -71,6 +71,9 @@ extern s16              D_800D2CA8;         // .sbss common; main reads it absol
                                             // unit defines it), UT0.OVR clears it
 extern s16              D_800D2C48;         // .sbss common; main reaches it through $gp
                                             // (1EEF4, 281D4 absolutely)
+extern s16              D_800D2C5E;         // .sbss common; 1..3, set by UT0.OVR before
+                                            // func_800A6DE8; main reads it absolutely
+                                            // (func_8002198C, main), so another unit defines it
 // the frame step: main copies it from the VSync counter D_801322B8.unk_8 each frame. Retail
 // loads it twice for the two arguments of one func_80055998 call in func_80058A98 (472B0), with
 // no store between: only a volatile object gives that, so the original declared it volatile.
@@ -84,7 +87,7 @@ extern s16              D_800C75E8[][3];    // .data: three halfwords per record
                                             // which reaches [i][2] as D_800C75EC); [1][2] is
                                             // the D_800D2D9C[2] threshold of 2D704's func_800437C0
 extern char             **D_800C75FC[3];    // .data: the name tables D_80015DD0, D_80015F90,
-                                            // D_80016524 (func_8007D660, 48D0C's func_8005CBB8)
+                                            // D_80016524 (func_8007D660, 4A38C's func_8005CBB8)
 extern char             *D_800C7614[3];     // .data: three names (.sdata strings; [0]: the
                                             // PCsim file of func_80025130; [0] and [2]: the
                                             // files of 55710's func_80069604)

@@ -131,8 +131,8 @@ typedef struct {
 
 
 // The menu state: the target of D_800D2C58 (records D_801176B8 for the main menu, D_80117698 for
-// the battle menus; used by 33EE8, 472B0, 6C9EC, 7EDCC, 827E4, 858BC, 8CCB8; placeholder names,
-// R7)
+// the battle menus; used by 33EE8, 472B0, 6C9EC, 7EDCC, 827E4, 83188, 858BC, 8CCB8; placeholder
+// names, R7)
 typedef struct {
     s16     unk_0;
     s16     unk_2;      // party slot, indexes D_80133DD8.unk_8
@@ -452,7 +452,7 @@ typedef struct {
 // D_801341EC, D_801341F8, D_80134208, D_8013420C, D_80134212 and D_80134218.. that the asm still
 // uses are addresses inside it. Member addressing is also what
 // retail shows: 48D0C's frames need it (the separate D_80133DE0 spelling leaves GCC one stack
-// slot short), and 55710/827E4 reach unk_8 and unk_420 from one base
+// slot short), and 55710/83188 reach unk_8 and unk_420 from one base
 typedef struct {
     s32                 unk_0;          // play time in frames: counted up by the VSync callback
                                         // (func_800213D8), up to 0x14996FE (just under 100 hours at
@@ -517,9 +517,9 @@ typedef union {
     u8      *text;          // a text line (func_8005403C)
 } unkMessageArg_t;
 
-// The block at D_8010DFB8 (used by 33EE8, 41554, 48D0C, 6C9EC, 827E4, 858BC, 97C70; stores to it
-// are ordered like struct member stores in retail, so it is modelled as one object; func_800A73A0
-// (966F8) copies 0x200 bytes of the save data over it; placeholder names, R7)
+// The block at D_8010DFB8 (used by 33EE8, 41554, 48D0C, 4A38C, 4E220, 6C9EC, 858BC, 97C70;
+// stores to it are ordered like struct member stores in retail, so it is modelled as one object;
+// func_800A73A0 (966F8) copies 0x200 bytes of the save data over it; placeholder names, R7)
 typedef struct {
     unkMessageArg_t unk_0[20];      // the script variables: a negative operand v is variable
                                     // v + 20 (func_80050D44). [0..9] are the message arguments
@@ -632,7 +632,7 @@ typedef struct {
     u16     unk_A;          // copied to D_80134248..D_80134250 (func_8004BD4C)
     u16     unk_C;
     u16     unk_E;
-    u8      unk_10;         // 48D0C tests it for 0
+    u8      unk_10;         // 4A38C tests it for 0
 } unk8012D130_t;
 
 // the 0x1A-byte records D_8012D108.unk_2C points at, 64 of them (func_80026A40; placeholder
@@ -781,7 +781,7 @@ typedef struct {
 } unk8012D188_t;
 
 // The block at D_8012D108 (used by 10770, 12B34, 13CAC, 1EEF4, 281D4, 2D704, 33EE8, 41554,
-// 48D0C, 515FC, 53710, 62670; placeholder names, R7): the script cursor, then pointers into the
+// 4A38C, 515FC, 53710, 62670; placeholder names, R7): the script cursor, then pointers into the
 // loaded map data, most of them set by func_8004BBE4 (33EE8) from the table at unk_24. One
 // object: func_8004BBE4 and 12B34's func_800247AC hold a member's address in a register and
 // reach it through that. It ends at D_8012D228 (after the loop stack). The pointers whose targets
@@ -900,8 +900,8 @@ extern unk8012F9F8_t    D_8012F9F8;         // D_80133DD8.unk_40C
 extern unkParty_t       D_80134BD8;         // party list; func_800729F8 (5BA18)
 extern s16              D_800D2E68;         // party size, entries used in D_80134BD8; a .sbss
                                             // common, defined by each unit that reaches it
-                                            // through $gp (472B0, 48D0C, 62670, 6C9EC, 7D52C,
-                                            // 7EDCC, 827E4)
+                                            // through $gp (472B0, 48D0C, 4A38C, 4E220, 62670,
+                                            // 6C9EC, 7D52C, 7EDCC, 827E4, 83188)
 
 // the settings
 extern UnkStruct_80134268 D_80134268;
@@ -969,27 +969,28 @@ extern unkMenuState_t   D_801176B8;         // the main menu's state
 extern unkMenuState_t   D_80117698;         // the battle menus' state
 extern UnkStruct_800D2E04 *D_800D2C6C;
 
-// the entry list the item windows show (48D0C, 4F968, 827E4, 97C70)
+// the entry list the item windows show (4A38C, 4F968, 83188, 97C70)
 extern u8               D_8010E6C0[];       // filled by func_80098BBC (858BC)
 extern u8               D_80104E00[];       // count per D_8010E6C0 slot
 
 // a character's nine stats, two rows (row 1: with a candidate entry in place). 33EE8's
-// func_80046274 and 97C70's func_800A8950 fill them; 48D0C and 6C9EC read them (.bss, owner open)
+// func_80046274 and 97C70's func_800A8950 fill them; 48D0C, 4A38C, 4E220 and 6C9EC read them
+// (.bss, owner open)
 extern s16              D_801064C0[2][9];
 
 // the highest level a character reaches (.sbss common: set by 10770's func_8002198C; 33EE8 and
-// 48D0C reach it through $gp)
+// 4E220 reach it through $gp)
 extern s16              D_800D2D50;
 
 // menu globals shared by the menu units
-extern u8               D_800D2C4E;         // 48D0C, 4F968: flags 0x22
-extern s16              D_800D2C88;         // 472B0, 48D0C, 4F968
-extern u8               D_800D2CB4;         // 472B0, 827E4: flags 0x1, 0x2, 0x4
-extern s16              D_800D2D5A;         // 48D0C, 827E4, 97C70: entries in the list
-extern s32              D_800D2E80;         // 48D0C, 827E4: rows of the list window (.sbss
+extern u8               D_800D2C4E;         // 4E220, 4F968: flags 0x22
+extern s16              D_800D2C88;         // 472B0, 48D0C, 4A38C, 4E220, 4F968
+extern u8               D_800D2CB4;         // 472B0, 83188: flags 0x1, 0x2, 0x4
+extern s16              D_800D2D5A;         // 4A38C, 4E220, 83188, 97C70: entries in the list
+extern s32              D_800D2E80;         // 4A38C, 83188: rows of the list window (.sbss
 extern s32              D_800D2E94;         // commons, defined by both)
-extern s32              D_800D2F88;         // 48D0C, 827E4: rows shown
-extern u8               D_800D2FB4;         // 472B0, 48D0C, 4F968
+extern s32              D_800D2F88;         // 4A38C, 83188: rows shown
+extern u8               D_800D2FB4;         // 472B0, 4A38C, 4F968
 extern s16              D_800D2FB6;         // the world map's region the party leader is in
                                             // (func_800654E0, 546B4); the debug line's first
                                             // number with D_800D2FB4 set (func_80022684, 10770)

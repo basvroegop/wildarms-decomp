@@ -125,6 +125,10 @@ extern s16              D_800D2C4A;         // and the card
 extern unkPanel_t       D_800DFE48;
 extern unkPanel_t       D_800DFE60;
 extern unkPanel_t       D_800DFE80;
+extern DR_MODE          D_800DFF28[2];      // the mode of UT0.OVR's colour square, per frame
+                                            // (func_801B0AD4); main has no user. It follows
+                                            // 41554's glyph shadow D_800DFE98, whose 0x90
+                                            // bytes (D_800D2F82 * 9) end here
 extern unkPanel_t       D_800E0560;
 extern unkPanel_t       D_80104420;
 extern unkPanel_t       D_80104440;
