@@ -3049,9 +3049,10 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
     VECTOR              vec;
     SVECTOR             sv[4];
 
-    cur = &D_8012CD38;
     if ( view != NULL ) {
         cur = view;
+    } else {
+        cur = &D_8012CD38;
     }
     project = 0;
     if ( func_800267E4( cur )
