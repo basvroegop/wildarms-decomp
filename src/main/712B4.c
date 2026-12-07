@@ -820,14 +820,6 @@ void func_80083B1C( UnkCtx_80071C48 *ctx, UnkCmd_8008EE10 *cmd )
     cmd->unk_6 = slot;
 }
 
-INCLUDE_RODATA("asm/main/nonmatchings/712B4", D_8001EB30);
-
-INCLUDE_ASM("asm/main/nonmatchings/712B4", func_80083C74);
-#ifdef NON_MATCHING
-// NON_MATCHING: same calls, CFG and frame as retail (the frame with the declared, unused move of
-// decision B2, sweep 2026-12-01, as func_800846F4). Left (with the loose D_800D2DFA of
-// decision N; lane 51: cost loaded first, dist set in both branches): one register swap, the
-// step byte in $a1 for $a0 at character 1 (US 6 words, EU@cdk 6 at the kind loop)
 /*
 ================
 func_80083C74
@@ -845,9 +837,8 @@ frames[0] (func_800A2C08 or func_800A2BBC) and func_800817D4
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
 s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
 {
-    // R36: declared, unused; func_80085324 (74684) uses it at sp+0x18, the same slot among its
-    // locals
-    UnkMove_8006C250    move;
+    // decision B2: func_80085324 (74684) uses it at sp+0x18, the same slot among its locals
+    UnkMove_8006C250    move;       // R36: declared, unused
     s32                 frames[3] = { 3, 0x1C, 0x19 };
     UnkCmd_8008EE10     *cmd;
     UnkUnit_80071C48    *target;
@@ -882,9 +873,8 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         switch ( unit->unk_18D ) {
         case 0:
             unit->unk_18D++;
-            cmd = unit->unk_128;
-            if ( D_80133DD8.unk_3A4[cmd->unk_2].unk_0 >= 0x10 ) {
-                if ( !func_8006FFB4( cmd->unk_1 ) ) {
+            if ( D_80133DD8.unk_3A4[unit->unk_128->unk_2].unk_0 >= 0x10 ) {
+                if ( !func_8006FFB4( unit->unk_128->unk_1 ) ) {
                     goto miss;
                 }
                 unit->unk_128->unk_3 = 1;
@@ -1031,7 +1021,6 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         break;
     }
 }
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/712B4", func_8008457C);
 
