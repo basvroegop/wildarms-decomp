@@ -361,6 +361,115 @@ char D_800D28B8[] = "/";
 s32 D_800D28BC = 0;
 
 INCLUDE_ASM("asm/main/nonmatchings/83188", func_8009488C);
+#ifdef NON_MATCHING
+/*
+================
+func_8009488C
+
+Window handler 4 (draw): the current character's status panel: the gauge (two gouraud quads of
+D_800DD370[buf], the part still to come and the whole), its level boxes, the state icons and the
+two value pairs of ch
+================
+*/
+void func_8009488C( unkWindow_t *win, u_long *ot, s32 buf )
+{
+    s32 id;
+    unkCharacter_t *ch;
+    UnkCtx_80071C48 *ctx;
+    s32 rx;
+    s32 ry;
+    s32 ox;
+    s32 oy;
+    POLY_G4 *p;
+    s32 level;
+    s32 i;
+
+    id = D_80134BD8.unk_0[D_800D2C58->unk_2];
+    ch = &D_80133DD8.unk_14[id];
+    ctx = D_800D2DB8;
+    if ( win->unk_0.unk_0 == 3 ) {
+        func_80057ADC( ot, &win->unk_0 );
+        if ( D_800D2F28 != 0 ) {
+            win->unk_0.unk_8.x = 640;
+        } else {
+            win->unk_0.unk_8.x = func_80090584( 7 );
+        }
+        func_80046274( ch, -1, -1 );
+        rx = D_800CA4B0[0].x;
+        ry = D_800CA4B0[0].y;
+        ox = D_80134268.unk_8 + win->unk_0.unk_8.x;
+        oy = D_80134268.unk_A + win->unk_0.unk_8.y;
+        func_80057310( rx + 12, ry + 28, 16, 8, 40, 0, 960, 263 );
+        func_80057310( rx + 92, ry + 28, 16, 8, 40, 8, 960, 263 );
+        func_80057310( rx + 8, ry + 44, 32, 8, 112, 40, 960, 263 );
+        func_80057424( 896, 256 );
+        p = D_800DD370[buf];
+        func_800808E0( &ctx->unk_25E8->unk_1C[id], 5 );
+        i = ctx->unk_25E8->unk_1C[id].unk_FC;
+        level = i - ctx->unk_25E8->unk_1C[id].unk_FB;
+        if ( level < 0 ) {
+            level = i;
+        }
+        if ( level != i ) {
+            p->y0 = p->y1 = oy + ( ry + 41 );
+            p->y2 = p->y3 = p->y0 + 10;
+            p->x0 = p->x2 = ox + level * 126 / 100 + ( rx + 41 );
+            p->x1 = p->x3 = p->x0 + 1 + ( i - level ) * 126 / 100;
+            addPrim( ot, p );
+        }
+        p++;
+        if ( i != 0 ) {
+            setRGB0( p, 0, 0, i * 48 / 100 + 64 );
+            setRGB1( p, 0, i * 191 / 100 + 64, i * 191 / 100 + 64 );
+            setRGB2( p, 0, 0, i * 48 / 100 + 64 );
+            setRGB3( p, 0, i * 191 / 100 + 64, i * 191 / 100 + 64 );
+            p->x0 = ox + ( rx + 41 );
+            p->y0 = oy + ( ry + 41 );
+            p->x1 = ox + 41 + rx - ( level != i ? 1 : 0 ) + i * 126 / 100;
+            p->y1 = oy + ( ry + 41 );
+            p->x2 = ox + ( rx + 41 );
+            p->y2 = oy + ( ry + 41 ) + 10;
+            p->x3 = ox + 41 + rx - ( level != i ? 1 : 0 ) + i * 126 / 100;
+            p->y3 = ry + oy + 51;
+            addPrim( ot, p );
+        }
+        func_80057310( rx + 40, ry + 40, 128, 12, 0, 176, 976, 257 );
+        level = ctx->unk_25E8->unk_1C[id].unk_FA;
+        for ( i = 0; i < level; i++ ) {
+            func_80057310( rx + 40 + i * 32, ry + 52, 32, 8, 128, 176, 992, 268 );
+        }
+        for ( i = level; i < 4; i++ ) {
+            func_80057310( rx + 40 + i * 32, ry + 52, 32, 8, 128, 184, 992, 268 );
+        }
+        func_80057424( 896, 256 );
+        func_80057310( rx + 8, ry + 10, 96, 12, 0, 244, 960, 271 );
+        func_80057424( 64, 500 );
+        for ( i = 0; i < 8; i++ ) {
+            if ( ctx->unk_25E8->unk_1C[id].unk_1D[0] & ( 0x80 >> i ) ) {
+                func_80057310( rx + 104 + i * 8, ry + 8, 8, 8, i * 8, 56, 976, 257 );
+            }
+        }
+        func_80057424( 896, 256 );
+        D_800D2554.unk_0 = 6;
+        func_80057704( rx + 28, ry + 28, func_8004600C( ch->unk_4, ch->unk_6 ), 1, "%4d",
+                       ch->unk_4 );
+        D_800D2554.unk_0 = 8;
+        func_80057704( rx + 52, ry + 28, func_8004600C( ch->unk_4, ch->unk_6 ), 1, "/" );
+        D_800D2554.unk_0 = 6;
+        func_80057704( rx + 60, ry + 28, func_8004600C( ch->unk_4, ch->unk_6 ), 1, "%4d",
+                       ch->unk_6 );
+        D_800D2554.unk_0 = 6;
+        func_80057704( rx + 108, ry + 28, func_8004600C( ch->unk_8, ch->unk_A ), 1, "%4d",
+                       ch->unk_8 );
+        D_800D2554.unk_0 = 8;
+        func_80057704( rx + 132, ry + 28, func_8004600C( ch->unk_8, ch->unk_A ), 1, "/" );
+        D_800D2554.unk_0 = 6;
+        func_80057704( rx + 140, ry + 28, func_8004600C( ch->unk_8, ch->unk_A ), 1, "%4d",
+                       ch->unk_A );
+        func_80057424( 960, 256 );
+    }
+}
+#endif
 
 RECT D_800CA4B0[2] = {
     { 0, 0, 176, 64 },
