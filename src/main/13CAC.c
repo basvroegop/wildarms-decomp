@@ -3237,9 +3237,9 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
                         xy[3].vx = ( ( c3->vx + a - anim->unk_22 / 4 ) * sx ) >> 12;
                         break;
                     case 2:
+                        amp = anim->unk_22 / 3;
                         poly->u1 = poly->u3 = poly->u0 + i;
                         poly->u0 = poly->u2 = poly->u0 + i;
-                        amp = anim->unk_22 / 3;
                         xy[0].vx = xy[2].vx = ( ( c0->vx + i ) * sx ) >> 12;
                         xy[1].vx = xy[3].vx = ( ( c0->vx + i + 1 ) * sx ) >> 12;
                         a = rsin( ( ( D_801322B8.unk_0 * 4 + i * 4 ) & 0xFFF ) << 5 ) * ( amp & 0xFF )
