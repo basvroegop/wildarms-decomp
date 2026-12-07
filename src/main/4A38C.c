@@ -636,6 +636,9 @@ s32 func_8005C2A0( unkWindow_t *win )
         unkList1_t  e1;
         u8          e2;
     } tmp;
+    // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
+    // R36: declared, unused
+    RECT rect;
 
     game = &D_80133DD8;
     refresh = 0;
@@ -810,12 +813,11 @@ s32 func_8005C2A0( unkWindow_t *win )
     return result;
 }
 #else
-// Not matched (schedule, registers and frame, all in the one-byte swap of case 2). A/B: retail
-// reads unk_3C4[unk_24] before the tmp store, which GCC only allows when that store is not a
-// struct/union MEM (sched.c MEM_IN_STRUCT_P); `*(u8 *)&tmp` there gives retail's schedule. Retail
-// also adds index + base, and has one more reload slot above tmp (a dead pseudo, see
-// func_8005D658, not an unused local: a RECT lands below tmp). The permuter families only
-// finds temporaries around the unk_24 read. Open: the case-2 spelling that gives all three.
+// Not matched (schedule only: 7 words in the one-byte swap of case 2; the frame matches with the
+// RECT above). Retail reads unk_24[0] ahead of the tmp store, which sched.c only allows when that
+// store is not a struct/union MEM (true_dependence: MEM_IN_STRUCT_P); `*(u8 *)&tmp` there gives
+// retail's schedule (a cast-pun, not source). Retail also adds index + base for unk_3C4 (ours
+// base + index); D_80133DD8.unk_3C4 instead of game-> is worse. Open: the case-2 spelling.
 INCLUDE_ASM("asm/main/nonmatchings/4A38C", func_8005C2A0);
 #endif
 
@@ -888,6 +890,7 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
     s32 split;
     s32 list;
     char **names;
+    char *name;
     s32 scale;
     s32 height;
     s32 shade;
@@ -963,8 +966,9 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
             if ( id != 0xFF && i + win->unk_22 < 64 ) {
                 panel->unk_6 = func_8005CA40( win, i + win->unk_22, shade );
                 D_800D2554.unk_0 = -7;
+                name = names[id];
                 func_80057704( i % scale * 112 + 24, i / scale * 12 + 13, D_800D2558, 0, "%10s",
-                               names[id] + 1 );
+                               name + 1 );
             }
         }
         func_80057424( 0x3C0, 0x100 );
@@ -1059,8 +1063,9 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
     }
 }
 #else
-// Not matched (draft): registers only (12 of 632 words off the instruction stream: the cursor's
-// x and y swap s0/s1, row takes s0 instead of s3, text v1 instead of v0, and loop 2's id copy)
+// Not matched (draft): registers only (the cursor's x and y swap s0/s1, row takes s0 instead
+// of s3, text v1 instead of v0, and loop 2 loads the entry straight into id's register where
+// retail tests it in v1 and copies it to s1)
 
 // interim: the .sdata literals of func_8005CBB8, named while it is still asm (its C will
 // use them as string literals)
