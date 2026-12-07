@@ -472,13 +472,6 @@ s32 func_8009CDD0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
     return 1;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: retail tail-merges the last func_8009BD6C call of cases 0-4 (cross-jumping) into
-// case 0; this source merges none, and with a common `done:` label GCC merges them into case 4.
-// Why none (jump2 dump): each `v0 = 1; goto Lret` is first cross-jumped onto the final `v0 = 1`
-// before the return label; the new label has no jump chain, so the tails are never compared.
-// A `found:` label on case 0's last `return 1` (the others `goto found`) merges cases 2-4 into
-// case 1 instead; the source construct that makes case 0 the target is still open.
 /*
 ================
 func_8009CE78
@@ -627,17 +620,14 @@ s32 func_8009CE78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
 
     if ( func_80071C48( ctx, &group, &slot, 0 )->unk_8->unk_58 >= unit->unk_4->unk_2 + 5 ) {
         func_8009CA04( ctx, unit, arg2, arg3, 1 );
-        return 1;
+    } else {
+        if ( !func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+            func_80071C48( ctx, &group, &slot, 0 );
+        }
+        func_80072AF0( ctx, arg2, arg3, group, slot );
     }
-    if ( !func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
-        func_80071C48( ctx, &group, &slot, 0 );
-    }
-    func_80072AF0( ctx, arg2, arg3, group, slot );
     return 1;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/8B14C", func_8009CE78);
-#endif
 
 /*
 ================
