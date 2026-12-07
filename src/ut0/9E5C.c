@@ -5,7 +5,7 @@
 #include "ut0/ut0.h"
 
 #ifdef NON_MATCHING
-// NON_MATCHING: compiled; 0x1548 of 0x15C0 bytes, ~594 instruction lines differ (lane 30, WIP).
+// NON_MATCHING: same size as retail (0x15C0); 223 of 1392 words differ, mostly the first switch cases' registers.
 /*
 ================
 func_801B9E5C
@@ -29,9 +29,9 @@ void func_801B9E5C( u_long *ot, s32 buf )
     s32 y3;
     s32 i;
     u_short colour;
-    s32 r;
-    s32 g;
-    s32 b;
+    u8 r;
+    u8 g;
+    u8 b;
     s32 mode;
 
     if ( D_801BF9BC >= 5 ) {
@@ -94,33 +94,33 @@ void func_801B9E5C( u_long *ot, s32 buf )
         break;
     case 5:
         setXYWH( &D_801BF9A8->unk_50[buf], D_80134268.unk_8 + 20,
-                 D_80134268.unk_A + ( 156 - D_801BF9B8 / 2 ), 136, 136 );
+                 156 - D_801BF9B8 / 2 + D_80134268.unk_A, 136, 136 );
         AddPrim( ot, &D_801BF9A8->unk_50[buf] );
         setXYWH( &D_801BF9A8->unk_0[buf], D_80134268.unk_8 + 20,
-                 D_80134268.unk_A + ( 28 - D_801BF9B8 / 2 ), 136, 136 );
+                 28 - D_801BF9B8 / 2 + D_80134268.unk_A, 136, 136 );
         D_801BF9B8++;
         break;
     case 6:
         setXYWH( &D_801BF9A8->unk_50[buf], D_80134268.unk_8 + 20,
-                 D_80134268.unk_A + ( D_801BF9B8 / 2 - 100 ), 136, 136 );
+                 D_801BF9B8 / 2 - 100 + D_80134268.unk_A, 136, 136 );
         AddPrim( ot, &D_801BF9A8->unk_50[buf] );
         setXYWH( &D_801BF9A8->unk_0[buf], D_80134268.unk_8 + 20,
-                 D_80134268.unk_A + ( D_801BF9B8 / 2 + 28 ), 136, 136 );
+                 D_801BF9B8 / 2 + 28 + D_80134268.unk_A, 136, 136 );
         D_801BF9B8++;
         break;
     case 7:
-        setXYWH( &D_801BF9A8->unk_50[buf], D_80134268.unk_8 + ( 148 - D_801BF9B8 / 2 ),
+        setXYWH( &D_801BF9A8->unk_50[buf], 148 - D_801BF9B8 / 2 + D_80134268.unk_8,
                  D_80134268.unk_A + 28, 136, 136 );
         AddPrim( ot, &D_801BF9A8->unk_50[buf] );
-        setXYWH( &D_801BF9A8->unk_0[buf], D_80134268.unk_8 + ( 20 - D_801BF9B8 / 2 ),
+        setXYWH( &D_801BF9A8->unk_0[buf], 20 - D_801BF9B8 / 2 + D_80134268.unk_8,
                  D_80134268.unk_A + 28, 136, 136 );
         D_801BF9B8++;
         break;
     case 8:
-        setXYWH( &D_801BF9A8->unk_50[buf], D_80134268.unk_8 + ( D_801BF9B8 / 2 - 108 ),
+        setXYWH( &D_801BF9A8->unk_50[buf], D_801BF9B8 / 2 - 108 + D_80134268.unk_8,
                  D_80134268.unk_A + 28, 136, 136 );
         AddPrim( ot, &D_801BF9A8->unk_50[buf] );
-        setXYWH( &D_801BF9A8->unk_0[buf], D_80134268.unk_8 + ( D_801BF9B8 / 2 + 20 ),
+        setXYWH( &D_801BF9A8->unk_0[buf], D_801BF9B8 / 2 + 20 + D_80134268.unk_8,
                  D_80134268.unk_A + 28, 136, 136 );
         D_801BF9B8++;
         break;
@@ -132,7 +132,7 @@ void func_801B9E5C( u_long *ot, s32 buf )
     AddPrim( ot, &D_801BF9A8->unk_0[buf] );
     if ( D_801BF9BC >= 5 ) {
         setRECT( &rect, D_80134268.unk_8 + 24,
-                 D_80134268.unk_A + 32 + D_80104F08 * D_80134268.unk_E, 128, 128 );
+                 D_80104F08 * D_80134268.unk_E + D_80134268.unk_A + 32, 128, 128 );
         SetDrawArea( &D_801BF9A8->unk_2A0[buf][1], &rect );
         AddPrim( ot, &D_801BF9A8->unk_2A0[buf][1] );
     }
@@ -146,7 +146,7 @@ void func_801B9E5C( u_long *ot, s32 buf )
         b = ( colour & 0x7C00 ) >> 10;
         D_801BF9A8->unk_C0[buf][i].g0 = g * 8;
         D_801BF9A8->unk_C0[buf][i].b0 = b * 8;
-        setXY0( &D_801BF9A8->unk_C0[buf][i], D_80134268.unk_8 + 28 + i * 8,
+        setXY0( &D_801BF9A8->unk_C0[buf][i], i * 8 + 28 + D_80134268.unk_8,
                 D_80134268.unk_A + 165 );
         AddPrim( ot, &D_801BF9A8->unk_C0[buf][i] );
         if ( i == D_801BF9C4 ) {
@@ -160,16 +160,16 @@ void func_801B9E5C( u_long *ot, s32 buf )
                 setXY0( &D_801BF9A8->unk_470[buf], D_80134268.unk_8 + 67, D_80134268.unk_A + 187 );
                 setXY0( &D_801BF9A8->unk_490[buf], D_80134268.unk_8 + 67, D_80134268.unk_A + 196 );
                 setXY0( &D_801BF9A8->unk_4B0[buf], D_80134268.unk_8 + 67, D_80134268.unk_A + 205 );
-                setWH( &D_801BF9A8->unk_470[buf], ( r + 1 ) * 3 >> 1, 4 );
-                setWH( &D_801BF9A8->unk_490[buf], ( g + 1 ) * 3 >> 1, 4 );
-                setWH( &D_801BF9A8->unk_4B0[buf], ( b + 1 ) * 3 >> 1, 4 );
-                if ( r + 1 != 1 ) {
+                setWH( &D_801BF9A8->unk_470[buf], ( ( colour & 0x1F ) + 1 ) * 3 >> 1, 4 );
+                setWH( &D_801BF9A8->unk_490[buf], ( ( ( colour & 0x3E0 ) >> 5 ) + 1 ) * 3 >> 1, 4 );
+                setWH( &D_801BF9A8->unk_4B0[buf], ( ( ( colour & 0x7C00 ) >> 10 ) + 1 ) * 3 >> 1, 4 );
+                if ( ( colour & 0x1F ) + 1 != 1 ) {
                     AddPrim( ot, &D_801BF9A8->unk_470[buf] );
                 }
-                if ( g + 1 != 1 ) {
+                if ( ( ( colour & 0x3E0 ) >> 5 ) + 1 != 1 ) {
                     AddPrim( ot, &D_801BF9A8->unk_490[buf] );
                 }
-                if ( b + 1 != 1 ) {
+                if ( ( ( colour & 0x7C00 ) >> 10 ) + 1 != 1 ) {
                     AddPrim( ot, &D_801BF9A8->unk_4B0[buf] );
                 }
             }
