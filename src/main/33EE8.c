@@ -1,7 +1,13 @@
 // 33EE8.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
 
+#define D_800D2E0C_AS_FIELDS    /* decision N: see 472B0.h */
 #include "common.h"
 #include "main/main.h"
+
+// BUG: this unit was compiled against a loose byte at D_800D2E0C + 6 (the low byte of the record's
+// sound field unk_6), not the record (decision N in AGENTS.md): retail reads and writes it with
+// lbu/sb, which no access to the s16 member gives
+extern u8               D_800D2E12;     // RULE-EXCEPTION: R2, decision N (see above)
 #include <abs.h>
 #include <memory.h>
 #include <rand.h>

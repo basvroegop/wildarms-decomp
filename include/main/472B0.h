@@ -21,9 +21,16 @@ extern UnkIcon_800C87F0     D_800C87F0[6];
 extern UnkWinDesc_800C885C  D_800C885C[13];
 extern UnkPrims_800DC548    D_800DC548[6];
 
-// this unit's .sbss commons (it reaches them through $gp)
+// this unit's .sbss commons (it reaches them through $gp). Units compiled against loose fields of
+// a record (decision N in AGENTS.md: 1EEF4 reads D_800D2E04's +6 as D_800D2E0A, 33EE8 and 515FC
+// D_800D2E0C's low byte at +6 as D_800D2E12) define D_800D2E04_AS_FIELDS or
+// D_800D2E0C_AS_FIELDS and declare the field themselves
+#ifndef D_800D2E04_AS_FIELDS
 extern UnkStruct_800D2E04   D_800D2E04;
+#endif
+#ifndef D_800D2E0C_AS_FIELDS
 extern UnkStruct_800D2E04   D_800D2E0C;
+#endif
 
 // read only by this unit's C so far (owners open)
 extern UnkSprite_8012F4A8   D_8012F4A8[];
