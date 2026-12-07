@@ -182,14 +182,6 @@ void func_800654E0( void )
     p->unk_1 = 0;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: the s16 parameters give retail's sll/bgez tests and its untruncated store of
-// arg0. Left: retail keeps &D_800E10F8 in $s0 for unk_0, unk_4, unk_6 and unk_10 but stores
-// unk_2 by absolute address, and does not duplicate the unk_10 store into both arg1 arms; neither
-// direct member access nor a local pointer gives that mix. Wall: CSE of the struct address
-// (register/schedule class), open. Sweep (2026-12-01): unk_2 stored by member
-// (D_800E10F8.unk_2), the rest through p: worse (permuter score 1491, base 1475); permuter
-// default, 10 minutes: best 450, an if/else with the same store in both arms (not source)
 /*
 ================
 func_800656DC
@@ -204,10 +196,7 @@ void func_800656DC( s16 arg0, s16 arg1, u8 arg2, s32 arg3, s32 arg4 )
 
     p = &D_800E10F8;
     p->unk_0 = ( arg4 << 1 ) | 1;
-    if ( arg0 < 0 ) {
-        arg0 = D_8012D108.unk_78->unk_1;
-    }
-    p->unk_2 = arg0;
+    p->unk_2 = ( arg0 < 0 ) ? D_8012D108.unk_78->unk_1 : arg0;
     if ( arg1 >= 0 ) {
         p->unk_4 = arg1;
     } else {
@@ -216,9 +205,6 @@ void func_800656DC( s16 arg0, s16 arg1, u8 arg2, s32 arg3, s32 arg4 )
     p->unk_10 = arg2;
     D_800D2CCC = arg3;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/546B4", func_800656DC);
-#endif
 
 /*
 ================
