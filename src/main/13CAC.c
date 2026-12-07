@@ -2983,13 +2983,6 @@ void func_8002BE88( unkActorAnim_t *anim, s32 n, s32 dy, s32 project, unk8012CD3
     }
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: same instructions as retail but for three things. (1) depth and i swap $s2/$s3
-// (global-alloc priority: i 74 refs over 615 insns beats depth 75 over 668; moving i = 0, the
-// increments, the inner loop's spelling: no change). (2) Retail reads D_800D2CA0.x through $gp:
-// 13CAC's .sbss is still asm. (3) Retail's frame has 16 unread bytes between xy and sv (a
-// VECTOR-sized local, no B2 sister known); without them every sp offset is 16 off (with a
-// VECTOR there the frame is 440 as in retail and only (1) and (2) remain)
 /*
 ================
 func_8002C0F8
@@ -3362,9 +3355,6 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002C0F8);
-#endif
 
 /*
 ================
