@@ -105,7 +105,7 @@ extern volatile unk801322B8_t D_801322B8;
 #define VSYNC_EVERY( mask )     ( !( D_801322B8.unk_0 & ( mask ) ) )
 extern jmp_buf          D_8012CBE8;         // main's setjmp, longjmp'd to by func_80021D14
 
-extern s32              D_800D3010;         // .sbss common: the OTs in use this frame, bit i for
+extern u32              D_800D3010;         // .sbss common: the OTs in use this frame, bit i for
                                             // ot[i] (main copies it from D_800D3014)
 // main()'s OTs and primitive buffer, per frame buffer (owners open: .bss)
 extern u_long           D_80117AA0[2][2][0x800];    // ot[0], ot[2]: [i / 2][buf]

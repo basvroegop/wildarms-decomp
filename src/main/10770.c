@@ -40,7 +40,7 @@ u8  D_800D2C7C;
 u8  D_800D2C68;
 u8  D_800D2DD0;
 u8  D_800D2DE0;
-s32 D_800D3010;
+u32 D_800D3010;
 u32 D_800D3018;
 s16 D_800D3064;
 s16 D_800D2C48;
@@ -285,6 +285,10 @@ INCLUDE_RODATA("asm/main/nonmatchings/10770", D_80011498);
 
 INCLUDE_ASM("asm/main/nonmatchings/10770", main);
 #ifdef NON_MATCHING
+// NON_MATCHING: 27 words long (0x9A8 against 0x93C), one cause: retail keeps &D_80104F08 in $s4
+// over the loop, which GCC does only for an object that is not small data (> 8 bytes or no
+// size); as the 4-byte s32 of 11D28.h each use is lui/lw. Viewed through a larger object the
+// draft is byte-exact (deferred decision, like D_80117A38: a member of a larger object?)
 /*
 ================
 main
@@ -360,7 +364,8 @@ void main( void )
                 }
             }
         }
-        root = ot[4] = D_80117A48[D_80104F08];
+        root = D_80117A48[D_80104F08];
+        ot[4] = root;
         ClearOTagR( root, 10 );
         func_8002198C();
         func_80063A84();
@@ -380,67 +385,63 @@ void main( void )
                 func_80065B20( root, D_80104F08 );
             } else {
                 func_8002F388();
-                switch ( state = D_800D2C7C ) {
-                case 0:
-                    if ( D_800D2C38 < 4 ) {
-                        if ( D_800D2FB4 ) {
-                            D_800D2FD8 = ( ( ( D_80133DD8.unk_408->unk_0.unk_4
-                                               - D_80133DD8.unk_410->unk_24->unk_C ) & 0xFFF )
-                                           - D_800D3064 / 2 ) * D_800D2C48;
-                        } else {
-                            D_800D2FD8 = ( D_80133DD8.unk_408->unk_0.unk_4
-                                           - D_80133DD8.unk_410->unk_24->unk_C
-                                           - D_800D3064 / 2 ) * D_800D2C48;
+                state = D_800D2C7C;
+                if ( state != 0 ) {
+                    if ( state == 1 ) {
+                        if ( D_800D2C4F == 0 ) {
+                            if ( ( D_800D3018 & 0x40 ) || ( D_800D2C4E & 0x10 ) ) {
+                                func_80025130( 9, 0, 0 );
+                            }
+                            D_800D2C4E &= ~0x10;
                         }
-                        func_8002F42C();
-                        func_8002F934();
-                        pad = func_80050464( pad );
-                        pad = func_80058A98( pad );
-                        pad = func_80059A3C( pad );
-                        func_80090C0C( pad );
-                        func_80022E0C( D_80104F08 );
-                        pad = func_80038778( pad );
-                        D_800D2C94 = D_8012D108.unk_2C[D_800D2FC0].unk_19;
-                        pad = func_8002A83C( pad );
-                        pad = func_8003DCF4( pad );
-                        pad = func_80068F20( pad );
-                        func_8002AE34( ot, D_80104F08 );
-                        func_8003E2AC( ot[1], D_80104F08 );
-                        func_80038D70( ot, D_80104F08 );
-                        func_80069128( ot, D_80104F08 );
-                        func_8002FD50( ot, D_80104F08 );
-                    }
-                    break;
-                case 1:
-                    if ( D_800D2C4F == 0 ) {
-                        if ( ( D_800D3018 & 0x40 ) || ( D_800D2C4E & 0x10 ) ) {
-                            func_80025130( 9, 0, 0 );
-                        }
-                        D_800D2C4E &= ~0x10;
-                    }
-                    D_800D2C7C++;
-                    break;
-                case 2:
-                    rand();
-                    if ( D_800D2C50 & 0x20000000 ) {
-                        break;
-                    }
-                    if ( D_800D2C5E == 1 ) {
-                        D_80133DD8.unk_6 = func_800A7910();
-                    }
-                    if ( D_800D2C5E == 2 ) {
-                        D_800D2DE0 = 1;
-                        D_80133DD8.unk_6 = D_80011A94[D_800D2CA8].unk_0;
-                    }
-                    if ( D_800D2C5E == 3 ) {
-                        D_800D2C7C = 0;
-                    } else {
-                        func_80026838( 0 );
-                        D_800D2C38 = 1;
-                        D_800D2DD0 = 3;
                         D_800D2C7C++;
+                    } else if ( state == 2 ) {
+                        rand();
+                        if ( !( D_800D2C50 & 0x20000000 ) ) {
+                            if ( D_800D2C5E == 1 ) {
+                                D_80133DD8.unk_6 = func_800A7910();
+                            }
+                            if ( D_800D2C5E == 2 ) {
+                                D_800D2DE0 = 1;
+                                D_80133DD8.unk_6 = D_80011A94[D_800D2CA8].unk_0;
+                            }
+                            if ( D_800D2C5E == 3 ) {
+                                D_800D2C7C = 0;
+                            } else {
+                                func_80026838( 0 );
+                                D_800D2C38 = 1;
+                                D_800D2DD0 = 3;
+                                D_800D2C7C++;
+                            }
+                        }
                     }
-                    break;
+                } else if ( D_800D2C38 < 4 ) {
+                    if ( D_800D2FB4 ) {
+                        D_800D2FD8 = ( ( ( D_80133DD8.unk_408->unk_0.unk_4
+                                           - D_80133DD8.unk_410->unk_24->unk_C ) & 0xFFF )
+                                       - D_800D3064 / 2 ) * D_800D2C48;
+                    } else {
+                        D_800D2FD8 = ( D_80133DD8.unk_408->unk_0.unk_4
+                                       - D_80133DD8.unk_410->unk_24->unk_C
+                                       - D_800D3064 / 2 ) * D_800D2C48;
+                    }
+                    func_8002F42C();
+                    func_8002F934();
+                    pad = func_80050464( pad );
+                    pad = func_80058A98( pad );
+                    pad = func_80059A3C( pad );
+                    func_80090C0C( pad );
+                    func_80022E0C( D_80104F08 );
+                    pad = func_80038778( pad );
+                    D_800D2C94 = Fld_GetRect( D_800D2FC0 )->unk_19;
+                    pad = func_8002A83C( pad );
+                    pad = func_8003DCF4( pad );
+                    pad = func_80068F20( pad );
+                    func_8002AE34( ot, D_80104F08 );
+                    func_8003E2AC( ot[1], D_80104F08 );
+                    func_80038D70( ot, D_80104F08 );
+                    func_80069128( ot, D_80104F08 );
+                    func_8002FD50( ot, D_80104F08 );
                 }
                 func_80056808();
                 func_80053358();
