@@ -448,6 +448,13 @@ void func_800A9F74( void )
     func_8005537C( &D_800DD50C );
 }
 
+// not exact (49 words): only $s1 and $s2 swapped (id against max, and the temporaries that
+// follow them); frame, instructions and the 8-byte gap match. Under the EU compiler this draft
+// gives EU's registers. All five exact permuter states (decl family) extend id's live range into a
+// later block with a test that cross-jumping then removes (`if ( id ) X; else X;`), so retail's id
+// lived longer or had fewer references than here; no source form found yet (a second item local
+// for modes 2..101 or for mode 1, no reload in mode 1, a slot helper, other orders of the count
+// expression: all worse)
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9FBC);
 #ifdef NON_MATCHING
 /*
@@ -468,7 +475,9 @@ void func_800A9FBC( s32 pad )
     s32 prev;
     s32 id;
     s32 slot;
-    s32 max;
+    s32 max;    // RULE-EXCEPTION: R30, the most that can be bought, the list slot that
+                // func_80046058 returns, and the "someone can equip it" flag; retail keeps all
+                // three in $s1 (a separate flag lands in $a3), as func_800AB3B0's owned
     s32 afford;
     s32 i;
     unkCharacter_t *ch;
@@ -729,7 +738,8 @@ void func_800A9FBC( s32 pad )
     }
     if ( D_800D2B64 >= 0 ) {
         if ( redraw ) {
-            func_800540F4( D_80012B18[D_8010E6C0[D_800D2B64]], 256, 500, 30, 0, D_800D2558 | 0x300 );
+            func_800540F4( D_80012B18[D_8010E6C0[D_800D2B64]], 256, 500, 30, 0,
+                           D_800D2558 | 0x300 );
             D_800D296C.x = 16;
             D_800D296C.y = 168;
             D_800D296C.w = 288;
