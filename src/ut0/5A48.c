@@ -319,11 +319,11 @@ void func_801B6EAC( void )
 }
 
 #ifdef NON_MATCHING
-// NON_MATCHING: same size and calls, 384 of 1346 words differ, almost all a one-word shift.
-// Open: case 11's firstfile loop (retail tests at the top and jumps back, keeps &D_801BF324 in
-// $s0 and loads .size absolutely; while/for/for(;;) rotate it, a goto loop loses $s0); case 21's
-// copy (retail adds the base after (card * 15 + file) * 48, ours adds the row first: one sll);
-// the compare constants 1 and 2 (and moved) in $a0/$a1 swapped; case 0's j and row offset swapped
+// NON_MATCHING: same size and calls, 192 of 1346 words differ. Case 11 (first file + while nextfile)
+// and case 21's copy (`*( row + file )`, expanded like the member store) match. Open: case 21's x
+// lands in $v0 and is moved to $a1 (retail computes it in $a1; one word shifts 0x948..0xBA0); the
+// compare constants 1 and 2 in $a0/$a1 swapped (retail sets 1 in the first test's delay slot);
+// register swaps in case 0 (j and the row offset), case 14 and case 32
 /*
 ================
 func_801B6F28
@@ -342,7 +342,6 @@ void func_801B6F28( s32 pad )
     s32 x;
     s32 y;
     u32 event;
-    struct DIRENTRY *dir;
 
     if ( D_801BFA02 >= 1 && D_801BFA02 <= 3 ) {
         func_801B2830( 1 );
@@ -475,10 +474,11 @@ void func_801B6F28( s32 pad )
             erase( D_801BF34C );
             D_801BF3AC = 0;
             sprintf( D_801BF34C, D_801B035C, D_801BF3B0 * 16 );
-            dir = firstfile( D_801BF34C, &D_801BF324 );
-            while ( dir != NULL ) {
+            if ( firstfile( D_801BF34C, &D_801BF324 ) != NULL ) {
                 D_801BF3AC += D_801BF324.size / 0x2000;
-                dir = nextfile( &D_801BF324 );
+                while ( nextfile( &D_801BF324 ) != NULL ) {
+                    D_801BF3AC += D_801BF324.size / 0x2000;
+                }
             }
             D_801BF2E0[D_801BF3B0] = D_801BF3AC;
             D_801BFA1E++;
@@ -536,7 +536,7 @@ void func_801B6F28( s32 pad )
             }
             break;
         case 21:
-            D_801BF408[D_801BF3B0][D_801BF3AC] = SAVE_DATA->unk_220;
+            *( D_801BF408[D_801BF3B0] + D_801BF3AC ) = SAVE_DATA->unk_220;
             D_801BF408[D_801BF3B0][D_801BF3AC].unk_0 = 1;
             x = 0x140 + D_801BF3AC % 8 * 8;
             y = 0x180 + D_801BF3B0 * 64 + D_801BF3AC / 8 * 32;
