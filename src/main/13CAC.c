@@ -3291,6 +3291,9 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
                     if ( n ) {
                         *depth += 0x200;
                     }
+                    if ( pass ) {
+                        *depth += pass << 11;
+                    }
                 } else if ( f20 ) {
                     setLineF2( &D_800D3070[half][D_80104F00.unk_8] );
                     xy[0].vx = ( D_800D2CA0.x * sx ) >> 12;
@@ -3319,9 +3322,9 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
                     } else if ( n ) {
                         *depth += 0x200;
                     }
-                }
-                if ( pass ) {
-                    *depth += pass << 11;
+                    if ( pass ) {
+                        *depth += pass << 11;
+                    }
                 }
                 if ( i > 0 ) {
                     if ( *depth < depth[-1] ) {
