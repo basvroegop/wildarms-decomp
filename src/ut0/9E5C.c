@@ -4,12 +4,6 @@
 #include "common.h"
 #include "ut0/ut0.h"
 
-#ifdef NON_MATCHING
-// NON_MATCHING: same size as retail; 13 of 1392 words differ: x2 and y2 of the turning states swap $s2 and
-// $s3. The permuter closes it only by merging locals (x2 with the mode, or extra copies of y2). No
-// effect: y2 declared before x2, either order of the chained y0/y1, y2/y3, x0/x2, x1/x3 stores.
-// Lane 42: greg priority x2 3055 (11 refs / 108) against y2 3000 (8 / 80); retail needs y2 first.
-// Either chain order keeps y3 (not y2) in case 2; moving case 3's lines changes the code (24 off).
 /*
 ================
 func_801B9E5C
@@ -27,6 +21,8 @@ void func_801B9E5C( u_long *ot, s32 buf )
     s32 y0;
     s32 x1;
     s32 y1;
+    // RULE-EXCEPTION: R30, x2 is also the picked swatch's mode below: US (2.7.2) and EU (cdk) are
+    // both exact only with one local (make eucheck); a mode of its own swaps x2 and y2's registers
     s32 x2;
     s32 y2;
     s32 x3;
@@ -36,7 +32,6 @@ void func_801B9E5C( u_long *ot, s32 buf )
     s16 r;
     s16 g;
     s16 b;
-    s32 mode;
 
     if ( D_801BF9BC >= 5 ) {
         setRECT( &rect, D_80134268.unk_8, D_80134268.unk_A + D_80104F00.unk_8 * D_80134268.unk_E, 320,
@@ -152,8 +147,8 @@ void func_801B9E5C( u_long *ot, s32 buf )
                 D_80134268.unk_A + 165 );
         AddPrim( ot, &D_801BF9A8->unk_C0[buf][i] );
         if ( i == D_801BF9C4 ) {
-            mode = D_801BF9C8;
-            if ( mode == 1 ) {
+            x2 = D_801BF9C8;
+            if ( x2 == 1 ) {
                 D_800D2554.unk_0 = 5;
                 func_80057704( 38, 169, D_800D2558, 1, "%2d", r );
                 func_80057704( 38, 178, D_800D2558, 1, "%2d", g );
@@ -223,11 +218,6 @@ void func_801B9E5C( u_long *ot, s32 buf )
     D_8012DB20.unk_6 = 0x80;
     func_800555A8( &D_8012DB20, ot, buf, 0 );
 }
-#else
-INCLUDE_RODATA("asm/ut0/nonmatchings/9E5C", D_801B0964);
-
-INCLUDE_ASM("asm/ut0/nonmatchings/9E5C", func_801B9E5C);
-#endif
 
 /*
 ================

@@ -1204,6 +1204,9 @@ D_800D2938 = 0x800D2938; // type:RECT size:0x8
 D_800D2940 = 0x800D2940; // type:RECT size:0x8
 // 9E058 .sdata (C): the panel rect; the asm users reach its members as D_800D29B4 + n
 D_800D29B4 = 0x800D29B4; // type:RECT size:0x8
+// rest_bss: main()'s display masks and buffer (11D28.h unk80104F00_t, decision M); named here so that
+// the overlays (ut0 func_801B9E5C) link it. No size: main's asm keeps its own labels
+D_80104F00 = 0x80104F00;
 
 // ===== Game tables (unattributed rodata, still asm) =====
 // Sizes, so that the asm functions address members as symbol + offset.
