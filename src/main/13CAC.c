@@ -1744,7 +1744,6 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80027B58);
 #endif
 
-#ifdef NON_MATCHING
 /*
 ================
 func_800286F4
@@ -1830,8 +1829,8 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
     topFlag = &D_8010EB20[buf][0][D_8012DB00[n][buf] + D_8012DAA8[n][buf]];
     semi = &D_800F7F28[buf][0][D_8012D848[n][buf] + D_8012D790[n][buf]];
     semiFlag = &D_8010E1B8[buf][0][D_8012D848[n][buf] + D_8012D790[n][buf]];
-    lit = glow;
     dim = 0x80 - glow;
+    lit = glow;
     r = D_8011FB28.unk_6;
     g = D_8011FB28.unk_A;
     b = D_8011FB28.unk_E;
@@ -2034,9 +2033,6 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
     D_8012DAA8[n][buf] = top - &D_80106538[buf][0][D_8012DB00[n][buf]];
     D_8012D790[n][buf] = semi - &D_800F7F28[buf][0][D_8012D848[n][buf]];
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_800286F4);
-#endif
 
 /*
 ================
