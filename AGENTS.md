@@ -620,6 +620,10 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   op die van de eerste case. Dat lukt alleen als ze naar een label springen dat al bestond toen jump2 liep: een
   `if (...) {...} else {...}` met één `return 1;` erna. Twee losse `return 1;` maken een nieuw label (`INSN_UID < max_uid`
   faalt) en de staarten blijven apart (8B14C `func_8009CE78`).
+- **Bekende spelling (lane 51): global of local allocatie.** Een local die in twee blokken gebruikt wordt (bijvoorbeeld in
+  beide takken gezet), gaat naar de globale allocatie; een local die maar in één blok leeft, krijgt local-alloc. Dat
+  verschuift registers. Een gedeelde local die op één plek wegvalt (een veld direct lezen in plaats van via `cmd`) kan
+  een register vrijmaken (712B4 `func_80083C74`).
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
