@@ -319,11 +319,10 @@ void func_801B6EAC( void )
 }
 
 #ifdef NON_MATCHING
-// NON_MATCHING: same size and calls, 192 of 1346 words differ. Case 11 (first file + while nextfile)
-// and case 21's copy (`*( row + file )`, expanded like the member store) match. Open: case 21's x
-// lands in $v0 and is moved to $a1 (retail computes it in $a1; one word shifts 0x948..0xBA0); the
-// compare constants 1 and 2 in $a0/$a1 swapped (retail sets 1 in the first test's delay slot);
-// register swaps in case 0 (j and the row offset), case 14 and case 32
+// NON_MATCHING: same size and calls, 16 of 1346 words differ: j (case 0's card, case 14's file) is in
+// $a0 where retail has $a1 (case 0's row offset and inner counter move with it). Case 11 (first file +
+// while nextfile), case 21's copy (`*( row + file )`), x as i and the moved flag as file match; tried
+// without effect or worse: j merged with i, file or y, case 0's inner counter as j or y
 /*
 ================
 func_801B6F28
@@ -335,11 +334,13 @@ request) and lists their saves, 1 picks the mode, 2 the save, 3 asks yes/no, 4 l
 */
 void func_801B6F28( s32 pad )
 {
+    // RULE-EXCEPTION: R30, i is case 32's file and case 21's x: as two locals the x lands in $v0 and
+    // is moved to $a1 (one word more); retail computes it in $a1
     s32 i;
     s32 j;
+    // RULE-EXCEPTION: R30, file is case 0's file and state 2's moved flag: as two locals the
+    // constants 1 and 2 of the state tests swap $a0/$a1 and 192 words differ
     s32 file;
-    s32 moved;
-    s32 x;
     s32 y;
     u32 event;
 
@@ -538,9 +539,9 @@ void func_801B6F28( s32 pad )
         case 21:
             *( D_801BF408[D_801BF3B0] + D_801BF3AC ) = SAVE_DATA->unk_220;
             D_801BF408[D_801BF3B0][D_801BF3AC].unk_0 = 1;
-            x = 0x140 + D_801BF3AC % 8 * 8;
+            i = 0x140 + D_801BF3AC % 8 * 8;
             y = 0x180 + D_801BF3B0 * 64 + D_801BF3AC / 8 * 32;
-            func_800A7318( D_800D3000, x, y, 8, 32 );
+            func_800A7318( D_800D3000, i, y, 8, 32 );
             func_800A7318( SAVE_DATA->unk_200, 0x180 + D_801BF3B0 * 16, 0x1E6 + D_801BF3AC, 16, 1 );
             D_801BFA1E = 30;
             break;
@@ -643,30 +644,30 @@ void func_801B6F28( s32 pad )
             return;
         }
     } else if ( D_801BFA02 == 2 ) {
-        moved = 0;
+        file = 0;
         if ( ( pad & 0x4000 ) && D_800D2C4A == 1 && D_801BFA08[0] == 100 ) {
             D_800D2C4A = 0;
-            moved = 1;
+            file = 1;
         }
         if ( ( pad & 0x8000 ) && D_800D2C4A == 0 && D_801BFA08[1] == 100 ) {
             D_800D2C4A = 1;
-            moved = 1;
+            file = 1;
         }
         if ( pad & 0x10000 ) {
             if ( --D_800D2C40 < 0 ) {
                 D_800D2C40 = 0;
             } else {
-                moved = 1;
+                file = 1;
             }
         }
         if ( pad & 0x20000 ) {
             if ( ++D_800D2C40 >= 15 ) {
                 D_800D2C40 = 14;
             } else {
-                moved = 1;
+                file = 1;
             }
         }
-        if ( moved == 1 ) {
+        if ( file == 1 ) {
             func_800641E0( 0 );
             func_801B8430();
         }
