@@ -75,6 +75,9 @@ INCLUDE_ASM("asm/ut0/nonmatchings/9AC", func_801B0AD4);
 // (also 2 * ( .. ) + 16 * blocks, << for either term, 16U: 3 off; blocks * 16 first: 16 off)
 // Lane 42: no saved register: local-alloc ties the sum to its first operand; retail ties it to
 // blocks * 16 but computes it second. Also tried 2 * ( blocks - 1 ) last, - 2 + blocks * 2: 16 off
+// Lane 45: blocks * 18 - 2, ( blocks * 9 - 1 ) * 2, a gap local before the rsin calls or in a comma:
+// worse; permuter temps + control (27 min): nothing. A (s16) on blocks * 16 gives retail's
+// registers for the operands, but the sum then follows the other one
 #ifdef NON_MATCHING
 /*
 ================

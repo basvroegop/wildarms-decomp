@@ -146,7 +146,47 @@ SH
     # The split still names some struct members as globals (AGENTS.md section 6, overlapping globals: the
     # asm says D_80133DE0 where C says D_80133DD8.unk_8). For scoring only, equate each D_ symbol that only
     # the target uses to the nearest D_ symbol at or below it that the C uses, so the relocations compare.
-    "$d/compile.sh" "$d/base.plain.c" -o "$d/base.o"
+    # A call with no declaration in scope (decision A: the FUNC_*_UNPROTOTYPED guards, K&R calls) leaves the callee
+    # out of the permuter's type map (KeyError in expr_type). For the search only, declare each such callee as
+    # `int f();` at the top of base.c, which is what GCC's implicit declaration is; checked below to compile the same.
+    "$d/compile.sh" "$d/base.plain.c" -o "$d/base.noimpl.o"
+    PYTHONPATH=$P python3 - "$d/base.c" "$func" <<'PY' | sed -n 's/^IMPLICIT //p' > "$d/implicit.txt"
+import sys
+from perm_pycparser import c_ast as ca
+from src.perm.parse import perm_parse
+from src.perm.eval import perm_evaluate_one
+from src import ast_util
+text, _ = perm_evaluate_one(perm_parse(open(sys.argv[1]).read()))
+ast = ast_util.parse_c(text)
+declared = set()
+for e in ast.ext:
+    d = e.decl if isinstance(e, ca.FuncDef) else e
+    if getattr(d, "name", None): declared.add(d.name)
+class V(ca.NodeVisitor):
+    def __init__(self): self.calls, self.local = [], set()
+    def visit_Decl(self, n):
+        self.local.add(n.name); self.generic_visit(n)
+    def visit_FuncCall(self, n):
+        if isinstance(n.name, ca.ID) and n.name.name not in self.calls: self.calls.append(n.name.name)
+        self.generic_visit(n)
+for e in ast.ext:
+    if isinstance(e, ca.FuncDef) and e.decl.name == sys.argv[2]:
+        v = V(); v.visit(e.body)
+        for c in v.calls:
+            if c not in declared and c not in v.local: print("IMPLICIT", c)
+PY
+    if [ -s "$d/implicit.txt" ]; then
+        for f in base.c base.plain.c; do
+            { sed 's/.*/int &();/' "$d/implicit.txt"; cat "$d/$f"; } > "$d/$f.tmp"
+            mv "$d/$f.tmp" "$d/$f"
+        done
+        echo "implicit declarations added for the search: $(tr '\n' ' ' < "$d/implicit.txt")"
+    fi
+    "$d/compile.sh" "$d/base.plain.c" -o "$d/base.o" 2>"$d/base.err"; cat "$d/base.err" >&2
+    ! grep -qv warning "$d/base.err" || { echo "tools/permute: base.c does not compile cleanly" >&2; exit 1; }
+    dis() { mips-linux-gnu-objdump -dr -j .text "$1" | sed -n '/^ *[0-9a-f]*:/s/^ *[0-9a-f]*:\t//p'; }
+    [ "$(dis "$d/base.o" | md5sum)" = "$(dis "$d/base.noimpl.o" | md5sum)" ] ||
+        { echo "tools/permute: the implicit declarations change the code" >&2; exit 1; }
     if grep -q PERM_IGNORE "$d/base.c"; then
         # The base as the permuter compiles it (PERM macros evaluated, parsed by pycparser, printed back) must
         # give base.o's code.
@@ -159,7 +199,6 @@ text, _ = perm_evaluate_one(perm_parse(open(sys.argv[1]).read()))
 open(sys.argv[2], "w").write(ast_util.to_c(ast_util.parse_c(text)))
 PY
         "$d/compile.sh" "$d/base.rt.c" -o "$d/base.rt.o"
-        dis() { mips-linux-gnu-objdump -dr -j .text "$1" | sed -n '/^ *[0-9a-f]*:/s/^ *[0-9a-f]*:\t//p'; }
         [ "$(dis "$d/base.o" | md5sum)" = "$(dis "$d/base.rt.o" | md5sum)" ] ||
             { echo "tools/permute: the PERM_IGNORE base compiles differently from the plain source" >&2; exit 1; }
         echo "asm statements: unparsed (PERM_IGNORE); the base's round trip compiles identically"
