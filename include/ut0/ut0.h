@@ -64,7 +64,7 @@ typedef struct {
     POLY_FT4            unk_50[2];
     TILE                unk_A0[2];
     TILE                unk_C0[2][15];
-    u8                  unk_2A0[0x30];
+    DR_AREA             unk_2A0[2][2];      // the screen's and the preview's drawing areas
     lineF5_t            unk_2D0[2][6];
     TILE                unk_450[2];
     TILE                unk_470[2];         // red
@@ -73,7 +73,7 @@ typedef struct {
     u8                  unk_4D0[0xB4];
     u_long              unk_584[0x20];      // image buffers: a 4 x 16 icon (func_801BB6D8)
     u_long              unk_604[0x20];
-    u_long              unk_684[8];         // and a 16 x 1 CLUT
+    u_short             unk_684[16];        // and a 16 x 1 CLUT
     u_long              unk_6A4[8];
 } unkCardPrims_t;
 
@@ -137,6 +137,7 @@ extern u_short          D_801BE390[3][2];   // the sample's ascii_table: the Shi
 extern u_short          D_801BE39C[33];     // the sample's ascii_k_table: the Shift-JIS codes
                                             // of the ASCII symbols
 extern s16              D_801BE3E0[3][3];   // the party order per D_800D2CA8 (func_801B5A48)
+extern s16              D_801BE3F4[8][3];   // the colours of the colour screen: r, g, b
 extern unkCardSprite_t  D_801BE424[9];      // the buttons of the colour screen (func_801BD438)
 extern u32              D_801BE490;         // the last memory card event, a bit (func_801B583C)
 extern s16              D_801BE494;         // 1 while the memory card events are open
@@ -191,9 +192,11 @@ extern s16              D_801BF9AC;         // the angles of the cursor's pulsin
 extern s16              D_801BF9B0;
 extern s16              D_801BF9B4;
 extern s16              D_801BF9B8;
+extern s16              D_801BF9BC;
 extern s16              D_801BF9C0;
 extern s16              D_801BF9C4;
 extern s16              D_801BF9C8;
+extern s16              D_801BF9CC[8];
 extern s16              D_801BF9DC;         // the colour picked in the 4 x 4 grid; the button
                                             // in D_801BE424 (func_801BD438)
 extern s16              D_801BF9E0[6];      // the buttons' states: 1 when clicked
