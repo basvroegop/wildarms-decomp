@@ -602,6 +602,10 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Open (lane 42):** ut0 linkt `D_80104F00` (besluit M) niet: main's `symbols.main.txt` kent alleen het asm-label
   `D_80104F08`. De geparkeerde draft van ut0 `func_801B9E5C` compileert, maar linkt pas met een symboolregel voor
   `D_80104F00` (config/header-lane; nagaan dat main's eigen asm dan gelijk blijft).
+- **Open uit lane 44 (2026-12-07):** 4A38C `func_8005CBB8` roept `func_800AB9D0` zonder prototype aan (retail sign-extendt
+  het resultaat niet, 97C70 wel): guard `FUNC_800AB9D0_UNPROTOTYPED` in `97C70.h` onder besluit A; de aanroep heeft nog een
+  `RULE-EXCEPTION: R25`-notitie nodig zodra de draft matcht. `game_tables.h`: `D_80017EFC` heeft minstens 10 entries;
+  splats `D_80017F20` is element [9] (headerverzoek: grootte/commentaar).
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
