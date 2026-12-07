@@ -573,13 +573,13 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   (spill-muur, geen B3).
 - **Opgelost (main-lane 16, 2026-12-04):** `UnkFileSlot_800D2FB0.unk_0` is een union (`word`/`file[4]`, besluit C);
   `func_80073934` matched. R4 vangt nu ook `((T *)&x)[i]`.
-- **Open uit ut0 (lane 26, 2026-12-05):** EU's `func_801B4738` leest `D_801BFA0C`/`D_801BFA0E` op +4/+6 vanaf één basis;
-  waarschijnlijk elementen 2 en 3 van `D_801BFA08` (de toestand per kaart). Headervraag, geen US-bytes.
-- **Open uit ut0 (lane 27, 2026-12-05):** `extern char *D_80019978[3]` (de twee save-titels) staat voorlopig in `ut0.h`; hoort
-  in `game_tables.h` (headerverzoek). `unkCardHeader_t` volgt de `_CARD`-layout van de SDK-samples uit het geheugen van de
-  worker (de samples zitten niet in de zip); `guess:`-commentaar staat er sinds lane 28. Ook: `extern s16 D_800D2C5E;` staat
-  voorlopig in `ut0.h` en hoort in `10770.h` (lane 29); `extern DR_MODE D_800DFF28[2];` (main-.bss, alleen ut0 gebruikt
-  hem) staat in `ut0.h` en hoort in `8CCB8.h` (lane 32).
+- **Header-lane ronde 17 (2026-12-07):** de verzoeken uit ut0 (lanes 26, 27, 29, 32) zijn verwerkt: `D_80019978[3]` staat
+  in `game_tables.h`, `D_800D2C5E` in `10770.h` (rest_sbss-common; 10770 leest hem absoluut), `D_800DFF28[2]` in `8CCB8.h`
+  (rest_bss, direct na 41554's glyphschaduw `D_800DFE98`, die `D_800D2F82 * 9` = 0x90 bytes is; main heeft geen gebruiker).
+  `D_801BFA0C`/`D_801BFA0E` zijn `D_801BFA08[2]`/`[3]` (één object, `s16[4]`; de US-bytes zijn gelijk, een struct blijft
+  een `guess:`). De opmerkingen met unitnamen in de subsysteemheaders volgen de split van 48D0C en 827E4.
+  Open: `unkCardHeader_t` volgt de `_CARD`-layout van de SDK-samples uit het geheugen van de worker (de samples zitten niet
+  in de zip); `guess:`-commentaar staat er sinds lane 28.
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
