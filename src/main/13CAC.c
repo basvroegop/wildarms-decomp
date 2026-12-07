@@ -42,6 +42,7 @@ u8  D_800D2F50;
 u8  D_800D2F70;
 u8  D_800D2E9C;
 s16 D_800D2E68;
+RECT D_800D2CA0;
 
 /*
 ================
@@ -2982,13 +2983,6 @@ void func_8002BE88( unkActorAnim_t *anim, s32 n, s32 dy, s32 project, unk8012CD3
     }
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: same instructions as retail but for three things. (1) depth and i swap $s2/$s3
-// (global-alloc priority: i 74 refs over 615 insns beats depth 75 over 668; moving i = 0, the
-// increments, the inner loop's spelling: no change). (2) Retail reads D_800D2CA0.x through $gp:
-// 13CAC's .sbss is still asm. (3) Retail's frame has 16 unread bytes between xy and sv (a
-// VECTOR-sized local, no B2 sister known); without them every sp offset is 16 off (with a
-// VECTOR there the frame is 440 as in retail and only (1) and (2) remain)
 /*
 ================
 func_8002C0F8
@@ -3044,11 +3038,14 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
     DVECTOR             *c2;
     DVECTOR             *c3;
     DVECTOR             xy[4];
+    // R36: declared, unused; EU (cdk) keeps the same 0x10 (make eucheck: source)
+    VECTOR              vec;
     SVECTOR             sv[4];
 
-    cur = &D_8012CD38;
     if ( view != NULL ) {
         cur = view;
+    } else {
+        cur = &D_8012CD38;
     }
     project = 0;
     if ( func_800267E4( cur )
@@ -3287,6 +3284,9 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
                     if ( n ) {
                         *depth += 0x200;
                     }
+                    if ( pass ) {
+                        *depth += pass << 11;
+                    }
                 } else if ( f20 ) {
                     setLineF2( &D_800D3070[half][D_80104F00.unk_8] );
                     xy[0].vx = ( D_800D2CA0.x * sx ) >> 12;
@@ -3315,9 +3315,9 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
                     } else if ( n ) {
                         *depth += 0x200;
                     }
-                }
-                if ( pass ) {
-                    *depth += pass << 11;
+                    if ( pass ) {
+                        *depth += pass << 11;
+                    }
                 }
                 if ( i > 0 ) {
                     if ( *depth < depth[-1] ) {
@@ -3355,9 +3355,6 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002C0F8);
-#endif
 
 /*
 ================
