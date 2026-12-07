@@ -245,7 +245,11 @@ s32 func_800657C8( void )
 // absolute address, while GCC here keeps &D_800E10F8.unk_8 in a register for the read and the
 // write (and so gives dx, dy other registers); +=, a plain assignment and summing into the locals
 // first all keep it. Open. Sweep (2026-12-01): retail's order (load both, add, sum, store both) as
-// dx += unk_8; dy += unk_C; steps from dx + dy; then the stores: worse (985, base 350)
+// dx += unk_8; dy += unk_C; steps from dx + dy; then the stores: worse (985, base 350).
+// RTL (lane 39): expand forces both addresses into pseudos, cse rewrites unk_C as (unk_8's
+// pseudo + 4), cse2 turns that back into a constant; the pseudo of whichever += comes first keeps
+// its two uses (load, store) and so a register. Tried: unk_C first (moves the wall to unk_C),
+// if ( dx | dy ) { ... }, dx == 0 && dy == 0, the sum with embedded +=
 /*
 ================
 func_800659B0
@@ -295,6 +299,15 @@ INCLUDE_ASM("asm/main/nonmatchings/546B4", func_800659B0);
 #endif
 
 #ifdef NON_MATCHING
+// NON_MATCHING: 198 of 516 words, same calls, CFG and size. Walls: (1) retail stores
+// D_800D2A1C.vy/.vz as $gp+2/+4, which maspsx (aspsx 2.6x) gives only to a non-common definition
+// in this unit's own .sbss; as a tentative (common) the two stores are absolute. That needs 546B4's
+// .sbss in the dot form with statics (0x800D29E4..0x800D2A28, of which 0x800D2A24 has no known
+// user): an open data decision like 8CCB8's. (2) mode 1: retail strength-reduces i * 16 - 4 into
+// its own register (s4, from -4 by 16) and keeps ry in a caller-saved register; no spelling of x
+// tried gives that giv (fold moves the -4 onto (rx % 18) / 2). (3) mode 0: s6/s7 swapped (follows
+// from 2; frame 0x80 for 0x88). Tried for x: i * 16 + d - 4, d - 4 + i * 16, ( i - 1 ) * 16 + 12,
+// x = i * 16 - 4; x += d, x shared with u; permuter (default, temps): only non-source states
 /*
 ================
 func_80065B20
