@@ -58,7 +58,7 @@ typedef struct {
     u16                 unk_0;      // quads used (func_8002D518 reads it unsigned)
     s16                 unk_2;      // func_8002B510 sets 1
     unk800E1140Entry_t  unk_4[256];
-    u32                 unk_5004[256];  // each quad's depth (func_8002BE88)
+    s32                 unk_5004[256];  // each quad's depth (func_8002BE88); signed (func_8002C0F8)
 } unk800E1140_t;
 
 /* A flat polyline of five points: GPU command 0x48, ended by the word 0x50005000

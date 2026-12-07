@@ -234,9 +234,15 @@ typedef struct {
 
 /* one 0x1A-byte cell of section 3 of an actor's animation (placeholder names, R7) */
 typedef struct {
-    u8      unk_0;                  // x in the sheet: / 24 the column (func_80038DF4)
-    u8      unk_1;                  // bits 5..7: the row
-    u8      unk_2[0x18];
+    u8      unk_0;                  // x in the sheet: / 24 the column (func_80038DF4); the u
+    u8      unk_1;                  // bits 5..7: the row; the v
+    u16     unk_2;                  // the clut (func_8002C0F8)
+    u8      unk_4;                  // width and height in the sheet
+    u8      unk_5;
+    u16     unk_6;                  // the tpage
+    DVECTOR unk_8[4];               // the quad's corners around the anchor
+    u8      unk_18;                 // flags: 2 semi-transparent
+    u8      unk_19;
 } unkActorAnimCell_t;
 
 /* The animation record func_8002B6B4 (13CAC) sets up from a resource of four sections; 281D4's
