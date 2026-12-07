@@ -1,6 +1,6 @@
 module main (extracted/WILDARMS.EXE)
   matched under the rules   1511 / 1641  functions ( 92.1%)     445424 / 584320   bytes ( 76.2%)
-  bytes matched             1513 / 1641  functions ( 92.2%)     446320 / 584320   bytes ( 76.4%)
+  bytes matched             1514 / 1641  functions ( 92.3%)     448396 / 584320   bytes ( 76.7%)
  unit src/main/10770.c
   matched under the rules     14 / 15    functions ( 93.3%)       4308 / 5212     bytes ( 82.7%)
   bytes matched               14 / 15    functions ( 93.3%)       4308 / 5212     bytes ( 82.7%)
@@ -108,7 +108,7 @@ module main (extracted/WILDARMS.EXE)
   bytes matched                4 / 5     functions ( 80.0%)       1164 / 2468     bytes ( 47.2%)
  unit src/main/83188.c
   matched under the rules     24 / 26    functions ( 92.3%)       5864 / 9956     bytes ( 58.9%)
-  bytes matched               24 / 26    functions ( 92.3%)       5864 / 9956     bytes ( 58.9%)
+  bytes matched               25 / 26    functions ( 96.2%)       7940 / 9956     bytes ( 79.8%)
  unit src/main/858BC.c
   matched under the rules     63 / 69    functions ( 91.3%)      16312 / 21632    bytes ( 75.4%)
   bytes matched               63 / 69    functions ( 91.3%)      16312 / 21632    bytes ( 75.4%)
@@ -133,9 +133,10 @@ module main (extracted/WILDARMS.EXE)
  unit src/main/9EC7C.c
   matched under the rules     12 / 12    functions (100.0%)       3512 / 3512     bytes (100.0%)
   bytes matched               12 / 12    functions (100.0%)       3512 / 3512     bytes (100.0%)
- MATCH-PENDING (bytes match, a [match] rule fails): 2
+ MATCH-PENDING (bytes match, a [match] rule fails): 3
    func_8004F9D8                src/main/33EE8.c:5841: R17 self-assignment
    func_80063B00                src/main/51BE4.c:748: R17 self-assignment
+   func_80095BF4                src/main/83188.c:894: R17 local 'rects' is never used
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.txt; excluded from both numbers): 514
    func_80066DC8                0x80066DC8  0x100 bytes
