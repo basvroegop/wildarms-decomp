@@ -11,8 +11,9 @@ RECT D_800D296C = { 16, 168, 288, 48 };
 RECT D_800D2974 = { 48, 116, 224, 32 };
 RECT D_800D297C = { 48, 116, 224, 32 };
 
-// interim: string literals of func_800A8D44, which is still asm (and the first to use each of
-// them); they become literals again once it is C
+// interim: the format strings of func_800A8D44 (the first to use each of them); func_800ABA94,
+// still asm, uses 2984, 2988, 2990 and 29A4, so they stay named arrays (in retail order) until it
+// is C, then they become literals again
 char D_800D2984[] = "%3d";
 char D_800D2988[] = "%2d%%";
 char D_800D2990[] = "%10s";
@@ -155,10 +156,14 @@ or the count to buy, the price and the money.
 void func_800A8D44( u_long *ot, s32 buf )
 {
     s32 slot;
-    s32 i;
+    s32 i;      // RULE-EXCEPTION: R30, also the entry under the cursor (first loop) and the
+                // portrait's u offset; retail keeps all three in $s0, the u offset too, though it
+                // never lives across a call
     s32 part;
-    s32 id;
-    s32 x;
+    s32 id;     // RULE-EXCEPTION: R30, also the stat row of the stat loops and the portrait
+                // (func_80045F84); retail keeps them in $s2 with the entry id, the portrait too
+    s32 x;      // RULE-EXCEPTION: R30, also the colour of a changed stat and the arrow's u; retail
+                // computes all three in $t1, separate locals give $a2, $v1 and $a0
     s32 colour;
     unkCharacter_t *ch;
 
