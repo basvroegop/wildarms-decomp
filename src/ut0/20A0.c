@@ -310,7 +310,6 @@ INCLUDE_RODATA("asm/ut0/nonmatchings/20A0", D_801B035C);
 
 INCLUDE_RODATA("asm/ut0/nonmatchings/20A0", D_801B0368);
 
-#ifdef NON_MATCHING
 /*
 ================
 func_801B2B50
@@ -327,7 +326,6 @@ void func_801B2B50( s32 pad )
     s32 changed;
     s32 i;
     s32 j;
-    s32 used;
     s32 own;
     s32 result;
     u32 ev;
@@ -536,11 +534,11 @@ void func_801B2B50( s32 pad )
                 }
                 break;
             case 10:
-                used = 0;
+                j = 0;
                 for ( i = 0; i < D_801BF2E0[( D_801BF3F4 + 1 ) & 1]; i++ ) {
-                    used += D_801BE6C0[( D_801BF3F4 + 1 ) & 1][i].unk_16;
+                    j += D_801BE6C0[( D_801BF3F4 + 1 ) & 1][i].unk_16;
                 }
-                if ( used + D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_16 < 16 ) {
+                if ( j + D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_16 < 16 ) {
                     func_800641E0( 1 );
                     D_801BE4BC = 0;
                     D_801BE4B0 = 2;
@@ -552,23 +550,23 @@ void func_801B2B50( s32 pad )
                 }
                 break;
             case 11:
-                used = 0;
+                j = 0;
                 for ( i = 0; i < D_801BF2E0[( D_801BF3F4 + 1 ) & 1]; i++ ) {
-                    used += D_801BE6C0[( D_801BF3F4 + 1 ) & 1][i].unk_16;
+                    j += D_801BE6C0[( D_801BF3F4 + 1 ) & 1][i].unk_16;
                 }
                 own = 0;
                 for ( i = 0; i < D_801BF2E0[D_801BF3F4]; i++ ) {
                     own += D_801BE6C0[D_801BF3F4][i].unk_16;
                 }
-                if ( used + own < 16 ) {
+                if ( j + own >= 16 ) {
+                    func_801B2300( 10, 0, 0 );
+                    D_801BE4B0 = 0;
+                } else {
                     func_800641E0( 1 );
                     D_801BE4BC = 0;
                     D_801BE4B0 = 3;
                     D_801BE4B4 = 0;
                     D_801BFA16 = 0;
-                } else {
-                    func_801B2300( 10, 0, 0 );
-                    D_801BE4B0 = 0;
                 }
                 break;
             case 12:
@@ -667,7 +665,7 @@ void func_801B2B50( s32 pad )
             D_801BF2D4 = 0;
             func_801B2300( 18, 0, 0 );
             for ( i = 0; i < 2; i++ ) {
-                for ( j = 14; j >= 0; j-- ) {
+                for ( j = 0; j < 15; j++ ) {
                     D_801BF2E4[i][j] = 0;
                 }
                 D_801BF2E0[i] = 0;
@@ -773,18 +771,21 @@ void func_801B2B50( s32 pad )
             erase( D_801BF34C );
             sprintf( D_801BF34C, D_801B035C, D_801BF3B0 * 16 );
             if ( firstfile( D_801BF34C, &D_801BF324 ) != NULL ) {
-                do {
+                D_801BE6C0[D_801BF3B0][0].unk_16 = D_801BF324.size / 0x2000;
+                strcpy( D_801BE6C0[D_801BF3B0][0].unk_0, D_801BF324.name );
+                D_801BF3AC++;
+                while ( nextfile( &D_801BF324 ) != NULL ) {
                     D_801BE6C0[D_801BF3B0][D_801BF3AC].unk_16 = D_801BF324.size / 0x2000;
                     strcpy( D_801BE6C0[D_801BF3B0][D_801BF3AC].unk_0, D_801BF324.name );
                     D_801BF3AC++;
-                } while ( nextfile( &D_801BF324 ) != NULL );
+                }
             }
             D_801BFA1E++;
             break;
         case 12:
             D_801BFA1E = 10;
-            D_801BF2DC[D_801BF3B0++] = D_801BF3AC;
-            if ( D_801BF3B0 >= 2 ) {
+            D_801BF2DC[D_801BF3B0] = D_801BF3AC;
+            if ( ++D_801BF3B0 >= 2 ) {
                 D_801BFA1E = 14;
             }
             break;
@@ -934,9 +935,6 @@ void func_801B2B50( s32 pad )
         }
     }
 }
-#else
-INCLUDE_ASM("asm/ut0/nonmatchings/20A0", func_801B2B50);
-#endif
 
 /*
 ================
