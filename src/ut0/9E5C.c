@@ -8,6 +8,8 @@
 // NON_MATCHING: same size as retail; 13 of 1392 words differ: x2 and y2 of the turning states swap $s2 and
 // $s3. The permuter closes it only by merging locals (x2 with the mode, or extra copies of y2). No
 // effect: y2 declared before x2, either order of the chained y0/y1, y2/y3, x0/x2, x1/x3 stores.
+// Lane 42: greg priority x2 3055 (11 refs / 108) against y2 3000 (8 / 80); retail needs y2 first.
+// Either chain order keeps y3 (not y2) in case 2; moving case 3's lines changes the code (24 off).
 /*
 ================
 func_801B9E5C
