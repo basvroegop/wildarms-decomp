@@ -95,7 +95,6 @@ void func_801B0AD4( u_long *ot, s32 buf )
     s16 red2;
     s16 blue;
     POLY_G4 *poly;
-    DR_MODE *mode;
 
     func_80057ADC( ot, &D_800E0560 );
     if ( D_801BE4B0 >= 1 && D_801BE4B0 <= 9 && D_801BFA16 < 10 ) {
@@ -201,7 +200,7 @@ void func_801B0AD4( u_long *ot, s32 buf )
         g = rsin( D_801BE49C ) * 79 / ONE + 0xB0;
         b = rsin( D_801BE4A0 ) * 79 / ONE + 0xB0;
         func_801B9C80( D_80113630[buf], ot, &D_80104420, j * 18 + 0x12, D_801BF3F4 * 0x38 + 0x10,
-                       blocks * 16 + ( blocks - 1 ) * 2, 0x10, r, g, b );
+                       ( blocks - 1 ) * 2 + blocks * 16, 0x10, r, g, b );
         D_801BE498 = ( D_801BE498 + 0x30 ) & 0xFFF;
         D_801BE49C = ( D_801BE49C + 0x30 ) & 0xFFF;
         D_801BE4A0 = ( D_801BE4A0 + 0x30 ) & 0xFFF;
@@ -216,7 +215,7 @@ void func_801B0AD4( u_long *ot, s32 buf )
                     if ( j >= D_801BF2E0[i] ) {
                         break;
                     }
-                    for ( blocks = 0; blocks < D_801BE6C0[i][j].unk_16; blocks++ ) {
+                    for ( blocks = 0; blocks < D_801BE6C0[i][j].unk_16; ) {
                         u = D_801BE6C0[i][j].unk_5A * 16;
                         if ( D_801BFA02 == 0 ) {
                             v = i * 3 * 16;
@@ -231,6 +230,7 @@ void func_801B0AD4( u_long *ot, s32 buf )
                         } else if ( D_801BF3F4 == i ) {
                             D_8012F2A8.unk_6 = 0x80;
                         }
+                        blocks++;
                         func_80057310( n * 18 + 0x1A, i * 0x38 + 0x50, 0x10, 0x10, u, v,
                                        i * 16 + 0x180, D_801BE6C0[i][j].unk_5A + 0x1F0 );
                         n++;
@@ -296,9 +296,8 @@ void func_801B0AD4( u_long *ot, s32 buf )
     D_801BE4A8 = ( D_801BE4A8 + 0x18 ) & 0xFFF;
     D_801BE4AC = ( D_801BE4AC + 0x18 ) & 0xFFF;
     AddPrim( ot + 1, poly );
-    mode = &D_800DFF28[buf];
-    SetDrawMode( mode, 1, 1, GetTPage( 0, 1, 0x180, 0x100 ), &D_800D2548 );
-    AddPrim( ot + 1, mode );
+    SetDrawMode( &D_800DFF28[buf], 1, 1, GetTPage( 0, 1, 0x180, 0x100 ), &D_800D2548 );
+    AddPrim( ot + 1, &D_800DFF28[buf] );
     D_801BFA14++;
 }
 #endif
