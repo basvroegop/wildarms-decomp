@@ -14,9 +14,14 @@ typedef struct {
 
 // read only by this unit's C so far (owners open: .bss commons)
 extern unk80104D20_t    D_80104D20[2];
-extern s32              D_80104F00;         // display mask, applied by func_80022EE0
-extern s32              D_80104F04;         // the display mask last applied
-extern s32              D_80104F08;         // the frame buffer drawn into, 0 or 1
+// One 12-byte object (user decision, 2026-12-07): main() keeps &D_80104F00.unk_8 in a register across its
+// frame loop, which GCC 2.7 does only for an object larger than small data. guess: the grouping's name
+typedef struct {
+    s32 unk_0;      // display mask, applied by func_80022EE0
+    s32 unk_4;      // the display mask last applied
+    s32 unk_8;      // the frame buffer drawn into, 0 or 1
+} unk80104F00_t;
+extern unk80104F00_t    D_80104F00;
 extern s32              D_800D3014;
 extern volatile s32     D_800D3024;         // VSync mode of the main loop; volatile: see below
 // volatile: re-read after its own store (func_8006C638), reloaded on each pass of a wait loop

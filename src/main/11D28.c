@@ -68,10 +68,10 @@ void func_8002298C( void )
     D_800D3024 = 0;
     D_800D300C = 0;
     D_801322B8.unk_0 = D_801322B8.unk_8 = 0;
-    D_80104F00 = 1;
+    D_80104F00.unk_0 = 1;
     D_800D3014 = 15;
-    D_80104F04 = 0;
-    D_80104F08 = 0;
+    D_80104F00.unk_4 = 0;
+    D_80104F00.unk_8 = 0;
     setRECT( &rect, 0, 0, 1024, D_80134268.unk_E * 2 );
     ClearImage( &rect, 0, 0, 0 );
     DrawSync( 0 );
@@ -198,8 +198,8 @@ void func_80022EE0( u_long *ot, s32 frame )
         PutDispEnv( &D_80104D20[frame].disp );
         PutDrawEnv( &D_80104D20[frame].draw );
     }
-    if ( D_80104F00 != D_80104F04 ) {
-        D_80104F04 = D_80104F00;
-        SetDispMask( D_80104F00 );
+    if ( D_80104F00.unk_0 != D_80104F00.unk_4 ) {
+        D_80104F00.unk_4 = D_80104F00.unk_0;
+        SetDispMask( D_80104F00.unk_0 );
     }
 }
