@@ -3894,12 +3894,13 @@ fades the complement to black by half the timer (+1 a frame); past 0x3D the reco
 one from D_800D3034, fades the screen (func_8002DC34) and clears the unit's scale. The
 template of cdef05 func_8018087C
 
-NON_MATCHING: loop.c and registers: retail reduces only the work row ((i + 2) << 9, $s6) and
-forms the saved row as buf + (i << 9) at each row, keeping i; this also reduces the saved row
-(and case 1 then puts i in $s1, not $s4). Tried: row pointers with *p++, src[j]/dst[j],
-buf[i][j], LoadImage of dst or of buf[i + 2] (this one is the closest)
-Sweep 2 (2026-12-02): src indexed as buf[i][j] with *dst++, *src++ with buf[i + 2][j], both indexed,
-src[j] with *dst++: all worse (9040..12000 against 4065)
+NON_MATCHING (114 words; 131 before lane 50): the pixels read through *src and written through
+*dst++ / *src++, as the template, make case 2 register-only, but retail keeps i and forms the
+saved row as buf + (i << 9) at each row (giv not reduced; ours reduces it, combined with
+LoadImage's buf[i + 2]), with the loop test as beqz exit / j top. Case 3: retail has three zero
+registers (r's first test against b's, its second against a third) and clamps r's first
+clause to a literal 0 (bgez); tr = tg = tb = 0 in any order gives two registers and no literal.
+Earlier tries: row pointers, src[j]/dst[j], buf[i][j], LoadImage of dst (all worse)
 ================
 */
 void func_800A5EAC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
@@ -3952,9 +3953,9 @@ void func_800A5EAC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             src = buf[i];
             dst = buf[i + 2];
             for ( j = 0; j < 0x100; j++ ) {
-                r = src[j] & 0x1F;
-                g = ( src[j] >> 5 ) & 0x1F;
-                b = ( src[j] >> 10 ) & 0x1F;
+                r = *src & 0x1F;
+                g = ( *src >> 5 ) & 0x1F;
+                b = ( *src >> 10 ) & 0x1F;
                 tr = 0x1F - r;
                 tg = 0x1F - g;
                 tb = 0x1F - b;
@@ -3994,7 +3995,7 @@ void func_800A5EAC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                         b = tb;
                     }
                 }
-                dst[j] = r | ( g << 5 ) | ( b << 10 ) | ( src[j] & 0x8000 );
+                *dst++ = r | ( g << 5 ) | ( b << 10 ) | ( *src++ & 0x8000 );
             }
             setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
             LoadImage( &rect, (u_long *)buf[i + 2] );
@@ -4020,9 +4021,9 @@ void func_800A5EAC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             src = buf[i];
             dst = buf[i + 2];
             for ( j = 0; j < 0x100; j++ ) {
-                r = 0x1F - ( src[j] & 0x1F );
-                g = 0x1F - ( ( src[j] >> 5 ) & 0x1F );
-                b = 0x1F - ( ( src[j] >> 10 ) & 0x1F );
+                r = 0x1F - ( *src & 0x1F );
+                g = 0x1F - ( ( *src >> 5 ) & 0x1F );
+                b = 0x1F - ( ( *src >> 10 ) & 0x1F );
                 if ( tr < r ) {
                     r -= rec->unk_6 >> 1;
                     if ( r < tr ) {
@@ -4059,7 +4060,8 @@ void func_800A5EAC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                         b = tb;
                     }
                 }
-                dst[j] = r | ( g << 5 ) | ( b << 10 );
+                *dst++ = r | ( g << 5 ) | ( b << 10 );
+                src++;
             }
             setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
             LoadImage( &rect, (u_long *)buf[i + 2] );
