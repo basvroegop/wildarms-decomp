@@ -900,12 +900,13 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
     s32 icon;
     s32 clut;
     s32 y;
-    s32 x;
     s32 w;
     s32 row;
     char *text;
     s32 left;
     s32 top;
+    // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
+    // R36: declared, unused
     RECT rect;
 
     split = 144;
@@ -1000,29 +1001,31 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
         if ( list != 0 ) {
             w = 108;
         }
-        x = ( win->unk_24[0] - win->unk_22 ) % scale * 112 + 10;
+        // RULE-EXCEPTION: R30, i is the cursor's x from here: retail keeps it in the loop index's
+        // register (a local of its own swaps the x and y registers, here and in EU's build)
+        i = ( win->unk_24[0] - win->unk_22 ) % scale * 112 + 10;
         y = ( win->unk_24[0] - win->unk_22 ) / scale * 12 + 12;
         if ( win->unk_20 == 200 ) {
-            func_800574CC( x, y, w, 12, 2 );
+            func_800574CC( i, y, w, 12, 2 );
         }
         if ( win->unk_20 == 201 ) {
             if ( D_800D2C50 & 0x40000000 ) {
                 if ( win->unk_24[0] >= win->unk_22 && win->unk_24[0] < win->unk_22 + D_800D2E94
                      && ( win->unk_1C & 0x1000 ) ) {
-                    func_800574CC( x, y, w, 12, D_8010E6C0[win->unk_24[0]] != 0xFF
+                    func_800574CC( i, y, w, 12, D_8010E6C0[win->unk_24[0]] != 0xFF
                                    ? D_8010E6C0[win->unk_24[0]] + 2000 : 9000 );
                 }
             } else if ( !( win->unk_1C & 0x8000 ) ) {
                 if ( win->unk_24[0] >= win->unk_22 && win->unk_24[0] < win->unk_22 + D_800D2E94 ) {
-                    func_800574CC( x, y, w, 12, 1 );
+                    func_800574CC( i, y, w, 12, 1 );
                 }
             }
-            x = ( win->unk_24[1] - win->unk_22 ) % scale * 112 + 10;
+            i = ( win->unk_24[1] - win->unk_22 ) % scale * 112 + 10;
             y = ( win->unk_24[1] - win->unk_22 ) / scale * 12 + 12;
-            func_800574CC( x, y, w, 12, 2 );
+            func_800574CC( i, y, w, 12, 2 );
         }
         if ( win->unk_20 == 202 ) {
-            func_800574CC( x, y, w, 12, 1 );
+            func_800574CC( i, y, w, 12, 1 );
         }
         if ( D_800D2F4C != 0 ) {
             func_80057310( 16, 154, 240, 12, 0, 244, 0x3C0, 0x10F );
@@ -1040,11 +1043,7 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
             } else {
                 D_8010DFB8.unk_0[1].n = func_800AB9D0( row );
             }
-            text = D_80017EFC[9];
-            if ( D_8010DFB8.unk_0[0].n >= 10 ) {
-                text += 2;
-            }
-            D_8010DFB8.unk_0[2].str = text;
+            D_8010DFB8.unk_0[2].str = D_8010DFB8.unk_0[0].n >= 10 ? D_80017EFC[9] + 2 : D_80017EFC[9];
             if ( D_8010E6C0[row] != 0xFF ) {
                 text = D_80017EFC[list + 6];
             } else {
@@ -1063,9 +1062,10 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
     }
 }
 #else
-// Not matched (draft): registers only (the cursor's x and y swap s0/s1, row takes s0 instead
-// of s3, text v1 instead of v0, and loop 2 loads the entry straight into id's register where
-// retail tests it in v1 and copies it to s1)
+// Not matched (draft): registers only, 8 words. row takes s0 where retail has s3, and loop 2
+// loads the entry straight into id's register where retail (and EU) test it in v1 and copy it
+// to s1. Tried for the copy: id set before or inside the test, u8/s16 id, id also set in loop 1
+// (spills). The permuter's best states only move temporaries.
 
 // interim: the .sdata literals of func_8005CBB8, named while it is still asm (its C will
 // use them as string literals)
