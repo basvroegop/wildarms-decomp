@@ -215,7 +215,7 @@ void func_801B0AD4( u_long *ot, s32 buf )
                     if ( j >= D_801BF2E0[i] ) {
                         break;
                     }
-                    for ( blocks = 0; blocks < D_801BE6C0[i][j].unk_16; ) {
+                    for ( blocks = 0; blocks < D_801BE6C0[i][j].unk_16; blocks++, n++ ) {
                         u = D_801BE6C0[i][j].unk_5A * 16;
                         if ( D_801BFA02 == 0 ) {
                             v = i * 3 * 16;
@@ -230,10 +230,8 @@ void func_801B0AD4( u_long *ot, s32 buf )
                         } else if ( D_801BF3F4 == i ) {
                             D_8012F2A8.unk_6 = 0x80;
                         }
-                        blocks++;
                         func_80057310( n * 18 + 0x1A, i * 0x38 + 0x50, 0x10, 0x10, u, v,
                                        i * 16 + 0x180, D_801BE6C0[i][j].unk_5A + 0x1F0 );
-                        n++;
                     }
                 }
             }
