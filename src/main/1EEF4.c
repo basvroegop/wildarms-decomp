@@ -3264,12 +3264,13 @@ void func_800365D8( unkGame_t *game, s32 *dx, s32 *dz )
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80036AFC);
 #ifdef NON_MATCHING
-// NON_MATCHING (46 of 617 words; same size, calls, CFG and frame): only the player record and x
-// trade $s4/$s5. Two things this draft needs that are not decided: D_800D2E0A as its own s16
-// (deferred record size at D_800D2E04: retail loads it and D_800D2DFC before both stores to pl,
-// which GCC 2.7 allows only for a scalar, not a member of D_800D2E04), and the slope test as an
-// assignment in the condition (the lane rules ban it; with slope = -1 first, retail's CFG gains
-// an instruction). Tried for the swap: declaration orders
+// NON_MATCHING (46 of 617 words with D_800D2E0A read as a scalar; 164 and +8 bytes as written, with
+// D_800D2E04.unk_6, the deferred record-size row): otherwise only pl and x trade $s4/$s5. Lane 46:
+// the permuter (decl, temps; 15 min each) reaches exact-but-for-D_800D2E0A only with fake code that
+// adds weight to pl's references (a do { } while ( 0 ) round the three calls after the move, or the
+// dash block duplicated under a test), so retail gives pl a higher allocation priority than x; the
+// spelling that does so is open. Tried: declaration orders, tx/tz order, the stores to pos/pl
+// chained, pos before pl, x/z loaded inside the walk test
 /*
 ================
 func_80036AFC
