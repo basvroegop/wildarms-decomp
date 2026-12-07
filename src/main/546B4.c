@@ -5,6 +5,7 @@
 
 #include <abs.h>
 #include <rand.h>
+#include <inline_c.h>
 
 // .sbss: the state of the effect of func_80065310 and func_80065B20
 s32 D_800D29E0;
@@ -22,7 +23,10 @@ s32 D_800D2A0C;
 s32 D_800D2A10;
 s32 D_800D2A14;
 s32 D_800D2A18;
-RECT D_800D2A1C;
+SVECTOR D_800D2A1C;
+
+// .bss
+MATRIX D_800DCA08;
 
 // .sbss commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2)
 u8 D_800D2C94;
@@ -178,14 +182,6 @@ void func_800654E0( void )
     p->unk_1 = 0;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: the s16 parameters give retail's sll/bgez tests and its untruncated store of
-// arg0. Left: retail keeps &D_800E10F8 in $s0 for unk_0, unk_4, unk_6 and unk_10 but stores
-// unk_2 by absolute address, and does not duplicate the unk_10 store into both arg1 arms; neither
-// direct member access nor a local pointer gives that mix. Wall: CSE of the struct address
-// (register/schedule class), open. Sweep (2026-12-01): unk_2 stored by member
-// (D_800E10F8.unk_2), the rest through p: worse (permuter score 1491, base 1475); permuter
-// default, 10 minutes: best 450, an if/else with the same store in both arms (not source)
 /*
 ================
 func_800656DC
@@ -200,10 +196,7 @@ void func_800656DC( s16 arg0, s16 arg1, u8 arg2, s32 arg3, s32 arg4 )
 
     p = &D_800E10F8;
     p->unk_0 = ( arg4 << 1 ) | 1;
-    if ( arg0 < 0 ) {
-        arg0 = D_8012D108.unk_78->unk_1;
-    }
-    p->unk_2 = arg0;
+    p->unk_2 = ( arg0 < 0 ) ? D_8012D108.unk_78->unk_1 : arg0;
     if ( arg1 >= 0 ) {
         p->unk_4 = arg1;
     } else {
@@ -212,9 +205,6 @@ void func_800656DC( s16 arg0, s16 arg1, u8 arg2, s32 arg3, s32 arg4 )
     p->unk_10 = arg2;
     D_800D2CCC = arg3;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/546B4", func_800656DC);
-#endif
 
 /*
 ================
@@ -255,7 +245,11 @@ s32 func_800657C8( void )
 // absolute address, while GCC here keeps &D_800E10F8.unk_8 in a register for the read and the
 // write (and so gives dx, dy other registers); +=, a plain assignment and summing into the locals
 // first all keep it. Open. Sweep (2026-12-01): retail's order (load both, add, sum, store both) as
-// dx += unk_8; dy += unk_C; steps from dx + dy; then the stores: worse (985, base 350)
+// dx += unk_8; dy += unk_C; steps from dx + dy; then the stores: worse (985, base 350).
+// RTL (lane 39): expand forces both addresses into pseudos, cse rewrites unk_C as (unk_8's
+// pseudo + 4), cse2 turns that back into a constant; the pseudo of whichever += comes first keeps
+// its two uses (load, store) and so a register. Tried: unk_C first (moves the wall to unk_C),
+// if ( dx | dy ) { ... }, dx == 0 && dy == 0, the sum with embedded +=
 /*
 ================
 func_800659B0
@@ -304,4 +298,172 @@ void func_800659B0( void )
 INCLUDE_ASM("asm/main/nonmatchings/546B4", func_800659B0);
 #endif
 
+#ifdef NON_MATCHING
+// NON_MATCHING: 198 of 516 words, same calls, CFG and size. Walls: (1) retail stores
+// D_800D2A1C.vy/.vz as $gp+2/+4, which maspsx (aspsx 2.6x) gives only to a non-common definition
+// in this unit's own .sbss; as a tentative (common) the two stores are absolute. That needs 546B4's
+// .sbss in the dot form with statics (0x800D29E4..0x800D2A28, of which 0x800D2A24 has no known
+// user): an open data decision like 8CCB8's. (2) mode 1: retail strength-reduces i * 16 - 4 into
+// its own register (s4, from -4 by 16) and keeps ry in a caller-saved register; no spelling of x
+// tried gives that giv (fold moves the -4 onto (rx % 18) / 2). (3) mode 0: s6/s7 swapped (follows
+// from 2; frame 0x80 for 0x88). Tried for x: i * 16 + d - 4, d - 4 + i * 16, ( i - 1 ) * 16 + 12,
+// x = i * 16 - 4; x += d, x shared with u; permuter (default, temps): only non-source states
+/*
+================
+func_80065B20
+
+Draws the effect of func_80065310 while D_800D2C50 bit 30 is set: the screen copy at y 240 as
+20 x 15 tiles of 16 x 16 (POLY_FT4s at the start of the buffer's D_800EB9D8 pool, set up on the
+first two calls) into ot[3]. Mode 0 gathers them from random offsets into a growing rectangle;
+mode 1 turns each tile about its centre and lets them fly apart outside a shrinking cross. Once
+D_800D301C is -1, clears bit 0x4000000 and the screen copy instead
+================
+*/
+void func_80065B20( u_long *ot, s32 buf )
+{
+    RECT        rect;
+    SVECTOR     v[4];
+    POLY_FT4    *p;
+    s32         i;
+    s32         j;
+    s32         x;
+    s32         y;
+    s32         rx;
+    s32         ry;
+
+    if ( !( D_800D2C50 & 0x40000000 ) ) {
+        return;
+    }
+    if ( D_800D301C == -1 ) {
+        D_800D2C50 &= ~0x4000000;
+        setRECT( &rect, 0, 0, 320, 480 );
+        ClearImage( &rect, 0, 0, 0 );
+        return;
+    }
+    if ( D_800D29E4 < 2 ) {
+        D_800D29E4++;
+        p = &D_800EB9D8[0][0][buf * 300];
+        for ( j = 0; j < 15; j++ ) {
+            for ( i = 0; i < 20; i++ ) {
+                SetPolyFT4( p );
+                SetSemiTrans( p, 0 );
+                SetShadeTex( p, 0 );
+                p->tpage = GetTPage( 2, 1, ( i * 16 ) & 0xF00, ( j * 16 + 240 ) & 0xF00 );
+                p++;
+            }
+        }
+    }
+    p = &D_800EB9D8[0][0][buf * 300];
+    switch ( D_800D29E0 ) {
+    case 0:
+        for ( j = 0; j < 15; j++ ) {
+            for ( i = 0; i < 20; i++ ) {
+                p->r0 = p->g0 = p->b0 = D_800D29F4;
+                p->u0 = p->u2 = i * 16;
+                p->u1 = p->u3 = i * 16 + 16;
+                p->v0 = p->v1 = j * 16 - 16;
+                p->v2 = p->v3 = j * 16;
+                if ( p->u1 == 0 ) {
+                    p->u1--;
+                    p->u3--;
+                }
+                if ( p->v2 == 0 ) {
+                    p->v2--;
+                    p->v3--;
+                }
+                x = i * 16 + ( rand() % ( D_800D29F0 / 2 ) - D_800D29F0 / 4 );
+                y = j * 16 + 8 + ( rand() % ( D_800D29F0 / 2 ) - D_800D29F0 / 4 );
+                p->x0 = p->x2 = x;
+                p->x1 = p->x3 = x + 16;
+                p->y0 = p->y1 = y;
+                p->y2 = p->y3 = y + 16;
+                if ( x >= 160 - D_800D29E8 && x <= 160 + D_800D29E8 && y >= 120 - D_800D29EC
+                     && y <= 120 + D_800D29EC ) {
+                    addPrim( ot + 3, p );
+                }
+                p++;
+            }
+        }
+        if ( D_800D29E8 < 176 ) {
+            D_800D29E8 += 12;
+        }
+        if ( D_800D29EC < 120 ) {
+            D_800D29EC += 8;
+        }
+        if ( D_800D29F0 < 18 ) {
+            D_800D29F0++;
+        } else if ( D_800D29F4 != 0 ) {
+            D_800D29F4 -= 4;
+            if ( D_800D29F4 < 0 ) {
+                D_800D29F4 = 0;
+            }
+        }
+        break;
+    case 1:
+        v[0].vz = v[1].vz = v[2].vz = v[3].vz = 0;
+        D_800D2A1C.vx = D_800D2A1C.vy = 0;
+        for ( j = 0; j < 15; j++ ) {
+            rx = rand();
+            ry = rand();
+            for ( i = 0; i < 20; i++ ) {
+                p->r0 = p->g0 = p->b0 = D_800D29F4;
+                p->u0 = p->u2 = i * 16;
+                p->u1 = p->u3 = i * 16 + 16;
+                p->v0 = p->v1 = j * 16 - 16;
+                p->v2 = p->v3 = j * 16;
+                if ( p->u1 == 0 ) {
+                    p->u1--;
+                    p->u3--;
+                }
+                if ( p->v2 == 0 ) {
+                    p->v2--;
+                    p->v3--;
+                }
+                x = i * 16 - 4 + ( rx % 18 ) / 2;
+                y = j * 16 + 4 + ( ry % 18 ) / 2;
+                v[0].vx = v[2].vx = x - 160;
+                v[1].vx = v[3].vx = x - 144;
+                v[0].vy = v[1].vy = y - 120;
+                v[2].vy = v[3].vy = y - 104;
+                if ( !( -D_800D29E8 < x - 160 && x - 160 < D_800D29E8 )
+                     && !( -D_800D29EC < y - 120 && y - 120 < D_800D29EC ) ) {
+                    D_800D2A1C.vz = D_800D29F4 ? ( ( i & 1 ) ? D_800D2A10 : -D_800D2A10 ) : 0;
+                    RotMatrix( &D_800D2A1C, &D_800DCA08 );
+                    gte_SetRotMatrix( &D_800DCA08 );
+                    gte_ldv3( &v[0], &v[1], &v[2] );
+                    gte_rtpt();
+                    gte_stsxy3_ft4( p );
+                    gte_ldv0( &v[3] );
+                    gte_rtps();
+                    gte_stsxy( &p->x3 );
+                    addPrim( ot + 3, p );
+                }
+                p++;
+            }
+        }
+        if ( D_800D29E8 > 0 ) {
+            D_800D29E8 -= 4;
+        }
+        if ( D_800D29EC > 0 ) {
+            D_800D29EC -= 2;
+        }
+        if ( D_800D29F0 < 18 ) {
+            D_800D29F0++;
+        } else if ( D_800D29F4 != 0 ) {
+            D_800D29F4 -= 4;
+            if ( D_800D29F4 < 0 ) {
+                D_800D29F4 = 0;
+            }
+        }
+        D_800D2A14 += D_800D2A18;
+        D_800D2A10 += D_800D2A18 >> 4;
+        if ( D_800D2A18 < 0x800 ) {
+            D_800D2A18 += 0x80;
+        }
+        D_800D2A14 &= 0xF;
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/546B4", func_80065B20);
+#endif
