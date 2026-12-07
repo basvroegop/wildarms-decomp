@@ -616,6 +616,10 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Bekende spelling (lane 49): schrijf via de lus-pointer zelf.** Een kopie van een poolpointer (`prim = ft4;`) is na een
   `if`-join geen inductievariabele meer, dus GCC maakt van de field-stores geen eigen register per pool. Stores via de
   pointers zelf (`ft4->`, `semi->`) geven retails vorm (13CAC `func_800286F4`, US en EU exact).
+- **Bekende spelling (lane 50): één join vóór de laatste `return`.** Retail laat de staarten van switch-cases samenvallen
+  op die van de eerste case. Dat lukt alleen als ze naar een label springen dat al bestond toen jump2 liep: een
+  `if (...) {...} else {...}` met één `return 1;` erna. Twee losse `return 1;` maken een nieuw label (`INSN_UID < max_uid`
+  faalt) en de staarten blijven apart (8B14C `func_8009CE78`).
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
