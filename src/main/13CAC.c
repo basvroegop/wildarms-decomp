@@ -3134,7 +3134,7 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
             } else {
                 count = cell->unk_4;
             }
-            amp = anim->unk_24 <= (s16)( anim->unk_22 / 3 ) ? anim->unk_24 : (s16)( anim->unk_22 / 3 );
+            amp = anim->unk_24 <= anim->unk_22 / 3 ? anim->unk_24 : anim->unk_22 / 3;
             if ( anim == &D_80133DD8.unk_410->unk_28 && D_80133DD8.unk_410->unk_F4 == 2 ) {
                 count = 0;
             }
@@ -3239,7 +3239,7 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
                     case 2:
                         poly->u1 = poly->u3 = poly->u0 + i;
                         poly->u0 = poly->u2 = poly->u0 + i;
-                        amp = (s16)( anim->unk_22 / 3 );
+                        amp = anim->unk_22 / 3;
                         xy[0].vx = xy[2].vx = ( ( c0->vx + i ) * sx ) >> 12;
                         xy[1].vx = xy[3].vx = ( ( c0->vx + i + 1 ) * sx ) >> 12;
                         a = rsin( ( ( D_801322B8.unk_0 * 4 + i * 4 ) & 0xFFF ) << 5 ) * ( amp & 0xFF )
