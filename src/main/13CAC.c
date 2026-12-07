@@ -3079,17 +3079,14 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
     f4 = anim->unk_16 & 4;
     f10 = anim->unk_16 & 0x10;
     for ( pass = 0; pass < 3; pass++ ) {
-        switch ( pass ) {
-        case 1:
+        if ( pass == 1 ) {
             if ( !( anim->unk_16 & 0x4000 ) ) {
                 continue;
             }
-            break;
-        case 2:
+        } else if ( pass == 2 ) {
             if ( !( anim->unk_16 & 0x8000 ) ) {
                 continue;
             }
-            break;
         }
         if ( pass != 0 ) {
             cell = cell0;
@@ -3128,16 +3125,13 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
         if ( rec->unk_2 == 0xFFFF ) {
             count = 0;
         } else if ( f4 ) {
-            dir = anim->unk_21;
-            if ( anim->unk_21 < 0 ) {
-                dir = -dir;
-            }
+            dir = abs( anim->unk_21 );
             if ( anim->unk_21 >= 0 ) {
                 count = cell->unk_5;
             } else {
                 count = cell->unk_4;
             }
-            amp = ( anim->unk_22 / 3 < anim->unk_24 ) ? anim->unk_22 / 3 : anim->unk_24;
+            amp = anim->unk_24 <= (s16)( anim->unk_22 / 3 ) ? anim->unk_24 : (s16)( anim->unk_22 / 3 );
             if ( anim == &D_80133DD8.unk_410->unk_28 && D_80133DD8.unk_410->unk_F4 == 2 ) {
                 count = 0;
             }
@@ -3152,18 +3146,22 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
                 setcode( poly, 0x2C );
             }
             if ( f800 ) {
-                setRGB0( poly, 0x50, 0x50, 0x50 );
+                poly->r0 = poly->g0 = poly->b0 = 0x50;
             } else if ( f8 ) {
                 setRGB0( poly, anim->unk_1E, anim->unk_1F, anim->unk_20 );
             } else {
                 setRGB0( poly, D_8011FB28.unk_6, D_8011FB28.unk_A, D_8011FB28.unk_E );
             }
-            if ( (u16)anim->unk_10 - 104 < 3 ) {
-                poly->tpage = GetTPage( 1, f10 ? 1 : 0, 0x140, 0x100 );
+            if ( anim->unk_10 >= 104 && anim->unk_10 <= 106 ) {
+                if ( f10 ) {
+                    poly->tpage = GetTPage( 1, 1, 0x140, 0x100 );
+                } else {
+                    poly->tpage = GetTPage( 1, 0, 0x140, 0x100 );
+                }
                 poly->clut = GetClut( 0, 0x1EB );
                 poly->u0 = poly->u2 = 0;
-                poly->v0 = poly->v1 = 0;
                 poly->u1 = poly->u3 = cell->unk_4;
+                poly->v0 = poly->v1 = 0;
                 poly->v2 = poly->v3 = cell->unk_5;
             } else {
                 if ( f10 ) {
@@ -3210,8 +3208,8 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
                         poly->v2 = poly->v3 = poly->v0 + i;
                         poly->v0 = poly->v1 = poly->v0 + i;
                         xy[0].vy = xy[1].vy = ( ( c0->vy + i ) * sy ) >> 12;
-                        xy[2].vy = xy[3].vy = ( ( c0->vy + 1 + i ) * sy ) >> 12;
-                        a = rsin( ( ( D_801322B8.unk_0 * 4 + i * 4 ) & 0xFFF ) << 5 ) * (u8)amp
+                        xy[2].vy = xy[3].vy = ( ( c0->vy + i + 1 ) * sy ) >> 12;
+                        a = rsin( ( ( D_801322B8.unk_0 * 4 + i * 4 ) & 0xFFF ) << 5 ) * ( amp & 0xFF )
                             / 4096;
                         xy[0].vx = ( ( c0->vx + a + anim->unk_22 / 4 ) * sx ) >> 12;
                         xy[1].vx = ( ( c1->vx + a - anim->unk_22 / 4 ) * sx ) >> 12;
@@ -3222,13 +3220,13 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
                         poly->v2 = poly->v3 = poly->v0 + i;
                         poly->v0 = poly->v1 = poly->v0 + i;
                         xy[0].vy = xy[1].vy = ( ( c0->vy + i ) * sy ) >> 12;
-                        xy[2].vy = xy[3].vy = ( ( c0->vy + 1 + i ) * sy ) >> 12;
+                        xy[2].vy = xy[3].vy = ( ( c0->vy + i + 1 ) * sy ) >> 12;
                         if ( i & 1 ) {
                             a = rsin( ( ( D_801322B8.unk_0 * 4 + i * 4 ) & 0xFFF ) << 5 )
-                                * (u8)amp / 4096;
+                                * ( amp & 0xFF ) / 4096;
                         } else {
                             a = -rsin( ( ( D_801322B8.unk_0 * 4 + i * 4 ) & 0xFFF ) << 5 )
-                                * (u8)amp / 4096;
+                                * ( amp & 0xFF ) / 4096;
                         }
                         xy[0].vx = ( ( c0->vx + a + anim->unk_22 / 4 ) * sx ) >> 12;
                         xy[1].vx = ( ( c1->vx + a - anim->unk_22 / 4 ) * sx ) >> 12;
@@ -3239,9 +3237,9 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
                         poly->u1 = poly->u3 = poly->u0 + i;
                         poly->u0 = poly->u2 = poly->u0 + i;
                         xy[0].vx = xy[2].vx = ( ( c0->vx + i ) * sx ) >> 12;
-                        amp = anim->unk_22 / 3;
-                        xy[1].vx = xy[3].vx = ( ( c0->vx + 1 + i ) * sx ) >> 12;
-                        a = rsin( ( ( D_801322B8.unk_0 * 4 + i * 4 ) & 0xFFF ) << 5 ) * (u8)amp
+                        amp = (s16)( anim->unk_22 / 3 );
+                        xy[1].vx = xy[3].vx = ( ( c0->vx + i + 1 ) * sx ) >> 12;
+                        a = rsin( ( ( D_801322B8.unk_0 * 4 + i * 4 ) & 0xFFF ) << 5 ) * ( amp & 0xFF )
                             / 4096;
                         xy[0].vy = ( ( c0->vy + a + anim->unk_22 / 4 ) * sy ) >> 12;
                         xy[1].vy = ( ( c1->vy + a + anim->unk_22 / 4 ) * sy ) >> 12;
@@ -3252,7 +3250,7 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
                         poly->u1 = poly->u3 = poly->u0 + i;
                         poly->u0 = poly->u2 = poly->u0 + i;
                         xy[0].vx = xy[2].vx = ( ( c0->vx + i ) * sx ) >> 12;
-                        xy[1].vx = xy[3].vx = ( ( c0->vx + 1 + i ) * sx ) >> 12;
+                        xy[1].vx = xy[3].vx = ( ( c0->vx + i + 1 ) * sx ) >> 12;
                         a = D_80106460[i] * 2;
                         if ( a < -0x400 ) {
                             a = -0x400;
