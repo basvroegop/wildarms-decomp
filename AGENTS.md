@@ -423,6 +423,9 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   patroon, nooit los in een functie, (2) als per patroon is aangetoond dat een gewone toewijzing en een union andere
   bytes geven, en (3) met `// RULE-EXCEPTION: R4, <bewijs>` bij de macro. Toegepast (2026-12-02): `setTileXY4` en `setVertexXY` (13CAC),
   `clearCdLoc` (123A8), elk met de bytegroottes van toewijzing en union als bewijs.
+- **M. `D_80104F00`..`F08` als één object van 12 bytes (besluit van de gebruiker, 2026-12-07).** `main()` houdt
+  `&D_80104F08` over de framelus in een register, wat GCC 2.7 alleen doet voor een object groter dan small data. De drie
+  aangrenzende globals (displaymasker, vorig masker, buffer) zijn één struct `unk80104F00_t` in `11D28.h`; `main()` is matched.
 - **B. Ongebruikte stackruimte: niet met dummies.** Eerst een gerichte pass met expressievormen waarbij GCC zelf
   ruimte maakt (zie het bewijs bij `func_8002DCFC`). Wat dan overblijft, blijft open of `MATCH-PENDING`.
 - **Uitgevoerd (2026-11-27):** A, C en de muisfuncties.
