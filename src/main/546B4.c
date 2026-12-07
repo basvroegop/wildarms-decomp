@@ -5,6 +5,7 @@
 
 #include <abs.h>
 #include <rand.h>
+#include <inline_c.h>
 
 // .sbss: the state of the effect of func_80065310 and func_80065B20
 s32 D_800D29E0;
@@ -22,7 +23,10 @@ s32 D_800D2A0C;
 s32 D_800D2A10;
 s32 D_800D2A14;
 s32 D_800D2A18;
-RECT D_800D2A1C;
+SVECTOR D_800D2A1C;
+
+// .bss
+MATRIX D_800DCA08;
 
 // .sbss commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2)
 u8 D_800D2C94;
@@ -304,4 +308,166 @@ void func_800659B0( void )
 INCLUDE_ASM("asm/main/nonmatchings/546B4", func_800659B0);
 #endif
 
+#ifdef NON_MATCHING
+/*
+================
+func_80065B20
+
+Draws the effect of func_80065310 while D_800D2C50 bit 30 is set: the screen copy at y 240 as
+20 x 15 tiles of 16 x 16 (POLY_FT4s at the start of the buffer's D_800EB9D8 pool, set up on the
+first two calls) into ot[3]. Mode 0 gathers them from random offsets into a growing rectangle;
+mode 1 turns each tile about its centre and lets them fly apart outside a shrinking cross. Once
+D_800D301C is -1, clears bit 0x4000000 and the screen copy instead
+================
+*/
+void func_80065B20( u_long *ot, s32 buf )
+{
+    RECT        rect;
+    SVECTOR     v[4];
+    POLY_FT4    *p;
+    s32         i;
+    s32         j;
+    s32         x;
+    s32         y;
+    s32         y2;
+    s32         rx;
+    s32         ry;
+
+    if ( !( D_800D2C50 & 0x40000000 ) ) {
+        return;
+    }
+    if ( D_800D301C == -1 ) {
+        D_800D2C50 &= ~0x4000000;
+        setRECT( &rect, 0, 0, 320, 480 );
+        ClearImage( &rect, 0, 0, 0 );
+        return;
+    }
+    if ( D_800D29E4 < 2 ) {
+        D_800D29E4++;
+        p = &D_800EB9D8[0][0][buf * 300];
+        for ( j = 0; j < 15; j++ ) {
+            for ( i = 0; i < 20; i++ ) {
+                SetPolyFT4( p );
+                SetSemiTrans( p, 0 );
+                SetShadeTex( p, 0 );
+                p->tpage = GetTPage( 2, 1, ( i * 16 ) & 0xF00, ( j * 16 + 240 ) & 0xF00 );
+                p++;
+            }
+        }
+    }
+    p = &D_800EB9D8[0][0][buf * 300];
+    switch ( D_800D29E0 ) {
+    case 0:
+        for ( j = 0; j < 15; j++ ) {
+            y = j * 16;
+            for ( i = 0; i < 20; i++ ) {
+                x = i * 16;
+                p->r0 = p->g0 = p->b0 = D_800D29F4;
+                p->u0 = p->u2 = x;
+                p->u1 = p->u3 = x + 16;
+                p->v0 = p->v1 = y - 16;
+                p->v2 = p->v3 = y;
+                if ( p->u1 == 0 ) {
+                    p->u1--;
+                    p->u3--;
+                }
+                if ( p->v2 == 0 ) {
+                    p->v2--;
+                    p->v3--;
+                }
+                x += rand() % ( D_800D29F0 / 2 ) - D_800D29F0 / 4;
+                y2 = y + 8 + ( rand() % ( D_800D29F0 / 2 ) - D_800D29F0 / 4 );
+                p->x0 = p->x2 = x;
+                p->x1 = p->x3 = x + 16;
+                p->y0 = p->y1 = y2;
+                p->y2 = p->y3 = y2 + 16;
+                if ( x >= 160 - D_800D29E8 && x <= 160 + D_800D29E8 && y2 >= 120 - D_800D29EC
+                     && y2 <= 120 + D_800D29EC ) {
+                    addPrim( ot + 3, p );
+                }
+                p++;
+            }
+        }
+        if ( D_800D29E8 < 176 ) {
+            D_800D29E8 += 12;
+        }
+        if ( D_800D29EC < 120 ) {
+            D_800D29EC += 8;
+        }
+        if ( D_800D29F0 < 18 ) {
+            D_800D29F0++;
+        } else if ( D_800D29F4 != 0 ) {
+            D_800D29F4 -= 4;
+            if ( D_800D29F4 < 0 ) {
+                D_800D29F4 = 0;
+            }
+        }
+        break;
+    case 1:
+        v[0].vz = v[1].vz = v[2].vz = v[3].vz = 0;
+        D_800D2A1C.vx = D_800D2A1C.vy = 0;
+        for ( j = 0; j < 15; j++ ) {
+            rx = rand();
+            ry = rand();
+            for ( i = 0; i < 20; i++ ) {
+                p->r0 = p->g0 = p->b0 = D_800D29F4;
+                p->u0 = p->u2 = i * 16;
+                p->u1 = p->u3 = i * 16 + 16;
+                p->v0 = p->v1 = j * 16 - 16;
+                p->v2 = p->v3 = j * 16;
+                if ( p->u1 == 0 ) {
+                    p->u1--;
+                    p->u3--;
+                }
+                if ( p->v2 == 0 ) {
+                    p->v2--;
+                    p->v3--;
+                }
+                x = i * 16 - 4 + ( rx % 18 ) / 2;
+                y = j * 16 + 4 + ( ry % 18 ) / 2;
+                v[0].vx = v[2].vx = x - 160;
+                v[1].vx = v[3].vx = x - 144;
+                v[0].vy = v[1].vy = y - 120;
+                v[2].vy = v[3].vy = y - 104;
+                if ( !( -D_800D29E8 < x - 160 && x - 160 < D_800D29E8 )
+                     && !( -D_800D29EC < y - 120 && y - 120 < D_800D29EC ) ) {
+                    D_800D2A1C.vz = D_800D29F4 ? ( ( i & 1 ) ? D_800D2A10 : -D_800D2A10 ) : 0;
+                    RotMatrix( &D_800D2A1C, &D_800DCA08 );
+                    gte_SetRotMatrix( &D_800DCA08 );
+                    gte_ldv3( &v[0], &v[1], &v[2] );
+                    gte_rtpt();
+                    gte_stsxy3_ft4( p );
+                    gte_ldv0( &v[3] );
+                    gte_rtps();
+                    gte_stsxy( &p->x3 );
+                    addPrim( ot + 3, p );
+                }
+                p++;
+            }
+        }
+        if ( D_800D29E8 > 0 ) {
+            D_800D29E8 -= 4;
+        }
+        if ( D_800D29EC > 0 ) {
+            D_800D29EC -= 2;
+        }
+        if ( D_800D29F0 < 18 ) {
+            D_800D29F0++;
+        } else if ( D_800D29F4 != 0 ) {
+            D_800D29F4 -= 4;
+            if ( D_800D29F4 < 0 ) {
+                D_800D29F4 = 0;
+            }
+        }
+        D_800D2A14 += D_800D2A18;
+        D_800D2A10 += D_800D2A18 >> 4;
+        if ( D_800D2A18 < 0x800 ) {
+            D_800D2A18 += 0x80;
+        }
+        D_800D2A14 &= 0xF;
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/546B4", func_80065B20);
+#endif

@@ -34,7 +34,8 @@ extern s32  D_800D2A0C;
 extern s32  D_800D2A10;
 extern s32  D_800D2A14;
 extern s32  D_800D2A18;
-extern RECT D_800D2A1C;
+extern SVECTOR D_800D2A1C;     // the tiles' rotation (mode 1)
+extern MATRIX  D_800DCA08;     // its matrix (.bss)
 
 // .sbss commons this unit reaches through $gp
 extern u8   D_800D2C94;         // also 10770, 1EEF4
