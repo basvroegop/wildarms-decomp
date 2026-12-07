@@ -426,6 +426,12 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **M. `D_80104F00`..`F08` als één object van 12 bytes (besluit van de gebruiker, 2026-12-07).** `main()` houdt
   `&D_80104F08` over de framelus in een register, wat GCC 2.7 alleen doet voor een object groter dan small data. De drie
   aangrenzende globals (displaymasker, vorig masker, buffer) zijn één struct `unk80104F00_t` in `11D28.h`; `main()` is matched.
+- **N. De records op `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C`: twee declaraties, zoals besluit I (besluit van de gebruiker,
+  2026-12-07).** De header houdt de record-struct van 8 bytes (7EDCC leest `unk_6`). Units die het veld op +6 alleen als
+  losse `s16` lezen (1EEF4 `func_80036AFC`: `D_800D2E0A`; 712B4 `func_8008225C`, 74684 `func_800871B4`: `D_800D2DFA`;
+  `D_800D2E12` waar dat geldt) verbergen de struct-declaratie met een guard-macro in de header en declareren de losse
+  global zelf, met een `BUG`-label en `// RULE-EXCEPTION: R2, decision N` op de declaratieregel. Elke unit alleen als de
+  bytes het tonen.
 - **B. Ongebruikte stackruimte: niet met dummies.** Eerst een gerichte pass met expressievormen waarbij GCC zelf
   ruimte maakt (zie het bewijs bij `func_8002DCFC`). Wat dan overblijft, blijft open of `MATCH-PENDING`.
 - **Uitgevoerd (2026-11-27):** A, C en de muisfuncties.
@@ -491,7 +497,6 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | `id` via een inline helper die `u8` teruggeeft | 858BC: `func_800989F0` (retail heeft een extra `andi 0xFF` vóór beide tests; alleen die helper is exact, en er is geen bewijs voor) | helper of andere bron |
 | Ongebruikte stackgebieden zonder zuster | na besluit B3 (2026-12-02) alleen nog gaten die niet in één type passen: 33EE8 `func_80047E08` (0x20), 13CAC `func_80024F48` (0x68), 712B4 `func_8008457C`/`func_80087484` (0x440 = 17 effect-entries), cdgd10 `func_8017D16C` (0x20 onder model), 83188 `func_80095BF4` (0x10, byte-exact met `RECT rects[2]`, MATCH-PENDING: geen enkel type van 16 bytes in de familie); plus de CDSTG-gevallen (geen EU-sleutel) en de 'mixed'-gevallen | een ander type, een array, of een spelling |
 | Lokale variabele met een handleradres (55710) | `func_80068D1C` (al byte-exact), `func_800681C8`, `func_8006839C`: alleen exact met een local die bovenaan het adres van `func_800852A4` krijgt. **Bewijs (2026-11-29):** in `func_8006839C` wordt het adres binnen de lus opnieuw in `$a2` opgebouwd, wat een constante niet doet en een local zonder register wel | de local als echt accepteren (R17-genuine), of zoeken naar een andere bron |
-| Recordgrootte bij `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C` | `D_800D2E12` (= `D_800D2E0C`+6, als byte gebruikt), `D_800D2DFA`; `func_8008225C` (712B4) en `func_800871B4` (74684) zijn exact met `D_800D2DFA` als losse `s16`; maar `UnkStruct_800D2E04` is 8 bytes en 7EDCC gebruikt `unk_6` (2026-11-29) | records van 6 bytes met losse +6-globals, of 8 bytes met een member op +6 |
 | 8CCB8's `.sbss` in de dot-vorm met `D_800D2B20`/`D_800D2B28` als `static` | 8CCB8: `func_800A5AC4` (sjabloon van cdef05 `func_8017E8B0`), later `func_800A4794`: retail spreekt `D_800D2B20` aan als `$gp+1`/`+2`, wat alleen kan bij een definitie in 8CCB8's eigen `.sbss`, niet als common. Retail's `.sbss` is 0x10 bytes; 10 daarvan hebben geen bekende gebruiker | de statics plus de ongebruikte ruimte definiëren (lijkt op B2, maar dan voor data), of open laten |
 | 546B4's `.sbss` in de dot-vorm met statics | 546B4 `func_80065B20`: retail spreekt `D_800D2A1C.vy/.vz` aan als `$gp+2/+4`, wat alleen kan bij een definitie in 546B4's eigen `.sbss`; 4 bytes op 0x800D2A24 hebben geen bekende gebruiker. Niet de enige muur: ook `i * 16 - 4` in een eigen register (lane 39) | zelfde vraag als de 8CCB8-rij |
 | Registerprioriteit door een ongeïnitialiseerde local | 5BA18 `func_80070B78`: dezelfde opcodes als retail, drie registers gewisseld; `value` is ongeïnitialiseerd op het default-pad van de switch, dus de allocator rekent hem live vanaf de entry. Alleen exact met twee geneste `do { } while ( 0 )` (fakematch) | een andere bron of open laten |
