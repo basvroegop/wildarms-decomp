@@ -1255,6 +1255,11 @@ the loop's &entry->unk_4 register. The frame is exact with the B3 view. EU (cdk)
 move-> for every access and &entry->unk_4 as the two calls' first argument (EU differs only in
 which of $s4/$s5 holds rec). Tried (2026-12-03): move set per step, one nested call, move as the
 first argument; a permuter run (15 min) found no exact state
+Lane 43 (cc1 -dL): in steps 2-4 move's giv (add 4, not replaceable) is combined with the giv of
+the calls' &entry->unk_4 and copied from it; retail leaves move unreduced ($s1 + 4) while that
+giv still carries the field addresses. move as the calls' argument (9 words; then nothing is
+left to combine with), move set at the loop top, the step accesses through entry->unk_4:
+unchanged
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
