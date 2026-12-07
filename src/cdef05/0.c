@@ -1283,6 +1283,8 @@ is a register swap (retail keeps move in $s0 and the loop pointer in $s1 in both
 build the reverse; in step 1 combine folds move into the call's $a0) and the prologue, where
 retail schedules the ofs stores in source order. Tried: move after the model test in step 2
 (worse), the ofs initialiser (a .rodata copy)
+Lane 43: move set and used for every entry->unk_4 access in step 2, in step 1 (set at the entry
+test or in the model branch) or both: US unchanged or worse, EU worse (252-278 words)
 ================
 */
 void func_8017F220( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )

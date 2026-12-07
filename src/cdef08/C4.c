@@ -909,6 +909,9 @@ Lane 12: the permuter's only exact state (frame included) adds a never-read `liv
 case 1 before `angle = 0;` (steering, not taken); live = 0 once before the switch, live shared
 with step (R30) or with angle: worse. The extra slot is not the switch index's: matched sibling
 E06C keeps all four dead pseudos (three loop entry tests and the switch index)
+Lane 43: priorities (cc1 -dg) i 0.65, rec 0.57, live 0.43; retail needs live > i > rec (two more
+references to live would do). move in step 1 (as cdef08 F2B8): unchanged; move for every step-2
+access: worse (77 words, EU 49)
 ================
 */
 void func_8017E45C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
