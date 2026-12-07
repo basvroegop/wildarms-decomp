@@ -3108,8 +3108,8 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
             }
         }
         half = n / 2;
-        list = &D_800E1140[half];
         n %= 2;
+        list = &D_800E1140[half];
         entry = &list->unk_4[list->unk_0];
         depth = &list->unk_5004[list->unk_0];
         if ( view != NULL ) {
