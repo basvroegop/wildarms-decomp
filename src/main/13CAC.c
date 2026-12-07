@@ -1531,6 +1531,7 @@ left, all register choice (below). Forms the bytes force, each worth a second lo
 - setTileEdge with its own u and end per edge (a helper: one pseudo per use is what puts the
   0x2000 quad in $v1 and that arm's u and end in $a0, $a1, as retail)
 - setTileXY4's word copies (the deferred DVECTOR-as-word row)
+- the stores through ft4 and top themselves, the spelling func_800286F4 needs (same bytes here)
 
 Left (diagnosis with -dl/-dg and the permuter, 2026-12-02):
 - x $t7, flip $t6 (retail x $t6, flip $t7): global allocation order. x has 20 weighted refs
@@ -1650,18 +1651,17 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
             flip = ( id & 0x1000 ) >> 12;
             upper = tile->unk_6;
             if ( ( id & 0xFFF ) && !( upper & 0x1000 ) ) {
-                prim = ft4;
-                prim->tpage = tile->unk_4;
-                prim->clut = tile->unk_2;
-                prim->u0 = prim->u2 = tile->unk_0;
-                setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
-                prim->v0 = prim->v1 = tile->unk_1;
-                setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
-                prim->code = 0x2C | ( ( upper & 0x8000 ) >> 14 );
-                prim->r0 = r;
-                prim->g0 = g;
-                prim->b0 = b;
-                setTileXY4( prim, p0, p1, p2, p3 );
+                ft4->tpage = tile->unk_4;
+                ft4->clut = tile->unk_2;
+                ft4->u0 = ft4->u2 = tile->unk_0;
+                setTileEdge( ft4->u1, ft4->u3, tile->unk_0 + size );
+                ft4->v0 = ft4->v1 = tile->unk_1;
+                setTileEdge( ft4->v2, ft4->v3, tile->unk_1 + size );
+                ft4->code = 0x2C | ( ( upper & 0x8000 ) >> 14 );
+                ft4->r0 = r;
+                ft4->g0 = g;
+                ft4->b0 = b;
+                setTileXY4( ft4, p0, p1, p2, p3 );
                 ft4++;
                 *ft4Flag++ = flip;
             }
@@ -1689,48 +1689,45 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
                     entry++;
                     ( *count )++;
                 } else if ( ( upper & 0x6000 ) == 0x4000 ) {
-                    prim = top;
-                    prim->tpage = tile->unk_4;
-                    prim->clut = tile->unk_2;
-                    prim->u0 = prim->u2 = tile->unk_0;
-                    setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
-                    prim->v0 = prim->v1 = tile->unk_1;
-                    setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
-                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
-                    prim->r0 = r;
-                    prim->g0 = g;
-                    prim->b0 = b;
-                    setTileXY4( prim, p0, p1, p2, p3 );
+                    top->tpage = tile->unk_4;
+                    top->clut = tile->unk_2;
+                    top->u0 = top->u2 = tile->unk_0;
+                    setTileEdge( top->u1, top->u3, tile->unk_0 + size );
+                    top->v0 = top->v1 = tile->unk_1;
+                    setTileEdge( top->v2, top->v3, tile->unk_1 + size );
+                    top->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    top->r0 = r;
+                    top->g0 = g;
+                    top->b0 = b;
+                    setTileXY4( top, p0, p1, p2, p3 );
                     top++;
                     *topFlag++ = flip | 0x80;
                 } else if ( ( upper & 0x6000 ) == 0x6000 ) {
-                    prim = top;
-                    prim->tpage = tile->unk_4;
-                    prim->clut = tile->unk_2;
-                    prim->u0 = prim->u2 = tile->unk_0;
-                    setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
-                    prim->v0 = prim->v1 = tile->unk_1;
-                    setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
-                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
-                    prim->r0 = r;
-                    prim->g0 = g;
-                    prim->b0 = b;
-                    setTileXY4( prim, p0, p1, p2, p3 );
+                    top->tpage = tile->unk_4;
+                    top->clut = tile->unk_2;
+                    top->u0 = top->u2 = tile->unk_0;
+                    setTileEdge( top->u1, top->u3, tile->unk_0 + size );
+                    top->v0 = top->v1 = tile->unk_1;
+                    setTileEdge( top->v2, top->v3, tile->unk_1 + size );
+                    top->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    top->r0 = r;
+                    top->g0 = g;
+                    top->b0 = b;
+                    setTileXY4( top, p0, p1, p2, p3 );
                     top++;
                     *topFlag++ = flip | 0x80;
                 } else {
-                    prim = top;
-                    prim->tpage = tile->unk_4;
-                    prim->clut = tile->unk_2;
-                    prim->u0 = prim->u2 = tile->unk_0;
-                    setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
-                    prim->v0 = prim->v1 = tile->unk_1;
-                    setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
-                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
-                    prim->r0 = r;
-                    prim->g0 = g;
-                    prim->b0 = b;
-                    setTileXY4( prim, p0, p1, p2, p3 );
+                    top->tpage = tile->unk_4;
+                    top->clut = tile->unk_2;
+                    top->u0 = top->u2 = tile->unk_0;
+                    setTileEdge( top->u1, top->u3, tile->unk_0 + size );
+                    top->v0 = top->v1 = tile->unk_1;
+                    setTileEdge( top->v2, top->v3, tile->unk_1 + size );
+                    top->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    top->r0 = r;
+                    top->g0 = g;
+                    top->b0 = b;
+                    setTileXY4( top, p0, p1, p2, p3 );
                     top++;
                     *topFlag++ = flip;
                 }
