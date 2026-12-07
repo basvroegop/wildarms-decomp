@@ -11,18 +11,6 @@
 s32 D_800D2644 = 0;
 s32 D_800D2648 = 0;
 s32 D_800D264C = 0;
-// interim: the literal of func_80053598, which is still asm; a literal again once it is C
-char D_800D2650[] = "%7ld";
-u8 D_800D2655 = 0;
-s32 D_800D2658 = 0;
-s32 D_800D265C = 0;
-s16 D_800D2660 = 0;
-s32 D_800D2664 = 0;
-s32 D_800D2668 = 0;
-s32 D_800D266C = 0;
-s32 D_800D2670 = 0;
-s32 D_800D2674 = 0;
-s32 D_800D2678 = 0;
 
 u_long *D_800D29D8;
 unkPanel_t *D_800D29DC;
@@ -601,16 +589,6 @@ void func_80053358( void )
     }
 }
 
-INCLUDE_RODATA("asm/main/nonmatchings/41554", D_8001169C);
-
-INCLUDE_RODATA("asm/main/nonmatchings/41554", D_800116A8);
-
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_80053598);
-#ifdef NON_MATCHING
-// not exact (47 of 681 words): same size, frame, CFG, calls and stores; registers only (the
-// play time: the /60 constant in $s1, not $s2; the glyph x0 and y0 sums group their terms
-// differently; the icon id and palette swap $t1 and $v1; the cursor x adds width + 10 as one
-// term in retail). Open
 /*
 ================
 func_80053598
@@ -645,7 +623,7 @@ void func_80053598( u_long *ot, s32 buf )
     if ( !( D_800D2C50 & 0x60000006 ) && D_8012D108.unk_54 != 0 && ( D_800D2C38 | D_800D2C7C ) == 0 ) {
         D_800D2554.unk_0 = 8;
         hours = D_8012D108.unk_58 / 3600;
-        minutes = D_8012D108.unk_58 / 60 - hours * 60;
+        minutes = D_8012D108.unk_58 / 60 % 60;
         func_80057ADC( ot, &D_80117A18 );
         if ( D_8012D108.unk_56 != 0 ) {
             func_80057704( 12, 10, D_800D2558, 0, "%02d:%02d", hours, minutes );
@@ -681,9 +659,9 @@ void func_80053598( u_long *ot, s32 buf )
                 prim = line->unk_C[buf];
                 mode = &prim->unk_14;
                 prim->unk_0.w = ( line->unk_8 != 0 ) ? line->unk_8 - 1 : line->unk_6 * D_800D2F94;
-                prim->unk_0.x0 = box->unk_8.unk_8.x + D_80134268.unk_8 + ABS( D_8012CC18.unk_AC ) + 10;
+                prim->unk_0.x0 = box->unk_8.unk_8.x + D_80134268.unk_8 + 10 + ABS( D_8012CC18.unk_AC );
                 prim->unk_0.y0 = box->unk_8.unk_8.y + D_80134268.unk_A + 8
-                               + ( ( prim->unk_0.h != 16 ) ? y + 2 : y ) - box->unk_AA;
+                               + ( ( prim->unk_0.h != 16 ) ? 2 : 0 ) + y - box->unk_AA;
                 if ( line->unk_8 == 0 ) {
                     row = n;
                     width = line->unk_6 * D_800D2F94;
@@ -709,9 +687,8 @@ void func_80053598( u_long *ot, s32 buf )
                     func_80057394( 10, 8, 16, 16, D_8012CC18.unk_AE * 16, 0x68, 0x3F0, D_8012CC18.unk_AE + 0x100 );
                     func_80057424( 0x380, 0x100 );
                 } else {
-                    id = D_8012CC18.unk_AE;
-                    if ( id >= 0x100 ) {
-                        if ( id / 16 & 1 ) {
+                    if ( D_8012CC18.unk_AE >= 0x100 ) {
+                        if ( D_8012CC18.unk_AE / 16 & 1 ) {
                             id = 0x107;
                             pal = 11;
                         } else {
@@ -719,6 +696,7 @@ void func_80053598( u_long *ot, s32 buf )
                             pal = 1;
                         }
                     } else {
+                        id = D_8012CC18.unk_AE;
                         pal = D_80011C3C[id]->unk_0;
                     }
                     func_80057394( 10, 10, 12, 12, id % 20 * 12, id / 20 * 12, pal * 16, 0x1F3 );
@@ -736,7 +714,7 @@ void func_80053598( u_long *ot, s32 buf )
                     func_80057424( 0x340, 0x100 );
                 } else {
                     if ( box->unk_9E == 0 && !( D_800D2C50 & 0x20000000 ) ) {
-                        func_80057310( ( box->unk_8.unk_2 & 1 ) ? ABS( D_8012CC18.unk_AC ) + ( width + 10 )
+                        func_80057310( ( box->unk_8.unk_2 & 1 ) ? ABS( D_8012CC18.unk_AC ) + 10 + width
                                                                 : panel->unk_8.w - 18,
                                        ( box->unk_8.unk_2 & 1 ) ? row * 16 + 10 : panel->unk_8.h - 20,
                                        10, 12, ( ( D_8012CC18.unk_B6 += D_800D300C ) >> 3 & 7 ) * 10 + 0xB0,
@@ -764,7 +742,7 @@ void func_80053598( u_long *ot, s32 buf )
         if ( D_8010E154 != 0 && D_80117A18.unk_0 < 6 ) {
             func_80057ADC( ot, &D_80117A18 );
             D_800D2554.unk_0 = 8;
-            func_80057704( 16, 10, D_800D2558, 0, D_800D2650, D_80133DD8.unk_404 );
+            func_80057704( 16, 10, D_800D2558, 0, "%7ld", D_80133DD8.unk_404 );
             func_80057424( 0x3C0, 0x100 );
             func_80057310( 0x4C, 13, 24, 8, 0x90, 0x20, 0x3C0, 0x107 );
             func_80057424( 0x380, 0x100 );
@@ -772,7 +750,17 @@ void func_80053598( u_long *ot, s32 buf )
         }
     }
 }
-#endif
+
+u8 D_800D2655 = 0;
+s32 D_800D2658 = 0;
+s32 D_800D265C = 0;
+s16 D_800D2660 = 0;
+s32 D_800D2664 = 0;
+s32 D_800D2668 = 0;
+s32 D_800D266C = 0;
+s32 D_800D2670 = 0;
+s32 D_800D2674 = 0;
+s32 D_800D2678 = 0;
 
 /*
 ================
