@@ -30,7 +30,7 @@ typedef union {
     u8  byte[2];
 } unk800139CCHalf_t;
 
-// 0x24-byte records per entry id (read by 33EE8, 5BA18, 6C9EC, 712B4, 827E4, 97C70; 827E4's
+// 0x24-byte records per entry id (read by 33EE8, 5BA18, 6C9EC, 712B4, 83188, 97C70; 83188's
 // func_800950C8 returns one); placeholder names, R7
 typedef struct {
     u16                 unk_0_0 : 4;    // bit per character id 0..3 (func_80046178, 97C70;
@@ -54,7 +54,7 @@ typedef struct {
                                         // cannot be sold
     unk800139CCHalf_t   unk_1C;         // byte[0]: a percentage (func_80046BFC); half: bits 9-10
                                         // and 11-15 as unk_2's bits 1-2 and 3-7, for character 2
-                                        // with unk_F9 set (827E4, 712B4)
+                                        // with unk_F9 set (83188, 712B4)
     u8                  unk_1E;
     u8                  unk_1F;         // the sort key of the entry list (func_80045E74)
     u8                  unk_20[4];      // copied to a battle unit's unk_F5 (func_800703AC);
@@ -175,9 +175,10 @@ typedef struct {
 extern s16              D_80011AB0[3];      // 10, 100, 500 (func_800345E4)
 extern s16              D_80011AB6;         // 8 (func_80033134)
 extern char             D_80011ABC[][17];   // character names, 17 bytes each (also read by
-                                            // 33EE8, 41554, 48D0C, 5BA18, 6C9EC, 966F8, 97C70)
+                                            // 33EE8, 41554, 48D0C, 4A38C, 5BA18, 6C9EC, 827E4,
+                                            // 83188, 966F8, 97C70)
 extern char             D_80011B00[4][19];  // the class names ("Outcast", "Swordsman", "Magician",
-                                            // "Mouse"; 48D0C's func_8005F278)
+                                            // "Mouse"; 4E220's func_8005F278)
 extern char             D_80011B4C[5][7];   // the condition words ("WORST" .. "BEST";
                                             // func_8005F278)
 extern char             *D_80011B74[];      // icon captions
@@ -220,7 +221,7 @@ extern char             *D_80017DD8[5];     // page 1
 
 extern char             *D_80017EF4[];
 extern char             *D_80017EFC[];
-extern char             *D_80017FAC[];      // { "-------", "Cannot select." } (4F968, 48D0C)
+extern char             *D_80017FAC[];      // { "-------", "Cannot select." } (4E220, 515FC)
 extern char             *D_80018198[];      // string table (4F968)
 extern char             *D_80019128[];      // messages: a flag byte (1: with sound 3), then the
                                             // text (UT0.OVR's func_801B2300)

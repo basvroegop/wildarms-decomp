@@ -55,7 +55,7 @@ void func_800585CC( unkMenuState_t *state );
 void func_80058610( void );
 s32  func_800588A4( unkWindow_t *win );     // win unused
 s32  func_80058998( unkWindow_t *win );     // win unused
-s32  func_80058A08( void );                 // also called by 48D0C
+s32  func_80058A08( void );                 // also called by 48D0C, 4A38C
 s32  func_80058A98( s32 pad );
 
 #endif /* MAIN_472B0_H */
