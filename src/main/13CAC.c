@@ -1756,13 +1756,14 @@ D_80106538, and where the area D_800D2CC0.. (D_800D3054 x D_800D3040) differs fr
 (the map at D_800D2C8C.., or the halfwords in D_800D2540) a glowing copy of the source tile into
 D_800F7F28. Ends with the new counts (D_8012D780, D_8012DAA8, D_8012D790)
 
-NON_MATCHING (lane main-13, rewritten on func_80027B58's shape): far off (permuter score
-12100). Retail spills rec and keeps y in fp, s6 and t4 as its reload registers; here GCC keeps
-rec in fp. The stack homes give the order the spilled locals were declared in (half, col, row,
-z, cell, map, tiles, ft4, semi, entry, depth, count, ft4Flag, cols, rows, r, g, b, win, from0,
-from1, glow, the area) but declaring them so changes nothing. Same open forms as
-func_80027B58 (u16 scroll, half/n, setTileXY4, setTileEdge), plus D_800D2540 (u8 *) read as
-halfwords
+Forms the bytes force (lane main-49):
+- the stores go through the pool pointers themselves (ft4->, top->, semi->), not a prim copy:
+  after the hit test's join a copy is no induction variable, and retail reduces every field
+  store to one register per pool, 0x20 past it (as func_80027B58 does without a join)
+- the source cell as ( srcY + ( y - areaY ) ) * rec->unk_8 + ( srcX + ( x - areaX ) )
+- dim before lit (local register choice for the D_800F7F28 index)
+- half = n; n = n != 0, the reused parameter of func_80027B58 (R30), and its setTileXY4 and
+  setTileEdge; D_800D2540 is the shared buffer pointer, read as halfwords as 33EE8 does
 ================
 */
 void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
