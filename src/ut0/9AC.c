@@ -72,6 +72,7 @@ INCLUDE_RODATA("asm/ut0/nonmatchings/9AC", D_801B0000);
 INCLUDE_ASM("asm/ut0/nonmatchings/9AC", func_801B0AD4);
 // NON_MATCHING: 3 words off, the outline width ( blocks - 1 ) * 2 + blocks * 16: retail has
 // (blocks - 1) * 2 in $v1 and blocks * 16 in $v0 (the sum in $v0); every spelling tried swaps them
+// (also 2 * ( .. ) + 16 * blocks, << for either term, 16U: 3 off; blocks * 16 first: 16 off)
 #ifdef NON_MATCHING
 /*
 ================
