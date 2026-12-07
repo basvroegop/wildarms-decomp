@@ -2997,16 +2997,16 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
     unkActorAnimCell_t  *cell0;
     unk800E1140_t       *list;
     unk800E1140Entry_t  *entry;
-    u16                 project;
-    u16                 f2;
-    u16                 f1;
-    u16                 f8;
-    u16                 f20;
+    s16                 project;
+    s16                 f2;
+    s16                 f1;
+    s16                 f8;
+    s16                 f20;
     s16                 dir;
-    u16                 f100;
-    u16                 f200;
-    u16                 f400;
-    u16                 f800;
+    s16                 f100;
+    s16                 f200;
+    s16                 f400;
+    s16                 f800;
     unk8012CD38_t       *cur;
     s16                 x;
     s16                 yy;
@@ -3026,6 +3026,7 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
     DVECTOR             *c2;
     DVECTOR             *c3;
     DVECTOR             xy[4];
+    VECTOR              probe;
     SVECTOR             sv[4];
 
     cur = &D_8012CD38;
