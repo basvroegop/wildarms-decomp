@@ -370,9 +370,11 @@ u32 func_80066800( u32 pad )
 /*
 ================
 func_80066BB4
+
+Empty; main passes it ot[4] + 1 and the buffer
 ================
 */
-void func_80066BB4( void )
+void func_80066BB4( u_long *ot, s32 buf )
 {
 }
 

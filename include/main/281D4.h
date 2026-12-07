@@ -171,7 +171,8 @@ void func_8003CB6C( UnkActor_8003ADE8 *actor, s32 time );
 void func_8003CFCC( void );
 void func_8003D060( void );
 s32  func_8003DCF4( s32 arg0 );
-void func_8003DD70( s32 arg0, s32 arg1 );
-void func_8003E2AC( s32 arg0, s32 arg1 );
+// guess: ot and buf unread (neither body reads $a0, $a1); main passes ot[1] and the buffer
+void func_8003DD70( u_long *ot, s32 buf );
+void func_8003E2AC( u_long *ot, s32 buf );
 
 #endif /* MAIN_281D4_H */

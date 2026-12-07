@@ -2227,7 +2227,7 @@ unk_86/unk_88, flag 0x40 with it scaled by the growing unk_7C/unk_80; state 4 dr
 over it
 ================
 */
-void func_8003DD70( s32 arg0, s32 arg1 )
+void func_8003DD70( u_long *ot, s32 buf )
 {
     UnkActor_8003ADE8   *actor;
     unkActorBody_t      *body;
@@ -2334,11 +2334,11 @@ func_8003E2AC
 Runs func_8003DD70 on the scratchpad stack, unless D_800D2C50 has any of 0x40000100.
 ================
 */
-void func_8003E2AC( s32 arg0, s32 arg1 )
+void func_8003E2AC( u_long *ot, s32 buf )
 {
     if ( !( D_800D2C50 & 0x40000100 ) ) {
         D_800D2F04 = SetSp( 0x1F8003C0 );
-        func_8003DD70( arg0, arg1 );
+        func_8003DD70( ot, buf );
         SetSp( D_800D2F04 );
     }
 }

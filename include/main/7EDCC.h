@@ -59,5 +59,6 @@ void func_8009059C( UnkSprite_8012F4A8 *sprite, s32 on );
 void func_80090624( s32 group, s32 on );
 void func_800906C8( unkWindow_t *win, s32 flags );
 void func_80090A9C( void );
+void func_80090C0C( s32 pad );
 
 #endif /* MAIN_7EDCC_H */

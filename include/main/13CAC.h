@@ -199,6 +199,8 @@ void func_800255C0( void );
 s32  func_800256DC( s32 a, s32 b );
 s32  func_800256E8( s32 cur, s32 prev );
 s32  func_800258EC( u32 pressed );
+s32  func_800258F4( void );         // reads the controllers; returns D_800D2EF0 (-1: reset),
+                                   // falling off the end (main tests it)
 s32  func_80026520( void );
 void func_80026538( u_long *ot, s32 i );
 void func_80026674( unk8012CD38_t *view );
@@ -230,6 +232,7 @@ s32  func_8002A83C( s32 arg0 );
 void func_8002A6F4( void );
 void func_8002AD28( u_long *ot, u_long *ots, s32 buf, s32 i );
 void func_8002AE34( u_long **ot, s32 buf );
+void func_8002B368( void );
 void func_8002B510( void );
 void func_8002B670( void );
 void func_8002B6A4( unkActorAnim_t *rec );
