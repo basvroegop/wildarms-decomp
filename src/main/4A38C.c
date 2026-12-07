@@ -1,6 +1,8 @@
 // 4A38C.c -- purpose open (placeholder unit name, R7): main menu windows split off 48D0C by their
 // own copies of "%2d" and "%3d" (boundary evidence in reports/units.md)
 
+#define FUNC_800AB9D0_UNPROTOTYPED  // func_8005CBB8 (R25, decision A)
+
 #include "common.h"
 #include "main/main.h"
 
@@ -883,6 +885,7 @@ cursor
 void func_8005CBB8( unkWindow_t *win, u_long *ot )
 {
     unkPanel_t *panel;
+    s32 split;
     s32 list;
     char **names;
     s32 scale;
@@ -893,18 +896,21 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
     s32 id;
     s32 icon;
     s32 clut;
-    s32 x;
     s32 y;
+    s32 x;
     s32 w;
     s32 row;
     char *text;
+    s32 left;
+    s32 top;
+    RECT rect;
 
-    height = 144;
+    split = 144;
     if ( D_800D2C50 & 0x40000000 ) {
-        height = 80;
+        split = 80;
     }
-    D_800C8990[1].y = height;
-    D_800C8990[0].h = height;
+    D_800C8990[1].y = split;
+    D_800C8990[0].h = split;
     panel = &win->unk_0;
     if ( win->unk_0.unk_0 == 3 ) {
         func_80057ADC( ot, &win->unk_0 );
@@ -953,8 +959,8 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
         func_80057424( 0x340, 0x100 );
         D_800D2554.unk_0 = -7;
         for ( i = 0; i < D_800D2F88; i++ ) {
-            if ( D_8010E6C0[i + win->unk_22] != 0xFF && i + win->unk_22 < 64 ) {
-                id = D_8010E6C0[i + win->unk_22];
+            id = D_8010E6C0[i + win->unk_22];
+            if ( id != 0xFF && i + win->unk_22 < 64 ) {
                 panel->unk_6 = func_8005CA40( win, i + win->unk_22, shade );
                 D_800D2554.unk_0 = -7;
                 func_80057704( i % scale * 112 + 24, i / scale * 12 + 13, D_800D2558, 0, "%10s",
@@ -1018,7 +1024,11 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
             func_80057310( 16, 154, 240, 12, 0, 244, 0x3C0, 0x10F );
             func_80057424( 0, 0x1F4 );
         } else {
-            row = win->unk_20 == 200 ? win->unk_24[0] : win->unk_24[1];
+            if ( win->unk_20 == 200 ) {
+                row = win->unk_24[0];
+            } else {
+                row = win->unk_24[1];
+            }
             D_800D2554.unk_0 = -8;
             D_8010DFB8.unk_0[0].n = D_80104E00[row];
             if ( list != 0 ) {
@@ -1037,11 +1047,11 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
                 text = NULL;
             }
             if ( text != NULL ) {
-                x = D_800C8990[1].x;
-                y = D_800C8990[1].y + 10;
-                func_80057704( x + 16, y, D_800D2558, 0, text );
+                left = D_800C8990[1].x;
+                top = D_800C8990[1].y + 10;
+                func_80057704( left + 16, top, D_800D2558, 0, text );
                 D_800D2554.unk_0 = 7;
-                func_80057704( x + 160, y, D_800D2558, 0, "%3d/%d", D_8010DFB8.unk_0[0].n,
+                func_80057704( left + 160, top, D_800D2558, 0, "%3d/%d", D_8010DFB8.unk_0[0].n,
                                D_8010DFB8.unk_0[1].n );
                 func_80057424( 0x3C0, 0x100 );
             }
@@ -1049,8 +1059,8 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
     }
 }
 #else
-// Not matched (draft): register allocation, the scroll bar's height, loop 2's id copy, and the
-// frame (8 bytes short: retail has 0x20 unread bytes above the outgoing arguments)
+// Not matched (draft): registers only (12 of 632 words off the instruction stream: the cursor's
+// x and y swap s0/s1, row takes s0 instead of s3, text v1 instead of v0, and loop 2's id copy)
 
 // interim: the .sdata literals of func_8005CBB8, named while it is still asm (its C will
 // use them as string literals)
