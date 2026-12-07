@@ -1604,8 +1604,8 @@ module opening (extracted/OPENING.EXE)
    DecDCTvlcSize                0x8015F0C0  0x30 bytes
    DecDCTvlc                    0x8015F0F0  0x364 bytes
 module ut0 (extracted/UT0.OVR)
-  matched under the rules     42 / 47    functions ( 89.4%)      27360 / 55440    bytes ( 49.4%)
-  bytes matched               42 / 47    functions ( 89.4%)      27360 / 55440    bytes ( 49.4%)
+  matched under the rules     43 / 47    functions ( 91.5%)      32512 / 55440    bytes ( 58.6%)
+  bytes matched               43 / 47    functions ( 91.5%)      32512 / 55440    bytes ( 58.6%)
  unit src/ut0/9AC.c
   matched under the rules      6 / 7     functions ( 85.7%)       1044 / 5876     bytes ( 17.8%)
   bytes matched                6 / 7     functions ( 85.7%)       1044 / 5876     bytes ( 17.8%)
@@ -1619,8 +1619,8 @@ module ut0 (extracted/UT0.OVR)
   matched under the rules      5 / 5     functions (100.0%)       5832 / 5832     bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)       5832 / 5832     bytes (100.0%)
  unit src/ut0/9E5C.c
-  matched under the rules      8 / 10    functions ( 80.0%)       6656 / 17376    bytes ( 38.3%)
-  bytes matched                8 / 10    functions ( 80.0%)       6656 / 17376    bytes ( 38.3%)
+  matched under the rules      9 / 10    functions ( 90.0%)      11808 / 17376    bytes ( 68.0%)
+  bytes matched                9 / 10    functions ( 90.0%)      11808 / 17376    bytes ( 68.0%)
  MATCH-PENDING (bytes match, a [match] rule fails): 0
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.ut0.txt; excluded from both numbers): 0
