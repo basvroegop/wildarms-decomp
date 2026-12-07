@@ -873,7 +873,6 @@ void func_80095BCC( unkWindow_t *win )
     func_80057E68( win, D_800DD400, 2 );
 }
 
-#if 1 // TEST func_80095BF4
 /*
 ================
 func_80095BF4
@@ -885,8 +884,11 @@ only picks the entry for func_8007EC70, else mode 201 picks the target of the en
 */
 s32 func_80095BF4( unkWindow_t *win )
 {
+    // EU (cdk) keeps the same 0x10 (make eucheck: source); a list of two RECTs, as the window's
+    // rects D_800CA4F0. R36: declared, unused
+    RECT rects[2];
     UnkCtx_80071C48 *ctx;
-    s32 refresh;
+    s32 refresh;    // never set here; retail keeps the test
     s32 cursor;
     s32 changed;
     s32 result;
@@ -894,7 +896,7 @@ s32 func_80095BF4( unkWindow_t *win )
     s32 id;
     s32 cols;
     s32 flags;
-    char *text;
+    char **texts;
 
     cursor = -1;
     changed = 0;
@@ -1084,12 +1086,8 @@ s32 func_80095BF4( unkWindow_t *win )
         func_80045954( win, ( win->unk_1C & 0x8000 ) ? func_8003050C( 0 ) - 1 : D_800D2C58->unk_2 );
     }
     if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
-        if ( D_8010E6C0[cursor] != 0xFF ) {
-            text = D_800C7608[id][D_8010E6C0[cursor]];
-        } else {
-            text = NULL;
-        }
-        func_8005715C( text, changed, win->unk_0.unk_8.x,
+        texts = D_800C7608[id];
+        func_8005715C( D_8010E6C0[cursor] != 0xFF ? texts[D_8010E6C0[cursor]] : NULL, changed, win->unk_0.unk_8.x,
                        win->unk_0.unk_8.y + win->unk_0.unk_8.h - 32, win->unk_0.unk_8.w, 32, 10 );
     } else {
         func_80057208();
@@ -1097,7 +1095,6 @@ s32 func_80095BF4( unkWindow_t *win )
     D_800D2CB4 |= 0x2;
     return result;
 }
-#endif
 
 /*
 ================
