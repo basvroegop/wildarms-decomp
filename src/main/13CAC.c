@@ -1524,24 +1524,20 @@ left, all register choice (below). Forms the bytes force, each worth a second lo
 - col and row also count the wraps before the loops (they share the loop counters' homes, R30)
 - "wrapY && y >= wrapY" in the wrap loop: the only test found that gives retail's unrotated
   loop with the wrapY test at the bottom
-- the wraps of y and x inside the row product and the map index (embedded assignments, not
-  allowed as is): retail loads rec->unk_8 before the y test and multiplies in both arms, and
-  adds the map base first (map + i), both fold distributing over a ?: operand. Probably one
-  wrap macro in the original
+- the wrap of y inside the row product (an embedded assignment): retail loads rec->unk_8
+  before the y test and multiplies in both arms, fold distributing over a ?: operand; EU has
+  the same. The wrap of x is a statement before the map read: EU's code has no copy of the
+  index per arm (make eucheck: 166 words off with x embedded as well, 17 with the statement)
 - setTileEdge with its own u and end per edge (a helper: one pseudo per use is what puts the
   0x2000 quad in $v1 and that arm's u and end in $a0, $a1, as retail)
 - setTileXY4's word copies (the deferred DVECTOR-as-word row)
 - the stores through ft4 and top themselves, the spelling func_800286F4 needs (same bytes here)
 
-Left (diagnosis with -dl/-dg and the permuter, 2026-12-02):
-- x $t7, flip $t6 (retail x $t6, flip $t7): global allocation order. x has 20 weighted refs
-  over 293 insns, flip 18 over 249, col 19 over 300; x needs exactly one more use in the row
-  loop (or two refs outside it) that leaves no instruction: an empty asm use of x after x = x0
-  gives retail here, and the permuter's best state (score 35) reuses x as a temporary for r at
-  the top ("x = D_8011FB28.unk_6; r = x;", which combine folds away). The original probably
-  reused x somewhere before the loops (like n, col and row), but where is not known
-- id $v0 (retail $v1): local allocation order in the cell's first block; retail allocates the
-  tile index (id & 0xFFF) << 3 before id, here id goes first. Not found
+Left (lane main-49): 17 words, the same residue in US (2.7.2) and EU (cdk), so a spelling:
+- the map read adds the index first (addu v0,v0,map; retail map first); map[x + ofs], *( map
+  + ofs + x ), ( map + ofs )[x] and an unsigned ofs do not give it
+- the column registers rotate: x, col, flip in $t8, $t7, $t6 (retail $t6, $t8, $t7); global
+  allocation order (lane main-13 found x one weighted use short with the embedded wrap)
 ================
 */
 void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
@@ -1646,7 +1642,10 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
         ofs = ( wrapY && y >= wrapY ? ( y = startY ) : y ) * rec->unk_8;
         x = x0;
         for ( col = 0; col < cols; col++, x++, p0++, p1++, p2++, p3++ ) {
-            id = map[ofs + ( wrapX && x >= wrapX ? ( x = startX ) : x )];
+            if ( wrapX && x >= wrapX ) {
+                x = startX;
+            }
+            id = map[ofs + x];
             tile = &tiles[id & 0xFFF];
             flip = ( id & 0x1000 ) >> 12;
             upper = tile->unk_6;
