@@ -1,10 +1,16 @@
 // 1EEF4.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
 
+#define D_800D2E04_AS_FIELDS    /* decision N: see 472B0.h */
 #include "common.h"
 #include <abs.h>
 #include <libapi.h>
 #include <rand.h>
 #include "main/main.h"
+
+// BUG: this unit was compiled against the loose field D_800D2E0A (the field unk_6 of the menu
+// record D_800D2E04), not the record (decision N in AGENTS.md): func_80036AFC reads it as a
+// scalar of its own (with the struct member: 164 words off and 8 bytes longer)
+extern s16              D_800D2E0A;     // RULE-EXCEPTION: R2, decision N (see above)
 
 u8  D_800D25EC = 0;
 u8  D_800D25F0[4][2] = { { 1, 1 }, { 2, 2 }, { 4, 4 }, { 8, 8 } };
@@ -3264,13 +3270,16 @@ void func_800365D8( unkGame_t *game, s32 *dx, s32 *dz )
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80036AFC);
 #ifdef NON_MATCHING
-// NON_MATCHING (46 of 617 words with D_800D2E0A read as a scalar; 164 and +8 bytes as written, with
-// D_800D2E04.unk_6, the deferred record-size row): otherwise only pl and x trade $s4/$s5. Lane 46:
-// the permuter (decl, temps; 15 min each) reaches exact-but-for-D_800D2E0A only with fake code that
-// adds weight to pl's references (a do { } while ( 0 ) round the three calls after the move, or the
-// dash block duplicated under a test), so retail gives pl a higher allocation priority than x; the
-// spelling that does so is open. Tried: declaration orders, tx/tz order, the stores to pos/pl
-// chained, pos before pl, x/z loaded inside the walk test
+// NON_MATCHING (46 of 617 words, with the loose D_800D2E0A of decision N): only pl and x trade
+// $s4/$s5. Cause (cc1 -dl, global-alloc priority floor_log2(refs) * refs / live length): pl has
+// 26 refs over 456 insns (0.228), x 21 over 355 (0.237), so x is allocated first; retail needs one
+// more weighted ref on pl or one less on x. Lane 46: the permuter (decl, temps; 15 min each)
+// gets there only with fake code (a do { } while ( 0 ) round the three calls after the move, or
+// the dash block duplicated under a test). Lane N: the call to func_800356FC in both arms of the
+// D_800D2DFC test (31 refs) puts pl in $s4, but the calls no longer share &pl->unk_4/&pl->unk_8 in
+// $s1/$s0 (129 words). Also tried: declaration orders, tx/tz order, the stores to pos/pl chained
+// (also as one expression), pos before pl, x/z loaded inside the walk test, x/z folded into tx/tz,
+// dir by if/else, the slope move as two statements
 /*
 ================
 func_80036AFC
@@ -3422,7 +3431,7 @@ s32 func_80036AFC( unkGame_t *game, s32 v, s32 walk )
     }
     if ( pl->unk_14A.unk_2 == 6 && D_800D2F18 == 2 && !( D_800D2C50 & 0x60000006 ) ) {
         pl->unk_4 = D_800D2DFC;
-        pl->unk_8 = D_800D2E04.unk_6;  // retail wants a scalar D_800D2E0A here (see the note above)
+        pl->unk_8 = D_800D2E0A;
     }
     func_800356FC( game, v, pl->unk_0, &pl->unk_4, &pl->unk_8, walk );
     func_800659B0();
