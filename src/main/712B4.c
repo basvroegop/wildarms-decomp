@@ -826,8 +826,8 @@ INCLUDE_ASM("asm/main/nonmatchings/712B4", func_80083C74);
 #ifdef NON_MATCHING
 // NON_MATCHING: same calls, CFG and frame as retail (the frame with the declared, unused move of
 // decision B2, sweep 2026-12-01, as func_800846F4). Left (with the loose D_800D2DFA of
-// decision N): two register swaps, the step byte in $a1 for $a0 at character 1, and
-// time/&unit->unk_194 in $s0/$s1
+// decision N; cost loaded first, as US and EU, lane 51): two register swaps, the step byte in
+// $a1 for $a0 at character 1, and time/&unit->unk_194 in $s0/$s1 (US 15 words, EU@cdk 15)
 /*
 ================
 func_80083C74
@@ -858,6 +858,7 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     s32                 sound;
     s32                 id;
     s32                 time;
+    s32                 cost;
 
     switch ( ctx->unk_30 ) {
     case 0:
@@ -994,7 +995,8 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 D_800D3034 = 0;
                 if ( unit->unk_F9 != 1 || unit->unk_0 != 2 ) {
                     id = func_800705D0( unit->unk_1D, 41 ) ? 0x36 : unit->unk_128->unk_1;
-                    if ( D_80133DD8.unk_14[2].unk_8 - D_800173E4[id].unk_1 < 0 ) {
+                    cost = D_800173E4[id].unk_1;
+                    if ( D_80133DD8.unk_14[2].unk_8 - cost < 0 ) {
                         unit->unk_18D++;
                         // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list
                         func_8007D660( 0x42, 0, 0, 0, 0, 0 );
