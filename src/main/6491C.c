@@ -4,6 +4,8 @@
 #include "common.h"
 #include "main/main.h"
 
+#include <inline_c.h>
+
 // BUG: the original compiled this unit against a pointer declaration of 13CAC's layer counts
 // D_8012D790 (decision I): only the unreachable func_800770C4 reads it, as a pointer.
 // RULE-EXCEPTION: R2, retail loads it as an s32 * and stores through it; no declaration shared
@@ -340,11 +342,12 @@ Draws model id's tex into ot: per group (a part) not hidden by bit 0 of ctx->unk
 matrix base times the part's (in ctx->unk_5620), the light matrix and the camera's, then the
 group's blocks of kind 0xA (lit by normals unless flag 0x8) and 0xE, unless tex flag 0x2
 
-NON_MATCHING (with H1, unk_5620 and the MATRIX unk_6EE4.unk_58 in place): register wall.
-Retail copies the three stack arguments into registers at entry (normals $fp, work $s3, base
-spilled to a new slot at 0x28, frame 0x68) and loads the depth 14 at each call; here GCC reads
-normals and base from their incoming slots and hoists 14 into $fp (frame 0x60). Tried: a K&R
-definition, register on the three parameters, the 8th parameter (no change). flags is that 8th
+NON_MATCHING only for want of a decision: byte-exact in US (2.7.2) and in EU (cdk, make eucheck)
+with the three stack arguments copied into locals at entry (lane 52). Retail gives them homes of
+their own (normals $fp, work $s3, base a new slot at 0x28, frame 0x68); read directly, GCC uses
+their incoming slots (frame 0x60). func_80076B88 has the same copies of its two stack arguments.
+Not found: another spelling (a K&R definition, register on the parameters: no change). flags is
+the 8th
 word: func_80077D08 passes obj->unk_A54 at sp+0x1C, and the body never reads it
 ================
 */
@@ -352,9 +355,15 @@ void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *norm
                     MATRIX *base, s32 flags )
 {
     UnkCtx_80071C48 *ctx;
+    u8              *n;         // the stack arguments, copied (see above)
+    MATRIX          *w;
+    MATRIX          *b;
     u32             g;
     u32             i;
 
+    n = normals;
+    w = work;
+    b = base;
     ctx = D_800D2DB8;
     tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
     tex->unk_2A = *tex->unk_C;
@@ -365,12 +374,12 @@ void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *norm
             tex->unk_C += tex->unk_28 + 1;
             continue;
         }
-        CompMatrix( base, &ctx->unk_2620[id][g], &ctx->unk_5620[g] );
-        MulMatrix0( &ctx->unk_6EE4.unk_58, &ctx->unk_5620[g], work );
-        SetLightMatrix( work );
-        CompMatrix( &ctx->unk_7024.unk_A4, &ctx->unk_5620[g], work );
-        SetRotMatrix( work );
-        SetTransMatrix( work );
+        CompMatrix( b, &ctx->unk_2620[id][g], &ctx->unk_5620[g] );
+        MulMatrix0( &ctx->unk_6EE4.unk_58, &ctx->unk_5620[g], w );
+        SetLightMatrix( w );
+        CompMatrix( &ctx->unk_7024.unk_A4, &ctx->unk_5620[g], w );
+        SetRotMatrix( w );
+        SetTransMatrix( w );
         tex->unk_28 = *tex->unk_C;
         tex->unk_C++;
         for ( i = 0; i < tex->unk_28; i++ ) {
@@ -384,7 +393,7 @@ void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *norm
                 if ( tex->unk_2B & 0x8 ) {
                     func_80066DC8( tex->unk_10, tex->unk_4, ot, 14, flag );
                 } else {
-                    func_80066EC8( tex->unk_10, tex->unk_4, normals, &ctx->unk_7538, ot, 14, flag );
+                    func_80066EC8( tex->unk_10, tex->unk_4, n, &ctx->unk_7538, ot, 14, flag );
                 }
                 break;
             case 0xE:
@@ -397,6 +406,67 @@ void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *norm
 #endif
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80076B88);
+#ifdef NON_MATCHING
+/*
+================
+func_80076B88
+
+Draws the shadow of model id's tex into ot: per group (a part) not hidden by bit 0 of
+ctx->unk_5A20, the shadow blocks (kind 0xC) in the part's matrix (ctx->unk_5620), their vertices
+cast along the light ctx->unk_6D30 onto the ground (func_8006751C) and drawn in the camera turned
+by ctx->unk_7558 (func_80067354, depth 9)
+
+NON_MATCHING only for want of a decision: byte-exact in US (2.7.2) and in EU (cdk, make eucheck)
+with out and view copied into locals at entry (as func_80076908's stack arguments) and an unused
+MATRIX (B3: EU keeps the same 0x20 between the locals). Read directly, GCC uses their incoming
+slots and the frame is 0x30 smaller
+================
+*/
+void func_80076B88( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, VECTOR *out,
+                    unk8012CD38_t *view )
+{
+    UnkCtx_80071C48 *ctx;
+    s32             dx;
+    s32             dz;
+    u32             g;
+    s32             i;
+    // R36: declared, unused; EU (cdk) keeps the same 0x20 (make eucheck: source)
+    MATRIX          m;
+    VECTOR          *o;         // the stack arguments, copied (see above)
+    unk8012CD38_t   *w;
+
+    o = out;
+    w = view;
+    ctx = D_800D2DB8;
+    tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
+    tex->unk_2A = *tex->unk_C;
+    tex->unk_C++;
+    for ( g = 0; g < tex->unk_2A; g++ ) {
+        if ( ctx->unk_5A20[id][g] & 0x1 ) {
+            tex->unk_28 = *tex->unk_C;
+            tex->unk_C += tex->unk_28 + 1;
+            continue;
+        }
+        dx = ( ctx->unk_6D30.vx << 12 ) / ctx->unk_6D30.vy;
+        dz = ( ctx->unk_6D30.vz << 12 ) / ctx->unk_6D30.vy;
+        MulMatrix0( &ctx->unk_7024.unk_A4, &ctx->unk_7558, &ctx->unk_6D40 );
+        tex->unk_28 = *tex->unk_C;
+        tex->unk_C++;
+        for ( i = 0; i < tex->unk_28; i++ ) {
+            SetRotMatrix( &ctx->unk_5620[g] );
+            SetTransMatrix( &ctx->unk_5620[g] );
+            tex->unk_10 = (UnkTexHdr_8006C95C *)( tex->unk_0 + *tex->unk_C );
+            tex->unk_C++;
+            if ( ( tex->unk_10->unk_2 & 0xF ) == 0xC ) {
+                func_8006751C( tex, o, w, dx, dz );
+                SetRotMatrix( &ctx->unk_6D40 );
+                SetTransMatrix( &ctx->unk_7024.unk_A4 );
+                func_80067354( tex->unk_10, tex->unk_24, ot, 9, flag );
+            }
+        }
+    }
+}
+#endif
 
 #ifdef NON_MATCHING
 // NON_MATCHING: the group walk is exact; loop wall in the record loop: retail keeps two
@@ -509,6 +579,140 @@ void func_800770C4( u_long *ot, s32 buf, UnkCtx_80071C48 *ctx )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80077180);
+#ifdef NON_MATCHING
+/*
+================
+func_80077180
+
+Draws the first object of rec's TMD model (its matrix set on the GTE) from the primitives at
+*ft3 and *f3: first its run of mode 0x25 packets (textured, flat, not lit) as POLY_FT3s, then
+its run of mode 0x21 (flat, not lit) as POLY_F3s, each one facing the camera (or two-sided,
+mode bit 0x2) and in front (depth below 0x800) into ot at its depth (layer 2) or its depth / 32.
+rec's flag 0x8 takes the colour from unk_6C, 0x10 makes the textured ones opaque, 0x4 puts them
+on CLUT row unk_2 (8: black and opaque); *ft3 and *f3 are left at the next free primitives
+
+NON_MATCHING: same size, CFG and instructions; 30 of 348 words differ, all register numbers
+(retail: tmd $a2, i $t8, ctx $t7; here $t9, $t7, $t6). Declaration order does not move them;
+without the tmd local 339 words differ. Open as well: the guard before each run. Retail tests
+the mode, then the count, then the mode again at the loop top; only an if around the loop gives
+that (while ( mode && i < n ), for with a break, while ( mode ) with the count inside: the
+mode test at the bottom or no entry test)
+================
+*/
+void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32 layer )
+{
+    UnkCtx_80071C48     *ctx;
+    UnkTmd_800789BC     *tmd;
+    UnkTmdHdr_8006C864  *hdr;
+    UnkTmdTNF3_80077180 *tnf3;
+    UnkTmdNF3_80077180  *nf3;
+    POLY_FT3            *pft3;
+    POLY_F3             *pf3;
+    long                opz;
+    u_long              otz;
+    u_long              i;
+
+    tmd = &rec->unk_54;
+    tmd->unk_8 = (u_long *)tmd->unk_4;
+    tmd->unk_C = tmd->unk_4 + tmd->unk_8[0];
+    tmd->unk_10 = tmd->unk_4 + tmd->unk_8[2];
+    tmd->unk_14 = tmd->unk_4 + tmd->unk_8[4];
+    i = 0;
+    ctx = D_800D2DB8;
+    hdr = (UnkTmdHdr_8006C864 *)tmd->unk_14;
+    pft3 = *ft3;
+    pf3 = *f3;
+    if ( ( hdr->mode & 0x25 ) == 0x25 ) {
+        for ( ; i < tmd->unk_8[5]; i++ ) {
+            if ( ( hdr->mode & 0x25 ) != 0x25 ) {
+                break;
+            }
+            ctx->unk_7534.cd = hdr->mode;
+            hdr++;
+            tnf3 = (UnkTmdTNF3_80077180 *)hdr;
+            gte_ldv3( (SVECTOR *)tmd->unk_C + tnf3->v0, (SVECTOR *)tmd->unk_C + tnf3->v1,
+                      (SVECTOR *)tmd->unk_C + tnf3->v2 );
+            gte_rtpt();
+            gte_nclip();
+            gte_stopz( &opz );
+            gte_avsz3();
+            if ( ( ctx->unk_7534.cd & 0x2 ) || opz > 0 ) {
+                gte_stsxy3( &pft3->x0, &pft3->x1, &pft3->x2 );
+                gte_stotz( &otz );
+                if ( otz < 0x800 ) {
+                    if ( rec->unk_1 & 0x10 ) {
+                        pft3->code = ctx->unk_7534.cd & 0xFC;
+                    } else {
+                        pft3->code = ctx->unk_7534.cd & 0xFE;
+                    }
+                    if ( rec->unk_1 & 0x8 ) {
+                        setRGB0( pft3, rec->unk_6C[0], rec->unk_6C[1], rec->unk_6C[2] );
+                    } else {
+                        setRGB0( pft3, tnf3->r0, tnf3->g0, tnf3->b0 );
+                    }
+                    setUV3( pft3, tnf3->tu0, tnf3->tv0, tnf3->tu1, tnf3->tv1, tnf3->tu2,
+                            tnf3->tv2 );
+                    pft3->tpage = tnf3->tpage;
+                    pft3->clut = tnf3->clut;
+                    if ( rec->unk_1 & 0x4 ) {
+                        pft3->clut &= 0xFFC0;
+                        if ( rec->unk_2 == 8 ) {
+                            setRGB0( pft3, 0, 0, 0 );
+                            setSemiTrans( pft3, 0 );
+                        } else {
+                            pft3->clut |= rec->unk_2;
+                        }
+                    }
+                    if ( layer == 2 ) {
+                        addPrim( ot + otz, pft3 );
+                    } else {
+                        addPrim( ot + ( otz >> 5 ), pft3 );
+                    }
+                    pft3++;
+                }
+            }
+            hdr = (UnkTmdHdr_8006C864 *)( tnf3 + 1 );
+        }
+    }
+    if ( ( hdr->mode & 0x25 ) == 0x21 ) {
+        for ( ; i < tmd->unk_8[5]; i++ ) {
+            if ( ( hdr->mode & 0x25 ) != 0x21 ) {
+                break;
+            }
+            ctx->unk_7534.cd = hdr->mode;
+            hdr++;
+            nf3 = (UnkTmdNF3_80077180 *)hdr;
+            gte_ldv3( (SVECTOR *)tmd->unk_C + nf3->v0, (SVECTOR *)tmd->unk_C + nf3->v1,
+                      (SVECTOR *)tmd->unk_C + nf3->v2 );
+            gte_rtpt();
+            gte_nclip();
+            gte_stopz( &opz );
+            gte_avsz3();
+            if ( ( ctx->unk_7534.cd & 0x2 ) || opz > 0 ) {
+                gte_stsxy3( &pf3->x0, &pf3->x1, &pf3->x2 );
+                gte_stotz( &otz );
+                if ( otz < 0x800 ) {
+                    pf3->code = ctx->unk_7534.cd & 0xF0;
+                    if ( rec->unk_1 & 0x8 ) {
+                        setRGB0( pf3, rec->unk_6C[0], rec->unk_6C[1], rec->unk_6C[2] );
+                    } else {
+                        setRGB0( pf3, nf3->r0, nf3->g0, nf3->b0 );
+                    }
+                    if ( layer == 2 ) {
+                        addPrim( ot + otz, pf3 );
+                    } else {
+                        addPrim( ot + ( otz >> 5 ), pf3 );
+                    }
+                    pf3++;
+                }
+            }
+            hdr = (UnkTmdHdr_8006C864 *)( nf3 + 1 );
+        }
+    }
+    *ft3 = pft3;
+    *f3 = pf3;
+}
+#endif
 
 /*
 ================
