@@ -526,12 +526,12 @@ void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long
 {
     UnkCtx_80071C48     *ctx;
     UnkTmd_800789BC     *tmd;
+    UnkTmdHdr_8006C864  *hdr;
     UnkTmdTNF3_80077180 *tnf3;
     UnkTmdNF3_80077180  *nf3;
     POLY_FT3            *pft3;
     POLY_F3             *pf3;
     SVECTOR             *vert;
-    u_long              *p;
     long                opz;
     u_long              otz;
     u_long              i;
@@ -543,86 +543,93 @@ void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long
     tmd->unk_14 = tmd->unk_4 + tmd->unk_8[4];
     i = 0;
     ctx = D_800D2DB8;
-    p = (u_long *)tmd->unk_14;
+    hdr = (UnkTmdHdr_8006C864 *)tmd->unk_14;
     pft3 = *ft3;
     pf3 = *f3;
-    while ( ( ( (UnkTmdHdr_8006C864 *)p )->mode & 0x25 ) == 0x25 && i < tmd->unk_8[5] ) {
-        ctx->unk_7534.cd = ( (UnkTmdHdr_8006C864 *)p )->mode;
-        p++;
-        tnf3 = (UnkTmdTNF3_80077180 *)p;
-        vert = (SVECTOR *)tmd->unk_C;
-        gte_ldv3( &vert[tnf3->v0], &vert[tnf3->v1], &vert[tnf3->v2] );
-        gte_rtpt();
-        gte_nclip();
-        gte_stopz( &opz );
-        gte_avsz3();
-        if ( ( ctx->unk_7534.cd & 0x2 ) || opz > 0 ) {
-            gte_stsxy3( &pft3->x0, &pft3->x1, &pft3->x2 );
-            gte_stotz( &otz );
-            if ( otz < 0x800 ) {
-                if ( rec->unk_1 & 0x10 ) {
-                    pft3->code = ctx->unk_7534.cd & 0xFC;
-                } else {
-                    pft3->code = ctx->unk_7534.cd & 0xFE;
-                }
-                if ( rec->unk_1 & 0x8 ) {
-                    setRGB0( pft3, rec->unk_6C[0], rec->unk_6C[1], rec->unk_6C[2] );
-                } else {
-                    setRGB0( pft3, tnf3->r0, tnf3->g0, tnf3->b0 );
-                }
-                setUV3( pft3, tnf3->tu0, tnf3->tv0, tnf3->tu1, tnf3->tv1, tnf3->tu2, tnf3->tv2 );
-                pft3->tpage = tnf3->tpage;
-                pft3->clut = tnf3->clut;
-                if ( rec->unk_1 & 0x4 ) {
-                    pft3->clut &= 0xFFC0;
-                    if ( rec->unk_2 == 8 ) {
-                        setRGB0( pft3, 0, 0, 0 );
-                        setSemiTrans( pft3, 0 );
+    if ( ( hdr->mode & 0x25 ) == 0x25 ) {
+        for ( ; i < tmd->unk_8[5]; i++ ) {
+            if ( ( hdr->mode & 0x25 ) != 0x25 ) {
+                break;
+            }
+            ctx->unk_7534.cd = hdr->mode;
+            tnf3 = (UnkTmdTNF3_80077180 *)( hdr + 1 );
+            vert = (SVECTOR *)tmd->unk_C;
+            gte_ldv3( &vert[tnf3->v0], &vert[tnf3->v1], &vert[tnf3->v2] );
+            gte_rtpt();
+            gte_nclip();
+            gte_stopz( &opz );
+            gte_avsz3();
+            if ( ( ctx->unk_7534.cd & 0x2 ) || opz > 0 ) {
+                gte_stsxy3( &pft3->x0, &pft3->x1, &pft3->x2 );
+                gte_stotz( &otz );
+                if ( otz < 0x800 ) {
+                    if ( rec->unk_1 & 0x10 ) {
+                        pft3->code = ctx->unk_7534.cd & 0xFC;
                     } else {
-                        pft3->clut |= rec->unk_2;
+                        pft3->code = ctx->unk_7534.cd & 0xFE;
                     }
+                    if ( rec->unk_1 & 0x8 ) {
+                        setRGB0( pft3, rec->unk_6C[0], rec->unk_6C[1], rec->unk_6C[2] );
+                    } else {
+                        setRGB0( pft3, tnf3->r0, tnf3->g0, tnf3->b0 );
+                    }
+                    setUV3( pft3, tnf3->tu0, tnf3->tv0, tnf3->tu1, tnf3->tv1, tnf3->tu2,
+                            tnf3->tv2 );
+                    pft3->tpage = tnf3->tpage;
+                    pft3->clut = tnf3->clut;
+                    if ( rec->unk_1 & 0x4 ) {
+                        pft3->clut &= 0xFFC0;
+                        if ( rec->unk_2 == 8 ) {
+                            setRGB0( pft3, 0, 0, 0 );
+                            setSemiTrans( pft3, 0 );
+                        } else {
+                            pft3->clut |= rec->unk_2;
+                        }
+                    }
+                    if ( layer == 2 ) {
+                        addPrim( ot + otz, pft3 );
+                    } else {
+                        addPrim( ot + ( otz >> 5 ), pft3 );
+                    }
+                    pft3++;
                 }
-                if ( layer == 2 ) {
-                    addPrim( ot + otz, pft3 );
-                } else {
-                    addPrim( ot + ( otz >> 5 ), pft3 );
-                }
-                pft3++;
             }
+            hdr = (UnkTmdHdr_8006C864 *)( tnf3 + 1 );
         }
-        p += sizeof( UnkTmdTNF3_80077180 ) / sizeof( u_long );
-        i++;
     }
-    while ( ( ( (UnkTmdHdr_8006C864 *)p )->mode & 0x25 ) == 0x21 && i < tmd->unk_8[5] ) {
-        ctx->unk_7534.cd = ( (UnkTmdHdr_8006C864 *)p )->mode;
-        p++;
-        nf3 = (UnkTmdNF3_80077180 *)p;
-        vert = (SVECTOR *)tmd->unk_C;
-        gte_ldv3( &vert[nf3->v0], &vert[nf3->v1], &vert[nf3->v2] );
-        gte_rtpt();
-        gte_nclip();
-        gte_stopz( &opz );
-        gte_avsz3();
-        if ( ( ctx->unk_7534.cd & 0x2 ) || opz > 0 ) {
-            gte_stsxy3( &pf3->x0, &pf3->x1, &pf3->x2 );
-            gte_stotz( &otz );
-            if ( otz < 0x800 ) {
-                pf3->code = ctx->unk_7534.cd & 0xF0;
-                if ( rec->unk_1 & 0x8 ) {
-                    setRGB0( pf3, rec->unk_6C[0], rec->unk_6C[1], rec->unk_6C[2] );
-                } else {
-                    setRGB0( pf3, nf3->r0, nf3->g0, nf3->b0 );
-                }
-                if ( layer == 2 ) {
-                    addPrim( ot + otz, pf3 );
-                } else {
-                    addPrim( ot + ( otz >> 5 ), pf3 );
-                }
-                pf3++;
+    if ( ( hdr->mode & 0x25 ) == 0x21 ) {
+        for ( ; i < tmd->unk_8[5]; i++ ) {
+            if ( ( hdr->mode & 0x25 ) != 0x21 ) {
+                break;
             }
+            ctx->unk_7534.cd = hdr->mode;
+            nf3 = (UnkTmdNF3_80077180 *)( hdr + 1 );
+            vert = (SVECTOR *)tmd->unk_C;
+            gte_ldv3( &vert[nf3->v0], &vert[nf3->v1], &vert[nf3->v2] );
+            gte_rtpt();
+            gte_nclip();
+            gte_stopz( &opz );
+            gte_avsz3();
+            if ( ( ctx->unk_7534.cd & 0x2 ) || opz > 0 ) {
+                gte_stsxy3( &pf3->x0, &pf3->x1, &pf3->x2 );
+                gte_stotz( &otz );
+                if ( otz < 0x800 ) {
+                    pf3->code = ctx->unk_7534.cd & 0xF0;
+                    if ( rec->unk_1 & 0x8 ) {
+                        setRGB0( pf3, rec->unk_6C[0], rec->unk_6C[1], rec->unk_6C[2] );
+                    } else {
+                        setRGB0( pf3, nf3->r0, nf3->g0, nf3->b0 );
+                    }
+                    if ( layer == 2 ) {
+                        addPrim( ot + otz, pf3 );
+                    } else {
+                        addPrim( ot + ( otz >> 5 ), pf3 );
+                    }
+                    pf3++;
+                }
+            }
+            hdr = (UnkTmdHdr_8006C864 *)( nf3 + 1 );
         }
-        p += sizeof( UnkTmdNF3_80077180 ) / sizeof( u_long );
-        i++;
     }
     *ft3 = pft3;
     *f3 = pf3;
