@@ -21,7 +21,7 @@ extern RECT D_800D2964;
 extern RECT D_800D296C;
 extern RECT D_800D2974;
 extern RECT D_800D297C;
-extern char D_800D2984[];           // string literals of func_800A8D44, while it is asm
+extern char D_800D2984[];           // format strings, while func_800ABA94 (asm) uses them
 extern char D_800D2988[];
 extern char D_800D2990[];
 extern char D_800D2998[];
