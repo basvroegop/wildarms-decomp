@@ -685,6 +685,9 @@ handgeschreven spelcode. psxrecomp vertaalt de MIPS-code machinaal naar C op de 
 
 ## 5. Bestanden en wat niet gecommit wordt
 
+- **Repo:** `github.com/basvroegop/wildarms-decomp` (remote `origin`, sinds 2026-12-07). De orchestrator pusht `main` na
+  elke merge. Gebruikers leveren zelf hun schijf (`tools/extract`, gecontroleerd met `config/extracted.sha1`) en de
+  PsyQ-headers (`tools/psyq-headers`) aan; zie `README.md`. Een BIOS is niet nodig.
 - `playstationdisc.chd`, `disc/` (BIN/CUE) en `extracted/` (EXE's, `SYS`-overlays, `filelist.txt`) zijn
   auteursrechtelijk beschermd materiaal en worden **nooit gecommit**.
 - Gegenereerd materiaal (`asm/`, `build/`, voortgangsrapporten) wordt opnieuw gegenereerd, nooit met de hand
