@@ -818,6 +818,7 @@ s32 func_8005C2A0( unkWindow_t *win )
 // store is not a struct/union MEM (true_dependence: MEM_IN_STRUCT_P); `*(u8 *)&tmp` there gives
 // retail's schedule (a cast-pun, not source). Retail also adds index + base for unk_3C4 (ours
 // base + index); D_80133DD8.unk_3C4 instead of game-> is worse. Open: the case-2 spelling.
+// Lane 45: permuter control (15 min): only fake states (do/while, a changed swap) at 585-660.
 INCLUDE_ASM("asm/main/nonmatchings/4A38C", func_8005C2A0);
 #endif
 
@@ -1065,6 +1066,8 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
 // Not matched (draft): registers only, 3 words. Loop 2 loads the entry straight into id's
 // register where retail (and EU) test it in v1 and copy it to s1. Tried: id set before or inside
 // the test, u8/s16 id, id also set in loop 1 (spills), id as icon or y, a slot local.
+// Lane 45: id set in the body after a bare test, a continue, a second local copied in the body:
+// unchanged (the load still goes straight to s1); permuter decl + temps (2 x 17 min): nothing.
 
 // interim: the .sdata literals of func_8005CBB8, named while it is still asm (its C will
 // use them as string literals)
