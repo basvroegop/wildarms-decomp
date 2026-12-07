@@ -31,6 +31,8 @@ extern char             *D_80019978[3];     // .rodata: [1], [2] the Shift-JIS t
 extern s16              D_800D2C5E;         // .sbss: 1..3, set before func_800A6DE8; state 5
                                             // goes back to it (func_801B6F28; header
                                             // request: main's 10770.h)
+extern DR_MODE          D_800DFF28[2];      // .bss: the mode of the colour square, per frame
+                                            // (func_801B0AD4; header request: 8CCB8.h)
 
 // ===== .data (still assembly, owners open) =====
 
@@ -137,6 +139,8 @@ typedef struct {
 
 extern char             *D_801BE23C[64];    // the item names (func_801B599C)
 extern char             *D_801BE33C[4];     // the character names
+extern RECT             D_801BE34C[6];      // the title sprites of D_801BE4B0's modes: u, v, w, h
+                                            // (func_801B0AD4 reads w and h)
 extern char             *D_801BE37C;        // "bu%02X:BASCUS-94609WILDARM%X" (D_800D2C86 set)
 extern char             *D_801BE380;        // "bu%02X:BASCUS-94608WILDARM%X"
 extern char             *D_801BE384;        // "bu%02X:__tmp_file"

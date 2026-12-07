@@ -41,6 +41,8 @@ D_801B0964 = 0x801B0964; // force_not_migration:True
 // ===== .data =====
 // a halfword of its own after D_801BFA10 (func_801B2830 counts its card-info waits in it)
 D_801BFA12 = 0x801BFA12; // size:0x2
+// RECT[6], the title sprites (func_801B0AD4 reads [i].w and [i].h)
+D_801BE34C = 0x801BE34C; // size:0x30
 
 // ===== WILDARMS.EXE objects the C reaches by their start (the asm only by a member's address) =====
 D_800C87BC = 0x800C87BC; // unkPanelStyle_t[4] (menu_window.h), ut0 sets [1]
