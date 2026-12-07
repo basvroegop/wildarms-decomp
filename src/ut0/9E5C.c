@@ -551,10 +551,9 @@ void func_801BBA8C( s32 pad )
             D_801BF9F8 = D_801322B8.unk_0 & 7;
         }
         if ( ( D_801322B8.unk_0 & 7 ) == D_801BF9F8 && D_801BF9C8 == 1 ) {
-            colour = D_801BF9A8->unk_684[D_801BF9C4 + 1];
-            r = colour & 0x1F;
-            g = ( colour & 0x3E0 ) >> 5;
-            b = ( colour & 0x7C00 ) >> 10;
+            r = D_801BF9A8->unk_684[D_801BF9C4 + 1] & 0x1F;
+            g = ( D_801BF9A8->unk_684[D_801BF9C4 + 1] & 0x3E0 ) >> 5;
+            b = ( D_801BF9A8->unk_684[D_801BF9C4 + 1] & 0x7C00 ) >> 10;
             for ( i = 0; i < 3; i++ ) {
                 if ( D_801BF9EC >= 37 && D_801BF9EC < 45 && D_801BF9F0 >= i * 9 + 186
                   && D_801BF9F0 < i * 9 + 194 ) {
