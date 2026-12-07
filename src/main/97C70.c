@@ -145,7 +145,7 @@ void func_800A8950( UnkStruct_800A8950 *rec, s32 slot, s32 idx, s32 part )
 
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A8D44);
 #ifdef NON_MATCHING
-// NON_MATCHING: registers/scheduling left: colour and x go through $t1 in retail, slot giv registers swapped in the first loop and in the portrait loop; size 0x1008 vs 0x100C
+// NON_MATCHING: 67 words, all saved-register choices (loop counters against their givs, the first loop's pointers)
 /*
 ================
 func_800A8D44
@@ -210,16 +210,16 @@ void func_800A8D44( u_long *ot, s32 buf )
                     func_80057704( slot * 38 + 168, i * 8 + 40, D_800D2558, 1, D_800D2984,
                                    D_800DD56C[slot].unk_0[i] );
                     if ( D_800DD56C[slot].unk_0[i] != D_800DD56C[slot].unk_10[i] ) {
-                        colour = D_800DD56C[slot].unk_0[i] < D_800DD56C[slot].unk_10[i] ? 3 : 7;
-                        func_80057704( slot * 38 + 189, i * 8 + 40, colour, 1, D_800D2984,
+                        x = D_800DD56C[slot].unk_0[i] < D_800DD56C[slot].unk_10[i] ? 3 : 7;
+                        func_80057704( slot * 38 + 189, i * 8 + 40, x, 1, D_800D2984,
                                        D_800DD56C[slot].unk_10[i] );
                     }
                 }
                 func_80057704( slot * 38 + 168, 96, D_800D2558, 1, D_800D2988,
                                D_800DD56C[slot].unk_0[7] );
                 if ( D_800DD56C[slot].unk_0[7] != D_800DD56C[slot].unk_10[7] ) {
-                    colour = D_800DD56C[slot].unk_0[7] < D_800DD56C[slot].unk_10[7] ? 3 : 7;
-                    func_80057704( slot * 38 + 189, 96, colour, 1, D_800D2988,
+                    x = D_800DD56C[slot].unk_0[7] < D_800DD56C[slot].unk_10[7] ? 3 : 7;
+                    func_80057704( slot * 38 + 189, 96, x, 1, D_800D2988,
                                    D_800DD56C[slot].unk_10[7] );
                 }
             }
@@ -229,10 +229,9 @@ void func_800A8D44( u_long *ot, s32 buf )
             if ( D_80133DD8.unk_8.unk_0[slot] != -1 ) {
                 for ( i = 0; i < 8; i++ ) {
                     if ( D_800DD56C[slot].unk_0[i] != D_800DD56C[slot].unk_10[i] ) {
-                        func_80057310( slot * 38 + 183, i * 8 + 40, 6, 8,
-                                       ( D_801322B8.unk_0 & 0xC ) * 2 + 208,
-                                       D_800DD56C[slot].unk_0[i] < D_800DD56C[slot].unk_10[i] ? 8 : 16,
-                                       976, 265 );
+                        x = D_801322B8.unk_0 / 4 % 4 * 8 + 208;
+                        colour = D_800DD56C[slot].unk_0[i] < D_800DD56C[slot].unk_10[i] ? 8 : 16;
+                        func_80057310( slot * 38 + 183, i * 8 + 40, 6, 8, x, colour, 976, 265 );
                     }
                 }
             }
