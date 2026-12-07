@@ -1884,15 +1884,15 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
             upper = tile->unk_6;
             if ( glow != 0 && y >= areaY && y < areaY + areaH && x >= areaX && x < areaX + areaW ) {
                 if ( from1 >= 0 && from0 >= 0 ) {
-                    alt = map[( srcY + ( y - areaY ) ) * rec->unk_8 + srcX + ( x - areaX )];
+                    alt = map[( srcY + ( y - areaY ) ) * rec->unk_8 + ( srcX + ( x - areaX ) )];
                     probe = alt;
                 } else {
                     alt = ( (u16 *)D_800D2540 )[( y - areaY ) * areaW + ( x - areaX )];
                     probe = id;
                     if ( from1 < 0 ) {
-                        probe = alt;
-                        dim = glow;
-                        lit = 0x80 - glow;
+            probe = alt;
+            dim = glow;
+            lit = 0x80 - glow;
                     }
                 }
                 if ( id != alt && ( ( probe & 0x8000 ) || ( id & 0x8000 ) ) ) {
@@ -1900,22 +1900,21 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
                 }
             }
             if ( ( id & 0xFFF ) && !( upper & 0x1000 ) ) {
-                prim = ft4;
                 if ( hit ) {
-                    prim->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
+                    ft4->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
                 } else {
-                    prim->tpage = tile->unk_4;
+                    ft4->tpage = tile->unk_4;
                 }
-                prim->clut = tile->unk_2;
-                prim->u0 = prim->u2 = tile->unk_0;
-                setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
-                prim->v0 = prim->v1 = tile->unk_1;
-                setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
-                prim->code = 0x2C | ( ( upper & 0x8000 ) >> 14 );
-                prim->r0 = hit ? dim : r;
-                prim->g0 = hit ? dim : g;
-                prim->b0 = hit ? dim : b;
-                setTileXY4( prim, p0, p1, p2, p3 );
+                ft4->clut = tile->unk_2;
+                ft4->u0 = ft4->u2 = tile->unk_0;
+                setTileEdge( ft4->u1, ft4->u3, tile->unk_0 + size );
+                ft4->v0 = ft4->v1 = tile->unk_1;
+                setTileEdge( ft4->v2, ft4->v3, tile->unk_1 + size );
+                ft4->code = 0x2C | ( ( upper & 0x8000 ) >> 14 );
+                ft4->r0 = hit ? dim : r;
+                ft4->g0 = hit ? dim : g;
+                ft4->b0 = hit ? dim : b;
+                setTileXY4( ft4, p0, p1, p2, p3 );
                 ft4++;
                 *ft4Flag++ = flip;
             }
@@ -1925,9 +1924,9 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
                     prim = &entry->unk_0[buf];
                     setcode( prim, 0x2C );
                     if ( hit ) {
-                        prim->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
+            prim->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
                     } else {
-                        prim->tpage = tile->unk_4;
+            prim->tpage = tile->unk_4;
                     }
                     prim->clut = tile->unk_2;
                     prim->u0 = prim->u2 = tile->unk_0;
@@ -1941,95 +1940,90 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
                     setTileXY4( prim, p0, p1, p2, p3 );
                     *depth = 0x1C0 - prim->y2 + z;
                     if ( flip ) {
-                        *depth += 0x200;
+            *depth += 0x200;
                     }
                     depth++;
                     entry++;
                     ( *count )++;
                 } else if ( ( upper & 0x6000 ) == 0x4000 ) {
-                    prim = top;
                     if ( hit ) {
-                        prim->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
+            top->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
                     } else {
-                        prim->tpage = tile->unk_4;
+            top->tpage = tile->unk_4;
                     }
-                    prim->clut = tile->unk_2;
-                    prim->u0 = prim->u2 = tile->unk_0;
-                    setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
-                    prim->v0 = prim->v1 = tile->unk_1;
-                    setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
-                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
-                    prim->r0 = hit ? dim : r;
-                    prim->g0 = hit ? dim : g;
-                    prim->b0 = hit ? dim : b;
-                    setTileXY4( prim, p0, p1, p2, p3 );
+                    top->clut = tile->unk_2;
+                    top->u0 = top->u2 = tile->unk_0;
+                    setTileEdge( top->u1, top->u3, tile->unk_0 + size );
+                    top->v0 = top->v1 = tile->unk_1;
+                    setTileEdge( top->v2, top->v3, tile->unk_1 + size );
+                    top->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    top->r0 = hit ? dim : r;
+                    top->g0 = hit ? dim : g;
+                    top->b0 = hit ? dim : b;
+                    setTileXY4( top, p0, p1, p2, p3 );
                     top++;
                     *topFlag++ = flip | 0x80;
                 } else if ( ( upper & 0x6000 ) == 0x6000 ) {
-                    prim = top;
                     if ( hit ) {
-                        prim->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
+            top->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
                     } else {
-                        prim->tpage = tile->unk_4;
+            top->tpage = tile->unk_4;
                     }
-                    prim->clut = tile->unk_2;
-                    prim->u0 = prim->u2 = tile->unk_0;
-                    setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
-                    prim->v0 = prim->v1 = tile->unk_1;
-                    setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
-                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
-                    prim->r0 = hit ? dim : r;
-                    prim->g0 = hit ? dim : g;
-                    prim->b0 = hit ? dim : b;
-                    setTileXY4( prim, p0, p1, p2, p3 );
+                    top->clut = tile->unk_2;
+                    top->u0 = top->u2 = tile->unk_0;
+                    setTileEdge( top->u1, top->u3, tile->unk_0 + size );
+                    top->v0 = top->v1 = tile->unk_1;
+                    setTileEdge( top->v2, top->v3, tile->unk_1 + size );
+                    top->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    top->r0 = hit ? dim : r;
+                    top->g0 = hit ? dim : g;
+                    top->b0 = hit ? dim : b;
+                    setTileXY4( top, p0, p1, p2, p3 );
                     top++;
                     *topFlag++ = flip | 0x80;
                 } else {
-                    prim = top;
                     if ( hit ) {
-                        prim->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
+            top->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
                     } else {
-                        prim->tpage = tile->unk_4;
+            top->tpage = tile->unk_4;
                     }
-                    prim->clut = tile->unk_2;
-                    prim->u0 = prim->u2 = tile->unk_0;
-                    setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
-                    prim->v0 = prim->v1 = tile->unk_1;
-                    setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
-                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
-                    prim->r0 = hit ? dim : r;
-                    prim->g0 = hit ? dim : g;
-                    prim->b0 = hit ? dim : b;
-                    setTileXY4( prim, p0, p1, p2, p3 );
+                    top->clut = tile->unk_2;
+                    top->u0 = top->u2 = tile->unk_0;
+                    setTileEdge( top->u1, top->u3, tile->unk_0 + size );
+                    top->v0 = top->v1 = tile->unk_1;
+                    setTileEdge( top->v2, top->v3, tile->unk_1 + size );
+                    top->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    top->r0 = hit ? dim : r;
+                    top->g0 = hit ? dim : g;
+                    top->b0 = hit ? dim : b;
+                    setTileXY4( top, p0, p1, p2, p3 );
                     top++;
                     *topFlag++ = flip;
                 }
             }
             if ( hit ) {
                 tile = &tiles[alt & 0xFFF];
-                prim = semi;
-                prim->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
-                prim->clut = tile->unk_2;
+                semi->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
+                semi->clut = tile->unk_2;
                 flip = ( alt & 0x1000 ) >> 12;
-                prim->u0 = prim->u2 = tile->unk_0;
-                setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
-                prim->v0 = prim->v1 = tile->unk_1;
-                setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
-                prim->r0 = prim->g0 = prim->b0 = lit;
-                setTileXY4( prim, p0, p1, p2, p3 );
+                semi->u0 = semi->u2 = tile->unk_0;
+                setTileEdge( semi->u1, semi->u3, tile->unk_0 + size );
+                semi->v0 = semi->v1 = tile->unk_1;
+                setTileEdge( semi->v2, semi->v3, tile->unk_1 + size );
+                semi->r0 = semi->g0 = semi->b0 = lit;
+                setTileXY4( semi, p0, p1, p2, p3 );
                 semi++;
                 *semiFlag++ = flip;
                 if ( tile->unk_6 & 0xFFF ) {
                     tile = &tiles[tile->unk_6 & 0xFFF];
-                    prim = semi;
-                    prim->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
-                    prim->clut = tile->unk_2;
-                    prim->u0 = prim->u2 = tile->unk_0;
-                    setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
-                    prim->v0 = prim->v1 = tile->unk_1;
-                    setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
-                    prim->r0 = prim->g0 = prim->b0 = lit;
-                    setTileXY4( prim, p0, p1, p2, p3 );
+                    semi->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
+                    semi->clut = tile->unk_2;
+                    semi->u0 = semi->u2 = tile->unk_0;
+                    setTileEdge( semi->u1, semi->u3, tile->unk_0 + size );
+                    semi->v0 = semi->v1 = tile->unk_1;
+                    setTileEdge( semi->v2, semi->v3, tile->unk_1 + size );
+                    semi->r0 = semi->g0 = semi->b0 = lit;
+                    setTileXY4( semi, p0, p1, p2, p3 );
                     semi++;
                     *semiFlag++ = flip;
                 }
