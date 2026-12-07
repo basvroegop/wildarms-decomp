@@ -1,6 +1,6 @@
 module main (extracted/WILDARMS.EXE)
-  matched under the rules   1514 / 1641  functions ( 92.3%)     453536 / 584320   bytes ( 77.6%)
-  bytes matched             1517 / 1641  functions ( 92.4%)     456508 / 584320   bytes ( 78.1%)
+  matched under the rules   1516 / 1641  functions ( 92.4%)     456152 / 584320   bytes ( 78.1%)
+  bytes matched             1519 / 1641  functions ( 92.6%)     459124 / 584320   bytes ( 78.6%)
  unit src/main/10770.c
   matched under the rules     14 / 15    functions ( 93.3%)       4308 / 5212     bytes ( 82.7%)
   bytes matched               14 / 15    functions ( 93.3%)       4308 / 5212     bytes ( 82.7%)
@@ -89,11 +89,11 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     69 / 74    functions ( 93.2%)      15768 / 18632    bytes ( 84.6%)
   bytes matched               69 / 74    functions ( 93.2%)      15768 / 18632    bytes ( 84.6%)
  unit src/main/712B4.c
-  matched under the rules     21 / 24    functions ( 87.5%)       8680 / 13264    bytes ( 65.4%)
-  bytes matched               21 / 24    functions ( 87.5%)       8680 / 13264    bytes ( 65.4%)
+  matched under the rules     22 / 24    functions ( 91.7%)      10576 / 13264    bytes ( 79.7%)
+  bytes matched               22 / 24    functions ( 91.7%)      10576 / 13264    bytes ( 79.7%)
  unit src/main/74684.c
-  matched under the rules     13 / 18    functions ( 72.2%)       4720 / 9540     bytes ( 49.5%)
-  bytes matched               13 / 18    functions ( 72.2%)       4720 / 9540     bytes ( 49.5%)
+  matched under the rules     14 / 18    functions ( 77.8%)       5440 / 9540     bytes ( 57.0%)
+  bytes matched               14 / 18    functions ( 77.8%)       5440 / 9540     bytes ( 57.0%)
  unit src/main/7762C.c
   matched under the rules    100 / 106   functions ( 94.3%)      17916 / 26980    bytes ( 66.4%)
   bytes matched              100 / 106   functions ( 94.3%)      17916 / 26980    bytes ( 66.4%)
@@ -134,7 +134,7 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     12 / 12    functions (100.0%)       3512 / 3512     bytes (100.0%)
   bytes matched               12 / 12    functions (100.0%)       3512 / 3512     bytes (100.0%)
  MATCH-PENDING (bytes match, a [match] rule fails): 3
-   func_8004F9D8                src/main/33EE8.c:5841: R17 self-assignment
+   func_8004F9D8                src/main/33EE8.c:5847: R17 self-assignment
    func_80063B00                src/main/51BE4.c:748: R17 self-assignment
    func_80095BF4                src/main/83188.c:894: R17 local 'rects' is never used
  C functions whose bytes do not match: 0
