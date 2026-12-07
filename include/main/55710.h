@@ -164,6 +164,7 @@ void func_800664B4( s32 value, s32 i, s32 div );
 void func_8006656C( u_long *ot, s32 buf );
 void func_800667CC( void );
 u32  func_80066800( u32 pad );          // the debug view keys; returns pad, 0 once used
+void func_80066BB4( u_long *ot, s32 buf );   // empty; main passes ot[4] + 1 and the buffer
 void func_80066BBC( u_long **ot, s32 buf );     // draws into ot[4] (main()'s OTs, 10770.h)
 // handwritten GTE routines (ORIGINAL-ASM): each draws one block of a model's records (the
 // kind in the comment) into the OT; the callers are 6491C's func_80076908..func_80076F40

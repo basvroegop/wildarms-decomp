@@ -50,10 +50,12 @@ extern u8   D_800D2D3C;
 void func_800652D4( void );
 void func_80065310( s32 mode );
 s32  func_800653D0( void );
+void func_800653E0( void );
 void func_800654CC( void );
 void func_800654E0( void );
 s32  func_800657C8( void );
 void func_800659B0( void );
+void func_80065B20( u_long *ot, s32 buf );    // main passes ot[4] and the buffer
 void func_800656DC( s16 arg0, s16 arg1, u8 arg2, s32 arg3, s32 arg4 );
 
 #endif /* MAIN_546B4_H */

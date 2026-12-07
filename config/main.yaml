@@ -446,7 +446,7 @@ segments:
       - [0xC0F74, data, psyq/libsnd] # LIBSND.LIB
       - [0xC114C, data, psyq/libspu] # LIBSPU.LIB
       # Game .sdata per unit ($gp base at its start).
-      - [0xC1920, sdata, 10770]
+      - [0xC1920, .sdata, 10770]
       # 11D28 has no .sdata; 123A8's ends on "sim:" (0x29 bytes): the 3 bytes up to 13CAC's are
       # linker fill.
       - [0xC1960, .sdata, 123A8]

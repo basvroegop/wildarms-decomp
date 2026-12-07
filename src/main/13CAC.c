@@ -608,7 +608,9 @@ and the game's action bits D_800D2EF0 by the masks of D_800C7654. Holding the re
 sets D_800D2EF0 to -1
 ================
 */
-void func_800258F4( void )
+// R36: no return; falls off the end as retail does, with D_800D2EF0 in $v0 from the last store
+// (implicit int): main tests the value for -1, the reset
+s32 func_800258F4( void )
 {
     s32 done;
     s32 i;
