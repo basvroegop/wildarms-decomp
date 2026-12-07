@@ -613,6 +613,9 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   het resultaat niet, 97C70 wel): guard `FUNC_800AB9D0_UNPROTOTYPED` in `97C70.h` onder besluit A; de aanroep heeft nog een
   `RULE-EXCEPTION: R25`-notitie nodig zodra de draft matcht. `game_tables.h`: `D_80017EFC` heeft minstens 10 entries;
   splats `D_80017F20` is element [9] (headerverzoek: grootte/commentaar).
+- **Bekende spelling (lane 49): schrijf via de lus-pointer zelf.** Een kopie van een poolpointer (`prim = ft4;`) is na een
+  `if`-join geen inductievariabele meer, dus GCC maakt van de field-stores geen eigen register per pool. Stores via de
+  pointers zelf (`ft4->`, `semi->`) geven retails vorm (13CAC `func_800286F4`, US en EU exact).
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
