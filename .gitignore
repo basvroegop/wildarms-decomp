@@ -8,3 +8,18 @@ build/
 asm/
 assets/
 include/psyq/
+# disc images, BIOS and SDK archives: users bring their own, never commit
+*.iso
+*.img
+*.cue
+*.bin
+!assets/*.bin
+*.7z
+*.zip
+*.rar
+SCPH*
+*.mcr
+*.mcd
+*.srm
+# local tool state
+.claude/settings.local.json

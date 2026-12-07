@@ -1,0 +1,12 @@
+#!/bin/sh
+# Extract the game files from your own disc image into extracted/ and check them.
+# Usage: tools/extract <Wild Arms (USA) (Track 1).bin>   (MODE2/2352 track 1, e.g. from chdman extractcd)
+# Nothing from the disc is ever committed (.gitignore).
+set -e
+[ $# -eq 1 ] || { echo "usage: tools/extract <track 1 .bin>"; exit 2; }
+cd "$(dirname "$0")/.."
+img="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+mkdir -p extracted
+docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" -v "$img:/disc.bin:ro" -w /work wildarms-tools \
+    sh -c 'make -s build/tools/isoextract && build/tools/isoextract /disc.bin extracted'
+sha1sum -c config/extracted.sha1

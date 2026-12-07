@@ -225,7 +225,7 @@ check: all
 #                                  against the EU code (tools/src/eucheck.c, reports/eucheck.md)
 HOSTCC     := gcc
 HOSTCFLAGS := -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare
-TOOL_MAINS := fdiff rulecheck progress dmpsx twins twinport eucheck
+TOOL_MAINS := fdiff rulecheck progress dmpsx twins twinport eucheck isoextract
 TOOL_LIB   := $(filter-out $(TOOL_MAINS:%=tools/src/%.c),$(wildcard tools/src/*.c))
 
 build/tools/%: tools/src/%.c $(TOOL_LIB) tools/src/common.h
