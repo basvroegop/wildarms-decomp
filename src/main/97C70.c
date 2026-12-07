@@ -277,7 +277,10 @@ void func_800A8D44( u_long *ot, s32 buf )
                 i = 48;
                 D_800DD50C.unk_6 = 64;
             } else {
-                i = D_800D2B50[slot] != 0x7FFE ? 24 : 0;
+                i = 24;
+                if ( D_800D2B50[slot] == 0x7FFE ) {
+                    i = 0;
+                }
             }
             if ( D_800D2B58 == 0 || D_800D2B58 >= 102 ) {
                 x = slot * 38 + 14;
