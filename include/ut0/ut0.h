@@ -153,6 +153,7 @@ extern s16              D_801BE4AC;
 extern s16              D_801BE4B0;
 extern s16              D_801BE4B4;         // the save being loaded (func_801B9660)
 extern s16              D_801BE4B8;
+extern s16              D_801BE4BC;         // 1 once the yes/no question is answered
 extern unkCardHeader_t  D_801BE4C0;         // the header of the save written (func_801B8794); its
                                             // CLUT and icon also hold a file's over a copy
                                             // (func_801B4738)
@@ -160,6 +161,7 @@ extern unkCardFile_t    D_801BE6C0[2][15];  // the directory of each card
 extern char             D_801BF188[15][0x16]; // the names of the files erased (func_801B5144)
 extern s16              D_801BF2D4;         // files in D_801BF188
 extern s16              D_801BF2D8;         // their card
+extern s16              D_801BF2DC[2];      // files found on each card (func_801B2B50)
 extern s16              D_801BF2E0[2];      // files in each card's D_801BE6C0
 extern s16              D_801BF2E4[2][15];
 extern struct DIRENTRY  D_801BF324;         // firstfile's answer (func_801B4738)
@@ -208,6 +210,8 @@ extern s16              D_801BF9EC;         // the mouse position on the screen
 extern s16              D_801BF9F0;
 extern s16              D_801BF9F4;
 extern s16              D_801BF9F8;
+extern s16              D_801BFA00;         // 1 when a file could not be restored
+                                            // (func_801B2B50)
 extern s16              D_801BFA02;
 extern s16              D_801BFA08[4];      // [0], [1] per card, the state of func_801B55E0:
                                             // 100 ready, 50 unformatted, -1 none; [2] the
