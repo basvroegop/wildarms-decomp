@@ -143,9 +143,6 @@ void func_800A8950( UnkStruct_800A8950 *rec, s32 slot, s32 idx, s32 part )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A8D44);
-#ifdef NON_MATCHING
-// NON_MATCHING: 67 words, all saved-register choices (loop counters against their givs, the first loop's pointers)
 /*
 ================
 func_800A8D44
@@ -160,26 +157,25 @@ void func_800A8D44( u_long *ot, s32 buf )
     s32 slot;
     s32 i;
     s32 part;
-    s32 entry;
     s32 id;
     s32 x;
     s32 colour;
     unkCharacter_t *ch;
 
-    entry = D_8010E6C0[D_800DD4C8.unk_24[0]];
+    i = D_8010E6C0[D_800DD4C8.unk_24[0]];
     for ( slot = 0; slot < 3; slot++ ) {
         if ( D_80133DD8.unk_8.unk_0[slot] != -1 ) {
             D_800D2B50[slot] = 0;
             ch = &D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[slot]];
             for ( part = 0; part < 5; part++ ) {
-                if ( ( D_800139CC[entry].unk_1 >> ( 4 - part ) ) & 1 ) {
+                if ( ( D_800139CC[i].unk_1 >> ( 4 - part ) ) & 1 ) {
                     break;
                 }
             }
             if ( part == 5 ) {
                 D_800D2B50[slot] = 0x7FFE;
-            } else if ( ( D_800139CC[entry].unk_0_0 >> D_80133DD8.unk_8.unk_0[slot] ) & 1 ) {
-                if ( ch->unk_24[part] == entry ) {
+            } else if ( ( D_800139CC[i].unk_0_0 >> D_80133DD8.unk_8.unk_0[slot] ) & 1 ) {
+                if ( ch->unk_24[part] == i ) {
                     D_800D2B50[slot] = 1000;
                 }
             } else {
@@ -206,13 +202,13 @@ void func_800A8D44( u_long *ot, s32 buf )
         D_800D2554.unk_0 = 5;
         for ( slot = 0; slot < 3; slot++ ) {
             if ( D_80133DD8.unk_8.unk_0[slot] != -1 ) {
-                for ( i = 0; i < 7; i++ ) {
-                    func_80057704( slot * 38 + 168, i * 8 + 40, D_800D2558, 1, D_800D2984,
-                                   D_800DD56C[slot].unk_0[i] );
-                    if ( D_800DD56C[slot].unk_0[i] != D_800DD56C[slot].unk_10[i] ) {
-                        x = D_800DD56C[slot].unk_0[i] < D_800DD56C[slot].unk_10[i] ? 3 : 7;
-                        func_80057704( slot * 38 + 189, i * 8 + 40, x, 1, D_800D2984,
-                                       D_800DD56C[slot].unk_10[i] );
+                for ( id = 0; id < 7; id++ ) {
+                    func_80057704( slot * 38 + 168, id * 8 + 40, D_800D2558, 1, D_800D2984,
+                                   D_800DD56C[slot].unk_0[id] );
+                    if ( D_800DD56C[slot].unk_0[id] != D_800DD56C[slot].unk_10[id] ) {
+                        x = D_800DD56C[slot].unk_0[id] < D_800DD56C[slot].unk_10[id] ? 3 : 7;
+                        func_80057704( slot * 38 + 189, id * 8 + 40, x, 1, D_800D2984,
+                                       D_800DD56C[slot].unk_10[id] );
                     }
                 }
                 func_80057704( slot * 38 + 168, 96, D_800D2558, 1, D_800D2988,
@@ -227,11 +223,11 @@ void func_800A8D44( u_long *ot, s32 buf )
         func_80057424( 960, 256 );
         for ( slot = 0; slot < 3; slot++ ) {
             if ( D_80133DD8.unk_8.unk_0[slot] != -1 ) {
-                for ( i = 0; i < 8; i++ ) {
-                    if ( D_800DD56C[slot].unk_0[i] != D_800DD56C[slot].unk_10[i] ) {
+                for ( id = 0; id < 8; id++ ) {
+                    if ( D_800DD56C[slot].unk_0[id] != D_800DD56C[slot].unk_10[id] ) {
                         x = D_801322B8.unk_0 / 4 % 4 * 8 + 208;
-                        colour = D_800DD56C[slot].unk_0[i] < D_800DD56C[slot].unk_10[i] ? 8 : 16;
-                        func_80057310( slot * 38 + 183, i * 8 + 40, 6, 8, x, colour, 976, 265 );
+                        colour = D_800DD56C[slot].unk_0[id] < D_800DD56C[slot].unk_10[id] ? 8 : 16;
+                        func_80057310( slot * 38 + 183, id * 8 + 40, 6, 8, x, colour, 976, 265 );
                     }
                 }
             }
@@ -340,11 +336,11 @@ void func_800A8D44( u_long *ot, s32 buf )
     if ( D_800D2B58 > 0 && D_800D2B58 < 102 ) {
         func_80057310( 88, 47, 24, 8, 208, 24, 960, 263 );
         func_80057310( 88, 67, 24, 8, 144, 32, 960, 263 );
-        for ( i = 0; i < 4; i++ ) {
-            func_80057310( 144, i * 8 + 40, 24, 8, 112, i * 8 + 8, 960, 263 );
+        for ( id = 0; id < 4; id++ ) {
+            func_80057310( 144, id * 8 + 40, 24, 8, 112, id * 8 + 8, 960, 263 );
         }
-        for ( i = 0; i < 4; i++ ) {
-            func_80057310( 144, i * 8 + 72, 24, 8, 144, i * 8, 960, 263 );
+        for ( id = 0; id < 4; id++ ) {
+            func_80057310( 144, id * 8 + 72, 24, 8, 144, id * 8, 960, 263 );
         }
     }
     func_80057424( 896, 256 );
@@ -369,7 +365,6 @@ void func_800A8D44( u_long *ot, s32 buf )
         func_800555A8( &D_800DD524, ot - 1, buf, 0 );
     }
 }
-#endif
 
 /*
 ================
