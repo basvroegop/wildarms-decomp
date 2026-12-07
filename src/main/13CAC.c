@@ -3008,6 +3008,7 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
     s16                 f400;
     s16                 f800;
     unk8012CD38_t       *cur;
+    unk8012D288_t       *w;
     s16                 x;
     s16                 yy;
     s16                 z;
@@ -3092,8 +3093,9 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
         if ( pass != 0 ) {
             cell = cell0;
             n = 2;
-            x = D_8012D288[pass - 1].unk_C;
-            yy = D_8012D288[pass - 1].unk_E;
+            w = &D_8012D288[pass - 1];
+            x = w->unk_C;
+            yy = w->unk_E;
             z = anim->unk_26.vz;
             if ( orig & 1 ) {
                 n = 3;
