@@ -236,6 +236,9 @@ extern char             *D_800195B0[22];    // messages: [20] and [21] are 97C70
 extern s16              D_80019760[][8];    // stat value per ARM id and level
 extern u16              D_800197E4[][7][3]; // upgrade cost per ARM id, level and stat
 extern u8               D_80019938[][2][4][4];
+extern char             *D_80019978[3];     // [1], [2] the Shift-JIS titles of a save
+                                            // (UT0.OVR's func_801B8794); [0] holds its own
+                                            // address
 extern u8               D_80019A98[0x5A];   // copied from D_80110630 by func_800A73A0
 extern char             D_80019AF2[];       // "Best 5 Runners!!", the title of the five
                                             // names in D_80019A98 (func_800B02A0, 9EC7C)
