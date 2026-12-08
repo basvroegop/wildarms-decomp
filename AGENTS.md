@@ -625,6 +625,9 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   beide takken gezet), gaat naar de globale allocatie; een local die maar in één blok leeft, krijgt local-alloc. Dat
   verschuift registers. Een gedeelde local die op één plek wegvalt (een veld direct lezen in plaats van via `cmd`) kan
   een register vrijmaken (712B4 `func_80083C74`).
+- **Open uit lane 54 (2026-12-08):** 6491C `func_800761D4` staat één instructie af (de constante 1 van
+  `--mdl->unk_14 == 1` in `a2` bovenaan het tick-blok; EU heeft hetzelfde, dus bron). De draft bevat nog een letterlijke
+  no-op-store (`unk_34 == 0x8000`) en een `goto held`: herbekijken vóór hij telt. `func_80077D08` staat op 256 woorden.
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
