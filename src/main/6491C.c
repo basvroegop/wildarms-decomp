@@ -346,9 +346,17 @@ NON_MATCHING only for want of a decision: byte-exact in US (2.7.2) and in EU (cd
 with the three stack arguments copied into locals at entry (lane 52). Retail gives them homes of
 their own (normals $fp, work $s3, base a new slot at 0x28, frame 0x68); read directly, GCC uses
 their incoming slots (frame 0x60). func_80076B88 has the same copies of its two stack arguments.
-Not found: another spelling (a K&R definition, register on the parameters: no change). flags is
-the 8th
-word: func_80077D08 passes obj->unk_A54 at sp+0x1C, and the body never reads it
+Other spellings, read directly (lane 53; each is the uncopied build unless noted):
+- K&R definition, register on the parameters, const pointers (u8 *const), array parameters
+  (MATRIX base[1]): no change
+- the body as a static inline the function calls: no change (the inline uses the parameters'
+  pseudos, it does not copy them)
+- address taken (&base): all three live in their incoming slots, frame 0x58
+- narrow or K&R narrow types: a copy, but with sll/sra (retail has plain lw); and the callers
+  pass pointers
+- a parameter assigned again or stepped in a loop: it gets a register, but needs code retail
+  lacks; a struct by value: the caller stores each pointer itself (func_80077D08)
+flags is the 8th word: func_80077D08 passes obj->unk_A54 at sp+0x1C, and the body never reads it
 ================
 */
 void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *normals, MATRIX *work,
@@ -419,7 +427,8 @@ by ctx->unk_7558 (func_80067354, depth 9)
 NON_MATCHING only for want of a decision: byte-exact in US (2.7.2) and in EU (cdk, make eucheck)
 with out and view copied into locals at entry (as func_80076908's stack arguments) and an unused
 MATRIX (B3: EU keeps the same 0x20 between the locals). Read directly, GCC uses their incoming
-slots and the frame is 0x30 smaller
+slots and the frame is 0x30 smaller. The same other spellings as func_80076908 (lane 53) give
+the uncopied build
 ================
 */
 void func_80076B88( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, VECTOR *out,
