@@ -97,8 +97,8 @@ s32 func_8017C0D4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
                             model->unk_4.unk_1C.vz = D_80182374.vz;
                         }
                     } else if ( D_80182458.unk_0 & 0x8000000 ) {
-                        obj->unk_70.vx = D_80182374.vx;
-                        obj->unk_70.vy = D_80182374.vy;
+                        obj->unk_50.unk_20.vx = D_80182374.vx;
+                        obj->unk_50.unk_20.vy = D_80182374.vy;
                     }
                 }
             }
@@ -1179,8 +1179,8 @@ s32 func_8017EDD8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                     }
                     n = rec - D_800D2CDC;
                     if ( D_8012D3F0[n].unk_8 & 0x1000 ) {
-                        obj->unk_70.vx += D_8012D3F0[n].unk_C;
-                        obj->unk_70.vy += D_8012D3F0[n].unk_C;
+                        obj->unk_50.unk_20.vx += D_8012D3F0[n].unk_C;
+                        obj->unk_50.unk_20.vy += D_8012D3F0[n].unk_C;
                     }
                     func_8017CA70( move );
                     func_8006CF9C( move, &obj->unk_4 );

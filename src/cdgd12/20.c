@@ -641,9 +641,10 @@ func_8017D3BC
 Effect handler. Step 1: the record moves on and each entry with an object shows it (kind unk_1,
 1) on a circle around its start unk_4.unk_C in x and z: angle unk_4.unk_0, radius unk_4.unk_8
 (in 1/256 units). Step 2: the record's unk_6 counts up; each object keeps its place on the
-circle while it rises by 0x300 a frame and its scale (unk_70 x and y) shrinks by 0x80; the angle
-moves by unk_4.unk_4 and the radius narrows by 2 down to 0. An object goes once its scale y is
-0 or it has risen above 0. When nothing is left the record ends and takes one from D_800D3034
+circle while it rises by 0x300 a frame and its scale (unk_50.unk_20 x and y) shrinks by 0x80;
+the angle moves by unk_4.unk_4 and the radius narrows by 2 down to 0. An object goes once its
+scale y is 0 or it has risen above 0. When nothing is left the record ends and takes one from
+D_800D3034
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -690,9 +691,9 @@ s32 func_8017D3BC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                                   + ( ( rsin( move->unk_0 ) * move->unk_8 / 4096 ) << 8 );
                 move->unk_2C.vy += 0x300;
                 func_8006CF9C( move, &obj->unk_4 );
-                obj->unk_70.vx -= 0x80;
-                obj->unk_70.vy -= 0x80;
-                if ( obj->unk_70.vy != 0 && move->unk_2C.vy < 0 ) {
+                obj->unk_50.unk_20.vx -= 0x80;
+                obj->unk_50.unk_20.vy -= 0x80;
+                if ( obj->unk_50.unk_20.vy != 0 && move->unk_2C.vy < 0 ) {
                     live++;
                     move->unk_0 += move->unk_4;
                     if ( move->unk_8 != 0 ) {

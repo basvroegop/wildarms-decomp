@@ -1140,7 +1140,7 @@ void func_800784E4( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
             *out = rec->unk_4.unk_C;
             setVector( out, out->vx, out->vy, out->vz + ctx->unk_751C );
             TransMatrix( &m, out );
-            ScaleMatrix( &m, &rec->unk_70 );
+            ScaleMatrix( &m, &rec->unk_50.unk_20 );
             SetRotMatrix( &m );
             SetTransMatrix( &m );
         } else {
@@ -1153,7 +1153,7 @@ void func_800784E4( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
             ApplyRotMatrix( v, out );
             TransMatrix( &ctx->unk_7024.unk_A4, out );
             SetTransMatrix( &ctx->unk_7024.unk_A4 );
-            ScaleMatrix( &m, &rec->unk_70 );
+            ScaleMatrix( &m, &rec->unk_50.unk_20 );
             MulMatrix0( &ctx->unk_7024.unk_C4, &m, &m2 );
             SetRotMatrix( &m2 );
         }

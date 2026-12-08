@@ -386,9 +386,9 @@ void func_8017CA8C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                                    &obj->unk_4 );
                     move->unk_4++;
                     if ( move->unk_4 & 2 ) {
-                        obj->unk_70.vx = obj->unk_70.vy = 0x2000;
+                        obj->unk_50.unk_20.vx = obj->unk_50.unk_20.vy = 0x2000;
                     } else {
-                        obj->unk_70.vx = obj->unk_70.vy = 0x1000;
+                        obj->unk_50.unk_20.vx = obj->unk_50.unk_20.vy = 0x1000;
                     }
                     live++;
                 }

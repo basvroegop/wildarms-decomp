@@ -592,22 +592,33 @@ typedef struct {
     u8              unk_6C[0x4];
 } UnkModel_800789BC;
 
-// The 0x20-byte model at +0x50 of a D_800D2C60 record: func_800761D4 and func_80076714 (6491C)
-// take its address
+// The 0x3C-byte model at +0x50 of a D_800D2C60 record: func_800761D4 and func_80076714 (6491C)
+// take its address, and func_800761D4 reaches +0x3B through it. Its file has the four sections
+// of an actor's animation (game_state.h, as 13CAC's func_8002B6B4 opens them)
 typedef struct {
-    u_long          *unk_0;             /* a file of func_8006760C (func_80067D60, 55710) */
-    u8              *unk_4;             /* into unk_0: 16 bytes past its header, plus the */
-    u8              *unk_8;             /* byte offset in its word 0 (unk_4) .. word 3 */
-    u8              *unk_C;             /* (unk_10) */
-    u8              *unk_10;
-    u8              unk_14;
-    u8              unk_15;
-    u8              unk_16;
-    u8              unk_17;
-    s16             unk_18;             /* read by func_800761D4 */
-    s16             unk_1A;
-    u8              unk_1C[0x2];
-    u16             unk_1E;             /* ctx->unk_5D2C after its quads (func_800784E4) */
+    u_long              *unk_0;         /* a file of func_8006760C (func_80067D60, 55710) */
+    unkActorAnimEntry_t *unk_4;         /* section 0, 16 bytes past the file's header plus the */
+    unkActorAnimRec_t   *unk_8;         /* byte offset in its word 0 (unk_4) .. word 3 */
+    unkActorAnimPart_t  *unk_C;         /* (unk_10) */
+    unkActorAnimCell_t  *unk_10;
+    u8                  unk_14;         /* loops left; at 1 it stops (unk_15, unk_16 cleared) */
+    u8                  unk_15;
+    u8                  unk_16;         /* drawn when set */
+    u8                  unk_17;
+    s16                 unk_18;         /* the entry of unk_4 to play */
+    s16                 unk_1A;         /* the entry set up (func_800761D4 sets it up again when
+                                           unk_18 differs) */
+    u16                 unk_1C;         /* records stepped in the entry */
+    u16                 unk_1E;         /* ctx->unk_5D2C after its quads (func_800784E4) */
+    VECTOR              unk_20;         /* the scale for ScaleMatrix (func_800784E4); vx and vy
+                                           0x1000 from func_800718F0 and func_800A1C6C, set by
+                                           func_80067D60 and the effect overlays */
+    u16                 unk_30;         /* frames left in the entry (its unk_0) */
+    u16                 unk_32;         /* the record of unk_8 playing */
+    u16                 unk_34;         /* frames left in the record; 0x8000: held */
+    u16                 unk_36;         /* the record's part of unk_C; 0xFFFF: none */
+    u16                 unk_38;         /* the part's cells */
+    u16                 unk_3A;         /* the next cell of unk_10 */
 } UnkMdl_800761D4;
 
 // The 0x8C-byte records at D_800D2C60 (func_800A1778, func_800A17F0, func_800718F0)
@@ -615,10 +626,6 @@ typedef struct {
     s32             unk_0;              /* flags, 0 when free; 0x2, 0x4, 0x8 (func_800A17F0) */
     unk8012CD38_t   unk_4;
     UnkMdl_800761D4 unk_50;
-    VECTOR          unk_70;             /* the scale for ScaleMatrix (func_800784E4); vx and vy
-                                           0x1000 from func_800718F0 and func_800A1C6C, set by
-                                           func_80067D60 and the effect overlays */
-    u8              unk_80[0xC];
 } UnkObj_800A17F0;
 
 // per D_800D2C3C record, the matrices it was last drawn with (func_80077D08, 6491C; 55710's

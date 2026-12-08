@@ -456,7 +456,8 @@ void func_8017CCC0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                     func_8006CF9C( &entry->unk_4, &model->unk_4 );
                 } else {
                     func_800A17F0( entry, obj, entry->unk_1, 1 );
-                    obj->unk_70.vx = obj->unk_70.vy = D_8012D3F0[rec - D_800D2CDC].unk_C << 12;
+                    obj->unk_50.unk_20.vx = obj->unk_50.unk_20.vy =
+                        D_8012D3F0[rec - D_800D2CDC].unk_C << 12;
 
                     r = rand();
                     m = r & 7;
@@ -513,8 +514,9 @@ void func_8017CCC0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                         }
                     }
                 } else if ( obj->unk_0 ) {
-                    obj->unk_70.vx = obj->unk_70.vy = D_8012D3F0[rec - D_800D2CDC].unk_C *
-                                                ( entry->unk_4.unk_4 << 12 ) / entry->unk_4.unk_0;
+                    obj->unk_50.unk_20.vx = obj->unk_50.unk_20.vy =
+                        D_8012D3F0[rec - D_800D2CDC].unk_C *
+                            ( entry->unk_4.unk_4 << 12 ) / entry->unk_4.unk_0;
                     more = func_8006C250( &entry->unk_4 );
                     func_8006CF9C( &entry->unk_4, &obj->unk_4 );
                     if ( !more ) {

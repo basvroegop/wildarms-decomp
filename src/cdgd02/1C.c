@@ -367,7 +367,7 @@ s32 func_8017CA50( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 func_800A17F0( entry, obj, entry->unk_1, 1 );
                 move = &entry->unk_4;
                 func_8006CF9C( move, &obj->unk_4 );
-                obj->unk_70.vx = obj->unk_70.vy = D_8017DAF4 ? 0 : 0x800;
+                obj->unk_50.unk_20.vx = obj->unk_50.unk_20.vy = D_8017DAF4 ? 0 : 0x800;
             }
         }
         D_8017DAF8.vx = D_8017DAF8.vy = D_8017DAF8.vz = 0x1000;
@@ -384,8 +384,8 @@ s32 func_8017CA50( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                     move = &entry->unk_4;
                     func_8006C250( move );
                     func_8006CF9C( move, &obj->unk_4 );
-                    obj->unk_70.vx += 0x200;
-                    obj->unk_70.vy += 0x200;
+                    obj->unk_50.unk_20.vx += 0x200;
+                    obj->unk_50.unk_20.vy += 0x200;
                     if ( entry->unk_4.unk_4 != 0 ) {
                         live++;
                     } else {

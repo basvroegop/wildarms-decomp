@@ -621,7 +621,7 @@ s32 func_8017D044( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 } else {
                     move = &entry->unk_4;
                     func_8006CF9C( move, &obj->unk_4 );
-                    obj->unk_70.vx = obj->unk_70.vy = 0;
+                    obj->unk_50.unk_20.vx = obj->unk_50.unk_20.vy = 0;
                 }
             }
         }
@@ -667,9 +667,9 @@ s32 func_8017D044( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                         move = &entry->unk_4;
                         func_8006C250( move );
                         func_8006CF9C( move, &obj->unk_4 );
-                        if ( obj->unk_70.vx < 0x1000 ) {
-                            obj->unk_70.vx += 0x200;
-                            obj->unk_70.vy += 0x200;
+                        if ( obj->unk_50.unk_20.vx < 0x1000 ) {
+                            obj->unk_50.unk_20.vx += 0x200;
+                            obj->unk_50.unk_20.vy += 0x200;
                         }
                         if ( move->unk_4 != 0 ) {
                             live++;

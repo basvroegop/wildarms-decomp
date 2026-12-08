@@ -399,7 +399,7 @@ s32 func_8017CBF4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
                 move = &entry->unk_4;
                 func_8006CF9C( move, &obj->unk_4 );
-                obj->unk_70.vx = obj->unk_70.vy = 0x400;
+                obj->unk_50.unk_20.vx = obj->unk_50.unk_20.vy = 0x400;
             }
         }
         D_8017DB9C.vx = D_8017DB9C.vy = D_8017DB9C.vz = 0x1000;
@@ -418,8 +418,8 @@ s32 func_8017CBF4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 } else {
                     func_8006C250( move );
                     func_8006CF9C( move, &obj->unk_4 );
-                    obj->unk_70.vx += 0x100;
-                    obj->unk_70.vy += 0x100;
+                    obj->unk_50.unk_20.vx += 0x100;
+                    obj->unk_50.unk_20.vy += 0x100;
                     if ( move->unk_4 != 0 ) {
                         live++;
                     } else {
