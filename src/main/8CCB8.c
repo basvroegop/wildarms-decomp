@@ -2186,8 +2186,8 @@ s32 func_800A1C6C( UnkCtx_80071C48 *ctx, s32 kind, s32 n, UnkEffectEntry_80087A7
             } else {
                 obj->unk_0 = 1;
                 obj->unk_50.unk_16 = 0;
-                obj->unk_70.vy = 0x1000;
-                obj->unk_70.vx = 0x1000;
+                obj->unk_50.unk_20.vy = 0x1000;
+                obj->unk_50.unk_20.vx = 0x1000;
             }
         }
         rec->unk_0 = 1;
@@ -3522,9 +3522,9 @@ void func_800A4EB4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                                    &obj->unk_4 );
                     move->unk_4++;
                     if ( move->unk_4 & 2 ) {
-                        obj->unk_70.vx = obj->unk_70.vy = 0x2000;
+                        obj->unk_50.unk_20.vx = obj->unk_50.unk_20.vy = 0x2000;
                     } else {
-                        obj->unk_70.vx = obj->unk_70.vy = 0x1000;
+                        obj->unk_50.unk_20.vx = obj->unk_50.unk_20.vy = 0x1000;
                     }
                     live++;
                 }

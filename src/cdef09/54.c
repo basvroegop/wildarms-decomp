@@ -1003,8 +1003,8 @@ void func_8017EDA8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 move->unk_2C = move->unk_C;
                 func_8006CF9C( move, &obj->unk_4 );
                 move->unk_4 = 0;
-                obj->unk_70.vx = 0x2000;
-                obj->unk_70.vy = 0x2000;
+                obj->unk_50.unk_20.vx = 0x2000;
+                obj->unk_50.unk_20.vy = 0x2000;
             }
         }
         break;

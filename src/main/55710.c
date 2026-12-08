@@ -769,18 +769,18 @@ s32 func_80067D60( UnkCtx_80071C48 *ctx )
         obj = &D_800D2C60[i];
         mdl = &obj->unk_50;
         mdl->unk_0 = func_8006760C( 1, 1 );
-        mdl->unk_4 = (u8 *)mdl->unk_0 + ( mdl->unk_0[0] + 16 );
-        mdl->unk_8 = (u8 *)mdl->unk_0 + ( mdl->unk_0[1] + 16 );
-        mdl->unk_C = (u8 *)mdl->unk_0 + ( mdl->unk_0[2] + 16 );
-        mdl->unk_10 = (u8 *)mdl->unk_0 + ( mdl->unk_0[3] + 16 );
+        mdl->unk_4 = (unkActorAnimEntry_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[0] + 16 ) );
+        mdl->unk_8 = (unkActorAnimRec_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[1] + 16 ) );
+        mdl->unk_C = (unkActorAnimPart_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[2] + 16 ) );
+        mdl->unk_10 = (unkActorAnimCell_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[3] + 16 ) );
         mdl->unk_1A = -1;
         mdl->unk_16 = 1;
         mdl->unk_18 = 0;
         mdl->unk_15 = 0;
         mdl->unk_14 = 0;
-        obj->unk_70.vz = 0x1000;
-        obj->unk_70.vy = 0x1000;
-        obj->unk_70.vx = 0x1000;
+        obj->unk_50.unk_20.vz = 0x1000;
+        obj->unk_50.unk_20.vy = 0x1000;
+        obj->unk_50.unk_20.vx = 0x1000;
     }
     return 0;
 }

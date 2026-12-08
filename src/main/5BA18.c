@@ -2611,7 +2611,7 @@ s32 func_800718F0( UnkObj_800A17F0 *obj, s32 flags, s32 arg2, s32 arg3, s32 arg4
         obj->unk_50.unk_16 = arg4;
     }
     if ( scale ) {
-        obj->unk_70.vx = obj->unk_70.vy = 0x1000;
+        obj->unk_50.unk_20.vx = obj->unk_50.unk_20.vy = 0x1000;
     }
 }
 
