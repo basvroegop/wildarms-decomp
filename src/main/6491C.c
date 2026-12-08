@@ -332,7 +332,10 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800761D4);
 #ifdef NON_MATCHING
 // NON_MATCHING: one instruction: retail has the constant 1 of "--mdl->unk_14 == 1" in a2 from
 // the top of the tick block (filled into the delay slot of the D_800D2D78 test); here it is
-// loaded at the compare
+// loaded at the compare. EU (cdk) holds it in a register too, so it is source: a variable set to
+// 1 there whose other uses fold away (a flag "run = 1" gives the a2 but not the CFG). Permuter
+// (temps, 600 s): nothing below the base. The two "== 0x8000 ? 0x8000" stores of unk_34 are
+// retail's (a no-op store in the set-up) and still want their source form
 /*
 ================
 func_800761D4
