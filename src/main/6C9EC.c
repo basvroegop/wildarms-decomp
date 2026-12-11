@@ -3,6 +3,7 @@
 #include "common.h"
 #include <rand.h>
 #include <memory.h>
+#include <strings.h>
 #include "main/main.h"
 
 char D_800D2868[] = "MISS!";        /* .sdata; a named array while func_8007DB28 is asm */
@@ -27,6 +28,116 @@ void func_8007D60C( UnkStruct_80114CD0 *box, s32 arg1 )
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007D660);
+#ifdef NON_MATCHING
+/*
+================
+func_8007D660
+
+Builds battle message id in D_800DCA98 for the message box D_80104C88 by the id's kind
+(D_800C9420): the text alone, a character's or a group's name before it, names and arguments in
+the message arguments of D_8010DFB8 (arg3, arg4 and by kind), or a name of D_80019E00 spliced in
+
+NON_MATCHING: exact (US; gate 165 OK, rules clean) with two declarations in game_tables.h, a
+header-lane request: char *D_8001D4E4[12] (retail indexes it as slot * 4 + arg3, one array, not
+[3][4]) and char (*D_80019E00[])[8] (retail adds the + 8 of record arg3 + 1 as an offset:
+D_80019E00[0][arg3 + 1][n] and [arg3 + 1], [arg3] in kind 16). The draft below keeps today's
+types and spells those places as they allow
+================
+*/
+// RULE-EXCEPTION: R25, a definition without a prototype (see 6C9EC.h): the callers pass six or
+// seven arguments, and retail reads arg5 as a halfword
+void func_8007D660( id, group, slot, arg3, arg4, arg5 )
+    s32 id;
+    s32 group;
+    s32 slot;
+    s32 arg3;
+    s32 arg4;
+    u16 arg5;
+{
+    UnkStruct_80114CD0 *box;
+    UnkCtx_80071C48 *ctx;
+    char            **names;
+    s32             len;
+    s32             n;
+
+    box = &D_80104C88;
+    names = D_800C75FC[slot];
+    box->unk_0 = 1;
+    box->unk_24 = 40;
+    D_8010DFB8.unk_0[0].n = arg3;
+    box->unk_2 = arg5;
+    D_8010DFB8.unk_0[1].n = arg4;
+    ctx = D_800D2DB8;
+    switch ( D_800C9420[id] ) {
+    case 0:
+    case 2:
+    case 3:
+        strcpy( D_800DCA98, D_80019DAC[id] );
+        func_8007D60C( box, id );
+        break;
+    case 1:
+    case 9:
+        if ( group == 4 ) {
+            strcpy( D_800DCA98, D_80011ABC[slot] );
+            if ( D_800C9420[id] == 1 && D_800D2E68 >= 2 ) {
+                id++;
+            }
+            strcat( D_800DCA98, D_80019DAC[id] );
+            func_8007D60C( box, id );
+        } else {
+            strcpy( D_800DCA98, D_8001A434[ctx->unk_64[group].unk_8] );
+            strcat( D_800DCA98, D_80019DAC[id] );
+            func_8007D60C( box, id );
+        }
+        break;
+    case 4:
+        D_8010DFB8.unk_0[0].str = D_80011C3C[slot]->unk_1;
+        strcpy( D_800DCA98, D_80019DAC[id] );
+        func_8007D60C( box, id );
+        box->unk_3 = slot;
+        box->unk_2 |= 0x4;
+        break;
+    case 5:
+        strcpy( D_800DCA98, names[arg3] + 1 );
+        strcat( D_800DCA98, D_80019DAC[id] );
+        func_8007D60C( box, id );
+        break;
+    case 6:
+        D_8010DFB8.unk_0[0].str = D_8001A434[ctx->unk_64[group].unk_8];
+        D_8010DFB8.unk_0[1].str = D_80011ABC[slot];
+        strcpy( D_800DCA98, D_8001BB48[arg3] + 1 );
+        func_8007D60C( box, id );
+        break;
+    case 7:
+        D_8010DFB8.unk_0[0].str = D_8001D4E4[slot][arg3];
+        strcpy( D_800DCA98, D_80019DAC[id] );
+        func_8007D60C( box, id );
+        break;
+    case 8:
+        strcpy( D_800DCA98, D_80019DAC[id] );
+        len = strlen( D_800DCA98 );
+        for ( n = 7; n > 0; n-- ) {
+            if ( D_80019E00[0][( arg3 + 1 ) * 8 + n] != ' ' ) {
+                break;
+            }
+        }
+        memcpy( &D_800DCA98[len], &D_80019E00[0][( arg3 + 1 ) * 8], n + 1 );
+        strcpy( &D_800DCA98[len + n + 1], D_80019DAC[id + 1] );
+        func_8007D60C( box, id );
+        break;
+    case 10:
+        strcpy( D_800DCA98, D_8001D7F8[arg3] + 1 );
+        func_8007D60C( box, id );
+        break;
+    case 16:
+        strcpy( D_800DCA98, D_80019DAC[id] );
+        memcpy( &D_800DCA98[10], &D_80019E00[0][arg3 * 8], 7 );
+        D_800DCA98[17] = '\0';
+        func_8007D60C( box, id );
+        break;
+    }
+}
+#endif
 
 /*
 ================

@@ -954,10 +954,6 @@ void func_800893A8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 kind )
     D_800C962C.vz = rcos( yaw + turn ) * dist / 4096;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING (12 of 242 words): flags and the target swap $s0 and $s1, all else exact. The
-// frame and register shift came from the count of frames: written as an if/else on flags & 0xFF
-// (EU's code has that shape too, make eucheck: EU@cdk 5 words) it gives retail's 0x40 frame.
 /*
 ================
 func_80089688
@@ -1013,7 +1009,8 @@ s32 func_80089688( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 if ( flags & 0x200 ) {
                     group = &ctx->unk_64[unit->unk_128->unk_4];
                     for ( i = 0; i < group->unk_A; i++ ) {
-                        act2( ctx, unit, &group->unk_1C[group->unk_C[i]], 0 );
+                        target = &group->unk_1C[group->unk_C[i]];
+                        act2( ctx, unit, target, 0 );
                     }
                 } else {
                     act2( ctx, unit, target, 0 );
@@ -1051,9 +1048,6 @@ s32 func_80089688( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/7762C", func_80089688);
-#endif
 
 /*
 ================
@@ -1584,13 +1578,6 @@ s32 func_8008AE00( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     return done;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: register wall, 14 words. Same calls, branches and frame; three times retail
-// loads the command's group (unk_128->unk_4) into $a0 where GCC here takes $v0/$v1 (the target
-// at the top, the two group loops). A cmd local, the group spelling and the order of the
-// D_800D3050 stores tried.
-// Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8,
-// u8; func_8007E340 closed with a u8 flag): none closer than the base
 /*
 ================
 func_8008AF94
@@ -1605,11 +1592,13 @@ s32 func_8008AF94( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                    UnkFxActFn_800C966C act, UnkFxActFn_800C966C act2, UnkFxActFn_800C966C act3 )
 {
     UnkUnit_80071C48    *target;
-    UnkGroup_80071C48   *group;
+    UnkGroup_80071C48   *grp;
     s32                 ret;
     s32                 i;
+    s32                 group;
 
-    target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6];
+    group = unit->unk_128->unk_4;
+    target = &ctx->unk_64[group].unk_1C[unit->unk_128->unk_6];
     ret = 0;
     switch ( unit->unk_18D ) {
     case 0:
@@ -1637,9 +1626,10 @@ s32 func_8008AF94( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     case 3:
         unit->unk_18D++;
         if ( flags & 0x2 ) {
-            group = &ctx->unk_64[unit->unk_128->unk_4];
-            for ( i = 0; i < group->unk_A; i++ ) {
-                act( ctx, unit, &group->unk_1C[group->unk_C[i]], 0 );
+            group = unit->unk_128->unk_4;
+            grp = &ctx->unk_64[group];
+            for ( i = 0; i < grp->unk_A; i++ ) {
+                act( ctx, unit, &grp->unk_1C[grp->unk_C[i]], 0 );
             }
         } else {
             act( ctx, unit, target, 0 );
@@ -1665,9 +1655,10 @@ s32 func_8008AF94( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 }
                 func_8009EBE8( ctx );
                 if ( act3 != NULL ) {
-                    group = &ctx->unk_64[unit->unk_128->unk_4];
-                    for ( i = 0; i < group->unk_A; i++ ) {
-                        act3( ctx, unit, &group->unk_1C[group->unk_C[i]], 0 );
+                    group = unit->unk_128->unk_4;
+                    grp = &ctx->unk_64[group];
+                    for ( i = 0; i < grp->unk_A; i++ ) {
+                        act3( ctx, unit, &grp->unk_1C[grp->unk_C[i]], 0 );
                     }
                 }
             } else {
@@ -1707,9 +1698,6 @@ s32 func_8008AF94( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/7762C", func_8008AF94);
-#endif
 
 /*
 ================
