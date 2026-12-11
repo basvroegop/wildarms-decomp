@@ -325,6 +325,7 @@ void func_801B6EAC( void )
 // without effect or worse: j merged with i, file or y, case 0's inner counter as j or y
 // Lane 42: greg order j 15555 (14/27), i 14545, file 13600, row 10769; retail wants file in $v1
 // (beside event), row $a0, j $a1. Case 14's loop on file, i or y instead of j: 2 words shorter.
+// Lane near-55 (make why): EU's source changed here (56 calls, ours 55), so no EU key; not retried
 /*
 ================
 func_801B6F28

@@ -336,6 +336,9 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800761D4);
 // 1 there whose other uses fold away (a flag "run = 1" gives the a2 but not the CFG). Permuter
 // (temps, 600 s): nothing below the base. The two "== 0x8000 ? 0x8000" stores of unk_34 are
 // retail's (a no-op store in the set-up) and still want their source form
+// Lane near-55 (make why): the only residue is that 1 (temporaries; EU the same, so source).
+// Probably a pseudo holding 1, set in the D_800D2D78 block, that cse reuses for the compare;
+// the || as a value (local or static inline helper) keeps its 0/1 test (341 words for 336, worse)
 /*
 ================
 func_800761D4
