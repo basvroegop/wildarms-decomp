@@ -2007,7 +2007,7 @@ s32 func_8008BC8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             for ( i = first; i < end; i++ ) {
                 group = ( unit->unk_128->unk_4 < 0 ) ? ctx->unk_54[i] : unit->unk_128->unk_4;
                 for ( j = 0; j < ctx->unk_64[group].unk_A; j++, n++ ) {
-                    target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[ctx->unk_64[group].unk_C[j]];
+                    target = &ctx->unk_64[group].unk_1C[ctx->unk_64[group].unk_C[j]];
                     if ( !( unit->unk_100 & 0x40 ) && func_800705D0( target->unk_1D, 23 ) ) {
                         func_800A3060( ctx, unit, target );
                         D_80104458[n].unk_0 = unit;
@@ -2059,7 +2059,7 @@ s32 func_8008BC8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 for ( i = first; i < end; i++ ) {
                     group = ( unit->unk_128->unk_4 < 0 ) ? ctx->unk_54[i] : unit->unk_128->unk_4;
                     for ( j = 0; j < ctx->unk_64[group].unk_A; j++, n++ ) {
-                        target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[ctx->unk_64[group].unk_C[j]];
+                        target = &ctx->unk_64[group].unk_1C[ctx->unk_64[group].unk_C[j]];
                         if ( D_80104458[n].unk_4 == NULL && target->unk_C != 0
                              && !func_800705D0( target->unk_1D, 17 )
                              && !func_800705D0( target->unk_F5, 14 ) && actAll != NULL ) {
