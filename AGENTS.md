@@ -637,6 +637,10 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Bekende spellingen (lane 56):** een wislus oplopend schrijven (`for ( i = 0; i < 8; i++ ) a[i] = -1;`): GCC keert hem
   om en zet de teller na de gehoiste constante, zoals retail (`func_8008B468`). Lusvariabelen op functieniveau of per
   case-blok declareren verandert de allocatie.
+- **Bekende spellingen (lane 57):** een groepsindex die bovenaan en vóór meerdere groepslussen gezet wordt, is één local op
+  functieniveau (krijgt `$a0`; 7762C `func_8008AF94`). Elke geraakte unit in een groepslus via dezelfde pointer-local
+  benoemen (`target = &group->unk_1C[...]; act( ctx, unit, target, 0 );`) verhoogt de prioriteit van die local
+  (`func_80089688`). Retail indexeert `D_8001D4E4` als één array (`slot * 4 + arg3`) en `D_80019E00[0]` als records van 8.
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
