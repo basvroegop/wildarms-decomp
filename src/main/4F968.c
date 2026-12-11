@@ -241,6 +241,8 @@ INCLUDE_ASM("asm/main/nonmatchings/4F968", func_80060B94);
 // extends both after the branch, and an s32 sel or a copy in the first block becomes one lh. The
 // split needs a shift in the first block that we have no source for. Same calls, CFG and
 // registers; 30 min of permuter (4 families) found only do { } while ( 0 ) states
+// Lane near-55 (make why): sll in the first block and sra in the second means combine saw them
+// in different blocks; !( a && b ) and sel <= 1 give the same 7 words. EU: no signal (src changed)
 /*
 ================
 func_80060B94

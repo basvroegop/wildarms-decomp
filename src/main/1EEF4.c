@@ -3280,6 +3280,7 @@ INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80036AFC);
 // $s1/$s0 (129 words). Also tried: declaration orders, tx/tz order, the stores to pos/pl chained
 // (also as one expression), pos before pl, x/z loaded inside the walk test, x/z folded into tx/tz,
 // dir by if/else, the slope move as two statements
+// Lane near-55 (make why) confirms: x 21/355 (2366) before pl 26/456 (2280); no new spelling
 /*
 ================
 func_80036AFC

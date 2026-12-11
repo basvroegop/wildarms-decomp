@@ -1538,6 +1538,9 @@ cell = &map[ofs + x]; id = *cell; (as func_800286F4 reads its cell) is what adds
 first, as retail (a plain map[ofs + x] adds the index first: 17 words in both)
 - the column registers rotate: x, col, flip in $t8, $t7, $t6 (retail $t6, $t8, $t7); global
   allocation order (lane main-13 found x one weighted use short with the embedded wrap)
+- lane near-55 (make why): retail wants x > flip (2891) > col and x < p1 (3056); x has 17 weighted
+  refs over 289 (2352). Counting x0's wraps with x gives 3097 (above p1-p3) and spills col (670
+  words); refs inside the column loop weigh 3, in the row loop 2, so x needs +4 or +5
 ================
 */
 void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )

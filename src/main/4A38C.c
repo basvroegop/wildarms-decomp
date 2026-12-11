@@ -819,6 +819,9 @@ s32 func_8005C2A0( unkWindow_t *win )
 // retail's schedule (a cast-pun, not source). Retail also adds index + base for unk_3C4 (ours
 // base + index); D_80133DD8.unk_3C4 instead of game-> is worse. Open: the case-2 spelling.
 // Lane 45: permuter control (15 min): only fake states (do/while, a changed swap) at 585-660.
+// Lane near-55 (make why): a schedule, not registers. Block-scoped temps per case (no union) keep
+// the frame (2.7 shares the slot at 0x20), but a u8 (or u8[1]) tmp in case 2 goes to a register
+// (s0/s1 swap, 116 words); retail's byte is a stack scalar outside any struct: still open
 INCLUDE_ASM("asm/main/nonmatchings/4A38C", func_8005C2A0);
 #endif
 
@@ -1068,6 +1071,8 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
 // the test, u8/s16 id, id also set in loop 1 (spills), id as icon or y, a slot local.
 // Lane 45: id set in the body after a bare test, a continue, a second local copied in the body:
 // unchanged (the load still goes straight to s1); permuter decl + temps (2 x 17 min): nothing.
+// Lane near-55 (make why): id prio 8000 (#17); retail's v1 temp and id must not coalesce, but
+// a bare test with id set first in the body still loads into s1 (temp and id share s1)
 
 // interim: the .sdata literals of func_8005CBB8, named while it is still asm (its C will
 // use them as string literals)
