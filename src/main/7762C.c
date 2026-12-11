@@ -2324,16 +2324,6 @@ s32 func_8008C438( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     return ret;
 }
 
-#ifdef NON_MATCHING
-// (2026-12-02, lane 14) the loop variables declared per case block: end then gets $fp and the
-// frame shrinks (298 -> 255 words, frame 0x58 against 0x50, ctx in $s3 as retail); slot read
-// before the test as retail does. Left: in step 1 GCC strength-reduces &ctx->unk_54[i] into its
-// own register (cc1 -dL: "giv ... reduced", 62 vs 60 insns in the outer loop), which spills end
-// to 0x18; retail recomputes it, so its step-1 loop has at least 63 insns (source not found).
-// NON_MATCHING: register wall (allocation). Same calls, branches and stack use of ret; GCC here
-// keeps act in a saved register and spills end and slotFn (frame 0x68), where retail keeps end in
-// $fp and slotFn in $s4 and reads act from its incoming slot each time (frame 0x50). Declaration
-// orders (41 permutations), the slot local and the place of n = 0 tried.
 /*
 ================
 func_8008CC7C
@@ -2349,17 +2339,17 @@ s32 func_8008CC7C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 {
     UnkUnit_80071C48    *target;
     s32                 ret;
+    s32                 i;
+    s32                 first;
+    s32                 end;
+    s32                 group;
+    s32                 j;
+    s32                 slot;
+    s32                 n;
 
     ret = 0;
     switch ( unit->unk_18D ) {
-    case 0: {
-        s32             i;
-        s32             first;
-        s32             end;
-        s32             group;
-        s32             j;
-        s32             n;
-
+    case 0:
         unit->unk_18D++;
         func_8008BC58();
         if ( start != NULL ) {
@@ -2376,7 +2366,10 @@ s32 func_8008CC7C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             for ( i = first; i < end; i++ ) {
                 group = ( unit->unk_128->unk_4 < 0 ) ? ctx->unk_54[i] : unit->unk_128->unk_4;
                 for ( j = 0; j < ctx->unk_64[group].unk_A; j++, n++ ) {
-                    target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[ctx->unk_64[group].unk_C[j]];
+                    slot = ctx->unk_64[group].unk_C[j];
+                    // BUG: indexes the command's group, not group (func_8008BC8C and func_8008C438
+                    // use group); the two differ when the command names no group (unk_4 < 0)
+                    target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[slot];
                     if ( !( unit->unk_100 & 0x40 ) && func_800705D0( target->unk_1D, 23 ) ) {
                         func_800A3060( ctx, unit, target );
                         D_80104458[n].unk_0 = unit;
@@ -2401,17 +2394,8 @@ s32 func_8008CC7C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             }
         }
         break;
-    }
     case 1:
         if ( D_800D3034 <= 0 ) {
-            s32                 i;
-            s32                 slot;
-            s32                 first;
-            s32                 end;
-            s32                 group;
-            s32                 j;
-            s32                 n;
-
             D_800D3034 = 0;
             n = 0;
             if ( unit->unk_128->unk_6 < 0 ) {
@@ -2425,12 +2409,13 @@ s32 func_8008CC7C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                     group = ( unit->unk_128->unk_4 < 0 ) ? ctx->unk_54[i] : unit->unk_128->unk_4;
                     for ( j = 0; j < ctx->unk_64[group].unk_A; j++, n++ ) {
                         slot = ctx->unk_64[group].unk_C[j];
-                        if ( D_80104458[n].unk_4 == NULL ) {
-                            if ( slotFn != NULL ) {
-                                slotFn( ctx, group, slot );
-                            }
-                        } else {
+                        // R36: target is not used in this step: the loop head as in step 0 (only with
+                        // it is the loop big enough that GCC leaves its addresses in it, as retail)
+                        target = &ctx->unk_64[group].unk_1C[slot];
+                        if ( D_80104458[n].unk_4 != NULL ) {
                             func_80081C1C( ctx, D_80104458[n].unk_0, D_80104458[n].unk_4 );
+                        } else if ( slotFn != NULL ) {
+                            slotFn( ctx, group, slot );
                         }
                     }
                 }
@@ -2446,9 +2431,6 @@ s32 func_8008CC7C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/7762C", func_8008CC7C);
-#endif
 
 /*
 ================
