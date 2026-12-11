@@ -2083,6 +2083,7 @@ s32 func_8008BC8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             s32                 end;
             s32                 group;
             s32                 j;
+            s32                 slot;
             s32                 n;
 
             D_800D3034 = 0;
@@ -2097,10 +2098,11 @@ s32 func_8008BC8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 for ( i = first; i < end; i++ ) {
                     group = ( unit->unk_128->unk_4 < 0 ) ? ctx->unk_54[i] : unit->unk_128->unk_4;
                     for ( j = 0; j < ctx->unk_64[group].unk_A; j++, n++ ) {
+                        slot = ctx->unk_64[group].unk_C[j];
                         if ( D_80104458[n].unk_4 != NULL ) {
                             func_80081C1C( ctx, D_80104458[n].unk_0, D_80104458[n].unk_4 );
                         } else if ( slotFn != NULL ) {
-                            slotFn( ctx, group, ctx->unk_64[group].unk_C[j] );
+                            slotFn( ctx, group, slot );
                         }
                     }
                 }
