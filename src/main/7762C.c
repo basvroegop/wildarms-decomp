@@ -954,10 +954,6 @@ void func_800893A8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 kind )
     D_800C962C.vz = rcos( yaw + turn ) * dist / 4096;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING (12 of 242 words): flags and the target swap $s0 and $s1, all else exact. The
-// frame and register shift came from the count of frames: written as an if/else on flags & 0xFF
-// (EU's code has that shape too, make eucheck: EU@cdk 5 words) it gives retail's 0x40 frame.
 /*
 ================
 func_80089688
@@ -1013,7 +1009,8 @@ s32 func_80089688( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 if ( flags & 0x200 ) {
                     group = &ctx->unk_64[unit->unk_128->unk_4];
                     for ( i = 0; i < group->unk_A; i++ ) {
-                        act2( ctx, unit, &group->unk_1C[group->unk_C[i]], 0 );
+                        target = &group->unk_1C[group->unk_C[i]];
+                        act2( ctx, unit, target, 0 );
                     }
                 } else {
                     act2( ctx, unit, target, 0 );
@@ -1051,9 +1048,6 @@ s32 func_80089688( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/7762C", func_80089688);
-#endif
 
 /*
 ================
