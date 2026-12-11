@@ -66,8 +66,9 @@ build/ut0/%.o: GSIZE := 0
 # word D_800C7650, sits in .data in all three programs, reached with lui/lw, where -G8 puts it in .sdata.
 # None of its functions uses $gp, so one object fits all three programs.
 build/%/src/main/11BCC.o: GSIZE := 0
-# The EU cross-check's objects (build/eu/<m>/, build/eu-nm/<m>/, build/us-nm/<m>/) use the module's GSIZE too.
-$(foreach m,$(OVL_CDEF) $(OVL_CDGD) $(OVL_STG) ut0,$(foreach d,eu eu-nm us-nm,$(eval build/$(d)/$(m)/%.o: GSIZE := 0)))
+# The EU cross-check's objects (build/eu/<m>/, build/eu-nm/<m>/, build/us-nm/<m>/) and make why's (build/why/<m>/)
+# use the module's GSIZE too.
+$(foreach m,$(OVL_CDEF) $(OVL_CDGD) $(OVL_STG) ut0,$(foreach d,eu eu-nm us-nm why,$(eval build/$(d)/$(m)/%.o: GSIZE := 0)))
 
 # Overlays that live inside an archive are cut out of it into build/blobs/<ARCHIVE>_<nn>.BIN, which is the
 # module's target (extracted/ is read-only): archive:entry size:overlay bytes per entry:entries, all in
@@ -199,6 +200,17 @@ build/us-nm/$(1)/%.o: %.c Makefile $$(HEADERS) build/tools/dmpsx
 	@mkdir -p $$(dir $$@)
 	$$(CPP) $$(CPPFLAGS) $$(NM_CPPFLAGS) $$< | $$(CC1) $$(CFLAGS) | $$(MASPSX) $$(MASPSX_FLAGS) | $$(AS) $$(ASFLAGS_C) -o $$@
 	build/tools/dmpsx $$@
+
+# make why's object: the unit with its drafts, compiled as for build/us-nm/, keeping cc1's dumps of global
+# and local allocation and of the loop pass (x.i.greg, x.i.lreg, x.i.loop), plus a second compile with -g
+# (x.g.s) whose sdb .def lines say where each variable lives.
+build/why/$(1)/%.o: %.c Makefile $$(HEADERS) build/tools/dmpsx
+	@mkdir -p $$(dir $$@)
+	$$(CPP) $$(CPPFLAGS) $$(NM_CPPFLAGS) $$< > $$(@:.o=.i)
+	$$(CC1) $$(CFLAGS) -dg -dl -dL $$(@:.o=.i) -o $$(@:.o=.s)
+	$$(CC1) $$(CFLAGS) -g $$(@:.o=.i) -o $$(@:.o=.g.s)
+	$$(MASPSX) $$(MASPSX_FLAGS) < $$(@:.o=.s) | $$(AS) $$(ASFLAGS_C) -o $$@
+	build/tools/dmpsx $$@
 endef
 $(foreach m,$(MODULES),$(eval $(call MODULE_RULES,$(m))))
 
@@ -223,9 +235,12 @@ check: all
 #   build/tools/dmpsx [-v] x.o     GTE placeholders to COP2 commands (run by the C object rule)
 #   make eucheck [M=] [F=] [V=1]   the EU cross-check: our C compiled with the EU release's compiler
 #                                  against the EU code (tools/src/eucheck.c, reports/eucheck.md)
+#   make why F=<function> [M=<module>] [V=1]  one-shot wall diagnosis of a draft: first divergence against
+#                                  US, the EU residue and verdict, register map with global-alloc priorities,
+#                                  the loop pass's giv decisions, frames (tools/src/why.c)
 HOSTCC     := gcc
 HOSTCFLAGS := -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare
-TOOL_MAINS := fdiff rulecheck progress dmpsx twins twinport eucheck isoextract
+TOOL_MAINS := fdiff rulecheck progress dmpsx twins twinport eucheck isoextract why
 TOOL_LIB   := $(filter-out $(TOOL_MAINS:%=tools/src/%.c),$(wildcard tools/src/*.c))
 
 build/tools/%: tools/src/%.c $(TOOL_LIB) tools/src/common.h
@@ -270,6 +285,15 @@ eucheck: all blobs blobs-eu build/tools/eucheck build/tools/dmpsx $(EU_CC1)
 
 eu-objs: $(foreach m,$(EUM),$(EU_OBJS_$(m)))
 
+# make why F=<function> [M=<module>] [V=1]: one-shot wall diagnosis of a draft (tools/src/why.c). The tool
+# names the objects it needs (-t: the module, its unit's build/why/ and build/eu-nm/ objects); a draft that
+# cdk cannot compile only loses the EU half.
+why: build/tools/why build/tools/dmpsx blobs blobs-eu $(EU_CC1)
+	@t=$$(build/tools/why -t $(if $(M),-m $(M)) $(F)) || { echo "$$t"; exit 1; }; mkdir -p build/why; \
+	  $(MAKE) --no-print-directory -k $$t >build/why/make.log 2>&1 \
+	  || echo "why: some objects did not compile (build/why/make.log)"; \
+	  build/tools/why $(if $(M),-m $(M)) $(if $(V),-v) $(F)
+
 # The EU compiler for an image that predates it (decompals/old-gcc, as in docker/Dockerfile).
 build/cc/%/cc1:
 	mkdir -p $(dir $@)
@@ -278,4 +302,4 @@ build/cc/%/cc1:
 clean:
 	rm -rf build/*/ build/*.elf build/*.exe build/*.map
 
-.PHONY: all blobs blobs-eu split check clean tools diff rules progress drafts twins twinport eucheck eu-objs
+.PHONY: all blobs blobs-eu split check clean tools diff rules progress drafts twins twinport eucheck eu-objs why
