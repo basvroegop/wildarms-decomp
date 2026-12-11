@@ -142,6 +142,58 @@ typedef struct {
 /* Compare; with verbose, print an instruction listing of f to out. */
 diffres_t func_diff(module_t *m, func_t *f, int verbose, FILE *out);
 
+/* ---- eu.c: the EU cross-check's shared parts (eucheck, why; method in eucheck.c's header) ---- */
+typedef struct {
+    uint32_t vram;
+    uint32_t *w;
+    int n;
+} image_t;
+
+typedef struct {
+    int exact, slots, frameonly, ndiff, nwords, missing;
+    int frame_ours, frame_ret;
+} cmp_t;
+
+/* One US function for the counterpart search: in us_i, us_n (words in the US image); out eu_i (-1: none),
+   eu_n, ratio. */
+typedef struct {
+    const char *name;
+    int us_i, us_n;
+    int eu_i, eu_n;
+    float ratio;
+} cpf_t;
+
+typedef struct {
+    elf_t *e;
+    map_t sym;              /* function name -> elfsym_t* */
+    elfrel_t **rels;
+    int *nrels;
+} obj_t;
+
+extern const char *eu_debug; /* a function name: print its counterpart options */
+char *eu_file(const char *us_path); /* the EU file of a module's US file, NULL if none */
+int eu_image_load(image_t *im, const char *path, uint32_t vram, uint32_t rom);
+uint32_t eu_mop(uint32_t w);        /* the opcode alone (registers, immediates ignored) */
+int eu_is_mem(uint32_t op);
+int eu_mem_size(uint32_t op);
+int eu_frame_of(const uint32_t *w, int n);  /* addiu sp,sp,-N in the first 8 words: N */
+void eu_retail_masks(const uint32_t *w, int n, uint32_t *mask);
+int eu_stack_gap(const uint32_t *w, int n); /* unread stack bytes; -1 unknown */
+int eu_lcs_words(const uint32_t *a, int n, const uint32_t *b, int m);
+void eu_counterparts(cpf_t *cp, int n, const image_t *us, const image_t *eu);
+obj_t *eu_obj_get(const char *path); /* cached; NULL if missing */
+/* A function's words and relocation masks in an object (caller frees); 0 if not there. */
+int eu_obj_func(const char *path, const char *name, uint32_t **w, uint32_t **mask, int *n);
+/* Delay slots canonicalised (eucheck.c); returns the new length. */
+int eu_canon(const uint32_t *w, const uint32_t *mask, int n, uint32_t *ow, uint32_t *om);
+/* ours (b, relocation masks) against retail r; slots: compare the canonical forms (EU). */
+cmp_t eu_compare(const uint32_t *b, const uint32_t *mask, int nb, const uint32_t *r, int nr, int slots);
+int eu_retail_same(const uint32_t *a, int na, const uint32_t *b, int nb);
+char *eu_obj_in(const module_t *m, const char *obj, const char *dir); /* build/<m>/x.o -> build/<dir>/<m>/x.o */
+const char *eu_short_class(int dus, int deu, int have_eu);  /* frame shortfall: source/artefact/mixed/... */
+const char *eu_gap_class(int gus, int geu, int have_eu);    /* unread bytes: source/artefact/mixed/no-eu */
+void eu_cmp_str(char *buf, size_t n, const cmp_t *c);
+
 /* ---- csrc.c: lexer and parser for the C sources ---- */
 enum { T_ID, T_NUM, T_STR, T_CHR, T_PUNCT };
 
