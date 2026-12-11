@@ -249,13 +249,13 @@ extern unkActorKind_t   D_80019B80[4];      // + 1 (func_8003A850); the kind rec
 // func_8007D660 (6C9EC), the battle messages:
 extern char             *D_80019DAC[];      // texts by message id; the first character is
                                             // skipped by some (D_80019DB0 is entry 1)
-extern char             *D_80019E00[];      // [0]: names of 8 bytes each, copied whole
+extern char             (*D_80019E00[])[8];// [0]: names of 8 bytes each, copied whole
 extern char             *D_8001A434[256];   // the groups' names ("Gagison" ..), by a battle
                                             // group's unk_8 (6C9EC, 7EDCC)
 extern u8               *D_8001BB48[];      // (6C9EC, 7D52C)
 extern UnkEntry_8001C8D8 *D_8001C8D8[214]; // func_80071740 takes [0] when its own list is empty
 extern UnkEntry_8001CC84 D_8001CC84[];      // by command id (5BA18, 6C9EC, 8CCB8)
-extern char             *D_8001D4E4[3][4];  // message arguments (func_8007D660)
+extern char             *D_8001D4E4[12];    // message arguments (func_8007D660)
 extern s16              D_8001D7CC[];       // func_800808A8 (6C9EC)
 extern s16              D_8001D7EA[5];      // 0, 10, ... 40, by a battle unit's unk_FA (5BA18,
                                             // 6C9EC)
