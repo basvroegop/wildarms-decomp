@@ -30,7 +30,9 @@
    5. Frame: ours, US, EU and ours under cdk, unread bytes, and eucheck's class when ours is short.
 
    -t: only print the make targets the report needs (the module's elf, the two objects). -v: the full
-   listings (ours | US, ours@cdk | EU). The module defaults to the unit's directory under src/. */
+   listings (ours | US, ours@cdk | EU); marks: '*' differs, 'b' only a branch offset, 'r' only a relocated
+   field. The module defaults to the unit's directory under src/; the EU counterpart is searched among the
+   function's 40 neighbours on each side (eucheck searches the whole module; WHY_FULLCP=1 does that too). */
 #include "common.h"
 
 #include <ctype.h>
@@ -52,8 +54,8 @@ static void usage(void)
 
 /* ---- finding the unit ---- */
 
-/* Does text define name in C or park it? 1 a C definition, 2 parked (INCLUDE_ASM, a draft next to it or
-   not), 0 neither. */
+/* Does text define name in C or park it? 1 a C definition, 2 parked without a draft, 3 parked with a draft
+   (INCLUDE_ASM and a definition), 0 neither. */
 static int unit_has(const char *text, const char *name)
 {
     size_t nl = strlen(name);
@@ -86,11 +88,11 @@ static int unit_has(const char *text, const char *name)
             continue;
         def = 1;
     }
-    return inc ? 2 : def ? 1 : 0;
+    return inc ? (def ? 3 : 2) : def ? 1 : 0;
 }
 
 /* The unit (src/<dir>/<x>.c) of name; the module from -m or the unit's directory. */
-static void find_unit(const char *name, const char *mod, char **unit, char **module, int *has_c)
+static void find_unit(const char *name, const char *mod, char **unit, char **module, int *kind)
 {
     strvec_t files = {0}, hits = {0};
     static const char *const sfx[] = {".c", NULL};
@@ -128,7 +130,7 @@ static void find_unit(const char *name, const char *mod, char **unit, char **mod
         exit(1);
     }
     *unit = xstrdup(hits.v[pick]);
-    *has_c = kinds[pick] == 1;
+    *kind = kinds[pick];
     if (mod)
         *module = xstrdup(mod);
     else {
@@ -548,15 +550,23 @@ static int resid_nosp(const uint32_t *b, const uint32_t *mask, int nb, const uin
     return d;
 }
 
+static int is_branch(uint32_t w)
+{
+    uint32_t op = w >> 26;
+    return op == 1 || (op >= 4 && op <= 7);
+}
+
+/* The words that differ (as make diff counts them) and the first one that differs in more than a branch
+   offset (a branch whose target moved with the code after it is not where the code diverges). */
 static int first_diff(const uint32_t *w, const uint32_t *mk, int n, const uint32_t *r, int nr, int *ndiff)
 {
     int first = -1, big = n > nr ? n : nr;
     *ndiff = 0;
     for (int i = 0; i < big; i++) {
-        int d = i >= n || i >= nr || ((w[i] ^ r[i]) & ~(mk ? mk[i] : 0));
-        if (d) {
+        uint32_t x = i < n && i < nr ? (w[i] ^ r[i]) & ~(mk ? mk[i] : 0) : 1;
+        if (x) {
             ++*ndiff;
-            if (first < 0)
+            if (first < 0 && !(i < n && i < nr && is_branch(w[i]) && !(x & 0xFFFF0000)))
                 first = i;
         }
     }
@@ -573,9 +583,9 @@ static void listing(const char *ta, const uint32_t *w, const uint32_t *mk, int n
             disasm(w[i], 4 * i, a, sizeof(a));
         if (i < nr)
             disasm(r[i], rpc + 4 * i, b, sizeof(b));
-        int d = i >= n || i >= nr || ((w[i] ^ r[i]) & ~(mk ? mk[i] : 0));
-        int rl = !d && i < n && i < nr && w[i] != r[i];
-        printf("  %c %4X  %-36s %s\n", d ? '*' : rl ? 'r' : ' ', 4 * i, a, b);
+        uint32_t x = i < n && i < nr ? (w[i] ^ r[i]) & ~(mk ? mk[i] : 0) : 1;
+        int rl = !x && i < n && i < nr && w[i] != r[i], bo = x && i < n && i < nr && is_branch(w[i]) && !(x & 0xFFFF0000);
+        printf("  %c %4X  %-36s %s\n", bo ? 'b' : x ? '*' : rl ? 'r' : ' ', 4 * i, a, b);
     }
 }
 
@@ -773,8 +783,8 @@ int main(int argc, char **argv)
         return 1;
     }
     char *unit, *mname;
-    int has_c;
-    find_unit(fn, mod, &unit, &mname, &has_c);
+    int kind;
+    find_unit(fn, mod, &unit, &mname, &kind);
     char *why_o = build_path("why", mname, unit, ".o"), *eu_o = build_path("eu-nm", mname, unit, ".o");
     if (targets) {
         printf("build/%s.elf %s %s\n", mname, why_o, eu_o);
@@ -797,10 +807,13 @@ int main(int argc, char **argv)
 
     uint32_t *w, *mk;
     int n;
-    printf("why %s (module %s, %s, %s)\n", fn, mname, unit, has_c ? "C" : "draft");
+    printf("why %s (module %s, %s, %s)\n", fn, mname, unit, kind == 1 ? "C" : kind == 3 ? "draft" : "asm only");
+    if (kind == 2) {
+        printf("  no draft: the function is only INCLUDE_ASM\n");
+        return 1;
+    }
     if (!eu_obj_func(why_o, fn, &w, &mk, &n)) {
-        printf("  %s has no %s: the draft did not compile (build/why/make.log) or the function has no C\n",
-               why_o, fn);
+        printf("  %s has no %s: the unit did not compile (build/why/make.log)\n", why_o, fn);
         return 1;
     }
 
