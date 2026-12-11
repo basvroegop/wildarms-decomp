@@ -1711,18 +1711,6 @@ s32 func_8008AF94( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 INCLUDE_ASM("asm/main/nonmatchings/7762C", func_8008AF94);
 #endif
 
-#ifdef NON_MATCHING
-// (2026-12-02, lane 14) frames for flag 0x10 as an if/else: same US bytes, and EU (make eucheck)
-// goes from 140 words off to the same 2 words as US, so the remaining wall is in both builds.
-// NON_MATCHING: 3 words, the schedule of the step-0 loop's set-up only (retail loads the -1 into
-// $a0 before i = 7, here after: the -1 is the first insn of the join block, which the then-arm's
-// j steals into its delay slot; for/do/while forms, for ( i = 8; --i >= 0; ), the place of i = 7
-// and the loop before the increment tried; the permuter closes it only with a local set to -1
-// before unit->unk_18D++, a fakematch)
-// Sweep 2 (2026-12-02): the clear loop counting up with D_800DCCC8[7 - i] (GCC does not reverse it;
-// worse, 4105 against 2730). The -1 and i = 7 are independent leaves of the join block, so sched
-// keeps their RTL order: the -1 must have been set before i = 7, which the loop's hoisting does not
-// give (loop.c puts moved constants right before the loop, after the init)
 /*
 ================
 func_8008B468
@@ -1773,7 +1761,7 @@ s32 func_8008B468( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 func_80079BF8( ctx, unit, 0x40 );
             }
             unit->unk_18D++;
-            for ( i = 7; i >= 0; i-- ) {
+            for ( i = 0; i < 8; i++ ) {
                 D_800DCCC8[i] = -1;
             }
             func_8006DCA0( ctx, unit->unk_1D0, 1, 4 );
@@ -1926,9 +1914,6 @@ s32 func_8008B468( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/7762C", func_8008B468);
-#endif
 
 /*
 ================
