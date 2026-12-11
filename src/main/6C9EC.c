@@ -27,8 +27,6 @@ void func_8007D60C( UnkStruct_80114CD0 *box, s32 arg1 )
     box->unk_28 = func_800540F4( D_800DCA98, 0x100, 500, 31, 0, D_800D2558 | 0x340 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007D660);
-#ifdef NON_MATCHING
 /*
 ================
 func_8007D660
@@ -36,12 +34,6 @@ func_8007D660
 Builds battle message id in D_800DCA98 for the message box D_80104C88 by the id's kind
 (D_800C9420): the text alone, a character's or a group's name before it, names and arguments in
 the message arguments of D_8010DFB8 (arg3, arg4 and by kind), or a name of D_80019E00 spliced in
-
-NON_MATCHING: exact (US; gate 165 OK, rules clean) with two declarations in game_tables.h, a
-header-lane request: char *D_8001D4E4[12] (retail indexes it as slot * 4 + arg3, one array, not
-[3][4]) and char (*D_80019E00[])[8] (retail adds the + 8 of record arg3 + 1 as an offset:
-D_80019E00[0][arg3 + 1][n] and [arg3 + 1], [arg3] in kind 16). The draft below keeps today's
-types and spells those places as they allow
 ================
 */
 // RULE-EXCEPTION: R25, a definition without a prototype (see 6C9EC.h): the callers pass six or
@@ -109,7 +101,7 @@ void func_8007D660( id, group, slot, arg3, arg4, arg5 )
         func_8007D60C( box, id );
         break;
     case 7:
-        D_8010DFB8.unk_0[0].str = D_8001D4E4[slot][arg3];
+        D_8010DFB8.unk_0[0].str = D_8001D4E4[slot * 4 + arg3];
         strcpy( D_800DCA98, D_80019DAC[id] );
         func_8007D60C( box, id );
         break;
@@ -117,11 +109,11 @@ void func_8007D660( id, group, slot, arg3, arg4, arg5 )
         strcpy( D_800DCA98, D_80019DAC[id] );
         len = strlen( D_800DCA98 );
         for ( n = 7; n > 0; n-- ) {
-            if ( D_80019E00[0][( arg3 + 1 ) * 8 + n] != ' ' ) {
+            if ( D_80019E00[0][arg3 + 1][n] != ' ' ) {
                 break;
             }
         }
-        memcpy( &D_800DCA98[len], &D_80019E00[0][( arg3 + 1 ) * 8], n + 1 );
+        memcpy( &D_800DCA98[len], D_80019E00[0][arg3 + 1], n + 1 );
         strcpy( &D_800DCA98[len + n + 1], D_80019DAC[id + 1] );
         func_8007D60C( box, id );
         break;
@@ -131,13 +123,12 @@ void func_8007D660( id, group, slot, arg3, arg4, arg5 )
         break;
     case 16:
         strcpy( D_800DCA98, D_80019DAC[id] );
-        memcpy( &D_800DCA98[10], &D_80019E00[0][arg3 * 8], 7 );
+        memcpy( &D_800DCA98[10], D_80019E00[0][arg3], 7 );
         D_800DCA98[17] = '\0';
         func_8007D60C( box, id );
         break;
     }
 }
-#endif
 
 /*
 ================
