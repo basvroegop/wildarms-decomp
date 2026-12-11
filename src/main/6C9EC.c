@@ -234,8 +234,6 @@ void func_8007DB28( UnkNum_8007DDBC *num, UnkObj_8008E14C *obj, s32 value )
 }
 #endif
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007DDBC);
-#ifdef NON_MATCHING
 /*
 ================
 func_8007DDBC
@@ -243,11 +241,6 @@ func_8007DDBC
 Takes a free number record of the context (none: nothing) for kind: 0 the turn counter
 (ctx->unk_8, one or two digits after a 64 x 16 word, at the settings' screen offset), 4..6 the
 unk_154 of the unit of group and slot (kinds 4 and 5 without its sign) through func_8007DB28
-
-NON_MATCHING: 21 words of register allocation in kind 0: retail holds the screen x in $a0 and
-the 0xA0 in $a1 (here swapped), and so computes x + 0xC2 into $a0 before the three stores.
-Tried: x as s16, its declaration first, an embedded assignment. The case 1..3 labels give
-retail's jump table; the u16 casts are retail's andi 0xFFFF
 ================
 */
 void func_8007DDBC( s32 kind, s32 group, s32 slot )
@@ -256,7 +249,6 @@ void func_8007DDBC( s32 kind, s32 group, s32 slot )
     UnkNum_8007DDBC *num;
     s32 value;
     s32 id;
-    s32 x;
     s32 y;
     s32 i;
 
@@ -283,7 +275,8 @@ void func_8007DDBC( s32 kind, s32 group, s32 slot )
         num->unk_3A[1] = y;
         num->unk_3A[0] = y;
         if ( (u16)( ctx->unk_8 / 10 ) ) {
-            x = D_80134268.unk_8;
+            s32 x = D_80134268.unk_8;
+
             num->unk_30[0] = x + 0x6E;
             num->unk_8[1].unk_0 = (u16)( ctx->unk_8 / 10 ) * 16;
             num->unk_8[1].unk_2 = 0xA0;
@@ -297,7 +290,8 @@ void func_8007DDBC( s32 kind, s32 group, s32 slot )
             num->unk_30[2] = x + 0xC2;
             num->unk_50 = 3;
         } else {
-            x = D_80134268.unk_8;
+            s32 x = D_80134268.unk_8;
+
             num->unk_30[0] = x + 0x76;
             num->unk_8[1].unk_0 = (u16)( ctx->unk_8 % 10 ) * 16;
             num->unk_8[1].unk_2 = 0xA0;
@@ -328,7 +322,6 @@ void func_8007DDBC( s32 kind, s32 group, s32 slot )
         break;
     }
 }
-#endif
 
 /*
 ================
