@@ -2130,13 +2130,6 @@ void func_8008C3B0( UnkCtx_80071C48 *ctx )
     }
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: the register wall of func_8008CC7C and func_8008BC8C (same calls, cases and loop
-// nest). Retail gives flags $s3 and reads act, actAll and act2 from their incoming stack slots
-// into $t0 at each use (so the actAll and act2 calls of step 1 share one tail by cross-jumping),
-// with end spilled to 0x18; GCC here keeps act2 in $s6 (frame 0x60, retail 0x68). Also open: on
-// the single-target path of step 1 retail tests group == 4 with group never set there (a BUG,
-// kept as in retail)
 /*
 ================
 func_8008C438
@@ -2175,10 +2168,11 @@ s32 func_8008C438( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         n = 0;
         if ( unit->unk_128->unk_6 < 0 ) {
             first = unit->unk_128->unk_4;
-            end = first + 1;
             if ( first < 0 ) {
                 end = ctx->unk_50;
                 first = 0;
+            } else {
+                end = first + 1;
             }
             for ( i = first; i < end; i++ ) {
                 group = ( unit->unk_128->unk_4 < 0 ) ? ctx->unk_54[i] : unit->unk_128->unk_4;
@@ -2224,10 +2218,11 @@ s32 func_8008C438( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             n = 0;
             if ( unit->unk_128->unk_6 < 0 ) {
                 first = unit->unk_128->unk_4;
-                end = first + 1;
                 if ( first < 0 ) {
                     end = ctx->unk_50;
                     first = 0;
+                } else {
+                    end = first + 1;
                 }
                 for ( i = first; i < end; i++ ) {
                     group = ( unit->unk_128->unk_4 < 0 ) ? ctx->unk_54[i] : unit->unk_128->unk_4;
@@ -2293,14 +2288,18 @@ s32 func_8008C438( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             n = 0;
             if ( unit->unk_128->unk_6 < 0 ) {
                 first = unit->unk_128->unk_4;
-                end = first + 1;
                 if ( first < 0 ) {
                     end = ctx->unk_50;
                     first = 0;
+                } else {
+                    end = first + 1;
                 }
                 for ( i = first; i < end; i++ ) {
                     group = ( unit->unk_128->unk_4 < 0 ) ? ctx->unk_54[i] : unit->unk_128->unk_4;
                     for ( j = 0; j < ctx->unk_64[group].unk_A; j++, n++ ) {
+                        // R36: target is not used in this step: the loop head as in steps 0 and 1
+                        // (only with it is the loop big enough that GCC leaves its addresses in it,
+                        // as retail)
                         slot = ctx->unk_64[group].unk_C[j];
                         target = &ctx->unk_64[group].unk_1C[slot];
                         if ( D_80104458[n].unk_4 != NULL ) {
@@ -2324,9 +2323,6 @@ s32 func_8008C438( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/7762C", func_8008C438);
-#endif
 
 #ifdef NON_MATCHING
 // (2026-12-02, lane 14) the loop variables declared per case block: end then gets $fp and the
