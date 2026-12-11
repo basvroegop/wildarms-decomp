@@ -2101,6 +2101,7 @@ s32 func_8008BC8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                     group = ( unit->unk_128->unk_4 < 0 ) ? ctx->unk_54[i] : unit->unk_128->unk_4;
                     for ( j = 0; j < ctx->unk_64[group].unk_A; j++, n++ ) {
                         slot = ctx->unk_64[group].unk_C[j];
+                        target = &ctx->unk_64[group].unk_1C[slot];
                         if ( D_80104458[n].unk_4 != NULL ) {
                             func_80081C1C( ctx, D_80104458[n].unk_0, D_80104458[n].unk_4 );
                         } else if ( slotFn != NULL ) {
