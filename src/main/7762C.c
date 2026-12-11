@@ -1980,6 +1980,7 @@ s32 func_8008BC8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 {
     UnkUnit_80071C48    *target;
     s32                 ret;
+    s32                 slot;
 
     ret = 0;
     switch ( unit->unk_18D ) {
@@ -1989,7 +1990,6 @@ s32 func_8008BC8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         s32                 end;
         s32                 group;
         s32                 j;
-        s32                 slot;
         s32                 n;
 
         unit->unk_18D++;
@@ -2046,7 +2046,6 @@ s32 func_8008BC8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             s32                 end;
             s32                 group;
             s32                 j;
-            s32                 slot;
             s32                 n;
 
             D_800D3034 = 0;
@@ -2087,7 +2086,6 @@ s32 func_8008BC8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             s32                 end;
             s32                 group;
             s32                 j;
-            s32                 slot;
             s32                 n;
 
             D_800D3034 = 0;
