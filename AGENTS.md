@@ -434,6 +434,11 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   `D_800D2E12` waar dat geldt) verbergen de struct-declaratie met een guard-macro in de header en declareren de losse
   global zelf, met een `BUG`-label en `// RULE-EXCEPTION: R2, decision N` op de declaratieregel. Elke unit alleen als de
   bytes het tonen.
+- **O. Een dode regel uit een zusterstap (besluit van de gebruiker, 2026-12-12).** Een toewijzing die in deze stap niet
+  gelezen wordt, telt als echte bron (R17-genuine, R36-label) als (1) dezelfde regel letterlijk zo in een zusterstap of
+  zusterfunctie staat waar hij wel gebruikt wordt (gekopieerde code), en (2) EU onder cdk met de regel exact is. Het
+  label noemt beide. Wordt EU er slechter van (cdef07 `func_8017F510`), dan blijft het een fakematch. Toegepast: 7762C
+  `func_8008BC8C`, `func_8008C438`, `func_8008CC7C` (de `target = ...`-kop van steps 0/1).
 - **B. Ongebruikte stackruimte: niet met dummies.** Eerst een gerichte pass met expressievormen waarbij GCC zelf
   ruimte maakt (zie het bewijs bij `func_8002DCFC`). Wat dan overblijft, blijft open of `MATCH-PENDING`.
 - **Uitgevoerd (2026-11-27):** A, C en de muisfuncties.
@@ -629,6 +634,9 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Open uit lane 54 (2026-12-08):** 6491C `func_800761D4` staat één instructie af (de constante 1 van
   `--mdl->unk_14 == 1` in `a2` bovenaan het tick-blok; EU heeft hetzelfde, dus bron). De draft bevat nog een letterlijke
   no-op-store (`unk_34 == 0x8000`) en een `goto held`: herbekijken vóór hij telt. `func_80077D08` staat op 256 woorden.
+- **Bekende spellingen (lane 56):** een wislus oplopend schrijven (`for ( i = 0; i < 8; i++ ) a[i] = -1;`): GCC keert hem
+  om en zet de teller na de gehoiste constante, zoals retail (`func_8008B468`). Lusvariabelen op functieniveau of per
+  case-blok declareren verandert de allocatie.
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
