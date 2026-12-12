@@ -262,12 +262,6 @@ UnkEffect_800877E8 *func_80090054( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit,
     return NULL;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: retail's frame is 0x80 bytes larger (0xB8), unread, between the outgoing
-// arguments and the saved registers: exactly two UnkEffectEntry_80087A74, the entries array that
-// func_8008FE78 fills. With that one unused declaration (below) the function is exact; without
-// it the frame is 0x38. No sister function with a used local of that type in that slot, so this
-// stays open under decision B2 (deferred list: unused stack areas without a sister)
 /*
 ================
 func_8009007C
@@ -279,7 +273,9 @@ while the unit's record has flag 0x1 clear
 */
 void func_8009007C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
 {
-    UnkEffectEntry_80087A74 entries[2];     // unused: see the NON_MATCHING note
+    // decision Q: 2 effect entries (0x80, the type func_8008FE78 fills); without them the frame is
+    // 0x38. EU (cdk) keeps the same 0x80 (make eucheck: source)
+    UnkEffectEntry_80087A74 entries[2];     // R36: declared, unused
     s32 shown;
 
     shown = D_800D2C3C[unit->unk_1D0].unk_A54 & 0x1;
@@ -319,9 +315,6 @@ void func_8009007C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
         unit->unk_130[1] = func_80090054( ctx, unit, 1 );
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/7EDCC", func_8009007C);
-#endif
 
 /*
 ================
