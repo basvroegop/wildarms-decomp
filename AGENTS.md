@@ -551,8 +551,8 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   zijn verwerkt. Niet toegepast: gedeelde helpers voor de groepsindexering in `btl_local.h` (kosten bytes in
   `func_8006E36C`, `func_8006D32C`, `func_8006E3D0`). Opgelost 2026-12-12: het record op +0x7E in `unk801341E8_t` (lane 69; `func_80033FA0` matched). Open: `func_800647A0` zonder prototype bij `func_80066BBC`.
 - **Header-lane ronde 9 (2026-11-29):** de verzoeken uit main-lane 2 zijn verwerkt. `D_800C75EC` bleek een member
-  (`D_800C75E8[i][2]`), en `UnkObj_8008E14C.unk_54` een union (`DVECTOR`/`long`, besluit C). Open: een sub-object op
-  `ctx + 0x50` (`func_8006839C` bereikt `unk_50`..`unk_25E4` via één pointer; raakt ±400 plekken in 36 bestanden), en
+  (`D_800C75E8[i][2]`), en `UnkObj_8008E14C.unk_54` een union (`DVECTOR`/`long`, besluit C). Opgelost 2026-12-12 (lane 76): het sub-object
+  `UnkGroups_80071C48` op `ctx + 0x50` (0x2598 bytes; `func_8006839C` matched). Open:
   het commentaar "1EEF4 telt het op met 0x40" bij `D_800D2D9C[2]` in `game_state.h` (verloren bij het opvouwen van
   `D_800D2DA0`, 2026-11-29).
 - **Header-lane ronde 10 (2026-11-29):** de verzoeken uit main-lane 3 zijn verwerkt; `D_800D2B20` is 8CCB8's
