@@ -42,7 +42,6 @@ void func_800964DC( unkWindow_t *win )
     func_80057E68( win, D_800D2B20_panels, 0 );
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_80096504
@@ -70,8 +69,8 @@ s32 func_80096504( unkWindow_t *win )
     unit = &D_800D2DB8->unk_25E8->unk_1C[id];
     win->unk_0.unk_8.x = 88;
     unit->unk_FB = ( win->unk_24[0] + 1 ) * 25;
-    prev = win->unk_24[0];
     D_800D2CB4 &= ~0x2;
+    prev = win->unk_24[0];
     ch = &D_80133DD8.unk_14[id];
     cmds = &D_80133DD8.unk_414[id];
     switch ( func_80057FF0( win, 4, 4, 1, 0 ) ) {
@@ -182,9 +181,6 @@ s32 func_80096504( unkWindow_t *win )
     D_800D2CB4 |= 2;
     return result;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/858BC", func_80096504);
-#endif
 
 INCLUDE_RODATA("asm/main/nonmatchings/858BC", D_8001EF24);
 
