@@ -833,7 +833,9 @@ handler stores and puts -1 in $v1; here GCC loads -1 into $v0 and sets the retur
 Tried: the three stores in every order, 0xFFFF for -1. Sweep (2026-12-01): byte-exact as soon as one
 of the three 5BA18 callees before the stores (func_8006CE9C, func_8006CF34, func_80071184) is
 declared non-void (permuter, then compiled in the tree: all 3850 C functions stay exact), as for
-48D0C's func_8005C130: the deferred "which callee returns a value" (implicit int) case
+48D0C's func_8005C130: the deferred "which callee returns a value" (implicit int) case. EU check
+(lane decision-A2, 2026-12-12): each of the three as s32 alone is exact in US (2.7.2) and EU (cdk),
+with every C function unchanged; EU does not tell them apart, so still open
 ================
 */
 s32 func_80067F00( UnkCtx_80071C48 *ctx )
