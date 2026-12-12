@@ -377,15 +377,14 @@ typedef struct {
     s32     unk_4;          // its speed, by 2 a frame
 } unk801341E8Knock_t;
 
-// unk801341E8_t.unk_7C (placeholder names, R7): two halfwords, also tested as one word for 0
-// (472B0, 53710); 1EEF4 reads and writes them as halfwords
-typedef union {
-    struct {
-        s16 unk_0;
-        s16 unk_2;          // func_80031010, func_80034048
-    }       half;
-    s32     word;           // both halves at once
-} unk801341E8Pair_t;
+// the record at unk801341E8_t.unk_7E (placeholder names, R7): the mode and the eight
+// one-character records it runs. 1EEF4's func_80033FA0 and 55710's func_80066BBC keep a pointer to
+// +0x7E and reach both from it. 472B0 and 546B4 test unk_7C and this unk_0 together for 0, which
+// GCC merges into one word compare
+typedef struct {
+    s16                 unk_0;      // the mode: 3 runs the records (func_80033FA0, func_80034048)
+    unk801341E8Entry_t  unk_2[8];
+} unk801341E8Mode_t;
 
 // the action the player record runs at unk801341E8_t.unk_14A (placeholder names, R7): started by
 // func_8004AA90, stepped by func_8004AB98, which reaches both halves through a pointer to it
@@ -417,8 +416,8 @@ typedef struct {
     unk801341E8Dash_t   unk_58;
     unk801341E8Lift_t   unk_60;
     unk801341E8Knock_t  unk_74;
-    unk801341E8Pair_t   unk_7C;
-    unk801341E8Entry_t  unk_80[8];
+    s16                 unk_7C;     // func_80031010
+    unk801341E8Mode_t   unk_7E;
     s16                 unk_E0;
     s16                 unk_E2;
     s32                 unk_E4;

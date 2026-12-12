@@ -565,10 +565,10 @@ void func_80030A14( s32 mode )
         pl->unk_0 = pl->unk_2 = game->unk_408->unk_0.unk_20;
         pl->unk_24 = D_80120280;
         pl->unk_58.unk_0 = pl->unk_58.unk_2 = pl->unk_58.unk_4 = pl->unk_60.unk_0
-            = pl->unk_60.unk_2 = pl->unk_74.unk_0 = pl->unk_7C.half.unk_0
-            = pl->unk_7C.half.unk_2 = pl->unk_E0 = pl->unk_E8
+            = pl->unk_60.unk_2 = pl->unk_74.unk_0 = pl->unk_7C
+            = pl->unk_7E.unk_0 = pl->unk_E0 = pl->unk_E8
             = pl->unk_14A.unk_0 = 0;
-        pl->unk_80[0].unk_2 = -1;
+        pl->unk_7E.unk_2[0].unk_2 = -1;
         pl->unk_14 = pl->unk_18 = pl->unk_1C = pl->unk_20
             = pl->unk_10 = pl->unk_12 = pl->unk_F0 = pl->unk_F2
             = pl->unk_F4 = pl->unk_F6 = pl->unk_F8
@@ -606,7 +606,7 @@ func_80030ED8
 s32 func_80030ED8( void )
 {
     return ( D_80133DD8.unk_408->unk_0.unk_0 & 0x81 ) == 1
-           && D_80133DD8.unk_410->unk_7C.half.unk_0 == 0;
+           && D_80133DD8.unk_410->unk_7C == 0;
 }
 
 /*
@@ -706,7 +706,7 @@ s32 func_80031010( unkGame_t *game, s32 v )
             rec->unk_4++;
         }
         if ( *rec->unk_4 == 0xF0 ) {
-            game->unk_410->unk_7C.half.unk_2 = rec->unk_4[1];
+            game->unk_410->unk_7E.unk_0 = rec->unk_4[1];
             rec->unk_4 += 2;
         }
         if ( *rec->unk_4 == 0xFE ) {
@@ -773,7 +773,7 @@ s32 func_8003126C( void )
     busy = 0;
     if ( pl->unk_58.unk_0 == 1 || pl->unk_74.unk_0 != 0
          || ( D_80133DD8.unk_408->unk_0.unk_0 & 0x80 ) || pl->unk_E0 != 0 || pl->unk_E8 != 0
-         || pl->unk_7C.half.unk_0 != 0 || ( pl->unk_60.unk_2 != 0 && pl->unk_60.unk_2 != 3 )
+         || pl->unk_7C != 0 || ( pl->unk_60.unk_2 != 0 && pl->unk_60.unk_2 != 3 )
          || pl->unk_F2 != 0 || pl->unk_F4 == 1 || pl->unk_F4 == 3 ) {
         busy = 1;
     }
@@ -1908,8 +1908,8 @@ void func_80033C94( unkGame_t *game )
     unk801341E8_t *pl;
 
     pl = game->unk_410;
-    if ( pl->unk_7C.half.unk_0 == 0 ) {
-        pl->unk_7C.half.unk_0 = 1;
+    if ( pl->unk_7C == 0 ) {
+        pl->unk_7C = 1;
         D_800D2D08 = 60;
         game->unk_408->unk_0.unk_C = D_800D2D9C[2] - 0x1700;
     }
@@ -1925,8 +1925,8 @@ void func_80033CD4( unkGame_t *game )
     unk801341E8_t *pl;
 
     pl = game->unk_410;
-    if ( pl->unk_7C.half.unk_0 != 0 ) {
-        pl->unk_7C.half.unk_0 = 0;
+    if ( pl->unk_7C != 0 ) {
+        pl->unk_7C = 0;
         game->unk_408->unk_0.unk_C = D_800D2D9C[2];
     }
 }
@@ -1945,13 +1945,13 @@ s32 func_80033D0C( unkGame_t *game, s32 v, s32 *p )
     unk801341E8_t *pl;
 
     pl = game->unk_410;
-    if ( pl->unk_7C.half.unk_0 != 0 ) {
-        if ( pl->unk_7C.half.unk_0 == 1 ) {
+    if ( pl->unk_7C != 0 ) {
+        if ( pl->unk_7C == 1 ) {
             game->unk_408->unk_0.unk_C += 0x100;
             if ( game->unk_408->unk_0.unk_C >= D_800D2D9C[2] ) {
                 func_800641E0( 8 );
                 game->unk_408->unk_0.unk_C = D_800D2D9C[2];
-                pl->unk_7C.half.unk_0 = 2;
+                pl->unk_7C = 2;
                 game->unk_410->unk_10 = 1;
                 D_80120240.unk_20.half.unk_0 = 31;
                 D_80120240.unk_20.half.unk_2 = 0;
@@ -2005,28 +2005,21 @@ void func_80033E4C( unk801341E8Entry_t *e, s32 i )
     e->unk_A = ( rand() & 1 ) ? n : -n;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80033FA0);
-#ifdef NON_MATCHING
-// NON_MATCHING: same calls and CFG; retail keeps &pl->unk_7C.half.unk_2 (not pl) in $s2 and forms
-// &pl->unk_80[i] from it (+ 2 + 12 * i). An entry pointer and the store in the switch tried.
-// Lane 69: exact (US 42 words, gate 165 OK) with a record at +0x7E { s16 mode; entry[8] } in
-// game_state.h and rec = &game->unk_410->unk_7E; patch /mnt/user/appdata/wildarms-wt/lane69-mode-record.patch
-// (subsystem header: waits for a header lane)
 /*
 ================
 func_80033FA0
 
-Sets the player's unk_7C.half.unk_2 to mode: 2 plays sound 0x32 unless character 1 leads the
-party, 3 starts the eight records of unk_80 (func_80033E4C)
+Sets the mode of the player record's unk_7E: 2 plays sound 0x32 unless character 1 leads the
+party, 3 starts its eight records (func_80033E4C)
 ================
 */
 void func_80033FA0( unkGame_t *game, s16 mode )
 {
-    unk801341E8_t   *pl;
-    s32             i;
+    unk801341E8Mode_t   *rec;
+    s32                 i;
 
-    pl = game->unk_410;
-    pl->unk_7C.half.unk_2 = mode;
+    rec = &game->unk_410->unk_7E;
+    rec->unk_0 = mode;
     switch ( mode ) {
     case 2:
         if ( D_80133DD8.unk_8.unk_0[0] != 1 ) {
@@ -2035,12 +2028,11 @@ void func_80033FA0( unkGame_t *game, s16 mode )
         break;
     case 3:
         for ( i = 0; i < 8; i++ ) {
-            func_80033E4C( &pl->unk_80[i], i );
+            func_80033E4C( &rec->unk_2[i], i );
         }
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -2052,8 +2044,8 @@ void func_80034048( unkGame_t *game )
     unk801341E8_t *pl;
 
     pl = game->unk_410;
-    if ( pl->unk_7C.half.unk_2 != 0 ) {
-        pl->unk_7C.half.unk_2 = 0;
+    if ( pl->unk_7E.unk_0 != 0 ) {
+        pl->unk_7E.unk_0 = 0;
     }
 }
 
