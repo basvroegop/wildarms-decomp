@@ -123,8 +123,12 @@ extern u8               D_800D2F48;         // .sbss common: 15 while the view m
 extern u8               D_800D2F50;         // .sbss common
 extern u8               D_800D2F70;         // .sbss common
 extern u8               D_800D2E9C;         // .sbss common: the rise of the actor name (func_8002EC48)
+// D_800D2CA0: 2D704 was compiled against another declaration, a larger object (decision R in
+// AGENTS.md): that unit defines D_800D2CA0_AS_ARRAY and declares it itself
+#ifndef D_800D2CA0_AS_ARRAY
 extern RECT             D_800D2CA0;         // .sbss common: func_80041AE8 (2D704) sets 0, 0,
                                             // D_800D305C, D_800D3060; func_8002C0F8 reads it
+#endif
 extern unk800E1140_t    D_800E1140[2];
 extern LINE_F2          D_800D3070[2][2];   // per frame buffer (func_8002B510)
 extern u8               D_800D29C8[4];      // .sbss (asm yet): per record, a D_800D3070 line is
