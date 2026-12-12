@@ -1443,6 +1443,148 @@ s32 func_8005DEA8( unkWindow_t *win )
     return result;
 }
 
+#ifdef NON_MATCHING
+/*
+================
+func_8005E17C
+
+Window handler 4 (draw): the status of the current character beside the D_8010E6C0 list. The
+frame pieces, the face (func_80045F84, func_80045FB0), the state icons of unk_1, the icon of
+equipment slot D_800D2C58->unk_6, the changed-stat markers of D_801064C0, the list icons from
+row unk_22; then the name, level, the two value pairs coloured by func_8004600C, the stats with
+the new values beside the changed ones, the slot's entry name, the character's D_800179EC text
+(unk_1 clear), the counts and names of the list, and the cursors
+================
+*/
+void func_8005E17C( unkWindow_t *win, u_long *ot )
+{
+    unkCharacter_t  *ch;
+    s32             id;
+    s32             i;
+    s32             j;
+    s32             face;
+    s32             pose;
+    s32             col;    // the face's first column in the face sheet, in 8-pixel units
+    s32             slot;
+    s32             entry;
+
+    id = D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2];
+    ch = &D_80133DD8.unk_14[id];
+    if ( win->unk_0.unk_0 == 3 ) {
+        func_80057ADC( ot, &win->unk_0 );
+        if ( D_800D2F88 < D_800D2D5A ) {
+            func_80057A7C( win->unk_24[0] * 12 * ( D_800D2F88 - 1 ) / ( D_800D2D5A - 1 ) + 12 );
+        }
+        func_80046274( ch, D_800D2C58->unk_6, win->unk_24[0] );
+        func_80057310( 14, 44, 16, 8, 40, 16, 0x3C0, 0x107 );
+        func_80057310( 46, 21, 16, 8, 40, 0, 0x3C0, 0x107 );
+        func_80057310( 46, 31, 16, 8, 40, 8, 0x3C0, 0x107 );
+        func_80057310( 16, 60, 32, 8, 80, D_800D2C58->unk_6 * 8, 0x3C0, 0x107 );
+        for ( i = 0; i < 4; i++ ) {
+            func_80057310( 16, i * 10 + 92, 24, 8, 112, i * 8 + 8, 0x3C0, 0x107 );
+        }
+        for ( i = 0; i < 4; i++ ) {
+            func_80057310( 16, i * 10 + 132, 24, 8, 144, i * 8, 0x3C0, 0x107 );
+        }
+        func_80057310( 16, 172, 24, 8, 56, 0, 0x3C0, 0x107 );
+        func_80057424( 0x380, 0x100 );
+        face = func_80045F84( id );
+        pose = func_80045FB0( ch->unk_4, ch->unk_6, ch->unk_1 );
+        col = face % 2 * 9;
+        func_80057310( 16, 8, 24, 32, ( pose * 3 + col ) * 8, face / 2 * 32 + 192, face * 16,
+                       0x1EC );
+        func_80057424( 0x3C0, 0x1C0 );
+        for ( i = 0; i < 8; i++ ) {
+            if ( ch->unk_1 & ( 0x80 >> i ) ) {
+                func_80057310( i * 8 + 52, 45, 8, 8, i * 8, 56, 0x3D0, 0x101 );
+            }
+        }
+        func_80057424( 0x380, 0x100 );
+        slot = D_800D2C58->unk_6;
+        if ( ch->unk_24[slot] >= 0 ) {
+            func_80057310( 16, 68, 12, 12, ch->unk_24[slot] % 20 * 12, ch->unk_24[slot] / 20 * 12,
+                           D_80011C3C[ch->unk_24[slot]]->unk_0 * 16, 0x1F3 );
+        }
+        func_80057424( 0x340, 0x100 );
+        for ( i = 0; i < 8; i++ ) {
+            if ( D_801064C0[0][i] != D_801064C0[1][i] ) {
+                func_80057310( 68, i * 10 + 91, 8, 12, ( D_801322B8.unk_0 << 1 & 0x18 ) + 176,
+                               D_801064C0[1][i] < D_801064C0[0][i] ? 20 : 8, 0x3D0, 0x109 );
+            }
+        }
+        if ( D_801064C0[0][i] != D_801064C0[1][i] ) {
+            for ( j = 0; D_80011B4C[D_801064C0[0][8]][j] != ' '
+                         && D_80011B4C[D_801064C0[0][8]][j] != '\0'; j++ ) {
+            }
+            func_80057310( j * 8 + 48, i * 10 + 91, 8, 12, ( D_801322B8.unk_0 << 1 & 0x18 ) + 176,
+                           D_801064C0[1][i] < D_801064C0[0][i] ? 20 : 8, 0x3D0, 0x109 );
+        }
+        func_80057424( 0x380, 0x100 );
+        for ( i = 0; i < D_800D2F88; i++ ) {
+            if ( D_80104E00[i + win->unk_22] != 0 && i + win->unk_22 < 64 ) {
+                entry = D_80133DD8.unk_174[D_8010E6C0[i + win->unk_22]];
+                func_80057310( 140, i * 12 + 12, 12, 12, entry % 20 * 12, entry / 20 * 12,
+                               D_80011C3C[entry]->unk_0 * 16, 0x1F3 );
+            }
+        }
+        func_80057424( 0x340, 0x100 );
+        D_800D2554.unk_0 = -8;
+        func_80057704( 52, 7, func_80045FEC( ch ), 0, "%8s", D_80011ABC[id] );
+        D_800D2554.unk_0 = 8;
+        func_80057704( 30, 42, D_800D2558, 0, "%2d", ch->unk_2 + 1 );
+        D_800D2554.unk_0 = 6;
+        func_80057704( 62, 19, func_8004600C( ch->unk_4, ch->unk_6 ), 0, "%4d/%4d", ch->unk_4,
+                       ch->unk_6 );
+        func_80057704( 62, 29, func_8004600C( ch->unk_8, ch->unk_A ), 0, "%4d/%4d", ch->unk_8,
+                       ch->unk_A );
+        D_800D2554.unk_0 = 7;
+        for ( i = 0; i < 7; i++ ) {
+            func_80057704( 40, i * 10 + 90, D_800D2558, 0, "%3d", D_801064C0[0][i] );
+        }
+        func_80057704( 40, 160, D_800D2558, 0, "%2d%%", D_801064C0[0][7] );
+        func_80057704( 48, 170, D_800D2558, 0, D_80011B4C[D_801064C0[0][8]] );
+        for ( i = 0; i < 7; i++ ) {
+            if ( D_801064C0[1][i] < D_801064C0[0][i] ) {
+                func_80057704( 80, i * 10 + 90, 7, 0, "%3d", D_801064C0[1][i] );
+            } else if ( D_801064C0[0][i] < D_801064C0[1][i] ) {
+                func_80057704( 80, i * 10 + 90, 3, 0, "%3d", D_801064C0[1][i] );
+            }
+        }
+        if ( D_801064C0[1][7] < D_801064C0[0][7] ) {
+            func_80057704( 80, 160, 7, 0, "%2d%%", D_801064C0[1][7] );
+        } else if ( D_801064C0[0][7] < D_801064C0[1][7] ) {
+            func_80057704( 80, 160, 3, 0, "%2d%%", D_801064C0[1][7] );
+        }
+        D_800D2554.unk_0 = -7;
+        slot = D_800D2C58->unk_6;
+        if ( ch->unk_24[slot] >= 0 ) {
+            func_80057704( 32, 69, D_800D2558, 0, D_80011C3C[ch->unk_24[slot]]->unk_1 );
+        }
+        if ( ch->unk_1 == 0 ) {
+            func_80057704( 52, 42, D_800D2558, 0, D_800179EC[id * 6 + ch->unk_2E] );
+        }
+        D_800D2554.unk_0 = 8;
+        for ( i = 0; i < D_800D2F88; i++ ) {
+            if ( D_80104E00[i + win->unk_22] != 0 && i + win->unk_22 < 64 ) {
+                func_80057704( 244, i * 12 + 13, D_800D2558, 0, "%2d",
+                               D_80104E00[i + win->unk_22] );
+            }
+        }
+        D_800D2554.unk_0 = -7;
+        for ( i = 0; i < D_800D2F88; i++ ) {
+            if ( D_80104E00[i + win->unk_22] != 0 && i + win->unk_22 < 64 ) {
+                func_80057704( 152, i * 12 + 13, D_800D2558, 0,
+                               D_80011C3C[D_80133DD8.unk_174[D_8010E6C0[i + win->unk_22]]]->unk_1 );
+            }
+        }
+        func_80057424( 0x3C0, 0x100 );
+        func_800574CC( 138, ( win->unk_24[0] - win->unk_22 ) * 12 + 12, 124, 12, 2 );
+        func_800574CC( 15, 60, 102, 21, 1 );
+    }
+}
+#else
+// Not matched (draft): first full draft; frame 40 bytes unread (EU 8), registers and order
+
 // interim: the .sdata literals of func_8005E17C, named while it is still asm (its C will
 // use them as string literals)
 char D_800D26B8[] = "%8s";
@@ -1452,6 +1594,7 @@ char D_800D26C8[] = "%3d";
 char D_800D26CC[] = "%2d%%";
 
 INCLUDE_ASM("asm/main/nonmatchings/4A38C", func_8005E17C);
+#endif
 
 RECT D_800C89E0[2] = {
     { 0, 0, 128, 192 },
