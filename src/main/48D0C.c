@@ -335,6 +335,7 @@ Window handler 4 (draw)
 void func_8005A3EC( unkWindow_t *win, u_long *ot )
 {
     RECT            rect;
+    unkPanel_t      *panel;
     unkCharacter_t  *ch;
     s32             i;
     s32             id;
@@ -345,7 +346,8 @@ void func_8005A3EC( unkWindow_t *win, u_long *ot )
     s32             pick;
     s32             word;
 
-    if ( win->unk_0.unk_0 == 3 ) {
+    panel = &win->unk_0;
+    if ( panel->unk_0 == 3 ) {
         pick = win->unk_20 == 902 || win->unk_20 == 903;
         if ( pick ) {
             word = 0;
@@ -353,7 +355,7 @@ void func_8005A3EC( unkWindow_t *win, u_long *ot )
                 word = D_80133DD8.unk_174[D_800D2C58->unk_C] == 0xF0;
             }
         }
-        func_80057ADC( ot, &win->unk_0 );
+        func_80057ADC( ot, panel );
         if ( !( win->unk_1C & 0x40000000 ) && D_800D2C58->unk_2 >= 0 ) {
             win->unk_24[0] = D_800D2C58->unk_2;
         }
