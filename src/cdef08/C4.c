@@ -887,8 +887,6 @@ void func_8017E06C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdef08/nonmatchings/C4", func_8017E45C);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017E45C
@@ -900,21 +898,6 @@ up to the first entry's unk_4, when it gets a random 16..30 frame wait; once eve
 out the record moves on. Step 3: each entry waits again, then rises by 0xA00 a frame and goes
 once its height is no longer below 0; the record ends when none is left, takes one from
 D_800D3034 and is freed (func_800A189C)
-NON_MATCHING: registers and frame only (lane 10: step 2's tests through entry->unk_4 and the
-place call on &entry->unk_4 give retail's loop pointer &entry->unk_4.unk_8 and CFG). Retail
-gives rec $s5, i $s4 and the angle step / live count $s3, and its frame is 8 bytes smaller
-(0x50: three dead-pseudo slots, this build four); this build rec $s4, i $s3, step $s5. Tried:
-one local for step and live, the sound test as == 0
-Lane 12: the permuter's only exact state (frame included) adds a never-read `live = 0;` in
-case 1 before `angle = 0;` (steering, not taken); live = 0 once before the switch, live shared
-with step (R30) or with angle: worse. The extra slot is not the switch index's: matched sibling
-E06C keeps all four dead pseudos (three loop entry tests and the switch index)
-Lane 43: priorities (cc1 -dg) i 0.65, rec 0.57, live 0.43; retail needs live > i > rec (two more
-references to live would do). move in step 1 (as cdef08 F2B8): unchanged; move for every step-2
-access: worse (77 words, EU 49)
-Lane 67: i per case block and move->unk_1C.vz += 10 (EU's code adds through move): EU 19 -> 8
-words (left: case 1's i / angle / step rotate), US 55 -> 57. Retail's rec ($s5) comes after
-three case locals in global-alloc's order; here rec (#18) still precedes them all
 ================
 */
 void func_8017E45C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
@@ -923,6 +906,7 @@ void func_8017E45C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     UnkObj_800A17F0         *obj;
     UnkEffectEntry_80087A74 *entry;
     UnkMove_8006C250        *move;
+    s32                     i;
     s32                     angle;
     s32                     step;
     s32                     live;
@@ -932,11 +916,12 @@ void func_8017E45C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     }
     rec->unk_6++;
     switch ( rec->unk_0 ) {
-    case 1: {
-        s32 i;
-
+    case 1:
         entry = rec->unk_8;
         rec->unk_0++;
+        // R36: dead here; the head of steps 2 and 3, where live counts (decision O). US and EU
+        // (make eucheck) are exact with it, 55 and 17 words off without
+        live = 0;
         angle = 0;
         step = 0x1000 / rec->unk_4;
         for ( i = 0; i < rec->unk_4; i++, entry++, angle += step ) {
@@ -950,10 +935,7 @@ void func_8017E45C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             }
         }
         break;
-    }
-    case 2: {
-        s32 i;
-
+    case 2:
         entry = rec->unk_8;
         live = 0;
         for ( i = 0; i < rec->unk_4; i++, entry++ ) {
@@ -979,10 +961,7 @@ void func_8017E45C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             rec->unk_0++;
         }
         break;
-    }
-    case 3: {
-        s32 i;
-
+    case 3:
         entry = rec->unk_8;
         live = 0;
         for ( i = 0; i < rec->unk_4; i++, entry++ ) {
@@ -1010,9 +989,7 @@ void func_8017E45C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         }
         break;
     }
-    }
 }
-#endif
 
 /*
 ================
