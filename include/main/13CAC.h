@@ -131,8 +131,6 @@ extern RECT             D_800D2CA0;         // .sbss common: func_80041AE8 (2D70
 #endif
 extern unk800E1140_t    D_800E1140[2];
 extern LINE_F2          D_800D3070[2][2];   // per frame buffer (func_8002B510)
-extern u8               D_800D29C8[4];      // .sbss (asm yet): per record, a D_800D3070 line is
-extern s32              D_800D29CC[3];      // pending at this depth (func_8002C0F8, func_8002D518)
 extern DR_AREA          D_8010EE30[2][256]; // per frame buffer (func_8002D518); guess: 256
 extern POLY_F4          D_8011FB40[2][2];   // per D_8012D288 window, per frame buffer
 extern lineF5_t         D_8012D670[2][2];   // the outline of each D_8012D288 window, per frame

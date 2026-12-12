@@ -500,7 +500,10 @@ segments:
       - [0xC1DA0, sdata, psyq/mouse] # MOUSE.OBJ small data
       # Game .sbss/.bss per unit (file-local statics in link order); the rest holds the PsyQ
       # statics and the linker-allocated commons of game and libraries (not attributed).
-      - { type: sbss, vram: 0x800D29C8, name: 13CAC }
+      # 13CAC's .sbss in C (D_800D29C8, D_800D29CC: maspsx as aspsx 2.56 puts the s32[2] on +4, as retail);
+      # the 4 bytes after them have no known user and stay asm.
+      - { type: .sbss, vram: 0x800D29C8, name: 13CAC }
+      - { type: sbss, vram: 0x800D29D4, name: 13CAC_tail }
       - { type: sbss, vram: 0x800D29D8, name: 41554 }
       - { type: sbss, vram: 0x800D29E0, name: 48D0C }
       - { type: sbss, vram: 0x800D29E4, name: 546B4 }

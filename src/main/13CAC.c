@@ -26,6 +26,10 @@ void    **D_800D25D8 = (void **)0x801C8000;
 u8      *D_800D25DC = (u8 *)0x801A8000;
 s32     D_800D25E0[2] = { 0, 0 };
 
+// .sbss
+static u8  D_800D29C8[2];   // per record, a D_800D3070 line is pending (func_8002C0F8, func_8002D518)
+static s32 D_800D29CC[2];   // its depth
+
 // .sbss commons: defined here, so this unit reaches them through $gp
 s16 D_800D2E88[4];
 s16 D_800D2FC0;
