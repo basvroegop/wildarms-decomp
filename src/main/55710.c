@@ -1029,8 +1029,9 @@ void func_80068394( void )
 {
 }
 
-#ifdef NON_MATCHING
-
+// One pointer to the groups (ctx + 0x50) reaches the count, the list, the groups and unk_2594,
+// spilled to the stack, as retail. func_80087778's address is loaded in the loop into $a2, a
+// reload register: a pseudo with no register, rematerialised, as for a local set at the top
 /*
 ================
 func_8006839C
@@ -1052,6 +1053,7 @@ s32 func_8006839C( UnkCtx_80071C48 *ctx )
     s32                     i;
     s32                     j;
     s32                     n;
+    // decision S: the handler's address in a local, set at the top; US and EU (cdk) exact only so
     s32                     (*step)( s32 idx, UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 
     step = func_80087778;
@@ -1122,9 +1124,6 @@ s32 func_8006839C( UnkCtx_80071C48 *ctx )
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006839C);
-#endif
 
 /*
 ================
