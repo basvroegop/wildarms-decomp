@@ -72,18 +72,11 @@ INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80155310);
 INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_80155314);
 INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8015D024);
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015D03C);
-
-#ifdef NON_MATCHING
 /*
 ================
 func_8015D03C
 
 1 when the player record's unk_12 is set and its unk_14E is 2, else 0
-
-Parked: retail keeps the player record in a0 and unk_12 in v1; every spelling tried
-(&&, ?:, a result local set first or later, if / return) puts the record in v1 or a0 with
-unk_12 in v0 (permuter: no honest state)
 ================
 */
 s32 func_8015D03C( void )
@@ -91,12 +84,11 @@ s32 func_8015D03C( void )
     unk801341E8_t *player;
 
     player = D_8015F634->unk_18->unk_410;
-    if ( player->unk_12 != 0 ) {
-        return player->unk_14E == 2;
+    if ( player->unk_12 != 0 && player->unk_14E == 2 ) {
+        return 1;
     }
     return 0;
 }
-#endif
 
 /*
 ================
