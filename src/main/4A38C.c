@@ -867,7 +867,6 @@ s32 func_8005CA40( unkWindow_t *win, s32 index, s32 value )
     return result;
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005CBB8
@@ -890,11 +889,11 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
     s32 shade;
     s32 i;
     s32 slot;
-    s32 id;
+    s32 id;     // RULE-EXCEPTION: R30, also the cursor's y: retail keeps both in one pseudo, as
+                // func_8005B5F8 does (a y local of its own loads the entry straight into s1)
     s32 icon;
     s32 row;    // RULE-EXCEPTION: R30, also the icon's CLUT column in the first loop: retail
                 // keeps both in one register (s3); a CLUT local of its own moves row to s0
-    s32 y;
     s32 w;
     char *text;
     s32 left;
@@ -957,8 +956,8 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
         func_80057424( 0x340, 0x100 );
         D_800D2554.unk_0 = -7;
         for ( i = 0; i < D_800D2F88; i++ ) {
-            id = D_8010E6C0[i + win->unk_22];
-            if ( id != 0xFF && i + win->unk_22 < 64 ) {
+            if ( D_8010E6C0[i + win->unk_22] != 0xFF && i + win->unk_22 < 64 ) {
+                id = D_8010E6C0[i + win->unk_22];
                 panel->unk_6 = func_8005CA40( win, i + win->unk_22, shade );
                 D_800D2554.unk_0 = -7;
                 name = names[id];
@@ -995,31 +994,31 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
         if ( list != 0 ) {
             w = 108;
         }
-        // RULE-EXCEPTION: R30, i is the cursor's x from here: retail keeps it in the loop index's
-        // register (a local of its own swaps the x and y registers, here and in EU's build)
+        // RULE-EXCEPTION: R30, i and id are the cursor's x and y from here: retail keeps them in
+        // the loop index's and the entry id's registers, as in func_8005B5F8
         i = ( win->unk_24[0] - win->unk_22 ) % scale * 112 + 10;
-        y = ( win->unk_24[0] - win->unk_22 ) / scale * 12 + 12;
+        id = ( win->unk_24[0] - win->unk_22 ) / scale * 12 + 12;
         if ( win->unk_20 == 200 ) {
-            func_800574CC( i, y, w, 12, 2 );
+            func_800574CC( i, id, w, 12, 2 );
         }
         if ( win->unk_20 == 201 ) {
             if ( D_800D2C50 & 0x40000000 ) {
                 if ( win->unk_24[0] >= win->unk_22 && win->unk_24[0] < win->unk_22 + D_800D2E94
                      && ( win->unk_1C & 0x1000 ) ) {
-                    func_800574CC( i, y, w, 12, D_8010E6C0[win->unk_24[0]] != 0xFF
+                    func_800574CC( i, id, w, 12, D_8010E6C0[win->unk_24[0]] != 0xFF
                                    ? D_8010E6C0[win->unk_24[0]] + 2000 : 9000 );
                 }
             } else if ( !( win->unk_1C & 0x8000 ) ) {
                 if ( win->unk_24[0] >= win->unk_22 && win->unk_24[0] < win->unk_22 + D_800D2E94 ) {
-                    func_800574CC( i, y, w, 12, 1 );
+                    func_800574CC( i, id, w, 12, 1 );
                 }
             }
             i = ( win->unk_24[1] - win->unk_22 ) % scale * 112 + 10;
-            y = ( win->unk_24[1] - win->unk_22 ) / scale * 12 + 12;
-            func_800574CC( i, y, w, 12, 2 );
+            id = ( win->unk_24[1] - win->unk_22 ) / scale * 12 + 12;
+            func_800574CC( i, id, w, 12, 2 );
         }
         if ( win->unk_20 == 202 ) {
-            func_800574CC( i, y, w, 12, 1 );
+            func_800574CC( i, id, w, 12, 1 );
         }
         if ( D_800D2F4C != 0 ) {
             func_80057310( 16, 154, 240, 12, 0, 244, 0x3C0, 0x10F );
@@ -1055,24 +1054,6 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
         }
     }
 }
-#else
-// Not matched (draft): registers only, 3 words. Loop 2 loads the entry straight into id's
-// register where retail (and EU) test it in v1 and copy it to s1. Tried: id set before or inside
-// the test, u8/s16 id, id also set in loop 1 (spills), id as icon or y, a slot local.
-// Lane 45: id set in the body after a bare test, a continue, a second local copied in the body:
-// unchanged (the load still goes straight to s1); permuter decl + temps (2 x 17 min): nothing.
-// Lane near-55 (make why): id prio 8000 (#17); retail's v1 temp and id must not coalesce, but
-// a bare test with id set first in the body still loads into s1 (temp and id share s1)
-
-// interim: the .sdata literals of func_8005CBB8, named while it is still asm (its C will
-// use them as string literals)
-char D_800D269C[] = "%10s";
-char D_800D26A4[] = "%3d";
-char D_800D26A8[] = "%2d%%";
-char D_800D26B0[] = "%3d/%d";
-
-INCLUDE_ASM("asm/main/nonmatchings/4A38C", func_8005CBB8);
-#endif
 
 RECT D_800C8990[2] = {
     { 0, 0, 240, 144 },
