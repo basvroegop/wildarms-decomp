@@ -1021,8 +1021,6 @@ void func_80046274( unkCharacter_t *ch, s32 slot, s32 list )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_800465D8);
-#ifdef NON_MATCHING
 /*
 ================
 func_800465D8
@@ -1030,30 +1028,24 @@ func_800465D8
 Raises character id's stats by its level record: unk_4..unk_12 grow by the record's fields,
 unk_14..unk_1A follow from them (unk_C, half of unk_E and unk_10, a tenth of unk_12), and
 unk_1C moves by a random step of D_800C7F6C, kept within 0..4
-
-NON_MATCHING: 16 words, registers and schedule only: retail loads D_800187A4[id] into v0
-and adds level * 8 into a1 after the load; GCC shifts level first and adds into a0. Tried: an
-index or a pointer sum, either operand order, lv before ch, lv += level, no lv
-Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8, u8;
-func_8007E340 closed with a u8 flag): none closer than the base
 ================
 */
 void func_800465D8( s32 id, s32 level )
 {
     unkCharacter_t *ch;
-    unkLevel_t *lv;
+    unkLevel_t *levels;
     s32 row;
 
     ch = &D_80133DD8.unk_14[id];
-    lv = &D_800187A4[id][level];
-    ch->unk_4 += lv->unk_4_0;
-    ch->unk_6 += lv->unk_4_0;
-    ch->unk_8 += lv->unk_4_8;
-    ch->unk_A += lv->unk_4_8;
-    ch->unk_C += lv->unk_4_16;
-    ch->unk_E += lv->unk_4_20;
-    ch->unk_10 += lv->unk_4_24;
-    ch->unk_12 += lv->unk_4_28;
+    levels = D_800187A4[id];
+    ch->unk_4 += levels[level].unk_4_0;
+    ch->unk_6 += levels[level].unk_4_0;
+    ch->unk_8 += levels[level].unk_4_8;
+    ch->unk_A += levels[level].unk_4_8;
+    ch->unk_C += levels[level].unk_4_16;
+    ch->unk_E += levels[level].unk_4_20;
+    ch->unk_10 += levels[level].unk_4_24;
+    ch->unk_12 += levels[level].unk_4_28;
     ch->unk_14 = ch->unk_C;
     ch->unk_16 = ch->unk_E / 2;
     ch->unk_18 = ch->unk_10 / 2;
@@ -1067,7 +1059,6 @@ void func_800465D8( s32 id, s32 level )
         ch->unk_1C = 0;
     }
 }
-#endif
 
 /*
 ================
