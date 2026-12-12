@@ -64,7 +64,6 @@ INCLUDE_RODATA("asm/cdstg118/nonmatchings/76AC", D_801541C4);
 
 INCLUDE_RODATA("asm/cdstg118/nonmatchings/76AC", D_801541C8);
 
-
 /*
 ================
 func_801566AC
@@ -416,28 +415,21 @@ void func_80157674( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg118/nonmatchings/76AC", func_801578CC);
-
-#ifdef NON_MATCHING
 /*
 ================
 func_801578CC
 
 Update handler of func_80157674's records (cdstg035's func_8015B7CC, byte for byte): circles
-the animation about the point against the player's step. While it is on the ground (unk_1D 0) it takes depth 3 over a tile of the layer
-with bits 0x7000; else it now and then jumps (unk_18 up to -384, then back down to 0). The
-first record counts the timers: every 40 frames main's flags 0x1040004, every 64 plus a random
-part 0x1040008. A record ends once it is off the screen or unk_4 is negative
-
-Parked (39 words, 2026-12-02): x = vx + 160 + view->unk_C gives retail's association
-(vx + ( C + 160 )); left are the loads: retail loads the view's four fields before the first
-division and reuses the view's register for the layer; statement orders do not move them
+the animation about the point against the player's step. While it is on the ground (unk_1D 0)
+it takes depth 3 over a tile of the layer with bits 0x7000; else it now and then jumps (unk_18
+up to -384, then back down to 0). The first record counts the timers: every 40 frames main's
+flags 0x1040004, every 64 plus a random part 0x1040008. A record ends once it is off the screen
+or unk_4 is negative
 ================
 */
 void func_801578CC( unk800D2D38_t *rec )
 {
     unkActorAnim_t *anim;
-    unk80120280_t *view;
     unk80120280_t *layer;
     s32 x;
     s32 z;
@@ -456,12 +448,15 @@ void func_801578CC( unk800D2D38_t *rec )
         rec->unk_16 += rec->unk_1C;
         anim = rec->unk_0;
         if ( anim->unk_1D == 0 ) {
-            view = D_8015F634->unk_1C[1];
+            // RULE-EXCEPTION: R30, one layer pointer for both layer records: retail reads the
+            // second record into the first one's register (a3), and only after the first
+            // record's four fields, as one variable set twice gives
+            layer = D_8015F634->unk_1C[1];
+            x = anim->unk_26.vx + 160 + layer->unk_C + layer->unk_40;
+            z = anim->unk_26.vy + 120 + layer->unk_10 + layer->unk_42;
             layer = D_8015F634->unk_1C[0];
-            x = anim->unk_26.vx + 160 + view->unk_C;
-            z = anim->unk_26.vy + 120 + view->unk_10;
-            if ( layer->unk_20[( ( z + view->unk_42 ) >> 4 ) % layer->unk_A * layer->unk_8
-                               + ( ( x + view->unk_40 ) >> 4 ) % layer->unk_8] & 0x7000 ) {
+            if ( layer->unk_20[( z >> 4 ) % layer->unk_A * layer->unk_8 + ( x >> 4 ) % layer->unk_8]
+                 & 0x7000 ) {
                 anim->unk_1D = 3;
             }
         } else if ( anim->unk_26.vz == 0 ) {
@@ -496,7 +491,6 @@ void func_801578CC( unk800D2D38_t *rec )
     }
     rec->unk_4 = 0;
 }
-#endif
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_80158000[5] = {

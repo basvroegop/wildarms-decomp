@@ -206,7 +206,10 @@ Parked, 10 words off (2026-12-02): the strip's upper line as a local y = i * 2 s
 test and the lower line as ( i + 1 ) * 2 give retail's induction variables (only i * 2 + 2 is
 reduced; i * 2 is computed afresh before the test). Left: retail's v2 is rec->unk_1C / 2 + ( i + 1 )
 with i + 1 computed afresh; spelled so, GCC combines that i + 1 with the two inside the lower lines
-and reduces it (-dL: worth while with three, not with two); without the grouping it adds i, then 1
+and reduces it (-dL: worth while with three, not with two); without the grouping it adds i, then 1.
+Lane 68: 216 spellings of the upper / lower lines and v2 (i * 2 + 2, 2 * ( i + 1 ), << 1, a y2
+local) no better; a second counter y2 += step * 2 is 5 words off (only its init sits before the
+hoisted constants, where a reduced giv's init goes)
 ================
 */
 void func_8015AB9C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
@@ -415,9 +418,6 @@ void func_8015B574( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg035/nonmatchings/B5AC", func_8015B7CC);
-
-#ifdef NON_MATCHING
 /*
 ================
 func_8015B7CC
@@ -427,16 +427,11 @@ player's step. While it is on the ground (unk_1D 0) it takes depth 3 over a tile
 with bits 0x7000; else it now and then jumps (unk_18 up to -384, then back down to 0). The
 first record counts the timers: every 40 frames main's flags 0x1040004, every 64 plus a random
 part 0x1040008. A record ends once it is off the screen or unk_4 is negative
-
-Parked (39 words, 2026-12-02): x = vx + 160 + view->unk_C gives retail's association
-(vx + ( C + 160 )); left are the loads: retail loads the view's four fields before the first
-division and reuses the view's register for the layer; statement orders do not move them
 ================
 */
 void func_8015B7CC( unk800D2D38_t *rec )
 {
     unkActorAnim_t *anim;
-    unk80120280_t *view;
     unk80120280_t *layer;
     s32 x;
     s32 z;
@@ -455,12 +450,15 @@ void func_8015B7CC( unk800D2D38_t *rec )
         rec->unk_16 += rec->unk_1C;
         anim = rec->unk_0;
         if ( anim->unk_1D == 0 ) {
-            view = D_8015F634->unk_1C[1];
+            // RULE-EXCEPTION: R30, one layer pointer for both layer records: retail reads the
+            // second record into the first one's register (a3), and only after the first
+            // record's four fields, as one variable set twice gives
+            layer = D_8015F634->unk_1C[1];
+            x = anim->unk_26.vx + 160 + layer->unk_C + layer->unk_40;
+            z = anim->unk_26.vy + 120 + layer->unk_10 + layer->unk_42;
             layer = D_8015F634->unk_1C[0];
-            x = anim->unk_26.vx + 160 + view->unk_C;
-            z = anim->unk_26.vy + 120 + view->unk_10;
-            if ( layer->unk_20[( ( z + view->unk_42 ) >> 4 ) % layer->unk_A * layer->unk_8
-                               + ( ( x + view->unk_40 ) >> 4 ) % layer->unk_8] & 0x7000 ) {
+            if ( layer->unk_20[( z >> 4 ) % layer->unk_A * layer->unk_8 + ( x >> 4 ) % layer->unk_8]
+                 & 0x7000 ) {
                 anim->unk_1D = 3;
             }
         } else if ( anim->unk_26.vz == 0 ) {
@@ -495,7 +493,6 @@ void func_8015B7CC( unk800D2D38_t *rec )
     }
     rec->unk_4 = 0;
 }
-#endif
 
 // the handlers main runs, by script argument
 unkStageHandler_t D_8015BF00[5] = {

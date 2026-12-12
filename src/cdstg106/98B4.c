@@ -330,9 +330,11 @@ view: its point turned by D_8015AD60, then the row's turn D_8015ABA8 and its sca
 then its own turn D_8015AC98; its quad (shape D_8015A088) goes into entry 1 of ordering table
 0. For the first 97 frames each quad's scale grows by 0x80 in z a frame
 
-Parked: ot and the shape pointer get s5 and s6 where retail has s6 and s5, and retail
-sets the shape pointer after i (a hoisted invariant). Without the local, GCC hoists &D_8015AC60
-instead of the shape (the permuter cannot parse the GTE macros' asm)
+Parked, 3 words off: the shape pointer set after i (in the for's init) shortens its life by one
+insn, which puts it ahead of ot in global-alloc (s5 / s6 as retail). Left: the loop pass hoists
+addPrim's 0xFF000000 (-dL: life 6, moved last), so reload rebuilds it in the spill register a3;
+retail builds it in the loop (a1), i.e. retail's loop has a few more insns or one more movable
+ahead of it. Declaration orders, m[0][1] for the +2 rows, other poly / scale spellings: no change
 ================
 */
 void func_801592C0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
@@ -348,8 +350,7 @@ void func_801592C0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         return;
     }
     D_8015F634->RotMatrix( &D_8015AD60, &D_8015AD78 );
-    shape = D_8015A088;
-    for ( i = 0; i < 11; i++ ) {
+    for ( i = 0, shape = D_8015A088; i < 11; i++ ) {
         gte_SetRotMatrix( &D_8015AD78 );
         gte_SetTransMatrix( &D_8015AD78 );
         gte_ApplyRotMatrix( &D_8015AC08[i], &D_8015AD68 );
