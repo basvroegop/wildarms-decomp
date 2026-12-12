@@ -45,8 +45,9 @@ extern u8               D_80014EE0[];       // (func_80019DF0)
 extern u8               D_8001780C[];
 
 // .data (still assembly)
-extern RECT             D_800326A8;         // the draw area of the logo
-extern RECT             D_800326B0;         // the draw area of the title, opened downwards
+extern RECT             D_800326A8[2];      // the draw areas: [0] the logo, [1] the title, opened
+                                            // downwards (one object: main keeps &[1].y in a register,
+                                            // which GCC 2.7 does only for an object above small data)
 
 // .sdata
 extern unk80011018_t    *D_80034788;        // the setting bytes at 0x80011018

@@ -309,13 +309,13 @@ void func_80019F38( void )
 {
     D_80034950 = 210;
     D_80034974 = 180;
-    D_800326B0.y = 284;
+    D_800326A8[1].y = 284;
     D_80034954 = 0;
     D_80034940 = 0;
     D_80034944 = 0;
     D_80034948 = 0;
     D_8003496C = 0;
-    D_800326B0.h = 0;
+    D_800326A8[1].h = 0;
     D_800348D4 = D_800114B0;
     D_800348D8 = 0;
     D_80046F60[0] = '\0';
@@ -334,14 +334,11 @@ void func_80019F9C( void )
     D_80034954++;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: same size, calls and CFG; 17 words differ, all in one spot. Register wall, open:
-// in the title's opening step, retail keeps the address of D_800326B0.y in $a1 for its load
-// and store (lui/addiu, then 0($a1)); here CSE folds it into both (%lo). Tried: the updates in
-// either order, y = y - step, ++ inside, a step local, nested ifs, a pointer to y.
-// The frame needs two locals nothing reads (rect, tile): retail's frame has 8 unused bytes
-// below disp and 0x20 between poly and mode (AGENTS.md, "Ongebruikte stackgebieden"); without
-// them the frame is 0x20 short. With the register wall closed this is MATCH-PENDING (R17).
+// MATCH-PENDING (R17): byte-exact, but only with two locals nothing reads (rect, tile): retail's
+// frame has 8 unused bytes below disp and 0x20 between poly and mode; without them the frame is
+// 0x20 short. No sister declares them (opening's main has the same 8 unused bytes, also unread),
+// and EU's main is other source (make eucheck: eu-only), so neither B2 nor B3 applies
+// (AGENTS.md, "Ongebruikte stackgebieden zonder zuster").
 /*
 ================
 main
@@ -405,7 +402,7 @@ void main( void )
             STEP_UP( D_80034940, 128, 1 );
         } else if ( D_80034940 > 0 ) {
             STEP_DOWN( D_80034940, 0, 1 );
-        } else if ( D_800326B0.y < 125 ) {
+        } else if ( D_800326A8[1].y < 125 ) {
             if ( D_80034974 != 0 ) {
                 D_80034974--;
             } else if ( D_800348D4->unk_0 < 0 ) {
@@ -443,7 +440,7 @@ void main( void )
             setXY0( s, 256, 238 );
             addPrim( ot, s );
             da = &area[0][buf];
-            SetDrawArea( da, &D_800326A8 );
+            SetDrawArea( da, &D_800326A8[0] );
             addPrim( ot, da );
             dm = &mode[0][buf];
             SetDrawMode( dm, 0, 0, GetTPage( 1, 1, 640, 0 ), &D_800D2548 );
@@ -454,10 +451,10 @@ void main( void )
             if ( D_80034948 < 64 ) {
                 D_80034948++;
             }
-            if ( D_80034940 == 0 && D_800326B0.y >= 125 ) {
+            if ( D_80034940 == 0 && D_800326A8[1].y >= 125 ) {
                 D_8003496C++;
-                D_800326B0.y -= D_8003496C >> 3;
-                D_800326B0.h += D_8003496C >> 3;
+                D_800326A8[1].y -= D_8003496C >> 3;
+                D_800326A8[1].h += D_8003496C >> 3;
             }
             for ( i = 0; i < 2; i++ ) {
                 s = &sprt[4 + i][buf];
@@ -473,7 +470,7 @@ void main( void )
                 addPrim( ot, s );
             }
             da = &area[1][buf];
-            SetDrawArea( da, &D_800326B0 );
+            SetDrawArea( da, &D_800326A8[1] );
             addPrim( ot, da );
             dm = &mode[1][buf];
             SetDrawMode( dm, 0, 0, GetTPage( 0, 1, 832, 0 ), &D_800D2548 );
@@ -494,7 +491,7 @@ void main( void )
             }
         }
 
-        if ( ( D_80034950 != 0 && D_80034940 == 128 ) || D_800326B0.y < 125 ) {
+        if ( ( D_80034950 != 0 && D_80034940 == 128 ) || D_800326A8[1].y < 125 ) {
             for ( ;; ) {
                 if ( D_800348D4->unk_0 != 0
                      && ( D_800348D4->unk_0 < 0 || !D_800D2C86 || D_800348D4->unk_2 != 0 ) ) {
@@ -549,6 +546,3 @@ void main( void )
         func_80022920();
     }
 }
-#else
-INCLUDE_ASM("asm/boot/nonmatchings/8F70", main);
-#endif
