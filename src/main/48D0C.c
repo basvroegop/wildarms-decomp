@@ -298,54 +298,36 @@ s32 func_8005A208( unkWindow_t *win )
     return result;
 }
 
-// interim: the .sdata literals of func_8005A3EC, named while it is still asm (its C will
-// use them as string literals)
-char D_800D267C[] = "%8s";
-char D_800D2680[] = "%2d";
-char D_800D2684[] = "%4d/%4d";
-char D_800D268C[] = "%3d";
-char D_800D2690[] = "%7ld";
-
-INCLUDE_ASM("asm/main/nonmatchings/48D0C", func_8005A3EC);
-#ifdef NON_MATCHING
-// NON_MATCHING: same calls, constants and data; three register/schedule walls left.
-// (1) Entry: retail copies ot to $a0 at once and reloads win into $a1 for the early field reads
-//     (the call's own argument register); this gives $t2 and the copy in the bne delay slot.
-// (2) Closed by one local for the portrait index and the status bit counter (permuter decl,
-//     lane perm-19: 2935 -> 2500; the merged pseudo gets retail's $s2). Two meanings in one
-//     local: needs RULE-EXCEPTION: R30 with this evidence once the function matches.
-//     The portrait column as ( face % 2 * 9 + pose * 3 ) * 8 (permuter control): 2140. Left
-//     there: t0/t1 swapped and retail sums into pose * 3's register (a temp for face % 2 * 9
-//     gives 2040: not source).
-// (3) Lane perm-19: retail hoists ' ', the table base and row * 7 out of the loop and adds
-//     (row * 7 + i) + base each round, i never reduced. Scores of loop forms (base 2500):
-//     do { if ( c == ' ' || c == '\0' ) break; i++; } while ( 1 ) 1940, the goto loop 1980,
-//     for ( i = 0; i < 7; i++ ) with the tests as a break 2150; the permuter's states hold ' '
-//     in a local or make the table volatile (fakes, 2375 / 2105).
-//     Earlier: the word search: retail's loop is unrotated (test at the top, j back) and indexes
-//     (row * 7 + i) + base without strength reduction. A for (;;) with the tests as a break gives
-//     the unrotated shape but still a pointer giv; the for/while forms here are rotated.
 /*
 ================
 func_8005A3EC
 
-Window handler 4 (draw)
+Window handler 4 (draw): the party status window. Per member the frame pieces, the face
+(func_80045F84, func_80045FB0), the state icons of unk_1, the name, level and the two value
+pairs; the tool of the leader; then, while picking (modes 902 and 903), the four stats of
+D_801064C0 or the D_80011B4C word (item 0xF0 under the cursor) with their markers, else the
+value of unk_404; last the cursors
 ================
 */
-void func_8005A3EC( unkWindow_t *win, u_long *ot )
+// R36: no return value; falls off the end as retail does (implicit int: retail leaves the slot of
+// the mode test's beq empty because $v0 is live at the exit; decision A, as func_8005B5F8)
+s32 func_8005A3EC( unkWindow_t *win, u_long *ot )
 {
+    // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
+    // R36: declared, unused
     RECT            rect;
     unkPanel_t      *panel;
     unkCharacter_t  *ch;
-    s32             i;
+    s32             i;      // RULE-EXCEPTION: R30, also the stat under the cursor: retail keeps it
+                            // in the loop index's register (s3; US and EU)
     s32             id;
-    s32             face;
+    s32             face;   // RULE-EXCEPTION: R30, also the state bit counter: retail keeps both in
+                            // one pseudo (s2); a counter of its own costs 44 words in US and EU
     s32             pose;
-    s32             col;
+    s32             col;    // the face's first column in the face sheet, as func_8005F278
     s32             tool;
-    s32             stat;
-    s32             pick;
-    s32             word;
+    s32             pick;   // picking a stat or a word (modes 902, 903)
+    s32             word;   // the item under the cursor is 0xF0: show the D_80011B4C word
 
     panel = &win->unk_0;
     if ( panel->unk_0 == 3 ) {
@@ -428,6 +410,8 @@ void func_8005A3EC( unkWindow_t *win, u_long *ot )
             func_80046274( &D_80133DD8.unk_14[id], -1, -1 );
             if ( win->unk_28 == 1 && D_80133DD8.unk_274[D_800D2C58->unk_C] != 0 ) {
                 if ( word ) {
+                    // the width of the word: a flat index into the 7-byte rows and a test at
+                    // the top, as func_8005E17C
                     for ( i = 0; ; i++ ) {
                         if ( D_80011B4C[0][D_801064C0[0][8] * 7 + i] == ' '
                              || D_80011B4C[0][D_801064C0[0][8] * 7 + i] == '\0' ) {
@@ -436,8 +420,8 @@ void func_8005A3EC( unkWindow_t *win, u_long *ot )
                     }
                     if ( D_801064C0[0][8] < 4 ) {
                         func_80057424( 0x3C0, 0x100 );
-                        func_80057310( i * 8 + 40, 172, 6, 8, ( D_801322B8.unk_0 << 1 & 0x18 ) + 208, 8,
-                                       0x3D0, 0x109 );
+                        func_80057310( i * 8 + 40, 172, 6, 8,
+                                       ( D_801322B8.unk_0 << 1 & 0x18 ) + 208, 8, 0x3D0, 0x109 );
                         func_80057424( 0x380, 0x100 );
                     }
                 } else {
@@ -490,7 +474,6 @@ void func_8005A3EC( unkWindow_t *win, u_long *ot )
         }
     }
 }
-#endif
 
 RECT D_800C8938[2] = {
     { 0, 0, 128, 160 },
