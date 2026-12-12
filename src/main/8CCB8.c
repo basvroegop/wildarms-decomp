@@ -1617,12 +1617,11 @@ the command's group and slot, every party member in the fight (slot -1 of group 
 of the groups in use (group -1) or of the group (slot -1); then updates every unit
 (func_8007FA2C). Returns the last handler's result
 
-NON_MATCHING: registers and loop invariants: retail spills unit and keeps result in $fp (this
-the other way round), and in the party loop hoists only D_800CA72C's base and walks
-D_80134BD8 by pointer, where this hoists &D_800CA72C[id]. Indexing the party group as
-ctx->unk_64[group] gives retail's ctx + 0x1E64 base (as in func_8009EBE8, exact). Literal 4, a
-group pointer before the loop, a unit pointer local (func_800A152C's form) and declaration order
-tried
+NON_MATCHING: registers and one loop invariant: retail spills unit and keeps result in $fp
+(this the other way round), and in the party loop hoists only D_800CA72C's base, where this
+hoists &D_800CA72C[id] (US and EU both). Lane 64: grp = &ctx->unk_64[4] inside the party loop
+gives retail's ctx + 0x1E64 base after the entry test (EU 40 -> 11 words, US 51 -> 47); an inline
+helper for the call, a target pointer and a grp set before the loop did not help
 ================
 */
 s32 func_800A0A54( UnkCtx_80071C48 *ctx )
@@ -1644,7 +1643,8 @@ s32 func_800A0A54( UnkCtx_80071C48 *ctx )
     if ( group == 4 ) {
         if ( slot == -1 ) {
             for ( g = 0; g < D_800D2E68; g++ ) {
-                if ( ctx->unk_64[group].unk_1C[D_80134BD8.unk_0[g]].unk_C != 0 ) {
+                grp = &ctx->unk_64[4];
+                if ( grp->unk_1C[D_80134BD8.unk_0[g]].unk_C != 0 ) {
                     result = D_800CA72C[id]( unit, id, 4, D_80134BD8.unk_0[g] );
                 }
             }
