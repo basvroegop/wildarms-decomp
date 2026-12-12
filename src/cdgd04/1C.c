@@ -73,13 +73,14 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             } else if ( obj->unk_A38.unk_14 == 40 ) {
                 if ( !D_8017D43C ) {
                     D_8017D43C = 1;
-                    for ( i = 0; i < ctx->unk_50; i++ ) {
+                    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
                         // RULE-EXCEPTION: R30, k holds the group index here and the animation
                         // row below, as in cdgd09's handler
-                        k = ctx->unk_54[i];
-                        group = &ctx->unk_64[k];
+                        k = ctx->unk_50.unk_4[i];
+                        group = &ctx->unk_50.unk_14[k];
                         for ( j = 0; j < group->unk_A; j++ ) {
-                            func_8017CC28( ctx, unit, &ctx->unk_64[k].unk_1C[group->unk_C[j]],
+                            func_8017CC28( ctx, unit,
+                                           &ctx->unk_50.unk_14[k].unk_1C[group->unk_C[j]],
                                            &obj->unk_0.unk_C );
                         }
                     }
@@ -96,11 +97,11 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             } else if ( obj->unk_A38.unk_14 == 30 ) {
                 func_8017C930( ctx, obj );
             } else if ( obj->unk_A38.unk_14 == 40 ) {
-                for ( i = 0; i < ctx->unk_50; i++ ) {
-                    k = ctx->unk_54[i];
-                    group = &ctx->unk_64[k];
+                for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+                    k = ctx->unk_50.unk_4[i];
+                    group = &ctx->unk_50.unk_14[k];
                     for ( j = 0; j < group->unk_A; j++ ) {
-                        func_8017D0A8( ctx, unit, &ctx->unk_64[k].unk_1C[group->unk_C[j]] );
+                        func_8017D0A8( ctx, unit, &ctx->unk_50.unk_14[k].unk_1C[group->unk_C[j]] );
                     }
                 }
             }

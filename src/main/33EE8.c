@@ -2009,7 +2009,7 @@ s32 func_80048038( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
         unit->unk_1D[0] &= e->unk_7;
         unit->unk_1D[1] &= e->unk_8[2];
         ctx = D_800D2DB8;
-        actor = &ctx->unk_64[ctx->unk_2C].unk_1C[ctx->unk_30];
+        actor = &ctx->unk_50.unk_14[ctx->unk_2C].unk_1C[ctx->unk_30];
         if ( id == 0x24 || id == 0x25 || id == 0x57 ) {
             result = unit->unk_10 - unit->unk_C;
         } else {
@@ -2241,8 +2241,8 @@ s32 func_8004874C( UnkUnit_80071C48 *unit, s32 id )
 
     ctx = D_800D2DB8;
     func_80070600( NULL, ctx->unk_25EC.unk_0, 0 );
-    for ( i = 0; i < ctx->unk_64[4].unk_A; i++ ) {
-        u = &ctx->unk_64[4].unk_1C[ctx->unk_64[4].unk_C[i]];
+    for ( i = 0; i < ctx->unk_50.unk_14[4].unk_A; i++ ) {
+        u = &ctx->unk_50.unk_14[4].unk_1C[ctx->unk_50.unk_14[4].unk_C[i]];
         func_80070670( u, u->unk_1D, 8 );
     }
     return 1;
@@ -2269,7 +2269,7 @@ s32 func_800487F0( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 )
 
     ctx = D_800D2DB8;
     n = 0;
-    cur = &ctx->unk_64[ctx->unk_2C].unk_1C[ctx->unk_30];
+    cur = &ctx->unk_50.unk_14[ctx->unk_2C].unk_1C[ctx->unk_30];
     state = &ctx->unk_25EC;
     if ( cur->unk_4 != NULL ) {
         i = unit->unk_4->unk_24[1];
@@ -2904,8 +2904,8 @@ s32 func_80049B70( UnkUnit_80071C48 *unit, s32 id, s32 group )
     s32 share;
 
     ctx = D_800D2DB8;
-    grp = &ctx->unk_64[group];
-    actor = &ctx->unk_64[ctx->unk_2C].unk_1C[ctx->unk_30];
+    grp = &ctx->unk_50.unk_14[group];
+    actor = &ctx->unk_50.unk_14[ctx->unk_2C].unk_1C[ctx->unk_30];
     lack = actor->unk_10 - actor->unk_C;
     n = lack / 2 / grp->unk_A + 1;
     share = unit->unk_C;
@@ -2963,8 +2963,8 @@ s32 func_80049D50( UnkUnit_80071C48 *unit, s32 id, s32 group )
     s32 share;
 
     ctx = D_800D2DB8;
-    grp = &ctx->unk_64[group];
-    actor = &ctx->unk_64[ctx->unk_2C].unk_1C[ctx->unk_30];
+    grp = &ctx->unk_50.unk_14[group];
+    actor = &ctx->unk_50.unk_14[ctx->unk_2C].unk_1C[ctx->unk_30];
     n = ( rand() % 21 + 10 ) / grp->unk_A + 1;
     share = unit->unk_14;
     if ( n < share ) {
@@ -3265,7 +3265,7 @@ func_8004A4E4
 
 Runs the acting unit's entry command (its unk_128) through the D_800C839C handlers: ids 6, 7
 and 0x29 once, on the acting unit; the others on the target (group unk_4, slot unk_6), or on
-every unit of the target groups when the slot is negative (every group in ctx->unk_54 when the
+every unit of the target groups when the slot is negative (every group in ctx->unk_50.unk_4 when the
 group is too). A target must be alive (unk_C) unless the id is 4, 0x24 or 0x47; a target
 with flag 0x40 only shows the effect when func_80081ED4 lets it through, which otherwise gives
 func_8004A964 instead of the handler. Ids 0x33 and 0x3C then show what the acting unit gained.
@@ -3285,7 +3285,7 @@ s32 func_8004A4E4( UnkCtx_80071C48 *ctx )
     s32 k;
     s32 id;
 
-    actor = &ctx->unk_64[ctx->unk_2C].unk_1C[ctx->unk_30];
+    actor = &ctx->unk_50.unk_14[ctx->unk_2C].unk_1C[ctx->unk_30];
     id = actor->unk_128->unk_1;
     if ( func_8004A45C( ctx, actor ) ) {
         return 1;
@@ -3299,16 +3299,16 @@ s32 func_8004A4E4( UnkCtx_80071C48 *ctx )
         if ( actor->unk_128->unk_6 < 0 ) {
             if ( actor->unk_128->unk_4 < 0 ) {
                 first = 0;
-                end = ctx->unk_50;
+                end = ctx->unk_50.unk_0;
             } else {
                 first = actor->unk_128->unk_4;
                 end = first + 1;
             }
             for ( k = first; k < end; k++ ) {
-                group = actor->unk_128->unk_4 < 0 ? ctx->unk_54[k] : actor->unk_128->unk_4;
-                for ( i = 0; i < ctx->unk_64[group].unk_A; i++ ) {
-                    slot = ctx->unk_64[group].unk_C[i];
-                    unit = &ctx->unk_64[group].unk_1C[slot];
+                group = actor->unk_128->unk_4 < 0 ? ctx->unk_50.unk_4[k] : actor->unk_128->unk_4;
+                for ( i = 0; i < ctx->unk_50.unk_14[group].unk_A; i++ ) {
+                    slot = ctx->unk_50.unk_14[group].unk_C[i];
+                    unit = &ctx->unk_50.unk_14[group].unk_1C[slot];
                     if ( unit->unk_C != 0 || id == 4 || id == 0x24 || id == 0x47 ) {
                         if ( !( unit->unk_100 & 0x40 ) ) {
                             if ( func_80081ED4( ctx, group, slot, id ) ) {
@@ -3325,7 +3325,7 @@ s32 func_8004A4E4( UnkCtx_80071C48 *ctx )
         } else {
             slot = actor->unk_128->unk_6;
             group = actor->unk_128->unk_4;
-            unit = &ctx->unk_64[group].unk_1C[slot];
+            unit = &ctx->unk_50.unk_14[group].unk_1C[slot];
             if ( unit->unk_C != 0 || id == 4 || id == 0x24 || id == 0x47 ) {
                 if ( !( unit->unk_100 & 0x40 ) ) {
                     if ( func_80081ED4( ctx, group, slot, id ) ) {

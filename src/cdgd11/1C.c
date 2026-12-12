@@ -66,11 +66,11 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         } else if ( obj->unk_A38.unk_14 == 85 ) {
             unit->unk_18D++;
             func_8017C5CC( ctx, obj );
-            for ( i = 0; i < ctx->unk_50; i++ ) {
-                k = ctx->unk_54[i];
-                group = &ctx->unk_64[k];
+            for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+                k = ctx->unk_50.unk_4[i];
+                group = &ctx->unk_50.unk_14[k];
                 for ( j = 0; j < group->unk_A; j++ ) {
-                    func_8017CBF8( ctx, unit, &ctx->unk_64[k].unk_1C[group->unk_C[j]],
+                    func_8017CBF8( ctx, unit, &ctx->unk_50.unk_14[k].unk_1C[group->unk_C[j]],
                                    &obj->unk_0.unk_C );
                 }
             }
@@ -738,11 +738,11 @@ void func_8017D8A8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     } else {
         rec->unk_0 = 0;
         D_800D3034--;
-        for ( i = 0; i < ctx->unk_50; i++ ) {
-            k = ctx->unk_54[i];
-            group = &ctx->unk_64[k];
+        for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+            k = ctx->unk_50.unk_4[i];
+            group = &ctx->unk_50.unk_14[k];
             for ( j = 0; j < group->unk_A; j++ ) {
-                func_800A2470( ctx, &ctx->unk_64[k].unk_1C[group->unk_C[j]], 6, 1, 0xA );
+                func_800A2470( ctx, &ctx->unk_50.unk_14[k].unk_1C[group->unk_C[j]], 6, 1, 0xA );
             }
         }
     }

@@ -61,14 +61,14 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         if ( !D_8017DAA8 ) {
             if ( obj->unk_A38.unk_14 == 23 && !D_8017DAAC ) {
                 D_8017DAAC = 1;
-                group = &ctx->unk_64[ctx->unk_54[0]];
+                group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
                 target = &group->unk_1C[group->unk_C[0]];
                 func_8017D044( ctx, unit, target, &obj->unk_0.unk_C );
                 func_8017C598( ctx, obj );
             }
         } else if ( obj->unk_A38.unk_14 == 20 && !D_8017DAAC ) {
             D_8017DAAC = 1;
-            group = &ctx->unk_64[ctx->unk_54[0]];
+            group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
             target = &group->unk_1C[group->unk_C[0]];
             func_8017D044( ctx, unit, target, &obj->unk_0.unk_C );
             func_8017D554( ctx, unit, target );

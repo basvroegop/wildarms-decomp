@@ -36,7 +36,7 @@ s32 func_80081ED4( UnkCtx_80071C48 *ctx, s32 group, s32 slot, s32 id )
 
     ret = 0;
     if ( D_800173E4[id].unk_D ) {
-        unit = &ctx->unk_64[group].unk_1C[slot];
+        unit = &ctx->unk_50.unk_14[group].unk_1C[slot];
         if ( func_800705D0( unit->unk_1D, 17 ) || func_800705D0( unit->unk_F5, 14 ) ) {
             ret = 1;
         }
@@ -229,11 +229,11 @@ s32 func_8008225C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             case 1:
             case 4:
                 if ( unit->unk_128->unk_4 == -1 ) {
-                    for ( i = 0; i < ctx->unk_50; i++ ) {
-                        k = ctx->unk_54[i];
-                        group = &ctx->unk_64[k];
+                    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+                        k = ctx->unk_50.unk_4[i];
+                        group = &ctx->unk_50.unk_14[k];
                         for ( j = 0; j < group->unk_A; j++ ) {
-                            target = &ctx->unk_64[k].unk_1C[group->unk_C[j]];
+                            target = &ctx->unk_50.unk_14[k].unk_1C[group->unk_C[j]];
                             if ( D_800D2AA0 == 1 ) {
                                 func_8017C000( ctx, unit, target );
                             } else {
@@ -243,9 +243,9 @@ s32 func_8008225C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                     }
                 } else if ( unit->unk_128->unk_6 == -1 ) {
                     k = unit->unk_128->unk_4;
-                    group = &ctx->unk_64[k];
+                    group = &ctx->unk_50.unk_14[k];
                     for ( j = 0; j < group->unk_A; j++ ) {
-                        target = &ctx->unk_64[k].unk_1C[group->unk_C[j]];
+                        target = &ctx->unk_50.unk_14[k].unk_1C[group->unk_C[j]];
                         if ( D_800D2AA0 == 1 ) {
                             func_8017C000( ctx, unit, target );
                         } else {
@@ -253,7 +253,7 @@ s32 func_8008225C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                         }
                     }
                 } else {
-                    target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6];
+                    target = &ctx->unk_50.unk_14[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6];
                     if ( D_800D2AA0 == 1 ) {
                         func_8017C000( ctx, unit, target );
                     } else {
@@ -291,7 +291,7 @@ s32 func_8008225C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     case 4:
         switch ( unit->unk_128->unk_0 ) {
         case 1:
-            target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6];
+            target = &ctx->unk_50.unk_14[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6];
             func_8006D158( &unit->unk_194, unit->unk_104 + target->unk_104 );
             if ( unit->unk_100 & 0x2 ) {
                 func_8007B744( ctx, unit, 0 );
@@ -335,7 +335,7 @@ s32 func_800829C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     UnkUnit_80071C48    *target;
 
     slot = ctx->unk_30;
-    target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6];
+    target = &ctx->unk_50.unk_14[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6];
     switch ( unit->unk_18D ) {
     case 0:
         if ( func_8007BD28( ctx ) ) {
@@ -507,8 +507,8 @@ s32 func_80082ED0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 func_80083078
 
 A unit's turn under state 0x28 (a handler of the unit table). Step 0: the unit's target is
-ctx->unk_64[unk_12C].unk_1C[unk_12E]; when the target's command is none (0xFF) and the unit has
-state 0x28, the state's value unk_5C[0x28] drops by func_8006C180 of twice the target's stat
+ctx->unk_50.unk_14[unk_12C].unk_1C[unk_12E]; when the target's command is none (0xFF) and the unit
+has state 0x28, the state's value unk_5C[0x28] drops by func_8006C180 of twice the target's stat
 unk_DE[4] (10 percent); at 0 the state goes and func_800A33B0 runs for the unit alone, else
 against the target; then the unit's next handler is 0x15. Otherwise, with flag 0x100 or a none
 command of the target with unk_6 set, an idle unit (unk_0 0) and state 0x2B, the model plays
@@ -528,7 +528,7 @@ s32 func_80083078( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 
     if ( unit->unk_18D == 0 ) {
         unit->unk_18D++;
-        target = &ctx->unk_64[unit->unk_12C].unk_1C[unit->unk_12E];
+        target = &ctx->unk_50.unk_14[unit->unk_12C].unk_1C[unit->unk_12E];
         if ( target->unk_128->unk_0 == 0xFF && func_800705D0( unit->unk_1D, 0x28 ) ) {
             unit->unk_5C[0x28] -= func_8006C180( target->unk_DE[4] * 2, 10, 0 );
             if ( unit->unk_5C[0x28] > 0 ) {
@@ -586,7 +586,7 @@ s32 func_800832AC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         if ( unit->unk_154 >= 0 && !func_800705D0( unit->unk_1D, 9 ) ) {
             func_8007DDBC( 4, ctx->unk_2C, ctx->unk_30 );
         }
-        group = &ctx->unk_64[unit->unk_12C];
+        group = &ctx->unk_50.unk_14[unit->unk_12C];
         if ( ( group->unk_1C + unit->unk_12E )->unk_128->unk_6 == 0
              || unit->unk_0 != 0 || !func_800705D0( unit->unk_1D, 43 ) ) {
             func_800808A8( unit, 5 );
@@ -618,7 +618,7 @@ s32 func_800833C8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     UnkGroup_80071C48 *group;
 
     if ( unit->unk_18D == 0 ) {
-        group = &ctx->unk_64[unit->unk_12C];
+        group = &ctx->unk_50.unk_14[unit->unk_12C];
         if ( ( group->unk_1C + unit->unk_12E )->unk_128->unk_0 == 0xFF
              && func_800705D0( unit->unk_1D, 29 ) ) {
             func_80070670( unit, unit->unk_1D, 29 );
@@ -666,7 +666,7 @@ s32 func_80083580( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     UnkGroup_80071C48 *group;
     UnkGroup_80071C48 *party;
 
-    group = &ctx->unk_64[unit->unk_12C];
+    group = &ctx->unk_50.unk_14[unit->unk_12C];
     party = ctx->unk_25E8;
     if ( ( group->unk_1C + unit->unk_12E )->unk_128->unk_6 != 0
          && func_800705D0( party->unk_1C[0].unk_1D, 43 ) ) {
@@ -704,7 +704,7 @@ s32 func_80083580( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         func_800808A8( unit, 7 );
     } else {
         func_8006C250( &unit->unk_194 );
-        if ( ctx->unk_64[unit->unk_12C].unk_1C[unit->unk_12E].unk_18E == 4 ) {
+        if ( ctx->unk_50.unk_14[unit->unk_12C].unk_1C[unit->unk_12E].unk_18E == 4 ) {
             unit->unk_154 = -1;
             func_8007DDBC( 6, ctx->unk_2C, ctx->unk_30 );
             unit->unk_194.unk_2C = unit->unk_194.unk_C;
@@ -805,14 +805,14 @@ void func_80083B1C( UnkCtx_80071C48 *ctx, UnkCmd_8008EE10 *cmd )
     cmd->unk_0 = 1;
     cmd->unk_1 = 0;
     if ( cmd->unk_4 < 0 || cmd->unk_4 == 4 ) {
-        r = ctx->unk_50 != 0 ? rand() % ctx->unk_50 : 0;
-        group = ctx->unk_54[r];
+        r = ctx->unk_50.unk_0 != 0 ? rand() % ctx->unk_50.unk_0 : 0;
+        group = ctx->unk_50.unk_4[r];
     } else {
         group = cmd->unk_4;
     }
     if ( cmd->unk_6 < 0 ) {
-        r = ctx->unk_64[group].unk_A != 0 ? rand() % ctx->unk_64[group].unk_A : 0;
-        slot = ctx->unk_64[group].unk_C[r];
+        r = ctx->unk_50.unk_14[group].unk_A != 0 ? rand() % ctx->unk_50.unk_14[group].unk_A : 0;
+        slot = ctx->unk_50.unk_14[group].unk_C[r];
     } else {
         slot = cmd->unk_6;
     }
@@ -884,9 +884,9 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             if ( unit->unk_128->unk_1 == 0xB ) {
                 kind = 0xB;
                 group = unit->unk_128->unk_4;
-                for ( i = 0; i < ctx->unk_64[group].unk_A; i++ ) {
-                    k = ctx->unk_64[group].unk_C[i];
-                    target = &ctx->unk_64[group].unk_1C[k];
+                for ( i = 0; i < ctx->unk_50.unk_14[group].unk_A; i++ ) {
+                    k = ctx->unk_50.unk_14[group].unk_C[i];
+                    target = &ctx->unk_50.unk_14[group].unk_1C[k];
                     if ( func_800705D0( target->unk_1D, 3 ) ) {
                         kind = 0x20;
                         break;
@@ -922,7 +922,7 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 } else {
                     cmd = unit->unk_128;
                     if ( cmd->unk_1 == 0 || cmd->unk_1 == 5 ) {
-                        target = &ctx->unk_64[cmd->unk_4].unk_1C[cmd->unk_6];
+                        target = &ctx->unk_50.unk_14[cmd->unk_4].unk_1C[cmd->unk_6];
                         dist = unit->unk_104 + target->unk_104;
                         func_8006D158( &unit->unk_194, dist );
                         func_8007D184( ctx, unit, target );

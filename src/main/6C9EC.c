@@ -74,7 +74,7 @@ void func_8007D660( id, group, slot, arg3, arg4, arg5 )
             strcat( D_800DCA98, D_80019DAC[id] );
             func_8007D60C( box, id );
         } else {
-            strcpy( D_800DCA98, D_8001A434[ctx->unk_64[group].unk_8] );
+            strcpy( D_800DCA98, D_8001A434[ctx->unk_50.unk_14[group].unk_8] );
             strcat( D_800DCA98, D_80019DAC[id] );
             func_8007D60C( box, id );
         }
@@ -92,7 +92,7 @@ void func_8007D660( id, group, slot, arg3, arg4, arg5 )
         func_8007D60C( box, id );
         break;
     case 6:
-        D_8010DFB8.unk_0[0].str = D_8001A434[ctx->unk_64[group].unk_8];
+        D_8010DFB8.unk_0[0].str = D_8001A434[ctx->unk_50.unk_14[group].unk_8];
         D_8010DFB8.unk_0[1].str = D_80011ABC[slot];
         strcpy( D_800DCA98, D_8001BB48[arg3] + 1 );
         func_8007D60C( box, id );
@@ -306,8 +306,8 @@ void func_8007DDBC( s32 kind, s32 group, s32 slot )
     case 4:
     case 5:
     case 6:
-        value = ctx->unk_64[group].unk_1C[slot].unk_154;
-        id = ctx->unk_64[group].unk_1C[slot].unk_1D0;
+        value = ctx->unk_50.unk_14[group].unk_1C[slot].unk_154;
+        id = ctx->unk_50.unk_14[group].unk_1C[slot].unk_1D0;
         if ( ( num->unk_4 == 4 || num->unk_4 == 5 ) && value < 0 ) {
             value = -value;
         }
@@ -354,7 +354,7 @@ void func_8007E088( u_long *ot, unkPanel_t *panel, s32 id, s32 arg3 )
 ================
 func_8007E160
 
-Lists every unit of the groups in ctx->unk_54 as a group (its place in unk_54) and a slot;
+Lists every unit of the groups in ctx->unk_50.unk_4 as a group (its place in unk_4) and a slot;
 the four entries of each list start as 0xFF
 ================
 */
@@ -370,10 +370,10 @@ void func_8007E160( u8 *groups, u8 *slots, UnkCtx_80071C48 *ctx )
         groups[i] = 0xFF;
     }
     n = 0;
-    for ( i = 0; i < ctx->unk_50; i++ ) {
-        group = ctx->unk_54[i];
+    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+        group = ctx->unk_50.unk_4[i];
         j = 0;
-        while ( j < ctx->unk_64[group].unk_A ) {
+        while ( j < ctx->unk_50.unk_14[group].unk_A ) {
             groups[n] = i;
             slots[n++] = j++;
         }
@@ -606,7 +606,7 @@ Copies the party list D_80134BD8 into group 4's unk_C
 */
 void func_8007E934( void )
 {
-    memcpy( D_800D2DB8->unk_64[4].unk_C, &D_80134BD8, sizeof( D_80134BD8 ) );
+    memcpy( D_800D2DB8->unk_50.unk_14[4].unk_C, &D_80134BD8, sizeof( D_80134BD8 ) );
 }
 
 /*
@@ -878,14 +878,14 @@ void func_8007EFE8( unkWindow_t *win, u8 *groups, u8 *slots, s32 slot, s32 arg4 
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_4 = -1;
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_6 = -1;
     } else if ( win->unk_1C & 0x800 ) {
-        group = ctx->unk_54[win->unk_24[1]];
+        group = ctx->unk_50.unk_4[win->unk_24[1]];
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_4 = group;
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_6 = -1;
     } else {
-        group = ctx->unk_54[groups[win->unk_24[1]]];
+        group = ctx->unk_50.unk_4[groups[win->unk_24[1]]];
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_4 = group;
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_6 =
-            ctx->unk_64[group].unk_C[slots[win->unk_24[1]]];
+            ctx->unk_50.unk_14[group].unk_C[slots[win->unk_24[1]]];
     }
 }
 
@@ -1202,7 +1202,7 @@ void func_8007F710( UnkUnit_80071C48 *unit )
 func_8007FA2C
 
 Runs func_8007F5E0 and func_80080284 with flag on every party unit (and func_8007054C) and on
-every unit of the groups in ctx->unk_54
+every unit of the groups in ctx->unk_50.unk_4
 
 ================
 */
@@ -1223,8 +1223,8 @@ void func_8007FA2C( s32 flag )
         func_80080284( unit, flag );
         func_8007054C( unit, flag );
     }
-    for ( i = 0; i < ctx->unk_50; i++ ) {
-        group = &ctx->unk_64[ctx->unk_54[i]];
+    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+        group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
         for ( j = 0; j < group->unk_A; j++ ) {
             id = group->unk_C[j];
             unit = &group->unk_1C[id];
@@ -1864,7 +1864,7 @@ s32 func_80080BD4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 flags )
 func_80080D0C
 
 func_80080BD4 with kind for the unit of group and slot: every unit of the group with slot -1,
-every unit of the groups in ctx->unk_54 with group -1
+every unit of the groups in ctx->unk_50.unk_4 with group -1
 ================
 */
 void func_80080D0C( UnkCtx_80071C48 *ctx, s32 group, s32 slot, s32 kind )
@@ -1874,19 +1874,19 @@ void func_80080D0C( UnkCtx_80071C48 *ctx, s32 group, s32 slot, s32 kind )
     s32 j;
 
     if ( group == -1 ) {
-        for ( i = 0; i < ctx->unk_50; i++ ) {
-            grp = &ctx->unk_64[ctx->unk_54[i]];
+        for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+            grp = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
             for ( j = 0; j < grp->unk_A; j++ ) {
                 func_80080BD4( ctx, &grp->unk_1C[grp->unk_C[j]], kind );
             }
         }
     } else if ( slot == -1 ) {
-        grp = &ctx->unk_64[group];
+        grp = &ctx->unk_50.unk_14[group];
         for ( j = 0; j < grp->unk_A; j++ ) {
             func_80080BD4( ctx, &grp->unk_1C[grp->unk_C[j]], kind );
         }
     } else {
-        func_80080BD4( ctx, &ctx->unk_64[group].unk_1C[slot], kind );
+        func_80080BD4( ctx, &ctx->unk_50.unk_14[group].unk_1C[slot], kind );
     }
 }
 
@@ -1985,7 +1985,7 @@ s32 func_80080F94( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 
     s32 damage;
     s32 left;
 
-    src = &ctx->unk_64[group].unk_1C[slot];
+    src = &ctx->unk_50.unk_14[group].unk_1C[slot];
     damage = src->unk_154;
     if ( damage >= 0 ) {
         left = unit->unk_C - damage;
@@ -2096,9 +2096,9 @@ s32 func_80081074( UnkCtx_80071C48 *ctx, s32 mode )
         }
     }
     n = 0;
-    for ( i = 0; i < ctx->unk_50; i++ ) {
-        group = ctx->unk_54[i];
-        grp = &ctx->unk_64[group];
+    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+        group = ctx->unk_50.unk_4[i];
+        grp = &ctx->unk_50.unk_14[group];
         ctx->unk_2C = group;
         for ( j = 0; j < grp->unk_A; j++, n++ ) {
             slot = grp->unk_C[j];
@@ -2183,7 +2183,7 @@ s32 func_80081634( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     if ( !func_800708E0( ctx, unit->unk_2, unit->unk_0, 1 ) ) {
         return 0;
     }
-    target = &ctx->unk_64[unit->unk_12C].unk_1C[unit->unk_12E];
+    target = &ctx->unk_50.unk_14[unit->unk_12C].unk_1C[unit->unk_12E];
     if ( target->unk_128->unk_0 != 1 && target->unk_128->unk_0 != 0xFF ) {
         return 0;
     }
@@ -2412,7 +2412,7 @@ s32 func_80081D3C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 flag )
 {
     UnkUnit_80071C48 *unit;
 
-    unit = &ctx->unk_64[ctx->unk_2C].unk_1C[ctx->unk_30];
+    unit = &ctx->unk_50.unk_14[ctx->unk_2C].unk_1C[ctx->unk_30];
     if ( flag ) {
         if ( unit->unk_100 & 0x40 ) {
             target->unk_100 |= 0x80;

@@ -154,15 +154,15 @@ void func_80079324( UnkCtx_80071C48 *ctx, s32 mask )
 // NON_MATCHING: exact but for the unused search loop: here it leaves an 8-byte phantom slot
 // (frame 0x48, retail 0x40) and swaps i and the unk_54 cursor ($a1/$a2). The unit local (as in
 // func_8006E3D0) gives retail's address order in its index. The slot is the pseudo of the
-// loop's copied entry test (i < ctx->unk_50): combine folds i = 0 into it (blez) and leaves a
+// loop's copied entry test (i < ctx->unk_50.unk_0): combine folds i = 0 into it (blez) and leaves a
 // USE of the dead pseudo after the code label that ends the early-return block, and reload
 // gives it a slot (func_8006E3D0 has no label before its loop). Tried: while, goto, continue,
-// nested ifs, an if/else instead of the return, a local bound, ctx->unk_50 > i, ++i, the
+// nested ifs, an if/else instead of the return, a local bound, ctx->unk_50.unk_0 > i, ++i, the
 // unit taken before the unk_A test, local order. Permuter (2026-12-01, decl and control with
 // stack diffs, 10 minutes): only do { } while ( 0 ) around the group (fixes the swap, not the
 // slot; Section F).
-// Lane 69: an id local for ctx->unk_54[i], ctx->unk_64 + index, a while with i++ first, unk_A > 0:
-// none removes the slot. EU (cdk) has the same 72-byte frame as ours, so US's source differs here
+// Lane 69: an id local for ctx->unk_50.unk_4[i], ctx->unk_50.unk_14 + index, a while with i++
+// first, unk_A > 0: none removes the slot. EU (cdk) has the same 72-byte frame as ours, so US's source differs here
 /*
 ================
 func_80079348
@@ -189,8 +189,8 @@ void func_80079348( UnkCtx_80071C48 *ctx )
         return;
     }
     // R36: the search's result is not used, as in retail
-    for ( i = 0; i < ctx->unk_50; i++ ) {
-        group = &ctx->unk_64[ctx->unk_54[i]];
+    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+        group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
         if ( group->unk_A != 0 ) {
             unit = &group->unk_1C[group->unk_C[0]];
             if ( unit->unk_8->unk_88 & 0x8000 ) {
@@ -2022,7 +2022,7 @@ void func_8007D1B8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
         func_8006FC2C( ctx, unit, cmd->unk_4, -1, &pos );
         func_8007C8B0( ctx, pos, 0 );
     } else {
-        func_8007D11C( ctx, &ctx->unk_64[cmd->unk_4].unk_1C[cmd->unk_6] );
+        func_8007D11C( ctx, &ctx->unk_50.unk_14[cmd->unk_4].unk_1C[cmd->unk_6] );
     }
 }
 

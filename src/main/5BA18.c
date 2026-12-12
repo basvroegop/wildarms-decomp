@@ -526,8 +526,8 @@ void func_8006D32C( s32 arg0, UnkCtx_80071C48 *ctx )
     s32 i;
     s32 j;
 
-    for ( i = 0; i < ctx->unk_50; i++ ) {
-        group = &ctx->unk_64[ctx->unk_54[i]];
+    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+        group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
         for ( j = 0; j < group->unk_A; j++ ) {
             func_8006D258( arg0, group->unk_1C[group->unk_C[j]].unk_1D0, ctx );
         }
@@ -555,7 +555,7 @@ void func_8006D420( UnkCtx_80071C48 *ctx )
     UnkObj_8008E14C     *obj;
     s32                 i;
 
-    grp = &ctx->unk_64[4];
+    grp = &ctx->unk_50.unk_14[4];
     for ( i = 0; i < grp->unk_A; i++ ) {
         unit = &grp->unk_1C[grp->unk_C[i]];
         obj = &D_800D2C3C[unit->unk_1D0];
@@ -852,7 +852,7 @@ void func_8006DDBC( unkWindow_t *win, s32 group, s32 slot, s32 i )
     UnkGroup_80071C48 *grp;
     UnkUnit_80071C48 *unit;
 
-    grp = &D_800D2DB8->unk_64[group];
+    grp = &D_800D2DB8->unk_50.unk_14[group];
     unit = &grp->unk_1C[slot];
     unit->unk_110[i].unk_0 = 0;
     unit->unk_110[i].unk_1 = 0;
@@ -874,7 +874,7 @@ void func_8006DE08( unkWindow_t *win, s32 group, s32 slot )
     ctx = D_800D2DB8;
     func_8006DDBC( win, group, slot, 0 );
     func_8006DDBC( win, group, slot, 1 );
-    grp = &ctx->unk_64[group];
+    grp = &ctx->unk_50.unk_14[group];
     unit = &grp->unk_1C[slot];
     unit->unk_10D = 0;
 }
@@ -886,7 +886,7 @@ func_8006DEA4
 */
 void func_8006DEA4( unkWindow_t *win, s32 group, s32 slot )
 {
-    func_800808E0( &D_800D2DB8->unk_64[group].unk_1C[slot], 2 );
+    func_800808E0( &D_800D2DB8->unk_50.unk_14[group].unk_1C[slot], 2 );
 }
 
 /*
@@ -1013,7 +1013,7 @@ void func_8006E1AC( void )
     s32 j;
     s32 k;
 
-    party = &D_800D2DB8->unk_64[4];
+    party = &D_800D2DB8->unk_50.unk_14[4];
     for ( i = 0; i < 3; i++ ) {
         party->unk_1C[i].unk_150 = 0xFF;
     }
@@ -1063,8 +1063,8 @@ s32 func_8006E36C( void )
 
     ctx = D_800D2DB8;
     n = 0;
-    for ( i = 0; i < ctx->unk_50; i++ ) {
-        n += ctx->unk_64[ctx->unk_54[i]].unk_A;
+    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+        n += ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]].unk_A;
     }
     return n;
 }
@@ -1085,8 +1085,8 @@ s32 func_8006E3D0( UnkCtx_80071C48 *ctx, s32 mean )
     s32 n;
 
     n = 0;
-    for ( i = 0; i < ctx->unk_50; i++ ) {
-        group = &ctx->unk_64[ctx->unk_54[i]];
+    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+        group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
         if ( group->unk_A != 0 ) {
             unit = &group->unk_1C[group->unk_C[0]];
             if ( mean ) {
@@ -1139,8 +1139,8 @@ void func_8006E4D8( UnkCtx_80071C48 *ctx )
     }
     level[0] /= D_800D2E68;
     level[1] = 0;
-    for ( i = 0; i < ctx->unk_50; i++ ) {
-        grp = &ctx->unk_64[ctx->unk_54[i]];
+    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+        grp = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
         for ( j = 0; j < grp->unk_A; j++ ) {
             id = grp->unk_C[j];
             level[1] += grp->unk_1C[id].unk_DE[3];
@@ -1168,7 +1168,7 @@ void func_8006E4D8( UnkCtx_80071C48 *ctx )
     }
     for ( i = 0; i < D_800D2E68; i++ ) {
         id = D_80134BD8.unk_0[i];
-        unit = &ctx->unk_64[4].unk_1C[id];
+        unit = &ctx->unk_50.unk_14[4].unk_1C[id];
         if ( unit->unk_C != 0 && func_800705D0( unit->unk_F5, 13 ) ) {
             ctx->unk_38 &= ~0x2;
             return;
@@ -1220,8 +1220,8 @@ s32 func_8006E84C( UnkCtx_80071C48 *ctx )
         level[0] /= D_800D2E68;
         level[1] = 0;
         chance /= D_800D2E68;
-        for ( i = 0; i < ctx->unk_50; i++ ) {
-            group = &ctx->unk_64[ctx->unk_54[i]];
+        for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+            group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
             for ( j = 0; j < group->unk_A; j++ ) {
                 level[1] += group->unk_1C[group->unk_C[j]].unk_1C;
             }
@@ -1285,12 +1285,12 @@ s32 func_8006EB1C( void )
         party[ctx->unk_25E8->unk_1C[id].unk_150] = id;
     }
     k = 0;
-    for ( i = 0; i < ctx->unk_50; i++ ) {
-        group = ctx->unk_54[i];
-        for ( j = 0; j < ctx->unk_64[group].unk_A; j++, k++ ) {
-            id = ctx->unk_64[group].unk_C[j];
+    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+        group = ctx->unk_50.unk_4[i];
+        for ( j = 0; j < ctx->unk_50.unk_14[group].unk_A; j++, k++ ) {
+            id = ctx->unk_50.unk_14[group].unk_C[j];
             ids[k] = ( group << 8 ) | ( id & 0xFF );
-            speeds[k] = ctx->unk_64[group].unk_1C[id].unk_DE[3];
+            speeds[k] = ctx->unk_50.unk_14[group].unk_1C[id].unk_DE[3];
         }
     }
     n = k;
@@ -1567,7 +1567,7 @@ void func_8006F638( UnkCtx_80071C48 *ctx, s32 group, s32 slot )
     s32 i;
     s32 j;
 
-    grp = &ctx->unk_64[group];
+    grp = &ctx->unk_50.unk_14[group];
     for ( i = j = 0; i < grp->unk_A; i++, j++ ) {
         if ( grp->unk_C[i] == slot ) {
             j++;
@@ -1575,13 +1575,13 @@ void func_8006F638( UnkCtx_80071C48 *ctx, s32 group, s32 slot )
         grp->unk_C[i] = grp->unk_C[j];
     }
     if ( --grp->unk_A == 0 ) {
-        for ( i = j = 0; i < ctx->unk_50; i++, j++ ) {
-            if ( ctx->unk_54[i] == group ) {
+        for ( i = j = 0; i < ctx->unk_50.unk_0; i++, j++ ) {
+            if ( ctx->unk_50.unk_4[i] == group ) {
                 j++;
             }
-            ctx->unk_54[i] = ctx->unk_54[j];
+            ctx->unk_50.unk_4[i] = ctx->unk_50.unk_4[j];
         }
-        ctx->unk_50--;
+        ctx->unk_50.unk_0--;
     }
 }
 
@@ -1626,9 +1626,9 @@ s32 func_8006F804( UnkCtx_80071C48 *ctx, s32 group, s32 slot )
         return 1;
     }
     if ( slot != -1 ) {
-        return func_8006F734( &ctx->unk_64[group].unk_1C[slot] ) != 0;
+        return func_8006F734( &ctx->unk_50.unk_14[group].unk_1C[slot] ) != 0;
     }
-    return ctx->unk_64[group].unk_A != 0;
+    return ctx->unk_50.unk_14[group].unk_A != 0;
 }
 
 /*
@@ -1642,13 +1642,13 @@ void func_8006F880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
 
     group = unit->unk_128->unk_4;
     if ( unit->unk_128->unk_6 == -1 ) {
-        unit->unk_128->unk_4 = ctx->unk_54[0];
-    } else if ( ctx->unk_64[group].unk_A == 0 ) {
-        group = ctx->unk_54[0];
+        unit->unk_128->unk_4 = ctx->unk_50.unk_4[0];
+    } else if ( ctx->unk_50.unk_14[group].unk_A == 0 ) {
+        group = ctx->unk_50.unk_4[0];
         unit->unk_128->unk_4 = group;
-        unit->unk_128->unk_6 = ctx->unk_64[group].unk_C[0];
+        unit->unk_128->unk_6 = ctx->unk_50.unk_14[group].unk_C[0];
     } else {
-        unit->unk_128->unk_6 = ctx->unk_64[group].unk_C[0];
+        unit->unk_128->unk_6 = ctx->unk_50.unk_14[group].unk_C[0];
     }
 }
 
@@ -1678,8 +1678,8 @@ s32 func_8006F900( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkMove_8006C25
     }
     if ( group == -1 ) {
         n = 0;
-        for ( i = 0; i < ctx->unk_50; i++ ) {
-            grp = &ctx->unk_64[ctx->unk_54[i]];
+        for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+            grp = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
             for ( j = 0; j < grp->unk_A; j++ ) {
                 target = &grp->unk_1C[grp->unk_C[j]];
                 move->unk_2C.vx += target->unk_194.unk_2C.vx;
@@ -1692,7 +1692,7 @@ s32 func_8006F900( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkMove_8006C25
         move->unk_2C.vy /= n;
         move->unk_2C.vz /= n;
     } else if ( slot == -1 ) {
-        grp = &ctx->unk_64[group];
+        grp = &ctx->unk_50.unk_14[group];
         n = 0;
         for ( i = 0; i < grp->unk_A; i++ ) {
             target = &grp->unk_1C[grp->unk_C[i]];
@@ -1705,9 +1705,9 @@ s32 func_8006F900( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkMove_8006C25
         move->unk_2C.vy /= n;
         move->unk_2C.vz /= n;
     } else if ( unit->unk_100 & 0x4 ) {
-        func_8006CF34( move, &ctx->unk_64[group].unk_1C[slot].unk_158 );
+        func_8006CF34( move, &ctx->unk_50.unk_14[group].unk_1C[slot].unk_158 );
     } else {
-        move->unk_2C = ctx->unk_64[group].unk_1C[slot].unk_194.unk_2C;
+        move->unk_2C = ctx->unk_50.unk_14[group].unk_1C[slot].unk_194.unk_2C;
     }
 }
 
@@ -1736,8 +1736,8 @@ s32 func_8006FC2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 
     }
     if ( group == -1 ) {
         n = 0;
-        for ( i = 0; i < ctx->unk_50; i++ ) {
-            grp = &ctx->unk_64[ctx->unk_54[i]];
+        for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+            grp = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
             for ( j = 0; j < grp->unk_A; j++ ) {
                 target = &grp->unk_1C[grp->unk_C[j]];
                 pos->vx += target->unk_194.unk_2C.vx;
@@ -1753,7 +1753,7 @@ s32 func_8006FC2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 
             pos->vz /= n;
         }
     } else if ( slot == -1 ) {
-        grp = &ctx->unk_64[group];
+        grp = &ctx->unk_50.unk_14[group];
         n = 0;
         for ( i = 0; i < grp->unk_A; i++ ) {
             target = &grp->unk_1C[grp->unk_C[i]];
@@ -1769,7 +1769,7 @@ s32 func_8006FC2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 
             pos->vz /= n;
         }
     } else if ( group >= 0 && slot >= 0 ) {
-        target = &ctx->unk_64[group].unk_1C[slot];
+        target = &ctx->unk_50.unk_14[group].unk_1C[slot];
         *pos = target->unk_194.unk_2C;
         func_8006CEF4( pos, &target->unk_168 );
     }
@@ -1785,7 +1785,7 @@ s32 func_8006FF60( UnkCtx_80071C48 *ctx, s32 group, s32 slot, s32 arg3 )
     if ( group == -1 || slot == -1 ) {
         return 7;
     }
-    return ctx->unk_64[group].unk_1C[slot].unk_104 + arg3;
+    return ctx->unk_50.unk_14[group].unk_1C[slot].unk_104 + arg3;
 }
 
 /*
@@ -2081,7 +2081,7 @@ s32 func_800706E0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 
     if ( group < 0 || slot < 0 ) {
         return 0;
     }
-    target = &ctx->unk_64[group].unk_1C[slot];
+    target = &ctx->unk_50.unk_14[group].unk_1C[slot];
     if ( target->unk_0 == 1 && target->unk_2 == 4 && target->unk_F9 == 3 ) {
         return 0;
     }
@@ -2133,7 +2133,7 @@ s32 func_800708E0( UnkCtx_80071C48 *ctx, s32 group, s32 slot, s32 kind )
     s32 i;
     s32 ok;
 
-    grp = &ctx->unk_64[group];
+    grp = &ctx->unk_50.unk_14[group];
     unit = &grp->unk_1C[slot];
     ok = 1;
     for ( i = 0; i < 7; i++ ) {
@@ -2172,7 +2172,7 @@ s32 func_800709D0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 
         unit->unk_100 &= ~1;
         return 0;
     }
-    target = &ctx->unk_64[group].unk_1C[slot];
+    target = &ctx->unk_50.unk_14[group].unk_1C[slot];
     kind1 = target->unk_128->unk_0 == 1;
     if ( kind1 ) {
         block = func_8006C054( 100, D_800C8F84[target->unk_DE[8]] );
@@ -2239,7 +2239,7 @@ s32 func_80070B78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     u8                  cmd;
 
     slot = unit->unk_12E;
-    actor = &ctx->unk_64[unit->unk_12C].unk_1C[slot];
+    actor = &ctx->unk_50.unk_14[unit->unk_12C].unk_1C[slot];
     kind = actor->unk_128->unk_0;
     id = actor->unk_128->unk_1;
     if ( func_800705D0( unit->unk_1D, 9 ) ) {
@@ -2803,7 +2803,7 @@ s32 func_80071C10( UnkCtx_80071C48 *ctx, s32 group, s32 slot )
     UnkGroup_80071C48 *grp;
     UnkUnit_80071C48 *unit;
 
-    grp = &ctx->unk_64[group];
+    grp = &ctx->unk_50.unk_14[group];
     unit = &grp->unk_1C[slot];
     return unit->unk_F1;
 }
@@ -2832,9 +2832,9 @@ UnkUnit_80071C48 *func_80071C48( UnkCtx_80071C48 *ctx, s16 *group, s16 *slot, s3
 
     best = highest ? 0 : 0xFFFF;
     n = 0;
-    for ( i = 0; i < ctx->unk_50; i++ ) {
-        id = ctx->unk_54[i];
-        grp = &ctx->unk_64[id];
+    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+        id = ctx->unk_50.unk_4[i];
+        grp = &ctx->unk_50.unk_14[id];
         for ( j = 0; j < grp->unk_A; j++ ) {
             s = grp->unk_C[j];
             unit = &grp->unk_1C[s];
@@ -2861,7 +2861,7 @@ UnkUnit_80071C48 *func_80071C48( UnkCtx_80071C48 *ctx, s16 *group, s16 *slot, s3
     i = rand() % n;
     *group = groups[i];
     *slot = slots[i];
-    return &ctx->unk_64[*group].unk_1C[*slot];
+    return &ctx->unk_50.unk_14[*group].unk_1C[*slot];
 }
 
 /*
@@ -2907,9 +2907,9 @@ UnkGroup_80071C48 *func_80071EAC( UnkCtx_80071C48 *ctx, s16 *group )
     most = 0;
     low = 0xFFFF;
     n = 0;
-    for ( i = 0; i < ctx->unk_50; i++ ) {
-        id = ctx->unk_54[i];
-        grp = &ctx->unk_64[id];
+    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+        id = ctx->unk_50.unk_4[i];
+        grp = &ctx->unk_50.unk_14[id];
         mean = func_80071E14( ctx, grp );
         if ( grp->unk_A == most ) {
             if ( mean == low ) {
@@ -2932,7 +2932,7 @@ UnkGroup_80071C48 *func_80071EAC( UnkCtx_80071C48 *ctx, s16 *group )
     }
     i = rand() % n;
     *group = found[i];
-    return &ctx->unk_64[*group];
+    return &ctx->unk_50.unk_14[*group];
 }
 
 /*
@@ -2956,9 +2956,9 @@ UnkUnit_80071C48 *func_80072048( UnkCtx_80071C48 *ctx, s16 *group, s16 *slot, u8
     s32 j;
 
     n = 0;
-    for ( i = 0; i < ctx->unk_50; i++ ) {
-        id = ctx->unk_54[i];
-        grp = &ctx->unk_64[id];
+    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+        id = ctx->unk_50.unk_4[i];
+        grp = &ctx->unk_50.unk_14[id];
         for ( j = 0; j < grp->unk_A; j++ ) {
             s = grp->unk_C[j];
             unit = &grp->unk_1C[s];
@@ -2973,7 +2973,7 @@ UnkUnit_80071C48 *func_80072048( UnkCtx_80071C48 *ctx, s16 *group, s16 *slot, u8
         i = rand() % n;
         *group = groups[i];
         *slot = slots[i];
-        return &ctx->unk_64[*group].unk_1C[*slot];
+        return &ctx->unk_50.unk_14[*group].unk_1C[*slot];
     }
     return NULL;
 }
@@ -3015,8 +3015,8 @@ s32 func_800721F0( UnkCtx_80071C48 *ctx, s16 value, u8 mask, s32 kind )
         break;
     }
     n = 0;
-    for ( i = 0; i < ctx->unk_50; i++ ) {
-        grp = &ctx->unk_64[ctx->unk_54[i]];
+    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+        grp = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
         for ( j = 0; j < grp->unk_A; j++ ) {
             unit = &grp->unk_1C[grp->unk_C[j]];
             switch ( kind ) {
@@ -3095,7 +3095,7 @@ s32 func_80072488( UnkCtx_80071C48 *ctx, s16 group, u8 mask )
     UnkUnit_80071C48 *unit;
     s16 slot;
 
-    grp = &ctx->unk_64[group];
+    grp = &ctx->unk_50.unk_14[group];
     slot = grp->unk_C[0];
     unit = &grp->unk_1C[slot];
     return ( unit->unk_F4 & mask ) || ( unit->unk_F3 & mask );
@@ -3129,10 +3129,10 @@ UnkUnit_80071C48 *func_800724FC( UnkCtx_80071C48 *ctx, s16 *group, s16 *slot, u8
     most = 0;
     low = 0xFFFF;
     n = 0;
-    for ( i = 0; i < ctx->unk_50; i++ ) {
+    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
         count = 0;
-        id = ctx->unk_54[i];
-        grp = &ctx->unk_64[id];
+        id = ctx->unk_50.unk_4[i];
+        grp = &ctx->unk_50.unk_14[id];
         mean = func_80071E14( ctx, grp );
         for ( j = 0; j < grp->unk_A; j++ ) {
             s = grp->unk_C[j];
@@ -3163,7 +3163,7 @@ UnkUnit_80071C48 *func_800724FC( UnkCtx_80071C48 *ctx, s16 *group, s16 *slot, u8
     low = 0xFFFF;
     i = rand() % n;
     *group = groups[i];
-    grp = &ctx->unk_64[*group];
+    grp = &ctx->unk_50.unk_14[*group];
     n = 0;
     for ( j = 0; j < grp->unk_A; j++ ) {
         s = grp->unk_C[j];
@@ -3181,7 +3181,7 @@ UnkUnit_80071C48 *func_800724FC( UnkCtx_80071C48 *ctx, s16 *group, s16 *slot, u8
     }
     i = rand() % n;
     *slot = slots[i];
-    return &ctx->unk_64[*group].unk_1C[*slot];
+    return &ctx->unk_50.unk_14[*group].unk_1C[*slot];
 }
 
 /*
@@ -3204,9 +3204,9 @@ UnkUnit_80071C48 *func_8007281C( UnkCtx_80071C48 *ctx, s16 *group, s16 *slot, s1
     s32                 j;
 
     n = 0;
-    for ( i = 0; i < ctx->unk_50; i++ ) {
-        g = ctx->unk_54[i];
-        grp = &ctx->unk_64[g];
+    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+        g = ctx->unk_50.unk_4[i];
+        grp = &ctx->unk_50.unk_14[g];
         for ( j = 0; j < grp->unk_A; j++ ) {
             k = grp->unk_C[j];
             if ( !func_8007FEF0( &grp->unk_1C[k], mode ) ) {
@@ -3220,7 +3220,7 @@ UnkUnit_80071C48 *func_8007281C( UnkCtx_80071C48 *ctx, s16 *group, s16 *slot, s1
         i = rand() % n;
         *group = groups[i];
         *slot = slots[i];
-        return &ctx->unk_64[*group].unk_1C[*slot];
+        return &ctx->unk_50.unk_14[*group].unk_1C[*slot];
     }
     return NULL;
 }
@@ -3359,8 +3359,8 @@ s32 func_80072C58( UnkCtx_80071C48 *ctx )
     s32 n;
 
     n = 0;
-    for ( i = 0; i < ctx->unk_50; i++ ) {
-        group = &ctx->unk_64[ctx->unk_54[i]];
+    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+        group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
         for ( j = 0; j < group->unk_A; j++ ) {
             unit = &group->unk_1C[group->unk_C[j]];
             if ( unit->unk_8->unk_88 & 0x8000 ) {
@@ -3389,7 +3389,7 @@ UnkUnit_80071C48 *func_80072D1C( UnkCtx_80071C48 *ctx, s16 group, s16 *slot )
 
     low = 0xFFFF;
     n = 0;
-    grp = &ctx->unk_64[group];
+    grp = &ctx->unk_50.unk_14[group];
     for ( i = 0; i < grp->unk_A; i++ ) {
         unit = &grp->unk_1C[grp->unk_C[i]];
         if ( unit->unk_C == low ) {
@@ -3402,7 +3402,7 @@ UnkUnit_80071C48 *func_80072D1C( UnkCtx_80071C48 *ctx, s16 group, s16 *slot )
         }
     }
     *slot = found[rand() % n];
-    return &ctx->unk_64[group].unk_1C[*slot];
+    return &ctx->unk_50.unk_14[group].unk_1C[*slot];
 }
 
 /*
@@ -3429,9 +3429,9 @@ s32 func_80072E98( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
 
     high = 0;
     n = 0;
-    for ( i = 0; i < ctx->unk_50; i++ ) {
-        g = ctx->unk_54[i];
-        grp = &ctx->unk_64[g];
+    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+        g = ctx->unk_50.unk_4[i];
+        grp = &ctx->unk_50.unk_14[g];
         for ( j = 0; j < grp->unk_A; j++ ) {
             k = grp->unk_C[j];
             cand = &grp->unk_1C[k];
@@ -3450,7 +3450,7 @@ s32 func_80072E98( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     i = rand() % n;
     g = groups[i];
     k = slots[i];
-    cand = &ctx->unk_64[g].unk_1C[k];
+    cand = &ctx->unk_50.unk_14[g].unk_1C[k];
     return func_8006C180( func_8006C180( cand->unk_DE[4] * 2 - unit->unk_DE[5], 10,
                                          0 ),
                           D_8001D7EA[unit->unk_FA], -1 );

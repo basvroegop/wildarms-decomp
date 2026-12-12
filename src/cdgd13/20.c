@@ -64,7 +64,7 @@ s32 func_8017C020( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                     func_8017CD24( ctx, unit, target );
                     func_8017C68C( ctx, obj );
                 } else {
-                    group = &ctx->unk_64[ctx->unk_54[0]];
+                    group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
                     func_8017D880( ctx, &group->unk_1C[group->unk_C[0]], &obj->unk_0.unk_C );
                     func_8017C628( ctx, obj );
                 }

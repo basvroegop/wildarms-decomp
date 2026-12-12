@@ -1018,8 +1018,8 @@ void func_800982E0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     } else {
         // RULE-EXCEPTION: R30, retail keeps the random list position and the slot it holds in
         // one register ($v1; a second local takes $a0)
-        slot = ctx->unk_64[group].unk_A != 0 ? rand() % ctx->unk_64[group].unk_A : 0;
-        slot = ctx->unk_64[group].unk_C[slot];
+        slot = ctx->unk_50.unk_14[group].unk_A != 0 ? rand() % ctx->unk_50.unk_14[group].unk_A : 0;
+        slot = ctx->unk_50.unk_14[group].unk_C[slot];
     }
     unit->unk_128->unk_6 = slot;
 }
@@ -1030,7 +1030,7 @@ func_8009856C
 
 Picks the target group (unk_4) of the unit's command by the target bits of its entry
 (func_80047F48 for 0xFE, func_8009EF1C for 0xFD): the party (4), the unit's own side (-1), or
-half the time the current group and else a random one of ctx->unk_54; then its slot
+half the time the current group and else a random one of ctx->unk_50.unk_4; then its slot
 (func_800982E0), or -1 for the whole group. R36: an implicit-int definition that falls off its
 end, as retail does: it keeps $v0 live at the exits (the switch's default branch leaves its
 delay slot empty), so it is written s32 with no return value
@@ -1056,8 +1056,8 @@ s32 func_8009856C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
             } else {
                 // RULE-EXCEPTION: R30, as func_800982E0: one register for the list position
                 // and the group it holds
-                group = ctx->unk_50 != 0 ? rand() % ctx->unk_50 : 0;
-                group = ctx->unk_54[group];
+                group = ctx->unk_50.unk_0 != 0 ? rand() % ctx->unk_50.unk_0 : 0;
+                group = ctx->unk_50.unk_4[group];
             }
             unit->unk_128->unk_4 = group;
         }
@@ -1075,8 +1075,8 @@ s32 func_8009856C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
             if ( func_8006C054( 100, 50 ) ) {
                 group = ctx->unk_2C;
             } else {
-                group = ctx->unk_50 != 0 ? rand() % ctx->unk_50 : 0;
-                group = ctx->unk_54[group];
+                group = ctx->unk_50.unk_0 != 0 ? rand() % ctx->unk_50.unk_0 : 0;
+                group = ctx->unk_50.unk_4[group];
             }
             unit->unk_128->unk_4 = group;
         } else if ( bits & 0x18 ) {
@@ -1797,7 +1797,7 @@ s32 func_80099954( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
 func_80099BF4
 
 As func_8009AF2C, for character 0's list (func_800987B8), taking its first entry: masks 4, 1
-and 2 when func_8006E36C is 1; else mask 2 (with at least two units, ctx->unk_50), mask 1, and
+and 2 when func_8006E36C is 1; else mask 2 (with at least two units, ctx->unk_50.unk_0), mask 1, and
 mask 4 when the func_80098DEC slot gives no command. The target comes from the bits and the
 mask (unk_5) of id's D_80015F2C record; id is dropped when no unit fits. With an id, also the
 command of list entry 4 (else 1)
@@ -1845,7 +1845,7 @@ s32 func_80099BF4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
             }
         }
     } else {
-        if ( ctx->unk_50 >= 2 ) {
+        if ( ctx->unk_50.unk_0 >= 2 ) {
             if ( func_800987B8( 2 ) > 0 ) {
                 id = D_8010E6C0[0];
             }
@@ -2366,7 +2366,7 @@ s16 func_8009AE34( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s16 id )
 func_8009AF2C
 
 As func_8009B500, with the list scans in a fixed order: masks 4, 1 and 2 when func_8006E36C is 1;
-else mask 2 (with at least two units, ctx->unk_50), mask 1, and mask 4 when the func_80098DEC
+else mask 2 (with at least two units, ctx->unk_50.unk_0), mask 1, and mask 4 when the func_80098DEC
 slot gives no command. A scan keeps the last entry when func_8009AE34 allows none, so only an
 empty list leaves id at -1. The target bits come from the record of id's kind (id % 16)
 ================
@@ -2432,7 +2432,7 @@ s32 func_8009AF2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
             }
         }
     } else {
-        if ( ctx->unk_50 >= 2 ) {
+        if ( ctx->unk_50.unk_0 >= 2 ) {
             n = func_800989F0( 2 );
             if ( n > 0 ) {
                 for ( j = 0; j < n; j++ ) {

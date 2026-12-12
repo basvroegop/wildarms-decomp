@@ -72,7 +72,7 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 ctx->unk_6EE4.unk_14.unk_2C.vz = ( obj->unk_0.unk_C.vz + 0x50 ) << 8;
                 D_8017D27C = 0;
                 func_8017C620( ctx, obj );
-                group = &ctx->unk_64[ctx->unk_54[0]];
+                group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
                 target = &group->unk_1C[group->unk_C[0]];
                 func_8017CA78( ctx, unit, target );
                 func_8017C728( ctx, unit, target );

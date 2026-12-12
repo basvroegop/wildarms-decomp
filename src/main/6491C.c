@@ -34,8 +34,8 @@ s32 func_8007553C( s32 state, UnkCtx_80071C48 *ctx )
         unit = &ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]];
         func_8006CF9C( &unit->unk_194, &D_800D2C3C[unit->unk_1D0].unk_0 );
     }
-    for ( i = 0; i < ctx->unk_50; i++ ) {
-        group = &ctx->unk_64[ctx->unk_54[i]];
+    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+        group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
         for ( j = 0; j < group->unk_A; j++ ) {
             unit = &group->unk_1C[group->unk_C[j]];
             func_8006CF9C( &unit->unk_194, &D_800D2C3C[unit->unk_1D0].unk_0 );

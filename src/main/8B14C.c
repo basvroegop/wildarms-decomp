@@ -261,7 +261,7 @@ s32 func_8009C654( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
                 }
             }
         } else {
-            if ( ctx->unk_50 >= 2 ) {
+            if ( ctx->unk_50.unk_0 >= 2 ) {
                 spell = func_8009C564( ctx, 2 );
             }
             if ( spell < 0 ) {
@@ -578,14 +578,14 @@ s32 func_8009CE78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
                 break;
 
             case 3:
-                if ( func_8007281C( ctx, &group, &slot, 8 ) && ctx->unk_64[group].unk_A >= 2
+                if ( func_8007281C( ctx, &group, &slot, 8 ) && ctx->unk_50.unk_14[group].unk_A >= 2
                      && func_8009BD6C( ctx, unit, arg2, arg3, group, slot, 0x13 ) ) {
                     return 1;
                 }
                 break;
 
             case 4:
-                if ( func_8007281C( ctx, &group, &slot, 4 ) && ctx->unk_64[group].unk_A == 1
+                if ( func_8007281C( ctx, &group, &slot, 4 ) && ctx->unk_50.unk_14[group].unk_A == 1
                      && func_8009BD6C( ctx, unit, arg2, arg3, group, slot, 0x1B ) ) {
                     return 1;
                 }

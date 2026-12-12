@@ -53,11 +53,11 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             unit->unk_18D++;
             if ( !D_8017D30C ) {
                 func_8017C4D4( ctx, obj );
-                group = &ctx->unk_64[ctx->unk_54[0]];
+                group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
                 func_8017C9DC( ctx, unit, &group->unk_1C[group->unk_C[0]] );
             } else {
                 func_8017C544( ctx, obj );
-                group = &ctx->unk_64[ctx->unk_54[0]];
+                group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
                 func_8017CE7C( ctx, unit, &group->unk_1C[group->unk_C[0]], &obj->unk_0.unk_C );
             }
         }
