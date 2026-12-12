@@ -655,6 +655,10 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `SetDrawArea`) zijn één `RECT D_800326A8[2]` in `include/boot/8F70.h`, net als besluit M: boot's `main` houdt het adres
   van `[1]` in een register, wat GCC 2.7 alleen bij een groter object doet. Terug te draaien. Opening's `main`: de
   worker meldde dat `D_800D2C50` als `u32` main heel laat; dat klopt niet (main's gate faalt), dus open.
+- **Bekende spellingen (lane 68, CDSTG):** één pointer-local twee keer zetten (`layer = ...[1]; ...; layer = ...[0];`)
+  ordent de loads vóór de tweede toewijzing en hergebruikt het register (cdstg035 `func_8015B7CC`). Eerst de basis, dan
+  `+= index` (cdstg005 `func_8015D310`). Een pointer in de `for`-init zetten verkort zijn live range en kan een bijna-gelijke
+  registerprioriteit omdraaien (cdstg106 `func_801592C0`).
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
