@@ -1216,6 +1216,11 @@ void func_80078280( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
 // loop is decision H's (11D28.h) since 2026-11-30 (sweep 2026-12-01: the cast is gone).
 // The setVector copy of the part's position and the B2 locals pos, rot and lm (func_80077D08's)
 // are in place. p is set only inside the wait loop, as retail (s4 is not set when it does not run)
+// Lane 79 (2026-12-12): with obj = &rec->unk_4 (EU keeps that pointer in s0, spilling &m2: the
+// "cdk wants 8 bytes more" of reports/eucheck.md) US and EU (cdk) are both exact, and the B2
+// locals give EU's frame. Still held: only the forwarding inline gives the call tails (without
+// it US 10 words, EU 9; a 4-argument helper with D_800E1140 inside is exact too); func_80076714
+// has no other caller, so there is no evidence for a helper and no decision covers one
 static inline void func_800784E4_draw( unk800E1140_t *dst, UnkMdl_800761D4 *mdl, u_long *ot,
                                        s32 buf, s32 layer )
 {
@@ -1236,6 +1241,7 @@ void func_800784E4( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     UnkCtx_80071C48     *ctx;
     UnkObj_800A17F0     *rec;
     UnkMdl_800761D4     *mdl;
+    unk8012CD38_t       *obj;
     MATRIX              m;
     // R36: declared, unused; func_80077D08 uses it at sp+0x40, the same slot among its locals
     VECTOR              pos[3];
@@ -1270,9 +1276,10 @@ void func_800784E4( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
             continue;
         }
         mdl = &rec->unk_50;
+        obj = &rec->unk_4;
         if ( rec->unk_0 & 0x4 ) {
-            RotMatrix( &rec->unk_4.unk_4, &m );
-            *out = rec->unk_4.unk_C;
+            RotMatrix( &obj->unk_4, &m );
+            *out = obj->unk_C;
             setVector( out, out->vx, out->vy, out->vz + ctx->unk_751C );
             TransMatrix( &m, out );
             ScaleMatrix( &m, &rec->unk_50.unk_20 );
@@ -1280,11 +1287,11 @@ void func_800784E4( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
             SetTransMatrix( &m );
         } else {
             SetRotMatrix( &ctx->unk_7024.unk_A4 );
-            RotMatrix( &rec->unk_4.unk_4, &m );
-            TransMatrix( &m, &rec->unk_4.unk_C );
-            v->vx = rec->unk_4.unk_C.vx - ctx->unk_7024.unk_24[0].unk_2C.vx;
-            v->vy = rec->unk_4.unk_C.vy - ctx->unk_7024.unk_24[0].unk_2C.vy;
-            v->vz = rec->unk_4.unk_C.vz - ctx->unk_7024.unk_24[0].unk_2C.vz;
+            RotMatrix( &obj->unk_4, &m );
+            TransMatrix( &m, &obj->unk_C );
+            v->vx = obj->unk_C.vx - ctx->unk_7024.unk_24[0].unk_2C.vx;
+            v->vy = obj->unk_C.vy - ctx->unk_7024.unk_24[0].unk_2C.vy;
+            v->vz = obj->unk_C.vz - ctx->unk_7024.unk_24[0].unk_2C.vz;
             ApplyRotMatrix( v, out );
             TransMatrix( &ctx->unk_7024.unk_A4, out );
             SetTransMatrix( &ctx->unk_7024.unk_A4 );
