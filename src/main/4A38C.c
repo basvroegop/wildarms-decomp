@@ -591,6 +591,9 @@ void func_8005C130( unkWindow_t *win )
 // Rechecked under the ruling of 2026-11-27 (implicit int accepted where proven): still open.
 // func_8005C054 is empty, func_80057DEC ends in a call, func_80045954 (asm) leaves $v0 a scratch
 // value, and no asm caller (func_8005C2A0, func_80095BF4) reads $v0 after any of them.
+// EU check (lane decision-A2, 2026-12-12): each of the three as s32 alone makes this draft exact
+// in US (2.7.2) and in EU (cdk), with all C functions and both gates unchanged, and no other
+// draft moves. EU does not tell them apart, so decision A does not apply: still open.
 INCLUDE_ASM("asm/main/nonmatchings/4A38C", func_8005C130);
 #endif
 
