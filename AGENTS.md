@@ -102,9 +102,16 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
     geen bron.
 
   (Eerder stond as op `-G8`. Daardoor ging elke kleine `extern` via `$gp`, en dat is fout.)
-- **aspsx 2.6x [geverifieerd 2026-11-25]:** maspsx draait met `--aspsx-version=2.60`; 2.60–2.69 gedragen zich in
-  maspsx gelijk. Kenmerk: `$gp`+offset (`sym+4`) mag voor de eigen geïnitialiseerde `.sdata`, maar **nooit voor
-  commons**. Retail laat dat 16 keer zien in 11 functies.
+- **aspsx 2.5x [geverifieerd 2026-11-25, versie bijgesteld 2026-12-12]:** maspsx draait met `--aspsx-version=2.56`
+  (was 2.60). Kenmerk: `$gp`+offset (`sym+4`) mag voor de eigen geïnitialiseerde `.sdata`, maar **nooit voor
+  commons** (aspsx 2.21–2.67). Retail laat dat 16 keer zien in 11 functies.
+  - **`.lcomm` (statics) [geverifieerd 2026-12-12]:** elke static op 4, grootte naar boven afgerond op 4 (aspsx
+    2.08–2.56 in maspsx' testmatrix). maspsx geeft 2.60+ de regel van 2.67 (macht van twee: 8 bytes op 8, `s16`'s 2
+    uit elkaar); er is geen 2.60-binary getest. Retail: 13CAC's `s32[2]` op +4 in zijn `.sbss`, `s16`-statics 4 uit
+    elkaar in 7762C, 7EDCC, 966F8, 97C70, 9E058. 2.56 en 2.60 verschillen in maspsx verder alleen in `sltu` met een
+    negatieve immediate, die retail nergens heeft. EU (`EU_ASPSX`) staat nog op 2.60.
+  - **Ongebruikte bytes in een `.sbss`:** blijven asm in een eigen subsegment na de dot-vorm (`13CAC_tail`). Een gat
+    *tussen* twee statics (8CCB8 +4) kan zo niet; dat blijft een besluit van de gebruiker.
   - **Gevolg:** geïnitialiseerde data moet een echte definitie met beginwaarde zijn (`RECT D_x = { ... };`) in de
     eigenaar-unit, met de dot-vorm-subsegment. Een tentatieve definitie maakt er een common van en breekt de
     offsets.
@@ -616,9 +623,9 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   van beide takken (`if ( pass ) *depth += pass << 11;`), dan telt GCC 2.7 de extra referenties mee voor de
   registerprioriteit, en voegt hij de kopieën pas na de allocatie samen (cross-jumping). Zo wisselen twee variabelen van
   register zonder dat de code verandert (13CAC `func_8002C0F8`; verwant aan de plaatsingsmuur).
-- **Open toolchainvraag (lane 41): `.sbss` met 8-byte-statics.** maspsx (aspsx 2.60) lijnt een static van 8 bytes uit op 8,
-  maar retail heeft zulke objecten op adressen die alleen 4-uitgelijnd zijn (13CAC `D_800D29CC`, 546B4 `D_800D2A1C`). Dat
-  blokkeert de dot-vorm van die `.sbss`-subsegmenten, net als de 8CCB8-rij. Uitzoeken of het origineel anders uitlijnde.
+- **Opgelost (lane tool-sbss, 2026-12-12): `.sbss` met 8-byte-statics.** Oorzaak: maspsx' 2.60-regel voor `.lcomm`
+  (macht van twee); retail volgt de regel van aspsx 2.56 (op 4, afgerond op 4). maspsx draait nu met 2.56 (§2); 13CAC's
+  `.sbss` staat in C.
 - **Bekende spelling (lane 42): `move` in alle stappen.** In de effect-handlers van de overlays wisselen `move` en een
   andere variabele van register als de ene stap `move` gebruikt en de andere `entry->unk_4`. `move = &entry->unk_4;` in
   elke stap en overal via `move` geeft `move` genoeg referenties (cdef03 `func_80181EE4`, cdef10 `func_8017D1D8`; US en EU
