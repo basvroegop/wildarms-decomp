@@ -44,12 +44,12 @@ segments:
       # Units from the rodata breaks (a string or const datum after a jump table, or a jump-table
       # residue change, starts a unit; reports/units.md, section 1). Text cuts sit just before each
       # unit's first rodata user (position low confidence; reports/overlays.md).
+      # One unit, like the other CDEF entries: func_8017F7E0's jump tables follow
+      # func_8017F280's kinds at 0x38, 8-aligned within the same object (the pad word at 0x34).
+      # As separate objects they would sit at 0x34: PSYLINK starts objects 4-aligned, and
+      # main's 13CAC, 281D4, 33EE8 and 83188 begin with a jump table at 4 mod 8 (lane 77)
       - [0x0, .rodata, AC]
-      # AC's rodata ends with func_8017F280's kinds and a pad word: 34A0's jump tables start
-      # 8-aligned at 0x38, in an object of their own (GCC aligns them within the object)
-      - [0x38, .rodata, 34A0]
       - [0xAC, c, AC]
-      - [0x34A0, c, 34A0]
       - [0x4AFC, data] # not attributed to the units yet
       # Not the overlay: stale bytes of an earlier, larger image in the archive builder's buffer
       # (code that starts in the middle of a function; reports/overlays.md).
