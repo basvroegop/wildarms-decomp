@@ -568,10 +568,15 @@ func_80045954
 Fills the list the item windows show with the list of the character in party slot: character
 0's eight unk_374 records, character 1's sixteen unk_3A4 records or character 2's 64 unk_3C4
 entries (counts from D_800173E4), then 0xFF up to 64; moves win's cursor and first row back
-into it
+into it. R36: an implicit-int definition that falls off its end (no return value)
 ================
 */
-void func_80045954( unkWindow_t *win, s32 slot )
+// RULE-EXCEPTION: R25, an int with no return value: 4A38C's func_8005C130 schedules its
+// func_8005C05C call and the scale stores only as GCC does when a later callee returns a value
+// (exact in US and EU only then). guess: this callee (decision T); func_8005C054 or
+// func_80057DEC as s32 gives the same bytes everywhere. Chosen because it builds the list and
+// its count D_800D2D5A, which its callers read, the most likely of the three to have returned one
+s32 func_80045954( unkWindow_t *win, s32 slot )
 {
     s32 i;
 
