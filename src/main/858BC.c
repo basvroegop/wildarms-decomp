@@ -1198,6 +1198,9 @@ NON_MATCHING: one difference: retail masks id with 0xFF again (andi) before the 
 tests, so id is an unpromoted QImode value there; a u8 local, an s32 local with (u8) casts and
 an assignment in the condition all lose the andi. Exact only when id comes from an inline
 function returning u8 (a probe); no evidence of such a helper, so open
+Decision W lane (2026-12-12): EU does not confirm the helper. Under cdk the u8 helper, this draft
+and plain field reads (no id local) are all 9 words off EU (r0.83): EU loads unk_3A4[i].unk_0 a
+second time after the 0xFF test (lbu v0, then lbu a0), which none of the three gives. Stays parked
 ================
 */
 s32 func_800989F0( s32 mask )
