@@ -23,8 +23,11 @@ ASFLAGS_C := -EL -march=r3000 -mtune=r3000 -no-pad-sections -G0 -Iinclude
 GSIZE   := 8
 CFLAGS   = -O2 -G$(GSIZE) -quiet -w
 CPPFLAGS := -Iinclude -Iinclude/psyq -Isrc -D_LANGUAGE_C -DUSE_INCLUDE_ASM -undef -nostdinc -D__GNUC__=2 -Dmips -D__mips__
-# aspsx 2.6x (2.60-2.69 behave the same in maspsx): $gp+offset for the file's own .sdata, never for commons (AGENTS.md).
-MASPSX_FLAGS  = --aspsx-version=2.60 --expand-div --use-comm-section -G$(GSIZE)
+# aspsx 2.5x: $gp+offset for the file's own .sdata, never for commons (2.21-2.67), li as addiu (2.50+), and
+# .lcomm statics aligned to 4 with their size rounded up to 4 (2.08-2.56; maspsx gives 2.60+ the 2.67 rule,
+# a power of two, which puts an 8-byte static on 8 and packs s16 statics 2 apart). Retail has s32[2] on +4
+# in 13CAC's .sbss and s16 statics 4 apart in 7762C, 7EDCC, 966F8, 97C70, 9E058 (AGENTS.md).
+MASPSX_FLAGS  = --aspsx-version=2.56 --expand-div --use-comm-section -G$(GSIZE)
 # The EU release (SCES-00321) is the same source built with a later compiler: Cygnus GCC 2.7.2-970404
 # (SN 32.3.7.0004, decompals' gcc-2.7.2-cdk), aspsx 2.6x as for US. make eucheck compiles our C with it
 # and compares with the EU code; the compiler and aspsx version were measured (reports/eucheck.md),
