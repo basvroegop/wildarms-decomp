@@ -1229,20 +1229,11 @@ s32 func_8009FBA0( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     return func_8009F244( unit, id, group, slot );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009FC08);
-#ifdef NON_MATCHING
 /*
 ================
 func_8009FC08
 
 The target's unk_154: its unk_C less its last digit (at least 1), or less 1 below 10
-
-NON_MATCHING: register allocation only: retail keeps target in $a2 and cut in $a1,
-this has them swapped (same instructions); local order, a ternary and a reused parameter tried
-Sweep 2 (2026-12-02): -dg: global allocation order rem, value, target, cut; retail needs cut before
-target (cut $a1 makes target take $a2). Tried: cut = 1 before the value test, cut = value % 10 with
-0 made 1, cut = 1 in the else arm with one store, the value < 10 arm first, target->unk_C read at
-each use (all flat or worse)
 
 R36: falls off the end, like retail
 ================
@@ -1253,6 +1244,7 @@ s32 func_8009FC08( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     s32                 value = target->unk_C;
     s32                 rem;
     s32                 cut;
+    s32                 result;
 
     if ( value >= 10 ) {
         rem = value % 10;
@@ -1260,12 +1252,12 @@ s32 func_8009FC08( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
         if ( rem != 0 ) {
             cut = rem;
         }
-        target->unk_154 = value - cut;
+        result = value - cut;
     } else {
-        target->unk_154 = value - 1;
+        result = value - 1;
     }
+    target->unk_154 = result;
 }
-#endif
 
 /*
 ================
