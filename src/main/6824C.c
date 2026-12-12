@@ -161,6 +161,8 @@ void func_80079324( UnkCtx_80071C48 *ctx, s32 mask )
 // unit taken before the unk_A test, local order. Permuter (2026-12-01, decl and control with
 // stack diffs, 10 minutes): only do { } while ( 0 ) around the group (fixes the swap, not the
 // slot; Section F).
+// Lane 69: an id local for ctx->unk_54[i], ctx->unk_64 + index, a while with i++ first, unk_A > 0:
+// none removes the slot. EU (cdk) has the same 72-byte frame as ours, so US's source differs here
 /*
 ================
 func_80079348

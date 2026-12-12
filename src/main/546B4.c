@@ -228,7 +228,7 @@ s32 func_800657C8( void )
         return 0;
     }
     p = D_80133DD8.unk_410;
-    if ( p->unk_74.unk_0 != 0 || p->unk_7C.word != 0 || p->unk_E0 != 0 ) {
+    if ( p->unk_74.unk_0 != 0 || p->unk_7C != 0 || p->unk_7E.unk_0 != 0 || p->unk_E0 != 0 ) {
         return 0;
     }
     if ( p->unk_14A.unk_0 != 0 && ( p->unk_14A.unk_2 == 2 || p->unk_14A.unk_2 == 6 ) ) {
@@ -250,6 +250,8 @@ s32 func_800657C8( void )
 // pseudo + 4), cse2 turns that back into a constant; the pseudo of whichever += comes first keeps
 // its two uses (load, store) and so a register. Tried: unk_C first (moves the wall to unk_C),
 // if ( dx | dy ) { ... }, dx == 0 && dy == 0, the sum with embedded +=
+// Lane 69: dx += unk_8 (and dy) then the stores (before or after steps), dx = unk_8 + dx with steps
+// as a sum, chained stores: 16-23 words; &unk_8 stays in a register in all
 /*
 ================
 func_800659B0

@@ -96,7 +96,7 @@ s32 func_8015AB54( void )
     game = D_8015F634->unk_18;
     result = 0;
     if ( ( game->unk_408->unk_0.unk_0 & 0x81 ) == 1 ) {
-        result = game->unk_410->unk_7C.half.unk_0 == 0;
+        result = game->unk_410->unk_7C == 0;
     }
     return result;
 }

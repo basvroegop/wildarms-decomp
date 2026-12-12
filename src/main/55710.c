@@ -385,17 +385,15 @@ INCLUDE_ASM("asm/main/nonmatchings/55710", func_80066BBC);
 func_80066BBC
 
 Steps and prints the player record's eight one-character records into ot[4] of main()'s OTs:
-one waiting (unk_2 > 0) counts down while the mode unk_7C.half.unk_2 is 3 and stops otherwise;
+one waiting (unk_2 > 0) counts down while the mode unk_7E.unk_0 is 3 and stops otherwise;
 one running rises (unk_4 by unk_6, which counts down to a restart, func_80033E4C) and sways
 (unk_8 by unk_A, which turns at 0 with a new random speed of 8..23)
 
 NON_MATCHING (23 of 131 words, all in the print's y): three open points.
 - y: retail computes ( e->unk_4 >> 5 ) - 120 and D_80134268.unk_A - 32 apart and adds them last;
   every spelling tried here folds one of the two constants into the sum (8 forms).
-- mode: retail keeps &pl->unk_7C.half.unk_2 (+0x7E), not pl, in a register, as 1EEF4's draft
-  func_80033FA0 does; the pointer local below stands in for that. Both would follow from a
-  record at +0x7E that holds the mode and the eight entries (a layout change of
-  unk801341E8_t, whose unk_7C union would then be two objects; not made).
+- mode: retail keeps &pl->unk_7E (the mode record), not pl, in a register; so does the pointer
+  local below (1EEF4's func_80033FA0 is exact with it).
 - the call: retail passes x and y unextended into func_800647A0's u16 and s16 parameters, a
   call with no prototype in scope (53710.h; without it every other C function stays exact)
 ================
@@ -407,16 +405,16 @@ void func_80066BBC( u_long **ot, s32 buf )
     void                *prim;
     s16                 x;
     s16                 y;
-    s16                 *mode;
+    unk801341E8Mode_t   *mode;
     s32                 i;
 
     prim = D_80117718[buf];
     pl = D_80133DD8.unk_410;
-    mode = &pl->unk_7C.half.unk_2;
-    e = pl->unk_80;
+    mode = &pl->unk_7E;
+    e = mode->unk_2;
     for ( i = 0; i < 8; i++, e++ ) {
         if ( e->unk_2 > 0 ) {
-            if ( *mode == 3 ) {
+            if ( mode->unk_0 == 3 ) {
                 e->unk_2--;
             } else {
                 e->unk_2 = -1;
@@ -424,7 +422,7 @@ void func_80066BBC( u_long **ot, s32 buf )
         } else if ( e->unk_2 == 0 ) {
             e->unk_4 += e->unk_6;
             if ( --e->unk_6 == 0 ) {
-                if ( *mode == 3 ) {
+                if ( mode->unk_0 == 3 ) {
                     func_80033E4C( e, 7 );
                 } else {
                     e->unk_2 = -1;

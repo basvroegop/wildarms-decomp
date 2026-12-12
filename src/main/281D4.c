@@ -123,8 +123,8 @@ void func_80038DF4( unkGame_t *game, s32 arg1, s32 arg2 )
             pose = D_800C7D20[dir / 3 * 3] + 78;
             flags = D_800C7D38[dir / 3 * 3];
         }
-    } else if ( pl->unk_7C.half.unk_2 ) {
-        switch ( pl->unk_7C.half.unk_2 ) {
+    } else if ( pl->unk_7E.unk_0 ) {
+        switch ( pl->unk_7E.unk_0 ) {
         case 1:
             pose = 28;
             flags = 2;
@@ -185,7 +185,7 @@ void func_80038DF4( unkGame_t *game, s32 arg1, s32 arg2 )
     } else if ( lead->unk_0.unk_0 & 0x80 ) {
         pose = D_800C78DC[dir];
         flags = D_800C78F4[dir];
-    } else if ( pl->unk_7C.half.unk_0 ) {
+    } else if ( pl->unk_7C ) {
         pose = D_800C790C[dir];
         flags = D_800C7924[dir];
     } else if ( pl->unk_74.unk_0 < 0 ) {

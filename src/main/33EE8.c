@@ -5076,7 +5076,7 @@ func_8004E264
 Script command: gives the byte script after the 16-bit id to an actor (-1 func_8004C140's, a
 negative id a script variable, else the func_8003AE04 actor of that kind with mask 2), or for
 id 0 to the leader through D_8012F9F8: leading 0xFD bytes toggle the leader's flag 4, an 0xF0
-pair sets the player's unk_7C.half.unk_2, and the first step's frames and direction are taken
+pair sets the player's unk_7E.unk_0, and the first step's frames and direction are taken
 ================
 */
 s32 func_8004E264( void )
@@ -5100,7 +5100,7 @@ s32 func_8004E264( void )
             walk->unk_4++;
         }
         if ( walk->unk_4[0] == 0xF0 ) {
-            player->unk_7C.half.unk_2 = walk->unk_4[1];
+            player->unk_7E.unk_0 = walk->unk_4[1];
             walk->unk_4 += 2;
         }
         walk->unk_8 = walk->unk_4[1];
