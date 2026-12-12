@@ -454,6 +454,10 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **S. Een local met een handleradres (besluit van de gebruiker, 2026-12-12): geaccepteerd als EU het bevestigt.** 55710
   `func_80068D1C`, `func_800681C8`, `func_8006839C`: de local die bovenaan het adres van `func_800852A4` krijgt, telt als echt
   als de functie onder cdk EU's code exact geeft (`make eucheck`); anders blijft hij open.
+- **T. Besluit A met een keuze zonder byte-effect (besluit van de gebruiker, 2026-12-12).** Is het patroon van A voor een
+  functie bewezen (een callee geeft een waarde terug, een parameter is `int`), maar geven twee of meer kandidaten overal
+  dezelfde bytes in US en EU, dan kiezen we de meest aannemelijke met een `guess:`-commentaar dat de alternatieven noemt
+  (zoals besluit D). Toegepast op 4A38C `func_8005C130`, 55710 `func_80067F00`, 41554 `func_80056510`. Terug te draaien.
 - **B. Ongebruikte stackruimte: niet met dummies.** Eerst een gerichte pass met expressievormen waarbij GCC zelf
   ruimte maakt (zie het bewijs bij `func_8002DCFC`). Wat dan overblijft, blijft open of `MATCH-PENDING`.
 - **Uitgevoerd (2026-11-27):** A, C en de muisfuncties.
