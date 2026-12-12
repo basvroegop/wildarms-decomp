@@ -420,6 +420,7 @@ INCLUDE_ASM("asm/main/nonmatchings/74684", func_80085EA8);
 // pseudo of its block (cc1 -dl), which local-alloc gives $v0 when nothing else is live; retail's
 // $a2 means the value lived where $v0..$a1 were taken, or had a copy preference for $a2 (obj's
 // register, dead on that path)
+// Lane 78: a cmd local for target->unk_128 is flat (2); reading unk_0 into kind before the store: 141
 /*
 ================
 func_80085EA8

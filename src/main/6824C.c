@@ -20,6 +20,8 @@ static s32 D_800D2A88;              // its outer radius
 // cannot be placed at 0x800D2A80 while the .sbss of the units before 6824C is asm without size
 // (a dot-form .sbss lands at the start of the .sbss). Tried: turn first in the loop head
 // (closer), r/g/b order and type, interleaved stores.
+// Lane 78: r, g, b as char or s16 flat (20 words), s32/u32/s8 52, u16 48. Retail truncates r and g
+// (andi 0xFF) after the third rand and uses the truncated value for both stores
 /*
 ================
 func_80078E6C

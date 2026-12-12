@@ -275,6 +275,8 @@ void func_800246CC( void )
 // 215, was 290). Left: retail copies clut out of $v0 after the loop's hoisted set-up (&unk_38 in
 // $s4, the giv 4 in $s0), GCC before it
 // Sweep 2 (2026-12-02): clut as u_long *, the loop as do/while, clut = clut + 0x200: flat (215)
+// Lane 78: n = 0 in the for header flat (6), n = 0 before the call 14. Retail's copy of clut after the
+// hoisted set-up means its RTL insn came after them (sched breaks the tie by insn order)
 /*
 ================
 func_800247AC
