@@ -255,6 +255,8 @@ extern char             *D_8001A434[256];   // the groups' names ("Gagison" ..),
 extern u8               *D_8001BB48[];      // (6C9EC, 7D52C)
 extern UnkEntry_8001C8D8 *D_8001C8D8[214]; // func_80071740 takes [0] when its own list is empty
 extern UnkEntry_8001CC84 D_8001CC84[];      // by command id (5BA18, 6C9EC, 8CCB8)
+extern char             *D_8001D5C0[];      // per party id, the help texts of its four commands
+                                            // (858BC func_80096504: [id * 4 + command])
 extern char             *D_8001D4E4[12];    // message arguments (func_8007D660)
 extern s16              D_8001D7CC[];       // func_800808A8 (6C9EC)
 extern s16              D_8001D7EA[5];      // 0, 10, ... 40, by a battle unit's unk_FA (5BA18,

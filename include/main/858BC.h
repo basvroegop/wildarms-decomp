@@ -112,9 +112,7 @@ extern unkPanel_t   D_800D2B20_panels[];
 extern UnkTmdConv_80097728 *D_800D2F84;
 
 // read only by this unit's C so far (owners open)
-extern s16  D_800D2D34;
-extern char *D_8001D5C0[];          // per party id, the help texts of its four commands
-                                    // (func_80096504); in the shared game tables             // an entry id, set by func_80030058 (1EEF4); < 0 for none
+extern s16  D_800D2D34;             // an entry id, set by func_80030058 (1EEF4); < 0 for none
 
 //
 // 858BC.c
