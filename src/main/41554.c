@@ -839,11 +839,6 @@ s32 func_800540F4( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
     return width;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_800542C0);
-#ifdef NON_MATCHING
-// NON_MATCHING: same size, CFG, calls and stores; register allocation only. Retail hoists both
-// &D_8010EB10 and &D_8010DFB8 into registers ($s6, $s0) and spills x to the stack (reloaded with
-// lhu for rect.x); this hoists only &D_8010EB10 and keeps x in $fp. Open
 /*
 ================
 func_800542C0
@@ -862,9 +857,8 @@ s32 func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
     u16     code;
     s32     width;
     s32     end;
-    s32     printable;
+    s32     n;
     s32     i;
-    s32     j;
     char    *num;
 
     end = 0;
@@ -877,11 +871,11 @@ s32 func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
     rect.w = 4;
     rect.h = D_800D2F82;
     for ( ; i < max; i++ ) {
-        printable = func_80054950( str, &len, &code );
+        n = func_80054950( str, &len, &code );
         if ( *str ) {
             str += len;
         }
-        if ( !printable ) {
+        if ( !n ) {
             switch ( code ) {
             case 0:
                 if ( D_800D264C != 0 ) {
@@ -911,7 +905,7 @@ s32 func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
                     D_800D264C--;
                 }
                 D_8010EB10[D_800D264C] = str;
-                str = (u8 *)D_8010DFB8.unk_0[len].str;
+                str = (u8 *)( D_8010DFB8.unk_0 + len )->str;
                 D_800D264C++;
                 i--;
                 continue;
@@ -922,22 +916,23 @@ s32 func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
                 if ( D_800D264C >= 4 ) {
                     D_800D264C--;
                 }
-                D_8010EB10[D_800D264C] = str;
+                D_8010EB10[D_800D264C++] = str;
                 str = (u8 *)D_8012F310;
-                D_800D264C++;
                 if ( code == 2 ) {
-                    num = func_80064330( D_8010DFB8.unk_0[len].n, 10 );
+                    num = func_80064330( ( D_8010DFB8.unk_0 + len )->n, 10 );
                 }
                 if ( code == 3 ) {
-                    num = func_800643BC( D_8010DFB8.unk_0[len].n, 10 );
+                    num = func_800643BC( ( D_8010DFB8.unk_0 + len )->n, 10 );
                 }
                 if ( code == 4 ) {
-                    num = func_800643BC( D_8010DFB8.unk_0[len].n, 16 );
+                    num = func_800643BC( ( D_8010DFB8.unk_0 + len )->n, 16 );
                 }
-                for ( j = 0; *num != '\0'; j++ ) {
-                    D_8012F310[j] = *num++;
+                // RULE-EXCEPTION: R30, retail counts the copy in the register of the
+                // func_80054950 result (a j of its own moves 8 words)
+                for ( n = 0; *num != '\0'; n++ ) {
+                    D_8012F310[n] = *num++;
                 }
-                D_8012F310[j] = '\0';
+                D_8012F310[n] = '\0';
                 i--;
                 continue;
             case 5:
@@ -946,8 +941,7 @@ s32 func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
                     D_800D264C--;
                 }
                 i--;
-                D_8010EB10[D_800D264C] = str;
-                D_800D264C++;
+                D_8010EB10[D_800D264C++] = str;
                 str = (u8 *)D_80011ABC[len];
                 continue;
             }
@@ -965,7 +959,6 @@ s32 func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
     }
     return width;
 }
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/41554", func_800546A4);
 #ifdef NON_MATCHING
@@ -1835,9 +1828,10 @@ void func_80055D04( void )
 
 INCLUDE_ASM("asm/main/nonmatchings/41554", func_80056068);
 #ifdef NON_MATCHING
-// not exact (draft): the first loop matches but for the registers of du, dx, dy (retail
-// $a1, $a2, $a3); in the second loop GCC regroups the + 3 / + 2 offsets differently and
-// allocates the corner sums elsewhere. Open.
+// not exact (draft, 32 words): registers only. global-alloc takes dx (prio 8627) before du
+// (8571), so dx gets $a1 and du $a2; retail has du $a1, dx $a2 in both loops. The permuter
+// (decl, 15 min) only gets closer with a fake do-while round du = 15 (more loop-depth weight
+// for du); du placement, ?:, du--, u8 widths and setUVWH tried. Open.
 /*
 ================
 func_80056068
@@ -1859,6 +1853,7 @@ void func_80056068( u_long *ot, s32 buf )
     s32 dy;
     s32 du;
     s32 dv;
+    s32 layer;
 
     if ( D_800D2C50 & 0x200 ) {
         return;
@@ -1923,15 +1918,16 @@ void func_80056068( u_long *ot, s32 buf )
         prim = sprite->unk_8[buf];
         dx = ( sprite->unk_4 - 16 ) / 2;
         dy = ( sprite->unk_6 - 16 ) / 2;
-        prim->unk_34.x0 = sprite->unk_0 - dx + D_80134268.unk_8 + 3;
-        prim->unk_34.y0 = sprite->unk_2 - dy + D_80134268.unk_A + 2;
-        prim->unk_34.x1 = sprite->unk_4 + ( sprite->unk_0 - dx ) + D_80134268.unk_8 + 3;
-        prim->unk_34.y1 = sprite->unk_2 - dy + D_80134268.unk_A + 2;
-        prim->unk_34.x2 = sprite->unk_0 - dx + D_80134268.unk_8 + 3;
-        prim->unk_34.y2 = sprite->unk_6 + ( sprite->unk_2 - dy ) + D_80134268.unk_A + 2;
-        prim->unk_34.x3 = sprite->unk_4 + ( sprite->unk_0 - dx ) + D_80134268.unk_8 + 3;
-        prim->unk_34.y3 = sprite->unk_6 + ( sprite->unk_2 - dy ) + D_80134268.unk_A + 2;
-        shadeOt = &ot[!( sprite->unk_10 & 0x8000 )];
+        prim->unk_34.x0 = sprite->unk_0 - dx + 3 + D_80134268.unk_8;
+        prim->unk_34.y0 = sprite->unk_2 - dy + 2 + D_80134268.unk_A;
+        prim->unk_34.x1 = sprite->unk_4 + ( sprite->unk_0 - dx ) + 3 + D_80134268.unk_8;
+        prim->unk_34.y1 = sprite->unk_2 - dy + 2 + D_80134268.unk_A;
+        prim->unk_34.x2 = sprite->unk_0 - dx + 3 + D_80134268.unk_8;
+        prim->unk_34.y2 = sprite->unk_6 + ( sprite->unk_2 - dy ) + 2 + D_80134268.unk_A;
+        prim->unk_34.x3 = sprite->unk_4 + ( sprite->unk_0 - dx ) + 3 + D_80134268.unk_8;
+        prim->unk_34.y3 = sprite->unk_6 + ( sprite->unk_2 - dy ) + 2 + D_80134268.unk_A;
+        layer = !( sprite->unk_10 & 0x8000 );
+        shadeOt = &ot[layer];
         AddPrim( shadeOt, &prim->unk_34 );
         SetDrawMode( &prim->unk_0, 1, 0, GetTPage( 0, 0, 0, 0 ), NULL );
         AddPrim( shadeOt, &prim->unk_0 );
@@ -2188,11 +2184,6 @@ s32 func_80056C0C( void )
     return D_8012F978[D_8012FA18[0]]->unk_0.unk_8.y;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_80056C38);
-#ifdef NON_MATCHING
-// not exact (draft): same calls, loops and stores; retail's frame is 8 bytes larger and its
-// loop pointers sit in other registers and stack slots (the per-pool offsets of i). Pointer
-// loops close most of the index arithmetic. Register wall, open.
 /*
 ================
 func_80056C38
@@ -2238,8 +2229,8 @@ void func_80056C38( void )
             SetDrawMode( mode, 0, 0, 0, &D_800D2548 );
             mode++;
         }
-        for ( j = 0; j < 4; j++ ) {
-            frame = &D_800DBFE8[i][j];
+        frame = D_800DBFE8[i];
+        for ( j = 0; j < 4; j++, frame++ ) {
             SetLineF3( &frame->unk_0[0] );
             SetShadeTex( &frame->unk_0[0], 0 );
             SetSemiTrans( &frame->unk_0[0], 1 );
@@ -2284,7 +2275,6 @@ void func_80056C38( void )
         }
     }
 }
-#endif
 
 /*
 ================

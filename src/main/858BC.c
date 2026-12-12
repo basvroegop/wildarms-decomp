@@ -2231,8 +2231,6 @@ s16 D_800CA634[5][3] = {
     { 0, 20, 0 }
 };
 
-INCLUDE_ASM("asm/main/nonmatchings/858BC", func_8009AA2C);
-#ifdef NON_MATCHING
 /*
 ================
 func_8009AA2C
@@ -2240,21 +2238,18 @@ func_8009AA2C
 As func_80099954 for the party ids in the order D_800D28C8, with entry 4 of character 1's list
 (func_800989F0) tried before entry 7 or func_800992A8; then, unless the unit's unk_F9 or arg4 is
 set, a command from bit 1 of the D_80133DD8.unk_414 entry of arg2
-
-NON_MATCHING: register allocation only (same instructions and CFG): retail gives ret, target
-and n $s2, $s3, $s4 (here $s3, $s4, $s2) and spills i and kind to 0x28 and 0x30 (here the
-other way round); declaration orders tried
 ================
 */
 s32 func_8009AA2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     s32 ret;
-    s32 kind;
     s32 i;
+    s32 kind;
     s32 j;
     s32 n;
     s32 id;
     s32 pct;
+    s32 listId;
     s32 entry;
     UnkUnit_80071C48 *target;
 
@@ -2311,9 +2306,9 @@ s32 func_8009AA2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
             if ( ret == 0 ) {
                 n = func_800989F0( 16 );
                 for ( j = 0; j < n; j++ ) {
-                    entry = D_8010E6C0[j];
-                    if ( entry == 4 ) {
-                        func_80072B5C( ctx, arg2, arg3, 4, id, entry, func_80098B30( 4 ) );
+                    listId = D_8010E6C0[j];
+                    if ( listId == 4 ) {
+                        func_80072B5C( ctx, arg2, arg3, 4, id, listId, func_80098B30( 4 ) );
                         ret = 3;
                     }
                 }
@@ -2325,18 +2320,14 @@ s32 func_8009AA2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
         }
     }
 
-    if ( ret == 0 ) {
-        return ret;
-    }
-    if ( unit->unk_F9 == 0 && arg4 == 0 ) {
-        n = func_80098F48( unit, D_80133DD8.unk_414[arg2].unk_0, 1 );
-        if ( n != 0 ) {
-            func_80072C18( ctx, arg2, n - 1 );
+    if ( ret != 0 && unit->unk_F9 == 0 && arg4 == 0 ) {
+        entry = func_80098F48( unit, D_80133DD8.unk_414[arg2].unk_0, 1 );
+        if ( entry != 0 ) {
+            func_80072C18( ctx, arg2, entry - 1 );
         }
     }
     return ret;
 }
-#endif
 
 /*
 ================
