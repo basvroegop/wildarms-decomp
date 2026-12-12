@@ -359,9 +359,17 @@ void func_8006CEF4( VECTOR *pos, VECTOR *add )
 /*
 ================
 func_8006CF34
+
+Sets where move starts (unk_2C) to pos. R36: an implicit-int definition that falls off its end
+(no return value)
 ================
 */
-void func_8006CF34( UnkMove_8006C250 *move, VECTOR *pos )
+// RULE-EXCEPTION: R25, an int with no return value: 55710's func_80067F00 sets its return value
+// 0 ahead of the three handler stores only as GCC schedules after a call that returns a value
+// (exact in US and EU only then). guess: this callee (decision T), the line-by-line twin of
+// func_8006CF68, which is proven an int the same way; func_8006CE9C or func_80071184 as s32 gives
+// the same bytes everywhere
+s32 func_8006CF34( UnkMove_8006C250 *move, VECTOR *pos )
 {
     move->unk_2C.vx = pos->vx << 8;
     move->unk_2C.vy = pos->vy << 8;

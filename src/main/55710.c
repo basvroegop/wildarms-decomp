@@ -818,8 +818,6 @@ s32 func_80067E44( UnkCtx_80071C48 *ctx )
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067F00);
-#ifdef NON_MATCHING
 /*
 ================
 func_80067F00
@@ -828,14 +826,8 @@ Sets up the field's light: the point ctx->unk_6EE4.unk_4 (and the move unk_6EE4.
 colour matrix unk_6EE4.unk_98 and the colour unk_6EE4.unk_BC, by the field D_800D2EC4 (2, 5, 8, 9
 and 10 have their own), then the light's handler state
 
-NON_MATCHING: 4 words at the end: retail sets the return value 0 in $v0 before the three
-handler stores and puts -1 in $v1; here GCC loads -1 into $v0 and sets the return value after.
-Tried: the three stores in every order, 0xFFFF for -1. Sweep (2026-12-01): byte-exact as soon as one
-of the three 5BA18 callees before the stores (func_8006CE9C, func_8006CF34, func_80071184) is
-declared non-void (permuter, then compiled in the tree: all 3850 C functions stay exact), as for
-48D0C's func_8005C130: the deferred "which callee returns a value" (implicit int) case. EU check
-(lane decision-A2, 2026-12-12): each of the three as s32 alone is exact in US (2.7.2) and EU (cdk),
-with every C function unchanged; EU does not tell them apart, so still open
+func_8006CF34 returns an int (implicit, see there) that this ignores; which of the three 5BA18
+callees before the handler stores returned one is a guess (decision T)
 ================
 */
 s32 func_80067F00( UnkCtx_80071C48 *ctx )
@@ -908,7 +900,6 @@ s32 func_80067F00( UnkCtx_80071C48 *ctx )
     ctx->unk_6EE4.unk_13C = 0;
     return 0;
 }
-#endif
 
 /*
 ================
