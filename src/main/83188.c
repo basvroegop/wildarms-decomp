@@ -354,28 +354,15 @@ s32 func_800947C0( unkWindow_t *win )
     return 0;
 }
 
-// interim: the .sdata literals of func_8009488C, named while it is still asm
-char D_800D28B4[] = "%4d";
-char D_800D28B8[] = "/";
-
-s32 D_800D28BC = 0;
-
-INCLUDE_ASM("asm/main/nonmatchings/83188", func_8009488C);
-#ifdef NON_MATCHING
 /*
 ================
 func_8009488C
-
 
 Window handler 4 (draw): the current character's status panel: the gauge (two gouraud quads of
 D_800DD370[buf], the part still to come and the whole), its level boxes, the state icons and the
 two value pairs of ch
 ================
 */
-// NON_MATCHING (lane 89: US 85, EU 79 words residue; 155/155 before): both gauge quads are setXYWH, whose
-// width argument gives retail's ( x0 + 1 ) + q2 and the ?: on the full quad's x1/x3; `ox + 41 + rx` folds
-// to retail's ox + ( rx + 41 ). Left: the bar's y2/y3 (retail y0 + 10; `oy + 41 + ry` narrows to
-// ( oy + ry ) + 51, `oy + ( ry + 41 )` to ( oy + 41 ) + ry for y0), and the full quad's y0/y1
 void func_8009488C( unkWindow_t *win, u_long *ot, s32 buf )
 {
     // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
@@ -420,17 +407,18 @@ void func_8009488C( unkWindow_t *win, u_long *ot, s32 buf )
             level = i;
         }
         if ( level != i ) {
-            setXYWH( p, ox + level * 126 / 100 + 41 + rx, oy + 41 + ry,
+            setXYWH( p, ox + level * 126 / 100 + 41 + rx, ( s16 )( oy + 41 + ry ),
                      ( i - level ) * 126 / 100 + 1, 10 );
             addPrim( ot, p );
         }
         p++;
         if ( i != 0 ) {
             setRGB0( p, 0, 0, i * 48 / 100 + 64 );
-            setRGB1( p, 0, i * 191 / 100 + 64, i * 191 / 100 + 64 );
             setRGB2( p, 0, 0, i * 48 / 100 + 64 );
+            setRGB1( p, 0, i * 191 / 100 + 64, i * 191 / 100 + 64 );
             setRGB3( p, 0, i * 191 / 100 + 64, i * 191 / 100 + 64 );
-            setXYWH( p, ox + 41 + rx, oy + ( ry + 41 ), i * 126 / 100 - ( level != i ? 1 : 0 ), 10 );
+            setXYWH( p, ox + 41 + rx, ( s16 )( oy + 41 + ry ),
+                     i * 126 / 100 - ( level != i ? 1 : 0 ), 10 );
             addPrim( ot, p );
         }
         func_80057310( rx + 40, ry + 40, 128, 12, 0, 176, 976, 257 );
@@ -469,7 +457,8 @@ void func_8009488C( unkWindow_t *win, u_long *ot, s32 buf )
         func_80057424( 960, 256 );
     }
 }
-#endif
+
+s32 D_800D28BC = 0;
 
 RECT D_800CA4B0[2] = {
     { 0, 0, 176, 64 },
