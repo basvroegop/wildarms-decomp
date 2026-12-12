@@ -447,8 +447,10 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   Het label noemt type, aantal en het EU-bewijs. Zonder EU-bevestiging (eu-only, mixed zonder EU-deel) blijft het open.
 - **R. Twee views op één global, zoals I en N (besluit van de gebruiker, 2026-12-12).** 2D704 ziet `D_800D2CA0` als groter
   object (`func_80041AE8`), 1EEF4 ziet `D_80117A38` zo (`func_800329B8`). Die unit verbergt de header-declaratie met een
-  guard en declareert de global zelf (als array met de grootte die de bytes tonen), met een `BUG`-label en
-  `// RULE-EXCEPTION: R2, decision R`. Alleen waar de bytes het tonen.
+  guard en declareert de global zelf als array, met een `BUG`-label en `// RULE-EXCEPTION: R2, decision R`. Alleen waar de
+  bytes het tonen. Ongesized (`extern RECT D_800D2CA0[];`) waar de bytes alleen tonen dat het object niet klein is en geen
+  grootte (een gesizede `s32[3]` zou libcd's `D_80117A3C` overlappen); dit is de enige toegestane vorm van `extern x[]`, en
+  alleen onder deze guard. Uitgevoerd 2026-12-12 (`D_800D2CA0_AS_ARRAY`, `D_80117A38_AS_ARRAY`).
 - **S. Een local met een handleradres (besluit van de gebruiker, 2026-12-12): geaccepteerd als EU het bevestigt.** 55710
   `func_80068D1C`, `func_800681C8`, `func_8006839C`: de local die bovenaan het adres van `func_800852A4` krijgt, telt als echt
   als de functie onder cdk EU's code exact geeft (`make eucheck`); anders blijft hij open.
