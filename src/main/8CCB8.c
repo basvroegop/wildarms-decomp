@@ -3591,8 +3591,6 @@ void func_800A4EB4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A52C4);
-#ifdef NON_MATCHING
 /*
 ================
 func_800A52C4
@@ -3602,23 +3600,6 @@ flat and bright (the third one turned), step 3 turns the second and third ones o
 grows them to full height, step 4 (after the timer 60) shrinks the first one back and fades the
 others out, ending the effect when none is left
 
-NON_MATCHING: the frame only (0x98, retail 0x90): the area above the locals holds five 8-byte
-slots for dead pseudos where retail has four (the twin func_800A4EB4 has the same layout as
-retail: entry at sp+0x10, model, obj, four slots). Code otherwise exact. The five (cc1 -dl/-dg):
-the four copied loop entry tests (combine folds i = 0 into blez and leaves a USE of the slt
-pseudo) and the shift pair of the switch, whose HImode copy case 1's rec->unk_0++ reuses
-(without that ++ the frame is 0x90). Tried: loop header forms, while, rec->unk_4 > i, a local
-for the switch value, s32 cast; the permuter (default, decl, --stack-diffs) found nothing.
-Lane perm-19 (default and decl, --stack-diffs, 30 min each): the only exact states put a dead
-live = 0 in case 1 or case 2 and start that loop at i = live (fake: live is unused there).
-Clue: the extra slot is case 1's or case 2's folded i = 0 entry test, not the switch. Not it:
-i = live = 0 or i = live in case 3/4 (frame unchanged), one live = 0 before the switch (code
-changes)
-Lane 81 (cc1 -dc/-dg): the four loop slots are USEs that combine's distribute_notes puts after
-each case label (the REG_DEAD of the folded slt pseudo finds no home before the label); the fifth
-is the switch's dead ashift pseudo (kept because case 1's ++ reuses the HImode copy). Not it:
-i = 0 as its own statement before the loop (case 1 or 2, as func_800A5EAC), ++ forms, the order
-of entry/++ or of live/unk_6--
 ================
 */
 void func_800A52C4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
@@ -3642,6 +3623,9 @@ void func_800A52C4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         break;
     case 2:
         entry = rec->unk_8;
+        // R36: dead here; the head of steps 3 and 4, where live counts (decision O). US and EU
+        // (make eucheck) are exact with it; without it US has a fifth dead-pseudo slot (0x98)
+        live = 0;
         for ( i = 0; i < rec->unk_4; i++, entry++ ) {
             if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
                 model->unk_1 |= 0x1;
@@ -3735,7 +3719,6 @@ void func_800A52C4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         break;
     }
 }
-#endif
 
 /*
 ================
