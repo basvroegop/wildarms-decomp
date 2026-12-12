@@ -689,6 +689,10 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   registerprioriteit omdraaien (cdstg106 `func_801592C0`).
 - **Bekende spellingen (lane 75):** een giv krijgt alleen een eigen register als hij vroeg in de lusbody berekend wordt
   (`left = i * 16 - 4;` bovenaan, 546B4 `func_80065B20`). Hoogt retail `i` vóór `p` op, dan hoort `p++` in de `for`-kop.
+- **Bekende spelling (lane 89): de SDK-macro groepeert de som.** Waar retail een optelling anders associeert dan de
+  draft, geeft vaak `setXYWH( p, x, y, w, h )` (of `setXY4`) de goede groepering: een `+1` in de breedte wordt
+  `( x0 + 1 ) + w` (83188 `func_8009488C`). Een smalle cast `( s16 )( ... )` op een coördinaat kan nodig zijn als beide
+  compilers hem tonen; noteer het gemeten bewijs.
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
