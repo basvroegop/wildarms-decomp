@@ -1,5 +1,7 @@
 // 858BC.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
 
+#define FUNC_8007EA84_UNPROTOTYPED  // func_80096504 (R25, decision A)
+
 #include "common.h"
 #include "main/main.h"
 #include <rand.h>
@@ -40,7 +42,149 @@ void func_800964DC( unkWindow_t *win )
     func_80057E68( win, D_800D2B20_panels, 0 );
 }
 
+#ifdef NON_MATCHING
+/*
+================
+func_80096504
+
+Window handler 3 (update): the four commands of the current party member (bits of its
+D_80133DD8.unk_414 entry; no more than the unit's unk_FA). A pick sets the unit's unk_F9 and
+the result by command and member; the help text of the command under the cursor (D_8001D5C0)
+================
+*/
+s32 func_80096504( unkWindow_t *win )
+{
+    UnkUnit_80071C48    *unit;
+    unkCharacter_t      *ch;
+    UnkEntry_801341EC   *cmds;
+    s32                 id;
+    s32                 result;
+    s32                 cursor;
+    s32                 prev;
+    s32                 changed;
+
+    cursor = -1;
+    result = 0;
+    changed = 0;
+    id = D_80134BD8.unk_0[D_800D2C58->unk_2];
+    unit = &D_800D2DB8->unk_25E8->unk_1C[id];
+    win->unk_0.unk_8.x = 88;
+    unit->unk_FB = ( win->unk_24[0] + 1 ) * 25;
+    prev = win->unk_24[0];
+    D_800D2CB4 &= ~0x2;
+    ch = &D_80133DD8.unk_14[id];
+    cmds = &D_80133DD8.unk_414[id];
+    switch ( func_80057FF0( win, 4, 4, 1, 0 ) ) {
+    case -1:
+        cursor = win->unk_24[0];
+        if ( prev != cursor || func_80057238() != 0 ) {
+            changed = 1;
+        }
+        break;
+    case 1:
+        if ( ( cmds->unk_0 >> win->unk_24[0] & 1 ) && win->unk_24[0] < unit->unk_FA ) {
+            unit->unk_F9 = win->unk_24[0] + 1;
+            switch ( win->unk_24[0] ) {
+            case 0:
+                func_800641E0( 1 );
+                switch ( id ) {
+                case 0:
+                    win->unk_0.unk_8.x = 640;
+                    result = 0x40203;
+                    break;
+                case 1:
+                    result = 0x20000;
+                    break;
+                case 2:
+                    win->unk_0.unk_8.x = 640;
+                    result = 0x40201;
+                    break;
+                }
+                break;
+            case 1:
+                if ( ch->unk_24[4] >= 0 ) {
+                    func_8007EE0C( win, D_800D2C58->unk_2, ch->unk_24[4] - 181, 0 );
+                    result = 0xA0000;
+                    func_800641E0( 1 );
+                } else {
+                    unit->unk_F9 = 0;
+                    unit->unk_FB = 0;
+                    func_800641E0( 3 );
+                }
+                break;
+            case 2:
+                switch ( id ) {
+                case 0:
+                    func_8007EB3C( win, D_800D2C58->unk_2, 2 );
+                    result = 0xA0000;
+                    func_800641E0( 1 );
+                    break;
+                case 1:
+                    win->unk_0.unk_8.x = 640;
+                    // RULE-EXCEPTION: R25, called without 6C9EC's prototype and without its
+                    // third argument (retail sets no $a2 for this call; decision A)
+                    func_8007EA84( win, D_800D2C58->unk_2 );
+                    result = 0x40208;
+                    func_800641E0( 1 );
+                    break;
+                case 2:
+                    if ( ch->unk_24[4] >= 0 ) {
+                        func_8007EE0C( win, D_800D2C58->unk_2, ch->unk_24[4] - 181, 3 );
+                        result = 0xA0000;
+                        func_800641E0( 1 );
+                    } else {
+                        unit->unk_F9 = 0;
+                        unit->unk_FB = 0;
+                        func_800641E0( 3 );
+                    }
+                    break;
+                }
+                break;
+            case 3:
+                func_800641E0( 1 );
+                switch ( id ) {
+                case 0:
+                    win->unk_0.unk_8.x = 640;
+                    result = 0x40203;
+                    break;
+                case 1:
+                    D_800D2F08 = 1;
+                    result = 0x20000;
+                    break;
+                case 2:
+                    win->unk_0.unk_8.x = 640;
+                    result = 0x40103;
+                    break;
+                }
+                break;
+            }
+        } else {
+            func_800641E0( 3 );
+        }
+        break;
+    case 2:
+        result = 0x20000;
+        unit->unk_F9 = 0;
+        unit->unk_FB = 0;
+        break;
+    case 0:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        break;
+    }
+    if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) && ( cmds->unk_0 >> win->unk_24[0] & 1 ) ) {
+        func_8005715C( D_8001D5C0[id * 4 + win->unk_24[0]], changed, 24, 190, 272, 32, 8 );
+    } else {
+        func_80057208();
+    }
+    D_800D2CB4 |= 2;
+    return result;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/858BC", func_80096504);
+#endif
 
 INCLUDE_RODATA("asm/main/nonmatchings/858BC", D_8001EF24);
 
