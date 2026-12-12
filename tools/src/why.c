@@ -54,6 +54,19 @@ static void usage(void)
 
 /* ---- finding the unit ---- */
 
+/* Is p inside a block comment of text? */
+static int in_comment(const char *text, const char *p)
+{
+    int in = 0;
+    for (const char *c = text; c < p; c++) {
+        if (!in && c[0] == '/' && c[1] == '*')
+            in = 1, c++;
+        else if (in && c[0] == '*' && c[1] == '/')
+            in = 0, c++;
+    }
+    return in;
+}
+
 /* Does text define name in C or park it? 1 a C definition, 2 parked without a draft, 3 parked with a draft
    (INCLUDE_ASM and a definition), 0 neither. */
 static int unit_has(const char *text, const char *name)
@@ -74,7 +87,7 @@ static int unit_has(const char *text, const char *name)
             continue;
         }
         /* a definition: at file scope (first column), name followed by '(', line not ending in ';' */
-        if (isspace((uint8_t)*bol) || *bol == '/' || *bol == '*' || *bol == '#')
+        if (isspace((uint8_t)*bol) || *bol == '/' || *bol == '*' || *bol == '#' || in_comment(text, p))
             continue;
         const char *q = p + nl;
         while (*q == ' ')

@@ -6,9 +6,6 @@
 #include <strings.h>
 #include "main/main.h"
 
-char D_800D2868[] = "MISS!";        /* .sdata; a named array while func_8007DB28 is asm */
-s32 D_800D2870 = 0;
-u8 D_800D2874 = 0;
 
 s32 D_800D2A90;                     /* .sbss: this unit reaches them through $gp */
 s32 D_800D2A94;
@@ -151,10 +148,6 @@ s32 func_8007DAF4( UnkCtx_80071C48 *ctx )
     return n;
 }
 
-INCLUDE_RODATA("asm/main/nonmatchings/6C9EC", D_8001E990);
-
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007DB28);
-#ifdef NON_MATCHING
 /*
 ================
 func_8007DB28
@@ -162,80 +155,81 @@ func_8007DB28
 Sets the sprites of number record num (obj is not read): "MISS!" in the 8 x 12 font for a
 negative value, else the value's digits in the 16 x 16 font, centred by its length (> 10, > 100,
 > 1000) and each a step further in unk_44
-
-NON_MATCHING: register allocation only (161 of 164 words; unk_44 is s16 now): retail holds
-num in $t1 and digits in $a1, one more t-register through the digit loop, so its mfhi goes to
-$s0 (saved, frame 0x20; here 0x18). A 20-minute permuter run got from 1725 to 1190 only. When it
-is C: miss's initializer is retail's first .sdata object (0x800D2868), so D_800D2868 goes and
-D_800D2870 and D_800D2874 are defined after this function; D_8001E990 (left) and D_8001E9A0
-leave INCLUDE_RODATA (both checked: the gate then lines up)
 ================
 */
 void func_8007DB28( UnkNum_8007DDBC *num, UnkObj_8008E14C *obj, s32 value )
 {
     u8 miss[6] = "MISS!";
     s32 left[4] = { 6, 12, 18, 24 };
-    s32 digits;
     s32 count;
-    s32 place;
     s32 x;
+    s32 y;
+    // RULE-EXCEPTION: R30, retail keeps the character, the digit count and the last digit in one
+    // register ($a1); three locals give other registers and a frame of 0x18 (retail 0x20)
     s32 ch;
     s32 n;
+    // RULE-EXCEPTION: R30, retail keeps the miss index and the place in one register ($a3); two
+    // locals swap it with the miss pointer's
     s32 i;
 
     if ( value < 0 ) {
         num->unk_50 = 0;
+        x = -20;
+        y = -6;
         for ( i = 0; i < 5; i++ ) {
             ch = miss[i];
             num->unk_8[i].unk_0 = ( ch % 32 ) * 8;
             num->unk_8[i].unk_2 = ( ch / 32 ) * 16;
             num->unk_8[i].unk_4 = 8;
             num->unk_8[i].unk_6 = 12;
-            num->unk_30[i] = i * 8 - 20;
-            num->unk_3A[i] = -6;
+            num->unk_30[i] = x;
+            x += 8;
+            num->unk_3A[i] = y;
             num->unk_50++;
         }
-        return;
-    }
-    if ( value > 1000 ) {
-        digits = 3;
-    } else if ( value > 100 ) {
-        digits = 2;
     } else {
-        digits = value > 10;
-    }
-    n = 0;
-    count = 0;
-    num->unk_50 = 0;
-    x = -left[digits];
-    for ( place = 1000; place >= 10; place /= 10, n++ ) {
-        if ( value / place != 0 || count != 0 ) {
-            num->unk_8[count].unk_0 = ( value / place ) * 16;
-            num->unk_8[count].unk_2 = 0xC0;
-            num->unk_8[count].unk_4 = 16;
-            num->unk_8[count].unk_6 = 16;
-            num->unk_30[count] = x;
-            x += 12;
-            num->unk_3A[count] = -8;
-            num->unk_44[count] = -0x40 - n * 32;
-            count++;
-            value %= place;
-            num->unk_50++;
+        if ( value > 1000 ) {
+            ch = 3;
+        } else if ( value > 100 ) {
+            ch = 2;
+        } else {
+            ch = value > 10;
         }
+        n = 0;
+        count = 0;
+        num->unk_50 = 0;
+        x = -left[ch];
+        y = -8;
+        for ( i = 1000; i >= 10; i /= 10, n++ ) {
+            if ( value / i != 0 || count != 0 ) {
+                num->unk_8[count].unk_0 = ( value / i ) * 16;
+                num->unk_8[count].unk_2 = 0xC0;
+                num->unk_8[count].unk_4 = 16;
+                num->unk_8[count].unk_6 = 16;
+                num->unk_30[count] = x;
+                x += 12;
+                num->unk_3A[count] = y;
+                num->unk_44[count] = -( n * 32 ) - 0x40;
+                count++;
+                value %= i;
+                num->unk_50++;
+            }
+        }
+        ch = value % 10;
+        ( num->unk_8 + count )->unk_2 = 0xC0;
+        ( num->unk_8 + count )->unk_4 = 16;
+        ( num->unk_8 + count )->unk_6 = 16;
+        ( num->unk_8 + count )->unk_0 = ch * 16;
+        num->unk_30[count] = x;
+        num->unk_3A[count] = y;
+        num->unk_44[count] = -( n * 32 ) - 0x40;
+        num->unk_50++;
     }
-    num->unk_8[count].unk_2 = 0xC0;
-    num->unk_8[count].unk_4 = 16;
-    num->unk_8[count].unk_6 = 16;
-    num->unk_8[count].unk_0 = ( value % 10 ) * 16;
-    num->unk_30[count] = x;
-    num->unk_3A[count] = -8;
-    num->unk_44[count] = -0x40 - n * 32;
-    num->unk_50++;
 }
-#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007DDBC);
-#ifdef NON_MATCHING
+s32 D_800D2870 = 0;                 /* .sdata: after the initializer of func_8007DB28's miss */
+u8 D_800D2874 = 0;
+
 /*
 ================
 func_8007DDBC
@@ -243,11 +237,6 @@ func_8007DDBC
 Takes a free number record of the context (none: nothing) for kind: 0 the turn counter
 (ctx->unk_8, one or two digits after a 64 x 16 word, at the settings' screen offset), 4..6 the
 unk_154 of the unit of group and slot (kinds 4 and 5 without its sign) through func_8007DB28
-
-NON_MATCHING: 21 words of register allocation in kind 0: retail holds the screen x in $a0 and
-the 0xA0 in $a1 (here swapped), and so computes x + 0xC2 into $a0 before the three stores.
-Tried: x as s16, its declaration first, an embedded assignment. The case 1..3 labels give
-retail's jump table; the u16 casts are retail's andi 0xFFFF
 ================
 */
 void func_8007DDBC( s32 kind, s32 group, s32 slot )
@@ -256,7 +245,6 @@ void func_8007DDBC( s32 kind, s32 group, s32 slot )
     UnkNum_8007DDBC *num;
     s32 value;
     s32 id;
-    s32 x;
     s32 y;
     s32 i;
 
@@ -283,7 +271,8 @@ void func_8007DDBC( s32 kind, s32 group, s32 slot )
         num->unk_3A[1] = y;
         num->unk_3A[0] = y;
         if ( (u16)( ctx->unk_8 / 10 ) ) {
-            x = D_80134268.unk_8;
+            s32 x = D_80134268.unk_8;
+
             num->unk_30[0] = x + 0x6E;
             num->unk_8[1].unk_0 = (u16)( ctx->unk_8 / 10 ) * 16;
             num->unk_8[1].unk_2 = 0xA0;
@@ -297,7 +286,8 @@ void func_8007DDBC( s32 kind, s32 group, s32 slot )
             num->unk_30[2] = x + 0xC2;
             num->unk_50 = 3;
         } else {
-            x = D_80134268.unk_8;
+            s32 x = D_80134268.unk_8;
+
             num->unk_30[0] = x + 0x76;
             num->unk_8[1].unk_0 = (u16)( ctx->unk_8 % 10 ) * 16;
             num->unk_8[1].unk_2 = 0xA0;
@@ -328,7 +318,6 @@ void func_8007DDBC( s32 kind, s32 group, s32 slot )
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -925,37 +914,32 @@ void func_8007F12C( unkWindow_t *win, s32 slot, s32 arg2 )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007F1CC);
-#ifdef NON_MATCHING
 /*
 ================
 func_8007F1CC
 
 Swaps the unk_150 of the party member in slot with that of the first member whose unk_150 is
 value (func_8006C4FC)
-
-NON_MATCHING: same instructions and control flow; register allocation only (retail keeps the
-party pointer of the loop in the register its address was built in, GCC here copies it)
-Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8, u8;
-func_8007E340 closed with a u8 flag): none closer than the base
 ================
 */
 void func_8007F1CC( s32 slot, s32 value )
 {
     UnkCtx_80071C48 *ctx;
     UnkUnit_80071C48 *unit;
+    s32 id;
     s32 i;
 
     ctx = D_800D2DB8;
-    unit = &ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[slot]];
+    id = D_80134BD8.unk_0[slot];
+    unit = &ctx->unk_25E8->unk_1C[id];
     for ( i = 0; i < D_800D2E68; i++ ) {
-        if ( value == ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]].unk_150 ) {
-            func_8006C4FC( &unit->unk_150, &ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]].unk_150 );
+        id = D_80134BD8.unk_0[i];
+        if ( value == ctx->unk_25E8->unk_1C[id].unk_150 ) {
+            func_8006C4FC( &unit->unk_150, &ctx->unk_25E8->unk_1C[id].unk_150 );
             return;
         }
     }
 }
-#endif
 
 /*
 ================

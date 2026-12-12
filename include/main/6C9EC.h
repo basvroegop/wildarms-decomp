@@ -20,7 +20,6 @@ extern s16  D_800C9530[10];         // chances in 0x200, by counter (func_800807
 extern s32  D_800C9544[5];          // chances in 100, by a unit's unk_DE[8] (func_80081634)
 
 // this unit's .sdata
-extern char D_800D2868[];           // "MISS!" (func_8007DB28's initializer while it is asm)
 extern s32  D_800D2870;             // set by func_800808A8 for func_800808E0
 extern u8   D_800D2874;             // 1-based unit of group 4, 0 for none
 
