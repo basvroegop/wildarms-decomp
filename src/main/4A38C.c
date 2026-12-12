@@ -822,6 +822,8 @@ s32 func_8005C2A0( unkWindow_t *win )
 // Lane near-55 (make why): a schedule, not registers. Block-scoped temps per case (no union) keep
 // the frame (2.7 shares the slot at 0x20), but a u8 (or u8[1]) tmp in case 2 goes to a register
 // (s0/s1 swap, 116 words); retail's byte is a stack scalar outside any struct: still open
+// Lane 70 (make why): 41 words by LCS (107 positional, two extra load-delay nops in case 2);
+// a schedule in the case-2 swap, not a register order: out of scope for a priority lane
 INCLUDE_ASM("asm/main/nonmatchings/4A38C", func_8005C2A0);
 #endif
 
