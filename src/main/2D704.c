@@ -1906,8 +1906,6 @@ s32 func_80042D68( unkActorBody_t *body, s32 dx, s32 dz )
     return kind;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80043024);
-#ifdef NON_MATCHING
 /*
 ================
 func_80043024
@@ -1917,11 +1915,8 @@ leader: mask units in its direction (the tile under it with mask 0, which with f
 the tile, its kind bits and the word in the player record, the word before in unk_1C). The kind
 bits go to D_800D3048 and the word's low half to D_800D304A
 
-NON_MATCHING (with the player record's unk_1C as an s32, 20 of 294 words): only the wrapped z
-of both tile lookups sits in $v1 (retail $v0, the sum with unk_42 then in $v1). Closed so far:
-the step z as ( z + y ) - 4 + dz (retail's y + ( dz - 4 ), the fold of CDSTG part 9) and the
-tile as a u32 (as a u16 tile and attr swap $a0/$a1). Tried (lane 22): tile/attr and x/z
-declaration order, unk_42 + z, the ternary as z >= 0, the wrap inside the index (worse)
+The map row as its own local tz (as func_80043E34's tile coordinates): with the row inline in
+the index the wrapped z sits in the wrong temporary
 ================
 */
 s32 func_80043024( unkGame_t *game, s32 mask, s32 flag )
@@ -1933,6 +1928,7 @@ s32 func_80043024( unkGame_t *game, s32 mask, s32 flag )
     s32             dz;
     s32             x;
     s32             z;
+    s32             tz;
     u32             tile;
     u32             *attr;
 
@@ -1947,7 +1943,8 @@ s32 func_80043024( unkGame_t *game, s32 mask, s32 flag )
             z = body->unk_8 + body->unk_1A - 4 + dz;
             x = x < 0 ? layer->unk_8 * 16 + x % ( layer->unk_8 * 16 ) : x;
             z = z < 0 ? layer->unk_A * 16 + z % ( layer->unk_A * 16 ) : z;
-            tile = layer->unk_20[( ( z + layer->unk_42 ) >> 4 ) % layer->unk_A * layer->unk_8
+            tz = ( z + layer->unk_42 ) >> 4;
+            tile = layer->unk_20[tz % layer->unk_A * layer->unk_8
                                  + ( ( x + layer->unk_40 ) >> 4 ) % layer->unk_8];
             attr = &layer->unk_28[( tile & 0xFFF ) + layer->unk_1C * ( row % 2 )];
         } else {
@@ -1955,7 +1952,8 @@ s32 func_80043024( unkGame_t *game, s32 mask, s32 flag )
             z = body->unk_8 + body->unk_1A - 4;
             x = x < 0 ? layer->unk_8 * 16 + x % ( layer->unk_8 * 16 ) : x;
             z = z < 0 ? layer->unk_A * 16 + z % ( layer->unk_A * 16 ) : z;
-            tile = layer->unk_20[( ( z + layer->unk_42 ) >> 4 ) % layer->unk_A * layer->unk_8
+            tz = ( z + layer->unk_42 ) >> 4;
+            tile = layer->unk_20[tz % layer->unk_A * layer->unk_8
                                  + ( ( x + layer->unk_40 ) >> 4 ) % layer->unk_8];
             attr = &layer->unk_28[( tile & 0xFFF ) + layer->unk_1C * ( row % 2 )];
             if ( flag ) {
@@ -1971,7 +1969,6 @@ s32 func_80043024( unkGame_t *game, s32 mask, s32 flag )
     }
     // R36: falls off the end as retail does, which leaves the flags D_800D2C50 & 0x60000000 in $v0
 }
-#endif
 
 /*
 ================
