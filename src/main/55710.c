@@ -1044,8 +1044,9 @@ void func_80068394( void )
 //   source. Proposed: these members as one sub-object of UnkCtx_80071C48 (+0x50..+0x25E8), which
 //   changes some 400 sites in 36 files (header-lane decision)
 // - func_80087778's address is loaded in the loop into $a2, a reload register: a pseudo that got
-//   no register and is rematerialised, as for a local set at the top. Exact only with the
-//   single-use local step (as func_800681C8 and func_80068D1C): Section F until decided
+//   no register and is rematerialised, as for a local set at the top. Exact only with the local
+//   step (as func_800681C8 and func_80068D1C); decision S accepts it (EU (cdk) is exact with this
+//   draft), so only the first point keeps it parked
 typedef struct {
     s32                 unk_0;          // ctx->unk_50
     s32                 unk_4[4];       // ctx->unk_54

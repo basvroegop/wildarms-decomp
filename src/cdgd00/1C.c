@@ -22,7 +22,8 @@ step 5 fades to white once no effect is left, step 6 waits for the fade and retu
 frame plays the sound of D_8017D5D0's first row on its cue frames
 NON_MATCHING: two walls left (lane ovl-18). (1) Frame: retail's is 0x60, this 0x48; the 0x18
 bytes above pos that nothing reads are not one type (make eucheck: source, gap 28 in US and EU),
-so no B3 local; a VECTOR plus a RECT there closes the frame (probe only). (2) With that frame
+so no B3 local, nor an array (decision Q); a VECTOR plus a RECT there closes the frame (probe
+only). (2) With that frame
 the only difference is ctx and obj swapped between s0 and s1. The tail is exact with the
 template's row variable k (cdgd10/cdgd20 read it from obj->unk_A38.unk_18; here it is 0); a
 constant [0] index lets cse keep the table's address in a register. The &pos call is proven
