@@ -316,6 +316,25 @@ its helper func_8005D9F4 is also called from `4E220`'s func_8005FE24) fits eithe
 `4A38C` until there is evidence; while one of the two functions is asm (named arrays) the bytes don't
 depend on it. The cut must be placed before the second of them becomes C: at 0x8005D5F8 or 0x8005DE0C.
 
+**Rechecked (lane cut-4A38C, 2026-12-12): the bytes still fit both cuts.**
+- .rodata: one jump table per update handler (C2A0, D658, DEA8), each 0x20 bytes and
+  8-aligned. No fill at either cut.
+- .data: rect lists and tables are multiples of 8, so there is no fill at 0x800C89B8 or at
+  0x800C89E0.
+- .bss: the window panels D_800DC908/938/968 follow the windows in order, with no gap.
+- .sdata: the window has no literals.
+- $gp/absolute access: D_800D2E68 goes through $gp in all three windows, and D_800D2554,
+  D_800D2558, D_800D2C58, D_800D2C88 and D_800D2D5A are absolute in all three. That is
+  consistent with either cut.
+- JP: the windows' code differs too much to find there (no masked-opcode hits).
+- A semantic lean only, not byte evidence: the window between them (id 4 in 472B0's D_800C8868)
+  is opened from 48D0C's party picker, like windows 3 (CBB8), 6 and 7. Window 5 (E17C) is opened
+  only by window 4, through result 0x40005, and edits the slot that window 4 stores in
+  D_800D2C58->unk_6. That pairs the slot window with the picker, which favours 0x8005D5F8.
+
+Both variants pass the US gate (165 OK), the [match] rules and `make drafts`, and with either
+one func_8005E17C matches. The choice is left to the user.
+
 **Not cut (no evidence):** the windows without strings (D_800C8978 after func_8005B5F8's window;
 D_800C8AB8 and D_800C8AD0 after func_8005F278's; the 827E4 windows D_800CA4C0, D_800CA4D8, D_800CA500)
 may be files of their own (AGENTS.md: probably one file per window), but nothing in the binary shows it.
