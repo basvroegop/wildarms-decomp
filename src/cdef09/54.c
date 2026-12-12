@@ -1498,15 +1498,18 @@ build $v0 and $v1, so its two call tails cross-jump into one. Earlier: the line 
 both branch orders, a radius value local
 Lane 12: steps 2 and 3 as one static inline helper that reports a full radius: worse (2.7
 does not fold the inlined flag, 9 words more)
+Lane 67: the radii read directly (no pointer) and line declared per case: EU 26 -> 5 words,
+US residue 29 -> 20 (only step 2 left). Retail gives step 2's line $a0 before the copy of
+rec->unk_0 ($a2); here the copy wins. The permuter's 30 and 60 both wrap the else arm or its
+call in do { } while ( 0 ) (loop depth weights line's references): fake
 ================
 */
 s32 func_801804EC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 {
-    UnkPartData_80078DB0 *line;
-    s32                  *radius;
-
     switch ( rec->unk_0 ) {
-    case 1:
+    case 1: {
+        UnkPartData_80078DB0 *line;
+
         rec->unk_0++;
         line = func_80078DB0( 0, 0x80, 9, 1 )->unk_54;
         D_80180BB0[0] = 0;
@@ -1518,29 +1521,32 @@ s32 func_801804EC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         func_80088870( ctx, 0x40, 0x40, 0x40, 0, 0, 4 );
         func_80079FF8( ctx, 0x80, ctx->unk_7024.unk_24[1].unk_2C, D_80180B80 );
         break;
-    case 2:
-        radius = &D_80180BB0[1];
-        line = D_800D2C44->unk_54;
-        if ( *radius >= 200 ) {
+    }
+    case 2: {
+        UnkPartData_80078DB0 *line = D_800D2C44->unk_54;
+
+        if ( D_80180BB0[1] >= 200 ) {
             rec->unk_0++;
         } else {
-            *radius += 16;
+            D_80180BB0[1] += 16;
             func_801803AC( line );
             return 0;
         }
         break;
-    case 3:
-        radius = &D_80180BB0[0];
-        line = D_800D2C44->unk_54;
-        if ( *radius >= 200 ) {
+    }
+    case 3: {
+        UnkPartData_80078DB0 *line = D_800D2C44->unk_54;
+
+        if ( D_80180BB0[0] >= 200 ) {
             D_800D2C44->unk_0 = 0;
             rec->unk_0++;
         } else {
-            *radius += 8;
+            D_80180BB0[0] += 8;
             func_801803AC( line );
             return 0;
         }
         break;
+    }
     case 4:
         func_800887AC( ctx, 8 );
         func_800889E8( ctx, 0x20, 6 );
