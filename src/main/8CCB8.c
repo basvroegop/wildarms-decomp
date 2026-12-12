@@ -217,26 +217,14 @@ s32 func_8009DC80( void )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009DD08);
-#ifdef NON_MATCHING
 /*
 ================
 func_8009DD08
 
 Runs the D_800CA690 handler of the kind of party unit 0's command on its targets: the unit of
 slot, or with slot -1 the command's slot; slot -1 there means every unit of the group, and group
--1 every unit of every group in use. Returns the last handler's result
-
-NON_MATCHING: 4 instructions: the command pointer gets $v0 where retail gives it $a1 (the
-copied slot's register), so -1 lands in $a0 and the delay slots differ. The structure is
-func_8009EBE8's, which is exact: the party loop indexes ctx->unk_64[group] (retail's ctx + 0x1E00
-base) with its own counter, and the group loop has its own group variable. u8/s16 locals and
-the order of the slot test tried. Root (2026-12-01): cse keeps -1 in one register across all the
--1 tests, where retail loads it afresh for each; the permuter (score 455 -> 160) only gets there
-by duplicating slot = cmd->unk_6 in a dummy if/else. Testing slot before the field reads fixes
-the length (33 words left) but not the -1 register
-Sweep 2 (2026-12-02): slot = ( slot == -1 ) ? cmd->unk_6 : slot, the slot test before the field
-reads, a separate local for the incoming slot, slot < 0: all worse (515..1280 against 455)
+-1 every unit of every group in use (target: the slot in effect). Returns the last handler's
+result
 ================
 */
 s32 func_8009DD08( UnkCtx_80071C48 *ctx, s32 slot, s32 n )
@@ -250,21 +238,20 @@ s32 func_8009DD08( UnkCtx_80071C48 *ctx, s32 slot, s32 n )
     s32                 k;
     s32                 j;
     s32                 result;
+    s32                 target;
 
     cmd = ctx->unk_25E8->unk_1C[0].unk_128;
     kind = cmd->unk_1;
     i = cmd->unk_2;
     group = cmd->unk_4;
-    if ( slot == -1 ) {
-        slot = cmd->unk_6;
-    }
+    target = ( slot == -1 ) ? cmd->unk_6 : slot;
     if ( group == 4 ) {
-        if ( slot == -1 ) {
+        if ( target == -1 ) {
             for ( g = 0; g < D_800D2E68; g++ ) {
                 result = D_800CA690[kind]( ctx, kind, i, 4, ctx->unk_64[group].unk_C[g], n );
             }
         } else {
-            result = D_800CA690[kind]( ctx, kind, i, 4, slot, n );
+            result = D_800CA690[kind]( ctx, kind, i, 4, target, n );
         }
     } else if ( group == -1 ) {
         for ( g = 0; g < ctx->unk_50; g++ ) {
@@ -274,17 +261,16 @@ s32 func_8009DD08( UnkCtx_80071C48 *ctx, s32 slot, s32 n )
                 result = D_800CA690[kind]( ctx, kind, i, k, grp->unk_C[j], n );
             }
         }
-    } else if ( slot == -1 ) {
+    } else if ( target == -1 ) {
         grp = &ctx->unk_64[group];
         for ( j = 0; j < grp->unk_A; j++ ) {
             result = D_800CA690[kind]( ctx, kind, i, group, grp->unk_C[j], n );
         }
     } else {
-        result = D_800CA690[kind]( ctx, kind, i, group, slot, n );
+        result = D_800CA690[kind]( ctx, kind, i, group, target, n );
     }
     return result;
 }
-#endif
 
 /*
 ================
