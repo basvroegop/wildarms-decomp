@@ -34,6 +34,7 @@
 #include "main/472B0.h"
 #include "main/48D0C.h"
 #include "main/4A38C.h"
+#include "main/4C9D8.h"
 #include "main/4E220.h"
 #include "main/4F968.h"
 #include "main/515FC.h"
