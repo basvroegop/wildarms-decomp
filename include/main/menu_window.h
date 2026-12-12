@@ -334,7 +334,9 @@ s32  func_80055BA4( s32 x, s32 y );
 void func_80055D04( void );
 void func_80056068( u_long *ot, s32 buf );
 void func_80056500( void );
+#ifndef FUNC_80056510_UNPROTOTYPED    // 41554 defines it with an int flags (see there)
 s32  func_80056510( unkWindow_t *win, s32 (*fn)(), RECT *rect, s16 flags );
+#endif
 void func_800565A8( s32 i );
 void func_800565D0( s32 i, s32 x, s32 y );
 s32  func_800565FC( s32 x, s32 y );
