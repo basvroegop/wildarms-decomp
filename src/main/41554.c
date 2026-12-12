@@ -2189,11 +2189,6 @@ s32 func_80056C0C( void )
     return D_8012F978[D_8012FA18[0]]->unk_0.unk_8.y;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_80056C38);
-#ifdef NON_MATCHING
-// not exact (draft): same calls, loops and stores; retail's frame is 8 bytes larger and its
-// loop pointers sit in other registers and stack slots (the per-pool offsets of i). Pointer
-// loops close most of the index arithmetic. Register wall, open.
 /*
 ================
 func_80056C38
@@ -2239,8 +2234,8 @@ void func_80056C38( void )
             SetDrawMode( mode, 0, 0, 0, &D_800D2548 );
             mode++;
         }
-        for ( j = 0; j < 4; j++ ) {
-            frame = &D_800DBFE8[i][j];
+        frame = D_800DBFE8[i];
+        for ( j = 0; j < 4; j++, frame++ ) {
             SetLineF3( &frame->unk_0[0] );
             SetShadeTex( &frame->unk_0[0], 0 );
             SetSemiTrans( &frame->unk_0[0], 1 );
@@ -2285,7 +2280,6 @@ void func_80056C38( void )
         }
     }
 }
-#endif
 
 /*
 ================
