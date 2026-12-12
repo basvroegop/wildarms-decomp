@@ -66,8 +66,12 @@ extern u8               D_800D2DE0;         // .sbss common: nonzero clears the 
                                             // variables when a map starts (func_8004BD4C)
 extern s32              D_8010E158;         // in the range of D_8010DFB8, like 2D704's
 extern s32              D_8010E15C;         // D_8010E160
+// D_800D3048: 33EE8 was compiled against another declaration, a larger object (decision R in
+// AGENTS.md): 33EE8.c defines D_800D3048_AS_ARRAY and declares it itself
+#ifndef D_800D3048_AS_ARRAY
 extern u16              D_800D3048;         // the ground func_80043024 found (2D704 reaches
                                             // it through $gp)
+#endif
 extern s16              D_800D2F80;         // .sbss common defined here: how many script
                                             // starts wait (at most 4, func_800500F4)
 extern s32              D_801176E8[4];      // the waiting starts: actor kind,
