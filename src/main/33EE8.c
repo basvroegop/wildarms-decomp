@@ -100,8 +100,6 @@ void func_80044B08( unkActorBody_t *body, s32 *dx, s32 *dz )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80044BF4);
-#ifdef NON_MATCHING
 /*
 ================
 func_80044BF4
@@ -112,10 +110,6 @@ slides along an actor it would end inside (none with actor flag 1, nor with 0x10
 D_800D2C50 bit 1 is set); any other body stops at the first one, which gets flag 0x10000000
 as body does. *dx, *dz get the move left; 1 + the actor that stopped it, -1 when the player
 was stopped, else 0
-
-NON_MATCHING: 43 words, registers only (call set, CFG and frame match): retail holds the move
-in t7/t8 and the distances in t6/t5, GCC in t5/t6 and t3/t2. Sweep (2026-12-01): the builtin
-abs() for absX, absZ is far worse (permuter score 2193, base 290): retail's two-armed form stays
 ================
 */
 s32 func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz )
@@ -136,7 +130,6 @@ s32 func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz )
     s32 w;
     s32 d;
     u16 *kinds;
-    s32 ghost;
     u32 flags;
     u32 actorFlags;
     s32 distX;
@@ -147,6 +140,7 @@ s32 func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz )
     s32 halfD;
     s32 overX;
     s32 overZ;
+    s32 push;
     s32 i;
 
     body->unk_0 |= 0x10000000;
@@ -202,16 +196,18 @@ s32 func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz )
                 overX = absX - halfW;
                 overZ = absZ - halfD;
                 if ( overZ < overX ) {
+                    push = halfW - absX;
                     if ( distX < 0 ) {
-                        moveX -= halfW - absX;
+                        moveX -= push;
                     } else {
-                        moveX += halfW - absX;
+                        moveX += push;
                     }
                 } else if ( overX < overZ ) {
+                    push = halfD - absZ;
                     if ( distZ < 0 ) {
-                        moveZ -= halfD - absZ;
+                        moveZ -= push;
                     } else {
-                        moveZ += halfD - absZ;
+                        moveZ += push;
                     }
                 } else {
                     moveZ = 0;
@@ -235,7 +231,6 @@ s32 func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz )
     *dz = moveZ;
     return result;
 }
-#endif
 
 /*
 ================
@@ -1026,8 +1021,6 @@ void func_80046274( unkCharacter_t *ch, s32 slot, s32 list )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_800465D8);
-#ifdef NON_MATCHING
 /*
 ================
 func_800465D8
@@ -1035,30 +1028,24 @@ func_800465D8
 Raises character id's stats by its level record: unk_4..unk_12 grow by the record's fields,
 unk_14..unk_1A follow from them (unk_C, half of unk_E and unk_10, a tenth of unk_12), and
 unk_1C moves by a random step of D_800C7F6C, kept within 0..4
-
-NON_MATCHING: 16 words, registers and schedule only: retail loads D_800187A4[id] into v0
-and adds level * 8 into a1 after the load; GCC shifts level first and adds into a0. Tried: an
-index or a pointer sum, either operand order, lv before ch, lv += level, no lv
-Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8, u8;
-func_8007E340 closed with a u8 flag): none closer than the base
 ================
 */
 void func_800465D8( s32 id, s32 level )
 {
     unkCharacter_t *ch;
-    unkLevel_t *lv;
+    unkLevel_t *levels;
     s32 row;
 
     ch = &D_80133DD8.unk_14[id];
-    lv = &D_800187A4[id][level];
-    ch->unk_4 += lv->unk_4_0;
-    ch->unk_6 += lv->unk_4_0;
-    ch->unk_8 += lv->unk_4_8;
-    ch->unk_A += lv->unk_4_8;
-    ch->unk_C += lv->unk_4_16;
-    ch->unk_E += lv->unk_4_20;
-    ch->unk_10 += lv->unk_4_24;
-    ch->unk_12 += lv->unk_4_28;
+    levels = D_800187A4[id];
+    ch->unk_4 += levels[level].unk_4_0;
+    ch->unk_6 += levels[level].unk_4_0;
+    ch->unk_8 += levels[level].unk_4_8;
+    ch->unk_A += levels[level].unk_4_8;
+    ch->unk_C += levels[level].unk_4_16;
+    ch->unk_E += levels[level].unk_4_20;
+    ch->unk_10 += levels[level].unk_4_24;
+    ch->unk_12 += levels[level].unk_4_28;
     ch->unk_14 = ch->unk_C;
     ch->unk_16 = ch->unk_E / 2;
     ch->unk_18 = ch->unk_10 / 2;
@@ -1072,7 +1059,6 @@ void func_800465D8( s32 id, s32 level )
         ch->unk_1C = 0;
     }
 }
-#endif
 
 /*
 ================
@@ -1379,8 +1365,6 @@ s32 func_800470BC( UnkStruct_800139CC *rec )
     return D_80133DD8.unk_274[D_800D2C58->unk_C];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80047114);
-#ifdef NON_MATCHING
 /*
 ================
 func_80047114
@@ -1391,14 +1375,7 @@ cleared instead), then heals unk_4 by unk_8[0] (0xFFFF: three times the unit's u
 clearing state bit 9) and unk_8 by unk_8[1], up to unk_6 and unk_A. In battle the party units
 follow and show it (not while state bit 9, or 1 for unk_4, is set); elsewhere ids 0..2 skip a
 character with flag 0x40. Then the entry is used up (2 once none are left) and the item list
-redone; 0 when nothing changed
-
-NON_MATCHING: registers only (call set, CFG, frame and size match): retail gives ctx s6,
-the unit s0, the amount s1 and the first old value s7, GCC ctx s7, the unit s1, the amount s0
-and old s5 (the record offset follows). Tried: the declaration order, the 0xFFFF test on the
-field or the amount
-Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8, u8;
-func_8007E340 closed with a u8 flag): none closer than the base
+redone; 0 when nothing changed. oldHp/oldMp: invented names (guess: unk_4/unk_8 are HP and MP)
 ================
 */
 s32 func_80047114( s32 id, s32 mode, s32 target )
@@ -1411,7 +1388,8 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
     s32 first;
     s32 end;
     s32 n;
-    s32 old;
+    s32 oldHp;
+    s32 oldMp;
     s32 i;
 
     ctx = D_800D2DB8;
@@ -1434,7 +1412,7 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
                 unit->unk_1D[0] &= e->unk_2.byte[1];
                 unit->unk_1D[1] &= e->unk_4;
             }
-            old = unit->unk_4->unk_4;
+            oldHp = unit->unk_4->unk_4;
             if ( e->unk_8[0] != 0 ) {
                 if ( e->unk_8[0] == 0xFFFF ) {
                     n = unit->unk_DE[1] * 3;
@@ -1448,27 +1426,25 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
                 if ( func_800705D0( unit->unk_1D, 1 ) ) {
                     n = 0;
                 }
-                unit->unk_4->unk_4 += n;
-                if ( unit->unk_4->unk_4 > unit->unk_4->unk_6 ) {
+                if ( ( unit->unk_4->unk_4 += n ) > unit->unk_4->unk_6 ) {
                     unit->unk_4->unk_4 = unit->unk_4->unk_6;
                 }
                 func_800700E4( unit );
-                ctx->unk_25E8->unk_1C[i].unk_154 = unit->unk_4->unk_4 - old;
+                ctx->unk_25E8->unk_1C[i].unk_154 = unit->unk_4->unk_4 - oldHp;
                 func_8007DDBC( 5, 4, i );
             }
-            old = unit->unk_4->unk_8;
+            oldMp = unit->unk_4->unk_8;
             if ( e->unk_8[1] != 0 ) {
                 n = e->unk_8[1];
                 if ( func_800705D0( unit->unk_1D, 9 ) ) {
                     n = 0;
                 }
-                unit->unk_4->unk_8 += n;
-                if ( unit->unk_4->unk_8 > unit->unk_4->unk_A ) {
+                if ( ( unit->unk_4->unk_8 += n ) > unit->unk_4->unk_A ) {
                     unit->unk_4->unk_8 = unit->unk_4->unk_A;
                 }
                 func_80070160( unit );
                 if ( e->unk_8[0] == 0 ) {
-                    ctx->unk_25E8->unk_1C[i].unk_154 = unit->unk_4->unk_8 - old;
+                    ctx->unk_25E8->unk_1C[i].unk_154 = unit->unk_4->unk_8 - oldMp;
                     func_8007DDBC( 5, 4, i );
                 }
             }
@@ -1509,7 +1485,6 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
     }
     return result;
 }
-#endif
 
 /*
 ================
@@ -1995,7 +1970,9 @@ nothing changed, 2 once the entry runs out
 NON_MATCHING: registers only (call set, CFG and frame match). Retail keeps the heal amount
 and the result in one register, as one variable (an R30 case, as in 97C70); with that, slot and
 its clamped copy first sit in s6 and s3 where GCC gives s3 and s6, and the loop's temporaries
-shift by one register. Tried: the declaration order, the amount as a ternary or inverted if
+shift by one register. Tried: the declaration order, the amount as a ternary or inverted if.
+e = ... before first = slot gives retail's prologue (slot s6, first s3: slot stays CSE's canonical
+copy), but i loses its a3 preference (26 words)
 Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8, u8;
 func_8007E340 closed with a u8 flag): none closer than the base
 ================
@@ -4782,10 +4759,12 @@ each frame until the wait is over (-2, or -1 for none): -1 the screen fade (func
 counter, an actor's animation or move, the party, the tiles, the leader, the screen, the
 target place, D_800D2E12 or the sound; a positive kind counts frames down
 
-NON_MATCHING: registers and one cross-jump. Retail returns through one result register
-(v1) that takes op in the delay slots, and shares the -1/-2 tail after the calls; GCC either
-keeps result in a saved register (assigned before the call, as here) or duplicates the tail
-(assigned after it). Tried: returns, op as the result, result = op at the top
+NON_MATCHING: one cross-jump. Retail returns through one result register (v1) that takes op
+in the delay slots, and shares the -1/-2 tail after the calls. With result = op after the
+calls (as here) the registers match, and after reload both tails are identical
+(bne v0; D = 1; goto the shared result = op label), but jump2 does not merge them; with
+return op in both arms jump2 merges them, but returns op in v0 directly. Tried: returns, op as
+the result, result = op at the top (saved register)
 ================
 */
 s32 func_8004D5FC( s32 op )
@@ -4796,15 +4775,15 @@ s32 func_8004D5FC( s32 op )
 
     if ( D_800D2E54 != 0 ) {
         if ( D_800D2E54 == -1 ) {
-            result = op;
             if ( !func_8002DCCC() ) {
                 D_800D2E54 = 1;
             }
-        } else if ( D_800D2E54 == -2 ) {
             result = op;
+        } else if ( D_800D2E54 == -2 ) {
             if ( !( D_80133DD8.unk_408->unk_0.unk_0 & 0x100 ) && !func_8003B7B4( -1 ) ) {
                 D_800D2E54 = 1;
             }
+            result = op;
         } else {
             timed = 0;
             if ( D_800D2E54 == -3 ) {
