@@ -1022,7 +1022,68 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/712B4", func_8008457C);
+/*
+================
+func_8008457C
+
+Runs unit's effect command: by the unit's group (ctx->unk_30; 2 when unit flag 0x40 or 0x400 is
+set) func_8008A670, func_8008BB90 or func_8008E064. A result of 2 from the first two goes to
+handler 4. When it is done, the view is reset and the unit, unless flag 0x400 sends it to
+handler 21, back to handler 0
+================
+*/
+// R36: falls off the end, as retail (a handler: the s32 of its table's type)
+s32 func_8008457C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    // decision Q: 17 effect entries; EU (cdk) keeps the same 0x440 (make eucheck: source)
+    UnkEffectEntry_80087A74 entries[17];    // R36: declared, unused
+    s32                     group;
+    s32                     done;
+
+    group = ctx->unk_30;
+    if ( unit->unk_100 & 0x440 ) {
+        group = 2;
+    }
+    switch ( group ) {
+    case 0:
+        done = func_8008A670( ctx, unit, obj );
+        if ( done == 2 ) {
+            unit->unk_18D = 0;
+            unit->unk_18E = 4;
+            return;
+        }
+        break;
+    case 1:
+        done = func_8008BB90( ctx, unit, obj );
+        if ( done == 2 ) {
+            unit->unk_18D = 0;
+            unit->unk_18E = 4;
+            return;
+        }
+        break;
+    case 2:
+        done = func_8008E064( ctx, unit, obj );
+        break;
+    }
+    if ( done ) {
+        func_80026798( &obj->unk_0 );
+        func_80026770( &obj->unk_0, 0, 0x800, 0 );
+        func_8006DCA0( ctx, unit->unk_1D0, 0, 0 );
+        if ( unit->unk_100 & 0x40 ) {
+            unit->unk_100 &= ~0x40;
+        } else if ( unit->unk_100 & 0x400 ) {
+            unit->unk_18E = 21;
+            unit->unk_18D = 0;
+            unit->unk_100 &= ~0x400;
+            return;
+        } else {
+            func_800808A8( unit, 4 );
+        }
+        func_8006D880( ctx, unit->unk_0 );
+        unit->unk_18D = 0;
+        unit->unk_18E = 0;
+    }
+}
 
 /*
 ================
