@@ -644,6 +644,13 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Bekende spellingen (lane 58):** een local die in elke arm van een `if` apart gedeclareerd wordt, krijgt local-alloc per
   arm (6C9EC `func_8007DDBC`). `( a + i )->f` in plaats van `a[i].f` draait de operanden van de adresoptelling om
   (`func_8007DB28`). 5BA18 `func_8006EB1C` wacht op het sub-object op `ctx + 0x50` (`btl_local.h`, header-lane ronde 9).
+- **Bekende spellingen (lane 64):** een `?:` naar een nieuwe local (`target = ( slot == -1 ) ? cmd->unk_6 : slot;`) breekt
+  cse's hergebruik van een constante over de join (8CCB8 `func_8009DD08`). Eén gedeelde store na de takken in plaats van
+  een store per tak verlaagt de registerprioriteit van de pointer (`func_8009FC08`). 8CCB8 `func_800A5730` gebruikt een
+  dode `move = &entry->unk_4;` uit zijn sjabloon `func_800A4AA8` onder besluit O (EU exact).
+- **Lokalen met een betekenis (orchestrator, 2026-12-12):** een single-use local is geen Section F-temp als hij een eigen
+  betekenis heeft en de functie ook tegen EU exact is (33EE8 `func_8004BB0C`: `scale`, `dist` naast `w`, `h`). Zonder
+  EU-bevestiging blijft zo'n functie geparkeerd (`func_80050E4C`: EU 1 woord af, zusterfuncties zonder die locals).
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
