@@ -457,7 +457,9 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   guard en declareert de global zelf als array, met een `BUG`-label en `// RULE-EXCEPTION: R2, decision R`. Alleen waar de
   bytes het tonen. Ongesized (`extern RECT D_800D2CA0[];`) waar de bytes alleen tonen dat het object niet klein is en geen
   grootte (een gesizede `s32[3]` zou libcd's `D_80117A3C` overlappen); dit is de enige toegestane vorm van `extern x[]`, en
-  alleen onder deze guard. Uitgevoerd 2026-12-12 (`D_800D2CA0_AS_ARRAY`, `D_80117A38_AS_ARRAY`).
+  alleen onder deze guard. Uitgevoerd 2026-12-12 (`D_800D2CA0_AS_ARRAY`, `D_80117A38_AS_ARRAY`). **Uitgebreid (gebruiker,
+  2026-12-13):** R geldt ook voor de eigenaar zelf als er maar één view is, mits US en EU het object als groot behandelen
+  (6C9EC `D_800C9468_AS_ARRAY`, `func_8007F42C`).
 - **S. Een local met een handleradres (besluit van de gebruiker, 2026-12-12): geaccepteerd als EU het bevestigt.** 55710
   `func_80068D1C`, `func_800681C8`, `func_8006839C`: de local die bovenaan het adres van `func_800852A4` krijgt, telt als echt
   als de functie onder cdk EU's code exact geeft (`make eucheck`); anders blijft hij open.
