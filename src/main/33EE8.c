@@ -1448,8 +1448,7 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
                 if ( func_800705D0( unit->unk_1D, 1 ) ) {
                     hp = 0;
                 }
-                unit->unk_4->unk_4 += hp;
-                if ( unit->unk_4->unk_4 > unit->unk_4->unk_6 ) {
+                if ( ( unit->unk_4->unk_4 += hp ) > unit->unk_4->unk_6 ) {
                     unit->unk_4->unk_4 = unit->unk_4->unk_6;
                 }
                 func_800700E4( unit );
@@ -1462,8 +1461,7 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
                 if ( func_800705D0( unit->unk_1D, 9 ) ) {
                     mp = 0;
                 }
-                unit->unk_4->unk_8 += mp;
-                if ( unit->unk_4->unk_8 > unit->unk_4->unk_A ) {
+                if ( ( unit->unk_4->unk_8 += mp ) > unit->unk_4->unk_A ) {
                     unit->unk_4->unk_8 = unit->unk_4->unk_A;
                 }
                 func_80070160( unit );
