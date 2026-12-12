@@ -47,25 +47,22 @@ s32 func_80085314( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     return 0;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: register wall, 4 words. Retail divides the func_8006FF60 result by 20 in $a2
-// (the argument register) where GCC here keeps it in $v0. The permuter closes it only by
-// sharing one local between move.unk_2C.unk_0 (step 0) and the distance (R30): not source.
-// Sweep (2026-12-01): a dist local for the quotient (or for the result, divided at the call):
-// flat (permuter score 130 either way)
 /*
 ================
 func_80085324
 
 Step 0: faces and starts the move to the command's target (func_8006F900; func_8007F4C0 for
 kind 0xFF). Then by kind: 0xFF moves on by the target's distance / 20 and starts step 3; 0xFD
-and 0xFE wait for func_8007BD28 and start step 11
+and 0xFE wait for func_8007BD28 and start step 11. Each func_8006FF60 result goes through one
+local, dist: retail divides it in $a2, which only global allocation (a local used in more than
+one block) gives; US and EU (cdk) are exact with it
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
 s32 func_80085324( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
 {
-    UnkMove_8006C250 move;
+    UnkMove_8006C250    move;
+    s32                 dist;
 
     if ( unit->unk_18D == 0 ) {
         unit->unk_18D++;
@@ -93,13 +90,13 @@ s32 func_80085324( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         switch ( unit->unk_128->unk_0 ) {
         case 0xFF:
             if ( !func_800819B4( unit ) ) {
-                func_8006D158( &unit->unk_194,
-                               func_8006FF60( ctx, 4, unit->unk_128->unk_6, unit->unk_104 ) );
+                dist = func_8006FF60( ctx, 4, unit->unk_128->unk_6, unit->unk_104 );
+                func_8006D158( &unit->unk_194, dist );
             }
             move = unit->unk_194;
             func_8006CEF4( &move.unk_C, &unit->unk_168 );
-            func_8007B138( ctx, &move, func_8006FF60( ctx, unit->unk_128->unk_4,
-                                                      unit->unk_128->unk_6, unit->unk_104 ) / 20 );
+            dist = func_8006FF60( ctx, unit->unk_128->unk_4, unit->unk_128->unk_6, unit->unk_104 );
+            func_8007B138( ctx, &move, dist / 20 );
             unit->unk_18D = 0;
             unit->unk_18E = 3;
             break;
@@ -107,8 +104,8 @@ s32 func_80085324( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             if ( ( unit->unk_8->unk_87 & 0x80 ) && !func_800705D0( unit->unk_1D, 45 )
                  && !func_800819B4( unit ) ) {
                 func_80070600( unit, unit->unk_1D, 45 );
-                func_8006D158( &unit->unk_194,
-                               func_8006FF60( ctx, 4, unit->unk_128->unk_6, unit->unk_104 ) );
+                dist = func_8006FF60( ctx, 4, unit->unk_128->unk_6, unit->unk_104 );
+                func_8006D158( &unit->unk_194, dist );
             }
             // fall through
         case 0xFE:
@@ -121,9 +118,6 @@ s32 func_80085324( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         }
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/74684", func_80085324);
-#endif
 
 /*
 ================
