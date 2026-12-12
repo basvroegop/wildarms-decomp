@@ -100,8 +100,6 @@ void func_80044B08( unkActorBody_t *body, s32 *dx, s32 *dz )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80044BF4);
-#ifdef NON_MATCHING
 /*
 ================
 func_80044BF4
@@ -112,10 +110,6 @@ slides along an actor it would end inside (none with actor flag 1, nor with 0x10
 D_800D2C50 bit 1 is set); any other body stops at the first one, which gets flag 0x10000000
 as body does. *dx, *dz get the move left; 1 + the actor that stopped it, -1 when the player
 was stopped, else 0
-
-NON_MATCHING: 43 words, registers only (call set, CFG and frame match): retail holds the move
-in t7/t8 and the distances in t6/t5, GCC in t5/t6 and t3/t2. Sweep (2026-12-01): the builtin
-abs() for absX, absZ is far worse (permuter score 2193, base 290): retail's two-armed form stays
 ================
 */
 s32 func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz )
@@ -136,7 +130,6 @@ s32 func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz )
     s32 w;
     s32 d;
     u16 *kinds;
-    s32 ghost;
     u32 flags;
     u32 actorFlags;
     s32 distX;
@@ -147,6 +140,7 @@ s32 func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz )
     s32 halfD;
     s32 overX;
     s32 overZ;
+    s32 push;
     s32 i;
 
     body->unk_0 |= 0x10000000;
@@ -202,16 +196,18 @@ s32 func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz )
                 overX = absX - halfW;
                 overZ = absZ - halfD;
                 if ( overZ < overX ) {
+                    push = halfW - absX;
                     if ( distX < 0 ) {
-                        moveX -= halfW - absX;
+                        moveX -= push;
                     } else {
-                        moveX += halfW - absX;
+                        moveX += push;
                     }
                 } else if ( overX < overZ ) {
+                    push = halfD - absZ;
                     if ( distZ < 0 ) {
-                        moveZ -= halfD - absZ;
+                        moveZ -= push;
                     } else {
-                        moveZ += halfD - absZ;
+                        moveZ += push;
                     }
                 } else {
                     moveZ = 0;
@@ -235,7 +231,6 @@ s32 func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz )
     *dz = moveZ;
     return result;
 }
-#endif
 
 /*
 ================
