@@ -1829,7 +1829,9 @@ void func_80055D04( void )
 INCLUDE_ASM("asm/main/nonmatchings/41554", func_80056068);
 #ifdef NON_MATCHING
 // not exact (draft, 32 words): registers only. global-alloc takes dx (prio 8627) before du
-// (8571), so dx gets $a1 and du $a2; retail has du $a1, dx $a2 in both loops. Open.
+// (8571), so dx gets $a1 and du $a2; retail has du $a1, dx $a2 in both loops. The permuter
+// (decl, 15 min) only gets closer with a fake do-while round du = 15 (more loop-depth weight
+// for du); du placement, ?:, du--, u8 widths and setUVWH tried. Open.
 /*
 ================
 func_80056068
