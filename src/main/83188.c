@@ -881,17 +881,15 @@ Window handler 3 (update): the list of character id's entries (D_8010E6C0), in o
 columns. Mode 200 picks an entry and uses it (func_8007EBF4); with window flag 0x8000 mode 201
 only picks the entry for func_8007EC70, else mode 201 picks the target of the entry
 
-MATCH-PENDING (B3: no single 16-byte type found): byte-exact only with an unused local of 9 to
-16 bytes. EU (cdk) keeps the same 0x10 (make eucheck: source), but no sibling window function
-(83188, 827E4, 4F968, 515FC, 97C70) declares a RECT[2] or uses a 16-byte type; they declare
-single RECTs (8 bytes, too small here)
+Byte-exact only with an unused local of 9 to 16 bytes. EU (cdk) keeps the same 0x10 (make
+eucheck: source, gap 20 in US and EU). No sibling window function (83188, 827E4, 4F968, 515FC,
+97C70) uses a 16-byte type, but they declare RECTs: an array of two (decision Q)
 ================
 */
 s32 func_80095BF4( unkWindow_t *win )
 {
-    // R36: declared, unused; EU (cdk) keeps the same 0x10 (make eucheck: source); the type is
-    // not proven (see above)
-    RECT rects[2];
+    // decision Q: 2 RECTs, the family's type; EU (cdk) keeps the same 0x10 (make eucheck: source)
+    RECT rects[2];  // R36: declared, unused (see above)
     UnkCtx_80071C48 *ctx;
     s32 refresh;    // set to 0 at entry and never again: retail zeroes $s7 after
                     // func_8005C05C and only tests it before func_80045954 (a dead test, as
