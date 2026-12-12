@@ -6456,6 +6456,9 @@ func_80050E04 match only without them. A temp that steers codegen (Section F), s
 Sweep 2 (2026-12-02): an if with return -1 / return 0, a ?:, the plain -( ( ... ) != 0 ), and a word
 or a bit local alone all fold into the shift (850..1190 against 0); only both locals keep the and
 Reviewed 2026-12-12: still parked; EU@cdk is 1 word off with these locals (counterpart ratio 0.70)
+Lane 79: the EU counterpart is right (neighbours map 1:1, DC0/E04/E90 exact; the 0.70 is cdk's
+branch for the != 0). EU's one word: it sets up D_80104570's address before the sll; the same with
+?:, a bit = *word & mask local or D_80104570 + i / 32 (an if/return: EU 19 words), so still parked
 ================
 */
 s32 func_80050E4C( s32 i )
