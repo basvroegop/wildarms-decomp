@@ -407,6 +407,10 @@ void func_8009488C( unkWindow_t *win, u_long *ot, s32 buf )
             level = i;
         }
         if ( level != i ) {
+            // the y corner is a short (exact in US and EU). Measured with make why: without the
+            // cast US 126 / EU 132 words off (y2/y3 re-associate); an s16 local set once US 168 /
+            // EU 123, set in each block US 152 / EU 96 (it lives across the ?: joins, retail
+            // recomputes ry + 41); the cast on x as well US 130 / EU 113
             setXYWH( p, ox + level * 126 / 100 + 41 + rx, ( s16 )( oy + 41 + ry ),
                      ( i - level ) * 126 / 100 + 1, 10 );
             addPrim( ot, p );
