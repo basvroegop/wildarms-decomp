@@ -55,7 +55,10 @@ void func_8007E7F4( void );
 void func_8007E934( void );
 void func_8007E964( unkWindow_t *win );
 void func_8007E9F0( unkWindow_t *win );
+// 858BC's func_80096504 calls it without this prototype and with two arguments (decision A)
+#ifndef FUNC_8007EA84_UNPROTOTYPED
 void func_8007EA84( unkWindow_t *win, s32 slot, s32 which );
+#endif
 void func_8007EB3C( unkWindow_t *win, s32 slot, s32 which );
 // RULE-EXCEPTION: R25, no parameter list: the definition takes ( unkWindow_t *win, s32 slot,
 // s32 id, s32 target, s32 kind ); its only caller, 83188's func_80095BF4, passes five arguments

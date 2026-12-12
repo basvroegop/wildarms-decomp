@@ -1,5 +1,7 @@
 // 858BC.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
 
+#define FUNC_8007EA84_UNPROTOTYPED  // func_80096504 (R25, decision A)
+
 #include "common.h"
 #include "main/main.h"
 #include <rand.h>
@@ -40,7 +42,145 @@ void func_800964DC( unkWindow_t *win )
     func_80057E68( win, D_800D2B20_panels, 0 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/858BC", func_80096504);
+/*
+================
+func_80096504
+
+Window handler 3 (update): the four commands of the current party member (bits of its
+D_80133DD8.unk_414 entry; no more than the unit's unk_FA). A pick sets the unit's unk_F9 and
+the result by command and member; the help text of the command under the cursor (D_8001D5C0)
+================
+*/
+s32 func_80096504( unkWindow_t *win )
+{
+    UnkUnit_80071C48    *unit;
+    unkCharacter_t      *ch;
+    UnkEntry_801341EC   *cmds;
+    s32                 id;
+    s32                 result;
+    s32                 cursor;
+    s32                 prev;
+    s32                 changed;
+
+    cursor = -1;
+    result = 0;
+    changed = 0;
+    id = D_80134BD8.unk_0[D_800D2C58->unk_2];
+    unit = &D_800D2DB8->unk_25E8->unk_1C[id];
+    win->unk_0.unk_8.x = 88;
+    unit->unk_FB = ( win->unk_24[0] + 1 ) * 25;
+    D_800D2CB4 &= ~0x2;
+    prev = win->unk_24[0];
+    ch = &D_80133DD8.unk_14[id];
+    cmds = &D_80133DD8.unk_414[id];
+    switch ( func_80057FF0( win, 4, 4, 1, 0 ) ) {
+    case -1:
+        cursor = win->unk_24[0];
+        if ( prev != cursor || func_80057238() != 0 ) {
+            changed = 1;
+        }
+        break;
+    case 1:
+        if ( ( cmds->unk_0 >> win->unk_24[0] & 1 ) && win->unk_24[0] < unit->unk_FA ) {
+            unit->unk_F9 = win->unk_24[0] + 1;
+            switch ( win->unk_24[0] ) {
+            case 0:
+                func_800641E0( 1 );
+                switch ( id ) {
+                case 0:
+                    win->unk_0.unk_8.x = 640;
+                    result = 0x40203;
+                    break;
+                case 1:
+                    result = 0x20000;
+                    break;
+                case 2:
+                    win->unk_0.unk_8.x = 640;
+                    result = 0x40201;
+                    break;
+                }
+                break;
+            case 1:
+                if ( ch->unk_24[4] >= 0 ) {
+                    func_8007EE0C( win, D_800D2C58->unk_2, ch->unk_24[4] - 181, 0 );
+                    result = 0xA0000;
+                    func_800641E0( 1 );
+                } else {
+                    unit->unk_F9 = 0;
+                    unit->unk_FB = 0;
+                    func_800641E0( 3 );
+                }
+                break;
+            case 2:
+                switch ( id ) {
+                case 0:
+                    func_8007EB3C( win, D_800D2C58->unk_2, 2 );
+                    result = 0xA0000;
+                    func_800641E0( 1 );
+                    break;
+                case 1:
+                    win->unk_0.unk_8.x = 640;
+                    // RULE-EXCEPTION: R25, called without 6C9EC's prototype and without its
+                    // third argument (retail sets no $a2 for this call; decision A)
+                    func_8007EA84( win, D_800D2C58->unk_2 );
+                    result = 0x40208;
+                    func_800641E0( 1 );
+                    break;
+                case 2:
+                    if ( ch->unk_24[4] >= 0 ) {
+                        func_8007EE0C( win, D_800D2C58->unk_2, ch->unk_24[4] - 181, 3 );
+                        result = 0xA0000;
+                        func_800641E0( 1 );
+                    } else {
+                        unit->unk_F9 = 0;
+                        unit->unk_FB = 0;
+                        func_800641E0( 3 );
+                    }
+                    break;
+                }
+                break;
+            case 3:
+                func_800641E0( 1 );
+                switch ( id ) {
+                case 0:
+                    win->unk_0.unk_8.x = 640;
+                    result = 0x40203;
+                    break;
+                case 1:
+                    D_800D2F08 = 1;
+                    result = 0x20000;
+                    break;
+                case 2:
+                    win->unk_0.unk_8.x = 640;
+                    result = 0x40103;
+                    break;
+                }
+                break;
+            }
+        } else {
+            func_800641E0( 3 );
+        }
+        break;
+    case 2:
+        result = 0x20000;
+        unit->unk_F9 = 0;
+        unit->unk_FB = 0;
+        break;
+    case 0:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        break;
+    }
+    if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) && ( cmds->unk_0 >> win->unk_24[0] & 1 ) ) {
+        func_8005715C( D_8001D5C0[id * 4 + win->unk_24[0]], changed, 24, 190, 272, 32, 8 );
+    } else {
+        func_80057208();
+    }
+    D_800D2CB4 |= 2;
+    return result;
+}
 
 INCLUDE_RODATA("asm/main/nonmatchings/858BC", D_8001EF24);
 
@@ -1652,11 +1792,257 @@ s32 func_80099954( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
     return ret;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/858BC", func_80099BF4);
+/*
+================
+func_80099BF4
+
+As func_8009AF2C, for character 0's list (func_800987B8), taking its first entry: masks 4, 1
+and 2 when func_8006E36C is 1; else mask 2 (with at least two units, ctx->unk_50), mask 1, and
+mask 4 when the func_80098DEC slot gives no command. The target comes from the bits and the
+mask (unk_5) of id's D_80015F2C record; id is dropped when no unit fits. With an id, also the
+command of list entry 4 (else 1)
+================
+*/
+s32 func_80099BF4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 )
+{
+    s32 ret;
+    s32 n;
+    s32 j;
+    s16 id;
+    s16 entry;
+    s16 cmd;
+    s16 group;
+    s16 slot;
+    s16 list;
+    u8  mask;
+
+    id = -1;
+    entry = -1;
+    list = D_80133DD8.unk_414[arg2].unk_0;
+    cmd = -1;
+    if ( func_8006E36C() == 1 ) {
+        if ( func_800987B8( 4 ) > 0 ) {
+            id = D_8010E6C0[0];
+        }
+        if ( id < 0 ) {
+            if ( func_800987B8( 1 ) > 0 ) {
+                id = D_8010E6C0[0];
+            }
+        }
+        if ( id < 0 ) {
+            if ( func_800987B8( 2 ) > 0 ) {
+                id = D_8010E6C0[0];
+            }
+        }
+        if ( id < 0 ) {
+            n = func_80098DEC( unit );
+            if ( n >= 0 && !func_80072460( ctx, D_8001DA30[n].unk_2, 4 ) ) {
+                j = func_80098F48( unit, list, 2 );
+                if ( j != 0 ) {
+                    entry = j;
+                    cmd = n;
+                }
+            }
+        }
+    } else {
+        if ( ctx->unk_50 >= 2 ) {
+            if ( func_800987B8( 2 ) > 0 ) {
+                id = D_8010E6C0[0];
+            }
+        }
+        if ( id < 0 ) {
+            if ( func_800987B8( 1 ) > 0 ) {
+                id = D_8010E6C0[0];
+            }
+        }
+        if ( id < 0 ) {
+            n = func_80098DEC( unit );
+            if ( n >= 0 && !func_80072460( ctx, D_8001DA30[n].unk_2, 4 )
+                 && ( j = func_80098F48( unit, list, 2 ) ) != 0 ) {
+                entry = j;
+                cmd = n;
+            } else {
+                if ( func_800987B8( 4 ) > 0 ) {
+                    id = D_8010E6C0[0];
+                }
+            }
+        }
+    }
+    if ( id >= 0 ) {
+        mask = D_80015F2C[id].unk_5;
+        if ( D_80015F2C[id].unk_4_2 & 2 ) {
+            if ( !func_80072460( ctx, mask, 4 ) ) {
+                slot = -1;
+                group = -1;
+            } else {
+                id = -1;
+            }
+        } else if ( D_80015F2C[id].unk_4_2 & 1 ) {
+            if ( func_800724FC( ctx, &group, &slot, mask ) != NULL ) {
+                slot = -1;
+            } else {
+                func_80071EAC( ctx, &group );
+                if ( !func_80072488( ctx, group, mask ) ) {
+                    slot = -1;
+                } else {
+                    id = -1;
+                }
+            }
+        } else if ( func_800724FC( ctx, &group, &slot, mask ) == NULL ) {
+            if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) != NULL ) {
+                id = -1;
+            } else {
+                func_80071EAC( ctx, &group );
+                if ( func_80072488( ctx, group, mask ) ) {
+                    id = -1;
+                } else {
+                    func_80072D1C( ctx, group, &slot );
+                }
+            }
+        }
+    }
+    if ( id >= 0 ) {
+        entry = func_80098F48( unit, list, 4 );
+        if ( entry == 0 ) {
+            entry = func_80098F48( unit, list, 1 );
+        }
+        func_80072B5C( ctx, arg2, arg3, group, slot, id, func_80098998( id ) );
+        ret = 3;
+    } else if ( cmd >= 0 ) {
+        func_80072BE0( ctx, arg2, arg3, cmd );
+        ret = 4;
+    } else {
+        if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+            ret = 1;
+        } else {
+            func_80071C48( ctx, &group, &slot, 0 );
+            ret = 2;
+        }
+        func_80072AF0( ctx, arg2, arg3, group, slot );
+    }
+    if ( entry > 0 ) {
+        func_80072C18( ctx, arg2, entry - 1 );
+    }
+    return ret;
+}
 
 u8 D_800CA624[] = { 4, 1, 2, 0 };
 
-INCLUDE_ASM("asm/main/nonmatchings/858BC", func_8009A078);
+/*
+================
+func_8009A078
+
+As func_80099BF4, with the list scans of D_800CA624: first the entry of each mask whose target
+(the mask unk_5 of its D_80015F2C record) func_800724FC finds, then the first entry of any mask,
+then the command of the func_80098DEC slot. The target comes from the bits of id's record
+================
+*/
+s32 func_8009A078( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 )
+{
+    s32 ret;
+    s32 i;
+    s32 j;
+    s32 n;
+    s16 id;
+    s16 entry;
+    s16 cmd;
+    s16 group;
+    s16 slot;
+    s16 list;
+    u8  mask;
+
+    id = -1;
+    entry = -1;
+    cmd = -1;
+    list = D_80133DD8.unk_414[arg2].unk_0;
+    for ( i = 0; i < 3; i++ ) {
+        n = func_800987B8( D_800CA624[i] );
+        for ( j = 0; j < n; j++ ) {
+            id = D_8010E6C0[j];
+            if ( func_800724FC( ctx, &group, &slot, D_80015F2C[id].unk_5 ) ) {
+                i = 3;
+                break;
+            }
+            id = -1;
+        }
+    }
+    if ( id < 0 ) {
+        // the first entry of any list (a loop that always stops at its first entry: retail
+        // keeps j = 0 in a register and compares it with the count)
+        for ( i = 0; i < 3; i++ ) {
+            for ( j = 0; j < func_800987B8( D_800CA624[i] ); j++ ) {
+                id = D_8010E6C0[j];
+                i = 3;
+                break;
+            }
+        }
+        if ( id < 0 ) {
+            // RULE-EXCEPTION: R30, as func_8009B500: the slot in n's register, the entry in j's
+            n = func_80098DEC( unit );
+            if ( n >= 0 && !func_80072460( ctx, D_8001DA30[n].unk_2, 4 ) ) {
+                j = func_80098F48( unit, list, 2 );
+                if ( j != 0 ) {
+                    entry = j;
+                    cmd = n;
+                }
+            }
+        }
+    }
+    if ( id >= 0 ) {
+        mask = D_80015F2C[id].unk_5;
+        if ( D_80015F2C[id].unk_4_2 & 2 ) {
+            if ( !func_80072460( ctx, mask, 3 ) ) {
+                slot = -1;
+                group = -1;
+            } else {
+                id = -1;
+            }
+        } else if ( D_80015F2C[id].unk_4_2 & 1 ) {
+            if ( func_800724FC( ctx, &group, &slot, mask ) != NULL ) {
+                slot = -1;
+            } else {
+                func_80071EAC( ctx, &group );
+                if ( !func_80072488( ctx, group, mask ) ) {
+                    slot = -1;
+                } else {
+                    id = -1;
+                }
+            }
+        } else if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) != NULL ) {
+            id = -1;
+        } else if ( func_800724FC( ctx, &group, &slot, mask ) == NULL ) {
+            func_80071EAC( ctx, &group );
+            if ( func_80072488( ctx, group, mask ) ) {
+                id = -1;
+            } else {
+                func_80072D1C( ctx, group, &slot );
+            }
+        }
+    }
+    if ( id >= 0 ) {
+        entry = func_80098F48( unit, list, 4 );
+        if ( entry == 0 ) {
+            entry = func_80098F48( unit, list, 1 );
+        }
+        func_80072B5C( ctx, arg2, arg3, group, slot, id, func_80098998( id ) );
+        ret = 3;
+    } else if ( cmd >= 0 ) {
+        func_80072BE0( ctx, arg2, arg3, cmd );
+        ret = 4;
+    } else {
+        if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+            ret = 1;
+        } else {
+            func_80071C48( ctx, &group, &slot, 0 );
+            ret = 2;
+        }
+        func_80072AF0( ctx, arg2, arg3, group, slot );
+    }
+    if ( entry > 0 ) {
+        func_80072C18( ctx, arg2, entry - 1 );
+    }
+    return ret;
+}
 
 /*
 ================

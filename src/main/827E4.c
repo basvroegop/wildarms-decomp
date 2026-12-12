@@ -7,10 +7,6 @@
 // Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
 s16 D_800D2E68;
 
-// interim: the .sdata literals of func_80093834, named while it is still asm
-char D_800D28A0[] = "%8s";
-char D_800D28A4[] = "%4d";
-
 /*
 ================
 func_80093404
@@ -154,7 +150,96 @@ s32 func_800934A8( unkWindow_t *win )
     return result;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/827E4", func_80093834);
+/*
+================
+func_80093834
+
+Window handler 4 (draw): per party member the name (coloured by func_80045FEC) and the two
+value pairs coloured by func_8004600C, the cursor box of modes 900-902 and the cursor sprites
+over the members it points at
+================
+*/
+// R36: no return value; falls off the end as retail does (implicit int: retail leaves the
+// delay slots of the two unk_20 tests empty because $v0 is live at the exit; decision A)
+s32 func_80093834( unkWindow_t *win, u_long *ot )
+{
+    unkPanel_t      *panel;
+    unkCharacter_t  *ch;
+    s32             id;
+    s32             i;
+    // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
+    // R36: declared, unused
+    RECT            rect;
+
+    panel = &win->unk_0;
+    if ( panel->unk_0 != 3 ) {
+        return;
+    }
+    func_80057ADC( ot, panel );
+    if ( !( win->unk_1C & 0x40000000 ) && D_800D2C58->unk_2 >= 0 ) {
+        win->unk_24[0] = D_800D2C58->unk_2;
+    }
+    for ( i = 0; i < D_800D2E68; i++ ) {
+        func_80057310( 8, i * 21 + 20, 16, 8, 40, 0, 0x3C0, 0x107 );
+        func_80057310( 48, i * 21 + 20, 16, 8, 40, 8, 0x3C0, 0x107 );
+    }
+    func_80057424( 0x380, 0x100 );
+    for ( i = 0; i < D_800D2E68; i++ ) {
+        id = D_80134BD8.unk_0[i];
+        D_800D2554.unk_0 = -8;
+        ch = &D_80133DD8.unk_14[id];
+        func_80057704( 12, i * 21 + 7, func_80045FEC( ch ), 0, "%8s", D_80011ABC[id] );
+        D_800D2554.unk_0 = 6;
+        func_80057704( 24, i * 21 + 20, func_8004600C( ch->unk_4, ch->unk_6 ), 1, "%4d",
+                       ch->unk_4 );
+        func_80057704( 64, i * 21 + 20, func_8004600C( ch->unk_8, ch->unk_A ), 1, "%4d",
+                       ch->unk_8 );
+    }
+    func_80057424( 0x3C0, 0x100 );
+    if ( win->unk_20 != 0 ) {
+        if ( win->unk_20 == 900 ) {
+            if ( win->unk_1C & 0x400 ) {
+                func_800574CC( 8, 8, 80, D_800D2E68 * 21, 2 );
+            } else {
+                func_800574CC( 8, win->unk_24[0] * 21 + 8, 80, 21, 2 );
+            }
+        }
+        if ( win->unk_20 == 901 ) {
+            func_800574CC( 8, win->unk_24[0] * 21 + 8, 80, 21, 9000 );
+        }
+        if ( win->unk_20 == 902 ) {
+            if ( win->unk_1C & 0x400 ) {
+                func_800574CC( 8, 8, 80, D_800D2E68 * 21, 2 );
+            } else {
+                func_800574CC( 8, win->unk_24[1] * 21 + 8, 80, 21, 2 );
+            }
+        }
+    }
+    if ( win->unk_20 != 0 ) {
+        if ( win->unk_20 == 900 ) {
+            if ( win->unk_1C & 0x400 ) {
+                for ( i = 0; i < D_800D2E68; i++ ) {
+                    func_8007E088( ot, panel, D_80134BD8.unk_0[i], 0 );
+                }
+            } else {
+                func_8007E088( ot, panel, D_80134BD8.unk_0[win->unk_24[0]], 0 );
+            }
+        }
+        if ( win->unk_20 == 901 ) {
+            func_8007E088( ot, panel, D_80134BD8.unk_0[win->unk_24[0]], 0 );
+        }
+        if ( win->unk_20 == 902 ) {
+            if ( win->unk_1C & 0x400 ) {
+                for ( i = 0; i < D_800D2E68; i++ ) {
+                    func_8007E088( ot, panel, D_80134BD8.unk_0[i], 0 );
+                }
+            } else {
+                func_8007E088( ot, panel, D_80134BD8.unk_0[win->unk_24[1]], 0 );
+            }
+        }
+        func_80057424( 0x380, 0x100 );
+    }
+}
 
 RECT D_800CA470_rects[] = {};
 unkWindowHandler_t D_800CA470[6] = {
