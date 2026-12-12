@@ -1549,6 +1549,18 @@ first, as retail (a plain map[ofs + x] adds the index first: 17 words in both)
 - lane 70: the cell read written in both arms of the wrap test (a tail per branch) gives x 20
   refs over 293 (2730) and col retail's $t8, but EU goes to 166 words off; x = x0 in the for-init
   changes nothing. x would need 22 refs at that length (or flip 16)
+- lane 88: cdk counts the same refs and lengths as 2.7.2 (x 17/289, flip 18/249, col 19/296), and
+  JP's build (0x80028C38) has the same $t6/$t7/$t8, so the allocation order x > flip > col is
+  in the source. Every x instruction of retail is already here, so the missing weight must be
+  RTL that flow counts and a later pass removes (col's 2 extra refs are the col < cols guard that
+  combine folds). Proof that the weight is the lever: x = x0 duplicated into both arms of y's ?:
+  (comma, a probe only) gives x 22/299 = 2943 and retail's three registers in US. Ruled out
+  (no hidden refs, or code changes): the wrap as ?: (x = c ? startX : x; x = c ? (x = startX) :
+  x), a static inline wrap helper (a copy each, +3 words), x = x0 before the row loop or in the
+  col for-init, x = x0 before ofs, "else x = x" (deleted before flow). The wrap embedded in the
+  index (x 20/293) duplicates ofs and map as well; cdk then gives ofs $fp and does not cross-jump
+  (EU 166). Permuter decl and temps, 25 min each: no state below the base. Open: a duplicated
+  x tail that both compilers cross-jump, or an x use in a loop guard
 ================
 */
 void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
