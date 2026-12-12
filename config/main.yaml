@@ -56,6 +56,7 @@ segments:
       - [0xA7C, .rodata, 41554]
       - [0xB54, .rodata, 472B0]
       - [0xB98, .rodata, 4A38C]
+      - [0xC18, .rodata, 4C9D8]
       - [0xC58, .rodata, 4E220]
       - [0xCB8, .rodata, 4F968]
       - [0xDAC, .rodata, 51BE4]
@@ -124,6 +125,7 @@ segments:
       # 48D0C is several files: 4A38C and 4E220 have their own copies of 48D0C's "%2d", "%3d"...
       # (reports/units.md section 10)
       - [0x4A38C, c, 4A38C]
+      - [0x4C9D8, c, 4C9D8]
       - [0x4E220, c, 4E220]
       - [0x4F968, c, 4F968]
       # 515FC starts at func_8006210C (0x8006210C): its handler table D_800C8B14 lists it
@@ -411,6 +413,7 @@ segments:
       - [0xB7D08, data, 472B0_tail]
       - [0xB7D0C, .data, 48D0C]
       - [0xB7D40, .data, 4A38C]
+      - [0xB7D98, .data, 4C9D8]
       - [0xB7DE8, .data, 4E220]
       - [0xB7EC8, .data, 4F968]
       - [0xB7EF4, .data, 515FC]
@@ -463,6 +466,7 @@ segments:
       - [0xC1A24, .sdata, 41554]
       - [0xC1A5C, .sdata, 48D0C]
       - [0xC1A78, .sdata, 4A38C]
+      - [0xC1A98, .sdata, 4C9D8]
       # 4E220's .sdata ends on "%7ld" (0x1D bytes); the 3 bytes before 4F968's are linker fill.
       - [0xC1AB4, .sdata, 4E220]
       - [0xC1AD4, .sdata, 4F968]
@@ -520,6 +524,7 @@ segments:
       - { type: bss, vram: 0x800DC548, name: 472B0 }
       - { type: bss, vram: 0x800DC8D8, name: 48D0C }
       - { type: bss, vram: 0x800DC908, name: 4A38C }
+      - { type: bss, vram: 0x800DC938, name: 4C9D8 }
       - { type: bss, vram: 0x800DC998, name: 4E220 }
       - { type: bss, vram: 0x800DC9F8, name: 53710 }
       - { type: bss, vram: 0x800DCA08, name: 546B4 }
