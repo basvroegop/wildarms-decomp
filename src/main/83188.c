@@ -354,26 +354,15 @@ s32 func_800947C0( unkWindow_t *win )
     return 0;
 }
 
-// interim: the .sdata literals of func_8009488C, named while it is still asm
-char D_800D28B4[] = "%4d";
-char D_800D28B8[] = "/";
-
-s32 D_800D28BC = 0;
-
-INCLUDE_ASM("asm/main/nonmatchings/83188", func_8009488C);
-#ifdef NON_MATCHING
 /*
 ================
 func_8009488C
-
 
 Window handler 4 (draw): the current character's status panel: the gauge (two gouraud quads of
 D_800DD370[buf], the part still to come and the whole), its level boxes, the state icons and the
 two value pairs of ch
 ================
 */
-// NON_MATCHING (lane 78, 334 of 504 words; 338 before): gx and gy give retail's oy + ( ry + 41 )
-// (the sum formed first); left: x1 is ( x0 + 1 ) + q2 in retail, x0 + ( q2 + 1 ) here
 void func_8009488C( unkWindow_t *win, u_long *ot, s32 buf )
 {
     // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
@@ -385,8 +374,6 @@ void func_8009488C( unkWindow_t *win, u_long *ot, s32 buf )
     s32 ry;
     s32 ox;
     s32 oy;
-    s32 gx;      // the gauge's left edge (rx + 41)
-    s32 gy;      // and top (ry + 41)
     UnkCtx_80071C48 *ctx;
     POLY_G4 *p;
     s32 level;  // RULE-EXCEPTION: R30, the gauge's filled part, then the gauge level: retail
@@ -420,41 +407,31 @@ void func_8009488C( unkWindow_t *win, u_long *ot, s32 buf )
             level = i;
         }
         if ( level != i ) {
-            gx = rx + 41;
-            gy = ry + 41;
-            p->y0 = oy + gy;
-            p->y1 = oy + gy;
-            p->y2 = oy + gy + 10;
-            p->y3 = oy + gy + 10;
-            p->x0 = ox + level * 126 / 100 + gx;
-            p->x2 = ox + level * 126 / 100 + gx;
-            p->x1 = ox + level * 126 / 100 + gx + 1 + ( i - level ) * 126 / 100;
-            p->x3 = ox + level * 126 / 100 + gx + 1 + ( i - level ) * 126 / 100;
+            // the y corner is a short (exact in US and EU). Measured with make why: without the
+            // cast US 126 / EU 132 words off (y2/y3 re-associate); an s16 local set once US 168 /
+            // EU 123, set in each block US 152 / EU 96 (it lives across the ?: joins, retail
+            // recomputes ry + 41); the cast on x as well US 130 / EU 113
+            setXYWH( p, ox + level * 126 / 100 + 41 + rx, ( s16 )( oy + 41 + ry ),
+                     ( i - level ) * 126 / 100 + 1, 10 );
             addPrim( ot, p );
         }
         p++;
         if ( i != 0 ) {
             setRGB0( p, 0, 0, i * 48 / 100 + 64 );
-            setRGB1( p, 0, i * 191 / 100 + 64, i * 191 / 100 + 64 );
             setRGB2( p, 0, 0, i * 48 / 100 + 64 );
+            setRGB1( p, 0, i * 191 / 100 + 64, i * 191 / 100 + 64 );
             setRGB3( p, 0, i * 191 / 100 + 64, i * 191 / 100 + 64 );
-            p->x0 = ox + ( rx + 41 );
-            p->y0 = oy + ( ry + 41 );
-            p->x1 = ox + 41 + rx - ( level != i ? 1 : 0 ) + i * 126 / 100;
-            p->y1 = oy + ( ry + 41 );
-            p->x2 = ox + ( rx + 41 );
-            p->y2 = oy + ( ry + 41 ) + 10;
-            p->x3 = ox + 41 + rx - ( level != i ? 1 : 0 ) + i * 126 / 100;
-            p->y3 = ry + oy + 51;
+            setXYWH( p, ox + 41 + rx, ( s16 )( oy + 41 + ry ),
+                     i * 126 / 100 - ( level != i ? 1 : 0 ), 10 );
             addPrim( ot, p );
         }
         func_80057310( rx + 40, ry + 40, 128, 12, 0, 176, 976, 257 );
         level = ctx->unk_25E8->unk_1C[id].unk_FA;
         for ( i = 0; i < level; i++ ) {
-            func_80057310( rx + 40 + i * 32, ry + 52, 32, 8, 128, 176, 992, 268 );
+            func_80057310( rx + ( 40 + i * 32 ), ry + 52, 32, 8, 128, 176, 992, 268 );
         }
         for ( i = level; i < 4; i++ ) {
-            func_80057310( rx + 40 + i * 32, ry + 52, 32, 8, 128, 184, 992, 268 );
+            func_80057310( rx + ( 40 + i * 32 ), ry + 52, 32, 8, 128, 184, 992, 268 );
         }
         func_80057424( 896, 256 );
         func_80057310( rx + 8, ry + 10, 96, 12, 0, 244, 960, 271 );
@@ -484,7 +461,8 @@ void func_8009488C( unkWindow_t *win, u_long *ot, s32 buf )
         func_80057424( 960, 256 );
     }
 }
-#endif
+
+s32 D_800D28BC = 0;
 
 RECT D_800CA4B0[2] = {
     { 0, 0, 176, 64 },
