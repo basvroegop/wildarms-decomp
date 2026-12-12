@@ -1393,12 +1393,10 @@ follow and show it (not while state bit 9, or 1 for unk_4, is set); elsewhere id
 character with flag 0x40. Then the entry is used up (2 once none are left) and the item list
 redone; 0 when nothing changed
 
-NON_MATCHING: registers only (call set, CFG, frame and size match): retail gives ctx s6,
-the unit s0, the amount s1 and the first old value s7, GCC ctx s7, the unit s1, the amount s0
-and old s5 (the record offset follows). Tried: the declaration order, the 0xFFFF test on the
-field or the amount
-Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8, u8;
-func_8007E340 closed with a u8 flag): none closer than the base
+NON_MATCHING: 28 words, registers only (call set, CFG, frame and size match). Separate locals for
+the two amounts and the two old values (R30) fix ctx, unit and the olds; left: hp takes s2 where
+retail has s1 (the unit->unk_1D address takes s1), and the MP clamp reloads unk_8 where retail
+reuses the sum
 ================
 */
 s32 func_80047114( s32 id, s32 mode, s32 target )
@@ -1410,8 +1408,10 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
     s32 result;
     s32 first;
     s32 end;
-    s32 n;
-    s32 old;
+    s32 hp;
+    s32 mp;
+    s32 oldHp;
+    s32 oldMp;
     s32 i;
 
     ctx = D_800D2DB8;
@@ -1434,41 +1434,41 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
                 unit->unk_1D[0] &= e->unk_2.byte[1];
                 unit->unk_1D[1] &= e->unk_4;
             }
-            old = unit->unk_4->unk_4;
+            oldHp = unit->unk_4->unk_4;
             if ( e->unk_8[0] != 0 ) {
                 if ( e->unk_8[0] == 0xFFFF ) {
-                    n = unit->unk_DE[1] * 3;
+                    hp = unit->unk_DE[1] * 3;
                     func_80070670( unit, unit->unk_1D, 9 );
                 } else {
-                    n = e->unk_8[0];
+                    hp = e->unk_8[0];
                 }
                 if ( func_800705D0( unit->unk_1D, 9 ) ) {
-                    n = 0;
+                    hp = 0;
                 }
                 if ( func_800705D0( unit->unk_1D, 1 ) ) {
-                    n = 0;
+                    hp = 0;
                 }
-                unit->unk_4->unk_4 += n;
+                unit->unk_4->unk_4 += hp;
                 if ( unit->unk_4->unk_4 > unit->unk_4->unk_6 ) {
                     unit->unk_4->unk_4 = unit->unk_4->unk_6;
                 }
                 func_800700E4( unit );
-                ctx->unk_25E8->unk_1C[i].unk_154 = unit->unk_4->unk_4 - old;
+                ctx->unk_25E8->unk_1C[i].unk_154 = unit->unk_4->unk_4 - oldHp;
                 func_8007DDBC( 5, 4, i );
             }
-            old = unit->unk_4->unk_8;
+            oldMp = unit->unk_4->unk_8;
             if ( e->unk_8[1] != 0 ) {
-                n = e->unk_8[1];
+                mp = e->unk_8[1];
                 if ( func_800705D0( unit->unk_1D, 9 ) ) {
-                    n = 0;
+                    mp = 0;
                 }
-                unit->unk_4->unk_8 += n;
+                unit->unk_4->unk_8 += mp;
                 if ( unit->unk_4->unk_8 > unit->unk_4->unk_A ) {
                     unit->unk_4->unk_8 = unit->unk_4->unk_A;
                 }
                 func_80070160( unit );
                 if ( e->unk_8[0] == 0 ) {
-                    ctx->unk_25E8->unk_1C[i].unk_154 = unit->unk_4->unk_8 - old;
+                    ctx->unk_25E8->unk_1C[i].unk_154 = unit->unk_4->unk_8 - oldMp;
                     func_8007DDBC( 5, 4, i );
                 }
             }
