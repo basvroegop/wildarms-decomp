@@ -658,10 +658,10 @@ module main (extracted/WILDARMS.EXE)
    SpuSetCommonAttr             0x800C7218  0xB4E0C bytes
 module boot (extracted/SCUS_946.08)
   matched under the rules     66 / 72    functions ( 91.7%)      12152 / 17316    bytes ( 70.2%)
-  bytes matched               67 / 72    functions ( 93.1%)      12556 / 17316    bytes ( 72.5%)
+  bytes matched               68 / 72    functions ( 94.4%)      15572 / 17316    bytes ( 89.9%)
  unit src/boot/8F70.c
   matched under the rules     12 / 13    functions ( 92.3%)       1060 / 4076     bytes ( 26.0%)
-  bytes matched               12 / 13    functions ( 92.3%)       1060 / 4076     bytes ( 26.0%)
+  bytes matched               13 / 13    functions (100.0%)       4076 / 4076     bytes (100.0%)
  unit src/main/11BCC.c
   matched under the rules      4 / 4     functions (100.0%)        348 / 348      bytes (100.0%)
   bytes matched                4 / 4     functions (100.0%)        348 / 348      bytes (100.0%)
@@ -677,7 +677,8 @@ module boot (extracted/SCUS_946.08)
  unit src/main/53710.c
   matched under the rules      3 / 5     functions ( 60.0%)        712 / 1576     bytes ( 45.2%)
   bytes matched                3 / 5     functions ( 60.0%)        712 / 1576     bytes ( 45.2%)
- MATCH-PENDING (bytes match, a [match] rule fails): 1
+ MATCH-PENDING (bytes match, a [match] rule fails): 2
+   main                         src/boot/8F70.c:354: R17 local 'rect' is never used
    func_80063B00                src/main/51BE4.c:748: R17 self-assignment
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.boot.txt; excluded from both numbers): 432
