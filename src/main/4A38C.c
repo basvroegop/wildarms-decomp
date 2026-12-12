@@ -550,12 +550,12 @@ s32 func_8005C05C( unkWindow_t *win )
     return D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2];
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8005C130
 
-Window handler 1 (open)
+Window handler 1 (open). func_80045954 returns an int (implicit, see there) that this ignores;
+which callee returned one is a guess (decision T)
 ================
 */
 void func_8005C130( unkWindow_t *win )
@@ -574,28 +574,13 @@ void func_8005C130( unkWindow_t *win )
     }
     win->unk_20 = mode;
     win->unk_22 = D_800D2C58->unk_14[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
-    win->unk_24[0] = win->unk_24[1] = D_800D2C58->unk_1A[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
+    win->unk_24[0] = win->unk_24[1] =
+        D_800D2C58->unk_1A[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
     func_80057DEC( win, D_800DC908, 2 );
     func_80045954( win, D_800D2C58->unk_2 );
     D_800D2F88 = D_800D2E94 = ( win->unk_0.unk_8.h - 48 ) / 12 * scale;
     func_8005C054( D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2], win->unk_24[0] );
 }
-#else
-// Not matched (schedule; closes with a header change). Retail saves s1 in the first jal slot, so
-// scale = 1 lands in the beqz slot. sched1 here gives the func_8005C05C call the top priority,
-// because it births $v0 and $v0 is set only once in the function (sched.c birthing_insn_p:
-// reg_n_sets == 1). Any second $v0 set ends that: all five permuter families reach exact only
-// by giving func_8005C054, func_80045954 or func_80057DEC a return value (ignored here). With
-// any one of them non-void in main.h, this draft matches and the other 143 C functions still
-// match. Which callee returns a value is open: none of their bodies or asm callers shows it.
-// Rechecked under the ruling of 2026-11-27 (implicit int accepted where proven): still open.
-// func_8005C054 is empty, func_80057DEC ends in a call, func_80045954 (asm) leaves $v0 a scratch
-// value, and no asm caller (func_8005C2A0, func_80095BF4) reads $v0 after any of them.
-// EU check (lane decision-A2, 2026-12-12): each of the three as s32 alone makes this draft exact
-// in US (2.7.2) and in EU (cdk), with all C functions and both gates unchanged, and no other
-// draft moves. EU does not tell them apart, so decision A does not apply: still open.
-INCLUDE_ASM("asm/main/nonmatchings/4A38C", func_8005C130);
-#endif
 
 /*
 ================

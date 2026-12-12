@@ -1,6 +1,9 @@
 // 41554.c -- the window system: panels, windows, menu sprites, primitive pools and the text box
 // (placeholder unit name, R7; boundary evidence in reports/units.md)
 
+// guess: decision T, the definition of func_80056510 did not see menu_window.h's s16 prototype
+#define FUNC_80056510_UNPROTOTYPED   // see func_80056510 (BUG, R25)
+
 #include "common.h"
 #include <abs.h>
 #include <libapi.h>
@@ -1953,31 +1956,22 @@ void func_80056500( void )
     D_800D2F60 = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_80056510);
-#ifdef NON_MATCHING
-// not exact, by one thing: retail's callers (472B0 func_80058610, 7EDCC func_80090A9C) sign-extend
-// flags to a short, and this body passes it on to func_8005529C without extending it again, as if
-// it were an int here. With s16 GCC extends it again (2 words); with s32 the callers lose their
-// extension. Either the original definition (int) did not see the callers' prototype (short), or
-// the callers cast to short: deferred (AGENTS.md "Uitgestelde besluiten").
-// Rechecked under the ruling of 2026-11-27: still open. A K&R definition with an int flags under
-// menu_window.h's s16 prototype is refused by GCC 2.7 ("argument `flags' doesn't match
-// prototype"), and since every unit includes main.h, the definition cannot be compiled without
-// that prototype short of a second declaration. The callers' extension (lhu, ori 0x8, sll/sra 16)
-// needs the s16 prototype or a cast at each call.
-// EU check (lane decision-A2, 2026-12-12): two sources are exact in US (2.7.2) and EU (cdk), with
-// all C functions unchanged: (1) menu_window.h's s16 prototype hidden from this unit by a guard
-// and flags defined as s32 here; (2) an s32 prototype everywhere and (s16)( unk_8 | 0x8 ) at the
-// four calls (472B0 x3, 7EDCC x1). EU's callers extend as US's do, so EU does not decide: open.
 /*
 ================
 func_80056510
 
 Adds the window to the window list, places its panel and sends it message 0 (set up). Returns
 the window's index in the list.
+
+BUG: the callers' prototype (menu_window.h) has an s16 flags and this definition an int, out of
+sight of it: the callers (472B0 func_80058610, 7EDCC func_80090A9C) sign-extend flags to a short,
+and the body passes it on to func_8005529C without extending it again.
+guess: decision T. The other source with the same bytes in US and EU is an s32 prototype with
+(s16)( unk_8 | 0x8 ) at the four calls; four casts nobody needed read less like the original.
 ================
 */
-s32 func_80056510( unkWindow_t *win, s32 (*fn)(), RECT *rect, s16 flags )
+// RULE-EXCEPTION: R25, a definition that does not match its callers' prototype (see above)
+s32 func_80056510( unkWindow_t *win, s32 (*fn)(), RECT *rect, s32 flags )
 {
     D_8012F978[D_800D2660] = win;
     D_8012FA18[D_800D2660] = D_800D2660;
@@ -1991,7 +1985,6 @@ s32 func_80056510( unkWindow_t *win, s32 (*fn)(), RECT *rect, s16 flags )
     fn( 0, win );
     return D_800D2660++;
 }
-#endif
 
 /*
 ================
