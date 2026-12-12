@@ -219,10 +219,10 @@ func_8015D310
 How far the actor main's D_8015F634->unk_48->unk_20 names is from the spot (0x250, 0x48), in
 rings: 0 below 4, 1 below 12, 2 below 20, 3 below 36, else 4
 
-Parked: registers. Retail keeps the actor's index in the register of the distance, and dz in the
-one of the ring (generic locals?); with both reuses (R30) 3 words are left: retail loads z
-before it builds 0x48 in the ring's register. The permuter closes it only with ring = 0x48;
-ring = ring - z (not adopted). The plain form below is 42 words off
+Parked, 15 words off: the actor's base loaded first and the index added after (actor =
+unk_2C; actor += index) gives retail's first block (42 -> 15). Left: two register pairs, the
+z load and dz (v0 / v1 swapped) and dist / ring (retail a0 / v1, here v1 / a0); declaration
+orders, dz first, a return chain and a nested default do not swap them
 ================
 */
 s32 func_8015D310( void )
@@ -233,7 +233,8 @@ s32 func_8015D310( void )
     s32                 dist;
     s32                 ring;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_48->unk_20];
+    actor = D_8015F634->unk_2C;
+    actor += D_8015F634->unk_48->unk_20;
     dx = 0x250 - actor->unk_3C.unk_4;
     dz = 0x48 - actor->unk_3C.unk_8;
     dist = func_8015D28C( dx * dx + dz * dz );
