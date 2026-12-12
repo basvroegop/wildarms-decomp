@@ -564,6 +564,18 @@ typedef struct {
                                     // shows them as minutes, seconds and tenths)
 } unk8010DFB8_t;
 
+// The same block as 13CAC and 74684 saw it, larger (decision R in AGENTS.md): retail reaches
+// D_8010E148 and D_8010E14C from one register holding their address, which GCC 2.7 does only for
+// a member of an object that is not small data, and EU's code (cdk) adds +0x194 to the address of
+// D_8010DFB8 (func_80086880). Those units define D_8010DFB8_AS_EXT and declare it themselves; the
+// rest sees D_8010E150 (+0x198) as a loose word (func_8004C150). Placeholder names, R7
+typedef struct {
+    unk8010DFB8_t   unk_0;
+    u8              unk_144[0x4C];
+    s32             unk_190;        // 62670's D_8010E148 (13CAC)
+    s32             unk_194;        // 74684's D_8010E14C: counted by func_80086880
+} unk8010DFB8Ext_t;
+
 // one axis of the screen shake in D_80120240 (placeholder names, R7): an index into the shake
 // offsets that func_8002B368 counts down and restarts. A union: func_8002B368 tests both halves
 // as one word for 0 and reads and writes them as halfwords
@@ -968,7 +980,9 @@ extern unk8011FB08_t    D_8011FB08;
 extern unk8011FB28_t    D_8011FB28;
 
 // the message block
+#ifndef D_8010DFB8_AS_EXT
 extern unk8010DFB8_t    D_8010DFB8;
+#endif
 
 // the menu state
 extern unkMenuState_t   *D_800D2C58;        // D_801176B8 or D_80117698
