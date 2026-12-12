@@ -1094,7 +1094,8 @@ static void check_function(srcfile_t *f, int fi_index, int sdk)
                 int same = 1;
                 for (int k = 0; k < i - ls && same; k++)
                     same = T[ls + k].len == T[i + 1 + k].len && !memcmp(T[ls + k].s, T[i + 1 + k].s, T[ls + k].len);
-                if (same)
+                /* decision V: a store of a field to itself that EU proves the original had, with the note */
+                if (same && !note_near(f, line, "RULE-EXCEPTION: R17"))
                     add(f, line, "R17", 1, fn, NULL, "self-assignment");
             }
         }

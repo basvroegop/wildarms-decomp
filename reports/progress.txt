@@ -1,5 +1,5 @@
 module main (extracted/WILDARMS.EXE)
-  matched under the rules   1567 / 1641  functions ( 95.5%)     514120 / 584320   bytes ( 88.0%)
+  matched under the rules   1569 / 1641  functions ( 95.6%)     515016 / 584320   bytes ( 88.1%)
   bytes matched             1569 / 1641  functions ( 95.6%)     515016 / 584320   bytes ( 88.1%)
  unit src/main/10770.c
   matched under the rules     14 / 15    functions ( 93.3%)       4308 / 5212     bytes ( 82.7%)
@@ -35,7 +35,7 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     41 / 44    functions ( 93.2%)      22552 / 26596    bytes ( 84.8%)
   bytes matched               41 / 44    functions ( 93.2%)      22552 / 26596    bytes ( 84.8%)
  unit src/main/33EE8.c
-  matched under the rules    209 / 216   functions ( 96.8%)      51408 / 54892    bytes ( 93.7%)
+  matched under the rules    210 / 216   functions ( 97.2%)      51900 / 54892    bytes ( 94.5%)
   bytes matched              210 / 216   functions ( 97.2%)      51900 / 54892    bytes ( 94.5%)
  unit src/main/41554.c
   matched under the rules     74 / 79    functions ( 93.7%)      20856 / 23900    bytes ( 87.3%)
@@ -62,7 +62,7 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules      4 / 5     functions ( 80.0%)        820 / 1784     bytes ( 46.0%)
   bytes matched                4 / 5     functions ( 80.0%)        820 / 1784     bytes ( 46.0%)
  unit src/main/51BE4.c
-  matched under the rules     29 / 32    functions ( 90.6%)       5672 / 6956     bytes ( 81.5%)
+  matched under the rules     30 / 32    functions ( 93.8%)       6076 / 6956     bytes ( 87.3%)
   bytes matched               30 / 32    functions ( 93.8%)       6076 / 6956     bytes ( 87.3%)
  unit src/main/53710.c
   matched under the rules      3 / 5     functions ( 60.0%)        712 / 1576     bytes ( 45.2%)
@@ -136,9 +136,7 @@ module main (extracted/WILDARMS.EXE)
  unit src/main/9EC7C.c
   matched under the rules     12 / 12    functions (100.0%)       3512 / 3512     bytes (100.0%)
   bytes matched               12 / 12    functions (100.0%)       3512 / 3512     bytes (100.0%)
- MATCH-PENDING (bytes match, a [match] rule fails): 2
-   func_8004F9D8                src/main/33EE8.c:5829: R17 self-assignment
-   func_80063B00                src/main/51BE4.c:751: R17 self-assignment
+ MATCH-PENDING (bytes match, a [match] rule fails): 0
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.txt; excluded from both numbers): 514
    func_80066DC8                0x80066DC8  0x100 bytes
@@ -656,7 +654,7 @@ module main (extracted/WILDARMS.EXE)
    _spu_getInTransfer           0x800C7200  0x18 bytes
    SpuSetCommonAttr             0x800C7218  0xB4E0C bytes
 module boot (extracted/SCUS_946.08)
-  matched under the rules     66 / 72    functions ( 91.7%)      12152 / 17316    bytes ( 70.2%)
+  matched under the rules     67 / 72    functions ( 93.1%)      12556 / 17316    bytes ( 72.5%)
   bytes matched               68 / 72    functions ( 94.4%)      15572 / 17316    bytes ( 89.9%)
  unit src/boot/8F70.c
   matched under the rules     12 / 13    functions ( 92.3%)       1060 / 4076     bytes ( 26.0%)
@@ -665,7 +663,7 @@ module boot (extracted/SCUS_946.08)
   matched under the rules      4 / 4     functions (100.0%)        348 / 348      bytes (100.0%)
   bytes matched                4 / 4     functions (100.0%)        348 / 348      bytes (100.0%)
  unit src/main/51BE4.c
-  matched under the rules     29 / 32    functions ( 90.6%)       5672 / 6956     bytes ( 81.5%)
+  matched under the rules     30 / 32    functions ( 93.8%)       6076 / 6956     bytes ( 87.3%)
   bytes matched               30 / 32    functions ( 93.8%)       6076 / 6956     bytes ( 87.3%)
  unit src/main/123A8.c
   matched under the rules     13 / 13    functions (100.0%)       1932 / 1932     bytes (100.0%)
@@ -676,9 +674,8 @@ module boot (extracted/SCUS_946.08)
  unit src/main/53710.c
   matched under the rules      3 / 5     functions ( 60.0%)        712 / 1576     bytes ( 45.2%)
   bytes matched                3 / 5     functions ( 60.0%)        712 / 1576     bytes ( 45.2%)
- MATCH-PENDING (bytes match, a [match] rule fails): 2
+ MATCH-PENDING (bytes match, a [match] rule fails): 1
    main                         src/boot/8F70.c:354: R17 local 'rect' is never used
-   func_80063B00                src/main/51BE4.c:751: R17 self-assignment
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.boot.txt; excluded from both numbers): 432
    LoadExec                     0x8001DF34  0x10 bytes
@@ -1114,7 +1111,7 @@ module boot (extracted/SCUS_946.08)
    _spu_getInTransfer           0x80032268  0x18 bytes
    SpuSetCommonAttr             0x80032280  0x394 bytes
 module opening (extracted/OPENING.EXE)
-  matched under the rules    104 / 111   functions ( 93.7%)      18172 / 26584    bytes ( 68.4%)
+  matched under the rules    105 / 111   functions ( 94.6%)      18576 / 26584    bytes ( 69.9%)
   bytes matched              105 / 111   functions ( 94.6%)      18576 / 26584    bytes ( 69.9%)
  unit src/opening/3B9C.c
   matched under the rules     34 / 35    functions ( 97.1%)       4248 / 10404    bytes ( 40.8%)
@@ -1123,7 +1120,7 @@ module opening (extracted/OPENING.EXE)
   matched under the rules      4 / 4     functions (100.0%)        348 / 348      bytes (100.0%)
   bytes matched                4 / 4     functions (100.0%)        348 / 348      bytes (100.0%)
  unit src/main/51BE4.c
-  matched under the rules     29 / 32    functions ( 90.6%)       5672 / 6956     bytes ( 81.5%)
+  matched under the rules     30 / 32    functions ( 93.8%)       6076 / 6956     bytes ( 87.3%)
   bytes matched               30 / 32    functions ( 93.8%)       6076 / 6956     bytes ( 87.3%)
  unit src/main/123A8.c
   matched under the rules     13 / 13    functions (100.0%)       1932 / 1932     bytes (100.0%)
@@ -1137,8 +1134,7 @@ module opening (extracted/OPENING.EXE)
  unit src/main/53710.c
   matched under the rules      3 / 5     functions ( 60.0%)        712 / 1576     bytes ( 45.2%)
   bytes matched                3 / 5     functions ( 60.0%)        712 / 1576     bytes ( 45.2%)
- MATCH-PENDING (bytes match, a [match] rule fails): 1
-   func_80063B00                src/main/51BE4.c:751: R17 self-assignment
+ MATCH-PENDING (bytes match, a [match] rule fails): 0
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.opening.txt; excluded from both numbers): 466
    __main                       0x80149B74  0x8 bytes

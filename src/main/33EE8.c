@@ -5820,12 +5820,13 @@ s32 func_8004F9D8( void )
         }
         if ( D_8012D108.unk_5C < start ) {
             D_8012D108.unk_54 = -1;
-            // MATCH-PENDING: retail reloads unk_5C and stores it back unchanged here (lw, sw);
+            // BUG (decision V): retail reloads unk_5C and stores it back unchanged here (lw, sw);
             // the statement that compiled to it is unknown (the up branch adds 59 to the end).
             // Not setVector or another SDK macro: retail stores only this one word, not the
             // words around it. EU (cdk) is exact with this line and 15 words off without it,
             // and `= end` is 3 words off in US and 9 in EU (lane 77): the original had a
             // statement here that stores unk_5C unchanged; its spelling is open
+            // RULE-EXCEPTION: R17, decision V: EU proves a statement here; its spelling is open
             D_8012D108.unk_5C = D_8012D108.unk_5C;
         }
         if ( noTenths ) {
