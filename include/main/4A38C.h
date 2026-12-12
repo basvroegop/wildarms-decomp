@@ -21,12 +21,6 @@ extern unkWindowHandler_t   D_800C89A0[6];
 extern RECT         D_800C8960_rects[];
 extern RECT         D_800C8978_rects[];
 
-// 4A38C .sdata: string literals of func_8005CBB8 (still asm), named until it is C
-extern char         D_800D269C[];
-extern char         D_800D26A4[];
-extern char         D_800D26A8[];
-extern char         D_800D26B0[];
-
 // this unit's .sbss commons (it reaches them through $gp)
 extern s32              D_800D2F4C;
 
