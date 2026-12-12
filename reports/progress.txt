@@ -137,8 +137,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     12 / 12    functions (100.0%)       3512 / 3512     bytes (100.0%)
   bytes matched               12 / 12    functions (100.0%)       3512 / 3512     bytes (100.0%)
  MATCH-PENDING (bytes match, a [match] rule fails): 2
-   func_8004F9D8                src/main/33EE8.c:5827: R17 self-assignment
-   func_80063B00                src/main/51BE4.c:748: R17 self-assignment
+   func_8004F9D8                src/main/33EE8.c:5829: R17 self-assignment
+   func_80063B00                src/main/51BE4.c:751: R17 self-assignment
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.txt; excluded from both numbers): 514
    func_80066DC8                0x80066DC8  0x100 bytes
@@ -678,7 +678,7 @@ module boot (extracted/SCUS_946.08)
   bytes matched                3 / 5     functions ( 60.0%)        712 / 1576     bytes ( 45.2%)
  MATCH-PENDING (bytes match, a [match] rule fails): 2
    main                         src/boot/8F70.c:354: R17 local 'rect' is never used
-   func_80063B00                src/main/51BE4.c:748: R17 self-assignment
+   func_80063B00                src/main/51BE4.c:751: R17 self-assignment
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.boot.txt; excluded from both numbers): 432
    LoadExec                     0x8001DF34  0x10 bytes
@@ -1138,7 +1138,7 @@ module opening (extracted/OPENING.EXE)
   matched under the rules      3 / 5     functions ( 60.0%)        712 / 1576     bytes ( 45.2%)
   bytes matched                3 / 5     functions ( 60.0%)        712 / 1576     bytes ( 45.2%)
  MATCH-PENDING (bytes match, a [match] rule fails): 1
-   func_80063B00                src/main/51BE4.c:748: R17 self-assignment
+   func_80063B00                src/main/51BE4.c:751: R17 self-assignment
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.opening.txt; excluded from both numbers): 466
    __main                       0x80149B74  0x8 bytes
@@ -1647,14 +1647,11 @@ module cdef01 (build/blobs/CDEF_01.BIN)
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.cdef01.txt; excluded from both numbers): 0
 module cdef02 (build/blobs/CDEF_02.BIN)
-  matched under the rules     37 / 39    functions ( 94.9%)      18268 / 19024    bytes ( 96.0%)
-  bytes matched               37 / 39    functions ( 94.9%)      18268 / 19024    bytes ( 96.0%)
+  matched under the rules     38 / 39    functions ( 97.4%)      18812 / 19024    bytes ( 98.9%)
+  bytes matched               38 / 39    functions ( 97.4%)      18812 / 19024    bytes ( 98.9%)
  unit src/cdef02/AC.c
-  matched under the rules     31 / 33    functions ( 93.9%)      12544 / 13300    bytes ( 94.3%)
-  bytes matched               31 / 33    functions ( 93.9%)      12544 / 13300    bytes ( 94.3%)
- unit src/cdef02/34A0.c
-  matched under the rules      6 / 6     functions (100.0%)       5724 / 5724     bytes (100.0%)
-  bytes matched                6 / 6     functions (100.0%)       5724 / 5724     bytes (100.0%)
+  matched under the rules     38 / 39    functions ( 97.4%)      18812 / 19024    bytes ( 98.9%)
+  bytes matched               38 / 39    functions ( 97.4%)      18812 / 19024    bytes ( 98.9%)
  MATCH-PENDING (bytes match, a [match] rule fails): 0
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.cdef02.txt; excluded from both numbers): 0
