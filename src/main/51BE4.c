@@ -744,7 +744,10 @@ void func_80063B00( s32 id )
             // statement that compiled to it is unknown. No SDK macro writes one s16 flags
             // field. Any |= of a constant 0 gives the bytes (|= 0x8000 >> 16 is exact);
             // |= ( id & 0x8000 ) >> 16 (a typo of the 0x80000 >> 16 below?) gives the same
-            // instructions but keeps the mask in a0 (6 words, registers only)
+            // instructions but keeps the mask in a0 (6 words, registers only), and is 22 words
+            // off in EU. EU retail keeps a dead lhu of unk_2 here, which cdk leaves when it
+            // deletes a no-op store; this line is exact in EU (lane 77). So the original had a
+            // statement that stores unk_2 unchanged; its spelling is open
             D_8012CBA8[0].unk_2 = D_8012CBA8[0].unk_2;
         }
         func_8006346C( &D_8012CBA8[0] );
