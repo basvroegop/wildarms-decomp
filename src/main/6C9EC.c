@@ -227,10 +227,10 @@ void func_8007DB28( UnkNum_8007DDBC *num, UnkObj_8008E14C *obj, s32 value )
                 num->unk_50++;
             }
         }
+        ch = value % 10;
         num->unk_8[count].unk_2 = 0xC0;
         num->unk_8[count].unk_4 = 16;
         num->unk_8[count].unk_6 = 16;
-        ch = value % 10;
         num->unk_8[count].unk_0 = ch * 16;
         num->unk_30[count] = x;
         num->unk_3A[count] = y;
@@ -924,37 +924,32 @@ void func_8007F12C( unkWindow_t *win, s32 slot, s32 arg2 )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007F1CC);
-#ifdef NON_MATCHING
 /*
 ================
 func_8007F1CC
 
 Swaps the unk_150 of the party member in slot with that of the first member whose unk_150 is
 value (func_8006C4FC)
-
-NON_MATCHING: same instructions and control flow; register allocation only (retail keeps the
-party pointer of the loop in the register its address was built in, GCC here copies it)
-Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8, u8;
-func_8007E340 closed with a u8 flag): none closer than the base
 ================
 */
 void func_8007F1CC( s32 slot, s32 value )
 {
     UnkCtx_80071C48 *ctx;
     UnkUnit_80071C48 *unit;
+    s32 id;
     s32 i;
 
     ctx = D_800D2DB8;
-    unit = &ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[slot]];
+    id = D_80134BD8.unk_0[slot];
+    unit = &ctx->unk_25E8->unk_1C[id];
     for ( i = 0; i < D_800D2E68; i++ ) {
-        if ( value == ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]].unk_150 ) {
-            func_8006C4FC( &unit->unk_150, &ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]].unk_150 );
+        id = D_80134BD8.unk_0[i];
+        if ( value == ctx->unk_25E8->unk_1C[id].unk_150 ) {
+            func_8006C4FC( &unit->unk_150, &ctx->unk_25E8->unk_1C[id].unk_150 );
             return;
         }
     }
 }
-#endif
 
 /*
 ================
