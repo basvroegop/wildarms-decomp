@@ -1,6 +1,6 @@
 module main (extracted/WILDARMS.EXE)
-  matched under the rules   1531 / 1641  functions ( 93.3%)     481344 / 584320   bytes ( 82.4%)
-  bytes matched             1534 / 1641  functions ( 93.5%)     484316 / 584320   bytes ( 82.9%)
+  matched under the rules   1532 / 1641  functions ( 93.4%)     482520 / 584320   bytes ( 82.6%)
+  bytes matched             1535 / 1641  functions ( 93.5%)     485492 / 584320   bytes ( 83.1%)
  unit src/main/10770.c
   matched under the rules     14 / 15    functions ( 93.3%)       4308 / 5212     bytes ( 82.7%)
   bytes matched               14 / 15    functions ( 93.3%)       4308 / 5212     bytes ( 82.7%)
@@ -32,8 +32,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     44 / 46    functions ( 95.7%)      20116 / 21808    bytes ( 92.2%)
   bytes matched               44 / 46    functions ( 95.7%)      20116 / 21808    bytes ( 92.2%)
  unit src/main/2D704.c
-  matched under the rules     39 / 44    functions ( 88.6%)      19512 / 26596    bytes ( 73.4%)
-  bytes matched               39 / 44    functions ( 88.6%)      19512 / 26596    bytes ( 73.4%)
+  matched under the rules     40 / 44    functions ( 90.9%)      20688 / 26596    bytes ( 77.8%)
+  bytes matched               40 / 44    functions ( 90.9%)      20688 / 26596    bytes ( 77.8%)
  unit src/main/33EE8.c
   matched under the rules    205 / 216   functions ( 94.9%)      48664 / 54892    bytes ( 88.7%)
   bytes matched              206 / 216   functions ( 95.4%)      49156 / 54892    bytes ( 89.6%)
