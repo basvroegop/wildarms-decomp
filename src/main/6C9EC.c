@@ -6,9 +6,6 @@
 #include <strings.h>
 #include "main/main.h"
 
-char D_800D2868[] = "MISS!";        /* .sdata; a named array while func_8007DB28 is asm */
-s32 D_800D2870 = 0;
-u8 D_800D2874 = 0;
 
 s32 D_800D2A90;                     /* .sbss: this unit reaches them through $gp */
 s32 D_800D2A94;
@@ -151,10 +148,6 @@ s32 func_8007DAF4( UnkCtx_80071C48 *ctx )
     return n;
 }
 
-INCLUDE_RODATA("asm/main/nonmatchings/6C9EC", D_8001E990);
-
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007DB28);
-#ifdef NON_MATCHING
 /*
 ================
 func_8007DB28
@@ -162,14 +155,6 @@ func_8007DB28
 Sets the sprites of number record num (obj is not read): "MISS!" in the 8 x 12 font for a
 negative value, else the value's digits in the 16 x 16 font, centred by its length (> 10, > 100,
 > 1000) and each a step further in unk_44
-
-NON_MATCHING: 1 word (lane 58): the last record's address adds num second in retail
-(addu $a0, $a0, $t1). One local (ch) for the character, the digit count and the last digit
-(retail keeps all three in $a1), one (i) for the miss index and the place (both $a3), y for
--6/-8 and x stepped in both loops give retail's frame 0x20 and registers; the R30 notes go in
-when it matches. When it is C: miss's initializer is retail's first .sdata object (0x800D2868), so D_800D2868 goes and
-D_800D2870 and D_800D2874 are defined after this function; D_8001E990 (left) and D_8001E9A0
-leave INCLUDE_RODATA (both checked: the gate then lines up)
 ================
 */
 void func_8007DB28( UnkNum_8007DDBC *num, UnkObj_8008E14C *obj, s32 value )
@@ -179,8 +164,12 @@ void func_8007DB28( UnkNum_8007DDBC *num, UnkObj_8008E14C *obj, s32 value )
     s32 count;
     s32 x;
     s32 y;
+    // RULE-EXCEPTION: R30, retail keeps the character, the digit count and the last digit in one
+    // register ($a1); three locals give other registers and a frame of 0x18 (retail 0x20)
     s32 ch;
     s32 n;
+    // RULE-EXCEPTION: R30, retail keeps the miss index and the place in one register ($a3); two
+    // locals swap it with the miss pointer's
     s32 i;
 
     if ( value < 0 ) {
@@ -227,17 +216,19 @@ void func_8007DB28( UnkNum_8007DDBC *num, UnkObj_8008E14C *obj, s32 value )
             }
         }
         ch = value % 10;
-        num->unk_8[count].unk_2 = 0xC0;
-        num->unk_8[count].unk_4 = 16;
-        num->unk_8[count].unk_6 = 16;
-        num->unk_8[count].unk_0 = ch * 16;
+        ( num->unk_8 + count )->unk_2 = 0xC0;
+        ( num->unk_8 + count )->unk_4 = 16;
+        ( num->unk_8 + count )->unk_6 = 16;
+        ( num->unk_8 + count )->unk_0 = ch * 16;
         num->unk_30[count] = x;
         num->unk_3A[count] = y;
         num->unk_44[count] = -( n * 32 ) - 0x40;
         num->unk_50++;
     }
 }
-#endif
+
+s32 D_800D2870 = 0;                 /* .sdata: after the initializer of func_8007DB28's miss */
+u8 D_800D2874 = 0;
 
 /*
 ================
