@@ -628,6 +628,9 @@ lives in $s2, a call-saved register, so in the original a value of 1 was live ac
 call. Sibling func_8003F5D8 tests a real flag, rec->unk_6C & 1, at that spot, so the original
 may have had a real condition there. Without the flag the 1 is loaded into $v0 at the compare
 (3 of 276 words); a flag that is set and not tested is dropped
+Lane 79 (2026-12-12): EU (cdk) is exact with the flag and 4 words off without it, so EU also
+has a value of 1 live there; still held, no decision covers a constant flag and no meaningful
+source for the 1 was found
 ================
 */
 void func_8003FBC8( unk8012DEA8_t *rec )
