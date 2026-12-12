@@ -506,7 +506,10 @@ segments:
       - { type: sbss, vram: 0x800D29D4, name: 13CAC_tail }
       - { type: sbss, vram: 0x800D29D8, name: 41554 }
       - { type: sbss, vram: 0x800D29E0, name: 48D0C }
-      - { type: sbss, vram: 0x800D29E4, name: 546B4 }
+      # 546B4's .sbss in C (D_800D29E4..D_800D2A18, the SVECTOR D_800D2A1C: func_80065B20 reaches its
+      # members as $gp + 2 / + 4); the 4 bytes after them have no known user and stay asm.
+      - { type: .sbss, vram: 0x800D29E4, name: 546B4 }
+      - { type: sbss, vram: 0x800D2A24, name: 546B4_tail }
       - { type: sbss, vram: 0x800D2A28, name: 55710 }
       - { type: sbss, vram: 0x800D2A50, name: 5BA18 }
       - { type: sbss, vram: 0x800D2A58, name: 62670 }
@@ -517,7 +520,10 @@ segments:
       - { type: sbss, vram: 0x800D2AD0, name: 7762C }
       - { type: sbss, vram: 0x800D2AE8, name: 7EDCC }
       - { type: sbss, vram: 0x800D2B08, name: 83188 }
-      - { type: sbss, vram: 0x800D2B20, name: 8CCB8 }
+      # 8CCB8's .sbss in C (D_800D2B20, the unused D_800D2B24 (decision U), D_800D2B28); the 4 bytes after
+      # them have no known user and stay asm.
+      - { type: .sbss, vram: 0x800D2B20, name: 8CCB8 }
+      - { type: sbss, vram: 0x800D2B2C, name: 8CCB8_tail }
       - { type: sbss, vram: 0x800D2B30, name: 966F8 }
       - { type: sbss, vram: 0x800D2B50, name: 97C70 }
       - { type: sbss, vram: 0x800D2B80, name: 9E058 }

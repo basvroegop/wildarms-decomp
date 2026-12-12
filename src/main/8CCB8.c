@@ -24,10 +24,13 @@ s16     D_800D2C84;
 s16     D_800D2C40;
 s16     D_800D2C4A;
 
-// .sbss (D_800D2B20 is this unit's own: the asm reaches its bytes as $gp + 1 and + 2, which aspsx
-// does only in the unit's own section, never in a common)
-CVECTOR D_800D2B20;
-s16     D_800D2B28;
+// .sbss, in retail order (func_800A4794 and func_800A5AC4 reach D_800D2B20's bytes as $gp + 1
+// and + 2, which aspsx does only in the unit's own section, never in a common)
+static CVECTOR D_800D2B20;  // a colour, r = g = b (func_800A4794, func_800A5AC4)
+// R36: declared, unused; nothing reads or writes these 4 bytes, and EU's .sbss has the same gap
+// between the colour and the flag (gp + 0x9E4, make eucheck's counterparts of the users)
+static s32     D_800D2B24;
+static s16     D_800D2B28;  // set while func_800A6DE8 enters the menu below again
 
 /*
 ================
@@ -3268,7 +3271,80 @@ void func_800A43C8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A4794);
+/*
+================
+func_800A4794
+
+Effect handler: step 1 shows the entries' objects (kind unk_1, 1) on a circle around the first
+entry (func_800A1918), evenly spaced from a quarter turn, and sets the colours; later steps turn
+each shown object further round, with a trail of func_800A1BB0 (kind unk_6), until it has gone
+once round; when none is left the record ends, takes one from D_800D3034, is freed
+(func_800A189C) and the colours go back. While the record runs, the camera looks at the first
+entry's place
+================
+*/
+void func_800A4794( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+{
+    // R36: declared, unused; func_800A4EB4 uses it at sp+0x10, the same slot among its locals
+    UnkEffectEntry_80087A74 spawn;
+    UnkModel_800789BC       *model;
+    UnkObj_800A17F0         *obj;
+    UnkEffectEntry_80087A74 *entry;
+    UnkMove_8006C250        *move;
+    s32                     step;
+    s32                     angle;
+    s32                     i;
+    s32                     live;
+
+    if ( rec->unk_0 == 1 ) {
+        rec->unk_0++;
+        entry = rec->unk_8;
+        angle = 0x400;
+        step = 0x1000 / rec->unk_4;
+        for ( i = 0; i < rec->unk_4; i++, entry++, angle += step ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                func_800A17F0( entry, obj, entry->unk_1, 1 );
+                move = &entry->unk_4;
+                move->unk_1C.vy = angle;
+                move->unk_1C.vz = rec->unk_8[0].unk_4.unk_1C.vz;
+                func_8006CF9C( func_800A1918( move, move->unk_1C.vy, move->unk_1C.vz ),
+                               &obj->unk_4 );
+            }
+        }
+        D_800D2B20.r = D_800D2B20.g = D_800D2B20.b = 0x20;
+        func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+        func_80088870( ctx, D_800D2B20.r, D_800D2B20.g, D_800D2B20.b, 0, 0, 4 );
+        func_80079FDC( ctx );
+    } else {
+        rand();
+        live = 0;
+        entry = rec->unk_8;
+        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
+            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                obj = &D_800D2C60[entry->unk_2];
+                if ( obj->unk_50.unk_16 ) {
+                    move = &entry->unk_4;
+                    move->unk_1C.vy += 0x100;
+                    if ( move->unk_1C.vy < 0x1400 ) {
+                        live++;
+                        func_8006CF9C( func_800A1918( move, move->unk_1C.vy, move->unk_1C.vz ),
+                                       &obj->unk_4 );
+                        func_800A1BB0( ctx, 0, rec->unk_6, move->unk_2C, 0x7D00 );
+                    }
+                }
+            }
+        }
+        if ( !live ) {
+            rec->unk_0 = 0;
+            D_800D3034--;
+            func_800A189C( rec );
+            func_800889E8( ctx, 0x20, 6 );
+            func_80079FE4( ctx, 0x20 );
+            return;
+        }
+    }
+    func_80079FA8( ctx, rec->unk_8[0].unk_4.unk_2C );
+}
 
 /*
 ================
@@ -3753,16 +3829,6 @@ s32 func_800A5730( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A5AC4);
-#ifdef NON_MATCHING
-// NON_MATCHING: cdef05's func_8017E8B0 with this unit's colour, kind 0x67 every other frame and
-// 0x68 for func_800A2194 (found by `make twins A="-t"`). Exact but for D_800D2B20: retail writes
-// and reads its bytes as $gp + 1 / + 2, which maspsx (as aspsx 2.6x) does only for the unit's own
-// .sbss, never for a common, so D_800D2B20 must be a static in 8CCB8's .sbss (dot form). Tried:
-// `static CVECTOR D_800D2B20;` and `static s16 D_800D2B28;` with the .sbss in dot form: this
-// function is then exact, but 8CCB8's retail .sbss is 0x10 bytes and only 4 + 2 of them are
-// referenced (D_800D2B24 and D_800D2B2C are unreferenced), so the units after it shift by 4.
-// Filling the holes needs unused statics without evidence (R17): open, see the deferred list.
 /*
 ================
 func_800A5AC4
@@ -3845,7 +3911,6 @@ void func_800A5AC4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         break;
     }
 }
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A5EAC);
 #ifdef NON_MATCHING
