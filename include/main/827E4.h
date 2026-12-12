@@ -15,10 +15,6 @@ extern unkPanel_t   D_800D2B08_panels[];
 extern RECT                 D_800CA470_rects[];
 extern unkWindowHandler_t   D_800CA470[6];
 
-// interim: .sdata literals of func_80093834, still in asm
-extern char D_800D28A0[];
-extern char D_800D28A4[];
-
 // read only by this unit's C so far (owners open)
 extern s32  D_800D2F08;
 extern s32  D_800D2F28;             // set while the window picks a slot
@@ -29,6 +25,6 @@ extern s32  D_800D2F28;             // set while the window picks a slot
 
 // window handlers of this unit that its handler table lists ahead of their C definitions
 s32  func_800934A8( unkWindow_t *win );
-void func_80093834( unkWindow_t *win, u_long *ot );
+s32  func_80093834( unkWindow_t *win, u_long *ot );
 
 #endif /* MAIN_827E4_H */
