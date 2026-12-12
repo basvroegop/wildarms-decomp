@@ -2009,6 +2009,9 @@ INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80033FA0);
 #ifdef NON_MATCHING
 // NON_MATCHING: same calls and CFG; retail keeps &pl->unk_7C.half.unk_2 (not pl) in $s2 and forms
 // &pl->unk_80[i] from it (+ 2 + 12 * i). An entry pointer and the store in the switch tried.
+// Lane 69: exact (US 42 words, gate 165 OK) with a record at +0x7E { s16 mode; entry[8] } in
+// game_state.h and rec = &game->unk_410->unk_7E; patch /mnt/user/appdata/wildarms-wt/lane69-mode-record.patch
+// (subsystem header: waits for a header lane)
 /*
 ================
 func_80033FA0
