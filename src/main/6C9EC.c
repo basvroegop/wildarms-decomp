@@ -1,10 +1,17 @@
 // 6C9EC.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
 
+#define D_800C9468_AS_ARRAY     /* decision R: see 6C9EC.h */
 #include "common.h"
 #include <rand.h>
 #include <memory.h>
 #include <strings.h>
 #include "main/main.h"
+
+// BUG: the four state bits 11..14, declared as a larger object of unknown size (decision R):
+// func_8007F42C ends its loop at a register (the list + 4), which GCC 2.7 does only for an
+// object that is not small data, and EU builds the address through a temporary as for one; the
+// 4 bytes lie in .data, not .sdata. US and EU exact with this view; which object it is is open
+extern u8   D_800C9468[];       // RULE-EXCEPTION: R2, decision R
 
 
 s32 D_800D2A90;                     /* .sbss: this unit reaches them through $gp */
@@ -1012,21 +1019,13 @@ s32 func_8007F378( unkWindow_t *win, s32 slot, s32 dir )
     return -1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6C9EC", func_8007F42C);
-#ifdef NON_MATCHING
 /*
 ================
 func_8007F42C
 
 flags as the second byte of a state bit array (bits 8..15): the bits of D_800C9468 (11..14)
-whose value in the unit is not negative are cleared (func_80070670); the flags left
-
-NON_MATCHING: retail ends the loop at a register (the list pointer + 4); GCC here folds the
-bound into the constant D_800C9468 + 4 (lui, addiu), one word more. Tried: an index, a
-pointer, a pointer local, a pointer stepped with i. Byte-exact (2026-12-01) as soon as cc1
-sees the object as larger than 8 bytes (not small data), and retail agrees: its 4 initialised
-bytes lie in .data, where GCC -G8 would put a 4-byte array in .sdata. So 0x800C9468 is part of
-a larger object (with D_800C946C, the tail of D_800C9420, or another); which is open (layout)
+whose value in the unit is not negative are cleared (func_80070670); the flags left.
+D_800C9468 is declared as a larger object: see the top of the unit (decision R)
 ================
 */
 u8 func_8007F42C( UnkUnit_80071C48 *unit, u8 flags )
@@ -1042,7 +1041,6 @@ u8 func_8007F42C( UnkUnit_80071C48 *unit, u8 flags )
     }
     return bits[1];
 }
-#endif
 
 /*
 ================

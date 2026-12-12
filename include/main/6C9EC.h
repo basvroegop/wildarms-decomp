@@ -9,7 +9,11 @@
 
 // this unit's .data (still asm)
 extern u8   D_800C9420[72];         // the kind of each message id (func_8007D660's switch)
+// D_800C9468: func_8007F42C was compiled against a larger object (decision R in AGENTS.md); 6C9EC.c
+// defines D_800C9468_AS_ARRAY and declares it itself
+#ifndef D_800C9468_AS_ARRAY
 extern u8   D_800C9468[4];          // state bits 11..14 (func_8007F42C)
+#endif
 extern VECTOR D_800C946C[8];            // the targets func_8007F4C0 picks from
 extern s16  D_800C94EC[5];          // state bits (padded to 6 entries, like the next two) whose
 extern s16  D_800C94F8[5];          // values raise the unk_DE stat of this index (func_8007F710),

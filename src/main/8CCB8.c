@@ -3614,6 +3614,11 @@ live = 0 in case 1 or case 2 and start that loop at i = live (fake: live is unus
 Clue: the extra slot is case 1's or case 2's folded i = 0 entry test, not the switch. Not it:
 i = live = 0 or i = live in case 3/4 (frame unchanged), one live = 0 before the switch (code
 changes)
+Lane 81 (cc1 -dc/-dg): the four loop slots are USEs that combine's distribute_notes puts after
+each case label (the REG_DEAD of the folded slt pseudo finds no home before the label); the fifth
+is the switch's dead ashift pseudo (kept because case 1's ++ reuses the HImode copy). Not it:
+i = 0 as its own statement before the loop (case 1 or 2, as func_800A5EAC), ++ forms, the order
+of entry/++ or of live/unk_6--
 ================
 */
 void func_800A52C4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )

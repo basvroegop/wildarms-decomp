@@ -1307,16 +1307,21 @@ void func_800784E4( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     }
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: 7 of 119 words differ, all at the func_80077180 call: retail loads a1..a3 and
-// the 5th argument in each branch and shares only the stack store and the jal (cross-jumped).
-// Exact with a static inline that only forwards the five arguments (no evidence for one), not
-// with one call after the branch, a ternary, or locals for ot and the layer. The B2 locals pos,
-// rot and lm (func_80077D08's, as in func_80078280) are in place
-// Sweep 2 (2026-12-02): the cause is the order of the argument set-up: calls.c stores the stack
-// argument before it loads the register arguments, and ot[k] stays a memory operand until then, so
-// the arms differ in their last loads and only the jal is shared; the forwarder's parameters are
-// loaded early. A per-arm local for ot[k] is worse (1361 against 445)
+/*
+================
+Btl_DrawModelPolys
+
+Draws a D_800D2C54 model's polygons into one OT layer through func_80077180 (invented name, R7).
+Decision W, as Btl_DrawModelLayer: only this forwarding inline gives retail's call tails (each
+branch loads a1..a3 and the 5th argument, and shares only the stack store and the jal)
+================
+*/
+static inline void Btl_DrawModelPolys( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3,
+                                       u_long *ot, s32 layer )
+{
+    func_80077180( rec, ft3, f3, ot, layer );
+}
+
 /*
 ================
 func_800787E0
@@ -1370,15 +1375,12 @@ void func_800787E0( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
         SetRotMatrix( &m2 );
         RotTransPers( &ctx->unk_7550, &rec->unk_50, &p, &flag );
         if ( rec->unk_1 & 0x2 ) {
-            func_80077180( rec, &ft3, &f3, ot[3], 3 );
+            Btl_DrawModelPolys( rec, &ft3, &f3, ot[3], 3 );
         } else {
-            func_80077180( rec, &ft3, &f3, ot[2], 2 );
+            Btl_DrawModelPolys( rec, &ft3, &f3, ot[2], 2 );
         }
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800787E0);
-#endif
 
 /*
 ================
