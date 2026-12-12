@@ -456,6 +456,8 @@ void func_800A9F74( void )
 // for modes 2..101 or for mode 1, no reload in mode 1, a slot helper, other orders of the count
 // expression: all worse). Lane 42: greg id 9180 (28 refs / 122) against max 6881 (16 / 93);
 // retail needs max first. One shared flag test for modes 2..99 (max = 0 before the slot test): 54
+// Lane 70 (make why): retail's $s1 also holds the id * 36 offset temp (reg 563, 8048), so it is
+// enough that id drops below 8048: 24 weighted refs at 122 (now 28), or a live length of 140+
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9FBC);
 #ifdef NON_MATCHING
 /*
