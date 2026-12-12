@@ -341,6 +341,7 @@ void func_8005A3EC( unkWindow_t *win, u_long *ot )
     s32             id;
     s32             face;
     s32             pose;
+    s32             col;
     s32             tool;
     s32             stat;
     s32             pick;
@@ -382,7 +383,8 @@ void func_8005A3EC( unkWindow_t *win, u_long *ot )
             ch = &D_80133DD8.unk_14[id];
             face = func_80045F84( id );
             pose = func_80045FB0( ch->unk_4, ch->unk_6, ch->unk_1 );
-            func_80057310( 16, i * 48 + 8, 24, 32, ( face % 2 * 9 + pose * 3 ) * 8,
+            col = face % 2 * 9;
+            func_80057310( 16, i * 48 + 8, 24, 32, ( pose * 3 + col ) * 8,
                            face / 2 * 32 + 192, face * 16, 0x1EC );
             func_80057424( 0x3C0, 0x1C0 );
         }
