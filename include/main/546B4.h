@@ -17,25 +17,11 @@ typedef struct {
     u8  unk_10;
 } UnkStruct_800E10F8;
 
-// this unit's .sbss: the effect of func_80065310 and func_80065B20 (placeholder names, R7). The
-// empty panel list D_800D29E0_panels (menu_window.h) shares D_800D29E0's address
+// .sbss common this unit reaches through $gp: the mode of the effect of func_80065310 and
+// func_80065B20 (placeholder names, R7; the rest of its state is static in 546B4.c). The empty
+// panel list D_800D29E0_panels (menu_window.h) shares D_800D29E0's address
 extern s32  D_800D29E0;         // mode
-extern s32  D_800D29E4;
-extern s32  D_800D29E8;
-extern s32  D_800D29EC;
-extern s32  D_800D29F0;
-extern s32  D_800D29F4;
-extern s32  D_800D29F8;         // random phase, 0..127
-extern s32  D_800D29FC;         // random direction, 1 or -1
-extern s32  D_800D2A00;
-extern s32  D_800D2A04;
-extern s32  D_800D2A08;
-extern s32  D_800D2A0C;
-extern s32  D_800D2A10;
-extern s32  D_800D2A14;
-extern s32  D_800D2A18;
-extern SVECTOR D_800D2A1C;     // the tiles' rotation (mode 1)
-extern MATRIX  D_800DCA08;     // its matrix (.bss)
+extern MATRIX  D_800DCA08;     // the effect's matrix (.bss)
 
 // .sbss commons this unit reaches through $gp
 extern u8   D_800D2C94;         // also 10770, 1EEF4

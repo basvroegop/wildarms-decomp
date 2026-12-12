@@ -1197,6 +1197,8 @@ D_800CA458 = 0x800CA458; // size:0x18 allow_duplicated:True
 // $gp)
 D_800D29E0_panels = 0x800D29E0; // size:0x0 allow_duplicated:True
 D_800D29E0 = 0x800D29E0; // size:0x4 allow_duplicated:True
+// 546B4 .sbss (C, static): the SVECTOR whose members func_80065B20's asm reaches as $gp + 2 / + 4
+D_800D2A1C = 0x800D2A1C; // size:0x8
 // 966F8 .sdata (C): the panel rects; the asm users reach the members of D_800D2940 as
 // D_800D2940 + n
 D_800D2930 = 0x800D2930; // type:RECT size:0x8

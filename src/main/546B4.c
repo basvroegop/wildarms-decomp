@@ -7,23 +7,28 @@
 #include <rand.h>
 #include <inline_c.h>
 
-// .sbss: the state of the effect of func_80065310 and func_80065B20
+// .sbss commons this unit reaches through $gp (tentative definition): the effect's mode. The empty
+// panel list D_800D29E0_panels (menu_window.h) shares its address
 s32 D_800D29E0;
-s32 D_800D29E4;
-s32 D_800D29E8;
-s32 D_800D29EC;
-s32 D_800D29F0;
-s32 D_800D29F4;
-s32 D_800D29F8;
-s32 D_800D29FC;
-s32 D_800D2A00;
-s32 D_800D2A04;
-s32 D_800D2A08;
-s32 D_800D2A0C;
-s32 D_800D2A10;
-s32 D_800D2A14;
-s32 D_800D2A18;
-SVECTOR D_800D2A1C;
+
+// .sbss, in retail order: the state of the effect of func_80065310 and func_80065B20
+// (func_80065B20 reaches D_800D2A1C's members as $gp + 2 and + 4, which aspsx does only in the
+// unit's own section, never in a common)
+static s32 D_800D29E4;
+static s32 D_800D29E8;
+static s32 D_800D29EC;
+static s32 D_800D29F0;
+static s32 D_800D29F4;
+static s32 D_800D29F8;      // random phase, 0..127
+static s32 D_800D29FC;      // random direction, 1 or -1
+static s32 D_800D2A00;
+static s32 D_800D2A04;
+static s32 D_800D2A08;
+static s32 D_800D2A0C;
+static s32 D_800D2A10;
+static s32 D_800D2A14;
+static s32 D_800D2A18;
+static SVECTOR D_800D2A1C;  // the tiles' rotation (mode 1)
 
 // .bss
 MATRIX D_800DCA08;
