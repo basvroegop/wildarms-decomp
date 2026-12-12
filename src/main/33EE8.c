@@ -3788,8 +3788,6 @@ s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
     return v;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004BB0C);
-#ifdef NON_MATCHING
 /*
 ================
 func_8004BB0C
@@ -3797,11 +3795,8 @@ func_8004BB0C
 Sets the screen layout from the map's flags: bit 7 selects the larger one (25 x 20 cells
 instead of 20 x 14)
 
-NON_MATCHING (exact, parked): exact only with the single-use locals scale and dist (w and h are
-used more than once); a direct store, a ternary or an if/else flips the branch. A temp that
-steers codegen (Section F), so open
-Sweep 2 (2026-12-02): w reused for the scale and the distance (one generic local) or the scale and
-distance stored directly: worse (740, 435 against 0)
+The scale and the distance are named locals, as w and h are; storing them directly flips the
+branch. Reviewed 2026-12-12: meaningful values, not steering temps (US and EU exact)
 ================
 */
 void func_8004BB0C( s32 flags )
@@ -3830,7 +3825,6 @@ void func_8004BB0C( s32 flags )
     dist = large ? 0x80 : 0x200;
     D_800D3068 = dist;
 }
-#endif
 
 /*
 ================
@@ -6451,6 +6445,7 @@ keep GCC from folding the test into (word >> r) & 1; its siblings func_80050DC0 
 func_80050E04 match only without them. A temp that steers codegen (Section F), so open
 Sweep 2 (2026-12-02): an if with return -1 / return 0, a ?:, the plain -( ( ... ) != 0 ), and a word
 or a bit local alone all fold into the shift (850..1190 against 0); only both locals keep the and
+Reviewed 2026-12-12: still parked; EU@cdk is 1 word off with these locals (counterpart ratio 0.70)
 ================
 */
 s32 func_80050E4C( s32 i )

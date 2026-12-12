@@ -217,26 +217,14 @@ s32 func_8009DC80( void )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009DD08);
-#ifdef NON_MATCHING
 /*
 ================
 func_8009DD08
 
 Runs the D_800CA690 handler of the kind of party unit 0's command on its targets: the unit of
 slot, or with slot -1 the command's slot; slot -1 there means every unit of the group, and group
--1 every unit of every group in use. Returns the last handler's result
-
-NON_MATCHING: 4 instructions: the command pointer gets $v0 where retail gives it $a1 (the
-copied slot's register), so -1 lands in $a0 and the delay slots differ. The structure is
-func_8009EBE8's, which is exact: the party loop indexes ctx->unk_64[group] (retail's ctx + 0x1E00
-base) with its own counter, and the group loop has its own group variable. u8/s16 locals and
-the order of the slot test tried. Root (2026-12-01): cse keeps -1 in one register across all the
--1 tests, where retail loads it afresh for each; the permuter (score 455 -> 160) only gets there
-by duplicating slot = cmd->unk_6 in a dummy if/else. Testing slot before the field reads fixes
-the length (33 words left) but not the -1 register
-Sweep 2 (2026-12-02): slot = ( slot == -1 ) ? cmd->unk_6 : slot, the slot test before the field
-reads, a separate local for the incoming slot, slot < 0: all worse (515..1280 against 455)
+-1 every unit of every group in use (target: the slot in effect). Returns the last handler's
+result
 ================
 */
 s32 func_8009DD08( UnkCtx_80071C48 *ctx, s32 slot, s32 n )
@@ -250,21 +238,20 @@ s32 func_8009DD08( UnkCtx_80071C48 *ctx, s32 slot, s32 n )
     s32                 k;
     s32                 j;
     s32                 result;
+    s32                 target;
 
     cmd = ctx->unk_25E8->unk_1C[0].unk_128;
     kind = cmd->unk_1;
     i = cmd->unk_2;
     group = cmd->unk_4;
-    if ( slot == -1 ) {
-        slot = cmd->unk_6;
-    }
+    target = ( slot == -1 ) ? cmd->unk_6 : slot;
     if ( group == 4 ) {
-        if ( slot == -1 ) {
+        if ( target == -1 ) {
             for ( g = 0; g < D_800D2E68; g++ ) {
                 result = D_800CA690[kind]( ctx, kind, i, 4, ctx->unk_64[group].unk_C[g], n );
             }
         } else {
-            result = D_800CA690[kind]( ctx, kind, i, 4, slot, n );
+            result = D_800CA690[kind]( ctx, kind, i, 4, target, n );
         }
     } else if ( group == -1 ) {
         for ( g = 0; g < ctx->unk_50; g++ ) {
@@ -274,17 +261,16 @@ s32 func_8009DD08( UnkCtx_80071C48 *ctx, s32 slot, s32 n )
                 result = D_800CA690[kind]( ctx, kind, i, k, grp->unk_C[j], n );
             }
         }
-    } else if ( slot == -1 ) {
+    } else if ( target == -1 ) {
         grp = &ctx->unk_64[group];
         for ( j = 0; j < grp->unk_A; j++ ) {
             result = D_800CA690[kind]( ctx, kind, i, group, grp->unk_C[j], n );
         }
     } else {
-        result = D_800CA690[kind]( ctx, kind, i, group, slot, n );
+        result = D_800CA690[kind]( ctx, kind, i, group, target, n );
     }
     return result;
 }
-#endif
 
 /*
 ================
@@ -1229,20 +1215,11 @@ s32 func_8009FBA0( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     return func_8009F244( unit, id, group, slot );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_8009FC08);
-#ifdef NON_MATCHING
 /*
 ================
 func_8009FC08
 
 The target's unk_154: its unk_C less its last digit (at least 1), or less 1 below 10
-
-NON_MATCHING: register allocation only: retail keeps target in $a2 and cut in $a1,
-this has them swapped (same instructions); local order, a ternary and a reused parameter tried
-Sweep 2 (2026-12-02): -dg: global allocation order rem, value, target, cut; retail needs cut before
-target (cut $a1 makes target take $a2). Tried: cut = 1 before the value test, cut = value % 10 with
-0 made 1, cut = 1 in the else arm with one store, the value < 10 arm first, target->unk_C read at
-each use (all flat or worse)
 
 R36: falls off the end, like retail
 ================
@@ -1253,6 +1230,7 @@ s32 func_8009FC08( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     s32                 value = target->unk_C;
     s32                 rem;
     s32                 cut;
+    s32                 result;
 
     if ( value >= 10 ) {
         rem = value % 10;
@@ -1260,12 +1238,12 @@ s32 func_8009FC08( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
         if ( rem != 0 ) {
             cut = rem;
         }
-        target->unk_154 = value - cut;
+        result = value - cut;
     } else {
-        target->unk_154 = value - 1;
+        result = value - 1;
     }
+    target->unk_154 = result;
 }
-#endif
 
 /*
 ================
@@ -1639,12 +1617,11 @@ the command's group and slot, every party member in the fight (slot -1 of group 
 of the groups in use (group -1) or of the group (slot -1); then updates every unit
 (func_8007FA2C). Returns the last handler's result
 
-NON_MATCHING: registers and loop invariants: retail spills unit and keeps result in $fp (this
-the other way round), and in the party loop hoists only D_800CA72C's base and walks
-D_80134BD8 by pointer, where this hoists &D_800CA72C[id]. Indexing the party group as
-ctx->unk_64[group] gives retail's ctx + 0x1E64 base (as in func_8009EBE8, exact). Literal 4, a
-group pointer before the loop, a unit pointer local (func_800A152C's form) and declaration order
-tried
+NON_MATCHING: registers and one loop invariant: retail spills unit and keeps result in $fp
+(this the other way round), and in the party loop hoists only D_800CA72C's base, where this
+hoists &D_800CA72C[id] (US and EU both). Lane 64: grp = &ctx->unk_64[4] inside the party loop
+gives retail's ctx + 0x1E64 base after the entry test (EU 40 -> 11 words, US 51 -> 47); an inline
+helper for the call, a target pointer and a grp set before the loop did not help
 ================
 */
 s32 func_800A0A54( UnkCtx_80071C48 *ctx )
@@ -1666,7 +1643,8 @@ s32 func_800A0A54( UnkCtx_80071C48 *ctx )
     if ( group == 4 ) {
         if ( slot == -1 ) {
             for ( g = 0; g < D_800D2E68; g++ ) {
-                if ( ctx->unk_64[group].unk_1C[D_80134BD8.unk_0[g]].unk_C != 0 ) {
+                grp = &ctx->unk_64[4];
+                if ( grp->unk_1C[D_80134BD8.unk_0[g]].unk_C != 0 ) {
                     result = D_800CA72C[id]( unit, id, 4, D_80134BD8.unk_0[g] );
                 }
             }
@@ -3678,8 +3656,6 @@ void func_800A52C4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 }
 #endif
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A5730);
-#ifdef NON_MATCHING
 /*
 ================
 func_800A5730
@@ -3689,10 +3665,6 @@ colour slot 2) at its place at scale (0x1800, 0x1000, 0x1800), turned half a tur
 the record's colour; then fades the colours by the record's step unk_6: up to 0x80 (step 2),
 then, with the step negated, down to 0 (step 3), when the record ends, takes one from
 D_800D3034 and, without a unit of its own, hits the record's target (func_800A2470)
-NON_MATCHING: case 1's loop: retail addresses entry->unk_2 and unk_1 off entry and passes entry
-+ 4, where GCC here strength-reduces &entry->unk_4 into a register of its own (a dead move =
-&entry->unk_4 in step 2 gives retail's code, which is not source). Frame exact with the B3 view
-(EU keeps the same 0x50)
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -3705,6 +3677,7 @@ s32 func_800A5730( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     UnkEffectEntry_80087A74 *entry;
     UnkModel_800789BC       *model;
     UnkObj_800A17F0         *obj;
+    UnkMove_8006C250        *move;
     s32                     i;
     s32                     live;
 
@@ -3716,7 +3689,8 @@ s32 func_800A5730( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
                 func_80078A7C( entry->unk_2, entry->unk_1 );
                 model->unk_1 |= 0x1;
-                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                move = &entry->unk_4;
+                func_8006CF9C( move, &model->unk_4 );
                 model->unk_4.unk_1C.vx = model->unk_4.unk_1C.vz = 0x1800;
                 model->unk_4.unk_1C.vy = 0x1000;
                 model->unk_4.unk_4.vy += 0x800;
@@ -3732,6 +3706,10 @@ s32 func_800A5730( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         live = 0;
         for ( i = 0; i < rec->unk_4; i++, entry++ ) {
             if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                // R36: dead here, left from the template (func_800A4AA8's steps 2 and 3 start
+                // the same way); as a second set of move it keeps &entry->unk_4 out of a loop
+                // register of its own in step 1 (US and EU exact only with it)
+                move = &entry->unk_4;
                 if ( model->unk_6C[0] != 0 ) {
                     model->unk_6C[0] += rec->unk_6;
                 }
@@ -3774,7 +3752,6 @@ s32 func_800A5730( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         break;
     }
 }
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A5AC4);
 #ifdef NON_MATCHING
