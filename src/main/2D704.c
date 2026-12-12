@@ -2322,6 +2322,10 @@ INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80043E34);
 // 140; with abs(): ddx = x - 4 - px; adx = abs( ddx ); 60 (retail's registers, but still
 // x - ( px + 4 ) and the negation in place), the two statements with abs() 530. The ternary,
 // if/else and >= 0 forms of the abs are no closer. Open
+// Lane 81: with cx, abs() / ABS() (and abs( cx - px ), abs( ddx = cx - px )) leave US 2 words off:
+// ABS_EXPR copies first and negates the copy in place (subu $a1, $zero, $a1), retail negates ddx
+// into adx (negu $a1, $a3), the ternary's arm; EU under cdk is 15 off with them. Not it either:
+// the declaration order of ddx/adx/ddz/adz or cx/cz, adx = ddx = cx - px with an in-place negation
 /*
 ================
 func_80044360
