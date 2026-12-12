@@ -1,6 +1,7 @@
 // 33EE8.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
 
 #define D_800D2E0C_AS_FIELDS    /* decision N: see 472B0.h */
+#define D_800D3048_AS_ARRAY     /* decision R: see 33EE8.h */
 #include "common.h"
 #include "main/main.h"
 
@@ -8,6 +9,11 @@
 // sound field unk_6), not the record (decision N in AGENTS.md): retail reads and writes it with
 // lbu/sb, which no access to the s16 member gives
 extern u8               D_800D2E12;     // RULE-EXCEPTION: R2, decision N (see above)
+// BUG: 2D704's ground value, declared here as a larger object of unknown size (decision R): this
+// unit keeps its address in a register over the probes (func_80047928), which GCC 2.7 does only
+// for an object that is not small data; 2D704 reaches the same u16 through $gp. US and EU exact
+// with this view
+extern u16              D_800D3048[];   // RULE-EXCEPTION: R2, decision R
 #include <abs.h>
 #include <memory.h>
 #include <rand.h>
@@ -1628,8 +1634,6 @@ s32 func_800478AC( void )
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80047928);
-#ifdef NON_MATCHING
 /*
 ================
 func_80047928
@@ -1639,12 +1643,6 @@ leader (x +- 7, z - 8 and z - 24); flag 0x1ED is cleared when one is ground 0x10
 0x4000 or an actor stands 16 ahead, else set. Flag 0x1EE follows flag 1 of the func_8003A7D8
 actor of kind 2, if there is one; then starts the map's script 1; 1
 
-NON_MATCHING: registers only. Retail holds &D_800D3048 in s1 and reads it through that
-register after each probe, which needs one more saved register; GCC reloads the symbol each
-time. Tried: a pointer local (propagated away); without the game local the leader's address
-is formed from &D_80133DD8 too. Sweep (2026-12-01): D_800D3048 as the first member of a 4-byte
-aggregate (with D_800D304A; a probe, as in 13CAC's D_8010E148) is still read by address each
-time. 1EEF4's func_800356FC (asm) also holds &D_800D3048 in $s0
 ================
 */
 s32 func_80047928( void )
@@ -1667,17 +1665,17 @@ s32 func_80047928( void )
     leader->unk_0.unk_4 = right;
     func_80043024( game, 0, 0 );
     left = x - 7;
-    ground[0] = D_800D3048;
+    ground[0] = D_800D3048[0];
     leader->unk_0.unk_4 = left;
     func_80043024( game, 0, 0 );
-    ground[1] = D_800D3048;
+    ground[1] = D_800D3048[0];
     leader->unk_0.unk_8 = z - 24;
     leader->unk_0.unk_4 = right;
     func_80043024( game, 0, 0 );
-    ground[2] = D_800D3048;
+    ground[2] = D_800D3048[0];
     leader->unk_0.unk_4 = left;
     func_80043024( game, 0, 0 );
-    ground[3] = D_800D3048;
+    ground[3] = D_800D3048[0];
     leader->unk_0.unk_4 = x;
     leader->unk_0.unk_8 = z;
     if ( ground[0] == 0x1000 || ground[0] == 0x3000 || ground[0] == 0x4000
@@ -1700,7 +1698,6 @@ s32 func_80047928( void )
     func_80050354( 1 );
     return 1;
 }
-#endif
 
 /*
 ================
