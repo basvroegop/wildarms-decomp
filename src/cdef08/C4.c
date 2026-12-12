@@ -912,6 +912,9 @@ E06C keeps all four dead pseudos (three loop entry tests and the switch index)
 Lane 43: priorities (cc1 -dg) i 0.65, rec 0.57, live 0.43; retail needs live > i > rec (two more
 references to live would do). move in step 1 (as cdef08 F2B8): unchanged; move for every step-2
 access: worse (77 words, EU 49)
+Lane 67: i per case block and move->unk_1C.vz += 10 (EU's code adds through move): EU 19 -> 8
+words (left: case 1's i / angle / step rotate), US 55 -> 57. Retail's rec ($s5) comes after
+three case locals in global-alloc's order; here rec (#18) still precedes them all
 ================
 */
 void func_8017E45C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
@@ -920,7 +923,6 @@ void func_8017E45C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     UnkObj_800A17F0         *obj;
     UnkEffectEntry_80087A74 *entry;
     UnkMove_8006C250        *move;
-    s32                     i;
     s32                     angle;
     s32                     step;
     s32                     live;
@@ -930,7 +932,9 @@ void func_8017E45C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     }
     rec->unk_6++;
     switch ( rec->unk_0 ) {
-    case 1:
+    case 1: {
+        s32 i;
+
         entry = rec->unk_8;
         rec->unk_0++;
         angle = 0;
@@ -946,7 +950,10 @@ void func_8017E45C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             }
         }
         break;
-    case 2:
+    }
+    case 2: {
+        s32 i;
+
         entry = rec->unk_8;
         live = 0;
         for ( i = 0; i < rec->unk_4; i++, entry++ ) {
@@ -955,7 +962,7 @@ void func_8017E45C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 if ( entry->unk_4.unk_0 != 0 ) {
                     entry->unk_4.unk_0--;
                 } else {
-                    entry->unk_4.unk_1C.vz += 10;
+                    move->unk_1C.vz += 10;
                 }
                 func_8006CF9C( func_800A1918( &entry->unk_4, move->unk_1C.vy,
                                               move->unk_1C.vz ),
@@ -972,7 +979,10 @@ void func_8017E45C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             rec->unk_0++;
         }
         break;
-    case 3:
+    }
+    case 3: {
+        s32 i;
+
         entry = rec->unk_8;
         live = 0;
         for ( i = 0; i < rec->unk_4; i++, entry++ ) {
@@ -999,6 +1009,7 @@ void func_8017E45C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             func_800A189C( rec );
         }
         break;
+    }
     }
 }
 #endif
