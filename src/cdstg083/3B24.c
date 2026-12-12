@@ -21,7 +21,8 @@ unk_8 and unk_C cleared and unk_16 at 0xF00, and sets up both buffers' two rows 
 Parked: registers only. GCC hoists the CLUT constant 0x78C0 out of the strip loop (into t2),
 retail builds it in the loop and keeps the tag word in t2 and the table in t3; the code as a
 default with an override, a ternary, if / else, and its place before or after the tag do not
-change that (tried)
+change that (tried). Lane 68: -dL shows the inner loop at 28 insns; at 30 (setcode with the
+?: inline) the loop pass keeps 0x78C0 in the loop as retail, but then the code is set after the tag
 ================
 */
 // RULE-EXCEPTION: R25, defined with a second parameter that main's call through the table

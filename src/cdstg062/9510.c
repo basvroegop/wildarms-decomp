@@ -307,7 +307,9 @@ is pushed out along the axis of the smaller overlap. 1 when the step is then (0,
 
 Parked: registers only (14 words): retail keeps ddx in its own register and copies it for the
 absolute value, this source the other way round (and the inner loop's pointer and ddz swap
-registers). ABS(), a ternary and if-forms, declaration orders: no change
+registers). ABS(), a ternary and if-forms, declaration orders: no change (lane 68: six abs forms, each
+right after its difference or both after both: no change; ddz / ddx / the row pointer are within
+1% in global-alloc's priorities)
 ================
 */
 s32 func_80159008( unkActorBody_t *body, s32 *dx, s32 *dz )

@@ -206,7 +206,10 @@ Parked, 10 words off (2026-12-02): the strip's upper line as a local y = i * 2 s
 test and the lower line as ( i + 1 ) * 2 give retail's induction variables (only i * 2 + 2 is
 reduced; i * 2 is computed afresh before the test). Left: retail's v2 is rec->unk_1C / 2 + ( i + 1 )
 with i + 1 computed afresh; spelled so, GCC combines that i + 1 with the two inside the lower lines
-and reduces it (-dL: worth while with three, not with two); without the grouping it adds i, then 1
+and reduces it (-dL: worth while with three, not with two); without the grouping it adds i, then 1.
+Lane 68: 216 spellings of the upper / lower lines and v2 (i * 2 + 2, 2 * ( i + 1 ), << 1, a y2
+local) no better; a second counter y2 += step * 2 is 5 words off (only its init sits before the
+hoisted constants, where a reduced giv's init goes)
 ================
 */
 void func_8015AB9C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
