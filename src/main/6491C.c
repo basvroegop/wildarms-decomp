@@ -466,8 +466,6 @@ held:
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80076714);
 
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80076908);
-#ifdef NON_MATCHING
 /*
 ================
 func_80076908
@@ -476,10 +474,10 @@ Draws model id's tex into ot: per group (a part) not hidden by bit 0 of ctx->unk
 matrix base times the part's (in ctx->unk_5620), the light matrix and the camera's, then the
 group's blocks of kind 0xA (lit by normals unless flag 0x8) and 0xE, unless tex flag 0x2
 
-NON_MATCHING only for want of a decision: byte-exact in US (2.7.2) and in EU (cdk, make eucheck)
-with the three stack arguments copied into locals at entry (lane 52). Retail gives them homes of
-their own (normals $fp, work $s3, base a new slot at 0x28, frame 0x68); read directly, GCC uses
-their incoming slots (frame 0x60). func_80076B88 has the same copies of its two stack arguments.
+The three stack arguments are copied into locals at entry (decision P): byte-exact in US (2.7.2)
+and in EU (cdk, make eucheck) only so (lane 52). Retail gives them homes of their own (normals
+$fp, work $s3, base a new slot at 0x28, frame 0x68); read directly, GCC uses their incoming slots
+(frame 0x60). func_80076B88 has the same copies of its two stack arguments.
 Other spellings, read directly (lane 53; each is the uncopied build unless noted):
 - K&R definition, register on the parameters, const pointers (u8 *const), array parameters
   (MATRIX base[1]): no change
@@ -497,7 +495,9 @@ void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *norm
                     MATRIX *base, s32 flags )
 {
     UnkCtx_80071C48 *ctx;
-    u8              *n;         // the stack arguments, copied (see above)
+    // R36: copies of the stack arguments (decision P); US and EU (cdk) exact only with them,
+    // lane 53's eight other spellings give the uncopied frame (see above)
+    u8              *n;
     MATRIX          *w;
     MATRIX          *b;
     u32             g;
@@ -545,10 +545,7 @@ void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *norm
         }
     }
 }
-#endif
 
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80076B88);
-#ifdef NON_MATCHING
 /*
 ================
 func_80076B88
@@ -558,10 +555,10 @@ ctx->unk_5A20, the shadow blocks (kind 0xC) in the part's matrix (ctx->unk_5620)
 cast along the light ctx->unk_6D30 onto the ground (func_8006751C) and drawn in the camera turned
 by ctx->unk_7558 (func_80067354, depth 9)
 
-NON_MATCHING only for want of a decision: byte-exact in US (2.7.2) and in EU (cdk, make eucheck)
-with out and view copied into locals at entry (as func_80076908's stack arguments) and an unused
-MATRIX (B3: EU keeps the same 0x20 between the locals). Read directly, GCC uses their incoming
-slots and the frame is 0x30 smaller. The same other spellings as func_80076908 (lane 53) give
+Out and view are copied into locals at entry (decision P, as func_80076908's stack arguments),
+and an unused MATRIX sits among the locals (B3: EU keeps the same 0x20): byte-exact in US (2.7.2)
+and in EU (cdk, make eucheck) only so. Read directly, GCC uses their incoming slots and the
+frame is 0x30 smaller. The same other spellings as func_80076908 (lane 53) give
 the uncopied build
 ================
 */
@@ -575,7 +572,9 @@ void func_80076B88( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, VECTOR *
     s32             i;
     // R36: declared, unused; EU (cdk) keeps the same 0x20 (make eucheck: source)
     MATRIX          m;
-    VECTOR          *o;         // the stack arguments, copied (see above)
+    // R36: copies of the stack arguments (decision P); US and EU (cdk) exact only with them,
+    // lane 53's eight other spellings give the uncopied frame (see func_80076908)
+    VECTOR          *o;
     unk8012CD38_t   *w;
 
     o = out;
@@ -609,7 +608,6 @@ void func_80076B88( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, VECTOR *
         }
     }
 }
-#endif
 
 #ifdef NON_MATCHING
 // NON_MATCHING: the group walk is exact; loop wall in the record loop: retail keeps two
