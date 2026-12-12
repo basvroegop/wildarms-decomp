@@ -1247,23 +1247,21 @@ with unk_F9 1; with unk_F9 4 and its second command of kind 2 its two commands s
 ================
 */
 #ifdef NON_MATCHING
-// MATCH-PENDING draft. Two deferred questions stand between it and retail:
-// 1. The group loop: retail keeps ctx + 0x50 in a register and reaches unk_50, unk_54[] and
-//    unk_64[] from it (lw 0(t3), lw 4(t5), lh 0x1E(t3 + group * 0x780)), the deferred
-//    "sub-object at ctx + 0x50". With a typed pointer to such a sub-object (a test-only local
-//    type) the loop is exact.
-// 2. The command swap: retail copies UnkCmd_8008EE10 with lw/sw, so the record is word-aligned;
-//    btl_local.h's u8/s16 record gives lwl/lwr. __attribute__((aligned(4))) on the typedef (test
-//    only) fixes it and leaves every other main C function exact. Header request in the lane report.
-// With both, 17 words differ: k (the count, then the sort's slot) and best trade $a3 and $t0. The
-// permuter's only exact state adds "k = i + 1; for ( j = k; ...", a steering assignment (not taken).
-// Evidence kept: k counts the group loop and n = k after it (retail copies $a3 to $t4); j++, k++ in
-// the loop increment; the clear loop counts up (GCC reverses it); diff and the table index sit in
-// the registers of k and j; the s32 return: retail keeps $v0 live at the exit (no delay-slot fill).
+// Draft, 17 words off. The group loop is exact through groups = &ctx->unk_50 set at the top (retail
+// keeps ctx + 0x50 in $t3 from the first block); the command swap is exact (UnkCmd_8008EE10 is
+// word-aligned). Left: k and best trade $a3 and $t0. k counts the group loop (n = k after it:
+// retail copies $a3 to $t4), is the sort's slot, and holds the difference in the shuffle loop
+// (retail computes it into k's register, a3/t0 with the rest; a separate diff takes $a0). cc1's
+// global-alloc (make why): a reduced giv of the group loop (&ids[k], prio 16153) takes $a3 before
+// k (14769), so k gets $t0; retail's k must rank above that giv, i.e. carry about three more
+// references. The permuter's exact states (lane hdr-ctx50: 3 of 3) all add a k reference by a
+// steering assignment ("k = speeds[i]; best = k;", "ids[i] = ( k = bestId );"), not taken.
+// Also tried: a separate slot local for the sort (27 words), k++ in the body (22).
 // R36: falls off the end, like retail (implicit int, decision A)
 s32 func_8006EB1C( void )
 {
     UnkCtx_80071C48 *ctx;
+    UnkGroups_80071C48 *groups;
     s16 party[4];
     s16 ids[8];
     s16 speeds[8];
@@ -1271,7 +1269,6 @@ s32 func_8006EB1C( void )
     UnkCmd_8008EE10 cmd;
     s32 best;
     s32 bestId;
-    s32 diff;
     s32 group;
     s32 id;
     s32 n;
@@ -1280,17 +1277,18 @@ s32 func_8006EB1C( void )
     s32 k;
 
     ctx = D_800D2DB8;
+    groups = &ctx->unk_50;
     for ( i = 0; i < D_800D2E68; i++ ) {
         id = D_80134BD8.unk_0[i];
         party[ctx->unk_25E8->unk_1C[id].unk_150] = id;
     }
     k = 0;
-    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
-        group = ctx->unk_50.unk_4[i];
-        for ( j = 0; j < ctx->unk_50.unk_14[group].unk_A; j++, k++ ) {
-            id = ctx->unk_50.unk_14[group].unk_C[j];
+    for ( i = 0; i < groups->unk_0; i++ ) {
+        group = groups->unk_4[i];
+        for ( j = 0; j < groups->unk_14[group].unk_A; j++, k++ ) {
+            id = groups->unk_14[group].unk_C[j];
             ids[k] = ( group << 8 ) | ( id & 0xFF );
-            speeds[k] = ctx->unk_50.unk_14[group].unk_1C[id].unk_DE[3];
+            speeds[k] = groups->unk_14[group].unk_1C[id].unk_DE[3];
         }
     }
     n = k;
@@ -1338,9 +1336,9 @@ s32 func_8006EB1C( void )
         if ( ( ctx->unk_10[i] >> 8 ) == 4 && ( ctx->unk_10[i - 1] >> 8 ) == 4 ) {
             continue;
         }
-        diff = order[i] - order[i - 1];
+        k = order[i] - order[i - 1];
         for ( j = 0; j < 10; j++ ) {
-            if ( diff < D_800C8E60[j] ) {
+            if ( k < D_800C8E60[j] ) {
                 break;
             }
         }
