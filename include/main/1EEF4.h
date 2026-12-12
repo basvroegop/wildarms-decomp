@@ -38,7 +38,11 @@ extern u16              D_800D304E;
 extern s32              D_8012CCD8[24];
 extern s16              D_800D2DFC;         // read with D_800D2E0A as a place (func_80036AFC)
 extern s32              D_80117A34;         // ground attribute 0x40000 under the leader this
+// D_80117A38: 1EEF4.c was compiled against another declaration, a larger object (decision R in
+// AGENTS.md): it defines D_80117A38_AS_ARRAY and declares it itself
+#ifndef D_80117A38_AS_ARRAY
 extern s32              D_80117A38;         // frame and the one before (func_800329B8)
+#endif
 extern unkActorAnim_t   D_800E05C0;         // set up like D_800E1110 (func_80030A14)
 extern s32              D_80104CC0[24];     // also 13CAC
 extern s32              D_80106460[24];     // also 13CAC

@@ -225,8 +225,10 @@ INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80024F48);
 #ifdef NON_MATCHING
 // NON_MATCHING: everything but the frame. Retail has 0xA8 bytes of locals (0xC0 frame), this
 // source 0x40 (the EXEC): 97..104 bytes of stack that nothing reads or writes, like the other
-// unused stack areas (AGENTS.md, "Uitgestelde besluiten"). The copy is memcpy's: retail tests the
-// destination's alignment at run time, which a struct assignment does not.
+// unused stack areas (AGENTS.md, "Uitgestelde besluiten"); make eucheck: source, but no array of
+// one type of the function (struct EXEC, 0x3C) fills it, so decision Q does not apply. The copy
+// is memcpy's: retail tests the destination's alignment at run time, which a struct assignment
+// does not.
 /*
 ================
 func_80024F48

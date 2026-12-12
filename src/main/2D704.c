@@ -1,9 +1,19 @@
 // 2D704.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
 
+#define D_800D2CA0_AS_ARRAY     /* decision R: see 13CAC.h */
+#define D_800D2E04_AS_FIELDS    /* decision N: see 472B0.h */
 #include "common.h"
 #include "main/main.h"
 #include <rand.h>
 #include <abs.h>
+
+// BUG: 13CAC's RECT, declared here as a larger object of unknown size (decision R): this unit
+// keeps its address in a register (func_80041AE8), which GCC 2.7 does only for an object that is
+// not small data; 13CAC reaches the same RECT through $gp. US and EU exact with this view
+extern RECT D_800D2CA0[];   // RULE-EXCEPTION: R2, decision R
+// BUG: the loose field D_800D2E0A (unk_6 of the menu record D_800D2E04), not the record
+// (decision N): func_80041AE8 stores it as a scalar of its own (EU orders that store so)
+extern s16  D_800D2E0A;     // RULE-EXCEPTION: R2, decision N (see above)
 
 // this unit's .sdata
 s32 D_800D261C = 0;
@@ -1364,14 +1374,12 @@ void func_800419D8( unk8012DEA8_t *rec, s32 id, s32 arg2 )
     D_800D2F18 = 1;
     D_800D305C = 0;
     D_800D3060 = 0;
-    D_800D2CA0.h = 0;
-    D_800D2CA0.w = 0;
-    D_800D2CA0.y = 0;
-    D_800D2CA0.x = 0;
+    D_800D2CA0[0].h = 0;
+    D_800D2CA0[0].w = 0;
+    D_800D2CA0[0].y = 0;
+    D_800D2CA0[0].x = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80041AE8);
-#ifdef NON_MATCHING
 /*
 ================
 func_80041AE8
@@ -1387,16 +1395,11 @@ slide: D_800D2F18 1 starts the RECT D_800D2CA0 from 0, 0 towards the offset, 2 s
 y by the swing until they reach it (then 3, and ends the record), 0 ends it. Drawn while on
 screen
 
-NON_MATCHING (19 of 466 words, same size and CFG; deferred): only the followers' step of
-D_800D2CA0 (case 2's else): retail reaches its x through the address in a register (lui/addiu,
-then 0($v1)) and stores x, h, D_800D2DFC, y, w, D_800D2E0A in that order. Cause found: GCC did
-not see D_800D2CA0 as small data in this unit (memory_address passes a constant address through
-a register, and cse folds it back only for a -G symbol). With `extern RECT D_800D2CA0[];` and
-[0] (or -G0) this draft is byte-exact, the store order included, and all 165 gates stay OK; but
-that form is the forbidden unsized extern (R6), and 13CAC (the definer: $gp at +0, an 8-byte
-.sbss common) needs it small. Same class as the deferred D_80117A38 row: the declaration 2D704
-saw (unsized, or a larger object) is for the user to decide. Found earlier: case 0 first in the
-switch (retail cross-jumps its end into case 2's)
+The followers' step of D_800D2CA0 (case 2's else) reaches its x through the address in a
+register (lui/addiu, then 0($v1)) and stores x, h, D_800D2DFC, y, w, D_800D2E0A in that order:
+GCC does that only for an object that is not small data, so this unit saw D_800D2CA0 as a larger
+object (decision R, declaration at the top). Case 0 comes first in the switch (retail cross-jumps
+its end into case 2's)
 ================
 */
 void func_80041AE8( unk8012DEA8_t *rec )
@@ -1503,10 +1506,10 @@ void func_80041AE8( unk8012DEA8_t *rec )
             case 1:
                 place->unk_0.unk_4 = rec->unk_70;
                 place->unk_0.unk_8 = rec->unk_74;
-                D_800D2CA0.x = 0;
-                D_800D2CA0.y = 0;
-                D_800D2CA0.w = D_800D305C;
-                D_800D2CA0.h = D_800D3060;
+                D_800D2CA0[0].x = 0;
+                D_800D2CA0[0].y = 0;
+                D_800D2CA0[0].w = D_800D305C;
+                D_800D2CA0[0].h = D_800D3060;
                 break;
             case 2:
                 place->unk_0.unk_10 += vx;
@@ -1515,16 +1518,16 @@ void func_80041AE8( unk8012DEA8_t *rec )
                 dz = -place->unk_0.unk_14 / 16;
                 place->unk_0.unk_10 %= 16;
                 place->unk_0.unk_14 %= 16;
-                if ( D_800D2CA0.x == D_800D2CA0.w && D_800D2CA0.y == D_800D2CA0.h ) {
+                if ( D_800D2CA0[0].x == D_800D2CA0[0].w && D_800D2CA0[0].y == D_800D2CA0[0].h ) {
                     D_800D2F18 = 3;
                     rec->unk_60 = 0;
                 } else {
-                    D_800D2CA0.x += dx;
-                    D_800D2CA0.y += dz;
-                    D_800D2CA0.w = D_800D305C;
-                    D_800D2CA0.h = D_800D3060;
+                    D_800D2CA0[0].x += dx;
+                    D_800D2CA0[0].y += dz;
+                    D_800D2CA0[0].w = D_800D305C;
+                    D_800D2CA0[0].h = D_800D3060;
                     D_800D2DFC = dx;
-                    D_800D2E04.unk_6 = dz;
+                    D_800D2E0A = dz;
                 }
                 break;
             }
@@ -1538,7 +1541,6 @@ void func_80041AE8( unk8012DEA8_t *rec )
         }
     }
 }
-#endif
 
 /*
 ================

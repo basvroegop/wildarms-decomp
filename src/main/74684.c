@@ -993,7 +993,37 @@ s32 func_800871B4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/74684", func_80087484);
+/*
+================
+func_80087484
+
+Runs unit's effect command (func_8008EEBC): when it is done (1), the view is reset and the unit
+goes back to handler 0; a result of 2 goes to handler 4
+================
+*/
+// R36: falls off the end, as retail (a handler: the s32 of its table's type)
+s32 func_80087484( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
+{
+    // decision Q: 17 effect entries; EU (cdk) keeps the same 0x440 (make eucheck: source)
+    UnkEffectEntry_80087A74 entries[17];    // R36: declared, unused
+    s32                     done;
+
+    done = func_8008EEBC( ctx, unit, obj );
+    if ( done ) {               // retail tests 0 before the switch (US and EU)
+        switch ( done ) {
+        case 1:
+            func_80026798( &obj->unk_0 );
+            func_8006DCA0( ctx, unit->unk_1D0, 0, 0 );
+            unit->unk_18D = 0;
+            unit->unk_18E = 0;
+            break;
+        case 2:
+            unit->unk_18D = 0;
+            unit->unk_18E = 4;
+            break;
+        }
+    }
+}
 
 /*
 ================

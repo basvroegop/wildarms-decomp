@@ -1827,7 +1827,9 @@ Uses the entry of unit's command from battle: runs its D_800C7F9C handler with t
 list slot and character in the menu state, which is restored after; ctx is not read
 
 NON_MATCHING: only the frame: retail reserves 0x20 more bytes below the saved registers
-that nothing reads or writes (an unused stack area, AGENTS.md deferred decisions)
+that nothing reads or writes (an unused stack area, AGENTS.md deferred decisions). make eucheck:
+source (EU the same 0x20), but no type of the function or its family fills 0x20 as one type or
+an array of one (the D_800C7F9C handlers declare only s32 ground[4]), so decision Q does not apply
 ================
 */
 s32 func_80047E08( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )

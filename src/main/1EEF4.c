@@ -1,6 +1,7 @@
 // 1EEF4.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
 
 #define D_800D2E04_AS_FIELDS    /* decision N: see 472B0.h */
+#define D_80117A38_AS_ARRAY     /* decision R: see 1EEF4.h */
 #include "common.h"
 #include <abs.h>
 #include <libapi.h>
@@ -11,6 +12,12 @@
 // record D_800D2E04), not the record (decision N in AGENTS.md): func_80036AFC reads it as a
 // scalar of its own (with the struct member: 164 words off and 8 bytes longer)
 extern s16              D_800D2E0A;     // RULE-EXCEPTION: R2, decision N (see above)
+
+// BUG: a lone 4-byte common (between D_80117A18 and libcd's D_80117A3C), declared here as a
+// larger object of unknown size (decision R): func_800329B8 keeps its address in a register,
+// which GCC 2.7 does only for an object that is not small data. No EU key: EU's func_800329B8 is
+// other source (frame 48, 98 words off), though it too reaches D_80117A34/38 from one register
+extern s32              D_80117A38[];   // RULE-EXCEPTION: R2, decision R
 
 u8  D_800D25EC = 0;
 u8  D_800D25F0[4][2] = { { 1, 1 }, { 2, 2 }, { 4, 4 }, { 8, 8 } };
@@ -1305,14 +1312,10 @@ void func_8003296C( unkGame_t *game )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800329B8);
-#ifdef NON_MATCHING
-// NON_MATCHING (79 of 409 words; same size, calls and CFG): the dash is unk801341E8Dash_t
-// (&pl->unk_58 in $s1, as retail). Left: retail computes &D_80117A38 once into $s0 for its store
-// before func_80043024 and its load after; cc1 does that only for an object it does not see as
-// small data (size > 8 or unknown). Byte-exact with D_80117A38 declared as such (tested: s32[3]
-// with [0]), but the object is a lone 4-byte common between 0x1C-byte D_80117A18 and libcd's
-// D_80117A3C, so that type would be the banned extern-array form (R6). Deferred
+// The dash is unk801341E8Dash_t (&pl->unk_58 in $s1, as retail). Retail computes &D_80117A38 once
+// into $s0 for its store before func_80043024 and its load after; cc1 does that only for an
+// object it does not see as small data: this unit's view of it is a larger object (decision R,
+// declaration at the top)
 /*
 ================
 func_800329B8
@@ -1343,11 +1346,11 @@ s32 func_800329B8( unkGame_t *game, s32 v, s32 *p )
     }
     if ( ( D_800D2FB4 & 1 ) || ( pl->unk_14A.unk_0 != 0 && pl->unk_14A.unk_2 == 2 ) ) {
         D_80117A34 = 0;
-        D_80117A38 = 0;
+        D_80117A38[0] = 0;
     } else {
-        D_80117A38 = D_80117A34;
+        D_80117A38[0] = D_80117A34;
         D_80117A34 = func_80043024( game, 0, 0 ) & 0x40000;
-        if ( D_80117A34 != D_80117A38 && D_80117A34 != 0 ) {
+        if ( D_80117A34 != D_80117A38[0] && D_80117A34 != 0 ) {
             func_80030F18();
             func_8003296C( game );
         }
@@ -1480,7 +1483,6 @@ s32 func_800329B8( unkGame_t *game, s32 v, s32 *p )
     }
     return v;
 }
-#endif
 
 /*
 ================
