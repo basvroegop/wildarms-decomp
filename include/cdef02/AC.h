@@ -59,5 +59,7 @@ s32  func_8017EF64( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
                     UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model );
 void func_8017F198( UnkEffect_800877E8 *rec, s32 arg1, UnkEffectEntry_80087A74 *entry,
                     UnkModel_800789BC *model );
+void func_8017F718( UnkEffect_800877E8 *rec, s32 arg1, UnkEffectEntry_80087A74 *entry,
+                    UnkModel_800789BC *model );
 
 #endif /* CDEF02_AC_H */

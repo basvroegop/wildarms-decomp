@@ -137,7 +137,8 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
 - **The stale tail:** the rest of each 0x7000 slot holds stale bytes of an earlier, larger image left in
   the archive builder's buffer: code that starts in the middle of a function. The module carries it as a
   `bin` subsegment.
-- **Units:** one per entry, except cdef02 (text cut at 0x3280) and cdef08 (0x30AC), from the rodata breaks.
+- **Units:** one per entry, except cdef08 (text cut at 0x30AC), from the rodata breaks. cdef02 was cut at
+  0x34A0 until lane 77: its pad word at 0x34 is the 8-alignment of a jump table within one object.
 - **Entry points main calls:** main calls these at 0x8017C000 directly:
   - from func_8008225C (712B4): func_8017C000, func_8017C0B4 and func_8017C170;
   - from func_8008A320 (7762C): func_8017CE20, func_8017CEB0 and func_8017CFD0.
