@@ -949,12 +949,10 @@ void func_80068108( void )
     }
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING (exact, parked): the btl_local.h fields it needed are in. Retail keeps the address
-// of func_800852A4 in $s5 from the prologue (loop-invariant, frame 0x30); with the address in the
-// store GCC loads it in the loop (frame 0x28). Byte-exact only with the single-use local step, as
-// func_80068D1C with its handler: a temp that steers codegen (Section F), so open. Tried: the
-// store at the top of the body, an up-counting clear loop
+// Retail keeps the address of func_800852A4 in $s5 from the prologue (loop-invariant, frame
+// 0x30); with the address in the store GCC loads it in the loop (frame 0x28). Byte-exact only
+// with the local step, as func_80068D1C with its handler (decision S: EU (cdk) is exact with it
+// too). Tried: the store at the top of the body, an up-counting clear loop
 /*
 ================
 func_800681C8
@@ -970,6 +968,7 @@ s32 func_800681C8( UnkCtx_80071C48 *ctx )
     UnkUnit_80071C48    *unit;
     s32                 i;
     s32                 j;
+    // decision S: the handler's address in a local, set at the top; US and EU (cdk) exact only so
     s32                 (*step)( s32 idx, UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 
     step = func_800852A4;
@@ -1027,9 +1026,6 @@ s32 func_800681C8( UnkCtx_80071C48 *ctx )
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_800681C8);
-#endif
 
 /*
 ================
@@ -1376,8 +1372,6 @@ void func_80068C64( s32 arg0 )
     D_800D2CAA = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80068D1C);
-#ifdef NON_MATCHING
 /*
 ================
 func_80068D1C
@@ -1387,15 +1381,15 @@ Once the read of func_80069604 is done (D_800D301C -1), sets up the battle: the 
 0, mode 2 of func_8006C638, the controllers' flag 0x80, the two panels, and clears the
 battle's counters (D_800D2D40 to 0x40)
 
-NON_MATCHING (exact, parked): byte-exact only with the single-use local handler, which makes
-GCC load func_8007553C's address into $s2 at the entry as retail does; with the address in the
-store it is loaded at the store. A temp that steers codegen (Section F), so open. Tried: a loop
-around the wait (no change)
+Byte-exact only with the local handler, which makes GCC load func_8007553C's address into $s2
+at the entry as retail does; with the address in the store it is loaded at the store. Decision
+S: EU (cdk) is exact with it too. Tried: a loop around the wait (no change)
 ================
 */
 void func_80068D1C( void )
 {
     UnkCtx_80071C48 *ctx;
+    // decision S: the handler's address in a local, set at the top; US and EU (cdk) exact only so
     s32 (*handler)( s32 state, UnkCtx_80071C48 *ctx );
 
     ctx = D_800D2DB8;
@@ -1431,7 +1425,6 @@ void func_80068D1C( void )
     D_800D2D40 = 0x40;
     D_800D2D54 = 0;
 }
-#endif
 
 /*
 ================
