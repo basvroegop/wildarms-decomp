@@ -305,16 +305,6 @@ void func_800659B0( void )
 INCLUDE_ASM("asm/main/nonmatchings/546B4", func_800659B0);
 #endif
 
-#ifdef NON_MATCHING
-// NON_MATCHING: 198 of 516 words, same calls, CFG and size. Walls: (1) retail stores
-// D_800D2A1C.vy/.vz as $gp+2/+4, which maspsx (aspsx 2.6x) gives only to a non-common definition
-// in this unit's own .sbss; as a tentative (common) the two stores are absolute. That needs 546B4's
-// .sbss in the dot form with statics (0x800D29E4..0x800D2A28, of which 0x800D2A24 has no known
-// user): an open data decision like 8CCB8's. (2) mode 1: retail strength-reduces i * 16 - 4 into
-// its own register (s4, from -4 by 16) and keeps ry in a caller-saved register; no spelling of x
-// tried gives that giv (fold moves the -4 onto (rx % 18) / 2). (3) mode 0: s6/s7 swapped (follows
-// from 2; frame 0x80 for 0x88). Tried for x: i * 16 + d - 4, d - 4 + i * 16, ( i - 1 ) * 16 + 12,
-// x = i * 16 - 4; x += d, x shared with u; permuter (default, temps): only non-source states
 /*
 ================
 func_80065B20
@@ -337,6 +327,7 @@ void func_80065B20( u_long *ot, s32 buf )
     s32         y;
     s32         rx;
     s32         ry;
+    s32         left;       // mode 1: the tile's left edge, before the row's jitter
 
     if ( !( D_800D2C50 & 0x40000000 ) ) {
         return;
@@ -364,7 +355,7 @@ void func_80065B20( u_long *ot, s32 buf )
     switch ( D_800D29E0 ) {
     case 0:
         for ( j = 0; j < 15; j++ ) {
-            for ( i = 0; i < 20; i++ ) {
+            for ( i = 0; i < 20; i++, p++ ) {
                 p->r0 = p->g0 = p->b0 = D_800D29F4;
                 p->u0 = p->u2 = i * 16;
                 p->u1 = p->u3 = i * 16 + 16;
@@ -388,7 +379,6 @@ void func_80065B20( u_long *ot, s32 buf )
                      && y <= 120 + D_800D29EC ) {
                     addPrim( ot + 3, p );
                 }
-                p++;
             }
         }
         if ( D_800D29E8 < 176 ) {
@@ -412,7 +402,8 @@ void func_80065B20( u_long *ot, s32 buf )
         for ( j = 0; j < 15; j++ ) {
             rx = rand();
             ry = rand();
-            for ( i = 0; i < 20; i++ ) {
+            for ( i = 0; i < 20; i++, p++ ) {
+                left = i * 16 - 4;
                 p->r0 = p->g0 = p->b0 = D_800D29F4;
                 p->u0 = p->u2 = i * 16;
                 p->u1 = p->u3 = i * 16 + 16;
@@ -426,14 +417,15 @@ void func_80065B20( u_long *ot, s32 buf )
                     p->v2--;
                     p->v3--;
                 }
-                x = i * 16 - 4 + ( rx % 18 ) / 2;
-                y = j * 16 + 4 + ( ry % 18 ) / 2;
-                v[0].vx = v[2].vx = x - 160;
-                v[1].vx = v[3].vx = x - 144;
-                v[0].vy = v[1].vy = y - 120;
-                v[2].vy = v[3].vy = y - 104;
-                if ( !( -D_800D29E8 < x - 160 && x - 160 < D_800D29E8 )
-                     && !( -D_800D29EC < y - 120 && y - 120 < D_800D29EC ) ) {
+                // the tile's corner about the screen centre
+                x = left + ( rx % 18 ) / 2 - 160;
+                y = j * 16 + 4 + ( ry % 18 ) / 2 - 120;
+                v[0].vx = v[2].vx = x;
+                v[1].vx = v[3].vx = x + 16;
+                v[0].vy = v[1].vy = y;
+                v[2].vy = v[3].vy = y + 16;
+                if ( !( -D_800D29E8 < x && x < D_800D29E8 )
+                     && !( -D_800D29EC < y && y < D_800D29EC ) ) {
                     D_800D2A1C.vz = D_800D29F4 ? ( ( i & 1 ) ? D_800D2A10 : -D_800D2A10 ) : 0;
                     RotMatrix( &D_800D2A1C, &D_800DCA08 );
                     gte_SetRotMatrix( &D_800DCA08 );
@@ -445,7 +437,6 @@ void func_80065B20( u_long *ot, s32 buf )
                     gte_stsxy( &p->x3 );
                     addPrim( ot + 3, p );
                 }
-                p++;
             }
         }
         if ( D_800D29E8 > 0 ) {
@@ -471,6 +462,3 @@ void func_80065B20( u_long *ot, s32 buf )
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/546B4", func_80065B20);
-#endif
