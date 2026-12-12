@@ -960,6 +960,8 @@ hoisted &entry->unk_4)
 Lane 12: global alloc's priority (log2(refs) * refs / live length) gives this build unit 0.34
 over rec 0.30 and the loop-1 pointer 0.82 over i 0.78; retail needs the reverse of both. The
 permuter (decl 900 s, control 600 s) gets to 75 only with fake references (`i++; i--;`)
+Lane 67: a j for step 3's loops (function level or case block), group in the case block, and a
+target local for the hit unit (lane 57): worse (50 words) or unchanged
 ================
 */
 s32 func_8017E80C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,

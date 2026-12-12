@@ -75,6 +75,8 @@ Lane 43 (cc1 -dL): retail's step-1 accesses stay on move ($s0) and only entry->u
 so move's giv takes it (-3($s1)) and is reduced; here CSE folds every move-> access into an
 entry address, the last one takes all and move is not worth while. move->unk_4 in step 2, move
 set before func_800A17F0: unchanged; move->unk_4 for step 1's rec->unk_8[i] read: worse
+Lane 67: a second move = &entry->unk_4 (loop top or before the call), i or live per case block:
+worse (55..77 words)
 ================
 */
 void func_8017F2B8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
