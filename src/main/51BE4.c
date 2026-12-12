@@ -740,7 +740,7 @@ void func_80063B00( s32 id )
         D_800D2E90 = 2;
     } else if ( id & 0x10000 ) {
         if ( id & 0x8000 ) {
-            // MATCH-PENDING: retail reloads and stores unk_2 unchanged here (lhu, sh); the
+            // BUG (decision V): retail reloads and stores unk_2 unchanged here (lhu, sh); the
             // statement that compiled to it is unknown. No SDK macro writes one s16 flags
             // field. Any |= of a constant 0 gives the bytes (|= 0x8000 >> 16 is exact);
             // |= ( id & 0x8000 ) >> 16 (a typo of the 0x80000 >> 16 below?) gives the same
@@ -748,6 +748,7 @@ void func_80063B00( s32 id )
             // off in EU. EU retail keeps a dead lhu of unk_2 here, which cdk leaves when it
             // deletes a no-op store; this line is exact in EU (lane 77). So the original had a
             // statement that stores unk_2 unchanged; its spelling is open
+            // RULE-EXCEPTION: R17, decision V: EU proves a statement here; its spelling is open
             D_8012CBA8[0].unk_2 = D_8012CBA8[0].unk_2;
         }
         func_8006346C( &D_8012CBA8[0] );

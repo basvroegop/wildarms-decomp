@@ -470,6 +470,11 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   niets leest, dan mag die als ongebruikte static van precies die grootte (R36-label met het gat en het EU-bewijs), alleen als
   EU's `.sbss` hetzelfde gat op dezelfde plek heeft. Een gat aan het eind blijft asm (zoals 13CAC's tail). Eerste geval:
   8CCB8 (0x800D2B24).
+- **V. Een no-op-store die EU bewijst (besluit van de gebruiker, 2026-12-12).** Een regel die een veld ongewijzigd
+  terugschrijft (`x = x;`), telt als echt als EU onder cdk met de regel exact is en zonder niet, en geen SDK-macro of andere
+  spelling het geeft. Label: `// BUG (decision V): ...` met het bewijs, en `// RULE-EXCEPTION: R17, decision V` direct
+  boven de regel (de checker laat de self-assignment alleen met die notitie door). Toegepast: 33EE8 `func_8004F9D8`, 51BE4
+  `func_80063B00`.
 - **B. Ongebruikte stackruimte: niet met dummies.** Eerst een gerichte pass met expressievormen waarbij GCC zelf
   ruimte maakt (zie het bewijs bij `func_8002DCFC`). Wat dan overblijft, blijft open of `MATCH-PENDING`.
 - **Uitgevoerd (2026-11-27):** A, C en de muisfuncties.
