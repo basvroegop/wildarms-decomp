@@ -1317,13 +1317,6 @@ void func_80055244( unkPanel_t *panel, RECT *rect, s32 flags )
     func_80055234( panel, 0x80 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_8005529C);
-#ifdef NON_MATCHING
-// not exact: retail's frame is 0x28, 16 bytes more than this body needs, with no stack access
-// in them (a phantom frame; AGENTS.md "Checkerconventies"). Same instructions otherwise. An
-// unused RECT, s16/s8 arg1, a split counter and the assignment inside the call are flat. Open.
-// Sweep 2 (2026-12-02): K&R definitions with int, short or char arg1 and int or short flags: flat
-// or worse
 /*
 ================
 func_8005529C
@@ -1333,10 +1326,14 @@ Adds the panel to the panel list D_8012CF20 and places it.
 */
 void func_8005529C( unkPanel_t *panel, s32 arg1, RECT *rect, s32 flags )
 {
+    // Decision Q: two RECTs, the 0x10 bytes of retail's 0x28 frame that nothing reads; EU (cdk)
+    // keeps the same 0x10 (make eucheck: source), and US and EU are exact with it.
+    // R36: declared, unused (RECT x 2, EU-confirmed)
+    RECT rects[2];
+
     D_8012CF20[D_800D2658++] = panel;
     func_80055244( panel, rect, flags );
 }
-#endif
 
 /*
 ================
