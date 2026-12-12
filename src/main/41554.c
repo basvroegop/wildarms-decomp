@@ -1835,9 +1835,8 @@ void func_80055D04( void )
 
 INCLUDE_ASM("asm/main/nonmatchings/41554", func_80056068);
 #ifdef NON_MATCHING
-// not exact (draft): the first loop matches but for the registers of du, dx, dy (retail
-// $a1, $a2, $a3); in the second loop GCC regroups the + 3 / + 2 offsets differently and
-// allocates the corner sums elsewhere. Open.
+// not exact (draft, 32 words): registers only. global-alloc takes dx (prio 8627) before du
+// (8571), so dx gets $a1 and du $a2; retail has du $a1, dx $a2 in both loops. Open.
 /*
 ================
 func_80056068
@@ -1859,6 +1858,7 @@ void func_80056068( u_long *ot, s32 buf )
     s32 dy;
     s32 du;
     s32 dv;
+    s32 layer;
 
     if ( D_800D2C50 & 0x200 ) {
         return;
@@ -1923,15 +1923,16 @@ void func_80056068( u_long *ot, s32 buf )
         prim = sprite->unk_8[buf];
         dx = ( sprite->unk_4 - 16 ) / 2;
         dy = ( sprite->unk_6 - 16 ) / 2;
-        prim->unk_34.x0 = sprite->unk_0 - dx + D_80134268.unk_8 + 3;
-        prim->unk_34.y0 = sprite->unk_2 - dy + D_80134268.unk_A + 2;
-        prim->unk_34.x1 = sprite->unk_4 + ( sprite->unk_0 - dx ) + D_80134268.unk_8 + 3;
-        prim->unk_34.y1 = sprite->unk_2 - dy + D_80134268.unk_A + 2;
-        prim->unk_34.x2 = sprite->unk_0 - dx + D_80134268.unk_8 + 3;
-        prim->unk_34.y2 = sprite->unk_6 + ( sprite->unk_2 - dy ) + D_80134268.unk_A + 2;
-        prim->unk_34.x3 = sprite->unk_4 + ( sprite->unk_0 - dx ) + D_80134268.unk_8 + 3;
-        prim->unk_34.y3 = sprite->unk_6 + ( sprite->unk_2 - dy ) + D_80134268.unk_A + 2;
-        shadeOt = &ot[!( sprite->unk_10 & 0x8000 )];
+        prim->unk_34.x0 = sprite->unk_0 - dx + 3 + D_80134268.unk_8;
+        prim->unk_34.y0 = sprite->unk_2 - dy + 2 + D_80134268.unk_A;
+        prim->unk_34.x1 = sprite->unk_4 + ( sprite->unk_0 - dx ) + 3 + D_80134268.unk_8;
+        prim->unk_34.y1 = sprite->unk_2 - dy + 2 + D_80134268.unk_A;
+        prim->unk_34.x2 = sprite->unk_0 - dx + 3 + D_80134268.unk_8;
+        prim->unk_34.y2 = sprite->unk_6 + ( sprite->unk_2 - dy ) + 2 + D_80134268.unk_A;
+        prim->unk_34.x3 = sprite->unk_4 + ( sprite->unk_0 - dx ) + 3 + D_80134268.unk_8;
+        prim->unk_34.y3 = sprite->unk_6 + ( sprite->unk_2 - dy ) + 2 + D_80134268.unk_A;
+        layer = !( sprite->unk_10 & 0x8000 );
+        shadeOt = &ot[layer];
         AddPrim( shadeOt, &prim->unk_34 );
         SetDrawMode( &prim->unk_0, 1, 0, GetTPage( 0, 0, 0, 0 ), NULL );
         AddPrim( shadeOt, &prim->unk_0 );
