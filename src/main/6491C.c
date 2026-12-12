@@ -1209,19 +1209,17 @@ void func_80078280( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     addPrim( back + 0x7FF, prim );
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: byte-exact (compiled) only with a static inline that only forwards
-// func_80076714's five arguments (the same tail as func_800787E0: retail loads a0..a3 in each
-// branch and shares only the stack store and the jal). The volatile read of D_800D3024 in the wait
-// loop is decision H's (11D28.h) since 2026-11-30 (sweep 2026-12-01: the cast is gone).
-// The setVector copy of the part's position and the B2 locals pos, rot and lm (func_80077D08's)
-// are in place. p is set only inside the wait loop, as retail (s4 is not set when it does not run)
-// Lane 79 (2026-12-12): with obj = &rec->unk_4 (EU keeps that pointer in s0, spilling &m2: the
-// "cdk wants 8 bytes more" of reports/eucheck.md) US and EU (cdk) are both exact, and the B2
-// locals give EU's frame. Still held: only the forwarding inline gives the call tails (without
-// it US 10 words, EU 9; a 4-argument helper with D_800E1140 inside is exact too); func_80076714
-// has no other caller, so there is no evidence for a helper and no decision covers one
-static inline void func_800784E4_draw( unk800E1140_t *dst, UnkMdl_800761D4 *mdl, u_long *ot,
+/*
+================
+Btl_DrawModelLayer
+
+Draws a D_800D2C60 record's model into one OT layer through func_80076714 (invented name, R7).
+Decision W: only this forwarding inline gives retail's call tails (each branch loads a0..a3 and
+shares only the stack store and the jal); without it US is 10 words off and EU (cdk) 9, with it
+US and EU are both exact
+================
+*/
+static inline void Btl_DrawModelLayer( unk800E1140_t *dst, UnkMdl_800761D4 *mdl, u_long *ot,
                                        s32 buf, s32 layer )
 {
     func_80076714( dst, mdl, ot, buf, layer );
@@ -1233,7 +1231,9 @@ func_800784E4
 
 Draws the 72 D_800D2C60 objects in use (flag 0x1 of unk_0): first their quads (func_800761D4,
 two passes), then each in the camera (flag 0x4: in the world, shifted back by ctx->unk_751C)
-into ot[3] (flag 0x2) or ot[2] (func_80076714)
+into ot[3] (flag 0x2) or ot[2] (func_80076714). p is set only inside the wait loop on D_800D3024
+(volatile, decision H), as retail: s4 is not set when the loop does not run. obj = &rec->unk_4
+is EU's pointer in s0 (it spills &m2, EU's 8 extra frame bytes)
 ================
 */
 void func_800784E4( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
@@ -1300,15 +1300,12 @@ void func_800784E4( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
             SetRotMatrix( &m2 );
         }
         if ( rec->unk_0 & 0x2 ) {
-            func_800784E4_draw( D_800E1140, mdl, ot[3], buf, 3 );
+            Btl_DrawModelLayer( D_800E1140, mdl, ot[3], buf, 3 );
         } else {
-            func_800784E4_draw( D_800E1140, mdl, ot[2], buf, 2 );
+            Btl_DrawModelLayer( D_800E1140, mdl, ot[2], buf, 2 );
         }
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800784E4);
-#endif
 
 #ifdef NON_MATCHING
 // NON_MATCHING: 7 of 119 words differ, all at the func_80077180 call: retail loads a1..a3 and
