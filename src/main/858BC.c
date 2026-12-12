@@ -1652,7 +1652,143 @@ s32 func_80099954( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
     return ret;
 }
 
+#ifdef NON_MATCHING
+/*
+================
+func_80099BF4
+
+As func_8009AF2C, for character 0's list (func_800987B8), taking its first entry: masks 4, 1
+and 2 when func_8006E36C is 1; else mask 2 (with at least two units, ctx->unk_50), mask 1, and
+mask 4 when the func_80098DEC slot gives no command. The target comes from the bits and the
+mask (unk_5) of id's D_80015F2C record; id is dropped when no unit fits. With an id, also the
+command of list entry 4 (else 1)
+================
+*/
+s32 func_80099BF4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 )
+{
+    s32 ret;
+    s32 n;
+    s32 j;
+    s16 id;
+    s16 entry;
+    s16 cmd;
+    s16 group;
+    s16 slot;
+    u8  list;
+    u8  mask;
+
+    id = -1;
+    entry = -1;
+    list = D_80133DD8.unk_414[arg2].unk_0;
+    cmd = -1;
+    if ( func_8006E36C() == 1 ) {
+        if ( func_800987B8( 4 ) > 0 ) {
+            id = D_8010E6C0[0];
+        }
+        if ( id < 0 ) {
+            if ( func_800987B8( 1 ) > 0 ) {
+                id = D_8010E6C0[0];
+            }
+        }
+        if ( id < 0 ) {
+            if ( func_800987B8( 2 ) > 0 ) {
+                id = D_8010E6C0[0];
+            }
+        }
+        if ( id < 0 ) {
+            n = func_80098DEC( unit );
+            if ( n >= 0 && !func_80072460( ctx, D_8001DA30[n].unk_2, 4 ) ) {
+                j = func_80098F48( unit, list, 2 );
+                if ( j != 0 ) {
+                    entry = j;
+                    cmd = n;
+                }
+            }
+        }
+    } else {
+        if ( ctx->unk_50 >= 2 ) {
+            if ( func_800987B8( 2 ) > 0 ) {
+                id = D_8010E6C0[0];
+            }
+        }
+        if ( id < 0 ) {
+            if ( func_800987B8( 1 ) > 0 ) {
+                id = D_8010E6C0[0];
+            }
+        }
+        if ( id < 0 ) {
+            n = func_80098DEC( unit );
+            if ( n >= 0 && !func_80072460( ctx, D_8001DA30[n].unk_2, 4 )
+                 && ( j = func_80098F48( unit, list, 2 ) ) != 0 ) {
+                entry = j;
+                cmd = n;
+            } else {
+                if ( func_800987B8( 4 ) > 0 ) {
+                    id = D_8010E6C0[0];
+                }
+            }
+        }
+    }
+    if ( id >= 0 ) {
+        mask = D_80015F2C[id].unk_5;
+        if ( D_80015F2C[id].unk_4_2 & 2 ) {
+            if ( !func_80072460( ctx, mask, 4 ) ) {
+                slot = -1;
+                group = -1;
+            } else {
+                id = -1;
+            }
+        } else if ( D_80015F2C[id].unk_4_2 & 1 ) {
+            if ( func_800724FC( ctx, &group, &slot, mask ) != NULL ) {
+                slot = -1;
+            } else {
+                func_80071EAC( ctx, &group );
+                if ( !func_80072488( ctx, group, mask ) ) {
+                    slot = -1;
+                } else {
+                    id = -1;
+                }
+            }
+        } else if ( func_800724FC( ctx, &group, &slot, mask ) == NULL ) {
+            if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) != NULL ) {
+                id = -1;
+            } else {
+                func_80071EAC( ctx, &group );
+                if ( func_80072488( ctx, group, mask ) ) {
+                    id = -1;
+                } else {
+                    func_80072D1C( ctx, group, &slot );
+                }
+            }
+        }
+    }
+    if ( id >= 0 ) {
+        entry = func_80098F48( unit, list, 4 );
+        if ( entry == 0 ) {
+            entry = func_80098F48( unit, list, 1 );
+        }
+        func_80072B5C( ctx, arg2, arg3, group, slot, id, func_80098998( id ) );
+        ret = 3;
+    } else if ( cmd >= 0 ) {
+        func_80072BE0( ctx, arg2, arg3, cmd );
+        ret = 4;
+    } else {
+        if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+            ret = 1;
+        } else {
+            func_80071C48( ctx, &group, &slot, 0 );
+            ret = 2;
+        }
+        func_80072AF0( ctx, arg2, arg3, group, slot );
+    }
+    if ( entry > 0 ) {
+        func_80072C18( ctx, arg2, entry - 1 );
+    }
+    return ret;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/858BC", func_80099BF4);
+#endif
 
 u8 D_800CA624[] = { 4, 1, 2, 0 };
 
