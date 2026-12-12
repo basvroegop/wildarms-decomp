@@ -2,6 +2,7 @@
 
 #define D_800D2E04_AS_FIELDS    /* decision N: see 472B0.h */
 #define D_80117A38_AS_ARRAY     /* decision R: see 1EEF4.h */
+#define D_800D3048_AS_ARRAY     /* decision R: see 33EE8.h */
 #include "common.h"
 #include <abs.h>
 #include <libapi.h>
@@ -18,6 +19,10 @@ extern s16              D_800D2E0A;     // RULE-EXCEPTION: R2, decision N (see a
 // which GCC 2.7 does only for an object that is not small data. No EU key: EU's func_800329B8 is
 // other source (frame 48, 98 words off), though it too reaches D_80117A34/38 from one register
 extern s32              D_80117A38[];   // RULE-EXCEPTION: R2, decision R
+// BUG: 2D704's ground value, declared here as a larger object of unknown size (decision R), as in
+// 33EE8: func_800356FC keeps its address in a register over each probe pair, which GCC 2.7 does
+// only for an object that is not small data; 2D704 reaches the same u16 through $gp
+extern u16              D_800D3048[];   // RULE-EXCEPTION: R2, decision R
 
 u8  D_800D25EC = 0;
 u8  D_800D25F0[4][2] = { { 1, 1 }, { 2, 2 }, { 4, 4 }, { 8, 8 } };
@@ -956,7 +961,7 @@ s32 func_800313FC( unkGame_t *game, s32 v, s32 *p )
                     } else if ( D_800D2D9C[2] == D_800C75E8[1][2]
                                 && game->unk_440[pl->unk_14E].unk_1 != 0 ) {
                         func_80043024( game, 0, 0 );
-                        if ( D_800D3048 == 0x3000 ) {
+                        if ( D_800D3048[0] == 0x3000 ) {
                             D_800D2E2C = 2;
                             D_800D2D9C[2] -= 0x40;
                         }
@@ -973,7 +978,7 @@ s32 func_800313FC( unkGame_t *game, s32 v, s32 *p )
                     game->unk_408->unk_0.unk_8 = z;
                     pl->unk_0 = dir;
                     func_80043024( game, 0, 0 );
-                    if ( ( hits & 0xFFF00000 ) || D_800D3048 == 0x1000 || func_800449B0( 0, 0 ) ) {
+                    if ( ( hits & 0xFFF00000 ) || D_800D3048[0] == 0x1000 || func_800449B0( 0, 0 ) ) {
                         D_800D2E2C = 1;
                         func_800641E0( 0x40003 );
                         D_800D2D9C[2] -= 0x40;
@@ -2875,16 +2880,6 @@ ground on both sides of it is 0x6000 (unk_14E 0) or with pad bit 0x80000 when it
 0x4000 or 0x5000 (unk_14E 2). Then the leader moves and the other party members get its place
 ================
 */
-#ifdef NON_MATCHING
-// MATCH-PENDING draft (906 of 950 words, one instruction short; the calls, branches and the frame
-// with hit[4] at sp+0x20 agree, spills aside). The wall is the one of 33EE8's func_80047928:
-// retail forms &D_800D3048 in $s0 after the first probe of each pair ("lui/addiu $s0" at 0x4D0,
-// 0x534, 0x9B4, 0xA20, 0xA9C, 0xB08) and reads both probes through it, which costs a saved
-// register, so x goes to $fp, z to the stack and moved to $s7 (here x $s6, z $s7, moved on the
-// stack). GCC 2.7 reads the symbol each time. Tried: a pointer local (function-wide and scoped to
-// one pair): propagated away. In a small scratch function a pointer local does give retail's
-// shape ("jal; la $16; lhu 0($16)"), so the source likely held the address in a variable or a
-// helper; which one is open.
 // BUG: moved is read uninitialized when the first test fails (retail never writes $s7 on that path).
 void func_800356FC( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk )
 {
@@ -2893,7 +2888,7 @@ void func_800356FC( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk 
     UnkActor_8003ADE8   *actor;
     s32                 hit[4];
     s32                 ground;
-    s32                 moved;
+    s32                 moved;          // RULE-EXCEPTION: R30, also the follower loop's counter
     s32                 x;
     s32                 z;
     s32                 px;
@@ -2901,7 +2896,8 @@ void func_800356FC( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk 
     s32                 mx;
     s32                 mz;
     s32                 n;
-    s32                 i;
+    s32                 nx;
+    s32                 nz;
 
     x = *dx;
     z = *dz;
@@ -2960,19 +2956,19 @@ void func_800356FC( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk 
             if ( pl->unk_0 == 0 || pl->unk_0 == 12 ) {
                 game->unk_408->unk_0.unk_4 = px + 7;
                 func_80043024( game, 0xC00, 0 );
-                hit[0] = D_800D3048;
+                hit[0] = D_800D3048[0];
                 game->unk_408->unk_0.unk_4 = px - 7;
                 func_80043024( game, 0xC00, 0 );
-                hit[1] = D_800D3048;
+                hit[1] = D_800D3048[0];
                 mx = 0;
                 mz = pl->unk_0 == 0 ? -16 : 16;
             } else {
                 game->unk_408->unk_0.unk_8 = pz + 7;
                 func_80043024( game, 0xC00, 0 );
-                hit[0] = D_800D3048;
+                hit[0] = D_800D3048[0];
                 game->unk_408->unk_0.unk_8 = pz - 7;
                 func_80043024( game, 0xC00, 0 );
-                hit[1] = D_800D3048;
+                hit[1] = D_800D3048[0];
                 mx = pl->unk_0 == 18 ? -16 : 16;
                 mz = 0;
             }
@@ -3022,7 +3018,7 @@ void func_800356FC( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk 
     if ( pl->unk_12 != 0 && pl->unk_14E == 2 && D_800D25EC != 0 && D_800D2C50 == 0
          && ( v & 0x80000 ) ) {
         func_80043024( game, 0, 0 );
-        hit[0] = D_800D3048;
+        hit[0] = D_800D3048[0];
         if ( hit[0] != 0x5000 && hit[0] != 0x3000 && hit[0] != 0x4000 && pl->unk_0 % 6 == 0 ) {
             px = game->unk_408->unk_0.unk_4;
             pz = game->unk_408->unk_0.unk_8;
@@ -3030,34 +3026,34 @@ void func_800356FC( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk 
                 game->unk_408->unk_0.unk_8 = pl->unk_0 == 0 ? pz - 8 : pz + 8;
                 game->unk_408->unk_0.unk_4 = px + 7;
                 func_80043024( game, 0, 0 );
-                hit[0] = D_800D3048;
+                hit[0] = D_800D3048[0];
                 game->unk_408->unk_0.unk_4 = px - 7;
                 func_80043024( game, 0, 0 );
-                hit[1] = D_800D3048;
+                hit[1] = D_800D3048[0];
                 game->unk_408->unk_0.unk_8 = pl->unk_0 == 0 ? pz - 24 : pz + 28;
                 game->unk_408->unk_0.unk_4 = px + 7;
                 func_80043024( game, 0, 0 );
-                hit[2] = D_800D3048;
+                hit[2] = D_800D3048[0];
                 game->unk_408->unk_0.unk_4 = px - 7;
                 func_80043024( game, 0, 0 );
-                hit[3] = D_800D3048;
+                hit[3] = D_800D3048[0];
                 mx = 0;
                 mz = pl->unk_0 == 0 ? -16 : 16;
             } else {
                 game->unk_408->unk_0.unk_4 = pl->unk_0 == 18 ? px - 8 : px + 8;
                 game->unk_408->unk_0.unk_8 = pz + 7;
                 func_80043024( game, 0, 0 );
-                hit[0] = D_800D3048;
+                hit[0] = D_800D3048[0];
                 game->unk_408->unk_0.unk_8 = pz - 7;
                 func_80043024( game, 0, 0 );
-                hit[1] = D_800D3048;
+                hit[1] = D_800D3048[0];
                 game->unk_408->unk_0.unk_4 = pl->unk_0 == 18 ? px - 25 : px + 25;
                 game->unk_408->unk_0.unk_8 = pz + 7;
                 func_80043024( game, 0, 0 );
-                hit[2] = D_800D3048;
+                hit[2] = D_800D3048[0];
                 game->unk_408->unk_0.unk_8 = pz - 7;
                 func_80043024( game, 0, 0 );
-                hit[3] = D_800D3048;
+                hit[3] = D_800D3048[0];
                 mx = pl->unk_0 == 18 ? -16 : 16;
                 mz = 0;
             }
@@ -3091,26 +3087,25 @@ void func_800356FC( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk 
         rec->unk_28 = 0;
         rec->unk_2A = 0;
     }
-    x = rec->unk_0.unk_4 + *dx;
-    z = rec->unk_0.unk_8 + *dz;
+    nx = rec->unk_0.unk_4 + *dx;
+    nz = rec->unk_0.unk_8 + *dz;
     if ( D_800D2FB4 == 0 ) {
-        rec->unk_0.unk_4 = x;
-        rec->unk_0.unk_8 = z;
+        rec->unk_0.unk_4 = nx;
+        rec->unk_0.unk_8 = nz;
     } else {
-        rec->unk_0.unk_4 = x & 0xFFF;
-        rec->unk_0.unk_8 = z & 0xFFF;
+        rec->unk_0.unk_4 = nx & 0xFFF;
+        rec->unk_0.unk_8 = nz & 0xFFF;
     }
-    for ( i = 1; i < D_800D2E68; i++ ) {
-        game->unk_E4[game->unk_8.unk_0[i]].unk_0.unk_0 = rec->unk_0.unk_0;
-        game->unk_E4[game->unk_8.unk_0[i]].unk_0.unk_4 = rec->unk_0.unk_4;
-        game->unk_E4[game->unk_8.unk_0[i]].unk_0.unk_8 = rec->unk_0.unk_8;
-        game->unk_E4[game->unk_8.unk_0[i]].unk_0.unk_C = rec->unk_0.unk_C;
-        game->unk_E4[game->unk_8.unk_0[i]].unk_0.unk_20 = rec->unk_0.unk_20;
+    // RULE-EXCEPTION: R30: retail counts this loop in $s7, moved's register; with a counter of its
+    // own it goes to $a1, moved to the stack and z to $fp (292 words off in US, 303 in EU)
+    for ( moved = 1; moved < D_800D2E68; moved++ ) {
+        game->unk_E4[game->unk_8.unk_0[moved]].unk_0.unk_0 = rec->unk_0.unk_0;
+        game->unk_E4[game->unk_8.unk_0[moved]].unk_0.unk_4 = rec->unk_0.unk_4;
+        game->unk_E4[game->unk_8.unk_0[moved]].unk_0.unk_8 = rec->unk_0.unk_8;
+        game->unk_E4[game->unk_8.unk_0[moved]].unk_0.unk_C = rec->unk_0.unk_C;
+        game->unk_E4[game->unk_8.unk_0[moved]].unk_0.unk_20 = rec->unk_0.unk_20;
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800356FC);
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800365D8);
 #ifdef NON_MATCHING
