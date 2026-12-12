@@ -163,9 +163,10 @@ Sets the sprites of number record num (obj is not read): "MISS!" in the 8 x 12 f
 negative value, else the value's digits in the 16 x 16 font, centred by its length (> 10, > 100,
 > 1000) and each a step further in unk_44
 
-NON_MATCHING: register allocation only (161 of 164 words; unk_44 is s16 now): retail holds
-num in $t1 and digits in $a1, one more t-register through the digit loop, so its mfhi goes to
-$s0 (saved, frame 0x20; here 0x18). A 20-minute permuter run got from 1725 to 1190 only. When it
+NON_MATCHING: 7 words (lane 58): the miss loop's i and character pointer swap $a3/$t0, and the
+last record's address adds num second. One local for the character, the digit count and the
+last digit (retail keeps all three in $a1), y for -6/-8 and x stepped in both loops give retail's
+frame 0x20 and order (R30 to be argued when it matches). When it
 is C: miss's initializer is retail's first .sdata object (0x800D2868), so D_800D2868 goes and
 D_800D2870 and D_800D2874 are defined after this function; D_8001E990 (left) and D_8001E9A0
 leave INCLUDE_RODATA (both checked: the gate then lines up)
@@ -175,62 +176,67 @@ void func_8007DB28( UnkNum_8007DDBC *num, UnkObj_8008E14C *obj, s32 value )
 {
     u8 miss[6] = "MISS!";
     s32 left[4] = { 6, 12, 18, 24 };
-    s32 digits;
     s32 count;
     s32 place;
     s32 x;
+    s32 y;
     s32 ch;
     s32 n;
     s32 i;
 
     if ( value < 0 ) {
         num->unk_50 = 0;
+        x = -20;
+        y = -6;
         for ( i = 0; i < 5; i++ ) {
             ch = miss[i];
             num->unk_8[i].unk_0 = ( ch % 32 ) * 8;
             num->unk_8[i].unk_2 = ( ch / 32 ) * 16;
             num->unk_8[i].unk_4 = 8;
             num->unk_8[i].unk_6 = 12;
-            num->unk_30[i] = i * 8 - 20;
-            num->unk_3A[i] = -6;
+            num->unk_30[i] = x;
+            x += 8;
+            num->unk_3A[i] = y;
             num->unk_50++;
         }
-        return;
-    }
-    if ( value > 1000 ) {
-        digits = 3;
-    } else if ( value > 100 ) {
-        digits = 2;
     } else {
-        digits = value > 10;
-    }
-    n = 0;
-    count = 0;
-    num->unk_50 = 0;
-    x = -left[digits];
-    for ( place = 1000; place >= 10; place /= 10, n++ ) {
-        if ( value / place != 0 || count != 0 ) {
-            num->unk_8[count].unk_0 = ( value / place ) * 16;
-            num->unk_8[count].unk_2 = 0xC0;
-            num->unk_8[count].unk_4 = 16;
-            num->unk_8[count].unk_6 = 16;
-            num->unk_30[count] = x;
-            x += 12;
-            num->unk_3A[count] = -8;
-            num->unk_44[count] = -0x40 - n * 32;
-            count++;
-            value %= place;
-            num->unk_50++;
+        if ( value > 1000 ) {
+            ch = 3;
+        } else if ( value > 100 ) {
+            ch = 2;
+        } else {
+            ch = value > 10;
         }
+        n = 0;
+        count = 0;
+        num->unk_50 = 0;
+        x = -left[ch];
+        y = -8;
+        for ( place = 1000; place >= 10; place /= 10, n++ ) {
+            if ( value / place != 0 || count != 0 ) {
+                num->unk_8[count].unk_0 = ( value / place ) * 16;
+                num->unk_8[count].unk_2 = 0xC0;
+                num->unk_8[count].unk_4 = 16;
+                num->unk_8[count].unk_6 = 16;
+                num->unk_30[count] = x;
+                x += 12;
+                num->unk_3A[count] = y;
+                num->unk_44[count] = -( n * 32 ) - 0x40;
+                count++;
+                value %= place;
+                num->unk_50++;
+            }
+        }
+        num->unk_8[count].unk_2 = 0xC0;
+        num->unk_8[count].unk_4 = 16;
+        num->unk_8[count].unk_6 = 16;
+        ch = value % 10;
+        num->unk_8[count].unk_0 = ch * 16;
+        num->unk_30[count] = x;
+        num->unk_3A[count] = y;
+        num->unk_44[count] = -( n * 32 ) - 0x40;
+        num->unk_50++;
     }
-    num->unk_8[count].unk_2 = 0xC0;
-    num->unk_8[count].unk_4 = 16;
-    num->unk_8[count].unk_6 = 16;
-    num->unk_8[count].unk_0 = ( value % 10 ) * 16;
-    num->unk_30[count] = x;
-    num->unk_3A[count] = -8;
-    num->unk_44[count] = -0x40 - n * 32;
-    num->unk_50++;
 }
 #endif
 
