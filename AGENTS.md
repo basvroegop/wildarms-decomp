@@ -527,8 +527,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
     `include/cdstg/cdstg.h`. Zodra het leadblok een eigenaar heeft (uitgestelde lijst), neemt main het type over.
 - **Header-lane ronde 8 (2026-11-29):** de verzoeken uit ut0, battle-overlays deel 5, main 55710 en CDSTG deel 4
   zijn verwerkt. Niet toegepast: gedeelde helpers voor de groepsindexering in `btl_local.h` (kosten bytes in
-  `func_8006E36C`, `func_8006D32C`, `func_8006E3D0`). Open: een record op +0x7E in `unk801341E8_t` (splitst de
-  `unk_7C`-union; `func_80066BBC`, `func_80033FA0`), en `func_800647A0` zonder prototype bij `func_80066BBC`.
+  `func_8006E36C`, `func_8006D32C`, `func_8006E3D0`). Opgelost 2026-12-12: het record op +0x7E in `unk801341E8_t` (lane 69; `func_80033FA0` matched). Open: `func_800647A0` zonder prototype bij `func_80066BBC`.
 - **Header-lane ronde 9 (2026-11-29):** de verzoeken uit main-lane 2 zijn verwerkt. `D_800C75EC` bleek een member
   (`D_800C75E8[i][2]`), en `UnkObj_8008E14C.unk_54` een union (`DVECTOR`/`long`, besluit C). Open: een sub-object op
   `ctx + 0x50` (`func_8006839C` bereikt `unk_50`..`unk_25E4` via één pointer; raakt ±400 plekken in 36 bestanden), en
