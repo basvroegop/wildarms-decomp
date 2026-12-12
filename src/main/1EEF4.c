@@ -3280,6 +3280,8 @@ INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80036AFC);
 // (also as one expression), pos before pl, x/z loaded inside the walk test, x/z folded into tx/tz,
 // dir by if/else, the slope move as two statements
 // Lane near-55 (make why) confirms: x 21/355 (2366) before pl 26/456 (2280); no new spelling
+// Lane 70: the margins are thin both ways: pl at 27 refs gives 2368 (any +1 live length loses it),
+// x at 20 gives 2253 (still above z, 2190); or x live 369+ (now 355), or pl live 439- (now 456)
 /*
 ================
 func_80036AFC

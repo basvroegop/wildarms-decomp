@@ -1832,6 +1832,11 @@ INCLUDE_ASM("asm/main/nonmatchings/41554", func_80056068);
 // (8571), so dx gets $a1 and du $a2; retail has du $a1, dx $a2 in both loops. The permuter
 // (decl, 15 min) only gets closer with a fake do-while round du = 15 (more loop-depth weight
 // for du); du placement, ?:, du--, u8 widths and setUVWH tried. Open.
+// Lane 70 (make why): du (8 refs / 28, 8571) and dy (8380) fix dx's window: dx needs a live length
+// of 103..105 (now 102; 22 refs). x3 of the shade written D_80134268.unk_8 + ( ... + 3 ) gives 105
+// and retail's du/dx/dy registers (27 words), but changes x3's own code (7 words); dy/dx order,
+// prim after dy, dv = 16 earlier (moves du to 35) do not. Independent of that: loop 2's head
+// temporaries (prim's address $a0, the unk_4/unk_6 loads) differ in local-alloc (19 words)
 /*
 ================
 func_80056068

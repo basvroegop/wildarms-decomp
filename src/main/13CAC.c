@@ -1541,6 +1541,9 @@ first, as retail (a plain map[ofs + x] adds the index first: 17 words in both)
 - lane near-55 (make why): retail wants x > flip (2891) > col and x < p1 (3056); x has 17 weighted
   refs over 289 (2352). Counting x0's wraps with x gives 3097 (above p1-p3) and spills col (670
   words); refs inside the column loop weigh 3, in the row loop 2, so x needs +4 or +5
+- lane 70: the cell read written in both arms of the wrap test (a tail per branch) gives x 20
+  refs over 293 (2730) and col retail's $t8, but EU goes to 166 words off; x = x0 in the for-init
+  changes nothing. x would need 22 refs at that length (or flip 16)
 ================
 */
 void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )

@@ -740,6 +740,9 @@ without the tmd local 339 words differ. Open as well: the guard before each run.
 the mode, then the count, then the mode again at the loop top; only an if around the loop gives
 that (while ( mode && i < n ), for with a break, while ( mode ) with the count inside: the
 mode test at the bottom or no entry test)
+Lane 70 (make why): retail gives the first run's hoisted addPrim mask (0xFF000000, reg 287, 1391)
+$t6 ahead of ctx ($t7, 1778) and i ($t8, 1704), the second run's mask $t9 and tmd $a2; so the mask
+must outrank ctx and i (or both drop below 1391), and tmd's $a2 is a conflict, not an order
 ================
 */
 void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32 layer )
