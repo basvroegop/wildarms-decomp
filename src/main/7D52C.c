@@ -64,7 +64,7 @@ s32 func_8008E25C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 
     table = func_800818DC( unit );
     ret = 0;
-    target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6];
+    target = &ctx->unk_50.unk_14[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6];
 
     switch ( func_80081A90( unit ) ) {
     case 0:
@@ -275,15 +275,15 @@ s32 func_8008E25C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                     start = cmd->unk_4;
                     end = start + 1;
                     if ( start < 0 ) {
-                        end = ctx->unk_50;
+                        end = ctx->unk_50.unk_0;
                         start = 0;
                     }
                     for ( i = start; i < end; i++ ) {
-                        group = ( unit->unk_128->unk_4 < 0 ) ? ctx->unk_54[i]
+                        group = ( unit->unk_128->unk_4 < 0 ) ? ctx->unk_50.unk_4[i]
                                                              : unit->unk_128->unk_4;
-                        for ( j = 0; j < ctx->unk_64[group].unk_A; j++ ) {
-                            slot = ctx->unk_64[group].unk_C[j];
-                            target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[slot];
+                        for ( j = 0; j < ctx->unk_50.unk_14[group].unk_A; j++ ) {
+                            slot = ctx->unk_50.unk_14[group].unk_C[j];
+                            target = &ctx->unk_50.unk_14[unit->unk_128->unk_4].unk_1C[slot];
                             if ( target->unk_C != 0 && act != NULL ) {
                                 act( ctx, unit, target );
                             }
@@ -306,15 +306,15 @@ s32 func_8008E25C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                     start = cmd->unk_4;
                     end = start + 1;
                     if ( start < 0 ) {
-                        end = ctx->unk_50;
+                        end = ctx->unk_50.unk_0;
                         start = 0;
                     }
                     for ( i = start; i < end; i++ ) {
-                        group = ( unit->unk_128->unk_4 < 0 ) ? ctx->unk_54[i]
+                        group = ( unit->unk_128->unk_4 < 0 ) ? ctx->unk_50.unk_4[i]
                                                              : unit->unk_128->unk_4;
-                        for ( j = 0; j < ctx->unk_64[group].unk_A; j++ ) {
-                            slot = ctx->unk_64[group].unk_C[j];
-                            target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[slot];
+                        for ( j = 0; j < ctx->unk_50.unk_14[group].unk_A; j++ ) {
+                            slot = ctx->unk_50.unk_14[group].unk_C[j];
+                            target = &ctx->unk_50.unk_14[unit->unk_128->unk_4].unk_1C[slot];
                             if ( target->unk_C != 0 && actAll != NULL ) {
                                 actAll( ctx, unit, target );
                             }
@@ -346,11 +346,11 @@ s32 func_8008E25C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 unit->unk_18D++;
                 func_80079324( ctx, 2 );
                 if ( unit->unk_128->unk_4 == 4 && func_800705D0( ctx->unk_25EC.unk_0, 0 ) ) {
-                    for ( i = 0; i < ctx->unk_64[4].unk_A; i++ ) {
+                    for ( i = 0; i < ctx->unk_50.unk_14[4].unk_A; i++ ) {
                         // RULE-EXCEPTION: R30, retail keeps this slot index in $s0, the register
                         // of the inner counter j; a separate local lands in a scratch register
-                        j = ctx->unk_64[4].unk_C[i];
-                        target = &ctx->unk_64[4].unk_1C[j];
+                        j = ctx->unk_50.unk_14[4].unk_C[i];
+                        target = &ctx->unk_50.unk_14[4].unk_1C[j];
                         if ( func_800705D0( target->unk_1D, 8 ) ) {
                             func_8008C35C( ctx );
                             unit->unk_18D++;
@@ -675,7 +675,8 @@ s32 func_8008F924( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     switch ( unit->unk_18D ) {
     case 0:
         unit->unk_18D++;
-        func_8017C654( ctx, &ctx->unk_64[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6] );
+        func_8017C654( ctx,
+                       &ctx->unk_50.unk_14[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6] );
         break;
     case 1:
         if ( D_800D3034 <= 0 ) {

@@ -16,8 +16,8 @@ scale 0 and plays its first animation of D_8017D254, step 1 grows it to 0x1000, 
 side, or on every unit of every group, steps 2-4 play the animations of the table one after the
 other, step 5 fades to white once no effect is left, step 6 waits for the fade and returns 1.
 Each frame plays the sound of the loaded animation's D_8017D274 row on its cue frames. The loop
-over every unit names each unit as &ctx->unk_64[k].unk_1C[...] (as main's func_8008225C), which
-gives retail's second copy of group
+over every unit names each unit as &ctx->unk_50.unk_14[k].unk_1C[...] (as main's func_8008225C),
+which gives retail's second copy of group
 ================
 */
 s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
@@ -60,16 +60,16 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         if ( unit->unk_18D == 3 && obj->unk_A38.unk_14 == 34 ) {
             func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
             if ( D_8017D2C4 ) {
-                group = &ctx->unk_64[ctx->unk_54[0]];
+                group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
                 func_8017C600( ctx, unit, &group->unk_1C[group->unk_C[0]] );
             } else {
-                for ( i = 0; i < ctx->unk_50; i++ ) {
+                for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
                     // RULE-EXCEPTION: R30, k holds the group index here and the animation row
                     // below: with a second local the group address goes to $v1, not $v0
-                    k = ctx->unk_54[i];
-                    group = &ctx->unk_64[k];
+                    k = ctx->unk_50.unk_4[i];
+                    group = &ctx->unk_50.unk_14[k];
                     for ( j = 0; j < group->unk_A; j++ ) {
-                        func_8017CD24( ctx, unit, &ctx->unk_64[k].unk_1C[group->unk_C[j]],
+                        func_8017CD24( ctx, unit, &ctx->unk_50.unk_14[k].unk_1C[group->unk_C[j]],
                                        &obj->unk_0.unk_C );
                     }
                 }

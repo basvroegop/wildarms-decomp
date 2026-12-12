@@ -311,21 +311,21 @@ s32 func_8017CBCC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         func_8007D5B8( ctx, unit );
         if ( unit->unk_4 == NULL ) {
             count = 0;
-            for ( i = 0; i < ctx->unk_64[4].unk_A; i++ ) {
-                slots[count] = ctx->unk_64[4].unk_C[i];
-                if ( ctx->unk_64[4].unk_1C[slots[count]].unk_C != 0 ) {
+            for ( i = 0; i < ctx->unk_50.unk_14[4].unk_A; i++ ) {
+                slots[count] = ctx->unk_50.unk_14[4].unk_C[i];
+                if ( ctx->unk_50.unk_14[4].unk_1C[slots[count]].unk_C != 0 ) {
                     count++;
                 }
             }
         }
-        party = &ctx->unk_64[4];
+        party = &ctx->unk_50.unk_14[4];
         for ( i = 0; i < 8; i++ ) {
             if ( unit->unk_4 != NULL ) {
-                group = ctx->unk_54[rand() % ctx->unk_50];
+                group = ctx->unk_50.unk_4[rand() % ctx->unk_50.unk_0];
                 D_80180B3C[i] = group;
-                slot = ctx->unk_64[group].unk_C[rand() % ctx->unk_64[group].unk_A];
+                slot = ctx->unk_50.unk_14[group].unk_C[rand() % ctx->unk_50.unk_14[group].unk_A];
                 D_80180B5C[i] = slot;
-                target = &ctx->unk_64[group].unk_1C[slot];
+                target = &ctx->unk_50.unk_14[group].unk_1C[slot];
             } else {
                 D_80180B3C[i] = 4;
                 slot = slots[rand() % count];
@@ -349,7 +349,7 @@ s32 func_8017CBCC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 slot = D_80180B5C[i];
                 if ( D_80104458[i].unk_4 != NULL ) {
                     func_80081C1C( ctx, D_80104458[i].unk_0, D_80104458[i].unk_4 );
-                } else if ( ctx->unk_64[group].unk_1C[slot].unk_C != 0 ) {
+                } else if ( ctx->unk_50.unk_14[group].unk_1C[slot].unk_C != 0 ) {
                     func_80080EE4( ctx, group, slot );
                 }
             }

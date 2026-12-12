@@ -68,12 +68,12 @@ s32 func_8017C020( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         if ( !D_8017D70C ) {
             if ( obj->unk_A38.unk_14 == 80 ) {
                 func_8006DCEC( ctx, 0xB, 0 );
-                group = &ctx->unk_64[ctx->unk_54[0]];
+                group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
                 func_8017CE30( ctx, unit, &group->unk_1C[group->unk_C[0]] );
                 func_8017C604( ctx, obj );
             }
         } else if ( obj->unk_A38.unk_14 == 45 ) {
-            group = &ctx->unk_64[ctx->unk_54[0]];
+            group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
             func_8017C668( ctx, unit, &group->unk_1C[group->unk_C[0]], &obj->unk_0.unk_C );
             func_8017C514( ctx, obj );
         }

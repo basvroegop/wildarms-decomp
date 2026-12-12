@@ -633,7 +633,7 @@ s32 func_80086408( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         }
     } else if ( unit->unk_8->unk_87 & 0x1 ) {
         func_8006C250( &unit->unk_194 );
-        if ( ctx->unk_64[unit->unk_12C].unk_1C[unit->unk_12E].unk_18E == 4 ) {
+        if ( ctx->unk_50.unk_14[unit->unk_12C].unk_1C[unit->unk_12E].unk_18E == 4 ) {
             unit->unk_154 = -1;
             func_8007DDBC( 6, ctx->unk_2C, ctx->unk_30 );
             unit->unk_194.unk_2C = unit->unk_194.unk_C;
@@ -642,7 +642,7 @@ s32 func_80086408( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             unit->unk_18D = 0;
             unit->unk_100 &= ~0x20;
         }
-    } else if ( ctx->unk_64[unit->unk_12C].unk_1C[unit->unk_12E].unk_18E == 4 ) {
+    } else if ( ctx->unk_50.unk_14[unit->unk_12C].unk_1C[unit->unk_12E].unk_18E == 4 ) {
         unit->unk_18E = 9;
         unit->unk_18D = 0;
         unit->unk_100 &= ~0x20;
@@ -748,9 +748,9 @@ s32 func_80086880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         }
         if ( ( unit->unk_8->unk_88 & 0x8000 ) && ctx->unk_2C == 0 ) {
             if ( ctx->unk_38 & 0x10 ) {
-                for ( i = 0; i < ctx->unk_50; i++ ) {
-                    g = ctx->unk_54[i];
-                    group = &ctx->unk_64[g];
+                for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+                    g = ctx->unk_50.unk_4[i];
+                    group = &ctx->unk_50.unk_14[g];
                     for ( j = 0; j < group->unk_A; j++ ) {
                         slot = group->unk_C[j];
                         member = &group->unk_1C[slot];

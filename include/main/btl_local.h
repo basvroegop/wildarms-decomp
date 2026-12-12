@@ -216,6 +216,17 @@ typedef struct {
     s32                 unk_77C;        /* func_800681C8 clears the party's */
 } UnkGroup_80071C48;
 
+// The groups of a battle: 0x2598 bytes at UnkCtx_80071C48.unk_50, one object: func_8006839C
+// (55710) fills all of it through one pointer to ctx + 0x50, and func_8006EB1C (5BA18) walks it
+// through one; both reach the count, the list and the groups from that base. Built like a group:
+// a count, a list of indices and the entries they index
+typedef struct {
+    s32                 unk_0;          /* entries used in unk_4 */
+    s32                 unk_4[4];       /* indices into unk_14 */
+    UnkGroup_80071C48   unk_14[5];      /* 7D52C reaches unk_14[4] directly */
+    s32                 unk_2594;       /* cleared by func_8006839C (55710) */
+} UnkGroups_80071C48;
+
 // the model data at unk_0 of UnkTex_8006C95C: groups of blocks, each block a header and its
 // records; a record holds one primitive twice (double-buffered) and 12 more bytes
 typedef struct {
@@ -346,7 +357,7 @@ struct UnkCtx_80071C48 {
     u16                 unk_10[12];     /* indexed by unk_28: bits 8-15 to unk_2C, 0-7 to unk_30
                                            (func_8006F0C4) */
     s32                 unk_28;
-    s32                 unk_2C;         /* group, indexes unk_64 */
+    s32                 unk_2C;         /* group, indexes unk_50.unk_14 */
     s32                 unk_30;         /* unit, indexes the group's unk_1C */
     s32                 unk_34;
     u32                 unk_38;         /* flags; bits 0-1 a mode */
@@ -356,10 +367,7 @@ struct UnkCtx_80071C48 {
     u8                  unk_48[6];      /* unk_4F entries used */
     u8                  unk_4E;
     u8                  unk_4F;
-    s32                 unk_50;         /* entries used in unk_54 */
-    s32                 unk_54[4];      /* indices into unk_64 */
-    UnkGroup_80071C48   unk_64[5];      /* 7D52C reaches unk_64[4] directly */
-    s32                 unk_25E4;       /* cleared by func_8006839C (55710) */
+    UnkGroups_80071C48  unk_50;
     UnkGroup_80071C48   *unk_25E8;      /* party; func_800729F8 indexes its unk_1C */
     UnkState_80080554   unk_25EC;       /* the battle's state bits, counters and values;
                                            func_80070088 clears them */

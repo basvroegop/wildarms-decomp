@@ -75,7 +75,7 @@ typedef struct {
     s32     unk_24;
     s32     unk_28;
     UnkFileGroup_800D2FB0 unk_2C[4];    // the groups, unk_6 of them (func_8006839C); guess: 4,
-                                        // since the party is ctx->unk_64[4]
+                                        // since the party is ctx->unk_50.unk_14[4]
 } UnkFile_800D2FB0;
 
 // .data

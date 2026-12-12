@@ -58,18 +58,18 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     case 3:
         if ( unit->unk_18D == 3 && obj->unk_A38.unk_14 == 15 ) {
             if ( !D_8017D650 ) {
-                for ( i = 0; i < ctx->unk_50; i++ ) {
+                for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
                     // RULE-EXCEPTION: R30, k holds the group index here and the animation row
                     // below, as in cdgd09's handler
-                    k = ctx->unk_54[i];
-                    group = &ctx->unk_64[k];
+                    k = ctx->unk_50.unk_4[i];
+                    group = &ctx->unk_50.unk_14[k];
                     for ( j = 0; j < group->unk_A; j++ ) {
-                        func_8017CDE8( ctx, unit, &ctx->unk_64[k].unk_1C[group->unk_C[j]],
+                        func_8017CDE8( ctx, unit, &ctx->unk_50.unk_14[k].unk_1C[group->unk_C[j]],
                                        &obj->unk_0.unk_C );
                     }
                 }
             } else {
-                group = &ctx->unk_64[ctx->unk_54[0]];
+                group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
                 func_8017C604( ctx, unit, &group->unk_1C[group->unk_C[0]] );
             }
             func_8017C594( ctx, obj );

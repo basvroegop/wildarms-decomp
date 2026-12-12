@@ -68,7 +68,7 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 func_8017C7B8( ctx, obj );
             } else if ( obj->unk_A38.unk_14 == 21 || obj->unk_A38.unk_14 == 33 ||
                         obj->unk_A38.unk_14 == 45 ) {
-                group = &ctx->unk_64[ctx->unk_54[0]];
+                group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
                 func_8017C880( ctx, unit, &group->unk_1C[group->unk_C[0]], &obj->unk_0.unk_C );
             }
         } else {
@@ -83,11 +83,11 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 obj->unk_0.unk_C.vz += 100;
                 obj->unk_0.unk_C.vy = D_8017DAE8 +
                                       rsin( ( obj->unk_A38.unk_14 - 35 ) * 192 ) * 300 / 4096;
-                group = &ctx->unk_64[ctx->unk_54[0]];
+                group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
                 func_8017C880( ctx, unit, &group->unk_1C[group->unk_C[0]], &obj->unk_0.unk_C );
             } else if ( obj->unk_A38.unk_14 == 43 ) {
                 func_8017C854( ctx, obj );
-                group = &ctx->unk_64[ctx->unk_54[0]];
+                group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
                 pos = func_80071A8C( &group->unk_1C[group->unk_C[0]] )->unk_2C;
                 func_8017D5D4( ctx, &pos );
             } else {

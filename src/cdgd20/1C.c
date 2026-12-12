@@ -66,8 +66,8 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             } else if ( obj->unk_A38.unk_14 == 123 ) {
                 // RULE-EXCEPTION: R30, n is the group's index, then the unit's slot: retail
                 // loads the slot into the index's register (the 140 cue below does not)
-                n = ctx->unk_54[0];
-                group = &ctx->unk_64[n];
+                n = ctx->unk_50.unk_4[0];
+                group = &ctx->unk_50.unk_14[n];
                 n = group->unk_C[0];
                 target = &group->unk_1C[n];
                 func_8017C744( ctx, unit, target );
@@ -78,7 +78,7 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             } else if ( obj->unk_A38.unk_14 == 132 ) {
                 func_8017C6DC( ctx, obj );
             } else if ( obj->unk_A38.unk_14 == 140 ) {
-                group = &ctx->unk_64[ctx->unk_54[0]];
+                group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
                 target = &group->unk_1C[group->unk_C[0]];
                 func_8017CB20( ctx, unit, target, &obj->unk_0.unk_C );
                 func_8017C744( ctx, unit, target );

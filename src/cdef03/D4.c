@@ -1986,8 +1986,8 @@ s32 func_80180C04( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
         break;
     case 2:
         if ( i == rec->unk_4 - 1 ) {
-            for ( k = 0; k < ctx->unk_50; k++ ) {
-                group = &ctx->unk_64[ctx->unk_54[k]];
+            for ( k = 0; k < ctx->unk_50.unk_0; k++ ) {
+                group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[k]];
                 for ( j = 0; j < group->unk_A; j++ ) {
                     func_800A1C3C( ctx, &group->unk_1C[group->unk_C[j]], unit );
                 }
@@ -2406,7 +2406,7 @@ Effect handler. Step 1: the record moves on and each entry's model shows (func_8
 Steps 2 and 3: each model turns on by 0xAA and out by 4 a frame, its height scale is the radius
 times 0x80 and its width grows by the move's unk_4; at step 2 an entry reaching 0x2000 turns its
 growth round, at step 3 one reaching 0 goes. When none counts as left, step 2 hits each unit of
-the groups in ctx->unk_54 (func_800A1C3C), runs func_8017CC44 kinds 0x50 and 0x51 at the place
+the groups in ctx->unk_50.unk_4 (func_800A1C3C), runs func_8017CC44 kinds 0x50 and 0x51 at the place
 func_8006FC2C gives for the unit's command target and moves on to 3; step 3 ends the record
 and takes one from D_800D3034
 ================
@@ -2485,8 +2485,8 @@ s32 func_80181EE4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         }
         if ( !live ) {
             if ( rec->unk_0 == 2 ) {
-                for ( i = 0; i < ctx->unk_50; i++ ) {
-                    group = &ctx->unk_64[ctx->unk_54[i]];
+                for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+                    group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
                     for ( j = 0; j < group->unk_A; j++ ) {
                         func_800A1C3C( ctx, &group->unk_1C[group->unk_C[j]], unit );
                     }

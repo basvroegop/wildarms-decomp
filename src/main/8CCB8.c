@@ -139,7 +139,7 @@ s32 func_8009DA64( UnkCtx_80071C48 *ctx, s32 kind, s32 i, s32 group, s32 slot, s
     s32                 result = 0;
     s32                 value;
 
-    target = &ctx->unk_64[group].unk_1C[slot];
+    target = &ctx->unk_50.unk_14[group].unk_1C[slot];
     while ( try < n ) {
         value = func_8009D99C( ctx, target, i );
         if ( value < 0 ) {
@@ -177,7 +177,7 @@ s32 func_8009DB60( UnkCtx_80071C48 *ctx, s32 kind, s32 i, s32 group, s32 slot, s
     s32                 result = 0;
     s32                 value;
 
-    target = &ctx->unk_64[group].unk_1C[slot];
+    target = &ctx->unk_50.unk_14[group].unk_1C[slot];
     while ( try < n ) {
         value = func_8009D99C( ctx, target, i );
         if ( value < 0 ) {
@@ -251,21 +251,21 @@ s32 func_8009DD08( UnkCtx_80071C48 *ctx, s32 slot, s32 n )
     if ( group == 4 ) {
         if ( target == -1 ) {
             for ( g = 0; g < D_800D2E68; g++ ) {
-                result = D_800CA690[kind]( ctx, kind, i, 4, ctx->unk_64[group].unk_C[g], n );
+                result = D_800CA690[kind]( ctx, kind, i, 4, ctx->unk_50.unk_14[group].unk_C[g], n );
             }
         } else {
             result = D_800CA690[kind]( ctx, kind, i, 4, target, n );
         }
     } else if ( group == -1 ) {
-        for ( g = 0; g < ctx->unk_50; g++ ) {
-            k = ctx->unk_54[g];
-            grp = &ctx->unk_64[k];
+        for ( g = 0; g < ctx->unk_50.unk_0; g++ ) {
+            k = ctx->unk_50.unk_4[g];
+            grp = &ctx->unk_50.unk_14[k];
             for ( j = 0; j < grp->unk_A; j++ ) {
                 result = D_800CA690[kind]( ctx, kind, i, k, grp->unk_C[j], n );
             }
         }
     } else if ( target == -1 ) {
-        grp = &ctx->unk_64[group];
+        grp = &ctx->unk_50.unk_14[group];
         for ( j = 0; j < grp->unk_A; j++ ) {
             result = D_800CA690[kind]( ctx, kind, i, group, grp->unk_C[j], n );
         }
@@ -438,7 +438,7 @@ target's unk_154 is func_8009E1A0 on the record's amount
 s32 func_8009E228( UnkCtx_80071C48 *ctx, s32 id, s32 arg2, s32 group, s32 slot )
 {
     UnkEntry_80016460   *entry = &D_80016460[id];
-    UnkUnit_80071C48    *target = &ctx->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48    *target = &ctx->unk_50.unk_14[group].unk_1C[slot];
 
     if ( func_8006C054( 100, entry->unk_7 ) && !func_8007FEF0( target, 4 ) ) {
         func_80070600( target, target->unk_1D, 4 );
@@ -485,7 +485,7 @@ D_800CA6B8 entry of D_800D28D8; -1 otherwise
 s32 func_8009E3A4( UnkCtx_80071C48 *ctx, s32 id, s32 arg2, s32 group, s32 slot )
 {
     UnkEntry_80016460   *entry = &D_80016460[id];
-    UnkUnit_80071C48    *target = &ctx->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48    *target = &ctx->unk_50.unk_14[group].unk_1C[slot];
     s32                 amount;
 
     if ( func_8006C054( 100, entry->unk_7 ) ) {
@@ -520,7 +520,7 @@ gain
 s32 func_8009E4E0( UnkCtx_80071C48 *ctx, s32 id, s32 arg2, s32 group, s32 slot )
 {
     UnkEntry_80016460   *entry = &D_80016460[id];
-    UnkUnit_80071C48    *target = &ctx->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48    *target = &ctx->unk_50.unk_14[group].unk_1C[slot];
     s32                 heal;
     s32                 old;
 
@@ -554,7 +554,7 @@ chance or the room failed) or 0x44 (taken before, or no chance)
 */
 s32 func_8009E614( UnkCtx_80071C48 *ctx, s32 id, s32 arg2, s32 group, s32 slot )
 {
-    UnkUnit_80071C48    *target = &ctx->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48    *target = &ctx->unk_50.unk_14[group].unk_1C[slot];
     UnkEntry_80016460   *entry = &D_80016460[id];
 
     if ( !( target->unk_100 & 0x4000 ) && target->unk_8->unk_80[3] != 0 ) {
@@ -582,7 +582,7 @@ unk_8 has flag 0x8000; -1 otherwise
 */
 s32 func_8009E754( UnkCtx_80071C48 *ctx, s32 id, s32 arg2, s32 group, s32 slot )
 {
-    UnkUnit_80071C48    *target = &ctx->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48    *target = &ctx->unk_50.unk_14[group].unk_1C[slot];
     s32                 value;
 
     if ( func_8009E164( ctx, 100, D_80016460[id].unk_7 ) && !( target->unk_8->unk_88 & 0x8000 ) ) {
@@ -607,7 +607,7 @@ unk_8 has flag 0x8000 or it has bit 0xB of unk_F5 or state bit 0x1E; -1 otherwis
 */
 s32 func_8009E814( UnkCtx_80071C48 *ctx, s32 id, s32 arg2, s32 group, s32 slot )
 {
-    UnkUnit_80071C48    *target = &ctx->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48    *target = &ctx->unk_50.unk_14[group].unk_1C[slot];
     UnkEntry_80016460   *entry = &D_80016460[id];
 
     if ( !( target->unk_8->unk_88 & 0x8000 ) && func_8009E164( ctx, 100, entry->unk_7 )
@@ -630,7 +630,7 @@ at id's D_80016460 chance with a count of 0 or the record's unk_6; -1 otherwise
 */
 s32 func_8009E908( UnkCtx_80071C48 *ctx, s32 id, s32 arg2, s32 group, s32 slot )
 {
-    UnkUnit_80071C48    *target = &ctx->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48    *target = &ctx->unk_50.unk_14[group].unk_1C[slot];
     UnkEntry_80016460   *entry = &D_80016460[id];
 
     if ( !( target->unk_8->unk_88 & 0x8000 ) ) {
@@ -687,7 +687,7 @@ func_8009EA30, or -1 with no hits
 */
 s32 func_8009EAB4( UnkCtx_80071C48 *ctx, s32 id, s32 arg2, s32 group, s32 slot )
 {
-    UnkUnit_80071C48    *target = &ctx->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48    *target = &ctx->unk_50.unk_14[group].unk_1C[slot];
     UnkEntry_80016460   *entry = &D_80016460[id];
 
     if ( D_800D28DA != 0 ) {
@@ -756,21 +756,21 @@ s32 func_8009EBE8( UnkCtx_80071C48 *ctx )
     if ( group == 4 ) {
         if ( slot == -1 ) {
             for ( g = 0; g < D_800D2E68; g++ ) {
-                result = D_800CA6C4[id]( ctx, id, i, 4, ctx->unk_64[group].unk_C[g] );
+                result = D_800CA6C4[id]( ctx, id, i, 4, ctx->unk_50.unk_14[group].unk_C[g] );
             }
         } else {
             result = D_800CA6C4[id]( ctx, id, i, 4, slot );
         }
     } else if ( group == -1 ) {
-        for ( g = 0; g < ctx->unk_50; g++ ) {
-            k = ctx->unk_54[g];
-            grp = &ctx->unk_64[k];
+        for ( g = 0; g < ctx->unk_50.unk_0; g++ ) {
+            k = ctx->unk_50.unk_4[g];
+            grp = &ctx->unk_50.unk_14[k];
             for ( j = 0; j < grp->unk_A; j++ ) {
                 result = D_800CA6C4[id]( ctx, id, i, k, grp->unk_C[j] );
             }
         }
     } else if ( slot == -1 ) {
-        grp = &ctx->unk_64[group];
+        grp = &ctx->unk_50.unk_14[group];
         for ( j = 0; j < grp->unk_A; j++ ) {
             result = D_800CA6C4[id]( ctx, id, i, group, grp->unk_C[j] );
         }
@@ -837,7 +837,7 @@ s32 func_8009EF48( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot, s32 bit 
 {
     UnkEntry_8001CC84   *entry = &D_8001CC84[id];
     UnkCtx_80071C48     *ctx = D_800D2DB8;
-    UnkUnit_80071C48    *target = &ctx->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48    *target = &ctx->unk_50.unk_14[group].unk_1C[slot];
 
     if ( bit == 9
          && ( func_800705D0( target->unk_1D, 0x1E ) || func_800705D0( target->unk_F5, 0xB ) ) ) {
@@ -885,7 +885,7 @@ the target's unk_DE[5]
 */
 s32 func_8009F188( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 {
-    UnkUnit_80071C48    *target = &D_800D2DB8->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48    *target = &D_800D2DB8->unk_50.unk_14[group].unk_1C[slot];
     s32                 value;
 
     value = func_8006C180( unit->unk_DE[4] * 2 - target->unk_DE[5], 10, 0 );
@@ -901,7 +901,7 @@ The target's unk_154: id's D_8001CC84 percentage of func_8006C180 on twice unit'
 */
 s32 func_8009F244( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 {
-    UnkUnit_80071C48    *target = &D_800D2DB8->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48    *target = &D_800D2DB8->unk_50.unk_14[group].unk_1C[slot];
     s32                 value;
 
     value = func_8006C180( unit->unk_DE[4] * 2, 10, 0 );
@@ -917,7 +917,7 @@ The target's unk_154: func_8006C180 on id's D_8001CC84 percentage of the target'
 */
 s32 func_8009F2F8( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 {
-    UnkUnit_80071C48 *target = &D_800D2DB8->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48 *target = &D_800D2DB8->unk_50.unk_14[group].unk_1C[slot];
 
     return target->unk_154 = func_8006C180( target->unk_10 * func_8009EEB8( id )->unk_0 / 100, 10, 0 );
 }
@@ -932,7 +932,7 @@ target's unk_DE[6]
 */
 s32 func_8009F398( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 {
-    UnkUnit_80071C48 *target = &D_800D2DB8->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48 *target = &D_800D2DB8->unk_50.unk_14[group].unk_1C[slot];
 
     return target->unk_154 = func_8006C180( unit->unk_DE[2] * func_8009EEB8( id )->unk_0
                                             - target->unk_DE[6], 10, 0 );
@@ -966,7 +966,7 @@ s32 func_8009F454( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 
     n = func_8009EF48( unit, id, group, slot, 0xE );
     if ( n ) {
-        target = &ctx->unk_64[group].unk_1C[slot];
+        target = &ctx->unk_50.unk_14[group].unk_1C[slot];
         n = target->unk_5C[0xE];
         target->unk_5C[0xE] -= func_8009EEB8( id )->unk_0;
         if ( target->unk_5C[0xE] < -100 ) {
@@ -1075,7 +1075,7 @@ unk_10, and shows the gain
 s32 func_8009F660( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 {
     UnkEntry_8001CC84   *entry = &D_8001CC84[id];
-    UnkUnit_80071C48    *target = &D_800D2DB8->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48    *target = &D_800D2DB8->unk_50.unk_14[group].unk_1C[slot];
     s32                 old = unit->unk_C;
     s32                 gain = unit->unk_10 - old;
     s32                 take = target->unk_10 * entry->unk_0 / 100;
@@ -1132,7 +1132,7 @@ s32 func_8009F76C( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
                 continue;
             }
             rec = func_8004702C( entry );
-            member = &ctx->unk_64[g].unk_1C[s];
+            member = &ctx->unk_50.unk_14[g].unk_1C[s];
             if ( ( member->unk_110[0].unk_0 & 0xF ) == 4 && member->unk_110[0].unk_1 == entry ) {
                 count -= rec->unk_2.half & 0x1;
             }
@@ -1190,7 +1190,7 @@ is, to unit's unk_1D4; the target's unk_154 is halved
 */
 s32 func_8009FA90( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 {
-    UnkUnit_80071C48    *target = &D_800D2DB8->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48    *target = &D_800D2DB8->unk_50.unk_14[group].unk_1C[slot];
     s32                 take;
 
     take = func_8009F188( unit, id, group, slot ) / 2;
@@ -1229,7 +1229,7 @@ R36: falls off the end, like retail
 */
 s32 func_8009FC08( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 {
-    UnkUnit_80071C48    *target = &D_800D2DB8->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48    *target = &D_800D2DB8->unk_50.unk_14[group].unk_1C[slot];
     s32                 value = target->unk_C;
     s32                 rem;
     s32                 cut;
@@ -1258,7 +1258,7 @@ shows the change
 */
 s32 func_8009FC98( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 {
-    UnkUnit_80071C48    *target = &D_800D2DB8->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48    *target = &D_800D2DB8->unk_50.unk_14[group].unk_1C[slot];
     s32                 old = target->unk_14;
 
     target->unk_14 = old - unit->unk_DE[4] * D_8001CC84[id].unk_0 / 100;
@@ -1321,7 +1321,7 @@ func_8009FEE8
 */
 s32 func_8009FEE8( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 {
-    UnkUnit_80071C48 *target = &D_800D2DB8->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48 *target = &D_800D2DB8->unk_50.unk_14[group].unk_1C[slot];
 
     if ( func_8009EF48( unit, id, group, slot, 9 ) ) {
         target->unk_154 = target->unk_C;
@@ -1355,7 +1355,7 @@ s32 func_8009FFF0( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     UnkUnit_80071C48    *target;
 
     if ( func_8009EF48( unit, id, group, slot, 9 ) ) {
-        target = &ctx->unk_64[group].unk_1C[slot];
+        target = &ctx->unk_50.unk_14[group].unk_1C[slot];
         target->unk_154 = target->unk_C;
     } else {
         func_8009F398( unit, id, group, slot );
@@ -1374,7 +1374,7 @@ s32 func_800A00AC( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     UnkUnit_80071C48    *target;
 
     if ( func_8009EF48( unit, id, group, slot, 9 ) ) {
-        target = &ctx->unk_64[group].unk_1C[slot];
+        target = &ctx->unk_50.unk_14[group].unk_1C[slot];
         target->unk_154 = target->unk_C;
     } else {
         func_8009F188( unit, id, group, slot );
@@ -1473,7 +1473,7 @@ s32 func_800A0458( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     UnkUnit_80071C48    *target;
 
     if ( func_8009EF48( unit, id, group, slot, 9 ) ) {
-        target = &ctx->unk_64[group].unk_1C[slot];
+        target = &ctx->unk_50.unk_14[group].unk_1C[slot];
         target->unk_154 = target->unk_C;
     } else {
         func_8009F188( unit, id, group, slot );
@@ -1491,7 +1491,7 @@ Clears the fixed state bits of the unit of group and slot (func_80048FF8), start
 */
 s32 func_800A0514( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 {
-    func_80048FF8( &D_800D2DB8->unk_64[group].unk_1C[slot] );
+    func_80048FF8( &D_800D2DB8->unk_50.unk_14[group].unk_1C[slot] );
     func_8007D660( 0x35, group, slot, 0, 0, 0 );
     return func_8009F398( unit, id, group, slot );
 }
@@ -1535,7 +1535,7 @@ s32 func_800A0674( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
             func_8009EF48( unit, id, group, slot, D_800CA724[i] );
         }
     }
-    target = &ctx->unk_64[group].unk_1C[slot];
+    target = &ctx->unk_50.unk_14[group].unk_1C[slot];
     target->unk_154 = rand() % 9 + 1;
 }
 
@@ -1622,7 +1622,7 @@ of the groups in use (group -1) or of the group (slot -1); then updates every un
 
 NON_MATCHING: registers and one loop invariant: retail spills unit and keeps result in $fp
 (this the other way round), and in the party loop hoists only D_800CA72C's base, where this
-hoists &D_800CA72C[id] (US and EU both). Lane 64: grp = &ctx->unk_64[4] inside the party loop
+hoists &D_800CA72C[id] (US and EU both). Lane 64: grp = &ctx->unk_50.unk_14[4] inside the party loop
 gives retail's ctx + 0x1E64 base after the entry test (EU 40 -> 11 words, US 51 -> 47); an inline
 helper for the call, a target pointer and a grp set before the loop did not help
 ================
@@ -1639,14 +1639,14 @@ s32 func_800A0A54( UnkCtx_80071C48 *ctx )
     s32                 j;
     s32                 result;
 
-    unit = &ctx->unk_64[ctx->unk_2C].unk_1C[ctx->unk_30];
+    unit = &ctx->unk_50.unk_14[ctx->unk_2C].unk_1C[ctx->unk_30];
     id = unit->unk_128->unk_1;
     group = unit->unk_128->unk_4;
     slot = unit->unk_128->unk_6;
     if ( group == 4 ) {
         if ( slot == -1 ) {
             for ( g = 0; g < D_800D2E68; g++ ) {
-                grp = &ctx->unk_64[4];
+                grp = &ctx->unk_50.unk_14[4];
                 if ( grp->unk_1C[D_80134BD8.unk_0[g]].unk_C != 0 ) {
                     result = D_800CA72C[id]( unit, id, 4, D_80134BD8.unk_0[g] );
                 }
@@ -1655,15 +1655,15 @@ s32 func_800A0A54( UnkCtx_80071C48 *ctx )
             result = D_800CA72C[id]( unit, id, 4, slot );
         }
     } else if ( group == -1 ) {
-        for ( g = 0; g < ctx->unk_50; g++ ) {
-            k = ctx->unk_54[g];
-            grp = &ctx->unk_64[k];
+        for ( g = 0; g < ctx->unk_50.unk_0; g++ ) {
+            k = ctx->unk_50.unk_4[g];
+            grp = &ctx->unk_50.unk_14[k];
             for ( j = 0; j < grp->unk_A; j++ ) {
                 result = D_800CA72C[id]( unit, id, k, grp->unk_C[j] );
             }
         }
     } else if ( slot == -1 ) {
-        grp = &ctx->unk_64[group];
+        grp = &ctx->unk_50.unk_14[group];
         for ( j = 0; j < grp->unk_A; j++ ) {
             result = D_800CA72C[id]( unit, id, group, grp->unk_C[j] );
         }
@@ -1697,7 +1697,7 @@ func_8009EF48 by id's D_8001DA30 chance
 s32 func_800A0D48( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot, s32 bit )
 {
     UnkEntry_8001DA30   *entry = func_800A0D2C( id );
-    UnkUnit_80071C48    *target = &D_800D2DB8->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48    *target = &D_800D2DB8->unk_50.unk_14[group].unk_1C[slot];
 
     if ( bit == 9
          && ( func_800705D0( target->unk_1D, 0x1E ) || func_800705D0( target->unk_F5, 0xB ) ) ) {
@@ -1718,7 +1718,7 @@ The target's unk_154: func_8006C180 on unit's unk_DE[2] times id's D_8001DA30 va
 */
 s32 func_800A0E40( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 {
-    UnkUnit_80071C48    *target = &D_800D2DB8->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48    *target = &D_800D2DB8->unk_50.unk_14[group].unk_1C[slot];
     s32                 value;
 
     value = func_8006C180( unit->unk_DE[2] * func_800A0D2C( id )->unk_0, 10, 0 );
@@ -1736,7 +1736,7 @@ func_800A0EE8
 */
 s32 func_800A0EE8( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 {
-    UnkUnit_80071C48 *target = &D_800D2DB8->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48 *target = &D_800D2DB8->unk_50.unk_14[group].unk_1C[slot];
 
     target->unk_154 = -1;
     if ( !( target->unk_8->unk_88 & 0x8000 ) && func_800A0D48( target, id, group, slot, 9 ) ) {
@@ -1756,7 +1756,7 @@ then state bit 0x2E (ids below 21) or 0x2F, with a count of -4, the other cleare
 s32 func_800A0F88( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 {
     UnkEntry_8001DA30   *entry = func_800A0D2C( id );
-    UnkUnit_80071C48    *target = &D_800D2DB8->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48    *target = &D_800D2DB8->unk_50.unk_14[group].unk_1C[slot];
     s32                 old;
 
     func_80070600( target, target->unk_1D, 0xC );
@@ -1792,7 +1792,7 @@ s32 func_800A10E8( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 {
     UnkEntry_8001DA30   *entry = func_800A0D2C( id );
     UnkCtx_80071C48     *ctx = D_800D2DB8;
-    UnkUnit_80071C48    *target = &ctx->unk_64[group].unk_1C[slot];
+    UnkUnit_80071C48    *target = &ctx->unk_50.unk_14[group].unk_1C[slot];
     s32                 heal;
     s32                 old;
 
@@ -1848,8 +1848,8 @@ s32 func_800A1264( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 
     entry = func_800A0D2C( id );
     if ( id >= 21 ) {
-        for ( i = 0, sum = 0; i < ctx->unk_50; i++ ) {
-            grp = &ctx->unk_64[ctx->unk_54[i]];
+        for ( i = 0, sum = 0; i < ctx->unk_50.unk_0; i++ ) {
+            grp = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
             for ( j = 0; j < grp->unk_A; j++ ) {
                 target = &grp->unk_1C[grp->unk_C[j]];
                 if ( target->unk_8->unk_87 & 0x10 ) {
@@ -1871,7 +1871,7 @@ s32 func_800A1264( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     } else {
         heal = sum / D_800D2E68;
     }
-    target = &ctx->unk_64[group].unk_1C[slot];
+    target = &ctx->unk_50.unk_14[group].unk_1C[slot];
     if ( func_800705D0( target->unk_1D, 9 ) ) {
         heal = 0;
     }
@@ -1905,7 +1905,7 @@ last handler's result
 */
 s32 func_800A152C( UnkCtx_80071C48 *ctx )
 {
-    UnkUnit_80071C48    *unit = &ctx->unk_64[ctx->unk_2C].unk_1C[ctx->unk_30];
+    UnkUnit_80071C48    *unit = &ctx->unk_50.unk_14[ctx->unk_2C].unk_1C[ctx->unk_30];
     UnkGroup_80071C48   *grp;
     UnkUnit_80071C48    *target;
     s32                 id = (u8)( unit->unk_128->unk_1 % 21 );    // as 712B4's func_80084A88
@@ -1917,15 +1917,15 @@ s32 func_800A152C( UnkCtx_80071C48 *ctx )
 
     if ( func_800A0D2C( unit->unk_128->unk_1 )->unk_9 ) {
         for ( i = 0; i < D_800D2E68; i++ ) {
-            target = &ctx->unk_64[4].unk_1C[D_80134BD8.unk_0[i]];
+            target = &ctx->unk_50.unk_14[4].unk_1C[D_80134BD8.unk_0[i]];
             if ( target->unk_C != 0 || unit->unk_128->unk_1 == 0x25 ) {
                 result = D_800CAA84[id]( unit, unit->unk_128->unk_1, 4, D_80134BD8.unk_0[i] );
             }
         }
     } else {
-        for ( i = 0; i < ctx->unk_50; i++ ) {
-            group = ctx->unk_54[i];
-            grp = &ctx->unk_64[group];
+        for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+            group = ctx->unk_50.unk_4[i];
+            grp = &ctx->unk_50.unk_14[group];
             for ( j = 0; j < grp->unk_A; j++ ) {
                 result = D_800CAA84[id]( unit, unit->unk_128->unk_1, group, grp->unk_C[j] );
             }

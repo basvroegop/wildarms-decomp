@@ -58,7 +58,7 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             if ( obj->unk_A38.unk_14 == 12 ) {
                 func_8017C480( ctx, obj );
             } else if ( obj->unk_A38.unk_14 == 24 ) {
-                group = &ctx->unk_64[ctx->unk_54[0]];
+                group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
                 func_8017C528( ctx, unit, &group->unk_1C[group->unk_C[0]] );
             } else if ( obj->unk_A38.unk_14 == 26 ) {
                 func_8017C4E4( ctx, obj );

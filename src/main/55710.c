@@ -618,7 +618,7 @@ screen offsets (func_800678BC), and carves the pools: per buffer the POLY_FT3s, 
 DR_MODEs in D_800EB9D8 and the POLY_F3s and lines in D_80106538; the objects, models and parts
 in the second record of the field's D_800E1140 (marked in use and empty, as func_8002B510 does);
 the part data and vertices in D_800F7F28; the effects and unit objects in the overlay's work
-area; the party's animation buffers, and the party group ctx->unk_64[4]
+area; the party's animation buffers, and the party group ctx->unk_50.unk_14[4]
 ================
 */
 void func_800678EC( UnkCtx_80071C48 *ctx )
@@ -670,7 +670,7 @@ void func_800678EC( UnkCtx_80071C48 *ctx )
         ctx->unk_5D20[i] = (u8 *)D_8010EE30 + i * BTL_ANIM_BUF_SIZE;
     }
     D_800D3020 = pool;
-    ctx->unk_25E8 = &ctx->unk_64[4];
+    ctx->unk_25E8 = &ctx->unk_50.unk_14[4];
     D_800D3034 = 0;
 }
 
@@ -950,9 +950,9 @@ void func_80068108( void )
 ================
 func_800681C8
 
-Sets up the party group ctx->unk_64[4]: kind 4, D_800D2E68 members, then per member i its unit
-for character i of D_80133DD8 (stats, states, gauges; step handler func_800852A4, offsets
-(0, -50, 0) and (0, -70, -15))
+Sets up the party group ctx->unk_50.unk_14[4]: kind 4, D_800D2E68 members, then per member i its
+unit for character i of D_80133DD8 (stats, states, gauges; step handler func_800852A4,
+offsets (0, -50, 0) and (0, -70, -15))
 ================
 */
 s32 func_800681C8( UnkCtx_80071C48 *ctx )
@@ -965,7 +965,7 @@ s32 func_800681C8( UnkCtx_80071C48 *ctx )
     s32                 (*step)( s32 idx, UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 
     step = func_800852A4;
-    group = &ctx->unk_64[4];
+    group = &ctx->unk_50.unk_14[4];
     group->unk_0 = 4;
     group->unk_6 = 0;
     group->unk_8 = 0;
@@ -1029,37 +1029,22 @@ void func_80068394( void )
 {
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING (exact, parked), two open points:
-// - retail reaches ctx->unk_50 (the count), unk_54 (the list), unk_64 (the groups) and unk_25E4
-//   all from one pointer to ctx + 0x50, spilled to the stack: the code of an object at +0x50 whose
-//   address is taken. Exact with that pointer; the cast to the local stand-in type below is not
-//   source. Proposed: these members as one sub-object of UnkCtx_80071C48 (+0x50..+0x25E8), which
-//   changes some 400 sites in 36 files (header-lane decision)
-// - func_80087778's address is loaded in the loop into $a2, a reload register: a pseudo that got
-//   no register and is rematerialised, as for a local set at the top. Exact only with the local
-//   step (as func_800681C8 and func_80068D1C); decision S accepts it (EU (cdk) is exact with this
-//   draft), so only the first point keeps it parked
-typedef struct {
-    s32                 unk_0;          // ctx->unk_50
-    s32                 unk_4[4];       // ctx->unk_54
-    UnkGroup_80071C48   unk_14[5];      // ctx->unk_64
-    s32                 unk_2594;       // ctx->unk_25E4
-} UnkGroups_8006839C;
-
+// One pointer to the groups (ctx + 0x50) reaches the count, the list, the groups and unk_2594,
+// spilled to the stack, as retail. func_80087778's address is loaded in the loop into $a2, a
+// reload register: a pseudo with no register, rematerialised, as for a local set at the top
 /*
 ================
 func_8006839C
 
-Sets up the groups of the battle file D_800D2FB0 as ctx->unk_64[0..]: their list ctx->unk_54,
-then per group its record's units, each pointing at the record (unk_8), with its stats, states
-and gauges (99), its start from its slot (y at most 0), its offsets from the record, step
-handler func_80087778 and model id 3
+Sets up the groups of the battle file D_800D2FB0 as ctx->unk_50.unk_14[0..]: their list
+ctx->unk_50.unk_4, then per group its record's units, each pointing at the record (unk_8), with
+its stats, states and gauges (99), its start from its slot (y at most 0), its offsets from the
+record, step handler func_80087778 and model id 3
 ================
 */
 s32 func_8006839C( UnkCtx_80071C48 *ctx )
 {
-    UnkGroups_8006839C      *list;
+    UnkGroups_80071C48      *list;
     UnkFileGroup_800D2FB0   *rec;
     UnkFileSlot_800D2FB0    *slot;
     UnkGroup_80071C48       *group;
@@ -1068,10 +1053,11 @@ s32 func_8006839C( UnkCtx_80071C48 *ctx )
     s32                     i;
     s32                     j;
     s32                     n;
+    // decision S: the handler's address in a local, set at the top; US and EU (cdk) exact only so
     s32                     (*step)( s32 idx, UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 
     step = func_80087778;
-    list = (UnkGroups_8006839C *)&ctx->unk_50;
+    list = &ctx->unk_50;
     list->unk_0 = D_800D2FB0->unk_6;
     for ( i = 0; i < list->unk_0; i++ ) {
         list->unk_4[i] = i;
@@ -1138,9 +1124,6 @@ s32 func_8006839C( UnkCtx_80071C48 *ctx )
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006839C);
-#endif
 
 /*
 ================
@@ -1287,8 +1270,8 @@ void func_800689A4( UnkCtx_80071C48 *ctx, s32 what )
             unit = &ctx->unk_25E8->unk_1C[id];
             unit->unk_100 = 0;
         }
-        for ( i = 0; i < ctx->unk_50; i++ ) {
-            group = &ctx->unk_64[ctx->unk_54[i]];
+        for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+            group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
             for ( j = 0; j < group->unk_A; j++ ) {
                 id = group->unk_C[j];
                 unit = &group->unk_1C[id];
@@ -2229,8 +2212,8 @@ void func_8006AC30( UnkCtx_80071C48 *ctx, u8 *list, u8 n, s32 kind )
         count = n;
     } else {
         count = 0;
-        for ( i = 0; i < ctx->unk_50; i++ ) {
-            group = &ctx->unk_64[ctx->unk_54[i]];
+        for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+            group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
             for ( j = 0; j < group->unk_A; j++ ) {
                 unit = &group->unk_1C[group->unk_C[j]];
                 obj = &D_800D2C3C[unit->unk_1D0];
@@ -2245,8 +2228,8 @@ void func_8006AC30( UnkCtx_80071C48 *ctx, u8 *list, u8 n, s32 kind )
             count = 1;
         }
         avg = box[1].pad / count;
-        for ( i = 0; i < ctx->unk_50; i++ ) {
-            group = &ctx->unk_64[ctx->unk_54[i]];
+        for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+            group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
             for ( j = 0; j < group->unk_A; j++ ) {
                 unit = &group->unk_1C[group->unk_C[j]];
                 obj = &D_800D2C3C[unit->unk_1D0];

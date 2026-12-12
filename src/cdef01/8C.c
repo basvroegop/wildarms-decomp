@@ -992,7 +992,7 @@ s32 func_8017E80C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
         move->unk_4 = 32;
         live = 1;
         if ( i == rec->unk_4 - 1 ) {
-            group = &ctx->unk_64[unit->unk_128->unk_4];
+            group = &ctx->unk_50.unk_14[unit->unk_128->unk_4];
             for ( i = 0; i < group->unk_A; i++ ) {
                 func_800A1C3C( ctx, &group->unk_1C[group->unk_C[i]], unit );
             }
@@ -1712,7 +1712,7 @@ s32 func_80180490( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C4
     s32                     i;
     s32                     id;
 
-    group = &ctx->unk_64[ctx->unk_54[0]];
+    group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
     who = &group->unk_1C[group->unk_C[0]];
     for ( i = 0; i < 16; i++ ) {
         entries[i].unk_0 = 2;
@@ -1774,9 +1774,9 @@ void func_80180698( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     case 1:
         rec->unk_0++;
         entry = rec->unk_8;
-        for ( i = 0; i < ctx->unk_50; i++ ) {
-            k = ctx->unk_54[i];
-            group = &ctx->unk_64[k];
+        for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+            k = ctx->unk_50.unk_4[i];
+            group = &ctx->unk_50.unk_14[k];
             for ( j = 0; j < group->unk_A; j++ ) {
                 func_800890F8( func_80071AAC( &group->unk_1C[group->unk_C[j]] ), D_80180C68,
                                D_80180C88 );
@@ -1862,9 +1862,9 @@ void func_80180698( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             D_800D3034--;
             func_800889E8( ctx, 0x20, 6 );
             func_80079FE4( ctx, 1 );
-            for ( i = 0; i < ctx->unk_50; i++ ) {
-                k = ctx->unk_54[i];
-            group = &ctx->unk_64[k];
+            for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+                k = ctx->unk_50.unk_4[i];
+            group = &ctx->unk_50.unk_14[k];
                 for ( j = 0; j < group->unk_A; j++ ) {
                     func_80089394( func_80071AAC( &group->unk_1C[group->unk_C[j]] ) );
                 }

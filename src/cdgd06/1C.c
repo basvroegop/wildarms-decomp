@@ -63,7 +63,7 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             if ( obj->unk_A38.unk_14 == 74 ) {
                 unit->unk_18D++;
                 func_8017C558( ctx, obj );
-                group = &ctx->unk_64[ctx->unk_54[0]];
+                group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
                 func_8017C5A4( ctx, unit, &group->unk_1C[group->unk_C[0]] );
             }
         } else {
@@ -74,7 +74,7 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             if ( obj->unk_A38.unk_14 == 74 ) {
                 unit->unk_18D++;
                 func_8017C558( ctx, obj );
-                group = &ctx->unk_64[ctx->unk_54[0]];
+                group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
                 func_8017C5A4( ctx, unit, &group->unk_1C[group->unk_C[0]] );
             }
         }

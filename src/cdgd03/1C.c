@@ -79,13 +79,14 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                     ctx->unk_6EE4.unk_14.unk_2C.vy = ( obj->unk_0.unk_C.vy + 0x64 ) << 8;
                     ctx->unk_6EE4.unk_14.unk_2C.vz = ( obj->unk_0.unk_C.vz + 0x50 ) << 8;
                     func_8017C7F8( ctx, obj );
-                    for ( i = 0; i < ctx->unk_50; i++ ) {
+                    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
                         // RULE-EXCEPTION: R30, k holds the group index here and the
                         // animation row below, as in cdgd09's handler
-                        k = ctx->unk_54[i];
-                        group = &ctx->unk_64[k];
+                        k = ctx->unk_50.unk_4[i];
+                        group = &ctx->unk_50.unk_14[k];
                         for ( j = 0; j < group->unk_A; j++ ) {
-                            func_8017C97C( ctx, unit, &ctx->unk_64[k].unk_1C[group->unk_C[j]],
+                            func_8017C97C( ctx, unit,
+                                           &ctx->unk_50.unk_14[k].unk_1C[group->unk_C[j]],
                                            &obj->unk_0.unk_C );
                         }
                     }
@@ -100,16 +101,16 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                         func_8017C910( ctx, obj );
                     }
                     if ( obj->unk_A38.unk_14 == 45 ) {
-                        for ( i = 0; i < ctx->unk_50; i++ ) {
-                            k = ctx->unk_54[i];
-                            group = &ctx->unk_64[k];
+                        for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+                            k = ctx->unk_50.unk_4[i];
+                            group = &ctx->unk_50.unk_14[k];
                             for ( j = 0; j < group->unk_A; j++ ) {
                                 func_8017C97C( ctx, unit,
-                                               &ctx->unk_64[k].unk_1C[group->unk_C[j]],
+                                               &ctx->unk_50.unk_14[k].unk_1C[group->unk_C[j]],
                                                &obj->unk_0.unk_C );
                             }
                         }
-                        group = &ctx->unk_64[ctx->unk_54[0]];
+                        group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
                         func_8017D518( ctx, &group->unk_1C[group->unk_C[0]] );
                         func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
                     }

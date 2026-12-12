@@ -479,7 +479,7 @@ s32 func_8017CFD4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     s32                  done;
     s32                  i;
 
-    target = &ctx->unk_64[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6];
+    target = &ctx->unk_50.unk_14[unit->unk_128->unk_4].unk_1C[unit->unk_128->unk_6];
     done = 0;
     switch ( unit->unk_18D ) {
     case 0:

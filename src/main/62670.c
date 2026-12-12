@@ -230,7 +230,7 @@ s32 func_80073934( UnkCtx_80071C48 *ctx )
         group = &D_800D2FB0->unk_2C[D_800D2A60];
         if ( n < group->unk_0.unk_0 ) {
             slot = &group->unk_8C[n];
-            unit = &ctx->unk_64[D_800D2A60].unk_1C[n];
+            unit = &ctx->unk_50.unk_14[D_800D2A60].unk_1C[n];
             unit->unk_1D0 = D_800D2A64++;
             rec = &D_800D2C3C[unit->unk_1D0];
             tex = &rec->unk_5C;
@@ -296,8 +296,8 @@ s32 func_80073C2C( UnkCtx_80071C48 *ctx )
     switch ( ctx->unk_0 ) {
     case 0:
         done = 0;
-        for ( i = 0; i < ctx->unk_50; i++ ) {
-            group = &ctx->unk_64[ctx->unk_54[i]];
+        for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+            group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
             for ( j = 0; j < group->unk_A; j++ ) {
                 unit = &group->unk_1C[group->unk_C[j]];
                 obj = &D_800D2C3C[unit->unk_1D0];
@@ -663,7 +663,7 @@ s32 func_800748D0( UnkCtx_80071C48 *ctx )
 {
     UnkUnit_80071C48 *unit;
 
-    unit = &ctx->unk_64[ctx->unk_2C].unk_1C[ctx->unk_30];
+    unit = &ctx->unk_50.unk_14[ctx->unk_2C].unk_1C[ctx->unk_30];
     if ( func_8006F734( unit ) != 0 ) {
         if ( ctx->unk_0 == 0 ) {
             ctx->unk_0++;
@@ -711,15 +711,15 @@ s32 func_800749F4( UnkCtx_80071C48 *ctx )
             D_801179E8.unk_0 = 0;
             ctx->unk_0++;
             if ( D_800D2874 != 0 ) {
-                if ( ctx->unk_50 != 0 ) {
+                if ( ctx->unk_50.unk_0 != 0 ) {
                     Btl_SetState( ctx, 12 );
-                    func_800808E0( &ctx->unk_64[4].unk_1C[D_800D2874 - 1], 3 );
+                    func_800808E0( &ctx->unk_50.unk_14[4].unk_1C[D_800D2874 - 1], 3 );
                 }
                 D_800D2874 = 0;
             }
         }
     } else {
-        if ( ctx->unk_50 == 0 ) {
+        if ( ctx->unk_50.unk_0 == 0 ) {
             if ( D_8010E148 != 0 ) {
                 D_80133DD8.unk_6 = D_8010E148;
                 func_8002425C();
@@ -870,7 +870,7 @@ s32 func_80074F0C( UnkCtx_80071C48 *ctx )
         ctx->unk_0++;
         for ( i = 0; i < D_800D2E68; i++ ) {
             id = D_80134BD8.unk_0[i];
-            unit = &ctx->unk_64[4].unk_1C[id];
+            unit = &ctx->unk_50.unk_14[4].unk_1C[id];
             if ( func_8006F804( ctx, 4, id ) && !func_800705D0( unit->unk_1D, 5 ) ) {
                 found = 0;
             }
@@ -898,7 +898,7 @@ s32 func_80074F0C( UnkCtx_80071C48 *ctx )
             break;
         }
         id = D_80134BD8.unk_0[i];
-        unit = &ctx->unk_64[4].unk_1C[id];
+        unit = &ctx->unk_50.unk_14[4].unk_1C[id];
         if ( func_8006F804( ctx, 4, id ) && !func_800705D0( unit->unk_1D, 5 ) ) {
             D_800D2A78 = func_800467C4( id, D_800D2A74 );
             if ( D_800D2A78 != 0 ) {
@@ -925,7 +925,7 @@ s32 func_80074F0C( UnkCtx_80071C48 *ctx )
             }
             for ( i = 0; i < D_800D2E68; i++ ) {
                 id = D_80134BD8.unk_0[i];
-                unit = &ctx->unk_64[4].unk_1C[id];
+                unit = &ctx->unk_50.unk_14[4].unk_1C[id];
                 if ( unit->unk_C && func_800705D0( unit->unk_F5, 12 ) ) {
                     if ( func_8006C054( 100, 25 ) ) {
                         ctx->unk_40 *= 2;
@@ -995,7 +995,7 @@ s32 func_80075358( UnkCtx_80071C48 *ctx )
         if ( D_8010DFB8.unk_D8 == 0 ) {
             if ( ctx->unk_38 & 0x10 ) {
                 ctx->unk_0 = 3;
-                group = &ctx->unk_64[ctx->unk_54[0]];
+                group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
                 slot = group->unk_C[0];
                 unit = &group->unk_1C[slot];
                 func_8006DCA0( ctx, unit->unk_1D0, unit->unk_18C - 1, 4 );
@@ -1005,7 +1005,7 @@ s32 func_80075358( UnkCtx_80071C48 *ctx )
         }
         break;
     case 3:
-        group = &ctx->unk_64[ctx->unk_54[0]];
+        group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
         slot = group->unk_C[0];
         // RULE-EXCEPTION: R25, retail passes group too; the callee reads only the unit (5BA18.h)
         if ( func_80071AAC( &group->unk_1C[slot], group )->unk_A38.unk_C & 1 ) {

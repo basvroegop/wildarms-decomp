@@ -343,8 +343,8 @@ void func_800903C0( u_long **ot, s32 buf )
         for ( i = 0; i < D_800D2E68; i++ ) {
             func_8009007C( ctx, &ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]] );
         }
-        for ( i = 0; i < ctx->unk_50; i++ ) {
-            group = &ctx->unk_64[ctx->unk_54[i]];
+        for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+            group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
             for ( j = 0; j < group->unk_A; j++ ) {
                 func_8009007C( ctx, &group->unk_1C[group->unk_C[j]] );
             }
@@ -1154,7 +1154,7 @@ void func_80092928( unkWindow_t *win )
         D_800D2AF4 = D_800D2AF0 = func_8006E36C();
     } else {
         D_800D2AF4 = 4;
-        D_800D2AF0 = ctx->unk_50;
+        D_800D2AF0 = ctx->unk_50.unk_0;
     }
     func_8007E160( D_800D2AF8, D_800D2B00, ctx );
     func_80057DEC( win, D_800D2AF0_panels, 0 );
@@ -1306,7 +1306,7 @@ s32 func_80092E0C( unkWindow_t *win, u_long *ot )
 
     panel = &win->unk_0;
     ctx = D_800D2DB8;
-    n = ctx->unk_50;
+    n = ctx->unk_50.unk_0;
     if ( panel->unk_0 != 3 ) {
         return;
     }
@@ -1314,9 +1314,9 @@ s32 func_80092E0C( unkWindow_t *win, u_long *ot )
     if ( !( win->unk_1C & 0x40000000 ) && D_800D2C58->unk_2 >= 0 ) {
         win->unk_24[0] = D_800D2C58->unk_2;
     }
-    for ( i = 0; i < ctx->unk_50; i++ ) {
-        g = ctx->unk_54[i];
-        group = &ctx->unk_64[g];
+    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
+        g = ctx->unk_50.unk_4[i];
+        group = &ctx->unk_50.unk_14[g];
         D_800D2554.unk_0 = -8;
         func_80057704( 10, i * 12 + 9, D_800D2558, 0, D_8001A434[group->unk_8] );
         D_800D2554.unk_0 = 8;
@@ -1348,12 +1348,12 @@ s32 func_80092E0C( unkWindow_t *win, u_long *ot )
         if ( win->unk_20 == 800 ) {
             if ( win->unk_1C & 0x400 ) {
                 for ( i = 0; i < n; i++ ) {
-                    g = ctx->unk_54[i];
-                    func_8007E088( ot, panel, ctx->unk_64[g].unk_1C[0].unk_1D0, -1 );
+                    g = ctx->unk_50.unk_4[i];
+                    func_8007E088( ot, panel, ctx->unk_50.unk_14[g].unk_1C[0].unk_1D0, -1 );
                 }
             } else {
-                g = ctx->unk_54[win->unk_24[0]];
-                func_8007E088( ot, panel, ctx->unk_64[g].unk_1C[0].unk_1D0, -1 );
+                g = ctx->unk_50.unk_4[win->unk_24[0]];
+                func_8007E088( ot, panel, ctx->unk_50.unk_14[g].unk_1C[0].unk_1D0, -1 );
             }
         }
         if ( win->unk_20 == 801 ) {
@@ -1362,25 +1362,25 @@ s32 func_80092E0C( unkWindow_t *win, u_long *ot )
         if ( win->unk_20 == 802 ) {
             if ( win->unk_1C & 0x400 ) {
                 for ( i = 0; i < n; i++ ) {
-                    g = ctx->unk_54[i];
-                    count = ctx->unk_64[g].unk_A;
+                    g = ctx->unk_50.unk_4[i];
+                    count = ctx->unk_50.unk_14[g].unk_A;
                     for ( j = 0; j < count; j++ ) {
-                        s = ctx->unk_64[g].unk_C[j];
-                        func_8007E088( ot, panel, ctx->unk_64[g].unk_1C[s].unk_1D0, -1 );
+                        s = ctx->unk_50.unk_14[g].unk_C[j];
+                        func_8007E088( ot, panel, ctx->unk_50.unk_14[g].unk_1C[s].unk_1D0, -1 );
                     }
                 }
             } else if ( win->unk_1C & 0x800 ) {
                 i = win->unk_24[1];
-                g = ctx->unk_54[i];
-                count = ctx->unk_64[g].unk_A;
+                g = ctx->unk_50.unk_4[i];
+                count = ctx->unk_50.unk_14[g].unk_A;
                 for ( j = 0; j < count; j++ ) {
-                    s = ctx->unk_64[g].unk_C[j];
-                    func_8007E088( ot, panel, ctx->unk_64[g].unk_1C[s].unk_1D0, -1 );
+                    s = ctx->unk_50.unk_14[g].unk_C[j];
+                    func_8007E088( ot, panel, ctx->unk_50.unk_14[g].unk_1C[s].unk_1D0, -1 );
                 }
             } else {
-                g = ctx->unk_54[D_800D2AF8[win->unk_24[1]]];
-                s = ctx->unk_64[g].unk_C[D_800D2B00[win->unk_24[1]]];
-                func_8007E088( ot, panel, ctx->unk_64[g].unk_1C[s].unk_1D0, -1 );
+                g = ctx->unk_50.unk_4[D_800D2AF8[win->unk_24[1]]];
+                s = ctx->unk_50.unk_14[g].unk_C[D_800D2B00[win->unk_24[1]]];
+                func_8007E088( ot, panel, ctx->unk_50.unk_14[g].unk_1C[s].unk_1D0, -1 );
             }
         }
         func_80057424( 0x380, 0x100 );
