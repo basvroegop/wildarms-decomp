@@ -2142,8 +2142,6 @@ s32 func_800708E0( UnkCtx_80071C48 *ctx, s32 group, s32 slot, s32 kind )
     return ok;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_800709D0);
-#ifdef NON_MATCHING
 /*
 ================
 func_800709D0
@@ -2153,20 +2151,13 @@ command is of kind 1 can, by the D_800C8F84 chance of its unk_DE[8], state bit 0
 unk_F5 with its unk_C at colour 2 of its unk_10 (func_8004600C), the battle's state bit 5, or,
 for a target of kind 1, unk_F9 3 or a command 15 at full unk_C. Sets or clears unit's flag 0x1
 by it, and a blocking target gets func_800808A8( 8 )
-
-NON_MATCHING: one instruction short. Retail tests the command's kind with xori/bnez and jumps to the
-flag-clearing store when it is not 1 (as a branch on a materialised == does); this compare
-branches to the if ( block ) test instead. Tried: an explicit ^, the set/clear inside the kind
-test with its own else, and the kind folded into the set test
-Lane 21: a static inline returning cmd->unk_0 == 1 gives retail's xori/bnez (3 words left: the
-branch is not threaded past the if ( block ) test); block = unk_0 == 1; if ( block ) threads but
-drops the block = 0 at the top. A one-case switch, an else { block = 0; }: flat
 ================
 */
 s32 func_800709D0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 slot )
 {
     UnkUnit_80071C48 *target;
     s32 block;
+    s32 kind1;      // the target's command is of kind 1 (EU exact with it too)
 
     block = 0;
     if ( group != 4 ) {
@@ -2174,7 +2165,8 @@ s32 func_800709D0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 
         return 0;
     }
     target = &ctx->unk_64[group].unk_1C[slot];
-    if ( target->unk_128->unk_0 == 1 ) {
+    kind1 = target->unk_128->unk_0 == 1;
+    if ( kind1 ) {
         block = func_8006C054( 100, D_800C8F84[target->unk_DE[8]] );
         if ( func_800705D0( target->unk_1D, 0x12 ) ) {
             block = 1;
@@ -2194,9 +2186,11 @@ s32 func_800709D0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 
                 block = 1;
             }
         }
-    }
-    if ( block ) {
-        unit->unk_100 |= 1;
+        if ( block ) {
+            unit->unk_100 |= 1;
+        } else {
+            unit->unk_100 &= ~1;
+        }
     } else {
         unit->unk_100 &= ~1;
     }
@@ -2205,7 +2199,6 @@ s32 func_800709D0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 
     }
     return block;
 }
-#endif
 
 #ifdef NON_MATCHING
 /*
