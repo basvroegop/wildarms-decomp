@@ -487,6 +487,12 @@ INCLUDE_RODATA("asm/opening/nonmatchings/3B9C", D_80142064);
 //   way round, and fills the delay slot of the D_801769FC test from the fall-through).
 //   Tried: statement order of the first block and of semi = 0, declaration order of the loop
 //   counters, a separate row/column pair for the search.
+//   Lane 66: sched1 moves semi = 0 (a pseudo that crosses calls, so free to move) down into the
+//   load delay of D_800D2C4E, wherever it stands in the first block; retail's store stays first,
+//   so something in retail's source ties it there. In the search retail gives the hoisted
+//   invariants (&D_801DCAD0, the row) the lower registers and the counters k, l the higher:
+//   global-alloc ranks the counters lower in retail. Tried also: k counting down.
+//   With u32 for D_800D2C50 the permuter score drops from 1335 to 530.
 // The images and sounds in OP0.BIN, which main loads to 0x80080000 (placeholder name, R7)
 static u8 *const D_80142068[] = {
     (u8 *)0x80080000, (u8 *)0x800AED74, (u8 *)0x800AF36C, (u8 *)0x800AFCDC,
