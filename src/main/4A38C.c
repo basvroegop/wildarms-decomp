@@ -1462,9 +1462,10 @@ void func_8005E17C( unkWindow_t *win, u_long *ot )
     s32             id;
     s32             i;
     s32             pose;
-    s32             col;    // the face's first column in the face sheet, in 8-pixel units
-    s32             face;
+    s32             col;    // the n's first column in the n sheet, in 8-pixel units
+    s32             n;
     s32             count;
+    s32             y;      // the cursor's row, in pixels
     // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
     // R36: declared, unused
     RECT            rect;
@@ -1473,8 +1474,9 @@ void func_8005E17C( unkWindow_t *win, u_long *ot )
     ch = &D_80133DD8.unk_14[id];
     if ( win->unk_0.unk_0 == 3 ) {
         func_80057ADC( ot, &win->unk_0 );
-        if ( D_800D2D5A > D_800D2F88 ) {
-            func_80057A7C( ( D_800D2F88 - 1 ) * ( win->unk_24[0] * 12 ) / ( D_800D2D5A - 1 ) + 12 );
+        if ( D_800D2F88 < D_800D2D5A ) {
+            y = win->unk_24[0] * 12;
+            func_80057A7C( y * ( D_800D2F88 - 1 ) / ( D_800D2D5A - 1 ) + 12 );
         }
         func_80046274( ch, D_800D2C58->unk_6, win->unk_24[0] );
         func_80057310( 14, 44, 16, 8, 40, 16, 0x3C0, 0x107 );
@@ -1489,10 +1491,10 @@ void func_8005E17C( unkWindow_t *win, u_long *ot )
         }
         func_80057310( 16, 172, 24, 8, 56, 0, 0x3C0, 0x107 );
         func_80057424( 0x380, 0x100 );
-        face = func_80045F84( id );
+        n = func_80045F84( id );
         pose = func_80045FB0( ch->unk_4, ch->unk_6, ch->unk_1 );
-        col = face % 2 * 9;
-        func_80057310( 16, 8, 24, 32, ( pose * 3 + col ) * 8, face / 2 * 32 + 192, face * 16,
+        col = n % 2 * 9;
+        func_80057310( 16, 8, 24, 32, ( pose * 3 + col ) * 8, n / 2 * 32 + 192, n * 16,
                        0x1EC );
         func_80057424( 0x3C0, 0x1C0 );
         for ( i = 0; i < 8; i++ ) {
@@ -1501,6 +1503,8 @@ void func_8005E17C( unkWindow_t *win, u_long *ot )
             }
         }
         func_80057424( 0x380, 0x100 );
+        // RULE-EXCEPTION: R30, i is the equipment slot here and below: retail loads it into the
+        // loop index's register (s3); a slot local of its own stays in v0
         i = D_800D2C58->unk_6;
         if ( ch->unk_24[i] >= 0 ) {
             func_80057310( 16, 68, 12, 12, ch->unk_24[i] % 20 * 12, ch->unk_24[i] / 20 * 12,
@@ -1514,21 +1518,23 @@ void func_8005E17C( unkWindow_t *win, u_long *ot )
             }
         }
         if ( D_801064C0[0][i] != D_801064C0[1][i] ) {
-            for ( face = 0; ; face++ ) {
-                if ( D_80011B4C[D_801064C0[0][8]][face] == ' '
-                     || D_80011B4C[D_801064C0[0][8]][face] == '\0' ) {
+            // the width of the condition word: a flat index into the 7-byte rows and a test at the
+            // top (retail indexes row * 7 + n every pass and tests before the jump back)
+            for ( n = 0; ; n++ ) {
+                if ( D_80011B4C[0][D_801064C0[0][8] * 7 + n] == ' '
+                     || D_80011B4C[0][D_801064C0[0][8] * 7 + n] == '\0' ) {
                     break;
                 }
             }
-            func_80057310( face * 8 + 48, i * 10 + 91, 8, 12, ( D_801322B8.unk_0 << 1 & 0x18 ) + 176,
+            func_80057310( n * 8 + 48, i * 10 + 91, 8, 12, ( D_801322B8.unk_0 << 1 & 0x18 ) + 176,
                            D_801064C0[0][i] > D_801064C0[1][i] ? 20 : 8, 0x3D0, 0x109 );
         }
         func_80057424( 0x380, 0x100 );
         for ( i = 0; i < D_800D2F88; i++ ) {
             if ( D_80104E00[i + win->unk_22] != 0 && i + win->unk_22 < 64 ) {
-                face = D_80133DD8.unk_174[D_8010E6C0[i + win->unk_22]];
-                func_80057310( 140, i * 12 + 12, 12, 12, face % 20 * 12, face / 20 * 12,
-                               D_80011C3C[face]->unk_0 * 16, 0x1F3 );
+                n = D_80133DD8.unk_174[D_8010E6C0[i + win->unk_22]];
+                func_80057310( 140, i * 12 + 12, 12, 12, n % 20 * 12, n / 20 * 12,
+                               D_80011C3C[n]->unk_0 * 16, 0x1F3 );
             }
         }
         func_80057424( 0x340, 0x100 );
@@ -1577,8 +1583,8 @@ void func_8005E17C( unkWindow_t *win, u_long *ot )
         D_800D2554.unk_0 = -7;
         for ( i = 0; i < D_800D2F88; i++ ) {
             if ( D_80104E00[i + win->unk_22] != 0 && i + win->unk_22 < 64 ) {
-                face = D_80133DD8.unk_174[D_8010E6C0[i + win->unk_22]];
-                func_80057704( 152, i * 12 + 13, D_800D2558, 0, D_80011C3C[face]->unk_1 );
+                n = D_80133DD8.unk_174[D_8010E6C0[i + win->unk_22]];
+                func_80057704( 152, i * 12 + 13, D_800D2558, 0, D_80011C3C[n]->unk_1 );
             }
         }
         func_80057424( 0x3C0, 0x100 );
@@ -1587,8 +1593,11 @@ void func_8005E17C( unkWindow_t *win, u_long *ot )
     }
 }
 #else
-// Not matched (draft): 2 spots: the scroll-bar product (F88 - 1 folded into the 12) and the
-// name-width loop (a pointer giv where retail indexes)
+// Not matched (draft): byte-exact apart from string pooling. Its own "%2d" (0x800D26BC) pools
+// with func_8005B5F8's "%2d" (0x800D2698) in this unit, which shifts its .sdata literals by 4
+// (with B5F8's literal changed, make diff says MATCH). It becomes exact once the CBB8 | E17C cut
+// (0x8005D5F8 or 0x8005DE0C, AGENTS.md section 6 item 3) puts it in a file without B5F8: both
+// positions do. EU (cdk): frame 80 = 80, 36 words off.
 
 // interim: the .sdata literals of func_8005E17C, named while it is still asm (its C will
 // use them as string literals)
