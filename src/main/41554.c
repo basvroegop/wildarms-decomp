@@ -1965,6 +1965,10 @@ INCLUDE_ASM("asm/main/nonmatchings/41554", func_80056510);
 // prototype"), and since every unit includes main.h, the definition cannot be compiled without
 // that prototype short of a second declaration. The callers' extension (lhu, ori 0x8, sll/sra 16)
 // needs the s16 prototype or a cast at each call.
+// EU check (lane decision-A2, 2026-12-12): two sources are exact in US (2.7.2) and EU (cdk), with
+// all C functions unchanged: (1) menu_window.h's s16 prototype hidden from this unit by a guard
+// and flags defined as s32 here; (2) an s32 prototype everywhere and (s16)( unk_8 | 0x8 ) at the
+// four calls (472B0 x3, 7EDCC x1). EU's callers extend as US's do, so EU does not decide: open.
 /*
 ================
 func_80056510
