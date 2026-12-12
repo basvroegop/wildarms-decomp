@@ -1,6 +1,8 @@
 // 74684.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
 
 #define D_800D2DF4_AS_FIELDS    /* decision N: see 7EDCC.h */
+#define D_8010E14C_AS_MEMBER    /* decision R: see 74684.h */
+#define D_8010DFB8_AS_EXT       /* decision R: see game_state.h */
 #include "common.h"
 #include "main/main.h"
 
@@ -11,6 +13,11 @@
 // own gives retail's store order in func_8008225C and func_800871B4 (GCC's alias rule, a fixed
 // scalar against a varying struct reference)
 extern s16              D_800D2DFA;     // RULE-EXCEPTION: R2, decision N (see above)
+// BUG: this unit was compiled against a larger D_8010DFB8 that holds D_8010E14C at +0x194
+// (decision R): func_80086880 increments it through a register holding its address, which GCC 2.7
+// does only for a member of an object that is not small data (loose: lw/sw on the symbol), and
+// EU's code adds +0x194 to the address of D_8010DFB8
+extern unk8010DFB8Ext_t D_8010DFB8;     // RULE-EXCEPTION: R2, decision R
 
 CVECTOR D_800D287C = { 0x20, 0x00, 0x40, 0x00 };
 
@@ -705,11 +712,6 @@ s32 func_80086620( UnkPartData_80078DB0 *line, s32 n, UnkObj_8008E14C *obj )
     return live;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: two residues. (1) Retail increments D_8010E14C through a register holding its
-// address, as GCC does for a member of a larger object: exact as D_8010DFB8 + 0x194, which waits
-// on the deferred extent of the D_8010DFB8 block (AGENTS.md). (2) In the case-0 loop GCC puts the
-// unit pointer in $v0 where retail has $v1 (3 words); declaration orders tried.
 /*
 ================
 func_80086880
@@ -726,8 +728,9 @@ s32 func_80086880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     UnkPart_80078DB0        *part;
     UnkPartData_80078DB0    *lines;
     UnkGroup_80071C48       *group;
-    UnkUnit_80071C48        *target;
-    UnkUnit_80071C48        *member;
+    // RULE-EXCEPTION: R30: the command's target unit, and in the case-0 loop each group member;
+    // a member local of its own takes $v0 there where retail has $v1 (global allocation)
+    UnkUnit_80071C48        *other;
     UnkCmd_8008EE10         *cmd;
     s32                     g;
     s32                     slot;
@@ -748,9 +751,9 @@ s32 func_80086880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                     group = &ctx->unk_50.unk_14[g];
                     for ( j = 0; j < group->unk_A; j++ ) {
                         slot = group->unk_C[j];
-                        member = &group->unk_1C[slot];
-                        member->unk_18D = 0;
-                        member->unk_18E = 0;
+                        other = &group->unk_1C[slot];
+                        other->unk_18D = 0;
+                        other->unk_18E = 0;
                         func_8006F600( g, slot );
                     }
                 }
@@ -764,10 +767,10 @@ s32 func_80086880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             }
             break;
         }
-        target = &ctx->unk_25E8->unk_1C[unit->unk_12E];
-        if ( target->unk_128->unk_0 == 3 ) {
+        other = &ctx->unk_25E8->unk_1C[unit->unk_12E];
+        if ( other->unk_128->unk_0 == 3 ) {
             unit->unk_18D = 10;
-            kind = target->unk_0;
+            kind = other->unk_0;
             if ( unit->unk_100 & 0x880 ) {
                 kind = 2;
             }
@@ -782,7 +785,7 @@ s32 func_80086880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 func_800A2968( ctx, unit );
                 break;
             }
-        } else if ( target->unk_128->unk_0 == 5 ) {
+        } else if ( other->unk_128->unk_0 == 5 ) {
             unit->unk_18D = 10;
             func_800A2968( ctx, unit );
         } else {
@@ -791,7 +794,7 @@ s32 func_80086880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             obj->unk_0.unk_0 = 0;
             func_800641E0( 0x34 );
         }
-        D_8010E14C++;
+        D_8010DFB8.unk_194++;
         break;
     case 1:
         if ( func_8007BD28( ctx ) ) {
@@ -843,10 +846,7 @@ s32 func_80086880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             func_800641E0( 0x34 );
         }
         break;
-    case 11: {
-        MATRIX              shape = { { { 2, 0, 0 }, { 0, 1, 0 }, { 1, 1, 2 } }, { 0, 0, 0 } };
-        CVECTOR             pair;
-
+    case 11:
         if ( unit->unk_100 & 0x1000 ) {
             unit->unk_18D++;
             break;
@@ -856,13 +856,18 @@ s32 func_80086880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             unit->unk_18D = 14;
             break;
         }
-        pair = D_800D287C;
-        for ( i = 0; i < 3; i++ ) {
-            for ( j = 0; j < 3; j++ ) {
-                shape.m[i][j] *= obj->unk_0.unk_1C.vy;
+        {
+            MATRIX  shape = { { { 2, 0, 0 }, { 0, 1, 0 }, { 1, 1, 2 } }, { 0, 0, 0 } };
+            CVECTOR pair;
+
+            pair = D_800D287C;
+            for ( i = 0; i < 3; i++ ) {
+                for ( j = 0; j < 3; j++ ) {
+                    shape.m[i][j] *= obj->unk_0.unk_1C.vy;
+                }
             }
+            func_800890F8( obj, shape, pair );
         }
-        func_800890F8( obj, shape, pair );
         obj->unk_0.unk_1C.vy -= 0x100;
         if ( obj->unk_0.unk_1C.vy > 0 ) {
             break;
@@ -877,12 +882,12 @@ s32 func_80086880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         obj->unk_0.unk_1C.vx = 0;
         unit->unk_18D++;
         break;
-    }
     case 12:
         obj->unk_A54 = 0;
         // fall through
     case 13:
-        cmd = ctx->unk_25E8->unk_1C[unit->unk_12E].unk_128;
+        other = &ctx->unk_25E8->unk_1C[unit->unk_12E];
+        cmd = other->unk_128;
         if ( cmd->unk_0 == 3 && ( cmd->unk_1 == 0x3E || cmd->unk_1 == 0x5F )
              && unit->unk_8->unk_85 ) {
             unit->unk_10C = 100;
@@ -891,8 +896,10 @@ s32 func_80086880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         ctx->unk_3C += unit->unk_8->unk_7E;
         ctx->unk_40 += unit->unk_8->unk_7C;
         ctx->unk_44 += unit->unk_1D4;
-        if ( ( ctx->unk_38 & 0x10 ) && !( ctx->unk_38 & 0x20 ) ) {
-            ctx->unk_40 = 0;
+        if ( ctx->unk_38 & 0x10 ) {
+            if ( !( ctx->unk_38 & 0x20 ) ) {
+                ctx->unk_40 = 0;
+            }
         }
         if ( func_8006C054( 100, unit->unk_10C ) && ctx->unk_4F < 6 ) {
             ctx->unk_48[ctx->unk_4F] = unit->unk_10B;
@@ -910,11 +917,6 @@ s32 func_80086880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         break;
     }
 }
-#else
-INCLUDE_RODATA("asm/main/nonmatchings/74684", D_8001EC08);
-
-INCLUDE_ASM("asm/main/nonmatchings/74684", func_80086880);
-#endif
 
 /*
 ================

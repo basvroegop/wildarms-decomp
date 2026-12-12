@@ -20,7 +20,11 @@ extern u8   D_800D2AB8;             // .sbss (tentative definition in 74684.c); 
 
 // read only by this unit's C so far (owners open)
 extern s32  D_800D2E50;             // .sbss common; func_80085EA8 sets it to 12 with D_800D2D78
+// D_8010E14C: 74684 was compiled against a larger D_8010DFB8 that holds it at +0x194 (decision R
+// in AGENTS.md, game_state.h's unk8010DFB8Ext_t): 74684.c defines D_8010E14C_AS_MEMBER
+#ifndef D_8010E14C_AS_MEMBER
 extern s32  D_8010E14C;             // counted by func_80086880 (next to 62670's D_8010E148)
+#endif
 
 //
 // 74684.c
