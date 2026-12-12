@@ -106,7 +106,6 @@ tool's name (D_80017FD0) and the character's four tools with the cursor, else a 
 portrait, dimmed to a quarter by the func_80050E4C / func_8003050C tests.
 ================
 */
-#ifdef NON_MATCHING
 void func_800623DC( unkWindow_t *win, u_long *ot )
 {
     unkPanel_t *panel;
@@ -163,30 +162,15 @@ void func_800623DC( unkWindow_t *win, u_long *ot )
         }
         face = func_80045F84( win->unk_20 );
         if ( D_800D2E12 || func_80050E4C( 0x1F7 ) ) {
-            if ( func_80050E4C( win->unk_20 + 500 ) ) {
-                panel->unk_6 = shade / 4;
-            } else {
-                panel->unk_6 = shade;
-            }
-        } else if ( !func_8003050C( win->unk_20 ) ) {
-            panel->unk_6 = shade / 4;
+            panel->unk_6 = func_80050E4C( win->unk_20 + 500 ) ? shade / 4 : shade;
         } else {
-            panel->unk_6 = shade;
+            panel->unk_6 = func_8003050C( win->unk_20 ) ? shade : shade / 4;
         }
         func_80057310( 12, 8, 24, 32, face % 2 * 72, face / 2 * 32 + 192, face * 16, 0x1EC );
         func_80057424( 0x3C0, 0x1C0 );
         panel->unk_6 = shade;
     }
 }
-#else
-// Not matched (6 words): with the RECT of B3 (EU keeps the same 8 bytes) the frame and the
-// registers are retail's. Left: the two dimming paths join in one store of shade / 4 or shade
-// (srl), where here each path stores. Tried (2026-12-03): a dim local with one ternary store, the
-// dimming test as one ?: condition (both move registers); a permuter run found no exact state.
-// (With D_800D2554 an aggregate, 10770.h, its store stays above the load of win->unk_24[0] as
-// in retail.)
-INCLUDE_ASM("asm/main/nonmatchings/515FC", func_800623DC);
-#endif
 
 RECT D_800C8B14_rects[] = {};
 unkWindowHandler_t D_800C8B14[6] = {
