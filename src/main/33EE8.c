@@ -1379,8 +1379,6 @@ s32 func_800470BC( UnkStruct_800139CC *rec )
     return D_80133DD8.unk_274[D_800D2C58->unk_C];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80047114);
-#ifdef NON_MATCHING
 /*
 ================
 func_80047114
@@ -1391,12 +1389,7 @@ cleared instead), then heals unk_4 by unk_8[0] (0xFFFF: three times the unit's u
 clearing state bit 9) and unk_8 by unk_8[1], up to unk_6 and unk_A. In battle the party units
 follow and show it (not while state bit 9, or 1 for unk_4, is set); elsewhere ids 0..2 skip a
 character with flag 0x40. Then the entry is used up (2 once none are left) and the item list
-redone; 0 when nothing changed
-
-NON_MATCHING: 28 words, registers only (call set, CFG, frame and size match). Separate locals for
-the two amounts and the two old values (R30) fix ctx, unit and the olds; left: hp takes s2 where
-retail has s1 (the unit->unk_1D address takes s1), and the MP clamp reloads unk_8 where retail
-reuses the sum
+redone; 0 when nothing changed. oldHp/oldMp: invented names (guess: unk_4/unk_8 are HP and MP)
 ================
 */
 s32 func_80047114( s32 id, s32 mode, s32 target )
@@ -1408,8 +1401,7 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
     s32 result;
     s32 first;
     s32 end;
-    s32 hp;
-    s32 mp;
+    s32 n;
     s32 oldHp;
     s32 oldMp;
     s32 i;
@@ -1437,18 +1429,18 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
             oldHp = unit->unk_4->unk_4;
             if ( e->unk_8[0] != 0 ) {
                 if ( e->unk_8[0] == 0xFFFF ) {
-                    hp = unit->unk_DE[1] * 3;
+                    n = unit->unk_DE[1] * 3;
                     func_80070670( unit, unit->unk_1D, 9 );
                 } else {
-                    hp = e->unk_8[0];
+                    n = e->unk_8[0];
                 }
                 if ( func_800705D0( unit->unk_1D, 9 ) ) {
-                    hp = 0;
+                    n = 0;
                 }
                 if ( func_800705D0( unit->unk_1D, 1 ) ) {
-                    hp = 0;
+                    n = 0;
                 }
-                if ( ( unit->unk_4->unk_4 += hp ) > unit->unk_4->unk_6 ) {
+                if ( ( unit->unk_4->unk_4 += n ) > unit->unk_4->unk_6 ) {
                     unit->unk_4->unk_4 = unit->unk_4->unk_6;
                 }
                 func_800700E4( unit );
@@ -1457,11 +1449,11 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
             }
             oldMp = unit->unk_4->unk_8;
             if ( e->unk_8[1] != 0 ) {
-                mp = e->unk_8[1];
+                n = e->unk_8[1];
                 if ( func_800705D0( unit->unk_1D, 9 ) ) {
-                    mp = 0;
+                    n = 0;
                 }
-                if ( ( unit->unk_4->unk_8 += mp ) > unit->unk_4->unk_A ) {
+                if ( ( unit->unk_4->unk_8 += n ) > unit->unk_4->unk_A ) {
                     unit->unk_4->unk_8 = unit->unk_4->unk_A;
                 }
                 func_80070160( unit );
@@ -1507,7 +1499,6 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
     }
     return result;
 }
-#endif
 
 /*
 ================
