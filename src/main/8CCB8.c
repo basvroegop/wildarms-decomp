@@ -24,10 +24,13 @@ s16     D_800D2C84;
 s16     D_800D2C40;
 s16     D_800D2C4A;
 
-// .sbss (D_800D2B20 is this unit's own: the asm reaches its bytes as $gp + 1 and + 2, which aspsx
-// does only in the unit's own section, never in a common)
-CVECTOR D_800D2B20;
-s16     D_800D2B28;
+// .sbss, in retail order (func_800A4794 and func_800A5AC4 reach D_800D2B20's bytes as $gp + 1
+// and + 2, which aspsx does only in the unit's own section, never in a common)
+static CVECTOR D_800D2B20;  // a colour, r = g = b (func_800A4794, func_800A5AC4)
+// R36: declared, unused; nothing reads or writes these 4 bytes, and EU's .sbss has the same gap
+// between the colour and the flag (gp + 0x9E4, make eucheck's counterparts of the users)
+static s32     D_800D2B24;
+static s16     D_800D2B28;  // set while func_800A6DE8 enters the menu below again
 
 /*
 ================
@@ -3753,16 +3756,6 @@ s32 func_800A5730( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A5AC4);
-#ifdef NON_MATCHING
-// NON_MATCHING: cdef05's func_8017E8B0 with this unit's colour, kind 0x67 every other frame and
-// 0x68 for func_800A2194 (found by `make twins A="-t"`). Exact but for D_800D2B20: retail writes
-// and reads its bytes as $gp + 1 / + 2, which maspsx (as aspsx 2.6x) does only for the unit's own
-// .sbss, never for a common, so D_800D2B20 must be a static in 8CCB8's .sbss (dot form). Tried:
-// `static CVECTOR D_800D2B20;` and `static s16 D_800D2B28;` with the .sbss in dot form: this
-// function is then exact, but 8CCB8's retail .sbss is 0x10 bytes and only 4 + 2 of them are
-// referenced (D_800D2B24 and D_800D2B2C are unreferenced), so the units after it shift by 4.
-// Filling the holes needs unused statics without evidence (R17): open, see the deferred list.
 /*
 ================
 func_800A5AC4
@@ -3845,7 +3838,6 @@ void func_800A5AC4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         break;
     }
 }
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A5EAC);
 #ifdef NON_MATCHING

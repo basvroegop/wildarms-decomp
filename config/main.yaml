@@ -517,7 +517,10 @@ segments:
       - { type: sbss, vram: 0x800D2AD0, name: 7762C }
       - { type: sbss, vram: 0x800D2AE8, name: 7EDCC }
       - { type: sbss, vram: 0x800D2B08, name: 83188 }
-      - { type: sbss, vram: 0x800D2B20, name: 8CCB8 }
+      # 8CCB8's .sbss in C (D_800D2B20, the unused D_800D2B24 (decision U), D_800D2B28); the 4 bytes after
+      # them have no known user and stay asm.
+      - { type: .sbss, vram: 0x800D2B20, name: 8CCB8 }
+      - { type: sbss, vram: 0x800D2B2C, name: 8CCB8_tail }
       - { type: sbss, vram: 0x800D2B30, name: 966F8 }
       - { type: sbss, vram: 0x800D2B50, name: 97C70 }
       - { type: sbss, vram: 0x800D2B80, name: 9E058 }

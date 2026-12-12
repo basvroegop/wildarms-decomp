@@ -90,10 +90,6 @@ extern UnkEffectFn_800A1F24 D_80180CCC[100];
 extern POLY_G4          D_8011FAA8[2];      // a colour square, per frame
 extern lineF5_t         D_80113630[2][2];   // outlines, per frame
 
-// .sbss
-extern CVECTOR          D_800D2B20;         // a colour, r = g = b (func_800A4794, func_800A5AC4)
-extern s16              D_800D2B28;         // set while func_800A6DE8 enters the menu below again
-
 // .bss
 extern s32              D_800DD454[5];      // the menu stack's second argument per level (the
                                             // menu ids are 11D28's D_801136AC); a byte
