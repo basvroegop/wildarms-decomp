@@ -2685,6 +2685,8 @@ INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80035150);
 // NON_MATCHING: the test. Retail tests 0, then -1, then < 0, then 1; this switch gives 0, -1, 1.
 // Byte-exact but not credible: if ( f != 0 && ( f == -1 || ( f >= 0 && f == 1 ) ) ) with f
 // re-read for the store; perhaps a macro around the test
+// Lane 69: retail's 0, -1, < 0, 1 is not GCC's case tree for { -1, 1 } or { -1, 0, 1 } (case 0 as
+// break or return, with or without the n == 0 test, extra case 2/-2): those give 0, > 0, -1, 1
 /*
 ================
 func_80035150
@@ -3133,6 +3135,8 @@ INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800365D8);
 // Lane perm-19 (decl and temps, 30 min each): 13 exact states, all the same right-edge split
 // (x = D_800D2E88[2]; x -= D_800D3064; or x = D_800D3064; x = D_800D2E88[2] - x;) or
 // nx = x; nx += mx; -- nothing new
+// Lane 69: the clamp arms' statement order, D_800D2E88[2] < nx + w, nx > D_800D2E88[2] - w, z/x
+// order in the unk_1C arm: none closer (US-only residue; EU stays exact with the base)
 /*
 ================
 func_800365D8

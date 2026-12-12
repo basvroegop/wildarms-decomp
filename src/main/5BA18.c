@@ -85,6 +85,8 @@ through d or returned directly, ( from - to ) & 0xFFF, the negation and mask as 
 statements, the wrap inside an if around one return
 Sweep 3 (2026-12-05): from = to - from (the parameter as the difference), a ?: return, a (u16)
 cast on -d: all keep the same 8 words (the narrowing is dropped)
+Lane 69: s32 d with direct returns, -d & 0xFFF via d, 0x1000 - d, an s32 return type with a (s16) or
+an s16 d, s32 parameters: none keeps the sll/sra (combine proves the masked value fits)
 ================
 */
 s16 func_8006C7E0( s16 from, s16 to )
@@ -641,6 +643,7 @@ Sweep 2 (2026-12-02): retail's lh of unk_1D0 for the first call sits before the 
 it was in the block before the branch in RTL (sched2 does not cross blocks); the arms in the other
 order (unk_10D == 0 first) are worse (640 against 160)
 Sweep 3 (2026-12-05): no new form tried beyond the base; still open
+Lane 69: nested else { if }, explicit != 0, a return after the arms: flat (11 words; EU 2)
 ================
 */
 void func_8006D880( UnkCtx_80071C48 *ctx, s32 slot )
