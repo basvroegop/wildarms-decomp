@@ -443,10 +443,10 @@ void func_8005A3EC( unkWindow_t *win, u_long *ot )
                 } else {
                     if ( D_80133DD8.unk_174[D_800D2C58->unk_C] >= 28
                          && D_80133DD8.unk_174[D_800D2C58->unk_C] < 32 ) {
-                        stat = D_80133DD8.unk_174[D_800D2C58->unk_C] - 28;
-                        if ( D_801064C0[0][stat] < 999 ) {
+                        i = D_80133DD8.unk_174[D_800D2C58->unk_C] - 28;
+                        if ( D_801064C0[0][i] < 999 ) {
                             func_80057424( 0x3C0, 0x100 );
-                            func_80057310( stat % 2 * 56 + 60, stat / 2 * 12 + 166, 6, 8,
+                            func_80057310( i % 2 * 56 + 60, i / 2 * 12 + 166, 6, 8,
                                            ( D_801322B8.unk_0 << 1 & 0x18 ) + 208, 8, 0x3D0,
                                            0x109 );
                             func_80057424( 0x380, 0x100 );
