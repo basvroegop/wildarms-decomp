@@ -458,6 +458,9 @@ void func_800A9F74( void )
 // retail needs max first. One shared flag test for modes 2..99 (max = 0 before the slot test): 54
 // Lane 70 (make why): retail's $s1 also holds the id * 36 offset temp (reg 563, 8048), so it is
 // enough that id drops below 8048: 24 weighted refs at 122 (now 28), or a live length of 140+
+// Lane 86: prev merged into id (as 4A38C's id/y merge): 8571, 54 words. EU (cdk, 18 words) differs
+// only in modes 2..99: lbu for unk_0_0 where mode 101 has lhu, and id * 9 not shifted out of the
+// loop: that block was spelled differently there (EU's source or a helper), not found yet
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9FBC);
 #ifdef NON_MATCHING
 /*
