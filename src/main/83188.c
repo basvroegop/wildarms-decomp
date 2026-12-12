@@ -366,11 +366,14 @@ INCLUDE_ASM("asm/main/nonmatchings/83188", func_8009488C);
 ================
 func_8009488C
 
+
 Window handler 4 (draw): the current character's status panel: the gauge (two gouraud quads of
 D_800DD370[buf], the part still to come and the whole), its level boxes, the state icons and the
 two value pairs of ch
 ================
 */
+// NON_MATCHING (lane 78, 334 of 504 words; 338 before): gx and gy give retail's oy + ( ry + 41 )
+// (the sum formed first); left: x1 is ( x0 + 1 ) + q2 in retail, x0 + ( q2 + 1 ) here
 void func_8009488C( unkWindow_t *win, u_long *ot, s32 buf )
 {
     // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
@@ -382,6 +385,8 @@ void func_8009488C( unkWindow_t *win, u_long *ot, s32 buf )
     s32 ry;
     s32 ox;
     s32 oy;
+    s32 gx;      // the gauge's left edge (rx + 41)
+    s32 gy;      // and top (ry + 41)
     UnkCtx_80071C48 *ctx;
     POLY_G4 *p;
     s32 level;  // RULE-EXCEPTION: R30, the gauge's filled part, then the gauge level: retail
@@ -415,14 +420,16 @@ void func_8009488C( unkWindow_t *win, u_long *ot, s32 buf )
             level = i;
         }
         if ( level != i ) {
-            p->y0 = oy + ( ry + 41 );
-            p->y1 = oy + ( ry + 41 );
-            p->y2 = oy + ( ry + 41 ) + 10;
-            p->y3 = oy + ( ry + 41 ) + 10;
-            p->x0 = ox + level * 126 / 100 + ( rx + 41 );
-            p->x2 = ox + level * 126 / 100 + ( rx + 41 );
-            p->x1 = ox + level * 126 / 100 + ( rx + 41 ) + 1 + ( i - level ) * 126 / 100;
-            p->x3 = ox + level * 126 / 100 + ( rx + 41 ) + 1 + ( i - level ) * 126 / 100;
+            gx = rx + 41;
+            gy = ry + 41;
+            p->y0 = oy + gy;
+            p->y1 = oy + gy;
+            p->y2 = oy + gy + 10;
+            p->y3 = oy + gy + 10;
+            p->x0 = ox + level * 126 / 100 + gx;
+            p->x2 = ox + level * 126 / 100 + gx;
+            p->x1 = ox + level * 126 / 100 + gx + 1 + ( i - level ) * 126 / 100;
+            p->x3 = ox + level * 126 / 100 + gx + 1 + ( i - level ) * 126 / 100;
             addPrim( ot, p );
         }
         p++;
