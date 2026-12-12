@@ -1970,7 +1970,9 @@ nothing changed, 2 once the entry runs out
 NON_MATCHING: registers only (call set, CFG and frame match). Retail keeps the heal amount
 and the result in one register, as one variable (an R30 case, as in 97C70); with that, slot and
 its clamped copy first sit in s6 and s3 where GCC gives s3 and s6, and the loop's temporaries
-shift by one register. Tried: the declaration order, the amount as a ternary or inverted if
+shift by one register. Tried: the declaration order, the amount as a ternary or inverted if.
+e = ... before first = slot gives retail's prologue (slot s6, first s3: slot stays CSE's canonical
+copy), but i loses its a3 preference (26 words)
 Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8, u8;
 func_8007E340 closed with a u8 flag): none closer than the base
 ================
