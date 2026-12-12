@@ -157,7 +157,7 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
     `symbols.opening.txt` geven ze hun adres per programma.
   - **Matched:** een functie in een gedeeld bestand telt als matched in elk programma dat het bestand linkt.
 - **Tooling [geverifieerd]:** splat 0.50.1 (`config/main.yaml`), met alle tools in het image `wildarms-tools`
-  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **44 units** (na de split van 2026-12-03) (`src/main/<file-offset>.c`,
+  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **45 units** (na de split van 2026-12-12) (`src/main/<file-offset>.c`,
   placeholdernamen). Bewijs, zekerheid en open grenzen staan in `reports/units.md`.
 - **Een functie omzetten naar C binnen een unit:** verwijder haar `INCLUDE_ASM` en de `INCLUDE_RODATA` van haar
   eigen literals, en schrijf de C op dezelfde plek. De rest gaat vanzelf goed:
@@ -767,9 +767,9 @@ Open:
    - **Waarschijnlijk meerdere units:** `33EE8` (216 functies), `8CCB8` (142), `5BA18` (135), `7762C` (98) en
      `13CAC` (84).
    - **`48D0C` gesplitst (2026-12-03)** op de aparte literalkopieën: `48D0C` | `4A38C` (0x8005AFAC, zekerheid
-     medium; ook 0x8005B028 kan) | `4E220` (0x8005EE40). **Open:** de grens tussen `func_8005CBB8` en `func_8005E17C`
-     (beide in `4A38C`, gedeelde `"%3d"`/`"%2d%%"`): 0x8005D5F8 of 0x8005DE0C. Beslissen vóór de tweede van die twee C
-     wordt. Bewijs: `reports/units.md` §10.
+     medium; ook 0x8005B028 kan) | `4E220` (0x8005EE40). **Besloten (gebruiker, 2026-12-12):** `4A38C` | `4C9D8` op
+     0x8005D5F8. De bytes laten ook 0x8005DE0C toe; gekozen omdat window 4 (slot) window 5 (`func_8005E17C`) opent en het
+     slot doorgeeft. Bewijs: `reports/units.md` §10.
    - **`D_800C8928`** hoort bij `472B0` (13e record van `D_800C8868`). Het staat als asm in subsegment
      `472B0_tail` (nog 4 bytes; de 12 bytes erna, `D_800C892C`, horen sinds ronde 12 bij 48D0C).
    - **Rodata zonder eigenaar:** de gedeelde blokken (§2).
