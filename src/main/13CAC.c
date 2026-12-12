@@ -1,5 +1,7 @@
 // 13CAC.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
 
+#define D_8010E148_AS_MEMBER    /* decision R: see 62670.h */
+#define D_8010DFB8_AS_EXT       /* decision R: see game_state.h */
 #include "common.h"
 #include "main/main.h"
 
@@ -7,6 +9,11 @@
 #include <abs.h>
 #include <memory.h>
 #include <inline_c.h>
+
+// BUG: this unit was compiled against a larger D_8010DFB8 that holds D_8010E148 at +0x190
+// (decision R): func_80024C40 forms the word's address once in a register for the test and the
+// store, which GCC 2.7 does only for a member of an object that is not small data
+extern unk8010DFB8Ext_t D_8010DFB8;     // RULE-EXCEPTION: R2, decision R
 
 // .sdata
 // a named array, not a literal: func_80025130's directory name "UT0" is the
@@ -110,15 +117,6 @@ void func_80024950( s32 flag, s32 which )
     }
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: 6 words, the frame only (retail 0x28, here 0x20: an 8-byte slot nothing reads,
-// a dead pseudo's; while/for/do forms of the loops, an if/else for the early return, a bound
-// local and a record pointer tried). Two findings for the rest:
-// - ret and i are one variable in retail (both in $a1: the result of the CD polls and the party
-//   index); with two locals the poll result goes to $v0. Needs a RULE-EXCEPTION: R30 if kept;
-// - retail forms &D_8010E148 once in $v1 for the test and the store, which GCC does here only when
-//   it is a member of a larger object (D_8010DFB8.unk_0[100], +0x190, closes it): evidence for
-//   the deferred block size of D_8010DFB8 (AGENTS.md, D_8010E158/D_8010E14C)
 /*
 ================
 func_80024C40
@@ -132,6 +130,10 @@ unk_4 left gets 1. On flag 0x20000000: only func_800248CC
 */
 void func_80024C40( s32 flag )
 {
+    // a RECT as in func_80023FA8 and func_800241F0, which this function calls to restore the field
+    RECT    rect;   // R36: declared, unused; EU (cdk) keeps the same 8 bytes (make eucheck: source)
+    // RULE-EXCEPTION: R30: the result of the CD polls and the party index; retail keeps both in
+    // $a1, and with a local of its own the poll result goes to $v0
     s32     i;
 
     switch ( flag ) {
@@ -140,14 +142,14 @@ void func_80024C40( s32 flag )
         SetMouse( 1, 312, 24 );
         D_800D3024 = 0;
         if ( D_800D2C50 & 0x8000 ) {
-            D_8010E148 = 0;
+            D_8010DFB8.unk_190 = 0;
             func_80023FA8();
             func_800241F0();
             func_80021D14();
             return;
         }
-        if ( D_8010E148 != 0 ) {
-            D_8010E148 = 0;
+        if ( D_8010DFB8.unk_190 != 0 ) {
+            D_8010DFB8.unk_190 = 0;
             do {
                 func_8002425C();
                 while ( ( i = func_80023314() ) > 0 ) {
@@ -209,9 +211,6 @@ void func_80024C40( s32 flag )
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80024C40);
-#endif
 
 /*
 ================
