@@ -1256,7 +1256,8 @@ with unk_F9 1; with unk_F9 4 and its second command of kind 2 its two commands s
 // k (14769), so k gets $t0; retail's k must rank above that giv, i.e. carry about three more
 // references. The permuter's exact states (lane hdr-ctx50: 3 of 3) all add a k reference by a
 // steering assignment ("k = speeds[i]; best = k;", "ids[i] = ( k = bestId );"), not taken.
-// Also tried: a separate slot local for the sort (27 words), k++ in the body (22).
+// Also tried: a separate slot local for the sort (27 words), k++ in the body (22), speeds[k++] (22),
+// k as the index of the party merge (70; lane 77).
 // R36: falls off the end, like retail (implicit int, decision A)
 s32 func_8006EB1C( void )
 {
