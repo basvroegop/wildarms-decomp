@@ -641,6 +641,9 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   functieniveau (krijgt `$a0`; 7762C `func_8008AF94`). Elke geraakte unit in een groepslus via dezelfde pointer-local
   benoemen (`target = &group->unk_1C[...]; act( ctx, unit, target, 0 );`) verhoogt de prioriteit van die local
   (`func_80089688`). Retail indexeert `D_8001D4E4` als één array (`slot * 4 + arg3`) en `D_80019E00[0]` als records van 8.
+- **Bekende spellingen (lane 58):** een local die in elke arm van een `if` apart gedeclareerd wordt, krijgt local-alloc per
+  arm (6C9EC `func_8007DDBC`). `( a + i )->f` in plaats van `a[i].f` draait de operanden van de adresoptelling om
+  (`func_8007DB28`). 5BA18 `func_8006EB1C` wacht op het sub-object op `ctx + 0x50` (`btl_local.h`, header-lane ronde 9).
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
