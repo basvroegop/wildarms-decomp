@@ -3670,8 +3670,6 @@ void func_800A52C4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 }
 #endif
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A5730);
-#ifdef NON_MATCHING
 /*
 ================
 func_800A5730
@@ -3681,10 +3679,6 @@ colour slot 2) at its place at scale (0x1800, 0x1000, 0x1800), turned half a tur
 the record's colour; then fades the colours by the record's step unk_6: up to 0x80 (step 2),
 then, with the step negated, down to 0 (step 3), when the record ends, takes one from
 D_800D3034 and, without a unit of its own, hits the record's target (func_800A2470)
-NON_MATCHING: case 1's loop: retail addresses entry->unk_2 and unk_1 off entry and passes entry
-+ 4, where GCC here strength-reduces &entry->unk_4 into a register of its own (a dead move =
-&entry->unk_4 in step 2 gives retail's code, which is not source). Frame exact with the B3 view
-(EU keeps the same 0x50)
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -3697,6 +3691,7 @@ s32 func_800A5730( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     UnkEffectEntry_80087A74 *entry;
     UnkModel_800789BC       *model;
     UnkObj_800A17F0         *obj;
+    UnkMove_8006C250        *move;
     s32                     i;
     s32                     live;
 
@@ -3708,7 +3703,8 @@ s32 func_800A5730( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
                 func_80078A7C( entry->unk_2, entry->unk_1 );
                 model->unk_1 |= 0x1;
-                func_8006CF9C( &entry->unk_4, &model->unk_4 );
+                move = &entry->unk_4;
+                func_8006CF9C( move, &model->unk_4 );
                 model->unk_4.unk_1C.vx = model->unk_4.unk_1C.vz = 0x1800;
                 model->unk_4.unk_1C.vy = 0x1000;
                 model->unk_4.unk_4.vy += 0x800;
@@ -3724,6 +3720,10 @@ s32 func_800A5730( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         live = 0;
         for ( i = 0; i < rec->unk_4; i++, entry++ ) {
             if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                // R36: dead here, left from the template (func_800A4AA8's steps 2 and 3 start
+                // the same way); as a second set of move it keeps &entry->unk_4 out of a loop
+                // register of its own in step 1 (US and EU exact only with it)
+                move = &entry->unk_4;
                 if ( model->unk_6C[0] != 0 ) {
                     model->unk_6C[0] += rec->unk_6;
                 }
@@ -3766,7 +3766,6 @@ s32 func_800A5730( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         break;
     }
 }
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A5AC4);
 #ifdef NON_MATCHING
