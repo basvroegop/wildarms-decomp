@@ -51,6 +51,12 @@ void func_80057F6C( unkPanel_t *base, unkPanel_t *panels, RECT *rects, s32 count
 // scratch copy with the s16[2] cursor): best state merges page and scroll into one variable,
 // which puts pad and sound on retail's registers but swaps step and scroll (a0/a2) and loses
 // page's own $v1. Wall: register (priority), open.
+// Lane 65: page-down and page-up each declare their own locals (lane 58's per-arm declarations): pad
+// and sound get retail's $a3/$t0; page-down takes the minimum in scroll (step = scroll after it):
+// US 63 -> 18 words, EU 90 -> 17, the same residue in both. Left: the else arm and the sums of
+// page-down, and page-up, hold scroll/step in $a2/$a0 where retail has $a0/$a2 (retail allocates
+// the pseudo that gets 0 and goes to unk_22 first). Page-up with the roles swapped (scroll =
+// unk_22, step = page): EU 15, US 31 (the copy leaves the else arm's delay slot)
 // Retail indexes the cursor by idx (callers pass 0 for the cursor and 1 for the second one), so
 // the pair is the s16[2] array unkWindow_t unk_24.
 /*
@@ -65,10 +71,6 @@ s32 func_80057FF0( unkWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
     s32 pad;
     s32 sound;
     s32 ret;
-    s32 page;
-    s32 last;
-    s32 scroll;
-    s32 step;
 
     pad = func_80026520();
     sound = -1;
@@ -138,14 +140,19 @@ s32 func_80057FF0( unkWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
                 sound = 0;
             }
             if ( pad & 0x2000000 ) {
+                s32 page;
+                s32 last;
+                s32 scroll;
+                s32 step;
+
                 page = rows * cols;
                 last = win->unk_22 + page;
                 if ( last < count ) {
-                    step = page;
-                    if ( count - last < step ) {
-                        step = count - last;
+                    scroll = page;
+                    if ( count - last < scroll ) {
+                        scroll = count - last;
                     }
-                    scroll = step;
+                    step = scroll;
                 } else {
                     scroll = 0;
                     step = win->unk_24[idx] < count - 1;
@@ -165,6 +172,9 @@ s32 func_80057FF0( unkWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
                 sound = 0;
             }
             if ( pad & 0x800000 ) {
+                s32 scroll;
+                s32 step;
+
                 step = win->unk_22;
                 scroll = rows * cols;
                 if ( step - scroll >= cols - 1 ) {
