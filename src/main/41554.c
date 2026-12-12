@@ -839,11 +839,6 @@ s32 func_800540F4( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
     return width;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_800542C0);
-#ifdef NON_MATCHING
-// NON_MATCHING: same size, CFG, calls and stores; register allocation only. Retail hoists both
-// &D_8010EB10 and &D_8010DFB8 into registers ($s6, $s0) and spills x to the stack (reloaded with
-// lhu for rect.x); this hoists only &D_8010EB10 and keeps x in $fp. Open
 /*
 ================
 func_800542C0
@@ -862,9 +857,8 @@ s32 func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
     u16     code;
     s32     width;
     s32     end;
-    s32     printable;
+    s32     n;
     s32     i;
-    s32     j;
     char    *num;
 
     end = 0;
@@ -877,11 +871,11 @@ s32 func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
     rect.w = 4;
     rect.h = D_800D2F82;
     for ( ; i < max; i++ ) {
-        printable = func_80054950( str, &len, &code );
+        n = func_80054950( str, &len, &code );
         if ( *str ) {
             str += len;
         }
-        if ( !printable ) {
+        if ( !n ) {
             switch ( code ) {
             case 0:
                 if ( D_800D264C != 0 ) {
@@ -911,7 +905,7 @@ s32 func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
                     D_800D264C--;
                 }
                 D_8010EB10[D_800D264C] = str;
-                str = (u8 *)D_8010DFB8.unk_0[len].str;
+                str = (u8 *)( D_8010DFB8.unk_0 + len )->str;
                 D_800D264C++;
                 i--;
                 continue;
@@ -922,22 +916,23 @@ s32 func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
                 if ( D_800D264C >= 4 ) {
                     D_800D264C--;
                 }
-                D_8010EB10[D_800D264C] = str;
+                D_8010EB10[D_800D264C++] = str;
                 str = (u8 *)D_8012F310;
-                D_800D264C++;
                 if ( code == 2 ) {
-                    num = func_80064330( D_8010DFB8.unk_0[len].n, 10 );
+                    num = func_80064330( ( D_8010DFB8.unk_0 + len )->n, 10 );
                 }
                 if ( code == 3 ) {
-                    num = func_800643BC( D_8010DFB8.unk_0[len].n, 10 );
+                    num = func_800643BC( ( D_8010DFB8.unk_0 + len )->n, 10 );
                 }
                 if ( code == 4 ) {
-                    num = func_800643BC( D_8010DFB8.unk_0[len].n, 16 );
+                    num = func_800643BC( ( D_8010DFB8.unk_0 + len )->n, 16 );
                 }
-                for ( j = 0; *num != '\0'; j++ ) {
-                    D_8012F310[j] = *num++;
+                // RULE-EXCEPTION: R30, retail counts the copy in the register of the
+                // func_80054950 result (a j of its own moves 8 words)
+                for ( n = 0; *num != '\0'; n++ ) {
+                    D_8012F310[n] = *num++;
                 }
-                D_8012F310[j] = '\0';
+                D_8012F310[n] = '\0';
                 i--;
                 continue;
             case 5:
@@ -946,8 +941,7 @@ s32 func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
                     D_800D264C--;
                 }
                 i--;
-                D_8010EB10[D_800D264C] = str;
-                D_800D264C++;
+                D_8010EB10[D_800D264C++] = str;
                 str = (u8 *)D_80011ABC[len];
                 continue;
             }
@@ -965,7 +959,6 @@ s32 func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
     }
     return width;
 }
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/41554", func_800546A4);
 #ifdef NON_MATCHING
