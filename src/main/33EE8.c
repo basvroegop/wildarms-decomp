@@ -4766,10 +4766,12 @@ each frame until the wait is over (-2, or -1 for none): -1 the screen fade (func
 counter, an actor's animation or move, the party, the tiles, the leader, the screen, the
 target place, D_800D2E12 or the sound; a positive kind counts frames down
 
-NON_MATCHING: registers and one cross-jump. Retail returns through one result register
-(v1) that takes op in the delay slots, and shares the -1/-2 tail after the calls; GCC either
-keeps result in a saved register (assigned before the call, as here) or duplicates the tail
-(assigned after it). Tried: returns, op as the result, result = op at the top
+NON_MATCHING: one cross-jump. Retail returns through one result register (v1) that takes op
+in the delay slots, and shares the -1/-2 tail after the calls. With result = op after the
+calls (as here) the registers match, and after reload both tails are identical
+(bne v0; D = 1; goto the shared result = op label), but jump2 does not merge them; with
+return op in both arms jump2 merges them, but returns op in v0 directly. Tried: returns, op as
+the result, result = op at the top (saved register)
 ================
 */
 s32 func_8004D5FC( s32 op )
@@ -4780,15 +4782,15 @@ s32 func_8004D5FC( s32 op )
 
     if ( D_800D2E54 != 0 ) {
         if ( D_800D2E54 == -1 ) {
-            result = op;
             if ( !func_8002DCCC() ) {
                 D_800D2E54 = 1;
             }
-        } else if ( D_800D2E54 == -2 ) {
             result = op;
+        } else if ( D_800D2E54 == -2 ) {
             if ( !( D_80133DD8.unk_408->unk_0.unk_0 & 0x100 ) && !func_8003B7B4( -1 ) ) {
                 D_800D2E54 = 1;
             }
+            result = op;
         } else {
             timed = 0;
             if ( D_800D2E54 == -3 ) {
