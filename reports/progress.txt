@@ -1,6 +1,6 @@
 module main (extracted/WILDARMS.EXE)
-  matched under the rules   1533 / 1641  functions ( 93.4%)     485696 / 584320   bytes ( 83.1%)
-  bytes matched             1536 / 1641  functions ( 93.6%)     488668 / 584320   bytes ( 83.6%)
+  matched under the rules   1537 / 1641  functions ( 93.7%)     490284 / 584320   bytes ( 83.9%)
+  bytes matched             1540 / 1641  functions ( 93.8%)     493256 / 584320   bytes ( 84.4%)
  unit src/main/10770.c
   matched under the rules     14 / 15    functions ( 93.3%)       4308 / 5212     bytes ( 82.7%)
   bytes matched               14 / 15    functions ( 93.3%)       4308 / 5212     bytes ( 82.7%)
@@ -107,14 +107,14 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     23 / 24    functions ( 95.8%)      14036 / 14872    bytes ( 94.4%)
   bytes matched               23 / 24    functions ( 95.8%)      14036 / 14872    bytes ( 94.4%)
  unit src/main/827E4.c
-  matched under the rules      4 / 5     functions ( 80.0%)       1164 / 2468     bytes ( 47.2%)
-  bytes matched                4 / 5     functions ( 80.0%)       1164 / 2468     bytes ( 47.2%)
+  matched under the rules      5 / 5     functions (100.0%)       2468 / 2468     bytes (100.0%)
+  bytes matched                5 / 5     functions (100.0%)       2468 / 2468     bytes (100.0%)
  unit src/main/83188.c
   matched under the rules     24 / 26    functions ( 92.3%)       5864 / 9956     bytes ( 58.9%)
   bytes matched               25 / 26    functions ( 96.2%)       7940 / 9956     bytes ( 79.8%)
  unit src/main/858BC.c
-  matched under the rules     63 / 69    functions ( 91.3%)      16312 / 21632    bytes ( 75.4%)
-  bytes matched               63 / 69    functions ( 91.3%)      16312 / 21632    bytes ( 75.4%)
+  matched under the rules     66 / 69    functions ( 95.7%)      19596 / 21632    bytes ( 90.6%)
+  bytes matched               66 / 69    functions ( 95.7%)      19596 / 21632    bytes ( 90.6%)
  unit src/main/8ACEC.c
   matched under the rules      4 / 4     functions (100.0%)       1120 / 1120     bytes (100.0%)
   bytes matched                4 / 4     functions (100.0%)       1120 / 1120     bytes (100.0%)
