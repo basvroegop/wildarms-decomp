@@ -3844,13 +3844,6 @@ s32 func_80038778( s32 v )
     return ret;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800387CC);
-#ifdef NON_MATCHING
-// NON_MATCHING: byte-exact (gate OK) only with an unused unk8012CD38_t declared last: retail's
-// frame is 0x80, and 0x50 of it (one view, 0x4C) is never read or written. No sister has a used
-// view local there (func_8003DD70, 281D4, copies into the global D_80117998), so B2 does not
-// apply: deferred ("ongebruikte stackgebieden zonder zuster"). Without the local: frame 0x30,
-// all other words exact
 /*
 ================
 func_800387CC
@@ -3867,7 +3860,8 @@ void func_800387CC( u_long **ot, s32 buf )
     unk801341E8_t   *pl;
     s32             draw;
     s32             y;
-    unk8012CD38_t   view;           // declared, unused (see the note above)
+    // R36: declared, unused; EU (cdk) keeps the same 0x50 (make eucheck: mixed, EU's part)
+    unk8012CD38_t   view;
 
     game = &D_80133DD8;
     func_8002175C( &D_8012CD38 );
@@ -3937,7 +3931,6 @@ void func_800387CC( u_long **ot, s32 buf )
         func_8002C0F8( &D_800E05C0, 0, -1, pl->unk_24->unk_4 );
     }
 }
-#endif
 
 /*
 ================
