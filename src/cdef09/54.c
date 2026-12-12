@@ -376,6 +376,10 @@ the next iteration's first move; this build hoists the load. Tried: index form, 
 Lane 12: from / to pointer locals (other base registers for the alias test), the indexed
 entries[i] form, and to.vy copied from from.vy: no change or worse; the order is sched1's
 priority, not a memory dependence
+Lane 67: the vy store between vx and vz, vz before vx, every mix of x + (x - c), -c + x and
+x -= c - x: 11..15 words (EU the same); x * 2 - c gives retail's word count but an sll. The
+permuter's best (55) loads from.vx and from.vz into temporaries first: retail reads both from
+values before to.vz
 ================
 */
 s32 func_8017CFE8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )

@@ -207,6 +207,8 @@ pos outlives unit (`pos = NULL` after `target = unit` in the else: exact, but a 
 unit is killed (lane 11's form). Without a dead store unit leads: pos / target at the top, pos
 as the parameter (unit cast in the else), the test inverted, target from ?: before or after
 the stores, a pos++ walk; all 3 words off
+Lane 67: lane 64's ?: into target with the pos stores in their own if (before or after it):
+13 and 16 words; target = NULL before the pos stores: unchanged (11)
 ================
 */
 void func_8017C7DC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 flags )

@@ -1948,6 +1948,8 @@ NON_MATCHING: first draft, register allocation (159 words, same calls and CFG; b
 short). Retail holds ctx $s5, rec $s2, i $s1, entry $s4, the flags pointer $s3, unit $s6 and
 live $s7 (set to 1 right after func_8006FC2C, so it lives across the calls); this build sinks
 live = 1 and colours the rest differently. Tried: the orders of the initialisers
+Lane 67: a target local for the hit unit (lane 57), case 2's locals in its own block, live = 1
+first in case 1: all byte-identical to this draft
 ================
 */
 s32 func_80180C04( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
