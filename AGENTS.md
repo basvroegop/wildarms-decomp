@@ -480,6 +480,11 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **W. Een inline helper met US- en EU-bewijs (besluit van de gebruiker, 2026-12-12).** Een `static inline` helper telt
   als echt als hij US en EU (cdk) exact maakt, geen gewone C-vorm zonder helper dat doet, en hij een benoembare taak heeft
   (R16). Het label noemt het bewijs. Toegepast: 6491C `func_800784E4`; 858BC `func_800989F0` alleen als EU het bevestigt.
+- **X. Een generieke local hergebruikt als extra referentie (besluit van de gebruiker, 2026-12-14).** 5BA18 `func_8006EB1C`:
+  `k` (het snelheidsverschil) houdt ook de wisselkans (`k = D_800C8E88[j]; if ( func_8006C054( 100, k ) )`). Direct
+  meegeven laat `k` `$a3` verliezen aan de giv `&ids[k]` (17 woorden); US en EU (cdk) zijn exact met het hergebruik. Telt als
+  matched met `RULE-EXCEPTION: R30, decision X`, zoals de hergebruikte locals van §6 punt 10. Een stuurkopie (`best = k;`)
+  blijft een fakematch.
 - **B. Ongebruikte stackruimte: niet met dummies.** Eerst een gerichte pass met expressievormen waarbij GCC zelf
   ruimte maakt (zie het bewijs bij `func_8002DCFC`). Wat dan overblijft, blijft open of `MATCH-PENDING`.
 - **Uitgevoerd (2026-11-27):** A, C en de muisfuncties.
@@ -541,7 +546,6 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` | **opgelost 2026-12-13 onder besluit R** (lane 85): 13CAC en 74684 zien +0x190/+0x194 als members van een unit-view `unk8010DFB8Ext_t` (guard `D_8010DFB8_AS_EXT` in `game_state.h`; EU adresseert ze als blok-offsets); `D_8010E150` blijft los voor `func_8004C150`; 546B4 `func_800653E0` leest `D_8010E158` los (zelfde bytes, besluit D) | — |
 | Ongebruikte stackgebieden zonder zuster | na besluit B3 (2026-12-02) alleen nog gaten die niet in één type passen: 33EE8 `func_80047E08` (0x20; `s32[8]` zou letterlijk onder Q vallen, maar `s32` is geen familietype: open), 13CAC `func_80024F48` (0x68), 712B4 `func_8008457C`/`func_80087484` (0x440 = 17 effect-entries), cdgd10 `func_8017D16C` (0x20 onder model), boot `main` (`RECT rect` 8 bytes en `TILE tile[2]` 0x20, ongelezen; byte-exact, MATCH-PENDING; EU's `main` is andere bron, eucheck: eu-only), 83188 `func_80095BF4` (0x10, byte-exact met `RECT rects[2]`, MATCH-PENDING: geen enkel type van 16 bytes in de familie); plus de CDSTG-gevallen (geen EU-sleutel) en de 'mixed'-gevallen | een ander type, een array, of een spelling |
 | Registerprioriteit door een ongeïnitialiseerde local | 5BA18 `func_80070B78`: dezelfde opcodes als retail, drie registers gewisseld; `value` is ongeïnitialiseerd op het default-pad van de switch, dus de allocator rekent hem live vanaf de entry. Alleen exact met twee geneste `do { } while ( 0 )` (fakematch) | een andere bron of open laten |
-| Hergebruik van een generieke local als extra referentie | 5BA18 `func_8006EB1C` (17 woorden; `k` verliest `$a3` net aan de giv `&ids[k]`). US en EU exact met (A) `k = D_800C8E88[j]; if ( func_8006C054( 100, k ) )` (`k` hergebruikt voor de kanswaarde) of (B) `k = speeds[j]; best = k;` (stuurkopie, fakematch); EU onderscheidt ze niet | A accepteren als R30-hergebruik (zoals lane 93's `i`) of open laten |
 | `func_80079FA8` krijgt een pointer waar main een `VECTOR` by value declareert | **opgelost 2026-12-05 onder besluit A** (orchestrator): de overlays roepen hem zonder prototype aan (`FUNC_80079FA8_UNPROTOTYPED`-guard in `6824C.h`, `BUG` + `RULE-EXCEPTION: R25`); cdgd20 `func_8017C960` matched. cdgd00 `func_8017C01C` blijft open: 0x18 ongelezen bytes (geen één type) en een `s0`/`s1`-wissel | — |
 
 ### Verzoeken voor subsysteemheaders (verwerkt door een header-lane)

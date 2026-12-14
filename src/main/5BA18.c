@@ -1224,33 +1224,6 @@ whose speeds lie close swap at random (D_800C8E60, D_800C8E88). Unit 1 of the pa
 with unk_F9 1; with unk_F9 4 and its second command of kind 2 its two commands swap
 ================
 */
-#ifdef NON_MATCHING
-// Draft, 17 words off. The group loop is exact through groups = &ctx->unk_50 set at the top (retail
-// keeps ctx + 0x50 in $t3 from the first block); the command swap is exact (UnkCmd_8008EE10 is
-// word-aligned). Left: k and best trade $a3 and $t0. k counts the group loop (n = k after it:
-// retail copies $a3 to $t4), is the sort's slot, and holds the difference in the shuffle loop
-// (retail computes it into k's register, a3/t0 with the rest; a separate diff takes $a0). cc1's
-// global-alloc (make why): a reduced giv of the group loop (&ids[k], prio 16153) takes $a3 before
-// k (14769), so k gets $t0; retail's k must rank above that giv, i.e. carry about three more
-// references. The permuter's exact states (lane hdr-ctx50: 3 of 3) all add a k reference by a
-// steering assignment ("k = speeds[i]; best = k;", "ids[i] = ( k = bestId );"), not taken.
-// Also tried: a separate slot local for the sort (27 words), k++ in the body (22), speeds[k++] (22),
-// k as the index of the party merge (70; lane 77).
-// Lane 94: the margin is small (k 24 weighted refs over 64 insns, giv 14 over 26: k needs about
-// 3 more refs). The difference split in two statements proves it: "k = order[i]; k -= order[i - 1];"
-// gives k $a3 everywhere (prio 16231) and leaves 4 words (EU 32; retail loads order[i] into a temp,
-// so the original is one expression); "k = -order[i - 1]; k += order[i];" leaves 3 (operands
-// swapped; EU 2).
-// Retail's shuffle is therefore the one-expression form, and the extra refs lie elsewhere (the
-// permuter's exact states put one in the sort: "k = speeds[j]; best = k;", "k = i + 1; for ( j = k;").
-// US and EU (cdk) exact, both: (A) "k = D_800C8E88[j]; if ( func_8006C054( 100, k ) )" (k reused
-// for the chance, a used value) and (B) "k = speeds[j]; best = k;" (a steering copy). EU does not
-// separate them, so neither is taken: open for a decision (generic-local reuse as in lane 93?).
-// "k = i + 1; for ( j = k; ..." is exact only in the permuter's stripped base.
-// No change: k = j first in the if, best/bestId set in the other order, a speed local, k = i before
-// best = speeds[k], (u8)id. Worse (permuter score, base 95): + for | in the ids (295), the stores
-// swapped (890, 180), j and k swapped in the shuffle (180), k++/j++ swapped in the for (165); k = i in
-// an else changes the code (270 words).
 // R36: falls off the end, like retail (implicit int, decision A)
 s32 func_8006EB1C( void )
 {
@@ -1336,7 +1309,11 @@ s32 func_8006EB1C( void )
                 break;
             }
         }
-        if ( func_8006C054( 100, D_800C8E88[j] ) ) {
+        // RULE-EXCEPTION: R30, decision X: k, the gap between the speeds, also holds the swap chance.
+        // Passed directly, k loses $a3 to the reduced giv &ids[k] and 17 words differ; US and EU (cdk)
+        // are exact with this reuse (lane 94)
+        k = D_800C8E88[j];
+        if ( func_8006C054( 100, k ) ) {
             func_8006C4FC( &ctx->unk_10[i], &ctx->unk_10[i - 1] );
             func_8006C4FC( &order[i], &order[i - 1] );
         }
@@ -1360,9 +1337,6 @@ s32 func_8006EB1C( void )
         ctx->unk_25E8->unk_1C[1].unk_110[1].unk_0 &= 0xF;
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006EB1C);
-#endif
 
 
 /*
