@@ -33,9 +33,12 @@ typedef union {
 // 0x24-byte records per entry id (read by 33EE8, 5BA18, 6C9EC, 712B4, 83188, 97C70; 83188's
 // func_800950C8 returns one); placeholder names, R7
 typedef struct {
-    u16                 unk_0_0 : 4;    // bit per character id 0..3 (func_80046178, 97C70;
-                                        // every user reads it with lhu and masks 0xF)
-    u16                 unk_0_4 : 4;
+    u8                  unk_0_0 : 4;    // bit per character id 0..3 (func_80046178, 97C70).
+                                        // u8 container: US (2.7.2) reads it with lhu either
+                                        // way, EU (cdk) with lbu, which only u8 gives
+                                        // (func_800A8D44 and the func_800A9FBC draft EU-exact,
+                                        // func_80046178 one word closer; lane 91)
+    u8                  unk_0_4 : 4;
     u8                  unk_1;          // flags: bit 0 makes unk_8 percentages
                                         // (func_800461DC), bits 4.. per party slot
                                         // (func_80046178, 97C70)

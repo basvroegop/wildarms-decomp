@@ -448,27 +448,6 @@ void func_800A9F74( void )
     func_8005537C( &D_800DD50C );
 }
 
-// not exact (49 words): only $s1 and $s2 swapped (id against max, and the temporaries that
-// follow them); frame, instructions and the 8-byte gap match. Under the EU compiler this draft
-// gives EU's registers. All five exact permuter states (decl family) extend id's live range into a
-// later block with a test that cross-jumping then removes (`if ( id ) X; else X;`), so retail's id
-// lived longer or had fewer references than here; no source form found yet (a second item local
-// for modes 2..101 or for mode 1, no reload in mode 1, a slot helper, other orders of the count
-// expression: all worse). Lane 42: greg id 9180 (28 refs / 122) against max 6881 (16 / 93);
-// retail needs max first. One shared flag test for modes 2..99 (max = 0 before the slot test): 54
-// Lane 70 (make why): retail's $s1 also holds the id * 36 offset temp (reg 563, 8048), so it is
-// enough that id drops below 8048: 24 weighted refs at 122 (now 28), or a live length of 140+
-// Lane 86: prev merged into id (as 4A38C's id/y merge): 8571, 54 words. EU (cdk, 18 words) differs
-// only in modes 2..99: lbu for unk_0_0 where mode 101 has lhu, and id * 9 not shifted out of the
-// loop: that block was spelled differently there (EU's source or a helper), not found yet
-// Lane 90: EU reads unk_0_0 with lbu in modes 2..99 and 101 alike (a u8 bitfield container; under
-// 2.7.2 the container type does not change US's lhu), and the id * 9 / << 2 split is loop.c's
-// threshold: every compound statement leaves a deleted block note that counts as a luid, so the
-// braces of the slot loop and of `max = 1;` made the inner loop 2 luids longer (life 37 for 35)
-// and the << 2 was hoisted. Without them EU is exact (with u8 unk_0_0/unk_0_4: header request);
-// US still has the $s1/$s2 swap
-INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9FBC);
-#ifdef NON_MATCHING
 /*
 ================
 func_800A9FBC
@@ -488,8 +467,9 @@ void func_800A9FBC( s32 pad )
     s32 id;
     s32 slot;
     s32 max;    // RULE-EXCEPTION: R30, the most that can be bought, the list slot that
-                // func_80046058 returns, and the "someone can equip it" flag; retail keeps all
-                // three in $s1 (a separate flag lands in $a3), as func_800AB3B0's owned
+                // func_80046058 returns (modes 1 and 101), and the "someone can equip it" flag;
+                // retail keeps all three in $s1 (a separate flag lands in $a3; without max in
+                // mode 101, id and max swap $s1/$s2), as func_800AB3B0's owned
     s32 afford;
     s32 i;
     unkCharacter_t *ch;
@@ -670,7 +650,8 @@ void func_800A9FBC( s32 pad )
                         for ( slot = 0; slot < 5; slot++ ) {
                             if ( ( D_800139CC[id].unk_1 >> ( 4 - slot ) ) & 1 ) {
                                 if ( ( D_800139CC[id].unk_0_0 >> D_80133DD8.unk_8.unk_0[i] ) & 1 ) {
-                                    func_80046EE0( ch, slot, func_80046058( id ) );
+                                    max = func_80046058( id );
+                                    func_80046EE0( ch, slot, max );
                                 }
                                 break;
                             }
@@ -760,7 +741,6 @@ void func_800A9FBC( s32 pad )
         func_8005537C( &D_800DD524 );
     }
 }
-#endif
 
 /*
 ================
