@@ -156,8 +156,8 @@ void func_80022E0C( s32 frame )
     s16 bottom;
     s16 y;
 
-    top = D_80134268.unk_E * frame + 8;
     bottom = D_80134268.unk_E - 8;
+    top = D_80134268.unk_E * frame + 8;
     y = D_80134268.unk_A + top;
     D_80120230[0].x = D_80134268.unk_8;
     D_80120230[0].w = D_80134268.unk_C - D_80134268.unk_8;
