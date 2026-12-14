@@ -145,10 +145,10 @@ void func_80022D28( void )
 //   gives sll/bgez in both, ( u16 )x >= 0x8000 and >> 15 cost EU words
 // - left (lane 95): retail loads unk_E, unk_C, unk_8 before the multiply and the prologue, and
 //   computes w and bottom before the A load and the x store; ours loads unk_8 and stores x right
-//   after the multiply. Same with: the 164 statement orders that keep x the first store (the 33 EU-exact
-//   ones all at 31),
-//   declaration order, setRECT, a RECT * local, a local for unk_E, the y local dropped. Permuter
-//   (default, control, decl, temps, types, 10 min each): only noise states (casts, dead branches)
+//   after the multiply. Same with: the 164 statement orders that keep x the first store (the 33
+//   EU-exact ones all at 31), declaration order, setRECT, a RECT * local, a local for unk_E, the
+//   y local dropped. Permuter (default, control, decl, temps, types, 10 min each): only noise
+//   states (casts, dead branches)
 /*
 ================
 func_80022E0C
