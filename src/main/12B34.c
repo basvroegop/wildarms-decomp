@@ -267,22 +267,12 @@ void func_800246CC( void )
     memcpy( func_80025208( -4 ), (u_char *)func_80025208( -4 ) + 0x15000, 0x91000 );
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: retail holds the address of D_8012D108.unk_38 in $s4 across the calls and
-// reloads the pointer through it: what GCC does for a member of a larger object. With the block
-// typed (game_state.h) the loop is retail's; the scheduling of the loop set-up is left (16 words).
-// Sweep (2026-12-01): n = 0 after the call, as retail clears $s2 there: closer (permuter score
-// 215, was 290). Left: retail copies clut out of $v0 after the loop's hoisted set-up (&unk_38 in
-// $s4, the giv 4 in $s0), GCC before it
-// Sweep 2 (2026-12-02): clut as u_long *, the loop as do/while, clut = clut + 0x200: flat (215)
-// Lane 78: n = 0 in the for header flat (6), n = 0 before the call 14. Retail's copy of clut after the
-// hoisted set-up means its RTL insn came after them (sched breaks the tie by insn order)
 /*
 ================
 func_800247AC
 
 Loads the colour tables (from block 200) and images (blocks 206 on) of the D_8012D108.unk_38 records
-whose colour table is placed
+whose colour table is placed; the n-th placed record takes the n-th colour table
 ================
 */
 void func_800247AC( s32 arg0 )
@@ -295,8 +285,7 @@ void func_800247AC( s32 arg0 )
     n = 0;
     for ( i = 0; i < 18; i++ ) {
         if ( D_8012D108.unk_38->unk_4[i].unk_0.x >= 0 ) {
-            LoadImage( &D_8012D108.unk_38->unk_4[i].unk_0, (u_long *)clut );
-            clut += 0x200;
+            LoadImage( &D_8012D108.unk_38->unk_4[i].unk_0, (u_long *)( clut + n * 0x200 ) );
             DrawSync( 0 );
             func_80064958( &D_8012D108.unk_38->unk_4[i].unk_8, func_80025208( n + 206 ) );
             n++;
@@ -309,9 +298,6 @@ void func_800247AC( s32 arg0 )
     }
     func_800628F0( D_80134268.unk_0 );
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/12B34", func_800247AC);
-#endif
 
 /*
 ================

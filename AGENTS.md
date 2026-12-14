@@ -702,6 +702,12 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   een operand eerder in de functie opgehoogd wordt: `to += 0x1000` geeft dezelfde `ori` als `to |= 0x1000`, maar combine kan dan
   niet meer bewijzen dat de waarde past en houdt de extensie (5BA18 `func_8006C7E0`). Laadt retail een argument al in het
   testblok vóór de branch, dan las de bron het vóór de test in een local, ook als maar één arm hem gebruikt (`func_8006D880`).
+- **Bekende spellingen (lane 95):** laat retail een net opgehoogde global bij de exit in `$v0`, dan geeft de functie hem terug
+  (`return ++D_800D2E58;`, 1E30C `func_8002EF54`; `void` geeft hem een later register). Kopieert retail een lopende pointer pas na
+  de gehoiste lusopzet uit `$v0`, schrijf dan `base + n * size` in plaats van `p += size` (12B34 `func_800247AC`). Een `s16`-member
+  met `lhu` plus `sll/sra`: de eerste gebruiker is een smalle `s16`-berekening, zet die vóór het `int`-gebruik (11D28). Een
+  tekentest op een `s16`: `x & 0x80000000` geeft `srl 15; beq` onder 2.7.2 en `sll 16; bgez` onder cdk; `x < 0` geeft overal
+  `sll 16; bgez`.
 - **Opgelost (lane 91, 2026-12-14):** `unk_0_0`/`unk_0_4` zijn `u8`-bitfields (EU leest ze met `lbu`; US-bytes gelijk);
   97C70 `func_800A9FBC` matched (US en EU exact). 97C70 is af.
 - **Unitgrenzen, niet verlegd:**

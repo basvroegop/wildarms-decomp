@@ -138,10 +138,17 @@ void func_80022D28( void )
 }
 
 #ifdef NON_MATCHING
-// NON_MATCHING: same stores and branches, register/schedule wall. Retail loads the four settings
-// halfwords with lhu (sign-extending unk_E for the multiply with sll/sra, testing unk_8's sign
-// with srl 15) and has an 0x18-byte frame; plain member reads give lh, a bgez test and 0x20, and
-// s16 locals for them do not change it. The source form behind the HImode loads is open
+// NON_MATCHING: EU exact under cdk (make why: US-only residue), US 31 words: sched1 order only.
+// - bottom before top: its HImode truncation loads unk_E with lhu, shared with the multiply
+//   (retail and EU); top first gives lh and a phantom 8-byte slot (the old 0x20 frame)
+// - the sign test as & 0x80000000: 2.7.2 gives retail's srl 15/beq, cdk EU's sll 16/bgez; < 0
+//   gives sll/bgez in both, ( u16 )x >= 0x8000 and >> 15 cost EU words
+// - left (lane 95): retail loads unk_E, unk_C, unk_8 before the multiply and the prologue, and
+//   computes w and bottom before the A load and the x store; ours loads unk_8 and stores x right
+//   after the multiply. Same with: the 164 statement orders that keep x the first store (the 33
+//   EU-exact ones all at 31), declaration order, setRECT, a RECT * local, a local for unk_E, the
+//   y local dropped. Permuter (default, control, decl, temps, types, 10 min each): only noise
+//   states (casts, dead branches)
 /*
 ================
 func_80022E0C
@@ -156,14 +163,14 @@ void func_80022E0C( s32 frame )
     s16 bottom;
     s16 y;
 
-    top = D_80134268.unk_E * frame + 8;
     bottom = D_80134268.unk_E - 8;
+    top = D_80134268.unk_E * frame + 8;
     y = D_80134268.unk_A + top;
     D_80120230[0].x = D_80134268.unk_8;
     D_80120230[0].w = D_80134268.unk_C - D_80134268.unk_8;
     D_80120230[0].h = bottom - D_80134268.unk_A;
     D_80120230[0].y = y;
-    if ( D_80134268.unk_8 < 0 ) {
+    if ( D_80134268.unk_8 & 0x80000000 ) {
         D_80120230[0].x = 0;
         D_80120230[0].w = D_80134268.unk_C + D_80134268.unk_8;
     }
