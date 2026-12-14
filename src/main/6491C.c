@@ -339,6 +339,11 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800761D4);
 // Lane near-55 (make why): the only residue is that 1 (temporaries; EU the same, so source).
 // Probably a pseudo holding 1, set in the D_800D2D78 block, that cse reuses for the compare;
 // the || as a value (local or static inline helper) keeps its 0/1 test (341 words for 336, worse)
+// Lane 92: the li is filled from before the D_800D2D78 branch (a2 = 1 on both paths), so its source
+// sits between the unk_15 and D_800D2D78 tests. No-change: ctx->unk_5D2C read in the test and
+// quad set in the else (EU reloads it there; cdk still merges); worse: run flag set in the
+// condition (340), helpers returning the test as if/return (338..341). Decisions V/W need US or
+// EU exact first: neither is (EU also 1 word plus the 5D2C reload and the loop's register swap)
 /*
 ================
 func_800761D4
@@ -741,6 +746,11 @@ mode test at the bottom or no entry test)
 Lane 70 (make why): retail gives the first run's hoisted addPrim mask (0xFF000000, reg 287, 1391)
 $t6 ahead of ctx ($t7, 1778) and i ($t8, 1704), the second run's mask $t9 and tmd $a2; so the mask
 must outrank ctx and i (or both drop below 1391), and tmd's $a2 is a conflict, not an order
+Lane 92: by the conflict lists (-dg) reg 191 is the first run's mask (9 refs over 276 insns, 978)
+and reg 287 the second's (1391). EU (cdk) has the same rotation (the first mask $t6 ahead of rec,
+ctx, i), so the masks outrank them in the source: more weighted uses or shorter lives, not a
+2.7.2 artefact. No change: ctx or i set first; worse: one addPrim with a ?: slot (366 words).
+Permuter (decl, 900 s): 1365 -> 1315 only with fake code (else if ( i ), a temp)
 ================
 */
 void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32 layer )
