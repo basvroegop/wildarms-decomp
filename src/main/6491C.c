@@ -1027,20 +1027,19 @@ s32 func_80077A98( UnkCtx_80071C48 *ctx )
 }
 
 #ifdef NON_MATCHING
-// NON_MATCHING: same calls and CFG, frame 0x108 as retail; make why: US residue 83 (LCS), was 128.
-// Lane 92: tex set twice (&obj->unk_5C, then &obj->unk_8C) keeps &obj->unk_8C from being a giv
-// after the unk_A55 test, so loop.c reduces the address givs to &obj->unk_A55 as retail (US and
-// EU); EU (cdk) stores unk_2B through tex. The light's height as "vy + 70 + ( ly < 0 ? -ly : ly )"
-// gives &m2 $s5 and out $s6 as retail (abs() and the if/else do not). Open:
+// NON_MATCHING: same calls and CFG, frame 0x108 as retail; make why: US 62 words positional,
+// residue 30 (LCS), was 242/128. Lane 92: tex set twice (&obj->unk_5C, then &obj->unk_8C) keeps
+// &obj->unk_8C from being a giv after the unk_A55 test, so loop.c reduces the address givs to
+// &obj->unk_A55 as retail (US and EU); EU (cdk) stores unk_2B through tex. The light's height as
+// "vy + ( ly < 0 ? 70 - ly : 70 + ly )" is exact in US and EU (fold hoists vy as a save_expr and
+// adds 70 in each arm; with the if/else &m2 and out swap $s5/$s6). otz (the result as a value)
+// gives retail's sign extension before the flag test. Open:
 // - retail loads ot[2] and obj->unk_88 (and computes tex) before the store of unk_2B and the blink
 //   test, and ot[1] before the vertex loop, but &m, &m2, pos and &obj->unk_8C at their calls:
 //   arguments evaluated before a body, as for an inline helper whose parameters are only some of
 //   them. Helpers taking all of them evaluate &m, &m2 and pos early too (lane 92: helpers with
 //   tex/ot/normals/u8 *flags params: residue 135), so the boundary is not found yet
-// - the light's height: retail adds 70 in each arm (bgez, ly < 0 falls through), with vy loaded
-//   before the branch; a pointer local for the light (EU hoists &ctx->unk_6EE4.unk_14.unk_2C)
-//   costs US 50 words
-// - RotTransPers's result: retail stores it from $v0 and shifts it in $v0, here a copy in $v1
+// - EU (cdk) hoists &ctx->unk_6EE4.unk_14.unk_2C (a pointer local for the light costs US 50 words)
 // - the 8th argument of func_80076908 (obj->unk_A54, at sp+0x1C) is one the callee never reads
 /*
 ================
@@ -1066,6 +1065,7 @@ void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     MATRIX          m2;
     long            p;
     long            flag;
+    s32             otz;
     s32             i;
     s32             k;
 
@@ -1090,8 +1090,8 @@ void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
         SetRotMatrix( &m2 );
         D_8012DBA8[i].unk_0 = ctx->unk_7024.unk_A4;
         D_8012DBA8[i].unk_20 = m2;
-        obj->unk_58 = RotTransPers( &obj->unk_4C, &obj->unk_54.sxy, &p, &flag );
-        if ( flag <= 0 || obj->unk_58 >= 0x800 ) {
+        otz = obj->unk_58 = RotTransPers( &obj->unk_4C, &obj->unk_54.sxy, &p, &flag );
+        if ( flag <= 0 || otz >= 0x800 ) {
             obj->unk_58 = 0;
             continue;
         }
@@ -1132,9 +1132,9 @@ void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
         MulMatrix0( &ctx->unk_6EE4.unk_58, &m, &m2 );
         SetLightMatrix( &m2 );
         out->vx = view->unk_C.vx - ctx->unk_6EE4.unk_14.unk_2C.vx;
-        out->vy = view->unk_C.vy + 70 + ( ( ctx->unk_6EE4.unk_14.unk_2C.vy < 0 )
-                                          ? -ctx->unk_6EE4.unk_14.unk_2C.vy
-                                          : ctx->unk_6EE4.unk_14.unk_2C.vy );
+        out->vy = view->unk_C.vy + ( ( ctx->unk_6EE4.unk_14.unk_2C.vy < 0 )
+                                     ? 70 - ctx->unk_6EE4.unk_14.unk_2C.vy
+                                     : 70 + ctx->unk_6EE4.unk_14.unk_2C.vy );
         out->vz = view->unk_C.vz - ctx->unk_6EE4.unk_14.unk_2C.vz;
         VectorNormal( out, &ctx->unk_6D30 );
         tex = &obj->unk_5C;
