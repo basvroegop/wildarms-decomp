@@ -339,6 +339,11 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800761D4);
 // Lane near-55 (make why): the only residue is that 1 (temporaries; EU the same, so source).
 // Probably a pseudo holding 1, set in the D_800D2D78 block, that cse reuses for the compare;
 // the || as a value (local or static inline helper) keeps its 0/1 test (341 words for 336, worse)
+// Lane 92: the li is filled from before the D_800D2D78 branch (a2 = 1 on both paths), so its source
+// sits between the unk_15 and D_800D2D78 tests. No-change: ctx->unk_5D2C read in the test and
+// quad set in the else (EU reloads it there; cdk still merges); worse: run flag set in the
+// condition (340), helpers returning the test as if/return (338..341). Decisions V/W need US or
+// EU exact first: neither is (EU also 1 word plus the 5D2C reload and the loop's register swap)
 /*
 ================
 func_800761D4
@@ -741,6 +746,11 @@ mode test at the bottom or no entry test)
 Lane 70 (make why): retail gives the first run's hoisted addPrim mask (0xFF000000, reg 287, 1391)
 $t6 ahead of ctx ($t7, 1778) and i ($t8, 1704), the second run's mask $t9 and tmd $a2; so the mask
 must outrank ctx and i (or both drop below 1391), and tmd's $a2 is a conflict, not an order
+Lane 92: by the conflict lists (-dg) reg 191 is the first run's mask (9 refs over 276 insns, 978)
+and reg 287 the second's (1391). EU (cdk) has the same rotation (the first mask $t6 ahead of rec,
+ctx, i), so the masks outrank them in the source: more weighted uses or shorter lives, not a
+2.7.2 artefact. No change: ctx or i set first; worse: one addPrim with a ?: slot (366 words).
+Permuter (decl, 900 s): 1365 -> 1315 only with fake code (else if ( i ), a temp)
 ================
 */
 void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32 layer )
@@ -1026,18 +1036,6 @@ s32 func_80077A98( UnkCtx_80071C48 *ctx )
     return 0;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: first draft (about 250 words; same calls and CFG, frame 0x108 as retail). The
-// btl_local.h fields it needs are in (unk_6D30, unk_6D60, UnkObj_8008E14C's unk_4C, unk_54,
-// unk_58, unk_8C and unk_A68, D_8012DBA8). Open:
-// - retail loads ot[2] and obj->unk_88 (and computes &obj->unk_5C) before the store of
-//   unk_5C.unk_2B and the blink test, and ot[1] before the vertex loop, but &m, &m2, pos and
-//   &obj->unk_8C at their calls: arguments evaluated before a body, as for an inline helper whose
-//   parameters are only some of them. Helpers taking all of them evaluate &m, &m2 and pos early
-//   too, so the boundary is not found yet
-// - retail steps a pointer to obj->unk_A55, this build one to obj->unk_8C; $s5/$s6 hold &m2 and
-//   out the other way round; the depth's sign extension takes another register
-// - the 8th argument of func_80076908 (obj->unk_A54, at sp+0x1C) is one the callee never reads
 /*
 ================
 func_80077D08
@@ -1047,6 +1045,11 @@ D_8012DBA8), its screen position and depth (0 off screen, and then it is not dra
 (the record's own colour with flag 0x10, else the field's light turned towards it), its model
 (func_80076908; flag 0x4 blinks flag 0x2), and with unk_A55 flag 0x1 its shadow
 (func_80076B88) when the light is high enough
+
+US and EU (cdk) are exact only with this spelling (make why): tex set twice keeps &obj->unk_8C
+from being the loop's last giv, so the record's address givs are reduced to &obj->unk_A55; layerOt
+and normals load ot[2], ot[1] and unk_88 before the unk_2B store and the vertex loop; light is
+EU's hoisted pointer; otz gives the sign extension before the flag test
 ================
 */
 void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
@@ -1054,6 +1057,10 @@ void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     UnkCtx_80071C48 *ctx;
     UnkObj_8008E14C *obj;
     unk8012CD38_t   *view;
+    UnkTex_8006C95C *tex;
+    u_long          *layerOt;
+    u8              *normals;
+    VECTOR          *light;
     MATRIX          m;
     VECTOR          pos[3];
     SVECTOR         rot;
@@ -1061,6 +1068,7 @@ void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     MATRIX          m2;
     long            p;
     long            flag;
+    s32             otz;
     s32             i;
     s32             k;
 
@@ -1085,8 +1093,8 @@ void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
         SetRotMatrix( &m2 );
         D_8012DBA8[i].unk_0 = ctx->unk_7024.unk_A4;
         D_8012DBA8[i].unk_20 = m2;
-        obj->unk_58 = RotTransPers( &obj->unk_4C, &obj->unk_54.sxy, &p, &flag );
-        if ( flag <= 0 || obj->unk_58 >= 0x800 ) {
+        otz = obj->unk_58 = RotTransPers( &obj->unk_4C, &obj->unk_54.sxy, &p, &flag );
+        if ( flag <= 0 || otz >= 0x800 ) {
             obj->unk_58 = 0;
             continue;
         }
@@ -1098,19 +1106,20 @@ void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
             obj->unk_A68.vy += 0x80;
             obj->unk_A68.vz += 0x80;
         } else {
+            light = &ctx->unk_6EE4.unk_14.unk_2C;
             SetColorMatrix( &ctx->unk_6EE4.unk_78 );
             SetBackColor( ctx->unk_6EE4.unk_B8.r, ctx->unk_6EE4.unk_B8.g, ctx->unk_6EE4.unk_B8.b );
             rot.vx = 0;
-            rot.vy = -ratan2( ctx->unk_6EE4.unk_14.unk_2C.vx - view->unk_C.vx,
-                              ctx->unk_6EE4.unk_14.unk_2C.vz - view->unk_C.vz ) & 0xFFF;
+            rot.vy = -ratan2( light->vx - view->unk_C.vx,
+                              light->vz - view->unk_C.vz ) & 0xFFF;
             rot.vz = 0;
             RotMatrix( &rot, &lm );
             SetRotMatrix( &lm );
-            v->vx = ctx->unk_6EE4.unk_14.unk_2C.vx - view->unk_C.vx;
-            v->vy = ctx->unk_6EE4.unk_14.unk_2C.vy - view->unk_C.vy;
-            v->vz = ctx->unk_6EE4.unk_14.unk_2C.vz - view->unk_C.vz;
+            v->vx = light->vx - view->unk_C.vx;
+            v->vy = light->vy - view->unk_C.vy;
+            v->vz = light->vz - view->unk_C.vz;
             ApplyRotMatrix( v, out );
-            rot.vx = ( 0x400 - ratan2( out->vz, ctx->unk_6EE4.unk_14.unk_2C.vy
+            rot.vx = ( 0x400 - ratan2( out->vz, light->vy
                                                 - view->unk_C.vy ) ) & 0xFFF;
             ctx->unk_6EE4.unk_50.vx = rot.vx;
             ctx->unk_6EE4.unk_50.vy = rot.vy;
@@ -1127,33 +1136,33 @@ void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
         MulMatrix0( &ctx->unk_6EE4.unk_58, &m, &m2 );
         SetLightMatrix( &m2 );
         out->vx = view->unk_C.vx - ctx->unk_6EE4.unk_14.unk_2C.vx;
-        if ( ctx->unk_6EE4.unk_14.unk_2C.vy < 0 ) {
-            out->vy = view->unk_C.vy + 70 - ctx->unk_6EE4.unk_14.unk_2C.vy;
-        } else {
-            out->vy = view->unk_C.vy + 70 + ctx->unk_6EE4.unk_14.unk_2C.vy;
-        }
+        out->vy = view->unk_C.vy + ( ( ctx->unk_6EE4.unk_14.unk_2C.vy < 0 )
+                                     ? 70 - ctx->unk_6EE4.unk_14.unk_2C.vy
+                                     : 70 + ctx->unk_6EE4.unk_14.unk_2C.vy );
         out->vz = view->unk_C.vz - ctx->unk_6EE4.unk_14.unk_2C.vz;
         VectorNormal( out, &ctx->unk_6D30 );
-        obj->unk_5C.unk_2B = obj->unk_A54;
+        tex = &obj->unk_5C;
+        layerOt = ot[2];
+        tex->unk_2B = obj->unk_A54;
+        normals = (u8 *)obj->unk_88;
         if ( ( obj->unk_A54 & 0x4 ) && ( D_801322B8.unk_0 & 0x2 ) ) {
             obj->unk_A54 ^= 0x2;
         }
-        func_80076908( &obj->unk_5C, i, ot[2], buf, (u8 *)obj->unk_88, &m2, &m, obj->unk_A54 );
+        func_80076908( tex, i, layerOt, buf, normals, &m2, &m, obj->unk_A54 );
         if ( ctx->unk_6D30.vy > 0x200 && ( obj->unk_A55 & 0x1 )
              && ( ctx->unk_7024.unk_9C.vx < 0x800 || ctx->unk_7024.unk_24[0].unk_2C.vy < 0 ) ) {
+            layerOt = ot[1];
             for ( k = 0; k < 1200; k++ ) {
                 if ( ctx->unk_6D60[k].pad == 0 ) {
                     break;
                 }
                 ctx->unk_6D60[k].pad = 0;
             }
-            func_80076B88( &obj->unk_8C, i, ot[1], buf, pos, view );
+            tex = &obj->unk_8C;
+            func_80076B88( tex, i, layerOt, buf, pos, view );
         }
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80077D08);
-#endif
 
 // Decision B2: pos, rot and lm are declared and unused. They are func_80077D08's locals between
 // its m and its m2, in the same slots among the locals (that function's sp offsets are 8 higher:
