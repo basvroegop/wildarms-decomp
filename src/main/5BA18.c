@@ -626,8 +626,9 @@ void func_8006D7B4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
 ================
 func_8006D880
 
-Sets the battle motion of the unit in slot (func_8006DCA0) when it is active (unk_C): 7 with
-unk_10D, -1 with state bit 8, else 0; then func_8006D744
+For the unit in slot with unk_C set: func_8006DCA0 with 7, 4 when unk_10D is set, else -1, 1 with
+state bit 8, else 0, 0; then func_8006D744. Only the first call takes the id read before the test
+(retail loads it there); the other two read unk_1D0 again, as func_8006DA24 does
 ================
 */
 void func_8006D880( UnkCtx_80071C48 *ctx, s32 slot )
