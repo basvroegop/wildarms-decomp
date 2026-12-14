@@ -465,7 +465,7 @@ void func_800A9F74( void )
 // 2.7.2 the container type does not change US's lhu), and the id * 9 / << 2 split is loop.c's
 // threshold: every compound statement leaves a deleted block note that counts as a luid, so the
 // braces of the slot loop and of `max = 1;` made the inner loop 2 luids longer (life 37 for 35)
-// and the << 2 was hoisted. Without them EU is exact (with u8 unk_0_0/unk_0_4: header request);
+// and the << 2 was hoisted. Without them EU is exact (with u8 unk_0_0/unk_0_4, lane 91);
 // US still has the $s1/$s2 swap
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9FBC);
 #ifdef NON_MATCHING
