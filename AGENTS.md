@@ -693,6 +693,10 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   draft, geeft vaak `setXYWH( p, x, y, w, h )` (of `setXY4`) de goede groepering: een `+1` in de breedte wordt
   `( x0 + 1 ) + w` (83188 `func_8009488C`). Een smalle cast `( s16 )( ... )` op een coördinaat kan nodig zijn als beide
   compilers hem tonen; noteer het gemeten bewijs.
+- **Open uit lane 90 (2026-12-14, gestopt op de weeklimiet):** 97C70 `func_800A9FBC`: de draft is EU-exact op 2 woorden
+  na; met `unk_0_0`/`unk_0_4` als `u8`-bitfields in `game_tables.h` (patch `/mnt/user/appdata/wildarms-wt/lane90-u8-unk_0_0.patch`)
+  is EU exact. Nog na te gaan: of alle andere gebruikers (33EE8, 5BA18, 6C9EC, 712B4, 83188, `func_80046178`) exact blijven
+  (die lezen het veld met `lhu`; mogelijk een union van beide views, besluit C), en wat er in US overblijft.
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548;
