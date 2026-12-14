@@ -67,26 +67,11 @@ s16 func_8006C7B8( s32 z0, s32 x0, s32 z1, s32 x1 )
     return -func_8006C6A0( z0, x0, z1, x1 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006C7E0);
-#ifdef NON_MATCHING
 /*
 ================
 func_8006C7E0
 
 The signed step from angle from to angle to (both taken modulo 0x1000), within -0x800..0x800
-
-NON_MATCHING: 3 words. Retail keeps the difference in a second register and sign-extends the
-wrapped result (sll/sra 16) on that path only; GCC drops the extension in every spelling tried
-(s16 or s32 parameters, return type and difference, a (s16) cast, an s16 result variable).
-Sweep 2 (2026-12-02): an s16 d returned early (below) gives retail's copy of d into $v1 and its
-branch layout (permuter score 260, was 605); the narrowing of the wrapped value is still dropped
-(combine proves -( -d & 0xFFF ) fits a short). Tried with it: an s32 return type, the result
-through d or returned directly, ( from - to ) & 0xFFF, the negation and mask as separate
-statements, the wrap inside an if around one return
-Sweep 3 (2026-12-05): from = to - from (the parameter as the difference), a ?: return, a (u16)
-cast on -d: all keep the same 8 words (the narrowing is dropped)
-Lane 69: s32 d with direct returns, -d & 0xFFF via d, 0x1000 - d, an s32 return type with a (s16) or
-an s16 d, s32 parameters: none keeps the sll/sra (combine proves the masked value fits)
 ================
 */
 s16 func_8006C7E0( s16 from, s16 to )
@@ -100,19 +85,17 @@ s16 func_8006C7E0( s16 from, s16 to )
     }
     if ( from < 0x800 ) {
         if ( to < from ) {
-            to |= 0x1000;
+            to += 0x1000;
         }
     } else if ( from - 0x800 >= to ) {
-        to |= 0x1000;
+        to += 0x1000;
     }
     d = to - from;
     if ( d <= 0x800 ) {
         return d;
     }
-    d = -( -d & 0xFFF );
-    return d;
+    return -( -d & 0xFFF );
 }
-#endif
 
 /*
 ================
