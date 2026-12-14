@@ -318,14 +318,6 @@ void func_801B6EAC( void )
     }
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: same size and calls, 16 of 1346 words differ: j (case 0's card, case 14's file) is in
-// $a0 where retail has $a1 (case 0's row offset and inner counter move with it). Case 11 (first file +
-// while nextfile), case 21's copy (`*( row + file )`), x as i and the moved flag as file match; tried
-// without effect or worse: j merged with i, file or y, case 0's inner counter as j or y
-// Lane 42: greg order j 15555 (14/27), i 14545, file 13600, row 10769; retail wants file in $v1
-// (beside event), row $a0, j $a1. Case 14's loop on file, i or y instead of j: 2 words shorter.
-// Lane near-55 (make why): EU's source changed here (56 calls, ours 55), so no EU key; not retried
 /*
 ================
 func_801B6F28
@@ -337,13 +329,12 @@ request) and lists their saves, 1 picks the mode, 2 the save, 3 asks yes/no, 4 l
 */
 void func_801B6F28( s32 pad )
 {
-    // RULE-EXCEPTION: R30, i is case 32's file and case 21's x: as two locals the x lands in $v0 and
-    // is moved to $a1 (one word more); retail computes it in $a1
+    // RULE-EXCEPTION: R30, i is case 0's card, case 14's and case 32's file, case 21's x and state
+    // 2's moved flag; retail keeps them all in $a1. As two locals case 21's x lands in $v0 (one
+    // word more); with the card or the moved flag apart, the card loses $a1 to &D_801BF2E0[card]
+    // (13 words) or the state tests' constant 1 becomes a global pseudo (600+ words)
     s32 i;
     s32 j;
-    // RULE-EXCEPTION: R30, file is case 0's file and state 2's moved flag: as two locals the
-    // constants 1 and 2 of the state tests swap $a0/$a1 and 192 words differ
-    s32 file;
     s32 y;
     u32 event;
 
@@ -378,11 +369,11 @@ void func_801B6F28( s32 pad )
         }
         switch ( D_801BFA1E ) {
         case 0:
-            for ( j = 0; j < 2; j++ ) {
-                for ( file = 14; file >= 0; file-- ) {
-                    D_801BF408[j][file].unk_0 = -2;
+            for ( i = 0; i < 2; i++ ) {
+                for ( j = 0; j < 15; j++ ) {
+                    D_801BF408[i][j].unk_0 = -2;
                 }
-                D_801BF2E0[j] = 0;
+                D_801BF2E0[i] = 0;
             }
             if ( D_801BE4B8 & 1 ) {
                 D_801BFA08[0] = 0;
@@ -499,8 +490,8 @@ void func_801B6F28( s32 pad )
             D_801BF3E4 = 0;
             D_801BFA1E++;
             if ( D_801BFA08[D_801BF3B0] != 100 ) {
-                for ( j = 14; j >= 0; j-- ) {
-                    D_801BF408[D_801BF3B0][j].unk_0 = -1;
+                for ( i = 0; i < 15; i++ ) {
+                    D_801BF408[D_801BF3B0][i].unk_0 = -1;
                 }
                 D_801BFA1E = 33;
             }
@@ -647,30 +638,30 @@ void func_801B6F28( s32 pad )
             return;
         }
     } else if ( D_801BFA02 == 2 ) {
-        file = 0;
+        i = 0;
         if ( ( pad & 0x4000 ) && D_800D2C4A == 1 && D_801BFA08[0] == 100 ) {
             D_800D2C4A = 0;
-            file = 1;
+            i = 1;
         }
         if ( ( pad & 0x8000 ) && D_800D2C4A == 0 && D_801BFA08[1] == 100 ) {
             D_800D2C4A = 1;
-            file = 1;
+            i = 1;
         }
         if ( pad & 0x10000 ) {
             if ( --D_800D2C40 < 0 ) {
                 D_800D2C40 = 0;
             } else {
-                file = 1;
+                i = 1;
             }
         }
         if ( pad & 0x20000 ) {
             if ( ++D_800D2C40 >= 15 ) {
                 D_800D2C40 = 14;
             } else {
-                file = 1;
+                i = 1;
             }
         }
-        if ( file == 1 ) {
+        if ( i == 1 ) {
             func_800641E0( 0 );
             func_801B8430();
         }
@@ -781,9 +772,6 @@ void func_801B6F28( s32 pad )
     }
     D_801BFA14++;
 }
-#else
-INCLUDE_ASM("asm/ut0/nonmatchings/5A48", func_801B6F28);
-#endif
 
 /*
 ================

@@ -628,7 +628,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Bekende spelling (lane 33): een lus met de test bovenaan.** Waar retail test-bovenaan-en-terugspringen heeft (een
   `firstfile`/`nextfile`-lus), komt dat uit *eerste element apart + `while ( next(...) )`*: GCC voegt de twee gelijke
   staarten samen tot retails vorm. `while`/`for`/`for (;;)` zetten de test onderaan. Een binnenlus die retail aflopend
-  toont, kan in de bron oplopend staan (`for ( j = 0; j < 15; j++ )`); GCC keert hem zelf om (ut0 `func_801B2B50`).
+  toont, kan in de bron oplopend staan (`for ( j = 0; j < 15; j++ )`); GCC keert hem zelf om (ut0 `func_801B2B50`). Toont EU's cdk-code de lus oplopend, schrijf hem oplopend (lane 93, ut0 `func_801B6F28`).
 - **Bekende spelling (lane 41): een staart per tak verhoogt de registerprioriteit.** Staat dezelfde statement aan het eind
   van beide takken (`if ( pass ) *depth += pass << 11;`), dan telt GCC 2.7 de extra referenties mee voor de
   registerprioriteit, en voegt hij de kopieën pas na de allocatie samen (cross-jumping). Zo wisselen twee variabelen van

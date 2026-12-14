@@ -243,6 +243,12 @@ INCLUDE_ASM("asm/main/nonmatchings/4F968", func_80060B94);
 // registers; 30 min of permuter (4 families) found only do { } while ( 0 ) states
 // Lane near-55 (make why): sll in the first block and sra in the second means combine saw them
 // in different blocks; !( a && b ) and sel <= 1 give the same 7 words. EU: no signal (src changed)
+// Lane 93: EU's opening is word for word retail's (lhu 0x24, sll before the bne, sra in its slot),
+// so this is a source spelling, not 2.7.2. Retail keeps sel << 16 in $a0 across the branch (a
+// global pseudo holding the shifted value); ours keeps the raw halfword. Tried, all as ours: an
+// s32 sel or (s16) casts (one lh), an inline s16 helper (lh), the test as a switch on unk_20,
+// a goto, nested ifs, a page local; | (scc code), the sel test first (lh first); sel in a local
+// struct (stack). do { } while ( 0 ) gives retail's load order but keeps the sll after the branch
 /*
 ================
 func_80060B94
