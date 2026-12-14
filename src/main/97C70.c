@@ -461,6 +461,12 @@ void func_800A9F74( void )
 // Lane 86: prev merged into id (as 4A38C's id/y merge): 8571, 54 words. EU (cdk, 18 words) differs
 // only in modes 2..99: lbu for unk_0_0 where mode 101 has lhu, and id * 9 not shifted out of the
 // loop: that block was spelled differently there (EU's source or a helper), not found yet
+// Lane 90: EU reads unk_0_0 with lbu in modes 2..99 and 101 alike (a u8 bitfield container; under
+// 2.7.2 the container type does not change US's lhu), and the id * 9 / << 2 split is loop.c's
+// threshold: every compound statement leaves a deleted block note that counts as a luid, so the
+// braces of the slot loop and of `max = 1;` made the inner loop 2 luids longer (life 37 for 35)
+// and the << 2 was hoisted. Without them EU is exact (with u8 unk_0_0/unk_0_4: header request);
+// US still has the $s1/$s2 swap
 INCLUDE_ASM("asm/main/nonmatchings/97C70", func_800A9FBC);
 #ifdef NON_MATCHING
 /*
@@ -597,14 +603,12 @@ void func_800A9FBC( s32 pad )
                 max = 0;
                 for ( i = 0; i < 3; i++ ) {
                     if ( D_80133DD8.unk_8.unk_0[i] != -1 ) {
-                        for ( slot = 0; slot < 5; slot++ ) {
+                        for ( slot = 0; slot < 5; slot++ )
                             if ( ( D_800139CC[id].unk_1 >> ( 4 - slot ) ) & 1 ) {
-                                if ( ( D_800139CC[id].unk_0_0 >> D_80133DD8.unk_8.unk_0[i] ) & 1 ) {
+                                if ( ( D_800139CC[id].unk_0_0 >> D_80133DD8.unk_8.unk_0[i] ) & 1 )
                                     max = 1;
-                                }
                                 break;
                             }
-                        }
                     }
                 }
                 if ( max == 1 ) {
