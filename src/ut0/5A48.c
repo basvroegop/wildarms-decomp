@@ -326,6 +326,12 @@ void func_801B6EAC( void )
 // Lane 42: greg order j 15555 (14/27), i 14545, file 13600, row 10769; retail wants file in $v1
 // (beside event), row $a0, j $a1. Case 14's loop on file, i or y instead of j: 2 words shorter.
 // Lane near-55 (make why): EU's source changed here (56 calls, ours 55), so no EU key; not retried
+// Lane 93: 13 words. Case 0's card loop on file (save index j) and case 14's loop ascending on i
+// (GCC reverses it and puts the counter after the hoisted -1, as retail; AGENTS.md lane 56) close
+// case 14. Left: file in $a2 where retail has $a1, swapped with case 0's &D_801BF2E0[file] giv
+// (file prio 6500, #24 of 46). Brute force over i/j/file/y for the three loops: best is this one;
+// case 14 on file, or the moved flag / the card in any other variable (y, a new local): 600-1200
+// words, the constant 1 of the state tests becomes a global pseudo in $a1
 /*
 ================
 func_801B6F28
@@ -337,12 +343,12 @@ request) and lists their saves, 1 picks the mode, 2 the save, 3 asks yes/no, 4 l
 */
 void func_801B6F28( s32 pad )
 {
-    // RULE-EXCEPTION: R30, i is case 32's file and case 21's x: as two locals the x lands in $v0 and
-    // is moved to $a1 (one word more); retail computes it in $a1
+    // RULE-EXCEPTION: R30, i is case 32's and case 14's file and case 21's x: as two locals the x
+    // lands in $v0 and is moved to $a1 (one word more); retail computes it in $a1
     s32 i;
     s32 j;
-    // RULE-EXCEPTION: R30, file is case 0's file and state 2's moved flag: as two locals the
-    // constants 1 and 2 of the state tests swap $a0/$a1 and 192 words differ
+    // RULE-EXCEPTION: R30, file is case 0's card and state 2's moved flag: as two locals the
+    // constant 1 of the state tests moves to $a1 and 600+ words differ
     s32 file;
     s32 y;
     u32 event;
@@ -378,11 +384,11 @@ void func_801B6F28( s32 pad )
         }
         switch ( D_801BFA1E ) {
         case 0:
-            for ( j = 0; j < 2; j++ ) {
-                for ( file = 14; file >= 0; file-- ) {
-                    D_801BF408[j][file].unk_0 = -2;
+            for ( file = 0; file < 2; file++ ) {
+                for ( j = 14; j >= 0; j-- ) {
+                    D_801BF408[file][j].unk_0 = -2;
                 }
-                D_801BF2E0[j] = 0;
+                D_801BF2E0[file] = 0;
             }
             if ( D_801BE4B8 & 1 ) {
                 D_801BFA08[0] = 0;
@@ -499,8 +505,8 @@ void func_801B6F28( s32 pad )
             D_801BF3E4 = 0;
             D_801BFA1E++;
             if ( D_801BFA08[D_801BF3B0] != 100 ) {
-                for ( j = 14; j >= 0; j-- ) {
-                    D_801BF408[D_801BF3B0][j].unk_0 = -1;
+                for ( i = 0; i < 15; i++ ) {
+                    D_801BF408[D_801BF3B0][i].unk_0 = -1;
                 }
                 D_801BFA1E = 33;
             }
