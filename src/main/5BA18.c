@@ -1243,6 +1243,10 @@ with unk_F9 1; with unk_F9 4 and its second command of kind 2 its two commands s
 // swapped; EU 2).
 // Retail's shuffle is therefore the one-expression form, and the extra refs lie elsewhere (the
 // permuter's exact states put one in the sort: "k = speeds[j]; best = k;", "k = i + 1; for ( j = k;").
+// US and EU (cdk) exact, both: (A) "k = D_800C8E88[j]; if ( func_8006C054( 100, k ) )" (k reused
+// for the chance, a used value) and (B) "k = speeds[j]; best = k;" (a steering copy). EU does not
+// separate them, so neither is taken: open for a decision (generic-local reuse as in lane 93?).
+// "k = i + 1; for ( j = k; ..." is exact only in the permuter's stripped base.
 // No change: k = j first in the if, best/bestId set in the other order, a speed local, k = i before
 // best = speeds[k], (u8)id. Worse (permuter score, base 95): + for | in the ids (295), the stores
 // swapped (890, 180), j and k swapped in the shuffle (180), k++/j++ swapped in the for (165); k = i in
