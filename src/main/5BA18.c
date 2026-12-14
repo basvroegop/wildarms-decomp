@@ -1235,6 +1235,17 @@ with unk_F9 1; with unk_F9 4 and its second command of kind 2 its two commands s
 // steering assignment ("k = speeds[i]; best = k;", "ids[i] = ( k = bestId );"), not taken.
 // Also tried: a separate slot local for the sort (27 words), k++ in the body (22), speeds[k++] (22),
 // k as the index of the party merge (70; lane 77).
+// Lane 94: the margin is small (k 24 weighted refs over 64 insns, giv 14 over 26: k needs about
+// 3 more refs). The difference split in two statements proves it: "k = order[i]; k -= order[i - 1];"
+// gives k $a3 everywhere (prio 16231) and leaves 4 words (EU 32; retail loads order[i] into a temp,
+// so the original is one expression); "k = -order[i - 1]; k += order[i];" leaves 3 (operands
+// swapped; EU 2).
+// Retail's shuffle is therefore the one-expression form, and the extra refs lie elsewhere (the
+// permuter's exact states put one in the sort: "k = speeds[j]; best = k;", "k = i + 1; for ( j = k;").
+// No change: k = j first in the if, best/bestId set in the other order, a speed local, k = i before
+// best = speeds[k], (u8)id. Worse (permuter score, base 95): + for | in the ids (295), the stores
+// swapped (890, 180), j and k swapped in the shuffle (180), k++/j++ swapped in the for (165); k = i in
+// an else changes the code (270 words).
 // R36: falls off the end, like retail (implicit int, decision A)
 s32 func_8006EB1C( void )
 {
