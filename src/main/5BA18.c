@@ -67,26 +67,11 @@ s16 func_8006C7B8( s32 z0, s32 x0, s32 z1, s32 x1 )
     return -func_8006C6A0( z0, x0, z1, x1 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006C7E0);
-#ifdef NON_MATCHING
 /*
 ================
 func_8006C7E0
 
 The signed step from angle from to angle to (both taken modulo 0x1000), within -0x800..0x800
-
-NON_MATCHING: 3 words. Retail keeps the difference in a second register and sign-extends the
-wrapped result (sll/sra 16) on that path only; GCC drops the extension in every spelling tried
-(s16 or s32 parameters, return type and difference, a (s16) cast, an s16 result variable).
-Sweep 2 (2026-12-02): an s16 d returned early (below) gives retail's copy of d into $v1 and its
-branch layout (permuter score 260, was 605); the narrowing of the wrapped value is still dropped
-(combine proves -( -d & 0xFFF ) fits a short). Tried with it: an s32 return type, the result
-through d or returned directly, ( from - to ) & 0xFFF, the negation and mask as separate
-statements, the wrap inside an if around one return
-Sweep 3 (2026-12-05): from = to - from (the parameter as the difference), a ?: return, a (u16)
-cast on -d: all keep the same 8 words (the narrowing is dropped)
-Lane 69: s32 d with direct returns, -d & 0xFFF via d, 0x1000 - d, an s32 return type with a (s16) or
-an s16 d, s32 parameters: none keeps the sll/sra (combine proves the masked value fits)
 ================
 */
 s16 func_8006C7E0( s16 from, s16 to )
@@ -100,19 +85,17 @@ s16 func_8006C7E0( s16 from, s16 to )
     }
     if ( from < 0x800 ) {
         if ( to < from ) {
-            to |= 0x1000;
+            to += 0x1000;
         }
     } else if ( from - 0x800 >= to ) {
-        to |= 0x1000;
+        to += 0x1000;
     }
     d = to - from;
     if ( d <= 0x800 ) {
         return d;
     }
-    d = -( -d & 0xFFF );
-    return d;
+    return -( -d & 0xFFF );
 }
-#endif
 
 /*
 ================
@@ -639,29 +622,25 @@ void func_8006D7B4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006D880);
-#ifdef NON_MATCHING
 /*
 ================
 func_8006D880
 
-NON_MATCHING: schedule only; retail loads unit->unk_1D0 for the first call before the branch on
-unk_10D (into the load delay slot of unk_10D)
-Sweep 2 (2026-12-02): retail's lh of unk_1D0 for the first call sits before the unk_10D branch, so
-it was in the block before the branch in RTL (sched2 does not cross blocks); the arms in the other
-order (unk_10D == 0 first) are worse (640 against 160)
-Sweep 3 (2026-12-05): no new form tried beyond the base; still open
-Lane 69: nested else { if }, explicit != 0, a return after the arms: flat (11 words; EU 2)
+For the unit in slot with unk_C set: func_8006DCA0 with 7, 4 when unk_10D is set, else -1, 1 with
+state bit 8, else 0, 0; then func_8006D744. Only the first call takes the id read before the test
+(retail loads it there); the other two read unk_1D0 again, as func_8006DA24 does
 ================
 */
 void func_8006D880( UnkCtx_80071C48 *ctx, s32 slot )
 {
     UnkUnit_80071C48 *unit;
+    s32 id;
 
     unit = &ctx->unk_25E8->unk_1C[slot];
     if ( unit->unk_C ) {
+        id = unit->unk_1D0;
         if ( unit->unk_10D ) {
-            func_8006DCA0( ctx, unit->unk_1D0, 7, 4 );
+            func_8006DCA0( ctx, id, 7, 4 );
         } else if ( func_800705D0( unit->unk_1D, 8 ) ) {
             func_8006DCA0( ctx, unit->unk_1D0, -1, 1 );
         } else {
@@ -670,7 +649,6 @@ void func_8006D880( UnkCtx_80071C48 *ctx, s32 slot )
     }
     func_8006D744( ctx, unit );
 }
-#endif
 
 /*
 ================
@@ -1258,6 +1236,21 @@ with unk_F9 1; with unk_F9 4 and its second command of kind 2 its two commands s
 // steering assignment ("k = speeds[i]; best = k;", "ids[i] = ( k = bestId );"), not taken.
 // Also tried: a separate slot local for the sort (27 words), k++ in the body (22), speeds[k++] (22),
 // k as the index of the party merge (70; lane 77).
+// Lane 94: the margin is small (k 24 weighted refs over 64 insns, giv 14 over 26: k needs about
+// 3 more refs). The difference split in two statements proves it: "k = order[i]; k -= order[i - 1];"
+// gives k $a3 everywhere (prio 16231) and leaves 4 words (EU 32; retail loads order[i] into a temp,
+// so the original is one expression); "k = -order[i - 1]; k += order[i];" leaves 3 (operands
+// swapped; EU 2).
+// Retail's shuffle is therefore the one-expression form, and the extra refs lie elsewhere (the
+// permuter's exact states put one in the sort: "k = speeds[j]; best = k;", "k = i + 1; for ( j = k;").
+// US and EU (cdk) exact, both: (A) "k = D_800C8E88[j]; if ( func_8006C054( 100, k ) )" (k reused
+// for the chance, a used value) and (B) "k = speeds[j]; best = k;" (a steering copy). EU does not
+// separate them, so neither is taken: open for a decision (generic-local reuse as in lane 93?).
+// "k = i + 1; for ( j = k; ..." is exact only in the permuter's stripped base.
+// No change: k = j first in the if, best/bestId set in the other order, a speed local, k = i before
+// best = speeds[k], (u8)id. Worse (permuter score, base 95): + for | in the ids (295), the stores
+// swapped (890, 180), j and k swapped in the shuffle (180), k++/j++ swapped in the for (165); k = i in
+// an else changes the code (270 words).
 // R36: falls off the end, like retail (implicit int, decision A)
 s32 func_8006EB1C( void )
 {
