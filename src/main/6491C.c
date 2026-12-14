@@ -1027,16 +1027,20 @@ s32 func_80077A98( UnkCtx_80071C48 *ctx )
 }
 
 #ifdef NON_MATCHING
-// NON_MATCHING: first draft (about 250 words; same calls and CFG, frame 0x108 as retail). The
-// btl_local.h fields it needs are in (unk_6D30, unk_6D60, UnkObj_8008E14C's unk_4C, unk_54,
-// unk_58, unk_8C and unk_A68, D_8012DBA8). Open:
-// - retail loads ot[2] and obj->unk_88 (and computes &obj->unk_5C) before the store of
-//   unk_5C.unk_2B and the blink test, and ot[1] before the vertex loop, but &m, &m2, pos and
-//   &obj->unk_8C at their calls: arguments evaluated before a body, as for an inline helper whose
-//   parameters are only some of them. Helpers taking all of them evaluate &m, &m2 and pos early
-//   too, so the boundary is not found yet
-// - retail steps a pointer to obj->unk_A55, this build one to obj->unk_8C; $s5/$s6 hold &m2 and
-//   out the other way round; the depth's sign extension takes another register
+// NON_MATCHING: same calls and CFG, frame 0x108 as retail; make why: US residue 83 (LCS), was 128.
+// Lane 92: tex set twice (&obj->unk_5C, then &obj->unk_8C) keeps &obj->unk_8C from being a giv
+// after the unk_A55 test, so loop.c reduces the address givs to &obj->unk_A55 as retail (US and
+// EU); EU (cdk) stores unk_2B through tex. The light's height as "vy + 70 + ( ly < 0 ? -ly : ly )"
+// gives &m2 $s5 and out $s6 as retail (abs() and the if/else do not). Open:
+// - retail loads ot[2] and obj->unk_88 (and computes tex) before the store of unk_2B and the blink
+//   test, and ot[1] before the vertex loop, but &m, &m2, pos and &obj->unk_8C at their calls:
+//   arguments evaluated before a body, as for an inline helper whose parameters are only some of
+//   them. Helpers taking all of them evaluate &m, &m2 and pos early too (lane 92: helpers with
+//   tex/ot/normals/u8 *flags params: residue 135), so the boundary is not found yet
+// - the light's height: retail adds 70 in each arm (bgez, ly < 0 falls through), with vy loaded
+//   before the branch; a pointer local for the light (EU hoists &ctx->unk_6EE4.unk_14.unk_2C)
+//   costs US 50 words
+// - RotTransPers's result: retail stores it from $v0 and shifts it in $v0, here a copy in $v1
 // - the 8th argument of func_80076908 (obj->unk_A54, at sp+0x1C) is one the callee never reads
 /*
 ================
@@ -1054,6 +1058,7 @@ void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     UnkCtx_80071C48 *ctx;
     UnkObj_8008E14C *obj;
     unk8012CD38_t   *view;
+    UnkTex_8006C95C *tex;
     MATRIX          m;
     VECTOR          pos[3];
     SVECTOR         rot;
@@ -1127,18 +1132,17 @@ void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
         MulMatrix0( &ctx->unk_6EE4.unk_58, &m, &m2 );
         SetLightMatrix( &m2 );
         out->vx = view->unk_C.vx - ctx->unk_6EE4.unk_14.unk_2C.vx;
-        if ( ctx->unk_6EE4.unk_14.unk_2C.vy < 0 ) {
-            out->vy = view->unk_C.vy + 70 - ctx->unk_6EE4.unk_14.unk_2C.vy;
-        } else {
-            out->vy = view->unk_C.vy + 70 + ctx->unk_6EE4.unk_14.unk_2C.vy;
-        }
+        out->vy = view->unk_C.vy + 70 + ( ( ctx->unk_6EE4.unk_14.unk_2C.vy < 0 )
+                                          ? -ctx->unk_6EE4.unk_14.unk_2C.vy
+                                          : ctx->unk_6EE4.unk_14.unk_2C.vy );
         out->vz = view->unk_C.vz - ctx->unk_6EE4.unk_14.unk_2C.vz;
         VectorNormal( out, &ctx->unk_6D30 );
-        obj->unk_5C.unk_2B = obj->unk_A54;
+        tex = &obj->unk_5C;
+        tex->unk_2B = obj->unk_A54;
         if ( ( obj->unk_A54 & 0x4 ) && ( D_801322B8.unk_0 & 0x2 ) ) {
             obj->unk_A54 ^= 0x2;
         }
-        func_80076908( &obj->unk_5C, i, ot[2], buf, (u8 *)obj->unk_88, &m2, &m, obj->unk_A54 );
+        func_80076908( tex, i, ot[2], buf, (u8 *)obj->unk_88, &m2, &m, obj->unk_A54 );
         if ( ctx->unk_6D30.vy > 0x200 && ( obj->unk_A55 & 0x1 )
              && ( ctx->unk_7024.unk_9C.vx < 0x800 || ctx->unk_7024.unk_24[0].unk_2C.vy < 0 ) ) {
             for ( k = 0; k < 1200; k++ ) {
@@ -1147,7 +1151,8 @@ void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
                 }
                 ctx->unk_6D60[k].pad = 0;
             }
-            func_80076B88( &obj->unk_8C, i, ot[1], buf, pos, view );
+            tex = &obj->unk_8C;
+            func_80076B88( tex, i, ot[1], buf, pos, view );
         }
     }
 }
