@@ -541,6 +541,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` | **opgelost 2026-12-13 onder besluit R** (lane 85): 13CAC en 74684 zien +0x190/+0x194 als members van een unit-view `unk8010DFB8Ext_t` (guard `D_8010DFB8_AS_EXT` in `game_state.h`; EU adresseert ze als blok-offsets); `D_8010E150` blijft los voor `func_8004C150`; 546B4 `func_800653E0` leest `D_8010E158` los (zelfde bytes, besluit D) | — |
 | Ongebruikte stackgebieden zonder zuster | na besluit B3 (2026-12-02) alleen nog gaten die niet in één type passen: 33EE8 `func_80047E08` (0x20; `s32[8]` zou letterlijk onder Q vallen, maar `s32` is geen familietype: open), 13CAC `func_80024F48` (0x68), 712B4 `func_8008457C`/`func_80087484` (0x440 = 17 effect-entries), cdgd10 `func_8017D16C` (0x20 onder model), boot `main` (`RECT rect` 8 bytes en `TILE tile[2]` 0x20, ongelezen; byte-exact, MATCH-PENDING; EU's `main` is andere bron, eucheck: eu-only), 83188 `func_80095BF4` (0x10, byte-exact met `RECT rects[2]`, MATCH-PENDING: geen enkel type van 16 bytes in de familie); plus de CDSTG-gevallen (geen EU-sleutel) en de 'mixed'-gevallen | een ander type, een array, of een spelling |
 | Registerprioriteit door een ongeïnitialiseerde local | 5BA18 `func_80070B78`: dezelfde opcodes als retail, drie registers gewisseld; `value` is ongeïnitialiseerd op het default-pad van de switch, dus de allocator rekent hem live vanaf de entry. Alleen exact met twee geneste `do { } while ( 0 )` (fakematch) | een andere bron of open laten |
+| Hergebruik van een generieke local als extra referentie | 5BA18 `func_8006EB1C` (17 woorden; `k` verliest `$a3` net aan de giv `&ids[k]`). US en EU exact met (A) `k = D_800C8E88[j]; if ( func_8006C054( 100, k ) )` (`k` hergebruikt voor de kanswaarde) of (B) `k = speeds[j]; best = k;` (stuurkopie, fakematch); EU onderscheidt ze niet | A accepteren als R30-hergebruik (zoals lane 93's `i`) of open laten |
 | `func_80079FA8` krijgt een pointer waar main een `VECTOR` by value declareert | **opgelost 2026-12-05 onder besluit A** (orchestrator): de overlays roepen hem zonder prototype aan (`FUNC_80079FA8_UNPROTOTYPED`-guard in `6824C.h`, `BUG` + `RULE-EXCEPTION: R25`); cdgd20 `func_8017C960` matched. cdgd00 `func_8017C01C` blijft open: 0x18 ongelezen bytes (geen één type) en een `s0`/`s1`-wissel | — |
 
 ### Verzoeken voor subsysteemheaders (verwerkt door een header-lane)
@@ -693,6 +694,10 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   draft, geeft vaak `setXYWH( p, x, y, w, h )` (of `setXY4`) de goede groepering: een `+1` in de breedte wordt
   `( x0 + 1 ) + w` (83188 `func_8009488C`). Een smalle cast `( s16 )( ... )` op een coördinaat kan nodig zijn als beide
   compilers hem tonen; noteer het gemeten bewijs.
+- **Bekende spellingen (lane 94):** houdt retail een sign-extensie (`sll/sra 16`) die elke spelling laat vallen, kijk dan hoe
+  een operand eerder in de functie opgehoogd wordt: `to += 0x1000` geeft dezelfde `ori` als `to |= 0x1000`, maar combine kan dan
+  niet meer bewijzen dat de waarde past en houdt de extensie (5BA18 `func_8006C7E0`). Laadt retail een argument al in het
+  testblok vóór de branch, dan las de bron het vóór de test in een local, ook als maar één arm hem gebruikt (`func_8006D880`).
 - **Opgelost (lane 91, 2026-12-14):** `unk_0_0`/`unk_0_4` zijn `u8`-bitfields (EU leest ze met `lbu`; US-bytes gelijk);
   97C70 `func_800A9FBC` matched (US en EU exact). 97C70 is af.
 - **Unitgrenzen, niet verlegd:**
