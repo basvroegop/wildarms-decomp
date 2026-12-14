@@ -639,29 +639,24 @@ void func_8006D7B4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_8006D880);
-#ifdef NON_MATCHING
 /*
 ================
 func_8006D880
 
-NON_MATCHING: schedule only; retail loads unit->unk_1D0 for the first call before the branch on
-unk_10D (into the load delay slot of unk_10D)
-Sweep 2 (2026-12-02): retail's lh of unk_1D0 for the first call sits before the unk_10D branch, so
-it was in the block before the branch in RTL (sched2 does not cross blocks); the arms in the other
-order (unk_10D == 0 first) are worse (640 against 160)
-Sweep 3 (2026-12-05): no new form tried beyond the base; still open
-Lane 69: nested else { if }, explicit != 0, a return after the arms: flat (11 words; EU 2)
+Sets the battle motion of the unit in slot (func_8006DCA0) when it is active (unk_C): 7 with
+unk_10D, -1 with state bit 8, else 0; then func_8006D744
 ================
 */
 void func_8006D880( UnkCtx_80071C48 *ctx, s32 slot )
 {
     UnkUnit_80071C48 *unit;
+    s32 id;
 
     unit = &ctx->unk_25E8->unk_1C[slot];
     if ( unit->unk_C ) {
+        id = unit->unk_1D0;
         if ( unit->unk_10D ) {
-            func_8006DCA0( ctx, unit->unk_1D0, 7, 4 );
+            func_8006DCA0( ctx, id, 7, 4 );
         } else if ( func_800705D0( unit->unk_1D, 8 ) ) {
             func_8006DCA0( ctx, unit->unk_1D0, -1, 1 );
         } else {
@@ -670,7 +665,6 @@ void func_8006D880( UnkCtx_80071C48 *ctx, s32 slot )
     }
     func_8006D744( ctx, unit );
 }
-#endif
 
 /*
 ================
