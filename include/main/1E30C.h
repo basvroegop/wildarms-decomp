@@ -60,8 +60,9 @@ extern s16              D_80104B08[64];     // per D_800F7EE8 entry: the frame, 
 //
 void func_8002EF2C( void );
 // data is char *: func_800540F4 (41554) passes a u8 */char * conditional, and only this parameter
-// type gives its bytes; kind 2 packs a VRAM position into it instead (func_8002EFC0)
-void func_8002EF54( s32 flags, s32 x, s32 y, s32 w, s32 h, char *data );
+// type gives its bytes; kind 2 packs a VRAM position into it instead (func_8002EFC0). Returns the
+// new entry count (no caller reads it)
+s32  func_8002EF54( s32 flags, s32 x, s32 y, s32 w, s32 h, char *data );
 void func_8002EFC0( void );
 // RULE-EXCEPTION: R25, no parameter list: the definition takes s16 dst and src (it sign-extends
 // both on entry), and 33EE8's func_8004EEE8 passes them unextended

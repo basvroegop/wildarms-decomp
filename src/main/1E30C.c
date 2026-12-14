@@ -29,19 +29,16 @@ void func_8002EF2C( void )
     D_800D2E58 = 0;
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 func_8002EF54
 
-Queues one entry for func_8002EFC0: its kind and flags, its rect and its data. Register wall:
-retail keeps the count in $v0 and the offsets in $v1, this keeps them the other way round
-Sweep 2 (2026-12-02): the count increment in the last index (D_8011FE38[D_800D2E58++]) and setRECT
-for the rectangle: worse (965..2605 against 70)
-Lane 78: a local index (flat, 11 words); flags and data stored first 20; D_8011FE38[D_800D2E58++] 21
+Queues one entry for func_8002EFC0: its kind and flags, its rect and its data. Returns the new
+entry count; no caller reads it, but retail leaves it in $v0 at the exit (US and EU), and only
+the return ties the count to $v0 (a void function gives the count $v1)
 ================
 */
-void func_8002EF54( s32 flags, s32 x, s32 y, s32 w, s32 h, char *data )
+s32 func_8002EF54( s32 flags, s32 x, s32 y, s32 w, s32 h, char *data )
 {
     D_8012CDD0[D_800D2E58].x = x;
     D_8012CDD0[D_800D2E58].y = y;
@@ -49,11 +46,8 @@ void func_8002EF54( s32 flags, s32 x, s32 y, s32 w, s32 h, char *data )
     D_8012CDD0[D_800D2E58].h = h;
     D_8011FDA0[D_800D2E58] = flags;
     D_8011FE38[D_800D2E58] = data;
-    D_800D2E58++;
+    return ++D_800D2E58;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/1E30C", func_8002EF54);
-#endif
 
 /*
 ================
