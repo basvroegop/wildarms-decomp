@@ -92,6 +92,7 @@ argument may hold two-byte (Shift-JIS) characters
 char *func_8006440C( char *dst, char *fmt, va_list ap )
 {
     char    *out;
+    char    *p;
     char    *str;
     char    *buf;
     int     width;
@@ -99,22 +100,22 @@ char *func_8006440C( char *dst, char *fmt, va_list ap )
     u8      c;
 
     out = dst;
-    while ( ( c = *fmt ) != '\0' ) {
+    for ( p = fmt; ( c = *p ) != '\0'; p++ ) {
         width = 0;
         buf = D_8012D730;
         if ( c == '%' ) {
-            c = *++fmt;
+            c = *++p;
             pad = ' ';
             if ( c == '0' ) {
                 pad = '0';
-                c = *++fmt;
+                c = *++p;
             }
             while ( c >= '0' && c <= '9' ) {
                 width = width * 10 + ( c - '0' );
-                c = *++fmt;
+                c = *++p;
             }
             if ( c == 'l' ) {
-                c = *++fmt;
+                c = *++p;
             }
             switch ( c ) {
             case 's':
@@ -168,7 +169,6 @@ char *func_8006440C( char *dst, char *fmt, va_list ap )
         } else {
             *out++ = c;
         }
-        fmt++;
     }
     *out = '\0';
     return dst;
