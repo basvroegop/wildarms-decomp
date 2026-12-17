@@ -1986,8 +1986,8 @@ s32 func_80180C04( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
 {
     UnkMove_8006C250        *move = &entry->unk_4;
     s32                     n = rec - D_800D2CDC;
-    s32                     *flags = &D_8012D3F0[n].unk_8;
     UnkUnit_80071C48        *unit = D_8012D3F0[n].unk_0;
+    s32                     *flags = &D_8012D3F0[n].unk_8;
     UnkGroup_80071C48       *group;
     VECTOR                  *pos;
     s32                     live;
