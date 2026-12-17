@@ -2304,28 +2304,6 @@ s32 func_80043E34( unkActorBody_t *body, s32 *dx, s32 *dz )
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80043E34);
 #endif
 
-#ifdef NON_MATCHING
-// NON_MATCHING (main-lane 15, 2026-12-02): the probe origin as its own local (cx = x - 4,
-// cz = z - 12) is exact against EU under cdk (make eucheck); US 17 words, one decision: cse1 makes
-// adx the canonical register of ddx's value (adx = cx - px; ddx = adx), retail keeps ddx
-// (subu into $a3, adx a copy). cse's make_regs_eqv swaps when the copy lives longer and beyond the
-// cse block; cdk swaps too (EU has adx first), so the US source differs in something that moves
-// 2.7.2's cse block bounds. Tried with cx: the abs as if/else, >= 0 (2 words in US but 15 in EU),
-// copy-then-negate, assignment in the test, 0 > ddx; the two extent tests as one condition or as
-// a continue: all 17. Earlier notes (one-statement and two-statement ddx, no cx):
-// NON_MATCHING: 11 words, the registers of the distance ( x - 4 ) - px: retail takes x - 4 in a
-// temporary ($v0) and the difference in $a3, here the difference reuses x - 4's register. In one
-// statement GCC reassociates the sum to x - ( px + 4 ) (five spellings tried); the two
-// statements below give retail's order. The rest (loops, the abs, the tests) is exact.
-// Sweep (2026-12-01), with the constant association of CDSTG part 9 in mind (permuter scores,
-// base 75): x - 4 - px 140, x - px - 4 515, -px + x - 4 515, x + ( -4 - px ) 110, ( x - 4 ) + -px
-// 140; with abs(): ddx = x - 4 - px; adx = abs( ddx ); 60 (retail's registers, but still
-// x - ( px + 4 ) and the negation in place), the two statements with abs() 530. The ternary,
-// if/else and >= 0 forms of the abs are no closer. Open
-// Lane 81: with cx, abs() / ABS() (and abs( cx - px ), abs( ddx = cx - px )) leave US 2 words off:
-// ABS_EXPR copies first and negates the copy in place (subu $a1, $zero, $a1), retail negates ddx
-// into adx (negu $a1, $a3), the ternary's arm; EU under cdk is 15 off with them. Not it either:
-// the declaration order of ddx/adx/ddz/adz or cx/cz, adx = ddx = cx - px with an in-place negation
 /*
 ================
 func_80044360
@@ -2420,12 +2398,20 @@ s32 func_80044360( unkActorBody_t *body, s32 *dx, s32 *dz, s32 mode )
             }
             cx = x - 4;
             ddx = cx - px;
-            adx = ddx < 0 ? -ddx : ddx;
+            if ( ddx >= 0 ) {
+                adx = ddx;
+            } else {
+                adx = -ddx;
+            }
             cz = z - 12;
             ddz = cz - pz;
-            adz = ddz < 0 ? -ddz : ddz;
-            if ( adx <= hw && adz <= hd )
-            if ( adx < hw && adz < hd ) {
+            if ( ddz >= 0 ) {
+                adz = ddz;
+            } else {
+                adz = -ddz;
+            }
+            // R36: the <= tests are implied by the < tests; retail makes all four
+            if ( adx <= hw && adz <= hd && adx < hw && adz < hd ) {
                 if ( body == &D_80133DD8.unk_408->unk_0 && D_80133DD8.unk_410->unk_60.unk_0 == 0
                      && D_80134B58[i][j] == 5 ) {
                     D_800D304E++;
@@ -2460,9 +2446,6 @@ s32 func_80044360( unkActorBody_t *body, s32 *dx, s32 *dz, s32 mode )
     }
     return blocked;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80044360);
-#endif
 
 /*
 ================
