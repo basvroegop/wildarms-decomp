@@ -61,7 +61,7 @@ s32 func_80078E6C( UnkUnit_80071C48 *unit, s32 again )
         part->unk_4.unk_C = pos;
         part->unk_4.unk_4.vy = turn;
         line = part->unk_54;
-        for ( angle = ( i & 1 ) << 8; angle < 0x1000; angle += 0x200 ) {
+        for ( angle = ( i & 1 ) << 8; angle < 0x1000; angle += 0x200, line++ ) {
             line->unk_4.vx = rcos( angle ) * D_800D2A84 / 4096;
             line->unk_4.vy = rsin( angle ) * D_800D2A84 / 4096;
             line->unk_4.vz = 0;
@@ -71,13 +71,12 @@ s32 func_80078E6C( UnkUnit_80071C48 *unit, s32 again )
             r = rand() & 1;
             g = rand() & 1;
             b = rand() & 1;
-            line->unk_0.r = r << 6;
-            line->unk_0.g = g << 6;
-            line->unk_0.b = b << 6;
+            line->unk_0.r = r * 64;
+            line->unk_0.g = g * 64;
+            line->unk_0.b = b * 64;
             line->unk_C.r = r * 255;
             line->unk_C.g = g * 255;
             line->unk_C.b = b * 255;
-            line++;
         }
     }
     if ( ++D_800D2A80 >= 13 ) {
