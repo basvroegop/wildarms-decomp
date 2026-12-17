@@ -57,6 +57,10 @@ void func_80057F6C( unkPanel_t *base, unkPanel_t *panels, RECT *rects, s32 count
 // page-down, and page-up, hold scroll/step in $a2/$a0 where retail has $a0/$a2 (retail allocates
 // the pseudo that gets 0 and goes to unk_22 first). Page-up with the roles swapped (scroll =
 // unk_22, step = page): EU 15, US 31 (the copy leaves the else arm's delay slot)
+// Lane 106: one scroll/step pair shared by page-down and page-up: 17 words (step outranks scroll,
+// 10243 vs 8125). The minimum taken in step, then scroll = step: US 63; with the remainder in its
+// own local (rest = count - last) or in page: US 23, EU 104/74. Permuter (decl, control, 420 s on
+// that base) stops at the same a0/a2 swap. Register priority wall, open.
 // Retail indexes the cursor by idx (callers pass 0 for the cursor and 1 for the second one), so
 // the pair is the s16[2] array unkWindow_t unk_24.
 /*
