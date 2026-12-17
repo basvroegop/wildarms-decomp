@@ -1638,6 +1638,8 @@ s32 func_800A0A54( UnkCtx_80071C48 *ctx )
     s32                 k;
     s32                 j;
     s32                 result;
+    s32                 member;
+    UnkGroup_80071C48   *party;
 
     unit = &ctx->unk_50.unk_14[ctx->unk_2C].unk_1C[ctx->unk_30];
     id = unit->unk_128->unk_1;
@@ -1646,10 +1648,10 @@ s32 func_800A0A54( UnkCtx_80071C48 *ctx )
     if ( group == 4 ) {
         if ( slot == -1 ) {
             for ( g = 0; g < D_800D2E68; g++ ) {
-                slot = D_80134BD8.unk_0[g];
-                grp = &ctx->unk_50.unk_14[group];
-                if ( grp->unk_1C[slot].unk_C != 0 ) {
-                    result = D_800CA72C[id]( unit, id, 4, slot );
+                member = D_80134BD8.unk_0[g];
+                party = &ctx->unk_50.unk_14[group];
+                if ( party->unk_1C[member].unk_C != 0 ) {
+                    result = D_800CA72C[id]( unit, id, 4, member );
                 }
             }
         } else {
