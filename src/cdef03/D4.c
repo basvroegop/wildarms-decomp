@@ -1329,10 +1329,10 @@ s32 func_8017F158( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
             entry->unk_0 &= ~0x1;
             model->unk_0 = 0;
         }
-        live = 1;
         if ( i == rec->unk_4 - 1 ) {
             rec->unk_0++;
         }
+        live = 1;
         break;
     case 3:
         move->unk_0 = 16;
@@ -1343,20 +1343,20 @@ s32 func_8017F158( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
             entry->unk_0 &= ~0x1;
             model->unk_0 = 0;
         }
-        live = 1;
         if ( i == rec->unk_4 - 1 ) {
             rec->unk_0++;
         }
+        live = 1;
         break;
     case 4:
         move->unk_0 = 16;
         move->unk_4 = 16;
         func_8017E264( ctx, target, 2, move->unk_4, 0x2000 );
         func_800A1C3C( ctx, target, unit );
-        live = 1;
         if ( i == rec->unk_4 - 1 ) {
             rec->unk_0++;
         }
+        live = 1;
         break;
     case 5:
         live = 0;
