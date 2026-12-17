@@ -334,7 +334,13 @@ Parked, 3 words off: the shape pointer set after i (in the for's init) shortens 
 insn, which puts it ahead of ot in global-alloc (s5 / s6 as retail). Left: the loop pass hoists
 addPrim's 0xFF000000 (-dL: life 6, moved last), so reload rebuilds it in the spill register a3;
 retail builds it in the loop (a1), i.e. retail's loop has a few more insns or one more movable
-ahead of it. Declaration orders, m[0][1] for the +2 rows, other poly / scale spellings: no change
+ahead of it. Declaration orders, m[0][1] for the +2 rows, other poly / scale spellings: no change.
+Lane 105: retail's a1 is not a reload (reload avoids a1, which the calls' arguments use explicitly,
+and picks a3 as here), so retail never hoisted the constant. -dL: life 6 (savings 1) is moved and
+life 2 (savings 2) is not, so 20 <= threshold <= 29 against 117 insns; retail's loop had more than
+6 x threshold insns, or its two masks were still separate pseudos before the loop pass. The GTE
+macros are inline_c.h's (inline_o.h would add moves to $12, not in retail). Permuter (default, 20
+minutes): 2215 -> 2200 only
 ================
 */
 void func_801592C0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
