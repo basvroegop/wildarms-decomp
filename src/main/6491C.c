@@ -362,7 +362,7 @@ void func_800761D4( UnkMdl_800761D4 *mdl, s32 buf, s32 pass, s32 flags )
     unk800E1140Entry_t  *entry;
     s16                 (*xy)[2];
     s32                 n;
-    u16                 quad;
+    s32                 quad;
 
     ctx = D_800D2DB8;
     if ( mdl->unk_18 != mdl->unk_1A ) {
@@ -435,14 +435,14 @@ held:
     n = mdl->unk_38;
     mdl->unk_3A = mdl->unk_C[mdl->unk_36].unk_2;
     while ( --n != -1 ) {
-        quad = ctx->unk_5D2C;
-        if ( quad >= 256 ) {
+        if ( ctx->unk_5D2C >= 256 ) {
             return;
         }
         cell = &mdl->unk_10[mdl->unk_3A];
         if ( cell->unk_19 ) {
             mdl->unk_3A++;
         } else {
+            quad = ctx->unk_5D2C;
             entry = &D_800E1140[0].unk_4[quad];
             p = &entry->unk_0[buf];
             p->tpage = cell->unk_6;
