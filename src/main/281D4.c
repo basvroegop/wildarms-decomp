@@ -2247,12 +2247,12 @@ void func_8003DD70( u_long *ot, s32 buf )
         anim->unk_1D = body->unk_26;
         if ( fade != 0 ) {
             if ( flags & 0x80000000 ) {
-                anim->unk_1E = anim->unk_1F = anim->unk_20 = -0x80 - fade;
                 anim->unk_16 |= 0x8;
+                anim->unk_1E = anim->unk_1F = anim->unk_20 = -0x80 - fade;
             }
             if ( flags & 0x20000000 ) {
-                anim->unk_1E = anim->unk_1F = anim->unk_20 = fade;
                 anim->unk_16 |= 0x8;
+                anim->unk_1E = anim->unk_1F = anim->unk_20 = fade;
                 if ( t >= 0 ) {
                     anim->unk_16 |= 0x10;
                 }
