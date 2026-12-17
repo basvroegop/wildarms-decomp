@@ -5619,8 +5619,6 @@ s32 func_8004F394( void )
     return -2;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004F458);
-#ifdef NON_MATCHING
 /*
 ================
 func_8004F458
@@ -5628,15 +5626,10 @@ func_8004F458
 Script command: the 16-bit id, x and z after it. Sets flags 0x1100 on the leader (id 0) or on
 an actor (-1 func_8004C140's, a negative id a script variable, else the func_8003AE04 actor of
 that kind with mask 2), which also gets state 2; x and z (-1: the actor's, -2: the leader's)
-go to the target place D_8011FB08, whose timer is cleared
-
-NON_MATCHING: 13 words, schedule only (calls, CFG, registers match):
-retail sets the return value -2 after the D_8011FB08 stores, GCC before them (so
-reorg also copies it into the last test's delay slot). Tried: chained and separate stores
-Sweep 2 (2026-12-02): cc1 dumps: sched1 moves v0 = -2 above the five stores (the stores
-anti-depend on the return USE, -2 is a true dependence of it, and the class rule then schedules
-the stores later). Tried: the stores and return -2 in both arms (worse), the unk_0 store first
-(300 against 260), chained stores (260)
+go to the target place D_8011FB08, whose timer is cleared.
+Each arm stores the target place itself: one store sequence after the if leaves the five stores
+and the return value in one block, where sched1 puts v0 = -2 first; per arm, jump2 merges the
+two identical tails after sched1 (US and EU exact)
 ================
 */
 s32 func_8004F458( void )
@@ -5655,6 +5648,11 @@ s32 func_8004F458( void )
     D_8012D108.unk_0 += 2;
     if ( id == 0 ) {
         D_80133DD8.unk_408->unk_0.unk_0 |= 0x1100;
+        D_8011FB08.unk_C = x;
+        D_8011FB08.unk_8 = x;
+        D_8011FB08.unk_E = z;
+        D_8011FB08.unk_A = z;
+        D_8011FB08.unk_0 = 0;
     } else {
         if ( id == -1 ) {
             index = func_8004C140();
@@ -5679,15 +5677,14 @@ s32 func_8004F458( void )
         if ( z == -2 ) {
             z = D_80133DD8.unk_408->unk_0.unk_8;
         }
+        D_8011FB08.unk_C = x;
+        D_8011FB08.unk_8 = x;
+        D_8011FB08.unk_E = z;
+        D_8011FB08.unk_A = z;
+        D_8011FB08.unk_0 = 0;
     }
-    D_8011FB08.unk_C = x;
-    D_8011FB08.unk_8 = x;
-    D_8011FB08.unk_E = z;
-    D_8011FB08.unk_A = z;
-    D_8011FB08.unk_0 = 0;
     return -2;
 }
-#endif
 
 /*
 ================

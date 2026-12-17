@@ -1033,22 +1033,18 @@ void func_80026980( s32 flags )
     }
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: same CFG, calls and frame size class; loop wall. GCC strength-reduces the
-// rectangle's fields into a second pointer rec + 0xC (two induction registers) where retail walks
-// rec alone and keeps bounds in $s0; index loop, do/while and local copies of unk_A/unk_C tried.
 /*
 ================
 func_80026A40
 
 Returns 1 + the index of the first of the 64 D_8012D108.unk_2C rectangles that holds (x, z) in
 its first or (unk_8 bits 4-7) second tile rectangle, or 0; bounds, if not NULL, gets the first
-rectangle of the last one tested, in 16ths of a tile
+rectangle of the last one tested, in 16ths of a tile. The second rectangle has the first's size
+at tile (unk_A, unk_C)
 ================
 */
 s32 func_80026A40( s32 x, s32 z, s16 *bounds )
 {
-    unk8012D134_t   *rec;
     s32             found;
     s32             i;
     s32             tx0;
@@ -1059,18 +1055,19 @@ s32 func_80026A40( s32 x, s32 z, s16 *bounds )
     s32             z0;
     s32             x1;
     s32             z1;
-    s32             w;
-    s32             h;
-    s32             ax;
-    s32             az;
+    s32             tx2;
+    s32             tz2;
+    s32             x2;
+    s32             z2;
+    s32             x3;
+    s32             z3;
 
     found = 0;
-    rec = D_8012D108.unk_2C;
-    for ( i = 0; i < 64 && !found; i++, rec++ ) {
-        tx0 = rec->unk_0;
-        tz0 = rec->unk_2;
-        tx1 = rec->unk_4;
-        tz1 = rec->unk_6;
+    for ( i = 0; i < 64 && !found; i++ ) {
+        tx0 = Fld_GetRect( i )->unk_0;
+        tz0 = Fld_GetRect( i )->unk_2;
+        tx1 = Fld_GetRect( i )->unk_4;
+        tz1 = Fld_GetRect( i )->unk_6;
         x0 = tx0 * 16;
         z0 = tz0 * 16;
         if ( tx1 & 0xF000 ) {
@@ -1085,20 +1082,22 @@ s32 func_80026A40( s32 x, s32 z, s16 *bounds )
         }
         if ( x >= x0 && x < x1 && z >= z0 && z < z1 ) {
             found = i + 1;
-        } else if ( rec->unk_8 & 0xF0 ) {
-            ax = rec->unk_A * 16;
-            az = rec->unk_C * 16;
+        } else if ( Fld_GetRect( i )->unk_8 & 0xF0 ) {
+            tx2 = Fld_GetRect( i )->unk_A;
+            tz2 = Fld_GetRect( i )->unk_C;
+            x2 = tx2 * 16;
+            z2 = tz2 * 16;
             if ( tx1 & 0xF000 ) {
-                w = tx1 & 0xFFF;
+                x3 = ( ( tx1 & 0xFFF ) + tx2 ) * 16;
             } else {
-                w = tx1 - tx0;
+                x3 = ( tx1 - tx0 + tx2 ) * 16;
             }
             if ( tz1 & 0xF000 ) {
-                h = tz1 & 0xFFF;
+                z3 = ( ( tz1 & 0xFFF ) + tz2 ) * 16;
             } else {
-                h = tz1 - tz0;
+                z3 = ( tz1 - tz0 + tz2 ) * 16;
             }
-            if ( x >= ax && x < ( w + rec->unk_A ) * 16 && z >= az && z < ( h + rec->unk_C ) * 16 ) {
+            if ( x >= x2 && x < x3 && z >= z2 && z < z3 ) {
                 found = i + 1;
             }
         }
@@ -1111,9 +1110,6 @@ s32 func_80026A40( s32 x, s32 z, s16 *bounds )
     }
     return found;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80026A40);
-#endif
 
 /*
 ================
@@ -2645,6 +2641,12 @@ void func_8002AE34( u_long **ot, s32 buf )
 // NON_MATCHING: same calls and CFG. Retail forms &D_80120240.unk_1C first and derives the move
 // and turn pointers from it (- 0x1C, - 0xC), reads x through it, and has an 8-byte larger frame
 // (a dead pseudo); s16 and s32 x/y, direct members and pointer locals tried.
+// Lane 100: an unkShake_t *shake = &D_80120240.unk_1C set first, with x = shake->half.unk_0 and
+// shake->half.unk_0 = shake->half.unk_0 == 0 ? shake->half.unk_2 : shake->half.unk_0 - 1, gives
+// retail's prologue and frame (48) and leaves 34 words: the countdown results land in v1, not v0,
+// and shake gets a1 (global-alloc gives the x copy a0 first). EU has no such pointer (it bases
+// everything on &D_80120240), so the pointer is US-only and not taken. The permuter (1200 s,
+// best 345 of 1115) only got closer with a do { } while ( 0 ) around the second countdown.
 /*
 ================
 func_8002B368
@@ -3694,10 +3696,6 @@ void func_8002E8C0( RECT *r )
     }
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: same calls and CFG; the set-up differs. Retail loads unk_E with lhu and widens it
-// for the multiply, computes unk_E - 8 before the test and needs no frame slot for a dead pseudo
-// (this source has an 8-byte larger frame). Separate locals for unk_E - 8 and an s32 y tried.
 /*
 ================
 func_8002E9D8
@@ -3718,20 +3716,17 @@ void func_8002E9D8( u_long *ot, s32 i )
     s16     h;
     s16     y;
 
-    sh = D_80134268.unk_E;
+    screen = D_80120230;
+    sh = D_80134268.unk_E - 8;
     sw = D_80134268.unk_C;
     x = D_80134268.unk_8;
+    y = D_80134268.unk_A + 8 + D_80134268.unk_E * i;
+    win = &screen[1];
     w = D_80120340.unk_4;
     h = D_80120340.unk_8;
-    screen = D_80120230;
-    y = D_80134268.unk_A + ( sh * i + 8 );
-    sh -= 8;
-    win = &screen[1];
     if ( D_80120340.unk_0 != 0 && !( D_800D2C50 & 0x40000000 ) ) {
-        win->x = x + ( D_80133DD8.unk_410->unk_28.unk_26.vx + sw / 2 ) - w / 2;
-        D_80120230[1].w = w;
-        D_80120230[1].h = h;
-        D_80120230[1].y = y + ( D_80133DD8.unk_410->unk_28.unk_26.vy + ( sh / 2 - 16 ) ) - h / 2;
+        setRECT( win, x + ( D_80133DD8.unk_410->unk_28.unk_26.vx + sw / 2 ) - w / 2,
+                 y + ( D_80133DD8.unk_410->unk_28.unk_26.vy - 16 + sh / 2 ) - h / 2, w, h );
         func_8002E8C0( win );
         SetDrawArea( &D_80120268[i], win );
     } else {
@@ -3739,9 +3734,6 @@ void func_8002E9D8( u_long *ot, s32 i )
     }
     addPrim( ot, &D_80120268[i] );
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002E9D8);
-#endif
 
 /*
 ================
