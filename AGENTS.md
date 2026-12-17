@@ -724,6 +724,13 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `func_80066330` is byte-exact alleen met adresrekenkunde op `D_800C8B2C[j]` (fakematch, MATCH-PENDING-draft); open spoor: het
   gedeclareerde type van het record. Houdt retail een tabelbasis in een register en rekent hij `base + j*size + k` per veld, dan
   waren de reads adresrekenkunde; `cc1 -dL` ("move-insn forces N") toont welke. De zeven kleine 55710-functies zijn ORIGINAL-ASM.
+- **Bekende spellingen (lane 99):** maskeert de callee een argument zelf (`andi 0xFF`, `sll/sra 16`) en geven de callers
+  `x & 0xFF` mee, dan is de parameter `u8` (`s16`) (51BE4 `func_80062A50`). `lbu`, `sll 24`, `bltz`, `sra` komt uit
+  `s16 v = (s8)rec->veld;`. Zet retail iets vóór het adres uit een indexparameter, schrijf de parameter als `first` en loop met
+  `for ( i = first; ...)` (281D4 `func_8003A130`). Absolute `lui`-toegang tot twee members, gelezen en geschreven: `p = &D_x;
+  p->a += ...;` (546B4 `func_800659B0`; EU houdt de basis in een register). Herlaadt EU een net opgeslagen waarde, dan
+  switcht de bron op het veld zelf (41554 `func_80054950`). In een cijferlus de store vóór `n /= base` (53710 `func_80064330`).
+  Open: 6491C `func_80076DF0` (twee recordpointers met stap 0x4C; US 24, EU 23 woorden).
 - **Opgelost (lane 91, 2026-12-14):** `unk_0_0`/`unk_0_4` zijn `u8`-bitfields (EU leest ze met `lbu`; US-bytes gelijk);
   97C70 `func_800A9FBC` matched (US en EU exact). 97C70 is af.
 - **Unitgrenzen, niet verlegd:**
