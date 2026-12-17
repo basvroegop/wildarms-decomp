@@ -4752,8 +4752,6 @@ s32 func_8004D5E0( s32 arg0 )
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_8004D5FC);
-#ifdef NON_MATCHING
 /*
 ================
 func_8004D5FC
@@ -4764,13 +4762,6 @@ each frame until the wait is over (-2, or -1 for none): -1 the screen fade (func
 -2 the leader's actor (unless its flag 0x100 is set) move on to 1; -3..-18 wait for a script
 counter, an actor's animation or move, the party, the tiles, the leader, the screen, the
 target place, D_800D2E12 or the sound; a positive kind counts frames down
-
-NON_MATCHING: one cross-jump. Retail returns through one result register (v1) that takes op
-in the delay slots, and shares the -1/-2 tail after the calls. With result = op after the
-calls (as here) the registers match, and after reload both tails are identical
-(bne v0; D = 1; goto the shared result = op label), but jump2 does not merge them; with
-return op in both arms jump2 merges them, but returns op in v0 directly. Tried: returns, op as
-the result, result = op at the top (saved register)
 ================
 */
 s32 func_8004D5FC( s32 op )
@@ -4840,7 +4831,7 @@ s32 func_8004D5FC( s32 op )
     } else {
         D_800D2E54 = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
         D_8012D108.unk_0 += 2;
-        if ( D_800D2E54 == -4 || D_800D2E54 == -7 || D_800D2E54 == -13 || D_800D2E54 == -14 ) {
+        if ( D_800D2E54 == -4 || D_800D2E54 == -7 || D_800D2E54 == -14 || D_800D2E54 == -13 ) {
             id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
             D_8012D108.unk_0 += 2;
             if ( id == 0 ) {
@@ -4854,11 +4845,14 @@ s32 func_8004D5FC( s32 op )
                 D_800D2E40 = func_8003AE04( id, 2 );
             }
         }
-        result = D_800D2E54 == 0 ? -1 : op;
+        if ( D_800D2E54 == 0 ) {
+            result = -1;
+        } else {
+            result = op;
+        }
     }
     return result;
 }
-#endif
 
 /*
 ================
