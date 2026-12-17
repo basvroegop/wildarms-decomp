@@ -1818,6 +1818,9 @@ INCLUDE_ASM("asm/main/nonmatchings/41554", func_80056068);
 // and retail's du/dx/dy registers (27 words), but changes x3's own code (7 words); dy/dx order,
 // prim after dy, dv = 16 earlier (moves du to 35) do not. Independent of that: loop 2's head
 // temporaries (prim's address $a0, the unk_4/unk_6 loads) differ in local-alloc (19 words)
+// Lane 102: EU (cdk) also gives du its register before dx (du $a1, dy $a2, dx $a3), so the order
+// is source. dv = 16 before the dx test: worse (du's life 35); dx/dy declared per loop body
+// (separate pseudos for the shade loop): worse (45)
 /*
 ================
 func_80056068
