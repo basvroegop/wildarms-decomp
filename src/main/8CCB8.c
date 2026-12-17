@@ -3917,7 +3917,7 @@ clause to a literal 0 (bgez); tr = tg = tb = 0 in any order gives two registers 
 Earlier tries: row pointers, src[j]/dst[j], buf[i][j], LoadImage of dst (all worse)
 ================
 */
-void func_800A5EAC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+s32 func_800A5EAC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 {
     UnkArea_80069CE0 area;
     UnkArea_80069CE0 *pa;
