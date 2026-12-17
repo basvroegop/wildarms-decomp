@@ -360,7 +360,6 @@ s32 func_8009CA04( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
     s32 idx;
     s32 i;
     s32 j;
-    s32 bits;
     s32 mask;
     s32 ret;
 
@@ -396,16 +395,15 @@ s32 func_8009CA04( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
     }
 
     if ( spell >= 0 ) {
-        bits = D_800173E4[spell].unk_6_2;
         mask = D_800173E4[spell].unk_7;
-        if ( bits & 0x2 ) {
+        if ( D_800173E4[spell].unk_6_2 & 0x2 ) {
             if ( !func_80072460( ctx, mask, 3 ) ) {
                 slot = -1;
                 group = -1;
             } else {
                 spell = -1;
             }
-        } else if ( bits & 0x1 ) {
+        } else if ( D_800173E4[spell].unk_6_2 & 0x1 ) {
             if ( func_800724FC( ctx, &group, &slot, mask ) ) {
                 slot = -1;
             } else {
