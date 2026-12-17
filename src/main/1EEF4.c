@@ -1030,12 +1030,6 @@ s32 func_800313FC( unkGame_t *game, s32 v, s32 *p )
     return v;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80031E64);
-#ifdef NON_MATCHING
-// NON_MATCHING: control flow. Retail picks the turn with three tests of |d| (== 12, > 12,
-// < 12) and keeps two copies of the step down (0 -> 23, else store dir - 1, then that % 24);
-// the step up is one store of (s16)( dir + 1 ) % 24. The spellings tried (gotos, ++dir/--dir
-// on an s16 local, duplicated arms) leave 76..84 of 117 words different. Open
 /*
 ================
 func_80031E64
@@ -1059,21 +1053,31 @@ s32 func_80031E64( unkGame_t *game, s32 v, s32 *p )
     turn = 0;
     if ( pl->unk_0 != pos->unk_0.unk_20 ) {
         if ( D_800D2D9C[2] != 0 && pl->unk_12 != 0 ) {
-            turn = ( ++D_800D2FA0 & 3 ) == 0;
-        } else if ( pl->unk_58.unk_0 == 0 || !( ++D_800D2FA0 & 1 ) ) {
+            turn = ( ++D_800D2FA0 % 4 ) == 0;
+        } else if ( pl->unk_58.unk_0 == 0 || ++D_800D2FA0 % 2 == 0 ) {
             turn = 1;
         }
     }
     if ( turn ) {
+        // the step down stores twice, as retail: the decremented value, then that % 24
         d = pl->unk_0 - pos->unk_0.unk_20;
-        if ( ABS( d ) == 12 || ( ABS( d ) > 12 ? d <= 0 : d > 0 ) ) {
+        if ( ABS( d ) == 12 ) {
             pos->unk_0.unk_20++;
             pos->unk_0.unk_20 %= 24;
-        } else if ( pos->unk_0.unk_20 == 0 ) {
-            pos->unk_0.unk_20 = 23;
-        } else {
-            pos->unk_0.unk_20--;
-            pos->unk_0.unk_20 %= 24;
+        } else if ( ABS( d ) > 12 ) {
+            if ( d > 0 ) {
+                pos->unk_0.unk_20 = ( pos->unk_0.unk_20 != 0 ? --pos->unk_0.unk_20 : 23 ) % 24;
+            } else {
+                pos->unk_0.unk_20++;
+                pos->unk_0.unk_20 %= 24;
+            }
+        } else if ( ABS( d ) < 12 ) {
+            if ( d > 0 ) {
+                pos->unk_0.unk_20++;
+                pos->unk_0.unk_20 %= 24;
+            } else {
+                pos->unk_0.unk_20 = ( pos->unk_0.unk_20 != 0 ? --pos->unk_0.unk_20 : 23 ) % 24;
+            }
         }
     }
     if ( pos->unk_0.unk_20 != pl->unk_2 ) {
@@ -1083,7 +1087,6 @@ s32 func_80031E64( unkGame_t *game, s32 v, s32 *p )
     }
     return v;
 }
-#endif
 
 /*
 ================
@@ -2679,13 +2682,6 @@ void func_80035120( unkGame_t *game )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80035150);
-#ifdef NON_MATCHING
-// NON_MATCHING: the test. Retail tests 0, then -1, then < 0, then 1; this switch gives 0, -1, 1.
-// Byte-exact but not credible: if ( f != 0 && ( f == -1 || ( f >= 0 && f == 1 ) ) ) with f
-// re-read for the store; perhaps a macro around the test
-// Lane 69: retail's 0, -1, < 0, 1 is not GCC's case tree for { -1, 1 } or { -1, 0, 1 } (case 0 as
-// break or return, with or without the n == 0 test, extra case 2/-2): those give 0, > 0, -1, 1
 /*
 ================
 func_80035150
@@ -2704,7 +2700,13 @@ s32 func_80035150( unkGame_t *game, s32 v, s32 *p )
     if ( n == 0 ) {
         return v;
     }
+    // guess: the active states 2 and -2 listed as a case of their own; the bytes show a case
+    // below -1 (the n < 0 test after n == -1 is GCC's split of that case tree), -2 alone gives
+    // the same code
     switch ( n ) {
+    case -2:
+    case 2:
+        break;
     case -1:
     case 1:
         pl->unk_F6 = n * 2;
@@ -2714,7 +2716,6 @@ s32 func_80035150( unkGame_t *game, s32 v, s32 *p )
     }
     return v;
 }
-#endif
 
 /*
 ================
@@ -3107,25 +3108,6 @@ void func_800356FC( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk 
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_800365D8);
-#ifdef NON_MATCHING
-// Register wall (9 words): x + mx gets $a1 and the screen width $a0 where retail has them the
-// other way round; everything else matches. The permuter's exact states (52, all alike) split the
-// right-edge clamp into "x = D_800D2E88[2]; x -= D_800D3064;" while the z clamp stays one
-// statement: a temp-split (decomp-code-rules section F), so not taken. The control family's
-// exact states (46) instead wrap one statement near the x clamp in "do { } while (0)" -- the
-// section F pointer to a macro; which macro is open.
-// Sweep 2 (2026-12-02): the x clamp's third test split like the z clamp's (D_8012D108.unk_1C first,
-// then the direction test, each with x = nx): worse (670 against 55); x + mx at its uses and the
-// edge test as D_800D2E88[2] - D_800D3064 < nx: worse. Permuter control 5 minutes: 16 exact states,
-// each either the split right-edge clamp or a do { } while ( 0 ) around one x = nx (the clamp's
-// third arm or the unk_1C arm of the D_800D2FB4 branch): x needs one more weighted reference, as in
-// 33EE8 func_8004A45C (closed by an assignment in two arms); no such natural arm found here yet
-// Lane perm-19 (decl and temps, 30 min each): 13 exact states, all the same right-edge split
-// (x = D_800D2E88[2]; x -= D_800D3064; or x = D_800D3064; x = D_800D2E88[2] - x;) or
-// nx = x; nx += mx; -- nothing new
-// Lane 69: the clamp arms' statement order, D_800D2E88[2] < nx + w, nx > D_800D2E88[2] - w, z/x
-// order in the unk_1C arm: none closer (US-only residue; EU stays exact with the base)
 /*
 ================
 func_800365D8
@@ -3170,7 +3152,9 @@ void func_800365D8( unkGame_t *game, s32 *dx, s32 *dz )
         } else if ( nx + D_800D3064 > D_800D2E88[2] ) {
             mx = 0;
             x = D_800D2E88[2] - D_800D3064;
-        } else if ( D_8012D108.unk_1C != 0 || ( game->unk_410->unk_28.unk_26.vx < 0 && mx < 0 )
+        } else if ( D_8012D108.unk_1C != 0 ) {
+            x = nx;
+        } else if ( ( game->unk_410->unk_28.unk_26.vx < 0 && mx < 0 )
                     || ( game->unk_410->unk_28.unk_26.vx > 0 && mx > 0 ) ) {
             x = nx;
         } else {
@@ -3262,7 +3246,6 @@ void func_800365D8( unkGame_t *game, s32 *dx, s32 *dz )
         func_80026980( 0x30 );
     }
 }
-#endif
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80036AFC);
 #ifdef NON_MATCHING
@@ -3279,6 +3262,12 @@ INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80036AFC);
 // Lane near-55 (make why) confirms: x 21/355 (2366) before pl 26/456 (2280); no new spelling
 // Lane 70: the margins are thin both ways: pl at 27 refs gives 2368 (any +1 live length loses it),
 // x at 20 gives 2253 (still above z, 2190); or x live 369+ (now 355), or pl live 439- (now 456)
+// Lane 97: US and EU (cdk) are both exact with only "do { ... } while ( 0 );" round the call to
+// func_800356FC (flow weights its three pl refs by loop depth: pl 29 refs, 2543). Round the other
+// three calls alone: no change. A single-use do-while is section F; no macro or helper with that
+// call exists elsewhere (the call sequence occurs only here), so it stays open. Also tried: the
+// pos/pl stores after both pos stores (x 20 refs, but one word more), pl->unk_0 in a local for
+// the side-step tests (50 words)
 /*
 ================
 func_80036AFC
