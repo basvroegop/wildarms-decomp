@@ -93,13 +93,15 @@ char *func_8006440C( char *dst, char *fmt, va_list ap )
 {
     char    *out;
     char    *str;
-    s32     width;
+    char    *buf;
+    int     width;
     char    pad;
     u8      c;
 
     out = dst;
     while ( ( c = *fmt ) != '\0' ) {
         width = 0;
+        buf = D_8012D730;
         if ( c == '%' ) {
             c = *++fmt;
             pad = ' ';
@@ -129,14 +131,14 @@ char *func_8006440C( char *dst, char *fmt, va_list ap )
                 str = func_800643BC( va_arg( ap, u32 ), 16 );
                 break;
             case 'c':
-                str = D_8012D730;
-                D_8012D730[1] = '\0';
-                D_8012D730[0] = va_arg( ap, s32 );
+                str = buf;
+                buf[1] = '\0';
+                buf[0] = va_arg( ap, s32 );
                 break;
             default:
-                str = D_8012D730;
-                D_8012D730[0] = c;
-                D_8012D730[1] = '\0';
+                str = buf;
+                buf[0] = c;
+                buf[1] = '\0';
                 break;
             }
             if ( c == 's' ) {
