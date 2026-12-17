@@ -1983,7 +1983,12 @@ Lane 104: unit before flags gives EU's prologue (EU 78 -> 45 words, US unchanged
 sched1: combine leaves live = 1 right after func_8006FC2C, and sched1 sinks it past the
 func_8017C6E8 call to the bne (live crosses calls, so nothing ties it); retail keeps it there.
 Every placement of live = 1 gives the same bytes. Only a loop note after it holds it (permuter:
-every state under 935 is a do { } while ( 0 ); one right after live = 1 gives US 30, EU worse)
+every state under 935 is a do { } while ( 0 ); one right after live = 1 gives US 30, EU worse).
+Best pointer: a one-pass loop around "move->unk_1C = move->unk_C; move->unk_1C.vz += ..." (with
+or without the unk_C.vz store) gives every register in US and EU (6 / 7 words left: live = 1
+rises above func_8006FC2C, the 0x2000 store sits before the arguments). A static inline helper or
+a plain block there changes nothing; a do-while macro is the only C that gives that loop note,
+and nothing else in the overlays shows such a macro: open, not a fakematch to take
 ================
 */
 s32 func_80180C04( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
