@@ -1032,17 +1032,12 @@ the last entry sets bit 0x80 of the record's flags and moves the record on; at s
 frames) the last entry runs func_800A1C3C from the unit on every unit of its target group and
 spawns effects 0x51 and 0x50 (func_8017C99C) at the entry's start until one fails or 16 pairs
 are out; steps 2 and 4 give 8 frames; step 5 drops the entry. Returns 1 while the entry lives
-NON_MATCHING: register wall (34 words, same instructions, schedule and CFG): retail gives rec
-$s4, unit $s5 and i $s0 (i is the counter of both loops of step 3: it lives across their
-calls), this build rec $s5, unit $s4, i $s1. The move pointer declared before the flags pointer
-fixes the prologue schedule (as cdef03 func_8017F8D4). Tried: the order of the initialisers, a
-separate counter j (i then stays out of the saved registers), the move local dropped (loses the
-hoisted &entry->unk_4)
-Lane 12: global alloc's priority (log2(refs) * refs / live length) gives this build unit 0.34
-over rec 0.30 and the loop-1 pointer 0.82 over i 0.78; retail needs the reverse of both. The
-permuter (decl 900 s, control 600 s) gets to 75 only with fake references (`i++; i--;`)
-Lane 67: a j for step 3's loops (function level or case block), group in the case block, and a
-target local for the hit unit (lane 57): worse (50 words) or unchanged
+NON_MATCHING: exact in EU (cdk) as written (lane 103); US 15 words, register-only: retail gives
+rec $s4 and unit $s5, this build the reverse (global alloc: unit 3428 over rec 3025; one
+weighted reference less on unit, or two more on rec, would flip it). EU settled the counters: step
+3's first loop has its own counter (EU keeps it apart from i), the second loop reuses i (EU
+keeps it in i's register); unit is initialised before flags (EU computes the record base first).
+Before lane 103: i counted both loops (34 words in US, R30 exception), see lanes 12 and 67
 ================
 */
 s32 func_8017E80C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
@@ -1050,12 +1045,12 @@ s32 func_8017E80C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
 {
     s32                     n = rec - D_800D2CDC;
     UnkMove_8006C250        *move = &entry->unk_4;
-    s32                     *flags = &D_8012D3F0[n].unk_8;
     UnkUnit_80071C48        *unit = D_8012D3F0[n].unk_0;
+    s32                     *flags = &D_8012D3F0[n].unk_8;
     UnkGroup_80071C48       *group;
     s32                     live;
+    s32                     j;
 
-    // RULE-EXCEPTION: R30, i is also the counter of step 3's loops (retail keeps one register)
     switch ( rec->unk_0 ) {
     case 1:
         move->unk_0 = 32;
@@ -1074,8 +1069,8 @@ s32 func_8017E80C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
         live = 1;
         if ( i == rec->unk_4 - 1 ) {
             group = &ctx->unk_50.unk_14[unit->unk_128->unk_4];
-            for ( i = 0; i < group->unk_A; i++ ) {
-                func_800A1C3C( ctx, &group->unk_1C[group->unk_C[i]], unit );
+            for ( j = 0; j < group->unk_A; j++ ) {
+                func_800A1C3C( ctx, &group->unk_1C[group->unk_C[j]], unit );
             }
             for ( i = 0; i < 16; i++ ) {
                 if ( !func_8017C99C( ctx, unit, &move->unk_C, 0x51, 0x10, 0x20, 0x257434, 0 ) ||
