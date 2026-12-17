@@ -607,6 +607,13 @@ frame has 16 bytes at sp+0x20, below pos (sp+0x30), that nothing touches (the un
 here); func_8017CF60 has its center VECTOR (written, never read) at the same offset. Open:
 retail spills the angle step (sp+0x68) and keeps unit in $fp. cdef07 func_8017EFC8 and cdef10
 func_8017E154 are the same function
+Lane 104: on opcodes only 8 of 336 differ; the rest is colouring. Retail reduces &entry->unk_4 in
+the step-1 loop to its own register ($s2, +0x40 a pass; entry->unk_1 is -3($s2)) and copies it to
+move ($s0) for the stores: one more register live over the loop, hence the step spill and unit in
+$fp. Here CSE folds move = &entry->unk_4 into entry+N addresses (entry is the class leader), so
+loop.c finds that giv not worth while. Tried, same or worse: move in step 1 (set before or after
+func_800A17F0, with or without move in step 2, block-scoped), &rec->unk_8[i] instead of entry++,
+step before entry (EU's order)
 ================
 */
 void func_8017D4F0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
