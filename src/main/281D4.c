@@ -2265,15 +2265,15 @@ void func_8003DD70( u_long *ot, s32 buf )
                 win0->unk_C = win0->unk_8
                                       + ( body->unk_4 - win0->unk_0 * 16 )
                                       - D_800D3064 / 2;
-                win0->unk_E = body->unk_8 - win0->unk_2 * 16
-                                      + ( win0->unk_A - 8 ) - D_800D3066 / 2;
+                win0->unk_E = body->unk_8 - win0->unk_2 * 16 - 8 + win0->unk_A
+                                      - D_800D3066 / 2;
             }
             if ( flags & 0x20000 ) {
                 win1->unk_C = win1->unk_8
                                       + ( body->unk_4 - win1->unk_0 * 16 )
                                       - D_800D3064 / 2;
-                win1->unk_E = body->unk_8 - win1->unk_2 * 16
-                                      + ( win1->unk_A - 8 ) - D_800D3066 / 2;
+                win1->unk_E = body->unk_8 - win1->unk_2 * 16 - 8 + win1->unk_A
+                                      - D_800D3066 / 2;
             }
         }
         y = body->unk_C >> 5;
