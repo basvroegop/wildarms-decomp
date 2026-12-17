@@ -2157,6 +2157,8 @@ void func_800437C0( unkActorBody_t *body, s32 x, s32 z )
 // Tried (lane 22): ABS( d ), d < 0 ? -d : d, if/else on d < 0, libmath's _ABS form (all fold or
 // convert to one arm), five associations of the distance; also the SDK ABS( x - ( px + 4 ) ).
 // The doubled range test (<= then <) is retail's (four slt/branch pairs)
+// Lane 96: func_80044360's closing form (cx = x - 4; d = cx - px; if ( d >= 0 ) a = d; else
+// a = -d;) is no closer here (US 160 words, EU 70): this wall is elsewhere (US and EU both)
 /*
 ================
 func_80043E34
