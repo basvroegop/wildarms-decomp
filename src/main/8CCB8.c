@@ -1646,9 +1646,10 @@ s32 func_800A0A54( UnkCtx_80071C48 *ctx )
     if ( group == 4 ) {
         if ( slot == -1 ) {
             for ( g = 0; g < D_800D2E68; g++ ) {
-                grp = &ctx->unk_50.unk_14[4];
-                if ( grp->unk_1C[D_80134BD8.unk_0[g]].unk_C != 0 ) {
-                    result = D_800CA72C[id]( unit, id, 4, D_80134BD8.unk_0[g] );
+                slot = D_80134BD8.unk_0[g];
+                grp = &ctx->unk_50.unk_14[group];
+                if ( grp->unk_1C[slot].unk_C != 0 ) {
+                    result = D_800CA72C[id]( unit, id, 4, slot );
                 }
             }
         } else {
