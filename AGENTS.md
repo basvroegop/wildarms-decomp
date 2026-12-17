@@ -606,7 +606,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   stackslot in declaratievolgorde; de volgorde van retails homes is dus de declaratievolgorde (13CAC `func_80027B58`).
 - **Open uit CDSTG deel 12 (2026-12-02):** `game_state.h` `unk8010DFB8_t`: `s32 unk_B8` op +0xB8 (nu in `unk_A0[0x1C]`); cdstg046 `func_80159500` leest en wist hem als woord.
 - **Open uit main-lane 14 (2026-12-02):** `btl_local.h`: misschien een sub-object op `UnkCtx_80071C48` +0x6D64
-  (`unk_6D64`..`unk_6DE8`); EU's code van `func_80067B5C` houdt een pointer naar `ctx + 0x6D64` in `$s3`. Nog open:
+  (`unk_6D64`..`unk_6DE8`); EU's code van `func_80067B5C` houdt een pointer naar `ctx + 0x6D64` in `$s3`. Opgelost (lane 98):
   de aanroep van `func_800647A0` zonder prototype in `func_80066BBC`.
 - **Bekende spelling (main-lane 14): de lusdrempel van strength reduction.** `cc1 -dL` toont per lus "giv ... not
   worth while, X vs Y": GCC 2.7.2 reduceert een adres als `&a[i - 1]` niet meer zodra de lus ±63 instructies heeft.
@@ -719,6 +719,11 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   (`func_80031E64`). `% 2^n == 0` op een signed teller geeft de temp een eigen register, `!( x & 3 )` niet. Een gedeelde
   `||`-test in aparte armen met elk dezelfde toewijzing geeft de variabele een referentie extra, zoals een staart per tak
   (`func_800365D8`). `func_80036AFC` is alleen exact met een `do { } while ( 0 )` om één call: open.
+- **Lane 98 (55710):** `func_80066BBC` matched: de aanroep van `func_800647A0` zonder prototype (besluit A, guard
+  `FUNC_800647A0_UNPROTOTYPED` in `53710.h`; de enige aanroeper met niet-constante coördinaten toont het, geen `andi`/`sll/sra`).
+  `func_80066330` is byte-exact alleen met adresrekenkunde op `D_800C8B2C[j]` (fakematch, MATCH-PENDING-draft); open spoor: het
+  gedeclareerde type van het record. Houdt retail een tabelbasis in een register en rekent hij `base + j*size + k` per veld, dan
+  waren de reads adresrekenkunde; `cc1 -dL` ("move-insn forces N") toont welke. De zeven kleine 55710-functies zijn ORIGINAL-ASM.
 - **Opgelost (lane 91, 2026-12-14):** `unk_0_0`/`unk_0_4` zijn `u8`-bitfields (EU leest ze met `lbu`; US-bytes gelijk);
   97C70 `func_800A9FBC` matched (US en EU exact). 97C70 is af.
 - **Unitgrenzen, niet verlegd:**
