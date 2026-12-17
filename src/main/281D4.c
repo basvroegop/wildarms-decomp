@@ -2190,15 +2190,6 @@ s32 func_8003DCF4( s32 arg0 )
     return arg0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003DD70);
-#ifdef NON_MATCHING
-// NON_MATCHING (262 of 334 words; frame, stack homes, giv base actor + 0x8C and prologue exact):
-// lane 22 fixed the draft (body/anim had become "body = body"), t declared before n (stack homes
-// 0x10/0x18), the windows as two pointers set before the loop (retail sets $s6/$s7 before the
-// entry test, so not hoisted invariants), anim set after the skip test (anim at the top makes
-// loop.c pick base + 0x36). Open: anim's set lands in the D_800D2C50 test's delay slot (retail
-// the bltz before it); unk_16 |= 0x10 reuses the |= 0x8 value (retail reloads); the window
-// sums load win->unk_2 late and swap $a0/$a1
 /*
 ================
 func_8003DD70
@@ -2285,7 +2276,6 @@ void func_8003DD70( u_long *ot, s32 buf )
             D_80117998.unk_1C.vy = actor->unk_88;
             func_8002C0F8( anim, y, actor->unk_84 ? 0x1FA : 0x1F8, &D_80117998 );
         } else {
-            view = NULL;
             if ( flags & 0x40 ) {
                 view = &D_80117998;
                 *view = *D_80133DD8.unk_410->unk_24->unk_4;
@@ -2299,6 +2289,8 @@ void func_8003DD70( u_long *ot, s32 buf )
                 }
                 view->unk_1C.vx = actor->unk_7C;
                 view->unk_1C.vy = actor->unk_80;
+            } else {
+                view = NULL;
             }
             func_8002C0F8( anim, y, -1, view );
         }
@@ -2310,7 +2302,6 @@ void func_8003DD70( u_long *ot, s32 buf )
         }
     }
 }
-#endif
 
 /*
 ================
