@@ -182,9 +182,60 @@ s32 func_80096504( unkWindow_t *win )
     return result;
 }
 
-INCLUDE_RODATA("asm/main/nonmatchings/858BC", D_8001EF24);
+/*
+================
+func_8009693C
 
-INCLUDE_ASM("asm/main/nonmatchings/858BC", func_8009693C);
+Window handler 4 (draw): the icons and names of the four commands of the current party member
+(func_80096504). A command it lacks shows D_8001D4E4[12]; a command it has is grey (6) when its
+tool is missing (command 1, or 2 of member 2) or it is past the unit's unk_FA, else in the text
+colour D_800D2558. In mode 400 the cursor box
+================
+*/
+void func_8009693C( unkWindow_t *win, u_long *ot )
+{
+    // EU (cdk) keeps the same 8 bytes below clut (make eucheck: source); RECT is the window
+    // frame's placement type (unkWindowFrame_t.unk_8). R36: declared, unused
+    RECT                rect;
+    UnkCtx_80071C48     *ctx = D_800D2DB8;
+    s32                 id = D_80134BD8.unk_0[D_800D2C58->unk_2];
+    s32                 clut[4] = { 8, 1, 6, 6 };
+    // func_80096504 sets ch the same way and reads its tool (decision O); EU (cdk) forms cmds
+    // from this base + 0x400 and is exact with it only (make eucheck). R36: dead here
+    unkCharacter_t      *ch = &D_80133DD8.unk_14[id];
+    UnkEntry_801341EC   *cmds = &D_80133DD8.unk_414[id];
+    s32                 i;
+    s32                 colour;
+
+    if ( win->unk_0.unk_0 == 3 ) {
+        func_80057ADC( ot, &win->unk_0 );
+        for ( i = 0; i < 4; i++ ) {
+            func_80057310( 10, i * 16 + 10, 12, 12, i * 12 + 48, 156, clut[i] * 16, 499 );
+        }
+        func_80057424( 0x340, 0x100 );
+        D_800D2554.unk_0 = -7;
+        for ( i = 0; i < 4; i++ ) {
+            if ( cmds->unk_0 >> i & 1 ) {
+                if ( ( i == 1 || ( id == 2 && i == id ) )
+                     && ctx->unk_25E8->unk_1C[id].unk_4->unk_24[4] < 0 ) {
+                    func_80057704( 22, i * 16 + 11, 6, 0, D_8001D4E4[id * 4 + i] );
+                } else {
+                    colour = 6;
+                    if ( i < ctx->unk_25E8->unk_1C[id].unk_FA ) {
+                        colour = D_800D2558;
+                    }
+                    func_80057704( 22, i * 16 + 11, colour, 0, D_8001D4E4[id * 4 + i] );
+                }
+            } else {
+                func_80057704( 22, i * 16 + 11, 6, 0, D_8001D4E4[12] );
+            }
+        }
+        func_80057424( 0x3C0, 0x100 );
+        if ( win->unk_20 == 400 ) {
+            func_800574CC( 8, ( win->unk_24[0] - win->unk_22 ) * 16 + 10, 124, 12, 2 );
+        }
+    }
+}
 
 RECT D_800CA518_rects[] = {};
 unkWindowHandler_t D_800CA518[6] = {
