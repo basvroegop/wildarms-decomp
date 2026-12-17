@@ -286,10 +286,12 @@ D_80180B3C / D_80180B5C; each target func_800705D0 finds with bit 23 is listed i
 (func_800A3060, once per unit), and func_8017C8C4 starts part i on it. Step 1, once D_800D3034
 is down, runs func_80081C1C on the listed ones and func_80080EE4 on the other live ones, then
 func_8004A4E4; returns 1 when done
-NON_MATCHING: first draft, register allocation (built 0x28 bytes short, frame 0x50 against
-0x60). Retail spills ret, count and the party group pointer and walks D_80104458[i].unk_0 and
-.unk_4 as two pointers (fp, s5) and D_80180B5C by an i * 4 offset; the slot list is filled
-through a pointer that only moves on a live slot
+NON_MATCHING: lane 103 draft, US 125 words (LCS), EU (cdk) 76 (was 157 / 116). From both
+compilers: group is set to 4 in the party arm and stored from its register; the slot-list loop and
+step 1 compute target first (target's register); EU has no party pointer (US's spilled ctx +
+0x1E64 is 2.7.2's hoisted invariant). Open: both load unit->unk_100 at the end of each arm and
+test it at the join (the tail written in both arms does not cross-jump: 14 calls); the registers
+(EU: unit $s5, ctx $s4, count $fp, i $s3; US spills ret, count and the hoisted pointer)
 ================
 */
 s32 func_8017CBCC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj )
@@ -297,7 +299,6 @@ s32 func_8017CBCC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     s32                 slots[4];
     s32                 ret;
     s32                 count;
-    UnkGroup_80071C48   *party;
     UnkUnit_80071C48    *target;
     s32                 i;
     s32                 group;
@@ -313,12 +314,12 @@ s32 func_8017CBCC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             count = 0;
             for ( i = 0; i < ctx->unk_50.unk_14[4].unk_A; i++ ) {
                 slots[count] = ctx->unk_50.unk_14[4].unk_C[i];
-                if ( ctx->unk_50.unk_14[4].unk_1C[slots[count]].unk_C != 0 ) {
+                target = &ctx->unk_50.unk_14[4].unk_1C[slots[count]];
+                if ( target->unk_C != 0 ) {
                     count++;
                 }
             }
         }
-        party = &ctx->unk_50.unk_14[4];
         for ( i = 0; i < 8; i++ ) {
             if ( unit->unk_4 != NULL ) {
                 group = ctx->unk_50.unk_4[rand() % ctx->unk_50.unk_0];
@@ -327,10 +328,11 @@ s32 func_8017CBCC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 D_80180B5C[i] = slot;
                 target = &ctx->unk_50.unk_14[group].unk_1C[slot];
             } else {
-                D_80180B3C[i] = 4;
+                group = 4;
+                D_80180B3C[i] = group;
                 slot = slots[rand() % count];
                 D_80180B5C[i] = slot;
-                target = &party->unk_1C[slot];
+                target = &ctx->unk_50.unk_14[4].unk_1C[slot];
             }
             if ( !( unit->unk_100 & 0x40 ) && func_800705D0( target->unk_1D, 23 ) ) {
                 func_800A3060( ctx, unit, target );
@@ -347,9 +349,10 @@ s32 func_8017CBCC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             for ( i = 0; i < 8; i++ ) {
                 group = D_80180B3C[i];
                 slot = D_80180B5C[i];
+                target = &ctx->unk_50.unk_14[group].unk_1C[slot];
                 if ( D_80104458[i].unk_4 != NULL ) {
                     func_80081C1C( ctx, D_80104458[i].unk_0, D_80104458[i].unk_4 );
-                } else if ( ctx->unk_50.unk_14[group].unk_1C[slot].unk_C != 0 ) {
+                } else if ( target->unk_C != 0 ) {
                     func_80080EE4( ctx, group, slot );
                 }
             }

@@ -193,34 +193,33 @@ INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017C7DC);
 func_8017C7DC
 
 Spawns effect 0x384 on who: a unit, or with flags 0x01000000 two VECTORs (from, to)
-NON_MATCHING: retail copies the pointer to $v0 and steps it there; this
-spelling stores $a1 and computes the second pointer apart. Also tried: a VECTOR *pos local
-with pos++, a static inline helper taking the pointer, a chained assignment, reusing unit for
-NULL (loses the else). The same wall is in cdef01 func_8017C7F8/C8C8, cdef02 func_8017CAAC and
-cdef03 func_8017CB70. Lane 11: the copy survives CSE only when unit is assigned in the then
-arm before pos is used (CSE then cannot fold pos back into unit), and target needs its own
-assignment in both arms: `pos = (VECTOR *)unit; unit = NULL; ...; target = unit;` with
-`else target = unit;` is byte-exact, but its dead store reads as steering (not taken).
-target set after the if, a ?: target, or the stores through target all merge target with unit
-Lane 12: the copy is CSE's choice of class leader (make_regs_eqv): the stores use pos only if
-pos outlives unit (`pos = NULL` after `target = unit` in the else: exact, but a dead store) or
-unit is killed (lane 11's form). Without a dead store unit leads: pos / target at the top, pos
-as the parameter (unit cast in the else), the test inverted, target from ?: before or after
-the stores, a pos++ walk; all 3 words off
-Lane 67: lane 64's ?: into target with the pos stores in their own if (before or after it):
-13 and 16 words; target = NULL before the pos stores: unchanged (11)
+NON_MATCHING: exact in US and in EU (cdk) as written (lane 103), parked on a user decision.
+Retail copies who to $v0 in the from/to arm and steps it there; GCC 2.7 keeps that copy only
+if who is overwritten in the arm before the stores (CSE then makes pos the class leader), and
+both compilers also need target set in both arms. EU shows the same shape: who in $v1, target
+in $a1, the else arm copying it: lane 11 found this form for US, EU now confirms it. Not exact in
+either compiler: without `who = NULL` (13 / 11 words), target only after the if, `target = NULL`
+with no write to who, an inline helper (an unmodified parameter is passed through, a walked one
+folds back), walking who itself. Exact in both: `who = NULL` before the stores, read back by
+`target = who` (here) or `target = who = NULL` (who then never read). EU stores unk_0 first,
+US cannot tell. Open question for the user: is `pos = who; who = NULL;` read back through target
+real source? Same function: cdef01 func_8017C7F8; same shape: func_8017C8AC, cdef01
+func_8017C8C8 (all four exact US+EU), cdef02 func_8017CAAC, cdef03 func_8017CB70
 ================
 */
-void func_8017C7DC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 flags )
+void func_8017C7DC( UnkCtx_80071C48 *ctx, void *who, s32 arg2, s32 flags )
 {
     UnkUnit_80071C48 *target;
+    VECTOR           *pos;
 
     if ( flags & 0x1000000 ) {
-        D_80180548.unk_1C = (VECTOR *)unit;
-        D_80180548.unk_20 = (VECTOR *)unit + 1;
-        target = NULL;
+        pos = who;
+        who = NULL;
+        D_80180548.unk_1C = &pos[0];
+        D_80180548.unk_20 = &pos[1];
+        target = who;
     } else {
-        target = unit;
+        target = who;
     }
     D_80180548.unk_0 = flags | 1;
     D_80180548.unk_18 = 0x384;
@@ -246,26 +245,45 @@ INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017C8AC);
 func_8017C8AC
 
 Spawns effect 0x385 on who, as func_8017C7DC
-NON_MATCHING: as func_8017C7DC
+NON_MATCHING: exact in US and in EU (cdk) as written; parked as func_8017C7DC
 ================
 */
-void func_8017C8AC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 flags, s32 arg3, s32 arg4 )
+static inline UnkUnit_80071C48 *func_8017C8AC_target( void *who, s32 flags )
+{
+    if ( flags & 0x1000000 ) {
+        D_80180548.unk_1C = (VECTOR *)who;
+        D_80180548.unk_20 = (VECTOR *)who + 1;
+        return NULL;
+    }
+    return who;
+}
+
+static inline void func_8017C8AC_path( VECTOR *pos )
+{
+    D_80180548.unk_1C = pos++;
+    D_80180548.unk_20 = pos;
+}
+
+void func_8017C8AC( UnkCtx_80071C48 *ctx, void *who, s32 flags, s32 arg3, s32 arg4 )
 {
     UnkUnit_80071C48 *target;
+    VECTOR           *pos;
 
     if ( flags & 0x1000000 ) {
-        D_80180548.unk_1C = (VECTOR *)unit;
-        D_80180548.unk_20 = (VECTOR *)unit + 1;
-        target = NULL;
+        pos = who;
+        who = NULL;
+        D_80180548.unk_1C = &pos[0];
+        D_80180548.unk_20 = &pos[1];
+        target = who;
     } else {
-        target = unit;
+        target = who;
     }
+    D_80180548.unk_0 = flags;
     D_80180548.unk_18 = 0x385;
     D_80180548.unk_6 = 2;
     D_80180548.unk_7 = 0x5F;
     D_80180548.unk_4 = 1;
     D_80180548.unk_5 = 1;
-    D_80180548.unk_0 = flags;
     D_80180548.unk_9 = 0x20;
     D_80180548.unk_8 = 0x20;
     D_80180548.unk_C = arg3;
