@@ -189,7 +189,7 @@ func_8009693C
 Window handler 4 (draw): the icons and names of the four commands of the current party member
 (func_80096504). A command it lacks shows D_8001D4E4[12]; a command it has is grey (6) when its
 tool is missing (command 1, or 2 of member 2) or it is past the unit's unk_FA, else in the text
-colour D_800D2558. In mode 400 the cursor box
+colour D_800D2558. In mode 400 it also draws the cursor box on the selected row
 ================
 */
 void func_8009693C( unkWindow_t *win, u_long *ot )
