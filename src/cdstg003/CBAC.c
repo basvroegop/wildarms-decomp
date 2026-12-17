@@ -81,6 +81,12 @@ solved (div - 128 + x keeps x - 128 together; unk_8 - 4 - step * 16 keeps step *
 left is one instruction: retail loads kind (unk_1A) right after unk_10 into the register it
 shifts in place (t0), this source later into another (v1), which costs a delay slot. All
 declaration orders, kind first, kind as s16 (loads early but sign-extends) were compiled
+Lane 105: kind's register follows the evaluation order of x1, not kind's statement: retail
+loads w (kind * 8) after x1's division, so the sum came first; with w first (w + ( ... )), the
+draft's, GCC gives kind v1 and the load sits late. 54 term orders of x1 compiled: sum-first
+spellings give kind t0 (retail's x and y registers too) but fold reassociates the sum (x - 128
+no longer shared); the closest, x + ( rec->unk_8 / 16 - 128 ) + w, is one operand order off
+(not adopted: not a spelling anyone writes beside x0's). setXYWH (any x0 spelling): worse.
 ================
 */
 void func_8015BDA0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )

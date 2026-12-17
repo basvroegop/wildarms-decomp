@@ -283,7 +283,10 @@ takes its place, and script variable 9 gets the rank; 1, or 0 and -1 when it is 
 Parked, byte-exact only with a cast-pun (R4): retail reloads D_8015F634 after the store of script
 variable 0 and only there, which GCC 2.7's CSE does after a store that is not into a struct
 (MEM_IN_STRUCT_P), here *(s32 *)D_8015F634->unk_44. Member spellings (unk_0[0].n, unk_0->n) keep
-the pointer and are 109 words off. The shift loop is exact with pointer arithmetic on unk_130
+the pointer and are 109 words off. The shift loop is exact with pointer arithmetic on unk_130.
+Lane 105: every member or array spelling is MEM_IN_STRUCT in 2.7.2 (COMPONENT_REF / ARRAY_REF), so
+only a plain scalar deref gives the reload; without a cast that needs an s32 * view of unk_44 in
+the interface (a type decision for the user, not taken)
 ================
 */
 s32 func_8015D3E8( void )

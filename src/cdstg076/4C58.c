@@ -433,10 +433,12 @@ at the scroll unk_8 and script variable 0 below the screen offset, with layer re
 since the init (D_8015E290), to entry 1 of ordering table 2; the scroll goes 32 to the left per
 frame and wraps at -512
 
-Parked, about 100 words off: retail sets every x before any y (it loads D_8015E290 after the x
-stores), keeps rec->unk_8 in a register and builds the quads' x as unk_8 + (x + K) except two
-(the first and third, left + 256: setXYWH?); the y as dy + (y + 36), its bottom once as top + 140
-and once as dy + (y + 176). The scheduler's order is not reached yet
+Parked, 50 words (LCS) off, the same length as retail (2026-12-17): addPrim through the loop
+pointer poly (one giv, as retail's t0; addPrim on &unk_4020[buf][j] reloaded D_8015DE50 and gave
+two givs, 93 off). Left are registers, all one off from retail's: the layer's unk_10 (loaded early,
+used after the x stores) takes t0 where retail has a1, because local-alloc gives block 2's
+D_8015DE50 a1 and D_8015F634 a0 (retail a0 and a3). The place of poly's assignment (before the
+stores, before dx, in the for) and stores through poly[k] (worse) were compiled
 ================
 */
 void func_80154A5C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
@@ -449,6 +451,7 @@ void func_80154A5C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         left;
     s32         top;
     s32         j;
+    POLY_FT4    *poly;
 
     ot = &arg->unk_0[2][1];
     y = D_8015F634->unk_3C->unk_A;
@@ -469,8 +472,9 @@ void func_80154A5C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     setXYWH( &D_8015DE50->unk_4020[buf][2], left, top, 256, 140 );
     setXY4( &D_8015DE50->unk_4020[buf][3], dx + 1024 + x, top, dx + 768 + x, top,
             dx + 1024 + x, dy + 176 + y, dx + 768 + x, dy + 176 + y );
-    for ( j = 0; j < 4; j++ ) {
-        addPrim( ot, &D_8015DE50->unk_4020[buf][j] );
+    poly = D_8015DE50->unk_4020[buf];
+    for ( j = 0; j < 4; j++, poly++ ) {
+        addPrim( ot, poly );
     }
     rec->unk_8 -= 32;
     if ( rec->unk_8 < -511 ) {
