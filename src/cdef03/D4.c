@@ -1979,6 +1979,11 @@ live $s7 (set to 1 right after func_8006FC2C, so it lives across the calls); thi
 live = 1 and colours the rest differently. Tried: the orders of the initialisers
 Lane 67: a target local for the hit unit (lane 57), case 2's locals in its own block, live = 1
 first in case 1: all byte-identical to this draft
+Lane 104: unit before flags gives EU's prologue (EU 78 -> 45 words, US unchanged). The wall is
+sched1: combine leaves live = 1 right after func_8006FC2C, and sched1 sinks it past the
+func_8017C6E8 call to the bne (live crosses calls, so nothing ties it); retail keeps it there.
+Every placement of live = 1 gives the same bytes. Only a loop note after it holds it (permuter:
+every state under 935 is a do { } while ( 0 ); one right after live = 1 gives US 30, EU worse)
 ================
 */
 s32 func_80180C04( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
