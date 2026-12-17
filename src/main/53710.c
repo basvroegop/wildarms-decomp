@@ -131,14 +131,14 @@ char *func_8006440C( char *dst, char *fmt, va_list ap )
                 str = func_800643BC( va_arg( ap, u32 ), 16 );
                 break;
             case 'c':
-                str = buf;
-                buf[1] = '\0';
                 buf[0] = va_arg( ap, s32 );
+                buf[1] = '\0';
+                str = buf;
                 break;
             default:
-                str = buf;
                 buf[0] = c;
                 buf[1] = '\0';
+                str = buf;
                 break;
             }
             if ( c == 's' ) {
