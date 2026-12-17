@@ -685,6 +685,10 @@ void func_80063804( void )
 // D_800D2E30[1] before the step down (as if the first step had stored through a pointer) and has
 // 8 more bytes of frame; inline helpers StepVolume( s16 *vol, s16 target ) in several shapes give
 // the reload but not the rest. Open: the helper's exact shape.
+// Lane 100: a helper StepVolume( s16 *vol, s16 *target ) doing both steps (target by pointer)
+// gives no reload at all: inlined, both pointers are constants and cse sees no alias between
+// D_800D2E30[0] and [1]. The US frame has 68 unread bytes (EU 4; eucheck: artefact), so the
+// original leaves many dead pseudos: a helper with more parameters or locals is still likely.
 INCLUDE_ASM("asm/main/nonmatchings/51BE4", func_80063804);
 #endif
 

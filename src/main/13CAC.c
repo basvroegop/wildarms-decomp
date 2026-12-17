@@ -2641,6 +2641,12 @@ void func_8002AE34( u_long **ot, s32 buf )
 // NON_MATCHING: same calls and CFG. Retail forms &D_80120240.unk_1C first and derives the move
 // and turn pointers from it (- 0x1C, - 0xC), reads x through it, and has an 8-byte larger frame
 // (a dead pseudo); s16 and s32 x/y, direct members and pointer locals tried.
+// Lane 100: an unkShake_t *shake = &D_80120240.unk_1C set first, with x = shake->half.unk_0 and
+// shake->half.unk_0 = shake->half.unk_0 == 0 ? shake->half.unk_2 : shake->half.unk_0 - 1, gives
+// retail's prologue and frame (48) and leaves 34 words: the countdown results land in v1, not v0,
+// and shake gets a1 (global-alloc gives the x copy a0 first). EU has no such pointer (it bases
+// everything on &D_80120240), so the pointer is US-only and not taken. The permuter (1200 s,
+// best 345 of 1115) only got closer with a do { } while ( 0 ) around the second countdown.
 /*
 ================
 func_8002B368
