@@ -713,6 +713,12 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `a = d; ...; a = -a;` en cse wisselt dan de twee variabelen (2D704 `func_80044360`, US en EU exact). Een constante per tak
   met één store in `$v0`: een if/else met een store per arm; een ternary houdt de waarde over de test levend (10770
   `func_8002198C`).
+- **Bekende spellingen (lane 97):** test retail `== k`, dan `< k+1`, dan de volgende waarde, dan had de switch nog een case
+  buiten k (een no-op-case met `break`); zijn test verdwijnt maar vormt de boom (1EEF4 `func_80035150`, de actieve toestanden
+  ±2). `x = ( x != 0 ? --x : 23 ) % 24` houdt beide stores (fold duwt `% c` in de armen); `x--; x %= 24;` verliest de eerste
+  (`func_80031E64`). `% 2^n == 0` op een signed teller geeft de temp een eigen register, `!( x & 3 )` niet. Een gedeelde
+  `||`-test in aparte armen met elk dezelfde toewijzing geeft de variabele een referentie extra, zoals een staart per tak
+  (`func_800365D8`). `func_80036AFC` is alleen exact met een `do { } while ( 0 )` om één call: open.
 - **Opgelost (lane 91, 2026-12-14):** `unk_0_0`/`unk_0_4` zijn `u8`-bitfields (EU leest ze met `lbu`; US-bytes gelijk);
   97C70 `func_800A9FBC` matched (US en EU exact). 97C70 is af.
 - **Unitgrenzen, niet verlegd:**
