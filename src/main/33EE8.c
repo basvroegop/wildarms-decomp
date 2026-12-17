@@ -6455,6 +6455,8 @@ Reviewed 2026-12-12: still parked; EU@cdk is 1 word off with these locals (count
 Lane 79: the EU counterpart is right (neighbours map 1:1, DC0/E04/E90 exact; the 0.70 is cdk's
 branch for the != 0). EU's one word: it sets up D_80104570's address before the sll; the same with
 ?:, a bit = *word & mask local or D_80104570 + i / 32 (an if/return: EU 19 words), so still parked
+Lane 106: word = D_80104570 then word += i / 32 (US 8, EU 7), word as a value local (US 3, EU 5),
+bit declared first, u32 bit: none better than EU 1 word, so still parked
 ================
 */
 s32 func_80050E4C( s32 i )

@@ -2190,15 +2190,6 @@ s32 func_8003DCF4( s32 arg0 )
     return arg0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003DD70);
-#ifdef NON_MATCHING
-// NON_MATCHING (262 of 334 words; frame, stack homes, giv base actor + 0x8C and prologue exact):
-// lane 22 fixed the draft (body/anim had become "body = body"), t declared before n (stack homes
-// 0x10/0x18), the windows as two pointers set before the loop (retail sets $s6/$s7 before the
-// entry test, so not hoisted invariants), anim set after the skip test (anim at the top makes
-// loop.c pick base + 0x36). Open: anim's set lands in the D_800D2C50 test's delay slot (retail
-// the bltz before it); unk_16 |= 0x10 reuses the |= 0x8 value (retail reloads); the window
-// sums load win->unk_2 late and swap $a0/$a1
 /*
 ================
 func_8003DD70
@@ -2233,11 +2224,13 @@ void func_8003DD70( u_long *ot, s32 buf )
     for ( i = 0, actor = D_80120350; i < n; i++, actor++ ) {
         body = &actor->unk_3C;
         flags = body->unk_0;
-        if ( !( flags & 0x2 ) || !( flags & 0x30001 ) || ( flags & 0x40000000 )
-             || actor->unk_C.unk_14 < 0 ) {
+        if ( !( flags & 0x2 ) || !( flags & 0x30001 ) || ( flags & 0x40000000 ) ) {
             continue;
         }
         anim = &actor->unk_C;
+        if ( anim->unk_14 < 0 ) {
+            continue;
+        }
         if ( D_800D2C50 & 0x20000404 ) {
             anim->unk_18++;
         }
@@ -2247,12 +2240,12 @@ void func_8003DD70( u_long *ot, s32 buf )
         anim->unk_1D = body->unk_26;
         if ( fade != 0 ) {
             if ( flags & 0x80000000 ) {
-                anim->unk_1E = anim->unk_1F = anim->unk_20 = -0x80 - fade;
                 anim->unk_16 |= 0x8;
+                anim->unk_1E = anim->unk_1F = anim->unk_20 = -0x80 - fade;
             }
             if ( flags & 0x20000000 ) {
-                anim->unk_1E = anim->unk_1F = anim->unk_20 = fade;
                 anim->unk_16 |= 0x8;
+                anim->unk_1E = anim->unk_1F = anim->unk_20 = fade;
                 if ( t >= 0 ) {
                     anim->unk_16 |= 0x10;
                 }
@@ -2265,15 +2258,15 @@ void func_8003DD70( u_long *ot, s32 buf )
                 win0->unk_C = win0->unk_8
                                       + ( body->unk_4 - win0->unk_0 * 16 )
                                       - D_800D3064 / 2;
-                win0->unk_E = body->unk_8 - win0->unk_2 * 16
-                                      + ( win0->unk_A - 8 ) - D_800D3066 / 2;
+                win0->unk_E = body->unk_8 - win0->unk_2 * 16 - 8 + win0->unk_A
+                                      - D_800D3066 / 2;
             }
             if ( flags & 0x20000 ) {
                 win1->unk_C = win1->unk_8
                                       + ( body->unk_4 - win1->unk_0 * 16 )
                                       - D_800D3064 / 2;
-                win1->unk_E = body->unk_8 - win1->unk_2 * 16
-                                      + ( win1->unk_A - 8 ) - D_800D3066 / 2;
+                win1->unk_E = body->unk_8 - win1->unk_2 * 16 - 8 + win1->unk_A
+                                      - D_800D3066 / 2;
             }
         }
         y = body->unk_C >> 5;
@@ -2283,9 +2276,9 @@ void func_8003DD70( u_long *ot, s32 buf )
             D_80117998.unk_1C.vy = actor->unk_88;
             func_8002C0F8( anim, y, actor->unk_84 ? 0x1FA : 0x1F8, &D_80117998 );
         } else {
-            view = NULL;
             if ( flags & 0x40 ) {
-                D_80117998 = *D_80133DD8.unk_410->unk_24->unk_4;
+                view = &D_80117998;
+                *view = *D_80133DD8.unk_410->unk_24->unk_4;
                 actor->unk_7C += actor->unk_78 * D_800D300C;
                 actor->unk_80 += actor->unk_7A * D_800D300C;
                 if ( actor->unk_7C < 0 ) {
@@ -2294,9 +2287,10 @@ void func_8003DD70( u_long *ot, s32 buf )
                 if ( actor->unk_80 < 0 ) {
                     actor->unk_80 = 0;
                 }
-                view = &D_80117998;
                 view->unk_1C.vx = actor->unk_7C;
                 view->unk_1C.vy = actor->unk_80;
+            } else {
+                view = NULL;
             }
             func_8002C0F8( anim, y, -1, view );
         }
@@ -2308,7 +2302,6 @@ void func_8003DD70( u_long *ot, s32 buf )
         }
     }
 }
-#endif
 
 /*
 ================

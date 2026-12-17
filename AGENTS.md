@@ -771,6 +771,12 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `addPrim( ot, &g->arr[buf][j] )` in een lus herlaadt de globale basis; een luspointer geeft retails ene variabele (cdstg076).
   In `w + ( sum )` tegenover `sum + w` beslist de evaluatievolgorde waar de index geladen wordt (cdstg020). Alleen een store via
   een gewone scalaire pointer op offset 0 laat GCC 2.7.2 gecachte globals vergeten; member- en array-stores niet (cdstg005).
+- **Bekende spellingen (lane 106):** `ptr[i + 2]` wordt `(ptr + 2) + i` met een extra lusvariabele; een platte pointer met
+  `buf + ( i + 2 ) * N` niet (8CCB8 `func_800A5EAC`). Houdt retail `$v0` levend bij de exit, dan blijven de branch-slots onderaan
+  de lus leeg: los eerst het returntype op (besluit A), dan de lusvorm. Een clamp test tegen de constante zelf (`r < 0`). Een
+  store via een pointer laat 2.7.2 via pointers gelezen waarden vergeten: zet de vlag-`|=` vóór de andere stores als retail
+  een veld herlaadt; zet een pointer-local vóór zijn eigen veldtest (281D4 `func_8003DD70`). `*dst = ...; src++; dst++;` en
+  `*dst++ = ...; src++;` ordenen de ophogingen anders. Open: 33EE8 `func_80050E4C` (EU 1 woord), 472B0 `func_80057FF0` (17).
 - **Opgelost (lane 91, 2026-12-14):** `unk_0_0`/`unk_0_4` zijn `u8`-bitfields (EU leest ze met `lbu`; US-bytes gelijk);
   97C70 `func_800A9FBC` matched (US en EU exact). 97C70 is af.
 - **Unitgrenzen, niet verlegd:**
