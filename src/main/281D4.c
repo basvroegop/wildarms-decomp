@@ -2285,7 +2285,8 @@ void func_8003DD70( u_long *ot, s32 buf )
         } else {
             view = NULL;
             if ( flags & 0x40 ) {
-                D_80117998 = *D_80133DD8.unk_410->unk_24->unk_4;
+                view = &D_80117998;
+                *view = *D_80133DD8.unk_410->unk_24->unk_4;
                 actor->unk_7C += actor->unk_78 * D_800D300C;
                 actor->unk_80 += actor->unk_7A * D_800D300C;
                 if ( actor->unk_7C < 0 ) {
@@ -2294,7 +2295,6 @@ void func_8003DD70( u_long *ot, s32 buf )
                 if ( actor->unk_80 < 0 ) {
                     actor->unk_80 = 0;
                 }
-                view = &D_80117998;
                 view->unk_1C.vx = actor->unk_7C;
                 view->unk_1C.vy = actor->unk_80;
             }
