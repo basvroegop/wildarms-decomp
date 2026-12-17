@@ -2486,7 +2486,7 @@ void func_80057704( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
     va_list args;
     SPRT *sprt;
     u8 *p;
-    u8 c;
+    s32 c;
     s32 step;
     s16 x0;
     s16 y0;
@@ -2507,11 +2507,11 @@ void func_80057704( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
                 p++;
                 c = '*';
             }
+            sprt->r0 = sprt->g0 = sprt->b0 = D_800D29DC->unk_6;
             sprt->x0 = x0;
             x0 += step;
             sprt->clut = clut;
             sprt->y0 = y0;
-            sprt->r0 = sprt->g0 = sprt->b0 = D_800D29DC->unk_6;
             if ( digits && c != ' ' ) {
                 if ( c == '/' ) {
                     c = ';';
@@ -2536,11 +2536,11 @@ void func_80057704( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
         step = D_800D2554.unk_0;
         while ( *p ) {
             c = *p++;
+            sprt->r0 = sprt->g0 = sprt->b0 = D_800D29DC->unk_6;
             sprt->x0 = x0;
             x0 += step;
             sprt->clut = clut;
             sprt->y0 = y0;
-            sprt->r0 = sprt->g0 = sprt->b0 = D_800D29DC->unk_6;
             if ( digits && c != ' ' ) {
                 if ( c == '/' ) {
                     c = ';';
