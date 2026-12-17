@@ -186,25 +186,14 @@ void func_8017C6DC( UnkMove_8006C250 *move )
     move->unk_2C.vz = move->unk_1C.vz + ( move->unk_C.vz - move->unk_1C.vz ) * move->unk_4 / move->unk_0;
 }
 
-INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017C7DC);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017C7DC
 
-Spawns effect 0x384 on who: a unit, or with flags 0x01000000 two VECTORs (from, to)
-NON_MATCHING: exact in US and in EU (cdk) as written (lane 103), parked on a user decision.
-Retail copies who to $v0 in the from/to arm and steps it there; GCC 2.7 keeps that copy only
-if who is overwritten in the arm before the stores (CSE then makes pos the class leader), and
-both compilers also need target set in both arms. EU shows the same shape: who in $v1, target
-in $a1, the else arm copying it: lane 11 found this form for US, EU now confirms it. Not exact in
-either compiler: without `who = NULL` (13 / 11 words), target only after the if, `target = NULL`
-with no write to who, an inline helper (an unmodified parameter is passed through, a walked one
-folds back), walking who itself. Exact in both: `who = NULL` before the stores, read back by
-`target = who` (here) or `target = who = NULL` (who then never read). EU stores unk_0 first,
-US cannot tell. Open question for the user: is `pos = who; who = NULL;` read back through target
-real source? Same function: cdef01 func_8017C7F8; same shape: func_8017C8AC, cdef01
-func_8017C8C8 (all four exact US+EU), cdef02 func_8017CAAC, cdef03 func_8017CB70
+Spawns effect 0x384 on who: a unit, or with flags 0x01000000 two VECTORs (from, to); cdef01's
+func_8017C7F8 is the same function
+decision Y: pos = who; who = NULL: who is not a unit here, so the target is NULL
+(US and EU exact; no other form is)
 ================
 */
 void func_8017C7DC( UnkCtx_80071C48 *ctx, void *who, s32 arg2, s32 flags )
@@ -236,34 +225,16 @@ void func_8017C7DC( UnkCtx_80071C48 *ctx, void *who, s32 arg2, s32 flags )
     D_80180548.unk_16 = 0;
     func_8017C070( ctx, target, target );
 }
-#endif
 
-INCLUDE_ASM("asm/cdef00/nonmatchings/70", func_8017C8AC);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017C8AC
 
-Spawns effect 0x385 on who, as func_8017C7DC
-NON_MATCHING: exact in US and in EU (cdk) as written; parked as func_8017C7DC
+Spawns effect 0x385 on who, as func_8017C7DC; cdef01's func_8017C8C8 is the same function
+decision Y: pos = who; who = NULL: who is not a unit here, so the target is NULL
+(US and EU exact; no other form is)
 ================
 */
-static inline UnkUnit_80071C48 *func_8017C8AC_target( void *who, s32 flags )
-{
-    if ( flags & 0x1000000 ) {
-        D_80180548.unk_1C = (VECTOR *)who;
-        D_80180548.unk_20 = (VECTOR *)who + 1;
-        return NULL;
-    }
-    return who;
-}
-
-static inline void func_8017C8AC_path( VECTOR *pos )
-{
-    D_80180548.unk_1C = pos++;
-    D_80180548.unk_20 = pos;
-}
-
 void func_8017C8AC( UnkCtx_80071C48 *ctx, void *who, s32 flags, s32 arg3, s32 arg4 )
 {
     UnkUnit_80071C48 *target;
@@ -293,7 +264,6 @@ void func_8017C8AC( UnkCtx_80071C48 *ctx, void *who, s32 flags, s32 arg3, s32 ar
     D_80180548.unk_16 = 0;
     func_8017C070( ctx, target, target );
 }
-#endif
 
 /*
 ================

@@ -207,7 +207,45 @@ void func_8017CA70( UnkMove_8006C250 *move )
     move->unk_2C.vz = move->unk_1C.vz + ( move->unk_C.vz - move->unk_1C.vz ) * move->unk_4 / move->unk_0;
 }
 
-INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_8017CB70);
+/*
+================
+func_8017CB70
+
+Spawns effect 0x515 on who: a unit, or with flags 0x01000000 two VECTORs (from, to); cdef02's
+func_8017CAAC is the same function
+decision Y: pos = who; who = NULL: who is not a unit here, so the target is NULL
+(US and EU exact; no other form is)
+================
+*/
+void func_8017CB70( UnkCtx_80071C48 *ctx, void *who, s32 arg2, s32 arg3, s32 flags )
+{
+    UnkUnit_80071C48 *target;
+    VECTOR           *pos;
+
+    if ( flags & 0x1000000 ) {
+        pos = who;
+        who = NULL;
+        D_80182458.unk_1C = &pos[0];
+        D_80182458.unk_20 = &pos[1];
+        target = who;
+    } else {
+        target = who;
+    }
+    D_80182458.unk_0 = flags;
+    D_80182458.unk_18 = 0x515;
+    D_80182458.unk_6 = 2;
+    D_80182458.unk_7 = 0x5F;
+    D_80182458.unk_4 = 1;
+    D_80182458.unk_5 = 1;
+    D_80182458.unk_C = arg2;
+    D_80182458.unk_9 = 0x20;
+    D_80182458.unk_8 = 0x20;
+    D_80182458.unk_10 = arg3;
+    D_80182458.unk_B = 0;
+    D_80182458.unk_14 = 0;
+    D_80182458.unk_16 = 0;
+    func_8017C0D4( ctx, target, target );
+}
 
 /*
 ================
@@ -1214,8 +1252,6 @@ s32 func_8017EDD8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdef03/nonmatchings/D4", func_8017F158);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017F158
@@ -1227,22 +1263,16 @@ func_8017E264 on target with kinds 0, 1, 2 (step 2 first clears flag bit 0x1 and
 0x1 and sets the colour scale 0x2000) and func_800A1C3C from the unit, which also ends the
 entry at step 2 or 3 when D_800D28D8 allows no more steps (0 more at kind 0, 1 at 4, else 2);
 step 5 drops the entry. Returns 1 while the entry lives (nothing for other steps)
-NON_MATCHING: register allocation (118 words; built 0xC bytes short). Lane 11: live = 1 at
-the start of case 1 (it crosses that case's calls; the scheduler sinks the store, as retail
-shows) and after the calls in cases 2-4 spills unit at sp+0x20 and i at sp+0x18 as retail
-does. Left: retail keeps live, model and steps in $s6, $s7 and $fp, this build model, steps and
-live; and case 1's flag-and-step tail cross-jumps into cases 2-4's here. live = 1 at the start
-of every case puts unit back in $fp (part 8); move declared first changes nothing
 ================
 */
 s32 func_8017F158( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
                    UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model )
 {
     s32                     n = rec - D_800D2CDC;
-    s32                     *flags = &D_8012D3F0[n].unk_8;
+    UnkMove_8006C250        *move = &entry->unk_4;
     UnkUnit_80071C48        *unit = D_8012D3F0[n].unk_0;
     UnkUnit_80071C48        *target = D_8012D3F0[n].unk_4;
-    UnkMove_8006C250        *move = &entry->unk_4;
+    s32                     *flags = &D_8012D3F0[n].unk_8;
     s32                     steps;
     s32                     live;
 
@@ -1291,10 +1321,10 @@ s32 func_8017F158( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
             entry->unk_0 &= ~0x1;
             model->unk_0 = 0;
         }
-        live = 1;
         if ( i == rec->unk_4 - 1 ) {
             rec->unk_0++;
         }
+        live = 1;
         break;
     case 3:
         move->unk_0 = 16;
@@ -1305,20 +1335,20 @@ s32 func_8017F158( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
             entry->unk_0 &= ~0x1;
             model->unk_0 = 0;
         }
-        live = 1;
         if ( i == rec->unk_4 - 1 ) {
             rec->unk_0++;
         }
+        live = 1;
         break;
     case 4:
         move->unk_0 = 16;
         move->unk_4 = 16;
         func_8017E264( ctx, target, 2, move->unk_4, 0x2000 );
         func_800A1C3C( ctx, target, unit );
-        live = 1;
         if ( i == rec->unk_4 - 1 ) {
             rec->unk_0++;
         }
+        live = 1;
         break;
     case 5:
         live = 0;
@@ -1328,7 +1358,6 @@ s32 func_8017F158( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
     }
     return live;
 }
-#endif
 
 /*
 ================
@@ -1950,6 +1979,16 @@ live $s7 (set to 1 right after func_8006FC2C, so it lives across the calls); thi
 live = 1 and colours the rest differently. Tried: the orders of the initialisers
 Lane 67: a target local for the hit unit (lane 57), case 2's locals in its own block, live = 1
 first in case 1: all byte-identical to this draft
+Lane 104: unit before flags gives EU's prologue (EU 78 -> 45 words, US unchanged). The wall is
+sched1: combine leaves live = 1 right after func_8006FC2C, and sched1 sinks it past the
+func_8017C6E8 call to the bne (live crosses calls, so nothing ties it); retail keeps it there.
+Every placement of live = 1 gives the same bytes. Only a loop note after it holds it (permuter:
+every state under 935 is a do { } while ( 0 ); one right after live = 1 gives US 30, EU worse).
+Best pointer: a one-pass loop around "move->unk_1C = move->unk_C; move->unk_1C.vz += ..." (with
+or without the unk_C.vz store) gives every register in US and EU (6 / 7 words left: live = 1
+rises above func_8006FC2C, the 0x2000 store sits before the arguments). A static inline helper or
+a plain block there changes nothing; a do-while macro is the only C that gives that loop note,
+and nothing else in the overlays shows such a macro: open, not a fakematch to take
 ================
 */
 s32 func_80180C04( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
@@ -1957,8 +1996,8 @@ s32 func_80180C04( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
 {
     UnkMove_8006C250        *move = &entry->unk_4;
     s32                     n = rec - D_800D2CDC;
-    s32                     *flags = &D_8012D3F0[n].unk_8;
     UnkUnit_80071C48        *unit = D_8012D3F0[n].unk_0;
+    s32                     *flags = &D_8012D3F0[n].unk_8;
     UnkGroup_80071C48       *group;
     VECTOR                  *pos;
     s32                     live;

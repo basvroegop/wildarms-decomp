@@ -239,7 +239,45 @@ void func_8017CA10( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 
     func_8017C0AC( ctx, unit, unit );
 }
 
-INCLUDE_ASM("asm/cdef02/nonmatchings/AC", func_8017CAAC);
+/*
+================
+func_8017CAAC
+
+Spawns effect 0x3E9 on who: a unit, or with flags 0x01000000 two VECTORs (from, to); cdef00's
+func_8017C8AC is the same shape
+decision Y: pos = who; who = NULL: who is not a unit here, so the target is NULL
+(US and EU exact; no other form is)
+================
+*/
+void func_8017CAAC( UnkCtx_80071C48 *ctx, void *who, s32 arg2, s32 arg3, s32 flags )
+{
+    UnkUnit_80071C48 *target;
+    VECTOR           *pos;
+
+    if ( flags & 0x1000000 ) {
+        pos = who;
+        who = NULL;
+        D_80180B7C.unk_1C = &pos[0];
+        D_80180B7C.unk_20 = &pos[1];
+        target = who;
+    } else {
+        target = who;
+    }
+    D_80180B7C.unk_0 = flags;
+    D_80180B7C.unk_18 = 0x3E9;
+    D_80180B7C.unk_6 = 2;
+    D_80180B7C.unk_7 = 0x5F;
+    D_80180B7C.unk_4 = 1;
+    D_80180B7C.unk_5 = 1;
+    D_80180B7C.unk_C = arg2;
+    D_80180B7C.unk_9 = 0x20;
+    D_80180B7C.unk_8 = 0x20;
+    D_80180B7C.unk_10 = arg3;
+    D_80180B7C.unk_B = 0;
+    D_80180B7C.unk_14 = 0;
+    D_80180B7C.unk_16 = 0;
+    func_8017C0AC( ctx, target, target );
+}
 
 /*
 ================

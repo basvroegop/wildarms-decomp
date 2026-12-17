@@ -186,16 +186,14 @@ void func_8017C6F8( UnkMove_8006C250 *move )
     move->unk_2C.vz = move->unk_1C.vz + ( move->unk_C.vz - move->unk_1C.vz ) * move->unk_4 / move->unk_0;
 }
 
-INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017C7F8);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017C7F8
 
 Spawns effect 0x578 on who: a unit, or with flags 0x01000000 two VECTORs (from, to); cdef00's
 func_8017C7DC is the same function
-NON_MATCHING: exact in US and in EU (cdk) as written (lane 103); parked on the user decision
-about `who = NULL` read back through target (see cdef00 func_8017C7DC)
+decision Y: pos = who; who = NULL: who is not a unit here, so the target is NULL
+(US and EU exact; no other form is)
 ================
 */
 void func_8017C7F8( UnkCtx_80071C48 *ctx, void *who, s32 arg2, s32 flags )
@@ -227,17 +225,14 @@ void func_8017C7F8( UnkCtx_80071C48 *ctx, void *who, s32 arg2, s32 flags )
     D_80180CE8.unk_16 = 0;
     func_8017C08C( ctx, target, target );
 }
-#endif
 
-INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017C8C8);
-#ifdef NON_MATCHING
 /*
 ================
 func_8017C8C8
 
 Spawns effect 0x579 on who, as func_8017C7F8; cdef00's func_8017C8AC is the same function
-NON_MATCHING: exact in US and in EU (cdk) as written (lane 103); parked on the user decision
-about `who = NULL` read back through target (see cdef00 func_8017C7DC)
+decision Y: pos = who; who = NULL: who is not a unit here, so the target is NULL
+(US and EU exact; no other form is)
 ================
 */
 void func_8017C8C8( UnkCtx_80071C48 *ctx, void *who, s32 flags, s32 arg3, s32 arg4 )
@@ -269,7 +264,6 @@ void func_8017C8C8( UnkCtx_80071C48 *ctx, void *who, s32 flags, s32 arg3, s32 ar
     D_80180CE8.unk_16 = 0;
     func_8017C08C( ctx, target, target );
 }
-#endif
 
 /*
 ================
