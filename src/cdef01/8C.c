@@ -187,8 +187,89 @@ void func_8017C6F8( UnkMove_8006C250 *move )
 }
 
 INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017C7F8);
+#ifdef NON_MATCHING
+/*
+================
+func_8017C7F8
+
+Spawns effect 0x578 on who: a unit, or with flags 0x01000000 two VECTORs (from, to); cdef00's
+func_8017C7DC is the same function
+NON_MATCHING: exact in US and in EU (cdk) as written (lane 103); parked on the user decision
+about `who = NULL` read back through target (see cdef00 func_8017C7DC)
+================
+*/
+void func_8017C7F8( UnkCtx_80071C48 *ctx, void *who, s32 arg2, s32 flags )
+{
+    UnkUnit_80071C48 *target;
+    VECTOR           *pos;
+
+    if ( flags & 0x1000000 ) {
+        pos = who;
+        who = NULL;
+        D_80180CE8.unk_1C = &pos[0];
+        D_80180CE8.unk_20 = &pos[1];
+        target = who;
+    } else {
+        target = who;
+    }
+    D_80180CE8.unk_0 = flags | 1;
+    D_80180CE8.unk_18 = 0x578;
+    D_80180CE8.unk_6 = 2;
+    D_80180CE8.unk_7 = 0x50;
+    D_80180CE8.unk_C = arg2;
+    D_80180CE8.unk_4 = 0x10;
+    D_80180CE8.unk_5 = 0x10;
+    D_80180CE8.unk_9 = 0;
+    D_80180CE8.unk_8 = 0;
+    D_80180CE8.unk_10 = 0;
+    D_80180CE8.unk_B = 0;
+    D_80180CE8.unk_14 = 0;
+    D_80180CE8.unk_16 = 0;
+    func_8017C08C( ctx, target, target );
+}
+#endif
 
 INCLUDE_ASM("asm/cdef01/nonmatchings/8C", func_8017C8C8);
+#ifdef NON_MATCHING
+/*
+================
+func_8017C8C8
+
+Spawns effect 0x579 on who, as func_8017C7F8; cdef00's func_8017C8AC is the same function
+NON_MATCHING: exact in US and in EU (cdk) as written (lane 103); parked on the user decision
+about `who = NULL` read back through target (see cdef00 func_8017C7DC)
+================
+*/
+void func_8017C8C8( UnkCtx_80071C48 *ctx, void *who, s32 flags, s32 arg3, s32 arg4 )
+{
+    UnkUnit_80071C48 *target;
+    VECTOR           *pos;
+
+    if ( flags & 0x1000000 ) {
+        pos = who;
+        who = NULL;
+        D_80180CE8.unk_1C = &pos[0];
+        D_80180CE8.unk_20 = &pos[1];
+        target = who;
+    } else {
+        target = who;
+    }
+    D_80180CE8.unk_0 = flags;
+    D_80180CE8.unk_18 = 0x579;
+    D_80180CE8.unk_6 = 2;
+    D_80180CE8.unk_7 = 0x5F;
+    D_80180CE8.unk_4 = 1;
+    D_80180CE8.unk_5 = 1;
+    D_80180CE8.unk_9 = 0x20;
+    D_80180CE8.unk_8 = 0x20;
+    D_80180CE8.unk_C = arg3;
+    D_80180CE8.unk_10 = arg4;
+    D_80180CE8.unk_B = 0;
+    D_80180CE8.unk_14 = 0;
+    D_80180CE8.unk_16 = 0;
+    func_8017C08C( ctx, target, target );
+}
+#endif
 
 /*
 ================
