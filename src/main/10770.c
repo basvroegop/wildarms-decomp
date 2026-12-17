@@ -295,6 +295,7 @@ void func_8002198C( void )
         }
         D_801322B8.unk_8 = 0;
         D_800D2C38++;
+        // fall through
     case 2:
         if ( D_800D2DD0 & 2 ) {
             result = func_80023314();
@@ -327,6 +328,7 @@ void func_8002198C( void )
         } else if ( result == 0 ) {
             D_800D2C38++;
         }
+        // fall through
     case 5:
         if ( D_800D2DD0 & 2 ) {
             func_80063B00( 0x20000 );
@@ -410,10 +412,6 @@ void func_80021D14( void )
     longjmp( D_8012CBE8, 0 );
 }
 
-// NON_MATCHING: 27 words long (0x9A8 against 0x93C), one cause: retail keeps &D_80104F00.unk_8 in $s4
-// over the loop, which GCC does only for an object that is not small data (> 8 bytes or no
-// size); as the 4-byte s32 of 11D28.h each use is lui/lw. Viewed through a larger object the
-// draft is byte-exact (deferred decision, like D_80117A38: a member of a larger object?)
 /*
 ================
 main
