@@ -2469,9 +2469,13 @@ void func_800574CC( s32 x, s32 y, s32 w, s32 h, s32 flags )
 
 INCLUDE_ASM("asm/main/nonmatchings/41554", func_80057704);
 #ifdef NON_MATCHING
-// not exact (draft): same calls, both loops and the inline addPrim; retail's frame is 8 bytes
-// larger and it keeps x, y, the buffer in $s0, $s1, $s2 (here the buffer first). u8 c and the
-// buffer pointer taken before the call close part of it. Register wall, open.
+// not exact (draft, 20 words, all from two linked 2.7.2 artefacts): retail's frame is 8 bytes
+// larger (unread; make why: artefact, cdk frames agree) and it copies D_800D2554.unk_0 into a
+// pseudo of its own ($a1, in the bgez delay slot) that both arms take step from. Lane 101: c as
+// s32 (retail's signed % 32 and / 32, range tests without masking) and the colour assignment
+// first in the body closed the rest (110 -> 20 words). Tried for the copy/slot: step = width
+// first, a width local (s16, s32), ( step = ... ) < 0, ?: and abs() before the test,
+// while ( ( c = *p++ ) != 0 ), setRGB0. Open.
 /*
 ================
 func_80057704
@@ -2499,8 +2503,9 @@ void func_80057704( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
     sprt = D_800D2DB4;
     x0 = D_80134268.unk_8 + ( D_800D29DC->unk_8.x + x );
     y0 = D_80134268.unk_A + ( D_800D29DC->unk_8.y + y );
-    if ( D_800D2554.unk_0 < 0 ) {
-        step = -D_800D2554.unk_0;
+    step = D_800D2554.unk_0;
+    if ( step < 0 ) {
+        step = -step;
         while ( *p ) {
             c = *p++;
             if ( ( c >= 0x81 && c < 0xA0 ) || ( c >= 0xE0 && c < 0xFD ) ) {
@@ -2533,7 +2538,6 @@ void func_80057704( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
             sprt++;
         }
     } else {
-        step = D_800D2554.unk_0;
         while ( *p ) {
             c = *p++;
             sprt->r0 = sprt->g0 = sprt->b0 = D_800D29DC->unk_6;
