@@ -708,6 +708,11 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   met `lhu` plus `sll/sra`: de eerste gebruiker is een smalle `s16`-berekening, zet die vóór het `int`-gebruik (11D28). Een
   tekentest op een `s16`: `x & 0x80000000` geeft `srl 15; beq` onder 2.7.2 en `sll 16; bgez` onder cdk; `x < 0` geeft overal
   `sll 16; bgez`.
+- **Bekende spellingen (lane 96):** een absolute waarde naast een getekende local (retail `negu` naar de abs-variabele, de
+  getekende blijft voor tekentests): `if ( d >= 0 ) a = d; else a = -d;`. De ternary, `ABS()`, `abs()` en `if ( d < 0 )` worden
+  `a = d; ...; a = -a;` en cse wisselt dan de twee variabelen (2D704 `func_80044360`, US en EU exact). Een constante per tak
+  met één store in `$v0`: een if/else met een store per arm; een ternary houdt de waarde over de test levend (10770
+  `func_8002198C`).
 - **Opgelost (lane 91, 2026-12-14):** `unk_0_0`/`unk_0_4` zijn `u8`-bitfields (EU leest ze met `lbu`; US-bytes gelijk);
   97C70 `func_800A9FBC` matched (US en EU exact). 97C70 is af.
 - **Unitgrenzen, niet verlegd:**
