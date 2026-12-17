@@ -113,17 +113,18 @@ Reads the VAG attributes of one sound's tone back into the sound record, and set
 play mode (4 when the record's mask bits meet mask) when it has a mask.
 ================
 */
-#ifdef NON_MATCHING
-void func_80062A50( s16 vabId, UnkSfx_8001E2E4 *sfx, s32 mask, s32 setVol )
+void func_80062A50( s16 vabId, UnkSfx_8001E2E4 *sfx, u8 mask, s32 setVol )
 {
     VagAtr attr;
-    s8 vol;
+    s16 vol;
 
     SsUtGetVagAtr( vabId, sfx->unk_1, sfx->unk_2, &attr );
     sfx->unk_3 = attr.min;
     sfx->unk_4 = attr.shift;
     if ( setVol ) {
-        vol = sfx->unk_5;
+        // the record's volume is signed: negative is relative to the tone's (retail: lbu, then
+        // sll/sra; an s8 local gives lb)
+        vol = (s8)sfx->unk_5;
         if ( vol >= 0 ) {
             sfx->unk_5 = attr.vol;
         } else {
@@ -131,19 +132,12 @@ void func_80062A50( s16 vabId, UnkSfx_8001E2E4 *sfx, s32 mask, s32 setVol )
         }
     }
     if ( sfx->unk_7 != 0 ) {
-        attr.mode = ( mask & sfx->unk_7 ) ? 4 : 0;
-        if ( ( mask & 0xFF ) == 0 || attr.mode != 0 ) {
+        attr.mode = ( sfx->unk_7 & mask ) ? 4 : 0;
+        if ( mask == 0 || attr.mode != 0 ) {
             SsUtSetVagAtr( vabId, sfx->unk_1, sfx->unk_2, &attr );
         }
     }
 }
-#else
-// Not matched (instruction selection): frame, call set and CFG match. Retail loads unk_5 with lbu
-// and sign-extends it with sll/sra, testing the shifted value (bltz); every spelling tried (s8, u8
-// and s32 locals, (s8) casts, bit-7 tests) combines the load into one lb. The prologue moves are
-// also scheduled differently.
-INCLUDE_ASM("asm/main/nonmatchings/51BE4", func_80062A50);
-#endif
 
 /*
 ================
@@ -159,12 +153,12 @@ void func_80062B40( s32 flags, s32 mask )
 
     if ( flags & 1 ) {
         for ( sfx = D_8001E2E4; sfx->unk_0 != 0xFF; sfx++ ) {
-            func_80062A50( D_80120218[0], sfx, mask & 0xFF, flags & 4 );
+            func_80062A50( D_80120218[0], sfx, mask, flags & 4 );
         }
     }
     if ( ( flags & 2 ) && ( *D_8012D108.unk_6C & 1 ) ) {
         for ( sfx = D_8012D108.unk_68; sfx->unk_0 != 0xFF; sfx++ ) {
-            func_80062A50( D_80120218[2], sfx, mask & 0xFF, flags & 4 );
+            func_80062A50( D_80120218[2], sfx, mask, flags & 4 );
         }
     }
 }

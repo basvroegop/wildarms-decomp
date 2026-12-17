@@ -69,7 +69,7 @@ void func_80062804( void );
 void func_800628C8( void );
 void func_800628F0( s32 mono );      // SsSetMono or SsSetStereo
 void func_80062924( void );
-void func_80062A50( s16 vabId, UnkSfx_8001E2E4 *sfx, s32 mask, s32 setVol );
+void func_80062A50( s16 vabId, UnkSfx_8001E2E4 *sfx, u8 mask, s32 setVol );
 void func_80062B40( s32 flags, s32 mask );
 void func_80062C44( void );
 void func_80062E5C( void );

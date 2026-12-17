@@ -14,14 +14,6 @@ char *D_800D2738 = "0123456789ABCDEF";
 // .bss
 UnkStruct_800DC9F8 D_800DC9F8;
 
-#ifdef NON_MATCHING
-// NON_MATCHING: same CFG, size and instructions as retail; register allocation differs (retail:
-// value $a3, n $a0, p $a2; built: value $a0, n $a2, p $a3). abs() gives retail's bgez/move/negu
-// sequence (MIPS abssi2), the block-scoped digit keeps GCC from rotating the loop as retail
-// does, and digit = n % base; n /= base; gives one div. Tried: ABS(), ?:, if/else, the sign copy
-// in its own local, declaration order, p first. Wall: register (allocation), open.
-// Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8,
-// u8; func_8007E340 closed with a u8 flag): none closer than the base
 /*
 ================
 func_80064330
@@ -40,8 +32,8 @@ char *func_80064330( s32 value, s16 base )
         s32 digit;
 
         digit = n % base;
-        n /= base;
         *p = D_800D2738[digit];
+        n /= base;
         if ( n == 0 ) {
             break;
         }
@@ -52,9 +44,6 @@ char *func_80064330( s32 value, s16 base )
     }
     return p;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/53710", func_80064330);
-#endif
 
 /*
 ================

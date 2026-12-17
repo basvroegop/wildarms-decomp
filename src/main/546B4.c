@@ -245,18 +245,6 @@ s32 func_800657C8( void )
     return Fld_GetRect( D_800D2FC0 )->unk_19;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: 16 words, register/schedule class. Retail reads and writes D_800E10F8.unk_8 by
-// absolute address, while GCC here keeps &D_800E10F8.unk_8 in a register for the read and the
-// write (and so gives dx, dy other registers); +=, a plain assignment and summing into the locals
-// first all keep it. Open. Sweep (2026-12-01): retail's order (load both, add, sum, store both) as
-// dx += unk_8; dy += unk_C; steps from dx + dy; then the stores: worse (985, base 350).
-// RTL (lane 39): expand forces both addresses into pseudos, cse rewrites unk_C as (unk_8's
-// pseudo + 4), cse2 turns that back into a constant; the pseudo of whichever += comes first keeps
-// its two uses (load, store) and so a register. Tried: unk_C first (moves the wall to unk_C),
-// if ( dx | dy ) { ... }, dx == 0 && dy == 0, the sum with embedded +=
-// Lane 69: dx += unk_8 (and dy) then the stores (before or after steps), dx = unk_8 + dx with steps
-// as a sum, chained stores: 16-23 words; &unk_8 stays in a register in all
 /*
 ================
 func_800659B0
@@ -267,10 +255,11 @@ past 1000 weighted steps, starts a random one at 1 in 128
 */
 void func_800659B0( void )
 {
-    unk801341E8_t   *p;
-    s32             dx;
-    s32             dy;
-    s32             steps;
+    UnkStruct_800E10F8  *p;
+    unk801341E8_t       *pl;
+    s32                 dx;
+    s32                 dy;
+    s32                 steps;
 
     if ( D_800D2FB4 ) {
         D_800E10F8.unk_1 = 1;
@@ -282,28 +271,26 @@ void func_800659B0( void )
     if ( func_800657C8() == 0 || ( D_800D2C4E & 0x22 ) ) {
         return;
     }
-    p = D_80133DD8.unk_410;
-    dx = abs( p->unk_4 );
-    dy = abs( p->unk_8 );
+    pl = D_80133DD8.unk_410;
+    p = &D_800E10F8;
+    dx = abs( pl->unk_4 );
+    dy = abs( pl->unk_8 );
     if ( ( dx | dy ) == 0 ) {
         return;
     }
-    D_800E10F8.unk_8 += dx;
-    D_800E10F8.unk_C += dy;
-    steps = ( D_800E10F8.unk_8 + D_800E10F8.unk_C ) / 16 * D_8012D108.unk_78->unk_0;
-    if ( p->unk_F6 != 0 ) {
+    p->unk_8 += dx;
+    p->unk_C += dy;
+    steps = ( p->unk_8 + p->unk_C ) / 16 * D_8012D108.unk_78->unk_0;
+    if ( pl->unk_F6 != 0 ) {
         steps *= 8;
     }
-    if ( p->unk_F4 != 0 ) {
+    if ( pl->unk_F4 != 0 ) {
         steps /= 4;
     }
     if ( steps >= 1000 && ( rand() & 0x7F ) == 0 ) {
         func_800656DC( -1, -1, 0, 0, 1 );
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/546B4", func_800659B0);
-#endif
 
 /*
 ================

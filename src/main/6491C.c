@@ -618,6 +618,11 @@ void func_80076B88( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, VECTOR *
 // NON_MATCHING: the group walk is exact; loop wall in the record loop: retail keeps two
 // pointers, to unk_40[0] and unk_40[2] (unk_40[1] at -4), stepped by 0x4C held in a register;
 // here GCC keeps one record pointer. Tried: rec++ and rec[i].
+// Lane 99: EU (cdk) has the same two pointers and the same 0x4C register (make why: source, 23
+// words in both). Also tried: a u_long * to unk_40 for [0] (load and mark) with [1], [2] via
+// rec[i] (no change), an inner j loop over the three offsets (53), i as s16/u16/u8/u32 (none
+// closer), rec++ (23 words; GCC rebases rec to &unk_40[0] but keeps one pointer). Permuter
+// default 15 min: 965 -> 795, only by reusing g as a temp (not source). Open
 /*
 ================
 func_80076DF0
