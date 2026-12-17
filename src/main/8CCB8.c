@@ -4030,18 +4030,20 @@ s32 func_800A5EAC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             obj->unk_0.unk_1C.vx = obj->unk_0.unk_1C.vy = obj->unk_0.unk_1C.vz = 0;
             break;
         }
-        tr = tg = tb = 0;
         for ( i = 0; i < 2; i++ ) {
             src = buf + i * 0x100;
             dst = buf + ( i + 2 ) * 0x100;
             for ( j = 0; j < 0x100; j++ ) {
                 r = 0x1F - ( *src & 0x1F );
+                tr = 0;
+                tg = 0;
+                tb = 0;
                 g = 0x1F - ( ( *src >> 5 ) & 0x1F );
                 b = 0x1F - ( ( *src >> 10 ) & 0x1F );
                 if ( tr < r ) {
                     r -= rec->unk_6 >> 1;
-                    if ( r < tr ) {
-                        r = tr;
+                    if ( r < 0 ) {
+                        r = 0;
                     }
                 }
                 if ( r < tr ) {
