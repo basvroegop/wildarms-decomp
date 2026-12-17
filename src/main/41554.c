@@ -979,7 +979,6 @@ u_long *func_800546A4( u16 c, u_long *buf, s16 color )
     u8 *shade;
     s16 dx;
     s16 dy;
-    u32 pal;
     s16 fg;
     s16 sh;
     s16 last;
@@ -989,9 +988,8 @@ u_long *func_800546A4( u16 c, u_long *buf, s16 color )
 
     dx = (u16)color >> 8 & 1;
     dy = (u16)color >> 9 & 1;
-    pal = D_800C75AC[color & 0xF];
-    fg = pal & 0xF;
-    sh = ( pal & 0xF0 ) >> 4;
+    fg = D_800C75AC[color & 0xF] & 0xF;
+    sh = ( D_800C75AC[color & 0xF] & 0xF0 ) >> 4;
     last = ( color & 0x80 ) ? 15 : 11;
     glyph = func_80054A38( c );
     shade = (u8 *)D_800DFE98;
