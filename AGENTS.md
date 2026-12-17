@@ -731,6 +731,13 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   p->a += ...;` (546B4 `func_800659B0`; EU houdt de basis in een register). Herlaadt EU een net opgeslagen waarde, dan
   switcht de bron op het veld zelf (41554 `func_80054950`). In een cijferlus de store vóór `n /= base` (53710 `func_80064330`).
   Open: 6491C `func_80076DF0` (twee recordpointers met stap 0x4C; US 24, EU 23 woorden).
+- **Bekende spellingen (lane 100):** een lopende pointer die ook op offset 0 gelezen wordt, kost een register; indexeer bij
+  elk gebruik (`Fld_GetRect( i )->`, 13CAC `func_80026A40`). Stores in hetzelfde blok als een constante returnwaarde komen na
+  `v0 = const`; zet ze aan het eind van elke arm (33EE8 `func_8004F458`). `setRECT` laadt x, y, w, h vóór elke store (13CAC
+  `func_8002E9D8`). Vormt EU een memberadres als symbool + k en telt het er nog een constante bij, dan verwees de bron naar het
+  member op +k, vaak een pointer-local uit de zusterfunctie (858BC `func_8009693C`, besluiten B3 en O). Open: 13CAC
+  `func_8002B368` (registermuur, 34 woorden), 51BE4 `func_80063804` (US-frame 68 ongelezen bytes, EU 4: artefact; waarschijnlijk
+  een helper).
 - **Opgelost (lane 91, 2026-12-14):** `unk_0_0`/`unk_0_4` zijn `u8`-bitfields (EU leest ze met `lbu`; US-bytes gelijk);
   97C70 `func_800A9FBC` matched (US en EU exact). 97C70 is af.
 - **Unitgrenzen, niet verlegd:**
