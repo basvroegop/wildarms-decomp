@@ -135,7 +135,7 @@ void func_80038DF4( unkGame_t *game, s32 arg1, s32 arg2 );
 void func_80039C84( UnkActor_8003ADE8 *actor );
 void func_80039E78( UnkActor_8003ADE8 *actor, s32 arg1 );
 s32  func_80039FEC( unkActorBody_t *body, s32 dx, s32 dz, s32 mask );
-s32  func_8003A130( unkActorBody_t *body, s32 i );
+s32  func_8003A130( unkActorBody_t *body, s32 first );
 s32  func_8003A290( UnkActor_8003ADE8 *actor, s32 x, s32 z, unkActorKind_t *kind,
                     UnkActorDef_800588A4 *def );
 s32  func_8003A754( UnkActor_8003ADE8 *actor, s32 x, s32 z, s32 kind );

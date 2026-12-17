@@ -498,10 +498,10 @@ func_8003A130
 unk_B set, the same layer, not in state 4) whose extent touches body's; 0 if none.
 ================
 */
-#ifdef NON_MATCHING
-s32 func_8003A130( unkActorBody_t *body, s32 i )
+s32 func_8003A130( unkActorBody_t *body, s32 first )
 {
     UnkActor_8003ADE8 *actor;
+    s32 i;
     s32 hit;
     s32 x;
     s32 z;
@@ -510,11 +510,11 @@ s32 func_8003A130( unkActorBody_t *body, s32 i )
     s32 halfW;
     s32 halfD;
 
-    actor = &D_80120350[i];
     hit = 0;
+    actor = &D_80120350[first];
     x = body->unk_4 + body->unk_18;
     z = body->unk_8 + body->unk_1A;
-    for ( ; i < D_800D2D1C; i++, actor++ ) {
+    for ( i = first; i < D_800D2D1C; i++, actor++ ) {
         if ( body != &actor->unk_3C && ( actor->unk_3C.unk_0 & 2 ) ) {
             if ( !( actor->unk_3C.unk_0 & 8 ) && actor->unk_4->unk_B != 0
                  && body->unk_26 == actor->unk_3C.unk_26 && actor->unk_8C != 4 ) {
@@ -537,23 +537,6 @@ s32 func_8003A130( unkActorBody_t *body, s32 i )
     }
     return hit;
 }
-#else
-// Not matched (schedule): 7 words. Everything matches but the place of hit = 0, which retail
-// sets first and this source after the address of actor; all 24 orders of the four set-up
-// statements and of their declarations were compiled: with hit = 0 before actor, GCC copies i
-// out of $a1 (43 words). The & 2 and & 8 tests are two nested ifs: as one condition GCC folds
-// them into ( & 0xA ) == 2, which retail does not. Tried also: indexing D_80120350[i] (no
-// pointer), direct returns instead of hit, continue statements for the tests. Sweep
-// (2026-12-01): abs() for the two distances is far worse (permuter score 2445, base 210; retail
-// subtracts the other way round on the negative path)
-// Sweep 2 (2026-12-02): hit = 0 first with actor set in the for header (485 against 210); permuter
-// temps and decl, 4 minutes each: best 120 (body copied into a second local), not source
-// Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8,
-// u8; func_8007E340 closed with a u8 flag): none closer than the base
-// Sweep 3 (2026-12-05): hit = 0 first again: GCC keeps i in a copy ($t1) and body in $t0, so
-// the whole loop shifts registers (42 words); retail ties i to $a1. Open
-INCLUDE_ASM("asm/main/nonmatchings/281D4", func_8003A130);
-#endif
 
 /*
 ================
