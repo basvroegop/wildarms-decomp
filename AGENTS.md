@@ -485,6 +485,11 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   meegeven laat `k` `$a3` verliezen aan de giv `&ids[k]` (17 woorden); US en EU (cdk) zijn exact met het hergebruik. Telt als
   matched met `RULE-EXCEPTION: R30, decision X`, zoals de hergebruikte locals van §6 punt 10. Een stuurkopie (`best = k;`)
   blijft een fakematch.
+- **Y. `who = NULL` in de spawn-wrappers (besluit van de gebruiker, 2026-12-17).** Zegt de vlag `0x1000000` dat `who` twee
+  `VECTOR`s is, dan staat er `pos = who; who = NULL;` en daarna `target = who;` (er is dan geen unit als doel). Telt als echte bron:
+  US en EU (cdk) zijn er exact mee, en geen andere vorm (helper, `target = NULL`, `target` na de `if`) is dat in een van beide.
+  Toegepast op cdef00 `func_8017C7DC`/`func_8017C8AC`, cdef01 `func_8017C7F8`/`func_8017C8C8`; dezelfde vorm geldt voor
+  cdef02 `func_8017CAAC` en cdef03 `func_8017CB70` als US en EU ermee exact zijn.
 - **B. Ongebruikte stackruimte: niet met dummies.** Eerst een gerichte pass met expressievormen waarbij GCC zelf
   ruimte maakt (zie het bewijs bij `func_8002DCFC`). Wat dan overblijft, blijft open of `MATCH-PENDING`.
 - **Uitgevoerd (2026-11-27):** A, C en de muisfuncties.
