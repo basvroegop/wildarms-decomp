@@ -36,6 +36,12 @@ char *func_80064330( s32 value, s16 base );
 char *func_800643BC( u32 n, s16 base );
 char *func_8006440C( char *dst, char *fmt, va_list ap );
 void func_800646E0( s16 x, s16 y );
+// 55710 calls it with no prototype in scope (its func_80066BBC passes x and y as ints, unnarrowed):
+// that unit sees the old-style declaration
+#ifdef FUNC_800647A0_UNPROTOTYPED
+void *func_800647A0();
+#else
 void *func_800647A0( u16 x, s16 y, u_long *ot, void *prim, char *fmt, ... );
+#endif
 
 #endif /* MAIN_53710_H */
