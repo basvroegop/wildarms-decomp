@@ -1033,22 +1033,18 @@ void func_80026980( s32 flags )
     }
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: same CFG, calls and frame size class; loop wall. GCC strength-reduces the
-// rectangle's fields into a second pointer rec + 0xC (two induction registers) where retail walks
-// rec alone and keeps bounds in $s0; index loop, do/while and local copies of unk_A/unk_C tried.
 /*
 ================
 func_80026A40
 
 Returns 1 + the index of the first of the 64 D_8012D108.unk_2C rectangles that holds (x, z) in
 its first or (unk_8 bits 4-7) second tile rectangle, or 0; bounds, if not NULL, gets the first
-rectangle of the last one tested, in 16ths of a tile
+rectangle of the last one tested, in 16ths of a tile. The second rectangle has the first's size
+at tile (unk_A, unk_C)
 ================
 */
 s32 func_80026A40( s32 x, s32 z, s16 *bounds )
 {
-    unk8012D134_t   *rec;
     s32             found;
     s32             i;
     s32             tx0;
@@ -1059,18 +1055,19 @@ s32 func_80026A40( s32 x, s32 z, s16 *bounds )
     s32             z0;
     s32             x1;
     s32             z1;
-    s32             w;
-    s32             h;
-    s32             ax;
-    s32             az;
+    s32             tx2;
+    s32             tz2;
+    s32             x2;
+    s32             z2;
+    s32             x3;
+    s32             z3;
 
     found = 0;
-    rec = D_8012D108.unk_2C;
-    for ( i = 0; i < 64 && !found; i++, rec++ ) {
-        tx0 = rec->unk_0;
-        tz0 = rec->unk_2;
-        tx1 = rec->unk_4;
-        tz1 = rec->unk_6;
+    for ( i = 0; i < 64 && !found; i++ ) {
+        tx0 = Fld_GetRect( i )->unk_0;
+        tz0 = Fld_GetRect( i )->unk_2;
+        tx1 = Fld_GetRect( i )->unk_4;
+        tz1 = Fld_GetRect( i )->unk_6;
         x0 = tx0 * 16;
         z0 = tz0 * 16;
         if ( tx1 & 0xF000 ) {
@@ -1085,20 +1082,22 @@ s32 func_80026A40( s32 x, s32 z, s16 *bounds )
         }
         if ( x >= x0 && x < x1 && z >= z0 && z < z1 ) {
             found = i + 1;
-        } else if ( rec->unk_8 & 0xF0 ) {
-            ax = rec->unk_A * 16;
-            az = rec->unk_C * 16;
+        } else if ( Fld_GetRect( i )->unk_8 & 0xF0 ) {
+            tx2 = Fld_GetRect( i )->unk_A;
+            tz2 = Fld_GetRect( i )->unk_C;
+            x2 = tx2 * 16;
+            z2 = tz2 * 16;
             if ( tx1 & 0xF000 ) {
-                w = tx1 & 0xFFF;
+                x3 = ( ( tx1 & 0xFFF ) + tx2 ) * 16;
             } else {
-                w = tx1 - tx0;
+                x3 = ( tx1 - tx0 + tx2 ) * 16;
             }
             if ( tz1 & 0xF000 ) {
-                h = tz1 & 0xFFF;
+                z3 = ( ( tz1 & 0xFFF ) + tz2 ) * 16;
             } else {
-                h = tz1 - tz0;
+                z3 = ( tz1 - tz0 + tz2 ) * 16;
             }
-            if ( x >= ax && x < ( w + rec->unk_A ) * 16 && z >= az && z < ( h + rec->unk_C ) * 16 ) {
+            if ( x >= x2 && x < x3 && z >= z2 && z < z3 ) {
                 found = i + 1;
             }
         }
@@ -1111,9 +1110,6 @@ s32 func_80026A40( s32 x, s32 z, s16 *bounds )
     }
     return found;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80026A40);
-#endif
 
 /*
 ================
