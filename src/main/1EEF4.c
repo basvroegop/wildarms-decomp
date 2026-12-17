@@ -1030,12 +1030,6 @@ s32 func_800313FC( unkGame_t *game, s32 v, s32 *p )
     return v;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80031E64);
-#ifdef NON_MATCHING
-// NON_MATCHING: control flow. Retail picks the turn with three tests of |d| (== 12, > 12,
-// < 12) and keeps two copies of the step down (0 -> 23, else store dir - 1, then that % 24);
-// the step up is one store of (s16)( dir + 1 ) % 24. The spellings tried (gotos, ++dir/--dir
-// on an s16 local, duplicated arms) leave 76..84 of 117 words different. Open
 /*
 ================
 func_80031E64
@@ -1059,21 +1053,31 @@ s32 func_80031E64( unkGame_t *game, s32 v, s32 *p )
     turn = 0;
     if ( pl->unk_0 != pos->unk_0.unk_20 ) {
         if ( D_800D2D9C[2] != 0 && pl->unk_12 != 0 ) {
-            turn = ( ++D_800D2FA0 & 3 ) == 0;
-        } else if ( pl->unk_58.unk_0 == 0 || !( ++D_800D2FA0 & 1 ) ) {
+            turn = ( ++D_800D2FA0 % 4 ) == 0;
+        } else if ( pl->unk_58.unk_0 == 0 || ++D_800D2FA0 % 2 == 0 ) {
             turn = 1;
         }
     }
     if ( turn ) {
+        // the step down stores twice, as retail: the decremented value, then that % 24
         d = pl->unk_0 - pos->unk_0.unk_20;
-        if ( ABS( d ) == 12 || ( ABS( d ) > 12 ? d <= 0 : d > 0 ) ) {
+        if ( ABS( d ) == 12 ) {
             pos->unk_0.unk_20++;
             pos->unk_0.unk_20 %= 24;
-        } else if ( pos->unk_0.unk_20 == 0 ) {
-            pos->unk_0.unk_20 = 23;
-        } else {
-            pos->unk_0.unk_20--;
-            pos->unk_0.unk_20 %= 24;
+        } else if ( ABS( d ) > 12 ) {
+            if ( d > 0 ) {
+                pos->unk_0.unk_20 = ( pos->unk_0.unk_20 != 0 ? --pos->unk_0.unk_20 : 23 ) % 24;
+            } else {
+                pos->unk_0.unk_20++;
+                pos->unk_0.unk_20 %= 24;
+            }
+        } else if ( ABS( d ) < 12 ) {
+            if ( d > 0 ) {
+                pos->unk_0.unk_20++;
+                pos->unk_0.unk_20 %= 24;
+            } else {
+                pos->unk_0.unk_20 = ( pos->unk_0.unk_20 != 0 ? --pos->unk_0.unk_20 : 23 ) % 24;
+            }
         }
     }
     if ( pos->unk_0.unk_20 != pl->unk_2 ) {
@@ -1083,7 +1087,6 @@ s32 func_80031E64( unkGame_t *game, s32 v, s32 *p )
     }
     return v;
 }
-#endif
 
 /*
 ================
