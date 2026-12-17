@@ -1609,22 +1609,14 @@ s32 func_800A091C( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A0A54);
-#ifdef NON_MATCHING
 /*
 ================
 func_800A0A54
 
 Runs the D_800CA72C handler of the command's id of the acting unit on its targets: the unit of
-the command's group and slot, every party member in the fight (slot -1 of group 4), every unit
-of the groups in use (group -1) or of the group (slot -1); then updates every unit
-(func_8007FA2C). Returns the last handler's result
-
-NON_MATCHING: registers and one loop invariant: retail spills unit and keeps result in $fp
-(this the other way round), and in the party loop hoists only D_800CA72C's base, where this
-hoists &D_800CA72C[id] (US and EU both). Lane 64: grp = &ctx->unk_50.unk_14[4] inside the party loop
-gives retail's ctx + 0x1E64 base after the entry test (EU 40 -> 11 words, US 51 -> 47); an inline
-helper for the call, a target pointer and a grp set before the loop did not help
+the command's group and slot, every party member in the fight whose unk_C is set (slot -1 of
+group 4), every unit of the groups in use (group -1) or of the group (slot -1); then updates
+every unit (func_8007FA2C). Returns the last handler's result
 ================
 */
 s32 func_800A0A54( UnkCtx_80071C48 *ctx )
@@ -1650,7 +1642,7 @@ s32 func_800A0A54( UnkCtx_80071C48 *ctx )
             for ( g = 0; g < D_800D2E68; g++ ) {
                 member = D_80134BD8.unk_0[g];
                 party = &ctx->unk_50.unk_14[group];
-                if ( party->unk_1C[member].unk_C != 0 ) {
+                if ( ( party->unk_1C + member )->unk_C != 0 ) {
                     result = D_800CA72C[id]( unit, id, 4, member );
                 }
             }
@@ -1676,7 +1668,6 @@ s32 func_800A0A54( UnkCtx_80071C48 *ctx )
     func_8007FA2C( 1 );
     return result;
 }
-#endif
 
 /*
 ================
