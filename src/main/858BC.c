@@ -1252,6 +1252,13 @@ function returning u8 (a probe); no evidence of such a helper, so open
 Decision W lane (2026-12-12): EU does not confirm the helper. Under cdk the u8 helper, this draft
 and plain field reads (no id local) are all 9 words off EU (r0.83): EU loads unk_3A4[i].unk_0 a
 second time after the 0xFF test (lbu v0, then lbu a0), which none of the three gives. Stays parked
+Lane 107: this draft (the test reads the field, id = the field again in the condition, s32 id, no
+helper) is EU exact under cdk; US (2.7.2) lacks only retail's redundant andi 0xFF before the 0xFF
+test (one word). US's andi needs the value in a QImode pseudo first: a u8 inline helper gives it in
+any placement (US exact), but every u8-helper form is 6 or 9 words off EU, and every EU-exact form
+(helper returning u16/s16/s32, or a 16/32-bit id) loses the andi in US. Tried: u8/s8/u16/s16/s32/u32
+id, the test, the id or both through the helper, id before the test, continue: no form exact in
+both. Perhaps US's source differed here (EU is the later build); W does not apply
 ================
 */
 s32 func_800989F0( s32 mask )
@@ -1260,7 +1267,7 @@ s32 func_800989F0( s32 mask )
     s32 col;
     s32 row;
     s32 i;
-    u8  id;
+    s32 id;
 
     if ( D_80133DD8.unk_14[1].unk_1 & 0x20 ) {
         return 0;
@@ -1269,8 +1276,8 @@ s32 func_800989F0( s32 mask )
     n = 0;
     for ( row = 0; D_800CA564[row][col] != 0xFF; row++ ) {
         for ( i = 0; i < 16; i++ ) {
-            id = D_80133DD8.unk_3A4[i].unk_0;
-            if ( id != 0xFF && ( id & 0xF ) == D_800CA564[row][col] ) {
+            if ( D_80133DD8.unk_3A4[i].unk_0 != 0xFF
+                 && ( ( id = D_80133DD8.unk_3A4[i].unk_0 ) & 0xF ) == D_800CA564[row][col] ) {
                 D_8010E6C0[n] = id;
                 D_80104E00[n] = D_80133DD8.unk_3A4[i].unk_1;
                 if ( D_80104E00[n] <= D_80133DD8.unk_14[1].unk_8 && ( D_800CA564[row][2] & mask ) ) {
