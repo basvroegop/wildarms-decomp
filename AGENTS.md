@@ -745,6 +745,13 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   6824C's `.sbss` staat in C, met `6824C_tail`). In tekstprinters het teken als `s32` en de kleur eerst in de lusbody. Open:
   41554 `func_80057704` (20 woorden: 8 frame-bytes, 2.7.2-artefact, en een kopie van `D_800D2554.unk_0`), 33EE8 `func_80048038`
   (US 23, EU 25: `slot`/`first` en `ch` een register verschoven; bronspelling).
+- **Bekende spellingen (lane 102):** `if ( c ) r = A; else r = B;` voor de eindwaarde houdt een bestaand label vóór `r = B`,
+  zodat jump2 de staarten samenvoegt; een `?:` maakt een nieuw label (33EE8 `func_8004D5FC`). `int` tegenover `s32`: een
+  `while ( n-- )`-teller als `s32` (typedef van `signed int`) houdt een kopie van de oude waarde, als `int` wordt het
+  verlagen-en-vergelijken-met--1 (53710 `func_8006440C`; gemeten: `s32` kost 60 woorden). Een bufferadres in een saved register
+  komt uit een pointer-local die elke ronde gezet wordt; een andere kopievolgorde van parameters bij de entry komt uit het
+  lopen over een kopie (`for ( p = fmt; ... )`). Open: 74684 `func_80085EA8` (2 woorden), 8B14C `func_8009CA04` (29),
+  6824C `func_80079348` (16), 41554 `func_80056068` (32).
 - **Opgelost (lane 91, 2026-12-14):** `unk_0_0`/`unk_0_4` zijn `u8`-bitfields (EU leest ze met `lbu`; US-bytes gelijk);
   97C70 `func_800A9FBC` matched (US en EU exact). 97C70 is af.
 - **Unitgrenzen, niet verlegd:**

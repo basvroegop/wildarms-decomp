@@ -422,6 +422,8 @@ INCLUDE_ASM("asm/main/nonmatchings/74684", func_80085EA8);
 // $a2 means the value lived where $v0..$a1 were taken, or had a copy preference for $a2 (obj's
 // register, dead on that path)
 // Lane 78: a cmd local for target->unk_128 is flat (2); reading unk_0 into kind before the store: 141
+// Lane 102: no template siblings (make twins -t). In cc1 -dl the -1 is reg 118, set and stored in
+// one block (REG_EQUIV to D_800D2AB0), so local-alloc takes $v0; $a2 needs the value global or tied
 /*
 ================
 func_80085EA8
