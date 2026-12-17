@@ -38,6 +38,7 @@ u8  D_800D2CAB;
 u8  D_800D2C86;
 u8  D_800D2C7C;
 u8  D_800D2C68;
+s16 D_800D2D50;
 u8  D_800D2DD0;
 u8  D_800D2DE0;
 u32 D_800D3010;
@@ -266,7 +267,137 @@ void func_80021904( void )
     func_8002DAC4();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/10770", func_8002198C);
+/*
+================
+func_8002198C
+
+Steps the map change, one state per frame: below 0 counts up to 1, then 1-5 load the map (the CD
+steps only while D_800D2DD0 bit 2 is set) and 5 sets the field up and ends it at 0
+================
+*/
+void func_8002198C( void )
+{
+    s32 result;
+
+    if ( D_800D2C38 < 0 ) {
+        if ( ++D_800D2C38 == 0 ) {
+            D_800D2C38 = 1;
+            if ( ( D_8012D0B0.unk_0 & 0x7F ) != 1 ) {
+                func_8002DB64( 0 );
+            }
+        }
+        return;
+    }
+    switch ( D_800D2C38 ) {
+    case 1:
+        if ( D_800D2DD0 & 2 ) {
+            func_8002425C();
+        }
+        D_801322B8.unk_8 = 0;
+        D_800D2C38++;
+        // fall through
+    case 2:
+        if ( D_800D2DD0 & 2 ) {
+            result = func_80023314();
+        } else {
+            result = 0;
+        }
+        if ( result < 0 ) {
+            D_800D2C38 = 1;
+        } else if ( result == 0 ) {
+            D_800D2C38++;
+        }
+        break;
+    case 3:
+        if ( func_8002DCCC() == 0 ) {
+            D_800D2C38++;
+        }
+        break;
+    case 4:
+        if ( D_800D2DD0 & 2 ) {
+            func_80063B00( 0x10000 );
+            func_800242AC();
+            do {
+                result = func_8002338C();
+            } while ( result > 0 );
+        } else {
+            result = 0;
+        }
+        if ( result < 0 ) {
+            D_800D2C38 = 1;
+        } else if ( result == 0 ) {
+            D_800D2C38++;
+        }
+        // fall through
+    case 5:
+        if ( D_800D2DD0 & 2 ) {
+            func_80063B00( 0x20000 );
+            func_80062E5C();
+            func_800246CC();
+            func_8004BD4C();
+            func_800247AC( 0 );
+            func_8002B670();
+            func_8002FAA8();
+        }
+        func_80030A14( 0 );
+        switch ( D_800D2C5E ) {
+        case 1:
+            func_800A73A0();
+            D_800D2C5E = 0;
+            func_80050DC0( 0x1FE );
+            break;
+        case 2:
+            D_800D2C5E = 0;
+            break;
+        }
+        if ( D_800D2C4E & 1 ) {
+            func_80050DC0( 0x1FF );
+        } else {
+            func_80050E04( 0x1FF );
+        }
+        if ( D_800D2C86 & 1 ) {
+            func_80050DC0( 0x1FD );
+        } else {
+            func_80050E04( 0x1FD );
+        }
+        if ( D_800D2C86 & 2 ) {
+            func_80050DC0( 0x1FC );
+        } else {
+            func_80050E04( 0x1FC );
+        }
+        if ( D_800D2C86 != 0 ) {
+            D_800D2D50 = 9;
+        } else {
+            D_800D2D50 = 98;
+        }
+        func_8003000C();
+        func_80030A14( 1 );
+        func_8004A9F8();
+        if ( D_800D2DD0 & 2 ) {
+            func_800248B8();
+            func_800248CC();
+        }
+        func_8002775C();
+        func_8003AA14();
+        func_8003E324( 0 );
+        func_8002F250();
+        func_8002F8F4();
+        func_8002F878();
+        func_800652D4();
+        func_80026838( 1 );
+        if ( D_8012D0B0.unk_0 <= 256 ) {
+            func_8002DB64( 1 );
+        }
+        D_801322B8.unk_8 = 0;
+        D_800D2C38 = 0;
+        D_800D2C7C = 0;
+        D_800D2DD0 = 0;
+        D_800D2DE0 = 0;
+        func_80063B00( 0x2000 );
+        func_800500F4( 0, -1, (UnkActor_8003ADE8 *)-1 );
+        break;
+    }
+}
 
 /*
 ================
@@ -281,10 +412,6 @@ void func_80021D14( void )
     longjmp( D_8012CBE8, 0 );
 }
 
-// NON_MATCHING: 27 words long (0x9A8 against 0x93C), one cause: retail keeps &D_80104F00.unk_8 in $s4
-// over the loop, which GCC does only for an object that is not small data (> 8 bytes or no
-// size); as the 4-byte s32 of 11D28.h each use is lui/lw. Viewed through a larger object the
-// draft is byte-exact (deferred decision, like D_80117A38: a member of a larger object?)
 /*
 ================
 main

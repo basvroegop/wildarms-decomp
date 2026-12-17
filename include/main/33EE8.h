@@ -227,6 +227,7 @@ s32  func_8004AB98( unkGame_t *game, s32 v, s32 *p ); // a step of func_800374A0
 void func_8004BB0C( s32 flags );
 void func_8004BBC4( void );
 void func_8004BBE4( void );
+void func_8004BD4C( void );
 void func_8004BF6C( void );
 s32  func_8004BFCC( void );
 void func_8004C0BC( void );

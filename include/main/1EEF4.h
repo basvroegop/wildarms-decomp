@@ -75,6 +75,7 @@ s32  func_8003050C( s32 id );
 void func_80030568( s32 id );       // makes id the current D_800D3038
 void func_80030964( s32 ch, s32 tool );     // sets D_80133DD8.unk_14[ch].unk_0
 void func_800309A0( s32 n );
+void func_80030A14( s32 mode );
 s32  func_80030ED8( void );
 void func_80030F18( void );
 void func_80030F3C( s32 skip, s32 n );
