@@ -2679,13 +2679,6 @@ void func_80035120( unkGame_t *game )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80035150);
-#ifdef NON_MATCHING
-// NON_MATCHING: the test. Retail tests 0, then -1, then < 0, then 1; this switch gives 0, -1, 1.
-// Byte-exact but not credible: if ( f != 0 && ( f == -1 || ( f >= 0 && f == 1 ) ) ) with f
-// re-read for the store; perhaps a macro around the test
-// Lane 69: retail's 0, -1, < 0, 1 is not GCC's case tree for { -1, 1 } or { -1, 0, 1 } (case 0 as
-// break or return, with or without the n == 0 test, extra case 2/-2): those give 0, > 0, -1, 1
 /*
 ================
 func_80035150
@@ -2704,7 +2697,13 @@ s32 func_80035150( unkGame_t *game, s32 v, s32 *p )
     if ( n == 0 ) {
         return v;
     }
+    // guess: the active states 2 and -2 listed as a case of their own; the bytes show a case
+    // below -1 (the n < 0 test after n == -1 is GCC's split of that case tree), -2 alone gives
+    // the same code
     switch ( n ) {
+    case -2:
+    case 2:
+        break;
     case -1:
     case 1:
         pl->unk_F6 = n * 2;
@@ -2714,7 +2713,6 @@ s32 func_80035150( unkGame_t *game, s32 v, s32 *p )
     }
     return v;
 }
-#endif
 
 /*
 ================
