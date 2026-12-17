@@ -763,6 +763,12 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   geen plaatsing: zoek een echte lus of macro (cdef03 `func_80180C04`, open). Besluit Y toegepast op zes spawn-wrappers (ook
   cdef02 `func_8017CAAC`, cdef03 `func_8017CB70`). Open: cdef06 `func_8017D4F0` en tweelingen cdef10 `func_8017E154`, cdef07
   `func_8017EFC8` (retail geeft `&entry->unk_4` een eigen register in de step-1-lus; `step` naar de stack, `unit` in `$fp`).
+- **Bekende spellingen (lane 105, CDSTG):** de luspass haalt constanten alleen uit de lus zolang het budget het toelaat, en
+  dat krimpt per verplaatste waarde: de volgorde van de verplaatsbare waarden bepaalt welke constanten in de lus blijven
+  (cdstg083). Een constante die in `$a1` in de lus herbouwd wordt, is nooit verplaatst; `$a3` wijst op reload (cdstg106).
+  `addPrim( ot, &g->arr[buf][j] )` in een lus herlaadt de globale basis; een luspointer geeft retails ene variabele (cdstg076).
+  In `w + ( sum )` tegenover `sum + w` beslist de evaluatievolgorde waar de index geladen wordt (cdstg020). Alleen een store via
+  een gewone scalaire pointer op offset 0 laat GCC 2.7.2 gecachte globals vergeten; member- en array-stores niet (cdstg005).
 - **Opgelost (lane 91, 2026-12-14):** `unk_0_0`/`unk_0_4` zijn `u8`-bitfields (EU leest ze met `lbu`; US-bytes gelijk);
   97C70 `func_800A9FBC` matched (US en EU exact). 97C70 is af.
 - **Unitgrenzen, niet verlegd:**
