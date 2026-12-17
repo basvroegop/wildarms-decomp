@@ -1038,6 +1038,11 @@ weighted reference less on unit, or two more on rec, would flip it). EU settled 
 3's first loop has its own counter (EU keeps it apart from i), the second loop reuses i (EU
 keeps it in i's register); unit is initialised before flags (EU computes the record base first).
 Before lane 103: i counted both loops (34 words in US, R30 exception), see lanes 12 and 67
+The US flip needs unit live through case 1's code (unit 70 -> 80 insns) or two more weighted
+references on rec: case 1 with its break inside the if (falling into case 3, same semantics)
+gives exactly the priorities, 1 word off in US and EU (case 1's branch then goes to case 3, not
+to the end); the permuter's exact states are that form (it masks branch targets) or a
+do { } while ( 0 ). Not flipped: group in the block, the two spawns as two ifs, a pos local
 ================
 */
 s32 func_8017E80C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
