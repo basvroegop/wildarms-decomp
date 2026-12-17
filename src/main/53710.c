@@ -73,20 +73,16 @@ char *func_800643BC( u32 n, s16 base )
 
 INCLUDE_RODATA("asm/main/nonmatchings/53710", D_80011A08);
 
-#ifdef NON_MATCHING
-// NON_MATCHING: same CFG up to the pad loops; size 0x2C4 against 0x2D0. Found: the builtin
-// strlen (size_t, retail's sltu; <strings.h> declares int strlen()), width * 10 + ( c - '0' )
-// (retail folds the '0' into the multiply, and the 0 flag then shares the digit loop's
-// advance). Left: retail duplicates the exit test of both while ( width-- ) pad loops (the
-// decrement-and-compare-with--1 form) where this source jumps to a bottom test; the same loops
-// alone, or without the copy loop after them, do duplicate. Retail also keeps D_8012D730 in $s7
-// and dst in $fp. Wall: control flow (loop entry), open
 /*
 ================
 func_8006440C
 
 A vsprintf for %s, %d, %u, %x, %X and %c with an optional 0 flag, width and l; a string
 argument may hold two-byte (Shift-JIS) characters
+
+width is a plain int: with s32 (a typedef of the same type) GCC 2.7 keeps a copy of the old
+value in each while ( width-- ) test, where retail decrements and compares with -1. buf is set
+on every pass: loop.c hoists that one assignment into a register, as retail has it.
 ================
 */
 char *func_8006440C( char *dst, char *fmt, va_list ap )
@@ -173,9 +169,6 @@ char *func_8006440C( char *dst, char *fmt, va_list ap )
     *out = '\0';
     return dst;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/53710", func_8006440C);
-#endif
 
 /*
 ================
