@@ -2233,11 +2233,13 @@ void func_8003DD70( u_long *ot, s32 buf )
     for ( i = 0, actor = D_80120350; i < n; i++, actor++ ) {
         body = &actor->unk_3C;
         flags = body->unk_0;
-        if ( !( flags & 0x2 ) || !( flags & 0x30001 ) || ( flags & 0x40000000 )
-             || actor->unk_C.unk_14 < 0 ) {
+        if ( !( flags & 0x2 ) || !( flags & 0x30001 ) || ( flags & 0x40000000 ) ) {
             continue;
         }
         anim = &actor->unk_C;
+        if ( anim->unk_14 < 0 ) {
+            continue;
+        }
         if ( D_800D2C50 & 0x20000404 ) {
             anim->unk_18++;
         }
