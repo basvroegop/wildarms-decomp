@@ -3261,6 +3261,12 @@ INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80036AFC);
 // Lane near-55 (make why) confirms: x 21/355 (2366) before pl 26/456 (2280); no new spelling
 // Lane 70: the margins are thin both ways: pl at 27 refs gives 2368 (any +1 live length loses it),
 // x at 20 gives 2253 (still above z, 2190); or x live 369+ (now 355), or pl live 439- (now 456)
+// Lane 97: US and EU (cdk) are both exact with only "do { ... } while ( 0 );" round the call to
+// func_800356FC (flow weights its three pl refs by loop depth: pl 29 refs, 2543). Round the other
+// three calls alone: no change. A single-use do-while is section F; no macro or helper with that
+// call exists elsewhere (the call sequence occurs only here), so it stays open. Also tried: the
+// pos/pl stores after both pos stores (x 20 refs, but one word more), pl->unk_0 in a local for
+// the side-step tests (50 words)
 /*
 ================
 func_80036AFC
