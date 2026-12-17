@@ -3690,10 +3690,6 @@ void func_8002E8C0( RECT *r )
     }
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: same calls and CFG; the set-up differs. Retail loads unk_E with lhu and widens it
-// for the multiply, computes unk_E - 8 before the test and needs no frame slot for a dead pseudo
-// (this source has an 8-byte larger frame). Separate locals for unk_E - 8 and an s32 y tried.
 /*
 ================
 func_8002E9D8
@@ -3714,20 +3710,17 @@ void func_8002E9D8( u_long *ot, s32 i )
     s16     h;
     s16     y;
 
-    sh = D_80134268.unk_E;
+    screen = D_80120230;
+    sh = D_80134268.unk_E - 8;
     sw = D_80134268.unk_C;
     x = D_80134268.unk_8;
+    y = D_80134268.unk_A + 8 + D_80134268.unk_E * i;
+    win = &screen[1];
     w = D_80120340.unk_4;
     h = D_80120340.unk_8;
-    screen = D_80120230;
-    y = D_80134268.unk_A + ( sh * i + 8 );
-    sh -= 8;
-    win = &screen[1];
     if ( D_80120340.unk_0 != 0 && !( D_800D2C50 & 0x40000000 ) ) {
-        win->x = x + ( D_80133DD8.unk_410->unk_28.unk_26.vx + sw / 2 ) - w / 2;
-        D_80120230[1].w = w;
-        D_80120230[1].h = h;
-        D_80120230[1].y = y + ( D_80133DD8.unk_410->unk_28.unk_26.vy + ( sh / 2 - 16 ) ) - h / 2;
+        setRECT( win, x + ( D_80133DD8.unk_410->unk_28.unk_26.vx + sw / 2 ) - w / 2,
+                 y + ( D_80133DD8.unk_410->unk_28.unk_26.vy - 16 + sh / 2 ) - h / 2, w, h );
         func_8002E8C0( win );
         SetDrawArea( &D_80120268[i], win );
     } else {
@@ -3735,9 +3728,6 @@ void func_8002E9D8( u_long *ot, s32 i )
     }
     addPrim( ot, &D_80120268[i] );
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002E9D8);
-#endif
 
 /*
 ================
