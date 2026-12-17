@@ -1054,12 +1054,6 @@ u_long *func_800546A4( u16 c, u_long *buf, s16 color )
 }
 #endif
 
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_80054950);
-#ifdef NON_MATCHING
-// not exact: the Shift-JIS switch and its shared stores match with the pair in its own sjis;
-// left: retail keeps c in $v1 and printable in $a3 (here swapped), copies the pair into c's
-// register, and compares c unsigned without the u8 masks (u8 c gives the masks, s32/u32 c
-// loses the copy). Register/schedule wall, open.
 /*
 ================
 func_80054950
@@ -1072,17 +1066,15 @@ Returns 0 for a control character.
 s32 func_80054950( u8 *str, s32 *len, u16 *code )
 {
     s32 printable;
-    u8 c;
-    s32 sjis;
+    u32 c;
 
     printable = 0;
     *len = 1;
     c = *str++;
     *code = c;
     if ( ( c >= 0x81 && c < 0xA0 ) || ( c >= 0xE0 && c < 0xFD ) ) {
-        sjis = c << 8 | *str;
-        *code = sjis;
-        switch ( sjis ) {
+        *code = c << 8 | *str;
+        switch ( *code ) {
         case 0x8140:
             *code = ' ';
             break;
@@ -1114,7 +1106,6 @@ s32 func_80054950( u8 *str, s32 *len, u16 *code )
     }
     return printable;
 }
-#endif
 
 /*
 ================
