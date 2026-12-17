@@ -757,6 +757,12 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   komt uit een pointer-local die elke ronde gezet wordt; een andere kopievolgorde van parameters bij de entry komt uit het
   lopen over een kopie (`for ( p = fmt; ... )`). Open: 74684 `func_80085EA8` (2 woorden), 8B14C `func_8009CA04` (29),
   6824C `func_80079348` (16), 41554 `func_80056068` (32).
+- **Bekende spellingen (lane 104):** GCC voegt gelijke staarten van switch-cases samen; houdt retail de staart van één case
+  apart, zet dan `live = 1;` in de andere cases ná de staptest (cdef03 `func_8017F158`, US en EU exact; ook de declaratievolgorde
+  `move`, `unit`, `target`, `flags` telde voor EU). Blijft een constante store na een call bij ons naar beneden schuiven, dan helpt
+  geen plaatsing: zoek een echte lus of macro (cdef03 `func_80180C04`, open). Besluit Y toegepast op zes spawn-wrappers (ook
+  cdef02 `func_8017CAAC`, cdef03 `func_8017CB70`). Open: cdef06 `func_8017D4F0` en tweelingen cdef10 `func_8017E154`, cdef07
+  `func_8017EFC8` (retail geeft `&entry->unk_4` een eigen register in de step-1-lus; `step` naar de stack, `unit` in `$fp`).
 - **Opgelost (lane 91, 2026-12-14):** `unk_0_0`/`unk_0_4` zijn `u8`-bitfields (EU leest ze met `lbu`; US-bytes gelijk);
   97C70 `func_800A9FBC` matched (US en EU exact). 97C70 is af.
 - **Unitgrenzen, niet verlegd:**
