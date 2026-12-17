@@ -393,8 +393,6 @@ void func_80066BB4( u_long *ot, s32 buf )
 {
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80066BBC);
-#ifdef NON_MATCHING
 /*
 ================
 func_80066BBC
@@ -403,14 +401,6 @@ Steps and prints the player record's eight one-character records into ot[4] of m
 one waiting (unk_2 > 0) counts down while the mode unk_7E.unk_0 is 3 and stops otherwise;
 one running rises (unk_4 by unk_6, which counts down to a restart, func_80033E4C) and sways
 (unk_8 by unk_A, which turns at 0 with a new random speed of 8..23)
-
-NON_MATCHING (23 of 131 words, all in the print's y): three open points.
-- y: retail computes ( e->unk_4 >> 5 ) - 120 and D_80134268.unk_A - 32 apart and adds them last;
-  every spelling tried here folds one of the two constants into the sum (8 forms).
-- mode: retail keeps &pl->unk_7E (the mode record), not pl, in a register; so does the pointer
-  local below (1EEF4's func_80033FA0 is exact with it).
-- the call: retail passes x and y unextended into func_800647A0's u16 and s16 parameters, a
-  call with no prototype in scope (53710.h; without it every other C function stays exact)
 ================
 */
 void func_80066BBC( u_long **ot, s32 buf )
@@ -419,7 +409,6 @@ void func_80066BBC( u_long **ot, s32 buf )
     unk801341E8Entry_t  *e;
     unk801341E8_t       *pl;
     void                *prim;
-    s32                 x;
     s32                 i;
 
     prim = D_80117718[buf];
@@ -452,17 +441,22 @@ void func_80066BBC( u_long **ot, s32 buf )
                         e->unk_A = ( rand() & 0xF ) + 8;
                     }
                 }
+                // the record's offset from the screen centre as a short (AGENTS.md, lane 89): US and
+                // EU (cdk) are exact with both casts; without them fold splits y's - 120 into the
+                // sum (US 2 words, EU 1), and an s16 or s32 local computes x and y before the
+                // pointer loads (US 17 or more)
                 pl = D_80133DD8.unk_410;
-                x = ( e->unk_8 >> 5 ) + 160;
-                prim = func_800647A0( pl->unk_28.unk_26.vx + x + D_80134268.unk_8,
-                                      pl->unk_28.unk_26.vy - ( ( e->unk_4 >> 5 ) - 120 ) - 32
-                                      + D_80134268.unk_A,
-                                      ot[4] + 1, prim, e->unk_0 );
+                // RULE-EXCEPTION: R25, decision A: the call has no prototype in scope (53710.h,
+                // FUNC_800647A0_UNPROTOTYPED): retail passes both sums unnarrowed into its u16 and
+                // s16 parameters; the prototype adds andi 0xFFFF and sll/sra 16 (US and EU)
+                prim = func_800647A0(
+                    pl->unk_28.unk_26.vx + (s16)( ( e->unk_8 >> 5 ) + 160 ) + D_80134268.unk_8,
+                    pl->unk_28.unk_26.vy - (s16)( ( e->unk_4 >> 5 ) - 120 ) - 32 + D_80134268.unk_A,
+                    ot[4] + 1, prim, e->unk_0 );
             }
         }
     }
 }
-#endif
 
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80066DC8);
