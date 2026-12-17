@@ -3894,8 +3894,6 @@ void func_800A5AC4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/8CCB8", func_800A5EAC);
-#ifdef NON_MATCHING
 /*
 ================
 func_800A5EAC
@@ -3907,16 +3905,10 @@ rows). Step 1 saves the rows (StoreImage). Step 2 moves each colour's r, g and b
 fades the complement to black by half the timer (+1 a frame); past 0x3D the record ends, takes
 one from D_800D3034, fades the screen (func_8002DC34) and clears the unit's scale. The
 template of cdef05 func_8018087C
-
-NON_MATCHING (114 words; 131 before lane 50): the pixels read through *src and written through
-*dst++ / *src++, as the template, make case 2 register-only, but retail keeps i and forms the
-saved row as buf + (i << 9) at each row (giv not reduced; ours reduces it, combined with
-LoadImage's buf[i + 2]), with the loop test as beqz exit / j top. Case 3: retail has three zero
-registers (r's first test against b's, its second against a third) and clamps r's first
-clause to a literal 0 (bgez); tr = tg = tb = 0 in any order gives two registers and no literal.
-Earlier tries: row pointers, src[j]/dst[j], buf[i][j], LoadImage of dst (all worse)
 ================
 */
+// R36: no return value; falls off the end as retail does (implicit int: $v0 is live at the exit,
+// so retail leaves case 3's row-loop branch slot empty and moves case 2's back jump, EU the same)
 s32 func_800A5EAC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
 {
     UnkArea_80069CE0 area;
@@ -4035,13 +4027,15 @@ s32 func_800A5EAC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             dst = buf + ( i + 2 ) * 0x100;
             for ( j = 0; j < 0x100; j++ ) {
                 r = 0x1F - ( *src & 0x1F );
+                g = 0x1F - ( ( *src >> 5 ) & 0x1F );
+                b = 0x1F - ( ( *src >> 10 ) & 0x1F );
                 tr = 0;
                 tg = 0;
                 tb = 0;
-                g = 0x1F - ( ( *src >> 5 ) & 0x1F );
-                b = 0x1F - ( ( *src >> 10 ) & 0x1F );
                 if ( tr < r ) {
                     r -= rec->unk_6 >> 1;
+                    // the targets are 0 here; retail's clamp tests r against 0, not tr (the
+                    // test after it keeps its own branch target, so the two tests differ)
                     if ( r < 0 ) {
                         r = 0;
                     }
@@ -4076,8 +4070,9 @@ s32 func_800A5EAC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                         b = tb;
                     }
                 }
-                *dst++ = r | ( g << 5 ) | ( b << 10 );
+                *dst = r | ( g << 5 ) | ( b << 10 );
                 src++;
+                dst++;
             }
             setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
             LoadImage( &rect, (u_long *)( buf + ( i + 2 ) * 0x100 ) );
@@ -4087,7 +4082,6 @@ s32 func_800A5EAC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         break;
     }
 }
-#endif
 
 /*
 ================
