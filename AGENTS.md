@@ -738,6 +738,13 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   member op +k, vaak een pointer-local uit de zusterfunctie (858BC `func_8009693C`, besluiten B3 en O). Open: 13CAC
   `func_8002B368` (registermuur, 34 woorden), 51BE4 `func_80063804` (US-frame 68 ongelezen bytes, EU 4: artefact; waarschijnlijk
   een helper).
+- **Bekende spellingen (lane 101):** `s16`-locals voor tabelwaarden (palet, schaduw) geven retails kopieën per lus; één
+  `return` na het werk binnen één `if` verlaagt de referenties van een pointerparameter (41554 `func_800546A4`). In een groepslus
+  een verse local als eerste in de body en een eigen pointer-local per lus (8CCB8 `func_800A0A54`). `x * 64` naar een `u8` houdt
+  de afgekapte waarde, `x << 6` niet; `angle += step, line++` in de `for`-kop (6824C `func_80078E6C`, US exact, EU niet: lijst L;
+  6824C's `.sbss` staat in C, met `6824C_tail`). In tekstprinters het teken als `s32` en de kleur eerst in de lusbody. Open:
+  41554 `func_80057704` (20 woorden: 8 frame-bytes, 2.7.2-artefact, en een kopie van `D_800D2554.unk_0`), 33EE8 `func_80048038`
+  (US 23, EU 25: `slot`/`first` en `ch` een register verschoven; bronspelling).
 - **Opgelost (lane 91, 2026-12-14):** `unk_0_0`/`unk_0_4` zijn `u8`-bitfields (EU leest ze met `lbu`; US-bytes gelijk);
   97C70 `func_800A9FBC` matched (US en EU exact). 97C70 is af.
 - **Unitgrenzen, niet verlegd:**

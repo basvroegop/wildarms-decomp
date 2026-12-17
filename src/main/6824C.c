@@ -6,22 +6,11 @@
 #include <abs.h>
 #include <rand.h>
 
-#ifdef NON_MATCHING
-// this unit's .sbss (statics: 0x800D2A80 lies between 62670's and 6C9EC's); stays with the draft
-// of func_80078E6C, its only user, until the .sbss can be built in C (see there)
+// this unit's .sbss (statics; the 4 bytes after them have no known user and stay asm: 6824C_tail)
 static s32 D_800D2A80;              // frames func_80078E6C has run
 static s32 D_800D2A84;              // its inner radius
 static s32 D_800D2A88;              // its outer radius
-#endif
 
-#ifdef NON_MATCHING
-// NON_MATCHING: same calls, CFG and stores; a schedule residue in the colour stores (retail
-// moves angle += 0x200 up past the u8 truncations of r, g, b). Also blocked twice: its statics
-// cannot be placed at 0x800D2A80 while the .sbss of the units before 6824C is asm without size
-// (a dot-form .sbss lands at the start of the .sbss). Tried: turn first in the loop head
-// (closer), r/g/b order and type, interleaved stores.
-// Lane 78: r, g, b as char or s16 flat (20 words), s32/u32/s8 52, u16 48. Retail truncates r and g
-// (andi 0xFF) after the third rand and uses the truncated value for both stores
 /*
 ================
 func_80078E6C
@@ -61,7 +50,7 @@ s32 func_80078E6C( UnkUnit_80071C48 *unit, s32 again )
         part->unk_4.unk_C = pos;
         part->unk_4.unk_4.vy = turn;
         line = part->unk_54;
-        for ( angle = ( i & 1 ) << 8; angle < 0x1000; angle += 0x200 ) {
+        for ( angle = ( i & 1 ) << 8; angle < 0x1000; angle += 0x200, line++ ) {
             line->unk_4.vx = rcos( angle ) * D_800D2A84 / 4096;
             line->unk_4.vy = rsin( angle ) * D_800D2A84 / 4096;
             line->unk_4.vz = 0;
@@ -71,13 +60,12 @@ s32 func_80078E6C( UnkUnit_80071C48 *unit, s32 again )
             r = rand() & 1;
             g = rand() & 1;
             b = rand() & 1;
-            line->unk_0.r = r << 6;
-            line->unk_0.g = g << 6;
-            line->unk_0.b = b << 6;
+            line->unk_0.r = r * 64;
+            line->unk_0.g = g * 64;
+            line->unk_0.b = b * 64;
             line->unk_C.r = r * 255;
             line->unk_C.g = g * 255;
             line->unk_C.b = b * 255;
-            line++;
         }
     }
     if ( ++D_800D2A80 >= 13 ) {
@@ -86,9 +74,6 @@ s32 func_80078E6C( UnkUnit_80071C48 *unit, s32 again )
     }
     return running;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_80078E6C);
-#endif
 
 /*
 ================

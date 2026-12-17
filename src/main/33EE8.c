@@ -1979,6 +1979,14 @@ e = ... before first = slot gives retail's prologue (slot s6, first s3: slot sta
 copy), but i loses its a3 preference (26 words)
 Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8, u8;
 func_8007E340 closed with a u8 flag): none closer than the base
+Lane 101 (2026-12-17): result = 1 after the clamp instead of before it leaves US at 23 words and
+brings EU (cdk) from 33 to 25; US and EU now show the same residue (make why: source spelling):
+the slot/first prologue swap and the loop shift (retail: ch a2, ch->unk_4 a1; ours: ch a1). Tried
+without effect: first = slot < 0 ? 0 : slot (before or after e), if ( slot < 0 ) first = 0,
+if ( ( first = slot ) < 0 ), first/end in one if/else or with defaults and if ( slot >= 0 ) (both
+much worse), end as if/else, a separate amount local (R30 split: 63 words), a pointer loop
+(69), ch = D_80133DD8.unk_14 + i, the compare and clamp operands swapped, -( unk_4 - unk_6 ).
+US keeps 8 unread frame bytes (artefact; EU 0). Open
 ================
 */
 s32 func_80048038( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
@@ -2047,10 +2055,10 @@ s32 func_80048038( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
                     result = e->unk_8[0] * D_801064C0[0][2];
                 }
                 ch->unk_4 += result;
-                result = 1;
                 if ( ch->unk_4 > ch->unk_6 ) {
                     ch->unk_4 = ch->unk_6;
                 }
+                result = 1;
             }
         }
         if ( result != 0 && !func_80047FC4( e ) ) {

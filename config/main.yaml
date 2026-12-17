@@ -513,7 +513,10 @@ segments:
       - { type: sbss, vram: 0x800D2A28, name: 55710 }
       - { type: sbss, vram: 0x800D2A50, name: 5BA18 }
       - { type: sbss, vram: 0x800D2A58, name: 62670 }
-      - { type: sbss, vram: 0x800D2A80, name: 6824C }
+      # 6824C's .sbss in C (D_800D2A80..D_800D2A88, func_80078E6C's statics); the 4 bytes after them have no
+      # known user and stay asm.
+      - { type: .sbss, vram: 0x800D2A80, name: 6824C }
+      - { type: sbss, vram: 0x800D2A8C, name: 6824C_tail }
       - { type: sbss, vram: 0x800D2A90, name: 6C9EC }
       - { type: sbss, vram: 0x800D2A9C, name: 712B4 }
       - { type: sbss, vram: 0x800D2AB0, name: 74684 }

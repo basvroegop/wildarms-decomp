@@ -963,11 +963,6 @@ s32 func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
     return width;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_800546A4);
-#ifdef NON_MATCHING
-// not exact (draft): same calls and loop nest; retail keeps colour's 0x80 bit in its own
-// register, copies fg and sh before the row loop and indexes the shade per pixel, and its
-// register map differs throughout. Open.
 /*
 ================
 func_800546A4
@@ -982,21 +977,19 @@ u_long *func_800546A4( u16 c, u_long *buf, s16 color )
     u8 *glyph;
     u8 *dst;
     u8 *shade;
-    s32 dx;
-    s32 dy;
-    u32 pal;
-    s32 fg;
-    s32 sh;
-    s32 last;
+    s16 dx;
+    s16 dy;
+    s16 fg;
+    s16 sh;
+    s16 last;
     u16 bits;
     s16 i;
     s16 j;
 
     dx = (u16)color >> 8 & 1;
     dy = (u16)color >> 9 & 1;
-    pal = D_800C75AC[color & 0xF];
-    fg = pal & 0xF;
-    sh = ( pal & 0xF0 ) >> 4;
+    fg = D_800C75AC[color & 0xF] & 0xF;
+    sh = ( D_800C75AC[color & 0xF] & 0xF0 ) >> 4;
     last = ( color & 0x80 ) ? 15 : 11;
     glyph = func_80054A38( c );
     shade = (u8 *)D_800DFE98;
@@ -1007,52 +1000,49 @@ u_long *func_800546A4( u16 c, u_long *buf, s16 color )
         buf[i] = 0;
         D_800DFE98[i] = 0;
     }
-    if ( glyph == (u8 *)-1 ) {
-        return buf;
-    }
-    dst = (u8 *)buf;
-    for ( i = 0; i < last + 1; i++ ) {
-        bits = *glyph << 8;
-        if ( color & 0x80 ) {
+    if ( glyph != (u8 *)-1 ) {
+        dst = (u8 *)buf;
+        for ( i = 0; i < last + 1; i++ ) {
+            bits = *glyph << 8;
+            if ( color & 0x80 ) {
+                bits |= *++glyph;
+            }
+            if ( i == last ) {
+                bits = 0;
+            }
+            for ( j = 0; j < 16; j++ ) {
+                if ( bits >> ( 15 - j ) & 1 ) {
+                    *dst |= fg << 4;
+                    *shade |= sh << 4;
+                } else {
+                    *dst &= fg;
+                    *shade &= sh;
+                }
+                if ( j & 1 ) {
+                    *dst |= *( shade - dy * 8 - dx );
+                    if ( dx && dy ) {
+                        *dst |= *( shade - dx );
+                    }
+                    dst++;
+                    if ( dx ) {
+                        *shade >>= 4;
+                    } else {
+                        shade++;
+                    }
+                } else {
+                    *dst >>= 4;
+                    if ( dx ) {
+                        shade++;
+                    } else {
+                        *shade >>= 4;
+                    }
+                }
+            }
             glyph++;
-            bits = *glyph | glyph[-1] << 8;
         }
-        if ( i == last ) {
-            bits = 0;
-        }
-        for ( j = 0; j < 16; j++ ) {
-            if ( bits >> ( 15 - j ) & 1 ) {
-                *dst |= fg << 4;
-                *shade |= sh << 4;
-            } else {
-                *dst &= fg;
-                *shade &= sh;
-            }
-            if ( j & 1 ) {
-                *dst |= shade[-dy * 8 - dx];
-                if ( dx && dy ) {
-                    *dst |= shade[-dx];
-                }
-                dst++;
-                if ( dx ) {
-                    *shade >>= 4;
-                } else {
-                    shade++;
-                }
-            } else {
-                *dst >>= 4;
-                if ( dx ) {
-                    shade++;
-                } else {
-                    *shade >>= 4;
-                }
-            }
-        }
-        glyph++;
     }
     return buf;
 }
-#endif
 
 /*
 ================
@@ -2479,9 +2469,13 @@ void func_800574CC( s32 x, s32 y, s32 w, s32 h, s32 flags )
 
 INCLUDE_ASM("asm/main/nonmatchings/41554", func_80057704);
 #ifdef NON_MATCHING
-// not exact (draft): same calls, both loops and the inline addPrim; retail's frame is 8 bytes
-// larger and it keeps x, y, the buffer in $s0, $s1, $s2 (here the buffer first). u8 c and the
-// buffer pointer taken before the call close part of it. Register wall, open.
+// not exact (draft, 20 words, all from two linked 2.7.2 artefacts): retail's frame is 8 bytes
+// larger (unread; make why: artefact, cdk frames agree) and it copies D_800D2554.unk_0 into a
+// pseudo of its own ($a1, in the bgez delay slot) that both arms take step from. Lane 101: c as
+// s32 (retail's signed % 32 and / 32, range tests without masking) and the colour assignment
+// first in the body closed the rest (110 -> 20 words). Tried for the copy/slot: step = width
+// first, a width local (s16, s32), ( step = ... ) < 0, ?: and abs() before the test,
+// while ( ( c = *p++ ) != 0 ), setRGB0. Open.
 /*
 ================
 func_80057704
@@ -2496,7 +2490,7 @@ void func_80057704( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
     va_list args;
     SPRT *sprt;
     u8 *p;
-    u8 c;
+    s32 c;
     s32 step;
     s16 x0;
     s16 y0;
@@ -2509,19 +2503,20 @@ void func_80057704( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
     sprt = D_800D2DB4;
     x0 = D_80134268.unk_8 + ( D_800D29DC->unk_8.x + x );
     y0 = D_80134268.unk_A + ( D_800D29DC->unk_8.y + y );
-    if ( D_800D2554.unk_0 < 0 ) {
-        step = -D_800D2554.unk_0;
+    step = D_800D2554.unk_0;
+    if ( step < 0 ) {
+        step = -step;
         while ( *p ) {
             c = *p++;
             if ( ( c >= 0x81 && c < 0xA0 ) || ( c >= 0xE0 && c < 0xFD ) ) {
                 p++;
                 c = '*';
             }
+            sprt->r0 = sprt->g0 = sprt->b0 = D_800D29DC->unk_6;
             sprt->x0 = x0;
             x0 += step;
             sprt->clut = clut;
             sprt->y0 = y0;
-            sprt->r0 = sprt->g0 = sprt->b0 = D_800D29DC->unk_6;
             if ( digits && c != ' ' ) {
                 if ( c == '/' ) {
                     c = ';';
@@ -2543,14 +2538,13 @@ void func_80057704( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
             sprt++;
         }
     } else {
-        step = D_800D2554.unk_0;
         while ( *p ) {
             c = *p++;
+            sprt->r0 = sprt->g0 = sprt->b0 = D_800D29DC->unk_6;
             sprt->x0 = x0;
             x0 += step;
             sprt->clut = clut;
             sprt->y0 = y0;
-            sprt->r0 = sprt->g0 = sprt->b0 = D_800D29DC->unk_6;
             if ( digits && c != ' ' ) {
                 if ( c == '/' ) {
                     c = ';';
