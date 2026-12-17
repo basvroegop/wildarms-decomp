@@ -342,6 +342,11 @@ s32 func_8009C654( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
 // (153..1470 against 145)
 // Lane 20 (2026-12-05): ret as `i`, the search test as two nested ifs, a separate count local:
 // flat (29 words) or worse
+// Lane 102: EU (cdk) reads the unk_6_2 bits with no `& 0x1F` and tests 2 and 1 on one shifted
+// value: two direct field tests (now in place; US unchanged, EU exact there, the extra spell
+// reference is cse'd, so its priority does not move). EU's remaining 23 words are all in the
+// search loops: cdk hoists &D_800173E4 out of the outer loop here, EU only to the inner loop's
+// preheader (so EU's outer loop differs; a separate count local is worse in US and EU)
 /*
 ================
 func_8009CA04
