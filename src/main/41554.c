@@ -963,11 +963,6 @@ s32 func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
     return width;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_800546A4);
-#ifdef NON_MATCHING
-// not exact (draft): same calls and loop nest; retail keeps colour's 0x80 bit in its own
-// register, copies fg and sh before the row loop and indexes the shade per pixel, and its
-// register map differs throughout. Open.
 /*
 ================
 func_800546A4
@@ -982,12 +977,12 @@ u_long *func_800546A4( u16 c, u_long *buf, s16 color )
     u8 *glyph;
     u8 *dst;
     u8 *shade;
-    s32 dx;
-    s32 dy;
+    s16 dx;
+    s16 dy;
     u32 pal;
-    s32 fg;
-    s32 sh;
-    s32 last;
+    s16 fg;
+    s16 sh;
+    s16 last;
     u16 bits;
     s16 i;
     s16 j;
@@ -1007,52 +1002,49 @@ u_long *func_800546A4( u16 c, u_long *buf, s16 color )
         buf[i] = 0;
         D_800DFE98[i] = 0;
     }
-    if ( glyph == (u8 *)-1 ) {
-        return buf;
-    }
-    dst = (u8 *)buf;
-    for ( i = 0; i < last + 1; i++ ) {
-        bits = *glyph << 8;
-        if ( color & 0x80 ) {
+    if ( glyph != (u8 *)-1 ) {
+        dst = (u8 *)buf;
+        for ( i = 0; i < last + 1; i++ ) {
+            bits = *glyph << 8;
+            if ( color & 0x80 ) {
+                bits |= *++glyph;
+            }
+            if ( i == last ) {
+                bits = 0;
+            }
+            for ( j = 0; j < 16; j++ ) {
+                if ( bits >> ( 15 - j ) & 1 ) {
+                    *dst |= fg << 4;
+                    *shade |= sh << 4;
+                } else {
+                    *dst &= fg;
+                    *shade &= sh;
+                }
+                if ( j & 1 ) {
+                    *dst |= *( shade - dy * 8 - dx );
+                    if ( dx && dy ) {
+                        *dst |= *( shade - dx );
+                    }
+                    dst++;
+                    if ( dx ) {
+                        *shade >>= 4;
+                    } else {
+                        shade++;
+                    }
+                } else {
+                    *dst >>= 4;
+                    if ( dx ) {
+                        shade++;
+                    } else {
+                        *shade >>= 4;
+                    }
+                }
+            }
             glyph++;
-            bits = *glyph | glyph[-1] << 8;
         }
-        if ( i == last ) {
-            bits = 0;
-        }
-        for ( j = 0; j < 16; j++ ) {
-            if ( bits >> ( 15 - j ) & 1 ) {
-                *dst |= fg << 4;
-                *shade |= sh << 4;
-            } else {
-                *dst &= fg;
-                *shade &= sh;
-            }
-            if ( j & 1 ) {
-                *dst |= shade[-dy * 8 - dx];
-                if ( dx && dy ) {
-                    *dst |= shade[-dx];
-                }
-                dst++;
-                if ( dx ) {
-                    *shade >>= 4;
-                } else {
-                    shade++;
-                }
-            } else {
-                *dst >>= 4;
-                if ( dx ) {
-                    shade++;
-                } else {
-                    *shade >>= 4;
-                }
-            }
-        }
-        glyph++;
     }
     return buf;
 }
-#endif
 
 /*
 ================
