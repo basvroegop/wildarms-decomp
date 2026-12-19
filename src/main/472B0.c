@@ -9,28 +9,28 @@ s16 D_800D2E68;                     /* .sbss common: this unit reaches it throug
 
 /*
 ================
-func_80057ED0
+Menu_DrawPanels
 ================
 */
-void func_80057ED0( u_long *ot, s32 arg1, menuPanel_t *panel, menuPanel_t *panels, s32 count )
+void Menu_DrawPanels( u_long *ot, s32 arg1, menuPanel_t *panel, menuPanel_t *panels, s32 count )
 {
     while ( --count >= 0 ) {
-        func_800555A8( &panels[count], ot, arg1, 1 );
+        Menu_DrawPanel( &panels[count], ot, arg1, 1 );
     }
-    func_800555A8( panel, ot, arg1, 0 );
+    Menu_DrawPanel( panel, ot, arg1, 0 );
 }
 
 /*
 ================
-func_80057F6C
+Menu_PlacePanels
 
 Places count panels at rects relative to base
 ================
 */
-void func_80057F6C( menuPanel_t *base, menuPanel_t *panels, RECT *rects, s32 count, s32 arg4 )
+void Menu_PlacePanels( menuPanel_t *base, menuPanel_t *panels, RECT *rects, s32 count, s32 arg4 )
 {
     // Unused: retail keeps an 8-byte frame with no stack access for it (the sibling
-    // func_80057D28 builds the same rect on its stack). R36: shipped as an unused local.
+    // Menu_AddPanels builds the same rect on its stack). R36: shipped as an unused local.
     RECT rect;
 
     while ( --count >= 0 ) {
@@ -65,12 +65,12 @@ void func_80057F6C( menuPanel_t *base, menuPanel_t *panels, RECT *rects, s32 cou
 // the pair is the s16[2] array menuWindow_t unk_24.
 /*
 ================
-func_80057FF0
+Menu_MoveCursor
 
 Moves the cursor of a rows x cols grid of count entries by the pad input
 ================
 */
-s32 func_80057FF0( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
+s32 Menu_MoveCursor( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
 {
     s32 pad;
     s32 sound;
@@ -225,29 +225,29 @@ s32 func_80057FF0( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
     return ret;
 }
 #else
-INCLUDE_ASM("asm/main/nonmatchings/472B0", func_80057FF0);
+INCLUDE_ASM("asm/main/nonmatchings/472B0", Menu_MoveCursor);
 #endif
 
 /*
 ================
-func_800584A8
+Menu_NextIndex
 
 Next index, wrapping at n
 ================
 */
-s32 func_800584A8( s32 i, s32 n )
+s32 Menu_NextIndex( s32 i, s32 n )
 {
     return ( i + 1 ) % n;
 }
 
 /*
 ================
-func_800584E0
+Menu_PrevIndex
 
 Previous index, wrapping at n
 ================
 */
-s32 func_800584E0( s32 i, s32 n )
+s32 Menu_PrevIndex( s32 i, s32 n )
 {
     s32 prev = i - 1;
 
@@ -259,26 +259,26 @@ s32 func_800584E0( s32 i, s32 n )
 
 /*
 ================
-func_800584F8
+Menu_WinSetup
 ================
 */
-void func_800584F8( menuPanel_t *base, s32 arg1, s32 arg2, menuPanel_t *panels, RECT *rects,
+void Menu_WinSetup( menuPanel_t *base, s32 arg1, s32 arg2, menuPanel_t *panels, RECT *rects,
                     s32 count, s32 arg6 )
 {
-    func_80057D28( base, panels, rects, arg6, count );
+    Menu_AddPanels( base, panels, rects, arg6, count );
 }
 
 /*
 ================
-func_8005852C
+Menu_WinDrawPanels
 ================
 */
-void func_8005852C( menuWindow_t *win, u_long *ot, s32 arg2, menuPanel_t *panels, RECT *rects,
-                    s32 count )
+void Menu_WinDrawPanels( menuWindow_t *win, u_long *ot, s32 arg2, menuPanel_t *panels,
+                         RECT *rects, s32 count )
 {
-    func_80057F6C( &win->panel, panels, rects, count, arg2 );
-    func_80057ED0( ot, arg2, &win->panel, panels, count );
-    if ( func_80055398( &win->panel ) ) {
+    Menu_PlacePanels( &win->panel, panels, rects, count, arg2 );
+    Menu_DrawPanels( ot, arg2, &win->panel, panels, count );
+    if ( Menu_IsPanelClosed( &win->panel ) ) {
         win->flags &= ~WINF_SHOWN;
     }
 }
@@ -310,14 +310,14 @@ void func_800585CC( unkMenuState_t *state )
 
 /*
 ================
-func_80058610
+Menu_InitMainMenu
 
 Sets up the D_8012F4A8 records and the D_8012F738 windows from their tables. The commons
 D_800D2E04/D_800D2E0C go through $gp at +0 and absolutely at +2/+4: aspsx 2.6x keeps
 symbol+offset of a .comm off $gp
 ================
 */
-void func_80058610( void )
+void Menu_InitMainMenu( void )
 {
     s32 i;
 
@@ -326,30 +326,30 @@ void func_80058610( void )
     D_800D2E04.unk_2 = 0;
     D_800D2E04.unk_4 = 0;
     for ( i = 0; i < 6; i++ ) {
-        func_80055A04( &D_8012F4A8[i], &D_800DC548[i], D_800C87F0[i].pos, D_800C87F0[i].tex );
+        Menu_AddSprite( &D_8012F4A8[i], &D_800DC548[i], D_800C87F0[i].pos, D_800C87F0[i].tex );
         D_8012F4A8[i].menu = D_800C87F0[i].menu;
         D_8012F4A8[i].help = D_800C87F0[i].help;
     }
     for ( i = 0; i < 9; i++ ) {
-        func_80056510( &D_8012F738[i], D_800C885C[i].dispatch, &D_800C885C[i].rect,
-                       D_800C885C[i].flags | PANELF_INSTANT );
+        Menu_AddWindow( &D_8012F738[i], D_800C885C[i].dispatch, &D_800C885C[i].rect,
+                        D_800C885C[i].flags | PANELF_INSTANT );
     }
 
     D_800D2C64 = &D_801176F8;
     D_800D2C64->unk_0 = -1;
     D_801176F8.unk_4 = NULL;
-    func_8005529C( &D_801176F8.unk_8, 0, &D_800C885C[0].rect, PANELF_INSTANT );
+    Menu_AddPanel( &D_801176F8.unk_8, 0, &D_800C885C[0].rect, PANELF_INSTANT );
 
     D_800D2C6C = &D_800D2E0C;
     D_800D2E0C.unk_0 = 0;
     D_800D2E0C.unk_2 = 0;
     D_800D2E0C.unk_4 = 0;
     for ( i = 9; i < 12; i++ ) {
-        func_80056510( &D_8012F738[i], D_800C885C[i].dispatch, &D_800C885C[i].rect,
-                       D_800C885C[i].flags | PANELF_INSTANT );
+        Menu_AddWindow( &D_8012F738[i], D_800C885C[i].dispatch, &D_800C885C[i].rect,
+                        D_800C885C[i].flags | PANELF_INSTANT );
     }
-    func_80056510( &D_8012F738[i], D_800C885C[i].dispatch, &D_800C885C[i].rect,
-                   D_800C885C[i].flags | PANELF_INSTANT );
+    Menu_AddWindow( &D_8012F738[i], D_800C885C[i].dispatch, &D_800C885C[i].rect,
+                    D_800C885C[i].flags | PANELF_INSTANT );
 
     D_800D2C58 = &D_801176B8;
     func_800585CC( &D_801176B8 );
@@ -436,14 +436,14 @@ s32 func_80058A08( void )
 
 /*
 ================
-func_80058A98
+Menu_RunMainMenu
 
 Runs the icon menu and its windows for one frame: opens the menu on pad 0x40000, moves
 between the six icons, opens the window of the chosen icon, and hands the pad to the active
 window, acting on the result bits its dispatcher returns. Returns the pad bits left over
 ================
 */
-s32 func_80058A98( s32 pad )
+s32 Menu_RunMainMenu( s32 pad )
 {
     menuWindow_t *win;
     menuWindow_t *next;
@@ -474,12 +474,12 @@ s32 func_80058A98( s32 pad )
                     } else {
                         func_800585CC( D_800D2C58 );
                     }
-                    func_80057208();
+                    Menu_CloseHelp();
                     D_800D2C50 |= 0x8000004;
                     for ( i = 0; i < 6; i++ ) {
                         D_8012F4A8[i].flags |= SPRF_SHOWN | SPRF_GROW_H | SPRF_GROW_W | SPRF_FADE;
-                        func_800559A4( &D_8012F4A8[i], 0xFF, 0 );
-                        func_800559A4( &D_8012F4A8[i], 0x80, 1 );
+                        Menu_SetSpriteBright( &D_8012F4A8[i], 0xFF, 0 );
+                        Menu_SetSpriteBright( &D_8012F4A8[i], 0x80, 1 );
                     }
                     D_800D2C6C->unk_0 = 1;
                     D_800D2C6C->unk_2 = D_800D2C58->unk_0;
@@ -504,9 +504,9 @@ s32 func_80058A98( s32 pad )
             D_800D2C58->unk_0 = D_800D2C6C->unk_2;
             D_8012F4A8[D_800D2C6C->unk_2].flags |= SPRF_GROW_H | SPRF_GROW_W | SPRF_FADE;
             if ( D_800D2C6C->unk_4 < 0x10 ) {
-                func_800559A4( &D_8012F4A8[D_800D2C6C->unk_2], 0xFF, 0 );
-                func_80055998( &D_8012F4A8[D_800D2C6C->unk_2], D_800D300C + 0x12,
-                               D_800D300C + 0x12 );
+                Menu_SetSpriteBright( &D_8012F4A8[D_800D2C6C->unk_2], 0xFF, 0 );
+                Menu_SetSpriteSize( &D_8012F4A8[D_800D2C6C->unk_2], D_800D300C + 0x12,
+                                    D_800D300C + 0x12 );
             }
             D_8012F4A8[D_800D2C6C->unk_2].flags |= SPRF_RAISE;
             if ( pad & 0x4000 ) {
@@ -525,9 +525,9 @@ s32 func_80058A98( s32 pad )
             }
             if ( pad & 0x200000 ) {
                 for ( i = 0; i < 6; i++ ) {
-                    func_800559A4( &D_8012F4A8[i], 0x40, 1 );
+                    Menu_SetSpriteBright( &D_8012F4A8[i], 0x40, 1 );
                 }
-                func_80057208();
+                Menu_CloseHelp();
                 D_800D2C6C->unk_0 = 2;
                 // BUG: no default in retail; kinds 2 and 5 (and any other) leave win unset
                 switch ( D_8012F4A8[D_800D2C6C->unk_2].menu ) {
@@ -550,7 +550,7 @@ s32 func_80058A98( s32 pad )
                 func_800641E0( 1 );
             } else {
                 if ( pad & 0x80000 ) {
-                    func_80057208();
+                    Menu_CloseHelp();
                     D_800D2C6C->unk_0 = 0;
                     for ( i = 0; i < 6; i++ ) {
                         D_8012F4A8[i].flags &= ~SPRF_SHOWN;
@@ -571,12 +571,12 @@ s32 func_80058A98( s32 pad )
                 }
                 if ( D_800D2C64->unk_0 >= 0 ) {
                     if ( pad & 0x10 ) {
-                        func_8005715C( D_80011B74[D_8012F4A8[D_800D2C6C->unk_2].help],
+                        Menu_OpenHelp( D_80011B74[D_8012F4A8[D_800D2C6C->unk_2].help],
                                        D_800D2C58->unk_0 != D_800D2C6C->unk_2
                                            || D_800D2C64->unk_0 == 0,
                                        24, 190, 272, 32, PANELF_INSTANT );
                     } else {
-                        func_80057208();
+                        Menu_CloseHelp();
                     }
                 }
             }
@@ -585,8 +585,8 @@ s32 func_80058A98( s32 pad )
         case 2:
             D_8012F4A8[D_800D2C6C->unk_2].flags &= ~( SPRF_GROW_H | SPRF_GROW_W | SPRF_FADE );
             D_800D2CB4 &= ~0x2;
-            func_800559A4( &D_8012F4A8[D_800D2C6C->unk_2], 0xFF, 0 );
-            func_80055998( &D_8012F4A8[D_800D2C6C->unk_2], 0x12, 0x12 );
+            Menu_SetSpriteBright( &D_8012F4A8[D_800D2C6C->unk_2], 0xFF, 0 );
+            Menu_SetSpriteSize( &D_8012F4A8[D_800D2C6C->unk_2], 0x12, 0x12 );
             handled = 0;
             for ( i = 0; i < D_800D2660; i++ ) {
                 win = D_8012F978[D_8012FA18[i]];
@@ -622,7 +622,7 @@ s32 func_80058A98( s32 pad )
                     D_800D2F60 = 0;
                 }
                 if ( ret & WINR_EXIT ) {
-                    func_80057208();
+                    Menu_CloseHelp();
                     D_800D2C6C->unk_0 = 0;
                     for ( i = 0; i < 6; i++ ) {
                         D_8012F4A8[i].flags &= ~SPRF_SHOWN;
@@ -685,7 +685,8 @@ s32 func_80058A98( s32 pad )
                                     win->flags &= ~WINF_FOCUS;
                                     D_801044F8[depth] = win;
                                     next->menu = win->menu;
-                                    next->flags = ( ret & WINR_PASS_MASK ) | WINF_SHOWN | WINF_FOCUS;
+                                    next->flags = ( ret & WINR_PASS_MASK ) | WINF_SHOWN
+                                                  | WINF_FOCUS;
                                     next->dispatch( WINMSG_OPEN, next );
                                 }
                             }
@@ -739,7 +740,7 @@ s32 func_80058A98( s32 pad )
                 D_800D2C6C->unk_0 = 1;
                 D_800D2C6C->unk_4 = 0;
                 for ( i = 0; i < 6; i++ ) {
-                    func_800559A4( &D_8012F4A8[i], 0x80, 1 );
+                    Menu_SetSpriteBright( &D_8012F4A8[i], 0x80, 1 );
                 }
             }
             D_800D2CB4 |= 0x2;

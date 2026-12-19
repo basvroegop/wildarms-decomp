@@ -3756,7 +3756,7 @@ void func_8002EBBC( u_long *ot, s32 i )
 func_8002EC48
 
 Shows the name of the actor D_800D2EBE - 1 under the player (drawn once into VRAM by
-func_800540F4, then a sprite rising with D_800D2E9C) into ot; off while D_800D2D9C[2] is set or
+Menu_DrawText, then a sprite rising with D_800D2E9C) into ot; off while D_800D2D9C[2] is set or
 D_800D2C50 has bit 29 or 30
 ================
 */
@@ -3772,7 +3772,7 @@ void func_8002EC48( u_long *ot, s32 buf )
     }
     if ( D_80133DD8.unk_410->unk_F2 == 0 && D_800D2EBE != 0 ) {
         if ( D_800D2EBE > 0 ) {
-            D_800D2EBC = func_800540F4( (u8 *)D_80018198[func_8003ADE8( D_800D2EBE - 1 )->unk_4->unk_6], 320,
+            D_800D2EBC = Menu_DrawText( (u8 *)D_80018198[func_8003ADE8( D_800D2EBE - 1 )->unk_4->unk_6], 320,
                                         500, 15, 0, D_800D2558 | 0x300 );
             D_800D2EBE = -D_800D2EBE;
         }

@@ -385,11 +385,11 @@ void func_8009059C( menuSprite_t *sprite, s32 on )
         sprite->flags |= SPRF_SHOWN | SPRF_GROW_H | SPRF_GROW_W | SPRF_FADE;
     } else {
         sprite->flags &= ~( SPRF_SHOWN | SPRF_GROW_H | SPRF_GROW_W | SPRF_FADE );
-        func_80055998( sprite, 16, 16 );
+        Menu_SetSpriteSize( sprite, 16, 16 );
     }
     if ( sprite->flags & SPRF_SHOWN ) {
-        func_800559A4( sprite, 128, 0 );
-        func_800559A4( sprite, 128, 1 );
+        Menu_SetSpriteBright( sprite, 128, 0 );
+        Menu_SetSpriteBright( sprite, 128, 1 );
     }
 }
 
@@ -538,13 +538,13 @@ void func_80090A9C( void )
     D_800D2DF4.unk_4 = 0;
     func_800585CC( &D_80117698 );
     for ( i = 0; i < 10; i++ ) {
-        func_80055A04( &D_8012F390[i], &D_800DCCE8[i], D_800CA2F4[i].pos, D_800CA2F4[i].tex );
+        Menu_AddSprite( &D_8012F390[i], &D_800DCCE8[i], D_800CA2F4[i].pos, D_800CA2F4[i].tex );
         D_8012F390[i].menu = D_800CA2F4[i].menu;
         D_8012F390[i].help = D_800CA2F4[i].help;
     }
     for ( i = 0; i < 11; i++ ) {
-        func_80056510( &D_8012F550[i], D_800CA3A8[i].dispatch, &D_800CA3A8[i].rect,
-                       D_800CA3A8[i].flags | PANELF_INSTANT );
+        Menu_AddWindow( &D_8012F550[i], D_800CA3A8[i].dispatch, &D_800CA3A8[i].rect,
+                        D_800CA3A8[i].flags | PANELF_INSTANT );
     }
 }
 
@@ -552,7 +552,7 @@ void func_80090A9C( void )
 ================
 func_80090C0C
 
-Runs the battle command menu for one frame (the battle twin of 472B0's func_80058A98). States
+Runs the battle command menu for one frame (the battle twin of 472B0's Menu_RunMainMenu). States
 (D_800D2C6C->unk_0): 0 waits for the party's turn (ctx->unk_38 bit 2) and opens the first ring,
 1 picks one of its commands (sprites 0-4: Fight, Equip, Unit, Auto Battle, Run; captions
 D_8001B000), 2 runs the window of that command, 3 picks a command of the second ring (sprites
@@ -621,7 +621,7 @@ void func_80090C0C( s32 pad )
             } else {
                 func_800585CC( D_800D2C58 );
             }
-            func_80057208();
+            Menu_CloseHelp();
             D_800D2C50 |= 0x4;
             func_80090624( 1, 1 );
             func_80090624( 2, 0 );
@@ -673,16 +673,16 @@ void func_80090C0C( s32 pad )
             if ( i == D_800D2C6C->unk_2 ) {
                 D_8012F390[i].flags |= SPRF_RAISE;
                 if ( D_800D2C6C->unk_4 < 0x10 ) {
-                    func_800559A4( &D_8012F390[i], 0xFF, 0 );
-                    func_80055998( &D_8012F390[i], D_800D300C + 0x12, D_800D300C + 0x12 );
+                    Menu_SetSpriteBright( &D_8012F390[i], 0xFF, 0 );
+                    Menu_SetSpriteSize( &D_8012F390[i], D_800D300C + 0x12, D_800D300C + 0x12 );
                 }
             } else {
-                func_800559A4( &D_8012F390[i], 0x70, 0 );
+                Menu_SetSpriteBright( &D_8012F390[i], 0x70, 0 );
             }
         }
         if ( pad & 0x200000 ) {
             if ( D_8012F390[D_800D2C6C->unk_2].menu == 99 ) {
-                func_80057208();
+                Menu_CloseHelp();
                 if ( noRun ) {
                     func_800641E0( 3 );
                     break;
@@ -694,7 +694,7 @@ void func_80090C0C( s32 pad )
                 func_800906C8( win, 7 );
                 break;
             }
-            func_80057208();
+            Menu_CloseHelp();
             func_800641E0( 1 );
             if ( D_8012F390[D_800D2C6C->unk_2].menu == 50 ) {
                 func_8007E9F0( win );
@@ -741,14 +741,15 @@ void func_80090C0C( s32 pad )
             }
             if ( D_800D2C64->unk_0 >= 0 ) {
                 if ( pad & 0x10 ) {
-                    func_8005715C( D_8001B000[D_8012F390[D_800D2C6C->unk_2].help],
+                    Menu_OpenHelp( D_8001B000[D_8012F390[D_800D2C6C->unk_2].help],
                                    D_800D2C58->unk_0 != D_800D2C6C->unk_2
                                        || D_800D2C64->unk_0 == 0,
                                    24, 190, 272, 32, PANELF_INSTANT );
                 } else if ( D_800D2C6C->unk_2 == 4 && noRun ) {
-                    func_8005715C( D_80019DAC[noRun == 1 ? 28 : 6], 1, 24, 190, 272, 32, PANELF_INSTANT );
+                    Menu_OpenHelp( D_80019DAC[noRun == 1 ? 28 : 6], 1, 24, 190, 272, 32,
+                                   PANELF_INSTANT );
                 } else {
-                    func_80057208();
+                    Menu_CloseHelp();
                 }
             }
         }
@@ -787,7 +788,7 @@ void func_80090C0C( s32 pad )
                 D_800D2F60 = 0;
             }
             if ( ret & WINR_EXIT ) {
-                func_80057208();
+                Menu_CloseHelp();
                 func_800906C8( other, 3 );
                 D_800D2F60 = 0;
             }
@@ -843,11 +844,11 @@ void func_80090C0C( s32 pad )
             if ( i == D_800D2C6C->unk_2 ) {
                 D_8012F390[i].flags |= SPRF_RAISE;
                 if ( D_800D2C6C->unk_4 < 0x10 ) {
-                    func_800559A4( &D_8012F390[i], 0xFF, 0 );
-                    func_80055998( &D_8012F390[i], D_800D300C + 0x12, D_800D300C + 0x12 );
+                    Menu_SetSpriteBright( &D_8012F390[i], 0xFF, 0 );
+                    Menu_SetSpriteSize( &D_8012F390[i], D_800D300C + 0x12, D_800D300C + 0x12 );
                 }
             } else {
-                func_800559A4( &D_8012F390[i], 0x70, 0 );
+                Menu_SetSpriteBright( &D_8012F390[i], 0x70, 0 );
             }
         }
         if ( pad & 0x200000 ) {
@@ -866,7 +867,7 @@ void func_80090C0C( s32 pad )
                     D_800D2F08 = 0;
                     break;
                 }
-                func_80057208();
+                Menu_CloseHelp();
                 win = &D_8012F550[7];
                 D_800D2F60 = 0;
                 win->flags &= ~( WINF_SHOWN | WINF_FOCUS );
@@ -898,7 +899,7 @@ void func_80090C0C( s32 pad )
                 break;
             } else {
                 func_800641E0( 1 );
-                func_80057208();
+                Menu_CloseHelp();
                 D_800D2C6C->unk_0 = 4;
                 D_800D2C50 |= 0x8000000;
                 func_80090624( 2, 0 );
@@ -926,7 +927,7 @@ void func_80090C0C( s32 pad )
             }
         }
         if ( pad & 0x80000 ) {
-            func_80057208();
+            Menu_CloseHelp();
             if ( ctx->unk_25E8->unk_1C[id].unk_FB && D_800D2F08 != 2 ) {
                 func_8006DE08( win, 4, D_80134BD8.unk_0[D_800D2C58->unk_2] );
                 func_8006DEA4( win, 4, D_80134BD8.unk_0[D_800D2C58->unk_2] );
@@ -974,13 +975,13 @@ void func_80090C0C( s32 pad )
         }
         if ( D_800D2C64->unk_0 >= 0 ) {
             if ( pad & 0x10 ) {
-                func_8005715C( D_8001B000[D_8012F390[D_800D2C6C->unk_2].help],
+                Menu_OpenHelp( D_8001B000[D_8012F390[D_800D2C6C->unk_2].help],
                                D_800D2C58->unk_0 != D_800D2C6C->unk_2 || D_800D2C64->unk_0 == 0,
                                24, 190, 272, 32, PANELF_INSTANT );
             } else if ( D_800D2C6C->unk_2 == 6 && ctx->unk_25E8->unk_1C[id].unk_FB ) {
-                func_8005715C( D_8001D5F4, 1, 24, 190, 272, 32, PANELF_INSTANT );
+                Menu_OpenHelp( D_8001D5F4, 1, 24, 190, 272, 32, PANELF_INSTANT );
             } else {
-                func_80057208();
+                Menu_CloseHelp();
             }
         }
         // fall through
@@ -1019,7 +1020,7 @@ void func_80090C0C( s32 pad )
                 D_800D2F60 = 0;
             }
             if ( ret & WINR_EXIT ) {
-                func_80057208();
+                Menu_CloseHelp();
                 D_800D2C50 &= ~0x8000000;
                 for ( i = 0; i < D_800D2660; i++ ) {
                     j = D_8012FA18[i];
@@ -1150,7 +1151,7 @@ void func_80092928( menuWindow_t *win )
         D_800D2AF0 = ctx->unk_50.unk_0;
     }
     func_8007E160( D_800D2AF8, D_800D2B00, ctx );
-    func_80057DEC( win, D_800D2AF0_panels, 0 );
+    Menu_OpenWindow( win, D_800D2AF0_panels, 0 );
 }
 
 /*
@@ -1162,7 +1163,7 @@ Window handler 2 (release): releases the window (no panels)
 */
 void func_80092A10( menuWindow_t *win )
 {
-    func_80057E68( win, D_800D2AF0_panels, 0 );
+    Menu_CloseWindow( win, D_800D2AF0_panels, 0 );
 }
 
 /*
@@ -1187,7 +1188,7 @@ s32 func_80092A38( menuWindow_t *win )
     switch ( win->mode ) {
     case 800:
         D_800D2C58->unk_2 = win->cursor[0];
-        switch ( func_80057FF0( win, D_800D2AF0, D_800D2AF4, 1, 0 ) ) {
+        switch ( Menu_MoveCursor( win, D_800D2AF0, D_800D2AF4, 1, 0 ) ) {
         case 1:
             D_800D2F28 = 0;
             D_800D2C50 &= ~0x02000000;
@@ -1227,7 +1228,7 @@ s32 func_80092A38( menuWindow_t *win )
         break;
     case 802:
         D_800D2C58->unk_4 = win->cursor[1];
-        switch ( func_80057FF0( win, D_800D2AF0, D_800D2AF4, 1, 1 ) ) {
+        switch ( Menu_MoveCursor( win, D_800D2AF0, D_800D2AF4, 1, 1 ) ) {
         case 1:
             D_800D2F28 = 0;
             win->mode = 803;
@@ -1303,7 +1304,7 @@ s32 func_80092E0C( menuWindow_t *win, u_long *ot )
     if ( panel->state != PANEL_OPEN ) {
         return;
     }
-    func_80057ADC( ot, panel );
+    Menu_SetDrawTarget( ot, panel );
     if ( !( win->flags & WINF_FOCUS ) && D_800D2C58->unk_2 >= 0 ) {
         win->cursor[0] = D_800D2C58->unk_2;
     }
@@ -1311,29 +1312,29 @@ s32 func_80092E0C( menuWindow_t *win, u_long *ot )
         g = ctx->unk_50.unk_4[i];
         group = &ctx->unk_50.unk_14[g];
         D_800D2554.unk_0 = -8;
-        func_80057704( 10, i * 12 + 9, D_800D2558, 0, D_8001A434[group->unk_8] );
+        Menu_Printf( 10, i * 12 + 9, D_800D2558, 0, D_8001A434[group->unk_8] );
         D_800D2554.unk_0 = 8;
-        func_80057704( 94, i * 12 + 9, D_800D2558, 0, "%1d", group->unk_A );
+        Menu_Printf( 94, i * 12 + 9, D_800D2558, 0, "%1d", group->unk_A );
     }
-    func_80057424( 0x3C0, 0x100 );
+    Menu_SetTPage( 0x3C0, 0x100 );
     if ( win->mode != 0 ) {
         if ( win->mode == 800 ) {
             if ( win->flags & WINF_SELECT_ALL ) {
-                func_800574CC( 8, 9, 96, n * 12, 2 );
+                Menu_DrawCursor( 8, 9, 96, n * 12, 2 );
             } else {
-                func_800574CC( 8, win->cursor[0] * 21 + 9, 96, 12, 2 );
+                Menu_DrawCursor( 8, win->cursor[0] * 21 + 9, 96, 12, 2 );
             }
         }
         if ( win->mode == 801 ) {
-            func_800574CC( 8, win->cursor[0] * 12 + 9, 96, 12, 9000 );
+            Menu_DrawCursor( 8, win->cursor[0] * 12 + 9, 96, 12, 9000 );
         }
         if ( win->mode == 802 ) {
             if ( win->flags & WINF_SELECT_ALL ) {
-                func_800574CC( 8, 9, 96, n * 12, 2 );
+                Menu_DrawCursor( 8, 9, 96, n * 12, 2 );
             } else if ( win->flags & 0x800 ) {
-                func_800574CC( 8, win->cursor[1] * 12 + 9, 96, 12, 2 );
+                Menu_DrawCursor( 8, win->cursor[1] * 12 + 9, 96, 12, 2 );
             } else {
-                func_800574CC( 8, D_800D2AF8[win->cursor[1]] * 12 + 9, 96, 12, 2 );
+                Menu_DrawCursor( 8, D_800D2AF8[win->cursor[1]] * 12 + 9, 96, 12, 2 );
             }
         }
     }
@@ -1376,7 +1377,7 @@ s32 func_80092E0C( menuWindow_t *win, u_long *ot )
                 func_8007E088( ot, panel, ctx->unk_50.unk_14[g].unk_1C[s].unk_1D0, -1 );
             }
         }
-        func_80057424( 0x380, 0x100 );
+        Menu_SetTPage( 0x380, 0x100 );
     }
 }
 

@@ -113,9 +113,9 @@ Opens the three panels
 */
 void func_800A792C( void )
 {
-    func_8005529C( &D_800DD468, 0, &D_800D2930, PANELF_INSTANT );
-    func_8005529C( &D_800DD480, 0, &D_800D2938, PANELF_INSTANT );
-    func_8005529C( &D_800DD498, 0, &D_800D2940, PANELF_INSTANT );
+    Menu_AddPanel( &D_800DD468, 0, &D_800D2930, PANELF_INSTANT );
+    Menu_AddPanel( &D_800DD480, 0, &D_800D2938, PANELF_INSTANT );
+    Menu_AddPanel( &D_800DD498, 0, &D_800D2940, PANELF_INSTANT );
 }
 
 /*
@@ -131,9 +131,9 @@ void func_800A7998( u_long *ot, s32 buf )
 {
     s32 i;
 
-    func_80057ADC( ot, &D_800DD468 );
+    Menu_SetDrawTarget( ot, &D_800DD468 );
     for ( i = 0; i < 6; i++ ) {
-        func_80057310( 16, i * 16 + 16, 240, 12, 0, D_800D2B30 * 72 + i * 12 + 12, 0x1A0, 0x1E6 );
+        Menu_DrawSprt( 16, i * 16 + 16, 240, 12, 0, D_800D2B30 * 72 + i * 12 + 12, 0x1A0, 0x1E6 );
     }
     for ( i = 3; i < 6; i++ ) {
         if ( D_800D2B3C == 6 && D_800D2B38 == i ) {
@@ -141,36 +141,36 @@ void func_800A7998( u_long *ot, s32 buf )
         } else {
             D_800DD468.bright = 0x40;
         }
-        func_80057310( D_800CACB4[i].x, D_800CACB4[i].y, D_800CACB4[i].w, D_800CACB4[i].h,
+        Menu_DrawSprt( D_800CACB4[i].x, D_800CACB4[i].y, D_800CACB4[i].w, D_800CACB4[i].h,
                        D_800CACB4[i].u, D_800CACB4[i].v, 0x1A0, 0x1E6 );
     }
     D_800DD468.bright = 0x80;
-    func_80057424( 0x180, 0x100 );
+    Menu_SetTPage( 0x180, 0x100 );
     if ( D_800D2B3C < 6 ) {
         // the letter box: NAME_LETTER_X - 26, with the group and column as shorts (retail
         // truncates both)
-        func_800574CC( 12 + (s16)( D_800D2B38 / 5 ) * 84 + (s16)( D_800D2B38 % 5 ) * 16,
-                       D_800D2B3C * 16 + 14, 16, 16, 2 );
+        Menu_DrawCursor( 12 + (s16)( D_800D2B38 / 5 ) * 84 + (s16)( D_800D2B38 % 5 ) * 16,
+                         D_800D2B3C * 16 + 14, 16, 16, 2 );
     }
-    func_80057ADC( ot, &D_800DD498 );
+    Menu_SetDrawTarget( ot, &D_800DD498 );
     if ( D_800D2B34 < D_800D2B48 ) {
-        func_800574CC( D_800D2B34 * 8 + 16, 9, 8, 14, 1 );
+        Menu_DrawCursor( D_800D2B34 * 8 + 16, 9, 8, 14, 1 );
     }
     D_800D2554.unk_0 = -8;
-    func_80057704( 16, 10, D_800D2558, 0, D_800D2948, D_800DD4B0 );
-    func_80057424( 0x3C0, 0x100 );
-    func_80057ADC( ot, &D_800DD480 );
+    Menu_Printf( 16, 10, D_800D2558, 0, D_800D2948, D_800DD4B0 );
+    Menu_SetTPage( 0x3C0, 0x100 );
+    Menu_SetDrawTarget( ot, &D_800DD480 );
     if ( D_800D2B40 == 0 || D_800D2B40 == 5 ) {
         // RULE-EXCEPTION: R30, retail keeps the portrait in $s1, the loop counter's register (a
         // local of its own is allocated to $v0)
         i = func_80045F84( D_800D2B44 );
-        func_80057310( 12, 8, 24, 32, i % 2 * 72, i / 2 * 32 + 192, i * 16, 0x1EC );
-        func_80057424( 0x3C0, 0x1C0 );
+        Menu_DrawSprt( 12, 8, 24, 32, i % 2 * 72, i / 2 * 32 + 192, i * 16, 0x1EC );
+        Menu_SetTPage( 0x3C0, 0x1C0 );
     }
-    func_800555A8( &D_800DD468, ot, buf, 0 );
-    func_800555A8( &D_800DD498, ot, buf, 0 );
+    Menu_DrawPanel( &D_800DD468, ot, buf, 0 );
+    Menu_DrawPanel( &D_800DD498, ot, buf, 0 );
     if ( D_800D2B40 == 0 || D_800D2B40 == 5 ) {
-        func_800555A8( &D_800DD480, ot, buf, 0 );
+        Menu_DrawPanel( &D_800DD480, ot, buf, 0 );
     }
 }
 
@@ -224,14 +224,14 @@ void func_800A7D28( u8 type, u8 id )
         }
     }
     D_800D2B34 = i;
-    func_8005530C( &D_800DD468, &D_800D2930, PANELF_INSTANT );
-    func_8005530C( &D_800DD480, &D_800D2938, PANELF_INSTANT );
+    Menu_OpenPanel( &D_800DD468, &D_800D2930, PANELF_INSTANT );
+    Menu_OpenPanel( &D_800DD480, &D_800D2938, PANELF_INSTANT );
     if ( D_800D2B40 == 0 || D_800D2B40 == 5 ) {
         setRECT( &D_800D2940, 136, 40, 96, 32 );
     } else {
         setRECT( &D_800D2940, 104, 40, 112, 32 );
     }
-    func_8005530C( &D_800DD498, &D_800D2940, PANELF_INSTANT );
+    Menu_OpenPanel( &D_800DD498, &D_800D2940, PANELF_INSTANT );
     D_80120340.unk_0 = 2;
     D_80120340.unk_6 = 0;
     D_80120340.unk_4 = 0;
@@ -248,9 +248,9 @@ Closes the three panels
 */
 void func_800A7FA0( void )
 {
-    func_8005537C( &D_800DD468 );
-    func_8005537C( &D_800DD480 );
-    func_8005537C( &D_800DD498 );
+    Menu_ClosePanel( &D_800DD468 );
+    Menu_ClosePanel( &D_800DD480 );
+    Menu_ClosePanel( &D_800DD498 );
     D_80120340.unk_0 = 0;
 }
 

@@ -58,7 +58,7 @@ extern u8               *D_800D2540;        // .sdata: the 4 KB LZSS ring buffer
 extern RECT             D_800D2548;         // .sdata: the texture window of func_800647A0's
                                             // draw mode (53710)
 extern s32              D_800D2558;         // .sdata: text colour
-extern char             *D_800D2564;        // .sdata: the default text (func_800540F4)
+extern char             *D_800D2564;        // .sdata: the default text (Menu_DrawText)
 extern s32              D_800D255C;         // .sdata
 extern s32              D_800D2C50;         // system flags
 extern u8               D_800D2C7A;         // bit per option
@@ -75,13 +75,13 @@ extern s16              D_800D2C5E;         // .sbss common; 1..3, set by UT0.OV
                                             // func_800A6DE8; main reads it absolutely
                                             // (func_8002198C, main), so another unit defines it
 // the frame step: main copies it from the VSync counter D_801322B8.unk_8 each frame. Retail
-// loads it twice for the two arguments of one func_80055998 call in func_80058A98 (472B0), with
-// no store between: only a volatile object gives that, so the original declared it volatile.
+// loads it twice for the two arguments of one Menu_SetSpriteSize call in Menu_RunMainMenu (472B0),
+// with no store between: only a volatile object gives that, so the original declared it volatile.
 // Unsigned: 41554's fades compare the sum with it unsigned (sltiu), 13CAC divides by it (divu)
 extern volatile u32     D_800D300C;         // .sbss common; volatile: two loads in one argument
-                                            // list (func_80058A98)
-extern u32              D_800C75AC[7];      // .data: the text palette (func_800546A4)
-extern s32              D_800C75C8[8];      // .data: the font CLUT rows (func_80057704)
+                                            // list (Menu_RunMainMenu)
+extern u32              D_800C75AC[7];      // .data: the text palette (Menu_RenderGlyph)
+extern s32              D_800C75C8[8];      // .data: the font CLUT rows (Menu_Printf)
 extern s16              D_800C75E8[][3];    // .data: three halfwords per record for D_800D2D9C
                                             // (33EE8's func_8004BD4C, 1EEF4's func_800313FC,
                                             // which reaches [i][2] as D_800C75EC); [1][2] is

@@ -186,7 +186,7 @@ void func_801B8794( void )
         D_801BFA1C = 0;
         break;
     case 100:
-        func_800540F4( (u8 *)D_800195B0[14], 0xC0, 0x1F4, 15, 0, D_800D2558 | 0x300 );
+        Menu_DrawText( (u8 *)D_800195B0[14], 0xC0, 0x1F4, 15, 0, D_800D2558 | 0x300 );
         D_801BFA1E++;
         break;
     }
@@ -252,7 +252,7 @@ void func_801B9660( void )
         D_801BFA1C = 0;
         break;
     case 100:
-        func_800540F4( (u8 *)D_800195B0[15], 0xC0, 0x1F4, 15, 0, D_800D2558 | 0x300 );
+        Menu_DrawText( (u8 *)D_800195B0[15], 0xC0, 0x1F4, 15, 0, D_800D2558 | 0x300 );
         D_801BFA1E++;
         break;
     }

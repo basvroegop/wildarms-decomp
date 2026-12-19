@@ -28,7 +28,7 @@ that the body never reads)
 */
 void func_8007D60C( UnkStruct_80114CD0 *box, s32 arg1 )
 {
-    box->unk_28 = func_800540F4( D_800DCA98, 0x100, 500, 31, 0, D_800D2558 | 0x340 );
+    box->unk_28 = Menu_DrawText( D_800DCA98, 0x100, 500, 31, 0, D_800D2558 | 0x340 );
 }
 
 /*
@@ -351,8 +351,8 @@ void func_8007E088( u_long *ot, menuPanel_t *panel, s32 id, s32 arg3 )
     UnkObj_8008E14C *obj;
 
     obj = &D_800D2C3C[id];
-    func_80057ADC( ot, panel );
-    func_80057310( obj->unk_54.xy.vx - D_80134268.unk_8 - panel->rect.x - 8,
+    Menu_SetDrawTarget( ot, panel );
+    Menu_DrawSprt( obj->unk_54.xy.vx - D_80134268.unk_8 - panel->rect.x - 8,
                    obj->unk_54.xy.vy - D_80134268.unk_A - panel->rect.y - 32, 16, 16,
                    ( ( D_801322B8.unk_0 * 4 ) & 0x30 ) + 0xA0, 0xA0, 0x3D0, 0x109 );
 }

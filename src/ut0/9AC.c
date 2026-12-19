@@ -112,7 +112,7 @@ void func_801B0AD4( u_long *ot, s32 buf )
     s16 blue;
     POLY_G4 *poly;
 
-    func_80057ADC( ot, &D_800E0560 );
+    Menu_SetDrawTarget( ot, &D_800E0560 );
     if ( D_801BE4B0 >= 1 && D_801BE4B0 <= 9 && D_801BFA16 < 10 ) {
         for ( j = 0; j < 2; j++ ) {
             if ( D_801BE4B4 == j ) {
@@ -120,78 +120,78 @@ void func_801B0AD4( u_long *ot, s32 buf )
             } else {
                 D_800E0560.bright = 0x40;
             }
-            func_80057310( j * 0x40 + 0x38, 0x34, 0x20, 0xC, 0, j * 12 + 0xD0, 0x1A0, 0x1E6 );
+            Menu_DrawSprt( j * 0x40 + 0x38, 0x34, 0x20, 0xC, 0, j * 12 + 0xD0, 0x1A0, 0x1E6 );
         }
         D_800E0560.bright = 0x80;
         switch ( D_801BE4B0 ) {
         case 1:
-            func_80057310( 0x88, 0x10, 8, 0x10, D_801BF3B0 * 8 + 0x40, 0xC0, 0x1A0, 0x1E6 );
-            func_80057310( 0x38, 0x10, D_801BE34C[5].w, D_801BE34C[5].h, 0x30, 0xB0, 0x1A0, 0x1E6 );
+            Menu_DrawSprt( 0x88, 0x10, 8, 0x10, D_801BF3B0 * 8 + 0x40, 0xC0, 0x1A0, 0x1E6 );
+            Menu_DrawSprt( 0x38, 0x10, D_801BE34C[5].w, D_801BE34C[5].h, 0x30, 0xB0, 0x1A0, 0x1E6 );
             break;
         case 2:
-            func_80057310( 0x28, 0x10, 0x10, 0x10,
+            Menu_DrawSprt( 0x28, 0x10, 0x10, 0x10,
                            D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_5A * 16,
                            ( D_801BF3F4 * 3
                              + D_801BF3E4 / 12 % D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_58 ) * 16,
                            D_801BF3F4 * 16 + 0x180,
                            D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_5A + 0x1F0 );
-            func_80057310( 0x90, 0x10, 8, 0x10, ( ( D_801BF3F4 + 1 ) & 1 ) * 8 + 0x40, 0xC0, 0x1A0,
+            Menu_DrawSprt( 0x90, 0x10, 8, 0x10, ( ( D_801BF3F4 + 1 ) & 1 ) * 8 + 0x40, 0xC0, 0x1A0,
                            0x1E6 );
-            func_80057310( 0x38, 0x10, D_801BE34C[D_801BE4B0 / 2 - 1].w,
+            Menu_DrawSprt( 0x38, 0x10, D_801BE34C[D_801BE4B0 / 2 - 1].w,
                            D_801BE34C[D_801BE4B0 / 2 - 1].h, 0x30,
                            ( D_801BE4B0 / 2 - 1 ) * 16 + 0x60, 0x1A0, 0x1E6 );
             break;
         case 4:
-            func_80057310( 0x20, 0x10, 0x10, 0x10,
+            Menu_DrawSprt( 0x20, 0x10, 0x10, 0x10,
                            D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_5A * 16,
                            ( D_801BF3F4 * 3
                              + D_801BF3E4 / 12 % D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_58 ) * 16,
                            D_801BF3F4 * 16 + 0x180,
                            D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_5A + 0x1F0 );
-            func_80057310( 0xA0, 0x10, 8, 0x10, D_801BF3F4 * 8 + 0x40, 0xC0, 0x1A0, 0x1E6 );
-            func_80057310( 0x30, 0x10, D_801BE34C[D_801BE4B0 / 2 - 1].w,
+            Menu_DrawSprt( 0xA0, 0x10, 8, 0x10, D_801BF3F4 * 8 + 0x40, 0xC0, 0x1A0, 0x1E6 );
+            Menu_DrawSprt( 0x30, 0x10, D_801BE34C[D_801BE4B0 / 2 - 1].w,
                            D_801BE34C[D_801BE4B0 / 2 - 1].h, 0x30,
                            ( D_801BE4B0 / 2 - 1 ) * 16 + 0x60, 0x1A0, 0x1E6 );
             break;
         case 3:
-            func_80057310( 0x80, 8, 8, 0x10, D_801BF3F4 * 8 + 0x40, 0xC0, 0x1A0, 0x1E6 );
-            func_80057310( 0x10, 8, D_801BE34C[2].w, D_801BE34C[2].h, 0x30, 0x80, 0x1A0, 0x1E6 );
-            func_80057310( 0xB0, 0x18, 8, 0x10, ( ( D_801BF3F4 + 1 ) & 1 ) * 8 + 0x40, 0xC0, 0x1A0,
+            Menu_DrawSprt( 0x80, 8, 8, 0x10, D_801BF3F4 * 8 + 0x40, 0xC0, 0x1A0, 0x1E6 );
+            Menu_DrawSprt( 0x10, 8, D_801BE34C[2].w, D_801BE34C[2].h, 0x30, 0x80, 0x1A0, 0x1E6 );
+            Menu_DrawSprt( 0xB0, 0x18, 8, 0x10, ( ( D_801BF3F4 + 1 ) & 1 ) * 8 + 0x40, 0xC0, 0x1A0,
                            0x1E6 );
-            func_80057310( 0x10, 0x18, D_801BE34C[3].w, D_801BE34C[3].h, 0x30, 0x90, 0x1A0, 0x1E6 );
+            Menu_DrawSprt( 0x10, 0x18, D_801BE34C[3].w, D_801BE34C[3].h, 0x30, 0x90, 0x1A0, 0x1E6 );
             break;
         case 5:
-            func_80057310( 0xAC, 0x10, 8, 0x10, D_801BF3F4 * 8 + 0x40, 0xC0, 0x1A0, 0x1E6 );
-            func_80057310( 0x14, 0x10, D_801BE34C[4].w, D_801BE34C[4].h, 0x30, 0xA0, 0x1A0, 0x1E6 );
+            Menu_DrawSprt( 0xAC, 0x10, 8, 0x10, D_801BF3F4 * 8 + 0x40, 0xC0, 0x1A0, 0x1E6 );
+            Menu_DrawSprt( 0x14, 0x10, D_801BE34C[4].w, D_801BE34C[4].h, 0x30, 0xA0, 0x1A0, 0x1E6 );
             break;
         }
-        func_80057424( 0x180, 0x100 );
-        func_800555A8( &D_800E0560, ot, buf, 0 );
+        Menu_SetTPage( 0x180, 0x100 );
+        Menu_DrawPanel( &D_800E0560, ot, buf, 0 );
     }
 
     if ( D_801BE4B0 >= 2 && D_801BE4B0 <= 5 && D_801BFA16 == 101 ) {
         if ( D_801BE4B0 == 2 || D_801BE4B0 == 3 ) {
-            func_80057310( ( D_800D28F4.w - 0x60 ) / 2, 0x10, 0x60, 0xC, 0, 0xF4, 0x3C0, 0x10F );
+            Menu_DrawSprt( ( D_800D28F4.w - 0x60 ) / 2, 0x10, 0x60, 0xC, 0, 0xF4, 0x3C0, 0x10F );
         } else {
-            func_80057310( ( D_800D28F4.w - 0x70 ) / 2, 0x10, 0x70, 0xC, 0, 0xF4, 0x3C0, 0x10F );
+            Menu_DrawSprt( ( D_800D28F4.w - 0x70 ) / 2, 0x10, 0x70, 0xC, 0, 0xF4, 0x3C0, 0x10F );
         }
-        func_80057424( 0x100, 0x1F4 );
+        Menu_SetTPage( 0x100, 0x1F4 );
         D_800E0560.bright = 0x80;
-        func_80057310( 0x58, 0x34, 0x20, 0xC, 0, 0xD0, 0x1A0, 0x1E6 );
-        func_80057424( 0x180, 0x100 );
-        func_800555A8( &D_800E0560, ot, buf, 0 );
+        Menu_DrawSprt( 0x58, 0x34, 0x20, 0xC, 0, 0xD0, 0x1A0, 0x1E6 );
+        Menu_SetTPage( 0x180, 0x100 );
+        Menu_DrawPanel( &D_800E0560, ot, buf, 0 );
     }
 
     if ( D_801BFA02 == 0 && D_801BFA1E == 111 ) {
         D_800D2554.unk_0 = -7;
-        func_80057704( 8, 0x10, D_800D2558, 0, D_800195B0[18] );
-        func_80057424( 0x3C0, 0x100 );
-        func_80057310( 0x43, 0x10, 0x54, 0xC, 0xC, 0xF4, 0x3C0, 0x10F );
-        func_80057424( 0x100, 0x1F4 );
+        Menu_Printf( 8, 0x10, D_800D2558, 0, D_800195B0[18] );
+        Menu_SetTPage( 0x3C0, 0x100 );
+        Menu_DrawSprt( 0x43, 0x10, 0x54, 0xC, 0xC, 0xF4, 0x3C0, 0x10F );
+        Menu_SetTPage( 0x100, 0x1F4 );
         D_800E0560.bright = 0x80;
-        func_80057310( 0x58, 0x34, 0x20, 0xC, 0, 0xD0, 0x1A0, 0x1E6 );
-        func_80057424( 0x180, 0x100 );
-        func_800555A8( &D_800E0560, ot, buf, 0 );
+        Menu_DrawSprt( 0x58, 0x34, 0x20, 0xC, 0, 0xD0, 0x1A0, 0x1E6 );
+        Menu_SetTPage( 0x180, 0x100 );
+        Menu_DrawPanel( &D_800E0560, ot, buf, 0 );
     }
 
     if ( D_801BE4B0 >= 2 ) {
@@ -226,7 +226,7 @@ void func_801B0AD4( u_long *ot, s32 buf )
         D_801BE4A0 = ( D_801BE4A0 + 0x30 ) & 0xFFF;
     }
 
-    func_80057ADC( ot, &D_8012F2A8 );
+    Menu_SetDrawTarget( ot, &D_8012F2A8 );
     for ( i = 0; i < 2; i++ ) {
         n = 0;
         if ( D_801BFA08[i] == 100 ) {
@@ -250,14 +250,14 @@ void func_801B0AD4( u_long *ot, s32 buf )
                         } else if ( D_801BF3F4 == i ) {
                             D_8012F2A8.bright = 0x80;
                         }
-                        func_80057310( n * 18 + 0x1A, i * 0x38 + 0x50, 0x10, 0x10, u, v,
+                        Menu_DrawSprt( n * 18 + 0x1A, i * 0x38 + 0x50, 0x10, 0x10, u, v,
                                        i * 16 + 0x180, D_801BE6C0[i][j].unk_5A + 0x1F0 );
                     }
                 }
             }
             D_8012F2A8.bright = 0x80;
             for ( ; n < 15; n++ ) {
-                func_80057310( n * 18 + 0x1A, i * 0x38 + 0x50, 0x10, 0x10, 0xF0, 0, 0x1A0, 0x1E6 );
+                Menu_DrawSprt( n * 18 + 0x1A, i * 0x38 + 0x50, 0x10, 0x10, 0xF0, 0, 0x1A0, 0x1E6 );
             }
         }
     }
@@ -273,15 +273,15 @@ void func_801B0AD4( u_long *ot, s32 buf )
         } else {
             D_8012F2A8.bright = 0x40;
         }
-        func_80057310( i * 0x30 + 0x10, 0x28, 0x30, 0x10, 0, i * 16 + 0x60, 0x1A0, 0x1E6 );
+        Menu_DrawSprt( i * 0x30 + 0x10, 0x28, 0x30, 0x10, 0, i * 16 + 0x60, 0x1A0, 0x1E6 );
     }
     for ( i = 0; i < 2; i++ ) {
         D_8012F2A8.bright = ( D_801BFA08[i] == -1 ) ? 0x20 : 0x80;
-        func_80057310( 0x10, i * 0x38 + 0x3F, 0x20, 0xC, i * 32, 0xC0, 0x1A0, 0x1E6 );
+        Menu_DrawSprt( 0x10, i * 0x38 + 0x3F, 0x20, 0xC, i * 32, 0xC0, 0x1A0, 0x1E6 );
     }
     D_8012F2A8.bright = 0x80;
-    func_80057310( 0x70, 0x14, 0x60, 0xC, 0x20, 0xD0, 0x1A0, 0x1E6 );
-    func_80057424( 0x180, 0x100 );
+    Menu_DrawSprt( 0x70, 0x14, 0x60, 0xC, 0x20, 0xD0, 0x1A0, 0x1E6 );
+    Menu_SetTPage( 0x180, 0x100 );
 
     if ( D_801BE4B0 >= 2 && D_801BF3F4 == 0 ) {
         D_80104420.bright = 0x80;
@@ -293,8 +293,8 @@ void func_801B0AD4( u_long *ot, s32 buf )
     } else {
         D_80104440.bright = 0x40;
     }
-    func_800555A8( &D_80104420, ot, buf, 0 );
-    func_800555A8( &D_80104440, ot, buf, 0 );
+    Menu_DrawPanel( &D_80104420, ot, buf, 0 );
+    Menu_DrawPanel( &D_80104440, ot, buf, 0 );
 
     blue = rcos( D_801BE4A4 ) * 100 / ONE;
     red = rcos( D_801BE4A8 ) * 45 / ONE;

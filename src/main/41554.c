@@ -1,8 +1,8 @@
 // 41554.c -- the window system: panels, windows, menu sprites, primitive pools and the text box
 // (placeholder unit name, R7; boundary evidence in reports/units.md)
 
-// guess: decision T, the definition of func_80056510 did not see menu_window.h's s16 prototype
-#define FUNC_80056510_UNPROTOTYPED   // see func_80056510 (BUG, R25)
+// guess: decision T, the definition of Menu_AddWindow did not see menu_window.h's s16 prototype
+#define FUNC_80056510_UNPROTOTYPED   // see Menu_AddWindow (BUG, R25)
 
 #include "common.h"
 #include <abs.h>
@@ -43,29 +43,29 @@ DR_MODE *D_800D2DC8;
 
 /*
 ================
-func_80052174
+Menu_InitTextBox
 
 Sets up the text box D_8012CC18: empties the box list, places its two panels and its glyph
 primitives.
 ================
 */
-void func_80052174( void )
+void Menu_InitTextBox( void )
 {
     D_800D2644 = 0;
     D_800D2C50 &= ~1;
-    func_8005529C( &D_8012CC18.panel, 0, &D_800C85A4[0], PANELF_CLIP );
-    func_8005529C( &D_8012CC18.unk_20, 0, &D_800C85A4[3], 0 );
-    func_800524C8( &D_8012CC18, D_800DFD00, D_800D2558 | 0x300, 3 );
+    Menu_AddPanel( &D_8012CC18.panel, 0, &D_800C85A4[0], PANELF_CLIP );
+    Menu_AddPanel( &D_8012CC18.unk_20, 0, &D_800C85A4[3], 0 );
+    Menu_SetupTextBox( &D_8012CC18, D_800DFD00, D_800D2558 | 0x300, 3 );
 }
 
 /*
 ================
-func_80052210
+Menu_SetGlyphLayout
 
 Selects the glyph layout in VRAM for the text colour: bit 0x80 picks the 16-line font.
 ================
 */
-void func_80052210( s32 color )
+void Menu_SetGlyphLayout( s32 color )
 {
     if ( color & 0x80 ) {
         D_800D2F82 = 16;
@@ -86,13 +86,13 @@ void func_80052210( s32 color )
 
 /*
 ================
-func_80052288
+Menu_ResetGlyphs
 
 Points the glyph sprites of lines first..last-1 at their VRAM rows, and clears the glyph
 buffers.
 ================
 */
-void func_80052288( menuTextBox_t *box, s32 first, s32 last )
+void Menu_ResetGlyphs( menuTextBox_t *box, s32 first, s32 last )
 {
     menuTextLine_t *line;
     menuGlyphPrim_t *prim;
@@ -123,12 +123,12 @@ void func_80052288( menuTextBox_t *box, s32 first, s32 last )
 
 /*
 ================
-func_80052458
+Menu_StartText
 
 Starts every line of the box (at most 5) on str.
 ================
 */
-void func_80052458( menuTextBox_t *box, char *str, s32 color, s32 lines )
+void Menu_StartText( menuTextBox_t *box, char *str, s32 color, s32 lines )
 {
     menuTextLine_t *line;
     s32 i;
@@ -154,13 +154,13 @@ void func_80052458( menuTextBox_t *box, char *str, s32 color, s32 lines )
 
 /*
 ================
-func_800524C8
+Menu_SetupTextBox
 
 Sets up the glyph sprites of the box; with prims given, adds the box to the box list and gives
 each line two of them (one per frame buffer).
 ================
 */
-void func_800524C8( menuTextBox_t *box, menuGlyphPrim_t *prims, s32 color, s32 lines )
+void Menu_SetupTextBox( menuTextBox_t *box, menuGlyphPrim_t *prims, s32 color, s32 lines )
 {
     menuTextLine_t *line;
     menuGlyphPrim_t *prim;
@@ -170,7 +170,7 @@ void func_800524C8( menuTextBox_t *box, menuGlyphPrim_t *prims, s32 color, s32 l
     if ( prims ) {
         D_8012CB50[D_800D2644++] = box;
     }
-    func_80052458( box, NULL, color, lines );
+    Menu_StartText( box, NULL, color, lines );
     box->open = 0;
     for ( i = 0; i < 5; i++ ) {
         line = &box->lines[i];
@@ -190,15 +190,15 @@ void func_800524C8( menuTextBox_t *box, menuGlyphPrim_t *prims, s32 color, s32 l
 
 /*
 ================
-func_800525DC
+Menu_OpenTextBox
 
 Opens the text box on str, with as many lines as rect is high (16 pixels each).
 ================
 */
-void func_800525DC( menuTextBox_t *box, char *str, RECT *rect, s32 color )
+void Menu_OpenTextBox( menuTextBox_t *box, char *str, RECT *rect, s32 color )
 {
     D_800D2C50 |= 1;
-    func_80052458( box, str, color, ( rect->h - 16 ) / 16 );
+    Menu_StartText( box, str, color, ( rect->h - 16 ) / 16 );
     box->open = 1;
     box->unk_9E = 0;
     box->unk_B0 = 0;
@@ -208,18 +208,18 @@ void func_800525DC( menuTextBox_t *box, char *str, RECT *rect, s32 color )
     D_800D2E38.rate = 0;
     D_800D2E38.count = 0;
     D_800D2E44 = 0;
-    func_80052210( color );
-    func_80052288( box, 0, 5 );
+    Menu_SetGlyphLayout( color );
+    Menu_ResetGlyphs( box, 0, 5 );
 }
 
 /*
 ================
-func_80052684
+Menu_CloseTextBox
 
 Closes the text box.
 ================
 */
-void func_80052684( menuTextBox_t *box )
+void Menu_CloseTextBox( menuTextBox_t *box )
 {
     box->lines[0].text = NULL;
     box->open = 0;
@@ -242,18 +242,19 @@ void func_800526B0( menuTextBox_t *box )
 
 /*
 ================
-func_800526D0
+Menu_LoadGlyph
 
 Renders glyph c and loads it into the VRAM row of column col, after the line's glyphs so far;
 advances the line by step.
 ================
 */
-s32 func_800526D0( menuTextBox_t *box, menuTextLine_t *line, u16 c, s32 col, s32 step )
+s32 Menu_LoadGlyph( menuTextBox_t *box, menuTextLine_t *line, u16 c, s32 col, s32 step )
 {
     u_long *glyph;
 
-    glyph = func_800546A4( c, D_800DFF58, box->color );
-    box->glyphRect.x = D_800D2EE2 + col % box->lineCount * D_800D2EC6 + line->glyphs * ( D_800D2F94 / 4 );
+    glyph = Menu_RenderGlyph( c, D_800DFF58, box->color );
+    box->glyphRect.x = D_800D2EE2 + col % box->lineCount * D_800D2EC6
+                       + line->glyphs * ( D_800D2F94 / 4 );
     box->glyphRect.y = D_800D2EE4 + col % box->lineCount * D_800D2ED8;
     LoadImage( &box->glyphRect, glyph );
     line->glyphs++;
@@ -263,7 +264,7 @@ s32 func_800526D0( menuTextBox_t *box, menuTextLine_t *line, u16 c, s32 col, s32
 
 /*
 ================
-func_80052814
+Menu_RunTextCode
 
 Runs control code code of line (in column col of the box): colours, line breaks and scrolling,
 waits (for a button or a time), the end of the text, and the codes that insert a message
@@ -271,7 +272,7 @@ argument, a number or a name (pushing the rest of the line on D_801064E8). Retur
 box restarts from the top, else 0.
 ================
 */
-s32 func_80052814( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 col )
+s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 col )
 {
     char *str;
     s32 ret;
@@ -407,8 +408,8 @@ s32 func_80052814( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 col )
     case 14:
     case 20:
         box->color &= ~0x80;
-        func_80052210( box->color );
-        func_80052288( box, line - box->lines, line - box->lines + 1 );
+        Menu_SetGlyphLayout( box->color );
+        Menu_ResetGlyphs( box, line - box->lines, line - box->lines + 1 );
         line->pos++;
         break;
     case 0:
@@ -525,14 +526,14 @@ s32 func_80052814( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 col )
 
 /*
 ================
-func_80053358
+Menu_TypeText
 
 Types the open text boxes on: each frame every line shown so far gets its next character, a
 printable one once D_800D2E38.unk_4 passes the delay D_800D2E38.unk_0, a control code through
-func_80052814.
+Menu_RunTextCode.
 ================
 */
-void func_80053358( void )
+void Menu_TypeText( void )
 {
     menuTextBox_t *box;
     menuTextLine_t *line;
@@ -572,17 +573,17 @@ void func_80053358( void )
             if ( line->unk_8 != 0 ) {
                 continue;
             }
-            if ( func_80054950( (u8 *)TEXT_POS( line ), &len, &code ) ) {
+            if ( Menu_ReadChar( (u8 *)TEXT_POS( line ), &len, &code ) ) {
                 D_800D2E38.count += D_800D300C;
                 if ( D_800D2E38.rate < D_800D2E38.count ) {
                     D_800D2E38.count = 0;
-                    if ( func_800526D0( box, line, code, col, len ) ) {
+                    if ( Menu_LoadGlyph( box, line, code, col, len ) ) {
                         break;
                     }
                 }
             } else {
                 // RULE-EXCEPTION: R30, retail stores the result in the box index
-                i = func_80052814( box, line, code, col );
+                i = Menu_RunTextCode( box, line, code, col );
                 if ( i == -1 ) {
                     break;
                 }
@@ -594,7 +595,7 @@ void func_80053358( void )
 
 /*
 ================
-func_80053598
+Menu_DrawTextBoxes
 
 Draws the text boxes into ot (buffer buf): the play time panel when the map shows it, then each
 open box's lines (glyph sprites placed by the scroll and the box's panel), its icon (unk_AC),
@@ -602,7 +603,7 @@ its prompt cursor (unk_B4) and its panel, then the two-line panel of D_8012CC18 
 the money panel.
 ================
 */
-void func_80053598( u_long *ot, s32 buf )
+void Menu_DrawTextBoxes( u_long *ot, s32 buf )
 {
     menuTextBox_t *box;
     menuPanel_t *panel;
@@ -627,15 +628,15 @@ void func_80053598( u_long *ot, s32 buf )
         D_800D2554.unk_0 = 8;
         hours = D_8012D108.unk_58 / 3600;
         minutes = D_8012D108.unk_58 / 60 % 60;
-        func_80057ADC( ot, &D_80117A18 );
+        Menu_SetDrawTarget( ot, &D_80117A18 );
         if ( D_8012D108.unk_56 != 0 ) {
-            func_80057704( 12, 10, D_800D2558, 0, "%02d:%02d", hours, minutes );
+            Menu_Printf( 12, 10, D_800D2558, 0, "%02d:%02d", hours, minutes );
         } else {
-            func_80057704( 12, 10, D_800D2558, 0, "%02d:%02d.%d", hours, minutes,
-                           D_8012D108.unk_58 % 60 / 6 );
+            Menu_Printf( 12, 10, D_800D2558, 0, "%02d:%02d.%d", hours, minutes,
+                         D_8012D108.unk_58 % 60 / 6 );
         }
-        func_80057424( 0x3C0, 0x100 );
-        func_800555A8( &D_80117A18, ot, buf, 1 );
+        Menu_SetTPage( 0x3C0, 0x100 );
+        Menu_DrawPanel( &D_80117A18, ot, buf, 1 );
     }
     if ( !( D_800D2C50 & 1 ) ) {
         return;
@@ -655,7 +656,8 @@ void func_80053598( u_long *ot, s32 buf )
                 if ( n >= lines ) {
                     break;
                 }
-                line = &box->lines[( n + box->unk_A6 + box->unk_B8 ) % box->lineCount % box->lineCount];
+                line = &box->lines[( n + box->unk_A6 + box->unk_B8 ) % box->lineCount
+                                   % box->lineCount];
                 if ( line->glyphs == 0 ) {
                     continue;
                 }
@@ -685,10 +687,10 @@ void func_80053598( u_long *ot, s32 buf )
                 row = lines - 1;
             }
             if ( D_8012CC18.unk_AC != 0 ) {
-                func_80057ADC( ot, panel );
+                Menu_SetDrawTarget( ot, panel );
                 if ( D_8012CC18.unk_AE >= 0x200 ) {
-                    func_80057394( 10, 8, 16, 16, D_8012CC18.unk_AE * 16, 0x68, 0x3F0, D_8012CC18.unk_AE + 0x100 );
-                    func_80057424( 0x380, 0x100 );
+                    Menu_DrawSprtFade( 10, 8, 16, 16, D_8012CC18.unk_AE * 16, 0x68, 0x3F0, D_8012CC18.unk_AE + 0x100 );
+                    Menu_SetTPage( 0x380, 0x100 );
                 } else {
                     if ( D_8012CC18.unk_AE >= 0x100 ) {
                         if ( D_8012CC18.unk_AE / 16 & 1 ) {
@@ -702,54 +704,56 @@ void func_80053598( u_long *ot, s32 buf )
                         id = D_8012CC18.unk_AE;
                         pal = D_80011C3C[id]->unk_0;
                     }
-                    func_80057394( 10, 10, 12, 12, id % 20 * 12, id / 20 * 12, pal * 16, 0x1F3 );
-                    func_80057424( 0x340, 0x100 );
+                    Menu_DrawSprtFade( 10, 10, 12, 12, id % 20 * 12, id / 20 * 12, pal * 16,
+                                       0x1F3 );
+                    Menu_SetTPage( 0x340, 0x100 );
                 }
             }
             if ( D_8012CC18.unk_B4 != 0 ) {
-                func_80057ADC( ot - 1, panel );
+                Menu_SetDrawTarget( ot - 1, panel );
                 if ( D_8012CC18.unk_B4 == 1 ) {
                     D_8012CC18.unk_B6 += D_800D300C;
                     if ( !( D_8012CC18.unk_B6 & 0x10 ) ) {
-                        top = ( box->panel.flags & PANELF_NO_BODY ) ? ( row + 1 ) * 16 + 10 : panel->rect.h - 8;
-                        func_80057310( panel->rect.w / 2 - 6, top, 12, 12, 0x24, 0xB4, 0x30, 0x1F3 );
+                        top = ( box->panel.flags & PANELF_NO_BODY ) ? ( row + 1 ) * 16 + 10
+                                                                    : panel->rect.h - 8;
+                        Menu_DrawSprt( panel->rect.w / 2 - 6, top, 12, 12, 0x24, 0xB4, 0x30, 0x1F3 );
                     }
-                    func_80057424( 0x340, 0x100 );
+                    Menu_SetTPage( 0x340, 0x100 );
                 } else {
                     if ( box->unk_9E == 0 && !( D_800D2C50 & 0x20000000 ) ) {
-                        func_80057310( ( box->panel.flags & PANELF_NO_BODY ) ? ABS( D_8012CC18.unk_AC ) + 10 + width
+                        Menu_DrawSprt( ( box->panel.flags & PANELF_NO_BODY ) ? ABS( D_8012CC18.unk_AC ) + 10 + width
                                                                 : panel->rect.w - 18,
                                        ( box->panel.flags & PANELF_NO_BODY ) ? row * 16 + 10 : panel->rect.h - 20,
                                        10, 12, ( ( D_8012CC18.unk_B6 += D_800D300C ) >> 3 & 7 ) * 10 + 0xB0,
                                        0x2C, 0x3D0, 0x109 );
                     }
-                    func_80057424( 0x380, 0x100 );
+                    Menu_SetTPage( 0x380, 0x100 );
                 }
             }
         }
-        func_800555A8( panel, ot, buf, 1 );
+        Menu_DrawPanel( panel, ot, buf, 1 );
     }
     if ( D_8012CC18.unk_B0 != 0 && D_8012CC18.unk_20.state < PANEL_CLOSED ) {
-        func_80057ADC( ot, &D_8012CC18.unk_20 );
-        func_80057AEC( 10, 10, 255, D_800D2F82, ( D_800D2EE2 + D_800D2EC6 * 3 ) % 64,
-                       ( D_800D2EE4 + D_800D2ED8 * 3 ) % 256, 0x3C0, 0x10F );
-        func_80057BDC( D_800D2EE2 + D_800D2EC6 * 3, D_800D2EE4 + D_800D2ED8 * 3 );
+        Menu_SetDrawTarget( ot, &D_8012CC18.unk_20 );
+        Menu_DrawSemiSprt( 10, 10, 255, D_800D2F82, ( D_800D2EE2 + D_800D2EC6 * 3 ) % 64,
+                           ( D_800D2EE4 + D_800D2ED8 * 3 ) % 256, 0x3C0, 0x10F );
+        Menu_SetSemiTPage( D_800D2EE2 + D_800D2EC6 * 3, D_800D2EE4 + D_800D2ED8 * 3 );
         // the second line's u is that of row 3 too (row 4's is D_800D2EC6 * 4)
-        func_80057AEC( 10, 26, 255, D_800D2F82, ( D_800D2EE2 + D_800D2EC6 * 3 ) % 64,
-                       ( D_800D2EE4 + D_800D2ED8 * 4 ) % 256, 0x3C0, 0x10F );
-        func_80057BDC( D_800D2EE2 + D_800D2EC6 * 4, D_800D2EE4 + D_800D2ED8 * 4 );
+        Menu_DrawSemiSprt( 10, 26, 255, D_800D2F82, ( D_800D2EE2 + D_800D2EC6 * 3 ) % 64,
+                           ( D_800D2EE4 + D_800D2ED8 * 4 ) % 256, 0x3C0, 0x10F );
+        Menu_SetSemiTPage( D_800D2EE2 + D_800D2EC6 * 4, D_800D2EE4 + D_800D2ED8 * 4 );
         if ( D_8012CC18.unk_B0 < 3 ) {
-            func_800574CC( 8, ( D_8012CC18.unk_B0 - 1 ) * 16 | 10, D_8012CC18.unk_B2, D_800D2F82, 2 );
+            Menu_DrawCursor( 8, ( D_8012CC18.unk_B0 - 1 ) * 16 | 10, D_8012CC18.unk_B2, D_800D2F82, 2 );
         }
-        func_800555A8( &D_8012CC18.unk_20, ot, buf, 1 );
+        Menu_DrawPanel( &D_8012CC18.unk_20, ot, buf, 1 );
         if ( D_8010E154 != 0 && D_80117A18.state < PANEL_CLOSED ) {
-            func_80057ADC( ot, &D_80117A18 );
+            Menu_SetDrawTarget( ot, &D_80117A18 );
             D_800D2554.unk_0 = 8;
-            func_80057704( 16, 10, D_800D2558, 0, "%7ld", D_80133DD8.unk_404 );
-            func_80057424( 0x3C0, 0x100 );
-            func_80057310( 0x4C, 13, 24, 8, 0x90, 0x20, 0x3C0, 0x107 );
-            func_80057424( 0x380, 0x100 );
-            func_800555A8( &D_80117A18, ot, buf, 1 );
+            Menu_Printf( 16, 10, D_800D2558, 0, "%7ld", D_80133DD8.unk_404 );
+            Menu_SetTPage( 0x3C0, 0x100 );
+            Menu_DrawSprt( 0x4C, 13, 24, 8, 0x90, 0x20, 0x3C0, 0x107 );
+            Menu_SetTPage( 0x380, 0x100 );
+            Menu_DrawPanel( &D_80117A18, ot, buf, 1 );
         }
     }
 }
@@ -778,23 +782,23 @@ s32 func_8005403C( s32 flags )
     s32 w4;
 
     flags |= 0x40;
-    w3 = func_800540F4( D_8010DFB8.unk_0[10].text, D_800D2EE2 + D_800D2EC6 * 3, D_800D2EE4 + D_800D2ED8 * 3,
+    w3 = Menu_DrawText( D_8010DFB8.unk_0[10].text, D_800D2EE2 + D_800D2EC6 * 3, D_800D2EE4 + D_800D2ED8 * 3,
                         32, 0, flags );
-    w4 = func_800540F4( D_8010DFB8.unk_0[11].text, D_800D2EE2 + D_800D2EC6 * 4, D_800D2EE4 + D_800D2ED8 * 4,
+    w4 = Menu_DrawText( D_8010DFB8.unk_0[11].text, D_800D2EE2 + D_800D2EC6 * 4, D_800D2EE4 + D_800D2ED8 * 4,
                         32, 0, flags );
     return ( w3 > w4 ) ? w3 : w4;
 }
 
 /*
 ================
-func_800540F4
+Menu_DrawText
 
-Draws up to max characters of str at x, y, through func_800542C0 when flags has 0x40. Skips
+Draws up to max characters of str at x, y, through Menu_LoadText when flags has 0x40. Skips
 the control codes 0x11 and 1..4 with their arguments and widens code 5 by a character name.
 Returns the width drawn.
 ================
 */
-s32 func_800540F4( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
+s32 Menu_DrawText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
 {
     s32 width;
     s32 i;
@@ -805,14 +809,14 @@ s32 func_800540F4( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
     width = 0;
     if ( flags & 0x40 ) {
         DrawSync( 0 );
-        return func_800542C0( str, x, y, max, stop, flags );
+        return Menu_LoadText( str, x, y, max, stop, flags );
     }
-    func_80052210( flags );
+    Menu_SetGlyphLayout( flags );
     // the arms differ in type (u8 * and char *): retail builds the pointer in one register,
     // which GCC does only for such a mixed conditional
     func_8002EF54( flags << 4 | 3, x, y, max, stop, str ? str : D_800D2564 );
     for ( i = 0; i < max; i++ ) {
-        printable = func_80054950( str, &len, &code );
+        printable = Menu_ReadChar( str, &len, &code );
         if ( *str ) {
             str += len;
         }
@@ -844,7 +848,7 @@ s32 func_800540F4( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
 
 /*
 ================
-func_800542C0
+Menu_LoadText
 
 Draws up to max characters of str into VRAM at x, y, one glyph at a time (LoadImage). Control
 codes: 0 ends the string (or returns from an inserted one; with stop set it ends the drawing,
@@ -853,7 +857,7 @@ n (a string, a decimal, an unsigned decimal or a hex number) and 5 the name of c
 Returns the width drawn.
 ================
 */
-s32 func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
+s32 Menu_LoadText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
 {
     RECT    rect;
     s32     len;
@@ -867,14 +871,14 @@ s32 func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
     end = 0;
     i = 0;
     width = 0;
-    func_80052210( flags );
+    Menu_SetGlyphLayout( flags );
     D_800D264C = 0;
     rect.x = x;
     rect.y = y;
     rect.w = 4;
     rect.h = D_800D2F82;
     for ( ; i < max; i++ ) {
-        n = func_80054950( str, &len, &code );
+        n = Menu_ReadChar( str, &len, &code );
         if ( *str ) {
             str += len;
         }
@@ -931,7 +935,7 @@ s32 func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
                     num = func_800643BC( ( D_8010DFB8.unk_0 + len )->n, 16 );
                 }
                 // RULE-EXCEPTION: R30, retail counts the copy in the register of the
-                // func_80054950 result (a j of its own moves 8 words)
+                // Menu_ReadChar result (a j of its own moves 8 words)
                 for ( n = 0; *num != '\0'; n++ ) {
                     D_8012F310[n] = *num++;
                 }
@@ -950,7 +954,7 @@ s32 func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
             }
         }
         if ( i <= max ) {
-            LoadImage( &rect, func_800546A4( code, D_800DFF58, flags ) );
+            LoadImage( &rect, Menu_RenderGlyph( code, D_800DFF58, flags ) );
             if ( flags & 0x40 ) {
                 DrawSync( 0 );
             }
@@ -965,14 +969,14 @@ s32 func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
 
 /*
 ================
-func_800546A4
+Menu_RenderGlyph
 
 Renders glyph c into buf as 4-bit pixels in the palette entry of colour (bits 0-3), 16 rows wide
 for the 16-line font (bit 0x80), with the drop shadow of bits 8 and 9 through the second buffer
 D_800DFE98. Returns buf.
 ================
 */
-u_long *func_800546A4( u16 c, u_long *buf, s16 color )
+u_long *Menu_RenderGlyph( u16 c, u_long *buf, s16 color )
 {
     u8 *glyph;
     u8 *dst;
@@ -991,7 +995,7 @@ u_long *func_800546A4( u16 c, u_long *buf, s16 color )
     fg = D_800C75AC[color & 0xF] & 0xF;
     sh = ( D_800C75AC[color & 0xF] & 0xF0 ) >> 4;
     last = ( color & 0x80 ) ? 15 : 11;
-    glyph = func_80054A38( c );
+    glyph = Menu_GetGlyph( c );
     shade = (u8 *)D_800DFE98;
     if ( color & 0x200 ) {
         shade += 8;
@@ -1046,14 +1050,14 @@ u_long *func_800546A4( u16 c, u_long *buf, s16 color )
 
 /*
 ================
-func_80054950
+Menu_ReadChar
 
 Reads one character of str into *code: a Shift-JIS pair (len 2; the brackets and the ideographic
 space map to ASCII, others to '=' in the 8-wide font) or one byte (len 1; '=' above 0x7F).
 Returns 0 for a control character.
 ================
 */
-s32 func_80054950( u8 *str, s32 *len, u16 *code )
+s32 Menu_ReadChar( u8 *str, s32 *len, u16 *code )
 {
     s32 printable;
     u32 c;
@@ -1099,13 +1103,13 @@ s32 func_80054950( u8 *str, s32 *len, u16 *code )
 
 /*
 ================
-func_80054A38
+Menu_GetGlyph
 
 Returns the bitmap of character c: from the kanji ROM in the 16-line font, else from font
 D_800D2655 of D_8001F110.
 ================
 */
-u8 *func_80054A38( u16 c )
+u8 *Menu_GetGlyph( u16 c )
 {
     u8 *font;
     u8 *glyph;
@@ -1131,18 +1135,18 @@ void func_80054A9C( void )
 
 /*
 ================
-func_80054AA8
+Menu_InitPanelPrims
 
 Empties the panel list and sets up the panel primitive records of both frame buffers.
 ================
 */
-void func_80054AA8( void )
+void Menu_InitPanelPrims( void )
 {
     menuPanelPrims_t *rec;
     SPRT *sprt;
     POLY_G4 *edge;
-    // the texture window of the records set up here (func_800555A8 fills it)
-    // R36: declared, unused; func_800555A8 uses it at sp+0x18
+    // the texture window of the records set up here (Menu_DrawPanel fills it)
+    // R36: declared, unused; Menu_DrawPanel uses it at sp+0x18
     RECT tw;
     s32 i;
     s32 j;
@@ -1188,7 +1192,7 @@ void func_80054AA8( void )
 
 /*
 ================
-func_80054CD8
+Menu_PlacePanelPrims
 
 Places the primitives of rec on the panel rect (shifted by the screen offset of D_80134268):
 the draw area inside the frame (lower by buf times D_80134268.unk_E), the nine frame sprites by
@@ -1196,7 +1200,7 @@ the layout D_800C8774 (negative offsets and sizes count from the far edge), the 
 and the four shaded edges.
 ================
 */
-void func_80054CD8( menuPanelPrims_t *rec, RECT *rect, s32 buf )
+void Menu_PlacePanelPrims( menuPanelPrims_t *rec, RECT *rect, s32 buf )
 {
     RECT area;
     SPRT *sprt;
@@ -1245,12 +1249,12 @@ void func_80054CD8( menuPanelPrims_t *rec, RECT *rect, s32 buf )
 
 /*
 ================
-func_80055204
+Menu_SetPanelRect
 
 Places the panel at rect.
 ================
 */
-void func_80055204( menuPanel_t *panel, RECT *rect )
+void Menu_SetPanelRect( menuPanel_t *panel, RECT *rect )
 {
     panel->rect.x = rect->x;
     panel->rect.y = rect->y;
@@ -1260,10 +1264,10 @@ void func_80055204( menuPanel_t *panel, RECT *rect )
 
 /*
 ================
-func_80055234
+Menu_SetPanelBright
 ================
 */
-void func_80055234( menuPanel_t *panel, s16 bright )
+void Menu_SetPanelBright( menuPanel_t *panel, s16 bright )
 {
     panel->bright = bright;
 }
@@ -1281,12 +1285,12 @@ void func_8005523C( void )
 
 /*
 ================
-func_80055244
+Menu_SetupPanel
 
 Places the panel at rect with the given flags; without flag 0x10 it starts closed (state 6).
 ================
 */
-void func_80055244( menuPanel_t *panel, RECT *rect, s32 flags )
+void Menu_SetupPanel( menuPanel_t *panel, RECT *rect, s32 flags )
 {
     if ( !( flags & PANELF_START_OPEN ) ) {
         panel->state = PANEL_CLOSED;
@@ -1294,18 +1298,18 @@ void func_80055244( menuPanel_t *panel, RECT *rect, s32 flags )
         flags &= ~PANELF_START_OPEN;
     }
     panel->flags = flags;
-    func_80055204( panel, rect );
-    func_80055234( panel, 0x80 );
+    Menu_SetPanelRect( panel, rect );
+    Menu_SetPanelBright( panel, 0x80 );
 }
 
 /*
 ================
-func_8005529C
+Menu_AddPanel
 
 Adds the panel to the panel list D_8012CF20 and places it.
 ================
 */
-void func_8005529C( menuPanel_t *panel, s32 arg1, RECT *rect, s32 flags )
+void Menu_AddPanel( menuPanel_t *panel, s32 arg1, RECT *rect, s32 flags )
 {
     // Decision Q: two RECTs, the 0x10 bytes of retail's 0x28 frame that nothing reads; EU (cdk)
     // keeps the same 0x10 (make eucheck: source), and US and EU are exact with it.
@@ -1313,20 +1317,20 @@ void func_8005529C( menuPanel_t *panel, s32 arg1, RECT *rect, s32 flags )
     RECT rects[2];
 
     D_8012CF20[D_800D2658++] = panel;
-    func_80055244( panel, rect, flags );
+    Menu_SetupPanel( panel, rect, flags );
 }
 
 /*
 ================
-func_800552DC
+Menu_ConfigPanel
 
 Places the panel when rect is given; otherwise only sets its flags.
 ================
 */
-void func_800552DC( menuPanel_t *panel, RECT *rect, s32 flags )
+void Menu_ConfigPanel( menuPanel_t *panel, RECT *rect, s32 flags )
 {
     if ( rect ) {
-        func_80055244( panel, rect, flags );
+        Menu_SetupPanel( panel, rect, flags );
     } else {
         panel->flags = flags;
     }
@@ -1334,14 +1338,15 @@ void func_800552DC( menuPanel_t *panel, RECT *rect, s32 flags )
 
 /*
 ================
-func_8005530C
+Menu_OpenPanel
 ================
 */
-void func_8005530C( menuPanel_t *panel, RECT *rect, s32 flags )
+void Menu_OpenPanel( menuPanel_t *panel, RECT *rect, s32 flags )
 {
-    func_800552DC( panel, rect, flags );
+    Menu_ConfigPanel( panel, rect, flags );
     if ( panel->state != PANEL_OPEN ) {
-        panel->state = ( ( panel->flags & PANELF_HIDDEN ) == PANELF_HIDDEN ) ? PANEL_OPEN : PANEL_OPENING;
+        panel->state = ( ( panel->flags & PANELF_HIDDEN ) == PANELF_HIDDEN ) ? PANEL_OPEN
+                                                                             : PANEL_OPENING;
     }
     if ( D_800D2C50 & 4 ) {
         panel->state = PANEL_OPEN;
@@ -1350,12 +1355,12 @@ void func_8005530C( menuPanel_t *panel, RECT *rect, s32 flags )
 
 /*
 ================
-func_8005537C
+Menu_ClosePanel
 
 Starts closing the panel (state 4), unless it is closed already.
 ================
 */
-void func_8005537C( menuPanel_t *panel )
+void Menu_ClosePanel( menuPanel_t *panel )
 {
     if ( panel->state != PANEL_CLOSED ) {
         panel->state = PANEL_CLOSING;
@@ -1364,26 +1369,26 @@ void func_8005537C( menuPanel_t *panel )
 
 /*
 ================
-func_80055398
+Menu_IsPanelClosed
 ================
 */
-s32 func_80055398( menuPanel_t *panel )
+s32 Menu_IsPanelClosed( menuPanel_t *panel )
 {
     return panel->state == PANEL_CLOSED;
 }
 
 /*
 ================
-func_800553AC
+Menu_PanelOpening
 
 Panel state 1: opens the panel, at once with flag 8.
 ================
 */
-void func_800553AC( menuPanel_t *panel )
+void Menu_PanelOpening( menuPanel_t *panel )
 {
     if ( panel->flags & PANELF_INSTANT ) {
         panel->bright = 0x80;
-        func_8005546C( panel );
+        Menu_PanelOpen( panel );
     } else {
         panel->bright = 0;
         panel->state++;
@@ -1392,12 +1397,12 @@ void func_800553AC( menuPanel_t *panel )
 
 /*
 ================
-func_800553F8
+Menu_PanelFadeIn
 
 Panel state 2: fades the panel in.
 ================
 */
-void func_800553F8( menuPanel_t *panel )
+void Menu_PanelFadeIn( menuPanel_t *panel )
 {
     panel->bright = ( panel->bright + D_800D300C * 16 <= 0x80 ) ? panel->bright + D_800D300C * 16
                                                               : 0x80;
@@ -1409,28 +1414,28 @@ void func_800553F8( menuPanel_t *panel )
 
 /*
 ================
-func_8005546C
+Menu_PanelOpen
 
 Panel state 3: open.
 ================
 */
-void func_8005546C( menuPanel_t *panel )
+void Menu_PanelOpen( menuPanel_t *panel )
 {
     panel->state = PANEL_OPEN;
 }
 
 /*
 ================
-func_80055478
+Menu_PanelClosing
 
 Panel state 4: closes the panel, at once with flag 8.
 ================
 */
-void func_80055478( menuPanel_t *panel )
+void Menu_PanelClosing( menuPanel_t *panel )
 {
     if ( panel->flags & PANELF_INSTANT ) {
         panel->bright = 0;
-        func_80055508( panel );
+        Menu_PanelClosed( panel );
     } else {
         panel->bright = 0x80;
         panel->state++;
@@ -1439,12 +1444,12 @@ void func_80055478( menuPanel_t *panel )
 
 /*
 ================
-func_800554C4
+Menu_PanelFadeOut
 
 Panel state 5: fades the panel out.
 ================
 */
-void func_800554C4( menuPanel_t *panel )
+void Menu_PanelFadeOut( menuPanel_t *panel )
 {
     // R36: D_800D300C is unsigned, so the clamp at 0 compares unsigned and is always true (> 0
     // does not match); retail keeps only the test's volatile load. The test below clamps
@@ -1457,12 +1462,12 @@ void func_800554C4( menuPanel_t *panel )
 
 /*
 ================
-func_80055508
+Menu_PanelClosed
 
 Panel state 6: closed.
 ================
 */
-void func_80055508( menuPanel_t *panel )
+void Menu_PanelClosed( menuPanel_t *panel )
 {
     panel->bright = 0;
     panel->state = PANEL_CLOSED;
@@ -1470,13 +1475,13 @@ void func_80055508( menuPanel_t *panel )
 
 /*
 ================
-func_80055518
+Menu_StepPanels
 
 Steps every panel of the panel list through its state handler (states 1..5; a closed panel,
 state 6, rests).
 ================
 */
-void func_80055518( void )
+void Menu_StepPanels( void )
 {
     s32 i;
 
@@ -1489,7 +1494,7 @@ void func_80055518( void )
 
 /*
 ================
-func_800555A8
+Menu_DrawPanel
 
 Draws the panel into ot from its next primitive record of frame buffer buf: the nine frame
 sprites in its style (flags bits 14-15) unless flag 1 or 0x44, the background (dimmed by flag
@@ -1497,7 +1502,7 @@ sprites in its style (flags bits 14-15) unless flag 1 or 0x44, the background (d
 opaque; every other one semi-transparent.
 ================
 */
-void func_800555A8( menuPanel_t *panel, u_long *ot, s32 buf, s32 depth )
+void Menu_DrawPanel( menuPanel_t *panel, u_long *ot, s32 buf, s32 depth )
 {
     menuPanelPrims_t *rec;
     SPRT *sprt;
@@ -1513,7 +1518,7 @@ void func_800555A8( menuPanel_t *panel, u_long *ot, s32 buf, s32 depth )
     edgeOt = &ot[depth];
     semi = !( panel->state == PANEL_OPEN && !( panel->flags & PANELF_BG_DIM ) );
     rec = &D_800D30B0[buf][D_800D2D64++];
-    func_80054CD8( rec, &panel->rect, buf );
+    Menu_PlacePanelPrims( rec, &panel->rect, buf );
     if ( panel->state < PANEL_CLOSED && ( panel->flags & PANELF_CLIP ) ) {
         AddPrim( ot, &rec->area );
     }
@@ -1568,10 +1573,10 @@ void func_800555A8( menuPanel_t *panel, u_long *ot, s32 buf, s32 depth )
 
 /*
 ================
-func_80055944
+Menu_ClearSprites
 ================
 */
-void func_80055944( void )
+void Menu_ClearSprites( void )
 {
     D_800D265C = 0;
     D_800D2CB8 = 0;
@@ -1580,20 +1585,20 @@ void func_80055944( void )
 
 /*
 ================
-func_80055958
+Menu_GetSprite
 ================
 */
-menuSprite_t *func_80055958( s32 i )
+menuSprite_t *Menu_GetSprite( s32 i )
 {
     return D_8012F2C0[i];
 }
 
 /*
 ================
-func_80055970
+Menu_SetSpriteUV
 ================
 */
-void func_80055970( menuSprite_t *sprite, s32 u, s32 v )
+void Menu_SetSpriteUV( menuSprite_t *sprite, s32 u, s32 v )
 {
     sprite->u = u;
     sprite->v = v;
@@ -1601,10 +1606,10 @@ void func_80055970( menuSprite_t *sprite, s32 u, s32 v )
 
 /*
 ================
-func_8005597C
+Menu_SetSpritePos
 ================
 */
-void func_8005597C( menuSprite_t *sprite, s32 x, s32 y )
+void Menu_SetSpritePos( menuSprite_t *sprite, s32 x, s32 y )
 {
     sprite->x = x - D_800D2CB0;
     sprite->y = y - D_800D2CB8;
@@ -1612,10 +1617,10 @@ void func_8005597C( menuSprite_t *sprite, s32 x, s32 y )
 
 /*
 ================
-func_80055998
+Menu_SetSpriteSize
 ================
 */
-void func_80055998( menuSprite_t *sprite, s32 w, s32 h )
+void Menu_SetSpriteSize( menuSprite_t *sprite, s32 w, s32 h )
 {
     sprite->w = w;
     sprite->h = h;
@@ -1623,20 +1628,20 @@ void func_80055998( menuSprite_t *sprite, s32 w, s32 h )
 
 /*
 ================
-func_800559A4
+Menu_SetSpriteBright
 ================
 */
-void func_800559A4( menuSprite_t *sprite, s32 bright, s32 idx )
+void Menu_SetSpriteBright( menuSprite_t *sprite, s32 bright, s32 idx )
 {
     sprite->bright[idx] = bright;
 }
 
 /*
 ================
-func_800559B0
+Menu_ShowSprite
 ================
 */
-void func_800559B0( menuSprite_t *sprite, s32 on )
+void Menu_ShowSprite( menuSprite_t *sprite, s32 on )
 {
     if ( on ) {
         sprite->flags |= SPRF_SHOWN | SPRF_FADE;
@@ -1644,19 +1649,19 @@ void func_800559B0( menuSprite_t *sprite, s32 on )
         sprite->flags &= ~( SPRF_SHOWN | SPRF_FADE );
     }
     if ( sprite->flags & SPRF_SHOWN ) {
-        func_800559A4( sprite, 0xFF, 0 );
+        Menu_SetSpriteBright( sprite, 0xFF, 0 );
     }
 }
 
 /*
 ================
-func_80055A04
+Menu_AddSprite
 
 Adds the sprite to the sprite list and sets it up at pos with the 16x16 icon at tex (u, v, then
 the CLUT's x, y): per frame buffer a textured quad and a grey shade.
 ================
 */
-void func_80055A04( menuSprite_t *sprite, menuSpritePrims_t *prims, s16 *pos, s16 *tex )
+void Menu_AddSprite( menuSprite_t *sprite, menuSpritePrims_t *prims, s16 *pos, s16 *tex )
 {
     menuSpriteFrame_t *prim;
     s32 i;
@@ -1665,9 +1670,9 @@ void func_80055A04( menuSprite_t *sprite, menuSpritePrims_t *prims, s16 *pos, s1
         D_8012F2C0[D_800D265C] = sprite;
         D_8012F340[D_800D265C] = D_800D265C;
         sprite->flags = SPRF_SHADOW;
-        func_8005597C( sprite, pos[0], pos[1] );
-        func_80055998( sprite, 16, 16 );
-        func_80055970( sprite, tex[0], tex[1] );
+        Menu_SetSpritePos( sprite, pos[0], pos[1] );
+        Menu_SetSpriteSize( sprite, 16, 16 );
+        Menu_SetSpriteUV( sprite, tex[0], tex[1] );
         sprite->bright[1] = 0x80;
         sprite->bright[0] = 0x80;
         for ( i = 0; i < 2; i++ ) {
@@ -1689,24 +1694,24 @@ void func_80055A04( menuSprite_t *sprite, menuSpritePrims_t *prims, s16 *pos, s1
 
 /*
 ================
-func_80055B7C
+Menu_UnhoverSprite
 ================
 */
-void func_80055B7C( s32 i )
+void Menu_UnhoverSprite( s32 i )
 {
     D_8012F2C0[i]->flags &= ~SPRF_HOVER;
 }
 
 /*
 ================
-func_80055BA4
+Menu_HitSprite
 
 Finds the first shown sprite whose box holds x, y and marks it hovered (0x8000), clearing the
 mark on all others. Returns that sprite's index + 1 and keeps x, y relative to it in
 D_800D2CB0, D_800D2CB8; 0 when none.
 ================
 */
-s32 func_80055BA4( s32 x, s32 y )
+s32 Menu_HitSprite( s32 x, s32 y )
 {
     menuSprite_t *sprite;
     s32 hit;
@@ -1746,14 +1751,14 @@ s32 func_80055BA4( s32 x, s32 y )
 
 /*
 ================
-func_80055D04
+Menu_StepSprites
 
 Steps the sprites: a raised (0x4000) or hovered (0x8000) sprite moves to the front of the
 sprite order; a blinking one (0x2000) moves its brightness toward its target, a growing one
 (0x1000, 0x800) its width and height toward 16.
 ================
 */
-void func_80055D04( void )
+void Menu_StepSprites( void )
 {
     menuSprite_t *sprite;
     s32 i;
@@ -1807,7 +1812,7 @@ void func_80055D04( void )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_80056068);
+INCLUDE_ASM("asm/main/nonmatchings/41554", Menu_DrawSprites);
 #ifdef NON_MATCHING
 // not exact (draft, 32 words): registers only. global-alloc takes dx (prio 8627) before du
 // (8571), so dx gets $a1 and du $a2; retail has du $a1, dx $a2 in both loops. The permuter
@@ -1823,14 +1828,14 @@ INCLUDE_ASM("asm/main/nonmatchings/41554", func_80056068);
 // (separate pseudos for the shade loop): worse (45)
 /*
 ================
-func_80056068
+Menu_DrawSprites
 
 Draws the shown sprites (flag 1) into ot from their primitives of frame buffer buf: the icons
 (unless flag 2, semi-transparent with flag 4), sized around their centre, then the texture
 window, then the shades of the sprites with flag 8, a layer deeper unless hovered.
 ================
 */
-void func_80056068( u_long *ot, s32 buf )
+void Menu_DrawSprites( u_long *ot, s32 buf )
 {
     menuSprite_t *sprite;
     menuSpriteFrame_t *prim;
@@ -1926,12 +1931,12 @@ void func_80056068( u_long *ot, s32 buf )
 
 /*
 ================
-func_80056500
+Menu_ClearWindows
 
 Empties the window list and the window stack.
 ================
 */
-void func_80056500( void )
+void Menu_ClearWindows( void )
 {
     D_800D2660 = 0;
     D_800D2F60 = 0;
@@ -1939,24 +1944,24 @@ void func_80056500( void )
 
 /*
 ================
-func_80056510
+Menu_AddWindow
 
 Adds the window to the window list, places its panel and sends it message 0 (set up). Returns
 the window's index in the list.
 
 BUG: the callers' prototype (menu_window.h) has an s16 flags and this definition an int, out of
-sight of it: the callers (472B0 func_80058610, 7EDCC func_80090A9C) sign-extend flags to a short,
-and the body passes it on to func_8005529C without extending it again.
+sight of it: the callers (472B0 Menu_InitMainMenu, 7EDCC func_80090A9C) sign-extend flags to a
+short, and the body passes it on to Menu_AddPanel without extending it again.
 guess: decision T. The other source with the same bytes in US and EU is an s32 prototype with
 (s16)( unk_8 | 0x8 ) at the four calls; four casts nobody needed read less like the original.
 ================
 */
 // RULE-EXCEPTION: R25, a definition that does not match its callers' prototype (see above)
-s32 func_80056510( menuWindow_t *win, s32 (*fn)(), RECT *rect, s32 flags )
+s32 Menu_AddWindow( menuWindow_t *win, s32 (*fn)(), RECT *rect, s32 flags )
 {
     D_8012F978[D_800D2660] = win;
     D_8012FA18[D_800D2660] = D_800D2660;
-    func_8005529C( &win->panel, 0, rect, flags );
+    Menu_AddPanel( &win->panel, 0, rect, flags );
     win->flags = 0;
     win->mode = 0;
     win->top = 0;
@@ -1969,20 +1974,20 @@ s32 func_80056510( menuWindow_t *win, s32 (*fn)(), RECT *rect, s32 flags )
 
 /*
 ================
-func_800565A8
+Menu_UnhoverWindow
 ================
 */
-void func_800565A8( s32 i )
+void Menu_UnhoverWindow( s32 i )
 {
     D_8012F978[i]->flags &= ~WINF_HOVER;
 }
 
 /*
 ================
-func_800565D0
+Menu_MoveWindow
 ================
 */
-void func_800565D0( s32 i, s32 x, s32 y )
+void Menu_MoveWindow( s32 i, s32 x, s32 y )
 {
     menuWindow_t *win;
 
@@ -1993,14 +1998,14 @@ void func_800565D0( s32 i, s32 x, s32 y )
 
 /*
 ================
-func_800565FC
+Menu_HitWindow
 
 Finds the first shown, unclosed window whose box holds x, y and marks it hovered
 (0x20000000), clearing the mark on all others. Returns minus (that window's index + 1) and keeps
 x, y relative to it in D_800D2CF0, D_800D2CFC; 0 when none.
 ================
 */
-s32 func_800565FC( s32 x, s32 y )
+s32 Menu_HitWindow( s32 x, s32 y )
 {
     menuWindow_t *win;
     s32 hit;
@@ -2016,7 +2021,7 @@ s32 func_800565FC( s32 x, s32 y )
         dx = ABS( x - ( win->panel.rect.x + win->panel.rect.w / 2 ) );
         dy = ABS( y - ( win->panel.rect.y + win->panel.rect.h / 2 ) );
         if ( win->flags & WINF_SHOWN ) {
-            if ( !func_80055398( &win->panel ) && dx < win->panel.rect.w / 2
+            if ( !Menu_IsPanelClosed( &win->panel ) && dx < win->panel.rect.w / 2
                  && dy < win->panel.rect.h / 2 && !hit ) {
                 hit = id + 1;
                 win->flags |= WINF_HOVER;
@@ -2037,13 +2042,13 @@ s32 func_800565FC( s32 x, s32 y )
 
 /*
 ================
-func_80056808
+Menu_SortWindows
 
 Reorders the window list D_8012FA18: windows with flag 0x40000000 move to the front, in their
 order, and the first window with flag 0x20000000 moves to the very front.
 ================
 */
-void func_80056808( void )
+void Menu_SortWindows( void )
 {
     s32 front;
     s32 i;
@@ -2084,13 +2089,13 @@ void func_80056808( void )
 
 /*
 ================
-func_80056990
+Menu_DrawWindows
 
 Draws the windows in list order, on the scratchpad stack: each shown window (flag 0x80000000)
 gets messages 4 and 5 with the OT. An open window without flag 0x40000000 dims to 0x60.
 ================
 */
-void func_80056990( u_long *ot, s32 arg1 )
+void Menu_DrawWindows( u_long *ot, s32 arg1 )
 {
     menuWindow_t *win;
     s32 i;
@@ -2100,7 +2105,7 @@ void func_80056990( u_long *ot, s32 arg1 )
     }
     if ( D_800D2C50 & 4 ) {
         if ( D_800D2C64->unk_0 > 0 ) {
-            func_80057C90( ot, arg1 );
+            Menu_DrawHelp( ot, arg1 );
         }
         D_800D2F04 = SetSp( 0x1F8003C0 );
         for ( i = 0; i < D_800D2660; i++ ) {
@@ -2126,12 +2131,12 @@ void func_80056990( u_long *ot, s32 arg1 )
 
 /*
 ================
-func_80056B0C
+Menu_WindowCovers
 
 Returns 1 when an open window (flag 0x80000000, state 3) holds the box x0, y0 to x1, y1.
 ================
 */
-s32 func_80056B0C( s32 x0, s32 y0, s32 x1, s32 y1 )
+s32 Menu_WindowCovers( s32 x0, s32 y0, s32 x1, s32 y1 )
 {
     menuWindow_t *win;
     s32 i;
@@ -2149,33 +2154,33 @@ s32 func_80056B0C( s32 x0, s32 y0, s32 x1, s32 y1 )
 
 /*
 ================
-func_80056BE0
+Menu_FrontWindowX
 ================
 */
-s32 func_80056BE0( void )
+s32 Menu_FrontWindowX( void )
 {
     return D_8012F978[D_8012FA18[0]]->panel.rect.x;
 }
 
 /*
 ================
-func_80056C0C
+Menu_FrontWindowY
 ================
 */
-s32 func_80056C0C( void )
+s32 Menu_FrontWindowY( void )
 {
     return D_8012F978[D_8012FA18[0]]->panel.rect.y;
 }
 
 /*
 ================
-func_80056C38
+Menu_InitPrimPools
 
 Sets up the primitive pools of both frame buffers: the sprites, the draw modes and the window
 frames (white and dark border lines, the frame sprite, a grey semi-transparent background).
 ================
 */
-void func_80056C38( void )
+void Menu_InitPrimPools( void )
 {
     menuCursorPrims_t *frame;
     SPRT *sprt;
@@ -2261,12 +2266,12 @@ void func_80056C38( void )
 
 /*
 ================
-func_8005708C
+Menu_BeginFrame
 
 Starts a frame: rewinds the primitive pools to this frame buffer's half and clears their counts.
 ================
 */
-void func_8005708C( void )
+void Menu_BeginFrame( void )
 {
     D_800D2664 = 0;
     D_800D2668 = 0;
@@ -2284,55 +2289,55 @@ void func_8005708C( void )
 
 /*
 ================
-func_8005715C
+Menu_OpenHelp
 
 Opens the message panel of D_800D2C64 on text at x, y, w, h; with show set, draws the text
 right away.
 ================
 */
-void func_8005715C( char *text, s32 show, s32 x, s32 y, s32 w, s32 h, s32 flags )
+void Menu_OpenHelp( char *text, s32 show, s32 x, s32 y, s32 w, s32 h, s32 flags )
 {
     RECT rect;
 
     D_800D2C64->unk_0 = 1;
     D_800D2C64->unk_4 = text;
     if ( show ) {
-        func_800540F4( (u8 *)text, 0, 500, 30, 0, D_800D2558 | 0x300 );
+        Menu_DrawText( (u8 *)text, 0, 500, 30, 0, D_800D2558 | 0x300 );
     }
     setRECT( &rect, x, y, w, h );
-    func_8005530C( &D_800D2C64->unk_8, &rect, flags );
+    Menu_OpenPanel( &D_800D2C64->unk_8, &rect, flags );
 }
 
 /*
 ================
-func_80057208
+Menu_CloseHelp
 ================
 */
-void func_80057208( void )
+void Menu_CloseHelp( void )
 {
     D_800D2C64->unk_0 = -1;
-    func_8005537C( &D_800D2C64->unk_8 );
+    Menu_ClosePanel( &D_800D2C64->unk_8 );
 }
 
 /*
 ================
-func_80057238
+Menu_IsHelpClosed
 ================
 */
-s32 func_80057238( void )
+s32 Menu_IsHelpClosed( void )
 {
-    return func_80055398( &D_800D2C64->unk_8 );
+    return Menu_IsPanelClosed( &D_800D2C64->unk_8 );
 }
 
 /*
 ================
-func_80057260
+Menu_SetSprt
 
 Sets up sprt as a w x h sprite at x, y in the current panel, in the panel's brightness, and adds
 it to the current OT. Returns the next sprite.
 ================
 */
-SPRT *func_80057260( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clutX, s32 clutY, SPRT *sprt )
+SPRT *Menu_SetSprt( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clutX, s32 clutY, SPRT *sprt )
 {
     sprt->r0 = sprt->g0 = sprt->b0 = D_800D29DC->bright;
     sprt->x0 = D_80134268.unk_8 + ( D_800D29DC->rect.x + x );
@@ -2348,45 +2353,45 @@ SPRT *func_80057260( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clutX, s32 cl
 
 /*
 ================
-func_80057310
+Menu_DrawSprt
 
 Draws a sprite from the sprite pool D_800D2DA4.
 ================
 */
-void func_80057310( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clutX, s32 clutY )
+void Menu_DrawSprt( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clutX, s32 clutY )
 {
     SPRT *next;
 
-    next = func_80057260( x, y, w, h, u, v, clutX, clutY, D_800D2DA4 );
+    next = Menu_SetSprt( x, y, w, h, u, v, clutX, clutY, D_800D2DA4 );
     D_800D2668 += next - D_800D2DA4;
     D_800D2DA4 = next;
 }
 
 /*
 ================
-func_80057394
+Menu_DrawSprtFade
 
 Draws a sprite; a panel that is fading uses this frame's single sprite D_800DBCF0 instead of
 the pool.
 ================
 */
-void func_80057394( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clutX, s32 clutY )
+void Menu_DrawSprtFade( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clutX, s32 clutY )
 {
     if ( D_800D29DC->bright == 0x80 ) {
-        func_80057310( x, y, w, h, u, v, clutX, clutY );
+        Menu_DrawSprt( x, y, w, h, u, v, clutX, clutY );
     } else {
-        func_80057260( x, y, w, h, u, v, clutX, clutY, D_800DBCF0[D_80104F00.unk_8] );
+        Menu_SetSprt( x, y, w, h, u, v, clutX, clutY, D_800DBCF0[D_80104F00.unk_8] );
     }
 }
 
 /*
 ================
-func_80057424
+Menu_SetTPage
 
 Adds a draw mode with the texture page at VRAM x, y to the current OT.
 ================
 */
-void func_80057424( s32 x, s32 y )
+void Menu_SetTPage( s32 x, s32 y )
 {
     DR_MODE *mode;
 
@@ -2400,14 +2405,14 @@ void func_80057424( s32 x, s32 y )
 
 /*
 ================
-func_800574CC
+Menu_DrawCursor
 
 Draws a w x h window frame at x, y in the current panel from the frame pool D_800D2DAC: flag 1
 (or flags of 1000 and up) a shaded box with a raised border one pixel out, else flag 2 an
 inset border with the frame sprite.
 ================
 */
-void func_800574CC( s32 x, s32 y, s32 w, s32 h, s32 flags )
+void Menu_DrawCursor( s32 x, s32 y, s32 w, s32 h, s32 flags )
 {
     menuPanel_t *panel;
     menuCursorPrims_t *frame;
@@ -2470,7 +2475,7 @@ void func_800574CC( s32 x, s32 y, s32 w, s32 h, s32 flags )
     D_800D2DAC = frame;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/41554", func_80057704);
+INCLUDE_ASM("asm/main/nonmatchings/41554", Menu_Printf);
 #ifdef NON_MATCHING
 // not exact (draft, 20 words, all from two linked 2.7.2 artefacts): retail's frame is 8 bytes
 // larger (unread; make why: artefact, cdk frames agree) and it copies D_800D2554.unk_0 into a
@@ -2481,14 +2486,14 @@ INCLUDE_ASM("asm/main/nonmatchings/41554", func_80057704);
 // while ( ( c = *p++ ) != 0 ), setRGB0. Open.
 /*
 ================
-func_80057704
+Menu_Printf
 
 Prints fmt at x, y in the current panel from the text sprite pool D_800D2DB4, in palette
 colour of the font CLUTs, D_800D2554 pixels per character (negative: double-byte characters
 show as '*'). With digits set, the digits and ' ', '/', '%' come from the small digit font.
 ================
 */
-void func_80057704( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
+void Menu_Printf( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
 {
     va_list args;
     SPRT *sprt;
@@ -2576,21 +2581,21 @@ void func_80057704( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
 
 /*
 ================
-func_80057A7C
+Menu_DrawScrollMark
 ================
 */
-void func_80057A7C( s32 y )
+void Menu_DrawScrollMark( s32 y )
 {
-    func_80057310( D_800D29DC->rect.w - 11, y, 12, 12, 24, 180, 96, 499 );
-    func_80057424( 832, 256 );
+    Menu_DrawSprt( D_800D29DC->rect.w - 11, y, 12, 12, 24, 180, 96, 499 );
+    Menu_SetTPage( 832, 256 );
 }
 
 /*
 ================
-func_80057ADC
+Menu_SetDrawTarget
 ================
 */
-void func_80057ADC( u_long *ot, menuPanel_t *panel )
+void Menu_SetDrawTarget( u_long *ot, menuPanel_t *panel )
 {
     D_800D29D8 = ot;
     D_800D29DC = panel;
@@ -2598,12 +2603,12 @@ void func_80057ADC( u_long *ot, menuPanel_t *panel )
 
 /*
 ================
-func_80057AEC
+Menu_DrawSemiSprt
 
-func_80057260 on the sprite pool D_800D2DBC.
+Menu_SetSprt on the sprite pool D_800D2DBC.
 ================
 */
-void func_80057AEC( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clutX, s32 clutY )
+void Menu_DrawSemiSprt( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clutX, s32 clutY )
 {
     menuPanel_t *panel;
     SPRT *sprt;
@@ -2628,12 +2633,12 @@ void func_80057AEC( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clutX, s32 clu
 
 /*
 ================
-func_80057BDC
+Menu_SetSemiTPage
 
-func_80057424 on the draw mode pool D_800D2DC8.
+Menu_SetTPage on the draw mode pool D_800D2DC8.
 ================
 */
-void func_80057BDC( s32 x, s32 y )
+void Menu_SetSemiTPage( s32 x, s32 y )
 {
     DR_MODE *mode;
     u_long *ot;
@@ -2649,25 +2654,25 @@ void func_80057BDC( s32 x, s32 y )
 
 /*
 ================
-func_80057C90
+Menu_DrawHelp
 ================
 */
-void func_80057C90( u_long *ot, s32 arg1 )
+void Menu_DrawHelp( u_long *ot, s32 arg1 )
 {
-    func_80057ADC( ot, &D_800D2C64->unk_8 );
-    func_80057310( 16, 10, 240, 12, 0, 244, 960, 271 );
-    func_80057424( 0, 500 );
-    func_800555A8( &D_800D2C64->unk_8, ot, arg1, 0 );
+    Menu_SetDrawTarget( ot, &D_800D2C64->unk_8 );
+    Menu_DrawSprt( 16, 10, 240, 12, 0, 244, 960, 271 );
+    Menu_SetTPage( 0, 500 );
+    Menu_DrawPanel( &D_800D2C64->unk_8, ot, arg1, 0 );
 }
 
 /*
 ================
-func_80057D28
+Menu_AddPanels
 
 Adds count panels to the panel list, placed at rects relative to base.
 ================
 */
-void func_80057D28( menuPanel_t *base, menuPanel_t *panels, RECT *rects, s32 flags, s32 count )
+void Menu_AddPanels( menuPanel_t *base, menuPanel_t *panels, RECT *rects, s32 flags, s32 count )
 {
     RECT rect;
 
@@ -2676,36 +2681,36 @@ void func_80057D28( menuPanel_t *base, menuPanel_t *panels, RECT *rects, s32 fla
         rect.y = rects[count].y + base->rect.y;
         rect.w = rects[count].w;
         rect.h = rects[count].h;
-        func_8005529C( &panels[count], 0, &rect, flags );
+        Menu_AddPanel( &panels[count], 0, &rect, flags );
     }
 }
 
 /*
 ================
-func_80057DEC
+Menu_OpenWindow
 
 Opens the window's count panels, then the window itself, each with its own flags.
 ================
 */
-void func_80057DEC( menuWindow_t *win, menuPanel_t *panels, s32 count )
+void Menu_OpenWindow( menuWindow_t *win, menuPanel_t *panels, s32 count )
 {
     while ( --count >= 0 ) {
-        func_8005530C( &panels[count], NULL, panels[count].flags );
+        Menu_OpenPanel( &panels[count], NULL, panels[count].flags );
     }
-    func_8005530C( &win->panel, NULL, win->panel.flags );
+    Menu_OpenPanel( &win->panel, NULL, win->panel.flags );
 }
 
 /*
 ================
-func_80057E68
+Menu_CloseWindow
 
 Closes the window's count panels, then the window itself.
 ================
 */
-void func_80057E68( menuWindow_t *win, menuPanel_t *panels, s32 count )
+void Menu_CloseWindow( menuWindow_t *win, menuPanel_t *panels, s32 count )
 {
     while ( --count >= 0 ) {
-        func_8005537C( &panels[count] );
+        Menu_ClosePanel( &panels[count] );
     }
-    func_8005537C( &win->panel );
+    Menu_ClosePanel( &win->panel );
 }

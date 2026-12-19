@@ -4102,7 +4102,7 @@ void *func_800A6510( s32 i )
 ================
 func_800A6548
 
-Sets up the menu block: its panels (func_8005529C) and those of 966F8 and 97C70, the file and
+Sets up the menu block: its panels (Menu_AddPanel) and those of 966F8 and 97C70, the file and
 card of the load and save menus, the colour square D_8011FAA8 and the outlines D_80113630 of
 both frames; the menu stack starts empty
 ================
@@ -4113,20 +4113,21 @@ void func_800A6548( void )
     s32         i;
     s32         j;
 
-    func_8005529C( &D_800E0560, 0, &D_800D28F4, 0 );
-    func_8005529C( &D_80104420, 0, &D_800D28FC, 0 );
-    func_8005529C( &D_80104440, 0, &D_800D2904, 0 );
-    func_8005529C( &D_8012F2A8, 0, &D_800D290C, PANELF_NO_BODY );
+    Menu_AddPanel( &D_800E0560, 0, &D_800D28F4, 0 );
+    Menu_AddPanel( &D_80104420, 0, &D_800D28FC, 0 );
+    Menu_AddPanel( &D_80104440, 0, &D_800D2904, 0 );
+    Menu_AddPanel( &D_8012F2A8, 0, &D_800D290C, PANELF_NO_BODY );
     func_800A792C();
     func_800A8890();
-    func_8005529C( &D_8012DB20, 0, &D_800D28DC, PANELF_NO_SHADOW | PANELF_INSTANT );
-    func_8005529C( &D_8012DB78, 0, &D_800D28E4, PANELF_NO_SHADOW | PANELF_INSTANT );
-    func_8005529C( &D_8012DB90, 0, &D_800D28EC, PANELF_NO_SHADOW | PANELF_INSTANT | PANELF_STYLE( 1 ) );
-    func_8005529C( &D_800DFE48, 0, &D_800D2914, PANELF_INSTANT );
-    func_8005529C( &D_800DFE60, 0, &D_800D291C, PANELF_INSTANT );
-    func_8005529C( &D_800DFE80, 0, &D_800D2924, PANELF_INSTANT );
+    Menu_AddPanel( &D_8012DB20, 0, &D_800D28DC, PANELF_NO_SHADOW | PANELF_INSTANT );
+    Menu_AddPanel( &D_8012DB78, 0, &D_800D28E4, PANELF_NO_SHADOW | PANELF_INSTANT );
+    Menu_AddPanel( &D_8012DB90, 0, &D_800D28EC,
+                   PANELF_NO_SHADOW | PANELF_INSTANT | PANELF_STYLE( 1 ) );
+    Menu_AddPanel( &D_800DFE48, 0, &D_800D2914, PANELF_INSTANT );
+    Menu_AddPanel( &D_800DFE60, 0, &D_800D291C, PANELF_INSTANT );
+    Menu_AddPanel( &D_800DFE80, 0, &D_800D2924, PANELF_INSTANT );
     for ( i = 0; i < 3; i++ ) {
-        func_8005529C( &D_80114DF0[i], 0, &D_800CAC6C[i], PANELF_INSTANT );
+        Menu_AddPanel( &D_80114DF0[i], 0, &D_800CAC6C[i], PANELF_INSTANT );
     }
     D_800D2C40 = 0;
     D_800D2C4A = 0;

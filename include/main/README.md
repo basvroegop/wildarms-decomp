@@ -56,7 +56,7 @@ its `prefix_topic.c` name.
 | `281D4.h` | the actor records and `func_8003ADE8` (the actor definitions and areas the map points at are in `game_state.h`) | 281D4 |
 | `2D704.h` | its prototypes | 2D704 |
 | `33EE8.h` | the character, entry and list helpers | 33EE8 |
-| `472B0.h` | the main menu and the window helpers the menu units share (`func_80057FF0` cursor, `func_800584F8`, `func_8005852C`); its data and sbss | 472B0 |
+| `472B0.h` | the main menu and the window helpers the menu units share (`Menu_MoveCursor` cursor, `Menu_WinSetup`, `Menu_WinDrawPanels`); its data and sbss | 472B0 |
 | `48D0C.h`, `4A38C.h`, `4E220.h` | the party menu frame and the main menu's windows (48D0C was split into these three files): panels, rect lists, handler tables, interim string symbols | the unit |
 | `4F968.h` | the menu pages of the settings block | 4F968 |
 | `55710.h` | its prototypes, the frame counter `D_800D3034` | 55710 |

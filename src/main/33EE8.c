@@ -564,7 +564,7 @@ void func_800458D0( s32 slot )
     s32 id;
 
     id = D_80133DD8.unk_8.unk_0[slot];
-    func_800540F4( D_80011ABC[id], 0, 500, 12, 0, func_80045FEC( &D_80133DD8.unk_14[id] ) | 0x300 );
+    Menu_DrawText( D_80011ABC[id], 0, 500, 12, 0, func_80045FEC( &D_80133DD8.unk_14[id] ) | 0x300 );
 }
 
 /*
@@ -580,7 +580,7 @@ into it. R36: an implicit-int definition that falls off its end (no return value
 // RULE-EXCEPTION: R25, an int with no return value: 4A38C's func_8005C130 schedules its
 // func_8005C05C call and the scale stores only as GCC does when a later callee returns a value
 // (exact in US and EU only then). guess: this callee (decision T); func_8005C054 or
-// func_80057DEC as s32 gives the same bytes everywhere. Chosen because it builds the list and
+// Menu_OpenWindow as s32 gives the same bytes everywhere. Chosen because it builds the list and
 // its count D_800D2D5A, which its callers read, the most likely of the three to have returned one
 s32 func_80045954( menuWindow_t *win, s32 slot )
 {
@@ -3971,7 +3971,7 @@ void func_8004BF6C( void )
     D_800D2F90 = D_800C85A4;
     D_800D2FB8 = 0;
     D_800D2F9C = D_800D2558 | 0x300;
-    func_8005529C( &D_80117A18, 0, &D_800C85A4[4], PANELF_INSTANT );
+    Menu_AddPanel( &D_80117A18, 0, &D_800C85A4[4], PANELF_INSTANT );
 }
 
 /*
@@ -4165,9 +4165,9 @@ s32 func_8004C454( void )
         D_8012CC18.lineCount = 0;
     }
     if ( D_8012D108.unk_4->panel.state == PANEL_OPEN ) {
-        func_8005530C( &D_8012D108.unk_4->panel, D_800D2F90, D_800D2FB8 | 0x30 );
+        Menu_OpenPanel( &D_8012D108.unk_4->panel, D_800D2F90, D_800D2FB8 | 0x30 );
     } else {
-        func_8005530C( &D_8012D108.unk_4->panel, D_800D2F90, D_800D2FB8 | 0x20 );
+        Menu_OpenPanel( &D_8012D108.unk_4->panel, D_800D2F90, D_800D2FB8 | 0x20 );
     }
     return -1;
 }
@@ -4183,12 +4183,12 @@ for it to close and closes the box (-1, done)
 s32 func_8004C660( s32 op )
 {
     if ( op == 5 ) {
-        if ( func_80055398( &D_8012D108.unk_4->panel ) ) {
-            func_80052684( D_8012D108.unk_4 );
+        if ( Menu_IsPanelClosed( &D_8012D108.unk_4->panel ) ) {
+            Menu_CloseTextBox( D_8012D108.unk_4 );
             op = -1;
         }
     } else {
-        func_8005537C( &D_8012D108.unk_4->panel );
+        Menu_ClosePanel( &D_8012D108.unk_4->panel );
         op = 5;
     }
     return op;
@@ -4222,9 +4222,9 @@ s32 func_8004C6DC( s32 op )
                 D_8012CC18.unk_B2 = func_8005403C( D_800D2F9C );
                 D_8012CC18.unk_B2 = ( D_8012CC18.unk_B2 / 16 + ( ( D_8012CC18.unk_B2 % 16 ) != 0 ) ) * 16;
                 D_800C85A4[3].w = D_8012CC18.unk_B2 + 16;
-                func_8005530C( &D_8012CC18.unk_20, &D_800C85A4[3], 0 );
+                Menu_OpenPanel( &D_8012CC18.unk_20, &D_800C85A4[3], 0 );
                 if ( D_8010E154 != 0 ) {
-                    func_8005530C( &D_80117A18, &D_800C85A4[6], PANELF_INSTANT );
+                    Menu_OpenPanel( &D_80117A18, &D_800C85A4[6], PANELF_INSTANT );
                 }
                 D_8012CC18.unk_B0 = D_8012D108.unk_4->unk_9E - 1;
                 func_800641E0( 24 );
@@ -4261,14 +4261,14 @@ s32 func_8004C6DC( s32 op )
                 break;
             case 1:
             case 2:
-                func_8005537C( &D_8012CC18.unk_20 );
+                Menu_ClosePanel( &D_8012CC18.unk_20 );
                 if ( D_8010E154 != 0 ) {
-                    func_8005537C( &D_80117A18 );
+                    Menu_ClosePanel( &D_80117A18 );
                 }
                 D_8012CC18.unk_B0 = 3;
                 break;
             case 3:
-                if ( func_80055398( &D_8012CC18.unk_20 ) ) {
+                if ( Menu_IsPanelClosed( &D_8012CC18.unk_20 ) ) {
                     D_8012CC18.unk_B0 = 4;
                     op = -2;
                 }
@@ -4277,7 +4277,7 @@ s32 func_8004C6DC( s32 op )
             break;
         }
     } else {
-        func_800525DC( D_8012D108.unk_4, (char *)D_8012D108.unk_0, D_800D2F90, D_800D2F9C );
+        Menu_OpenTextBox( D_8012D108.unk_4, (char *)D_8012D108.unk_0, D_800D2F90, D_800D2F9C );
         op = 7;
         if ( func_8004BFCC() ) {
             op = -2;
@@ -5808,7 +5808,7 @@ s32 func_8004F9D8( void )
     D_8012D108.unk_56 = noTenths;
     if ( start == end ) {
         D_8012D108.unk_54 = 0;
-        func_8005537C( &D_80117A18 );
+        Menu_ClosePanel( &D_80117A18 );
     } else {
         if ( start < end ) {
             D_8012D108.unk_54 = 1;
@@ -5826,9 +5826,9 @@ s32 func_8004F9D8( void )
             D_8012D108.unk_5C = D_8012D108.unk_5C;
         }
         if ( noTenths ) {
-            func_8005530C( &D_80117A18, &D_800C85A4[4], PANELF_INSTANT );
+            Menu_OpenPanel( &D_80117A18, &D_800C85A4[4], PANELF_INSTANT );
         } else {
-            func_8005530C( &D_80117A18, &D_800C85A4[5], PANELF_INSTANT );
+            Menu_OpenPanel( &D_80117A18, &D_800C85A4[5], PANELF_INSTANT );
         }
     }
     return -2;
