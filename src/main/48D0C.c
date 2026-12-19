@@ -245,17 +245,17 @@ s32 func_8005A208( menuWindow_t *win )
         case 1:
             D_800D2C88 = 1;
             switch ( win->menu ) {
-            case 3:
-                result = WINR_OPEN | 3;
+            case MENU_SKILL:
+                result = WINR_OPEN | MENU_SKILL;
                 break;
-            case 4:
-                result = WINR_OPEN | 4;
+            case MENU_EQUIP:
+                result = WINR_OPEN | MENU_EQUIP;
                 break;
-            case 6:
-                result = WINR_OPEN | 6;
+            case MENU_AUTO_BATTLE:
+                result = WINR_OPEN | MENU_AUTO_BATTLE;
                 break;
-            case 7:
-                result = WINR_OPEN | 7;
+            case MENU_STATUS:
+                result = WINR_OPEN | MENU_STATUS;
                 break;
             default:
                 result = WINR_ACTION;
@@ -286,7 +286,7 @@ s32 func_8005A208( menuWindow_t *win )
         case 2:
             D_800D2C58->unk_4 = -1;
             result = WINR_BACK;
-            win->mode = ( win->menu != 1 ) ? 901 : 0;
+            win->mode = ( win->menu != MENU_ITEM ) ? 901 : 0;
             break;
         case 3:
             break;
@@ -335,7 +335,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
         pick = win->mode == 902 || win->mode == 903;
         if ( pick ) {
             word = 0;
-            if ( win->menu == 1 && D_80133DD8.unk_274[D_800D2C58->unk_C] != 0 ) {
+            if ( win->menu == MENU_ITEM && D_80133DD8.unk_274[D_800D2C58->unk_C] != 0 ) {
                 word = D_80133DD8.unk_174[D_800D2C58->unk_C] == 0xF0;
             }
         }
@@ -409,7 +409,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
         if ( pick ) {
             id = D_80133DD8.unk_8.unk_0[win->cursor[1]];
             func_80046274( &D_80133DD8.unk_14[id], -1, -1 );
-            if ( win->menu == 1 && D_80133DD8.unk_274[D_800D2C58->unk_C] != 0 ) {
+            if ( win->menu == MENU_ITEM && D_80133DD8.unk_274[D_800D2C58->unk_C] != 0 ) {
                 if ( word ) {
                     // the width of the word: a flat index into the 7-byte rows and a test at
                     // the top, as func_8005E17C
@@ -463,7 +463,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
                 Menu_DrawCursor( 8, win->cursor[0] * 48 | 8, 112, 48, 1 );
             }
             if ( win->mode == 902 || win->mode == 903 ) {
-                if ( win->menu != 1 ) {
+                if ( win->menu != MENU_ITEM ) {
                     Menu_DrawCursor( 8, win->cursor[0] * 48 | 8, 112, 48, 1 );
                 }
                 if ( win->flags & WINF_SELECT_ALL ) {
@@ -492,12 +492,12 @@ menuWindowHandler_t D_800C8948[6] = {
 
 /*
 ================
-func_8005AF50
+Menu_PartyWindow
 
 Window message dispatcher: runs handler msg of D_800C8948
 ================
 */
-void func_8005AF50( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
+void Menu_PartyWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800C8948[msg]( win, arg2, arg3, D_800DC8D8, D_800C8938, 2, 2 );
 }

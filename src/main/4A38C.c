@@ -340,12 +340,12 @@ menuWindowHandler_t D_800C8960[6] = {
 
 /*
 ================
-func_8005BB6C
+Menu_ItemWindow
 
 Window message dispatcher: runs handler msg of D_800C8960 (no panels, no rects)
 ================
 */
-void func_8005BB6C( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
+void Menu_ItemWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800C8960[msg]( win, arg2, arg3, D_800D29E0_panels, D_800C8960_rects, 0, 2 );
 }
@@ -1073,12 +1073,12 @@ menuWindowHandler_t D_800C89A0[6] = {
 
 /*
 ================
-func_8005D59C
+Menu_SkillWindow
 
 Window message dispatcher: runs handler msg of D_800C89A0
 ================
 */
-void func_8005D59C( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
+void Menu_SkillWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800C89A0[msg]( win, arg2, arg3, D_800DC908, D_800C8990, 2, 2 );
 }

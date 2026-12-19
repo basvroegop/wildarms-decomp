@@ -85,6 +85,21 @@ enum {
 // leading arguments it uses of (window, arg, arg, panels, rects, panel count, arg6)
 typedef void (*menuWindowHandler_t)();
 
+// The menus of the field menu's six icons (menuSprite_t menu, handed on as menuWindow_t menu).
+// Named after the icon captions D_80011B74 ("Item: Use item", "Skill: Use innate skill", "Equip:
+// Equip weapons and armor", "Auto Battle: Form battle plans", "Status: Display status", "Options:
+// Adjust options"), by the menu each icon of D_800C87F0 opens. The value is also the index of the
+// menu's window in D_8012F738: Item and Options open theirs directly, the others through the party
+// window D_8012F738[0] (func_8005A208 returns WINR_OPEN | menu). 2 and 5 are other windows
+enum {
+    MENU_ITEM = 1,
+    MENU_SKILL = 3,
+    MENU_EQUIP,
+    MENU_AUTO_BATTLE = 6,
+    MENU_STATUS,
+    MENU_OPTIONS
+};
+
 // A menu window (invented name, R7): a panel with a message dispatcher, a mode and a cursor (used
 // by 472B0, 48D0C, 4A38C, 4E220, 4F968, 515FC, 53710, 7EDCC, 827E4, 83188, 97C70)
 typedef struct menuWindow_s {

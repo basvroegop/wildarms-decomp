@@ -1297,6 +1297,15 @@ Menu_WinSetup = 0x800584F8; // type:func
 Menu_WinDrawPanels = 0x8005852C; // type:func
 Menu_InitMainMenu = 0x80058610; // type:func
 Menu_RunMainMenu = 0x80058A98; // type:func
+// the window dispatchers of the field menu: window 0 (the party) and the window of each icon's
+// menu (named by its caption, menu_window.h MENU_*)
+Menu_PartyWindow = 0x8005AF50; // type:func
+Menu_ItemWindow = 0x8005BB6C; // type:func
+Menu_SkillWindow = 0x8005D59C; // type:func
+Menu_EquipWindow = 0x8005DDB0; // type:func
+Menu_AutoBattleWindow = 0x80060060; // type:func
+Menu_StatusWindow = 0x8005FA18; // type:func
+Menu_OptionsWindow = 0x8006052C; // type:func
 
 // ===== Game tables (unattributed rodata, still asm) =====
 // Sizes, so that the asm functions address members as symbol + offset.

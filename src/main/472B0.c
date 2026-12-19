@@ -531,17 +531,17 @@ s32 Menu_RunMainMenu( s32 pad )
                 D_800D2C6C->unk_0 = 2;
                 // BUG: no default in retail; kinds 2 and 5 (and any other) leave win unset
                 switch ( D_8012F4A8[D_800D2C6C->unk_2].menu ) {
-                case 1:
-                    win = &D_8012F738[1];
+                case MENU_ITEM:
+                    win = &D_8012F738[MENU_ITEM];
                     break;
-                case 3:
-                case 4:
-                case 6:
-                case 7:
+                case MENU_SKILL:
+                case MENU_EQUIP:
+                case MENU_AUTO_BATTLE:
+                case MENU_STATUS:
                     win = &D_8012F738[0];
                     break;
-                case 8:
-                    win = &D_8012F738[8];
+                case MENU_OPTIONS:
+                    win = &D_8012F738[MENU_OPTIONS];
                     break;
                 }
                 win->menu = D_8012F4A8[D_800D2C6C->unk_2].menu;
@@ -655,12 +655,12 @@ s32 Menu_RunMainMenu( s32 pad )
                     switch ( win->menu ) {
                     case 0:
                     case 2:
-                    case 4:
+                    case MENU_EQUIP:
                     case 5:
-                    case 6:
-                    case 7:
+                    case MENU_AUTO_BATTLE:
+                    case MENU_STATUS:
                         break;
-                    case 1:
+                    case MENU_ITEM:
                         if ( func_800588A4( win ) == 2 ) {
                             win->mode = 0;
                             ret = WINR_BACK;
@@ -692,7 +692,7 @@ s32 Menu_RunMainMenu( s32 pad )
                             }
                         }
                         break;
-                    case 3:
+                    case MENU_SKILL:
                         if ( func_80058998( win ) == 2 ) {
                             win->mode = 901;
                             win->flags &= ~WINF_FOCUS;
@@ -706,7 +706,7 @@ s32 Menu_RunMainMenu( s32 pad )
                             }
                         }
                         break;
-                    case 8:
+                    case MENU_OPTIONS:
                         if ( ret & WINR_EXIT ) {
                             if ( ret & 0x400000 ) {
                                 func_80025130( 9, 2, 0 );

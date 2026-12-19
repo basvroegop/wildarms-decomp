@@ -252,12 +252,12 @@ menuWindowHandler_t D_800C8AA0[6] = {
 
 /*
 ================
-func_8005FA18
+Menu_StatusWindow
 
 Window message dispatcher: runs handler msg of D_800C8AA0
 ================
 */
-void func_8005FA18( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
+void Menu_StatusWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800C8AA0[msg]( win, arg2, arg3, D_800DC998, D_800C8A08, 4, 2 );
 }
@@ -418,12 +418,12 @@ menuWindowHandler_t D_800C8AB8[6] = {
 
 /*
 ================
-func_80060060
+Menu_AutoBattleWindow
 
 Window message dispatcher: runs handler msg of D_800C8AB8 (no panels, no rects)
 ================
 */
-void func_80060060( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
+void Menu_AutoBattleWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800C8AB8[msg]( win, arg2, arg3, D_800D29E0_panels, D_800C8AB8_rects, 0, 2 );
 }
@@ -580,12 +580,12 @@ menuWindowHandler_t D_800C8AD0[6] = {
 
 /*
 ================
-func_8006052C
+Menu_OptionsWindow
 
 Window message dispatcher: runs handler msg of D_800C8AD0 (no panels, no rects)
 ================
 */
-void func_8006052C( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
+void Menu_OptionsWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800C8AD0[msg]( win, arg2, arg3, D_800D29E0_panels, D_800C8AD0_rects, 0, 2 );
 }

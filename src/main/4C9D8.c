@@ -226,12 +226,12 @@ menuWindowHandler_t D_800C89C8[6] = {
 
 /*
 ================
-func_8005DDB0
+Menu_EquipWindow
 
 Window message dispatcher: runs handler msg of D_800C89C8
 ================
 */
-void func_8005DDB0( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
+void Menu_EquipWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800C89C8[msg]( win, arg2, arg3, D_800DC938, D_800C89B8, 2, 2 );
 }
