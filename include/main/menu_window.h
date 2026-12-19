@@ -103,125 +103,137 @@ typedef struct menuWindow_s {
                             // opened it, handed on to the windows it opens (func_80058A98)
 } menuWindow_t;
 
-// 0x10-byte window descriptors (472B0's D_800C885C, one per D_8012F738 window; 7EDCC's
-// D_800CA3A8)
+// A window descriptor (0x10 bytes; invented name, R7): 472B0's D_800C885C, one per D_8012F738
+// window; 7EDCC's D_800CA3A8
 typedef struct {
-    RECT    unk_0;              /* the window's placement (func_80055204 copies it) */
-    u16     unk_8;              /* flags; func_80058610 adds 0x8 */
+    RECT    rect;               // the window's placement (func_80055204 copies it)
+    u16     flags;              // its panel's PANELF_*; func_80058610 adds PANELF_INSTANT
     s16     unk_A;
-    s32     (*unk_C)();         /* the window's message dispatcher (menuWindow_t unk_18) */
+    s32     (*dispatch)();      // the window's message dispatcher (menuWindow_t dispatch)
 } menuWindowDesc_t;
 
-// 0x12-byte menu icon descriptors (472B0's D_800C87F0, one per D_8012F4A8 entry; 7EDCC's
-// D_800CA2F4)
+// A menu icon descriptor (0x12 bytes; invented name, R7): 472B0's D_800C87F0, one per D_8012F4A8
+// icon; 7EDCC's D_800CA2F4
 typedef struct {
-    s16 unk_0[4];               /* func_80055A04 reads unk_0[0], unk_0[1] */
-    s16 unk_8[4];               /* func_80055A04 passes unk_8[2], unk_8[3] to GetClut */
-    u8  unk_10;
-    u8  unk_11;
+    s16     pos[4];             // x, y (func_80055A04 reads pos[0], pos[1])
+    s16     tex[4];             // u, v, then the CLUT's x, y (func_80055A04)
+    u8      menu;               // menuSprite_t menu
+    u8      help;               // menuSprite_t help
 } menuIconDesc_t;
 
-// One frame's primitives of a menu sprite (0x4C bytes): func_80055A04 sets them up
+// Menu sprite flags (menuSprite_t flags; invented names, R7: func_80055D04, func_80056068)
+#define SPRF_SHOWN          0x0001  // drawn, and the mouse can hit it (func_80055BA4)
+#define SPRF_NO_ICON        0x0002  // the icon is not drawn (its shadow still is)
+#define SPRF_SEMI           0x0004  // the icon is semi-transparent
+#define SPRF_SHADOW         0x0008  // a drop shadow, a layer deeper unless SPRF_HOVER
+#define SPRF_GROW_H         0x0800  // the height steps toward 16
+#define SPRF_GROW_W         0x1000  // the width steps toward 16
+#define SPRF_FADE           0x2000  // the brightness steps toward bright[1]
+#define SPRF_RAISE          0x4000  // moves to the front of the sprite order once
+#define SPRF_HOVER          0x8000  // under the mouse (func_80055BA4); kept at the front
+
+// One frame buffer's primitives of a menu sprite (0x4C bytes; invented name, R7): func_80055A04
+// sets them up, func_80056068 draws them
 typedef struct {
-    DR_MODE     unk_0;          // the shade's draw mode (func_80056068)
-    POLY_FT4    unk_C;          // the icon (texture page 0x380, 0x100)
-    POLY_F4     unk_34;         // a semi-transparent shade, grey 0x20
+    DR_MODE     shadowMode;     // the shadow's draw mode
+    POLY_FT4    icon;           // the icon (texture page 896, 256)
+    POLY_F4     shadow;         // semi-transparent, grey 0x20, 3 right and 2 down of the icon
 } menuSpriteFrame_t;
 
-// 0x98-byte primitive buffers of the menu sprites, one record per frame buffer, filled by
-// func_80055A04 (472B0's D_800DC548, 7EDCC's D_800DCCE8)
+// A menu sprite's primitives in both frame buffers (0x98 bytes; invented name, R7): 472B0's
+// D_800DC548, 7EDCC's D_800DCCE8
 typedef struct {
-    menuSpriteFrame_t unk_0[2];
+    menuSpriteFrame_t   frame[2];
 } menuSpritePrims_t;
 
-// 0x1C-byte menu sprites, set up by func_80055A04 (472B0's D_8012F4A8: the six menu icons that
-// func_80058A98 cycles through; 7EDCC's D_8012F390)
+// A menu sprite (0x1C bytes; invented name, R7), set up by func_80055A04: 472B0's D_8012F4A8,
+// the six icons of the main menu that func_80058A98 cycles through; 7EDCC's D_8012F390
 typedef struct {
-    s16 unk_0;                  /* x, y: func_8005597C stores them relative to D_800D2CB0, */
-    s16 unk_2;                  /* D_800D2CB8 */
-    s16 unk_4;                  /* size (func_80055998; 16, 16 by default) */
-    s16 unk_6;
-    menuSpriteFrame_t *unk_8[2];  /* this sprite's primitives, per frame buffer */
-    u16 unk_10;                 /* flags: 0x1, 0x3800, 0x4000 (func_80058A98); 0x8000 cleared
-                                   by func_80055B7C */
-    u8  unk_12[0x2];
-    u8  unk_14;                 /* 1..8: which D_8012F738 window the icon opens */
-    u8  unk_15;                 /* index into D_80011B74 */
-    u8  unk_16[2];              /* brightness pair (func_800559A4), 0x80 by default */
-    u8  unk_18;                 /* texture u, v (func_80055970) */
-    u8  unk_19;
-    u8  unk_1A[0x2];
+    s16     x;                  // x, y: func_8005597C stores them relative to D_800D2CB0,
+    s16     y;                  // D_800D2CB8
+    s16     w;                  // size (func_80055998; 16, 16 by default)
+    s16     h;
+    menuSpriteFrame_t *prims[2];    // per frame buffer
+    u16     flags;              // SPRF_*
+    u8      unk_12[0x2];
+    u8      menu;               // 1..8: the menu the icon opens (func_80058A98 picks its window)
+    u8      help;               // its help text, an index into D_80011B74
+    u8      bright[2];          // brightness and its target (func_800559A4), 0x80 by default
+    u8      u;                  // texture u, v (func_80055970)
+    u8      v;
+    u8      unk_1A[0x2];
 } menuSprite_t;
 
-// The primitives of one window frame (0x9C bytes, func_800574CC; set up by func_80056C38)
+// The primitives of one cursor box (0x9C bytes; invented name, R7): func_800574CC draws it,
+// func_80056C38 sets it up
 typedef struct {
-    LINE_F3     unk_0[4];       // the border lines
-    SPRT        unk_60;
-    DR_MODE     unk_74;
-    TILE        unk_80;         // the background
-    DR_MODE     unk_90;
+    LINE_F3     lines[4];       // the border lines: [0], [1] inset, [2], [3] raised
+    SPRT        sprt;           // the inset cursor's texture
+    DR_MODE     sprtMode;
+    TILE        box;            // the raised cursor's background, grey 0x2F
+    DR_MODE     boxMode;
 } menuCursorPrims_t;
 
-// The primitives of one panel in one frame buffer (0x1F0 bytes, set up by func_80054AA8)
+// The primitives of one panel in one frame buffer (0x1F0 bytes; invented name, R7), set up by
+// func_80054AA8, placed by func_80054CD8 and drawn by func_800555A8
 typedef struct {
-    DR_AREA     unk_0;          // inside the frame (func_80054CD8); added first when the panel
-                                // has flag 0x20 (func_800555A8)
-    SPRT        unk_C[9];       // the frame: corners, edges and middle
-    DR_MODE     unk_C0[9];      // their texture windows
-    POLY_G4     unk_12C[4];     // gradient edges, each with two black corners
-    TILE        unk_1BC;        // semi-transparent
-    DR_MODE     unk_1CC;        // the frame style's texture page
-    DR_MODE     unk_1D8;
-    DR_MODE     unk_1E4;
+    DR_AREA     area;           // inside the frame; added first with PANELF_CLIP
+    SPRT        frame[9];       // the frame: corners, edges and middle
+    DR_MODE     frameTw[9];     // their texture windows
+    POLY_G4     edges[4];       // gradient edges, each with two black corners
+    TILE        bg;             // semi-transparent
+    DR_MODE     styleMode;      // the frame style's texture page
+    DR_MODE     bgMode;
+    DR_MODE     edgeMode;
 } menuPanelPrims_t;
 
-// A panel frame style (6 bytes; 41554's D_800C87BC, by flags bits 14-15)
+// A panel frame style (6 bytes; invented name, R7): 41554's D_800C87BC, by PANELF_STYLE
 typedef struct {
-    s16     unk_0;              // texture page
-    u16     unk_2;              // CLUT
-    u8      unk_4;              // texture window offset u, v
-    u8      unk_5;
+    s16     tpage;              // texture page
+    u16     clut;
+    u8      twX;                // texture window offset x, y
+    u8      twY;
 } menuPanelStyle_t;
 
-// One glyph sprite of a text line and its texture page (0x20 bytes)
+// One glyph sprite of a text line and its texture page (0x20 bytes; invented name, R7)
 typedef struct {
-    SPRT        unk_0;
-    DR_MODE     unk_14;
+    SPRT        sprt;
+    DR_MODE     mode;
 } menuGlyphPrim_t;
 
-// One line of a text box (0x14 bytes)
+// One line of a text box (0x14 bytes; invented name, R7)
 typedef struct {
-    char            *unk_0;         // the text (func_80052458)
-    s16             unk_4;          // advanced by each glyph's step (func_800526D0)
-    s16             unk_6;          // glyphs so far
+    char            *text;      // the text (func_80052458)
+    s16             pos;        // offset into text, advanced by each glyph's step (func_800526D0)
+    s16             glyphs;     // glyphs so far
     s16             unk_8;
     s16             unk_A;
-    menuGlyphPrim_t   *unk_C[2];      // per frame buffer (func_800524C8)
+    menuGlyphPrim_t *prims[2];  // per frame buffer (func_800524C8)
 } menuTextLine_t;
 
 // the line's text at its current position (invented name, R7: func_80052814 reads the control
 // code arguments through it, re-read after every store, as a macro use is)
-#define TEXT_POS( line )    ( ( line )->unk_0 + ( line )->unk_4 )
+#define TEXT_POS( line )    ( ( line )->text + ( line )->pos )
 
-// The typing speed of the text box (code 21 of func_80052814; placeholder names, R7). One
-// object: 41554 reaches unk_4 absolutely (a common's sym+4, AGENTS.md section 2, aspsx 2.6x),
-// and stores to unk_0 are ordered like struct stores
+// The typing speed of the text box (code 21 of func_80052814; invented names, R7). One object:
+// 41554 reaches count absolutely (a common's sym+4, AGENTS.md section 2, aspsx 2.6x), and
+// stores to rate are ordered like struct stores
 typedef struct {
-    s32     unk_0;          // frames per character
-    s32     unk_4;          // frames since the last character (func_80053358)
+    s32     rate;           // frames per character
+    s32     count;          // frames since the last character (func_80053358)
 } menuTextDelay_t;
 
-// Text box driven by func_800525DC / func_80052684; a panel record sits at +0x08 (used by 33EE8,
+// The text box (invented name, R7), driven by func_800525DC / func_80052684 (used by 33EE8,
 // 41554, 97C70, 9E058, 9EC7C)
 typedef struct {
-    RECT            unk_0;          // the VRAM rectangle of the next glyph (func_800526D0)
-    menuPanel_t      unk_8;
-    menuPanel_t      unk_20;
-    menuTextLine_t   unk_38[5];
-    s16             unk_9C;         // 1 while open (func_800525DC)
-    s16             unk_9E;         // 1 and 4 tested by func_800AE974
-    s16             unk_A0;         // colour
-    s16             unk_A2;         // lines, at most 5
+    RECT            glyphRect;  // the VRAM rectangle of the next glyph (func_800526D0)
+    menuPanel_t     panel;
+    menuPanel_t     unk_20;
+    menuTextLine_t  lines[5];
+    s16             open;       // 1 while open (func_800525DC)
+    s16             unk_9E;     // 1 and 4 tested by func_800AE974
+    s16             color;      // text colour; 0x80 picks the 16-line font (func_80052210)
+    s16             lineCount;  // lines, at most 5
     s16             unk_A4;
     s16             unk_A6;
     s16             unk_A8;
@@ -237,21 +249,21 @@ typedef struct {
 
 // the empty panel list passed by the windows without panels (used by 4A38C, 4E220, 4F968,
 // 515FC, 546B4): a zero-length list at the address of the .sbss variable D_800D29E0 (546B4.h)
-extern menuPanel_t   D_800D29E0_panels[];
+extern menuPanel_t  D_800D29E0_panels[];
 
 // the window list of func_80056510 (41554 owns the count, it reaches it through $gp), in the
 // order of D_8012FA18, and the stack of windows under the active one (lists: owner open)
 extern s16          D_800D2660;         /* windows in D_8012F978 */
-extern menuWindow_t  *D_8012F978[];
+extern menuWindow_t *D_8012F978[];
 extern s16          D_8012FA18[];
 extern s16          D_800D2F60;         /* windows on D_801044F8 */
-extern menuWindow_t  *D_801044F8[];
+extern menuWindow_t *D_801044F8[];
 
-extern menuWindow_t  D_8012F738[];       /* the main menu's windows, 0x2C-byte stride (472B0,
+extern menuWindow_t D_8012F738[];       /* the main menu's windows, 0x2C-byte stride (472B0,
                                            4F968); owner open */
-extern menuTextBox_t D_8012CC18;   // the text box (33EE8, 41554, 97C70, 9E058, 9EC7C); owner
+extern menuTextBox_t D_8012CC18;        // the text box (33EE8, 41554, 97C70, 9E058, 9EC7C); owner
                                         // open
-extern menuPanel_t   D_800DFF40;         // a panel (97C70, 9E058, 9EC7C); owner open
+extern menuPanel_t  D_800DFF40;         // a panel (97C70, 9E058, 9EC7C); owner open
 
 //
 // 41554.c

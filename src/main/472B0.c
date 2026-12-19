@@ -326,30 +326,30 @@ void func_80058610( void )
     D_800D2E04.unk_2 = 0;
     D_800D2E04.unk_4 = 0;
     for ( i = 0; i < 6; i++ ) {
-        func_80055A04( &D_8012F4A8[i], &D_800DC548[i], D_800C87F0[i].unk_0, D_800C87F0[i].unk_8 );
-        D_8012F4A8[i].unk_14 = D_800C87F0[i].unk_10;
-        D_8012F4A8[i].unk_15 = D_800C87F0[i].unk_11;
+        func_80055A04( &D_8012F4A8[i], &D_800DC548[i], D_800C87F0[i].pos, D_800C87F0[i].tex );
+        D_8012F4A8[i].menu = D_800C87F0[i].menu;
+        D_8012F4A8[i].help = D_800C87F0[i].help;
     }
     for ( i = 0; i < 9; i++ ) {
-        func_80056510( &D_8012F738[i], D_800C885C[i].unk_C, &D_800C885C[i].unk_0,
-                       D_800C885C[i].unk_8 | 0x8 );
+        func_80056510( &D_8012F738[i], D_800C885C[i].dispatch, &D_800C885C[i].rect,
+                       D_800C885C[i].flags | PANELF_INSTANT );
     }
 
     D_800D2C64 = &D_801176F8;
     D_800D2C64->unk_0 = -1;
     D_801176F8.unk_4 = NULL;
-    func_8005529C( &D_801176F8.unk_8, 0, &D_800C885C[0].unk_0, PANELF_INSTANT );
+    func_8005529C( &D_801176F8.unk_8, 0, &D_800C885C[0].rect, PANELF_INSTANT );
 
     D_800D2C6C = &D_800D2E0C;
     D_800D2E0C.unk_0 = 0;
     D_800D2E0C.unk_2 = 0;
     D_800D2E0C.unk_4 = 0;
     for ( i = 9; i < 12; i++ ) {
-        func_80056510( &D_8012F738[i], D_800C885C[i].unk_C, &D_800C885C[i].unk_0,
-                       D_800C885C[i].unk_8 | 0x8 );
+        func_80056510( &D_8012F738[i], D_800C885C[i].dispatch, &D_800C885C[i].rect,
+                       D_800C885C[i].flags | PANELF_INSTANT );
     }
-    func_80056510( &D_8012F738[i], D_800C885C[i].unk_C, &D_800C885C[i].unk_0,
-                   D_800C885C[i].unk_8 | 0x8 );
+    func_80056510( &D_8012F738[i], D_800C885C[i].dispatch, &D_800C885C[i].rect,
+                   D_800C885C[i].flags | PANELF_INSTANT );
 
     D_800D2C58 = &D_801176B8;
     func_800585CC( &D_801176B8 );
@@ -477,7 +477,7 @@ s32 func_80058A98( s32 pad )
                     func_80057208();
                     D_800D2C50 |= 0x8000004;
                     for ( i = 0; i < 6; i++ ) {
-                        D_8012F4A8[i].unk_10 |= 0x3801;
+                        D_8012F4A8[i].flags |= SPRF_SHOWN | SPRF_GROW_H | SPRF_GROW_W | SPRF_FADE;
                         func_800559A4( &D_8012F4A8[i], 0xFF, 0 );
                         func_800559A4( &D_8012F4A8[i], 0x80, 1 );
                     }
@@ -502,13 +502,13 @@ s32 func_80058A98( s32 pad )
         case 1:
             D_800D2C6C->unk_4 = ( D_800D2C6C->unk_4 + 1 ) & 0x1F;
             D_800D2C58->unk_0 = D_800D2C6C->unk_2;
-            D_8012F4A8[D_800D2C6C->unk_2].unk_10 |= 0x3800;
+            D_8012F4A8[D_800D2C6C->unk_2].flags |= SPRF_GROW_H | SPRF_GROW_W | SPRF_FADE;
             if ( D_800D2C6C->unk_4 < 0x10 ) {
                 func_800559A4( &D_8012F4A8[D_800D2C6C->unk_2], 0xFF, 0 );
                 func_80055998( &D_8012F4A8[D_800D2C6C->unk_2], D_800D300C + 0x12,
                                D_800D300C + 0x12 );
             }
-            D_8012F4A8[D_800D2C6C->unk_2].unk_10 |= 0x4000;
+            D_8012F4A8[D_800D2C6C->unk_2].flags |= SPRF_RAISE;
             if ( pad & 0x4000 ) {
                 if ( D_800D2C6C->unk_2 > 0 ) {
                     D_800D2C6C->unk_2--;
@@ -530,7 +530,7 @@ s32 func_80058A98( s32 pad )
                 func_80057208();
                 D_800D2C6C->unk_0 = 2;
                 // BUG: no default in retail; kinds 2 and 5 (and any other) leave win unset
-                switch ( D_8012F4A8[D_800D2C6C->unk_2].unk_14 ) {
+                switch ( D_8012F4A8[D_800D2C6C->unk_2].menu ) {
                 case 1:
                     win = &D_8012F738[1];
                     break;
@@ -544,7 +544,7 @@ s32 func_80058A98( s32 pad )
                     win = &D_8012F738[8];
                     break;
                 }
-                win->menu = D_8012F4A8[D_800D2C6C->unk_2].unk_14;
+                win->menu = D_8012F4A8[D_800D2C6C->unk_2].menu;
                 win->flags = WINF_SHOWN | WINF_FOCUS | 0x100;
                 win->dispatch( WINMSG_OPEN, win );
                 func_800641E0( 1 );
@@ -553,7 +553,7 @@ s32 func_80058A98( s32 pad )
                     func_80057208();
                     D_800D2C6C->unk_0 = 0;
                     for ( i = 0; i < 6; i++ ) {
-                        D_8012F4A8[i].unk_10 &= ~0x1;
+                        D_8012F4A8[i].flags &= ~SPRF_SHOWN;
                     }
                     D_800D2C50 &= ~0x8000005;
                     for ( i = 0; i < D_800D2660; i++ ) {
@@ -571,7 +571,7 @@ s32 func_80058A98( s32 pad )
                 }
                 if ( D_800D2C64->unk_0 >= 0 ) {
                     if ( pad & 0x10 ) {
-                        func_8005715C( D_80011B74[D_8012F4A8[D_800D2C6C->unk_2].unk_15],
+                        func_8005715C( D_80011B74[D_8012F4A8[D_800D2C6C->unk_2].help],
                                        D_800D2C58->unk_0 != D_800D2C6C->unk_2
                                            || D_800D2C64->unk_0 == 0,
                                        24, 190, 272, 32, PANELF_INSTANT );
@@ -583,7 +583,7 @@ s32 func_80058A98( s32 pad )
             break;
 
         case 2:
-            D_8012F4A8[D_800D2C6C->unk_2].unk_10 &= ~0x3800;
+            D_8012F4A8[D_800D2C6C->unk_2].flags &= ~( SPRF_GROW_H | SPRF_GROW_W | SPRF_FADE );
             D_800D2CB4 &= ~0x2;
             func_800559A4( &D_8012F4A8[D_800D2C6C->unk_2], 0xFF, 0 );
             func_80055998( &D_8012F4A8[D_800D2C6C->unk_2], 0x12, 0x12 );
@@ -625,7 +625,7 @@ s32 func_80058A98( s32 pad )
                     func_80057208();
                     D_800D2C6C->unk_0 = 0;
                     for ( i = 0; i < 6; i++ ) {
-                        D_8012F4A8[i].unk_10 &= ~0x1;
+                        D_8012F4A8[i].flags &= ~SPRF_SHOWN;
                     }
                     D_800D2C50 &= ~0x8000005;
                     for ( i = 0; i < D_800D2660; i++ ) {

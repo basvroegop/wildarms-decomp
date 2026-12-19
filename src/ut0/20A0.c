@@ -32,7 +32,7 @@ void func_801B20A0( void )
     D_801BE4B0 = 0;
     D_801BFA16 = 0;
     D_801BE4B8 = 3;
-    func_8005530C( &D_8012CC18.unk_8, &D_801BE388, PANELF_NO_SHADOW | PANELF_INSTANT );
+    func_8005530C( &D_8012CC18.panel, &D_801BE388, PANELF_NO_SHADOW | PANELF_INSTANT );
     func_800525DC( &D_8012CC18, "\x81\x40", NULL, D_800D2558 | 0x300 );
     func_8005530C( &D_800E0560, &D_800D28F4, PANELF_INSTANT );
     func_8005530C( &D_80104420, &D_800D28FC, PANELF_NO_SHADOW | PANELF_INSTANT );
@@ -50,7 +50,7 @@ Closes the memory card events and the panels
 void func_801B2204( void )
 {
     func_801B1F68();
-    func_8005537C( &D_8012CC18.unk_8 );
+    func_8005537C( &D_8012CC18.panel );
     func_80052684( &D_8012CC18 );
     func_8005537C( &D_800E0560 );
     func_8005537C( &D_80104420 );
@@ -261,7 +261,7 @@ void func_801B2830( s32 inMenu )
                     // constants, so the bytes are the same either way
                     func_800A735C( D_800D3000, 0x382, 0x108, 8, 32 );
                     func_800A7318( D_800D3000, 0x182, 0x108, 8, 32 );
-                    D_800C87BC[1].unk_2 = getClut( 0x3D0, 0x100 );
+                    D_800C87BC[1].clut = getClut( 0x3D0, 0x100 );
                 }
                 break;
             }
@@ -284,7 +284,7 @@ void func_801B2830( s32 inMenu )
                     // constants, so the bytes are the same either way
                     func_800A735C( D_800D3000, 0x382, 0x108, 8, 32 );
                     func_800A7318( D_800D3000, 0x182, 0x108, 8, 32 );
-                    D_800C87BC[1].unk_2 = getClut( 0x3D0, 0x100 );
+                    D_800C87BC[1].clut = getClut( 0x3D0, 0x100 );
                 }
             }
             D_801BFA1C++;

@@ -2055,7 +2055,7 @@ void func_800AE788( void )
     D_8010DFB8.unk_0[0].n *= 10;
     func_800540F4( D_8010DFB8.unk_DC[5], 192, 500, 5, 0, D_800D2558 | 0x300 );
     func_800540F4( D_8010DFB8.unk_DC[6], 256, 500, 5, 0, D_800D2558 | 0x300 );
-    func_8005530C( &D_8012CC18.unk_8, &D_800D29AC, 0 );
+    func_8005530C( &D_8012CC18.panel, &D_800D29AC, 0 );
     if ( D_8010DFB8.unk_0[0].n ) {
         D_800D2B58 = 0;
         func_800A9D50( 0 );
@@ -2078,7 +2078,7 @@ func_800AE92C
 */
 void func_800AE92C( void )
 {
-    func_8005537C( &D_8012CC18.unk_8 );
+    func_8005537C( &D_8012CC18.panel );
     func_80052684( &D_8012CC18 );
     func_8005537C( &D_800DD4F4 );
 }

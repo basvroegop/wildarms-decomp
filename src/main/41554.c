@@ -53,7 +53,7 @@ void func_80052174( void )
 {
     D_800D2644 = 0;
     D_800D2C50 &= ~1;
-    func_8005529C( &D_8012CC18.unk_8, 0, &D_800C85A4[0], PANELF_CLIP );
+    func_8005529C( &D_8012CC18.panel, 0, &D_800C85A4[0], PANELF_CLIP );
     func_8005529C( &D_8012CC18.unk_20, 0, &D_800C85A4[3], 0 );
     func_800524C8( &D_8012CC18, D_800DFD00, D_800D2558 | 0x300, 3 );
 }
@@ -100,18 +100,18 @@ void func_80052288( menuTextBox_t *box, s32 first, s32 last )
     s32 i;
     s32 j;
 
-    box->unk_0.x = D_800D2EE2;
-    box->unk_0.y = D_800D2EE4;
-    box->unk_0.w = 4;
-    box->unk_0.h = D_800D2F82;
+    box->glyphRect.x = D_800D2EE2;
+    box->glyphRect.y = D_800D2EE4;
+    box->glyphRect.w = 4;
+    box->glyphRect.h = D_800D2F82;
     for ( i = first; i < last; i++ ) {
-        line = &box->unk_38[i];
+        line = &box->lines[i];
         for ( j = 0; j < 2; j++ ) {
-            prim = line->unk_C[j];
-            mode = &prim->unk_14;
-            prim->unk_0.u0 = ( D_800D2EE2 + i * D_800D2EC6 ) % 64 * 4;
-            prim->unk_0.v0 = ( D_800D2EE4 + i * D_800D2ED8 ) % 256;
-            prim->unk_0.h = D_800D2F82;
+            prim = line->prims[j];
+            mode = &prim->mode;
+            prim->sprt.u0 = ( D_800D2EE2 + i * D_800D2EC6 ) % 64 * 4;
+            prim->sprt.v0 = ( D_800D2EE4 + i * D_800D2ED8 ) % 256;
+            prim->sprt.h = D_800D2F82;
             SetDrawMode( mode, 0, 0,
                          GetTPage( 0, 1, D_800D2EE2 + i * D_800D2EC6, D_800D2EE4 + i * D_800D2ED8 ),
                          &D_800D2548 );
@@ -133,21 +133,21 @@ void func_80052458( menuTextBox_t *box, char *str, s32 color, s32 lines )
     menuTextLine_t *line;
     s32 i;
 
-    box->unk_A0 = color;
+    box->color = color;
     if ( lines > 5 ) {
         lines = 5;
     }
-    box->unk_A2 = lines;
+    box->lineCount = lines;
     box->unk_A4 = 0;
     box->unk_A6 = 0;
     box->unk_A8 = 0;
     box->unk_AA = 0;
     box->unk_B8 = 0;
-    for ( i = 0; i < box->unk_A2; i++ ) {
-        line = &box->unk_38[i];
-        line->unk_0 = str;
-        line->unk_4 = 0;
-        line->unk_6 = 0;
+    for ( i = 0; i < box->lineCount; i++ ) {
+        line = &box->lines[i];
+        line->text = str;
+        line->pos = 0;
+        line->glyphs = 0;
         line->unk_8 = 0;
     }
 }
@@ -171,18 +171,18 @@ void func_800524C8( menuTextBox_t *box, menuGlyphPrim_t *prims, s32 color, s32 l
         D_8012CB50[D_800D2644++] = box;
     }
     func_80052458( box, NULL, color, lines );
-    box->unk_9C = 0;
+    box->open = 0;
     for ( i = 0; i < 5; i++ ) {
-        line = &box->unk_38[i];
+        line = &box->lines[i];
         for ( j = 0; j < 2; j++ ) {
             if ( prims ) {
-                line->unk_C[j] = &prims[j];
+                line->prims[j] = &prims[j];
             }
-            prim = line->unk_C[j];
-            SetSprt( &prim->unk_0 );
-            SetSemiTrans( &prim->unk_0, 0 );
-            SetShadeTex( &prim->unk_0, 0 );
-            prim->unk_0.clut = GetClut( 960, 271 );
+            prim = line->prims[j];
+            SetSprt( &prim->sprt );
+            SetSemiTrans( &prim->sprt, 0 );
+            SetShadeTex( &prim->sprt, 0 );
+            prim->sprt.clut = GetClut( 960, 271 );
         }
         prims += 2;
     }
@@ -199,14 +199,14 @@ void func_800525DC( menuTextBox_t *box, char *str, RECT *rect, s32 color )
 {
     D_800D2C50 |= 1;
     func_80052458( box, str, color, ( rect->h - 16 ) / 16 );
-    box->unk_9C = 1;
+    box->open = 1;
     box->unk_9E = 0;
     box->unk_B0 = 0;
     box->unk_B4 = 0;
     box->unk_AC = 0;
     D_800D2648 = 0;
-    D_800D2E38.unk_0 = 0;
-    D_800D2E38.unk_4 = 0;
+    D_800D2E38.rate = 0;
+    D_800D2E38.count = 0;
     D_800D2E44 = 0;
     func_80052210( color );
     func_80052288( box, 0, 5 );
@@ -221,8 +221,8 @@ Closes the text box.
 */
 void func_80052684( menuTextBox_t *box )
 {
-    box->unk_38[0].unk_0 = NULL;
-    box->unk_9C = 0;
+    box->lines[0].text = NULL;
+    box->open = 0;
     box->unk_AC = 0;
     D_800D2C50 &= ~1;
 }
@@ -252,12 +252,12 @@ s32 func_800526D0( menuTextBox_t *box, menuTextLine_t *line, u16 c, s32 col, s32
 {
     u_long *glyph;
 
-    glyph = func_800546A4( c, D_800DFF58, box->unk_A0 );
-    box->unk_0.x = D_800D2EE2 + col % box->unk_A2 * D_800D2EC6 + line->unk_6 * ( D_800D2F94 / 4 );
-    box->unk_0.y = D_800D2EE4 + col % box->unk_A2 * D_800D2ED8;
-    LoadImage( &box->unk_0, glyph );
-    line->unk_6++;
-    line->unk_4 += step;
+    glyph = func_800546A4( c, D_800DFF58, box->color );
+    box->glyphRect.x = D_800D2EE2 + col % box->lineCount * D_800D2EC6 + line->glyphs * ( D_800D2F94 / 4 );
+    box->glyphRect.y = D_800D2EE4 + col % box->lineCount * D_800D2ED8;
+    LoadImage( &box->glyphRect, glyph );
+    line->glyphs++;
+    line->pos += step;
     return 0;
 }
 
@@ -281,25 +281,25 @@ s32 func_80052814( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 col )
     ret = 0;
     switch ( code ) {
     case 25:
-        box->unk_A0 ^= 0x200;
-        line->unk_4++;
+        box->color ^= 0x200;
+        line->pos++;
         break;
     case 24:
-        box->unk_A0 ^= 0x100;
-        line->unk_4++;
+        box->color ^= 0x100;
+        line->pos++;
         break;
     case 18:
         n = 0;
         for ( i = 1; i < 4; i++ ) {
             n = n * 10 + ( TEXT_POS( line )[i] - '0' );
         }
-        line->unk_4 += 4;
+        line->pos += 4;
         func_800641E0( n );
         break;
     case 17:
         n = TEXT_POS( line )[1] - '0';
-        line->unk_4 += 2;
-        box->unk_A0 = ( box->unk_A0 & 0xFF00 ) | n;
+        line->pos += 2;
+        box->color = ( box->color & 0xFF00 ) | n;
         break;
     case 13:
         if ( box->unk_AA != 0 ) {
@@ -307,20 +307,20 @@ s32 func_80052814( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 col )
             if ( box->unk_AA > D_800D2F98 ) {
                 box->unk_AA = D_800D2F98;
             }
-        } else if ( box->unk_A4 + 1 - box->unk_B8 - box->unk_A6 >= box->unk_A2 ) {
+        } else if ( box->unk_A4 + 1 - box->unk_B8 - box->unk_A6 >= box->lineCount ) {
             box->unk_AA = D_800D2F98 / 8 * D_800D300C;
         }
         if ( !( box->unk_AA & ( D_800D2F98 - 1 ) ) ) {
             box->unk_A4++;
-            if ( box->unk_A4 - box->unk_B8 - box->unk_A6 >= box->unk_A2 ) {
+            if ( box->unk_A4 - box->unk_B8 - box->unk_A6 >= box->lineCount ) {
                 box->unk_A6++;
             }
-            line->unk_8 = line->unk_6 * D_800D2F94 + 1;
+            line->unk_8 = line->glyphs * D_800D2F94 + 1;
             str = TEXT_POS( line ) + 1;
-            line = &box->unk_38[( col + 1 ) % box->unk_A2];
-            line->unk_0 = str;
-            line->unk_4 = 0;
-            line->unk_6 = 0;
+            line = &box->lines[( col + 1 ) % box->lineCount];
+            line->text = str;
+            line->pos = 0;
+            line->glyphs = 0;
             line->unk_8 = 0;
         }
         box->unk_A8 = 0;
@@ -337,14 +337,14 @@ s32 func_80052814( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 col )
         if ( !( box->unk_AA & ( D_800D2F98 - 1 ) ) ) {
             // RULE-EXCEPTION: R30, retail computes the top line in the loop index (a local of
             // its own moves 13 words)
-            i = ( box->unk_A6 + box->unk_B8 ) % box->unk_A2;
-            line = &box->unk_38[i % box->unk_A2];
-            line->unk_4 = 0;
-            line->unk_6 = 0;
+            i = ( box->unk_A6 + box->unk_B8 ) % box->lineCount;
+            line = &box->lines[i % box->lineCount];
+            line->pos = 0;
+            line->glyphs = 0;
             line->unk_8 = 1;
             box->unk_B8++;
-            line = &box->unk_38[col % box->unk_A2];
-            line->unk_4++;
+            line = &box->lines[col % box->lineCount];
+            line->pos++;
         }
         box->unk_A8 = 0;
         break;
@@ -355,17 +355,17 @@ s32 func_80052814( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 col )
         box->unk_A8 = 0;
         box->unk_AA = 0;
         box->unk_B8 = 0;
-        for ( i = 0; i < box->unk_A2; i++ ) {
-            box->unk_38[i].unk_0 = str;
-            box->unk_38[i].unk_4 = 0;
-            box->unk_38[i].unk_6 = 0;
-            box->unk_38[i].unk_8 = 0;
+        for ( i = 0; i < box->lineCount; i++ ) {
+            box->lines[i].text = str;
+            box->lines[i].pos = 0;
+            box->lines[i].glyphs = 0;
+            box->lines[i].unk_8 = 0;
         }
         ret = -1;
         break;
     case 16:
         if ( func_80026520() & 0x380000 ) {
-            line->unk_4++;
+            line->pos++;
             box->unk_B4 = 0;
             if ( *TEXT_POS( line ) == '\0' && D_800D2648 == 0 ) {
                 box->unk_9E = 4;
@@ -379,16 +379,16 @@ s32 func_80052814( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 col )
         }
         break;
     case 21:
-        D_800D2E38.unk_0 = TEXT_POS( line )[1] - '0';
-        D_800D2E38.unk_0 = D_800D2E38.unk_0 * 10 + TEXT_POS( line )[2] - '0';
-        D_800D2E38.unk_4 = D_800D2E38.unk_0;
-        line->unk_4 += 3;
+        D_800D2E38.rate = TEXT_POS( line )[1] - '0';
+        D_800D2E38.rate = D_800D2E38.rate * 10 + TEXT_POS( line )[2] - '0';
+        D_800D2E38.count = D_800D2E38.rate;
+        line->pos += 3;
         break;
     case 22:
         if ( D_800D2E44 != 0 ) {
             D_800D2E44 -= D_800D300C;
             if ( D_800D2E44 <= 0 ) {
-                line->unk_4 += 3;
+                line->pos += 3;
                 box->unk_B4 = 0;
                 D_800D2E44 = 0;
                 if ( *TEXT_POS( line ) == '\0' && D_800D2648 == 0 ) {
@@ -400,16 +400,16 @@ s32 func_80052814( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 col )
             D_800D2E44 = TEXT_POS( line )[1] - '0';
             D_800D2E44 = D_800D2E44 * 10 + TEXT_POS( line )[2] - '0';
             if ( D_800D2E44 == 0 ) {
-                line->unk_4 += 3;
+                line->pos += 3;
             }
         }
         break;
     case 14:
     case 20:
-        box->unk_A0 &= ~0x80;
-        func_80052210( box->unk_A0 );
-        func_80052288( box, line - box->unk_38, line - box->unk_38 + 1 );
-        line->unk_4++;
+        box->color &= ~0x80;
+        func_80052210( box->color );
+        func_80052288( box, line - box->lines, line - box->lines + 1 );
+        line->pos++;
         break;
     case 0:
     case 23:
@@ -417,8 +417,8 @@ s32 func_80052814( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 col )
     case 27:
         if ( D_800D2648 != 0 ) {
             D_800D2648--;
-            line->unk_0 = D_801064E8[D_800D2648];
-            line->unk_4 = 0;
+            line->text = D_801064E8[D_800D2648];
+            line->pos = 0;
             break;
         }
         if ( code == 0 ) {
@@ -438,25 +438,25 @@ s32 func_80052814( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 col )
         break;
     case 1:
         n = TEXT_POS( line )[1] - '0';
-        line->unk_4 += 2;
+        line->pos += 2;
         if ( D_800D2648 >= 20 ) {
             D_800D2648--;
         }
         D_801064E8[D_800D2648++] = TEXT_POS( line );
-        line->unk_0 = D_8010DFB8.unk_0[n].str;
-        line->unk_4 = 0;
+        line->text = D_8010DFB8.unk_0[n].str;
+        line->pos = 0;
         break;
     case 2:
     case 3:
     case 4:
         n = TEXT_POS( line )[1] - '0';
-        line->unk_4 += 2;
+        line->pos += 2;
         if ( D_800D2648 >= 20 ) {
             D_800D2648--;
         }
         D_801064E8[D_800D2648++] = TEXT_POS( line );
-        line->unk_0 = D_8012F310;
-        line->unk_4 = 0;
+        line->text = D_8012F310;
+        line->pos = 0;
         if ( code == 2 ) {
             // RULE-EXCEPTION: R30, retail keeps the number text in str's register (a num local
             // moves 19 words)
@@ -478,34 +478,34 @@ s32 func_80052814( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 col )
     case 7:
     case 10:
         n = TEXT_POS( line )[1] - '0';
-        line->unk_4 += 2;
+        line->pos += 2;
         if ( D_800D2648 >= 20 ) {
             D_800D2648--;
         }
         D_801064E8[D_800D2648++] = TEXT_POS( line );
-        line->unk_4 = 0;
+        line->pos = 0;
         if ( code == 5 ) {
             if ( n >= 4 ) {
-                line->unk_0 = D_80011ABC[D_80133DD8.unk_8.unk_0[0]];
+                line->text = D_80011ABC[D_80133DD8.unk_8.unk_0[0]];
             } else {
-                line->unk_0 = D_80011ABC[n];
+                line->text = D_80011ABC[n];
             }
         }
         if ( code == 6 ) {
-            line->unk_0 = D_80011C3C[D_8010DFB8.unk_0[n].n]->unk_1;
+            line->text = D_80011C3C[D_8010DFB8.unk_0[n].n]->unk_1;
         }
         if ( code == 7 ) {
-            line->unk_0 = D_80016524[D_8010DFB8.unk_0[n].n] + 1;
+            line->text = D_80016524[D_8010DFB8.unk_0[n].n] + 1;
         }
         if ( code == 10 ) {
-            line->unk_0 = D_80017FD0[D_8010DFB8.unk_0[n].n];
+            line->text = D_80017FD0[D_8010DFB8.unk_0[n].n];
         }
         break;
     case 8:
     case 9:
     case 11:
         n = TEXT_POS( line )[1] - '0';
-        line->unk_4 += 2;
+        line->pos += 2;
         if ( code == 8 ) {
             box->unk_AE = D_8010DFB8.unk_0[n].n;
             box->unk_AC = 14;
@@ -548,22 +548,22 @@ void func_80053358( void )
     }
     for ( i = 0; i < D_800D2644; i++ ) {
         box = D_8012CB50[i];
-        if ( box->unk_9C == 0 ) {
+        if ( box->open == 0 ) {
             continue;
         }
-        if ( box->unk_8.state < PANEL_OPEN || box->unk_8.state > PANEL_FADE_OUT ) {
+        if ( box->panel.state < PANEL_OPEN || box->panel.state > PANEL_FADE_OUT ) {
             continue;
         }
         for ( n = 0; ; n++ ) {
             lines = box->unk_A4 + 1;
-            if ( lines > box->unk_A2 ) {
-                lines = box->unk_A2;
+            if ( lines > box->lineCount ) {
+                lines = box->lineCount;
             }
             if ( n >= lines ) {
                 break;
             }
-            col = ( n + box->unk_A6 + box->unk_B8 ) % box->unk_A2;
-            line = &box->unk_38[col % box->unk_A2];
+            col = ( n + box->unk_A6 + box->unk_B8 ) % box->lineCount;
+            line = &box->lines[col % box->lineCount];
             if ( box->unk_A8 != 0 ) {
                 box->unk_A8--;
                 continue;
@@ -573,9 +573,9 @@ void func_80053358( void )
                 continue;
             }
             if ( func_80054950( (u8 *)TEXT_POS( line ), &len, &code ) ) {
-                D_800D2E38.unk_4 += D_800D300C;
-                if ( D_800D2E38.unk_0 < D_800D2E38.unk_4 ) {
-                    D_800D2E38.unk_4 = 0;
+                D_800D2E38.count += D_800D300C;
+                if ( D_800D2E38.rate < D_800D2E38.count ) {
+                    D_800D2E38.count = 0;
                     if ( func_800526D0( box, line, code, col, len ) ) {
                         break;
                     }
@@ -642,45 +642,45 @@ void func_80053598( u_long *ot, s32 buf )
     }
     for ( i = 0; i < D_800D2644; i++ ) {
         box = D_8012CB50[i];
-        if ( box->unk_9C == 0 ) {
+        if ( box->open == 0 ) {
             continue;
         }
-        panel = &box->unk_8;
-        if ( box->unk_8.state >= PANEL_OPEN && box->unk_8.state <= PANEL_FADE_OUT ) {
+        panel = &box->panel;
+        if ( box->panel.state >= PANEL_OPEN && box->panel.state <= PANEL_FADE_OUT ) {
             for ( n = 0, y = 0; ; y += 16, n++ ) {
                 lines = box->unk_A4 + 1;
-                if ( lines > box->unk_A2 ) {
-                    lines = box->unk_A2;
+                if ( lines > box->lineCount ) {
+                    lines = box->lineCount;
                 }
                 if ( n >= lines ) {
                     break;
                 }
-                line = &box->unk_38[( n + box->unk_A6 + box->unk_B8 ) % box->unk_A2 % box->unk_A2];
-                if ( line->unk_6 == 0 ) {
+                line = &box->lines[( n + box->unk_A6 + box->unk_B8 ) % box->lineCount % box->lineCount];
+                if ( line->glyphs == 0 ) {
                     continue;
                 }
-                prim = line->unk_C[buf];
-                mode = &prim->unk_14;
-                prim->unk_0.w = ( line->unk_8 != 0 ) ? line->unk_8 - 1 : line->unk_6 * D_800D2F94;
-                prim->unk_0.x0 = box->unk_8.rect.x + D_80134268.unk_8 + 10 + ABS( D_8012CC18.unk_AC );
-                prim->unk_0.y0 = box->unk_8.rect.y + D_80134268.unk_A + 8
-                               + ( ( prim->unk_0.h != 16 ) ? 2 : 0 ) + y - box->unk_AA;
+                prim = line->prims[buf];
+                mode = &prim->mode;
+                prim->sprt.w = ( line->unk_8 != 0 ) ? line->unk_8 - 1 : line->glyphs * D_800D2F94;
+                prim->sprt.x0 = box->panel.rect.x + D_80134268.unk_8 + 10 + ABS( D_8012CC18.unk_AC );
+                prim->sprt.y0 = box->panel.rect.y + D_80134268.unk_A + 8
+                               + ( ( prim->sprt.h != 16 ) ? 2 : 0 ) + y - box->unk_AA;
                 if ( line->unk_8 == 0 ) {
                     row = n;
-                    width = line->unk_6 * D_800D2F94;
+                    width = line->glyphs * D_800D2F94;
                 }
-                SetSemiTrans( &prim->unk_0, panel->state != PANEL_OPEN );
-                prim->unk_0.r0 = prim->unk_0.g0 = prim->unk_0.b0 = panel->bright;
-                AddPrim( ot, &prim->unk_0 );
+                SetSemiTrans( &prim->sprt, panel->state != PANEL_OPEN );
+                prim->sprt.r0 = prim->sprt.g0 = prim->sprt.b0 = panel->bright;
+                AddPrim( ot, &prim->sprt );
                 AddPrim( ot, mode );
             }
             if ( width < 0 ) {
-                width = line->unk_6 * D_800D2F94;
+                width = line->glyphs * D_800D2F94;
             }
             if ( row < 0 ) {
                 lines = box->unk_A4 + 1;
-                if ( lines > box->unk_A2 ) {
-                    lines = box->unk_A2;
+                if ( lines > box->lineCount ) {
+                    lines = box->lineCount;
                 }
                 row = lines - 1;
             }
@@ -711,15 +711,15 @@ void func_80053598( u_long *ot, s32 buf )
                 if ( D_8012CC18.unk_B4 == 1 ) {
                     D_8012CC18.unk_B6 += D_800D300C;
                     if ( !( D_8012CC18.unk_B6 & 0x10 ) ) {
-                        top = ( box->unk_8.flags & 1 ) ? ( row + 1 ) * 16 + 10 : panel->rect.h - 8;
+                        top = ( box->panel.flags & PANELF_NO_BODY ) ? ( row + 1 ) * 16 + 10 : panel->rect.h - 8;
                         func_80057310( panel->rect.w / 2 - 6, top, 12, 12, 0x24, 0xB4, 0x30, 0x1F3 );
                     }
                     func_80057424( 0x340, 0x100 );
                 } else {
                     if ( box->unk_9E == 0 && !( D_800D2C50 & 0x20000000 ) ) {
-                        func_80057310( ( box->unk_8.flags & 1 ) ? ABS( D_8012CC18.unk_AC ) + 10 + width
+                        func_80057310( ( box->panel.flags & PANELF_NO_BODY ) ? ABS( D_8012CC18.unk_AC ) + 10 + width
                                                                 : panel->rect.w - 18,
-                                       ( box->unk_8.flags & 1 ) ? row * 16 + 10 : panel->rect.h - 20,
+                                       ( box->panel.flags & PANELF_NO_BODY ) ? row * 16 + 10 : panel->rect.h - 20,
                                        10, 12, ( ( D_8012CC18.unk_B6 += D_800D300C ) >> 3 & 7 ) * 10 + 0xB0,
                                        0x2C, 0x3D0, 0x109 );
                     }
@@ -1153,17 +1153,17 @@ void func_80054AA8( void )
     for ( i = 0; i < 2; i++ ) {
         for ( j = 0; j < 12; j++ ) {
             rec = &D_800D30B0[i][j];
-            sprt = rec->unk_C;
+            sprt = rec->frame;
             for ( k = 0; k < 9; k++, sprt++ ) {
                 SetSprt( sprt );
                 SetSemiTrans( sprt, 0 );
                 SetShadeTex( sprt, 0 );
                 setUV0( sprt, 0, 0 );
             }
-            SetTile( &rec->unk_1BC );
-            setSemiTrans( &rec->unk_1BC, 1 );
-            SetDrawMode( &rec->unk_1D8, 0, 0, GetTPage( 0, 2, 0, 0 ), NULL );
-            edge = rec->unk_12C;
+            SetTile( &rec->bg );
+            setSemiTrans( &rec->bg, 1 );
+            SetDrawMode( &rec->bgMode, 0, 0, GetTPage( 0, 2, 0, 0 ), NULL );
+            edge = rec->edges;
             SetPolyG4( edge );
             SetSemiTrans( edge, 1 );
             edge->r0 = edge->g0 = edge->b0 = edge->r1 = edge->g1 = edge->b1 = edge->r3 = edge->g3 =
@@ -1181,7 +1181,7 @@ void func_80054AA8( void )
             SetPolyG4( edge );
             SetSemiTrans( edge, 1 );
             edge->r2 = edge->g2 = edge->b2 = edge->r3 = edge->g3 = edge->b3 = 0;
-            SetDrawMode( &rec->unk_1E4, 0, 0, GetTPage( 0, 2, 0, 0 ), NULL );
+            SetDrawMode( &rec->edgeMode, 0, 0, GetTPage( 0, 2, 0, 0 ), NULL );
         }
     }
 }
@@ -1207,8 +1207,8 @@ void func_80054CD8( menuPanelPrims_t *rec, RECT *rect, s32 buf )
     area.w = rect->w - 16;
     area.h = rect->h;
     func_8002E8C0( &area );
-    SetDrawArea( &rec->unk_0, &area );
-    sprt = rec->unk_C;
+    SetDrawArea( &rec->area, &area );
+    sprt = rec->frame;
     for ( i = 0; i < 9; i++, sprt++ ) {
         sprt->x0 = ( ( D_800C8774[i].x >= 0 ) ? rect->x + D_800C8774[i].x
                                               : rect->x + rect->w + D_800C8774[i].x ) + D_80134268.unk_8;
@@ -1217,26 +1217,26 @@ void func_80054CD8( menuPanelPrims_t *rec, RECT *rect, s32 buf )
         sprt->w = ( D_800C8774[i].w < 0 ) ? rect->w + D_800C8774[i].w : D_800C8774[i].w;
         sprt->h = ( D_800C8774[i].h < 0 ) ? rect->h + D_800C8774[i].h : D_800C8774[i].h;
     }
-    rec->unk_1BC.x0 = rect->x + D_80134268.unk_8;
-    rec->unk_1BC.y0 = rect->y + D_80134268.unk_A;
-    rec->unk_1BC.w = rect->w;
-    rec->unk_1BC.h = rect->h;
-    setXY4( &rec->unk_12C[0],
+    rec->bg.x0 = rect->x + D_80134268.unk_8;
+    rec->bg.y0 = rect->y + D_80134268.unk_A;
+    rec->bg.w = rect->w;
+    rec->bg.h = rect->h;
+    setXY4( &rec->edges[0],
             rect->x + rect->w + D_80134268.unk_8, rect->y + 8 + D_80134268.unk_A,
             rect->x + rect->w + 8 + D_80134268.unk_8, rect->y + 8 + D_80134268.unk_A,
             rect->x + rect->w + D_80134268.unk_8, rect->y + 16 + D_80134268.unk_A,
             rect->x + rect->w + 8 + D_80134268.unk_8, rect->y + 16 + D_80134268.unk_A );
-    setXY4( &rec->unk_12C[1],
+    setXY4( &rec->edges[1],
             rect->x + rect->w + D_80134268.unk_8, rect->y + 16 + D_80134268.unk_A,
             rect->x + rect->w + 8 + D_80134268.unk_8, rect->y + 16 + D_80134268.unk_A,
             rect->x + rect->w + D_80134268.unk_8, rect->y + rect->h + D_80134268.unk_A,
             rect->x + rect->w + 8 + D_80134268.unk_8, rect->y + rect->h + 8 + D_80134268.unk_A );
-    setXY4( &rec->unk_12C[2],
+    setXY4( &rec->edges[2],
             rect->x + 8 + D_80134268.unk_8, rect->y + rect->h + D_80134268.unk_A,
             rect->x + 16 + D_80134268.unk_8, rect->y + rect->h + D_80134268.unk_A,
             rect->x + 8 + D_80134268.unk_8, rect->y + rect->h + 8 + D_80134268.unk_A,
             rect->x + 16 + D_80134268.unk_8, rect->y + rect->h + 8 + D_80134268.unk_A );
-    setXY4( &rec->unk_12C[3],
+    setXY4( &rec->edges[3],
             rect->x + 16 + D_80134268.unk_8, rect->y + rect->h + D_80134268.unk_A,
             rect->x + rect->w + D_80134268.unk_8, rect->y + rect->h + D_80134268.unk_A,
             rect->x + 16 + D_80134268.unk_8, rect->y + rect->h + 8 + D_80134268.unk_A,
@@ -1515,30 +1515,30 @@ void func_800555A8( menuPanel_t *panel, u_long *ot, s32 buf, s32 depth )
     rec = &D_800D30B0[buf][D_800D2D64++];
     func_80054CD8( rec, &panel->rect, buf );
     if ( panel->state < PANEL_CLOSED && ( panel->flags & PANELF_CLIP ) ) {
-        AddPrim( ot, &rec->unk_0 );
+        AddPrim( ot, &rec->area );
     }
     if ( !( panel->flags & PANELF_NO_BODY ) ) {
         style = panel->flags >> PANELF_STYLE_SHIFT & 3;
         if ( !( panel->flags & PANELF_BG_DIM ) ) {
-            sprt = rec->unk_C;
-            win = rec->unk_C0;
+            sprt = rec->frame;
+            win = rec->frameTw;
             for ( i = 0; i < 9; i++, sprt++, win++ ) {
                 sprt->r0 = sprt->g0 = sprt->b0 = panel->bright;
                 SetSemiTrans( sprt, semi );
-                sprt->clut = D_800C87BC[style].unk_2;
+                sprt->clut = D_800C87BC[style].clut;
                 AddPrim( ot, sprt );
-                tw.x = D_800C872C[i].x + D_800C87BC[style].unk_4;
-                tw.y = D_800C872C[i].y + D_800C87BC[style].unk_5;
+                tw.x = D_800C872C[i].x + D_800C87BC[style].twX;
+                tw.y = D_800C872C[i].y + D_800C87BC[style].twY;
                 tw.w = D_800C872C[i].w;
                 tw.h = D_800C872C[i].h;
                 SetTexWindow( win, &tw );
                 AddPrim( ot, win );
             }
-            SetDrawMode( &rec->unk_1CC, 0, 0, D_800C87BC[style].unk_0, NULL );
-            AddPrim( ot, &rec->unk_1CC );
+            SetDrawMode( &rec->styleMode, 0, 0, D_800C87BC[style].tpage, NULL );
+            AddPrim( ot, &rec->styleMode );
         }
         if ( semi ) {
-            tile = &rec->unk_1BC;
+            tile = &rec->bg;
             if ( panel->flags & PANELF_BG_HALF ) {
                 tile->r0 = tile->g0 = tile->b0 = panel->bright / 2;
             } else if ( panel->flags & PANELF_BG_THIRD ) {
@@ -1547,11 +1547,11 @@ void func_800555A8( menuPanel_t *panel, u_long *ot, s32 buf, s32 depth )
                 tile->r0 = tile->g0 = tile->b0 = panel->bright;
             }
             AddPrim( ot, tile );
-            AddPrim( ot, &rec->unk_1D8 );
+            AddPrim( ot, &rec->bgMode );
         }
     }
     if ( !( panel->flags & PANELF_NO_SHADOW ) ) {
-        edge = rec->unk_12C;
+        edge = rec->edges;
         edge->r2 = edge->g2 = edge->b2 = panel->bright;
         AddPrim( edgeOt, edge++ );
         edge->r0 = edge->g0 = edge->b0 = panel->bright;
@@ -1562,7 +1562,7 @@ void func_800555A8( menuPanel_t *panel, u_long *ot, s32 buf, s32 depth )
         edge->r0 = edge->g0 = edge->b0 = panel->bright;
         edge->r1 = edge->g1 = edge->b1 = panel->bright;
         AddPrim( edgeOt, edge );
-        AddPrim( edgeOt, &rec->unk_1E4 );
+        AddPrim( edgeOt, &rec->edgeMode );
     }
 }
 
@@ -1595,8 +1595,8 @@ func_80055970
 */
 void func_80055970( menuSprite_t *sprite, s32 u, s32 v )
 {
-    sprite->unk_18 = u;
-    sprite->unk_19 = v;
+    sprite->u = u;
+    sprite->v = v;
 }
 
 /*
@@ -1606,8 +1606,8 @@ func_8005597C
 */
 void func_8005597C( menuSprite_t *sprite, s32 x, s32 y )
 {
-    sprite->unk_0 = x - D_800D2CB0;
-    sprite->unk_2 = y - D_800D2CB8;
+    sprite->x = x - D_800D2CB0;
+    sprite->y = y - D_800D2CB8;
 }
 
 /*
@@ -1617,8 +1617,8 @@ func_80055998
 */
 void func_80055998( menuSprite_t *sprite, s32 w, s32 h )
 {
-    sprite->unk_4 = w;
-    sprite->unk_6 = h;
+    sprite->w = w;
+    sprite->h = h;
 }
 
 /*
@@ -1628,7 +1628,7 @@ func_800559A4
 */
 void func_800559A4( menuSprite_t *sprite, s32 bright, s32 idx )
 {
-    sprite->unk_16[idx] = bright;
+    sprite->bright[idx] = bright;
 }
 
 /*
@@ -1639,11 +1639,11 @@ func_800559B0
 void func_800559B0( menuSprite_t *sprite, s32 on )
 {
     if ( on ) {
-        sprite->unk_10 |= 0x2001;
+        sprite->flags |= SPRF_SHOWN | SPRF_FADE;
     } else {
-        sprite->unk_10 &= ~0x2001;
+        sprite->flags &= ~( SPRF_SHOWN | SPRF_FADE );
     }
-    if ( sprite->unk_10 & 1 ) {
+    if ( sprite->flags & SPRF_SHOWN ) {
         func_800559A4( sprite, 0xFF, 0 );
     }
 }
@@ -1664,24 +1664,24 @@ void func_80055A04( menuSprite_t *sprite, menuSpritePrims_t *prims, s16 *pos, s1
     if ( prims ) {
         D_8012F2C0[D_800D265C] = sprite;
         D_8012F340[D_800D265C] = D_800D265C;
-        sprite->unk_10 = 8;
+        sprite->flags = SPRF_SHADOW;
         func_8005597C( sprite, pos[0], pos[1] );
         func_80055998( sprite, 16, 16 );
         func_80055970( sprite, tex[0], tex[1] );
-        sprite->unk_16[1] = 0x80;
-        sprite->unk_16[0] = 0x80;
+        sprite->bright[1] = 0x80;
+        sprite->bright[0] = 0x80;
         for ( i = 0; i < 2; i++ ) {
-            sprite->unk_8[i] = &prims->unk_0[i];
-            SetPolyFT4( &prims->unk_0[i].unk_C );
-            SetSemiTrans( &prims->unk_0[i].unk_C, 0 );
-            SetShadeTex( &prims->unk_0[i].unk_C, 0 );
-            prims->unk_0[i].unk_C.clut = GetClut( tex[2], tex[3] );
-            prims->unk_0[i].unk_C.tpage = GetTPage( 0, 1, 896, 256 );
-            prim = sprite->unk_8[i];
-            SetPolyF4( &prim->unk_34 );
-            SetSemiTrans( &prim->unk_34, 1 );
-            SetShadeTex( &prim->unk_34, 1 );
-            setRGB0( &prim->unk_34, 0x20, 0x20, 0x20 );
+            sprite->prims[i] = &prims->frame[i];
+            SetPolyFT4( &prims->frame[i].icon );
+            SetSemiTrans( &prims->frame[i].icon, 0 );
+            SetShadeTex( &prims->frame[i].icon, 0 );
+            prims->frame[i].icon.clut = GetClut( tex[2], tex[3] );
+            prims->frame[i].icon.tpage = GetTPage( 0, 1, 896, 256 );
+            prim = sprite->prims[i];
+            SetPolyF4( &prim->shadow );
+            SetSemiTrans( &prim->shadow, 1 );
+            SetShadeTex( &prim->shadow, 1 );
+            setRGB0( &prim->shadow, 0x20, 0x20, 0x20 );
         }
         D_800D265C++;
     }
@@ -1694,7 +1694,7 @@ func_80055B7C
 */
 void func_80055B7C( s32 i )
 {
-    D_8012F2C0[i]->unk_10 &= ~0x8000;
+    D_8012F2C0[i]->flags &= ~SPRF_HOVER;
 }
 
 /*
@@ -1721,25 +1721,25 @@ s32 func_80055BA4( s32 x, s32 y )
     for ( i = 0; i < D_800D265C; i++ ) {
         idx = D_8012F340[i];
         sprite = D_8012F2C0[idx];
-        halfW = sprite->unk_4 / 2;
-        dx = ABS( x - ( sprite->unk_0 + halfW ) );
-        halfH = sprite->unk_6 / 2;
-        dy = ABS( y - ( sprite->unk_2 + halfH ) );
-        if ( ( sprite->unk_10 & 1 ) && dx < halfW && dy < halfH ) {
+        halfW = sprite->w / 2;
+        dx = ABS( x - ( sprite->x + halfW ) );
+        halfH = sprite->h / 2;
+        dy = ABS( y - ( sprite->y + halfH ) );
+        if ( ( sprite->flags & SPRF_SHOWN ) && dx < halfW && dy < halfH ) {
             if ( !hit ) {
                 hit = idx + 1;
-                sprite->unk_10 |= 0x8000;
+                sprite->flags |= SPRF_HOVER;
             } else {
-                sprite->unk_10 &= ~0x8000;
+                sprite->flags &= ~SPRF_HOVER;
             }
         } else {
-            sprite->unk_10 &= ~0x8000;
+            sprite->flags &= ~SPRF_HOVER;
         }
     }
     if ( hit ) {
         sprite = D_8012F2C0[hit - 1];
-        D_800D2CB0 = ABS( x - sprite->unk_0 );
-        D_800D2CB8 = ABS( y - sprite->unk_2 );
+        D_800D2CB0 = ABS( x - sprite->x );
+        D_800D2CB8 = ABS( y - sprite->y );
     }
     return hit;
 }
@@ -1764,8 +1764,8 @@ void func_80055D04( void )
         return;
     }
     for ( i = 0; i < D_800D265C; i++ ) {
-        if ( D_8012F2C0[D_8012F340[i]]->unk_10 & 0x4000 ) {
-            D_8012F2C0[D_8012F340[i]]->unk_10 &= ~0x4000;
+        if ( D_8012F2C0[D_8012F340[i]]->flags & SPRF_RAISE ) {
+            D_8012F2C0[D_8012F340[i]]->flags &= ~SPRF_RAISE;
             id = D_8012F340[i];
             j = i;
             while ( j > 0 ) {
@@ -1774,7 +1774,7 @@ void func_80055D04( void )
             }
             D_8012F340[j] = id;
         }
-        if ( D_8012F2C0[D_8012F340[i]]->unk_10 & 0x8000 ) {
+        if ( D_8012F2C0[D_8012F340[i]]->flags & SPRF_HOVER ) {
             j = i;
             id = D_8012F340[i];
             while ( j > 0 ) {
@@ -1792,17 +1792,17 @@ void func_80055D04( void )
         if ( sprite == NULL ) {
             continue;
         }
-        if ( sprite->unk_10 & 0x2000 ) {
-            STEP_DOWN( sprite->unk_16[0], sprite->unk_16[1], D_800D300C * 8 );
-            STEP_UP( sprite->unk_16[0], sprite->unk_16[1], D_800D300C * 8 );
+        if ( sprite->flags & SPRF_FADE ) {
+            STEP_DOWN( sprite->bright[0], sprite->bright[1], D_800D300C * 8 );
+            STEP_UP( sprite->bright[0], sprite->bright[1], D_800D300C * 8 );
         }
-        if ( sprite->unk_10 & 0x1000 ) {
-            STEP_DOWN( sprite->unk_4, 16, D_800D300C );
-            STEP_UP( sprite->unk_4, 16, D_800D300C );
+        if ( sprite->flags & SPRF_GROW_W ) {
+            STEP_DOWN( sprite->w, 16, D_800D300C );
+            STEP_UP( sprite->w, 16, D_800D300C );
         }
-        if ( sprite->unk_10 & 0x800 ) {
-            STEP_DOWN( sprite->unk_6, 16, D_800D300C );
-            STEP_UP( sprite->unk_6, 16, D_800D300C );
+        if ( sprite->flags & SPRF_GROW_H ) {
+            STEP_DOWN( sprite->h, 16, D_800D300C );
+            STEP_UP( sprite->h, 16, D_800D300C );
         }
     }
 }
@@ -1852,26 +1852,26 @@ void func_80056068( u_long *ot, s32 buf )
         if ( sprite == NULL ) {
             continue;
         }
-        if ( !( sprite->unk_10 & 1 ) ) {
+        if ( !( sprite->flags & SPRF_SHOWN ) ) {
             continue;
         }
-        if ( sprite->unk_10 & 2 ) {
+        if ( sprite->flags & SPRF_NO_ICON ) {
             continue;
         }
-        prim = sprite->unk_8[buf];
-        poly = &prim->unk_C;
-        SetSemiTrans( poly, sprite->unk_10 >> 2 & 1 );
+        prim = sprite->prims[buf];
+        poly = &prim->icon;
+        SetSemiTrans( poly, sprite->flags >> 2 & 1 );     // SPRF_SEMI
         du = 16;
-        dx = ( sprite->unk_4 - 16 ) / 2;
-        dy = ( sprite->unk_6 - 16 ) / 2;
-        poly->x0 = D_80134268.unk_8 + ( sprite->unk_0 - dx );
-        poly->y0 = D_80134268.unk_A + ( sprite->unk_2 - dy );
-        poly->x1 = D_80134268.unk_8 + ( sprite->unk_4 + ( sprite->unk_0 - dx ) );
-        poly->y1 = D_80134268.unk_A + ( sprite->unk_2 - dy );
-        poly->x2 = D_80134268.unk_8 + ( sprite->unk_0 - dx );
-        poly->y2 = D_80134268.unk_A + ( sprite->unk_6 + ( sprite->unk_2 - dy ) );
-        poly->x3 = D_80134268.unk_8 + ( sprite->unk_4 + ( sprite->unk_0 - dx ) );
-        poly->y3 = D_80134268.unk_A + ( sprite->unk_6 + ( sprite->unk_2 - dy ) );
+        dx = ( sprite->w - 16 ) / 2;
+        dy = ( sprite->h - 16 ) / 2;
+        poly->x0 = D_80134268.unk_8 + ( sprite->x - dx );
+        poly->y0 = D_80134268.unk_A + ( sprite->y - dy );
+        poly->x1 = D_80134268.unk_8 + ( sprite->w + ( sprite->x - dx ) );
+        poly->y1 = D_80134268.unk_A + ( sprite->y - dy );
+        poly->x2 = D_80134268.unk_8 + ( sprite->x - dx );
+        poly->y2 = D_80134268.unk_A + ( sprite->h + ( sprite->y - dy ) );
+        poly->x3 = D_80134268.unk_8 + ( sprite->w + ( sprite->x - dx ) );
+        poly->y3 = D_80134268.unk_A + ( sprite->h + ( sprite->y - dy ) );
         if ( dx ) {
             du = 15;
         }
@@ -1879,15 +1879,15 @@ void func_80056068( u_long *ot, s32 buf )
         if ( dy ) {
             dv = 15;
         }
-        poly->u0 = sprite->unk_18;
-        poly->v0 = sprite->unk_19;
-        poly->u1 = sprite->unk_18 + du;
-        poly->v1 = sprite->unk_19;
-        poly->u2 = sprite->unk_18;
-        poly->v2 = sprite->unk_19 + dv;
-        poly->u3 = sprite->unk_18 + du;
-        poly->v3 = sprite->unk_19 + dv;
-        poly->r0 = poly->g0 = poly->b0 = sprite->unk_16[0];
+        poly->u0 = sprite->u;
+        poly->v0 = sprite->v;
+        poly->u1 = sprite->u + du;
+        poly->v1 = sprite->v;
+        poly->u2 = sprite->u;
+        poly->v2 = sprite->v + dv;
+        poly->u3 = sprite->u + du;
+        poly->v3 = sprite->v + dv;
+        poly->r0 = poly->g0 = poly->b0 = sprite->bright[0];
         AddPrim( ot, poly );
     }
     mode = &D_80134BC0[buf];
@@ -1898,28 +1898,28 @@ void func_80056068( u_long *ot, s32 buf )
         if ( sprite == NULL ) {
             continue;
         }
-        if ( !( sprite->unk_10 & 1 ) ) {
+        if ( !( sprite->flags & SPRF_SHOWN ) ) {
             continue;
         }
-        if ( !( sprite->unk_10 & 8 ) ) {
+        if ( !( sprite->flags & SPRF_SHADOW ) ) {
             continue;
         }
-        prim = sprite->unk_8[buf];
-        dx = ( sprite->unk_4 - 16 ) / 2;
-        dy = ( sprite->unk_6 - 16 ) / 2;
-        prim->unk_34.x0 = sprite->unk_0 - dx + 3 + D_80134268.unk_8;
-        prim->unk_34.y0 = sprite->unk_2 - dy + 2 + D_80134268.unk_A;
-        prim->unk_34.x1 = sprite->unk_4 + ( sprite->unk_0 - dx ) + 3 + D_80134268.unk_8;
-        prim->unk_34.y1 = sprite->unk_2 - dy + 2 + D_80134268.unk_A;
-        prim->unk_34.x2 = sprite->unk_0 - dx + 3 + D_80134268.unk_8;
-        prim->unk_34.y2 = sprite->unk_6 + ( sprite->unk_2 - dy ) + 2 + D_80134268.unk_A;
-        prim->unk_34.x3 = sprite->unk_4 + ( sprite->unk_0 - dx ) + 3 + D_80134268.unk_8;
-        prim->unk_34.y3 = sprite->unk_6 + ( sprite->unk_2 - dy ) + 2 + D_80134268.unk_A;
-        layer = !( sprite->unk_10 & 0x8000 );
+        prim = sprite->prims[buf];
+        dx = ( sprite->w - 16 ) / 2;
+        dy = ( sprite->h - 16 ) / 2;
+        prim->shadow.x0 = sprite->x - dx + 3 + D_80134268.unk_8;
+        prim->shadow.y0 = sprite->y - dy + 2 + D_80134268.unk_A;
+        prim->shadow.x1 = sprite->w + ( sprite->x - dx ) + 3 + D_80134268.unk_8;
+        prim->shadow.y1 = sprite->y - dy + 2 + D_80134268.unk_A;
+        prim->shadow.x2 = sprite->x - dx + 3 + D_80134268.unk_8;
+        prim->shadow.y2 = sprite->h + ( sprite->y - dy ) + 2 + D_80134268.unk_A;
+        prim->shadow.x3 = sprite->w + ( sprite->x - dx ) + 3 + D_80134268.unk_8;
+        prim->shadow.y3 = sprite->h + ( sprite->y - dy ) + 2 + D_80134268.unk_A;
+        layer = !( sprite->flags & SPRF_HOVER );
         shadeOt = &ot[layer];
-        AddPrim( shadeOt, &prim->unk_34 );
-        SetDrawMode( &prim->unk_0, 1, 0, GetTPage( 0, 0, 0, 0 ), NULL );
-        AddPrim( shadeOt, &prim->unk_0 );
+        AddPrim( shadeOt, &prim->shadow );
+        SetDrawMode( &prim->shadowMode, 1, 0, GetTPage( 0, 0, 0, 0 ), NULL );
+        AddPrim( shadeOt, &prim->shadowMode );
     }
 }
 #endif
@@ -2214,35 +2214,35 @@ void func_80056C38( void )
         }
         frame = D_800DBFE8[i];
         for ( j = 0; j < 4; j++, frame++ ) {
-            SetLineF3( &frame->unk_0[0] );
-            SetShadeTex( &frame->unk_0[0], 0 );
-            SetSemiTrans( &frame->unk_0[0], 1 );
-            frame->unk_0[0].r0 = frame->unk_0[0].g0 = frame->unk_0[0].b0 = 0x80;
-            SetLineF3( &frame->unk_0[1] );
-            SetShadeTex( &frame->unk_0[1], 0 );
-            SetSemiTrans( &frame->unk_0[1], 1 );
-            frame->unk_0[1].r0 = frame->unk_0[1].g0 = frame->unk_0[1].b0 = 0x10;
-            SetLineF3( &frame->unk_0[2] );
-            SetShadeTex( &frame->unk_0[2], 0 );
-            SetSemiTrans( &frame->unk_0[2], 1 );
-            frame->unk_0[2].r0 = frame->unk_0[2].g0 = frame->unk_0[2].b0 = 0x80;
-            SetLineF3( &frame->unk_0[3] );
-            SetShadeTex( &frame->unk_0[3], 0 );
-            SetSemiTrans( &frame->unk_0[3], 1 );
-            frame->unk_0[3].r0 = frame->unk_0[3].g0 = frame->unk_0[3].b0 = 0x10;
-            SetSprt( &frame->unk_60 );
-            SetShadeTex( &frame->unk_60, 0 );
-            SetSemiTrans( &frame->unk_60, 0 );
-            frame->unk_60.r0 = frame->unk_60.g0 = frame->unk_60.b0 = 0x80;
-            frame->unk_60.u0 = 0;
-            frame->unk_60.v0 = 0;
+            SetLineF3( &frame->lines[0] );
+            SetShadeTex( &frame->lines[0], 0 );
+            SetSemiTrans( &frame->lines[0], 1 );
+            frame->lines[0].r0 = frame->lines[0].g0 = frame->lines[0].b0 = 0x80;
+            SetLineF3( &frame->lines[1] );
+            SetShadeTex( &frame->lines[1], 0 );
+            SetSemiTrans( &frame->lines[1], 1 );
+            frame->lines[1].r0 = frame->lines[1].g0 = frame->lines[1].b0 = 0x10;
+            SetLineF3( &frame->lines[2] );
+            SetShadeTex( &frame->lines[2], 0 );
+            SetSemiTrans( &frame->lines[2], 1 );
+            frame->lines[2].r0 = frame->lines[2].g0 = frame->lines[2].b0 = 0x80;
+            SetLineF3( &frame->lines[3] );
+            SetShadeTex( &frame->lines[3], 0 );
+            SetSemiTrans( &frame->lines[3], 1 );
+            frame->lines[3].r0 = frame->lines[3].g0 = frame->lines[3].b0 = 0x10;
+            SetSprt( &frame->sprt );
+            SetShadeTex( &frame->sprt, 0 );
+            SetSemiTrans( &frame->sprt, 0 );
+            frame->sprt.r0 = frame->sprt.g0 = frame->sprt.b0 = 0x80;
+            frame->sprt.u0 = 0;
+            frame->sprt.v0 = 0;
             setRECT( &tw, 0, 208, 32, 16 );
-            SetDrawMode( &frame->unk_74, 0, 0, GetTPage( 0, 0, 832, 496 ), &tw );
-            SetTile( &frame->unk_80 );
-            SetShadeTex( &frame->unk_80, 0 );
-            SetSemiTrans( &frame->unk_80, 1 );
-            frame->unk_80.r0 = frame->unk_80.g0 = frame->unk_80.b0 = 0x2F;
-            SetDrawMode( &frame->unk_90, 0, 0, GetTPage( 0, 1, 832, 496 ), &D_800D2548 );
+            SetDrawMode( &frame->sprtMode, 0, 0, GetTPage( 0, 0, 832, 496 ), &tw );
+            SetTile( &frame->box );
+            SetShadeTex( &frame->box, 0 );
+            SetSemiTrans( &frame->box, 1 );
+            frame->box.r0 = frame->box.g0 = frame->box.b0 = 0x2F;
+            SetDrawMode( &frame->boxMode, 0, 0, GetTPage( 0, 1, 832, 496 ), &D_800D2548 );
         }
         sprt = D_800DC4C8[i];
         for ( j = 0; j < 2; j++ ) {
@@ -2431,39 +2431,39 @@ void func_800574CC( s32 x, s32 y, s32 w, s32 h, s32 flags )
     if ( flags >= 1000 || ( flags & 1 ) ) {
         left = x0 - 1;
         top = y0 - 1;
-        frame->unk_0[2].x0 = frame->unk_0[2].x1 = left;
-        frame->unk_0[2].x2 = x1;
-        frame->unk_0[2].y0 = y1;
-        frame->unk_0[2].y1 = frame->unk_0[2].y2 = top;
-        AddPrim( D_800D29D8, &frame->unk_0[2] );
-        frame->unk_0[3].x0 = frame->unk_0[3].x1 = x1;
-        frame->unk_0[3].x2 = left;
-        frame->unk_0[3].y0 = top;
-        frame->unk_0[3].y1 = frame->unk_0[3].y2 = y1;
-        AddPrim( D_800D29D8, &frame->unk_0[3] );
-        AddPrim( D_800D29D8, &frame->unk_74 );
-        setXY0( &frame->unk_80, left, top );
-        setWH( &frame->unk_80, w + 2, h + 2 );
-        AddPrim( D_800D29D8, &frame->unk_80 );
-        AddPrim( D_800D29D8, &frame->unk_90 );
+        frame->lines[2].x0 = frame->lines[2].x1 = left;
+        frame->lines[2].x2 = x1;
+        frame->lines[2].y0 = y1;
+        frame->lines[2].y1 = frame->lines[2].y2 = top;
+        AddPrim( D_800D29D8, &frame->lines[2] );
+        frame->lines[3].x0 = frame->lines[3].x1 = x1;
+        frame->lines[3].x2 = left;
+        frame->lines[3].y0 = top;
+        frame->lines[3].y1 = frame->lines[3].y2 = y1;
+        AddPrim( D_800D29D8, &frame->lines[3] );
+        AddPrim( D_800D29D8, &frame->sprtMode );
+        setXY0( &frame->box, left, top );
+        setWH( &frame->box, w + 2, h + 2 );
+        AddPrim( D_800D29D8, &frame->box );
+        AddPrim( D_800D29D8, &frame->boxMode );
         flags = 0;
     }
     if ( flags & 2 ) {
-        frame->unk_0[0].x0 = frame->unk_0[0].x1 = x0;
-        frame->unk_0[0].x2 = right;
-        frame->unk_0[0].y0 = bottom;
-        frame->unk_0[0].y1 = frame->unk_0[0].y2 = y0;
-        AddPrim( D_800D29D8, &frame->unk_0[0] );
-        frame->unk_0[1].x0 = frame->unk_0[1].x1 = right;
-        frame->unk_0[1].x2 = x0;
-        frame->unk_0[1].y0 = y0;
-        frame->unk_0[1].y1 = frame->unk_0[1].y2 = bottom;
-        AddPrim( D_800D29D8, &frame->unk_0[1] );
-        frame->unk_60.clut = GetClut( 960, 256 );
-        setXY0( &frame->unk_60, x0, y0 );
-        setWH( &frame->unk_60, w, h );
-        AddPrim( D_800D29D8, &frame->unk_60 );
-        AddPrim( D_800D29D8, &frame->unk_74 );
+        frame->lines[0].x0 = frame->lines[0].x1 = x0;
+        frame->lines[0].x2 = right;
+        frame->lines[0].y0 = bottom;
+        frame->lines[0].y1 = frame->lines[0].y2 = y0;
+        AddPrim( D_800D29D8, &frame->lines[0] );
+        frame->lines[1].x0 = frame->lines[1].x1 = right;
+        frame->lines[1].x2 = x0;
+        frame->lines[1].y0 = y0;
+        frame->lines[1].y1 = frame->lines[1].y2 = bottom;
+        AddPrim( D_800D29D8, &frame->lines[1] );
+        frame->sprt.clut = GetClut( 960, 256 );
+        setXY0( &frame->sprt, x0, y0 );
+        setWH( &frame->sprt, w, h );
+        AddPrim( D_800D29D8, &frame->sprt );
+        AddPrim( D_800D29D8, &frame->sprtMode );
     }
     frame++;
     D_800D2670 += frame - D_800D2DAC;

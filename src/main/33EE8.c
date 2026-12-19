@@ -4162,12 +4162,12 @@ s32 func_8004C454( void )
         break;
     }
     if ( D_800D2F90->h != h ) {
-        D_8012CC18.unk_A2 = 0;
+        D_8012CC18.lineCount = 0;
     }
-    if ( D_8012D108.unk_4->unk_8.state == PANEL_OPEN ) {
-        func_8005530C( &D_8012D108.unk_4->unk_8, D_800D2F90, D_800D2FB8 | 0x30 );
+    if ( D_8012D108.unk_4->panel.state == PANEL_OPEN ) {
+        func_8005530C( &D_8012D108.unk_4->panel, D_800D2F90, D_800D2FB8 | 0x30 );
     } else {
-        func_8005530C( &D_8012D108.unk_4->unk_8, D_800D2F90, D_800D2FB8 | 0x20 );
+        func_8005530C( &D_8012D108.unk_4->panel, D_800D2F90, D_800D2FB8 | 0x20 );
     }
     return -1;
 }
@@ -4183,12 +4183,12 @@ for it to close and closes the box (-1, done)
 s32 func_8004C660( s32 op )
 {
     if ( op == 5 ) {
-        if ( func_80055398( &D_8012D108.unk_4->unk_8 ) ) {
+        if ( func_80055398( &D_8012D108.unk_4->panel ) ) {
             func_80052684( D_8012D108.unk_4 );
             op = -1;
         }
     } else {
-        func_8005537C( &D_8012D108.unk_4->unk_8 );
+        func_8005537C( &D_8012D108.unk_4->panel );
         op = 5;
     }
     return op;

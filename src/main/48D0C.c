@@ -110,10 +110,10 @@ s32 func_80059A3C( s32 pad )
                 // the y adds the same first entry of the row as the x (retail reads offset 0 for
                 // both). The row is dereferenced (*row): written [n - 1][0], GCC keeps an addiu -1
                 // that retail folds into the table address
-                win->panel.rect.x = D_800C885C[9 + i].unk_0.x
+                win->panel.rect.x = D_800C885C[9 + i].rect.x
                                      + ( ( D_800D2E12 != 0 || func_80050E4C( 0x1F7 ) != 0 )
                                              ? 0 : *D_800C892C[n - 1] );
-                win->panel.rect.y = D_800C885C[9 + i].unk_0.y
+                win->panel.rect.y = D_800C885C[9 + i].rect.y
                                      + ( ( D_800D2E12 != 0 || func_80050E4C( 0x1F7 ) != 0 )
                                              ? 0 : *D_800C892C[n - 1] );
             }
