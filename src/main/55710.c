@@ -2010,13 +2010,13 @@ void func_8006A590( void )
     box->unk_1C.y = 24;
     box->unk_1C.w = 272;
     box->unk_1C.h = 32;
-    func_8005529C( &box->unk_4, 0, &box->unk_1C, 10 );
+    func_8005529C( &box->unk_4, 0, &box->unk_1C, PANELF_NO_SHADOW | PANELF_INSTANT );
     box = &D_80114CD0;
     box->unk_1C.x = 0;
     box->unk_1C.y = 200;
     box->unk_1C.w = 320;
     box->unk_1C.h = 32;
-    func_8005529C( &box->unk_4, 0, &box->unk_1C, 11 );
+    func_8005529C( &box->unk_4, 0, &box->unk_1C, PANELF_NO_BODY | PANELF_NO_SHADOW | PANELF_INSTANT );
 }
 
 /*
@@ -2033,14 +2033,14 @@ void func_8006A63C( UnkCtx_80071C48 *ctx )
     s32 i;
 
     box = &D_80104C88;
-    func_8005530C( &box->unk_4, &box->unk_1C, 10 );
+    func_8005530C( &box->unk_4, &box->unk_1C, PANELF_NO_SHADOW | PANELF_INSTANT );
     box->unk_0 = 0;
     box->unk_24 = 0;
     for ( i = 0; i < 11; i++ ) {
         ctx->unk_7120[i].unk_0 = 0;
     }
     box = &D_80114CD0;
-    func_8005530C( &box->unk_4, &box->unk_1C, 11 );
+    func_8005530C( &box->unk_4, &box->unk_1C, PANELF_NO_BODY | PANELF_NO_SHADOW | PANELF_INSTANT );
     box->unk_0 = 0;
     box->unk_24 = 0;
     for ( i = 0; i < 11; i++ ) {

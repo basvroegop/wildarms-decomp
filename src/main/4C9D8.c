@@ -126,7 +126,7 @@ s32 func_8005D658( menuWindow_t *win )
         } else {
             text = D_80012B18[ch->unk_24[cursor]];
         }
-        func_8005715C( text, changed, 24, 190, 272, 32, 8 );
+        func_8005715C( text, changed, 24, 190, 272, 32, PANELF_INSTANT );
     } else {
         func_80057208();
     }
@@ -171,7 +171,7 @@ s32 func_8005DA60( menuWindow_t *win, u_long *ot )
 
     ch = &D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
     panel = &win->unk_0;
-    if ( win->unk_0.state == 3 ) {
+    if ( win->unk_0.state == PANEL_OPEN ) {
         func_80057ADC( ot, &win->unk_0 );
         shade = win->unk_0.bright;
         win->unk_0.bright = func_8005D9F4( win, shade );
@@ -328,7 +328,7 @@ s32 func_8005DEA8( menuWindow_t *win )
             text = NULL;
         }
         func_8005715C( text, changed, win->unk_0.rect.x,
-                       win->unk_0.rect.y + win->unk_0.rect.h - 32, win->unk_0.rect.w, 32, 10 );
+                       win->unk_0.rect.y + win->unk_0.rect.h - 32, win->unk_0.rect.w, 32, PANELF_NO_SHADOW | PANELF_INSTANT );
         D_800D2F88 = 12;
         if ( cursor - win->unk_22 >= 12 ) {
             win->unk_22++;
@@ -368,7 +368,7 @@ void func_8005E17C( menuWindow_t *win, u_long *ot )
 
     id = D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2];
     ch = &D_80133DD8.unk_14[id];
-    if ( win->unk_0.state == 3 ) {
+    if ( win->unk_0.state == PANEL_OPEN ) {
         func_80057ADC( ot, &win->unk_0 );
         if ( D_800D2F88 < D_800D2D5A ) {
             y = win->unk_24[0] * 12;

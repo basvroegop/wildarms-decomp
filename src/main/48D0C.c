@@ -330,7 +330,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
     s32             word;   // the item under the cursor is 0xF0: show the D_80011B4C word
 
     panel = &win->unk_0;
-    if ( panel->state == 3 ) {
+    if ( panel->state == PANEL_OPEN ) {
         pick = win->unk_20 == 902 || win->unk_20 == 903;
         if ( pick ) {
             word = 0;

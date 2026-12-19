@@ -257,15 +257,15 @@ void func_801B6BCC( u8 arg0 )
 
     D_800D2DF0 = arg0;
     func_801B1DB4();
-    func_8005530C( &D_800DFE48, &D_800D2914, 8 );
+    func_8005530C( &D_800DFE48, &D_800D2914, PANELF_INSTANT );
     D_800C87BC[1].unk_0 = 0x36;
     D_800C87BC[1].unk_2 = getClut( 0x3D0, 0x100 );
     D_800C87BC[1].unk_4 = 8;
     D_800C87BC[1].unk_5 = 8;
-    func_8005530C( &D_800DFE60, &D_800D291C, 0x4008 );
-    func_8005530C( &D_800DFE80, &D_800D2924, 8 );
+    func_8005530C( &D_800DFE60, &D_800D291C, PANELF_INSTANT | PANELF_STYLE( 1 ) );
+    func_8005530C( &D_800DFE80, &D_800D2924, PANELF_INSTANT );
     for ( i = 0; i < 3; i++ ) {
-        func_8005530C( &D_80114DF0[i], &D_800CAC6C[i], 8 );
+        func_8005530C( &D_80114DF0[i], &D_800CAC6C[i], PANELF_INSTANT );
     }
     D_800D2CA8 = 0;
     if ( D_800D2C86 & 2 ) {

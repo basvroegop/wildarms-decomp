@@ -198,7 +198,7 @@ s32 func_8005B0E0( menuWindow_t *win )
             text = NULL;
         }
         func_8005715C( text, changed, win->unk_0.rect.x,
-                       win->unk_0.rect.y + win->unk_0.rect.h - 32, win->unk_0.rect.w, 32, 10 );
+                       win->unk_0.rect.y + win->unk_0.rect.h - 32, win->unk_0.rect.w, 32, PANELF_NO_SHADOW | PANELF_INSTANT );
         D_800D2F88 = D_800D2E80 - 4;
         if ( cursor - win->unk_22 >= D_800D2F88 ) {
             win->unk_22 += 2;
@@ -261,7 +261,7 @@ s32 func_8005B5F8( menuWindow_t *win, u_long *ot )
     RECT rect;
 
     panel = &win->unk_0;
-    if ( win->unk_0.state == 3 ) {
+    if ( win->unk_0.state == PANEL_OPEN ) {
         func_80057ADC( ot, &win->unk_0 );
         shade = win->unk_0.bright;
         if ( win->unk_20 < 103 ) {
@@ -419,7 +419,7 @@ s32 func_8005BC28( menuWindow_t *win )
         }
     }
     if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
-        func_8005715C( D_80017EF4[cursor], changed, 24, 190, 272, 32, 8 );
+        func_8005715C( D_80017EF4[cursor], changed, 24, 190, 272, 32, PANELF_INSTANT );
         return result;
     }
     func_80057208();
@@ -437,7 +437,7 @@ void func_8005BDA8( menuWindow_t *win, u_long *ot )
 {
     s32 i;
 
-    if ( win->unk_0.state == 3 ) {
+    if ( win->unk_0.state == PANEL_OPEN ) {
         func_80057ADC( ot, &win->unk_0 );
         for ( i = 0; i < 2; i++ ) {
             func_80057310( 10, i * 20 + 16, 12, 12, D_80017D70[i]->unk_0 * 12,
@@ -792,7 +792,7 @@ s32 func_8005C2A0( menuWindow_t *win )
             text = NULL;
         }
         func_8005715C( text, changed, win->unk_0.rect.x,
-                       win->unk_0.rect.y + win->unk_0.rect.h - 32, win->unk_0.rect.w, 32, 10 );
+                       win->unk_0.rect.y + win->unk_0.rect.h - 32, win->unk_0.rect.w, 32, PANELF_NO_SHADOW | PANELF_INSTANT );
         func_80057208();
     } else {
         D_800D2F4C = 0;
@@ -909,7 +909,7 @@ void func_8005CBB8( menuWindow_t *win, u_long *ot )
     D_800C8990[1].y = split;
     D_800C8990[0].h = split;
     panel = &win->unk_0;
-    if ( win->unk_0.state == 3 ) {
+    if ( win->unk_0.state == PANEL_OPEN ) {
         func_80057ADC( ot, &win->unk_0 );
         list = func_8005C05C( win );
         names = D_800C75FC[list];

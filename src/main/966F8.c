@@ -113,9 +113,9 @@ Opens the three panels
 */
 void func_800A792C( void )
 {
-    func_8005529C( &D_800DD468, 0, &D_800D2930, 8 );
-    func_8005529C( &D_800DD480, 0, &D_800D2938, 8 );
-    func_8005529C( &D_800DD498, 0, &D_800D2940, 8 );
+    func_8005529C( &D_800DD468, 0, &D_800D2930, PANELF_INSTANT );
+    func_8005529C( &D_800DD480, 0, &D_800D2938, PANELF_INSTANT );
+    func_8005529C( &D_800DD498, 0, &D_800D2940, PANELF_INSTANT );
 }
 
 /*
@@ -224,14 +224,14 @@ void func_800A7D28( u8 type, u8 id )
         }
     }
     D_800D2B34 = i;
-    func_8005530C( &D_800DD468, &D_800D2930, 8 );
-    func_8005530C( &D_800DD480, &D_800D2938, 8 );
+    func_8005530C( &D_800DD468, &D_800D2930, PANELF_INSTANT );
+    func_8005530C( &D_800DD480, &D_800D2938, PANELF_INSTANT );
     if ( D_800D2B40 == 0 || D_800D2B40 == 5 ) {
         setRECT( &D_800D2940, 136, 40, 96, 32 );
     } else {
         setRECT( &D_800D2940, 104, 40, 112, 32 );
     }
-    func_8005530C( &D_800DD498, &D_800D2940, 8 );
+    func_8005530C( &D_800DD498, &D_800D2940, PANELF_INSTANT );
     D_80120340.unk_0 = 2;
     D_80120340.unk_6 = 0;
     D_80120340.unk_4 = 0;

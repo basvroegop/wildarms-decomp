@@ -504,7 +504,7 @@ s32 func_80061490( menuWindow_t *win, u_long *ot )
 
     x = 10;
     y = 11;
-    if ( win->unk_0.state == 3 ) {
+    if ( win->unk_0.state == PANEL_OPEN ) {
         func_80057ADC( ot, &win->unk_0 );
         D_800D2554.unk_0 = -7;
         switch ( win->unk_20 ) {

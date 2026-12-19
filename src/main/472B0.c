@@ -338,7 +338,7 @@ void func_80058610( void )
     D_800D2C64 = &D_801176F8;
     D_800D2C64->unk_0 = -1;
     D_801176F8.unk_4 = NULL;
-    func_8005529C( &D_801176F8.unk_8, 0, &D_800C885C[0].unk_0, 0x8 );
+    func_8005529C( &D_801176F8.unk_8, 0, &D_800C885C[0].unk_0, PANELF_INSTANT );
 
     D_800D2C6C = &D_800D2E0C;
     D_800D2E0C.unk_0 = 0;
@@ -574,7 +574,7 @@ s32 func_80058A98( s32 pad )
                         func_8005715C( D_80011B74[D_8012F4A8[D_800D2C6C->unk_2].unk_15],
                                        D_800D2C58->unk_0 != D_800D2C6C->unk_2
                                            || D_800D2C64->unk_0 == 0,
-                                       24, 190, 272, 32, 8 );
+                                       24, 190, 272, 32, PANELF_INSTANT );
                     } else {
                         func_80057208();
                     }

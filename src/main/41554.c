@@ -53,7 +53,7 @@ void func_80052174( void )
 {
     D_800D2644 = 0;
     D_800D2C50 &= ~1;
-    func_8005529C( &D_8012CC18.unk_8, 0, &D_800C85A4[0], 0x20 );
+    func_8005529C( &D_8012CC18.unk_8, 0, &D_800C85A4[0], PANELF_CLIP );
     func_8005529C( &D_8012CC18.unk_20, 0, &D_800C85A4[3], 0 );
     func_800524C8( &D_8012CC18, D_800DFD00, D_800D2558 | 0x300, 3 );
 }
@@ -551,7 +551,7 @@ void func_80053358( void )
         if ( box->unk_9C == 0 ) {
             continue;
         }
-        if ( box->unk_8.state < 3 || box->unk_8.state > 5 ) {
+        if ( box->unk_8.state < PANEL_OPEN || box->unk_8.state > PANEL_FADE_OUT ) {
             continue;
         }
         for ( n = 0; ; n++ ) {
@@ -646,7 +646,7 @@ void func_80053598( u_long *ot, s32 buf )
             continue;
         }
         panel = &box->unk_8;
-        if ( box->unk_8.state >= 3 && box->unk_8.state <= 5 ) {
+        if ( box->unk_8.state >= PANEL_OPEN && box->unk_8.state <= PANEL_FADE_OUT ) {
             for ( n = 0, y = 0; ; y += 16, n++ ) {
                 lines = box->unk_A4 + 1;
                 if ( lines > box->unk_A2 ) {
@@ -669,7 +669,7 @@ void func_80053598( u_long *ot, s32 buf )
                     row = n;
                     width = line->unk_6 * D_800D2F94;
                 }
-                SetSemiTrans( &prim->unk_0, panel->state != 3 );
+                SetSemiTrans( &prim->unk_0, panel->state != PANEL_OPEN );
                 prim->unk_0.r0 = prim->unk_0.g0 = prim->unk_0.b0 = panel->bright;
                 AddPrim( ot, &prim->unk_0 );
                 AddPrim( ot, mode );
@@ -729,7 +729,7 @@ void func_80053598( u_long *ot, s32 buf )
         }
         func_800555A8( panel, ot, buf, 1 );
     }
-    if ( D_8012CC18.unk_B0 != 0 && D_8012CC18.unk_20.state < 6 ) {
+    if ( D_8012CC18.unk_B0 != 0 && D_8012CC18.unk_20.state < PANEL_CLOSED ) {
         func_80057ADC( ot, &D_8012CC18.unk_20 );
         func_80057AEC( 10, 10, 255, D_800D2F82, ( D_800D2EE2 + D_800D2EC6 * 3 ) % 64,
                        ( D_800D2EE4 + D_800D2ED8 * 3 ) % 256, 0x3C0, 0x10F );
@@ -742,7 +742,7 @@ void func_80053598( u_long *ot, s32 buf )
             func_800574CC( 8, ( D_8012CC18.unk_B0 - 1 ) * 16 | 10, D_8012CC18.unk_B2, D_800D2F82, 2 );
         }
         func_800555A8( &D_8012CC18.unk_20, ot, buf, 1 );
-        if ( D_8010E154 != 0 && D_80117A18.state < 6 ) {
+        if ( D_8010E154 != 0 && D_80117A18.state < PANEL_CLOSED ) {
             func_80057ADC( ot, &D_80117A18 );
             D_800D2554.unk_0 = 8;
             func_80057704( 16, 10, D_800D2558, 0, "%7ld", D_80133DD8.unk_404 );
@@ -1288,10 +1288,10 @@ Places the panel at rect with the given flags; without flag 0x10 it starts close
 */
 void func_80055244( menuPanel_t *panel, RECT *rect, s32 flags )
 {
-    if ( !( flags & 0x10 ) ) {
-        panel->state = 6;
+    if ( !( flags & PANELF_START_OPEN ) ) {
+        panel->state = PANEL_CLOSED;
     } else {
-        flags &= ~0x10;
+        flags &= ~PANELF_START_OPEN;
     }
     panel->flags = flags;
     func_80055204( panel, rect );
@@ -1340,11 +1340,11 @@ func_8005530C
 void func_8005530C( menuPanel_t *panel, RECT *rect, s32 flags )
 {
     func_800552DC( panel, rect, flags );
-    if ( panel->state != 3 ) {
-        panel->state = ( ( panel->flags & 3 ) == 3 ) ? 3 : 1;
+    if ( panel->state != PANEL_OPEN ) {
+        panel->state = ( ( panel->flags & PANELF_HIDDEN ) == PANELF_HIDDEN ) ? PANEL_OPEN : PANEL_OPENING;
     }
     if ( D_800D2C50 & 4 ) {
-        panel->state = 3;
+        panel->state = PANEL_OPEN;
     }
 }
 
@@ -1357,8 +1357,8 @@ Starts closing the panel (state 4), unless it is closed already.
 */
 void func_8005537C( menuPanel_t *panel )
 {
-    if ( panel->state != 6 ) {
-        panel->state = 4;
+    if ( panel->state != PANEL_CLOSED ) {
+        panel->state = PANEL_CLOSING;
     }
 }
 
@@ -1369,7 +1369,7 @@ func_80055398
 */
 s32 func_80055398( menuPanel_t *panel )
 {
-    return panel->state == 6;
+    return panel->state == PANEL_CLOSED;
 }
 
 /*
@@ -1381,7 +1381,7 @@ Panel state 1: opens the panel, at once with flag 8.
 */
 void func_800553AC( menuPanel_t *panel )
 {
-    if ( panel->flags & 8 ) {
+    if ( panel->flags & PANELF_INSTANT ) {
         panel->bright = 0x80;
         func_8005546C( panel );
     } else {
@@ -1416,7 +1416,7 @@ Panel state 3: open.
 */
 void func_8005546C( menuPanel_t *panel )
 {
-    panel->state = 3;
+    panel->state = PANEL_OPEN;
 }
 
 /*
@@ -1428,7 +1428,7 @@ Panel state 4: closes the panel, at once with flag 8.
 */
 void func_80055478( menuPanel_t *panel )
 {
-    if ( panel->flags & 8 ) {
+    if ( panel->flags & PANELF_INSTANT ) {
         panel->bright = 0;
         func_80055508( panel );
     } else {
@@ -1465,7 +1465,7 @@ Panel state 6: closed.
 void func_80055508( menuPanel_t *panel )
 {
     panel->bright = 0;
-    panel->state = 6;
+    panel->state = PANEL_CLOSED;
 }
 
 /*
@@ -1481,7 +1481,7 @@ void func_80055518( void )
     s32 i;
 
     for ( i = 0; i < D_800D2658; i++ ) {
-        if ( D_8012CF20[i]->state < 6 ) {
+        if ( D_8012CF20[i]->state < PANEL_CLOSED ) {
             D_800C87D4[D_8012CF20[i]->state]( D_8012CF20[i] );
         }
     }
@@ -1511,15 +1511,15 @@ void func_800555A8( menuPanel_t *panel, u_long *ot, s32 buf, s32 depth )
     s32 i;
 
     edgeOt = &ot[depth];
-    semi = !( panel->state == 3 && !( panel->flags & 0x44 ) );
+    semi = !( panel->state == PANEL_OPEN && !( panel->flags & PANELF_BG_DIM ) );
     rec = &D_800D30B0[buf][D_800D2D64++];
     func_80054CD8( rec, &panel->rect, buf );
-    if ( panel->state < 6 && ( panel->flags & 0x20 ) ) {
+    if ( panel->state < PANEL_CLOSED && ( panel->flags & PANELF_CLIP ) ) {
         AddPrim( ot, &rec->unk_0 );
     }
-    if ( !( panel->flags & 1 ) ) {
-        style = panel->flags >> 14 & 3;
-        if ( !( panel->flags & 0x44 ) ) {
+    if ( !( panel->flags & PANELF_NO_BODY ) ) {
+        style = panel->flags >> PANELF_STYLE_SHIFT & 3;
+        if ( !( panel->flags & PANELF_BG_DIM ) ) {
             sprt = rec->unk_C;
             win = rec->unk_C0;
             for ( i = 0; i < 9; i++, sprt++, win++ ) {
@@ -1539,9 +1539,9 @@ void func_800555A8( menuPanel_t *panel, u_long *ot, s32 buf, s32 depth )
         }
         if ( semi ) {
             tile = &rec->unk_1BC;
-            if ( panel->flags & 0x40 ) {
+            if ( panel->flags & PANELF_BG_HALF ) {
                 tile->r0 = tile->g0 = tile->b0 = panel->bright / 2;
-            } else if ( panel->flags & 4 ) {
+            } else if ( panel->flags & PANELF_BG_THIRD ) {
                 tile->r0 = tile->g0 = tile->b0 = panel->bright / 3;
             } else {
                 tile->r0 = tile->g0 = tile->b0 = panel->bright;
@@ -1550,7 +1550,7 @@ void func_800555A8( menuPanel_t *panel, u_long *ot, s32 buf, s32 depth )
             AddPrim( ot, &rec->unk_1D8 );
         }
     }
-    if ( !( panel->flags & 2 ) ) {
+    if ( !( panel->flags & PANELF_NO_SHADOW ) ) {
         edge = rec->unk_12C;
         edge->r2 = edge->g2 = edge->b2 = panel->bright;
         AddPrim( edgeOt, edge++ );
@@ -2106,7 +2106,7 @@ void func_80056990( u_long *ot, s32 arg1 )
         for ( i = 0; i < D_800D2660; i++ ) {
             win = D_8012F978[D_8012FA18[i]];
             if ( win->unk_1C & 0x80000000 ) {
-                if ( win->unk_0.state == 3 ) {
+                if ( win->unk_0.state == PANEL_OPEN ) {
                     if ( win->unk_1C & 0x40000000 ) {
                         win->unk_0.bright = 0x80;
                     } else {
@@ -2138,7 +2138,7 @@ s32 func_80056B0C( s32 x0, s32 y0, s32 x1, s32 y1 )
 
     for ( i = 0; i < D_800D2660; i++ ) {
         win = D_8012F978[i];
-        if ( ( win->unk_1C & 0x80000000 ) && win->unk_0.state == 3
+        if ( ( win->unk_1C & 0x80000000 ) && win->unk_0.state == PANEL_OPEN
              && win->unk_0.rect.x <= x0 && x1 <= win->unk_0.rect.x + win->unk_0.rect.w
              && win->unk_0.rect.y <= y0 && y1 <= win->unk_0.rect.y + win->unk_0.rect.h ) {
             return 1;

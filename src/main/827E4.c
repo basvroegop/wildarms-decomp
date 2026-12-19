@@ -172,7 +172,7 @@ s32 func_80093834( menuWindow_t *win, u_long *ot )
     RECT            rect;
 
     panel = &win->unk_0;
-    if ( panel->state != 3 ) {
+    if ( panel->state != PANEL_OPEN ) {
         return;
     }
     func_80057ADC( ot, panel );

@@ -90,7 +90,7 @@ s32 func_8006221C( menuWindow_t *win )
         }
     }
     if ( tool >= 0 && !( win->unk_1C & 0x20000000 ) ) {
-        func_8005715C( D_80018054[tool], show, 24, 190, 0x110, 0x20, 8 );
+        func_8005715C( D_80018054[tool], show, 24, 190, 0x110, 0x20, PANELF_INSTANT );
         return 0;
     }
     func_80057208();
@@ -119,7 +119,7 @@ void func_800623DC( menuWindow_t *win, u_long *ot )
     RECT rect;
 
     panel = &win->unk_0;
-    if ( panel->state == 3 ) {
+    if ( panel->state == PANEL_OPEN ) {
         func_80057ADC( ot, panel );
         count = 0;
         chr = &D_80133DD8.unk_14[win->unk_20];

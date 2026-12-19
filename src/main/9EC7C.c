@@ -38,7 +38,7 @@ void func_800AF89C( s32 arg0 )
     D_800D29B4.y = 56;
     D_800D29B4.w = 48;
     D_800D29B4.h = 48;
-    func_8005530C( &D_800DFF40, &D_800D29B4, 9 );
+    func_8005530C( &D_800DFF40, &D_800D29B4, PANELF_NO_BODY | PANELF_INSTANT );
 }
 
 /*
@@ -355,7 +355,7 @@ void func_800B04FC( void )
     D_800D29B4.y = 56;
     D_800D29B4.w = 32;
     D_800D29B4.h = 32;
-    func_8005530C( &D_800DFF40, &D_800D29B4, 8 );
+    func_8005530C( &D_800DFF40, &D_800D29B4, PANELF_INSTANT );
 }
 
 /*

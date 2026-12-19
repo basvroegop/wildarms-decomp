@@ -30,8 +30,10 @@ enum {
 #define PANELF_START_OPEN   0x0010  // func_80055244 strips it: the panel does not start closed
 #define PANELF_CLIP         0x0020  // limits drawing to the inside of the frame (a DR_AREA)
 #define PANELF_BG_HALF      0x0040  // no frame sprites; the background at half
-#define PANELF_STYLE_MASK   0xC000  // bits 14-15: the frame style, D_800C87BC
-#define PANELF_STYLE_SHIFT  14
+#define PANELF_STYLE_SHIFT  14      // bits 14-15: the frame style, D_800C87BC
+#define PANELF_STYLE( n )   ( ( n ) << PANELF_STYLE_SHIFT )
+#define PANELF_HIDDEN       ( PANELF_NO_BODY | PANELF_NO_SHADOW )   // nothing to fade
+#define PANELF_BG_DIM       ( PANELF_BG_THIRD | PANELF_BG_HALF )
 
 // A menu panel (0x18 bytes; invented name, R7): a framed box that fades in and out. Used by 33EE8,
 // 41554, 472B0, 4F968, 515FC, 53710, 97C70, 9E058, 9EC7C; a window starts with one, and the 41554

@@ -174,7 +174,7 @@ s32 func_80096504( menuWindow_t *win )
         break;
     }
     if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) && ( cmds->unk_0 >> win->unk_24[0] & 1 ) ) {
-        func_8005715C( D_8001D5C0[id * 4 + win->unk_24[0]], changed, 24, 190, 272, 32, 8 );
+        func_8005715C( D_8001D5C0[id * 4 + win->unk_24[0]], changed, 24, 190, 272, 32, PANELF_INSTANT );
     } else {
         func_80057208();
     }
@@ -207,7 +207,7 @@ void func_8009693C( menuWindow_t *win, u_long *ot )
     s32                 i;
     s32                 colour;
 
-    if ( win->unk_0.state == 3 ) {
+    if ( win->unk_0.state == PANEL_OPEN ) {
         func_80057ADC( ot, &win->unk_0 );
         for ( i = 0; i < 4; i++ ) {
             func_80057310( 10, i * 16 + 10, 12, 12, i * 12 + 48, 156, clut[i] * 16, 499 );

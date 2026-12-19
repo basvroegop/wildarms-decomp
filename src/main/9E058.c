@@ -92,7 +92,7 @@ void func_800AEFD8( void )
     D_800D29B4.y = 40;
     D_800D29B4.w = 224;
     D_800D29B4.h = 160;
-    func_8005530C( &D_800DFF40, &D_800D29B4, 8 );
+    func_8005530C( &D_800DFF40, &D_800D29B4, PANELF_INSTANT );
     D_800D2B80 = 0;
     D_800D2B84 = 8;
     for ( i = 0; i < 6; i++ ) {

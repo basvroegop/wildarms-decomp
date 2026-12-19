@@ -184,7 +184,7 @@ void func_800942A8( menuWindow_t *win, u_long *ot )
     s32 row;    // rows drawn of the old order
     s32 id;
 
-    if ( win->unk_0.state == 3 ) {
+    if ( win->unk_0.state == PANEL_OPEN ) {
         func_80057ADC( ot, &win->unk_0 );
         D_800D2554.unk_0 = 8;
         for ( i = 0; i < D_800D2E68; i++ ) {
@@ -291,7 +291,7 @@ void func_800945F4( menuPanel_t *base )
             }
         }
     }
-    func_80057D28( base, D_800DD340, D_800CA4B0, 10, 2 );
+    func_80057D28( base, D_800DD340, D_800CA4B0, PANELF_NO_SHADOW | PANELF_INSTANT, 2 );
 }
 
 /*
@@ -383,7 +383,7 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
     id = D_80134BD8.unk_0[D_800D2C58->unk_2];
     ch = &D_80133DD8.unk_14[id];
     ctx = D_800D2DB8;
-    if ( win->unk_0.state == 3 ) {
+    if ( win->unk_0.state == PANEL_OPEN ) {
         func_80057ADC( ot, &win->unk_0 );
         if ( D_800D2F28 != 0 ) {
             win->unk_0.rect.x = 640;
@@ -744,7 +744,7 @@ s32 func_800952EC( menuWindow_t *win )
             text = NULL;
         }
         func_8005715C( text, changed, win->unk_0.rect.x,
-                       win->unk_0.rect.y + win->unk_0.rect.h - 32, win->unk_0.rect.w, 32, 10 );
+                       win->unk_0.rect.y + win->unk_0.rect.h - 32, win->unk_0.rect.w, 32, PANELF_NO_SHADOW | PANELF_INSTANT );
         D_800D2F88 = D_800D2E80 - 4;
         if ( cursor - win->unk_22 >= D_800D2F88 ) {
             win->unk_22 += 2;
@@ -1078,7 +1078,7 @@ s32 func_80095BF4( menuWindow_t *win )
     if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
         texts = D_800C7608[id];
         func_8005715C( D_8010E6C0[cursor] != 0xFF ? texts[D_8010E6C0[cursor]] : NULL, changed, win->unk_0.rect.x,
-                       win->unk_0.rect.y + win->unk_0.rect.h - 32, win->unk_0.rect.w, 32, 10 );
+                       win->unk_0.rect.y + win->unk_0.rect.h - 32, win->unk_0.rect.w, 32, PANELF_NO_SHADOW | PANELF_INSTANT );
     } else {
         func_80057208();
     }
