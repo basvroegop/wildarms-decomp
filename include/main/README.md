@@ -40,7 +40,7 @@ its `prefix_topic.c` name.
 | header | holds | owner |
 |---|---|---|
 | `main.h` | the umbrella: includes the subsystem headers, then the unit headers in link order | shared-headers lane |
-| `menu_window.h` | panels, windows (`unkPanel_t`, `unkWindow_t`, `unkWindowHandler_t`), window descriptors, menu icons and sprites, the text box; the empty panel list `D_800D29E0_panels`, the window list and stack, `D_8012F738`; all 41554 prototypes | 41554 (the window system); shared types: shared-headers lane |
+| `menu_window.h` | panels, windows (`menuPanel_t`, `menuWindow_t`, `menuWindowHandler_t`), window descriptors, menu icons and sprites, the text box; the empty panel list `D_800D29E0_panels`, the window list and stack, `D_8012F738`; all 41554 prototypes | 41554 (the window system); shared types: shared-headers lane |
 | `game_state.h` | the step macros `STEP_UP`/`STEP_DOWN` (13CAC, 41554), the game state `D_80133DD8` (`unkGame_t`, the party `unkParty_t`, characters, lists, the per-character records at `unk_E4`/`unk_440`), the party list `D_80134BD8`, the settings `D_80134268`, the GTE view `unk8012CD38_t`, the layer records `unk80120280_t` and their tiles, the script and map block `D_8012D108` with the map record types it points at (rectangles, areas, actor definitions, sounds) and the inline accessor `Fld_GetRect`, the current rectangle `D_800D2FC0`, the colour fade `D_8011FB28`, the mouse and controller block `D_8012D228`, the screen (`D_80120230`, `D_80120240`, `D_80120340`), the message block `D_8010DFB8`, the menu state (`D_800D2C58` and its records), the item list and the menu globals the menu units share | open (bss commons); shared-headers lane |
 | `game_tables.h` | the const game tables 0x80011A90-0x8001E50C and their record types; the fonts in the zero table 0x8001F110-0x80020910 | open (unattributed rodata); shared-headers lane |
 | `btl_local.h` | the battle context, group, unit and command types, the context's state record and number records, `Btl_SetState`, the shared battle objects (`D_800D2DB8`, `D_800D2C3C`, ...), the battle overlay prototypes | the battle units together; shared-headers lane |
@@ -56,7 +56,7 @@ its `prefix_topic.c` name.
 | `281D4.h` | the actor records and `func_8003ADE8` (the actor definitions and areas the map points at are in `game_state.h`) | 281D4 |
 | `2D704.h` | its prototypes | 2D704 |
 | `33EE8.h` | the character, entry and list helpers | 33EE8 |
-| `472B0.h` | the main menu and the window helpers the menu units share (`func_80057FF0` cursor, `func_800584F8`, `func_8005852C`); its data and sbss | 472B0 |
+| `472B0.h` | the main menu and the window helpers the menu units share (`Menu_MoveCursor` cursor, `Menu_WinSetup`, `Menu_WinDrawPanels`); its data and sbss | 472B0 |
 | `48D0C.h`, `4A38C.h`, `4E220.h` | the party menu frame and the main menu's windows (48D0C was split into these three files): panels, rect lists, handler tables, interim string symbols | the unit |
 | `4F968.h` | the menu pages of the settings block | 4F968 |
 | `55710.h` | its prototypes, the frame counter `D_800D3034` | 55710 |

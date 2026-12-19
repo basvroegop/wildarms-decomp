@@ -28,7 +28,7 @@ that the body never reads)
 */
 void func_8007D60C( UnkStruct_80114CD0 *box, s32 arg1 )
 {
-    box->unk_28 = func_800540F4( D_800DCA98, 0x100, 500, 31, 0, D_800D2558 | 0x340 );
+    box->unk_28 = Menu_DrawText( D_800DCA98, 0x100, 500, 31, 0, D_800D2558 | 0x340 );
 }
 
 /*
@@ -346,14 +346,14 @@ Draws the 16 x 16 cursor sprite (one of four frames by the frame counter) above 
 id's screen place, in the panel's coordinates (arg3 is not read: 7EDCC passes -1, 827E4 0)
 ================
 */
-void func_8007E088( u_long *ot, unkPanel_t *panel, s32 id, s32 arg3 )
+void func_8007E088( u_long *ot, menuPanel_t *panel, s32 id, s32 arg3 )
 {
     UnkObj_8008E14C *obj;
 
     obj = &D_800D2C3C[id];
-    func_80057ADC( ot, panel );
-    func_80057310( obj->unk_54.xy.vx - D_80134268.unk_8 - panel->unk_8.x - 8,
-                   obj->unk_54.xy.vy - D_80134268.unk_A - panel->unk_8.y - 32, 16, 16,
+    Menu_SetDrawTarget( ot, panel );
+    Menu_DrawSprt( obj->unk_54.xy.vx - D_80134268.unk_8 - panel->rect.x - 8,
+                   obj->unk_54.xy.vy - D_80134268.unk_A - panel->rect.y - 32, 16, 16,
                    ( ( D_801322B8.unk_0 * 4 ) & 0x30 ) + 0xA0, 0xA0, 0x3D0, 0x109 );
 }
 
@@ -623,7 +623,7 @@ func_8007E964
 func_8006DE08( win, 4, ... ) for every party member, then the party group's unk_6 becomes 2
 ================
 */
-void func_8007E964( unkWindow_t *win )
+void func_8007E964( menuWindow_t *win )
 {
     UnkCtx_80071C48 *ctx;
     s32 i;
@@ -643,7 +643,7 @@ func_8006DE08( win, 4, ... ) for every party member; the party group's unk_6 bec
 func_800689A4( ctx, 2 ) runs
 ================
 */
-void func_8007E9F0( unkWindow_t *win )
+void func_8007E9F0( menuWindow_t *win )
 {
     UnkCtx_80071C48 *ctx;
     s32 i;
@@ -664,7 +664,7 @@ Gives the party member in slot a command of kind 1 (+ 0x10 with which 2) in its 
 or with which 0 in unk_110[1]
 ================
 */
-void func_8007EA84( unkWindow_t *win, s32 slot, s32 which )
+void func_8007EA84( menuWindow_t *win, s32 slot, s32 which )
 {
     UnkCtx_80071C48 *ctx;
     s32 id;
@@ -691,7 +691,7 @@ Gives the party member in slot a command of kind 2 (+ 0x10 with which 2) in its 
 or with which 0 in unk_110[1]
 ================
 */
-void func_8007EB3C( unkWindow_t *win, s32 slot, s32 which )
+void func_8007EB3C( menuWindow_t *win, s32 slot, s32 which )
 {
     UnkCtx_80071C48 *ctx;
     s32 id;
@@ -718,7 +718,7 @@ Gives the party member in slot a command: kind 3 (+ 0x10 with kind 2) for id aga
 in its unk_110[1] with kind 0, else unk_110[0]
 ================
 */
-void func_8007EBF4( unkWindow_t *win, s32 slot, s32 id, s32 target, s32 kind )
+void func_8007EBF4( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 kind )
 {
     UnkUnit_80071C48 *unit;
     s32 which;
@@ -741,7 +741,7 @@ func_8007EC70
 Sets unk_3 of the party member's command unk_110[0] (with which) or unk_110[1] to id
 ================
 */
-void func_8007EC70( unkWindow_t *win, s32 slot, s32 id, s32 which )
+void func_8007EC70( menuWindow_t *win, s32 slot, s32 id, s32 which )
 {
     UnkCtx_80071C48 *ctx;
     s32 i;
@@ -764,7 +764,7 @@ unk_110[0] (+ 0x10 with which 2) with which set, else in unk_110[1]; unk_110[0] 
 for group 4 or -1
 ================
 */
-void func_8007ECD4( unkWindow_t *win, s32 slot, s32 id, s32 target, s32 which, s32 group )
+void func_8007ECD4( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 which, s32 group )
 {
     UnkCtx_80071C48 *ctx;
     s32 i;
@@ -798,7 +798,7 @@ Gives the party member in slot a command of kind 5 for id: kind 0 or 1 in that u
 kind 2 as kind 0x15 and kind 3 as id + 0x15 in unk_110[0]; unk_110[0] then has no target
 ================
 */
-void func_8007EE0C( unkWindow_t *win, s32 slot, s32 id, s32 kind )
+void func_8007EE0C( menuWindow_t *win, s32 slot, s32 id, s32 kind )
 {
     UnkCtx_80071C48 *ctx;
     s32 i;
@@ -857,7 +857,7 @@ func_8007EFB0
 func_8007EF14 for the character in party slot i (win is not read)
 ================
 */
-void func_8007EFB0( unkWindow_t *win, s32 i )
+void func_8007EFB0( menuWindow_t *win, s32 i )
 {
     func_8007EF14( D_800D2DB8, D_80134BD8.unk_0[i] );
 }
@@ -871,7 +871,7 @@ cursor (unk_24[1]): at nothing with window flag 0x400, at every unit of the grou
 flag 0x800, else at the unit it picks in groups and slots (func_8007E160's lists)
 ================
 */
-void func_8007EFE8( unkWindow_t *win, u8 *groups, u8 *slots, s32 slot, s32 arg4 )
+void func_8007EFE8( menuWindow_t *win, u8 *groups, u8 *slots, s32 slot, s32 arg4 )
 {
     UnkCtx_80071C48 *ctx;
     s32 which;
@@ -881,18 +881,18 @@ void func_8007EFE8( unkWindow_t *win, u8 *groups, u8 *slots, s32 slot, s32 arg4 
     ctx = D_800D2DB8;
     id = D_80134BD8.unk_0[slot];
     which = arg4 != 0;
-    if ( win->unk_1C & 0x400 ) {
+    if ( win->flags & WINF_SELECT_ALL ) {
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_4 = -1;
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_6 = -1;
-    } else if ( win->unk_1C & 0x800 ) {
-        group = ctx->unk_50.unk_4[win->unk_24[1]];
+    } else if ( win->flags & 0x800 ) {
+        group = ctx->unk_50.unk_4[win->cursor[1]];
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_4 = group;
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_6 = -1;
     } else {
-        group = ctx->unk_50.unk_4[groups[win->unk_24[1]]];
+        group = ctx->unk_50.unk_4[groups[win->cursor[1]]];
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_4 = group;
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_6 =
-            ctx->unk_50.unk_14[group].unk_C[slots[win->unk_24[1]]];
+            ctx->unk_50.unk_14[group].unk_C[slots[win->cursor[1]]];
     }
 }
 
@@ -904,7 +904,7 @@ Aims the party member's command (unk_110[1] with arg2, else unk_110[0]) at group
 member with window flag 0x400, else at the one of its second cursor (unk_24[1])
 ================
 */
-void func_8007F12C( unkWindow_t *win, s32 slot, s32 arg2 )
+void func_8007F12C( menuWindow_t *win, s32 slot, s32 arg2 )
 {
     UnkCtx_80071C48 *ctx;
     s32 which;
@@ -914,10 +914,10 @@ void func_8007F12C( unkWindow_t *win, s32 slot, s32 arg2 )
     which = arg2 != 0;
     ctx = D_800D2DB8;
     ctx->unk_25E8->unk_1C[id].unk_110[which].unk_4 = 4;
-    if ( win->unk_1C & 0x400 ) {
+    if ( win->flags & WINF_SELECT_ALL ) {
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_6 = -1;
     } else {
-        ctx->unk_25E8->unk_1C[id].unk_110[which].unk_6 = D_80134BD8.unk_0[win->unk_24[1]];
+        ctx->unk_25E8->unk_1C[id].unk_110[which].unk_6 = D_80134BD8.unk_0[win->cursor[1]];
     }
 }
 
@@ -994,7 +994,7 @@ From party slot slot on, down with dir < 0 or else up, the first slot whose memb
 func_800708E0 (group 4, kind 0); -1 for none or a slot out of range
 ================
 */
-s32 func_8007F378( unkWindow_t *win, s32 slot, s32 dir )
+s32 func_8007F378( menuWindow_t *win, s32 slot, s32 dir )
 {
     UnkCtx_80071C48 *ctx;
     s32 i;

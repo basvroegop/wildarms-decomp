@@ -2010,13 +2010,14 @@ void func_8006A590( void )
     box->unk_1C.y = 24;
     box->unk_1C.w = 272;
     box->unk_1C.h = 32;
-    func_8005529C( &box->unk_4, 0, &box->unk_1C, 10 );
+    Menu_AddPanel( &box->unk_4, 0, &box->unk_1C, PANELF_NO_SHADOW | PANELF_INSTANT );
     box = &D_80114CD0;
     box->unk_1C.x = 0;
     box->unk_1C.y = 200;
     box->unk_1C.w = 320;
     box->unk_1C.h = 32;
-    func_8005529C( &box->unk_4, 0, &box->unk_1C, 11 );
+    Menu_AddPanel( &box->unk_4, 0, &box->unk_1C,
+                   PANELF_NO_BODY | PANELF_NO_SHADOW | PANELF_INSTANT );
 }
 
 /*
@@ -2033,14 +2034,14 @@ void func_8006A63C( UnkCtx_80071C48 *ctx )
     s32 i;
 
     box = &D_80104C88;
-    func_8005530C( &box->unk_4, &box->unk_1C, 10 );
+    Menu_OpenPanel( &box->unk_4, &box->unk_1C, PANELF_NO_SHADOW | PANELF_INSTANT );
     box->unk_0 = 0;
     box->unk_24 = 0;
     for ( i = 0; i < 11; i++ ) {
         ctx->unk_7120[i].unk_0 = 0;
     }
     box = &D_80114CD0;
-    func_8005530C( &box->unk_4, &box->unk_1C, 11 );
+    Menu_OpenPanel( &box->unk_4, &box->unk_1C, PANELF_NO_BODY | PANELF_NO_SHADOW | PANELF_INSTANT );
     box->unk_0 = 0;
     box->unk_24 = 0;
     for ( i = 0; i < 11; i++ ) {
@@ -2052,13 +2053,13 @@ void func_8006A63C( UnkCtx_80071C48 *ctx )
 ================
 func_8006A6E0
 
-Closes the panels of D_80104C88 and D_80114CD0 (func_8005537C)
+Closes the panels of D_80104C88 and D_80114CD0 (Menu_ClosePanel)
 ================
 */
 void func_8006A6E0( void )
 {
-    func_8005537C( &D_80104C88.unk_4 );
-    func_8005537C( &D_80114CD0.unk_4 );
+    Menu_ClosePanel( &D_80104C88.unk_4 );
+    Menu_ClosePanel( &D_80114CD0.unk_4 );
 }
 
 /*
@@ -2089,7 +2090,7 @@ void func_8006A718( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf )
         }
         if ( box->unk_24 ) {
             o = ot[4];
-            func_80057ADC( o, &box->unk_4 );
+            Menu_SetDrawTarget( o, &box->unk_4 );
             w = box->unk_28;
             if ( w < 0 ) {
                 tx = 8;
@@ -2097,15 +2098,15 @@ void func_8006A718( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf )
             } else {
                 tx = ( 256 - w ) / 2 + 8;
             }
-            func_80057310( tx, 10, w, 12, 0, 244, 0x3C0, 0x10F );
-            func_80057424( 0x100, 0x1F4 );
+            Menu_DrawSprt( tx, 10, w, 12, 0, 244, 0x3C0, 0x10F );
+            Menu_SetTPage( 0x100, 0x1F4 );
             if ( box->unk_2 & 0x4 ) {
                 n = box->unk_3;
-                func_80057310( tx - 6, 10, 12, 12, n % 20 * 12, n / 20 * 12,
+                Menu_DrawSprt( tx - 6, 10, 12, 12, n % 20 * 12, n / 20 * 12,
                                D_80011C3C[n]->unk_0 * 16, 0x1F3 );
-                func_80057424( 0x340, 0x100 );
+                Menu_SetTPage( 0x340, 0x100 );
             }
-            func_800555A8( &box->unk_4, o, buf, 0 );
+            Menu_DrawPanel( &box->unk_4, o, buf, 0 );
             if ( --box->unk_24 == 0 ) {
                 box->unk_0 = 0;
             }
@@ -2123,19 +2124,19 @@ void func_8006A718( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf )
     box = &D_80114CD0;
     if ( box->unk_0 ) {
         prim = &D_800EB948[buf][1];
-        x = D_80134268.unk_8 + box->unk_4.unk_8.x;
-        y = D_80134268.unk_A + box->unk_4.unk_8.y;
+        x = D_80134268.unk_8 + box->unk_4.rect.x;
+        y = D_80134268.unk_A + box->unk_4.rect.y;
         SetSemiTrans( prim, 1 );
         setRGB0( prim, 0x20, 0x20, 0x20 );
         setRGB1( prim, 0x20, 0x20, 0x20 );
         setRGB2( prim, 0x20, 0x20, 0x20 );
         setRGB3( prim, 0x20, 0x20, 0x20 );
-        setXYWH( prim, x, y, box->unk_4.unk_8.w, box->unk_4.unk_8.h );
+        setXYWH( prim, x, y, box->unk_4.rect.w, box->unk_4.rect.h );
         o = ot[4];
         func_800711E0( &box->unk_4, o, buf );
         addPrim( o, prim );
         func_8006DD40( o, 2 );
-        func_800555A8( &box->unk_4, o, buf, 0 );
+        Menu_DrawPanel( &box->unk_4, o, buf, 0 );
     }
 }
 

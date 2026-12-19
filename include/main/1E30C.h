@@ -59,7 +59,7 @@ extern s16              D_80104B08[64];     // per D_800F7EE8 entry: the frame, 
 // 1E30C.c
 //
 void func_8002EF2C( void );
-// data is char *: func_800540F4 (41554) passes a u8 */char * conditional, and only this parameter
+// data is char *: Menu_DrawText (41554) passes a u8 */char * conditional, and only this parameter
 // type gives its bytes; kind 2 packs a VRAM position into it instead (func_8002EFC0). Returns the
 // new entry count (no caller reads it)
 s32  func_8002EF54( s32 flags, s32 x, s32 y, s32 w, s32 h, char *data );

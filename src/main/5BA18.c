@@ -825,7 +825,7 @@ void func_8006DD40( u_long *ot, s32 abr )
 func_8006DDBC
 ================
 */
-void func_8006DDBC( unkWindow_t *win, s32 group, s32 slot, s32 i )
+void func_8006DDBC( menuWindow_t *win, s32 group, s32 slot, s32 i )
 {
     UnkGroup_80071C48 *grp;
     UnkUnit_80071C48 *unit;
@@ -843,7 +843,7 @@ func_8006DE08
 Clears both commands of the unit and its unk_10D
 ================
 */
-void func_8006DE08( unkWindow_t *win, s32 group, s32 slot )
+void func_8006DE08( menuWindow_t *win, s32 group, s32 slot )
 {
     UnkCtx_80071C48 *ctx;
     UnkGroup_80071C48 *grp;
@@ -862,7 +862,7 @@ void func_8006DE08( unkWindow_t *win, s32 group, s32 slot )
 func_8006DEA4
 ================
 */
-void func_8006DEA4( unkWindow_t *win, s32 group, s32 slot )
+void func_8006DEA4( menuWindow_t *win, s32 group, s32 slot )
 {
     func_800808E0( &D_800D2DB8->unk_50.unk_14[group].unk_1C[slot], 2 );
 }
@@ -2349,7 +2349,7 @@ D_800D2554 stays above the loads of ch->unk_4/unk_6 because D_800D2554 is an agg
 it in $a2
 ================
 */
-void func_800711E0( unkPanel_t *panel, u_long *ot, s32 buf )
+void func_800711E0( menuPanel_t *panel, u_long *ot, s32 buf )
 {
     s32 step;
     UnkCtx_80071C48 *ctx;
@@ -2365,7 +2365,7 @@ void func_800711E0( unkPanel_t *panel, u_long *ot, s32 buf )
     s32 i;
 
     ctx = D_800D2DB8;
-    func_80057ADC( ot, panel );
+    Menu_SetDrawTarget( ot, panel );
     order = D_800D2878 >= 0 ? D_800D2878 : D_80134268.unk_1;
     last = D_800D2E68 - 1;
     if ( order == 3 || order == 1 ) {
@@ -2381,24 +2381,24 @@ void func_800711E0( unkPanel_t *panel, u_long *ot, s32 buf )
         unit = &ctx->unk_25E8->unk_1C[id];
         switch ( D_80114CFC[id] ) {
         case 0:
-            func_80057310( D_800C8F98[last][i], 14, 16, 8, 40, 0, 0x3C0, 0x107 );
-            func_80057310( D_800C8F98[last][i] + 40, 14, 16, 8, 40, 8, 0x3C0, 0x107 );
-            func_80057424( 0x380, 0x100 );
+            Menu_DrawSprt( D_800C8F98[last][i], 14, 16, 8, 40, 0, 0x3C0, 0x107 );
+            Menu_DrawSprt( D_800C8F98[last][i] + 40, 14, 16, 8, 40, 8, 0x3C0, 0x107 );
+            Menu_SetTPage( 0x380, 0x100 );
             for ( bit = 0; bit < 8; bit++ ) {
                 if ( unit->unk_1D[0] & ( 0x80 >> bit ) ) {
-                    func_80057310( D_800C8F98[last][i] + bit * 8, 22, 8, 8, bit * 8, 0x38, 0x3D0,
+                    Menu_DrawSprt( D_800C8F98[last][i] + bit * 8, 22, 8, 8, bit * 8, 0x38, 0x3D0,
                                    0x101 );
                 }
             }
             if ( unit->unk_1D[1] & 0x80 ) {
-                func_80057310( D_800C8F98[last][i] + bit * 8, 22, 8, 8, bit * 8, 0x38, 0x3D0,
+                Menu_DrawSprt( D_800C8F98[last][i] + bit * 8, 22, 8, 8, bit * 8, 0x38, 0x3D0,
                                0x101 );
             }
-            func_80057424( 0x380, 0x100 );
+            Menu_SetTPage( 0x380, 0x100 );
             break;
         case 1:
-            func_80057310( D_800C8F98[last][i] + 2, 3, 80, 24, 8, 0x80, 0x3E0, 0x10A );
-            func_80057424( 0x380, 0x100 );
+            Menu_DrawSprt( D_800C8F98[last][i] + 2, 3, 80, 24, 8, 0x80, 0x3E0, 0x10A );
+            Menu_SetTPage( 0x380, 0x100 );
             if ( --D_80114D00[id] == 0 ) {
                 D_80114CFC[id] = 0;
             }
@@ -2420,13 +2420,13 @@ void func_800711E0( unkPanel_t *panel, u_long *ot, s32 buf )
                  && ( D_800D2A50 & 1 ) ) {
                 colour = D_800D2558;
             }
-            func_80057704( D_800C8F98[last][i] + 4, 1, colour, 0, D_800D2854, D_80011ABC[id] );
+            Menu_Printf( D_800C8F98[last][i] + 4, 1, colour, 0, D_800D2854, D_80011ABC[id] );
             D_800D2554.unk_0 = 6;
-            func_80057704( D_800C8F98[last][i] + 16, 14, func_800716BC( ch->unk_4, ch->unk_6 ), 1,
-                           D_800D2858, ch->unk_4 );
-            func_80057704( D_800C8F98[last][i] + 56, 14, func_800716BC( ch->unk_8, ch->unk_A ), 1,
-                           D_800D2858, ch->unk_8 );
-            func_80057424( 0x3C0, 0x100 );
+            Menu_Printf( D_800C8F98[last][i] + 16, 14, func_800716BC( ch->unk_4, ch->unk_6 ), 1,
+                         D_800D2858, ch->unk_4 );
+            Menu_Printf( D_800C8F98[last][i] + 56, 14, func_800716BC( ch->unk_8, ch->unk_A ), 1,
+                         D_800D2858, ch->unk_8 );
+            Menu_SetTPage( 0x3C0, 0x100 );
         }
         slot += step;
     }

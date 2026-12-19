@@ -7,14 +7,14 @@
 #include "main/menu_window.h"
 
 // this unit's .bss: the panels of its window
-extern unkPanel_t   D_800DC998[4];
+extern menuPanel_t   D_800DC998[4];
 
 // this unit's .data: the rect lists and the handler tables of its windows
 extern RECT         D_800C8A08[4];
 
-extern unkWindowHandler_t   D_800C8AA0[6];
-extern unkWindowHandler_t   D_800C8AB8[6];
-extern unkWindowHandler_t   D_800C8AD0[6];
+extern menuWindowHandler_t   D_800C8AA0[6];
+extern menuWindowHandler_t   D_800C8AB8[6];
+extern menuWindowHandler_t   D_800C8AD0[6];
 
 // the empty rect lists of the windows without panels: each sits at the address of the handler
 // table after it, and the dispatcher passes it as its own symbol (placeholder names, R7)
@@ -40,7 +40,7 @@ extern u8               D_800D2C5C;
 //
 
 // window handlers of this unit that its handler tables list ahead of their C definitions
-void func_8005F278( unkWindow_t *win, u_long *ot );
-void func_8005FE24( unkWindow_t *win, u_long *ot );
+void func_8005F278( menuWindow_t *win, u_long *ot );
+void func_8005FE24( menuWindow_t *win, u_long *ot );
 
 #endif /* MAIN_4E220_H */

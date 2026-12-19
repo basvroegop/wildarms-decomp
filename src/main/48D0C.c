@@ -59,7 +59,7 @@ s16 D_800C892C[3][2] = {
 ================
 func_80059A3C
 
-Runs the party menu for one frame (the twin of 472B0's func_80058A98 for the record D_800D2E0C):
+Runs the party menu for one frame (the twin of 472B0's Menu_RunMainMenu for the record D_800D2E0C):
 state 0 opens the n party windows (three in the flag-0x1F7 case, else the party size) on pad
 0x8000000, placed by the party size; state 1 hands the pad to the active window, picks the
 character (func_80030568) or cancels, and moves the cursor with 0x4000/0x8000. Returns the pad
@@ -68,7 +68,7 @@ bits left over
 */
 s32 func_80059A3C( s32 pad )
 {
-    unkWindow_t *win;
+    menuWindow_t *win;
     s32 n;
     s32 i;
     s32 ok;
@@ -105,15 +105,15 @@ s32 func_80059A3C( s32 pad )
             D_800D2C6C->unk_0 = 1;
             for ( i = 0; i < n; i++ ) {
                 win = &D_8012F738[9 + i];
-                win->unk_1C = ( i == D_800D2C6C->unk_2 ) ? 0xC0000000 : 0x80000000;
-                win->unk_18( 1, win, 0, 0, D_800D2D00[i] );
+                win->flags = ( i == D_800D2C6C->unk_2 ) ? WINF_SHOWN | WINF_FOCUS : WINF_SHOWN;
+                win->dispatch( WINMSG_OPEN, win, 0, 0, D_800D2D00[i] );
                 // the y adds the same first entry of the row as the x (retail reads offset 0 for
                 // both). The row is dereferenced (*row): written [n - 1][0], GCC keeps an addiu -1
                 // that retail folds into the table address
-                win->unk_0.unk_8.x = D_800C885C[9 + i].unk_0.x
+                win->panel.rect.x = D_800C885C[9 + i].rect.x
                                      + ( ( D_800D2E12 != 0 || func_80050E4C( 0x1F7 ) != 0 )
                                              ? 0 : *D_800C892C[n - 1] );
-                win->unk_0.unk_8.y = D_800C885C[9 + i].unk_0.y
+                win->panel.rect.y = D_800C885C[9 + i].rect.y
                                      + ( ( D_800D2E12 != 0 || func_80050E4C( 0x1F7 ) != 0 )
                                              ? 0 : *D_800C892C[n - 1] );
             }
@@ -123,10 +123,10 @@ s32 func_80059A3C( s32 pad )
             D_800D2CB4 &= ~0x4;
             for ( i = 0; i < D_800D2660; i++ ) {
                 win = D_8012F978[D_8012FA18[i]];
-                if ( !( win->unk_1C & 0x40000000 ) ) {
+                if ( !( win->flags & WINF_FOCUS ) ) {
                     continue;
                 }
-                win->unk_18( 3, win );
+                win->dispatch( WINMSG_UPDATE, win );
                 if ( pad & 0x8280000 ) {
                     ok = 1;
                     if ( pad & 0x8200000 ) {
@@ -148,9 +148,9 @@ s32 func_80059A3C( s32 pad )
                         D_800D2C50 &= ~0x8000005;
                         for ( i = 0; i < D_800D2660; i++ ) {
                             win = D_8012F978[D_8012FA18[i]];
-                            if ( win->unk_1C & 0x80000000 ) {
-                                win->unk_1C &= 0x3FFFFFFF;
-                                win->unk_18( 2, win );
+                            if ( win->flags & WINF_SHOWN ) {
+                                win->flags &= ~( WINF_SHOWN | WINF_FOCUS );
+                                win->dispatch( WINMSG_CLOSE, win );
                             }
                         }
                         pad = 0;
@@ -160,8 +160,8 @@ s32 func_80059A3C( s32 pad )
                 if ( pad & 0xC000 ) {
                     for ( i = 0; i < D_800D2660; i++ ) {
                         win = D_8012F978[D_8012FA18[i]];
-                        if ( win->unk_1C & 0x40000000 ) {
-                            win->unk_1C &= ~0x40000000;
+                        if ( win->flags & WINF_FOCUS ) {
+                            win->flags &= ~WINF_FOCUS;
                         }
                     }
                     if ( ( pad & 0x4000 ) && D_800D2C6C->unk_2 > 0 ) {
@@ -174,8 +174,9 @@ s32 func_80059A3C( s32 pad )
                     }
                     for ( i = 0; i < n; i++ ) {
                         win = &D_8012F738[9 + i];
-                        win->unk_1C = ( i == D_800D2C6C->unk_2 ) ? 0xC0000000 : 0x80000000;
-                        win->unk_18( 1, win, 0, 0, D_800D2D00[i] );
+                        win->flags = ( i == D_800D2C6C->unk_2 ) ? WINF_SHOWN | WINF_FOCUS
+                                                                : WINF_SHOWN;
+                        win->dispatch( WINMSG_OPEN, win, 0, 0, D_800D2D00[i] );
                     }
                 }
                 break;
@@ -197,20 +198,20 @@ func_8005A164
 Window handler 1 (open)
 ================
 */
-void func_8005A164( unkWindow_t *win )
+void func_8005A164( menuWindow_t *win )
 {
-    win->unk_20 = 0;
-    if ( win->unk_1C & 0x100 ) {
-        win->unk_20 = 900;
-        win->unk_22 = 0;
-        win->unk_24[0] = D_800D2C58->unk_2;
+    win->mode = 0;
+    if ( win->flags & 0x100 ) {
+        win->mode = 900;
+        win->top = 0;
+        win->cursor[0] = D_800D2C58->unk_2;
     }
-    if ( win->unk_1C & 0x200 ) {
-        win->unk_20 = 902;
-        win->unk_22 = 0;
-        win->unk_24[1] = 0;
+    if ( win->flags & 0x200 ) {
+        win->mode = 902;
+        win->top = 0;
+        win->cursor[1] = 0;
     }
-    func_80057DEC( win, D_800DC8D8, 2 );
+    Menu_OpenWindow( win, D_800DC8D8, 2 );
 }
 
 /*
@@ -220,9 +221,9 @@ func_8005A1E0
 Window handler 2 (release): releases the window and its 2 panels
 ================
 */
-void func_8005A1E0( unkWindow_t *win )
+void func_8005A1E0( menuWindow_t *win )
 {
-    func_80057E68( win, D_800DC8D8, 2 );
+    Menu_CloseWindow( win, D_800DC8D8, 2 );
 }
 
 /*
@@ -232,67 +233,67 @@ func_8005A208
 Window handler 3 (update): modes 900/901 pick a party slot, 902/903 pick a second one
 ================
 */
-s32 func_8005A208( unkWindow_t *win )
+s32 func_8005A208( menuWindow_t *win )
 {
     s32 result;
 
     result = 0;
-    switch ( win->unk_20 ) {
+    switch ( win->mode ) {
     case 900:
-        D_800D2C58->unk_2 = win->unk_24[0];
-        switch ( func_80057FF0( win, D_800D2E68, 3, 1, 0 ) ) {
+        D_800D2C58->unk_2 = win->cursor[0];
+        switch ( Menu_MoveCursor( win, D_800D2E68, 3, 1, 0 ) ) {
         case 1:
             D_800D2C88 = 1;
-            switch ( win->unk_28 ) {
-            case 3:
-                result = 0x40003;
+            switch ( win->menu ) {
+            case MENU_SKILL:
+                result = WINR_OPEN | MENU_SKILL;
                 break;
-            case 4:
-                result = 0x40004;
+            case MENU_EQUIP:
+                result = WINR_OPEN | MENU_EQUIP;
                 break;
-            case 6:
-                result = 0x40006;
+            case MENU_AUTO_BATTLE:
+                result = WINR_OPEN | MENU_AUTO_BATTLE;
                 break;
-            case 7:
-                result = 0x40007;
+            case MENU_STATUS:
+                result = WINR_OPEN | MENU_STATUS;
                 break;
             default:
-                result = 0x80000;
+                result = WINR_ACTION;
                 break;
             }
             if ( result != 0 ) {
-                win->unk_20 = 901;
+                win->mode = 901;
             }
             break;
         case 2:
-            win->unk_20 = 0;
-            result = 0x10000;
+            win->mode = 0;
+            result = WINR_BACK;
             break;
         case 3:
             break;
         }
         break;
     case 901:
-        win->unk_20 = 900;
+        win->mode = 900;
         break;
     case 902:
-        D_800D2C58->unk_4 = win->unk_24[1];
-        switch ( func_80057FF0( win, D_800D2E68, 3, 1, 1 ) ) {
+        D_800D2C58->unk_4 = win->cursor[1];
+        switch ( Menu_MoveCursor( win, D_800D2E68, 3, 1, 1 ) ) {
         case 1:
-            result = 0x80000;
-            win->unk_20 = 903;
+            result = WINR_ACTION;
+            win->mode = 903;
             break;
         case 2:
             D_800D2C58->unk_4 = -1;
-            result = 0x10000;
-            win->unk_20 = ( win->unk_28 != 1 ) ? 901 : 0;
+            result = WINR_BACK;
+            win->mode = ( win->menu != MENU_ITEM ) ? 901 : 0;
             break;
         case 3:
             break;
         }
         break;
     case 903:
-        win->unk_20 = 902;
+        win->mode = 902;
         break;
     }
     return result;
@@ -311,12 +312,12 @@ value of unk_404; last the cursors
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail leaves the slot of
 // the mode test's beq empty because $v0 is live at the exit; decision A, as func_8005B5F8)
-s32 func_8005A3EC( unkWindow_t *win, u_long *ot )
+s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
 {
     // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
     // R36: declared, unused
     RECT            rect;
-    unkPanel_t      *panel;
+    menuPanel_t      *panel;
     unkCharacter_t  *ch;
     s32             i;      // RULE-EXCEPTION: R30, also the stat under the cursor: retail keeps it
                             // in the loop index's register (s3; US and EU)
@@ -329,86 +330,86 @@ s32 func_8005A3EC( unkWindow_t *win, u_long *ot )
     s32             pick;   // picking a stat or a word (modes 902, 903)
     s32             word;   // the item under the cursor is 0xF0: show the D_80011B4C word
 
-    panel = &win->unk_0;
-    if ( panel->unk_0 == 3 ) {
-        pick = win->unk_20 == 902 || win->unk_20 == 903;
+    panel = &win->panel;
+    if ( panel->state == PANEL_OPEN ) {
+        pick = win->mode == 902 || win->mode == 903;
         if ( pick ) {
             word = 0;
-            if ( win->unk_28 == 1 && D_80133DD8.unk_274[D_800D2C58->unk_C] != 0 ) {
+            if ( win->menu == MENU_ITEM && D_80133DD8.unk_274[D_800D2C58->unk_C] != 0 ) {
                 word = D_80133DD8.unk_174[D_800D2C58->unk_C] == 0xF0;
             }
         }
-        func_80057ADC( ot, panel );
-        if ( !( win->unk_1C & 0x40000000 ) && D_800D2C58->unk_2 >= 0 ) {
-            win->unk_24[0] = D_800D2C58->unk_2;
+        Menu_SetDrawTarget( ot, panel );
+        if ( !( win->flags & WINF_FOCUS ) && D_800D2C58->unk_2 >= 0 ) {
+            win->cursor[0] = D_800D2C58->unk_2;
         }
         for ( i = 0; i < D_800D2E68; i++ ) {
-            func_80057310( 14, i * 48 + 44, 16, 8, 40, 16, 0x3C0, 0x107 );
-            func_80057310( 46, i * 48 + 21, 16, 8, 40, 0, 0x3C0, 0x107 );
-            func_80057310( 46, i * 48 + 31, 16, 8, 40, 8, 0x3C0, 0x107 );
+            Menu_DrawSprt( 14, i * 48 + 44, 16, 8, 40, 16, 0x3C0, 0x107 );
+            Menu_DrawSprt( 46, i * 48 + 21, 16, 8, 40, 0, 0x3C0, 0x107 );
+            Menu_DrawSprt( 46, i * 48 + 31, 16, 8, 40, 8, 0x3C0, 0x107 );
         }
         if ( pick ) {
             if ( word ) {
-                func_80057310( 12, 172, 24, 8, 56, 0, 0x3C0, 0x107 );
+                Menu_DrawSprt( 12, 172, 24, 8, 56, 0, 0x3C0, 0x107 );
             } else {
                 for ( i = 0; i < 4; i++ ) {
-                    func_80057310( i % 2 * 56 + 12, i / 2 * 12 + 166, 24, 8, 112, i * 8 + 8, 0x3C0,
+                    Menu_DrawSprt( i % 2 * 56 + 12, i / 2 * 12 + 166, 24, 8, 112, i * 8 + 8, 0x3C0,
                                    0x107 );
                 }
             }
         } else {
-            func_80057310( 96, 176, 24, 8, 144, 32, 0x3C0, 0x107 );
+            Menu_DrawSprt( 96, 176, 24, 8, 144, 32, 0x3C0, 0x107 );
         }
-        func_80057424( 0x380, 0x100 );
+        Menu_SetTPage( 0x380, 0x100 );
         for ( i = 0; i < D_800D2E68; i++ ) {
             id = D_80133DD8.unk_8.unk_0[i];
             ch = &D_80133DD8.unk_14[id];
             face = func_80045F84( id );
             pose = func_80045FB0( ch->unk_4, ch->unk_6, ch->unk_1 );
             col = face % 2 * 9;
-            func_80057310( 16, i * 48 + 8, 24, 32, ( pose * 3 + col ) * 8,
+            Menu_DrawSprt( 16, i * 48 + 8, 24, 32, ( pose * 3 + col ) * 8,
                            face / 2 * 32 + 192, face * 16, 0x1EC );
-            func_80057424( 0x3C0, 0x1C0 );
+            Menu_SetTPage( 0x3C0, 0x1C0 );
         }
         for ( i = 0; i < D_800D2E68; i++ ) {
             id = D_80133DD8.unk_8.unk_0[i];
             ch = &D_80133DD8.unk_14[id];
             for ( face = 0; face < 8; face++ ) {
                 if ( ch->unk_1 & ( 0x80 >> face ) ) {
-                    func_80057310( face * 8 + 52, i * 48 + 45, 8, 8, face * 8, 56, 0x3D0,
+                    Menu_DrawSprt( face * 8 + 52, i * 48 + 45, 8, 8, face * 8, 56, 0x3D0,
                                    0x101 );
                 }
             }
         }
-        func_80057424( 0x380, 0x100 );
+        Menu_SetTPage( 0x380, 0x100 );
         ch = &D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[0]];
         tool = ch->unk_2F[ch->unk_0];
         if ( !pick && tool != 0xFF ) {
-            func_80057310( 14, 168, 16, 16, tool * 16, 104, 0x3F0, tool + 0x100 );
+            Menu_DrawSprt( 14, 168, 16, 16, tool * 16, 104, 0x3F0, tool + 0x100 );
         }
-        func_80057424( 0x380, 0x100 );
+        Menu_SetTPage( 0x380, 0x100 );
         for ( i = 0; i < D_800D2E68; i++ ) {
             id = D_80133DD8.unk_8.unk_0[i];
             D_800D2554.unk_0 = -8;
             ch = &D_80133DD8.unk_14[id];
-            func_80057704( 52, i * 48 + 7, func_80045FEC( ch ), 0, "%8s", D_80011ABC[id] );
+            Menu_Printf( 52, i * 48 + 7, func_80045FEC( ch ), 0, "%8s", D_80011ABC[id] );
             D_800D2554.unk_0 = 8;
-            func_80057704( 30, i * 48 + 42, D_800D2558, 0, "%2d", ch->unk_2 + 1 );
+            Menu_Printf( 30, i * 48 + 42, D_800D2558, 0, "%2d", ch->unk_2 + 1 );
             D_800D2554.unk_0 = 6;
-            func_80057704( 62, i * 48 + 19, func_8004600C( ch->unk_4, ch->unk_6 ), 0, "%4d/%4d",
-                           ch->unk_4, ch->unk_6 );
-            func_80057704( 62, i * 48 + 29, func_8004600C( ch->unk_8, ch->unk_A ), 0, "%4d/%4d",
-                           ch->unk_8, ch->unk_A );
+            Menu_Printf( 62, i * 48 + 19, func_8004600C( ch->unk_4, ch->unk_6 ), 0, "%4d/%4d",
+                         ch->unk_4, ch->unk_6 );
+            Menu_Printf( 62, i * 48 + 29, func_8004600C( ch->unk_8, ch->unk_A ), 0, "%4d/%4d",
+                         ch->unk_8, ch->unk_A );
             D_800D2554.unk_0 = -8;
             if ( ch->unk_1 == 0 ) {
-                func_80057704( 52, i * 48 + 42, D_800D2558, 0, D_800179EC[id * 6 + ch->unk_2E] );
+                Menu_Printf( 52, i * 48 + 42, D_800D2558, 0, D_800179EC[id * 6 + ch->unk_2E] );
             }
         }
         D_800D2554.unk_0 = 8;
         if ( pick ) {
-            id = D_80133DD8.unk_8.unk_0[win->unk_24[1]];
+            id = D_80133DD8.unk_8.unk_0[win->cursor[1]];
             func_80046274( &D_80133DD8.unk_14[id], -1, -1 );
-            if ( win->unk_28 == 1 && D_80133DD8.unk_274[D_800D2C58->unk_C] != 0 ) {
+            if ( win->menu == MENU_ITEM && D_80133DD8.unk_274[D_800D2C58->unk_C] != 0 ) {
                 if ( word ) {
                     // the width of the word: a flat index into the 7-byte rows and a test at
                     // the top, as func_8005E17C
@@ -419,56 +420,56 @@ s32 func_8005A3EC( unkWindow_t *win, u_long *ot )
                         }
                     }
                     if ( D_801064C0[0][8] < 4 ) {
-                        func_80057424( 0x3C0, 0x100 );
-                        func_80057310( i * 8 + 40, 172, 6, 8,
+                        Menu_SetTPage( 0x3C0, 0x100 );
+                        Menu_DrawSprt( i * 8 + 40, 172, 6, 8,
                                        ( D_801322B8.unk_0 << 1 & 0x18 ) + 208, 8, 0x3D0, 0x109 );
-                        func_80057424( 0x380, 0x100 );
+                        Menu_SetTPage( 0x380, 0x100 );
                     }
                 } else {
                     if ( D_80133DD8.unk_174[D_800D2C58->unk_C] >= 28
                          && D_80133DD8.unk_174[D_800D2C58->unk_C] < 32 ) {
                         i = D_80133DD8.unk_174[D_800D2C58->unk_C] - 28;
                         if ( D_801064C0[0][i] < 999 ) {
-                            func_80057424( 0x3C0, 0x100 );
-                            func_80057310( i % 2 * 56 + 60, i / 2 * 12 + 166, 6, 8,
+                            Menu_SetTPage( 0x3C0, 0x100 );
+                            Menu_DrawSprt( i % 2 * 56 + 60, i / 2 * 12 + 166, 6, 8,
                                            ( D_801322B8.unk_0 << 1 & 0x18 ) + 208, 8, 0x3D0,
                                            0x109 );
-                            func_80057424( 0x380, 0x100 );
+                            Menu_SetTPage( 0x380, 0x100 );
                         }
                     }
                 }
             }
             if ( word ) {
-                func_80057704( 40, 170, D_800D2558, 0, D_80011B4C[D_801064C0[0][8]] );
+                Menu_Printf( 40, 170, D_800D2558, 0, D_80011B4C[D_801064C0[0][8]] );
             } else {
                 for ( i = 0; i < 4; i++ ) {
-                    func_80057704( i % 2 * 56 + 36, i / 2 * 12 + 164, D_800D2558, 0, "%3d",
-                                   D_801064C0[0][i] );
+                    Menu_Printf( i % 2 * 56 + 36, i / 2 * 12 + 164, D_800D2558, 0, "%3d",
+                                 D_801064C0[0][i] );
                 }
             }
         } else {
-            func_80057704( 38, 174, D_800D2558, 0, "%7ld", D_80133DD8.unk_404 );
+            Menu_Printf( 38, 174, D_800D2558, 0, "%7ld", D_80133DD8.unk_404 );
         }
-        func_80057424( 0x3C0, 0x100 );
-        if ( win->unk_20 != 0 ) {
-            if ( win->unk_20 == 900 ) {
-                if ( win->unk_1C & 0x400 ) {
-                    func_800574CC( 8, 8, 112, D_800D2E68 * 48, 2 );
+        Menu_SetTPage( 0x3C0, 0x100 );
+        if ( win->mode != 0 ) {
+            if ( win->mode == 900 ) {
+                if ( win->flags & WINF_SELECT_ALL ) {
+                    Menu_DrawCursor( 8, 8, 112, D_800D2E68 * 48, 2 );
                 } else {
-                    func_800574CC( 8, win->unk_24[0] * 48 | 8, 112, 48, 2 );
+                    Menu_DrawCursor( 8, win->cursor[0] * 48 | 8, 112, 48, 2 );
                 }
             }
-            if ( win->unk_20 == 901 ) {
-                func_800574CC( 8, win->unk_24[0] * 48 | 8, 112, 48, 1 );
+            if ( win->mode == 901 ) {
+                Menu_DrawCursor( 8, win->cursor[0] * 48 | 8, 112, 48, 1 );
             }
-            if ( win->unk_20 == 902 || win->unk_20 == 903 ) {
-                if ( win->unk_28 != 1 ) {
-                    func_800574CC( 8, win->unk_24[0] * 48 | 8, 112, 48, 1 );
+            if ( win->mode == 902 || win->mode == 903 ) {
+                if ( win->menu != MENU_ITEM ) {
+                    Menu_DrawCursor( 8, win->cursor[0] * 48 | 8, 112, 48, 1 );
                 }
-                if ( win->unk_1C & 0x400 ) {
-                    func_800574CC( 8, 8, 112, D_800D2E68 * 48, 2 );
+                if ( win->flags & WINF_SELECT_ALL ) {
+                    Menu_DrawCursor( 8, 8, 112, D_800D2E68 * 48, 2 );
                 } else {
-                    func_800574CC( 8, win->unk_24[1] * 48 | 8, 112, 48, 2 );
+                    Menu_DrawCursor( 8, win->cursor[1] * 48 | 8, 112, 48, 2 );
                 }
             }
         }
@@ -480,23 +481,24 @@ RECT D_800C8938[2] = {
     { 0, 160, 128, 32 }
 };
 
-unkWindowHandler_t D_800C8948[6] = {
-    func_800584F8,
+menuWindowHandler_t D_800C8948[6] = {
+    Menu_WinSetup,
     func_8005A164,
     func_8005A1E0,
     func_8005A208,
     func_8005A3EC,
-    func_8005852C
+    Menu_WinDrawPanels
 };
 
 /*
 ================
-func_8005AF50
+Menu_PartyWindow
 
-Window message dispatcher: runs handler msg of D_800C8948
+Message dispatcher of the party window, D_8012F738[0]: picks a character for the menus of Skill,
+Equip, Auto Battle and Status, and the target of an item; runs handler msg of D_800C8948
 ================
 */
-void func_8005AF50( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+void Menu_PartyWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800C8948[msg]( win, arg2, arg3, D_800DC8D8, D_800C8938, 2, 2 );
 }

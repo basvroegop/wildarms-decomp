@@ -48,7 +48,7 @@ s32  func_8007DAF4( UnkCtx_80071C48 *ctx );
 void func_8007DB28( UnkNum_8007DDBC *num, UnkObj_8008E14C *obj, s32 value );
 void func_8007DDBC( s32 kind, s32 group, s32 slot );
 void func_8007E064( s32 kind );
-void func_8007E088( u_long *ot, unkPanel_t *panel, s32 id, s32 arg3 );
+void func_8007E088( u_long *ot, menuPanel_t *panel, s32 id, s32 arg3 );
 void func_8007E160( u8 *arg0, u8 *arg1, UnkCtx_80071C48 *ctx );
 s32  func_8007E220( s32 id, s32 member );
 s32  func_8007E2B0( s32 id, s32 member );
@@ -57,27 +57,27 @@ s32  func_8007E554( s32 id );
 s32  func_8007E640( s32 slot );
 void func_8007E7F4( void );
 void func_8007E934( void );
-void func_8007E964( unkWindow_t *win );
-void func_8007E9F0( unkWindow_t *win );
+void func_8007E964( menuWindow_t *win );
+void func_8007E9F0( menuWindow_t *win );
 // 858BC's func_80096504 calls it without this prototype and with two arguments (decision A)
 #ifndef FUNC_8007EA84_UNPROTOTYPED
-void func_8007EA84( unkWindow_t *win, s32 slot, s32 which );
+void func_8007EA84( menuWindow_t *win, s32 slot, s32 which );
 #endif
-void func_8007EB3C( unkWindow_t *win, s32 slot, s32 which );
-// RULE-EXCEPTION: R25, no parameter list: the definition takes ( unkWindow_t *win, s32 slot,
+void func_8007EB3C( menuWindow_t *win, s32 slot, s32 which );
+// RULE-EXCEPTION: R25, no parameter list: the definition takes ( menuWindow_t *win, s32 slot,
 // s32 id, s32 target, s32 kind ); its only caller, 83188's func_80095BF4, passes five arguments
 // three times and four once (retail stores no fifth argument before that call)
 void func_8007EBF4();
-void func_8007EC70( unkWindow_t *win, s32 slot, s32 id, s32 which );
-void func_8007ECD4( unkWindow_t *win, s32 slot, s32 id, s32 target, s32 which, s32 group );
-void func_8007EE0C( unkWindow_t *win, s32 slot, s32 id, s32 kind );
+void func_8007EC70( menuWindow_t *win, s32 slot, s32 id, s32 which );
+void func_8007ECD4( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 which, s32 group );
+void func_8007EE0C( menuWindow_t *win, s32 slot, s32 id, s32 kind );
 void func_8007EF14( UnkCtx_80071C48 *ctx, s32 id );
-void func_8007EFB0( unkWindow_t *win, s32 i );
-void func_8007EFE8( unkWindow_t *win, u8 *groups, u8 *slots, s32 slot, s32 arg4 );
-void func_8007F12C( unkWindow_t *win, s32 slot, s32 arg2 );
+void func_8007EFB0( menuWindow_t *win, s32 i );
+void func_8007EFE8( menuWindow_t *win, u8 *groups, u8 *slots, s32 slot, s32 arg4 );
+void func_8007F12C( menuWindow_t *win, s32 slot, s32 arg2 );
 void func_8007F1CC( s32 slot, s32 arg1 );
 s32  func_8007F298( s32 slot, s32 value, s32 dir );
-s32  func_8007F378( unkWindow_t *win, s32 slot, s32 dir );
+s32  func_8007F378( menuWindow_t *win, s32 slot, s32 dir );
 u8   func_8007F42C( UnkUnit_80071C48 *unit, u8 flags );
 void func_8007F4C0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkMove_8006C250 *move );
 void func_8007F588( UnkUnit_80071C48 *unit );

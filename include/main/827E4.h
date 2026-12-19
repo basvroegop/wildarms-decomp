@@ -9,11 +9,11 @@
 
 // the empty panel list of its window without panels (a zero-length list at the address of the
 // next .sbss variable, 83188's D_800D2B08)
-extern unkPanel_t   D_800D2B08_panels[];
+extern menuPanel_t   D_800D2B08_panels[];
 
 // this unit's .data: the rect list and the handler table of its window
 extern RECT                 D_800CA470_rects[];
-extern unkWindowHandler_t   D_800CA470[6];
+extern menuWindowHandler_t   D_800CA470[6];
 
 // read only by this unit's C so far (owners open)
 extern s32  D_800D2F08;
@@ -24,7 +24,7 @@ extern s32  D_800D2F28;             // set while the window picks a slot
 //
 
 // window handlers of this unit that its handler table lists ahead of their C definitions
-s32  func_800934A8( unkWindow_t *win );
-s32  func_80093834( unkWindow_t *win, u_long *ot );
+s32  func_800934A8( menuWindow_t *win );
+s32  func_80093834( menuWindow_t *win, u_long *ot );
 
 #endif /* MAIN_827E4_H */

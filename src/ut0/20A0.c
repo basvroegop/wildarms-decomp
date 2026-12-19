@@ -32,12 +32,12 @@ void func_801B20A0( void )
     D_801BE4B0 = 0;
     D_801BFA16 = 0;
     D_801BE4B8 = 3;
-    func_8005530C( &D_8012CC18.unk_8, &D_801BE388, 10 );
-    func_800525DC( &D_8012CC18, "\x81\x40", NULL, D_800D2558 | 0x300 );
-    func_8005530C( &D_800E0560, &D_800D28F4, 8 );
-    func_8005530C( &D_80104420, &D_800D28FC, 10 );
-    func_8005530C( &D_80104440, &D_800D2904, 10 );
-    func_8005530C( &D_8012F2A8, &D_800D290C, 1 );
+    Menu_OpenPanel( &D_8012CC18.panel, &D_801BE388, PANELF_NO_SHADOW | PANELF_INSTANT );
+    Menu_OpenTextBox( &D_8012CC18, "\x81\x40", NULL, D_800D2558 | 0x300 );
+    Menu_OpenPanel( &D_800E0560, &D_800D28F4, PANELF_INSTANT );
+    Menu_OpenPanel( &D_80104420, &D_800D28FC, PANELF_NO_SHADOW | PANELF_INSTANT );
+    Menu_OpenPanel( &D_80104440, &D_800D2904, PANELF_NO_SHADOW | PANELF_INSTANT );
+    Menu_OpenPanel( &D_8012F2A8, &D_800D290C, PANELF_NO_BODY );
 }
 
 /*
@@ -50,12 +50,12 @@ Closes the memory card events and the panels
 void func_801B2204( void )
 {
     func_801B1F68();
-    func_8005537C( &D_8012CC18.unk_8 );
-    func_80052684( &D_8012CC18 );
-    func_8005537C( &D_800E0560 );
-    func_8005537C( &D_80104420 );
-    func_8005537C( &D_80104440 );
-    func_8005537C( &D_8012F2A8 );
+    Menu_ClosePanel( &D_8012CC18.panel );
+    Menu_CloseTextBox( &D_8012CC18 );
+    Menu_ClosePanel( &D_800E0560 );
+    Menu_ClosePanel( &D_80104420 );
+    Menu_ClosePanel( &D_80104440 );
+    Menu_ClosePanel( &D_8012F2A8 );
 }
 
 /*
@@ -90,9 +90,9 @@ void func_801B2300( s16 id, s16 file, s16 card )
     if ( id == 6 ) {
         memcpy( D_80019128[6] + 1, D_801BE6C0[card][file].unk_18, sizeof( D_801BE6C0[0][0].unk_18 ) );
         memcpy( D_80019128[6] + 0x22, D_801BE6C0[card][file].unk_38, sizeof( D_801BE6C0[0][0].unk_38 ) );
-        func_800525DC( &D_8012CC18, D_80019128[6] + 1, NULL, D_800D2558 | 0x380 );
+        Menu_OpenTextBox( &D_8012CC18, D_80019128[6] + 1, NULL, D_800D2558 | 0x380 );
     } else {
-        func_800525DC( &D_8012CC18, D_80019128[id] + 1, NULL, D_800D2558 | 0x300 );
+        Menu_OpenTextBox( &D_8012CC18, D_80019128[id] + 1, NULL, D_800D2558 | 0x300 );
     }
 }
 
@@ -261,7 +261,7 @@ void func_801B2830( s32 inMenu )
                     // constants, so the bytes are the same either way
                     func_800A735C( D_800D3000, 0x382, 0x108, 8, 32 );
                     func_800A7318( D_800D3000, 0x182, 0x108, 8, 32 );
-                    D_800C87BC[1].unk_2 = getClut( 0x3D0, 0x100 );
+                    D_800C87BC[1].clut = getClut( 0x3D0, 0x100 );
                 }
                 break;
             }
@@ -284,7 +284,7 @@ void func_801B2830( s32 inMenu )
                     // constants, so the bytes are the same either way
                     func_800A735C( D_800D3000, 0x382, 0x108, 8, 32 );
                     func_800A7318( D_800D3000, 0x182, 0x108, 8, 32 );
-                    D_800C87BC[1].unk_2 = getClut( 0x3D0, 0x100 );
+                    D_800C87BC[1].clut = getClut( 0x3D0, 0x100 );
                 }
             }
             D_801BFA1C++;
@@ -643,9 +643,9 @@ void func_801B2B50( s32 pad )
                 break;
             case 0x64:
                 if ( D_801BE4B0 == 2 || D_801BE4B0 == 3 ) {
-                    func_800540F4( D_800195B0[16], 0x100, 500, 17, 0, D_800D2558 | 0x300 );
+                    Menu_DrawText( D_800195B0[16], 0x100, 500, 17, 0, D_800D2558 | 0x300 );
                 } else {
-                    func_800540F4( D_800195B0[17], 0x100, 500, 15, 0, D_800D2558 | 0x300 );
+                    Menu_DrawText( D_800195B0[17], 0x100, 500, 15, 0, D_800D2558 | 0x300 );
                 }
                 D_801BFA16++;
                 break;
@@ -921,7 +921,7 @@ void func_801B2B50( s32 pad )
             }
             break;
         case 110:
-            func_800540F4( D_800195B0[19], 0x100, 500, 12, 0, D_800D2558 | 0x300 );
+            Menu_DrawText( D_800195B0[19], 0x100, 500, 12, 0, D_800D2558 | 0x300 );
             D_801BFA1E++;
             break;
         case 111:

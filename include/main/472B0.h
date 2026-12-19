@@ -8,18 +8,20 @@
 #include "main/menu_window.h"
 #include "main/game_state.h"
 
-// the message panel at D_801176F8 (through D_800D2C64; func_8005715C opens it)
+// the help panel at D_801176F8 (invented name, R7): the line under the menu that explains the
+// icon or entry under the cursor (D_800D2C64 points at it; Menu_OpenHelp opens it)
 typedef struct {
-    s16         unk_0;      // 1 while open, -1 closed (func_80057208)
+    s16         shown;      // 1 while open, -1 closed (Menu_CloseHelp); Menu_DrawWindows draws
+                            // it while above 0
     u8          unk_2[0x2];
-    char        *unk_4;     // the message text
-    unkPanel_t  unk_8;
-} UnkStruct_801176F8;
+    char        *text;      // the help text
+    menuPanel_t panel;
+} menuHelp_t;
 
 // this unit's .data and .bss
-extern UnkIcon_800C87F0     D_800C87F0[6];
-extern UnkWinDesc_800C885C  D_800C885C[13];
-extern UnkPrims_800DC548    D_800DC548[6];
+extern menuIconDesc_t       D_800C87F0[6];
+extern menuWindowDesc_t     D_800C885C[13];
+extern menuSpritePrims_t    D_800DC548[6];
 
 // this unit's .sbss commons (it reaches them through $gp). Units compiled against loose fields of
 // a record (decision N in AGENTS.md: 1EEF4 and 2D704 use D_800D2E04's +6 as D_800D2E0A, 33EE8
@@ -33,11 +35,11 @@ extern UnkStruct_800D2E04   D_800D2E0C;
 #endif
 
 // read only by this unit's C so far (owners open)
-extern UnkSprite_8012F4A8   D_8012F4A8[];
-extern UnkStruct_801176F8   D_801176F8;
-extern UnkStruct_801176F8   *D_800D2C64;
+extern menuSprite_t         D_8012F4A8[];
+extern menuHelp_t           D_801176F8;
+extern menuHelp_t           *D_800D2C64;
 
-// tested or set by func_80058A98 (owners open)
+// tested or set by Menu_RunMainMenu (owners open)
 extern s16 D_800D2C38;
 extern u8  D_800D2C7C;
 extern u8  D_800D2D44;                 // also defined by 1EEF4 (.sbss common)
@@ -48,21 +50,22 @@ extern s32 D_800D2F0C;
 //
 // 472B0.c
 //
-void func_80057ED0( u_long *ot, s32 arg1, unkPanel_t *panel, unkPanel_t *panels, s32 count );
-void func_80057F6C( unkPanel_t *base, unkPanel_t *panels, RECT *rects, s32 count, s32 arg4 );
-s32  func_80057FF0( unkWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx );
-s32  func_800584A8( s32 slot, s32 count );
-s32  func_800584E0( s32 slot, s32 count );
-// in 4F968's window handler table D_800C8AFC (unkWindowHandler_t)
-void func_800584F8( unkPanel_t *base, s32 arg1, s32 arg2, unkPanel_t *panels, RECT *rects,
+// (Menu_* names: invented from what the code does, R7)
+void Menu_DrawPanels( u_long *ot, s32 arg1, menuPanel_t *panel, menuPanel_t *panels, s32 count );
+void Menu_PlacePanels( menuPanel_t *base, menuPanel_t *panels, RECT *rects, s32 count, s32 arg4 );
+s32  Menu_MoveCursor( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx );
+s32  Menu_NextIndex( s32 slot, s32 count );
+s32  Menu_PrevIndex( s32 slot, s32 count );
+// in 4F968's window handler table D_800C8AFC (menuWindowHandler_t)
+void Menu_WinSetup( menuPanel_t *base, s32 arg1, s32 arg2, menuPanel_t *panels, RECT *rects,
                     s32 count, s32 arg6 );
-void func_8005852C( unkWindow_t *win, u_long *ot, s32 arg2, unkPanel_t *panels, RECT *rects,
-                    s32 count );
+void Menu_WinDrawPanels( menuWindow_t *win, u_long *ot, s32 arg2, menuPanel_t *panels,
+                         RECT *rects, s32 count );
 void func_800585CC( unkMenuState_t *state );
-void func_80058610( void );
-s32  func_800588A4( unkWindow_t *win );     // win unused
-s32  func_80058998( unkWindow_t *win );     // win unused
+void Menu_InitMainMenu( void );
+s32  func_800588A4( menuWindow_t *win );     // win unused
+s32  func_80058998( menuWindow_t *win );     // win unused
 s32  func_80058A08( void );                 // also called by 48D0C, 4A38C
-s32  func_80058A98( s32 pad );
+s32  Menu_RunMainMenu( s32 pad );
 
 #endif /* MAIN_472B0_H */

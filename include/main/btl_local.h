@@ -550,7 +550,7 @@ typedef struct {
     s16         unk_0;
     u8          unk_2;
     u8          unk_3;
-    unkPanel_t  unk_4;
+    menuPanel_t  unk_4;
     RECT        unk_1C;
     s32         unk_24;
     s32         unk_28;

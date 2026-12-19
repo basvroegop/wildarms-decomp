@@ -54,7 +54,7 @@ s32 func_8002EF54( s32 flags, s32 x, s32 y, s32 w, s32 h, char *data )
 func_8002EFC0
 
 Runs the queued entries (func_8002EF54) by kind: 0 LoadImage, 1 func_80064C44, 2 MoveImage from
-the packed position in data, 3 func_800542C0 with the text in data; each entry run is emptied
+the packed position in data, 3 Menu_LoadText with the text in data; each entry run is emptied
 ================
 */
 void func_8002EFC0( void )
@@ -79,7 +79,7 @@ void func_8002EFC0( void )
             D_8011FE38[i] = NULL;
             break;
         case 3:
-            func_800542C0( D_8011FE38[i], D_8012CDD0[i].x, D_8012CDD0[i].y, D_8012CDD0[i].w,
+            Menu_LoadText( D_8011FE38[i], D_8012CDD0[i].x, D_8012CDD0[i].y, D_8012CDD0[i].w,
                            D_8012CDD0[i].h, D_8011FDA0[i] >> 4 );
             D_8011FE38[i] = NULL;
             break;

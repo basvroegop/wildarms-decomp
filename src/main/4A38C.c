@@ -46,14 +46,14 @@ func_8005B028
 Window handler 1 (open)
 ================
 */
-void func_8005B028( unkWindow_t *win )
+void func_8005B028( menuWindow_t *win )
 {
-    win->unk_20 = 100;
-    win->unk_22 = D_800D2C58->unk_A;
-    win->unk_24[0] = D_800D2C58->unk_C;
-    func_80057DEC( win, D_800D29E0_panels, 0 );
+    win->mode = 100;
+    win->top = D_800D2C58->unk_A;
+    win->cursor[0] = D_800D2C58->unk_C;
+    Menu_OpenWindow( win, D_800D29E0_panels, 0 );
     func_80045B58( win );
-    D_800D2F88 = D_800D2E80 = ( win->unk_0.unk_8.h - 16 ) / 12 * 2;
+    D_800D2F88 = D_800D2E80 = ( win->panel.rect.h - 16 ) / 12 * 2;
 }
 
 /*
@@ -63,9 +63,9 @@ func_8005B0B8
 Window handler 2 (release): releases the window (no panels)
 ================
 */
-void func_8005B0B8( unkWindow_t *win )
+void func_8005B0B8( menuWindow_t *win )
 {
-    func_80057E68( win, D_800D29E0_panels, 0 );
+    Menu_CloseWindow( win, D_800D29E0_panels, 0 );
 }
 
 /*
@@ -76,7 +76,7 @@ Window handler 3 (update): the D_8010E6C0 list. Mode 100 picks an entry, mode 10
 second one: the same entry is used, another one swaps the two in D_80133DD8.unk_174/unk_274
 ================
 */
-s32 func_8005B0E0( unkWindow_t *win )
+s32 func_8005B0E0( menuWindow_t *win )
 {
     s32 refresh;
     s32 cursor;
@@ -91,30 +91,30 @@ s32 func_8005B0E0( unkWindow_t *win )
     char *text;
 
     refresh = 0;
-    D_800D2C58->unk_A = win->unk_22;
+    D_800D2C58->unk_A = win->top;
     cursor = -1;
-    D_800D2C58->unk_C = win->unk_24[0];
+    D_800D2C58->unk_C = win->cursor[0];
     changed = 0;
-    D_800D2C58->unk_8 = D_8010E6C0[win->unk_24[0]];
+    D_800D2C58->unk_8 = D_8010E6C0[win->cursor[0]];
     result = 0;
-    switch ( win->unk_20 ) {
+    switch ( win->mode ) {
     case 100:
-        prev = win->unk_24[0];
-        switch ( func_80057FF0( win, D_800D2D5A, D_800D2F88 / 2, 2, 0 ) ) {
+        prev = win->cursor[0];
+        switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88 / 2, 2, 0 ) ) {
         case -1:
-            cursor = win->unk_24[0];
-            if ( prev != cursor || func_80057238() != 0 ) {
+            cursor = win->cursor[0];
+            if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
                 changed = 1;
             }
             break;
         case 1:
-            win->unk_20 = 101;
+            win->mode = 101;
             D_800D2C88 = 1;
-            win->unk_24[1] = win->unk_24[0];
+            win->cursor[1] = win->cursor[0];
             break;
         case 2:
-            win->unk_20 = 103;
-            result = 0x40002;
+            win->mode = 103;
+            result = WINR_OPEN | 2;
             break;
         case 3:
         case 4:
@@ -124,23 +124,23 @@ s32 func_8005B0E0( unkWindow_t *win )
         }
         break;
     case 101:
-        prev = win->unk_24[1];
-        switch ( func_80057FF0( win, D_800D2D5A, D_800D2F88 / 2, 2, 1 ) ) {
+        prev = win->cursor[1];
+        switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88 / 2, 2, 1 ) ) {
         case -1:
-            cursor = win->unk_24[1];
-            if ( prev != cursor || func_80057238() != 0 ) {
+            cursor = win->cursor[1];
+            if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
                 changed = 1;
             }
             break;
         case 1:
-            if ( win->unk_24[0] == win->unk_24[1] ) {
-                win->unk_20 = 102;
-                if ( D_80104E00[win->unk_24[0]] != 0 && func_80047048( id = D_8010E6C0[win->unk_24[0]] ) != 0
+            if ( win->cursor[0] == win->cursor[1] ) {
+                win->mode = 102;
+                if ( D_80104E00[win->cursor[0]] != 0 && func_80047048( id = D_8010E6C0[win->cursor[0]] ) != 0
                      && func_8005AFAC( id ) != 0 ) {
                     if ( id == 25 || id == 26 ) {
                         n = func_8003050C( id - 25 );
                         if ( n != 0 ) {
-                            result = 0x68003;
+                            result = WINR_CLOSE | WINR_OPEN | 0x8000 | 3;
                             D_800D2C88 = 1;
                             D_800D2C58->unk_2 = n - 1;
                         } else {
@@ -148,33 +148,33 @@ s32 func_8005B0E0( unkWindow_t *win )
                         }
                     } else if ( func_80047090( id ) != 0 ) {
                         D_800D2C88 = 1;
-                        result = 0x40200;
+                        result = WINR_OPEN | 0x200;
                         if ( func_80047090( id ) & 8 ) {
-                            result = 0x40600;
+                            result = WINR_OPEN | 0x600;
                         }
                     } else {
-                        result = 0x280000;
+                        result = WINR_ACTION | WINR_EXIT;
                     }
                 } else {
                     D_800D2C88 = 3;
                 }
             } else {
                 D_800D2C88 = 1;
-                win->unk_20 = 100;
-                b = win->unk_24[1];
+                win->mode = 100;
+                b = win->cursor[1];
                 idB = D_80133DD8.unk_174[b];
                 countB = D_80133DD8.unk_274[b];
-                D_80133DD8.unk_174[b] = D_80133DD8.unk_174[win->unk_24[0]];
-                D_80133DD8.unk_274[win->unk_24[1]] = D_80133DD8.unk_274[win->unk_24[0]];
-                D_80133DD8.unk_174[win->unk_24[0]] = idB;
-                D_80133DD8.unk_274[win->unk_24[0]] = countB;
+                D_80133DD8.unk_174[b] = D_80133DD8.unk_174[win->cursor[0]];
+                D_80133DD8.unk_274[win->cursor[1]] = D_80133DD8.unk_274[win->cursor[0]];
+                D_80133DD8.unk_174[win->cursor[0]] = idB;
+                D_80133DD8.unk_274[win->cursor[0]] = countB;
                 refresh = 1;
-                win->unk_24[0] = win->unk_24[1];
+                win->cursor[0] = win->cursor[1];
             }
             break;
         case 2:
-            win->unk_20 = 100;
-            win->unk_24[0] = win->unk_24[1];
+            win->mode = 100;
+            win->cursor[0] = win->cursor[1];
             break;
         case 3:
         case 4:
@@ -185,26 +185,27 @@ s32 func_8005B0E0( unkWindow_t *win )
         break;
     case 102:
     case 103:
-        win->unk_20 = 100;
+        win->mode = 100;
         break;
     }
     if ( refresh ) {
         func_80045B58( win );
     }
-    if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
+    if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
         if ( D_80104E00[cursor] != 0 ) {
             text = D_80012B18[D_8010E6C0[cursor]];
         } else {
             text = NULL;
         }
-        func_8005715C( text, changed, win->unk_0.unk_8.x,
-                       win->unk_0.unk_8.y + win->unk_0.unk_8.h - 32, win->unk_0.unk_8.w, 32, 10 );
+        Menu_OpenHelp( text, changed, win->panel.rect.x,
+                       win->panel.rect.y + win->panel.rect.h - 32, win->panel.rect.w, 32,
+                       PANELF_NO_SHADOW | PANELF_INSTANT );
         D_800D2F88 = D_800D2E80 - 4;
-        if ( cursor - win->unk_22 >= D_800D2F88 ) {
-            win->unk_22 += 2;
+        if ( cursor - win->top >= D_800D2F88 ) {
+            win->top += 2;
         }
     } else {
-        func_80057208();
+        Menu_CloseHelp();
         D_800D2F88 = D_800D2E80;
     }
     return result;
@@ -246,9 +247,9 @@ name, the scroll bar and the cursors
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail fills the last
 // bne slot with the cursor's x because $v0 is live at the exit; decision A)
-s32 func_8005B5F8( unkWindow_t *win, u_long *ot )
+s32 func_8005B5F8( menuWindow_t *win, u_long *ot )
 {
-    unkPanel_t *panel;
+    menuPanel_t *panel;
     s32 shade;
     s32 height;
     s32 i;
@@ -260,91 +261,92 @@ s32 func_8005B5F8( unkWindow_t *win, u_long *ot )
     // R36: declared, unused
     RECT rect;
 
-    panel = &win->unk_0;
-    if ( win->unk_0.unk_0 == 3 ) {
-        func_80057ADC( ot, &win->unk_0 );
-        shade = win->unk_0.unk_6;
-        if ( win->unk_20 < 103 ) {
+    panel = &win->panel;
+    if ( win->panel.state == PANEL_OPEN ) {
+        Menu_SetDrawTarget( ot, &win->panel );
+        shade = win->panel.bright;
+        if ( win->mode < 103 ) {
             height = ( D_800D2F88 - 2 ) / 2 * 12;
-            func_80057A7C( ( win->unk_20 == 100 ? win->unk_24[0] : win->unk_24[1] ) * height
-                           / ( D_800D2D5A - 1 ) + 12 );
+            Menu_DrawScrollMark( ( win->mode == 100 ? win->cursor[0] : win->cursor[1] ) * height
+                                 / ( D_800D2D5A - 1 ) + 12 );
         }
         for ( i = 0; i < D_800D2F88; i++ ) {
-            slot = i + win->unk_22;
+            slot = i + win->top;
             if ( D_80104E00[slot] != 0 && slot < 256 ) {
                 id = D_8010E6C0[slot];
-                panel->unk_6 = func_8005B55C( slot, shade );
-                func_80057310( ( ( i % 2 ) << 7 ) | 12, i / 2 * 12 + 12, 12, 12, id % 20 * 12,
+                panel->bright = func_8005B55C( slot, shade );
+                Menu_DrawSprt( ( ( i % 2 ) << 7 ) | 12, i / 2 * 12 + 12, 12, 12, id % 20 * 12,
                                id / 20 * 12, D_80011C3C[id]->unk_0 * 16, 0x1F3 );
             }
         }
         // R36 guess: retail counts on to D_800D2E80 here with an empty body (code compiled out)
         for ( ; i < D_800D2E80; i++ ) {
         }
-        func_80057424( 0x340, 0x100 );
+        Menu_SetTPage( 0x340, 0x100 );
         D_800D2554.unk_0 = 8;
         for ( i = 0; i < D_800D2F88; i++ ) {
-            if ( D_80104E00[i + win->unk_22] != 0 && i + win->unk_22 < 256 ) {
-                panel->unk_6 = func_8005B55C( i + win->unk_22, shade );
+            if ( D_80104E00[i + win->top] != 0 && i + win->top < 256 ) {
+                panel->bright = func_8005B55C( i + win->top, shade );
                 if ( D_800D2C50 & 0x40000000 ) {
-                    id = func_8007E640( i + win->unk_22 );
+                    id = func_8007E640( i + win->top );
                 } else {
-                    id = D_80104E00[i + win->unk_22];
+                    id = D_80104E00[i + win->top];
                 }
-                func_80057704( ( ( i % 2 ) << 7 ) | 116, i / 2 * 12 + 13, D_800D2558, 0, "%2d", id );
+                Menu_Printf( ( ( i % 2 ) << 7 ) | 116, i / 2 * 12 + 13, D_800D2558, 0, "%2d", id );
             }
         }
         D_800D2554.unk_0 = -7;
         for ( i = 0; i < D_800D2F88; i++ ) {
-            if ( D_80104E00[i + win->unk_22] != 0 && i + win->unk_22 < 256 ) {
-                id = D_8010E6C0[i + win->unk_22];
-                panel->unk_6 = func_8005B55C( i + win->unk_22, shade );
-                func_80057704( ( ( i % 2 ) << 7 ) | 24, i / 2 * 12 + 13, D_800D2558, 0,
-                               D_80011C3C[id]->unk_1 );
+            if ( D_80104E00[i + win->top] != 0 && i + win->top < 256 ) {
+                id = D_8010E6C0[i + win->top];
+                panel->bright = func_8005B55C( i + win->top, shade );
+                Menu_Printf( ( ( i % 2 ) << 7 ) | 24, i / 2 * 12 + 13, D_800D2558, 0,
+                             D_80011C3C[id]->unk_1 );
             }
         }
-        func_80057424( 0x3C0, 0x100 );
-        panel->unk_6 = shade;
+        Menu_SetTPage( 0x3C0, 0x100 );
+        panel->bright = shade;
         // RULE-EXCEPTION: R30, i and id are the cursor's x and y from here: retail keeps them in
         // the loop index's and the entry id's registers
-        i = ( ( ( win->unk_24[0] - win->unk_22 ) % 2 ) << 7 ) + 10;
-        id = ( win->unk_24[0] - win->unk_22 ) / 2 * 12 + 12;
+        i = ( ( ( win->cursor[0] - win->top ) % 2 ) << 7 ) + 10;
+        id = ( win->cursor[0] - win->top ) / 2 * 12 + 12;
         w = 124;
-        if ( win->unk_20 == 100 ) {
-            func_800574CC( i, id, w, 12, 2 );
+        if ( win->mode == 100 ) {
+            Menu_DrawCursor( i, id, w, 12, 2 );
         }
-        if ( win->unk_20 == 101 ) {
-            if ( win->unk_24[0] >= win->unk_22 && win->unk_24[0] < win->unk_22 + D_800D2E80 ) {
-                func_800574CC( i, id, w, 12, 1 );
+        if ( win->mode == 101 ) {
+            if ( win->cursor[0] >= win->top && win->cursor[0] < win->top + D_800D2E80 ) {
+                Menu_DrawCursor( i, id, w, 12, 1 );
             }
-            i = ( ( ( win->unk_24[1] - win->unk_22 ) % 2 ) << 7 ) + 10;
-            id = ( win->unk_24[1] - win->unk_22 ) / 2 * 12 + 12;
-            func_800574CC( i, id, w, 12, 2 );
+            i = ( ( ( win->cursor[1] - win->top ) % 2 ) << 7 ) + 10;
+            id = ( win->cursor[1] - win->top ) / 2 * 12 + 12;
+            Menu_DrawCursor( i, id, w, 12, 2 );
         }
-        if ( win->unk_20 == 102 ) {
-            func_800574CC( i, id, w, 12, 1 );
+        if ( win->mode == 102 ) {
+            Menu_DrawCursor( i, id, w, 12, 1 );
         }
     }
 }
 
 RECT D_800C8960_rects[] = {};
-unkWindowHandler_t D_800C8960[6] = {
-    func_800584F8,
+menuWindowHandler_t D_800C8960[6] = {
+    Menu_WinSetup,
     func_8005B028,
     func_8005B0B8,
     func_8005B0E0,
     func_8005B5F8,
-    func_8005852C
+    Menu_WinDrawPanels
 };
 
 /*
 ================
-func_8005BB6C
+Menu_ItemWindow
 
-Window message dispatcher: runs handler msg of D_800C8960 (no panels, no rects)
+Message dispatcher of the Item window, D_8012F738[MENU_ITEM]; runs handler msg of D_800C8960 (no
+panels, no rects)
 ================
 */
-void func_8005BB6C( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+void Menu_ItemWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800C8960[msg]( win, arg2, arg3, D_800D29E0_panels, D_800C8960_rects, 0, 2 );
 }
@@ -356,12 +358,12 @@ func_8005BBC8
 Window handler 1 (open)
 ================
 */
-void func_8005BBC8( unkWindow_t *win )
+void func_8005BBC8( menuWindow_t *win )
 {
-    win->unk_20 = 5;
-    win->unk_24[0] = 0;
-    win->unk_22 = 0;
-    func_80057DEC( win, D_800D29E0_panels, 0 );
+    win->mode = 5;
+    win->cursor[0] = 0;
+    win->top = 0;
+    Menu_OpenWindow( win, D_800D29E0_panels, 0 );
 }
 
 /*
@@ -371,9 +373,9 @@ func_8005BC00
 Window handler 2 (release): releases the window (no panels)
 ================
 */
-void func_8005BC00( unkWindow_t *win )
+void func_8005BC00( menuWindow_t *win )
 {
-    func_80057E68( win, D_800D29E0_panels, 0 );
+    Menu_CloseWindow( win, D_800D29E0_panels, 0 );
 }
 
 /*
@@ -383,7 +385,7 @@ func_8005BC28
 Window handler 3 (update): runs the cursor and shows the help line of the entry under it
 ================
 */
-s32 func_8005BC28( unkWindow_t *win )
+s32 func_8005BC28( menuWindow_t *win )
 {
     s32 cursor;
     s32 changed;
@@ -393,36 +395,36 @@ s32 func_8005BC28( unkWindow_t *win )
     cursor = -1;
     changed = 0;
     result = 0;
-    if ( win->unk_20 == 5 ) {
-        prev = win->unk_24[0];
-        switch ( func_80057FF0( win, 2, 2, 1, 0 ) ) {
+    if ( win->mode == 5 ) {
+        prev = win->cursor[0];
+        switch ( Menu_MoveCursor( win, 2, 2, 1, 0 ) ) {
         case -1:
-            cursor = win->unk_24[0];
-            if ( prev != cursor || func_80057238() != 0 ) {
+            cursor = win->cursor[0];
+            if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
                 changed = 1;
             }
             break;
         case 1:
             D_800D2C88 = 1;
-            result = 0x20000;
-            if ( win->unk_24[0] != 0 ) {
+            result = WINR_CLOSE;
+            if ( win->cursor[0] != 0 ) {
                 func_80045D3C();
                 func_80045E74();
                 func_80045DC8();
                 func_80045B58( win );
-                win->unk_24[0] = 0;
+                win->cursor[0] = 0;
             }
             break;
         case 2:
-            result = 0x100000;
+            result = WINR_CLOSE_STACK;
             break;
         }
     }
-    if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
-        func_8005715C( D_80017EF4[cursor], changed, 24, 190, 272, 32, 8 );
+    if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
+        Menu_OpenHelp( D_80017EF4[cursor], changed, 24, 190, 272, 32, PANELF_INSTANT );
         return result;
     }
-    func_80057208();
+    Menu_CloseHelp();
     return result;
 }
 
@@ -433,34 +435,34 @@ func_8005BDA8
 Window handler 4 (draw): the two entries of D_80017D70 with their icons, and the cursor
 ================
 */
-void func_8005BDA8( unkWindow_t *win, u_long *ot )
+void func_8005BDA8( menuWindow_t *win, u_long *ot )
 {
     s32 i;
 
-    if ( win->unk_0.unk_0 == 3 ) {
-        func_80057ADC( ot, &win->unk_0 );
+    if ( win->panel.state == PANEL_OPEN ) {
+        Menu_SetDrawTarget( ot, &win->panel );
         for ( i = 0; i < 2; i++ ) {
-            func_80057310( 10, i * 20 + 16, 12, 12, D_80017D70[i]->unk_0 * 12,
+            Menu_DrawSprt( 10, i * 20 + 16, 12, 12, D_80017D70[i]->unk_0 * 12,
                            D_80017D70[i]->unk_1 * 12, D_80017D70[i]->unk_2 * 16, 0x1F3 );
         }
-        func_80057424( 0x340, 0x100 );
+        Menu_SetTPage( 0x340, 0x100 );
         D_800D2554.unk_0 = -8;
         for ( i = 0; i < 2; i++ ) {
-            func_80057704( 22, i * 20 + 17, D_800D2558, 0, D_80017D70[i]->unk_3 );
+            Menu_Printf( 22, i * 20 + 17, D_800D2558, 0, D_80017D70[i]->unk_3 );
         }
-        func_80057424( 0x3C0, 0x100 );
-        func_800574CC( 8, win->unk_24[0] * 20 + 16, 90, 12, 2 );
+        Menu_SetTPage( 0x3C0, 0x100 );
+        Menu_DrawCursor( 8, win->cursor[0] * 20 + 16, 90, 12, 2 );
     }
 }
 
 RECT D_800C8978_rects[] = {};
-unkWindowHandler_t D_800C8978[6] = {
-    func_800584F8,
+menuWindowHandler_t D_800C8978[6] = {
+    Menu_WinSetup,
     func_8005BBC8,
     func_8005BC00,
     func_8005BC28,
     func_8005BDA8,
-    func_8005852C
+    Menu_WinDrawPanels
 };
 
 /*
@@ -470,7 +472,7 @@ func_8005BF18
 Window message dispatcher: runs handler msg of D_800C8978 (no panels, no rects)
 ================
 */
-void func_8005BF18( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+void func_8005BF18( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800C8978[msg]( win, arg2, arg3, D_800D29E0_panels, D_800C8978_rects, 0, 2 );
 }
@@ -529,20 +531,20 @@ void func_8005C054( s32 id, s32 arg1 )
 func_8005C05C
 ================
 */
-s32 func_8005C05C( unkWindow_t *win )
+s32 func_8005C05C( menuWindow_t *win )
 {
     s32 pos;
 
     if ( D_800D2C50 & 0x40000000 ) {
-        if ( win->unk_20 == 200 ) {
-            pos = win->unk_24[0];
+        if ( win->mode == 200 ) {
+            pos = win->cursor[0];
         } else {
-            pos = win->unk_24[1];
+            pos = win->cursor[1];
         }
-        if ( pos < win->unk_22 || pos >= win->unk_22 + D_800D2E94 ) {
-            win->unk_22 = pos & ~1;
+        if ( pos < win->top || pos >= win->top + D_800D2E94 ) {
+            win->top = pos & ~1;
         }
-        if ( win->unk_1C & 0x8000 ) {
+        if ( win->flags & 0x8000 ) {
             return 0;
         }
         return D_80134BD8.unk_0[D_800D2C58->unk_2];
@@ -558,7 +560,7 @@ Window handler 1 (open). func_80045954 returns an int (implicit, see there) that
 which callee returned one is a guess (decision T)
 ================
 */
-void func_8005C130( unkWindow_t *win )
+void func_8005C130( menuWindow_t *win )
 {
     s32 scale;
     s16 mode;
@@ -569,17 +571,17 @@ void func_8005C130( unkWindow_t *win )
         scale = 1;
     }
     mode = 200;
-    if ( win->unk_1C & 0x8000 ) {
+    if ( win->flags & 0x8000 ) {
         mode = 201;
     }
-    win->unk_20 = mode;
-    win->unk_22 = D_800D2C58->unk_14[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
-    win->unk_24[0] = win->unk_24[1] =
+    win->mode = mode;
+    win->top = D_800D2C58->unk_14[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
+    win->cursor[0] = win->cursor[1] =
         D_800D2C58->unk_1A[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
-    func_80057DEC( win, D_800DC908, 2 );
+    Menu_OpenWindow( win, D_800DC908, 2 );
     func_80045954( win, D_800D2C58->unk_2 );
-    D_800D2F88 = D_800D2E94 = ( win->unk_0.unk_8.h - 48 ) / 12 * scale;
-    func_8005C054( D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2], win->unk_24[0] );
+    D_800D2F88 = D_800D2E94 = ( win->panel.rect.h - 48 ) / 12 * scale;
+    func_8005C054( D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2], win->cursor[0] );
 }
 
 /*
@@ -589,9 +591,9 @@ func_8005C278
 Window handler 2 (release): releases the window and its 2 panels
 ================
 */
-void func_8005C278( unkWindow_t *win )
+void func_8005C278( menuWindow_t *win )
 {
-    func_80057E68( win, D_800DC908, 2 );
+    Menu_CloseWindow( win, D_800DC908, 2 );
 }
 
 #ifdef NON_MATCHING
@@ -604,7 +606,7 @@ an entry, mode 201 picks a second one: the same entry is used, another one swaps
 the character's list in D_80133DD8
 ================
 */
-s32 func_8005C2A0( unkWindow_t *win )
+s32 func_8005C2A0( menuWindow_t *win )
 {
     unkGame_t *game;
     s32 refresh;
@@ -634,94 +636,94 @@ s32 func_8005C2A0( unkWindow_t *win )
     changed = 0;
     row = -1;
     result = 0;
-    if ( win->unk_1C & 0x8000 ) {
-        win->unk_24[0] = win->unk_24[1];
+    if ( win->flags & 0x8000 ) {
+        win->cursor[0] = win->cursor[1];
     }
     list = func_8005C05C( win );
     scale = 1;
     if ( list != 0 ) {
         scale = 2;
     }
-    D_800D2C58->unk_14[list] = win->unk_22;
-    D_800D2C58->unk_1A[list] = win->unk_24[0];
-    D_800D2C58->unk_E[list] = D_8010E6C0[win->unk_24[0]];
-    switch ( win->unk_20 ) {
+    D_800D2C58->unk_14[list] = win->top;
+    D_800D2C58->unk_1A[list] = win->cursor[0];
+    D_800D2C58->unk_E[list] = D_8010E6C0[win->cursor[0]];
+    switch ( win->mode ) {
     case 200:
-        prev = win->unk_24[0];
-        switch ( func_80057FF0( win, D_800D2D5A, D_800D2F88 / scale, scale, 0 ) ) {
+        prev = win->cursor[0];
+        switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88 / scale, scale, 0 ) ) {
         case -1:
-            cursor = win->unk_24[0];
-            if ( prev != cursor || func_80057238() != 0 ) {
+            cursor = win->cursor[0];
+            if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
                 changed = 1;
             }
             break;
         case 1:
-            win->unk_20 = 201;
+            win->mode = 201;
             D_800D2C88 = 1;
-            win->unk_24[1] = win->unk_24[0];
+            win->cursor[1] = win->cursor[0];
             break;
         case 2:
-            win->unk_20 = 200;
-            result = 0x20000;
+            win->mode = 200;
+            result = WINR_CLOSE;
             break;
         case 5:
-            D_800D2C58->unk_2 = func_800584A8( D_800D2C58->unk_2, D_800D2E68 );
-            win->unk_22 = D_800D2C58->unk_14[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
-            win->unk_24[0] = D_800D2C58->unk_1A[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
+            D_800D2C58->unk_2 = Menu_NextIndex( D_800D2C58->unk_2, D_800D2E68 );
+            win->top = D_800D2C58->unk_14[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
+            win->cursor[0] = D_800D2C58->unk_1A[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
             scale = 1;
             if ( D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2] != 0 ) {
                 scale = 2;
             }
             refresh = 1;
-            D_800D2F88 = D_800D2E94 = ( win->unk_0.unk_8.h - 48 ) / 12 * scale;
+            D_800D2F88 = D_800D2E94 = ( win->panel.rect.h - 48 ) / 12 * scale;
             break;
         case 6:
-            D_800D2C58->unk_2 = func_800584E0( D_800D2C58->unk_2, D_800D2E68 );
-            win->unk_22 = D_800D2C58->unk_14[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
-            win->unk_24[0] = D_800D2C58->unk_1A[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
+            D_800D2C58->unk_2 = Menu_PrevIndex( D_800D2C58->unk_2, D_800D2E68 );
+            win->top = D_800D2C58->unk_14[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
+            win->cursor[0] = D_800D2C58->unk_1A[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
             scale = 1;
             if ( D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2] != 0 ) {
                 scale = 2;
             }
             refresh = 1;
-            D_800D2F88 = D_800D2E94 = ( win->unk_0.unk_8.h - 48 ) / 12 * scale;
+            D_800D2F88 = D_800D2E94 = ( win->panel.rect.h - 48 ) / 12 * scale;
             break;
         }
-        row = win->unk_24[0];
+        row = win->cursor[0];
         break;
     case 201:
-        prev = win->unk_24[1];
-        switch ( func_80057FF0( win, D_800D2D5A, D_800D2F88 / scale, scale, 1 ) ) {
+        prev = win->cursor[1];
+        switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88 / scale, scale, 1 ) ) {
         case -1:
-            cursor = win->unk_24[1];
-            if ( prev != cursor || func_80057238() != 0 ) {
+            cursor = win->cursor[1];
+            if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
                 changed = 1;
             }
             break;
         case 1:
-            if ( win->unk_24[0] == win->unk_24[1] || ( win->unk_1C & 0x8000 ) ) {
-                if ( win->unk_1C & 0x8000 ) {
-                    if ( D_8010E6C0[win->unk_24[0]] != 0xFF ) {
-                        win->unk_20 = 203;
-                        result = 0x80000;
+            if ( win->cursor[0] == win->cursor[1] || ( win->flags & 0x8000 ) ) {
+                if ( win->flags & 0x8000 ) {
+                    if ( D_8010E6C0[win->cursor[0]] != 0xFF ) {
+                        win->mode = 203;
+                        result = WINR_ACTION;
                     } else {
                         D_800D2C88 = 3;
                     }
                 } else {
-                    win->unk_20 = 202;
-                    id = D_8010E6C0[win->unk_24[0]];
+                    win->mode = 202;
+                    id = D_8010E6C0[win->cursor[0]];
                     if ( id != 0xFF && list == 2 && func_80047F74( id ) != 0 && func_80047F00( id ) != 0
                          && func_8005BF74( id ) != 0 ) {
                         D_800D2C88 = 1;
                         if ( func_80047F48( id ) != 0 ) {
-                            result = 0x40200;
+                            result = WINR_OPEN | 0x200;
                             if ( func_80047F48( id ) & 8 ) {
-                                result = 0x40600;
+                                result = WINR_OPEN | 0x600;
                             }
                         } else {
-                            result = 0x280000;
+                            result = WINR_ACTION | WINR_EXIT;
                             if ( id == 0x2F ) {
-                                result = 0xA04000C;
+                                result = WINR_OPEN | ( 10 << WINF_PAGE_SHIFT ) | 12;
                             }
                         }
                     } else {
@@ -730,35 +732,35 @@ s32 func_8005C2A0( unkWindow_t *win )
                 }
             } else {
                 D_800D2C88 = 1;
-                win->unk_20 = 200;
+                win->mode = 200;
                 switch ( list ) {
                 case 0:
-                    tmp.e0 = game->unk_374[win->unk_24[1]];
-                    game->unk_374[win->unk_24[1]] = game->unk_374[win->unk_24[0]];
-                    game->unk_374[win->unk_24[0]] = tmp.e0;
+                    tmp.e0 = game->unk_374[win->cursor[1]];
+                    game->unk_374[win->cursor[1]] = game->unk_374[win->cursor[0]];
+                    game->unk_374[win->cursor[0]] = tmp.e0;
                     break;
                 case 1:
-                    tmp.e1 = game->unk_3A4[win->unk_24[1]];
-                    game->unk_3A4[win->unk_24[1]] = game->unk_3A4[win->unk_24[0]];
-                    game->unk_3A4[win->unk_24[0]] = tmp.e1;
+                    tmp.e1 = game->unk_3A4[win->cursor[1]];
+                    game->unk_3A4[win->cursor[1]] = game->unk_3A4[win->cursor[0]];
+                    game->unk_3A4[win->cursor[0]] = tmp.e1;
                     break;
                 case 2:
-                    tmp.e2 = game->unk_3C4[win->unk_24[1]];
-                    game->unk_3C4[win->unk_24[1]] = game->unk_3C4[win->unk_24[0]];
-                    game->unk_3C4[win->unk_24[0]] = tmp.e2;
+                    tmp.e2 = game->unk_3C4[win->cursor[1]];
+                    game->unk_3C4[win->cursor[1]] = game->unk_3C4[win->cursor[0]];
+                    game->unk_3C4[win->cursor[0]] = tmp.e2;
                     break;
                 }
                 refresh = 1;
-                win->unk_24[0] = win->unk_24[1];
+                win->cursor[0] = win->cursor[1];
             }
             break;
         case 2:
-            if ( win->unk_1C & 0x8000 ) {
-                win->unk_20 = 200;
-                result = 0x60001;
+            if ( win->flags & 0x8000 ) {
+                win->mode = 200;
+                result = WINR_CLOSE | WINR_OPEN | 1;
             } else {
-                win->unk_20 = 200;
-                win->unk_24[0] = win->unk_24[1];
+                win->mode = 200;
+                win->cursor[0] = win->cursor[1];
             }
             break;
         case 3:
@@ -767,22 +769,22 @@ s32 func_8005C2A0( unkWindow_t *win )
         case 6:
             break;
         }
-        row = win->unk_24[1];
+        row = win->cursor[1];
         break;
     case 202:
-        row = win->unk_24[1];
-        win->unk_20 = 200;
+        row = win->cursor[1];
+        win->mode = 200;
         break;
     case 203:
         refresh = 1;
-        row = win->unk_24[1];
-        win->unk_20 = 201;
+        row = win->cursor[1];
+        win->mode = 201;
         break;
     }
     if ( refresh ) {
         func_80045954( win, D_800D2C58->unk_2 );
     }
-    if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
+    if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
         D_800D2F4C = 1;
         entry = D_8010E6C0[cursor];
         texts = D_800C7608[list];
@@ -791,9 +793,10 @@ s32 func_8005C2A0( unkWindow_t *win )
         } else {
             text = NULL;
         }
-        func_8005715C( text, changed, win->unk_0.unk_8.x,
-                       win->unk_0.unk_8.y + win->unk_0.unk_8.h - 32, win->unk_0.unk_8.w, 32, 10 );
-        func_80057208();
+        Menu_OpenHelp( text, changed, win->panel.rect.x,
+                       win->panel.rect.y + win->panel.rect.h - 32, win->panel.rect.w, 32,
+                       PANELF_NO_SHADOW | PANELF_INSTANT );
+        Menu_CloseHelp();
     } else {
         D_800D2F4C = 0;
         func_8005C054( list, row );
@@ -822,7 +825,7 @@ func_8005CA40
 Returns value, halved when entry index of D_8010E6C0 is unavailable to the current character
 ================
 */
-s32 func_8005CA40( unkWindow_t *win, s32 index, s32 value )
+s32 func_8005CA40( menuWindow_t *win, s32 index, s32 value )
 {
     s32 id;
     s32 member;
@@ -831,13 +834,13 @@ s32 func_8005CA40( unkWindow_t *win, s32 index, s32 value )
 
     id = D_8010E6C0[index];
     if ( D_800D2C50 & 0x40000000 ) {
-        if ( win->unk_1C & 0x8000 ) {
+        if ( win->flags & 0x8000 ) {
             member = 0;
         } else {
             member = D_80134BD8.unk_0[D_800D2C58->unk_2];
         }
         ok = 1;
-        if ( !( win->unk_1C & 0x8000 ) ) {
+        if ( !( win->flags & 0x8000 ) ) {
             ok = func_8007E220( id, member );
             if ( ok != 0 && func_8007E340( index, id, member ) == 0 ) {
                 ok = 0;
@@ -845,7 +848,7 @@ s32 func_8005CA40( unkWindow_t *win, s32 index, s32 value )
         }
     } else {
         ok = 1;
-        if ( !( win->unk_1C & 0x8000 ) ) {
+        if ( !( win->flags & 0x8000 ) ) {
             ok = 0;
             if ( D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2] == 2 ) {
                 ok = func_80047F00( id );
@@ -877,9 +880,9 @@ entry), the scroll bar, the cursors, and the help line or the count of the entry
 cursor
 ================
 */
-void func_8005CBB8( unkWindow_t *win, u_long *ot )
+void func_8005CBB8( menuWindow_t *win, u_long *ot )
 {
-    unkPanel_t *panel;
+    menuPanel_t *panel;
     s32 split;
     s32 list;
     char **names;
@@ -908,9 +911,9 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
     }
     D_800C8990[1].y = split;
     D_800C8990[0].h = split;
-    panel = &win->unk_0;
-    if ( win->unk_0.unk_0 == 3 ) {
-        func_80057ADC( ot, &win->unk_0 );
+    panel = &win->panel;
+    if ( win->panel.state == PANEL_OPEN ) {
+        Menu_SetDrawTarget( ot, &win->panel );
         list = func_8005C05C( win );
         names = D_800C75FC[list];
         scale = 1;
@@ -919,12 +922,12 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
         }
         if ( D_800D2F88 < D_800D2D5A ) {
             height = ( D_800D2F88 - scale ) / scale * 12;
-            func_80057A7C( ( win->unk_20 == 200 ? win->unk_24[0] : win->unk_24[1] ) * height
-                           / ( D_800D2D5A - 1 ) + 12 );
+            Menu_DrawScrollMark( ( win->mode == 200 ? win->cursor[0] : win->cursor[1] ) * height
+                                 / ( D_800D2D5A - 1 ) + 12 );
         }
-        shade = panel->unk_6;
+        shade = panel->bright;
         for ( i = 0; i < D_800D2F88; i++ ) {
-            slot = i + win->unk_22;
+            slot = i + win->top;
             if ( D_8010E6C0[slot] != 0xFF && slot < 64 ) {
                 switch ( list ) {
                 case 0:
@@ -945,89 +948,89 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
                     }
                     break;
                 }
-                panel->unk_6 = func_8005CA40( win, i + win->unk_22, shade );
-                func_80057310( i % scale * 112 | 12, i / scale * 12 + 12, 12, 12, icon % 20 * 12,
+                panel->bright = func_8005CA40( win, i + win->top, shade );
+                Menu_DrawSprt( i % scale * 112 | 12, i / scale * 12 + 12, 12, 12, icon % 20 * 12,
                                icon / 20 * 12, row * 16, 0x1F3 );
             }
         }
         // R36 guess: retail counts on to D_800D2E94 here with an empty body (code compiled out)
         for ( ; i < D_800D2E94; i++ ) {
         }
-        func_80057424( 0x340, 0x100 );
+        Menu_SetTPage( 0x340, 0x100 );
         D_800D2554.unk_0 = -7;
         for ( i = 0; i < D_800D2F88; i++ ) {
-            if ( D_8010E6C0[i + win->unk_22] != 0xFF && i + win->unk_22 < 64 ) {
-                id = D_8010E6C0[i + win->unk_22];
-                panel->unk_6 = func_8005CA40( win, i + win->unk_22, shade );
+            if ( D_8010E6C0[i + win->top] != 0xFF && i + win->top < 64 ) {
+                id = D_8010E6C0[i + win->top];
+                panel->bright = func_8005CA40( win, i + win->top, shade );
                 D_800D2554.unk_0 = -7;
                 name = names[id];
-                func_80057704( i % scale * 112 + 24, i / scale * 12 + 13, D_800D2558, 0, "%10s",
-                               name + 1 );
+                Menu_Printf( i % scale * 112 + 24, i / scale * 12 + 13, D_800D2558, 0, "%10s",
+                             name + 1 );
             }
         }
-        func_80057424( 0x3C0, 0x100 );
+        Menu_SetTPage( 0x3C0, 0x100 );
         if ( list == 0 ) {
             for ( i = 0; i < D_800D2F88; i++ ) {
-                if ( D_8010E6C0[i + win->unk_22] != 0xFF && i + win->unk_22 < 64 ) {
-                    panel->unk_6 = func_8005CA40( win, i + win->unk_22, shade );
-                    func_80057310( 132, i * 12 + 14, 24, 8, 144, 0, 0x3C0, 0x107 );
-                    func_80057310( 184, i * 12 + 14, 24, 8, 112, 48, 0x3C0, 0x107 );
+                if ( D_8010E6C0[i + win->top] != 0xFF && i + win->top < 64 ) {
+                    panel->bright = func_8005CA40( win, i + win->top, shade );
+                    Menu_DrawSprt( 132, i * 12 + 14, 24, 8, 144, 0, 0x3C0, 0x107 );
+                    Menu_DrawSprt( 184, i * 12 + 14, 24, 8, 112, 48, 0x3C0, 0x107 );
                 }
             }
-            func_80057424( 0x380, 0x100 );
+            Menu_SetTPage( 0x380, 0x100 );
             D_800D2554.unk_0 = 6;
             for ( i = 0; i < D_800D2F88; i++ ) {
-                if ( D_8010E6C0[i + win->unk_22] != 0xFF && i + win->unk_22 < 64 ) {
-                    panel->unk_6 = func_8005CA40( win, i + win->unk_22, shade );
+                if ( D_8010E6C0[i + win->top] != 0xFF && i + win->top < 64 ) {
+                    panel->bright = func_8005CA40( win, i + win->top, shade );
                     // RULE-EXCEPTION: R25, undeclared: retail uses the s16 result unextended
                     // (97C70.h)
-                    func_80057704( 156, i * 12 + 15, D_800D2558, 1, "%3d",
-                                   func_800AB91C( i + win->unk_22 ) );
-                    func_80057704( 208, i * 12 + 15, D_800D2558, 1, "%2d%%",
-                                   func_800AB988( i + win->unk_22 ) );
+                    Menu_Printf( 156, i * 12 + 15, D_800D2558, 1, "%3d",
+                                 func_800AB91C( i + win->top ) );
+                    Menu_Printf( 208, i * 12 + 15, D_800D2558, 1, "%2d%%",
+                                 func_800AB988( i + win->top ) );
                 }
             }
-            func_80057424( 0x3C0, 0x100 );
+            Menu_SetTPage( 0x3C0, 0x100 );
         }
-        panel->unk_6 = shade;
+        panel->bright = shade;
         w = 220;
         if ( list != 0 ) {
             w = 108;
         }
         // RULE-EXCEPTION: R30, i and id are the cursor's x and y from here: retail keeps them in
         // the loop index's and the entry id's registers, as in func_8005B5F8
-        i = ( win->unk_24[0] - win->unk_22 ) % scale * 112 + 10;
-        id = ( win->unk_24[0] - win->unk_22 ) / scale * 12 + 12;
-        if ( win->unk_20 == 200 ) {
-            func_800574CC( i, id, w, 12, 2 );
+        i = ( win->cursor[0] - win->top ) % scale * 112 + 10;
+        id = ( win->cursor[0] - win->top ) / scale * 12 + 12;
+        if ( win->mode == 200 ) {
+            Menu_DrawCursor( i, id, w, 12, 2 );
         }
-        if ( win->unk_20 == 201 ) {
+        if ( win->mode == 201 ) {
             if ( D_800D2C50 & 0x40000000 ) {
-                if ( win->unk_24[0] >= win->unk_22 && win->unk_24[0] < win->unk_22 + D_800D2E94
-                     && ( win->unk_1C & 0x1000 ) ) {
-                    func_800574CC( i, id, w, 12, D_8010E6C0[win->unk_24[0]] != 0xFF
-                                   ? D_8010E6C0[win->unk_24[0]] + 2000 : 9000 );
+                if ( win->cursor[0] >= win->top && win->cursor[0] < win->top + D_800D2E94
+                     && ( win->flags & 0x1000 ) ) {
+                    Menu_DrawCursor( i, id, w, 12, D_8010E6C0[win->cursor[0]] != 0xFF
+                                     ? D_8010E6C0[win->cursor[0]] + 2000 : 9000 );
                 }
-            } else if ( !( win->unk_1C & 0x8000 ) ) {
-                if ( win->unk_24[0] >= win->unk_22 && win->unk_24[0] < win->unk_22 + D_800D2E94 ) {
-                    func_800574CC( i, id, w, 12, 1 );
+            } else if ( !( win->flags & 0x8000 ) ) {
+                if ( win->cursor[0] >= win->top && win->cursor[0] < win->top + D_800D2E94 ) {
+                    Menu_DrawCursor( i, id, w, 12, 1 );
                 }
             }
-            i = ( win->unk_24[1] - win->unk_22 ) % scale * 112 + 10;
-            id = ( win->unk_24[1] - win->unk_22 ) / scale * 12 + 12;
-            func_800574CC( i, id, w, 12, 2 );
+            i = ( win->cursor[1] - win->top ) % scale * 112 + 10;
+            id = ( win->cursor[1] - win->top ) / scale * 12 + 12;
+            Menu_DrawCursor( i, id, w, 12, 2 );
         }
-        if ( win->unk_20 == 202 ) {
-            func_800574CC( i, id, w, 12, 1 );
+        if ( win->mode == 202 ) {
+            Menu_DrawCursor( i, id, w, 12, 1 );
         }
         if ( D_800D2F4C != 0 ) {
-            func_80057310( 16, 154, 240, 12, 0, 244, 0x3C0, 0x10F );
-            func_80057424( 0, 0x1F4 );
+            Menu_DrawSprt( 16, 154, 240, 12, 0, 244, 0x3C0, 0x10F );
+            Menu_SetTPage( 0, 0x1F4 );
         } else {
-            if ( win->unk_20 == 200 ) {
-                row = win->unk_24[0];
+            if ( win->mode == 200 ) {
+                row = win->cursor[0];
             } else {
-                row = win->unk_24[1];
+                row = win->cursor[1];
             }
             D_800D2554.unk_0 = -8;
             D_8010DFB8.unk_0[0].n = D_80104E00[row];
@@ -1045,11 +1048,11 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
             if ( text != NULL ) {
                 left = D_800C8990[1].x;
                 top = D_800C8990[1].y + 10;
-                func_80057704( left + 16, top, D_800D2558, 0, text );
+                Menu_Printf( left + 16, top, D_800D2558, 0, text );
                 D_800D2554.unk_0 = 7;
-                func_80057704( left + 160, top, D_800D2558, 0, "%3d/%d", D_8010DFB8.unk_0[0].n,
-                               D_8010DFB8.unk_0[1].n );
-                func_80057424( 0x3C0, 0x100 );
+                Menu_Printf( left + 160, top, D_800D2558, 0, "%3d/%d", D_8010DFB8.unk_0[0].n,
+                             D_8010DFB8.unk_0[1].n );
+                Menu_SetTPage( 0x3C0, 0x100 );
             }
         }
     }
@@ -1060,23 +1063,23 @@ RECT D_800C8990[2] = {
     { 0, 144, 240, 32 }
 };
 
-unkWindowHandler_t D_800C89A0[6] = {
-    func_800584F8,
+menuWindowHandler_t D_800C89A0[6] = {
+    Menu_WinSetup,
     func_8005C130,
     func_8005C278,
     func_8005C2A0,
     func_8005CBB8,
-    func_8005852C
+    Menu_WinDrawPanels
 };
 
 /*
 ================
-func_8005D59C
+Menu_SkillWindow
 
-Window message dispatcher: runs handler msg of D_800C89A0
+Message dispatcher of the Skill window, D_8012F738[MENU_SKILL]; runs handler msg of D_800C89A0
 ================
 */
-void func_8005D59C( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+void Menu_SkillWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800C89A0[msg]( win, arg2, arg3, D_800DC908, D_800C8990, 2, 2 );
 }

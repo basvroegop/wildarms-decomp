@@ -222,6 +222,11 @@ modules en alle workers:
 
   Er zijn geen `assert`- of foutmeldingen met spelfunctienamen. De meeste spelnamen worden dus *verzonnen*:
   markeer ze als verzonnen of laat de placeholder staan, en schrijf nooit een zelfverzekerde fantasienaam.
+- **Verzonnen functienamen (lane 108, 2026-12-19):** een spelfunctie krijgt haar naam in `config/symbols.<m>.txt`
+  (blok "Game functions with invented names (R7)"), zodat asm, overlays en tools meegaan. Na een merge die namen
+  toevoegt: `tools/dk make split` vóór de build. `make diff/why/eucheck F=` nemen de nieuwe naam. Eerste ronde: het
+  venstersysteem van 41554/472B0 (`Menu_*`), de typen in `menu_window.h` (`menuPanel_t`, `menuWindow_t`, ...) en de
+  constanten `PANEL_*`, `PANELF_*`, `WINMSG_*`, `WINF_*`, `WINR_*`, `SPRF_*`, `MENU_*` (de laatste uit de icoonteksten).
 - **Lay-out:** K&R-accolades, 4 spaties, max. 100 kolommen, `/* ===== Naam ===== */`-banners (R33), en elke unit
   begint met `// unit.c -- doel` (R32).
 - **Regelinformatie (R23):** de retail-binary heeft geen debugdata en er zijn geen `assert`/`__LINE__`-strings.
@@ -776,7 +781,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   de lus leeg: los eerst het returntype op (besluit A), dan de lusvorm. Een clamp test tegen de constante zelf (`r < 0`). Een
   store via een pointer laat 2.7.2 via pointers gelezen waarden vergeten: zet de vlag-`|=` vóór de andere stores als retail
   een veld herlaadt; zet een pointer-local vóór zijn eigen veldtest (281D4 `func_8003DD70`). `*dst = ...; src++; dst++;` en
-  `*dst++ = ...; src++;` ordenen de ophogingen anders. Open: 33EE8 `func_80050E4C` (EU 1 woord), 472B0 `func_80057FF0` (17).
+  `*dst++ = ...; src++;` ordenen de ophogingen anders. Open: 33EE8 `func_80050E4C` (EU 1 woord), 472B0 `Menu_MoveCursor` (was `func_80057FF0`) (17).
 - **Opgelost (lane 91, 2026-12-14):** `unk_0_0`/`unk_0_4` zijn `u8`-bitfields (EU leest ze met `lbu`; US-bytes gelijk);
   97C70 `func_800A9FBC` matched (US en EU exact). 97C70 is af.
 - **Unitgrenzen, niet verlegd:**

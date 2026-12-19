@@ -1210,6 +1210,103 @@ D_800D29B4 = 0x800D29B4; // type:RECT size:0x8
 // the overlays (ut0 func_801B9E5C) link it. No size: main's asm keeps its own labels
 D_80104F00 = 0x80104F00;
 
+// ===== Game functions with invented names (R7) =====
+// Names from what the code does, not from evidence in the binary (there are no symbols): the window
+// system of 41554 (Menu_*, include/main/menu_window.h) and the main menu helpers of 472B0.
+Menu_InitTextBox = 0x80052174; // type:func
+Menu_SetGlyphLayout = 0x80052210; // type:func
+Menu_ResetGlyphs = 0x80052288; // type:func
+Menu_StartText = 0x80052458; // type:func
+Menu_SetupTextBox = 0x800524C8; // type:func
+Menu_OpenTextBox = 0x800525DC; // type:func
+Menu_CloseTextBox = 0x80052684; // type:func
+Menu_LoadGlyph = 0x800526D0; // type:func
+Menu_RunTextCode = 0x80052814; // type:func
+Menu_TypeText = 0x80053358; // type:func
+Menu_DrawTextBoxes = 0x80053598; // type:func
+Menu_DrawText = 0x800540F4; // type:func
+Menu_LoadText = 0x800542C0; // type:func
+Menu_RenderGlyph = 0x800546A4; // type:func
+Menu_ReadChar = 0x80054950; // type:func
+Menu_GetGlyph = 0x80054A38; // type:func
+Menu_InitPanelPrims = 0x80054AA8; // type:func
+Menu_PlacePanelPrims = 0x80054CD8; // type:func
+Menu_SetPanelRect = 0x80055204; // type:func
+Menu_SetPanelBright = 0x80055234; // type:func
+Menu_SetupPanel = 0x80055244; // type:func
+Menu_AddPanel = 0x8005529C; // type:func
+Menu_ConfigPanel = 0x800552DC; // type:func
+Menu_OpenPanel = 0x8005530C; // type:func
+Menu_ClosePanel = 0x8005537C; // type:func
+Menu_IsPanelClosed = 0x80055398; // type:func
+Menu_PanelOpening = 0x800553AC; // type:func
+Menu_PanelFadeIn = 0x800553F8; // type:func
+Menu_PanelOpen = 0x8005546C; // type:func
+Menu_PanelClosing = 0x80055478; // type:func
+Menu_PanelFadeOut = 0x800554C4; // type:func
+Menu_PanelClosed = 0x80055508; // type:func
+Menu_StepPanels = 0x80055518; // type:func
+Menu_DrawPanel = 0x800555A8; // type:func
+Menu_ClearSprites = 0x80055944; // type:func
+Menu_GetSprite = 0x80055958; // type:func
+Menu_SetSpriteUV = 0x80055970; // type:func
+Menu_SetSpritePos = 0x8005597C; // type:func
+Menu_SetSpriteSize = 0x80055998; // type:func
+Menu_SetSpriteBright = 0x800559A4; // type:func
+Menu_ShowSprite = 0x800559B0; // type:func
+Menu_AddSprite = 0x80055A04; // type:func
+Menu_UnhoverSprite = 0x80055B7C; // type:func
+Menu_HitSprite = 0x80055BA4; // type:func
+Menu_StepSprites = 0x80055D04; // type:func
+Menu_DrawSprites = 0x80056068; // type:func
+Menu_ClearWindows = 0x80056500; // type:func
+Menu_AddWindow = 0x80056510; // type:func
+Menu_UnhoverWindow = 0x800565A8; // type:func
+Menu_MoveWindow = 0x800565D0; // type:func
+Menu_HitWindow = 0x800565FC; // type:func
+Menu_SortWindows = 0x80056808; // type:func
+Menu_DrawWindows = 0x80056990; // type:func
+Menu_WindowCovers = 0x80056B0C; // type:func
+Menu_FrontWindowX = 0x80056BE0; // type:func
+Menu_FrontWindowY = 0x80056C0C; // type:func
+Menu_InitPrimPools = 0x80056C38; // type:func
+Menu_BeginFrame = 0x8005708C; // type:func
+Menu_OpenHelp = 0x8005715C; // type:func
+Menu_CloseHelp = 0x80057208; // type:func
+Menu_IsHelpClosed = 0x80057238; // type:func
+Menu_SetSprt = 0x80057260; // type:func
+Menu_DrawSprt = 0x80057310; // type:func
+Menu_DrawSprtFade = 0x80057394; // type:func
+Menu_SetTPage = 0x80057424; // type:func
+Menu_DrawCursor = 0x800574CC; // type:func
+Menu_Printf = 0x80057704; // type:func
+Menu_DrawScrollMark = 0x80057A7C; // type:func
+Menu_SetDrawTarget = 0x80057ADC; // type:func
+Menu_DrawSemiSprt = 0x80057AEC; // type:func
+Menu_SetSemiTPage = 0x80057BDC; // type:func
+Menu_DrawHelp = 0x80057C90; // type:func
+Menu_AddPanels = 0x80057D28; // type:func
+Menu_OpenWindow = 0x80057DEC; // type:func
+Menu_CloseWindow = 0x80057E68; // type:func
+Menu_DrawPanels = 0x80057ED0; // type:func
+Menu_PlacePanels = 0x80057F6C; // type:func
+Menu_MoveCursor = 0x80057FF0; // type:func
+Menu_NextIndex = 0x800584A8; // type:func
+Menu_PrevIndex = 0x800584E0; // type:func
+Menu_WinSetup = 0x800584F8; // type:func
+Menu_WinDrawPanels = 0x8005852C; // type:func
+Menu_InitMainMenu = 0x80058610; // type:func
+Menu_RunMainMenu = 0x80058A98; // type:func
+// the window dispatchers of the field menu: window 0 (the party) and the window of each icon's
+// menu (named by its caption, menu_window.h MENU_*)
+Menu_PartyWindow = 0x8005AF50; // type:func
+Menu_ItemWindow = 0x8005BB6C; // type:func
+Menu_SkillWindow = 0x8005D59C; // type:func
+Menu_EquipWindow = 0x8005DDB0; // type:func
+Menu_AutoBattleWindow = 0x80060060; // type:func
+Menu_StatusWindow = 0x8005FA18; // type:func
+Menu_OptionsWindow = 0x8006052C; // type:func
+
 // ===== Game tables (unattributed rodata, still asm) =====
 // Sizes, so that the asm functions address members as symbol + offset.
 // the party's actor definitions and kind records, by character id + 1 (func_8003A850)

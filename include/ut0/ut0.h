@@ -276,7 +276,7 @@ void func_801B86CC( u_char *p, s16 n, s16 oneBased );
 void func_801B8794( void );
 void func_801B9660( void );
 void func_801B98AC( void );
-void func_801B9C80( lineF5_t *line, u_long *ot, unkPanel_t *panel, s32 x, s32 y, s32 w, s32 h,
+void func_801B9C80( lineF5_t *line, u_long *ot, menuPanel_t *panel, s32 x, s32 y, s32 w, s32 h,
                     s16 r, s16 g, s16 b );
 
 //

@@ -119,9 +119,9 @@ s32  func_800452BC( unkGame_t *game, s32 dir, s32 dx, s32 dz, s32 push );
 s32  func_800457C8( unkActorBody_t *body );     // 1 + the actor at body's place, or 0
 void func_800458BC( s32 slot );
 void func_800458D0( s32 slot );
-s32  func_80045954( unkWindow_t *win, s32 slot );    // implicit int (no return value)
-void func_80045B58( unkWindow_t *win );        // the callee does not read win
-void func_80045BC0( unkWindow_t *win, s32 ch, s32 slot );
+s32  func_80045954( menuWindow_t *win, s32 slot );    // implicit int (no return value)
+void func_80045B58( menuWindow_t *win );        // the callee does not read win
+void func_80045BC0( menuWindow_t *win, s32 ch, s32 slot );
 void func_80045D3C( void );
 void func_80045DC8( void );
 void func_80045E74( void );

@@ -67,9 +67,9 @@ void func_8006DCA0( UnkCtx_80071C48 *ctx, s32 id, s32 arg2, s32 arg3 );
 void func_8006DCEC( UnkCtx_80071C48 *ctx, s32 id, s32 arg2 );
 void func_8006DEFC( s16 arg0, s16 arg1 );
 void func_8006DD40( u_long *ot, s32 abr );           // a DR_MODE with semi-transparency abr
-void func_8006DDBC( unkWindow_t *win, s32 group, s32 slot, s32 i );
-void func_8006DE08( unkWindow_t *win, s32 group, s32 slot );
-void func_8006DEA4( unkWindow_t *win, s32 group, s32 slot );
+void func_8006DDBC( menuWindow_t *win, s32 group, s32 slot, s32 i );
+void func_8006DE08( menuWindow_t *win, s32 group, s32 slot );
+void func_8006DEA4( menuWindow_t *win, s32 group, s32 slot );
 s32  func_8006DF14( void );          // the picture for D_800D2EC4
 s32  func_8006E06C( UnkCtx_80071C48 *ctx );     // ctx is not read (func_80073150 passes it)
 void func_8006E1AC( void );
@@ -77,7 +77,7 @@ s32  func_8006E36C( void );
 s32  func_8006E3D0( UnkCtx_80071C48 *ctx, s32 mean );
 s32  func_8006E84C( UnkCtx_80071C48 *ctx );
 void func_8006E4D8( UnkCtx_80071C48 *ctx );
-void func_800711E0( unkPanel_t *panel, u_long *ot, s32 buf ); // the party's status window
+void func_800711E0( menuPanel_t *panel, u_long *ot, s32 buf ); // the party's status window
 s32  func_800716BC( s32 value, s32 max );                // func_8004600C (33EE8)
 s32  func_8006EB1C( void );                           // implicit int: $v0 live at the exit
 s32  func_8006F0C4( UnkCtx_80071C48 *ctx );

@@ -38,7 +38,7 @@ void func_800AF89C( s32 arg0 )
     D_800D29B4.y = 56;
     D_800D29B4.w = 48;
     D_800D29B4.h = 48;
-    func_8005530C( &D_800DFF40, &D_800D29B4, 9 );
+    Menu_OpenPanel( &D_800DFF40, &D_800D29B4, PANELF_NO_BODY | PANELF_INSTANT );
 }
 
 /*
@@ -50,7 +50,7 @@ Closes the panel D_800DFF40
 */
 void func_800AF9A0( void )
 {
-    func_8005537C( &D_800DFF40 );
+    Menu_ClosePanel( &D_800DFF40 );
 }
 
 /*
@@ -304,9 +304,9 @@ void func_800B02A0( u_long *ot )
     s32 y;
     s32 i;
 
-    func_80057ADC( ot, &D_800DFF40 );
+    Menu_SetDrawTarget( ot, &D_800DFF40 );
     D_800D2554.unk_0 = 8;
-    func_80057704( 96, 8, 3, 0, D_80019AF2 );
+    Menu_Printf( 96, 8, 3, 0, D_80019AF2 );
     rank = 1;
     for ( i = 0, y = 32; i < 5; y += 16, i++ ) {
         min = D_8010DFB8.unk_130[i] / 60 / 60;
@@ -326,11 +326,11 @@ void func_800B02A0( u_long *ot )
             x = D_800D2B88->unk_2;
         }
         D_800D2554.unk_0 = -8;
-        func_80057704( x + 0x70, y, colour, 0, "%s", &D_80019A98[i * 18] );
+        Menu_Printf( x + 0x70, y, colour, 0, "%s", &D_80019A98[i * 18] );
         D_800D2554.unk_0 = 8;
-        func_80057704( x, y, colour, 0, "No%d  %02d:%02d.%d", rank, min, sec, tenth );
+        Menu_Printf( x, y, colour, 0, "No%d  %02d:%02d.%d", rank, min, sec, tenth );
     }
-    func_80057424( 0x3C0, 0x100 );
+    Menu_SetTPage( 0x3C0, 0x100 );
 }
 
 /*
@@ -355,7 +355,7 @@ void func_800B04FC( void )
     D_800D29B4.y = 56;
     D_800D29B4.w = 32;
     D_800D29B4.h = 32;
-    func_8005530C( &D_800DFF40, &D_800D29B4, 8 );
+    Menu_OpenPanel( &D_800DFF40, &D_800D29B4, PANELF_INSTANT );
 }
 
 /*
@@ -367,7 +367,7 @@ Closes the panel D_800DFF40
 */
 void func_800B058C( void )
 {
-    func_8005537C( &D_800DFF40 );
+    Menu_ClosePanel( &D_800DFF40 );
 }
 
 /*

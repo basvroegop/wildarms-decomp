@@ -19,7 +19,7 @@ typedef struct UnkActor_8003ADE8 UnkActor_8003ADE8;     // 281D4.h
 typedef struct unk8012D0B0_t unk8012D0B0_t;             // 13CAC.h
 
 /* Move cur one step toward target, without passing it (invented names, R7): 13CAC's
-   func_8002DCFC steps each colour component of its fades this way, and 41554's func_80055D04 a
+   func_8002DCFC steps each colour component of its fades this way, and 41554's Menu_StepSprites a
    sprite's brightness and size. The test on the assignment's value is what retail shows: with
    the assignment as a statement of its own, func_8002DCFC loses 0x40 bytes of its (unused)
    stack temporaries and reaches the targets through the current values' addresses */
@@ -151,7 +151,7 @@ typedef struct {
 // Units compiled against loose fields of a record (decision N) hide its extern with a guard
 // (D_800D2DF4_AS_FIELDS in 7EDCC.h, D_800D2E04_/D_800D2E0C_AS_FIELDS in 472B0.h)
 typedef struct {
-    u16 unk_0;                  /* menu state 0..2 (func_80058A98 switches on it unsigned) */
+    u16 unk_0;                  /* menu state 0..2 (Menu_RunMainMenu switches on it unsigned) */
     s16 unk_2;                  /* selected icon, 0..5 */
     s16 unk_4;                  /* blink timer, 0..31 */
     s16 unk_6;                  /* 7EDCC: a sound id in the low byte, -1 for none */
@@ -396,7 +396,7 @@ typedef struct {
 
 // The 0x150-byte player record D_80132308, the target of D_80133DD8.unk_410 (func_80030058 points
 // it there; it ends at 55710's D_80132458; placeholder names, R7). func_80058A08 and
-// func_80058A98 test unk_60 to unk_14A
+// Menu_RunMainMenu test unk_60 to unk_14A
 typedef struct {
     s16                 unk_0;      // direction, 0..23 (func_80033BEC)
     s16                 unk_2;
@@ -530,8 +530,9 @@ typedef union {
 typedef struct {
     unkMessageArg_t unk_0[20];      // the script variables: a negative operand v is variable
                                     // v + 20 (func_80050D44). [0..9] are the message arguments
-                                    // (func_80052814 reads digit n as [n]: func_800AE788 stores a
-                                    // price, func_800ADF9C an item name and number); [10], [11]
+                                    // (Menu_RunTextCode reads digit n as [n]: func_800AE788
+                                    // stores a price, func_800ADF9C an item name and number);
+                                    // [10], [11]
                                     // the two text lines func_8005403C draws at rows 3, 4; [13]
                                     // a D_80133DD8.unk_174 entry (func_800588A4); [19] tested
                                     // by func_80045F84
@@ -555,7 +556,7 @@ typedef struct {
     u8              unk_C4[0x8];
     s32             unk_CC;         // the number of the script func_800502E0 started
     u8              unk_D0[0x4];
-    s32             unk_D4;         // func_80058A98 tests it for 0 (= D_8010E08C)
+    s32             unk_D4;         // Menu_RunMainMenu tests it for 0 (= D_8010E08C)
     s32             unk_D8;         // 62670: set to 1, then waited on until 0 (= D_8010E090)
     char            *unk_DC[20];    // string table indexed by func_800A9D50; at most 20
                                     // entries, since unk_12C holds a number
@@ -807,7 +808,7 @@ typedef struct {
 // no recovered code reads yet are u8 *
 typedef struct {
     u8                  *unk_0;     // the script cursor: 33EE8 reads it byte by byte
-    UnkStruct_8012CC18  *unk_4;     // the script's text box (func_8004C660)
+    menuTextBox_t  *unk_4;     // the script's text box (func_8004C660)
     s32                 unk_8;      // the command that goes on next frame (its D_800C85DC
                                     // index, from the command's return), < 0 for none
                                     // (func_80050464)

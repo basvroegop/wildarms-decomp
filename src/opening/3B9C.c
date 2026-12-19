@@ -37,7 +37,7 @@ u8                  D_800D2C4E;     /* .sbss commons: this unit reaches them thr
 s32                 D_800D2C50;
 u8                  D_800D2C7A;
 u8                  D_800D2C7B;
-volatile u32        D_800D300C;     // volatile: two loads in one argument list (func_80058A98)
+volatile u32        D_800D300C;     // volatile: two loads in one argument list (Menu_RunMainMenu)
 s32                 D_80176858;     // 3B9C's own .sbss, still asm: a tentative definition so far
 u8                  *D_8017691C;
 u8                  *D_80176920;
@@ -142,12 +142,12 @@ void func_80026980( s32 arg0 )
 
 /*
 ================
-func_800542C0
+Menu_LoadText
 
-Stands in for main's func_800542C0: prints nothing
+Stands in for main's Menu_LoadText: prints nothing
 ================
 */
-s32 func_800542C0( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
+s32 Menu_LoadText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
 {
     return 0;
 }

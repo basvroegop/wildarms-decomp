@@ -33,9 +33,9 @@ extern s16              D_800D2B40;         // the name's type (func_800A7D28)
 extern s16              D_800D2B44;         // the name's id
 extern s16              D_800D2B48;
 extern s16              D_800D2B4C;
-extern unkPanel_t       D_800DD468;         // .bss: three panels
-extern unkPanel_t       D_800DD480;
-extern unkPanel_t       D_800DD498;
+extern menuPanel_t       D_800DD468;         // .bss: three panels
+extern menuPanel_t       D_800DD480;
+extern menuPanel_t       D_800DD498;
 extern char             D_800DD4B0[0x18];   // .bss: the name, padded with spaces
 
 // read only by this unit's C so far (owners open: .bss commons)

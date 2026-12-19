@@ -186,7 +186,7 @@ void func_801B8794( void )
         D_801BFA1C = 0;
         break;
     case 100:
-        func_800540F4( (u8 *)D_800195B0[14], 0xC0, 0x1F4, 15, 0, D_800D2558 | 0x300 );
+        Menu_DrawText( (u8 *)D_800195B0[14], 0xC0, 0x1F4, 15, 0, D_800D2558 | 0x300 );
         D_801BFA1E++;
         break;
     }
@@ -252,7 +252,7 @@ void func_801B9660( void )
         D_801BFA1C = 0;
         break;
     case 100:
-        func_800540F4( (u8 *)D_800195B0[15], 0xC0, 0x1F4, 15, 0, D_800D2558 | 0x300 );
+        Menu_DrawText( (u8 *)D_800195B0[15], 0xC0, 0x1F4, 15, 0, D_800D2558 | 0x300 );
         D_801BFA1E++;
         break;
     }
@@ -337,21 +337,21 @@ Adds a double frame around the rectangle x, y, w, h of the panel to ot: the poly
 (one pixel outside it) and line[1] (two pixels), in r, g, b
 ================
 */
-void func_801B9C80( lineF5_t *line, u_long *ot, unkPanel_t *panel, s32 x, s32 y, s32 w, s32 h,
+void func_801B9C80( lineF5_t *line, u_long *ot, menuPanel_t *panel, s32 x, s32 y, s32 w, s32 h,
                     s16 r, s16 g, s16 b )
 {
     setRGB0( line, r, g, b );
-    line->x0 = line->x3 = line->x4 = D_80134268.unk_8 + ( panel->unk_8.x + x ) - 1;
-    line->x1 = line->x2 = D_80134268.unk_8 + ( panel->unk_8.x + x ) + w;
-    line->y0 = line->y1 = line->y4 = D_80134268.unk_A + ( panel->unk_8.y + y ) - 1;
-    line->y2 = line->y3 = D_80134268.unk_A + ( panel->unk_8.y + y ) + h;
+    line->x0 = line->x3 = line->x4 = D_80134268.unk_8 + ( panel->rect.x + x ) - 1;
+    line->x1 = line->x2 = D_80134268.unk_8 + ( panel->rect.x + x ) + w;
+    line->y0 = line->y1 = line->y4 = D_80134268.unk_A + ( panel->rect.y + y ) - 1;
+    line->y2 = line->y3 = D_80134268.unk_A + ( panel->rect.y + y ) + h;
     AddPrim( ot, line );
     line++;
     setRGB0( line, r, g, b );
-    line->x0 = line->x3 = line->x4 = D_80134268.unk_8 + ( panel->unk_8.x + x ) - 2;
-    line->x1 = line->x2 = D_80134268.unk_8 + ( panel->unk_8.x + x ) + w + 1;
-    line->y0 = line->y1 = line->y4 = D_80134268.unk_A + ( panel->unk_8.y + y ) - 2;
-    line->y2 = line->y3 = D_80134268.unk_A + ( panel->unk_8.y + y ) + h + 1;
+    line->x0 = line->x3 = line->x4 = D_80134268.unk_8 + ( panel->rect.x + x ) - 2;
+    line->x1 = line->x2 = D_80134268.unk_8 + ( panel->rect.x + x ) + w + 1;
+    line->y0 = line->y1 = line->y4 = D_80134268.unk_A + ( panel->rect.y + y ) - 2;
+    line->y2 = line->y3 = D_80134268.unk_A + ( panel->rect.y + y ) + h + 1;
     AddPrim( ot, line );
 }
 

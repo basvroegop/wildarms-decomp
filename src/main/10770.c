@@ -47,7 +47,7 @@ s16 D_800D3064;
 s16 D_800D2C48;
 s32 D_800D2FD8;
 volatile s32 D_800D3024;           // volatile: see 11D28.h (decision H)
-volatile u32 D_800D300C;           // volatile: two loads in one argument list (func_80058A98)
+volatile u32 D_800D300C;           // volatile: two loads in one argument list (Menu_RunMainMenu)
 
 /*
 ================
@@ -252,12 +252,12 @@ func_80021904
 void func_80021904( void )
 {
     func_8002B510();
-    func_80054AA8();
-    func_80056C38();
-    func_80052174();
-    func_80056500();
-    func_80055944();
-    func_80058610();
+    Menu_InitPanelPrims();
+    Menu_InitPrimPools();
+    Menu_InitTextBox();
+    Menu_ClearWindows();
+    Menu_ClearSprites();
+    Menu_InitMainMenu();
     func_80090A9C();
     func_800A6548();
     func_80067698();
@@ -495,7 +495,7 @@ void main( void )
         func_80022E0C( D_80104F00.unk_8 );
         func_8002EF2C();
         func_80054A9C();
-        func_8005708C();
+        Menu_BeginFrame();
         func_8002B7AC();
         func_80021644( &D_8012CD38 );
         if ( !( D_800D2C50 & 0x60000000 ) && D_800D2F58 >= D_800D2F5C ) {
@@ -551,7 +551,7 @@ void main( void )
                     func_8002F42C();
                     func_8002F934();
                     pad = func_80050464( pad );
-                    pad = func_80058A98( pad );
+                    pad = Menu_RunMainMenu( pad );
                     pad = func_80059A3C( pad );
                     func_80090C0C( pad );
                     func_80022E0C( D_80104F00.unk_8 );
@@ -566,16 +566,16 @@ void main( void )
                     func_80069128( ot, D_80104F00.unk_8 );
                     func_8002FD50( ot, D_80104F00.unk_8 );
                 }
-                func_80056808();
-                func_80053358();
-                func_80055D04();
+                Menu_SortWindows();
+                Menu_TypeText();
+                Menu_StepSprites();
                 func_800A6FB0( pad );
-                func_80055518();
+                Menu_StepPanels();
                 func_80026538( root + 1, D_80104F00.unk_8 );
                 func_800A7128( ot, D_80104F00.unk_8 );
-                func_80053598( root + 1, D_80104F00.unk_8 );
-                func_80056068( root + 1, D_80104F00.unk_8 );
-                func_80056990( root + 1, D_80104F00.unk_8 );
+                Menu_DrawTextBoxes( root + 1, D_80104F00.unk_8 );
+                Menu_DrawSprites( root + 1, D_80104F00.unk_8 );
+                Menu_DrawWindows( root + 1, D_80104F00.unk_8 );
                 func_8002D518( ot, D_80104F00.unk_8 );
                 func_80066BB4( root + 1, D_80104F00.unk_8 );
                 func_8002EC48( root + 1, D_80104F00.unk_8 );
