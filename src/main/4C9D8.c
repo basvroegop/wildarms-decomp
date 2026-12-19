@@ -14,7 +14,7 @@ func_8005D5F8
 Window handler 1 (open)
 ================
 */
-void func_8005D5F8( unkWindow_t *win )
+void func_8005D5F8( menuWindow_t *win )
 {
     win->unk_20 = 300;
     win->unk_24[0] = 0;
@@ -29,7 +29,7 @@ func_8005D630
 Window handler 2 (release): releases the window and its 2 panels
 ================
 */
-void func_8005D630( unkWindow_t *win )
+void func_8005D630( menuWindow_t *win )
 {
     func_80057E68( win, D_800DC938, 2 );
 }
@@ -46,7 +46,7 @@ that combine leaves dead (a folded slt or sign extension, or the address of a me
 D_80133DD8), so the frame records how the source was written
 ================
 */
-s32 func_8005D658( unkWindow_t *win )
+s32 func_8005D658( menuWindow_t *win )
 {
     s32 cursor;
     s32 changed;
@@ -140,7 +140,7 @@ func_8005D9F4
 Halves value when the current character has flag 0x10 set
 ================
 */
-s32 func_8005D9F4( unkWindow_t *win, s32 value )
+s32 func_8005D9F4( menuWindow_t *win, s32 value )
 {
     if ( D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]].unk_1 & 0x10 ) {
         value /= 2;
@@ -158,9 +158,9 @@ from D_80011C3C, and the cursor
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail fills the last
 // bne slot with li a0 because $v0 is live at the exit; decision A)
-s32 func_8005DA60( unkWindow_t *win, u_long *ot )
+s32 func_8005DA60( menuWindow_t *win, u_long *ot )
 {
-    unkPanel_t *panel;
+    menuPanel_t *panel;
     unkCharacter_t *ch;
     s32 shade;
     s32 i;
@@ -171,10 +171,10 @@ s32 func_8005DA60( unkWindow_t *win, u_long *ot )
 
     ch = &D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
     panel = &win->unk_0;
-    if ( win->unk_0.unk_0 == 3 ) {
+    if ( win->unk_0.state == 3 ) {
         func_80057ADC( ot, &win->unk_0 );
-        shade = win->unk_0.unk_6;
-        win->unk_0.unk_6 = func_8005D9F4( win, shade );
+        shade = win->unk_0.bright;
+        win->unk_0.bright = func_8005D9F4( win, shade );
         for ( i = 0; i < 5; i++ ) {
             func_80057310( 8, i * 16 + 16, 32, 8, 80, i * 8, 0x3C0, 0x107 );
         }
@@ -195,7 +195,7 @@ s32 func_8005DA60( unkWindow_t *win, u_long *ot )
             }
         }
         func_80057424( 0x3C0, 0x100 );
-        panel->unk_6 = shade;
+        panel->bright = shade;
         if ( win->unk_24[0] != 5 ) {
             y = win->unk_24[0] * 16 + 12;
         } else {
@@ -215,7 +215,7 @@ RECT D_800C89B8[2] = {
     { 0, 96, 144, 32 }
 };
 
-unkWindowHandler_t D_800C89C8[6] = {
+menuWindowHandler_t D_800C89C8[6] = {
     func_800584F8,
     func_8005D5F8,
     func_8005D630,
@@ -231,7 +231,7 @@ func_8005DDB0
 Window message dispatcher: runs handler msg of D_800C89C8
 ================
 */
-void func_8005DDB0( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+void func_8005DDB0( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800C89C8[msg]( win, arg2, arg3, D_800DC938, D_800C89B8, 2, 2 );
 }
@@ -243,7 +243,7 @@ func_8005DE0C
 Window handler 1 (open)
 ================
 */
-void func_8005DE0C( unkWindow_t *win )
+void func_8005DE0C( menuWindow_t *win )
 {
     win->unk_24[0] = 0;
     win->unk_22 = 0;
@@ -259,7 +259,7 @@ func_8005DE80
 Window handler 2 (release): releases the window and its 2 panels
 ================
 */
-void func_8005DE80( unkWindow_t *win )
+void func_8005DE80( menuWindow_t *win )
 {
     func_80057E68( win, D_800DC968, 2 );
 }
@@ -272,7 +272,7 @@ Window handler 3 (update): picks an entry of D_8010E6C0 for the current characte
 D_80012B18 text; left/right step through the party
 ================
 */
-s32 func_8005DEA8( unkWindow_t *win )
+s32 func_8005DEA8( menuWindow_t *win )
 {
     s32 refresh;
     s32 cursor;
@@ -327,8 +327,8 @@ s32 func_8005DEA8( unkWindow_t *win )
         } else {
             text = NULL;
         }
-        func_8005715C( text, changed, win->unk_0.unk_8.x,
-                       win->unk_0.unk_8.y + win->unk_0.unk_8.h - 32, win->unk_0.unk_8.w, 32, 10 );
+        func_8005715C( text, changed, win->unk_0.rect.x,
+                       win->unk_0.rect.y + win->unk_0.rect.h - 32, win->unk_0.rect.w, 32, 10 );
         D_800D2F88 = 12;
         if ( cursor - win->unk_22 >= 12 ) {
             win->unk_22++;
@@ -352,7 +352,7 @@ the new values beside the changed ones, the slot's entry name, the character's D
 (unk_1 clear), the counts and names of the list, and the cursors
 ================
 */
-void func_8005E17C( unkWindow_t *win, u_long *ot )
+void func_8005E17C( menuWindow_t *win, u_long *ot )
 {
     unkCharacter_t  *ch;
     s32             id;
@@ -368,7 +368,7 @@ void func_8005E17C( unkWindow_t *win, u_long *ot )
 
     id = D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2];
     ch = &D_80133DD8.unk_14[id];
-    if ( win->unk_0.unk_0 == 3 ) {
+    if ( win->unk_0.state == 3 ) {
         func_80057ADC( ot, &win->unk_0 );
         if ( D_800D2F88 < D_800D2D5A ) {
             y = win->unk_24[0] * 12;
@@ -494,7 +494,7 @@ RECT D_800C89E0[2] = {
     { 128, 0, 144, 192 }
 };
 
-unkWindowHandler_t D_800C89F0[6] = {
+menuWindowHandler_t D_800C89F0[6] = {
     func_800584F8,
     func_8005DE0C,
     func_8005DE80,
@@ -510,7 +510,7 @@ func_8005EDE4
 Window message dispatcher: runs handler msg of D_800C89F0
 ================
 */
-void func_8005EDE4( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+void func_8005EDE4( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800C89F0[msg]( win, arg2, arg3, D_800DC968, D_800C89E0, 2, 2 );
 }

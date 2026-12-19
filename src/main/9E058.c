@@ -249,15 +249,15 @@ void func_800AF580( u_long *ot, s32 buf )
     }
     tile = &D_80104B88[15];
     SetSemiTrans( tile, ( D_801322B8.unk_0 >> 5 ) & 1 );
-    tile->x0 = D_800DFF40.unk_8.x + D_80133DD8.unk_408->unk_0.unk_4 / scale + D_80134268.unk_8 + dx;
-    tile->y0 = D_800DFF40.unk_8.y + D_80133DD8.unk_408->unk_0.unk_8 / scale + D_80134268.unk_A + dy;
+    tile->x0 = D_800DFF40.rect.x + D_80133DD8.unk_408->unk_0.unk_4 / scale + D_80134268.unk_8 + dx;
+    tile->y0 = D_800DFF40.rect.y + D_80133DD8.unk_408->unk_0.unk_8 / scale + D_80134268.unk_A + dy;
     AddPrim( ot, tile );
     tile = D_80104B88;
     for ( i = 0; i < 15; i++ ) {
         if ( ( func_80050E4C( i + 460 ) || ( D_800D2C4E & 0x22 ) )
              && D_800186CC[i].unk_1 == ( D_800D2FB4 & 0x7F ) - 1 ) {
-            tile->x0 = D_800DFF40.unk_8.x + D_800186CC[i].unk_2 / scale + D_80134268.unk_8 + dx;
-            tile->y0 = D_800DFF40.unk_8.y + D_800186CC[i].unk_4 / scale + D_80134268.unk_A + dy;
+            tile->x0 = D_800DFF40.rect.x + D_800186CC[i].unk_2 / scale + D_80134268.unk_8 + dx;
+            tile->y0 = D_800DFF40.rect.y + D_800186CC[i].unk_4 / scale + D_80134268.unk_A + dy;
             AddPrim( ot, tile );
             tile++;
         }

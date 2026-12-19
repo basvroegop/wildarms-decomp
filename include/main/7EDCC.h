@@ -8,9 +8,9 @@
 #include "main/game_state.h"
 #include "main/btl_local.h"
 
-// the window descriptors of this unit's windows (UnkWinDesc_800C885C records, still asm data);
+// the window descriptors of this unit's windows (menuWindowDesc_t records, still asm data);
 // func_80090A9C opens them
-extern UnkWinDesc_800C885C D_800CA3A8[11];
+extern menuWindowDesc_t D_800CA3A8[11];
 
 // command handlers by unkCmd unk_1, with all = 1 for character 2 with unk_F9 set (entries in
 // 7D52C and 7EDCC; still asm data)
@@ -23,12 +23,12 @@ extern s32 (*D_800CA2A0[21])( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit,
 // the window of this unit: its handlers (still asm data) and its empty rect list at the same
 // address
 extern RECT                 D_800CA458_rects[];
-extern unkWindowHandler_t   D_800CA458[6];
+extern menuWindowHandler_t   D_800CA458[6];
 
 // this unit's .sbss
 extern s16          D_800D2AE8;
 extern s16          D_800D2AEC;
-extern unkPanel_t   D_800D2AF0_panels[];    // the window's empty panel list (zero-length list)
+extern menuPanel_t   D_800D2AF0_panels[];    // the window's empty panel list (zero-length list)
 extern s32          D_800D2AF0;
 extern s32          D_800D2AF4;
 extern u8           D_800D2AF8[];
@@ -40,13 +40,13 @@ extern u8           D_800D2B00[];
 #ifndef D_800D2DF4_AS_FIELDS
 extern UnkStruct_800D2E04 D_800D2DF4;
 #endif
-extern UnkIcon_800C87F0 D_800CA2F4[10];     // still asm data
-extern UnkPrims_800DC548 D_800DCCE8[10];    // this unit's .bss
+extern menuIconDesc_t D_800CA2F4[10];     // still asm data
+extern menuSpritePrims_t D_800DCCE8[10];    // this unit's .bss
 extern unkParty_t       D_800DD2D8;         // this unit's .bss: the party, saved
 
 // read only by this unit's C so far (owners open)
-extern UnkSprite_8012F4A8 D_8012F390[10];   // ten 0x1C-byte sprites right before D_8012F4A8
-extern unkWindow_t      D_8012F550[11];     // the battle menus' windows
+extern menuSprite_t D_8012F390[10];   // ten 0x1C-byte sprites right before D_8012F4A8
+extern menuWindow_t      D_8012F550[11];     // the battle menus' windows
 
 //
 // 7EDCC.c
@@ -61,9 +61,9 @@ void func_8009007C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_800903C0( u_long **ot, s32 buf );
 void func_80090540( void );
 s32  func_80090584( s32 index );               // x of window index's placement in D_800CA3A8
-void func_8009059C( UnkSprite_8012F4A8 *sprite, s32 on );
+void func_8009059C( menuSprite_t *sprite, s32 on );
 void func_80090624( s32 group, s32 on );
-void func_800906C8( unkWindow_t *win, s32 flags );
+void func_800906C8( menuWindow_t *win, s32 flags );
 void func_80090A9C( void );
 void func_80090C0C( s32 pad );
 

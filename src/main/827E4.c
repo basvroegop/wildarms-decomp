@@ -14,7 +14,7 @@ func_80093404
 Window handler 1 (open)
 ================
 */
-void func_80093404( unkWindow_t *win )
+void func_80093404( menuWindow_t *win )
 {
     win->unk_20 = 0;
     if ( win->unk_1C & 0x100 ) {
@@ -37,7 +37,7 @@ func_80093480
 Window handler 2 (release): releases the window (no panels)
 ================
 */
-void func_80093480( unkWindow_t *win )
+void func_80093480( menuWindow_t *win )
 {
     func_80057E68( win, D_800D2B08_panels, 0 );
 }
@@ -49,7 +49,7 @@ func_800934A8
 Window handler 3 (update): modes 900/901 pick a party slot, 902/903 pick a second one
 ================
 */
-s32 func_800934A8( unkWindow_t *win )
+s32 func_800934A8( menuWindow_t *win )
 {
     UnkCtx_80071C48 *ctx;
     s32 id;
@@ -161,9 +161,9 @@ over the members it points at
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail leaves the
 // delay slots of the two unk_20 tests empty because $v0 is live at the exit; decision A)
-s32 func_80093834( unkWindow_t *win, u_long *ot )
+s32 func_80093834( menuWindow_t *win, u_long *ot )
 {
-    unkPanel_t      *panel;
+    menuPanel_t      *panel;
     unkCharacter_t  *ch;
     s32             id;
     s32             i;
@@ -172,7 +172,7 @@ s32 func_80093834( unkWindow_t *win, u_long *ot )
     RECT            rect;
 
     panel = &win->unk_0;
-    if ( panel->unk_0 != 3 ) {
+    if ( panel->state != 3 ) {
         return;
     }
     func_80057ADC( ot, panel );
@@ -242,7 +242,7 @@ s32 func_80093834( unkWindow_t *win, u_long *ot )
 }
 
 RECT D_800CA470_rects[] = {};
-unkWindowHandler_t D_800CA470[6] = {
+menuWindowHandler_t D_800CA470[6] = {
     func_800584F8,
     func_80093404,
     func_80093480,
@@ -258,7 +258,7 @@ func_80093D4C
 Window message dispatcher: runs handler msg of D_800CA470 (no panels, no rects)
 ================
 */
-void func_80093D4C( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+void func_80093D4C( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800CA470[msg]( win, arg2, arg3, D_800D2B08_panels, D_800CA470_rects, 0, 1 );
 }

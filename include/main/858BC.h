@@ -83,7 +83,7 @@ typedef s32 (*UnkAiFn_80098264)( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 
 // this unit's .data
 extern RECT             D_800CA518_rects[];     // empty: the rect list of D_800CA518's window
-extern unkWindowHandler_t D_800CA518[6];
+extern menuWindowHandler_t D_800CA518[6];
 extern UnkAiFn_80098264 D_800CA530[10];
 extern u8   D_800CA558[];           // entry ids in list order, 0xFF ends (func_800987B8)
 extern u8   D_800CA564[][3];        // two id columns and the mask bits; 0xFF ends
@@ -106,7 +106,7 @@ extern u8   D_800DD450[2];          // its unk_8->unk_6A bytes
 
 // the empty panel list of its window (a zero-length list at the address of 8CCB8's first .sbss
 // variable, the colour D_800D2B20)
-extern unkPanel_t   D_800D2B20_panels[];
+extern menuPanel_t   D_800D2B20_panels[];
 
 // .sbss common this unit reaches through $gp
 extern UnkTmdConv_80097728 *D_800D2F84;
@@ -117,11 +117,11 @@ extern s16  D_800D2D34;             // an entry id, set by func_80030058 (1EEF4)
 //
 // 858BC.c
 //
-void func_8009648C( unkWindow_t *win );
-void func_800964DC( unkWindow_t *win );
-s32  func_80096504( unkWindow_t *win );
-void func_8009693C( unkWindow_t *win, u_long *ot );
-void func_80096BE8( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 );
+void func_8009648C( menuWindow_t *win );
+void func_800964DC( menuWindow_t *win );
+s32  func_80096504( menuWindow_t *win );
+void func_8009693C( menuWindow_t *win, u_long *ot );
+void func_80096BE8( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 );
 void func_80096C44( void );
 void func_80096C78( void );
 u16  func_80096F0C( u16 tpage, s16 x, s16 y );

@@ -379,7 +379,7 @@ func_8009059C
 Shows (on) or hides a sprite: flags 0x3801
 ================
 */
-void func_8009059C( UnkSprite_8012F4A8 *sprite, s32 on )
+void func_8009059C( menuSprite_t *sprite, s32 on )
 {
     if ( on != 0 ) {
         sprite->unk_10 |= 0x3801;
@@ -426,10 +426,10 @@ Closes the battle menus by the bits of flags: 0x1 resets the menu record and clo
 windows, 0x2 hides both sprite groups, 0x4 restores the party saved in D_800DD2D8. win is unused
 ================
 */
-void func_800906C8( unkWindow_t *win, s32 flags )
+void func_800906C8( menuWindow_t *win, s32 flags )
 {
     s32 i;
-    unkWindow_t *open;
+    menuWindow_t *open;
 
     if ( flags & 0x1 ) {
         D_800D2C6C->unk_0 = 0;
@@ -566,8 +566,8 @@ be run from (D_800D2C50 bit 1, "Can't run from this battle!"), 2 when every part
 void func_80090C0C( s32 pad )
 {
     UnkCtx_80071C48 *ctx;
-    unkWindow_t *win;
-    unkWindow_t *other;
+    menuWindow_t *win;
+    menuWindow_t *other;
     u8 *bits;
     s32 noRun;
     s32 i;
@@ -1127,7 +1127,7 @@ func_80092928
 Window handler 1 (open)
 ================
 */
-void func_80092928( unkWindow_t *win )
+void func_80092928( menuWindow_t *win )
 {
     UnkCtx_80071C48 *ctx;
 
@@ -1160,7 +1160,7 @@ func_80092A10
 Window handler 2 (release): releases the window (no panels)
 ================
 */
-void func_80092A10( unkWindow_t *win )
+void func_80092A10( menuWindow_t *win )
 {
     func_80057E68( win, D_800D2AF0_panels, 0 );
 }
@@ -1173,7 +1173,7 @@ Window handler 3 (update): modes 800/801 pick a party slot, 802/803 a second one
 func_800934A8, with this window's D_800D2AF0 x D_800D2AF4 grid and func_8007EFE8)
 ================
 */
-s32 func_80092A38( unkWindow_t *win )
+s32 func_80092A38( menuWindow_t *win )
 {
     UnkCtx_80071C48 *ctx;
     s32 id;
@@ -1282,10 +1282,10 @@ Window handler 4 (draw): the groups' names and sizes, the cursor box of modes 80
 cursor sprites over the units it points at
 ================
 */
-s32 func_80092E0C( unkWindow_t *win, u_long *ot )
+s32 func_80092E0C( menuWindow_t *win, u_long *ot )
 {
     UnkCtx_80071C48 *ctx;
-    unkPanel_t *panel;
+    menuPanel_t *panel;
     UnkGroup_80071C48 *group;
     s32 n;
     s32 count;
@@ -1300,7 +1300,7 @@ s32 func_80092E0C( unkWindow_t *win, u_long *ot )
     panel = &win->unk_0;
     ctx = D_800D2DB8;
     n = ctx->unk_50.unk_0;
-    if ( panel->unk_0 != 3 ) {
+    if ( panel->state != 3 ) {
         return;
     }
     func_80057ADC( ot, panel );
@@ -1387,7 +1387,7 @@ func_800933A8
 Window message dispatcher: runs handler msg of D_800CA458 (no panels, no rects)
 ================
 */
-void func_800933A8( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+void func_800933A8( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800CA458[msg]( win, arg2, arg3, D_800D2AF0_panels, D_800CA458_rects, 0, 8 );
 }

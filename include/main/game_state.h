@@ -807,7 +807,7 @@ typedef struct {
 // no recovered code reads yet are u8 *
 typedef struct {
     u8                  *unk_0;     // the script cursor: 33EE8 reads it byte by byte
-    UnkStruct_8012CC18  *unk_4;     // the script's text box (func_8004C660)
+    menuTextBox_t  *unk_4;     // the script's text box (func_8004C660)
     s32                 unk_8;      // the command that goes on next frame (its D_800C85DC
                                     // index, from the command's return), < 0 for none
                                     // (func_80050464)

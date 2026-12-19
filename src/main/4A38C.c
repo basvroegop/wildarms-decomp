@@ -46,14 +46,14 @@ func_8005B028
 Window handler 1 (open)
 ================
 */
-void func_8005B028( unkWindow_t *win )
+void func_8005B028( menuWindow_t *win )
 {
     win->unk_20 = 100;
     win->unk_22 = D_800D2C58->unk_A;
     win->unk_24[0] = D_800D2C58->unk_C;
     func_80057DEC( win, D_800D29E0_panels, 0 );
     func_80045B58( win );
-    D_800D2F88 = D_800D2E80 = ( win->unk_0.unk_8.h - 16 ) / 12 * 2;
+    D_800D2F88 = D_800D2E80 = ( win->unk_0.rect.h - 16 ) / 12 * 2;
 }
 
 /*
@@ -63,7 +63,7 @@ func_8005B0B8
 Window handler 2 (release): releases the window (no panels)
 ================
 */
-void func_8005B0B8( unkWindow_t *win )
+void func_8005B0B8( menuWindow_t *win )
 {
     func_80057E68( win, D_800D29E0_panels, 0 );
 }
@@ -76,7 +76,7 @@ Window handler 3 (update): the D_8010E6C0 list. Mode 100 picks an entry, mode 10
 second one: the same entry is used, another one swaps the two in D_80133DD8.unk_174/unk_274
 ================
 */
-s32 func_8005B0E0( unkWindow_t *win )
+s32 func_8005B0E0( menuWindow_t *win )
 {
     s32 refresh;
     s32 cursor;
@@ -197,8 +197,8 @@ s32 func_8005B0E0( unkWindow_t *win )
         } else {
             text = NULL;
         }
-        func_8005715C( text, changed, win->unk_0.unk_8.x,
-                       win->unk_0.unk_8.y + win->unk_0.unk_8.h - 32, win->unk_0.unk_8.w, 32, 10 );
+        func_8005715C( text, changed, win->unk_0.rect.x,
+                       win->unk_0.rect.y + win->unk_0.rect.h - 32, win->unk_0.rect.w, 32, 10 );
         D_800D2F88 = D_800D2E80 - 4;
         if ( cursor - win->unk_22 >= D_800D2F88 ) {
             win->unk_22 += 2;
@@ -246,9 +246,9 @@ name, the scroll bar and the cursors
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail fills the last
 // bne slot with the cursor's x because $v0 is live at the exit; decision A)
-s32 func_8005B5F8( unkWindow_t *win, u_long *ot )
+s32 func_8005B5F8( menuWindow_t *win, u_long *ot )
 {
-    unkPanel_t *panel;
+    menuPanel_t *panel;
     s32 shade;
     s32 height;
     s32 i;
@@ -261,9 +261,9 @@ s32 func_8005B5F8( unkWindow_t *win, u_long *ot )
     RECT rect;
 
     panel = &win->unk_0;
-    if ( win->unk_0.unk_0 == 3 ) {
+    if ( win->unk_0.state == 3 ) {
         func_80057ADC( ot, &win->unk_0 );
-        shade = win->unk_0.unk_6;
+        shade = win->unk_0.bright;
         if ( win->unk_20 < 103 ) {
             height = ( D_800D2F88 - 2 ) / 2 * 12;
             func_80057A7C( ( win->unk_20 == 100 ? win->unk_24[0] : win->unk_24[1] ) * height
@@ -273,7 +273,7 @@ s32 func_8005B5F8( unkWindow_t *win, u_long *ot )
             slot = i + win->unk_22;
             if ( D_80104E00[slot] != 0 && slot < 256 ) {
                 id = D_8010E6C0[slot];
-                panel->unk_6 = func_8005B55C( slot, shade );
+                panel->bright = func_8005B55C( slot, shade );
                 func_80057310( ( ( i % 2 ) << 7 ) | 12, i / 2 * 12 + 12, 12, 12, id % 20 * 12,
                                id / 20 * 12, D_80011C3C[id]->unk_0 * 16, 0x1F3 );
             }
@@ -285,7 +285,7 @@ s32 func_8005B5F8( unkWindow_t *win, u_long *ot )
         D_800D2554.unk_0 = 8;
         for ( i = 0; i < D_800D2F88; i++ ) {
             if ( D_80104E00[i + win->unk_22] != 0 && i + win->unk_22 < 256 ) {
-                panel->unk_6 = func_8005B55C( i + win->unk_22, shade );
+                panel->bright = func_8005B55C( i + win->unk_22, shade );
                 if ( D_800D2C50 & 0x40000000 ) {
                     id = func_8007E640( i + win->unk_22 );
                 } else {
@@ -298,13 +298,13 @@ s32 func_8005B5F8( unkWindow_t *win, u_long *ot )
         for ( i = 0; i < D_800D2F88; i++ ) {
             if ( D_80104E00[i + win->unk_22] != 0 && i + win->unk_22 < 256 ) {
                 id = D_8010E6C0[i + win->unk_22];
-                panel->unk_6 = func_8005B55C( i + win->unk_22, shade );
+                panel->bright = func_8005B55C( i + win->unk_22, shade );
                 func_80057704( ( ( i % 2 ) << 7 ) | 24, i / 2 * 12 + 13, D_800D2558, 0,
                                D_80011C3C[id]->unk_1 );
             }
         }
         func_80057424( 0x3C0, 0x100 );
-        panel->unk_6 = shade;
+        panel->bright = shade;
         // RULE-EXCEPTION: R30, i and id are the cursor's x and y from here: retail keeps them in
         // the loop index's and the entry id's registers
         i = ( ( ( win->unk_24[0] - win->unk_22 ) % 2 ) << 7 ) + 10;
@@ -328,7 +328,7 @@ s32 func_8005B5F8( unkWindow_t *win, u_long *ot )
 }
 
 RECT D_800C8960_rects[] = {};
-unkWindowHandler_t D_800C8960[6] = {
+menuWindowHandler_t D_800C8960[6] = {
     func_800584F8,
     func_8005B028,
     func_8005B0B8,
@@ -344,7 +344,7 @@ func_8005BB6C
 Window message dispatcher: runs handler msg of D_800C8960 (no panels, no rects)
 ================
 */
-void func_8005BB6C( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+void func_8005BB6C( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800C8960[msg]( win, arg2, arg3, D_800D29E0_panels, D_800C8960_rects, 0, 2 );
 }
@@ -356,7 +356,7 @@ func_8005BBC8
 Window handler 1 (open)
 ================
 */
-void func_8005BBC8( unkWindow_t *win )
+void func_8005BBC8( menuWindow_t *win )
 {
     win->unk_20 = 5;
     win->unk_24[0] = 0;
@@ -371,7 +371,7 @@ func_8005BC00
 Window handler 2 (release): releases the window (no panels)
 ================
 */
-void func_8005BC00( unkWindow_t *win )
+void func_8005BC00( menuWindow_t *win )
 {
     func_80057E68( win, D_800D29E0_panels, 0 );
 }
@@ -383,7 +383,7 @@ func_8005BC28
 Window handler 3 (update): runs the cursor and shows the help line of the entry under it
 ================
 */
-s32 func_8005BC28( unkWindow_t *win )
+s32 func_8005BC28( menuWindow_t *win )
 {
     s32 cursor;
     s32 changed;
@@ -433,11 +433,11 @@ func_8005BDA8
 Window handler 4 (draw): the two entries of D_80017D70 with their icons, and the cursor
 ================
 */
-void func_8005BDA8( unkWindow_t *win, u_long *ot )
+void func_8005BDA8( menuWindow_t *win, u_long *ot )
 {
     s32 i;
 
-    if ( win->unk_0.unk_0 == 3 ) {
+    if ( win->unk_0.state == 3 ) {
         func_80057ADC( ot, &win->unk_0 );
         for ( i = 0; i < 2; i++ ) {
             func_80057310( 10, i * 20 + 16, 12, 12, D_80017D70[i]->unk_0 * 12,
@@ -454,7 +454,7 @@ void func_8005BDA8( unkWindow_t *win, u_long *ot )
 }
 
 RECT D_800C8978_rects[] = {};
-unkWindowHandler_t D_800C8978[6] = {
+menuWindowHandler_t D_800C8978[6] = {
     func_800584F8,
     func_8005BBC8,
     func_8005BC00,
@@ -470,7 +470,7 @@ func_8005BF18
 Window message dispatcher: runs handler msg of D_800C8978 (no panels, no rects)
 ================
 */
-void func_8005BF18( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+void func_8005BF18( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800C8978[msg]( win, arg2, arg3, D_800D29E0_panels, D_800C8978_rects, 0, 2 );
 }
@@ -529,7 +529,7 @@ void func_8005C054( s32 id, s32 arg1 )
 func_8005C05C
 ================
 */
-s32 func_8005C05C( unkWindow_t *win )
+s32 func_8005C05C( menuWindow_t *win )
 {
     s32 pos;
 
@@ -558,7 +558,7 @@ Window handler 1 (open). func_80045954 returns an int (implicit, see there) that
 which callee returned one is a guess (decision T)
 ================
 */
-void func_8005C130( unkWindow_t *win )
+void func_8005C130( menuWindow_t *win )
 {
     s32 scale;
     s16 mode;
@@ -578,7 +578,7 @@ void func_8005C130( unkWindow_t *win )
         D_800D2C58->unk_1A[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
     func_80057DEC( win, D_800DC908, 2 );
     func_80045954( win, D_800D2C58->unk_2 );
-    D_800D2F88 = D_800D2E94 = ( win->unk_0.unk_8.h - 48 ) / 12 * scale;
+    D_800D2F88 = D_800D2E94 = ( win->unk_0.rect.h - 48 ) / 12 * scale;
     func_8005C054( D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2], win->unk_24[0] );
 }
 
@@ -589,7 +589,7 @@ func_8005C278
 Window handler 2 (release): releases the window and its 2 panels
 ================
 */
-void func_8005C278( unkWindow_t *win )
+void func_8005C278( menuWindow_t *win )
 {
     func_80057E68( win, D_800DC908, 2 );
 }
@@ -604,7 +604,7 @@ an entry, mode 201 picks a second one: the same entry is used, another one swaps
 the character's list in D_80133DD8
 ================
 */
-s32 func_8005C2A0( unkWindow_t *win )
+s32 func_8005C2A0( menuWindow_t *win )
 {
     unkGame_t *game;
     s32 refresh;
@@ -673,7 +673,7 @@ s32 func_8005C2A0( unkWindow_t *win )
                 scale = 2;
             }
             refresh = 1;
-            D_800D2F88 = D_800D2E94 = ( win->unk_0.unk_8.h - 48 ) / 12 * scale;
+            D_800D2F88 = D_800D2E94 = ( win->unk_0.rect.h - 48 ) / 12 * scale;
             break;
         case 6:
             D_800D2C58->unk_2 = func_800584E0( D_800D2C58->unk_2, D_800D2E68 );
@@ -684,7 +684,7 @@ s32 func_8005C2A0( unkWindow_t *win )
                 scale = 2;
             }
             refresh = 1;
-            D_800D2F88 = D_800D2E94 = ( win->unk_0.unk_8.h - 48 ) / 12 * scale;
+            D_800D2F88 = D_800D2E94 = ( win->unk_0.rect.h - 48 ) / 12 * scale;
             break;
         }
         row = win->unk_24[0];
@@ -791,8 +791,8 @@ s32 func_8005C2A0( unkWindow_t *win )
         } else {
             text = NULL;
         }
-        func_8005715C( text, changed, win->unk_0.unk_8.x,
-                       win->unk_0.unk_8.y + win->unk_0.unk_8.h - 32, win->unk_0.unk_8.w, 32, 10 );
+        func_8005715C( text, changed, win->unk_0.rect.x,
+                       win->unk_0.rect.y + win->unk_0.rect.h - 32, win->unk_0.rect.w, 32, 10 );
         func_80057208();
     } else {
         D_800D2F4C = 0;
@@ -822,7 +822,7 @@ func_8005CA40
 Returns value, halved when entry index of D_8010E6C0 is unavailable to the current character
 ================
 */
-s32 func_8005CA40( unkWindow_t *win, s32 index, s32 value )
+s32 func_8005CA40( menuWindow_t *win, s32 index, s32 value )
 {
     s32 id;
     s32 member;
@@ -877,9 +877,9 @@ entry), the scroll bar, the cursors, and the help line or the count of the entry
 cursor
 ================
 */
-void func_8005CBB8( unkWindow_t *win, u_long *ot )
+void func_8005CBB8( menuWindow_t *win, u_long *ot )
 {
-    unkPanel_t *panel;
+    menuPanel_t *panel;
     s32 split;
     s32 list;
     char **names;
@@ -909,7 +909,7 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
     D_800C8990[1].y = split;
     D_800C8990[0].h = split;
     panel = &win->unk_0;
-    if ( win->unk_0.unk_0 == 3 ) {
+    if ( win->unk_0.state == 3 ) {
         func_80057ADC( ot, &win->unk_0 );
         list = func_8005C05C( win );
         names = D_800C75FC[list];
@@ -922,7 +922,7 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
             func_80057A7C( ( win->unk_20 == 200 ? win->unk_24[0] : win->unk_24[1] ) * height
                            / ( D_800D2D5A - 1 ) + 12 );
         }
-        shade = panel->unk_6;
+        shade = panel->bright;
         for ( i = 0; i < D_800D2F88; i++ ) {
             slot = i + win->unk_22;
             if ( D_8010E6C0[slot] != 0xFF && slot < 64 ) {
@@ -945,7 +945,7 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
                     }
                     break;
                 }
-                panel->unk_6 = func_8005CA40( win, i + win->unk_22, shade );
+                panel->bright = func_8005CA40( win, i + win->unk_22, shade );
                 func_80057310( i % scale * 112 | 12, i / scale * 12 + 12, 12, 12, icon % 20 * 12,
                                icon / 20 * 12, row * 16, 0x1F3 );
             }
@@ -958,7 +958,7 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
         for ( i = 0; i < D_800D2F88; i++ ) {
             if ( D_8010E6C0[i + win->unk_22] != 0xFF && i + win->unk_22 < 64 ) {
                 id = D_8010E6C0[i + win->unk_22];
-                panel->unk_6 = func_8005CA40( win, i + win->unk_22, shade );
+                panel->bright = func_8005CA40( win, i + win->unk_22, shade );
                 D_800D2554.unk_0 = -7;
                 name = names[id];
                 func_80057704( i % scale * 112 + 24, i / scale * 12 + 13, D_800D2558, 0, "%10s",
@@ -969,7 +969,7 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
         if ( list == 0 ) {
             for ( i = 0; i < D_800D2F88; i++ ) {
                 if ( D_8010E6C0[i + win->unk_22] != 0xFF && i + win->unk_22 < 64 ) {
-                    panel->unk_6 = func_8005CA40( win, i + win->unk_22, shade );
+                    panel->bright = func_8005CA40( win, i + win->unk_22, shade );
                     func_80057310( 132, i * 12 + 14, 24, 8, 144, 0, 0x3C0, 0x107 );
                     func_80057310( 184, i * 12 + 14, 24, 8, 112, 48, 0x3C0, 0x107 );
                 }
@@ -978,7 +978,7 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
             D_800D2554.unk_0 = 6;
             for ( i = 0; i < D_800D2F88; i++ ) {
                 if ( D_8010E6C0[i + win->unk_22] != 0xFF && i + win->unk_22 < 64 ) {
-                    panel->unk_6 = func_8005CA40( win, i + win->unk_22, shade );
+                    panel->bright = func_8005CA40( win, i + win->unk_22, shade );
                     // RULE-EXCEPTION: R25, undeclared: retail uses the s16 result unextended
                     // (97C70.h)
                     func_80057704( 156, i * 12 + 15, D_800D2558, 1, "%3d",
@@ -989,7 +989,7 @@ void func_8005CBB8( unkWindow_t *win, u_long *ot )
             }
             func_80057424( 0x3C0, 0x100 );
         }
-        panel->unk_6 = shade;
+        panel->bright = shade;
         w = 220;
         if ( list != 0 ) {
             w = 108;
@@ -1060,7 +1060,7 @@ RECT D_800C8990[2] = {
     { 0, 144, 240, 32 }
 };
 
-unkWindowHandler_t D_800C89A0[6] = {
+menuWindowHandler_t D_800C89A0[6] = {
     func_800584F8,
     func_8005C130,
     func_8005C278,
@@ -1076,7 +1076,7 @@ func_8005D59C
 Window message dispatcher: runs handler msg of D_800C89A0
 ================
 */
-void func_8005D59C( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+void func_8005D59C( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800C89A0[msg]( win, arg2, arg3, D_800DC908, D_800C8990, 2, 2 );
 }

@@ -10,28 +10,51 @@
 #include "common.h"
 #include <stdarg.h>
 
-// A 0x18-byte menu panel record (used by 33EE8, 41554, 472B0, 4F968, 515FC, 53710, 97C70, 9E058,
-// 9EC7C); a window starts with the same layout, and the 41554 helpers step through arrays of them
-// (placeholder names, R7)
+// The panel states (invented names, R7): a panel opens through 1, 2 (fading in) to 3 and closes
+// through 4, 5 (fading out) to 6. func_80055518 runs the handlers D_800C87D4 of states below 6;
+// state 0 has no handler and a closed panel rests.
+enum {
+    PANEL_OPENING = 1,      // func_800553AC: start opening (at once with PANELF_INSTANT)
+    PANEL_FADE_IN,          // func_800553F8: brightness up to 0x80
+    PANEL_OPEN,             // func_8005546C
+    PANEL_CLOSING,          // func_80055478: start closing (func_8005537C)
+    PANEL_FADE_OUT,         // func_800554C4: brightness down to 0
+    PANEL_CLOSED            // func_80055508; func_80055398 tests it
+};
+
+// Panel flags (invented names, R7; func_80055244, func_8005530C and func_800555A8 read them)
+#define PANELF_NO_BODY      0x0001  // no frame sprites and no background
+#define PANELF_NO_SHADOW    0x0002  // no shaded edges (with PANELF_NO_BODY: opens at once)
+#define PANELF_BG_THIRD     0x0004  // no frame sprites; the background at a third
+#define PANELF_INSTANT      0x0008  // opens and closes without fading
+#define PANELF_START_OPEN   0x0010  // func_80055244 strips it: the panel does not start closed
+#define PANELF_CLIP         0x0020  // limits drawing to the inside of the frame (a DR_AREA)
+#define PANELF_BG_HALF      0x0040  // no frame sprites; the background at half
+#define PANELF_STYLE_MASK   0xC000  // bits 14-15: the frame style, D_800C87BC
+#define PANELF_STYLE_SHIFT  14
+
+// A menu panel (0x18 bytes; invented name, R7): a framed box that fades in and out. Used by 33EE8,
+// 41554, 472B0, 4F968, 515FC, 53710, 97C70, 9E058, 9EC7C; a window starts with one, and the 41554
+// helpers step through arrays of them
 typedef struct {
-    s16     unk_0;      // state, 0..6: func_8005537C sets 4 unless it is 6
-    s16     unk_2;      // flags; bits 14-15 the frame style (func_800555A8)
+    s16     state;      // PANEL_OPENING..PANEL_CLOSED
+    s16     flags;      // PANELF_*
     s16     unk_4;
-    s16     unk_6;      // brightness: func_80057260 copies it into a primitive's r, g, b
-    RECT    unk_8;      // placement; func_80057F6C adds the window origin, func_80057D28
+    s16     bright;     // 0..0x80: func_80057260 copies it into a primitive's r, g, b
+    RECT    rect;       // placement; func_80057F6C adds the window origin, func_80057D28
                         // offsets child rects by its x, y
     s32     unk_10;
     s32     unk_14;
-} unkPanel_t;
+} menuPanel_t;
 
 // A window message handler (the dispatchers of 472B0's D_800C8868 and of the menu units: message
 // 0..5 indexes a six-entry handler table). Unprototyped: each handler takes the leading arguments
 // it uses of (window, arg, arg, panels, rects, panel count, arg6)
-typedef void (*unkWindowHandler_t)();
+typedef void (*menuWindowHandler_t)();
 
 // A window (used by 472B0, 48D0C, 4A38C, 4E220, 4F968, 515FC, 53710, 7EDCC, 827E4, 83188, 97C70)
-typedef struct unkWindow_s {
-    unkPanel_t  unk_0;
+typedef struct menuWindow_s {
+    menuPanel_t  unk_0;
     s32         (*unk_18)();    // message dispatcher. Unprototyped: func_80056510 and
                                 // func_80058A98 call it with (msg, win) and use the result of
                                 // message 3; the drawing callers also pass the OT
@@ -44,7 +67,7 @@ typedef struct unkWindow_s {
     s16         unk_24[2];  // cursor pair: [0] the cursor row, [1] the second cursor (the
                             // first pick of a swap); func_80057FF0 moves the one its idx names
     u8          unk_28;
-} unkWindow_t;
+} menuWindow_t;
 
 // 0x10-byte window descriptors (472B0's D_800C885C, one per D_8012F738 window; 7EDCC's
 // D_800CA3A8)
@@ -52,8 +75,8 @@ typedef struct {
     RECT    unk_0;              /* the window's placement (func_80055204 copies it) */
     u16     unk_8;              /* flags; func_80058610 adds 0x8 */
     s16     unk_A;
-    s32     (*unk_C)();         /* the window's message dispatcher (unkWindow_t unk_18) */
-} UnkWinDesc_800C885C;
+    s32     (*unk_C)();         /* the window's message dispatcher (menuWindow_t unk_18) */
+} menuWindowDesc_t;
 
 // 0x12-byte menu icon descriptors (472B0's D_800C87F0, one per D_8012F4A8 entry; 7EDCC's
 // D_800CA2F4)
@@ -62,20 +85,20 @@ typedef struct {
     s16 unk_8[4];               /* func_80055A04 passes unk_8[2], unk_8[3] to GetClut */
     u8  unk_10;
     u8  unk_11;
-} UnkIcon_800C87F0;
+} menuIconDesc_t;
 
 // One frame's primitives of a menu sprite (0x4C bytes): func_80055A04 sets them up
 typedef struct {
     DR_MODE     unk_0;          // the shade's draw mode (func_80056068)
     POLY_FT4    unk_C;          // the icon (texture page 0x380, 0x100)
     POLY_F4     unk_34;         // a semi-transparent shade, grey 0x20
-} unkSpritePrim_t;
+} menuSpriteFrame_t;
 
 // 0x98-byte primitive buffers of the menu sprites, one record per frame buffer, filled by
 // func_80055A04 (472B0's D_800DC548, 7EDCC's D_800DCCE8)
 typedef struct {
-    unkSpritePrim_t unk_0[2];
-} UnkPrims_800DC548;
+    menuSpriteFrame_t unk_0[2];
+} menuSpritePrims_t;
 
 // 0x1C-byte menu sprites, set up by func_80055A04 (472B0's D_8012F4A8: the six menu icons that
 // func_80058A98 cycles through; 7EDCC's D_8012F390)
@@ -84,7 +107,7 @@ typedef struct {
     s16 unk_2;                  /* D_800D2CB8 */
     s16 unk_4;                  /* size (func_80055998; 16, 16 by default) */
     s16 unk_6;
-    unkSpritePrim_t *unk_8[2];  /* this sprite's primitives, per frame buffer */
+    menuSpriteFrame_t *unk_8[2];  /* this sprite's primitives, per frame buffer */
     u16 unk_10;                 /* flags: 0x1, 0x3800, 0x4000 (func_80058A98); 0x8000 cleared
                                    by func_80055B7C */
     u8  unk_12[0x2];
@@ -94,7 +117,7 @@ typedef struct {
     u8  unk_18;                 /* texture u, v (func_80055970) */
     u8  unk_19;
     u8  unk_1A[0x2];
-} UnkSprite_8012F4A8;
+} menuSprite_t;
 
 // The primitives of one window frame (0x9C bytes, func_800574CC; set up by func_80056C38)
 typedef struct {
@@ -103,7 +126,7 @@ typedef struct {
     DR_MODE     unk_74;
     TILE        unk_80;         // the background
     DR_MODE     unk_90;
-} unkFramePrims_t;
+} menuCursorPrims_t;
 
 // The primitives of one panel in one frame buffer (0x1F0 bytes, set up by func_80054AA8)
 typedef struct {
@@ -116,7 +139,7 @@ typedef struct {
     DR_MODE     unk_1CC;        // the frame style's texture page
     DR_MODE     unk_1D8;
     DR_MODE     unk_1E4;
-} unkPanelPrims_t;
+} menuPanelPrims_t;
 
 // A panel frame style (6 bytes; 41554's D_800C87BC, by flags bits 14-15)
 typedef struct {
@@ -124,13 +147,13 @@ typedef struct {
     u16     unk_2;              // CLUT
     u8      unk_4;              // texture window offset u, v
     u8      unk_5;
-} unkPanelStyle_t;
+} menuPanelStyle_t;
 
 // One glyph sprite of a text line and its texture page (0x20 bytes)
 typedef struct {
     SPRT        unk_0;
     DR_MODE     unk_14;
-} unkTextPrim_t;
+} menuGlyphPrim_t;
 
 // One line of a text box (0x14 bytes)
 typedef struct {
@@ -139,8 +162,8 @@ typedef struct {
     s16             unk_6;          // glyphs so far
     s16             unk_8;
     s16             unk_A;
-    unkTextPrim_t   *unk_C[2];      // per frame buffer (func_800524C8)
-} unkTextLine_t;
+    menuGlyphPrim_t   *unk_C[2];      // per frame buffer (func_800524C8)
+} menuTextLine_t;
 
 // the line's text at its current position (invented name, R7: func_80052814 reads the control
 // code arguments through it, re-read after every store, as a macro use is)
@@ -152,15 +175,15 @@ typedef struct {
 typedef struct {
     s32     unk_0;          // frames per character
     s32     unk_4;          // frames since the last character (func_80053358)
-} unkTextDelay_t;
+} menuTextDelay_t;
 
 // Text box driven by func_800525DC / func_80052684; a panel record sits at +0x08 (used by 33EE8,
 // 41554, 97C70, 9E058, 9EC7C)
 typedef struct {
     RECT            unk_0;          // the VRAM rectangle of the next glyph (func_800526D0)
-    unkPanel_t      unk_8;
-    unkPanel_t      unk_20;
-    unkTextLine_t   unk_38[5];
+    menuPanel_t      unk_8;
+    menuPanel_t      unk_20;
+    menuTextLine_t   unk_38[5];
     s16             unk_9C;         // 1 while open (func_800525DC)
     s16             unk_9E;         // 1 and 4 tested by func_800AE974
     s16             unk_A0;         // colour
@@ -176,25 +199,25 @@ typedef struct {
     s16             unk_B4;
     s16             unk_B6;
     s16             unk_B8;
-} UnkStruct_8012CC18;
+} menuTextBox_t;
 
 // the empty panel list passed by the windows without panels (used by 4A38C, 4E220, 4F968,
 // 515FC, 546B4): a zero-length list at the address of the .sbss variable D_800D29E0 (546B4.h)
-extern unkPanel_t   D_800D29E0_panels[];
+extern menuPanel_t   D_800D29E0_panels[];
 
 // the window list of func_80056510 (41554 owns the count, it reaches it through $gp), in the
 // order of D_8012FA18, and the stack of windows under the active one (lists: owner open)
 extern s16          D_800D2660;         /* windows in D_8012F978 */
-extern unkWindow_t  *D_8012F978[];
+extern menuWindow_t  *D_8012F978[];
 extern s16          D_8012FA18[];
 extern s16          D_800D2F60;         /* windows on D_801044F8 */
-extern unkWindow_t  *D_801044F8[];
+extern menuWindow_t  *D_801044F8[];
 
-extern unkWindow_t  D_8012F738[];       /* the main menu's windows, 0x2C-byte stride (472B0,
+extern menuWindow_t  D_8012F738[];       /* the main menu's windows, 0x2C-byte stride (472B0,
                                            4F968); owner open */
-extern UnkStruct_8012CC18 D_8012CC18;   // the text box (33EE8, 41554, 97C70, 9E058, 9EC7C); owner
+extern menuTextBox_t D_8012CC18;   // the text box (33EE8, 41554, 97C70, 9E058, 9EC7C); owner
                                         // open
-extern unkPanel_t   D_800DFF40;         // a panel (97C70, 9E058, 9EC7C); owner open
+extern menuPanel_t   D_800DFF40;         // a panel (97C70, 9E058, 9EC7C); owner open
 
 //
 // 41554.c
@@ -218,15 +241,15 @@ extern s32          D_800D2678;
 extern RECT             D_800C872C[9];
 extern RECT             D_800C8774[9];  /* the frame sprites' places and sizes on a panel: a negative
                                            value counts from the far edge (func_80054CD8) */
-extern unkPanelStyle_t  D_800C87BC[4];
+extern menuPanelStyle_t  D_800C87BC[4];
 
 // 41554 .data: the panel state handlers, by state (func_80055518 runs states below 6; 0 is
 // unused)
-extern void         (*D_800C87D4[7])( unkPanel_t *panel );
+extern void         (*D_800C87D4[7])( menuPanel_t *panel );
 
 // 41554 .sbss: the OT and panel the draw helpers use (func_80057ADC)
 extern u_long       *D_800D29D8;
-extern unkPanel_t   *D_800D29DC;
+extern menuPanel_t   *D_800D29DC;
 
 // .sbss commons 41554 reaches through $gp (owners open)
 extern s32          D_800D2D64;
@@ -238,12 +261,12 @@ extern s32          D_800D2CFC;
 // 41554 .bss: the panel records (12 per frame buffer), then the primitive pools, one half per
 // frame buffer (func_80056C38 sets them up, func_8005708C rewinds the cursors below to the
 // current half)
-extern unkPanelPrims_t  D_800D30B0[2][12];
+extern menuPanelPrims_t  D_800D30B0[2][12];
 extern SPRT             D_800D5F30[2][500];
 extern SPRT             D_800DAD50[2][100];
 extern SPRT             D_800DBCF0[2][1];
 extern DR_MODE          D_800DBD18[2][30];
-extern unkFramePrims_t  D_800DBFE8[2][4];
+extern menuCursorPrims_t  D_800DBFE8[2][4];
 extern SPRT             D_800DC4C8[2][2];
 extern DR_MODE          D_800DC518[2][2];
 
@@ -251,7 +274,7 @@ extern DR_MODE          D_800DC518[2][2];
 extern SPRT             *D_800D2DB4;
 extern SPRT             *D_800D2DA4;
 extern DR_MODE          *D_800D2D84;
-extern unkFramePrims_t  *D_800D2DAC;
+extern menuCursorPrims_t  *D_800D2DAC;
 extern SPRT             *D_800D2DBC;
 extern DR_MODE          *D_800D2DC8;
 
@@ -264,36 +287,36 @@ extern s16          D_800D2EC6;         /* VRAM x, y step per line */
 extern s16          D_800D2ED8;
 extern s16          D_800D2F94;         /* glyph width */
 extern s16          D_800D2F98;
-extern unkTextDelay_t D_800D2E38;
+extern menuTextDelay_t D_800D2E38;
 extern s32          D_800D2E44;
 
 // read only by 41554 so far (owners open: commons and bss without an owner)
 extern u_long           D_800D2F04;         /* the stack pointer func_80056990 saves (absolute) */
 extern DR_MODE          D_80134BC0[2];      /* the sprites' texture window, per frame buffer */
-extern unkTextPrim_t    D_800DFD00[];       /* the text box's glyph sprites, 2 per line */
+extern menuGlyphPrim_t    D_800DFD00[];       /* the text box's glyph sprites, 2 per line */
 extern u_long           D_800DFF58[];       /* glyph buffers (func_80052288 clears them) */
 extern u_long           D_800DFE98[];       /* the glyph's shadow (func_800546A4) */
-extern unkPanel_t       D_80117A18;         /* the play time and money panel (func_80053598); also the text box's panel (33EE8) */
+extern menuPanel_t       D_80117A18;         /* the play time and money panel (func_80053598); also the text box's panel (33EE8) */
 extern s32              D_8010E154;         /* func_80053598 shows the money panel while set */
 extern char             *D_801064E8[20];   /* func_80052814's return stack of strings */
 extern u8               *D_8010EB10[4];     /* func_800542C0's return stack of strings */
 extern char             D_8012F310[0x30];   /* func_800542C0's number text */
-extern UnkStruct_8012CC18 *D_8012CB50[];    /* the text box list (func_800524C8) */
+extern menuTextBox_t *D_8012CB50[];    /* the text box list (func_800524C8) */
 extern char             D_8012D2B0[];       /* func_80057704's text buffer */
-extern unkPanel_t           *D_8012CF20[];  /* the panel list (func_8005529C) */
-extern UnkSprite_8012F4A8   *D_8012F2C0[];  /* the sprite list (func_80055A04) */
+extern menuPanel_t           *D_8012CF20[];  /* the panel list (func_8005529C) */
+extern menuSprite_t   *D_8012F2C0[];  /* the sprite list (func_80055A04) */
 extern s32                  D_8012F340[];   /* the sprite list's indices */
 
 void func_80052174( void );
 void func_80052210( s32 color );
-void func_80052288( UnkStruct_8012CC18 *box, s32 first, s32 last );
-void func_80052458( UnkStruct_8012CC18 *box, char *str, s32 color, s32 lines );
-void func_800524C8( UnkStruct_8012CC18 *box, unkTextPrim_t *prims, s32 color, s32 lines );
-void func_800525DC( UnkStruct_8012CC18 *box, char *str, RECT *rect, s32 color );
-void func_80052684( UnkStruct_8012CC18 *box );
-void func_800526B0( UnkStruct_8012CC18 *box );
-s32  func_800526D0( UnkStruct_8012CC18 *box, unkTextLine_t *line, u16 c, s32 col, s32 step );
-s32  func_80052814( UnkStruct_8012CC18 *box, unkTextLine_t *line, u16 code, s32 col );
+void func_80052288( menuTextBox_t *box, s32 first, s32 last );
+void func_80052458( menuTextBox_t *box, char *str, s32 color, s32 lines );
+void func_800524C8( menuTextBox_t *box, menuGlyphPrim_t *prims, s32 color, s32 lines );
+void func_800525DC( menuTextBox_t *box, char *str, RECT *rect, s32 color );
+void func_80052684( menuTextBox_t *box );
+void func_800526B0( menuTextBox_t *box );
+s32  func_800526D0( menuTextBox_t *box, menuTextLine_t *line, u16 c, s32 col, s32 step );
+s32  func_80052814( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 col );
 void func_80053358( void );
 s32  func_8005403C( s32 flags );
 s32  func_800540F4( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags );
@@ -303,39 +326,39 @@ s32  func_80054950( u8 *str, s32 *len, u16 *code );
 u8   *func_80054A38( u16 c );
 void func_80054A9C( void );
 void func_80054AA8( void );
-void func_80054CD8( unkPanelPrims_t *rec, RECT *rect, s32 buf );
-void func_80055204( unkPanel_t *panel, RECT *rect );
-void func_80055234( unkPanel_t *panel, s16 bright );
+void func_80054CD8( menuPanelPrims_t *rec, RECT *rect, s32 buf );
+void func_80055204( menuPanel_t *panel, RECT *rect );
+void func_80055234( menuPanel_t *panel, s16 bright );
 void func_8005523C( void );
-void func_80055244( unkPanel_t *panel, RECT *rect, s32 flags );
-void func_8005529C( unkPanel_t *panel, s32 arg1, RECT *rect, s32 flags );  // arg1 unused
-void func_800552DC( unkPanel_t *panel, RECT *rect, s32 flags );
-void func_8005530C( unkPanel_t *panel, RECT *rect, s32 flags );
-void func_8005537C( unkPanel_t *panel );
-s32  func_80055398( unkPanel_t *panel );        // 1 when the panel's state is 6
-void func_800553AC( unkPanel_t *panel );
-void func_800553F8( unkPanel_t *panel );
-void func_8005546C( unkPanel_t *panel );
-void func_80055478( unkPanel_t *panel );
-void func_800554C4( unkPanel_t *panel );
-void func_80055508( unkPanel_t *panel );
+void func_80055244( menuPanel_t *panel, RECT *rect, s32 flags );
+void func_8005529C( menuPanel_t *panel, s32 arg1, RECT *rect, s32 flags );  // arg1 unused
+void func_800552DC( menuPanel_t *panel, RECT *rect, s32 flags );
+void func_8005530C( menuPanel_t *panel, RECT *rect, s32 flags );
+void func_8005537C( menuPanel_t *panel );
+s32  func_80055398( menuPanel_t *panel );        // 1 when the panel's state is 6
+void func_800553AC( menuPanel_t *panel );
+void func_800553F8( menuPanel_t *panel );
+void func_8005546C( menuPanel_t *panel );
+void func_80055478( menuPanel_t *panel );
+void func_800554C4( menuPanel_t *panel );
+void func_80055508( menuPanel_t *panel );
 void func_80055518( void );
-void func_800555A8( unkPanel_t *panel, u_long *ot, s32 buf, s32 depth );
+void func_800555A8( menuPanel_t *panel, u_long *ot, s32 buf, s32 depth );
 void func_80055944( void );
-UnkSprite_8012F4A8 *func_80055958( s32 i );
-void func_80055970( UnkSprite_8012F4A8 *sprite, s32 u, s32 v );
-void func_8005597C( UnkSprite_8012F4A8 *sprite, s32 x, s32 y );
-void func_80055998( UnkSprite_8012F4A8 *sprite, s32 w, s32 h );
-void func_800559A4( UnkSprite_8012F4A8 *sprite, s32 bright, s32 idx );
-void func_800559B0( UnkSprite_8012F4A8 *sprite, s32 on );
-void func_80055A04( UnkSprite_8012F4A8 *sprite, UnkPrims_800DC548 *prims, s16 *pos, s16 *tex );
+menuSprite_t *func_80055958( s32 i );
+void func_80055970( menuSprite_t *sprite, s32 u, s32 v );
+void func_8005597C( menuSprite_t *sprite, s32 x, s32 y );
+void func_80055998( menuSprite_t *sprite, s32 w, s32 h );
+void func_800559A4( menuSprite_t *sprite, s32 bright, s32 idx );
+void func_800559B0( menuSprite_t *sprite, s32 on );
+void func_80055A04( menuSprite_t *sprite, menuSpritePrims_t *prims, s16 *pos, s16 *tex );
 void func_80055B7C( s32 i );
 s32  func_80055BA4( s32 x, s32 y );
 void func_80055D04( void );
 void func_80056068( u_long *ot, s32 buf );
 void func_80056500( void );
 #ifndef FUNC_80056510_UNPROTOTYPED    // 41554 defines it with an int flags (see there)
-s32  func_80056510( unkWindow_t *win, s32 (*fn)(), RECT *rect, s16 flags );
+s32  func_80056510( menuWindow_t *win, s32 (*fn)(), RECT *rect, s16 flags );
 #endif
 void func_800565A8( s32 i );
 void func_800565D0( s32 i, s32 x, s32 y );
@@ -357,12 +380,12 @@ void func_80057424( s32 x, s32 y );             // texture page at VRAM x, y (Ge
 void func_800574CC( s32 x, s32 y, s32 w, s32 h, s32 flags );
 void func_80057704( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... );
 void func_80057A7C( s32 y );                    // the callee reads only y
-void func_80057ADC( u_long *ot, unkPanel_t *panel );    // the OT and panel the draw helpers use
+void func_80057ADC( u_long *ot, menuPanel_t *panel );    // the OT and panel the draw helpers use
 void func_80057AEC( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clutX, s32 clutY );
 void func_80057BDC( s32 x, s32 y );
 void func_80057C90( u_long *ot, s32 arg1 );
-void func_80057D28( unkPanel_t *base, unkPanel_t *panels, RECT *rects, s32 flags, s32 count );
-void func_80057DEC( unkWindow_t *win, unkPanel_t *panels, s32 count );
-void func_80057E68( unkWindow_t *win, unkPanel_t *panels, s32 count );
+void func_80057D28( menuPanel_t *base, menuPanel_t *panels, RECT *rects, s32 flags, s32 count );
+void func_80057DEC( menuWindow_t *win, menuPanel_t *panels, s32 count );
+void func_80057E68( menuWindow_t *win, menuPanel_t *panels, s32 count );
 
 #endif /* MAIN_MENU_WINDOW_H */

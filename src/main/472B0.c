@@ -12,7 +12,7 @@ s16 D_800D2E68;                     /* .sbss common: this unit reaches it throug
 func_80057ED0
 ================
 */
-void func_80057ED0( u_long *ot, s32 arg1, unkPanel_t *panel, unkPanel_t *panels, s32 count )
+void func_80057ED0( u_long *ot, s32 arg1, menuPanel_t *panel, menuPanel_t *panels, s32 count )
 {
     while ( --count >= 0 ) {
         func_800555A8( &panels[count], ot, arg1, 1 );
@@ -27,18 +27,18 @@ func_80057F6C
 Places count panels at rects relative to base
 ================
 */
-void func_80057F6C( unkPanel_t *base, unkPanel_t *panels, RECT *rects, s32 count, s32 arg4 )
+void func_80057F6C( menuPanel_t *base, menuPanel_t *panels, RECT *rects, s32 count, s32 arg4 )
 {
     // Unused: retail keeps an 8-byte frame with no stack access for it (the sibling
     // func_80057D28 builds the same rect on its stack). R36: shipped as an unused local.
     RECT rect;
 
     while ( --count >= 0 ) {
-        panels[count].unk_8.x = rects[count].x + base->unk_8.x;
-        panels[count].unk_8.y = rects[count].y + base->unk_8.y;
-        panels[count].unk_8.w = rects[count].w;
-        panels[count].unk_8.h = rects[count].h;
-        panels[count].unk_6 = base->unk_6;
+        panels[count].rect.x = rects[count].x + base->rect.x;
+        panels[count].rect.y = rects[count].y + base->rect.y;
+        panels[count].rect.w = rects[count].w;
+        panels[count].rect.h = rects[count].h;
+        panels[count].bright = base->bright;
     }
 }
 
@@ -62,7 +62,7 @@ void func_80057F6C( unkPanel_t *base, unkPanel_t *panels, RECT *rects, s32 count
 // own local (rest = count - last) or in page: US 23, EU 104/74. Permuter (decl, control, 420 s on
 // that base) stops at the same a0/a2 swap. Register priority wall, open.
 // Retail indexes the cursor by idx (callers pass 0 for the cursor and 1 for the second one), so
-// the pair is the s16[2] array unkWindow_t unk_24.
+// the pair is the s16[2] array menuWindow_t unk_24.
 /*
 ================
 func_80057FF0
@@ -70,7 +70,7 @@ func_80057FF0
 Moves the cursor of a rows x cols grid of count entries by the pad input
 ================
 */
-s32 func_80057FF0( unkWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
+s32 func_80057FF0( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
 {
     s32 pad;
     s32 sound;
@@ -262,7 +262,7 @@ s32 func_800584E0( s32 i, s32 n )
 func_800584F8
 ================
 */
-void func_800584F8( unkPanel_t *base, s32 arg1, s32 arg2, unkPanel_t *panels, RECT *rects,
+void func_800584F8( menuPanel_t *base, s32 arg1, s32 arg2, menuPanel_t *panels, RECT *rects,
                     s32 count, s32 arg6 )
 {
     func_80057D28( base, panels, rects, arg6, count );
@@ -273,7 +273,7 @@ void func_800584F8( unkPanel_t *base, s32 arg1, s32 arg2, unkPanel_t *panels, RE
 func_8005852C
 ================
 */
-void func_8005852C( unkWindow_t *win, u_long *ot, s32 arg2, unkPanel_t *panels, RECT *rects,
+void func_8005852C( menuWindow_t *win, u_long *ot, s32 arg2, menuPanel_t *panels, RECT *rects,
                     s32 count )
 {
     func_80057F6C( &win->unk_0, panels, rects, count, arg2 );
@@ -360,7 +360,7 @@ void func_80058610( void )
 func_800588A4
 ================
 */
-s32 func_800588A4( unkWindow_t *win )
+s32 func_800588A4( menuWindow_t *win )
 {
     s32 ret;
     UnkActor_8003ADE8 *actor;
@@ -397,7 +397,7 @@ s32 func_800588A4( unkWindow_t *win )
 func_80058998
 ================
 */
-s32 func_80058998( unkWindow_t *win )
+s32 func_80058998( menuWindow_t *win )
 {
     s32 ret = func_8004A3B4();
 
@@ -445,10 +445,10 @@ window, acting on the result bits its dispatcher returns. Returns the pad bits l
 */
 s32 func_80058A98( s32 pad )
 {
-    unkWindow_t *win;
-    unkWindow_t *next;
-    unkWindow_t *prev;
-    unkWindow_t *other;
+    menuWindow_t *win;
+    menuWindow_t *next;
+    menuWindow_t *prev;
+    menuWindow_t *other;
     s32 i;
     s32 ret;
     s32 handled;

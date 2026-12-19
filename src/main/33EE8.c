@@ -582,7 +582,7 @@ into it. R36: an implicit-int definition that falls off its end (no return value
 // (exact in US and EU only then). guess: this callee (decision T); func_8005C054 or
 // func_80057DEC as s32 gives the same bytes everywhere. Chosen because it builds the list and
 // its count D_800D2D5A, which its callers read, the most likely of the three to have returned one
-s32 func_80045954( unkWindow_t *win, s32 slot )
+s32 func_80045954( menuWindow_t *win, s32 slot )
 {
     s32 i;
 
@@ -630,7 +630,7 @@ Copies the entry list D_80133DD8.unk_174 and its counts into the list the item w
 win is not read
 ================
 */
-void func_80045B58( unkWindow_t *win )
+void func_80045B58( menuWindow_t *win )
 {
     s32 i;
 
@@ -651,7 +651,7 @@ can put in slot (func_80046178), plus one empty row, and moves win's cursor and 
 back into it
 ================
 */
-void func_80045BC0( unkWindow_t *win, s32 ch, s32 slot )
+void func_80045BC0( menuWindow_t *win, s32 ch, s32 slot )
 {
     s32 i;
 
@@ -4164,7 +4164,7 @@ s32 func_8004C454( void )
     if ( D_800D2F90->h != h ) {
         D_8012CC18.unk_A2 = 0;
     }
-    if ( D_8012D108.unk_4->unk_8.unk_0 == 3 ) {
+    if ( D_8012D108.unk_4->unk_8.state == 3 ) {
         func_8005530C( &D_8012D108.unk_4->unk_8, D_800D2F90, D_800D2FB8 | 0x30 );
     } else {
         func_8005530C( &D_8012D108.unk_4->unk_8, D_800D2F90, D_800D2FB8 | 0x20 );

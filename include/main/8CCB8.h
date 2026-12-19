@@ -118,21 +118,21 @@ void func_801BDB18( void );
 // D_800D2C40 and D_800D2C4A through $gp, so the unit that holds it defines them)
 extern s16              D_800D2C40;         // the file of the menus (ut0's 5A48)
 extern s16              D_800D2C4A;         // and the card
-extern unkPanel_t       D_800DFE48;
-extern unkPanel_t       D_800DFE60;
-extern unkPanel_t       D_800DFE80;
+extern menuPanel_t       D_800DFE48;
+extern menuPanel_t       D_800DFE60;
+extern menuPanel_t       D_800DFE80;
 extern DR_MODE          D_800DFF28[2];      // the mode of UT0.OVR's colour square, per frame
                                             // (func_801B0AD4); main has no user. It follows
                                             // 41554's glyph shadow D_800DFE98, whose 0x90
                                             // bytes (D_800D2F82 * 9) end here
-extern unkPanel_t       D_800E0560;
-extern unkPanel_t       D_80104420;
-extern unkPanel_t       D_80104440;
-extern unkPanel_t       D_80114DF0[3];
-extern unkPanel_t       D_8012DB20;
-extern unkPanel_t       D_8012DB78;
-extern unkPanel_t       D_8012DB90;
-extern unkPanel_t       D_8012F2A8;
+extern menuPanel_t       D_800E0560;
+extern menuPanel_t       D_80104420;
+extern menuPanel_t       D_80104440;
+extern menuPanel_t       D_80114DF0[3];
+extern menuPanel_t       D_8012DB20;
+extern menuPanel_t       D_8012DB78;
+extern menuPanel_t       D_8012DB90;
+extern menuPanel_t       D_8012F2A8;
 
 //
 // 8CCB8.c

@@ -38,12 +38,12 @@ extern s32  D_800D2B7C;
 extern s16  D_800D2B50[3];
 
 /* 97C70 .bss */
-extern unkWindow_t D_800DD4C8;
-extern unkPanel_t D_800DD4F4;
-extern unkPanel_t D_800DD50C;
-extern unkPanel_t D_800DD524;
-extern unkPanel_t D_800DD53C;
-extern unkPanel_t D_800DD554;
+extern menuWindow_t D_800DD4C8;
+extern menuPanel_t D_800DD4F4;
+extern menuPanel_t D_800DD50C;
+extern menuPanel_t D_800DD524;
+extern menuPanel_t D_800DD53C;
+extern menuPanel_t D_800DD554;
 
 extern UnkStruct_800DD56C D_800DD56C[3];
 

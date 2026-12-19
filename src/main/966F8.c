@@ -137,14 +137,14 @@ void func_800A7998( u_long *ot, s32 buf )
     }
     for ( i = 3; i < 6; i++ ) {
         if ( D_800D2B3C == 6 && D_800D2B38 == i ) {
-            D_800DD468.unk_6 = 0x80;
+            D_800DD468.bright = 0x80;
         } else {
-            D_800DD468.unk_6 = 0x40;
+            D_800DD468.bright = 0x40;
         }
         func_80057310( D_800CACB4[i].x, D_800CACB4[i].y, D_800CACB4[i].w, D_800CACB4[i].h,
                        D_800CACB4[i].u, D_800CACB4[i].v, 0x1A0, 0x1E6 );
     }
-    D_800DD468.unk_6 = 0x80;
+    D_800DD468.bright = 0x80;
     func_80057424( 0x180, 0x100 );
     if ( D_800D2B3C < 6 ) {
         // the letter box: NAME_LETTER_X - 26, with the group and column as shorts (retail

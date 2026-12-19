@@ -180,7 +180,7 @@ void func_800A8D44( u_long *ot, s32 buf )
 
     if ( D_800D2B58 == 101 || D_800D2B58 == 103 ) {
         func_80057ADC( ot, &D_800DD53C );
-        if ( D_800DD53C.unk_0 == 3 ) {
+        if ( D_800DD53C.state == 3 ) {
             func_80057310( 10, 10, 36, 12, 0, 244, 960, 271 );
             func_80057310( 10, 26, 36, 12, 36, 244, 960, 271 );
             func_80057424( 192, 500 );
@@ -258,11 +258,11 @@ void func_800A8D44( u_long *ot, s32 buf )
 
     for ( slot = 0; slot < 3; slot++ ) {
         if ( D_80133DD8.unk_8.unk_0[slot] != -1 ) {
-            D_800DD50C.unk_6 = 128;
+            D_800DD50C.bright = 128;
             id = func_80045F84( D_80133DD8.unk_8.unk_0[slot] );
             if ( D_800D2B50[slot] == 0x7FFF ) {
                 i = 48;
-                D_800DD50C.unk_6 = 64;
+                D_800DD50C.bright = 64;
             } else {
                 i = 24;
                 if ( D_800D2B50[slot] == 0x7FFE ) {
@@ -278,7 +278,7 @@ void func_800A8D44( u_long *ot, s32 buf )
             func_80057424( 960, 448 );
         }
     }
-    D_800DD50C.unk_6 = 128;
+    D_800DD50C.bright = 128;
 
     if ( D_800D2B58 == 0 || D_800D2B58 >= 102 ) {
         func_80057ADC( ot, &D_800DD4C8.unk_0 );
@@ -461,7 +461,7 @@ the cursor moves.
 */
 void func_800A9FBC( s32 pad )
 {
-    unkWindow_t *win;
+    menuWindow_t *win;
     s32 redraw;
     s32 prev;
     s32 id;
@@ -621,7 +621,7 @@ void func_800A9FBC( s32 pad )
             D_800D2B6C = 0;
         }
     } else if ( D_800D2B58 == 101 ) {
-        if ( D_800DD53C.unk_0 == 3 ) {
+        if ( D_800DD53C.state == 3 ) {
             if ( ( pad & 0x4000 ) && D_800D2B6C == 1 ) {
                 func_800641E0( 0 );
                 D_800D2B6C = 0;
@@ -677,7 +677,7 @@ void func_800A9FBC( s32 pad )
             D_800D2B6C = 0;
         }
     } else if ( D_800D2B58 == 103 ) {
-        if ( D_800DD53C.unk_0 == 3 ) {
+        if ( D_800DD53C.state == 3 ) {
             if ( ( pad & 0x4000 ) && D_800D2B6C == 1 ) {
                 func_800641E0( 0 );
                 D_800D2B6C = 0;
@@ -891,7 +891,7 @@ redrawn when the cursor moves.
 */
 void func_800AB3B0( s32 pad )
 {
-    unkWindow_t *win;
+    menuWindow_t *win;
     s32 redraw;
     s32 prev;
     s32 id;
@@ -1221,7 +1221,7 @@ the gain. The description panel D_800DD524 is redrawn when the cursor moves.
 */
 void func_800AC2B0( s32 pad )
 {
-    unkWindow_t *win;
+    menuWindow_t *win;
     s32 n;      // RULE-EXCEPTION: R30, the cursor before the move, then the ARM's slot;
                 // retail keeps both in $s0 (one pseudo), as in func_800ADF9C
     s32 redraw;
@@ -1409,12 +1409,12 @@ void func_800AC9D4( u_long *ot, s32 arg1 )
     func_80057ADC( ot, &D_800DD524 );
     if ( D_800D2B58 == 2 ) {
         for ( i = 0; i < 4; i++ ) {
-            D_800DD524.unk_6 = ( D_800D2B74 == i ) ? 128 : 64;
+            D_800DD524.bright = ( D_800D2B74 == i ) ? 128 : 64;
             func_80057310( 8, i * 16 + 26, 20, 14, i * 20, 80, 976, 266 );
-            D_800DD524.unk_6 = ( D_800D2B76 == i ) ? 128 : 64;
+            D_800DD524.bright = ( D_800D2B76 == i ) ? 128 : 64;
             func_80057310( i * 22 + 32, 10, 20, 14, i * 20, 80, 976, 266 );
             func_80057424( 896, 256 );
-            D_800DD524.unk_6 = 128;
+            D_800DD524.bright = 128;
             for ( j = 0; j < 4; j++ ) {
                 if ( func_800AC994( D_80019938[D_800D2B7C][D_800D2B78][j][i] ) ) {
                     if ( D_800D2B78 ) {
@@ -1449,7 +1449,7 @@ void func_800AC9D4( u_long *ot, s32 arg1 )
 
     func_80057ADC( ot, &D_800DD554 );
     if ( D_800D2B58 == 4 ) {
-        if ( D_800DD554.unk_0 == 3 ) {
+        if ( D_800DD554.state == 3 ) {
             func_80057310( 10, 10, 24, 12, 128, 244, 960, 271 );
             func_80057310( 10, 26, 24, 12, 152, 244, 960, 271 );
             func_80057424( 192, 500 );
@@ -1561,7 +1561,7 @@ void func_800AD4A4( u_long *ot, s32 arg1 )
 
     if ( D_800D2B58 == 0 ) {
         func_80057ADC( ot, &D_800DD4F4 );
-        if ( D_800DD4F4.unk_0 == 3 ) {
+        if ( D_800DD4F4.state == 3 ) {
             func_80057310( 10, 10, 32, 12, 0, 244, 960, 271 );
             func_80057310( 10, 26, 64, 12, 32, 244, 960, 271 );
             func_80057310( 10, 42, 80, 12, 96, 244, 960, 271 );
@@ -1795,7 +1795,7 @@ void func_800ADA68( s32 pad )
         break;
 
     case 4:
-        if ( D_800DD554.unk_0 == 3 ) {
+        if ( D_800DD554.state == 3 ) {
             if ( ( pad & 0x4000 ) && D_800D2B70 == 1 ) {
                 func_800641E0( 0 );
                 D_800D2B70 = 0;
@@ -1837,7 +1837,7 @@ Item list input: moves the cursor over D_8010E6C0, picks the entry under it (mod
 */
 void func_800ADF9C( s32 pad )
 {
-    unkWindow_t *win;
+    menuWindow_t *win;
     s32 redraw;
     s32 n;      // RULE-EXCEPTION: R30, the cursor before the move, then the picked item id;
                 // retail keeps both in $s0 (one pseudo), a second local moves the id to $v1
@@ -1902,7 +1902,7 @@ void func_800AE180( s32 pad )
         if ( D_800D2B60 == 0 ) {
             func_800A9D50( 7 );
         }
-        if ( D_800DD4F4.unk_0 == 3 ) {
+        if ( D_800DD4F4.state == 3 ) {
             if ( pad & 0x4000 ) {
                 if ( --D_800D2B6C < 0 ) {
                     D_800D2B6C = 0;
@@ -2011,7 +2011,7 @@ void func_800AE594( u_long *ot, s32 arg1 )
 {
     func_80057ADC( ot, &D_800DD50C );
     if ( D_800D2B58 == 1 ) {
-        if ( D_800DD50C.unk_0 == 3 ) {
+        if ( D_800DD50C.state == 3 ) {
             func_80057310( 10, 10, 36, 12, 0, 244, 960, 271 );
             func_80057424( 192, 500 );
             func_80057310( 10, 26, 36, 12, 0, 244, 960, 271 );
@@ -2023,7 +2023,7 @@ void func_800AE594( u_long *ot, s32 arg1 )
 
     func_80057ADC( ot, &D_800DD4F4 );
     if ( D_800D2B58 > 0 ) {
-        if ( D_800DD4F4.unk_0 == 3 ) {
+        if ( D_800DD4F4.state == 3 ) {
             D_800D2554.unk_0 = 8;
             func_80057704( 16, 10, D_800D2558, 0, "%7ld", D_80133DD8.unk_404 );
             func_80057424( 960, 256 );
@@ -2112,7 +2112,7 @@ void func_800AE974( s32 pad )
         break;
 
     case 1:
-        if ( D_800DD50C.unk_0 == 3 ) {
+        if ( D_800DD50C.state == 3 ) {
             if ( ( pad & 0x4000 ) && D_800D2B6C == 1 ) {
                 func_800641E0( 0 );
                 D_800D2B6C = 0;

@@ -68,7 +68,7 @@ bits left over
 */
 s32 func_80059A3C( s32 pad )
 {
-    unkWindow_t *win;
+    menuWindow_t *win;
     s32 n;
     s32 i;
     s32 ok;
@@ -110,10 +110,10 @@ s32 func_80059A3C( s32 pad )
                 // the y adds the same first entry of the row as the x (retail reads offset 0 for
                 // both). The row is dereferenced (*row): written [n - 1][0], GCC keeps an addiu -1
                 // that retail folds into the table address
-                win->unk_0.unk_8.x = D_800C885C[9 + i].unk_0.x
+                win->unk_0.rect.x = D_800C885C[9 + i].unk_0.x
                                      + ( ( D_800D2E12 != 0 || func_80050E4C( 0x1F7 ) != 0 )
                                              ? 0 : *D_800C892C[n - 1] );
-                win->unk_0.unk_8.y = D_800C885C[9 + i].unk_0.y
+                win->unk_0.rect.y = D_800C885C[9 + i].unk_0.y
                                      + ( ( D_800D2E12 != 0 || func_80050E4C( 0x1F7 ) != 0 )
                                              ? 0 : *D_800C892C[n - 1] );
             }
@@ -197,7 +197,7 @@ func_8005A164
 Window handler 1 (open)
 ================
 */
-void func_8005A164( unkWindow_t *win )
+void func_8005A164( menuWindow_t *win )
 {
     win->unk_20 = 0;
     if ( win->unk_1C & 0x100 ) {
@@ -220,7 +220,7 @@ func_8005A1E0
 Window handler 2 (release): releases the window and its 2 panels
 ================
 */
-void func_8005A1E0( unkWindow_t *win )
+void func_8005A1E0( menuWindow_t *win )
 {
     func_80057E68( win, D_800DC8D8, 2 );
 }
@@ -232,7 +232,7 @@ func_8005A208
 Window handler 3 (update): modes 900/901 pick a party slot, 902/903 pick a second one
 ================
 */
-s32 func_8005A208( unkWindow_t *win )
+s32 func_8005A208( menuWindow_t *win )
 {
     s32 result;
 
@@ -311,12 +311,12 @@ value of unk_404; last the cursors
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail leaves the slot of
 // the mode test's beq empty because $v0 is live at the exit; decision A, as func_8005B5F8)
-s32 func_8005A3EC( unkWindow_t *win, u_long *ot )
+s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
 {
     // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
     // R36: declared, unused
     RECT            rect;
-    unkPanel_t      *panel;
+    menuPanel_t      *panel;
     unkCharacter_t  *ch;
     s32             i;      // RULE-EXCEPTION: R30, also the stat under the cursor: retail keeps it
                             // in the loop index's register (s3; US and EU)
@@ -330,7 +330,7 @@ s32 func_8005A3EC( unkWindow_t *win, u_long *ot )
     s32             word;   // the item under the cursor is 0xF0: show the D_80011B4C word
 
     panel = &win->unk_0;
-    if ( panel->unk_0 == 3 ) {
+    if ( panel->state == 3 ) {
         pick = win->unk_20 == 902 || win->unk_20 == 903;
         if ( pick ) {
             word = 0;
@@ -480,7 +480,7 @@ RECT D_800C8938[2] = {
     { 0, 160, 128, 32 }
 };
 
-unkWindowHandler_t D_800C8948[6] = {
+menuWindowHandler_t D_800C8948[6] = {
     func_800584F8,
     func_8005A164,
     func_8005A1E0,
@@ -496,7 +496,7 @@ func_8005AF50
 Window message dispatcher: runs handler msg of D_800C8948
 ================
 */
-void func_8005AF50( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+void func_8005AF50( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800C8948[msg]( win, arg2, arg3, D_800DC8D8, D_800C8938, 2, 2 );
 }

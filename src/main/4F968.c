@@ -20,7 +20,7 @@ s32 D_800D2714 = 2;
 char D_800D2718[] = "";
 
 // Window message handlers, run by func_800620B0
-unkWindowHandler_t D_800C8AFC[6] = {
+menuWindowHandler_t D_800C8AFC[6] = {
     func_800584F8, func_8006062C, func_80060B6C, func_80060B94, func_80061490, func_8005852C,
 };
 
@@ -80,7 +80,7 @@ func_8006062C
 Opens a menu page: lays out the window for the page in unk_1C and fills the row lists.
 ================
 */
-void func_8006062C( unkWindow_t *win )
+void func_8006062C( menuWindow_t *win )
 {
     s32 count;
     s32 i;
@@ -92,10 +92,10 @@ void func_8006062C( unkWindow_t *win )
 
     switch ( win->unk_20 ) {
     case 0:
-        win->unk_0.unk_8.x = 30;
-        win->unk_0.unk_8.y = 64;
-        win->unk_0.unk_8.w = 256;
-        win->unk_0.unk_8.h = 144;
+        win->unk_0.rect.x = 30;
+        win->unk_0.rect.y = 64;
+        win->unk_0.rect.w = 256;
+        win->unk_0.rect.h = 144;
         D_800D270C = 1;
         D_800D2710 = 1;
         D_800D2714 = 1;
@@ -103,10 +103,10 @@ void func_8006062C( unkWindow_t *win )
 
     case 1:
         win->unk_24[0] = D_80134268.unk_1;
-        win->unk_0.unk_8.x = 120;
-        win->unk_0.unk_8.y = 80;
-        win->unk_0.unk_8.w = 128;
-        win->unk_0.unk_8.h = 80;
+        win->unk_0.rect.x = 120;
+        win->unk_0.rect.y = 80;
+        win->unk_0.rect.w = 128;
+        win->unk_0.rect.h = 80;
         D_800D270C = 4;
         D_800D2710 = 4;
         D_800D2714 = 1;
@@ -118,10 +118,10 @@ void func_8006062C( unkWindow_t *win )
         if ( D_800D2C4E & 0x22 ) {
             i = 3;
         }
-        win->unk_0.unk_8.x = 120;
-        win->unk_0.unk_8.y = 96;
-        win->unk_0.unk_8.w = 144;
-        win->unk_0.unk_8.h = ( i + 1 ) * 16;
+        win->unk_0.rect.x = 120;
+        win->unk_0.rect.y = 96;
+        win->unk_0.rect.w = 144;
+        win->unk_0.rect.h = ( i + 1 ) * 16;
         D_800D270C = i * 2;
         D_800D2710 = i;
         D_800D2714 = 2;
@@ -129,10 +129,10 @@ void func_8006062C( unkWindow_t *win )
 
     case 3:
         win->unk_24[0] = D_80134268.unk_3;
-        win->unk_0.unk_8.x = 120;
-        win->unk_0.unk_8.y = 112;
-        win->unk_0.unk_8.w = 112;
-        win->unk_0.unk_8.h = 48;
+        win->unk_0.rect.x = 120;
+        win->unk_0.rect.y = 112;
+        win->unk_0.rect.w = 112;
+        win->unk_0.rect.h = 48;
         D_800D270C = 2;
         D_800D2710 = 1;
         D_800D2714 = 2;
@@ -140,10 +140,10 @@ void func_8006062C( unkWindow_t *win )
 
     case 4:
         win->unk_24[0] = D_80134268.unk_2;
-        win->unk_0.unk_8.x = 120;
-        win->unk_0.unk_8.y = 128;
-        win->unk_0.unk_8.w = 144;
-        win->unk_0.unk_8.h = 64;
+        win->unk_0.rect.x = 120;
+        win->unk_0.rect.y = 128;
+        win->unk_0.rect.w = 144;
+        win->unk_0.rect.h = 64;
         D_800D270C = 4;
         D_800D2710 = 2;
         D_800D2714 = 2;
@@ -155,11 +155,11 @@ void func_8006062C( unkWindow_t *win )
         D_800D270C = 0;
         D_8012F738[0].unk_1C &= 0x7FFFFFFF;
         D_8012F738[8].unk_1C &= 0x7FFFFFFF;
-        win->unk_0.unk_8.x = 96;
-        win->unk_0.unk_8.y = 96;
-        win->unk_0.unk_8.w = 128;
+        win->unk_0.rect.x = 96;
+        win->unk_0.rect.y = 96;
+        win->unk_0.rect.w = 128;
         win->unk_24[0] = 0;
-        win->unk_0.unk_8.h = 64;
+        win->unk_0.rect.h = 64;
         break;
 
     case 9:
@@ -168,11 +168,11 @@ void func_8006062C( unkWindow_t *win )
         D_800D2714 = 1;
         count = 0;
         if ( win->unk_20 == 10 ) {
-            win->unk_0.unk_8.x = 148;
-            win->unk_0.unk_8.y = 24;
-            win->unk_0.unk_8.w = 128;
+            win->unk_0.rect.x = 148;
+            win->unk_0.rect.y = 24;
+            win->unk_0.rect.w = 128;
             win->unk_24[0] = 0;
-            win->unk_0.unk_8.h = 176;
+            win->unk_0.rect.h = 176;
             for ( i = 0; i < 15; i++ ) {
                 if ( ( func_80050E4C( i + 460 ) || ( D_800D2C4E & 0x22 ) )
                      && D_800186CC[i].unk_1 == ( D_800D2FB4 & 0x7F ) - 1 ) {
@@ -183,10 +183,10 @@ void func_8006062C( unkWindow_t *win )
             }
         } else {
             win->unk_24[0] = D_80133DD8.unk_6;
-            win->unk_0.unk_8.x = 114;
-            win->unk_0.unk_8.y = 32;
-            win->unk_0.unk_8.w = 176;
-            win->unk_0.unk_8.h = 176;
+            win->unk_0.rect.x = 114;
+            win->unk_0.rect.y = 32;
+            win->unk_0.rect.w = 176;
+            win->unk_0.rect.h = 176;
             for ( i = 0; i < 128; i++ ) {
                 D_8010E6C0[PAGE_LIST_FIRST + count] = i;
                 D_80104E00[PAGE_LIST_FIRST + count] = i + 1;
@@ -229,7 +229,7 @@ void func_8006062C( unkWindow_t *win )
 func_80060B6C
 ================
 */
-void func_80060B6C( unkWindow_t *win )
+void func_80060B6C( menuWindow_t *win )
 {
     func_80057E68( win, D_800D29E0_panels, 0 );
 }
@@ -259,7 +259,7 @@ hours) and page 5 (screen offset and two positions). Returns 0x20000 on cancel a
 a list pick, else 0.
 ================
 */
-s32 func_80060B94( unkWindow_t *win )
+s32 func_80060B94( menuWindow_t *win )
 {
     s32 pad;
     s32 ret;
@@ -490,7 +490,7 @@ time on page 3, the offsets and positions on page 5, the 9/10 lists) and the cur
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail leaves the jump
 // table's delay slot empty because $v0 is live at the exit; decision A, as func_8005B5F8)
-s32 func_80061490( unkWindow_t *win, u_long *ot )
+s32 func_80061490( menuWindow_t *win, u_long *ot )
 {
     s32 x;
     s32 y;
@@ -504,7 +504,7 @@ s32 func_80061490( unkWindow_t *win, u_long *ot )
 
     x = 10;
     y = 11;
-    if ( win->unk_0.unk_0 == 3 ) {
+    if ( win->unk_0.state == 3 ) {
         func_80057ADC( ot, &win->unk_0 );
         D_800D2554.unk_0 = -7;
         switch ( win->unk_20 ) {
@@ -670,7 +670,7 @@ these; the others pass a rect list at the start of their own .data, which here i
 of D_800C8AE8.
 ================
 */
-void func_800620B0( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+void func_800620B0( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     // interim: the empty rect list (count 0) has no symbol of its own; retail passes the start of
     // this unit's .data, which is D_800C8AE8 (possibly a zero-length RECT array defined there)

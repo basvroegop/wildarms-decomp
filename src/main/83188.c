@@ -25,7 +25,7 @@ func_80093DA8
 Window handler 1 (open): copies the party into D_800DD318 and clears the new order
 ================
 */
-void func_80093DA8( unkWindow_t *win )
+void func_80093DA8( menuWindow_t *win )
 {
     s32 i;
 
@@ -47,7 +47,7 @@ func_80093E40
 Window handler 2 (release): releases the window and its 2 panels
 ================
 */
-void func_80093E40( unkWindow_t *win )
+void func_80093E40( menuWindow_t *win )
 {
     func_80057E68( win, D_800DD2E8, 2 );
 }
@@ -62,7 +62,7 @@ step); step 3 confirms and reorders the party. Cancel takes back the last pick, 
 window on step 0
 ================
 */
-s32 func_80093E68( unkWindow_t *win )
+s32 func_80093E68( menuWindow_t *win )
 {
     UnkCtx_80071C48 *ctx;
     s32 ret;
@@ -175,7 +175,7 @@ numbers: retail keeps that y in a register of its own (a reduced induction varia
 row is counted, not the y
 ================
 */
-void func_800942A8( unkWindow_t *win, u_long *ot )
+void func_800942A8( menuWindow_t *win, u_long *ot )
 {
     // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
     // R36: declared, unused
@@ -184,7 +184,7 @@ void func_800942A8( unkWindow_t *win, u_long *ot )
     s32 row;    // rows drawn of the old order
     s32 id;
 
-    if ( win->unk_0.unk_0 == 3 ) {
+    if ( win->unk_0.state == 3 ) {
         func_80057ADC( ot, &win->unk_0 );
         D_800D2554.unk_0 = 8;
         for ( i = 0; i < D_800D2E68; i++ ) {
@@ -227,7 +227,7 @@ RECT D_800CA488[2] = {
     { 96, 0, 96, 64 }
 };
 
-unkWindowHandler_t D_800CA498[6] = {
+menuWindowHandler_t D_800CA498[6] = {
     func_800584F8,
     func_80093DA8,
     func_80093E40,
@@ -243,7 +243,7 @@ func_80094514
 Window message dispatcher: runs handler msg of D_800CA498
 ================
 */
-void func_80094514( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+void func_80094514( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800CA498[msg]( win, arg2, arg3, D_800DD2E8, D_800CA488, 2, 2 );
 }
@@ -271,7 +271,7 @@ Window handler 0 (set up): the four gouraud quads of D_800DD370 (the first of ea
 grey), then the panels at their rects
 ================
 */
-void func_800945F4( unkPanel_t *base )
+void func_800945F4( menuPanel_t *base )
 {
     POLY_G4 *p;
     s32 i;
@@ -301,7 +301,7 @@ func_80094708
 Window handler 1 (open)
 ================
 */
-void func_80094708( unkWindow_t *win )
+void func_80094708( menuWindow_t *win )
 {
     s32 id;
 
@@ -319,7 +319,7 @@ func_80094798
 Window handler 2 (release): releases the window and its 2 panels
 ================
 */
-void func_80094798( unkWindow_t *win )
+void func_80094798( menuWindow_t *win )
 {
     func_80057E68( win, D_800DD340, 2 );
 }
@@ -331,7 +331,7 @@ func_800947C0
 Window handler 3 (update)
 ================
 */
-s32 func_800947C0( unkWindow_t *win )
+s32 func_800947C0( menuWindow_t *win )
 {
     D_800D2C50 &= ~0x08000000;
     D_800D2CB4 &= ~0x2;
@@ -363,7 +363,7 @@ D_800DD370[buf], the part still to come and the whole), its level boxes, the sta
 two value pairs of ch
 ================
 */
-void func_8009488C( unkWindow_t *win, u_long *ot, s32 buf )
+void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
 {
     // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
     // R36: declared, unused
@@ -383,18 +383,18 @@ void func_8009488C( unkWindow_t *win, u_long *ot, s32 buf )
     id = D_80134BD8.unk_0[D_800D2C58->unk_2];
     ch = &D_80133DD8.unk_14[id];
     ctx = D_800D2DB8;
-    if ( win->unk_0.unk_0 == 3 ) {
+    if ( win->unk_0.state == 3 ) {
         func_80057ADC( ot, &win->unk_0 );
         if ( D_800D2F28 != 0 ) {
-            win->unk_0.unk_8.x = 640;
+            win->unk_0.rect.x = 640;
         } else {
-            win->unk_0.unk_8.x = func_80090584( 7 );
+            win->unk_0.rect.x = func_80090584( 7 );
         }
         func_80046274( ch, -1, -1 );
         rx = D_800CA4B0[0].x;
         ry = D_800CA4B0[0].y;
-        ox = D_80134268.unk_8 + win->unk_0.unk_8.x;
-        oy = D_80134268.unk_A + win->unk_0.unk_8.y;
+        ox = D_80134268.unk_8 + win->unk_0.rect.x;
+        oy = D_80134268.unk_A + win->unk_0.rect.y;
         func_80057310( rx + 12, ry + 28, 16, 8, 40, 0, 960, 263 );
         func_80057310( rx + 92, ry + 28, 16, 8, 40, 8, 960, 263 );
         func_80057310( rx + 8, ry + 44, 32, 8, 112, 40, 960, 263 );
@@ -469,7 +469,7 @@ RECT D_800CA4B0[2] = {
     { 640, 20, 80, 32 }
 };
 
-unkWindowHandler_t D_800CA4C0[6] = {
+menuWindowHandler_t D_800CA4C0[6] = {
     func_800945F4,
     func_80094708,
     func_80094798,
@@ -485,7 +485,7 @@ func_8009506C
 Window message dispatcher: runs handler msg of D_800CA4C0
 ================
 */
-void func_8009506C( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+void func_8009506C( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800CA4C0[msg]( win, arg2, arg3, D_800DD340, D_800CA4B0, 2, 2 );
 }
@@ -551,14 +551,14 @@ func_80095234
 Window handler 1 (open)
 ================
 */
-void func_80095234( unkWindow_t *win )
+void func_80095234( menuWindow_t *win )
 {
     win->unk_20 = 100;
     win->unk_22 = D_800D2C58->unk_A;
     win->unk_24[0] = D_800D2C58->unk_C;
     func_80057DEC( win, D_800D2B18_panels, 0 );
     func_80045B58( win );
-    D_800D2F88 = D_800D2E80 = ( win->unk_0.unk_8.h - 16 ) / 12 * 2;
+    D_800D2F88 = D_800D2E80 = ( win->unk_0.rect.h - 16 ) / 12 * 2;
 }
 
 /*
@@ -568,7 +568,7 @@ func_800952C4
 Window handler 2 (release): releases the window (no panels)
 ================
 */
-void func_800952C4( unkWindow_t *win )
+void func_800952C4( menuWindow_t *win )
 {
     func_80057E68( win, D_800D2B18_panels, 0 );
 }
@@ -582,7 +582,7 @@ second one: the same entry uses it on the current character (func_8007ECD4), ano
 the two entries
 ================
 */
-s32 func_800952EC( unkWindow_t *win )
+s32 func_800952EC( menuWindow_t *win )
 {
     UnkCtx_80071C48 *ctx;
     s32 refresh;
@@ -607,7 +607,7 @@ s32 func_800952EC( unkWindow_t *win )
     D_800D2C58->unk_C = win->unk_24[0];
     D_800D2C58->unk_8 = D_8010E6C0[win->unk_24[0]];
     D_800D2CB4 &= ~0x2;
-    win->unk_0.unk_8.x = 24;
+    win->unk_0.rect.x = 24;
     result = 0;
     switch ( win->unk_20 ) {
     case 100:
@@ -673,7 +673,7 @@ s32 func_800952EC( unkWindow_t *win )
                             } else if ( val & 1 ) {
                                 result |= 0x800;
                             }
-                            win->unk_0.unk_8.x = 640;
+                            win->unk_0.rect.x = 640;
                             kind = 0;
                         } else {
                             result = 0x280000;
@@ -743,8 +743,8 @@ s32 func_800952EC( unkWindow_t *win )
         } else {
             text = NULL;
         }
-        func_8005715C( text, changed, win->unk_0.unk_8.x,
-                       win->unk_0.unk_8.y + win->unk_0.unk_8.h - 32, win->unk_0.unk_8.w, 32, 10 );
+        func_8005715C( text, changed, win->unk_0.rect.x,
+                       win->unk_0.rect.y + win->unk_0.rect.h - 32, win->unk_0.rect.w, 32, 10 );
         D_800D2F88 = D_800D2E80 - 4;
         if ( cursor - win->unk_22 >= D_800D2F88 ) {
             win->unk_22 += 2;
@@ -765,15 +765,15 @@ Sets panel->unk_6 to value, or to half of it unless slot is usable (func_8007E64
 entry passes func_800950E4; returns func_8007E640's result
 ================
 */
-s32 func_80095904( s32 slot, s32 value, unkPanel_t *panel )
+s32 func_80095904( s32 slot, s32 value, menuPanel_t *panel )
 {
     s32 ok;
 
     ok = func_8007E640( slot );
     if ( ok != 0 && func_800950E4( D_8010E6C0[slot] ) != 0 ) {
-        panel->unk_6 = value;
+        panel->bright = value;
     } else {
-        panel->unk_6 = value / 2;
+        panel->bright = value / 2;
     }
     return ok;
 }
@@ -785,13 +785,13 @@ func_8009598C
 Window handler 4 (draw): draws with func_8005B5F8
 ================
 */
-void func_8009598C( unkWindow_t *win, u_long *ot )
+void func_8009598C( menuWindow_t *win, u_long *ot )
 {
     func_8005B5F8( win, ot );
 }
 
 RECT D_800CA4D8_rects[] = {};
-unkWindowHandler_t D_800CA4D8[6] = {
+menuWindowHandler_t D_800CA4D8[6] = {
     func_800584F8,
     func_80095234,
     func_800952C4,
@@ -807,7 +807,7 @@ func_800959AC
 Window message dispatcher: runs handler msg of D_800CA4D8 (no panels, no rects)
 ================
 */
-void func_800959AC( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+void func_800959AC( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800CA4D8[msg]( win, arg2, arg3, D_800D2B18_panels, D_800CA4D8_rects, 0, 2 );
 }
@@ -819,7 +819,7 @@ func_80095A08
 Window handler 1 (open)
 ================
 */
-void func_80095A08( unkWindow_t *win )
+void func_80095A08( menuWindow_t *win )
 {
     s32 cols;
 
@@ -843,7 +843,7 @@ void func_80095A08( unkWindow_t *win )
     func_80045954( win, ( win->unk_1C & 0x8000 ) ? func_8003050C( 0 ) - 1 : D_800D2C58->unk_2 );
     D_800D2EC0 = -1;
     D_800D2EAC = -1;
-    D_800D2F88 = D_800D2E94 = ( win->unk_0.unk_8.h - 48 ) / 12 * cols;
+    D_800D2F88 = D_800D2E94 = ( win->unk_0.rect.h - 48 ) / 12 * cols;
 }
 
 /*
@@ -853,7 +853,7 @@ func_80095BCC
 Window handler 2 (release): releases the window and its 2 panels
 ================
 */
-void func_80095BCC( unkWindow_t *win )
+void func_80095BCC( menuWindow_t *win )
 {
     func_80057E68( win, D_800DD400, 2 );
 }
@@ -871,7 +871,7 @@ eucheck: source, gap 20 in US and EU). No sibling window function (83188, 827E4,
 97C70) uses a 16-byte type, but they declare RECTs: an array of two (decision Q)
 ================
 */
-s32 func_80095BF4( unkWindow_t *win )
+s32 func_80095BF4( menuWindow_t *win )
 {
     // decision Q: 2 RECTs, the family's type; EU (cdk) keeps the same 0x10 (make eucheck: source)
     RECT rects[2];  // R36: declared, unused (see above)
@@ -892,7 +892,7 @@ s32 func_80095BF4( unkWindow_t *win )
     changed = 0;
     result = 0;
     ctx = D_800D2DB8;
-    win->unk_0.unk_8.x = 40;
+    win->unk_0.rect.x = 40;
     id = func_8005C05C( win );
     refresh = 0;
     if ( id != 0 ) {
@@ -931,7 +931,7 @@ s32 func_80095BF4( unkWindow_t *win )
                     } else if ( flags & 1 ) {
                         result |= 0x800;
                     }
-                    win->unk_0.unk_8.x = 640;
+                    win->unk_0.rect.x = 640;
                 } else if ( id == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 4 ) {
                     win->unk_20 = 201;
                     win->unk_1C |= 0x1000;
@@ -987,7 +987,7 @@ s32 func_80095BF4( unkWindow_t *win )
                         break;
                     }
                     result = 0x280000;
-                    win->unk_0.unk_8.x = 640;
+                    win->unk_0.rect.x = 640;
                     win->unk_20 = 200;
                 } else {
                     func_800641E0( 3 );
@@ -1008,7 +1008,7 @@ s32 func_80095BF4( unkWindow_t *win )
                     } else if ( flags & 1 ) {
                         result |= 0x800;
                     }
-                    win->unk_0.unk_8.x = 640;
+                    win->unk_0.rect.x = 640;
                 } else {
                     result = 0x280000;
                 }
@@ -1048,7 +1048,7 @@ s32 func_80095BF4( unkWindow_t *win )
                 win->unk_20 = 200;
                 if ( D_800D2B18 != 0 ) {
                     result = 0x10000;
-                    win->unk_0.unk_8.x = 640;
+                    win->unk_0.rect.x = 640;
                 }
             } else {
                 win->unk_20 = 201;
@@ -1077,8 +1077,8 @@ s32 func_80095BF4( unkWindow_t *win )
     }
     if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
         texts = D_800C7608[id];
-        func_8005715C( D_8010E6C0[cursor] != 0xFF ? texts[D_8010E6C0[cursor]] : NULL, changed, win->unk_0.unk_8.x,
-                       win->unk_0.unk_8.y + win->unk_0.unk_8.h - 32, win->unk_0.unk_8.w, 32, 10 );
+        func_8005715C( D_8010E6C0[cursor] != 0xFF ? texts[D_8010E6C0[cursor]] : NULL, changed, win->unk_0.rect.x,
+                       win->unk_0.rect.y + win->unk_0.rect.h - 32, win->unk_0.rect.w, 32, 10 );
     } else {
         func_80057208();
     }
@@ -1093,7 +1093,7 @@ func_80096410
 Window handler 4 (draw): draws with func_8005CBB8
 ================
 */
-void func_80096410( unkWindow_t *win, u_long *ot )
+void func_80096410( menuWindow_t *win, u_long *ot )
 {
     func_8005CBB8( win, ot );
 }
@@ -1103,7 +1103,7 @@ RECT D_800CA4F0[2] = {
     { 0, 80, 240, 32 }
 };
 
-unkWindowHandler_t D_800CA500[6] = {
+menuWindowHandler_t D_800CA500[6] = {
     func_800584F8,
     func_80095A08,
     func_80095BCC,
@@ -1119,7 +1119,7 @@ func_80096430
 Window message dispatcher: runs handler msg of D_800CA500
 ================
 */
-void func_80096430( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3 )
+void func_80096430( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     D_800CA500[msg]( win, arg2, arg3, D_800DD400, D_800CA4F0, 2, 2 );
 }

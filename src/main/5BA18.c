@@ -825,7 +825,7 @@ void func_8006DD40( u_long *ot, s32 abr )
 func_8006DDBC
 ================
 */
-void func_8006DDBC( unkWindow_t *win, s32 group, s32 slot, s32 i )
+void func_8006DDBC( menuWindow_t *win, s32 group, s32 slot, s32 i )
 {
     UnkGroup_80071C48 *grp;
     UnkUnit_80071C48 *unit;
@@ -843,7 +843,7 @@ func_8006DE08
 Clears both commands of the unit and its unk_10D
 ================
 */
-void func_8006DE08( unkWindow_t *win, s32 group, s32 slot )
+void func_8006DE08( menuWindow_t *win, s32 group, s32 slot )
 {
     UnkCtx_80071C48 *ctx;
     UnkGroup_80071C48 *grp;
@@ -862,7 +862,7 @@ void func_8006DE08( unkWindow_t *win, s32 group, s32 slot )
 func_8006DEA4
 ================
 */
-void func_8006DEA4( unkWindow_t *win, s32 group, s32 slot )
+void func_8006DEA4( menuWindow_t *win, s32 group, s32 slot )
 {
     func_800808E0( &D_800D2DB8->unk_50.unk_14[group].unk_1C[slot], 2 );
 }
@@ -2349,7 +2349,7 @@ D_800D2554 stays above the loads of ch->unk_4/unk_6 because D_800D2554 is an agg
 it in $a2
 ================
 */
-void func_800711E0( unkPanel_t *panel, u_long *ot, s32 buf )
+void func_800711E0( menuPanel_t *panel, u_long *ot, s32 buf )
 {
     s32 step;
     UnkCtx_80071C48 *ctx;

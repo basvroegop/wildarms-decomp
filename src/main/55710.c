@@ -2123,14 +2123,14 @@ void func_8006A718( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf )
     box = &D_80114CD0;
     if ( box->unk_0 ) {
         prim = &D_800EB948[buf][1];
-        x = D_80134268.unk_8 + box->unk_4.unk_8.x;
-        y = D_80134268.unk_A + box->unk_4.unk_8.y;
+        x = D_80134268.unk_8 + box->unk_4.rect.x;
+        y = D_80134268.unk_A + box->unk_4.rect.y;
         SetSemiTrans( prim, 1 );
         setRGB0( prim, 0x20, 0x20, 0x20 );
         setRGB1( prim, 0x20, 0x20, 0x20 );
         setRGB2( prim, 0x20, 0x20, 0x20 );
         setRGB3( prim, 0x20, 0x20, 0x20 );
-        setXYWH( prim, x, y, box->unk_4.unk_8.w, box->unk_4.unk_8.h );
+        setXYWH( prim, x, y, box->unk_4.rect.w, box->unk_4.rect.h );
         o = ot[4];
         func_800711E0( &box->unk_4, o, buf );
         addPrim( o, prim );

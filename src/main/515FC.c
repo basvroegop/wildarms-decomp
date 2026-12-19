@@ -17,7 +17,7 @@ func_8006210C
 First callback of this unit's menu table (D_800C8B14).
 ================
 */
-void func_8006210C( unkWindow_t *win, s32 arg1, s32 arg2, unkPanel_t *panels, RECT *rects,
+void func_8006210C( menuWindow_t *win, s32 arg1, s32 arg2, menuPanel_t *panels, RECT *rects,
                     s32 numRects, s32 arg6, s32 page )
 {
     char *str;
@@ -41,7 +41,7 @@ void func_8006210C( unkWindow_t *win, s32 arg1, s32 arg2, unkPanel_t *panels, RE
 func_800621F4
 ================
 */
-void func_800621F4( unkWindow_t *win )
+void func_800621F4( menuWindow_t *win )
 {
     func_80057E68( win, D_800D29E0_panels, 0 );
 }
@@ -55,7 +55,7 @@ Tools window input: with tools and func_8003050C, moves the cursor over the char
 (D_80018054), keys 9..11 only select it. Without a picked tool the message closes
 ================
 */
-s32 func_8006221C( unkWindow_t *win )
+s32 func_8006221C( menuWindow_t *win )
 {
     unkCharacter_t  *ch;
     s32             n;
@@ -106,9 +106,9 @@ tool's name (D_80017FD0) and the character's four tools with the cursor, else a 
 portrait, dimmed to a quarter by the func_80050E4C / func_8003050C tests.
 ================
 */
-void func_800623DC( unkWindow_t *win, u_long *ot )
+void func_800623DC( menuWindow_t *win, u_long *ot )
 {
-    unkPanel_t *panel;
+    menuPanel_t *panel;
     unkCharacter_t *chr;
     s32 count;
     s32 shade;
@@ -119,7 +119,7 @@ void func_800623DC( unkWindow_t *win, u_long *ot )
     RECT rect;
 
     panel = &win->unk_0;
-    if ( panel->unk_0 == 3 ) {
+    if ( panel->state == 3 ) {
         func_80057ADC( ot, panel );
         count = 0;
         chr = &D_80133DD8.unk_14[win->unk_20];
@@ -128,7 +128,7 @@ void func_800623DC( unkWindow_t *win, u_long *ot )
                 count++;
             }
         }
-        shade = panel->unk_6;
+        shade = panel->bright;
         if ( func_8003050C( win->unk_20 ) ) {
             func_80057310( 36, 12, 32, 8, 112, 0, 0x3C0, 0x107 );
             func_80057424( 0x380, 0x100 );
@@ -162,18 +162,18 @@ void func_800623DC( unkWindow_t *win, u_long *ot )
         }
         face = func_80045F84( win->unk_20 );
         if ( D_800D2E12 || func_80050E4C( 0x1F7 ) ) {
-            panel->unk_6 = func_80050E4C( win->unk_20 + 500 ) ? shade / 4 : shade;
+            panel->bright = func_80050E4C( win->unk_20 + 500 ) ? shade / 4 : shade;
         } else {
-            panel->unk_6 = func_8003050C( win->unk_20 ) ? shade : shade / 4;
+            panel->bright = func_8003050C( win->unk_20 ) ? shade : shade / 4;
         }
         func_80057310( 12, 8, 24, 32, face % 2 * 72, face / 2 * 32 + 192, face * 16, 0x1EC );
         func_80057424( 0x3C0, 0x1C0 );
-        panel->unk_6 = shade;
+        panel->bright = shade;
     }
 }
 
 RECT D_800C8B14_rects[] = {};
-unkWindowHandler_t D_800C8B14[6] = {
+menuWindowHandler_t D_800C8B14[6] = {
     func_800584F8, func_8006210C, func_800621F4, func_8006221C, func_800623DC, func_8005852C,
 };
 
@@ -184,7 +184,7 @@ func_800627A0
 Window message dispatcher: runs handler msg of D_800C8B14 (no panels, no rects)
 ================
 */
-void func_800627A0( s32 msg, unkWindow_t *win, s32 arg2, s32 arg3, s32 page )
+void func_800627A0( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3, s32 page )
 {
     D_800C8B14[msg]( win, arg2, arg3, D_800D29E0_panels, D_800C8B14_rects, 0, 2, page );
 }
