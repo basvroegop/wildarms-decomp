@@ -614,10 +614,10 @@ s32 func_80045954( menuWindow_t *win, s32 slot )
     for ( ; i < 64; i++ ) {
         D_8010E6C0[i] = 0xFF;
     }
-    while ( D_800D2D5A <= win->unk_24[0] ) {
-        win->unk_24[0]--;
-        if ( win->unk_22 != 0 ) {
-            win->unk_22--;
+    while ( D_800D2D5A <= win->cursor[0] ) {
+        win->cursor[0]--;
+        if ( win->top != 0 ) {
+            win->top--;
         }
     }
 }
@@ -669,10 +669,10 @@ void func_80045BC0( menuWindow_t *win, s32 ch, s32 slot )
     if ( D_800D2D5A < 0x100 ) {
         D_800D2D5A++;
     }
-    while ( D_800D2D5A <= win->unk_24[0] ) {
-        win->unk_24[0]--;
-        if ( win->unk_22 != 0 ) {
-            win->unk_22--;
+    while ( D_800D2D5A <= win->cursor[0] ) {
+        win->cursor[0]--;
+        if ( win->top != 0 ) {
+            win->top--;
         }
     }
 }

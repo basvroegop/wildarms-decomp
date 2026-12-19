@@ -49,26 +49,58 @@ typedef struct {
     s32     unk_14;
 } menuPanel_t;
 
+// The window messages (invented names, R7): the index into a window's six-entry handler table
+// (menuWindowHandler_t), which its dispatcher (menuWindow_t dispatch) runs
+enum {
+    WINMSG_SETUP,           // func_80056510: adds the window's panels (func_800584F8)
+    WINMSG_OPEN,            // func_80058A98, on a WINR_OPEN result
+    WINMSG_CLOSE,           // on WINR_CLOSE, WINR_CLOSE_STACK and WINR_EXIT
+    WINMSG_UPDATE,          // the window with WINF_FOCUS: takes the pad, returns WINR_* bits
+    WINMSG_DRAW,            // func_80056990: the contents, with the OT
+    WINMSG_DRAW_PANELS      // func_80056990: the panels (func_8005852C)
+};
+
+// Window flags (menuWindow_t flags; invented names, R7). The bits below 0x10000 that the
+// windows test (0x100, 0x200, 0x800, 0x1000, 0x8000) are options the opener passes on through
+// its WINR_OPEN result, each window its own
+#define WINF_SELECT_ALL     0x00000400  // the cursor spans the whole list and stays put
+                                        // (func_80057FF0): a pick for the whole party
+#define WINF_PAGE_SHIFT     24          // bits 24-27: a page the opener passes (func_8006062C)
+#define WINF_HOVER          0x20000000  // under the mouse (func_800565FC)
+#define WINF_FOCUS          0x40000000  // gets WINMSG_UPDATE (the pad)
+#define WINF_SHOWN          0x80000000  // gets WINMSG_DRAW; cleared once its panel is closed
+
+// The result bits of WINMSG_UPDATE (invented names, R7; func_80058A98 acts on them)
+#define WINR_WINDOW_MASK    0x000000FF  // with WINR_OPEN: the window to open (D_8012F738)
+#define WINR_BACK           0x00010000  // give the focus back to the window under it
+#define WINR_CLOSE          0x00020000  // and close (WINMSG_CLOSE)
+#define WINR_OPEN           0x00040000  // open window WINR_WINDOW_MASK on top, with focus
+#define WINR_ACTION         0x00080000  // the menu acts on the choice (by menuWindow_t menu)
+#define WINR_CLOSE_STACK    0x00100000  // close this window and every one under it
+#define WINR_EXIT           0x00200000  // close the menu
+#define WINR_PASS_MASK      0x0F008700  // the bits a WINR_OPEN result hands on as WINF_ flags
+
 // A window message handler (the dispatchers of 472B0's D_800C8868 and of the menu units: message
-// 0..5 indexes a six-entry handler table). Unprototyped: each handler takes the leading arguments
-// it uses of (window, arg, arg, panels, rects, panel count, arg6)
+// 0..5 indexes a six-entry handler table; invented name, R7). Unprototyped: each handler takes the
+// leading arguments it uses of (window, arg, arg, panels, rects, panel count, arg6)
 typedef void (*menuWindowHandler_t)();
 
-// A window (used by 472B0, 48D0C, 4A38C, 4E220, 4F968, 515FC, 53710, 7EDCC, 827E4, 83188, 97C70)
+// A menu window (invented name, R7): a panel with a message dispatcher, a mode and a cursor (used
+// by 472B0, 48D0C, 4A38C, 4E220, 4F968, 515FC, 53710, 7EDCC, 827E4, 83188, 97C70)
 typedef struct menuWindow_s {
-    menuPanel_t  unk_0;
-    s32         (*unk_18)();    // message dispatcher. Unprototyped: func_80056510 and
+    menuPanel_t panel;
+    s32         (*dispatch)();  // message dispatcher (WINMSG_*). Unprototyped: func_80056510 and
                                 // func_80058A98 call it with (msg, win) and use the result of
-                                // message 3; the drawing callers also pass the OT
-    u32         unk_1C;     // flags; bits 24-27: menu page (func_8006062C), bit 31 cleared by
-                            // func_8005852C, 0x400 locks the cursor (func_80057FF0). One word,
-                            // not a bitfield: 48D0C and 4A38C test it with word masks, and GCC
-                            // reads the page ( >> 24 & 0xF ) with the same lbu
-    u16         unk_20;     // mode or menu page (always read unsigned)
-    s16         unk_22;     // first visible row
-    s16         unk_24[2];  // cursor pair: [0] the cursor row, [1] the second cursor (the
-                            // first pick of a swap); func_80057FF0 moves the one its idx names
-    u8          unk_28;
+                                // WINMSG_UPDATE; the drawing callers also pass the OT
+    u32         flags;      // WINF_*. One word, not a bitfield: 48D0C and 4A38C test it with
+                            // word masks, and GCC reads the page ( >> 24 & 0xF ) with the same lbu
+    u16         mode;       // the window's own state (100, 101, ... or 900, ...; 4F968: the
+                            // page); always read unsigned
+    s16         top;        // first visible row
+    s16         cursor[2];  // [0] the cursor, [1] the second cursor (the first pick of a swap);
+                            // func_80057FF0 moves the one its idx names
+    u8          menu;       // the menu the window belongs to: menuSprite_t kind of the icon that
+                            // opened it, handed on to the windows it opens (func_80058A98)
 } menuWindow_t;
 
 // 0x10-byte window descriptors (472B0's D_800C885C, one per D_8012F738 window; 7EDCC's

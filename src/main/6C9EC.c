@@ -881,18 +881,18 @@ void func_8007EFE8( menuWindow_t *win, u8 *groups, u8 *slots, s32 slot, s32 arg4
     ctx = D_800D2DB8;
     id = D_80134BD8.unk_0[slot];
     which = arg4 != 0;
-    if ( win->unk_1C & 0x400 ) {
+    if ( win->flags & WINF_SELECT_ALL ) {
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_4 = -1;
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_6 = -1;
-    } else if ( win->unk_1C & 0x800 ) {
-        group = ctx->unk_50.unk_4[win->unk_24[1]];
+    } else if ( win->flags & 0x800 ) {
+        group = ctx->unk_50.unk_4[win->cursor[1]];
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_4 = group;
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_6 = -1;
     } else {
-        group = ctx->unk_50.unk_4[groups[win->unk_24[1]]];
+        group = ctx->unk_50.unk_4[groups[win->cursor[1]]];
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_4 = group;
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_6 =
-            ctx->unk_50.unk_14[group].unk_C[slots[win->unk_24[1]]];
+            ctx->unk_50.unk_14[group].unk_C[slots[win->cursor[1]]];
     }
 }
 
@@ -914,10 +914,10 @@ void func_8007F12C( menuWindow_t *win, s32 slot, s32 arg2 )
     which = arg2 != 0;
     ctx = D_800D2DB8;
     ctx->unk_25E8->unk_1C[id].unk_110[which].unk_4 = 4;
-    if ( win->unk_1C & 0x400 ) {
+    if ( win->flags & WINF_SELECT_ALL ) {
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_6 = -1;
     } else {
-        ctx->unk_25E8->unk_1C[id].unk_110[which].unk_6 = D_80134BD8.unk_0[win->unk_24[1]];
+        ctx->unk_25E8->unk_1C[id].unk_110[which].unk_6 = D_80134BD8.unk_0[win->cursor[1]];
     }
 }
 

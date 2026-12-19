@@ -16,9 +16,9 @@ Window handler 1 (open)
 */
 void func_8005D5F8( menuWindow_t *win )
 {
-    win->unk_20 = 300;
-    win->unk_24[0] = 0;
-    win->unk_22 = 0;
+    win->mode = 300;
+    win->cursor[0] = 0;
+    win->top = 0;
     func_80057DEC( win, D_800DC938, 2 );
 }
 
@@ -61,12 +61,12 @@ s32 func_8005D658( menuWindow_t *win )
     changed = 0;
     ch = &D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
     result = 0;
-    switch ( win->unk_20 ) {
+    switch ( win->mode ) {
     case 300:
-        prev = win->unk_24[0];
+        prev = win->cursor[0];
         switch ( func_80057FF0( win, 6, 6, 1, 0 ) ) {
         case -1:
-            cursor = win->unk_24[0];
+            cursor = win->cursor[0];
             if ( prev != cursor || func_80057238() != 0 ) {
                 changed = 1;
             }
@@ -76,7 +76,7 @@ s32 func_8005D658( menuWindow_t *win )
                 D_800D2C88 = 3;
             } else {
                 D_800D2C88 = 1;
-                if ( win->unk_24[0] == 5 ) {
+                if ( win->cursor[0] == 5 ) {
                     for ( slot = 0; slot < 5; slot++ ) {
                         if ( slot != 1 && slot != 4 ) {
                             func_80045BC0( win, D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2], slot );
@@ -92,35 +92,35 @@ s32 func_8005D658( menuWindow_t *win )
                             }
                         }
                     }
-                    win->unk_24[0] = 5;
+                    win->cursor[0] = 5;
                 } else {
-                    result = 0x40005;
-                    win->unk_20 = 301;
-                    D_800D2C58->unk_6 = win->unk_24[0];
+                    result = WINR_OPEN | 5;
+                    win->mode = 301;
+                    D_800D2C58->unk_6 = win->cursor[0];
                 }
             }
             break;
         case 2:
-            win->unk_20 = 300;
-            result = 0x20000;
+            win->mode = 300;
+            result = WINR_CLOSE;
             break;
         case 5:
             D_800D2C58->unk_2 = func_800584A8( D_800D2C58->unk_2, D_800D2E68 );
-            win->unk_24[0] = 0;
-            win->unk_22 = 0;
+            win->cursor[0] = 0;
+            win->top = 0;
             break;
         case 6:
             D_800D2C58->unk_2 = func_800584E0( D_800D2C58->unk_2, D_800D2E68 );
-            win->unk_24[0] = 0;
-            win->unk_22 = 0;
+            win->cursor[0] = 0;
+            win->top = 0;
             break;
         }
         break;
     case 301:
-        win->unk_20 = 300;
+        win->mode = 300;
         break;
     }
-    if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
+    if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
         if ( cursor == 5 || ch->unk_24[cursor] < 0 ) {
             text = D_80017EFC[cursor];
         } else {
@@ -170,11 +170,11 @@ s32 func_8005DA60( menuWindow_t *win, u_long *ot )
     RECT rect;
 
     ch = &D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
-    panel = &win->unk_0;
-    if ( win->unk_0.state == PANEL_OPEN ) {
-        func_80057ADC( ot, &win->unk_0 );
-        shade = win->unk_0.bright;
-        win->unk_0.bright = func_8005D9F4( win, shade );
+    panel = &win->panel;
+    if ( win->panel.state == PANEL_OPEN ) {
+        func_80057ADC( ot, &win->panel );
+        shade = win->panel.bright;
+        win->panel.bright = func_8005D9F4( win, shade );
         for ( i = 0; i < 5; i++ ) {
             func_80057310( 8, i * 16 + 16, 32, 8, 80, i * 8, 0x3C0, 0x107 );
         }
@@ -196,15 +196,15 @@ s32 func_8005DA60( menuWindow_t *win, u_long *ot )
         }
         func_80057424( 0x3C0, 0x100 );
         panel->bright = shade;
-        if ( win->unk_24[0] != 5 ) {
-            y = win->unk_24[0] * 16 + 12;
+        if ( win->cursor[0] != 5 ) {
+            y = win->cursor[0] * 16 + 12;
         } else {
             y = 106;
         }
-        if ( win->unk_20 == 300 ) {
+        if ( win->mode == 300 ) {
             func_800574CC( 8, y, 129, 12, 2 );
         }
-        if ( win->unk_20 == 301 ) {
+        if ( win->mode == 301 ) {
             func_800574CC( 8, y, 129, 12, 1 );
         }
     }
@@ -245,8 +245,8 @@ Window handler 1 (open)
 */
 void func_8005DE0C( menuWindow_t *win )
 {
-    win->unk_24[0] = 0;
-    win->unk_22 = 0;
+    win->cursor[0] = 0;
+    win->top = 0;
     func_80057DEC( win, D_800DC968, 2 );
     func_80045BC0( win, D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2], D_800D2C58->unk_6 );
     D_800D2F88 = 14;
@@ -288,50 +288,50 @@ s32 func_8005DEA8( menuWindow_t *win )
     changed = 0;
     result = 0;
     ch = &D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
-    prev = win->unk_24[0];
+    prev = win->cursor[0];
     switch ( func_80057FF0( win, D_800D2D5A, D_800D2F88, 1, 0 ) ) {
     case -1:
-        cursor = win->unk_24[0];
+        cursor = win->cursor[0];
         if ( prev != cursor || func_80057238() != 0 ) {
             changed = 1;
         }
         break;
     case 1:
-        slot = win->unk_24[0];
+        slot = win->cursor[0];
         D_800D2C88 = 1;
         func_80046EE0( ch, D_800D2C58->unk_6, D_80104E00[slot] != 0 ? D_8010E6C0[slot] : -1 );
         refresh = 1;
         // fall through
     case 2:
-        result = 0x20000;
+        result = WINR_CLOSE;
         break;
     case 5:
         refresh = 1;
         D_800D2C58->unk_2 = func_800584A8( D_800D2C58->unk_2, D_800D2E68 );
-        win->unk_24[0] = 0;
-        win->unk_22 = 0;
+        win->cursor[0] = 0;
+        win->top = 0;
         break;
     case 6:
         refresh = 1;
         D_800D2C58->unk_2 = func_800584E0( D_800D2C58->unk_2, D_800D2E68 );
-        win->unk_24[0] = 0;
-        win->unk_22 = 0;
+        win->cursor[0] = 0;
+        win->top = 0;
         break;
     }
     if ( refresh ) {
         func_80045BC0( win, D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2], D_800D2C58->unk_6 );
     }
-    if ( cursor >= 0 && !( win->unk_1C & 0x20000000 ) ) {
+    if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
         if ( D_80104E00[cursor] != 0 ) {
             text = D_80012B18[D_80133DD8.unk_174[D_8010E6C0[cursor]]];
         } else {
             text = NULL;
         }
-        func_8005715C( text, changed, win->unk_0.rect.x,
-                       win->unk_0.rect.y + win->unk_0.rect.h - 32, win->unk_0.rect.w, 32, PANELF_NO_SHADOW | PANELF_INSTANT );
+        func_8005715C( text, changed, win->panel.rect.x,
+                       win->panel.rect.y + win->panel.rect.h - 32, win->panel.rect.w, 32, PANELF_NO_SHADOW | PANELF_INSTANT );
         D_800D2F88 = 12;
-        if ( cursor - win->unk_22 >= 12 ) {
-            win->unk_22++;
+        if ( cursor - win->top >= 12 ) {
+            win->top++;
         }
     } else {
         func_80057208();
@@ -368,13 +368,13 @@ void func_8005E17C( menuWindow_t *win, u_long *ot )
 
     id = D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2];
     ch = &D_80133DD8.unk_14[id];
-    if ( win->unk_0.state == PANEL_OPEN ) {
-        func_80057ADC( ot, &win->unk_0 );
+    if ( win->panel.state == PANEL_OPEN ) {
+        func_80057ADC( ot, &win->panel );
         if ( D_800D2F88 < D_800D2D5A ) {
-            y = win->unk_24[0] * 12;
+            y = win->cursor[0] * 12;
             func_80057A7C( y * ( D_800D2F88 - 1 ) / ( D_800D2D5A - 1 ) + 12 );
         }
-        func_80046274( ch, D_800D2C58->unk_6, win->unk_24[0] );
+        func_80046274( ch, D_800D2C58->unk_6, win->cursor[0] );
         func_80057310( 14, 44, 16, 8, 40, 16, 0x3C0, 0x107 );
         func_80057310( 46, 21, 16, 8, 40, 0, 0x3C0, 0x107 );
         func_80057310( 46, 31, 16, 8, 40, 8, 0x3C0, 0x107 );
@@ -427,8 +427,8 @@ void func_8005E17C( menuWindow_t *win, u_long *ot )
         }
         func_80057424( 0x380, 0x100 );
         for ( i = 0; i < D_800D2F88; i++ ) {
-            if ( D_80104E00[i + win->unk_22] != 0 && i + win->unk_22 < 64 ) {
-                n = D_80133DD8.unk_174[D_8010E6C0[i + win->unk_22]];
+            if ( D_80104E00[i + win->top] != 0 && i + win->top < 64 ) {
+                n = D_80133DD8.unk_174[D_8010E6C0[i + win->top]];
                 func_80057310( 140, i * 12 + 12, 12, 12, n % 20 * 12, n / 20 * 12,
                                D_80011C3C[n]->unk_0 * 16, 0x1F3 );
             }
@@ -471,20 +471,20 @@ void func_8005E17C( menuWindow_t *win, u_long *ot )
         }
         D_800D2554.unk_0 = 8;
         for ( i = 0; i < D_800D2F88; i++ ) {
-            count = D_80104E00[i + win->unk_22];
-            if ( count != 0 && i + win->unk_22 < 64 ) {
+            count = D_80104E00[i + win->top];
+            if ( count != 0 && i + win->top < 64 ) {
                 func_80057704( 244, i * 12 + 13, D_800D2558, 0, "%2d", count );
             }
         }
         D_800D2554.unk_0 = -7;
         for ( i = 0; i < D_800D2F88; i++ ) {
-            if ( D_80104E00[i + win->unk_22] != 0 && i + win->unk_22 < 64 ) {
-                n = D_80133DD8.unk_174[D_8010E6C0[i + win->unk_22]];
+            if ( D_80104E00[i + win->top] != 0 && i + win->top < 64 ) {
+                n = D_80133DD8.unk_174[D_8010E6C0[i + win->top]];
                 func_80057704( 152, i * 12 + 13, D_800D2558, 0, D_80011C3C[n]->unk_1 );
             }
         }
         func_80057424( 0x3C0, 0x100 );
-        func_800574CC( 138, ( win->unk_24[0] - win->unk_22 ) * 12 + 12, 124, 12, 2 );
+        func_800574CC( 138, ( win->cursor[0] - win->top ) * 12 + 12, 124, 12, 2 );
         func_800574CC( 15, 60, 102, 21, 1 );
     }
 }

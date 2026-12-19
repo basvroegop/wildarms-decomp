@@ -1956,13 +1956,13 @@ s32 func_80056510( menuWindow_t *win, s32 (*fn)(), RECT *rect, s32 flags )
 {
     D_8012F978[D_800D2660] = win;
     D_8012FA18[D_800D2660] = D_800D2660;
-    func_8005529C( &win->unk_0, 0, rect, flags );
-    win->unk_1C = 0;
-    win->unk_20 = 0;
-    win->unk_22 = 0;
-    win->unk_24[1] = 0;
-    win->unk_24[0] = 0;
-    win->unk_18 = fn;
+    func_8005529C( &win->panel, 0, rect, flags );
+    win->flags = 0;
+    win->mode = 0;
+    win->top = 0;
+    win->cursor[1] = 0;
+    win->cursor[0] = 0;
+    win->dispatch = fn;
     fn( 0, win );
     return D_800D2660++;
 }
@@ -1974,7 +1974,7 @@ func_800565A8
 */
 void func_800565A8( s32 i )
 {
-    D_8012F978[i]->unk_1C &= ~0x20000000;
+    D_8012F978[i]->flags &= ~WINF_HOVER;
 }
 
 /*
@@ -1987,8 +1987,8 @@ void func_800565D0( s32 i, s32 x, s32 y )
     menuWindow_t *win;
 
     win = D_8012F978[i];
-    win->unk_0.rect.x = x - D_800D2CF0;
-    win->unk_0.rect.y = y - D_800D2CFC;
+    win->panel.rect.x = x - D_800D2CF0;
+    win->panel.rect.y = y - D_800D2CFC;
 }
 
 /*
@@ -2013,24 +2013,24 @@ s32 func_800565FC( s32 x, s32 y )
     for ( i = 0; i < D_800D2660; i++ ) {
         id = D_8012FA18[i];
         win = D_8012F978[id];
-        dx = ABS( x - ( win->unk_0.rect.x + win->unk_0.rect.w / 2 ) );
-        dy = ABS( y - ( win->unk_0.rect.y + win->unk_0.rect.h / 2 ) );
-        if ( win->unk_1C & 0x80000000 ) {
-            if ( !func_80055398( &win->unk_0 ) && dx < win->unk_0.rect.w / 2
-                 && dy < win->unk_0.rect.h / 2 && !hit ) {
+        dx = ABS( x - ( win->panel.rect.x + win->panel.rect.w / 2 ) );
+        dy = ABS( y - ( win->panel.rect.y + win->panel.rect.h / 2 ) );
+        if ( win->flags & WINF_SHOWN ) {
+            if ( !func_80055398( &win->panel ) && dx < win->panel.rect.w / 2
+                 && dy < win->panel.rect.h / 2 && !hit ) {
                 hit = id + 1;
-                win->unk_1C |= 0x20000000;
+                win->flags |= WINF_HOVER;
             } else {
-                win->unk_1C &= ~0x20000000;
+                win->flags &= ~WINF_HOVER;
             }
         } else {
-            win->unk_1C &= ~0x20000000;
+            win->flags &= ~WINF_HOVER;
         }
     }
     if ( hit ) {
         win = D_8012F978[hit - 1];
-        D_800D2CF0 = ABS( x - win->unk_0.rect.x );
-        D_800D2CFC = ABS( y - win->unk_0.rect.y );
+        D_800D2CF0 = ABS( x - win->panel.rect.x );
+        D_800D2CFC = ABS( y - win->panel.rect.y );
     }
     return -hit;
 }
@@ -2056,7 +2056,7 @@ void func_80056808( void )
     if ( D_800D2C50 & 4 ) {
         front = 0;
         for ( i = 0; i < D_800D2660; i++ ) {
-            if ( D_8012F978[D_8012FA18[i]]->unk_1C & 0x40000000 ) {
+            if ( D_8012F978[D_8012FA18[i]]->flags & WINF_FOCUS ) {
                 j = i;
                 id = D_8012FA18[i];
                 while ( j > front ) {
@@ -2068,7 +2068,7 @@ void func_80056808( void )
             }
         }
         for ( i = 0; i < D_800D2660; i++ ) {
-            if ( D_8012F978[D_8012FA18[i]]->unk_1C & 0x20000000 ) {
+            if ( D_8012F978[D_8012FA18[i]]->flags & WINF_HOVER ) {
                 j = i;
                 id = D_8012FA18[i];
                 while ( j > 0 ) {
@@ -2105,19 +2105,19 @@ void func_80056990( u_long *ot, s32 arg1 )
         D_800D2F04 = SetSp( 0x1F8003C0 );
         for ( i = 0; i < D_800D2660; i++ ) {
             win = D_8012F978[D_8012FA18[i]];
-            if ( win->unk_1C & 0x80000000 ) {
-                if ( win->unk_0.state == PANEL_OPEN ) {
-                    if ( win->unk_1C & 0x40000000 ) {
-                        win->unk_0.bright = 0x80;
+            if ( win->flags & WINF_SHOWN ) {
+                if ( win->panel.state == PANEL_OPEN ) {
+                    if ( win->flags & WINF_FOCUS ) {
+                        win->panel.bright = 0x80;
                     } else {
-                        win->unk_0.bright -= 8;
-                        if ( win->unk_0.bright < 0x60 ) {
-                            win->unk_0.bright = 0x60;
+                        win->panel.bright -= 8;
+                        if ( win->panel.bright < 0x60 ) {
+                            win->panel.bright = 0x60;
                         }
                     }
                 }
-                win->unk_18( 4, win, ot, arg1 );
-                win->unk_18( 5, win, ot, arg1 );
+                win->dispatch( WINMSG_DRAW, win, ot, arg1 );
+                win->dispatch( WINMSG_DRAW_PANELS, win, ot, arg1 );
             }
         }
         SetSp( D_800D2F04 );
@@ -2138,9 +2138,9 @@ s32 func_80056B0C( s32 x0, s32 y0, s32 x1, s32 y1 )
 
     for ( i = 0; i < D_800D2660; i++ ) {
         win = D_8012F978[i];
-        if ( ( win->unk_1C & 0x80000000 ) && win->unk_0.state == PANEL_OPEN
-             && win->unk_0.rect.x <= x0 && x1 <= win->unk_0.rect.x + win->unk_0.rect.w
-             && win->unk_0.rect.y <= y0 && y1 <= win->unk_0.rect.y + win->unk_0.rect.h ) {
+        if ( ( win->flags & WINF_SHOWN ) && win->panel.state == PANEL_OPEN
+             && win->panel.rect.x <= x0 && x1 <= win->panel.rect.x + win->panel.rect.w
+             && win->panel.rect.y <= y0 && y1 <= win->panel.rect.y + win->panel.rect.h ) {
             return 1;
         }
     }
@@ -2154,7 +2154,7 @@ func_80056BE0
 */
 s32 func_80056BE0( void )
 {
-    return D_8012F978[D_8012FA18[0]]->unk_0.rect.x;
+    return D_8012F978[D_8012FA18[0]]->panel.rect.x;
 }
 
 /*
@@ -2164,7 +2164,7 @@ func_80056C0C
 */
 s32 func_80056C0C( void )
 {
-    return D_8012F978[D_8012FA18[0]]->unk_0.rect.y;
+    return D_8012F978[D_8012FA18[0]]->panel.rect.y;
 }
 
 /*
@@ -2692,7 +2692,7 @@ void func_80057DEC( menuWindow_t *win, menuPanel_t *panels, s32 count )
     while ( --count >= 0 ) {
         func_8005530C( &panels[count], NULL, panels[count].flags );
     }
-    func_8005530C( &win->unk_0, NULL, win->unk_0.flags );
+    func_8005530C( &win->panel, NULL, win->panel.flags );
 }
 
 /*
@@ -2707,5 +2707,5 @@ void func_80057E68( menuWindow_t *win, menuPanel_t *panels, s32 count )
     while ( --count >= 0 ) {
         func_8005537C( &panels[count] );
     }
-    func_8005537C( &win->unk_0 );
+    func_8005537C( &win->panel );
 }
