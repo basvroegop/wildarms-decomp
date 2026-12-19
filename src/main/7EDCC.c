@@ -666,7 +666,7 @@ void func_80090C0C( s32 pad )
             D_800D2C6C->unk_4 = 0;
         }
         if ( D_800D2C6C->unk_2 == 4 && noRun ) {
-            D_800D2C64->unk_0 = 0;
+            D_800D2C64->shown = 0;
         }
         D_800D2C6C->unk_4 = ( D_800D2C6C->unk_4 + D_800D300C ) & 0x1F;
         for ( i = 0; i < 5; i++ ) {
@@ -737,13 +737,13 @@ void func_80090C0C( s32 pad )
             win->dispatch( WINMSG_OPEN, win );
         } else {
             if ( pad & 0x40000 ) {
-                D_800D2C64->unk_0 = 0;
+                D_800D2C64->shown = 0;
             }
-            if ( D_800D2C64->unk_0 >= 0 ) {
+            if ( D_800D2C64->shown >= 0 ) {
                 if ( pad & 0x10 ) {
                     Menu_OpenHelp( D_8001B000[D_8012F390[D_800D2C6C->unk_2].help],
                                    D_800D2C58->unk_0 != D_800D2C6C->unk_2
-                                       || D_800D2C64->unk_0 == 0,
+                                       || D_800D2C64->shown == 0,
                                    24, 190, 272, 32, PANELF_INSTANT );
                 } else if ( D_800D2C6C->unk_2 == 4 && noRun ) {
                     Menu_OpenHelp( D_80019DAC[noRun == 1 ? 28 : 6], 1, 24, 190, 272, 32,
@@ -837,7 +837,7 @@ void func_80090C0C( s32 pad )
             D_800D2C6C->unk_4 = 0;
         }
         if ( D_800D2C6C->unk_2 == 6 && ctx->unk_25E8->unk_1C[id].unk_FB ) {
-            D_800D2C64->unk_0 = 0;
+            D_800D2C64->shown = 0;
         }
         D_800D2C6C->unk_4 = ( D_800D2C6C->unk_4 + D_800D300C ) & 0x1F;
         for ( i = 5; i < 10; i++ ) {
@@ -971,12 +971,12 @@ void func_80090C0C( s32 pad )
             }
         }
         if ( pad & 0x40000 ) {
-            D_800D2C64->unk_0 = 0;
+            D_800D2C64->shown = 0;
         }
-        if ( D_800D2C64->unk_0 >= 0 ) {
+        if ( D_800D2C64->shown >= 0 ) {
             if ( pad & 0x10 ) {
                 Menu_OpenHelp( D_8001B000[D_8012F390[D_800D2C6C->unk_2].help],
-                               D_800D2C58->unk_0 != D_800D2C6C->unk_2 || D_800D2C64->unk_0 == 0,
+                               D_800D2C58->unk_0 != D_800D2C6C->unk_2 || D_800D2C64->shown == 0,
                                24, 190, 272, 32, PANELF_INSTANT );
             } else if ( D_800D2C6C->unk_2 == 6 && ctx->unk_25E8->unk_1C[id].unk_FB ) {
                 Menu_OpenHelp( D_8001D5F4, 1, 24, 190, 272, 32, PANELF_INSTANT );

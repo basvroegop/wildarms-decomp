@@ -8,17 +8,19 @@
 #include "main/menu_window.h"
 #include "main/game_state.h"
 
-// the message panel at D_801176F8 (through D_800D2C64; Menu_OpenHelp opens it)
+// the help panel at D_801176F8 (invented name, R7): the line under the menu that explains the
+// icon or entry under the cursor (D_800D2C64 points at it; Menu_OpenHelp opens it)
 typedef struct {
-    s16         unk_0;      // 1 while open, -1 closed (Menu_CloseHelp)
+    s16         shown;      // 1 while open, -1 closed (Menu_CloseHelp); Menu_DrawWindows draws
+                            // it while above 0
     u8          unk_2[0x2];
-    char        *unk_4;     // the message text
-    menuPanel_t  unk_8;
-} UnkStruct_801176F8;
+    char        *text;      // the help text
+    menuPanel_t panel;
+} menuHelp_t;
 
 // this unit's .data and .bss
-extern menuIconDesc_t     D_800C87F0[6];
-extern menuWindowDesc_t  D_800C885C[13];
+extern menuIconDesc_t       D_800C87F0[6];
+extern menuWindowDesc_t     D_800C885C[13];
 extern menuSpritePrims_t    D_800DC548[6];
 
 // this unit's .sbss commons (it reaches them through $gp). Units compiled against loose fields of
@@ -33,9 +35,9 @@ extern UnkStruct_800D2E04   D_800D2E0C;
 #endif
 
 // read only by this unit's C so far (owners open)
-extern menuSprite_t   D_8012F4A8[];
-extern UnkStruct_801176F8   D_801176F8;
-extern UnkStruct_801176F8   *D_800D2C64;
+extern menuSprite_t         D_8012F4A8[];
+extern menuHelp_t           D_801176F8;
+extern menuHelp_t           *D_800D2C64;
 
 // tested or set by Menu_RunMainMenu (owners open)
 extern s16 D_800D2C38;

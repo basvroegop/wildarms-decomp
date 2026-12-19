@@ -336,9 +336,9 @@ void Menu_InitMainMenu( void )
     }
 
     D_800D2C64 = &D_801176F8;
-    D_800D2C64->unk_0 = -1;
-    D_801176F8.unk_4 = NULL;
-    Menu_AddPanel( &D_801176F8.unk_8, 0, &D_800C885C[0].rect, PANELF_INSTANT );
+    D_800D2C64->shown = -1;
+    D_801176F8.text = NULL;
+    Menu_AddPanel( &D_801176F8.panel, 0, &D_800C885C[0].rect, PANELF_INSTANT );
 
     D_800D2C6C = &D_800D2E0C;
     D_800D2E0C.unk_0 = 0;
@@ -567,13 +567,13 @@ s32 Menu_RunMainMenu( s32 pad )
                     pad = 0;
                 }
                 if ( pad & 0x40000 ) {
-                    D_800D2C64->unk_0 = 0;
+                    D_800D2C64->shown = 0;
                 }
-                if ( D_800D2C64->unk_0 >= 0 ) {
+                if ( D_800D2C64->shown >= 0 ) {
                     if ( pad & 0x10 ) {
                         Menu_OpenHelp( D_80011B74[D_8012F4A8[D_800D2C6C->unk_2].help],
                                        D_800D2C58->unk_0 != D_800D2C6C->unk_2
-                                           || D_800D2C64->unk_0 == 0,
+                                           || D_800D2C64->shown == 0,
                                        24, 190, 272, 32, PANELF_INSTANT );
                     } else {
                         Menu_CloseHelp();

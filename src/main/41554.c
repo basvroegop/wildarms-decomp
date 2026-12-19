@@ -2105,7 +2105,7 @@ void Menu_DrawWindows( u_long *ot, s32 arg1 )
         return;
     }
     if ( D_800D2C50 & 4 ) {
-        if ( D_800D2C64->unk_0 > 0 ) {
+        if ( D_800D2C64->shown > 0 ) {
             Menu_DrawHelp( ot, arg1 );
         }
         D_800D2F04 = SetSp( 0x1F8003C0 );
@@ -2300,13 +2300,13 @@ void Menu_OpenHelp( char *text, s32 show, s32 x, s32 y, s32 w, s32 h, s32 flags 
 {
     RECT rect;
 
-    D_800D2C64->unk_0 = 1;
-    D_800D2C64->unk_4 = text;
+    D_800D2C64->shown = 1;
+    D_800D2C64->text = text;
     if ( show ) {
         Menu_DrawText( (u8 *)text, 0, 500, 30, 0, D_800D2558 | 0x300 );
     }
     setRECT( &rect, x, y, w, h );
-    Menu_OpenPanel( &D_800D2C64->unk_8, &rect, flags );
+    Menu_OpenPanel( &D_800D2C64->panel, &rect, flags );
 }
 
 /*
@@ -2316,8 +2316,8 @@ Menu_CloseHelp
 */
 void Menu_CloseHelp( void )
 {
-    D_800D2C64->unk_0 = -1;
-    Menu_ClosePanel( &D_800D2C64->unk_8 );
+    D_800D2C64->shown = -1;
+    Menu_ClosePanel( &D_800D2C64->panel );
 }
 
 /*
@@ -2327,7 +2327,7 @@ Menu_IsHelpClosed
 */
 s32 Menu_IsHelpClosed( void )
 {
-    return Menu_IsPanelClosed( &D_800D2C64->unk_8 );
+    return Menu_IsPanelClosed( &D_800D2C64->panel );
 }
 
 /*
@@ -2660,10 +2660,10 @@ Menu_DrawHelp
 */
 void Menu_DrawHelp( u_long *ot, s32 arg1 )
 {
-    Menu_SetDrawTarget( ot, &D_800D2C64->unk_8 );
+    Menu_SetDrawTarget( ot, &D_800D2C64->panel );
     Menu_DrawSprt( 16, 10, 240, 12, 0, 244, 960, 271 );
     Menu_SetTPage( 0, 500 );
-    Menu_DrawPanel( &D_800D2C64->unk_8, ot, arg1, 0 );
+    Menu_DrawPanel( &D_800D2C64->panel, ot, arg1, 0 );
 }
 
 /*
