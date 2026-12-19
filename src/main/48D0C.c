@@ -494,7 +494,8 @@ menuWindowHandler_t D_800C8948[6] = {
 ================
 Menu_PartyWindow
 
-Window message dispatcher: runs handler msg of D_800C8948
+Message dispatcher of the party window, D_8012F738[0]: picks a character for the menus of Skill,
+Equip, Auto Battle and Status, and the target of an item; runs handler msg of D_800C8948
 ================
 */
 void Menu_PartyWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )

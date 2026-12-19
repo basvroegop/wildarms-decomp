@@ -228,7 +228,7 @@ menuWindowHandler_t D_800C89C8[6] = {
 ================
 Menu_EquipWindow
 
-Window message dispatcher: runs handler msg of D_800C89C8
+Message dispatcher of the Equip window, D_8012F738[MENU_EQUIP]; runs handler msg of D_800C89C8
 ================
 */
 void Menu_EquipWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )

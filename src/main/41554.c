@@ -1287,7 +1287,7 @@ void func_8005523C( void )
 ================
 Menu_SetupPanel
 
-Places the panel at rect with the given flags; without flag 0x10 it starts closed (state 6).
+Places the panel at rect with the given flags; without PANELF_START_OPEN it starts closed.
 ================
 */
 void Menu_SetupPanel( menuPanel_t *panel, RECT *rect, s32 flags )
@@ -1357,7 +1357,7 @@ void Menu_OpenPanel( menuPanel_t *panel, RECT *rect, s32 flags )
 ================
 Menu_ClosePanel
 
-Starts closing the panel (state 4), unless it is closed already.
+Starts closing the panel (PANEL_CLOSING), unless it is closed already.
 ================
 */
 void Menu_ClosePanel( menuPanel_t *panel )
@@ -1381,7 +1381,7 @@ s32 Menu_IsPanelClosed( menuPanel_t *panel )
 ================
 Menu_PanelOpening
 
-Panel state 1: opens the panel, at once with flag 8.
+PANEL_OPENING: opens the panel, at once with PANELF_INSTANT.
 ================
 */
 void Menu_PanelOpening( menuPanel_t *panel )
@@ -1399,7 +1399,7 @@ void Menu_PanelOpening( menuPanel_t *panel )
 ================
 Menu_PanelFadeIn
 
-Panel state 2: fades the panel in.
+PANEL_FADE_IN: fades the panel in.
 ================
 */
 void Menu_PanelFadeIn( menuPanel_t *panel )
@@ -1416,7 +1416,7 @@ void Menu_PanelFadeIn( menuPanel_t *panel )
 ================
 Menu_PanelOpen
 
-Panel state 3: open.
+PANEL_OPEN.
 ================
 */
 void Menu_PanelOpen( menuPanel_t *panel )
@@ -1428,7 +1428,7 @@ void Menu_PanelOpen( menuPanel_t *panel )
 ================
 Menu_PanelClosing
 
-Panel state 4: closes the panel, at once with flag 8.
+PANEL_CLOSING: closes the panel, at once with PANELF_INSTANT.
 ================
 */
 void Menu_PanelClosing( menuPanel_t *panel )
@@ -1446,7 +1446,7 @@ void Menu_PanelClosing( menuPanel_t *panel )
 ================
 Menu_PanelFadeOut
 
-Panel state 5: fades the panel out.
+PANEL_FADE_OUT: fades the panel out.
 ================
 */
 void Menu_PanelFadeOut( menuPanel_t *panel )
@@ -1464,7 +1464,7 @@ void Menu_PanelFadeOut( menuPanel_t *panel )
 ================
 Menu_PanelClosed
 
-Panel state 6: closed.
+PANEL_CLOSED.
 ================
 */
 void Menu_PanelClosed( menuPanel_t *panel )
@@ -1706,7 +1706,7 @@ void Menu_UnhoverSprite( s32 i )
 ================
 Menu_HitSprite
 
-Finds the first shown sprite whose box holds x, y and marks it hovered (0x8000), clearing the
+Finds the first shown sprite whose box holds x, y and marks it SPRF_HOVER, clearing the
 mark on all others. Returns that sprite's index + 1 and keeps x, y relative to it in
 D_800D2CB0, D_800D2CB8; 0 when none.
 ================
@@ -1753,9 +1753,9 @@ s32 Menu_HitSprite( s32 x, s32 y )
 ================
 Menu_StepSprites
 
-Steps the sprites: a raised (0x4000) or hovered (0x8000) sprite moves to the front of the
-sprite order; a blinking one (0x2000) moves its brightness toward its target, a growing one
-(0x1000, 0x800) its width and height toward 16.
+Steps the sprites: a raised (SPRF_RAISE) or hovered (SPRF_HOVER) sprite moves to the front of the
+sprite order; a fading one (SPRF_FADE) moves its brightness toward its target, a growing one
+(SPRF_GROW_W, SPRF_GROW_H) its width and height toward 16.
 ================
 */
 void Menu_StepSprites( void )
@@ -1830,9 +1830,9 @@ INCLUDE_ASM("asm/main/nonmatchings/41554", Menu_DrawSprites);
 ================
 Menu_DrawSprites
 
-Draws the shown sprites (flag 1) into ot from their primitives of frame buffer buf: the icons
-(unless flag 2, semi-transparent with flag 4), sized around their centre, then the texture
-window, then the shades of the sprites with flag 8, a layer deeper unless hovered.
+Draws the shown sprites (SPRF_SHOWN) into ot from their primitives of frame buffer buf: the
+icons (unless SPRF_NO_ICON, semi-transparent with SPRF_SEMI), sized around their centre, then
+the texture window, then the shadows (SPRF_SHADOW), a layer deeper unless hovered.
 ================
 */
 void Menu_DrawSprites( u_long *ot, s32 buf )
@@ -1946,7 +1946,7 @@ void Menu_ClearWindows( void )
 ================
 Menu_AddWindow
 
-Adds the window to the window list, places its panel and sends it message 0 (set up). Returns
+Adds the window to the window list, places its panel and sends it WINMSG_SETUP. Returns
 the window's index in the list.
 
 BUG: the callers' prototype (menu_window.h) has an s16 flags and this definition an int, out of
@@ -2001,7 +2001,7 @@ void Menu_MoveWindow( s32 i, s32 x, s32 y )
 Menu_HitWindow
 
 Finds the first shown, unclosed window whose box holds x, y and marks it hovered
-(0x20000000), clearing the mark on all others. Returns minus (that window's index + 1) and keeps
+(WINF_HOVER), clearing the mark on all others. Returns minus (that window's index + 1) and keeps
 x, y relative to it in D_800D2CF0, D_800D2CFC; 0 when none.
 ================
 */
@@ -2044,8 +2044,8 @@ s32 Menu_HitWindow( s32 x, s32 y )
 ================
 Menu_SortWindows
 
-Reorders the window list D_8012FA18: windows with flag 0x40000000 move to the front, in their
-order, and the first window with flag 0x20000000 moves to the very front.
+Reorders the window list D_8012FA18: windows with WINF_FOCUS move to the front, in their
+order, and the first window with WINF_HOVER moves to the very front.
 ================
 */
 void Menu_SortWindows( void )
@@ -2091,8 +2091,9 @@ void Menu_SortWindows( void )
 ================
 Menu_DrawWindows
 
-Draws the windows in list order, on the scratchpad stack: each shown window (flag 0x80000000)
-gets messages 4 and 5 with the OT. An open window without flag 0x40000000 dims to 0x60.
+Draws the windows in list order, on the scratchpad stack: each shown window (WINF_SHOWN)
+gets WINMSG_DRAW and WINMSG_DRAW_PANELS with the OT. An open window without WINF_FOCUS dims to
+0x60.
 ================
 */
 void Menu_DrawWindows( u_long *ot, s32 arg1 )
@@ -2133,7 +2134,7 @@ void Menu_DrawWindows( u_long *ot, s32 arg1 )
 ================
 Menu_WindowCovers
 
-Returns 1 when an open window (flag 0x80000000, state 3) holds the box x0, y0 to x1, y1.
+Returns 1 when an open window (WINF_SHOWN, PANEL_OPEN) holds the box x0, y0 to x1, y1.
 ================
 */
 s32 Menu_WindowCovers( s32 x0, s32 y0, s32 x1, s32 y1 )

@@ -254,7 +254,7 @@ menuWindowHandler_t D_800C8AA0[6] = {
 ================
 Menu_StatusWindow
 
-Window message dispatcher: runs handler msg of D_800C8AA0
+Message dispatcher of the Status window, D_8012F738[MENU_STATUS]; runs handler msg of D_800C8AA0
 ================
 */
 void Menu_StatusWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
@@ -420,7 +420,8 @@ menuWindowHandler_t D_800C8AB8[6] = {
 ================
 Menu_AutoBattleWindow
 
-Window message dispatcher: runs handler msg of D_800C8AB8 (no panels, no rects)
+Message dispatcher of the Auto Battle window, D_8012F738[MENU_AUTO_BATTLE]; runs handler msg of
+D_800C8AB8 (no panels, no rects)
 ================
 */
 void Menu_AutoBattleWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
@@ -582,7 +583,8 @@ menuWindowHandler_t D_800C8AD0[6] = {
 ================
 Menu_OptionsWindow
 
-Window message dispatcher: runs handler msg of D_800C8AD0 (no panels, no rects)
+Message dispatcher of the Options window, D_8012F738[MENU_OPTIONS]; runs handler msg of D_800C8AD0
+(no panels, no rects)
 ================
 */
 void Menu_OptionsWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )

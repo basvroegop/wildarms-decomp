@@ -342,7 +342,8 @@ menuWindowHandler_t D_800C8960[6] = {
 ================
 Menu_ItemWindow
 
-Window message dispatcher: runs handler msg of D_800C8960 (no panels, no rects)
+Message dispatcher of the Item window, D_8012F738[MENU_ITEM]; runs handler msg of D_800C8960 (no
+panels, no rects)
 ================
 */
 void Menu_ItemWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
@@ -1075,7 +1076,7 @@ menuWindowHandler_t D_800C89A0[6] = {
 ================
 Menu_SkillWindow
 
-Window message dispatcher: runs handler msg of D_800C89A0
+Message dispatcher of the Skill window, D_8012F738[MENU_SKILL]; runs handler msg of D_800C89A0
 ================
 */
 void Menu_SkillWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
