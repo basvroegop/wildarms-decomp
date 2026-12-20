@@ -14,7 +14,7 @@
 extern s8               conditionSteps[3][16];  // .data (still asm): Game_RaiseLevelStats's
                                             // condition steps, by row (condition at 4, at 0, else)
 extern s16              D_800C8554[20];     // .data (still asm): x and z offsets of the 20
-extern s16              D_800C857C[20];     // effects func_8004AB98 starts around the leader
+extern s16              D_800C857C[20];     // effects Fld_RunTool starts around the leader
 extern RECT             D_800C85A4[];       // .data: the text box panel rects (41554); [3] the
                                             // choice panel's, [4]..[6] D_80117A18's ([4] and [5]
                                             // the timer without and with tenths)
@@ -23,15 +23,15 @@ extern s32              D_800D2624;
 extern s16              D_800D2628;
 extern s16              D_800D262A;
 extern s16              D_800D262C;
-extern s32              D_800D2630;         // returned by func_8004CF6C, -1 for none
-extern s32              D_800D2634;
-extern s32              D_800D2638;
+extern s32              currentArea;         // returned by Fld_GetArea, -1 for none
+extern s32              nextArea;
+extern s32              areaGlow;
 extern s32              D_800D263C;         // set by func_8003B11C (281D4)
 extern s32              D_800D2640;
 extern s16              D_800D2E54;         // .sbss common
 extern s32              D_800D2E24;         // .sbss common: a sound id (Fld_ScrSound)
 // .sbss commons this unit reaches through $gp (2D704 reaches some of them absolutely); cleared
-// together by func_8004A9F8. The counters of func_8004AB98's actions: D_800D2F1A the actor the
+// together by Fld_ResetTools. The counters of Fld_RunTool's actions: D_800D2F1A the actor the
 // leader touched (kind 3), D_800D2F1C and D_800D2F36 frames left (kinds 9 and 8)
 extern s16              D_800D2F1A;         // also 281D4
 extern s16              D_800D2F1C;
@@ -46,12 +46,12 @@ extern s16              D_800D2F38;
 extern s16              D_800D2F6C;
 extern s16              D_800D2F6E;
 extern s32              areaLeft;           // the current area's tile rectangle: left, top
-extern s32              areaTop;            // (func_8004CBFC; also 13CAC)
+extern s32              areaTop;            // (Fld_SelectArea; also 13CAC)
 extern s32              areaCols;           // columns
 extern s32              areaRows;           // rows
 extern s32              D_800D2CC0;         // where it is placed
 extern s32              D_800D2CC8;
-extern RECT             *textBoxRects;      // the text box's panel rects (func_8004BF6C)
+extern RECT             *textBoxRects;      // the text box's panel rects (Fld_SetupScriptTextBox)
 extern s32              textBoxColour;      // the text box's colour flags
 extern s32              D_800D2FB8;
 // read only by this unit's C so far (owners open: .sbss commons)
@@ -61,9 +61,9 @@ extern s16              drawRows;           // its rows + 1
 extern s16              viewCols;           // its columns
 extern s16              D_800D2E5C;         // the menu Fld_ScrOpenMenu opens
 extern s16              D_800D2E40;         // .sbss common defined here (Fld_ScrWait)
-extern s32              D_800D2E2C;         // indexes D_800C75E8 (func_8004BD4C)
+extern s32              D_800D2E2C;         // indexes D_800C75E8 (Fld_StartMap)
 extern u8               D_800D2DE0;         // .sbss common: nonzero clears the flags and script
-                                            // variables when a map starts (func_8004BD4C)
+                                            // variables when a map starts (Fld_StartMap)
 extern s32              D_8010E158;         // in the range of D_8010DFB8, like 2D704's
 extern s32              D_8010E15C;         // D_8010E160
 // D_800D3048: 33EE8 was compiled against another declaration, a larger object (decision R in
@@ -78,7 +78,7 @@ extern s32              pendingStartKinds[4];   // the waiting starts: actor kin
 extern s32              pendingStartFlags[4];   // flag to set,
 extern fldActor_t       *pendingStartActors[4]; // and actor
 extern u8               *D_800D2C80;        // .sbss commons defined here: parts of the map data
-extern u8               *D_800D2C74;        // (func_8004BBE4); func_80025208's -9 and -16
+extern u8               *D_800D2C74;        // (Fld_LoadMapData); func_80025208's -9 and -16
 
 // An item handler (the table itemUseFns, by item id: itemNames; invented names, R7): uses item id
 // in mode on the character target (-1 for all three); 0 when nothing changed, 1, or 2 once the
@@ -130,13 +130,13 @@ enum {
 //
 // 33EE8.c
 //
-void func_80044B08( fldBody_t *body, s32 *dx, s32 *dz );
-s32  func_80044BF4( fldBody_t *body, s32 mask, s32 *dx, s32 *dz );   // 1 + the actor hit
+void Fld_StopAtLeader( fldBody_t *body, s32 *dx, s32 *dz );
+s32  Fld_MoveAgainstActors( fldBody_t *body, s32 mask, s32 *dx, s32 *dz );   // 1 + the actor hit
 void func_80044F64( void );
 void func_80044F78( void );
 void func_80044F88( fldBody_t *body );
-s32  func_800452BC( gameState_t *game, s32 dir, s32 dx, s32 dz, s32 push );
-s32  func_800457C8( fldBody_t *body );     // 1 + the actor at body's place, or 0
+s32  Fld_TouchActors( gameState_t *game, s32 dir, s32 dx, s32 dz, s32 push );
+s32  Fld_FindActorAt( fldBody_t *body );     // 1 + the actor at body's place, or 0
 void func_800458BC( s32 slot );
 void Menu_DrawCharName( s32 slot );
 s32  Menu_FillSkillList( menuWindow_t *win, s32 slot );    // implicit int (no return value)
@@ -240,15 +240,15 @@ s32  Game_CastSpell( void );          // Game_UseItem for the battle handlers
 s32  Btl_IsMagicBlocked( btlCtx_t *ctx, btlUnit_t *unit );
 s32  Btl_CastSpell( btlCtx_t *ctx );            // the last handler's result (the callers drop it)
 s32  Spell_AbsorbMp( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
-void func_8004A9F8( void );
-s32  func_8004AA24( fldPlace_t *rec );
-void func_8004AA90( gameState_t *game, s32 kind );
-s32  func_8004AB98( gameState_t *game, s32 v, s32 *p ); // a step of Fld_RunPlayer's chain
+void Fld_ResetTools( void );
+s32  Fld_StartToolScript( fldPlace_t *rec );
+void Fld_StartTool( gameState_t *game, s32 kind );
+s32  Fld_RunTool( gameState_t *game, s32 v, s32 *p ); // a step of Fld_RunPlayer's chain
 void Fld_SetViewSize( s32 flags );
-void func_8004BBC4( void );
-void func_8004BBE4( void );
-void func_8004BD4C( void );
-void func_8004BF6C( void );
+void Fld_ResetAreaMove( void );
+void Fld_LoadMapData( void );
+void Fld_StartMap( void );
+void Fld_SetupScriptTextBox( void );
 s32  Fld_ScrSkipText( void );
 void Fld_ScrSkipMoves( void );
 s32  Fld_ScrGetActor( void );     // an actor id for Fld_GetActor (the callers do not sign-extend)
@@ -260,15 +260,15 @@ s32  Fld_ScrJump( void );
 s32  Fld_ScrBreak( void );
 s32  Fld_ScrIf( void );
 s32  Fld_ScrWhile( void );
-void func_8004CBFC( s32 area );
-void func_8004CC68( s32 n );
-void func_8004CD30( s32 area );
-void func_8004CDD0( s32 n );
-void func_8004CE8C( void );
-void func_8004CEF8( void );
-s32  func_8004CF6C( void );
-void func_8004CF78( s32 x, s32 z, s32 dir );
-void func_8004D000( s32 op );
+void Fld_SelectArea( s32 area );
+void Fld_SaveAreaTiles( s32 n );
+void Fld_RestoreAreaTiles( s32 area );
+void Fld_CopyAreaTiles( s32 n );
+void Fld_ChangeArea( void );
+void Fld_UpdateArea( void );
+s32  Fld_GetArea( void );
+void Fld_PlaceParty( s32 x, s32 z, s32 dir );
+void Fld_EnterLeaderRect( s32 op );
 s32  func_8004D5E0( s32 arg0 );
 s32  Fld_ScrShowActor( s32 op );
 s32  Fld_ScrMoves( void );

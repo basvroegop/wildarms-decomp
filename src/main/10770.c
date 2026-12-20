@@ -263,7 +263,7 @@ void func_80021904( void )
     func_80067698();
     func_80026938();
     func_80030058();
-    func_8004BF6C();
+    Fld_SetupScriptTextBox();
     func_8002DAC4();
 }
 
@@ -334,7 +334,7 @@ void func_8002198C( void )
             Snd_PlayMusic( 0x20000 );
             Snd_CloseMapVabs();
             func_800246CC();
-            func_8004BD4C();
+            Fld_StartMap();
             func_800247AC( 0 );
             func_8002B670();
             func_8002FAA8();
@@ -372,7 +372,7 @@ void func_8002198C( void )
         }
         func_8003000C();
         Fld_Init( 1 );
-        func_8004A9F8();
+        Fld_ResetTools();
         if ( D_800D2DD0 & 2 ) {
             func_800248B8();
             func_800248CC();

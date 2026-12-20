@@ -463,7 +463,7 @@ s32 Menu_RunMainMenu( s32 pad )
         switch ( menuRing->state ) {
         case 0:
             if ( !( D_800D2C50 & 0x60000006 ) && D_800D2C38 == 0 && D_8010DFB8.unk_D4 == 0
-                 && ( D_800D25FA | D_800D25FC ) == 0 && D_800D2638 == 0
+                 && ( D_800D25FA | D_800D25FC ) == 0 && areaGlow == 0
                  && gameState.player->act.state == 0 && D_800D2D44 == 0
                  && gameState.player->unk_F2 == 0
                  && ( gameState.player->lift.actor == 0

@@ -60,8 +60,8 @@ RECT D_800D2CA0;
 func_800248CC
 
 With D_800D2C68 set: unpacks resource -7 (Sys_LzExpand), sets up the layers again
-(Fld_LoadLayers) and, when there is one, the D_800D2630 entry (func_8004CC68, func_8004CDD0);
-then Fld_StartMapScript( 0 )
+(Fld_LoadLayers) and, when there is one, the currentArea entry (Fld_SaveAreaTiles,
+Fld_CopyAreaTiles); then Fld_StartMapScript( 0 )
 ================
 */
 void func_800248CC( void )
@@ -73,10 +73,10 @@ void func_800248CC( void )
         src = func_80025440( -7 );
         Sys_LzExpand( src, func_80025208( -7 ), 0 );
         Fld_LoadLayers();
-        n = func_8004CF6C();
+        n = Fld_GetArea();
         if ( n >= 0 ) {
-            func_8004CC68( n );
-            func_8004CDD0( n );
+            Fld_SaveAreaTiles( n );
+            Fld_CopyAreaTiles( n );
         }
         Fld_StartMapScript( 0 );
     }
@@ -163,7 +163,7 @@ void func_80024C40( s32 flag )
             } while ( i != 0 );
             Snd_PlayMusic( 0x18000 );
             func_800246CC();
-            func_8004BBE4();
+            Fld_LoadMapData();
             Snd_CloseMapVabs();
             func_800247AC( 0 );
             func_8002FAA8();
@@ -1382,8 +1382,8 @@ void Fld_InitLayers( void )
     viewMotion.shakeY.half.step = viewMotion.shakeY.half.start = 0;
     viewMotion.move.vx = viewMotion.move.vy = viewMotion.move.vz = 0;
     viewMotion.turn.vx = viewMotion.turn.vy = viewMotion.turn.vz = 0;
-    D_800D2638 = 0;
-    D_800D2634 = D_800D2630 = -1;
+    areaGlow = 0;
+    nextArea = currentArea = -1;
     currentRect = Fld_EnterRect( gameState.leader->body.x, gameState.leader->body.z );
     Fld_InitLayerPrims();
     for ( i = 0; i < fldLayerCount; i++, rec++ ) {
@@ -1771,7 +1771,7 @@ INCLUDE_ASM("asm/main/nonmatchings/13CAC", Fld_DrawLayer);
 ================
 Fld_DrawLayerGlow
 
-The layer drawing of Fld_DrawLayer with the glow of an area (D_800D2638): draws layer n's tile
+The layer drawing of Fld_DrawLayer with the glow of an area (areaGlow): draws layer n's tile
 rows (n 0: the scroll view, cols 20 or 21 by rows 14 or 15; n 1, 2: D_8012D288 window n - 1)
 from the grid points rec->unk_3C into the pools after what they hold: the base tiles into
 D_800EB9D8, the upper tiles into D_800E1140's quads (kind 0x2000, with their depth) or
@@ -1846,7 +1846,7 @@ void Fld_DrawLayerGlow( fldLayer_t *rec, s32 buf, u32 n )
     count = &D_8012D750[n][buf];
     entry = &D_800E1140[n].unk_4[*count];
     depth = &D_800E1140[n].unk_5004[*count];
-    glow = D_800D2638;
+    glow = areaGlow;
     ft4 = &D_800EB9D8[buf][0][D_8012D800[n][buf] + D_8012D780[n][buf]];
     ft4Flag = &D_80104F70[buf][0][D_8012D800[n][buf] + D_8012D780[n][buf]];
     top = &D_80106538[buf][0][D_8012DB00[n][buf] + D_8012DAA8[n][buf]];
@@ -1861,8 +1861,8 @@ void Fld_DrawLayerGlow( fldLayer_t *rec, s32 buf, u32 n )
     map = rec->cells;
     tiles = rec->tiles;
     pts = rec->gridXY;
-    from0 = D_800D2630;
-    from1 = D_800D2634;
+    from0 = currentArea;
+    from1 = nextArea;
     areaX = D_800D2CC0;
     areaY = D_800D2CC8;
     srcX = areaLeft;
@@ -2455,8 +2455,8 @@ s32 Fld_UpdateLayers( s32 arg0 )
     if ( !( D_800D2C50 & 0x40000000 ) ) {
         D_800D2F04 = SetSp( 0x1F8003C0 );
         buf = D_80104F00.unk_8;
-        if ( D_800D2638 != 0 ) {
-            func_8004CEF8();
+        if ( areaGlow != 0 ) {
+            Fld_UpdateArea();
         }
         for ( rec = fldLayers, i = 0; i < fldLayerCount; i++, rec++ ) {
             if ( rec->flags & LAYERF_FADE_OUT ) {
@@ -2504,7 +2504,7 @@ s32 Fld_UpdateLayers( s32 arg0 )
                         D_8012D790[i][buf] = 0;
                         if ( worldMode ) {
                             Fld_DrawWorldLayer( rec, buf, i );
-                        } else if ( D_800D2638 ) {
+                        } else if ( areaGlow ) {
                             Fld_DrawLayerGlow( rec, buf, i );
                         } else {
                             Fld_DrawLayer( rec, buf, i );

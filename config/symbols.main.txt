@@ -1488,6 +1488,10 @@ scriptResult = 0x800D2D98;
 gameFlags = 0x80104570;
 // the map's script state (fldMap_t; boot and opening have stand-ins)
 fldMap = 0x8012D108;
+// 33EE8 (lane 114): the areas (the current one, the next, the glow between them)
+currentArea = 0x800D2630;
+nextArea = 0x800D2634;
+areaGlow = 0x800D2638;
 // @@GLOBALS112
 
 // ===== Game functions with invented names (R7) =====
@@ -2040,6 +2044,28 @@ Game_ChangeItem = 0x80051568; // type:func
 Game_SetFlag = 0x80050DC0; // type:func
 Game_ClearFlag = 0x80050E04; // type:func
 Game_TestFlag = 0x80050E4C; // type:func
+// 33EE8 (lane 114): the field's contact tests, the tools, the map start and the areas
+Fld_StopAtLeader = 0x80044B08; // type:func
+Fld_MoveAgainstActors = 0x80044BF4; // type:func
+Fld_TouchActors = 0x800452BC; // type:func
+Fld_FindActorAt = 0x800457C8; // type:func
+Fld_ResetTools = 0x8004A9F8; // type:func
+Fld_StartToolScript = 0x8004AA24; // type:func
+Fld_StartTool = 0x8004AA90; // type:func
+Fld_RunTool = 0x8004AB98; // type:func
+Fld_ResetAreaMove = 0x8004BBC4; // type:func
+Fld_LoadMapData = 0x8004BBE4; // type:func
+Fld_StartMap = 0x8004BD4C; // type:func
+Fld_SetupScriptTextBox = 0x8004BF6C; // type:func
+Fld_SelectArea = 0x8004CBFC; // type:func
+Fld_SaveAreaTiles = 0x8004CC68; // type:func
+Fld_RestoreAreaTiles = 0x8004CD30; // type:func
+Fld_CopyAreaTiles = 0x8004CDD0; // type:func
+Fld_ChangeArea = 0x8004CE8C; // type:func
+Fld_UpdateArea = 0x8004CEF8; // type:func
+Fld_GetArea = 0x8004CF6C; // type:func
+Fld_PlaceParty = 0x8004CF78; // type:func
+Fld_EnterLeaderRect = 0x8004D000; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

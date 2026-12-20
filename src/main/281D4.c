@@ -151,21 +151,21 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 )
         hold = D_800C7C9C[pl->act.kind];
         flags = D_800C7C6C[pl->act.kind][dir];
         switch ( pl->act.kind ) {
-        case 2:
+        case TOOL_SKATES:
             if ( !( pl->dash.state < 2 && pl->dash.stage == 2 )
                  && pl->dash.speed < D_800D2D16 ) {
                 pose = D_800C787C[dir];
                 flags = D_800C7894[dir];
             }
             break;
-        case 3:
+        case TOOL_P_GLOVE:
             if ( !D_800D2F1A ) {
                 pose += 3;
             } else if ( Fld_GetActor( D_800D2F1A - 1 )->flags & 1 ) {
                 pose += 3;
             }
             break;
-        case 6:
+        case TOOL_GRAPPLE:
             if ( D_800D2F18 == 2 ) {
                 pose = D_800C778C[dir];
                 flags = D_800C77A4[dir];
@@ -297,10 +297,10 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 )
         reset = 0;
         if ( fldMap.script == NULL ) {
             if ( lead->touched ) {
-                if ( pl->act.kind != 6 ) {
+                if ( pl->act.kind != TOOL_GRAPPLE ) {
                     reset = ( lead->unk_2C & 1 ) ? 0 : -1;
                 }
-            } else if ( pl->act.kind != 6 || D_800D2F18 != 2 ) {
+            } else if ( pl->act.kind != TOOL_GRAPPLE || D_800D2F18 != 2 ) {
                 reset = -1;
             }
             if ( reset ) {
@@ -379,7 +379,7 @@ Fld_MoveActor
 
 Moves actor a frame along its direction (one of 8, the direction / 3) at its speed unk_24, in
 1/4096 tiles: the whole part is the step, which the collision tests (func_80044360, and with
-flags 0x40000200 func_80044BF4) may cut; the fraction is kept
+flags 0x40000200 Fld_MoveAgainstActors) may cut; the fraction is kept
 ================
 */
 void Fld_MoveActor( fldActor_t *actor )
@@ -399,7 +399,7 @@ void Fld_MoveActor( fldActor_t *actor )
             if ( actor->body.flags & 0x10000000 ) {
                 actor->stepX = actor->stepZ = 0;
             } else {
-                func_80044BF4( &actor->body, 0, &actor->stepX, &actor->stepZ );
+                Fld_MoveAgainstActors( &actor->body, 0, &actor->stepX, &actor->stepZ );
             }
         }
     }
@@ -1161,8 +1161,8 @@ void Fld_PlaceActor( s32 id, s32 x, s32 z, s16 dir, s16 layer, s16 arg5, s16 sta
             actor->state = state;
         }
         actor->timer = 0;
-        if ( func_8004CF6C() >= 0 && ( x != -1 || z != -1 ) ) {
-            func_8003B068( actor, func_8004CF6C() );
+        if ( Fld_GetArea() >= 0 && ( x != -1 || z != -1 ) ) {
+            func_8003B068( actor, Fld_GetArea() );
         }
     }
 }
@@ -1807,8 +1807,8 @@ With timer unk_8E set: counts a positive one down, sets the step size unk_24 (0x
 0x400 by flag 0x20000000 while negative), steps through Fld_MoveActor and applies unk_94, unk_98
 (sound 0x36 at count 7). Then, unless flag 0x40000000 holds it, it tests the four corner tiles:
 with all four 0x20 or 0x30 the actor takes its definition's animation unk_6; else the actor it
-touches (func_800457C8) gets Fld_StartActorScript 0x1E5 (script variable 15 this actor's kind), and
-0x1E6 once it leaves. A finished actor takes its definition's state and step size again
+touches (Fld_FindActorAt) gets Fld_StartActorScript 0x1E5 (script variable 15 this actor's
+kind), and 0x1E6 once it leaves. A finished actor takes its definition's state and step size again
 ================
 */
 void func_8003CBCC( fldActor_t *actor )
@@ -1870,8 +1870,8 @@ void func_8003CBCC( fldActor_t *actor )
             func_8003BADC( actor );
             Fld_SetActorAnim( actor, actor->def->unk_6, 0 );
         } else if ( gameState.player->act.state == 0
-                    || gameState.player->act.kind != 9 ) {
-            hit = func_800457C8( &actor->body );
+                    || gameState.player->act.kind != TOOL_WATCH ) {
+            hit = Fld_FindActorAt( &actor->body );
             if ( hit != 0 ) {
                 D_800D2620 = 0;
                 D_8010DFB8.unk_0[15].n = actor->def->unk_A;
@@ -2059,7 +2059,7 @@ void Fld_UpdateActors( void )
         }
         if ( ( state == 1 || state == 3 ) && !( flags & 0x100 )
              && ( actor->stepX | actor->stepZ ) != 0 ) {
-            func_80044B08( &actor->body, &actor->stepX, &actor->stepZ );
+            Fld_StopAtLeader( &actor->body, &actor->stepX, &actor->stepZ );
         }
         if ( actor->body.flags & 0x1000 ) {
             if ( D_8011FB08.unk_8 != 0 ) {
@@ -2201,7 +2201,7 @@ s32 Fld_RunActors( s32 arg0 )
 Fld_DrawActors
 
 Draws the actors: each shown one (body flags 0x2 and one of 0x30001, not 0x40000000, playing an
-entry) gets its layer, its fade colour (D_800D2638) or func_800343C8's, and moves the
+entry) gets its layer, its fade colour (areaGlow) or func_800343C8's, and moves the
 D_8012D288 window it carries (0x10000, 0x20000); state 8 draws with the layer's view scaled by
 unk_86/unk_88, flag 0x40 with it scaled by the growing unk_7C/unk_80; state 4 draws D_80104610
 over it
@@ -2222,9 +2222,9 @@ void Fld_DrawActors( u_long *ot, s32 buf )
     s32                 i;
     s32                 y;
 
-    fade = D_800D2638;
+    fade = areaGlow;
     n = D_800D2D1C;
-    t = D_800D2634;
+    t = nextArea;
     win0 = &D_8012D288[0];
     win1 = &D_8012D288[1];
     for ( i = 0, actor = D_80120350; i < n; i++, actor++ ) {

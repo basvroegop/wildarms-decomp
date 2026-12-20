@@ -32,7 +32,7 @@ u16 D_800D3048;
 func_8003E324
 
 Frees the D_8012DEA8 records (with keep > 0, not those of kinds 12, 13 and 15), clears
-D_800D2F8C, D_800D2E20, D_800D2E4C and D_800D2DCC, sets D_800D2CBC and runs func_8004A9F8
+D_800D2F8C, D_800D2E20, D_800D2E4C and D_800D2DCC, sets D_800D2CBC and runs Fld_ResetTools
 ================
 */
 void func_8003E324( s32 keep )
@@ -50,7 +50,7 @@ void func_8003E324( s32 keep )
     D_800D2E4C = 0;
     D_800D2DCC = 0;
     D_800D2CBC = 1;
-    func_8004A9F8();
+    Fld_ResetTools();
 }
 
 /*
@@ -431,7 +431,7 @@ void func_8003F0B0( unk8012DEA8_t *rec )
         anim->hold++;
     } else if ( ( ( D_800D2C50 & 0x2 ) && body->flags == 0 )
                 || ( gameState.player->act.state != 0
-                     && gameState.player->act.kind == 9 ) ) {
+                     && gameState.player->act.kind == TOOL_WATCH ) ) {
         anim->hold++;
     }
 }
@@ -1153,7 +1153,7 @@ void func_80040D98( unk8012DEA8_t *rec )
                 place->body.fracX %= 16;
                 place->body.fracZ %= 16;
                 if ( gameState.player->unk_F2 == 0 ) {
-                    hit = func_80044BF4( &place->body, 0x88000000, &dx, &dz );
+                    hit = Fld_MoveAgainstActors( &place->body, 0x88000000, &dx, &dz );
                     if ( hit > 0 ) {
                         place->touched = hit;
                         actor = Fld_GetActor( hit - 1 );
@@ -1459,7 +1459,7 @@ void func_80041AE8( unk8012DEA8_t *rec )
                 place->body.fracX %= 16;
                 place->body.fracZ %= 16;
                 if ( rec->unk_68 == 0 ) {
-                    hit = func_80044BF4( &place->body, 0, &dx, &dz );
+                    hit = Fld_MoveAgainstActors( &place->body, 0, &dx, &dz );
                     if ( hit > 0 ) {
                         place->touched = hit;
                         actor = Fld_GetActor( hit - 1 );

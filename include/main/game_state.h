@@ -265,6 +265,23 @@ typedef struct {
     u8      unk_33;
 } gameChar_t;
 
+// the tools (toolNames ids; four per character, the owner is id / 4): gameChar_t.tools and the
+// kind of the player's action (fldPlayer_t.act, Fld_RunTool; its sound is the id + 10)
+enum {
+    TOOL_BOMBS,
+    TOOL_RADAR,
+    TOOL_SKATES,
+    TOOL_P_GLOVE,
+    TOOL_HANPAN,
+    TOOL_LIGHTER,
+    TOOL_GRAPPLE,
+    TOOL_GUITAR,
+    TOOL_TEAR,
+    TOOL_WATCH,
+    TOOL_VASE,
+    TOOL_WAND
+};
+
 // Record passed to func_800A8950 (97C70) and Game_GetEquipStat (33EE8): nine s16 values from 0x0C,
 // five s16 slots from 0x24 (-1 empty). Its offsets are those of gameChar_t; whether it is one
 // is open
@@ -485,10 +502,10 @@ typedef struct {
 } fldPlayerMode_t;
 
 // the action the player record runs at fldPlayer_t.act (invented names, R7): started by
-// func_8004AA90, stepped by func_8004AB98, which reaches both halves through a pointer to it
+// Fld_StartTool, stepped by Fld_RunTool, which reaches both halves through a pointer to it
 typedef struct {
     s16     state;          // its state: 0 none, 1 starting; -1, -2 running; 2, 3 ending
-    s16     kind;           // its kind, 0..11 (func_8004AB98 switches on it; 2 and 6 hold the
+    s16     kind;           // its kind, 0..11 (Fld_RunTool switches on it; 2 and 6 hold the
                             // player, 9 holds the script starts)
 } fldAct_t;
 
@@ -779,15 +796,15 @@ typedef struct {
 
 // target of fldMap.header: the map's header (placeholder names, R7)
 typedef struct {
-    u8      unk_0;          // passed to Fld_SetViewSize (func_8004BD4C)
+    u8      unk_0;          // passed to Fld_SetViewSize (Fld_StartMap)
     u8      unk_1;          // words per entry of a layer's unk_28 (func_8002F130)
-    u8      unk_2;          // nonzero: the map has resource -4's second part (func_8004BBE4)
+    u8      unk_2;          // nonzero: the map has resource -4's second part (Fld_LoadMapData)
     s8      unk_3[3];       // per party slot: the character id a new party starts with, < 0
                             // for none (Fld_Init)
     u8      unk_6[3];       // per character id: the actor kind of a character not in the party
                             // (Fld_PlaceActors)
     u8      unk_9;          // Fld_PlaceActors, Fld_RunPlayer, Fld_ScrWindow
-    u16     unk_A;          // copied to D_80134248..D_80134250 (func_8004BD4C)
+    u16     unk_A;          // copied to D_80134248..D_80134250 (Fld_StartMap)
     u16     unk_C;
     u16     unk_E;
     u8      unk_10;         // 4A38C tests it for 0
@@ -916,7 +933,7 @@ typedef struct {
     u8  unk_3;                  // z to
 } UnkRegion_8012D184;
 
-// The 32 0x20-byte records D_800D2D38 points at: part of the map data (func_8004BBE4 sets
+// The 32 0x20-byte records D_800D2D38 points at: part of the map data (Fld_LoadMapData sets
 // D_800D2D38 from the map's pointer table), run by the map's exec (func_8002FB14,
 // func_8002FD50; placeholder names, R7)
 typedef struct {
@@ -1097,7 +1114,7 @@ extern u8               D_800D2CAC[2];      // what func_80080B90 (6C9EC) copies
 extern s32              leaderTrailX[16];
 extern s32              leaderTrailZ[16];
 
-// Three halfwords set by 33EE8's func_8004BD4C (owner open). One object: Gfx_ResetView (13CAC)
+// Three halfwords set by 33EE8's Fld_StartMap (owner open). One object: Gfx_ResetView (13CAC)
 // does not move the load of [1] above its store, func_800313FC (1EEF4) steps all three against
 // a table of 6-byte records (D_800C75E8), and 1EEF4's handlers load [2] after their member
 // stores, as for an array element. func_800313FC moves each one step a frame towards its

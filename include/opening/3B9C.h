@@ -117,7 +117,7 @@ extern u_long           D_801DDA38[RING_SIZE * 512]; // the sample's Ring_Buff
 //
 // 3B9C.c
 //
-s32  func_8004CF6C( void );
+s32  Fld_GetArea( void );
 void func_800248B8( void );
 void func_800248CC( void );
 void func_80025504( void );

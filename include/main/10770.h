@@ -86,7 +86,7 @@ extern volatile u32     D_800D300C;         // .sbss common; volatile: two loads
 extern u32              D_800C75AC[7];      // .data: the text palette (Menu_RenderGlyph)
 extern s32              D_800C75C8[8];      // .data: the font CLUT rows (Menu_Printf)
 extern s16              D_800C75E8[][3];    // .data: three halfwords per record for D_800D2D9C
-                                            // (33EE8's func_8004BD4C, 1EEF4's func_800313FC,
+                                            // (33EE8's Fld_StartMap, 1EEF4's func_800313FC,
                                             // which reaches [i][2] as D_800C75EC); [1][2] is
                                             // the D_800D2D9C[2] threshold of 2D704's func_800437C0
 extern char             **D_800C75FC[3];    // .data: the name tables armNames, fastDrawNames,

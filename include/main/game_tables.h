@@ -205,7 +205,7 @@ typedef struct {
 } itemName_t;
 
 // 0x0E-byte records, 15 entries scanned by 4F968's page 10; 1EEF4's func_800349A4 reads the six
-// halfwords of record D_800D2D0C as three pairs: the first goes to func_8004CF78, the other two
+// halfwords of record D_800D2D0C as three pairs: the first goes to Fld_PlaceParty, the other two
 // to records 0 and 1 at gameState.vehicles (their x, z)
 typedef struct {
     u8  unk_0;

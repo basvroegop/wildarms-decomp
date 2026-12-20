@@ -63,12 +63,12 @@ u8                  *D_80176A3C;
 
 /*
 ================
-func_8004CF6C
+Fld_GetArea
 
-Stands in for main's func_8004CF6C: none
+Stands in for main's Fld_GetArea: none
 ================
 */
-s32 func_8004CF6C( void )
+s32 Fld_GetArea( void )
 {
     return -1;
 }

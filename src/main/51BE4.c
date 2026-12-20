@@ -362,7 +362,7 @@ void Snd_StartTrack( sndTrack_t *track, s32 alt )
                 data = func_80025208( -16 );
                 Sys_LzExpand( (s32 *)( data + offsets[mapVabCount + track->tune] ),
                                func_80025208( -12 ), 0 );
-                if ( func_8004CF6C() >= 0 ) {
+                if ( Fld_GetArea() >= 0 ) {
                     func_800248B8();
                     func_800248CC();
                 }
@@ -376,7 +376,7 @@ void Snd_StartTrack( sndTrack_t *track, s32 alt )
                 if ( track->tune == 0 ) {
                     depth = 0x20;
                 }
-                if ( func_8004CF6C() >= 0 ) {
+                if ( Fld_GetArea() >= 0 ) {
                     func_800248B8();
                     func_800248CC();
                 }

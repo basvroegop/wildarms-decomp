@@ -887,7 +887,7 @@ s32 func_800313FC( gameState_t *game, s32 v, s32 *p )
                 n = ABS( pl->vehicle );
                 actor = Fld_GetActor( n - 1 );
                 game->leader->body.dir = actor->body.facing;
-                func_8004CF78( actor->body.x, actor->body.z, -1 );
+                Fld_PlaceParty( actor->body.x, actor->body.z, -1 );
                 D_800D25EC = 1;
                 if ( pl->vehicleKind == 2 ) {
                     game->player->dir = game->leader->body.dir;
@@ -1352,7 +1352,7 @@ s32 func_800329B8( gameState_t *game, s32 v, s32 *p )
          || pl->unk_F2 != 0 ) {
         return v;
     }
-    if ( ( worldMode & 1 ) || ( pl->act.state != 0 && pl->act.kind == 2 ) ) {
+    if ( ( worldMode & 1 ) || ( pl->act.state != 0 && pl->act.kind == TOOL_SKATES ) ) {
         D_80117A34 = 0;
         D_80117A38[0] = 0;
     } else {
@@ -1537,7 +1537,7 @@ void func_80033134( gameState_t *game, s32 shakeX, s32 shakeY, s32 n )
     if ( pl->unk_148 != 0 && n < 0 ) {
         return;
     }
-    if ( pl->act.state != 0 && pl->act.kind != 2 ) {
+    if ( pl->act.state != 0 && pl->act.kind != TOOL_SKATES ) {
         return;
     }
     if ( D_800D2D44 ) {
@@ -1859,7 +1859,7 @@ void func_80033AF4( gameState_t *game )
         game->player->anim.flags &= ~0x4;
         if ( game->player->act.state != 0 ) {
             game->player->act.state = 0;
-            func_8004A9F8();
+            Fld_ResetTools();
             game->leader->body.flags |= 0x4;
         }
     }
@@ -2331,7 +2331,8 @@ s32 func_800345E4( gameState_t *game, s32 v, s32 *p )
             return v;
         }
         if ( pl->act.state == 0
-             || ( pl->act.kind != 2 && ( pl->act.kind != 6 || D_800D2F18 != 2 ) ) ) {
+             || ( pl->act.kind != TOOL_SKATES
+                  && ( pl->act.kind != TOOL_GRAPPLE || D_800D2F18 != 2 ) ) ) {
             func_8003301C( game, D_80011AB0[n - 1], 20 );
         }
     }
@@ -2358,7 +2359,7 @@ s32 func_800346DC( gameState_t *game, s32 v, s32 *p )
     }
     dir = ( pl->attr >> 13 ) & 7;
     if ( dir != 0 && pl->knock.state == 0 && ( pl->unk_E0 == 0 || pl->unk_E0 >= 4 )
-         && ( pl->act.state == 0 || pl->act.kind != 2 ) ) {
+         && ( pl->act.state == 0 || pl->act.kind != TOOL_SKATES ) ) {
         switch ( dir ) {
         case 1:
             D_800D25FA = 0;
@@ -2410,7 +2411,7 @@ void func_80034898( gameState_t *game )
     func_80034048( game );
     func_800335C4( game );
     pl = game->player;
-    if ( pl->act.state != 0 && pl->act.kind == 2 ) {
+    if ( pl->act.state != 0 && pl->act.kind == TOOL_SKATES ) {
         pl->act.state = 0;
     }
 }
@@ -2493,7 +2494,7 @@ s32 func_800349A4( gameState_t *game, s32 v, s32 *p )
             break;
         }
         if ( worldMode != 0 ) {
-            func_8004CF78( D_800186CC[D_800D2D0C].unk_2, D_800186CC[D_800D2D0C].unk_4, 12 );
+            Fld_PlaceParty( D_800186CC[D_800D2D0C].unk_2, D_800186CC[D_800D2D0C].unk_4, 12 );
             if ( worldMode & 1 ) {
                 x = D_800186CC[D_800D2D0C].unk_6;
                 z = D_800186CC[D_800D2D0C].unk_8;
@@ -2520,9 +2521,9 @@ s32 func_800349A4( gameState_t *game, s32 v, s32 *p )
             game->unk_470 = game->unk_464;
             game->unk_474 = game->unk_468;
             game->unk_478 = game->unk_46C;
-            func_8004CF78( game->unk_470, game->unk_474, game->unk_478 );
+            Fld_PlaceParty( game->unk_470, game->unk_474, game->unk_478 );
         }
-        func_8004D000( 0 );
+        Fld_EnterLeaderRect( 0 );
         if ( worldMode == 0 ) {
             Fld_StartCommonScript( 9 );
         }
@@ -2997,14 +2998,14 @@ void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 wa
             }
         }
         if ( !( rec->body.flags & 0x100 ) ) {
-            if ( func_80044BF4( &rec->body, 0, dx, dz ) && func_80033358( game ) ) {
+            if ( Fld_MoveAgainstActors( &rec->body, 0, dx, dz ) && func_80033358( game ) ) {
                 func_80033134( game, x, z, 1 );
             }
-            if ( func_800452BC( game, dir, *dx, *dz, walk ) && func_80033358( game ) ) {
+            if ( Fld_TouchActors( game, dir, *dx, *dz, walk ) && func_80033358( game ) ) {
                 func_80033134( game, x, z, 1 );
-                if ( pl->act.kind == 2 ) {
+                if ( pl->act.kind == TOOL_SKATES ) {
                     if ( pl->act.state == -2 ) {
-                        func_8004AA24( game->leader );
+                        Fld_StartToolScript( game->leader );
                     }
                 } else if ( rec->touched != 0 ) {
                     actor = Fld_GetActor( rec->touched - 1 );
@@ -3417,7 +3418,7 @@ s32 Fld_MoveLeader( gameState_t *game, s32 v, s32 walk )
             dz = pos->body.z - D_8011FB08.unk_A;
         }
     }
-    if ( pl->act.kind == 6 && D_800D2F18 == 2 && !( D_800D2C50 & 0x60000006 ) ) {
+    if ( pl->act.kind == TOOL_GRAPPLE && D_800D2F18 == 2 && !( D_800D2C50 & 0x60000006 ) ) {
         pl->stepX = D_800D2DFC;
         pl->stepZ = D_800D2E0A;
     }
@@ -3572,7 +3573,7 @@ s32 Fld_RunPlayer( s32 v )
             }
             ch = &game->chars[game->party.ids[0]];
             if ( D_800D2D44 ) {
-                func_8004AA90( game, ch->tools[ch->tool] );
+                Fld_StartTool( game, ch->tools[ch->tool] );
                 v = 0;
                 walk = 0;
             }
@@ -3584,7 +3585,7 @@ s32 Fld_RunPlayer( s32 v )
                 D_800D2D44 = 1;
             }
             v = func_80031E64( game, v, &walk );
-            v = func_8004AB98( game, v, &walk );
+            v = Fld_RunTool( game, v, &walk );
             v = func_800329B8( game, v, &walk );
             v = func_800333DC( game, v, &walk );
             v = func_80033600( game, v, &walk );
