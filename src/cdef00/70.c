@@ -21,69 +21,69 @@ The spawner: starts D_80180548.unk_5 effect records of kind unk_18, each of unk_
 a record could not be started, else 1
 ================
 */
-s32 func_8017C070( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+s32 func_8017C070( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    UnkEffectEntry_80087A74 entries[16];
+    btlEffectEntry_t entries[16];
     UnkModel_800789BC       *model;
     UnkObj_800A17F0         *obj;
-    UnkEffectEntry_80087A74 *entry;
-    UnkEffect_800877E8      *effect;
+    btlEffectEntry_t *entry;
+    btlEffect_t             *effect;
     s32                     i;
     s32                     j;
     s32                     id;
 
     for ( i = 0; i < D_80180548.unk_4; i++ ) {
-        entries[i].unk_0 = D_80180548.unk_6;
+        entries[i].flags = D_80180548.unk_6;
         entries[i].unk_1 = D_80180548.unk_7;
         if ( !( D_80180548.unk_0 & 0x1000000 ) ) {
-            entries[i].unk_4.from = Btl_GetUnitMove( unit )->pos;
-            entries[i].unk_4.to = Btl_GetUnitMove( target )->pos;
-            Btl_AddPos( &entries[i].unk_4.from, func_80071A94( unit ) );
-            Btl_AddPos( &entries[i].unk_4.to, func_80071A94( target ) );
+            entries[i].move.from = Btl_GetUnitMove( unit )->pos;
+            entries[i].move.to = Btl_GetUnitMove( target )->pos;
+            Btl_AddPos( &entries[i].move.from, func_80071A94( unit ) );
+            Btl_AddPos( &entries[i].move.to, func_80071A94( target ) );
             if ( D_80180548.unk_0 & 0x10000000 ) {
-                entries[i].unk_4.from.vy += func_80071AF4( unit ) * D_80180548.unk_14;
+                entries[i].move.from.vy += func_80071AF4( unit ) * D_80180548.unk_14;
             }
             if ( D_80180548.unk_0 & 0x20000000 ) {
-                entries[i].unk_4.to.vy += func_80071AF4( target ) * D_80180548.unk_16;
+                entries[i].move.to.vy += func_80071AF4( target ) * D_80180548.unk_16;
             }
         } else {
-            entries[i].unk_4.from = *D_80180548.unk_1C;
-            entries[i].unk_4.to = *D_80180548.unk_20;
-            entries[i].unk_4.pos = *D_80180548.unk_1C;
+            entries[i].move.from = *D_80180548.unk_1C;
+            entries[i].move.to = *D_80180548.unk_20;
+            entries[i].move.pos = *D_80180548.unk_1C;
         }
         if ( D_80180548.unk_0 & 0x2000000 ) {
-            entries[i].unk_4.to.vx += ( 0x40 - ( rand() & 0x7F ) ) << 8;
-            entries[i].unk_4.to.vy += ( 0x40 - ( rand() & 0x7F ) ) << 8;
+            entries[i].move.to.vx += ( 0x40 - ( rand() & 0x7F ) ) << 8;
+            entries[i].move.to.vy += ( 0x40 - ( rand() & 0x7F ) ) << 8;
         }
         if ( D_80180548.unk_0 & 0x40000000 ) {
-            entries[i].unk_4.left = D_80180548.unk_8 + D_80180548.unk_9 * i +
+            entries[i].move.left = D_80180548.unk_8 + D_80180548.unk_9 * i +
                                  rand() % ( D_80180548.unk_9 >> 2 );
         } else {
-            entries[i].unk_4.left = D_80180548.unk_9;
+            entries[i].move.left = D_80180548.unk_9;
         }
-        entries[i].unk_4.frames = D_80180548.unk_8;
-        entries[i].unk_4.ease = D_80180548.unk_A;
+        entries[i].move.frames = D_80180548.unk_8;
+        entries[i].move.ease = D_80180548.unk_A;
     }
     for ( j = 0; j < D_80180548.unk_5; j++ ) {
         id = func_800A1C6C( ctx, D_80180548.unk_18, D_80180548.unk_4, entries );
         if ( id >= 0 ) {
             effect = &D_800D2CDC[id];
             if ( D_80180548.unk_0 & 0x80000000 ) {
-                effect->unk_6 = D_80180548.unk_B * i;
+                effect->timer = D_80180548.unk_B * i;
             } else {
-                effect->unk_6 = D_80180548.unk_B;
+                effect->timer = D_80180548.unk_B;
             }
             D_8012D3F0[id].unk_0 = unit;
             D_8012D3F0[id].unk_4 = target;
             D_8012D3F0[id].unk_8 = D_80180548.unk_0;
             D_8012D3F0[id].unk_C = D_80180548.unk_C;
             D_8012D3F0[id].unk_10 = D_80180548.unk_10;
-            entry = effect->unk_8;
+            entry = effect->entries;
             if ( D_80180548.unk_0 & 0xC000000 ) {
                 // BUG: j, the record counter, is also the counter of this loop (R36: retail keeps
                 // both in one register, so after a record with models the loop goes on from its
                 // entry count)
-                for ( j = 0; j < effect->unk_4; j++, entry++ ) {
+                for ( j = 0; j < effect->count; j++, entry++ ) {
                     if ( func_800A1778( entry, &model, &obj ) ) {
                         if ( D_80180548.unk_0 & 0x4000000 ) {
                             model->unk_4.rot.vx = D_801804E0.vx;
@@ -196,9 +196,9 @@ decision Y: pos = who; who = NULL: who is not a unit here, so the target is NULL
 (US and EU exact; no other form is)
 ================
 */
-void func_8017C7DC( UnkCtx_80071C48 *ctx, void *who, s32 arg2, s32 flags )
+void func_8017C7DC( btlCtx_t *ctx, void *who, s32 arg2, s32 flags )
 {
-    UnkUnit_80071C48 *target;
+    btlUnit_t *target;
     VECTOR           *pos;
 
     if ( flags & 0x1000000 ) {
@@ -235,9 +235,9 @@ decision Y: pos = who; who = NULL: who is not a unit here, so the target is NULL
 (US and EU exact; no other form is)
 ================
 */
-void func_8017C8AC( UnkCtx_80071C48 *ctx, void *who, s32 flags, s32 arg3, s32 arg4 )
+void func_8017C8AC( btlCtx_t *ctx, void *who, s32 flags, s32 arg3, s32 arg4 )
 {
-    UnkUnit_80071C48 *target;
+    btlUnit_t *target;
     VECTOR           *pos;
 
     if ( flags & 0x1000000 ) {
@@ -274,7 +274,7 @@ func_80180490 tests it, and retail leaves $v0 alone after the call). cdef01's fu
 the same function (effect 0x57A)
 ================
 */
-s32 func_8017C980( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, VECTOR *pos, s32 arg3, s32 arg4,
+s32 func_8017C980( btlCtx_t *ctx, btlUnit_t *unit, VECTOR *pos, s32 arg3, s32 arg4,
                    s32 arg5, s32 arg6, s32 flags )
 {
     D_80180548.unk_18 = 0x386;
@@ -303,7 +303,7 @@ Command callback: light vectors D_801804D0 (0x1000, 0x1000, 0x2000), then spawns
 from unit's place (plus its offset and D_800C962C) to target's place plus its offset
 ================
 */
-void func_8017CA40( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+void func_8017CA40( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     VECTOR pos[2];
 
@@ -338,7 +338,7 @@ void func_8017CA40( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C
 func_8017CC10
 ================
 */
-void func_8017CC10( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+void func_8017CC10( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     func_800641E0( 9 );
     func_800A2194( ctx, target, 0x10, 4, 8, 0x50, 0x50 );
@@ -352,19 +352,19 @@ Shows func_800A1BB0's kind 4, 0x49 for 0x46 frames at unit's place plus its offs
 D_800C962C
 ================
 */
-void func_8017CC70( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
+void func_8017CC70( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    UnkEffectEntry_80087A74 entry;
+    btlEffectEntry_t entry;
     // EU (cdk) keeps the same 0x20 above entry (make eucheck: source); func_8017CA40 and
     // func_8017CD4C use their pos[2]. R36: declared, unused
     VECTOR                  pos[2];
 
-    entry.unk_4.from = Btl_GetUnitMove( unit )->pos;
-    Btl_AddPos( &entry.unk_4.from, func_80071A94( unit ) );
-    entry.unk_4.from.vx += D_800C962C.vx;
-    entry.unk_4.from.vy += D_800C962C.vy;
-    entry.unk_4.from.vz += D_800C962C.vz;
-    func_800A1BB0( ctx, 4, 0x49, entry.unk_4.from, 0x46 );
+    entry.move.from = Btl_GetUnitMove( unit )->pos;
+    Btl_AddPos( &entry.move.from, func_80071A94( unit ) );
+    entry.move.from.vx += D_800C962C.vx;
+    entry.move.from.vy += D_800C962C.vy;
+    entry.move.from.vz += D_800C962C.vz;
+    func_800A1BB0( ctx, 4, 0x49, entry.move.from, 0x46 );
 }
 
 /*
@@ -376,7 +376,7 @@ spawns effect 0x387
 from unit's place (plus its offset and D_800C962C) to target's place plus its offset
 ================
 */
-void func_8017CD4C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+void func_8017CD4C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     VECTOR pos[2];
 
@@ -416,7 +416,7 @@ from unit's place (plus its offset and D_800C962C) to target's place plus its of
 arg3 and unk_B arg3 * 5
 ================
 */
-void func_8017CF30( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target,
+void func_8017CF30( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
                     s32 arg3 )
 {
     VECTOR pos[2];
@@ -455,7 +455,7 @@ Command callback: light vectors D_801804D0 (0x1000, 0x1000, 0x1000), then spawns
 from unit to target
 ================
 */
-void func_8017D110( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+void func_8017D110( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     func_8017C610( 0x1000, 0x1000, 0x1000, 0, 0, 0 );
     D_80180548.unk_0 = 0xC000201;
@@ -482,7 +482,7 @@ Command callback: light vectors D_801804D0 (0x1000, 0x1000, 0x1000), then spawns
 on unit
 ================
 */
-void func_8017D204( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target )
+void func_8017D204( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     func_8017C610( 0x1000, 0x1000, 0x1000, 0, 0, 0 );
     D_80180548.unk_0 = 0xC000201;
@@ -509,13 +509,13 @@ Turns model to face along the entry's move, from its start unk_1C to its end unk
 offsets rx, ry and rz (4096 to the turn)
 ================
 */
-void func_8017D2EC( UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz )
+void func_8017D2EC( btlEffectEntry_t *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz )
 {
     btlMove_t *move;
     s32 yaw;
     s32 pitch;
 
-    move = &entry->unk_4;
+    move = &entry->move;
     yaw = ratan2( move->from.vx / 256 - move->to.vx / 256,
                   move->from.vz / 256 - move->to.vz / 256 ) + 0x800;
     pitch = ratan2( move->to.vy / 256 - move->from.vy / 256,
@@ -532,13 +532,13 @@ func_8017D4B0
 func_8017D2EC with the pitch the other way
 ================
 */
-void func_8017D4B0( UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz )
+void func_8017D4B0( btlEffectEntry_t *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz )
 {
     btlMove_t *move;
     s32 yaw;
     s32 pitch;
 
-    move = &entry->unk_4;
+    move = &entry->move;
     yaw = ratan2( move->from.vx / 256 - move->to.vx / 256,
                   move->from.vz / 256 - move->to.vz / 256 ) + 0x800;
     pitch = ratan2( move->from.vy / 256 - move->to.vy / 256,
@@ -556,7 +556,7 @@ Scatters the entry's move around pos: on each axis a random offset of up to 31 u
 mode at the start and end and times 4 or 1 (by mode) further on to the start point unk_1C.
 ================
 */
-void func_8017D674( UnkEffectEntry_80087A74 *entry, VECTOR pos, s32 mode )
+void func_8017D674( btlEffectEntry_t *entry, VECTOR pos, s32 mode )
 {
     s32 kx;
     s32 ky;
@@ -585,8 +585,8 @@ void func_8017D674( UnkEffectEntry_80087A74 *entry, VECTOR pos, s32 mode )
     } else {
         d = -( m << 8 );
     }
-    entry->unk_4.from.vx = entry->unk_4.pos.vx = pos.vx + d * mode;
-    entry->unk_4.to.vx = entry->unk_4.pos.vx + d * kx;
+    entry->move.from.vx = entry->move.pos.vx = pos.vx + d * mode;
+    entry->move.to.vx = entry->move.pos.vx + d * kx;
 
     r = rand();
     m = r & 0x1F;
@@ -595,8 +595,8 @@ void func_8017D674( UnkEffectEntry_80087A74 *entry, VECTOR pos, s32 mode )
     } else {
         d = -( m << 8 );
     }
-    entry->unk_4.from.vy = entry->unk_4.pos.vy = pos.vy + d * mode;
-    entry->unk_4.to.vy = entry->unk_4.pos.vy + d * ky;
+    entry->move.from.vy = entry->move.pos.vy = pos.vy + d * mode;
+    entry->move.to.vy = entry->move.pos.vy + d * ky;
 
     r = rand();
     m = r & 0x1F;
@@ -605,8 +605,8 @@ void func_8017D674( UnkEffectEntry_80087A74 *entry, VECTOR pos, s32 mode )
     } else {
         d = -( m << 8 );
     }
-    entry->unk_4.from.vz = entry->unk_4.pos.vz = pos.vz + d * mode;
-    entry->unk_4.to.vz = entry->unk_4.pos.vz + d * kz;
+    entry->move.from.vz = entry->move.pos.vz = pos.vz + d * mode;
+    entry->move.to.vz = entry->move.pos.vz + d * kz;
 }
 
 /*
@@ -623,73 +623,73 @@ steps and places its move and turns its model; once the timer is out the models 
 The record ends when no model is left, and takes one from D_800D3034
 ================
 */
-void func_8017D7F0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+void func_8017D7F0( btlCtx_t *ctx, btlEffect_t *rec )
 {
     VECTOR                  pos;
-    UnkEffectEntry_80087A74 *entry;
+    btlEffectEntry_t *entry;
     UnkModel_800789BC       *model;
     UnkObj_800A17F0         *obj;
     btlMove_t        *move;
     s32                     i;
     s32                     live;
 
-    switch ( rec->unk_0 ) {
+    switch ( rec->step ) {
     case 1:
-        if ( rec->unk_6 != 0 ) {
-            rec->unk_6--;
+        if ( rec->timer != 0 ) {
+            rec->timer--;
             break;
         }
-        rec->unk_0++;
-        entry = rec->unk_8;
+        rec->step++;
+        entry = rec->entries;
         // R36: copied and never read, as retail (a dead store to the stack)
-        pos = rec->unk_8[0].unk_4.pos;
-        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
-            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+        pos = rec->entries[0].move.pos;
+        for ( i = 0; i < rec->count; i++, entry++ ) {
+            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
                 func_80078A7C( entry->unk_2, entry->unk_1 );
                 model->unk_1 |= 0x1;
                 model->unk_1 |= 0x4;
                 model->unk_1 |= 0x20;
                 model->unk_2 = D_8012D3F0[rec - D_800D2CDC].unk_C;
                 model->unk_4.scale.vx = model->unk_4.scale.vy = model->unk_4.scale.vz = 0x600;
-                func_8017D674( entry, entry->unk_4.pos,
+                func_8017D674( entry, entry->move.pos,
                                ( D_8012D3F0[rec - D_800D2CDC].unk_8 & 0x20 ) != 0 );
                 if ( D_8012D3F0[rec - D_800D2CDC].unk_8 & 0x10 ) {
-                    entry->unk_4.pos = entry->unk_4.from;
-                    entry->unk_4.from = entry->unk_4.to;
+                    entry->move.pos = entry->move.from;
+                    entry->move.from = entry->move.to;
                     if ( D_8012D3F0[rec - D_800D2CDC].unk_8 & 0x8 ) {
-                        entry->unk_4.from.vy = MIN( entry->unk_4.pos.vy, entry->unk_4.to.vy );
-                        entry->unk_4.to.vy = MAX( entry->unk_4.pos.vy, entry->unk_4.to.vy );
+                        entry->move.from.vy = MIN( entry->move.pos.vy, entry->move.to.vy );
+                        entry->move.to.vy = MAX( entry->move.pos.vy, entry->move.to.vy );
                     } else {
-                        entry->unk_4.from.vy = MAX( entry->unk_4.pos.vy, entry->unk_4.to.vy );
-                        entry->unk_4.to.vy = MIN( entry->unk_4.pos.vy, entry->unk_4.to.vy );
+                        entry->move.from.vy = MAX( entry->move.pos.vy, entry->move.to.vy );
+                        entry->move.to.vy = MIN( entry->move.pos.vy, entry->move.to.vy );
                     }
                 } else if ( D_8012D3F0[rec - D_800D2CDC].unk_8 & 0x8 ) {
-                    entry->unk_4.pos = entry->unk_4.from;
-                    entry->unk_4.from = entry->unk_4.to;
-                    entry->unk_4.to = entry->unk_4.pos;
+                    entry->move.pos = entry->move.from;
+                    entry->move.from = entry->move.to;
+                    entry->move.to = entry->move.pos;
                 }
-                entry->unk_4.frames = 20;
-                entry->unk_4.left = 20;
-                Btl_PlaceView( &entry->unk_4, &model->unk_4 );
-                rec->unk_6 = 20;
+                entry->move.frames = 20;
+                entry->move.left = 20;
+                Btl_PlaceView( &entry->move, &model->unk_4 );
+                rec->timer = 20;
             }
         }
         break;
     case 2:
         live = 0;
-        if ( rec->unk_6 < 0x7D00 ) {
-            rec->unk_6--;
+        if ( rec->timer < 0x7D00 ) {
+            rec->timer--;
         }
-        entry = rec->unk_8;
-        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
-            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                move = &entry->unk_4;
+        entry = rec->entries;
+        for ( i = 0; i < rec->count; i++, entry++ ) {
+            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->move;
                 Btl_StepMove( move );
                 Btl_PlaceView( move, &model->unk_4 );
                 model->unk_4.rot.vz += 0x100;
                 if ( model->unk_0 ) {
-                    if ( rec->unk_6 <= 0 ) {
-                        entry->unk_0 &= ~0x1;
+                    if ( rec->timer <= 0 ) {
+                        entry->flags &= ~0x1;
                         model->unk_0 = 0;
                     } else {
                         live++;
@@ -698,7 +698,7 @@ void func_8017D7F0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             }
         }
         if ( !live ) {
-            rec->unk_0 = 0;
+            rec->step = 0;
             D_800D3034--;
         }
         break;
@@ -720,7 +720,7 @@ go back
 cdef01 func_8017DBC8 is the same function
 ================
 */
-void func_8017DCDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+void func_8017DCDC( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps 16 bytes below model (make eucheck: the frame matches EU's with it; the
     // rest of the US gap is 2.7.2's own); a VECTOR, as the place its sibling func_8017D7F0
@@ -730,28 +730,28 @@ void func_8017DCDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     UnkObj_800A17F0         *obj;
     s32                     live;
     s32                     n = rec - D_800D2CDC;
-    UnkUnit_80071C48        *unit = D_8012D3F0[n].unk_0;
+    btlUnit_t               *unit = D_8012D3F0[n].unk_0;
     s32                     flags = D_8012D3F0[n].unk_8;
     s32                     step = D_8012D3F0[n].unk_10;
-    UnkEffectEntry_80087A74 *entry;
+    btlEffectEntry_t *entry;
     btlMove_t        *move;
     s32                     i;
 
     move = NULL;
-    switch ( rec->unk_0 ) {
+    switch ( rec->step ) {
     case 1:
-        if ( rec->unk_6 != 0 ) {
-            rec->unk_6--;
+        if ( rec->timer != 0 ) {
+            rec->timer--;
             break;
         }
-        entry = rec->unk_8;
+        entry = rec->entries;
         if ( flags & 0x4 ) {
             func_800890F8( func_80071AAC( unit ), D_801804A8, D_801804C8 );
         }
         live = 0;
-        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
-            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                move = &entry->unk_4;
+        for ( i = 0; i < rec->count; i++, entry++ ) {
+            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->move;
                 func_80078A7C( entry->unk_2, entry->unk_1 );
                 if ( flags & 0x1 ) {
                     model->unk_1 |= 0x1;
@@ -762,8 +762,8 @@ void func_8017DCDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                     D_801804CC.b = 0;
                 }
                 live++;
-                if ( i == rec->unk_4 - 1 ) {
-                    rec->unk_0++;
+                if ( i == rec->count - 1 ) {
+                    rec->step++;
                 }
             }
         }
@@ -775,15 +775,15 @@ void func_8017DCDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             func_80079FA8( ctx, move->pos );
         }
         if ( !live ) {
-            rec->unk_0 = 0;
+            rec->step = 0;
             D_800D3034--;
         }
         break;
     case 2:
-        entry = rec->unk_8;
-        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
-            if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                move = &entry->unk_4;
+        entry = rec->entries;
+        for ( i = 0; i < rec->count; i++, entry++ ) {
+            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->move;
                 Btl_PlaceView( move, &model->unk_4 );
                 if ( i == 0 ) {
                     if ( D_801804CC.r != 0 && D_801804CC.r < 0x80 ) {
@@ -797,7 +797,7 @@ void func_8017DCDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                     }
                 }
                 if ( D_800D3034 == 1 ) {
-                    entry->unk_0 &= ~0x1;
+                    entry->flags &= ~0x1;
                     model->unk_0 = 0;
                 }
             }
@@ -808,7 +808,7 @@ void func_8017DCDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
         }
         if ( D_800D3034 == 1 ) {
             D_800D3034--;
-            rec->unk_0 = 0;
+            rec->step = 0;
             if ( ( flags & 0x2 ) && move != NULL ) {
                 func_800889E8( ctx, 0x20, 6 );
                 func_80079FE4( ctx, 0x20 );
@@ -832,21 +832,21 @@ func_8017E32C; with bit 0x200000 a y distance below 0 moves the start along and 
 as far, and one above 0 moves the end the other way. Returns 1
 ================
 */
-s32 func_8017E1FC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, UnkEffectEntry_80087A74 *entry,
+s32 func_8017E1FC( btlCtx_t *ctx, btlEffect_t *rec, btlEffectEntry_t *entry,
                    s32 i )
 {
     s32 n = rec - D_800D2CDC;
     s32 flags = D_8012D3F0[n].unk_10;
-    UnkUnit_80071C48 *unit = D_8012D3F0[n].unk_0;
+    btlUnit_t *unit = D_8012D3F0[n].unk_0;
     s32 nx;
     s32 ny;
     s32 nz;
     s32 d;
 
     if ( D_8012D3F0[n].unk_8 & 0x40000 ) {
-        entry->unk_4.from = Btl_GetUnitMove( unit )->pos;
+        entry->move.from = Btl_GetUnitMove( unit )->pos;
     }
-    entry->unk_4.to = entry->unk_4.from;
+    entry->move.to = entry->move.from;
     if ( flags & 0xF00 ) {
         if ( flags & 0x800 ) {
             d = -( ( ( flags >> 8 ) & 7 ) << 6 );
@@ -857,9 +857,9 @@ s32 func_8017E1FC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, UnkEffectEntry
                 d -= rand() % ( nx << 7 );
             }
         }
-        entry->unk_4.to.vx += d << 8;
+        entry->move.to.vx += d << 8;
         if ( flags & 0x40000 ) {
-            entry->unk_4.from.vx = entry->unk_4.to.vx;
+            entry->move.from.vx = entry->move.to.vx;
         }
     }
     if ( flags & 0xF0 ) {
@@ -874,15 +874,15 @@ s32 func_8017E1FC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, UnkEffectEntry
         }
         if ( flags & 0x200000 ) {
             if ( d < 0 ) {
-                entry->unk_4.from.vy += d << 8;
-                entry->unk_4.to.vy = entry->unk_4.from.vy + ( d << 8 );
+                entry->move.from.vy += d << 8;
+                entry->move.to.vy = entry->move.from.vy + ( d << 8 );
             } else {
-                entry->unk_4.to.vy -= d << 8;
+                entry->move.to.vy -= d << 8;
             }
         } else {
-            entry->unk_4.to.vy += d << 8;
+            entry->move.to.vy += d << 8;
             if ( flags & 0x20000 ) {
-                entry->unk_4.from.vy = entry->unk_4.to.vy;
+                entry->move.from.vy = entry->move.to.vy;
             }
         }
     }
@@ -896,9 +896,9 @@ s32 func_8017E1FC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, UnkEffectEntry
                 d -= rand() % ( nz << 7 );
             }
         }
-        entry->unk_4.to.vz += d << 8;
+        entry->move.to.vz += d << 8;
         if ( flags & 0x10000 ) {
-            entry->unk_4.from.vz = entry->unk_4.to.vz;
+            entry->move.from.vz = entry->move.to.vz;
         }
     }
     return 1;
@@ -915,55 +915,55 @@ moves (func_8017C6DC) and places it, and drops it when its frames or the object'
 out. The record ends when no entry is left, and takes one from D_800D3034
 ================
 */
-void func_8017E4E0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+void func_8017E4E0( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    UnkEffectEntry_80087A74 *entry;
+    btlEffectEntry_t *entry;
     UnkModel_800789BC       *model;
     UnkObj_800A17F0         *obj;
     btlMove_t        *move;
     s32                     i;
     s32                     live;
 
-    if ( rec->unk_0 == 1 ) {
-        if ( rec->unk_6 != 0 ) {
-            rec->unk_6--;
+    if ( rec->step == 1 ) {
+        if ( rec->timer != 0 ) {
+            rec->timer--;
             return;
         }
-        entry = rec->unk_8;
+        entry = rec->entries;
         live = 0;
-        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
-            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+        for ( i = 0; i < rec->count; i++, entry++ ) {
+            if ( ( entry->flags & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
                 func_800A17F0( entry, obj, entry->unk_1, 0 );
-                entry->unk_4.left = entry->unk_4.frames + i;
+                entry->move.left = entry->move.frames + i;
                 live++;
-                if ( i == rec->unk_4 - 1 ) {
-                    rec->unk_0++;
+                if ( i == rec->count - 1 ) {
+                    rec->step++;
                 }
             }
         }
         if ( !live ) {
-            rec->unk_0 = 0;
+            rec->step = 0;
             D_800D3034--;
         }
     } else {
-        entry = rec->unk_8;
+        entry = rec->entries;
         live = 0;
-        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
-            if ( ( entry->unk_0 & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
-                move = &entry->unk_4;
-                if ( entry->unk_4.left != 0 ) {
-                    entry->unk_4.left--;
+        for ( i = 0; i < rec->count; i++, entry++ ) {
+            if ( ( entry->flags & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+                move = &entry->move;
+                if ( entry->move.left != 0 ) {
+                    entry->move.left--;
                 }
-                if ( entry->unk_4.left < entry->unk_4.frames ) {
-                    if ( entry->unk_4.left == entry->unk_4.frames - 1 ) {
+                if ( entry->move.left < entry->move.frames ) {
+                    if ( entry->move.left == entry->move.frames - 1 ) {
                         func_800A17F0( entry, obj, entry->unk_1, 1 );
                         func_8017E1FC( ctx, rec, entry, i );
                     }
                     func_8017C6DC( move );
                     Btl_PlaceView( move, &obj->unk_4 );
                     if ( obj->unk_0 ) {
-                        if ( entry->unk_4.left <= 0 || !obj->unk_50.unk_16 ) {
-                            entry->unk_0 &= ~0x1;
+                        if ( entry->move.left <= 0 || !obj->unk_50.unk_16 ) {
+                            entry->flags &= ~0x1;
                             obj->unk_0 = 0;
                         } else {
                             live++;
@@ -975,7 +975,7 @@ void func_8017E4E0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             }
         }
         if ( !live ) {
-            rec->unk_0 = 0;
+            rec->step = 0;
             D_800D3034--;
         }
     }
@@ -993,38 +993,38 @@ func_80071AAC object (D_801804A8, D_801804C8) and the last drops that colour. Re
 the entry lives
 ================
 */
-s32 func_8017E758( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
-                   UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model )
+s32 func_8017E758( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
+                   btlEffectEntry_t *entry, UnkModel_800789BC *model )
 {
     s32 n = rec - D_800D2CDC;
-    UnkUnit_80071C48 *unit = D_8012D3F0[n].unk_0;
-    UnkUnit_80071C48 *target = D_8012D3F0[n].unk_4;
+    btlUnit_t *unit = D_8012D3F0[n].unk_0;
+    btlUnit_t *target = D_8012D3F0[n].unk_4;
     s32 *flags = &D_8012D3F0[n].unk_8;
     s32 live;
 
-    switch ( rec->unk_0 ) {
+    switch ( rec->step ) {
     case 1:
         live = 1;
         func_8017D2EC( entry, model, 0, 0x800, 0 );
         model->unk_2 = rand() % 8;
         model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0x80;
         model->unk_1 |= 0xC;
-        if ( i == rec->unk_4 - 1 ) {
+        if ( i == rec->count - 1 ) {
             *flags |= 0x80;
-            rec->unk_0++;
+            rec->step++;
         }
         break;
     case 2:
         live = 0;
-        entry->unk_0 &= ~0x1;
+        entry->flags &= ~0x1;
         model->unk_0 = 0;
-        func_800A1BB0( ctx, 0, 0x50, entry->unk_4.pos, 0x7D00 );
+        func_800A1BB0( ctx, 0, 0x50, entry->move.pos, 0x7D00 );
         if ( !( i & 3 ) ) {
             func_800A1C3C( ctx, target, unit );
         }
         if ( i == 0 ) {
             func_800890F8( func_80071AAC( target ), D_801804A8, D_801804C8 );
-        } else if ( i == rec->unk_4 - 1 ) {
+        } else if ( i == rec->count - 1 ) {
             func_80089394( func_80071AAC( target ) );
         }
         break;
@@ -1037,12 +1037,12 @@ s32 func_8017E758( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
 func_8017E9D8
 ================
 */
-void func_8017E9D8( UnkEffect_800877E8 *rec, s32 arg1, UnkEffectEntry_80087A74 *entry,
+void func_8017E9D8( btlEffect_t *rec, s32 arg1, btlEffectEntry_t *entry,
                     UnkModel_800789BC *model )
 {
-    btlMove_t *move = &entry->unk_4;
+    btlMove_t *move = &entry->move;
 
-    if ( rec->unk_0 - 1 == 1 ) {
+    if ( rec->step - 1 == 1 ) {
         func_8017C6DC( move );
         model->unk_4.rot.vz += 0x100;
     }
@@ -1058,32 +1058,32 @@ func_800A2194's hit on target, and the last entry moves the record on. Returns 1
 entry lives (nothing for other steps)
 ================
 */
-s32 func_8017EA28( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
-                   UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model )
+s32 func_8017EA28( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
+                   btlEffectEntry_t *entry, UnkModel_800789BC *model )
 {
     s32 n = rec - D_800D2CDC;
     s32 *flags = &D_8012D3F0[n].unk_8;
-    UnkUnit_80071C48 *unit = D_8012D3F0[n].unk_0;
-    UnkUnit_80071C48 *target = D_8012D3F0[n].unk_4;
+    btlUnit_t *unit = D_8012D3F0[n].unk_0;
+    btlUnit_t *target = D_8012D3F0[n].unk_4;
     s32 live;
 
-    switch ( rec->unk_0 ) {
+    switch ( rec->step ) {
     case 1:
         live = 1;
-        if ( i == rec->unk_4 - 1 ) {
+        if ( i == rec->count - 1 ) {
             *flags |= 0x80;
-            rec->unk_0++;
+            rec->step++;
         }
         break;
     case 2:
         live = 0;
-        entry->unk_0 &= ~0x1;
+        entry->flags &= ~0x1;
         model->unk_0 = 0;
         func_800641E0( 9 );
         func_800A1C3C( ctx, target, unit );
         func_800A2194( ctx, target, 0x10, 1, 5, 0x50, 0x50 );
-        if ( i == rec->unk_4 - 1 ) {
-            rec->unk_0++;
+        if ( i == rec->count - 1 ) {
+            rec->step++;
         }
         break;
     }
@@ -1099,13 +1099,13 @@ left (by the record's D_8012D3F0 word unk_C, scaled from D_80180508 and D_801805
 0x100 and on even frames shows func_800A1BB0's kind 0, 0x7F at its place
 ================
 */
-void func_8017EB90( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
-                    UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model )
+void func_8017EB90( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
+                    btlEffectEntry_t *entry, UnkModel_800789BC *model )
 {
-    btlMove_t *move = &entry->unk_4;
+    btlMove_t *move = &entry->move;
     s32 n = D_8012D3F0[rec - D_800D2CDC].unk_C;
 
-    if ( rec->unk_0 - 1 == 1 ) {
+    if ( rec->step - 1 == 1 ) {
         func_8017C6DC( move );
         func_8017D4B0( entry, model, 0, 0, 0 );
         move->pos.vx += rsin( move->left << 7 ) * D_80180508[n] / 4096 << 8;
@@ -1134,22 +1134,22 @@ unit's place (8 or 11 frames left); step 9 drops the entry. The last entry moves
 turn round (func_8017D2EC) every frame. Returns 1 while the entry lives
 ================
 */
-s32 func_8017ED20( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
-                   UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model )
+s32 func_8017ED20( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
+                   btlEffectEntry_t *entry, UnkModel_800789BC *model )
 {
     s32 n = rec - D_800D2CDC;
-    UnkUnit_80071C48 *unit = D_8012D3F0[n].unk_0;
-    UnkUnit_80071C48 *target = D_8012D3F0[n].unk_4;
+    btlUnit_t *unit = D_8012D3F0[n].unk_0;
+    btlUnit_t *target = D_8012D3F0[n].unk_4;
     s32 *flags = &D_8012D3F0[n].unk_8;
     btlMove_t *move;
     s32 dx;
     s32 dy;
     s32 live;
 
-    move = &entry->unk_4;
+    move = &entry->move;
     dx = func_80071AE8( target );
     dy = func_80071AF4( target );
-    switch ( rec->unk_0 ) {
+    switch ( rec->step ) {
     case 1:
         move->frames = 8;
         move->left = 8;
@@ -1159,9 +1159,9 @@ s32 func_8017ED20( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
         model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0x80;
         model->unk_1 |= 0xC;
         live = 1;
-        if ( i == rec->unk_4 - 1 ) {
+        if ( i == rec->count - 1 ) {
             *flags |= 0x80;
-            rec->unk_0++;
+            rec->step++;
         }
         break;
     case 2:
@@ -1177,8 +1177,8 @@ s32 func_8017ED20( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
             move->from.vx -= func_80071AE8( unit );
             move->from.vy -= func_80071AF4( unit );
         }
-        if ( i == rec->unk_4 - 1 ) {
-            rec->unk_0++;
+        if ( i == rec->count - 1 ) {
+            rec->step++;
         }
         break;
     case 3:
@@ -1196,9 +1196,9 @@ s32 func_8017ED20( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
             move->to.vy -= dy;
             move->to.vz += dx;
         }
-        if ( i == rec->unk_4 - 1 ) {
+        if ( i == rec->count - 1 ) {
             *flags &= ~0x80;
-            rec->unk_0++;
+            rec->step++;
         }
         break;
     case 4:
@@ -1217,11 +1217,11 @@ s32 func_8017ED20( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
             move->to.vy += dy;
             move->to.vz -= dx;
         }
-        if ( i == rec->unk_4 - 1 ) {
+        if ( i == rec->count - 1 ) {
             func_800641E0( 0x1E );
             func_800A1C3C( ctx, target, unit );
             *flags |= 0x400;
-            rec->unk_0++;
+            rec->step++;
         }
         break;
     case 5:
@@ -1240,9 +1240,9 @@ s32 func_8017ED20( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
             move->to.vy -= dy;
             move->to.vz -= dx;
         }
-        if ( i == rec->unk_4 - 1 ) {
+        if ( i == rec->count - 1 ) {
             *flags &= ~0x400;
-            rec->unk_0++;
+            rec->step++;
         }
         break;
     case 6:
@@ -1261,15 +1261,15 @@ s32 func_8017ED20( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
             move->to.vy += dy;
             move->to.vz += dx;
         }
-        if ( i == rec->unk_4 - 1 ) {
+        if ( i == rec->count - 1 ) {
             func_800641E0( 0x1E );
             func_800A1C3C( ctx, target, unit );
             *flags |= 0x400;
             if ( func_8009D960( ctx, 100, 50 ) && D_8012D860[0] < 9 ) {
                 D_8012D860[0]++;
-                rec->unk_0 = 4;
+                rec->step = 4;
             } else {
-                rec->unk_0++;
+                rec->step++;
             }
         }
         break;
@@ -1287,9 +1287,9 @@ s32 func_8017ED20( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
             move->to.vx -= func_80071AE8( unit );
             move->to.vy -= func_80071AF4( unit );
         }
-        if ( i == rec->unk_4 - 1 ) {
+        if ( i == rec->count - 1 ) {
             *flags &= ~0x400;
-            rec->unk_0++;
+            rec->step++;
         }
         break;
     case 8:
@@ -1298,13 +1298,13 @@ s32 func_8017ED20( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
         move->from = Btl_GetUnitMove( unit )->pos;
         Btl_AddPos( &move->from, func_80071AA4( unit ) );
         live = 1;
-        if ( i == rec->unk_4 - 1 ) {
+        if ( i == rec->count - 1 ) {
             *flags |= 0x80;
-            rec->unk_0++;
+            rec->step++;
         }
         break;
     case 9:
-        entry->unk_0 &= ~0x1;
+        entry->flags &= ~0x1;
         model->unk_0 = 0;
         live = 0;
         break;
@@ -1323,13 +1323,13 @@ the cosine and z against the sine; at step 3 only y, by the sine times 10; at st
 sine (the other way after the first), y against the sine and z against the cosine
 ================
 */
-void func_8017F4D8( UnkEffect_800877E8 *rec, s32 i, UnkEffectEntry_80087A74 *entry,
+void func_8017F4D8( btlEffect_t *rec, s32 i, btlEffectEntry_t *entry,
                     UnkModel_800789BC *model )
 {
-    btlMove_t *move = &entry->unk_4;
+    btlMove_t *move = &entry->move;
     s32 r = func_80071AF4( D_8012D3F0[rec - D_800D2CDC].unk_0 );
 
-    switch ( rec->unk_0 - 1 ) {
+    switch ( rec->step - 1 ) {
     case 1:
         if ( i == 0 ) {
             move->pos.vx = move->from.vx + rcos( move->left << 7 ) * r / 4096;
@@ -1371,30 +1371,30 @@ turns its model (func_8017D2EC, 0x800, 0x800, 0). Returns 1 while the entry live
 other steps)
 ================
 */
-s32 func_8017F7A0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
-                   UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model )
+s32 func_8017F7A0( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
+                   btlEffectEntry_t *entry, UnkModel_800789BC *model )
 {
-    btlMove_t *move = &entry->unk_4;
+    btlMove_t *move = &entry->move;
     s32 n = rec - D_800D2CDC;
     s32 *flags = &D_8012D3F0[n].unk_8;
-    UnkUnit_80071C48 *unit = D_8012D3F0[n].unk_0;
+    btlUnit_t *unit = D_8012D3F0[n].unk_0;
     s32 live;
 
-    switch ( rec->unk_0 ) {
+    switch ( rec->step ) {
     case 1:
         live = 1;
         move->frames = 0x20;
         move->left = 0x20;
         move->from = Btl_GetUnitMove( unit )->pos;
         Btl_AddPos( &move->from, func_80071AA4( unit ) );
-        if ( i == rec->unk_4 - 1 ) {
+        if ( i == rec->count - 1 ) {
             *flags |= 0x80;
-            rec->unk_0++;
+            rec->step++;
         }
         break;
     case 2:
         live = 0;
-        entry->unk_0 &= ~0x1;
+        entry->flags &= ~0x1;
         model->unk_0 = 0;
         break;
     }
@@ -1413,13 +1413,13 @@ y by the sine two frames on, z by the cosine. Then, at any step, moves the entry
 where it is and turns its model (func_8017D2EC, 0x800, 0x800, 0)
 ================
 */
-void func_8017F940( UnkEffect_800877E8 *rec, s32 i, UnkEffectEntry_80087A74 *entry,
+void func_8017F940( btlEffect_t *rec, s32 i, btlEffectEntry_t *entry,
                     UnkModel_800789BC *model )
 {
-    btlMove_t *move = &entry->unk_4;
+    btlMove_t *move = &entry->move;
     s32 r = func_80071AF4( D_8012D3F0[rec - D_800D2CDC].unk_0 );
 
-    if ( rec->unk_0 - 1 == 1 ) {
+    if ( rec->step - 1 == 1 ) {
         if ( i == 0 ) {
             move->pos.vx = move->from.vx + rsin( move->left << 8 ) * r / 4096;
             move->pos.vy = move->from.vy + rsin( ( move->left + 2 ) << 8 ) * r / 4096;
@@ -1444,11 +1444,11 @@ flags at the last entry, and ends like mode 0), func_8017C6DC as the plain step 
 D_801804CC
 ================
 */
-void func_8017FAF4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
+void func_8017FAF4( btlCtx_t *ctx, btlEffect_t *rec )
 {
     UnkModel_800789BC       *model;
     UnkObj_800A17F0         *obj;
-    UnkEffectEntry_80087A74 *entry;
+    btlEffectEntry_t *entry;
     btlMove_t        *move;
     s32                     flags;
     s32                     mode;
@@ -1458,25 +1458,25 @@ void func_8017FAF4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
     D_8018056C++;
     flags = D_8012D3F0[rec - D_800D2CDC].unk_8;
     mode = D_8012D3F0[rec - D_800D2CDC].unk_10;
-    if ( rec->unk_0 == 1 ) {
-        if ( rec->unk_6 ) {
-            rec->unk_6--;
+    if ( rec->step == 1 ) {
+        if ( rec->timer ) {
+            rec->timer--;
             return;
         }
-        entry = rec->unk_8;
+        entry = rec->entries;
         live = 0;
-        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
-            if ( !( entry->unk_0 & 0x1 ) || !func_800A1778( entry, &model, &obj ) ) {
+        for ( i = 0; i < rec->count; i++, entry++ ) {
+            if ( !( entry->flags & 0x1 ) || !func_800A1778( entry, &model, &obj ) ) {
                 continue;
             }
             func_80078A7C( entry->unk_2, entry->unk_1 );
-            move = &entry->unk_4;
+            move = &entry->move;
             switch ( mode ) {
             case 0:
                 func_8017D2EC( entry, model, 0, 0, 0 );
                 live++;
-                if ( i == rec->unk_4 - 1 ) {
-                    rec->unk_0++;
+                if ( i == rec->count - 1 ) {
+                    rec->step++;
                 }
                 break;
             case 1:
@@ -1494,9 +1494,9 @@ void func_8017FAF4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             case 5:
                 func_8017D4B0( entry, model, 0, 0, 0 );
                 live++;
-                if ( i == rec->unk_4 - 1 ) {
+                if ( i == rec->count - 1 ) {
                     D_8012D3F0[rec - D_800D2CDC].unk_8 |= 0x80;
-                    rec->unk_0++;
+                    rec->step++;
                 }
                 break;
             }
@@ -1540,19 +1540,19 @@ void func_8017FAF4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             }
         }
         if ( !live ) {
-            rec->unk_0 = 0;
+            rec->step = 0;
             D_800D3034--;
         } else if ( flags & 0x800 ) {
             func_80079158( 0 );
         }
     } else {
-        entry = rec->unk_8;
+        entry = rec->entries;
         live = 0;
-        for ( i = 0; i < rec->unk_4; i++, entry++ ) {
-            if ( !( entry->unk_0 & 0x1 ) || !func_800A1778( entry, &model, &obj ) ) {
+        for ( i = 0; i < rec->count; i++, entry++ ) {
+            if ( !( entry->flags & 0x1 ) || !func_800A1778( entry, &model, &obj ) ) {
                 continue;
             }
-            move = &entry->unk_4;
+            move = &entry->move;
             if ( move->left ) {
                 move->left--;
             }
@@ -1587,7 +1587,7 @@ void func_8017FAF4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             } else {
                 func_8017C6DC( move );
             }
-            Btl_PlaceView( &entry->unk_4, &model->unk_4 );
+            Btl_PlaceView( &entry->move, &model->unk_4 );
             if ( flags & 0x200 ) {
                 func_800A1BB0( ctx, 0, D_8012D3F0[rec - D_800D2CDC].unk_C, move->pos, 0x7D00 );
             }
@@ -1612,7 +1612,7 @@ void func_8017FAF4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                     break;
                 case 0:
                 case 5:
-                    entry->unk_0 &= ~0x1;
+                    entry->flags &= ~0x1;
                     model->unk_0 = 0;
                     break;
                 }
@@ -1660,7 +1660,7 @@ void func_8017FAF4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 func_80079FE4( ctx, 0x20 );
                 func_800887AC( ctx, 0x20 );
             }
-            rec->unk_0 = 0;
+            rec->step = 0;
             D_800D3034--;
         } else if ( flags & 0x800 ) {
             func_80079158( 1 );

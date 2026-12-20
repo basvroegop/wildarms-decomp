@@ -13,15 +13,15 @@
 #include "main/menu_window.h"
 #include "main/game_state.h"     // view_t, the GTE view the battle objects carry too
 
-typedef struct UnkUnit_80071C48 UnkUnit_80071C48;
-typedef struct UnkCtx_80071C48 UnkCtx_80071C48;
+typedef struct btlUnit_t btlUnit_t;
+typedef struct btlCtx_t btlCtx_t;
 
 // record behind unit->unk_8 (used by 5BA18, 8ACEC): a group record of the battle file, which all
 // units of the group share (func_8006839C, 55710)
 typedef struct {
-    u8  unk_0;                  /* units in the group (func_8006839C) */
+    u8  count;                  /* units in the group (func_8006839C) */
     u8  unk_1[0x3];
-    u16 unk_4;                  /* the group's unk_8 */
+    u16 name;                   /* the group's unk_8 */
     u16 unk_6;                  /* times 10: the unit's unk_104 */
     u8  unk_8[8];               /* per command slot (the command's unk_2): func_800818B8 (6C9EC) */
     u8  unk_10;                 /* the unit's unk_108 */
@@ -36,10 +36,10 @@ typedef struct {
     u8  unk_2C[4][8];           /* four frame lists of the attack animation, one per command
                                    kind (func_800818DC, 6C9EC); 99 or 0xFF ends a list (74684).
                                    unk_2C[0][6] is an id 0x39..0x43 for func_800641E0 (74684) */
-    s32 unk_4C;                 /* the unit's unk_C when it has no unk_4 (func_800700E4) */
-    s32 unk_50;
-    s16 unk_54;
-    s16 unk_56;
+    s32 hp;                     /* the unit's unk_C when it has no unk_4 (func_800700E4) */
+    s32 maxHp;
+    s16 mp;
+    s16 maxMp;
     u8  unk_58;
     u8  unk_59[0x5];
     u16 unk_5E;                 /* unk_5E..unk_68: six stats func_8007F588 (6C9EC) copies to */
@@ -52,8 +52,8 @@ typedef struct {
     u8  unk_6C[8];              /* func_8006F3B4 takes the last slot i with unk_74[i] set and
                                    unk_6C[i] 0xFF (or i 7) as the command's unk_2 */
     u8  unk_74[8];
-    u16 unk_7C;                 /* added to ctx->unk_40 when the unit's command ends (74684) */
-    u16 unk_7E;                 /* added to ctx->unk_3C */
+    u16 gella;                  /* added to ctx->unk_40 when the unit's command ends (74684) */
+    u16 exp;                    /* added to ctx->unk_3C */
     u8  unk_80[0x5];
     u8  unk_85;
     u8  unk_86;
@@ -61,19 +61,19 @@ typedef struct {
     u16 unk_88;                 /* flags; 74684 tests 0x8000 */
     u8  unk_8A;
     u8  unk_8B;                 /* four 2-bit fields, one per command kind (func_800819B4, 6C9EC) */
-} UnkUnitStat_8009B90C;
+} btlMonster_t;
 
 // record behind unit->unk_128 (used by 6C9EC, 74684, 7D52C, 8ACEC, 8B14C). Word-aligned: 5BA18's
 // func_8006EB1C copies whole records with lw/sw (a 2-aligned record gives lwl/lwr); no member
 // is read as a word, so the alignment is stated rather than modelled by a guessed member
 typedef struct {
-    u8  unk_0;
-    u8  unk_1;                  /* index into D_8001BB48 and D_800C9C74 */
+    u8  kind;
+    u8  action;                 /* index into D_8001BB48 and D_800C9C74 */
     u8  unk_2;
     u8  unk_3;
-    s16 unk_4;                  /* group */
-    s16 unk_6;                  /* slot, -1 = every party member */
-} __attribute__(( aligned( 4 ) )) UnkCmd_8008EE10;
+    s16 targetGroup;            /* group */
+    s16 targetSlot;             /* slot, -1 = every party member */
+} __attribute__(( aligned( 4 ) )) btlCmd_t;
 
 // A move (0x3C bytes; invented names, R7): a point going from `from` to `to` in `frames` frames,
 // in 24.8 fixed point (Btl_SetMovePos and Btl_SetMoveTo shift a VECTOR up by 8, Btl_PlaceView
@@ -94,23 +94,23 @@ typedef struct {
 
 // one 0x40-byte entry of an effect record (func_80087A74)
 typedef struct {
-    u8                  unk_0;      /* flags: bit 0 in use */
+    u8                  flags;      /* flags: bit 0 in use */
     u8                  unk_1;
     u8                  unk_2;
     u8                  unk_3;
-    btlMove_t    unk_4;
-} UnkEffectEntry_80087A74;
+    btlMove_t    move;
+} btlEffectEntry_t;
 
-// The 0x40C-byte effect records UnkCtx_80071C48.unk_711C points at (used by 712B4, 74684, 7762C,
+// The 0x40C-byte effect records btlCtx_t.unk_711C points at (used by 712B4, 74684, 7762C,
 // 7EDCC, 8CCB8): 7762C's func_800885C8 runs handler unk_2 of D_800C9614 on each record in use
 typedef struct {
-    s16                     unk_0;      /* step */
-    s16                     unk_2;      /* kind: the D_800C9614 handler, below 100 */
-    s16                     unk_4;      /* entries used in unk_8 */
-    s16                     unk_6;      /* timer: 7762C sets 60, 7EDCC 0x7D00, func_80090054 1 */
-    UnkEffectEntry_80087A74 unk_8[16];
-    UnkUnit_80071C48        *unk_408;   /* the unit the effect belongs to */
-} UnkEffect_800877E8;
+    s16                     step;       /* step */
+    s16                     kind;       /* kind: the D_800C9614 handler, below 100 */
+    s16                     count;      /* entries used in unk_8 */
+    s16                     timer;      /* timer: 7762C sets 60, 7EDCC 0x7D00, func_80090054 1 */
+    btlEffectEntry_t entries[16];
+    btlUnit_t               *unit;      /* the unit the effect belongs to */
+} btlEffect_t;
 
 // one ray of a burst (used by 74684's func_80086620 and cdef07's func_8017CD74)
 typedef struct {
@@ -122,24 +122,24 @@ typedef struct {
 
 // A battle unit: the 0x1D8-byte element that func_80071C48 and func_800729F8 return (used by
 // 5BA18, 62670, 7D52C, 7EDCC, 827E4, 858BC, 8ACEC, 8B14C)
-struct UnkUnit_80071C48 {
-    s16                     unk_0;          /* 7EDCC tests 2 */
-    s16                     unk_2;
-    gameChar_t                  *unk_4;         /* a party unit's character, NULL for others */
-    UnkUnitStat_8009B90C    *unk_8;
-    s32                     unk_C;
-    s32                     unk_10;
-    s32                     unk_14;
-    s32                     unk_18;
+struct btlUnit_t {
+    s16                     slot;           /* 7EDCC tests 2 */
+    s16                     group;
+    gameChar_t                  *chr;           /* a party unit's character, NULL for others */
+    btlMonster_t            *def;
+    s32                     hp;
+    s32                     maxHp;
+    s32                     mp;
+    s32                     maxMp;
     u8                      unk_1C;
-    u8                      unk_1D[7];      /* state bits, tested with func_800705D0; the
+    u8                      stateBits[7];   /* state bits, tested with func_800705D0; the
                                                first byte is kept in unk_4->unk_1 */
-    s8                      unk_24[0x38];   /* a counter per state bit (func_800701DC) */
-    s16                     unk_5C[0x38];   /* a value per state bit (func_80073064) */
-    s16                     unk_CC[9];      /* nine stats: func_8007F5E0 (6C9EC) fills them
+    s8                      stateTimers[0x38]; /* a counter per state bit (func_800701DC) */
+    s16                     stateValues[0x38]; /* a value per state bit (func_80073064) */
+    s16                     baseStats[9];   /* nine stats: func_8007F5E0 (6C9EC) fills them
                                                from D_801064C0 or the unk_8 record
                                                (func_8007F588) */
-    s16                     unk_DE[9];      /* the stats in use: func_8007F5E0 copies unk_CC
+    s16                     stats[9];       /* the stats in use: func_8007F5E0 copies unk_CC
                                                here in a loop of nine. [2] times the
                                                D_8001CC84 percentage (8CCB8); [3] func_8006E1AC
                                                orders the party by it; [4] doubled, less a
@@ -155,10 +155,10 @@ struct UnkUnit_80071C48 {
     u8                      unk_F9;
     u8                      unk_FA;
     u8                      unk_FB;
-    s16                     unk_FC;         /* gauge 0..100; unk_FA is its level, one per 25
+    s16                     gauge;          /* gauge 0..100; unk_FA is its level, one per 25
                                                (func_800808E0, 6C9EC) */
     u8                      unk_FE[2];
-    u32                     unk_100;        /* flags; 7D52C tests 0x2 */
+    u32                     flags;          /* flags; 7D52C tests 0x2 */
     u16                     unk_104;        /* passed to func_8006FF60 (74684) */
     u16                     unk_106;
     u8                      unk_108;
@@ -167,71 +167,71 @@ struct UnkUnit_80071C48 {
     u8                      unk_10C;        /* percent chance of that (func_8006C054) */
     u8                      unk_10D;        /* cleared by func_8006DE08 */
     u8                      unk_10E[0x2];
-    UnkCmd_8008EE10         unk_110[2];     /* commands; unk_0 bit 0x10 selects [1] (62670) */
-    UnkCmd_8008EE10         unk_120;        /* a counter command func_80081C1C (6C9EC) sets up */
-    UnkCmd_8008EE10         *unk_128;       /* the current one of unk_110 */
+    btlCmd_t                cmds[2];        /* commands; unk_0 bit 0x10 selects [1] (62670) */
+    btlCmd_t                counterCmd;     /* a counter command func_80081C1C (6C9EC) sets up */
+    btlCmd_t                *cmd;           /* the current one of unk_110 */
     u16                     unk_12C;
     u16                     unk_12E;        /* a slot of the party group (func_80085138) */
-    UnkEffect_800877E8      *unk_130[8];    /* the unit's effects; func_80090054 ends one,
+    btlEffect_t             *effects[8];    /* the unit's effects; func_80090054 ends one,
                                                func_800681C8 (55710) clears all eight */
     s16                     unk_150;        /* 827E4 passes it to func_8007F1CC */
     s16                     unk_152;
     s32                     unk_154;        /* func_80070B78's result (func_80085138) */
-    VECTOR                  unk_158;        /* Btl_SetMovePos starts unk_194 from it */
-    VECTOR                  unk_168;        /* offsets func_800719E8 and func_8007197C add */
+    VECTOR                  home;           /* Btl_SetMovePos starts unk_194 from it */
+    VECTOR                  offset;         /* offsets func_800719E8 and func_8007197C add */
     VECTOR                  unk_178;
     s32                     unk_188;        /* from the battle file slot (func_8006839C);
                                                func_800681C8 clears it with memset */
     u8                      unk_18C;        /* 62670 passes unk_18C - 1 to func_8006DCA0 */
-    u8                      unk_18D;        /* step of the unit's handler (712B4, 74684) */
-    u16                     unk_18E;        /* the handler: func_80081074 (6C9EC) runs entry unk_18E of
+    u8                      step;           /* step of the unit's handler (712B4, 74684) */
+    u16                     handler;        /* the handler: func_80081074 (6C9EC) runs entry unk_18E of
                                                D_800C957C or D_800C95D4; lhu everywhere */
-    s32                     (*unk_190)( s32 idx, UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+    s32                     (*stepFn)(  s32 idx, btlCtx_t *ctx, btlUnit_t *unit );
                                             /* the step handler: func_800681C8 (55710) sets
                                                74684's func_800852A4 */
-    btlMove_t        unk_194;
-    s16                     unk_1D0;
+    btlMove_t        move;
+    s16                     objId;
     s16                     unk_1D2;        /* 62670: limit of unk_20/24 of D_800D2C3C's record */
     s32                     unk_1D4;        /* added to ctx->unk_44 (74684) */
 };
 
-// The battle's state record at UnkCtx_80071C48.unk_25EC, the context's counterpart of a unit's
+// The battle's state record at btlCtx_t.unk_25EC, the context's counterpart of a unit's
 // unk_1D/unk_24/unk_5C (placeholder names, R7). One object: 6C9EC's func_800807C4 passes its
 // address to func_80080554, which hands it with a bit number to func_80080720; that one reaches
 // the counter at +2 and the value at +0x12 from it, and 33EE8's func_800487F0 keeps it in a
 // register to reach value 1
 typedef struct {
-    u8  unk_0[2];               /* the state bits: tested with func_800705D0, set with
+    u8  bits[2];                /* the state bits: tested with func_800705D0, set with
                                    func_80070600 (8CCB8, 33EE8) */
-    s8  unk_2[16];              /* a counter per state bit (8CCB8 sets [1] to -10) */
-    u16 unk_12[16];             /* a value per state bit: [1] flags (8CCB8 sets 0x20, 6C9EC
+    s8  timers[16];             /* a counter per state bit (8CCB8 sets [1] to -10) */
+    u16 values[16];             /* a value per state bit: [1] flags (8CCB8 sets 0x20, 6C9EC
                                    reads its low byte), [5] counted up by func_8008FA74
                                    (7EDCC) and raised to 3 by 33EE8 */
-} UnkState_80080554;
+} btlStates_t;
 
-// A group of units: 0x780 bytes inside UnkCtx_80071C48 (used by 5BA18, 62670, 7EDCC, 8B14C)
+// A group of units: 0x780 bytes inside btlCtx_t (used by 5BA18, 62670, 7EDCC, 8B14C)
 typedef struct {
-    s32                 unk_0;          /* kind: func_800681C8 (55710) sets 4 for the party */
+    s32                 index;          /* kind: func_800681C8 (55710) sets 4 for the party */
     u8                  unk_4[0x2];
     s16                 unk_6;          /* 62670 compares it with func_8006E84C's result */
-    u16                 unk_8;          /* the group's name in D_8001A434 (loaded with lhu:
+    u16                 name;           /* the group's name in D_8001A434 (loaded with lhu:
                                            func_8007D660, func_80092E0C) */
-    s16                 unk_A;          /* entries used in unk_C */
-    s32                 unk_C[4];       /* indices into unk_1C */
-    UnkUnit_80071C48    unk_1C[4];
+    s16                 count;          /* entries used in unk_C */
+    s32                 ids[4];         /* indices into unk_1C */
+    btlUnit_t           unit[4];
     s32                 unk_77C;        /* func_800681C8 clears the party's */
-} UnkGroup_80071C48;
+} btlGroup_t;
 
-// The groups of a battle: 0x2598 bytes at UnkCtx_80071C48.unk_50, one object: func_8006839C
+// The groups of a battle: 0x2598 bytes at btlCtx_t.unk_50, one object: func_8006839C
 // (55710) fills all of it through one pointer to ctx + 0x50, and func_8006EB1C (5BA18) walks it
 // through one; both reach the count, the list and the groups from that base. Built like a group:
 // a count, a list of indices and the entries they index
 typedef struct {
-    s32                 unk_0;          /* entries used in unk_4 */
-    s32                 unk_4[4];       /* indices into unk_14 */
-    UnkGroup_80071C48   unk_14[5];      /* 7D52C reaches unk_14[4] directly */
+    s32                 count;          /* entries used in unk_4 */
+    s32                 ids[4];         /* indices into unk_14 */
+    btlGroup_t          group[5];       /* 7D52C reaches unk_14[4] directly */
     s32                 unk_2594;       /* cleared by func_8006839C (55710) */
-} UnkGroups_80071C48;
+} btlGroups_t;
 
 // the model data at unk_0 of UnkTex_8006C95C: groups of blocks, each block a header and its
 // records; a record holds one primitive twice (double-buffered) and 12 more bytes
@@ -289,7 +289,7 @@ typedef struct {
     s16 unk_6;
 } UnkNumRect_8007DDBC;
 
-// The 11 records of 0x5C bytes at UnkCtx_80071C48.unk_7120: a number or word drawn as up to
+// The 11 records of 0x5C bytes at btlCtx_t.unk_7120: a number or word drawn as up to
 // five sprites (6C9EC's func_8007DDBC takes a free one, func_8007DB28 sets the digits; 55710's
 // func_8006B530 draws them with func_8006AAB4, func_8006A63C clears them). Placeholder names, R7
 typedef struct {
@@ -305,106 +305,106 @@ typedef struct {
     s32                 unk_58;     /* the D_800D2C3C record it belongs to */
 } UnkNum_8007DDBC;
 
-// The block at UnkCtx_80071C48.unk_6EE4 (0x140 bytes): one move, run by handler unk_138
+// The block at btlCtx_t.unk_6EE4 (0x140 bytes): one move, run by handler unk_138
 // of D_800C935C (6824C's func_8007AFBC), and the colour moves of 7762C
 typedef struct {
-    u32                 unk_0;      /* flags: 0x1 the move runs, 0x2 unk_C0 runs, 0x4 unk_FC
+    u32                 flags;      /* flags: 0x1 the move runs, 0x2 unk_C0 runs, 0x4 unk_FC
                                        runs (7762C) */
-    VECTOR              unk_4;      /* where the move starts from (Btl_SetMoveTo,
+    VECTOR              home;       /* where the move starts from (Btl_SetMoveTo,
                                        func_80067F00) */
-    btlMove_t    unk_14;
-    SVECTOR             unk_50;
-    MATRIX              unk_58;     /* the light matrix (func_80075704, 6491C) */
-    MATRIX              unk_78;     /* a colour matrix: column 2 is set by func_80088870 */
-    MATRIX              unk_98;     /* what func_800889E8 returns unk_78's column 2 to */
-    CVECTOR             unk_B8;     /* colour set by func_80088870 */
-    CVECTOR             unk_BC;     /* what func_800889E8 returns unk_B8 to */
-    btlMove_t    unk_C0;     /* moves unk_78's column 2 */
-    btlMove_t    unk_FC;     /* moves unk_B8 */
-    s16                 unk_138;    /* the handler; 0 stops */
-    s16                 unk_13A;    /* unk_138 when the handler last ran */
+    btlMove_t    move;
+    SVECTOR             angles;
+    MATRIX              matrix;     /* the light matrix (func_80075704, 6491C) */
+    MATRIX              color;      /* a colour matrix: column 2 is set by func_80088870 */
+    MATRIX              colorHome;  /* what func_800889E8 returns unk_78's column 2 to */
+    CVECTOR             back;       /* colour set by func_80088870 */
+    CVECTOR             backHome;   /* what func_800889E8 returns unk_B8 to */
+    btlMove_t    colorMove;  /* moves unk_78's column 2 */
+    btlMove_t    backMove;   /* moves unk_B8 */
+    s16                 handler;    /* the handler; 0 stops */
+    s16                 lastHandler; /* unk_138 when the handler last ran */
     s32                 unk_13C;
-} UnkObj_8007AFBC;
+} btlLight_t;
 
 
-// The camera block at UnkCtx_80071C48.unk_7024 (0xF8 bytes): two moves, each run by a handler,
+// The camera block at btlCtx_t.unk_7024 (0xF8 bytes): two moves, each run by a handler,
 // 0 of D_800C9324 and 1 of D_800C9340 (6824C's func_8007A728, func_8007ACB0)
 typedef struct {
-    u32                 unk_0;      /* flags: 0x1 move 0 runs, 0x2 move 1, 0x4 the shake of
+    u32                 flags;      /* flags: 0x1 move 0 runs, 0x2 move 1, 0x4 the shake of
                                        func_8007B000 (set by func_800718C8) */
-    VECTOR              unk_4[2];   /* where move i starts from (Btl_SetMoveTo, func_80067E44) */
-    btlMove_t    unk_24[2];  /* the sign of [0].unk_2C.unk_0 picks the direction of
+    VECTOR              home[2];    /* where move i starts from (Btl_SetMoveTo, func_80067E44) */
+    btlMove_t    moves[2];   /* the sign of [0].unk_2C.unk_0 picks the direction of
                                        func_80079E64 (62670) */
-    SVECTOR             unk_9C;
-    MATRIX              unk_A4;     /* the camera's rotation (func_800776F0, 6491C); copied
+    SVECTOR             angles;
+    MATRIX              matrix;     /* the camera's rotation (func_800776F0, 6491C); copied
                                        whole into a D_8012DBA8 record (func_80077D08) */
-    MATRIX              unk_C4;     /* unk_A4 times the turn of the ctx's unk_7550
+    MATRIX              turnMatrix; /* unk_A4 times the turn of the ctx's unk_7550
                                        (func_800776F0) */
-    s16                 unk_E4[2];  /* the handler of move i; 0 stops */
-    s16                 unk_E8[2];  /* unk_E4 when the handler last ran: it starts on a change */
-    UnkUnit_80071C48    *unk_EC[2]; /* the unit move i follows (handlers 5, 6) */
-    s16                 unk_F4;     /* frames of the shake */
-    s16                 unk_F6;     /* its size */
-} UnkCam_8007A728;
+    s16                 handler[2]; /* the handler of move i; 0 stops */
+    s16                 lastHandler[2]; /* unk_E4 when the handler last ran: it starts on a change */
+    btlUnit_t           *follow[2]; /* the unit move i follows (handlers 5, 6) */
+    s16                 shakeFrames; /* frames of the shake */
+    s16                 shakeSize;  /* its size */
+} btlCam_t;
 
 
 // The battle context, D_800D2DB8 (searched by func_80071C48; used by 5BA18, 62670, 7D52C, 7EDCC,
 // 827E4, 858BC, 8ACEC, 8B14C). func_800678EC (55710) clears all 0x7578 bytes. The blocks at
 // unk_6EE4 and unk_7024 are objects of their own: func_80068F20 (55710) passes them by address to
 // 6824C's func_8007AFBC and func_8007A728/func_8007ACB0
-struct UnkCtx_80071C48 {
-    u16                 unk_0;          /* step within the current state; 0 on entry */
-    u16                 unk_2;          /* state (62670's handlers set it with unk_0 = 0) */
-    s32                 (*unk_4)( s32 state, UnkCtx_80071C48 *ctx );   /* runs state unk_2
+struct btlCtx_t {
+    u16                 step;           /* step within the current state; 0 on entry */
+    u16                 state;          /* state (62670's handlers set it with unk_0 = 0) */
+    s32                 (*stateFn)( s32 state, btlCtx_t *ctx );        /* runs state unk_2
                                            (func_80068F20, 55710): func_8007553C's signature */
-    u16                 unk_8;          /* counted up to 99 by 62670 */
+    u16                 rounds;         /* counted up to 99 by 62670 */
     s16                 unk_A;
-    s32                 unk_C;          /* limit of unk_28 */
-    u16                 unk_10[12];     /* indexed by unk_28: bits 8-15 to unk_2C, 0-7 to unk_30
+    s32                 orderLen;       /* limit of unk_28 */
+    u16                 order[12];      /* indexed by unk_28: bits 8-15 to unk_2C, 0-7 to unk_30
                                            (func_8006F0C4) */
-    s32                 unk_28;
-    s32                 unk_2C;         /* group, indexes unk_50.unk_14 */
-    s32                 unk_30;         /* unit, indexes the group's unk_1C */
-    s32                 unk_34;
-    u32                 unk_38;         /* flags; bits 0-1 a mode */
-    s32                 unk_3C;
-    s32                 unk_40;
-    s32                 unk_44;
-    u8                  unk_48[6];      /* unk_4F entries used */
+    s32                 orderPos;
+    s32                 group;          /* group, indexes unk_50.unk_14 */
+    s32                 slot;           /* unit, indexes the group's unk_1C */
+    s32                 cmdSlot;
+    u32                 flags;          /* flags; bits 0-1 a mode */
+    s32                 exp;
+    s32                 gella;
+    s32                 extraGella;
+    u8                  drops[6];       /* unk_4F entries used */
     u8                  unk_4E;
-    u8                  unk_4F;
-    UnkGroups_80071C48  unk_50;
-    UnkGroup_80071C48   *unk_25E8;      /* party; func_800729F8 indexes its unk_1C */
-    UnkState_80080554   unk_25EC;       /* the battle's state bits, counters and values;
+    u8                  dropCount;
+    btlGroups_t         groups;
+    btlGroup_t          *party;         /* party; func_800729F8 indexes its unk_1C */
+    btlStates_t         states;         /* the battle's state bits, counters and values;
                                            func_80070088 clears them */
     u8                  unk_261E[0x2];
-    MATRIX              unk_2620[12][32];   /* per model id, its parts' matrices (func_80075704,
+    MATRIX              partMatrices[12][32]; /* per model id, its parts' matrices (func_80075704,
                                                6491C); guess: 12 rows, one per model id as in
                                                unk_5A20 */
-    MATRIX              unk_5620[32];   /* a part's matrix in the world, while a model is drawn
+    MATRIX              drawMatrices[32]; /* a part's matrix in the world, while a model is drawn
                                            (func_80076908) */
-    s16                 unk_5A20[12][32];   /* per model id, its parts' unk_3 (bit 0: hidden) */
-    u8                  *unk_5D20[3];   /* per party model (id 0..2), its animation buffer */
-    u16                 unk_5D2C;       /* quads used in unk_5D30: func_800761D4 (6491C) adds them
+    s16                 partFlags[12][32];  /* per model id, its parts' unk_3 (bit 0: hidden) */
+    u8                  *animBufs[3];   /* per party model (id 0..2), its animation buffer */
+    u16                 quadCount;      /* quads used in unk_5D30: func_800761D4 (6491C) adds them
                                            below 256, func_800784E4 clears it */
     u8                  unk_5D2E[0x2];
-    s16                 unk_5D30[256][4][2];    /* quads: four corners, x and y each
+    s16                 quads[256][4][2];       /* quads: four corners, x and y each
                                                    (func_800761D4 copies eight halfwords;
                                                    func_80076714 projects them with z 0);
                                                    guess: [4][2] */
-    VECTOR              unk_6D30;       /* VectorNormal output (func_80077D08); func_80076B88
+    VECTOR              lightDir;       /* VectorNormal output (func_80077D08); func_80076B88
                                            divides vx << 12 by vy */
-    MATRIX              unk_6D40;       /* func_80076B88: MulMatrix0 output, then SetRotMatrix */
-    SVECTOR             *unk_6D60;      /* 1200 vertices at D_800F7F28 + 0x1800 (func_800678EC,
+    MATRIX              shadowCamMatrix; /* func_80076B88: MulMatrix0 output, then SetRotMatrix */
+    SVECTOR             *shadowVerts;   /* 1200 vertices at D_800F7F28 + 0x1800 (func_800678EC,
                                            55710); pad is a flag, func_80068708 clears it */
-    s32                 unk_6D64;       /* flags; bit 0x2: unk_6DEC runs (7762C), waited on by
+    s32                 fieldFlags;     /* flags; bit 0x2: unk_6DEC runs (7762C), waited on by
                                            712B4, 74684 */
-    view_t              unk_6D68;       /* a view, reset by func_80067B5C (55710) */
-    UnkTex_8006C95C     unk_6DB4;       /* set up by func_8006CBB8 (func_80067B5C) */
-    CVECTOR             unk_6DE0;       /* colour func_800887AC returns unk_6DE4 to */
-    CVECTOR             unk_6DE4;       /* current colour, moved by unk_6DEC (7762C) */
-    CVECTOR             unk_6DE8;
-    btlMove_t    unk_6DEC;       /* from unk_C to unk_1C, current in unk_2C (7762C) */
+    view_t              fieldView;      /* a view, reset by func_80067B5C (55710) */
+    UnkTex_8006C95C     fieldTex;       /* set up by func_8006CBB8 (func_80067B5C) */
+    CVECTOR             fieldColorHome; /* colour func_800887AC returns unk_6DE4 to */
+    CVECTOR             fieldColor;     /* current colour, moved by unk_6DEC (7762C) */
+    CVECTOR             backdropColor;
+    btlMove_t    fieldColorMove; /* from unk_C to unk_1C, current in unk_2C (7762C) */
     u8                  unk_6E28[0x4];
     view_t              unk_6E2C;       /* a view, reset by func_800677E8 (55710) */
     u32                 unk_6E78;       /* flags; func_80067714 sets 0x3 */
@@ -423,38 +423,38 @@ struct UnkCtx_80071C48 {
     s16                 unk_6EB8;
     s16                 unk_6EBA;
     u8                  unk_6EBC[0x28];
-    UnkObj_8007AFBC     unk_6EE4;       /* run by func_8007AFBC (6824C); 7762C moves its colour */
-    UnkCam_8007A728     unk_7024;       /* the camera (func_8007A728, func_8007ACB0) */
-    UnkEffect_800877E8  *unk_711C;      /* the effect records */
-    UnkNum_8007DDBC     unk_7120[11];
-    s32                 unk_7514;       /* func_800678BC (55710) */
-    s32                 unk_7518;
-    s32                 unk_751C;
-    s32                 unk_7520;
-    s32                 unk_7524;
-    s32                 unk_7528;       /* bits 8-11 tested by func_800754FC */
-    s32                 unk_752C;
+    btlLight_t          light;          /* run by func_8007AFBC (6824C); 7762C moves its colour */
+    btlCam_t            cam;            /* the camera (func_8007A728, func_8007ACB0) */
+    btlEffect_t         *effects;       /* the effect records */
+    UnkNum_8007DDBC     nums[11];
+    s32                 offsetX;        /* func_800678BC (55710) */
+    s32                 offsetY;
+    s32                 projDist;
+    s32                 clockStep;
+    s32                 clock;
+    s32                 buttons;        /* bits 8-11 tested by func_800754FC */
+    s32                 pressed;
     u8                  unk_7530[0x4];
     CVECTOR             unk_7534;       /* the three from D_800D2748.. (func_800678EC, 55710) */
     CVECTOR             unk_7538;
     CVECTOR             unk_753C;
-    VECTOR              unk_7540;       /* copied whole from D_800C8B7C (55710) and into a
+    VECTOR              centre;         /* copied whole from D_800C8B7C (55710) and into a
                                            move's unk_2C (func_8006F900) */
-    SVECTOR             unk_7550;       /* a turn, copied whole from D_800D2754 (55710; lwl/lwr:
+    SVECTOR             turn;           /* a turn, copied whole from D_800D2754 (55710; lwl/lwr:
                                            SVECTOR's halfword alignment); func_800776F0 */
-    MATRIX              unk_7558;       /* from D_800C8B8C */
+    MATRIX              shadowMatrix;   /* from D_800C8B8C */
 };
 
 // the callbacks of the command drivers (7D52C's func_8008E25C, 7762C's func_8008D10C,
 // func_8008BC8C, func_8008C438 and func_8008CC7C): start runs once when the command starts, act
 // and actAll on a target, slotFn on the target's group and slot
-typedef void (*UnkUnitFn_8008D10C)( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+typedef void (*btlUnitFn_t)( btlCtx_t *ctx, btlUnit_t *unit );
 // RULE-EXCEPTION: R25, act returns int: the callbacks with C bodies (8CCB8's func_800A3170,
 // func_800A32A4, func_800A33B0) are int functions that return no value (retail keeps $v0 live
 // at their exits: implicit int); the drivers ignore the result
-typedef s32 (*UnkActFn_8008E25C)( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit,
-                                  UnkUnit_80071C48 *target );
-typedef void (*UnkSlotFn_8008E25C)( UnkCtx_80071C48 *ctx, s32 group, s32 slot );
+typedef s32 (*btlActFn_t)( btlCtx_t *ctx, btlUnit_t *unit,
+                                  btlUnit_t *target );
+typedef void (*btlSlotFn_t)( btlCtx_t *ctx, s32 group, s32 slot );
 
 /*
 ================
@@ -464,10 +464,10 @@ The battle state handlers (listed by D_800C8FD0, run by func_8007553C) leave the
 through this (invented name, R7); 5BA18's handlers likely do the same
 ================
 */
-static inline void Btl_SetState( UnkCtx_80071C48 *ctx, s32 state )
+static inline void Btl_SetState( btlCtx_t *ctx, s32 state )
 {
-    ctx->unk_0 = 0;
-    ctx->unk_2 = state;
+    ctx->step = 0;
+    ctx->state = state;
 }
 
 // one 0x4C-byte part of a battle model, in UnkObj_8008E14C.unk_B8 (placeholder names, R7)
@@ -650,7 +650,7 @@ typedef struct {
 } UnkView_8012DBA8;
 
 // the shared battle objects (owners open)
-extern UnkCtx_80071C48  *D_800D2DB8;        // the battle context (also read by 33EE8, 55710, 5BA18,
+extern btlCtx_t         *D_800D2DB8;        // the battle context (also read by 33EE8, 55710, 5BA18,
                                             // 6491C, 6C9EC, 7EDCC, 858BC, 8CCB8)
 extern UnkObj_8008E14C  *D_800D2C3C;        // one record per unk_1D0 id
 extern UnkPart_80078DB0 *D_800D2C44;        // 16 parts (6491C, 55710, 6824C, 74684)
@@ -665,7 +665,7 @@ extern UnkView_8012DBA8 D_8012DBA8[12];    // .bss (6491C, 55710)
 extern UnkObj_800A17F0  *D_800D2C60;        // (55710, 8CCB8)
 extern UnkList_801179E8 D_801179E8;
 extern UnkStruct_80114CD0 D_80114CD0;
-extern UnkEffect_800877E8 *D_800D2CDC;     // the effect records (55710, 7762C, 8CCB8)
+extern btlEffect_t *D_800D2CDC;            // the effect records (55710, 7762C, 8CCB8)
 extern s16              D_8012D7C0[32];     // effect record indices, -1 ends (55710, 7762C, 8CCB8)
 extern u32              D_800D2CD0;         // buttons; set by func_80068F20 (55710, $gp), read by
                                             // func_8006E06C (5BA18)
@@ -686,97 +686,97 @@ extern VECTOR           *D_800D2D30;        // .sbss common no main code reaches
 //
 s32  func_801B583C( void );         // reads the controllers in battle; 0 lets func_800258F4
                                     // (13CAC) read them
-void func_8017C290( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
-void func_8017C2B4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
-void func_8017C2D8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
-void func_8017C2FC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
-void func_8017C474( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
-void func_8017C494( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
-void func_8017C5FC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 arg2 );
-void func_8017C628( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, u8 arg2 );
-void func_8017C654( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
-void func_8017C65C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
+void func_8017C290( btlCtx_t *ctx, btlUnit_t *target );
+void func_8017C2B4( btlCtx_t *ctx, btlUnit_t *target );
+void func_8017C2D8( btlCtx_t *ctx, btlUnit_t *target );
+void func_8017C2FC( btlCtx_t *ctx, btlUnit_t *target );
+void func_8017C474( btlCtx_t *ctx, btlUnit_t *target );
+void func_8017C494( btlCtx_t *ctx, btlUnit_t *target );
+void func_8017C5FC( btlCtx_t *ctx, btlUnit_t *target, s32 arg2 );
+void func_8017C628( btlCtx_t *ctx, btlUnit_t *target, u8 arg2 );
+void func_8017C654( btlCtx_t *ctx, btlUnit_t *target );
+void func_8017C65C( btlCtx_t *ctx, btlUnit_t *target );
 
 
 // the hits func_8008225C (712B4) runs on a target
-void func_8017C0B4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C170( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C0B4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C170( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
-// command callbacks (UnkActFn_8008E25C) that 7762C's handlers pass to its drivers, and that
+// command callbacks (btlActFn_t) that 7762C's handlers pass to its drivers, and that
 // 7D52C's D_800C9A64 lists
-void func_8017C000( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C024( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C054( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C07C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C168( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C1F0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C208( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C23C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C258( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C2D0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C34C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C354( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C3BC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C3D0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C3F8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C414( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C420( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C4AC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C4D8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C528( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C5F0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C634( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C6E8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C764( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C7EC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C848( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C854( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C874( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C878( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C8E8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C988( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C9A8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017CA80( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017CBF4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017CC1C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017CC30( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017CC50( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017CC60( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017CC98( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017CD74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017CDA4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017CE40( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017CE90( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017CF28( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017CF80( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017CF98( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017CFE8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017D0C0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017D140( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017D2B0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017D368( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017D398( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017D3E8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017D408( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017D468( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017D4FC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017D214( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017CDE4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017CC44( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target );
-void func_8017CFC8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-void func_8017D040( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C024( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C054( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C07C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C168( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C1F0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C208( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C23C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C258( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C2D0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C34C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C354( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C3BC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C3D0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C3F8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C414( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C420( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C4AC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C4D8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C528( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C5F0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C634( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C6E8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C764( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C7EC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C848( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C854( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C874( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C878( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C8E8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C988( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C9A8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017CA80( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017CBF4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017CC1C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017CC30( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017CC50( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017CC60( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017CC98( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017CD74( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017CDA4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017CE40( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017CE90( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017CF28( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017CF80( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017CF98( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017CFE8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017D0C0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017D140( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017D2B0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017D368( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017D398( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017D3E8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017D408( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017D468( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017D4FC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017D214( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017CDE4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017CC44( btlCtx_t *ctx, btlUnit_t *target );
+void func_8017CFC8( btlCtx_t *ctx, btlUnit_t *unit );
+void func_8017D040( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
 // cdef01's effect functions that func_8008A320 (7762C) calls; retail passes no target to CE20
 // and CFD0 (cdef01 defines them as command callbacks whose target they never read)
-void func_8017CE20( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-void func_8017CEB0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017CFD0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+void func_8017CE20( btlCtx_t *ctx, btlUnit_t *unit );
+void func_8017CEB0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017CFD0( btlCtx_t *ctx, btlUnit_t *unit );
 
 // command handlers that 7762C's D_800C98AC handlers hand on to
-s32  func_8017C6F4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
-s32  func_8017CBCC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
-s32  func_8017CFD4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
-s32  func_8017D1D8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
+s32  func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+s32  func_8017CBCC( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+s32  func_8017CFD4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+s32  func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
 #endif /* BTL_OVERLAY */
 
 //

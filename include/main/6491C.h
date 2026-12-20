@@ -8,7 +8,7 @@
 
 // this unit's .data (still asm): the battle state handlers, by ctx->unk_2 (62670's, and 5BA18's
 // func_80073150 first)
-extern s32 (*D_800C8FD0[21])( UnkCtx_80071C48 *ctx );
+extern s32 (*D_800C8FD0[21])( btlCtx_t *ctx );
 
 // the bodies of the TMD packets func_80077180 draws, after their header word
 // (UnkTmdHdr_8006C864); the member names are those of the PsyQ libgs TMD_P_TNF3 and TMD_P_NF3
@@ -33,8 +33,8 @@ typedef struct {
 //
 // 6491C.c
 //
-s32  func_8007553C( s32 state, UnkCtx_80071C48 *ctx );
-void func_80075704( s32 id, UnkCtx_80071C48 *ctx );
+s32  func_8007553C( s32 state, btlCtx_t *ctx );
+void func_80075704( s32 id, btlCtx_t *ctx );
 void func_80075D00( UnkObj_8008E14C *obj, s32 idx, s32 flags, UnkAnim_80075704 *anim );
 void func_80075F38( UnkObj_8008E14C *obj, s32 idx, s32 flags, s16 *data );
 void func_80076104( UnkObj_8008E14C *obj, s32 idx, s32 flags );   // empty: command 9
@@ -49,8 +49,8 @@ void func_80076B88( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, VECTOR *
 void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32 layer );
 void func_800776F0( UnkPart_80078DB0 *part, LINE_G2 **cursor, UnkPartData_80078DB0 *data,
                     u_long *ot, MATRIX *m );     // draws part's lines
-s32  func_80077A98( UnkCtx_80071C48 *ctx );     // runs the models' animations
-void func_8007790C( UnkCtx_80071C48 *ctx, SVECTOR *v, VECTOR *out, SVECTOR *rot );
+s32  func_80077A98( btlCtx_t *ctx );            // runs the models' animations
+void func_8007790C( btlCtx_t *ctx, SVECTOR *v, VECTOR *out, SVECTOR *rot );
 // the battle's draw functions (func_80069128): main()'s OTs, the buffer and the camera of
 // func_8007790C
 void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out );
@@ -59,7 +59,7 @@ void func_800784E4( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out );
 void func_800787E0( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out );
 void func_80078B18( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out );
 void func_80076DF0( UnkTex_8006C95C *tex );
-void func_80076F40( UnkCtx_80071C48 *ctx, UnkTex_8006C95C *tex, u_long **ot, s32 buf, VECTOR *pos );
+void func_80076F40( btlCtx_t *ctx, UnkTex_8006C95C *tex, u_long **ot, s32 buf, VECTOR *pos );
 void func_800789BC( UnkModel_800789BC *rec, s32 id );
 void func_80078A7C( s32 idx, s32 id );
 void func_80078AC0( s32 idx, s32 id, s32 flags );

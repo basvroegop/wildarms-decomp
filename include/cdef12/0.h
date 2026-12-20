@@ -13,8 +13,8 @@ extern u8                   D_8017DCD0[7];  // the delays of func_8017C000's pai
 extern u8                   D_8017DCD8[7];  // their kinds
 extern CVECTOR              D_8017DCF0;     // the light colour of func_8017C854
 
-void func_8017C7EC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C258( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C414( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C7EC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C258( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C414( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
 #endif /* CDEF12_0_H */

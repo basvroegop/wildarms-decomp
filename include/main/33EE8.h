@@ -89,7 +89,7 @@ extern unkEntryHandler_t D_800C7F9C[];      // .data (still asm): the entry hand
 // a battle entry handler (the table D_800C839C, indexed by entry id): uses entry id on unit
 // (NULL from the menus, func_8004A3B4); arg2, arg3 are mode and target, or group and slot;
 // placeholder names, R7
-typedef s32 (*unkBtlEntryHandler_t)( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
+typedef s32 (*unkBtlEntryHandler_t)( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
 
 extern unkBtlEntryHandler_t D_800C839C[];   // .data (still asm)
 
@@ -159,67 +159,67 @@ s32  func_80047C88( s32 id );       // a D_800C7F9C handler; no return value
 s32  func_80047B24( s32 id, s32 arg1, s32 arg2 );
 s32  func_80047D0C( s32 id, s32 mode, s32 target );
 s32  func_80047D58( void );         // uses the entry of the current list slot
-s32  func_80047E08( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );     // the callee does not
+s32  func_80047E08( btlCtx_t *ctx, btlUnit_t *unit );                   // the callee does not
                                                                         // read ctx
 UnkEntry_800173E4 *func_80047EE4( s32 id );
 s32  func_80047F00( s32 id );
 s32  func_80047F48( s32 id );
 s32  func_80047F74( s32 id );
 s32  func_80047FC4( UnkEntry_800173E4 *e );
-s32  func_80047FFC( UnkUnit_80071C48 *unit, s32 n );
-s32  func_800483A0( UnkUnit_80071C48 *unit, s32 id );
-s32  func_800483F4( UnkUnit_80071C48 *unit, s32 id );
-s32  func_80048444( UnkUnit_80071C48 *unit, s32 id );
-s32  func_80048494( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
-s32  func_8004854C( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
-s32  func_80048604( UnkUnit_80071C48 *unit, s32 id );
-s32  func_80048660( UnkUnit_80071C48 *unit );
-s32  func_8004874C( UnkUnit_80071C48 *unit, s32 id );
-s32  func_800487F0( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
-s32  func_800489BC( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
-s32  func_80048A40( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
-s32  func_80048AC4( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
-s32  func_80048B7C( UnkUnit_80071C48 *unit, s32 id );
-s32  func_80048BD8( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
-s32  func_80048C90( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
-s32  func_80048D48( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
-s32  func_80048E14( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
-s32  func_80048EE0( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
+s32  func_80047FFC( btlUnit_t *unit, s32 n );
+s32  func_800483A0( btlUnit_t *unit, s32 id );
+s32  func_800483F4( btlUnit_t *unit, s32 id );
+s32  func_80048444( btlUnit_t *unit, s32 id );
+s32  func_80048494( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_8004854C( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_80048604( btlUnit_t *unit, s32 id );
+s32  func_80048660( btlUnit_t *unit );
+s32  func_8004874C( btlUnit_t *unit, s32 id );
+s32  func_800487F0( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_800489BC( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_80048A40( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_80048AC4( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_80048B7C( btlUnit_t *unit, s32 id );
+s32  func_80048BD8( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_80048C90( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_80048D48( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_80048E14( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_80048EE0( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  func_80048FF0( void );
-void func_80048FF8( UnkUnit_80071C48 *unit );     // clears a fixed set of the unit's state bits
-s32  func_800493C4( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
-s32  func_8004946C( UnkUnit_80071C48 *unit, s32 id );
-s32  func_80049508( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
-s32  func_800495E0( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
-s32  func_80049704( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
-s32  func_800497C8( UnkUnit_80071C48 *unit );
-s32  func_800497EC( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
-s32  func_800498CC( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
-s32  func_80049984( UnkUnit_80071C48 *unit, s32 id );
-s32  func_800499E8( UnkUnit_80071C48 *unit );
-s32  func_80049A0C( UnkUnit_80071C48 *unit, s32 id );
-s32  func_80049A68( UnkUnit_80071C48 *unit, s32 id );
-s32  func_80049AC4( UnkUnit_80071C48 *unit );
-s32  func_80049B00( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
-s32  func_80049B70( UnkUnit_80071C48 *unit, s32 id, s32 group );
-s32  func_80049C64( UnkUnit_80071C48 *unit, s32 id );
-s32  func_80049D50( UnkUnit_80071C48 *unit, s32 id, s32 group );
-s32  func_80049EBC( UnkUnit_80071C48 *unit );
-s32  func_80049EFC( UnkUnit_80071C48 *unit, s32 id, s32 mode );
-s32  func_8004A0F4( UnkUnit_80071C48 *unit, s32 id );
-s32  func_8004A150( UnkUnit_80071C48 *unit, s32 id );
-s32  func_8004A170( UnkUnit_80071C48 *unit, s32 id );
-s32  func_8004A190( UnkUnit_80071C48 *unit, s32 id );
-s32  func_8004A1B0( UnkUnit_80071C48 *unit, s32 id );
-s32  func_8004A1D0( UnkUnit_80071C48 *unit, s32 id );
-s32  func_8004A22C( UnkUnit_80071C48 *unit, s32 id );
-s32  func_8004A24C( UnkUnit_80071C48 *unit, s32 id );
-s32  func_8004A26C( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
-void func_8004A338( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
+void func_80048FF8( btlUnit_t *unit );            // clears a fixed set of the unit's state bits
+s32  func_800493C4( btlUnit_t *unit, s32 id, s32 group, s32 slot );
+s32  func_8004946C( btlUnit_t *unit, s32 id );
+s32  func_80049508( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_800495E0( btlUnit_t *unit, s32 id, s32 group, s32 slot );
+s32  func_80049704( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_800497C8( btlUnit_t *unit );
+s32  func_800497EC( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_800498CC( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_80049984( btlUnit_t *unit, s32 id );
+s32  func_800499E8( btlUnit_t *unit );
+s32  func_80049A0C( btlUnit_t *unit, s32 id );
+s32  func_80049A68( btlUnit_t *unit, s32 id );
+s32  func_80049AC4( btlUnit_t *unit );
+s32  func_80049B00( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_80049B70( btlUnit_t *unit, s32 id, s32 group );
+s32  func_80049C64( btlUnit_t *unit, s32 id );
+s32  func_80049D50( btlUnit_t *unit, s32 id, s32 group );
+s32  func_80049EBC( btlUnit_t *unit );
+s32  func_80049EFC( btlUnit_t *unit, s32 id, s32 mode );
+s32  func_8004A0F4( btlUnit_t *unit, s32 id );
+s32  func_8004A150( btlUnit_t *unit, s32 id );
+s32  func_8004A170( btlUnit_t *unit, s32 id );
+s32  func_8004A190( btlUnit_t *unit, s32 id );
+s32  func_8004A1B0( btlUnit_t *unit, s32 id );
+s32  func_8004A1D0( btlUnit_t *unit, s32 id );
+s32  func_8004A22C( btlUnit_t *unit, s32 id );
+s32  func_8004A24C( btlUnit_t *unit, s32 id );
+s32  func_8004A26C( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
+void func_8004A338( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  func_8004A3B4( void );          // func_80047D58 for the battle handlers
-s32  func_8004A45C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-s32  func_8004A4E4( UnkCtx_80071C48 *ctx );     // the last handler's result (the callers drop it)
-s32  func_8004A964( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
+s32  func_8004A45C( btlCtx_t *ctx, btlUnit_t *unit );
+s32  func_8004A4E4( btlCtx_t *ctx );            // the last handler's result (the callers drop it)
+s32  func_8004A964( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
 void func_8004A9F8( void );
 s32  func_8004AA24( fldPlace_t *rec );
 void func_8004AA90( gameState_t *game, s32 kind );

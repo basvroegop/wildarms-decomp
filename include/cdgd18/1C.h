@@ -15,17 +15,17 @@ extern s32                  D_8017D90C[3][4];   // per loaded animation: a sound
                                                 // then up to 3 cue frames (-1 ends)
 extern u8                   D_8017D93C;     // a flag func_8017C01C sets
 
-s32  func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
-void func_8017C52C( UnkCtx_80071C48 *ctx );
-void func_8017C568( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
-void func_8017C5C8( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
-void func_8017C49C( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
-s32  func_8017C628( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target,
+s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+void func_8017C52C( btlCtx_t *ctx );
+void func_8017C568( btlCtx_t *ctx, UnkObj_8008E14C *obj );
+void func_8017C5C8( btlCtx_t *ctx, UnkObj_8008E14C *obj );
+void func_8017C49C( btlCtx_t *ctx, UnkObj_8008E14C *obj );
+s32  func_8017C628( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
                     VECTOR *pos );
-s32  func_8017CBB4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target,
+s32  func_8017CBB4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
                     VECTOR *pos );
-s32  func_8017D0E8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target,
+s32  func_8017D0E8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
                     VECTOR *pos );
-s32  func_8017D480( UnkCtx_80071C48 *ctx, VECTOR *pos );
+s32  func_8017D480( btlCtx_t *ctx, VECTOR *pos );
 
 #endif /* CDGD18_1C_H */

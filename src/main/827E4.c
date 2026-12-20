@@ -51,7 +51,7 @@ Window handler 3 (update): modes 900/901 pick a party slot, 902/903 pick a secon
 */
 s32 func_800934A8( menuWindow_t *win )
 {
-    UnkCtx_80071C48 *ctx;
+    btlCtx_t *ctx;
     s32 id;
     s32 result;
 
@@ -111,7 +111,7 @@ s32 func_800934A8( menuWindow_t *win )
             result = WINR_ACTION | WINR_EXIT;
             switch ( win->menu ) {
             case 10:
-                if ( id == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 4 && !( win->flags & 0x1000 ) ) {
+                if ( id == 2 && ctx->party->unit[2].unk_F9 == 4 && !( win->flags & 0x1000 ) ) {
                     result = WINR_OPEN | 0x1200 | 3;
                     func_8007F12C( win, menuState->slot, 1 );
                 } else {

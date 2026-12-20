@@ -39,10 +39,10 @@ UnkObj_8008E14C *D_800D2C3C;
 UnkPart_80078DB0 *D_800D2C44;
 UnkModel_800789BC *D_800D2C54;
 UnkObj_800A17F0 *D_800D2C60;
-UnkEffect_800877E8 *D_800D2CDC;
+btlEffect_t *D_800D2CDC;
 UnkPartData_80078DB0 *D_800D2CEC;
 UnkEntry_8001C8D8 *D_800D2DC4;
-UnkCtx_80071C48 *D_800D2DB8;
+btlCtx_t *D_800D2DB8;
 s32 D_800D2E50;
 DR_MODE *D_800D2E98;
 s32 D_800D2E74;
@@ -512,7 +512,7 @@ void func_80067698( void )
 {
     s32 i;
 
-    D_800D2DB8 = (UnkCtx_80071C48 *)0x80164000;
+    D_800D2DB8 = (btlCtx_t *)0x80164000;
     for ( i = 2; i >= 0; i-- ) {
         gameState.unk_420[i] = i;
     }
@@ -538,7 +538,7 @@ goes to whatever a count addresses. Unreachable: its only caller, func_800677E8,
 nowhere (no jal, data word or address pair in main, UT0.OVR or any CDEF, CDGD or CDSTG entry)
 ================
 */
-void func_80067714( UnkCtx_80071C48 *ctx )
+void func_80067714( btlCtx_t *ctx )
 {
     POLY_FT4        *prim;
     s32             buf;
@@ -567,7 +567,7 @@ the data after them to unk_6E9C and unk_6E98), the grid record layerGrids and th
 0xC000003F, then func_80067714
 ================
 */
-void func_800677E8( UnkCtx_80071C48 *ctx )
+void func_800677E8( btlCtx_t *ctx )
 {
     u_long          *file0;
     u_long          *file1;
@@ -603,11 +603,11 @@ Sets ctx's unk_7514, unk_7518 from the settings' screen offsets (gameSettings.sc
 160, 120, and unk_751C to 0x200
 ================
 */
-void func_800678BC( UnkCtx_80071C48 *ctx )
+void func_800678BC( btlCtx_t *ctx )
 {
-    ctx->unk_7514 = gameSettings.screenX + 160;
-    ctx->unk_7518 = gameSettings.screenY + 120;
-    ctx->unk_751C = 0x200;
+    ctx->offsetX = gameSettings.screenX + 160;
+    ctx->offsetY = gameSettings.screenY + 120;
+    ctx->projDist = 0x200;
 }
 
 // the battle overlay's work area at a fixed address: 32 effect records, 12 unit objects, then
@@ -628,7 +628,7 @@ the part data and vertices in D_800F7F28; the effects and unit objects in the ov
 area; the party's animation buffers, and the party group ctx->unk_50.unk_14[4]
 ================
 */
-void func_800678EC( UnkCtx_80071C48 *ctx )
+void func_800678EC( btlCtx_t *ctx )
 {
     s32             i;
     u8              *pool;
@@ -637,9 +637,9 @@ void func_800678EC( UnkCtx_80071C48 *ctx )
     ctx->unk_7534 = D_800D2748;
     ctx->unk_7538 = D_800D274C;
     ctx->unk_753C = D_800D2750;
-    ctx->unk_7540 = D_800C8B7C;
-    ctx->unk_7550 = D_800D2754;
-    ctx->unk_7558 = D_800C8B8C;
+    ctx->centre = D_800C8B7C;
+    ctx->turn = D_800D2754;
+    ctx->shadowMatrix = D_800C8B8C;
     func_800678BC( ctx );
     for ( i = 0; i < 2; i++ ) {
         pool = (u8 *)D_800EB9D8[i];
@@ -666,18 +666,18 @@ void func_800678EC( UnkCtx_80071C48 *ctx )
     pool = (u8 *)D_800F7F28;
     D_800D2CEC = (UnkPartData_80078DB0 *)pool;
     pool += 256 * sizeof( UnkPartData_80078DB0 );
-    ctx->unk_6D60 = (SVECTOR *)pool;
+    ctx->shadowVerts = (SVECTOR *)pool;
     pool = (u8 *)BTL_WORK_AREA;
-    D_800D2CDC = (UnkEffect_800877E8 *)pool;
-    pool += 32 * sizeof( UnkEffect_800877E8 );
+    D_800D2CDC = (btlEffect_t *)pool;
+    pool += 32 * sizeof( btlEffect_t );
     D_800D2C3C = (UnkObj_8008E14C *)pool;
-    ctx->unk_711C = D_800D2CDC;
+    ctx->effects = D_800D2CDC;
     pool += 12 * sizeof( UnkObj_8008E14C );
     for ( i = 0; i < 3; i++ ) {
-        ctx->unk_5D20[i] = (u8 *)D_8010EE30 + i * BTL_ANIM_BUF_SIZE;
+        ctx->animBufs[i] = (u8 *)D_8010EE30 + i * BTL_ANIM_BUF_SIZE;
     }
     D_800D3020 = pool;
-    ctx->unk_25E8 = &ctx->unk_50.unk_14[4];
+    ctx->party = &ctx->groups.group[4];
     D_800D3034 = 0;
 }
 
@@ -691,7 +691,7 @@ and the colour of D_800C8BCC[D_800D2EC4]. The 8 bytes at sp+0x18 that nothing to
 declared local (decision B3); RECT is a guess, as in func_80067D60
 ================
 */
-s32 func_80067B5C( UnkCtx_80071C48 *ctx )
+s32 func_80067B5C( btlCtx_t *ctx )
 {
     // R36: declared, unused; EU (cdk) keeps the same 0x8 (make eucheck: mixed)
     RECT            rect;
@@ -699,24 +699,24 @@ s32 func_80067B5C( UnkCtx_80071C48 *ctx )
     u_long          *file;
 
     file = func_8006760C( 1, 0 );
-    tex = &ctx->unk_6DB4;
-    ctx->unk_6DB4.unk_0 = (u8 *)file;
-    ctx->unk_6DB4.unk_8 = (u8 *)file + file[1];
-    ctx->unk_6DB4.unk_4 = tex->unk_0 + ( (u_long *)tex->unk_0 )[2];
+    tex = &ctx->fieldTex;
+    ctx->fieldTex.unk_0 = (u8 *)file;
+    ctx->fieldTex.unk_8 = (u8 *)file + file[1];
+    ctx->fieldTex.unk_4 = tex->unk_0 + ( (u_long *)tex->unk_0 )[2];
     func_8006CBB8( tex, 0x1C0, 0x100, 0, 0x1ED, 0 );
-    ctx->unk_6D64 = 1;
-    func_8006CE70( &ctx->unk_6D68 );
-    ctx->unk_6DE0.r = ctx->unk_6DE0.g = ctx->unk_6DE0.b = 0x80;
-    ctx->unk_6DE4 = ctx->unk_6DE0;
-    ctx->unk_6DE8.r = D_800C8BCC[D_800D2EC4].unk_0;
-    ctx->unk_6DE8.g = D_800C8BCC[D_800D2EC4].unk_1;
-    ctx->unk_6DE8.b = D_800C8BCC[D_800D2EC4].unk_2;
+    ctx->fieldFlags = 1;
+    func_8006CE70( &ctx->fieldView );
+    ctx->fieldColorHome.r = ctx->fieldColorHome.g = ctx->fieldColorHome.b = 0x80;
+    ctx->fieldColor = ctx->fieldColorHome;
+    ctx->backdropColor.r = D_800C8BCC[D_800D2EC4].unk_0;
+    ctx->backdropColor.g = D_800C8BCC[D_800D2EC4].unk_1;
+    ctx->backdropColor.b = D_800C8BCC[D_800D2EC4].unk_2;
     func_80070088( ctx, 0 );
     if ( D_800D2EC4 == 10 ) {
-        ctx->unk_6DE0.r = 0x80;
-        ctx->unk_6DE0.g = 0x20;
-        ctx->unk_6DE0.b = 0x20;
-        ctx->unk_6DE4 = ctx->unk_6DE0;
+        ctx->fieldColorHome.r = 0x80;
+        ctx->fieldColorHome.g = 0x20;
+        ctx->fieldColorHome.b = 0x20;
+        ctx->fieldColor = ctx->fieldColorHome;
     }
     func_80076DF0( tex );
     return 0;
@@ -762,7 +762,7 @@ are a declared local (decision B3); RECT is a guess: the unit's file loaders (fu
 one, and nothing in the bytes tells the type
 ================
 */
-s32 func_80067D60( UnkCtx_80071C48 *ctx )
+s32 func_80067D60( btlCtx_t *ctx )
 {
     // R36: declared, unused; EU (cdk) keeps the same 0x8 (make eucheck: source)
     RECT            rect;
@@ -800,28 +800,28 @@ unk_7024.unk_E4[0], unk_7024.unk_E4[1] at 0 and unk_7024.unk_E8[0], unk_7024.unk
 the flags unk_7024.unk_0 and the turn unk_7024.unk_9C
 ================
 */
-s32 func_80067E44( UnkCtx_80071C48 *ctx )
+s32 func_80067E44( btlCtx_t *ctx )
 {
-    ctx->unk_7024.unk_4[0].vx = -800;
-    ctx->unk_7024.unk_4[0].vy = -2048;
-    ctx->unk_7024.unk_0 = 0;
-    ctx->unk_7024.unk_4[0].vz = -860;
-    ctx->unk_7024.unk_9C.vx = 0;
-    ctx->unk_7024.unk_9C.vy = 0;
-    ctx->unk_7024.unk_9C.vz = 0;
-    Btl_ClearMove( &ctx->unk_7024.unk_24[0] );
-    Btl_SetMovePos( &ctx->unk_7024.unk_24[0], &ctx->unk_7024.unk_4[0] );
-    ctx->unk_7024.unk_E4[0] = 0;
-    ctx->unk_7024.unk_E8[0] = -1;
-    ctx->unk_7024.unk_EC[0] = 0;
-    ctx->unk_7024.unk_4[1].vx = 0;
-    ctx->unk_7024.unk_4[1].vy = -50;
-    ctx->unk_7024.unk_4[1].vz = 0;
-    Btl_ClearMove( &ctx->unk_7024.unk_24[1] );
-    Btl_SetMovePos( &ctx->unk_7024.unk_24[1], &ctx->unk_7024.unk_4[1] );
-    ctx->unk_7024.unk_E4[1] = 0;
-    ctx->unk_7024.unk_E8[1] = -1;
-    ctx->unk_7024.unk_EC[1] = 0;
+    ctx->cam.home[0].vx = -800;
+    ctx->cam.home[0].vy = -2048;
+    ctx->cam.flags = 0;
+    ctx->cam.home[0].vz = -860;
+    ctx->cam.angles.vx = 0;
+    ctx->cam.angles.vy = 0;
+    ctx->cam.angles.vz = 0;
+    Btl_ClearMove( &ctx->cam.moves[0] );
+    Btl_SetMovePos( &ctx->cam.moves[0], &ctx->cam.home[0] );
+    ctx->cam.handler[0] = 0;
+    ctx->cam.lastHandler[0] = -1;
+    ctx->cam.follow[0] = 0;
+    ctx->cam.home[1].vx = 0;
+    ctx->cam.home[1].vy = -50;
+    ctx->cam.home[1].vz = 0;
+    Btl_ClearMove( &ctx->cam.moves[1] );
+    Btl_SetMovePos( &ctx->cam.moves[1], &ctx->cam.home[1] );
+    ctx->cam.handler[1] = 0;
+    ctx->cam.lastHandler[1] = -1;
+    ctx->cam.follow[1] = 0;
     return 0;
 }
 
@@ -837,74 +837,74 @@ Btl_SetMovePos returns an int (implicit, see there) that this ignores; which of 
 callees before the handler stores returned one is a guess (decision T)
 ================
 */
-s32 func_80067F00( UnkCtx_80071C48 *ctx )
+s32 func_80067F00( btlCtx_t *ctx )
 {
-    ctx->unk_6EE4.unk_0 = 0;
-    ctx->unk_6EE4.unk_4.vx = 0;
-    ctx->unk_6EE4.unk_4.vy = -800;
-    ctx->unk_6EE4.unk_4.vz = 0;
-    ctx->unk_6EE4.unk_98 = D_800C8BAC;
-    ctx->unk_6EE4.unk_BC = D_800D275C;
+    ctx->light.flags = 0;
+    ctx->light.home.vx = 0;
+    ctx->light.home.vy = -800;
+    ctx->light.home.vz = 0;
+    ctx->light.colorHome = D_800C8BAC;
+    ctx->light.backHome = D_800D275C;
     switch ( D_800D2EC4 ) {
     case 2:
-        ctx->unk_6EE4.unk_98.m[0][2] = 0x800;
-        ctx->unk_6EE4.unk_98.m[1][2] = 0x800;
-        ctx->unk_6EE4.unk_98.m[2][2] = 0x800;
-        ctx->unk_6EE4.unk_BC.r = 0x30;
-        ctx->unk_6EE4.unk_BC.g = 0x30;
-        ctx->unk_6EE4.unk_BC.b = 0x30;
+        ctx->light.colorHome.m[0][2] = 0x800;
+        ctx->light.colorHome.m[1][2] = 0x800;
+        ctx->light.colorHome.m[2][2] = 0x800;
+        ctx->light.backHome.r = 0x30;
+        ctx->light.backHome.g = 0x30;
+        ctx->light.backHome.b = 0x30;
         break;
     case 5:
-        ctx->unk_6EE4.unk_98.m[0][2] = 0x555;
-        ctx->unk_6EE4.unk_98.m[1][2] = 0x555;
-        ctx->unk_6EE4.unk_98.m[2][2] = 0x555;
-        ctx->unk_6EE4.unk_BC.r = 0x30;
-        ctx->unk_6EE4.unk_BC.g = 0x30;
-        ctx->unk_6EE4.unk_BC.b = 0x30;
+        ctx->light.colorHome.m[0][2] = 0x555;
+        ctx->light.colorHome.m[1][2] = 0x555;
+        ctx->light.colorHome.m[2][2] = 0x555;
+        ctx->light.backHome.r = 0x30;
+        ctx->light.backHome.g = 0x30;
+        ctx->light.backHome.b = 0x30;
         break;
     case 8:
-        ctx->unk_6EE4.unk_4.vx = 0;
-        ctx->unk_6EE4.unk_4.vy = 1600;
-        ctx->unk_6EE4.unk_4.vz = 0;
-        ctx->unk_6EE4.unk_98.m[0][2] = 0x1000;
-        ctx->unk_6EE4.unk_98.m[1][2] = 0x555;
-        ctx->unk_6EE4.unk_98.m[2][2] = 0x555;
-        ctx->unk_6EE4.unk_BC.r = 0x30;
-        ctx->unk_6EE4.unk_BC.g = 0x30;
-        ctx->unk_6EE4.unk_BC.b = 0x30;
+        ctx->light.home.vx = 0;
+        ctx->light.home.vy = 1600;
+        ctx->light.home.vz = 0;
+        ctx->light.colorHome.m[0][2] = 0x1000;
+        ctx->light.colorHome.m[1][2] = 0x555;
+        ctx->light.colorHome.m[2][2] = 0x555;
+        ctx->light.backHome.r = 0x30;
+        ctx->light.backHome.g = 0x30;
+        ctx->light.backHome.b = 0x30;
         break;
     case 9:
-        ctx->unk_6EE4.unk_4.vx = 0;
-        ctx->unk_6EE4.unk_4.vy = 1600;
-        ctx->unk_6EE4.unk_4.vz = 0;
-        ctx->unk_6EE4.unk_98.m[0][2] = 0x800;
-        ctx->unk_6EE4.unk_98.m[1][2] = 0x800;
-        ctx->unk_6EE4.unk_98.m[2][2] = 0x800;
-        ctx->unk_6EE4.unk_BC.r = 0x40;
-        ctx->unk_6EE4.unk_BC.g = 0x40;
-        ctx->unk_6EE4.unk_BC.b = 0x40;
+        ctx->light.home.vx = 0;
+        ctx->light.home.vy = 1600;
+        ctx->light.home.vz = 0;
+        ctx->light.colorHome.m[0][2] = 0x800;
+        ctx->light.colorHome.m[1][2] = 0x800;
+        ctx->light.colorHome.m[2][2] = 0x800;
+        ctx->light.backHome.r = 0x40;
+        ctx->light.backHome.g = 0x40;
+        ctx->light.backHome.b = 0x40;
         break;
     case 10:
-        ctx->unk_6EE4.unk_4.vx = -464;
-        ctx->unk_6EE4.unk_4.vy = -656;
-        ctx->unk_6EE4.unk_4.vz = 432;
-        ctx->unk_6EE4.unk_98.m[0][2] = 0x1000;
-        ctx->unk_6EE4.unk_98.m[1][2] = 0x400;
-        ctx->unk_6EE4.unk_98.m[2][2] = 0x400;
-        ctx->unk_6EE4.unk_BC.r = 0x10;
-        ctx->unk_6EE4.unk_BC.g = 0x10;
-        ctx->unk_6EE4.unk_BC.b = 0x10;
+        ctx->light.home.vx = -464;
+        ctx->light.home.vy = -656;
+        ctx->light.home.vz = 432;
+        ctx->light.colorHome.m[0][2] = 0x1000;
+        ctx->light.colorHome.m[1][2] = 0x400;
+        ctx->light.colorHome.m[2][2] = 0x400;
+        ctx->light.backHome.r = 0x10;
+        ctx->light.backHome.g = 0x10;
+        ctx->light.backHome.b = 0x10;
         break;
     }
-    ctx->unk_6EE4.unk_50.vx = 0;
-    ctx->unk_6EE4.unk_50.vy = 0;
-    ctx->unk_6EE4.unk_50.vz = 0;
-    Btl_ClearMove( &ctx->unk_6EE4.unk_14 );
-    Btl_SetMovePos( &ctx->unk_6EE4.unk_14, &ctx->unk_6EE4.unk_4 );
+    ctx->light.angles.vx = 0;
+    ctx->light.angles.vy = 0;
+    ctx->light.angles.vz = 0;
+    Btl_ClearMove( &ctx->light.move );
+    Btl_SetMovePos( &ctx->light.move, &ctx->light.home );
     func_80071184( ctx );
-    ctx->unk_6EE4.unk_138 = 0;
-    ctx->unk_6EE4.unk_13A = -1;
-    ctx->unk_6EE4.unk_13C = 0;
+    ctx->light.handler = 0;
+    ctx->light.lastHandler = -1;
+    ctx->light.unk_13C = 0;
     return 0;
 }
 
@@ -913,12 +913,12 @@ s32 func_80067F00( UnkCtx_80071C48 *ctx )
 func_800680DC
 ================
 */
-void func_800680DC( UnkCtx_80071C48 *ctx )
+void func_800680DC( btlCtx_t *ctx )
 {
     s32 i;
 
     for ( i = 0; i < 32; i++ ) {
-        ctx->unk_711C[i].unk_0 = 0;
+        ctx->effects[i].step = 0;
     }
 }
 
@@ -962,31 +962,31 @@ unit for character i of gameState (stats, states, gauges; step handler func_8008
 offsets (0, -50, 0) and (0, -70, -15))
 ================
 */
-s32 func_800681C8( UnkCtx_80071C48 *ctx )
+s32 func_800681C8( btlCtx_t *ctx )
 {
-    UnkGroup_80071C48   *group;
-    UnkUnit_80071C48    *unit;
+    btlGroup_t          *group;
+    btlUnit_t           *unit;
     s32                 i;
     s32                 j;
     // decision S: the handler's address in a local, set at the top; US and EU (cdk) exact only so
-    s32                 (*step)( s32 idx, UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+    s32                 (*step)( s32 idx, btlCtx_t *ctx, btlUnit_t *unit );
 
     step = func_800852A4;
-    group = &ctx->unk_50.unk_14[4];
-    group->unk_0 = 4;
+    group = &ctx->groups.group[4];
+    group->index = 4;
     group->unk_6 = 0;
-    group->unk_8 = 0;
-    group->unk_A = D_800D2E68;
+    group->name = 0;
+    group->count = D_800D2E68;
     func_80068108();
     func_8007E934();
     group->unk_77C = 0;
     for ( i = 0; i < 3; i++ ) {
-        unit = &group->unk_1C[i];
-        unit->unk_4 = &gameState.chars[i];
-        unit->unk_0 = i;
-        unit->unk_2 = 4;
-        unit->unk_8 = NULL;
-        unit->unk_1C = unit->unk_4->level;
+        unit = &group->unit[i];
+        unit->chr = &gameState.chars[i];
+        unit->slot = i;
+        unit->group = 4;
+        unit->def = NULL;
+        unit->unk_1C = unit->chr->level;
         func_800700E4( unit );
         func_80070160( unit );
         func_800701DC( unit, 0 );
@@ -1005,23 +1005,23 @@ s32 func_800681C8( UnkCtx_80071C48 *ctx )
         unit->unk_152 = 0;
         unit->unk_154 = 0;
         for ( j = 7; j >= 0; j-- ) {
-            unit->unk_130[j] = NULL;
+            unit->effects[j] = NULL;
         }
-        unit->unk_158.vx = 0;
-        unit->unk_158.vy = 0;
-        unit->unk_158.vz = 0;
-        unit->unk_168.vx = 0;
-        unit->unk_168.vy = -50;
-        unit->unk_168.vz = 0;
+        unit->home.vx = 0;
+        unit->home.vy = 0;
+        unit->home.vz = 0;
+        unit->offset.vx = 0;
+        unit->offset.vy = -50;
+        unit->offset.vz = 0;
         unit->unk_178.vx = 0;
         unit->unk_178.vy = -70;
         unit->unk_178.vz = -15;
         memset( &unit->unk_188, 0, 4 );
         unit->unk_18C = 16;
-        unit->unk_18E = 0;
-        unit->unk_190 = step;
-        unit->unk_1D0 = i;
-        Btl_ClearMove( &unit->unk_194 );
+        unit->handler = 0;
+        unit->stepFn = step;
+        unit->objId = i;
+        Btl_ClearMove( &unit->move );
         unit->unk_1D2 = 0x1000;
     }
     return 0;
@@ -1049,44 +1049,44 @@ its stats, states and gauges (99), its start from its slot (y at most 0), its of
 record, step handler func_80087778 and model id 3
 ================
 */
-s32 func_8006839C( UnkCtx_80071C48 *ctx )
+s32 func_8006839C( btlCtx_t *ctx )
 {
-    UnkGroups_80071C48      *list;
+    btlGroups_t             *list;
     UnkFileGroup_800D2FB0   *rec;
     UnkFileSlot_800D2FB0    *slot;
-    UnkGroup_80071C48       *group;
-    UnkUnit_80071C48        *unit;
+    btlGroup_t              *group;
+    btlUnit_t               *unit;
     s32                     g;
     s32                     i;
     s32                     j;
     s32                     n;
     // decision S: the handler's address in a local, set at the top; US and EU (cdk) exact only so
-    s32                     (*step)( s32 idx, UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+    s32                     (*step)( s32 idx, btlCtx_t *ctx, btlUnit_t *unit );
 
     step = func_80087778;
-    list = &ctx->unk_50;
-    list->unk_0 = D_800D2FB0->unk_6;
-    for ( i = 0; i < list->unk_0; i++ ) {
-        list->unk_4[i] = i;
+    list = &ctx->groups;
+    list->count = D_800D2FB0->unk_6;
+    for ( i = 0; i < list->count; i++ ) {
+        list->ids[i] = i;
     }
     list->unk_2594 = 0;
     for ( g = 0; g < D_800D2FB0->unk_6; g++ ) {
         rec = &D_800D2FB0->unk_2C[g];
-        group = &list->unk_14[g];
-        group->unk_0 = g;
+        group = &list->group[g];
+        group->index = g;
         group->unk_6 = 0;
-        group->unk_8 = rec->unk_0.unk_4;
-        group->unk_A = rec->unk_0.unk_0;
-        for ( i = 0; i < group->unk_A; i++ ) {
-            group->unk_C[i] = i;
+        group->name = rec->unk_0.name;
+        group->count = rec->unk_0.count;
+        for ( i = 0; i < group->count; i++ ) {
+            group->ids[i] = i;
         }
         group->unk_77C = 0;
-        for ( n = 0; n < rec->unk_0.unk_0; n++ ) {
-            unit = &group->unk_1C[n];
-            unit->unk_0 = n;
-            unit->unk_2 = g;
-            unit->unk_4 = NULL;
-            unit->unk_8 = &rec->unk_0;
+        for ( n = 0; n < rec->unk_0.count; n++ ) {
+            unit = &group->unit[n];
+            unit->slot = n;
+            unit->group = g;
+            unit->chr = NULL;
+            unit->def = &rec->unk_0;
             unit->unk_1C = rec->unk_0.unk_58;
             slot = &rec->unk_8C[n];
             func_800700E4( unit );
@@ -1106,26 +1106,26 @@ s32 func_8006839C( UnkCtx_80071C48 *ctx )
             unit->unk_152 = 0;
             unit->unk_154 = 0;
             for ( j = 7; j >= 0; j-- ) {
-                unit->unk_130[j] = NULL;
+                unit->effects[j] = NULL;
             }
             if ( slot->unk_8 > 0 ) {
                 slot->unk_8 = 0;
             }
-            unit->unk_158.vx = slot->unk_4;
-            unit->unk_158.vy = slot->unk_8;
-            unit->unk_158.vz = slot->unk_C;
-            unit->unk_168.vx = rec->unk_0.unk_14;
-            unit->unk_168.vy = rec->unk_0.unk_18;
-            unit->unk_168.vz = rec->unk_0.unk_1C;
+            unit->home.vx = slot->unk_4;
+            unit->home.vy = slot->unk_8;
+            unit->home.vz = slot->unk_C;
+            unit->offset.vx = rec->unk_0.unk_14;
+            unit->offset.vy = rec->unk_0.unk_18;
+            unit->offset.vz = rec->unk_0.unk_1C;
             unit->unk_178.vx = rec->unk_0.unk_20;
             unit->unk_178.vy = rec->unk_0.unk_24;
             unit->unk_178.vz = rec->unk_0.unk_28;
             unit->unk_18C = rec->unk_0.unk_8A;
             unit->unk_188 = slot->unk_0.word;
-            unit->unk_18E = 0;
-            unit->unk_190 = step;
-            Btl_ClearMove( &unit->unk_194 );
-            unit->unk_1D0 = 3;
+            unit->handler = 0;
+            unit->stepFn = step;
+            Btl_ClearMove( &unit->move );
+            unit->objId = 3;
             unit->unk_1D2 = rec->unk_0.unk_12;
         }
     }
@@ -1139,14 +1139,14 @@ func_800686B8
 Sets ctx's two camera points unk_7024.unk_4[0] and unk_7024.unk_4[1] from the battle file
 ================
 */
-void func_800686B8( UnkCtx_80071C48 *ctx )
+void func_800686B8( btlCtx_t *ctx )
 {
-    ctx->unk_7024.unk_4[0].vx = D_800D2FB0->unk_14;
-    ctx->unk_7024.unk_4[0].vy = D_800D2FB0->unk_18;
-    ctx->unk_7024.unk_4[0].vz = D_800D2FB0->unk_1C;
-    ctx->unk_7024.unk_4[1].vx = D_800D2FB0->unk_20;
-    ctx->unk_7024.unk_4[1].vy = D_800D2FB0->unk_24;
-    ctx->unk_7024.unk_4[1].vz = D_800D2FB0->unk_28;
+    ctx->cam.home[0].vx = D_800D2FB0->unk_14;
+    ctx->cam.home[0].vy = D_800D2FB0->unk_18;
+    ctx->cam.home[0].vz = D_800D2FB0->unk_1C;
+    ctx->cam.home[1].vx = D_800D2FB0->unk_20;
+    ctx->cam.home[1].vy = D_800D2FB0->unk_24;
+    ctx->cam.home[1].vz = D_800D2FB0->unk_28;
 }
 
 /*
@@ -1159,7 +1159,7 @@ part records in use (D_800D2EB0); then sets up both buffers' primitives: 512 POL
 POLY_F3, 256 LINE_G2, the two screen-sized POLY_G4 of D_800EB948 and 50 POLY_FT4, all opaque
 ================
 */
-s32 func_80068708( UnkCtx_80071C48 *ctx )
+s32 func_80068708( btlCtx_t *ctx )
 {
     UnkObj_8008E14C     *obj;
     UnkObj_800A17F0     *rec;
@@ -1174,7 +1174,7 @@ s32 func_80068708( UnkCtx_80071C48 *ctx )
     s32                 j;
 
     for ( i = 0; i < 1200; i++ ) {
-        ctx->unk_6D60[i].pad = 0;
+        ctx->shadowVerts[i].pad = 0;
     }
     for ( j = 0; j < 12; j++ ) {
         obj = &D_800D2C3C[j];
@@ -1240,26 +1240,26 @@ func_8006E4D8) and every unit's unk_100; 0x2 the units and the party order; 0x4 
 3 and 10; 0x8 unk_28 and handler 11
 ================
 */
-void func_800689A4( UnkCtx_80071C48 *ctx, s32 what )
+void func_800689A4( btlCtx_t *ctx, s32 what )
 {
-    UnkGroup_80071C48   *group;
-    UnkUnit_80071C48    *unit;
+    btlGroup_t          *group;
+    btlUnit_t           *unit;
     s32                 id;     // the unit's index in its group's unk_1C, in both loops
     s32                 i;
     s32                 j;
 
     if ( what & 0x1 ) {
-        ctx->unk_38 = 0;
-        ctx->unk_8 = 0;
+        ctx->flags = 0;
+        ctx->rounds = 0;
         D_8010E14C = 0;
         if ( D_800D2C50 & 0x2 ) {
             ctx->unk_A = 0;
-            ctx->unk_38 |= 0x9;
+            ctx->flags |= 0x9;
             for ( i = 0; D_800C8CD8[i].unk_0 >= 0; i++ ) {
                 if ( D_800D2EAA == D_800C8CD8[i].unk_0 ) {
-                    ctx->unk_38 |= 0x10;
+                    ctx->flags |= 0x10;
                     if ( D_800C8CD8[i].unk_2 ) {
-                        ctx->unk_38 |= 0x20;
+                        ctx->flags |= 0x20;
                     }
                     break;
                 }
@@ -1268,21 +1268,21 @@ void func_800689A4( UnkCtx_80071C48 *ctx, s32 what )
             ctx->unk_A = 0;
             func_8006E4D8( ctx );
         }
-        ctx->unk_4F = 0;
-        ctx->unk_44 = 0;
-        ctx->unk_40 = 0;
-        ctx->unk_3C = 0;
+        ctx->dropCount = 0;
+        ctx->extraGella = 0;
+        ctx->gella = 0;
+        ctx->exp = 0;
         for ( i = 0; i < D_800D2E68; i++ ) {
             id = D_80134BD8.ids[i];
-            unit = &ctx->unk_25E8->unk_1C[id];
-            unit->unk_100 = 0;
+            unit = &ctx->party->unit[id];
+            unit->flags = 0;
         }
-        for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
-            group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
-            for ( j = 0; j < group->unk_A; j++ ) {
-                id = group->unk_C[j];
-                unit = &group->unk_1C[id];
-                unit->unk_100 = 0;
+        for ( i = 0; i < ctx->groups.count; i++ ) {
+            group = &ctx->groups.group[ctx->groups.ids[i]];
+            for ( j = 0; j < group->count; j++ ) {
+                id = group->ids[j];
+                unit = &group->unit[id];
+                unit->flags = 0;
             }
         }
     }
@@ -1296,7 +1296,7 @@ void func_800689A4( UnkCtx_80071C48 *ctx, s32 what )
         func_80081074( ctx, 10 );
     }
     if ( what & 0x8 ) {
-        ctx->unk_28 = 0;
+        ctx->orderPos = 0;
         func_800807C4();
         func_80081074( ctx, 11 );
     }
@@ -1309,15 +1309,15 @@ func_80068BF4
 Caps unk_430 at 9999 and ctx->unk_8 at 999, and adds ctx->unk_8 to unk_42C, capped at 9999
 ================
 */
-void func_80068BF4( UnkCtx_80071C48 *ctx )
+void func_80068BF4( btlCtx_t *ctx )
 {
     if ( gameState.unk_430 >= 10000 ) {
         gameState.unk_430 = 9999;
     }
-    if ( ctx->unk_8 >= 1000 ) {
-        ctx->unk_8 = 999;
+    if ( ctx->rounds >= 1000 ) {
+        ctx->rounds = 999;
     }
-    gameState.unk_42C += ctx->unk_8;
+    gameState.unk_42C += ctx->rounds;
     if ( gameState.unk_42C >= 10000 ) {
         gameState.unk_42C = 9999;
     }
@@ -1334,7 +1334,7 @@ runs func_80063B00 on D_800D2CCC and resets the context's moves and parts
 */
 void func_80068C64( s32 arg0 )
 {
-    UnkCtx_80071C48 *ctx;
+    btlCtx_t *ctx;
 
     ctx = D_800D2DB8;
     func_800678EC( ctx );
@@ -1372,9 +1372,9 @@ S: EU (cdk) is exact with it too. Tried: a loop around the wait (no change)
 */
 void func_80068D1C( void )
 {
-    UnkCtx_80071C48 *ctx;
+    btlCtx_t *ctx;
     // decision S: the handler's address in a local, set at the top; US and EU (cdk) exact only so
-    s32 (*handler)( s32 state, UnkCtx_80071C48 *ctx );
+    s32 (*handler)( s32 state, btlCtx_t *ctx );
 
     ctx = D_800D2DB8;
     handler = func_8007553C;
@@ -1390,12 +1390,12 @@ void func_80068D1C( void )
     func_80067D60( ctx );
     func_800681C8( ctx );
     func_80068708( ctx );
-    ctx->unk_0 = 0;
-    ctx->unk_2 = 0;
-    ctx->unk_4 = handler;
+    ctx->step = 0;
+    ctx->state = 0;
+    ctx->stateFn = handler;
     func_8006C638( 2 );
-    ctx->unk_752C = 0;
-    ctx->unk_7528 = 0;
+    ctx->pressed = 0;
+    ctx->buttons = 0;
     D_8012D228.unk_1A |= 0x80;
     func_8006A63C( ctx );
     func_8002DB64( 1 );
@@ -1460,7 +1460,7 @@ effects and the camera and light handlers, in mode 1 counts D_800D2E50 down. Ret
 */
 s32 func_80068F20( u32 pad )
 {
-    UnkCtx_80071C48 *ctx;
+    btlCtx_t *ctx;
 
     ctx = D_800D2DB8;
     D_800D2CD0 = pad;
@@ -1472,8 +1472,8 @@ s32 func_80068F20( u32 pad )
         // R36: no value, as retail: $v0 is what func_80068D1C left
         return;
     }
-    ctx->unk_752C = ~ctx->unk_7528 & pad;
-    ctx->unk_7528 = pad;
+    ctx->pressed = ~ctx->buttons & pad;
+    ctx->buttons = pad;
     if ( D_800D2D78 & 0x80 ) {
         if ( pad & 0x08000000 ) {
             pad &= ~0x08000000;
@@ -1486,16 +1486,16 @@ s32 func_80068F20( u32 pad )
         if ( ( D_800D2C5C & 0x1 ) && ( pad & 0x08000000 ) ) {
             D_800D2D78 = 0x80;
         }
-        ctx->unk_4( ctx->unk_2, ctx );
+        ctx->stateFn( ctx->state, ctx );
         func_800692DC();
         func_800A1F24( ctx );
         func_800885C8( ctx );
         func_80088804( ctx );
         func_80088AD4( ctx );
-        func_8007A728( ctx, &ctx->unk_7024 );
-        func_8007ACB0( ctx, &ctx->unk_7024 );
+        func_8007A728( ctx, &ctx->cam );
+        func_8007ACB0( ctx, &ctx->cam );
         func_8007B000( ctx );
-        func_8007AFBC( ctx, &ctx->unk_6EE4 );
+        func_8007AFBC( ctx, &ctx->light );
         func_80077A98( ctx );
         break;
     case 1:
@@ -1505,7 +1505,7 @@ s32 func_80068F20( u32 pad )
         break;
     }
     if ( !( D_800D2C50 & 0x4 ) ) {
-        if ( ( ctx->unk_0 & 0x8000 )
+        if ( ( ctx->step & 0x8000 )
              || ( ( D_800D2C4E & 0x22 ) && ( pad & 0x04000A00 ) == 0x04000A00 ) ) {
             func_80068E98();
         }
@@ -1525,7 +1525,7 @@ numbers and the panels, and the moves scaled back up
 */
 void func_80069128( u_long **ot, s32 buf )
 {
-    UnkCtx_80071C48 *ctx;
+    btlCtx_t *ctx;
     SVECTOR         rot;
     SVECTOR         v;
     VECTOR          out;
@@ -1533,23 +1533,23 @@ void func_80069128( u_long **ot, s32 buf )
     ctx = D_800D2DB8;
     if ( ( D_800D2C50 & 0x40000000 ) && D_800D301C == -1 ) {
         D_800D2E98 = D_800D2E18[buf];
-        Btl_DivMovePos( &ctx->unk_7024.unk_24[0], 0x100 );
-        Btl_DivMovePos( &ctx->unk_7024.unk_24[1], 0x100 );
-        Btl_DivMovePos( &ctx->unk_6EE4.unk_14, 0x100 );
+        Btl_DivMovePos( &ctx->cam.moves[0], 0x100 );
+        Btl_DivMovePos( &ctx->cam.moves[1], 0x100 );
+        Btl_DivMovePos( &ctx->light.move, 0x100 );
         func_8007790C( ctx, &v, &out, &rot );
         func_80077D08( ot, buf, &v, &out );
         func_80078B18( ot, buf, &v, &out );
         func_800787E0( ot, buf, &v, &out );
-        if ( ctx->unk_6D64 ) {
+        if ( ctx->fieldFlags ) {
             func_80078280( ot, buf, &v, &out );
         }
         func_800784E4( ot, buf, &v, &out );
         func_800903C0( ot, buf );
         func_8006A718( ctx, ot, buf );
         func_8006B530( ctx, ot, buf );
-        Btl_MulMovePos( &ctx->unk_7024.unk_24[0], 0x100 );
-        Btl_MulMovePos( &ctx->unk_7024.unk_24[1], 0x100 );
-        Btl_MulMovePos( &ctx->unk_6EE4.unk_14, 0x100 );
+        Btl_MulMovePos( &ctx->cam.moves[0], 0x100 );
+        Btl_MulMovePos( &ctx->cam.moves[1], 0x100 );
+        Btl_MulMovePos( &ctx->light.move, 0x100 );
         func_80088C70( ctx );
     }
 }
@@ -1563,7 +1563,7 @@ Lists the effect records in use in D_8012D7C0, -1 after the last
 */
 void func_800692DC( void )
 {
-    UnkEffect_800877E8 *effect;
+    btlEffect_t *effect;
     s32 n;
     s32 i;
 
@@ -1573,7 +1573,7 @@ void func_800692DC( void )
     effect = D_800D2CDC;
     n = 0;
     for ( i = 0; i < 32; i++, effect++ ) {
-        if ( effect->unk_0 != 0 ) {
+        if ( effect->step != 0 ) {
             D_8012D7C0[n++] = i;
         }
     }
@@ -2028,7 +2028,7 @@ Opens the panels of D_80104C88 and D_80114CD0 again and clears their unk_0 and u
 each, frees ctx's eleven number records
 ================
 */
-void func_8006A63C( UnkCtx_80071C48 *ctx )
+void func_8006A63C( btlCtx_t *ctx )
 {
     UnkStruct_80114CD0 *box;
     s32 i;
@@ -2038,14 +2038,14 @@ void func_8006A63C( UnkCtx_80071C48 *ctx )
     box->unk_0 = 0;
     box->unk_24 = 0;
     for ( i = 0; i < 11; i++ ) {
-        ctx->unk_7120[i].unk_0 = 0;
+        ctx->nums[i].unk_0 = 0;
     }
     box = &D_80114CD0;
     Menu_OpenPanel( &box->unk_4, &box->unk_1C, PANELF_NO_BODY | PANELF_NO_SHADOW | PANELF_INSTANT );
     box->unk_0 = 0;
     box->unk_24 = 0;
     for ( i = 0; i < 11; i++ ) {
-        ctx->unk_7120[i].unk_0 = 0;
+        ctx->nums[i].unk_0 = 0;
     }
 }
 
@@ -2072,7 +2072,7 @@ flag 0x4, the icon of entry unk_3 beside it, closed by flag 0x1 when ctx->unk_75
 then D_80114CD0 over a grey semi-transparent backdrop (buffer buf's second D_800EB948)
 ================
 */
-void func_8006A718( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf )
+void func_8006A718( btlCtx_t *ctx, u_long **ot, s32 buf )
 {
     UnkStruct_80114CD0  *box;
     POLY_G4             *prim;
@@ -2113,7 +2113,7 @@ void func_8006A718( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf )
         } else {
             box->unk_0 = 0;
         }
-        if ( box->unk_0 != 1 && ( box->unk_2 & 0x1 ) && ( ctx->unk_752C & 0x80 ) ) {
+        if ( box->unk_0 != 1 && ( box->unk_2 & 0x1 ) && ( ctx->pressed & 0x80 ) ) {
             box->unk_24 = 0;
             box->unk_0 = 0;
         }
@@ -2172,7 +2172,7 @@ offset in D_800DCA58: to the box's mean y when the box is flat, minus the record
 the same unit (D_800DCA40), and a sway along the depth (rcos of its place in the box)
 ================
 */
-void func_8006AC30( UnkCtx_80071C48 *ctx, u8 *list, u8 n, s32 kind )
+void func_8006AC30( btlCtx_t *ctx, u8 *list, u8 n, s32 kind )
 {
     SVECTOR             pos;
     SVECTOR             box[2] = { { 320, 240, 0x800, 0 }, { 0, 0, 0, 0 } };  // min, max of
@@ -2181,8 +2181,8 @@ void func_8006AC30( UnkCtx_80071C48 *ctx, u8 *list, u8 n, s32 kind )
     long                flag;
     UnkNum_8007DDBC     *num;
     UnkObj_8008E14C     *obj;
-    UnkGroup_80071C48   *group;
-    UnkUnit_80071C48    *unit;
+    btlGroup_t          *group;
+    btlUnit_t           *unit;
     s32                 count;
     s32                 dy;
     s32                 avg;
@@ -2195,7 +2195,7 @@ void func_8006AC30( UnkCtx_80071C48 *ctx, u8 *list, u8 n, s32 kind )
 
     if ( kind == 0 ) {
         for ( i = 0; i < n; i++ ) {
-            num = &ctx->unk_7120[list[i]];
+            num = &ctx->nums[list[i]];
             obj = &D_800D2C3C[num->unk_58];
             if ( obj->unk_54.xy.vx < box[0].vx ) {
                 box[0].vx = obj->unk_54.xy.vx;
@@ -2220,11 +2220,11 @@ void func_8006AC30( UnkCtx_80071C48 *ctx, u8 *list, u8 n, s32 kind )
         count = n;
     } else {
         count = 0;
-        for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
-            group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
-            for ( j = 0; j < group->unk_A; j++ ) {
-                unit = &group->unk_1C[group->unk_C[j]];
-                obj = &D_800D2C3C[unit->unk_1D0];
+        for ( i = 0; i < ctx->groups.count; i++ ) {
+            group = &ctx->groups.group[ctx->groups.ids[i]];
+            for ( j = 0; j < group->count; j++ ) {
+                unit = &group->unit[group->ids[j]];
+                obj = &D_800D2C3C[unit->objId];
                 if ( obj->unk_0.scale.vy != 0 ) {
                     count++;
                     box[1].pad += obj->unk_4C.vy
@@ -2236,14 +2236,14 @@ void func_8006AC30( UnkCtx_80071C48 *ctx, u8 *list, u8 n, s32 kind )
             count = 1;
         }
         avg = box[1].pad / count;
-        for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
-            group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
-            for ( j = 0; j < group->unk_A; j++ ) {
-                unit = &group->unk_1C[group->unk_C[j]];
-                obj = &D_800D2C3C[unit->unk_1D0];
+        for ( i = 0; i < ctx->groups.count; i++ ) {
+            group = &ctx->groups.group[ctx->groups.ids[i]];
+            for ( j = 0; j < group->count; j++ ) {
+                unit = &group->unit[group->ids[j]];
+                obj = &D_800D2C3C[unit->objId];
                 if ( obj->unk_0.scale.vy != 0 ) {
-                    SetRotMatrix( &D_8012DBA8[unit->unk_1D0].unk_20 );
-                    SetTransMatrix( &D_8012DBA8[unit->unk_1D0].unk_0 );
+                    SetRotMatrix( &D_8012DBA8[unit->objId].unk_20 );
+                    SetTransMatrix( &D_8012DBA8[unit->objId].unk_0 );
                     pos.vx = obj->unk_4C.vx;
                     pos.vy = ( -obj->unk_0.trans.vy << 12 ) / obj->unk_0.scale.vy
                              + ( avg << 12 ) / obj->unk_0.scale.vy;
@@ -2287,7 +2287,7 @@ void func_8006AC30( UnkCtx_80071C48 *ctx, u8 *list, u8 n, s32 kind )
         step = 0;
     }
     for ( i = 0; i < n; i++ ) {
-        num = &ctx->unk_7120[list[i]];
+        num = &ctx->nums[list[i]];
         obj = &D_800D2C3C[num->unk_58];
         // BUG: scale keeps the previous record's value (or none) when unk_58 is 0
         if ( obj->unk_58 != 0 ) {
@@ -2329,7 +2329,7 @@ the record's depth (0x4000 / unk_58, 0x40..0x80) and grown by unk_4E, each sprit
 about its middle by unk_44 (CLUT row 13, 14 for kind 5, the font's for kind 6)
 ================
 */
-void func_8006B530( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf )
+void func_8006B530( btlCtx_t *ctx, u_long **ot, s32 buf )
 {
     s32             i;
     s32             clut;
@@ -2354,7 +2354,7 @@ void func_8006B530( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf )
     D_800D2A3C = 0;
     D_800D2A38 = 0;
     for ( i = 0; i < 11; i++ ) {
-        num = &ctx->unk_7120[i];
+        num = &ctx->nums[i];
         obj = &D_800D2C3C[num->unk_58];
         if ( num->unk_0 != 0 && obj->unk_58 > 0 ) {
             D_800DCA40[num->unk_58].unk_0++;
@@ -2385,7 +2385,7 @@ void func_8006B530( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf )
 
     prim = D_800D2D68[buf];
     for ( i = 0; i < 11; i++ ) {
-        num = &ctx->unk_7120[i];
+        num = &ctx->nums[i];
         if ( num->unk_0 == 0 ) {
             continue;
         }
@@ -2470,52 +2470,52 @@ point of ctx->unk_7024.unk_24[0], bits 0x10..0x800 the one of ctx->unk_7024.unk_
 ctx->unk_7520 / 32 per frame; both of 0xC00 put unk_7024.unk_24[1] back at unk_7024.unk_4[1]
 ================
 */
-void func_8006BCCC( s32 pad, UnkCtx_80071C48 *ctx )
+void func_8006BCCC( s32 pad, btlCtx_t *ctx )
 {
     VECTOR  pos;    // R36: declared, unused; EU (cdk) keeps the same 0x10 (make eucheck: source)
     s32     step;
 
     if ( !( D_800D2C50 & 0x4 ) ) {
-        step = ctx->unk_7520 / 32;
+        step = ctx->clockStep / 32;
         if ( pad & 0x1 ) {
-            ctx->unk_7024.unk_24[0].pos.vz += step << 8;
+            ctx->cam.moves[0].pos.vz += step << 8;
         }
         if ( pad & 0x2 ) {
-            ctx->unk_7024.unk_24[0].pos.vz -= step << 8;
+            ctx->cam.moves[0].pos.vz -= step << 8;
         }
         if ( pad & 0x4 ) {
-            ctx->unk_7024.unk_24[0].pos.vx -= step << 8;
+            ctx->cam.moves[0].pos.vx -= step << 8;
         }
         if ( pad & 0x8 ) {
-            ctx->unk_7024.unk_24[0].pos.vx += step << 8;
+            ctx->cam.moves[0].pos.vx += step << 8;
         }
         if ( pad & 0x100 ) {
-            ctx->unk_7024.unk_24[0].pos.vy -= step << 8;
+            ctx->cam.moves[0].pos.vy -= step << 8;
         }
         if ( pad & 0x200 ) {
-            ctx->unk_7024.unk_24[0].pos.vy += step << 8;
+            ctx->cam.moves[0].pos.vy += step << 8;
         }
-        step = ctx->unk_7520 / 32;
+        step = ctx->clockStep / 32;
         if ( pad & 0x10 ) {
-            ctx->unk_7024.unk_24[1].pos.vz += step << 8;
+            ctx->cam.moves[1].pos.vz += step << 8;
         }
         if ( pad & 0x20 ) {
-            ctx->unk_7024.unk_24[1].pos.vz -= step << 8;
+            ctx->cam.moves[1].pos.vz -= step << 8;
         }
         if ( pad & 0x40 ) {
-            ctx->unk_7024.unk_24[1].pos.vx -= step << 8;
+            ctx->cam.moves[1].pos.vx -= step << 8;
         }
         if ( pad & 0x80 ) {
-            ctx->unk_7024.unk_24[1].pos.vx += step << 8;
+            ctx->cam.moves[1].pos.vx += step << 8;
         }
         if ( pad & 0x400 ) {
-            ctx->unk_7024.unk_24[1].pos.vy -= step << 8;
+            ctx->cam.moves[1].pos.vy -= step << 8;
         }
         if ( pad & 0x800 ) {
-            ctx->unk_7024.unk_24[1].pos.vy += step << 8;
+            ctx->cam.moves[1].pos.vy += step << 8;
         }
         if ( ( pad & 0xC00 ) == 0xC00 ) {
-            Btl_SetMovePos( &ctx->unk_7024.unk_24[1], &ctx->unk_7024.unk_4[1] );
+            Btl_SetMovePos( &ctx->cam.moves[1], &ctx->cam.home[1] );
         }
     }
 }
@@ -2531,26 +2531,26 @@ free primitive. The distance and the two angles between the points are computed 
 */
 void *func_8006BE7C( u_long *ot, void *prim )
 {
-    UnkCtx_80071C48     *ctx;
+    btlCtx_t            *ctx;
     btlMove_t    move;
 
     ctx = D_800D2DB8;
     if ( !( D_800D2C50 & 0x40000000 ) ) {
         return prim;
     }
-    move.from = ctx->unk_7024.unk_24[1].pos;
-    move.to = ctx->unk_7024.unk_24[0].pos;
+    move.from = ctx->cam.moves[1].pos;
+    move.to = ctx->cam.moves[0].pos;
     Btl_MoveLength( &move );
     func_8006C6A0( move.from.vz, move.from.vx, move.to.vz, move.to.vx );
     func_8006C6A0( move.to.vz, move.to.vx, move.from.vz, move.from.vx );
     prim = func_800647A0( 6, 12, ot, prim, "%3d,%2d %2d\n", D_800D2EAA, D_800D2EC4, D_800D2E74 );
     return func_800647A0( 6, 188, ot, prim, "(%d,%d,%d[%d,%d,%d",
-                          ctx->unk_7024.unk_24[0].pos.vx / 256,
-                          ctx->unk_7024.unk_24[0].pos.vy / 256,
-                          ctx->unk_7024.unk_24[0].pos.vz / 256,
-                          ctx->unk_7024.unk_24[1].pos.vx / 256,
-                          ctx->unk_7024.unk_24[1].pos.vy / 256,
-                          ctx->unk_7024.unk_24[1].pos.vz / 256 );
+                          ctx->cam.moves[0].pos.vx / 256,
+                          ctx->cam.moves[0].pos.vy / 256,
+                          ctx->cam.moves[0].pos.vz / 256,
+                          ctx->cam.moves[1].pos.vx / 256,
+                          ctx->cam.moves[1].pos.vy / 256,
+                          ctx->cam.moves[1].pos.vz / 256 );
 }
 
 /*

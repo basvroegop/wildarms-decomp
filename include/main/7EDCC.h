@@ -14,10 +14,10 @@ extern menuWindowDesc_t D_800CA3A8[11];
 
 // command handlers by unkCmd unk_1, with all = 1 for character 2 with unk_F9 set (entries in
 // 7D52C and 7EDCC; still asm data)
-extern s32 (*D_800C9FCC[])( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj,
+extern s32 (*D_800C9FCC[])( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj,
                             s32 all );
 // battle overlay handlers, by unkCmd unk_1 modulo 21 (still asm data)
-extern s32 (*D_800CA2A0[21])( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit,
+extern s32 (*D_800CA2A0[21])( btlCtx_t *ctx, btlUnit_t *unit,
                               UnkObj_8008E14C *obj );
 
 // the window of this unit: its handlers (still asm data) and its empty rect list at the same
@@ -51,12 +51,12 @@ extern menuWindow_t      D_8012F550[11];     // the battle menus' windows
 //
 // 7EDCC.c
 //
-s32  func_8008FCF8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
-s32  func_8008FDC0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
-UnkEffect_800877E8 *func_8008FE78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 slot, s32 n,
+s32  func_8008FCF8( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+s32  func_8008FDC0( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+btlEffect_t *func_8008FE78( btlCtx_t *ctx, btlUnit_t *unit, s32 slot, s32 n,
                                    s32 flags, s32 arg5, s32 arg6, s32 kind, s32 mode );
-UnkEffect_800877E8 *func_80090054( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 slot );
-void func_8009007C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+btlEffect_t *func_80090054( btlCtx_t *ctx, btlUnit_t *unit, s32 slot );
+void func_8009007C( btlCtx_t *ctx, btlUnit_t *unit );
 // guess: ot and buf unused: the body reads neither, and func_80069128 passes them
 void func_800903C0( u_long **ot, s32 buf );
 void func_80090540( void );

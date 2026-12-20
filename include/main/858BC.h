@@ -79,7 +79,7 @@ typedef struct {
 
 // the enemy command pickers of D_800CA530, by the unit's unk_8->unk_80[0]: 1 when the picker
 // chose the command itself
-typedef s32 (*UnkAiFn_80098264)( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+typedef s32 (*UnkAiFn_80098264)( btlCtx_t *ctx, btlUnit_t *unit );
 
 // this unit's .data
 extern RECT             D_800CA518_rects[];     // empty: the rect list of D_800CA518's window
@@ -133,24 +133,24 @@ void func_80097320( s32 code );
 void func_800974E4( void );
 s32  func_80097728( u8 **arg0, u_long *tmd, u8 *out, UnkTmdConv_80097728 *conv, s16 tpx, s16 tpy,
                     s16 clutx, s16 cluty );
-s32  func_80097814( UnkUnit_80071C48 *unit, s32 id );
-void func_80097844( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-void func_80097AC8( UnkUnit_80071C48 *unit );
+s32  func_80097814( btlUnit_t *unit, s32 id );
+void func_80097844( btlCtx_t *ctx, btlUnit_t *unit );
+void func_80097AC8( btlUnit_t *unit );
 s32  func_80097B30( u8 arg0, u8 arg1 );
-s32  func_80097BD0( UnkUnit_80071C48 *unit, s32 slot, s32 chance );
-s32  func_80097C98( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-s32  func_80097CA0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-s32  func_80097CEC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-s32  func_80097D48( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-s32  func_80097FDC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-s32  func_80098010( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-s32  func_800980C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-s32  func_80098138( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-s32  func_800981C8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-s32  func_80098224( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-void func_80098264( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-void func_800982E0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-s32  func_8009856C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );    // no return of its
+s32  func_80097BD0( btlUnit_t *unit, s32 slot, s32 chance );
+s32  func_80097C98( btlCtx_t *ctx, btlUnit_t *unit );
+s32  func_80097CA0( btlCtx_t *ctx, btlUnit_t *unit );
+s32  func_80097CEC( btlCtx_t *ctx, btlUnit_t *unit );
+s32  func_80097D48( btlCtx_t *ctx, btlUnit_t *unit );
+s32  func_80097FDC( btlCtx_t *ctx, btlUnit_t *unit );
+s32  func_80098010( btlCtx_t *ctx, btlUnit_t *unit );
+s32  func_800980C4( btlCtx_t *ctx, btlUnit_t *unit );
+s32  func_80098138( btlCtx_t *ctx, btlUnit_t *unit );
+s32  func_800981C8( btlCtx_t *ctx, btlUnit_t *unit );
+s32  func_80098224( btlCtx_t *ctx, btlUnit_t *unit );
+void func_80098264( btlCtx_t *ctx, btlUnit_t *unit );
+void func_800982E0( btlCtx_t *ctx, btlUnit_t *unit );
+s32  func_8009856C( btlCtx_t *ctx, btlUnit_t *unit );                  // no return of its
                                                                         // own (R36)
 s32  func_800987B8( s32 mask );
 s32  func_80098998( s32 id );
@@ -158,43 +158,43 @@ s32  func_800989F0( s32 mask );
 s32  func_80098B30( s32 id );
 s32  func_80098BBC( s32 arg0 );
 s32  func_80098D48( s32 id );
-s32  func_80098DEC( UnkUnit_80071C48 *unit );
+s32  func_80098DEC( btlUnit_t *unit );
 s32  func_80098E9C( s32 arg0 );
-s32  func_80098F48( UnkUnit_80071C48 *unit, s32 arg1, s32 arg2 );
-s32  func_80098F78( UnkCtx_80071C48 *ctx, s32 arg1, s32 arg2, s32 arg3, s32 id, s32 entry );
-s32  func_8009901C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 arg2, s32 id, s32 arg4,
+s32  func_80098F48( btlUnit_t *unit, s32 arg1, s32 arg2 );
+s32  func_80098F78( btlCtx_t *ctx, s32 arg1, s32 arg2, s32 arg3, s32 id, s32 entry );
+s32  func_8009901C( btlCtx_t *ctx, btlUnit_t *target, s32 arg2, s32 id, s32 arg4,
                     s32 kind, s32 ret );
-s32  func_800990E8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 arg2, s32 id, s32 arg4,
+s32  func_800990E8( btlCtx_t *ctx, btlUnit_t *target, s32 arg2, s32 id, s32 arg4,
                     s32 kind, s32 ret );
-s32  func_8009920C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 arg2, s32 id, s32 arg4,
+s32  func_8009920C( btlCtx_t *ctx, btlUnit_t *target, s32 arg2, s32 id, s32 arg4,
                     s32 kind, s32 ret );
-s32  func_800992A8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 arg2, s32 id, s32 arg4,
+s32  func_800992A8( btlCtx_t *ctx, btlUnit_t *target, s32 arg2, s32 id, s32 arg4,
                     s32 kind, s32 ret );
-s32  func_80099324( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 id, s32 arg4,
+s32  func_80099324( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 id, s32 arg4,
                     s32 kind, s32 ret );
-s32  func_80099430( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 id, s32 arg4,
+s32  func_80099430( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 id, s32 arg4,
                     s32 kind, s32 ret );
-s32  func_8009953C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 id, s32 arg4,
+s32  func_8009953C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 id, s32 arg4,
                     s32 kind, s32 ret );
 void func_800995D0( void );
-s32  func_800995E0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );    // no return of its own
+s32  func_800995E0( btlCtx_t *ctx, btlUnit_t *unit );                  // no return of its own
                                                                         // (R36)
-s32  func_800996D8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );    // has no return of its
+s32  func_800996D8( btlCtx_t *ctx, btlUnit_t *unit );                  // has no return of its
                                                                         // own (R36)
-s32  func_80099810( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32  func_80099954( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32  func_80099BF4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32  func_8009A078( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32  func_8009A490( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32  func_8009A534( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32  func_8009A620( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 );
-void func_8009A6B4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-void func_8009A784( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-s32  func_8009A8E8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32  func_8009AA2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 );
-s16  func_8009AE34( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s16 id );
-s32  func_8009AF2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32  func_8009B500( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 );
-void func_8009B868( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 );
+s32  func_80099810( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+s32  func_80099954( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+s32  func_80099BF4( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+s32  func_8009A078( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+s32  func_8009A490( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+s32  func_8009A534( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+s32  func_8009A620( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+void func_8009A6B4( btlCtx_t *ctx, btlUnit_t *unit );
+void func_8009A784( btlCtx_t *ctx, btlUnit_t *unit );
+s32  func_8009A8E8( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+s32  func_8009AA2C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+s16  func_8009AE34( btlCtx_t *ctx, btlUnit_t *unit, s16 id );
+s32  func_8009AF2C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+s32  func_8009B500( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+void func_8009B868( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
 
 #endif /* MAIN_858BC_H */

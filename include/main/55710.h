@@ -58,7 +58,7 @@ typedef struct {
 // a group of the battle file: its record, which the units point at (unit->unk_8), and its four
 // unit slots
 typedef struct {
-    UnkUnitStat_8009B90C    unk_0;
+    btlMonster_t            unk_0;
     UnkFileSlot_800D2FB0    unk_8C[4];
 } UnkFileGroup_800D2FB0;
 
@@ -186,24 +186,24 @@ void func_8006751C( UnkTex_8006C95C *tex, VECTOR *out, view_t *view, s32 dx, s32
                                     // arg2's type is open (a word at +0x10 is read)
 u_long *func_8006760C( s32 kind, s32 id );          // the loaded file id of kind 1..6
 void func_80067698( void );
-void func_80067714( UnkCtx_80071C48 *ctx );
-void func_800677E8( UnkCtx_80071C48 *ctx );
-void func_800678BC( UnkCtx_80071C48 *ctx );     // sets ctx->unk_7514..unk_751C from gameSettings
-void func_800678EC( UnkCtx_80071C48 *ctx );     // clears all of ctx, sets up its pools (btl_local.h)
-s32  func_80067B5C( UnkCtx_80071C48 *ctx );     // sets up the field model
+void func_80067714( btlCtx_t *ctx );
+void func_800677E8( btlCtx_t *ctx );
+void func_800678BC( btlCtx_t *ctx );            // sets ctx->unk_7514..unk_751C from gameSettings
+void func_800678EC( btlCtx_t *ctx );            // clears all of ctx, sets up its pools (btl_local.h)
+s32  func_80067B5C( btlCtx_t *ctx );            // sets up the field model
 void func_80067CB4( void );
 void func_80067D30( void );
-s32  func_80067D60( UnkCtx_80071C48 *ctx );     // ctx is not read
-s32  func_80067E44( UnkCtx_80071C48 *ctx );
-s32  func_80067F00( UnkCtx_80071C48 *ctx );     // the field's light
-void func_800680DC( UnkCtx_80071C48 *ctx );
+s32  func_80067D60( btlCtx_t *ctx );            // ctx is not read
+s32  func_80067E44( btlCtx_t *ctx );
+s32  func_80067F00( btlCtx_t *ctx );            // the field's light
+void func_800680DC( btlCtx_t *ctx );
 void func_80068108( void );
-s32  func_800681C8( UnkCtx_80071C48 *ctx );
-s32  func_8006839C( UnkCtx_80071C48 *ctx );     // sets up the enemy groups from D_800D2FB0
-void func_800686B8( UnkCtx_80071C48 *ctx );     // ctx's camera points from D_800D2FB0
-s32  func_80068708( UnkCtx_80071C48 *ctx );     // sets up the battle's records and primitives
-void func_800689A4( UnkCtx_80071C48 *ctx, s32 what );
-void func_80068BF4( UnkCtx_80071C48 *ctx );
+s32  func_800681C8( btlCtx_t *ctx );
+s32  func_8006839C( btlCtx_t *ctx );            // sets up the enemy groups from D_800D2FB0
+void func_800686B8( btlCtx_t *ctx );            // ctx's camera points from D_800D2FB0
+s32  func_80068708( btlCtx_t *ctx );            // sets up the battle's records and primitives
+void func_800689A4( btlCtx_t *ctx, s32 what );
+void func_80068BF4( btlCtx_t *ctx );
 void func_80068C64( s32 arg0 );       // arg0: 546B4 func_800653E0 passes 0, unread
 void func_80068D1C( void );
 void func_80068E18( void );
@@ -215,13 +215,13 @@ s32  func_8006933C( s32 mode, s32 i, s32 offset, u_long *buf, s32 size );
 s32  func_80069604( s32 arg0, s32 arg1 );     // func_80071740 (5BA18) returns its result
 s32  func_80069CE0( s32 kind );      // kind 1..7 (a jump table); the callers drop the result
 void func_8006A590( void );
-void func_8006A63C( UnkCtx_80071C48 *ctx );
+void func_8006A63C( btlCtx_t *ctx );
 void func_8006A6E0( void );
-void func_8006A718( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf );
-void func_8006AC30( UnkCtx_80071C48 *ctx, u8 *list, u8 n, s32 kind );
-void func_8006B530( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf );
+void func_8006A718( btlCtx_t *ctx, u_long **ot, s32 buf );
+void func_8006AC30( btlCtx_t *ctx, u8 *list, u8 n, s32 kind );
+void func_8006B530( btlCtx_t *ctx, u_long **ot, s32 buf );
 POLY_FT4 *func_8006AAB4( UnkNum_8007DDBC *num, s32 i, POLY_FT4 *prim );   // returns garbage
-void func_8006BCCC( s32 pad, UnkCtx_80071C48 *ctx );    // moves the camera by the pad
+void func_8006BCCC( s32 pad, btlCtx_t *ctx );           // moves the camera by the pad
 void *func_8006BE7C( u_long *ot, void *prim );    // returns the next free primitive
 s32  func_8006C054( s32 range, s32 chance );         // 1 when rand() % range < chance
 s32  func_8006C0D8( s32 *weights, s32 n, s32 total );

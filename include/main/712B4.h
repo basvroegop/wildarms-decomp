@@ -40,24 +40,24 @@ extern s32  D_800D2AA8;             // the frame func_80084DD4 last ran the comm
 //
 // 712B4.c
 //
-s32  func_80081ED4( UnkCtx_80071C48 *ctx, s32 group, s32 slot, s32 id );
+s32  func_80081ED4( btlCtx_t *ctx, s32 group, s32 slot, s32 id );
 // RULE-EXCEPTION: R25, no parameter list: the definition takes (VECTOR *out, VECTOR *base,
 // s16 angle, u8 kind, s32 turn, s32 scale) and narrows angle and kind itself; 6824C's
 // func_8007BA54 and func_8007C188 pass angle as a full int, which only an unprototyped call does
 void func_80081F84();
-void func_80082084( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-s32  func_800820D4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
-void func_80083B1C( UnkCtx_80071C48 *ctx, UnkCmd_8008EE10 *cmd );
-s32  func_80082140( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
-s32  func_800829C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
-s32  func_80082DE0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
-s32  func_80082ED0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
-s32  func_800832AC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
-s32  func_80083580( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
-s32  func_80084A00( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
-s32  func_80084DD4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
-s32  func_80085138( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
-s32  func_80085238( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
-s32  func_80085288( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
+void func_80082084( btlCtx_t *ctx, btlUnit_t *unit );
+s32  func_800820D4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+void func_80083B1C( btlCtx_t *ctx, btlCmd_t *cmd );
+s32  func_80082140( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+s32  func_800829C4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+s32  func_80082DE0( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+s32  func_80082ED0( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+s32  func_800832AC( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+s32  func_80083580( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+s32  func_80084A00( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+s32  func_80084DD4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+s32  func_80085138( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+s32  func_80085238( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+s32  func_80085288( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
 
 #endif /* MAIN_712B4_H */

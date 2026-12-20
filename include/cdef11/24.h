@@ -12,6 +12,6 @@
 extern CVECTOR              D_8017D720;     // the light colour of func_8017C508
 extern s32                  D_8017D728;     // the rise step of func_8017D394
 
-void func_8017C168( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C168( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
 #endif /* CDEF11_24_H */

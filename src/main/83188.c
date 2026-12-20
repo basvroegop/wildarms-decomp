@@ -64,7 +64,7 @@ window on step 0
 */
 s32 func_80093E68( menuWindow_t *win )
 {
-    UnkCtx_80071C48 *ctx;
+    btlCtx_t *ctx;
     s32 ret;
     s32 i;      // RULE-EXCEPTION: R30, the count of members up to the cursor (steps 0-2), then a
                 // slot index: retail keeps both in $a3; a separate count moves it to another
@@ -307,7 +307,7 @@ void func_80094708( menuWindow_t *win )
 
     id = D_80134BD8.ids[menuState->slot];
     win->mode = 500;
-    D_800D2B10 = D_800D2DB8->unk_25E8->unk_1C[id].unk_150;
+    D_800D2B10 = D_800D2DB8->party->unit[id].unk_150;
     Menu_OpenWindow( win, D_800DD340, 2 );
     func_80094570( menuState->slot );
 }
@@ -374,7 +374,7 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
     s32 ry;
     s32 ox;
     s32 oy;
-    UnkCtx_80071C48 *ctx;
+    btlCtx_t *ctx;
     POLY_G4 *p;
     s32 level;  // RULE-EXCEPTION: R30, the gauge's filled part, then the gauge level: retail
                 // keeps both in $s2
@@ -400,9 +400,9 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
         Menu_DrawSprt( rx + 8, ry + 44, 32, 8, 112, 40, 960, 263 );
         Menu_SetTPage( 896, 256 );
         p = D_800DD370[buf];
-        func_800808E0( &ctx->unk_25E8->unk_1C[id], 5 );
-        i = ctx->unk_25E8->unk_1C[id].unk_FC;
-        level = i - ctx->unk_25E8->unk_1C[id].unk_FB;
+        func_800808E0( &ctx->party->unit[id], 5 );
+        i = ctx->party->unit[id].gauge;
+        level = i - ctx->party->unit[id].unk_FB;
         if ( level < 0 ) {
             level = i;
         }
@@ -426,7 +426,7 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
             addPrim( ot, p );
         }
         Menu_DrawSprt( rx + 40, ry + 40, 128, 12, 0, 176, 976, 257 );
-        level = ctx->unk_25E8->unk_1C[id].unk_FA;
+        level = ctx->party->unit[id].unk_FA;
         for ( i = 0; i < level; i++ ) {
             Menu_DrawSprt( rx + ( 40 + i * 32 ), ry + 52, 32, 8, 128, 176, 992, 268 );
         }
@@ -437,7 +437,7 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
         Menu_DrawSprt( rx + 8, ry + 10, 96, 12, 0, 244, 960, 271 );
         Menu_SetTPage( 64, 500 );
         for ( i = 0; i < 8; i++ ) {
-            if ( ctx->unk_25E8->unk_1C[id].unk_1D[0] & ( 0x80 >> i ) ) {
+            if ( ctx->party->unit[id].stateBits[0] & ( 0x80 >> i ) ) {
                 Menu_DrawSprt( rx + 104 + i * 8, ry + 8, 8, 8, i * 8, 56, 976, 257 );
             }
         }
@@ -512,11 +512,11 @@ current character is character 2 with unk_F9 set, else from unk_2
 */
 s32 func_800950E4( s32 id )
 {
-    UnkCtx_80071C48 *ctx;
+    btlCtx_t *ctx;
     u32 flags;
 
     ctx = D_800D2DB8;
-    if ( D_80134BD8.ids[menuState->slot] == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 1 ) {
+    if ( D_80134BD8.ids[menuState->slot] == 2 && ctx->party->unit[2].unk_F9 == 1 ) {
         flags = func_800950C8( id )->unk_1C.half >> 9;
         return ( D_800D2C50 & 0x40000000 ) ? flags & 1 : flags & 2;
     } else {
@@ -535,10 +535,10 @@ set, else from unk_2
 */
 s32 func_800951A8( s32 id )
 {
-    UnkCtx_80071C48 *ctx;
+    btlCtx_t *ctx;
 
     ctx = D_800D2DB8;
-    if ( D_80134BD8.ids[menuState->slot] == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 1 ) {
+    if ( D_80134BD8.ids[menuState->slot] == 2 && ctx->party->unit[2].unk_F9 == 1 ) {
         return func_800950C8( id )->unk_1C.half >> 11;
     }
     return ( func_800950C8( id )->unk_2.half >> 3 ) & 0x1F;
@@ -584,7 +584,7 @@ the two entries
 */
 s32 func_800952EC( menuWindow_t *win )
 {
-    UnkCtx_80071C48 *ctx;
+    btlCtx_t *ctx;
     s32 refresh;
     s32 cursor;
     s32 changed;
@@ -626,7 +626,7 @@ s32 func_800952EC( menuWindow_t *win )
             break;
         case 2:
             result = WINR_CLOSE_STACK;
-            if ( id == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 1 ) {
+            if ( id == 2 && ctx->party->unit[2].unk_F9 == 1 ) {
                 result = WINR_CLOSE;
             }
             break;
@@ -876,7 +876,7 @@ s32 func_80095BF4( menuWindow_t *win )
 {
     // decision Q: 2 RECTs, the family's type; EU (cdk) keeps the same 0x10 (make eucheck: source)
     RECT rects[2];  // R36: declared, unused (see above)
-    UnkCtx_80071C48 *ctx;
+    btlCtx_t *ctx;
     s32 refresh;    // set to 0 at entry and never again: retail zeroes $s7 after
                     // func_8005C05C and only tests it before func_80045954 (a dead test, as
                     // func_800952EC's flag, which its swap path does set)
@@ -933,7 +933,7 @@ s32 func_80095BF4( menuWindow_t *win )
                         result |= 0x800;
                     }
                     win->panel.rect.x = 640;
-                } else if ( id == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 4 ) {
+                } else if ( id == 2 && ctx->party->unit[2].unk_F9 == 4 ) {
                     win->mode = 201;
                     win->flags |= 0x1000;
                     win->cursor[1] = win->cursor[0];

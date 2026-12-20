@@ -33,28 +33,28 @@ extern s32                  D_8018247C;     // frames run (func_80180FC0)
 void func_8017C630( s32 r, s32 g, s32 b );
 void func_8017C6A8( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );
 void func_8017CA70( btlMove_t *move );
-void func_8017C6E8( UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz );
-void func_8017C8AC( UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz );
-void func_8017D21C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017DBF0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017DEBC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017DF38( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017DFB4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017D3C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-s32  func_8017C0D4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017CB70( UnkCtx_80071C48 *ctx, void *who, s32 arg2, s32 arg3, s32 flags );
-void func_8017CC44( UnkCtx_80071C48 *ctx, VECTOR *pos, s32 kind, s32 arg3, s32 arg4, s32 arg5,
+void func_8017C6E8( btlEffectEntry_t *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz );
+void func_8017C8AC( btlEffectEntry_t *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz );
+void func_8017D21C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017DBF0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017DEBC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017DF38( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017DFB4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017D3C4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+s32  func_8017C0D4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017CB70( btlCtx_t *ctx, void *who, s32 arg2, s32 arg3, s32 flags );
+void func_8017CC44( btlCtx_t *ctx, VECTOR *pos, s32 kind, s32 arg3, s32 arg4, s32 arg5,
                     s32 flags );
-void func_8017D924( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-s32  func_8017DA54( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017DC6C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017DD94( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-s32  func_8017EB3C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, UnkEffectEntry_80087A74 *entry,
+void func_8017D924( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+s32  func_8017DA54( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017DC6C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017DD94( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+s32  func_8017EB3C( btlCtx_t *ctx, btlEffect_t *rec, btlEffectEntry_t *entry,
                    s32 i );
-void func_8017DB58( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-s32  func_8017F158( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
-                    UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model );
-s32  func_80180C04( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
-                    UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model );
+void func_8017DB58( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+s32  func_8017F158( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
+                    btlEffectEntry_t *entry, UnkModel_800789BC *model );
+s32  func_80180C04( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
+                    btlEffectEntry_t *entry, UnkModel_800789BC *model );
 
 #endif /* CDEF03_D4_H */
