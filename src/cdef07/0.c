@@ -645,9 +645,9 @@ s32 func_8017D59C( btlCtx_t *ctx, btlEffect_t *rec )
                 model->flags |= 0xC;
             }
         }
-        func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
-        func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        func_80088870( ctx, model->unk_6C[0], model->unk_6C[1], model->unk_6C[2], 0, 0, 4 );
+        Btl_SetFieldColor( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
+        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+        Btl_SetLightColor( ctx, model->unk_6C[0], model->unk_6C[1], model->unk_6C[2], 0, 0, 4 );
         Btl_StopLight( ctx );
         pos = Btl_GetUnitMove( btlEffectArgs[rec - btlEffects].unit )->pos;
         Btl_PlaceLight( ctx, pos );
@@ -689,7 +689,7 @@ s32 func_8017D59C( btlCtx_t *ctx, btlEffect_t *rec )
                         }
                     }
                 }
-                func_80088870( ctx, model->unk_6C[0], model->unk_6C[1], model->unk_6C[2], 0, 0,
+                Btl_SetLightColor( ctx, model->unk_6C[0], model->unk_6C[1], model->unk_6C[2], 0, 0,
                                4 );
                 pos = Btl_GetUnitMove( btlEffectArgs[rec - btlEffects].unit )->pos;
                 Btl_PlaceLight( ctx, pos );
@@ -702,9 +702,9 @@ s32 func_8017D59C( btlCtx_t *ctx, btlEffect_t *rec )
                 rec->step = 0;
                 if ( --btlEffectsLeft <= 0 ) {
                     btlEffectsLeft = 0;
-                    func_800889E8( ctx, 0x20, 6 );
+                    Btl_ReturnLightColor( ctx, 0x20, 6 );
                     Btl_ReturnLight( ctx, 0x20 );
-                    func_800887AC( ctx, 0x20 );
+                    Btl_ReturnFieldColor( ctx, 0x20 );
                 }
             }
         }
@@ -935,8 +935,8 @@ void func_8017E128( btlCtx_t *ctx, btlEffect_t *rec )
                                &obj->view );
             }
         }
-        func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        func_80088870( ctx, 0x40, 0x40, 0x40, 0, 0, 4 );
+        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+        Btl_SetLightColor( ctx, 0x40, 0x40, 0x40, 0, 0, 4 );
         Btl_StopLight( ctx );
         Btl_PlaceLight( ctx, rec->entries[0].move.pos );
     } else {
@@ -977,7 +977,7 @@ void func_8017E128( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             btlEffectsLeft--;
             func_800A189C( rec );
-            func_800889E8( ctx, 0x20, 6 );
+            Btl_ReturnLightColor( ctx, 0x20, 6 );
             Btl_ReturnLight( ctx, 0x20 );
         }
     }
@@ -1067,8 +1067,8 @@ void func_8017E4F0( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         D_8017FED4.r = D_8017FED4.g = D_8017FED4.b = 0x20;
-        func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        func_80088870( ctx, D_8017FED4.r, D_8017FED4.g, D_8017FED4.b, 0, 0, 4 );
+        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+        Btl_SetLightColor( ctx, D_8017FED4.r, D_8017FED4.g, D_8017FED4.b, 0, 0, 4 );
         Btl_StopLight( ctx );
         pos = rec->entries[0].move.to;
         pos.vy = 0;
@@ -1112,7 +1112,7 @@ void func_8017E4F0( btlCtx_t *ctx, btlEffect_t *rec )
                 D_8017FED4.r++;
                 D_8017FED4.g++;
                 D_8017FED4.b++;
-                func_80088870( ctx, D_8017FED4.r, D_8017FED4.g, D_8017FED4.b, 0, 0, 4 );
+                Btl_SetLightColor( ctx, D_8017FED4.r, D_8017FED4.g, D_8017FED4.b, 0, 0, 4 );
             }
             pos = rec->entries[0].move.to;
             pos.vy = 0;
@@ -1121,7 +1121,7 @@ void func_8017E4F0( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             if ( --btlEffectsLeft <= 0 ) {
                 btlEffectsLeft = 0;
-                func_800889E8( ctx, 0x20, 6 );
+                Btl_ReturnLightColor( ctx, 0x20, 6 );
                 Btl_ReturnLight( ctx, 0x20 );
             }
         }
@@ -1138,7 +1138,7 @@ camera looks at the first entry's place. Step 2: each model grows by 0x100 in wi
 until 0x1000. Step 3: waits while the record's target object still has its colour mode on
 (unk_A54 0x20). Step 4: each model shrinks by 0x100 and goes at 0, while the light dims to
 0x20; in steps 2 and 3 it brightens to 0x80. When nothing counts as left the record moves on;
-after step 2 the target gets colour mode 4 (func_80088B88) unless it has no character, no
+after step 2 the target gets colour mode 4 (Btl_SetObjTint) unless it has no character, no
 unk_C or its command is over (Btl_IsMagicBlocked), else step 3 is skipped; after step 4 the record
 ends, takes one from btlEffectsLeft and sets the colours and view back
 ================
@@ -1171,9 +1171,9 @@ s32 func_8017EA80( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         D_8017FED8.r = D_8017FED8.g = D_8017FED8.b = 0x20;
-        func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
-        func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        func_80088870( ctx, D_8017FED8.r, D_8017FED8.g, D_8017FED8.b, 0, 0, 4 );
+        Btl_SetFieldColor( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
+        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+        Btl_SetLightColor( ctx, D_8017FED8.r, D_8017FED8.g, D_8017FED8.b, 0, 0, 4 );
         Btl_StopLight( ctx );
         Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         break;
@@ -1208,17 +1208,17 @@ s32 func_8017EA80( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( rec->step == 4 ) {
             if ( D_8017FED8.r > 0x20 ) {
-                func_80088870( ctx, --D_8017FED8.r, --D_8017FED8.g, --D_8017FED8.b, 0, 0, 4 );
+                Btl_SetLightColor( ctx, --D_8017FED8.r, --D_8017FED8.g, --D_8017FED8.b, 0, 0, 4 );
             }
         } else if ( D_8017FED8.r < 0x80 ) {
-            func_80088870( ctx, ++D_8017FED8.r, ++D_8017FED8.g, ++D_8017FED8.b, 0, 0, 4 );
+            Btl_SetLightColor( ctx, ++D_8017FED8.r, ++D_8017FED8.g, ++D_8017FED8.b, 0, 0, 4 );
         }
         Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         if ( !live ) {
             if ( rec->step == 2 ) {
                 if ( target->chr && target->hp
                      && !Btl_IsMagicBlocked( ctx, btlEffectArgs[rec - btlEffects].unit ) ) {
-                    func_80088B88( ctx, Btl_GetUnitObjId( target ), 4, Btl_GetUnitSlot( target ) );
+                    Btl_SetObjTint( ctx, Btl_GetUnitObjId( target ), 4, Btl_GetUnitSlot( target ) );
                 } else {
                     rec->step++;
                 }
@@ -1226,9 +1226,9 @@ s32 func_8017EA80( btlCtx_t *ctx, btlEffect_t *rec )
             if ( ++rec->step >= 5 ) {
                 rec->step = 0;
                 btlEffectsLeft--;
-                func_800889E8( ctx, 0x20, 6 );
+                Btl_ReturnLightColor( ctx, 0x20, 6 );
                 Btl_ReturnLight( ctx, 0x20 );
-                func_800887AC( ctx, 0x20 );
+                Btl_ReturnFieldColor( ctx, 0x20 );
             }
         }
         break;
@@ -1246,7 +1246,7 @@ func_8017F510
 Effect handler. Step 1: the record moves on and each entry with a model turns it on
 (Btl_SetModel, flags 0x1, 0x4 and 0x8, colour slot i, grey 0x80) at its place with no width or
 depth, at an angle i * 0x1000 / n and the first entry's unk_4.unk_1C.vz; the screen fades to
-grey (func_80088728), the light goes to 0x2000 and 0x80 and the camera looks at the first
+grey (Btl_SetFieldColor), the light goes to 0x2000 and 0x80 and the camera looks at the first
 entry's start. Then every frame each entry turns by 0x40 on its circle (Btl_CircleMoveXZ); step 2
 widens each model by 0x100 up to 0x3000 while its radius grows by 4 up to the first entry's
 unk_4.unk_8, step 3 waits out the record's unk_6 and then fades the colours back, step 4 fades
@@ -1302,9 +1302,9 @@ s32 func_8017F510( btlCtx_t *ctx, btlEffect_t *rec )
                 model->flags |= 0x4 | 0x8;
             }
         }
-        func_80088728( ctx, 0x20, 0x20, 0x20, 0x10, 0 );
-        func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0x10, 0, 2 );
-        func_80088870( ctx, 0x80, 0x80, 0x80, 0x10, 0, 4 );
+        Btl_SetFieldColor( ctx, 0x20, 0x20, 0x20, 0x10, 0 );
+        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0x10, 0, 2 );
+        Btl_SetLightColor( ctx, 0x80, 0x80, 0x80, 0x10, 0, 4 );
         Btl_StopLight( ctx );
         Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         break;
@@ -1333,9 +1333,9 @@ s32 func_8017F510( btlCtx_t *ctx, btlEffect_t *rec )
                     if ( rec->timer != 0 ) {
                         live++;
                     } else {
-                        func_800889E8( ctx, 0x40, 6 );
+                        Btl_ReturnLightColor( ctx, 0x40, 6 );
                         Btl_ReturnLight( ctx, 0x40 );
-                        func_800887AC( ctx, 0x40 );
+                        Btl_ReturnFieldColor( ctx, 0x40 );
                     }
                 } else if ( rec->step == 4 ) {
                     if ( model->unk_6C[0] != 0 ) {

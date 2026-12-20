@@ -331,7 +331,7 @@ void func_8017CA5C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     D_80180CE8.to = &pos[1];
     func_8017C08C( ctx, unit, target );
     if ( unit->cmd->action != 4 ) {
-        func_80088728( ctx, 0, 0, 0, 0x20, 0 );
+        Btl_SetFieldColor( ctx, 0, 0, 0, 0x20, 0 );
     }
 }
 
@@ -699,7 +699,7 @@ void func_8017D6DC( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017DBC8
 
 Effect handler. Step 1, after the record's delay: with flag 0x4 colours the unit's object
-(func_800890F8, D_80180C68, D_80180C8C); each entry with an object turns on its model
+(Btl_SetObjLight, D_80180C68, D_80180C8C); each entry with an object turns on its model
 (Btl_SetModel, flag 0x1 sets its bit 0x1), the first sets the colour D_80180C90 to the
 record's btlEffectArgs word unk_10 in red, and the last moves the record on; with flag 0x2 the
 screen fades from grey, the light goes to D_80180C90 and the camera looks at the last entry.
@@ -735,7 +735,7 @@ void func_8017DBC8( btlCtx_t *ctx, btlEffect_t *rec )
         }
         entry = rec->entries;
         if ( flags & 0x4 ) {
-            func_800890F8( Btl_GetUnitObj( unit ), D_80180C68, D_80180C8C );
+            Btl_SetObjLight( Btl_GetUnitObj( unit ), D_80180C68, D_80180C8C );
         }
         live = 0;
         for ( i = 0; i < rec->count; i++, entry++ ) {
@@ -757,9 +757,9 @@ void func_8017DBC8( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         if ( ( flags & 0x2 ) && move != NULL ) {
-            func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
-            func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-            func_80088870( ctx, D_80180C90.r, D_80180C90.g, D_80180C90.b, 0, 0, 4 );
+            Btl_SetFieldColor( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
+            Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+            Btl_SetLightColor( ctx, D_80180C90.r, D_80180C90.g, D_80180C90.b, 0, 0, 4 );
             Btl_StopLight( ctx );
             Btl_PlaceLight( ctx, move->pos );
         }
@@ -792,19 +792,19 @@ void func_8017DBC8( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         if ( ( flags & 0x2 ) && move != NULL ) {
-            func_80088870( ctx, D_80180C90.r, D_80180C90.g, D_80180C90.b, 0, 0, 4 );
+            Btl_SetLightColor( ctx, D_80180C90.r, D_80180C90.g, D_80180C90.b, 0, 0, 4 );
             Btl_PlaceLight( ctx, move->pos );
         }
         if ( btlEffectsLeft == 1 ) {
             btlEffectsLeft--;
             rec->step = 0;
             if ( ( flags & 0x2 ) && move != NULL ) {
-                func_800889E8( ctx, 0x20, 6 );
+                Btl_ReturnLightColor( ctx, 0x20, 6 );
                 Btl_ReturnLight( ctx, 0x20 );
-                func_800887AC( ctx, 0x20 );
+                Btl_ReturnFieldColor( ctx, 0x20 );
             }
             if ( flags & 0x4 ) {
-                func_80089394( Btl_GetUnitObj( unit ) );
+                Btl_ClearObjLight( Btl_GetUnitObj( unit ) );
             }
         }
         break;
@@ -1353,9 +1353,9 @@ void func_8017F084( btlCtx_t *ctx, btlEffect_t *rec )
                 } else {
                     D_80180C90.r = D_80180C90.g = D_80180C90.b = 0x20;
                 }
-                func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
-                func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-                func_80088870( ctx, D_80180C90.r, D_80180C90.g, D_80180C90.b, 0, 0, 4 );
+                Btl_SetFieldColor( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
+                Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+                Btl_SetLightColor( ctx, D_80180C90.r, D_80180C90.g, D_80180C90.b, 0, 0, 4 );
                 Btl_StopLight( ctx );
                 Btl_PlaceLight( ctx, move->pos );
             }
@@ -1459,7 +1459,7 @@ void func_8017F084( btlCtx_t *ctx, btlEffect_t *rec )
                         }
                     }
                 }
-                func_80088870( ctx, D_80180C90.r, D_80180C90.g, D_80180C90.b, 0, 0, 4 );
+                Btl_SetLightColor( ctx, D_80180C90.r, D_80180C90.g, D_80180C90.b, 0, 0, 4 );
                 Btl_PlaceLight( ctx, move->pos );
             }
         }
@@ -1468,9 +1468,9 @@ void func_8017F084( btlCtx_t *ctx, btlEffect_t *rec )
                 func_80079158( 2 );
             }
             if ( ( flags & 0x2002 ) == 0x2 ) {
-                func_800889E8( ctx, 0x20, 6 );
+                Btl_ReturnLightColor( ctx, 0x20, 6 );
                 Btl_ReturnLight( ctx, 0x20 );
-                func_800887AC( ctx, 0x20 );
+                Btl_ReturnFieldColor( ctx, 0x20 );
             }
             rec->step = 0;
             btlEffectsLeft--;
@@ -1544,8 +1544,8 @@ void func_8017F90C( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         D_80180C90.r = D_80180C90.g = D_80180C90.b = 0x20;
-        func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        func_80088870( ctx, D_80180C90.r, D_80180C90.g, D_80180C90.b, 0, 0, 4 );
+        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+        Btl_SetLightColor( ctx, D_80180C90.r, D_80180C90.g, D_80180C90.b, 0, 0, 4 );
         Btl_StopLight( ctx );
         break;
     case 2:
@@ -1590,7 +1590,7 @@ void func_8017F90C( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             btlEffectsLeft--;
             func_800A189C( rec );
-            func_800889E8( ctx, 0x20, 6 );
+            Btl_ReturnLightColor( ctx, 0x20, 6 );
             Btl_ReturnLight( ctx, 0x20 );
             return;
         }
@@ -1821,13 +1821,13 @@ s32 func_80180490( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 func_80180698
 
-Effect handler. Step 1: colours every unit of every target group (func_800890F8, D_80180C68,
+Effect handler. Step 1: colours every unit of every target group (Btl_SetObjLight, D_80180C68,
 D_80180C88); each entry with an object shows its model (Btl_SetModel, flags 0x1 and 0x8) at
 its place with no scale and colour (0, 0, 8), and starts its move's unk_0 at the record's
 unk_6 with phase 0. Step 2: after the entry's frames left (move unk_4), each model turns and
 grows; in phase 0 unk_0 and the model's nonzero colours grow by unk_6 until 0x80 (phase 1),
 then shrink by it until the model is dropped. When none is left the record ends, takes one
-from btlEffectsLeft and the units' colours go back (func_80089394)
+from btlEffectsLeft and the units' colours go back (Btl_ClearObjLight)
 ================
 */
 void func_80180698( btlCtx_t *ctx, btlEffect_t *rec )
@@ -1853,7 +1853,7 @@ void func_80180698( btlCtx_t *ctx, btlEffect_t *rec )
             k = ctx->groups.ids[i];
             group = &ctx->groups.group[k];
             for ( j = 0; j < group->count; j++ ) {
-                func_800890F8( Btl_GetUnitObj( &group->unit[group->ids[j]] ), D_80180C68,
+                Btl_SetObjLight( Btl_GetUnitObj( &group->unit[group->ids[j]] ), D_80180C68,
                                D_80180C88 );
             }
         }
@@ -1935,13 +1935,13 @@ void func_80180698( btlCtx_t *ctx, btlEffect_t *rec )
         if ( !live ) {
             rec->step = 0;
             btlEffectsLeft--;
-            func_800889E8( ctx, 0x20, 6 );
+            Btl_ReturnLightColor( ctx, 0x20, 6 );
             Btl_ReturnLight( ctx, 1 );
             for ( i = 0; i < ctx->groups.count; i++ ) {
                 k = ctx->groups.ids[i];
             group = &ctx->groups.group[k];
                 for ( j = 0; j < group->count; j++ ) {
-                    func_80089394( Btl_GetUnitObj( &group->unit[group->ids[j]] ) );
+                    Btl_ClearObjLight( Btl_GetUnitObj( &group->unit[group->ids[j]] ) );
                 }
             }
         }

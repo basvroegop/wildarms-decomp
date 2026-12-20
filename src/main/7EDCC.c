@@ -228,7 +228,7 @@ btlEffect_t *func_8008FE78( btlCtx_t *ctx, btlUnit_t *unit, s32 slot, s32 n,
             entries[i].move.frames = 20;
             entries[i].move.ease = 0x60;
         }
-        idx = func_800877E8( ctx, kind, n, entries );
+        idx = Btl_StartEffect( ctx, kind, n, entries );
         if ( idx >= 0 ) {
             rec = &ctx->effects[idx];
             rec->timer = 0x7D00;

@@ -66,7 +66,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 2:
         if ( obj->anim.frame == 30 ) {
             func_8017C428( ctx, obj );
-            func_80088728( ctx, 0, 0, 0, 0x20, 0 );
+            Btl_SetFieldColor( ctx, 0, 0, 0, 0x20, 0 );
             setVector( &pos, 0, 0x3E8, 0 );
             // BUG: passes &pos where Btl_PlaceLight (6824C) takes the VECTOR by value (as cdgd20's
             // func_8017C960). RULE-EXCEPTION: R25, called without 6824C's prototype
@@ -97,7 +97,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 6:
         if ( !func_8002DCCC() ) {
-            func_800889E8( ctx, 0, 6 );
+            Btl_ReturnLightColor( ctx, 0, 6 );
             Btl_ReturnLight( ctx, 1 );
             done = 1;
         }
@@ -207,7 +207,7 @@ Effect handler. Step 1: the record moves on and each entry with a model turns it
 about all three axes), grey 4; the colour D_8017D604 starts at 0x1000. Step 2: each entry counts
 down its delay unk_4.unk_8, then steps its move, turns by 0x80 a frame and brightens by 4 up to
 0x80; once its frames run out the model goes and the entry starts func_8017C938 (delay 7) there.
-Each frame of step 2 raises the colour by 0x80 up to 0x4000 and sets it (func_80088870); when
+Each frame of step 2 raises the colour by 0x80 up to 0x4000 and sets it (Btl_SetLightColor); when
 nothing is left the record ends and takes one from btlEffectsLeft
 ================
 */
@@ -287,7 +287,7 @@ s32 func_8017C580( btlCtx_t *ctx, btlEffect_t *rec )
             D_8017D604.vy += 0x80;
             D_8017D604.vz += 0x80;
         }
-        func_80088870( ctx, D_8017D604.vx, D_8017D604.vy, D_8017D604.vz, 0, 0, 2 );
+        Btl_SetLightColor( ctx, D_8017D604.vx, D_8017D604.vy, D_8017D604.vz, 0, 0, 2 );
         if ( !live ) {
             rec->step = 0;
             btlEffectsLeft--;

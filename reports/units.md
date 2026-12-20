@@ -98,7 +98,7 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | `6C9EC.c` | 8007D60C-80081ED4 | 8001E990-8001EADC | 800C9420-800C9558 | 800D2868-800D2878 | 800D2A90-800D2A9C | 800DCA98-800DCAC8 | 74 | rodata 8001E990 J→D; start feasible 8007D11C..8007D660 (12 positions) | existence high, position medium |
 | `712B4.c` | 80081ED4-800852A4 | 8001EADC-8001EC08 | 800C9558-800C957C | 800D2878-800D287C | 800D2A9C-800D2AB0 | - | 24 | rodata 8001EADC J→D; start feasible 800819B4..8008225C (12 positions) | existence high, position medium |
 | `74684.c` | 800852A4-800877E8 | 8001EC08-8001ECCC | 800C957C-800C9614 | 800D287C-800D2880 | 800D2AB0-800D2AD0 | 800DCAC8-800DCCC8 | 18 | rodata 8001EC08 J→D; start feasible 80085138..8008560C (7 positions) | existence high, position medium |
-| `7762C.c` | 800877E8-8008E14C | 8001ECCC-8001EDB8 | 800C9614-800C9A64 | 800D2880-800D289C | 800D2AD0-800D2AE8 | 800DCCC8-800DCCE8 | 106 | rodata 8001ECCC J→D; start moved to func_800877E8 (2026-11-26, section 8): 74684's handler table D_800C95D4 ends at func_800876C4, and func_800877E8 on is the effect system this unit's D_800C9614 dispatches; bss from D_800DCCC8, used only here | existence high, position high |
+| `7762C.c` | 800877E8-8008E14C | 8001ECCC-8001EDB8 | 800C9614-800C9A64 | 800D2880-800D289C | 800D2AD0-800D2AE8 | 800DCCC8-800DCCE8 | 106 | rodata 8001ECCC J→D; start moved to Btl_StartEffect (was func_800877E8) (2026-11-26, section 8): 74684's handler table D_800C95D4 ends at func_800876C4, and Btl_StartEffect (was func_800877E8) on is the effect system this unit's btlEffectFns (was D_800C9614) dispatches; bss from D_800DCCC8, used only here | existence high, position high |
 | `7D52C.c` | 8008E14C-8008F9EC | 8001EDB8-8001EE28 | 800C9A64-800C9FCC | - | - | - | 15 | rodata 8001EDB8 jtbl residue 4→0; start feasible 8008CC7C..8008E25C (64 positions) | existence high, position low |
 | `7EDCC.c` | 8008F9EC-80093404 | 8001EE28-8001EE64 | 800C9FCC-800CA470 | 800D289C-800D28A0 | 800D2AE8-800D2B08 | 800DCCE8-800DD2E8 | 24 | rodata 8001EE28 J→D; start feasible 8008EE10..80090810 (29 positions) | existence high, position low |
 | `827E4.c` | 80093404-80093DA8 | - | 800CA470-800CA488 | 800D28A0-800D28A8 | - | - | 5 | rodata 8001EE64 jtbl residue 0→4 (now `83188`'s first table); start feasible 80092928..80093E68 (13 positions) | existence high, position medium |
@@ -156,6 +156,55 @@ AGENTS.md; its operator table is the unit's last `.data` object); the script int
 2D704 absolutely, so a file of this unit defines them); items, item use and spells together (their data are one run, 800C7F6C-800C8554); the
 field contact and menu lists before them.
 
+**`5BA18` by subsystem (lane 115, 2026-12-21; no boundary moved).** Its 135 functions are the
+battle's unit helpers, in groups that follow one another in the text (banners in `5BA18.c`):
+
+| group | text | what | data |
+|---|---|---|---|
+| frame rate, angles, textures | 8006C638-8006CE70 | VSync mode and frame step, angles, TMD/mesh textures, empty OT entries | .data 800C8E04 (`btlFrameSteps`) |
+| view and moves | 8006CE70-8006D258 | `view_t` reset, `btlMove_t` set, scale, length, turned offsets | - |
+| models, poses, animations | 8006D258-8006DDBC | model flags, placing the party, low-HP and state poses and tints, free model records, `Btl_PlayAnim`, `DR_MODE`s | - |
+| menu callbacks, encounter | 8006DDBC-8006E1AC | the battle menu's clear/cancel callbacks, the encounter and backdrop (`btlEncounter`, `btlBackdropId`) | - |
+| surprise, running, turn order, commands | 8006E1AC-80070088 | `Btl_RollSurprise`, `Btl_TryRun`, `Btl_BuildOrder`, `Btl_StartCmd`, the monsters' commands, removal, standing tests, move targets, Fast Draw mastery | .data 800C8E18-800C8F58 (surprise ranks, `orderSpeedDiffs`, `orderSwapChances`, the "Randomizer" rows) |
+| HP/MP, states, abilities | 80070088-800706E0 | load/save HP and MP, clearing states, the accessory and monster abilities, the bit helpers | - |
+| hits | 800706E0-80070FEC | parry, the flash, `Btl_CanTakeCmd`, critical hits, `Btl_CalcDamage` (asm, the register wall) | .data 800C8F58, 800C8F84 |
+| scale, light, status window | 80070FEC-80071740 | unit scale, the light's colour, the party's status window and its panels | .data 800C8F98 (`statusSlotX`); .sdata 800D2854 (its formats); .sbss 800D2A50 |
+| skill lists, shaking, sprites | 80071740-8007197C | the skill list entries, screen shake, animated sprites | .data 800C8FAC |
+| unit accessors | 8007197C-80071C48 | position, offset, home, aim, model, group, slot, weaknesses | - |
+| targeting | 80071C48-80072A6C | picking units by HP, level, weakness, openness; group means and counts | - |
+| command setters | 80072A6C-80072C58 | the party's commands (attack, defend, skill, item, Guardian, Force) | - |
+| queries | 80072C58-80073150 | instant units, lowest HP, the strongest hit, state values, Auto Battle | - |
+| first state | 80073150-80073290 | `Btl_StateStart` (`btlStateHandlers` 0) | - |
+
+Suggested source files (not split: no byte evidence for the boundaries): `btl_unit.c` (frame rate to
+the encounter, 8006C638-8006E1AC), `btl_turn.c` (surprise to the hits, 8006E1AC-80070FEC),
+`btl_status.c` (scale to the sprites), `btl_target.c` (accessors to the queries). `Btl_StateStart` is
+`btlStateHandlers` 0; with the other 20 handlers in `62670` it more likely starts that file (section 3
+gives `62670`'s start as feasible from 0x8007240C), so the `5BA18 | 62670` boundary may lie at
+0x80073150 (open point 12 in AGENTS.md).
+
+**`62670` (lane 115).** One file: the battle's states `btlStateHandlers` 1..20 (`BTL_STATE_*`,
+`Btl_StateLoadParty` .. `Btl_StateEventEnd`, 80073290-800754FC) and `Btl_StateWaitButtons`
+(800754FC, not in the table). Suggested file `btl_state.c`, with `Btl_StateStart` from `5BA18`.
+
+**`7762C` by subsystem (lane 115, 2026-12-21; no boundary moved).** Its 106 functions:
+
+| group | text | what | data |
+|---|---|---|---|
+| effects | 800877E8-80088728 | `Btl_StartEffect`, the effect kinds of `btlEffectFns` (move, trail, rise, circle, spin), `Btl_RunEffects` | .data 800C9614 (`btlEffectFns`) |
+| field and light colours | 80088728-80088B88 | `fieldColor` and the light's colour matrix and back colour, moved over frames | - |
+| model tints and lights | 80088B88-800893A8 | CLUT tints by state (`Btl_SetObjTint`), own lights for a model | .sdata 800D2880 |
+| ARM commands | 800893A8-8008A738 | aiming, the drivers of `armCmds` (by `armNames` id: shot, rocket, orbs, bazooka, Wild Bunch), `Btl_RunArmCmd` | .data 800C962C-800C966C, 800C966C (`armCmds`); .sdata 800D2884-800D2894 |
+| Fast Draw commands | 8008A738-8008BC58 | the drivers of `fastDrawCmds` (by `fastDrawNames` kind), `Btl_RunFastDrawCmd` | .data 800C970C-800C976C, 800C976C (`fastDrawCmds`); .sdata 800D2894; .sbss 800D2AD0-800D2AD8; .bss 800DCCC8 |
+| spell drivers | 8008BC58-8008D3C8 | `btlReflects`, `Btl_RunAttackSpell`, `Btl_RunStateSpell`, `Btl_RunDrainSpell`, `Btl_RunSupportSpell` | .sbss 800D2AD8-800D2AE4 |
+| spell commands | 8008D3C8-8008E11C | `spellCmds` (by `spellNames` id): `Btl_SpellCmd*`, `Btl_RunSpellCmd` | .data 800C98AC (`spellCmds`) |
+| animation test | 8008E11C-8008E14C | `Btl_IsAnimAt` | - |
+
+Suggested source files (not split): `btl_effect.c` (effects, colours, tints: 800877E8-800893A8),
+`btl_arm.c`, `btl_fastdraw.c` and `btl_spell.c` (each with its table, in the same order in `.data`).
+The data follows the text group by group, so the boundaries would hold, but no byte evidence proves
+them.
+
 ## 6. Config and source layout
 
 - `config/main.yaml`: 40 `c` subsegments (34 at the first split, six more in section 9); paired `.rodata`
@@ -194,11 +243,11 @@ Unit names stay the placeholders of their original start offset (`7762C.c` now s
 boundaries stay where they are and are only noted.
 
 - **`74684 | 7762C` at 0x800877E8 (strong).** `74684`'s handler table `D_800C95D4` (dispatched by
-  `func_80087778`) ends at `func_800876C4`. `func_800877E8` and the handlers after it
-  (`func_80087A74`..`func_800880A4`) are the effect system that `7762C`'s table `D_800C9614` dispatches.
+  `func_80087778`) ends at `func_800876C4`. `Btl_StartEffect` (was `func_800877E8`) and the handlers after it
+  (`Btl_MoveEffectEntries` (was `func_80087A74`)..`Btl_EffectRise` (was `func_800880A4`)) are the effect system that `7762C`'s table `btlEffectFns` (was `D_800C9614`) dispatches.
   Moved: the text 800877E8-8008824C (8 functions, 7 of them C), their prototypes (`74684.h` to
   `7762C.h`) and `<rand.h>`. bss: `D_800DCCC8` (0x1C bytes) and `D_800DCCE4` are used only by `7762C`
-  (`func_8008B468`); `74684`'s last object is the 64 x 8-byte ray array `D_800DCAC8`, whose end
+  (`Btl_FastDrawTrickster` (was `func_8008B468`)); `74684`'s last object is the 64 x 8-byte ray array `D_800DCAC8`, whose end
   `D_800DCCCA` (`&D_800DCAC8[64].unk_2`) is only a loop bound of `func_80086880`. So `7762C`'s bss
   starts at 0x800DCCC8. No rodata, .data, .sdata or .sbss of the moved functions (their data all
   belongs to `7762C` or to shared battle objects).

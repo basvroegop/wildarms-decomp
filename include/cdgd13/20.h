@@ -14,7 +14,7 @@ extern s32                  D_8017DE28[2][5];   // the animations of func_8017C0
 extern s32                  D_8017DE50[3][4];   // per loaded animation: a sound id (-1 none),
                                                 // then up to 3 cue frames (-1 ends)
 extern u8                   D_8017DE80;     // the repeat count of the effect starts, less one
-extern VECTOR               D_8017DE84;     // guess: a colour for func_80088870 (r, g, b in
+extern VECTOR               D_8017DE84;     // guess: a colour for Btl_SetLightColor (r, g, b in
                                             // vx..vz), raised by func_8017CF70
 
 s32  func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );

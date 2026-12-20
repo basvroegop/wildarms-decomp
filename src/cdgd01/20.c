@@ -77,7 +77,7 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             applyVector( &pos, 8, 8, 8, <<= );
             Btl_PlaceLight( ctx, pos );
             Btl_StopLight( ctx );
-            func_80088728( ctx, 0x28, 0x28, 0x28, 0x20, 1 );
+            Btl_SetFieldColor( ctx, 0x28, 0x28, 0x28, 0x20, 1 );
         }
         break;
     case 2:
@@ -168,7 +168,7 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 7:
         if ( !func_8002DCCC() ) {
-            func_800889E8( ctx, 0, 6 );
+            Btl_ReturnLightColor( ctx, 0, 6 );
             Btl_ReturnLight( ctx, 1 );
             done = 1;
         }
@@ -374,7 +374,7 @@ Effect handler. Step 1: the record moves on and each entry with an object places
 unk_4.unk_8 and shows its object (kind unk_1, 1) when it runs out, then steps its move and grows
 by 0x100 a frame; when its frames run out the object goes and starts func_8017CEBC (delay 6) at
 its place. Each frame of step 2 raises the colour by 0x80 up to 0x4000 and sets it
-(func_80088870); when nothing is left the record ends and takes one from btlEffectsLeft
+(Btl_SetLightColor); when nothing is left the record ends and takes one from btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -435,7 +435,7 @@ s32 func_8017CBF4( btlCtx_t *ctx, btlEffect_t *rec )
             D_8017DB9C.vy += 0x80;
             D_8017DB9C.vz += 0x80;
         }
-        func_80088870( ctx, D_8017DB9C.vx, D_8017DB9C.vy, D_8017DB9C.vz, 0, 0, 2 );
+        Btl_SetLightColor( ctx, D_8017DB9C.vx, D_8017DB9C.vy, D_8017DB9C.vz, 0, 0, 2 );
         if ( !live ) {
             rec->step = 0;
             btlEffectsLeft--;

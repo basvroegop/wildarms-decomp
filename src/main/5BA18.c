@@ -627,7 +627,7 @@ void Btl_ShowCondition( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_SetStateTint
 
-Hands func_80088B88 the tint of the unit's states: UST_HIDE, UST_POISON, UST_DISEASE, UST_FLASH
+Hands Btl_SetObjTint the tint of the unit's states: UST_HIDE, UST_POISON, UST_DISEASE, UST_FLASH
 in that order (invented name, R7)
 ================
 */
@@ -646,7 +646,7 @@ void Btl_SetStateTint( btlCtx_t *ctx, btlUnit_t *unit )
         mode = 3;
     }
     if ( !( unit->flags & 0x8000 ) ) {
-        func_80088B88( ctx, unit->objId, mode, unit->slot );
+        Btl_SetObjTint( ctx, unit->objId, mode, unit->slot );
     }
 }
 
@@ -920,13 +920,13 @@ void Btl_CancelForce( menuWindow_t *win, s32 group, s32 slot )
 ================
 Btl_SetEncounter
 
-Sets the battle's backdrop D_800D2EC4 and its encounter D_800D2EAA (invented name, R7)
+Sets the battle's backdrop btlBackdropId and its encounter btlEncounter (invented name, R7)
 ================
 */
 void Btl_SetEncounter( s16 arg0, s16 arg1 )
 {
-    D_800D2EC4 = arg0;
-    D_800D2EAA = arg1;
+    btlBackdropId = arg0;
+    btlEncounter = arg1;
 }
 
 /*
@@ -949,13 +949,13 @@ s32 Btl_GetBackdrop( void )
     if ( !( sysFlags & SYSF_FILES ) ) {
         return *given;
     }
-    if ( D_800D2EC4 == 0xFF ) {
+    if ( btlBackdropId == 0xFF ) {
         if ( gameState.unk_6 >= 2 ) {
             return 0;
         }
         return pics[gameState.player->attr & 0xF];
     }
-    if ( D_800D2EC4 == 0xFE ) {
+    if ( btlBackdropId == 0xFE ) {
         if ( gameState.unk_6 < 2 ) {
             return pics[gameState.player->attr & 0xF];
         }
@@ -964,17 +964,17 @@ s32 Btl_GetBackdrop( void )
         }
         return rand() % 2 + 8;
     }
-    if ( D_800D2EC4 >= 67 ) {
-        D_800D2EC4 = 0;
+    if ( btlBackdropId >= 67 ) {
+        btlBackdropId = 0;
     }
-    return D_800D2EC4;
+    return btlBackdropId;
 }
 
 /*
 ================
 Btl_PickEncounter
 
-The encounter D_800D2EAA unless it is -1; else (a test mode) a number 0..66 stepped by the
+The encounter btlEncounter unless it is -1; else (a test mode) a number 0..66 stepped by the
 buttons in btlButtons (0x40: 1, 0x20: 2, 0x80: 5, 0x10: 10; 0x1 down, 0x2 twice as far, 0x200
 back to 0), or a random one for 0x100 (invented name, R7)
 ================
@@ -983,7 +983,7 @@ s32 Btl_PickEncounter( btlCtx_t *ctx )
 {
     s32 step;
 
-    if ( D_800D2EAA == -1 ) {
+    if ( btlEncounter == -1 ) {
         step = 0;
         if ( btlButtons & 0x40 ) {
             step = 1;
@@ -1020,7 +1020,7 @@ s32 Btl_PickEncounter( btlCtx_t *ctx )
         }
         return D_800D2E7C;
     }
-    return D_800D2EAA;
+    return btlEncounter;
 }
 
 /* ===== Surprise, running, turn order and commands ===== */
@@ -1569,7 +1569,7 @@ s32 Btl_FindBadOmen( btlCtx_t *ctx )
 ================
 Btl_QueueRemoval
 
-Appends the unit at group, slot to the units to take out (D_801179E8; Btl_StateActed runs
+Appends the unit at group, slot to the units to take out (btlRemovals; Btl_StateActed runs
 Btl_RemoveUnit on them; invented name, R7)
 ================
 */
@@ -1577,10 +1577,10 @@ void Btl_QueueRemoval( s32 group, s32 slot )
 {
     s32 n;
 
-    n = D_801179E8.unk_0;
-    D_801179E8.unk_4[n] = group;
-    D_801179E8.unk_C[n] = slot;
-    D_801179E8.unk_0++;
+    n = btlRemovals.unk_0;
+    btlRemovals.unk_4[n] = group;
+    btlRemovals.unk_C[n] = slot;
+    btlRemovals.unk_0++;
 }
 
 /*
@@ -2165,7 +2165,7 @@ s32 Btl_TryParry( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot,
 func_800707F4
 
 A flash at pos: a white screen flash (func_8002DC34), the colour matrix and back colour moved
-(func_80088870) and the light sent there and back (Btl_ReturnLight); sound 0x1A
+(Btl_SetLightColor) and the light sent there and back (Btl_ReturnLight); sound 0x1A
 ================
 */
 void func_800707F4( btlCtx_t *ctx, VECTOR *pos )
@@ -2173,8 +2173,8 @@ void func_800707F4( btlCtx_t *ctx, VECTOR *pos )
     if ( func_8002DCCC() == 0 ) {
         func_8002DC34( 0xFF, 0, 0, 0xFA, 0, 0, 1, -1 );
     }
-    func_80088870( ctx, 0x2000, 0x800, 0x800, -12, 0, 2 );
-    func_80088870( ctx, 0x10, 0x10, 0x10, -12, 0, 4 );
+    Btl_SetLightColor( ctx, 0x2000, 0x800, 0x800, -12, 0, 2 );
+    Btl_SetLightColor( ctx, 0x10, 0x10, 0x10, -12, 0, 4 );
     ctx->light.move.pos = *pos;
     Btl_ReturnLight( ctx, 0x20 );
     Snd_Play( 0x1A );
@@ -3632,7 +3632,7 @@ Btl_StateStart
 
 BTL_STATE_START, btlStateHandlers[0] (invented name, R7): step 0 sets the camera's two moves
 (CAM_EYE, CAM_AT) up and their handlers to CAMH_MOVE; step 1 waits for the eye to stop; step 2
-picks the encounter D_800D2EAA (Btl_PickEncounter) and goes on to BTL_STATE_LOAD_PARTY. An int that
+picks the encounter btlEncounter (Btl_PickEncounter) and goes on to BTL_STATE_LOAD_PARTY. An int that
 returns no value, like 62670's handlers; its state change is two plain stores (Btl_SetState's
 parameter makes GCC keep the dispatch's constant 1 in a saved register instead)
 ================
@@ -3667,7 +3667,7 @@ s32 Btl_StateStart( btlCtx_t *ctx )
         }
         break;
     case 2:
-        D_800D2EAA = Btl_PickEncounter( ctx );
+        btlEncounter = Btl_PickEncounter( ctx );
         func_80069604( 3, 0 );
         func_80069CE0( 2 );
         ctx->step = 0;

@@ -710,7 +710,7 @@ void func_8017D7F0( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017DCDC
 
 Effect handler. Step 1, after the record's delay: with flag 0x4 colours the unit's object
-(func_800890F8, D_801804A8, D_801804C8); each entry with an object turns on its model
+(Btl_SetObjLight, D_801804A8, D_801804C8); each entry with an object turns on its model
 (Btl_SetModel, flag 0x1 sets its bit 0x1), the first sets the colour D_801804CC to the
 record's btlEffectArgs word unk_10 in red, and the last moves the record on; with flag 0x2 the
 screen fades from grey, the light goes to D_801804CC and the camera looks at the last entry.
@@ -746,7 +746,7 @@ void func_8017DCDC( btlCtx_t *ctx, btlEffect_t *rec )
         }
         entry = rec->entries;
         if ( flags & 0x4 ) {
-            func_800890F8( Btl_GetUnitObj( unit ), D_801804A8, D_801804C8 );
+            Btl_SetObjLight( Btl_GetUnitObj( unit ), D_801804A8, D_801804C8 );
         }
         live = 0;
         for ( i = 0; i < rec->count; i++, entry++ ) {
@@ -768,9 +768,9 @@ void func_8017DCDC( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         if ( ( flags & 0x2 ) && move != NULL ) {
-            func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
-            func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-            func_80088870( ctx, D_801804CC.r, D_801804CC.g, D_801804CC.b, 0, 0, 4 );
+            Btl_SetFieldColor( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
+            Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+            Btl_SetLightColor( ctx, D_801804CC.r, D_801804CC.g, D_801804CC.b, 0, 0, 4 );
             Btl_StopLight( ctx );
             Btl_PlaceLight( ctx, move->pos );
         }
@@ -803,19 +803,19 @@ void func_8017DCDC( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         if ( ( flags & 0x2 ) && move != NULL ) {
-            func_80088870( ctx, D_801804CC.r, D_801804CC.g, D_801804CC.b, 0, 0, 4 );
+            Btl_SetLightColor( ctx, D_801804CC.r, D_801804CC.g, D_801804CC.b, 0, 0, 4 );
             Btl_PlaceLight( ctx, move->pos );
         }
         if ( btlEffectsLeft == 1 ) {
             btlEffectsLeft--;
             rec->step = 0;
             if ( ( flags & 0x2 ) && move != NULL ) {
-                func_800889E8( ctx, 0x20, 6 );
+                Btl_ReturnLightColor( ctx, 0x20, 6 );
                 Btl_ReturnLight( ctx, 0x20 );
-                func_800887AC( ctx, 0x20 );
+                Btl_ReturnFieldColor( ctx, 0x20 );
             }
             if ( flags & 0x4 ) {
-                func_80089394( Btl_GetUnitObj( unit ) );
+                Btl_ClearObjLight( Btl_GetUnitObj( unit ) );
             }
         }
         break;
@@ -1023,9 +1023,9 @@ s32 func_8017E758( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
             func_800A1C3C( ctx, target, unit );
         }
         if ( i == 0 ) {
-            func_800890F8( Btl_GetUnitObj( target ), D_801804A8, D_801804C8 );
+            Btl_SetObjLight( Btl_GetUnitObj( target ), D_801804A8, D_801804C8 );
         } else if ( i == rec->count - 1 ) {
-            func_80089394( Btl_GetUnitObj( target ) );
+            Btl_ClearObjLight( Btl_GetUnitObj( target ) );
         }
         break;
     }
@@ -1532,9 +1532,9 @@ void func_8017FAF4( btlCtx_t *ctx, btlEffect_t *rec )
                 } else {
                     D_801804CC.r = D_801804CC.g = D_801804CC.b = 0x20;
                 }
-                func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
-                func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-                func_80088870( ctx, D_801804CC.r, D_801804CC.g, D_801804CC.b, 0, 0, 4 );
+                Btl_SetFieldColor( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
+                Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+                Btl_SetLightColor( ctx, D_801804CC.r, D_801804CC.g, D_801804CC.b, 0, 0, 4 );
                 Btl_StopLight( ctx );
                 Btl_PlaceLight( ctx, move->pos );
             }
@@ -1647,7 +1647,7 @@ void func_8017FAF4( btlCtx_t *ctx, btlEffect_t *rec )
                         }
                     }
                 }
-                func_80088870( ctx, D_801804CC.r, D_801804CC.g, D_801804CC.b, 0, 0, 4 );
+                Btl_SetLightColor( ctx, D_801804CC.r, D_801804CC.g, D_801804CC.b, 0, 0, 4 );
                 Btl_PlaceLight( ctx, move->pos );
             }
         }
@@ -1656,9 +1656,9 @@ void func_8017FAF4( btlCtx_t *ctx, btlEffect_t *rec )
                 func_80079158( 2 );
             }
             if ( ( flags & 0x2002 ) == 0x2 ) {
-                func_800889E8( ctx, 0x20, 6 );
+                Btl_ReturnLightColor( ctx, 0x20, 6 );
                 Btl_ReturnLight( ctx, 0x20 );
-                func_800887AC( ctx, 0x20 );
+                Btl_ReturnFieldColor( ctx, 0x20 );
             }
             rec->step = 0;
             btlEffectsLeft--;

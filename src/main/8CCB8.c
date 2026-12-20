@@ -453,7 +453,7 @@ s32 func_8009E228( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
 func_8009E300
 
 D_800D28D8: party unit 1's unk_C as a share of its unk_10, 0 below a tenth, then 1..4 at 40, 70
-and 99 percent. arg1 is never read (its only caller, func_8008B468, passes 0)
+and 99 percent. arg1 is never read (its only caller, Btl_FastDrawTrickster, passes 0)
 ================
 */
 void func_8009E300( btlCtx_t *ctx, s32 arg1 )
@@ -2180,10 +2180,10 @@ func_800A1F24
 
 Runs the handler of each effect record in the list btlEffectList (up to 32, -1 ends) by its kind:
 100..110 this unit's D_800CAAF8, from 200 on the battle overlay's table of its hundred, from
-1500 D_800CAB24; kinds below 100 are 7762C's (func_800885C8)
+1500 D_800CAB24; kinds below 100 are 7762C's (Btl_RunEffects)
 ================
 */
-// R36: falls off the end, as retail ($v0 is live at the exit), like 7762C's func_800885C8
+// R36: falls off the end, as retail ($v0 is live at the exit), like 7762C's Btl_RunEffects
 s32 func_800A1F24( btlCtx_t *ctx )
 {
     btlEffect_t         *rec;
@@ -2935,7 +2935,7 @@ func_800A39A4
 The handler of the effects of kind 101: after the timer, on its first step it shows each entry
 around the first entry's start (func_800A385C; by fours when the record's btlEffectArgs word
 unk_8 is below 16), the models at three times their size with a random frame, each starting
-one frame after the one before; with unk_8 2 the unit's object takes func_800892C4. Then it turns
+one frame after the one before; with unk_8 2 the unit's object takes Btl_SetObjPlainLight. Then it turns
 the models (the faster the less time is left), shrinks them and moves the entries, freeing the
 done ones; below 16 it also shrinks the unit's object back
 ================
@@ -2994,7 +2994,7 @@ void func_800A39A4( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( arg == 2 ) {
             // RULE-EXCEPTION: R25, a callee without a parameter list (5BA18.h)
-            func_800892C4( Btl_GetUnitObj( btlEffectArgs[rec - btlEffects].unit ) );
+            Btl_SetObjPlainLight( Btl_GetUnitObj( btlEffectArgs[rec - btlEffects].unit ) );
         }
         return;
     }
@@ -3308,8 +3308,8 @@ void func_800A4794( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         D_800D2B20.r = D_800D2B20.g = D_800D2B20.b = 0x20;
-        func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        func_80088870( ctx, D_800D2B20.r, D_800D2B20.g, D_800D2B20.b, 0, 0, 4 );
+        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+        Btl_SetLightColor( ctx, D_800D2B20.r, D_800D2B20.g, D_800D2B20.b, 0, 0, 4 );
         Btl_StopLight( ctx );
     } else {
         rand();
@@ -3334,7 +3334,7 @@ void func_800A4794( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             btlEffectsLeft--;
             func_800A189C( rec );
-            func_800889E8( ctx, 0x20, 6 );
+            Btl_ReturnLightColor( ctx, 0x20, 6 );
             Btl_ReturnLight( ctx, 0x20 );
             return;
         }
@@ -3855,9 +3855,9 @@ void func_800A5AC4( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         D_800D2B20.r = D_800D2B20.g = D_800D2B20.b = 0x20;
-        func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
-        func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        func_80088870( ctx, D_800D2B20.r, D_800D2B20.g, D_800D2B20.b, 0, 0, 4 );
+        Btl_SetFieldColor( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
+        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+        Btl_SetLightColor( ctx, D_800D2B20.r, D_800D2B20.g, D_800D2B20.b, 0, 0, 4 );
         Btl_StopLight( ctx );
         Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         break;
@@ -3886,9 +3886,9 @@ void func_800A5AC4( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             btlEffectsLeft--;
             func_800A189C( rec );
-            func_800889E8( ctx, 0x20, 6 );
+            Btl_ReturnLightColor( ctx, 0x20, 6 );
             Btl_ReturnLight( ctx, 0x20 );
-            func_800887AC( ctx, 0x20 );
+            Btl_ReturnFieldColor( ctx, 0x20 );
             return;
         }
         Btl_PlaceLight( ctx, rec->entries[0].move.pos );

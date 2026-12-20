@@ -76,7 +76,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             }
             break;
         case 1:
-            if ( func_8008E11C( obj, table[0] ) ) {
+            if ( Btl_IsAnimAt( obj, table[0] ) ) {
                 unit->step++;
                 if ( unit->def->unk_87 & 0x80 ) {
                     unit->move.frames = ( table[2] - table[0] ) * 3 / 2;
@@ -94,7 +94,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             break;
         case 2:
             Btl_StepMove( &unit->move );
-            if ( func_8008E11C( obj, table[1] ) ) {
+            if ( Btl_IsAnimAt( obj, table[1] ) ) {
                 unit->step++;
                 if ( !( unit->flags & 0x2 ) ) {
                     if ( act != NULL ) {
@@ -172,7 +172,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             }
             break;
         case 1:
-            if ( func_8008E11C( obj, table[0] ) ) {
+            if ( Btl_IsAnimAt( obj, table[0] ) ) {
                 unit->step++;
                 unit->move.frames = table[1] - table[0];
                 unit->move.left = unit->move.frames;
@@ -197,7 +197,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             }
             break;
         case 3:
-            if ( func_8008E11C( obj, table[unit->step - 1] ) ) {
+            if ( Btl_IsAnimAt( obj, table[unit->step - 1] ) ) {
                 unit->step++;
                 if ( act != NULL ) {
                     act( ctx, unit, target );

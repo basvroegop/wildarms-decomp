@@ -38,7 +38,7 @@ typedef s32 (*UnkItemFn_800CA6C4)();
 // slot (placeholder name, R7)
 typedef s32 (*UnkUnitFn_800CA72C)( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 
-// the handlers of the effect records by kind (func_800A1F24), as 7762C's D_800C9614 below 100
+// the handlers of the effect records by kind (func_800A1F24), as 7762C's btlEffectFns below 100
 typedef void (*UnkEffectFn_800A1F24)( btlCtx_t *ctx, btlEffect_t *rec );
 
 // .data
@@ -155,7 +155,7 @@ s32  func_8009E06C( s32 id );       // the first byte of id's fastDrawDefs recor
                                     // (Btl_GetFastDrawDef)
 s32  func_8009E090( s32 id );
 s32  Btl_CanPayFastDraw( s32 i );
-void func_8009E300( btlCtx_t *ctx, s32 arg1 );          // arg1: func_8008B468 passes 0, unread
+void func_8009E300( btlCtx_t *ctx, s32 arg1 );          // arg1: Btl_FastDrawTrickster passes 0, unread
 s32  func_8009EA30( btlCtx_t *ctx, s32 tries );
 // the handlers listed by D_800CA6C4, by id (func_8009EBE8)
 s32  func_8009E228( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot );

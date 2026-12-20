@@ -69,7 +69,7 @@ typedef struct btlCtx_t btlCtx_t;
 // btlStateHandlers (6491C's .data), run once a frame by Btl_RunState. Handler 0 is 5BA18's last
 // function, 1..20 are 62670's
 enum {
-    BTL_STATE_START,            // the camera sweeps in; the encounter D_800D2EAA is picked
+    BTL_STATE_START,            // the camera sweeps in; btlEncounter is picked
     BTL_STATE_LOAD_PARTY,       // the party's models, one a frame
     BTL_STATE_PARTY_ENTER,      // the party walks in; then the battle file and the groups load
     BTL_STATE_CAMERA_HOME,      // the camera goes home
@@ -97,7 +97,7 @@ enum {
 // btlCtx_t.flags (invented names, R7). func_800689A4 (55710) sets them as a battle starts:
 // BTLF_SURPRISE one time in ten, then BTLF_FIRST by a chance (Btl_RollSurprise; the accessory
 // ABIL_NO_SURPRISE takes the surprise back); a battle of the map (D_800D2C50 bit 0x2) has
-// BTLF_FIRST | BTLF_NO_RUN, and BTLF_EVENT for the encounters (D_800D2EAA) listed in D_800C8CD8
+// BTLF_FIRST | BTLF_NO_RUN, and BTLF_EVENT for the encounters (btlEncounter) listed in D_800C8CD8
 #define BTLF_FIRST              0x1     // the party moves first: with BTLF_SURPRISE
                                         // "Preemptive Strike!!!" (the monsters wait a round)
 #define BTLF_SURPRISE           0x2     // a surprise round; without BTLF_FIRST "Ambushed!!!"
@@ -304,7 +304,7 @@ typedef struct {
 
 /* ===== Effects ===== */
 
-// one 0x40-byte entry of an effect (func_80087A74; member names invented, R7): a moving point
+// one 0x40-byte entry of an effect (Btl_MoveEffectEntries; member names invented, R7): a moving point
 typedef struct {
     u8                  flags;      /* bit 0 in use */
     u8                  unk_1;
@@ -314,11 +314,11 @@ typedef struct {
 } btlEffectEntry_t;
 
 // An effect (0x40C bytes; type and member names invented, R7): the 32 records btlEffects points
-// at (used by 712B4, 74684, 7762C, 7EDCC, 8CCB8); 7762C's func_800885C8 runs handler kind of
-// D_800C9614 on each record in use (Btl_ListEffects: step not 0)
+// at (used by 712B4, 74684, 7762C, 7EDCC, 8CCB8); 7762C's Btl_RunEffects runs handler kind of
+// btlEffectFns on each record in use (Btl_ListEffects: step not 0)
 typedef struct {
     s16                     step;       /* the handler's step; 0 free */
-    s16                     kind;       /* the D_800C9614 handler, below 100 */
+    s16                     kind;       /* the btlEffectFns handler, below 100 */
     s16                     count;      /* entries used */
     s16                     timer;      /* 7762C sets 60, 7EDCC 0x7D00, func_80090054 1 */
     btlEffectEntry_t        entries[16];
@@ -493,7 +493,7 @@ typedef struct {
 
 // A mesh (type and member names invented, R7): what Btl_SetMeshTexture sets up at btlObj_t.mesh,
 // cursors into the model data (Btl_SetMeshTexture sets the textures of the kinds 0x8 and 0xA, 7762C's
-// func_80088EF4 the colours of 0xA and 0xE)
+// Btl_ResetObjColors the colours of 0xA and 0xE)
 typedef struct {
     u8                  *data;
     u8                  *verts;     /* data + its word 2 (Btl_InitField, 55710) */
@@ -549,10 +549,10 @@ typedef struct {
     btlMove_t           move;
     SVECTOR             angles;     /* towards the model being drawn (Btl_DrawObjs) */
     MATRIX              matrix;     /* the light matrix (Btl_AnimateObj, Btl_DrawObjs) */
-    MATRIX              color;      /* SetColorMatrix's: column 2 is set by func_80088870 */
-    MATRIX              colorHome;  /* what func_800889E8 returns color's column 2 to */
-    CVECTOR             back;       /* SetBackColor's: set by func_80088870 */
-    CVECTOR             backHome;   /* what func_800889E8 returns back to */
+    MATRIX              color;      /* SetColorMatrix's: column 2 is set by Btl_SetLightColor */
+    MATRIX              colorHome;  /* what Btl_ReturnLightColor returns color's column 2 to */
+    CVECTOR             back;       /* SetBackColor's: set by Btl_SetLightColor */
+    CVECTOR             backHome;   /* what Btl_ReturnLightColor returns back to */
     btlMove_t           colorMove;  /* moves color's column 2 */
     btlMove_t           backMove;   /* moves back */
     s16                 handler;    /* LIGHTH_*; 0 stops */
@@ -640,7 +640,7 @@ struct btlCtx_t {
                                            74684 */
     view_t              fieldView;      /* the field model's view (Btl_InitField, Btl_DrawField) */
     btlMesh_t           fieldTex;       /* set up by Btl_SetFieldTexture (Btl_InitField) */
-    CVECTOR             fieldColorHome; /* the colour func_800887AC returns fieldColor to */
+    CVECTOR             fieldColorHome; /* the colour Btl_ReturnFieldColor returns fieldColor to */
     CVECTOR             fieldColor;     /* the field's tint, moved by fieldColorMove (7762C) */
     CVECTOR             backdropColor;  /* the backdrop's colour, times fieldColor / 128 */
     btlMove_t           fieldColorMove; /* from `from` to `to`, now pos (7762C) */
@@ -688,8 +688,8 @@ struct btlCtx_t {
     MATRIX              shadowMatrix;   /* from D_800C8B8C (identity) */
 };
 
-// the callbacks of the command drivers (7D52C's func_8008E25C, 7762C's func_8008D10C,
-// func_8008BC8C, func_8008C438 and func_8008CC7C): start runs once when the command starts, act
+// the callbacks of the command drivers (7D52C's func_8008E25C, 7762C's Btl_RunSupportSpell,
+// Btl_RunAttackSpell, Btl_RunStateSpell and Btl_RunDrainSpell): start runs once when the command starts, act
 // and actAll on a target, slotFn on the target's group and slot
 typedef void (*btlUnitFn_t)( btlCtx_t *ctx, btlUnit_t *unit );
 // RULE-EXCEPTION: R25, act returns int: the callbacks with C bodies (8CCB8's func_800A3170,
@@ -756,20 +756,20 @@ typedef union {
 #define OBJF_LIVE               0x1     // animated and drawn (Btl_AnimateObjs, Btl_DrawObjs)
 #define OBJF_HIDDEN             0x2     // its mesh is not drawn (Btl_DrawMesh)
 #define OBJF_BLINK              0x4     // OBJF_HIDDEN flips every other frame (Btl_DrawObjs)
-#define OBJF_UNLIT              0x8     // not lit by its normals (Btl_DrawMesh; func_80088EF4)
+#define OBJF_UNLIT              0x8     // not lit by its normals (Btl_DrawMesh; Btl_ResetObjColors)
 #define OBJF_OWN_LIGHT          0x10    // lit by its own colorMatrix, backColor, lightAngles
-                                        // (func_800890F8) instead of ctx->light
+                                        // (Btl_SetObjLight) instead of ctx->light
 
 // A unit's model (0xA94 bytes; type and member names invented, R7): the records btlObjs points
 // at, one per unit objId; the third argument of the D_800C9C74 handlers (used by 13CAC, 62670,
 // 74684, 7D52C, 7EDCC). It starts with the unit's view: Btl_RunState (6491C) hands the record to
-// the view functions as a view, func_800890F8 (7762C) reads the translation at +0xC and the word
+// the view functions as a view, Btl_SetObjLight (7762C) reads the translation at +0xC and the word
 // after the view, and 62670 counts the view's heading and grows its scale
 typedef struct {
     view_t          view;       /* 62670: view.heading < 0 counts up, 0 starts, then grows the
                                    scale; 74684 sets the facing rot.vy (Btl_AngleTo) */
     SVECTOR anchor;             /* the unit's offset (Btl_SetObjAnchor); added to the translation
-                                   by func_800890F8 (7762C); the point Btl_DrawObjs projects
+                                   by Btl_SetObjLight (7762C); the point Btl_DrawObjs projects
                                    with RotTransPers for the numbers */
     btlSxy_t screen;            /* its screen position */
     s16 depth;                  /* RotTransPers's result (Btl_DrawObjs); 0 off screen */
@@ -780,17 +780,17 @@ typedef struct {
     btlObjPart_t parts[32];     /* the parts of its model (func_80075F38, Btl_ComposePart) */
     btlObjAnim_t anim;          /* its animation (Btl_AnimateObj, func_80075D00) */
     u8  flags;                  /* OBJF_*: 0x1 also tested by the effect handlers (74684); 0x8
-                                   set by func_80088EF4, 0x10 by func_800890F8, 0x20 by
-                                   func_80088B88 */
+                                   set by Btl_ResetObjColors, 0x10 by Btl_SetObjLight, 0x20 by
+                                   Btl_SetObjTint */
     u8  shadow;                 /* bit 0x1: its shadow is drawn (Btl_DrawObjs); cleared by
                                    74684 */
-    u32 colorMode : 4;          /* mode of func_80088B88 (a bitfield in the word at flags) */
-    u32 clutRow :   4;          /* its CLUT row (func_80088C70) */
-    u8  colorStep;              /* step of the mode (func_80088C70) */
-    VECTOR  lightPos;           /* the translation plus anchor (func_800890F8, 7762C) */
+    u32 colorMode : 4;          /* mode of Btl_SetObjTint (a bitfield in the word at flags) */
+    u32 clutRow :   4;          /* its CLUT row (Btl_UpdateObjTints) */
+    u8  colorStep;              /* step of the mode (Btl_UpdateObjTints) */
+    VECTOR  lightPos;           /* the translation plus anchor (Btl_SetObjLight, 7762C) */
     SVECTOR lightAngles;        /* copied whole to ctx->light.angles, then each of vx, vy, vz
                                    turned by 0x80 (Btl_DrawObjs) */
-    MATRIX  colorMatrix;        /* a colour matrix and a colour (func_800890F8, 7762C) */
+    MATRIX  colorMatrix;        /* a colour matrix and a colour (Btl_SetObjLight, 7762C) */
     CVECTOR backColor;
 } btlObj_t;
 
@@ -944,7 +944,7 @@ extern POLY_F3          *btlModelF3s[2];    // 512 (Btl_DrawModels)
 extern LINE_G2          *btlLinePrims[2];   // 256 (6491C's Btl_DrawLineSets)
 extern btlObjView_t     btlObjViews[12];    // .bss (6491C, 55710)
 extern btlAnimObj_t     *btlAnimObjs;       // 72 animated sprite objects (55710, 8CCB8)
-extern UnkList_801179E8 D_801179E8;
+extern UnkList_801179E8 btlRemovals;    // the units to take out (Btl_QueueRemoval)
 extern UnkStruct_80114CD0 D_80114CD0;
 extern btlEffect_t      *btlEffects;        // the 32 effect records (55710, 7762C, 8CCB8)
 extern s16              btlEffectList[32];  // the indices of those in use, -1 ends (55710, 7762C,
@@ -1048,13 +1048,13 @@ void func_8017CC44( btlCtx_t *ctx, btlUnit_t *target );
 void func_8017CFC8( btlCtx_t *ctx, btlUnit_t *unit );
 void func_8017D040( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
-// cdef01's effect functions that func_8008A320 (7762C) calls; retail passes no target to CE20
+// cdef01's effect functions that Btl_ArmWildBunch (7762C) calls; retail passes no target to CE20
 // and CFD0 (cdef01 defines them as command callbacks whose target they never read)
 void func_8017CE20( btlCtx_t *ctx, btlUnit_t *unit );
 void func_8017CEB0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017CFD0( btlCtx_t *ctx, btlUnit_t *unit );
 
-// command handlers that 7762C's D_800C98AC handlers hand on to
+// command handlers that 7762C's spellCmds handlers hand on to
 s32  func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 s32  func_8017CBCC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 s32  func_8017CFD4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );

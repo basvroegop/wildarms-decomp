@@ -105,7 +105,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 6:
         if ( !func_8002DCCC() ) {
-            func_800889E8( ctx, 0, 6 );
+            Btl_ReturnLightColor( ctx, 0, 6 );
             Btl_ReturnLight( ctx, 1 );
             done = 1;
         }
@@ -489,7 +489,7 @@ colour slot 6, and the colour D_8017D710 starts at 0x1000. Step 2: an entry whos
 unk_4.unk_8 runs turns its model on (flag 0x1) when the delay runs out; any other steps its
 move, narrows by 0x155 and deepens by 0x100, and on every other frame starts func_8017D354 from
 its place to the model's unk_4.unk_1C; once its frames run out the model goes. Each frame of
-step 2 raises the colour by 0x80 up to 0x4000 and sets it (func_80088870). When nothing is left
+step 2 raises the colour by 0x80 up to 0x4000 and sets it (Btl_SetLightColor). When nothing is left
 the record ends, takes one from btlEffectsLeft and hits the record's target (func_800A2194)
 ================
 */
@@ -557,7 +557,7 @@ void func_8017CFF0( btlCtx_t *ctx, btlEffect_t *rec )
             D_8017D710.vy += 0x80;
             D_8017D710.vz += 0x80;
         }
-        func_80088870( ctx, D_8017D710.vx, D_8017D710.vy, D_8017D710.vz, 0, 0, 2 );
+        Btl_SetLightColor( ctx, D_8017D710.vx, D_8017D710.vy, D_8017D710.vz, 0, 0, 2 );
         if ( !live ) {
             rec->step = 0;
             btlEffectsLeft--;

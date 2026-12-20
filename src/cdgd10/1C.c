@@ -51,7 +51,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( obj->view.scale.vx >= 0xC00 ) {
             unit->step++;
             Btl_SetAnimDone( ctx, 0xB, 0 );
-            func_80088728( ctx, 0, 0, 0, 0x20, 0 );
+            Btl_SetFieldColor( ctx, 0, 0, 0, 0x20, 0 );
             setVector( &pos, 0, -0xFA, -0xFA0 );
             Btl_MoveLight( ctx, &ctx->light.move.pos, &pos, 0x10 );
             D_8017DAAC = 0;
@@ -96,7 +96,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 6:
         if ( !func_8002DCCC() ) {
-            func_800889E8( ctx, 0, 6 );
+            Btl_ReturnLightColor( ctx, 0, 6 );
             Btl_ReturnLight( ctx, 1 );
             done = 1;
         }
@@ -514,7 +514,7 @@ plus a quarter share per frame of its move, flat (unk_1C.vx 0); the colour (D_80
 starts at 0x1000. Step 2 counts each entry's delay down first, then opens the model out
 (unk_1C 0x6000 by a random height). Every frame the model shows a random frame (unk_2 0..7),
 turns 16 more, grows by 0x100 and narrows by 0x100 while wide, and fades by 2; it goes when
-black. The colour rises by 0x80 a frame to 0x4000 (func_80088870). When nothing is left the
+black. The colour rises by 0x80 a frame to 0x4000 (Btl_SetLightColor). When nothing is left the
 record ends and takes one from btlEffectsLeft
 ================
 */
@@ -589,7 +589,7 @@ void func_8017D16C( btlCtx_t *ctx, btlEffect_t *rec )
             D_8017DAB0[1] += 0x80;
             D_8017DAB0[2] += 0x80;
         }
-        func_80088870( ctx, D_8017DAB0[0], D_8017DAB0[1], D_8017DAB0[2], 0, 0, 2 );
+        Btl_SetLightColor( ctx, D_8017DAB0[0], D_8017DAB0[1], D_8017DAB0[2], 0, 0, 2 );
         if ( !live ) {
             rec->step = 0;
             btlEffectsLeft--;

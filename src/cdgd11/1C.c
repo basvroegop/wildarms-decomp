@@ -53,7 +53,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->step++;
             func_8017C52C( ctx, obj );
             Btl_SetAnimDone( ctx, 0xB, 0 );
-            func_80088728( ctx, 0, 0, 0, 0x20, 0 );
+            Btl_SetFieldColor( ctx, 0, 0, 0, 0x20, 0 );
         }
         break;
     case 2:
@@ -98,7 +98,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 6:
         if ( !func_8002DCCC() ) {
-            func_800889E8( ctx, 0, 6 );
+            Btl_ReturnLightColor( ctx, 0, 6 );
             Btl_ReturnLight( ctx, 1 );
             done = 1;
         }
@@ -262,7 +262,7 @@ colour D_8017DB1C starts at 0x1000. Step 2: an entry counts down its delay unk_4
 object shows (kind unk_1, 1) when it runs out; then each entry steps its move: a model turns by
 0x80 a frame and brightens by 4 up to 0x80, an object grows by 0x400 a frame up to 0x4000; either
 goes when its frames run out. Each frame of step 2 raises the colour by 0x80 up to 0x4000 and
-sets it (func_80088870); when nothing is left the record ends and takes one from btlEffectsLeft
+sets it (Btl_SetLightColor); when nothing is left the record ends and takes one from btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -365,7 +365,7 @@ s32 func_8017C780( btlCtx_t *ctx, btlEffect_t *rec )
             D_8017DB1C.vy += 0x80;
             D_8017DB1C.vz += 0x80;
         }
-        func_80088870( ctx, D_8017DB1C.vx, D_8017DB1C.vy, D_8017DB1C.vz, 0, 0, 2 );
+        Btl_SetLightColor( ctx, D_8017DB1C.vx, D_8017DB1C.vy, D_8017DB1C.vz, 0, 0, 2 );
         if ( !live ) {
             rec->step = 0;
             btlEffectsLeft--;

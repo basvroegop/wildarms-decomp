@@ -48,7 +48,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         obj->view.scale.vz += 0x100;
         if ( obj->view.scale.vx >= 0xC00 ) {
             unit->step++;
-            func_80088728( ctx, 0, 0, 0, 0x20, 0 );
+            Btl_SetFieldColor( ctx, 0, 0, 0, 0x20, 0 );
             Btl_SetAnimDone( ctx, 0xB, 0 );
         }
         break;
@@ -102,7 +102,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 6:
         if ( !func_8002DCCC() ) {
-            func_800889E8( ctx, 0, 6 );
+            Btl_ReturnLightColor( ctx, 0, 6 );
             Btl_ReturnLight( ctx, 1 );
             done = 1;
         }

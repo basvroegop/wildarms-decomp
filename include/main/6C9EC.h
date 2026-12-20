@@ -121,6 +121,6 @@ s32  func_80081A90( btlUnit_t *unit );
 s32  func_80081BA0( btlUnit_t *unit );
 s32  func_80081C1C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 s32  func_80081D3C( btlCtx_t *ctx, btlUnit_t *target, s32 flag );
-s32  func_80081E2C( btlCtx_t *ctx, btlUnit_t *unit );                 // 1 when it acted
+s32  Btl_TryAbsorbMagic( btlCtx_t *ctx, btlUnit_t *unit );                 // 1 when it acted
 
 #endif /* MAIN_6C9EC_H */

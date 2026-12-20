@@ -15,7 +15,7 @@ extern s32                  D_8017DAB4[3][4];   // per loaded animation: a sound
                                                 // then up to 3 cue frames (-1 ends)
 extern s32                  D_8017DAE8;     // the model's height when func_8017C01C's bob starts
 extern u8                   D_8017DAF4;     // the repeat count of the effect starts, less one
-extern VECTOR               D_8017DAF8;     // guess: a colour for func_80088870 (r, g, b in
+extern VECTOR               D_8017DAF8;     // guess: a colour for Btl_SetLightColor (r, g, b in
                                             // vx..vz), raised by func_8017CA50
 
 s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );

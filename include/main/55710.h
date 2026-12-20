@@ -20,7 +20,7 @@ typedef struct {
     u8  unk_1;
 } UnkNumCount_8006B530;
 
-// the entry of D_800C8BCC per D_800D2EC4 (Btl_InitField, func_80067CB4)
+// the entry of D_800C8BCC per btlBackdropId (Btl_InitField, func_80067CB4)
 typedef struct {
     u8  unk_0;
     u8  unk_1;
@@ -29,7 +29,7 @@ typedef struct {
 } UnkBg_800C8BCC;
 
 typedef struct {
-    s16 unk_0;                  /* compared with D_800D2EAA, -1 ends */
+    s16 unk_0;                  /* compared with btlEncounter, -1 ends */
     s16 unk_2;                  /* flag */
 } UnkPair_800689A4;
 
@@ -133,10 +133,10 @@ extern DR_MODE *btlNextDrMode;      // .sbss common: the next free DR_MODE (5BA1
 extern s32      D_800D2E7C;         // .sbss common (5BA18 too)
 extern DR_MODE  *btlDrModes[2];     // the DR_MODEs per buffer (Btl_Draw starts btlNextDrMode at
                                     // one)
-extern s16      D_800D2EAA;         // .sbss common: -1 none (5BA18, 6824C too)
+extern s16      btlEncounter;       // .sbss common: the encounter, -1 none (5BA18, 6824C)
 extern s16      summonPlace;        // .sbss common 55710 reaches through $gp: indexes 6824C's
                                     // summonEyes (712B4 sets it)
-extern s16      D_800D2EC4;         // .sbss common: indexes D_800C8BCC (5BA18, 6491C, 6824C too)
+extern s16      btlBackdropId;      // .sbss common: indexes D_800C8BCC (5BA18, 6491C, 6824C)
 extern s16      D_800D2EE0;         // .sbss common: cleared by Btl_Start
 extern u8       D_800D2CAA;         // .sbss common: cleared by Btl_Start
 extern s32      D_800D2CF4;         // .sbss commons func_80068D1C clears when a battle is set

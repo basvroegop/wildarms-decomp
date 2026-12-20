@@ -48,12 +48,12 @@ DR_MODE *btlNextDrMode;
 s32 camShotKind;
 s32 D_800D2E7C;
 s16 partySize;
-s16 D_800D2EAA;
+s16 btlEncounter;
 s16 D_800D2EA8;
 s16 summonPlace;
 s16 D_800D2EB6;
 s32 btlLinesUsed;
-s16 D_800D2EC4;
+s16 btlBackdropId;
 s16 D_800D2EE0;
 s16 D_800D2FA8[2];
 UnkFile_800D2FB0 *btlFile;
@@ -222,7 +222,7 @@ UnkBar_80066330 D_800C8B2C[8] = {
 VECTOR btlCentreInit = { 0, 0, 0, 0 };
 MATRIX D_800C8B8C = { { { 0x1000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } }, { 0, 0, 0 } };
 MATRIX D_800C8BAC = { { { 0, 0, 0x800 }, { 0, 0, 0x800 }, { 0, 0, 0x800 } }, { 0, 0, 0 } };
-// per D_800D2EC4 (the battle field?): a colour, and the width of the image func_80067CB4 loads
+// per btlBackdropId (the battle field?): a colour, and the width of the image func_80067CB4 loads
 UnkBg_800C8BCC D_800C8BCC[67] = {
     { 0x70, 0x68, 0x30, 0x00 }, { 0x80, 0x80, 0x38, 0x00 }, { 0xC0, 0x98, 0x50, 0x00 },
     { 0xC0, 0xC0, 0xD0, 0x00 }, { 0x90, 0x60, 0x40, 0x00 }, { 0x20, 0x28, 0x08, 0x00 },
@@ -248,7 +248,7 @@ UnkBg_800C8BCC D_800C8BCC[67] = {
     { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 },
     { 0x00, 0x00, 0x00, 0x00 },
 };
-// values of D_800D2EAA and a flag, -1 ends (func_800689A4)
+// values of btlEncounter and a flag, -1 ends (func_800689A4)
 UnkPair_800689A4 D_800C8CD8[23] = {
     { 0x43, 0 }, { 0xD1, 0 }, { 0xD5, 0 }, { 0xE7, 0 }, { 0xE8, 0 }, { 0xE9, 0 },
     { 0xEA, 0 }, { 0xEB, 0 }, { 0xEC, 0 }, { 0xED, 0 }, { 0xEE, 0 }, { 0xF2, 0 },
@@ -520,8 +520,8 @@ void func_80067698( void )
     gameState.unk_430 = 0;
     gameState.unk_42C = 0;
     func_8006A590();
-    D_800D2EAA = -1;
-    D_800D2EC4 = 0xFE;
+    btlEncounter = -1;
+    btlBackdropId = 0xFE;
     D_800D2E7C = 0;
     func_800995D0();
 }
@@ -687,7 +687,7 @@ Btl_InitField
 
 Sets up the field model of the battle: file 0 of kind 1 in ctx->fieldTex, its textures at
 0x1C0, 0x100 with CLUT row 0x1ED, the view unk_6D68, the grey colour 0x80 (red for field 10)
-and the colour of D_800C8BCC[D_800D2EC4]. The 8 bytes at sp+0x18 that nothing touches are a
+and the colour of D_800C8BCC[btlBackdropId]. The 8 bytes at sp+0x18 that nothing touches are a
 declared local (decision B3); RECT is a guess, as in func_80067D60
 ================
 */
@@ -708,11 +708,11 @@ s32 Btl_InitField( btlCtx_t *ctx )
     Btl_ResetView( &ctx->fieldView );
     ctx->fieldColorHome.r = ctx->fieldColorHome.g = ctx->fieldColorHome.b = 0x80;
     ctx->fieldColor = ctx->fieldColorHome;
-    ctx->backdropColor.r = D_800C8BCC[D_800D2EC4].unk_0;
-    ctx->backdropColor.g = D_800C8BCC[D_800D2EC4].unk_1;
-    ctx->backdropColor.b = D_800C8BCC[D_800D2EC4].unk_2;
+    ctx->backdropColor.r = D_800C8BCC[btlBackdropId].unk_0;
+    ctx->backdropColor.g = D_800C8BCC[btlBackdropId].unk_1;
+    ctx->backdropColor.b = D_800C8BCC[btlBackdropId].unk_2;
     Btl_ClearBattleStates( ctx, 0 );
-    if ( D_800D2EC4 == 10 ) {
+    if ( btlBackdropId == 10 ) {
         ctx->fieldColorHome.r = 0x80;
         ctx->fieldColorHome.g = 0x20;
         ctx->fieldColorHome.b = 0x20;
@@ -726,14 +726,14 @@ s32 Btl_InitField( btlCtx_t *ctx )
 ================
 func_80067CB4
 
-Loads the image of D_800D2EC4 (file 0x29 of kind 1) when it has one
+Loads the image of btlBackdropId (file 0x29 of kind 1) when it has one
 ================
 */
 void func_80067CB4( void )
 {
-    if ( D_800C8BCC[D_800D2EC4].unk_3 != 0 ) {
+    if ( D_800C8BCC[btlBackdropId].unk_3 != 0 ) {
         D_800D2A28 = func_8002F6E8( (u8 *)func_8006760C( 1, 0x29 ), 0, 0x1ED,
-                                    D_800C8BCC[D_800D2EC4].unk_3, 1 );
+                                    D_800C8BCC[btlBackdropId].unk_3, 1 );
     } else {
         D_800D2A28 = -1;
     }
@@ -830,7 +830,7 @@ s32 Btl_ResetCamera( btlCtx_t *ctx )
 Btl_InitLight
 
 Sets up the field's light: the point ctx->light.home (and the move light.move at it), the
-colour matrix light.colorHome and the colour light.backHome, by the field D_800D2EC4 (2, 5, 8, 9
+colour matrix light.colorHome and the colour light.backHome, by the field btlBackdropId (2, 5, 8, 9
 and 10 have their own), then the light's handler state
 
 Btl_SetMovePos returns an int (implicit, see there) that this ignores; which of the three 5BA18
@@ -845,7 +845,7 @@ s32 Btl_InitLight( btlCtx_t *ctx )
     ctx->light.home.vz = 0;
     ctx->light.colorHome = D_800C8BAC;
     ctx->light.backHome = btlLightColor;
-    switch ( D_800D2EC4 ) {
+    switch ( btlBackdropId ) {
     case 2:
         ctx->light.colorHome.m[0][2] = 0x800;
         ctx->light.colorHome.m[1][2] = 0x800;
@@ -1235,7 +1235,7 @@ s32 Btl_ResetRecords( btlCtx_t *ctx )
 func_800689A4
 
 Resets parts of the battle by the bits of what: 0x1 the state flags and counters (with system
-flag 0x2 flags 0x9, and 0x10 or 0x30 for a D_800D2EAA listed in D_800C8CD8; else
+flag 0x2 flags 0x9, and 0x10 or 0x30 for a btlEncounter listed in D_800C8CD8; else
 Btl_RollSurprise) and every unit's unk_100; 0x2 the units and the party order; 0x4 the handlers 2,
 3 and 10; 0x8 unk_28 and handler 11
 ================
@@ -1256,7 +1256,7 @@ void func_800689A4( btlCtx_t *ctx, s32 what )
             ctx->unk_A = 0;
             ctx->flags |= 0x9;
             for ( i = 0; D_800C8CD8[i].unk_0 >= 0; i++ ) {
-                if ( D_800D2EAA == D_800C8CD8[i].unk_0 ) {
+                if ( btlEncounter == D_800C8CD8[i].unk_0 ) {
                     ctx->flags |= 0x10;
                     if ( D_800C8CD8[i].unk_2 ) {
                         ctx->flags |= 0x20;
@@ -1328,7 +1328,7 @@ void func_80068BF4( btlCtx_t *ctx )
 Btl_Start
 
 Starts a battle: sets up btlCtx (Btl_InitCtx), sets system flag 0x40000000, counts the
-battles in gameState.unk_432 (up to 0xFFFF), takes the picture D_800D2EC4 from Btl_GetBackdrop,
+battles in gameState.unk_432 (up to 0xFFFF), takes the picture btlBackdropId from Btl_GetBackdrop,
 runs Snd_PlayMusic on D_800D2CCC and resets the context's moves and parts
 ================
 */
@@ -1344,7 +1344,7 @@ void Btl_Start( s32 arg0 )
     if ( gameState.unk_432 < 0xFFFF ) {
         gameState.unk_432++;
     }
-    D_800D2EC4 = Btl_GetBackdrop();
+    btlBackdropId = Btl_GetBackdrop();
     D_800D2EE0 = 0;
     Snd_PlayMusic( D_800D2CCC );
     Btl_ResetCamera( ctx );
@@ -1439,8 +1439,8 @@ void func_80068E98( void )
     func_80067D30();
     func_8006A6E0();
     func_80068E18();
-    D_800D2EAA = -1;
-    D_800D2EC4 = 0xFE;
+    btlEncounter = -1;
+    btlBackdropId = 0xFE;
     DrawSync( 0 );
     D_8012D228.unk_1A &= ~0x80;
     D_800D2C50 &= ~0x40000000;
@@ -1489,9 +1489,9 @@ s32 Btl_Frame( u32 pad )
         ctx->stateFn( ctx->state, ctx );
         Btl_ListEffects();
         func_800A1F24( ctx );
-        func_800885C8( ctx );
-        func_80088804( ctx );
-        func_80088AD4( ctx );
+        Btl_RunEffects( ctx );
+        Btl_StepFieldColor( ctx );
+        Btl_StepLightColor( ctx );
         Btl_RunCamEye( ctx, &ctx->cam );
         Btl_RunCamAt( ctx, &ctx->cam );
         Btl_ShakeCamera( ctx );
@@ -1550,7 +1550,7 @@ void Btl_Draw( u_long **ot, s32 buf )
         Btl_MulMovePos( &ctx->cam.moves[CAM_EYE], 0x100 );
         Btl_MulMovePos( &ctx->cam.moves[CAM_AT], 0x100 );
         Btl_MulMovePos( &ctx->light.move, 0x100 );
-        func_80088C70( ctx );
+        Btl_UpdateObjTints( ctx );
     }
 }
 
@@ -1668,9 +1668,9 @@ s32 func_8006933C( s32 mode, s32 i, s32 offset, u_long *buf, s32 size )
 ================
 func_80069604
 
-Loads one of the battle's files, by kind: 1 the field (D_800D2EC4) to 0x80183000, 2 and 5 the
+Loads one of the battle's files, by kind: 1 the field (btlBackdropId) to 0x80183000, 2 and 5 the
 monsters to 0x801A3000 (file 2 with D_8010DFB8's variable 19 set, else 1), 3 and 4 the two
-parts of D_800D2EAA's file to 0x801D0000 and 0x801D0800, 6 the summon place summonPlace, 7 file
+parts of btlEncounter's file to 0x801D0000 and 0x801D0800, 6 the summon place summonPlace, 7 file
 D_800D2EB6 + 5 to 0x8017C000. With sysFlags bit 0x80 the file is read from the disc a step
 per call (func_8006933C; kind 1 by its own state D_800D301C), and kind 10 * k first polls the
 read in progress; without it kind 10 * k copies the file from the development kit's memory at
@@ -1698,7 +1698,7 @@ s32 func_80069604( s32 kind, s32 cont )
     switch ( kind ) {
     case 1:
         D_800D2A2C = 0;
-        n = D_800D2EC4 * 0x3A000;
+        n = btlBackdropId * 0x3A000;
         if ( sysFlags & SYSF_FILES ) {
             switch ( D_800D301C ) {
             case 0:
@@ -1766,7 +1766,7 @@ s32 func_80069604( s32 kind, s32 cont )
         }
         // fall through
     case 3:
-        n = D_800D2EAA * 0x47800;
+        n = btlEncounter * 0x47800;
         if ( sysFlags & SYSF_FILES ) {
             done = func_8006933C( 1, BIN_CDEN, n, (u_long *)0x801D0000, 0x20000 );
         }
@@ -1780,7 +1780,7 @@ s32 func_80069604( s32 kind, s32 cont )
         }
         // fall through
     case 4:
-        n = D_800D2EAA * 0x47800 + 0x20000;
+        n = btlEncounter * 0x47800 + 0x20000;
         if ( sysFlags & SYSF_FILES ) {
             done = func_8006933C( 1, BIN_CDEN, n, (u_long *)0x801D0800, 0x27800 );
         }
@@ -2524,7 +2524,7 @@ void Btl_PadCamera( s32 pad, btlCtx_t *ctx )
 ================
 Btl_PrintCamera
 
-With system flag 0x40000000, prints the battle's D_800D2EAA, D_800D2EC4 and camShotKind and the two
+With system flag 0x40000000, prints the battle's btlEncounter, btlBackdropId and camShotKind and the two
 camera points (ctx->cam.moves[0] and cam.moves[1]) into ot from prim; returns the next
 free primitive. The distance and the two angles between the points are computed and dropped
 ================
@@ -2543,7 +2543,7 @@ void *Btl_PrintCamera( u_long *ot, void *prim )
     Btl_MoveLength( &move );
     Btl_AngleTo( move.from.vz, move.from.vx, move.to.vz, move.to.vx );
     Btl_AngleTo( move.to.vz, move.to.vx, move.from.vz, move.from.vx );
-    prim = Sys_Print( 6, 12, ot, prim, "%3d,%2d %2d\n", D_800D2EAA, D_800D2EC4, camShotKind );
+    prim = Sys_Print( 6, 12, ot, prim, "%3d,%2d %2d\n", btlEncounter, btlBackdropId, camShotKind );
     return Sys_Print( 6, 188, ot, prim, "(%d,%d,%d[%d,%d,%d",
                           ctx->cam.moves[CAM_EYE].pos.vx / 256,
                           ctx->cam.moves[CAM_EYE].pos.vy / 256,

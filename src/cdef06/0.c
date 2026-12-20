@@ -288,8 +288,8 @@ void func_8017C798( btlCtx_t *ctx, btlEffect_t *rec )
                                &obj->view );
             }
         }
-        func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        func_80088870( ctx, 0x40, 0x40, 0x40, 0, 0, 4 );
+        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+        Btl_SetLightColor( ctx, 0x40, 0x40, 0x40, 0, 0, 4 );
         Btl_StopLight( ctx );
         Btl_PlaceLight( ctx, rec->entries[0].move.pos );
     } else {
@@ -330,7 +330,7 @@ void func_8017C798( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             btlEffectsLeft--;
             func_800A189C( rec );
-            func_800889E8( ctx, 0x20, 6 );
+            Btl_ReturnLightColor( ctx, 0x20, 6 );
             Btl_ReturnLight( ctx, 0x20 );
         }
     }
@@ -527,8 +527,8 @@ void func_8017CF60( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         D_8017DE54.r = D_8017DE54.g = D_8017DE54.b = 0x20;
-        func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        func_80088870( ctx, D_8017DE54.r, D_8017DE54.g, D_8017DE54.b, 0, 0, 4 );
+        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+        Btl_SetLightColor( ctx, D_8017DE54.r, D_8017DE54.g, D_8017DE54.b, 0, 0, 4 );
         Btl_StopLight( ctx );
         pos = rec->entries[0].move.to;
         pos.vy = 0;
@@ -572,7 +572,7 @@ void func_8017CF60( btlCtx_t *ctx, btlEffect_t *rec )
                 D_8017DE54.r++;
                 D_8017DE54.g++;
                 D_8017DE54.b++;
-                func_80088870( ctx, D_8017DE54.r, D_8017DE54.g, D_8017DE54.b, 0, 0, 4 );
+                Btl_SetLightColor( ctx, D_8017DE54.r, D_8017DE54.g, D_8017DE54.b, 0, 0, 4 );
             }
             pos = rec->entries[0].move.to;
             pos.vy = 0;
@@ -581,7 +581,7 @@ void func_8017CF60( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             if ( --btlEffectsLeft <= 0 ) {
                 btlEffectsLeft = 0;
-                func_800889E8( ctx, 0x20, 6 );
+                Btl_ReturnLightColor( ctx, 0x20, 6 );
                 Btl_ReturnLight( ctx, 0x20 );
             }
         }
@@ -598,7 +598,7 @@ Effect handler. Step 1: the record moves on; the entries' objects show (kind unk
 circle (Btl_CircleMoveXZ, angle i * 0x1000 / n, radius the record's btlEffectArgs word unk_C), each
 to rise from height -0x9600 to its place in 32 frames, started after 32 + 4 * k frames in a
 shuffled order k; the screen fades from grey, the light goes to 0x20, the camera looks at the
-first entry's start and the unit's object takes colour mode 5 (func_80088B88). Step 2: each
+first entry's start and the unit's object takes colour mode 5 (Btl_SetObjTint). Step 2: each
 entry counts down, then moves and shows func_800A1BB0's kind 0, 0x3C at its place every 8th
 frame; once its frames run out it goes; the record ends when no entry is left, takes one from
 btlEffectsLeft and the colours go back
@@ -663,13 +663,13 @@ void func_8017D4F0( btlCtx_t *ctx, btlEffect_t *rec )
                 entry->move.left = order[i] * 4 + 32;
             }
         }
-        func_80088728( ctx, 0x20, 0x20, 0x20, 0x20, 0 );
-        func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        func_80088870( ctx, 0x20, 0x20, 0x20, 0, 0, 4 );
+        Btl_SetFieldColor( ctx, 0x20, 0x20, 0x20, 0x20, 0 );
+        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+        Btl_SetLightColor( ctx, 0x20, 0x20, 0x20, 0, 0, 4 );
         Btl_StopLight( ctx );
         pos = rec->entries[0].move.to;
         Btl_PlaceLight( ctx, pos );
-        func_80088B88( ctx, Btl_GetUnitObjId( unit ), 5, Btl_GetUnitSlot( unit ) );
+        Btl_SetObjTint( ctx, Btl_GetUnitObjId( unit ), 5, Btl_GetUnitSlot( unit ) );
         break;
     case 2:
         live = 0;
@@ -699,10 +699,10 @@ void func_8017D4F0( btlCtx_t *ctx, btlEffect_t *rec )
         if ( !live ) {
             rec->step = 0;
             btlEffectsLeft--;
-            func_80088B88( ctx, Btl_GetUnitObjId( unit ), 0, Btl_GetUnitSlot( unit ) );
-            func_800889E8( ctx, 0x20, 6 );
+            Btl_SetObjTint( ctx, Btl_GetUnitObjId( unit ), 0, Btl_GetUnitSlot( unit ) );
+            Btl_ReturnLightColor( ctx, 0x20, 6 );
             Btl_ReturnLight( ctx, 0x20 );
-            func_800887AC( ctx, 0x20 );
+            Btl_ReturnFieldColor( ctx, 0x20 );
         }
         break;
     }

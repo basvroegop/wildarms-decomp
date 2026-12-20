@@ -1,4 +1,5 @@
-// 7762C.h -- what 7762C.c defines
+// 7762C.h -- what 7762C.c defines: the battle effects, the light and colour moves, and the
+// battle commands of the ARMs, the Fast Draws and the spells
 
 #ifndef MAIN_7762C_H
 #define MAIN_7762C_H
@@ -6,36 +7,39 @@
 #include "common.h"
 #include "main/btl_local.h"
 
-// this unit's .data (still asm): the command handlers by unkCmd unk_1 (func_8008E064)
-extern s32 (*D_800C98AC[])( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+// this unit's .data (still asm): the spells' battle commands by spell id (spellNames; the units'
+// command action), run by Btl_RunSpellCmd; NULL: none ("Curse", "Escape", "Invisible",
+// "Teleport", "Randomizer")
+extern s32 (*spellCmds[110])( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 
-// this unit's .data (still asm): the effect handlers by kind (func_800885C8)
-extern void (*D_800C9614[])( btlCtx_t *ctx, btlEffect_t *rec );
+// this unit's .data (still asm): the effect handlers by kind (Btl_RunEffects; kinds 6 and 7 none)
+extern void (*btlEffectFns[8])( btlCtx_t *ctx, btlEffect_t *rec );
 
-// the effect commands of func_8008A670 and func_8008BB90: a driver, its flags and three
-// callbacks, which the drivers call on a target with a fourth argument (0, or 4)
-typedef void (*UnkFxActFn_800C966C)( btlCtx_t *ctx, btlUnit_t *unit,
-                                     btlUnit_t *target, s32 arg3 );
-typedef s32 (*UnkFxFn_800C966C)( btlCtx_t *ctx, btlUnit_t *unit,
-                                 btlObj_t *obj, s32 flags, UnkFxActFn_800C966C act,
-                                 UnkFxActFn_800C966C act2, UnkFxActFn_800C966C act3 );
+// the battle commands of the ARMs and the Fast Draws (Btl_RunArmCmd, Btl_RunFastDrawCmd): a
+// driver, its flags and three callbacks, which the drivers call on a target with a fourth
+// argument (0, or 4)
+typedef void (*btlSkillActFn_t)( btlCtx_t *ctx, btlUnit_t *unit,
+                                 btlUnit_t *target, s32 arg3 );
+typedef s32 (*btlSkillCmdFn_t)( btlCtx_t *ctx, btlUnit_t *unit,
+                                btlObj_t *obj, s32 flags, btlSkillActFn_t act,
+                                btlSkillActFn_t act2, btlSkillActFn_t act3 );
 
 typedef struct {
-    UnkFxFn_800C966C    unk_0;
-    s32                 unk_4;      /* flags, e.g. 0x800, 0x2000 */
-    UnkFxActFn_800C966C unk_8;
-    UnkFxActFn_800C966C unk_C;
-    UnkFxActFn_800C966C unk_10;
-} UnkFx_800C966C;
+    btlSkillCmdFn_t     run;        /* the driver: Btl_ArmShot, Btl_FastDrawTrickster, ... */
+    s32                 flags;      /* the driver's flags, e.g. 0x800, 0x2000 */
+    btlSkillActFn_t     act;
+    btlSkillActFn_t     act2;
+    btlSkillActFn_t     act3;
+} btlSkillCmd_t;
 
-// this unit's .data (still asm): by unkCmd unk_1
-extern s32            D_800C965C[4];      // the record's frames for the steps of func_8008A320
-extern UnkFx_800C966C D_800C966C[];
-extern UnkFx_800C966C D_800C976C[];
-extern s32            D_800C9724[3][6];   // the frames of func_8008B468's steps (-1: none)
+// this unit's .data (still asm)
+extern s32            D_800C965C[4];      // the record's frames for the steps of Btl_ArmWildBunch
+extern btlSkillCmd_t  armCmds[8];         // by ARM id (armNames): Rudy's ARM commands
+extern btlSkillCmd_t  fastDrawCmds[16];   // by Fast Draw kind (fastDrawNames): Jack's
+extern s32            D_800C9724[3][6];   // the frames of Btl_FastDrawTrickster's steps (-1: none)
 
 // this unit's .sdata
-extern CVECTOR D_800D2880;              // the colour of func_800891F4 and func_800892C4
+extern CVECTOR D_800D2880;              // the colour of Btl_SetObjAbsorbLight and Btl_SetObjPlainLight
 extern s32  D_800D2884;
 extern s32  D_800D2888;
 extern s32  D_800D288C[2];
@@ -44,16 +48,16 @@ extern s32  D_800D2894[2];
 // this unit's .sbss
 extern s16  D_800D2AD0;
 extern s16  D_800D2AD4;
-extern s32  D_800D2CC4;             // cleared by func_8008B468
-extern u8   D_800D2AD8;             // func_8008C438's count of group 4's targets for flags 8
-extern u8   D_800D2ADC[8];          // func_8008C438: bit 32 of each target (guess: 8, $gp reaches [0])
+extern s32  D_800D2CC4;             // cleared by Btl_FastDrawTrickster
+extern u8   D_800D2AD8;             // Btl_RunStateSpell's count of group 4's targets for flags 8
+extern u8   D_800D2ADC[8];          // Btl_RunStateSpell: bit 32 of each target (guess: 8, $gp reaches [0])
 
 // this unit's .bss (still asm)
-extern s32  D_800DCCC8[8];          // the target slots of func_8008B468's act, -1 for none
+extern s32  D_800DCCC8[8];          // the target slots of Btl_FastDrawTrickster's act, -1 for none
 extern s16  D_800D3050;             // a .sbss common this unit reaches through $gp (8CCB8 reads it)
 extern s16  D_800D303C;             // the same
 
-// a CLUT entry: a 15-bit colour, and a CLUT row with its VRAM rect (func_80088C70)
+// a CLUT entry: a 15-bit colour, and a CLUT row with its VRAM rect (Btl_UpdateObjTints)
 typedef union {
     u16 raw;
     struct {
@@ -69,7 +73,7 @@ typedef struct {
     UnkClut_80088C70    clut[256];
 } UnkImage_80088C70;
 
-// an offset and radius by kind (func_800893A8)
+// an offset and radius by kind (Btl_AimAtTarget)
 typedef struct {
     s16 unk_0;                      /* x */
     s16 unk_2;                      /* y */
@@ -77,147 +81,149 @@ typedef struct {
     s16 unk_6;                      /* radius of the pitch */
 } UnkOfs_800C963C;
 
-// this unit's .data (still asm): func_800893A8's result and its offsets
+// this unit's .data (still asm): Btl_AimAtTarget's result and its offsets
 extern VECTOR           D_800C962C;
 extern UnkOfs_800C963C  D_800C963C[2];
-extern u8               D_800C964C[2][8];   // frames by pitch (func_80089688, func_80089A50)
+extern u8               D_800C964C[2][8];   // frames by pitch (Btl_ArmShot, Btl_ArmRocket)
 
-// read only by this unit's C so far (owners open)
+// read only by this unit's C so far (owners open). The targets a spell bounces off
+// (UST_REFLECT), per target of the command (Btl_RunAttackSpell, Btl_RunStateSpell, ...)
 typedef struct {
-    btlUnit_t           *unk_0;     /* the unit */
-    btlUnit_t           *unk_4;     /* its target */
-} UnkPair_80104458;
+    btlUnit_t           *caster;    /* the spell's caster */
+    btlUnit_t           *target;    /* a target under UST_REFLECT: the spell bounces back to the
+                                       caster (func_80081C1C) */
+} btlReflect_t;
 
-extern s32  D_800C970C[3];          // frames of func_8008A738's attack (this unit's .data, asm)
-extern s32  D_800C9718[3];          // frames of func_8008AA74's attack (this unit's .data, asm)
-extern UnkPair_80104458 D_80104458[20];     // cleared by func_8008BC58, set by the drivers
-extern s32  D_8012D860[4];          // hits per unit of a group (func_80089A50), for func_8009DD08
+extern s32  D_800C970C[3];          // frames of Btl_FastDrawPsychoCrack's attack (this unit's .data, asm)
+extern s32  D_800C9718[3];          // frames of Btl_FastDrawMeteorDive's attack (this unit's .data, asm)
+extern btlReflect_t btlReflects[20];     // cleared by Btl_ClearReflects, set by the drivers
+extern s32  D_8012D860[4];          // hits per unit of a group (Btl_ArmRocket), for func_8009DD08
 
 //
 // 7762C.c
 //
-s32  func_800877E8( btlCtx_t *ctx, s32 kind, s32 n, btlEffectEntry_t *entries );
-void func_80087A74( btlCtx_t *ctx, btlEffect_t *rec, s32 flag );                 // ctx unused
-void func_80087DA8( btlCtx_t *ctx, btlEffect_t *rec );
-void func_80087DC8( btlCtx_t *ctx, btlEffect_t *rec );
-void func_80087DE8( btlCtx_t *ctx, btlEffect_t *rec );
-void func_80087ED0( btlCtx_t *ctx, btlEffect_t *rec );
-s32  func_80088044( s32 n );
-void func_800880A4( btlCtx_t *ctx, btlEffect_t *rec );
-void func_8008824C( btlCtx_t *ctx, btlEffect_t *rec );                 // ctx unused
-s32  func_8008850C( btlCtx_t *ctx, btlEffect_t *rec, btlEffectEntry_t *src,
-                   s32 n );
-s32  func_800885C8( btlCtx_t *ctx );            // falls off its end
-s32  func_80088680( btlCtx_t *ctx, btlUnit_t *unit );                  // falls off its end
-void func_80088728( btlCtx_t *ctx, s32 r, s32 g, s32 b, s32 frames, s32 relative );
-void func_800887AC( btlCtx_t *ctx, s32 frames );
-void func_80088804( btlCtx_t *ctx );
-void func_80088870( btlCtx_t *ctx, s32 r, s32 g, s32 b, s32 frames, s32 relative,
-                    s32 kind );
-void func_800889E8( btlCtx_t *ctx, s32 frames, s32 kinds );
-void func_80088AD4( btlCtx_t *ctx );
-void func_80088B88( btlCtx_t *ctx, s32 id, s32 mode, s32 n );          // ctx unused
-void func_80088C70( btlCtx_t *ctx );          // guess: ctx unused; Btl_Draw passes it
-void func_80088EF4( btlObj_t *obj );
-void func_800890F8( btlObj_t *obj, MATRIX colours, CVECTOR colour );
-void func_800891F4( btlObj_t *obj );
-void func_800892C4( btlObj_t *obj );
-void func_80089394( btlObj_t *obj );
-void func_800893A8( btlCtx_t *ctx, btlUnit_t *unit, s32 kind );
-s32  func_80089688( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
-                   UnkFxActFn_800C966C act, UnkFxActFn_800C966C act2, UnkFxActFn_800C966C act3 );
-s32  func_80089A50( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
-                   UnkFxActFn_800C966C act, UnkFxActFn_800C966C act2, UnkFxActFn_800C966C act3 );
-s32  func_80089F54( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
-                   UnkFxActFn_800C966C act, UnkFxActFn_800C966C act2, UnkFxActFn_800C966C act3 );
-s32  func_8008A158( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
-                   UnkFxActFn_800C966C act, UnkFxActFn_800C966C act2, UnkFxActFn_800C966C act3 );
-s32  func_8008A320( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
-                   UnkFxActFn_800C966C act, UnkFxActFn_800C966C act2, UnkFxActFn_800C966C act3 );
+s32  Btl_StartEffect( btlCtx_t *ctx, s32 kind, s32 n, btlEffectEntry_t *entries );
+void Btl_MoveEffectEntries( btlCtx_t *ctx, btlEffect_t *rec, s32 flag );                 // ctx unused
+void Btl_EffectMove( btlCtx_t *ctx, btlEffect_t *rec );
+void Btl_EffectMoveFromUnit( btlCtx_t *ctx, btlEffect_t *rec );
+void Btl_EffectSpin( btlCtx_t *ctx, btlEffect_t *rec );
+void Btl_EffectTrail( btlCtx_t *ctx, btlEffect_t *rec );
+s32  Btl_Sway( s32 n );
+void Btl_EffectRise( btlCtx_t *ctx, btlEffect_t *rec );
+void Btl_EffectCircle( btlCtx_t *ctx, btlEffect_t *rec );                 // ctx unused
+s32  Btl_EmitEffects( btlCtx_t *ctx, btlEffect_t *rec, btlEffectEntry_t *src,
+                      s32 n );
+s32  Btl_RunEffects( btlCtx_t *ctx );            // falls off its end
+s32  Btl_StartUnitEffect( btlCtx_t *ctx, btlUnit_t *unit );                  // falls off its end
+void Btl_SetFieldColor( btlCtx_t *ctx, s32 r, s32 g, s32 b, s32 frames, s32 relative );
+void Btl_ReturnFieldColor( btlCtx_t *ctx, s32 frames );
+void Btl_StepFieldColor( btlCtx_t *ctx );
+void Btl_SetLightColor( btlCtx_t *ctx, s32 r, s32 g, s32 b, s32 frames, s32 relative,
+                        s32 kind );
+void Btl_ReturnLightColor( btlCtx_t *ctx, s32 frames, s32 kinds );
+void Btl_StepLightColor( btlCtx_t *ctx );
+void Btl_SetObjTint( btlCtx_t *ctx, s32 id, s32 mode, s32 n );          // ctx unused
+void Btl_UpdateObjTints( btlCtx_t *ctx );          // guess: ctx unused; Btl_Draw passes it
+void Btl_ResetObjColors( btlObj_t *obj );
+void Btl_SetObjLight( btlObj_t *obj, MATRIX colours, CVECTOR colour );
+void Btl_SetObjAbsorbLight( btlObj_t *obj );
+void Btl_SetObjPlainLight( btlObj_t *obj );
+void Btl_ClearObjLight( btlObj_t *obj );
+void Btl_AimAtTarget( btlCtx_t *ctx, btlUnit_t *unit, s32 kind );
+s32  Btl_ArmShot( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
+                  btlSkillActFn_t act, btlSkillActFn_t act2, btlSkillActFn_t act3 );
+s32  Btl_ArmRocket( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
+                    btlSkillActFn_t act, btlSkillActFn_t act2, btlSkillActFn_t act3 );
+s32  Btl_ArmTwinOrbs( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
+                      btlSkillActFn_t act, btlSkillActFn_t act2, btlSkillActFn_t act3 );
+s32  Btl_ArmBazooka( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
+                     btlSkillActFn_t act, btlSkillActFn_t act2, btlSkillActFn_t act3 );
+s32  Btl_ArmWildBunch( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
+                       btlSkillActFn_t act, btlSkillActFn_t act2, btlSkillActFn_t act3 );
 s32  func_8008A668( s32 arg0, s32 arg1, s32 arg2, s32 arg3 );
-s32  func_8008A670( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008A738( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
-                   UnkFxActFn_800C966C act, UnkFxActFn_800C966C act2, UnkFxActFn_800C966C act3 );
-s32  func_8008AA74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
-                   UnkFxActFn_800C966C act, UnkFxActFn_800C966C act2, UnkFxActFn_800C966C act3 );
-s32  func_8008AE00( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
-                   UnkFxActFn_800C966C act, UnkFxActFn_800C966C act2, UnkFxActFn_800C966C act3 );
-s32  func_8008AF94( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
-                   UnkFxActFn_800C966C act, UnkFxActFn_800C966C act2, UnkFxActFn_800C966C act3 );
-s32  func_8008B468( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
-                   UnkFxActFn_800C966C act, UnkFxActFn_800C966C act2, UnkFxActFn_800C966C act3 );
-s32  func_8008BB90( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-void func_8008BC58( void );
-s32  func_8008BC8C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
-                   btlUnitFn_t start, btlActFn_t act, btlActFn_t actAll,
-                   btlSlotFn_t slotFn );
+s32  Btl_RunArmCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_FastDrawPsychoCrack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
+                              btlSkillActFn_t act, btlSkillActFn_t act2, btlSkillActFn_t act3 );
+s32  Btl_FastDrawMeteorDive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
+                             btlSkillActFn_t act, btlSkillActFn_t act2, btlSkillActFn_t act3 );
+s32  Btl_FastDrawHealBlade( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
+                            btlSkillActFn_t act, btlSkillActFn_t act2, btlSkillActFn_t act3 );
+s32  Btl_FastDrawSonicBuster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
+                              btlSkillActFn_t act, btlSkillActFn_t act2, btlSkillActFn_t act3 );
+s32  Btl_FastDrawTrickster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
+                            btlSkillActFn_t act, btlSkillActFn_t act2, btlSkillActFn_t act3 );
+s32  Btl_RunFastDrawCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+void Btl_ClearReflects( void );
+s32  Btl_RunAttackSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
+                         btlUnitFn_t start, btlActFn_t act, btlActFn_t actAll,
+                         btlSlotFn_t slotFn );
 void func_8008C35C( btlCtx_t *ctx );
 void func_8008C3B0( btlCtx_t *ctx );
-s32  func_8008C438( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
-                   btlUnitFn_t start, btlActFn_t act, btlActFn_t actAll,
-                   btlActFn_t act2, s32 flags );
-s32  func_8008CC7C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
-                   btlUnitFn_t start, btlActFn_t act, btlSlotFn_t slotFn );
-s32  func_8008D10C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
-                   btlUnitFn_t start, btlActFn_t act, s32 all );
-s32  func_8008D3C8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D400( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D438( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D470( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D574( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D5AC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D5E4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D618( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D64C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D66C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D6A4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D6DC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D714( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D74C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D794( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D7D0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D80C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D85C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D87C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D8C4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D908( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D928( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D9AC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008D9EC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DA34( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DA7C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DA9C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DADC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DB24( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DB6C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DBA4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DBDC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DC14( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DC4C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DC84( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DCBC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DCF0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_RunStateSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
+                        btlUnitFn_t start, btlActFn_t act, btlActFn_t actAll,
+                        btlActFn_t act2, s32 flags );
+s32  Btl_RunDrainSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
+                        btlUnitFn_t start, btlActFn_t act, btlSlotFn_t slotFn );
+s32  Btl_RunSupportSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
+                          btlUnitFn_t start, btlActFn_t act, s32 all );
+s32  Btl_SpellCmdShield( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdProtect( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdSuction( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdHide( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdRevive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdHeal( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdAwaken( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdField( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdBlow( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdRage( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdReflect( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdAirScreen( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdQuick( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdBreak( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdArmDown( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdSlowDown( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdSleep( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdAnalyze( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdFreeze( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdDispell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdPrison( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdFlash( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdBlast( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdFlame( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdConfusion( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdValkyrie( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdSpark( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdSilence( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdVortex( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdLifeGuard( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdHyper( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdHiRevive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdHiHeal( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdRestore( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdCounterUp( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdAntiMagic( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdBomb( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 s32  func_8008DD28( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DD68( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DDA0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DDD8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DE10( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DE58( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DE94( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DEDC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DF24( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DF6C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DFA0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DFE8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DFF0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008DFF8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008E000( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008E008( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008E010( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008E018( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008E020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008E028( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008E064( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008E11C( btlObj_t *obj, s32 arg1 );
+s32  Btl_SpellCmdSoulGuard( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdLockState( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdDummyDoll( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdSaint( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdLifeDrain( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdBanish( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdRainbow( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdDarkness( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdMpDrain( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdLuckyShot( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdGrandBomb( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdGrandSol( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdBladeGale( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdGenocide( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdBoltBreak( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdTheEnd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdColdTask( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdSuperHero( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_SpellCmdAilment( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_RunSpellCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_IsAnimAt( btlObj_t *obj, s32 frame );
 
 #endif /* MAIN_7762C_H */

@@ -131,7 +131,7 @@ s32 func_80085324( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 func_8008560C
 
 Runs the unit's attack animation by the kind func_800819B4 returns, stepping at the frames of
-unk_8->unk_2C (func_8008E11C): kind 0 one hit, kinds 1 and 2 up to four hits after a jump
+unk_8->unk_2C (Btl_IsAnimAt): kind 0 one hit, kinds 1 and 2 up to four hits after a jump
 (Btl_CamLookAt), kind 3 up to four hits in place; then waits for bit 0x1 of unk_A38.unk_C
 ================
 */
@@ -158,7 +158,7 @@ s32 func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Snd_Play( 0x180000 );
             break;
         case 1:
-            if ( !func_8008E11C( obj, frames[0] ) ) {
+            if ( !Btl_IsAnimAt( obj, frames[0] ) ) {
                 break;
             }
             unit->step++;
@@ -171,7 +171,7 @@ s32 func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             break;
         case 2:
             Btl_StepMove( &unit->move );
-            if ( !func_8008E11C( obj, frames[1] ) ) {
+            if ( !Btl_IsAnimAt( obj, frames[1] ) ) {
                 break;
             }
             unit->step++;
@@ -213,7 +213,7 @@ s32 func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Snd_Play( 0x180000 );
             break;
         case 1:
-            if ( !func_8008E11C( obj, frames[0] ) ) {
+            if ( !Btl_IsAnimAt( obj, frames[0] ) ) {
                 break;
             }
             unit->step++;
@@ -240,7 +240,7 @@ s32 func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         case 3:
         case 4:
         case 5:
-            if ( !func_8008E11C( obj, frames[unit->step - 1] ) ) {
+            if ( !Btl_IsAnimAt( obj, frames[unit->step - 1] ) ) {
                 break;
             }
             unit->step++;
@@ -286,7 +286,7 @@ s32 func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         case 2:
         case 3:
         case 4:
-            if ( !func_8008E11C( obj, frames[unit->step - 1] ) ) {
+            if ( !Btl_IsAnimAt( obj, frames[unit->step - 1] ) ) {
                 break;
             }
             unit->step++;
@@ -718,8 +718,8 @@ s32 func_80086620( btlLine_t *line, s32 n, btlObj_t *obj )
 ================
 func_80086880
 
-Handler of a unit's special command (the rays of func_80086620, func_80088728/func_80088870,
-then the fade): on its own it starts the rays and ends with func_800890F8 shrinking obj; with
+Handler of a unit's special command (the rays of func_80086620, Btl_SetFieldColor/Btl_SetLightColor,
+then the fade): on its own it starts the rays and ends with Btl_SetObjLight shrinking obj; with
 unk_88 bit 0x8000 for group 0 it ends every unit's step instead (ctx->flags bit 0x10) or runs
 func_80079824. The last step books the unit's results into ctx
 ================
@@ -812,9 +812,9 @@ s32 func_80086880( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             D_800DCAC8[i].unk_6 = i * 4 + rand() % 10;
         }
         func_80086620( lines, 64, obj );
-        func_80088728( ctx, -80, -80, -80, 150, 1 );
-        func_80088870( ctx, 0x4000, 0x4000, 0x4000, 150, 0, 2 );
-        func_80088870( ctx, 0x80, 0x80, 0x80, 150, 0, 4 );
+        Btl_SetFieldColor( ctx, -80, -80, -80, 150, 1 );
+        Btl_SetLightColor( ctx, 0x4000, 0x4000, 0x4000, 150, 0, 2 );
+        Btl_SetLightColor( ctx, 0x80, 0x80, 0x80, 150, 0, 4 );
         break;
     case 2:
         func_80086620( btlLineSets[0].lines, 64, obj );
@@ -831,8 +831,8 @@ s32 func_80086880( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         unit->step = 8;
         Btl_FreeLineSets();
-        func_800887AC( ctx, 16 );
-        func_800889E8( ctx, 16, 6 );
+        Btl_ReturnFieldColor( ctx, 16 );
+        Btl_ReturnLightColor( ctx, 16, 6 );
         func_8002DC34( 0xFF, 0xFF, 0xFF, 0, 0, 0, 2, -16 );
         break;
     case 8:
@@ -868,7 +868,7 @@ s32 func_80086880( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     shape.m[i][j] *= obj->view.scale.vy;
                 }
             }
-            func_800890F8( obj, shape, pair );
+            Btl_SetObjLight( obj, shape, pair );
         }
         obj->view.scale.vy -= 0x100;
         if ( obj->view.scale.vy > 0 ) {
