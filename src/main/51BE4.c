@@ -360,7 +360,7 @@ void Snd_StartTrack( sndTrack_t *track, s32 alt )
             if ( !( track->flags & TRACKF_LOADED ) ) {
                 offsets = func_80025208( -9 );
                 data = func_80025208( -16 );
-                func_80064DA8( (s32 *)( data + offsets[mapVabCount + track->tune] ),
+                Sys_LzExpand( (s32 *)( data + offsets[mapVabCount + track->tune] ),
                                func_80025208( -12 ), 0 );
                 if ( func_8004CF6C() >= 0 ) {
                     func_800248B8();
@@ -371,7 +371,7 @@ void Snd_StartTrack( sndTrack_t *track, s32 alt )
         } else {
             if ( !( track->flags & TRACKF_LOADED ) ) {
                 offsets = func_80025208( -8 );
-                func_80064DA8( (s32 *)( (u8 *)offsets + offsets[vabCount + track->tune] + 0x30 ),
+                Sys_LzExpand( (s32 *)( (u8 *)offsets + offsets[vabCount + track->tune] + 0x30 ),
                                func_80025208( -12 ), 0 );
                 if ( track->tune == 0 ) {
                     depth = 0x20;

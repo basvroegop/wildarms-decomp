@@ -5533,7 +5533,7 @@ s32 func_8004EEE8( void )
             D_8012D108.unk_0 += 2;
             rect.h = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
             D_8012D108.unk_0 += 2;
-            func_80064958( &rect, (u8 *)image );
+            Sys_LzLoadImage( &rect, (u8 *)image );
         }
     } else {
         while ( ( id = *D_8012D108.unk_0++ ) != 0xFF ) {

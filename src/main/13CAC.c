@@ -59,7 +59,7 @@ RECT D_800D2CA0;
 ================
 func_800248CC
 
-With D_800D2C68 set: unpacks resource -7 (func_80064DA8), sets up the layers again
+With D_800D2C68 set: unpacks resource -7 (Sys_LzExpand), sets up the layers again
 (Fld_LoadLayers) and, when there is one, the D_800D2630 entry (func_8004CC68, func_8004CDD0);
 then func_80050354( 0 )
 ================
@@ -71,7 +71,7 @@ void func_800248CC( void )
 
     if ( D_800D2C68 ) {
         src = func_80025440( -7 );
-        func_80064DA8( src, func_80025208( -7 ), 0 );
+        Sys_LzExpand( src, func_80025208( -7 ), 0 );
         Fld_LoadLayers();
         n = func_8004CF6C();
         if ( n >= 0 ) {
@@ -245,7 +245,7 @@ void func_80024F48( void )
 {
     struct EXEC exec;
 
-    func_800228D4();
+    Sys_ClearVram();
     VSync( 0 );
     Snd_PlayMusic( 0x20000 );
     Snd_CloseVabs();
@@ -268,11 +268,11 @@ void func_80024F48( void )
             } while ( Cd_Wait( 0 ) < 0 );
             Cd_Read( exeFileIds, (u_long *)0x80140000, 0x38800 );
         } while ( Cd_Wait( 1 ) < 0 );
-        func_80022878( 0, D_800D2C4F );
+        Sys_Quit( 0, D_800D2C4F );
         EnterCriticalSection();
         Exec( &exec, 0, NULL );
         ExitCriticalSection();
-        func_800227EC( 0, D_800D2C4F );
+        Sys_Init( 0, D_800D2C4F );
     }
 }
 #endif

@@ -1,4 +1,4 @@
-// 53710.h -- what 53710.c defines
+// 53710.h -- what 53710.c defines: the printer (number and format conversion, the debug text)
 
 #ifndef MAIN_53710_H
 #define MAIN_53710_H
@@ -7,41 +7,41 @@
 
 #include <stdarg.h>
 
-// this unit's .bss: the texture page that func_800646E0 sets up
+// this unit's .bss: the font's texture page that Sys_SetFontPage sets up (invented names, R7)
 typedef struct {
-    s16 unk_0;                  /* VRAM x */
-    s16 unk_2;                  /* VRAM y */
-    s32 unk_4;                  /* GetTPage of unk_0, unk_2 */
-    s32 unk_8;                  /* u within the page */
-    s32 unk_C;                  /* v within the page */
+    s16 x;                      /* VRAM x */
+    s16 y;                      /* VRAM y */
+    s32 tpage;                  /* GetTPage of x, y */
+    s32 u;                      /* u within the page */
+    s32 v;                      /* v within the page */
     s32 unk_10;
-} UnkStruct_800DC9F8;
+} fontPage_t;
 
 // this unit's .sdata
-extern char *D_800D2738;        // the digits of func_80064330 and func_800643BC
+extern char *hexDigits;         // the digits of Sys_IntToStr and Sys_UIntToStr
 
 // this unit's .bss
-extern UnkStruct_800DC9F8 D_800DC9F8;
+extern fontPage_t fontPage;
 
 // read only by this unit's C so far (owners open)
-extern char D_8012D730[];       // func_8006440C's one-character string (%c and unknown
+extern char charStr[];          // Sys_VSprintf's one-character string (%c and unknown
                                 // conversions)
-extern char D_8012D744[];       // the last digit of the number buffer: func_80064330 and
-                                // func_800643BC write the digits backwards from here
+extern char numBufEnd[];        // the last digit of the number buffer: Sys_IntToStr and
+                                // Sys_UIntToStr write the digits backwards from here
 
 //
 // 53710.c
 //
-char *func_80064330( s32 value, s16 base );
-char *func_800643BC( u32 n, s16 base );
-char *func_8006440C( char *dst, char *fmt, va_list ap );
-void func_800646E0( s16 x, s16 y );
+char *Sys_IntToStr( s32 value, s16 base );
+char *Sys_UIntToStr( u32 n, s16 base );
+char *Sys_VSprintf( char *dst, char *fmt, va_list ap );
+void Sys_SetFontPage( s16 x, s16 y );
 // 55710 calls it with no prototype in scope (its func_80066BBC passes x and y as ints, unnarrowed):
 // that unit sees the old-style declaration
 #ifdef FUNC_800647A0_UNPROTOTYPED
-void *func_800647A0();
+void *Sys_Print();
 #else
-void *func_800647A0( u16 x, s16 y, u_long *ot, void *prim, char *fmt, ... );
+void *Sys_Print( u16 x, s16 y, u_long *ot, void *prim, char *fmt, ... );
 #endif
 
 #endif /* MAIN_53710_H */

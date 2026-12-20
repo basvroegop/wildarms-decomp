@@ -56,7 +56,7 @@ void func_80023A28( void )
 
     clut = func_80025208( 0 );
     setRECT( &rect, 960, 256, 64, 256 );
-    func_80064958( &rect, func_80025208( 1 ) );
+    Sys_LzLoadImage( &rect, func_80025208( 1 ) );
     setRECT( &rect, 960, 256, 16, 16 );
     LoadImage( &rect, (u_long *)clut );
     setRECT( &rect, 976, 256, 16, 16 );
@@ -66,19 +66,19 @@ void func_80023A28( void )
     setRECT( &rect, 1008, 256, 16, 16 );
     LoadImage( &rect, (u_long *)( clut + 0x600 ) );
     setRECT( &rect, 896, 256, 64, 256 );
-    func_80064958( &rect, func_80025208( 2 ) );
+    Sys_LzLoadImage( &rect, func_80025208( 2 ) );
     setRECT( &rect, 0, 499, 256, 1 );
     LoadImage( &rect, (u_long *)( clut + 0x800 ) );
     setRECT( &rect, 832, 256, 64, 256 );
-    func_80064958( &rect, func_80025208( 3 ) );
+    Sys_LzLoadImage( &rect, func_80025208( 3 ) );
     setRECT( &rect, 0, 492, 256, 1 );
     LoadImage( &rect, (u_long *)( clut + 0xA00 ) );
     setRECT( &rect, 960, 448, 36, 64 );
-    func_80064958( &rect, func_80025208( 4 ) );
+    Sys_LzLoadImage( &rect, func_80025208( 4 ) );
     setRECT( &rect, 960, 256, 16, 1 );
     LoadImage( &rect, (u_long *)( clut + 0xC00 ) );
     setRECT( &rect, 832, 480, 64, 32 );
-    func_80064958( &rect, func_80025208( 5 ) );
+    Sys_LzLoadImage( &rect, func_80025208( 5 ) );
 }
 
 /*
@@ -132,7 +132,7 @@ void func_80023FA8( void )
     setRECT( &rect, 0, 498, 256, 1 );
     LoadImage( &rect, clut );
     setRECT( &rect, 768, 256, 64, 256 );
-    func_80064958( &rect, func_80025208( 601 ) );
+    Sys_LzLoadImage( &rect, func_80025208( 601 ) );
 }
 
 /*
@@ -163,7 +163,7 @@ void func_80024024( void )
     } else {
         memcpy( func_80025208( -7 ), (u_char *)func_80025440( -6 ) + n * 0x30000, 0x16000 );
     }
-    func_80064DA8( func_80025208( -7 ), func_80025208( -6 ), 0 );
+    Sys_LzExpand( func_80025208( -7 ), func_80025208( -6 ), 0 );
     func_800248CC();
     D_800D3030 = -1;
     D_800D302C = -1;
@@ -287,7 +287,7 @@ void func_800247AC( s32 arg0 )
         if ( D_8012D108.unk_38->unk_4[i].unk_0.x >= 0 ) {
             LoadImage( &D_8012D108.unk_38->unk_4[i].unk_0, (u_long *)( clut + n * 0x200 ) );
             DrawSync( 0 );
-            func_80064958( &D_8012D108.unk_38->unk_4[i].unk_8, func_80025208( n + 206 ) );
+            Sys_LzLoadImage( &D_8012D108.unk_38->unk_4[i].unk_8, func_80025208( n + 206 ) );
             n++;
         }
     }

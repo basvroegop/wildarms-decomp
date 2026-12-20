@@ -4090,7 +4090,7 @@ s32 func_800A5EAC( btlCtx_t *ctx, btlEffect_t *rec )
 func_800A6510
 
 Entry i of the buffer func_80025208 keeps for -3: a table of the menus' images, LZSS data
-(func_80064958) or raw (LoadImage)
+(Sys_LzLoadImage) or raw (LoadImage)
 ================
 */
 void *func_800A6510( s32 i )
@@ -4177,7 +4177,7 @@ void func_800A67B0( s16 id, u8 arg1, u8 arg2 )
         func_80024950( 0x20000000, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
-        func_80064958( &rect, func_800A6510( 1 ) );
+        Sys_LzLoadImage( &rect, func_800A6510( 1 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
         LoadImage( &rect, func_800A6510( 0 ) );
         DrawSync( 0 );
@@ -4187,7 +4187,7 @@ void func_800A67B0( s16 id, u8 arg1, u8 arg2 )
         func_80024950( 0x20000000, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
-        func_80064958( &rect, func_800A6510( 3 ) );
+        Sys_LzLoadImage( &rect, func_800A6510( 3 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
         LoadImage( &rect, func_800A6510( 2 ) );
         DrawSync( 0 );
@@ -4207,7 +4207,7 @@ void func_800A67B0( s16 id, u8 arg1, u8 arg2 )
         func_80024950( 0x20000000, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
-        func_80064958( &rect, func_800A6510( 5 ) );
+        Sys_LzLoadImage( &rect, func_800A6510( 5 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
         LoadImage( &rect, func_800A6510( 4 ) );
         setRECT( &rect, 0x190, 0x1E6, 0x10, 0x10 );
@@ -4221,7 +4221,7 @@ void func_800A67B0( s16 id, u8 arg1, u8 arg2 )
         func_80024950( 0x20000000, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
-        func_80064958( &rect, func_800A6510( 5 ) );
+        Sys_LzLoadImage( &rect, func_800A6510( 5 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
         LoadImage( &rect, func_800A6510( 4 ) );
         DrawSync( 0 );
@@ -4240,7 +4240,7 @@ void func_800A67B0( s16 id, u8 arg1, u8 arg2 )
         func_80024950( 0x20000000, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
-        func_80064958( &rect, func_800A6510( 5 ) );
+        Sys_LzLoadImage( &rect, func_800A6510( 5 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
         LoadImage( &rect, func_800A6510( 4 ) );
         DrawSync( 0 );
@@ -4272,7 +4272,7 @@ void func_800A67B0( s16 id, u8 arg1, u8 arg2 )
         func_80024950( 0x20000000, arg1 + 1 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x20, 0x80 );
-        func_80064958( &rect, func_800A6510( 1 ) );
+        Sys_LzLoadImage( &rect, func_800A6510( 1 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x1 );
         LoadImage( &rect, func_800A6510( 0 ) );
         DrawSync( 0 );
@@ -4512,5 +4512,5 @@ void *func_800A72C0( u_long *ot, void *prim )
     if ( !( D_800D2C50 & 0x20000000 ) ) {
         return prim;
     }
-    return func_800647A0( 12, 16, ot, prim, "" );
+    return Sys_Print( 12, 16, ot, prim, "" );
 }

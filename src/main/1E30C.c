@@ -10,78 +10,80 @@ s32     D_800D25E8 = 0;
 
 // .sbss commons: defined here, so this unit reaches them through $gp
 s16 D_800D2D58;
-s32 D_800D2E58;
+s32 vramQueueCount;
 
 /*
 ================
-func_8002EF2C
+Gfx_ClearVramQueue
 
-Empties the queue func_8002EFC0 runs
+Empties the queue Gfx_RunVramQueue runs
 ================
 */
-void func_8002EF2C( void )
+void Gfx_ClearVramQueue( void )
 {
     s32 i;
 
-    for ( i = 31; i >= 0; i-- ) {
-        D_8011FE38[i] = NULL;
+    for ( i = VRAMQ_SIZE - 1; i >= 0; i-- ) {
+        vramQueueData[i] = NULL;
     }
-    D_800D2E58 = 0;
+    vramQueueCount = 0;
 }
 
 /*
 ================
-func_8002EF54
+Gfx_QueueVram
 
-Queues one entry for func_8002EFC0: its kind and flags, its rect and its data. Returns the new
+Queues one entry for Gfx_RunVramQueue: its kind and flags, its rect and its data. Returns the new
 entry count; no caller reads it, but retail leaves it in $v0 at the exit (US and EU), and only
 the return ties the count to $v0 (a void function gives the count $v1)
 ================
 */
-s32 func_8002EF54( s32 flags, s32 x, s32 y, s32 w, s32 h, char *data )
+s32 Gfx_QueueVram( s32 flags, s32 x, s32 y, s32 w, s32 h, char *data )
 {
-    D_8012CDD0[D_800D2E58].x = x;
-    D_8012CDD0[D_800D2E58].y = y;
-    D_8012CDD0[D_800D2E58].w = w;
-    D_8012CDD0[D_800D2E58].h = h;
-    D_8011FDA0[D_800D2E58] = flags;
-    D_8011FE38[D_800D2E58] = data;
-    return ++D_800D2E58;
+    vramQueueRects[vramQueueCount].x = x;
+    vramQueueRects[vramQueueCount].y = y;
+    vramQueueRects[vramQueueCount].w = w;
+    vramQueueRects[vramQueueCount].h = h;
+    vramQueueKinds[vramQueueCount] = flags;
+    vramQueueData[vramQueueCount] = data;
+    return ++vramQueueCount;
 }
 
 /*
 ================
-func_8002EFC0
+Gfx_RunVramQueue
 
-Runs the queued entries (func_8002EF54) by kind: 0 LoadImage, 1 func_80064C44, 2 MoveImage from
-the packed position in data, 3 Menu_LoadText with the text in data; each entry run is emptied
+Runs the queued entries (Gfx_QueueVram) by kind (VRAMQ_*): LoadImage, Sys_LzLoadSmallImage,
+MoveImage to the packed position in data, Menu_LoadText with the text in data; each entry run
+is emptied
 ================
 */
-void func_8002EFC0( void )
+void Gfx_RunVramQueue( void )
 {
     s32 i;
 
-    for ( i = 0; i < D_800D2E58; i++ ) {
-        if ( D_8011FE38[i] == NULL ) {
+    for ( i = 0; i < vramQueueCount; i++ ) {
+        if ( vramQueueData[i] == NULL ) {
             continue;
         }
-        switch ( D_8011FDA0[i] & 0xF ) {
-        case 0:
-            LoadImage( &D_8012CDD0[i], D_8011FE38[i] );
-            D_8011FE38[i] = NULL;
+        switch ( vramQueueKinds[i] & VRAMQ_KIND ) {
+        case VRAMQ_LOAD:
+            LoadImage( &vramQueueRects[i], vramQueueData[i] );
+            vramQueueData[i] = NULL;
             break;
-        case 1:
-            func_80064C44( &D_8012CDD0[i], D_8011FE38[i] );
-            D_8011FE38[i] = NULL;
+        case VRAMQ_LZ:
+            Sys_LzLoadSmallImage( &vramQueueRects[i], vramQueueData[i] );
+            vramQueueData[i] = NULL;
             break;
-        case 2:
-            MoveImage( &D_8012CDD0[i], (s32)D_8011FE38[i] & 0xFFFF, (s32)D_8011FE38[i] >> 16 );
-            D_8011FE38[i] = NULL;
+        case VRAMQ_MOVE:
+            MoveImage( &vramQueueRects[i], (s32)vramQueueData[i] & 0xFFFF,
+                       (s32)vramQueueData[i] >> 16 );
+            vramQueueData[i] = NULL;
             break;
-        case 3:
-            Menu_LoadText( D_8011FE38[i], D_8012CDD0[i].x, D_8012CDD0[i].y, D_8012CDD0[i].w,
-                           D_8012CDD0[i].h, D_8011FDA0[i] >> 4 );
-            D_8011FE38[i] = NULL;
+        case VRAMQ_TEXT:
+            Menu_LoadText( vramQueueData[i], vramQueueRects[i].x, vramQueueRects[i].y,
+                           vramQueueRects[i].w, vramQueueRects[i].h, vramQueueKinds[i] >> 4 );
+            vramQueueData[i] = NULL;
             break;
         }
     }
@@ -213,7 +215,7 @@ void func_8002F388( void )
 
     if ( D_800D2C50 & 0x20000006 ) {
         cell = ( D_800D25E8 & 0x1F ) >> 1;
-        func_8002EF54( 2, ( cell % 8 ) * 8 + 0x340, ( cell / 8 ) * 16 + 0x1E0, 8, 16,
+        Gfx_QueueVram( VRAMQ_MOVE, ( cell % 8 ) * 8 + 0x340, ( cell / 8 ) * 16 + 0x1E0, 8, 16,
                        (char *)( ( 0x1D0 << 16 ) | 0x340 ) );
         D_800D25E8 = ( D_800D25E8 + D_800D300C ) & 0x1F;
     }
@@ -420,7 +422,7 @@ void func_8002F8F4( void )
 func_8002F934
 
 Steps the frame lists of every running D_8012FA58 record that is not held, writes each list's
-colour of the frame into the record's colours and queues them for VRAM (func_8002EF54)
+colour of the frame into the record's colours and queues them for VRAM (Gfx_QueueVram)
 ================
 */
 void func_8002F934( void )
@@ -456,7 +458,7 @@ void func_8002F934( void )
             func_8002F644( e );
         }
         if ( j != 0 ) {
-            func_8002EF54( 0, rect->x, rect->y, rect->w, rect->h, (char *)rec->unk_C );
+            Gfx_QueueVram( VRAMQ_LOAD, rect->x, rect->y, rect->w, rect->h, (char *)rec->unk_C );
         }
     }
 }

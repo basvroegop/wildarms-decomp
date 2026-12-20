@@ -22,7 +22,7 @@
 #include "main/53D38.h"         // the LZSS expander
 
 // The CLUT at the start of each image block in the rodata: 256 colours of 16 bits, followed by
-// the LZSS-compressed image (func_80064958)
+// the LZSS-compressed image (Sys_LzLoadImage)
 #define IMAGE_CLUT_SIZE         0x200
 
 // The movie player is the PsyQ movie sample's (psyq/addons/cd/MOVIE/TUTO0.C), function for

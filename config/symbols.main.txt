@@ -1454,6 +1454,26 @@ voiceBanks = 0x800E0578;
 voiceSfx = 0x80104F10;
 voiceFrames = 0x800F7EB8;
 seqAttrTable = 0x8011FEB8;
+// the system units: the BIOS reset vector, the printer, the LZSS stream, the VRAM queue
+biosReset = 0x800C7650;
+hexDigits = 0x800D2738;
+fontPage = 0x800DC9F8;
+charStr = 0x8012D730;
+numBufEnd = 0x8012D744;
+lzStreaming = 0x800D273C;
+lzRingPos = 0x800D2E78;
+lzIn = 0x800D2EC8;
+lzRect = 0x800D2ED0;
+lzOut = 0x800D2EF4;
+lzFlags = 0x800D2F96;
+lzCount = 0x800D2FBC;
+lzChunk = 0x800D2FC4;
+lzLeft = 0x800D3004;
+lzBuf = 0x80105460;
+vramQueueCount = 0x800D2E58;
+vramQueueData = 0x8011FE38;
+vramQueueKinds = 0x8011FDA0;
+vramQueueRects = 0x8012CDD0;
 // @@GLOBALS112
 
 // ===== Game functions with invented names (R7) =====
@@ -1815,6 +1835,24 @@ Snd_Request = 0x80063FFC; // type:func
 Snd_PlayPanned = 0x800641C0; // type:func
 Snd_Play = 0x800641E0; // type:func
 Snd_StepSoundTest = 0x80064200; // type:func
+// the system units linked into all three programs: start-up and shut-down (11BCC), the printer (53710), the LZSS expander (53D38) (Sys_*), and 1E30C's VRAM queue (Gfx_*)
+Sys_Init = 0x800227EC; // type:func
+Sys_Quit = 0x80022878; // type:func
+Sys_ClearVram = 0x800228D4; // type:func
+Sys_Reset = 0x80022920; // type:func
+Sys_IntToStr = 0x80064330; // type:func
+Sys_UIntToStr = 0x800643BC; // type:func
+Sys_VSprintf = 0x8006440C; // type:func
+Sys_SetFontPage = 0x800646E0; // type:func
+Sys_Print = 0x800647A0; // type:func
+Sys_LzLoadImage = 0x80064958; // type:func
+Sys_LzLoadSmallImage = 0x80064C44; // type:func
+Sys_LzExpand = 0x80064DA8; // type:func
+Sys_LzStartStream = 0x80064EE0; // type:func
+Sys_LzStepStream = 0x80065010; // type:func
+Gfx_ClearVramQueue = 0x8002EF2C; // type:func
+Gfx_QueueVram = 0x8002EF54; // type:func
+Gfx_RunVramQueue = 0x8002EFC0; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

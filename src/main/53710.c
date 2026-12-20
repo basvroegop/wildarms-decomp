@@ -9,30 +9,30 @@
 #include <stdarg.h>
 
 // .sdata
-char *D_800D2738 = "0123456789ABCDEF";
+char *hexDigits = "0123456789ABCDEF";
 
 // .bss
-UnkStruct_800DC9F8 D_800DC9F8;
+fontPage_t fontPage;
 
 /*
 ================
-func_80064330
+Sys_IntToStr
 
 Writes value in base backwards into the number buffer; returns its first character
 ================
 */
-char *func_80064330( s32 value, s16 base )
+char *Sys_IntToStr( s32 value, s16 base )
 {
     char    *p;
     s32     n;
 
     n = abs( value );
-    p = D_8012D744;
+    p = numBufEnd;
     for ( ;; ) {
         s32 digit;
 
         digit = n % base;
-        *p = D_800D2738[digit];
+        *p = hexDigits[digit];
         n /= base;
         if ( n == 0 ) {
             break;
@@ -47,22 +47,22 @@ char *func_80064330( s32 value, s16 base )
 
 /*
 ================
-func_800643BC
+Sys_UIntToStr
 
-func_80064330 for an unsigned value
+Sys_IntToStr for an unsigned value
 ================
 */
-char *func_800643BC( u32 n, s16 base )
+char *Sys_UIntToStr( u32 n, s16 base )
 {
     char    *p;
 
-    p = D_8012D744;
+    p = numBufEnd;
     for ( ;; ) {
         u32 digit;
 
         digit = n % base;
         n /= base;
-        *p = D_800D2738[digit];
+        *p = hexDigits[digit];
         if ( n == 0 ) {
             break;
         }
@@ -75,7 +75,7 @@ INCLUDE_RODATA("asm/main/nonmatchings/53710", D_80011A08);
 
 /*
 ================
-func_8006440C
+Sys_VSprintf
 
 A vsprintf for %s, %d, %u, %x, %X and %c with an optional 0 flag, width and l; a string
 argument may hold two-byte (Shift-JIS) characters
@@ -85,7 +85,7 @@ value in each while ( width-- ) test, where retail decrements and compares with 
 on every pass: loop.c hoists that one assignment into a register, as retail has it.
 ================
 */
-char *func_8006440C( char *dst, char *fmt, va_list ap )
+char *Sys_VSprintf( char *dst, char *fmt, va_list ap )
 {
     char    *out;
     char    *p;
@@ -98,7 +98,7 @@ char *func_8006440C( char *dst, char *fmt, va_list ap )
     out = dst;
     for ( p = fmt; ( c = *p ) != '\0'; p++ ) {
         width = 0;
-        buf = D_8012D730;
+        buf = charStr;
         if ( c == '%' ) {
             c = *++p;
             pad = ' ';
@@ -118,14 +118,14 @@ char *func_8006440C( char *dst, char *fmt, va_list ap )
                 str = va_arg( ap, char * );
                 break;
             case 'd':
-                str = func_80064330( va_arg( ap, s32 ), 10 );
+                str = Sys_IntToStr( va_arg( ap, s32 ), 10 );
                 break;
             case 'u':
-                str = func_800643BC( va_arg( ap, u32 ), 10 );
+                str = Sys_UIntToStr( va_arg( ap, u32 ), 10 );
                 break;
             case 'X':
             case 'x':
-                str = func_800643BC( va_arg( ap, u32 ), 16 );
+                str = Sys_UIntToStr( va_arg( ap, u32 ), 16 );
                 break;
             case 'c':
                 buf[0] = va_arg( ap, s32 );
@@ -172,29 +172,29 @@ char *func_8006440C( char *dst, char *fmt, va_list ap )
 
 /*
 ================
-func_800646E0
+Sys_SetFontPage
 
 Sets up the texture page at VRAM x, y
 ================
 */
-void func_800646E0( s16 x, s16 y )
+void Sys_SetFontPage( s16 x, s16 y )
 {
-    D_800DC9F8.unk_0 = x;
-    D_800DC9F8.unk_2 = y;
-    D_800DC9F8.unk_4 = GetTPage( 0, 0, x, y );
-    D_800DC9F8.unk_8 = (s16)( D_800DC9F8.unk_0 % 64 ) << 2;
-    D_800DC9F8.unk_C = (s16)( D_800DC9F8.unk_2 % 256 );
+    fontPage.x = x;
+    fontPage.y = y;
+    fontPage.tpage = GetTPage( 0, 0, x, y );
+    fontPage.u = (s16)( fontPage.x % 64 ) << 2;
+    fontPage.v = (s16)( fontPage.y % 256 );
 }
 
 /*
 ================
-func_800647A0
+Sys_Print
 
-Prints fmt at x, y as 7 x 12 sprites from the font page that func_800646E0 set up, then a draw
+Prints fmt at x, y as 7 x 12 sprites from the font page that Sys_SetFontPage set up, then a draw
 mode for that page; returns the primitive space after them
 ================
 */
-void *func_800647A0( u16 x, s16 y, u_long *ot, void *prim, char *fmt, ... )
+void *Sys_Print( u16 x, s16 y, u_long *ot, void *prim, char *fmt, ... )
 {
     char    buf[1024];
     u16     left;
@@ -206,7 +206,7 @@ void *func_800647A0( u16 x, s16 y, u_long *ot, void *prim, char *fmt, ... )
 
     left = x;
     va_start( ap, fmt );
-    func_8006440C( buf, fmt, ap );
+    Sys_VSprintf( buf, fmt, ap );
     sprt = prim;
     p = buf;
     for ( i = 0; i < 1024; i++, p++ ) {
@@ -221,20 +221,20 @@ void *func_800647A0( u16 x, s16 y, u_long *ot, void *prim, char *fmt, ... )
             // retail stores the code once, so not through those macros
             setlen( sprt, 4 );
             setcode( sprt, 0x65 );
-            sprt->clut = GetClut( D_800DC9F8.unk_0, D_800DC9F8.unk_2 + 14 );
+            sprt->clut = GetClut( fontPage.x, fontPage.y + 14 );
             sprt->w = 7;
             sprt->x0 = x;
             x += 7;
             sprt->y0 = y;
             sprt->h = 12;
-            sprt->u0 = ( *p & 0x1F ) * 8 + D_800DC9F8.unk_8;
-            sprt->v0 = ( (u8)*p >> 5 ) * 16 + D_800DC9F8.unk_C;
+            sprt->u0 = ( *p & 0x1F ) * 8 + fontPage.u;
+            sprt->v0 = ( (u8)*p >> 5 ) * 16 + fontPage.v;
             addPrim( ot, sprt );
             sprt++;
         }
     }
     mode = (DR_MODE *)sprt;
-    SetDrawMode( mode, 0, 0, D_800DC9F8.unk_4, &D_800D2548 );
+    SetDrawMode( mode, 0, 0, fontPage.tpage, &D_800D2548 );
     AddPrim( ot, mode );
     return mode + 1;
 }

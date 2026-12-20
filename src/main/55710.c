@@ -179,7 +179,7 @@ void func_8006656C( u_long *ot, s32 buf )
         bar->x1 = bar->x3 = ( D_801322B8.unk_10 + 24 ) / div;
         AddPrim( ot, bar );
 
-        area = func_800647A0( 8, 220, ot, D_80114D08[buf], "%d", D_800D300C );
+        area = Sys_Print( 8, 220, ot, D_80114D08[buf], "%d", D_800D300C );
         rect.x = 0;
         rect.y = buf * gameSettings.screenH;
         rect.w = gameSettings.screenW;
@@ -449,7 +449,7 @@ void func_80066BBC( u_long **ot, s32 buf )
                 // RULE-EXCEPTION: R25, decision A: the call has no prototype in scope (53710.h,
                 // FUNC_800647A0_UNPROTOTYPED): retail passes both sums unnarrowed into its u16 and
                 // s16 parameters; the prototype adds andi 0xFFFF and sll/sra 16 (US and EU)
-                prim = func_800647A0(
+                prim = Sys_Print(
                     pl->anim.pos.vx + (s16)( ( e->unk_8 >> 5 ) + 160 ) + gameSettings.screenX,
                     pl->anim.pos.vy - (s16)( ( e->unk_4 >> 5 ) - 120 ) - 32 + gameSettings.screenY,
                     ot[4] + 1, prim, e->text );
@@ -749,7 +749,7 @@ void func_80067D30( void )
     if ( D_800D2A28 >= 0 ) {
         func_8002F844( D_800D2A28 );
     }
-    func_8002EFC0();
+    Gfx_RunVramQueue();
 }
 
 /*
@@ -1865,7 +1865,7 @@ s32 func_80069CE0( s32 kind )
             DrawSync( 0 );
             LoadImage( &rect, func_8006760C( 1, pa->unk_8 ) );
             setRECT( &rect, pa->unk_0, pa->unk_2, 0x40, 0x100 );
-            func_80064958( &rect, (u8 *)func_8006760C( 1, pa->unk_A ) );
+            Sys_LzLoadImage( &rect, (u8 *)func_8006760C( 1, pa->unk_A ) );
             pa->unk_6++;
             pa->unk_0 += 0x40;
             pa->unk_8 += 2;
@@ -1878,7 +1878,7 @@ s32 func_80069CE0( s32 kind )
             DrawSync( 0 );
             LoadImage( &rect, func_8006760C( 1, pa->unk_8 ) );
             setRECT( &rect, pa->unk_0, pa->unk_2, 0x40, 0x100 );
-            func_80064958( &rect, (u8 *)func_8006760C( 1, pa->unk_A ) );
+            Sys_LzLoadImage( &rect, (u8 *)func_8006760C( 1, pa->unk_A ) );
             pa->unk_6++;
             pa->unk_0 += 0x40;
             pa->unk_8 += 2;
@@ -1891,7 +1891,7 @@ s32 func_80069CE0( s32 kind )
             DrawSync( 0 );
             LoadImage( &rect, func_8006760C( 1, pa->unk_8 ) );
             setRECT( &rect, pa->unk_0, pa->unk_2, 0x40, 0x100 );
-            func_80064958( &rect, (u8 *)func_8006760C( 1, pa->unk_A ) );
+            Sys_LzLoadImage( &rect, (u8 *)func_8006760C( 1, pa->unk_A ) );
             pa->unk_6++;
             pa->unk_0 += 0x40;
             pa->unk_8 += 2;
@@ -1908,7 +1908,7 @@ s32 func_80069CE0( s32 kind )
                 DrawSync( 0 );
                 LoadImage( &rect, func_8006760C( 2, pa->unk_8 ) );
                 setRECT( &rect, pa->unk_0, pa->unk_2, 0x40, 0x100 );
-                func_80064958( &rect, (u8 *)func_8006760C( 2, pa->unk_A ) );
+                Sys_LzLoadImage( &rect, (u8 *)func_8006760C( 2, pa->unk_A ) );
                 pa->unk_0 += 0x40;
                 pa->unk_A += 1;
                 pa->unk_6++;
@@ -1938,7 +1938,7 @@ s32 func_80069CE0( s32 kind )
                     DrawSync( 0 );
                     LoadImage( &rect, func_8006760C( 3, pa->unk_8 ) );
                     setRECT( &rect, pa->unk_0, pa->unk_2, 0x40, 0x100 );
-                    func_80064958( &rect, (u8 *)func_8006760C( 3, pa->unk_A ) );
+                    Sys_LzLoadImage( &rect, (u8 *)func_8006760C( 3, pa->unk_A ) );
                     pa->unk_0 += 0x40;
                     pa->unk_6++;
                     pa->unk_A += 2;
@@ -1948,7 +1948,7 @@ s32 func_80069CE0( s32 kind )
                     DrawSync( 0 );
                     LoadImage( &rect, func_8006760C( 3, pa->unk_8 ) );
                     setRECT( &rect, pa->unk_0, pa->unk_2, 0x80, 0x100 );
-                    func_80064958( &rect, (u8 *)func_8006760C( 3, pa->unk_A ) );
+                    Sys_LzLoadImage( &rect, (u8 *)func_8006760C( 3, pa->unk_A ) );
                     pa->unk_0 += 0x80;
                     pa->unk_6 += 2;
                     pa->unk_A += 2;
@@ -1968,7 +1968,7 @@ s32 func_80069CE0( s32 kind )
         DrawSync( 0 );
         LoadImage( &rect, func_8006760C( 6, area.unk_8 ) );
         setRECT( &rect, area.unk_0, area.unk_2, 0x80, 0x100 );
-        func_80064958( &rect, (u8 *)func_8006760C( 6, area.unk_A ) );
+        Sys_LzLoadImage( &rect, (u8 *)func_8006760C( 6, area.unk_A ) );
         area.unk_6 += 2;
         area.unk_0 += 0x80;
         area.unk_A += 2;
@@ -1983,7 +1983,7 @@ s32 func_80069CE0( s32 kind )
         DrawSync( 0 );
         LoadImage( &rect, func_8006760C( 5, D_800D2DC4->unk_2[1] ) );
         setRECT( &rect, area.unk_0, area.unk_2, 0x40, 0x100 );
-        func_80064958( &rect, (u8 *)func_8006760C( 5, D_800D2DC4->unk_2[2] ) );
+        Sys_LzLoadImage( &rect, (u8 *)func_8006760C( 5, D_800D2DC4->unk_2[2] ) );
         area.unk_6 += 1;
         area.unk_0 += 0x40;
         area.unk_A += 1;
@@ -2543,8 +2543,8 @@ void *Btl_PrintCamera( u_long *ot, void *prim )
     Btl_MoveLength( &move );
     func_8006C6A0( move.from.vz, move.from.vx, move.to.vz, move.to.vx );
     func_8006C6A0( move.to.vz, move.to.vx, move.from.vz, move.from.vx );
-    prim = func_800647A0( 6, 12, ot, prim, "%3d,%2d %2d\n", D_800D2EAA, D_800D2EC4, camShotKind );
-    return func_800647A0( 6, 188, ot, prim, "(%d,%d,%d[%d,%d,%d",
+    prim = Sys_Print( 6, 12, ot, prim, "%3d,%2d %2d\n", D_800D2EAA, D_800D2EC4, camShotKind );
+    return Sys_Print( 6, 188, ot, prim, "(%d,%d,%d[%d,%d,%d",
                           ctx->cam.moves[CAM_EYE].pos.vx / 256,
                           ctx->cam.moves[CAM_EYE].pos.vy / 256,
                           ctx->cam.moves[CAM_EYE].pos.vz / 256,

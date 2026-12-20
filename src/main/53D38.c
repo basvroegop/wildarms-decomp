@@ -8,26 +8,26 @@
 #include <memory.h>
 
 // .sdata
-s32 D_800D273C = 0;
+s32 lzStreaming = 0;
 
 // .sbss commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2)
-u8 *D_800D2E78;
-u8 *D_800D2EC8;
-RECT D_800D2ED0;
-u8 *D_800D2EF4;
-u16 D_800D2F96;
-s32 D_800D2FBC;
-s32 D_800D2FC4;
-s32 D_800D3004;
+u8 *lzRingPos;
+u8 *lzIn;
+RECT lzRect;
+u8 *lzOut;
+u16 lzFlags;
+s32 lzCount;
+s32 lzChunk;
+s32 lzLeft;
 
 /*
 ================
-func_80064958
+Sys_LzLoadImage
 
 Expands the LZSS data at src into the VRAM rect at r, loading 4 KB of it at a time
 ================
 */
-void func_80064958( RECT *r, u8 *src )
+void Sys_LzLoadImage( RECT *r, u8 *src )
 {
     RECT    rect;
     s32     chunk;
@@ -51,7 +51,7 @@ void func_80064958( RECT *r, u8 *src )
         count = 0;
         flags = 0;
         in = src + 4;
-        out = D_80105460;
+        out = lzBuf;
         left = r->w * r->h * 2;
         ring = D_800D2540 + 0xFEE;
         chunk = rect.w * rect.h * 2;
@@ -68,7 +68,7 @@ void func_80064958( RECT *r, u8 *src )
                 ring = (u8 *)( (u32)ring & 0xFFFF0FFF );
                 if ( count == chunk ) {
                     count = 0;
-                    out = D_80105460;
+                    out = lzBuf;
                     LoadImage( &rect, (u_long *)out );
                     DrawSync( 0 );
                     rect.y += rect.h;
@@ -89,7 +89,7 @@ void func_80064958( RECT *r, u8 *src )
                     ring = (u8 *)( (u32)ring & 0xFFFF0FFF );
                     if ( count == chunk ) {
                         count = 0;
-                        out = D_80105460;
+                        out = lzBuf;
                         LoadImage( &rect, (u_long *)out );
                         DrawSync( 0 );
                         rect.y += rect.h;
@@ -99,7 +99,7 @@ void func_80064958( RECT *r, u8 *src )
         }
         if ( count != 0 ) {
             rect.h = count / rect.w / 2;
-            LoadImage( &rect, (u_long *)D_80105460 );
+            LoadImage( &rect, (u_long *)lzBuf );
             DrawSync( 0 );
         }
     }
@@ -107,13 +107,13 @@ void func_80064958( RECT *r, u8 *src )
 
 /*
 ================
-func_80064C44
+Sys_LzLoadSmallImage
 
 Expands the LZSS data at src (a byte count, then flag bytes and codes) through a 1 KB ring
-buffer into D_80105460 and loads it to the VRAM rect at rect
+buffer into lzBuf and loads it to the VRAM rect at rect
 ================
 */
-void func_80064C44( RECT *rect, u8 *src )
+void Sys_LzLoadSmallImage( RECT *rect, u8 *src )
 {
     u8  *in;
     u8  *out;
@@ -128,7 +128,7 @@ void func_80064C44( RECT *rect, u8 *src )
         bzero( D_800D2540, 0x3EE );
         flags = 0;
         in = src + 4;
-        out = D_80105460;
+        out = lzBuf;
         size = rect->w * rect->h * 2;
         ring = D_800D2540 + 0x3EE;
         while ( size != 0 ) {
@@ -161,19 +161,19 @@ void func_80064C44( RECT *rect, u8 *src )
                 }
             }
         }
-        LoadImage( rect, (u_long *)D_80105460 );
+        LoadImage( rect, (u_long *)lzBuf );
     }
 }
 
 /*
 ================
-func_80064DA8
+Sys_LzExpand
 
 Expands the LZSS data at src (a byte count, then flag bytes and codes) into dst, through the
 4 KB ring buffer at D_800D2540; size 0 takes the count from src
 ================
 */
-void func_80064DA8( s32 *src, u8 *dst, s32 size )
+void Sys_LzExpand( s32 *src, u8 *dst, s32 size )
 {
     u8  *in;
     u8  *out;
@@ -217,43 +217,43 @@ void func_80064DA8( s32 *src, u8 *dst, s32 size )
 
 /*
 ================
-func_80064EE0
+Sys_LzStartStream
 
 Starts streaming the LZSS data at src into the VRAM rect at rect, size bytes at a time (see
-func_80065010)
+Sys_LzStepStream)
 ================
 */
-void func_80064EE0( RECT *rect, u8 *src, s32 size )
+void Sys_LzStartStream( RECT *rect, u8 *src, s32 size )
 {
     if ( rect->w != 0 ) {
         bzero( D_800D2540, 0xFEE );
-        D_800D2ED0.x = rect->x;
-        D_800D2ED0.y = rect->y;
-        D_800D2ED0.w = rect->w;
-        D_800D2ED0.h = size / D_800D2ED0.w / 2;
-        D_800D2FBC = 0;
-        D_800D2F96 = 0;
-        D_800D2EC8 = src + 4;
-        D_800D2EF4 = D_80105460;
-        D_800D273C = 1;
-        D_800D2E78 = D_800D2540 + 0xFEE;
-        D_800D2FC4 = D_800D2ED0.w * D_800D2ED0.h * 2;
-        D_800D3004 = rect->w * rect->h * 2;
+        lzRect.x = rect->x;
+        lzRect.y = rect->y;
+        lzRect.w = rect->w;
+        lzRect.h = size / lzRect.w / 2;
+        lzCount = 0;
+        lzFlags = 0;
+        lzIn = src + 4;
+        lzOut = lzBuf;
+        lzStreaming = 1;
+        lzRingPos = D_800D2540 + 0xFEE;
+        lzChunk = lzRect.w * lzRect.h * 2;
+        lzLeft = rect->w * rect->h * 2;
     }
 }
 
 /*
 ================
-func_80065010
+Sys_LzStepStream
 
-Expands the next part of the LZSS stream that func_80064EE0 started, loading each full buffer
+Expands the next part of the LZSS stream that Sys_LzStartStream started, loading each full buffer
 to VRAM; returns nonzero while there is more to expand
 ================
 */
-s32 func_80065010( void )
+s32 Sys_LzStepStream( void )
 {
-    // this streaming twin keeps the rect in D_800D2ED0; both spill chunk at sp+0x18
-    // R36: declared, unused; func_80064958 uses it at sp+0x10
+    // this streaming twin keeps the rect in lzRect; both spill chunk at sp+0x18
+    // R36: declared, unused; Sys_LzLoadImage uses it at sp+0x10
     RECT rect;
     s16 more;
     s32 left;
@@ -268,17 +268,17 @@ s32 func_80065010( void )
     s16 j;
     u8  c;
 
-    if ( D_800D273C == 0 ) {
+    if ( lzStreaming == 0 ) {
         return 0;
     }
     more = 1;
-    left = D_800D3004;
-    count = D_800D2FBC;
-    chunk = D_800D2FC4;
-    flags = D_800D2F96;
-    in = D_800D2EC8;
-    out = D_800D2EF4;
-    ring = D_800D2E78;
+    left = lzLeft;
+    count = lzCount;
+    chunk = lzChunk;
+    flags = lzFlags;
+    in = lzIn;
+    out = lzOut;
+    ring = lzRingPos;
     while ( more ) {
         if ( ( ( flags >>= 1 ) & 0x100 ) == 0 ) {
             flags = *in++ | 0xFF00;
@@ -291,11 +291,11 @@ s32 func_80065010( void )
             ring = (u8 *)( (u32)ring & 0xFFFF0FFF );
             if ( count == chunk ) {
                 count = 0;
-                out = D_80105460;
-                LoadImage( &D_800D2ED0, (u_long *)out );
+                out = lzBuf;
+                LoadImage( &lzRect, (u_long *)out );
                 DrawSync( 0 );
                 more = 0;
-                D_800D2ED0.y += D_800D2ED0.h;
+                lzRect.y += lzRect.h;
             }
             if ( --left <= 0 ) {
                 more = 0;
@@ -315,11 +315,11 @@ s32 func_80065010( void )
                 ring = (u8 *)( (u32)ring & 0xFFFF0FFF );
                 if ( count == chunk ) {
                     count = 0;
-                    out = D_80105460;
-                    LoadImage( &D_800D2ED0, (u_long *)out );
+                    out = lzBuf;
+                    LoadImage( &lzRect, (u_long *)out );
                     DrawSync( 0 );
                     more = 0;
-                    D_800D2ED0.y += D_800D2ED0.h;
+                    lzRect.y += lzRect.h;
                 }
                 if ( --left <= 0 ) {
                     more = 0;
@@ -328,18 +328,18 @@ s32 func_80065010( void )
             }
         }
     }
-    D_800D273C = left > 0;
-    if ( D_800D273C == 0 && count != 0 ) {
-        D_800D2ED0.h = count / D_800D2ED0.w / 2;
-        LoadImage( &D_800D2ED0, (u_long *)D_80105460 );
+    lzStreaming = left > 0;
+    if ( lzStreaming == 0 && count != 0 ) {
+        lzRect.h = count / lzRect.w / 2;
+        LoadImage( &lzRect, (u_long *)lzBuf );
         DrawSync( 0 );
     }
-    D_800D3004 = left;
-    D_800D2FBC = count;
-    D_800D2F96 = flags;
-    D_800D2EC8 = in;
-    D_800D2EF4 = out;
-    D_800D2E78 = ring;
-    D_800D2FC4 = chunk;
-    return D_800D273C;
+    lzLeft = left;
+    lzCount = count;
+    lzFlags = flags;
+    lzIn = in;
+    lzOut = out;
+    lzRingPos = ring;
+    lzChunk = chunk;
+    return lzStreaming;
 }

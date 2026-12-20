@@ -56,7 +56,7 @@ extern char             **D_800C7608[];     // .data: per character id, texts pe
 extern unk800D2554_t    textSpacing;        // .sdata: text spacing
 extern u8               *D_800D2540;        // .sdata: the 4 KB LZSS ring buffer (53D38,
                                             // 13CAC, 33EE8)
-extern RECT             D_800D2548;         // .sdata: the texture window of func_800647A0's
+extern RECT             D_800D2548;         // .sdata: the texture window of Sys_Print's
                                             // draw mode (53710)
 extern s32              textColour;         // .sdata: text colour
 extern char             *D_800D2564;        // .sdata: the default text (Menu_DrawText)
@@ -64,7 +64,7 @@ extern s32              D_800D255C;         // .sdata
 extern s32              D_800D2C50;         // system flags
 extern u8               sndFlags;           // the Sound page's switches: SNDF_SE, SNDF_BGM
                                             // (51BE4.h; soundSwitchLabels)
-extern u8               D_800D2C4F;         // .sbss common; passed as func_800227EC's arg1
+extern u8               D_800D2C4F;         // .sbss common; passed as Sys_Init's noCard
 extern u8               demoMode;           // .sbss common; nonzero on a demo disc (boot's
                                             // setting byte 7); bit 0x2: the \DEMO1 directory
 extern u8               D_800D2CAB;         // .sbss common; main reaches it through $gp

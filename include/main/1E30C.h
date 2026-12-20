@@ -6,6 +6,15 @@
 #include "common.h"
 #include "main/game_state.h"
 
+// The VRAM queue that Gfx_RunVramQueue runs once a frame: the kinds of its entries, the low 4
+// bits of vramQueueKinds (the bits above are the text's flags) (invented names, R7)
+#define VRAMQ_LOAD              0           // LoadImage of data
+#define VRAMQ_LZ                1           // Sys_LzLoadSmallImage of data
+#define VRAMQ_MOVE              2           // MoveImage to the position packed into data
+#define VRAMQ_TEXT              3           // Menu_LoadText of the text in data
+#define VRAMQ_KIND              0xF
+#define VRAMQ_SIZE              32          // vramQueueData
+
 /* An animated tile of the map (64 at most): the map data at the byte offsets D_8012D108.unk_34
    (func_8002F250). func_8002F42C steps its frames, func_8002F130 copies the frame's tile over
    the animated one (placeholder names, R7) */
@@ -45,11 +54,13 @@ typedef struct {
 
 extern s32              D_800D25E8;         // .sdata: counter of func_8002F388, modulo 32
 extern s16              D_800D2D58;         // .sbss common: entry count for D_800F7EE8
-extern s32              D_800D2E58;         // .sbss common: entries in the queue of func_8002EFC0
+extern s32              vramQueueCount;     // .sbss common: entries in the queue of
+                                            // Gfx_RunVramQueue
 extern u8               D_800F7EE8[];
-extern void             *D_8011FE38[32];    // the queue of func_8002EFC0: what each entry moves
-extern s32              D_8011FDA0[];       // the queue: kind (low 4 bits) and flags
-extern RECT             D_8012CDD0[];       // the queue: where
+extern void             *vramQueueData[VRAMQ_SIZE]; // the queue of Gfx_RunVramQueue: what each
+                                            // entry moves
+extern s32              vramQueueKinds[];   // the queue: kind (VRAMQ_*) and flags
+extern RECT             vramQueueRects[];   // the queue: where
 extern unk8012FA58_t    D_8012FA58[8];
 extern unkTileAnim_t    *D_80104648[64];    // per D_800F7EE8 entry: the animation
 extern s16              D_80104A88[64];     // per D_800F7EE8 entry: frames left in the frame
@@ -58,12 +69,12 @@ extern s16              D_80104B08[64];     // per D_800F7EE8 entry: the frame, 
 //
 // 1E30C.c
 //
-void func_8002EF2C( void );
+void Gfx_ClearVramQueue( void );
 // data is char *: Menu_DrawText (41554) passes a u8 */char * conditional, and only this parameter
-// type gives its bytes; kind 2 packs a VRAM position into it instead (func_8002EFC0). Returns the
-// new entry count (no caller reads it)
-s32  func_8002EF54( s32 flags, s32 x, s32 y, s32 w, s32 h, char *data );
-void func_8002EFC0( void );
+// type gives its bytes; VRAMQ_MOVE packs a VRAM position into it instead (Gfx_RunVramQueue).
+// Returns the new entry count (no caller reads it)
+s32  Gfx_QueueVram( s32 flags, s32 x, s32 y, s32 w, s32 h, char *data );
+void Gfx_RunVramQueue( void );
 // RULE-EXCEPTION: R25, no parameter list: the definition takes s16 dst and src (it sign-extends
 // both on entry), and 33EE8's func_8004EEE8 passes them unextended
 void func_8002F130();

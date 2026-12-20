@@ -217,13 +217,13 @@ func_8002184C
 */
 void func_8002184C( void )
 {
-    func_800227EC( 0, D_800D2C4F );
+    Sys_Init( 0, D_800D2C4F );
     ResetGraph( 0 );
     func_8002298C();
     func_800255C0();
     func_80021390();
     func_800215B0();
-    func_800646E0( 960, 256 );
+    Sys_SetFontPage( 960, 256 );
 }
 
 /*
@@ -493,7 +493,7 @@ void main( void )
         func_8002198C();
         Snd_StepXaTracks();
         func_80022E0C( D_80104F00.unk_8 );
-        func_8002EF2C();
+        Gfx_ClearVramQueue();
         func_80054A9C();
         Menu_BeginFrame();
         func_8002B7AC();
@@ -600,8 +600,8 @@ void main( void )
         func_800215D8();
         DrawSync( 0 );
         D_801322B8.unk_24 = 1;
-        func_80065010();
-        func_8002EFC0();
+        Sys_LzStepStream();
+        Gfx_RunVramQueue();
         VSync( D_800D3024 );
         func_8006656C( root, D_80104F00.unk_8 );
         func_800667CC();
@@ -616,7 +616,7 @@ void main( void )
     func_800213B8();
     if ( demoMode & 0x2 ) {
         ResetGraph( 3 );
-        func_80022878( 0, D_800D2C4F );
+        Sys_Quit( 0, D_800D2C4F );
         _96_init();
         LoadExec( "cdrom:\\MAINMENU.;1", 0x801FFFF0, 0 );
     } else {
@@ -647,7 +647,7 @@ void func_80022684( u_long *ot, void *prim )
             if ( pos->touched != 0 ) {
                 id = Fld_GetActor( pos->touched - 1 )->def->unk_A;
             }
-            prim = func_800647A0( 0, 12, ot, prim, "%2d (%04X,%04X)%2d %3d(%3d)\n",
+            prim = Sys_Print( 0, 12, ot, prim, "%2d (%04X,%04X)%2d %3d(%3d)\n",
                                   worldMode ? worldRegion : currentRect, pos->body.x, pos->body.z,
                                   game->player->dir, pos->touched, id );
             setRECT( &rect, 0, D_80104F00.unk_8 * gameSettings.screenH, gameSettings.screenW,

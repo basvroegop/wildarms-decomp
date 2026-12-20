@@ -363,8 +363,10 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 )
         at = sheet - 0x68;
         base = ( ( cell->v >> 5 ) * 10 + (u8)( cell->u / 24 ) ) * 0x300;
         if ( D_800D302C != at || D_800D3030 != base ) {
-            func_8002EF54( 0, 0, 0x1EB, 0x100, 1, (char *)func_80025208( 100 ) + ( at << 9 ) );
-            func_8002EF54( 0, 0x140, 0x100, 12, 32, (char *)func_80025208( sheet - 3 ) + base );
+            Gfx_QueueVram( VRAMQ_LOAD, 0, 0x1EB, 0x100, 1,
+                           (char *)func_80025208( 100 ) + ( at << 9 ) );
+            Gfx_QueueVram( VRAMQ_LOAD, 0x140, 0x100, 12, 32,
+                           (char *)func_80025208( sheet - 3 ) + base );
             D_800D3030 = base;
             D_800D302C = at;
         }

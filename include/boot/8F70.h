@@ -16,7 +16,7 @@
 #include "main/53D38.h"         // the LZSS expander
 
 // The CLUT at the start of each image block in the rodata: 256 colours of 16 bits, followed by
-// the LZSS-compressed image (func_80064958)
+// the LZSS-compressed image (Sys_LzLoadImage)
 #define IMAGE_CLUT_SIZE         0x200
 
 // One file of boot's file list (placeholder names, R7): the directory and extension index into
