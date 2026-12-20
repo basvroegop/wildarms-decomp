@@ -305,7 +305,7 @@ void func_800B02A0( u_long *ot )
     s32 i;
 
     Menu_SetDrawTarget( ot, &D_800DFF40 );
-    D_800D2554.unk_0 = 8;
+    textSpacing.unk_0 = 8;
     Menu_Printf( 96, 8, 3, 0, D_80019AF2 );
     rank = 1;
     for ( i = 0, y = 32; i < 5; y += 16, i++ ) {
@@ -315,7 +315,7 @@ void func_800B02A0( u_long *ot )
         if ( i == D_800D2B88->unk_6 ) {
             colour = D_800D2B88->unk_4 + 1;
         } else {
-            colour = D_800D2558;
+            colour = textColour;
         }
         if ( i != 0 && D_8010DFB8.unk_130[i] != D_8010DFB8.unk_130[i - 1] ) {
             rank++;
@@ -325,9 +325,9 @@ void func_800B02A0( u_long *ot )
         } else {
             x = D_800D2B88->unk_2;
         }
-        D_800D2554.unk_0 = -8;
+        textSpacing.unk_0 = -8;
         Menu_Printf( x + 0x70, y, colour, 0, "%s", &D_80019A98[i * 18] );
-        D_800D2554.unk_0 = 8;
+        textSpacing.unk_0 = 8;
         Menu_Printf( x, y, colour, 0, "No%d  %02d:%02d.%d", rank, min, sec, tenth );
     }
     Menu_SetTPage( 0x3C0, 0x100 );

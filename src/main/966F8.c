@@ -85,8 +85,8 @@ void func_800A73A0( void )
     memcpy( D_80011ABC, D_800D3000 + 0x3B4, 0x44 );
     memcpy( D_80016524[0], D_800D3000 + 0x3C5, 0x580 );
     memcpy( D_80015DD0[7], D_800D3000 + 0x525, 0x16 );
-    memcpy( &D_80133DD8, D_800D3000 + 0x52B, 0x47C );
-    memcpy( &D_80134268, D_800D3000 + 0x64A, 0x10 );
+    memcpy( &gameState, D_800D3000 + 0x52B, 0x47C );
+    memcpy( &gameSettings, D_800D3000 + 0x64A, 0x10 );
     memcpy( D_80104570, D_800D3000 + 0x64E, 0xA0 );
     memcpy( &D_8010DFB8, D_800D3000 + 0x676, 0x200 );
     memcpy( D_800C7654, D_800D3000 + 0x6F6, 0xA0 );
@@ -156,8 +156,8 @@ void func_800A7998( u_long *ot, s32 buf )
     if ( D_800D2B34 < D_800D2B48 ) {
         Menu_DrawCursor( D_800D2B34 * 8 + 16, 9, 8, 14, 1 );
     }
-    D_800D2554.unk_0 = -8;
-    Menu_Printf( 16, 10, D_800D2558, 0, D_800D2948, D_800DD4B0 );
+    textSpacing.unk_0 = -8;
+    Menu_Printf( 16, 10, textColour, 0, D_800D2948, D_800DD4B0 );
     Menu_SetTPage( 0x3C0, 0x100 );
     Menu_SetDrawTarget( ot, &D_800DD480 );
     if ( D_800D2B40 == 0 || D_800D2B40 == 5 ) {

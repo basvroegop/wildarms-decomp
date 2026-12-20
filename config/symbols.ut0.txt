@@ -45,6 +45,6 @@ D_801BFA12 = 0x801BFA12; // size:0x2
 D_801BE34C = 0x801BE34C; // size:0x30
 
 // ===== WILDARMS.EXE objects the C reaches by their start (the asm only by a member's address) =====
-D_800C87BC = 0x800C87BC; // menuPanelStyle_t[4] (menu_window.h), ut0 sets [1]
+panelStyles = 0x800C87BC; // menuPanelStyle_t[4] (menu_window.h), ut0 sets [1]
 D_8001945C = 0x8001945C; // char *[21], func_801BB6D8 reads [20] and [D_801BF9DC]
 D_80019528 = 0x80019528; // char *[10], func_801BD84C reads [9] and [D_801BF9DC]

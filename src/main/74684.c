@@ -1,6 +1,6 @@
 // 74684.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
 
-#define D_800D2DF4_AS_FIELDS    /* decision N: see 7EDCC.h */
+#define BATTLE_MENU_RING_AS_FIELDS /* decision N: see 7EDCC.h */
 #define D_8010E14C_AS_MEMBER    /* decision R: see 74684.h */
 #define D_8010DFB8_AS_EXT       /* decision R: see game_state.h */
 #include "common.h"
@@ -8,11 +8,11 @@
 
 #include <rand.h>
 
-// BUG: this unit was compiled against the loose field D_800D2DFA (the sound field unk_6 of the
-// battle-menu record D_800D2DF4), not the record (decision N in AGENTS.md): only a scalar of its
-// own gives retail's store order in func_8008225C and func_800871B4 (GCC's alias rule, a fixed
-// scalar against a varying struct reference)
-extern s16              D_800D2DFA;     // RULE-EXCEPTION: R2, decision N (see above)
+// BUG: this unit was compiled against the loose field battleMenuRingSound (the sound field unk_6 of
+// the battle-menu record battleMenuRing), not the record (decision N in AGENTS.md): only a scalar
+// of its own gives retail's store order in func_8008225C and func_800871B4 (GCC's alias rule, a
+// fixed scalar against a varying struct reference)
+extern s16              battleMenuRingSound; // RULE-EXCEPTION: R2, decision N (see above)
 // BUG: this unit was compiled against a larger D_8010DFB8 that holds D_8010E14C at +0x194
 // (decision R): func_80086880 increments it through a register holding its address, which GCC 2.7
 // does only for a member of an object that is not small data (loose: lw/sw on the symbol), and
@@ -488,7 +488,7 @@ s32 func_80085EA8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 func_800707F4( ctx, &func_80071A8C( unit )->unk_2C );
                 func_800A2E04( ctx, unit );
                 func_8007D2EC( ctx, target, unit );
-                if ( D_80134268.unk_1 == 0 ) {
+                if ( gameSettings.unk_1 == 0 ) {
                     unit->unk_18D = 1;
                 } else {
                     // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
@@ -563,7 +563,7 @@ s32 func_800861F4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         unit->unk_18D = 0;
         unit->unk_18E = 10;
         if ( unit->unk_8->unk_88 & 0x8000 ) {
-            D_800D2DFA = 0x2A;
+            battleMenuRingSound = 0x2A;
             func_80090540();
         }
     } else {
@@ -944,7 +944,7 @@ s32 func_800871B4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
             func_8007D660( 0x27, 0, 0, unit->unk_128->unk_1, 0, 0, 0 );
             func_8006DCA0( ctx, unit->unk_1D0, 3, 4 );
-            D_800D2DFA = (s8)func_8009EEB8( unit->unk_128->unk_1 )->unk_6[2];
+            battleMenuRingSound = (s8)func_8009EEB8( unit->unk_128->unk_1 )->unk_6[2];
             func_80071740( (s32)ctx, 2, unit->unk_128->unk_1, 0 );
             break;
         case 1:
@@ -976,7 +976,7 @@ s32 func_800871B4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             unit->unk_18D++;
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
             func_8007D660( 0x27, unit->unk_2, unit->unk_128->unk_6, unit->unk_128->unk_1, 0, 0, 0 );
-            D_800D2DFA = (s8)func_8009EEB8( unit->unk_128->unk_1 )->unk_6[2];
+            battleMenuRingSound = (s8)func_8009EEB8( unit->unk_128->unk_1 )->unk_6[2];
             func_80071740( (s32)ctx, 3, unit->unk_128->unk_1, 0 );
             break;
         case 1:

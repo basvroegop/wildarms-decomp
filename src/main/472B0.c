@@ -3,8 +3,8 @@
 #include "common.h"
 #include "main/main.h"
 
-menuRing_t D_800D2E04;      /* .sbss commons: this unit reaches them through $gp */
-menuRing_t D_800D2E0C;
+menuRing_t mainMenuRing;    /* .sbss commons: this unit reaches them through $gp */
+menuRing_t partyMenuRing;
 s16 D_800D2E68;                     /* .sbss common: this unit reaches it through $gp */
 
 /*
@@ -312,8 +312,8 @@ void func_800585CC( menuState_t *state )
 ================
 Menu_InitMainMenu
 
-Sets up the D_8012F4A8 records and the D_8012F738 windows from their tables. The commons
-D_800D2E04/D_800D2E0C go through $gp at +0 and absolutely at +2/+4: aspsx 2.6x keeps
+Sets up the mainMenuSprites records and the mainMenuWindows windows from their tables. The commons
+mainMenuRing/partyMenuRing go through $gp at +0 and absolutely at +2/+4: aspsx 2.6x keeps
 symbol+offset of a .comm off $gp
 ================
 */
@@ -321,38 +321,41 @@ void Menu_InitMainMenu( void )
 {
     s32 i;
 
-    D_800D2C6C = &D_800D2E04;
-    D_800D2E04.state = 0;
-    D_800D2E04.icon = 0;
-    D_800D2E04.blink = 0;
+    menuRing = &mainMenuRing;
+    mainMenuRing.state = 0;
+    mainMenuRing.icon = 0;
+    mainMenuRing.blink = 0;
     for ( i = 0; i < 6; i++ ) {
-        Menu_AddSprite( &D_8012F4A8[i], &D_800DC548[i], D_800C87F0[i].pos, D_800C87F0[i].tex );
-        D_8012F4A8[i].menu = D_800C87F0[i].menu;
-        D_8012F4A8[i].help = D_800C87F0[i].help;
+        Menu_AddSprite( &mainMenuSprites[i], &mainMenuSpritePrims[i], mainMenuIcons[i].pos,
+                        mainMenuIcons[i].tex );
+        mainMenuSprites[i].menu = mainMenuIcons[i].menu;
+        mainMenuSprites[i].help = mainMenuIcons[i].help;
     }
     for ( i = 0; i < 9; i++ ) {
-        Menu_AddWindow( &D_8012F738[i], D_800C885C[i].dispatch, &D_800C885C[i].rect,
-                        D_800C885C[i].flags | PANELF_INSTANT );
+        Menu_AddWindow( &mainMenuWindows[i], mainMenuWindowDescs[i].dispatch,
+                        &mainMenuWindowDescs[i].rect,
+                        mainMenuWindowDescs[i].flags | PANELF_INSTANT );
     }
 
-    D_800D2C64 = &D_801176F8;
-    D_800D2C64->shown = -1;
-    D_801176F8.text = NULL;
-    Menu_AddPanel( &D_801176F8.panel, 0, &D_800C885C[0].rect, PANELF_INSTANT );
+    menuHelp = &mainMenuHelp;
+    menuHelp->shown = -1;
+    mainMenuHelp.text = NULL;
+    Menu_AddPanel( &mainMenuHelp.panel, 0, &mainMenuWindowDescs[0].rect, PANELF_INSTANT );
 
-    D_800D2C6C = &D_800D2E0C;
-    D_800D2E0C.state = 0;
-    D_800D2E0C.icon = 0;
-    D_800D2E0C.blink = 0;
+    menuRing = &partyMenuRing;
+    partyMenuRing.state = 0;
+    partyMenuRing.icon = 0;
+    partyMenuRing.blink = 0;
     for ( i = 9; i < 12; i++ ) {
-        Menu_AddWindow( &D_8012F738[i], D_800C885C[i].dispatch, &D_800C885C[i].rect,
-                        D_800C885C[i].flags | PANELF_INSTANT );
+        Menu_AddWindow( &mainMenuWindows[i], mainMenuWindowDescs[i].dispatch,
+                        &mainMenuWindowDescs[i].rect,
+                        mainMenuWindowDescs[i].flags | PANELF_INSTANT );
     }
-    Menu_AddWindow( &D_8012F738[i], D_800C885C[i].dispatch, &D_800C885C[i].rect,
-                    D_800C885C[i].flags | PANELF_INSTANT );
+    Menu_AddWindow( &mainMenuWindows[i], mainMenuWindowDescs[i].dispatch,
+                    &mainMenuWindowDescs[i].rect, mainMenuWindowDescs[i].flags | PANELF_INSTANT );
 
-    D_800D2C58 = &D_801176B8;
-    func_800585CC( &D_801176B8 );
+    menuState = &mainMenuState;
+    func_800585CC( &mainMenuState );
 }
 
 /*
@@ -365,7 +368,7 @@ s32 func_800588A4( menuWindow_t *win )
     s32 ret;
     fldActor_t *actor;
 
-    D_8010DFB8.unk_0[13].n = D_80133DD8.unk_174[D_800D2C58->unk_C];
+    D_8010DFB8.unk_0[13].n = gameState.unk_174[menuState->unk_C];
     ret = func_80047D58();
     switch ( ret ) {
     case 2:
@@ -375,8 +378,8 @@ s32 func_800588A4( menuWindow_t *win )
         func_800641E0( 0x31 );
         break;
     case -1:
-        if ( D_80133DD8.leader->touched != 0 ) {
-            actor = Fld_GetActor( D_80133DD8.leader->touched - 1 );
+        if ( gameState.leader->touched != 0 ) {
+            actor = Fld_GetActor( gameState.leader->touched - 1 );
             if ( actor->flags & 0x800000 ) {
                 actor->held = 1;
                 func_800500F4( actor->def->unk_A, 0x1E4, actor );
@@ -425,9 +428,9 @@ func_80058A08
 */
 s32 func_80058A08( void )
 {
-    if ( ( D_80133DD8.leader->body.flags & 0x80 ) || D_80133DD8.player->knock.state != 0
-         || D_80133DD8.player->unk_7C != 0 || D_80133DD8.player->mode.state != 0
-         || D_80133DD8.player->unk_E0 != 0
+    if ( ( gameState.leader->body.flags & 0x80 ) || gameState.player->knock.state != 0
+         || gameState.player->unk_7C != 0 || gameState.player->mode.state != 0
+         || gameState.player->unk_E0 != 0
          || D_800D2D9C[2] != 0 ) {
         return 0;
     }
@@ -455,41 +458,42 @@ s32 Menu_RunMainMenu( s32 pad )
     s32 depth;
 
     if ( !( D_800D2C50 & 0x20000000 ) ) {
-        D_800D2C6C = &D_800D2E04;
-        D_800D2C58 = &D_801176B8;
-        switch ( D_800D2C6C->state ) {
+        menuRing = &mainMenuRing;
+        menuState = &mainMenuState;
+        switch ( menuRing->state ) {
         case 0:
             if ( !( D_800D2C50 & 0x60000006 ) && D_800D2C38 == 0 && D_8010DFB8.unk_D4 == 0
                  && ( D_800D25FA | D_800D25FC ) == 0 && D_800D2638 == 0
-                 && D_80133DD8.player->act.state == 0 && D_800D2D44 == 0
-                 && D_80133DD8.player->unk_F2 == 0
-                 && ( D_80133DD8.player->lift.actor == 0
-                      || D_80133DD8.player->lift.state == 3 )
+                 && gameState.player->act.state == 0 && D_800D2D44 == 0
+                 && gameState.player->unk_F2 == 0
+                 && ( gameState.player->lift.actor == 0
+                      || gameState.player->lift.state == 3 )
                  && func_800653D0() == 0 ) {
                 if ( pad & 0x40000 ) {
-                    if ( D_80134268.unk_2 != 0 ) {
-                        if ( D_800D2C58->slot >= D_800D2E68 ) {
-                            D_800D2C58->slot = D_800D2E68 - 1;
+                    if ( gameSettings.unk_2 != 0 ) {
+                        if ( menuState->slot >= D_800D2E68 ) {
+                            menuState->slot = D_800D2E68 - 1;
                         }
                     } else {
-                        func_800585CC( D_800D2C58 );
+                        func_800585CC( menuState );
                     }
                     Menu_CloseHelp();
                     D_800D2C50 |= 0x8000004;
                     for ( i = 0; i < 6; i++ ) {
-                        D_8012F4A8[i].flags |= SPRF_SHOWN | SPRF_GROW_H | SPRF_GROW_W | SPRF_FADE;
-                        Menu_SetSpriteBright( &D_8012F4A8[i], 0xFF, 0 );
-                        Menu_SetSpriteBright( &D_8012F4A8[i], 0x80, 1 );
+                        mainMenuSprites[i].flags |= SPRF_SHOWN | SPRF_GROW_H | SPRF_GROW_W
+                                                    | SPRF_FADE;
+                        Menu_SetSpriteBright( &mainMenuSprites[i], 0xFF, 0 );
+                        Menu_SetSpriteBright( &mainMenuSprites[i], 0x80, 1 );
                     }
-                    D_800D2C6C->state = 1;
-                    D_800D2C6C->icon = D_800D2C58->icon;
-                    D_800D2C6C->blink = 0;
-                    win = &D_8012F738[0];
+                    menuRing->state = 1;
+                    menuRing->icon = menuState->icon;
+                    menuRing->blink = 0;
+                    win = &mainMenuWindows[0];
                     win->flags = WINF_SHOWN;
                     win->dispatch( WINMSG_OPEN, win );
                     func_800641E0( 0x18 );
                     D_800D2D8C = 0;
-                } else if ( D_800D2FB4 != 0 && pad == 0x4001000 ) {
+                } else if ( worldMode != 0 && pad == 0x4001000 ) {
                     pad = 0x1000;
                     if ( func_800460CC( 0x14 ) ) {
                         D_800D2D8C = 0;
@@ -500,64 +504,64 @@ s32 Menu_RunMainMenu( s32 pad )
             break;
 
         case 1:
-            D_800D2C6C->blink = ( D_800D2C6C->blink + 1 ) & 0x1F;
-            D_800D2C58->icon = D_800D2C6C->icon;
-            D_8012F4A8[D_800D2C6C->icon].flags |= SPRF_GROW_H | SPRF_GROW_W | SPRF_FADE;
-            if ( D_800D2C6C->blink < 0x10 ) {
-                Menu_SetSpriteBright( &D_8012F4A8[D_800D2C6C->icon], 0xFF, 0 );
-                Menu_SetSpriteSize( &D_8012F4A8[D_800D2C6C->icon], D_800D300C + 0x12,
+            menuRing->blink = ( menuRing->blink + 1 ) & 0x1F;
+            menuState->icon = menuRing->icon;
+            mainMenuSprites[menuRing->icon].flags |= SPRF_GROW_H | SPRF_GROW_W | SPRF_FADE;
+            if ( menuRing->blink < 0x10 ) {
+                Menu_SetSpriteBright( &mainMenuSprites[menuRing->icon], 0xFF, 0 );
+                Menu_SetSpriteSize( &mainMenuSprites[menuRing->icon], D_800D300C + 0x12,
                                     D_800D300C + 0x12 );
             }
-            D_8012F4A8[D_800D2C6C->icon].flags |= SPRF_RAISE;
+            mainMenuSprites[menuRing->icon].flags |= SPRF_RAISE;
             if ( pad & 0x4000 ) {
-                if ( D_800D2C6C->icon > 0 ) {
-                    D_800D2C6C->icon--;
-                    D_800D2C6C->blink = 0;
+                if ( menuRing->icon > 0 ) {
+                    menuRing->icon--;
+                    menuRing->blink = 0;
                     func_800641E0( 0 );
                 }
             }
             if ( pad & 0x8000 ) {
-                if ( D_800D2C6C->icon < 5 ) {
-                    D_800D2C6C->icon++;
-                    D_800D2C6C->blink = 0;
+                if ( menuRing->icon < 5 ) {
+                    menuRing->icon++;
+                    menuRing->blink = 0;
                     func_800641E0( 0 );
                 }
             }
             if ( pad & 0x200000 ) {
                 for ( i = 0; i < 6; i++ ) {
-                    Menu_SetSpriteBright( &D_8012F4A8[i], 0x40, 1 );
+                    Menu_SetSpriteBright( &mainMenuSprites[i], 0x40, 1 );
                 }
                 Menu_CloseHelp();
-                D_800D2C6C->state = 2;
+                menuRing->state = 2;
                 // BUG: no default in retail; kinds 2 and 5 (and any other) leave win unset
-                switch ( D_8012F4A8[D_800D2C6C->icon].menu ) {
+                switch ( mainMenuSprites[menuRing->icon].menu ) {
                 case MENU_ITEM:
-                    win = &D_8012F738[MENU_ITEM];
+                    win = &mainMenuWindows[MENU_ITEM];
                     break;
                 case MENU_SKILL:
                 case MENU_EQUIP:
                 case MENU_AUTO_BATTLE:
                 case MENU_STATUS:
-                    win = &D_8012F738[0];
+                    win = &mainMenuWindows[0];
                     break;
                 case MENU_OPTIONS:
-                    win = &D_8012F738[MENU_OPTIONS];
+                    win = &mainMenuWindows[MENU_OPTIONS];
                     break;
                 }
-                win->menu = D_8012F4A8[D_800D2C6C->icon].menu;
+                win->menu = mainMenuSprites[menuRing->icon].menu;
                 win->flags = WINF_SHOWN | WINF_FOCUS | 0x100;
                 win->dispatch( WINMSG_OPEN, win );
                 func_800641E0( 1 );
             } else {
                 if ( pad & 0x80000 ) {
                     Menu_CloseHelp();
-                    D_800D2C6C->state = 0;
+                    menuRing->state = 0;
                     for ( i = 0; i < 6; i++ ) {
-                        D_8012F4A8[i].flags &= ~SPRF_SHOWN;
+                        mainMenuSprites[i].flags &= ~SPRF_SHOWN;
                     }
                     D_800D2C50 &= ~0x8000005;
-                    for ( i = 0; i < D_800D2660; i++ ) {
-                        win = D_8012F978[D_8012FA18[i]];
+                    for ( i = 0; i < windowCount; i++ ) {
+                        win = windowList[windowOrder[i]];
                         if ( win->flags & WINF_SHOWN ) {
                             win->flags &= ~( WINF_SHOWN | WINF_FOCUS );
                             win->dispatch( WINMSG_CLOSE, win );
@@ -567,13 +571,13 @@ s32 Menu_RunMainMenu( s32 pad )
                     pad = 0;
                 }
                 if ( pad & 0x40000 ) {
-                    D_800D2C64->shown = 0;
+                    menuHelp->shown = 0;
                 }
-                if ( D_800D2C64->shown >= 0 ) {
+                if ( menuHelp->shown >= 0 ) {
                     if ( pad & 0x10 ) {
-                        Menu_OpenHelp( D_80011B74[D_8012F4A8[D_800D2C6C->icon].help],
-                                       D_800D2C58->icon != D_800D2C6C->icon
-                                           || D_800D2C64->shown == 0,
+                        Menu_OpenHelp( D_80011B74[mainMenuSprites[menuRing->icon].help],
+                                       menuState->icon != menuRing->icon
+                                           || menuHelp->shown == 0,
                                        24, 190, 272, 32, PANELF_INSTANT );
                     } else {
                         Menu_CloseHelp();
@@ -583,13 +587,13 @@ s32 Menu_RunMainMenu( s32 pad )
             break;
 
         case 2:
-            D_8012F4A8[D_800D2C6C->icon].flags &= ~( SPRF_GROW_H | SPRF_GROW_W | SPRF_FADE );
+            mainMenuSprites[menuRing->icon].flags &= ~( SPRF_GROW_H | SPRF_GROW_W | SPRF_FADE );
             D_800D2CB4 &= ~0x2;
-            Menu_SetSpriteBright( &D_8012F4A8[D_800D2C6C->icon], 0xFF, 0 );
-            Menu_SetSpriteSize( &D_8012F4A8[D_800D2C6C->icon], 0x12, 0x12 );
+            Menu_SetSpriteBright( &mainMenuSprites[menuRing->icon], 0xFF, 0 );
+            Menu_SetSpriteSize( &mainMenuSprites[menuRing->icon], 0x12, 0x12 );
             handled = 0;
-            for ( i = 0; i < D_800D2660; i++ ) {
-                win = D_8012F978[D_8012FA18[i]];
+            for ( i = 0; i < windowCount; i++ ) {
+                win = windowList[windowOrder[i]];
                 if ( !( win->flags & WINF_FOCUS ) ) {
                     continue;
                 }
@@ -603,9 +607,9 @@ s32 Menu_RunMainMenu( s32 pad )
                     if ( ret & WINR_CLOSE ) {
                         win->dispatch( WINMSG_CLOSE, win );
                     }
-                    if ( D_800D2F60 > 0 ) {
-                        D_800D2F60--;
-                        prev = D_801044F8[D_800D2F60];
+                    if ( windowStackDepth > 0 ) {
+                        windowStackDepth--;
+                        prev = windowStack[windowStackDepth];
                         prev->flags = WINF_SHOWN | WINF_FOCUS;
                     }
                 }
@@ -614,36 +618,36 @@ s32 Menu_RunMainMenu( s32 pad )
                     for ( ;; ) {
                         prev->flags &= ~WINF_FOCUS;
                         prev->dispatch( WINMSG_CLOSE, prev );
-                        if ( --D_800D2F60 < 0 ) {
+                        if ( --windowStackDepth < 0 ) {
                             break;
                         }
-                        prev = D_801044F8[D_800D2F60];
+                        prev = windowStack[windowStackDepth];
                     }
-                    D_800D2F60 = 0;
+                    windowStackDepth = 0;
                 }
                 if ( ret & WINR_EXIT ) {
                     Menu_CloseHelp();
-                    D_800D2C6C->state = 0;
+                    menuRing->state = 0;
                     for ( i = 0; i < 6; i++ ) {
-                        D_8012F4A8[i].flags &= ~SPRF_SHOWN;
+                        mainMenuSprites[i].flags &= ~SPRF_SHOWN;
                     }
                     D_800D2C50 &= ~0x8000005;
-                    for ( i = 0; i < D_800D2660; i++ ) {
-                        other = D_8012F978[D_8012FA18[i]];
+                    for ( i = 0; i < windowCount; i++ ) {
+                        other = windowList[windowOrder[i]];
                         if ( other->flags & WINF_SHOWN ) {
                             other->flags &= ~( WINF_SHOWN | WINF_FOCUS );
                             other->dispatch( WINMSG_CLOSE, other );
                         }
                     }
-                    D_800D2F60 = 0;
+                    windowStackDepth = 0;
                     pad &= ~0x28200000;
                 }
                 if ( ret & WINR_OPEN ) {
-                    if ( D_800D2F60 + 1 < D_800D2660 ) {
-                        next = &D_8012F738[ret & WINR_WINDOW_MASK];
-                        depth = D_800D2F60++;
+                    if ( windowStackDepth + 1 < windowCount ) {
+                        next = &mainMenuWindows[ret & WINR_WINDOW_MASK];
+                        depth = windowStackDepth++;
                         win->flags &= ~WINF_FOCUS;
-                        D_801044F8[depth] = win;
+                        windowStack[depth] = win;
                         next->menu = win->menu;
                         next->flags = ( ret & WINR_PASS_MASK ) | WINF_SHOWN | WINF_FOCUS;
                         next->dispatch( WINMSG_OPEN, next );
@@ -672,18 +676,18 @@ s32 Menu_RunMainMenu( s32 pad )
                                 if ( ret & WINR_CLOSE ) {
                                     win->dispatch( WINMSG_CLOSE, win );
                                 }
-                                if ( D_800D2F60 > 0 ) {
-                                    D_800D2F60--;
-                                    prev = D_801044F8[D_800D2F60];
+                                if ( windowStackDepth > 0 ) {
+                                    windowStackDepth--;
+                                    prev = windowStack[windowStackDepth];
                                     prev->flags = WINF_SHOWN | WINF_FOCUS;
                                 }
                             }
                             if ( ret & WINR_OPEN ) {
-                                if ( D_800D2F60 + 1 < D_800D2660 ) {
-                                    next = &D_8012F738[ret & WINR_WINDOW_MASK];
-                                    depth = D_800D2F60++;
+                                if ( windowStackDepth + 1 < windowCount ) {
+                                    next = &mainMenuWindows[ret & WINR_WINDOW_MASK];
+                                    depth = windowStackDepth++;
                                     win->flags &= ~WINF_FOCUS;
-                                    D_801044F8[depth] = win;
+                                    windowStack[depth] = win;
                                     next->menu = win->menu;
                                     next->flags = ( ret & WINR_PASS_MASK ) | WINF_SHOWN
                                                   | WINF_FOCUS;
@@ -699,9 +703,9 @@ s32 Menu_RunMainMenu( s32 pad )
                             if ( ret & WINR_CLOSE ) {
                                 win->dispatch( WINMSG_CLOSE, win );
                             }
-                            if ( D_800D2F60 > 0 ) {
-                                D_800D2F60--;
-                                prev = D_801044F8[D_800D2F60];
+                            if ( windowStackDepth > 0 ) {
+                                windowStackDepth--;
+                                prev = windowStack[windowStackDepth];
                                 prev->flags = WINF_SHOWN | WINF_FOCUS;
                             }
                         }
@@ -737,10 +741,10 @@ s32 Menu_RunMainMenu( s32 pad )
                 break;
             }
             if ( handled == 0 ) {
-                D_800D2C6C->state = 1;
-                D_800D2C6C->blink = 0;
+                menuRing->state = 1;
+                menuRing->blink = 0;
                 for ( i = 0; i < 6; i++ ) {
-                    Menu_SetSpriteBright( &D_8012F4A8[i], 0x80, 1 );
+                    Menu_SetSpriteBright( &mainMenuSprites[i], 0x80, 1 );
                 }
             }
             D_800D2CB4 |= 0x2;

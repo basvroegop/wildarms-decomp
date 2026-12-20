@@ -24,19 +24,19 @@ void func_800AEC78( u_long *ot, s32 buf )
     s32     j;
 
     Menu_SetDrawTarget( ot, &D_800DFF40 );
-    D_800D2554.unk_0 = -7;
-    Menu_Printf( 8, 8, D_800D2558, 0, D_80019A08[0] );
+    textSpacing.unk_0 = -7;
+    Menu_Printf( 8, 8, textColour, 0, D_80019A08[0] );
     for ( i = 0; i < 6; i++ ) {
-        Menu_Printf( 16, i * 13 + 32, D_800D2558, 0, D_80019A08[i + 1] );
+        Menu_Printf( 16, i * 13 + 32, textColour, 0, D_80019A08[i + 1] );
     }
     for ( i = 0; i < 2; i++ ) {
-        Menu_Printf( 80, i * 13 + 117, D_800D2558, 0, D_80019A08[i + 7] );
-        Menu_Printf( i * 64 + 82, 20, D_800D2558, 0, D_80019A08[i + 11] );
+        Menu_Printf( 80, i * 13 + 117, textColour, 0, D_80019A08[i + 7] );
+        Menu_Printf( i * 64 + 82, 20, textColour, 0, D_80019A08[i + 11] );
     }
     for ( i = 0; i < 6; i++ ) {
         for ( j = 0; j < 2; j++ ) {
-            Menu_Printf( j * 64 + 80, i * 13 + 32, D_800D2558, 0, D_80019A08[9] );
-            Menu_Printf( j * 64 + 136, i * 13 + 32, D_800D2558, 0, D_80019A08[10] );
+            Menu_Printf( j * 64 + 80, i * 13 + 32, textColour, 0, D_80019A08[9] );
+            Menu_Printf( j * 64 + 136, i * 13 + 32, textColour, 0, D_80019A08[10] );
         }
     }
     Menu_SetTPage( 0x3C0, 0x100 );
@@ -238,7 +238,7 @@ void func_800AF580( u_long *ot, s32 buf )
     s32     dy;
     s32     i;
 
-    if ( ( D_800D2FB4 & WORLD_MAP_MASK ) != 1 ) {
+    if ( ( worldMode & WORLD_MAP_MASK ) != 1 ) {
         scale = 10;
         dx = -24;
         dy = -26;
@@ -249,15 +249,15 @@ void func_800AF580( u_long *ot, s32 buf )
     }
     tile = &D_80104B88[15];
     SetSemiTrans( tile, ( D_801322B8.unk_0 >> 5 ) & 1 );
-    tile->x0 = D_800DFF40.rect.x + D_80133DD8.leader->body.x / scale + D_80134268.screenX + dx;
-    tile->y0 = D_800DFF40.rect.y + D_80133DD8.leader->body.z / scale + D_80134268.screenY + dy;
+    tile->x0 = D_800DFF40.rect.x + gameState.leader->body.x / scale + gameSettings.screenX + dx;
+    tile->y0 = D_800DFF40.rect.y + gameState.leader->body.z / scale + gameSettings.screenY + dy;
     AddPrim( ot, tile );
     tile = D_80104B88;
     for ( i = 0; i < 15; i++ ) {
         if ( ( func_80050E4C( i + 460 ) || ( D_800D2C4E & 0x22 ) )
-             && D_800186CC[i].unk_1 == ( D_800D2FB4 & WORLD_MAP_MASK ) - 1 ) {
-            tile->x0 = D_800DFF40.rect.x + D_800186CC[i].unk_2 / scale + D_80134268.screenX + dx;
-            tile->y0 = D_800DFF40.rect.y + D_800186CC[i].unk_4 / scale + D_80134268.screenY + dy;
+             && D_800186CC[i].unk_1 == ( worldMode & WORLD_MAP_MASK ) - 1 ) {
+            tile->x0 = D_800DFF40.rect.x + D_800186CC[i].unk_2 / scale + gameSettings.screenX + dx;
+            tile->y0 = D_800DFF40.rect.y + D_800186CC[i].unk_4 / scale + gameSettings.screenY + dy;
             AddPrim( ot, tile );
             tile++;
         }

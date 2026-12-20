@@ -1,4 +1,4 @@
-// 4F968.h -- what 4F968.c defines: the menu pages that edit the settings block D_80134268
+// 4F968.h -- what 4F968.c defines: the menu pages that edit the settings block gameSettings
 
 #ifndef MAIN_4F968_H
 #define MAIN_4F968_H

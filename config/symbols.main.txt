@@ -1146,7 +1146,7 @@ D_800C8978_rects = 0x800C8978; // type:RECT size:0x0
 D_800C8AB8_rects = 0x800C8AB8; // type:RECT size:0x0
 D_800C8AD0_rects = 0x800C8AD0; // type:RECT size:0x0
 D_800C8990 = 0x800C8990; // size:0x10
-// in 472B0_tail, after D_800C885C[12]: three offsets by party size that func_80059A3C (48D0C) adds
+// in 472B0_tail, after mainMenuWindowDescs[12]: three offsets by party size that func_80059A3C (48D0C) adds
 D_800C892C = 0x800C892C; // size:0xC
 // 827E4 and 83188 .data and .sdata: the empty rect lists of the windows without panels (zero-length RECT
 // arrays at the address of the handler table after each)
@@ -1209,6 +1209,108 @@ D_800D29B4 = 0x800D29B4; // type:RECT size:0x8
 // rest_bss: main()'s display masks and buffer (11D28.h unk80104F00_t, decision M); named here so that
 // the overlays (ut0 func_801B9E5C) link it. No size: main's asm keeps its own labels
 D_80104F00 = 0x80104F00;
+
+// ===== Game globals with invented names (R7) =====
+// Names from what the code does, not from evidence in the binary (there are no symbols); no size,
+// so that the asm keeps its labels inside the objects. lowerCamel without prefix (AGENTS.md, Naamgeving)
+gameState = 0x80133DD8;
+fldPlayer = 0x80132308;
+gameSettings = 0x80134268;
+fldView = 0x8012CD38;
+viewMotion = 0x80120240;
+viewW = 0x800D3064;
+viewH = 0x800D3066;
+viewCols = 0x800D3052;
+viewRows = 0x800D3058;
+drawCols = 0x800D2C6A;
+drawRows = 0x800D2C72;
+gridCols = 0x800D2C70;
+gridRows = 0x800D2C78;
+scaleX = 0x800D2C48;
+scaleY = 0x800D2C4C;
+projDist = 0x800D3068;
+scrollBounds = 0x800D2E88;
+cullLeft = 0x800D2FE0;
+cullRight = 0x800D2FE2;
+cullTop = 0x800D2FE4;
+cullBottom = 0x800D2FE8;
+cullWin0Left = 0x800D2FE6;
+cullWin0Right = 0x800D2FF0;
+cullWin0Top = 0x800D2FF2;
+cullWin0Bottom = 0x800D2FFA;
+cullWin1Left = 0x800D2FF8;
+cullWin1Right = 0x800D2FFC;
+cullWin1Top = 0x800D2FFE;
+cullWin1Bottom = 0x800D3008;
+fldLayers = 0x80120280;
+layerBorders = 0x80104748;
+layerGrids = 0x801136C0;
+layerPoints = 0x800E05F0;
+worldMode = 0x800D2FB4;
+worldRegion = 0x800D2FB6;
+currentRect = 0x800D2FC0;
+menuState = 0x800D2C58;
+mainMenuState = 0x801176B8;
+battleMenuState = 0x80117698;
+menuRing = 0x800D2C6C;
+mainMenuRing = 0x800D2E04;
+partyMenuRing = 0x800D2E0C;
+battleMenuRing = 0x800D2DF4;
+battleMenuRingSound = 0x800D2DFA;
+mainMenuWindows = 0x8012F738;
+mainMenuWindowDescs = 0x800C885C;
+mainMenuIcons = 0x800C87F0;
+mainMenuSprites = 0x8012F4A8;
+mainMenuSpritePrims = 0x800DC548;
+mainMenuHelp = 0x801176F8;
+menuHelp = 0x800D2C64;
+textBox = 0x8012CC18;
+textBoxList = 0x8012CB50;
+windowCount = 0x800D2660;
+windowList = 0x8012F978;
+windowOrder = 0x8012FA18;
+windowStackDepth = 0x800D2F60;
+windowStack = 0x801044F8;
+panelList = 0x8012CF20;
+panelCount = 0x800D2658;
+spriteList = 0x8012F2C0;
+spriteCount = 0x800D265C;
+drawOt = 0x800D29D8;
+drawPanel = 0x800D29DC;
+spriteX = 0x800D2CB0;
+spriteY = 0x800D2CB8;
+windowX = 0x800D2CF0;
+windowY = 0x800D2CFC;
+glyphVramX = 0x800D2EE2;
+glyphVramY = 0x800D2EE4;
+glyphStepX = 0x800D2EC6;
+glyphStepY = 0x800D2ED8;
+glyphW = 0x800D2F94;
+glyphH = 0x800D2F82;
+panelStateHandlers = 0x800C87D4;
+panelStyles = 0x800C87BC;
+leaderTrailX = 0x8012DA28;
+leaderTrailZ = 0x8012DA68;
+leaderId = 0x800D3038;
+leaderSpeed = 0x800D2D4E;
+shakeOffsets = 0x800C7620;
+padHeld = 0x800D3018;
+padHeldLast = 0x800D2FC8;
+mainJmpBuf = 0x8012CBE8;
+textSpacing = 0x800D2554;
+textColour = 0x800D2558;
+fldLayerCount = 0x800D2D14;
+areaLeft = 0x800D2C8C;
+areaTop = 0x800D2C90;
+areaCols = 0x800D3054;
+areaRows = 0x800D3040;
+textBoxRects = 0x800D2F90;
+textBoxColour = 0x800D2F9C;
+pendingStartCount = 0x800D2F80;
+pendingStartKinds = 0x801176E8;
+pendingStartFlags = 0x801176D8;
+pendingStartActors = 0x8011FB18;
+scriptReturnStack = 0x8012D060;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window

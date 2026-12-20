@@ -35,13 +35,18 @@ header the units of one subsystem share. Unit headers take the unit's placeholde
 (`48D0C.h` for `48D0C.c`), so a unit and its header are renamed together once the unit gets
 its `prefix_topic.c` name.
 
+Globals with a clear role have invented lowerCamel names without prefix (R7; `gameState`,
+`fldView`, `mainMenuWindows`), given in `config/symbols.main.txt` ("Game globals with invented
+names") so that the asm, the overlays and the boot/opening stand-ins use them too. The others
+keep their `D_` placeholder until their role is clear.
+
 ## The headers
 
 | header | holds | owner |
 |---|---|---|
 | `main.h` | the umbrella: includes the subsystem headers, then the unit headers in link order | shared-headers lane |
-| `menu_window.h` | panels, windows (`menuPanel_t`, `menuWindow_t`, `menuWindowHandler_t`), window descriptors, menu icons and sprites, the text box; the empty panel list `D_800D29E0_panels`, the window list and stack, `D_8012F738`; all 41554 prototypes | 41554 (the window system); shared types: shared-headers lane |
-| `game_state.h` | the step macros `STEP_UP`/`STEP_DOWN` (13CAC, 41554), the game state `D_80133DD8` (`gameState_t`, the party `gameParty_t`, the characters `gameChar_t`, lists, the per-character places `fldPlace_t` and the vehicles `gameVehicle_t`), the party list `D_80134BD8`, the settings `D_80134268`, the GTE view `view_t`, the field layers `fldLayer_t` with their tiles, grids and borders (`fldTile_t`, `fldLayerGrid_t`, `fldBorder_t`, the `LAYERF_*` flags), the view and screen constants (`FLD_*`, `SCREEN_*`), the actors' bodies and animations (`fldBody_t`, `fldAnim_t`), the player `fldPlayer_t`, the script and map block `D_8012D108` with the map record types it points at (rectangles, areas, actor definitions, sounds) and the inline accessor `Fld_GetRect`, the current rectangle `D_800D2FC0`, the colour fade `D_8011FB28`, the mouse and controller block `D_8012D228`, the screen (`D_80120230`, `D_80120240`, `D_80120340`), the message block `D_8010DFB8`, the menu state (`D_800D2C58`, `menuState_t`, and the icon rings `menuRing_t`), the item list and the menu globals the menu units share | open (bss commons); shared-headers lane |
+| `menu_window.h` | panels, windows (`menuPanel_t`, `menuWindow_t`, `menuWindowHandler_t`), window descriptors, menu icons and sprites, the text box; the empty panel list `D_800D29E0_panels`, the window list and stack, `mainMenuWindows`; all 41554 prototypes | 41554 (the window system); shared types: shared-headers lane |
+| `game_state.h` | the step macros `STEP_UP`/`STEP_DOWN` (13CAC, 41554), the game state `gameState` (`gameState_t`, the party `gameParty_t`, the characters `gameChar_t`, lists, the per-character places `fldPlace_t` and the vehicles `gameVehicle_t`), the party list `D_80134BD8`, the settings `gameSettings`, the GTE view `view_t`, the field layers `fldLayer_t` with their tiles, grids and borders (`fldTile_t`, `fldLayerGrid_t`, `fldBorder_t`, the `LAYERF_*` flags), the view and screen constants (`FLD_*`, `SCREEN_*`), the actors' bodies and animations (`fldBody_t`, `fldAnim_t`), the player `fldPlayer_t`, the script and map block `D_8012D108` with the map record types it points at (rectangles, areas, actor definitions, sounds) and the inline accessor `Fld_GetRect`, the current rectangle `currentRect`, the colour fade `D_8011FB28`, the mouse and controller block `D_8012D228`, the screen (`D_80120230`, `viewMotion`, `D_80120340`), the message block `D_8010DFB8`, the menu state (`menuState`, `menuState_t`, and the icon rings `menuRing_t`), the item list and the menu globals the menu units share | open (bss commons); shared-headers lane |
 | `game_tables.h` | the const game tables 0x80011A90-0x8001E50C and their record types; the fonts in the zero table 0x8001F110-0x80020910 | open (unattributed rodata); shared-headers lane |
 | `btl_local.h` | the battle context, group, unit and command types, the context's state record and number records, `Btl_SetState`, the shared battle objects (`D_800D2DB8`, `D_800D2C3C`, ...), the battle overlay prototypes | the battle units together; shared-headers lane |
 | `mouse.h` | the PsyQ 3.0 mouse library (`MOUSE.OBJ`), which no SDK header declares: `InitMouse`, `RangeMouse`, `SenseMouse`, `SetMouse`, `MouseRead` and its record `mouseRead_t` (an R6 exception) | shared-headers lane |
@@ -52,7 +57,7 @@ its `prefix_topic.c` name.
 | `51BE4.h` | the sound driver: the XA track and music track records, the VAB and voice tables (its sound records are in `game_state.h`) | 51BE4 |
 | `53710.h`, `53D38.h` | the printer's number buffer and texture page; the LZSS stream | the unit |
 | `1E30C.h` | the VRAM transfer queue, the animated tiles (`D_80104648`) and the colour tables (`D_8012FA58`) | 1E30C |
-| `13CAC.h` | its prototypes, the five-point polyline `lineF5_t` and its `setLineF5`, the two records at `D_80120280` (their type is in `game_state.h`), the draw areas `D_80120268`, the records at `D_8012D288` | 13CAC |
+| `13CAC.h` | its prototypes, the five-point polyline `lineF5_t` and its `setLineF5`, the two records at `fldLayers` (their type is in `game_state.h`), the draw areas `D_80120268`, the records at `D_8012D288` | 13CAC |
 | `281D4.h` | the actor records and `func_8003ADE8` (the actor definitions and areas the map points at are in `game_state.h`) | 281D4 |
 | `2D704.h` | its prototypes | 2D704 |
 | `33EE8.h` | the character, entry and list helpers | 33EE8 |

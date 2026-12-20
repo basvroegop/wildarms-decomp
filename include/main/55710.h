@@ -188,7 +188,7 @@ u_long *func_8006760C( s32 kind, s32 id );          // the loaded file id of kin
 void func_80067698( void );
 void func_80067714( UnkCtx_80071C48 *ctx );
 void func_800677E8( UnkCtx_80071C48 *ctx );
-void func_800678BC( UnkCtx_80071C48 *ctx );     // sets ctx->unk_7514..unk_751C from D_80134268
+void func_800678BC( UnkCtx_80071C48 *ctx );     // sets ctx->unk_7514..unk_751C from gameSettings
 void func_800678EC( UnkCtx_80071C48 *ctx );     // clears all of ctx, sets up its pools (btl_local.h)
 s32  func_80067B5C( UnkCtx_80071C48 *ctx );     // sets up the field model
 void func_80067CB4( void );

@@ -883,7 +883,7 @@ void func_8006DEFC( s16 arg0, s16 arg1 )
 func_8006DF14
 
 The picture for D_800D2EC4 (its entry of 55710's D_800C8BCC). Without flag 0x80 of D_800D2C4E,
-the byte at 0x801F8000; 0xFF and 0xFE pick by D_80133DD8.unk_6 (below 2: by the player's unk_18
+the byte at 0x801F8000; 0xFF and 0xFE pick by gameState.unk_6 (below 2: by the player's unk_18
 low nibble, though pics has eight entries; 0xFE then 11 below 32, else 8 or 9 at random); 0xFF
 from 2 on is 0, and an id past 66 wraps to 0. An int: retail returns the table word and the
 random pick unextended. 0x801F8000 is the buffer 13CAC loads an EXE header into (func_80024F48)
@@ -898,16 +898,16 @@ s32 func_8006DF14( void )
         return *given;
     }
     if ( D_800D2EC4 == 0xFF ) {
-        if ( D_80133DD8.unk_6 >= 2 ) {
+        if ( gameState.unk_6 >= 2 ) {
             return 0;
         }
-        return pics[D_80133DD8.player->attr & 0xF];
+        return pics[gameState.player->attr & 0xF];
     }
     if ( D_800D2EC4 == 0xFE ) {
-        if ( D_80133DD8.unk_6 < 2 ) {
-            return pics[D_80133DD8.player->attr & 0xF];
+        if ( gameState.unk_6 < 2 ) {
+            return pics[gameState.player->attr & 0xF];
         }
-        if ( D_80133DD8.unk_6 < 32 ) {
+        if ( gameState.unk_6 < 32 ) {
             return 11;
         }
         return rand() % 2 + 8;
@@ -1447,7 +1447,7 @@ void func_8006F3B4( UnkUnit_80071C48 *unit )
     unit->unk_128->unk_0 = 0xFF;
     unit->unk_128->unk_1 = 0;
     if ( unit->unk_4 != NULL || unit->unk_8->unk_2C[0][5] == 0 ) {
-        D_800D2DF4.sound = -1;
+        battleMenuRing.sound = -1;
     }
     for ( i = 0; i < 8; i++ ) {
         if ( unit->unk_8->unk_74[i] != 0 && ( unit->unk_8->unk_6C[i] == 0xFF || i == 7 ) ) {
@@ -2344,7 +2344,7 @@ func_800711E0
 The party's status window: per party slot (in reverse for the settings 1 and 3) the state
 icons of unit unk_1D at state 0, the D_80114CFC panel at state 1 (for D_80114D00 frames), then
 the names and the two value pairs of the characters at state 0. The store to the text spacing
-D_800D2554 stays above the loads of ch->unk_4/unk_6 because D_800D2554 is an aggregate
+textSpacing stays above the loads of ch->unk_4/unk_6 because textSpacing is an aggregate
 (10770.h). buf, the frame's buffer, is not read: its only caller (func_8006A718, 55710) passes
 it in $a2
 ================
@@ -2366,7 +2366,7 @@ void func_800711E0( menuPanel_t *panel, u_long *ot, s32 buf )
 
     ctx = D_800D2DB8;
     Menu_SetDrawTarget( ot, panel );
-    order = D_800D2878 >= 0 ? D_800D2878 : D_80134268.unk_1;
+    order = D_800D2878 >= 0 ? D_800D2878 : gameSettings.unk_1;
     last = D_800D2E68 - 1;
     if ( order == 3 || order == 1 ) {
         first = last;
@@ -2412,16 +2412,16 @@ void func_800711E0( menuPanel_t *panel, u_long *ot, s32 buf )
     slot = first;
     for ( i = 0; i < D_800D2E68; i++ ) {
         id = D_80134BD8.ids[slot];
-        ch = &D_80133DD8.chars[id];
+        ch = &gameState.chars[id];
         if ( D_80114CFC[id] == 0 ) {
-            D_800D2554.unk_0 = -8;
+            textSpacing.unk_0 = -8;
             colour = func_80045FEC( ch );
             if ( ch->unk_2E != 0 && ( D_800D2EDA & 0x1 ) && ( D_800D2EDA & 0x6 ) != 0x6
                  && ( D_800D2A50 & 1 ) ) {
-                colour = D_800D2558;
+                colour = textColour;
             }
             Menu_Printf( D_800C8F98[last][i] + 4, 1, colour, 0, D_800D2854, D_80011ABC[id] );
-            D_800D2554.unk_0 = 6;
+            textSpacing.unk_0 = 6;
             Menu_Printf( D_800C8F98[last][i] + 16, 14, func_800716BC( ch->hp, ch->maxHp ), 1,
                          D_800D2858, ch->hp );
             Menu_Printf( D_800C8F98[last][i] + 56, 14, func_800716BC( ch->mp, ch->maxMp ), 1,

@@ -108,13 +108,13 @@ extern u8               *D_800D25D4;
 extern void             **D_800D25D8;
 extern u8               *D_800D25DC;
 extern s32              D_800D25E0[2];      // .sdata: only [0] is used yet
-extern s16              D_800D2E88[4];      // .sbss common: the bounds of Fld_EnterRect's
+extern s16              scrollBounds[4];    // .sbss common: the bounds of Fld_EnterRect's
                                             // rectangle, x0, z0, x1, z1 ([1].. absolute)
 extern void             *D_800D2E60;        // .sbss commons: the last result of func_80025208,
 extern s32              D_800D2C98;         // the image records loaded + 6 (12B34 sets it),
 extern s32              D_800D2EF8;         // and the last 400..499 resource and its entry
 extern s32              D_800D2F00;
-extern u8               D_800D2D14;         // .sbss common: records used in D_80120280
+extern u8               fldLayerCount;      // .sbss common: records used in fldLayers
 extern s32              D_800D2EF0;         // .sbss common
 extern s32              D_800D2F30;         // .sbss common
 extern u8               D_800D2F40;         // .sbss common: the colour func_800268DC keeps
@@ -137,11 +137,11 @@ extern lineF5_t         D_8012D670[2][2];   // the outline of each D_8012D288 wi
                                             // buffer
 extern DR_AREA          D_8011FE20[2];      // func_8002EBBC
 extern unk8012D0B0_t    D_8012D0B0;
-extern fldLayer_t       D_80120280[2];      // the .bss of the records is not split yet
+extern fldLayer_t       fldLayers[2];       // the .bss of the records is not split yet
 extern DR_AREA          D_80120268[2];      // the draw areas of func_8002E9D8, per frame buffer
 extern unk8012D288_t    D_8012D288[];
-extern fldBorder_t      D_80104748[2];      // per D_80120280 record
-// per D_80120280 record and frame buffer ([layer][buf]): counts of the layer drawing
+extern fldBorder_t      layerBorders[2];     // per fldLayers record
+// per fldLayers record and frame buffer ([layer][buf]): counts of the layer drawing
 // (Fld_DrawLayer, Fld_DrawLayerGlow, Fld_DrawWorldLayer); Fld_PlaceWindowGrid clears layer 1's
 // (placeholder names, R7; owners open: rest_bss)
 extern s32              D_8012D750[2][2];
@@ -160,8 +160,8 @@ extern s32              D_8012DB00[3][2];
 extern s32              D_8012D848[3][2];
 
 // read only by this unit's C so far (owners open)
-extern u32              D_800D3018;         // the buttons held (func_800258F4)
-extern u32              D_800D2FC8;         // last frame's D_800D3018
+extern u32              padHeld;            // the buttons held (func_800258F4)
+extern u32              padHeldLast;        // last frame's padHeld
 extern s32              D_800D2FEC;         // func_800256DC of them
 extern s32              D_800D2F64;         // func_800258EC of the buttons pressed
 extern s32              D_800D2F68;
@@ -178,14 +178,14 @@ extern POLY_FT4         D_800F7F28[2][2][315];  // semi-transparent
 extern u8               D_8010E1B8[2][2][315];
 extern POLY_FT4         D_80106538[2][2][196];
 extern u8               D_8010EB20[2][2][196];
-extern fldLayerGrid_t D_801136C0[2];      // the layers' grid points (fldLayer_t.unk_38)
-extern DVECTOR          D_800E05F0[2][353]; // their screen points (fldLayer_t.unk_3C)
+extern fldLayerGrid_t layerGrids[2];      // the layers' grid points (fldLayer_t.unk_38)
+extern DVECTOR          layerPoints[2][353]; // their screen points (fldLayer_t.unk_3C)
 extern unk8010E7C0_t    D_8010E7C0[2];      // .bss: per frame buffer
-extern view_t           D_8012CD38;         // the view main hands to Gfx_SetView (10770)
+extern view_t           fldView;            // the view main hands to Gfx_SetView (10770)
 extern u16              *D_800D2EDC;        // .sbss common; 123A8 reaches it through $gp
-extern s16              D_800D2C70;         // .sbss commons: the layer grid's columns,
-extern s16              D_800D2C78;         // its rows - 1
-extern s16              D_800D3058;         // and the period of Fld_ProjectLayer's wave
+extern s16              gridCols;           // .sbss commons: the layer grid's columns,
+extern s16              gridRows;           // its rows - 1
+extern s16              viewRows;           // and the period of Fld_ProjectLayer's wave
 
 //
 // 13CAC.c

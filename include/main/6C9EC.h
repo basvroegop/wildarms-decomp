@@ -100,7 +100,7 @@ void func_80080800( UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
 void func_8008086C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 void func_800808A8( UnkUnit_80071C48 *unit, s32 arg1 );
 s32  func_800808E0( UnkUnit_80071C48 *unit, s32 kind );
-void func_80080B90( void );        // party slots' D_80133DD8.unk_414 from D_800D2CAC
+void func_80080B90( void );        // party slots' gameState.unk_414 from D_800D2CAC
 s32  func_80080BD4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 flags );   // no value (implicit int)
 void func_80080D0C( UnkCtx_80071C48 *ctx, s32 group, s32 slot, s32 kind );
 void func_80080EC4( UnkCtx_80071C48 *ctx, s32 group, s32 slot );

@@ -1,13 +1,13 @@
 // 515FC.c -- the Tools window (handlers D_800C8B14); placeholder unit name (R7; boundary
 // evidence in reports/units.md)
 
-#define D_800D2E0C_AS_FIELDS    /* decision N: see 472B0.h */
+#define PARTY_MENU_RING_AS_FIELDS /* decision N: see 472B0.h */
 #include "common.h"
 #include "main/main.h"
 
-// BUG: this unit was compiled against a loose byte at D_800D2E0C + 6 (the low byte of the record's
-// sound field unk_6), not the record (decision N in AGENTS.md): retail reads and writes it with
-// lbu/sb, which no access to the s16 member gives
+// BUG: this unit was compiled against a loose byte at partyMenuRing + 6 (the low byte of the
+// record's sound field unk_6), not the record (decision N in AGENTS.md): retail reads and writes it
+// with lbu/sb, which no access to the s16 member gives
 extern u8               D_800D2E12;     // RULE-EXCEPTION: R2, decision N (see above)
 
 /*
@@ -23,7 +23,7 @@ void func_8006210C( menuWindow_t *win, s32 arg1, s32 arg2, menuPanel_t *panels, 
     char *str;
 
     win->mode = page;
-    win->cursor[0] = D_80133DD8.chars[win->mode].unk_0;
+    win->cursor[0] = gameState.chars[win->mode].unk_0;
     win->cursor[1] = -1;
     Menu_OpenWindow( win, D_800D29E0_panels, 0 );
 
@@ -31,7 +31,7 @@ void func_8006210C( menuWindow_t *win, s32 arg1, s32 arg2, menuPanel_t *panels, 
     if ( func_80050E4C( win->mode + 500 ) ) {
         str = D_80017FAC[1];
     } else {
-        str = D_80018198[D_80133DD8.unk_434[win->mode]];
+        str = D_80018198[gameState.unk_434[win->mode]];
     }
     Menu_DrawText( str, 320, win->mode * 16 + 288, 15, 0, 0x303 );
 }
@@ -66,7 +66,7 @@ s32 func_8006221C( menuWindow_t *win )
     tool = -1;
     show = 0;
     n = 0;
-    ch = &D_80133DD8.chars[win->mode];
+    ch = &gameState.chars[win->mode];
     for ( i = 0; i < 4; i++ ) {
         if ( ch->unk_2F[i] != 0xFF ) {
             n++;
@@ -122,7 +122,7 @@ void func_800623DC( menuWindow_t *win, u_long *ot )
     if ( panel->state == PANEL_OPEN ) {
         Menu_SetDrawTarget( ot, panel );
         count = 0;
-        chr = &D_80133DD8.chars[win->mode];
+        chr = &gameState.chars[win->mode];
         for ( i = 0; i < 4; i++ ) {
             if ( chr->unk_2F[i] != 0xFF ) {
                 count++;
@@ -133,8 +133,8 @@ void func_800623DC( menuWindow_t *win, u_long *ot )
             Menu_DrawSprt( 36, 12, 32, 8, 112, 0, 0x3C0, 0x107 );
             Menu_SetTPage( 0x380, 0x100 );
             if ( count ) {
-                D_800D2554.unk_0 = -8;
-                Menu_Printf( 68, 9, D_800D2558, 0, D_80017FD0[chr->unk_2F[win->cursor[0]]] );
+                textSpacing.unk_0 = -8;
+                Menu_Printf( 68, 9, textColour, 0, D_80017FD0[chr->unk_2F[win->cursor[0]]] );
                 Menu_SetTPage( 0x3C0, 0x100 );
             }
             for ( i = 0; i < 4; i++ ) {

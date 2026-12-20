@@ -183,8 +183,8 @@ void func_801B0AD4( u_long *ot, s32 buf )
     }
 
     if ( D_801BFA02 == 0 && D_801BFA1E == 111 ) {
-        D_800D2554.unk_0 = -7;
-        Menu_Printf( 8, 0x10, D_800D2558, 0, D_800195B0[18] );
+        textSpacing.unk_0 = -7;
+        Menu_Printf( 8, 0x10, textColour, 0, D_800195B0[18] );
         Menu_SetTPage( 0x3C0, 0x100 );
         Menu_DrawSprt( 0x43, 0x10, 0x54, 0xC, 0xC, 0xF4, 0x3C0, 0x10F );
         Menu_SetTPage( 0x100, 0x1F4 );
@@ -307,10 +307,10 @@ void func_801B0AD4( u_long *ot, s32 buf )
     D_801BE4A4 = ( D_801BE4A4 + 0x10 ) & 0xFFF;
     D_801BE4A8 = ( D_801BE4A8 + 0x18 ) & 0xFFF;
     D_801BE4AC = ( D_801BE4AC + 0x18 ) & 0xFFF;
-    setXY4( poly, D_80134268.screenX, D_80134268.screenY,
-            D_80134268.screenX + 320, D_80134268.screenY,
-            D_80134268.screenX, D_80134268.screenY + 240,
-            D_80134268.screenX + 320, D_80134268.screenY + 240 );
+    setXY4( poly, gameSettings.screenX, gameSettings.screenY,
+            gameSettings.screenX + 320, gameSettings.screenY,
+            gameSettings.screenX, gameSettings.screenY + 240,
+            gameSettings.screenX + 320, gameSettings.screenY + 240 );
     AddPrim( ot + 1, poly );
     SetDrawMode( &D_800DFF28[buf], 1, 1, GetTPage( 0, 1, 0x180, 0x100 ), &D_800D2548 );
     AddPrim( ot + 1, &D_800DFF28[buf] );
