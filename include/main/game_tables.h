@@ -56,7 +56,7 @@ typedef struct {
     itemDefHalf_t   unk_2;          // half: bit 0 used up (Game_UseUpItem), bits 1-2 tested by
                                     // func_800950E4, bits 3-7 a field; byte[1]: a status mask
                                     // (Spell_Field), with unk_4..unk_7 or-ed into a battle
-                                    // unit's unk_F0..unk_F4 (func_80080018)
+                                    // unit's attackElements..nullElements (func_80080018)
     u8              unk_4;
     u8              unk_5;
     u8              unk_6;

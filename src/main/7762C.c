@@ -1033,7 +1033,7 @@ s32 func_80089688( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             }
             func_8009DD08( ctx, -1, 1 );
             Btl_UseArmBullet( ctx );
-            if ( target->unk_154 != -1 && act3 != NULL ) {
+            if ( target->hitAmount != -1 && act3 != NULL ) {
                 act3( ctx, unit, target, 0 );
             }
         }
@@ -1140,7 +1140,7 @@ s32 func_80089A50( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
                 func_8009DD08( ctx, -1, 1 );
             }
             Btl_UseArmBullet( ctx );
-            if ( target->unk_154 != -1 && act3 != NULL ) {
+            if ( target->hitAmount != -1 && act3 != NULL ) {
                 act3( ctx, unit, target, 0 );
             }
         }

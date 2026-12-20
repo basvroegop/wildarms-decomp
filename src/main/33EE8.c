@@ -1463,7 +1463,7 @@ s32 Game_UseCureItem( s32 id, s32 mode, s32 target )
                     unit->chr->hp = unit->chr->maxHp;
                 }
                 func_800700E4( unit );
-                ctx->party->unit[i].unk_154 = unit->chr->hp - oldHp;
+                ctx->party->unit[i].hitAmount = unit->chr->hp - oldHp;
                 func_8007DDBC( 5, 4, i );
             }
             oldMp = unit->chr->mp;
@@ -1477,7 +1477,7 @@ s32 Game_UseCureItem( s32 id, s32 mode, s32 target )
                 }
                 func_80070160( unit );
                 if ( e->stats[0] == 0 ) {
-                    ctx->party->unit[i].unk_154 = unit->chr->mp - oldMp;
+                    ctx->party->unit[i].hitAmount = unit->chr->mp - oldMp;
                     func_8007DDBC( 5, 4, i );
                 }
             }
@@ -2057,7 +2057,7 @@ s32 Spell_Heal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
             result = 0;
         }
         if ( id != 0x27 && id != 0x58 ) {
-            unit->unk_154 = Btl_AddHp( unit, result );
+            unit->hitAmount = Btl_AddHp( unit, result );
             func_8007DDBC( 5, group, slot );
             func_8007012C( unit );
         }
@@ -2253,7 +2253,7 @@ s32 Spell_Revive( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     if ( unit->hp > unit->maxHp ) {
         unit->hp = unit->maxHp;
     }
-    unit->unk_154 = unit->hp - old;
+    unit->hitAmount = unit->hp - old;
     func_8007DDBC( 5, group, slot );
     func_8007012C( unit );
     if ( unit->chr != NULL ) {
@@ -2931,7 +2931,7 @@ s32 Spell_Eraser( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 Spell_LifeDrain
 
 spellFns handler: gives unit a share of what the acting unit lacks of its unk_10 (half of it
-over group's unit count, plus 1, at most unit->unk_C), kept in both units' unk_154; 1
+over group's unit count, plus 1, at most unit->unk_C), kept in both units' hitAmount; 1
 ================
 */
 s32 Spell_LifeDrain( btlUnit_t *unit, s32 id, s32 group )
@@ -2952,11 +2952,11 @@ s32 Spell_LifeDrain( btlUnit_t *unit, s32 id, s32 group )
     if ( n < share ) {
         share = n;
     }
-    if ( actor->hp + actor->unk_154 + share > actor->maxHp ) {
-        share = lack - actor->unk_154;
+    if ( actor->hp + actor->hitAmount + share > actor->maxHp ) {
+        share = lack - actor->hitAmount;
     }
-    unit->unk_154 = share;
-    actor->unk_154 += share;
+    unit->hitAmount = share;
+    actor->hitAmount += share;
     return 1;
 }
 
@@ -3010,15 +3010,15 @@ s32 Spell_MpDrain( btlUnit_t *unit, s32 id, s32 group )
     if ( n < share ) {
         share = n;
     }
-    if ( actor->mp + actor->unk_154 + share > actor->maxMp ) {
-        share = actor->maxMp - actor->mp - actor->unk_154;
+    if ( actor->mp + actor->hitAmount + share > actor->maxMp ) {
+        share = actor->maxMp - actor->mp - actor->hitAmount;
     }
-    unit->unk_154 = share;
+    unit->hitAmount = share;
     func_8007DDBC( 4, unit->group, unit->slot );
-    unit->mp -= unit->unk_154;
+    unit->mp -= unit->hitAmount;
     func_800701A8( unit );
-    unit->unk_154 = 0;
-    actor->unk_154 += share;
+    unit->hitAmount = 0;
+    actor->hitAmount += share;
     return 1;
 }
 
@@ -3026,12 +3026,12 @@ s32 Spell_MpDrain( btlUnit_t *unit, s32 id, s32 group )
 ================
 Spell_Attack
 
-D_800C83xx handler: the unit's unk_154 from func_80081D3C with flag 1; 1
+D_800C83xx handler: the unit's hitAmount from func_80081D3C with flag 1; 1
 ================
 */
 s32 Spell_Attack( btlUnit_t *unit )
 {
-    unit->unk_154 = func_80081D3C( btlCtx, unit, 1 );
+    unit->hitAmount = func_80081D3C( btlCtx, unit, 1 );
     return 1;
 }
 
@@ -3232,7 +3232,7 @@ s32 Spell_Heavy( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 func_8004A338
 
 spellFns handler: when Spell_TryState sets state bit 9 of unit, func_80080EC4 shows it and
-unk_154 takes the unit's unk_C, else -1
+hitAmount takes the unit's unk_C, else -1
 ================
 */
 void func_8004A338( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -3242,9 +3242,9 @@ void func_8004A338( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     ctx = btlCtx;
     if ( Spell_TryState( unit, id, UST_DOWN ) ) {
         func_80080EC4( ctx, group, slot );
-        unit->unk_154 = unit->hp;
+        unit->hitAmount = unit->hp;
     } else {
-        unit->unk_154 = -1;
+        unit->hitAmount = -1;
     }
 }
 
@@ -3332,7 +3332,7 @@ s32 Btl_CastSpell( btlCtx_t *ctx )
         return 1;
     }
     if ( id == 0x33 || id == 0x3C ) {
-        actor->unk_154 = 0;
+        actor->hitAmount = 0;
     }
     if ( id == 6 || id == 7 || id == 0x29 ) {
         result = spellFns[id]( actor, id, actor->cmd->targetGroup, actor->cmd->targetSlot );
@@ -3381,8 +3381,8 @@ s32 Btl_CastSpell( btlCtx_t *ctx )
         }
         if ( id == 0x33 ) {
             func_8007DDBC( 5, actor->group, actor->slot );
-            actor->hp += actor->unk_154;
-            actor->unk_154 = 0;
+            actor->hp += actor->hitAmount;
+            actor->hitAmount = 0;
             func_8007012C( actor );
             if ( actor->chr != NULL ) {
                 func_8006D880( ctx, actor->slot );
@@ -3390,8 +3390,8 @@ s32 Btl_CastSpell( btlCtx_t *ctx )
         }
         if ( id == 0x3C ) {
             func_8007DDBC( 5, actor->group, actor->slot );
-            actor->mp += actor->unk_154;
-            actor->unk_154 = 0;
+            actor->mp += actor->hitAmount;
+            actor->hitAmount = 0;
             func_800701A8( actor );
         }
     }
@@ -3405,7 +3405,7 @@ s32 Btl_CastSpell( btlCtx_t *ctx )
 Spell_AbsorbMp
 
 spellFns handler: raises unit's unk_14 by the spellDefs entry of id, to its unk_18 at most;
-func_8007DDBC kind 5 shows the rise (unk_154 for the call), then func_800701A8 and
+func_8007DDBC kind 5 shows the rise (hitAmount for the call), then func_800701A8 and
 func_80089394 on its btlObjs record; 1
 ================
 */
@@ -3420,9 +3420,9 @@ s32 Spell_AbsorbMp( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
     if ( unit->mp > unit->maxMp ) {
         unit->mp = unit->maxMp;
     }
-    unit->unk_154 = unit->mp - old;
+    unit->hitAmount = unit->mp - old;
     func_8007DDBC( 5, arg2, arg3 );
-    unit->unk_154 = 0;
+    unit->hitAmount = 0;
     func_800701A8( unit );
     func_80089394( func_80071AAC( unit ) );
     return 1;

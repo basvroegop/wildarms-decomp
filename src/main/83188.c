@@ -307,7 +307,7 @@ void func_80094708( menuWindow_t *win )
 
     id = partyList.ids[menuState->slot];
     win->mode = 500;
-    D_800D2B10 = btlCtx->party->unit[id].unk_150;
+    D_800D2B10 = btlCtx->party->unit[id].orderPlace;
     Menu_OpenWindow( win, D_800DD340, 2 );
     func_80094570( menuState->slot );
 }

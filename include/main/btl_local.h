@@ -216,7 +216,7 @@ typedef struct {
     u8  unk_8[8];               /* per command slot (the command's unk_2): func_800818B8 (6C9EC) */
     u8  unk_10;                 /* the unit's unk_108 */
     u8  unk_11;                 /* times 10: the unit's unk_106 */
-    u16 unk_12;                 /* the unit's unk_1D2 */
+    u16 unk_12;                 /* the unit's scale */
     s32 unk_14;                 /* unk_14..unk_1C: the unit's offset, */
     s32 unk_18;
     s32 unk_1C;
@@ -340,11 +340,14 @@ struct btlUnit_t {
     s16                     stats[STAT_COUNT]; /* the stats in use, by STAT_*: func_8007F5E0
                                                copies baseStats here, func_8007F710 adds the
                                                states' boosts */
-    u8                      unk_F0;
-    u8                      unk_F1;
-    u8                      unk_F2;
-    u8                      unk_F3;         /* tested with a mask by func_80072488 */
-    u8                      unk_F4;
+    u8                      attackElements; /* ELEM_* of its plain attack (Btl_CalcDamage): the
+                                               equipment's and the def's (func_80080018); the
+                                               Dark and Light Blow states make it ELEM_EVIL,
+                                               ELEM_HOLY */
+    u8                      weakElements;   /* the ELEM_* that hit it double, resistElements */
+    u8                      resistElements; /* half, absorbElements as healing, nullElements */
+    u8                      absorbElements; /* not at all (func_80080168, 6C9EC); from the */
+    u8                      nullElements;   /* equipment's itemDef_t unk_4..unk_7 or the def */
     u8                      abilities[4];   /* the ABIL_* bits of the accessory (its
                                                itemDef_t.unk_20, func_800703AC) or of the
                                                monster kind (func_80070404); Btl_TestBit */
@@ -363,17 +366,22 @@ struct btlUnit_t {
     u8                      unk_10B;        /* the item it drops: stored in ctx->drops (74684) */
     u8                      unk_10C;        /* percent chance of that (Btl_Chance) */
     u8                      unk_10D;        /* cleared by func_8006DE08 */
-    u8                      unk_10E[0x2];
+    u8                      hitElements;    /* the ELEM_* of the hit it takes (Btl_CalcDamage) */
+    u8                      unk_10F;
     btlCmd_t                cmds[2];        /* commands; kind bit 0x10 selects [1] (62670) */
     btlCmd_t                counterCmd;     /* a counter command func_80081C1C (6C9EC) sets up */
     btlCmd_t                *cmd;           /* the current one of cmds */
-    u16                     unk_12C;
-    u16                     unk_12E;        /* a slot of the party group (func_80085138) */
+    u16                     hitByGroup;     /* the unit that hits it: its group and slot */
+    u16                     hitBySlot;      /* (Btl_CalcDamage) */
     btlEffect_t             *effects[8];    /* the unit's effects; func_80090054 ends one,
                                                Btl_InitParty (55710) clears all eight */
-    s16                     unk_150;        /* 827E4 passes it to func_8007F1CC */
-    s16                     unk_152;
-    s32                     unk_154;        /* func_80070B78's result (func_80085138) */
+    s16                     orderPlace;     /* a party unit's place in the party's turn order
+                                               (Btl_RankPartyBySpeed; Btl_BuildOrder merges the
+                                               party in by it); 0xFF out of the party */
+    s16                     hits;           /* hits taken and not yet counted: a factor of
+                                               Btl_CalcDamage, which clears it */
+    s32                     hitAmount;      /* the hit's amount before Btl_CalcDamage (a skill's
+                                               power), then its damage (func_80085138) */
     VECTOR                  home;           /* Btl_SetMovePos starts move from it */
     VECTOR                  offset;         /* added by func_800719E8 and func_8007197C;
                                                Btl_CamAtUnitMid aims at move.pos plus it */
@@ -390,7 +398,8 @@ struct btlUnit_t {
     btlMove_t               move;           /* where the unit is (Btl_RunState puts its view
                                                there each frame) */
     s16                     objId;          /* its btlObjs record */
-    s16                     unk_1D2;        /* 62670: limit of unk_20/24 of the btlObjs record */
+    s16                     scale;          /* its model's scale, 4096 = 1 (func_80070FEC; the
+                                               monsters grow to it, Btl_StateMonstersAppear) */
     s32                     unk_1D4;        /* added to ctx->extraGella (74684) */
 };
 

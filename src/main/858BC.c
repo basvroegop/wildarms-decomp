@@ -1955,7 +1955,7 @@ s32 func_80099BF4( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                 }
             }
         } else if ( func_800724FC( ctx, &group, &slot, mask ) == NULL ) {
-            if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) != NULL ) {
+            if ( func_800724FC( ctx, &group, &slot, unit->attackElements ) != NULL ) {
                 id = -1;
             } else {
                 func_80071EAC( ctx, &group );
@@ -1978,7 +1978,7 @@ s32 func_80099BF4( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         func_80072BE0( ctx, arg2, arg3, cmd );
         ret = 4;
     } else {
-        if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+        if ( func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
             ret = 1;
         } else {
             func_80071C48( ctx, &group, &slot, 0 );
@@ -2074,7 +2074,7 @@ s32 func_8009A078( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                     id = -1;
                 }
             }
-        } else if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) != NULL ) {
+        } else if ( func_800724FC( ctx, &group, &slot, unit->attackElements ) != NULL ) {
             id = -1;
         } else if ( func_800724FC( ctx, &group, &slot, mask ) == NULL ) {
             func_80071EAC( ctx, &group );
@@ -2096,7 +2096,7 @@ s32 func_8009A078( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         func_80072BE0( ctx, arg2, arg3, cmd );
         ret = 4;
     } else {
-        if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+        if ( func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
             ret = 1;
         } else {
             func_80071C48( ctx, &group, &slot, 0 );
@@ -2137,7 +2137,7 @@ s32 func_8009A490( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 func_8009A534
 
 Kind 3 of func_8009A784: func_8009A078 when the unit func_80071C48 picks has a def->level
-of at least the unit's unk_4->unk_2 + 5; else an attack on a unit of the unit's unk_F0 mask
+of at least the unit's unk_4->unk_2 + 5; else an attack on a unit of the unit's attackElements mask
 (func_800724FC), or on the one func_80071C48 picks
 ================
 */
@@ -2151,7 +2151,7 @@ s32 func_8009A534( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     if ( target->def->level >= unit->chr->level + 5 ) {
         return func_8009A078( ctx, unit, arg2, arg3, 1 );
     }
-    if ( !func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+    if ( !func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
         func_80071C48( ctx, &group, &slot, 0 );
     }
     func_80072AF0( ctx, arg2, arg3, group, slot );
@@ -2162,7 +2162,7 @@ s32 func_8009A534( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 ================
 func_8009A620
 
-Kind 4 of func_8009A784: an attack on a unit of the unit's unk_F0 mask (func_800724FC), or on
+Kind 4 of func_8009A784: an attack on a unit of the unit's attackElements mask (func_800724FC), or on
 the one func_80071C48 picks
 ================
 */
@@ -2171,7 +2171,7 @@ s32 func_8009A620( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     s16 group;
     s16 slot;
 
-    if ( !func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+    if ( !func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
         func_80071C48( ctx, &group, &slot, 0 );
     }
     func_80072AF0( ctx, arg2, arg3, group, slot );
@@ -2420,7 +2420,7 @@ s16 func_8009AE34( btlCtx_t *ctx, btlUnit_t *unit, s16 id )
         }
     } else if ( kind == 12 ) {
         func_80071EAC( ctx, &group );
-        if ( func_80072488( ctx, group, unit->unk_F0 ) ) {
+        if ( func_80072488( ctx, group, unit->attackElements ) ) {
             id = -1;
         }
     }
@@ -2548,7 +2548,7 @@ s32 func_8009AF2C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         } else if ( fastDrawDefs[kind].unk_4_2 & 1 ) {
             func_80071EAC( ctx, &group );
             slot = -1;
-        } else if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+        } else if ( func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
             if ( kind != 12 ) {
                 id = -1;
             }
@@ -2570,7 +2570,7 @@ s32 func_8009AF2C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         if ( arg4 == 0 ) {
             entry = func_80098F48( unit, list, 3 );
         }
-        if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+        if ( func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
             ret = 1;
         } else {
             func_80071C48( ctx, &group, &slot, 0 );
@@ -2642,7 +2642,7 @@ s32 func_8009B500( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         } else if ( fastDrawDefs[id].unk_4_2 & 1 ) {
             func_80071EAC( ctx, &group );
             slot = -1;
-        } else if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+        } else if ( func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
             if ( id != 12 ) {
                 id = -1;
             }
@@ -2664,7 +2664,7 @@ s32 func_8009B500( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         if ( arg4 == 0 ) {
             entry = func_80098F48( unit, list, 3 );
         }
-        if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+        if ( func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
             ret = 1;
         } else {
             func_80071C48( ctx, &group, &slot, 0 );

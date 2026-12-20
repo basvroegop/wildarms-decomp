@@ -981,7 +981,7 @@ s32 func_8006E06C( btlCtx_t *ctx )
 ================
 func_8006E1AC
 
-Numbers the party units by stats[STAT_RESPONSE], highest first, into unk_150 (0xFF for the slots not in the
+Numbers the party units by stats[STAT_RESPONSE], highest first, into orderPlace (0xFF for the slots not in the
 party)
 ================
 */
@@ -999,10 +999,10 @@ void func_8006E1AC( void )
 
     party = &btlCtx->groups.group[GROUP_PARTY];
     for ( i = 0; i < 3; i++ ) {
-        party->unit[i].unk_150 = 0xFF;
+        party->unit[i].orderPlace = 0xFF;
     }
     if ( partySize == 1 ) {
-        party->unit[party->ids[0]].unk_150 = 0;
+        party->unit[party->ids[0]].orderPlace = 0;
         return;
     }
     for ( i = 0; i < partySize; i++ ) {
@@ -1028,7 +1028,7 @@ void func_8006E1AC( void )
     }
     for ( i = 0; i < partySize; i++ ) {
         id = ids[i];
-        party->unit[id].unk_150 = i;
+        party->unit[id].orderPlace = i;
     }
 }
 
@@ -1225,7 +1225,7 @@ s32 func_8006E84C( btlCtx_t *ctx )
 Btl_BuildOrder
 
 Builds the turn order in ctx->order (unk_C entries, group << 8 | slot): the units of the groups in
-use sorted by speed (stats[STAT_RESPONSE]), the party merged in in its own order (unk_150), then neighbours
+use sorted by speed (stats[STAT_RESPONSE]), the party merged in in its own order (orderPlace), then neighbours
 whose speeds lie close swap at random (orderSpeedDiffs, orderSwapChances). Unit 1 of the party
 goes first with force 1; with force 4 and its second command of kind 2 its two commands swap
 ================
@@ -1253,7 +1253,7 @@ s32 Btl_BuildOrder( void )
     groups = &ctx->groups;
     for ( i = 0; i < partySize; i++ ) {
         id = partyList.ids[i];
-        party[ctx->party->unit[id].unk_150] = id;
+        party[ctx->party->unit[id].orderPlace] = id;
     }
     k = 0;
     for ( i = 0; i < groups->count; i++ ) {
@@ -1411,8 +1411,8 @@ void func_8006F100( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd )
         unit->handler = 0xF;
         break;
     }
-    unit->unk_12E = 0xFF;
-    unit->unk_12C = 0xFF;
+    unit->hitBySlot = 0xFF;
+    unit->hitByGroup = 0xFF;
     unit->step = 0;
     unit->flags &= ~0x4;
     unit->flags &= ~0x40;
@@ -2185,9 +2185,9 @@ s32 func_800709D0( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot )
 ================
 func_80070B78
 
-The amount of unit's pending action against it (its unk_154 or the stats of the unit of its
-unk_12C and unk_12E, by the kind of that unit's command), times unk_152 (then cleared), not
-below 0, scaled by func_80080284( unit, 7 ) / 16 and at most 9999; unk_10E[0] gets the kind's
+The amount of unit's pending action against it (its hitAmount or the stats of the unit of its
+hitByGroup and hitBySlot, by the kind of that unit's command), times hits (then cleared), not
+below 0, scaled by func_80080284( unit, 7 ) / 16 and at most 9999; hitElements gets the kind's
 element byte. With state bit 9 its unk_C; the command ids 0x33 (kinds 0xFE and 3 for slot 2)
 and 0xE, 0x47, 0x48 (kind 0xFD) give unk_154 as it is (retail cross-jumps the three returns)
 
@@ -2210,12 +2210,12 @@ s32 func_80070B78( btlCtx_t *ctx, btlUnit_t *unit )
     s32                 id;
     u8                  cmd;
 
-    slot = unit->unk_12E;
-    actor = &ctx->groups.group[unit->unk_12C].unit[slot];
+    slot = unit->hitBySlot;
+    actor = &ctx->groups.group[unit->hitByGroup].unit[slot];
     kind = actor->cmd->kind;
     id = actor->cmd->action;
     if ( Btl_TestBit( unit->stateBits, UST_DOWN ) ) {
-        unit->unk_152 = 0;
+        unit->hits = 0;
         return unit->hp;
     }
     def = unit->stats[STAT_DEFENCE];
@@ -2226,7 +2226,7 @@ s32 func_80070B78( btlCtx_t *ctx, btlUnit_t *unit )
     case 0xFF:
         value = Btl_Vary( Btl_Vary( actor->stats[STAT_ATTACK] * 2 - def, 10, 0 ),
                                D_8001D7EA[unit->forceLevel], -1 );
-        unit->unk_10E[0] = actor->unk_F0;
+        unit->hitElements = actor->attackElements;
         break;
     case 1:
         value = Btl_Vary( Btl_Vary( actor->stats[STAT_ATTACK] * 2 - def, 10, 0 ),
@@ -2234,7 +2234,7 @@ s32 func_80070B78( btlCtx_t *ctx, btlUnit_t *unit )
         if ( Btl_TestBit( actor->abilities, 0x16 ) && Btl_Chance( 100, 75 ) ) {
             value *= 2;
         }
-        unit->unk_10E[0] = actor->unk_F0;
+        unit->hitElements = actor->attackElements;
         break;
     case 3:
         if ( unit->flags & 0x880 ) {
@@ -2242,54 +2242,54 @@ s32 func_80070B78( btlCtx_t *ctx, btlUnit_t *unit )
         }
         switch ( slot ) {
         case 0:
-            value = Btl_Vary( Btl_Vary( unit->unk_154, 10, 0 ),
+            value = Btl_Vary( Btl_Vary( unit->hitAmount, 10, 0 ),
                                    D_8001D7EA[actor->forceLevel], 1 );
-            unit->unk_10E[0] = armDefs[id].element;
+            unit->hitElements = armDefs[id].element;
             break;
         case 1:
-            value = Btl_Vary( Btl_Vary( unit->unk_154, 10, 0 ),
+            value = Btl_Vary( Btl_Vary( unit->hitAmount, 10, 0 ),
                                    D_8001D7EA[actor->forceLevel], 1 );
-            unit->unk_10E[0] = fastDrawDefs[id & 0xF].element;
+            unit->hitElements = fastDrawDefs[id & 0xF].element;
             if ( ( id & 0xF ) == 12 ) {
-                unit->unk_10E[0] |= actor->unk_F0;
+                unit->hitElements |= actor->attackElements;
             }
             break;
         case 2:
             if ( actor->cmd->action == 0x33 ) {
-                unit->unk_152 = 0;
-                return unit->unk_154;
+                unit->hits = 0;
+                return unit->hitAmount;
             }
-            value = Btl_Vary( Btl_Vary( unit->unk_154 - unit->stats[STAT_RESISTANCE], 10, 0 ),
+            value = Btl_Vary( Btl_Vary( unit->hitAmount - unit->stats[STAT_RESISTANCE], 10, 0 ),
                                    D_8001D7EA[actor->forceLevel], 1 );
-            unit->unk_10E[0] = spellDefs[id].mask;
+            unit->hitElements = spellDefs[id].mask;
             break;
         }
         break;
     case 5:
-        value = Btl_Vary( unit->unk_154 - unit->stats[STAT_RESISTANCE], 10, 0 );
-        unit->unk_10E[0] = guardianDefs[id].element;
+        value = Btl_Vary( unit->hitAmount - unit->stats[STAT_RESISTANCE], 10, 0 );
+        unit->hitElements = guardianDefs[id].element;
         break;
     case 0xFE:
         if ( actor->cmd->action == 0x33 ) {
-            unit->unk_152 = 0;
-            return unit->unk_154;
+            unit->hits = 0;
+            return unit->hitAmount;
         }
-        value = Btl_Vary( unit->unk_154 - unit->stats[STAT_RESISTANCE], 10, 0 );
-        unit->unk_10E[0] = spellDefs[id].mask;
+        value = Btl_Vary( unit->hitAmount - unit->stats[STAT_RESISTANCE], 10, 0 );
+        unit->hitElements = spellDefs[id].mask;
         break;
     case 0xFD:
         cmd = actor->cmd->action;
         if ( cmd == 0xE || cmd == 0x47 || cmd == 0x48 ) {
-            unit->unk_152 = 0;
-            return unit->unk_154;
+            unit->hits = 0;
+            return unit->hitAmount;
         }
-        value = Btl_Vary( unit->unk_154, 10, 0 );
-        unit->unk_10E[0] = enemySkillDefs[id].element;
+        value = Btl_Vary( unit->hitAmount, 10, 0 );
+        unit->hitElements = enemySkillDefs[id].element;
         break;
     }
     // BUG: value is not set for any other kind (R36: as retail)
-    value *= unit->unk_152;
-    unit->unk_152 = 0;
+    value *= unit->hits;
+    unit->hits = 0;
     if ( value < 0 ) {
         value = 0;
     }
@@ -2307,7 +2307,7 @@ INCLUDE_ASM("asm/main/nonmatchings/5BA18", func_80070B78);
 ================
 func_80070FEC
 
-Scales the unit's record by unk_1D2 (4096 = 1.0); unless keep is set, scales its offsets and
+Scales the unit's record by scale (4096 = 1.0); unless keep is set, scales its offsets and
 unk_104..unk_108 too
 ================
 */
@@ -2316,17 +2316,17 @@ void func_80070FEC( btlUnit_t *unit, s32 keep )
     btlObj_t *obj;
 
     obj = &btlObjs[unit->objId];
-    obj->view.scale.vx = obj->view.scale.vy = obj->view.scale.vz = unit->unk_1D2;
+    obj->view.scale.vx = obj->view.scale.vy = obj->view.scale.vz = unit->scale;
     if ( !keep ) {
-        unit->offset.vx = unit->offset.vx * unit->unk_1D2 / 4096;
-        unit->offset.vy = unit->offset.vy * unit->unk_1D2 / 4096;
-        unit->offset.vz = unit->offset.vz * unit->unk_1D2 / 4096;
-        unit->unk_178.vx = unit->unk_178.vx * unit->unk_1D2 / 4096;
-        unit->unk_178.vy = unit->unk_178.vy * unit->unk_1D2 / 4096;
-        unit->unk_178.vz = unit->unk_178.vz * unit->unk_1D2 / 4096;
-        unit->unk_104 = unit->unk_104 * unit->unk_1D2 / 4096;
-        unit->unk_106 = unit->unk_106 * unit->unk_1D2 / 4096;
-        unit->unk_108 = unit->unk_108 * unit->unk_1D2 / 4096;
+        unit->offset.vx = unit->offset.vx * unit->scale / 4096;
+        unit->offset.vy = unit->offset.vy * unit->scale / 4096;
+        unit->offset.vz = unit->offset.vz * unit->scale / 4096;
+        unit->unk_178.vx = unit->unk_178.vx * unit->scale / 4096;
+        unit->unk_178.vy = unit->unk_178.vy * unit->scale / 4096;
+        unit->unk_178.vz = unit->unk_178.vz * unit->scale / 4096;
+        unit->unk_104 = unit->unk_104 * unit->scale / 4096;
+        unit->unk_106 = unit->unk_106 * unit->scale / 4096;
+        unit->unk_108 = unit->unk_108 * unit->scale / 4096;
     }
 }
 
@@ -2779,7 +2779,7 @@ s32 func_80071C10( btlCtx_t *ctx, s32 group, s32 slot )
 
     grp = &ctx->groups.group[group];
     unit = &grp->unit[slot];
-    return unit->unk_F1;
+    return unit->weakElements;
 }
 
 /*
@@ -2957,8 +2957,8 @@ btlUnit_t *func_80072048( btlCtx_t *ctx, s16 *group, s16 *slot, u8 min )
 func_800721F0
 
 Counts the units of all groups that pass test kind: 0 stats[STAT_ATTACK] at least value, 1 a bit of
-mask in unk_F1, 2 open to mode value (Btl_ResistsState), 3 a bit of mask in unk_F2, unk_F4 or
-unk_F3, 4 in unk_F4 or unk_F3
+mask in weakElements, 2 open to mode value (Btl_ResistsState), 3 a bit of mask in resistElements, nullElements or
+absorbElements, 4 in nullElements or absorbElements
 ================
 */
 s32 func_800721F0( btlCtx_t *ctx, s16 value, u8 mask, s32 kind )
@@ -3000,7 +3000,7 @@ s32 func_800721F0( btlCtx_t *ctx, s16 value, u8 mask, s32 kind )
                 }
                 break;
             case 1:
-                if ( unit->unk_F1 & bits ) {
+                if ( unit->weakElements & bits ) {
                     n++;
                 }
                 break;
@@ -3010,13 +3010,13 @@ s32 func_800721F0( btlCtx_t *ctx, s16 value, u8 mask, s32 kind )
                 }
                 break;
             case 3:
-                if ( ( unit->unk_F2 & states ) || ( unit->unk_F4 & states )
-                     || ( unit->unk_F3 & states ) ) {
+                if ( ( unit->resistElements & states ) || ( unit->nullElements & states )
+                     || ( unit->absorbElements & states ) ) {
                     n++;
                 }
                 break;
             case 4:
-                if ( ( unit->unk_F4 & states ) || ( unit->unk_F3 & states ) ) {
+                if ( ( unit->nullElements & states ) || ( unit->absorbElements & states ) ) {
                     n++;
                 }
                 break;
@@ -3060,7 +3060,7 @@ s32 func_80072460( btlCtx_t *ctx, s32 mask, s32 arg2 )
 ================
 func_80072488
 
-True when the first unit of group has mask in unk_F4 or unk_F3
+True when the first unit of group has mask in nullElements or absorbElements
 ================
 */
 s32 func_80072488( btlCtx_t *ctx, s16 group, u8 mask )
@@ -3072,14 +3072,14 @@ s32 func_80072488( btlCtx_t *ctx, s16 group, u8 mask )
     grp = &ctx->groups.group[group];
     slot = grp->ids[0];
     unit = &grp->unit[slot];
-    return ( unit->unk_F4 & mask ) || ( unit->unk_F3 & mask );
+    return ( unit->nullElements & mask ) || ( unit->absorbElements & mask );
 }
 
 /*
 ================
 func_800724FC
 
-One of the units with mask in unk_F1, at random: from one of the groups with the most such
+One of the units with mask in weakElements, at random: from one of the groups with the most such
 units and, among those, the lowest mean unk_C; in it, one of those with the lowest unk_C. Its
 group and slot go to *group and *slot. NULL when there is none
 ================
@@ -3111,7 +3111,7 @@ btlUnit_t *func_800724FC( btlCtx_t *ctx, s16 *group, s16 *slot, u8 mask )
         for ( j = 0; j < grp->count; j++ ) {
             s = grp->ids[j];
             unit = &grp->unit[s];
-            if ( unit->unk_F1 & mask ) {
+            if ( unit->weakElements & mask ) {
                 count++;
             }
         }
@@ -3142,7 +3142,7 @@ btlUnit_t *func_800724FC( btlCtx_t *ctx, s16 *group, s16 *slot, u8 mask )
     for ( j = 0; j < grp->count; j++ ) {
         s = grp->ids[j];
         unit = &grp->unit[s];
-        if ( unit->unk_F1 & mask ) {
+        if ( unit->weakElements & mask ) {
             if ( low == unit->hp ) {
                 slots[n] = s;
                 n++;

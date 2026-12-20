@@ -137,7 +137,7 @@ s32  func_80071B7C( u8 kind );
 s32  func_80071BEC( btlUnit_t *unit );             // unk_2
 s16  func_80071BF8( btlUnit_t *unit );             // unk_0 (the overlay callers sign-extend it)
 s16  func_80071C04( btlUnit_t *unit );             // unk_1D0 (the overlay callers sign-extend it)
-s32  func_80071C10( btlCtx_t *ctx, s32 group, s32 slot );           // the unit's unk_F1
+s32  func_80071C10( btlCtx_t *ctx, s32 group, s32 slot );           // the unit's weakElements
 btlUnit_t *func_80071C48( btlCtx_t *ctx, s16 *group, s16 *slot, s32 highest );
 s32  func_80071E14( btlCtx_t *ctx, btlGroup_t *group );                  // mean unk_C
 btlGroup_t *func_80071EAC( btlCtx_t *ctx, s16 *group );

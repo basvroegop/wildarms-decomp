@@ -371,7 +371,7 @@ s32 func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit )
         break;
     case 38:
         if ( D_80104C88.unk_0 == 0 ) {
-            func_8007D660( msg + 4, 0, 0, Btl_LowestBit( target->unk_F1, 8 ) + 1, 0, 1 );
+            func_8007D660( msg + 4, 0, 0, Btl_LowestBit( target->weakElements, 8 ) + 1, 0, 1 );
             unit->step++;
         }
         break;
@@ -646,11 +646,11 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                         // truncates the step to s16 and the count to u16)
                         view = &btlObjs[target->objId];
                         view->view.scale.vx = view->view.scale.vy = view->view.scale.vz =
-                            (s16)( target->unk_1D2 / 48 ) *
+                            (s16)( target->scale / 48 ) *
                             ( ( 48 - (u16)( target->unk_104 / 10 ) ) * 48 ) / 48;
                         if ( Btl_TestBit( target->stateBits, UST_BANISH ) ) {
                             view->view.scale.vy =
-                                (s16)( target->unk_1D2 / 48 ) *
+                                (s16)( target->scale / 48 ) *
                                 ( ( 48 - (u16)( target->unk_104 / 10 ) ) * 48 ) / 96;
                         }
                     }
@@ -662,11 +662,11 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 } else if ( Btl_TestBit( target->stateBits, UST_PRISON ) ) {
                     view = &btlObjs[target->objId];
                     view->view.scale.vx = view->view.scale.vy = view->view.scale.vz =
-                        (s16)( target->unk_1D2 / 48 ) *
+                        (s16)( target->scale / 48 ) *
                         ( ( 48 - (u16)( target->unk_104 / 10 ) ) * 48 ) / 48;
                     if ( Btl_TestBit( target->stateBits, UST_BANISH ) ) {
                         view->view.scale.vy =
-                            (s16)( target->unk_1D2 / 48 ) *
+                            (s16)( target->scale / 48 ) *
                             ( ( 48 - (u16)( target->unk_104 / 10 ) ) * 48 ) / 96;
                     }
                 }

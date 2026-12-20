@@ -292,7 +292,7 @@ s32 func_8009C654( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                 }
             }
         } else if ( !func_800724FC( ctx, &group, &slot, mask ) ) {
-            if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+            if ( func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
                 spell = -1;
             } else {
                 func_80071EAC( ctx, &group );
@@ -312,7 +312,7 @@ s32 func_8009C654( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         func_80072BE0( ctx, arg2, arg3, item );
         ret = 4;
     } else {
-        if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+        if ( func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
             ret = 1;
         } else {
             func_80071C48( ctx, &group, &slot, 0 );
@@ -419,7 +419,7 @@ s32 func_8009CA04( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                     slot = -1;
                 }
             }
-        } else if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+        } else if ( func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
             spell = -1;
         } else if ( !func_800724FC( ctx, &group, &slot, mask ) ) {
             func_80071EAC( ctx, &group );
@@ -438,7 +438,7 @@ s32 func_8009CA04( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         func_80072BE0( ctx, arg2, arg3, item );
         ret = 4;
     } else {
-        if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+        if ( func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
             ret = 1;
         } else {
             func_80071C48( ctx, &group, &slot, 0 );
@@ -625,7 +625,7 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     if ( func_80071C48( ctx, &group, &slot, 0 )->def->level >= unit->chr->level + 5 ) {
         func_8009CA04( ctx, unit, arg2, arg3, 1 );
     } else {
-        if ( !func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+        if ( !func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
             func_80071C48( ctx, &group, &slot, 0 );
         }
         func_80072AF0( ctx, arg2, arg3, group, slot );
@@ -645,7 +645,7 @@ s32 func_8009D60C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     s16 group;
     s16 slot;
 
-    if ( !func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+    if ( !func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
         func_80071C48( ctx, &group, &slot, 0 );
     }
     func_80072AF0( ctx, arg2, arg3, group, slot );

@@ -460,7 +460,7 @@ s32 func_80082ED0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         } else {
             flag = 0;
         }
-        if ( func_800706E0( ctx, unit, unit->unk_12C, unit->unk_12E, flag ) ) {
+        if ( func_800706E0( ctx, unit, unit->hitByGroup, unit->hitBySlot, flag ) ) {
             unit->flags |= 0x20;
         } else {
             unit->flags &= ~0x20;
@@ -470,10 +470,10 @@ s32 func_80082ED0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     if ( !( unit->flags & 0x8 ) ) {
         if ( !( unit->flags & 0x20 ) ) {
             unit->flags &= ~0x1;
-            func_800709D0( ctx, unit, unit->unk_12C, unit->unk_12E );
-            unit->unk_154 = func_80070B78( ctx, unit );
-            if ( unit->unk_154 < 0 ) {
-                unit->hp -= unit->unk_154;
+            func_800709D0( ctx, unit, unit->hitByGroup, unit->hitBySlot );
+            unit->hitAmount = func_80070B78( ctx, unit );
+            if ( unit->hitAmount < 0 ) {
+                unit->hp -= unit->hitAmount;
                 if ( unit->hp > unit->maxHp ) {
                     unit->hp = unit->maxHp;
                 }
@@ -487,13 +487,13 @@ s32 func_80082ED0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             }
         } else {
             unit->handler = 8;
-            unit->unk_152 = 0;
+            unit->hits = 0;
             unit->step = 0;
             unit->flags &= ~0x10;
         }
     } else if ( unit->flags & 0x20 ) {
         unit->handler = 8;
-        unit->unk_152 = 0;
+        unit->hits = 0;
         unit->step = 0;
         unit->flags &= ~0x10;
     } else {
@@ -507,13 +507,13 @@ s32 func_80082ED0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 func_80083078
 
 A unit's turn under state 0x28 (a handler of the unit table). Step 0: the unit's target is
-ctx->groups.group[unk_12C].unit[unk_12E]; when the target's command is none (0xFF) and the unit
+ctx->groups.group[hitByGroup].unit[hitBySlot]; when the target's command is none (0xFF) and the unit
 has state 0x28, the state's value unk_5C[0x28] drops by Btl_Vary of twice the target's stat
 stats[STAT_ATTACK] (10 percent); at 0 the state goes and func_800A33B0 runs for the unit alone, else
 against the target; then the unit's next handler is 0x15. Otherwise, with flag 0x100 or a none
 command of the target with unk_6 set, an idle unit (unk_0 0) and state 0x2B, the model plays
 (func_8006DCA0); with the target's command none the unit's effects follow (func_800A2D5C,
-func_800A2D98 with the target's unk_F0, and with flag 0x1 func_800707F4 at its place and
+func_800A2D98 with the target's attackElements, and with flag 0x1 func_800707F4 at its place and
 func_800A2E04). Later steps wait for the animation (obj->unk_A38.unk_C bit 0x1): the next
 handler is 0 with flag 0x8, else 7
 ================
@@ -528,7 +528,7 @@ s32 func_80083078( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
     if ( unit->step == 0 ) {
         unit->step++;
-        target = &ctx->groups.group[unit->unk_12C].unit[unit->unk_12E];
+        target = &ctx->groups.group[unit->hitByGroup].unit[unit->hitBySlot];
         if ( target->cmd->kind == 0xFF && Btl_TestBit( unit->stateBits, UST_DUMMY_DOLL ) ) {
             unit->stateValues[UST_DUMMY_DOLL] -= Btl_Vary( target->stats[STAT_ATTACK] * 2, 10, 0 );
             if ( unit->stateValues[UST_DUMMY_DOLL] > 0 ) {
@@ -548,8 +548,8 @@ s32 func_80083078( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         if ( target->cmd->kind == 0xFF ) {
             func_800A2D5C( ctx, unit );
-            if ( target->unk_F0 ) {
-                func_800A2D98( ctx, unit, target->unk_F0 );
+            if ( target->attackElements ) {
+                func_800A2D98( ctx, unit, target->attackElements );
             }
             if ( unit->flags & 0x1 ) {
                 func_800707F4( ctx, &Btl_GetUnitMove( unit )->pos );
@@ -583,11 +583,11 @@ s32 func_800832AC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
     if ( unit->step == 0 ) {
         unit->step++;
-        if ( unit->unk_154 >= 0 && !Btl_TestBit( unit->stateBits, UST_DOWN ) ) {
+        if ( unit->hitAmount >= 0 && !Btl_TestBit( unit->stateBits, UST_DOWN ) ) {
             func_8007DDBC( 4, ctx->group, ctx->slot );
         }
-        group = &ctx->groups.group[unit->unk_12C];
-        if ( ( group->unit + unit->unk_12E )->cmd->targetSlot == 0
+        group = &ctx->groups.group[unit->hitByGroup];
+        if ( ( group->unit + unit->hitBySlot )->cmd->targetSlot == 0
              || unit->slot != 0 || !Btl_TestBit( unit->stateBits, 43 ) ) {
             func_800808A8( unit, 5 );
         }
@@ -618,16 +618,16 @@ s32 func_800833C8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     btlGroup_t *group;
 
     if ( unit->step == 0 ) {
-        group = &ctx->groups.group[unit->unk_12C];
-        if ( ( group->unit + unit->unk_12E )->cmd->kind == 0xFF
+        group = &ctx->groups.group[unit->hitByGroup];
+        if ( ( group->unit + unit->hitBySlot )->cmd->kind == 0xFF
              && Btl_TestBit( unit->stateBits, UST_BOMB ) ) {
             Btl_ClearBit( unit, unit->stateBits, UST_BOMB );
             unit->cmd = &unit->counterCmd;
             unit->cmd->kind = 3;
             unit->flags |= 0x400;
             unit->cmd->action = 0x50;
-            unit->cmd->targetGroup = unit->unk_12C;
-            unit->cmd->targetSlot = unit->unk_12E;
+            unit->cmd->targetGroup = unit->hitByGroup;
+            unit->cmd->targetSlot = unit->hitBySlot;
             unit->step = 0;
             unit->handler = 1;
         } else if ( func_80081634( ctx, unit ) ) {
@@ -643,8 +643,8 @@ s32 func_800833C8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     } else {
         unit->cmd = &unit->counterCmd;
         unit->cmd->kind = 1;
-        unit->cmd->targetGroup = unit->unk_12C;
-        unit->cmd->targetSlot = unit->unk_12E;
+        unit->cmd->targetGroup = unit->hitByGroup;
+        unit->cmd->targetSlot = unit->hitBySlot;
         unit->step = 0;
         unit->handler = 2;
         unit->flags |= 0x4;
@@ -666,9 +666,9 @@ s32 func_80083580( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     btlGroup_t *group;
     btlGroup_t *party;
 
-    group = &ctx->groups.group[unit->unk_12C];
+    group = &ctx->groups.group[unit->hitByGroup];
     party = ctx->party;
-    if ( ( group->unit + unit->unk_12E )->cmd->targetSlot != 0
+    if ( ( group->unit + unit->hitBySlot )->cmd->targetSlot != 0
          && Btl_TestBit( party->unit[0].stateBits, 43 ) ) {
         if ( unit->step == 0 ) {
             unit->step++;
@@ -678,8 +678,8 @@ s32 func_80083580( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->move.to.vz -= 0x5000;
             party->unit[0].step = 0;
             party->unit[0].handler = 20;
-            party->unit[0].unk_12E = ctx->slot;
-            party->unit[0].unk_12C = ctx->group;
+            party->unit[0].hitBySlot = ctx->slot;
+            party->unit[0].hitByGroup = ctx->group;
             unit->move.frames = 4;
             unit->move.left = 4;
         } else {
@@ -704,8 +704,8 @@ s32 func_80083580( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         func_800808A8( unit, 7 );
     } else {
         Btl_StepMove( &unit->move );
-        if ( ctx->groups.group[unit->unk_12C].unit[unit->unk_12E].handler == 4 ) {
-            unit->unk_154 = -1;
+        if ( ctx->groups.group[unit->hitByGroup].unit[unit->hitBySlot].handler == 4 ) {
+            unit->hitAmount = -1;
             func_8007DDBC( 6, ctx->group, ctx->slot );
             unit->move.pos = unit->move.from;
             Gfx_TurnView( &obj->view, 0, -0x200, 0 );
@@ -739,16 +739,16 @@ s32 func_80083874( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( Btl_TestBit( unit->stateBits, UST_LIFE_GUARD ) ) {
             Btl_ClearBit( unit, unit->stateBits, UST_LIFE_GUARD );
             Btl_ClearBit( unit, unit->stateBits, UST_DOWN );
-            unit->unk_154 = unit->stats[STAT_VITALITY] * 3;
-            unit->hp = ( unit->maxHp < unit->unk_154 ) ? unit->maxHp : unit->unk_154;
+            unit->hitAmount = unit->stats[STAT_VITALITY] * 3;
+            unit->hp = ( unit->maxHp < unit->hitAmount ) ? unit->maxHp : unit->hitAmount;
             func_8007012C( unit );
             func_8007DDBC( 5, ctx->group, ctx->slot );
             unit->step++;
         } else if ( Btl_TestBit( unit->abilities, 15 ) ) {
             Btl_ClearBit( unit, unit->abilities, 15 );
             Btl_ClearBit( unit, unit->stateBits, UST_DOWN );
-            unit->unk_154 = unit->stats[STAT_VITALITY] * 3;
-            unit->hp = ( unit->maxHp < unit->unk_154 ) ? unit->maxHp : unit->unk_154;
+            unit->hitAmount = unit->stats[STAT_VITALITY] * 3;
+            unit->hp = ( unit->maxHp < unit->hitAmount ) ? unit->maxHp : unit->hitAmount;
             func_8007012C( unit );
             func_8007DDBC( 5, ctx->group, ctx->slot );
             // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
@@ -1355,7 +1355,7 @@ s32 func_80084DD4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 func_80085138
 
-Moves unit to the party unit unk_12E in 2 frames, then takes over its unk_12C, unk_12E
+Moves unit to the party unit hitBySlot in 2 frames, then takes over its hitByGroup, hitBySlot
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -1363,7 +1363,7 @@ s32 func_80085138( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     btlUnit_t *target;
 
-    target = &ctx->party->unit[unit->unk_12E];
+    target = &ctx->party->unit[unit->hitBySlot];
     if ( unit->step == 0 ) {
         unit->step++;
         unit->move.from = unit->move.pos;
@@ -1372,10 +1372,10 @@ s32 func_80085138( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->move.frames = 2;
         unit->move.left = 2;
     } else if ( !Btl_StepMove( &unit->move ) ) {
-        unit->unk_12C = target->unk_12C;
-        unit->unk_12E = target->unk_12E;
-        unit->unk_152 = 1;
-        unit->unk_154 = func_80070B78( ctx, unit );
+        unit->hitByGroup = target->hitByGroup;
+        unit->hitBySlot = target->hitBySlot;
+        unit->hits = 1;
+        unit->hitAmount = func_80070B78( ctx, unit );
         unit->step = 0;
         unit->handler = 6;
     }

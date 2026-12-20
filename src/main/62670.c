@@ -320,11 +320,11 @@ s32 Btl_StateMonstersAppear( btlCtx_t *ctx )
                 } else {
                     obj->view.scale.vx += 0x400;
                     obj->view.scale.vz += 0x400;
-                    if ( obj->view.scale.vz >= unit->unk_1D2 ) {
-                        obj->view.scale.vx = obj->view.scale.vz = unit->unk_1D2;
+                    if ( obj->view.scale.vz >= unit->scale ) {
+                        obj->view.scale.vx = obj->view.scale.vz = unit->scale;
                         obj->view.scale.vy += 0x200;
-                        if ( obj->view.scale.vy >= unit->unk_1D2 ) {
-                            obj->view.scale.vy = unit->unk_1D2;
+                        if ( obj->view.scale.vy >= unit->scale ) {
+                            obj->view.scale.vy = unit->scale;
                             done++;
                         }
                     }

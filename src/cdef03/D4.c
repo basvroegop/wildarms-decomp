@@ -510,7 +510,7 @@ func_8017D5A8
 
 Command callback: twice, the pair of effects of kinds k and k + 1 at unit's place plus its
 offset (pos[0]; pos[1], their "to", is never set), k picked by the highest bit set in
-unit->unk_F0
+unit->attackElements
 ================
 */
 void func_8017D5A8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -519,19 +519,19 @@ void func_8017D5A8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     s32 kind;
     s32 i;
 
-    if ( unit->unk_F0 & 0x80 ) {
+    if ( unit->attackElements & 0x80 ) {
         kind = 0x35;
-    } else if ( unit->unk_F0 & 0x40 ) {
+    } else if ( unit->attackElements & 0x40 ) {
         kind = 0x30;
-    } else if ( unit->unk_F0 & 0x20 ) {
+    } else if ( unit->attackElements & 0x20 ) {
         kind = 0x26;
-    } else if ( unit->unk_F0 & 0x10 ) {
+    } else if ( unit->attackElements & 0x10 ) {
         kind = 0x23;
-    } else if ( unit->unk_F0 & 0x8 ) {
+    } else if ( unit->attackElements & 0x8 ) {
         kind = 0x29;
-    } else if ( unit->unk_F0 & 0x4 ) {
+    } else if ( unit->attackElements & 0x4 ) {
         kind = 0x2C;
-    } else if ( unit->unk_F0 & 0x2 ) {
+    } else if ( unit->attackElements & 0x2 ) {
         kind = 0x38;
     } else {
         kind = 0x32;
@@ -550,7 +550,7 @@ func_8017D6F0
 
 Command callback: sound 0x1F, func_8002DC34 (0xFF, 0xFF, 0xFF to 0xFA, 0xFA, 0xFA), light
 vectors D_80182374 (0, 0, 0), then spawns effect 0x517 from unit to target, its unk_C the
-lowest bit set in unit->unk_F0 (8 when none is)
+lowest bit set in unit->attackElements (8 when none is)
 ================
 */
 s32 func_8017D6F0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -558,7 +558,7 @@ s32 func_8017D6F0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     s32 bit;
 
     for ( bit = 0; bit < 8; bit++ ) {
-        if ( ( unit->unk_F0 >> bit ) & 1 ) {
+        if ( ( unit->attackElements >> bit ) & 1 ) {
             break;
         }
     }
@@ -586,24 +586,24 @@ s32 func_8017D6F0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 func_8017D850
 
-Command callback: runs the callback of the highest bit set in unit->unk_F0
+Command callback: runs the callback of the highest bit set in unit->attackElements
 ================
 */
 void func_8017D850( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    if ( unit->unk_F0 & 0x80 ) {
+    if ( unit->attackElements & 0x80 ) {
         func_8017D924( ctx, unit, target );
-    } else if ( unit->unk_F0 & 0x40 ) {
+    } else if ( unit->attackElements & 0x40 ) {
         func_8017DA54( ctx, unit, target );
-    } else if ( unit->unk_F0 & 0x20 ) {
+    } else if ( unit->attackElements & 0x20 ) {
         func_8017DBF0( ctx, unit, target );
-    } else if ( unit->unk_F0 & 0x10 ) {
+    } else if ( unit->attackElements & 0x10 ) {
         func_8017DC6C( ctx, unit, target );
-    } else if ( unit->unk_F0 & 0x8 ) {
+    } else if ( unit->attackElements & 0x8 ) {
         func_8017DD94( ctx, unit, target );
-    } else if ( unit->unk_F0 & 0x4 ) {
+    } else if ( unit->attackElements & 0x4 ) {
         func_8017DEBC( ctx, unit, target );
-    } else if ( unit->unk_F0 & 0x2 ) {
+    } else if ( unit->attackElements & 0x2 ) {
         func_8017DF38( ctx, unit, target );
     } else {
         func_8017DFB4( ctx, unit, target );

@@ -243,7 +243,7 @@ func_8007DDBC
 
 Takes a free number record of the context (none: nothing) for kind: 0 the turn counter
 (ctx->rounds, one or two digits after a 64 x 16 word, at the settings' screen offset), 4..6 the
-unk_154 of the unit of group and slot (kinds 4 and 5 without its sign) through func_8007DB28
+hitAmount of the unit of group and slot (kinds 4 and 5 without its sign) through func_8007DB28
 ================
 */
 void func_8007DDBC( s32 kind, s32 group, s32 slot )
@@ -313,7 +313,7 @@ void func_8007DDBC( s32 kind, s32 group, s32 slot )
     case 4:
     case 5:
     case 6:
-        value = ctx->groups.group[group].unit[slot].unk_154;
+        value = ctx->groups.group[group].unit[slot].hitAmount;
         id = ctx->groups.group[group].unit[slot].objId;
         if ( ( num->kind == 4 || num->kind == 5 ) && value < 0 ) {
             value = -value;
@@ -927,7 +927,7 @@ void func_8007F12C( menuWindow_t *win, s32 slot, s32 arg2 )
 ================
 func_8007F1CC
 
-Swaps the unk_150 of the party member in slot with that of the first member whose unk_150 is
+Swaps the orderPlace of the party member in slot with that of the first member whose orderPlace is
 value (func_8006C4FC)
 ================
 */
@@ -943,8 +943,8 @@ void func_8007F1CC( s32 slot, s32 value )
     unit = &ctx->party->unit[id];
     for ( i = 0; i < partySize; i++ ) {
         id = partyList.ids[i];
-        if ( value == ctx->party->unit[id].unk_150 ) {
-            func_8006C4FC( &unit->unk_150, &ctx->party->unit[id].unk_150 );
+        if ( value == ctx->party->unit[id].orderPlace ) {
+            func_8006C4FC( &unit->orderPlace, &ctx->party->unit[id].orderPlace );
             return;
         }
     }
@@ -954,7 +954,7 @@ void func_8007F1CC( s32 slot, s32 value )
 ================
 func_8007F298
 
-Steps value by dir, wrapping within the party size, until it is the unk_150 of a party member
+Steps value by dir, wrapping within the party size, until it is the orderPlace of a party member
 from slot on; value as it is when slot is the party size
 ================
 */
@@ -971,7 +971,7 @@ s32 func_8007F298( s32 slot, s32 value, s32 dir )
     }
     n = 0;
     for ( i = slot; i < partySize; i++, n++ ) {
-        used[n] = ctx->party->unit[partyList.ids[i]].unk_150;
+        used[n] = ctx->party->unit[partyList.ids[i]].orderPlace;
     }
     for ( ;; ) {
         value += dir;
@@ -1285,16 +1285,16 @@ void func_8007FBAC( void )
                 gain += unit->hp - before;
             }
             if ( gain != 0 ) {
-                unit->unk_154 = gain;
+                unit->hitAmount = gain;
                 func_8007DDBC( 5, 4, id );
-                unit->unk_154 = 0;
+                unit->hitAmount = 0;
             }
             if ( Btl_TestBit( unit->abilities, 0x10 ) && unit->mp < unit->maxMp ) {
                 unit->mp++;
                 func_800701A8( unit );
-                unit->unk_154 = 1;
+                unit->hitAmount = 1;
                 func_8007DDBC( 5, 4, id );
-                unit->unk_154 = 0;
+                unit->hitAmount = 0;
             }
         }
         if ( Btl_TestBit( unit->stateBits, UST_POISON ) ) {
@@ -1304,11 +1304,11 @@ void func_8007FBAC( void )
                 unit->chr->hp = 1;
             }
             func_800700E4( unit );
-            unit->unk_154 = before - unit->hp;
-            if ( unit->unk_154 != 0 ) {
+            unit->hitAmount = before - unit->hp;
+            if ( unit->hitAmount != 0 ) {
                 func_8002DC34( 0x60, 0, 0, 0, 0, 0, 1, -16 );
                 func_8007DDBC( 4, 4, id );
-                unit->unk_154 = 0;
+                unit->hitAmount = 0;
             }
         }
     }
@@ -1355,7 +1355,7 @@ s32 Btl_ResistsState( btlUnit_t *unit, s32 mode )
 ================
 func_80080018
 
-Ors into the unit's unk_F0..unk_F4 the status masks of a party unit's equipment (byte[1] of
+Ors into the unit's attackElements..nullElements the status masks of a party unit's equipment (byte[1] of
 unk_2 and unk_4..unk_7 of each itemDefs entry), or else of its unk_8 record (unk_59)
 ================
 */
@@ -1368,21 +1368,21 @@ void func_80080018( btlUnit_t *unit )
         for ( i = 0; i < 5; i++ ) {
             id = unit->chr->equip[i];
             if ( id >= 0 ) {
-                unit->unk_F0 |= itemDefs[id].unk_2.byte[1];
-                unit->unk_F1 |= itemDefs[id].unk_4;
-                unit->unk_F2 |= itemDefs[id].unk_5;
-                unit->unk_F3 |= itemDefs[id].unk_6;
-                unit->unk_F4 |= itemDefs[id].unk_7;
+                unit->attackElements |= itemDefs[id].unk_2.byte[1];
+                unit->weakElements |= itemDefs[id].unk_4;
+                unit->resistElements |= itemDefs[id].unk_5;
+                unit->absorbElements |= itemDefs[id].unk_6;
+                unit->nullElements |= itemDefs[id].unk_7;
             }
         }
     } else {
         // the loop of the equipment case, kept around one record: each pass ors the same bytes
         for ( i = 0; i < 5; i++ ) {
-            unit->unk_F0 |= unit->def->unk_59[0];
-            unit->unk_F1 |= unit->def->unk_59[1];
-            unit->unk_F2 |= unit->def->unk_59[2];
-            unit->unk_F3 |= unit->def->unk_59[3];
-            unit->unk_F4 |= unit->def->unk_59[4];
+            unit->attackElements |= unit->def->unk_59[0];
+            unit->weakElements |= unit->def->unk_59[1];
+            unit->resistElements |= unit->def->unk_59[2];
+            unit->absorbElements |= unit->def->unk_59[3];
+            unit->nullElements |= unit->def->unk_59[4];
         }
     }
 }
@@ -1391,8 +1391,8 @@ void func_80080018( btlUnit_t *unit )
 ================
 func_80080168
 
-The unit's reaction to the elements of unk_10E[0], by unk_F1..unk_F4 (func_800808A8 of kinds
-14, 13, 11, 12, with a white or green flash for unk_F1 and unk_F3); the result is 0x10 for none
+The unit's reaction to the elements of hitElements, by weakElements..nullElements (func_800808A8 of kinds
+14, 13, 11, 12, with a white or green flash for weakElements and absorbElements); the result is 0x10 for none
 or that of the last one met: 0x20, 8, 0 or -0x10
 ================
 */
@@ -1401,20 +1401,20 @@ s32 func_80080168( btlUnit_t *unit )
     s32 n;
 
     n = 0x10;
-    if ( unit->unk_10E[0] & unit->unk_F1 ) {
+    if ( unit->hitElements & unit->weakElements ) {
         func_8002DC34( 0xFF, 0xFF, 0xFF, 0, 0, 0, 1, -8 );
         func_800808A8( unit, 14 );
         n = 0x20;
     }
-    if ( unit->unk_10E[0] & unit->unk_F2 ) {
+    if ( unit->hitElements & unit->resistElements ) {
         func_800808A8( unit, 13 );
         n = 8;
     }
-    if ( unit->unk_10E[0] & unit->unk_F4 ) {
+    if ( unit->hitElements & unit->nullElements ) {
         func_800808A8( unit, 11 );
         n = 0;
     }
-    if ( unit->unk_10E[0] & unit->unk_F3 ) {
+    if ( unit->hitElements & unit->absorbElements ) {
         func_8002DC34( 0, 0xFF, 0, 0, 0, 0, 1, -8 );
         func_800808A8( unit, 12 );
         n = -0x10;
@@ -1426,7 +1426,7 @@ s32 func_80080168( btlUnit_t *unit )
 ================
 func_80080284
 
-By mode: 0 clears unk_F0..unk_F4 and runs func_80080018, 1 runs mode 0 and func_80080364, 7
+By mode: 0 clears attackElements..nullElements and runs func_80080018, 1 runs mode 0 and func_80080364, 7
 gives func_80080168's result; 0 otherwise. The same for units with and without a unk_4 record
 ================
 */
@@ -1439,11 +1439,11 @@ s32 func_80080284( btlUnit_t *unit, s32 mode )
     if ( unit->chr != NULL ) {
         switch ( mode ) {
         case 0:
-            unit->unk_F4 = 0;
-            unit->unk_F3 = 0;
-            unit->unk_F2 = 0;
-            unit->unk_F1 = 0;
-            unit->unk_F0 = 0;
+            unit->nullElements = 0;
+            unit->absorbElements = 0;
+            unit->resistElements = 0;
+            unit->weakElements = 0;
+            unit->attackElements = 0;
             func_80080018( unit );
             break;
         case 1:
@@ -1457,11 +1457,11 @@ s32 func_80080284( btlUnit_t *unit, s32 mode )
     } else {
         switch ( mode ) {
         case 0:
-            unit->unk_F4 = 0;
-            unit->unk_F3 = 0;
-            unit->unk_F2 = 0;
-            unit->unk_F1 = 0;
-            unit->unk_F0 = 0;
+            unit->nullElements = 0;
+            unit->absorbElements = 0;
+            unit->resistElements = 0;
+            unit->weakElements = 0;
+            unit->attackElements = 0;
             func_80080018( unit );
             break;
         case 1:
@@ -1480,9 +1480,9 @@ s32 func_80080284( btlUnit_t *unit, s32 mode )
 ================
 func_80080364
 
-Sets the unit's unk_F0..unk_F4 from its state bits: 0x14 makes unk_F0 2, 0x15 makes it 4,
+Sets the unit's attackElements..nullElements from its state bits: 0x14 makes attackElements 2, 0x15 makes it 4,
 0x2A clears all five; for a unit with a unk_4 record, the battle's state bit 1 adds the low
-byte of its value to unk_F2, and bits 0x2E and 0x2F set unk_F2 and unk_F4 to 0xFF
+byte of its value to resistElements, and bits 0x2E and 0x2F set resistElements and nullElements to 0xFF
 ================
 */
 s32 func_80080364( btlUnit_t *unit )
@@ -1493,27 +1493,27 @@ s32 func_80080364( btlUnit_t *unit )
     ctx = btlCtx;
     bits = ctx->states.bits;
     if ( Btl_TestBit( unit->stateBits, UST_DARK_BLOW ) ) {
-        unit->unk_F0 = 2;
+        unit->attackElements = 2;
     }
     if ( Btl_TestBit( unit->stateBits, UST_LIGHT_BLOW ) ) {
-        unit->unk_F0 = 4;
+        unit->attackElements = 4;
     }
     if ( Btl_TestBit( unit->stateBits, UST_ERASER ) ) {
-        unit->unk_F4 = 0;
-        unit->unk_F3 = 0;
-        unit->unk_F2 = 0;
-        unit->unk_F1 = 0;
-        unit->unk_F0 = 0;
+        unit->nullElements = 0;
+        unit->absorbElements = 0;
+        unit->resistElements = 0;
+        unit->weakElements = 0;
+        unit->attackElements = 0;
     }
     if ( unit->chr != NULL ) {
         if ( Btl_TestBit( bits, 1 ) ) {
-            unit->unk_F2 |= ctx->states.values[1];
+            unit->resistElements |= ctx->states.values[1];
         }
         if ( Btl_TestBit( unit->stateBits, 0x2E ) ) {
-            unit->unk_F2 = 0xFF;
+            unit->resistElements = 0xFF;
         }
         if ( Btl_TestBit( unit->stateBits, 0x2F ) ) {
-            unit->unk_F4 = 0xFF;
+            unit->nullElements = 0xFF;
         }
     }
     // R36: no return; it falls off the end, as retail (which keeps $v0 live to the exit)
@@ -1587,7 +1587,7 @@ func_800805CC
 func_80080720 for one of the unit's state bits: counter 100 keeps it; a negative counter turns
 into its complement; else the bit ends at a chance of D_800C9530[counter] in 0x200 (counter and
 value cleared, func_8006D7B4 for a party unit; bit 0x19 also resets the model's scale to
-unk_1D2, half of it in y with state bit 0x20), or the counter counts down
+scale, half of it in y with state bit 0x20), or the counter counts down
 ================
 */
 void func_800805CC( btlUnit_t *unit, s32 bit )
@@ -1610,9 +1610,9 @@ void func_800805CC( btlUnit_t *unit, s32 bit )
         }
         if ( bit == 0x19 ) {
             obj = &btlObjs[unit->objId];
-            obj->view.scale.vx = obj->view.scale.vy = obj->view.scale.vz = unit->unk_1D2;
+            obj->view.scale.vx = obj->view.scale.vy = obj->view.scale.vz = unit->scale;
             if ( Btl_TestBit( unit->stateBits, UST_BANISH ) ) {
-                obj->view.scale.vy = unit->unk_1D2 / 2;
+                obj->view.scale.vy = unit->scale / 2;
             }
         }
     } else {
@@ -1836,15 +1836,15 @@ s32 func_80080BD4( btlCtx_t *ctx, btlUnit_t *unit, s32 flags )
             unit->handler = 5;
             unit->step = 0;
             if ( flags & 0x4 ) {
-                unit->unk_12C = D_800D2A90;
-                unit->unk_12E = D_800D2A94;
+                unit->hitByGroup = D_800D2A90;
+                unit->hitBySlot = D_800D2A94;
             } else {
-                unit->unk_12C = ctx->group;
-                unit->unk_12E = ctx->slot;
+                unit->hitByGroup = ctx->group;
+                unit->hitBySlot = ctx->slot;
             }
             if ( flags & 0x1 ) {
-                unit->unk_152++;
-                unit->unk_154 = 0;
+                unit->hits++;
+                unit->hitAmount = 0;
                 unit->flags &= ~0x8;
             } else {
                 unit->flags |= 0x8;
@@ -1974,7 +1974,7 @@ void func_80080F64( btlCtx_t *ctx, s32 group, s32 slot, btlUnit_t *other )
 ================
 func_80080F94
 
-Takes the unk_154 of the unit of group and slot (when not negative) off unit's unk_C, not below
+Takes the hitAmount of the unit of group and slot (when not negative) off unit's unk_C, not below
 0; at 0 the unit gets state bit 9 and func_800808E0 kind 99, its model loses flag 0x2 and
 func_8006D7B4 runs: 1, else 0
 ================
@@ -1986,7 +1986,7 @@ s32 func_80080F94( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot )
     s32 left;
 
     src = &ctx->groups.group[group].unit[slot];
-    damage = src->unk_154;
+    damage = src->hitAmount;
     if ( damage >= 0 ) {
         left = unit->hp - damage;
         unit->hp = left;
@@ -2165,7 +2165,7 @@ s32 func_80081074( btlCtx_t *ctx, s32 mode )
 ================
 func_80081634
 
-Whether the unit's move against the target of its unk_12C, unk_12E succeeds: never with unk_100
+Whether the unit's move against the target of its hitByGroup, hitBySlot succeeds: never with unk_100
 flag 0x1, when func_800708E0 (kind 1) refuses the unit, or against a target whose command is
 not 1 or 0xFF or that has unk_100 flag 0x4. Else at a chance in 100 of (stats[STAT_RESPONSE] + the unk_1C
 difference) / 10, D_800C9544[stats[STAT_LUCK]], state bit 0x1C's value and D_8001D7EA[forceLevel], times
@@ -2183,7 +2183,7 @@ s32 func_80081634( btlCtx_t *ctx, btlUnit_t *unit )
     if ( !func_800708E0( ctx, unit->group, unit->slot, 1 ) ) {
         return 0;
     }
-    target = &ctx->groups.group[unit->unk_12C].unit[unit->unk_12E];
+    target = &ctx->groups.group[unit->hitByGroup].unit[unit->hitBySlot];
     if ( target->cmd->kind != 1 && target->cmd->kind != 0xFF ) {
         return 0;
     }

@@ -1002,8 +1002,8 @@ s32 Btl_InitParty( btlCtx_t *ctx )
         unit->unk_10C = 0;
         unit->unk_1D4 = 0;
         unit->unk_108 = 2;
-        unit->unk_152 = 0;
-        unit->unk_154 = 0;
+        unit->hits = 0;
+        unit->hitAmount = 0;
         for ( j = 7; j >= 0; j-- ) {
             unit->effects[j] = NULL;
         }
@@ -1022,7 +1022,7 @@ s32 Btl_InitParty( btlCtx_t *ctx )
         unit->stepFn = step;
         unit->objId = i;
         Btl_ClearMove( &unit->move );
-        unit->unk_1D2 = 0x1000;
+        unit->scale = 0x1000;
     }
     return 0;
 }
@@ -1103,8 +1103,8 @@ s32 Btl_InitGroups( btlCtx_t *ctx )
             unit->unk_104 = rec->unk_0.unk_6 * 10;
             unit->unk_106 = rec->unk_0.unk_11 * 10;
             unit->unk_108 = rec->unk_0.unk_10;
-            unit->unk_152 = 0;
-            unit->unk_154 = 0;
+            unit->hits = 0;
+            unit->hitAmount = 0;
             for ( j = 7; j >= 0; j-- ) {
                 unit->effects[j] = NULL;
             }
@@ -1126,7 +1126,7 @@ s32 Btl_InitGroups( btlCtx_t *ctx )
             unit->stepFn = step;
             Btl_ClearMove( &unit->move );
             unit->objId = 3;
-            unit->unk_1D2 = rec->unk_0.unk_12;
+            unit->scale = rec->unk_0.unk_12;
         }
     }
     return 0;
