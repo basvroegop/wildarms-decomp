@@ -284,8 +284,8 @@ void func_80155900( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         red1;
 
     ot = arg->unk_0[0];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x40000000 ) {
         return;
     }

@@ -190,8 +190,8 @@ void func_801589A0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     y;
     s32     k;
 
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x40000000 ) {
         return;
     }
@@ -256,7 +256,7 @@ layer record 0 about the place (x, z), from the tile attributes of row 0. body i
 */
 void func_80158DFC( unkActorBody_t *body, s32 x, s32 z )
 {
-    unk80120280_t   *layer;
+    fldLayer_t   *layer;
     u32             *attr;
     s32             row;
     s32             tz;
@@ -266,31 +266,31 @@ void func_80158DFC( unkActorBody_t *body, s32 x, s32 z )
 
     layer = D_8015F634->unk_1C[0];
     row = 0;    // main's own lookup (2D704) takes the body's unk_26 here
-    z = ( ( z + layer->unk_42 ) >> 4 ) - 1;
-    x = ( ( x + layer->unk_40 ) >> 4 ) - 1;
+    z = ( ( z + layer->srcY ) >> 4 ) - 1;
+    x = ( ( x + layer->srcX ) >> 4 ) - 1;
     // BUG: the row wraps by the layer's width and the column by its height (the loops below
     // wrap them the other way)
     if ( z < 0 ) {
-        z = layer->unk_8 + z % layer->unk_8;
+        z = layer->cols + z % layer->cols;
     }
     if ( x < 0 ) {
-        x = layer->unk_A + x % layer->unk_A;
+        x = layer->rows + x % layer->rows;
     }
     tz = z;
     for ( i = 0; i < 3; i++ ) {
         col = x;
         for ( j = 0; j < 3; j++ ) {
-            attr = &layer->unk_28[( layer->unk_20[tz * layer->unk_8 + col] & 0xFFF ) +
-                                  layer->unk_1C * ( row % 2 )];
+            attr = &layer->attrs[( layer->cells[tz * layer->cols + col] & 0xFFF ) +
+                                  layer->tileCount * ( row % 2 )];
             D_8015A4B0[i * 2][j * 2] = *attr >> 20 & 7;
             D_8015A4B0[i * 2][j * 2 + 1] = *attr >> 23 & 7;
             D_8015A4B0[i * 2 + 1][j * 2] = *attr >> 26 & 7;
             D_8015A4B0[i * 2 + 1][j * 2 + 1] = *attr >> 29;
             col++;
-            col %= layer->unk_8;
+            col %= layer->cols;
         }
         tz++;
-        tz %= layer->unk_A;
+        tz %= layer->rows;
     }
 }
 
@@ -314,7 +314,7 @@ right after its difference or both after both: no change; ddz / ddx / the row po
 */
 s32 func_80159008( unkActorBody_t *body, s32 *dx, s32 *dz )
 {
-    unk80120280_t   *layer;
+    fldLayer_t   *layer;
     s32             blocked;
     s32             x;
     s32             z;
@@ -340,8 +340,8 @@ s32 func_80159008( unkActorBody_t *body, s32 *dx, s32 *dz )
     x = body->unk_4 + body->unk_18 + *dx;
     z = body->unk_8 + body->unk_1A + *dz + 8;
     layer = D_8015F634->unk_1C[0];
-    w = layer->unk_8 * 16;
-    h = layer->unk_A * 16;
+    w = layer->cols * 16;
+    h = layer->rows * 16;
     x = x < 0 ? w + x % w : x;
     z = z < 0 ? h + z % h : z;
     func_80158DFC( body, x, z );
@@ -349,10 +349,10 @@ s32 func_80159008( unkActorBody_t *body, s32 *dx, s32 *dz )
     tx = ( x >> 4 ) - 1;
     // BUG: as in func_80158DFC, the row wraps by the layer's width and the column by its height
     if ( tz < 0 ) {
-        tz = layer->unk_8 + tz % layer->unk_8;
+        tz = layer->cols + tz % layer->cols;
     }
     if ( tx < 0 ) {
-        tx = layer->unk_A + tx % layer->unk_A;
+        tx = layer->rows + tx % layer->rows;
     }
     cz = tz * 16;
     for ( i = 0; i < 6; i++ ) {
@@ -381,8 +381,8 @@ s32 func_80159008( unkActorBody_t *body, s32 *dx, s32 *dz )
                     }
                     x = body->unk_4 + body->unk_18 + *dx;
                     z = body->unk_8 + body->unk_1A + *dz + 8;
-                    x = x < 0 ? layer->unk_8 * 16 + x % ( layer->unk_8 * 16 ) : x;
-                    z = z < 0 ? layer->unk_A * 16 + z % ( layer->unk_A * 16 ) : z;
+                    x = x < 0 ? layer->cols * 16 + x % ( layer->cols * 16 ) : x;
+                    z = z < 0 ? layer->rows * 16 + z % ( layer->rows * 16 ) : z;
                 }
             }
             cx = ( cx + 8 ) % w;

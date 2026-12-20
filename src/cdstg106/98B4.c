@@ -128,8 +128,8 @@ void func_80158A1C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         y;
 
     ot = arg->unk_0[0] + 511;
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( ( D_8015F634->unk_10 & 0x40000000 ) == 0 ) {
         if ( D_8015F634->unk_44->unk_0[9].n == 1 && rec->unk_10 != 0 ) {
             rec->unk_10--;
@@ -218,8 +218,8 @@ void func_80158E48( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         j;
 
     ot = arg->unk_0[0] + 511;
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     step = D_8015F634->unk_18->unk_410->unk_8;
     if ( rec->unk_4 < 0 ) {
         rec->unk_4 = 0;

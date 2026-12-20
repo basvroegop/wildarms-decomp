@@ -331,7 +331,7 @@ with its own animation record (resource 400, entry 15) at that place on the scre
 void func_8015D61C( s32 n )
 {
     unk800D2D38_t       *rec;
-    unk80120280_t       *layer;
+    fldLayer_t       *layer;
     s32                 count;
     s32                 speed;
     s32                 i;
@@ -358,8 +358,8 @@ void func_8015D61C( s32 n )
             rec->unk_0->unk_1D = 0;
             rec->unk_0->unk_10 = 400;
             rec->unk_0->unk_14 = 15;
-            rec->unk_0->unk_26.vx = rec->unk_1A + rec->unk_14 / 16 - layer->unk_C - 160;
-            rec->unk_0->unk_26.vy = rec->unk_1C + rec->unk_16 / 16 - layer->unk_10 - 120;
+            rec->unk_0->unk_26.vx = rec->unk_1A + rec->unk_14 / 16 - layer->scrollX - 160;
+            rec->unk_0->unk_26.vy = rec->unk_1C + rec->unk_16 / 16 - layer->scrollY - 120;
             count++;
             rec->unk_0->unk_26.vz = 0;
         }
@@ -378,7 +378,7 @@ func_801558B4)
 */
 void func_8015D838( unk800D2D38_t *rec )
 {
-    unk80120280_t *layer;
+    fldLayer_t *layer;
 
     layer = D_8015F634->unk_1C[0];
     if ( D_8015F634->unk_10 & 0xE0000004 ) {
@@ -388,8 +388,8 @@ void func_8015D838( unk800D2D38_t *rec )
         rec->unk_4 = 0;
         return;
     }
-    rec->unk_0->unk_26.vx = rec->unk_1A + rec->unk_14 / 16 - layer->unk_C - 160;
-    rec->unk_0->unk_26.vy = rec->unk_1C + rec->unk_16 / 16 - layer->unk_10 - 120;
+    rec->unk_0->unk_26.vx = rec->unk_1A + rec->unk_14 / 16 - layer->scrollX - 160;
+    rec->unk_0->unk_26.vy = rec->unk_1C + rec->unk_16 / 16 - layer->scrollY - 120;
     rec->unk_14 += rec->unk_8;
     rec->unk_16 += rec->unk_C;
 }
@@ -539,7 +539,7 @@ void func_8015DDF8( unk800D2D38_t *rec )
     D_8015F634->unk_34->unk_2 = 0x7FFF;
     fade = D_8015F634->unk_34;
     fade->unk_A = fade->unk_C = fade->unk_E = fade->unk_10 = rec->unk_14;
-    D_8015F634->unk_1C[0]->unk_0 |= 3;
+    D_8015F634->unk_1C[0]->flags |= 3;
 }
 
 /*
@@ -752,8 +752,8 @@ void func_8015E480( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         c;
 
     ot = &arg->unk_0[3][1];
-    cx = D_8015F634->unk_3C->unk_8;
-    cy = D_8015F634->unk_3C->unk_A;
+    cx = D_8015F634->unk_3C->screenX;
+    cy = D_8015F634->unk_3C->screenY;
     switch ( rec->unk_10 ) {
     case 0:
         x = D_8015F634->rsin( rec->unk_8 ) * 48 / 4096;

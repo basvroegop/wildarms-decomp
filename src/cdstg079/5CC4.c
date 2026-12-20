@@ -73,8 +73,8 @@ void func_80154DB8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     u_long  v;
 
     ot = arg->unk_0[3];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x40000000 ) {
         return;
     }

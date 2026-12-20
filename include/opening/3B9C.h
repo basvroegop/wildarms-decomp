@@ -123,7 +123,7 @@ void func_800248CC( void );
 void func_80025504( void );
 void func_80025584( void );
 void *func_80025208( s32 id );
-void func_80026980( s32 arg0 );
+void Fld_RedrawLayers( s32 arg0 );
 void func_801433DC( s16 vol );
 void func_80143408( void );
 void func_801434E8( DISPENV *disp, DRAWENV *draw, s32 buf, DVECTOR *ofs );

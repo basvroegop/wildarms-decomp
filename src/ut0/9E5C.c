@@ -34,7 +34,7 @@ void func_801B9E5C( u_long *ot, s32 buf )
     s16 b;
 
     if ( D_801BF9BC >= 5 ) {
-        setRECT( &rect, D_80134268.unk_8, D_80134268.unk_A + D_80104F00.unk_8 * D_80134268.unk_E, 320,
+        setRECT( &rect, D_80134268.screenX, D_80134268.screenY + D_80104F00.unk_8 * D_80134268.screenH, 320,
                  240 );
         SetDrawArea( &D_801BF9A8->unk_2A0[buf][0], &rect );
         AddPrim( ot, &D_801BF9A8->unk_2A0[buf][0] );
@@ -48,12 +48,12 @@ void func_801B9E5C( u_long *ot, s32 buf )
         x1 = 88 - -68 * rcos( D_801BF9B8 ) / ONE;
         x2 = 88 - 68 * rcos( D_801BF9B8 ) / ONE;
         x3 = 88 - -68 * rcos( D_801BF9B8 ) / ONE;
-        x0 += D_80134268.unk_8;
-        x1 += D_80134268.unk_8;
-        y0 = y1 = D_80134268.unk_A + 28;
-        x2 += D_80134268.unk_8;
-        x3 += D_80134268.unk_8;
-        y2 = y3 = D_80134268.unk_A + 164;
+        x0 += D_80134268.screenX;
+        x1 += D_80134268.screenX;
+        y0 = y1 = D_80134268.screenY + 28;
+        x2 += D_80134268.screenX;
+        x3 += D_80134268.screenX;
+        y2 = y3 = D_80134268.screenY + 164;
         setXY4( &D_801BF9A8->unk_0[buf], x0, y0, x1, y1, x2, y2, x3, y3 );
         D_801BF9B8 = ( D_801BF9B8 + 0x40 ) & 0xFFF;
         break;
@@ -62,12 +62,12 @@ void func_801B9E5C( u_long *ot, s32 buf )
         y1 = 96 - 68 * rcos( D_801BF9B8 ) / ONE;
         y2 = 96 - -68 * rcos( D_801BF9B8 ) / ONE;
         y3 = 96 - -68 * rcos( D_801BF9B8 ) / ONE;
-        y0 += D_80134268.unk_A;
-        y1 += D_80134268.unk_A;
-        x0 = x2 = D_80134268.unk_8 + 20;
-        y2 += D_80134268.unk_A;
-        x1 = x3 = D_80134268.unk_8 + 156;
-        y3 += D_80134268.unk_A;
+        y0 += D_80134268.screenY;
+        y1 += D_80134268.screenY;
+        x0 = x2 = D_80134268.screenX + 20;
+        y2 += D_80134268.screenY;
+        x1 = x3 = D_80134268.screenX + 156;
+        y3 += D_80134268.screenY;
         setXY4( &D_801BF9A8->unk_0[buf], x0, y0, x1, y1, x2, y2, x3, y3 );
         D_801BF9B8 = ( D_801BF9B8 + 0x40 ) & 0xFFF;
         break;
@@ -80,58 +80,58 @@ void func_801B9E5C( u_long *ot, s32 buf )
         y2 = 96 - ( 68 * rsin( D_801BF9B8 ) + -68 * rcos( D_801BF9B8 ) ) / ONE;
         x3 = 88 - ( -68 * rcos( D_801BF9B8 ) - -68 * rsin( D_801BF9B8 ) ) / ONE;
         y3 = 96 - ( -68 * rsin( D_801BF9B8 ) + -68 * rcos( D_801BF9B8 ) ) / ONE;
-        x0 += D_80134268.unk_8;
-        y0 += D_80134268.unk_A;
-        x1 += D_80134268.unk_8;
-        y1 += D_80134268.unk_A;
-        x2 += D_80134268.unk_8;
-        y2 += D_80134268.unk_A;
-        x3 += D_80134268.unk_8;
-        y3 += D_80134268.unk_A;
+        x0 += D_80134268.screenX;
+        y0 += D_80134268.screenY;
+        x1 += D_80134268.screenX;
+        y1 += D_80134268.screenY;
+        x2 += D_80134268.screenX;
+        y2 += D_80134268.screenY;
+        x3 += D_80134268.screenX;
+        y3 += D_80134268.screenY;
         setXY4( &D_801BF9A8->unk_0[buf], x0, y0, x1, y1, x2, y2, x3, y3 );
         D_801BF9B8 = ( D_801BF9B8 + 0x40 ) & 0xFFF;
         break;
     case 5:
-        setXYWH( &D_801BF9A8->unk_50[buf], D_80134268.unk_8 + 20,
-                 156 - D_801BF9B8 / 2 + D_80134268.unk_A, 136, 136 );
+        setXYWH( &D_801BF9A8->unk_50[buf], D_80134268.screenX + 20,
+                 156 - D_801BF9B8 / 2 + D_80134268.screenY, 136, 136 );
         AddPrim( ot, &D_801BF9A8->unk_50[buf] );
-        setXYWH( &D_801BF9A8->unk_0[buf], D_80134268.unk_8 + 20,
-                 28 - D_801BF9B8 / 2 + D_80134268.unk_A, 136, 136 );
+        setXYWH( &D_801BF9A8->unk_0[buf], D_80134268.screenX + 20,
+                 28 - D_801BF9B8 / 2 + D_80134268.screenY, 136, 136 );
         D_801BF9B8++;
         break;
     case 6:
-        setXYWH( &D_801BF9A8->unk_50[buf], D_80134268.unk_8 + 20,
-                 D_801BF9B8 / 2 - 100 + D_80134268.unk_A, 136, 136 );
+        setXYWH( &D_801BF9A8->unk_50[buf], D_80134268.screenX + 20,
+                 D_801BF9B8 / 2 - 100 + D_80134268.screenY, 136, 136 );
         AddPrim( ot, &D_801BF9A8->unk_50[buf] );
-        setXYWH( &D_801BF9A8->unk_0[buf], D_80134268.unk_8 + 20,
-                 D_801BF9B8 / 2 + 28 + D_80134268.unk_A, 136, 136 );
+        setXYWH( &D_801BF9A8->unk_0[buf], D_80134268.screenX + 20,
+                 D_801BF9B8 / 2 + 28 + D_80134268.screenY, 136, 136 );
         D_801BF9B8++;
         break;
     case 7:
-        setXYWH( &D_801BF9A8->unk_50[buf], 148 - D_801BF9B8 / 2 + D_80134268.unk_8,
-                 D_80134268.unk_A + 28, 136, 136 );
+        setXYWH( &D_801BF9A8->unk_50[buf], 148 - D_801BF9B8 / 2 + D_80134268.screenX,
+                 D_80134268.screenY + 28, 136, 136 );
         AddPrim( ot, &D_801BF9A8->unk_50[buf] );
-        setXYWH( &D_801BF9A8->unk_0[buf], 20 - D_801BF9B8 / 2 + D_80134268.unk_8,
-                 D_80134268.unk_A + 28, 136, 136 );
+        setXYWH( &D_801BF9A8->unk_0[buf], 20 - D_801BF9B8 / 2 + D_80134268.screenX,
+                 D_80134268.screenY + 28, 136, 136 );
         D_801BF9B8++;
         break;
     case 8:
-        setXYWH( &D_801BF9A8->unk_50[buf], D_801BF9B8 / 2 - 108 + D_80134268.unk_8,
-                 D_80134268.unk_A + 28, 136, 136 );
+        setXYWH( &D_801BF9A8->unk_50[buf], D_801BF9B8 / 2 - 108 + D_80134268.screenX,
+                 D_80134268.screenY + 28, 136, 136 );
         AddPrim( ot, &D_801BF9A8->unk_50[buf] );
-        setXYWH( &D_801BF9A8->unk_0[buf], D_801BF9B8 / 2 + 20 + D_80134268.unk_8,
-                 D_80134268.unk_A + 28, 136, 136 );
+        setXYWH( &D_801BF9A8->unk_0[buf], D_801BF9B8 / 2 + 20 + D_80134268.screenX,
+                 D_80134268.screenY + 28, 136, 136 );
         D_801BF9B8++;
         break;
     default:
-        setXYWH( &D_801BF9A8->unk_0[buf], D_80134268.unk_8 + 20, D_80134268.unk_A + 28, 136,
+        setXYWH( &D_801BF9A8->unk_0[buf], D_80134268.screenX + 20, D_80134268.screenY + 28, 136,
                  136 );
         break;
     }
     AddPrim( ot, &D_801BF9A8->unk_0[buf] );
     if ( D_801BF9BC >= 5 ) {
-        setRECT( &rect, D_80134268.unk_8 + 24,
-                 D_80104F00.unk_8 * D_80134268.unk_E + 32 + D_80134268.unk_A, 128, 128 );
+        setRECT( &rect, D_80134268.screenX + 24,
+                 D_80104F00.unk_8 * D_80134268.screenH + 32 + D_80134268.screenY, 128, 128 );
         SetDrawArea( &D_801BF9A8->unk_2A0[buf][1], &rect );
         AddPrim( ot, &D_801BF9A8->unk_2A0[buf][1] );
     }
@@ -143,8 +143,8 @@ void func_801B9E5C( u_long *ot, s32 buf )
         g = ( colour & 0x3E0 ) >> 5;
         b = ( colour & 0x7C00 ) >> 10;
         setRGB0( &D_801BF9A8->unk_C0[buf][i], r * 8, g * 8, b * 8 );
-        setXY0( &D_801BF9A8->unk_C0[buf][i], i * 8 + 28 + D_80134268.unk_8,
-                D_80134268.unk_A + 165 );
+        setXY0( &D_801BF9A8->unk_C0[buf][i], i * 8 + 28 + D_80134268.screenX,
+                D_80134268.screenY + 165 );
         AddPrim( ot, &D_801BF9A8->unk_C0[buf][i] );
         if ( i == D_801BF9C4 ) {
             x2 = D_801BF9C8;
@@ -154,9 +154,9 @@ void func_801B9E5C( u_long *ot, s32 buf )
                 Menu_Printf( 38, 178, D_800D2558, 1, "%2d", g );
                 Menu_Printf( 38, 187, D_800D2558, 1, "%2d", b );
                 Menu_SetTPage( 0x3C0, 0x100 );
-                setXY0( &D_801BF9A8->unk_470[buf], D_80134268.unk_8 + 67, D_80134268.unk_A + 187 );
-                setXY0( &D_801BF9A8->unk_490[buf], D_80134268.unk_8 + 67, D_80134268.unk_A + 196 );
-                setXY0( &D_801BF9A8->unk_4B0[buf], D_80134268.unk_8 + 67, D_80134268.unk_A + 205 );
+                setXY0( &D_801BF9A8->unk_470[buf], D_80134268.screenX + 67, D_80134268.screenY + 187 );
+                setXY0( &D_801BF9A8->unk_490[buf], D_80134268.screenX + 67, D_80134268.screenY + 196 );
+                setXY0( &D_801BF9A8->unk_4B0[buf], D_80134268.screenX + 67, D_80134268.screenY + 205 );
                 setWH( &D_801BF9A8->unk_470[buf], ( ( colour & 0x1F ) + 1 ) * 3 >> 1, 4 );
                 setWH( &D_801BF9A8->unk_490[buf], ( ( ( colour & 0x3E0 ) >> 5 ) + 1 ) * 3 >> 1, 4 );
                 setWH( &D_801BF9A8->unk_4B0[buf], ( ( ( colour & 0x7C00 ) >> 10 ) + 1 ) * 3 >> 1, 4 );
@@ -211,7 +211,7 @@ void func_801B9E5C( u_long *ot, s32 buf )
              D_801BE3F4[D_801BF9C0][2] );
     setRGB0( &D_801BF9A8->unk_A0[buf], D_801BE3F4[D_801BF9C0][0], D_801BE3F4[D_801BF9C0][1],
              D_801BE3F4[D_801BF9C0][2] );
-    setXY0( &D_801BF9A8->unk_A0[buf], D_80134268.unk_8 + 128, D_80134268.unk_A + 184 );
+    setXY0( &D_801BF9A8->unk_A0[buf], D_80134268.screenX + 128, D_80134268.screenY + 184 );
     AddPrim( ot, &D_801BF9A8->unk_A0[buf] );
     D_8012DB78.bright = 0x80;
     Menu_DrawPanel( &D_8012DB78, ot, buf, 0 );
@@ -813,7 +813,7 @@ void func_801BD438( u_long *ot, s32 buf )
     }
     Menu_DrawSprt( 16, 0xB4, 32, 12, D_801BF9F4 * 32, 0xB0, 0x1A0, 0x1E7 );
     D_8012DB78.bright = 0x80;
-    setXY0( &D_801BF9A8->unk_450[buf], D_80134268.unk_8 + 0xCC, D_80134268.unk_A + 0x5C );
+    setXY0( &D_801BF9A8->unk_450[buf], D_80134268.screenX + 0xCC, D_80134268.screenY + 0x5C );
     AddPrim( ot, &D_801BF9A8->unk_450[buf] );
     func_801B9E5C( ot, buf );
 }

@@ -65,7 +65,7 @@ void func_80154C38( unk800D2D38_t *rec )
     D_8015F634->unk_34->unk_2 = 0x7FFF;
     fade = D_8015F634->unk_34;
     fade->unk_A = fade->unk_C = fade->unk_E = fade->unk_10 = rec->unk_14;
-    D_8015F634->unk_1C[0]->unk_0 |= 3;
+    D_8015F634->unk_1C[0]->flags |= 3;
 }
 
 /*
@@ -220,8 +220,8 @@ void func_801550D0( unk800D2D38_t *rec )
                 spark->unk_0->unk_1D = 1;
                 spark->unk_0->unk_10 = 402;
                 spark->unk_0->unk_14 = 11;
-                spark->unk_0->unk_26.vx = spark->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
-                spark->unk_0->unk_26.vy = spark->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
+                spark->unk_0->unk_26.vx = spark->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
+                spark->unk_0->unk_26.vy = spark->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
                 spark->unk_0->unk_26.vz = 0;
                 break;
             }
@@ -240,8 +240,8 @@ screen, for 49 frames
 */
 void func_801552B8( unk800D2D38_t *rec )
 {
-    rec->unk_0->unk_26.vx = rec->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
-    rec->unk_0->unk_26.vy = rec->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
+    rec->unk_0->unk_26.vx = rec->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
+    rec->unk_0->unk_26.vy = rec->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
     if ( ++rec->unk_10 >= 49 ) {
         rec->unk_4 = 0;
     }

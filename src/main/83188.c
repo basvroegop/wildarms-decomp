@@ -393,8 +393,8 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
         func_80046274( ch, -1, -1 );
         rx = D_800CA4B0[0].x;
         ry = D_800CA4B0[0].y;
-        ox = D_80134268.unk_8 + win->panel.rect.x;
-        oy = D_80134268.unk_A + win->panel.rect.y;
+        ox = D_80134268.screenX + win->panel.rect.x;
+        oy = D_80134268.screenY + win->panel.rect.y;
         Menu_DrawSprt( rx + 12, ry + 28, 16, 8, 40, 0, 960, 263 );
         Menu_DrawSprt( rx + 92, ry + 28, 16, 8, 40, 8, 960, 263 );
         Menu_DrawSprt( rx + 8, ry + 44, 32, 8, 112, 40, 960, 263 );

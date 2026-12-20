@@ -574,7 +574,7 @@ s32 func_8003A290( UnkActor_8003ADE8 *actor, s32 x, s32 z, unkActorKind_t *kind,
     actor->unk_78 = actor->unk_7A = 0;
     actor->unk_0 = &D_80120280[actor->unk_3C.unk_26 / 2];
     if ( actor->unk_3C.unk_26 / 2 != 0 ) {
-        i = func_80026A40( actor->unk_3C.unk_4, actor->unk_3C.unk_8, NULL );
+        i = Fld_FindRect( actor->unk_3C.unk_4, actor->unk_3C.unk_8, NULL );
         if ( i != 0 ) {
             i--;
             actor->unk_3C.unk_4 -= ( Fld_GetRect( i )->unk_A - Fld_GetRect( i )->unk_0 ) * 16;
@@ -783,23 +783,23 @@ void func_8003AA14( void )
                 win = &D_8012D288[n];
                 win->unk_0 = actor->unk_3C.unk_4 / 16 - win->unk_4 / 2;
                 win->unk_2 = actor->unk_3C.unk_8 / 16 - win->unk_6 / 2;
-                D_80120280[1].unk_0 |= 0xC0000000;
+                D_80120280[1].flags |= LAYERF_DRAWN;
                 switch ( n ) {
                 case 0:
                     n = 1;
-                    D_80120280[1].unk_0 |= 0x10000;
+                    D_80120280[1].flags |= LAYERF_WINDOW0;
                     actor->unk_3C.unk_0 |= 0x40000;
                     break;
                 case 1:
-                    D_80120280[1].unk_0 |= 0x20000;
+                    D_80120280[1].flags |= LAYERF_WINDOW1;
                     actor->unk_3C.unk_0 |= 0x80000;
                     break;
                 }
             }
         }
     }
-    if ( D_80120280[1].unk_0 & 0x30000 ) {
-        func_8002A488( &D_80120280[1] );
+    if ( D_80120280[1].flags & LAYERF_WINDOWS ) {
+        Fld_RedrawWindows( &D_80120280[1] );
     }
 }
 
@@ -1103,12 +1103,12 @@ void func_8003B528( s32 id, s32 flags )
         D_80120350[id].unk_3C.unk_0 &= ~flags;
         if ( ( flags & 2 ) && ( D_80120350[id].unk_3C.unk_0 & 0xC0000 ) ) {
             if ( D_80120350[id].unk_3C.unk_0 & 0x40000 ) {
-                D_80120280[1].unk_0 &= ~0x10000;
+                D_80120280[1].flags &= ~LAYERF_WINDOW0;
             }
             if ( D_80120350[id].unk_3C.unk_0 & 0x80000 ) {
-                D_80120280[1].unk_0 &= ~0x20000;
+                D_80120280[1].flags &= ~LAYERF_WINDOW1;
             }
-            func_8002A488( &D_80120280[1] );
+            Fld_RedrawWindows( &D_80120280[1] );
         }
     }
 }
@@ -1418,40 +1418,40 @@ void func_8003BC4C( UnkActor_8003ADE8 *actor )
     place.unk_0.unk_8 = actor->unk_3C.unk_8 + actor->unk_98;
     if ( actor->unk_C.unk_16 & 0x2 ) {
         if ( D_800D2FB4 ) {
-            sx = ( ( ( place.unk_0.unk_4 - actor->unk_0->unk_C ) & 0xFFF )
+            sx = ( ( ( place.unk_0.unk_4 - actor->unk_0->scrollX ) & 0xFFF )
                 - D_800D3064 / 2 ) * D_800D2C48;
         } else {
-            sx = ( place.unk_0.unk_4 - actor->unk_0->unk_C - D_800D3064 / 2 ) * D_800D2C48;
+            sx = ( place.unk_0.unk_4 - actor->unk_0->scrollX - D_800D3064 / 2 ) * D_800D2C48;
         }
     } else {
         // times the scale and back again, as retail does (mult, then div by the same value)
         xscale = D_800D2C48;
         if ( D_800D2FB4 ) {
-            sx = ( ( ( place.unk_0.unk_4 - actor->unk_0->unk_C ) & 0xFFF )
+            sx = ( ( ( place.unk_0.unk_4 - actor->unk_0->scrollX ) & 0xFFF )
                 - D_800D3064 / 2 ) * xscale / xscale;
         } else {
-            sx = ( place.unk_0.unk_4 - actor->unk_0->unk_C - D_800D3064 / 2 ) * xscale / xscale;
+            sx = ( place.unk_0.unk_4 - actor->unk_0->scrollX - D_800D3064 / 2 ) * xscale / xscale;
         }
     }
     scale = D_800D2C4C;
     if ( D_800D2FB4 ) {
         if ( D_800D2FB4 & 0x80 ) {
-            y = ( ( place.unk_0.unk_8 - actor->unk_0->unk_10 ) & 0xFFF )
+            y = ( ( place.unk_0.unk_8 - actor->unk_0->scrollY ) & 0xFFF )
                 * ( 0x400 / D_800D3058 ) / 16;
             sy = ( -rsin( 0x400 - y ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale;
         } else {
-            sy = ( ( ( place.unk_0.unk_8 - actor->unk_0->unk_10 ) & 0xFFF )
+            sy = ( ( ( place.unk_0.unk_8 - actor->unk_0->scrollY ) & 0xFFF )
                 - D_800D3066 / 2 ) * scale;
         }
     } else {
-        sy = ( place.unk_0.unk_8 - actor->unk_0->unk_10 - D_800D3066 / 2 ) * scale;
+        sy = ( place.unk_0.unk_8 - actor->unk_0->scrollY - D_800D3066 / 2 ) * scale;
     }
     if ( D_800D2FE0 < sx && sx < D_800D2FE2 && D_800D2FE4 < sy && sy < D_800D2FE8 ) {
         return;
     }
-    if ( D_800D2D8C != 0 && ( D_80120280[1].unk_0 & 0x30000 ) ) {
+    if ( D_800D2D8C != 0 && ( D_80120280[1].flags & LAYERF_WINDOWS ) ) {
         in = 0;
-        if ( D_80120280[1].unk_0 & 0x10000 ) {
+        if ( D_80120280[1].flags & LAYERF_WINDOW0 ) {
             sx = place.unk_0.unk_4 - D_8012D288[0].unk_0 * 16 + D_8012D288[0].unk_8
                 - D_800D3064 / 2;
             sy = place.unk_0.unk_8 - D_8012D288[0].unk_2 * 16 - 8 + D_8012D288[0].unk_A
@@ -1460,7 +1460,7 @@ void func_8003BC4C( UnkActor_8003ADE8 *actor )
                 in = 1;
             }
         }
-        if ( D_80120280[1].unk_0 & 0x20000 ) {
+        if ( D_80120280[1].flags & LAYERF_WINDOW1 ) {
             sx = place.unk_0.unk_4 - D_8012D288[1].unk_0 * 16 + D_8012D288[1].unk_8
                 - D_800D3064 / 2;
             sy = place.unk_0.unk_8 - D_8012D288[1].unk_2 * 16 - 8 + D_8012D288[1].unk_A
@@ -1926,7 +1926,7 @@ void func_8003D060( void )
 {
     s32 win1;           // the leader's layer record has window 1 / 2 of D_8012D288 on
     s32 win2;
-    s32 left;           // the view bounds (func_80022BB8), cached
+    s32 left;           // the view bounds (Fld_SetCullBounds), cached
     s32 right;
     s32 top;
     s32 bottom;
@@ -1946,7 +1946,7 @@ void func_8003D060( void )
     s32 ld;
     s16 sy;
     UnkActor_8003ADE8 *actor;
-    unk80120280_t *layer;
+    fldLayer_t *layer;
     unkActorAnim_t *anim;
     s32 flags;
     s8 state;
@@ -1972,8 +1972,8 @@ void func_8003D060( void )
     lw = D_80133DD8.unk_408->unk_0.unk_1C;
     ld = D_80133DD8.unk_408->unk_0.unk_1E;
     if ( D_800D2D8C != 0 ) {
-        win1 = D_80120280[1].unk_0 & 0x10000;
-        win2 = D_80120280[1].unk_0 & 0x20000;
+        win1 = D_80120280[1].flags & LAYERF_WINDOW0;
+        win2 = D_80120280[1].flags & LAYERF_WINDOW1;
     } else {
         win2 = 0;
         win1 = 0;
@@ -2025,7 +2025,7 @@ void func_8003D060( void )
         actor->unk_98 = 0;
         actor->unk_94 = 0;
         if ( anim->unk_16 & 0x2000 ) {
-            if ( ( layer->unk_24[func_80043668( actor )].unk_6 & 0x6000 ) == 0x6000 ) {
+            if ( ( layer->tiles[func_80043668( actor )].upper & 0x6000 ) == 0x6000 ) {
                 anim->unk_16 |= 0x800;
             } else {
                 anim->unk_16 &= ~0x800;
@@ -2095,30 +2095,30 @@ void func_8003D060( void )
         scale = D_800D2C4C;
         if ( D_800D2FB4 ) {
             if ( D_800D2FB4 & 0x80 ) {
-                row = ( ( actor->unk_3C.unk_8 - layer->unk_10 ) & 0xFFF )
+                row = ( ( actor->unk_3C.unk_8 - layer->scrollY ) & 0xFFF )
                       * ( 0x400 / D_800D3058 ) / 16;
                 sy = ( -rsin( 0x400 - row ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale;
             } else {
-                sy = ( ( ( actor->unk_3C.unk_8 - layer->unk_10 ) & 0xFFF ) - D_800D3066 / 2 )
+                sy = ( ( ( actor->unk_3C.unk_8 - layer->scrollY ) & 0xFFF ) - D_800D3066 / 2 )
                      * scale;
             }
         } else {
-            sy = ( actor->unk_3C.unk_8 - layer->unk_10 - D_800D3066 / 2 ) * scale;
+            sy = ( actor->unk_3C.unk_8 - layer->scrollY - D_800D3066 / 2 ) * scale;
         }
         pos->vy = sy;
         if ( D_800D2FB4 ) {
             if ( anim->unk_16 & 0x2 ) {
-                pos->vx = ( ( ( actor->unk_3C.unk_4 - layer->unk_C ) & 0xFFF )
+                pos->vx = ( ( ( actor->unk_3C.unk_4 - layer->scrollX ) & 0xFFF )
                             - D_800D3064 / 2 ) * D_800D2C48;
             } else {
                 // times the scale and back again, as retail does (mult, then div by the same
                 // value, like func_8003BC4C)
-                pos->vx = ( ( ( actor->unk_3C.unk_4 - layer->unk_C ) & 0xFFF )
+                pos->vx = ( ( ( actor->unk_3C.unk_4 - layer->scrollX ) & 0xFFF )
                             - D_800D3064 / 2 ) * D_800D2C48 / D_800D2C48;
             }
             if ( D_800D2FB4 & 0x80 ) {
-                dx = ( ( actor->unk_3C.unk_4 - layer->unk_C ) & 0xFFF ) - D_800D3064 / 2;
-                dz = ( ( actor->unk_3C.unk_8 - layer->unk_10 ) & 0xFFF ) - D_800D3066 / 2;
+                dx = ( ( actor->unk_3C.unk_4 - layer->scrollX ) & 0xFFF ) - D_800D3064 / 2;
+                dz = ( ( actor->unk_3C.unk_8 - layer->scrollY ) & 0xFFF ) - D_800D3066 / 2;
                 in = left < dx && dx < right && top < dz && dz < bottom;
             } else {
                 dx = ABS( D_80133DD8.unk_408->unk_0.unk_4 - actor->unk_3C.unk_4 ) & 0xFFF;
@@ -2132,7 +2132,7 @@ void func_8003D060( void )
                 }
             }
         } else {
-            pos->vx = ( actor->unk_3C.unk_4 - layer->unk_C - D_800D3064 / 2 ) * D_800D2C48;
+            pos->vx = ( actor->unk_3C.unk_4 - layer->scrollX - D_800D3064 / 2 ) * D_800D2C48;
             if ( actor->unk_90 & 0x2000 ) {
                 in = pos->vx > -224 && pos->vx < 224 && pos->vy > -176 && pos->vy < 240;
             } else {
@@ -2271,14 +2271,14 @@ void func_8003DD70( u_long *ot, s32 buf )
         }
         y = body->unk_C >> 5;
         if ( ABS( actor->unk_8C ) == 8 ) {
-            D_80117998 = *D_80133DD8.unk_410->unk_24->unk_4;
+            D_80117998 = *D_80133DD8.unk_410->unk_24->view;
             D_80117998.scale.vx = actor->unk_86;
             D_80117998.scale.vy = actor->unk_88;
             func_8002C0F8( anim, y, actor->unk_84 ? 0x1FA : 0x1F8, &D_80117998 );
         } else {
             if ( flags & 0x40 ) {
                 view = &D_80117998;
-                *view = *D_80133DD8.unk_410->unk_24->unk_4;
+                *view = *D_80133DD8.unk_410->unk_24->view;
                 actor->unk_7C += actor->unk_78 * D_800D300C;
                 actor->unk_80 += actor->unk_7A * D_800D300C;
                 if ( actor->unk_7C < 0 ) {

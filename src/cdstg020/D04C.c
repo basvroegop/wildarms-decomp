@@ -100,8 +100,8 @@ void func_8015C240( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         kind;
 
     ot = &arg->unk_0[0][511];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( rec->unk_4 < 0 ) {
         rec->unk_4 = 0;
         return;
@@ -190,8 +190,8 @@ void func_8015C580( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
 
     poly = &D_8015E258[buf];
     ot = &arg->unk_0[3][1];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     c = rec->unk_14 / 16;
     setRGB0( poly, c, c, c );
     setRGB1( poly, c, c, c );

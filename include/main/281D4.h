@@ -16,7 +16,7 @@ typedef struct {
 
 // the 0xA0-byte entries of D_80120350 that func_8003ADE8 returns (used by 281D4, 33EE8, 472B0)
 struct UnkActor_8003ADE8 {
-    unk80120280_t           *unk_0;     // the record of its layer pair (func_8003B5F0)
+    fldLayer_t           *unk_0;     // the record of its layer pair (func_8003B5F0)
     UnkActorDef_800588A4    *unk_4;
     unkActorSpawn_t         *unk_8;
     unkActorAnim_t          unk_C;
@@ -123,7 +123,7 @@ extern s32  D_800D2D1C;                 // actors in D_80120350
 // read only by this unit's C so far (owner open: .bss)
 extern UnkActor_8003ADE8 D_80120350[];
 extern unkActorAnim_t   D_80104610;         // set up by func_8003B964 (resource 602)
-extern view_t    D_80117998;         // the view an actor is drawn with (func_8003DD70)
+extern view_t           D_80117998;         // the view an actor is drawn with (func_8003DD70)
 
 //
 // 281D4.c

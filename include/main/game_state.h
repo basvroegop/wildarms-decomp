@@ -50,86 +50,130 @@ typedef struct {
     MATRIX  matrix;                 // built from the three
 } view_t;
 
-// one 8-byte tile of a layer's table (unk80120280_t.unk_24, from resource 202; placeholder names,
-// R7)
-typedef struct {
-    u8      unk_0;
-    u8      unk_1;
-    u16     unk_2;
-    u16     unk_4;
-    u16     unk_6;
-} unkTile_t;
+// The field's screen in tiles (invented names, R7). The map is drawn as a grid of 16-pixel tiles;
+// 33EE8's func_8004BB0C sets the view to FLD_VIEW_COLS x FLD_VIEW_ROWS tiles, or to the large
+// layout's FLD_VIEW_COLS_LARGE x FLD_VIEW_ROWS_LARGE with D_800D2FB4 bit 0x80, and keeps the
+// size in pixels in D_800D3064 x D_800D3066 (11D28.h). The layer drawing (Fld_DrawLayer) draws
+// FLD_VIEW_COLS x FLD_VIEW_ROWS tiles, one more each way while the layer is between tiles, on a
+// grid of FLD_GRID_COLS points a row; the world map wraps at FLD_WORLD_SIZE pixels
+#define FLD_TILE                16      // pixels per tile
+#define FLD_VIEW_COLS           20
+#define FLD_VIEW_ROWS           14
+#define FLD_VIEW_COLS_LARGE     25
+#define FLD_VIEW_ROWS_LARGE     20
+#define FLD_GRID_COLS           22      // FLD_VIEW_COLS + 2: the grid points of a row
+#define FLD_WORLD_SIZE          0x1000  // the world map's width and height in pixels; a place on
+                                        // it is taken & (FLD_WORLD_SIZE - 1)
 
-/* The two 0x60-byte records at D_80120280 (D_801202E0 is element 1). The 4F968 page 5 test reads
+// One 8-byte tile of a layer's tile set (fldLayer_t.tiles, from resource 202; invented names,
+// R7): where its image is in VRAM, as the POLY_FT4 members it is copied into (Fld_DrawLayer)
+typedef struct {
+    u8      u;
+    u8      v;
+    u16     clut;
+    u16     tpage;
+    u16     upper;                  // bits 0-11: the tile drawn over it (0: none); 0x1000: no
+                                    // base tile; 0x6000: the upper tile's kind (0x2000 sorted by
+                                    // depth in D_800E1140); 0x8000: semi-transparent
+} fldTile_t;
+
+/* The two 0x60-byte layers at D_80120280 (D_801202E0 is element 1). The 4F968 page 5 test reads
    element 1 through the table (retail keeps &D_80120280[1] for the call). Two: the loops of
-   func_8002775C, func_800272C4 and 1EEF4's func_800365D8 stop at 2, and 0x80120340 is a record
-   of halfwords only (D_80120340, game_state.h), never read as unk_0's word (placeholder names,
-   R7) */
-/* What the unk_38 of a D_80120280 record points at: a flag word and the grid's points. A struct:
-   Gfx_ResetView keeps its loop bound D_800D2D14 in a register across the store, which GCC does
-   only for a member store. 0xB08 bytes: func_800272C4 steps D_801136C0 by that (placeholder
+   Fld_InitLayers, Fld_InitLayerPrims and 1EEF4's Fld_ScrollView stop at 2, and 0x80120340 is a record
+   of halfwords only (D_80120340, game_state.h), never read as flags' word (invented names, R7) */
+/* What a layer's grid points at: a flag word and the grid's points. A struct: Gfx_ResetView keeps
+   its loop bound D_800D2D14 in a register across the store, which GCC does only for a member
+   store. 0xB08 bytes: Fld_InitLayerPrims steps D_801136C0 by that (invented names, R7) */
+typedef struct {
+    s32     dirty;                  // set to 1 by Gfx_ResetView and Fld_RedrawLayers; Fld_ProjectLayer
+                                    // projects the points once after it is set
+    SVECTOR pts[352];               // the layer grid's points, FLD_GRID_COLS a row (as many as
+                                    // the grid has; Fld_ProjectLayer)
+    u8      unk_B04[0x4];
+} fldLayerGrid_t;
+
+/* one of the four 0x50-byte bars of a fldBorder_t (invented names, R7) */
+typedef struct {
+    POLY_F4         poly[2];        // per frame buffer (Fld_InitLayers sets them up)
+    SVECTOR         corners[4];     // Fld_SetLayerBorder sets their x and y
+} fldBorderBar_t;
+
+/* The two 400-byte records at D_80104748, one per layer (its border; Fld_InitLayers): four bars
+   that Fld_SetLayerBorder lays round a rectangle, the top and bottom one and the two sides (invented
    names, R7) */
 typedef struct {
-    s32     unk_0;                  // set to 1 by Gfx_ResetView and func_80026980; func_8002A0EC
-                                    // projects the points once after it is set
-    SVECTOR unk_4[352];             // the layer grid's points, a row after the other (as many as
-                                    // the grid has; func_8002A0EC)
-    u8      unk_B04[0x4];
-} unk80120280Ref_t;
+    s16             count;          // 4, the bars
+    s16             unk_2;          // 5
+    fldBorderBar_t  bars[4];
+    u8              unk_144[0x4C];
+} fldBorder_t;
 
-/* one of the four 0x50-byte groups of a unk80104748_t (placeholder names, R7) */
-typedef struct {
-    POLY_F4         unk_0[2];       // per frame buffer (func_8002775C sets them up)
-    SVECTOR         unk_30[4];      // its corners: func_80027A94 sets their x and y
-} unk80104748Group_t;
+// The layer flags (invented names, R7). The redraw bits come in pairs, bit 0 for frame buffer 0
+// and bit 1 for buffer 1: Fld_UpdateLayers draws a layer into buffer buf while one of
+// LAYERF_DIRTY_BUF << buf is set and then clears them
+#define LAYERF_DIRTY            0x00000003  // redraw in both frame buffers
+#define LAYERF_DIRTY_BUF        0x00000015  // the three redraw bits of buffer 0 (<< buf)
+#define LAYERF_DIRTY_ALL        0x0000003F  // all of them
+#define LAYERF_MOVED            0x00000040  // the view was moved or turned (Gfx_IsViewMoved)
+#define LAYERF_WINDOW_DIRTY_BUF 0x00004000  // redraw the D_8012D288 windows in buffer 0 (<< buf)
+#define LAYERF_WINDOW_DIRTY     0x0000C000  // in both (Fld_RedrawWindows): a
+                                            // bit per frame buffer
+#define LAYERF_WINDOW0          0x00010000  // drawn in D_8012D288 window 0 instead of the screen
+#define LAYERF_WINDOW1          0x00020000  // and in window 1
+#define LAYERF_WINDOWS          0x00030000
+#define LAYERF_FADE_OUT         0x20000000  // the brightness fades to 0, else up to 0x80
+#define LAYERF_SHOWN            0x40000000  // Fld_ShowLayers sets and clears it
+#define LAYERF_ACTIVE           0x80000000  // the map rectangle has this layer
+#define LAYERF_DRAWN            ( LAYERF_ACTIVE | LAYERF_SHOWN )
 
-/* The two 400-byte records at D_80104748, one per D_80120280 record (its unk_34; func_8002775C;
-   placeholder names, R7) */
+// A map layer (0x60 bytes; invented names, R7): the tile map of resource -7 drawn over a tile set
+// (resources 202, 203) on the view, scrolled to the party leader (Fld_PlaceLayer)
 typedef struct {
-    s16                 unk_0;      // 4, the groups
-    s16                 unk_2;      // 5
-    unk80104748Group_t  unk_4[4];
-    u8                  unk_144[0x4C];
-} unk80104748_t;
-
-typedef struct {
-    u32             unk_0;          // flags; func_8002A488 sets 0xC000
-    view_t   *unk_4;         // the view (func_80027654: D_8012CD38)
-    s16             unk_8;          // from resource -7 (func_80027654)
-    s16             unk_A;
-    s32             unk_C;          // x, set from the view's place (func_80026EF0)
-    s32             unk_10;         // y
-    u16             unk_14;         // the scroll in tiles, x and y (func_8002A83C; func_80027B58,
-    u16             unk_16;         // func_800286F4 and func_80029854 read them with lhu)
-    u16             unk_18;         // x and y shift of the layer grid (func_8002A0EC; func_800286F4
-    u16             unk_1A;         // tests unk_18 against 0)
-    u16             unk_1C;         // from resource 202: the row length of unk_28
-    u8              unk_1E;         // brightness: func_8002A83C fades it by 8 up to 0x80, or
-                                    // down to 0 with flag 0x20000000
+    u32             flags;          // LAYERF_*
+    view_t          *view;          // the view (Fld_LoadLayers: D_8012CD38)
+    s16             cols;           // the map's size in tiles (resource -7's two halfwords);
+    s16             rows;           // places wrap round it (Fld_UpdateLayers, func_80042D68)
+    s32             scrollX;        // the map pixel at the view's top left corner: the leader's
+    s32             scrollY;        // place less half the view (Fld_PlaceLayer)
+    u16             tileX;          // the scroll in tiles, x and y (Fld_UpdateLayers; Fld_DrawLayer,
+    u16             tileY;          // Fld_DrawLayerGlow and Fld_DrawWorldLayer read them with lhu)
+    u16             fineX;          // and the pixels into the tile, 0..15 (Fld_ProjectLayer;
+    u16             fineY;          // Fld_DrawLayer draws a column more while fineX is set)
+    u16             tileCount;      // from resource 202: the tiles in the set, the row length of
+                                    // attrs
+    u8              bright;         // brightness: Fld_UpdateLayers fades it by 8 up to 0x80, or
+                                    // down to 0 with LAYERF_FADE_OUT
     u8              unk_1F;
-    u16             *unk_20;        // the data of resource -7, after its two halfwords
-    unkTile_t       *unk_24;        // the tiles of resource 202, after its two halfwords
-    u32             *unk_28;        // resource 203: a word per tile and row (func_8002F130)
+    u16             *cells;         // the map: a tile id per cell, rows x cols (resource -7 after
+                                    // its two halfwords); bits 0-11 the tile, 0x1000 mirrored,
+                                    // 0x7000 the kind (2D704's func_80042D68)
+    fldTile_t       *tiles;         // the tile set of resource 202, after its two halfwords
+    u32             *attrs;         // resource 203: a word per tile and height level, tileCount
+                                    // words a level (func_8002F130); each quarter tile has a
+                                    // 3-bit attribute at bits 20, 23, 26 and 29 (func_80042D68)
     u8              unk_2C[0x8];
-    unk80104748_t   *unk_34;        // &D_80104748[the record's index] (func_8002775C)
-    unk80120280Ref_t *unk_38;
-    DVECTOR         *unk_3C;        // the screen points of unk_38's grid (func_8002A0EC,
-                                    // func_800286F4)
-    s16             unk_40;         // x and y offset of the rectangle's second part
-    s16             unk_42;         // (func_80026CBC)
-    s16             unk_44;         // the rectangle's nibble for this layer, - 1
+    fldBorder_t     *border;        // &D_80104748[the layer's index] (Fld_InitLayers)
+    fldLayerGrid_t  *grid;
+    DVECTOR         *gridXY;        // the screen points of grid's points (Fld_ProjectLayer,
+                                    // Fld_DrawLayerGlow)
+    s16             srcX;           // where the layer's tiles come from, from the view's place:
+    s16             srcY;           // layer 1 draws the rectangle's second part (Fld_SetupLayer)
+    s16             otPair;         // the rectangle's nibble for this layer, - 1: the layer goes
+                                    // into ot[otPair * 2] and the one after (Fld_AddLayers)
     u8              unk_46[0x9];
-    s8              unk_4F;         // the scroll shift: < 0 right, > 0 left (func_80026EF0)
+    s8              parallax;       // the scroll shift against the rectangle's bounds: < 0 right
+                                    // (slower), > 0 left (faster) (Fld_PlaceLayer)
     u8              unk_50;
     u8              unk_51;
-    s16             unk_52;
-    s16             unk_54;
-    s16             unk_56;
-    s16             unk_58;
-    s16             unk_5A;
-    s16             unk_5C;
+    s16             wrapX;          // the tile column and row the layer repeats from (0: none;
+    s16             wrapY;          // Fld_PlaceLayer, Fld_DrawLayer)
+    s16             accX;           // the leader's moves in 16ths of a pixel, not yet scrolled
+    s16             accY;           // by: a layer with a parallax scrolls by them shifted
+                                    // (1EEF4's Fld_ScrollView)
+    s16             driftX;         // added to accX, accY each frame: the layer drifts
+    s16             driftY;         // (from the rectangle's unk_10, unk_11; Fld_PlaceLayer)
     u8              unk_5E[0x2];
-} unk80120280_t;
+} fldLayer_t;
 
 
 // The menu state: the target of D_800D2C58 (records D_801176B8 for the main menu, D_80117698 for
@@ -273,7 +317,7 @@ typedef struct {
     s16     unk_22;
     s16     unk_24;
     SVECTOR unk_26;                 // vx, vy: x and y offsets of the draw area (func_8002E9D8;
-                                    // func_8004C454; func_800365D8); vz copied with them
+                                    // func_8004C454; Fld_ScrollView); vz copied with them
                                     // (func_8003DD70); cdstg041's func_80159394 passes the
                                     // whole vector by value
     u8      unk_2E[0x2];
@@ -413,7 +457,7 @@ typedef struct {
                                     // (func_80043024)
     s32                 unk_1C;     // and the one before it (func_80043024)
     s32                 unk_20;     // the tile it stands on (func_800374A0)
-    unk80120280_t       *unk_24;    // the layer record of the map (func_80026EF0, func_8002F42C)
+    fldLayer_t       *unk_24;    // the layer record of the map (Fld_PlaceLayer, func_8002F42C)
     unkActorAnim_t      unk_28;
     unk801341E8Dash_t   unk_58;
     unk801341E8Lift_t   unk_60;
@@ -432,7 +476,7 @@ typedef struct {
     s16                 unk_F6;
     s16                 unk_F8;
     u8                  unk_FA[0x2];
-    view_t       unk_FC;     // a copy of the layer's view (func_800387CC)
+    view_t              unk_FC;     // a copy of the layer's view (func_800387CC)
     s16                 unk_148;
     unk801341E8Act_t    unk_14A;
     s16                 unk_14E;
@@ -502,8 +546,19 @@ typedef struct {
                                         // GCC does only for a member of the same object
 } unkGame_t;
 
-// Settings block at 0x80134268 (the 4F968 menu pages edit it; used by 11D28, 12B34, 13CAC, 41554,
-// 4F968, 55710, ...). Its start is not known: 0x80134250 is also referenced
+// The screen (invented names, R7): func_8002298C (11D28) sets the frame buffers to SCREEN_W x
+// SCREEN_H (D_80134268.screenW, screenH). The GTE's screen centre is SCREEN_CENTRE_X,
+// SCREEN_CENTRE_Y, moved by the settings' screen offset (Gfx_SetScreenOffset), and the sprite
+// placement of 13CAC (func_8002B7E8, func_8002BBAC) puts a place (0, 0) there too. Y 120 is the
+// centre of 240 lines, not of SCREEN_H
+#define SCREEN_W                320
+#define SCREEN_H                232
+#define SCREEN_CENTRE_X         160
+#define SCREEN_CENTRE_Y         120
+
+// The settings block at 0x80134268 (the 4F968 menu pages edit it; used by 11D28, 12B34, 13CAC,
+// 41554, 4F968, 55710, ...; invented names, R7). Its start is not known: 0x80134250 is also
+// referenced
 typedef struct {
     u8  unk_0;                      // page 2 choice
     u8  unk_1;                      // page 1 choice
@@ -512,11 +567,11 @@ typedef struct {
     u8  unk_4;                      // D_800D2F5C / 3600
     u8  unk_5;                      // D_800D2F5C % 3600 / 60
     s16 unk_6;
-    s16 unk_8;                      // clamped to -32..32 on page 5
-    s16 unk_A;                      // clamped to -32..32 on page 5
-    s16 unk_C;
-    s16 unk_E;
-} UnkStruct_80134268;
+    s16 screenX;                    // the screen offset: -32..32 on page 5; every screen
+    s16 screenY;                    // position is moved by it (Gfx_SetScreenOffset, func_8002A6F4)
+    s16 screenW;                    // the frame buffers' size, SCREEN_W x SCREEN_H
+    s16 screenH;                    // (func_8002298C); buffer 1 is screenH lines down
+} gameSettings_t;
 
 // one script variable of D_8010DFB8: a number, or a pointer the script or the menus put there
 // (placeholder names, R7)
@@ -579,27 +634,27 @@ typedef struct {
     s32             unk_194;        // 74684's D_8010E14C: counted by func_80086880
 } unk8010DFB8Ext_t;
 
-// one axis of the screen shake in D_80120240 (placeholder names, R7): an index into the shake
-// offsets that func_8002B368 counts down and restarts. A union: func_8002B368 tests both halves
-// as one word for 0 and reads and writes them as halfwords
+// one axis of the screen shake in D_80120240 (invented names, R7): an index into the shake
+// offsets that Fld_StepViewMotion counts down and restarts. A union: Fld_StepViewMotion tests both
+// halves as one word for 0 and reads and writes them as halfwords
 typedef union {
     struct {
-        s16 unk_0;          // indexes D_800C7620, counted down to 0
-        s16 unk_2;          // what it restarts from
+        s16 step;           // indexes the offsets (D_800C7620), counted down to 0
+        s16 start;          // what it restarts from
     }       half;
     s32     word;           // both halves at once
-} unkShake_t;
+} fldShake_t;
 
-// The screen shake and offset state at D_80120240 (used by 11D28, 13CAC, 1EEF4, 33EE8;
-// placeholder names, R7). One object: func_8002B368 (13CAC) reaches its start from the address
-// of unk_1C, and func_8002775C clears it member by member
+// The view's motion and the screen shake at D_80120240 (used by 11D28, 13CAC, 1EEF4, 33EE8;
+// invented names, R7). One object: Fld_StepViewMotion (13CAC) reaches its start from the address
+// of shakeX, and Fld_InitLayers clears it member by member
 typedef struct {
-    VECTOR  unk_0;          // moves the view each frame (func_8002B368: Gfx_MoveView)
-    SVECTOR unk_10;         // turns the view each frame (Gfx_TurnView)
-    s8      *unk_18;        // the shake offsets (D_800C7620; func_8002298C)
-    unkShake_t unk_1C;      // the x shake (func_80022D28)
-    unkShake_t unk_20;      // the y shake
-} unk80120240_t;
+    VECTOR  move;           // moves the view each frame (Fld_StepViewMotion: Gfx_MoveView)
+    SVECTOR turn;           // turns the view each frame (Gfx_TurnView)
+    s8      *offsets;       // the shake offsets (D_800C7620; func_8002298C)
+    fldShake_t shakeX;      // the x shake: the GTE screen offset (Gfx_SetScreenOffset)
+    fldShake_t shakeY;      // the y shake
+} fldMotion_t;
 
 // The colour fade at D_8011FB28 (used by 13CAC, 33EE8, 9EC7C; placeholder names, R7): three
 // components, each as a current value and a target, set from the map's rectangles
@@ -657,7 +712,7 @@ typedef struct {
     u8      unk_10;         // 4A38C tests it for 0
 } unk8012D130_t;
 
-// the 0x1A-byte records D_8012D108.unk_2C points at, 64 of them (func_80026A40; placeholder
+// the 0x1A-byte records D_8012D108.unk_2C points at, 64 of them (Fld_FindRect; placeholder
 // names, R7): a tile rectangle unk_0..unk_4, unk_2..unk_6 (with bits 12-15 set, unk_4 and unk_6
 // are a width and height past unk_0, unk_2) and a second one at unk_A, unk_C
 typedef struct {
@@ -666,17 +721,17 @@ typedef struct {
     s16     unk_4;
     s16     unk_6;
     u16     unk_8;          // nibbles: 4-7 the second rectangle, 8-11 func_8002FB14, 12-15
-                            // D_800D3014 (0: 15); func_80026CBC picks one by its arg1
+                            // D_800D3014 (0: 15); Fld_SetupLayer picks one by its arg1
     u16     unk_A;
     u16     unk_C;
-    u8      unk_E;          // func_80026EF0
+    u8      unk_E;          // Fld_PlaceLayer
     u8      unk_F;
     s8      unk_10;
     s8      unk_11;
     u8      unk_12;
     u8      unk_13;
-    u16     unk_14;         // a 15-bit colour (func_80026CBC passes it to func_800268DC)
-    u8      unk_16;         // three bytes copied to D_8011FB28.unk_6..unk_10 (func_80026CBC,
+    u16     unk_14;         // a 15-bit colour (Fld_SetupLayer passes it to func_800268DC)
+    u8      unk_16;         // three bytes copied to D_8011FB28.unk_6..unk_10 (Fld_SetupLayer,
     u8      unk_17;         // func_8002DCFC)
     u8      unk_18;
     s8      unk_19;         // func_800657C8 returns it for record D_800D2FC0
@@ -870,7 +925,7 @@ typedef struct {
     u32                 unk_14;                             // func_8002FD50's second argument;
                                                             // main passes it to the handler
     unkGame_t           *unk_18;                            // D_80133DD8
-    unk80120280_t       *unk_1C[2];                         // D_80120280 and D_801202E0, the two
+    fldLayer_t       *unk_1C[2];                         // D_80120280 and D_801202E0, the two
                                                             // layer records (func_8002FAA8); the
                                                             // programs index them by a direction
                                                             // / 2 (cdstg067's func_8015FFF4)
@@ -881,7 +936,7 @@ typedef struct {
     s32                 unk_30;                             // D_800D2FC0 (func_8002FD50)
     unk8011FB28_t       *unk_34;                            // D_8011FB28
     unk80120340_t       *unk_38;                            // D_80120340
-    UnkStruct_80134268  *unk_3C;                            // D_80134268
+    gameSettings_t  *unk_3C;                            // D_80134268
     s32                 *unk_40;                            // D_80104570
     unk8010DFB8_t       *unk_44;                            // D_8010DFB8
     unk8012D108_t       *unk_48;                            // D_8012D108
@@ -889,7 +944,7 @@ typedef struct {
     MATRIX              *(*RotMatrix)( SVECTOR *r, MATRIX *m );
     MATRIX              *(*TransMatrix)( MATRIX *m, VECTOR *v );
     MATRIX              *(*ScaleMatrix)( MATRIX *m, VECTOR *v );
-    unk80120240_t       *unk_5C;                            // D_80120240
+    fldMotion_t       *unk_5C;                            // D_80120240
     u32                 unk_60;                             // flags the map program sets; main
                                                             // clears them (func_8002FAA8)
     u32                 *unk_64;                            // D_800D2EE8; the map programs read
@@ -926,7 +981,7 @@ extern s16              D_800D2E68;         // party size, entries used in D_801
                                             // 6C9EC, 7D52C, 7EDCC, 827E4, 83188)
 
 // the settings
-extern UnkStruct_80134268 D_80134268;
+extern gameSettings_t D_80134268;
 extern s32              D_800D2F5C;         // 10770, 1EEF4; seconds, 3599..324000 on page 3
 
 // the script and map block (owner open: .bss)
@@ -977,7 +1032,7 @@ extern unk8012D228_t    D_8012D228;
 // the screen (owners open: .bss)
 extern RECT             D_80120230[2];      // the draw areas: func_80022E0C sets [0] from the
                                             // settings, func_8002E8C0 (13CAC) clips [1] to it
-extern unk80120240_t    D_80120240;
+extern fldMotion_t    D_80120240;
 extern unk80120340_t    D_80120340;
 extern unk8011FB08_t    D_8011FB08;
 extern unk8011FB28_t    D_8011FB28;

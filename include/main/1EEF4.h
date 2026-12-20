@@ -135,7 +135,7 @@ s32  func_80035150( unkGame_t *game, s32 v, s32 *p );   // p unread (func_800374
 void func_800351B0( unkGame_t *game, s32 n );
 s32  func_80035238( unkGame_t *game, s32 v, s32 *p );   // p unread (func_800374A0 passes it)
 void func_800356FC( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk );
-void func_800365D8( unkGame_t *game, s32 *dx, s32 *dz );
+void Fld_ScrollView( unkGame_t *game, s32 *dx, s32 *dz );
 s32  func_80036AFC( unkGame_t *game, s32 v, s32 walk );
 s32  func_800374A0( s32 v );
 s32  func_80038778( s32 v );

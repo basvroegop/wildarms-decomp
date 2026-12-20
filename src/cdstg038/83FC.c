@@ -255,7 +255,7 @@ void func_80157B24( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     VECTOR          w;
     u_long          *ot;
     SVECTOR         *p;
-    unk80120280_t   *layer;
+    fldLayer_t   *layer;
     POLY_G4         *band;
     POLY_FT4        *poly;
     s32             scroll;
@@ -270,9 +270,9 @@ void func_80157B24( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         return;
     }
     layer = D_8015F634->unk_1C[0];
-    scroll = layer->unk_C;
+    scroll = layer->scrollX;
     if ( scroll < 0 ) {
-        scroll = layer->unk_8 * 16 + scroll % ( layer->unk_8 * 16 );
+        scroll = layer->cols * 16 + scroll % ( layer->cols * 16 );
     }
     ot = arg->unk_0[0];
 
@@ -583,8 +583,8 @@ void func_801589A8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     }
     if ( rec->unk_8 == 0 ) {
         leader = D_8015F634->unk_18->unk_408;
-        x = leader->unk_0.unk_4 - D_8015F634->unk_1C[0]->unk_C + D_8015F634->unk_3C->unk_8;
-        y = leader->unk_0.unk_8 - D_8015F634->unk_1C[0]->unk_10 - 8 + D_8015F634->unk_3C->unk_A;
+        x = leader->unk_0.unk_4 - D_8015F634->unk_1C[0]->scrollX + D_8015F634->unk_3C->screenX;
+        y = leader->unk_0.unk_8 - D_8015F634->unk_1C[0]->scrollY - 8 + D_8015F634->unk_3C->screenY;
         x0 = x - 48;
         x1 = x + 48;
         y0 = y - 48;
@@ -641,7 +641,7 @@ void func_80158B04( s32 n )
         D_8015F634->unk_34->unk_E = 0;
         D_8015F634->unk_34->unk_2 = 0;
         D_8015F634->unk_34->unk_4 = 0;
-        D_8015F634->unk_1C[0]->unk_0 |= 3;
+        D_8015F634->unk_1C[0]->flags |= 3;
     }
     if ( other != -1 ) {
         D_801592F8[other].unk_8 = 1;
@@ -721,7 +721,7 @@ void func_80158C2C( unk800D2D38_t *rec )
         D_8015F634->unk_34->unk_6 = 128;
         D_8015F634->unk_34->unk_A = 128;
         D_8015F634->unk_34->unk_E = 128;
-        D_8015F634->unk_1C[0]->unk_0 |= 3;
+        D_8015F634->unk_1C[0]->flags |= 3;
         rec->unk_4 = 0;
         break;
     }

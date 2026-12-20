@@ -116,8 +116,8 @@ void func_801542E0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     dy;
 
     ot = &arg->unk_0[2][1];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( rec->unk_4 < 0 ) {
         rec->unk_4 = 0;
         return;
@@ -201,8 +201,8 @@ void func_801545C8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     line;
 
     ot = &arg->unk_0[3][1];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x60000004 ) {
         return;
     }
@@ -241,7 +241,7 @@ colour), 16 apart in a row at the top left of the map on the screen
 void func_801547EC( s32 n )
 {
     unk800D2D38_t   *rec;
-    unk80120280_t   *layer;
+    fldLayer_t   *layer;
     s32             count;
     s32             i;
 
@@ -261,8 +261,8 @@ void func_801547EC( s32 n )
             rec->unk_0->unk_10 = 400;
             rec->unk_0->unk_14 = 5;
             rec->unk_0->unk_1E = rec->unk_0->unk_1F = rec->unk_0->unk_20 = 0x80;
-            rec->unk_0->unk_26.vx = count * 16 - layer->unk_C - 32;
-            rec->unk_0->unk_26.vy = 32 - layer->unk_10;
+            rec->unk_0->unk_26.vx = count * 16 - layer->scrollX - 32;
+            rec->unk_0->unk_26.vy = 32 - layer->scrollY;
             count++;
             rec->unk_0->unk_26.vz = 0;
         }

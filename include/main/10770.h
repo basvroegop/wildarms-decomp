@@ -115,7 +115,7 @@ extern u_long           D_80114E40[2][250];         // func_80022684's primitive
                                                     // words (1000 bytes per buffer)
 
 // main()'s OTs (decision F): a local array u_long *ot[5] of main, which it fills each frame with
-// ClearOTagR and hands to the draw functions as u_long **ot with the buffer buf (func_8002AE34,
+// ClearOTagR and hands to the draw functions as u_long **ot with the buffer buf (Fld_AddLayers,
 // func_80038D70, func_80069128, func_8002FD50, func_800A7128, func_8002D518): [0] and [2] OTs of
 // 0x800 entries (the second at D_8011BAA0), [1] and [3] of 0x200 (the second at D_80116698), [4]
 // the 10 entries of D_80117A48 for the buffer (55710's func_80066BBC draws into it). guess: 5

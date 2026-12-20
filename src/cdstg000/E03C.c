@@ -225,7 +225,7 @@ others by address, as retail), the texture u as one expression per pair
 */
 void func_8015D4B4( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
 {
-    unk80120280_t   *layer;
+    fldLayer_t   *layer;
     view_t   *view;
     unk801341E8_t   *player;
     POLY_G4         *band;
@@ -241,14 +241,14 @@ void func_8015D4B4( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         return;
     }
     layer = D_8015F634->unk_1C[0];
-    x = layer->unk_C;
-    view = layer->unk_4;
+    x = layer->scrollX;
+    view = layer->view;
     if ( x < 0 ) {
-        x = layer->unk_8 * 16 + x % ( layer->unk_8 * 16 );
+        x = layer->cols * 16 + x % ( layer->cols * 16 );
     }
-    y = layer->unk_10;
+    y = layer->scrollY;
     if ( y < 0 ) {
-        y = layer->unk_A * 16 + y % ( layer->unk_A * 16 );
+        y = layer->rows * 16 + y % ( layer->rows * 16 );
     }
     player = D_8015F634->unk_18->unk_410;
     ot = &arg->unk_0[4][4];

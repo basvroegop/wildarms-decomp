@@ -181,9 +181,9 @@ void func_8006656C( u_long *ot, s32 buf )
 
         area = func_800647A0( 8, 220, ot, D_80114D08[buf], "%d", D_800D300C );
         rect.x = 0;
-        rect.y = buf * D_80134268.unk_E;
-        rect.w = D_80134268.unk_C;
-        rect.h = D_80134268.unk_E;
+        rect.y = buf * D_80134268.screenH;
+        rect.w = D_80134268.screenW;
+        rect.h = D_80134268.screenH;
         SetDrawArea( area, &rect );
         AddPrim( ot, area );
     }
@@ -293,7 +293,7 @@ The debug view keys, with debug flag 0x1 of D_800D2C5C: key 0x1000 turns the fre
 D_800D2C4E, 0x8000000 hands over to func_800656DC once func_800657C8 allows it (and swallows
 pad), 0x2000000 steps the leader's layer. 0x4000000 with 0x500 toggles flag 0x20 of D_800D2C4E.
 Without flags 0x60000000, in flags 0x22 and with 0x2000 held, the keys turn and move the view
-D_8012CD38 (D_800D2744 counts a step of 8 frames); then func_80026980 rebuilds it
+D_8012CD38 (D_800D2744 counts a step of 8 frames); then Fld_RedrawLayers rebuilds it
 ================
 */
 u32 func_80066800( u32 pad )
@@ -376,7 +376,7 @@ u32 func_80066800( u32 pad )
             D_800D2744++;
         }
         if ( moved ) {
-            func_80026980( 0x30 );
+            Fld_RedrawLayers( 0x30 );
         }
     }
     return pad;
@@ -450,8 +450,8 @@ void func_80066BBC( u_long **ot, s32 buf )
                 // FUNC_800647A0_UNPROTOTYPED): retail passes both sums unnarrowed into its u16 and
                 // s16 parameters; the prototype adds andi 0xFFFF and sll/sra 16 (US and EU)
                 prim = func_800647A0(
-                    pl->unk_28.unk_26.vx + (s16)( ( e->unk_8 >> 5 ) + 160 ) + D_80134268.unk_8,
-                    pl->unk_28.unk_26.vy - (s16)( ( e->unk_4 >> 5 ) - 120 ) - 32 + D_80134268.unk_A,
+                    pl->unk_28.unk_26.vx + (s16)( ( e->unk_8 >> 5 ) + 160 ) + D_80134268.screenX,
+                    pl->unk_28.unk_26.vy - (s16)( ( e->unk_4 >> 5 ) - 120 ) - 32 + D_80134268.screenY,
                     ot[4] + 1, prim, e->unk_0 );
             }
         }
@@ -588,7 +588,7 @@ void func_800677E8( UnkCtx_80071C48 *ctx )
     ctx->unk_6E82 = hdr1[1];
     ctx->unk_6EB0 = D_801136C0;
     ctx->unk_6E78 = 0xC000003F;
-    ctx->unk_6EB0->unk_0 = 1;
+    ctx->unk_6EB0->dirty = 1;
     ctx->unk_6EB8 = 0;
     ctx->unk_6EBA = 0;
     ctx->unk_6E96 = 0xFF;
@@ -599,14 +599,14 @@ void func_800677E8( UnkCtx_80071C48 *ctx )
 ================
 func_800678BC
 
-Sets ctx's unk_7514, unk_7518 from the settings' screen offsets (D_80134268.unk_8, unk_A) about
+Sets ctx's unk_7514, unk_7518 from the settings' screen offsets (D_80134268.screenX, unk_A) about
 160, 120, and unk_751C to 0x200
 ================
 */
 void func_800678BC( UnkCtx_80071C48 *ctx )
 {
-    ctx->unk_7514 = D_80134268.unk_8 + 160;
-    ctx->unk_7518 = D_80134268.unk_A + 120;
+    ctx->unk_7514 = D_80134268.screenX + 160;
+    ctx->unk_7518 = D_80134268.screenY + 120;
     ctx->unk_751C = 0x200;
 }
 
@@ -1339,7 +1339,7 @@ void func_80068C64( s32 arg0 )
     ctx = D_800D2DB8;
     func_800678EC( ctx );
     D_800D2C50 |= 0x40000000;
-    func_80026838( 0 );
+    Fld_ShowLayers( 0 );
     D_800D301C = 0;
     if ( D_80133DD8.unk_432 < 0xFFFF ) {
         D_80133DD8.unk_432++;
@@ -1444,7 +1444,7 @@ void func_80068E98( void )
     DrawSync( 0 );
     D_8012D228.unk_1A &= ~0x80;
     D_800D2C50 &= ~0x40000000;
-    func_80026838( 1 );
+    Fld_ShowLayers( 1 );
     func_80024C40( 0x40000000 );
 }
 
@@ -2124,8 +2124,8 @@ void func_8006A718( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf )
     box = &D_80114CD0;
     if ( box->unk_0 ) {
         prim = &D_800EB948[buf][1];
-        x = D_80134268.unk_8 + box->unk_4.rect.x;
-        y = D_80134268.unk_A + box->unk_4.rect.y;
+        x = D_80134268.screenX + box->unk_4.rect.x;
+        y = D_80134268.screenY + box->unk_4.rect.y;
         SetSemiTrans( prim, 1 );
         setRGB0( prim, 0x20, 0x20, 0x20 );
         setRGB1( prim, 0x20, 0x20, 0x20 );

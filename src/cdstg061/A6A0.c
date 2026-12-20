@@ -219,7 +219,7 @@ on it; once one is past 672, script variable 1 goes to 1 and the record ends
 */
 void func_80159C3C( unk800D2D38_t *rec )
 {
-    unk80120280_t   *layer;
+    fldLayer_t   *layer;
     unkGame_t       *game;
     s32             i;
     s32             id;
@@ -233,15 +233,15 @@ void func_80159C3C( unk800D2D38_t *rec )
         id = game->unk_8.unk_0[i];
         if ( id >= 0 ) {
             game->unk_E4[id].unk_0.unk_4 += 4;
-            layer->unk_C = game->unk_E4[id].unk_0.unk_4 - 160;
-            layer->unk_10 = game->unk_E4[id].unk_0.unk_8 - 120;
+            layer->scrollX = game->unk_E4[id].unk_0.unk_4 - 160;
+            layer->scrollY = game->unk_E4[id].unk_0.unk_8 - 120;
             if ( game->unk_E4[id].unk_0.unk_4 > 672 ) {
                 D_8015F634->unk_44->unk_0[1].n = 1;
                 rec->unk_4 = 0;
             }
         }
     }
-    layer->unk_0 |= 3;
+    layer->flags |= 3;
 }
 
 /*

@@ -34,7 +34,7 @@ Init handler: takes the first free record for handler n, with its own animation 
 void func_80157968( s32 n )
 {
     unk800D2D38_t   *rec;
-    unk80120280_t   *layer;
+    fldLayer_t   *layer;
     unk80133EBC_t   *leader;
     s32             i;
 
@@ -49,8 +49,8 @@ void func_80157968( s32 n )
             rec->unk_0->unk_1D = 1;
             rec->unk_0->unk_10 = 400;
             rec->unk_0->unk_14 = 26;
-            rec->unk_0->unk_26.vx = leader->unk_0.unk_4 - layer->unk_C - 160;
-            rec->unk_0->unk_26.vy = leader->unk_0.unk_8 - layer->unk_10 - 104;
+            rec->unk_0->unk_26.vx = leader->unk_0.unk_4 - layer->scrollX - 160;
+            rec->unk_0->unk_26.vy = leader->unk_0.unk_8 - layer->scrollY - 104;
             rec->unk_0->unk_26.vz = 0;
             return;
         }

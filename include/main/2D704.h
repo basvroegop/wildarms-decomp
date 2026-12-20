@@ -87,7 +87,7 @@ void func_8003FA70( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_80040030( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_8004039C( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_80040C64( unk8012DEA8_t *rec, s32 id, s32 arg2 );
-void func_8004088C( unkActorAnim_t *anim, unkActorBody_t *body, unk80120280_t *layer );
+void func_8004088C( unkActorAnim_t *anim, unkActorBody_t *body, fldLayer_t *layer );
 void func_80040910( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_800409CC( unk8012DEA8_t *rec );
 void func_80040B0C( unk8012DEA8_t *rec, s32 id, s32 arg2 );

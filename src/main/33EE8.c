@@ -270,7 +270,7 @@ While D_800D2FB4 is set: finds the nearest actor with body flag 2 and actor flag
 96 of body (with flag 1; not those whose definition's unk_C is negative while the player
 holds a character in mode 2), and keeps in D_800D2EBE 1 + the one body stands inside (0 for
 none). Unless the player holds one in mode 1, D_800D2EE8 moves by 2 towards three times how
-much nearer than 96 it is (0 without one), with func_80026980( 60 ) on each step
+much nearer than 96 it is (0 without one), with Fld_RedrawLayers( 60 ) on each step
 ================
 */
 void func_80044F88( unkActorBody_t *body )
@@ -335,13 +335,13 @@ void func_80044F88( unkActorBody_t *body )
             if ( D_800D2EE8 > D_800D2624 ) {
                 D_800D2EE8 = D_800D2624;
             }
-            func_80026980( 60 );
+            Fld_RedrawLayers( 60 );
         } else if ( D_800D2EE8 > D_800D2624 ) {
             D_800D2EE8 -= 2;
             if ( D_800D2EE8 < 0 ) {
                 D_800D2EE8 = 0;
             }
-            func_80026980( 60 );
+            Fld_RedrawLayers( 60 );
         }
     } else {
         if ( D_800D2EE8 != 0 ) {
@@ -349,7 +349,7 @@ void func_80044F88( unkActorBody_t *body )
             if ( D_800D2EE8 < 0 ) {
                 D_800D2EE8 = 0;
             }
-            func_80026980( 60 );
+            Fld_RedrawLayers( 60 );
         }
         D_800D2EBE = 0;
     }
@@ -3607,8 +3607,8 @@ s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
                         touched = 1;
                     }
                 } else {
-                    D_80120240.unk_20.half.unk_0 = 0x1F;
-                    D_80120240.unk_20.half.unk_2 = 0;
+                    D_80120240.shakeY.half.step = 0x1F;
+                    D_80120240.shakeY.half.start = 0;
                     for ( i = 0; i < 8; i++ ) {
                         func_800426A0( 0x15, 0x25A, 0x2B, x, z, leader->unk_0.unk_C, -1,
                                        leader->unk_0.unk_26, -1 );
@@ -3920,7 +3920,7 @@ void func_8004BD4C( void )
     D_8012D108.unk_58 = 0;
     D_800D2E2C = 0;
     func_8004BB0C( D_8012D108.unk_28->unk_0 );
-    func_80022BB8();
+    Fld_SetCullBounds();
     D_800D2D9C[0] = D_800C75E8[D_800D2E2C][0];
     D_800D2D9C[1] = D_800C75E8[D_800D2E2C][1];
     D_800D2D9C[2] = D_800C75E8[D_800D2E2C][2];
@@ -3953,8 +3953,8 @@ void func_8004BD4C( void )
     D_80120340.unk_0 = 0;
     D_80120340.unk_2 = 0;
     D_800D2D3C = 2;
-    D_80120340.unk_4 = D_80120340.unk_6 = D_80134268.unk_C;
-    D_80120340.unk_8 = D_80120340.unk_A = D_80134268.unk_E;
+    D_80120340.unk_4 = D_80120340.unk_6 = D_80134268.screenW;
+    D_80120340.unk_8 = D_80120340.unk_A = D_80134268.screenH;
 }
 
 /*
@@ -4410,7 +4410,7 @@ by row into D_800D2540
 void func_8004CC68( s32 n )
 {
     u16             *buf;
-    unk80120280_t   *layer;
+    fldLayer_t   *layer;
     s32             x;
     s32             y;
     s32             i;
@@ -4420,11 +4420,11 @@ void func_8004CC68( s32 n )
     for ( y = 0; y < D_800D3040; y++ ) {
         for ( x = 0; x < D_800D3054; x++ ) {
             if ( n < 0 ) {
-                i = ( y + D_800D2C90 ) * layer->unk_8 + ( x + D_800D2C8C );
+                i = ( y + D_800D2C90 ) * layer->cols + ( x + D_800D2C8C );
             } else {
-                i = ( y + D_800D2CC8 ) * layer->unk_8 + ( x + D_800D2CC0 );
+                i = ( y + D_800D2CC8 ) * layer->cols + ( x + D_800D2CC0 );
             }
-            *buf++ = layer->unk_20[i];
+            *buf++ = layer->cells[i];
         }
     }
 }
@@ -4440,7 +4440,7 @@ Puts the tiles func_8004CC68 saved in D_800D2540 back where area is placed, with
 void func_8004CD30( s32 area )
 {
     u16             *buf;
-    unk80120280_t   *layer;
+    fldLayer_t   *layer;
     s32             x;
     s32             y;
 
@@ -4449,7 +4449,7 @@ void func_8004CD30( s32 area )
         layer = D_80133DD8.unk_410->unk_24;
         for ( y = 0; y < D_800D3040; y++ ) {
             for ( x = 0; x < D_800D3054; x++ ) {
-                layer->unk_20[( y + D_800D2CC8 ) * layer->unk_8 + ( x + D_800D2CC0 )] =
+                layer->cells[( y + D_800D2CC8 ) * layer->cols + ( x + D_800D2CC0 )] =
                     *buf++ & 0x7FFF;
             }
         }
@@ -4465,7 +4465,7 @@ Copies the layer's tiles of the current area's rectangle to where it is placed (
 */
 void func_8004CDD0( s32 n )
 {
-    unk80120280_t   *layer;
+    fldLayer_t   *layer;
     s32             x;
     s32             y;
     s32             from;
@@ -4474,9 +4474,9 @@ void func_8004CDD0( s32 n )
     layer = D_80133DD8.unk_410->unk_24;
     for ( y = 0; y < D_800D3040; y++ ) {
         for ( x = 0; x < D_800D3054; x++ ) {
-            from = ( y + D_800D2C90 ) * layer->unk_8 + ( x + D_800D2C8C );
-            to = ( y + D_800D2CC8 ) * layer->unk_8 + ( x + D_800D2CC0 );
-            layer->unk_20[to] = layer->unk_20[from];
+            from = ( y + D_800D2C90 ) * layer->cols + ( x + D_800D2C8C );
+            to = ( y + D_800D2CC8 ) * layer->cols + ( x + D_800D2CC0 );
+            layer->cells[to] = layer->cells[from];
         }
     }
 }
@@ -4508,7 +4508,7 @@ void func_8004CE8C( void )
 func_8004CEF8
 
 Per frame: counts D_800D2638 down by 8 (not while D_800D2C50 has 0x60000004); at the end it runs
-func_8004CE8C, and func_8004BBC4 with D_800D2640 set. Then func_80026980( 15 )
+func_8004CE8C, and func_8004BBC4 with D_800D2640 set. Then Fld_RedrawLayers( 15 )
 ================
 */
 void func_8004CEF8( void )
@@ -4523,7 +4523,7 @@ void func_8004CEF8( void )
             }
         }
     }
-    func_80026980( 15 );
+    Fld_RedrawLayers( 15 );
 }
 
 /*
@@ -4570,7 +4570,7 @@ void func_8004CF78( s32 x, s32 z, s32 dir )
 ================
 func_8004D000
 
-Moves to the leader's rectangle (func_80026B9C) and sets the two layer records up for it; each
+Moves to the leader's rectangle (Fld_EnterRect) and sets the two layer records up for it; each
 party member's place loses the second part's offset of the layer (and moves for op 0xFB and
 0xFA)
 ================
@@ -4578,19 +4578,19 @@ party member's place loses the second part's offset of the layer (and moves for 
 void func_8004D000( s32 op )
 {
     unkGame_t *game = &D_80133DD8;
-    unk80120280_t *rec;
+    fldLayer_t *rec;
     s32 id;
     s32 i;
 
     rec = D_80120280;
-    D_800D2FC0 = func_80026B9C( D_80133DD8.unk_408->unk_0.unk_4, D_80133DD8.unk_408->unk_0.unk_8 );
+    D_800D2FC0 = Fld_EnterRect( D_80133DD8.unk_408->unk_0.unk_4, D_80133DD8.unk_408->unk_0.unk_8 );
     for ( i = 0; i < 2; i++, rec++ ) {
-        func_80026CBC( rec, i, D_800D2FC0 );
+        Fld_SetupLayer( rec, i, D_800D2FC0 );
     }
     for ( i = 0; i < D_800D2E68; i++ ) {
         id = game->unk_8.unk_0[i];
-        game->unk_E4[id].unk_0.unk_4 -= D_80133DD8.unk_410->unk_24->unk_40;
-        game->unk_E4[id].unk_0.unk_8 -= D_80133DD8.unk_410->unk_24->unk_42;
+        game->unk_E4[id].unk_0.unk_4 -= D_80133DD8.unk_410->unk_24->srcX;
+        game->unk_E4[id].unk_0.unk_8 -= D_80133DD8.unk_410->unk_24->srcY;
         if ( op == 0xFB ) {
             game->unk_E4[id].unk_0.unk_4 -= 16;
         }
@@ -4600,7 +4600,7 @@ void func_8004D000( s32 op )
         }
     }
     for ( rec = D_80120280, i = 0; i < 2; i++, rec++ ) {
-        func_80026EF0( rec );
+        Fld_PlaceLayer( rec );
     }
 }
 
@@ -4634,11 +4634,11 @@ s32 func_8004D174( void )
     D_8012D108.unk_0 += 6;
     if ( x == 0xFFFE ) {
         kept = 1;
-        x = D_80133DD8.unk_470 + D_80133DD8.unk_410->unk_24->unk_40;
+        x = D_80133DD8.unk_470 + D_80133DD8.unk_410->unk_24->srcX;
     }
     if ( z == 0xFFFE ) {
         kept = 1;
-        z = D_80133DD8.unk_474 + D_80133DD8.unk_410->unk_24->unk_42;
+        z = D_80133DD8.unk_474 + D_80133DD8.unk_410->unk_24->srcY;
     }
     if ( dir == -2 ) {
         dir = D_80133DD8.unk_478;
@@ -4732,7 +4732,7 @@ s32 func_8004D174( void )
         func_8004CDD0( D_800D2634 );
         D_800D2634 = -1;
     }
-    func_80026980( 15 );
+    Fld_RedrawLayers( 15 );
     return -2;
 }
 
@@ -4954,10 +4954,10 @@ s32 func_8004DB04( void )
                 D_80133DD8.unk_E4[c].unk_0.unk_24 = n;
             }
             if ( x != -1 ) {
-                D_80133DD8.unk_E4[c].unk_0.unk_4 = x - D_80133DD8.unk_410->unk_24->unk_40;
+                D_80133DD8.unk_E4[c].unk_0.unk_4 = x - D_80133DD8.unk_410->unk_24->srcX;
             }
             if ( z != -1 ) {
-                D_80133DD8.unk_E4[c].unk_0.unk_8 = z - D_80133DD8.unk_410->unk_24->unk_42;
+                D_80133DD8.unk_E4[c].unk_0.unk_8 = z - D_80133DD8.unk_410->unk_24->srcY;
             }
             if ( dir != -1 ) {
                 D_80133DD8.unk_E4[c].unk_0.unk_20 = D_80133DD8.unk_410->unk_0 = dir * 3 % 24;
@@ -5192,41 +5192,41 @@ s32 func_8004E418( void )
         x = *D_8012D108.unk_0++;
         y = *D_8012D108.unk_0++;
         if ( x != 0 ) {
-            D_80120240.unk_1C.half.unk_2 = 3;
+            D_80120240.shakeX.half.start = 3;
         } else {
-            D_80120240.unk_1C.half.unk_2 = 0;
-            D_80120240.unk_1C.half.unk_0 = 1;
+            D_80120240.shakeX.half.start = 0;
+            D_80120240.shakeX.half.step = 1;
         }
         if ( y != 0 ) {
-            D_80120240.unk_20.half.unk_2 = 3;
+            D_80120240.shakeY.half.start = 3;
         } else {
-            D_80120240.unk_20.half.unk_2 = 0;
-            D_80120240.unk_20.half.unk_0 = 1;
+            D_80120240.shakeY.half.start = 0;
+            D_80120240.shakeY.half.step = 1;
         }
-        func_80026980( 48 );
+        Fld_RedrawLayers( 48 );
         break;
     case -10:
         x = (s8)*D_8012D108.unk_0++;
         y = (s8)*D_8012D108.unk_0++;
         z = (s8)*D_8012D108.unk_0++;
         if ( x != 0 ) {
-            D_80120240.unk_0.vx = x;
+            D_80120240.move.vx = x;
         } else {
-            D_80120240.unk_0.vx = 0;
+            D_80120240.move.vx = 0;
         }
         if ( y != 0 ) {
-            D_80120240.unk_0.vy = y;
+            D_80120240.move.vy = y;
         } else {
-            D_80120240.unk_0.vy = 0;
+            D_80120240.move.vy = 0;
         }
         if ( z != 0 ) {
-            D_80120240.unk_0.vz = z;
+            D_80120240.move.vz = z;
         } else {
-            D_80120240.unk_0.vz = 0;
+            D_80120240.move.vz = 0;
         }
-        if ( D_80120240.unk_0.vx == 0 && D_80120240.unk_0.vy == 0 && D_80120240.unk_0.vz == 0 ) {
+        if ( D_80120240.move.vx == 0 && D_80120240.move.vy == 0 && D_80120240.move.vz == 0 ) {
             Gfx_ResetViewMove( &D_8012CD38 );
-            func_80026980( 60 );
+            Fld_RedrawLayers( 60 );
         }
         break;
     case -11:
@@ -5234,23 +5234,23 @@ s32 func_8004E418( void )
         y = (s8)*D_8012D108.unk_0++;
         z = (s8)*D_8012D108.unk_0++;
         if ( x != 0 ) {
-            D_80120240.unk_10.vx = x;
+            D_80120240.turn.vx = x;
         } else {
-            D_80120240.unk_10.vx = 0;
+            D_80120240.turn.vx = 0;
         }
         if ( y != 0 ) {
-            D_80120240.unk_10.vy = y;
+            D_80120240.turn.vy = y;
         } else {
-            D_80120240.unk_10.vy = 0;
+            D_80120240.turn.vy = 0;
         }
         if ( z != 0 ) {
-            D_80120240.unk_10.vz = z;
+            D_80120240.turn.vz = z;
         } else {
-            D_80120240.unk_10.vz = 0;
+            D_80120240.turn.vz = 0;
         }
-        if ( D_80120240.unk_10.vx == 0 && D_80120240.unk_10.vy == 0 && D_80120240.unk_10.vz == 0 ) {
+        if ( D_80120240.turn.vx == 0 && D_80120240.turn.vy == 0 && D_80120240.turn.vz == 0 ) {
             Gfx_ResetViewTurn( &D_8012CD38 );
-            func_80026980( 60 );
+            Fld_RedrawLayers( 60 );
         }
         break;
     case -12:
@@ -5267,7 +5267,7 @@ s32 func_8004E418( void )
             D_8011FB28.unk_6 = r;
             D_8011FB28.unk_A = g;
             D_8011FB28.unk_E = b;
-            func_80026980( 3 );
+            Fld_RedrawLayers( 3 );
         }
         break;
     case -15:
@@ -5723,49 +5723,49 @@ s32 func_8004F618( void )
         win->unk_A = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
         D_8012D108.unk_0 += 2;
         if ( mode == 1 ) {
-            D_80120280[1].unk_0 |= 0x10000;
+            D_80120280[1].flags |= LAYERF_WINDOW0;
         }
         if ( mode == -1 ) {
-            D_80120280[1].unk_0 &= ~0x10000;
+            D_80120280[1].flags &= ~LAYERF_WINDOW0;
         }
         if ( mode == 2 ) {
-            D_80120280[1].unk_0 |= 0x20000;
+            D_80120280[1].flags |= LAYERF_WINDOW1;
         }
         if ( mode == -2 ) {
-            D_80120280[1].unk_0 &= ~0x20000;
+            D_80120280[1].flags &= ~LAYERF_WINDOW1;
         }
-        if ( D_80120280[1].unk_0 & 0x30000 ) {
-            D_80120280[1].unk_0 |= 0xC0000000;
+        if ( D_80120280[1].flags & LAYERF_WINDOWS ) {
+            D_80120280[1].flags |= LAYERF_DRAWN;
         } else {
-            D_80120280[1].unk_0 &= ~0xC0000000;
+            D_80120280[1].flags &= ~LAYERF_DRAWN;
         }
-        if ( D_80120280[1].unk_0 & 0x30000 ) {
+        if ( D_80120280[1].flags & LAYERF_WINDOWS ) {
             D_800D2DC0 = 1;
-            func_8002A488( &D_80120280[1] );
+            Fld_RedrawWindows( &D_80120280[1] );
         } else {
             D_800D2DC0 = 0;
         }
     } else {
         if ( D_8012D108.unk_28->unk_9 != 0 ) {
             actor = func_8003ADE8( func_8003AE04( id, 0 ) );
-            i = ( D_80120280[1].unk_0 >> 16 ) & 1;
+            i = ( D_80120280[1].flags >> 16 ) & 1;
             win = &D_8012D288[i];
             win->unk_0 = actor->unk_3C.unk_4 / 16 - win->unk_4 / 2;
             win->unk_2 = actor->unk_3C.unk_8 / 16 - win->unk_6 / 2;
-            D_80120280[1].unk_0 |= 0xC0000000;
+            D_80120280[1].flags |= LAYERF_DRAWN;
             switch ( i ) {
             case 0:
-                D_80120280[1].unk_0 |= 0x10000;
+                D_80120280[1].flags |= LAYERF_WINDOW0;
                 actor->unk_3C.unk_0 |= 0x40000;
                 break;
             case 1:
-                D_80120280[1].unk_0 |= 0x20000;
+                D_80120280[1].flags |= LAYERF_WINDOW1;
                 actor->unk_3C.unk_0 |= 0x80000;
                 break;
             }
         }
-        if ( D_80120280[1].unk_0 & 0x30000 ) {
-            func_8002A488( &D_80120280[1] );
+        if ( D_80120280[1].flags & LAYERF_WINDOWS ) {
+            Fld_RedrawWindows( &D_80120280[1] );
         }
     }
     return -2;

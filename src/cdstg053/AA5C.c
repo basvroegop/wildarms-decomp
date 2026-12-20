@@ -82,8 +82,8 @@ void func_80159B84( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         i;
 
     ot = &arg->unk_0[0][511];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x40000000 ) {
         return;
     }
@@ -154,7 +154,7 @@ void func_80159E04( s32 n )
 {
     unk800D2D38_t   *rec;
     unk80133EBC_t   *leader;
-    unk80120280_t   *layer;
+    fldLayer_t   *layer;
     s32             i;
 
     leader = D_8015F634->unk_18->unk_408;
@@ -168,8 +168,8 @@ void func_80159E04( s32 n )
             rec->unk_0->unk_1D = 1;
             rec->unk_0->unk_10 = 400;
             rec->unk_0->unk_14 = 25;
-            rec->unk_0->unk_26.vx = leader->unk_0.unk_4 - layer->unk_C - 160;
-            rec->unk_0->unk_26.vy = leader->unk_0.unk_8 - layer->unk_10 - 104;
+            rec->unk_0->unk_26.vx = leader->unk_0.unk_4 - layer->scrollX - 160;
+            rec->unk_0->unk_26.vy = leader->unk_0.unk_8 - layer->scrollY - 104;
             rec->unk_0->unk_26.vz = 0;
             D_8015F634->unk_60 = 0x01040000;
             return;

@@ -432,7 +432,7 @@ part 0x1040008. A record ends once it is off the screen or unk_4 is negative
 void func_8015B7CC( unk800D2D38_t *rec )
 {
     unkActorAnim_t *anim;
-    unk80120280_t *layer;
+    fldLayer_t *layer;
     s32 x;
     s32 z;
 
@@ -454,10 +454,10 @@ void func_8015B7CC( unk800D2D38_t *rec )
             // second record into the first one's register (a3), and only after the first
             // record's four fields, as one variable set twice gives
             layer = D_8015F634->unk_1C[1];
-            x = anim->unk_26.vx + 160 + layer->unk_C + layer->unk_40;
-            z = anim->unk_26.vy + 120 + layer->unk_10 + layer->unk_42;
+            x = anim->unk_26.vx + 160 + layer->scrollX + layer->srcX;
+            z = anim->unk_26.vy + 120 + layer->scrollY + layer->srcY;
             layer = D_8015F634->unk_1C[0];
-            if ( layer->unk_20[( z >> 4 ) % layer->unk_A * layer->unk_8 + ( x >> 4 ) % layer->unk_8]
+            if ( layer->cells[( z >> 4 ) % layer->rows * layer->cols + ( x >> 4 ) % layer->cols]
                  & 0x7000 ) {
                 anim->unk_1D = 3;
             }

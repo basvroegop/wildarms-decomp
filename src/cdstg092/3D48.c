@@ -298,7 +298,7 @@ place goes back to 0x700. A record with a negative id ends
 */
 void func_80153704( unk800D2D38_t *rec )
 {
-    unk80120280_t   *layer;
+    fldLayer_t   *layer;
     unk800D2D38_t   *spark;
     s32             actor;
     s32             i;
@@ -332,8 +332,8 @@ void func_80153704( unk800D2D38_t *rec )
                 spark->unk_0->unk_1D = 3;
                 spark->unk_0->unk_10 = 400;
                 spark->unk_0->unk_14 = ( D_8015F634->rand() & 1 ) + 9;
-                spark->unk_0->unk_26.vx = rec->unk_8 / 16 - layer->unk_C - 160;
-                spark->unk_0->unk_26.vy = rec->unk_C / 16 - layer->unk_10 - 104;
+                spark->unk_0->unk_26.vx = rec->unk_8 / 16 - layer->scrollX - 160;
+                spark->unk_0->unk_26.vy = rec->unk_C / 16 - layer->scrollY - 104;
                 spark->unk_0->unk_26.vz = 0;
                 break;
             }

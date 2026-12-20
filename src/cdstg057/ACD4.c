@@ -57,7 +57,7 @@ void func_80159D94( s32 n )
 {
     unk800D2D38_t   *rec;
     unk80133EBC_t   *leader;
-    unk80120280_t   *layer;
+    fldLayer_t   *layer;
     s32             i;
 
     leader = D_8015F634->unk_18->unk_408;
@@ -71,8 +71,8 @@ void func_80159D94( s32 n )
             rec->unk_0->unk_1D = 1;
             rec->unk_0->unk_10 = 400;
             rec->unk_0->unk_14 = 30;
-            rec->unk_0->unk_26.vx = leader->unk_0.unk_4 - layer->unk_C - 160;
-            rec->unk_0->unk_26.vy = leader->unk_0.unk_8 - layer->unk_10 - 104;
+            rec->unk_0->unk_26.vx = leader->unk_0.unk_4 - layer->scrollX - 160;
+            rec->unk_0->unk_26.vy = leader->unk_0.unk_8 - layer->scrollY - 104;
             rec->unk_0->unk_26.vz = 0;
             return;
         }

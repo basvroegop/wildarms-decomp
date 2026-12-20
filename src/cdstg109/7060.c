@@ -115,8 +115,8 @@ void func_80156150( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     k;
 
     ot = &arg->unk_0[0][511];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x40000000 ) {
         return;
     }
@@ -256,9 +256,9 @@ void func_80156648( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     x;
     s32     y;
 
-    x = D_8015F634->unk_3C->unk_8;
+    x = D_8015F634->unk_3C->screenX;
     ot = arg->unk_0[0];
-    y = D_8015F634->unk_3C->unk_A;
+    y = D_8015F634->unk_3C->screenY;
     if ( rec->unk_4 < 0 ) {
         rec->unk_4 = 0;
         return;
@@ -352,7 +352,7 @@ void func_80156870( unk800D2D38_t *rec )
     D_8015F634->unk_34->unk_2 = 0x7FFF;
     fade = D_8015F634->unk_34;
     fade->unk_A = fade->unk_C = fade->unk_E = fade->unk_10 = rec->unk_14;
-    D_8015F634->unk_1C[0]->unk_0 |= 3;
+    D_8015F634->unk_1C[0]->flags |= 3;
 }
 
 /*
@@ -560,8 +560,8 @@ void func_801573CC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     c;
 
     ot = arg->unk_0[2];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x40000000 ) {
         return;
     }

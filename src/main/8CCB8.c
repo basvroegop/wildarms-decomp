@@ -4155,7 +4155,7 @@ func_800A67B0
 
 Enters menu id: unless D_800D2B28 is set (the menu below is entered again, func_800A6DE8),
 pushes it on the menu stack with arg1. Then runs the menu's own entry function, most after the
-menu screen is set up: the screen faded (func_80024950, func_80026838) and the menu's images of
+menu screen is set up: the screen faded (func_80024950, Fld_ShowLayers) and the menu's images of
 func_800A6510 loaded to VRAM
 ================
 */
@@ -4173,7 +4173,7 @@ void func_800A67B0( s16 id, u8 arg1, u8 arg2 )
     switch ( D_801136AC[D_800D2C84] ) {
     case 1:
         func_80024950( 0x20000000, 0 );
-        func_80026838( 0x10 );
+        Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
         func_80064958( &rect, func_800A6510( 1 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
@@ -4183,7 +4183,7 @@ void func_800A67B0( s16 id, u8 arg1, u8 arg2 )
         break;
     case 2:
         func_80024950( 0x20000000, 0 );
-        func_80026838( 0x10 );
+        Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
         func_80064958( &rect, func_800A6510( 3 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
@@ -4193,17 +4193,17 @@ void func_800A67B0( s16 id, u8 arg1, u8 arg2 )
         func_800A7D28( arg1, arg2 );
         break;
     case 3:
-        func_80026838( 1 );
+        Fld_ShowLayers( 1 );
         func_800A9ED4();
         break;
     case 4:
-        func_80026838( 1 );
+        Fld_ShowLayers( 1 );
         func_800AB288();
         break;
     case 5:
         D_800D2C50 |= 0x200;
         func_80024950( 0x20000000, 0 );
-        func_80026838( 0x10 );
+        Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
         func_80064958( &rect, func_800A6510( 5 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
@@ -4217,7 +4217,7 @@ void func_800A67B0( s16 id, u8 arg1, u8 arg2 )
     case 6:
         D_800D2C50 |= 0x200;
         func_80024950( 0x20000000, 0 );
-        func_80026838( 0x10 );
+        Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
         func_80064958( &rect, func_800A6510( 5 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
@@ -4227,16 +4227,16 @@ void func_800A67B0( s16 id, u8 arg1, u8 arg2 )
         func_801BD84C();
         break;
     case 7:
-        func_80026838( 1 );
+        Fld_ShowLayers( 1 );
         func_800AC0B8();
         break;
     case 8:
-        func_80026838( 1 );
+        Fld_ShowLayers( 1 );
         func_800AD6F8( arg1 );
         break;
     case 9:
         func_80024950( 0x20000000, 0 );
-        func_80026838( 0x10 );
+        Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
         func_80064958( &rect, func_800A6510( 5 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
@@ -4259,16 +4259,16 @@ void func_800A67B0( s16 id, u8 arg1, u8 arg2 )
         func_801B6BCC( arg1 );
         break;
     case 10:
-        func_80026838( 1 );
+        Fld_ShowLayers( 1 );
         func_800AE788();
         break;
     case 11:
-        func_80026838( 1 );
+        Fld_ShowLayers( 1 );
         func_800AEFD8();
         break;
     case 12:
         func_80024950( 0x20000000, arg1 + 1 );
-        func_80026838( 0x10 );
+        Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x20, 0x80 );
         func_80064958( &rect, func_800A6510( 1 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x1 );
@@ -4280,12 +4280,12 @@ void func_800A67B0( s16 id, u8 arg1, u8 arg2 )
         break;
     case 13:
         D_800D2C50 |= 0x200;
-        func_80026838( 0x10 );
+        Fld_ShowLayers( 0x10 );
         func_80022948( 0, 0, 0 );
         func_800AFFAC();
         break;
     case 14:
-        func_80026838( 1 );
+        Fld_ShowLayers( 1 );
         func_800B04FC();
         break;
     }
@@ -4353,7 +4353,7 @@ void func_800A6DE8( void )
     }
     if ( --D_800D2C84 == 0 ) {
         D_800D2C50 &= ~0x28000200;
-        func_80026838( 1 );
+        Fld_ShowLayers( 1 );
     } else {
         D_800D2B28 = 1;
         func_800A67B0( D_801136AC[D_800D2C84], D_800DD454[D_800D2C84], 0 );

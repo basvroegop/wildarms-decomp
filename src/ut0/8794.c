@@ -341,17 +341,17 @@ void func_801B9C80( lineF5_t *line, u_long *ot, menuPanel_t *panel, s32 x, s32 y
                     s16 r, s16 g, s16 b )
 {
     setRGB0( line, r, g, b );
-    line->x0 = line->x3 = line->x4 = D_80134268.unk_8 + ( panel->rect.x + x ) - 1;
-    line->x1 = line->x2 = D_80134268.unk_8 + ( panel->rect.x + x ) + w;
-    line->y0 = line->y1 = line->y4 = D_80134268.unk_A + ( panel->rect.y + y ) - 1;
-    line->y2 = line->y3 = D_80134268.unk_A + ( panel->rect.y + y ) + h;
+    line->x0 = line->x3 = line->x4 = D_80134268.screenX + ( panel->rect.x + x ) - 1;
+    line->x1 = line->x2 = D_80134268.screenX + ( panel->rect.x + x ) + w;
+    line->y0 = line->y1 = line->y4 = D_80134268.screenY + ( panel->rect.y + y ) - 1;
+    line->y2 = line->y3 = D_80134268.screenY + ( panel->rect.y + y ) + h;
     AddPrim( ot, line );
     line++;
     setRGB0( line, r, g, b );
-    line->x0 = line->x3 = line->x4 = D_80134268.unk_8 + ( panel->rect.x + x ) - 2;
-    line->x1 = line->x2 = D_80134268.unk_8 + ( panel->rect.x + x ) + w + 1;
-    line->y0 = line->y1 = line->y4 = D_80134268.unk_A + ( panel->rect.y + y ) - 2;
-    line->y2 = line->y3 = D_80134268.unk_A + ( panel->rect.y + y ) + h + 1;
+    line->x0 = line->x3 = line->x4 = D_80134268.screenX + ( panel->rect.x + x ) - 2;
+    line->x1 = line->x2 = D_80134268.screenX + ( panel->rect.x + x ) + w + 1;
+    line->y0 = line->y1 = line->y4 = D_80134268.screenY + ( panel->rect.y + y ) - 2;
+    line->y2 = line->y3 = D_80134268.screenY + ( panel->rect.y + y ) + h + 1;
     AddPrim( ot, line );
 }
 

@@ -377,14 +377,14 @@ void func_8002198C( void )
             func_800248B8();
             func_800248CC();
         }
-        func_8002775C();
+        Fld_InitLayers();
         func_8003AA14();
         func_8003E324( 0 );
         func_8002F250();
         func_8002F8F4();
         func_8002F878();
         func_800652D4();
-        func_80026838( 1 );
+        Fld_ShowLayers( 1 );
         if ( D_8012D0B0.unk_0 <= 256 ) {
             func_8002DB64( 1 );
         }
@@ -531,7 +531,7 @@ void main( void )
                             if ( D_800D2C5E == 3 ) {
                                 D_800D2C7C = 0;
                             } else {
-                                func_80026838( 0 );
+                                Fld_ShowLayers( 0 );
                                 D_800D2C38 = 1;
                                 D_800D2DD0 = 3;
                                 D_800D2C7C++;
@@ -541,11 +541,11 @@ void main( void )
                 } else if ( D_800D2C38 < 4 ) {
                     if ( D_800D2FB4 ) {
                         D_800D2FD8 = ( ( ( D_80133DD8.unk_408->unk_0.unk_4
-                                           - D_80133DD8.unk_410->unk_24->unk_C ) & 0xFFF )
+                                           - D_80133DD8.unk_410->unk_24->scrollX ) & 0xFFF )
                                        - D_800D3064 / 2 ) * D_800D2C48;
                     } else {
                         D_800D2FD8 = ( D_80133DD8.unk_408->unk_0.unk_4
-                                       - D_80133DD8.unk_410->unk_24->unk_C
+                                       - D_80133DD8.unk_410->unk_24->scrollX
                                        - D_800D3064 / 2 ) * D_800D2C48;
                     }
                     func_8002F42C();
@@ -557,10 +557,10 @@ void main( void )
                     func_80022E0C( D_80104F00.unk_8 );
                     pad = func_80038778( pad );
                     D_800D2C94 = Fld_GetRect( D_800D2FC0 )->unk_19;
-                    pad = func_8002A83C( pad );
+                    pad = Fld_UpdateLayers( pad );
                     pad = func_8003DCF4( pad );
                     pad = func_80068F20( pad );
-                    func_8002AE34( ot, D_80104F00.unk_8 );
+                    Fld_AddLayers( ot, D_80104F00.unk_8 );
                     func_8003E2AC( ot[1], D_80104F00.unk_8 );
                     func_80038D70( ot, D_80104F00.unk_8 );
                     func_80069128( ot, D_80104F00.unk_8 );
@@ -606,7 +606,7 @@ void main( void )
         func_8006656C( root, D_80104F00.unk_8 );
         func_800667CC();
         func_80022EE0( root + 9, D_80104F00.unk_8 );
-        func_8002B368();
+        Fld_StepViewMotion();
         D_800D300C = D_801322B8.unk_8 ? D_801322B8.unk_8 : 1;
         D_801322B8.unk_8 = 0;
         D_801322B8.unk_24 = 0;
@@ -650,7 +650,7 @@ void func_80022684( u_long *ot, void *prim )
             prim = func_800647A0( 0, 12, ot, prim, "%2d (%04X,%04X)%2d %3d(%3d)\n",
                                   D_800D2FB4 ? D_800D2FB6 : D_800D2FC0, pos->unk_0.unk_4, pos->unk_0.unk_8,
                                   game->unk_410->unk_0, pos->unk_28, id );
-            setRECT( &rect, 0, D_80104F00.unk_8 * D_80134268.unk_E, D_80134268.unk_C, D_80134268.unk_E );
+            setRECT( &rect, 0, D_80104F00.unk_8 * D_80134268.screenH, D_80134268.screenW, D_80134268.screenH );
             SetDrawArea( prim, &rect );
             AddPrim( ot, prim );
         }

@@ -131,12 +131,12 @@ void *func_80025208( s32 id )
 
 /*
 ================
-func_80026980
+Fld_RedrawLayers
 
-Stands in for main's func_80026980
+Stands in for main's Fld_RedrawLayers
 ================
 */
-void func_80026980( s32 arg0 )
+void Fld_RedrawLayers( s32 arg0 )
 {
 }
 

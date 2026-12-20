@@ -273,12 +273,12 @@ void func_8007DDBC( s32 kind, s32 group, s32 slot )
         num->unk_8[0].unk_0 = 0;
         num->unk_8[0].unk_4 = 0x40;
         num->unk_8[0].unk_6 = 16;
-        y = D_80134268.unk_A + 0x70;
+        y = D_80134268.screenY + 0x70;
         num->unk_3A[2] = y;
         num->unk_3A[1] = y;
         num->unk_3A[0] = y;
         if ( (u16)( ctx->unk_8 / 10 ) ) {
-            s32 x = D_80134268.unk_8;
+            s32 x = D_80134268.screenX;
 
             num->unk_30[0] = x + 0x6E;
             num->unk_8[1].unk_0 = (u16)( ctx->unk_8 / 10 ) * 16;
@@ -293,7 +293,7 @@ void func_8007DDBC( s32 kind, s32 group, s32 slot )
             num->unk_30[2] = x + 0xC2;
             num->unk_50 = 3;
         } else {
-            s32 x = D_80134268.unk_8;
+            s32 x = D_80134268.screenX;
 
             num->unk_30[0] = x + 0x76;
             num->unk_8[1].unk_0 = (u16)( ctx->unk_8 % 10 ) * 16;
@@ -352,8 +352,8 @@ void func_8007E088( u_long *ot, menuPanel_t *panel, s32 id, s32 arg3 )
 
     obj = &D_800D2C3C[id];
     Menu_SetDrawTarget( ot, panel );
-    Menu_DrawSprt( obj->unk_54.xy.vx - D_80134268.unk_8 - panel->rect.x - 8,
-                   obj->unk_54.xy.vy - D_80134268.unk_A - panel->rect.y - 32, 16, 16,
+    Menu_DrawSprt( obj->unk_54.xy.vx - D_80134268.screenX - panel->rect.x - 8,
+                   obj->unk_54.xy.vy - D_80134268.screenY - panel->rect.y - 32, 16, 16,
                    ( ( D_801322B8.unk_0 * 4 ) & 0x30 ) + 0xA0, 0xA0, 0x3D0, 0x109 );
 }
 

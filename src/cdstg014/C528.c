@@ -221,7 +221,7 @@ void func_8015B920( unk800D2D38_t *rec )
         D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = 128;
         D_8015F634->unk_34->unk_A = D_8015F634->unk_34->unk_C = 128;
         D_8015F634->unk_34->unk_E = D_8015F634->unk_34->unk_10 = 128;
-        D_8015F634->unk_1C[0]->unk_0 |= 3;
+        D_8015F634->unk_1C[0]->flags |= 3;
         return;
     }
     rec->unk_14 += 3;
@@ -232,7 +232,7 @@ void func_8015B920( unk800D2D38_t *rec )
     D_8015F634->unk_34->unk_2 = 0x7FFF;
     D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = D_8015F634->unk_34->unk_A =
         D_8015F634->unk_34->unk_C = rec->unk_14 / 16;
-    D_8015F634->unk_1C[0]->unk_0 |= 3;
+    D_8015F634->unk_1C[0]->flags |= 3;
 }
 
 // the handlers main runs, by script argument
