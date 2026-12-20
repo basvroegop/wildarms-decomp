@@ -544,7 +544,7 @@ void func_8006D420( btlCtx_t *ctx )
     btlObj_t            *obj;
     s32                 i;
 
-    grp = &ctx->groups.group[4];
+    grp = &ctx->groups.group[GROUP_PARTY];
     for ( i = 0; i < grp->count; i++ ) {
         unit = &grp->unit[grp->ids[i]];
         obj = &btlObjs[unit->objId];
@@ -997,7 +997,7 @@ void func_8006E1AC( void )
     s32 j;
     s32 k;
 
-    party = &btlCtx->groups.group[4];
+    party = &btlCtx->groups.group[GROUP_PARTY];
     for ( i = 0; i < 3; i++ ) {
         party->unit[i].unk_150 = 0xFF;
     }
@@ -1152,7 +1152,7 @@ void func_8006E4D8( btlCtx_t *ctx )
     }
     for ( i = 0; i < partySize; i++ ) {
         id = partyList.ids[i];
-        unit = &ctx->groups.group[4].unit[id];
+        unit = &ctx->groups.group[GROUP_PARTY].unit[id];
         if ( unit->hp != 0 && func_800705D0( unit->unk_F5, 13 ) ) {
             ctx->flags &= ~0x2;
             return;
@@ -1356,7 +1356,7 @@ s32 func_8006F0C4( btlCtx_t *ctx )
 {
     ctx->group = ctx->order[ctx->orderPos] >> 8;
     ctx->slot = ctx->order[ctx->orderPos] & 0xFF;
-    return ctx->group == 4;
+    return ctx->group == GROUP_PARTY;
 }
 
 /*
@@ -2054,7 +2054,7 @@ s32 func_800706E0( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot,
         return 0;
     }
     target = &ctx->groups.group[group].unit[slot];
-    if ( target->slot == 1 && target->group == 4 && target->unk_F9 == 3 ) {
+    if ( target->slot == 1 && target->group == GROUP_PARTY && target->unk_F9 == 3 ) {
         return 0;
     }
     if ( target->cmd->kind != 1 && target->cmd->kind != 0xFF ) {
@@ -2548,7 +2548,7 @@ func_800718C8
 */
 void func_800718C8( btlCtx_t *ctx, s32 arg1, s16 arg2 )
 {
-    ctx->cam.flags |= 0x4;
+    ctx->cam.flags |= CAMF_SHAKE;
     ctx->cam.shakeFrames = arg2;
     ctx->cam.shakeSize = arg2;
 }
@@ -3482,25 +3482,25 @@ s32 func_80073150( btlCtx_t *ctx )
     switch ( ctx->step ) {
     case 0:
         func_80069604( 2, 0 );
-        ctx->cam.moves[0].to.vx = -0x2FB00;
-        ctx->cam.moves[0].to.vy = -0x5700;
-        ctx->cam.moves[0].to.vz = 0x3000;
-        ctx->cam.moves[1].to.vx = 0;
-        ctx->cam.moves[1].to.vy = -0x3200;
-        ctx->cam.moves[1].to.vz = -0xFC00;
-        ctx->cam.moves[0].frames = 48;
-        ctx->cam.moves[0].left = 48;
-        ctx->cam.moves[0].ease = 0xE0;
-        ctx->cam.moves[1].frames = 48;
-        ctx->cam.moves[1].left = 48;
-        ctx->cam.moves[1].ease = 0xE0;
-        ctx->cam.handler[0] = 4;
-        ctx->cam.handler[1] = 4;
+        ctx->cam.moves[CAM_EYE].to.vx = -0x2FB00;
+        ctx->cam.moves[CAM_EYE].to.vy = -0x5700;
+        ctx->cam.moves[CAM_EYE].to.vz = 0x3000;
+        ctx->cam.moves[CAM_AT].to.vx = 0;
+        ctx->cam.moves[CAM_AT].to.vy = -0x3200;
+        ctx->cam.moves[CAM_AT].to.vz = -0xFC00;
+        ctx->cam.moves[CAM_EYE].frames = 48;
+        ctx->cam.moves[CAM_EYE].left = 48;
+        ctx->cam.moves[CAM_EYE].ease = 0xE0;
+        ctx->cam.moves[CAM_AT].frames = 48;
+        ctx->cam.moves[CAM_AT].left = 48;
+        ctx->cam.moves[CAM_AT].ease = 0xE0;
+        ctx->cam.handler[CAM_EYE] = CAMH_MOVE;
+        ctx->cam.handler[CAM_AT] = CAMH_MOVE;
         ctx->step++;
         break;
     case 1:
         func_80069604( 2, 1 );
-        if ( ctx->cam.handler[0] == 0 ) {
+        if ( ctx->cam.handler[CAM_EYE] == CAMH_STOP ) {
             func_80069604( 20, 1 );
             ctx->step++;
         }

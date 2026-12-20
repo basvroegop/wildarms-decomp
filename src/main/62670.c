@@ -188,8 +188,8 @@ s32 func_80073878( btlCtx_t *ctx )
         } else {
             func_80069604( 4, 1 );
         }
-        ctx->cam.handler[0] = 1;
-        ctx->cam.handler[1] = 1;
+        ctx->cam.handler[CAM_EYE] = CAMH_HOME;
+        ctx->cam.handler[CAM_AT] = CAMH_HOME;
     } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
         func_80069604( 40, 1 );
         func_80071A54();
@@ -713,7 +713,7 @@ s32 func_800749F4( btlCtx_t *ctx )
             if ( D_800D2874 != 0 ) {
                 if ( ctx->groups.count != 0 ) {
                     Btl_SetState( ctx, 12 );
-                    func_800808E0( &ctx->groups.group[4].unit[D_800D2874 - 1], 3 );
+                    func_800808E0( &ctx->groups.group[GROUP_PARTY].unit[D_800D2874 - 1], 3 );
                 }
                 D_800D2874 = 0;
             }
@@ -748,8 +748,8 @@ s32 func_800749F4( btlCtx_t *ctx )
             }
         }
         if ( alive == 0 ) {
-            ctx->cam.handler[0] = 1;
-            ctx->cam.handler[1] = 1;
+            ctx->cam.handler[CAM_EYE] = CAMH_HOME;
+            ctx->cam.handler[CAM_AT] = CAMH_HOME;
             func_80063B00( 1 );
             D_80114CD0.unk_0 = 0;
             Btl_SetState( ctx, 10 );
@@ -776,8 +776,8 @@ s32 func_80074C7C( btlCtx_t *ctx )
         func_800689A4( ctx, 12 );
         ctx->rounds = ( ++ctx->rounds > 99 ) ? 99 : ctx->rounds;
         if ( !( D_800D2EDA & 1 && D_800D2EDA & 2 ) ) {
-            ctx->cam.handler[0] = 1;
-            ctx->cam.handler[1] = 1;
+            ctx->cam.handler[CAM_EYE] = CAMH_HOME;
+            ctx->cam.handler[CAM_AT] = CAMH_HOME;
         }
     } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
         Btl_SetState( ctx, 7 );
@@ -795,8 +795,8 @@ s32 func_80074D44( btlCtx_t *ctx )
 {
     if ( ctx->step == 0 ) {
         ctx->step++;
-        ctx->cam.handler[0] = 1;
-        ctx->cam.handler[1] = 1;
+        ctx->cam.handler[CAM_EYE] = CAMH_HOME;
+        ctx->cam.handler[CAM_AT] = CAMH_HOME;
     } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
         Btl_SetState( ctx, 10 );
     }
@@ -819,8 +819,8 @@ s32 func_80074DA8( btlCtx_t *ctx )
         ctx->step++;
         func_800798F4( ctx );
     } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
-        Btl_CamOrbit( ctx, ( ctx->cam.moves[0].pos.vx < 0 ) ? 8 : -8 );
-        ctx->cam.moves[0].frames = -1;
+        Btl_CamOrbit( ctx, ( ctx->cam.moves[CAM_EYE].pos.vx < 0 ) ? 8 : -8 );
+        ctx->cam.moves[CAM_EYE].frames = -1;
         for ( i = 0; i < partySize; i++ ) {
             id = partyList.ids[i];
             x = ctx->party->unit[id].objId;
@@ -870,7 +870,7 @@ s32 func_80074F0C( btlCtx_t *ctx )
         ctx->step++;
         for ( i = 0; i < partySize; i++ ) {
             id = partyList.ids[i];
-            unit = &ctx->groups.group[4].unit[id];
+            unit = &ctx->groups.group[GROUP_PARTY].unit[id];
             if ( func_8006F804( ctx, 4, id ) && !func_800705D0( unit->stateBits, 5 ) ) {
                 found = 0;
             }
@@ -898,7 +898,7 @@ s32 func_80074F0C( btlCtx_t *ctx )
             break;
         }
         id = partyList.ids[i];
-        unit = &ctx->groups.group[4].unit[id];
+        unit = &ctx->groups.group[GROUP_PARTY].unit[id];
         if ( func_8006F804( ctx, 4, id ) && !func_800705D0( unit->stateBits, 5 ) ) {
             D_800D2A78 = func_800467C4( id, D_800D2A74 );
             if ( D_800D2A78 != 0 ) {
@@ -925,7 +925,7 @@ s32 func_80074F0C( btlCtx_t *ctx )
             }
             for ( i = 0; i < partySize; i++ ) {
                 id = partyList.ids[i];
-                unit = &ctx->groups.group[4].unit[id];
+                unit = &ctx->groups.group[GROUP_PARTY].unit[id];
                 if ( unit->hp && func_800705D0( unit->unk_F5, 12 ) ) {
                     if ( Btl_Chance( 100, 25 ) ) {
                         ctx->gella *= 2;
@@ -982,8 +982,8 @@ s32 func_80075358( btlCtx_t *ctx )
     switch ( ctx->step ) {
     case 0:
         ctx->step++;
-        ctx->cam.handler[0] = 1;
-        ctx->cam.handler[1] = 1;
+        ctx->cam.handler[CAM_EYE] = CAMH_HOME;
+        ctx->cam.handler[CAM_AT] = CAMH_HOME;
         break;
     case 1:
         if ( Btl_IsCameraMoving( ctx ) == 0 ) {

@@ -1043,7 +1043,7 @@ void func_800982E0( btlCtx_t *ctx, btlUnit_t *unit )
     if ( unit->cmd->unk_3 & 1 ) {
         return;
     }
-    if ( unit->cmd->targetGroup == 4 ) {
+    if ( unit->cmd->targetGroup == GROUP_PARTY ) {
         id = func_8006F554( ctx );
         if ( id != -1 && func_8006F804( ctx, 4, id ) ) {
             unit->cmd->targetSlot = id;

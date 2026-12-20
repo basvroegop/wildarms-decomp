@@ -150,20 +150,20 @@ Moves the camera eye over 32 frames, and puts the camera target at the unit
 */
 void func_8017C538( btlCtx_t *ctx, btlObj_t *obj )
 {
-    ctx->cam.moves[0].pos.vx = 0;
-    ctx->cam.moves[0].pos.vy = 0x4B000;
-    ctx->cam.moves[0].pos.vz = -0x32000;
-    ctx->cam.moves[0].to.vx = 0x1F400;
-    ctx->cam.moves[0].to.vy = -0x4B000;
-    ctx->cam.moves[0].to.vz = 0x4B000;
-    ctx->cam.moves[0].frames = 32;
-    ctx->cam.moves[0].left = 32;
-    ctx->cam.moves[0].ease = 0;
-    ctx->cam.handler[0] = 4;
-    ctx->cam.moves[1].pos.vx = obj->view.trans.vx << 8;
-    ctx->cam.moves[1].pos.vy = obj->view.trans.vy << 8;
-    ctx->cam.moves[1].pos.vz = obj->view.trans.vz << 8;
-    ctx->cam.handler[1] = 0;
+    ctx->cam.moves[CAM_EYE].pos.vx = 0;
+    ctx->cam.moves[CAM_EYE].pos.vy = 0x4B000;
+    ctx->cam.moves[CAM_EYE].pos.vz = -0x32000;
+    ctx->cam.moves[CAM_EYE].to.vx = 0x1F400;
+    ctx->cam.moves[CAM_EYE].to.vy = -0x4B000;
+    ctx->cam.moves[CAM_EYE].to.vz = 0x4B000;
+    ctx->cam.moves[CAM_EYE].frames = 32;
+    ctx->cam.moves[CAM_EYE].left = 32;
+    ctx->cam.moves[CAM_EYE].ease = 0;
+    ctx->cam.handler[CAM_EYE] = CAMH_MOVE;
+    ctx->cam.moves[CAM_AT].pos.vx = obj->view.trans.vx << 8;
+    ctx->cam.moves[CAM_AT].pos.vy = obj->view.trans.vy << 8;
+    ctx->cam.moves[CAM_AT].pos.vz = obj->view.trans.vz << 8;
+    ctx->cam.handler[CAM_AT] = CAMH_STOP;
 }
 
 /*
@@ -175,17 +175,17 @@ Sets up the camera moves
 */
 void func_8017C5BC( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    ctx->cam.moves[0].to.vx = 0x1F400;
-    ctx->cam.moves[0].to.vy = -0x3200;
-    ctx->cam.moves[0].to.vz = 0x32000;
-    ctx->cam.moves[0].frames = 32;
-    ctx->cam.moves[0].left = 32;
-    ctx->cam.moves[0].ease = 0;
-    ctx->cam.handler[0] = 4;
-    ctx->cam.moves[1].pos.vx = unit->hp << 8;
-    ctx->cam.moves[1].pos.vy = unit->maxHp << 8;
-    ctx->cam.moves[1].pos.vz = unit->mp << 8;
-    ctx->cam.handler[1] = 0;
+    ctx->cam.moves[CAM_EYE].to.vx = 0x1F400;
+    ctx->cam.moves[CAM_EYE].to.vy = -0x3200;
+    ctx->cam.moves[CAM_EYE].to.vz = 0x32000;
+    ctx->cam.moves[CAM_EYE].frames = 32;
+    ctx->cam.moves[CAM_EYE].left = 32;
+    ctx->cam.moves[CAM_EYE].ease = 0;
+    ctx->cam.handler[CAM_EYE] = CAMH_MOVE;
+    ctx->cam.moves[CAM_AT].pos.vx = unit->hp << 8;
+    ctx->cam.moves[CAM_AT].pos.vy = unit->maxHp << 8;
+    ctx->cam.moves[CAM_AT].pos.vz = unit->mp << 8;
+    ctx->cam.handler[CAM_AT] = CAMH_STOP;
 }
 
 /*
@@ -197,20 +197,20 @@ Sets up the camera moves
 */
 void func_8017C628( btlCtx_t *ctx, btlObj_t *obj )
 {
-    ctx->cam.moves[0].to.vx = 0x1F400;
-    ctx->cam.moves[0].to.vy = -0x4B000;
-    ctx->cam.moves[0].to.vz = 0x56000;
-    ctx->cam.moves[0].frames = 32;
-    ctx->cam.moves[0].left = 32;
-    ctx->cam.moves[0].ease = 0;
-    ctx->cam.handler[0] = 4;
-    ctx->cam.moves[1].to.vx = 0;
-    ctx->cam.moves[1].to.vy = -0x8C00;
-    ctx->cam.moves[1].to.vz = 0;
-    ctx->cam.moves[1].frames = 32;
-    ctx->cam.moves[1].left = 32;
-    ctx->cam.moves[1].ease = 0;
-    ctx->cam.handler[1] = 4;
+    ctx->cam.moves[CAM_EYE].to.vx = 0x1F400;
+    ctx->cam.moves[CAM_EYE].to.vy = -0x4B000;
+    ctx->cam.moves[CAM_EYE].to.vz = 0x56000;
+    ctx->cam.moves[CAM_EYE].frames = 32;
+    ctx->cam.moves[CAM_EYE].left = 32;
+    ctx->cam.moves[CAM_EYE].ease = 0;
+    ctx->cam.handler[CAM_EYE] = CAMH_MOVE;
+    ctx->cam.moves[CAM_AT].to.vx = 0;
+    ctx->cam.moves[CAM_AT].to.vy = -0x8C00;
+    ctx->cam.moves[CAM_AT].to.vz = 0;
+    ctx->cam.moves[CAM_AT].frames = 32;
+    ctx->cam.moves[CAM_AT].left = 32;
+    ctx->cam.moves[CAM_AT].ease = 0;
+    ctx->cam.handler[CAM_AT] = CAMH_MOVE;
 }
 
 /*
@@ -222,20 +222,20 @@ Sets up the camera moves
 */
 void func_8017C68C( btlCtx_t *ctx, btlObj_t *obj )
 {
-    ctx->cam.moves[0].to.vx = 0x1F400;
-    ctx->cam.moves[0].to.vy = -0x4B000;
-    ctx->cam.moves[0].to.vz = 0x56000;
-    ctx->cam.moves[0].frames = 32;
-    ctx->cam.moves[0].left = 32;
-    ctx->cam.moves[0].ease = 0;
-    ctx->cam.handler[0] = 4;
-    ctx->cam.moves[1].to.vx = 0;
-    ctx->cam.moves[1].to.vy = -0x8C00;
-    ctx->cam.moves[1].to.vz = 0;
-    ctx->cam.moves[1].frames = 32;
-    ctx->cam.moves[1].left = 32;
-    ctx->cam.moves[1].ease = 0;
-    ctx->cam.handler[1] = 4;
+    ctx->cam.moves[CAM_EYE].to.vx = 0x1F400;
+    ctx->cam.moves[CAM_EYE].to.vy = -0x4B000;
+    ctx->cam.moves[CAM_EYE].to.vz = 0x56000;
+    ctx->cam.moves[CAM_EYE].frames = 32;
+    ctx->cam.moves[CAM_EYE].left = 32;
+    ctx->cam.moves[CAM_EYE].ease = 0;
+    ctx->cam.handler[CAM_EYE] = CAMH_MOVE;
+    ctx->cam.moves[CAM_AT].to.vx = 0;
+    ctx->cam.moves[CAM_AT].to.vy = -0x8C00;
+    ctx->cam.moves[CAM_AT].to.vz = 0;
+    ctx->cam.moves[CAM_AT].frames = 32;
+    ctx->cam.moves[CAM_AT].left = 32;
+    ctx->cam.moves[CAM_AT].ease = 0;
+    ctx->cam.handler[CAM_AT] = CAMH_MOVE;
 }
 
 /*
@@ -247,14 +247,14 @@ Sets up the camera moves
 */
 void func_8017C6F0( btlCtx_t *ctx, btlObj_t *obj )
 {
-    ctx->cam.moves[0].pos.vx = -0x56C00;
-    ctx->cam.moves[0].pos.vy = -0xA000;
-    ctx->cam.moves[0].pos.vz = 0;
-    ctx->cam.handler[0] = 0;
-    ctx->cam.moves[1].to.vx = 0;
-    ctx->cam.moves[1].to.vy = -0x8C00;
-    ctx->cam.moves[1].to.vz = 0;
-    ctx->cam.handler[1] = 0;
+    ctx->cam.moves[CAM_EYE].pos.vx = -0x56C00;
+    ctx->cam.moves[CAM_EYE].pos.vy = -0xA000;
+    ctx->cam.moves[CAM_EYE].pos.vz = 0;
+    ctx->cam.handler[CAM_EYE] = CAMH_STOP;
+    ctx->cam.moves[CAM_AT].to.vx = 0;
+    ctx->cam.moves[CAM_AT].to.vy = -0x8C00;
+    ctx->cam.moves[CAM_AT].to.vz = 0;
+    ctx->cam.handler[CAM_AT] = CAMH_STOP;
 }
 
 /*

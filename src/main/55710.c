@@ -599,15 +599,15 @@ void func_800677E8( btlCtx_t *ctx )
 ================
 Btl_ResetScreen
 
-Sets ctx's unk_7514, unk_7518 from the settings' screen offsets (gameSettings.screenX, unk_A) about
-160, 120, and unk_751C to 0x200
+Sets ctx's screen centre (offsetX, offsetY) from the settings' screen offset about the screen's
+centre, and its projection distance
 ================
 */
 void Btl_ResetScreen( btlCtx_t *ctx )
 {
-    ctx->offsetX = gameSettings.screenX + 160;
-    ctx->offsetY = gameSettings.screenY + 120;
-    ctx->projDist = 0x200;
+    ctx->offsetX = gameSettings.screenX + SCREEN_CENTRE_X;
+    ctx->offsetY = gameSettings.screenY + SCREEN_CENTRE_Y;
+    ctx->projDist = BTL_PROJ_DIST;
 }
 
 // the battle overlay's work area at a fixed address: 32 effect records, 12 unit objects, then
@@ -625,7 +625,7 @@ screen offsets (Btl_ResetScreen), and carves the pools: per buffer the POLY_FT3s
 DR_MODEs in D_800EB9D8 and the POLY_F3s and lines in D_80106538; the objects, models and parts
 in the second record of the field's D_800E1140 (marked in use and empty, as func_8002B510 does);
 the part data and vertices in D_800F7F28; the effects and unit objects in the overlay's work
-area; the party's animation buffers, and the party group ctx->unk_50.unk_14[4]
+area; the party's animation buffers, and the party group ctx->groups.group[GROUP_PARTY]
 ================
 */
 void Btl_InitCtx( btlCtx_t *ctx )
@@ -677,7 +677,7 @@ void Btl_InitCtx( btlCtx_t *ctx )
         ctx->animBufs[i] = (u8 *)D_8010EE30 + i * BTL_ANIM_BUF_SIZE;
     }
     D_800D3020 = pool;
-    ctx->party = &ctx->groups.group[4];
+    ctx->party = &ctx->groups.group[GROUP_PARTY];
     D_800D3034 = 0;
 }
 
@@ -802,26 +802,26 @@ the flags unk_7024.unk_0 and the turn unk_7024.unk_9C
 */
 s32 Btl_ResetCamera( btlCtx_t *ctx )
 {
-    ctx->cam.home[0].vx = -800;
-    ctx->cam.home[0].vy = -2048;
+    ctx->cam.home[CAM_EYE].vx = -800;
+    ctx->cam.home[CAM_EYE].vy = -2048;
     ctx->cam.flags = 0;
-    ctx->cam.home[0].vz = -860;
+    ctx->cam.home[CAM_EYE].vz = -860;
     ctx->cam.angles.vx = 0;
     ctx->cam.angles.vy = 0;
     ctx->cam.angles.vz = 0;
-    Btl_ClearMove( &ctx->cam.moves[0] );
-    Btl_SetMovePos( &ctx->cam.moves[0], &ctx->cam.home[0] );
-    ctx->cam.handler[0] = 0;
-    ctx->cam.lastHandler[0] = -1;
-    ctx->cam.follow[0] = 0;
-    ctx->cam.home[1].vx = 0;
-    ctx->cam.home[1].vy = -50;
-    ctx->cam.home[1].vz = 0;
-    Btl_ClearMove( &ctx->cam.moves[1] );
-    Btl_SetMovePos( &ctx->cam.moves[1], &ctx->cam.home[1] );
-    ctx->cam.handler[1] = 0;
-    ctx->cam.lastHandler[1] = -1;
-    ctx->cam.follow[1] = 0;
+    Btl_ClearMove( &ctx->cam.moves[CAM_EYE] );
+    Btl_SetMovePos( &ctx->cam.moves[CAM_EYE], &ctx->cam.home[CAM_EYE] );
+    ctx->cam.handler[CAM_EYE] = CAMH_STOP;
+    ctx->cam.lastHandler[CAM_EYE] = -1;
+    ctx->cam.follow[CAM_EYE] = 0;
+    ctx->cam.home[CAM_AT].vx = 0;
+    ctx->cam.home[CAM_AT].vy = -50;
+    ctx->cam.home[CAM_AT].vz = 0;
+    Btl_ClearMove( &ctx->cam.moves[CAM_AT] );
+    Btl_SetMovePos( &ctx->cam.moves[CAM_AT], &ctx->cam.home[CAM_AT] );
+    ctx->cam.handler[CAM_AT] = CAMH_STOP;
+    ctx->cam.lastHandler[CAM_AT] = -1;
+    ctx->cam.follow[CAM_AT] = 0;
     return 0;
 }
 
@@ -902,7 +902,7 @@ s32 Btl_InitLight( btlCtx_t *ctx )
     Btl_ClearMove( &ctx->light.move );
     Btl_SetMovePos( &ctx->light.move, &ctx->light.home );
     func_80071184( ctx );
-    ctx->light.handler = 0;
+    ctx->light.handler = LIGHTH_STOP;
     ctx->light.lastHandler = -1;
     ctx->light.unk_13C = 0;
     return 0;
@@ -957,7 +957,7 @@ void func_80068108( void )
 ================
 Btl_InitParty
 
-Sets up the party group ctx->unk_50.unk_14[4]: kind 4, partySize members, then per member i its
+Sets up the party group ctx->groups.group[GROUP_PARTY]: partySize members, then per member i its
 unit for character i of gameState (stats, states, gauges; step handler func_800852A4,
 offsets (0, -50, 0) and (0, -70, -15))
 ================
@@ -972,8 +972,8 @@ s32 Btl_InitParty( btlCtx_t *ctx )
     s32                 (*step)( s32 idx, btlCtx_t *ctx, btlUnit_t *unit );
 
     step = func_800852A4;
-    group = &ctx->groups.group[4];
-    group->index = 4;
+    group = &ctx->groups.group[GROUP_PARTY];
+    group->index = GROUP_PARTY;
     group->unk_6 = 0;
     group->name = 0;
     group->count = partySize;
@@ -984,7 +984,7 @@ s32 Btl_InitParty( btlCtx_t *ctx )
         unit = &group->unit[i];
         unit->chr = &gameState.chars[i];
         unit->slot = i;
-        unit->group = 4;
+        unit->group = GROUP_PARTY;
         unit->def = NULL;
         unit->unk_1C = unit->chr->level;
         func_800700E4( unit );
@@ -1141,12 +1141,12 @@ Sets ctx's two camera points unk_7024.unk_4[0] and unk_7024.unk_4[1] from the ba
 */
 void Btl_LoadCameraHome( btlCtx_t *ctx )
 {
-    ctx->cam.home[0].vx = D_800D2FB0->unk_14;
-    ctx->cam.home[0].vy = D_800D2FB0->unk_18;
-    ctx->cam.home[0].vz = D_800D2FB0->unk_1C;
-    ctx->cam.home[1].vx = D_800D2FB0->unk_20;
-    ctx->cam.home[1].vy = D_800D2FB0->unk_24;
-    ctx->cam.home[1].vz = D_800D2FB0->unk_28;
+    ctx->cam.home[CAM_EYE].vx = D_800D2FB0->unk_14;
+    ctx->cam.home[CAM_EYE].vy = D_800D2FB0->unk_18;
+    ctx->cam.home[CAM_EYE].vz = D_800D2FB0->unk_1C;
+    ctx->cam.home[CAM_AT].vx = D_800D2FB0->unk_20;
+    ctx->cam.home[CAM_AT].vy = D_800D2FB0->unk_24;
+    ctx->cam.home[CAM_AT].vz = D_800D2FB0->unk_28;
 }
 
 /*
@@ -1533,8 +1533,8 @@ void Btl_Draw( u_long **ot, s32 buf )
     ctx = btlCtx;
     if ( ( D_800D2C50 & 0x40000000 ) && D_800D301C == -1 ) {
         D_800D2E98 = D_800D2E18[buf];
-        Btl_DivMovePos( &ctx->cam.moves[0], 0x100 );
-        Btl_DivMovePos( &ctx->cam.moves[1], 0x100 );
+        Btl_DivMovePos( &ctx->cam.moves[CAM_EYE], 0x100 );
+        Btl_DivMovePos( &ctx->cam.moves[CAM_AT], 0x100 );
         Btl_DivMovePos( &ctx->light.move, 0x100 );
         Btl_SetCamera( ctx, &v, &out, &rot );
         Btl_DrawObjs( ot, buf, &v, &out );
@@ -1547,8 +1547,8 @@ void Btl_Draw( u_long **ot, s32 buf )
         func_800903C0( ot, buf );
         func_8006A718( ctx, ot, buf );
         func_8006B530( ctx, ot, buf );
-        Btl_MulMovePos( &ctx->cam.moves[0], 0x100 );
-        Btl_MulMovePos( &ctx->cam.moves[1], 0x100 );
+        Btl_MulMovePos( &ctx->cam.moves[CAM_EYE], 0x100 );
+        Btl_MulMovePos( &ctx->cam.moves[CAM_AT], 0x100 );
         Btl_MulMovePos( &ctx->light.move, 0x100 );
         func_80088C70( ctx );
     }
@@ -2478,44 +2478,44 @@ void Btl_PadCamera( s32 pad, btlCtx_t *ctx )
     if ( !( D_800D2C50 & 0x4 ) ) {
         step = ctx->clockStep / 32;
         if ( pad & 0x1 ) {
-            ctx->cam.moves[0].pos.vz += step << 8;
+            ctx->cam.moves[CAM_EYE].pos.vz += step << 8;
         }
         if ( pad & 0x2 ) {
-            ctx->cam.moves[0].pos.vz -= step << 8;
+            ctx->cam.moves[CAM_EYE].pos.vz -= step << 8;
         }
         if ( pad & 0x4 ) {
-            ctx->cam.moves[0].pos.vx -= step << 8;
+            ctx->cam.moves[CAM_EYE].pos.vx -= step << 8;
         }
         if ( pad & 0x8 ) {
-            ctx->cam.moves[0].pos.vx += step << 8;
+            ctx->cam.moves[CAM_EYE].pos.vx += step << 8;
         }
         if ( pad & 0x100 ) {
-            ctx->cam.moves[0].pos.vy -= step << 8;
+            ctx->cam.moves[CAM_EYE].pos.vy -= step << 8;
         }
         if ( pad & 0x200 ) {
-            ctx->cam.moves[0].pos.vy += step << 8;
+            ctx->cam.moves[CAM_EYE].pos.vy += step << 8;
         }
         step = ctx->clockStep / 32;
         if ( pad & 0x10 ) {
-            ctx->cam.moves[1].pos.vz += step << 8;
+            ctx->cam.moves[CAM_AT].pos.vz += step << 8;
         }
         if ( pad & 0x20 ) {
-            ctx->cam.moves[1].pos.vz -= step << 8;
+            ctx->cam.moves[CAM_AT].pos.vz -= step << 8;
         }
         if ( pad & 0x40 ) {
-            ctx->cam.moves[1].pos.vx -= step << 8;
+            ctx->cam.moves[CAM_AT].pos.vx -= step << 8;
         }
         if ( pad & 0x80 ) {
-            ctx->cam.moves[1].pos.vx += step << 8;
+            ctx->cam.moves[CAM_AT].pos.vx += step << 8;
         }
         if ( pad & 0x400 ) {
-            ctx->cam.moves[1].pos.vy -= step << 8;
+            ctx->cam.moves[CAM_AT].pos.vy -= step << 8;
         }
         if ( pad & 0x800 ) {
-            ctx->cam.moves[1].pos.vy += step << 8;
+            ctx->cam.moves[CAM_AT].pos.vy += step << 8;
         }
         if ( ( pad & 0xC00 ) == 0xC00 ) {
-            Btl_SetMovePos( &ctx->cam.moves[1], &ctx->cam.home[1] );
+            Btl_SetMovePos( &ctx->cam.moves[CAM_AT], &ctx->cam.home[CAM_AT] );
         }
     }
 }
@@ -2538,19 +2538,19 @@ void *Btl_PrintCamera( u_long *ot, void *prim )
     if ( !( D_800D2C50 & 0x40000000 ) ) {
         return prim;
     }
-    move.from = ctx->cam.moves[1].pos;
-    move.to = ctx->cam.moves[0].pos;
+    move.from = ctx->cam.moves[CAM_AT].pos;
+    move.to = ctx->cam.moves[CAM_EYE].pos;
     Btl_MoveLength( &move );
     func_8006C6A0( move.from.vz, move.from.vx, move.to.vz, move.to.vx );
     func_8006C6A0( move.to.vz, move.to.vx, move.from.vz, move.from.vx );
     prim = func_800647A0( 6, 12, ot, prim, "%3d,%2d %2d\n", D_800D2EAA, D_800D2EC4, D_800D2E74 );
     return func_800647A0( 6, 188, ot, prim, "(%d,%d,%d[%d,%d,%d",
-                          ctx->cam.moves[0].pos.vx / 256,
-                          ctx->cam.moves[0].pos.vy / 256,
-                          ctx->cam.moves[0].pos.vz / 256,
-                          ctx->cam.moves[1].pos.vx / 256,
-                          ctx->cam.moves[1].pos.vy / 256,
-                          ctx->cam.moves[1].pos.vz / 256 );
+                          ctx->cam.moves[CAM_EYE].pos.vx / 256,
+                          ctx->cam.moves[CAM_EYE].pos.vy / 256,
+                          ctx->cam.moves[CAM_EYE].pos.vz / 256,
+                          ctx->cam.moves[CAM_AT].pos.vx / 256,
+                          ctx->cam.moves[CAM_AT].pos.vy / 256,
+                          ctx->cam.moves[CAM_AT].pos.vz / 256 );
 }
 
 /*

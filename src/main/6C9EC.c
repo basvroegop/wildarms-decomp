@@ -613,7 +613,7 @@ Copies the party list partyList into group 4's unk_C
 */
 void func_8007E934( void )
 {
-    memcpy( btlCtx->groups.group[4].ids, &partyList, sizeof( partyList ) );
+    memcpy( btlCtx->groups.group[GROUP_PARTY].ids, &partyList, sizeof( partyList ) );
 }
 
 /*
@@ -1758,7 +1758,7 @@ s32 func_800808E0( btlUnit_t *unit, s32 kind )
         }
         break;
     case 4:
-        if ( unit->group != 4 ) {
+        if ( unit->group != GROUP_PARTY ) {
             break;
         }
         if ( func_800705D0( unit->stateBits, 9 ) && func_800705D0( unit->stateBits, 0xF ) ) {
@@ -2220,7 +2220,7 @@ void func_800817D4( btlCtx_t *ctx, btlUnit_t *unit )
         func_80070670( unit, unit->stateBits, 0x29 );
     }
     entry = &D_800173E4[id];
-    if ( unit->group == 4 ) {
+    if ( unit->group == GROUP_PARTY ) {
         if ( unit->unk_F9 != 1 || unit->slot != 2 ) {
             func_80047FC4( entry );
             func_80070160( unit );

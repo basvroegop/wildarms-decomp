@@ -1911,7 +1911,7 @@ s32 func_800A152C( btlCtx_t *ctx )
 
     if ( func_800A0D2C( unit->cmd->action )->unk_9 ) {
         for ( i = 0; i < partySize; i++ ) {
-            target = &ctx->groups.group[4].unit[partyList.ids[i]];
+            target = &ctx->groups.group[GROUP_PARTY].unit[partyList.ids[i]];
             if ( target->hp != 0 || unit->cmd->action == 0x25 ) {
                 result = D_800CAA84[id]( unit, unit->cmd->action, 4, partyList.ids[i] );
             }

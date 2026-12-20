@@ -1041,8 +1041,8 @@ s32 func_80087520( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->step++;
         // RULE-EXCEPTION: R25, a seventh argument the callee does not read (6C9EC.h)
         func_8007D660( 2, ctx->group, ctx->slot, 0, 0, 0, 0 );
-        ctx->cam.handler[0] = 1;
-        ctx->cam.handler[1] = 1;
+        ctx->cam.handler[CAM_EYE] = CAMH_HOME;
+        ctx->cam.handler[CAM_AT] = CAMH_HOME;
         break;
     case 1:
         if ( D_80104C88.unk_0 == 0 ) {
@@ -1088,8 +1088,8 @@ s32 func_800876C4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         func_8006DCA0( ctx, unit->objId, -1, 8 );
         // RULE-EXCEPTION: R25, a seventh argument the callee does not read (6C9EC.h)
         func_8007D660( 0x29, ctx->group, ctx->slot, 0, 0, 0, 0 );
-        ctx->cam.handler[0] = 1;
-        ctx->cam.handler[1] = 1;
+        ctx->cam.handler[CAM_EYE] = CAMH_HOME;
+        ctx->cam.handler[CAM_AT] = CAMH_HOME;
     } else if ( D_80104C88.unk_0 == 0 ) {
         unit->step = 0;
         unit->handler = 0;

@@ -532,12 +532,12 @@ void Btl_DrawMesh( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, u8 *normals, MA
         for ( i = 0; i < tex->blocksLeft; i++ ) {
             tex->block = (btlMeshBlock_t *)( tex->data + *tex->cursor );
             tex->cursor++;
-            if ( tex->flags & 0x2 ) {
+            if ( tex->flags & OBJF_HIDDEN ) {
                 continue;
             }
             switch ( tex->block->unk_2 & 0xF ) {
             case 0xA:
-                if ( tex->flags & 0x8 ) {
+                if ( tex->flags & OBJF_UNLIT ) {
                     func_80066DC8( tex->block, tex->verts, ot, 14, flag );
                 } else {
                     func_80066EC8( tex->block, tex->verts, n, &ctx->unk_7538, ot, 14, flag );
@@ -725,7 +725,7 @@ void func_800770C4( u_long *ot, s32 buf, btlCtx_t *ctx )
     }
     prim = &D_800F7F28[buf][0][0];
     for ( i = 0; i < *D_8012D790; i++, prim++ ) {
-        addPrim( &ot[0x7FF], prim );
+        addPrim( &ot[BTL_OT_LEN - 1], prim );
     }
 }
 
@@ -798,13 +798,13 @@ void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32
             if ( ( ctx->unk_7534.cd & 0x2 ) || opz > 0 ) {
                 gte_stsxy3( &pft3->x0, &pft3->x1, &pft3->x2 );
                 gte_stotz( &otz );
-                if ( otz < 0x800 ) {
-                    if ( rec->flags & 0x10 ) {
+                if ( otz < BTL_OT_LEN ) {
+                    if ( rec->flags & MDLF_OPAQUE ) {
                         pft3->code = ctx->unk_7534.cd & 0xFC;
                     } else {
                         pft3->code = ctx->unk_7534.cd & 0xFE;
                     }
-                    if ( rec->flags & 0x8 ) {
+                    if ( rec->flags & MDLF_COLOR ) {
                         setRGB0( pft3, rec->unk_6C[0], rec->unk_6C[1], rec->unk_6C[2] );
                     } else {
                         setRGB0( pft3, tnf3->r0, tnf3->g0, tnf3->b0 );
@@ -813,7 +813,7 @@ void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32
                             tnf3->tv2 );
                     pft3->tpage = tnf3->tpage;
                     pft3->clut = tnf3->clut;
-                    if ( rec->flags & 0x4 ) {
+                    if ( rec->flags & MDLF_CLUT ) {
                         pft3->clut &= 0xFFC0;
                         if ( rec->unk_2 == 8 ) {
                             setRGB0( pft3, 0, 0, 0 );
@@ -850,9 +850,9 @@ void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32
             if ( ( ctx->unk_7534.cd & 0x2 ) || opz > 0 ) {
                 gte_stsxy3( &pf3->x0, &pf3->x1, &pf3->x2 );
                 gte_stotz( &otz );
-                if ( otz < 0x800 ) {
+                if ( otz < BTL_OT_LEN ) {
                     pf3->code = ctx->unk_7534.cd & 0xF0;
-                    if ( rec->flags & 0x8 ) {
+                    if ( rec->flags & MDLF_COLOR ) {
                         setRGB0( pf3, rec->unk_6C[0], rec->unk_6C[1], rec->unk_6C[2] );
                     } else {
                         setRGB0( pf3, nf3->r0, nf3->g0, nf3->b0 );
@@ -897,26 +897,26 @@ void Btl_DrawLines( btlLineSet_t *part, LINE_G2 **cursor, btlLine_t *data,
     for ( i = 0; i < part->count; i++, prim++, data++ ) {
         z = RotTransPers( &data->p0, (long *)&prim->x0, &p, &flag )
             + RotTransPers( &data->p1, (long *)&prim->x1, &p, &flag );
-        if ( z / 2 < 0x800 ) {
+        if ( z / 2 < BTL_OT_LEN ) {
             setRGB0( prim, data->color0.r, data->color0.g, data->color0.b );
             setRGB1( prim, data->color1.r, data->color1.g, data->color1.b );
             setSemiTrans( prim, 0 );
-            if ( part->flags & 0x4 ) {
+            if ( part->flags & LSF_SORTED ) {
                 addPrim( ot + z / 2, prim );
             } else {
-                if ( part->flags & 0x8 ) {
+                if ( part->flags & LSF_SEMI ) {
                     setSemiTrans( prim, 1 );
                 }
-                if ( part->flags & 0x2 ) {
+                if ( part->flags & LSF_WORLD ) {
                     addPrim( ot + z / 64, prim );
                 } else {
-                    addPrim( ot + 0x1FE, prim );
+                    addPrim( ot + ( BTL_OT_SHORT_LEN - 2 ), prim );
                 }
             }
         }
     }
-    if ( ( part->flags & 0x8 ) && !( part->flags & 0x4 ) ) {
-        func_8006DD40( ot + 0x1FE, part->mode );
+    if ( ( part->flags & LSF_SEMI ) && !( part->flags & LSF_SORTED ) ) {
+        func_8006DD40( ot + ( BTL_OT_SHORT_LEN - 2 ), part->mode );
     }
     *cursor = prim;
 }
@@ -940,18 +940,18 @@ void Btl_SetCamera( btlCtx_t *ctx, SVECTOR *v, VECTOR *out, SVECTOR *rot )
     SetGeomOffset( ctx->offsetX, ctx->offsetY );
     SetGeomScreen( ctx->projDist );
     rot->vx = 0;
-    rot->vy = -ratan2( ctx->cam.moves[1].pos.vx - ctx->cam.moves[0].pos.vx,
-                       ctx->cam.moves[1].pos.vz - ctx->cam.moves[0].pos.vz )
+    rot->vy = -ratan2( ctx->cam.moves[CAM_AT].pos.vx - ctx->cam.moves[CAM_EYE].pos.vx,
+                       ctx->cam.moves[CAM_AT].pos.vz - ctx->cam.moves[CAM_EYE].pos.vz )
               & 0xFFF;
     rot->vz = 0;
     RotMatrix( rot, &m );
     SetRotMatrix( &m );
-    v->vx = ctx->cam.moves[1].pos.vx - ctx->cam.moves[0].pos.vx;
-    v->vy = ctx->cam.moves[1].pos.vy - ctx->cam.moves[0].pos.vy;
-    v->vz = ctx->cam.moves[1].pos.vz - ctx->cam.moves[0].pos.vz;
+    v->vx = ctx->cam.moves[CAM_AT].pos.vx - ctx->cam.moves[CAM_EYE].pos.vx;
+    v->vy = ctx->cam.moves[CAM_AT].pos.vy - ctx->cam.moves[CAM_EYE].pos.vy;
+    v->vz = ctx->cam.moves[CAM_AT].pos.vz - ctx->cam.moves[CAM_EYE].pos.vz;
     ApplyRotMatrix( v, out );
-    rot->vx = ( 0x400 - ratan2( out->vz, ctx->cam.moves[1].pos.vy
-                                         - ctx->cam.moves[0].pos.vy ) )
+    rot->vx = ( 0x400 - ratan2( out->vz, ctx->cam.moves[CAM_AT].pos.vy
+                                         - ctx->cam.moves[CAM_EYE].pos.vy ) )
               & 0xFFF;
     ctx->cam.angles.vx = rot->vx;
     ctx->cam.angles.vy = rot->vy;
@@ -983,7 +983,7 @@ s32 Btl_AnimateObjs( btlCtx_t *ctx )
         if ( D_800D3024 & 0x1 ) {
             obj = btlObjs;
             for ( i = 0; i < 12; i++, obj++ ) {
-                if ( obj->flags & 0x1 ) {
+                if ( obj->flags & OBJF_LIVE ) {
                     Btl_AnimateObj( i, ctx );
                 }
             }
@@ -993,13 +993,13 @@ s32 Btl_AnimateObjs( btlCtx_t *ctx )
             case 0x200:
                 obj = &btlObjs[1];
                 for ( i = 1; i < 12; i += 3, obj += 3 ) {
-                    if ( obj->flags & 0x1 ) {
+                    if ( obj->flags & OBJF_LIVE ) {
                         Btl_AnimateObj( i, ctx );
                     }
                 }
                 obj = &btlObjs[2];
                 for ( i = 2; i < 12; i += 3, obj += 3 ) {
-                    if ( obj->flags & 0x1 ) {
+                    if ( obj->flags & OBJF_LIVE ) {
                         Btl_AnimateObj( i, ctx );
                     }
                 }
@@ -1007,13 +1007,13 @@ s32 Btl_AnimateObjs( btlCtx_t *ctx )
             case 0x400:
                 obj = &btlObjs[0];
                 for ( i = 0; i < 12; i += 3, obj += 3 ) {
-                    if ( obj->flags & 0x1 ) {
+                    if ( obj->flags & OBJF_LIVE ) {
                         Btl_AnimateObj( i, ctx );
                     }
                 }
                 obj = &btlObjs[2];
                 for ( i = 2; i < 12; i += 3, obj += 3 ) {
-                    if ( obj->flags & 0x1 ) {
+                    if ( obj->flags & OBJF_LIVE ) {
                         Btl_AnimateObj( i, ctx );
                     }
                 }
@@ -1021,13 +1021,13 @@ s32 Btl_AnimateObjs( btlCtx_t *ctx )
             case 0x600:
                 obj = &btlObjs[0];
                 for ( i = 0; i < 12; i += 3, obj += 3 ) {
-                    if ( obj->flags & 0x1 ) {
+                    if ( obj->flags & OBJF_LIVE ) {
                         Btl_AnimateObj( i, ctx );
                     }
                 }
                 obj = &btlObjs[1];
                 for ( i = 1; i < 12; i += 3, obj += 3 ) {
-                    if ( obj->flags & 0x1 ) {
+                    if ( obj->flags & OBJF_LIVE ) {
                         Btl_AnimateObj( i, ctx );
                     }
                 }
@@ -1080,7 +1080,7 @@ void Btl_DrawObjs( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     ctx = btlCtx;
     obj = btlObjs;
     for ( i = 0; i < 12; i++, obj++ ) {
-        if ( !( obj->flags & 0x1 ) ) {
+        if ( !( obj->flags & OBJF_LIVE ) ) {
             continue;
         }
         view = &obj->view;
@@ -1088,9 +1088,9 @@ void Btl_DrawObjs( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
         RotMatrixYXZ( &view->rot, &m );
         ScaleMatrix( &m, &view->scale );
         TransMatrix( &m, &ctx->centre );
-        v->vx = view->trans.vx - ctx->cam.moves[0].pos.vx;
-        v->vy = view->trans.vy - ctx->cam.moves[0].pos.vy;
-        v->vz = view->trans.vz - ctx->cam.moves[0].pos.vz;
+        v->vx = view->trans.vx - ctx->cam.moves[CAM_EYE].pos.vx;
+        v->vy = view->trans.vy - ctx->cam.moves[CAM_EYE].pos.vy;
+        v->vz = view->trans.vz - ctx->cam.moves[CAM_EYE].pos.vz;
         ApplyRotMatrix( v, out );
         TransMatrix( &ctx->cam.matrix, out );
         SetTransMatrix( &ctx->cam.matrix );
@@ -1099,11 +1099,11 @@ void Btl_DrawObjs( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
         btlObjViews[i].cam = ctx->cam.matrix;
         btlObjViews[i].matrix = m2;
         otz = obj->depth = RotTransPers( &obj->anchor, &obj->screen.sxy, &p, &flag );
-        if ( flag <= 0 || otz >= 0x800 ) {
+        if ( flag <= 0 || otz >= BTL_OT_LEN ) {
             obj->depth = 0;
             continue;
         }
-        if ( obj->flags & 0x10 ) {
+        if ( obj->flags & OBJF_OWN_LIGHT ) {
             SetColorMatrix( &obj->colorMatrix );
             SetBackColor( obj->backColor.r, obj->backColor.g, obj->backColor.b );
             ctx->light.angles = obj->lightAngles;
@@ -1150,12 +1150,12 @@ void Btl_DrawObjs( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
         layerOt = ot[2];
         tex->flags = obj->flags;
         normals = (u8 *)obj->normals;
-        if ( ( obj->flags & 0x4 ) && ( D_801322B8.unk_0 & 0x2 ) ) {
-            obj->flags ^= 0x2;
+        if ( ( obj->flags & OBJF_BLINK ) && ( D_801322B8.unk_0 & 0x2 ) ) {
+            obj->flags ^= OBJF_HIDDEN;
         }
         Btl_DrawMesh( tex, i, layerOt, buf, normals, &m2, &m, obj->flags );
         if ( ctx->lightDir.vy > 0x200 && ( obj->shadow & 0x1 )
-             && ( ctx->cam.angles.vx < 0x800 || ctx->cam.moves[0].pos.vy < 0 ) ) {
+             && ( ctx->cam.angles.vx < 0x800 || ctx->cam.moves[CAM_EYE].pos.vy < 0 ) ) {
             layerOt = ot[1];
             for ( k = 0; k < 1200; k++ ) {
                 if ( ctx->shadowVerts[k].pad == 0 ) {
@@ -1203,9 +1203,9 @@ void Btl_DrawField( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     RotMatrix( &ctx->fieldView.rot, &m );
     ScaleMatrix( &m, &ctx->fieldView.scale );
     TransMatrix( &m, &ctx->fieldView.trans );
-    v->vx = ctx->fieldView.trans.vx - ctx->cam.moves[0].pos.vx;
-    v->vy = ctx->fieldView.trans.vy - ctx->cam.moves[0].pos.vy;
-    v->vz = ctx->fieldView.trans.vz - ctx->cam.moves[0].pos.vz;
+    v->vx = ctx->fieldView.trans.vx - ctx->cam.moves[CAM_EYE].pos.vx;
+    v->vy = ctx->fieldView.trans.vy - ctx->cam.moves[CAM_EYE].pos.vy;
+    v->vz = ctx->fieldView.trans.vz - ctx->cam.moves[CAM_EYE].pos.vz;
     ApplyRotMatrix( v, out );
     TransMatrix( &ctx->cam.matrix, out );
     SetTransMatrix( &ctx->cam.matrix );
@@ -1220,7 +1220,7 @@ void Btl_DrawField( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     prim->r0 = prim->r1 = prim->r2 = prim->r3 = ( r < 0x100 ) ? (u_char)r : (u_char)0xFF;
     prim->g0 = prim->g1 = prim->g2 = prim->g3 = ( g < 0x100 ) ? (u_char)g : (u_char)0xFF;
     prim->b0 = prim->b1 = prim->b2 = prim->b3 = ( b < 0x100 ) ? (u_char)b : (u_char)0xFF;
-    addPrim( back + 0x7FF, prim );
+    addPrim( back + ( BTL_OT_LEN - 1 ), prim );
 }
 
 /*
@@ -1272,7 +1272,7 @@ void Btl_DrawAnimObjs( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     ctx = btlCtx;
     ctx->quadCount = 0;
     for ( i = 0; i < 72; i++, rec++ ) {
-        if ( !( rec->flags & 0x1 ) ) {
+        if ( !( rec->flags & AOF_USED ) ) {
             continue;
         }
         mdl = &rec->anim;
@@ -1286,12 +1286,12 @@ void Btl_DrawAnimObjs( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     rec = btlAnimObjs;
     ctx->quadCount = 0;
     for ( i = 0; i < 72; i++, rec++ ) {
-        if ( !( rec->flags & 0x1 ) ) {
+        if ( !( rec->flags & AOF_USED ) ) {
             continue;
         }
         mdl = &rec->anim;
         obj = &rec->view;
-        if ( rec->flags & 0x4 ) {
+        if ( rec->flags & AOF_SCREEN ) {
             RotMatrix( &obj->rot, &m );
             *out = obj->trans;
             setVector( out, out->vx, out->vy, out->vz + ctx->projDist );
@@ -1303,9 +1303,9 @@ void Btl_DrawAnimObjs( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
             SetRotMatrix( &ctx->cam.matrix );
             RotMatrix( &obj->rot, &m );
             TransMatrix( &m, &obj->trans );
-            v->vx = obj->trans.vx - ctx->cam.moves[0].pos.vx;
-            v->vy = obj->trans.vy - ctx->cam.moves[0].pos.vy;
-            v->vz = obj->trans.vz - ctx->cam.moves[0].pos.vz;
+            v->vx = obj->trans.vx - ctx->cam.moves[CAM_EYE].pos.vx;
+            v->vy = obj->trans.vy - ctx->cam.moves[CAM_EYE].pos.vy;
+            v->vz = obj->trans.vz - ctx->cam.moves[CAM_EYE].pos.vz;
             ApplyRotMatrix( v, out );
             TransMatrix( &ctx->cam.matrix, out );
             SetTransMatrix( &ctx->cam.matrix );
@@ -1313,7 +1313,7 @@ void Btl_DrawAnimObjs( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
             MulMatrix0( &ctx->cam.turnMatrix, &m, &m2 );
             SetRotMatrix( &m2 );
         }
-        if ( rec->flags & 0x2 ) {
+        if ( rec->flags & AOF_SHORT_OT ) {
             Btl_DrawModelLayer( D_800E1140, mdl, ot[3], buf, 3 );
         } else {
             Btl_DrawModelLayer( D_800E1140, mdl, ot[2], buf, 2 );
@@ -1368,27 +1368,27 @@ void Btl_DrawModels( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     ft3 = btlModelFT3s[buf];
     f3 = btlModelF3s[buf];
     for ( i = 0; i < 72; i++, rec++ ) {
-        if ( rec->used == 0 || !( rec->flags & 0x1 ) ) {
+        if ( rec->used == 0 || !( rec->flags & MDLF_SHOWN ) ) {
             continue;
         }
         SetRotMatrix( &ctx->cam.matrix );
         RotMatrixYXZ( &rec->view.rot, &m );
         ScaleMatrix( &m, &rec->view.scale );
         TransMatrix( &m, &rec->view.trans );
-        v->vx = rec->view.trans.vx - ctx->cam.moves[0].pos.vx;
-        v->vy = rec->view.trans.vy - ctx->cam.moves[0].pos.vy;
-        v->vz = rec->view.trans.vz - ctx->cam.moves[0].pos.vz;
+        v->vx = rec->view.trans.vx - ctx->cam.moves[CAM_EYE].pos.vx;
+        v->vy = rec->view.trans.vy - ctx->cam.moves[CAM_EYE].pos.vy;
+        v->vz = rec->view.trans.vz - ctx->cam.moves[CAM_EYE].pos.vz;
         ApplyRotMatrix( v, out );
         TransMatrix( &ctx->cam.matrix, out );
         SetTransMatrix( &ctx->cam.matrix );
-        if ( rec->flags & 0x20 ) {
+        if ( rec->flags & MDLF_TURNED ) {
             MulMatrix0( &ctx->cam.turnMatrix, &m, &m2 );
         } else {
             MulMatrix0( &ctx->cam.matrix, &m, &m2 );
         }
         SetRotMatrix( &m2 );
         RotTransPers( &ctx->turn, &rec->screen, &p, &flag );
-        if ( rec->flags & 0x2 ) {
+        if ( rec->flags & MDLF_SHORT_OT ) {
             Btl_DrawModelPolys( rec, &ft3, &f3, ot[3], 3 );
         } else {
             Btl_DrawModelPolys( rec, &ft3, &f3, ot[2], 2 );
@@ -1484,17 +1484,17 @@ void Btl_DrawLineSets( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     part = btlLineSets;
     line = btlLinePrims[buf];
     for ( i = 0; i < 16; i++, part++ ) {
-        if ( part->used == 0 || !( part->flags & 0x1 ) ) {
+        if ( part->used == 0 || !( part->flags & LSF_SHOWN ) ) {
             continue;
         }
-        if ( part->flags & 0x2 ) {
+        if ( part->flags & LSF_WORLD ) {
             SetRotMatrix( &ctx->cam.matrix );
             RotMatrixYXZ( &part->view.rot, &m );
             ScaleMatrix( &m, &part->view.scale );
             TransMatrix( &m, &part->view.trans );
-            v->vx = part->view.trans.vx - ctx->cam.moves[0].pos.vx;
-            v->vy = part->view.trans.vy - ctx->cam.moves[0].pos.vy;
-            v->vz = part->view.trans.vz - ctx->cam.moves[0].pos.vz;
+            v->vx = part->view.trans.vx - ctx->cam.moves[CAM_EYE].pos.vx;
+            v->vy = part->view.trans.vy - ctx->cam.moves[CAM_EYE].pos.vy;
+            v->vz = part->view.trans.vz - ctx->cam.moves[CAM_EYE].pos.vz;
             ApplyRotMatrix( v, out );
             TransMatrix( &ctx->cam.matrix, out );
             SetTransMatrix( &ctx->cam.matrix );
@@ -1509,7 +1509,7 @@ void Btl_DrawLineSets( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
             SetRotMatrix( &m );
             SetTransMatrix( &m );
         }
-        if ( part->flags & 0x4 ) {
+        if ( part->flags & LSF_SORTED ) {
             o = ot[2];
         } else {
             o = ot[3];

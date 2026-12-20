@@ -2246,8 +2246,8 @@ s32 func_8004874C( btlUnit_t *unit, s32 id )
 
     ctx = btlCtx;
     func_80070600( NULL, ctx->states.bits, 0 );
-    for ( i = 0; i < ctx->groups.group[4].count; i++ ) {
-        u = &ctx->groups.group[4].unit[ctx->groups.group[4].ids[i]];
+    for ( i = 0; i < ctx->groups.group[GROUP_PARTY].count; i++ ) {
+        u = &ctx->groups.group[GROUP_PARTY].unit[ctx->groups.group[GROUP_PARTY].ids[i]];
         func_80070670( u, u->stateBits, 8 );
     }
     return 1;
@@ -3255,7 +3255,7 @@ s32 func_8004A45C( btlCtx_t *ctx, btlUnit_t *unit )
 
     result = 0;
     if ( func_800705D0( ctx->states.bits, 2 ) ) {
-        if ( ctx->group != 4 ) {
+        if ( ctx->group != GROUP_PARTY ) {
             result = 1;
         } else if ( unit->unk_F9 != 1 || unit->slot != 2 ) {
             result = 1;

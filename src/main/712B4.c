@@ -116,7 +116,7 @@ s32 func_80082140( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     switch ( unit->step ) {
     case 0:
         unit->step++;
-        if ( unit->cmd->targetGroup != -2 && unit->cmd->targetGroup != 4
+        if ( unit->cmd->targetGroup != -2 && unit->cmd->targetGroup != GROUP_PARTY
              && !func_8006F804( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot ) ) {
             func_8006F880( ctx, unit );
         }
@@ -804,7 +804,7 @@ void func_80083B1C( btlCtx_t *ctx, btlCmd_t *cmd )
 
     cmd->kind = 1;
     cmd->action = 0;
-    if ( cmd->targetGroup < 0 || cmd->targetGroup == 4 ) {
+    if ( cmd->targetGroup < 0 || cmd->targetGroup == GROUP_PARTY ) {
         r = ctx->groups.count != 0 ? rand() % ctx->groups.count : 0;
         group = ctx->groups.ids[r];
     } else {
@@ -1311,8 +1311,8 @@ s32 func_80084DD4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             pos.unk_8[3] += add;
         }
         func_8006D290( 1, ctx );
-        ctx->cam.handler[0] = 1;
-        ctx->cam.handler[1] = 1;
+        ctx->cam.handler[CAM_EYE] = CAMH_HOME;
+        ctx->cam.handler[CAM_AT] = CAMH_HOME;
         gameSettings.unk_1 = D_800D2878;
         D_800D2878 = -1;
         break;

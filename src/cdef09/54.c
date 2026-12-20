@@ -312,9 +312,9 @@ s32 func_8017CBCC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         func_8007D5B8( ctx, unit );
         if ( unit->chr == NULL ) {
             count = 0;
-            for ( i = 0; i < ctx->groups.group[4].count; i++ ) {
-                slots[count] = ctx->groups.group[4].ids[i];
-                target = &ctx->groups.group[4].unit[slots[count]];
+            for ( i = 0; i < ctx->groups.group[GROUP_PARTY].count; i++ ) {
+                slots[count] = ctx->groups.group[GROUP_PARTY].ids[i];
+                target = &ctx->groups.group[GROUP_PARTY].unit[slots[count]];
                 if ( target->hp != 0 ) {
                     count++;
                 }
@@ -332,7 +332,7 @@ s32 func_8017CBCC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 D_80180B3C[i] = group;
                 slot = slots[rand() % count];
                 D_80180B5C[i] = slot;
-                target = &ctx->groups.group[4].unit[slot];
+                target = &ctx->groups.group[GROUP_PARTY].unit[slot];
             }
             if ( !( unit->flags & 0x40 ) && func_800705D0( target->stateBits, 23 ) ) {
                 func_800A3060( ctx, unit, target );
@@ -1526,7 +1526,7 @@ s32 func_801804EC( btlCtx_t *ctx, btlEffect_t *rec )
         setVector( &D_80180B80, 0, -0x1400, 0x3C00 );
         func_80088870( ctx, 0x4000, 0x4000, 0x4000, 0, 0, 2 );
         func_80088870( ctx, 0x40, 0x40, 0x40, 0, 0, 4 );
-        Btl_OrbitLight( ctx, 0x80, ctx->cam.moves[1].pos, D_80180B80 );
+        Btl_OrbitLight( ctx, 0x80, ctx->cam.moves[CAM_AT].pos, D_80180B80 );
         break;
     }
     case 2: {

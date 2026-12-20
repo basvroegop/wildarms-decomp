@@ -582,7 +582,7 @@ void func_80088870( btlCtx_t *ctx, s32 r, s32 g, s32 b, s32 frames, s32 relative
             if ( frames != 0 ) {
                 func_800889E8( ctx, -frames, 2 );
             } else {
-                ctx->light.flags &= ~0x2;
+                ctx->light.flags &= ~LIGHTF_COLOR;
             }
         } else {
             ctx->light.colorMove.to.vx = r;
@@ -592,7 +592,7 @@ void func_80088870( btlCtx_t *ctx, s32 r, s32 g, s32 b, s32 frames, s32 relative
             ctx->light.colorMove.from.vx = ctx->light.color.m[0][2];
             ctx->light.colorMove.from.vy = ctx->light.color.m[1][2];
             ctx->light.colorMove.from.vz = ctx->light.color.m[2][2];
-            ctx->light.flags |= 0x2;
+            ctx->light.flags |= LIGHTF_COLOR;
         }
         break;
     case 4:
@@ -608,7 +608,7 @@ void func_80088870( btlCtx_t *ctx, s32 r, s32 g, s32 b, s32 frames, s32 relative
             if ( frames != 0 ) {
                 func_800889E8( ctx, -frames, 4 );
             } else {
-                ctx->light.flags &= ~0x4;
+                ctx->light.flags &= ~LIGHTF_BACK;
             }
         } else {
             ctx->light.backMove.to.vx = r;
@@ -618,7 +618,7 @@ void func_80088870( btlCtx_t *ctx, s32 r, s32 g, s32 b, s32 frames, s32 relative
             ctx->light.backMove.from.vx = ctx->light.back.r;
             ctx->light.backMove.from.vy = ctx->light.back.g;
             ctx->light.backMove.from.vz = ctx->light.back.b;
-            ctx->light.flags |= 0x4;
+            ctx->light.flags |= LIGHTF_BACK;
         }
         break;
     }
@@ -662,22 +662,22 @@ void func_80088AD4( btlCtx_t *ctx )
 {
     s32 busy;
 
-    if ( ctx->light.flags & 0x2 ) {
+    if ( ctx->light.flags & LIGHTF_COLOR ) {
         busy = Btl_StepMove( &ctx->light.colorMove );
         ctx->light.color.m[0][2] = ctx->light.colorMove.pos.vx;
         ctx->light.color.m[1][2] = ctx->light.colorMove.pos.vy;
         ctx->light.color.m[2][2] = ctx->light.colorMove.pos.vz;
         if ( !busy ) {
-            ctx->light.flags &= ~0x2;
+            ctx->light.flags &= ~LIGHTF_COLOR;
         }
     }
-    if ( ctx->light.flags & 0x4 ) {
+    if ( ctx->light.flags & LIGHTF_BACK ) {
         busy = Btl_StepMove( &ctx->light.backMove );
         ctx->light.back.r = ctx->light.backMove.pos.vx;
         ctx->light.back.g = ctx->light.backMove.pos.vy;
         ctx->light.back.b = ctx->light.backMove.pos.vz;
         if ( !busy ) {
-            ctx->light.flags &= ~0x4;
+            ctx->light.flags &= ~LIGHTF_BACK;
         }
     }
 }
@@ -2101,8 +2101,9 @@ void func_8008C3B0( btlCtx_t *ctx )
 {
     s32 i;
 
-    for ( i = 0; i < ctx->groups.group[4].count; i++ ) {
-        func_8008086C( ctx, &ctx->groups.group[4].unit[ctx->groups.group[4].ids[i]] );
+    for ( i = 0; i < ctx->groups.group[GROUP_PARTY].count; i++ ) {
+        func_8008086C( ctx,
+                       &ctx->groups.group[GROUP_PARTY].unit[ctx->groups.group[GROUP_PARTY].ids[i]] );
     }
 }
 

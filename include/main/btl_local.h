@@ -694,6 +694,9 @@ typedef struct {
 // btlModel_t.flags (invented names, R7)
 #define MDLF_SHOWN              0x1     // drawn (Btl_DrawModels; set by the effect handlers)
 #define MDLF_SHORT_OT           0x2     // into ot[3]; else ot[2]
+#define MDLF_CLUT               0x4     // textured faces on CLUT row unk_2 (8: black, opaque)
+#define MDLF_COLOR              0x8     // all faces in the colour unk_6C (Btl_DrawTmd)
+#define MDLF_OPAQUE             0x10    // textured faces opaque
 #define MDLF_TURNED             0x20    // through cam.turnMatrix instead of cam.matrix
 
 // A model (0x70 bytes; invented names, R7): the 72 records at btlModels (Btl_SetModel,
