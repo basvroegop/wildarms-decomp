@@ -33,14 +33,14 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     switch ( unit->step ) {
     case 0:
         unit->step++;
-        func_8006D258( 1, 0xB, ctx );
+        Btl_SetObjFlags( 1, 0xB, ctx );
         obj->view.trans.vx = 0;
         obj->view.trans.vy = -0x64;
         obj->view.trans.vz = -0xFA;
         obj->view.scale.vx = 0;
         obj->view.scale.vy = 0;
         obj->view.scale.vz = 0;
-        func_8006DCA0( ctx, 0xB, D_8017D3E8[D_8017D438][0], 4 );
+        Btl_PlayAnim( ctx, 0xB, D_8017D3E8[D_8017D438][0], 4 );
         if ( !D_8017D438 ) {
             func_8017C6AC( ctx, obj );
         } else {
@@ -48,7 +48,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         break;
     case 1:
-        func_8006DCEC( ctx, 0xB, 1 );
+        Btl_SetAnimDone( ctx, 0xB, 1 );
         obj->view.scale.vx += 0x100;
         obj->view.scale.vy += 0x100;
         obj->view.scale.vz += 0x100;
@@ -59,7 +59,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             } else {
                 func_8017C830( ctx, obj );
             }
-            func_8006DCEC( ctx, 0xB, 0 );
+            Btl_SetAnimDone( ctx, 0xB, 0 );
         }
         D_8017D43C = 0;
         break;
@@ -114,7 +114,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( obj->anim.flags & 0x1 ) {
             anim = D_8017D3E8[D_8017D438][unit->step - 1];
             if ( anim >= 0 ) {
-                func_8006DCA0( ctx, 0xB, anim, 4 );
+                Btl_PlayAnim( ctx, 0xB, anim, 4 );
                 unit->step++;
             } else {
                 unit->step = 5;
@@ -419,7 +419,7 @@ void func_8017CC28( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
     entry.move.from.vy = pos->vy - 0x8200;
     entry.move.from.vz = pos->vz - 0x7800;
     entry.move.to = Btl_GetUnitMove( target )->pos;
-    Btl_AddPos( &entry.move.to, func_80071A94( target ) );
+    Btl_AddPos( &entry.move.to, Btl_GetUnitOffset( target ) );
     id = func_800A1C6C( ctx, 0x5F4, 1, &entry );
     if ( id >= 0 ) {
         effect = &btlEffects[id];
@@ -462,7 +462,7 @@ void func_8017CD4C( btlCtx_t *ctx, btlEffect_t *rec )
                 model->view.scale.vy = ( rec->timer << 12 ) / 300;
                 model->view.scale.vx = 0x400;
                 // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended (5BA18.h)
-                model->view.rot.vy = func_8006C6A0( entry->move.from.vz, entry->move.from.vx,
+                model->view.rot.vy = Btl_AngleTo( entry->move.from.vz, entry->move.from.vx,
                                                        entry->move.to.vz,
                                                        entry->move.to.vx );
                 entry->move.left = 0x28;
@@ -479,14 +479,14 @@ void func_8017CD4C( btlCtx_t *ctx, btlEffect_t *rec )
                 model->view.scale.vx = ( rand() & 0x1FF ) + 0x400;
                 if ( move->left & 1 ) {
                     model->view.rot.vy += 0x400;
-                    model->view.rot.vx = func_8006C7B8( move->from.vy,
+                    model->view.rot.vx = Btl_NegAngleTo( move->from.vy,
                                                            move->from.vz,
                                                            move->to.vy,
                                                            move->to.vz ) + 0x800;
                     model->view.rot.vz = 0;
                 } else {
                     model->view.rot.vy -= 0x400;
-                    model->view.rot.vz = func_8006C7B8( move->from.vy,
+                    model->view.rot.vz = Btl_NegAngleTo( move->from.vy,
                                                            move->from.vz,
                                                            move->to.vy,
                                                            move->to.vz );
@@ -531,7 +531,7 @@ s32 func_8017D0A8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.flags = 2;
     entry.unk_1 = 0x5D;
     entry.move.from = Btl_GetUnitMove( target )->pos;
-    Btl_AddPos( &entry.move.from, func_80071A94( target ) );
+    Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
     entry.move.from.vy = -0x25800;
     id = func_800A1C6C( ctx, 0x5F5, 1, &entry );
     if ( id >= 0 ) {

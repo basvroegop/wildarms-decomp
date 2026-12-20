@@ -42,11 +42,11 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 0:
         D_8017DBAC = 0;
         unit->step++;
-        func_8006D258( 1, 0xB, ctx );
+        Btl_SetObjFlags( 1, 0xB, ctx );
         obj->view.scale.vx = 0;
         obj->view.scale.vy = 0;
         obj->view.scale.vz = 0;
-        func_8006DCA0( ctx, 0xB, D_8017DB40[D_8017DB98][0], 4 );
+        Btl_PlayAnim( ctx, 0xB, D_8017DB40[D_8017DB98][0], 4 );
         if ( !D_8017DB98 ) {
             obj->view.trans.vx = 0;
             obj->view.trans.vy = -0xC8;
@@ -63,7 +63,7 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( obj->view.scale.vx >= 0xAAA && !( D_8017DBAC & 0x3 ) ) {
             func_8017D6C0( ctx, &obj->view.trans );
         }
-        func_8006DCEC( ctx, 0xB, 1 );
+        Btl_SetAnimDone( ctx, 0xB, 1 );
         applyVector( &obj->view.scale, 0x20, 0x20, 0x20, += );
         setVector( &obj->view.rot, obj->view.rot.vx, obj->view.rot.vy + 0x80,
                    obj->view.rot.vz );
@@ -72,7 +72,7 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             if ( !D_8017DB98 ) {
                 func_8017C8BC( ctx, obj );
             }
-            func_8006DCEC( ctx, 0xB, 0 );
+            Btl_SetAnimDone( ctx, 0xB, 0 );
             pos = obj->view.trans;
             applyVector( &pos, 8, 8, 8, <<= );
             Btl_PlaceLight( ctx, pos );
@@ -136,7 +136,7 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                             slot = group->ids[j];
                             u = &ctx->groups.group[g].unit[slot];
                             pos = Btl_GetUnitMove( u )->pos;
-                            Btl_AddPos( &pos, func_80071A94( u ) );
+                            Btl_AddPos( &pos, Btl_GetUnitOffset( u ) );
                             func_8017CEBC( ctx, pos.vx, pos.vy, pos.vz, 6 );
                         }
                     }
@@ -151,7 +151,7 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         } else if ( obj->anim.flags & 0x1 ) {
             anim = D_8017DB40[D_8017DB98][unit->step - 1];
             if ( anim >= 0 ) {
-                func_8006DCA0( ctx, 0xB, anim, 4 );
+                Btl_PlayAnim( ctx, 0xB, anim, 4 );
                 unit->step++;
             } else {
                 unit->step = 6;
@@ -351,7 +351,7 @@ s32 func_8017CA80( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
             entries[i].move.from.vy = ( pos->vy + 0x50 ) << 8;
             entries[i].move.from.vz = ( pos->vz + 0xC8 ) << 8;
             entries[i].move.to = Btl_GetUnitMove( target )->pos;
-            Btl_AddPos( &entries[i].move.to, func_80071A94( target ) );
+            Btl_AddPos( &entries[i].move.to, Btl_GetUnitOffset( target ) );
             entries[i].move.left = 0x20;
             entries[i].move.frames = 0x20;
             entries[i].move.ease = i * 8 + j * 4;

@@ -39,7 +39,7 @@ s32 func_8017C07C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.flags = 4;
     entry.unk_1 = 0x4E;
     entry.move.from = Btl_GetUnitMove( target )->pos;
-    Btl_AddPos( &entry.move.from, func_80071A94( target ) );
+    Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
     entry.move.from.vy -= func_80071AF4( target );
     entry.move.left = 0;
     id = func_800A1C6C( ctx, 0x456, 1, &entry );
@@ -83,7 +83,7 @@ s32 func_8017C23C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.flags = 2;
     entry.unk_1 = 0x4F;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
-    Btl_AddPos( &entry.move.from, func_80071A94( unit ) );
+    Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
     entry.move.to = Btl_GetUnitMove( target )->pos;
     entry.move.to.vy = 0;
     id = func_800A1C6C( ctx, 0x44C, 1, &entry );
@@ -115,7 +115,7 @@ s32 func_8017C334( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
     entry.flags = 4;
     entry.unk_1 = 0x66;
     entry.move.from = Btl_GetUnitMove( target )->pos;
-    Btl_AddPos( &entry.move.from, func_80071A94( target ) );
+    Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
     entry.move.from.vy -= 0x6400 + func_80071AF4( target );
     reach = func_80071B0C( func_80071B00( target ) ) / 256;
     entry.move.from.vx += ( rand() % ( reach * 2 ) - reach ) << 8;
@@ -155,8 +155,8 @@ s32 func_8017C528( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].unk_1 = 0x68;
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
         entries[i].move.to = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( unit ) );
-        Btl_AddPos( &entries[i].move.to, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
+        Btl_AddPos( &entries[i].move.to, Btl_GetUnitOffset( target ) );
         D_800D2D30 = &entries[i].move.to;
     }
     phase = rand() & 0xFFF;
@@ -207,8 +207,8 @@ s32 func_8017C764( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.unk_1 = 0x18;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
     entry.move.to = Btl_GetUnitMove( target )->pos;
-    Btl_AddPos( &entry.move.from, func_80071A94( unit ) );
-    Btl_AddPos( &entry.move.to, func_80071A94( target ) );
+    Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
+    Btl_AddPos( &entry.move.to, Btl_GetUnitOffset( target ) );
     id = func_800A1C6C( ctx, 0x44F, 1, &entry );
     if ( id >= 0 ) {
         effect = &btlEffects[id];
@@ -255,8 +255,8 @@ s32 func_8017C8C4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 n )
     entry.unk_1 = kinds[n];
     entry.move.from = Btl_GetUnitMove( unit )->pos;
     entry.move.to = Btl_GetUnitMove( target )->pos;
-    Btl_AddPos( &entry.move.from, func_80071A94( unit ) );
-    Btl_AddPos( &entry.move.to, func_80071A94( target ) );
+    Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
+    Btl_AddPos( &entry.move.to, Btl_GetUnitOffset( target ) );
     entry.move.ease = rand() % 1800 - 900;
     entry.move.frames = rand() % 200 - 550;
     id = func_800A1C6C( ctx, 0x450, 1, &entry );
@@ -432,7 +432,7 @@ s32 func_8017D140( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].flags = 4;
         entries[i].unk_1 = 0x23;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
         entries[i].move.to.vz = func_80071B0C( func_80071B00( target ) ) / 256;
         entries[i].move.left = 0x80;
         if ( i == 0 ) {
@@ -467,7 +467,7 @@ s32 func_8017D2B0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.flags = 2;
     entry.unk_1 = 0x51;
     entry.move.from = Btl_GetUnitMove( target )->pos;
-    Btl_AddPos( &entry.move.from, func_80071A94( target ) );
+    Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
     entry.move.left = 0x20;
     id = func_800A1C6C( ctx, 0x453, 1, &entry );
     if ( id >= 0 ) {
@@ -523,7 +523,7 @@ func_8017D4D8
 
 Effect handler (models that drop onto the target). Step 1: the record moves on; each entry's
 model turns on (Btl_SetModel, flags 0x1 and 0x4, unk_2 6) at its start, aimed along its move
-(func_8006C6A0, half a turn more for a party target; pitched by func_8006C7B8) and stretched to
+(Btl_AngleTo, half a turn more for a party target; pitched by Btl_NegAngleTo) and stretched to
 its length (with the unit's height, func_80071AF4) at width 0x800; its frames are 16. Step 2:
 each model's end moves to a random point within the target's func_80071B0C reach around the
 target's place, on the ground; the model aims and stretches again, sound 1 plays, every eighth
@@ -563,9 +563,9 @@ void func_8017D4D8( btlCtx_t *ctx, btlEffect_t *rec )
                 Btl_PlaceView( move, &model->view );
                 // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
                 // (5BA18.h)
-                model->view.rot.vy = func_8006C6A0( move->from.vz, move->from.vx,
+                model->view.rot.vy = Btl_AngleTo( move->from.vz, move->from.vx,
                                                        move->to.vz, move->to.vx );
-                model->view.rot.vx = func_8006C7B8( move->from.vy, move->from.vz,
+                model->view.rot.vx = Btl_NegAngleTo( move->from.vy, move->from.vz,
                                                        move->to.vy, move->to.vz );
                 if ( btlEffectArgs[rec - btlEffects].target->chr ) {
                     model->view.rot.vy += 0x800;
@@ -596,9 +596,9 @@ void func_8017D4D8( btlCtx_t *ctx, btlEffect_t *rec )
                 Btl_PlaceView( move, &model->view );
                 // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
                 // (5BA18.h)
-                model->view.rot.vy = func_8006C6A0( move->from.vz, move->from.vx,
+                model->view.rot.vy = Btl_AngleTo( move->from.vz, move->from.vx,
                                                        move->to.vz, move->to.vx );
-                model->view.rot.vx = func_8006C7B8( move->from.vy, move->from.vz,
+                model->view.rot.vx = Btl_NegAngleTo( move->from.vy, move->from.vz,
                                                        move->to.vy, move->to.vz );
                 if ( btlEffectArgs[rec - btlEffects].target->chr ) {
                     model->view.rot.vy += 0x800;
@@ -677,7 +677,7 @@ void func_8017DD28( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( btlEffectArgs[rec - btlEffects].arg == 1 ) {
             func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
-            func_800890F8( func_80071AAC( btlEffectArgs[rec - btlEffects].target ), colours,
+            func_800890F8( Btl_GetUnitObj( btlEffectArgs[rec - btlEffects].target ), colours,
                            colour );
         }
         if ( btlEffectArgs[rec - btlEffects].arg == 3 ) {
@@ -717,7 +717,7 @@ void func_8017DD28( btlCtx_t *ctx, btlEffect_t *rec )
             func_800A189C( rec );
             if ( btlEffectArgs[rec - btlEffects].arg == 2 ) {
                 func_800887AC( ctx, 0x20 );
-                func_80089394( func_80071AAC( btlEffectArgs[rec - btlEffects].target ) );
+                func_80089394( Btl_GetUnitObj( btlEffectArgs[rec - btlEffects].target ) );
             }
         }
         break;
@@ -823,7 +823,7 @@ s32 func_8017E194( btlCtx_t *ctx, btlEffect_t *rec )
                 } else {
                     move->to = Btl_GetUnitMove( btlEffectArgs[rec - btlEffects].target )->pos;
                     Btl_AddPos( &move->to,
-                                func_80071A94( btlEffectArgs[rec - btlEffects].target ) );
+                                Btl_GetUnitOffset( btlEffectArgs[rec - btlEffects].target ) );
                     move->left = i * 4 + 0x30;
                     move->ease = angle;
                     move->frames = 0x30;

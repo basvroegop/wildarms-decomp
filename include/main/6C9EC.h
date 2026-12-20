@@ -17,18 +17,18 @@ extern u8   D_800C9468[4];          // state bits 11..14 (func_8007F42C)
 extern VECTOR D_800C946C[8];            // the targets func_8007F4C0 picks from
 extern s16  D_800C94EC[5];          // state bits (padded to 6 entries, like the next two) whose
 extern s16  D_800C94F8[5];          // values raise the unk_DE stat of this index (func_8007F710),
-extern s16  D_800C9504[5];          // by this many more for character 1 with unk_F9 3
+extern s16  D_800C9504[5];          // by this many more for character 1 with force 3
 extern s16  D_800C9510[];           // state bits, -1 ends (func_800804C4)
 extern s16  D_800C952C[];           // state bits, -1 ends (func_80080554)
 extern s16  D_800C9530[10];         // chances in 0x200, by counter (func_80080720)
-extern s32  D_800C9544[5];          // chances in 100, by a unit's unk_DE[8] (func_80081634)
+extern s32  D_800C9544[5];          // chances in 100, by a unit's stats[STAT_LUCK] (func_80081634)
 
 // this unit's .sdata
 extern s32  D_800D2870;             // set by func_800808A8 for func_800808E0
 extern u8   D_800D2874;             // 1-based unit of group 4, 0 for none
 
 // .sbss this unit reaches through $gp (defined here): what func_80080BD4 copies to a unit's
-// unk_12C, unk_12E (func_80080F64 sets them)
+// hitByGroup, hitBySlot (func_80080F64 sets them)
 extern s32  D_800D2A90;
 extern s32  D_800D2A94;
 
@@ -109,7 +109,7 @@ void func_80080F04( btlCtx_t *ctx, s32 group, s32 slot );
 void func_80080F24( btlCtx_t *ctx, s32 group, s32 slot );
 void func_80080F44( btlCtx_t *ctx, s32 group, s32 slot );
 void func_80080F64( btlCtx_t *ctx, s32 group, s32 slot, btlUnit_t *other );
-                                // kind 12, with other's group and slot as the unit's unk_12C/12E
+                                // kind 12, with other's group and slot as the unit's hitByGroup/hitBySlot
 s32  func_80080F94( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot );
 s32  func_80081074( btlCtx_t *ctx, s32 arg1 );
 void func_800817D4( btlCtx_t *ctx, btlUnit_t *unit );

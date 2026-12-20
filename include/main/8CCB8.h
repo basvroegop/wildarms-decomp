@@ -42,9 +42,9 @@ typedef s32 (*UnkUnitFn_800CA72C)( btlUnit_t *unit, s32 id, s32 group, s32 slot 
 typedef void (*UnkEffectFn_800A1F24)( btlCtx_t *ctx, btlEffect_t *rec );
 
 // .data
-extern s8               D_800CA688[8];      // added to a chance, by unit 0's unk_DE[8]
+extern s8               D_800CA688[8];      // added to a chance, by unit 0's stats[STAT_LUCK]
 extern UnkItemFn_800CA690 D_800CA690[8];  // by kind (func_8009DD08)
-extern s8               D_800CA6B0[8];      // the same, by unit 1's unk_DE[8]
+extern s8               D_800CA6B0[8];      // the same, by unit 1's stats[STAT_LUCK]
 extern s16              D_800CA6B8[6];      // func_8009E3A4's amount for id 15, by D_800D28D8
 extern UnkItemFn_800CA6C4 D_800CA6C4[16]; // by id (func_8009EBE8)
 extern u8               D_800CA704[16];     // the entry ids func_8009F76C can steal

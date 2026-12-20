@@ -85,12 +85,12 @@ void func_8009D958( void )
 ================
 func_8009D960
 
-Btl_Chance with chance raised by D_800CA688 of party unit 0's unk_DE[8]
+Btl_Chance with chance raised by D_800CA688 of party unit 0's stats[STAT_LUCK]
 ================
 */
 s32 func_8009D960( btlCtx_t *ctx, s32 range, s32 chance )
 {
-    return Btl_Chance( range, chance + D_800CA688[ctx->party->unit[0].stats[8]] );
+    return Btl_Chance( range, chance + D_800CA688[ctx->party->unit[0].stats[STAT_LUCK]] );
 }
 
 /*
@@ -98,8 +98,8 @@ s32 func_8009D960( btlCtx_t *ctx, s32 range, s32 chance )
 func_8009D99C
 
 One try of list slot i for party unit 0: by the chance of Game_GetArmHit( i ) in 100 (always for
-unk_F9 1 or 4), Game_GetArmAttack( i ) * 10 plus 15 a level (unk_1C + 1), three times that for
-unk_F9 4, at most 0x7FFF; -1 when the try fails
+force 1 or 4), Game_GetArmAttack( i ) * 10 plus 15 a level (unk_1C + 1), three times that for
+force 4, at most 0x7FFF; -1 when the try fails
 ================
 */
 s32 func_8009D99C( btlCtx_t *ctx, btlUnit_t *target, s32 i )
@@ -109,9 +109,9 @@ s32 func_8009D99C( btlCtx_t *ctx, btlUnit_t *target, s32 i )
 
     unit = &ctx->party->unit[0];
     // RULE-EXCEPTION: R25, both undeclared: retail uses their s16 results unextended (97C70.h)
-    if ( Btl_Chance( 100, Game_GetArmHit( i ) ) || unit->unk_F9 == 1 || unit->unk_F9 == 4 ) {
-        value = Game_GetArmAttack( i ) * 10 + ( unit->unk_1C + 1 ) * 15;
-        if ( unit->unk_F9 == 4 ) {
+    if ( Btl_Chance( 100, Game_GetArmHit( i ) ) || unit->force == 1 || unit->force == 4 ) {
+        value = Game_GetArmAttack( i ) * 10 + ( unit->level + 1 ) * 15;
+        if ( unit->force == 4 ) {
             value *= 3;
         }
         if ( value > 0x7FFF ) {
@@ -127,7 +127,7 @@ s32 func_8009D99C( btlCtx_t *ctx, btlUnit_t *target, s32 i )
 ================
 func_8009DA64
 
-The target's unk_154: n tries of func_8009D99C on list slot i, less the target's unk_DE[5] (at
+The target's hitAmount: n tries of func_8009D99C on list slot i, less the target's stats[STAT_DEFENCE] (at
 least 0); a failed try is kept, -1 with nothing done
 ================
 */
@@ -143,21 +143,21 @@ s32 func_8009DA64( btlCtx_t *ctx, s32 kind, s32 i, s32 group, s32 slot, s32 n )
     while ( try < n ) {
         value = func_8009D99C( ctx, target, i );
         if ( value < 0 ) {
-            target->unk_154 = value;
+            target->hitAmount = value;
         } else {
             total += value;
         }
         try++;
     }
     if ( total != 0 ) {
-        value = total - target->stats[5];
+        value = total - target->stats[STAT_DEFENCE];
         if ( value < 0 ) {
             value = 0;
         }
     } else {
         value = -1;
     }
-    target->unk_154 = value;
+    target->hitAmount = value;
     return result;
 }
 
@@ -165,7 +165,7 @@ s32 func_8009DA64( btlCtx_t *ctx, s32 kind, s32 i, s32 group, s32 slot, s32 n )
 ================
 func_8009DB60
 
-The target's unk_154: n tries of func_8009D99C on list slot i, each less the target's unk_DE[5]
+The target's hitAmount: n tries of func_8009D99C on list slot i, each less the target's stats[STAT_DEFENCE]
 and divided by 6; a failed try is kept, -1 with nothing done
 ================
 */
@@ -181,16 +181,16 @@ s32 func_8009DB60( btlCtx_t *ctx, s32 kind, s32 i, s32 group, s32 slot, s32 n )
     while ( try < n ) {
         value = func_8009D99C( ctx, target, i );
         if ( value < 0 ) {
-            target->unk_154 = value;
-        } else if ( value - target->stats[5] >= 0 ) {
-            total += ( value - target->stats[5] ) / 6;
+            target->hitAmount = value;
+        } else if ( value - target->stats[STAT_DEFENCE] >= 0 ) {
+            total += ( value - target->stats[STAT_DEFENCE] ) / 6;
         }
         try++;
     }
     if ( total != 0 ) {
-        target->unk_154 = total;
+        target->hitAmount = total;
     } else {
-        target->unk_154 = -1;
+        target->hitAmount = -1;
     }
     return result;
 }
@@ -360,7 +360,7 @@ Character 1 pays for slot i of its list; 1 when it can still pay for it again
 s32 Btl_PayFastDraw( btlUnit_t *unit, s32 i )
 {
     gameState.chars[CHAR_JACK].mp -= gameState.fastDraws[i].cost;
-    func_80070160( unit );
+    Btl_LoadMp( unit );
     return gameState.chars[CHAR_JACK].mp - gameState.fastDraws[i].cost >= 0;
 }
 
@@ -390,24 +390,24 @@ void func_8009E15C( void )
 ================
 func_8009E164
 
-Btl_Chance with chance raised by D_800CA6B0 of party unit 1's unk_DE[8]
+Btl_Chance with chance raised by D_800CA6B0 of party unit 1's stats[STAT_LUCK]
 ================
 */
 s32 func_8009E164( btlCtx_t *ctx, s32 range, s32 chance )
 {
-    return Btl_Chance( range, chance + D_800CA6B0[ctx->party->unit[1].stats[8]] );
+    return Btl_Chance( range, chance + D_800CA6B0[ctx->party->unit[1].stats[STAT_LUCK]] );
 }
 
 /*
 ================
 func_8009E1A0
 
-percent of twice party unit 1's unk_DE[4] less target's unk_DE[5], 0 when that is negative
+percent of twice party unit 1's stats[STAT_ATTACK] less target's stats[STAT_DEFENCE], 0 when that is negative
 ================
 */
 s32 func_8009E1A0( btlCtx_t *ctx, btlUnit_t *target, s32 percent )
 {
-    s32 value = ctx->party->unit[1].stats[4] * 2 - target->stats[5];
+    s32 value = ctx->party->unit[1].stats[STAT_ATTACK] * 2 - target->stats[STAT_DEFENCE];
 
     if ( value < 0 ) {
         return 0;
@@ -419,12 +419,12 @@ s32 func_8009E1A0( btlCtx_t *ctx, btlUnit_t *target, s32 percent )
 ================
 func_8009E1F0
 
-percent of twice party unit 1's unk_DE[4]
+percent of twice party unit 1's stats[STAT_ATTACK]
 ================
 */
 s32 func_8009E1F0( btlCtx_t *ctx, btlUnit_t *target, s32 percent )
 {
-    return ctx->party->unit[1].stats[4] * ( percent << 1 ) / 100;
+    return ctx->party->unit[1].stats[STAT_ATTACK] * ( percent << 1 ) / 100;
 }
 
 /*
@@ -432,7 +432,7 @@ s32 func_8009E1F0( btlCtx_t *ctx, btlUnit_t *target, s32 percent )
 func_8009E228
 
 At id's fastDrawDefs chance, sets the target's state bit 4 with the record's count; the
-target's unk_154 is func_8009E1A0 on the record's amount
+target's hitAmount is func_8009E1A0 on the record's amount
 ================
 */
 s32 func_8009E228( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
@@ -444,7 +444,7 @@ s32 func_8009E228( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
         Btl_SetBit( target, target->stateBits, UST_CONFUSION );
         target->stateTimers[UST_CONFUSION] = entry->unk_6;
     }
-    target->unk_154 = func_8009E1A0( ctx, target, entry->power );
+    target->hitAmount = func_8009E1A0( ctx, target, entry->power );
     return 1;
 }
 
@@ -477,7 +477,7 @@ void func_8009E300( btlCtx_t *ctx, s32 arg1 )
 ================
 func_8009E3A4
 
-At id's fastDrawDefs chance, the target's unk_154 is func_8009E1A0 on the record's amount: for id
+At id's fastDrawDefs chance, the target's hitAmount is func_8009E1A0 on the record's amount: for id
 6 its unk_6 unless the target is the one of D_800D3050 and D_800D303C, for id 15 the
 D_800CA6B8 entry of D_800D28D8; -1 otherwise
 ================
@@ -502,9 +502,9 @@ s32 func_8009E3A4( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
             amount = entry->power;
             break;
         }
-        target->unk_154 = func_8009E1A0( ctx, target, amount );
+        target->hitAmount = func_8009E1A0( ctx, target, amount );
     } else {
-        target->unk_154 = -1;
+        target->hitAmount = -1;
     }
     return 1;
 }
@@ -524,7 +524,7 @@ s32 func_8009E4E0( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
     s32                 heal;
     s32                 old;
 
-    func_800701DC( target, 8 );
+    Btl_ClearStates( target, 8 );
     heal = target->maxHp * entry->power / 100;
     old = target->hp;
     if ( old > 0 ) {
@@ -532,13 +532,13 @@ s32 func_8009E4E0( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
         if ( target->hp > target->maxHp ) {
             target->hp = target->maxHp;
         }
-        target->unk_154 = target->hp - old;
-        func_8006D880( ctx, target->slot );
+        target->hitAmount = target->hp - old;
+        Btl_ResetPartyPose( ctx, target->slot );
     } else {
-        target->unk_154 = 0;
+        target->hitAmount = 0;
     }
     func_8007DDBC( 5, group, slot );
-    func_8007012C( target );
+    Btl_SaveHp( target );
     return 1;
 }
 
@@ -546,7 +546,7 @@ s32 func_8009E4E0( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
 ================
 func_8009E614
 
-An item handler: target's unk_154 is func_8009E1A0 of id's fastDrawDefs amount. Before that,
+An item handler: target's hitAmount is func_8009E1A0 of id's fastDrawDefs amount. Before that,
 once per target (unit flag 0x4000), with the chance unk_80[3] of its unk_8 the party gets one
 of entry unk_80[2] (Game_ChangeItem, when there is room): message 13; else message 0x3F (the
 chance or the room failed) or 0x44 (taken before, or no chance)
@@ -560,7 +560,7 @@ s32 func_8009E614( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
     if ( !( target->flags & 0x4000 ) && target->def->unk_80[3] != 0 ) {
         if ( Btl_Chance( 100, target->def->unk_80[3] )
              && !Game_ChangeItem( target->def->unk_80[2], 1 ) ) {
-            func_8007D660( 13, 0, target->def->unk_80[2], 0, 0, 0 );
+            func_8007D660( BTL_MSG_ITEM, 0, target->def->unk_80[2], 0, 0, 0 );
             target->flags |= 0x4000;
         } else {
             func_8007D660( 0x3F, 0, target->def->unk_80[2], 0, 0, 0 );
@@ -568,7 +568,7 @@ s32 func_8009E614( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
     } else {
         func_8007D660( 0x44, 0, target->def->unk_80[2], 0, 0, 0 );
     }
-    target->unk_154 = func_8009E1A0( ctx, target, entry->power );
+    target->hitAmount = func_8009E1A0( ctx, target, entry->power );
     return 1;
 }
 
@@ -576,7 +576,7 @@ s32 func_8009E614( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
 ================
 func_8009E754
 
-The target's unk_154: half its unk_C (at least 1) at id's fastDrawDefs chance, unless its
+The target's hitAmount: half its unk_C (at least 1) at id's fastDrawDefs chance, unless its
 unk_8 has flag 0x8000; -1 otherwise
 ================
 */
@@ -593,7 +593,7 @@ s32 func_8009E754( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
     } else {
         value = -1;
     }
-    target->unk_154 = value;
+    target->hitAmount = value;
     return 1;
 }
 
@@ -601,8 +601,8 @@ s32 func_8009E754( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
 ================
 func_8009E814
 
-At id's fastDrawDefs chance, sets the target's state bit 9 (its unk_154 its unk_C), unless its
-unk_8 has flag 0x8000 or it has bit 0xB of unk_F5 or state bit 0x1E; -1 otherwise
+At id's fastDrawDefs chance, sets the target's state bit 9 (its hitAmount its unk_C), unless its
+unk_8 has flag 0x8000 or it has bit 0xB of abilities or state bit 0x1E; -1 otherwise
 ================
 */
 s32 func_8009E814( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
@@ -611,11 +611,11 @@ s32 func_8009E814( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
     fastDrawDef_t   *entry = &fastDrawDefs[id];
 
     if ( !( target->def->unk_88 & 0x8000 ) && func_8009E164( ctx, 100, entry->chance )
-         && !Btl_TestBit( target->unk_F5, 0xB ) && !Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) ) {
+         && !Btl_TestBit( target->abilities, 0xB ) && !Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) ) {
         Btl_SetBit( target, target->stateBits, UST_DOWN );
-        target->unk_154 = target->hp;
+        target->hitAmount = target->hp;
     } else {
-        target->unk_154 = -1;
+        target->hitAmount = -1;
     }
     return 1;
 }
@@ -624,7 +624,7 @@ s32 func_8009E814( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
 ================
 func_8009E908
 
-Clears the target's state bit 3 (its unk_154 then func_8009E1F0 on id's amount), or sets it
+Clears the target's state bit 3 (its hitAmount then func_8009E1F0 on id's amount), or sets it
 at id's fastDrawDefs chance with a count of 0 or the record's unk_6; -1 otherwise
 ================
 */
@@ -642,11 +642,11 @@ s32 func_8009E908( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
             }
         } else {
             Btl_ClearBit( target, target->stateBits, UST_NULLIFY );
-            target->unk_154 = func_8009E1F0( ctx, target, entry->power );
+            target->hitAmount = func_8009E1F0( ctx, target, entry->power );
             return 1;
         }
     }
-    target->unk_154 = -1;
+    target->hitAmount = -1;
     return 1;
 }
 
@@ -681,7 +681,7 @@ s32 func_8009EA30( btlCtx_t *ctx, s32 tries )
 ================
 func_8009EAB4
 
-The target's unk_154: func_8009E1A0 on id's fastDrawDefs amount times the count of
+The target's hitAmount: func_8009E1A0 on id's fastDrawDefs amount times the count of
 func_8009EA30, or -1 with no hits
 ================
 */
@@ -691,9 +691,9 @@ s32 func_8009EAB4( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
     fastDrawDef_t   *entry = &fastDrawDefs[id];
 
     if ( D_800D28DA != 0 ) {
-        target->unk_154 = func_8009E1A0( ctx, target, entry->power * D_800D28DA );
+        target->hitAmount = func_8009E1A0( ctx, target, entry->power * D_800D28DA );
     } else {
-        target->unk_154 = -1;
+        target->hitAmount = -1;
     }
     return 1;
 }
@@ -829,7 +829,7 @@ s32 func_8009EF1C( s32 id )
 func_8009EF48
 
 At id's enemySkillDefs chance, sets state bit of the unit of group and slot (bit 9 not on one with
-state bit 0x1E or bit 0xB of unk_F5), with its count and side effects for bits 3, 4 and 8;
+state bit 0x1E or bit 0xB of abilities), with its count and side effects for bits 3, 4 and 8;
 returns whether the bit is set
 ================
 */
@@ -840,7 +840,7 @@ s32 func_8009EF48( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
     btlUnit_t           *target = &ctx->groups.group[group].unit[slot];
 
     if ( bit == 9
-         && ( Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) || Btl_TestBit( target->unk_F5, 0xB ) ) ) {
+         && ( Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) || Btl_TestBit( target->abilities, 0xB ) ) ) {
         return 0;
     }
     if ( Btl_Chance( 100, entry->unk_5 ) && !Btl_ResistsState( target, bit ) ) {
@@ -848,27 +848,27 @@ s32 func_8009EF48( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
         switch ( bit ) {
         case 3:
             target->stateTimers[UST_NULLIFY] = -6;
-            func_8006DE08( 0, group, slot );
-            func_8006DEA4( 0, group, slot );
+            Btl_ClearCmds( 0, group, slot );
+            Btl_CancelForce( 0, group, slot );
             Btl_ClearBit( target, target->stateBits, 0x2B );
             break;
         case 4:
             target->stateTimers[UST_CONFUSION] = -4;
             if ( Btl_TestBit( target->stateBits, UST_NULLIFY ) || Btl_TestBit( target->stateBits, UST_SLEEP ) ) {
-                func_8006DE08( 0, group, slot );
+                Btl_ClearCmds( 0, group, slot );
                 target->unk_10D = 0;
             } else {
                 func_80083B1C( ctx, target->cmds );
                 target->unk_10D = 0;
             }
-            func_8006DEA4( 0, group, slot );
+            Btl_CancelForce( 0, group, slot );
             break;
         case 8:
             target->stateTimers[UST_SLEEP] = -3;
-            func_8006DE08( 0, group, slot );
-            func_8006DEA4( 0, group, slot );
+            Btl_ClearCmds( 0, group, slot );
+            Btl_CancelForce( 0, group, slot );
             Btl_ClearBit( target, target->stateBits, 0x2B );
-            func_8006DCA0( ctx, target->objId, -1, 1 );
+            Btl_PlayAnim( ctx, target->objId, -1, 1 );
             break;
         }
     }
@@ -879,8 +879,8 @@ s32 func_8009EF48( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
 ================
 func_8009F188
 
-The target's unk_154: id's enemySkillDefs percentage of Btl_Vary on twice unit's unk_DE[4] less
-the target's unk_DE[5]
+The target's hitAmount: id's enemySkillDefs percentage of Btl_Vary on twice unit's stats[STAT_ATTACK] less
+the target's stats[STAT_DEFENCE]
 ================
 */
 s32 func_8009F188( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -888,15 +888,15 @@ s32 func_8009F188( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
     s32                 value;
 
-    value = Btl_Vary( unit->stats[4] * 2 - target->stats[5], 10, 0 );
-    return target->unk_154 = value * Btl_GetEnemySkillDef( id )->unk_0 / 100;
+    value = Btl_Vary( unit->stats[STAT_ATTACK] * 2 - target->stats[STAT_DEFENCE], 10, 0 );
+    return target->hitAmount = value * Btl_GetEnemySkillDef( id )->unk_0 / 100;
 }
 
 /*
 ================
 func_8009F244
 
-The target's unk_154: id's enemySkillDefs percentage of Btl_Vary on twice unit's unk_DE[4]
+The target's hitAmount: id's enemySkillDefs percentage of Btl_Vary on twice unit's stats[STAT_ATTACK]
 ================
 */
 s32 func_8009F244( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -904,22 +904,22 @@ s32 func_8009F244( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
     s32                 value;
 
-    value = Btl_Vary( unit->stats[4] * 2, 10, 0 );
-    return target->unk_154 = value * Btl_GetEnemySkillDef( id )->unk_0 / 100;
+    value = Btl_Vary( unit->stats[STAT_ATTACK] * 2, 10, 0 );
+    return target->hitAmount = value * Btl_GetEnemySkillDef( id )->unk_0 / 100;
 }
 
 /*
 ================
 func_8009F2F8
 
-The target's unk_154: Btl_Vary on id's enemySkillDefs percentage of the target's unk_10
+The target's hitAmount: Btl_Vary on id's enemySkillDefs percentage of the target's unk_10
 ================
 */
 s32 func_8009F2F8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     btlUnit_t *target = &btlCtx->groups.group[group].unit[slot];
 
-    return target->unk_154 = Btl_Vary( target->maxHp * Btl_GetEnemySkillDef( id )->unk_0 / 100, 10,
+    return target->hitAmount = Btl_Vary( target->maxHp * Btl_GetEnemySkillDef( id )->unk_0 / 100, 10,
                                        0 );
 }
 
@@ -927,16 +927,16 @@ s32 func_8009F2F8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 func_8009F398
 
-The target's unk_154: Btl_Vary on unit's unk_DE[2] times id's enemySkillDefs value, less the
-target's unk_DE[6]
+The target's hitAmount: Btl_Vary on unit's stats[STAT_SORCERY] times id's enemySkillDefs value, less the
+target's stats[STAT_RESISTANCE]
 ================
 */
 s32 func_8009F398( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     btlUnit_t *target = &btlCtx->groups.group[group].unit[slot];
 
-    return target->unk_154 = Btl_Vary( unit->stats[2] * Btl_GetEnemySkillDef( id )->unk_0
-                                            - target->stats[6], 10, 0 );
+    return target->hitAmount = Btl_Vary( unit->stats[STAT_SORCERY] * Btl_GetEnemySkillDef( id )->unk_0
+                                            - target->stats[STAT_RESISTANCE], 10, 0 );
 }
 
 /*
@@ -1088,10 +1088,10 @@ s32 func_8009F660( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     if ( unit->hp > unit->maxHp ) {
         unit->hp = unit->maxHp;
     }
-    unit->unk_154 = target->unk_154 = unit->hp - old;
+    unit->hitAmount = target->hitAmount = unit->hp - old;
     func_8007DDBC( 5, unit->group, unit->slot );
-    unit->unk_154 = 0;
-    func_8007012C( unit );
+    unit->hitAmount = 0;
+    Btl_SaveHp( unit );
     return 1;
 }
 
@@ -1186,7 +1186,7 @@ s32 func_8009FA58( btlUnit_t *unit )
 func_8009FA90
 
 Takes half the damage of func_8009F188 from the money (gameState.gella), as much as there
-is, to unit's unk_1D4; the target's unk_154 is halved
+is, to unit's unk_1D4; the target's hitAmount is halved
 ================
 */
 s32 func_8009FA90( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1202,7 +1202,7 @@ s32 func_8009FA90( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         take = gameState.gella;
     }
     gameState.gella -= take;
-    target->unk_154 /= 2;
+    target->hitAmount /= 2;
     func_8007D660( take != 0 ? 0x40 : 0x3F, group, slot, take, 0, 0 );
     unit->unk_1D4 += take;
     return 1;
@@ -1223,7 +1223,7 @@ s32 func_8009FBA0( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 func_8009FC08
 
-The target's unk_154: its unk_C less its last digit (at least 1), or less 1 below 10
+The target's hitAmount: its unk_C less its last digit (at least 1), or less 1 below 10
 
 R36: falls off the end, like retail
 ================
@@ -1246,14 +1246,14 @@ s32 func_8009FC08( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     } else {
         result = value - 1;
     }
-    target->unk_154 = result;
+    target->hitAmount = result;
 }
 
 /*
 ================
 func_8009FC98
 
-Lowers the target's unk_14 by id's enemySkillDefs percentage of unit's unk_DE[4] (to 0 at most) and
+Lowers the target's unk_14 by id's enemySkillDefs percentage of unit's stats[STAT_ATTACK] (to 0 at most) and
 shows the change
 ================
 */
@@ -1262,14 +1262,14 @@ s32 func_8009FC98( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
     s32                 old = target->mp;
 
-    target->mp = old - unit->stats[4] * enemySkillDefs[id].unk_0 / 100;
+    target->mp = old - unit->stats[STAT_ATTACK] * enemySkillDefs[id].unk_0 / 100;
     if ( target->mp < 0 ) {
         target->mp = 0;
     }
-    target->unk_154 = target->mp - old;
+    target->hitAmount = target->mp - old;
     func_8007DDBC( 4, group, slot );
-    target->unk_154 = 0;
-    func_800701A8( target );
+    target->hitAmount = 0;
+    Btl_SaveMp( target );
     return 1;
 }
 
@@ -1325,9 +1325,9 @@ s32 func_8009FEE8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t *target = &btlCtx->groups.group[group].unit[slot];
 
     if ( func_8009EF48( unit, id, group, slot, 9 ) ) {
-        target->unk_154 = target->hp;
+        target->hitAmount = target->hp;
     } else {
-        target->unk_154 = -1;
+        target->hitAmount = -1;
     }
     return 1;
 }
@@ -1357,7 +1357,7 @@ s32 func_8009FFF0( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 
     if ( func_8009EF48( unit, id, group, slot, 9 ) ) {
         target = &ctx->groups.group[group].unit[slot];
-        target->unk_154 = target->hp;
+        target->hitAmount = target->hp;
     } else {
         func_8009F398( unit, id, group, slot );
     }
@@ -1376,7 +1376,7 @@ s32 func_800A00AC( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 
     if ( func_8009EF48( unit, id, group, slot, 9 ) ) {
         target = &ctx->groups.group[group].unit[slot];
-        target->unk_154 = target->hp;
+        target->hitAmount = target->hp;
     } else {
         func_8009F188( unit, id, group, slot );
     }
@@ -1425,7 +1425,7 @@ s32 func_800A02DC( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     btlUnit_t *target;          // BUG: R36, used uninitialised
 
-    target->unk_154 = Btl_Vary( unit->hp * 3, 10, 0 );
+    target->hitAmount = Btl_Vary( unit->hp * 3, 10, 0 );
 }
 
 /*
@@ -1475,7 +1475,7 @@ s32 func_800A0458( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 
     if ( func_8009EF48( unit, id, group, slot, 9 ) ) {
         target = &ctx->groups.group[group].unit[slot];
-        target->unk_154 = target->hp;
+        target->hitAmount = target->hp;
     } else {
         func_8009F188( unit, id, group, slot );
     }
@@ -1519,7 +1519,7 @@ s32 func_800A05C8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 func_800A0674
 
-func_8009EF48 with each bit of D_800CA724, at one chance in eight; the target's unk_154 is
+func_8009EF48 with each bit of D_800CA724, at one chance in eight; the target's hitAmount is
 1..9
 
 R36: falls off the end, like retail
@@ -1537,7 +1537,7 @@ s32 func_800A0674( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         }
     }
     target = &ctx->groups.group[group].unit[slot];
-    target->unk_154 = rand() % 9 + 1;
+    target->hitAmount = rand() % 9 + 1;
 }
 
 /*
@@ -1695,7 +1695,7 @@ s32 func_800A0D48( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
 
     if ( bit == 9
-         && ( Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) || Btl_TestBit( target->unk_F5, 0xB ) ) ) {
+         && ( Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) || Btl_TestBit( target->abilities, 0xB ) ) ) {
         return 0;
     }
     if ( Btl_Chance( 100, entry->chance ) && !Btl_ResistsState( target, bit ) ) {
@@ -1708,7 +1708,7 @@ s32 func_800A0D48( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
 ================
 func_800A0E40
 
-The target's unk_154: Btl_Vary on unit's unk_DE[2] times id's guardianDefs value, at most 9999
+The target's hitAmount: Btl_Vary on unit's stats[STAT_SORCERY] times id's guardianDefs value, at most 9999
 ================
 */
 s32 func_800A0E40( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1716,11 +1716,11 @@ s32 func_800A0E40( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
     s32                 value;
 
-    value = Btl_Vary( unit->stats[2] * Btl_GetGuardianDef( id )->power, 10, 0 );
+    value = Btl_Vary( unit->stats[STAT_SORCERY] * Btl_GetGuardianDef( id )->power, 10, 0 );
     if ( value >= 10000 ) {
         value = 9999;
     }
-    target->unk_154 = value;
+    target->hitAmount = value;
     return value;
 }
 
@@ -1733,9 +1733,9 @@ s32 func_800A0EE8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     btlUnit_t *target = &btlCtx->groups.group[group].unit[slot];
 
-    target->unk_154 = -1;
+    target->hitAmount = -1;
     if ( !( target->def->unk_88 & 0x8000 ) && func_800A0D48( target, id, group, slot, 9 ) ) {
-        target->unk_154 = target->hp;
+        target->hitAmount = target->hp;
     }
     return 1;
 }
@@ -1779,7 +1779,7 @@ s32 func_800A0F88( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 func_800A10E8
 
-Heals the target by id's guardianDefs amount times unit's unk_DE[2] (nothing with state bit 9,
+Heals the target by id's guardianDefs amount times unit's stats[STAT_SORCERY] (nothing with state bit 9,
 which ids from 21 clear first) and sets its state bit 0x1F with a count of -3
 ================
 */
@@ -1791,11 +1791,11 @@ s32 func_800A10E8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     s32                 heal;
     s32                 old;
 
-    func_800701DC( target, 8 );
+    Btl_ClearStates( target, 8 );
     if ( id >= 21 ) {
         Btl_ClearBit( target, target->stateBits, UST_DOWN );
     }
-    heal = entry->power * unit->stats[2];
+    heal = entry->power * unit->stats[STAT_SORCERY];
     if ( Btl_TestBit( target->stateBits, UST_DOWN ) ) {
         heal = 0;
     }
@@ -1804,12 +1804,12 @@ s32 func_800A10E8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     if ( target->hp > target->maxHp ) {
         target->hp = target->maxHp;
     }
-    target->unk_154 = target->hp - old;
+    target->hitAmount = target->hp - old;
     func_8007DDBC( 5, group, slot );
-    target->unk_154 = 0;
-    func_8007012C( target );
+    target->hitAmount = 0;
+    Btl_SaveHp( target );
     if ( target->chr != NULL ) {
-        func_8006D880( ctx, target->slot );
+        Btl_ResetPartyPose( ctx, target->slot );
     }
     Btl_SetBit( target, target->stateBits, UST_LOCK_STATE );
     target->stateTimers[UST_LOCK_STATE] = -3;
@@ -1820,7 +1820,7 @@ s32 func_800A10E8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 func_800A1264
 
-Heals the target by id's guardianDefs amount times unit's unk_DE[2]; ids from 21 first give every
+Heals the target by id's guardianDefs amount times unit's stats[STAT_SORCERY]; ids from 21 first give every
 unit of the groups in use the share Btl_Vary takes of that amount (at most 9999), and heal
 by their sum over partySize instead. Units whose record has flag 0x10 in unk_87 take state bit
 9 instead. Nothing with state bit 9 or 1
@@ -1848,21 +1848,21 @@ s32 func_800A1264( btlUnit_t *unit, s32 id, s32 group, s32 slot )
             for ( j = 0; j < grp->count; j++ ) {
                 target = &grp->unit[grp->ids[j]];
                 if ( target->def->unk_87 & 0x10 ) {
-                    target->unk_154 = target->hp;
+                    target->hitAmount = target->hp;
                     Btl_SetBit( target, target->stateBits, UST_DOWN );
                 } else {
-                    value = unit->stats[2] * entry->power;
+                    value = unit->stats[STAT_SORCERY] * entry->power;
                     if ( value >= 10000 ) {
                         value = 9999;
                     }
-                    target->unk_154 = value;
+                    target->hitAmount = value;
                     sum += Btl_Vary( value, 10, 0 );
                 }
             }
         }
     }
     if ( id < 21 ) {
-        heal = entry->power * unit->stats[2];
+        heal = entry->power * unit->stats[STAT_SORCERY];
     } else {
         heal = sum / partySize;
     }
@@ -1878,12 +1878,12 @@ s32 func_800A1264( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     if ( target->hp > target->maxHp ) {
         target->hp = target->maxHp;
     }
-    target->unk_154 = target->hp - old;
+    target->hitAmount = target->hp - old;
     func_8007DDBC( 5, group, slot );
-    target->unk_154 = 0;
-    func_8007012C( target );
+    target->hitAmount = 0;
+    Btl_SaveHp( target );
     if ( target->chr != NULL ) {
-        func_8006D880( ctx, target->slot );
+        Btl_ResetPartyPose( ctx, target->slot );
     }
     return 1;
 }
@@ -2036,7 +2036,7 @@ btlMove_t *Btl_CircleMoveXY( btlMove_t *move, s32 angle, s32 r )
 ================
 func_800A1A50
 
-The angle from (x0, y0) to (x1, y1), by catan (the form of 5BA18's func_8006C6A0)
+The angle from (x0, y0) to (x1, y1), by catan (the form of 5BA18's Btl_AngleTo)
 ================
 */
 s32 func_800A1A50( s32 x0, s32 y0, s32 x1, s32 y1 )
@@ -2117,9 +2117,9 @@ void func_800A1C3C( btlCtx_t *ctx, btlUnit_t *target, btlUnit_t *unit )
 func_800A1C6C
 
 Starts an effect of kind with the n entries: takes the first free one of the 32 effect records
-(btlEffects), copies the entries in (marked in use, each with its place from func_8006DB40, its
+(btlEffects), copies the entries in (marked in use, each with its place from Btl_FindFreeObjUp, its
 move starting where it starts) and resets their models or objects (func_800A1778); returns the
-record's index, or -1 when none is free or func_8006DB40 has no place
+record's index, or -1 when none is free or Btl_FindFreeObjUp has no place
 ================
 */
 s32 func_800A1C6C( btlCtx_t *ctx, s32 kind, s32 n, btlEffectEntry_t *entries )
@@ -2142,12 +2142,12 @@ s32 func_800A1C6C( btlCtx_t *ctx, s32 kind, s32 n, btlEffectEntry_t *entries )
             entry->unk_1 = entries->unk_1;
             entry->unk_3 = entries->unk_3;
             if ( j != 0 ) {
-                if ( ( entry->unk_2 = func_8006DB40( ctx, rec->entries[j - 1].unk_2 + 1, rec, j ) )
+                if ( ( entry->unk_2 = Btl_FindFreeObjUp( ctx, rec->entries[j - 1].unk_2 + 1, rec, j ) )
                      == 0xFF ) {
                     return -1;
                 }
             } else {
-                if ( ( entry->unk_2 = func_8006DB40( ctx, 0, rec, 0 ) ) == 0xFF ) {
+                if ( ( entry->unk_2 = Btl_FindFreeObjUp( ctx, 0, rec, 0 ) ) == 0xFF ) {
                     return -1;
                 }
             }
@@ -2253,7 +2253,7 @@ s32 func_800A2194( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
         entries[i].flags = 0;
         entries[i].unk_1 = phase == 0 ? arg5 : arg6;
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( unit ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
     }
     for ( i = 0; i < count; i++ ) {
         k = func_800A1C6C( ctx, 0x65, n, entries );
@@ -2287,7 +2287,7 @@ s32 func_800A2310( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
         entries[i].flags = 2;
         entries[i].unk_1 = arg5;
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( unit ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
     }
     for ( i = 0; i < count; i++ ) {
         k = func_800A1C6C( ctx, 0x65, n - i, entries );
@@ -2319,7 +2319,7 @@ s32 func_800A2470( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n )
         entries[i].flags = 2;
         entries[i].unk_1 = 0x50;
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( unit ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
         entries[i].move.left = arg2;
     }
     for ( i = 0; i < count; i++ ) {
@@ -2440,7 +2440,7 @@ s32 func_800A29F4( btlCtx_t *ctx, btlUnit_t *unit )
     entry.flags = 0;
     entry.unk_1 = 0x12;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
-    Btl_AddPos( &entry.move.from, func_80071A94( unit ) );
+    Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
     entry.move.from.vy -= 0x1800 + func_80071AF4( unit );
     i = func_800A1C6C( ctx, 100, 1, &entry );
     if ( i >= 0 ) {
@@ -2465,7 +2465,7 @@ s32 func_800A2ACC( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 time )
     entry.flags = 4;
     entry.unk_1 = arg2;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
-    Btl_AddPos( &entry.move.from, func_80071A94( unit ) );
+    Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
     entry.move.left = 0;
     i = func_800A1C6C( ctx, 0x68, 1, &entry );
     if ( i >= 0 ) {
@@ -2530,7 +2530,7 @@ s32 func_800A2C5C( btlCtx_t *ctx, btlUnit_t *unit, s32 id )
     entry.flags = 4;
     entry.unk_1 = 0x3B;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
-    Btl_AddPos( &entry.move.from, func_80071A94( unit ) );
+    Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
     entry.move.from.vy -= func_80071AF4( unit );
     entry.move.left = 0;
     i = func_800A1C6C( ctx, 0x67, 1, &entry );
@@ -2629,7 +2629,7 @@ s32 func_800A2F24( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].unk_1 = i == 0 ? 0x55 : 0x56;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
         entries[i].move.from.vz += i == 0 ? 0x8000 : 0xA000;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
     }
     i = func_800A1C6C( ctx, 0x69, 16, entries );
     if ( i >= 0 ) {
@@ -2656,7 +2656,7 @@ s32 func_800A3060( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].flags = 2;
         entries[i].unk_1 = i != 0 ? 0x40 : 0x41;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
         switch ( i ) {
         case 1:
             entries[1].move.from.vy -= 0x2800;
@@ -2760,7 +2760,7 @@ s32 func_800A33B0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.flags = 2;
     entry.unk_1 = 0x42;
     entry.move.from = Btl_GetUnitMove( target )->pos;
-    Btl_AddPos( &entry.move.from, func_80071A94( target ) );
+    Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
     entry.move.from.vy -= 0x1400;
     i = func_800A1C6C( ctx, 0x6C, 1, &entry );
     if ( i >= 0 ) {
@@ -2994,7 +2994,7 @@ void func_800A39A4( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( arg == 2 ) {
             // RULE-EXCEPTION: R25, a callee without a parameter list (5BA18.h)
-            func_800892C4( func_80071AAC( btlEffectArgs[rec - btlEffects].unit ) );
+            func_800892C4( Btl_GetUnitObj( btlEffectArgs[rec - btlEffects].unit ) );
         }
         return;
     }
@@ -3050,7 +3050,7 @@ void func_800A39A4( btlCtx_t *ctx, btlEffect_t *rec )
     }
     if ( arg < 16 ) {
         // RULE-EXCEPTION: R25, a callee without a parameter list (5BA18.h)
-        unitObj = func_80071AAC( btlEffectArgs[rec - btlEffects].unit );
+        unitObj = Btl_GetUnitObj( btlEffectArgs[rec - btlEffects].unit );
         if ( unitObj->view.scale.vx > 0 ) {
             live++;
             if ( ( unitObj->view.scale.vy -= 0x80 ) <= 0 ) {
@@ -4020,7 +4020,7 @@ s32 func_800A5EAC( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             btlEffectsLeft--;
             func_8002DC34( 0x64, 0x64, 0x64, 0, 0, 0, 1, -1 );
-            obj = func_80071AAC( unit );
+            obj = Btl_GetUnitObj( unit );
             obj->view.scale.vx = obj->view.scale.vy = obj->view.scale.vz = 0;
             break;
         }

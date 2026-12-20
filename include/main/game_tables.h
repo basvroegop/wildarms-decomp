@@ -25,10 +25,10 @@ typedef struct {
                             // (Game_CalcMaxHpMp walks the column with a byte pointer, so a
                             // byte, not a field)
     u8      mp;             // ... the MP, likewise
-    u32     unk_4_16 : 4;   // ... added to unk_C (Game_RaiseLevelStats)
-    u32     unk_4_20 : 4;   // ... unk_E
-    u32     unk_4_24 : 4;   // ... unk_10
-    u32     unk_4_28 : 4;   // ... unk_12
+    u32     strength : 4;   // ... added to gameChar_t strength (Game_RaiseLevelStats)
+    u32     vitality : 4;   // ... vitality
+    u32     sorcery : 4;    // ... sorcery
+    u32     response : 4;   // ... response
 } charLevel_t;
 
 // A halfword of itemDef_t that retail reads both whole (lhu, flag bits and fields above bit 7)
@@ -56,30 +56,30 @@ typedef struct {
     itemDefHalf_t   unk_2;          // half: bit 0 used up (Game_UseUpItem), bits 1-2 tested by
                                     // func_800950E4, bits 3-7 a field; byte[1]: a status mask
                                     // (Spell_Field), with unk_4..unk_7 or-ed into a battle
-                                    // unit's unk_F0..unk_F4 (func_80080018)
+                                    // unit's attackElements..nullElements (func_80080018)
     u8              unk_4;
     u8              unk_5;
     u8              unk_6;
     u8              unk_7;
-    u16             stats[9];       // per stat, as UnkStruct_800A8950.unk_C: what it adds when
-                                    // equipped (Game_GetEquipStat; Game_UseStatItem adds [0..3]
-                                    // and [8] to a character's unk_C..unk_12 and unk_1C for
+    u16             stats[STAT_COUNT]; // by STAT_*, as UnkStruct_800A8950.unk_C: what it adds
+                                    // when equipped (Game_GetEquipStat; Game_UseStatItem adds
+                                    // the first four and STAT_LUCK to a character's stats for
                                     // good); for a healing item [0] is the HP and [1] the MP it
                                     // restores
     u16             price;          // in Gella; the shop pays 3/4 of it (Menu_ShopSellInput),
                                     // 0 = cannot be sold
     itemDefHalf_t   unk_1C;         // byte[0]: a percentage (Game_AddHpMpBonus); half: bits 9-10
                                     // and 11-15 as unk_2's bits 1-2 and 3-7, for character 2 with
-                                    // unk_F9 set (83188, 712B4)
+                                    // force set (83188, 712B4)
     u8              unk_1E;
     u8              sortKey;        // the order of "Arrange" (Menu_SortItems)
-    u8              unk_20[4];      // copied to a battle unit's unk_F5 (func_800703AC);
+    u8              unk_20[4];      // copied to a battle unit's abilities (Btl_LoadAccessoryAbilities);
                                     // [1], [2]: flags (Fld_CountSteps, Game_AddHpMpBonus)
 } itemDef_t;
 
 // The elements of an attack, the bits of the element members below (armDef_t, fastDrawDef_t,
 // spellDef_t, ...; copied to a battle unit's unk_10E, matched against the targets by
-// func_800724FC). From the spells and their help lines: "Break" ("Earth magic") has 0x80,
+// Btl_PickWeakUnit). From the spells and their help lines: "Break" ("Earth magic") has 0x80,
 // "Freeze" ("Water") 0x40, "Flame" ("Fire") 0x20, "Vortex" ("Wind") 0x10, "Spark" ("Thunder")
 // 0x08, "Saint" ("Holy") 0x04, "Darkness" ("Evil") 0x02, and "Rainbow" ("All 7 attr.") 0xFE.
 // Invented names, R7
@@ -123,7 +123,7 @@ typedef struct {
     u16 unk_4_0 : 2;            // flags 0x1, 0x2 (func_8009D840)
     u16 unk_4_2 : 5;            // a 5-bit value (func_8009D888; 858BC tests it against a mask)
     u16 unk_4_7 : 1;
-    u8  element;                // ELEM_* (func_80070B78, 858BC)
+    u8  element;                // ELEM_* (Btl_CalcDamage, 858BC)
     u8  unk_6[0x2];
     u8  unk_8;
     u8  unk_9[0x3];
@@ -138,12 +138,12 @@ typedef struct {
     u8  cost;                   /* the MP it takes (Game_PaySpell, Btl_CanPaySpell): "Heal" 3,
                                    "Revive" 12 */
     u16 unk_2;
-    u16 power;                  /* multiplies a unit's unk_DE[2] (func_80081D3C, 6C9EC: lhu);
+    u16 power;                  /* multiplies a unit's stats[STAT_SORCERY] (func_80081D3C, 6C9EC: lhu);
                                    the amount of a healing spell ("Heal" 100, "Hi-Heal" 9999) */
     u16 unk_6_0 : 2;
     u16 unk_6_2 : 5;            /* 5BA18 tests 0x18, 8B14C tests 0x1 and 0x2 */
     u16 unk_6_7 : 1;
-    u8  mask;                   /* an attack's ELEM_* (passed to func_800724FC, copied to the unit's
+    u8  mask;                   /* an attack's ELEM_* (passed to Btl_PickWeakUnit, copied to the unit's
                                    unk_10E); a cure's: the states it keeps (Spell_Heal) */
     u8  unk_8[0x5];
     u8  unk_D;                  /* read by 712B4 and 74684 */
@@ -164,7 +164,7 @@ typedef struct {
 // 0xC-byte records fastDrawDefs, one per kind (the low four bits of an id of Jack's list,
 // gameState.fastDraws; Btl_GetFastDrawDef returns one). Read by 1EEF4, 33EE8, 5BA18, 858BC and
 // 8CCB8. The halfword at +4 is split like spellDef_t's at +6: 858BC reads it with lhu as a
-// 5-bit field at bit 2, and 5BA18's func_80070B78 reads +5 as a byte, next to spellDef_t's
+// 5-bit field at bit 2, and 5BA18's Btl_CalcDamage reads +5 as a byte, next to spellDef_t's
 // element. Type and member names invented (R7)
 typedef struct {
     u8  unk_0;                  /* 0..4: the chance class of func_8009E06C */
@@ -173,7 +173,7 @@ typedef struct {
     u16 unk_4_0 : 2;
     u16 unk_4_2 : 5;            /* 858BC tests 0x1 and 0x2 */
     u16 unk_4_7 : 1;
-    u8  element;                /* ELEM_*; copied to the unit's unk_10E (func_80070B78) */
+    u8  element;                /* ELEM_*; copied to the unit's unk_10E (Btl_CalcDamage) */
     u8  unk_6;                  /* 8CCB8 stores it in unk_24[3] or unk_24[4] */
     u8  chance;                 /* out of 100 (Btl_Chance, func_8009E164) */
     u8  unk_8;                  /* (func_8009E090) */
@@ -226,7 +226,7 @@ typedef struct {
     u16 unk_2_0 : 2;            /* flags 0x1, 0x2 (func_8009EED4, func_8009EEF8) */
     u16 unk_2_2 : 5;            /* a 5-bit value (func_8009EF1C) */
     u16 unk_2_7 : 1;
-    u8  element;                /* ELEM_*: copied to the unit's unk_10E (func_80070B78) */
+    u8  element;                /* ELEM_*: copied to the unit's unk_10E (Btl_CalcDamage) */
     u8  unk_4;
     u8  unk_5;                  /* a chance out of 100 (func_8009EF48); an amount (func_800A091C) */
     u8  unk_6[0x4];
@@ -241,7 +241,7 @@ typedef struct {
 typedef struct {
     u16 power;                  /* an amount (func_800A0F88, func_800A10E8) */
     u8  element;                /* ELEM_*: passed to func_80072460 as its mask, copied to the
-                                   unit's unk_10E (func_80070B78) */
+                                   unit's unk_10E (Btl_CalcDamage) */
     u8  unk_3;                  /* no reader seen */
     u8  chance;                 /* in percent (func_800A0D48) */
     u8  unk_5;
@@ -366,7 +366,7 @@ extern char             *forceNames[13];    // the Force commands, four per char
                                             // .. (Cecilia); [12] the missing one (858BC); also
                                             // message arguments (func_8007D660)
 extern s16              D_8001D7CC[];       // func_800808A8 (6C9EC)
-extern s16              D_8001D7EA[5];      // 0, 10, ... 40, by a battle unit's unk_FA (5BA18,
+extern s16              D_8001D7EA[5];      // 0, 10, ... 40, by a battle unit's forceLevel (5BA18,
                                             // 6C9EC)
 extern char             *D_8001D7F8[];      // texts, the first character skipped
                                             // (func_8007D660)

@@ -38,8 +38,8 @@ s32 func_8017C070( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         if ( !( D_80180548.flags & SPAWNF_POINTS ) ) {
             entries[i].move.from = Btl_GetUnitMove( unit )->pos;
             entries[i].move.to = Btl_GetUnitMove( target )->pos;
-            Btl_AddPos( &entries[i].move.from, func_80071A94( unit ) );
-            Btl_AddPos( &entries[i].move.to, func_80071A94( target ) );
+            Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
+            Btl_AddPos( &entries[i].move.to, Btl_GetUnitOffset( target ) );
             if ( D_80180548.flags & SPAWNF_LIFT_FROM ) {
                 entries[i].move.from.vy += func_80071AF4( unit ) * D_80180548.fromLift;
             }
@@ -308,12 +308,12 @@ void func_8017CA40( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     VECTOR pos[2];
 
     pos[0] = Btl_GetUnitMove( unit )->pos;
-    Btl_AddPos( &pos[0], func_80071A94( unit ) );
+    Btl_AddPos( &pos[0], Btl_GetUnitOffset( unit ) );
     pos[0].vx += D_800C962C.vx;
     pos[0].vy += D_800C962C.vy;
     pos[0].vz += D_800C962C.vz;
     pos[1] = Btl_GetUnitMove( target )->pos;
-    Btl_AddPos( &pos[1], func_80071A94( target ) );
+    Btl_AddPos( &pos[1], Btl_GetUnitOffset( target ) );
     func_8017C610( 0x1000, 0x1000, 0x2000, 0, 0, 0 );
     D_80180548.flags = 0x9000201;
     D_80180548.kind = 0x387;
@@ -360,7 +360,7 @@ void func_8017CC70( btlCtx_t *ctx, btlUnit_t *unit )
     VECTOR                  pos[2];
 
     entry.move.from = Btl_GetUnitMove( unit )->pos;
-    Btl_AddPos( &entry.move.from, func_80071A94( unit ) );
+    Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
     entry.move.from.vx += D_800C962C.vx;
     entry.move.from.vy += D_800C962C.vy;
     entry.move.from.vz += D_800C962C.vz;
@@ -381,12 +381,12 @@ void func_8017CD4C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     VECTOR pos[2];
 
     pos[0] = Btl_GetUnitMove( unit )->pos;
-    Btl_AddPos( &pos[0], func_80071A94( unit ) );
+    Btl_AddPos( &pos[0], Btl_GetUnitOffset( unit ) );
     pos[0].vx += D_800C962C.vx;
     pos[0].vy += D_800C962C.vy;
     pos[0].vz += D_800C962C.vz;
     pos[1] = Btl_GetUnitMove( target )->pos;
-    Btl_AddPos( &pos[1], func_80071A94( target ) );
+    Btl_AddPos( &pos[1], Btl_GetUnitOffset( target ) );
     func_8017C598( 0, 0, 0 );
     func_8017C610( 0x1000, 0x1000, 0x2000, 0, 0, 0 );
     D_80180548.flags = 0x4B000041;
@@ -422,12 +422,12 @@ void func_8017CF30( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
     VECTOR pos[2];
 
     pos[0] = Btl_GetUnitMove( unit )->pos;
-    Btl_AddPos( &pos[0], func_80071A94( unit ) );
+    Btl_AddPos( &pos[0], Btl_GetUnitOffset( unit ) );
     pos[0].vx += D_800C962C.vx;
     pos[0].vy += D_800C962C.vy;
     pos[0].vz += D_800C962C.vz;
     pos[1] = Btl_GetUnitMove( target )->pos;
-    Btl_AddPos( &pos[1], func_80071A94( target ) );
+    Btl_AddPos( &pos[1], Btl_GetUnitOffset( target ) );
     func_8017C610( 0x1000, 0x1000, 0x2000, 0, 0, 0 );
     D_80180548.flags = 0x9000001;
     D_80180548.kind = 0x387;
@@ -746,7 +746,7 @@ void func_8017DCDC( btlCtx_t *ctx, btlEffect_t *rec )
         }
         entry = rec->entries;
         if ( flags & 0x4 ) {
-            func_800890F8( func_80071AAC( unit ), D_801804A8, D_801804C8 );
+            func_800890F8( Btl_GetUnitObj( unit ), D_801804A8, D_801804C8 );
         }
         live = 0;
         for ( i = 0; i < rec->count; i++, entry++ ) {
@@ -815,7 +815,7 @@ void func_8017DCDC( btlCtx_t *ctx, btlEffect_t *rec )
                 func_800887AC( ctx, 0x20 );
             }
             if ( flags & 0x4 ) {
-                func_80089394( func_80071AAC( unit ) );
+                func_80089394( Btl_GetUnitObj( unit ) );
             }
         }
         break;
@@ -989,7 +989,7 @@ Entry step: at step 1 places the model (func_8017D2EC, half a turn), white, in a
 eight colour slots (flags 0x4, 0x8), and the last entry sets bit 0x80 of the record's flags
 and moves the record on; at step 2 drops the entry and shows func_800A1BB0's kind 0, 0x50 at
 its place, every fourth entry runs func_800A1C3C on target, the first colours target's
-func_80071AAC object (D_801804A8, D_801804C8) and the last drops that colour. Returns 1 while
+Btl_GetUnitObj object (D_801804A8, D_801804C8) and the last drops that colour. Returns 1 while
 the entry lives
 ================
 */
@@ -1023,9 +1023,9 @@ s32 func_8017E758( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
             func_800A1C3C( ctx, target, unit );
         }
         if ( i == 0 ) {
-            func_800890F8( func_80071AAC( target ), D_801804A8, D_801804C8 );
+            func_800890F8( Btl_GetUnitObj( target ), D_801804A8, D_801804C8 );
         } else if ( i == rec->count - 1 ) {
-            func_80089394( func_80071AAC( target ) );
+            func_80089394( Btl_GetUnitObj( target ) );
         }
         break;
     }
@@ -1154,7 +1154,7 @@ s32 func_8017ED20( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         move->frames = 8;
         move->left = 8;
         move->from = Btl_GetUnitMove( unit )->pos;
-        Btl_AddPos( &move->from, func_80071AA4( unit ) );
+        Btl_AddPos( &move->from, Btl_GetUnitAim( unit ) );
         model->unk_2 = 7;
         model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0x80;
         model->flags |= 0xC;
@@ -1169,7 +1169,7 @@ s32 func_8017ED20( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         move->frames = 0x20;
         move->left = 0x20;
         move->from = Btl_GetUnitMove( unit )->pos;
-        Btl_AddPos( &move->from, func_80071AA4( unit ) );
+        Btl_AddPos( &move->from, Btl_GetUnitAim( unit ) );
         if ( i == 0 ) {
             move->from.vx += func_80071AE8( unit );
             move->from.vy -= func_80071AF4( unit );
@@ -1186,7 +1186,7 @@ s32 func_8017ED20( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         move->frames = 0x10;
         move->left = i * 3 + 0x15;
         move->to = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &move->to, func_80071A94( target ) );
+        Btl_AddPos( &move->to, Btl_GetUnitOffset( target ) );
         if ( i == 0 ) {
             move->to.vx -= dx;
             move->to.vy -= dy;
@@ -1207,7 +1207,7 @@ s32 func_8017ED20( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         move->left = 0xD;
         move->from = move->to;
         move->to = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &move->to, func_80071A94( target ) );
+        Btl_AddPos( &move->to, Btl_GetUnitOffset( target ) );
         if ( i == 0 ) {
             move->to.vx += dx;
             move->to.vy += dy;
@@ -1230,7 +1230,7 @@ s32 func_8017ED20( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         move->left = 0xD;
         move->from = move->to;
         move->to = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &move->to, func_80071A94( target ) );
+        Btl_AddPos( &move->to, Btl_GetUnitOffset( target ) );
         if ( i == 0 ) {
             move->to.vx -= dx;
             move->to.vy -= dy;
@@ -1251,7 +1251,7 @@ s32 func_8017ED20( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         move->left = 0xD;
         move->from = move->to;
         move->to = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &move->to, func_80071A94( target ) );
+        Btl_AddPos( &move->to, Btl_GetUnitOffset( target ) );
         if ( i == 0 ) {
             move->to.vx += dx;
             move->to.vy += dy;
@@ -1279,7 +1279,7 @@ s32 func_8017ED20( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         move->left = 0x18;
         move->from = move->to;
         move->to = Btl_GetUnitMove( unit )->pos;
-        Btl_AddPos( &move->to, func_80071AA4( unit ) );
+        Btl_AddPos( &move->to, Btl_GetUnitAim( unit ) );
         if ( i == 0 ) {
             move->to.vx += func_80071AE8( unit );
             move->to.vy -= func_80071AF4( unit );
@@ -1296,7 +1296,7 @@ s32 func_8017ED20( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         move->frames = 8;
         move->left = ( i ^ 1 ) * 3 + 8;
         move->from = Btl_GetUnitMove( unit )->pos;
-        Btl_AddPos( &move->from, func_80071AA4( unit ) );
+        Btl_AddPos( &move->from, Btl_GetUnitAim( unit ) );
         live = 1;
         if ( i == rec->count - 1 ) {
             *flags |= 0x80;
@@ -1364,7 +1364,7 @@ void func_8017F4D8( btlEffect_t *rec, s32 i, btlEffectEntry_t *entry,
 ================
 func_8017F7A0
 
-Entry step: at step 1 places the entry at unit's place plus its func_80071AA4 offset as a
+Entry step: at step 1 places the entry at unit's place plus its Btl_GetUnitAim offset as a
 0x20-frame move, and the last entry sets bit 0x80 of the record's flags and moves the record
 on; at step 2 drops the entry. Then, at any step, moves the entry's start to where it is and
 turns its model (func_8017D2EC, 0x800, 0x800, 0). Returns 1 while the entry lives (nothing for
@@ -1386,7 +1386,7 @@ s32 func_8017F7A0( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         move->frames = 0x20;
         move->left = 0x20;
         move->from = Btl_GetUnitMove( unit )->pos;
-        Btl_AddPos( &move->from, func_80071AA4( unit ) );
+        Btl_AddPos( &move->from, Btl_GetUnitAim( unit ) );
         if ( i == rec->count - 1 ) {
             *flags |= 0x80;
             rec->step++;

@@ -33,11 +33,11 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     switch ( unit->step ) {
     case 0:
         unit->step++;
-        func_8006D258( 1, 0xB, ctx );
+        Btl_SetObjFlags( 1, 0xB, ctx );
         obj->view.scale.vx = 0;
         obj->view.scale.vy = 0;
         obj->view.scale.vz = 0;
-        func_8006DCA0( ctx, 0xB, D_8017DA94[D_8017DAF4][0], 4 );
+        Btl_PlayAnim( ctx, 0xB, D_8017DA94[D_8017DAF4][0], 4 );
         if ( !D_8017DAF4 ) {
             func_8017C610( ctx, obj, D_8017DAF4 );
             setVector( &obj->view.trans, 0, -0x64, -0xFA );
@@ -47,7 +47,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         break;
     case 1:
-        func_8006DCEC( ctx, 0xB, 1 );
+        Btl_SetAnimDone( ctx, 0xB, 1 );
         obj->view.trans.vy -= 10;
         obj->view.scale.vx += 0x100;
         obj->view.scale.vy += 0x100;
@@ -59,7 +59,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             } else {
                 func_8017C730( ctx, obj );
             }
-            func_8006DCEC( ctx, 0xB, 0 );
+            Btl_SetAnimDone( ctx, 0xB, 0 );
         }
         break;
     case 2:
@@ -103,7 +103,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( obj->anim.flags & 0x1 ) {
             anim = D_8017DA94[D_8017DAF4][unit->step - 1];
             if ( anim >= 0 ) {
-                func_8006DCA0( ctx, 0xB, anim, 4 );
+                Btl_PlayAnim( ctx, 0xB, anim, 4 );
                 unit->step++;
             } else {
                 unit->step = 5;

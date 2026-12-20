@@ -24,7 +24,7 @@ s32 func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 n )
         entries[i].flags = 2;
         entries[i].unk_1 = 0x4F;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
         entries[i].move.from.vy = 0;
         entries[i].move.left = 8;
     }
@@ -100,7 +100,7 @@ s32 func_8017C328( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 kind,
         entries[i].unk_1 = kind;
         entries[i].unk_3 = 0;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
         entries[i].move.from.vy -= 0x800 + func_80071AF4( target );
         entries[i].move.left = i * 2;
     }
@@ -134,7 +134,7 @@ s32 func_8017C488( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 kind,
         entries[i].flags = 2;
         entries[i].unk_1 = kind;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
         entries[i].move.left = 240;
     }
     id = func_800A1C6C( ctx, 0x193, 1, entries );
@@ -168,7 +168,7 @@ s32 func_8017C5C4( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 arg3 )
         entries[i].unk_1 = kind;
         entries[i].unk_3 = 0;
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( unit ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
         entries[i].move.from.vy -= 0x800 + func_80071AF4( unit );
         entries[i].move.left = i * 2;
     }
@@ -201,7 +201,7 @@ s32 func_8017C704( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 count, s32 arg4
         entries[i].flags = 4;
         entries[i].unk_1 = kind;
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( unit ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
     }
     for ( i = 0; i < count; i++ ) {
         id = func_800A1C6C( ctx, 0x195, 16, entries );
@@ -275,7 +275,7 @@ s32 func_8017C9A8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].flags = 2;
         entries[i].unk_1 = 0x53;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
         entries[i].move.from.vy = 0;
     }
     id = func_800A1C6C( ctx, 0x196, 1, entries );
@@ -308,7 +308,7 @@ void func_8017CAF0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].flags = 4;
         entries[i].unk_1 = 0x3B;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
         entries[i].move.from.vy = 0;
     }
     id = func_800A1C6C( ctx, 0x197, 16, entries );
@@ -498,11 +498,11 @@ s32 func_8017CFD4( btlCtx_t *ctx, btlUnit_t *unit )
             D_8017FCD4[i].unk_4 = rand() % 4096;
             D_8017FCD4[i].unk_6 = i + rand() % 10;
         }
-        func_8017CD74( lines, 64, func_80071AAC( target ) );
+        func_8017CD74( lines, 64, Btl_GetUnitObj( target ) );
         break;
     case 1:
         lines = btlLineSets->lines;
-        func_8017CD74( lines, 64, func_80071AAC( target ) );
+        func_8017CD74( lines, 64, Btl_GetUnitObj( target ) );
         for ( i = 0; i < 64; i++ ) {
             if ( D_8017FCD4[i].unk_2 == 0 ) {
                 D_8017FCD4[i].unk_0 = rand() % 50 + 100;
@@ -1191,7 +1191,7 @@ s32 func_8017EA80( btlCtx_t *ctx, btlEffect_t *rec )
                         live++;
                     }
                 } else if ( rec->step == 3 ) {
-                    if ( func_80071AAC( target )->flags & 0x20 ) {
+                    if ( Btl_GetUnitObj( target )->flags & 0x20 ) {
                         live++;
                     }
                 } else if ( rec->step == 4 ) {
@@ -1218,7 +1218,7 @@ s32 func_8017EA80( btlCtx_t *ctx, btlEffect_t *rec )
             if ( rec->step == 2 ) {
                 if ( target->chr && target->hp
                      && !Btl_IsMagicBlocked( ctx, btlEffectArgs[rec - btlEffects].unit ) ) {
-                    func_80088B88( ctx, func_80071C04( target ), 4, func_80071BF8( target ) );
+                    func_80088B88( ctx, Btl_GetUnitObjId( target ), 4, Btl_GetUnitSlot( target ) );
                 } else {
                     rec->step++;
                 }

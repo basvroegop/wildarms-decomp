@@ -47,7 +47,7 @@ void func_800964DC( menuWindow_t *win )
 func_80096504
 
 Window handler 3 (update): the four commands of the current party member (bits of its
-gameState.unk_414 entry; no more than the unit's unk_FA). A pick sets the unit's unk_F9 and
+gameState.unk_414 entry; no more than the unit's forceLevel). A pick sets the unit's force and
 the result by command and member; the help text of the command under the cursor (forceHelp)
 ================
 */
@@ -68,7 +68,7 @@ s32 func_80096504( menuWindow_t *win )
     id = partyList.ids[menuState->slot];
     unit = &btlCtx->party->unit[id];
     win->panel.rect.x = 88;
-    unit->unk_FB = ( win->cursor[0] + 1 ) * 25;
+    unit->forceCost = ( win->cursor[0] + 1 ) * 25;
     D_800D2CB4 &= ~0x2;
     prev = win->cursor[0];
     ch = &gameState.chars[id];
@@ -81,8 +81,8 @@ s32 func_80096504( menuWindow_t *win )
         }
         break;
     case 1:
-        if ( ( cmds->unk_0 >> win->cursor[0] & 1 ) && win->cursor[0] < unit->unk_FA ) {
-            unit->unk_F9 = win->cursor[0] + 1;
+        if ( ( cmds->unk_0 >> win->cursor[0] & 1 ) && win->cursor[0] < unit->forceLevel ) {
+            unit->force = win->cursor[0] + 1;
             switch ( win->cursor[0] ) {
             case 0:
                 Snd_Play( 1 );
@@ -107,8 +107,8 @@ s32 func_80096504( menuWindow_t *win )
                     result = WINR_CLOSE | WINR_ACTION;
                     Snd_Play( 1 );
                 } else {
-                    unit->unk_F9 = 0;
-                    unit->unk_FB = 0;
+                    unit->force = 0;
+                    unit->forceCost = 0;
                     Snd_Play( 3 );
                 }
                 break;
@@ -133,8 +133,8 @@ s32 func_80096504( menuWindow_t *win )
                         result = WINR_CLOSE | WINR_ACTION;
                         Snd_Play( 1 );
                     } else {
-                        unit->unk_F9 = 0;
-                        unit->unk_FB = 0;
+                        unit->force = 0;
+                        unit->forceCost = 0;
                         Snd_Play( 3 );
                     }
                     break;
@@ -164,8 +164,8 @@ s32 func_80096504( menuWindow_t *win )
         break;
     case 2:
         result = WINR_CLOSE;
-        unit->unk_F9 = 0;
-        unit->unk_FB = 0;
+        unit->force = 0;
+        unit->forceCost = 0;
         break;
     case 0:
     case 3:
@@ -190,7 +190,7 @@ func_8009693C
 
 Window handler 4 (draw): the icons and names of the four commands of the current party member
 (func_80096504). A command it lacks shows forceNames[12]; a command it has is grey (6) when its
-tool is missing (command 1, or 2 of member 2) or it is past the unit's unk_FA, else in the text
+tool is missing (command 1, or 2 of member 2) or it is past the unit's forceLevel, else in the text
 colour textColour. In mode 400 it also draws the cursor box on the selected row
 ================
 */
@@ -223,7 +223,7 @@ void func_8009693C( menuWindow_t *win, u_long *ot )
                     Menu_Printf( 22, i * 16 + 11, 6, 0, forceNames[id * 4 + i] );
                 } else {
                     colour = 6;
-                    if ( i < ctx->party->unit[id].unk_FA ) {
+                    if ( i < ctx->party->unit[id].forceLevel ) {
                         colour = textColour;
                     }
                     Menu_Printf( 22, i * 16 + 11, colour, 0, forceNames[id * 4 + i] );
@@ -799,7 +799,7 @@ D_800CA530 handler 1
 */
 s32 func_80097CA0( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    if ( func_80097B30( unit->def->unk_58, 10 ) ) {
+    if ( func_80097B30( unit->def->level, 10 ) ) {
         D_800DD450[0] = 50;
         D_800DD450[1] = 75;
     }
@@ -818,7 +818,7 @@ s32 func_80097CEC( btlCtx_t *ctx, btlUnit_t *unit )
     s32 ok;
 
     ok = 0;
-    if ( func_80097B30( unit->def->unk_58, 2 ) ) {
+    if ( func_80097B30( unit->def->level, 2 ) ) {
         ok = func_80097BD0( unit, 0, 50 );
     }
     return ok;
@@ -830,7 +830,7 @@ func_80097D48
 
 D_800CA530 handler 3: lists the party ids, shuffles them and sorts them by the characters'
 unk_4 (lowest first); then, from the first (three times in four, or with one) or else the
-second, gives the unit's command the first of them func_8006F804 accepts (unk_6, flag 0x1 of
+second, gives the unit's command the first of them Btl_IsStandingAt accepts (unk_6, flag 0x1 of
 unk_3)
 ================
 */
@@ -869,7 +869,7 @@ s32 func_80097D48( btlCtx_t *ctx, btlUnit_t *unit )
         j = 1;
     }
     for ( i = j; i < n; i++ ) {
-        if ( func_8006F804( ctx, 4, ids[i] ) ) {
+        if ( Btl_IsStandingAt( ctx, GROUP_PARTY, ids[i] ) ) {
             unit->cmd->targetSlot = ids[i];
             unit->cmd->unk_3 |= 1;
             break;
@@ -1028,8 +1028,8 @@ void func_80098264( btlCtx_t *ctx, btlUnit_t *unit )
 func_800982E0
 
 Picks the target slot (unk_6) of the unit's command unless it has one (flag 0x1 of unk_3): for
-group 4 (the party), func_8006F554's pick or the first of the shuffled party that
-func_8006F804 accepts; for the current group, half the time the current slot; else a random
+group 4 (the party), Btl_FindBadOmen's pick or the first of the shuffled party that
+Btl_IsStandingAt accepts; for the current group, half the time the current slot; else a random
 unit of the group
 ================
 */
@@ -1045,8 +1045,8 @@ void func_800982E0( btlCtx_t *ctx, btlUnit_t *unit )
         return;
     }
     if ( unit->cmd->targetGroup == GROUP_PARTY ) {
-        id = func_8006F554( ctx );
-        if ( id != -1 && func_8006F804( ctx, 4, id ) ) {
+        id = Btl_FindBadOmen( ctx );
+        if ( id != -1 && Btl_IsStandingAt( ctx, GROUP_PARTY, id ) ) {
             unit->cmd->targetSlot = id;
             return;
         }
@@ -1058,7 +1058,7 @@ void func_800982E0( btlCtx_t *ctx, btlUnit_t *unit )
         }
         for ( i = 0; i < partySize; i++ ) {
             id = ids[i];
-            if ( func_8006F804( ctx, 4, id ) ) {
+            if ( Btl_IsStandingAt( ctx, GROUP_PARTY, id ) ) {
                 unit->cmd->targetSlot = id;
                 return;
             }
@@ -1414,7 +1414,7 @@ s32 func_80098D48( s32 id )
 Btl_GetRuneIndex
 
 The unit's Guardian rune (equip[EQUIP_RUNE]) as a rune index, less ITEM_FIRST_RUNE; -1 for none
-and for the Castle, Life and Love runes, and for the Death rune while func_80072C58 holds
+and for the Castle, Life and Love runes, and for the Death rune while Btl_CountInstantUnits holds
 ================
 */
 s32 Btl_GetRuneIndex( btlUnit_t *unit )
@@ -1429,7 +1429,7 @@ s32 Btl_GetRuneIndex( btlUnit_t *unit )
     case ITEM_LOVE_RUNE:
         break;
     case ITEM_DEATH_RUNE:
-        if ( func_80072C58( btlCtx ) ) {
+        if ( Btl_CountInstantUnits( btlCtx ) ) {
             break;
         }
         // fall through
@@ -1471,7 +1471,7 @@ s32 func_80098E9C( s32 id )
 ================
 func_80098F48
 
-arg2 when the unit's unk_FA reaches it and bit arg2 - 1 of arg1 is set, else 0
+arg2 when the unit's forceLevel reaches it and bit arg2 - 1 of arg1 is set, else 0
 ================
 */
 s32 func_80098F48( btlUnit_t *unit, s32 arg1, s32 arg2 )
@@ -1479,7 +1479,7 @@ s32 func_80098F48( btlUnit_t *unit, s32 arg1, s32 arg2 )
     s32 ret;
 
     ret = 0;
-    if ( unit->unk_FA >= arg2 ) {
+    if ( unit->forceLevel >= arg2 ) {
         ret = ( arg1 >> ( arg2 - 1 ) ) & 1 ? arg2 : 0;
     }
     return ret;
@@ -1500,7 +1500,7 @@ s32 func_80098F78( btlCtx_t *ctx, s32 arg1, s32 arg2, s32 arg3, s32 id, s32 entr
     ok = 0;
     slot = func_80098E9C( entry );
     if ( slot >= 0 ) {
-        func_80072B9C( ctx, arg1, arg2, arg3, id, entry, slot, 0 );
+        Btl_SetItemCmd( ctx, arg1, arg2, arg3, id, entry, slot, 0 );
         ok = 1;
     }
     return ok;
@@ -1598,7 +1598,7 @@ s32 func_800992A8( btlCtx_t *ctx, btlUnit_t *target, s32 arg2, s32 id, s32 arg4,
 func_80099324
 
 Unless ret is set, for a unit whose rune is ITEM_LOVE_RUNE: by bits of the gameState.unk_414
-entry (func_80098F48), sets the command of the unit at arg2, arg4 (func_80072BE0, func_80072C18):
+entry (func_80098F48), sets the command of the unit at arg2, arg4 (Btl_SetGuardianCmd, Btl_SetForce):
 0x27 from bit 3 of entry 2 for arg2 2, else 0x12 from bit 2 of entry arg2; then 2
 ================
 */
@@ -1609,12 +1609,12 @@ s32 func_80099324( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 id, s32 arg4,
 
     if ( ret == 0 && unit->chr->equip[EQUIP_RUNE] == ITEM_LOVE_RUNE ) {
         if ( arg2 == 2 && ( n = func_80098F48( unit, gameState.unk_414[2].unk_0, 3 ) ) != 0 ) {
-            func_80072BE0( ctx, 2, arg4, 0x27 );
-            func_80072C18( ctx, 2, n - 1 );
+            Btl_SetGuardianCmd( ctx, 2, arg4, 0x27 );
+            Btl_SetForce( ctx, 2, n - 1 );
             ret = 2;
         } else if ( ( n = func_80098F48( unit, gameState.unk_414[arg2].unk_0, 2 ) ) != 0 ) {
-            func_80072BE0( ctx, arg2, arg4, 0x12 );
-            func_80072C18( ctx, arg2, n - 1 );
+            Btl_SetGuardianCmd( ctx, arg2, arg4, 0x12 );
+            Btl_SetForce( ctx, arg2, n - 1 );
             ret = 2;
         }
     }
@@ -1626,7 +1626,7 @@ s32 func_80099324( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 id, s32 arg4,
 func_80099430
 
 Unless ret is set, for a unit whose rune is ITEM_LIFE_RUNE: by bits of the gameState.unk_414
-entry (func_80098F48), sets the command of the unit at arg2, arg4 (func_80072BE0, func_80072C18):
+entry (func_80098F48), sets the command of the unit at arg2, arg4 (Btl_SetGuardianCmd, Btl_SetForce):
 0x25 from bit 3 of entry 2 for arg2 2, else 0x10 from bit 2 of entry arg2; then 2
 ================
 */
@@ -1637,12 +1637,12 @@ s32 func_80099430( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 id, s32 arg4,
 
     if ( ret == 0 && unit->chr->equip[EQUIP_RUNE] == ITEM_LIFE_RUNE ) {
         if ( arg2 == 2 && ( n = func_80098F48( unit, gameState.unk_414[2].unk_0, 3 ) ) != 0 ) {
-            func_80072BE0( ctx, 2, arg4, 0x25 );
-            func_80072C18( ctx, 2, n - 1 );
+            Btl_SetGuardianCmd( ctx, 2, arg4, 0x25 );
+            Btl_SetForce( ctx, 2, n - 1 );
             ret = 2;
         } else if ( ( n = func_80098F48( unit, gameState.unk_414[arg2].unk_0, 2 ) ) != 0 ) {
-            func_80072BE0( ctx, arg2, arg4, 0x10 );
-            func_80072C18( ctx, arg2, n - 1 );
+            Btl_SetGuardianCmd( ctx, arg2, arg4, 0x10 );
+            Btl_SetForce( ctx, arg2, n - 1 );
             ret = 2;
         }
     }
@@ -1673,7 +1673,7 @@ void func_800995D8(void) {
 ================
 func_800995E0
 
-Starts the unit's turn (func_8006DE08) and, without state bits 3, 8, 4 or 22, picks its
+Starts the unit's turn (Btl_ClearCmds) and, without state bits 3, 8, 4 or 22, picks its
 command by its unk_0: func_8009A6B4, func_8009BA8C (8ACEC) or func_8009D6A0 (8B14C). R36: an
 implicit-int definition that falls off its end, as retail does: it keeps $v0 live at the exits
 (the early-out branch leaves its delay slot empty), so it is written s32 with no return value
@@ -1681,7 +1681,7 @@ implicit-int definition that falls off its end, as retail does: it keeps $v0 liv
 */
 s32 func_800995E0( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    func_8006DE08( 0, 4, unit->slot );
+    Btl_ClearCmds( 0, 4, unit->slot );
     if ( Btl_TestBit( unit->stateBits, UST_NULLIFY ) || Btl_TestBit( unit->stateBits, UST_SLEEP )
          || Btl_TestBit( unit->stateBits, UST_CONFUSION ) || Btl_TestBit( unit->stateBits, UST_RAGE ) ) {
         return;
@@ -1703,10 +1703,10 @@ s32 func_800995E0( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 func_800996D8
 
-Picks the command of a unit without its own picker (func_8006F330, 5BA18): none with state bit
-3 or 8; with bit 4, or bit 22 and no command yet, an attack on the unit func_80071C48 picks;
+Picks the command of a unit without its own picker (Btl_AutoCmd, 5BA18): none with state bit
+3 or 8; with bit 4, or bit 22 and no command yet, an attack on the unit Btl_PickUnitByHp picks;
 else by the unit's unk_0: func_8009A784, func_8009BBFC (8ACEC) or func_8009D6CC (8B14C).
-R36: an implicit-int definition that falls off its end, as retail does: func_8006F330 returns
+R36: an implicit-int definition that falls off its end, as retail does: Btl_AutoCmd returns
 what is left in $v0
 ================
 */
@@ -1719,14 +1719,14 @@ s32 func_800996D8( btlCtx_t *ctx, btlUnit_t *unit )
         return;
     }
     if ( Btl_TestBit( unit->stateBits, UST_CONFUSION ) ) {
-        func_80071C48( ctx, &group, &slot, 0 );
-        func_80072AF0( ctx, unit->slot, 0, group, slot );
+        Btl_PickUnitByHp( ctx, &group, &slot, 0 );
+        Btl_SetAttackCmd( ctx, unit->slot, 0, group, slot );
         return;
     }
     if ( Btl_TestBit( unit->stateBits, UST_RAGE ) ) {
         if ( unit->cmd->kind == 0 ) {
-            func_80071C48( ctx, &group, &slot, 0 );
-            func_80072AF0( ctx, unit->slot, 0, group, slot );
+            Btl_PickUnitByHp( ctx, &group, &slot, 0 );
+            Btl_SetAttackCmd( ctx, unit->slot, 0, group, slot );
         }
         return;
     }
@@ -1755,7 +1755,7 @@ As func_8009A8E8, for the party's unit 0 and the percentages D_800CA5F8
 s32 func_80099810( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     s32 kind = unit->chr->autoBattle - 1;
-    btlUnit_t *target = func_800729F8( 0 );
+    btlUnit_t *target = Btl_GetCharUnit( 0 );
 
     if ( target == NULL || D_800CA5F8[kind] == 0 ) {
         return 0;
@@ -1766,13 +1766,13 @@ s32 func_80099810( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     if ( func_80098E9C( 2 ) >= 0 || func_80098E9C( 1 ) >= 0 || func_80098E9C( 0 ) >= 0 ) {
         return 0;
     }
-    if ( func_800729F8( 2 ) == NULL ) {
+    if ( Btl_GetCharUnit( 2 ) == NULL ) {
         return 0;
     }
-    if ( func_800729F8( 2 )->mp < spellDefs[5].cost ) {
+    if ( Btl_GetCharUnit( 2 )->mp < spellDefs[5].cost ) {
         return 0;
     }
-    func_80072B28( ctx, arg2, arg3 );
+    Btl_SetDefendCmd( ctx, arg2, arg3 );
     func_8007EF14( ctx, arg2 );
     return 1;
 }
@@ -1817,7 +1817,7 @@ s32 func_80099954( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         if ( kind != 2 || !func_8003050C( id ) ) {
             continue;
         }
-        target = func_800729F8( id );
+        target = Btl_GetCharUnit( id );
         if ( target == NULL || target->hp != 0 ) {
             continue;
         }
@@ -1834,7 +1834,7 @@ s32 func_80099954( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         if ( !func_8003050C( id ) ) {
             continue;
         }
-        target = func_800729F8( id );
+        target = Btl_GetCharUnit( id );
         if ( target == NULL ) {
             continue;
         }
@@ -1863,7 +1863,7 @@ s32 func_80099954( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 func_80099BF4
 
 As func_8009AF2C, for character 0's list (func_800987B8), taking its first entry: masks 4, 1
-and 2 when func_8006E36C is 1; else mask 2 (with at least two units, ctx->groups.count), mask 1, and
+and 2 when Btl_CountMonsters is 1; else mask 2 (with at least two units, ctx->groups.count), mask 1, and
 mask 4 when the Btl_GetRuneIndex slot gives no command. The target comes from the bits and the
 mask (element) of id's armDefs record; id is dropped when no unit fits. With an id, also the
 command of list entry 4 (else 1)
@@ -1886,7 +1886,7 @@ s32 func_80099BF4( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     entry = -1;
     list = gameState.unk_414[arg2].unk_0;
     cmd = -1;
-    if ( func_8006E36C() == 1 ) {
+    if ( Btl_CountMonsters() == 1 ) {
         if ( func_800987B8( 4 ) > 0 ) {
             id = D_8010E6C0[0];
         }
@@ -1944,25 +1944,25 @@ s32 func_80099BF4( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                 id = -1;
             }
         } else if ( armDefs[id].unk_4_2 & 1 ) {
-            if ( func_800724FC( ctx, &group, &slot, mask ) != NULL ) {
+            if ( Btl_PickWeakUnit( ctx, &group, &slot, mask ) != NULL ) {
                 slot = -1;
             } else {
-                func_80071EAC( ctx, &group );
-                if ( !func_80072488( ctx, group, mask ) ) {
+                Btl_PickGroup( ctx, &group );
+                if ( !Btl_GroupIgnores( ctx, group, mask ) ) {
                     slot = -1;
                 } else {
                     id = -1;
                 }
             }
-        } else if ( func_800724FC( ctx, &group, &slot, mask ) == NULL ) {
-            if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) != NULL ) {
+        } else if ( Btl_PickWeakUnit( ctx, &group, &slot, mask ) == NULL ) {
+            if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) != NULL ) {
                 id = -1;
             } else {
-                func_80071EAC( ctx, &group );
-                if ( func_80072488( ctx, group, mask ) ) {
+                Btl_PickGroup( ctx, &group );
+                if ( Btl_GroupIgnores( ctx, group, mask ) ) {
                     id = -1;
                 } else {
-                    func_80072D1C( ctx, group, &slot );
+                    Btl_PickLowestHp( ctx, group, &slot );
                 }
             }
         }
@@ -1972,22 +1972,22 @@ s32 func_80099BF4( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         if ( entry == 0 ) {
             entry = func_80098F48( unit, list, 1 );
         }
-        func_80072B5C( ctx, arg2, arg3, group, slot, id, func_80098998( id ) );
+        Btl_SetSkillCmd( ctx, arg2, arg3, group, slot, id, func_80098998( id ) );
         ret = 3;
     } else if ( cmd >= 0 ) {
-        func_80072BE0( ctx, arg2, arg3, cmd );
+        Btl_SetGuardianCmd( ctx, arg2, arg3, cmd );
         ret = 4;
     } else {
-        if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+        if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
             ret = 1;
         } else {
-            func_80071C48( ctx, &group, &slot, 0 );
+            Btl_PickUnitByHp( ctx, &group, &slot, 0 );
             ret = 2;
         }
-        func_80072AF0( ctx, arg2, arg3, group, slot );
+        Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
     }
     if ( entry > 0 ) {
-        func_80072C18( ctx, arg2, entry - 1 );
+        Btl_SetForce( ctx, arg2, entry - 1 );
     }
     return ret;
 }
@@ -1999,7 +1999,7 @@ u8 D_800CA624[] = { 4, 1, 2, 0 };
 func_8009A078
 
 As func_80099BF4, with the list scans of D_800CA624: first the entry of each mask whose target
-(the mask element of its armDefs record) func_800724FC finds, then the first entry of any mask,
+(the mask element of its armDefs record) Btl_PickWeakUnit finds, then the first entry of any mask,
 then the command of the Btl_GetRuneIndex slot. The target comes from the bits of id's record
 ================
 */
@@ -2025,7 +2025,7 @@ s32 func_8009A078( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         n = func_800987B8( D_800CA624[i] );
         for ( j = 0; j < n; j++ ) {
             id = D_8010E6C0[j];
-            if ( func_800724FC( ctx, &group, &slot, armDefs[id].element ) ) {
+            if ( Btl_PickWeakUnit( ctx, &group, &slot, armDefs[id].element ) ) {
                 i = 3;
                 break;
             }
@@ -2064,24 +2064,24 @@ s32 func_8009A078( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                 id = -1;
             }
         } else if ( armDefs[id].unk_4_2 & 1 ) {
-            if ( func_800724FC( ctx, &group, &slot, mask ) != NULL ) {
+            if ( Btl_PickWeakUnit( ctx, &group, &slot, mask ) != NULL ) {
                 slot = -1;
             } else {
-                func_80071EAC( ctx, &group );
-                if ( !func_80072488( ctx, group, mask ) ) {
+                Btl_PickGroup( ctx, &group );
+                if ( !Btl_GroupIgnores( ctx, group, mask ) ) {
                     slot = -1;
                 } else {
                     id = -1;
                 }
             }
-        } else if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) != NULL ) {
+        } else if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) != NULL ) {
             id = -1;
-        } else if ( func_800724FC( ctx, &group, &slot, mask ) == NULL ) {
-            func_80071EAC( ctx, &group );
-            if ( func_80072488( ctx, group, mask ) ) {
+        } else if ( Btl_PickWeakUnit( ctx, &group, &slot, mask ) == NULL ) {
+            Btl_PickGroup( ctx, &group );
+            if ( Btl_GroupIgnores( ctx, group, mask ) ) {
                 id = -1;
             } else {
-                func_80072D1C( ctx, group, &slot );
+                Btl_PickLowestHp( ctx, group, &slot );
             }
         }
     }
@@ -2090,22 +2090,22 @@ s32 func_8009A078( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         if ( entry == 0 ) {
             entry = func_80098F48( unit, list, 1 );
         }
-        func_80072B5C( ctx, arg2, arg3, group, slot, id, func_80098998( id ) );
+        Btl_SetSkillCmd( ctx, arg2, arg3, group, slot, id, func_80098998( id ) );
         ret = 3;
     } else if ( cmd >= 0 ) {
-        func_80072BE0( ctx, arg2, arg3, cmd );
+        Btl_SetGuardianCmd( ctx, arg2, arg3, cmd );
         ret = 4;
     } else {
-        if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+        if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
             ret = 1;
         } else {
-            func_80071C48( ctx, &group, &slot, 0 );
+            Btl_PickUnitByHp( ctx, &group, &slot, 0 );
             ret = 2;
         }
-        func_80072AF0( ctx, arg2, arg3, group, slot );
+        Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
     }
     if ( entry > 0 ) {
-        func_80072C18( ctx, arg2, entry - 1 );
+        Btl_SetForce( ctx, arg2, entry - 1 );
     }
     return ret;
 }
@@ -2114,7 +2114,7 @@ s32 func_8009A078( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 ================
 func_8009A490
 
-Kind 2 of func_8009A784: func_80099BF4 when func_80072048 finds a unit of at least the unit's
+Kind 2 of func_8009A784: func_80099BF4 when Btl_PickUnitByLevel finds a unit of at least the unit's
 unk_4->unk_2 + 5, else func_8009A078
 ================
 */
@@ -2124,7 +2124,7 @@ s32 func_8009A490( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     s16 slot;
     s32 ret;
 
-    if ( func_80072048( ctx, &group, &slot, unit->chr->level + 5 ) ) {
+    if ( Btl_PickUnitByLevel( ctx, &group, &slot, unit->chr->level + 5 ) ) {
         ret = func_80099BF4( ctx, unit, arg2, arg3, 1 );
     } else {
         ret = func_8009A078( ctx, unit, arg2, arg3, 1 );
@@ -2136,9 +2136,9 @@ s32 func_8009A490( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 ================
 func_8009A534
 
-Kind 3 of func_8009A784: func_8009A078 when the unit func_80071C48 picks has an unk_8->unk_58
-of at least the unit's unk_4->unk_2 + 5; else an attack on a unit of the unit's unk_F0 mask
-(func_800724FC), or on the one func_80071C48 picks
+Kind 3 of func_8009A784: func_8009A078 when the unit Btl_PickUnitByHp picks has a def->level
+of at least the unit's unk_4->unk_2 + 5; else an attack on a unit of the unit's attackElements mask
+(Btl_PickWeakUnit), or on the one Btl_PickUnitByHp picks
 ================
 */
 s32 func_8009A534( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
@@ -2147,14 +2147,14 @@ s32 func_8009A534( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     s16 slot;
     btlUnit_t *target;
 
-    target = func_80071C48( ctx, &group, &slot, 0 );
-    if ( target->def->unk_58 >= unit->chr->level + 5 ) {
+    target = Btl_PickUnitByHp( ctx, &group, &slot, 0 );
+    if ( target->def->level >= unit->chr->level + 5 ) {
         return func_8009A078( ctx, unit, arg2, arg3, 1 );
     }
-    if ( !func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
-        func_80071C48( ctx, &group, &slot, 0 );
+    if ( !Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
+        Btl_PickUnitByHp( ctx, &group, &slot, 0 );
     }
-    func_80072AF0( ctx, arg2, arg3, group, slot );
+    Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
     return 1;
 }
 
@@ -2162,8 +2162,8 @@ s32 func_8009A534( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 ================
 func_8009A620
 
-Kind 4 of func_8009A784: an attack on a unit of the unit's unk_F0 mask (func_800724FC), or on
-the one func_80071C48 picks
+Kind 4 of func_8009A784: an attack on a unit of the unit's attackElements mask (Btl_PickWeakUnit), or on
+the one Btl_PickUnitByHp picks
 ================
 */
 s32 func_8009A620( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
@@ -2171,10 +2171,10 @@ s32 func_8009A620( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     s16 group;
     s16 slot;
 
-    if ( !func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
-        func_80071C48( ctx, &group, &slot, 0 );
+    if ( !Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
+        Btl_PickUnitByHp( ctx, &group, &slot, 0 );
     }
-    func_80072AF0( ctx, arg2, arg3, group, slot );
+    Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
     return 1;
 }
 
@@ -2200,12 +2200,12 @@ void func_8009A6B4( btlCtx_t *ctx, btlUnit_t *unit )
     }
     n = func_8009A078( ctx, unit, 0, 0, 0 );
     unit->cmds[0].kind = 0;
-    unit->unk_FB = 0;
-    unit->unk_F9 = 0;
+    unit->forceCost = 0;
+    unit->force = 0;
     if ( n == kind && !Btl_TestBit( unit->stateBits, 43 ) ) {
         n = func_80098F48( unit, gameState.unk_414[0].unk_0, 3 );
         if ( n != 0 ) {
-            func_80072C18( ctx, 0, n - 1 );
+            Btl_SetForce( ctx, 0, n - 1 );
         }
     }
 }
@@ -2214,7 +2214,7 @@ void func_8009A6B4( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 func_8009A784
 
-Picks the command of a unit of kind unk_4->autoBattle unless it has one (unk_0 2) or its unk_F9 is
+Picks the command of a unit of kind unk_4->autoBattle unless it has one (unk_0 2) or its force is
 3: func_80099954 first, then by the kind func_80099BF4, func_8009A078, func_8009A490,
 func_8009A534 or func_8009A620
 ================
@@ -2225,7 +2225,7 @@ void func_8009A784( btlCtx_t *ctx, btlUnit_t *unit )
     s32 arg2;
     s32 arg3;
 
-    if ( unit->cmd->kind == 2 || unit->unk_F9 == 3 ) {
+    if ( unit->cmd->kind == 2 || unit->force == 3 ) {
         return;
     }
     arg2 = 0;
@@ -2267,7 +2267,7 @@ func_8009BE4C, 8B14C)
 s32 func_8009A8E8( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     s32 kind = unit->chr->autoBattle - 1;
-    btlUnit_t *target = func_800729F8( 1 );
+    btlUnit_t *target = Btl_GetCharUnit( 1 );
 
     if ( target == NULL || D_800CA628[kind] == 0 ) {
         return 0;
@@ -2278,13 +2278,13 @@ s32 func_8009A8E8( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     if ( func_80098E9C( 2 ) >= 0 || func_80098E9C( 1 ) >= 0 || func_80098E9C( 0 ) >= 0 ) {
         return 0;
     }
-    if ( func_800729F8( 2 ) == NULL ) {
+    if ( Btl_GetCharUnit( 2 ) == NULL ) {
         return 0;
     }
-    if ( func_800729F8( 2 )->mp < spellDefs[5].cost ) {
+    if ( Btl_GetCharUnit( 2 )->mp < spellDefs[5].cost ) {
         return 0;
     }
-    func_80072B28( ctx, arg2, arg3 );
+    Btl_SetDefendCmd( ctx, arg2, arg3 );
     func_8007EF14( ctx, arg2 );
     return 1;
 }
@@ -2302,7 +2302,7 @@ s16 D_800CA634[5][3] = {
 func_8009AA2C
 
 As func_80099954 for the party ids in the order D_800D28C8, with entry 4 of character 1's list
-(func_800989F0) tried before entry 7 or func_800992A8; then, unless the unit's unk_F9 or arg4 is
+(func_800989F0) tried before entry 7 or func_800992A8; then, unless the unit's force or arg4 is
 set, a command from bit 1 of the gameState.unk_414 entry of arg2
 ================
 */
@@ -2327,7 +2327,7 @@ s32 func_8009AA2C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         if ( kind != 2 || !func_8003050C( id ) ) {
             continue;
         }
-        target = func_800729F8( id );
+        target = Btl_GetCharUnit( id );
         if ( target == NULL || target->hp != 0 ) {
             continue;
         }
@@ -2344,7 +2344,7 @@ s32 func_8009AA2C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         if ( !func_8003050C( id ) ) {
             continue;
         }
-        target = func_800729F8( id );
+        target = Btl_GetCharUnit( id );
         if ( target == NULL ) {
             continue;
         }
@@ -2360,7 +2360,7 @@ s32 func_8009AA2C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
             n = func_800989F0( 16 );
             for ( j = 0; j < n; j++ ) {
                 if ( D_8010E6C0[j] == 4 ) {
-                    func_80072B5C( ctx, arg2, arg3, 4, id, 4, func_80098B30( 4 ) );
+                    Btl_SetSkillCmd( ctx, arg2, arg3, 4, id, 4, func_80098B30( 4 ) );
                     ret = 3;
                 }
             }
@@ -2374,7 +2374,7 @@ s32 func_8009AA2C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                 for ( j = 0; j < n; j++ ) {
                     listId = D_8010E6C0[j];
                     if ( listId == 4 ) {
-                        func_80072B5C( ctx, arg2, arg3, 4, id, listId, func_80098B30( 4 ) );
+                        Btl_SetSkillCmd( ctx, arg2, arg3, 4, id, listId, func_80098B30( 4 ) );
                         ret = 3;
                     }
                 }
@@ -2386,10 +2386,10 @@ s32 func_8009AA2C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         }
     }
 
-    if ( ret != 0 && unit->unk_F9 == 0 && arg4 == 0 ) {
+    if ( ret != 0 && unit->force == 0 && arg4 == 0 ) {
         entry = func_80098F48( unit, gameState.unk_414[arg2].unk_0, 1 );
         if ( entry != 0 ) {
-            func_80072C18( ctx, arg2, entry - 1 );
+            Btl_SetForce( ctx, arg2, entry - 1 );
         }
     }
     return ret;
@@ -2400,7 +2400,7 @@ s32 func_8009AA2C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 func_8009AE34
 
 id, or -1 when its kind (id % 16) needs a target there is none of: kinds 14, 8 and 5 mask 9,
-kind 11 mask 3 (func_8007281C), kind 12 a group of the unit's unk_F0 mask (func_80072488)
+kind 11 mask 3 (Btl_PickOpenUnit), kind 12 a group of the unit's unk_F0 mask (Btl_GroupIgnores)
 ================
 */
 s16 func_8009AE34( btlCtx_t *ctx, btlUnit_t *unit, s16 id )
@@ -2411,16 +2411,16 @@ s16 func_8009AE34( btlCtx_t *ctx, btlUnit_t *unit, s16 id )
 
     kind = id % 16;
     if ( kind == 14 || kind == 8 || kind == 5 ) {
-        if ( func_8007281C( ctx, &group, &slot, 9 ) ) {
+        if ( Btl_PickOpenUnit( ctx, &group, &slot, 9 ) ) {
             id = -1;
         }
     } else if ( kind == 11 ) {
-        if ( func_8007281C( ctx, &group, &slot, 3 ) ) {
+        if ( Btl_PickOpenUnit( ctx, &group, &slot, 3 ) ) {
             id = -1;
         }
     } else if ( kind == 12 ) {
-        func_80071EAC( ctx, &group );
-        if ( func_80072488( ctx, group, unit->unk_F0 ) ) {
+        Btl_PickGroup( ctx, &group );
+        if ( Btl_GroupIgnores( ctx, group, unit->attackElements ) ) {
             id = -1;
         }
     }
@@ -2431,7 +2431,7 @@ s16 func_8009AE34( btlCtx_t *ctx, btlUnit_t *unit, s16 id )
 ================
 func_8009AF2C
 
-As func_8009B500, with the list scans in a fixed order: masks 4, 1 and 2 when func_8006E36C is 1;
+As func_8009B500, with the list scans in a fixed order: masks 4, 1 and 2 when Btl_CountMonsters is 1;
 else mask 2 (with at least two units, ctx->groups.count), mask 1, and mask 4 when the rune
 (Btl_GetRuneIndex) gives no command. A scan keeps the last entry when func_8009AE34 allows none, so only an
 empty list leaves id at -1. The target bits come from the record of id's kind (id % 16)
@@ -2454,7 +2454,7 @@ s32 func_8009AF2C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     entry = -1;
     cmd = -1;
     list = gameState.unk_414[arg2].unk_0;
-    if ( func_8006E36C() == 1 ) {
+    if ( Btl_CountMonsters() == 1 ) {
         n = func_800989F0( 4 );
         if ( n > 0 ) {
             for ( j = 0; j < n; j++ ) {
@@ -2546,40 +2546,40 @@ s32 func_8009AF2C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
             slot = -1;
             group = -1;
         } else if ( fastDrawDefs[kind].unk_4_2 & 1 ) {
-            func_80071EAC( ctx, &group );
+            Btl_PickGroup( ctx, &group );
             slot = -1;
-        } else if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+        } else if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
             if ( kind != 12 ) {
                 id = -1;
             }
         } else {
-            func_80071EAC( ctx, &group );
-            func_80072D1C( ctx, group, &slot );
+            Btl_PickGroup( ctx, &group );
+            Btl_PickLowestHp( ctx, group, &slot );
         }
     }
     if ( id >= 0 ) {
         if ( arg4 == 0 ) {
             entry = func_80098F48( unit, list, 1 );
         }
-        func_80072B5C( ctx, arg2, arg3, group, slot, id, func_80098B30( id ) );
+        Btl_SetSkillCmd( ctx, arg2, arg3, group, slot, id, func_80098B30( id ) );
         ret = 3;
     } else if ( cmd >= 0 ) {
-        func_80072BE0( ctx, arg2, arg3, cmd );
+        Btl_SetGuardianCmd( ctx, arg2, arg3, cmd );
         ret = 4;
     } else {
         if ( arg4 == 0 ) {
             entry = func_80098F48( unit, list, 3 );
         }
-        if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+        if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
             ret = 1;
         } else {
-            func_80071C48( ctx, &group, &slot, 0 );
+            Btl_PickUnitByHp( ctx, &group, &slot, 0 );
             ret = 2;
         }
-        func_80072AF0( ctx, arg2, arg3, group, slot );
+        Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
     }
     if ( entry > 0 ) {
-        func_80072C18( ctx, arg2, entry - 1 );
+        Btl_SetForce( ctx, arg2, entry - 1 );
     }
     return ret;
 }
@@ -2592,7 +2592,7 @@ func_8009B500
 
 Picks a command of character 1's list (func_800989F0) for the masks D_800CA654, the first entry
 func_8009AE34 allows, with its target by the bits of its fastDrawDefs record; else the command of
-the Btl_GetRuneIndex slot (func_80072BE0), else a plain one (func_80072AF0). Returns 3, 4, or 1
+the Btl_GetRuneIndex slot (Btl_SetGuardianCmd), else a plain one (Btl_SetAttackCmd). Returns 3, 4, or 1
 or 2 by how it found the target. Unless arg4 is set, also the command of the list entry of arg2
 (func_80098F48)
 ================
@@ -2640,40 +2640,40 @@ s32 func_8009B500( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
             slot = -1;
             group = -1;
         } else if ( fastDrawDefs[id].unk_4_2 & 1 ) {
-            func_80071EAC( ctx, &group );
+            Btl_PickGroup( ctx, &group );
             slot = -1;
-        } else if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+        } else if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
             if ( id != 12 ) {
                 id = -1;
             }
         } else {
-            func_80071EAC( ctx, &group );
-            func_80072D1C( ctx, group, &slot );
+            Btl_PickGroup( ctx, &group );
+            Btl_PickLowestHp( ctx, group, &slot );
         }
     }
     if ( id >= 0 ) {
         if ( arg4 == 0 ) {
             entry = func_80098F48( unit, list, 1 );
         }
-        func_80072B5C( ctx, arg2, arg3, group, slot, id, func_80098B30( id ) );
+        Btl_SetSkillCmd( ctx, arg2, arg3, group, slot, id, func_80098B30( id ) );
         ret = 3;
     } else if ( cmd >= 0 ) {
-        func_80072BE0( ctx, arg2, arg3, cmd );
+        Btl_SetGuardianCmd( ctx, arg2, arg3, cmd );
         ret = 4;
     } else {
         if ( arg4 == 0 ) {
             entry = func_80098F48( unit, list, 3 );
         }
-        if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
+        if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
             ret = 1;
         } else {
-            func_80071C48( ctx, &group, &slot, 0 );
+            Btl_PickUnitByHp( ctx, &group, &slot, 0 );
             ret = 2;
         }
-        func_80072AF0( ctx, arg2, arg3, group, slot );
+        Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
     }
     if ( entry > 0 ) {
-        func_80072C18( ctx, arg2, entry - 1 );
+        Btl_SetForce( ctx, arg2, entry - 1 );
     }
     return ret;
 }
@@ -2682,7 +2682,7 @@ s32 func_8009B500( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 ================
 func_8009B868
 
-func_8009AF2C when func_80072048 finds a unit of at least the unit's unk_4->unk_2 + 3, else
+func_8009AF2C when Btl_PickUnitByLevel finds a unit of at least the unit's unk_4->unk_2 + 3, else
 func_8009B500
 ================
 */
@@ -2691,7 +2691,7 @@ void func_8009B868( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4
     s16 group;
     s16 slot;
 
-    if ( func_80072048( ctx, &group, &slot, unit->chr->level + 3 ) ) {
+    if ( Btl_PickUnitByLevel( ctx, &group, &slot, unit->chr->level + 3 ) ) {
         func_8009AF2C( ctx, unit, arg2, arg3, 1 );
     } else {
         func_8009B500( ctx, unit, arg2, arg3, 1 );

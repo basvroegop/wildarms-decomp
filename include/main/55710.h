@@ -48,7 +48,7 @@ typedef struct {
     union {
         s32 word;           // the unit's unk_188, copied whole (Btl_InitGroups)
         u8  file[4];        // its four file ids, kind 4: the model, its second file, the second
-                            // model, the animation (62670's func_80073934)
+                            // model, the animation (62670's Btl_StateLoadMonsters)
     }       unk_0;
     s32     unk_4;          // unk_4..unk_C: the unit's start unk_158; unk_8 is raised to 0
     s32     unk_8;
@@ -62,11 +62,11 @@ typedef struct {
     UnkFileSlot_800D2FB0    unk_8C[4];
 } UnkFileGroup_800D2FB0;
 
-// the start of the battle file func_8006760C( 3, 0 ), which 62670's func_800735B4 keeps in
+// the start of the battle file func_8006760C( 3, 0 ), which 62670's Btl_StatePartyEnter keeps in
 // btlFile (invented name, R7; member names placeholders)
 typedef struct {
     u8      unk_0[0x6];     // func_80069CE0 reads bytes from the start
-    s16     unk_6;          // a count (Btl_InitGroups; 62670's func_80073934)
+    s16     unk_6;          // a count (Btl_InitGroups; 62670's Btl_StateLoadMonsters)
     u8      unk_8[0xC];
     s32     unk_14;         // x, y, z of the camera's two points (Btl_LoadCameraHome)
     s32     unk_18;
@@ -127,7 +127,7 @@ extern UnkNumCount_8006B530 D_800DCA40[11];   // .bss: per btlObjs record (func_
                                               // func_8006AC30)
 extern s32 D_800DCA58[12];          // .bss: per number record, added to its y (func_8006AC30
                                     // sets it; size: to the end of .bss)
-extern DR_MODE *btlNextDrMode;      // .sbss common: the next free DR_MODE (5BA18's func_8006DD40)
+extern DR_MODE *btlNextDrMode;      // .sbss common: the next free DR_MODE (5BA18's Btl_AddDrMode)
 
 // read only by this unit's C so far (owners open)
 extern s32      D_800D2E7C;         // .sbss common (5BA18 too)

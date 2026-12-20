@@ -26,7 +26,7 @@ u8  D_800D2ADC[8];
 func_800877E8
 
 Starts an effect of kind with the n entries src in a free one of ctx's 32 effect records, each
-with a free model or obj (func_8006DBF8, from 0x47 down); returns its index, or -1. Each entry
+with a free model or obj (Btl_FindFreeObjDown, from 0x47 down); returns its index, or -1. Each entry
 is copied from src and then marked in use (bit 0 of unk_0)
 ================
 */
@@ -53,11 +53,11 @@ s32 func_800877E8( btlCtx_t *ctx, s32 kind, s32 n, btlEffectEntry_t *src )
             rec->entries[i].unk_3 = src->unk_3;
             if ( i != 0 ) {
                 if ( ( rec->entries[i].unk_2 =
-                           func_8006DBF8( ctx, rec->entries[i - 1].unk_2 - 1, rec, i ) ) == 0xFF ) {
+                           Btl_FindFreeObjDown( ctx, rec->entries[i - 1].unk_2 - 1, rec, i ) ) == 0xFF ) {
                     return -1;
                 }
             } else {
-                if ( ( rec->entries[0].unk_2 = func_8006DBF8( ctx, 0x47, rec, 0 ) ) == 0xFF ) {
+                if ( ( rec->entries[0].unk_2 = Btl_FindFreeObjDown( ctx, 0x47, rec, 0 ) ) == 0xFF ) {
                     return -1;
                 }
             }
@@ -72,7 +72,7 @@ s32 func_800877E8( btlCtx_t *ctx, s32 kind, s32 n, btlEffectEntry_t *src )
                 model->flags &= ~0x4;
                 Gfx_ResetView( &model->view );
             } else {
-                func_800718F0( obj, 1, -1, 0, 0, 1 );
+                Btl_SetAnimObj( obj, 1, -1, 0, 0, 1 );
             }
         }
         rec->step = 1;
@@ -109,9 +109,9 @@ void func_80087A74( btlCtx_t *ctx, btlEffect_t *rec, s32 flag )
             }
             if ( flag ) {
                 if ( entry->move.left ) {
-                    func_8007197C( &entry->move.pos, unit, entry->move.frames );
+                    Btl_GetUnitAimPos( &entry->move.pos, unit, entry->move.frames );
                 } else {
-                    func_800719E8( &entry->move.pos, unit, entry->move.frames );
+                    Btl_GetUnitPos( &entry->move.pos, unit, entry->move.frames );
                 }
             }
             if ( func_800A1778( entry, &model, &obj ) ) {
@@ -135,9 +135,9 @@ void func_80087A74( btlCtx_t *ctx, btlEffect_t *rec, s32 flag )
             }
             if ( flag ) {
                 if ( entry->move.left ) {
-                    func_8007197C( &entry->move.pos, unit, entry->move.frames );
+                    Btl_GetUnitAimPos( &entry->move.pos, unit, entry->move.frames );
                 } else {
-                    func_800719E8( &entry->move.pos, unit, entry->move.frames );
+                    Btl_GetUnitPos( &entry->move.pos, unit, entry->move.frames );
                 }
             }
             if ( func_800A1778( entry, &model, &obj ) ) {
@@ -365,7 +365,7 @@ void func_8008824C( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             func_800A1778( entry, &model, &obj );
             func_800A17F0( entry, obj, entry->unk_1, 1 );
-            func_8007197C( &pos, unit, -0x1400 );
+            Btl_GetUnitAimPos( &pos, unit, -0x1400 );
             entry->move.pos.vx =
                 pos.vx + ( rsin( entry->move.left ) * entry->move.frames / 4096 << 8 );
             entry->move.pos.vz =
@@ -383,7 +383,7 @@ void func_8008824C( btlCtx_t *ctx, btlEffect_t *rec )
                 continue;
             }
             func_800A1778( entry, &model, &obj );
-            func_8007197C( &pos, unit, -0x1400 );
+            Btl_GetUnitAimPos( &pos, unit, -0x1400 );
             entry->move.left += entry->move.ease;
             entry->move.pos.vx =
                 pos.vx + ( rsin( entry->move.left ) * entry->move.frames / 4096 << 8 );
@@ -478,7 +478,7 @@ s32 func_80088680( btlCtx_t *ctx, btlUnit_t *unit )
     entry.unk_3 = 0;
     entry.move.left = 1;
     entry.move.frames = -0x2800;
-    func_8007197C( &entry.move.from, unit, -0x2800 );
+    Btl_GetUnitAimPos( &entry.move.from, unit, -0x2800 );
     idx = func_800877E8( ctx, 5, 1, &entry );
     if ( idx >= 0 ) {
         rec = &ctx->effects[idx];
@@ -932,9 +932,9 @@ void func_800893A8( btlCtx_t *ctx, btlUnit_t *unit, s32 kind )
 
     ofs = &D_800C963C[kind];
     pos = Btl_GetUnitMove( unit )->pos;
-    Btl_AddPos( &pos, func_80071A94( unit ) );
+    Btl_AddPos( &pos, Btl_GetUnitOffset( unit ) );
     pos.vy += ofs->unk_2;
-    func_8006FC2C( ctx, unit, unit->cmd->targetGroup, unit->cmd->targetSlot, &aim );
+    Btl_GetTargetPos( ctx, unit, unit->cmd->targetGroup, unit->cmd->targetSlot, &aim );
     pitch = ratan2( pos.vy / 256 - aim.vy / 256, ABS( aim.vz / 256 - pos.vz / 256 ) );
     yaw = ratan2( pos.vx / 256 - aim.vx / 256, pos.vz / 256 - aim.vz / 256 ) + 0x800;
     if ( pitch < 0 ) {
@@ -985,10 +985,10 @@ s32 func_80089688( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         unit->step++;
         if ( !( flags & 0x800 ) ) {
             func_800893A8( ctx, unit, 0 );
-            func_8006DCA0( ctx, unit->objId, 9, 4 );
+            Btl_PlayAnim( ctx, unit->objId, 9, 4 );
         } else {
             func_800893A8( ctx, unit, 1 );
-            func_8006DCA0( ctx, unit->objId, 10, 4 );
+            Btl_PlayAnim( ctx, unit->objId, 10, 4 );
         }
         func_80079BF8( ctx, unit, 0x40 );
         break;
@@ -1033,7 +1033,7 @@ s32 func_80089688( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             }
             func_8009DD08( ctx, -1, 1 );
             Btl_UseArmBullet( ctx );
-            if ( target->unk_154 != -1 && act3 != NULL ) {
+            if ( target->hitAmount != -1 && act3 != NULL ) {
                 act3( ctx, unit, target, 0 );
             }
         }
@@ -1080,10 +1080,10 @@ s32 func_80089A50( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         unit->step++;
         if ( !( flags & 0x800 ) ) {
             func_800893A8( ctx, unit, 0 );
-            func_8006DCA0( ctx, unit->objId, 9, 4 );
+            Btl_PlayAnim( ctx, unit->objId, 9, 4 );
         } else {
             func_800893A8( ctx, unit, 1 );
-            func_8006DCA0( ctx, unit->objId, 10, 4 );
+            Btl_PlayAnim( ctx, unit->objId, 10, 4 );
         }
         func_80079BF8( ctx, unit, 0x40 );
         break;
@@ -1140,7 +1140,7 @@ s32 func_80089A50( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
                 func_8009DD08( ctx, -1, 1 );
             }
             Btl_UseArmBullet( ctx );
-            if ( target->unk_154 != -1 && act3 != NULL ) {
+            if ( target->hitAmount != -1 && act3 != NULL ) {
                 act3( ctx, unit, target, 0 );
             }
         }
@@ -1225,7 +1225,7 @@ s32 func_8008A158( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
     switch ( unit->step ) {
     case 0:
         unit->step++;
-        func_8006DCA0( ctx, unit->objId, 12, 4 );
+        Btl_PlayAnim( ctx, unit->objId, 12, 4 );
         func_80079BF8( ctx, unit, 0x40 );
         Snd_Play( 0x180000 );
         break;
@@ -1280,7 +1280,7 @@ s32 func_8008A320( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         if ( Btl_IsCameraMoving( ctx ) == 0 ) {
             unit->step++;
             Btl_ShortenMove( &unit->move, unit->unk_104 + target->unk_104 );
-            func_8006DCA0( ctx, unit->objId, 11, 4 );
+            Btl_PlayAnim( ctx, unit->objId, 11, 4 );
         }
         break;
     case 1:
@@ -1383,7 +1383,7 @@ s32 func_8008A738( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
     case 0:
         if ( !Btl_IsCameraMoving( ctx ) ) {
             unit->step++;
-            func_8006DCA0( ctx, unit->objId, 1, 4 );
+            Btl_PlayAnim( ctx, unit->objId, 1, 4 );
         }
         break;
     case 1:
@@ -1403,7 +1403,7 @@ s32 func_8008A738( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             unit->step++;
             func_8007C06C( ctx, unit, target );
             Snd_Play( 0x180000 );
-            func_8006DCA0( ctx, unit->objId, -1, 1 );
+            Btl_PlayAnim( ctx, unit->objId, -1, 1 );
             func_8017CC44( ctx, target );
         }
         if ( func_8007BD34( ctx, unit->move.left, unit->move.frames ) ) {
@@ -1415,7 +1415,7 @@ s32 func_8008A738( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         if ( btlEffectsLeft <= 0 ) {
             btlEffectsLeft = 0;
             unit->step++;
-            func_8006DCA0( ctx, unit->objId, -1, 4 );
+            Btl_PlayAnim( ctx, unit->objId, -1, 4 );
             func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             func_8009EBE8( ctx );
             func_8017CDE4( ctx, unit, target );
@@ -1436,7 +1436,7 @@ s32 func_8008A738( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             func_800887AC( ctx, 8 );
             func_800889E8( ctx, 8, 6 );
             Btl_ReturnLight( ctx, 0x20 );
-            func_8007001C( ctx, unit );
+            Btl_ShowMastered( ctx, unit );
             ret = 2;
         }
         break;
@@ -1474,7 +1474,7 @@ s32 func_8008AA74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         if ( btlEffectsLeft <= 0 ) {
             btlEffectsLeft = 0;
             unit->step++;
-            func_8006DCA0( ctx, unit->objId, 1, 4 );
+            Btl_PlayAnim( ctx, unit->objId, 1, 4 );
         }
         break;
     case 2:
@@ -1510,7 +1510,7 @@ s32 func_8008AA74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             unit->step++;
             func_80080F24( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             func_8009EBE8( ctx );
-            func_8007001C( ctx, unit );
+            Btl_ShowMastered( ctx, unit );
             obj->anim.flags &= ~0x1;
         }
         break;
@@ -1552,7 +1552,7 @@ s32 func_8008AE00( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
     case 0:
         if ( !Btl_IsCameraMoving( ctx ) ) {
             unit->step++;
-            func_8006DCA0( ctx, unit->objId, 8, 4 );
+            Btl_PlayAnim( ctx, unit->objId, 8, 4 );
         }
         break;
     case 1:
@@ -1567,7 +1567,7 @@ s32 func_8008AE00( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             btlEffectsLeft = 0;
             unit->step++;
             func_8009EBE8( ctx );
-            func_8007001C( ctx, unit );
+            Btl_ShowMastered( ctx, unit );
             func_800887AC( ctx, 8 );
             func_800889E8( ctx, 8, 6 );
             Btl_ReturnLight( ctx, 0x20 );
@@ -1605,9 +1605,9 @@ s32 func_8008AF94( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         if ( !Btl_IsCameraMoving( ctx ) ) {
             unit->step++;
             if ( !( flags & 0x8 ) ) {
-                func_8006DCA0( ctx, unit->objId, 10, 4 );
+                Btl_PlayAnim( ctx, unit->objId, 10, 4 );
             } else {
-                func_8006DCA0( ctx, unit->objId, 11, 4 );
+                Btl_PlayAnim( ctx, unit->objId, 11, 4 );
             }
             func_80079BF8( ctx, unit, 0x40 );
         }
@@ -1676,7 +1676,7 @@ s32 func_8008AF94( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             if ( D_80104C88.unk_0 != 0 ) {
                 break;
             }
-            func_8007001C( ctx, unit );
+            Btl_ShowMastered( ctx, unit );
         }
         unit->step++;
         // fall through
@@ -1752,7 +1752,7 @@ s32 func_8008B468( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             for ( i = 0; i < 8; i++ ) {
                 D_800DCCC8[i] = -1;
             }
-            func_8006DCA0( ctx, unit->objId, 1, 4 );
+            Btl_PlayAnim( ctx, unit->objId, 1, 4 );
             if ( flags & 0x20 ) {
                 func_8009E300( ctx, 0 );
             }
@@ -1793,7 +1793,7 @@ s32 func_8008B468( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             if ( flags & 0x10 ) {
                 Snd_Play( 0x1F );
                 if ( func_8009EA30( ctx, 0 ) ) {
-                    func_8006DCA0( ctx, unit->objId, 12, 4 );
+                    Btl_PlayAnim( ctx, unit->objId, 12, 4 );
                     unit->step++;
                 } else {
                     obj->anim.flags |= 0x1;
@@ -1832,7 +1832,7 @@ s32 func_8008B468( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         }
         if ( obj->anim.flags & 0x1 ) {
             if ( func_8009EA30( ctx, 1 ) ) {
-                func_8006DCA0( ctx, unit->objId, 12, 4 );
+                Btl_PlayAnim( ctx, unit->objId, 12, 4 );
                 act( ctx, unit, target, 0 );
             } else {
                 unit->step++;
@@ -1881,7 +1881,7 @@ s32 func_8008B468( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             if ( D_80104C88.unk_0 != 0 ) {
                 break;
             }
-            func_8007001C( ctx, unit );
+            Btl_ShowMastered( ctx, unit );
         }
         unit->step++;
     case 8:
@@ -2024,7 +2024,7 @@ s32 func_8008BC8C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                         target = &ctx->groups.group[group].unit[slot];
                         if ( D_80104458[n].unk_4 == NULL && target->hp != 0
                              && !Btl_TestBit( target->stateBits, UST_SUCTION )
-                             && !Btl_TestBit( target->unk_F5, 14 ) && actAll != NULL ) {
+                             && !Btl_TestBit( target->abilities, 14 ) && actAll != NULL ) {
                             actAll( ctx, unit, target );
                         }
                     }
@@ -2032,7 +2032,7 @@ s32 func_8008BC8C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             } else {
                 target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
                 if ( D_80104458[0].unk_4 == NULL && !Btl_TestBit( target->stateBits, UST_SUCTION )
-                     && !Btl_TestBit( target->unk_F5, 14 ) && actAll != NULL ) {
+                     && !Btl_TestBit( target->abilities, 14 ) && actAll != NULL ) {
                     actAll( ctx, unit, target );
                 }
             }

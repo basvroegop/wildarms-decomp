@@ -9,7 +9,7 @@
 func_8017F0AC
 
 Effect handler. Step 1: for each entry that func_800A1778 finds no model for, colours the
-record target's func_80071AAC object (identity colour matrix, grey 0x40) on its first frame
+record target's Btl_GetUnitObj object (identity colour matrix, grey 0x40) on its first frame
 (64 frames left), then counts it down and drops the colour when it runs out; the record ends
 when no entry is left, takes one from btlEffectsLeft and is freed (func_800A189C). cdef11's
 func_8017D188 is this function
@@ -31,7 +31,7 @@ void func_8017F0AC( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
-                target = func_80071AAC( btlEffectArgs[rec - btlEffects].target );
+                target = Btl_GetUnitObj( btlEffectArgs[rec - btlEffects].target );
                 if ( entry->move.left == 0x40 ) {
                     func_800890F8( target, colours, colour );
                 }
@@ -154,7 +154,7 @@ void func_8017F2B8( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017F5D8
 
 Effect handler, as cdef05 func_8017DB18: step 1 turns each entry's model on (Btl_SetModel,
-flag 0x1) facing along its move (func_8006C6A0, pitched by func_8006C7B8) at scale 0x400, over
+flag 0x1) facing along its move (Btl_AngleTo, pitched by Btl_NegAngleTo) at scale 0x400, over
 32 frames; the light D_8017F9D4 starts at 0x20. Step 2 steps and places each move, shows
 func_800A1BB0's kind 0, 0x58 at its place every fourth frame and drops the model once its frames
 run out; when none is left func_800A2470 runs on the record target, the record ends, takes one
@@ -183,11 +183,11 @@ void func_8017F5D8( btlCtx_t *ctx, btlEffect_t *rec )
                 Btl_PlaceView( move, &model->view );
                 // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
                 // (5BA18.h)
-                model->view.rot.vy = func_8006C6A0( entry->move.from.vz,
+                model->view.rot.vy = Btl_AngleTo( entry->move.from.vz,
                                                        entry->move.from.vx,
                                                        entry->move.to.vz,
                                                        entry->move.to.vx );
-                model->view.rot.vx = func_8006C7B8( entry->move.from.vy,
+                model->view.rot.vx = Btl_NegAngleTo( entry->move.from.vy,
                                                        entry->move.from.vz,
                                                        entry->move.to.vy,
                                                        entry->move.to.vz );

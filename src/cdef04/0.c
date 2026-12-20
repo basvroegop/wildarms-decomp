@@ -85,7 +85,7 @@ s32 func_8017C170( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.flags = 4;
     entry.unk_1 = 0x58;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
-    Btl_AddPos( &entry.move.from, func_80071A94( unit ) );
+    Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
     entry.move.to.vx = func_80071B0C( func_80071B00( unit ) );
     entry.move.to.vz = entry.move.to.vx / 256;
     entry.move.left = 0x40;
@@ -101,7 +101,7 @@ s32 func_8017C170( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017C270
 
 Effect handler. Step 1: the record moves on; each entry shows its object (kind unk_1, flag 0
-for entry 4) and moves 32 frames from the target's screen position (func_80071AAC) plus its
+for entry 4) and moves 32 frames from the target's screen position (Btl_GetUnitObj) plus its
 offset (D_8017CA40/D_8017CA4C) to the position itself, with the object's scale
 D_8017CA58/D_8017CA64. Step 2: the entries step, their scales shrink by D_8017CA70/D_8017CA7C;
 on every even frame above 2 (not entry 4) a burst of kind 0x64 starts at the entry's place with
@@ -132,7 +132,7 @@ void func_8017C270( btlCtx_t *ctx, btlEffect_t *rec )
     case 1:
         rec->step++;
         entry = rec->entries;
-        view = func_80071AAC( btlEffectArgs[rec - btlEffects].target );
+        view = Btl_GetUnitObj( btlEffectArgs[rec - btlEffects].target );
         x = view->screen.xy.vx - 160;
         y = view->screen.xy.vy - 120;
         for ( i = 0; i < rec->count; i++, entry++ ) {

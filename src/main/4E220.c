@@ -78,14 +78,14 @@ s32 func_8005EEB0( menuWindow_t *win )
                 ch->maxHp -= levels[ch->level].hp;
                 ch->mp -= levels[ch->level].mp;
                 ch->maxMp -= levels[ch->level].mp;
-                ch->unk_C -= levels[ch->level].unk_4_16;
-                ch->unk_E -= levels[ch->level].unk_4_20;
-                ch->unk_10 -= levels[ch->level].unk_4_24;
-                ch->unk_12 -= levels[ch->level].unk_4_28;
-                ch->unk_14 = ch->unk_C;
-                ch->unk_16 = ch->unk_E / 2;
-                ch->unk_18 = ch->unk_10 / 2;
-                ch->unk_1A = ch->unk_12 / 10;
+                ch->strength -= levels[ch->level].strength;
+                ch->vitality -= levels[ch->level].vitality;
+                ch->sorcery -= levels[ch->level].sorcery;
+                ch->response -= levels[ch->level].response;
+                ch->attack = ch->strength;
+                ch->defence = ch->vitality / 2;
+                ch->resistance = ch->sorcery / 2;
+                ch->parry = ch->response / 10;
                 ch->level--;
                 ch->exp = levels[ch->level].exp;
             }

@@ -12,7 +12,7 @@
 // func_80090A9C opens them
 extern menuWindowDesc_t D_800CA3A8[11];
 
-// command handlers by unkCmd unk_1, with all = 1 for character 2 with unk_F9 set (entries in
+// command handlers by unkCmd unk_1, with all = 1 for character 2 with force set (entries in
 // 7D52C and 7EDCC; still asm data)
 extern s32 (*D_800C9FCC[])( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                             s32 all );
