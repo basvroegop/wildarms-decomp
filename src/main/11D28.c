@@ -43,27 +43,29 @@ void func_8002298C( void )
     RECT    rect;
 
     D_80134268.unk_4 = 5;
-    D_80134268.unk_C = 320;
-    D_80134268.unk_E = 232;
-    D_80120240.unk_18 = D_800C7620;
+    D_80134268.screenW = SCREEN_W;
+    D_80134268.screenH = SCREEN_H;
+    D_80120240.offsets = D_800C7620;
     D_80134268.unk_0 = 0;
     D_80134268.unk_1 = 0;
     D_80134268.unk_3 = 0;
     D_80134268.unk_5 = 0;
     D_80134268.unk_2 = 0;
     D_80134268.unk_6 = 0;
-    D_80134268.unk_8 = 0;
-    D_80134268.unk_A = 0;
-    SetDefDrawEnv( &D_80104D20[0].draw, 0, 0, 320, 232 );
-    SetDefDrawEnv( &D_80104D20[1].draw, 0, D_80134268.unk_E, D_80134268.unk_C, D_80134268.unk_E );
-    SetDefDispEnv( &D_80104D20[0].disp, 0, D_80134268.unk_E, D_80134268.unk_C, D_80134268.unk_E );
-    SetDefDispEnv( &D_80104D20[1].disp, 0, 0, D_80134268.unk_C, D_80134268.unk_E );
+    D_80134268.screenX = 0;
+    D_80134268.screenY = 0;
+    SetDefDrawEnv( &D_80104D20[0].draw, 0, 0, SCREEN_W, SCREEN_H );
+    SetDefDrawEnv( &D_80104D20[1].draw, 0, D_80134268.screenH, D_80134268.screenW,
+                   D_80134268.screenH );
+    SetDefDispEnv( &D_80104D20[0].disp, 0, D_80134268.screenH, D_80134268.screenW,
+                   D_80134268.screenH );
+    SetDefDispEnv( &D_80104D20[1].disp, 0, 0, D_80134268.screenW, D_80134268.screenH );
     D_80104D20[0].draw.isbg = D_80104D20[1].draw.isbg = 1;
     D_80104D20[0].draw.dtd = D_80104D20[1].draw.dtd = 0;
     D_80104D20[0].disp.screen.y = D_80104D20[1].disp.screen.y = 0;
     D_80104D20[0].disp.screen.x = D_80104D20[1].disp.screen.x = 0;
     D_80104D20[0].disp.screen.w = D_80104D20[1].disp.screen.w = 256;
-    D_80104D20[0].disp.screen.h = D_80104D20[1].disp.screen.h = D_80134268.unk_E;
+    D_80104D20[0].disp.screen.h = D_80104D20[1].disp.screen.h = D_80134268.screenH;
     func_80022948( 0, 0, 0 );
     D_800D3024 = 0;
     D_800D300C = 0;
@@ -72,21 +74,21 @@ void func_8002298C( void )
     D_800D3014 = 15;
     D_80104F00.unk_4 = 0;
     D_80104F00.unk_8 = 0;
-    setRECT( &rect, 0, 0, 1024, D_80134268.unk_E * 2 );
+    setRECT( &rect, 0, 0, 1024, D_80134268.screenH * 2 );
     ClearImage( &rect, 0, 0, 0 );
     DrawSync( 0 );
 }
 
 /*
 ================
-func_80022BB8
+Fld_SetCullBounds
 
 Sets the bounds around the screen centre: the screen's, and those of the two records
 D_8012D288[0] and [1]. Each sum is written with the constant next to left / top: GCC 2.7
 folds ( P - K ) + Q into P + ( Q - K ), which gives retail's left + ( x - 32 )
 ================
 */
-void func_80022BB8( void )
+void Fld_SetCullBounds( void )
 {
     s16     w;
     s16     h;
@@ -113,12 +115,12 @@ void func_80022BB8( void )
 
 /*
 ================
-func_80022D28
+Gfx_SetScreenOffset
 
 Sets the GTE screen offset, shaken by the D_800C7620 offsets, and the projection distance
 ================
 */
-void func_80022D28( void )
+void Gfx_SetScreenOffset( void )
 {
     s32     x;
     s32     y;
@@ -126,12 +128,12 @@ void func_80022D28( void )
 
     if ( ( D_800D2C50 & 0x40000000 )
          || ( ( D_800D2C50 & 0x20000000 ) && D_801136AC[D_800D2C84] == 13 ) ) {
-        SetGeomOffset( D_80134268.unk_8 + 160, D_80134268.unk_A + 120 );
+        SetGeomOffset( D_80134268.screenX + SCREEN_CENTRE_X, D_80134268.screenY + SCREEN_CENTRE_Y );
         h = 512;
     } else {
-        x = D_800C7620[D_80120240.unk_1C.half.unk_0] + 160;
-        y = D_800C7620[D_80120240.unk_20.half.unk_0] + 120;
-        SetGeomOffset( D_80134268.unk_8 + x, D_80134268.unk_A + y );
+        x = D_800C7620[D_80120240.shakeX.half.step] + SCREEN_CENTRE_X;
+        y = D_800C7620[D_80120240.shakeY.half.step] + SCREEN_CENTRE_Y;
+        SetGeomOffset( D_80134268.screenX + x, D_80134268.screenY + y );
         h = D_800D3068;
     }
     SetGeomScreen( h );
@@ -163,22 +165,22 @@ void func_80022E0C( s32 frame )
     s16 bottom;
     s16 y;
 
-    bottom = D_80134268.unk_E - 8;
-    top = D_80134268.unk_E * frame + 8;
-    y = D_80134268.unk_A + top;
-    D_80120230[0].x = D_80134268.unk_8;
-    D_80120230[0].w = D_80134268.unk_C - D_80134268.unk_8;
-    D_80120230[0].h = bottom - D_80134268.unk_A;
+    bottom = D_80134268.screenH - 8;
+    top = D_80134268.screenH * frame + 8;
+    y = D_80134268.screenY + top;
+    D_80120230[0].x = D_80134268.screenX;
+    D_80120230[0].w = D_80134268.screenW - D_80134268.screenX;
+    D_80120230[0].h = bottom - D_80134268.screenY;
     D_80120230[0].y = y;
-    if ( D_80134268.unk_8 & 0x80000000 ) {
+    if ( D_80134268.screenX & 0x80000000 ) {
         D_80120230[0].x = 0;
-        D_80120230[0].w = D_80134268.unk_C + D_80134268.unk_8;
+        D_80120230[0].w = D_80134268.screenW + D_80134268.screenX;
     }
     if ( y < top ) {
         D_80120230[0].y = top;
         D_80120230[0].h = bottom - ( top - y );
     }
-    func_80022D28();
+    Gfx_SetScreenOffset();
 }
 #else
 INCLUDE_ASM("asm/main/nonmatchings/11D28", func_80022E0C);

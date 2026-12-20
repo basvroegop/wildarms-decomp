@@ -78,8 +78,8 @@ void func_80154F98( s32 n )
             rec->unk_0 = NULL;
             rec->unk_8 = 0;
             rec->unk_C = 0;
-            rec->unk_14 = D_8015F634->unk_1C[0]->unk_C;
-            rec->unk_16 = D_8015F634->unk_1C[0]->unk_10;
+            rec->unk_14 = D_8015F634->unk_1C[0]->scrollX;
+            rec->unk_16 = D_8015F634->unk_1C[0]->scrollY;
             // RULE-EXCEPTION: R31, the sprite's tag as a whole word and code 0x65 at once, as in
             // cdstg074's func_80155974
             for ( buf = 0; buf < 2; buf++ ) {
@@ -120,15 +120,15 @@ void func_801551C8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     u_long  v;
 
     ot = &arg->unk_0[0][511];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x40000000 ) {
         return;
     }
-    dx = D_8015F634->unk_1C[0]->unk_C - rec->unk_14;
-    dz = D_8015F634->unk_1C[0]->unk_10 - rec->unk_16;
-    rec->unk_14 = D_8015F634->unk_1C[0]->unk_C;
-    rec->unk_16 = D_8015F634->unk_1C[0]->unk_10;
+    dx = D_8015F634->unk_1C[0]->scrollX - rec->unk_14;
+    dz = D_8015F634->unk_1C[0]->scrollY - rec->unk_16;
+    rec->unk_14 = D_8015F634->unk_1C[0]->scrollX;
+    rec->unk_16 = D_8015F634->unk_1C[0]->scrollY;
     u = rec->unk_8 / 16 % 256;
     v = rec->unk_C / 16 % 256;
     addPrim( ot, &D_80156958[buf][1] );
@@ -177,13 +177,13 @@ screen, and sets main's flags 0x1040000
 void func_80155428( unk800D2D38_t *rec, s32 i )
 {
     rec->unk_0 = &D_80156310[i];
-    rec->unk_0->unk_16 = 0x1000;
-    rec->unk_0->unk_1D = 0;
-    rec->unk_0->unk_10 = 401;
-    rec->unk_0->unk_14 = 0;
-    rec->unk_0->unk_26.vx = rec->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
-    rec->unk_0->unk_26.vy = rec->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
-    rec->unk_0->unk_26.vz = 0;
+    rec->unk_0->flags = 0x1000;
+    rec->unk_0->depth = 0;
+    rec->unk_0->resId = 401;
+    rec->unk_0->entry = 0;
+    rec->unk_0->pos.vx = rec->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
+    rec->unk_0->pos.vy = rec->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
+    rec->unk_0->pos.vz = 0;
     D_8015F634->unk_60 = 0x01040000;
 }
 
@@ -252,14 +252,14 @@ func_8015563C
 */
 s32 func_8015563C( unk800D2D38_t *rec )
 {
-    unkActorAnim_t *anim;
-    unkActorAnimEntry_t *entry;
+    fldAnim_t *anim;
+    fldAnimEntry_t *entry;
     s32 done;
 
     anim = rec->unk_0;
     done = 0;
-    entry = &anim->unk_0[anim->unk_14];
-    if ( ( anim->unk_18 == 0 && anim->unk_1A + 1 >= entry->unk_0 ) || anim->unk_18 == 0x8000 ) {
+    entry = &anim->entries[anim->entry];
+    if ( ( anim->hold == 0 && anim->frame + 1 >= entry->count ) || anim->hold == 0x8000 ) {
         done = 1;
     }
     return done;
@@ -277,8 +277,8 @@ record 0's unk_C / unk_10 and the half screen (160, 120); the record goes off af
 void func_8015568C( unk800D2D38_t *rec )
 {
     rec->unk_8 += 4;
-    rec->unk_0->unk_26.vx = rec->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
-    rec->unk_0->unk_26.vy = rec->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
+    rec->unk_0->pos.vx = rec->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
+    rec->unk_0->pos.vy = rec->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
     if ( ++rec->unk_10 >= 55 ) {
         rec->unk_4 = 0;
     }
@@ -298,7 +298,7 @@ s32 func_8015570C( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -326,8 +326,8 @@ void func_80155768( s32 n )
             rec->unk_4 = n;
             rec->unk_0 = NULL;
             actor = func_8015570C( D_8015F634->unk_44->unk_0[0].n );
-            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.unk_4;
-            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.unk_8;
+            rec->unk_8 = D_8015F634->unk_2C[actor].body.x;
+            rec->unk_C = D_8015F634->unk_2C[actor].body.z;
             rec->unk_10 = 0;
             return;
         }
@@ -361,13 +361,13 @@ void func_80155820( unk800D2D38_t *rec )
                 spark->unk_C = rec->unk_C;
                 spark->unk_10 = 0;
                 spark->unk_0 = &D_80156310[i];
-                spark->unk_0->unk_16 = 0x1000;
-                spark->unk_0->unk_1D = 0;
-                spark->unk_0->unk_10 = 401;
-                spark->unk_0->unk_14 = ( D_8015F634->rand() & 1 ) + 1;
-                spark->unk_0->unk_26.vx = spark->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
-                spark->unk_0->unk_26.vy = spark->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
-                spark->unk_0->unk_26.vz = 0;
+                spark->unk_0->flags = 0x1000;
+                spark->unk_0->depth = 0;
+                spark->unk_0->resId = 401;
+                spark->unk_0->entry = ( D_8015F634->rand() & 1 ) + 1;
+                spark->unk_0->pos.vx = spark->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
+                spark->unk_0->pos.vy = spark->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
+                spark->unk_0->pos.vz = 0;
                 break;
             }
         }
@@ -388,8 +388,8 @@ void func_80155988( unk800D2D38_t *rec )
 {
     rec->unk_8 += 2;
     rec->unk_C -= 2;
-    rec->unk_0->unk_26.vx = rec->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
-    rec->unk_0->unk_26.vy = rec->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
+    rec->unk_0->pos.vx = rec->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
+    rec->unk_0->pos.vy = rec->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
     if ( ++rec->unk_10 >= 31 ) {
         rec->unk_4 = 0;
     }

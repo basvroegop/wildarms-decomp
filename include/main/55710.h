@@ -182,7 +182,7 @@ void func_80067438( UnkTexHdr_8006C95C *hdr, u8 *verts, u_long *ot, s32 depth, s
 // (at unk_24 + the record's offsets; pad 1 marks it) onto the plane at -view->unk_C.vy (the word
 // it reads at +0x10) along dx, dz per unit of height (6491C's func_80076B88 passes the light's x
 // and z over its y, << 12, and view = &obj->unk_0); out is scratch for the transformed vertex
-void func_8006751C( UnkTex_8006C95C *tex, VECTOR *out, unk8012CD38_t *view, s32 dx, s32 dz );
+void func_8006751C( UnkTex_8006C95C *tex, VECTOR *out, view_t *view, s32 dx, s32 dz );
                                     // arg2's type is open (a word at +0x10 is read)
 u_long *func_8006760C( s32 kind, s32 id );          // the loaded file id of kind 1..6
 void func_80067698( void );

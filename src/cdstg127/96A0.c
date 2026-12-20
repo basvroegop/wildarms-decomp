@@ -45,8 +45,8 @@ void func_801586A0( s32 n )
             rec->unk_0 = NULL;
             rec->unk_C = 0;
             rec->unk_16 = 344;
-            rec->unk_1A = D_8015F634->unk_1C[0]->unk_C;
-            rec->unk_1C = D_8015F634->unk_1C[0]->unk_10;
+            rec->unk_1A = D_8015F634->unk_1C[0]->scrollX;
+            rec->unk_1C = D_8015F634->unk_1C[0]->scrollY;
             // RULE-EXCEPTION: R31, setSprt and setShadeTex( sprt, 1 ) store the length alone (sb)
             // and the code twice; retail writes the whole tag word, length 4 and no link, and code
             // 0x65 once
@@ -83,14 +83,14 @@ void func_801587B0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     v;
 
     ot = arg->unk_0[0];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x40000000 ) {
         return;
     }
-    dy = rec->unk_16 - D_8015F634->unk_1C[0]->unk_10;
-    rec->unk_1A = D_8015F634->unk_1C[0]->unk_C;
-    rec->unk_1C = D_8015F634->unk_1C[0]->unk_10;
+    dy = rec->unk_16 - D_8015F634->unk_1C[0]->scrollY;
+    rec->unk_1A = D_8015F634->unk_1C[0]->scrollX;
+    rec->unk_1C = D_8015F634->unk_1C[0]->scrollY;
     v = rec->unk_C / 16 % 256;
     sprt = &D_80159CE8[buf];
     setXY0( sprt, x, dy + y );
@@ -129,13 +129,13 @@ void func_80158904( s32 n )
             rec->unk_8 = D_80159198[count].unk_0;
             rec->unk_C = D_80159198[count].unk_2;
             rec->unk_0 = &D_801596C8[i];
-            rec->unk_0->unk_16 = 0x1002;
-            rec->unk_0->unk_1D = 1;
-            rec->unk_0->unk_10 = 400;
-            rec->unk_0->unk_14 = 14;
-            rec->unk_0->unk_26.vx = 320;
-            rec->unk_0->unk_26.vy = 240;
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->flags = 0x1002;
+            rec->unk_0->depth = 1;
+            rec->unk_0->resId = 400;
+            rec->unk_0->entry = 14;
+            rec->unk_0->pos.vx = 320;
+            rec->unk_0->pos.vy = 240;
+            rec->unk_0->pos.vz = 0;
             count++;
         }
     }
@@ -151,14 +151,14 @@ point on the screen, and moves the point up by one, back down to 488 below 169
 */
 void func_801589EC( unk800D2D38_t *rec )
 {
-    unk80120280_t   *layer;
+    fldLayer_t      *layer;
 
     layer = D_8015F634->unk_1C[0];
     if ( D_8015F634->unk_10 & 0xE0000004 ) {
         return;
     }
-    rec->unk_0->unk_26.vx = rec->unk_8 - layer->unk_C - 160;
-    rec->unk_0->unk_26.vy = rec->unk_C - layer->unk_10 - 120;
+    rec->unk_0->pos.vx = rec->unk_8 - layer->scrollX - 160;
+    rec->unk_0->pos.vy = rec->unk_C - layer->scrollY - 120;
     if ( --rec->unk_C < 169 ) {
         rec->unk_C = 488;
     }
@@ -192,8 +192,8 @@ void func_80158A74( s32 n )
             rec->unk_0 = NULL;
             rec->unk_C = 0;
             rec->unk_16 = 344;
-            rec->unk_1A = D_8015F634->unk_1C[0]->unk_C;
-            rec->unk_1C = D_8015F634->unk_1C[0]->unk_10;
+            rec->unk_1A = D_8015F634->unk_1C[0]->scrollX;
+            rec->unk_1C = D_8015F634->unk_1C[0]->scrollY;
             // RULE-EXCEPTION: R31, setSprt and setShadeTex( sprt, 1 ) store the length alone (sb)
             // and the code twice; retail writes the whole tag word, length 4 and no link, and code
             // 0x65 once
@@ -250,14 +250,14 @@ void func_80158C14( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     v;
 
     ot = arg->unk_0[0];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x40000000 ) {
         return;
     }
-    dy = rec->unk_16 - D_8015F634->unk_1C[0]->unk_10;
-    rec->unk_1A = D_8015F634->unk_1C[0]->unk_C;
-    rec->unk_1C = D_8015F634->unk_1C[0]->unk_10;
+    dy = rec->unk_16 - D_8015F634->unk_1C[0]->scrollY;
+    rec->unk_1A = D_8015F634->unk_1C[0]->scrollX;
+    rec->unk_1C = D_8015F634->unk_1C[0]->scrollY;
     v = rec->unk_C / 16 % 256;
     h = 240 - dy;
     if ( h > 0 ) {

@@ -80,18 +80,18 @@ Makes the party leader touch the first actor of kind 0x5C (unk_28 and unk_2A: 1 
 */
 void func_8015989C( void )
 {
-    UnkActor_8003ADE8   *actor;
+    fldActor_t          *actor;
     s32                 n;
     s32                 i;
 
     n = D_8015F634->unk_28;
     actor = D_8015F634->unk_2C;
     for ( i = 0; i < n; i++, actor++ ) {
-        if ( actor->unk_4->unk_A == 0x5C ) {
+        if ( actor->def->unk_A == 0x5C ) {
             break;
         }
     }
-    D_8015F634->unk_18->unk_408->unk_28 = D_8015F634->unk_18->unk_408->unk_2A = i + 1;
+    D_8015F634->unk_18->leader->touched = D_8015F634->unk_18->leader->unk_2A = i + 1;
 }
 
 /*
@@ -163,7 +163,7 @@ x's corners before it loads y's operands
 void func_80159A7C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long          *ot;
-    unk80133EBC_t   *leader;
+    fldPlace_t      *leader;
     s16             x;
     s16             y;
     s16             x0;
@@ -180,9 +180,9 @@ void func_80159A7C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         return;
     }
     if ( rec->unk_8 == 0 ) {
-        leader = D_8015F634->unk_18->unk_408;
-        x = leader->unk_0.unk_4 - D_8015F634->unk_1C[0]->unk_C + D_8015F634->unk_3C->unk_8;
-        y = leader->unk_0.unk_8 - D_8015F634->unk_1C[0]->unk_10 - 8 + D_8015F634->unk_3C->unk_A;
+        leader = D_8015F634->unk_18->leader;
+        x = leader->body.x - D_8015F634->unk_1C[0]->scrollX + D_8015F634->unk_3C->screenX;
+        y = leader->body.z - D_8015F634->unk_1C[0]->scrollY - 8 + D_8015F634->unk_3C->screenY;
         x0 = x - 48;
         x1 = x + 48;
         y0 = y - 48;
@@ -239,7 +239,7 @@ void func_80159BD8( s32 n )
         D_8015F634->unk_34->unk_E = 0;
         D_8015F634->unk_34->unk_2 = 0;
         D_8015F634->unk_34->unk_4 = 0;
-        D_8015F634->unk_1C[0]->unk_0 |= 3;
+        D_8015F634->unk_1C[0]->flags |= 3;
     }
     if ( other != -1 ) {
         D_8015D0C8[other].unk_8 = 1;
@@ -319,7 +319,7 @@ void func_80159D00( unk800D2D38_t *rec )
         D_8015F634->unk_34->unk_6 = 128;
         D_8015F634->unk_34->unk_A = 128;
         D_8015F634->unk_34->unk_E = 128;
-        D_8015F634->unk_1C[0]->unk_0 |= 3;
+        D_8015F634->unk_1C[0]->flags |= 3;
         rec->unk_4 = 0;
         break;
     }
@@ -501,10 +501,10 @@ direction
 */
 void func_8015A7F4( void )
 {
-    UnkActor_8003ADE8 *actor;
+    fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->unk_28 - 1];
-    actor->unk_8E = -1;
-    actor->unk_90 |= 0x40000000;
-    actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
+    actor->timer = -1;
+    actor->flags |= 0x40000000;
+    actor->body.dir = D_8015F634->unk_18->player->dir;
 }

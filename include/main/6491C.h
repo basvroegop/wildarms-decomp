@@ -45,7 +45,7 @@ void func_80076714( unk800E1140_t *dst, UnkMdl_800761D4 *mdl, u_long *ot, s32 bu
 void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *normals, MATRIX *work,
                     MATRIX *base, s32 flags );
 void func_80076B88( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, VECTOR *out,
-                    unk8012CD38_t *view );
+                    view_t *view );
 void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32 layer );
 void func_800776F0( UnkPart_80078DB0 *part, LINE_G2 **cursor, UnkPartData_80078DB0 *data,
                     u_long *ot, MATRIX *m );     // draws part's lines

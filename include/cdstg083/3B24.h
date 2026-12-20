@@ -51,7 +51,7 @@ extern unkStage083PlaceStep_t D_801547CC[6];    // func_8015426C's steps
 extern unk800D2D38_t        D_80154FF0[32];     // the records main runs the program for (the map descriptor points here)
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern unkActorAnim_t       D_801553F0[32];     // the animation records of the records
+extern fldAnim_t            D_801553F0[32];     // the animation records of the records
 extern SVECTOR              D_801559F8;         // the flakes' turn about their point
 extern SVECTOR              D_80155A00[54];     // per flake: its scale (0x1000: 1)
 extern SVECTOR              D_80155BB0[54];     // per flake: its point

@@ -60,7 +60,7 @@ RECT D_800D2CA0;
 func_800248CC
 
 With D_800D2C68 set: unpacks resource -7 (func_80064DA8), sets up the layers again
-(func_80027654) and, when there is one, the D_800D2630 entry (func_8004CC68, func_8004CDD0);
+(Fld_LoadLayers) and, when there is one, the D_800D2630 entry (func_8004CC68, func_8004CDD0);
 then func_80050354( 0 )
 ================
 */
@@ -72,7 +72,7 @@ void func_800248CC( void )
     if ( D_800D2C68 ) {
         src = func_80025440( -7 );
         func_80064DA8( src, func_80025208( -7 ), 0 );
-        func_80027654();
+        Fld_LoadLayers();
         n = func_8004CF6C();
         if ( n >= 0 ) {
             func_8004CC68( n );
@@ -190,15 +190,15 @@ void func_80024C40( s32 flag )
         func_80063058();
         func_80024024();
         func_8002423C();
-        func_80038DF4( &D_80133DD8, 0, 0 );
-        func_800272C4();
-        if ( D_80120280[1].unk_0 & 0x30000 ) {
-            func_8002A488( &D_80120280[1] );
+        Fld_PickLeaderAnim( &D_80133DD8, 0, 0 );
+        Fld_InitLayerPrims();
+        if ( D_80120280[1].flags & LAYERF_WINDOWS ) {
+            Fld_RedrawWindows( &D_80120280[1] );
         }
         func_80063B00( D_800D2D18 );
         for ( i = 0; i < D_800D2E68; i++ ) {
-            if ( D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[i]].unk_4 <= 0 ) {
-                D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[i]].unk_4 = 1;
+            if ( D_80133DD8.chars[D_80133DD8.party.ids[i]].hp <= 0 ) {
+                D_80133DD8.chars[D_80133DD8.party.ids[i]].hp = 1;
             }
         }
         func_80043024( &D_80133DD8, 0, 1 );
@@ -503,7 +503,7 @@ void func_800255C0( void )
     if ( !D_800D2C4F ) {
         SenseMouse( 2, 2 );
         SetMouse( 1, 0x138, 0x18 );
-        RangeMouse( 0, D_80134268.unk_C, 12, D_80134268.unk_E );
+        RangeMouse( 0, D_80134268.screenW, 12, D_80134268.screenH );
     }
     VSync( 0 );
     D_800D2F68 = 0;
@@ -825,8 +825,8 @@ void func_80026538( u_long *ot, s32 i )
     SetShadeTex( &cur->unk_0, 1 );
     cur->unk_0.clut = GetClut( 0x3D0, 0x101 );
     // the low half of the mouse position: retail adds 0xFFFB, not -5
-    setXY0( &cur->unk_0, (u16)D_8012D228.unk_0.x - 5 + D_80134268.unk_8,
-            D_8012D228.unk_0.y + D_80134268.unk_A );
+    setXY0( &cur->unk_0, (u16)D_8012D228.unk_0.x - 5 + D_80134268.screenX,
+            D_8012D228.unk_0.y + D_80134268.screenY );
     setWH( &cur->unk_0, 16, 16 );
     setUV0( &cur->unk_0, 0x28, 0x18 );
     AddPrim( ot, &cur->unk_0 );
@@ -836,104 +836,105 @@ void func_80026538( u_long *ot, s32 i )
 
 /*
 ================
-func_80026674
+Gfx_ResetView
 
 Resets the view: no turn, translation (0, 0, 0x200), scale 1.0; then, unless D_800D2C50 bit 30
 is set, takes D_800D2D9C/D_800D2D9E while D_800D2FB4 bit 7 is set, and flags every D_80120280
 record (bits 0-1)
 ================
 */
-void func_80026674( unk8012CD38_t *view )
+void Gfx_ResetView( view_t *view )
 {
-    unk80120280_t   *rec;
+    fldLayer_t      *rec;
     s32             i;
 
     rec = D_80120280;
-    view->unk_C.vz = 0x200;
-    view->unk_1C.vx = 0x1000;
-    view->unk_1C.vy = 0x1000;
-    view->unk_1C.vz = 0x1000;
-    view->unk_4.vx = view->unk_4.vy = view->unk_4.vz = 0;
-    view->unk_C.vx = view->unk_C.vy = 0;
+    view->trans.vz = 0x200;
+    view->scale.vx = 0x1000;
+    view->scale.vy = 0x1000;
+    view->scale.vz = 0x1000;
+    view->rot.vx = view->rot.vy = view->rot.vz = 0;
+    view->trans.vx = view->trans.vy = 0;
     if ( D_800D2C50 & 0x40000000 ) {
         return;
     }
-    if ( D_800D2FB4 & 0x80 ) {
-        view->unk_4.vx = D_800D2D9C[0] / 2;
-        view->unk_C.vz = D_800D2D9C[1] / 2 + 184;
+    if ( D_800D2FB4 & WORLDF_FLYING ) {
+        view->rot.vx = D_800D2D9C[0] / 2;
+        view->trans.vz = D_800D2D9C[1] / 2 + 184;
     }
     for ( i = 0; i < D_800D2D14; i++, rec++ ) {
-        rec->unk_0 |= 0x3;
-        rec->unk_38->unk_0 = 1;
+        rec->flags |= LAYERF_DIRTY;
+        rec->grid->dirty = 1;
     }
 }
 
 /*
 ================
-func_80026770
+Gfx_TurnView
 
 Turns the view: adds to its rotation
 ================
 */
-void func_80026770( unk8012CD38_t *view, s32 x, s32 y, s32 z )
+void Gfx_TurnView( view_t *view, s32 x, s32 y, s32 z )
 {
-    view->unk_4.vx += x;
-    view->unk_4.vy += y;
-    view->unk_4.vz += z;
+    view->rot.vx += x;
+    view->rot.vy += y;
+    view->rot.vz += z;
 }
 
 /*
 ================
-func_80026798
+Gfx_ResetViewTurn
 
-Resets the view's rotation (see func_800267E4)
+Resets the view's rotation (see Gfx_IsViewMoved)
 ================
 */
-void func_80026798( unk8012CD38_t *view )
+void Gfx_ResetViewTurn( view_t *view )
 {
-    view->unk_4.vx = view->unk_4.vy = view->unk_4.vz = 0;
+    view->rot.vx = view->rot.vy = view->rot.vz = 0;
 }
 
 /*
 ================
-func_800267A8
+Gfx_MoveView
 
 Moves the view: adds to its translation
 ================
 */
-void func_800267A8( unk8012CD38_t *view, s32 x, s32 y, s32 z )
+void Gfx_MoveView( view_t *view, s32 x, s32 y, s32 z )
 {
-    view->unk_C.vx += x;
-    view->unk_C.vy += y;
-    view->unk_C.vz += z;
+    view->trans.vx += x;
+    view->trans.vy += y;
+    view->trans.vz += z;
 }
 
 /*
 ================
-func_800267D0
+Gfx_ResetViewMove
 
-Resets the view's translation (see func_800267E4)
+Resets the view's translation (see Gfx_IsViewMoved)
 ================
 */
-void func_800267D0( unk8012CD38_t *view )
+void Gfx_ResetViewMove( view_t *view )
 {
-    view->unk_C.vx = view->unk_C.vy = 0;
-    view->unk_C.vz = 0x200;
+    view->trans.vx = view->trans.vy = 0;
+    view->trans.vz = 0x200;
 }
 
 /*
 ================
-func_800267E4
+Gfx_IsViewMoved
 
-Returns 1 when the view is turned or moved from its reset state (func_80026798, func_800267D0)
+Returns 1 when the view is turned or moved from its reset state (Gfx_ResetViewTurn,
+Gfx_ResetViewMove)
 ================
 */
-s32 func_800267E4( unk8012CD38_t *view )
+s32 Gfx_IsViewMoved( view_t *view )
 {
     s32 ret = 0;
 
-    if ( ( view->unk_4.vx | view->unk_4.vy | view->unk_4.vz | view->unk_C.vx | view->unk_C.vy )
-         || view->unk_C.vz != 0x200 ) {
+    if ( ( view->rot.vx | view->rot.vy | view->rot.vz | view->trans.vx | view->trans.vy )
+         || view->trans.vz != 0x200 ) {
         ret = 1;
     }
     return ret;
@@ -941,15 +942,15 @@ s32 func_800267E4( unk8012CD38_t *view )
 
 /*
 ================
-func_80026838
+Fld_ShowLayers
 
 Low nibble of flags: sets bit 30 of the D_80120280 records, else clears it; high nibble: the
 same for bit 8 of D_800D2C50
 ================
 */
-void func_80026838( s32 flags )
+void Fld_ShowLayers( s32 flags )
 {
-    unk80120280_t   *rec;
+    fldLayer_t      *rec;
     s32             i;
     s32             lo;
     s32             hi;
@@ -959,9 +960,9 @@ void func_80026838( s32 flags )
     rec = D_80120280;
     for ( i = 0; i < D_800D2D14; i++, rec++ ) {
         if ( lo ) {
-            rec->unk_0 |= 0x40000000;
+            rec->flags |= LAYERF_SHOWN;
         } else {
-            rec->unk_0 &= ~0x40000000;
+            rec->flags &= ~LAYERF_SHOWN;
         }
     }
     if ( hi ) {
@@ -1010,24 +1011,24 @@ void func_80026938( void )
 
 /*
 ================
-func_80026980
+Fld_RedrawLayers
 
 Ors flags into every D_80120280 record whose bit 31 is set and sets the word its unk_38 points
-at; a record with bit 16 or 17 set also gets func_8002A488
+at; a record with bit 16 or 17 set also gets Fld_RedrawWindows
 ================
 */
-void func_80026980( s32 flags )
+void Fld_RedrawLayers( s32 flags )
 {
-    unk80120280_t   *rec;
+    fldLayer_t      *rec;
     s32             i;
 
     rec = D_80120280;
     for ( i = 0; i < D_800D2D14; i++, rec++ ) {
-        if ( rec->unk_0 & 0x80000000 ) {
-            rec->unk_0 |= flags;
-            rec->unk_38->unk_0 = 1;
-            if ( rec->unk_0 & 0x30000 ) {
-                func_8002A488( rec );
+        if ( rec->flags & LAYERF_ACTIVE ) {
+            rec->flags |= flags;
+            rec->grid->dirty = 1;
+            if ( rec->flags & LAYERF_WINDOWS ) {
+                Fld_RedrawWindows( rec );
             }
         }
     }
@@ -1035,7 +1036,7 @@ void func_80026980( s32 flags )
 
 /*
 ================
-func_80026A40
+Fld_FindRect
 
 Returns 1 + the index of the first of the 64 D_8012D108.unk_2C rectangles that holds (x, z) in
 its first or (unk_8 bits 4-7) second tile rectangle, or 0; bounds, if not NULL, gets the first
@@ -1043,7 +1044,7 @@ rectangle of the last one tested, in 16ths of a tile. The second rectangle has t
 at tile (unk_A, unk_C)
 ================
 */
-s32 func_80026A40( s32 x, s32 z, s16 *bounds )
+s32 Fld_FindRect( s32 x, s32 z, s16 *bounds )
 {
     s32             found;
     s32             i;
@@ -1113,19 +1114,19 @@ s32 func_80026A40( s32 x, s32 z, s16 *bounds )
 
 /*
 ================
-func_80026B9C
+Fld_EnterRect
 
-Finds the D_8012D108.unk_2C rectangle at (x, z) (func_80026A40) and keeps its bounds in
+Finds the D_8012D108.unk_2C rectangle at (x, z) (Fld_FindRect) and keeps its bounds in
 D_800D2E88, widened to at least D_800D3064 x D_800D3066; sets up its unk_8 nibbles
 (func_8002FB14, D_800D3014) and returns its index (-1 for none, which still reads record -1)
 ================
 */
-s32 func_80026B9C( s32 x, s32 z )
+s32 Fld_EnterRect( s32 x, s32 z )
 {
     s32 found;
     s32 i;
 
-    found = func_80026A40( x, z, D_800D2E88 );
+    found = Fld_FindRect( x, z, D_800D2E88 );
     if ( found ) {
         if ( D_800D2E88[2] < D_800D2E88[0] + D_800D3064 ) {
             D_800D2E88[2] = D_800D2E88[0] + D_800D3064;
@@ -1145,38 +1146,38 @@ s32 func_80026B9C( s32 x, s32 z )
 
 /*
 ================
-func_80026CBC
+Fld_SetupLayer
 
 Sets up layer record rec from rectangle i of D_8012D108.unk_2C: the layer's nibble of unk_8
 (none: only the 0x30000 flags stay), the offset of the second part for layer 1, the colour
 (func_800268DC) and the colour fade of rectangle D_800D2FC0
 ================
 */
-void func_80026CBC( unk80120280_t *rec, s32 layer, s32 i )
+void Fld_SetupLayer( fldLayer_t *rec, s32 layer, s32 i )
 {
     unk8012D134_t   *cur;
     u16             c;
 
     if ( ( Fld_GetRect( i )->unk_8 >> ( layer * 4 ) ) & 0xF ) {
-        rec->unk_0 = 0xC000003F;
-        rec->unk_44 = ( ( Fld_GetRect( i )->unk_8 >> ( layer * 4 ) ) & 0xF ) - 1;
-        rec->unk_38->unk_0 = 1;
+        rec->flags = LAYERF_DRAWN | LAYERF_DIRTY_ALL;
+        rec->otPair = ( ( Fld_GetRect( i )->unk_8 >> ( layer * 4 ) ) & 0xF ) - 1;
+        rec->grid->dirty = 1;
     } else {
-        rec->unk_44 = 1;
-        rec->unk_0 &= 0x30000;
-        rec->unk_38->unk_0 = 1;
-        if ( rec->unk_0 & 0x30000 ) {
-            rec->unk_0 |= 0xC0000000;
+        rec->otPair = 1;
+        rec->flags &= LAYERF_WINDOWS;
+        rec->grid->dirty = 1;
+        if ( rec->flags & LAYERF_WINDOWS ) {
+            rec->flags |= LAYERF_DRAWN;
         } else {
-            rec->unk_0 &= 0x3FFFFFFF;
+            rec->flags &= ~LAYERF_DRAWN;
         }
     }
     if ( layer ) {
-        rec->unk_40 = ( Fld_GetRect( i )->unk_A - Fld_GetRect( i )->unk_0 ) * 16;
-        rec->unk_42 = ( Fld_GetRect( i )->unk_C - Fld_GetRect( i )->unk_2 ) * 16;
+        rec->srcX = ( Fld_GetRect( i )->unk_A - Fld_GetRect( i )->unk_0 ) * 16;
+        rec->srcY = ( Fld_GetRect( i )->unk_C - Fld_GetRect( i )->unk_2 ) * 16;
     } else {
-        rec->unk_40 = 0;
-        rec->unk_42 = 0;
+        rec->srcX = 0;
+        rec->srcY = 0;
     }
     c = Fld_GetRect( i )->unk_14;
     func_800268DC( ( c >> 7 ) & 0xF8, ( c >> 2 ) & 0xF8, ( c & 0x1F ) << 3 );
@@ -1195,14 +1196,14 @@ void func_80026CBC( unk80120280_t *rec, s32 layer, s32 i )
 
 /*
 ================
-func_80026EF0
+Fld_PlaceLayer
 
-Places layer record rec over the view's place (D_80133DD8.unk_408) from rectangle D_800D2FC0:
+Places layer record rec over the view's place (D_80133DD8.leader) from rectangle D_800D2FC0:
 its scroll shift unk_4F (the other layers scroll by it against the rectangle's bounds
 D_800D2E88) and the start tiles unk_52/unk_54 of its parts
 ================
 */
-void func_80026EF0( unk80120280_t *rec )
+void Fld_PlaceLayer( fldLayer_t *rec )
 {
     s32 shift;
     s32 dx;
@@ -1211,74 +1212,74 @@ void func_80026EF0( unk80120280_t *rec )
     s16 tx;
     s16 tz;
 
-    rec->unk_4F = Fld_GetRect( D_800D2FC0 )->unk_E;
+    rec->parallax = Fld_GetRect( D_800D2FC0 )->unk_E;
     rec->unk_50 = Fld_GetRect( D_800D2FC0 )->unk_F;
-    rec->unk_5A = Fld_GetRect( D_800D2FC0 )->unk_10;
-    rec->unk_5C = Fld_GetRect( D_800D2FC0 )->unk_11;
+    rec->driftX = Fld_GetRect( D_800D2FC0 )->unk_10;
+    rec->driftY = Fld_GetRect( D_800D2FC0 )->unk_11;
     if ( D_800D2FB4 ) {
-        if ( D_800D2FB4 & 0x80 ) {
-            rec->unk_C = ( D_80133DD8.unk_408->unk_0.unk_4 - D_800D3064 / 2 ) & 0xFFF;
-            rec->unk_10 = ( D_80133DD8.unk_408->unk_0.unk_8 - D_800D3066 / 2 - 80 ) & 0xFFF;
+        if ( D_800D2FB4 & WORLDF_FLYING ) {
+            rec->scrollX = ( D_80133DD8.leader->body.x - D_800D3064 / 2 ) & FLD_WORLD_MASK;
+            rec->scrollY = ( D_80133DD8.leader->body.z - D_800D3066 / 2 - 80 ) & FLD_WORLD_MASK;
         } else {
-            rec->unk_C = ( D_80133DD8.unk_408->unk_0.unk_4 - D_800D3064 / 2 ) & 0xFFF;
-            rec->unk_10 = ( D_80133DD8.unk_408->unk_0.unk_8 - D_800D3066 / 2 - 16 ) & 0xFFF;
+            rec->scrollX = ( D_80133DD8.leader->body.x - D_800D3064 / 2 ) & FLD_WORLD_MASK;
+            rec->scrollY = ( D_80133DD8.leader->body.z - D_800D3066 / 2 - 16 ) & FLD_WORLD_MASK;
         }
     } else {
-        rec->unk_C = D_80133DD8.unk_408->unk_0.unk_4 - D_800D3064 / 2;
-        rec->unk_10 = D_80133DD8.unk_408->unk_0.unk_8 - D_800D3066 / 2 - 16;
-        if ( rec != D_80133DD8.unk_410->unk_24 ) {
-            shift = rec->unk_4F >= 0 ? rec->unk_4F : -rec->unk_4F;
-            if ( rec->unk_4F >= 0 ) {
-                dx = rec->unk_C < D_800D2E88[0] ? 0 : ( rec->unk_C - D_800D2E88[0] ) << shift;
-                dy = rec->unk_10 < D_800D2E88[1] ? 0 : ( rec->unk_10 - D_800D2E88[1] ) << shift;
+        rec->scrollX = D_80133DD8.leader->body.x - D_800D3064 / 2;
+        rec->scrollY = D_80133DD8.leader->body.z - D_800D3066 / 2 - 16;
+        if ( rec != D_80133DD8.player->layer ) {
+            shift = rec->parallax >= 0 ? rec->parallax : -rec->parallax;
+            if ( rec->parallax >= 0 ) {
+                dx = rec->scrollX < D_800D2E88[0] ? 0 : ( rec->scrollX - D_800D2E88[0] ) << shift;
+                dy = rec->scrollY < D_800D2E88[1] ? 0 : ( rec->scrollY - D_800D2E88[1] ) << shift;
             } else {
-                dx = rec->unk_C < D_800D2E88[0] ? 0 : ( rec->unk_C - D_800D2E88[0] ) >> shift;
-                dy = rec->unk_10 < D_800D2E88[1] ? 0 : ( rec->unk_10 - D_800D2E88[1] ) >> shift;
+                dx = rec->scrollX < D_800D2E88[0] ? 0 : ( rec->scrollX - D_800D2E88[0] ) >> shift;
+                dy = rec->scrollY < D_800D2E88[1] ? 0 : ( rec->scrollY - D_800D2E88[1] ) >> shift;
             }
-            rec->unk_C = D_800D2E88[0] + dx;
-            rec->unk_10 = D_800D2E88[1] + dy;
+            rec->scrollX = D_800D2E88[0] + dx;
+            rec->scrollY = D_800D2E88[1] + dy;
         }
     }
     n = Fld_GetRect( D_800D2FC0 )->unk_12;
     if ( n ) {
-        tx = n + ( D_800D2E88[0] + rec->unk_40 ) / 16;
+        tx = n + ( D_800D2E88[0] + rec->srcX ) / 16;
     } else {
         tx = 0;
     }
-    rec->unk_52 = tx;
+    rec->wrapX = tx;
     n = Fld_GetRect( D_800D2FC0 )->unk_13;
     tz = 0;
     if ( n ) {
-        tz = n + ( D_800D2E88[1] + rec->unk_42 ) / 16;
+        tz = n + ( D_800D2E88[1] + rec->srcY ) / 16;
     }
-    rec->unk_54 = tz;
-    rec->unk_56 = 0;
-    rec->unk_58 = 0;
+    rec->wrapY = tz;
+    rec->accX = 0;
+    rec->accY = 0;
 }
 
 /*
 ================
-func_800272C4
+Fld_InitLayerPrims
 
 Sets up both layers of D_80120280: their grid points (D_801136C0) and screen points
 (D_800E05F0), the start offsets and counts of their primitive pools, and the textured quads of
 the three pools per frame buffer (the second semi-transparent)
 ================
 */
-void func_800272C4( void )
+void Fld_InitLayerPrims( void )
 {
     s32 i;
-    unk80120280_t *rec;
+    fldLayer_t *rec;
     POLY_FT4 *prim;
     u8 *flag;
     s32 buf;
     s32 j;
 
     for ( i = 0, rec = D_80120280; i < 2; i++, rec++ ) {
-        rec->unk_0 |= 0x3F;
-        rec->unk_38 = &D_801136C0[i];
-        rec->unk_3C = D_800E05F0[i];
-        rec->unk_38->unk_0 = 1;
+        rec->flags |= LAYERF_DIRTY_ALL;
+        rec->grid = &D_801136C0[i];
+        rec->gridXY = D_800E05F0[i];
+        rec->grid->dirty = 1;
         D_8012D800[i][0] = D_8012D800[i][1] = 0;
         D_8012D848[i][0] = D_8012D848[i][1] = 0;
         D_8012DB00[i][0] = D_8012DB00[i][1] = 0;
@@ -1320,15 +1321,15 @@ void func_800272C4( void )
 
 /*
 ================
-func_80027654
+Fld_LoadLayers
 
 Sets up the D_80120280 records (one while D_800D2FB4 is set, else two) on the view D_8012CD38
 and resources -7, 202 and 203
 ================
 */
-void func_80027654( void )
+void Fld_LoadLayers( void )
 {
-    unk80120280_t   *rec;
+    fldLayer_t      *rec;
     u16             *res7;
     u16             *res202;
     void            *res203;
@@ -1340,20 +1341,20 @@ void func_80027654( void )
     D_800D2D14 = D_800D2FB4 ? 1 : 2;
     rec = D_80120280;
     for ( i = 0; i < D_800D2D14; i++, rec++ ) {
-        rec->unk_4 = &D_8012CD38;
-        func_80026674( &D_8012CD38 );
-        rec->unk_1C = res202[0];
-        rec->unk_20 = res7 + 2;
-        rec->unk_24 = (unkTile_t *)( res202 + 2 );
-        rec->unk_28 = res203;
-        rec->unk_8 = res7[0];
-        rec->unk_A = res7[1];
+        rec->view = &D_8012CD38;
+        Gfx_ResetView( &D_8012CD38 );
+        rec->tileCount = res202[0];
+        rec->cells = res7 + 2;
+        rec->tiles = (fldTile_t *)( res202 + 2 );
+        rec->attrs = res203;
+        rec->cols = res7[0];
+        rec->rows = res7[1];
     }
 }
 
 /*
 ================
-func_8002775C
+Fld_InitLayers
 
 Resets the view's motion and shake and sets up the map's layers: each of the D_800D2D14 records
 of D_80120280 is cleared and filled for the rectangle the party leader stands in, with the two
@@ -1361,9 +1362,9 @@ windows of D_8012D288 (their outlines and fills) and the quads of its D_80104748
 records past D_800D2D14 are cleared
 ================
 */
-void func_8002775C( void )
+void Fld_InitLayers( void )
 {
-    unk80120280_t   *rec;
+    fldLayer_t      *rec;
     unk8012D288_t   *win;
     lineF5_t        *line;
     POLY_F4         *poly;
@@ -1372,18 +1373,18 @@ void func_8002775C( void )
     s32             k;
 
     rec = D_80120280;
-    D_80120240.unk_1C.half.unk_0 = D_80120240.unk_1C.half.unk_2 = 0;
-    D_80120240.unk_20.half.unk_0 = D_80120240.unk_20.half.unk_2 = 0;
-    D_80120240.unk_0.vx = D_80120240.unk_0.vy = D_80120240.unk_0.vz = 0;
-    D_80120240.unk_10.vx = D_80120240.unk_10.vy = D_80120240.unk_10.vz = 0;
+    D_80120240.shakeX.half.step = D_80120240.shakeX.half.start = 0;
+    D_80120240.shakeY.half.step = D_80120240.shakeY.half.start = 0;
+    D_80120240.move.vx = D_80120240.move.vy = D_80120240.move.vz = 0;
+    D_80120240.turn.vx = D_80120240.turn.vy = D_80120240.turn.vz = 0;
     D_800D2638 = 0;
     D_800D2634 = D_800D2630 = -1;
-    D_800D2FC0 = func_80026B9C( D_80133DD8.unk_408->unk_0.unk_4, D_80133DD8.unk_408->unk_0.unk_8 );
-    func_800272C4();
+    D_800D2FC0 = Fld_EnterRect( D_80133DD8.leader->body.x, D_80133DD8.leader->body.z );
+    Fld_InitLayerPrims();
     for ( i = 0; i < D_800D2D14; i++, rec++ ) {
-        rec->unk_0 = 0;
-        func_80026CBC( rec, i, D_800D2FC0 );
-        func_80026EF0( rec );
+        rec->flags = 0;
+        Fld_SetupLayer( rec, i, D_800D2FC0 );
+        Fld_PlaceLayer( rec );
         for ( j = 0; j < 2; j++ ) {
             win = &D_8012D288[j];
             if ( j != 0 ) {
@@ -1411,12 +1412,12 @@ void func_8002775C( void )
                 setRGB0( poly, 0x40, 0x40, 0x40 );
             }
         }
-        rec->unk_34 = &D_80104748[i];
-        rec->unk_34->unk_2 = 5;
-        rec->unk_34->unk_0 = 4;
+        rec->border = &D_80104748[i];
+        rec->border->unk_2 = 5;
+        rec->border->count = 4;
         for ( j = 0; j < 4; j++ ) {
             for ( k = 0; k < 2; k++ ) {
-                poly = &rec->unk_34->unk_4[j].unk_0[k];
+                poly = &rec->border->bars[j].poly[k];
                 SetPolyF4( poly );
                 SetSemiTrans( poly, 0 );
                 SetShadeTex( poly, 0 );
@@ -1425,24 +1426,24 @@ void func_8002775C( void )
     }
     // BUG: rec is not advanced here, so this clears one record (R36)
     for ( ; i < 2; i++ ) {
-        rec->unk_0 = 0;
+        rec->flags = 0;
     }
-    func_8002A6F4();
+    Fld_PlaceWindows();
 }
 
 /*
 ================
-func_80027A94
+Fld_SetLayerBorder
 
 Lays the four bars of rec's frame (its D_80104748 record) around the rectangle -x..x, -y..y:
 the top and bottom ones 32 thick, the left and right ones 4 wide
 ================
 */
-void func_80027A94( unk80120280_t *rec, s32 x, s32 y )
+void Fld_SetLayerBorder( fldLayer_t *rec, s32 x, s32 y )
 {
     SVECTOR *v;
 
-    v = rec->unk_34->unk_4[0].unk_30;
+    v = rec->border->bars[0].corners;
     v[0].vx = -x - 32;
     v[1].vx = x + 32;
     v[2].vx = -x - 32;
@@ -1451,7 +1452,7 @@ void func_80027A94( unk80120280_t *rec, s32 x, s32 y )
     v[1].vy = -y - 32;
     v[2].vy = -y + 1;
     v[3].vy = -y + 1;
-    v = rec->unk_34->unk_4[1].unk_30;
+    v = rec->border->bars[1].corners;
     v[0].vy = y - 1;
     v[1].vy = y - 1;
     v[0].vx = -x - 32;
@@ -1460,7 +1461,7 @@ void func_80027A94( unk80120280_t *rec, s32 x, s32 y )
     v[3].vx = x + 32;
     v[2].vy = y + 32;
     v[3].vy = y + 32;
-    v = rec->unk_34->unk_4[2].unk_30;
+    v = rec->border->bars[2].corners;
     v[0].vx = -x - 32;
     v[1].vx = -x + 1;
     v[2].vx = -x - 32;
@@ -1469,7 +1470,7 @@ void func_80027A94( unk80120280_t *rec, s32 x, s32 y )
     v[1].vy = -y - 4;
     v[2].vy = y + 4;
     v[3].vy = y + 4;
-    v = rec->unk_34->unk_4[3].unk_30;
+    v = rec->border->bars[3].corners;
     v[0].vx = x - 1;
     v[1].vx = x + 32;
     v[2].vx = x - 1;
@@ -1496,10 +1497,10 @@ void func_80027A94( unk80120280_t *rec, s32 x, s32 y )
 
 /* Copies four screen points of a layer grid into quad p (invented name, R7). Retail moves each
    point as one word (lw/sw). */
-// RULE-EXCEPTION: R4, decision K: a word copy of each DVECTOR point. Measured in func_80029854:
-// halfword assignments (x0 = a->vx, y0 = a->vy, ...) give 0xA04 bytes and a DVECTOR assignment
-// 0x96C (lwl/lwr), retail 0x898; a union cannot stand in, as the destination is libgpu's
-// POLY_FT4 (R6)
+// RULE-EXCEPTION: R4, decision K: a word copy of each DVECTOR point. Measured in
+// Fld_DrawWorldLayer: halfword assignments (x0 = a->vx, y0 = a->vy, ...) give 0xA04 bytes and a
+// DVECTOR assignment 0x96C (lwl/lwr), retail 0x898; a union cannot stand in, as the destination
+// is libgpu's POLY_FT4 (R6)
 #define setTileXY4( p, a, b, c, d )                                                             \
     ( *(u_long *)&( p )->x0 = *(u_long *)( a ), *(u_long *)&( p )->x1 = *(u_long *)( b ),      \
       *(u_long *)&( p )->x2 = *(u_long *)( c ), *(u_long *)&( p )->x3 = *(u_long *)( d ) )
@@ -1507,7 +1508,7 @@ void func_80027A94( unk80120280_t *rec, s32 x, s32 y )
 #ifdef NON_MATCHING
 /*
 ================
-func_80027B58
+Fld_DrawLayer
 
 Draws layer n's tile rows (n 0, 1: the scroll view of that layer, cols 20 or 21 by rows 14 or
 15; with rec flags 0x30000 window n >= 2 of D_8012D288) from the grid points rec->unk_3C into
@@ -1532,10 +1533,10 @@ left, all register choice (below). Forms the bytes force, each worth a second lo
 - setTileEdge with its own u and end per edge (a helper: one pseudo per use is what puts the
   0x2000 quad in $v1 and that arm's u and end in $a0, $a1, as retail)
 - setTileXY4's word copies (the deferred DVECTOR-as-word row)
-- the stores through ft4 and top themselves, the spelling func_800286F4 needs (same bytes here)
+- the stores through ft4 and top themselves, the spelling Fld_DrawLayerGlow needs (same bytes here)
 
 Left (lane main-49): 16 words, the same residue in US (2.7.2) and EU (cdk), so a spelling.
-cell = &map[ofs + x]; id = *cell; (as func_800286F4 reads its cell) is what adds the map base
+cell = &map[ofs + x]; id = *cell; (as Fld_DrawLayerGlow reads its cell) is what adds the map base
 first, as retail (a plain map[ofs + x] adds the index first: 17 words in both)
 - the column registers rotate: x, col, flip in $t8, $t7, $t6 (retail $t6, $t8, $t7); global
   allocation order (lane main-13 found x one weighted use short with the embedded wrap)
@@ -1559,7 +1560,7 @@ first, as retail (a plain map[ofs + x] adds the index first: 17 words in both)
   x tail that both compilers cross-jump, or an x use in a loop guard
 ================
 */
-void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
+void Fld_DrawLayer( fldLayer_t *rec, s32 buf, u32 n )
 {
     u32                 half;
     s32                 z;
@@ -1572,7 +1573,7 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
     u32                 rows;
     u16                 *map;
     u16                 *cell;
-    unkTile_t           *tiles;
+    fldTile_t           *tiles;
     POLY_FT4            *ft4;
     unk800E1140Entry_t  *entry;
     s32                 *depth;
@@ -1580,7 +1581,7 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
     u8                  *ft4Flag;
     DVECTOR             *pts;
     unk8012D288_t       *win;
-    unkTile_t           *tile;
+    fldTile_t           *tile;
     DVECTOR             *p0;
     DVECTOR             *p1;
     DVECTOR             *p2;
@@ -1613,14 +1614,14 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
     ft4Flag = &D_80104F70[buf][0][D_8012D800[n][buf] + D_8012D780[n][buf]];
     top = &D_80106538[buf][0][D_8012DB00[n][buf] + D_8012DAA8[n][buf]];
     topFlag = &D_8010EB20[buf][0][D_8012DB00[n][buf] + D_8012DAA8[n][buf]];
-    map = rec->unk_20;
-    tiles = rec->unk_24;
-    pts = rec->unk_3C;
-    wrapX = rec != D_80133DD8.unk_410->unk_24 ? rec->unk_52 : 0;
-    wrapY = rec != D_80133DD8.unk_410->unk_24 ? rec->unk_54 : 0;
-    startX = ( D_800D2E88[0] + rec->unk_40 ) / 16;
-    startY = ( D_800D2E88[1] + rec->unk_42 ) / 16;
-    if ( rec->unk_0 & 0x30000 ) {
+    map = rec->cells;
+    tiles = rec->tiles;
+    pts = rec->gridXY;
+    wrapX = rec != D_80133DD8.player->layer ? rec->wrapX : 0;
+    wrapY = rec != D_80133DD8.player->layer ? rec->wrapY : 0;
+    startX = ( D_800D2E88[0] + rec->srcX ) / 16;
+    startY = ( D_800D2E88[1] + rec->srcY ) / 16;
+    if ( rec->flags & LAYERF_WINDOWS ) {
         z = half << 11;
         half = half >= 2;
         win = &D_8012D288[half];
@@ -1632,11 +1633,11 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
     } else {
         z = 0;
         half = 0;
-        x0 = rec->unk_14;
-        y = rec->unk_16;
-        cols = rec->unk_18 ? 21 : 20;
-        rows = rec->unk_1A ? 15 : 14;
-        size = func_800267E4( rec->unk_4 ) ? 15 : 16;
+        x0 = rec->tileX;
+        y = rec->tileY;
+        cols = rec->fineX ? FLD_VIEW_COLS + 1 : FLD_VIEW_COLS;
+        rows = rec->fineY ? FLD_VIEW_ROWS + 1 : FLD_VIEW_ROWS;
+        size = Gfx_IsViewMoved( rec->view ) ? 15 : 16;
     }
     if ( wrapX ) {
         for ( col = 0; x0 >= wrapX; col++ ) {
@@ -1655,11 +1656,11 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
         }
     }
     for ( row = 0; row < rows; row++, y++ ) {
-        p0 = &pts[row * 22] + half * 11;
+        p0 = &pts[row * FLD_GRID_COLS] + half * 11;
         p1 = p0 + 1;
-        p2 = p0 + 22;
-        p3 = p0 + 23;
-        ofs = ( wrapY && y >= wrapY ? ( y = startY ) : y ) * rec->unk_8;
+        p2 = p0 + FLD_GRID_COLS;
+        p3 = p0 + FLD_GRID_COLS + 1;
+        ofs = ( wrapY && y >= wrapY ? ( y = startY ) : y ) * rec->cols;
         x = x0;
         for ( col = 0; col < cols; col++, x++, p0++, p1++, p2++, p3++ ) {
             if ( wrapX && x >= wrapX ) {
@@ -1669,14 +1670,14 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
             id = *cell;
             tile = &tiles[id & 0xFFF];
             flip = ( id & 0x1000 ) >> 12;
-            upper = tile->unk_6;
+            upper = tile->upper;
             if ( ( id & 0xFFF ) && !( upper & 0x1000 ) ) {
-                ft4->tpage = tile->unk_4;
-                ft4->clut = tile->unk_2;
-                ft4->u0 = ft4->u2 = tile->unk_0;
-                setTileEdge( ft4->u1, ft4->u3, tile->unk_0 + size );
-                ft4->v0 = ft4->v1 = tile->unk_1;
-                setTileEdge( ft4->v2, ft4->v3, tile->unk_1 + size );
+                ft4->tpage = tile->tpage;
+                ft4->clut = tile->clut;
+                ft4->u0 = ft4->u2 = tile->u;
+                setTileEdge( ft4->u1, ft4->u3, tile->u + size );
+                ft4->v0 = ft4->v1 = tile->v;
+                setTileEdge( ft4->v2, ft4->v3, tile->v + size );
                 ft4->code = 0x2C | ( ( upper & 0x8000 ) >> 14 );
                 ft4->r0 = r;
                 ft4->g0 = g;
@@ -1690,13 +1691,13 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
                 if ( ( upper & 0x6000 ) == 0x2000 ) {
                     prim = &entry->unk_0[buf];
                     setcode( prim, 0x2C );
-                    prim->tpage = tile->unk_4;
-                    prim->clut = tile->unk_2;
-                    prim->u0 = prim->u2 = tile->unk_0;
-                    setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
-                    prim->v0 = prim->v1 = tile->unk_1;
-                    setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
-                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    prim->tpage = tile->tpage;
+                    prim->clut = tile->clut;
+                    prim->u0 = prim->u2 = tile->u;
+                    setTileEdge( prim->u1, prim->u3, tile->u + size );
+                    prim->v0 = prim->v1 = tile->v;
+                    setTileEdge( prim->v2, prim->v3, tile->v + size );
+                    prim->code = 0x2C | ( ( tile->upper & 0x8000 ) >> 14 );
                     prim->r0 = r;
                     prim->g0 = g;
                     prim->b0 = b;
@@ -1709,13 +1710,13 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
                     entry++;
                     ( *count )++;
                 } else if ( ( upper & 0x6000 ) == 0x4000 ) {
-                    top->tpage = tile->unk_4;
-                    top->clut = tile->unk_2;
-                    top->u0 = top->u2 = tile->unk_0;
-                    setTileEdge( top->u1, top->u3, tile->unk_0 + size );
-                    top->v0 = top->v1 = tile->unk_1;
-                    setTileEdge( top->v2, top->v3, tile->unk_1 + size );
-                    top->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    top->tpage = tile->tpage;
+                    top->clut = tile->clut;
+                    top->u0 = top->u2 = tile->u;
+                    setTileEdge( top->u1, top->u3, tile->u + size );
+                    top->v0 = top->v1 = tile->v;
+                    setTileEdge( top->v2, top->v3, tile->v + size );
+                    top->code = 0x2C | ( ( tile->upper & 0x8000 ) >> 14 );
                     top->r0 = r;
                     top->g0 = g;
                     top->b0 = b;
@@ -1723,13 +1724,13 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
                     top++;
                     *topFlag++ = flip | 0x80;
                 } else if ( ( upper & 0x6000 ) == 0x6000 ) {
-                    top->tpage = tile->unk_4;
-                    top->clut = tile->unk_2;
-                    top->u0 = top->u2 = tile->unk_0;
-                    setTileEdge( top->u1, top->u3, tile->unk_0 + size );
-                    top->v0 = top->v1 = tile->unk_1;
-                    setTileEdge( top->v2, top->v3, tile->unk_1 + size );
-                    top->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    top->tpage = tile->tpage;
+                    top->clut = tile->clut;
+                    top->u0 = top->u2 = tile->u;
+                    setTileEdge( top->u1, top->u3, tile->u + size );
+                    top->v0 = top->v1 = tile->v;
+                    setTileEdge( top->v2, top->v3, tile->v + size );
+                    top->code = 0x2C | ( ( tile->upper & 0x8000 ) >> 14 );
                     top->r0 = r;
                     top->g0 = g;
                     top->b0 = b;
@@ -1737,13 +1738,13 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
                     top++;
                     *topFlag++ = flip | 0x80;
                 } else {
-                    top->tpage = tile->unk_4;
-                    top->clut = tile->unk_2;
-                    top->u0 = top->u2 = tile->unk_0;
-                    setTileEdge( top->u1, top->u3, tile->unk_0 + size );
-                    top->v0 = top->v1 = tile->unk_1;
-                    setTileEdge( top->v2, top->v3, tile->unk_1 + size );
-                    top->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    top->tpage = tile->tpage;
+                    top->clut = tile->clut;
+                    top->u0 = top->u2 = tile->u;
+                    setTileEdge( top->u1, top->u3, tile->u + size );
+                    top->v0 = top->v1 = tile->v;
+                    setTileEdge( top->v2, top->v3, tile->v + size );
+                    top->code = 0x2C | ( ( tile->upper & 0x8000 ) >> 14 );
                     top->r0 = r;
                     top->g0 = g;
                     top->b0 = b;
@@ -1758,14 +1759,14 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
     D_8012DAA8[n][buf] = top - &D_80106538[buf][0][D_8012DB00[n][buf]];
 }
 #else
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80027B58);
+INCLUDE_ASM("asm/main/nonmatchings/13CAC", Fld_DrawLayer);
 #endif
 
 /*
 ================
-func_800286F4
+Fld_DrawLayerGlow
 
-The layer drawing of func_80027B58 with the glow of an area (D_800D2638): draws layer n's tile
+The layer drawing of Fld_DrawLayer with the glow of an area (D_800D2638): draws layer n's tile
 rows (n 0: the scroll view, cols 20 or 21 by rows 14 or 15; n 1, 2: D_8012D288 window n - 1)
 from the grid points rec->unk_3C into the pools after what they hold: the base tiles into
 D_800EB9D8, the upper tiles into D_800E1140's quads (kind 0x2000, with their depth) or
@@ -1776,14 +1777,14 @@ D_800F7F28. Ends with the new counts (D_8012D780, D_8012DAA8, D_8012D790)
 Forms the bytes force (lane main-49):
 - the stores go through the pool pointers themselves (ft4->, top->, semi->), not a prim copy:
   after the hit test's join a copy is no induction variable, and retail reduces every field
-  store to one register per pool, 0x20 past it (as func_80027B58 does without a join)
+  store to one register per pool, 0x20 past it (as Fld_DrawLayer does without a join)
 - the source cell as ( srcY + ( y - areaY ) ) * rec->unk_8 + ( srcX + ( x - areaX ) )
 - dim before lit (local register choice for the D_800F7F28 index)
-- half = n; n = n != 0, the reused parameter of func_80027B58 (R30), and its setTileXY4 and
+- half = n; n = n != 0, the reused parameter of Fld_DrawLayer (R30), and its setTileXY4 and
   setTileEdge; D_800D2540 is the shared buffer pointer, read as halfwords as 33EE8 does
 ================
 */
-void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
+void Fld_DrawLayerGlow( fldLayer_t *rec, s32 buf, u32 n )
 {
     u32                 half;
     u32                 col;
@@ -1791,7 +1792,7 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
     s32                 z;
     u16                 *cell;
     u16                 *map;
-    unkTile_t           *tiles;
+    fldTile_t           *tiles;
     POLY_FT4            *ft4;
     POLY_FT4            *semi;
     unk800E1140Entry_t  *entry;
@@ -1813,7 +1814,7 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
     s32                 srcY;
     s32                 areaW;
     s32                 areaH;
-    unkTile_t           *tile;
+    fldTile_t           *tile;
     DVECTOR             *pts;
     DVECTOR             *p0;
     DVECTOR             *p1;
@@ -1852,9 +1853,9 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
     r = D_8011FB28.unk_6;
     g = D_8011FB28.unk_A;
     b = D_8011FB28.unk_E;
-    map = rec->unk_20;
-    tiles = rec->unk_24;
-    pts = rec->unk_3C;
+    map = rec->cells;
+    tiles = rec->tiles;
+    pts = rec->gridXY;
     from0 = D_800D2630;
     from1 = D_800D2634;
     areaX = D_800D2CC0;
@@ -1863,7 +1864,7 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
     srcY = D_800D2C90;
     areaW = D_800D3054;
     areaH = D_800D3040;
-    if ( rec->unk_0 & 0x10000 ) {
+    if ( rec->flags & LAYERF_WINDOW0 ) {
         z = half << 10;
         half = half >= 2;
         win = &D_8012D288[half];
@@ -1873,35 +1874,35 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
     } else {
         z = 0;
         half = 0;
-        cols = rec->unk_18 ? 21 : 20;
-        rows = rec->unk_1A ? 15 : 14;
-        size = func_800267E4( rec->unk_4 ) ? 15 : 16;
+        cols = rec->fineX ? FLD_VIEW_COLS + 1 : FLD_VIEW_COLS;
+        rows = rec->fineY ? FLD_VIEW_ROWS + 1 : FLD_VIEW_ROWS;
+        size = Gfx_IsViewMoved( rec->view ) ? 15 : 16;
     }
-    if ( rec->unk_0 & 0x10000 ) {
+    if ( rec->flags & LAYERF_WINDOW0 ) {
         y = win->unk_2;
     } else {
-        y = rec->unk_16;
+        y = rec->tileY;
     }
     for ( row = 0; row < rows; row++, y++ ) {
-        p0 = &pts[row * 22] + half * 11;
+        p0 = &pts[row * FLD_GRID_COLS] + half * 11;
         p1 = p0 + 1;
-        p2 = p0 + 22;
-        p3 = p0 + 23;
-        if ( rec->unk_0 & 0x10000 ) {
+        p2 = p0 + FLD_GRID_COLS;
+        p3 = p0 + FLD_GRID_COLS + 1;
+        if ( rec->flags & LAYERF_WINDOW0 ) {
             x = win->unk_0;
         } else {
-            x = rec->unk_14;
+            x = rec->tileX;
         }
-        cell = &map[y * rec->unk_8 + x];
+        cell = &map[y * rec->cols + x];
         for ( col = 0; col < cols; col++, x++, p0++, p1++, p2++, p3++, cell++ ) {
             hit = 0;
             id = *cell;
             tile = &tiles[id & 0xFFF];
             flip = ( id & 0x1000 ) >> 12;
-            upper = tile->unk_6;
+            upper = tile->upper;
             if ( glow != 0 && y >= areaY && y < areaY + areaH && x >= areaX && x < areaX + areaW ) {
                 if ( from1 >= 0 && from0 >= 0 ) {
-                    alt = map[( srcY + ( y - areaY ) ) * rec->unk_8 + ( srcX + ( x - areaX ) )];
+                    alt = map[( srcY + ( y - areaY ) ) * rec->cols + ( srcX + ( x - areaX ) )];
                     probe = alt;
                 } else {
                     alt = ( (u16 *)D_800D2540 )[( y - areaY ) * areaW + ( x - areaX )];
@@ -1918,15 +1919,15 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
             }
             if ( ( id & 0xFFF ) && !( upper & 0x1000 ) ) {
                 if ( hit ) {
-                    ft4->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
+                    ft4->tpage = ( tile->tpage & ~0x60 ) | 0x20;
                 } else {
-                    ft4->tpage = tile->unk_4;
+                    ft4->tpage = tile->tpage;
                 }
-                ft4->clut = tile->unk_2;
-                ft4->u0 = ft4->u2 = tile->unk_0;
-                setTileEdge( ft4->u1, ft4->u3, tile->unk_0 + size );
-                ft4->v0 = ft4->v1 = tile->unk_1;
-                setTileEdge( ft4->v2, ft4->v3, tile->unk_1 + size );
+                ft4->clut = tile->clut;
+                ft4->u0 = ft4->u2 = tile->u;
+                setTileEdge( ft4->u1, ft4->u3, tile->u + size );
+                ft4->v0 = ft4->v1 = tile->v;
+                setTileEdge( ft4->v2, ft4->v3, tile->v + size );
                 ft4->code = 0x2C | ( ( upper & 0x8000 ) >> 14 );
                 ft4->r0 = hit ? dim : r;
                 ft4->g0 = hit ? dim : g;
@@ -1941,16 +1942,16 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
                     prim = &entry->unk_0[buf];
                     setcode( prim, 0x2C );
                     if ( hit ) {
-            prim->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
+            prim->tpage = ( tile->tpage & ~0x60 ) | 0x20;
                     } else {
-            prim->tpage = tile->unk_4;
+            prim->tpage = tile->tpage;
                     }
-                    prim->clut = tile->unk_2;
-                    prim->u0 = prim->u2 = tile->unk_0;
-                    setTileEdge( prim->u1, prim->u3, tile->unk_0 + size );
-                    prim->v0 = prim->v1 = tile->unk_1;
-                    setTileEdge( prim->v2, prim->v3, tile->unk_1 + size );
-                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    prim->clut = tile->clut;
+                    prim->u0 = prim->u2 = tile->u;
+                    setTileEdge( prim->u1, prim->u3, tile->u + size );
+                    prim->v0 = prim->v1 = tile->v;
+                    setTileEdge( prim->v2, prim->v3, tile->v + size );
+                    prim->code = 0x2C | ( ( tile->upper & 0x8000 ) >> 14 );
                     prim->r0 = hit ? dim : r;
                     prim->g0 = hit ? dim : g;
                     prim->b0 = hit ? dim : b;
@@ -1964,16 +1965,16 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
                     ( *count )++;
                 } else if ( ( upper & 0x6000 ) == 0x4000 ) {
                     if ( hit ) {
-            top->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
+            top->tpage = ( tile->tpage & ~0x60 ) | 0x20;
                     } else {
-            top->tpage = tile->unk_4;
+            top->tpage = tile->tpage;
                     }
-                    top->clut = tile->unk_2;
-                    top->u0 = top->u2 = tile->unk_0;
-                    setTileEdge( top->u1, top->u3, tile->unk_0 + size );
-                    top->v0 = top->v1 = tile->unk_1;
-                    setTileEdge( top->v2, top->v3, tile->unk_1 + size );
-                    top->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    top->clut = tile->clut;
+                    top->u0 = top->u2 = tile->u;
+                    setTileEdge( top->u1, top->u3, tile->u + size );
+                    top->v0 = top->v1 = tile->v;
+                    setTileEdge( top->v2, top->v3, tile->v + size );
+                    top->code = 0x2C | ( ( tile->upper & 0x8000 ) >> 14 );
                     top->r0 = hit ? dim : r;
                     top->g0 = hit ? dim : g;
                     top->b0 = hit ? dim : b;
@@ -1982,16 +1983,16 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
                     *topFlag++ = flip | 0x80;
                 } else if ( ( upper & 0x6000 ) == 0x6000 ) {
                     if ( hit ) {
-            top->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
+            top->tpage = ( tile->tpage & ~0x60 ) | 0x20;
                     } else {
-            top->tpage = tile->unk_4;
+            top->tpage = tile->tpage;
                     }
-                    top->clut = tile->unk_2;
-                    top->u0 = top->u2 = tile->unk_0;
-                    setTileEdge( top->u1, top->u3, tile->unk_0 + size );
-                    top->v0 = top->v1 = tile->unk_1;
-                    setTileEdge( top->v2, top->v3, tile->unk_1 + size );
-                    top->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    top->clut = tile->clut;
+                    top->u0 = top->u2 = tile->u;
+                    setTileEdge( top->u1, top->u3, tile->u + size );
+                    top->v0 = top->v1 = tile->v;
+                    setTileEdge( top->v2, top->v3, tile->v + size );
+                    top->code = 0x2C | ( ( tile->upper & 0x8000 ) >> 14 );
                     top->r0 = hit ? dim : r;
                     top->g0 = hit ? dim : g;
                     top->b0 = hit ? dim : b;
@@ -2000,16 +2001,16 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
                     *topFlag++ = flip | 0x80;
                 } else {
                     if ( hit ) {
-            top->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
+            top->tpage = ( tile->tpage & ~0x60 ) | 0x20;
                     } else {
-            top->tpage = tile->unk_4;
+            top->tpage = tile->tpage;
                     }
-                    top->clut = tile->unk_2;
-                    top->u0 = top->u2 = tile->unk_0;
-                    setTileEdge( top->u1, top->u3, tile->unk_0 + size );
-                    top->v0 = top->v1 = tile->unk_1;
-                    setTileEdge( top->v2, top->v3, tile->unk_1 + size );
-                    top->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    top->clut = tile->clut;
+                    top->u0 = top->u2 = tile->u;
+                    setTileEdge( top->u1, top->u3, tile->u + size );
+                    top->v0 = top->v1 = tile->v;
+                    setTileEdge( top->v2, top->v3, tile->v + size );
+                    top->code = 0x2C | ( ( tile->upper & 0x8000 ) >> 14 );
                     top->r0 = hit ? dim : r;
                     top->g0 = hit ? dim : g;
                     top->b0 = hit ? dim : b;
@@ -2020,25 +2021,25 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
             }
             if ( hit ) {
                 tile = &tiles[alt & 0xFFF];
-                semi->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
-                semi->clut = tile->unk_2;
+                semi->tpage = ( tile->tpage & ~0x60 ) | 0x20;
+                semi->clut = tile->clut;
                 flip = ( alt & 0x1000 ) >> 12;
-                semi->u0 = semi->u2 = tile->unk_0;
-                setTileEdge( semi->u1, semi->u3, tile->unk_0 + size );
-                semi->v0 = semi->v1 = tile->unk_1;
-                setTileEdge( semi->v2, semi->v3, tile->unk_1 + size );
+                semi->u0 = semi->u2 = tile->u;
+                setTileEdge( semi->u1, semi->u3, tile->u + size );
+                semi->v0 = semi->v1 = tile->v;
+                setTileEdge( semi->v2, semi->v3, tile->v + size );
                 semi->r0 = semi->g0 = semi->b0 = lit;
                 setTileXY4( semi, p0, p1, p2, p3 );
                 semi++;
                 *semiFlag++ = flip;
-                if ( tile->unk_6 & 0xFFF ) {
-                    tile = &tiles[tile->unk_6 & 0xFFF];
-                    semi->tpage = ( tile->unk_4 & ~0x60 ) | 0x20;
-                    semi->clut = tile->unk_2;
-                    semi->u0 = semi->u2 = tile->unk_0;
-                    setTileEdge( semi->u1, semi->u3, tile->unk_0 + size );
-                    semi->v0 = semi->v1 = tile->unk_1;
-                    setTileEdge( semi->v2, semi->v3, tile->unk_1 + size );
+                if ( tile->upper & 0xFFF ) {
+                    tile = &tiles[tile->upper & 0xFFF];
+                    semi->tpage = ( tile->tpage & ~0x60 ) | 0x20;
+                    semi->clut = tile->clut;
+                    semi->u0 = semi->u2 = tile->u;
+                    setTileEdge( semi->u1, semi->u3, tile->u + size );
+                    semi->v0 = semi->v1 = tile->v;
+                    setTileEdge( semi->v2, semi->v3, tile->v + size );
                     semi->r0 = semi->g0 = semi->b0 = lit;
                     setTileXY4( semi, p0, p1, p2, p3 );
                     semi++;
@@ -2054,9 +2055,9 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
 
 /*
 ================
-func_80029854
+Fld_DrawWorldLayer
 
-The layer drawing of func_80027B58 for the world map (D_800D2FB4): D_800D2C6A columns by
+The layer drawing of Fld_DrawLayer for the world map (D_800D2FB4): D_800D2C6A columns by
 D_800D2C78 rows of the grid, with 15-texel tiles, the map wrapping every 256 tiles, and with
 D_800D2FB4 bit 7 only the cells the mask D_8012D108.unk_70 lets through. No tile is flipped:
 flip stays 0, kept in a variable as in its sibling
@@ -2066,14 +2067,14 @@ locals are declared in the order of retail's stack homes for the spilled ones (y
 map, tiles, count, pts at sp+0x10..0x40)
 ================
 */
-void func_80029854( unk80120280_t *rec, s32 buf, s32 layer )
+void Fld_DrawWorldLayer( fldLayer_t *rec, s32 buf, s32 layer )
 {
     u32                 y;
     s32                 ofs;
     s32                 masked;
     u16                 *map;
-    unkTile_t           *tiles;
-    unkTile_t           *tile;
+    fldTile_t           *tiles;
+    fldTile_t           *tile;
     s32                 *count;
     DVECTOR             *pts;
     DVECTOR             *p0;
@@ -2109,34 +2110,34 @@ void func_80029854( unk80120280_t *rec, s32 buf, s32 layer )
     r = D_8011FB28.unk_6;
     g = D_8011FB28.unk_A;
     b = D_8011FB28.unk_E;
-    y = rec->unk_16;
-    masked = D_800D2FB4 & 0x80;
-    map = rec->unk_20;
-    tiles = rec->unk_24;
-    pts = rec->unk_3C;
+    y = rec->tileY;
+    masked = D_800D2FB4 & WORLDF_FLYING;
+    map = rec->cells;
+    tiles = rec->tiles;
+    pts = rec->gridXY;
     for ( row = 0; row < D_800D2C78; row++, y++ ) {
-        x = rec->unk_14;
+        x = rec->tileX;
         p0 = &pts[row * D_800D2C70];
         p1 = p0 + 1;
         p2 = p0 + D_800D2C70;
         p3 = p2 + 1;
-        ofs = ( y & 0xFF ) * rec->unk_8;
+        ofs = ( y & 0xFF ) * rec->cols;
         for ( col = 0; col < D_800D2C6A; col++, x++, p0++, p1++, p2++, p3++ ) {
             if ( masked && !*mask++ ) {
                 continue;
             }
             id = map[ofs + ( x & 0xFF )] & 0xFFF;
             tile = &tiles[id];
-            upper = tile->unk_6;
+            upper = tile->upper;
             flip = 0;
             if ( id && !( upper & 0x1000 ) ) {
                 prim = ft4;
-                prim->tpage = tile->unk_4;
-                prim->clut = tile->unk_2;
-                prim->u0 = prim->u2 = tile->unk_0;
-                prim->u1 = prim->u3 = tile->unk_0 + 15;
-                prim->v0 = prim->v1 = tile->unk_1;
-                prim->v2 = prim->v3 = tile->unk_1 + 15;
+                prim->tpage = tile->tpage;
+                prim->clut = tile->clut;
+                prim->u0 = prim->u2 = tile->u;
+                prim->u1 = prim->u3 = tile->u + 15;
+                prim->v0 = prim->v1 = tile->v;
+                prim->v2 = prim->v3 = tile->v + 15;
                 prim->code = 0x2C | ( ( upper & 0x8000 ) >> 14 );
                 prim->r0 = r;
                 prim->g0 = g;
@@ -2146,17 +2147,17 @@ void func_80029854( unk80120280_t *rec, s32 buf, s32 layer )
                 *ft4Flag++ = flip;
             }
             if ( upper & 0xFFF ) {
-                tile = &tiles[tile->unk_6 & 0xFFF];
+                tile = &tiles[tile->upper & 0xFFF];
                 if ( ( upper & 0x6000 ) == 0x2000 ) {
                     prim = &entry->unk_0[buf];
                     setcode( prim, 0x2C );
-                    prim->tpage = tile->unk_4;
-                    prim->clut = tile->unk_2;
-                    prim->u0 = prim->u2 = tile->unk_0;
-                    prim->u1 = prim->u3 = tile->unk_0 + 15;
-                    prim->v0 = prim->v1 = tile->unk_1;
-                    prim->v2 = prim->v3 = tile->unk_1 + 15;
-                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    prim->tpage = tile->tpage;
+                    prim->clut = tile->clut;
+                    prim->u0 = prim->u2 = tile->u;
+                    prim->u1 = prim->u3 = tile->u + 15;
+                    prim->v0 = prim->v1 = tile->v;
+                    prim->v2 = prim->v3 = tile->v + 15;
+                    prim->code = 0x2C | ( ( tile->upper & 0x8000 ) >> 14 );
                     prim->r0 = r;
                     prim->g0 = g;
                     prim->b0 = b;
@@ -2170,13 +2171,13 @@ void func_80029854( unk80120280_t *rec, s32 buf, s32 layer )
                     ( *count )++;
                 } else if ( ( upper & 0x6000 ) == 0x4000 ) {
                     prim = top;
-                    prim->tpage = tile->unk_4;
-                    prim->clut = tile->unk_2;
-                    prim->u0 = prim->u2 = tile->unk_0;
-                    prim->u1 = prim->u3 = tile->unk_0 + 15;
-                    prim->v0 = prim->v1 = tile->unk_1;
-                    prim->v2 = prim->v3 = tile->unk_1 + 15;
-                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    prim->tpage = tile->tpage;
+                    prim->clut = tile->clut;
+                    prim->u0 = prim->u2 = tile->u;
+                    prim->u1 = prim->u3 = tile->u + 15;
+                    prim->v0 = prim->v1 = tile->v;
+                    prim->v2 = prim->v3 = tile->v + 15;
+                    prim->code = 0x2C | ( ( tile->upper & 0x8000 ) >> 14 );
                     prim->r0 = r;
                     prim->g0 = g;
                     prim->b0 = b;
@@ -2185,13 +2186,13 @@ void func_80029854( unk80120280_t *rec, s32 buf, s32 layer )
                     *topFlag++ = flip | 0x80;
                 } else if ( ( upper & 0x6000 ) == 0x6000 ) {
                     prim = top;
-                    prim->tpage = tile->unk_4;
-                    prim->clut = tile->unk_2;
-                    prim->u0 = prim->u2 = tile->unk_0;
-                    prim->u1 = prim->u3 = tile->unk_0 + 15;
-                    prim->v0 = prim->v1 = tile->unk_1;
-                    prim->v2 = prim->v3 = tile->unk_1 + 15;
-                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    prim->tpage = tile->tpage;
+                    prim->clut = tile->clut;
+                    prim->u0 = prim->u2 = tile->u;
+                    prim->u1 = prim->u3 = tile->u + 15;
+                    prim->v0 = prim->v1 = tile->v;
+                    prim->v2 = prim->v3 = tile->v + 15;
+                    prim->code = 0x2C | ( ( tile->upper & 0x8000 ) >> 14 );
                     prim->r0 = r;
                     prim->g0 = g;
                     prim->b0 = b;
@@ -2200,13 +2201,13 @@ void func_80029854( unk80120280_t *rec, s32 buf, s32 layer )
                     *topFlag++ = flip | 0x80;
                 } else {
                     prim = top;
-                    prim->tpage = tile->unk_4;
-                    prim->clut = tile->unk_2;
-                    prim->u0 = prim->u2 = tile->unk_0;
-                    prim->u1 = prim->u3 = tile->unk_0 + 15;
-                    prim->v0 = prim->v1 = tile->unk_1;
-                    prim->v2 = prim->v3 = tile->unk_1 + 15;
-                    prim->code = 0x2C | ( ( tile->unk_6 & 0x8000 ) >> 14 );
+                    prim->tpage = tile->tpage;
+                    prim->clut = tile->clut;
+                    prim->u0 = prim->u2 = tile->u;
+                    prim->u1 = prim->u3 = tile->u + 15;
+                    prim->v0 = prim->v1 = tile->v;
+                    prim->v2 = prim->v3 = tile->v + 15;
+                    prim->code = 0x2C | ( ( tile->upper & 0x8000 ) >> 14 );
                     prim->r0 = r;
                     prim->g0 = g;
                     prim->b0 = b;
@@ -2224,7 +2225,7 @@ void func_80029854( unk80120280_t *rec, s32 buf, s32 layer )
 /* Copies the screen point d into the x and y of grid vertex v (invented name, R7). Retail moves
    it as one word (lw/sw), reading d from its stack slot */
 // RULE-EXCEPTION: R4, decision K: a DVECTOR copied as one word into an SVECTOR's vx, vy.
-// Measured in func_8002A0EC (retail 0x39C bytes): halfword assignments (v->vx = d.vx, v->vy =
+// Measured in Fld_ProjectLayer (retail 0x39C bytes): halfword assignments (v->vx = d.vx, v->vy =
 // d.vy) give 0x3C0 bytes, a DVECTOR assignment 0x3B4 (lwl/lwr); with d a union of DVECTOR and
 // u_long (and the vertices a union of SVECTOR and u_long) GCC keeps d in a register and builds
 // it with and/or (0x3E8 bytes, sweep of 2026-11-27)
@@ -2232,14 +2233,14 @@ void func_80029854( unk80120280_t *rec, s32 buf, s32 layer )
 
 /*
 ================
-func_8002A0EC
+Fld_ProjectLayer
 
 Projects the layer grid of a D_80120280 record (D_800D2C70 columns by D_800D2C78 rows, 16 apart,
 centred on D_800D3064 x D_800D3066 and moved by unk_18/unk_1A) into the screen points at unk_3C,
 once after its unk_38 word was set. With D_800D2FB4 bit 7 the rows follow a sine wave
 ================
 */
-void func_8002A0EC( unk80120280_t *rec, s32 index )
+void Fld_ProjectLayer( fldLayer_t *rec, s32 index )
 {
     DVECTOR pos;
     SVECTOR *v;
@@ -2250,20 +2251,20 @@ void func_8002A0EC( unk80120280_t *rec, s32 index )
     u32     h;
     s16     x0;
 
-    if ( !rec->unk_38->unk_0 ) {
+    if ( !rec->grid->dirty ) {
         return;
     }
-    rec->unk_38->unk_0 = 0;
-    sxy = rec->unk_3C;
-    v = rec->unk_38->unk_4;
+    rec->grid->dirty = 0;
+    sxy = rec->gridXY;
+    v = rec->grid->pts;
     if ( D_800D2FB4 ) {
-        if ( D_800D2FB4 & 0x80 ) {
+        if ( D_800D2FB4 & WORLDF_FLYING ) {
             w = D_800D2C70;
             h = D_800D2C78 + 1;
-            x0 = -D_800D3064 / 2 - rec->unk_18;
+            x0 = -D_800D3064 / 2 - rec->fineX;
             pos.vx = x0;
             for ( i = 0; i < h; i++ ) {
-                pos.vy = -rsin( 0x400 - ( ( i * 16 - rec->unk_1A ) * ( 0x400 / D_800D3058 ) >> 4 ) )
+                pos.vy = -rsin( 0x400 - ( ( i * 16 - rec->fineY ) * ( 0x400 / D_800D3058 ) >> 4 ) )
                          * D_800D3066 / 4096 + D_800D3066 / 2 - 24;
                 pos.vx = x0;
                 for ( j = 0; j < w; j++, v++, sxy++ ) {
@@ -2277,8 +2278,8 @@ void func_8002A0EC( unk80120280_t *rec, s32 index )
         } else {
             w = D_800D2C70;
             h = D_800D2C78 + 1;
-            pos.vy = -D_800D3066 / 2 - rec->unk_1A;
-            x0 = -D_800D3064 / 2 - rec->unk_18;
+            pos.vy = -D_800D3066 / 2 - rec->fineY;
+            x0 = -D_800D3064 / 2 - rec->fineX;
             pos.vx = x0;
             for ( i = 0; i < h; i++ ) {
                 pos.vx = x0;
@@ -2292,11 +2293,11 @@ void func_8002A0EC( unk80120280_t *rec, s32 index )
                 pos.vy += 16;
             }
         }
-    } else if ( !( rec->unk_0 & 0x30000 ) ) {
+    } else if ( !( rec->flags & LAYERF_WINDOWS ) ) {
         w = D_800D2C70;
         h = D_800D2C78;
-        pos.vy = -D_800D3066 / 2 - rec->unk_1A;
-        x0 = -D_800D3064 / 2 - rec->unk_18;
+        pos.vy = -D_800D3066 / 2 - rec->fineY;
+        x0 = -D_800D3064 / 2 - rec->fineX;
         pos.vx = x0;
         for ( i = 0; i < h; i++ ) {
             pos.vx = x0;
@@ -2314,24 +2315,24 @@ void func_8002A0EC( unk80120280_t *rec, s32 index )
 
 /*
 ================
-func_8002A488
+Fld_RedrawWindows
 ================
 */
-void func_8002A488( unk80120280_t *rec )
+void Fld_RedrawWindows( fldLayer_t *rec )
 {
-    rec->unk_0 |= 0xC000;
+    rec->flags |= LAYERF_WINDOW_DIRTY;
 }
 
 /*
 ================
-func_8002A49C
+Fld_PlaceWindowGrid
 
 Places the grid points of layer rec (frame buffer buf) under the D_8012D288 windows its flags 0x10000 and
-0x20000 show, and draws them (func_80027B58); flags 0xC0000000 then say whether any was. Does
+0x20000 show, and draws them (Fld_DrawLayer); flags 0xC0000000 then say whether any was. Does
 nothing while the geometry offset is held (D_800D2C50 bit 29 with D_801136AC 13)
 ================
 */
-void func_8002A49C( unk80120280_t *rec, s32 buf )
+void Fld_PlaceWindowGrid( fldLayer_t *rec, s32 buf )
 {
     unk8012D288_t *win;
     DVECTOR *pt;
@@ -2351,58 +2352,58 @@ void func_8002A49C( unk80120280_t *rec, s32 buf )
     if ( ( D_800D2C50 & 0x20000000 ) && D_801136AC[D_800D2C84] == 13 ) {
         return;
     }
-    if ( rec->unk_0 & 0x10000 ) {
+    if ( rec->flags & LAYERF_WINDOW0 ) {
         win = &D_8012D288[0];
         w = win->unk_4 + 1;
         h = win->unk_6 + 1;
-        y = D_80134268.unk_A + win->unk_A;
+        y = D_80134268.screenY + win->unk_A;
         for ( row = 0; row < h; y += 16, row++ ) {
-            pt = &rec->unk_3C[row * 22];
-            x = D_80134268.unk_8 + win->unk_8;
+            pt = &rec->gridXY[row * 22];
+            x = D_80134268.screenX + win->unk_8;
             for ( col = 0; col < w; col++, pt++ ) {
                 pt->vx = x;
                 x += 16;
                 pt->vy = y;
             }
         }
-        func_80027B58( rec, buf, 1 );
+        Fld_DrawLayer( rec, buf, 1 );
         n++;
-        func_80022BB8();
+        Fld_SetCullBounds();
     }
-    if ( rec->unk_0 & 0x20000 ) {
+    if ( rec->flags & LAYERF_WINDOW1 ) {
         win = &D_8012D288[1];
         w = win->unk_4 + 1;
         h = win->unk_6 + 1;
-        y = D_80134268.unk_A + win->unk_A;
+        y = D_80134268.screenY + win->unk_A;
         for ( row = 0; row < h; y += 16, row++ ) {
-            pt = &rec->unk_3C[row * 22] + 11;
-            x = D_80134268.unk_8 + win->unk_8;
+            pt = &rec->gridXY[row * 22] + 11;
+            x = D_80134268.screenX + win->unk_8;
             for ( col = 0; col < w; col++, pt++ ) {
                 pt->vx = x;
                 x += 16;
                 pt->vy = y;
             }
         }
-        func_80027B58( rec, buf, 2 );
+        Fld_DrawLayer( rec, buf, 2 );
         n++;
-        func_80022BB8();
+        Fld_SetCullBounds();
     }
     if ( n != 0 ) {
-        rec->unk_0 |= 0xC0000000;
+        rec->flags |= LAYERF_DRAWN;
     } else {
-        rec->unk_0 &= ~0xC0000000;
+        rec->flags &= ~LAYERF_DRAWN;
     }
 }
 
 /*
 ================
-func_8002A6F4
+Fld_PlaceWindows
 
 Places the outline and the box of both D_8012D288 windows (sizes in 16-pixel units), moved by
 the screen offset of the settings, in both frame buffers
 ================
 */
-void func_8002A6F4( void )
+void Fld_PlaceWindows( void )
 {
     unk8012D288_t   *win;
     lineF5_t        *line;
@@ -2415,31 +2416,32 @@ void func_8002A6F4( void )
             win = &D_8012D288[i];
             line = &D_8012D670[i][buf];
             box = &D_8011FB40[i][buf];
-            line->x0 = line->x3 = line->x4 = win->unk_8 + D_80134268.unk_8;
-            line->x1 = line->x2 = win->unk_8 + D_80134268.unk_8 + win->unk_4 * 16;
-            line->y0 = line->y1 = line->y4 = win->unk_A + D_80134268.unk_A;
-            line->y2 = line->y3 = win->unk_A + D_80134268.unk_A + win->unk_6 * 16;
-            box->x0 = box->x2 = win->unk_8 + D_80134268.unk_8;
-            box->x1 = box->x3 = win->unk_8 + D_80134268.unk_8 + win->unk_4 * 16;
-            box->y0 = box->y1 = win->unk_A + D_80134268.unk_A;
-            box->y2 = box->y3 = win->unk_A + D_80134268.unk_A + win->unk_6 * 16;
+            line->x0 = line->x3 = line->x4 = win->unk_8 + D_80134268.screenX;
+            line->x1 = line->x2 = win->unk_8 + D_80134268.screenX + win->unk_4 * 16;
+            line->y0 = line->y1 = line->y4 = win->unk_A + D_80134268.screenY;
+            line->y2 = line->y3 = win->unk_A + D_80134268.screenY + win->unk_6 * 16;
+            box->x0 = box->x2 = win->unk_8 + D_80134268.screenX;
+            box->x1 = box->x3 = win->unk_8 + D_80134268.screenX + win->unk_4 * 16;
+            box->y0 = box->y1 = win->unk_A + D_80134268.screenY;
+            box->y2 = box->y3 = win->unk_A + D_80134268.screenY + win->unk_6 * 16;
         }
     }
 }
 
 /*
 ================
-func_8002A83C
+Fld_UpdateLayers
 
-On the scratchpad stack: fades each layer of D_80120280 in or out (unk_1E, by flag 0x20000000),
-places its scroll (unk_14..unk_1A) and, when the view has moved (func_800267E4, flags 0x40) or
-a redraw is due for this frame buffer, draws it (func_80029854, func_800286F4 or func_80027B58)
-and keeps its counts; then the D_8012D288 windows of layer 1 (func_8002A49C). Returns arg0
+On the scratchpad stack: fades each layer of D_80120280 in or out (bright, by LAYERF_FADE_OUT),
+places its scroll (tileX..fineY) and, when the view has moved (Gfx_IsViewMoved, LAYERF_MOVED) or
+a redraw is due for this frame buffer, draws it (Fld_DrawWorldLayer, Fld_DrawLayerGlow or
+Fld_DrawLayer) and keeps its counts; then the D_8012D288 windows of layer 1 (Fld_PlaceWindowGrid).
+Returns arg0
 ================
 */
-s32 func_8002A83C( s32 arg0 )
+s32 Fld_UpdateLayers( s32 arg0 )
 {
-    unk80120280_t *rec;
+    fldLayer_t *rec;
     s32 buf;
     s32 i;
     s32 x;
@@ -2452,73 +2454,73 @@ s32 func_8002A83C( s32 arg0 )
             func_8004CEF8();
         }
         for ( rec = D_80120280, i = 0; i < D_800D2D14; i++, rec++ ) {
-            if ( rec->unk_0 & 0x20000000 ) {
-                if ( rec->unk_1E == 0 ) {
+            if ( rec->flags & LAYERF_FADE_OUT ) {
+                if ( rec->bright == 0 ) {
                     goto off;
                 }
-                rec->unk_1E -= 8;
-            } else if ( rec->unk_1E < 0x80 ) {
-                rec->unk_1E += 8;
+                rec->bright -= 8;
+            } else if ( rec->bright < 0x80 ) {
+                rec->bright += 8;
             }
-            if ( rec->unk_1E != 0 && ( rec->unk_0 & 0xC0000000 ) == 0xC0000000 ) {
-                x = rec->unk_C;
+            if ( rec->bright != 0 && ( rec->flags & LAYERF_DRAWN ) == LAYERF_DRAWN ) {
+                x = rec->scrollX;
                 if ( x < 0 ) {
-                    x = rec->unk_8 * 16 + x % ( rec->unk_8 * 16 );
+                    x = rec->cols * 16 + x % ( rec->cols * 16 );
                 }
-                y = rec->unk_10;
+                y = rec->scrollY;
                 if ( y < 0 ) {
-                    y = rec->unk_A * 16 + y % ( rec->unk_A * 16 );
+                    y = rec->rows * 16 + y % ( rec->rows * 16 );
                 }
-                rec->unk_14 = ( x + rec->unk_40 ) >> 4;
-                rec->unk_16 = ( y + rec->unk_42 ) >> 4;
-                rec->unk_18 = ( rec->unk_40 + x ) & 0xF;
-                rec->unk_1A = ( rec->unk_42 + y ) & 0xF;
-                if ( func_800267E4( rec->unk_4 ) ) {
-                    if ( !( rec->unk_0 & 0x40 ) ) {
-                        rec->unk_0 |= 3;
+                rec->tileX = ( x + rec->srcX ) >> 4;
+                rec->tileY = ( y + rec->srcY ) >> 4;
+                rec->fineX = ( rec->srcX + x ) & 0xF;
+                rec->fineY = ( rec->srcY + y ) & 0xF;
+                if ( Gfx_IsViewMoved( rec->view ) ) {
+                    if ( !( rec->flags & LAYERF_MOVED ) ) {
+                        rec->flags |= LAYERF_DIRTY;
                     }
                     D_800D2F48 = 15;
-                    rec->unk_0 |= 0x40;
+                    rec->flags |= LAYERF_MOVED;
                 } else {
-                    if ( rec->unk_0 & 0x40 ) {
-                        rec->unk_0 |= 3;
+                    if ( rec->flags & LAYERF_MOVED ) {
+                        rec->flags |= LAYERF_DIRTY;
                     }
                     D_800D2F48 = 16;
-                    rec->unk_0 &= ~0x40;
+                    rec->flags &= ~LAYERF_MOVED;
                 }
-                if ( rec->unk_0 & ( 0x15 << buf ) ) {
-                    func_80021644( rec->unk_4 );
-                    rec->unk_0 |= 0x10 << buf;
-                    func_8002A0EC( rec, i );
-                    if ( !( rec->unk_0 & 0x30000 ) ) {
+                if ( rec->flags & ( LAYERF_DIRTY_BUF << buf ) ) {
+                    Gfx_SetView( rec->view );
+                    rec->flags |= 0x10 << buf;
+                    Fld_ProjectLayer( rec, i );
+                    if ( !( rec->flags & LAYERF_WINDOWS ) ) {
                         D_8012D750[i][buf] = 0;
                         D_8012D780[i][buf] = 0;
                         D_8012DAA8[i][buf] = 0;
                         D_8012D790[i][buf] = 0;
                         if ( D_800D2FB4 ) {
-                            func_80029854( rec, buf, i );
+                            Fld_DrawWorldLayer( rec, buf, i );
                         } else if ( D_800D2638 ) {
-                            func_800286F4( rec, buf, i );
+                            Fld_DrawLayerGlow( rec, buf, i );
                         } else {
-                            func_80027B58( rec, buf, i );
+                            Fld_DrawLayer( rec, buf, i );
                         }
                         D_8012D800[i + 1][buf] = D_8012D780[i][buf];
                         D_8012DB00[i + 1][buf] = D_8012DAA8[i][buf];
                         D_8012D848[i + 1][buf] = D_8012D790[i][buf];
                     }
                 }
-                rec->unk_0 &= ~( 0x15 << buf );
+                rec->flags &= ~( LAYERF_DIRTY_BUF << buf );
             } else {
             off:
                 D_8012D750[i][buf] = 0;
             }
             D_800E1140[i].unk_0 = D_8012D750[i][buf];
         }
-        if ( D_80120280[1].unk_0 & 0xC000 ) {
-            func_8002A49C( &D_80120280[1], buf );
-            D_80120280[1].unk_0 &= ~( 0x4000 << buf );
+        if ( D_80120280[1].flags & LAYERF_WINDOW_DIRTY ) {
+            Fld_PlaceWindowGrid( &D_80120280[1], buf );
+            D_80120280[1].flags &= ~( LAYERF_WINDOW_DIRTY_BUF << buf );
         }
-        if ( D_80120280[1].unk_0 & 0x30000 ) {
+        if ( D_80120280[1].flags & LAYERF_WINDOWS ) {
             D_800E1140[1].unk_0 = D_8012D750[1][buf];
         }
         SetSp( D_800D2F04 );
@@ -2528,13 +2530,13 @@ s32 func_8002A83C( s32 arg0 )
 
 /*
 ================
-func_8002AD28
+Fld_AddWindow
 
 Adds the outline of window i to ots[2] and its box, in the background colour of the first draw
 environment, to ot (to ots[2] without one), for frame buffer buf
 ================
 */
-void func_8002AD28( u_long *ot, u_long *ots, s32 buf, s32 i )
+void Fld_AddWindow( u_long *ot, u_long *ots, s32 buf, s32 i )
 {
     lineF5_t    *line;
     POLY_F4     *box;
@@ -2552,21 +2554,21 @@ void func_8002AD28( u_long *ot, u_long *ots, s32 buf, s32 i )
 
 /*
 ================
-func_8002AE34
+Fld_AddLayers
 
 Adds the layers of D_80120280 that are lit and drawn (flags 0xC0000000) to the OT pair of their
 rectangle, ot[unk_44 * 2] and the one after it (a primitive whose flag byte, less bit 0x80, is
 set goes to the second): the textured quads of D_800EB9D8 last to first at entry 0x1F9, the
 semi-transparent ones of D_800F7F28 at entry 1, and those of D_80106538 at 0x1F8 (flag 0x80) or
-2. The window outlines (func_8002AD28) go first: the one D_800D26F4 names, and a windowed
+2. The window outlines (Fld_AddWindow) go first: the one D_800D26F4 names, and a windowed
 layer's own while D_800D2D8C is set; without D_800D2D8C, or with D_800D26F4, a windowed layer
 is not drawn
 ================
 */
-void func_8002AE34( u_long **ot, s32 buf )
+void Fld_AddLayers( u_long **ot, s32 buf )
 {
     s32             i;
-    unk80120280_t   *rec;
+    fldLayer_t      *rec;
     u_long          *ots;
     u_long          *ot0;
     u_long          *ot1;
@@ -2577,23 +2579,23 @@ void func_8002AE34( u_long **ot, s32 buf )
 
     ots = ot[4];
     if ( D_800D26F4 != 0 ) {
-        func_8002AD28( NULL, ots, buf, D_800D26F4 - 1 );
+        Fld_AddWindow( NULL, ots, buf, D_800D26F4 - 1 );
     }
     for ( rec = D_80120280, i = 0; i < D_800D2D14; i++, rec++ ) {
-        if ( rec->unk_1E == 0 || ( rec->unk_0 & 0xC0000000 ) != 0xC0000000 ) {
+        if ( rec->bright == 0 || ( rec->flags & LAYERF_DRAWN ) != LAYERF_DRAWN ) {
             continue;
         }
-        ot0 = ot[rec->unk_44 * 2];
-        ot1 = ot[rec->unk_44 * 2 + 1];
-        if ( rec->unk_0 & 0x30000 ) {
+        ot0 = ot[rec->otPair * 2];
+        ot1 = ot[rec->otPair * 2 + 1];
+        if ( rec->flags & LAYERF_WINDOWS ) {
             if ( D_800D2D8C == 0 || D_800D26F4 != 0 ) {
                 continue;
             }
-            if ( rec->unk_0 & 0x10000 ) {
-                func_8002AD28( &ot0[0x1FA], ots, buf, 0 );
+            if ( rec->flags & LAYERF_WINDOW0 ) {
+                Fld_AddWindow( &ot0[0x1FA], ots, buf, 0 );
             }
-            if ( rec->unk_0 & 0x20000 ) {
-                func_8002AD28( &ot0[0x1FA], ots, buf, 1 );
+            if ( rec->flags & LAYERF_WINDOW1 ) {
+                Fld_AddWindow( &ot0[0x1FA], ots, buf, 1 );
             }
         }
         prim = &D_800EB9D8[buf][0][D_8012D800[i][buf]] + D_8012D780[i][buf] - 1;
@@ -2641,54 +2643,54 @@ void func_8002AE34( u_long **ot, s32 buf )
 // NON_MATCHING: same calls and CFG. Retail forms &D_80120240.unk_1C first and derives the move
 // and turn pointers from it (- 0x1C, - 0xC), reads x through it, and has an 8-byte larger frame
 // (a dead pseudo); s16 and s32 x/y, direct members and pointer locals tried.
-// Lane 100: an unkShake_t *shake = &D_80120240.unk_1C set first, with x = shake->half.unk_0 and
-// shake->half.unk_0 = shake->half.unk_0 == 0 ? shake->half.unk_2 : shake->half.unk_0 - 1, gives
+// Lane 100: an fldShake_t *shake = &D_80120240.unk_1C set first, with x = shake->half.step and
+// shake->half.step = shake->half.step == 0 ? shake->half.start : shake->half.step - 1, gives
 // retail's prologue and frame (48) and leaves 34 words: the countdown results land in v1, not v0,
 // and shake gets a1 (global-alloc gives the x copy a0 first). EU has no such pointer (it bases
 // everything on &D_80120240), so the pointer is US-only and not taken. The permuter (1200 s,
 // best 345 of 1115) only got closer with a do { } while ( 0 ) around the second countdown.
 /*
 ================
-func_8002B368
+Fld_StepViewMotion
 
 Steps the screen shake and moves and turns the view by D_80120240, unless D_800D2C50 has bit 2,
-29 or 30 set; each change redraws (func_80026980)
+29 or 30 set; each change redraws (Fld_RedrawLayers)
 ================
 */
-void func_8002B368( void )
+void Fld_StepViewMotion( void )
 {
     VECTOR          *move;
     SVECTOR         *turn;
-    unk8012CD38_t   *view;
+    view_t   *view;
     s32             x;
     s32             y;
 
     view = &D_8012CD38;
-    move = &D_80120240.unk_0;
-    turn = &D_80120240.unk_10;
-    x = D_80120240.unk_1C.half.unk_0;
-    y = D_80120240.unk_20.half.unk_0;
+    move = &D_80120240.move;
+    turn = &D_80120240.turn;
+    x = D_80120240.shakeX.half.step;
+    y = D_80120240.shakeY.half.step;
     if ( D_800D2C50 & 0x60000004 ) {
         return;
     }
-    D_80120240.unk_1C.half.unk_0 = x ? x - 1 : D_80120240.unk_1C.half.unk_2;
-    D_80120240.unk_20.half.unk_0 = D_80120240.unk_20.half.unk_0 ? D_80120240.unk_20.half.unk_0 - 1
-                                                                : D_80120240.unk_20.half.unk_2;
-    if ( ( D_80120240.unk_1C.word == 0 && x != D_80120240.unk_1C.half.unk_0 )
-         || ( D_80120240.unk_20.word == 0 && y != D_80120240.unk_20.half.unk_0 ) ) {
-        func_80026980( 60 );
+    D_80120240.shakeX.half.step = x ? x - 1 : D_80120240.shakeX.half.start;
+    D_80120240.shakeY.half.step = D_80120240.shakeY.half.step ? D_80120240.shakeY.half.step - 1
+                                                                : D_80120240.shakeY.half.start;
+    if ( ( D_80120240.shakeX.word == 0 && x != D_80120240.shakeX.half.step )
+         || ( D_80120240.shakeY.word == 0 && y != D_80120240.shakeY.half.step ) ) {
+        Fld_RedrawLayers( 60 );
     }
     if ( move->vx || move->vy || move->vz ) {
-        func_800267A8( view, move->vx, move->vy, move->vz );
-        func_80026980( 60 );
+        Gfx_MoveView( view, move->vx, move->vy, move->vz );
+        Fld_RedrawLayers( 60 );
     }
     if ( turn->vx || turn->vy || turn->vz ) {
-        func_80026770( view, turn->vx, turn->vy, turn->vz );
-        func_80026980( 60 );
+        Gfx_TurnView( view, turn->vx, turn->vy, turn->vz );
+        Fld_RedrawLayers( 60 );
     }
 }
 #else
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_8002B368);
+INCLUDE_ASM("asm/main/nonmatchings/13CAC", Fld_StepViewMotion);
 #endif
 
 /*
@@ -2747,35 +2749,35 @@ void func_8002B670( void )
 func_8002B6A4
 ================
 */
-void func_8002B6A4( unkActorAnim_t *rec )
+void func_8002B6A4( fldAnim_t *rec )
 {
-    rec->unk_1A = -1;
-    rec->unk_18 = 0;
+    rec->frame = -1;
+    rec->hold = 0;
 }
 
 /*
 ================
-func_8002B6B4
+Fld_InitAnim
 
 Sets rec up from resource id: the four sections (none while arg2 < 0), flags with bit 0 cleared,
 arg3 and 0x2000 set
 ================
 */
-void func_8002B6B4( unkActorAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 arg5 )
+void Fld_InitAnim( fldAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 arg5 )
 {
     unkRes4_t *res;
 
     res = func_80025208( id );
     func_8002B6A4( rec );
-    rec->unk_10 = id;
-    rec->unk_14 = arg2;
-    rec->unk_16 = ( flags & ~1 ) | arg3 | 0x2000;
-    rec->unk_1C = arg5;
+    rec->resId = id;
+    rec->entry = arg2;
+    rec->flags = ( flags & ~1 ) | arg3 | 0x2000;
+    rec->loops = arg5;
     if ( res != NULL && arg2 >= 0 ) {
-        rec->unk_0 = (unkActorAnimEntry_t *)&res->unk_10[res->unk_0[0]];
-        rec->unk_4 = (unkActorAnimRec_t *)&res->unk_10[res->unk_0[1]];
-        rec->unk_8 = (unkActorAnimPart_t *)&res->unk_10[res->unk_0[2]];
-        rec->unk_C = (unkActorAnimCell_t *)&res->unk_10[res->unk_0[3]];
+        rec->entries = (fldAnimEntry_t *)&res->unk_10[res->unk_0[0]];
+        rec->frames = (fldAnimFrame_t *)&res->unk_10[res->unk_0[1]];
+        rec->parts = (fldAnimPart_t *)&res->unk_10[res->unk_0[2]];
+        rec->cells = (fldAnimCell_t *)&res->unk_10[res->unk_0[3]];
     }
 }
 
@@ -2806,7 +2808,7 @@ two edge heights
 ================
 */
 s32 func_8002B7E8( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
-                   unk8012CD38_t *view )
+                   view_t *view )
 {
     SVECTOR v;
     VECTOR  trans;
@@ -2822,7 +2824,7 @@ s32 func_8002B7E8( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 pr
         v.vy = y;
         v.vz = z >> 3;
         gte_ldv0( &v );
-        trans.vz = view->unk_C.vz + z - D_800D2EE8;
+        trans.vz = view->trans.vz + z - D_800D2EE8;
         trans.vx = xy[0].vx;
         trans.vy = xy[0].vy + dy;
         TransMatrix( &m, &trans );
@@ -2864,8 +2866,10 @@ s32 func_8002B7E8( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 pr
         return 0x1C0 - h;
     }
     // the screen centre as a short: retail adds the settings' offset and 160 before x
-    v.vx = D_800C7620[D_80120240.unk_1C.half.unk_0] + ( x + (s16)( D_80134268.unk_8 + 160 ) );
-    v.vy = D_800C7620[D_80120240.unk_20.half.unk_0] + ( y + dy + (s16)( D_80134268.unk_A + 120 ) );
+    v.vx = D_800C7620[D_80120240.shakeX.half.step]
+           + ( x + (s16)( D_80134268.screenX + SCREEN_CENTRE_X ) );
+    v.vy = D_800C7620[D_80120240.shakeY.half.step]
+           + ( y + dy + (s16)( D_80134268.screenY + SCREEN_CENTRE_Y ) );
     p->x0 = xy[0].vx + v.vx;
     p->y0 = xy[0].vy + v.vy;
     p->x1 = xy[1].vx + v.vx;
@@ -2874,7 +2878,7 @@ s32 func_8002B7E8( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 pr
     p->y2 = xy[2].vy + v.vy;
     p->x3 = xy[3].vx + v.vx;
     p->y3 = xy[3].vy + v.vy;
-    y0 = xy[0].vy + y + ( cy = D_80134268.unk_A + 120 );
+    y0 = xy[0].vy + y + ( cy = D_80134268.screenY + SCREEN_CENTRE_Y );
     y2 = xy[2].vy + y + cy;
     if ( y0 < y2 ) {
         y0 = y2;
@@ -2890,7 +2894,7 @@ func_8002B7E8 for a LINE_F2 from xy[0] to xy[2]
 ================
 */
 s32 func_8002BBAC( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
-                   unk8012CD38_t *view )
+                   view_t *view )
 {
     SVECTOR v;
     VECTOR  trans;
@@ -2906,7 +2910,7 @@ s32 func_8002BBAC( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 pro
         v.vy = y;
         v.vz = z >> 3;
         gte_ldv0( &v );
-        trans.vz = view->unk_C.vz + z - D_800D2EE8;
+        trans.vz = view->trans.vz + z - D_800D2EE8;
         trans.vx = xy[0].vx;
         trans.vy = xy[0].vy + dy;
         TransMatrix( &m, &trans );
@@ -2936,13 +2940,15 @@ s32 func_8002BBAC( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 pro
         return 0x1C0 - h;
     }
     // the screen centre as a short, as in func_8002B7E8
-    v.vx = D_800C7620[D_80120240.unk_1C.half.unk_0] + ( x + (s16)( D_80134268.unk_8 + 160 ) );
-    v.vy = D_800C7620[D_80120240.unk_20.half.unk_0] + ( y + dy + (s16)( D_80134268.unk_A + 120 ) );
+    v.vx = D_800C7620[D_80120240.shakeX.half.step]
+           + ( x + (s16)( D_80134268.screenX + SCREEN_CENTRE_X ) );
+    v.vy = D_800C7620[D_80120240.shakeY.half.step]
+           + ( y + dy + (s16)( D_80134268.screenY + SCREEN_CENTRE_Y ) );
     p->x0 = xy[0].vx + v.vx;
     p->y0 = xy[0].vy + v.vy;
     p->x1 = xy[2].vx + v.vx;
     p->y1 = xy[2].vy + v.vy;
-    y0 = xy[0].vy + y + ( cy = D_80134268.unk_A + 120 );
+    y0 = xy[0].vy + y + ( cy = D_80134268.screenY + SCREEN_CENTRE_Y );
     y2 = xy[2].vy + y + cy;
     if ( y0 < y2 ) {
         y0 = y2;
@@ -2959,7 +2965,7 @@ D_800E1140[n / 2], placed by func_8002B7E8 at the anim's offsets; its depth goes
 for odd n
 ================
 */
-void func_8002BE88( unkActorAnim_t *anim, s32 n, s32 dy, s32 project, unk8012CD38_t *view )
+void func_8002BE88( fldAnim_t *anim, s32 n, s32 dy, s32 project, view_t *view )
 {
     unk800E1140_t *list;
     POLY_FT4 *p;
@@ -2971,22 +2977,22 @@ void func_8002BE88( unkActorAnim_t *anim, s32 n, s32 dy, s32 project, unk8012CD3
     s16 u;
     s16 v;
 
-    if ( anim->unk_16 & 0x2000 ) {
+    if ( anim->flags & 0x2000 ) {
         list = &D_800E1140[n / 2];
         odd = n % 2;
         i = list->unk_0;
-        x = anim->unk_26.vx;
-        y = anim->unk_26.vy;
+        x = anim->pos.vx;
+        y = anim->pos.vy;
         p = &list->unk_4[i].unk_0[D_80104F00.unk_8];
         z = &list->unk_5004[i];
         setcode( p, 0x2C );
         setRGB0( p, D_8011FB28.unk_6, D_8011FB28.unk_A, D_8011FB28.unk_E );
         p->tpage = GetTPage( 0, 0, 0x340, 0x100 );
-        p->clut = GetClut( D_80011C3C[anim->unk_14]->unk_0 * 16, 0x1F3 );
-        u = anim->unk_14 % 20 * 12;
+        p->clut = GetClut( D_80011C3C[anim->entry]->unk_0 * 16, 0x1F3 );
+        u = anim->entry % 20 * 12;
         p->u0 = p->u2 = u;
         p->u1 = p->u3 = u + 12;
-        v = anim->unk_14 / 20 * 12;
+        v = anim->entry / 20 * 12;
         p->v0 = p->v1 = v;
         p->v2 = p->v3 = v + 12;
         *z = func_8002B7E8( p, D_800C7714, x, y, 0, dy, project, view );
@@ -3009,7 +3015,7 @@ moving view goes through the GTE; flag 4 cuts the cell into 1-pixel strips (rows
 D_800D2CA0 instead. Returns 1 when unk_1C runs out (with unk_18 0x8000)
 ================
 */
-s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
+s32 func_8002C0F8( fldAnim_t *anim, s32 y, s32 id, view_t *view )
 {
     s32                 amp;
     s32                 count;
@@ -3017,10 +3023,10 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
     s32                 pass;
     s32                 half;
     s32                 orig;
-    unkActorAnimRec_t   *rec;
-    unkActorAnimPart_t  *part;
-    unkActorAnimCell_t  *cell;
-    unkActorAnimCell_t  *cell0;
+    fldAnimFrame_t      *rec;
+    fldAnimPart_t       *part;
+    fldAnimCell_t       *cell;
+    fldAnimCell_t       *cell0;
     unk800E1140_t       *list;
     unk800E1140Entry_t  *entry;
     s16                 project;
@@ -3033,13 +3039,13 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
     s16                 f200;
     s16                 f400;
     s16                 f800;
-    unk8012CD38_t       *cur;
+    view_t       *cur;
     unk8012D288_t       *w;
     s16                 x;
     s16                 yy;
     s16                 z;
     u16                 flags;
-    unkActorAnimEntry_t *e;
+    fldAnimEntry_t *e;
     s32                 *depth;
     s32                 i;
     s32                 j;
@@ -3062,42 +3068,42 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
         cur = &D_8012CD38;
     }
     project = 0;
-    if ( func_800267E4( cur )
-         || ( D_80120240.unk_1C.half.unk_2 | D_80120240.unk_20.half.unk_2 ) != 0
+    if ( Gfx_IsViewMoved( cur )
+         || ( D_80120240.shakeX.half.start | D_80120240.shakeY.half.start ) != 0
          || id != -1 || D_800D2EE8 != 0 ) {
         project = 1;
     }
-    n = anim->unk_1D;
+    n = anim->depth;
     orig = n;
-    if ( anim->unk_10 == 900 ) {
+    if ( anim->resId == 900 ) {
         func_8002BE88( anim, n, y, project, cur );
         return 0;
     }
-    e = &anim->unk_0[anim->unk_14];
-    if ( anim->unk_18 == 0 ) {
-        if ( ++anim->unk_1A >= e->unk_0 ) {
-            anim->unk_1A = 0;
-            if ( anim->unk_1C != 0 && --anim->unk_1C == 0 ) {
+    e = &anim->entries[anim->entry];
+    if ( anim->hold == 0 ) {
+        if ( ++anim->frame >= e->count ) {
+            anim->frame = 0;
+            if ( anim->loops != 0 && --anim->loops == 0 ) {
                 return 1;
             }
         }
-        rec = &anim->unk_4[e->unk_2 + anim->unk_1A];
-        if ( rec->unk_2 != 0xFFFF ) {
-            part = &anim->unk_8[rec->unk_2];
-            cell = &anim->unk_C[part->unk_2];
+        rec = &anim->frames[e->first + anim->frame];
+        if ( rec->part != 0xFFFF ) {
+            part = &anim->parts[rec->part];
+            cell = &anim->cells[part->cell];
         }
-        anim->unk_18 = rec->unk_0;
+        anim->hold = rec->hold;
     } else {
-        rec = &anim->unk_4[e->unk_2 + anim->unk_1A];
-        if ( rec->unk_2 != 0xFFFF ) {
-            part = &anim->unk_8[rec->unk_2];
-            cell = &anim->unk_C[part->unk_2];
+        rec = &anim->frames[e->first + anim->frame];
+        if ( rec->part != 0xFFFF ) {
+            part = &anim->parts[rec->part];
+            cell = &anim->cells[part->cell];
         }
     }
-    x = anim->unk_26.vx;
-    yy = anim->unk_26.vy;
-    z = anim->unk_26.vz;
-    flags = anim->unk_16;
+    x = anim->pos.vx;
+    yy = anim->pos.vy;
+    z = anim->pos.vz;
+    flags = anim->flags;
     f2 = flags & 2;
     f1 = flags & 1;
     f8 = flags & 8;
@@ -3108,11 +3114,11 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
     f800 = flags & 0x800;
     for ( pass = 0; pass < 3; pass++ ) {
         if ( pass == 1 ) {
-            if ( !( anim->unk_16 & 0x4000 ) ) {
+            if ( !( anim->flags & 0x4000 ) ) {
                 continue;
             }
         } else if ( pass == 2 ) {
-            if ( !( anim->unk_16 & 0x8000 ) ) {
+            if ( !( anim->flags & 0x8000 ) ) {
                 continue;
             }
         }
@@ -3122,14 +3128,14 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
             w = &D_8012D288[pass - 1];
             x = w->unk_C;
             yy = w->unk_E;
-            z = anim->unk_26.vz;
+            z = anim->pos.vz;
             if ( orig & 1 ) {
                 n = 3;
             }
             project = 0;
         } else {
             cell0 = cell;
-            if ( !( anim->unk_16 & 0x2000 ) ) {
+            if ( !( anim->flags & 0x2000 ) ) {
                 continue;
             }
         }
@@ -3139,11 +3145,11 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
         entry = &list->unk_4[list->unk_0];
         depth = &list->unk_5004[list->unk_0];
         if ( view != NULL ) {
-            sx = cur->unk_1C.vx;
+            sx = cur->scale.vx;
             if ( f1 ) {
                 sx = -sx;
             }
-            sy = cur->unk_1C.vy;
+            sy = cur->scale.vy;
         } else {
             sx = 0x1000;
             if ( f1 ) {
@@ -3151,17 +3157,17 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
             }
             sy = 0x1000;
         }
-        if ( rec->unk_2 == 0xFFFF ) {
+        if ( rec->part == 0xFFFF ) {
             count = 0;
         } else if ( ( flags & 4 ) ) {
-            dir = abs( anim->unk_21 );
-            if ( anim->unk_21 >= 0 ) {
-                count = cell->unk_5;
+            dir = abs( anim->wave );
+            if ( anim->wave >= 0 ) {
+                count = cell->h;
             } else {
-                count = cell->unk_4;
+                count = cell->w;
             }
             amp = anim->unk_24 <= anim->unk_22 / 3 ? anim->unk_24 : anim->unk_22 / 3;
-            if ( anim == &D_80133DD8.unk_410->unk_28 && D_80133DD8.unk_410->unk_F4 == 2 ) {
+            if ( anim == &D_80133DD8.player->anim && D_80133DD8.player->unk_F4 == 2 ) {
                 count = 0;
             }
         } else {
@@ -3169,7 +3175,7 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
         }
         for ( i = 0; i < count; i++, entry++, depth++ ) {
             poly = &entry->unk_0[D_80104F00.unk_8];
-            if ( ( cell->unk_18 & 2 ) || ( flags & 0x10 ) ) {
+            if ( ( cell->flags & 2 ) || ( flags & 0x10 ) ) {
                 setcode( poly, 0x2E );
             } else {
                 setcode( poly, 0x2C );
@@ -3177,11 +3183,11 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
             if ( f800 ) {
                 poly->r0 = poly->g0 = poly->b0 = 0x50;
             } else if ( f8 ) {
-                setRGB0( poly, anim->unk_1E, anim->unk_1F, anim->unk_20 );
+                setRGB0( poly, anim->r, anim->g, anim->b );
             } else {
                 setRGB0( poly, D_8011FB28.unk_6, D_8011FB28.unk_A, D_8011FB28.unk_E );
             }
-            if ( anim->unk_10 >= 104 && anim->unk_10 <= 106 ) {
+            if ( anim->resId >= 104 && anim->resId <= 106 ) {
                 if ( ( flags & 0x10 ) ) {
                     poly->tpage = GetTPage( 1, 1, 0x140, 0x100 );
                 } else {
@@ -3189,38 +3195,38 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
                 }
                 poly->clut = GetClut( 0, 0x1EB );
                 poly->u0 = poly->u2 = 0;
-                poly->u1 = poly->u3 = cell->unk_4;
+                poly->u1 = poly->u3 = cell->w;
                 poly->v0 = poly->v1 = 0;
-                poly->v2 = poly->v3 = cell->unk_5;
+                poly->v2 = poly->v3 = cell->h;
             } else {
                 if ( ( flags & 0x10 ) ) {
-                    poly->tpage = ( cell->unk_6 & ~0x60 ) | 0x20;
+                    poly->tpage = ( cell->tpage & ~0x60 ) | 0x20;
                 } else {
-                    poly->tpage = cell->unk_6;
+                    poly->tpage = cell->tpage;
                 }
-                poly->clut = cell->unk_2;
-                poly->u0 = poly->u2 = cell->unk_0;
-                poly->u1 = poly->u3 = cell->unk_0 + cell->unk_4;
-                poly->v0 = poly->v1 = cell->unk_1;
-                poly->v2 = poly->v3 = cell->unk_1 + cell->unk_5;
+                poly->clut = cell->clut;
+                poly->u0 = poly->u2 = cell->u;
+                poly->u1 = poly->u3 = cell->u + cell->w;
+                poly->v0 = poly->v1 = cell->v;
+                poly->v2 = poly->v3 = cell->v + cell->h;
             }
-            c0 = &cell->unk_8[0];
-            c1 = &cell->unk_8[1];
-            c2 = &cell->unk_8[2];
-            c3 = &cell->unk_8[3];
+            c0 = &cell->corners[0];
+            c1 = &cell->corners[1];
+            c2 = &cell->corners[2];
+            c3 = &cell->corners[3];
             if ( f2 && project ) {
-                func_8002175C( cur );
-                sv[0].vx = x + ( ( cell->unk_8[0].vx * sx ) >> 12 );
-                sv[1].vx = x + ( ( cell->unk_8[1].vx * sx ) >> 12 );
-                sv[2].vx = x + ( ( cell->unk_8[2].vx * sx ) >> 12 );
-                sv[0].vy = yy + ( ( cell->unk_8[0].vy * sy ) >> 12 );
-                sv[1].vy = yy + ( ( cell->unk_8[1].vy * sy ) >> 12 );
-                sv[2].vy = yy + ( ( cell->unk_8[2].vy * sy ) >> 12 );
+                Gfx_SetViewOwnScale( cur );
+                sv[0].vx = x + ( ( cell->corners[0].vx * sx ) >> 12 );
+                sv[1].vx = x + ( ( cell->corners[1].vx * sx ) >> 12 );
+                sv[2].vx = x + ( ( cell->corners[2].vx * sx ) >> 12 );
+                sv[0].vy = yy + ( ( cell->corners[0].vy * sy ) >> 12 );
+                sv[1].vy = yy + ( ( cell->corners[1].vy * sy ) >> 12 );
+                sv[2].vy = yy + ( ( cell->corners[2].vy * sy ) >> 12 );
                 sv[0].vz = sv[1].vz = sv[2].vz = y;
                 gte_ldv3( &sv[0], &sv[1], &sv[2] );
                 gte_rtpt();
-                sv[3].vx = x + ( ( cell->unk_8[3].vx * sx ) >> 12 );
-                sv[3].vy = yy + ( ( cell->unk_8[3].vy * sy ) >> 12 );
+                sv[3].vx = x + ( ( cell->corners[3].vx * sx ) >> 12 );
+                sv[3].vy = yy + ( ( cell->corners[3].vy * sy ) >> 12 );
                 sv[3].vz = y;
                 gte_stsxy3_ft4( poly );
                 gte_ldv0( &sv[3] );
@@ -3361,11 +3367,11 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
             }
         }
     }
-    if ( anim->unk_18 == 0x8000 && anim->unk_1C != 0 && --anim->unk_1C == 0 ) {
+    if ( anim->hold == 0x8000 && anim->loops != 0 && --anim->loops == 0 ) {
         return 1;
     }
-    if ( anim->unk_18 != 0 && anim->unk_18 != 0x8000 ) {
-        anim->unk_18--;
+    if ( anim->hold != 0 && anim->hold != 0x8000 ) {
+        anim->hold--;
     }
     return 0;
 }
@@ -3407,14 +3413,14 @@ void func_8002D518( u_long **ot, s32 buf )
         top = ot[4];
         ot0 = ot[i * 2];
         ot1 = ot[i * 2 + 1];
-        if ( ( D_80120280[i].unk_0 & 0x30000 ) && D_800D2D8C == 0 ) {
+        if ( ( D_80120280[i].flags & LAYERF_WINDOWS ) && D_800D2D8C == 0 ) {
             continue;
         }
         if ( D_80120340.unk_0 == 0 ) {
-            rect.x = D_80134268.unk_8;
-            rect.y = D_80134268.unk_A + D_80104F00.unk_8 * D_80134268.unk_E;
-            rect.w = D_80134268.unk_C;
-            rect.h = D_80134268.unk_E;
+            rect.x = D_80134268.screenX;
+            rect.y = D_80134268.screenY + D_80104F00.unk_8 * D_80134268.screenH;
+            rect.w = D_80134268.screenW;
+            rect.h = D_80134268.screenH;
             func_8002E8C0( &rect );
             SetDrawArea( area, &rect );
             addPrim( &ot0[2], area );
@@ -3452,8 +3458,8 @@ void func_8002D518( u_long **ot, s32 buf )
             }
             if ( win != 0 ) {
                 w = &D_8012D288[win - 1];
-                rect.x = w->unk_8 + D_80134268.unk_8 + 1;
-                rect.y = D_80134268.unk_A + ( w->unk_A + buf * D_80134268.unk_E ) + 1;
+                rect.x = w->unk_8 + D_80134268.screenX + 1;
+                rect.y = D_80134268.screenY + ( w->unk_A + buf * D_80134268.screenH ) + 1;
                 rect.w = w->unk_4 * 16 - 1;
                 rect.h = w->unk_6 * 16 - 1;
                 func_8002E8C0( &rect );
@@ -3500,10 +3506,10 @@ void func_8002DAC4( void )
         tile = &D_8012D0B0.unk_14[i];
         SetTile( tile );
         setSemiTrans( tile, 1 );
-        tile->x0 = D_80134268.unk_8;
-        tile->y0 = D_80134268.unk_A;
-        tile->w = D_80134268.unk_C;
-        tile->h = D_80134268.unk_E;
+        tile->x0 = D_80134268.screenX;
+        tile->y0 = D_80134268.screenY;
+        tile->w = D_80134268.screenW;
+        tile->h = D_80134268.screenH;
     }
 }
 
@@ -3653,7 +3659,7 @@ void func_8002DCFC( u_long *ot, s32 buf )
                     && D_8011FB28.unk_E == D_8011FB28.unk_10 ) {
             D_8011FB28.unk_0 = 0;
         }
-        func_80026980( 3 );
+        Fld_RedrawLayers( 3 );
     }
     switch ( D_80120340.unk_0 ) {
     case 1:
@@ -3717,16 +3723,16 @@ void func_8002E9D8( u_long *ot, s32 i )
     s16     y;
 
     screen = D_80120230;
-    sh = D_80134268.unk_E - 8;
-    sw = D_80134268.unk_C;
-    x = D_80134268.unk_8;
-    y = D_80134268.unk_A + 8 + D_80134268.unk_E * i;
+    sh = D_80134268.screenH - 8;
+    sw = D_80134268.screenW;
+    x = D_80134268.screenX;
+    y = D_80134268.screenY + 8 + D_80134268.screenH * i;
     win = &screen[1];
     w = D_80120340.unk_4;
     h = D_80120340.unk_8;
     if ( D_80120340.unk_0 != 0 && !( D_800D2C50 & 0x40000000 ) ) {
-        setRECT( win, x + ( D_80133DD8.unk_410->unk_28.unk_26.vx + sw / 2 ) - w / 2,
-                 y + ( D_80133DD8.unk_410->unk_28.unk_26.vy - 16 + sh / 2 ) - h / 2, w, h );
+        setRECT( win, x + ( D_80133DD8.player->anim.pos.vx + sw / 2 ) - w / 2,
+                 y + ( D_80133DD8.player->anim.pos.vy - 16 + sh / 2 ) - h / 2, w, h );
         func_8002E8C0( win );
         SetDrawArea( &D_80120268[i], win );
     } else {
@@ -3762,7 +3768,7 @@ D_800D2C50 has bit 29 or 30
 */
 void func_8002EC48( u_long *ot, s32 buf )
 {
-    unk801341E8_t *pl;
+    fldPlayer_t *pl;
     SPRT *sprt;
     DR_MODE *mode;
 
@@ -3770,17 +3776,18 @@ void func_8002EC48( u_long *ot, s32 buf )
         D_800D2EBE = 0;
         return;
     }
-    if ( D_80133DD8.unk_410->unk_F2 == 0 && D_800D2EBE != 0 ) {
+    if ( D_80133DD8.player->unk_F2 == 0 && D_800D2EBE != 0 ) {
         if ( D_800D2EBE > 0 ) {
-            D_800D2EBC = Menu_DrawText( (u8 *)D_80018198[func_8003ADE8( D_800D2EBE - 1 )->unk_4->unk_6], 320,
-                                        500, 15, 0, D_800D2558 | 0x300 );
+            D_800D2EBC = Menu_DrawText(
+                (u8 *)D_80018198[Fld_GetActor( D_800D2EBE - 1 )->def->unk_6], 320, 500, 15, 0,
+                D_800D2558 | 0x300 );
             D_800D2EBE = -D_800D2EBE;
         }
         if ( D_800D2E9C != 0 && D_800D2E9C < 56 ) {
             D_800D2E9C++;
         }
         sprt = &D_8012D088[buf];
-        pl = D_80133DD8.unk_410;
+        pl = D_80133DD8.player;
         SetSprt( sprt );
         SetShadeTex( sprt, 1 );
         SetSemiTrans( sprt, 0 );
@@ -3788,8 +3795,8 @@ void func_8002EC48( u_long *ot, s32 buf )
         sprt->v0 = 0xF4;
         sprt->h = 12;
         sprt->w = D_800D2EBC;
-        sprt->x0 = D_80134268.unk_8 + ( pl->unk_28.unk_26.vx + D_800D3064 / 2 - D_800D2EBC / 2 );
-        sprt->y0 = D_80134268.unk_A + ( pl->unk_28.unk_26.vy + D_800D3066 / 2 + 12 )
+        sprt->x0 = D_80134268.screenX + ( pl->anim.pos.vx + D_800D3064 / 2 - D_800D2EBC / 2 );
+        sprt->y0 = D_80134268.screenY + ( pl->anim.pos.vy + D_800D3066 / 2 + 12 )
                    - D_800D2E9C / 2;
         sprt->clut = GetClut( 0x3C0, 0x10F );
         addPrim( ot, sprt );

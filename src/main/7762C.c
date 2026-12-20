@@ -70,7 +70,7 @@ s32 func_800877E8( UnkCtx_80071C48 *ctx, s32 kind, s32 n, UnkEffectEntry_80087A7
                 model->unk_0 = 1;
                 model->unk_1 &= ~0x1;
                 model->unk_1 &= ~0x4;
-                func_80026674( &model->unk_4 );
+                Gfx_ResetView( &model->unk_4 );
             } else {
                 func_800718F0( obj, 1, -1, 0, 0, 1 );
             }
@@ -217,7 +217,7 @@ void func_80087DE8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             rec->unk_6--;
         }
         func_800A1778( &rec->unk_8[0], &model, &obj );
-        model->unk_4.unk_4.vy += rec->unk_8[0].unk_3;
+        model->unk_4.rot.vy += rec->unk_8[0].unk_3;
         if ( rec->unk_6 <= 0 ) {
             model->unk_0 = 0;
             rec->unk_0 = 0;
@@ -861,7 +861,7 @@ void func_800890F8( UnkObj_8008E14C *obj, MATRIX colours, CVECTOR colour )
     VECTOR pos;
 
     obj->unk_A54 |= 0x10;
-    pos = obj->unk_0.unk_C;
+    pos = obj->unk_0.trans;
     pos.vx += obj->unk_4C.vx;
     pos.vy += obj->unk_4C.vy;
     pos.vz += obj->unk_4C.vz;
@@ -2085,7 +2085,7 @@ func_8008C35C
 */
 void func_8008C35C( UnkCtx_80071C48 *ctx )
 {
-    D_800D2DF4.unk_6 = 16;
+    D_800D2DF4.sound = 16;
     func_80090540();
     func_800641E0( 0x180000 );
     func_8007CBD8( ctx );

@@ -19,7 +19,7 @@ s32 func_80159800( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -49,8 +49,8 @@ void func_8015985C( void )
     hi = D_8015F634->unk_44->unk_0[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_80159800( kind + i );
-        D_8015F634->unk_2C[id].unk_90 = hi << 16 | lo;
-        D_8015F634->unk_2C[id].unk_C.unk_16 |= 2;
+        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
+        D_8015F634->unk_2C[id].anim.flags |= 2;
     }
 }
 
@@ -77,8 +77,8 @@ void func_80159914( void )
     hi = D_8015F634->unk_44->unk_0[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_80159800( kind + i );
-        D_8015F634->unk_2C[id].unk_90 = hi << 16 | lo;
-        D_8015F634->unk_2C[id].unk_C.unk_16 &= ~2;
+        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
+        D_8015F634->unk_2C[id].anim.flags &= ~2;
     }
 }
 
@@ -94,8 +94,8 @@ void func_801599CC( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x6E ) {
-            D_8015F634->unk_2C[i].unk_3C.unk_26 = 1;
+        if ( D_8015F634->unk_2C[i].def->unk_A == 0x6E ) {
+            D_8015F634->unk_2C[i].body.layer = 1;
         }
     }
 }
@@ -112,8 +112,8 @@ void func_80159A48( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x6E ) {
-            D_8015F634->unk_2C[i].unk_3C.unk_26 = 0;
+        if ( D_8015F634->unk_2C[i].def->unk_A == 0x6E ) {
+            D_8015F634->unk_2C[i].body.layer = 0;
         }
     }
 }
@@ -187,8 +187,8 @@ void func_80159B94( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         red1;
 
     ot = arg->unk_0[0];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x40000000 ) {
         return;
     }

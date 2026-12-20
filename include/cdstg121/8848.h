@@ -17,6 +17,6 @@ extern unkStageHandler_t    D_80157DDC[1];  // the handler table main dispatches
 extern unk800D2D38_t        D_80157E18[32]; // the records main runs the program for
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern unkActorAnim_t       D_80158218[32]; // per record: the animation of func_80157848's
+extern fldAnim_t            D_80158218[32]; // per record: the animation of func_80157848's
 
 #endif /* CDSTG121_8848_H */

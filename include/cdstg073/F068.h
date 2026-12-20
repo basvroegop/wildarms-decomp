@@ -24,7 +24,7 @@ extern unkStageHandler_t    D_8015F530[6];  // the handler table main dispatches
 // this unit's .data (still asm)
 extern s32                  D_8015F52C;     // the frames func_8015E8BC has drawn
 extern unk800D2D38_t D_8015F590[32];    // the records main runs the program for (the map descriptor points here)
-extern unkActorAnim_t       D_8015F990[32];  // the animation records of the records
+extern fldAnim_t            D_8015F990[32];  // the animation records of the records
 extern POLY_FT4             D_8015FF98[2][64];  // per buffer: the first grid's quads
 extern SVECTOR              D_80161398[64]; // the first grid's points
 extern DR_TWIN              D_80161598[2][2];   // per buffer: the first grid's texture windows

@@ -69,8 +69,8 @@ void func_80159610( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     c;
 
     ot = &arg->unk_0[2][1];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x60000000 ) {
         return;
     }
@@ -132,18 +132,18 @@ Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from u
 */
 void func_80159894( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 i;
     s32 id;
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->unk_8.unk_0[i];
+        id = game->party.ids[i];
         if ( id >= 0 ) {
-            if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
-                game->unk_14[id].unk_4 = game->unk_14[id].unk_6;
+            if ( !( game->chars[id].unk_1 & 0x40 ) ) {
+                game->chars[id].hp = game->chars[id].maxHp;
             }
-            game->unk_14[id].unk_8 = game->unk_14[id].unk_A;
+            game->chars[id].mp = game->chars[id].maxMp;
         }
     }
 }

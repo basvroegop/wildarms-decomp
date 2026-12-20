@@ -225,12 +225,12 @@ void func_800AFFAC( void )
 ================
 func_800B00A0
 
-func_80026980( 3 )
+Fld_RedrawLayers( 3 )
 ================
 */
 void func_800B00A0( void )
 {
-    func_80026980( 3 );
+    Fld_RedrawLayers( 3 );
 }
 
 /*

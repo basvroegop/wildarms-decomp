@@ -158,10 +158,10 @@ void func_80153DF0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
 
     ot = &arg->unk_0[3][1];
     spot = D_8015F634->unk_30;
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
-    ox = D_8015F634->unk_1C[0]->unk_C;
-    oy = D_8015F634->unk_1C[0]->unk_10;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
+    ox = D_8015F634->unk_1C[0]->scrollX;
+    oy = D_8015F634->unk_1C[0]->scrollY;
     if ( D_8015F634->unk_10 & 0x60000000 ) {
         return;
     }
@@ -255,9 +255,9 @@ void func_801542FC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         j;
 
     ot = arg->unk_0[0] + 511;
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
-    step = D_8015F634->unk_18->unk_410->unk_8;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
+    step = D_8015F634->unk_18->player->stepZ;
     if ( rec->unk_4 < 0 ) {
         rec->unk_4 = 0;
         return;
@@ -532,7 +532,7 @@ s32 func_801552A0( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -561,8 +561,8 @@ void func_801552FC( s32 n )
             rec->unk_4 = n;
             rec->unk_0 = NULL;
             actor = func_801552A0( 58 );
-            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.unk_4 << 4;
-            rec->unk_C = ( D_8015F634->unk_2C[actor].unk_3C.unk_8 + 32 ) << 4;
+            rec->unk_8 = D_8015F634->unk_2C[actor].body.x << 4;
+            rec->unk_C = ( D_8015F634->unk_2C[actor].body.z + 32 ) << 4;
             dir = D_8015F634->unk_44->unk_0[5].n;
             rec->unk_14 = D_8015F634->rsin( dir ) / 1024 * 16;
             rec->unk_16 = D_8015F634->rcos( dir ) / 1024 * 16;
@@ -592,8 +592,8 @@ void func_80155420( unk800D2D38_t *rec )
         return;
     }
     actor = func_801552A0( 59 );
-    D_8015F634->unk_2C[actor].unk_3C.unk_4 = rec->unk_8 / 16;
-    D_8015F634->unk_2C[actor].unk_3C.unk_8 = rec->unk_C / 16;
+    D_8015F634->unk_2C[actor].body.x = rec->unk_8 / 16;
+    D_8015F634->unk_2C[actor].body.z = rec->unk_C / 16;
     rec->unk_8 += rec->unk_14;
     rec->unk_C += rec->unk_16;
 }

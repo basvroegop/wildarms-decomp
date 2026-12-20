@@ -12,17 +12,17 @@ func_8015C43C
 void func_8015C43C( void )
 {
     D_8015F634->unk_18->unk_434[0] = 0x3F;
-    D_8015F634->unk_18->unk_E4[0].unk_0.unk_4 = 0x300;
-    D_8015F634->unk_18->unk_E4[0].unk_0.unk_8 = 0xA04;
-    D_8015F634->unk_18->unk_E4[0].unk_0.unk_20 = 0xC;
+    D_8015F634->unk_18->places[0].body.x = 0x300;
+    D_8015F634->unk_18->places[0].body.z = 0xA04;
+    D_8015F634->unk_18->places[0].body.dir = 0xC;
     D_8015F634->unk_18->unk_434[1] = 0x3F;
-    D_8015F634->unk_18->unk_E4[1].unk_0.unk_4 = 0x300;
-    D_8015F634->unk_18->unk_E4[1].unk_0.unk_8 = 0xE64;
-    D_8015F634->unk_18->unk_E4[1].unk_0.unk_20 = 0xC;
+    D_8015F634->unk_18->places[1].body.x = 0x300;
+    D_8015F634->unk_18->places[1].body.z = 0xE64;
+    D_8015F634->unk_18->places[1].body.dir = 0xC;
     D_8015F634->unk_18->unk_434[2] = 0x3F;
-    D_8015F634->unk_18->unk_E4[2].unk_0.unk_4 = 0x540;
-    D_8015F634->unk_18->unk_E4[2].unk_0.unk_8 = 0xB44;
-    D_8015F634->unk_18->unk_E4[2].unk_0.unk_20 = 0xC;
+    D_8015F634->unk_18->places[2].body.x = 0x540;
+    D_8015F634->unk_18->places[2].body.z = 0xB44;
+    D_8015F634->unk_18->places[2].body.dir = 0xC;
 }
 
 /*
@@ -39,7 +39,7 @@ s32 func_8015C4D8( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -69,8 +69,8 @@ void func_8015C534( void )
     hi = D_8015F634->unk_44->unk_0[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_8015C4D8( kind + i );
-        D_8015F634->unk_2C[id].unk_90 = hi << 16 | lo;
-        D_8015F634->unk_2C[id].unk_C.unk_16 |= 2;
+        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
+        D_8015F634->unk_2C[id].anim.flags |= 2;
     }
 }
 
@@ -124,18 +124,18 @@ Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from u
 */
 void func_8015C64C( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 i;
     s32 id;
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->unk_8.unk_0[i];
+        id = game->party.ids[i];
         if ( id >= 0 ) {
-            if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
-                game->unk_14[id].unk_4 = game->unk_14[id].unk_6;
+            if ( !( game->chars[id].unk_1 & 0x40 ) ) {
+                game->chars[id].hp = game->chars[id].maxHp;
             }
-            game->unk_14[id].unk_8 = game->unk_14[id].unk_A;
+            game->chars[id].mp = game->chars[id].maxMp;
         }
     }
 }

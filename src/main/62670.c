@@ -125,7 +125,7 @@ s32 func_800735B4( UnkCtx_80071C48 *ctx )
     case 2:
         done = 0;
         for ( i = 0; i < D_800D2E68; i++ ) {
-            id = D_80134BD8.unk_0[i];
+            id = D_80134BD8.ids[i];
             unit = &ctx->unk_25E8->unk_1C[id];
             rec = &D_800D2C3C[unit->unk_1D0];
             if ( unit->unk_194.unk_4 < 0 ) {
@@ -261,10 +261,10 @@ s32 func_80073934( UnkCtx_80071C48 *ctx )
             func_8006CF34( &unit->unk_194, &unit->unk_158 );
             if ( unit->unk_8->unk_88 & 0x8000 ) {
                 func_8006D258( 1, unit->unk_1D0, ctx );
-                rec->unk_0.unk_0 = 1;
+                rec->unk_0.heading = 1;
             } else {
-                rec->unk_0.unk_1C.vx = rec->unk_0.unk_1C.vy = rec->unk_0.unk_1C.vz = 0;
-                rec->unk_0.unk_0 = -( D_800D2A68 * 3 );
+                rec->unk_0.scale.vx = rec->unk_0.scale.vy = rec->unk_0.scale.vz = 0;
+                rec->unk_0.heading = -( D_800D2A68 * 3 );
             }
             D_800D2A68++;
         } else {
@@ -301,20 +301,20 @@ s32 func_80073C2C( UnkCtx_80071C48 *ctx )
             for ( j = 0; j < group->unk_A; j++ ) {
                 unit = &group->unk_1C[group->unk_C[j]];
                 obj = &D_800D2C3C[unit->unk_1D0];
-                if ( obj->unk_0.unk_0 == 0 ) {
+                if ( obj->unk_0.heading == 0 ) {
                     func_800641E0( 0x44 );
                     func_8006D258( 1, unit->unk_1D0, ctx );
-                    obj->unk_0.unk_0 = 1;
-                } else if ( obj->unk_0.unk_0 < 0 ) {
-                    obj->unk_0.unk_0++;
+                    obj->unk_0.heading = 1;
+                } else if ( obj->unk_0.heading < 0 ) {
+                    obj->unk_0.heading++;
                 } else {
-                    obj->unk_0.unk_1C.vx += 0x400;
-                    obj->unk_0.unk_1C.vz += 0x400;
-                    if ( obj->unk_0.unk_1C.vz >= unit->unk_1D2 ) {
-                        obj->unk_0.unk_1C.vx = obj->unk_0.unk_1C.vz = unit->unk_1D2;
-                        obj->unk_0.unk_1C.vy += 0x200;
-                        if ( obj->unk_0.unk_1C.vy >= unit->unk_1D2 ) {
-                            obj->unk_0.unk_1C.vy = unit->unk_1D2;
+                    obj->unk_0.scale.vx += 0x400;
+                    obj->unk_0.scale.vz += 0x400;
+                    if ( obj->unk_0.scale.vz >= unit->unk_1D2 ) {
+                        obj->unk_0.scale.vx = obj->unk_0.scale.vz = unit->unk_1D2;
+                        obj->unk_0.scale.vy += 0x200;
+                        if ( obj->unk_0.scale.vy >= unit->unk_1D2 ) {
+                            obj->unk_0.scale.vy = unit->unk_1D2;
                             done++;
                         }
                     }
@@ -416,11 +416,11 @@ s32 func_80073FB4( UnkCtx_80071C48 *ctx )
         leader = ctx->unk_25E8->unk_6;
         if ( leader == 2 ) {
             if ( func_8006E84C( ctx ) == leader ) {
-                func_8007D660( 2, 4, D_80134BD8.unk_0[0], 0, 0, 0 );
+                func_8007D660( 2, 4, D_80134BD8.ids[0], 0, 0, 0 );
                 D_80133DD8.unk_430++;
                 Btl_SetState( ctx, 9 );
             } else {
-                func_8007D660( 2, 4, D_80134BD8.unk_0[0], 0, 0, 0 );
+                func_8007D660( 2, 4, D_80134BD8.ids[0], 0, 0, 0 );
                 ctx->unk_0 = 10;
                 ctx->unk_2 = 9;
             }
@@ -459,7 +459,7 @@ s32 func_80074178( UnkCtx_80071C48 *ctx )
     case 2:
         ctx->unk_0++;
         for ( i = 0; i < D_800D2E68; i++ ) {
-            id = D_80134BD8.unk_0[i];
+            id = D_80134BD8.ids[i];
             unit = &ctx->unk_25E8->unk_1C[id];
             if ( func_8006F734( unit ) != 0 ) {
                 func_800A29F4( ctx, unit );
@@ -471,7 +471,7 @@ s32 func_80074178( UnkCtx_80071C48 *ctx )
             D_800D3034 = 0;
             func_80081074( ctx, 9 );
             for ( i = 0; i < D_800D2E68; i++ ) {
-                id = D_80134BD8.unk_0[i];
+                id = D_80134BD8.ids[i];
                 func_800808A8( &ctx->unk_25E8->unk_1C[id], 1 );
             }
             Btl_SetState( ctx, 11 );
@@ -500,7 +500,7 @@ s32 func_80074360( UnkCtx_80071C48 *ctx )
         func_80063B00( 3 );
         func_800641E0( 0x16 );
         for ( i = 0; i < D_800D2E68; i++ ) {
-            unit = &ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]];
+            unit = &ctx->unk_25E8->unk_1C[D_80134BD8.ids[i]];
             obj = &D_800D2C3C[unit->unk_1D0];
             func_8006DCA0( ctx, unit->unk_1D0, 5, 4 );
             do {
@@ -511,7 +511,7 @@ s32 func_80074360( UnkCtx_80071C48 *ctx )
             unit->unk_194.unk_1C.vz = -0x38400;
             unit->unk_194.unk_0 = 21;
             unit->unk_194.unk_4 = 21;
-            func_80026770( &obj->unk_0, 0, 0x800, 0 );
+            Gfx_TurnView( &obj->unk_0, 0, 0x800, 0 );
         }
         break;
     case 1:
@@ -535,7 +535,7 @@ s32 func_80074360( UnkCtx_80071C48 *ctx )
         if ( func_8002DCCC() == 0 ) {
             func_8006D420( ctx );
             func_80081074( ctx, 7 );
-            func_8007D660( 4, 4, D_80134BD8.unk_0[0], 0, 0, 0 );
+            func_8007D660( 4, 4, D_80134BD8.ids[0], 0, 0, 0 );
             func_800641E0( 0x30 );
             func_80063B00( D_800D2CCC );
             Btl_SetState( ctx, 8 );
@@ -743,7 +743,7 @@ s32 func_800749F4( UnkCtx_80071C48 *ctx )
         }
         alive = 0;
         for ( i = 0; i < D_800D2E68; i++ ) {
-            if ( func_8006F804( ctx, 4, D_80134BD8.unk_0[i] ) != 0 ) {
+            if ( func_8006F804( ctx, 4, D_80134BD8.ids[i] ) != 0 ) {
                 alive++;
             }
         }
@@ -754,7 +754,7 @@ s32 func_800749F4( UnkCtx_80071C48 *ctx )
             D_80114CD0.unk_0 = 0;
             Btl_SetState( ctx, 10 );
             D_800D2C50 |= 0x8000;
-            func_8007D660( 7, 4, D_80134BD8.unk_0[0], 0, 0, 0 );
+            func_8007D660( 7, 4, D_80134BD8.ids[0], 0, 0, 0 );
         }
     }
 }
@@ -822,7 +822,7 @@ s32 func_80074DA8( UnkCtx_80071C48 *ctx )
         func_80079E64( ctx, ( ctx->unk_7024.unk_24[0].unk_2C.vx < 0 ) ? 8 : -8 );
         ctx->unk_7024.unk_24[0].unk_0 = -1;
         for ( i = 0; i < D_800D2E68; i++ ) {
-            id = D_80134BD8.unk_0[i];
+            id = D_80134BD8.ids[i];
             x = ctx->unk_25E8->unk_1C[id].unk_1D0;
             if ( func_8006F804( ctx, 4, id ) != 0 ) {
                 // three calls, as retail's register order shows (x is allocated before ctx);
@@ -850,7 +850,7 @@ Battle state handler, the end of a won battle: step 0 shares the experience ctx-
 living party (doubled with state bit 6) and shows message 9; steps 2, 4, 6 give it to party
 member (step - 2) / 2 and show message 11 for a level gained (else skip to the next member);
 step 8 adds the gold unk_40 (doubled with state bit 6 or, for the first unit with bit 12 in
-unk_F5, by a 25% chance) and unk_44 to D_80133DD8.unk_404 (at most 9999999) with message 12;
+unk_F5, by a 25% chance) and unk_44 to D_80133DD8.gella (at most 9999999) with message 12;
 step 10 shows message 13 for each of the unk_4F items in unk_48 that func_80051568 takes; the
 odd steps and 11 wait for the message box D_80104C88; step 12 goes to state 10
 ================
@@ -869,7 +869,7 @@ s32 func_80074F0C( UnkCtx_80071C48 *ctx )
         found = -1;
         ctx->unk_0++;
         for ( i = 0; i < D_800D2E68; i++ ) {
-            id = D_80134BD8.unk_0[i];
+            id = D_80134BD8.ids[i];
             unit = &ctx->unk_50.unk_14[4].unk_1C[id];
             if ( func_8006F804( ctx, 4, id ) && !func_800705D0( unit->unk_1D, 5 ) ) {
                 found = 0;
@@ -897,7 +897,7 @@ s32 func_80074F0C( UnkCtx_80071C48 *ctx )
             ctx->unk_0 = 8;
             break;
         }
-        id = D_80134BD8.unk_0[i];
+        id = D_80134BD8.ids[i];
         unit = &ctx->unk_50.unk_14[4].unk_1C[id];
         if ( func_8006F804( ctx, 4, id ) && !func_800705D0( unit->unk_1D, 5 ) ) {
             D_800D2A78 = func_800467C4( id, D_800D2A74 );
@@ -924,7 +924,7 @@ s32 func_80074F0C( UnkCtx_80071C48 *ctx )
                 ctx->unk_40 *= 2;
             }
             for ( i = 0; i < D_800D2E68; i++ ) {
-                id = D_80134BD8.unk_0[i];
+                id = D_80134BD8.ids[i];
                 unit = &ctx->unk_50.unk_14[4].unk_1C[id];
                 if ( unit->unk_C && func_800705D0( unit->unk_F5, 12 ) ) {
                     if ( func_8006C054( 100, 25 ) ) {
@@ -933,10 +933,10 @@ s32 func_80074F0C( UnkCtx_80071C48 *ctx )
                     break;
                 }
             }
-            D_80133DD8.unk_404 += ctx->unk_40;
-            D_80133DD8.unk_404 += ctx->unk_44;
-            if ( D_80133DD8.unk_404 > 9999999 ) {
-                D_80133DD8.unk_404 = 9999999;
+            D_80133DD8.gella += ctx->unk_40;
+            D_80133DD8.gella += ctx->unk_44;
+            if ( D_80133DD8.gella > 9999999 ) {
+                D_80133DD8.gella = 9999999;
             }
             func_8007D660( 12, 0, 0, ctx->unk_40 + ctx->unk_44, 0, 3 );
             ctx->unk_0++;

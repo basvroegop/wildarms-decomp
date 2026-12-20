@@ -12,7 +12,7 @@ func_80159A5C
 */
 s32 func_80159A5C( void )
 {
-    return D_8015F634->unk_18->unk_410->unk_E0;
+    return D_8015F634->unk_18->player->unk_E0;
 }
 
 /*
@@ -82,8 +82,8 @@ void func_80159B84( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         i;
 
     ot = &arg->unk_0[0][511];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x40000000 ) {
         return;
     }
@@ -98,7 +98,7 @@ void func_80159B84( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         addPrim( ot, poly );
     }
     if ( !( D_8015F634->unk_10 & 4 ) ) {
-        rec->unk_C -= D_8015F634->unk_18->unk_410->unk_8 * 8;
+        rec->unk_C -= D_8015F634->unk_18->player->stepZ * 8;
     }
 }
 
@@ -111,15 +111,15 @@ offset unk_9E going up by 2 a frame to 80 (state unk_8D 1) and down by 2 to -80 
 starts going up when run with n 2, else down. Run with n 4, the actor keeps its place
 ================
 */
-void func_80159D28( s32 n, UnkActor_8003ADE8 *actor )
+void func_80159D28( s32 n, fldActor_t *actor )
 {
-    unkActorBody_t *body;
+    fldBody_t *body;
 
-    body = &actor->unk_3C;
+    body = &actor->body;
     switch ( actor->unk_8D ) {
     case 0:
         actor->unk_8D = n == 2 ? 1 : 2;
-        actor->unk_9C = body->unk_4;
+        actor->unk_9C = body->x;
         actor->unk_9E = 0;
         break;
     case 1:
@@ -136,7 +136,7 @@ void func_80159D28( s32 n, UnkActor_8003ADE8 *actor )
         break;
     }
     if ( n != 4 ) {
-        body->unk_4 = actor->unk_9C + actor->unk_9E;
+        body->x = actor->unk_9C + actor->unk_9E;
     }
 }
 
@@ -153,24 +153,24 @@ with another entry and the flags)
 void func_80159E04( s32 n )
 {
     unk800D2D38_t   *rec;
-    unk80133EBC_t   *leader;
-    unk80120280_t   *layer;
+    fldPlace_t      *leader;
+    fldLayer_t      *layer;
     s32             i;
 
-    leader = D_8015F634->unk_18->unk_408;
+    leader = D_8015F634->unk_18->leader;
     layer = D_8015F634->unk_1C[0];
     rec = D_8015A418;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->unk_4 == 0 ) {
             rec->unk_4 = n;
             rec->unk_0 = &D_8015A818[i];
-            rec->unk_0->unk_16 = 0x1000;
-            rec->unk_0->unk_1D = 1;
-            rec->unk_0->unk_10 = 400;
-            rec->unk_0->unk_14 = 25;
-            rec->unk_0->unk_26.vx = leader->unk_0.unk_4 - layer->unk_C - 160;
-            rec->unk_0->unk_26.vy = leader->unk_0.unk_8 - layer->unk_10 - 104;
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->flags = 0x1000;
+            rec->unk_0->depth = 1;
+            rec->unk_0->resId = 400;
+            rec->unk_0->entry = 25;
+            rec->unk_0->pos.vx = leader->body.x - layer->scrollX - 160;
+            rec->unk_0->pos.vy = leader->body.z - layer->scrollY - 104;
+            rec->unk_0->pos.vz = 0;
             D_8015F634->unk_60 = 0x01040000;
             return;
         }
@@ -186,14 +186,14 @@ func_80159EF4
 */
 s32 func_80159EF4( unk800D2D38_t *rec )
 {
-    unkActorAnim_t *anim;
-    unkActorAnimEntry_t *entry;
+    fldAnim_t *anim;
+    fldAnimEntry_t *entry;
     s32 done;
 
     anim = rec->unk_0;
     done = 0;
-    entry = &anim->unk_0[anim->unk_14];
-    if ( ( anim->unk_18 == 0 && anim->unk_1A + 1 >= entry->unk_0 ) || anim->unk_18 == 0x8000 ) {
+    entry = &anim->entries[anim->entry];
+    if ( ( anim->hold == 0 && anim->frame + 1 >= entry->count ) || anim->hold == 0x8000 ) {
         done = 1;
     }
     return done;
@@ -256,17 +256,17 @@ Every party character's unk_4 down by 42, to 1 at the least
 */
 void func_80159FF8( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 i;
     s32 id;
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->unk_8.unk_0[i];
+        id = game->party.ids[i];
         if ( id >= 0 ) {
-            game->unk_14[id].unk_4 -= 42;
-            if ( game->unk_14[id].unk_4 <= 0 ) {
-                game->unk_14[id].unk_4 = 1;
+            game->chars[id].hp -= 42;
+            if ( game->chars[id].hp <= 0 ) {
+                game->chars[id].hp = 1;
             }
         }
     }

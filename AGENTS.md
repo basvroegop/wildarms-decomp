@@ -227,6 +227,10 @@ modules en alle workers:
   toevoegt: `tools/dk make split` vóór de build. `make diff/why/eucheck F=` nemen de nieuwe naam. Eerste ronde: het
   venstersysteem van 41554/472B0 (`Menu_*`), de typen in `menu_window.h` (`menuPanel_t`, `menuWindow_t`, ...) en de
   constanten `PANEL_*`, `PANELF_*`, `WINMSG_*`, `WINF_*`, `WINR_*`, `SPRF_*`, `MENU_*` (de laatste uit de icoonteksten).
+  Hernoem je een main-functie die in opening een stand-in heeft (3B9C: `Menu_LoadText`, `Fld_RedrawLayers`), geef de
+  stand-in dezelfde naam in `symbols.opening.txt`; anders meldt `make progress` hem als ongematcht. Tweede ronde (lane
+  109): het veld (`view_t`, `fldLayer_t`, `fldBody_t`, `fldActor_t`, `fldPlayer_t`, `gameState_t`, `gameChar_t`, ...;
+  `Fld_*`/`Gfx_*`; `SCREEN_W`/`H`, `FLD_*`, `LAYERF_*`). Globals houden voorlopig hun `D_`-naam (open vraag).
 - **Lay-out:** K&R-accolades, 4 spaties, max. 100 kolommen, `/* ===== Naam ===== */`-banners (R33), en elke unit
   begint met `// unit.c -- doel` (R32).
 - **Regelinformatie (R23):** de retail-binary heeft geen debugdata en er zijn geen `assert`/`__LINE__`-strings.

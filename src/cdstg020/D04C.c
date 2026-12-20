@@ -100,8 +100,8 @@ void func_8015C240( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         kind;
 
     ot = &arg->unk_0[0][511];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( rec->unk_4 < 0 ) {
         rec->unk_4 = 0;
         return;
@@ -118,8 +118,8 @@ void func_8015C240( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     if ( D_8015F634->unk_10 & 0x404 ) {
         return;
     }
-    rec->unk_8 = rec->unk_8 - 4 - D_8015F634->unk_18->unk_410->unk_4 * 16;
-    rec->unk_C = rec->unk_C - 4 - D_8015F634->unk_18->unk_410->unk_8 * 16;
+    rec->unk_8 = rec->unk_8 - 4 - D_8015F634->unk_18->player->stepX * 16;
+    rec->unk_C = rec->unk_C - 4 - D_8015F634->unk_18->player->stepZ * 16;
     if ( rec->unk_8 > 0x1C00 ) {
         rec->unk_8 -= 0x1C00;
     }
@@ -190,8 +190,8 @@ void func_8015C580( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
 
     poly = &D_8015E258[buf];
     ot = &arg->unk_0[3][1];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     c = rec->unk_14 / 16;
     setRGB0( poly, c, c, c );
     setRGB1( poly, c, c, c );
@@ -368,9 +368,9 @@ func_8015CA58
 void func_8015CA58( void )
 {
     D_8015F634->unk_18->unk_434[2] = 0;
-    D_8015F634->unk_18->unk_E4[2].unk_0.unk_4 = 0x528;
-    D_8015F634->unk_18->unk_E4[2].unk_0.unk_8 = 0x680;
-    D_8015F634->unk_18->unk_E4[2].unk_0.unk_20 = 0xC;
+    D_8015F634->unk_18->places[2].body.x = 0x528;
+    D_8015F634->unk_18->places[2].body.z = 0x680;
+    D_8015F634->unk_18->places[2].body.dir = 0xC;
 }
 
 /*
@@ -427,18 +427,18 @@ Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from u
 */
 void func_8015CBC4( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 i;
     s32 id;
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->unk_8.unk_0[i];
+        id = game->party.ids[i];
         if ( id >= 0 ) {
-            if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
-                game->unk_14[id].unk_4 = game->unk_14[id].unk_6;
+            if ( !( game->chars[id].unk_1 & 0x40 ) ) {
+                game->chars[id].hp = game->chars[id].maxHp;
             }
-            game->unk_14[id].unk_8 = game->unk_14[id].unk_A;
+            game->chars[id].mp = game->chars[id].maxMp;
         }
     }
 }

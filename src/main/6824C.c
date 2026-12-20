@@ -47,8 +47,8 @@ s32 func_80078E6C( UnkUnit_80071C48 *unit, s32 again )
     pos.vz /= 256;
     for ( turn = 0x100, i = 0; i < 8; i++, turn += 0x200 ) {
         part = &D_800D2C44[i];
-        part->unk_4.unk_C = pos;
-        part->unk_4.unk_4.vy = turn;
+        part->unk_4.trans = pos;
+        part->unk_4.rot.vy = turn;
         line = part->unk_54;
         for ( angle = ( i & 1 ) << 8; angle < 0x1000; angle += 0x200, line++ ) {
             line->unk_4.vx = rcos( angle ) * D_800D2A84 / 4096;
@@ -1164,7 +1164,7 @@ void func_8007B4A8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
         ctx->unk_7024.unk_24[1].unk_4 = 16;
         ctx->unk_7024.unk_24[1].unk_8 = 0;
         ctx->unk_7024.unk_E4[1] = 4;
-        angle = func_80071AAC( unit )->unk_0.unk_4.vy;
+        angle = func_80071AAC( unit )->unk_0.rot.vy;
         func_80081F84( &ctx->unk_7024.unk_24[0].unk_1C, &unit->unk_194.unk_2C, angle, unit->unk_108,
                        turns[rand() % 4], 0x300 );
         ctx->unk_7024.unk_24[0].unk_1C.vy = -0x2000;
@@ -1308,7 +1308,7 @@ void func_8007B8E4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
         func_8006CEF4( &ctx->unk_7024.unk_24[1].unk_2C, &unit->unk_178 );
         ctx->unk_7024.unk_EC[1] = unit;
         ctx->unk_7024.unk_E4[1] = 6;
-        angle = func_80071AAC( unit )->unk_0.unk_4.vy;
+        angle = func_80071AAC( unit )->unk_0.rot.vy;
         turn = D_800C9380[rand() % 4];     // as func_8007BA54 picks its turn
         func_80081F84( &ctx->unk_7024.unk_24[0].unk_2C, &unit->unk_194.unk_2C, angle, unit->unk_108,
                        turn, 0x200 );
@@ -1346,7 +1346,7 @@ void func_8007BA54( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 frames, s3
     }
     ctx->unk_7024.unk_E4[1] = 0;
     if ( again == 0 ) {
-        angle = func_80071AAC( unit )->unk_0.unk_4.vy;
+        angle = func_80071AAC( unit )->unk_0.rot.vy;
         turn = turns[rand() % count];
         func_80081F84( &ctx->unk_7024.unk_24[0].unk_C, &unit->unk_194.unk_2C, angle, unit->unk_108,
                        turn, dist );
@@ -1614,7 +1614,7 @@ void func_8007C188( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 again )
         ctx->unk_7024.unk_24[1].unk_1C = ctx->unk_7024.unk_24[1].unk_2C;
         ctx->unk_7024.unk_24[1].unk_C = ctx->unk_7024.unk_24[1].unk_1C;
         ctx->unk_7024.unk_E4[1] = 0;
-        angle = func_80071AAC( unit )->unk_0.unk_4.vy;
+        angle = func_80071AAC( unit )->unk_0.rot.vy;
         turn = turns[rand() % 7];
         func_80081F84( &ctx->unk_7024.unk_24[0].unk_C, &unit->unk_194.unk_2C, angle, unit->unk_108,
                        turn, 0x200 );

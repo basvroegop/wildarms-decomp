@@ -27,7 +27,7 @@ void func_8009648C( menuWindow_t *win )
     win->top = 0;
     win->cursor[0] = 0;
     Menu_OpenWindow( win, D_800D2B20_panels, 0 );
-    func_800458BC( D_800D2C58->unk_2 );
+    func_800458BC( D_800D2C58->slot );
 }
 
 /*
@@ -54,7 +54,7 @@ the result by command and member; the help text of the command under the cursor 
 s32 func_80096504( menuWindow_t *win )
 {
     UnkUnit_80071C48    *unit;
-    unkCharacter_t      *ch;
+    gameChar_t          *ch;
     UnkEntry_801341EC   *cmds;
     s32                 id;
     s32                 result;
@@ -65,13 +65,13 @@ s32 func_80096504( menuWindow_t *win )
     cursor = -1;
     result = 0;
     changed = 0;
-    id = D_80134BD8.unk_0[D_800D2C58->unk_2];
+    id = D_80134BD8.ids[D_800D2C58->slot];
     unit = &D_800D2DB8->unk_25E8->unk_1C[id];
     win->panel.rect.x = 88;
     unit->unk_FB = ( win->cursor[0] + 1 ) * 25;
     D_800D2CB4 &= ~0x2;
     prev = win->cursor[0];
-    ch = &D_80133DD8.unk_14[id];
+    ch = &D_80133DD8.chars[id];
     cmds = &D_80133DD8.unk_414[id];
     switch ( Menu_MoveCursor( win, 4, 4, 1, 0 ) ) {
     case -1:
@@ -101,8 +101,8 @@ s32 func_80096504( menuWindow_t *win )
                 }
                 break;
             case 1:
-                if ( ch->unk_24[4] >= 0 ) {
-                    func_8007EE0C( win, D_800D2C58->unk_2, ch->unk_24[4] - 181, 0 );
+                if ( ch->equip[4] >= 0 ) {
+                    func_8007EE0C( win, D_800D2C58->slot, ch->equip[4] - 181, 0 );
                     result = WINR_CLOSE | WINR_ACTION;
                     func_800641E0( 1 );
                 } else {
@@ -114,7 +114,7 @@ s32 func_80096504( menuWindow_t *win )
             case 2:
                 switch ( id ) {
                 case 0:
-                    func_8007EB3C( win, D_800D2C58->unk_2, 2 );
+                    func_8007EB3C( win, D_800D2C58->slot, 2 );
                     result = WINR_CLOSE | WINR_ACTION;
                     func_800641E0( 1 );
                     break;
@@ -122,13 +122,13 @@ s32 func_80096504( menuWindow_t *win )
                     win->panel.rect.x = 640;
                     // RULE-EXCEPTION: R25, called without 6C9EC's prototype and without its
                     // third argument (retail sets no $a2 for this call; decision A)
-                    func_8007EA84( win, D_800D2C58->unk_2 );
+                    func_8007EA84( win, D_800D2C58->slot );
                     result = WINR_OPEN | 0x200 | 8;
                     func_800641E0( 1 );
                     break;
                 case 2:
-                    if ( ch->unk_24[4] >= 0 ) {
-                        func_8007EE0C( win, D_800D2C58->unk_2, ch->unk_24[4] - 181, 3 );
+                    if ( ch->equip[4] >= 0 ) {
+                        func_8007EE0C( win, D_800D2C58->slot, ch->equip[4] - 181, 3 );
                         result = WINR_CLOSE | WINR_ACTION;
                         func_800641E0( 1 );
                     } else {
@@ -199,11 +199,11 @@ void func_8009693C( menuWindow_t *win, u_long *ot )
     // frame's placement type (unkWindowFrame_t.unk_8). R36: declared, unused
     RECT                rect;
     UnkCtx_80071C48     *ctx = D_800D2DB8;
-    s32                 id = D_80134BD8.unk_0[D_800D2C58->unk_2];
+    s32                 id = D_80134BD8.ids[D_800D2C58->slot];
     s32                 clut[4] = { 8, 1, 6, 6 };
     // func_80096504 sets ch the same way and reads its tool (decision O); EU (cdk) forms cmds
     // from this base + 0x400 and is exact with it only (make eucheck). R36: dead here
-    unkCharacter_t      *ch = &D_80133DD8.unk_14[id];
+    gameChar_t          *ch = &D_80133DD8.chars[id];
     UnkEntry_801341EC   *cmds = &D_80133DD8.unk_414[id];
     s32                 i;
     s32                 colour;
@@ -218,7 +218,7 @@ void func_8009693C( menuWindow_t *win, u_long *ot )
         for ( i = 0; i < 4; i++ ) {
             if ( cmds->unk_0 >> i & 1 ) {
                 if ( ( i == 1 || ( id == 2 && i == id ) )
-                     && ctx->unk_25E8->unk_1C[id].unk_4->unk_24[4] < 0 ) {
+                     && ctx->unk_25E8->unk_1C[id].unk_4->equip[4] < 0 ) {
                     Menu_Printf( 22, i * 16 + 11, 6, 0, D_8001D4E4[id * 4 + i] );
                 } else {
                     colour = 6;
@@ -680,7 +680,7 @@ void func_80097844( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
             unit->unk_128->unk_1 = 0;
             unit->unk_128->unk_2 = i;
             if ( unit->unk_4 != NULL || unit->unk_8->unk_2C[0][5] == 0 ) {
-                D_800D2DF4.unk_6 = -1;
+                D_800D2DF4.sound = -1;
             }
             return;
         }
@@ -735,9 +735,9 @@ s32 func_80097B30( u8 arg0, u8 arg1 )
 
     level = 0;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        id = D_80134BD8.unk_0[i];
-        if ( id != -1 && level < D_80133DD8.unk_14[id].unk_2 ) {
-            level = D_80133DD8.unk_14[id].unk_2;
+        id = D_80134BD8.ids[i];
+        if ( id != -1 && level < D_80133DD8.chars[id].level ) {
+            level = D_80133DD8.chars[id].level;
         }
     }
     level++;
@@ -844,8 +844,8 @@ s32 func_80097D48( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     ret = 0;
     n = 0;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        if ( D_80134BD8.unk_0[i] != -1 ) {
-            ids[n++] = D_80134BD8.unk_0[i];
+        if ( D_80134BD8.ids[i] != -1 ) {
+            ids[n++] = D_80134BD8.ids[i];
         }
     }
     if ( n != 1 ) {
@@ -854,7 +854,7 @@ s32 func_80097D48( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
         }
         for ( i = 0; i < n; i++ ) {
             for ( j = i + 1; j < n; j++ ) {
-                if ( D_80133DD8.unk_14[ids[i]].unk_4 > D_80133DD8.unk_14[ids[j]].unk_4 ) {
+                if ( D_80133DD8.chars[ids[i]].hp > D_80133DD8.chars[ids[j]].hp ) {
                     func_8006C4FC( &ids[i], &ids[j] );
                 }
             }
@@ -910,7 +910,7 @@ s32 func_80098010( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
             unit->unk_128->unk_0 = 0xFF;
             unit->unk_128->unk_1 = 0;
             if ( unit->unk_4 != NULL || unit->unk_8->unk_2C[0][5] == 0 ) {
-                D_800D2DF4.unk_6 = -1;
+                D_800D2DF4.sound = -1;
             }
         }
         ok = 1;
@@ -1050,7 +1050,7 @@ void func_800982E0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
             return;
         }
         for ( i = 0; i < D_800D2E68; i++ ) {
-            ids[i] = D_80134BD8.unk_0[i];
+            ids[i] = D_80134BD8.ids[i];
         }
         for ( i = 0; i < 10; i++ ) {
             func_8006C4FC( &ids[rand() % D_800D2E68], &ids[rand() % D_800D2E68] );
@@ -1270,7 +1270,7 @@ s32 func_800989F0( s32 mask )
     s32 i;
     s32 id;
 
-    if ( D_80133DD8.unk_14[1].unk_1 & 0x20 ) {
+    if ( D_80133DD8.chars[1].unk_1 & 0x20 ) {
         return 0;
     }
     col = rand() & 1;
@@ -1281,7 +1281,7 @@ s32 func_800989F0( s32 mask )
                  && ( ( id = D_80133DD8.unk_3A4[i].unk_0 ) & 0xF ) == D_800CA564[row][col] ) {
                 D_8010E6C0[n] = id;
                 D_80104E00[n] = D_80133DD8.unk_3A4[i].unk_1;
-                if ( D_80104E00[n] <= D_80133DD8.unk_14[1].unk_8 && ( D_800CA564[row][2] & mask ) ) {
+                if ( D_80104E00[n] <= D_80133DD8.chars[1].mp && ( D_800CA564[row][2] & mask ) ) {
                     n++;
                 }
             }
@@ -1296,7 +1296,7 @@ s32 func_800989F0( s32 mask )
 func_80098B30
 
 The last slot of character 1's list (D_80133DD8.unk_3A4) whose entry has id in its low four
-bits and a cost (unk_1) within the character's unk_8; -1 for none
+bits and a cost (unk_1) within the character's mp; -1 for none
 ================
 */
 s32 func_80098B30( s32 id )
@@ -1308,7 +1308,7 @@ s32 func_80098B30( s32 id )
     for ( i = 0; i < 16; i++ ) {
         if ( D_80133DD8.unk_3A4[i].unk_0 != 0xFF
              && ( D_80133DD8.unk_3A4[i].unk_0 & 0xF ) == id % 16
-             && D_80133DD8.unk_3A4[i].unk_1 <= D_80133DD8.unk_14[1].unk_8 ) {
+             && D_80133DD8.unk_3A4[i].unk_1 <= D_80133DD8.chars[1].mp ) {
             slot = i;
         }
     }
@@ -1357,7 +1357,7 @@ s32 func_80098BBC( s32 mask )
     s32 i;
     u8  id;
 
-    if ( D_80133DD8.unk_14[2].unk_2E - 1 == 4 || ( D_80133DD8.unk_14[2].unk_1 & 0x20 ) ) {
+    if ( D_80133DD8.chars[2].unk_2E - 1 == 4 || ( D_80133DD8.chars[2].unk_1 & 0x20 ) ) {
         return 0;
     }
     col = rand() & 3;
@@ -1368,7 +1368,7 @@ s32 func_80098BBC( s32 mask )
             if ( id != 0xFF && id == D_800CA5A0[row][col] ) {
                 D_8010E6C0[n] = id;
                 D_80104E00[n] = D_800173E4[D_80133DD8.unk_3C4[i]].unk_1;
-                if ( D_80104E00[n] <= D_80133DD8.unk_14[2].unk_8
+                if ( D_80104E00[n] <= D_80133DD8.chars[2].mp
                      && ( D_800173E4[D_8010E6C0[n]].unk_6_2 & mask ) ) {
                     n++;
                 }
@@ -1383,7 +1383,7 @@ s32 func_80098BBC( s32 mask )
 func_80098D48
 
 The last slot of character 2's list (D_80133DD8.unk_3C4) that holds spell id with its cost
-(D_800173E4[id].unk_1) within the character's unk_8; -1 for none, and when the character's
+(D_800173E4[id].unk_1) within the character's mp; -1 for none, and when the character's
 unk_2E is 5 or it has flag 0x20
 ================
 */
@@ -1393,12 +1393,12 @@ s32 func_80098D48( s32 id )
     s32 i;
 
     slot = -1;
-    if ( D_80133DD8.unk_14[2].unk_2E - 1 == 4 || ( D_80133DD8.unk_14[2].unk_1 & 0x20 ) ) {
+    if ( D_80133DD8.chars[2].unk_2E - 1 == 4 || ( D_80133DD8.chars[2].unk_1 & 0x20 ) ) {
         return -1;
     }
     for ( i = 0; i < 64; i++ ) {
         if ( D_80133DD8.unk_3C4[i] == id
-             && D_800173E4[D_80133DD8.unk_3C4[i]].unk_1 <= D_80133DD8.unk_14[2].unk_8 ) {
+             && D_800173E4[D_80133DD8.unk_3C4[i]].unk_1 <= D_80133DD8.chars[2].mp ) {
             slot = i;
         }
     }
@@ -1418,7 +1418,7 @@ s32 func_80098DEC( UnkUnit_80071C48 *unit )
     s32 ret;
 
     ret = -1;
-    switch ( unit->unk_4->unk_24[4] ) {
+    switch ( unit->unk_4->equip[4] ) {
     case -1:
     case 0xC4:
     case 0xC5:
@@ -1430,7 +1430,7 @@ s32 func_80098DEC( UnkUnit_80071C48 *unit )
         }
         // fall through
     default:
-        ret = unit->unk_4->unk_24[4] - 0xB5;
+        ret = unit->unk_4->equip[4] - 0xB5;
         break;
     }
     return ret;
@@ -1603,7 +1603,7 @@ s32 func_80099324( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 i
 {
     s32 n;
 
-    if ( ret == 0 && unit->unk_4->unk_24[4] == 0xC7 ) {
+    if ( ret == 0 && unit->unk_4->equip[4] == 0xC7 ) {
         if ( arg2 == 2 && ( n = func_80098F48( unit, D_80133DD8.unk_414[2].unk_0, 3 ) ) != 0 ) {
             func_80072BE0( ctx, 2, arg4, 0x27 );
             func_80072C18( ctx, 2, n - 1 );
@@ -1631,7 +1631,7 @@ s32 func_80099430( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 i
 {
     s32 n;
 
-    if ( ret == 0 && unit->unk_4->unk_24[4] == 0xC5 ) {
+    if ( ret == 0 && unit->unk_4->equip[4] == 0xC5 ) {
         if ( arg2 == 2 && ( n = func_80098F48( unit, D_80133DD8.unk_414[2].unk_0, 3 ) ) != 0 ) {
             func_80072BE0( ctx, 2, arg4, 0x25 );
             func_80072C18( ctx, 2, n - 1 );
@@ -2120,7 +2120,7 @@ s32 func_8009A490( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
     s16 slot;
     s32 ret;
 
-    if ( func_80072048( ctx, &group, &slot, unit->unk_4->unk_2 + 5 ) ) {
+    if ( func_80072048( ctx, &group, &slot, unit->unk_4->level + 5 ) ) {
         ret = func_80099BF4( ctx, unit, arg2, arg3, 1 );
     } else {
         ret = func_8009A078( ctx, unit, arg2, arg3, 1 );
@@ -2144,7 +2144,7 @@ s32 func_8009A534( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
     UnkUnit_80071C48 *target;
 
     target = func_80071C48( ctx, &group, &slot, 0 );
-    if ( target->unk_8->unk_58 >= unit->unk_4->unk_2 + 5 ) {
+    if ( target->unk_8->unk_58 >= unit->unk_4->level + 5 ) {
         return func_8009A078( ctx, unit, arg2, arg3, 1 );
     }
     if ( !func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
@@ -2687,7 +2687,7 @@ void func_8009B868( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 
     s16 group;
     s16 slot;
 
-    if ( func_80072048( ctx, &group, &slot, unit->unk_4->unk_2 + 3 ) ) {
+    if ( func_80072048( ctx, &group, &slot, unit->unk_4->level + 3 ) ) {
         func_8009AF2C( ctx, unit, arg2, arg3, 1 );
     } else {
         func_8009B500( ctx, unit, arg2, arg3, 1 );

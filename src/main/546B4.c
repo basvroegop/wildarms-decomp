@@ -165,17 +165,17 @@ void func_800654E0( void )
     }
     if ( D_8012D108.unk_74.unk_0 != NULL ) {
         if ( D_800D2FB4 ) {
-            region = D_8012D108.unk_7C[D_80133DD8.unk_410->unk_12 != 0];
+            region = D_8012D108.unk_7C[D_80133DD8.player->vehicle != 0];
             D_800D2FB6 = 0;
-            x = D_80133DD8.unk_408->unk_0.unk_4 >> 4;
-            z = D_80133DD8.unk_408->unk_0.unk_8 >> 4;
+            x = D_80133DD8.leader->body.x >> 4;
+            z = D_80133DD8.leader->body.z >> 4;
             while ( x < region->unk_0 || region->unk_2 < x || z < region->unk_1
                     || region->unk_3 < z ) {
                 D_800D2FB6++;
                 region++;
             }
             D_8012D108.unk_78 =
-                D_8012D108.unk_74.unk_1[D_80133DD8.unk_410->unk_12 != 0][D_800D2FB6];
+                D_8012D108.unk_74.unk_1[D_80133DD8.player->vehicle != 0][D_800D2FB6];
             for ( p->unk_6 = 0; D_8012D108.unk_78->unk_2[p->unk_6] != -1; p->unk_6++ ) {
             }
         } else {
@@ -221,7 +221,7 @@ a menu, a message, an effect, a script or the start of D_800E10F8
 */
 s32 func_800657C8( void )
 {
-    unk801341E8_t *p;
+    fldPlayer_t *p;
 
     if ( D_800D2C50 & 0x60000006 ) {
         return 0;
@@ -229,17 +229,17 @@ s32 func_800657C8( void )
     if ( D_800D2C38 != 0 || D_800D2C7C != 0 || D_800D2638 != 0 || func_8004CF6C() >= 0
          || D_8010DFB8.unk_D4 != 0 || D_800D2C94 == 0 || D_800D2EBE != 0
          || ( D_800D25FA | D_800D25FC ) != 0 || D_800D2D3C != 0 || D_800D2620 != 0
-         || D_800E10F8.unk_0 != 0 || ( D_80133DD8.unk_408->unk_0.unk_0 & 0x80 ) ) {
+         || D_800E10F8.unk_0 != 0 || ( D_80133DD8.leader->body.flags & 0x80 ) ) {
         return 0;
     }
-    p = D_80133DD8.unk_410;
-    if ( p->unk_74.unk_0 != 0 || p->unk_7C != 0 || p->unk_7E.unk_0 != 0 || p->unk_E0 != 0 ) {
+    p = D_80133DD8.player;
+    if ( p->knock.state != 0 || p->unk_7C != 0 || p->mode.state != 0 || p->unk_E0 != 0 ) {
         return 0;
     }
-    if ( p->unk_14A.unk_0 != 0 && ( p->unk_14A.unk_2 == 2 || p->unk_14A.unk_2 == 6 ) ) {
+    if ( p->act.state != 0 && ( p->act.kind == 2 || p->act.kind == 6 ) ) {
         return 0;
     }
-    if ( p->unk_12 != 0 && p->unk_14E > 0 ) {
+    if ( p->vehicle != 0 && p->vehicleKind > 0 ) {
         return 0;
     }
     return Fld_GetRect( D_800D2FC0 )->unk_19;
@@ -249,14 +249,14 @@ s32 func_800657C8( void )
 ================
 func_800659B0
 
-Steps D_800E10F8 each frame: counts the distance walked (D_80133DD8.unk_410's unk_4, unk_8) and,
+Steps D_800E10F8 each frame: counts the distance walked (D_80133DD8.player's stepX, stepZ) and,
 past 1000 weighted steps, starts a random one at 1 in 128
 ================
 */
 void func_800659B0( void )
 {
     UnkStruct_800E10F8  *p;
-    unk801341E8_t       *pl;
+    fldPlayer_t         *pl;
     s32                 dx;
     s32                 dy;
     s32                 steps;
@@ -271,10 +271,10 @@ void func_800659B0( void )
     if ( func_800657C8() == 0 || ( D_800D2C4E & 0x22 ) ) {
         return;
     }
-    pl = D_80133DD8.unk_410;
+    pl = D_80133DD8.player;
     p = &D_800E10F8;
-    dx = abs( pl->unk_4 );
-    dy = abs( pl->unk_8 );
+    dx = abs( pl->stepX );
+    dy = abs( pl->stepZ );
     if ( ( dx | dy ) == 0 ) {
         return;
     }

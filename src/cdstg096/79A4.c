@@ -60,13 +60,13 @@ void func_80156A00( unk800D2D38_t *rec )
                 spark->unk_C = rec->unk_C + ( D_8015F634->rand() % 224 - 112 );
                 spark->unk_10 = 0;
                 spark->unk_0 = &D_80157E60[i];
-                spark->unk_0->unk_16 = 0x1000;
-                spark->unk_0->unk_1D = 2;
-                spark->unk_0->unk_10 = 401;
-                spark->unk_0->unk_14 = 17;
-                spark->unk_0->unk_26.vx = spark->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
-                spark->unk_0->unk_26.vy = spark->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
-                spark->unk_0->unk_26.vz = 0;
+                spark->unk_0->flags = 0x1000;
+                spark->unk_0->depth = 2;
+                spark->unk_0->resId = 401;
+                spark->unk_0->entry = 17;
+                spark->unk_0->pos.vx = spark->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
+                spark->unk_0->pos.vy = spark->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
+                spark->unk_0->pos.vz = 0;
                 break;
             }
         }
@@ -84,8 +84,8 @@ screen, and ends the record after 32 frames
 */
 void func_80156C24( unk800D2D38_t *rec )
 {
-    rec->unk_0->unk_26.vx = rec->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
-    rec->unk_0->unk_26.vy = rec->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
+    rec->unk_0->pos.vx = rec->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
+    rec->unk_0->pos.vy = rec->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
     if ( ++rec->unk_10 >= 32 ) {
         rec->unk_4 = 0;
     }
@@ -147,8 +147,8 @@ void func_80156D70( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         y;
 
     ot = arg->unk_0[2];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( ( D_8015F634->unk_10 & 0x40000000 ) == 0 ) {
         poly = &D_801579C0[buf][0];
         setXY4( poly, x, y, x + 160, y, x, y + 240, x + 160, y + 240 );
@@ -178,7 +178,7 @@ s32 func_80156EF4( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -270,7 +270,7 @@ void func_80156FFC( unk800D2D38_t *rec )
                 spawn->unk_16 = D_8015F634->unk_44->unk_0[5].n * D_8015F634->rcos( angle ) / 4096;
                 spawn->unk_0 = NULL;
                 i = func_80156EF4( spawn->unk_10 + D_8015F634->unk_44->unk_0[0].n );
-                D_8015F634->unk_2C[i].unk_3C.unk_0 |= 0x40;
+                D_8015F634->unk_2C[i].body.flags |= 0x40;
                 D_8015F634->unk_2C[i].unk_7C = 0;
                 D_8015F634->unk_2C[i].unk_80 = 0;
                 break;
@@ -296,8 +296,8 @@ void func_8015724C( unk800D2D38_t *rec )
     i = func_80156EF4( rec->unk_10 + D_8015F634->unk_44->unk_0[0].n );
     rec->unk_8 += rec->unk_14;
     rec->unk_C += rec->unk_16;
-    D_8015F634->unk_2C[i].unk_3C.unk_4 = rec->unk_8 / 16;
-    D_8015F634->unk_2C[i].unk_3C.unk_8 = rec->unk_C / 16;
+    D_8015F634->unk_2C[i].body.x = rec->unk_8 / 16;
+    D_8015F634->unk_2C[i].body.z = rec->unk_C / 16;
     D_8015F634->unk_2C[i].unk_7C += D_8015F634->unk_44->unk_0[1].n;
     D_8015F634->unk_2C[i].unk_80 += D_8015F634->unk_44->unk_0[1].n;
     if ( ++rec->unk_18 >= D_8015F634->unk_44->unk_0[6].n ) {
@@ -357,13 +357,13 @@ void func_801573E0( unk800D2D38_t *rec )
                 spark->unk_C = rec->unk_C + ( D_8015F634->rand() % 192 - 96 );
                 spark->unk_10 = 0;
                 spark->unk_0 = &D_80157E60[i];
-                spark->unk_0->unk_16 = 0x1000;
-                spark->unk_0->unk_1D = 2;
-                spark->unk_0->unk_10 = 402;
-                spark->unk_0->unk_14 = 6;
-                spark->unk_0->unk_26.vx = spark->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
-                spark->unk_0->unk_26.vy = spark->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
-                spark->unk_0->unk_26.vz = 0;
+                spark->unk_0->flags = 0x1000;
+                spark->unk_0->depth = 2;
+                spark->unk_0->resId = 402;
+                spark->unk_0->entry = 6;
+                spark->unk_0->pos.vx = spark->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
+                spark->unk_0->pos.vy = spark->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
+                spark->unk_0->pos.vz = 0;
                 break;
             }
         }
@@ -381,8 +381,8 @@ screen, and ends the record after 16 frames
 */
 void func_801575C8( unk800D2D38_t *rec )
 {
-    rec->unk_0->unk_26.vx = rec->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
-    rec->unk_0->unk_26.vy = rec->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
+    rec->unk_0->pos.vx = rec->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
+    rec->unk_0->pos.vy = rec->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
     if ( ++rec->unk_10 >= 16 ) {
         rec->unk_4 = 0;
     }

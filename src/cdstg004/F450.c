@@ -25,12 +25,12 @@ direction
 */
 void func_8015E470( void )
 {
-    UnkActor_8003ADE8 *actor;
+    fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->unk_28 - 1];
-    actor->unk_8E = -1;
-    actor->unk_90 |= 0x40000000;
-    actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
+    actor->timer = -1;
+    actor->flags |= 0x40000000;
+    actor->body.dir = D_8015F634->unk_18->player->dir;
 }
 
 /*
@@ -45,8 +45,8 @@ void func_8015E4DC( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x30 ) {
-            D_8015F634->unk_2C[i].unk_64 = 0;
+        if ( D_8015F634->unk_2C[i].def->unk_A == 0x30 ) {
+            D_8015F634->unk_2C[i].held = 0;
         }
     }
 }
@@ -60,8 +60,8 @@ Keeps the party leader's place in D_8015F2B4 / D_8015F2B8: 1 once it is past z 1
 */
 s32 func_8015E554( void )
 {
-    D_8015F2B4 = D_8015F634->unk_18->unk_408->unk_0.unk_4;
-    D_8015F2B8 = D_8015F634->unk_18->unk_408->unk_0.unk_8;
+    D_8015F2B4 = D_8015F634->unk_18->leader->body.x;
+    D_8015F2B8 = D_8015F634->unk_18->leader->body.z;
     return D_8015F2B8 > 1200;
 }
 
@@ -72,8 +72,8 @@ func_8015E598
 */
 void func_8015E598( void )
 {
-    D_8015F634->unk_18->unk_408->unk_0.unk_4 = D_8015F2B4;
-    D_8015F634->unk_18->unk_408->unk_0.unk_8 = D_8015F2B8;
+    D_8015F634->unk_18->leader->body.x = D_8015F2B4;
+    D_8015F634->unk_18->leader->body.z = D_8015F2B8;
 }
 
 /*

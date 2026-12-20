@@ -88,8 +88,8 @@ void func_801562EC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     i;
 
     ot = &arg->unk_0[1][1];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x40000000 ) {
         return;
     }
@@ -144,15 +144,15 @@ void func_801565C4( s32 n )
             rec->unk_16 = D_8015F634->rand() % 32 + 16;
             rec->unk_C = ( -120 - ( D_8015F634->rand() & 0x7F ) ) * 16;
             rec->unk_0 = &D_80157088[i];
-            rec->unk_0->unk_16 = 0x100A;
-            rec->unk_0->unk_1D = 1;
-            rec->unk_0->unk_10 = 400;
-            rec->unk_0->unk_14 = D_8015F634->rand() % 2 + 28;
-            rec->unk_0->unk_26.vx = D_8015F634->rand() % 64 - 32;
-            rec->unk_0->unk_26.vy = rec->unk_C / 16;
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->flags = 0x100A;
+            rec->unk_0->depth = 1;
+            rec->unk_0->resId = 400;
+            rec->unk_0->entry = D_8015F634->rand() % 2 + 28;
+            rec->unk_0->pos.vx = D_8015F634->rand() % 64 - 32;
+            rec->unk_0->pos.vy = rec->unk_C / 16;
+            rec->unk_0->pos.vz = 0;
             count++;
-            rec->unk_0->unk_1E = rec->unk_0->unk_1F = rec->unk_0->unk_20 = 0xC0;
+            rec->unk_0->r = rec->unk_0->g = rec->unk_0->b = 0xC0;
         }
     }
 }
@@ -172,19 +172,19 @@ void func_801567B8( unk800D2D38_t *rec )
         return;
     }
     rec->unk_C += rec->unk_16;
-    rec->unk_0->unk_26.vy = rec->unk_C / 16;
-    if ( rec->unk_0->unk_26.vy > 120 ) {
+    rec->unk_0->pos.vy = rec->unk_C / 16;
+    if ( rec->unk_0->pos.vy > 120 ) {
         if ( rec->unk_4 < 0 ) {
             rec->unk_4 = 0;
             return;
         }
-        rec->unk_0->unk_14 = D_8015F634->rand() % 2 + 28;
-        rec->unk_0->unk_1A = -1;
-        rec->unk_0->unk_18 = 0;
-        rec->unk_0->unk_16 = 0x100A;
-        rec->unk_0->unk_26.vx = D_8015F634->rand() % 64 - 32;
+        rec->unk_0->entry = D_8015F634->rand() % 2 + 28;
+        rec->unk_0->frame = -1;
+        rec->unk_0->hold = 0;
+        rec->unk_0->flags = 0x100A;
+        rec->unk_0->pos.vx = D_8015F634->rand() % 64 - 32;
         rec->unk_C = -0x880;
-        rec->unk_0->unk_26.vy = -136;
+        rec->unk_0->pos.vy = -136;
     }
 }
 

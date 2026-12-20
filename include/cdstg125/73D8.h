@@ -23,7 +23,7 @@ extern unkStageHandler_t    D_801578A0[6];  // the handler table main dispatches
 
 // this unit's .data (still asm)
 extern unk800D2D38_t D_80157900[32];    // the records main runs the program for (the map descriptor points here)
-extern unkActorAnim_t       D_80157D00[32];  // the animation records of the records
+extern fldAnim_t            D_80157D00[32];  // the animation records of the records
 extern DR_MODE              D_80159938[2];  // per buffer: the draw mode of D_8015AF80
 extern SPRT                 D_8015AF80[2];  // per buffer: the screen sprite
 

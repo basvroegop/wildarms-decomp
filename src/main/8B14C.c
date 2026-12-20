@@ -116,7 +116,7 @@ s32 func_8009C0A0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
         if ( target == NULL || target->unk_C != 0 ) {
             continue;
         }
-        if ( unit->unk_4->unk_24[4] == 0xC5 ) {
+        if ( unit->unk_4->equip[4] == 0xC5 ) {
             n = func_80098F48( unit, D_80133DD8.unk_414[arg2].unk_0, 3 );
             if ( n != 0 ) {
                 func_80072BE0( ctx, arg2, arg3, 0x25 );
@@ -467,7 +467,7 @@ s32 func_8009CDD0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
     s16 group;
     s16 slot;
 
-    if ( !func_80072048( ctx, &group, &slot, unit->unk_4->unk_2 + 5 ) ) {
+    if ( !func_80072048( ctx, &group, &slot, unit->unk_4->level + 5 ) ) {
         func_8009CA04( ctx, unit, arg2, arg3, 1 );
         return 1;
     }
@@ -597,8 +597,8 @@ s32 func_8009CE78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
             case 5:
                 total = 0;
                 for ( j = 0; j < 3; j++ ) {
-                    if ( D_80134BD8.unk_0[j] >= 0 ) {
-                        total += D_80133DD8.unk_14[D_80134BD8.unk_0[j]].unk_6;
+                    if ( D_80134BD8.ids[j] >= 0 ) {
+                        total += D_80133DD8.chars[D_80134BD8.ids[j]].maxHp;
                     }
                 }
                 if ( func_80071C48( ctx, &group, &slot, 1 )->unk_8->unk_50 < total ) {
@@ -621,7 +621,7 @@ s32 func_8009CE78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
         }
     }
 
-    if ( func_80071C48( ctx, &group, &slot, 0 )->unk_8->unk_58 >= unit->unk_4->unk_2 + 5 ) {
+    if ( func_80071C48( ctx, &group, &slot, 0 )->unk_8->unk_58 >= unit->unk_4->level + 5 ) {
         func_8009CA04( ctx, unit, arg2, arg3, 1 );
     } else {
         if ( !func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {

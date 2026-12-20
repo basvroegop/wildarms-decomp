@@ -83,8 +83,8 @@ void func_8015B158( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x42 ) {
-            D_8015F634->unk_2C[i].unk_64 = 0;
+        if ( D_8015F634->unk_2C[i].def->unk_A == 0x42 ) {
+            D_8015F634->unk_2C[i].held = 0;
         }
     }
 }
@@ -194,13 +194,13 @@ void func_8015B574( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         j;
 
     ot = &arg->unk_0[0][511];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x60000000 ) {
         return;
     }
-    shakex = D_8015F634->unk_5C->unk_18[D_8015F634->unk_5C->unk_1C.half.unk_0];
-    shakey = D_8015F634->unk_5C->unk_18[D_8015F634->unk_5C->unk_20.half.unk_0];
+    shakex = D_8015F634->unk_5C->offsets[D_8015F634->unk_5C->shakeX.half.step];
+    shakey = D_8015F634->unk_5C->offsets[D_8015F634->unk_5C->shakeY.half.step];
     top = rec->unk_C / 16;
     addPrim( ot, &D_8015D278[buf] );
     for ( j = 0; j < 20; j++ ) {
@@ -297,8 +297,8 @@ void func_8015B9CC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     y;
 
     ot = arg->unk_0[3];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x60000000 ) {
         return;
     }

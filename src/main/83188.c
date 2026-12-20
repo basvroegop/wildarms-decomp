@@ -30,13 +30,13 @@ void func_80093DA8( menuWindow_t *win )
     s32 i;
 
     for ( i = 0; i < D_800D2E68; i++ ) {
-        D_800DD318[i] = D_80134BD8.unk_0[i];
+        D_800DD318[i] = D_80134BD8.ids[i];
         D_800DD324[i] = -1;
     }
     win->mode = 0;
     win->top = 0;
     D_800D2B08 = D_800D2E68;
-    win->cursor[0] = D_800D2C58->unk_2;
+    win->cursor[0] = D_800D2C58->slot;
     Menu_OpenWindow( win, D_800DD2E8, 2 );
 }
 
@@ -114,7 +114,7 @@ s32 func_80093E68( menuWindow_t *win )
             }
             ret = WINR_CLOSE;
             func_80068108();
-            D_80133DD8.unk_8 = D_80134BD8;
+            D_80133DD8.party = D_80134BD8;
             func_8007E934();
             func_8006D420( ctx );
             D_800D2C50 |= 0x8000000;
@@ -131,8 +131,8 @@ s32 func_80093E68( menuWindow_t *win )
         case 2:
             D_800D2B08++;
             for ( i = 0; i < D_800D2E68; i++ ) {
-                if ( D_80134BD8.unk_0[i] == D_800DD324[D_800D2E68 - D_800D2B08] ) {
-                    D_800DD318[i] = D_80134BD8.unk_0[i];
+                if ( D_80134BD8.ids[i] == D_800DD324[D_800D2E68 - D_800D2B08] ) {
+                    D_800DD318[i] = D_80134BD8.ids[i];
                     break;
                 }
             }
@@ -143,8 +143,8 @@ s32 func_80093E68( menuWindow_t *win )
         case 3:
             D_800D2B08++;
             for ( i = 0; i < D_800D2E68; i++ ) {
-                if ( D_80134BD8.unk_0[i] == D_800DD324[D_800D2E68 - D_800D2B08] ) {
-                    D_800DD318[i] = D_80134BD8.unk_0[i];
+                if ( D_80134BD8.ids[i] == D_800DD324[D_800D2E68 - D_800D2B08] ) {
+                    D_800DD318[i] = D_80134BD8.ids[i];
                     break;
                 }
             }
@@ -259,8 +259,8 @@ void func_80094570( s32 slot )
 {
     s32 id;
 
-    id = D_80134BD8.unk_0[slot];
-    Menu_DrawText( D_80011ABC[id], 64, 500, 12, 0, func_80045FEC( &D_80133DD8.unk_14[id] ) | 0x300 );
+    id = D_80134BD8.ids[slot];
+    Menu_DrawText( D_80011ABC[id], 64, 500, 12, 0, func_80045FEC( &D_80133DD8.chars[id] ) | 0x300 );
 }
 
 /*
@@ -305,11 +305,11 @@ void func_80094708( menuWindow_t *win )
 {
     s32 id;
 
-    id = D_80134BD8.unk_0[D_800D2C58->unk_2];
+    id = D_80134BD8.ids[D_800D2C58->slot];
     win->mode = 500;
     D_800D2B10 = D_800D2DB8->unk_25E8->unk_1C[id].unk_150;
     Menu_OpenWindow( win, D_800DD340, 2 );
-    func_80094570( D_800D2C58->unk_2 );
+    func_80094570( D_800D2C58->slot );
 }
 
 /*
@@ -339,7 +339,7 @@ s32 func_800947C0( menuWindow_t *win )
         switch ( Menu_MoveCursor( win, 1, 1, 1, 0 ) ) {
         case 1:
         case 2:
-            func_8007F1CC( D_800D2C58->unk_2, D_800D2B10 );
+            func_8007F1CC( D_800D2C58->slot, D_800D2B10 );
             break;
         case -1:
         case 0:
@@ -369,7 +369,7 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
     // R36: declared, unused
     RECT rect;
     s32 id;
-    unkCharacter_t *ch;
+    gameChar_t *ch;
     s32 rx;
     s32 ry;
     s32 ox;
@@ -380,8 +380,8 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
                 // keeps both in $s2
     s32 i;      // RULE-EXCEPTION: R30, the gauge, then the loop index: retail keeps both in $s0
 
-    id = D_80134BD8.unk_0[D_800D2C58->unk_2];
-    ch = &D_80133DD8.unk_14[id];
+    id = D_80134BD8.ids[D_800D2C58->slot];
+    ch = &D_80133DD8.chars[id];
     ctx = D_800D2DB8;
     if ( win->panel.state == PANEL_OPEN ) {
         Menu_SetDrawTarget( ot, &win->panel );
@@ -393,8 +393,8 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
         func_80046274( ch, -1, -1 );
         rx = D_800CA4B0[0].x;
         ry = D_800CA4B0[0].y;
-        ox = D_80134268.unk_8 + win->panel.rect.x;
-        oy = D_80134268.unk_A + win->panel.rect.y;
+        ox = D_80134268.screenX + win->panel.rect.x;
+        oy = D_80134268.screenY + win->panel.rect.y;
         Menu_DrawSprt( rx + 12, ry + 28, 16, 8, 40, 0, 960, 263 );
         Menu_DrawSprt( rx + 92, ry + 28, 16, 8, 40, 8, 960, 263 );
         Menu_DrawSprt( rx + 8, ry + 44, 32, 8, 112, 40, 960, 263 );
@@ -443,21 +443,21 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
         }
         Menu_SetTPage( 896, 256 );
         D_800D2554.unk_0 = 6;
-        Menu_Printf( rx + 28, ry + 28, func_8004600C( ch->unk_4, ch->unk_6 ), 1, "%4d",
-                     ch->unk_4 );
+        Menu_Printf( rx + 28, ry + 28, func_8004600C( ch->hp, ch->maxHp ), 1, "%4d",
+                     ch->hp );
         D_800D2554.unk_0 = 8;
-        Menu_Printf( rx + 52, ry + 28, func_8004600C( ch->unk_4, ch->unk_6 ), 1, "/" );
+        Menu_Printf( rx + 52, ry + 28, func_8004600C( ch->hp, ch->maxHp ), 1, "/" );
         D_800D2554.unk_0 = 6;
-        Menu_Printf( rx + 60, ry + 28, func_8004600C( ch->unk_4, ch->unk_6 ), 1, "%4d",
-                     ch->unk_6 );
+        Menu_Printf( rx + 60, ry + 28, func_8004600C( ch->hp, ch->maxHp ), 1, "%4d",
+                     ch->maxHp );
         D_800D2554.unk_0 = 6;
-        Menu_Printf( rx + 108, ry + 28, func_8004600C( ch->unk_8, ch->unk_A ), 1, "%4d",
-                     ch->unk_8 );
+        Menu_Printf( rx + 108, ry + 28, func_8004600C( ch->mp, ch->maxMp ), 1, "%4d",
+                     ch->mp );
         D_800D2554.unk_0 = 8;
-        Menu_Printf( rx + 132, ry + 28, func_8004600C( ch->unk_8, ch->unk_A ), 1, "/" );
+        Menu_Printf( rx + 132, ry + 28, func_8004600C( ch->mp, ch->maxMp ), 1, "/" );
         D_800D2554.unk_0 = 6;
-        Menu_Printf( rx + 140, ry + 28, func_8004600C( ch->unk_8, ch->unk_A ), 1, "%4d",
-                     ch->unk_A );
+        Menu_Printf( rx + 140, ry + 28, func_8004600C( ch->mp, ch->maxMp ), 1, "%4d",
+                     ch->maxMp );
         Menu_SetTPage( 960, 256 );
     }
 }
@@ -516,7 +516,7 @@ s32 func_800950E4( s32 id )
     u32 flags;
 
     ctx = D_800D2DB8;
-    if ( D_80134BD8.unk_0[D_800D2C58->unk_2] == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 1 ) {
+    if ( D_80134BD8.ids[D_800D2C58->slot] == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 1 ) {
         flags = func_800950C8( id )->unk_1C.half >> 9;
         return ( D_800D2C50 & 0x40000000 ) ? flags & 1 : flags & 2;
     } else {
@@ -538,7 +538,7 @@ s32 func_800951A8( s32 id )
     UnkCtx_80071C48 *ctx;
 
     ctx = D_800D2DB8;
-    if ( D_80134BD8.unk_0[D_800D2C58->unk_2] == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 1 ) {
+    if ( D_80134BD8.ids[D_800D2C58->slot] == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 1 ) {
         return func_800950C8( id )->unk_1C.half >> 11;
     }
     return ( func_800950C8( id )->unk_2.half >> 3 ) & 0x1F;
@@ -601,7 +601,7 @@ s32 func_800952EC( menuWindow_t *win )
     refresh = 0;
     cursor = -1;
     ctx = D_800D2DB8;
-    id = D_80134BD8.unk_0[D_800D2C58->unk_2];
+    id = D_80134BD8.ids[D_800D2C58->slot];
     changed = 0;
     D_800D2C58->unk_A = win->top;
     D_800D2C58->unk_C = win->cursor[0];
@@ -689,15 +689,15 @@ s32 func_800952EC( menuWindow_t *win )
                     if ( kind < 0xFF ) {
                         switch ( D_800D2F08 ) {
                         case 0:
-                            func_8007ECD4( win, D_800D2C58->unk_2, D_8010E6C0[win->cursor[0]],
+                            func_8007ECD4( win, D_800D2C58->slot, D_8010E6C0[win->cursor[0]],
                                            win->cursor[1], 1, kind );
                             break;
                         case 1:
-                            func_8007ECD4( win, D_800D2C58->unk_2, D_8010E6C0[win->cursor[0]],
+                            func_8007ECD4( win, D_800D2C58->slot, D_8010E6C0[win->cursor[0]],
                                            win->cursor[1], 0, kind );
                             break;
                         case 2:
-                            func_8007ECD4( win, D_800D2C58->unk_2, D_8010E6C0[win->cursor[0]],
+                            func_8007ECD4( win, D_800D2C58->slot, D_8010E6C0[win->cursor[0]],
                                            win->cursor[1], 2, kind );
                             break;
                         }
@@ -836,12 +836,12 @@ void func_80095A08( menuWindow_t *win )
         win->mode = 201;
     }
     win->top = ( win->flags & 0x8000 ) ? D_800D2C58->unk_14[0]
-                                           : D_800D2C58->unk_14[D_80134BD8.unk_0[D_800D2C58->unk_2]];
+                                           : D_800D2C58->unk_14[D_80134BD8.ids[D_800D2C58->slot]];
     win->cursor[1] = win->cursor[0] = ( win->flags & 0x8000 )
                                     ? D_800D2C58->unk_1A[0]
-                                    : D_800D2C58->unk_1A[D_80134BD8.unk_0[D_800D2C58->unk_2]];
+                                    : D_800D2C58->unk_1A[D_80134BD8.ids[D_800D2C58->slot]];
     Menu_OpenWindow( win, D_800DD400, 2 );
-    func_80045954( win, ( win->flags & 0x8000 ) ? func_8003050C( 0 ) - 1 : D_800D2C58->unk_2 );
+    func_80045954( win, ( win->flags & 0x8000 ) ? func_8003050C( 0 ) - 1 : D_800D2C58->slot );
     D_800D2EC0 = -1;
     D_800D2EAC = -1;
     D_800D2F88 = D_800D2E94 = ( win->panel.rect.h - 48 ) / 12 * cols;
@@ -942,7 +942,7 @@ s32 func_80095BF4( menuWindow_t *win )
                 }
                 // BUG: no kind: the callee reads its fifth argument from a stack slot this call
                 // leaves as it was
-                func_8007EBF4( win, D_800D2C58->unk_2, D_8010E6C0[win->cursor[0]], 0 );
+                func_8007EBF4( win, D_800D2C58->slot, D_8010E6C0[win->cursor[0]], 0 );
                 D_800D28BC = 1;
                 D_800D2EAC = -1;
             } else {
@@ -978,13 +978,13 @@ s32 func_80095BF4( menuWindow_t *win )
                     func_800641E0( 1 );
                     switch ( D_800D2F08 ) {
                     case 0:
-                        func_8007EC70( win, D_800D2C58->unk_2, win->cursor[1], 1 );
+                        func_8007EC70( win, D_800D2C58->slot, win->cursor[1], 1 );
                         break;
                     case 1:
-                        func_8007EC70( win, D_800D2C58->unk_2, win->cursor[1], 0 );
+                        func_8007EC70( win, D_800D2C58->slot, win->cursor[1], 0 );
                         break;
                     case 2:
-                        func_8007EC70( win, D_800D2C58->unk_2, win->cursor[1], 2 );
+                        func_8007EC70( win, D_800D2C58->slot, win->cursor[1], 2 );
                         break;
                     }
                     result = WINR_ACTION | WINR_EXIT;
@@ -1016,22 +1016,22 @@ s32 func_80095BF4( menuWindow_t *win )
                 switch ( D_800D2F08 ) {
                 case 0:
                     if ( win->flags & 0x1000 ) {
-                        func_8007EBF4( win, D_800D2C58->unk_2, D_8010E6C0[win->cursor[1]],
+                        func_8007EBF4( win, D_800D2C58->slot, D_8010E6C0[win->cursor[1]],
                                        win->cursor[1], 2 );
                         if ( flags != 0 ) {
                             result |= 0x1000;
                         }
                     } else {
-                        func_8007EBF4( win, D_800D2C58->unk_2, D_8010E6C0[win->cursor[1]],
+                        func_8007EBF4( win, D_800D2C58->slot, D_8010E6C0[win->cursor[1]],
                                        win->cursor[1], 1 );
                     }
                     break;
                 case 1:
-                    func_8007EBF4( win, D_800D2C58->unk_2, D_8010E6C0[win->cursor[1]],
+                    func_8007EBF4( win, D_800D2C58->slot, D_8010E6C0[win->cursor[1]],
                                    win->cursor[1], 0 );
                     break;
                 case 2:
-                    func_8007EBF4( win, D_800D2C58->unk_2, D_8010E6C0[win->cursor[1]],
+                    func_8007EBF4( win, D_800D2C58->slot, D_8010E6C0[win->cursor[1]],
                                    win->cursor[1], 2 );
                     break;
                 }
@@ -1074,7 +1074,7 @@ s32 func_80095BF4( menuWindow_t *win )
         break;
     }
     if ( refresh ) {
-        func_80045954( win, ( win->flags & 0x8000 ) ? func_8003050C( 0 ) - 1 : D_800D2C58->unk_2 );
+        func_80045954( win, ( win->flags & 0x8000 ) ? func_8003050C( 0 ) - 1 : D_800D2C58->slot );
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
         texts = D_800C7608[id];

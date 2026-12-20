@@ -12,7 +12,7 @@ func_80159AD0
 */
 s32 func_80159AD0( void )
 {
-    return D_8015F634->unk_18->unk_410->unk_E0;
+    return D_8015F634->unk_18->player->unk_E0;
 }
 
 /*
@@ -90,8 +90,8 @@ void func_80159C44( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     y;
 
     ot = &arg->unk_0[3][1];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x60000000 ) {
         return;
     }
@@ -157,7 +157,7 @@ s32 func_80159E58( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -199,8 +199,8 @@ void func_80159EFC( void )
     s32 id;
 
     id = func_80159E58( 0x73 );
-    if ( func_80159E0C( 0x271 ) == 0 && ( D_8015F634->unk_2C[id].unk_3C.unk_0 & 0x80 ) ) {
-        D_8015F634->unk_2C[id].unk_8C = 8;
+    if ( func_80159E0C( 0x271 ) == 0 && ( D_8015F634->unk_2C[id].body.flags & 0x80 ) ) {
+        D_8015F634->unk_2C[id].state = 8;
         func_80159D78( 0x271 );
     }
 }
@@ -256,8 +256,8 @@ void func_8015A020( void )
     hi = D_8015F634->unk_44->unk_0[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_80159E58( kind + i );
-        D_8015F634->unk_2C[id].unk_90 = hi << 16 | lo;
-        D_8015F634->unk_2C[id].unk_C.unk_16 |= 2;
+        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
+        D_8015F634->unk_2C[id].anim.flags |= 2;
     }
 }
 
@@ -284,8 +284,8 @@ void func_8015A0D8( void )
     hi = D_8015F634->unk_44->unk_0[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_80159E58( kind + i );
-        D_8015F634->unk_2C[id].unk_90 = hi << 16 | lo;
-        D_8015F634->unk_2C[id].unk_C.unk_16 &= ~2;
+        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
+        D_8015F634->unk_2C[id].anim.flags &= ~2;
     }
 }
 
@@ -301,8 +301,8 @@ s32 func_8015A190( void )
     s32 x;
     s32 z;
 
-    x = D_8015F634->unk_18->unk_408->unk_0.unk_4;
-    z = D_8015F634->unk_18->unk_408->unk_0.unk_8;
+    x = D_8015F634->unk_18->leader->body.x;
+    z = D_8015F634->unk_18->leader->body.z;
     return x >= 664 && x <= 696 && z >= 2557 && z <= 2587;
 }
 

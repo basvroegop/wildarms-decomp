@@ -181,9 +181,9 @@ void func_8006656C( u_long *ot, s32 buf )
 
         area = func_800647A0( 8, 220, ot, D_80114D08[buf], "%d", D_800D300C );
         rect.x = 0;
-        rect.y = buf * D_80134268.unk_E;
-        rect.w = D_80134268.unk_C;
-        rect.h = D_80134268.unk_E;
+        rect.y = buf * D_80134268.screenH;
+        rect.w = D_80134268.screenW;
+        rect.h = D_80134268.screenH;
         SetDrawArea( area, &rect );
         AddPrim( ot, area );
     }
@@ -293,12 +293,12 @@ The debug view keys, with debug flag 0x1 of D_800D2C5C: key 0x1000 turns the fre
 D_800D2C4E, 0x8000000 hands over to func_800656DC once func_800657C8 allows it (and swallows
 pad), 0x2000000 steps the leader's layer. 0x4000000 with 0x500 toggles flag 0x20 of D_800D2C4E.
 Without flags 0x60000000, in flags 0x22 and with 0x2000 held, the keys turn and move the view
-D_8012CD38 (D_800D2744 counts a step of 8 frames); then func_80026980 rebuilds it
+D_8012CD38 (D_800D2744 counts a step of 8 frames); then Fld_RedrawLayers rebuilds it
 ================
 */
 u32 func_80066800( u32 pad )
 {
-    unk8012CD38_t   *view;
+    view_t   *view;
     s32             moved;
 
     moved = 0;
@@ -321,10 +321,10 @@ u32 func_80066800( u32 pad )
                         D_800D2C50 &= 0x7FFFFFFF;
                     }
                 } else if ( pad & 0x2000000 ) {
-                    D_80133DD8.unk_408->unk_0.unk_26 = ( D_80133DD8.unk_408->unk_0.unk_26 + 1 ) & 3;
-                    D_80133DD8.unk_410->unk_28.unk_1D = D_80133DD8.unk_408->unk_0.unk_26;
+                    D_80133DD8.leader->body.layer = ( D_80133DD8.leader->body.layer + 1 ) & 3;
+                    D_80133DD8.player->anim.depth = D_80133DD8.leader->body.layer;
                     D_800D2C50 &= 0x7FFFFFFF;
-                    D_80133DD8.unk_410->unk_24 = &D_80120280[D_80133DD8.unk_408->unk_0.unk_26 / 2];
+                    D_80133DD8.player->layer = &D_80120280[D_80133DD8.leader->body.layer / 2];
                 }
             }
         }
@@ -337,15 +337,15 @@ u32 func_80066800( u32 pad )
         view = &D_8012CD38;
         if ( !( D_800D2C50 & 0x60000000 ) && ( D_800D2C4E & 0x22 ) && ( pad & 0x2000 ) ) {
             if ( pad & 0x4000000 ) {
-                func_80026674( view );
+                Gfx_ResetView( view );
                 moved = -1;
             }
-            if ( ( pad & 0x1 ) && view->unk_4.vx > -1024 ) {
-                func_80026770( view, -32, 0, 0 );
+            if ( ( pad & 0x1 ) && view->rot.vx > -1024 ) {
+                Gfx_TurnView( view, -32, 0, 0 );
                 moved = -1;
             }
-            if ( ( pad & 0x2 ) && view->unk_4.vx < 0 ) {
-                func_80026770( view, 32, 0, 0 );
+            if ( ( pad & 0x2 ) && view->rot.vx < 0 ) {
+                Gfx_TurnView( view, 32, 0, 0 );
                 moved = -1;
             }
             if ( D_800D2744 == 0 ) {
@@ -357,26 +357,26 @@ u32 func_80066800( u32 pad )
                 }
             }
             if ( pad & 0x100 ) {
-                func_800267A8( view, 0, 0, -8 );
+                Gfx_MoveView( view, 0, 0, -8 );
                 moved = -1;
             }
             if ( pad & 0x200 ) {
-                func_800267A8( view, 0, 0, 8 );
+                Gfx_MoveView( view, 0, 0, 8 );
                 moved = -1;
             }
         }
         if ( D_800D2744 > 0 ) {
-            func_80026770( view, 0, 0, 64 );
+            Gfx_TurnView( view, 0, 0, 64 );
             moved = -1;
             D_800D2744--;
         }
         if ( D_800D2744 < 0 ) {
-            func_80026770( view, 0, 0, -64 );
+            Gfx_TurnView( view, 0, 0, -64 );
             moved = -1;
             D_800D2744++;
         }
         if ( moved ) {
-            func_80026980( 0x30 );
+            Fld_RedrawLayers( 0x30 );
         }
     }
     return pad;
@@ -405,32 +405,32 @@ one running rises (unk_4 by unk_6, which counts down to a restart, func_80033E4C
 */
 void func_80066BBC( u_long **ot, s32 buf )
 {
-    unk801341E8Mode_t   *mode;
-    unk801341E8Entry_t  *e;
-    unk801341E8_t       *pl;
+    fldPlayerMode_t     *mode;
+    fldPlayerChar_t     *e;
+    fldPlayer_t         *pl;
     void                *prim;
     s32                 i;
 
     prim = D_80117718[buf];
-    mode = &D_80133DD8.unk_410->unk_7E;
-    e = mode->unk_2;
+    mode = &D_80133DD8.player->mode;
+    e = mode->chars;
     for ( i = 0; i < 8; i++, e++ ) {
-        if ( e->unk_2 > 0 ) {
-            if ( mode->unk_0 == 3 ) {
-                e->unk_2--;
+        if ( e->wait > 0 ) {
+            if ( mode->state == 3 ) {
+                e->wait--;
             } else {
-                e->unk_2 = -1;
+                e->wait = -1;
             }
-        } else if ( e->unk_2 == 0 ) {
+        } else if ( e->wait == 0 ) {
             e->unk_4 += e->unk_6;
             if ( --e->unk_6 == 0 ) {
-                if ( mode->unk_0 == 3 ) {
+                if ( mode->state == 3 ) {
                     func_80033E4C( e, 7 );
                 } else {
-                    e->unk_2 = -1;
+                    e->wait = -1;
                 }
             }
-            if ( e->unk_2 == 0 ) {
+            if ( e->wait == 0 ) {
                 e->unk_8 += e->unk_A;
                 if ( e->unk_A > 0 ) {
                     if ( --e->unk_A == 0 ) {
@@ -445,14 +445,14 @@ void func_80066BBC( u_long **ot, s32 buf )
                 // EU (cdk) are exact with both casts; without them fold splits y's - 120 into the
                 // sum (US 2 words, EU 1), and an s16 or s32 local computes x and y before the
                 // pointer loads (US 17 or more)
-                pl = D_80133DD8.unk_410;
+                pl = D_80133DD8.player;
                 // RULE-EXCEPTION: R25, decision A: the call has no prototype in scope (53710.h,
                 // FUNC_800647A0_UNPROTOTYPED): retail passes both sums unnarrowed into its u16 and
                 // s16 parameters; the prototype adds andi 0xFFFF and sll/sra 16 (US and EU)
                 prim = func_800647A0(
-                    pl->unk_28.unk_26.vx + (s16)( ( e->unk_8 >> 5 ) + 160 ) + D_80134268.unk_8,
-                    pl->unk_28.unk_26.vy - (s16)( ( e->unk_4 >> 5 ) - 120 ) - 32 + D_80134268.unk_A,
-                    ot[4] + 1, prim, e->unk_0 );
+                    pl->anim.pos.vx + (s16)( ( e->unk_8 >> 5 ) + 160 ) + D_80134268.screenX,
+                    pl->anim.pos.vy - (s16)( ( e->unk_4 >> 5 ) - 120 ) - 32 + D_80134268.screenY,
+                    ot[4] + 1, prim, e->text );
             }
         }
     }
@@ -578,7 +578,7 @@ void func_800677E8( UnkCtx_80071C48 *ctx )
     file1 = func_8006760C( 0, 0x3F );
     ctx->unk_6E7C = &ctx->unk_6E2C;
     func_8006CE70( &ctx->unk_6E2C );
-    ctx->unk_6E7C->unk_1C.vx = ctx->unk_6E7C->unk_1C.vy = 0x1120;
+    ctx->unk_6E7C->scale.vx = ctx->unk_6E7C->scale.vy = 0x1120;
     hdr0 = (u16 *)file0;
     hdr1 = (u16 *)file1;
     ctx->unk_6E94 = hdr0[0];
@@ -588,7 +588,7 @@ void func_800677E8( UnkCtx_80071C48 *ctx )
     ctx->unk_6E82 = hdr1[1];
     ctx->unk_6EB0 = D_801136C0;
     ctx->unk_6E78 = 0xC000003F;
-    ctx->unk_6EB0->unk_0 = 1;
+    ctx->unk_6EB0->dirty = 1;
     ctx->unk_6EB8 = 0;
     ctx->unk_6EBA = 0;
     ctx->unk_6E96 = 0xFF;
@@ -599,14 +599,14 @@ void func_800677E8( UnkCtx_80071C48 *ctx )
 ================
 func_800678BC
 
-Sets ctx's unk_7514, unk_7518 from the settings' screen offsets (D_80134268.unk_8, unk_A) about
+Sets ctx's unk_7514, unk_7518 from the settings' screen offsets (D_80134268.screenX, unk_A) about
 160, 120, and unk_751C to 0x200
 ================
 */
 void func_800678BC( UnkCtx_80071C48 *ctx )
 {
-    ctx->unk_7514 = D_80134268.unk_8 + 160;
-    ctx->unk_7518 = D_80134268.unk_A + 120;
+    ctx->unk_7514 = D_80134268.screenX + 160;
+    ctx->unk_7518 = D_80134268.screenY + 120;
     ctx->unk_751C = 0x200;
 }
 
@@ -774,10 +774,10 @@ s32 func_80067D60( UnkCtx_80071C48 *ctx )
         obj = &D_800D2C60[i];
         mdl = &obj->unk_50;
         mdl->unk_0 = func_8006760C( 1, 1 );
-        mdl->unk_4 = (unkActorAnimEntry_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[0] + 16 ) );
-        mdl->unk_8 = (unkActorAnimRec_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[1] + 16 ) );
-        mdl->unk_C = (unkActorAnimPart_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[2] + 16 ) );
-        mdl->unk_10 = (unkActorAnimCell_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[3] + 16 ) );
+        mdl->unk_4 = (fldAnimEntry_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[0] + 16 ) );
+        mdl->unk_8 = (fldAnimFrame_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[1] + 16 ) );
+        mdl->unk_C = (fldAnimPart_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[2] + 16 ) );
+        mdl->unk_10 = (fldAnimCell_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[3] + 16 ) );
         mdl->unk_1A = -1;
         mdl->unk_16 = 1;
         mdl->unk_18 = 0;
@@ -939,13 +939,13 @@ void func_80068108( void )
     n = 0;
     for ( i = 0; i < 3; i++ ) {
         for ( j = 0; j < D_800D2E68; j++ ) {
-            if ( D_80133DD8.unk_420[i] == D_80133DD8.unk_8.unk_0[j] ) {
-                D_80134BD8.unk_0[n++] = D_80133DD8.unk_420[i];
+            if ( D_80133DD8.unk_420[i] == D_80133DD8.party.ids[j] ) {
+                D_80134BD8.ids[n++] = D_80133DD8.unk_420[i];
             }
         }
     }
     for ( ; n < 3; n++ ) {
-        D_80134BD8.unk_0[n] = -1;
+        D_80134BD8.ids[n] = -1;
     }
 }
 
@@ -982,11 +982,11 @@ s32 func_800681C8( UnkCtx_80071C48 *ctx )
     group->unk_77C = 0;
     for ( i = 0; i < 3; i++ ) {
         unit = &group->unk_1C[i];
-        unit->unk_4 = &D_80133DD8.unk_14[i];
+        unit->unk_4 = &D_80133DD8.chars[i];
         unit->unk_0 = i;
         unit->unk_2 = 4;
         unit->unk_8 = NULL;
-        unit->unk_1C = unit->unk_4->unk_2;
+        unit->unk_1C = unit->unk_4->level;
         func_800700E4( unit );
         func_80070160( unit );
         func_800701DC( unit, 0 );
@@ -1273,7 +1273,7 @@ void func_800689A4( UnkCtx_80071C48 *ctx, s32 what )
         ctx->unk_40 = 0;
         ctx->unk_3C = 0;
         for ( i = 0; i < D_800D2E68; i++ ) {
-            id = D_80134BD8.unk_0[i];
+            id = D_80134BD8.ids[i];
             unit = &ctx->unk_25E8->unk_1C[id];
             unit->unk_100 = 0;
         }
@@ -1339,7 +1339,7 @@ void func_80068C64( s32 arg0 )
     ctx = D_800D2DB8;
     func_800678EC( ctx );
     D_800D2C50 |= 0x40000000;
-    func_80026838( 0 );
+    Fld_ShowLayers( 0 );
     D_800D301C = 0;
     if ( D_80133DD8.unk_432 < 0xFFFF ) {
         D_80133DD8.unk_432++;
@@ -1444,7 +1444,7 @@ void func_80068E98( void )
     DrawSync( 0 );
     D_8012D228.unk_1A &= ~0x80;
     D_800D2C50 &= ~0x40000000;
-    func_80026838( 1 );
+    Fld_ShowLayers( 1 );
     func_80024C40( 0x40000000 );
 }
 
@@ -2124,8 +2124,8 @@ void func_8006A718( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf )
     box = &D_80114CD0;
     if ( box->unk_0 ) {
         prim = &D_800EB948[buf][1];
-        x = D_80134268.unk_8 + box->unk_4.rect.x;
-        y = D_80134268.unk_A + box->unk_4.rect.y;
+        x = D_80134268.screenX + box->unk_4.rect.x;
+        y = D_80134268.screenY + box->unk_4.rect.y;
         SetSemiTrans( prim, 1 );
         setRGB0( prim, 0x20, 0x20, 0x20 );
         setRGB1( prim, 0x20, 0x20, 0x20 );
@@ -2225,10 +2225,10 @@ void func_8006AC30( UnkCtx_80071C48 *ctx, u8 *list, u8 n, s32 kind )
             for ( j = 0; j < group->unk_A; j++ ) {
                 unit = &group->unk_1C[group->unk_C[j]];
                 obj = &D_800D2C3C[unit->unk_1D0];
-                if ( obj->unk_0.unk_1C.vy != 0 ) {
+                if ( obj->unk_0.scale.vy != 0 ) {
                     count++;
                     box[1].pad += obj->unk_4C.vy
-                                  + ( obj->unk_0.unk_C.vy << 12 ) / obj->unk_0.unk_1C.vy;
+                                  + ( obj->unk_0.trans.vy << 12 ) / obj->unk_0.scale.vy;
                 }
             }
         }
@@ -2241,12 +2241,12 @@ void func_8006AC30( UnkCtx_80071C48 *ctx, u8 *list, u8 n, s32 kind )
             for ( j = 0; j < group->unk_A; j++ ) {
                 unit = &group->unk_1C[group->unk_C[j]];
                 obj = &D_800D2C3C[unit->unk_1D0];
-                if ( obj->unk_0.unk_1C.vy != 0 ) {
+                if ( obj->unk_0.scale.vy != 0 ) {
                     SetRotMatrix( &D_8012DBA8[unit->unk_1D0].unk_20 );
                     SetTransMatrix( &D_8012DBA8[unit->unk_1D0].unk_0 );
                     pos.vx = obj->unk_4C.vx;
-                    pos.vy = ( -obj->unk_0.unk_C.vy << 12 ) / obj->unk_0.unk_1C.vy
-                             + ( avg << 12 ) / obj->unk_0.unk_1C.vy;
+                    pos.vy = ( -obj->unk_0.trans.vy << 12 ) / obj->unk_0.scale.vy
+                             + ( avg << 12 ) / obj->unk_0.scale.vy;
                     pos.vz = obj->unk_4C.vz;
                     obj->unk_58 = RotTransPers( &pos, &obj->unk_54.sxy, &p, &flag );
                     if ( obj->unk_54.xy.vx < box[0].vx ) {
@@ -2360,7 +2360,7 @@ void func_8006B530( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf )
             D_800DCA40[num->unk_58].unk_0++;
             if ( num->unk_58 < 3 ) {
                 for ( k = 0; k < D_800D2E68; k++ ) {
-                    if ( i == D_80134BD8.unk_0[k] ) {
+                    if ( i == D_80134BD8.ids[k] ) {
                         break;
                     }
                 }

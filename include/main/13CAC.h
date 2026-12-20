@@ -13,13 +13,13 @@
 /* 0x14-byte records at D_8012D288; 4F968's page 5 moves the x/y of entries 1 and 2 through
    D_8012D288[unk_24 - 1] (placeholder names, R7) */
 typedef struct {
-    s16 unk_0;                      // 0x2E, 0x19 (func_8002775C); the tile the window centres
-    s16 unk_2;                      // 0x17, 0x2B; on (func_8003AA14)
-    s16 unk_4;                      // width in 16-pixel units (func_80022BB8)
+    s16 unk_0;                      // 0x2E, 0x19 (Fld_InitLayers); the tile the window centres
+    s16 unk_2;                      // 0x17, 0x2B; on (Fld_PlaceActors)
+    s16 unk_4;                      // width in 16-pixel units (Fld_SetCullBounds)
     s16 unk_6;                      // height in 16-pixel units
     s16 unk_8;                      // x, 0..223 on page 5
     s16 unk_A;                      // y, 8..167 on page 5
-    s16 unk_C;                      // the view's offset into it (func_8003DD70)
+    s16 unk_C;                      // the view's offset into it (Fld_DrawActors)
     s16 unk_E;
     u8  unk_10[0x4];
 } unk8012D288_t;
@@ -41,7 +41,7 @@ struct unk8012D0B0_t {
     DR_MODE unk_34[2];              // its blend mode unk_2, per frame buffer (func_8002DCFC)
 };
 
-/* A resource of four sections (func_8002B6B4): their offsets from unk_10, then the data
+/* A resource of four sections (Fld_InitAnim): their offsets from unk_10, then the data
    (placeholder names, R7) */
 typedef struct {
     s32 unk_0[4];
@@ -62,7 +62,7 @@ typedef struct {
 } unk800E1140_t;
 
 /* A flat polyline of five points: GPU command 0x48, ended by the word 0x50005000
-   (func_8002775C). The SDK has no such type: its LINE_F4 has four points */
+   (Fld_InitLayers). The SDK has no such type: its LINE_F4 has four points */
 typedef struct {
     u_long  tag;
     u_char  r0, g0, b0, code;
@@ -75,7 +75,7 @@ typedef struct {
 } lineF5_t;
 
 // Sets up a lineF5_t the way the SDK's setLineF4 does its type: the length word (7), command
-// 0x48 and the end word. An invented name (R7) after the SDK's (func_8002775C, 8CCB8's
+// 0x48 and the end word. An invented name (R7) after the SDK's (Fld_InitLayers, 8CCB8's
 // func_800A6548)
 #define setLineF5( p )  ( ( p )->tag = 0x07000000, ( p )->code = 0x48, ( p )->unk_1C = 0x50005000 )
 
@@ -108,7 +108,7 @@ extern u8               *D_800D25D4;
 extern void             **D_800D25D8;
 extern u8               *D_800D25DC;
 extern s32              D_800D25E0[2];      // .sdata: only [0] is used yet
-extern s16              D_800D2E88[4];      // .sbss common: the bounds of func_80026B9C's
+extern s16              D_800D2E88[4];      // .sbss common: the bounds of Fld_EnterRect's
                                             // rectangle, x0, z0, x1, z1 ([1].. absolute)
 extern void             *D_800D2E60;        // .sbss commons: the last result of func_80025208,
 extern s32              D_800D2C98;         // the image records loaded + 6 (12B34 sets it),
@@ -119,7 +119,7 @@ extern s32              D_800D2EF0;         // .sbss common
 extern s32              D_800D2F30;         // .sbss common
 extern u8               D_800D2F40;         // .sbss common: the colour func_800268DC keeps
 extern u8               D_800D2F48;         // .sbss common: 15 while the view moves, else 16
-                                            // (func_8002A83C)
+                                            // (Fld_UpdateLayers)
 extern u8               D_800D2F50;         // .sbss common
 extern u8               D_800D2F70;         // .sbss common
 extern u8               D_800D2E9C;         // .sbss common: the rise of the actor name (func_8002EC48)
@@ -137,13 +137,13 @@ extern lineF5_t         D_8012D670[2][2];   // the outline of each D_8012D288 wi
                                             // buffer
 extern DR_AREA          D_8011FE20[2];      // func_8002EBBC
 extern unk8012D0B0_t    D_8012D0B0;
-extern unk80120280_t    D_80120280[2];      // the .bss of the records is not split yet
+extern fldLayer_t       D_80120280[2];      // the .bss of the records is not split yet
 extern DR_AREA          D_80120268[2];      // the draw areas of func_8002E9D8, per frame buffer
 extern unk8012D288_t    D_8012D288[];
-extern unk80104748_t    D_80104748[2];      // per D_80120280 record
+extern fldBorder_t      D_80104748[2];      // per D_80120280 record
 // per D_80120280 record and frame buffer ([layer][buf]): counts of the layer drawing
-// (func_80027B58, func_800286F4, func_80029854); func_8002A49C clears layer 1's (placeholder
-// names, R7; owners open: rest_bss)
+// (Fld_DrawLayer, Fld_DrawLayerGlow, Fld_DrawWorldLayer); Fld_PlaceWindowGrid clears layer 1's
+// (placeholder names, R7; owners open: rest_bss)
 extern s32              D_8012D750[2][2];
 extern s32              D_8012D780[2][2];
 // D_8012D790: 13CAC's layer counts. The dead battle functions 55710 func_80067714 and 6491C
@@ -154,7 +154,7 @@ extern s32              D_8012D790[2][2];
 #endif
 extern s32              D_8012DAA8[2][2];
 // per layer and frame buffer: where the layer's primitives start in the pools; [i + 1] is
-// layer i's D_8012D780, D_8012DAA8, D_8012D790 after its last full draw (func_8002A83C)
+// layer i's D_8012D780, D_8012DAA8, D_8012D790 after its last full draw (Fld_UpdateLayers)
 extern s32              D_8012D800[3][2];
 extern s32              D_8012DB00[3][2];
 extern s32              D_8012D848[3][2];
@@ -169,8 +169,8 @@ extern s16              D_800D2EBC;         // the actor name's width (func_8002
 extern SPRT             D_8012D088[2];      // the actor name, per frame buffer
 extern DR_MODE          D_8012CED0[2];
 // the layers' primitive pools, per frame buffer and layer, and their flags (also 55710, 6824C).
-// guess: [buf][layer][n]. func_800272C4 sets them up per layer, but the draws index a layer from
-// its start in the buffer (D_8012D800, D_8012D848, D_8012DB00; layer 1 starts where layer 0
+// guess: [buf][layer][n]. Fld_InitLayerPrims sets them up per layer, but the draws index a layer
+// from its start in the buffer (D_8012D800, D_8012D848, D_8012DB00; layer 1 starts where layer 0
 // ends), as [buf][0][start + k]; [2][630] is byte-identical for every user (lane main-11)
 extern POLY_FT4         D_800EB9D8[2][2][315];
 extern u8               D_80104F70[2][2][315];
@@ -178,14 +178,14 @@ extern POLY_FT4         D_800F7F28[2][2][315];  // semi-transparent
 extern u8               D_8010E1B8[2][2][315];
 extern POLY_FT4         D_80106538[2][2][196];
 extern u8               D_8010EB20[2][2][196];
-extern unk80120280Ref_t D_801136C0[2];      // the layers' grid points (unk80120280_t.unk_38)
-extern DVECTOR          D_800E05F0[2][353]; // their screen points (unk80120280_t.unk_3C)
+extern fldLayerGrid_t D_801136C0[2];      // the layers' grid points (fldLayer_t.unk_38)
+extern DVECTOR          D_800E05F0[2][353]; // their screen points (fldLayer_t.unk_3C)
 extern unk8010E7C0_t    D_8010E7C0[2];      // .bss: per frame buffer
-extern unk8012CD38_t    D_8012CD38;         // the view main hands to func_80021644 (10770)
+extern view_t           D_8012CD38;         // the view main hands to Gfx_SetView (10770)
 extern u16              *D_800D2EDC;        // .sbss common; 123A8 reaches it through $gp
 extern s16              D_800D2C70;         // .sbss commons: the layer grid's columns,
 extern s16              D_800D2C78;         // its rows - 1
-extern s16              D_800D3058;         // and the period of func_8002A0EC's wave
+extern s16              D_800D3058;         // and the period of Fld_ProjectLayer's wave
 
 //
 // 13CAC.c
@@ -207,47 +207,47 @@ s32  func_800258F4( void );         // reads the controllers; returns D_800D2EF0
                                    // falling off the end (main tests it)
 s32  func_80026520( void );
 void func_80026538( u_long *ot, s32 i );
-void func_80026674( unk8012CD38_t *view );
-void func_80026770( unk8012CD38_t *view, s32 x, s32 y, s32 z );
-void func_80026798( unk8012CD38_t *view );
-void func_800267A8( unk8012CD38_t *view, s32 x, s32 y, s32 z );
-void func_800267D0( unk8012CD38_t *view );
-s32  func_800267E4( unk8012CD38_t *view );
+void Gfx_ResetView( view_t *view );
+void Gfx_TurnView( view_t *view, s32 x, s32 y, s32 z );
+void Gfx_ResetViewTurn( view_t *view );
+void Gfx_MoveView( view_t *view, s32 x, s32 y, s32 z );
+void Gfx_ResetViewMove( view_t *view );
+s32  Gfx_IsViewMoved( view_t *view );
 void func_800268DC( s32 r, s32 g, s32 b );
-void func_80026838( s32 flags );
+void Fld_ShowLayers( s32 flags );
 void func_80026938( void );
-void func_80026980( s32 arg0 );
-s32  func_80026A40( s32 x, s32 z, s16 *bounds );
-s32  func_80026B9C( s32 x, s32 z );
-void func_80026CBC( unk80120280_t *rec, s32 layer, s32 i );
-void func_80026EF0( unk80120280_t *rec );
-void func_800272C4( void );
-void func_80027654( void );
-void func_8002775C( void );
-void func_80027A94( unk80120280_t *rec, s32 x, s32 y );
-void func_80027B58( unk80120280_t *rec, s32 buf, u32 n );   // n: the layer, or 1, 2 for the
+void Fld_RedrawLayers( s32 arg0 );
+s32  Fld_FindRect( s32 x, s32 z, s16 *bounds );
+s32  Fld_EnterRect( s32 x, s32 z );
+void Fld_SetupLayer( fldLayer_t *rec, s32 layer, s32 i );
+void Fld_PlaceLayer( fldLayer_t *rec );
+void Fld_InitLayerPrims( void );
+void Fld_LoadLayers( void );
+void Fld_InitLayers( void );
+void Fld_SetLayerBorder( fldLayer_t *rec, s32 x, s32 y );
+void Fld_DrawLayer( fldLayer_t *rec, s32 buf, u32 n );   // n: the layer, or 1, 2 for the
                                                             // D_8012D288 windows
-void func_800286F4( unk80120280_t *rec, s32 buf, u32 n );
-void func_80029854( unk80120280_t *rec, s32 buf, s32 n );
-void func_8002A0EC( unk80120280_t *rec, s32 index );    // index: the record's index (unused)
-void func_8002A488( unk80120280_t *rec );
-void func_8002A49C( unk80120280_t *rec, s32 buf );
-s32  func_8002A83C( s32 arg0 );
-void func_8002A6F4( void );
-void func_8002AD28( u_long *ot, u_long *ots, s32 buf, s32 i );
-void func_8002AE34( u_long **ot, s32 buf );
-void func_8002B368( void );
+void Fld_DrawLayerGlow( fldLayer_t *rec, s32 buf, u32 n );
+void Fld_DrawWorldLayer( fldLayer_t *rec, s32 buf, s32 n );
+void Fld_ProjectLayer( fldLayer_t *rec, s32 index );    // index: the record's index (unused)
+void Fld_RedrawWindows( fldLayer_t *rec );
+void Fld_PlaceWindowGrid( fldLayer_t *rec, s32 buf );
+s32  Fld_UpdateLayers( s32 arg0 );
+void Fld_PlaceWindows( void );
+void Fld_AddWindow( u_long *ot, u_long *ots, s32 buf, s32 i );
+void Fld_AddLayers( u_long **ot, s32 buf );
+void Fld_StepViewMotion( void );
 void func_8002B510( void );
 void func_8002B670( void );
-void func_8002B6A4( unkActorAnim_t *rec );
-void func_8002B6B4( unkActorAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 arg5 );
+void func_8002B6A4( fldAnim_t *rec );
+void Fld_InitAnim( fldAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 arg5 );
 void func_8002B7AC( void );
 s32  func_8002B7E8( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
-                    unk8012CD38_t *view );
+                    view_t *view );
 s32  func_8002BBAC( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
-                    unk8012CD38_t *view );
-void func_8002BE88( unkActorAnim_t *anim, s32 n, s32 dy, s32 project, unk8012CD38_t *view );
-s32  func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view );    // 1 when
+                    view_t *view );
+void func_8002BE88( fldAnim_t *anim, s32 n, s32 dy, s32 project, view_t *view );
+s32  func_8002C0F8( fldAnim_t *anim, s32 y, s32 id, view_t *view );    // 1 when
                                     // the countdown unk_1C runs out (with unk_18 0x8000), else 0
 void func_8002DAC4( void );
 void func_8002DB64( s32 mode );

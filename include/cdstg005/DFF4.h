@@ -9,8 +9,8 @@ s32  func_8015D230( s32 kind );
 s32  func_8015D208( void );
 s32  func_8015D10C( void );
 void func_8015D904( s32 id );
-s32  func_8015DFBC( UnkActor_8003ADE8 *actor );
-void func_8015DF10( UnkActor_8003ADE8 *actor );
+s32  func_8015DFBC( fldActor_t *actor );
+void func_8015DF10( fldActor_t *actor );
 s32  func_8015D0C4( void );
 void func_8015D3C0( u8 *dst, u8 *src );
 void func_8015D134( void );
@@ -21,7 +21,7 @@ void func_8015D838( unk800D2D38_t *rec );
 void func_8015DAB4( unk800D2D38_t *rec );
 void func_8015DD40( s32 n );
 void func_8015DDF8( unk800D2D38_t *rec );
-void func_8015E008( s32 n, UnkActor_8003ADE8 *actor );
+void func_8015E008( s32 n, fldActor_t *actor );
 void func_8015E358( s32 n );
 void func_8015E480( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
 void func_8015EBB8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
@@ -43,7 +43,7 @@ extern CVECTOR              D_801600F0[7];  // the colours of func_8015F44C's qu
 extern SVECTOR              D_8016010C[4];  // the quads' corners
 extern POLY_FT4             D_801601A8[2];  // per buffer: func_8015E358's left quad
 extern unk800D2D38_t D_801601F8[32];    // the records main runs the program for (the map descriptor points here)
-extern unkActorAnim_t       D_801605F8[32]; // the animation records of the records
+extern fldAnim_t            D_801605F8[32]; // the animation records of the records
 extern char                 *D_801600D8[5]; // the names func_8015CFF4 copies
 extern s32                  D_801600EC;     // the party leader's last x (func_8015D054)
 

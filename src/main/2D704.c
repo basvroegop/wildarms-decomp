@@ -76,21 +76,21 @@ of kind unk_4->unk_A (func_800500F4), unless D_8010E160 is clear and a script ru
 */
 void func_8003E3BC( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
-    UnkActor_8003ADE8 *actor;
+    fldActor_t *actor;
 
     rec->unk_64 = 0;
-    func_8002B6B4( &rec->unk_0, id, arg2, 0, rec->unk_60 == 20 ? 0x200 : 0, 1 );
-    rec->unk_0.unk_1D = rec->unk_30.unk_0.unk_26;
+    Fld_InitAnim( &rec->unk_0, id, arg2, 0, rec->unk_60 == 20 ? 0x200 : 0, 1 );
+    rec->unk_0.depth = rec->unk_30.body.layer;
     if ( rec->unk_7C >= 0 ) {
-        actor = func_8003ADE8( rec->unk_7C );
+        actor = Fld_GetActor( rec->unk_7C );
         if ( D_8010E160 ) {
-            if ( ( actor->unk_90 & 0x100000 ) && actor->unk_4->unk_A ) {
-                func_800500F4( actor->unk_4->unk_A, 0x1E2, actor );
+            if ( ( actor->flags & 0x100000 ) && actor->def->unk_A ) {
+                func_800500F4( actor->def->unk_A, 0x1E2, actor );
             }
         } else {
-            if ( ( actor->unk_90 & 0x100000 ) && actor->unk_4->unk_A
+            if ( ( actor->flags & 0x100000 ) && actor->def->unk_A
                  && D_8012D108.unk_0 == NULL ) {
-                func_800500F4( actor->unk_4->unk_A, 0x1E2, actor );
+                func_800500F4( actor->def->unk_A, 0x1E2, actor );
             }
         }
     }
@@ -107,52 +107,52 @@ func_8002C0F8 says so; counts unk_18 while D_800D2CE0 is clear
 */
 void func_8003E4C0( unk8012DEA8_t *rec )
 {
-    unk80120280_t       *layer;
-    unkActorBody_t      *body;
-    UnkActor_8003ADE8   *actor;
+    fldLayer_t          *layer;
+    fldBody_t           *body;
+    fldActor_t          *actor;
     s32                 y;
     s32                 z;
     s32                 scale;
     s16                 sx;
     s16                 sy;
 
-    layer = D_80133DD8.unk_410->unk_24;
-    body = &rec->unk_30.unk_0;
+    layer = D_80133DD8.player->layer;
+    body = &rec->unk_30.body;
     if ( rec->unk_7C >= 0 ) {
-        actor = func_8003ADE8( rec->unk_7C );
-        rec->unk_30.unk_0.unk_4 = actor->unk_3C.unk_4;
-        z = actor->unk_3C.unk_8;
+        actor = Fld_GetActor( rec->unk_7C );
+        rec->unk_30.body.x = actor->body.x;
+        z = actor->body.z;
         if ( rec->unk_60 == 20 ) {
             z -= 12;
         }
-        rec->unk_30.unk_0.unk_8 = z;
-        if ( rec->unk_60 == 20 && !( actor->unk_3C.unk_0 & 0x2 ) ) {
+        rec->unk_30.body.z = z;
+        if ( rec->unk_60 == 20 && !( actor->body.flags & 0x2 ) ) {
             rec->unk_60 = 0;
         }
     }
     if ( D_800D2FB4 ) {
-        sx = ( ( ( body->unk_4 - layer->unk_C ) & 0xFFF ) - D_800D3064 / 2 ) * D_800D2C48;
+        sx = ( ( ( body->x - layer->scrollX ) & FLD_WORLD_MASK ) - D_800D3064 / 2 ) * D_800D2C48;
     } else {
-        sx = ( body->unk_4 - layer->unk_C - D_800D3064 / 2 ) * D_800D2C48;
+        sx = ( body->x - layer->scrollX - D_800D3064 / 2 ) * D_800D2C48;
     }
-    rec->unk_0.unk_26.vx = sx;
+    rec->unk_0.pos.vx = sx;
     scale = D_800D2C4C;
     if ( D_800D2FB4 ) {
-        if ( D_800D2FB4 & 0x80 ) {
-            y = ( ( body->unk_8 - layer->unk_10 ) & 0xFFF ) * ( 0x400 / D_800D3058 ) / 16;
+        if ( D_800D2FB4 & WORLDF_FLYING ) {
+            y = ( ( body->z - layer->scrollY ) & FLD_WORLD_MASK ) * ( 0x400 / D_800D3058 ) / 16;
             sy = ( -rsin( 0x400 - y ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale;
         } else {
-            sy = ( ( ( body->unk_8 - layer->unk_10 ) & 0xFFF ) - D_800D3066 / 2 ) * scale;
+            sy = ( ( ( body->z - layer->scrollY ) & FLD_WORLD_MASK ) - D_800D3066 / 2 ) * scale;
         }
     } else {
-        sy = ( body->unk_8 - layer->unk_10 - D_800D3066 / 2 ) * scale;
+        sy = ( body->z - layer->scrollY - D_800D3066 / 2 ) * scale;
     }
-    rec->unk_0.unk_26.vy = sy;
-    if ( func_8002C0F8( &rec->unk_0, body->unk_C >> 5, -1, NULL ) ) {
+    rec->unk_0.pos.vy = sy;
+    if ( func_8002C0F8( &rec->unk_0, body->y >> 5, -1, NULL ) ) {
         rec->unk_60 = 0;
     }
     if ( D_800D2CE0 == 0 ) {
-        rec->unk_0.unk_18++;
+        rec->unk_0.hold++;
     }
 }
 
@@ -168,7 +168,7 @@ was cleared to -1)
 */
 void func_8003E754( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
-    unkActorBody_t  *body;
+    fldBody_t       *body;
     s32             r;
     s32             dx;
     s32             dz;
@@ -176,7 +176,7 @@ void func_8003E754( unk8012DEA8_t *rec, s32 id, s32 arg2 )
     s32             flags;
     s32             angle;
 
-    body = &rec->unk_30.unk_0;
+    body = &rec->unk_30.body;
     r = rand();
     flags = 0;
     dx = r & 0xF;
@@ -186,62 +186,62 @@ void func_8003E754( unk8012DEA8_t *rec, s32 id, s32 arg2 )
     case 2:
         rec->unk_70 += dx - 8;
         rec->unk_74 += dz - 8;
-        body->unk_C -= ( ( k & 3 ) + 4 ) * 32;
+        body->y -= ( ( k & 3 ) + 4 ) * 32;
         break;
     case 6:
-        angle = ( body->unk_20 + ( ( D_800D261C & 1 ) ? -6 : 6 ) ) * 170;
+        angle = ( body->dir + ( ( D_800D261C & 1 ) ? -6 : 6 ) ) * 170;
         rec->unk_70 += rsin( angle ) * dx / 4096;
         rec->unk_74 -= rcos( angle ) * dz / 4096;
         rec->unk_68 = 0;
         break;
     case 7:
-        angle = ( body->unk_20 + ( ( D_800D261C & 1 ) ? -9 : 9 ) ) * 170;
+        angle = ( body->dir + ( ( D_800D261C & 1 ) ? -9 : 9 ) ) * 170;
         rec->unk_70 += rsin( angle ) / 512;
         rec->unk_74 -= rcos( angle ) / 512;
-        body->unk_20 = -1;
+        body->dir = -1;
         break;
     case 8:
-        angle = ( body->unk_20 + ( ( D_800D261C & 1 ) ? -6 : 6 ) ) * 170;
+        angle = ( body->dir + ( ( D_800D261C & 1 ) ? -6 : 6 ) ) * 170;
         rec->unk_70 += rsin( angle ) * dx / 4096;
         rec->unk_74 -= rcos( angle ) * dz / 4096;
         flags = 2;
         break;
     case 9:
         if ( VSYNC_EVERY( 0 ) ) {
-            body->unk_20 = D_801322B8.unk_0 % 24;
+            body->dir = D_801322B8.unk_0 % 24;
         }
-        angle = body->unk_20 * 170;
+        angle = body->dir * 170;
         rec->unk_70 -= rsin( angle ) / 512;
         rec->unk_74 += rcos( angle ) / 512;
         rec->unk_68 = 0;
         break;
     case 10:
         if ( VSYNC_EVERY( 0 ) ) {
-            body->unk_20 = D_801322B8.unk_0 % 24;
+            body->dir = D_801322B8.unk_0 % 24;
         }
-        angle = body->unk_20 * 170;
+        angle = body->dir * 170;
         rec->unk_70 -= rsin( angle ) / 1024;
         rec->unk_74 += rcos( angle ) / 1024;
         flags = 0x200;
         rec->unk_68 = -( ( rand() & 0x7F ) + 0x20 );
-        body->unk_20 = -1;
+        body->dir = -1;
         break;
     case 11:
         if ( VSYNC_EVERY( 0 ) ) {
-            body->unk_20 = D_801322B8.unk_0 % 24;
+            body->dir = D_801322B8.unk_0 % 24;
         }
-        angle = body->unk_20 * 170;
+        angle = body->dir * 170;
         rec->unk_70 -= rsin( angle ) / 1024;
         rec->unk_74 += rcos( angle ) / 1024;
         rec->unk_68 = ( rand() & 0x7F ) + 0x20;
-        body->unk_20 = -1;
+        body->dir = -1;
         flags = 0x200;
-        body->unk_C = -rec->unk_68 * 32;
+        body->y = -rec->unk_68 * 32;
         break;
     }
-    rec->unk_64 = ( body->unk_20 >= 0 ) ? k & 3 : 0;
-    func_8002B6B4( &rec->unk_0, id, arg2, 0, flags, 1 );
-    rec->unk_0.unk_1D = body->unk_26;
+    rec->unk_64 = ( body->dir >= 0 ) ? k & 3 : 0;
+    Fld_InitAnim( &rec->unk_0, id, arg2, 0, flags, 1 );
+    rec->unk_0.depth = body->layer;
 }
 
 /*
@@ -257,9 +257,9 @@ clear
 */
 void func_8003EC40( unk8012DEA8_t *rec )
 {
-    unkActorAnim_t  *anim;
-    unk80120280_t   *layer;
-    unkActorBody_t  *body;
+    fldAnim_t       *anim;
+    fldLayer_t      *layer;
+    fldBody_t       *body;
     s32             angle;
     s32             r;
     s32             y;
@@ -267,57 +267,57 @@ void func_8003EC40( unk8012DEA8_t *rec )
     s16             sx;
     s16             sy;
 
-    layer = D_80133DD8.unk_410->unk_24;
-    body = &rec->unk_30.unk_0;
+    layer = D_80133DD8.player->layer;
+    body = &rec->unk_30.body;
     anim = &rec->unk_0;
     switch ( rec->unk_60 ) {
     case 6:
     case 10:
         if ( D_800D2CE0 ) {
             rec->unk_68--;
-            body->unk_C += rec->unk_68;
+            body->y += rec->unk_68;
         }
         break;
     case 11:
         if ( D_800D2CE0 ) {
             rec->unk_68--;
-            body->unk_C += rec->unk_68;
-            if ( body->unk_C >= -32 ) {
+            body->y += rec->unk_68;
+            if ( body->y >= -32 ) {
                 rec->unk_60 = 0;
-                body->unk_C = -32;
+                body->y = -32;
             }
         }
         break;
     }
-    angle = body->unk_20 * 170;
+    angle = body->dir * 170;
     r = rec->unk_64 >> 1;
-    body->unk_4 = rec->unk_70 - rsin( angle ) * r / 4096;
-    body->unk_8 = rec->unk_74 + rcos( angle ) * r / 4096;
+    body->x = rec->unk_70 - rsin( angle ) * r / 4096;
+    body->z = rec->unk_74 + rcos( angle ) * r / 4096;
     if ( D_800D2FB4 ) {
-        sx = ( ( ( body->unk_4 - layer->unk_C ) & 0xFFF ) - D_800D3064 / 2 ) * D_800D2C48;
+        sx = ( ( ( body->x - layer->scrollX ) & FLD_WORLD_MASK ) - D_800D3064 / 2 ) * D_800D2C48;
     } else {
-        sx = ( body->unk_4 - layer->unk_C - D_800D3064 / 2 ) * D_800D2C48;
+        sx = ( body->x - layer->scrollX - D_800D3064 / 2 ) * D_800D2C48;
     }
-    anim->unk_26.vx = sx;
+    anim->pos.vx = sx;
     scale = D_800D2C4C;
     if ( D_800D2FB4 ) {
-        if ( D_800D2FB4 & 0x80 ) {
-            y = ( ( body->unk_8 - layer->unk_10 ) & 0xFFF ) * ( 0x400 / D_800D3058 ) / 16;
+        if ( D_800D2FB4 & WORLDF_FLYING ) {
+            y = ( ( body->z - layer->scrollY ) & FLD_WORLD_MASK ) * ( 0x400 / D_800D3058 ) / 16;
             sy = ( -rsin( 0x400 - y ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale;
         } else {
-            sy = ( ( ( body->unk_8 - layer->unk_10 ) & 0xFFF ) - D_800D3066 / 2 ) * scale;
+            sy = ( ( ( body->z - layer->scrollY ) & FLD_WORLD_MASK ) - D_800D3066 / 2 ) * scale;
         }
     } else {
-        sy = ( body->unk_8 - layer->unk_10 - D_800D3066 / 2 ) * scale;
+        sy = ( body->z - layer->scrollY - D_800D3066 / 2 ) * scale;
     }
-    anim->unk_26.vy = sy;
-    if ( func_8002C0F8( anim, body->unk_C >> 5, -1, NULL ) ) {
+    anim->pos.vy = sy;
+    if ( func_8002C0F8( anim, body->y >> 5, -1, NULL ) ) {
         rec->unk_60 = 0;
-    } else if ( D_800D2CE0 && body->unk_20 >= 0 ) {
+    } else if ( D_800D2CE0 && body->dir >= 0 ) {
         rec->unk_64++;
     }
     if ( D_800D2CE0 == 0 ) {
-        anim->unk_18++;
+        anim->hold++;
     }
 }
 
@@ -336,14 +336,14 @@ void func_8003EFF0( unk8012DEA8_t *rec, s32 id, s32 arg2 )
         func_800641C0( 10, D_800D2FD8 );
         rec->unk_64 = 0;
         D_800D2E20++;
-        func_8002B6B4( &rec->unk_0, 0x25A, 2, 0, 0, 1 );
-        rec->unk_30.unk_0.unk_1E = 0x18;
-        rec->unk_30.unk_0.unk_1C = 0x18;
-        rec->unk_30.unk_0.unk_C = 0;
-        rec->unk_30.unk_0.unk_1A = 0;
-        rec->unk_30.unk_0.unk_18 = 0;
-        rec->unk_0.unk_1D = rec->unk_30.unk_0.unk_26;
-        func_8002B6B4( &D_800E0590, 0x25A, 0x13, 0, 2, 0 );
+        Fld_InitAnim( &rec->unk_0, 0x25A, 2, 0, 0, 1 );
+        rec->unk_30.body.depth = 0x18;
+        rec->unk_30.body.width = 0x18;
+        rec->unk_30.body.y = 0;
+        rec->unk_30.body.centreZ = 0;
+        rec->unk_30.body.centreX = 0;
+        rec->unk_0.depth = rec->unk_30.body.layer;
+        Fld_InitAnim( &D_800E0590, 0x25A, 0x13, 0, 2, 0 );
     } else {
         rec->unk_60 = 0;
     }
@@ -367,72 +367,72 @@ With one increment under an || chain the two registers swap
 */
 void func_8003F0B0( unk8012DEA8_t *rec )
 {
-    unk80120280_t       *layer;
-    unkActorAnim_t      *anim;
-    unkActorBody_t      *body;
-    UnkActor_8003ADE8   *actor;
+    fldLayer_t          *layer;
+    fldAnim_t           *anim;
+    fldBody_t           *body;
+    fldActor_t          *actor;
     s32                 i;
     s32                 y;
     s32                 scale;
     s16                 sx;
     s16                 sy;
 
-    layer = D_80133DD8.unk_410->unk_24;
-    body = &rec->unk_30.unk_0;
+    layer = D_80133DD8.player->layer;
+    body = &rec->unk_30.body;
     anim = &rec->unk_0;
     if ( D_800D2FB4 ) {
-        sx = ( ( ( body->unk_4 - layer->unk_C ) & 0xFFF ) - D_800D3064 / 2 ) * D_800D2C48;
+        sx = ( ( ( body->x - layer->scrollX ) & FLD_WORLD_MASK ) - D_800D3064 / 2 ) * D_800D2C48;
     } else {
-        sx = ( body->unk_4 - layer->unk_C - D_800D3064 / 2 ) * D_800D2C48;
+        sx = ( body->x - layer->scrollX - D_800D3064 / 2 ) * D_800D2C48;
     }
-    anim->unk_26.vx = sx;
+    anim->pos.vx = sx;
     scale = D_800D2C4C;
     if ( D_800D2FB4 ) {
-        if ( D_800D2FB4 & 0x80 ) {
-            y = ( ( body->unk_8 - layer->unk_10 ) & 0xFFF ) * ( 0x400 / D_800D3058 ) / 16;
+        if ( D_800D2FB4 & WORLDF_FLYING ) {
+            y = ( ( body->z - layer->scrollY ) & FLD_WORLD_MASK ) * ( 0x400 / D_800D3058 ) / 16;
             sy = ( -rsin( 0x400 - y ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale;
         } else {
-            sy = ( ( ( body->unk_8 - layer->unk_10 ) & 0xFFF ) - D_800D3066 / 2 ) * scale;
+            sy = ( ( ( body->z - layer->scrollY ) & FLD_WORLD_MASK ) - D_800D3066 / 2 ) * scale;
         }
     } else {
-        sy = ( body->unk_8 - layer->unk_10 - D_800D3066 / 2 ) * scale;
+        sy = ( body->z - layer->scrollY - D_800D3066 / 2 ) * scale;
     }
-    anim->unk_26.vy = sy;
-    if ( func_8002C0F8( anim, body->unk_C >> 5, -1, NULL ) ) {
-        if ( body->unk_0 == 0 ) {
-            body->unk_0 = 1;
-            func_8002B6B4( anim, 0x25A, 3, 0, 0, 1 );
-            body->unk_C = -0x100;
+    anim->pos.vy = sy;
+    if ( func_8002C0F8( anim, body->y >> 5, -1, NULL ) ) {
+        if ( body->flags == 0 ) {
+            body->flags = 1;
+            Fld_InitAnim( anim, 0x25A, 3, 0, 0, 1 );
+            body->y = -0x100;
             func_8002C0F8( anim, -8, -1, NULL );
-            func_800641C0( 9, anim->unk_26.vx );
+            func_800641C0( 9, anim->pos.vx );
             i = 0;
             for ( ;; ) {
                 i = func_8003A130( body, i );
                 if ( i == 0 ) {
                     break;
                 }
-                actor = func_8003ADE8( i - 1 );
-                func_8002B6B4( &actor->unk_C, actor->unk_4->unk_6 / 100 + 400,
-                               actor->unk_4->unk_6 % 100, 0, actor->unk_C.unk_16, 0 );
+                actor = Fld_GetActor( i - 1 );
+                Fld_InitAnim( &actor->anim, actor->def->unk_6 / 100 + 400,
+                               actor->def->unk_6 % 100, 0, actor->anim.flags, 0 );
                 D_8010DFB8.unk_0[14].n = -1;
-                func_800428E0( body, actor, actor->unk_4->unk_B );
+                func_800428E0( body, actor, actor->def->unk_B );
             }
         } else {
             rec->unk_60 = 0;
             D_800D2E20--;
         }
-    } else if ( body->unk_0 == 0 ) {
-        D_800E0590.unk_26.vx = anim->unk_26.vx;
-        D_800E0590.unk_26.vy = anim->unk_26.vy;
-        D_800E0590.unk_26.vz = anim->unk_26.vz;
+    } else if ( body->flags == 0 ) {
+        D_800E0590.pos.vx = anim->pos.vx;
+        D_800E0590.pos.vy = anim->pos.vy;
+        D_800E0590.pos.vz = anim->pos.vz;
         func_8002C0F8( &D_800E0590, 0, -1, NULL );
     }
     if ( D_800D2CE0 == 0 ) {
-        anim->unk_18++;
-    } else if ( ( ( D_800D2C50 & 0x2 ) && body->unk_0 == 0 )
-                || ( D_80133DD8.unk_410->unk_14A.unk_0 != 0
-                     && D_80133DD8.unk_410->unk_14A.unk_2 == 9 ) ) {
-        anim->unk_18++;
+        anim->hold++;
+    } else if ( ( ( D_800D2C50 & 0x2 ) && body->flags == 0 )
+                || ( D_80133DD8.player->act.state != 0
+                     && D_80133DD8.player->act.kind == 9 ) ) {
+        anim->hold++;
     }
 }
 
@@ -451,20 +451,20 @@ void func_8003F4B8( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 
     r = rand();
     rec->unk_64 = ( r >> 10 ) & 3;
-    func_8002B6B4( &rec->unk_0, id, arg2, r & 1, 0, 0 );
+    Fld_InitAnim( &rec->unk_0, id, arg2, r & 1, 0, 0 );
     rec->unk_68 = ( ( ( r >> 12 ) & 3 ) + 8 ) * 8;
     rec->unk_78 = rec->unk_68 - 0xC0;
-    rec->unk_0.unk_1A = 0;
-    rec->unk_0.unk_18 = ( r >> 14 ) & 0x3F;
-    rec->unk_0.unk_1D = rec->unk_30.unk_0.unk_26;
+    rec->unk_0.frame = 0;
+    rec->unk_0.hold = ( r >> 14 ) & 0x3F;
+    rec->unk_0.depth = rec->unk_30.body.layer;
     r = rand();
-    rec->unk_30.unk_0.unk_1C = 4;
-    rec->unk_30.unk_0.unk_1E = 4;
+    rec->unk_30.body.width = 4;
+    rec->unk_30.body.depth = 4;
     rec->unk_6C = 1;
-    rec->unk_30.unk_0.unk_18 = 0;
-    rec->unk_30.unk_0.unk_1A = 0;
-    rec->unk_30.unk_0.unk_20 = r % 24;
-    func_8002B6B4( &D_800E0590, 0x25A, 0x13, 0, 2, 0 );
+    rec->unk_30.body.centreX = 0;
+    rec->unk_30.body.centreZ = 0;
+    rec->unk_30.body.dir = r % 24;
+    Fld_InitAnim( &D_800E0590, 0x25A, 0x13, 0, 2, 0 );
 }
 
 /*
@@ -481,8 +481,8 @@ odd counts once bouncing; it ends when the bounce speed is 0
 */
 void func_8003F5D8( unk8012DEA8_t *rec )
 {
-    unk80120280_t   *layer;
-    unkActorBody_t  *body;
+    fldLayer_t      *layer;
+    fldBody_t       *body;
     s32             x;
     s32             z;
     s32             dx;
@@ -493,56 +493,56 @@ void func_8003F5D8( unk8012DEA8_t *rec )
     s16             sx;
     s16             sy;
 
-    layer = D_80133DD8.unk_410->unk_24;
-    body = &rec->unk_30.unk_0;
-    x = -( rsin( body->unk_20 * 170 ) * ( rec->unk_64 >> 1 ) ) / 4096;
+    layer = D_80133DD8.player->layer;
+    body = &rec->unk_30.body;
+    x = -( rsin( body->dir * 170 ) * ( rec->unk_64 >> 1 ) ) / 4096;
     dx = x;
-    z = rcos( body->unk_20 * 170 ) * ( rec->unk_64 >> 1 ) / 4096;
+    z = rcos( body->dir * 170 ) * ( rec->unk_64 >> 1 ) / 4096;
     dz = z;
-    body->unk_4 = rec->unk_70;
-    body->unk_8 = rec->unk_74;
+    body->x = rec->unk_70;
+    body->z = rec->unk_74;
     func_80044360( body, &dx, &dz, 2 );
     moved = 0;
     if ( x != dx || z != dz ) {
         moved = 1;
     }
-    body->unk_4 = rec->unk_70 + dx;
-    body->unk_8 = rec->unk_74 + dz;
+    body->x = rec->unk_70 + dx;
+    body->z = rec->unk_74 + dz;
     if ( D_800D2FB4 ) {
-        sx = ( ( ( body->unk_4 - layer->unk_C ) & 0xFFF ) - D_800D3064 / 2 ) * D_800D2C48;
+        sx = ( ( ( body->x - layer->scrollX ) & FLD_WORLD_MASK ) - D_800D3064 / 2 ) * D_800D2C48;
     } else {
-        sx = ( body->unk_4 - layer->unk_C - D_800D3064 / 2 ) * D_800D2C48;
+        sx = ( body->x - layer->scrollX - D_800D3064 / 2 ) * D_800D2C48;
     }
-    rec->unk_0.unk_26.vx = sx;
+    rec->unk_0.pos.vx = sx;
     scale = D_800D2C4C;
     if ( D_800D2FB4 ) {
-        if ( D_800D2FB4 & 0x80 ) {
-            y = ( ( body->unk_8 - layer->unk_10 ) & 0xFFF ) * ( 0x400 / D_800D3058 ) / 16;
+        if ( D_800D2FB4 & WORLDF_FLYING ) {
+            y = ( ( body->z - layer->scrollY ) & FLD_WORLD_MASK ) * ( 0x400 / D_800D3058 ) / 16;
             sy = ( -rsin( 0x400 - y ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale;
         } else {
-            sy = ( ( ( body->unk_8 - layer->unk_10 ) & 0xFFF ) - D_800D3066 / 2 ) * scale;
+            sy = ( ( ( body->z - layer->scrollY ) & FLD_WORLD_MASK ) - D_800D3066 / 2 ) * scale;
         }
     } else {
-        sy = ( body->unk_8 - layer->unk_10 - D_800D3066 / 2 ) * scale;
+        sy = ( body->z - layer->scrollY - D_800D3066 / 2 ) * scale;
     }
-    rec->unk_0.unk_26.vy = sy;
+    rec->unk_0.pos.vy = sy;
     if ( rec->unk_6C & 1 ) {
-        func_8002C0F8( &rec->unk_0, body->unk_C >> 5, -1, NULL );
-        D_800E0590.unk_26.vx = rec->unk_0.unk_26.vx;
-        D_800E0590.unk_26.vy = rec->unk_0.unk_26.vy;
-        D_800E0590.unk_26.vz = rec->unk_0.unk_26.vz;
+        func_8002C0F8( &rec->unk_0, body->y >> 5, -1, NULL );
+        D_800E0590.pos.vx = rec->unk_0.pos.vx;
+        D_800E0590.pos.vy = rec->unk_0.pos.vy;
+        D_800E0590.pos.vz = rec->unk_0.pos.vz;
         func_8002C0F8( &D_800E0590, 0, -1, NULL );
     }
     if ( D_800D2CE0 ) {
         if ( !moved ) {
             rec->unk_64++;
         }
-        switch ( body->unk_0 ) {
+        switch ( body->flags ) {
         case 0:
             rec->unk_68 -= 4;
-            body->unk_C -= rec->unk_68;
+            body->y -= rec->unk_68;
             if ( rec->unk_68 <= 0 ) {
-                body->unk_0++;
+                body->flags++;
             }
             break;
         case 2:
@@ -553,20 +553,20 @@ void func_8003F5D8( unk8012DEA8_t *rec )
             // fall through
         case 1:
             rec->unk_68 += 4;
-            body->unk_C += rec->unk_68;
-            if ( body->unk_C >= 0 ) {
-                body->unk_C = 0;
+            body->y += rec->unk_68;
+            if ( body->y >= 0 ) {
+                body->y = 0;
                 rec->unk_78 /= 2;
                 rec->unk_68 = rec->unk_78;
                 if ( rec->unk_68 == 0 ) {
                     rec->unk_60 = 0;
                 }
-                body->unk_0 = 2;
+                body->flags = 2;
             }
             break;
         }
     } else {
-        rec->unk_0.unk_18++;
+        rec->unk_0.hold++;
     }
 }
 
@@ -581,36 +581,36 @@ and D_800E0590's at entry 0x13
 */
 void func_8003FA70( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
-    UnkActor_8003ADE8 *actor;
-    unkActorBody_t *body;
+    fldActor_t *actor;
+    fldBody_t *body;
     s32 r;
 
     r = rand();
-    body = &rec->unk_30.unk_0;
+    body = &rec->unk_30.body;
     rec->unk_64 = ( r >> 10 ) & 3;
     if ( rec->unk_64 == 0 ) {
         rec->unk_64 = 3;
     }
     rec->unk_68 = ( ( ( r >> 12 ) & 3 ) + 8 ) * 8;
     rec->unk_78 = rec->unk_68 - 0xC0;
-    rec->unk_0.unk_1A = 0;
-    rec->unk_0.unk_18 = ( r >> 14 ) & 0x3F;
+    rec->unk_0.frame = 0;
+    rec->unk_0.hold = ( r >> 14 ) & 0x3F;
     r = rand();
     rec->unk_6C = 1;
-    body->unk_20 = r % 24;
+    body->dir = r % 24;
     if ( rec->unk_7C >= 0 ) {
-        actor = func_8003ADE8( rec->unk_7C );
+        actor = Fld_GetActor( rec->unk_7C );
     } else {
         actor = NULL;
     }
     // BUG: with no actor (unk_7C < 0) this reads through NULL (R36: as retail)
-    body->unk_18 = actor->unk_3C.unk_18;
-    body->unk_1A = actor->unk_3C.unk_1A;
-    body->unk_1C = actor->unk_3C.unk_1C;
-    body->unk_1E = actor->unk_3C.unk_1E;
-    func_8002B6B4( &rec->unk_0, id, arg2, 0, 0, 0 );
-    rec->unk_0.unk_1D = body->unk_26;
-    func_8002B6B4( &D_800E0590, 0x25A, 0x13, 0, 2, 0 );
+    body->centreX = actor->body.centreX;
+    body->centreZ = actor->body.centreZ;
+    body->width = actor->body.width;
+    body->depth = actor->body.depth;
+    Fld_InitAnim( &rec->unk_0, id, arg2, 0, 0, 0 );
+    rec->unk_0.depth = body->layer;
+    Fld_InitAnim( &D_800E0590, 0x25A, 0x13, 0, 2, 0 );
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003FBC8);
@@ -635,8 +635,8 @@ source for the 1 was found
 */
 void func_8003FBC8( unk8012DEA8_t *rec )
 {
-    unk80120280_t   *layer;
-    unkActorBody_t  *body;
+    fldLayer_t      *layer;
+    fldBody_t       *body;
     s32             x;
     s32             z;
     s32             dx;
@@ -648,53 +648,53 @@ void func_8003FBC8( unk8012DEA8_t *rec )
     s16             sx;
     s16             sy;
 
-    layer = D_80133DD8.unk_410->unk_24;
-    body = &rec->unk_30.unk_0;
-    x = -( rsin( body->unk_20 * 170 ) * ( rec->unk_64 >> 1 ) ) / 4096;
+    layer = D_80133DD8.player->layer;
+    body = &rec->unk_30.body;
+    x = -( rsin( body->dir * 170 ) * ( rec->unk_64 >> 1 ) ) / 4096;
     dx = x;
-    z = rcos( body->unk_20 * 170 ) * ( rec->unk_64 >> 1 ) / 4096;
+    z = rcos( body->dir * 170 ) * ( rec->unk_64 >> 1 ) / 4096;
     dz = z;
-    body->unk_4 = rec->unk_70;
-    body->unk_8 = rec->unk_74;
+    body->x = rec->unk_70;
+    body->z = rec->unk_74;
     func_80044360( body, &dx, &dz, 2 );
     moved = 0;
     if ( x != dx || z != dz ) {
         moved = 1;
     }
-    body->unk_4 = rec->unk_70 + dx;
-    body->unk_8 = rec->unk_74 + dz;
+    body->x = rec->unk_70 + dx;
+    body->z = rec->unk_74 + dz;
     if ( D_800D2FB4 ) {
-        sx = ( ( ( body->unk_4 - layer->unk_C ) & 0xFFF ) - D_800D3064 / 2 ) * D_800D2C48;
+        sx = ( ( ( body->x - layer->scrollX ) & FLD_WORLD_MASK ) - D_800D3064 / 2 ) * D_800D2C48;
     } else {
-        sx = ( body->unk_4 - layer->unk_C - D_800D3064 / 2 ) * D_800D2C48;
+        sx = ( body->x - layer->scrollX - D_800D3064 / 2 ) * D_800D2C48;
     }
-    rec->unk_0.unk_26.vx = sx;
+    rec->unk_0.pos.vx = sx;
     scale = D_800D2C4C;
     if ( D_800D2FB4 ) {
-        if ( D_800D2FB4 & 0x80 ) {
-            y = ( ( body->unk_8 - layer->unk_10 ) & 0xFFF ) * ( 0x400 / D_800D3058 ) / 16;
+        if ( D_800D2FB4 & WORLDF_FLYING ) {
+            y = ( ( body->z - layer->scrollY ) & FLD_WORLD_MASK ) * ( 0x400 / D_800D3058 ) / 16;
             sy = ( -rsin( 0x400 - y ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale;
         } else {
-            sy = ( ( ( body->unk_8 - layer->unk_10 ) & 0xFFF ) - D_800D3066 / 2 ) * scale;
+            sy = ( ( ( body->z - layer->scrollY ) & FLD_WORLD_MASK ) - D_800D3066 / 2 ) * scale;
         }
     } else {
-        sy = ( body->unk_8 - layer->unk_10 - D_800D3066 / 2 ) * scale;
+        sy = ( body->z - layer->scrollY - D_800D3066 / 2 ) * scale;
     }
-    rec->unk_0.unk_26.vy = sy;
+    rec->unk_0.pos.vy = sy;
     draw = 1;
     if ( draw ) {
-        func_8002C0F8( &rec->unk_0, body->unk_C >> 5, -1, NULL );
+        func_8002C0F8( &rec->unk_0, body->y >> 5, -1, NULL );
     }
     if ( D_800D2CE0 ) {
         if ( !moved ) {
             rec->unk_64++;
         }
-        switch ( body->unk_0 ) {
+        switch ( body->flags ) {
         case 0:
             rec->unk_68 -= 4;
-            body->unk_C -= rec->unk_68;
+            body->y -= rec->unk_68;
             if ( rec->unk_68 <= 0 ) {
-                body->unk_0++;
+                body->flags++;
             }
             break;
         case 2:
@@ -705,20 +705,20 @@ void func_8003FBC8( unk8012DEA8_t *rec )
             // fall through
         case 1:
             rec->unk_68 += 4;
-            body->unk_C += rec->unk_68;
-            if ( body->unk_C >= 0 ) {
-                body->unk_C = 0;
+            body->y += rec->unk_68;
+            if ( body->y >= 0 ) {
+                body->y = 0;
                 rec->unk_78 /= 2;
                 rec->unk_68 = rec->unk_78;
                 if ( rec->unk_68 == 0 ) {
                     rec->unk_60 = 0;
                 }
-                body->unk_0 = 2;
+                body->flags = 2;
             }
             break;
         }
     } else {
-        rec->unk_0.unk_18++;
+        rec->unk_0.hold++;
     }
 }
 #endif
@@ -760,13 +760,13 @@ negative side) and colours it grey D_800D2DCC; the record is freed otherwise
 void func_80040030( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
     if ( D_800D2E4C < 20 && D_800D2DCC != 0 ) {
-        rec->unk_30.unk_0.unk_4 += D_800C7E14[rec->unk_30.unk_0.unk_20] * D_800D2CBC;
-        rec->unk_30.unk_0.unk_8 += D_800C7E2C[rec->unk_30.unk_0.unk_20] * D_800D2CBC - 4;
+        rec->unk_30.body.x += D_800C7E14[rec->unk_30.body.dir] * D_800D2CBC;
+        rec->unk_30.body.z += D_800C7E2C[rec->unk_30.body.dir] * D_800D2CBC - 4;
         rec->unk_6C = 0x80;
-        func_8002B6B4( &rec->unk_0, id, D_800C7DE4[rec->unk_30.unk_0.unk_20] + ( D_800D2CBC < 1 ),
-                       D_800C7DFC[rec->unk_30.unk_0.unk_20], 10, 0 );
-        rec->unk_0.unk_1E = rec->unk_0.unk_1F = rec->unk_0.unk_20 = D_800D2DCC;
-        rec->unk_0.unk_1D = rec->unk_30.unk_0.unk_26;
+        Fld_InitAnim( &rec->unk_0, id, D_800C7DE4[rec->unk_30.body.dir] + ( D_800D2CBC < 1 ),
+                       D_800C7DFC[rec->unk_30.body.dir], 10, 0 );
+        rec->unk_0.r = rec->unk_0.g = rec->unk_0.b = D_800D2DCC;
+        rec->unk_0.depth = rec->unk_30.body.layer;
         D_800D2E4C++;
         D_800D2CBC = -D_800D2CBC;
     } else {
@@ -778,51 +778,51 @@ void func_80040030( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 ================
 func_80040140
 
-Update handler: places the draw area like func_8004088C, but wrapped to the 0x1000 map with
+Update handler: places the draw area like Fld_PlaceAnim, but wrapped to the 0x1000 map with
 D_800D2FB4 set and, with its flag 0x80, on a sine wave in y (period D_800D3058); with
 D_800D2CE0 set unk_6C counts down and, once at or below unk_1E, the colour fades by one a frame
 until the record ends below 2
 
-Each arm computes the whole product, as in 281D4's func_8003BC4C: GCC 2.7 cross-jumps the two
+Each arm computes the whole product, as in 281D4's Fld_ActorWander: GCC 2.7 cross-jumps the two
 arms' common tail (the halving, the scale load, the multiply), which gives retail's registers
 and schedule. The fade is written with -= 1 (x-- gives another store order)
 ================
 */
 void func_80040140( unk8012DEA8_t *rec )
 {
-    unk80120280_t *layer;
-    unkActorBody_t *body;
+    fldLayer_t *layer;
+    fldBody_t *body;
     s32 y;
     s32 scale;
     s16 sx;
     s16 sy;
 
-    layer = D_80133DD8.unk_410->unk_24;
-    body = &rec->unk_30.unk_0;
+    layer = D_80133DD8.player->layer;
+    body = &rec->unk_30.body;
     if ( D_800D2FB4 ) {
-        sx = ( ( ( body->unk_4 - layer->unk_C ) & 0xFFF ) - D_800D3064 / 2 ) * D_800D2C48;
+        sx = ( ( ( body->x - layer->scrollX ) & FLD_WORLD_MASK ) - D_800D3064 / 2 ) * D_800D2C48;
     } else {
-        sx = ( body->unk_4 - layer->unk_C - D_800D3064 / 2 ) * D_800D2C48;
+        sx = ( body->x - layer->scrollX - D_800D3064 / 2 ) * D_800D2C48;
     }
-    rec->unk_0.unk_26.vx = sx;
+    rec->unk_0.pos.vx = sx;
     scale = D_800D2C4C;
     if ( D_800D2FB4 ) {
-        if ( D_800D2FB4 & 0x80 ) {
-            y = ( ( body->unk_8 - layer->unk_10 ) & 0xFFF ) * ( 0x400 / D_800D3058 ) / 16;
+        if ( D_800D2FB4 & WORLDF_FLYING ) {
+            y = ( ( body->z - layer->scrollY ) & FLD_WORLD_MASK ) * ( 0x400 / D_800D3058 ) / 16;
             sy = ( -rsin( 0x400 - y ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale;
         } else {
-            sy = ( ( ( body->unk_8 - layer->unk_10 ) & 0xFFF ) - D_800D3066 / 2 ) * scale;
+            sy = ( ( ( body->z - layer->scrollY ) & FLD_WORLD_MASK ) - D_800D3066 / 2 ) * scale;
         }
     } else {
-        sy = ( body->unk_8 - layer->unk_10 - D_800D3066 / 2 ) * scale;
+        sy = ( body->z - layer->scrollY - D_800D3066 / 2 ) * scale;
     }
-    rec->unk_0.unk_26.vy = sy;
+    rec->unk_0.pos.vy = sy;
     func_8002C0F8( &rec->unk_0, 0, -1, NULL );
-    if ( D_800D2CE0 != 0 && --rec->unk_6C <= rec->unk_0.unk_1E ) {
-        rec->unk_0.unk_1E -= 1;
-        rec->unk_0.unk_1F -= 1;
-        rec->unk_0.unk_20 -= 1;
-        if ( rec->unk_0.unk_1E < 2 ) {
+    if ( D_800D2CE0 != 0 && --rec->unk_6C <= rec->unk_0.r ) {
+        rec->unk_0.r -= 1;
+        rec->unk_0.g -= 1;
+        rec->unk_0.b -= 1;
+        if ( rec->unk_0.r < 2 ) {
             rec->unk_60 = 0;
             D_800D2E4C--;
         }
@@ -839,12 +839,12 @@ unk_6C 1, unk_68 0; sets up the animation of resource id
 */
 void func_8004039C( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
-    rec->unk_30.unk_0.unk_C = -0x300;
-    rec->unk_30.unk_0.unk_18 = rec->unk_30.unk_0.unk_1A = rand() & 0xFFF;
+    rec->unk_30.body.y = -0x300;
+    rec->unk_30.body.centreX = rec->unk_30.body.centreZ = rand() & 0xFFF;
     rec->unk_64 = 160;
     rec->unk_6C = 1;
     rec->unk_68 = 0;
-    func_8002B6B4( &rec->unk_0, id, arg2, 0, 0, 0 );
+    Fld_InitAnim( &rec->unk_0, id, arg2, 0, 0, 0 );
 }
 
 /*
@@ -862,83 +862,83 @@ while unk_F6 is positive; otherwise it grows and ends past 160, clearing unk_F6
 */
 void func_80040420( unk8012DEA8_t *rec )
 {
-    unk80120280_t   *layer;
-    unkActorBody_t  *body;
+    fldLayer_t      *layer;
+    fldBody_t       *body;
     s32             y;
     s32             scale;
     s16             sx;
     s16             sy;
 
-    layer = D_80133DD8.unk_410->unk_24;
-    body = &rec->unk_30.unk_0;
+    layer = D_80133DD8.player->layer;
+    body = &rec->unk_30.body;
     rec->unk_70 = D_8012DA28[rec->unk_68];
     rec->unk_74 = D_8012DA68[rec->unk_68];
-    body->unk_4 = rec->unk_70 - rsin( body->unk_18 ) * rec->unk_64 / 4096;
-    body->unk_8 = rec->unk_74 + rcos( body->unk_1A ) * rec->unk_64 / 4096;
-    body->unk_26 = D_80133DD8.unk_408->unk_0.unk_26;
+    body->x = rec->unk_70 - rsin( body->centreX ) * rec->unk_64 / 4096;
+    body->z = rec->unk_74 + rcos( body->centreZ ) * rec->unk_64 / 4096;
+    body->layer = D_80133DD8.leader->body.layer;
     if ( D_800D2FB4 ) {
-        sx = ( ( ( body->unk_4 - layer->unk_C ) & 0xFFF ) - D_800D3064 / 2 ) * D_800D2C48;
+        sx = ( ( ( body->x - layer->scrollX ) & FLD_WORLD_MASK ) - D_800D3064 / 2 ) * D_800D2C48;
     } else {
-        sx = ( body->unk_4 - layer->unk_C - D_800D3064 / 2 ) * D_800D2C48;
+        sx = ( body->x - layer->scrollX - D_800D3064 / 2 ) * D_800D2C48;
     }
-    rec->unk_0.unk_26.vx = sx;
+    rec->unk_0.pos.vx = sx;
     scale = D_800D2C4C;
     if ( D_800D2FB4 ) {
-        if ( D_800D2FB4 & 0x80 ) {
-            y = ( ( body->unk_8 - layer->unk_10 ) & 0xFFF ) * ( 0x400 / D_800D3058 ) / 16;
+        if ( D_800D2FB4 & WORLDF_FLYING ) {
+            y = ( ( body->z - layer->scrollY ) & FLD_WORLD_MASK ) * ( 0x400 / D_800D3058 ) / 16;
             sy = ( -rsin( 0x400 - y ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale;
         } else {
-            sy = ( ( ( body->unk_8 - layer->unk_10 ) & 0xFFF ) - D_800D3066 / 2 ) * scale;
+            sy = ( ( ( body->z - layer->scrollY ) & FLD_WORLD_MASK ) - D_800D3066 / 2 ) * scale;
         }
     } else {
-        sy = ( body->unk_8 - layer->unk_10 - D_800D3066 / 2 ) * scale;
+        sy = ( body->z - layer->scrollY - D_800D3066 / 2 ) * scale;
     }
-    rec->unk_0.unk_26.vy = sy;
-    rec->unk_0.unk_1D = body->unk_26;
-    if ( D_80133DD8.unk_408->unk_0.unk_0 & 0x1 ) {
-        func_8002C0F8( &rec->unk_0, body->unk_C >> 5, -1, NULL );
+    rec->unk_0.pos.vy = sy;
+    rec->unk_0.depth = body->layer;
+    if ( D_80133DD8.leader->body.flags & 0x1 ) {
+        func_8002C0F8( &rec->unk_0, body->y >> 5, -1, NULL );
     }
     if ( D_800D2CE0 ) {
-        body->unk_18 = ( body->unk_18 + 0x40 ) & 0xFFF;
-        body->unk_1A = ( body->unk_1A + 0x40 ) & 0xFFF;
-        if ( D_8012DA28[rec->unk_68 - 1] != D_80133DD8.unk_408->unk_0.unk_4
-             || D_8012DA68[rec->unk_68 - 1] != D_80133DD8.unk_408->unk_0.unk_8 ) {
+        body->centreX = ( body->centreX + 0x40 ) & 0xFFF;
+        body->centreZ = ( body->centreZ + 0x40 ) & 0xFFF;
+        if ( D_8012DA28[rec->unk_68 - 1] != D_80133DD8.leader->body.x
+             || D_8012DA68[rec->unk_68 - 1] != D_80133DD8.leader->body.z ) {
             if ( VSYNC_EVERY( 7 ) && rec->unk_68 < 15 ) {
                 rec->unk_68++;
             }
         } else if ( rec->unk_68 >= 2 ) {
             rec->unk_68--;
         }
-        if ( D_80133DD8.unk_410->unk_F0 > 0 || D_80133DD8.unk_410->unk_F6 < 0 ) {
+        if ( D_80133DD8.player->unk_F0 > 0 || D_80133DD8.player->unk_F6 < 0 ) {
             if ( rec->unk_64 > ( D_800D2FB4 ? 8 : 16 ) ) {
                 rec->unk_64--;
-            } else if ( D_80133DD8.unk_410->unk_F6 > 0 ) {
-                D_80133DD8.unk_410->unk_F0--;
+            } else if ( D_80133DD8.player->unk_F6 > 0 ) {
+                D_80133DD8.player->unk_F0--;
             }
         } else {
             rec->unk_64++;
             if ( rec->unk_64 > 160 ) {
                 rec->unk_60 = 0;
-                D_80133DD8.unk_410->unk_F6 = 0;
+                D_80133DD8.player->unk_F6 = 0;
             }
         }
     } else {
-        rec->unk_0.unk_18++;
+        rec->unk_0.hold++;
     }
 }
 
 /*
 ================
-func_8004088C
+Fld_PlaceAnim
 
 Places anim's draw area (unk_26.vx, unk_26.vy) at body's place on layer, centred on the screen
 (D_800D3064 x D_800D3066) and scaled by D_800D2C48, D_800D2C4C
 ================
 */
-void func_8004088C( unkActorAnim_t *anim, unkActorBody_t *body, unk80120280_t *layer )
+void Fld_PlaceAnim( fldAnim_t *anim, fldBody_t *body, fldLayer_t *layer )
 {
-    anim->unk_26.vx = ( body->unk_4 - layer->unk_C - D_800D3064 / 2 ) * D_800D2C48;
-    anim->unk_26.vy = ( body->unk_8 - layer->unk_10 - D_800D3066 / 2 ) * D_800D2C4C;
+    anim->pos.vx = ( body->x - layer->scrollX - D_800D3064 / 2 ) * D_800D2C48;
+    anim->pos.vy = ( body->z - layer->scrollY - D_800D3066 / 2 ) * D_800D2C4C;
 }
 
 /*
@@ -952,22 +952,22 @@ animation of resource id
 */
 void func_80040910( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
-    unkActorBody_t *leader;
+    fldBody_t *leader;
     s32 sway;
 
-    leader = &D_80133DD8.unk_408->unk_0;
-    rec->unk_30.unk_0.unk_18 = leader->unk_4;
-    rec->unk_30.unk_0.unk_1A = leader->unk_8 * 2;
-    rec->unk_30.unk_0.unk_14 = 0;
+    leader = &D_80133DD8.leader->body;
+    rec->unk_30.body.centreX = leader->x;
+    rec->unk_30.body.centreZ = leader->z * 2;
+    rec->unk_30.body.fracZ = 0;
     rec->unk_74 = 64;
-    rec->unk_30.unk_0.unk_10 = ( rand() & 7 ) - 3;
+    rec->unk_30.body.fracX = ( rand() & 7 ) - 3;
     sway = rand() & 0xF;
     sway += 8;
     if ( !( rand() & 1 ) ) {
         sway = -sway;
     }
     rec->unk_70 = sway;
-    func_8002B6B4( &rec->unk_0, id, arg2, 0, 0x200, 0 );
+    Fld_InitAnim( &rec->unk_0, id, arg2, 0, 0x200, 0 );
 }
 
 /*
@@ -982,21 +982,21 @@ turns round at 0 to a random 8..23 the other way
 */
 void func_800409CC( unk8012DEA8_t *rec )
 {
-    unk80120280_t *layer = D_80133DD8.unk_410->unk_24;
+    fldLayer_t *layer = D_80133DD8.player->layer;
 
-    rec->unk_30.unk_0.unk_4 = rec->unk_30.unk_0.unk_18 + ( rec->unk_30.unk_0.unk_14 >> 6 );
-    rec->unk_30.unk_0.unk_8 = ( rec->unk_30.unk_0.unk_1A >> 1 ) - ( rec->unk_30.unk_0.unk_10 >> 5 );
-    rec->unk_30.unk_0.unk_26 = D_80133DD8.unk_408->unk_0.unk_26;
-    func_8004088C( &rec->unk_0, &rec->unk_30.unk_0, layer );
-    rec->unk_0.unk_1D = rec->unk_30.unk_0.unk_26;
-    func_8002C0F8( &rec->unk_0, rec->unk_30.unk_0.unk_C >> 5, -1, NULL );
+    rec->unk_30.body.x = rec->unk_30.body.centreX + ( rec->unk_30.body.fracZ >> 6 );
+    rec->unk_30.body.z = ( rec->unk_30.body.centreZ >> 1 ) - ( rec->unk_30.body.fracX >> 5 );
+    rec->unk_30.body.layer = D_80133DD8.leader->body.layer;
+    Fld_PlaceAnim( &rec->unk_0, &rec->unk_30.body, layer );
+    rec->unk_0.depth = rec->unk_30.body.layer;
+    func_8002C0F8( &rec->unk_0, rec->unk_30.body.y >> 5, -1, NULL );
     if ( D_800D2CE0 != 0 ) {
-        rec->unk_30.unk_0.unk_14 += rec->unk_74;
+        rec->unk_30.body.fracZ += rec->unk_74;
         if ( --rec->unk_74 == 0 ) {
             rec->unk_60 = 0;
         } else {
-            rec->unk_30.unk_0.unk_1A--;
-            rec->unk_30.unk_0.unk_10 += rec->unk_70;
+            rec->unk_30.body.centreZ--;
+            rec->unk_30.body.fracX += rec->unk_70;
             if ( rec->unk_70 > 0 ) {
                 if ( --rec->unk_70 == 0 ) {
                     rec->unk_70 = -( ( rand() & 0xF ) + 8 );
@@ -1020,13 +1020,13 @@ D_800D2F26; sets up the animation of resource id
 */
 void func_80040B0C( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
-    unkActorBody_t *leader;
+    fldBody_t *leader;
 
-    leader = &D_80133DD8.unk_408->unk_0;
-    rec->unk_30.unk_0.unk_18 = leader->unk_4;
-    rec->unk_30.unk_0.unk_1A = leader->unk_8;
+    leader = &D_80133DD8.leader->body;
+    rec->unk_30.body.centreX = leader->x;
+    rec->unk_30.body.centreZ = leader->z;
     rec->unk_6C = D_800D2F26;
-    func_8002B6B4( &rec->unk_0, id, arg2, 0, 0, 0 );
+    Fld_InitAnim( &rec->unk_0, id, arg2, 0, 0, 0 );
 }
 
 /*
@@ -1040,18 +1040,18 @@ ends when the player's unk_14A.unk_0 is 0
 */
 void func_80040B5C( unk8012DEA8_t *rec )
 {
-    unk80120280_t *layer = D_80133DD8.unk_410->unk_24;
+    fldLayer_t *layer = D_80133DD8.player->layer;
 
-    rec->unk_30.unk_0.unk_4 = D_8012DA28[14 - rec->unk_6C];
-    rec->unk_30.unk_0.unk_8 = D_8012DA68[14 - rec->unk_6C];
-    rec->unk_30.unk_0.unk_26 = D_80133DD8.unk_408->unk_0.unk_26;
-    func_8004088C( &rec->unk_0, &rec->unk_30.unk_0, layer );
-    rec->unk_0.unk_1D = rec->unk_30.unk_0.unk_26;
-    rec->unk_0.unk_10 = D_80133DD8.unk_410->unk_28.unk_10;
-    rec->unk_0.unk_14 = D_80133DD8.unk_410->unk_28.unk_14;
-    rec->unk_0.unk_16 = D_80133DD8.unk_410->unk_28.unk_16 | 0x18;
-    func_8002C0F8( &rec->unk_0, rec->unk_30.unk_0.unk_C >> 5, -1, NULL );
-    if ( D_80133DD8.unk_410->unk_14A.unk_0 == 0 ) {
+    rec->unk_30.body.x = D_8012DA28[14 - rec->unk_6C];
+    rec->unk_30.body.z = D_8012DA68[14 - rec->unk_6C];
+    rec->unk_30.body.layer = D_80133DD8.leader->body.layer;
+    Fld_PlaceAnim( &rec->unk_0, &rec->unk_30.body, layer );
+    rec->unk_0.depth = rec->unk_30.body.layer;
+    rec->unk_0.resId = D_80133DD8.player->anim.resId;
+    rec->unk_0.entry = D_80133DD8.player->anim.entry;
+    rec->unk_0.flags = D_80133DD8.player->anim.flags | 0x18;
+    func_8002C0F8( &rec->unk_0, rec->unk_30.body.y >> 5, -1, NULL );
+    if ( D_80133DD8.player->act.state == 0 ) {
         rec->unk_60 = 0;
     }
 }
@@ -1068,29 +1068,29 @@ D_8012D880, D_8012D828) with its place, direction and animation entry
 */
 void func_80040C64( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
-    unkActorBody_t *body;
+    fldBody_t *body;
     s32 i;
 
-    body = &rec->unk_30.unk_0;
-    body->unk_24 = 3;
-    body->unk_1A = -4;
+    body = &rec->unk_30.body;
+    body->speed = 3;
+    body->centreZ = -4;
     rec->unk_68 = 0;
-    body->unk_10 = 0;
-    body->unk_14 = 0;
-    body->unk_18 = 0;
-    body->unk_1C = 12;
-    body->unk_1E = 12;
+    body->fracX = 0;
+    body->fracZ = 0;
+    body->centreX = 0;
+    body->width = 12;
+    body->depth = 12;
     rec->unk_6C = D_800D2F38;
-    func_8002B6B4( &rec->unk_0, id, D_800C7E44[body->unk_20] - 5,
-                   D_800C7E5C[body->unk_20], 0, 0 );
-    rec->unk_0.unk_1D = body->unk_26;
-    func_8002B6B4( &D_800E0590, 0x25A, 0x13, 0, 2, 0 );
+    Fld_InitAnim( &rec->unk_0, id, D_800C7E44[body->dir] - 5,
+                   D_800C7E5C[body->dir], 0, 0 );
+    rec->unk_0.depth = body->layer;
+    Fld_InitAnim( &D_800E0590, 0x25A, 0x13, 0, 2, 0 );
     if ( rec->unk_6C == 0 ) {
         for ( i = 0; i < 16; i++ ) {
-            D_8012DAC0[i] = body->unk_4;
-            D_8012DB38[i] = body->unk_8;
-            D_8012D880[i] = body->unk_20;
-            D_8012D828[i] = rec->unk_0.unk_14;
+            D_8012DAC0[i] = body->x;
+            D_8012DB38[i] = body->z;
+            D_8012D880[i] = body->dir;
+            D_8012D828[i] = rec->unk_0.entry;
         }
     }
     rec->unk_7C = 15;
@@ -1116,9 +1116,9 @@ and puts its own place at the end; all draw while on screen (the others only whi
 */
 void func_80040D98( unk8012DEA8_t *rec )
 {
-    unk80120280_t       *layer;
-    unk80133EBC_t       *place;
-    UnkActor_8003ADE8   *actor;
+    fldLayer_t          *layer;
+    fldPlace_t          *place;
+    fldActor_t          *actor;
     s32                 draw;
     s32                 moved;
     s32                 step;
@@ -1135,52 +1135,52 @@ void func_80040D98( unk8012DEA8_t *rec )
 
     draw = 1;
     moved = 0;
-    layer = D_80133DD8.unk_410->unk_24;
+    layer = D_80133DD8.player->layer;
     place = &rec->unk_30;
     if ( rec->unk_6C == 0 ) {
         step = 0;
         switch ( rec->unk_68 ) {
         case 0:
             if ( D_800D2CE0 ) {
-                place->unk_0.unk_10 += ( rsin( place->unk_0.unk_20 / 3 << 9 ) << 4 )
-                                     * place->unk_0.unk_24 / 4096;
-                place->unk_0.unk_14 += ( rcos( place->unk_0.unk_20 / 3 << 9 ) << 4 )
-                                     * place->unk_0.unk_24 / 4096;
-                dx = place->unk_0.unk_10 / 16;
+                place->body.fracX += ( rsin( place->body.dir / 3 << 9 ) << 4 )
+                                     * place->body.speed / 4096;
+                place->body.fracZ += ( rcos( place->body.dir / 3 << 9 ) << 4 )
+                                     * place->body.speed / 4096;
+                dx = place->body.fracX / 16;
                 x = dx;
-                dz = -place->unk_0.unk_14 / 16;
+                dz = -place->body.fracZ / 16;
                 z = dz;
-                place->unk_0.unk_10 %= 16;
-                place->unk_0.unk_14 %= 16;
-                if ( D_80133DD8.unk_410->unk_F2 == 0 ) {
-                    hit = func_80044BF4( &place->unk_0, 0x88000000, &dx, &dz );
+                place->body.fracX %= 16;
+                place->body.fracZ %= 16;
+                if ( D_80133DD8.player->unk_F2 == 0 ) {
+                    hit = func_80044BF4( &place->body, 0x88000000, &dx, &dz );
                     if ( hit > 0 ) {
-                        place->unk_28 = hit;
-                        actor = func_8003ADE8( hit - 1 );
-                        if ( actor->unk_90 & 0x80004000 ) {
-                            if ( ( actor->unk_90 & 0x4000 ) || actor->unk_4->unk_C != -1 ) {
+                        place->touched = hit;
+                        actor = Fld_GetActor( hit - 1 );
+                        if ( actor->flags & 0x80004000 ) {
+                            if ( ( actor->flags & 0x4000 ) || actor->def->unk_C != -1 ) {
                                 if ( D_800D2C50 & 0x2 ) {
                                     moved = 1;
                                 } else {
-                                    D_8010DFB8.unk_0[12].n = actor->unk_4->unk_C;
+                                    D_8010DFB8.unk_0[12].n = actor->def->unk_C;
                                     sound = 0x1E1;
-                                    func_800500F4( actor->unk_4->unk_A, sound, actor );
+                                    func_800500F4( actor->def->unk_A, sound, actor );
                                     moved = 3;
                                     func_80050DC0( 0x1E7 );
                                     rec->unk_68 = 3;
                                 }
                             }
-                        } else if ( actor->unk_90 & 0x8000000 ) {
+                        } else if ( actor->flags & 0x8000000 ) {
                             if ( D_800D2C50 & 0x2 ) {
                                 moved = 1;
                             } else {
-                                place->unk_0.unk_4 = actor->unk_3C.unk_4;
-                                place->unk_0.unk_8 = actor->unk_3C.unk_8;
+                                place->body.x = actor->body.x;
+                                place->body.z = actor->body.z;
                                 sound = -1;
-                                if ( actor->unk_90 & 0x40000 ) {
+                                if ( actor->flags & 0x40000 ) {
                                     sound = 0x1E5;
                                 }
-                                func_800500F4( actor->unk_4->unk_A, sound, actor );
+                                func_800500F4( actor->def->unk_A, sound, actor );
                                 moved = 3;
                                 func_80050DC0( 0x1E7 );
                                 rec->unk_68 = 3;
@@ -1193,7 +1193,7 @@ void func_80040D98( unk8012DEA8_t *rec )
                     moved = 1;
                 }
                 if ( rec->unk_68 == 0 ) {
-                    func_80044360( &place->unk_0, &dx, &dz, 2 );
+                    func_80044360( &place->body, &dx, &dz, 2 );
                     if ( x != dx || z != dz ) {
                         moved = 1;
                         if ( ABS( dx ) >= 9 ) {
@@ -1203,11 +1203,11 @@ void func_80040D98( unk8012DEA8_t *rec )
                             dz = 0;
                         }
                     } else {
-                        place->unk_0.unk_4 += x;
-                        place->unk_0.unk_8 += z;
+                        place->body.x += x;
+                        place->body.z += z;
                     }
-                    sx = ( place->unk_0.unk_4 - layer->unk_C - D_800D3064 / 2 ) * D_800D2C48;
-                    sy = ( place->unk_0.unk_8 - layer->unk_10 - D_800D3066 / 2 ) * D_800D2C4C;
+                    sx = ( place->body.x - layer->scrollX - D_800D3064 / 2 ) * D_800D2C48;
+                    sy = ( place->body.z - layer->scrollY - D_800D3066 / 2 ) * D_800D2C4C;
                     if ( sx <= -D_800D3064 / 2 || sx >= D_800D3064 / 2
                          || sy <= -D_800D3066 / 2 || sy >= D_800D3066 / 2 ) {
                         moved = 1;
@@ -1215,17 +1215,17 @@ void func_80040D98( unk8012DEA8_t *rec )
                 }
                 if ( moved ) {
                     rec->unk_68 = moved;
-                    dx = place->unk_0.unk_4 + dx - D_80133DD8.unk_408->unk_0.unk_4;
-                    dz = place->unk_0.unk_8 + dz - D_80133DD8.unk_408->unk_0.unk_8;
+                    dx = place->body.x + dx - D_80133DD8.leader->body.x;
+                    dz = place->body.z + dz - D_80133DD8.leader->body.z;
                     rec->unk_64 = ratan2( -dx, dz );
                     rec->unk_78 = SquareRoot0( dx * dx + dz * dz );
-                    place->unk_0.unk_4 = D_80133DD8.unk_408->unk_0.unk_4
+                    place->body.x = D_80133DD8.leader->body.x
                                   - rsin( rec->unk_64 ) * rec->unk_78 / 4096;
-                    place->unk_0.unk_8 = D_80133DD8.unk_408->unk_0.unk_8
+                    place->body.z = D_80133DD8.leader->body.z
                                   + rcos( rec->unk_64 ) * rec->unk_78 / 4096;
                     rec->unk_64 = ( rec->unk_64 + 0x1000 ) % 0x1000;
-                    if ( rec->unk_64 * 3 / 512 != place->unk_0.unk_20 ) {
-                        place->unk_0.unk_20 = rec->unk_64 * 3 / 512;
+                    if ( rec->unk_64 * 3 / 512 != place->body.dir ) {
+                        place->body.dir = rec->unk_64 * 3 / 512;
                         step = 5;
                         if ( moved == 3 ) {
                             step = 10;
@@ -1236,22 +1236,22 @@ void func_80040D98( unk8012DEA8_t *rec )
             break;
         case 1:
             if ( D_800D2CE0 ) {
-                rec->unk_78 -= place->unk_0.unk_24;
+                rec->unk_78 -= place->body.speed;
                 if ( rec->unk_78 > 0 ) {
-                    dx = place->unk_0.unk_4 - D_80133DD8.unk_408->unk_0.unk_4;
-                    dz = place->unk_0.unk_8 - D_80133DD8.unk_408->unk_0.unk_8;
+                    dx = place->body.x - D_80133DD8.leader->body.x;
+                    dz = place->body.z - D_80133DD8.leader->body.z;
                     rec->unk_64 = ratan2( -dx, dz );
                     r = SquareRoot0( dx * dx + dz * dz );
                     if ( r < rec->unk_78 ) {
-                        rec->unk_78 = r - place->unk_0.unk_24;
+                        rec->unk_78 = r - place->body.speed;
                     }
-                    place->unk_0.unk_4 = D_80133DD8.unk_408->unk_0.unk_4
+                    place->body.x = D_80133DD8.leader->body.x
                                   - rsin( rec->unk_64 ) * rec->unk_78 / 4096;
-                    place->unk_0.unk_8 = D_80133DD8.unk_408->unk_0.unk_8
+                    place->body.z = D_80133DD8.leader->body.z
                                   + rcos( rec->unk_64 ) * rec->unk_78 / 4096;
                     rec->unk_64 = ( rec->unk_64 + 0x1000 ) % 0x1000;
-                    if ( rec->unk_64 * 3 / 512 != place->unk_0.unk_20 ) {
-                        place->unk_0.unk_20 = rec->unk_64 * 3 / 512;
+                    if ( rec->unk_64 * 3 / 512 != place->body.dir ) {
+                        place->body.dir = rec->unk_64 * 3 / 512;
                         step = 5;
                     }
                 } else {
@@ -1261,8 +1261,8 @@ void func_80040D98( unk8012DEA8_t *rec )
             break;
         case 2:
             if ( D_800D2CE0 ) {
-                place->unk_0.unk_4 = D_80133DD8.unk_408->unk_0.unk_4;
-                place->unk_0.unk_8 = D_80133DD8.unk_408->unk_0.unk_8;
+                place->body.x = D_80133DD8.leader->body.x;
+                place->body.z = D_80133DD8.leader->body.z;
                 if ( rec->unk_7C != 0 ) {
                     rec->unk_7C--;
                 } else {
@@ -1275,32 +1275,32 @@ void func_80040D98( unk8012DEA8_t *rec )
             if ( D_8012D108.unk_0 == NULL ) {
                 step = 5;
                 rec->unk_68 = 1;
-                actor = func_8003ADE8( place->unk_28 - 1 );
-                if ( ( actor->unk_90 & 0x8000000 )
-                     && ( ( actor->unk_90 & 0x40000 ) && D_8012D108.unk_0 == NULL ) ) {
-                    func_800500F4( actor->unk_4->unk_A, 0x1E6, actor );
+                actor = Fld_GetActor( place->touched - 1 );
+                if ( ( actor->flags & 0x8000000 )
+                     && ( ( actor->flags & 0x40000 ) && D_8012D108.unk_0 == NULL ) ) {
+                    func_800500F4( actor->def->unk_A, 0x1E6, actor );
                     func_80050DC0( 0x1E7 );
                 }
             }
             break;
         }
         if ( step != 0 ) {
-            func_8002B6B4( &rec->unk_0, rec->unk_0.unk_10, D_800C7E44[place->unk_0.unk_20] - step,
-                           D_800C7E5C[place->unk_0.unk_20], 0, 0 );
+            Fld_InitAnim( &rec->unk_0, rec->unk_0.resId, D_800C7E44[place->body.dir] - step,
+                           D_800C7E5C[place->body.dir], 0, 0 );
         }
     } else if ( D_8012DAC0[15 - rec->unk_6C * 4] == 0 ) {
         rec->unk_60 = 0;
         draw = 0;
     } else if ( D_800D2CE0 ) {
-        place->unk_0.unk_4 = D_8012DAC0[15 - rec->unk_6C * 4];
-        place->unk_0.unk_8 = D_8012DB38[15 - rec->unk_6C * 4];
-        if ( rec->unk_0.unk_14 != D_8012D828[15 - rec->unk_6C * 4]
-             || place->unk_0.unk_20 != D_8012D880[15 - rec->unk_6C * 4] ) {
-            place->unk_0.unk_20 = D_8012D880[15 - rec->unk_6C * 4];
-            func_8002B6B4( &rec->unk_0, rec->unk_0.unk_10, D_8012D828[15 - rec->unk_6C * 4],
-                           D_800C7E5C[place->unk_0.unk_20], 0, 0 );
+        place->body.x = D_8012DAC0[15 - rec->unk_6C * 4];
+        place->body.z = D_8012DB38[15 - rec->unk_6C * 4];
+        if ( rec->unk_0.entry != D_8012D828[15 - rec->unk_6C * 4]
+             || place->body.dir != D_8012D880[15 - rec->unk_6C * 4] ) {
+            place->body.dir = D_8012D880[15 - rec->unk_6C * 4];
+            Fld_InitAnim( &rec->unk_0, rec->unk_0.resId, D_8012D828[15 - rec->unk_6C * 4],
+                           D_800C7E5C[place->body.dir], 0, 0 );
         }
-        rec->unk_0.unk_16 |= 0x18;
+        rec->unk_0.flags |= 0x18;
     }
     if ( D_800D2CE0 && rec->unk_6C == 0 ) {
         for ( i = 0; i < rec->unk_7C; i++ ) {
@@ -1315,27 +1315,27 @@ void func_80040D98( unk8012DEA8_t *rec )
             D_8012D880[i] = 0;
             D_8012D828[i] = 0;
         } else {
-            D_8012DAC0[i] = place->unk_0.unk_4;
-            D_8012DB38[i] = place->unk_0.unk_8;
-            D_8012D880[i] = place->unk_0.unk_20;
-            D_8012D828[i] = rec->unk_0.unk_14;
+            D_8012DAC0[i] = place->body.x;
+            D_8012DB38[i] = place->body.z;
+            D_8012D880[i] = place->body.dir;
+            D_8012D828[i] = rec->unk_0.entry;
         }
     }
     if ( draw ) {
-        func_8004088C( &rec->unk_0, &place->unk_0, layer );
-        if ( rec->unk_0.unk_26.vx > D_800D2FE0 && rec->unk_0.unk_26.vx < D_800D2FE2
-             && rec->unk_0.unk_26.vy > D_800D2FE4 && rec->unk_0.unk_26.vy < D_800D2FE8 ) {
+        Fld_PlaceAnim( &rec->unk_0, &place->body, layer );
+        if ( rec->unk_0.pos.vx > D_800D2FE0 && rec->unk_0.pos.vx < D_800D2FE2
+             && rec->unk_0.pos.vy > D_800D2FE4 && rec->unk_0.pos.vy < D_800D2FE8 ) {
             if ( rec->unk_6C == 0 ) {
-                func_8002C0F8( &rec->unk_0, place->unk_0.unk_C >> 5, -1, NULL );
+                func_8002C0F8( &rec->unk_0, place->body.y >> 5, -1, NULL );
                 if ( rec->unk_68 == 3 ) {
-                    D_800E0590.unk_26.vx = rec->unk_0.unk_26.vx;
-                    D_800E0590.unk_26.vy = rec->unk_0.unk_26.vy;
-                    D_800E0590.unk_26.vz = rec->unk_0.unk_26.vz;
+                    D_800E0590.pos.vx = rec->unk_0.pos.vx;
+                    D_800E0590.pos.vy = rec->unk_0.pos.vy;
+                    D_800E0590.pos.vz = rec->unk_0.pos.vz;
                     func_8002C0F8( &D_800E0590, 0, -1, NULL );
                 }
-            } else if ( place->unk_0.unk_4 != D_8012DAC0[rec->unk_7C]
-                        || place->unk_0.unk_8 != D_8012DB38[rec->unk_7C] ) {
-                func_8002C0F8( &rec->unk_0, place->unk_0.unk_C >> 5, -1, NULL );
+            } else if ( place->body.x != D_8012DAC0[rec->unk_7C]
+                        || place->body.z != D_8012DB38[rec->unk_7C] ) {
+                func_8002C0F8( &rec->unk_0, place->body.y >> 5, -1, NULL );
             }
         }
     }
@@ -1353,27 +1353,27 @@ D_800D3060 and the rect D_800D2CA0 with D_800D2F18 set
 */
 void func_800419D8( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
-    unkActorBody_t *body;
+    fldBody_t *body;
 
-    body = &rec->unk_30.unk_0;
-    body->unk_24 = 5;
-    body->unk_1A = -4;
-    body->unk_1C = 4;
-    body->unk_1E = 4;
+    body = &rec->unk_30.body;
+    body->speed = 5;
+    body->centreZ = -4;
+    body->width = 4;
+    body->depth = 4;
     rec->unk_6C = D_800D2F2E;
     rec->unk_68 = 0;
     rec->unk_64 = 0;
-    body->unk_10 = 0;
-    body->unk_14 = 0;
-    body->unk_18 = 0;
-    rec->unk_70 = body->unk_4;
-    rec->unk_74 = body->unk_8;
+    body->fracX = 0;
+    body->fracZ = 0;
+    body->centreX = 0;
+    rec->unk_70 = body->x;
+    rec->unk_74 = body->z;
     if ( rec->unk_6C == 0 ) {
-        func_8002B6B4( &rec->unk_0, id, D_800C7E74[body->unk_20], D_800C7E8C[body->unk_20], 0, 0 );
+        Fld_InitAnim( &rec->unk_0, id, D_800C7E74[body->dir], D_800C7E8C[body->dir], 0, 0 );
     } else {
-        func_8002B6B4( &rec->unk_0, id, arg2, 0, 0x20, 0 );
+        Fld_InitAnim( &rec->unk_0, id, arg2, 0, 0x20, 0 );
     }
-    rec->unk_0.unk_1D = body->unk_26;
+    rec->unk_0.depth = body->layer;
     D_800D2F18 = 1;
     D_800D305C = 0;
     D_800D3060 = 0;
@@ -1407,9 +1407,9 @@ its end into case 2's)
 */
 void func_80041AE8( unk8012DEA8_t *rec )
 {
-    unk80120280_t       *layer;
-    unk80133EBC_t       *place;
-    UnkActor_8003ADE8   *actor;
+    fldLayer_t          *layer;
+    fldPlace_t          *place;
+    fldActor_t          *actor;
     s32                 moved;
     s32                 vx;
     s32                 vz;
@@ -1422,24 +1422,24 @@ void func_80041AE8( unk8012DEA8_t *rec )
     s32                 hit;
 
     moved = 0;
-    layer = D_80133DD8.unk_410->unk_24;
+    layer = D_80133DD8.player->layer;
     place = &rec->unk_30;
     if ( D_800D2CE0 ) {
-        vx = ( rsin( place->unk_0.unk_20 / 3 << 9 ) << 4 ) * place->unk_0.unk_24 / 4096;
-        vz = ( rcos( place->unk_0.unk_20 / 3 << 9 ) << 4 ) * place->unk_0.unk_24 / 4096;
+        vx = ( rsin( place->body.dir / 3 << 9 ) << 4 ) * place->body.speed / 4096;
+        vz = ( rcos( place->body.dir / 3 << 9 ) << 4 ) * place->body.speed / 4096;
         if ( rec->unk_6C == 0 ) {
             switch ( rec->unk_68 ) {
             case 0:
-                place->unk_0.unk_10 += vx;
-                place->unk_0.unk_14 += vz;
+                place->body.fracX += vx;
+                place->body.fracZ += vz;
                 rec->unk_64++;
                 if ( rec->unk_64 > 30 ) {
                     rec->unk_68 = 1;
                 }
                 break;
             case 1:
-                place->unk_0.unk_10 -= vx;
-                place->unk_0.unk_14 -= vz;
+                place->body.fracX -= vx;
+                place->body.fracZ -= vz;
                 rec->unk_64--;
                 if ( rec->unk_64 <= 0 ) {
                     rec->unk_60 = 0;
@@ -1452,29 +1452,29 @@ void func_80041AE8( unk8012DEA8_t *rec )
                 break;
             }
             if ( rec->unk_60 != 0 ) {
-                dx = place->unk_0.unk_10 / 16;
+                dx = place->body.fracX / 16;
                 x = dx;
-                dz = -place->unk_0.unk_14 / 16;
+                dz = -place->body.fracZ / 16;
                 z = dz;
-                place->unk_0.unk_10 %= 16;
-                place->unk_0.unk_14 %= 16;
+                place->body.fracX %= 16;
+                place->body.fracZ %= 16;
                 if ( rec->unk_68 == 0 ) {
-                    hit = func_80044BF4( &place->unk_0, 0, &dx, &dz );
+                    hit = func_80044BF4( &place->body, 0, &dx, &dz );
                     if ( hit > 0 ) {
-                        place->unk_28 = hit;
-                        actor = func_8003ADE8( hit - 1 );
-                        if ( actor->unk_90 & 0x2000000 ) {
+                        place->touched = hit;
+                        actor = Fld_GetActor( hit - 1 );
+                        if ( actor->flags & 0x2000000 ) {
                             moved = 1;
                             rec->unk_68 = 2;
                             D_800D2F18 = 2;
-                            func_800641C0( 0x10, place->unk_0.unk_4 - layer->unk_C
+                            func_800641C0( 0x10, place->body.x - layer->scrollX
                                                  - D_800D3064 / 2 );
                         }
-                        if ( ( actor->unk_90 & 0x4000000 ) && D_8012D108.unk_0 == NULL ) {
-                            func_800500F4( actor->unk_4->unk_A, 0x1E7, actor );
+                        if ( ( actor->flags & 0x4000000 ) && D_8012D108.unk_0 == NULL ) {
+                            func_800500F4( actor->def->unk_A, 0x1E7, actor );
                         }
                     }
-                    func_80044360( &place->unk_0, &dx, &dz, 2 );
+                    func_80044360( &place->body, &dx, &dz, 2 );
                 }
                 if ( D_800D2F18 < 2 ) {
                     if ( x != dx || z != dz ) {
@@ -1482,18 +1482,18 @@ void func_80041AE8( unk8012DEA8_t *rec )
                         rec->unk_68 = 1;
                     } else {
                         D_800D305C += x;
-                        place->unk_0.unk_4 = rec->unk_70 + D_800D305C;
+                        place->body.x = rec->unk_70 + D_800D305C;
                         D_800D3060 += z;
-                        place->unk_0.unk_8 = rec->unk_74 + D_800D3060;
+                        place->body.z = rec->unk_74 + D_800D3060;
                     }
                 }
                 if ( moved ) {
-                    func_800426A0( 1, 0x25A, 0x24, place->unk_0.unk_4, place->unk_0.unk_8,
-                                   place->unk_0.unk_C, -1, place->unk_0.unk_26, -1 );
-                    func_800641C0( 0x29, place->unk_0.unk_4 - layer->unk_C - D_800D3064 / 2 );
+                    Fld_SpawnEffect( 1, 0x25A, 0x24, place->body.x, place->body.z,
+                                   place->body.y, -1, place->body.layer, -1 );
+                    func_800641C0( 0x29, place->body.x - layer->scrollX - D_800D3064 / 2 );
                 }
-                sx = ( place->unk_0.unk_4 - layer->unk_C - D_800D3064 / 2 ) * D_800D2C48;
-                sy = ( place->unk_0.unk_8 - layer->unk_10 - D_800D3066 / 2 ) * D_800D2C4C;
+                sx = ( place->body.x - layer->scrollX - D_800D3064 / 2 ) * D_800D2C48;
+                sy = ( place->body.z - layer->scrollY - D_800D3066 / 2 ) * D_800D2C4C;
                 if ( sx <= -D_800D3064 / 2 || sx >= D_800D3064 / 2
                      || sy <= -D_800D3066 / 2 || sy >= D_800D3066 / 2 + 16 ) {
                     rec->unk_68 = 1;
@@ -1507,20 +1507,20 @@ void func_80041AE8( unk8012DEA8_t *rec )
                 rec->unk_60 = 0;
                 break;
             case 1:
-                place->unk_0.unk_4 = rec->unk_70;
-                place->unk_0.unk_8 = rec->unk_74;
+                place->body.x = rec->unk_70;
+                place->body.z = rec->unk_74;
                 D_800D2CA0[0].x = 0;
                 D_800D2CA0[0].y = 0;
                 D_800D2CA0[0].w = D_800D305C;
                 D_800D2CA0[0].h = D_800D3060;
                 break;
             case 2:
-                place->unk_0.unk_10 += vx;
-                place->unk_0.unk_14 += vz;
-                dx = place->unk_0.unk_10 / 16;
-                dz = -place->unk_0.unk_14 / 16;
-                place->unk_0.unk_10 %= 16;
-                place->unk_0.unk_14 %= 16;
+                place->body.fracX += vx;
+                place->body.fracZ += vz;
+                dx = place->body.fracX / 16;
+                dz = -place->body.fracZ / 16;
+                place->body.fracX %= 16;
+                place->body.fracZ %= 16;
                 if ( D_800D2CA0[0].x == D_800D2CA0[0].w && D_800D2CA0[0].y == D_800D2CA0[0].h ) {
                     D_800D2F18 = 3;
                     rec->unk_60 = 0;
@@ -1537,10 +1537,10 @@ void func_80041AE8( unk8012DEA8_t *rec )
         }
     }
     if ( rec->unk_60 != 0 ) {
-        func_8004088C( &rec->unk_0, &place->unk_0, layer );
-        if ( rec->unk_0.unk_26.vx > D_800D2FE0 && rec->unk_0.unk_26.vx < D_800D2FE2
-             && rec->unk_0.unk_26.vy > D_800D2FE4 && rec->unk_0.unk_26.vy < D_800D2FE8 ) {
-            func_8002C0F8( &rec->unk_0, place->unk_0.unk_C >> 5, -1, NULL );
+        Fld_PlaceAnim( &rec->unk_0, &place->body, layer );
+        if ( rec->unk_0.pos.vx > D_800D2FE0 && rec->unk_0.pos.vx < D_800D2FE2
+             && rec->unk_0.pos.vy > D_800D2FE4 && rec->unk_0.pos.vy < D_800D2FE8 ) {
+            func_8002C0F8( &rec->unk_0, place->body.y >> 5, -1, NULL );
         }
     }
 }
@@ -1556,12 +1556,12 @@ in D_800D2F1E
 */
 void func_80042230( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
-    rec->unk_70 = rec->unk_30.unk_0.unk_4;
-    rec->unk_74 = rec->unk_30.unk_0.unk_8;
+    rec->unk_70 = rec->unk_30.body.x;
+    rec->unk_74 = rec->unk_30.body.z;
     rec->unk_64 = rand() & 0xFF;
     rec->unk_6C = rand() & 0xFFF;
-    rec->unk_30.unk_0.unk_24 = ( rand() & 7 ) + 2;
-    func_8002B6B4( &rec->unk_0, id, arg2, 0, 0x200, 0 );
+    rec->unk_30.body.speed = ( rand() & 7 ) + 2;
+    Fld_InitAnim( &rec->unk_0, id, arg2, 0, 0x200, 0 );
     D_800D2F1E++;
 }
 
@@ -1576,19 +1576,19 @@ draws it on the map's layer, and frees it (counting D_800D2F1E down) at distance
 */
 void func_800422DC( unk8012DEA8_t *rec )
 {
-    unk80120280_t *layer;
-    unkActorBody_t *body;
+    fldLayer_t *layer;
+    fldBody_t *body;
 
-    layer = D_80133DD8.unk_410->unk_24;
-    body = &rec->unk_30.unk_0;
+    layer = D_80133DD8.player->layer;
+    body = &rec->unk_30.body;
     if ( D_800D2CE0 ) {
-        body->unk_4 = rec->unk_70 + rsin( rec->unk_6C ) * rec->unk_64 / 4096;
-        body->unk_8 = rec->unk_74 + rcos( rec->unk_6C ) * rec->unk_64 / 4096;
-        rec->unk_64 -= body->unk_24;
+        body->x = rec->unk_70 + rsin( rec->unk_6C ) * rec->unk_64 / 4096;
+        body->z = rec->unk_74 + rcos( rec->unk_6C ) * rec->unk_64 / 4096;
+        rec->unk_64 -= body->speed;
     }
-    func_8004088C( &rec->unk_0, body, layer );
-    rec->unk_0.unk_1D = body->unk_26;
-    func_8002C0F8( &rec->unk_0, body->unk_C >> 5, -1, NULL );
+    Fld_PlaceAnim( &rec->unk_0, body, layer );
+    rec->unk_0.depth = body->layer;
+    func_8002C0F8( &rec->unk_0, body->y >> 5, -1, NULL );
     if ( rec->unk_64 <= 0 ) {
         rec->unk_60 = 0;
         D_800D2F1E--;
@@ -1609,17 +1609,17 @@ void func_80042400( unk8012DEA8_t *rec, s32 id, s32 arg2 )
     s32 dx;
     s32 dz;
 
-    rec->unk_70 = rec->unk_30.unk_0.unk_4;
-    rec->unk_74 = rec->unk_30.unk_0.unk_8;
-    dx = ( rec->unk_70 - D_80133DD8.unk_408->unk_0.unk_4 ) << 5;
-    dz = ( rec->unk_74 - D_80133DD8.unk_408->unk_0.unk_8 ) << 5;
+    rec->unk_70 = rec->unk_30.body.x;
+    rec->unk_74 = rec->unk_30.body.z;
+    dx = ( rec->unk_70 - D_80133DD8.leader->body.x ) << 5;
+    dz = ( rec->unk_74 - D_80133DD8.leader->body.z ) << 5;
     rec->unk_6C = ratan2( dx, dz );
     rec->unk_64 = 0;
     rec->unk_68 = SquareRoot0( dx * dx + dz * dz );
     rec->unk_78 = 0;
-    rec->unk_30.unk_0.unk_4 = rec->unk_70 + rsin( rec->unk_6C ) * rec->unk_64 / 4096;
-    rec->unk_30.unk_0.unk_8 = rec->unk_74 + rcos( rec->unk_6C ) * rec->unk_64 / 4096;
-    func_8002B6B4( &rec->unk_0, id, arg2, 0, 0x200, 0 );
+    rec->unk_30.body.x = rec->unk_70 + rsin( rec->unk_6C ) * rec->unk_64 / 4096;
+    rec->unk_30.body.z = rec->unk_74 + rcos( rec->unk_6C ) * rec->unk_64 / 4096;
+    Fld_InitAnim( &rec->unk_0, id, arg2, 0, 0x200, 0 );
     rec->unk_7C = 0;
     D_800D2F24 = 1;
 }
@@ -1635,23 +1635,23 @@ on the map's layer and frees it after 60 frames, clearing D_800D2F24
 */
 void func_80042550( unk8012DEA8_t *rec )
 {
-    unk80120280_t *layer;
-    unkActorBody_t *body;
+    fldLayer_t *layer;
+    fldBody_t *body;
 
-    layer = D_80133DD8.unk_410->unk_24;
-    body = &rec->unk_30.unk_0;
+    layer = D_80133DD8.player->layer;
+    body = &rec->unk_30.body;
     if ( D_800D2CE0 ) {
-        body->unk_4 = rec->unk_70 + rsin( rec->unk_6C ) * rec->unk_64 / 4096;
-        body->unk_8 = rec->unk_74 + rcos( rec->unk_6C ) * rec->unk_64 / 4096;
+        body->x = rec->unk_70 + rsin( rec->unk_6C ) * rec->unk_64 / 4096;
+        body->z = rec->unk_74 + rcos( rec->unk_6C ) * rec->unk_64 / 4096;
         rec->unk_78 += rec->unk_68;
         rec->unk_64 += rec->unk_78 >> 6;
         rec->unk_6C += 0x20;
         rec->unk_7C++;
         rec->unk_78 &= 0x3F;
     }
-    func_8004088C( &rec->unk_0, body, layer );
-    rec->unk_0.unk_1D = body->unk_26;
-    func_8002C0F8( &rec->unk_0, body->unk_C >> 5, -1, NULL );
+    Fld_PlaceAnim( &rec->unk_0, body, layer );
+    rec->unk_0.depth = body->layer;
+    func_8002C0F8( &rec->unk_0, body->y >> 5, -1, NULL );
     if ( rec->unk_7C > 60 ) {
         rec->unk_60 = 0;
         D_800D2F24 = 0;
@@ -1660,14 +1660,14 @@ void func_80042550( unk8012DEA8_t *rec )
 
 /*
 ================
-func_800426A0
+Fld_SpawnEffect
 
 Fills a free record of D_8012DEA8 as kind, from arg3..arg8, and runs the kind's init handler
 with arg1, arg2; D_800D2F8C counts the records made, modulo 40. The record's index, or -1 when
 none is free
 ================
 */
-s32 func_800426A0( s32 kind, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
+s32 Fld_SpawnEffect( s32 kind, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                    s32 arg7, s32 arg8 )
 {
     unk8012DEA8_t *rec;
@@ -1676,13 +1676,13 @@ s32 func_800426A0( s32 kind, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
     for ( rec = D_8012DEA8, i = 0; i < 40; i++, rec++ ) {
         if ( rec->unk_60 == 0 ) {
             rec->unk_60 = kind;
-            rec->unk_30.unk_0.unk_0 = 0;
-            rec->unk_30.unk_0.unk_4 = rec->unk_70 = arg3;
-            rec->unk_30.unk_0.unk_8 = rec->unk_74 = arg4;
-            rec->unk_30.unk_0.unk_C = rec->unk_78 = arg5;
-            rec->unk_30.unk_0.unk_20 = arg6;
-            rec->unk_30.unk_0.unk_26 = arg7;
-            rec->unk_0.unk_26.vx = rec->unk_0.unk_26.vy = rec->unk_0.unk_26.vz = 0;
+            rec->unk_30.body.flags = 0;
+            rec->unk_30.body.x = rec->unk_70 = arg3;
+            rec->unk_30.body.z = rec->unk_74 = arg4;
+            rec->unk_30.body.y = rec->unk_78 = arg5;
+            rec->unk_30.body.dir = arg6;
+            rec->unk_30.body.layer = arg7;
+            rec->unk_0.pos.vx = rec->unk_0.pos.vy = rec->unk_0.pos.vz = 0;
             rec->unk_7C = arg8;
             D_800C7EA4[rec->unk_60].unk_0( rec, arg1, arg2 );
             D_800D2F8C = ( D_800D2F8C + 1 ) % 40;
@@ -1697,13 +1697,13 @@ s32 func_800426A0( s32 kind, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
 
 /*
 ================
-func_800427B8
+Fld_RunEffects
 
 Each frame: counts D_800D2DCC down (with D_800D2CE0 set, on odd VSyncs), runs the update
 handler of every used record of D_8012DEA8 and counts the frame in D_800D261C
 ================
 */
-void func_800427B8( void )
+void Fld_RunEffects( void )
 {
     unk8012DEA8_t *rec;
     s32 i;
@@ -1771,7 +1771,7 @@ D_8012DEA8 records of kind 4 at it (3 on layer 1), 2 six at the offsets D_800C7F
 D_800D2E24 (or 44) at its screen x, and func_8003B964 (fall 0) when it has no falling entry
 ================
 */
-void func_800428E0( unkActorBody_t *body, UnkActor_8003ADE8 *actor, s32 kind )
+void func_800428E0( fldBody_t *body, fldActor_t *actor, s32 kind )
 {
     s32 frames;
     s32 id;
@@ -1784,12 +1784,12 @@ void func_800428E0( unkActorBody_t *body, UnkActor_8003ADE8 *actor, s32 kind )
     s32 i;
 
     sound = 0;
-    x = actor->unk_3C.unk_4;
-    z = actor->unk_3C.unk_8;
-    res = actor->unk_C.unk_10;
-    entry = actor->unk_C.unk_14 + 1;
-    actor->unk_3C.unk_0 &= ~0x2;
-    id = actor - func_8003ADE8( 0 );
+    x = actor->body.x;
+    z = actor->body.z;
+    res = actor->anim.resId;
+    entry = actor->anim.entry + 1;
+    actor->body.flags &= ~0x2;
+    id = actor - Fld_GetActor( 0 );
     frames = 0;
     switch ( kind ) {
     case 1:
@@ -1797,7 +1797,7 @@ void func_800428E0( unkActorBody_t *body, UnkActor_8003ADE8 *actor, s32 kind )
         height = 16;
         sound = 44;
         for ( i = 0; i < 6; i++ ) {
-            func_800426A0( 4, res, entry + i % 2, x, z, body->unk_C - 0x300, -1, body->unk_26, -1 );
+            Fld_SpawnEffect( 4, res, entry + i % 2, x, z, body->y - 0x300, -1, body->layer, -1 );
         }
         break;
     case 2:
@@ -1805,8 +1805,8 @@ void func_800428E0( unkActorBody_t *body, UnkActor_8003ADE8 *actor, s32 kind )
         height = 24;
         sound = 44;
         for ( i = 0; i < 6; i++ ) {
-            func_800426A0( 4, res, entry + i, x + D_800C7F54[i], z, body->unk_C + ( D_800C7F5C[i] << 5 ),
-                           -1, body->unk_26, -1 );
+            Fld_SpawnEffect( 4, res, entry + i, x + D_800C7F54[i], z,
+                             body->y + ( D_800C7F5C[i] << 5 ), -1, body->layer, -1 );
         }
         break;
     case 3:
@@ -1814,37 +1814,37 @@ void func_800428E0( unkActorBody_t *body, UnkActor_8003ADE8 *actor, s32 kind )
         height = 16;
         sound = 44;
         for ( i = 0; i < 6; i++ ) {
-            func_800426A0( 4, res, entry + i % 2, x, z, body->unk_C - 0x300, -1, 1, -1 );
+            Fld_SpawnEffect( 4, res, entry + i % 2, x, z, body->y - 0x300, -1, 1, -1 );
         }
         break;
     case 4:
-        if ( actor->unk_4->unk_C < 0 && !( actor->unk_90 & 0x80000000 ) ) {
-            func_8003B964( actor, x, z, actor->unk_3C.unk_C, body->unk_26, 1 );
+        if ( actor->def->unk_C < 0 && !( actor->flags & 0x80000000 ) ) {
+            func_8003B964( actor, x, z, actor->body.y, body->layer, 1 );
         }
         break;
     case 5:
         frames = 6;
         height = 24;
-        actor->unk_3C.unk_0 |= 0x2;
+        actor->body.flags |= 0x2;
         break;
     case 99:
-        if ( ( actor->unk_90 & 0x100000 ) && actor->unk_4->unk_A != 0 && D_8012D108.unk_0 == NULL ) {
-            func_800500F4( actor->unk_4->unk_A, 0x1E2, actor );
+        if ( ( actor->flags & 0x100000 ) && actor->def->unk_A != 0 && D_8012D108.unk_0 == NULL ) {
+            func_800500F4( actor->def->unk_A, 0x1E2, actor );
         }
-        actor->unk_3C.unk_0 |= 0x2;
+        actor->body.flags |= 0x2;
         break;
     }
     if ( frames != 0 ) {
-        func_800426A0( 1, 0x25A, frames, x, z, body->unk_C - ( height << 5 ), -1, body->unk_26, id );
+        Fld_SpawnEffect( 1, 0x25A, frames, x, z, body->y - ( height << 5 ), -1, body->layer, id );
     }
     if ( D_800D2E24 >= 0 ) {
-        func_800641C0( D_800D2E24, actor->unk_3C.unk_4 - actor->unk_0->unk_C - D_800D3064 / 2 );
+        func_800641C0( D_800D2E24, actor->body.x - actor->layer->scrollX - D_800D3064 / 2 );
         D_800D2E24 = -1;
     } else if ( sound != 0 ) {
-        func_800641C0( sound, actor->unk_3C.unk_4 - actor->unk_0->unk_C - D_800D3064 / 2 );
+        func_800641C0( sound, actor->body.x - actor->layer->scrollX - D_800D3064 / 2 );
     }
-    if ( actor->unk_4->unk_C >= 0 && !( actor->unk_90 & 0x80000000 ) ) {
-        func_8003B964( actor, x, z, actor->unk_3C.unk_C - 0x200, body->unk_26, 0 );
+    if ( actor->def->unk_C >= 0 && !( actor->flags & 0x80000000 ) ) {
+        func_8003B964( actor, x, z, actor->body.y - 0x200, body->layer, 0 );
     }
 }
 
@@ -1858,9 +1858,9 @@ D_801341E8 maps it through D_800C7F64, and tiles of kind 0x7000 (and 0x5000 in m
 outside unk_12) count as 0
 ================
 */
-s32 func_80042D68( unkActorBody_t *body, s32 dx, s32 dz )
+s32 func_80042D68( fldBody_t *body, s32 dx, s32 dz )
 {
-    unk80120280_t   *layer;
+    fldLayer_t      *layer;
     u_long          *attr;
     s32             x;
     s32             z;
@@ -1868,14 +1868,14 @@ s32 func_80042D68( unkActorBody_t *body, s32 dx, s32 dz )
     u16             tile;
     s32             bits;       // the tile's bits 12-14
 
-    x = body->unk_4 + body->unk_18 + dx;
-    z = body->unk_8 + body->unk_1A + dz;
-    layer = &D_80120280[body->unk_26 / 2];
-    x = x < 0 ? layer->unk_8 * 16 + x % ( layer->unk_8 * 16 ) : x;
-    z = z < 0 ? layer->unk_A * 16 + z % ( layer->unk_A * 16 ) : z;
-    tile = layer->unk_20[( ( z + layer->unk_42 ) >> 4 ) % layer->unk_A * layer->unk_8
-                         + ( ( x + layer->unk_40 ) >> 4 ) % layer->unk_8];
-    attr = &layer->unk_28[( tile & 0xFFF ) + layer->unk_1C * (s16)( body->unk_26 % 2 )];
+    x = body->x + body->centreX + dx;
+    z = body->z + body->centreZ + dz;
+    layer = &D_80120280[body->layer / 2];
+    x = x < 0 ? layer->cols * 16 + x % ( layer->cols * 16 ) : x;
+    z = z < 0 ? layer->rows * 16 + z % ( layer->rows * 16 ) : z;
+    tile = layer->cells[( ( z + layer->srcY ) >> 4 ) % layer->rows * layer->cols
+                         + ( ( x + layer->srcX ) >> 4 ) % layer->cols];
+    attr = &layer->attrs[( tile & 0xFFF ) + layer->tileCount * (s16)( body->layer % 2 )];
     if ( x & 8 ) {
         if ( z & 8 ) {
             kind = ( *attr >> 29 ) & 7;
@@ -1895,13 +1895,13 @@ s32 func_80042D68( unkActorBody_t *body, s32 dx, s32 dz )
     if ( kind == 6 ) {
         kind = 7;
     }
-    if ( D_800D2FB4 && body == &D_80133DD8.unk_408->unk_0 ) {
+    if ( D_800D2FB4 && body == &D_80133DD8.leader->body ) {
         bits = tile & 0x7000;
-        if ( D_80133DD8.unk_410->unk_12 ) {
-            if ( D_80133DD8.unk_410->unk_14E == 0 ) {
+        if ( D_80133DD8.player->vehicle ) {
+            if ( D_80133DD8.player->vehicleKind == 0 ) {
                 kind = D_800C7F64[kind];
             }
-            if ( D_80133DD8.unk_410->unk_14E == 2 && ( bits == 0x5000 || bits == 0x7000 ) ) {
+            if ( D_80133DD8.player->vehicleKind == 2 && ( bits == 0x5000 || bits == 0x7000 ) ) {
                 kind = 0;
             }
         } else if ( bits == 0x1000 || bits == 0x7000 ) {
@@ -1924,10 +1924,10 @@ The map row as its own local tz (as func_80043E34's tile coordinates): with the 
 the index the wrapped z sits in the wrong temporary
 ================
 */
-s32 func_80043024( unkGame_t *game, s32 mask, s32 flag )
+s32 func_80043024( gameState_t *game, s32 mask, s32 flag )
 {
-    unkActorBody_t  *body;
-    unk80120280_t   *layer;
+    fldBody_t       *body;
+    fldLayer_t      *layer;
     s32             row;
     s32             dx;
     s32             dz;
@@ -1938,34 +1938,34 @@ s32 func_80043024( unkGame_t *game, s32 mask, s32 flag )
     u32             *attr;
 
     if ( !( D_800D2C50 & 0x60000000 ) ) {
-        body = &game->unk_408->unk_0;
-        row = D_800D2FB4 ? 0 : body->unk_26;
-        layer = game->unk_410->unk_24;
+        body = &game->leader->body;
+        row = D_800D2FB4 ? 0 : body->layer;
+        layer = game->player->layer;
         if ( mask ) {
-            dx = ( rsin( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) * mask >> 8 ) / 4096;
-            dz = -( rcos( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) * mask >> 8 ) / 4096;
-            x = body->unk_4 + body->unk_18 + dx;
-            z = body->unk_8 + body->unk_1A - 4 + dz;
-            x = x < 0 ? layer->unk_8 * 16 + x % ( layer->unk_8 * 16 ) : x;
-            z = z < 0 ? layer->unk_A * 16 + z % ( layer->unk_A * 16 ) : z;
-            tz = ( z + layer->unk_42 ) >> 4;
-            tile = layer->unk_20[tz % layer->unk_A * layer->unk_8
-                                 + ( ( x + layer->unk_40 ) >> 4 ) % layer->unk_8];
-            attr = &layer->unk_28[( tile & 0xFFF ) + layer->unk_1C * ( row % 2 )];
+            dx = ( rsin( (s16)( game->player->dir / 3 ) << 9 ) * mask >> 8 ) / 4096;
+            dz = -( rcos( (s16)( game->player->dir / 3 ) << 9 ) * mask >> 8 ) / 4096;
+            x = body->x + body->centreX + dx;
+            z = body->z + body->centreZ - 4 + dz;
+            x = x < 0 ? layer->cols * 16 + x % ( layer->cols * 16 ) : x;
+            z = z < 0 ? layer->rows * 16 + z % ( layer->rows * 16 ) : z;
+            tz = ( z + layer->srcY ) >> 4;
+            tile = layer->cells[tz % layer->rows * layer->cols
+                                 + ( ( x + layer->srcX ) >> 4 ) % layer->cols];
+            attr = &layer->attrs[( tile & 0xFFF ) + layer->tileCount * ( row % 2 )];
         } else {
-            x = body->unk_4 + body->unk_18;
-            z = body->unk_8 + body->unk_1A - 4;
-            x = x < 0 ? layer->unk_8 * 16 + x % ( layer->unk_8 * 16 ) : x;
-            z = z < 0 ? layer->unk_A * 16 + z % ( layer->unk_A * 16 ) : z;
-            tz = ( z + layer->unk_42 ) >> 4;
-            tile = layer->unk_20[tz % layer->unk_A * layer->unk_8
-                                 + ( ( x + layer->unk_40 ) >> 4 ) % layer->unk_8];
-            attr = &layer->unk_28[( tile & 0xFFF ) + layer->unk_1C * ( row % 2 )];
+            x = body->x + body->centreX;
+            z = body->z + body->centreZ - 4;
+            x = x < 0 ? layer->cols * 16 + x % ( layer->cols * 16 ) : x;
+            z = z < 0 ? layer->rows * 16 + z % ( layer->rows * 16 ) : z;
+            tz = ( z + layer->srcY ) >> 4;
+            tile = layer->cells[tz % layer->rows * layer->cols
+                                 + ( ( x + layer->srcX ) >> 4 ) % layer->cols];
+            attr = &layer->attrs[( tile & 0xFFF ) + layer->tileCount * ( row % 2 )];
             if ( flag ) {
-                game->unk_410->unk_20 = tile & 0xFFF;
-                game->unk_410->unk_14 = tile & 0x7000;
-                game->unk_410->unk_1C = game->unk_410->unk_18;
-                game->unk_410->unk_18 = *attr;
+                game->player->tile = tile & 0xFFF;
+                game->player->unk_14 = tile & 0x7000;
+                game->player->prevAttr = game->player->attr;
+                game->player->attr = *attr;
             }
         }
         D_800D3048 = tile & 0x7000;
@@ -1986,26 +1986,26 @@ The body pointer needs the ternary for row (an if keeps GCC from holding actor +
 register); the map entry and the word's address are locals, as in func_80042D68
 ================
 */
-s32 func_800434BC( UnkActor_8003ADE8 *actor )
+s32 func_800434BC( fldActor_t *actor )
 {
-    unkActorBody_t *body;
-    unk80120280_t *layer;
+    fldBody_t *body;
+    fldLayer_t *layer;
     s32 row;
     s32 x;
     s32 z;
     u16 tile;
     u32 *attr;
 
-    body = &actor->unk_3C;
-    row = D_800D2FB4 ? 0 : body->unk_26;
-    x = body->unk_4 + body->unk_18;
-    layer = actor->unk_0;
-    z = body->unk_8 + body->unk_1A;
-    x = x < 0 ? layer->unk_8 * 16 + x % ( layer->unk_8 * 16 ) : x;
-    z = z < 0 ? layer->unk_A * 16 + z % ( layer->unk_A * 16 ) : z;
-    tile = layer->unk_20[( ( z + layer->unk_42 ) >> 4 ) % layer->unk_A * layer->unk_8
-                         + ( ( x + layer->unk_40 ) >> 4 ) % layer->unk_8];
-    attr = &layer->unk_28[( tile & 0xFFF ) + layer->unk_1C * ( row % 2 )];
+    body = &actor->body;
+    row = D_800D2FB4 ? 0 : body->layer;
+    x = body->x + body->centreX;
+    layer = actor->layer;
+    z = body->z + body->centreZ;
+    x = x < 0 ? layer->cols * 16 + x % ( layer->cols * 16 ) : x;
+    z = z < 0 ? layer->rows * 16 + z % ( layer->rows * 16 ) : z;
+    tile = layer->cells[( ( z + layer->srcY ) >> 4 ) % layer->rows * layer->cols
+                         + ( ( x + layer->srcX ) >> 4 ) % layer->cols];
+    attr = &layer->attrs[( tile & 0xFFF ) + layer->tileCount * ( row % 2 )];
     return *attr;
 }
 
@@ -2017,19 +2017,19 @@ The tile under the centre of the actor's extent: the low 12 bits of its layer's 
 with a place left of or above the map wrapped around it
 ================
 */
-s32 func_80043668( UnkActor_8003ADE8 *actor )
+s32 func_80043668( fldActor_t *actor )
 {
-    unk80120280_t *layer;
+    fldLayer_t *layer;
     s32 x;
     s32 z;
 
-    x = actor->unk_3C.unk_4 + actor->unk_3C.unk_18;
-    layer = actor->unk_0;
-    z = actor->unk_3C.unk_8 + actor->unk_3C.unk_1A;
-    x = x < 0 ? layer->unk_8 * 16 + x % ( layer->unk_8 * 16 ) : x;
-    z = z < 0 ? layer->unk_A * 16 + z % ( layer->unk_A * 16 ) : z;
-    return layer->unk_20[( ( z + layer->unk_42 ) >> 4 ) % layer->unk_A * layer->unk_8
-                         + ( ( x + layer->unk_40 ) >> 4 ) % layer->unk_8] & 0xFFF;
+    x = actor->body.x + actor->body.centreX;
+    layer = actor->layer;
+    z = actor->body.z + actor->body.centreZ;
+    x = x < 0 ? layer->cols * 16 + x % ( layer->cols * 16 ) : x;
+    z = z < 0 ? layer->rows * 16 + z % ( layer->rows * 16 ) : z;
+    return layer->cells[( ( z + layer->srcY ) >> 4 ) % layer->rows * layer->cols
+                         + ( ( x + layer->srcX ) >> 4 ) % layer->cols] & 0xFFF;
 }
 
 /*
@@ -2043,10 +2043,10 @@ those of kinds 1 and 7; else by unk_14E 0 maps them through D_800C7F64, 1 (once 
 reached D_800C75E8[1][2]) clears all but kind 3, 2 those of kinds 5 and 7
 ================
 */
-void func_800437C0( unkActorBody_t *body, s32 x, s32 z )
+void func_800437C0( fldBody_t *body, s32 x, s32 z )
 {
-    unk80120280_t   *layer;
-    unk801341E8_t   *pl;
+    fldLayer_t      *layer;
+    fldPlayer_t     *pl;
     s32             row;
     s32             tx;
     s32             tz;
@@ -2058,34 +2058,34 @@ void func_800437C0( unkActorBody_t *body, s32 x, s32 z )
     u32             *attr;
     u16             kind;
 
-    row = D_800D2FB4 ? 0 : body->unk_26;
+    row = D_800D2FB4 ? 0 : body->layer;
     layer = &D_80120280[row / 2];
-    tz = ( z + layer->unk_42 ) / 16 - 1;
-    tx = ( x + layer->unk_40 ) / 16 - 1;
+    tz = ( z + layer->srcY ) / 16 - 1;
+    tx = ( x + layer->srcX ) / 16 - 1;
     if ( tz < 0 ) {
-        tz = layer->unk_A + tz % layer->unk_A;
+        tz = layer->rows + tz % layer->rows;
     }
     if ( tx < 0 ) {
-        tx = layer->unk_8 + tx % layer->unk_8;
+        tx = layer->cols + tx % layer->cols;
     }
     for ( cz = tz, i = 0; i < 3; i++ ) {
         for ( cx = tx, j = 0; j < 3; j++ ) {
-            tile = layer->unk_20[cz * layer->unk_8 + cx];
-            attr = &layer->unk_28[( tile & 0xFFF ) + layer->unk_1C * ( row % 2 )];
+            tile = layer->cells[cz * layer->cols + cx];
+            attr = &layer->attrs[( tile & 0xFFF ) + layer->tileCount * ( row % 2 )];
             D_80134B58[i * 2][j * 2] = ( *attr >> 20 ) & 7;
             D_80134B58[i * 2][j * 2 + 1] = ( *attr >> 23 ) & 7;
             D_80134B58[i * 2 + 1][j * 2] = ( *attr >> 26 ) & 7;
             D_80134B58[i * 2 + 1][j * 2 + 1] = *attr >> 29;
             cx++;
-            cx %= layer->unk_8;
+            cx %= layer->cols;
         }
         cz++;
-        cz %= layer->unk_A;
+        cz %= layer->rows;
     }
-    if ( D_800D2FB4 && body == &D_80133DD8.unk_408->unk_0 ) {
-        pl = D_80133DD8.unk_410;
-        if ( pl->unk_12 ) {
-            switch ( pl->unk_14E ) {
+    if ( D_800D2FB4 && body == &D_80133DD8.leader->body ) {
+        pl = D_80133DD8.player;
+        if ( pl->vehicle ) {
+            switch ( pl->vehicleKind ) {
             case 0:
                 for ( i = 0; i < 6; i++ ) {
                     for ( j = 0; j < 6; j++ ) {
@@ -2099,50 +2099,50 @@ void func_800437C0( unkActorBody_t *body, s32 x, s32 z )
                 }
                 for ( cz = tz, i = 0; i < 3; i++ ) {
                     for ( cx = tx, j = 0; j < 3; j++ ) {
-                        kind = layer->unk_20[cz * layer->unk_8 + cx] & 0x7000;
+                        kind = layer->cells[cz * layer->cols + cx] & 0x7000;
                         if ( kind != 0x3000 ) {
                             D_80134B58[i * 2][j * 2] = D_80134B58[i * 2][j * 2 + 1]
                                 = D_80134B58[i * 2 + 1][j * 2]
                                 = D_80134B58[i * 2 + 1][j * 2 + 1] = 0;
                         }
                         cx++;
-            cx %= layer->unk_8;
+            cx %= layer->cols;
                     }
                     cz++;
-        cz %= layer->unk_A;
+        cz %= layer->rows;
                 }
                 break;
             case 2:
                 for ( cz = tz, i = 0; i < 3; i++ ) {
                     for ( cx = tx, j = 0; j < 3; j++ ) {
-                        kind = layer->unk_20[cz * layer->unk_8 + cx] & 0x7000;
+                        kind = layer->cells[cz * layer->cols + cx] & 0x7000;
                         if ( kind == 0x5000 || kind == 0x7000 ) {
                             D_80134B58[i * 2][j * 2] = D_80134B58[i * 2][j * 2 + 1]
                                 = D_80134B58[i * 2 + 1][j * 2]
                                 = D_80134B58[i * 2 + 1][j * 2 + 1] = 0;
                         }
                         cx++;
-            cx %= layer->unk_8;
+            cx %= layer->cols;
                     }
                     cz++;
-        cz %= layer->unk_A;
+        cz %= layer->rows;
                 }
                 break;
             }
         } else {
             for ( cz = tz, i = 0; i < 3; i++ ) {
                 for ( cx = tx, j = 0; j < 3; j++ ) {
-                    kind = layer->unk_20[cz * layer->unk_8 + cx] & 0x7000;
+                    kind = layer->cells[cz * layer->cols + cx] & 0x7000;
                     if ( kind == 0x1000 || kind == 0x7000 ) {
                         D_80134B58[i * 2][j * 2] = D_80134B58[i * 2][j * 2 + 1]
                             = D_80134B58[i * 2 + 1][j * 2]
                             = D_80134B58[i * 2 + 1][j * 2 + 1] = 0;
                     }
                     cx++;
-            cx %= layer->unk_8;
+            cx %= layer->cols;
                 }
                 cz++;
-        cz %= layer->unk_A;
+        cz %= layer->rows;
             }
         }
     }
@@ -2169,9 +2169,9 @@ extent overlaps, picks the new direction by the larger of the two steps (99 for 
 diagonal); -1 for none or no step
 ================
 */
-s32 func_80043E34( unkActorBody_t *body, s32 *dx, s32 *dz )
+s32 func_80043E34( fldBody_t *body, s32 *dx, s32 *dz )
 {
-    unk80120280_t   *layer;
+    fldLayer_t      *layer;
     s32             ret;
     s32             adx;
     s32             adz;
@@ -2198,22 +2198,22 @@ s32 func_80043E34( unkActorBody_t *body, s32 *dx, s32 *dz )
     }
     adx = ABS( *dx );
     adz = ABS( *dz );
-    row = D_800D2FB4 ? 0 : body->unk_26;
-    x = body->unk_4 + body->unk_18 + *dx;
-    z = body->unk_8 + body->unk_1A + *dz + 8;
+    row = D_800D2FB4 ? 0 : body->layer;
+    x = body->x + body->centreX + *dx;
+    z = body->z + body->centreZ + *dz + 8;
     layer = &D_80120280[row / 2];
-    w = layer->unk_8 * 16;
-    h = layer->unk_A * 16;
+    w = layer->cols * 16;
+    h = layer->rows * 16;
     x = x < 0 ? w + x % w : x;
     z = z < 0 ? h + z % h : z;
     func_800437C0( body, x, z );
     tz = z / 16 - 1;
     tx = x / 16 - 1;
     if ( tz < 0 ) {
-        tz = layer->unk_A + tz % layer->unk_A;
+        tz = layer->rows + tz % layer->rows;
     }
     if ( tx < 0 ) {
-        tx = layer->unk_8 + tx % layer->unk_8;
+        tx = layer->cols + tx % layer->cols;
     }
     pz = tz * 16;
     for ( i = 0; i < 6; i++ ) {
@@ -2232,8 +2232,8 @@ s32 func_80043E34( unkActorBody_t *body, s32 *dx, s32 *dz )
                 } else {
                     ddz = -d;
                 }
-                hw = ( body->unk_1C + 8 ) / 2;
-                hd = ( body->unk_1E + 8 ) / 2;
+                hw = ( body->width + 8 ) / 2;
+                hd = ( body->depth + 8 ) / 2;
                 if ( ddx <= hw && ddz <= hd )
                 if ( ddx < hw && ddz < hd ) {
                     switch ( D_80134B58[i][j] ) {
@@ -2317,9 +2317,9 @@ or 5 and more. Mode 0x1 stops the step at the first; 0x2 and 0x4 lengthen the pr
 some directions. The leader is also kept inside D_800D2E88. 1 when the step ends up 0
 ================
 */
-s32 func_80044360( unkActorBody_t *body, s32 *dx, s32 *dz, s32 mode )
+s32 func_80044360( fldBody_t *body, s32 *dx, s32 *dz, s32 mode )
 {
-    unk80120280_t   *layer;
+    fldLayer_t      *layer;
     s32             blocked;
     s32             row;
     s32             off;
@@ -2346,30 +2346,30 @@ s32 func_80044360( unkActorBody_t *body, s32 *dx, s32 *dz, s32 mode )
     if ( ( *dx | *dz ) == 0 ) {
         return 0;
     }
-    row = D_800D2FB4 ? 0 : body->unk_26;
+    row = D_800D2FB4 ? 0 : body->layer;
     off = 8;
-    x = body->unk_4 + body->unk_18 + *dx;
+    x = body->x + body->centreX + *dx;
     layer = &D_80120280[row / 2];
-    z = body->unk_8 + body->unk_1A + *dz + 8;
-    w = layer->unk_8 * 16;
-    h = layer->unk_A * 16;
-    hw = ( body->unk_1C + 8 ) / 2;
-    hd = ( body->unk_1E + 8 ) / 2;
-    if ( body != &D_80133DD8.unk_408->unk_0 ) {
+    z = body->z + body->centreZ + *dz + 8;
+    w = layer->cols * 16;
+    h = layer->rows * 16;
+    hw = ( body->width + 8 ) / 2;
+    hd = ( body->depth + 8 ) / 2;
+    if ( body != &D_80133DD8.leader->body ) {
         if ( mode & 0x2 ) {
-            if ( body->unk_20 == 12 ) {
-                z = body->unk_8 + body->unk_1A + *dz + 10;
+            if ( body->dir == 12 ) {
+                z = body->z + body->centreZ + *dz + 10;
             }
         } else if ( mode & 0x4 ) {
-            if ( body->unk_20 != 0 ) {
-                z = body->unk_8 + body->unk_1A + *dz + 10;
+            if ( body->dir != 0 ) {
+                z = body->z + body->centreZ + *dz + 10;
                 off = 10;
             }
         }
     }
     x = x < 0 ? w + x % w : x;
     z = z < 0 ? h + z % h : z;
-    if ( body == &D_80133DD8.unk_408->unk_0 ) {
+    if ( body == &D_80133DD8.leader->body ) {
         D_800D304E = 0;
         if ( x < D_800D2E88[0] || x >= D_800D2E88[2] || z < D_800D2E88[1] || z >= D_800D2E88[3] ) {
             return blocked;
@@ -2379,14 +2379,14 @@ s32 func_80044360( unkActorBody_t *body, s32 *dx, s32 *dz, s32 mode )
     tz = z / 16 - 1;
     tx = x / 16 - 1;
     if ( tz < 0 ) {
-        tz = layer->unk_A + tz % layer->unk_A;
+        tz = layer->rows + tz % layer->rows;
     }
     if ( tx < 0 ) {
-        tx = layer->unk_8 + tx % layer->unk_8;
+        tx = layer->cols + tx % layer->cols;
     }
     for ( pz = tz * 16, i = 0; i < 6; i++, pz = ( pz + 8 ) % h ) {
         for ( px = tx * 16, j = 0; j < 6; j++, px = ( px + 8 ) % w ) {
-            if ( body == &D_80133DD8.unk_408->unk_0 ) {
+            if ( body == &D_80133DD8.leader->body ) {
                 if ( D_80134B58[i][j] < 5 ) {
                     continue;
                 }
@@ -2394,7 +2394,7 @@ s32 func_80044360( unkActorBody_t *body, s32 *dx, s32 *dz, s32 mode )
                 if ( D_80134B58[i][j] == 6 || D_80134B58[i][j] == 0 ) {
                     continue;
                 }
-                if ( !( body->unk_0 & 0x8 ) && D_80134B58[i][j] < 5 ) {
+                if ( !( body->flags & 0x8 ) && D_80134B58[i][j] < 5 ) {
                     continue;
                 }
             }
@@ -2414,7 +2414,7 @@ s32 func_80044360( unkActorBody_t *body, s32 *dx, s32 *dz, s32 mode )
             }
             // R36: the <= tests are implied by the < tests; retail makes all four
             if ( adx <= hw && adz <= hd && adx < hw && adz < hd ) {
-                if ( body == &D_80133DD8.unk_408->unk_0 && D_80133DD8.unk_410->unk_60.unk_0 == 0
+                if ( body == &D_80133DD8.leader->body && D_80133DD8.player->lift.actor == 0
                      && D_80134B58[i][j] == 5 ) {
                     D_800D304E++;
                     continue;
@@ -2436,10 +2436,10 @@ s32 func_80044360( unkActorBody_t *body, s32 *dx, s32 *dz, s32 mode )
                         *dz += hd - adz;
                     }
                 }
-                x = body->unk_4 + body->unk_18 + *dx;
-                z = body->unk_8 + body->unk_1A + *dz + off;
-                x = x < 0 ? layer->unk_8 * 16 + x % ( layer->unk_8 * 16 ) : x;
-                z = z < 0 ? layer->unk_A * 16 + z % ( layer->unk_A * 16 ) : z;
+                x = body->x + body->centreX + *dx;
+                z = body->z + body->centreZ + *dz + off;
+                x = x < 0 ? layer->cols * 16 + x % ( layer->cols * 16 ) : x;
+                z = z < 0 ? layer->rows * 16 + z % ( layer->rows * 16 ) : z;
             }
         }
     }
@@ -2460,8 +2460,8 @@ unk_14E is 1
 */
 s32 func_800449B0( s32 dx, s32 dz )
 {
-    unk80133EBC_t *leader;
-    UnkActor_8003ADE8 *actor;
+    fldPlace_t *leader;
+    fldActor_t *actor;
     s32 found;
     s32 x;
     s32 z;
@@ -2474,31 +2474,31 @@ s32 func_800449B0( s32 dx, s32 dz )
     s32 hd;
     s32 n;
 
-    leader = D_80133DD8.unk_408;
-    x = leader->unk_0.unk_4 + leader->unk_0.unk_18 + dx;
-    z = leader->unk_0.unk_8 + leader->unk_0.unk_1A + dz;
+    leader = D_80133DD8.leader;
+    x = leader->body.x + leader->body.centreX + dx;
+    z = leader->body.z + leader->body.centreZ + dz;
     n = D_800D2D1C;
     found = 0;
-    if ( D_80133DD8.unk_410->unk_12 && D_80133DD8.unk_410->unk_14E == 1 ) {
-        w = leader->unk_0.unk_1C * 2;
-        d = leader->unk_0.unk_1E * 2;
+    if ( D_80133DD8.player->vehicle && D_80133DD8.player->vehicleKind == 1 ) {
+        w = leader->body.width * 2;
+        d = leader->body.depth * 2;
     } else {
-        w = leader->unk_0.unk_1C;
-        d = leader->unk_0.unk_1E;
+        w = leader->body.width;
+        d = leader->body.depth;
     }
     actor = D_80120350;
     for ( i = 0; i < n; i++, actor++ ) {
-        if ( ( actor->unk_3C.unk_0 & 0x2 ) && ( actor->unk_3C.unk_0 & 0x30001 ) ) {
-            ax = x - ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 );
+        if ( ( actor->body.flags & 0x2 ) && ( actor->body.flags & 0x30001 ) ) {
+            ax = x - ( actor->body.x + actor->body.centreX );
             if ( ax < 0 ) {
-                ax = ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 ) - x;
+                ax = ( actor->body.x + actor->body.centreX ) - x;
             }
-            az = z - ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A );
+            az = z - ( actor->body.z + actor->body.centreZ );
             if ( az < 0 ) {
-                az = ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A ) - z;
+                az = ( actor->body.z + actor->body.centreZ ) - z;
             }
-            hw = ( w + actor->unk_3C.unk_1C ) / 2;
-            hd = ( d + actor->unk_3C.unk_1E ) / 2;
+            hw = ( w + actor->body.width ) / 2;
+            hd = ( d + actor->body.depth ) / 2;
             if ( ax < hw && az < hd ) {
                 found = 1;
                 break;

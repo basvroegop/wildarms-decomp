@@ -39,11 +39,11 @@ void func_8006C864( UnkTmd_800789BC *tmd, u_short x, u_long y, u_short cx, u_sho
 void func_8006CDCC( u_long *ot, u_long *end );     // skips the empty entries of a reverse OT
 void func_8006C95C( UnkTex_8006C95C *tex, s32 tx, s32 ty, s32 cx, s32 cy, s32 tp );
 void func_8006CBB8( UnkTex_8006C95C *tex, u16 tx, u16 ty, s32 cx, s32 cy, s32 tp );
-void func_8006CE70( unk8012CD38_t *view );          // zero rotation and translation, unit scale
+void func_8006CE70( view_t *view );          // zero rotation and translation, unit scale
 void func_8006CE9C( UnkMove_8006C250 *move );
 void func_8006CED0( UnkObj_8008E14C *obj, UnkUnit_80071C48 *unit );    // unk_4C.. = unk_168
 void func_8006CEF4( VECTOR *pos, VECTOR *add );     // pos += add << 8
-void func_8006CF9C( UnkMove_8006C250 *move, unk8012CD38_t *view );   // translation = unk_2C / 256
+void func_8006CF9C( UnkMove_8006C250 *move, view_t *view );   // translation = unk_2C / 256
 s32  func_8006CF34( UnkMove_8006C250 *move, VECTOR *pos );   // unk_2C = pos << 8; implicit int
 s32  func_8006CF68( UnkMove_8006C250 *move, VECTOR *pos );   // unk_1C = pos << 8; implicit int
 s32  func_8006CFF4( UnkMove_8006C250 *move );        // its length in x and z

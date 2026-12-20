@@ -67,7 +67,7 @@ void func_8002EFC0( void );
 // RULE-EXCEPTION: R25, no parameter list: the definition takes s16 dst and src (it sign-extends
 // both on entry), and 33EE8's func_8004EEE8 passes them unextended
 void func_8002F130();
-void func_8002F200( unk80120280_t *rec, s32 i );
+void func_8002F200( fldLayer_t *rec, s32 i );
 void func_8002F250( void );
 void func_8002F2F4( s32 i, s32 state );
 s32  func_8002F328( void );

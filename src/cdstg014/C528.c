@@ -15,12 +15,12 @@ direction
 */
 void func_8015B528( void )
 {
-    UnkActor_8003ADE8 *actor;
+    fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->unk_28 - 1];
-    actor->unk_8E = -1;
-    actor->unk_90 |= 0x40000000;
-    actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
+    actor->timer = -1;
+    actor->flags |= 0x40000000;
+    actor->body.dir = D_8015F634->unk_18->player->dir;
 }
 
 /*
@@ -52,18 +52,18 @@ Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from u
 */
 void func_8015B5D4( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 i;
     s32 id;
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->unk_8.unk_0[i];
+        id = game->party.ids[i];
         if ( id >= 0 ) {
-            if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
-                game->unk_14[id].unk_4 = game->unk_14[id].unk_6;
+            if ( !( game->chars[id].unk_1 & 0x40 ) ) {
+                game->chars[id].hp = game->chars[id].maxHp;
             }
-            game->unk_14[id].unk_8 = game->unk_14[id].unk_A;
+            game->chars[id].mp = game->chars[id].maxMp;
         }
     }
 }
@@ -79,12 +79,12 @@ void func_8015B654( void )
     s32 kind;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        kind = D_8015F634->unk_2C[i].unk_4->unk_A;
+        kind = D_8015F634->unk_2C[i].def->unk_A;
         if ( kind >= 0x2F ) {
-            D_8015F634->unk_2C[i].unk_3C.unk_18 = 0;
-            D_8015F634->unk_2C[i].unk_3C.unk_1A = -4;
-            D_8015F634->unk_2C[i].unk_3C.unk_1C = 16;
-            D_8015F634->unk_2C[i].unk_3C.unk_1E = 16;
+            D_8015F634->unk_2C[i].body.centreX = 0;
+            D_8015F634->unk_2C[i].body.centreZ = -4;
+            D_8015F634->unk_2C[i].body.width = 16;
+            D_8015F634->unk_2C[i].body.depth = 16;
         }
     }
 }
@@ -221,7 +221,7 @@ void func_8015B920( unk800D2D38_t *rec )
         D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = 128;
         D_8015F634->unk_34->unk_A = D_8015F634->unk_34->unk_C = 128;
         D_8015F634->unk_34->unk_E = D_8015F634->unk_34->unk_10 = 128;
-        D_8015F634->unk_1C[0]->unk_0 |= 3;
+        D_8015F634->unk_1C[0]->flags |= 3;
         return;
     }
     rec->unk_14 += 3;
@@ -232,7 +232,7 @@ void func_8015B920( unk800D2D38_t *rec )
     D_8015F634->unk_34->unk_2 = 0x7FFF;
     D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = D_8015F634->unk_34->unk_A =
         D_8015F634->unk_34->unk_C = rec->unk_14 / 16;
-    D_8015F634->unk_1C[0]->unk_0 |= 3;
+    D_8015F634->unk_1C[0]->flags |= 3;
 }
 
 // the handlers main runs, by script argument

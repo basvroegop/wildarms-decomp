@@ -15,7 +15,7 @@
 
 // defined in the unit headers, which main.h includes after this one; the lead block
 // (unk80011420_t) points at both
-typedef struct UnkActor_8003ADE8 UnkActor_8003ADE8;     // 281D4.h
+typedef struct fldActor_s fldActor_t;                   // 281D4.h
 typedef struct unk8012D0B0_t unk8012D0B0_t;             // 13CAC.h
 
 /* Move cur one step toward target, without passing it (invented names, R7): 13CAC's
@@ -36,106 +36,154 @@ typedef struct unk8012D0B0_t unk8012D0B0_t;             // 13CAC.h
         } \
     }
 
-// A GTE view: a rotation, translation and scale and the matrix built from them (placeholder
-// names, R7). Main's is D_8012CD38 (13CAC), which it hands to func_80021644 (10770); the battle
-// records (btl_local.h: UnkObj_8008E14C, UnkPart_80078DB0, UnkModel_800789BC, UnkObj_800A17F0)
-// start with or carry one, and 13CAC's func_80026674..func_800267E4 work on any of them
+// A view (0x4C bytes; invented names, R7): a rotation, translation and scale, and the GTE matrix
+// built from them (RotMatrix, ScaleMatrix, TransMatrix: Gfx_SetView). The field's is D_8012CD38
+// (13CAC), which main hands to Gfx_SetView (10770) each frame; the battle records (btl_local.h:
+// UnkObj_8008E14C, UnkPart_80078DB0, UnkModel_800789BC, UnkObj_800A17F0) start with or carry one,
+// and 13CAC's Gfx_ResetView..Gfx_IsViewMoved work on any of them
 typedef struct {
-    s32     unk_0;                  // unk_4.vz in 24 steps, 0..23
-    SVECTOR unk_4;                  // rotation
-    VECTOR  unk_C;                  // translation
-    VECTOR  unk_1C;                 // scale
-    MATRIX  unk_2C;                 // built from the three
-} unk8012CD38_t;
+    s32     heading;                // rot.vz in 24 steps, 0..23 (4096 / 170; Gfx_SetView)
+    SVECTOR rot;                    // RotMatrix's angles
+    VECTOR  trans;                  // TransMatrix's offset; z is 0x200 at rest (Gfx_ResetView),
+                                    // and Gfx_SetView subtracts D_800D2EE8 from it
+    VECTOR  scale;                  // ScaleMatrix's factors, 0x1000 = 1.0
+    MATRIX  matrix;                 // built from the three
+} view_t;
 
-// one 8-byte tile of a layer's table (unk80120280_t.unk_24, from resource 202; placeholder names,
-// R7)
+// The field's screen in tiles (invented names, R7). The map is drawn as a grid of 16-pixel tiles;
+// 33EE8's Fld_SetViewSize sets the view to FLD_VIEW_COLS x FLD_VIEW_ROWS tiles, or to the large
+// layout's FLD_VIEW_COLS_LARGE x FLD_VIEW_ROWS_LARGE with D_800D2FB4 bit 0x80, and keeps the
+// size in pixels in D_800D3064 x D_800D3066 (11D28.h). The layer drawing (Fld_DrawLayer) draws
+// FLD_VIEW_COLS x FLD_VIEW_ROWS tiles, one more each way while the layer is between tiles, on a
+// grid of FLD_GRID_COLS points a row; the world map wraps (FLD_WORLD_MASK)
+#define FLD_TILE                16      // pixels per tile
+#define FLD_VIEW_COLS           20
+#define FLD_VIEW_ROWS           14
+#define FLD_VIEW_COLS_LARGE     25
+#define FLD_VIEW_ROWS_LARGE     20
+#define FLD_GRID_COLS           22      // FLD_VIEW_COLS + 2: the grid points of a row
+#define FLD_WORLD_MASK          0xFFF   // the world map is 0x1000 pixels each way and wraps: a
+                                        // place or a distance on it is taken & FLD_WORLD_MASK
+
+// One 8-byte tile of a layer's tile set (fldLayer_t.tiles, from resource 202; invented names,
+// R7): where its image is in VRAM, as the POLY_FT4 members it is copied into (Fld_DrawLayer)
 typedef struct {
-    u8      unk_0;
-    u8      unk_1;
-    u16     unk_2;
-    u16     unk_4;
-    u16     unk_6;
-} unkTile_t;
+    u8      u;
+    u8      v;
+    u16     clut;
+    u16     tpage;
+    u16     upper;                  // bits 0-11: the tile drawn over it (0: none); 0x1000: no
+                                    // base tile; 0x6000: the upper tile's kind (0x2000 sorted by
+                                    // depth in D_800E1140); 0x8000: semi-transparent
+} fldTile_t;
 
-/* The two 0x60-byte records at D_80120280 (D_801202E0 is element 1). The 4F968 page 5 test reads
+/* The two 0x60-byte layers at D_80120280 (D_801202E0 is element 1). The 4F968 page 5 test reads
    element 1 through the table (retail keeps &D_80120280[1] for the call). Two: the loops of
-   func_8002775C, func_800272C4 and 1EEF4's func_800365D8 stop at 2, and 0x80120340 is a record
-   of halfwords only (D_80120340, game_state.h), never read as unk_0's word (placeholder names,
-   R7) */
-/* What the unk_38 of a D_80120280 record points at: a flag word and the grid's points. A struct:
-   func_80026674 keeps its loop bound D_800D2D14 in a register across the store, which GCC does
-   only for a member store. 0xB08 bytes: func_800272C4 steps D_801136C0 by that (placeholder
+   Fld_InitLayers, Fld_InitLayerPrims and 1EEF4's Fld_ScrollView stop at 2, and 0x80120340 is a
+   record of halfwords only (D_80120340, game_state.h), never read as flags' word (invented
    names, R7) */
+/* What a layer's grid points at: a flag word and the grid's points. A struct: Gfx_ResetView keeps
+   its loop bound D_800D2D14 in a register across the store, which GCC does only for a member
+   store. 0xB08 bytes: Fld_InitLayerPrims steps D_801136C0 by that (invented names, R7) */
 typedef struct {
-    s32     unk_0;                  // set to 1 by func_80026674 and func_80026980; func_8002A0EC
-                                    // projects the points once after it is set
-    SVECTOR unk_4[352];             // the layer grid's points, a row after the other (as many as
-                                    // the grid has; func_8002A0EC)
+    s32     dirty;                  // set to 1 by Gfx_ResetView and Fld_RedrawLayers;
+                                    // Fld_ProjectLayer projects the points once after it is set
+    SVECTOR pts[352];               // the layer grid's points, FLD_GRID_COLS a row (as many as
+                                    // the grid has; Fld_ProjectLayer)
     u8      unk_B04[0x4];
-} unk80120280Ref_t;
+} fldLayerGrid_t;
 
-/* one of the four 0x50-byte groups of a unk80104748_t (placeholder names, R7) */
+/* one of the four 0x50-byte bars of a fldBorder_t (invented names, R7) */
 typedef struct {
-    POLY_F4         unk_0[2];       // per frame buffer (func_8002775C sets them up)
-    SVECTOR         unk_30[4];      // its corners: func_80027A94 sets their x and y
-} unk80104748Group_t;
+    POLY_F4         poly[2];        // per frame buffer (Fld_InitLayers sets them up)
+    SVECTOR         corners[4];     // Fld_SetLayerBorder sets their x and y
+} fldBorderBar_t;
 
-/* The two 400-byte records at D_80104748, one per D_80120280 record (its unk_34; func_8002775C;
-   placeholder names, R7) */
+/* The two 400-byte records at D_80104748, one per layer (its border; Fld_InitLayers): four bars
+   that Fld_SetLayerBorder lays round a rectangle, the top and bottom one and the two sides
+   (invented names, R7) */
 typedef struct {
-    s16                 unk_0;      // 4, the groups
-    s16                 unk_2;      // 5
-    unk80104748Group_t  unk_4[4];
-    u8                  unk_144[0x4C];
-} unk80104748_t;
+    s16             count;          // 4, the bars
+    s16             unk_2;          // 5
+    fldBorderBar_t  bars[4];
+    u8              unk_144[0x4C];
+} fldBorder_t;
 
+// The layer flags (invented names, R7). The redraw bits come in pairs, bit 0 for frame buffer 0
+// and bit 1 for buffer 1: Fld_UpdateLayers draws a layer into buffer buf while one of
+// LAYERF_DIRTY_BUF << buf is set and then clears them
+#define LAYERF_DIRTY            0x00000003  // redraw in both frame buffers
+#define LAYERF_DIRTY_BUF        0x00000015  // the three redraw bits of buffer 0 (<< buf)
+#define LAYERF_DIRTY_ALL        0x0000003F  // all of them
+#define LAYERF_MOVED            0x00000040  // the view was moved or turned (Gfx_IsViewMoved)
+#define LAYERF_WINDOW_DIRTY_BUF 0x00004000  // redraw the D_8012D288 windows in buffer 0 (<< buf)
+#define LAYERF_WINDOW_DIRTY     0x0000C000  // in both (Fld_RedrawWindows): a
+                                            // bit per frame buffer
+#define LAYERF_WINDOW0          0x00010000  // drawn in D_8012D288 window 0 instead of the screen
+#define LAYERF_WINDOW1          0x00020000  // and in window 1
+#define LAYERF_WINDOWS          0x00030000
+#define LAYERF_FADE_OUT         0x20000000  // the brightness fades to 0, else up to 0x80
+#define LAYERF_SHOWN            0x40000000  // Fld_ShowLayers sets and clears it
+#define LAYERF_ACTIVE           0x80000000  // the map rectangle has this layer
+#define LAYERF_DRAWN            ( LAYERF_ACTIVE | LAYERF_SHOWN )
+
+// A map layer (0x60 bytes; invented names, R7): the tile map of resource -7 drawn over a tile set
+// (resources 202, 203) on the view, scrolled to the party leader (Fld_PlaceLayer)
 typedef struct {
-    u32             unk_0;          // flags; func_8002A488 sets 0xC000
-    unk8012CD38_t   *unk_4;         // the view (func_80027654: D_8012CD38)
-    s16             unk_8;          // from resource -7 (func_80027654)
-    s16             unk_A;
-    s32             unk_C;          // x, set from the view's place (func_80026EF0)
-    s32             unk_10;         // y
-    u16             unk_14;         // the scroll in tiles, x and y (func_8002A83C; func_80027B58,
-    u16             unk_16;         // func_800286F4 and func_80029854 read them with lhu)
-    u16             unk_18;         // x and y shift of the layer grid (func_8002A0EC; func_800286F4
-    u16             unk_1A;         // tests unk_18 against 0)
-    u16             unk_1C;         // from resource 202: the row length of unk_28
-    u8              unk_1E;         // brightness: func_8002A83C fades it by 8 up to 0x80, or
-                                    // down to 0 with flag 0x20000000
+    u32             flags;          // LAYERF_*
+    view_t          *view;          // the view (Fld_LoadLayers: D_8012CD38)
+    s16             cols;           // the map's size in tiles (resource -7's two halfwords);
+    s16             rows;           // places wrap round it (Fld_UpdateLayers, func_80042D68)
+    s32             scrollX;        // the map pixel at the view's top left corner: the leader's
+    s32             scrollY;        // place less half the view (Fld_PlaceLayer)
+    u16             tileX;          // the scroll in tiles, x, y (Fld_UpdateLayers; Fld_DrawLayer,
+    u16             tileY;          // Fld_DrawLayerGlow and Fld_DrawWorldLayer read them with
+                                    // lhu)
+    u16             fineX;          // and the pixels into the tile, 0..15 (Fld_ProjectLayer;
+    u16             fineY;          // Fld_DrawLayer draws a column more while fineX is set)
+    u16             tileCount;      // from resource 202: the tiles in the set, the row length of
+                                    // attrs
+    u8              bright;         // brightness: Fld_UpdateLayers fades it by 8 up to 0x80, or
+                                    // down to 0 with LAYERF_FADE_OUT
     u8              unk_1F;
-    u16             *unk_20;        // the data of resource -7, after its two halfwords
-    unkTile_t       *unk_24;        // the tiles of resource 202, after its two halfwords
-    u32             *unk_28;        // resource 203: a word per tile and row (func_8002F130)
+    u16             *cells;         // the map: a tile id per cell, rows x cols (resource -7 after
+                                    // its two halfwords); bits 0-11 the tile, 0x1000 mirrored,
+                                    // 0x7000 the kind (2D704's func_80042D68)
+    fldTile_t       *tiles;         // the tile set of resource 202, after its two halfwords
+    u32             *attrs;         // resource 203: a word per tile and height level, tileCount
+                                    // words a level (func_8002F130); each quarter tile has a
+                                    // 3-bit attribute at bits 20, 23, 26 and 29 (func_80042D68)
     u8              unk_2C[0x8];
-    unk80104748_t   *unk_34;        // &D_80104748[the record's index] (func_8002775C)
-    unk80120280Ref_t *unk_38;
-    DVECTOR         *unk_3C;        // the screen points of unk_38's grid (func_8002A0EC,
-                                    // func_800286F4)
-    s16             unk_40;         // x and y offset of the rectangle's second part
-    s16             unk_42;         // (func_80026CBC)
-    s16             unk_44;         // the rectangle's nibble for this layer, - 1
+    fldBorder_t     *border;        // &D_80104748[the layer's index] (Fld_InitLayers)
+    fldLayerGrid_t  *grid;
+    DVECTOR         *gridXY;        // the screen points of grid's points (Fld_ProjectLayer,
+                                    // Fld_DrawLayerGlow)
+    s16             srcX;           // where the layer's tiles come from, from the view's place:
+    s16             srcY;           // layer 1 draws the rectangle's second part (Fld_SetupLayer)
+    s16             otPair;         // the rectangle's nibble for this layer, - 1: the layer goes
+                                    // into ot[otPair * 2] and the one after (Fld_AddLayers)
     u8              unk_46[0x9];
-    s8              unk_4F;         // the scroll shift: < 0 right, > 0 left (func_80026EF0)
+    s8              parallax;       // the scroll shift against the rectangle's bounds: < 0 right
+                                    // (slower), > 0 left (faster) (Fld_PlaceLayer)
     u8              unk_50;
     u8              unk_51;
-    s16             unk_52;
-    s16             unk_54;
-    s16             unk_56;
-    s16             unk_58;
-    s16             unk_5A;
-    s16             unk_5C;
+    s16             wrapX;          // the tile column and row the layer repeats from (0: none;
+    s16             wrapY;          // Fld_PlaceLayer, Fld_DrawLayer)
+    s16             accX;           // the leader's moves in 16ths of a pixel, not yet scrolled
+    s16             accY;           // by: a layer with a parallax scrolls by them shifted
+                                    // (1EEF4's Fld_ScrollView)
+    s16             driftX;         // added to accX, accY each frame: the layer drifts
+    s16             driftY;         // (from the rectangle's unk_10, unk_11; Fld_PlaceLayer)
     u8              unk_5E[0x2];
-} unk80120280_t;
+} fldLayer_t;
 
 
 // The menu state: the target of D_800D2C58 (records D_801176B8 for the main menu, D_80117698 for
-// the battle menus; used by 33EE8, 472B0, 6C9EC, 7EDCC, 827E4, 83188, 858BC, 8CCB8; placeholder
-// names, R7)
+// the battle menus; used by 33EE8, 472B0, 6C9EC, 7EDCC, 827E4, 83188, 858BC, 8CCB8; type, icon
+// and slot invented, R7)
 typedef struct {
-    s16     unk_0;
-    s16     unk_2;      // party slot, indexes D_80133DD8.unk_8
+    s16     icon;       // the ring's selected icon, kept while its window is open (7EDCC)
+    s16     slot;       // party slot, indexes D_80133DD8.party
     s16     unk_4;
     s16     unk_6;
     s16     unk_8;
@@ -144,30 +192,33 @@ typedef struct {
     s16     unk_E[3];   // per character id
     s16     unk_14[3];  // per character id
     s16     unk_1A[3];  // per character id
-} unkMenuState_t;
+} menuState_t;
 
-// 8-byte menu records (used by 472B0, 48D0C (func_80059A3C, still asm), 7EDCC); D_800D2C6C points
-// at the current one. .sbss commons: each unit that reaches them through $gp defines them.
+// An icon ring menu (invented names, R7): 8-byte records for the field menu (472B0, 48D0C's
+// func_80059A3C, still asm) and the battle command rings (7EDCC); D_800D2C6C points at the
+// current one. .sbss commons: each unit that reaches them through $gp defines them.
 // Units compiled against loose fields of a record (decision N) hide its extern with a guard
 // (D_800D2DF4_AS_FIELDS in 7EDCC.h, D_800D2E04_/D_800D2E0C_AS_FIELDS in 472B0.h)
 typedef struct {
-    u16 unk_0;                  /* menu state 0..2 (Menu_RunMainMenu switches on it unsigned) */
-    s16 unk_2;                  /* selected icon, 0..5 */
-    s16 unk_4;                  /* blink timer, 0..31 */
-    s16 unk_6;                  /* 7EDCC: a sound id in the low byte, -1 for none */
-} UnkStruct_800D2E04;
+    u16 state;                  /* 0..2 in the field menu (Menu_RunMainMenu switches on it
+                                   unsigned); 7EDCC's rings have more */
+    s16 icon;                   /* the selected icon, 0..5 */
+    s16 blink;                  /* blink timer, 0..31; reset when icon changes */
+    s16 sound;                  /* 7EDCC: a sound id in the low byte, -1 for none */
+} menuRing_t;
 
-// The 0x34-byte character records at D_80133DD8.unk_14, indexed by character id (0..2). A party
-// battle unit's unk_4 (btl_local.h) points at its character's: 33EE8's func_80046EE0 passes its
-// record to func_80046E1C, which finds the unit whose unk_4 it is
+// The 0x34-byte character records at D_80133DD8.chars, indexed by character id (0..2; type and
+// member names invented, R7). A party battle unit's unk_4 (btl_local.h) points at its
+// character's: 33EE8's func_80046EE0 passes its record to func_80046E1C, which finds the unit
+// whose unk_4 it is
 typedef struct {
     u8      unk_0;
     u8      unk_1;      // flags; in battle the first byte of the unit's unk_1D (func_80070600)
-    s16     unk_2;      // level
-    s16     unk_4;      // in battle the unit's unk_C is kept in unk_4/unk_6 and its unk_14 in
-    s16     unk_6;      // unk_8/unk_A (func_800700E4..func_800701A8)
-    s16     unk_8;
-    s16     unk_A;
+    s16     level;
+    s16     hp;         // HP and MP, now and at most: 33EE8 refills them a step at a time
+    s16     maxHp;      // ("Recover HP/battle turn, step"), 48D0C prints them "%4d/%4d"; in
+    s16     mp;         // battle the unit's unk_C is kept in hp/maxHp and its unk_14 in
+    s16     maxMp;      // mp/maxMp (func_800700E4..func_800701A8)
     s16     unk_C;
     s16     unk_E;
     s16     unk_10;
@@ -178,16 +229,17 @@ typedef struct {
     s16     unk_1A;
     s16     unk_1C;
     s16     unk_1E;
-    s32     unk_20;     // from unkLevel_t.unk_0 of the current level
-    s16     unk_24[5];  // per equipment slot: entry id, < 0 for none. [0] negative:
+    s32     exp;        // experience, at most 9999999 (func_800467C4); a level starts at its
+                        // unkLevel_t.unk_0
+    s16     equip[5];   // per equipment slot: entry id, < 0 for none. [0] negative:
                         // func_800829C4 takes its second table (712B4); [1] an entry of
                         // D_800139CC (func_800703AC); [4]: 8B14C tests 0xC5
     u8      unk_2E;     // 1..5, selects the 8ACEC handler
     u8      unk_2F[0x5];
-} unkCharacter_t;
+} gameChar_t;
 
 // Record passed to func_800A8950 (97C70) and func_800461DC (33EE8): nine s16 values from 0x0C,
-// five s16 slots from 0x24 (-1 empty). Its offsets are those of unkCharacter_t; whether it is one
+// five s16 slots from 0x24 (-1 empty). Its offsets are those of gameChar_t; whether it is one
 // is open
 typedef struct {
     u8  unk_0[0xC];
@@ -207,111 +259,124 @@ typedef struct {
 // 2-byte records; every retail user reads both bytes with lbu (33EE8, 6C9EC, 712B4, 858BC, 8CCB8)
 typedef struct {
     u8      unk_0;          // id: the low four bits are its kind (858BC); 0xFF = empty
-    u8      unk_1;          // cost, against the character's unk_8 (func_80098B30)
+    u8      unk_1;          // cost, against the character's mp (func_80098B30)
 } unkList1_t;
 
-// The party: character id per slot (D_80133DD8.unk_8, D_80134BD8, 7EDCC's D_800DD2D8). Copied
+// The party: character id per slot (D_80133DD8.party, D_80134BD8, 7EDCC's D_800DD2D8). Copied
 // as one 12-byte object (func_80093E68, func_800906C8, func_8007E934), so a struct
+// (invented names, R7)
 typedef struct {
-    s32     unk_0[3];
-} unkParty_t;
+    s32     ids[3];
+} gameParty_t;
 
-/* one entry of an actor's animation table (placeholder names, R7) */
+/* one entry of an animation's table (invented names, R7) */
 typedef struct {
-    u16     unk_0;                  // frames
-    u16     unk_2;                  // its first record in section 1 (func_8003B270)
-} unkActorAnimEntry_t;
+    u16     count;                  // frames
+    u16     first;                  // its first frame in section 1 (Fld_SetActorAnim)
+} fldAnimEntry_t;
 
-/* one 4-byte record of section 1 of an actor's animation (placeholder names, R7) */
+/* one frame of an animation, a 4-byte record of section 1 (invented names, R7) */
 typedef struct {
-    u16     unk_0;                  // copied to unkActorAnim_t.unk_18 (func_8003B270)
-    u16     unk_2;                  // its record in section 2 (func_80038DF4)
-} unkActorAnimRec_t;
+    u16     hold;                   // copied to fldAnim_t.hold (Fld_SetActorAnim)
+    u16     part;                   // its record in section 2 (Fld_PickLeaderAnim)
+} fldAnimFrame_t;
 
-/* one 4-byte record of section 2 of an actor's animation (placeholder names, R7) */
+/* one 4-byte record of section 2 of an animation (invented names, R7) */
 typedef struct {
     u16     unk_0;
-    u16     unk_2;                  // its cell in section 3 (func_80038DF4)
-} unkActorAnimPart_t;
+    u16     cell;                   // its cell in section 3 (Fld_PickLeaderAnim)
+} fldAnimPart_t;
 
-/* one 0x1A-byte cell of section 3 of an actor's animation (placeholder names, R7) */
+/* one 0x1A-byte cell of section 3 of an animation: a quad of the sprite sheet (invented names,
+   R7) */
 typedef struct {
-    u8      unk_0;                  // x in the sheet: / 24 the column (func_80038DF4); the u
-    u8      unk_1;                  // bits 5..7: the row; the v
-    u16     unk_2;                  // the clut (func_8002C0F8)
-    u8      unk_4;                  // width and height in the sheet
-    u8      unk_5;
-    u16     unk_6;                  // the tpage
-    DVECTOR unk_8[4];               // the quad's corners around the anchor
-    u8      unk_18;                 // flags: 2 semi-transparent
+    u8      u;                      // x in the sheet: / 24 the column (Fld_PickLeaderAnim); the u
+    u8      v;                      // bits 5..7: the row; the v
+    u16     clut;                   // the clut (func_8002C0F8)
+    u8      w;                      // width and height in the sheet
+    u8      h;
+    u16     tpage;                  // the tpage
+    DVECTOR corners[4];             // the quad's corners around the anchor
+    u8      flags;                  // 2 semi-transparent
     u8      unk_19;
-} unkActorAnimCell_t;
+} fldAnimCell_t;
 
-/* The animation record func_8002B6B4 (13CAC) sets up from a resource of four sections; 281D4's
-   actors hold one at +0xC, the player record D_80132308 at +0x28 (placeholder names, R7) */
+/* An animation (invented names, R7): Fld_InitAnim (13CAC) sets it up from a resource of four
+   sections, func_8002C0F8 steps it and queues its cell as quads; 281D4's actors hold one at
+   +0xC, the player record D_80132308 at +0x28 */
 typedef struct {
-    unkActorAnimEntry_t *unk_0;     // section 0: the animation table
-    unkActorAnimRec_t *unk_4;       // section 1
-    unkActorAnimPart_t *unk_8;      // section 2
-    unkActorAnimCell_t *unk_C;      // section 3
-    s16     unk_10;                 // the resource id
-    s16     unk_12;                 // the base entry (func_8003B270: id % 100)
-    s16     unk_14;                 // the entry of unk_0 playing
-    u16     unk_16;                 // flags: bit 0 the direction (func_80039E78), 0x1000 (1EEF4
-                                    // clears it), 0x2000 set up
-    u16     unk_18;                 // 0x8000: stopped
-    s16     unk_1A;                 // the frame
-    u8      unk_1C;
-    u8      unk_1D;
-    u8      unk_1E;                 // colour r, g, b (0x80 by default, func_8003BADC)
-    u8      unk_1F;
-    u8      unk_20;
-    s8      unk_21;                 // 1, -3 (1EEF4's func_80034914..func_80035238); func_8002C0F8
-                                    // reads it signed
+    fldAnimEntry_t  *entries;       // section 0: the animation table
+    fldAnimFrame_t  *frames;        // section 1
+    fldAnimPart_t   *parts;         // section 2
+    fldAnimCell_t   *cells;         // section 3
+    s16     resId;                  // the resource id
+    s16     baseEntry;              // the base entry (Fld_SetActorAnim: id % 100)
+    s16     entry;                  // the entry of unk_0 playing
+    u16     flags;                  // bit 0 the direction (Fld_FaceActor), 0x2 drawn through the
+                                    // GTE while the view moves, 0x4 in waving strips, 0x1000
+                                    // (1EEF4 clears it), 0x2000 set up and in view
+                                    // (Fld_UpdateActors), 0x4000 / 0x8000 drawn again in
+                                    // D_8012D288 window 0 / 1 (func_8002C0F8)
+    u16     hold;                   // frames left of the frame; 0x8000: stopped
+    s16     frame;                  // the frame of the entry
+    u8      loops;                  // counted down at each stop; func_8002C0F8 returns 1 at 0
+    u8      depth;                  // its D_800E1140 record, depth / 2 (odd: 0x200 deeper)
+    u8      r;                      // colour r, g, b (0x80 by default, func_8003BADC)
+    u8      g;
+    u8      b;
+    s8      wave;                   // 1, -3 (1EEF4's func_80034914..func_80035238): flag 0x4's
+                                    // strips are rows (>= 0) or columns, |wave| pixels each;
+                                    // func_8002C0F8 reads it signed
     s16     unk_22;
     s16     unk_24;
-    SVECTOR unk_26;                 // vx, vy: x and y offsets of the draw area (func_8002E9D8;
-                                    // func_8004C454; func_800365D8); vz copied with them
-                                    // (func_8003DD70); cdstg041's func_80159394 passes the
+    SVECTOR pos;                    // vx, vy: where it is drawn, from the screen's centre
+                                    // (Fld_PlaceAnim: the place less the scroll and half the view,
+                                    // scaled; func_8002E9D8; func_8004C454; Fld_ScrollView); vz
+                                    // copied with them
+                                    // (Fld_DrawActors); cdstg041's func_80159394 passes the
                                     // whole vector by value
     u8      unk_2E[0x2];
-} unkActorAnim_t;
+} fldAnim_t;
 
-// an actor's body (281D4's actors at +0x3C, the character records at D_80133DD8.unk_E4 at +0;
-// placeholder names, R7): its place and extent. One record: the collision test func_80039FEC
-// takes it by address and compares it with each actor's, and func_80034214 / func_80034330
-// (1EEF4) take it with the animation
+// An actor's body (281D4's actors at +0x3C, the character records at D_80133DD8.places at +0;
+// invented names, R7): its place in the world, in pixels (16 to a tile; x and z on the ground,
+// y the height) and its extent. One record: the collision test func_80039FEC takes it by address
+// and compares it with each actor's, and func_80034214 / func_80034330 (1EEF4) take it with the
+// animation
 typedef struct {
-    s32     unk_0;          // flags: 0x2, 0x40, 0x100 (0x102: func_8003B7B4), 0x20000000
-                            // (func_8003B1B0), 0x80000000 (func_8003B068); a character's 0x80
-                            // (472B0, 53710)
-    s32     unk_4;          // x, 16 per tile
-    s32     unk_8;          // z
-    s32     unk_C;
-    s32     unk_10;
-    s32     unk_14;
-    s16     unk_18;         // offsets of the extent's centre (func_80039FEC)
-    s16     unk_1A;
-    s16     unk_1C;         // width and depth
-    s16     unk_1E;
-    s16     unk_20;         // direction (func_8003C6E0)
-    s16     unk_22;
-    s16     unk_24;
-    s16     unk_26;         // layer: actors on other layers do not collide
-} unkActorBody_t;
+    s32     flags;          // 0x1 in view and 0x10000 / 0x20000 in a D_8012D288 window
+                            // (Fld_UpdateActors), 0x2, 0x40, 0x100 (0x102: func_8003B7B4),
+                            // 0x20000000 (func_8003B1B0), 0x80000000 (func_8003B068); a
+                            // character's 0x80 (472B0, 53710)
+    s32     x;
+    s32     z;
+    s32     y;              // the height, up < 0 (2D704's func_8004039C starts it at -0x300);
+                            // drawn y >> 5 above the place (func_80040420)
+    s32     fracX;          // the parts of a step below a pixel, in 4096ths (Fld_MoveActor)
+    s32     fracZ;
+    s16     centreX;        // offsets of the extent's centre (func_80039FEC)
+    s16     centreZ;
+    s16     width;          // the extent's width and depth
+    s16     depth;
+    s16     dir;            // direction, 0..23 (func_8003C6E0)
+    s16     facing;         // the facing the animation shows (Fld_FaceActor)
+    s16     speed;          // per frame, in 256ths of a pixel (Fld_MoveActor)
+    s16     layer;          // the layer; / 2 the D_80120280 record, % 2 the height level of its
+                            // attrs: actors on other layers do not collide
+} fldBody_t;
 
-// The 0x30-byte records at D_80133DD8.unk_E4, by character id (placeholder names, R7): where the
-// character stands. unk_408 points at the party leader's (func_80030058, func_80030A14 form
-// &unk_E4[unk_8.unk_0[0]]), so the records and unk_408's target are one type; its first 0x28
-// bytes are read as an actor's body (the extent at unk_18..unk_1E, the layer at unk_26).
-// func_8003AA14 (281D4) places its actor there, func_80030568 (1EEF4) copies unk_4/unk_8 and
-// unk_20 / 3 to D_80134248..D_80134250, 33EE8 sets them
+// The 0x30-byte records at D_80133DD8.places, by character id (invented names, R7): where the
+// character stands. leader points at the party leader's (func_80030058, Fld_Init form
+// &places[party.ids[0]]), so the records and leader's target are one type; its first 0x28
+// bytes are read as an actor's body (the extent at centreX..depth, the layer).
+// Fld_PlaceActors (281D4) places its actor there, Fld_SetLeader (1EEF4) copies body.x, body.z and
+// body.dir / 3 to D_80134248..D_80134250, 33EE8 sets them
 typedef struct {
-    unkActorBody_t  unk_0;
-    s16             unk_28;         // 1 + the actor touched (func_8003205C), 0 for none
+    fldBody_t       body;
+    s16             touched;        // 1 + the actor touched (func_8003205C), 0 for none
     s16             unk_2A;
     s32             unk_2C;
-} unk80133EBC_t;
+} fldPlace_t;
 
 // the motion in D_8012F9F8 (placeholder names, R7). A struct: func_80034074 sets it through a
 // pointer to it
@@ -322,119 +387,122 @@ typedef struct {
     s32     unk_8;
 } unk8012F9F8Move_t;
 
-// target of D_80133DD8.unk_40C: the 0x20-byte record D_8012F9F8 (func_80030A14 points it there;
+// target of D_80133DD8.unk_40C: the 0x20-byte record D_8012F9F8 (Fld_Init points it there;
 // placeholder names, R7)
 typedef struct {
     u8                  *unk_0;     // a byte script: its start (0xFE loops back to it)
-    u8                  *unk_4;     // the step func_80031010 is on
-    s16                 unk_8;      // frames left in the current step (func_80031010)
+    u8                  *unk_4;     // the step Fld_StepLeaderScript is on
+    s16                 unk_8;      // frames left in the current step (Fld_StepLeaderScript)
     u8                  unk_A[0x2];
     unk8012F9F8Move_t   unk_C;
     s16                 unk_18;
-    s16                 unk_1A;     // 0x1000 = 1 (func_80030A14, func_80033BB0)
+    s16                 unk_1A;     // 0x1000 = 1 (Fld_Init, func_80033BB0)
     s16                 unk_1C;
     u8                  unk_1E[0x2];
 } unk8012F9F8_t;
 
-// one of the eight 0xC-byte records at unk801341E8_t.unk_80 (stepped by 55710's func_80066BBC;
-// placeholder names, R7)
+// one of the eight 0xC-byte records at fldPlayer_t.mode.chars (stepped by 55710's
+// func_80066BBC; invented names, R7)
 typedef struct {
-    char    unk_0[2];       // a one-character text: the character and its NUL (func_80033E4C
+    char    text[2];        // a one-character text: the character and its NUL (func_80033E4C
                             // sets it, func_80066BBC prints it)
-    s16     unk_2;          // frames to wait, < 0 off
+    s16     wait;           // frames to wait, < 0 off
     s16     unk_4;
     s16     unk_6;          // frames left of unk_4's step
     s16     unk_8;
     s16     unk_A;
-} unk801341E8Entry_t;
+} fldPlayerChar_t;
 
-// the dash in unk801341E8_t.unk_58 (invented name, R7). A struct: func_800329B8 reaches all
+// the dash in fldPlayer_t.dash (invented names, R7). A struct: func_800329B8 reaches all
 // four halfwords through a pointer to it
 typedef struct {
-    s16     unk_0;          // 0 off, 1 building up, 2 slowing down
-    s16     unk_2;          // its stage: 1 started, 2 or 3 running at speed
-    s16     unk_4;          // its speed, up to D_800D2D16
-    s16     unk_6;          // the direction it runs in
-} unk801341E8Dash_t;
+    s16     state;          // 0 off, 1 building up, 2 slowing down
+    s16     stage;          // its stage: 1 started, 2 or 3 running at speed
+    s16     speed;          // its speed, up to D_800D2D16
+    s16     dir;            // the direction it runs in
+} fldDash_t;
 
-// the actor the player carries, unk801341E8_t.unk_60 (invented name, R7). A struct:
+// the actor the player carries, fldPlayer_t.lift (invented names, R7). A struct:
 // func_8003214C reaches it through a pointer to it
 typedef struct {
-    s16     unk_0;          // the actor's id + 1 (func_8003205C), negated once grabbed
-    s16     unk_2;          // its state, 1..6 (func_8003214C)
-    s16     unk_4;          // frames of the state
+    s16     actor;          // the actor's id + 1 (func_8003205C), negated once grabbed
+    s16     state;          // its state, 1..6 (func_8003214C)
+    s16     timer;          // frames of the state
     s16     unk_6;
-    s32     unk_8;          // x and z distance from the leader
-    s32     unk_C;
-    s32     unk_10;         // its height, up to 23
-} unk801341E8Lift_t;
+    s32     dx;             // x and z distance from the leader
+    s32     dz;
+    s32     height;         // its height, up to 23
+} fldLift_t;
 
-// the knock-back in unk801341E8_t.unk_74 (placeholder names, R7). A struct: func_80033134 reads
-// its unk_0 through a pointer to it
+// the knock-back in fldPlayer_t.knock (invented names, R7). A struct: func_80033134 reads
+// its state through a pointer to it
 typedef struct {
-    s16     unk_0;          // 1 or -1 while it starts, then 2 or -2 (func_800333DC)
-    s16     unk_2;          // the player's direction before it, restored by func_80033300
-    s32     unk_4;          // its speed, by 2 a frame
-} unk801341E8Knock_t;
+    s16     state;          // 1 or -1 while it starts, then 2 or -2 (func_800333DC)
+    s16     prevDir;        // the player's direction before it, restored by func_80033300
+    s32     speed;          // its speed, by 2 a frame
+} fldKnock_t;
 
-// the record at unk801341E8_t.unk_7E (placeholder names, R7): the mode and the eight
+// the record at fldPlayer_t.mode (invented names, R7): the mode and the eight
 // one-character records it runs. 1EEF4's func_80033FA0 and 55710's func_80066BBC keep a pointer to
-// +0x7E and reach both from it. 472B0 and 546B4 test unk_7C and this unk_0 together for 0, which
+// +0x7E and reach both from it. 472B0 and 546B4 test unk_7C and this state together for 0, which
 // GCC merges into one word compare
 typedef struct {
-    s16                 unk_0;      // the mode: 3 runs the records (func_80033FA0, func_80034048)
-    unk801341E8Entry_t  unk_2[8];
-} unk801341E8Mode_t;
+    s16                 state;      // the mode: 3 runs the records (func_80033FA0, func_80034048)
+    fldPlayerChar_t     chars[8];
+} fldPlayerMode_t;
 
-// the action the player record runs at unk801341E8_t.unk_14A (placeholder names, R7): started by
+// the action the player record runs at fldPlayer_t.act (invented names, R7): started by
 // func_8004AA90, stepped by func_8004AB98, which reaches both halves through a pointer to it
 typedef struct {
-    s16     unk_0;          // its state: 0 none, 1 starting; -1, -2 running; 2, 3 ending
-    s16     unk_2;          // its kind, 0..11 (func_8004AB98 switches on it; 2 and 6 hold the
+    s16     state;          // its state: 0 none, 1 starting; -1, -2 running; 2, 3 ending
+    s16     kind;           // its kind, 0..11 (func_8004AB98 switches on it; 2 and 6 hold the
                             // player, 9 holds the script starts)
-} unk801341E8Act_t;
+} fldAct_t;
 
-// The 0x150-byte player record D_80132308, the target of D_80133DD8.unk_410 (func_80030058 points
-// it there; it ends at 55710's D_80132458; placeholder names, R7). func_80058A08 and
-// Menu_RunMainMenu test unk_60 to unk_14A
+// The 0x150-byte player record D_80132308, the target of D_80133DD8.player (Fld_Init points it
+// there; it ends at 55710's D_80132458; invented names, R7): the party leader's state on the field
+// besides its place (D_80133DD8.leader). func_80058A08 and Menu_RunMainMenu test lift to act
 typedef struct {
-    s16                 unk_0;      // direction, 0..23 (func_80033BEC)
+    s16                 dir;        // direction, 0..23 (func_80033BEC)
     s16                 unk_2;
-    s32                 unk_4;      // the step x and z of the frame (func_800659B0)
-    s32                 unk_8;
-    s16                 unk_C;      // x and z in tiles: unk_408's unk_4, unk_8 / 16
-    s16                 unk_E;      // (func_80030A14)
+    s32                 stepX;      // the step x and z of the frame (func_800659B0)
+    s32                 stepZ;
+    s16                 tileX;      // x and z in tiles: leader's x, z / 16
+    s16                 tileZ;      // (Fld_Init)
     s16                 unk_10;
-    s16                 unk_12;
+    s16                 vehicle;    // 1 + the actor the party rides, 0 on foot; negated while it
+                                    // flies (Fld_PickLeaderAnim, 1EEF4's func_800313FC)
     s32                 unk_14;
-    s32                 unk_18;     // the attribute word of the tile it stands on
+    s32                 attr;       // the attribute word of the tile it stands on
                                     // (func_80043024)
-    s32                 unk_1C;     // and the one before it (func_80043024)
-    s32                 unk_20;     // the tile it stands on (func_800374A0)
-    unk80120280_t       *unk_24;    // the layer record of the map (func_80026EF0, func_8002F42C)
-    unkActorAnim_t      unk_28;
-    unk801341E8Dash_t   unk_58;
-    unk801341E8Lift_t   unk_60;
-    unk801341E8Knock_t  unk_74;
-    s16                 unk_7C;     // func_80031010
-    unk801341E8Mode_t   unk_7E;
-    s16                 unk_E0;
+    s32                 prevAttr;   // and the one before it (func_80043024)
+    s32                 tile;       // the tile it stands on (Fld_RunPlayer)
+    fldLayer_t          *layer;     // the layer of the map it walks on (Fld_PlaceLayer,
+                                    // func_8002F42C): the one the camera follows
+    fldAnim_t           anim;
+    fldDash_t           dash;
+    fldLift_t           lift;
+    fldKnock_t          knock;
+    s16                 unk_7C;     // Fld_StepLeaderScript
+    fldPlayerMode_t     mode;
+    s16                 unk_E0;     // the jump (func_80033600)
     s16                 unk_E2;
     s32                 unk_E4;
-    s16                 unk_E8;
+    s16                 unk_E8;     // the bounce (func_800338E8)
     s16                 unk_EA;
     s32                 unk_EC;
     s16                 unk_F0;
-    s16                 unk_F2;
+    s16                 unk_F2;     // a map change in five states (func_800349A4)
     s16                 unk_F4;
     s16                 unk_F6;
     s16                 unk_F8;
     u8                  unk_FA[0x2];
-    unk8012CD38_t       unk_FC;     // a copy of the layer's view (func_800387CC)
+    view_t              view;       // a copy of the layer's view (Fld_RunFrame)
     s16                 unk_148;
-    unk801341E8Act_t    unk_14A;
-    s16                 unk_14E;
-} unk801341E8_t;
+    fldAct_t            act;
+    s16                 vehicleKind; // which of the three vehicles (D_80133DD8.vehicles), while
+                                     // vehicle is set
+} fldPlayer_t;
 
 // 4-byte entries at D_80133DD8.unk_414, indexed by the arg2 of the 8B14C handlers (used by
 // 6C9EC, 858BC, 8B14C)
@@ -444,42 +512,45 @@ typedef struct {
     u8  unk_2[0x2];
 } UnkEntry_801341EC;
 
-// the three 0xC-byte records at D_80133DD8.unk_440 (= D_80134218; func_800349A4 and
-// func_8003A850 read them; placeholder names, R7)
+// A vehicle (invented names, R7): the three 0xC-byte records at D_80133DD8.vehicles
+// (= D_80134218), indexed by the player's vehicleKind, which is the vehicle actor's definition
+// unk_6 (func_8004FCD8). On a world map Fld_PlaceActors places the vehicle actor of each placed
+// one (Fld_PlaceVehicle); getting off stores the actor's place back (1EEF4)
 typedef struct {
-    u8      unk_0;
-    u8      unk_1;
-    s16     unk_2;
-    s32     unk_4;
-    s32     unk_8;
-} UnkStruct_80134218;
+    u8      placed;         // the script's state (func_8004FCD8); not 0: on the world map
+    u8      maxLevel;       // vehicle 1's highest flight level (D_800D2E2C, 1EEF4)
+    s16     dir;
+    s32     x;
+    s32     z;
+} gameVehicle_t;
 
-// The game state at D_80133DD8. Its members are reached only as members (R2): the symbols
-// D_80133DE0, D_80133DEC, D_80133EBC.., D_80133F4C, D_8013404C, D_801341E0, D_801341E8,
-// D_801341EC, D_801341F8, D_80134208, D_8013420C, D_80134212 and D_80134218.. that the asm still
-// uses are addresses inside it. Member addressing is also what
-// retail shows: 48D0C's frames need it (the separate D_80133DE0 spelling leaves GCC one stack
-// slot short), and 55710/83188 reach unk_8 and unk_420 from one base
+// The game state at D_80133DD8 (type and member names invented, R7). Its members are reached only
+// as members (R2): the symbols D_80133DE0, D_80133DEC, D_80133EBC.., D_80133F4C, D_8013404C,
+// D_801341E0, D_801341E8, D_801341EC, D_801341F8, D_80134208, D_8013420C, D_80134212 and
+// D_80134218.. that the asm still uses are addresses inside it. Member addressing is also what
+// retail shows: 48D0C's frames need it (the separate D_80133DE0 spelling leaves GCC one stack slot
+// short), and 55710/83188 reach party and unk_420 from one base
 typedef struct {
-    s32                 unk_0;          // play time in frames: counted up by the VSync callback
+    s32                 playTime;       // in frames: counted up by the VSync callback
                                         // (func_800213D8), up to 0x14996FE (just under 100 hours at
                                         // 60 Hz)
     s16                 unk_4;          // cleared for a new game (func_80030058, sh)
     s16                 unk_6;          // 4F968 page 9: the entry the cursor starts on; 62670
                                         // sets it
-    unkParty_t          unk_8;          // the party (= D_80133DE0)
-    unkCharacter_t      unk_14[3];      // per character id (= D_80133DEC)
+    gameParty_t         party;          // the party (= D_80133DE0)
+    gameChar_t          chars[3];       // per character id (= D_80133DEC)
     u8                  unk_B0[0x34];
-    unk80133EBC_t       unk_E4[3];      // per character id (= D_80133EBC)
+    fldPlace_t          places[3];      // per character id (= D_80133EBC)
     u8                  unk_174[0x100]; // per entry id, indexes D_80012B18 (= D_80133F4C)
     u8                  unk_274[0x100]; // kept in step with unk_174 (= D_8013404C)
     unkList0_t          unk_374[8];     // character 0
     unkList1_t          unk_3A4[16];    // character 1
     u8                  unk_3C4[64];    // character 2; entry ids, 0xFF = empty
-    s32                 unk_404;        // money? 97C70 pays and charges it, capped at 9999999
-    unk80133EBC_t       *unk_408;       // the party leader's unk_E4 record (= D_801341E0)
+    s32                 gella;          // the money ("Gella"): 97C70 pays and charges it, capped
+                                        // at 9999999
+    fldPlace_t          *leader;        // the party leader's places record (= D_801341E0)
     unk8012F9F8_t       *unk_40C;       // D_8012F9F8 (= D_801341E4)
-    unk801341E8_t       *unk_410;       // (= D_801341E8)
+    fldPlayer_t         *player;        // the player record D_80132308 (= D_801341E8)
     UnkEntry_801341EC   unk_414[3];     // per party slot (= D_801341EC; 858BC reads [2] as
                                         // D_801341F4)
     s32                 unk_420[3];     // character id per slot, in the order func_80093E68
@@ -490,18 +561,29 @@ typedef struct {
     u16                 unk_432;        // (= D_8013420A; 55710)
     s16                 unk_434[3];     // per character id (= D_8013420C; 1EEF4, 515FC)
     s16                 unk_43A[3];     // per character id (= D_80134212; 1EEF4, 33EE8)
-    UnkStruct_80134218  unk_440[3];     // (= D_80134218)
+    gameVehicle_t       vehicles[3];    // (= D_80134218)
     s32                 unk_464;        // (= D_8013423C..D_80134244; 33EE8's func_80050014
     s32                 unk_468;        // stores them)
     s32                 unk_46C;
     s32                 unk_470;        // the new leader's x, z and direction / 3
-    s32                 unk_474;        // (= D_80134248..D_80134250; func_80030568). Members:
-    s32                 unk_478;        // retail loads unk_E4[id] after each store to them, as
+    s32                 unk_474;        // (= D_80134248..D_80134250; Fld_SetLeader). Members:
+    s32                 unk_478;        // retail loads places[id] after each store to them, as
                                         // GCC does only for a member of the same object
-} unkGame_t;
+} gameState_t;
 
-// Settings block at 0x80134268 (the 4F968 menu pages edit it; used by 11D28, 12B34, 13CAC, 41554,
-// 4F968, 55710, ...). Its start is not known: 0x80134250 is also referenced
+// The screen (invented names, R7): func_8002298C (11D28) sets the frame buffers to SCREEN_W x
+// SCREEN_H (D_80134268.screenW, screenH). The GTE's screen centre is SCREEN_CENTRE_X,
+// SCREEN_CENTRE_Y, moved by the settings' screen offset (Gfx_SetScreenOffset), and the sprite
+// placement of 13CAC (func_8002B7E8, func_8002BBAC) puts a place (0, 0) there too. Y 120 is the
+// centre of 240 lines, not of SCREEN_H
+#define SCREEN_W                320
+#define SCREEN_H                232
+#define SCREEN_CENTRE_X         160
+#define SCREEN_CENTRE_Y         120
+
+// The settings block at 0x80134268 (the 4F968 menu pages edit it; used by 11D28, 12B34, 13CAC,
+// 41554, 4F968, 55710, ...; invented names, R7). Its start is not known: 0x80134250 is also
+// referenced
 typedef struct {
     u8  unk_0;                      // page 2 choice
     u8  unk_1;                      // page 1 choice
@@ -510,11 +592,11 @@ typedef struct {
     u8  unk_4;                      // D_800D2F5C / 3600
     u8  unk_5;                      // D_800D2F5C % 3600 / 60
     s16 unk_6;
-    s16 unk_8;                      // clamped to -32..32 on page 5
-    s16 unk_A;                      // clamped to -32..32 on page 5
-    s16 unk_C;
-    s16 unk_E;
-} UnkStruct_80134268;
+    s16 screenX;                    // the screen offset: -32..32 on page 5; every screen
+    s16 screenY;                    // position is moved by it (Gfx_SetScreenOffset, func_8002A6F4)
+    s16 screenW;                    // the frame buffers' size, SCREEN_W x SCREEN_H
+    s16 screenH;                    // (func_8002298C); buffer 1 is screenH lines down
+} gameSettings_t;
 
 // one script variable of D_8010DFB8: a number, or a pointer the script or the menus put there
 // (placeholder names, R7)
@@ -577,27 +659,27 @@ typedef struct {
     s32             unk_194;        // 74684's D_8010E14C: counted by func_80086880
 } unk8010DFB8Ext_t;
 
-// one axis of the screen shake in D_80120240 (placeholder names, R7): an index into the shake
-// offsets that func_8002B368 counts down and restarts. A union: func_8002B368 tests both halves
-// as one word for 0 and reads and writes them as halfwords
+// one axis of the screen shake in D_80120240 (invented names, R7): an index into the shake
+// offsets that Fld_StepViewMotion counts down and restarts. A union: Fld_StepViewMotion tests both
+// halves as one word for 0 and reads and writes them as halfwords
 typedef union {
     struct {
-        s16 unk_0;          // indexes D_800C7620, counted down to 0
-        s16 unk_2;          // what it restarts from
+        s16 step;           // indexes the offsets (D_800C7620), counted down to 0
+        s16 start;          // what it restarts from
     }       half;
     s32     word;           // both halves at once
-} unkShake_t;
+} fldShake_t;
 
-// The screen shake and offset state at D_80120240 (used by 11D28, 13CAC, 1EEF4, 33EE8;
-// placeholder names, R7). One object: func_8002B368 (13CAC) reaches its start from the address
-// of unk_1C, and func_8002775C clears it member by member
+// The view's motion and the screen shake at D_80120240 (used by 11D28, 13CAC, 1EEF4, 33EE8;
+// invented names, R7). One object: Fld_StepViewMotion (13CAC) reaches its start from the address
+// of shakeX, and Fld_InitLayers clears it member by member
 typedef struct {
-    VECTOR  unk_0;          // moves the view each frame (func_8002B368: func_800267A8)
-    SVECTOR unk_10;         // turns the view each frame (func_80026770)
-    s8      *unk_18;        // the shake offsets (D_800C7620; func_8002298C)
-    unkShake_t unk_1C;      // the x shake (func_80022D28)
-    unkShake_t unk_20;      // the y shake
-} unk80120240_t;
+    VECTOR  move;           // moves the view each frame (Fld_StepViewMotion: Gfx_MoveView)
+    SVECTOR turn;           // turns the view each frame (Gfx_TurnView)
+    s8      *offsets;       // the shake offsets (D_800C7620; func_8002298C)
+    fldShake_t shakeX;      // the x shake: the GTE screen offset (Gfx_SetScreenOffset)
+    fldShake_t shakeY;      // the y shake
+} fldMotion_t;
 
 // The colour fade at D_8011FB28 (used by 13CAC, 33EE8, 9EC7C; placeholder names, R7): three
 // components, each as a current value and a target, set from the map's rectangles
@@ -622,7 +704,7 @@ typedef struct {
     s32     unk_4;          // the last direction (a D_800C7724 entry)
     s16     unk_8;          // x
     s16     unk_A;          // z
-    s16     unk_C;          // x and z again: what func_8003C320 aims at
+    s16     unk_C;          // x and z again: what Fld_Direction8 aims at
     s16     unk_E;
 } unk8011FB08_t;
 
@@ -641,21 +723,21 @@ typedef struct {
 
 // target of D_8012D108.unk_28: the map's header (placeholder names, R7)
 typedef struct {
-    u8      unk_0;          // passed to func_8004BB0C (func_8004BD4C)
+    u8      unk_0;          // passed to Fld_SetViewSize (func_8004BD4C)
     u8      unk_1;          // words per entry of a layer's unk_28 (func_8002F130)
     u8      unk_2;          // nonzero: the map has resource -4's second part (func_8004BBE4)
     s8      unk_3[3];       // per party slot: the character id a new party starts with, < 0
-                            // for none (func_80030A14)
+                            // for none (Fld_Init)
     u8      unk_6[3];       // per character id: the actor kind of a character not in the party
-                            // (func_8003AA14)
-    u8      unk_9;          // func_8003AA14, func_800374A0, func_8004F618
+                            // (Fld_PlaceActors)
+    u8      unk_9;          // Fld_PlaceActors, Fld_RunPlayer, func_8004F618
     u16     unk_A;          // copied to D_80134248..D_80134250 (func_8004BD4C)
     u16     unk_C;
     u16     unk_E;
     u8      unk_10;         // 4A38C tests it for 0
 } unk8012D130_t;
 
-// the 0x1A-byte records D_8012D108.unk_2C points at, 64 of them (func_80026A40; placeholder
+// the 0x1A-byte records D_8012D108.unk_2C points at, 64 of them (Fld_FindRect; placeholder
 // names, R7): a tile rectangle unk_0..unk_4, unk_2..unk_6 (with bits 12-15 set, unk_4 and unk_6
 // are a width and height past unk_0, unk_2) and a second one at unk_A, unk_C
 typedef struct {
@@ -664,17 +746,17 @@ typedef struct {
     s16     unk_4;
     s16     unk_6;
     u16     unk_8;          // nibbles: 4-7 the second rectangle, 8-11 func_8002FB14, 12-15
-                            // D_800D3014 (0: 15); func_80026CBC picks one by its arg1
+                            // D_800D3014 (0: 15); Fld_SetupLayer picks one by its arg1
     u16     unk_A;
     u16     unk_C;
-    u8      unk_E;          // func_80026EF0
+    u8      unk_E;          // Fld_PlaceLayer
     u8      unk_F;
     s8      unk_10;
     s8      unk_11;
     u8      unk_12;
     u8      unk_13;
-    u16     unk_14;         // a 15-bit colour (func_80026CBC passes it to func_800268DC)
-    u8      unk_16;         // three bytes copied to D_8011FB28.unk_6..unk_10 (func_80026CBC,
+    u16     unk_14;         // a 15-bit colour (Fld_SetupLayer passes it to func_800268DC)
+    u8      unk_16;         // three bytes copied to D_8011FB28.unk_6..unk_10 (Fld_SetupLayer,
     u8      unk_17;         // func_8002DCFC)
     u8      unk_18;
     s8      unk_19;         // func_800657C8 returns it for record D_800D2FC0
@@ -697,11 +779,11 @@ typedef struct {
 // An actor definition (0x12 bytes): the map's records at D_8012D108.unk_3C, one per actor kind;
 // an actor's unk_4 points at its own (used by 281D4, 33EE8, 472B0, 10770; placeholder names, R7)
 typedef struct {
-    s16     unk_0;          // flag ids for func_80050E4C (func_8003A290), < 0 none: unk_0 not
+    s16     unk_0;          // flag ids for func_80050E4C (Fld_SetupActor), < 0 none: unk_0 not
     s16     unk_2;          // set or unk_2 set takes the actor's body flags away
     s16     unk_4;          // the animation: resource 400 + unk_4 / 100, entry unk_4 % 100;
                             // < 0 none
-    s16     unk_6;          // the id func_8003A7D8 and func_8003A998 look for; also the
+    s16     unk_6;          // the id Fld_FindVehicle and func_8003A998 look for; also the
                             // animation once flag unk_0 is set (flag 0x4000)
     u8      unk_8;          // the actor's starting state (unk_8C)
     u8      unk_9;          // its body's unk_24, / 16
@@ -713,8 +795,8 @@ typedef struct {
 } UnkActorDef_800588A4;
 
 // A 0x20-byte actor kind record (placeholder names, R7): the records of file 0xCD, one per kind
-// (func_8003A754), and the party's at D_80019B80 (func_8003A850). func_8003A290 sets an actor's
-// body up from it
+// (Fld_SetupActorKind), and the vehicles' at D_80019B80 (Fld_PlaceVehicle). Fld_SetupActor sets an
+// actor's body up from it
 typedef struct {
     s8      unk_0;          // x in the tile, - 8
     s8      unk_1;          // z in the tile, - 16
@@ -723,7 +805,7 @@ typedef struct {
     u8      unk_4;          // width and depth (unk_1C, unk_1E)
     u8      unk_5;
     u8      unk_6;          // layer (unk_26)
-    s8      unk_7;          // direction (unk_20, unk_22); func_8003A850 sets it
+    s8      unk_7;          // direction (unk_20, unk_22); Fld_PlaceVehicle sets it
     u8      unk_8[0x18];
 } unkActorKind_t;
 
@@ -781,7 +863,7 @@ typedef struct {
 // D_800D2D38 from the map's pointer table), run by the map's exec (func_8002FB14,
 // func_8002FD50; placeholder names, R7)
 typedef struct {
-    unkActorAnim_t  *unk_0;         // its animation, set up again while flag 0x1000 is set
+    fldAnim_t       *unk_0;         // its animation, set up again while flag 0x1000 is set
     s32             unk_4;          // an id; < 0 while off (func_8002FB14)
     s32             unk_8;          // the rest is the map program's (BIN\CDSTG.BIN): the
     s32             unk_C;          // widths of its 127 programs' accesses agree
@@ -867,19 +949,19 @@ typedef struct {
     u32                 unk_10;                             // D_800D2C50 (func_8002FD50)
     u32                 unk_14;                             // func_8002FD50's second argument;
                                                             // main passes it to the handler
-    unkGame_t           *unk_18;                            // D_80133DD8
-    unk80120280_t       *unk_1C[2];                         // D_80120280 and D_801202E0, the two
+    gameState_t         *unk_18;                            // D_80133DD8
+    fldLayer_t          *unk_1C[2];                         // D_80120280 and D_801202E0, the two
                                                             // layer records (func_8002FAA8); the
                                                             // programs index them by a direction
                                                             // / 2 (cdstg067's func_8015FFF4)
     unk800D2D38_t       *unk_24;                            // the record main runs the program for
                                                             // (func_8002FD50)
     s32                 unk_28;                             // D_800D2D1C: actors in unk_2C
-    UnkActor_8003ADE8   *unk_2C;                            // D_80120350
+    fldActor_t          *unk_2C;                            // D_80120350
     s32                 unk_30;                             // D_800D2FC0 (func_8002FD50)
     unk8011FB28_t       *unk_34;                            // D_8011FB28
     unk80120340_t       *unk_38;                            // D_80120340
-    UnkStruct_80134268  *unk_3C;                            // D_80134268
+    gameSettings_t      *unk_3C;                            // D_80134268
     s32                 *unk_40;                            // D_80104570
     unk8010DFB8_t       *unk_44;                            // D_8010DFB8
     unk8012D108_t       *unk_48;                            // D_8012D108
@@ -887,7 +969,7 @@ typedef struct {
     MATRIX              *(*RotMatrix)( SVECTOR *r, MATRIX *m );
     MATRIX              *(*TransMatrix)( MATRIX *m, VECTOR *v );
     MATRIX              *(*ScaleMatrix)( MATRIX *m, VECTOR *v );
-    unk80120240_t       *unk_5C;                            // D_80120240
+    fldMotion_t         *unk_5C;                            // D_80120240
     u32                 unk_60;                             // flags the map program sets; main
                                                             // clears them (func_8002FAA8)
     u32                 *unk_64;                            // D_800D2EE8; the map programs read
@@ -914,17 +996,17 @@ typedef struct {
 } unk8012D228_t;
 
 // the game state and the party
-extern unkGame_t        D_80133DD8;
-extern unk801341E8_t    D_80132308;         // the player record (D_80133DD8.unk_410)
+extern gameState_t    D_80133DD8;
+extern fldPlayer_t      D_80132308;         // the player record (D_80133DD8.player)
 extern unk8012F9F8_t    D_8012F9F8;         // D_80133DD8.unk_40C
-extern unkParty_t       D_80134BD8;         // party list; func_800729F8 (5BA18)
+extern gameParty_t      D_80134BD8;         // party list; func_800729F8 (5BA18)
 extern s16              D_800D2E68;         // party size, entries used in D_80134BD8; a .sbss
                                             // common, defined by each unit that reaches it
                                             // through $gp (472B0, 48D0C, 4A38C, 4E220, 62670,
                                             // 6C9EC, 7D52C, 7EDCC, 827E4, 83188)
 
 // the settings
-extern UnkStruct_80134268 D_80134268;
+extern gameSettings_t   D_80134268;
 extern s32              D_800D2F5C;         // 10770, 1EEF4; seconds, 3599..324000 on page 3
 
 // the script and map block (owner open: .bss)
@@ -945,23 +1027,23 @@ extern u8               D_800D2CAC[2];      // what func_80080B90 (6C9EC) copies
                                             // by 1EEF4 (func_80030058 sets [0] through $gp and
                                             // [1] by symbol, as aspsx does in a common)
 
-// the party leader's last places, x and z (owner open: .bss; 1EEF4's func_80030A14 fills them,
+// the party leader's last places, x and z (owner open: .bss; 1EEF4's Fld_Init fills them,
 // 2D704's func_80040B5C reads them)
 extern s32              D_8012DA28[16];
 extern s32              D_8012DA68[16];
 
-// Three halfwords set by 33EE8's func_8004BD4C (owner open). One object: func_80026674 (13CAC)
+// Three halfwords set by 33EE8's func_8004BD4C (owner open). One object: Gfx_ResetView (13CAC)
 // does not move the load of [1] above its store, func_800313FC (1EEF4) steps all three against
 // a table of 6-byte records (D_800C75E8), and 1EEF4's handlers load [2] after their member
 // stores, as for an array element. func_800313FC moves each one step a frame towards its
 // D_800C75E8 value: [0] by 8, [1] by 1, [2] by 0x40
 extern s16              D_800D2D9C[3];
 
-// An animation record of the .bss (owner open; 1EEF4, 281D4, 33EE8): 1EEF4's func_80030A14 sets
-// it up with func_8002B6B4 (13CAC), and func_80034E3C fades its colour unk_1E..unk_20 down to 3
+// An animation record of the .bss (owner open; 1EEF4, 281D4, 33EE8): 1EEF4's Fld_Init sets
+// it up with Fld_InitAnim (13CAC), and func_80034E3C fades its colour unk_1E..unk_20 down to 3
 // or 4 and back up to 0x80. The asm still reaches unk_16, unk_1D..unk_20, unk_26 and unk_28 as
 // D_800E1126, D_800E112D..D_800E1130, D_800E1136 and D_800E1138
-extern unkActorAnim_t   D_800E1110;
+extern fldAnim_t        D_800E1110;
 
 // The lead block (unk80011420_t). Owner open (AGENTS.md, decision J): a data-only object linked
 // before 10770 (reading A) or 10770.c's first const datum (reading B); it is .rodata, so a C
@@ -975,7 +1057,7 @@ extern unk8012D228_t    D_8012D228;
 // the screen (owners open: .bss)
 extern RECT             D_80120230[2];      // the draw areas: func_80022E0C sets [0] from the
                                             // settings, func_8002E8C0 (13CAC) clips [1] to it
-extern unk80120240_t    D_80120240;
+extern fldMotion_t      D_80120240;
 extern unk80120340_t    D_80120340;
 extern unk8011FB08_t    D_8011FB08;
 extern unk8011FB28_t    D_8011FB28;
@@ -986,10 +1068,10 @@ extern unk8010DFB8_t    D_8010DFB8;
 #endif
 
 // the menu state
-extern unkMenuState_t   *D_800D2C58;        // D_801176B8 or D_80117698
-extern unkMenuState_t   D_801176B8;         // the main menu's state
-extern unkMenuState_t   D_80117698;         // the battle menus' state
-extern UnkStruct_800D2E04 *D_800D2C6C;
+extern menuState_t      *D_800D2C58;        // D_801176B8 or D_80117698
+extern menuState_t      D_801176B8;         // the main menu's state
+extern menuState_t      D_80117698;         // the battle menus' state
+extern menuRing_t *D_800D2C6C;
 
 // the entry list the item windows show (4A38C, 4F968, 83188, 97C70)
 extern u8               D_8010E6C0[];       // filled by func_80098BBC (858BC)
@@ -1012,7 +1094,15 @@ extern s16              D_800D2D5A;         // 4A38C, 4E220, 83188, 97C70: entri
 extern s32              D_800D2E80;         // 4A38C, 83188: rows of the list window (.sbss
 extern s32              D_800D2E94;         // commons, defined by both)
 extern s32              D_800D2F88;         // 4A38C, 83188: rows shown
-extern u8               D_800D2FB4;         // 472B0, 4A38C, 4F968
+// The world map mode (472B0, 4A38C, 4F968; the field units): 0 on the other maps; bits 0-6 the
+// world map's number + 1 ((D_800D2FB4 & WORLD_MAP_MASK) - 1 indexes D_800186CC; 9E058, 33EE8),
+// and WORLDF_FLYING the flight view: 1EEF4 sets it with the altitude D_800D2D9C[2] leaving 0. It
+// takes the large view (FLD_VIEW_COLS_LARGE x FLD_VIEW_ROWS_LARGE at half scale, Fld_SetViewSize),
+// tilts the view by D_800D2D9C (Gfx_ResetView) and bends the map's rows on a sine curve
+// (func_80040140). The map's header passes it in (D_8012D108.unk_28->unk_0; invented names, R7)
+#define WORLD_MAP_MASK          0x7F
+#define WORLDF_FLYING           0x80
+extern u8               D_800D2FB4;
 extern s16              D_800D2FB6;         // the world map's region the party leader is in
                                             // (func_800654E0, 546B4); the debug line's first
                                             // number with D_800D2FB4 set (func_80022684, 10770)
@@ -1037,7 +1127,7 @@ static inline unk8012D134_t *Fld_GetRect( s32 i )
 ================
 Fld_GetActorDef
 
-The map's definition of actor kind (invented name, R7). Like Fld_GetRect: func_8003AA14 forms
+The map's definition of actor kind (invented name, R7). Like Fld_GetRect: Fld_PlaceActors forms
 the address with the table base as the first operand, which only the helper gives
 ================
 */

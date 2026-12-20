@@ -1306,6 +1306,75 @@ Menu_EquipWindow = 0x8005DDB0; // type:func
 Menu_AutoBattleWindow = 0x80060060; // type:func
 Menu_StatusWindow = 0x8005FA18; // type:func
 Menu_OptionsWindow = 0x8006052C; // type:func
+// the view (game_state.h view_t), shared by the field and the battle: its GTE matrix, reset, turn and
+// move
+Gfx_SetView = 0x80021644; // type:func
+Gfx_SetViewOwnScale = 0x8002175C; // type:func
+Gfx_ResetView = 0x80026674; // type:func
+Gfx_TurnView = 0x80026770; // type:func
+Gfx_ResetViewTurn = 0x80026798; // type:func
+Gfx_MoveView = 0x800267A8; // type:func
+Gfx_ResetViewMove = 0x800267D0; // type:func
+Gfx_IsViewMoved = 0x800267E4; // type:func
+// the field's map layers (game_state.h fldLayer_t), its rectangles and the camera: the scroll,
+// the cull bounds, the screen offset and the view's motion
+Fld_ShowLayers = 0x80026838; // type:func
+Fld_RedrawLayers = 0x80026980; // type:func
+Fld_FindRect = 0x80026A40; // type:func
+Fld_EnterRect = 0x80026B9C; // type:func
+Fld_SetupLayer = 0x80026CBC; // type:func
+Fld_PlaceLayer = 0x80026EF0; // type:func
+Fld_InitLayerPrims = 0x800272C4; // type:func
+Fld_LoadLayers = 0x80027654; // type:func
+Fld_InitLayers = 0x8002775C; // type:func
+Fld_SetLayerBorder = 0x80027A94; // type:func
+Fld_DrawLayer = 0x80027B58; // type:func
+Fld_DrawLayerGlow = 0x800286F4; // type:func
+Fld_DrawWorldLayer = 0x80029854; // type:func
+Fld_ProjectLayer = 0x8002A0EC; // type:func
+Fld_RedrawWindows = 0x8002A488; // type:func
+Fld_PlaceWindowGrid = 0x8002A49C; // type:func
+Fld_PlaceWindows = 0x8002A6F4; // type:func
+Fld_UpdateLayers = 0x8002A83C; // type:func
+Fld_AddWindow = 0x8002AD28; // type:func
+Fld_AddLayers = 0x8002AE34; // type:func
+Fld_StepViewMotion = 0x8002B368; // type:func
+Fld_SetCullBounds = 0x80022BB8; // type:func
+Gfx_SetScreenOffset = 0x80022D28; // type:func
+Fld_ScrollView = 0x800365D8; // type:func
+// the field's actors (281D4), the player and the field's frame (1EEF4), the field effects (2D704)
+// and the view size (33EE8)
+Fld_PickLeaderAnim = 0x80038DF4; // type:func
+Fld_MoveActor = 0x80039C84; // type:func
+Fld_FaceActor = 0x80039E78; // type:func
+Fld_SetupActor = 0x8003A290; // type:func
+Fld_SetupActorKind = 0x8003A754; // type:func
+Fld_PlaceActors = 0x8003AA14; // type:func
+Fld_GetActor = 0x8003ADE8; // type:func
+Fld_SetActorAnim = 0x8003B270; // type:func
+Fld_PlaceActor = 0x8003B5F0; // type:func
+Fld_ActorWander = 0x8003BC4C; // type:func
+Fld_Direction8 = 0x8003C320; // type:func
+Fld_UpdateActors = 0x8003D060; // type:func
+Fld_RunActors = 0x8003DCF4; // type:func
+Fld_DrawActors = 0x8003DD70; // type:func
+Fld_RunDrawActors = 0x8003E2AC; // type:func
+Fld_Init = 0x80030A14; // type:func
+Fld_SetLeader = 0x80030568; // type:func
+Fld_StepLeaderScript = 0x80031010; // type:func
+Fld_StepLeader = 0x800356FC; // type:func
+Fld_MoveLeader = 0x80036AFC; // type:func
+Fld_RunPlayer = 0x800374A0; // type:func
+Fld_RunFrame = 0x800387CC; // type:func
+Fld_Frame = 0x80038D70; // type:func
+Fld_PlaceAnim = 0x8004088C; // type:func
+Fld_SpawnEffect = 0x800426A0; // type:func
+Fld_RunEffects = 0x800427B8; // type:func
+Fld_SetViewSize = 0x8004BB0C; // type:func
+Fld_InitAnim = 0x8002B6B4; // type:func
+// Field vehicles (281D4)
+Fld_FindVehicle = 0x8003A7D8; // type:func
+Fld_PlaceVehicle = 0x8003A850; // type:func
 
 // ===== Game tables (unattributed rodata, still asm) =====
 // Sizes, so that the asm functions address members as symbol + offset.

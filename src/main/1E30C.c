@@ -97,31 +97,31 @@ D_8012D108.unk_28->unk_1 rows of unk_28
 */
 // RULE-EXCEPTION: R25, a K&R definition of the declaration without a parameter list (1E30C.h)
 void func_8002F130( rec, dst, src )
-    unk80120280_t *rec;
+    fldLayer_t *rec;
     s16 dst;
     s16 src;
 {
-    unkTile_t   *tiles;
+    fldTile_t   *tiles;
     u32         *words;
-    unkTile_t   *from;
-    unkTile_t   *to;
+    fldTile_t   *from;
+    fldTile_t   *to;
     u32         *row;
     u32         *srcRow;
     s32         j;
 
-    tiles = rec->unk_24;
-    words = rec->unk_28;
+    tiles = rec->tiles;
+    words = rec->attrs;
     to = &tiles[dst];
     from = &tiles[src];
-    to->unk_0 = from->unk_0;
-    to->unk_1 = from->unk_1;
-    to->unk_2 = from->unk_2;
-    to->unk_4 = from->unk_4;
-    to->unk_6 = from->unk_6;
+    to->u = from->u;
+    to->v = from->v;
+    to->clut = from->clut;
+    to->tpage = from->tpage;
+    to->upper = from->upper;
     row = &words[dst];
     srcRow = &words[src];
     for ( j = 0; j < D_8012D108.unk_28->unk_1; j++ ) {
-        row[rec->unk_1C * j] = srcRow[rec->unk_1C * j];
+        row[rec->tileCount * j] = srcRow[rec->tileCount * j];
     }
 }
 
@@ -132,7 +132,7 @@ func_8002F200
 Shows the current frame of animated tile i on layer rec
 ================
 */
-void func_8002F200( unk80120280_t *rec, s32 i )
+void func_8002F200( fldLayer_t *rec, s32 i )
 {
     s32 frame;
 
@@ -232,7 +232,7 @@ void func_8002F42C( void )
     // EU (cdk) keeps the same 8 bytes (make eucheck: source); one RECT, a type the tile and
     // colour animations of this unit use. R36: declared, unused
     RECT            rect;
-    unk80120280_t   *layer;
+    fldLayer_t      *layer;
     s32             i;
     s32             shown;
 
@@ -240,7 +240,7 @@ void func_8002F42C( void )
         return;
     }
     shown = 0;
-    layer = D_80133DD8.unk_410->unk_24;
+    layer = D_80133DD8.player->layer;
     for ( i = 0; i < D_800D2D58; i++ ) {
         if ( D_800F7EE8[i] == 0 ) {
             continue;
@@ -264,7 +264,7 @@ void func_8002F42C( void )
         }
     }
     if ( shown ) {
-        func_80026980( 3 );
+        Fld_RedrawLayers( 3 );
     }
 }
 

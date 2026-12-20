@@ -28,10 +28,10 @@ extern menuSpritePrims_t    D_800DC548[6];
 // and 515FC D_800D2E0C's low byte at +6 as D_800D2E12) define D_800D2E04_AS_FIELDS or
 // D_800D2E0C_AS_FIELDS and declare the field themselves
 #ifndef D_800D2E04_AS_FIELDS
-extern UnkStruct_800D2E04   D_800D2E04;
+extern menuRing_t          D_800D2E04;
 #endif
 #ifndef D_800D2E0C_AS_FIELDS
-extern UnkStruct_800D2E04   D_800D2E0C;
+extern menuRing_t          D_800D2E0C;
 #endif
 
 // read only by this unit's C so far (owners open)
@@ -61,7 +61,7 @@ void Menu_WinSetup( menuPanel_t *base, s32 arg1, s32 arg2, menuPanel_t *panels, 
                     s32 count, s32 arg6 );
 void Menu_WinDrawPanels( menuWindow_t *win, u_long *ot, s32 arg2, menuPanel_t *panels,
                          RECT *rects, s32 count );
-void func_800585CC( unkMenuState_t *state );
+void func_800585CC( menuState_t *state );
 void Menu_InitMainMenu( void );
 s32  func_800588A4( menuWindow_t *win );     // win unused
 s32  func_80058998( menuWindow_t *win );     // win unused

@@ -29,7 +29,7 @@ extern unkStageHandler_t    D_80156C48[2];  // the handler table main dispatches
 extern unk800D2D38_t        D_80156C88[32]; // the records main runs the program for
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern unkActorAnim_t       D_80157088[32]; // the animation records of the records
+extern fldAnim_t            D_80157088[32]; // the animation records of the records
 extern unkStage107Particle_t D_80157690[64]; // the particles
 extern DR_MODE              D_80157998[2];  // per buffer: the particles' draw mode
 extern SPRT                 D_801579B0[2][64]; // per buffer: the particles' sprites

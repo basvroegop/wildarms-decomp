@@ -15,12 +15,12 @@ direction
 */
 void func_8015F58C( void )
 {
-    UnkActor_8003ADE8 *actor;
+    fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->unk_28 - 1];
-    actor->unk_8E = -1;
-    actor->unk_90 |= 0x40000000;
-    actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
+    actor->timer = -1;
+    actor->flags |= 0x40000000;
+    actor->body.dir = D_8015F634->unk_18->player->dir;
 }
 
 /*
@@ -34,24 +34,24 @@ Init handler: takes the first free record for handler n, with its own animation 
 void func_8015F5F8( s32 n )
 {
     unk800D2D38_t   *rec;
-    unk80120280_t   *layer;
-    unk80133EBC_t   *leader;
+    fldLayer_t      *layer;
+    fldPlace_t      *leader;
     s32             i;
 
     rec = D_80160490;
     layer = D_8015F634->unk_1C[0];
-    leader = D_8015F634->unk_18->unk_408;
+    leader = D_8015F634->unk_18->leader;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->unk_4 == 0 ) {
             rec->unk_4 = n;
             rec->unk_0 = &D_80160890[i];
-            rec->unk_0->unk_16 = 0x1000;
-            rec->unk_0->unk_1D = 1;
-            rec->unk_0->unk_10 = 400;
-            rec->unk_0->unk_14 = 26;
-            rec->unk_0->unk_26.vx = leader->unk_0.unk_4 - layer->unk_C - 160;
-            rec->unk_0->unk_26.vy = leader->unk_0.unk_8 - layer->unk_10 - 104;
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->flags = 0x1000;
+            rec->unk_0->depth = 1;
+            rec->unk_0->resId = 400;
+            rec->unk_0->entry = 26;
+            rec->unk_0->pos.vx = leader->body.x - layer->scrollX - 160;
+            rec->unk_0->pos.vy = leader->body.z - layer->scrollY - 104;
+            rec->unk_0->pos.vz = 0;
             return;
         }
     }
@@ -66,14 +66,14 @@ func_8015F6D8
 */
 s32 func_8015F6D8( unk800D2D38_t *rec )
 {
-    unkActorAnim_t *anim;
-    unkActorAnimEntry_t *entry;
+    fldAnim_t *anim;
+    fldAnimEntry_t *entry;
     s32 done;
 
     anim = rec->unk_0;
     done = 0;
-    entry = &anim->unk_0[anim->unk_14];
-    if ( ( anim->unk_18 == 0 && anim->unk_1A + 1 >= entry->unk_0 ) || anim->unk_18 == 0x8000 ) {
+    entry = &anim->entries[anim->entry];
+    if ( ( anim->hold == 0 && anim->frame + 1 >= entry->count ) || anim->hold == 0x8000 ) {
         done = 1;
     }
     return done;
@@ -136,17 +136,17 @@ Every party character's unk_4 down by 92, to 1 at the least
 */
 void func_8015F7DC( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 i;
     s32 id;
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->unk_8.unk_0[i];
+        id = game->party.ids[i];
         if ( id >= 0 ) {
-            game->unk_14[id].unk_4 -= 92;
-            if ( game->unk_14[id].unk_4 <= 0 ) {
-                game->unk_14[id].unk_4 = 1;
+            game->chars[id].hp -= 92;
+            if ( game->chars[id].hp <= 0 ) {
+                game->chars[id].hp = 1;
             }
         }
     }
@@ -186,18 +186,18 @@ turned off (unk_4 < 0) is freed with the flag set
 */
 void func_8015F89C( unk800D2D38_t *rec )
 {
-    unkGame_t *game;
+    gameState_t *game;
 
     game = D_8015F634->unk_18;
     if ( rec->unk_4 < 0 ) {
-        game->unk_E4[0].unk_0.unk_0 |= 1;
+        game->places[0].body.flags |= 1;
         rec->unk_4 = 0;
         return;
     }
     if ( rec->unk_10 & 1 ) {
-        game->unk_E4[0].unk_0.unk_0 |= 1;
+        game->places[0].body.flags |= 1;
     } else {
-        game->unk_E4[0].unk_0.unk_0 &= ~1;
+        game->places[0].body.flags &= ~1;
     }
     rec->unk_10++;
 }
@@ -209,68 +209,68 @@ func_8015F914
 */
 s32 func_8015F914( void )
 {
-    return ( D_8015F634->unk_18->unk_408->unk_0.unk_0 & 0x81 ) == 1;
+    return ( D_8015F634->unk_18->leader->body.flags & 0x81 ) == 1;
 }
 
 /*
 ================
 func_8015F948
 
-Behaviour of an actor (main's func_8003D060 runs the program with it): state 0 waits for the
+Behaviour of an actor (main's Fld_UpdateActors runs the program with it): state 0 waits for the
 party leader (func_8015F914) inside its extent; state 1 waits 32 frames; state 2 shakes it
 about its place for 32 frames (D_80160390), then makes it fall (state 8, scale 1, grey 128,
 animation resource 400 + unk_6 / 100) and sets main's flags 0x1040009
 ================
 */
-void func_8015F948( s32 n, UnkActor_8003ADE8 *actor )
+void func_8015F948( s32 n, fldActor_t *actor )
 {
-    unk80133EBC_t   *leader;
+    fldPlace_t      *leader;
     s32             x;
     s32             z;
     s32             dx;
     s32             dz;
 
-    leader = D_8015F634->unk_18->unk_408;
+    leader = D_8015F634->unk_18->leader;
     switch ( actor->unk_8D ) {
     case 0:
-        if ( !( actor->unk_3C.unk_0 & 1 ) || !func_8015F914() ) {
+        if ( !( actor->body.flags & 1 ) || !func_8015F914() ) {
             return;
         }
-        x = leader->unk_0.unk_4 + leader->unk_0.unk_18;
-        z = leader->unk_0.unk_8 + leader->unk_0.unk_1A;
-        dx = ABS( x - ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 ) );
-        dz = ABS( z - ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A ) );
-        if ( dx <= actor->unk_3C.unk_1C / 2 && dz <= actor->unk_3C.unk_1E / 2 ) {
-            actor->unk_8E = 1;
+        x = leader->body.x + leader->body.centreX;
+        z = leader->body.z + leader->body.centreZ;
+        dx = ABS( x - ( actor->body.x + actor->body.centreX ) );
+        dz = ABS( z - ( actor->body.z + actor->body.centreZ ) );
+        if ( dx <= actor->body.width / 2 && dz <= actor->body.depth / 2 ) {
+            actor->timer = 1;
             actor->unk_8D++;
             return;
         }
         break;
     case 1:
-        if ( --actor->unk_8E == 0 ) {
-            actor->unk_8E = 32;
+        if ( --actor->timer == 0 ) {
+            actor->timer = 32;
             actor->unk_8D++;
-            actor->unk_3C.unk_10 = actor->unk_3C.unk_4;
-            actor->unk_3C.unk_14 = actor->unk_3C.unk_8;
+            actor->body.fracX = actor->body.x;
+            actor->body.fracZ = actor->body.z;
             return;
         }
         break;
     case 2:
-        if ( --actor->unk_8E == 0 ) {
-            actor->unk_8C = 8;
+        if ( --actor->timer == 0 ) {
+            actor->state = 8;
             actor->unk_86 = 0x1000;
             actor->unk_88 = 0x1000;
-            actor->unk_8E = 60;
-            actor->unk_C.unk_1E = actor->unk_C.unk_1F = actor->unk_C.unk_20 = 0x80;
+            actor->timer = 60;
+            actor->anim.r = actor->anim.g = actor->anim.b = 0x80;
             actor->unk_84 = 0;
-            actor->unk_3C.unk_0 |= 0x90;
-            actor->unk_C.unk_16 |= 0x1000;
-            actor->unk_C.unk_10 = actor->unk_4->unk_6 / 100 + 400;
-            actor->unk_C.unk_14 = actor->unk_4->unk_6 % 100;
+            actor->body.flags |= 0x90;
+            actor->anim.flags |= 0x1000;
+            actor->anim.resId = actor->def->unk_6 / 100 + 400;
+            actor->anim.entry = actor->def->unk_6 % 100;
             D_8015F634->unk_60 = 0x01040009;
             return;
         }
-        actor->unk_3C.unk_4 = actor->unk_3C.unk_10 + D_80160390[32 - actor->unk_8E];
+        actor->body.x = actor->body.fracX + D_80160390[32 - actor->timer];
         break;
     }
 }
@@ -347,67 +347,67 @@ Behaviour of an actor: walks it round a rectangle, 4 a frame, for 216 / 272 / 33
 (states 1..8, then back to 1)
 ================
 */
-void func_8015FBEC( s32 n, UnkActor_8003ADE8 *actor )
+void func_8015FBEC( s32 n, fldActor_t *actor )
 {
-    unkActorBody_t *body;
+    fldBody_t *body;
 
-    body = &actor->unk_3C;
+    body = &actor->body;
     switch ( actor->unk_8D ) {
     case 0:
         actor->unk_9E = 216;
         actor->unk_8D++;
         break;
     case 1:
-        body->unk_8 -= 4;
+        body->z -= 4;
         if ( ( actor->unk_9E -= 4 ) == 0 ) {
             actor->unk_9E = 272;
             actor->unk_8D++;
         }
         break;
     case 2:
-        body->unk_4 -= 4;
+        body->x -= 4;
         if ( ( actor->unk_9E -= 4 ) == 0 ) {
             actor->unk_9E = 336;
             actor->unk_8D++;
         }
         break;
     case 3:
-        body->unk_8 -= 4;
+        body->z -= 4;
         if ( ( actor->unk_9E -= 4 ) == 0 ) {
             actor->unk_9E = 272;
             actor->unk_8D++;
         }
         break;
     case 4:
-        body->unk_4 += 4;
+        body->x += 4;
         if ( ( actor->unk_9E -= 4 ) == 0 ) {
             actor->unk_9E = 336;
             actor->unk_8D++;
         }
         break;
     case 5:
-        body->unk_8 += 4;
+        body->z += 4;
         if ( ( actor->unk_9E -= 4 ) == 0 ) {
             actor->unk_9E = 272;
             actor->unk_8D++;
         }
         break;
     case 6:
-        body->unk_4 -= 4;
+        body->x -= 4;
         if ( ( actor->unk_9E -= 4 ) == 0 ) {
             actor->unk_9E = 216;
             actor->unk_8D++;
         }
         break;
     case 7:
-        body->unk_8 += 4;
+        body->z += 4;
         if ( ( actor->unk_9E -= 4 ) == 0 ) {
             actor->unk_9E = 272;
             actor->unk_8D++;
         }
         break;
     case 8:
-        body->unk_4 += 4;
+        body->x += 4;
         if ( ( actor->unk_9E -= 4 ) == 0 ) {
             actor->unk_9E = 216;
             actor->unk_8D = 1;
@@ -547,8 +547,8 @@ void func_8015FFF4( void )
         }
         if ( x == spots[i].unk_0 && z == spots[i].unk_2 ) {
             for ( k = 0; k < count; k++ ) {
-                ifc->unk_18->unk_E4[ifc->unk_18->unk_8.unk_0[k]].unk_0.unk_26 = spots[i].unk_4;
-                ifc->unk_18->unk_410->unk_24 = ifc->unk_1C[spots[i].unk_4 / 2];
+                ifc->unk_18->places[ifc->unk_18->party.ids[k]].body.layer = spots[i].unk_4;
+                ifc->unk_18->player->layer = ifc->unk_1C[spots[i].unk_4 / 2];
             }
             if ( spots[i].unk_4 == 0 ) {
                 ifc->unk_60 = 0x10040006;

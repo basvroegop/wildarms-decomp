@@ -10,7 +10,7 @@ void func_80159BC0( void );
 s32  func_8015A074( void );
 void func_80159C78( s32 n );
 void func_80159EB0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
-void func_8015A0A8( s32 n, UnkActor_8003ADE8 *actor );
+void func_8015A0A8( s32 n, fldActor_t *actor );
 void func_8015A34C( unk800D2D38_t *rec );
 void func_8015A450( s32 n );
 void func_8015A570( unk800D2D38_t *rec );
@@ -24,7 +24,7 @@ extern unkStageHandler_t    D_8015A9F0[3];  // the handler table main dispatches
 
 // this unit's .data (still asm)
 extern unk800D2D38_t        D_8015AA38[32]; // the records main runs the program for
-extern unkActorAnim_t       D_8015AE38[32]; // the animation records of the records
+extern fldAnim_t            D_8015AE38[32]; // the animation records of the records
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern DR_MODE              D_8015B440[2];  // per buffer: the draw mode of D_8015B458

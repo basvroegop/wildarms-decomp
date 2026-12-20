@@ -58,7 +58,7 @@ s32 func_8015BD78( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -87,13 +87,13 @@ actor of kind script variable 1 to -1
 */
 void func_8015BE1C( void )
 {
-    UnkActor_8003ADE8 *actor;
+    fldActor_t *actor;
 
-    if ( D_8015F634->unk_18->unk_408->unk_28 != 0 ) {
+    if ( D_8015F634->unk_18->leader->touched != 0 ) {
         func_8015BDD4( 0x1E0 );
     }
     actor = &D_8015F634->unk_2C[func_8015BD78( D_8015F634->unk_44->unk_0[1].n )];
-    actor->unk_4->unk_C = -1;
+    actor->def->unk_C = -1;
 }
 
 /*
@@ -108,8 +108,8 @@ void func_8015BEA8( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x32 ) {
-            D_8015F634->unk_2C[i].unk_64 = 0;
+        if ( D_8015F634->unk_2C[i].def->unk_A == 0x32 ) {
+            D_8015F634->unk_2C[i].held = 0;
         }
     }
 }
@@ -188,8 +188,8 @@ void func_8015C084( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         y;
 
     ot = &arg->unk_0[0][511];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x40000000 ) {
         return;
     }
@@ -258,8 +258,8 @@ void func_8015C278( s32 n )
             rec->unk_4 = n;
             rec->unk_0 = NULL;
             actor = func_8015BD78( D_8015F634->unk_44->unk_0[0].n );
-            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.unk_4;
-            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.unk_8 - 32;
+            rec->unk_8 = D_8015F634->unk_2C[actor].body.x;
+            rec->unk_C = D_8015F634->unk_2C[actor].body.z - 32;
             rec->unk_10 = 0;
             return;
         }
@@ -294,13 +294,13 @@ void func_8015C334( unk800D2D38_t *rec )
                 spark->unk_C = rec->unk_C - ( 32 - D_8015F634->rand() % 64 );
                 spark->unk_10 = 0;
                 spark->unk_0 = &D_8015CE20[i];
-                spark->unk_0->unk_16 = 0x1000;
-                spark->unk_0->unk_1D = 0;
-                spark->unk_0->unk_10 = 400;
-                spark->unk_0->unk_14 = ( D_8015F634->rand() & 1 ) + 36;
-                spark->unk_0->unk_26.vx = spark->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
-                spark->unk_0->unk_26.vy = spark->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
-                spark->unk_0->unk_26.vz = 0;
+                spark->unk_0->flags = 0x1000;
+                spark->unk_0->depth = 0;
+                spark->unk_0->resId = 400;
+                spark->unk_0->entry = ( D_8015F634->rand() & 1 ) + 36;
+                spark->unk_0->pos.vx = spark->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
+                spark->unk_0->pos.vy = spark->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
+                spark->unk_0->pos.vz = 0;
                 break;
             }
         }
@@ -319,8 +319,8 @@ record 0's unk_C / unk_10 and the half screen (160, 120); the record goes off af
 void func_8015C540( unk800D2D38_t *rec )
 {
     rec->unk_C--;
-    rec->unk_0->unk_26.vx = rec->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
-    rec->unk_0->unk_26.vy = rec->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
+    rec->unk_0->pos.vx = rec->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
+    rec->unk_0->pos.vy = rec->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
     if ( ++rec->unk_10 >= 40 ) {
         rec->unk_4 = 0;
     }

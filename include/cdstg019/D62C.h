@@ -25,6 +25,6 @@ extern unkStageHandler_t    D_8015D8BC[6];  // the handler table main dispatches
 
 // this unit's .data (still asm)
 extern unk800D2D38_t        D_8015D920[32]; // the records main runs the program for
-extern unkActorAnim_t       D_8015DD20[32]; // the animation records of the records
+extern fldAnim_t            D_8015DD20[32]; // the animation records of the records
 
 #endif /* CDSTG019_D62C_H */

@@ -116,8 +116,8 @@ void func_801542E0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     dy;
 
     ot = &arg->unk_0[2][1];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( rec->unk_4 < 0 ) {
         rec->unk_4 = 0;
         return;
@@ -201,8 +201,8 @@ void func_801545C8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     line;
 
     ot = &arg->unk_0[3][1];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x60000004 ) {
         return;
     }
@@ -241,7 +241,7 @@ colour), 16 apart in a row at the top left of the map on the screen
 void func_801547EC( s32 n )
 {
     unk800D2D38_t   *rec;
-    unk80120280_t   *layer;
+    fldLayer_t      *layer;
     s32             count;
     s32             i;
 
@@ -256,15 +256,15 @@ void func_801547EC( s32 n )
             rec->unk_4 = n;
             rec->unk_10 = D_8015F634->rand() % 32;
             rec->unk_0 = &D_80157A30[i];
-            rec->unk_0->unk_16 = 0x100A;
-            rec->unk_0->unk_1D = 2;
-            rec->unk_0->unk_10 = 400;
-            rec->unk_0->unk_14 = 5;
-            rec->unk_0->unk_1E = rec->unk_0->unk_1F = rec->unk_0->unk_20 = 0x80;
-            rec->unk_0->unk_26.vx = count * 16 - layer->unk_C - 32;
-            rec->unk_0->unk_26.vy = 32 - layer->unk_10;
+            rec->unk_0->flags = 0x100A;
+            rec->unk_0->depth = 2;
+            rec->unk_0->resId = 400;
+            rec->unk_0->entry = 5;
+            rec->unk_0->r = rec->unk_0->g = rec->unk_0->b = 0x80;
+            rec->unk_0->pos.vx = count * 16 - layer->scrollX - 32;
+            rec->unk_0->pos.vy = 32 - layer->scrollY;
             count++;
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->pos.vz = 0;
         }
     }
 }
@@ -278,14 +278,14 @@ func_80154968
 */
 s32 func_80154968( unk800D2D38_t *rec )
 {
-    unkActorAnim_t *anim;
-    unkActorAnimEntry_t *entry;
+    fldAnim_t *anim;
+    fldAnimEntry_t *entry;
     s32 done;
 
     anim = rec->unk_0;
     done = 0;
-    entry = &anim->unk_0[anim->unk_14];
-    if ( ( anim->unk_18 == 0 && anim->unk_1A + 1 >= entry->unk_0 ) || anim->unk_18 == 0x8000 ) {
+    entry = &anim->entries[anim->entry];
+    if ( ( anim->hold == 0 && anim->frame + 1 >= entry->count ) || anim->hold == 0x8000 ) {
         done = 1;
     }
     return done;
@@ -315,15 +315,15 @@ void func_801549B8( unk800D2D38_t *rec )
             rec->unk_10--;
         }
     } else {
-        rec->unk_0->unk_14 = 3;
-        rec->unk_0->unk_1A = -1;
-        rec->unk_0->unk_18 = 0;
+        rec->unk_0->entry = 3;
+        rec->unk_0->frame = -1;
+        rec->unk_0->hold = 0;
         rec->unk_10 = -1;
         D_8015F634->unk_60 = 0x01040000;
     }
     if ( rec->unk_10 == -1 && func_80154968( rec ) ) {
-        rec->unk_0->unk_1A = -1;
-        rec->unk_0->unk_18 = 0;
+        rec->unk_0->frame = -1;
+        rec->unk_0->hold = 0;
         D_8015F634->unk_60 = 0x01040000;
     }
 }
@@ -342,7 +342,7 @@ s32 func_80154AAC( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -375,8 +375,8 @@ void func_80154B08( s32 n )
             rec->unk_0 = NULL;
             rec->unk_10 = count + 4;
             actor = func_80154AAC( count + 4 );
-            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.unk_4;
-            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.unk_8;
+            rec->unk_8 = D_8015F634->unk_2C[actor].body.x;
+            rec->unk_C = D_8015F634->unk_2C[actor].body.z;
             count++;
         }
     }
@@ -397,10 +397,10 @@ void func_80154BE0( unk800D2D38_t *rec )
 
     actor = func_80154AAC( rec->unk_10 );
     if ( D_8015F634->unk_44->unk_0[0].n == 0 ) {
-        D_8015F634->unk_2C[actor].unk_3C.unk_8 =
+        D_8015F634->unk_2C[actor].body.z =
             rec->unk_C + D_8015F634->rcos( D_80158034 ) / 1024;
     } else {
-        D_8015F634->unk_2C[actor].unk_3C.unk_8 =
+        D_8015F634->unk_2C[actor].body.z =
             rec->unk_C + D_8015F634->rcos( D_80158034 ) / 512;
     }
 }

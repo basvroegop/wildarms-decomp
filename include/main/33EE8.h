@@ -55,8 +55,8 @@ extern RECT             *D_800D2F90;        // the text box's panel rects (func_
 extern s32              D_800D2F9C;         // the text box's colour flags
 extern s32              D_800D2FB8;
 // read only by this unit's C so far (owners open: .sbss commons)
-extern s16              D_800D2C4C;         // set to 1 by func_8004BB0C
-extern s16              D_800D2C6A;         // the screen's columns + 1 (func_8004BB0C)
+extern s16              D_800D2C4C;         // set to 1 by Fld_SetViewSize
+extern s16              D_800D2C6A;         // the screen's columns + 1 (Fld_SetViewSize)
 extern s16              D_800D2C72;         // its rows + 1
 extern s16              D_800D3052;         // its columns
 extern s16              D_800D2E5C;         // the menu func_8004EAF0 opens
@@ -76,7 +76,7 @@ extern s16              D_800D2F80;         // .sbss common defined here: how ma
                                             // starts wait (at most 4, func_800500F4)
 extern s32              D_801176E8[4];      // the waiting starts: actor kind,
 extern s32              D_801176D8[4];      // flag to set,
-extern UnkActor_8003ADE8 *D_8011FB18[4];    // and actor
+extern fldActor_t *D_8011FB18[4];    // and actor
 extern u8               *D_800D2C80;        // .sbss commons defined here: parts of the map data
 extern u8               *D_800D2C74;        // (func_8004BBE4); func_80025208's -9 and -16
 
@@ -110,13 +110,13 @@ extern unkScriptCmd_t   D_800C85DC[41];     // .data (still asm): the script com
 //
 // 33EE8.c
 //
-void func_80044B08( unkActorBody_t *body, s32 *dx, s32 *dz );
-s32  func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz );   // 1 + the actor hit
+void func_80044B08( fldBody_t *body, s32 *dx, s32 *dz );
+s32  func_80044BF4( fldBody_t *body, s32 mask, s32 *dx, s32 *dz );   // 1 + the actor hit
 void func_80044F64( void );
 void func_80044F78( void );
-void func_80044F88( unkActorBody_t *body );
-s32  func_800452BC( unkGame_t *game, s32 dir, s32 dx, s32 dz, s32 push );
-s32  func_800457C8( unkActorBody_t *body );     // 1 + the actor at body's place, or 0
+void func_80044F88( fldBody_t *body );
+s32  func_800452BC( gameState_t *game, s32 dir, s32 dx, s32 dz, s32 push );
+s32  func_800457C8( fldBody_t *body );     // 1 + the actor at body's place, or 0
 void func_800458BC( s32 slot );
 void func_800458D0( s32 slot );
 s32  func_80045954( menuWindow_t *win, s32 slot );    // implicit int (no return value)
@@ -127,7 +127,7 @@ void func_80045DC8( void );
 void func_80045E74( void );
 s32  func_80045F84( s32 n );
 s32  func_80045FB0( s32 value, s32 max, s32 status );   // 2 when value <= max / 10 or status
-s32  func_80045FEC( unkCharacter_t *ch );       // text colour flags for ch
+s32  func_80045FEC( gameChar_t *ch );           // text colour flags for ch
 s32  func_8004600C( s32 value, s32 max );       // text colour of value out of max: 6 at 0, 5 at
                                                 // max, 2 at or below a tenth, else D_800D2558
 s32  func_80046058( s32 id );       // slot of id in D_80133DD8.unk_174, or a free one
@@ -135,15 +135,15 @@ s32  func_800460CC( s32 id );          // how many of entry id the list holds
 s32  func_80046124( s32 id );       // equipment slots holding entry id
 s32  func_80046178( s32 ch, s32 slot, s32 i );
 s32  func_800461DC( UnkStruct_800A8950 *rec, s32 i, s32 id );
-void func_80046274( unkCharacter_t *ch, s32 slot, s32 list );   // fills D_801064C0 from ch
+void func_80046274( gameChar_t *ch, s32 slot, s32 list );       // fills D_801064C0 from ch
 void func_800465D8( s32 id, s32 level );
 s32  func_800467C4( s32 id, s32 exp );    // levels gained
 void func_800468F8( void );
 void func_80046908( void );
-void func_80046BFC( unkCharacter_t *ch, s32 id );
-void func_80046CE8( unkCharacter_t *ch, s32 id, s32 clamp );
-void func_80046E1C( unkCharacter_t *ch );
-void func_80046EE0( unkCharacter_t *ch, s32 slot, s32 list );
+void func_80046BFC( gameChar_t *ch, s32 id );
+void func_80046CE8( gameChar_t *ch, s32 id, s32 clamp );
+void func_80046E1C( gameChar_t *ch );
+void func_80046EE0( gameChar_t *ch, s32 slot, s32 list );
 UnkStruct_800139CC *func_8004702C( s32 id );
 s32  func_80047048( s32 id );
 s32  func_80047090( s32 id );
@@ -221,17 +221,17 @@ s32  func_8004A45C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 s32  func_8004A4E4( UnkCtx_80071C48 *ctx );     // the last handler's result (the callers drop it)
 s32  func_8004A964( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
 void func_8004A9F8( void );
-s32  func_8004AA24( unk80133EBC_t *rec );
-void func_8004AA90( unkGame_t *game, s32 kind );
-s32  func_8004AB98( unkGame_t *game, s32 v, s32 *p ); // a step of func_800374A0's chain
-void func_8004BB0C( s32 flags );
+s32  func_8004AA24( fldPlace_t *rec );
+void func_8004AA90( gameState_t *game, s32 kind );
+s32  func_8004AB98( gameState_t *game, s32 v, s32 *p ); // a step of Fld_RunPlayer's chain
+void Fld_SetViewSize( s32 flags );
 void func_8004BBC4( void );
 void func_8004BBE4( void );
 void func_8004BD4C( void );
 void func_8004BF6C( void );
 s32  func_8004BFCC( void );
 void func_8004C0BC( void );
-s32  func_8004C140( void );     // an actor id for func_8003ADE8 (the callers do not sign-extend)
+s32  func_8004C140( void );     // an actor id for Fld_GetActor (the callers do not sign-extend)
 s32  func_8004C34C( void );
 s32  func_8004C41C( void );
 s32  func_8004C660( s32 op );
@@ -264,7 +264,7 @@ void func_8004FFDC( void );
 s32  func_80050014( void );
 void func_8005008C( void );
 s32  func_800500AC( void );
-void func_800500F4( s32 kind, s32 flag, UnkActor_8003ADE8 *actor );
+void func_800500F4( s32 kind, s32 flag, fldActor_t *actor );
 void func_800502E0( s32 i );
 void func_80050354( s32 i );
 void func_800503F0( void );

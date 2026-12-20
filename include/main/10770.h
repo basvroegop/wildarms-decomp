@@ -5,7 +5,7 @@
 
 #include "common.h"
 #include <setjmp.h>
-#include "main/game_state.h"     // unk8012CD38_t
+#include "main/game_state.h"     // view_t
 
 // The frame timing at D_801322B8, kept by the VSync and DrawSync callbacks (placeholder names,
 // R7). One aggregate of at least 12 bytes: retail reaches unk_0 (and unk_24) through a register
@@ -13,7 +13,8 @@
 // member of the same object
 typedef struct {
     u32     unk_0;                  // VSyncs; unsigned: its readers shift and divide it with
-                                    // srl/divu (func_800374A0, 2D704's func_8003E754, func_800A8D44)
+                                    // srl/divu (Fld_RunPlayer, 2D704's func_8003E754,
+                                    // func_800A8D44)
     u8      unk_4[0x4];
     u32     unk_8;                  // VSyncs since the main loop last took them; the type of
                                     // unk_0: func_8002298C (11D28) clears both in one chained
@@ -92,7 +93,7 @@ extern char             *D_800C7614[3];     // .data: three names (.sdata string
                                             // PCsim file of func_80025130; [0] and [2]: the
                                             // files of 55710's func_80069604)
 extern s8               D_800C7620[];       // .data: screen shake offsets
-extern VECTOR           D_800C7640;         // .data: the scale func_80021644 uses while
+extern VECTOR           D_800C7640;         // .data: the scale Gfx_SetView uses while
                                             // D_800D2FB4 bit 0x80 is set
 
 // read only by this unit's C so far (owners open: .bss commons)
@@ -115,8 +116,8 @@ extern u_long           D_80114E40[2][250];         // func_80022684's primitive
                                                     // words (1000 bytes per buffer)
 
 // main()'s OTs (decision F): a local array u_long *ot[5] of main, which it fills each frame with
-// ClearOTagR and hands to the draw functions as u_long **ot with the buffer buf (func_8002AE34,
-// func_80038D70, func_80069128, func_8002FD50, func_800A7128, func_8002D518): [0] and [2] OTs of
+// ClearOTagR and hands to the draw functions as u_long **ot with the buffer buf (Fld_AddLayers,
+// Fld_Frame, func_80069128, func_8002FD50, func_800A7128, func_8002D518): [0] and [2] OTs of
 // 0x800 entries (the second at D_8011BAA0), [1] and [3] of 0x200 (the second at D_80116698), [4]
 // the 10 entries of D_80117A48 for the buffer (55710's func_80066BBC draws into it). guess: 5
 // words; main writes words 0..4, and the word after them is the frame's padding either way
@@ -130,8 +131,8 @@ void func_800213D8( void );
 void func_800215B0( void );
 void func_800215D8( void );
 void func_80021604( void );
-void func_80021644( unk8012CD38_t *view );
-void func_8002175C( unk8012CD38_t *view );
+void Gfx_SetView( view_t *view );
+void Gfx_SetViewOwnScale( view_t *view );
 void func_8002184C( void );
 void func_800218A4( void );
 void func_80021904( void );

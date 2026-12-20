@@ -52,7 +52,7 @@ s32 func_801573FC( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -81,13 +81,13 @@ actor of kind script variable 1 to -1
 */
 void func_801574A0( void )
 {
-    UnkActor_8003ADE8 *actor;
+    fldActor_t *actor;
 
-    if ( D_8015F634->unk_18->unk_408->unk_28 != 0 ) {
+    if ( D_8015F634->unk_18->leader->touched != 0 ) {
         func_80157458( 0x1E0 );
     }
     actor = &D_8015F634->unk_2C[func_801573FC( D_8015F634->unk_44->unk_0[1].n )];
-    actor->unk_4->unk_C = -1;
+    actor->def->unk_C = -1;
 }
 
 INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_8015752C);
@@ -255,7 +255,7 @@ void func_80157B24( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     VECTOR          w;
     u_long          *ot;
     SVECTOR         *p;
-    unk80120280_t   *layer;
+    fldLayer_t      *layer;
     POLY_G4         *band;
     POLY_FT4        *poly;
     s32             scroll;
@@ -270,9 +270,9 @@ void func_80157B24( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         return;
     }
     layer = D_8015F634->unk_1C[0];
-    scroll = layer->unk_C;
+    scroll = layer->scrollX;
     if ( scroll < 0 ) {
-        scroll = layer->unk_8 * 16 + scroll % ( layer->unk_8 * 16 );
+        scroll = layer->cols * 16 + scroll % ( layer->cols * 16 );
     }
     ot = arg->unk_0[0];
 
@@ -454,14 +454,14 @@ void func_8015846C( s32 n )
             rec->unk_1A = 0;
             rec->unk_1C = 0;
             rec->unk_0 = &D_801596F8[i];
-            rec->unk_0->unk_16 = 0x1000;
-            rec->unk_0->unk_1D = 0;
-            rec->unk_0->unk_10 = 400;
+            rec->unk_0->flags = 0x1000;
+            rec->unk_0->depth = 0;
+            rec->unk_0->resId = 400;
             count++;
-            rec->unk_0->unk_14 = D_8015F634->rand() % 2 + 10;
-            rec->unk_0->unk_26.vx = D_8015F634->rand() % 480 - 160;
-            rec->unk_0->unk_26.vy = -120 - ( D_8015F634->rand() & 0x7F );
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->entry = D_8015F634->rand() % 2 + 10;
+            rec->unk_0->pos.vx = D_8015F634->rand() % 480 - 160;
+            rec->unk_0->pos.vy = -120 - ( D_8015F634->rand() & 0x7F );
+            rec->unk_0->pos.vz = 0;
         }
     }
 }
@@ -483,17 +483,17 @@ void func_801586F4( unk800D2D38_t *rec )
     }
     rec->unk_1A -= rec->unk_14;
     rec->unk_1C += rec->unk_16;
-    rec->unk_0->unk_26.vx += rec->unk_1A >> 4;
-    rec->unk_0->unk_26.vy += rec->unk_1C >> 4;
+    rec->unk_0->pos.vx += rec->unk_1A >> 4;
+    rec->unk_0->pos.vy += rec->unk_1C >> 4;
     rec->unk_1A &= 0xF;
     rec->unk_1C &= 0xF;
-    if ( rec->unk_0->unk_26.vy > 120 || rec->unk_0->unk_26.vx < -160 ) {
+    if ( rec->unk_0->pos.vy > 120 || rec->unk_0->pos.vx < -160 ) {
         if ( rec->unk_4 < 0 ) {
             rec->unk_4 = 0;
             return;
         }
-        rec->unk_0->unk_26.vx = D_8015F634->rand() % 480 - 160;
-        rec->unk_0->unk_26.vy = -136;
+        rec->unk_0->pos.vx = D_8015F634->rand() % 480 - 160;
+        rec->unk_0->pos.vy = -136;
     }
 }
 
@@ -565,7 +565,7 @@ x's corners before it loads y's operands
 void func_801589A8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long          *ot;
-    unk80133EBC_t   *leader;
+    fldPlace_t      *leader;
     s16             x;
     s16             y;
     s16             x0;
@@ -582,9 +582,9 @@ void func_801589A8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         return;
     }
     if ( rec->unk_8 == 0 ) {
-        leader = D_8015F634->unk_18->unk_408;
-        x = leader->unk_0.unk_4 - D_8015F634->unk_1C[0]->unk_C + D_8015F634->unk_3C->unk_8;
-        y = leader->unk_0.unk_8 - D_8015F634->unk_1C[0]->unk_10 - 8 + D_8015F634->unk_3C->unk_A;
+        leader = D_8015F634->unk_18->leader;
+        x = leader->body.x - D_8015F634->unk_1C[0]->scrollX + D_8015F634->unk_3C->screenX;
+        y = leader->body.z - D_8015F634->unk_1C[0]->scrollY - 8 + D_8015F634->unk_3C->screenY;
         x0 = x - 48;
         x1 = x + 48;
         y0 = y - 48;
@@ -641,7 +641,7 @@ void func_80158B04( s32 n )
         D_8015F634->unk_34->unk_E = 0;
         D_8015F634->unk_34->unk_2 = 0;
         D_8015F634->unk_34->unk_4 = 0;
-        D_8015F634->unk_1C[0]->unk_0 |= 3;
+        D_8015F634->unk_1C[0]->flags |= 3;
     }
     if ( other != -1 ) {
         D_801592F8[other].unk_8 = 1;
@@ -721,7 +721,7 @@ void func_80158C2C( unk800D2D38_t *rec )
         D_8015F634->unk_34->unk_6 = 128;
         D_8015F634->unk_34->unk_A = 128;
         D_8015F634->unk_34->unk_E = 128;
-        D_8015F634->unk_1C[0]->unk_0 |= 3;
+        D_8015F634->unk_1C[0]->flags |= 3;
         rec->unk_4 = 0;
         break;
     }

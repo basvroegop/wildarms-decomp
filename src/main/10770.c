@@ -91,8 +91,8 @@ void func_800213D8( void )
     D_801322B8.unk_0++;
     D_801322B8.unk_8++;
     func_80063804();
-    if ( D_800D2C38 == 0 && !( D_800D2C50 & 0x80000004 ) && D_80133DD8.unk_0 <= 0x14996FE ) {
-        D_80133DD8.unk_0++;
+    if ( D_800D2C38 == 0 && !( D_800D2C50 & 0x80000004 ) && D_80133DD8.playTime <= 0x14996FE ) {
+        D_80133DD8.playTime++;
     }
     if ( D_800D2C38 == 0 && !( D_800D2C50 & 0x60000000 ) && D_80134268.unk_3
          && D_800D2F58 < D_800D2F5C ) {
@@ -151,63 +151,63 @@ void func_80021604( void )
 
 /*
 ================
-func_80021644
+Gfx_SetView
 
 Sets the GTE rotation and translation from view; its scale is D_800C7640 while D_800D2FB4 bit 0x80
 is set
 ================
 */
-void func_80021644( unk8012CD38_t *view )
+void Gfx_SetView( view_t *view )
 {
     VECTOR  trans;
 
     if ( D_800D2C50 & 0x40000000 ) {
         return;
     }
-    view->unk_0 = ( view->unk_4.vz % 4096 ) / 170;
-    if ( view->unk_0 < 0 ) {
-        view->unk_0 += 24;
+    view->heading = ( view->rot.vz % 4096 ) / 170;
+    if ( view->heading < 0 ) {
+        view->heading += 24;
     }
-    trans.vx = view->unk_C.vx;
-    trans.vy = view->unk_C.vy;
-    trans.vz = view->unk_C.vz - D_800D2EE8;
-    RotMatrix( &view->unk_4, &view->unk_2C );
-    if ( D_800D2FB4 & 0x80 ) {
-        ScaleMatrix( &view->unk_2C, &D_800C7640 );
+    trans.vx = view->trans.vx;
+    trans.vy = view->trans.vy;
+    trans.vz = view->trans.vz - D_800D2EE8;
+    RotMatrix( &view->rot, &view->matrix );
+    if ( D_800D2FB4 & WORLDF_FLYING ) {
+        ScaleMatrix( &view->matrix, &D_800C7640 );
     } else {
-        ScaleMatrix( &view->unk_2C, &view->unk_1C );
+        ScaleMatrix( &view->matrix, &view->scale );
     }
-    TransMatrix( &view->unk_2C, &trans );
-    SetRotMatrix( &view->unk_2C );
-    SetTransMatrix( &view->unk_2C );
+    TransMatrix( &view->matrix, &trans );
+    SetRotMatrix( &view->matrix );
+    SetTransMatrix( &view->matrix );
 }
 
 /*
 ================
-func_8002175C
+Gfx_SetViewOwnScale
 
-func_80021644 without the D_800D2FB4 scale
+Gfx_SetView with the view's own scale also on the world map (no D_800C7640)
 ================
 */
-void func_8002175C( unk8012CD38_t *view )
+void Gfx_SetViewOwnScale( view_t *view )
 {
     VECTOR  trans;
 
     if ( D_800D2C50 & 0x40000000 ) {
         return;
     }
-    view->unk_0 = ( view->unk_4.vz % 4096 ) / 170;
-    if ( view->unk_0 < 0 ) {
-        view->unk_0 += 24;
+    view->heading = ( view->rot.vz % 4096 ) / 170;
+    if ( view->heading < 0 ) {
+        view->heading += 24;
     }
-    trans.vx = view->unk_C.vx;
-    trans.vy = view->unk_C.vy;
-    trans.vz = view->unk_C.vz - D_800D2EE8;
-    RotMatrix( &view->unk_4, &view->unk_2C );
-    ScaleMatrix( &view->unk_2C, &view->unk_1C );
-    TransMatrix( &view->unk_2C, &trans );
-    SetRotMatrix( &view->unk_2C );
-    SetTransMatrix( &view->unk_2C );
+    trans.vx = view->trans.vx;
+    trans.vy = view->trans.vy;
+    trans.vz = view->trans.vz - D_800D2EE8;
+    RotMatrix( &view->rot, &view->matrix );
+    ScaleMatrix( &view->matrix, &view->scale );
+    TransMatrix( &view->matrix, &trans );
+    SetRotMatrix( &view->matrix );
+    SetTransMatrix( &view->matrix );
 }
 
 /*
@@ -339,7 +339,7 @@ void func_8002198C( void )
             func_8002B670();
             func_8002FAA8();
         }
-        func_80030A14( 0 );
+        Fld_Init( 0 );
         switch ( D_800D2C5E ) {
         case 1:
             func_800A73A0();
@@ -371,20 +371,20 @@ void func_8002198C( void )
             D_800D2D50 = 98;
         }
         func_8003000C();
-        func_80030A14( 1 );
+        Fld_Init( 1 );
         func_8004A9F8();
         if ( D_800D2DD0 & 2 ) {
             func_800248B8();
             func_800248CC();
         }
-        func_8002775C();
-        func_8003AA14();
+        Fld_InitLayers();
+        Fld_PlaceActors();
         func_8003E324( 0 );
         func_8002F250();
         func_8002F8F4();
         func_8002F878();
         func_800652D4();
-        func_80026838( 1 );
+        Fld_ShowLayers( 1 );
         if ( D_8012D0B0.unk_0 <= 256 ) {
             func_8002DB64( 1 );
         }
@@ -394,7 +394,7 @@ void func_8002198C( void )
         D_800D2DD0 = 0;
         D_800D2DE0 = 0;
         func_80063B00( 0x2000 );
-        func_800500F4( 0, -1, (UnkActor_8003ADE8 *)-1 );
+        func_800500F4( 0, -1, (fldActor_t *)-1 );
         break;
     }
 }
@@ -497,7 +497,7 @@ void main( void )
         func_80054A9C();
         Menu_BeginFrame();
         func_8002B7AC();
-        func_80021644( &D_8012CD38 );
+        Gfx_SetView( &D_8012CD38 );
         if ( !( D_800D2C50 & 0x60000000 ) && D_800D2F58 >= D_800D2F5C ) {
             func_800A67B0( 13, 0, 0 );
         }
@@ -531,7 +531,7 @@ void main( void )
                             if ( D_800D2C5E == 3 ) {
                                 D_800D2C7C = 0;
                             } else {
-                                func_80026838( 0 );
+                                Fld_ShowLayers( 0 );
                                 D_800D2C38 = 1;
                                 D_800D2DD0 = 3;
                                 D_800D2C7C++;
@@ -540,12 +540,12 @@ void main( void )
                     }
                 } else if ( D_800D2C38 < 4 ) {
                     if ( D_800D2FB4 ) {
-                        D_800D2FD8 = ( ( ( D_80133DD8.unk_408->unk_0.unk_4
-                                           - D_80133DD8.unk_410->unk_24->unk_C ) & 0xFFF )
+                        D_800D2FD8 = ( ( ( D_80133DD8.leader->body.x
+                                           - D_80133DD8.player->layer->scrollX ) & FLD_WORLD_MASK )
                                        - D_800D3064 / 2 ) * D_800D2C48;
                     } else {
-                        D_800D2FD8 = ( D_80133DD8.unk_408->unk_0.unk_4
-                                       - D_80133DD8.unk_410->unk_24->unk_C
+                        D_800D2FD8 = ( D_80133DD8.leader->body.x
+                                       - D_80133DD8.player->layer->scrollX
                                        - D_800D3064 / 2 ) * D_800D2C48;
                     }
                     func_8002F42C();
@@ -557,12 +557,12 @@ void main( void )
                     func_80022E0C( D_80104F00.unk_8 );
                     pad = func_80038778( pad );
                     D_800D2C94 = Fld_GetRect( D_800D2FC0 )->unk_19;
-                    pad = func_8002A83C( pad );
-                    pad = func_8003DCF4( pad );
+                    pad = Fld_UpdateLayers( pad );
+                    pad = Fld_RunActors( pad );
                     pad = func_80068F20( pad );
-                    func_8002AE34( ot, D_80104F00.unk_8 );
-                    func_8003E2AC( ot[1], D_80104F00.unk_8 );
-                    func_80038D70( ot, D_80104F00.unk_8 );
+                    Fld_AddLayers( ot, D_80104F00.unk_8 );
+                    Fld_RunDrawActors( ot[1], D_80104F00.unk_8 );
+                    Fld_Frame( ot, D_80104F00.unk_8 );
                     func_80069128( ot, D_80104F00.unk_8 );
                     func_8002FD50( ot, D_80104F00.unk_8 );
                 }
@@ -606,7 +606,7 @@ void main( void )
         func_8006656C( root, D_80104F00.unk_8 );
         func_800667CC();
         func_80022EE0( root + 9, D_80104F00.unk_8 );
-        func_8002B368();
+        Fld_StepViewMotion();
         D_800D300C = D_801322B8.unk_8 ? D_801322B8.unk_8 : 1;
         D_801322B8.unk_8 = 0;
         D_801322B8.unk_24 = 0;
@@ -628,29 +628,30 @@ void main( void )
 ================
 func_80022684
 
-While D_800D2C4E has 0x22: prints the debug line (the position at D_80133DD8.unk_408, the
+While D_800D2C4E has 0x22: prints the debug line (the position at D_80133DD8.leader, the
 actor's id) over the whole screen, then the overlays of func_8006BE7C and func_800A72C0
 ================
 */
 void func_80022684( u_long *ot, void *prim )
 {
-    unk80133EBC_t       *pos;
-    unkGame_t           *game;
+    fldPlace_t          *pos;
+    gameState_t         *game;
     u8                  id;
     RECT                rect;
 
     game = &D_80133DD8;
-    pos = game->unk_408;
+    pos = game->leader;
     if ( D_800D2C4E & 0x22 ) {
         if ( !( D_800D2C50 & 0x60000000 ) ) {
             id = 0;
-            if ( pos->unk_28 != 0 ) {
-                id = func_8003ADE8( pos->unk_28 - 1 )->unk_4->unk_A;
+            if ( pos->touched != 0 ) {
+                id = Fld_GetActor( pos->touched - 1 )->def->unk_A;
             }
             prim = func_800647A0( 0, 12, ot, prim, "%2d (%04X,%04X)%2d %3d(%3d)\n",
-                                  D_800D2FB4 ? D_800D2FB6 : D_800D2FC0, pos->unk_0.unk_4, pos->unk_0.unk_8,
-                                  game->unk_410->unk_0, pos->unk_28, id );
-            setRECT( &rect, 0, D_80104F00.unk_8 * D_80134268.unk_E, D_80134268.unk_C, D_80134268.unk_E );
+                                  D_800D2FB4 ? D_800D2FB6 : D_800D2FC0, pos->body.x, pos->body.z,
+                                  game->player->dir, pos->touched, id );
+            setRECT( &rect, 0, D_80104F00.unk_8 * D_80134268.screenH, D_80134268.screenW,
+                     D_80134268.screenH );
             SetDrawArea( prim, &rect );
             AddPrim( ot, prim );
         }

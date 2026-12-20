@@ -72,7 +72,7 @@ void func_801B8794( void )
             memcpy( D_801BE4C0.unk_4, D_80019978[1], 0x40 );
             func_801B86CC( &D_801BE4C0.unk_4[0x1C], D_801BE4B4 + 1, 0 );
             func_801B86CC( &D_801BE4C0.unk_4[0x26],
-                           D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[0]].unk_2, 1 );
+                           D_80133DD8.chars[D_80133DD8.party.ids[0]].level, 1 );
         } else {
             memcpy( D_801BE4C0.unk_4, D_80019978[2], 0x40 );
             func_801B86CC( &D_801BE4C0.unk_4[0x1C], D_801BE4B4 + 1, 0 );
@@ -101,23 +101,23 @@ void func_801B8794( void )
     case 6:
         D_800D3000 = D_80110630;
         SAVE_DATA->unk_220.unk_0 = 1;
-        SAVE_DATA->unk_220.unk_18[0] = D_80133DD8.unk_8.unk_0[0];
-        SAVE_DATA->unk_220.unk_18[1] = D_80133DD8.unk_8.unk_0[1];
-        SAVE_DATA->unk_220.unk_18[2] = D_80133DD8.unk_8.unk_0[2];
+        SAVE_DATA->unk_220.unk_18[0] = D_80133DD8.party.ids[0];
+        SAVE_DATA->unk_220.unk_18[1] = D_80133DD8.party.ids[1];
+        SAVE_DATA->unk_220.unk_18[2] = D_80133DD8.party.ids[2];
         for ( i = 0; i < 3; i++ ) {
-            if ( D_80133DD8.unk_8.unk_0[i] != -1 ) {
-                SAVE_DATA->unk_220.unk_24[i] = D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[i]].unk_2;
+            if ( D_80133DD8.party.ids[i] != -1 ) {
+                SAVE_DATA->unk_220.unk_24[i] = D_80133DD8.chars[D_80133DD8.party.ids[i]].level;
             } else {
                 SAVE_DATA->unk_220.unk_24[i] = 0;
             }
         }
-        SAVE_DATA->unk_220.unk_2 = D_80133DD8.unk_0 / 3600 % 60;
-        SAVE_DATA->unk_220.unk_3 = D_80133DD8.unk_0 / 216000;
+        SAVE_DATA->unk_220.unk_2 = D_80133DD8.playTime / 3600 % 60;
+        SAVE_DATA->unk_220.unk_3 = D_80133DD8.playTime / 216000;
         SAVE_DATA->unk_220.unk_16 = D_80133DD8.unk_6;
         SAVE_DATA->unk_220.unk_2C = D_8010DFB8.unk_0[19].n;
         memset( SAVE_DATA->unk_220.unk_4, 0, 0x12 );
-        memcpy( SAVE_DATA->unk_220.unk_4, D_80011ABC[D_80133DD8.unk_8.unk_0[0]],
-                strlen( D_80011ABC[D_80133DD8.unk_8.unk_0[0]] ) );
+        memcpy( SAVE_DATA->unk_220.unk_4, D_80011ABC[D_80133DD8.party.ids[0]],
+                strlen( D_80011ABC[D_80133DD8.party.ids[0]] ) );
         func_800A735C( SAVE_DATA->unk_0, 0x382, 0x108, 8, 32 );
         func_800A735C( SAVE_DATA->unk_200, 0x3D0, 0x100, 16, 1 );
         for ( i = 0; i < 6; i++ ) {
@@ -341,17 +341,17 @@ void func_801B9C80( lineF5_t *line, u_long *ot, menuPanel_t *panel, s32 x, s32 y
                     s16 r, s16 g, s16 b )
 {
     setRGB0( line, r, g, b );
-    line->x0 = line->x3 = line->x4 = D_80134268.unk_8 + ( panel->rect.x + x ) - 1;
-    line->x1 = line->x2 = D_80134268.unk_8 + ( panel->rect.x + x ) + w;
-    line->y0 = line->y1 = line->y4 = D_80134268.unk_A + ( panel->rect.y + y ) - 1;
-    line->y2 = line->y3 = D_80134268.unk_A + ( panel->rect.y + y ) + h;
+    line->x0 = line->x3 = line->x4 = D_80134268.screenX + ( panel->rect.x + x ) - 1;
+    line->x1 = line->x2 = D_80134268.screenX + ( panel->rect.x + x ) + w;
+    line->y0 = line->y1 = line->y4 = D_80134268.screenY + ( panel->rect.y + y ) - 1;
+    line->y2 = line->y3 = D_80134268.screenY + ( panel->rect.y + y ) + h;
     AddPrim( ot, line );
     line++;
     setRGB0( line, r, g, b );
-    line->x0 = line->x3 = line->x4 = D_80134268.unk_8 + ( panel->rect.x + x ) - 2;
-    line->x1 = line->x2 = D_80134268.unk_8 + ( panel->rect.x + x ) + w + 1;
-    line->y0 = line->y1 = line->y4 = D_80134268.unk_A + ( panel->rect.y + y ) - 2;
-    line->y2 = line->y3 = D_80134268.unk_A + ( panel->rect.y + y ) + h + 1;
+    line->x0 = line->x3 = line->x4 = D_80134268.screenX + ( panel->rect.x + x ) - 2;
+    line->x1 = line->x2 = D_80134268.screenX + ( panel->rect.x + x ) + w + 1;
+    line->y0 = line->y1 = line->y4 = D_80134268.screenY + ( panel->rect.y + y ) - 2;
+    line->y2 = line->y3 = D_80134268.screenY + ( panel->rect.y + y ) + h + 1;
     AddPrim( ot, line );
 }
 

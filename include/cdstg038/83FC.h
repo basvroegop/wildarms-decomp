@@ -29,7 +29,7 @@ extern u32                  D_80159218;     // func_80157B24's frame count: the 
 extern SVECTOR              D_8015921C[4][4];   // the corners of D_80159DF0's four quads
 extern s16                  D_8015929C;     // 1 once func_80158844 has set up D_80159D00
 extern unk800D2D38_t D_801592F8[32];    // the records main runs the program for (the map descriptor points here)
-extern unkActorAnim_t       D_801596F8[32]; // the animation records of the records
+extern fldAnim_t            D_801596F8[32]; // the animation records of the records
 extern POLY_FT4             D_80159D00[2][2]; // per buffer: two textured quads side by side
 
 // this unit's data past the program image (its bss; the modules do not model it yet)

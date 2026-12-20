@@ -13,10 +13,10 @@
 
 // the 8-byte per-level records listed by D_800187A4 (one table per character)
 typedef struct {
-    u32     unk_0;          // the unkCharacter_t unk_20 the level starts at (compared unsigned)
-    u8      unk_4_0;        // subtracted from unkCharacter_t unk_4 and unk_6 (func_80046CE8
+    u32     unk_0;          // the gameChar_t exp the level starts at (compared unsigned)
+    u8      unk_4_0;        // subtracted from gameChar_t hp and maxHp (func_80046CE8
                             // walks the column with a byte pointer, so a byte, not a field)
-    u8      unk_4_8;        // ... unk_8 and unk_A (likewise)
+    u8      unk_4_8;        // ... mp and maxMp (likewise)
     u32     unk_4_16 : 4;   // ... unk_C
     u32     unk_4_20 : 4;   // ... unk_E
     u32     unk_4_24 : 4;   // ... unk_10
@@ -135,7 +135,7 @@ typedef struct {
 
 // 0x0E-byte records, 15 entries scanned by 4F968's page 10; 1EEF4's func_800349A4 reads the six
 // halfwords of record D_800D2D0C as three pairs: the first goes to func_8004CF78, the other two
-// to records 0 and 1 at D_80133DD8.unk_440 (their unk_4, unk_8)
+// to records 0 and 1 at D_80133DD8.vehicles (their x, z)
 typedef struct {
     u8  unk_0;
     u8  unk_1;
@@ -247,8 +247,9 @@ extern u8               D_80019A98[0x5A];   // copied from D_80110630 by func_80
 extern char             D_80019AF2[];       // "Best 5 Runners!!", the title of the five
                                             // names in D_80019A98 (func_800B02A0, 9EC7C)
 extern u8               *D_80019B08[];      // scripts func_800502E0 starts by number
-extern UnkActorDef_800588A4 D_80019B34[4];  // the party's actor definitions, per character id
-extern unkActorKind_t   D_80019B80[4];      // + 1 (func_8003A850); the kind records alike
+extern UnkActorDef_800588A4 D_80019B34[4];  // the vehicles' actor definitions, [v + 1]
+extern unkActorKind_t   D_80019B80[4];      // their kind records alike (Fld_PlaceVehicle,
+                                            // the only user)
 // func_8007D660 (6C9EC), the battle messages:
 extern char             *D_80019DAC[];      // texts by message id; the first character is
                                             // skipped by some (D_80019DB0 is entry 1)

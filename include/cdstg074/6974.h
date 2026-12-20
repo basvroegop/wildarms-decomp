@@ -19,7 +19,7 @@ extern unkStageHandler_t    D_8015649C[3];  // the handler table main dispatches
 extern DR_MODE              D_801564E8[2];  // per buffer: the draw mode of the sprites
 extern SPRT                 D_80156500[2][4];   // per buffer: four sprites
 extern unk800D2D38_t        D_801565A0[32]; // the records main runs the program for
-extern unkActorAnim_t       D_801569A0[32]; // the animation records of the records
+extern fldAnim_t            D_801569A0[32]; // the animation records of the records
 extern DR_MODE              D_80156FA8[2];  // per buffer: the draw mode of D_80156FC0
 extern SPRT                 D_80156FC0[2];  // per buffer: a sprite
 

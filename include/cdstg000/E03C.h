@@ -33,7 +33,7 @@ extern s16                  D_8015F63C[8][2];   // the spots of func_8015EEC8's 
 extern s16                  D_8015F65C[4][2];   // the spots of func_8015F0A0's actor
 extern s16                  D_8015F66C[10][2];  // the spots of func_8015F218's actor
 extern unk800D2D38_t        D_8015F710[32];     // the records main runs the program for
-extern unkActorAnim_t       D_8015FB10[32];     // the animation records of the records
+extern fldAnim_t            D_8015FB10[32];     // the animation records of the records
 
 // this unit's .data
 extern unkStageHandler_t    D_8015F694[9];

@@ -128,8 +128,8 @@ void func_80158A1C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         y;
 
     ot = arg->unk_0[0] + 511;
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( ( D_8015F634->unk_10 & 0x40000000 ) == 0 ) {
         if ( D_8015F634->unk_44->unk_0[9].n == 1 && rec->unk_10 != 0 ) {
             rec->unk_10--;
@@ -218,9 +218,9 @@ void func_80158E48( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         j;
 
     ot = arg->unk_0[0] + 511;
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
-    step = D_8015F634->unk_18->unk_410->unk_8;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
+    step = D_8015F634->unk_18->player->stepZ;
     if ( rec->unk_4 < 0 ) {
         rec->unk_4 = 0;
         return;
@@ -425,7 +425,7 @@ s32 func_80159804( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -517,7 +517,7 @@ void func_8015990C( unk800D2D38_t *rec )
                 spawn->unk_16 = D_8015F634->unk_44->unk_0[5].n * D_8015F634->rcos( angle ) / 4096;
                 spawn->unk_0 = NULL;
                 i = func_80159804( spawn->unk_10 + D_8015F634->unk_44->unk_0[0].n );
-                D_8015F634->unk_2C[i].unk_3C.unk_0 |= 0x40;
+                D_8015F634->unk_2C[i].body.flags |= 0x40;
                 D_8015F634->unk_2C[i].unk_7C = 0;
                 D_8015F634->unk_2C[i].unk_80 = 0;
                 break;
@@ -543,8 +543,8 @@ void func_80159B5C( unk800D2D38_t *rec )
     i = func_80159804( rec->unk_10 + D_8015F634->unk_44->unk_0[0].n );
     rec->unk_8 += rec->unk_14;
     rec->unk_C += rec->unk_16;
-    D_8015F634->unk_2C[i].unk_3C.unk_4 = rec->unk_8 / 16;
-    D_8015F634->unk_2C[i].unk_3C.unk_8 = rec->unk_C / 16;
+    D_8015F634->unk_2C[i].body.x = rec->unk_8 / 16;
+    D_8015F634->unk_2C[i].body.z = rec->unk_C / 16;
     D_8015F634->unk_2C[i].unk_7C += D_8015F634->unk_44->unk_0[1].n;
     D_8015F634->unk_2C[i].unk_80 += D_8015F634->unk_44->unk_0[1].n;
     if ( ++rec->unk_18 >= D_8015F634->unk_44->unk_0[6].n ) {
@@ -594,7 +594,7 @@ void func_80159CE0( void )
     below = func_80159804( 9 );
     above = func_80159804( 10 );
     height = D_8015F634->unk_2C[below].unk_80 * 255 / 4096;
-    D_8015F634->unk_2C[above].unk_3C.unk_8 = D_8015F634->unk_2C[below].unk_3C.unk_8 - height - 2;
+    D_8015F634->unk_2C[above].body.z = D_8015F634->unk_2C[below].body.z - height - 2;
 }
 
 // the handlers main runs, by script argument

@@ -30,6 +30,6 @@ extern unkStageHandler_t    D_8015BDF8[6];  // the handler table main dispatches
 
 // this unit's .data (still asm)
 extern unk800D2D38_t D_8015BE58[32];    // the records main runs the program for (the map descriptor points here)
-extern unkActorAnim_t       D_8015C258[32];  // the animation records of the records
+extern fldAnim_t            D_8015C258[32];  // the animation records of the records
 
 #endif /* CDSTG124_BBC8_H */

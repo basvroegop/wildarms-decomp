@@ -80,7 +80,7 @@ void func_80153A90( unk800D2D38_t *rec )
     D_8015F634->unk_34->unk_2 = 0x7FFF;
     fade = D_8015F634->unk_34;
     fade->unk_A = fade->unk_C = fade->unk_6 = fade->unk_8 = rec->unk_14;
-    D_8015F634->unk_1C[0]->unk_0 |= 3;
+    D_8015F634->unk_1C[0]->flags |= 3;
 }
 
 /*
@@ -147,7 +147,7 @@ void func_80153C4C( unk800D2D38_t *rec )
     D_8015F634->unk_34->unk_2 = 0x7FFF;
     fade = D_8015F634->unk_34;
     fade->unk_A = fade->unk_C = fade->unk_E = fade->unk_10 = rec->unk_14;
-    D_8015F634->unk_1C[0]->unk_0 |= 3;
+    D_8015F634->unk_1C[0]->flags |= 3;
 }
 
 /*
@@ -201,13 +201,13 @@ void func_80153D98( unk800D2D38_t *rec )
                 spark->unk_C = D_8015F634->rand() % 8 * 8 + 112;
                 spark->unk_10 = 0;
                 spark->unk_0 = &D_80154960[i];
-                spark->unk_0->unk_16 = 0x1002;
-                spark->unk_0->unk_1D = 1;
-                spark->unk_0->unk_10 = 402;
-                spark->unk_0->unk_14 = 13;
-                spark->unk_0->unk_26.vx = spark->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
-                spark->unk_0->unk_26.vy = spark->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
-                spark->unk_0->unk_26.vz = 0;
+                spark->unk_0->flags = 0x1002;
+                spark->unk_0->depth = 1;
+                spark->unk_0->resId = 402;
+                spark->unk_0->entry = 13;
+                spark->unk_0->pos.vx = spark->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
+                spark->unk_0->pos.vy = spark->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
+                spark->unk_0->pos.vz = 0;
                 break;
             }
         }
@@ -225,8 +225,8 @@ screen, for 31 frames
 */
 void func_80153F64( unk800D2D38_t *rec )
 {
-    rec->unk_0->unk_26.vx = rec->unk_8 - D_8015F634->unk_1C[0]->unk_C - 160;
-    rec->unk_0->unk_26.vy = rec->unk_C - D_8015F634->unk_1C[0]->unk_10 - 120;
+    rec->unk_0->pos.vx = rec->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
+    rec->unk_0->pos.vy = rec->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
     if ( ++rec->unk_10 >= 31 ) {
         rec->unk_4 = 0;
     }
@@ -281,13 +281,13 @@ void func_80154028( unk800D2D38_t *rec )
                 spark->unk_4 = 6;
                 spark->unk_10 = 0;
                 spark->unk_0 = &D_80154960[i];
-                spark->unk_0->unk_16 = 0x1000;
-                spark->unk_0->unk_1D = 1;
-                spark->unk_0->unk_10 = 402;
-                spark->unk_0->unk_14 = 16;
-                spark->unk_0->unk_26.vx = D_8015F634->rand() % 20 * 16 - 160;
-                spark->unk_0->unk_26.vy = D_8015F634->rand() % 15 * 16 - 120;
-                spark->unk_0->unk_26.vz = 0;
+                spark->unk_0->flags = 0x1000;
+                spark->unk_0->depth = 1;
+                spark->unk_0->resId = 402;
+                spark->unk_0->entry = 16;
+                spark->unk_0->pos.vx = D_8015F634->rand() % 20 * 16 - 160;
+                spark->unk_0->pos.vy = D_8015F634->rand() % 15 * 16 - 120;
+                spark->unk_0->pos.vz = 0;
                 break;
             }
         }

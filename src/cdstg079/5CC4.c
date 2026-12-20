@@ -73,8 +73,8 @@ void func_80154DB8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     u_long  v;
 
     ot = arg->unk_0[3];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x40000000 ) {
         return;
     }
@@ -89,8 +89,8 @@ void func_80154DB8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     setUV0( sprt, u & 0xFE, v & 0xFE );
     addPrim( &ot[1], sprt );
     addPrim( &ot[1], &D_80156290[buf] );
-    rec->unk_8 += D_8015F634->unk_18->unk_410->unk_4 * 16 + 8;
-    rec->unk_C += D_8015F634->unk_18->unk_410->unk_8 * 16 - 8;
+    rec->unk_8 += D_8015F634->unk_18->player->stepX * 16 + 8;
+    rec->unk_C += D_8015F634->unk_18->player->stepZ * 16 - 8;
 }
 
 /*
@@ -121,14 +121,14 @@ void func_80154F6C( s32 n )
             rec->unk_1A = 0;
             rec->unk_1C = 0;
             rec->unk_0 = &D_80155C88[i];
-            rec->unk_0->unk_16 = 0x1000;
-            rec->unk_0->unk_1D = 1;
-            rec->unk_0->unk_10 = 400;
+            rec->unk_0->flags = 0x1000;
+            rec->unk_0->depth = 1;
+            rec->unk_0->resId = 400;
             count++;
-            rec->unk_0->unk_14 = D_8015F634->rand() % 2 + 10;
-            rec->unk_0->unk_26.vx = D_8015F634->rand() % 480 - 160;
-            rec->unk_0->unk_26.vy = -120 - ( D_8015F634->rand() & 0x7F );
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->entry = D_8015F634->rand() % 2 + 10;
+            rec->unk_0->pos.vx = D_8015F634->rand() % 480 - 160;
+            rec->unk_0->pos.vy = -120 - ( D_8015F634->rand() & 0x7F );
+            rec->unk_0->pos.vz = 0;
         }
     }
 }
@@ -150,17 +150,17 @@ void func_801551EC( unk800D2D38_t *rec )
     }
     rec->unk_1A -= rec->unk_14;
     rec->unk_1C += rec->unk_16;
-    rec->unk_0->unk_26.vx += rec->unk_1A >> 4;
-    rec->unk_0->unk_26.vy += rec->unk_1C >> 4;
+    rec->unk_0->pos.vx += rec->unk_1A >> 4;
+    rec->unk_0->pos.vy += rec->unk_1C >> 4;
     rec->unk_1A &= 0xF;
     rec->unk_1C &= 0xF;
-    if ( rec->unk_0->unk_26.vy > 120 || rec->unk_0->unk_26.vx < -160 ) {
+    if ( rec->unk_0->pos.vy > 120 || rec->unk_0->pos.vx < -160 ) {
         if ( rec->unk_4 < 0 ) {
             rec->unk_4 = 0;
             return;
         }
-        rec->unk_0->unk_26.vx = D_8015F634->rand() % 480 - 160;
-        rec->unk_0->unk_26.vy = -136;
+        rec->unk_0->pos.vx = D_8015F634->rand() % 480 - 160;
+        rec->unk_0->pos.vy = -136;
     }
 }
 
@@ -269,18 +269,18 @@ Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from u
 */
 void func_80155554( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 i;
     s32 id;
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->unk_8.unk_0[i];
+        id = game->party.ids[i];
         if ( id >= 0 ) {
-            if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
-                game->unk_14[id].unk_4 = game->unk_14[id].unk_6;
+            if ( !( game->chars[id].unk_1 & 0x40 ) ) {
+                game->chars[id].hp = game->chars[id].maxHp;
             }
-            game->unk_14[id].unk_8 = game->unk_14[id].unk_A;
+            game->chars[id].mp = game->chars[id].maxMp;
         }
     }
 }

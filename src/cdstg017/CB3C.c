@@ -70,8 +70,8 @@ void func_8015BC28( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     u_long  v;
 
     ot = &arg->unk_0[0][511];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x40000000 ) {
         return;
     }
@@ -85,8 +85,8 @@ void func_8015BC28( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     if ( D_8015F634->unk_10 & 0x4 ) {
         return;
     }
-    rec->unk_8 += D_8015F634->unk_18->unk_410->unk_4 << 3;
-    rec->unk_C += D_8015F634->unk_18->unk_410->unk_8 << 3;
+    rec->unk_8 += D_8015F634->unk_18->player->stepX << 3;
+    rec->unk_C += D_8015F634->unk_18->player->stepZ << 3;
 }
 
 // the handlers main runs, by script argument

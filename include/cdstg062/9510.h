@@ -12,9 +12,9 @@ s32  func_80158510( void );
 void func_80158538( void );
 void func_8015872C( s32 n );
 void func_801589A0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
-void func_80158DFC( unkActorBody_t *body, s32 x, s32 z );
-s32  func_80159008( unkActorBody_t *body, s32 *dx, s32 *dz );
-void func_80159470( s32 n, UnkActor_8003ADE8 *actor );
+void func_80158DFC( fldBody_t *body, s32 x, s32 z );
+s32  func_80159008( fldBody_t *body, s32 *dx, s32 *dz );
+void func_80159470( s32 n, fldActor_t *actor );
 int  main( int argc, char **argv );
 
 // this unit's .data

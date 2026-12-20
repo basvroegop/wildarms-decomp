@@ -19,7 +19,7 @@ s32 func_80158B60( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -49,8 +49,8 @@ void func_80158BBC( void )
     hi = D_8015F634->unk_44->unk_0[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_80158B60( kind + i );
-        D_8015F634->unk_2C[id].unk_90 = hi << 16 | lo;
-        D_8015F634->unk_2C[id].unk_C.unk_16 |= 2;
+        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
+        D_8015F634->unk_2C[id].anim.flags |= 2;
     }
 }
 
@@ -166,8 +166,8 @@ void func_80158EAC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     u_long  v;
 
     ot = &arg->unk_0[0][511];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x40000000 ) {
         return;
     }
@@ -180,8 +180,8 @@ void func_80158EAC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         setRGB0( sprt, r, g, b );
         addPrim( ot, sprt );
         if ( !( D_8015F634->unk_10 & 4 ) ) {
-            D_8015A498[k][2] = D_8015A498[k][2] - 8 - D_8015F634->unk_18->unk_410->unk_4 * 16;
-            D_8015A498[k][3] = D_8015A498[k][3] - 8 - D_8015F634->unk_18->unk_410->unk_8 * 16;
+            D_8015A498[k][2] = D_8015A498[k][2] - 8 - D_8015F634->unk_18->player->stepX * 16;
+            D_8015A498[k][3] = D_8015A498[k][3] - 8 - D_8015F634->unk_18->player->stepZ * 16;
             if ( D_8015A498[k][2] > 0x1D00 ) {
                 D_8015A498[k][2] -= 0x1D00;
             }
@@ -208,8 +208,8 @@ void func_80158EAC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     if ( D_8015F634->unk_10 & 4 ) {
         return;
     }
-    rec->unk_8 += D_8015F634->unk_18->unk_410->unk_4 * 16 + 4;
-    rec->unk_C += D_8015F634->unk_18->unk_410->unk_8 * 16 + 4;
+    rec->unk_8 += D_8015F634->unk_18->player->stepX * 16 + 4;
+    rec->unk_C += D_8015F634->unk_18->player->stepZ * 16 + 4;
 }
 
 /*
@@ -231,13 +231,13 @@ void func_8015926C( s32 n )
         if ( rec->unk_4 == 0 ) {
             rec->unk_4 = n;
             rec->unk_0 = &D_8015AB18[i];
-            rec->unk_0->unk_16 = 0x1002;
-            rec->unk_0->unk_1D = 0;
-            rec->unk_0->unk_10 = 400;
-            rec->unk_0->unk_14 = 13;
-            rec->unk_0->unk_26.vx = D_8015B120;
-            rec->unk_0->unk_26.vy = D_8015B124;
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->flags = 0x1002;
+            rec->unk_0->depth = 0;
+            rec->unk_0->resId = 400;
+            rec->unk_0->entry = 13;
+            rec->unk_0->pos.vx = D_8015B120;
+            rec->unk_0->pos.vy = D_8015B124;
+            rec->unk_0->pos.vz = 0;
             rec->unk_1A = 0;
             rec->unk_1C = 60;
             return;
@@ -263,23 +263,23 @@ void func_80159334( unk800D2D38_t *rec )
         rec->unk_4 = 0;
         return;
     }
-    rec->unk_0->unk_26.vx -= D_8015F634->unk_18->unk_410->unk_4;
-    rec->unk_0->unk_26.vy -= D_8015F634->unk_18->unk_410->unk_8;
+    rec->unk_0->pos.vx -= D_8015F634->unk_18->player->stepX;
+    rec->unk_0->pos.vy -= D_8015F634->unk_18->player->stepZ;
     switch ( rec->unk_1A ) {
     case 0:
         rec->unk_1A++;
         rec->unk_1C = 30;
-        rec->unk_0->unk_16 |= 0x1000;
-        rec->unk_0->unk_10 = 400;
-        rec->unk_0->unk_14 = 13;
+        rec->unk_0->flags |= 0x1000;
+        rec->unk_0->resId = 400;
+        rec->unk_0->entry = 13;
         break;
     case 1:
         if ( --rec->unk_1C == 0 ) {
             rec->unk_1C = 30;
             rec->unk_1A++;
-            rec->unk_0->unk_16 |= 0x1000;
-            rec->unk_0->unk_10 = 400;
-            rec->unk_0->unk_14 = 15;
+            rec->unk_0->flags |= 0x1000;
+            rec->unk_0->resId = 400;
+            rec->unk_0->entry = 15;
         }
         break;
     case 2:
@@ -297,15 +297,15 @@ func_801594B4
 1 once the actor's animation has played its entry to the end, or is stopped; else 0
 ================
 */
-s32 func_801594B4( UnkActor_8003ADE8 *actor )
+s32 func_801594B4( fldActor_t *actor )
 {
-    unkActorAnimEntry_t *entry;
+    fldAnimEntry_t *entry;
     s32 done;
 
     done = 0;
-    entry = &actor->unk_C.unk_0[actor->unk_C.unk_14];
-    if ( ( actor->unk_C.unk_18 == 0 && actor->unk_C.unk_1A + 1 >= entry->unk_0 )
-         || actor->unk_C.unk_18 == 0x8000 ) {
+    entry = &actor->anim.entries[actor->anim.entry];
+    if ( ( actor->anim.hold == 0 && actor->anim.frame + 1 >= entry->count )
+         || actor->anim.hold == 0x8000 ) {
         done = 1;
     }
     return done;
@@ -328,10 +328,10 @@ and uses it only for the first rsin (only a single-use local gives that; the per
 registers of rand() % 8 and the route's start (x, z) in state 0
 ================
 */
-void func_80159500( s32 n, UnkActor_8003ADE8 *actor )
+void func_80159500( s32 n, fldActor_t *actor )
 {
-    D_8015B120 = actor->unk_C.unk_26.vx;
-    D_8015B124 = actor->unk_C.unk_26.vy;
+    D_8015B120 = actor->anim.pos.vx;
+    D_8015B124 = actor->anim.pos.vy;
     if ( actor->unk_8D < 100 ) {
         if ( actor->unk_8D == 2 ) {
             D_8015A5B4 += 0x60;
@@ -346,51 +346,51 @@ void func_80159500( s32 n, UnkActor_8003ADE8 *actor )
         } else {
             D_8015A5BC = D_8015F634->rsin( D_8015A5B4 ) * 3 / 4096;
         }
-        actor->unk_3C.unk_4 = D_8015A5C4 + D_8015A5B8;
-        actor->unk_3C.unk_8 = D_8015A5C8 + D_8015A5BC;
+        actor->body.x = D_8015A5C4 + D_8015A5B8;
+        actor->body.z = D_8015A5C8 + D_8015A5BC;
         if ( D_8015F634->unk_44->unk_B8 == 1 ) {
             actor->unk_8D = 100;
         }
     }
     switch ( actor->unk_8D ) {
     case 0:
-        actor->unk_90 |= 0x100000;
-        actor->unk_4->unk_B = 99;
+        actor->flags |= 0x100000;
+        actor->def->unk_B = 99;
         D_8015B11A = D_8015F634->rand() % 8;
         D_8015A5C4 = D_8015A4B8[D_8015B11A].unk_0;
         D_8015A5C8 = D_8015A4B8[D_8015B11A].unk_2;
-        actor->unk_8E = 60;
-        actor->unk_C.unk_10 = 400;
-        actor->unk_C.unk_14 = 17;
-        actor->unk_3C.unk_1C = actor->unk_3C.unk_1E = 16;
+        actor->timer = 60;
+        actor->anim.resId = 400;
+        actor->anim.entry = 17;
+        actor->body.width = actor->body.depth = 16;
         D_8015B11B = 0;
         D_8015A5A8 = 0;
         D_8015A5AC = 0;
         D_8015A5B0 = 0;
         D_8015A5B8 = 0;
         D_8015A5BC = 0;
-        actor->unk_3C.unk_18 = 0;
-        actor->unk_3C.unk_1A = 0;
-        actor->unk_C.unk_16 |= 0x1000;
+        actor->body.centreX = 0;
+        actor->body.centreZ = 0;
+        actor->anim.flags |= 0x1000;
         actor->unk_8D++;
         break;
     case 1:
-        if ( --actor->unk_8E == 0 ) {
+        if ( --actor->timer == 0 ) {
             D_8015A5A8 = D_8015A4B8[D_8015B11A].unk_6[D_8015B11B].unk_0
                          / D_8015A4B8[D_8015B11A].unk_4;
             D_8015A5AC = D_8015A4B8[D_8015B11A].unk_6[D_8015B11B].unk_4
                          * D_8015A4B8[D_8015B11A].unk_4;
             D_8015A5B0 = D_8015A4B8[D_8015B11A].unk_6[D_8015B11B].unk_6
                          * D_8015A4B8[D_8015B11A].unk_4;
-            actor->unk_8E = 1;
-            actor->unk_C.unk_16 = ( actor->unk_C.unk_16 | 0x1000 ) & ~1;
+            actor->timer = 1;
+            actor->anim.flags = ( actor->anim.flags | 0x1000 ) & ~1;
             actor->unk_8D++;
-            actor->unk_C.unk_14 = ABS( D_8015A4B8[D_8015B11A].unk_6[D_8015B11B].unk_2 );
+            actor->anim.entry = ABS( D_8015A4B8[D_8015B11A].unk_6[D_8015B11B].unk_2 );
             if ( D_8015A4B8[D_8015B11A].unk_6[D_8015B11B].unk_2 < 0 ) {
-                actor->unk_C.unk_16 |= 1;
+                actor->anim.flags |= 1;
             }
             D_8015F634->unk_60 = 0x1040002;
-        } else if ( !( actor->unk_8E & 3 ) ) {
+        } else if ( !( actor->timer & 3 ) ) {
             func_8015926C( 2 );
         }
         break;
@@ -404,16 +404,16 @@ void func_80159500( s32 n, UnkActor_8003ADE8 *actor )
             if ( D_8015A4B8[D_8015B11A].unk_6[D_8015B11B].unk_0 > 0 ) {
                 D_8015F634->unk_60 = 0x1060002;
                 actor->unk_8D = 1;
-                actor->unk_8E = 1;
+                actor->timer = 1;
             } else {
                 D_8015A5A8 = 60;
                 D_8015A5AC = 0;
                 D_8015A5B0 = 0;
                 actor->unk_8D = 3;
-                actor->unk_8E = 4;
+                actor->timer = 4;
             }
-        } else if ( --actor->unk_8E == 0 ) {
-            actor->unk_8E = 4;
+        } else if ( --actor->timer == 0 ) {
+            actor->timer = 4;
             func_8015926C( 2 );
         }
         break;
@@ -423,58 +423,58 @@ void func_80159500( s32 n, UnkActor_8003ADE8 *actor )
             D_8015A5AC = 0;
             D_8015A5B0 = 0;
             actor->unk_8D = 4;
-        } else if ( --actor->unk_8E == 0 ) {
-            actor->unk_8E = 4;
+        } else if ( --actor->timer == 0 ) {
+            actor->timer = 4;
             func_8015926C( 2 );
         }
         break;
     case 4:
         D_8015F634->unk_60 = 0x1060002;
-        actor->unk_C.unk_10 = 400;
-        actor->unk_C.unk_14 = 16;
+        actor->anim.resId = 400;
+        actor->anim.entry = 16;
         actor->unk_8D++;
-        actor->unk_C.unk_16 |= 0x1000;
+        actor->anim.flags |= 0x1000;
         break;
     case 5:
         if ( func_801594B4( actor ) ) {
             actor->unk_8D = 0;
-            actor->unk_C.unk_14 = -1;
+            actor->anim.entry = -1;
         }
         break;
     case 100:
-        actor->unk_90 &= ~0x100000;
-        actor->unk_4->unk_B = 0;
-        actor->unk_C.unk_10 = 400;
-        actor->unk_C.unk_14 = 18;
-        actor->unk_3C.unk_1C = actor->unk_3C.unk_1E = 23;
+        actor->flags &= ~0x100000;
+        actor->def->unk_B = 0;
+        actor->anim.resId = 400;
+        actor->anim.entry = 18;
+        actor->body.width = actor->body.depth = 23;
         actor->unk_8D++;
-        actor->unk_C.unk_16 |= 0x1000;
+        actor->anim.flags |= 0x1000;
         break;
     case 101:
         if ( func_801594B4( actor ) ) {
-            actor->unk_8E = 120;
-            actor->unk_C.unk_10 = 400;
-            actor->unk_C.unk_14 = 19;
+            actor->timer = 120;
+            actor->anim.resId = 400;
+            actor->anim.entry = 19;
             actor->unk_8D++;
-            actor->unk_C.unk_16 |= 0x1000;
+            actor->anim.flags |= 0x1000;
             D_8015F634->unk_60 = 0x1040000;
         }
         break;
     case 102:
-        if ( --actor->unk_8E == 0 ) {
+        if ( --actor->timer == 0 ) {
             actor->unk_8D++;
-            actor->unk_C.unk_10 = 400;
-            actor->unk_C.unk_14 = 20;
-            actor->unk_C.unk_16 |= 0x1000;
-            actor->unk_90 &= ~0x10000;
+            actor->anim.resId = 400;
+            actor->anim.entry = 20;
+            actor->anim.flags |= 0x1000;
+            actor->flags &= ~0x10000;
         } else {
-            actor->unk_90 |= 0x10000;
+            actor->flags |= 0x10000;
         }
         break;
     case 103:
         if ( func_801594B4( actor ) ) {
             actor->unk_8D = 0;
-            actor->unk_C.unk_14 = -1;
+            actor->anim.entry = -1;
             D_8015F634->unk_44->unk_B8 = 0;
         }
         break;
@@ -554,8 +554,8 @@ void func_80159DE0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     u_long  v;
 
     ot = &arg->unk_0[3][1];
-    x = D_8015F634->unk_3C->unk_8;
-    y = D_8015F634->unk_3C->unk_A;
+    x = D_8015F634->unk_3C->screenX;
+    y = D_8015F634->unk_3C->screenY;
     if ( D_8015F634->unk_10 & 0x40000000 ) {
         return;
     }
@@ -569,8 +569,8 @@ void func_80159DE0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     if ( D_8015F634->unk_10 & 0x4 ) {
         return;
     }
-    rec->unk_8 += D_8015F634->unk_18->unk_410->unk_4 * 16 + 8;
-    rec->unk_C += D_8015F634->unk_18->unk_410->unk_8 * 16 - 8;
+    rec->unk_8 += D_8015F634->unk_18->player->stepX * 16 + 8;
+    rec->unk_C += D_8015F634->unk_18->player->stepZ * 16 - 8;
 }
 
 // the handlers main runs, by script argument
@@ -619,9 +619,9 @@ void func_8015A070( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x62 ) {
-            D_8015F634->unk_44->unk_BC = D_8015F634->unk_2C[i].unk_3C.unk_4;
-            D_8015F634->unk_44->unk_C0 = D_8015F634->unk_2C[i].unk_3C.unk_8;
+        if ( D_8015F634->unk_2C[i].def->unk_A == 0x62 ) {
+            D_8015F634->unk_44->unk_BC = D_8015F634->unk_2C[i].body.x;
+            D_8015F634->unk_44->unk_C0 = D_8015F634->unk_2C[i].body.z;
             return;
         }
     }
@@ -640,9 +640,9 @@ void func_8015A104( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x6E ) {
-            D_8015F634->unk_44->unk_BC = D_8015F634->unk_2C[i].unk_3C.unk_4;
-            D_8015F634->unk_44->unk_C0 = D_8015F634->unk_2C[i].unk_3C.unk_8;
+        if ( D_8015F634->unk_2C[i].def->unk_A == 0x6E ) {
+            D_8015F634->unk_44->unk_BC = D_8015F634->unk_2C[i].body.x;
+            D_8015F634->unk_44->unk_C0 = D_8015F634->unk_2C[i].body.z;
             return;
         }
     }
@@ -661,9 +661,9 @@ void func_8015A198( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x6E ) {
-            D_8015F634->unk_2C[i].unk_3C.unk_4 = D_8015F634->unk_44->unk_BC;
-            D_8015F634->unk_2C[i].unk_3C.unk_8 = D_8015F634->unk_44->unk_C0;
+        if ( D_8015F634->unk_2C[i].def->unk_A == 0x6E ) {
+            D_8015F634->unk_2C[i].body.x = D_8015F634->unk_44->unk_BC;
+            D_8015F634->unk_2C[i].body.z = D_8015F634->unk_44->unk_C0;
             return;
         }
     }
