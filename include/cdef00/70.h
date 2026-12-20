@@ -29,7 +29,7 @@ extern s32                  D_80180508[6];  // the sways of func_8017EB90, by th
 extern s32                  D_80180520[6];
 extern CVECTOR              D_801804C8;     // grey 0x40 (func_8017E758)
 extern CVECTOR              D_801804CC;     // the light colour of func_8017DCDC
-extern UnkSpawn_8017C070    D_80180548;     // the spawn record
+extern btlSpawn_t    D_80180548;     // the spawn record
 extern s32                  D_8018056C;     // frames run (func_8017FAF4)
 
 s32  func_8017C070( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );

@@ -11,15 +11,14 @@
 ================
 func_8017C0AC
 
-The spawner: starts D_80180B7C.unk_5 effect records of kind unk_18, each of unk_4 entries
-(unk_6, unk_7) moving from unit's place to target's (plus their offsets and, with flags
-0x10000000 / 0x20000000, unk_14 / unk_16 times their heights), or with flags 0x01000000 from
-*unk_1C to *unk_20; flags 0x02000000 scatter the end, 0x40000000 stagger the frames left (unk_8
-+ unk_9 * i + a random part); each record's timer is unk_B (times the entry count with flag
-0x80000000), its D_8012D3F0 record gets unit, target, flags, unk_C and unk_10, and flags
-0x04000000 / 0x08000000 set its models' turn (D_80180B34) and scale (D_80180B24), and 0x08000000
-its objects' scale (x and y): cdef00's func_8017C0AC with the objects. Returns 0 if
-a record could not be started, else 1
+The spawner: starts D_80180B7C.records effect records of kind `kind`, each of `count` entries
+(entryFlags, unk_7) moving from unit's place to target's (plus their offsets and, with
+SPAWNF_LIFT_FROM / SPAWNF_LIFT_TO, fromLift / toLift times their heights), or with SPAWNF_POINTS
+from *from to *to; SPAWNF_SCATTER scatters the end, SPAWNF_STAGGER staggers the frames left
+(frames + left * i + a random part); each record's timer is `timer` (times the entry count with
+SPAWNF_TIMER_STEP), its D_8012D3F0 record gets unit, target, flags, arg and arg2, and SPAWNF_TURN /
+SPAWNF_SCALE set its models' turn and scale (the overlay's rotation and scale vectors). Returns 0
+if a record could not be started, else 1
 ================
 */
 s32 func_8017C0AC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -33,70 +32,70 @@ s32 func_8017C0AC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     s32                     j;
     s32                     id;
 
-    for ( i = 0; i < D_80180B7C.unk_4; i++ ) {
-        entries[i].flags = D_80180B7C.unk_6;
+    for ( i = 0; i < D_80180B7C.count; i++ ) {
+        entries[i].flags = D_80180B7C.entryFlags;
         entries[i].unk_1 = D_80180B7C.unk_7;
-        if ( !( D_80180B7C.unk_0 & 0x1000000 ) ) {
+        if ( !( D_80180B7C.flags & SPAWNF_POINTS ) ) {
             entries[i].move.from = Btl_GetUnitMove( unit )->pos;
             entries[i].move.to = Btl_GetUnitMove( target )->pos;
             Btl_AddPos( &entries[i].move.from, func_80071A94( unit ) );
             Btl_AddPos( &entries[i].move.to, func_80071A94( target ) );
-            if ( D_80180B7C.unk_0 & 0x10000000 ) {
-                entries[i].move.from.vy += func_80071AF4( unit ) * D_80180B7C.unk_14;
+            if ( D_80180B7C.flags & SPAWNF_LIFT_FROM ) {
+                entries[i].move.from.vy += func_80071AF4( unit ) * D_80180B7C.fromLift;
             }
-            if ( D_80180B7C.unk_0 & 0x20000000 ) {
-                entries[i].move.to.vy += func_80071AF4( target ) * D_80180B7C.unk_16;
+            if ( D_80180B7C.flags & SPAWNF_LIFT_TO ) {
+                entries[i].move.to.vy += func_80071AF4( target ) * D_80180B7C.toLift;
             }
         } else {
-            entries[i].move.from = *D_80180B7C.unk_1C;
-            entries[i].move.to = *D_80180B7C.unk_20;
-            entries[i].move.pos = *D_80180B7C.unk_1C;
+            entries[i].move.from = *D_80180B7C.from;
+            entries[i].move.to = *D_80180B7C.to;
+            entries[i].move.pos = *D_80180B7C.from;
         }
-        if ( D_80180B7C.unk_0 & 0x2000000 ) {
+        if ( D_80180B7C.flags & SPAWNF_SCATTER ) {
             entries[i].move.to.vx += ( 0x40 - ( rand() & 0x7F ) ) << 8;
             entries[i].move.to.vy += ( 0x40 - ( rand() & 0x7F ) ) << 8;
         }
-        if ( D_80180B7C.unk_0 & 0x40000000 ) {
-            entries[i].move.left = D_80180B7C.unk_8 + D_80180B7C.unk_9 * i +
-                                 rand() % ( D_80180B7C.unk_9 >> 2 );
+        if ( D_80180B7C.flags & SPAWNF_STAGGER ) {
+            entries[i].move.left = D_80180B7C.frames + D_80180B7C.left * i +
+                                 rand() % ( D_80180B7C.left >> 2 );
         } else {
-            entries[i].move.left = D_80180B7C.unk_9;
+            entries[i].move.left = D_80180B7C.left;
         }
-        entries[i].move.frames = D_80180B7C.unk_8;
-        entries[i].move.ease = D_80180B7C.unk_A;
+        entries[i].move.frames = D_80180B7C.frames;
+        entries[i].move.ease = D_80180B7C.ease;
     }
-    for ( j = 0; j < D_80180B7C.unk_5; j++ ) {
-        id = func_800A1C6C( ctx, D_80180B7C.unk_18, D_80180B7C.unk_4, entries );
+    for ( j = 0; j < D_80180B7C.records; j++ ) {
+        id = func_800A1C6C( ctx, D_80180B7C.kind, D_80180B7C.count, entries );
         if ( id >= 0 ) {
             effect = &btlEffects[id];
-            if ( D_80180B7C.unk_0 & 0x80000000 ) {
-                effect->timer = D_80180B7C.unk_B * i;
+            if ( D_80180B7C.flags & SPAWNF_TIMER_STEP ) {
+                effect->timer = D_80180B7C.timer * i;
             } else {
-                effect->timer = D_80180B7C.unk_B;
+                effect->timer = D_80180B7C.timer;
             }
             D_8012D3F0[id].unk_0 = unit;
             D_8012D3F0[id].unk_4 = target;
-            D_8012D3F0[id].unk_8 = D_80180B7C.unk_0;
-            D_8012D3F0[id].unk_C = D_80180B7C.unk_C;
-            D_8012D3F0[id].unk_10 = D_80180B7C.unk_10;
+            D_8012D3F0[id].unk_8 = D_80180B7C.flags;
+            D_8012D3F0[id].unk_C = D_80180B7C.arg;
+            D_8012D3F0[id].unk_10 = D_80180B7C.arg2;
             entry = effect->entries;
-            if ( D_80180B7C.unk_0 & 0xC000000 ) {
+            if ( D_80180B7C.flags & ( SPAWNF_TURN | SPAWNF_SCALE ) ) {
                 // BUG: j, the record counter, is also the counter of this loop (R36: retail keeps
                 // both in one register, so after a record with models the loop goes on from its
                 // entry count)
                 for ( j = 0; j < effect->count; j++, entry++ ) {
                     if ( func_800A1778( entry, &model, &obj ) ) {
-                        if ( D_80180B7C.unk_0 & 0x4000000 ) {
+                        if ( D_80180B7C.flags & SPAWNF_TURN ) {
                             model->view.rot.vx = D_80180B34.vx;
                             model->view.rot.vy = D_80180B34.vy;
                             model->view.rot.vz = D_80180B34.vz;
                         }
-                        if ( D_80180B7C.unk_0 & 0x8000000 ) {
+                        if ( D_80180B7C.flags & SPAWNF_SCALE ) {
                             model->view.scale.vx = D_80180B24.vx;
                             model->view.scale.vy = D_80180B24.vy;
                             model->view.scale.vz = D_80180B24.vz;
                         }
-                    } else if ( D_80180B7C.unk_0 & 0x8000000 ) {
+                    } else if ( D_80180B7C.flags & SPAWNF_SCALE ) {
                         obj->anim.scale.vx = D_80180B24.vx;
                         obj->anim.scale.vy = D_80180B24.vy;
                     }
@@ -223,19 +222,19 @@ Spawns effect 0x3E8 on unit
 */
 void func_8017CA10( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 flags )
 {
-    D_80180B7C.unk_0 = flags | 1;
-    D_80180B7C.unk_18 = 0x3E8;
-    D_80180B7C.unk_6 = 2;
+    D_80180B7C.flags = flags | 1;
+    D_80180B7C.kind = 0x3E8;
+    D_80180B7C.entryFlags = 2;
     D_80180B7C.unk_7 = 0x50;
-    D_80180B7C.unk_C = arg2;
-    D_80180B7C.unk_4 = 0x10;
-    D_80180B7C.unk_5 = 0x10;
-    D_80180B7C.unk_9 = 0;
-    D_80180B7C.unk_8 = 0;
-    D_80180B7C.unk_10 = 0;
-    D_80180B7C.unk_B = 0;
-    D_80180B7C.unk_14 = 0;
-    D_80180B7C.unk_16 = 0;
+    D_80180B7C.arg = arg2;
+    D_80180B7C.count = 0x10;
+    D_80180B7C.records = 0x10;
+    D_80180B7C.left = 0;
+    D_80180B7C.frames = 0;
+    D_80180B7C.arg2 = 0;
+    D_80180B7C.timer = 0;
+    D_80180B7C.fromLift = 0;
+    D_80180B7C.toLift = 0;
     func_8017C0AC( ctx, unit, unit );
 }
 
@@ -243,7 +242,7 @@ void func_8017CA10( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 flags )
 ================
 func_8017CAAC
 
-Spawns effect 0x3E9 on who: a unit, or with flags 0x01000000 two VECTORs (from, to); cdef00's
+Spawns effect 0x3E9 on who: a unit, or with SPAWNF_POINTS two VECTORs (from, to); cdef00's
 func_8017C8AC is the same shape
 decision Y: pos = who; who = NULL: who is not a unit here, so the target is NULL
 (US and EU exact; no other form is)
@@ -254,28 +253,28 @@ void func_8017CAAC( btlCtx_t *ctx, void *who, s32 arg2, s32 arg3, s32 flags )
     btlUnit_t *target;
     VECTOR           *pos;
 
-    if ( flags & 0x1000000 ) {
+    if ( flags & SPAWNF_POINTS ) {
         pos = who;
         who = NULL;
-        D_80180B7C.unk_1C = &pos[0];
-        D_80180B7C.unk_20 = &pos[1];
+        D_80180B7C.from = &pos[0];
+        D_80180B7C.to = &pos[1];
         target = who;
     } else {
         target = who;
     }
-    D_80180B7C.unk_0 = flags;
-    D_80180B7C.unk_18 = 0x3E9;
-    D_80180B7C.unk_6 = 2;
+    D_80180B7C.flags = flags;
+    D_80180B7C.kind = 0x3E9;
+    D_80180B7C.entryFlags = 2;
     D_80180B7C.unk_7 = 0x5F;
-    D_80180B7C.unk_4 = 1;
-    D_80180B7C.unk_5 = 1;
-    D_80180B7C.unk_C = arg2;
-    D_80180B7C.unk_9 = 0x20;
-    D_80180B7C.unk_8 = 0x20;
-    D_80180B7C.unk_10 = arg3;
-    D_80180B7C.unk_B = 0;
-    D_80180B7C.unk_14 = 0;
-    D_80180B7C.unk_16 = 0;
+    D_80180B7C.count = 1;
+    D_80180B7C.records = 1;
+    D_80180B7C.arg = arg2;
+    D_80180B7C.left = 0x20;
+    D_80180B7C.frames = 0x20;
+    D_80180B7C.arg2 = arg3;
+    D_80180B7C.timer = 0;
+    D_80180B7C.fromLift = 0;
+    D_80180B7C.toLift = 0;
     func_8017C0AC( ctx, target, target );
 }
 
@@ -289,21 +288,21 @@ Spawns effect 0x3EA from pos[0] to pos[1]
 void func_8017CB80( btlCtx_t *ctx, VECTOR *pos, s32 kind, s32 arg3, s32 arg4, s32 arg5,
                     s32 flags )
 {
-    D_80180B7C.unk_18 = 0x3EA;
-    D_80180B7C.unk_6 = 4;
+    D_80180B7C.kind = 0x3EA;
+    D_80180B7C.entryFlags = 4;
     D_80180B7C.unk_7 = kind;
-    D_80180B7C.unk_4 = arg3;
-    D_80180B7C.unk_5 = 1;
-    D_80180B7C.unk_C = 0;
-    D_80180B7C.unk_1C = pos;
-    D_80180B7C.unk_20 = pos + 1;
-    D_80180B7C.unk_B = 0;
-    D_80180B7C.unk_14 = 0;
-    D_80180B7C.unk_16 = 0;
-    D_80180B7C.unk_0 = flags | 0x1000001;
-    D_80180B7C.unk_9 = arg4;
-    D_80180B7C.unk_8 = arg4;
-    D_80180B7C.unk_10 = arg5;
+    D_80180B7C.count = arg3;
+    D_80180B7C.records = 1;
+    D_80180B7C.arg = 0;
+    D_80180B7C.from = pos;
+    D_80180B7C.to = pos + 1;
+    D_80180B7C.timer = 0;
+    D_80180B7C.fromLift = 0;
+    D_80180B7C.toLift = 0;
+    D_80180B7C.flags = flags | 0x1000001;
+    D_80180B7C.left = arg4;
+    D_80180B7C.frames = arg4;
+    D_80180B7C.arg2 = arg5;
     func_8017C0AC( ctx, NULL, NULL );
 }
 
@@ -372,21 +371,21 @@ s32 func_8017CE6C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     from = Btl_GetUnitMove( unit )->pos;
     func_8006FC2C( ctx, unit, unit->cmd->targetGroup, unit->cmd->targetSlot, &to );
     func_8017C680( 0x2000, 0x2000, 0x2000, 0, 0, 0 );
-    D_80180B7C.unk_0 = 0x9020003;
-    D_80180B7C.unk_18 = 0x3EB;
-    D_80180B7C.unk_6 = 2;
+    D_80180B7C.flags = 0x9020003;
+    D_80180B7C.kind = 0x3EB;
+    D_80180B7C.entryFlags = 2;
     D_80180B7C.unk_7 = 0x62;
-    D_80180B7C.unk_4 = 3;
-    D_80180B7C.unk_5 = 1;
-    D_80180B7C.unk_9 = 8;
-    D_80180B7C.unk_8 = 8;
-    D_80180B7C.unk_C = 0;
-    D_80180B7C.unk_10 = 2;
-    D_80180B7C.unk_B = 0;
-    D_80180B7C.unk_14 = 0;
-    D_80180B7C.unk_16 = 0;
-    D_80180B7C.unk_1C = &from;
-    D_80180B7C.unk_20 = &to;
+    D_80180B7C.count = 3;
+    D_80180B7C.records = 1;
+    D_80180B7C.left = 8;
+    D_80180B7C.frames = 8;
+    D_80180B7C.arg = 0;
+    D_80180B7C.arg2 = 2;
+    D_80180B7C.timer = 0;
+    D_80180B7C.fromLift = 0;
+    D_80180B7C.toLift = 0;
+    D_80180B7C.from = &from;
+    D_80180B7C.to = &to;
     func_8017C0AC( ctx, unit, target );
     return 0;
 }
@@ -435,19 +434,19 @@ unit to target, func_800A1C3C, sound 0x1F
 void func_8017D104( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     func_8017C680( 0x2000, 0x2000, 0x2000, 0, 0, 0 );
-    D_80180B7C.unk_0 = 0xC000001;
-    D_80180B7C.unk_18 = 0x3EB;
-    D_80180B7C.unk_6 = 2;
+    D_80180B7C.flags = 0xC000001;
+    D_80180B7C.kind = 0x3EB;
+    D_80180B7C.entryFlags = 2;
     D_80180B7C.unk_7 = 0x63;
-    D_80180B7C.unk_4 = 5;
-    D_80180B7C.unk_5 = 1;
-    D_80180B7C.unk_9 = 0x20;
-    D_80180B7C.unk_8 = 0x20;
-    D_80180B7C.unk_C = 0x14;
-    D_80180B7C.unk_10 = 4;
-    D_80180B7C.unk_B = 0;
-    D_80180B7C.unk_14 = 0;
-    D_80180B7C.unk_16 = 0;
+    D_80180B7C.count = 5;
+    D_80180B7C.records = 1;
+    D_80180B7C.left = 0x20;
+    D_80180B7C.frames = 0x20;
+    D_80180B7C.arg = 0x14;
+    D_80180B7C.arg2 = 4;
+    D_80180B7C.timer = 0;
+    D_80180B7C.fromLift = 0;
+    D_80180B7C.toLift = 0;
     func_8017C0AC( ctx, unit, target );
     func_800A1C3C( ctx, target, unit );
     func_800641E0( 0x1F );
@@ -462,21 +461,21 @@ Command callback: spawns effect 0x3EB from the spawn record
 */
 s32 func_8017D214( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    D_80180B7C.unk_0 = 0xC003;
-    D_80180B7C.unk_18 = 0x3EB;
-    D_80180B7C.unk_6 = 2;
+    D_80180B7C.flags = 0xC003;
+    D_80180B7C.kind = 0x3EB;
+    D_80180B7C.entryFlags = 2;
     D_80180B7C.unk_7 = 0x5A;
-    D_80180B7C.unk_4 = 1;
-    D_80180B7C.unk_5 = 1;
-    D_80180B7C.unk_9 = 0x20;
-    D_80180B7C.unk_8 = 0x20;
-    D_80180B7C.unk_C = 0;
-    D_80180B7C.unk_10 = 5;
-    D_80180B7C.unk_B = 0;
-    D_80180B7C.unk_14 = 0;
-    D_80180B7C.unk_16 = 0;
-    D_80180B7C.unk_1C = NULL;
-    D_80180B7C.unk_20 = NULL;
+    D_80180B7C.count = 1;
+    D_80180B7C.records = 1;
+    D_80180B7C.left = 0x20;
+    D_80180B7C.frames = 0x20;
+    D_80180B7C.arg = 0;
+    D_80180B7C.arg2 = 5;
+    D_80180B7C.timer = 0;
+    D_80180B7C.fromLift = 0;
+    D_80180B7C.toLift = 0;
+    D_80180B7C.from = NULL;
+    D_80180B7C.to = NULL;
     func_8017C0AC( ctx, unit, target );
     return 0;
 }
@@ -561,19 +560,19 @@ Spawns effect 0x3EB from the spawn record
 */
 s32 func_8017D554( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    D_80180B7C.unk_0 = 0x400C003;
-    D_80180B7C.unk_18 = 0x3EB;
-    D_80180B7C.unk_6 = 2;
+    D_80180B7C.flags = 0x400C003;
+    D_80180B7C.kind = 0x3EB;
+    D_80180B7C.entryFlags = 2;
     D_80180B7C.unk_7 = 0x45;
-    D_80180B7C.unk_4 = 2;
-    D_80180B7C.unk_C = 0;
-    D_80180B7C.unk_5 = 1;
-    D_80180B7C.unk_9 = 0x10;
-    D_80180B7C.unk_8 = 0x10;
-    D_80180B7C.unk_10 = 7;
-    D_80180B7C.unk_B = 0;
-    D_80180B7C.unk_14 = 0;
-    D_80180B7C.unk_16 = 0;
+    D_80180B7C.count = 2;
+    D_80180B7C.arg = 0;
+    D_80180B7C.records = 1;
+    D_80180B7C.left = 0x10;
+    D_80180B7C.frames = 0x10;
+    D_80180B7C.arg2 = 7;
+    D_80180B7C.timer = 0;
+    D_80180B7C.fromLift = 0;
+    D_80180B7C.toLift = 0;
     func_8017C0AC( ctx, unit, target );
     return 0;
 }

@@ -27,7 +27,7 @@ extern s32                  D_801823EC;     // a frame counter (func_8017EDD8)
 extern s16                  D_801823F0[12]; // the turns of func_8017FC78's entries
 extern s16                  D_80182408[12]; // their pitches
 extern s32                  D_80182420[8];  // model ids, by the record word (func_8017FFE8)
-extern UnkSpawn_8017C070    D_80182458;     // the spawn record
+extern btlSpawn_t    D_80182458;     // the spawn record
 extern s32                  D_8018247C;     // frames run (func_80180FC0)
 
 void func_8017C630( s32 r, s32 g, s32 b );

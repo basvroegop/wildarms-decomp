@@ -28,7 +28,7 @@ extern s32                  D_80180CBC;
 extern s32                  D_80180CC0;
 extern s32                  D_80180CC4;
 extern s32                  D_80180CC8;
-extern UnkSpawn_8017C070    D_80180CE8;     // the spawn record
+extern btlSpawn_t    D_80180CE8;     // the spawn record
 extern s32                  D_80180D0C;     // frames run (func_8017F084)
 extern s32                  D_80180D10;     // restarts so far (func_8017E3CC)
 

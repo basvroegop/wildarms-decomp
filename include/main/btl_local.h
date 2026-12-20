@@ -901,25 +901,36 @@ s32  func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 // (include/<module>/<unit>.h).
 //
 
-// the 0x24-byte spawn record of the effect overlays: the setup functions fill it, and the spawner
-// (func_8017C070 in cdef00) starts unk_5 effect records of unk_4 entries each from it
+// The 0x24-byte spawn record of the effect overlays (invented names, R7): the setup functions fill
+// it, and the spawner (func_8017C070 in cdef00..03) starts `records` effect records of `count`
+// entries each from it, each entry a btlMove_t from the unit to the target (or from *from to *to)
 typedef struct {
-    s32     unk_0;          /* flags: 0x01000000 the positions are unk_1C/unk_20, not units */
-    u8      unk_4;          /* entries per record */
-    u8      unk_5;          /* records */
-    u8      unk_6;          /* the entries' unk_0 */
+    s32     flags;          /* SPAWNF_*; the low bits go to D_8012D3F0[id].unk_8 */
+    u8      count;          /* entries per record (at most 16) */
+    u8      records;        /* effect records to start */
+    u8      entryFlags;     /* the entries' flags */
     u8      unk_7;          /* the entries' unk_1 */
-    u8      unk_8;
-    u8      unk_9;
-    u8      unk_A;
-    u8      unk_B;
-    s32     unk_C;
-    s32     unk_10;
-    s16     unk_14;
-    s16     unk_16;
-    s32     unk_18;         /* the effect kind for func_800A1C6C (8CCB8) */
-    VECTOR  *unk_1C;        /* from, when unk_0 & 0x01000000 */
-    VECTOR  *unk_20;        /* to, when unk_0 & 0x01000000 */
-} UnkSpawn_8017C070;
+    u8      frames;         /* the entries' move.frames */
+    u8      left;           /* their move.left (SPAWNF_STAGGER: the step per entry) */
+    u8      ease;           /* their move.ease */
+    u8      timer;          /* the records' timer */
+    s32     arg;            /* to D_8012D3F0[id].unk_C */
+    s32     arg2;           /* to D_8012D3F0[id].unk_10 */
+    s16     fromLift;       /* SPAWNF_LIFT_FROM */
+    s16     toLift;         /* SPAWNF_LIFT_TO */
+    s32     kind;           /* the effect kind for func_800A1C6C (8CCB8) */
+    VECTOR  *from;          /* SPAWNF_POINTS: where the entries start */
+    VECTOR  *to;            /* SPAWNF_POINTS: where they go */
+} btlSpawn_t;
+
+// btlSpawn_t.flags, high byte (invented names, R7); the low bits go on to the D_8012D3F0 record
+#define SPAWNF_POINTS           0x01000000  // from *from to *to; else from the unit to the target
+#define SPAWNF_SCATTER          0x02000000  // each entry's end moved by a random -63..64 in x, y
+#define SPAWNF_TURN             0x04000000  // the entries' models turned by the overlay's rotation
+#define SPAWNF_SCALE            0x08000000  // ... and scaled by its scale
+#define SPAWNF_LIFT_FROM        0x10000000  // the start raised by fromLift times the unit's height
+#define SPAWNF_LIFT_TO          0x20000000  // the end raised by toLift times the target's height
+#define SPAWNF_STAGGER          0x40000000  // entry i waits frames + left * i + a random part
+#define SPAWNF_TIMER_STEP       0x80000000  // the records' timer is timer times the entry count
 
 #endif /* MAIN_BTL_LOCAL_H */
