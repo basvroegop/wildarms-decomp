@@ -368,7 +368,7 @@ s32 func_800588A4( menuWindow_t *win )
     s32 ret;
     fldActor_t *actor;
 
-    D_8010DFB8.unk_0[13].n = gameState.unk_174[menuState->unk_C];
+    D_8010DFB8.unk_0[13].n = gameState.items[menuState->unk_C];
     ret = func_80047D58();
     switch ( ret ) {
     case 2:
@@ -470,7 +470,7 @@ s32 Menu_RunMainMenu( s32 pad )
                       || gameState.player->lift.state == 3 )
                  && func_800653D0() == 0 ) {
                 if ( pad & 0x40000 ) {
-                    if ( gameSettings.unk_2 != 0 ) {
+                    if ( gameSettings.cursorMemory != 0 ) {
                         if ( menuState->slot >= partySize ) {
                             menuState->slot = partySize - 1;
                         }
@@ -495,7 +495,7 @@ s32 Menu_RunMainMenu( s32 pad )
                     D_800D2D8C = 0;
                 } else if ( worldMode != 0 && pad == 0x4001000 ) {
                     pad = 0x1000;
-                    if ( func_800460CC( 0x14 ) ) {
+                    if ( Game_CountItem( 0x14 ) ) {
                         D_800D2D8C = 0;
                         func_80047874( -1, -1, -1 );
                     }
@@ -575,7 +575,7 @@ s32 Menu_RunMainMenu( s32 pad )
                 }
                 if ( menuHelp->shown >= 0 ) {
                     if ( pad & 0x10 ) {
-                        Menu_OpenHelp( D_80011B74[mainMenuSprites[menuRing->icon].help],
+                        Menu_OpenHelp( menuCaptions[mainMenuSprites[menuRing->icon].help],
                                        menuState->icon != menuRing->icon
                                            || menuHelp->shown == 0,
                                        24, 190, 272, 32, PANELF_INSTANT );

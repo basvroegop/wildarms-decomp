@@ -386,7 +386,7 @@ func_8008EE10
 */
 s32 func_8008EE10( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    UnkEntry_800C9A64 *entry = &D_800C9A64[*D_8001BB48[unit->cmd->action]];
+    UnkEntry_800C9A64 *entry = &D_800C9A64[*enemySkillNames[unit->cmd->action]];
 
     return func_8008E25C( ctx, unit, obj, entry->unk_0, entry->unk_4, entry->unk_8, entry->unk_C );
 }

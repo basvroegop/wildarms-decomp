@@ -155,9 +155,9 @@ void Btl_StopCamera( btlCtx_t *ctx, s32 mask )
 Btl_PlaceCamera
 
 Places the two moves of ctx->cam (handler 4, 16 frames) for the camera setting
-gameSettings.unk_1: below 2 handler 1 for both; 2 a side view, each at its start's distance
-(ctx->cam.home[0], ctx->cam.home[1]) from the middle, with the picture D_800D2EAA 0x179
-or 0xA0 shifted by 100; above, a view from the front. The places are kept in D_8012D760
+gameSettings.battleView (MVS): below MVS_SIDE handler 1 for both; MVS_SIDE a side view, each at
+its start's distance (ctx->cam.home[0], ctx->cam.home[1]) from the middle, with the picture
+D_800D2EAA 0x179 or 0xA0 shifted by 100; above (MVS_FRONT), a view from the front. The places are kept in D_8012D760
 ================
 */
 void Btl_PlaceCamera( btlCtx_t *ctx )
@@ -170,7 +170,7 @@ void Btl_PlaceCamera( btlCtx_t *ctx )
     s32                 x;
     s32                 z;
 
-    if ( gameSettings.unk_1 < 2 ) {
+    if ( gameSettings.battleView < MVS_SIDE ) {
         ctx->cam.handler[CAM_EYE] = CAMH_HOME;
         ctx->cam.handler[CAM_AT] = CAMH_HOME;
         return;
@@ -185,7 +185,7 @@ void Btl_PlaceCamera( btlCtx_t *ctx )
             }
         }
     }
-    if ( gameSettings.unk_1 == 2 ) {
+    if ( gameSettings.battleView == MVS_SIDE ) {
         x = abs( ctx->cam.home[CAM_EYE].vx ) / 10;
         z = abs( ctx->cam.home[CAM_EYE].vz ) / 10;
         to0.vx = -csqrt( ( x * x + z * z ) << 12 ) / 4096 * 10;
@@ -616,7 +616,7 @@ s32 Btl_CamEyeHome( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 Btl_CamEyeSetHome
 
 Handlers 2 and 3 (CAMH_SET_HOME, CAMH_PRESET) of the eye: puts it at cam->home (CAMH_PRESET at
-D_8012D760 when the camera setting gameSettings.unk_1 is 2 or more)
+D_8012D760 when the camera setting gameSettings.battleView is MVS_SIDE or more)
 ================
 */
 s32 Btl_CamEyeSetHome( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
@@ -625,7 +625,7 @@ s32 Btl_CamEyeSetHome( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 
     move = &cam->moves[idx];
     Btl_SetMoveTo( move, &cam->home[idx] );
-    if ( cam->handler[idx] == CAMH_PRESET && gameSettings.unk_1 >= 2 ) {
+    if ( cam->handler[idx] == CAMH_PRESET && gameSettings.battleView >= MVS_SIDE ) {
         Btl_SetMoveTo( move, &D_8012D760[idx] );
     }
     cam->moves[idx].from = cam->moves[idx].to;
@@ -747,14 +747,14 @@ s32 Btl_CamEyeIdle( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 ================
 Btl_RunCamEye
 
-Runs the handler of the eye of cam (ctx->cam); with the camera setting gameSettings.unk_1 set,
+Runs the handler of the eye of cam (ctx->cam); with the camera setting gameSettings.battleView set,
 battle states from 12 on but 16 take CAMH_PRESET
 ================
 */
 void Btl_RunCamEye( btlCtx_t *ctx, btlCam_t *cam )
 {
     cam->flags |= CAMF_EYE;
-    if ( gameSettings.unk_1 != 0 && ctx->state >= 12 && ctx->state != 16 ) {
+    if ( gameSettings.battleView != MVS_MOTION && ctx->state >= 12 && ctx->state != 16 ) {
         cam->handler[CAM_EYE] = CAMH_PRESET;
         cam->flags &= ~CAMF_EYE;
     }
@@ -801,7 +801,7 @@ s32 Btl_CamAtHome( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 Btl_CamAtSetHome
 
 Handlers 2 and 3 (CAMH_SET_HOME, CAMH_PRESET) of the point looked at: puts it at cam->home
-(CAMH_PRESET at D_8012D760 when the camera setting gameSettings.unk_1 is 2 or more)
+(CAMH_PRESET at D_8012D760 when the camera setting gameSettings.battleView is MVS_SIDE or more)
 ================
 */
 s32 Btl_CamAtSetHome( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
@@ -810,7 +810,7 @@ s32 Btl_CamAtSetHome( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 
     move = &cam->moves[idx];
     Btl_SetMoveTo( move, &cam->home[idx] );
-    if ( cam->handler[idx] == CAMH_PRESET && gameSettings.unk_1 >= 2 ) {
+    if ( cam->handler[idx] == CAMH_PRESET && gameSettings.battleView >= MVS_SIDE ) {
         Btl_SetMoveTo( move, &D_8012D760[idx] );
     }
     cam->moves[idx].from = cam->moves[idx].to;
@@ -916,13 +916,13 @@ s32 Btl_CamAtIdle( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 Btl_RunCamAt
 
 Runs the handler of the point looked at of cam (ctx->cam); with the camera setting
-gameSettings.unk_1 set, battle states from 12 on but 16 take CAMH_PRESET
+gameSettings.battleView set, battle states from 12 on but 16 take CAMH_PRESET
 ================
 */
 void Btl_RunCamAt( btlCtx_t *ctx, btlCam_t *cam )
 {
     cam->flags |= CAMF_AT;
-    if ( gameSettings.unk_1 != 0 && ctx->state >= 12 && ctx->state != 16 ) {
+    if ( gameSettings.battleView != MVS_MOTION && ctx->state >= 12 && ctx->state != 16 ) {
         cam->handler[CAM_AT] = CAMH_PRESET;
         cam->flags &= ~CAMF_AT;
     }

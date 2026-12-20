@@ -65,13 +65,13 @@ void func_8015F45C( void )
             game->chars[id].hp = game->chars[id].maxHp;
         }
         game->chars[id].mp = game->chars[id].maxMp;
-        row = ( game->chars[id].unk_1C == 4 ) ? 0 : ( game->chars[id].unk_1C == 0 ) ? 1 : 2;
-        game->chars[id].unk_1C += D_8015F6DC[row][D_8015F634->rand() & 0xF];
-        if ( game->chars[id].unk_1C >= 5 ) {
-            game->chars[id].unk_1C = 4;
+        row = ( game->chars[id].condition == 4 ) ? 0 : ( game->chars[id].condition == 0 ) ? 1 : 2;
+        game->chars[id].condition += D_8015F6DC[row][D_8015F634->rand() & 0xF];
+        if ( game->chars[id].condition >= 5 ) {
+            game->chars[id].condition = 4;
         }
-        if ( game->chars[id].unk_1C < 0 ) {
-            game->chars[id].unk_1C = 0;
+        if ( game->chars[id].condition < 0 ) {
+            game->chars[id].condition = 0;
         }
     }
 }

@@ -35,7 +35,7 @@ s32 func_80081ED4( btlCtx_t *ctx, s32 group, s32 slot, s32 id )
     s32                 ret;
 
     ret = 0;
-    if ( D_800173E4[id].unk_D ) {
+    if ( spellDefs[id].unk_D ) {
         unit = &ctx->groups.group[group].unit[slot];
         if ( func_800705D0( unit->stateBits, 17 ) || func_800705D0( unit->unk_F5, 14 ) ) {
             ret = 1;
@@ -342,7 +342,7 @@ s32 func_800829C4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             break;
         }
         unit->step++;
-        if ( unit->chr->equip[0] < 0 ) {
+        if ( unit->chr->equip[EQUIP_WEAPON] < 0 ) {
             func_8006DCA0( ctx, unit->objId, 5, 4 );
             // BUG: keeps a pointer into this frame; the next calls rebuild the tables at the
             // same place, so the row still reads right
@@ -752,8 +752,8 @@ s32 func_80083874( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             func_8007012C( unit );
             func_8007DDBC( 5, ctx->group, ctx->slot );
             // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-            func_8007D660( 0x3D, 0, unit->chr->equip[1], 0, 0, 0 );
-            unit->chr->equip[1] = -1;
+            func_8007D660( 0x3D, 0, unit->chr->equip[EQUIP_ACCESSORY], 0, 0, 0 );
+            unit->chr->equip[EQUIP_ACCESSORY] = -1;
             unit->step++;
         } else {
             if ( func_800705D0( unit->stateBits, 43 ) ) {
@@ -826,11 +826,11 @@ func_80083C74
 
 A party member's own command, by the acting character (ctx->slot). Character 0: func_8007D660
 effect 0x24, a move of 3 frames, then waits for D_80104C88. Character 1: an entry of its list
-unk_3A4 of kind 0x10 or more may fail (func_8006FFB4: kind kept, unk_3 set); else the effect at
+fastDraws of kind 0x10 or more may fail (func_8006FFB4: kind kept, unk_3 set); else the effect at
 its target, func_8006DE08 or func_80083B1C by states 3 and 8, and func_8006F100. Otherwise the
 entry's sound and effect (kind 0xB: 0x20 when a unit of the group has state 3) and its kind bits
 go; step 1 pays the cost from unk_8 (effect 0x42 when short, 0x43 with state 2) and moves to the
-target. Character 2: the same with D_800173E4 (entry 0x36 with state 41), the hit at frame
+target. Character 2: the same with spellDefs (entry 0x36 with state 41), the hit at frame
 frames[0] (func_800A2C08 or func_800A2BBC) and func_800817D4
 ================
 */
@@ -855,7 +855,7 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 0:
         if ( unit->step == 0 ) {
             unit->step++;
-            battleMenuRingSound = (s8)func_8009D824( unit->cmd->action )->unk_9[1];
+            battleMenuRingSound = (s8)Btl_GetArmDef( unit->cmd->action )->unk_9[1];
             func_80071740( (s32)ctx, 0, unit->cmd->action, 0 );
             func_8007B138( ctx, &unit->move, 3 );
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
@@ -873,13 +873,13 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         switch ( unit->step ) {
         case 0:
             unit->step++;
-            if ( gameState.unk_3A4[unit->cmd->unk_2].unk_0 >= 0x10 ) {
+            if ( gameState.fastDraws[unit->cmd->unk_2].id >= 0x10 ) {
                 if ( !func_8006FFB4( unit->cmd->action ) ) {
                     goto miss;
                 }
                 unit->cmd->unk_3 = 1;
             }
-            battleMenuRingSound = (s8)func_8009DFD8( unit->cmd->action & 0xF )->unk_9[1];
+            battleMenuRingSound = (s8)Btl_GetFastDrawDef( unit->cmd->action & 0xF )->unk_9[1];
             func_80071740( (s32)ctx, 1, unit->cmd->action & 0xF, 0 );
             if ( unit->cmd->action == 0xB ) {
                 kind = 0xB;
@@ -893,12 +893,12 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     }
                 }
             } else {
-                kind = gameState.unk_3A4[unit->cmd->unk_2].unk_0;
+                kind = gameState.fastDraws[unit->cmd->unk_2].id;
             }
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
             func_8007D660( 0x24, 0, ctx->slot, kind, 0, 0, 0 );
             D_80104C88.unk_24 = 20;
-            gameState.unk_3A4[unit->cmd->unk_2].unk_0 &= 0xF;
+            gameState.fastDraws[unit->cmd->unk_2].id &= 0xF;
             unit->cmd->action &= 0xF;
             break;
         miss:
@@ -915,7 +915,8 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         case 1:
             if ( D_80104C88.unk_0 == 0 ) {
                 func_80071740( (s32)ctx, 1, unit->cmd->action, 2 );
-                if ( gameState.chars[1].mp - gameState.unk_3A4[unit->cmd->unk_2].unk_1 < 0 ) {
+                if ( gameState.chars[CHAR_JACK].mp - gameState.fastDraws[unit->cmd->unk_2].cost
+                     < 0 ) {
                     sound = 0x42;
                 } else if ( func_800705D0( unit->stateBits, 2 ) ) {
                     sound = 0x43;
@@ -956,7 +957,7 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         case 0:
             unit->step++;
             if ( unit->unk_F9 == 1 ) {
-                battleMenuRingSound = (s8)func_80047EE4( unit->cmd->action )->unk_8[4];
+                battleMenuRingSound = (s8)Game_GetSpellDef( unit->cmd->action )->unk_8[4];
                 func_80071740( (s32)ctx, 2, unit->cmd->action, 0 );
                 func_80071740( (s32)ctx, 2, unit->cmd->action, 2 );
                 unit->step = 0;
@@ -966,7 +967,7 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 func_8007D660( 0x24, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
                 func_8006DCA0( ctx, unit->objId, 9, 4 );
                 func_8007D3D8( ctx, unit );
-                battleMenuRingSound = (s8)func_80047EE4( unit->cmd->action )->unk_8[4];
+                battleMenuRingSound = (s8)Game_GetSpellDef( unit->cmd->action )->unk_8[4];
                 func_80071740( (s32)ctx, 2, unit->cmd->action, 0 );
             }
             break;
@@ -974,7 +975,7 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             func_80071740( (s32)ctx, 2, unit->cmd->action, 1 );
             if ( obj->anim.frame == frames[0] ) {
                 unit->step++;
-                if ( D_800173E4[unit->cmd->action].unk_D ) {
+                if ( spellDefs[unit->cmd->action].unk_D ) {
                     func_800A2C08( ctx, unit );
                 } else {
                     func_800A2BBC( ctx, unit );
@@ -986,8 +987,8 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 btlEffectsLeft = 0;
                 if ( unit->unk_F9 != 1 || unit->slot != 2 ) {
                     id = func_800705D0( unit->stateBits, 41 ) ? 0x36 : unit->cmd->action;
-                    cost = D_800173E4[id].unk_1;
-                    if ( gameState.chars[2].mp - cost < 0 ) {
+                    cost = spellDefs[id].cost;
+                    if ( gameState.chars[CHAR_CECILIA].mp - cost < 0 ) {
                         unit->step++;
                         // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list
                         func_8007D660( 0x42, 0, 0, 0, 0, 0 );
@@ -1112,10 +1113,11 @@ s32 func_800846F4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->move.from = unit->move.to;
         func_8007D11C( ctx, unit );
         if ( unit->slot == 2 && unit->unk_F9 == 1 ) {
-            battleMenuRingSound = ( D_800139CC[unit->cmd->action].unk_1C.half >> 9 & 2 )
+            battleMenuRingSound = ( itemDefs[unit->cmd->action].unk_1C.half >> 9 & 2 )
                                   ? 0x2F : -1;
         } else {
-            battleMenuRingSound = ( unit->cmd->action == 0x15 || unit->cmd->action == 0x21 )
+            battleMenuRingSound = ( unit->cmd->action == ITEM_GELLA_COIN
+                                    || unit->cmd->action == ITEM_LUCKY_CARD )
                                   ? -1 : 0x2F;
         }
         func_80071740( (s32)ctx, 5, unit->cmd->action, 0 );
@@ -1135,7 +1137,7 @@ s32 func_800846F4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             func_80071740( (s32)ctx, 5, unit->cmd->action, 2 );
             func_8006DA24( ctx, ctx->slot );
             if ( unit->slot != 2 || unit->unk_F9 != 1
-                 || ( D_800139CC[unit->cmd->action].unk_1C.half >> 9 & 2 ) ) {
+                 || ( itemDefs[unit->cmd->action].unk_1C.half >> 9 & 2 ) ) {
                 func_8007D1B8( ctx, unit );
             }
             unit->step = 0;
@@ -1179,14 +1181,14 @@ func_8007D660 effect 0x38 and func_800808E0. Step 1 waits for Btl_IsCameraMoving
 func_8006D290, the entry's sound and a fade to its colour (func_80088728). Step 2 waits for the
 screen (func_80069604), step 3 loads kind 4 (func_80069CE0) and copies the kind-6 file table
 over the kind-1 one, step 4 loads the model of record 11 (D_800C9564) and step 5 ends the
-command with the side view turned off (gameSettings.unk_1 to D_800D2878)
+command with the camera on MVS_MOTION (gameSettings.battleView kept in D_800D2878)
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
 s32 func_80084A88( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     btlObj_t            *rec;
-    UnkEntry_8001DA30   *e;
+    guardianDef_t   *e;
     btlMesh_t           *tex;
 
     rec = &btlObjs[11];
@@ -1203,7 +1205,7 @@ s32 func_80084A88( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( !Btl_IsCameraMoving( ctx ) ) {
             unit->step++;
             func_8006D290( 0, ctx );
-            e = func_800A0D2C( unit->cmd->action );
+            e = Btl_GetGuardianDef( unit->cmd->action );
             battleMenuRingSound = e->unk_5;
             func_80069604( 6, 0 );
             func_80088728( ctx, e->unk_6, e->unk_7, e->unk_8, 16, 0 );
@@ -1245,8 +1247,8 @@ s32 func_80084A88( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 5:
         unit->handler = 18;
         unit->step = 0;
-        D_800D2878 = gameSettings.unk_1;
-        gameSettings.unk_1 = 0;
+        D_800D2878 = gameSettings.battleView;
+        gameSettings.battleView = MVS_MOTION;
         break;
     }
 }
@@ -1313,7 +1315,7 @@ s32 func_80084DD4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         func_8006D290( 1, ctx );
         ctx->cam.handler[CAM_EYE] = CAMH_HOME;
         ctx->cam.handler[CAM_AT] = CAMH_HOME;
-        gameSettings.unk_1 = D_800D2878;
+        gameSettings.battleView = D_800D2878;
         D_800D2878 = -1;
         break;
     case 103:

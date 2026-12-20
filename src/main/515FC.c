@@ -23,7 +23,7 @@ void func_8006210C( menuWindow_t *win, s32 arg1, s32 arg2, menuPanel_t *panels, 
     char *str;
 
     win->mode = page;
-    win->cursor[0] = gameState.chars[win->mode].unk_0;
+    win->cursor[0] = gameState.chars[win->mode].tool;
     win->cursor[1] = -1;
     Menu_OpenWindow( win, D_800D29E0_panels, 0 );
 
@@ -31,7 +31,7 @@ void func_8006210C( menuWindow_t *win, s32 arg1, s32 arg2, menuPanel_t *panels, 
     if ( func_80050E4C( win->mode + 500 ) ) {
         str = D_80017FAC[1];
     } else {
-        str = D_80018198[gameState.unk_434[win->mode]];
+        str = placeNames[gameState.unk_434[win->mode]];
     }
     Menu_DrawText( str, 320, win->mode * 16 + 288, 15, 0, 0x303 );
 }
@@ -68,7 +68,7 @@ s32 func_8006221C( menuWindow_t *win )
     n = 0;
     ch = &gameState.chars[win->mode];
     for ( i = 0; i < 4; i++ ) {
-        if ( ch->unk_2F[i] != 0xFF ) {
+        if ( ch->tools[i] != 0xFF ) {
             n++;
         }
     }
@@ -76,7 +76,7 @@ s32 func_8006221C( menuWindow_t *win )
         switch ( Menu_MoveCursor( win, n, 1, n, 0 ) ) {
         case -1:
             func_80030964( win->mode, win->cursor[0] );
-            tool = ch->unk_2F[win->cursor[0]];
+            tool = ch->tools[win->cursor[0]];
             if ( win->cursor[0] != win->cursor[1] || Menu_IsHelpClosed() ) {
                 win->cursor[1] = win->cursor[0];
                 show = 1;
@@ -102,7 +102,7 @@ s32 func_8006221C( menuWindow_t *win )
 func_800623DC
 
 Draws the window of page win->unk_20 (a character id): with func_8003050C set, the selected
-tool's name (D_80017FD0) and the character's four tools with the cursor, else a bar; then the
+tool's name (toolNames) and the character's four tools with the cursor, else a bar; then the
 portrait, dimmed to a quarter by the func_80050E4C / func_8003050C tests.
 ================
 */
@@ -124,7 +124,7 @@ void func_800623DC( menuWindow_t *win, u_long *ot )
         count = 0;
         chr = &gameState.chars[win->mode];
         for ( i = 0; i < 4; i++ ) {
-            if ( chr->unk_2F[i] != 0xFF ) {
+            if ( chr->tools[i] != 0xFF ) {
                 count++;
             }
         }
@@ -134,13 +134,13 @@ void func_800623DC( menuWindow_t *win, u_long *ot )
             Menu_SetTPage( 0x380, 0x100 );
             if ( count ) {
                 textSpacing.unk_0 = -8;
-                Menu_Printf( 68, 9, textColour, 0, D_80017FD0[chr->unk_2F[win->cursor[0]]] );
+                Menu_Printf( 68, 9, textColour, 0, toolNames[chr->tools[win->cursor[0]]] );
                 Menu_SetTPage( 0x3C0, 0x100 );
             }
             for ( i = 0; i < 4; i++ ) {
-                if ( chr->unk_2F[i] != 0xFF ) {
-                    Menu_DrawSprt( i * 24 + 40, 23, 16, 16, chr->unk_2F[i] * 16, 104, 0x3F0,
-                                   chr->unk_2F[i] + 0x100 );
+                if ( chr->tools[i] != 0xFF ) {
+                    Menu_DrawSprt( i * 24 + 40, 23, 16, 16, chr->tools[i] * 16, 104, 0x3F0,
+                                   chr->tools[i] + 0x100 );
                 }
             }
             Menu_SetTPage( 0x380, 0x100 );

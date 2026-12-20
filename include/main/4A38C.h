@@ -27,9 +27,9 @@ extern s32              D_800D2F4C;
 //
 // 4A38C.c
 //
-s32  func_8005AFAC( s32 id );
+s32  Menu_CanUseItemHere( s32 id );
 s32  func_8005B55C( s32 index, s32 value );
-s32  func_8005BF74( s32 id );
+s32  Menu_CanCastSpellHere( s32 id );
 void func_8005C054( s32 id, s32 arg1 );
 s32  func_8005C05C( menuWindow_t *win );
 

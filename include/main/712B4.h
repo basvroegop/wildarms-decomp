@@ -29,7 +29,7 @@ typedef struct {
 extern UnkEntry_8001C8D8 *D_800D2DC4;   // .sbss common: the entry list func_80071740 (5BA18) uses
 extern u8   D_800C9558[3][4];       // .data (still asm): the kind of func_8008225C's unit, by ctx's
                                     // unit and unk_F9 - 1 (as D_800D2AA0: below 0 no func_80071864)
-extern s8   D_800D2878;             // .sdata; copied to gameSettings.unk_1, then -1
+extern s8   D_800D2878;             // .sdata; copied to gameSettings.battleView, then -1
 
 // this unit's .sbss (tentative definitions in 712B4.c)
 extern s32  *D_800D2AA4;            // the frame row func_800829C4 waits on

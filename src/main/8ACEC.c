@@ -59,7 +59,7 @@ void func_8009BA8C( btlCtx_t *ctx, btlUnit_t *unit )
         return;
     }
     if ( !func_8009AA2C( ctx, unit, var2, var3, 0 ) ) {
-        switch ( unit->chr->unk_2E ) {
+        switch ( unit->chr->autoBattle ) {
         case 1:
             func_8009AF2C( ctx, unit, var2, var3, 0 );
             break;
@@ -100,7 +100,7 @@ void func_8009BBFC( btlCtx_t *ctx, btlUnit_t *unit )
     }
     var2 = 1;
     var3 = 0;
-    kind = unit->chr->unk_2E - 1;
+    kind = unit->chr->autoBattle - 1;
     if ( func_8009AA2C( ctx, unit, var2, var3, 1 ) ) {
         return;
     }

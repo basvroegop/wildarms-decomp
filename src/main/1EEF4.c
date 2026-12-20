@@ -219,8 +219,8 @@ func_8003000C
 */
 void func_8003000C( void )
 {
-    D_800D2F58 = 0;
-    D_800D2F5C = gameSettings.unk_4 * 3600 + gameSettings.unk_5 * 60;
+    saverIdle = 0;
+    saverDelay = gameSettings.saverMinutes * 3600 + gameSettings.saverSeconds * 60;
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80030058);
@@ -286,29 +286,29 @@ void func_80030058( void )
     gameState.leader = &game->places[gameState.party.ids[0]];
 
     for ( i = 0; i < 256; i++ ) {
-        game->unk_174[n] = i;
-        game->unk_274[n] = have[i];
+        game->items[n] = i;
+        game->itemCounts[n] = have[i];
         if ( have[i] ) {
             n++;
         }
     }
     for ( ; n < 256; n++ ) {
-        game->unk_174[n] = 0;
-        game->unk_274[n] = 0;
+        game->items[n] = 0;
+        game->itemCounts[n] = 0;
     }
     for ( i = 0; i < 8; i++ ) {
-        game->unk_374[i].unk_0 = list0[i];
-        game->unk_374[i].unk_1[0] = 0;
-        game->unk_374[i].unk_1[1] = 0;
-        game->unk_374[i].unk_1[2] = 0;
-        game->unk_374[i].unk_4 = D_80015F2C[game->unk_374[i].unk_0].unk_1;
+        game->arms[i].id = list0[i];
+        game->arms[i].levels[0] = 0;
+        game->arms[i].levels[1] = 0;
+        game->arms[i].levels[2] = 0;
+        game->arms[i].bullets = armDefs[game->arms[i].id].bullets;
     }
     for ( i = 0; i < 16; i++ ) {
-        game->unk_3A4[i].unk_0 = list1[i];
-        game->unk_3A4[i].unk_1 = D_80016460[list1[i] & 0xF].unk_1;
+        game->fastDraws[i].id = list1[i];
+        game->fastDraws[i].cost = fastDrawDefs[list1[i] & 0xF].cost;
     }
     for ( i = 0; i < 64; i++ ) {
-        game->unk_3C4[i] = list2[i];
+        game->spells[i] = list2[i];
     }
     for ( i = 0; i < 3; i++ ) {
         game->vehicles[i].placed = 0;
@@ -324,23 +324,23 @@ void func_80030058( void )
         ch = &game->chars[i];
         ch->hp = ch->maxHp = ch->mp = ch->maxMp = ch->unk_C = ch->unk_E = ch->unk_10 =
             ch->unk_12 = ch->exp = 0;
-        ch->unk_1C = 2;
+        ch->condition = 2;
         ch->unk_1 = flags[i];
         ch->level = levels[i] - 1;
         for ( j = 0; j < levels[i]; j++ ) {
-            func_800465D8( i, j );
+            Game_RaiseLevelStats( i, j );
         }
         for ( j = 0; j < 5; j++ ) {
             ch->equip[j] = -1;
             if ( equip[i * 5 + j] != 0xFF ) {
-                func_80046EE0( ch, j, func_80046058( equip[i * 5 + j] ) );
+                Game_Equip( ch, j, Game_FindItemSlot( equip[i * 5 + j] ) );
             }
         }
-        ch->unk_2E = 0;
+        ch->autoBattle = 0;
         for ( j = 0; j < 4; j++ ) {
-            ch->unk_2F[j] = arms[i * 4 + j];
+            ch->tools[j] = arms[i * 4 + j];
         }
-        ch->unk_0 = 0;
+        ch->tool = 0;
     }
     D_800D2F0C = 0;
     leaderId = -1;
@@ -469,8 +469,8 @@ void func_80030964( s32 ch, s32 tool )
     gameChar_t *c;
 
     c = &gameState.chars[ch];
-    if ( c->unk_0 != tool ) {
-        c->unk_0 = tool;
+    if ( c->tool != tool ) {
+        c->tool = tool;
     }
 }
 
@@ -527,7 +527,7 @@ void Fld_Init( s32 mode )
                 }
             }
             for ( i = 0; i < 3; i++ ) {
-                gameState.chars[i].unk_1C = rand() % 3 + 1;
+                gameState.chars[i].condition = rand() % 3 + 1;
             }
         }
         for ( i = 0; i < 3; i++ ) {
@@ -3572,7 +3572,7 @@ s32 Fld_RunPlayer( s32 v )
             }
             ch = &game->chars[game->party.ids[0]];
             if ( D_800D2D44 ) {
-                func_8004AA90( game, ch->unk_2F[ch->unk_0] );
+                func_8004AA90( game, ch->tools[ch->tool] );
                 v = 0;
                 walk = 0;
             }

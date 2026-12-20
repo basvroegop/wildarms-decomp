@@ -197,7 +197,7 @@ void func_800942A8( menuWindow_t *win, u_long *ot )
             for ( i = 0; i < partySize; i++ ) {
                 id = D_800DD318[i];
                 if ( id != -1 ) {
-                    Menu_Printf( 112, row * 16 + 10, textColour, 0, "%8s", D_80011ABC[id] );
+                    Menu_Printf( 112, row * 16 + 10, textColour, 0, "%8s", charNames[id] );
                     row++;
                 }
             }
@@ -211,7 +211,7 @@ void func_800942A8( menuWindow_t *win, u_long *ot )
             if ( id == -1 ) {
                 break;
             }
-            Menu_Printf( 24, i * 16 + 10, textColour, 0, "%8s", D_80011ABC[id] );
+            Menu_Printf( 24, i * 16 + 10, textColour, 0, "%8s", charNames[id] );
         }
         Menu_SetTPage( 0x3C0, 0x100 );
         if ( win->mode != 3 ) {
@@ -260,7 +260,7 @@ void func_80094570( s32 slot )
     s32 id;
 
     id = partyList.ids[slot];
-    Menu_DrawText( D_80011ABC[id], 64, 500, 12, 0, func_80045FEC( &gameState.chars[id] ) | 0x300 );
+    Menu_DrawText( charNames[id], 64, 500, 12, 0, func_80045FEC( &gameState.chars[id] ) | 0x300 );
 }
 
 /*
@@ -390,7 +390,7 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
         } else {
             win->panel.rect.x = func_80090584( 7 );
         }
-        func_80046274( ch, -1, -1 );
+        Game_CalcStats( ch, -1, -1 );
         rx = D_800CA4B0[0].x;
         ry = D_800CA4B0[0].y;
         ox = gameSettings.screenX + win->panel.rect.x;
@@ -492,14 +492,14 @@ void func_8009506C( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 
 /*
 ================
-func_800950C8
+Menu_GetItemDef
 
-Entry id of D_800139CC
+Entry id of itemDefs
 ================
 */
-UnkStruct_800139CC *func_800950C8( s32 id )
+itemDef_t *Menu_GetItemDef( s32 id )
 {
-    return &D_800139CC[id];
+    return &itemDefs[id];
 }
 
 /*
@@ -517,10 +517,10 @@ s32 func_800950E4( s32 id )
 
     ctx = btlCtx;
     if ( partyList.ids[menuState->slot] == 2 && ctx->party->unit[2].unk_F9 == 1 ) {
-        flags = func_800950C8( id )->unk_1C.half >> 9;
+        flags = Menu_GetItemDef( id )->unk_1C.half >> 9;
         return ( D_800D2C50 & 0x40000000 ) ? flags & 1 : flags & 2;
     } else {
-        flags = func_800950C8( id )->unk_2.half >> 1;
+        flags = Menu_GetItemDef( id )->unk_2.half >> 1;
         return ( D_800D2C50 & 0x40000000 ) ? flags & 1 : flags & 2;
     }
 }
@@ -539,9 +539,9 @@ s32 func_800951A8( s32 id )
 
     ctx = btlCtx;
     if ( partyList.ids[menuState->slot] == 2 && ctx->party->unit[2].unk_F9 == 1 ) {
-        return func_800950C8( id )->unk_1C.half >> 11;
+        return Menu_GetItemDef( id )->unk_1C.half >> 11;
     }
-    return ( func_800950C8( id )->unk_2.half >> 3 ) & 0x1F;
+    return ( Menu_GetItemDef( id )->unk_2.half >> 3 ) & 0x1F;
 }
 
 /*
@@ -708,12 +708,12 @@ s32 func_800952EC( menuWindow_t *win )
             } else {
                 func_800641E0( 1 );
                 win->mode = 100;
-                val = gameState.unk_174[win->cursor[1]];      // swap the two entries
-                kind = gameState.unk_274[win->cursor[1]];
-                gameState.unk_174[win->cursor[1]] = gameState.unk_174[win->cursor[0]];
-                gameState.unk_274[win->cursor[1]] = gameState.unk_274[win->cursor[0]];
-                gameState.unk_174[win->cursor[0]] = val;
-                gameState.unk_274[win->cursor[0]] = kind;
+                val = gameState.items[win->cursor[1]];      // swap the two entries
+                kind = gameState.itemCounts[win->cursor[1]];
+                gameState.items[win->cursor[1]] = gameState.items[win->cursor[0]];
+                gameState.itemCounts[win->cursor[1]] = gameState.itemCounts[win->cursor[0]];
+                gameState.items[win->cursor[0]] = val;
+                gameState.itemCounts[win->cursor[0]] = kind;
                 refresh = 1;
                 win->cursor[0] = win->cursor[1];
             }
@@ -739,7 +739,7 @@ s32 func_800952EC( menuWindow_t *win )
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
         if ( D_80104E00[cursor] != 0 ) {
-            text = D_80012B18[D_8010E6C0[cursor]];
+            text = itemHelp[D_8010E6C0[cursor]];
         } else {
             text = NULL;
         }

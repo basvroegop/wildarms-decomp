@@ -31,7 +31,8 @@ extern s32              leaderId;           // the party leader (Fld_SetLeader);
                                             // func_80045F84 by 12B34's func_80024024
 
 // read only by this unit's C so far (owners open: .sbss, .bss)
-extern s32              D_800D2F58;
+extern s32              saverIdle;          // frames without input, counted up to
+                                            // saverDelay (10770; invented name, R7)
 extern s16              D_800D2F18;         // also 281D4, 2D704, 33EE8
 extern s32              D_800D2FD8;
 extern u16              D_800D304E;

@@ -306,7 +306,7 @@ func_8005A3EC
 Window handler 4 (draw): the party status window. Per member the frame pieces, the face
 (func_80045F84, func_80045FB0), the state icons of unk_1, the name, level and the two value
 pairs; the tool of the leader; then, while picking (modes 902 and 903), the four stats of
-D_801064C0 or the D_80011B4C word (item 0xF0 under the cursor) with their markers, else the
+D_801064C0 or the conditionNames word (item 0xF0 under the cursor) with their markers, else the
 value of unk_404; last the cursors
 ================
 */
@@ -328,15 +328,15 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
     s32             col;    // the face's first column in the face sheet, as func_8005F278
     s32             tool;
     s32             pick;   // picking a stat or a word (modes 902, 903)
-    s32             word;   // the item under the cursor is 0xF0: show the D_80011B4C word
+    s32             word;   // the item under the cursor is 0xF0: show the conditionNames word
 
     panel = &win->panel;
     if ( panel->state == PANEL_OPEN ) {
         pick = win->mode == 902 || win->mode == 903;
         if ( pick ) {
             word = 0;
-            if ( win->menu == MENU_ITEM && gameState.unk_274[menuState->unk_C] != 0 ) {
-                word = gameState.unk_174[menuState->unk_C] == 0xF0;
+            if ( win->menu == MENU_ITEM && gameState.itemCounts[menuState->unk_C] != 0 ) {
+                word = gameState.items[menuState->unk_C] == 0xF0;
             }
         }
         Menu_SetDrawTarget( ot, panel );
@@ -383,7 +383,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
         }
         Menu_SetTPage( 0x380, 0x100 );
         ch = &gameState.chars[gameState.party.ids[0]];
-        tool = ch->unk_2F[ch->unk_0];
+        tool = ch->tools[ch->tool];
         if ( !pick && tool != 0xFF ) {
             Menu_DrawSprt( 14, 168, 16, 16, tool * 16, 104, 0x3F0, tool + 0x100 );
         }
@@ -392,7 +392,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
             id = gameState.party.ids[i];
             textSpacing.unk_0 = -8;
             ch = &gameState.chars[id];
-            Menu_Printf( 52, i * 48 + 7, func_80045FEC( ch ), 0, "%8s", D_80011ABC[id] );
+            Menu_Printf( 52, i * 48 + 7, func_80045FEC( ch ), 0, "%8s", charNames[id] );
             textSpacing.unk_0 = 8;
             Menu_Printf( 30, i * 48 + 42, textColour, 0, "%2d", ch->level + 1 );
             textSpacing.unk_0 = 6;
@@ -402,20 +402,20 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
                          ch->mp, ch->maxMp );
             textSpacing.unk_0 = -8;
             if ( ch->unk_1 == 0 ) {
-                Menu_Printf( 52, i * 48 + 42, textColour, 0, D_800179EC[id * 6 + ch->unk_2E] );
+                Menu_Printf( 52, i * 48 + 42, textColour, 0, autoBattleNames[id * 6 + ch->autoBattle] );
             }
         }
         textSpacing.unk_0 = 8;
         if ( pick ) {
             id = gameState.party.ids[win->cursor[1]];
-            func_80046274( &gameState.chars[id], -1, -1 );
-            if ( win->menu == MENU_ITEM && gameState.unk_274[menuState->unk_C] != 0 ) {
+            Game_CalcStats( &gameState.chars[id], -1, -1 );
+            if ( win->menu == MENU_ITEM && gameState.itemCounts[menuState->unk_C] != 0 ) {
                 if ( word ) {
                     // the width of the word: a flat index into the 7-byte rows and a test at
                     // the top, as func_8005E17C
                     for ( i = 0; ; i++ ) {
-                        if ( D_80011B4C[0][D_801064C0[0][8] * 7 + i] == ' '
-                             || D_80011B4C[0][D_801064C0[0][8] * 7 + i] == '\0' ) {
+                        if ( conditionNames[0][D_801064C0[0][8] * 7 + i] == ' '
+                             || conditionNames[0][D_801064C0[0][8] * 7 + i] == '\0' ) {
                             break;
                         }
                     }
@@ -426,9 +426,9 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
                         Menu_SetTPage( 0x380, 0x100 );
                     }
                 } else {
-                    if ( gameState.unk_174[menuState->unk_C] >= 28
-                         && gameState.unk_174[menuState->unk_C] < 32 ) {
-                        i = gameState.unk_174[menuState->unk_C] - 28;
+                    if ( gameState.items[menuState->unk_C] >= 28
+                         && gameState.items[menuState->unk_C] < 32 ) {
+                        i = gameState.items[menuState->unk_C] - 28;
                         if ( D_801064C0[0][i] < 999 ) {
                             Menu_SetTPage( 0x3C0, 0x100 );
                             Menu_DrawSprt( i % 2 * 56 + 60, i / 2 * 12 + 166, 6, 8,
@@ -440,7 +440,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
                 }
             }
             if ( word ) {
-                Menu_Printf( 40, 170, textColour, 0, D_80011B4C[D_801064C0[0][8]] );
+                Menu_Printf( 40, 170, textColour, 0, conditionNames[D_801064C0[0][8]] );
             } else {
                 for ( i = 0; i < 4; i++ ) {
                     Menu_Printf( i % 2 * 56 + 36, i / 2 * 12 + 164, textColour, 0, "%3d",

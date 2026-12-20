@@ -64,14 +64,14 @@ void func_800A8950( UnkStruct_800A8950 *rec, s32 slot, s32 idx, s32 part )
     for ( j = 0; j < 5; j++ ) {
         for ( i = 0; i < 9; i++ ) {
             if ( rec->unk_24[j] >= 0 ) {
-                D_801064C0[0][i] += func_800461DC( rec, i, rec->unk_24[j] );
+                D_801064C0[0][i] += Game_GetEquipStat( rec, i, rec->unk_24[j] );
             }
             if ( part == j ) {
                 if ( D_80104E00[idx] ) {
-                    D_801064C0[1][i] += func_800461DC( rec, i, D_8010E6C0[idx] );
+                    D_801064C0[1][i] += Game_GetEquipStat( rec, i, D_8010E6C0[idx] );
                 }
             } else if ( rec->unk_24[j] >= 0 ) {
-                D_801064C0[1][i] += func_800461DC( rec, i, rec->unk_24[j] );
+                D_801064C0[1][i] += Game_GetEquipStat( rec, i, rec->unk_24[j] );
             }
         }
     }
@@ -133,14 +133,14 @@ void func_800A8950( UnkStruct_800A8950 *rec, s32 slot, s32 idx, s32 part )
 
 /*
 ================
-func_800A8D44
+Menu_DrawShopBuy
 
 Draws the buy menu: per party member whether entry D_8010E6C0[cursor] fits (D_800D2B50: 1000
 equipped, 0x7FFF cannot use it, 0x7FFE not equipment), the stats before and after it, the list
 or the count to buy, the price and the money.
 ================
 */
-void func_800A8D44( u_long *ot, s32 buf )
+void Menu_DrawShopBuy( u_long *ot, s32 buf )
 {
     s32 slot;
     s32 i;      // RULE-EXCEPTION: R30, also the entry under the cursor (first loop) and the
@@ -160,20 +160,20 @@ void func_800A8D44( u_long *ot, s32 buf )
             D_800D2B50[slot] = 0;
             ch = &gameState.chars[gameState.party.ids[slot]];
             for ( part = 0; part < 5; part++ ) {
-                if ( ( D_800139CC[i].unk_1 >> ( 4 - part ) ) & 1 ) {
+                if ( ( itemDefs[i].slots >> ( 4 - part ) ) & 1 ) {
                     break;
                 }
             }
             if ( part == 5 ) {
                 D_800D2B50[slot] = 0x7FFE;
-            } else if ( ( D_800139CC[i].unk_0_0 >> gameState.party.ids[slot] ) & 1 ) {
+            } else if ( ( itemDefs[i].chars >> gameState.party.ids[slot] ) & 1 ) {
                 if ( ch->equip[part] == i ) {
                     D_800D2B50[slot] = 1000;
                 }
             } else {
                 D_800D2B50[slot] = 0x7FFF;
             }
-            // ch is read as the UnkStruct_800A8950 func_800A8950 takes (see 33EE8's func_80046274)
+            // ch is read as the UnkStruct_800A8950 func_800A8950 takes (see 33EE8's Game_CalcStats)
             func_800A8950( (UnkStruct_800A8950 *)ch, slot, D_800DD4C8.cursor[0], part );
         }
     }
@@ -286,22 +286,22 @@ void func_800A8D44( u_long *ot, s32 buf )
             if ( i < D_800D2D5A && D_80104E00[i + D_800DD4C8.top] != 0 ) {
                 id = D_8010E6C0[i + D_800DD4C8.top];
                 textSpacing.unk_0 = -7;
-                Menu_Printf( 24, i * 13 + 13, textColour, 0, "%10s", D_80011C3C[id]->unk_1 );
+                Menu_Printf( 24, i * 13 + 13, textColour, 0, "%10s", itemNames[id]->name );
                 textSpacing.unk_0 = 8;
-                Menu_Printf( 108, i * 13 + 13, textColour, 0, "%5d", D_800139CC[id].unk_1A );
+                Menu_Printf( 108, i * 13 + 13, textColour, 0, "%5d", itemDefs[id].price );
             }
         }
     } else {
         Menu_SetDrawTarget( ot, &D_800DD50C );
         id = D_8010E6C0[D_800DD4C8.cursor[0]];
         textSpacing.unk_0 = -7;
-        Menu_Printf( 33, 24, textColour, 0, "%10s", D_80011C3C[id]->unk_1 );
+        Menu_Printf( 33, 24, textColour, 0, "%10s", itemNames[id]->name );
         Menu_Printf( 8, 80, 4, 0, D_800195B0[21] );
         textSpacing.unk_0 = 8;
         Menu_Printf( 80, 92, 4, 0, ":" );
         Menu_Printf( 72, 44, textColour, 0, "%2d", D_800D2B5C );
-        Menu_Printf( 32, 64, textColour, 0, "%7ld", D_800D2B5C * D_800139CC[id].unk_1A );
-        Menu_Printf( 88, 92, 4, 0, "%2d", func_800460CC( D_8010E6C0[D_800DD4C8.cursor[0]] ) );
+        Menu_Printf( 32, 64, textColour, 0, "%7ld", D_800D2B5C * itemDefs[id].price );
+        Menu_Printf( 88, 92, 4, 0, "%2d", Game_CountItem( D_8010E6C0[D_800DD4C8.cursor[0]] ) );
     }
 
     Menu_SetDrawTarget( ot, &D_800DD4F4 );
@@ -315,13 +315,13 @@ void func_800A8D44( u_long *ot, s32 buf )
             if ( i < D_800D2D5A && D_80104E00[i + D_800DD4C8.top] != 0 ) {
                 id = D_8010E6C0[i + D_800DD4C8.top];
                 Menu_DrawSprt( 12, i * 13 + 12, 12, 12, id % 20 * 12, id / 20 * 12,
-                               D_80011C3C[id]->unk_0 * 16, 499 );
+                               itemNames[id]->palette * 16, 499 );
             }
         }
     } else {
         Menu_SetDrawTarget( ot, &D_800DD50C );
         id = D_8010E6C0[D_800DD4C8.cursor[0]];
-        Menu_DrawSprt( 20, 24, 12, 12, id % 20 * 12, id / 20 * 12, D_80011C3C[id]->unk_0 * 16, 499 );
+        Menu_DrawSprt( 20, 24, 12, 12, id % 20 * 12, id / 20 * 12, itemNames[id]->palette * 16, 499 );
     }
     Menu_SetTPage( 832, 256 );
 
@@ -450,7 +450,7 @@ void func_800A9F74( void )
 
 /*
 ================
-func_800A9FBC
+Menu_ShopBuyInput
 
 Shop input. Mode 0 picks an entry from the list (D_800D2B58), mode 1 picks how many to buy
 (D_800D2B5C, up to what the money and the 99 limit allow) and pays; modes 2..99 wait, then offer
@@ -459,7 +459,7 @@ party already has, ask first (modes 102/103). The description panel D_800DD524 i
 the cursor moves.
 ================
 */
-void func_800A9FBC( s32 pad )
+void Menu_ShopBuyInput( s32 pad )
 {
     menuWindow_t *win;
     s32 redraw;
@@ -467,9 +467,9 @@ void func_800A9FBC( s32 pad )
     s32 id;
     s32 slot;
     s32 max;    // RULE-EXCEPTION: R30, the most that can be bought, the list slot that
-                // func_80046058 returns (modes 1 and 101), and the "someone can equip it" flag;
+                // Game_FindItemSlot returns (modes 1 and 101), and the "someone can equip it" flag;
                 // retail keeps all three in $s1 (a separate flag lands in $a3; without max in
-                // mode 101, id and max swap $s1/$s2), as func_800AB3B0's owned
+                // mode 101, id and max swap $s1/$s2), as Menu_ShopSellInput's owned
     s32 afford;
     s32 i;
     gameChar_t *ch;
@@ -498,20 +498,20 @@ void func_800A9FBC( s32 pad )
             break;
         case 1:
             id = D_8010E6C0[win->cursor[0]];
-            if ( gameState.gella < D_800139CC[id].unk_1A ) {
+            if ( gameState.gella < itemDefs[id].price ) {
                 func_800A9D50( 2 );
                 D_800D2B60 = 90;
-            } else if ( func_800460CC( id ) + func_80046124( id ) >= 99 ) {
+            } else if ( Game_CountItem( id ) + Game_CountEquipped( id ) >= 99 ) {
                 func_800A9D50( 3 );
                 D_800D2B60 = 90;
             } else {
                 for ( slot = 0; slot < 5; slot++ ) {
-                    if ( ( D_800139CC[id].unk_1 >> ( 4 - slot ) ) & 1 ) {
+                    if ( ( itemDefs[id].slots >> ( 4 - slot ) ) & 1 ) {
                         break;
                     }
                 }
                 if ( ( slot == 0 || slot == 2 || slot == 3 )
-                     && func_800460CC( id ) + func_80046124( id ) != 0 ) {
+                     && Game_CountItem( id ) + Game_CountEquipped( id ) != 0 ) {
                     D_800D2B58 = 102;
                     func_800A9D50( 13 );
                 } else {
@@ -528,8 +528,8 @@ void func_800A9FBC( s32 pad )
         }
     } else if ( D_800D2B58 == 1 ) {
         id = D_8010E6C0[D_800DD4C8.cursor[0]];
-        max = 99 - func_800460CC( id ) - func_80046124( id );
-        afford = gameState.gella / D_800139CC[id].unk_1A;
+        max = 99 - Game_CountItem( id ) - Game_CountEquipped( id );
+        afford = gameState.gella / itemDefs[id].price;
         if ( afford < max ) {
             max = afford;
         }
@@ -566,16 +566,16 @@ void func_800A9FBC( s32 pad )
             id = D_8010E6C0[D_800DD4C8.cursor[0]];
             D_800D2B58 = 2;
             func_800A9D50( 4 );
-            gameState.gella -= D_800D2B5C * D_800139CC[id].unk_1A;
-            max = func_80046058( id );
-            gameState.unk_174[max] = id;
-            gameState.unk_274[max] += D_800D2B5C;
+            gameState.gella -= D_800D2B5C * itemDefs[id].price;
+            max = Game_FindItemSlot( id );
+            gameState.items[max] = id;
+            gameState.itemCounts[max] += D_800D2B5C;
         }
     } else if ( D_800D2B58 >= 2 && D_800D2B58 < 100 ) {
         if ( ++D_800D2B58 >= 62 ) {
             id = D_8010E6C0[D_800DD4C8.cursor[0]];
             for ( slot = 0; slot < 5; slot++ ) {
-                if ( ( D_800139CC[id].unk_1 >> ( 4 - slot ) ) & 1 ) {
+                if ( ( itemDefs[id].slots >> ( 4 - slot ) ) & 1 ) {
                     break;
                 }
             }
@@ -584,8 +584,8 @@ void func_800A9FBC( s32 pad )
                 for ( i = 0; i < 3; i++ ) {
                     if ( gameState.party.ids[i] != -1 ) {
                         for ( slot = 0; slot < 5; slot++ )
-                            if ( ( D_800139CC[id].unk_1 >> ( 4 - slot ) ) & 1 ) {
-                                if ( ( D_800139CC[id].unk_0_0 >> gameState.party.ids[i] ) & 1 )
+                            if ( ( itemDefs[id].slots >> ( 4 - slot ) ) & 1 ) {
+                                if ( ( itemDefs[id].chars >> gameState.party.ids[i] ) & 1 )
                                     max = 1;
                                 break;
                             }
@@ -648,10 +648,10 @@ void func_800A9FBC( s32 pad )
                     if ( gameState.party.ids[i] != -1 ) {
                         ch = &gameState.chars[gameState.party.ids[i]];
                         for ( slot = 0; slot < 5; slot++ ) {
-                            if ( ( D_800139CC[id].unk_1 >> ( 4 - slot ) ) & 1 ) {
-                                if ( ( D_800139CC[id].unk_0_0 >> gameState.party.ids[i] ) & 1 ) {
-                                    max = func_80046058( id );
-                                    func_80046EE0( ch, slot, max );
+                            if ( ( itemDefs[id].slots >> ( 4 - slot ) ) & 1 ) {
+                                if ( ( itemDefs[id].chars >> gameState.party.ids[i] ) & 1 ) {
+                                    max = Game_FindItemSlot( id );
+                                    Game_Equip( ch, slot, max );
                                 }
                                 break;
                             }
@@ -729,7 +729,7 @@ void func_800A9FBC( s32 pad )
     }
     if ( D_800D2B64 >= 0 ) {
         if ( redraw ) {
-            Menu_DrawText( D_80012B18[D_8010E6C0[D_800D2B64]], 256, 500, 30, 0,
+            Menu_DrawText( itemHelp[D_8010E6C0[D_800D2B64]], 256, 500, 30, 0,
                            textColour | 0x300 );
             D_800D296C.x = 16;
             D_800D296C.y = 168;
@@ -744,13 +744,13 @@ void func_800A9FBC( s32 pad )
 
 /*
 ================
-func_800AAB04
+Menu_DrawShopSell
 
 Draws the sell menu: the two-column list with icons and counts (mode 0) or the entry being sold
 with its count and price (other modes), the money panel and the cursor.
 ================
 */
-void func_800AAB04( u_long *ot, s32 arg1 )
+void Menu_DrawShopSell( u_long *ot, s32 arg1 )
 {
     s32 i;
     s32 id;     // RULE-EXCEPTION: R30, also the count in the second loop; retail loads both into
@@ -762,13 +762,13 @@ void func_800AAB04( u_long *ot, s32 arg1 )
             if ( D_80104E00[i + D_800DD4C8.top] != 0 ) {
                 id = D_8010E6C0[i + D_800DD4C8.top];
                 Menu_DrawSprt( ( ( i % 2 ) << 7 ) | 20, i / 2 * 13 + 12, 12, 12, id % 20 * 12,
-                               id / 20 * 12, D_80011C3C[id]->unk_0 * 16, 499 );
+                               id / 20 * 12, itemNames[id]->palette * 16, 499 );
             }
         }
     } else {
         Menu_SetDrawTarget( ot, &D_800DD50C );
         id = D_8010E6C0[D_800DD4C8.cursor[0]];
-        Menu_DrawSprt( 12, 24, 12, 12, id % 20 * 12, id / 20 * 12, D_80011C3C[id]->unk_0 * 16,
+        Menu_DrawSprt( 12, 24, 12, 12, id % 20 * 12, id / 20 * 12, itemNames[id]->palette * 16,
                        499 );
     }
     Menu_SetTPage( 832, 256 );
@@ -780,7 +780,7 @@ void func_800AAB04( u_long *ot, s32 arg1 )
                 id = D_8010E6C0[i + D_800DD4C8.top];
                 textSpacing.unk_0 = -7;
                 Menu_Printf( ( ( i % 2 ) << 7 ) | 32, i / 2 * 13 + 13, textColour, 0, "%10s",
-                             D_80011C3C[id]->unk_1 );
+                             itemNames[id]->name );
                 id = D_80104E00[i + D_800DD4C8.top];
                 textSpacing.unk_0 = 8;
                 Menu_Printf( ( ( i % 2 ) << 7 ) | 124, i / 2 * 13 + 13, textColour, 0, "%2d",
@@ -791,14 +791,14 @@ void func_800AAB04( u_long *ot, s32 arg1 )
         Menu_SetDrawTarget( ot, &D_800DD50C );
         id = D_8010E6C0[D_800DD4C8.cursor[0]];
         textSpacing.unk_0 = -7;
-        Menu_Printf( 25, 24, textColour, 0, "%10s", D_80011C3C[id]->unk_1 );
+        Menu_Printf( 25, 24, textColour, 0, "%10s", itemNames[id]->name );
         Menu_Printf( 8, 80, 4, 0, D_800195B0[21] );
         textSpacing.unk_0 = 8;
         Menu_Printf( 76, 92, 4, 0, ":" );
         Menu_Printf( 68, 44, textColour, 0, "%2d", D_800D2B5C );
         Menu_Printf( 28, 64, textColour, 0, "%7ld",
-                     D_800D2B5C * ( D_800139CC[id].unk_1A * 3 / 4 ) );
-        Menu_Printf( 84, 92, 4, 0, "%2d", func_800460CC( D_8010E6C0[D_800DD4C8.cursor[0]] ) );
+                     D_800D2B5C * ( itemDefs[id].price * 3 / 4 ) );
+        Menu_Printf( 84, 92, 4, 0, "%2d", Game_CountItem( D_8010E6C0[D_800DD4C8.cursor[0]] ) );
     }
 
     Menu_SetDrawTarget( ot, &D_800DD4F4 );
@@ -881,7 +881,7 @@ void func_800AB368( void )
 
 /*
 ================
-func_800AB3B0
+Menu_ShopSellInput
 
 Sell menu input. Mode 0 moves the cursor over D_8010E6C0 and picks an entry that has a price,
 mode 1 sets the count to sell (D_800D2B5C, 1 to the count owned) and on confirm pays 3/4 of the
@@ -889,13 +889,13 @@ price per entry and takes the entries out of the lists. The description panel D_
 redrawn when the cursor moves.
 ================
 */
-void func_800AB3B0( s32 pad )
+void Menu_ShopSellInput( s32 pad )
 {
     menuWindow_t *win;
     s32 redraw;
     s32 prev;
     s32 id;
-    s32 owned;  // RULE-EXCEPTION: R30, the count owned, then the slot func_80046058 returns;
+    s32 owned;  // RULE-EXCEPTION: R30, the count owned, then the slot Game_FindItemSlot returns;
                 // retail keeps both in $s1 (one pseudo), a separate slot loses a saved register
     char *text;
 
@@ -920,7 +920,7 @@ void func_800AB3B0( s32 pad )
         case 1:
             if ( D_80104E00[win->cursor[0]] != 0 ) {
                 id = D_8010E6C0[win->cursor[0]];
-                if ( D_800139CC[id].unk_1A == 0 ) {
+                if ( itemDefs[id].price == 0 ) {
                     func_800A9D50( 7 );
                     D_800D2B60 = 90;
                 } else {
@@ -969,13 +969,13 @@ void func_800AB3B0( s32 pad )
             id = D_8010E6C0[D_800DD4C8.cursor[0]];
             D_800D2B58 = 2;
             func_800A9D50( 4 );
-            gameState.gella += D_800D2B5C * ( D_800139CC[id].unk_1A * 3 / 4 );
+            gameState.gella += D_800D2B5C * ( itemDefs[id].price * 3 / 4 );
             if ( gameState.gella > 9999999 ) {
                 gameState.gella = 9999999;
             }
-            owned = func_80046058( id );
-            gameState.unk_174[owned] = id;
-            gameState.unk_274[owned] -= D_800D2B5C;
+            owned = Game_FindItemSlot( id );
+            gameState.items[owned] = id;
+            gameState.itemCounts[owned] -= D_800D2B5C;
             D_80104E00[D_800DD4C8.cursor[0]] -= D_800D2B5C;
         }
     } else if ( ++D_800D2B58 >= 62 ) {
@@ -994,7 +994,7 @@ void func_800AB3B0( s32 pad )
     if ( D_800D2B64 >= 0 ) {
         if ( redraw ) {
             if ( D_80104E00[D_800D2B64] != 0 ) {
-                text = D_80012B18[D_8010E6C0[D_800D2B64]];
+                text = itemHelp[D_8010E6C0[D_800D2B64]];
             } else {
                 text = NULL;
             }
@@ -1013,45 +1013,45 @@ void func_800AB3B0( s32 pad )
 
 /*
 ================
-func_800AB91C
+Game_GetArmAttack
 ================
 */
-s16 func_800AB91C( s32 i )
+s16 Game_GetArmAttack( s32 i )
 {
-    return D_80015F2C[gameState.unk_374[i].unk_0].unk_2 + D_80019760[gameState.unk_374[i].unk_0][gameState.unk_374[i].unk_1[0]];
+    return armDefs[gameState.arms[i].id].attack + armAttackUps[gameState.arms[i].id][gameState.arms[i].levels[0]];
 }
 
 /*
 ================
-func_800AB988
+Game_GetArmHit
 ================
 */
-s16 func_800AB988( s32 i )
+s16 Game_GetArmHit( s32 i )
 {
-    return D_80015F2C[gameState.unk_374[i].unk_0].unk_0 + gameState.unk_374[i].unk_1[1] * 2;
+    return armDefs[gameState.arms[i].id].hit + gameState.arms[i].levels[1] * 2;
 }
 
 /*
 ================
-func_800AB9D0
+Game_GetArmBullets
 ================
 */
-s16 func_800AB9D0( s32 i )
+s16 Game_GetArmBullets( s32 i )
 {
-    return D_80015F2C[gameState.unk_374[i].unk_0].unk_1 + gameState.unk_374[i].unk_1[2];
+    return armDefs[gameState.arms[i].id].bullets + gameState.arms[i].levels[2];
 }
 
 /*
 ================
-func_800ABA18
+Game_UpdateArmBullets
 
-Refreshes gameState.unk_374[i].unk_4 from func_800AB9D0; returns 1 when it changed.
+Refreshes gameState.arms[i].bullets from Game_GetArmBullets; returns 1 when it changed.
 ================
 */
-s32 func_800ABA18( s32 i )
+s32 Game_UpdateArmBullets( s32 i )
 {
-    if ( gameState.unk_374[i].unk_4 != func_800AB9D0( i ) ) {
-        gameState.unk_374[i].unk_4 = func_800AB9D0( i );
+    if ( gameState.arms[i].bullets != Game_GetArmBullets( i ) ) {
+        gameState.arms[i].bullets = Game_GetArmBullets( i );
         return 1;
     }
     return 0;
@@ -1059,13 +1059,13 @@ s32 func_800ABA18( s32 i )
 
 /*
 ================
-func_800ABA94
+Menu_DrawArmUpgrade
 
 Draws the ARM upgrade list: per ARM its name, the three stat levels and the level count, the ARM
 icon and the stat labels; then the cursor, or the confirm panel in mode 2.
 ================
 */
-void func_800ABA94( u_long *ot, s32 arg1 )
+void Menu_DrawArmUpgrade( u_long *ot, s32 arg1 )
 {
     s32 i;
     s32 n;      // RULE-EXCEPTION: R30, the ARM in the first loop, the icon number in the second
@@ -1083,12 +1083,12 @@ void func_800ABA94( u_long *ot, s32 arg1 )
             n = D_8010E6C0[i];
             id = D_80104E00[i];
             textSpacing.unk_0 = -7;
-            Menu_Printf( 24, i * 16 + 11, textColour, 0, "%10s", D_80015DD0[n] + 1 );
+            Menu_Printf( 24, i * 16 + 11, textColour, 0, "%10s", armNames[n] + 1 );
             textSpacing.unk_0 = 6;
-            Menu_Printf( 128, i * 16 + 13, textColour, 1, "%3d", func_800AB91C( id ) );
-            Menu_Printf( 172, i * 16 + 13, textColour, 1, "%2d%%", func_800AB988( id ) );
-            Menu_Printf( 224, i * 16 + 13, textColour, 1, "%2ld/%2d", gameState.unk_374[id].unk_4,
-                         func_800AB9D0( id ) );
+            Menu_Printf( 128, i * 16 + 13, textColour, 1, "%3d", Game_GetArmAttack( id ) );
+            Menu_Printf( 172, i * 16 + 13, textColour, 1, "%2d%%", Game_GetArmHit( id ) );
+            Menu_Printf( 224, i * 16 + 13, textColour, 1, "%2ld/%2d", gameState.arms[id].bullets,
+                         Game_GetArmBullets( id ) );
         }
         Menu_SetTPage( 960, 256 );
         for ( i = 0; i < D_800D2D5A; i++ ) {
@@ -1163,8 +1163,8 @@ void func_800AC0B8( void )
 
     D_800D2D5A = 0;
     for ( i = 0; i < 8; i++ ) {
-        if ( gameState.unk_374[i].unk_0 != 0xFF ) {
-            D_8010E6C0[D_800D2D5A] = gameState.unk_374[i].unk_0;
+        if ( gameState.arms[i].id != 0xFF ) {
+            D_8010E6C0[D_800D2D5A] = gameState.arms[i].id;
             D_80104E00[D_800D2D5A] = i;
             D_800D2D5A++;
         }
@@ -1211,7 +1211,7 @@ void func_800AC268( void )
 
 /*
 ================
-func_800AC2B0
+Menu_ArmUpgradeInput
 
 ARM upgrade input. Mode 0 picks an ARM from the list, mode 1 picks one of its three stats
 (D_800D2B5C) and quotes the cost of the next level, mode 2 confirms (D_800D2B6C 0 = yes): it
@@ -1219,7 +1219,7 @@ charges the money, raises the level and fills the message arguments with the nam
 the gain. The description panel D_800DD524 is redrawn when the cursor moves.
 ================
 */
-void func_800AC2B0( s32 pad )
+void Menu_ArmUpgradeInput( s32 pad )
 {
     menuWindow_t *win;
     s32 n;      // RULE-EXCEPTION: R30, the cursor before the move, then the ARM's slot;
@@ -1284,7 +1284,7 @@ void func_800AC2B0( s32 pad )
         if ( pad & 0x200000 ) {
             n = D_80104E00[D_800DD4C8.cursor[0]];
             id = D_8010E6C0[D_800DD4C8.cursor[0]];
-            if ( gameState.unk_374[n].unk_1[D_800D2B5C] >= 7 ) {
+            if ( gameState.arms[n].levels[D_800D2B5C] >= 7 ) {
                 func_800641E0( 3 );
                 D_800D2B60 = 90;
                 func_800A9D50( 3 );
@@ -1293,7 +1293,7 @@ void func_800AC2B0( s32 pad )
                 D_800D2B58 = 2;
                 D_800D2B6C = 0;
                 D_8010DFB8.unk_0[3].n =
-                    D_800197E4[id][gameState.unk_374[n].unk_1[D_800D2B5C]][D_800D2B5C];
+                    armUpgradeCosts[id][gameState.arms[n].levels[D_800D2B5C]][D_800D2B5C];
                 func_800A9D50( 2 );
             }
         }
@@ -1325,7 +1325,7 @@ void func_800AC2B0( s32 pad )
                 D_800D2B58 = 1;
                 func_800A9D50( 1 );
             } else if ( gameState.gella
-                        - D_800197E4[id][gameState.unk_374[n].unk_1[D_800D2B5C]][D_800D2B5C]
+                        - armUpgradeCosts[id][gameState.arms[n].levels[D_800D2B5C]][D_800D2B5C]
                         < 0 ) {
                 func_800641E0( 3 );
                 D_800D2B58 = 1;
@@ -1334,16 +1334,16 @@ void func_800AC2B0( s32 pad )
             } else {
                 func_800641E0( 1 );
                 gameState.gella -=
-                    D_800197E4[id][gameState.unk_374[n].unk_1[D_800D2B5C]][D_800D2B5C];
-                gameState.unk_374[n].unk_1[D_800D2B5C]++;
+                    armUpgradeCosts[id][gameState.arms[n].levels[D_800D2B5C]][D_800D2B5C];
+                gameState.arms[n].levels[D_800D2B5C]++;
                 func_800A9D50( 4 );
-                D_8010DFB8.unk_0[0].str = D_80015DD0[id] + 1;
+                D_8010DFB8.unk_0[0].str = armNames[id] + 1;
                 D_800D2D98 = 0;
                 D_8010DFB8.unk_0[1].str = D_8010DFB8.unk_DC[D_800D2B5C + 8];
                 switch ( D_800D2B5C ) {
                 case 0:
-                    D_8010DFB8.unk_0[2].n = D_80019760[id][gameState.unk_374[n].unk_1[0]]
-                                            - D_80019760[id][gameState.unk_374[n].unk_1[0] - 1];
+                    D_8010DFB8.unk_0[2].n = armAttackUps[id][gameState.arms[n].levels[0]]
+                                            - armAttackUps[id][gameState.arms[n].levels[0] - 1];
                     break;
                 case 1:
                     D_8010DFB8.unk_0[2].n = 2;
@@ -1360,7 +1360,7 @@ void func_800AC2B0( s32 pad )
 
     if ( D_800D2B64 >= 0 ) {
         if ( redraw ) {
-            Menu_DrawText( D_80015E4C[D_800D2B64], 128, 500, 30, 0, textColour | 0x300 );
+            Menu_DrawText( armHelp[D_800D2B64], 128, 500, 30, 0, textColour | 0x300 );
             D_800D296C.x = 24;
             D_800D296C.y = 168;
             D_800D296C.w = 272;
@@ -1374,19 +1374,19 @@ void func_800AC2B0( s32 pad )
 
 /*
 ================
-func_800AC994
+Game_KnowsSpell
 
-Returns 1 when id is in the 64-entry list gameState.unk_3C4.
+Returns 1 when id is in the 64-entry list gameState.spells.
 ================
 */
-s32 func_800AC994( s32 id )
+s32 Game_KnowsSpell( s32 id )
 {
     s32 found;
     s32 i;
 
     found = 0;
     for ( i = 0; i < 64; i++ ) {
-        if ( gameState.unk_3C4[i] == id ) {
+        if ( gameState.spells[i] == id ) {
             found = 1;
             break;
         }
@@ -1416,7 +1416,7 @@ void func_800AC9D4( u_long *ot, s32 arg1 )
             Menu_SetTPage( 896, 256 );
             D_800DD524.bright = 128;
             for ( j = 0; j < 4; j++ ) {
-                if ( func_800AC994( D_80019938[D_800D2B7C][D_800D2B78][j][i] ) ) {
+                if ( Game_KnowsSpell( D_80019938[D_800D2B7C][D_800D2B78][j][i] ) ) {
                     if ( D_800D2B78 ) {
                         n = 263;
                         clut = 11;
@@ -1510,7 +1510,7 @@ void func_800AD114( u_long *ot, s32 arg1 )
             if ( n != 0xFF ) {
                 textSpacing.unk_0 = -7;
                 Menu_Printf( i % 2 * 104 + 24, i / 2 * 12 + 11, textColour, 0, "%10s",
-                             D_80016524[n] + 1 );
+                             spellNames[n] + 1 );
             }
         }
     }
@@ -1573,7 +1573,7 @@ void func_800AD4A4( u_long *ot, s32 arg1 )
         Menu_SetDrawTarget( ot, &D_800DFF40 );
         textSpacing.unk_0 = -7;
         Menu_Printf( 8, 10, 4, 0, D_800195B0[20] );
-        n = func_800460CC( 27 );
+        n = Game_CountItem( 27 );
         textSpacing.unk_0 = 8;
         Menu_Printf( 88, 10, 4, 0, ":" );
         Menu_Printf( 104, 10, textColour, 0, "%2d", n );
@@ -1675,7 +1675,7 @@ void func_800AD978( void )
     D_8010DFB8.unk_0[8].str = D_8010DFB8.unk_DC[D_800D2B74 + 3];
     D_8010DFB8.unk_0[9].str = D_8010DFB8.unk_DC[D_800D2B76 + 3];
     Menu_DrawText( D_8010DFB8.unk_DC[2], 224, 500, 14, 0, textColour | 0x300 );
-    D_8010DFB8.unk_0[7].str = D_80016D18[D_80019938[D_800D2B7C][D_800D2B78][D_800D2B74][D_800D2B76]];
+    D_8010DFB8.unk_0[7].str = spellHelp[D_80019938[D_800D2B7C][D_800D2B78][D_800D2B74][D_800D2B76]];
     Menu_OpenTextBox( &textBox, D_8010DFB8.unk_DC[15], NULL, textColour | 0x300 );
 }
 
@@ -1764,7 +1764,7 @@ void func_800ADA68( s32 pad )
             D_800D2B60 = -1;
         }
         if ( pad & 0x200000 ) {
-            if ( func_800AC994( D_80019938[D_800D2B7C][D_800D2B78][D_800D2B74][D_800D2B76] ) ) {
+            if ( Game_KnowsSpell( D_80019938[D_800D2B7C][D_800D2B78][D_800D2B74][D_800D2B76] ) ) {
                 func_800641E0( 3 );
                 D_800D2B60 = 90;
                 func_800A9D50( 11 );
@@ -1858,7 +1858,7 @@ void func_800ADF9C( s32 pad )
         n = D_8010E6C0[win->cursor[0]];
         if ( n != 0xFF ) {
             D_800D2B58 = 5;
-            D_8010DFB8.unk_0[0].str = D_80016524[n] + 1;
+            D_8010DFB8.unk_0[0].str = spellNames[n] + 1;
             D_8010DFB8.unk_0[1].n = n;
         }
         break;
@@ -1872,7 +1872,7 @@ void func_800ADF9C( s32 pad )
         if ( redraw ) {
             item = D_8010E6C0[D_800D2B64];
             if ( item != 0xFF ) {
-                Menu_DrawText( D_80016D18[item], 256, 500, 30, 0, textColour | 0x300 );
+                Menu_DrawText( spellHelp[item], 256, 500, 30, 0, textColour | 0x300 );
             }
             D_800D297C.x = 24;
             D_800D297C.y = 152;
@@ -1924,7 +1924,7 @@ void func_800AE180( s32 pad )
                 case 0:
                     D_800D2B78 = 0;
                     for ( i = 0; i < 256; i++ ) {
-                        if ( gameState.unk_174[i] == 27 && func_800460CC( 27 ) > 0 ) {
+                        if ( gameState.items[i] == 27 && Game_CountItem( 27 ) > 0 ) {
                             found = 1;
                             break;
                         }
@@ -1943,10 +1943,10 @@ void func_800AE180( s32 pad )
                 case 2:
                     D_800D2D5A = 0;
                     for ( i = 0; i < 64; i++ ) {
-                        D_8010E6C0[D_800D2D5A] = gameState.unk_3C4[i];
+                        D_8010E6C0[D_800D2D5A] = gameState.spells[i];
                         D_80104E00[D_800D2D5A] = i;
                         D_800D2D5A++;
-                        if ( gameState.unk_3C4[i] != 0xFF ) {
+                        if ( gameState.spells[i] != 0xFF ) {
                             found++;
                         }
                     }
@@ -2048,8 +2048,8 @@ void func_800AE788( void )
 
     D_8010DFB8.unk_0[0].n = 0;
     for ( i = 0; i < 8; i++ ) {
-        if ( gameState.unk_374[i].unk_0 != 0xFF ) {
-            D_8010DFB8.unk_0[0].n += func_800AB9D0( i ) - gameState.unk_374[i].unk_4;
+        if ( gameState.arms[i].id != 0xFF ) {
+            D_8010DFB8.unk_0[0].n += Game_GetArmBullets( i ) - gameState.arms[i].bullets;
         }
     }
     D_8010DFB8.unk_0[0].n *= 10;
@@ -2144,8 +2144,8 @@ void func_800AE974( s32 pad )
         D_800D2B58 = 3;
         if ( gameState.gella - D_8010DFB8.unk_0[0].n >= 0 ) {
             for ( i = 0; i < 8; i++ ) {
-                if ( gameState.unk_374[i].unk_0 != 0xFF ) {
-                    func_800ABA18( i );
+                if ( gameState.arms[i].id != 0xFF ) {
+                    Game_UpdateArmBullets( i );
                 }
             }
             gameState.gella -= D_8010DFB8.unk_0[0].n;

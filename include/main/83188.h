@@ -43,7 +43,7 @@ extern s32  D_800D2EC0;
 //
 // 83188.c
 //
-UnkStruct_800139CC *func_800950C8( s32 id );
+itemDef_t *Menu_GetItemDef( s32 id );
 s32  func_800950E4( s32 id );
 s32  func_800951A8( s32 id );
 s32  func_80095904( s32 slot, s32 value, menuPanel_t *panel );

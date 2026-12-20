@@ -48,7 +48,7 @@ func_80096504
 
 Window handler 3 (update): the four commands of the current party member (bits of its
 gameState.unk_414 entry; no more than the unit's unk_FA). A pick sets the unit's unk_F9 and
-the result by command and member; the help text of the command under the cursor (D_8001D5C0)
+the result by command and member; the help text of the command under the cursor (forceHelp)
 ================
 */
 s32 func_80096504( menuWindow_t *win )
@@ -87,22 +87,23 @@ s32 func_80096504( menuWindow_t *win )
             case 0:
                 func_800641E0( 1 );
                 switch ( id ) {
-                case 0:
+                case CHAR_RUDY:
                     win->panel.rect.x = 640;
                     result = WINR_OPEN | 0x200 | 3;
                     break;
-                case 1:
+                case CHAR_JACK:
                     result = WINR_CLOSE;
                     break;
-                case 2:
+                case CHAR_CECILIA:
                     win->panel.rect.x = 640;
                     result = WINR_OPEN | 0x200 | 1;
                     break;
                 }
                 break;
             case 1:
-                if ( ch->equip[4] >= 0 ) {
-                    func_8007EE0C( win, menuState->slot, ch->equip[4] - 181, 0 );
+                if ( ch->equip[EQUIP_RUNE] >= 0 ) {
+                    func_8007EE0C( win, menuState->slot, ch->equip[EQUIP_RUNE] - ITEM_FIRST_RUNE,
+                                   0 );
                     result = WINR_CLOSE | WINR_ACTION;
                     func_800641E0( 1 );
                 } else {
@@ -127,8 +128,8 @@ s32 func_80096504( menuWindow_t *win )
                     func_800641E0( 1 );
                     break;
                 case 2:
-                    if ( ch->equip[4] >= 0 ) {
-                        func_8007EE0C( win, menuState->slot, ch->equip[4] - 181, 3 );
+                    if ( ch->equip[EQUIP_RUNE] >= 0 ) {
+                        func_8007EE0C( win, menuState->slot, ch->equip[EQUIP_RUNE] - ITEM_FIRST_RUNE, 3 );
                         result = WINR_CLOSE | WINR_ACTION;
                         func_800641E0( 1 );
                     } else {
@@ -174,7 +175,7 @@ s32 func_80096504( menuWindow_t *win )
         break;
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) && ( cmds->unk_0 >> win->cursor[0] & 1 ) ) {
-        Menu_OpenHelp( D_8001D5C0[id * 4 + win->cursor[0]], changed, 24, 190, 272, 32,
+        Menu_OpenHelp( forceHelp[id * 4 + win->cursor[0]], changed, 24, 190, 272, 32,
                        PANELF_INSTANT );
     } else {
         Menu_CloseHelp();
@@ -188,7 +189,7 @@ s32 func_80096504( menuWindow_t *win )
 func_8009693C
 
 Window handler 4 (draw): the icons and names of the four commands of the current party member
-(func_80096504). A command it lacks shows D_8001D4E4[12]; a command it has is grey (6) when its
+(func_80096504). A command it lacks shows forceNames[12]; a command it has is grey (6) when its
 tool is missing (command 1, or 2 of member 2) or it is past the unit's unk_FA, else in the text
 colour textColour. In mode 400 it also draws the cursor box on the selected row
 ================
@@ -218,17 +219,17 @@ void func_8009693C( menuWindow_t *win, u_long *ot )
         for ( i = 0; i < 4; i++ ) {
             if ( cmds->unk_0 >> i & 1 ) {
                 if ( ( i == 1 || ( id == 2 && i == id ) )
-                     && ctx->party->unit[id].chr->equip[4] < 0 ) {
-                    Menu_Printf( 22, i * 16 + 11, 6, 0, D_8001D4E4[id * 4 + i] );
+                     && ctx->party->unit[id].chr->equip[EQUIP_RUNE] < 0 ) {
+                    Menu_Printf( 22, i * 16 + 11, 6, 0, forceNames[id * 4 + i] );
                 } else {
                     colour = 6;
                     if ( i < ctx->party->unit[id].unk_FA ) {
                         colour = textColour;
                     }
-                    Menu_Printf( 22, i * 16 + 11, colour, 0, D_8001D4E4[id * 4 + i] );
+                    Menu_Printf( 22, i * 16 + 11, colour, 0, forceNames[id * 4 + i] );
                 }
             } else {
-                Menu_Printf( 22, i * 16 + 11, 6, 0, D_8001D4E4[12] );
+                Menu_Printf( 22, i * 16 + 11, 6, 0, forceNames[12] );
             }
         }
         Menu_SetTPage( 0x3C0, 0x100 );
@@ -620,14 +621,14 @@ s32 func_80097728( u8 **arg0, u_long *tmd, u8 *out, UnkTmdConv_80097728 *conv, s
 
 /*
 ================
-func_80097814
+Btl_CanPaySpell
 
-1 when the unit's unk_14 is at least spell id's cost (D_800173E4[id].unk_1)
+1 when the unit's unk_14 is at least spell id's cost (spellDefs[id].cost)
 ================
 */
-s32 func_80097814( btlUnit_t *unit, s32 id )
+s32 Btl_CanPaySpell( btlUnit_t *unit, s32 id )
 {
-    return unit->mp - D_800173E4[id].unk_1 >= 0;
+    return unit->mp - spellDefs[id].cost >= 0;
 }
 
 /*
@@ -688,7 +689,7 @@ void func_80097844( btlCtx_t *ctx, btlUnit_t *unit )
             continue;
         }
         if ( func_8009EEF8( id ) ) {
-            if ( !func_80097814( unit, id ) ) {
+            if ( !Btl_CanPaySpell( unit, id ) ) {
                 continue;
             }
             unit->cmd->kind = 0xFE;
@@ -761,7 +762,7 @@ s32 func_80097BD0( btlUnit_t *unit, s32 slot, s32 chance )
     id = unit->def->unk_6C[slot];
     if ( Btl_Chance( 100, chance ) ) {
         if ( func_8009EEF8( id ) ) {
-            if ( func_80097814( unit, id ) ) {
+            if ( Btl_CanPaySpell( unit, id ) ) {
                 ok = 1;
                 unit->cmd->kind = 0xFE;
             }
@@ -1150,8 +1151,8 @@ u8 D_800CA558[] = { 7, 4, 1, 2, 6, 5, 3, 0, 0xFF };
 func_800987B8
 
 Lists in D_8010E6C0 (counts in D_80104E00) the entries of character 0's list
-(gameState.unk_374) in the order of D_800CA558 that it has and whose D_80015F2C bits match
-mask, each kind sorted by func_800AB91C (97C70), highest first; returns how many
+(gameState.arms) in the order of D_800CA558 that it has and whose armDefs bits match
+mask, each kind sorted by Game_GetArmAttack (97C70), highest first; returns how many
 ================
 */
 s32 func_800987B8( s32 mask )
@@ -1166,26 +1167,26 @@ s32 func_800987B8( s32 mask )
     n = 0;
     for ( k = 0; D_800CA558[k] != 0xFF; k++ ) {
         for ( i = 0; i < 8; i++ ) {
-            id = gameState.unk_374[i].unk_0;
+            id = gameState.arms[i].id;
             if ( id == 0xFF || id != D_800CA558[k] ) {
                 continue;
             }
             D_8010E6C0[n] = id;
-            D_80104E00[n] = gameState.unk_374[i].unk_4;
-            if ( D_80104E00[n] == 0 || !( D_80015F2C[D_8010E6C0[n]].unk_4_2 & mask ) ) {
+            D_80104E00[n] = gameState.arms[i].bullets;
+            if ( D_80104E00[n] == 0 || !( armDefs[D_8010E6C0[n]].unk_4_2 & mask ) ) {
                 continue;
             }
             // RULE-EXCEPTION: R25, undeclared: retail uses the s16 result unextended (97C70.h)
-            value = func_800AB91C( i );
+            value = Game_GetArmAttack( i );
             for ( j = n; j > 0; j-- ) {
-                if ( func_800AB91C( func_80098998( D_8010E6C0[j - 1] ) ) >= value ) {
+                if ( Game_GetArmAttack( func_80098998( D_8010E6C0[j - 1] ) ) >= value ) {
                     break;
                 }
                 D_8010E6C0[j] = D_8010E6C0[j - 1];
                 D_80104E00[j] = D_80104E00[j - 1];
             }
-            D_8010E6C0[j] = gameState.unk_374[i].unk_0;
-            D_80104E00[j] = gameState.unk_374[i].unk_4;
+            D_8010E6C0[j] = gameState.arms[i].id;
+            D_80104E00[j] = gameState.arms[i].bullets;
             n++;
         }
     }
@@ -1196,7 +1197,7 @@ s32 func_800987B8( s32 mask )
 ================
 func_80098998
 
-The last slot of character 0's list (gameState.unk_374) that holds id with a nonzero unk_4,
+The last slot of character 0's list (gameState.arms) that holds id with a nonzero unk_4,
 -1 for none
 ================
 */
@@ -1207,7 +1208,7 @@ s32 func_80098998( s32 id )
 
     slot = -1;
     for ( i = 0; i < 8; i++ ) {
-        if ( gameState.unk_374[i].unk_0 == id && gameState.unk_374[i].unk_4 != 0 ) {
+        if ( gameState.arms[i].id == id && gameState.arms[i].bullets != 0 ) {
             slot = i;
         }
     }
@@ -1243,7 +1244,7 @@ INCLUDE_ASM("asm/main/nonmatchings/858BC", func_800989F0);
 func_800989F0
 
 Lists in D_8010E6C0 (costs in D_80104E00) the entries of character 1's list
-(gameState.unk_3A4) it can pay for, in the order of a random column of D_800CA564 whose row
+(gameState.fastDraws) it can pay for, in the order of a random column of D_800CA564 whose row
 bits match mask; returns how many. None when the character has flag 0x20
 
 NON_MATCHING: one difference: retail masks id with 0xFF again (andi) before the 0xFF and 0xF
@@ -1251,7 +1252,7 @@ tests, so id is an unpromoted QImode value there; a u8 local, an s32 local with 
 an assignment in the condition all lose the andi. Exact only when id comes from an inline
 function returning u8 (a probe); no evidence of such a helper, so open
 Decision W lane (2026-12-12): EU does not confirm the helper. Under cdk the u8 helper, this draft
-and plain field reads (no id local) are all 9 words off EU (r0.83): EU loads unk_3A4[i].unk_0 a
+and plain field reads (no id local) are all 9 words off EU (r0.83): EU loads fastDraws[i].id a
 second time after the 0xFF test (lbu v0, then lbu a0), which none of the three gives. Stays parked
 Lane 107: this draft (the test reads the field, id = the field again in the condition, s32 id, no
 helper) is EU exact under cdk; US (2.7.2) lacks only retail's redundant andi 0xFF before the 0xFF
@@ -1270,18 +1271,19 @@ s32 func_800989F0( s32 mask )
     s32 i;
     s32 id;
 
-    if ( gameState.chars[1].unk_1 & 0x20 ) {
+    if ( gameState.chars[CHAR_JACK].unk_1 & 0x20 ) {
         return 0;
     }
     col = rand() & 1;
     n = 0;
     for ( row = 0; D_800CA564[row][col] != 0xFF; row++ ) {
         for ( i = 0; i < 16; i++ ) {
-            if ( gameState.unk_3A4[i].unk_0 != 0xFF
-                 && ( ( id = gameState.unk_3A4[i].unk_0 ) & 0xF ) == D_800CA564[row][col] ) {
+            if ( gameState.fastDraws[i].id != 0xFF
+                 && ( ( id = gameState.fastDraws[i].id ) & 0xF ) == D_800CA564[row][col] ) {
                 D_8010E6C0[n] = id;
-                D_80104E00[n] = gameState.unk_3A4[i].unk_1;
-                if ( D_80104E00[n] <= gameState.chars[1].mp && ( D_800CA564[row][2] & mask ) ) {
+                D_80104E00[n] = gameState.fastDraws[i].cost;
+                if ( D_80104E00[n] <= gameState.chars[CHAR_JACK].mp
+                     && ( D_800CA564[row][2] & mask ) ) {
                     n++;
                 }
             }
@@ -1295,7 +1297,7 @@ s32 func_800989F0( s32 mask )
 ================
 func_80098B30
 
-The last slot of character 1's list (gameState.unk_3A4) whose entry has id in its low four
+The last slot of character 1's list (gameState.fastDraws) whose entry has id in its low four
 bits and a cost (unk_1) within the character's mp; -1 for none
 ================
 */
@@ -1306,9 +1308,9 @@ s32 func_80098B30( s32 id )
 
     slot = -1;
     for ( i = 0; i < 16; i++ ) {
-        if ( gameState.unk_3A4[i].unk_0 != 0xFF
-             && ( gameState.unk_3A4[i].unk_0 & 0xF ) == id % 16
-             && gameState.unk_3A4[i].unk_1 <= gameState.chars[1].mp ) {
+        if ( gameState.fastDraws[i].id != 0xFF
+             && ( gameState.fastDraws[i].id & 0xF ) == id % 16
+             && gameState.fastDraws[i].cost <= gameState.chars[CHAR_JACK].mp ) {
             slot = i;
         }
     }
@@ -1344,9 +1346,9 @@ u8 D_800CA5E8[] = {
 ================
 func_80098BBC
 
-Lists in D_8010E6C0 (costs in D_80104E00) the spells of character 2 (gameState.unk_3C4) that
-it can pay for and whose D_800173E4 bits match mask, in the order of a random column of
-D_800CA5A0; returns how many. None when the character's unk_2E is 5 or it has flag 0x20
+Lists in D_8010E6C0 (costs in D_80104E00) the spells of character 2 (gameState.spells) that
+it can pay for and whose spellDefs bits match mask, in the order of a random column of
+D_800CA5A0; returns how many. None when the character's autoBattle is 5 ("Reserve") or it has flag 0x20
 ================
 */
 s32 func_80098BBC( s32 mask )
@@ -1357,19 +1359,20 @@ s32 func_80098BBC( s32 mask )
     s32 i;
     u8  id;
 
-    if ( gameState.chars[2].unk_2E - 1 == 4 || ( gameState.chars[2].unk_1 & 0x20 ) ) {
+    if ( gameState.chars[CHAR_CECILIA].autoBattle - 1 == 4
+         || ( gameState.chars[CHAR_CECILIA].unk_1 & 0x20 ) ) {
         return 0;
     }
     col = rand() & 3;
     n = 0;
     for ( row = 0; D_800CA5A0[row][col] != 0xFF; row++ ) {
         for ( i = 0; i < 64; i++ ) {
-            id = gameState.unk_3C4[i];
+            id = gameState.spells[i];
             if ( id != 0xFF && id == D_800CA5A0[row][col] ) {
                 D_8010E6C0[n] = id;
-                D_80104E00[n] = D_800173E4[gameState.unk_3C4[i]].unk_1;
-                if ( D_80104E00[n] <= gameState.chars[2].mp
-                     && ( D_800173E4[D_8010E6C0[n]].unk_6_2 & mask ) ) {
+                D_80104E00[n] = spellDefs[gameState.spells[i]].cost;
+                if ( D_80104E00[n] <= gameState.chars[CHAR_CECILIA].mp
+                     && ( spellDefs[D_8010E6C0[n]].unk_6_2 & mask ) ) {
                     n++;
                 }
             }
@@ -1382,9 +1385,9 @@ s32 func_80098BBC( s32 mask )
 ================
 func_80098D48
 
-The last slot of character 2's list (gameState.unk_3C4) that holds spell id with its cost
-(D_800173E4[id].unk_1) within the character's mp; -1 for none, and when the character's
-unk_2E is 5 or it has flag 0x20
+The last slot of character 2's list (gameState.spells) that holds spell id with its cost
+(spellDefs[id].cost) within the character's mp; -1 for none, and when the character's
+autoBattle is 5 ("Reserve") or it has flag 0x20
 ================
 */
 s32 func_80098D48( s32 id )
@@ -1393,12 +1396,13 @@ s32 func_80098D48( s32 id )
     s32 i;
 
     slot = -1;
-    if ( gameState.chars[2].unk_2E - 1 == 4 || ( gameState.chars[2].unk_1 & 0x20 ) ) {
+    if ( gameState.chars[CHAR_CECILIA].autoBattle - 1 == 4
+         || ( gameState.chars[CHAR_CECILIA].unk_1 & 0x20 ) ) {
         return -1;
     }
     for ( i = 0; i < 64; i++ ) {
-        if ( gameState.unk_3C4[i] == id
-             && D_800173E4[gameState.unk_3C4[i]].unk_1 <= gameState.chars[2].mp ) {
+        if ( gameState.spells[i] == id
+             && spellDefs[gameState.spells[i]].cost <= gameState.chars[CHAR_CECILIA].mp ) {
             slot = i;
         }
     }
@@ -1407,30 +1411,30 @@ s32 func_80098D48( s32 id )
 
 /*
 ================
-func_80098DEC
+Btl_GetRuneIndex
 
-The unit's unk_4->unk_24[4] less 0xB5; -1 for -1, 0xC4, 0xC5 and 0xC7, and for 0xBC while
-func_80072C58 holds
+The unit's Guardian rune (equip[EQUIP_RUNE]) as a rune index, less ITEM_FIRST_RUNE; -1 for none
+and for the Castle, Life and Love runes, and for the Death rune while func_80072C58 holds
 ================
 */
-s32 func_80098DEC( btlUnit_t *unit )
+s32 Btl_GetRuneIndex( btlUnit_t *unit )
 {
     s32 ret;
 
     ret = -1;
-    switch ( unit->chr->equip[4] ) {
+    switch ( unit->chr->equip[EQUIP_RUNE] ) {
     case -1:
-    case 0xC4:
-    case 0xC5:
-    case 0xC7:
+    case ITEM_CASTLE_RUNE:
+    case ITEM_LIFE_RUNE:
+    case ITEM_LOVE_RUNE:
         break;
-    case 0xBC:
+    case ITEM_DEATH_RUNE:
         if ( func_80072C58( btlCtx ) ) {
             break;
         }
         // fall through
     default:
-        ret = unit->chr->equip[4] - 0xB5;
+        ret = unit->chr->equip[EQUIP_RUNE] - ITEM_FIRST_RUNE;
         break;
     }
     return ret;
@@ -1440,7 +1444,7 @@ s32 func_80098DEC( btlUnit_t *unit )
 ================
 func_80098E9C
 
-Copies the entry lists gameState.unk_174 and unk_274 to D_8010E6C0 and D_80104E00, and returns
+Copies the entry lists gameState.items and itemCounts to D_8010E6C0 and D_80104E00, and returns
 the last slot that holds id with a nonzero count, or -1 (also when func_8007E640 gives none)
 ================
 */
@@ -1451,8 +1455,8 @@ s32 func_80098E9C( s32 id )
 
     slot = -1;
     for ( i = 0; i < 0x100; i++ ) {
-        D_8010E6C0[i] = gameState.unk_174[i];
-        D_80104E00[i] = gameState.unk_274[i];
+        D_8010E6C0[i] = gameState.items[i];
+        D_80104E00[i] = gameState.itemCounts[i];
         if ( D_8010E6C0[i] == id && D_80104E00[i] != 0 ) {
             slot = i;
         }
@@ -1593,7 +1597,7 @@ s32 func_800992A8( btlCtx_t *ctx, btlUnit_t *target, s32 arg2, s32 id, s32 arg4,
 ================
 func_80099324
 
-Unless ret is set, for a unit whose unk_4->unk_24[4] is 0xC7: by bits of the gameState.unk_414
+Unless ret is set, for a unit whose rune is ITEM_LOVE_RUNE: by bits of the gameState.unk_414
 entry (func_80098F48), sets the command of the unit at arg2, arg4 (func_80072BE0, func_80072C18):
 0x27 from bit 3 of entry 2 for arg2 2, else 0x12 from bit 2 of entry arg2; then 2
 ================
@@ -1603,7 +1607,7 @@ s32 func_80099324( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 id, s32 arg4,
 {
     s32 n;
 
-    if ( ret == 0 && unit->chr->equip[4] == 0xC7 ) {
+    if ( ret == 0 && unit->chr->equip[EQUIP_RUNE] == ITEM_LOVE_RUNE ) {
         if ( arg2 == 2 && ( n = func_80098F48( unit, gameState.unk_414[2].unk_0, 3 ) ) != 0 ) {
             func_80072BE0( ctx, 2, arg4, 0x27 );
             func_80072C18( ctx, 2, n - 1 );
@@ -1621,7 +1625,7 @@ s32 func_80099324( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 id, s32 arg4,
 ================
 func_80099430
 
-Unless ret is set, for a unit whose unk_4->unk_24[4] is 0xC5: by bits of the gameState.unk_414
+Unless ret is set, for a unit whose rune is ITEM_LIFE_RUNE: by bits of the gameState.unk_414
 entry (func_80098F48), sets the command of the unit at arg2, arg4 (func_80072BE0, func_80072C18):
 0x25 from bit 3 of entry 2 for arg2 2, else 0x10 from bit 2 of entry arg2; then 2
 ================
@@ -1631,7 +1635,7 @@ s32 func_80099430( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 id, s32 arg4,
 {
     s32 n;
 
-    if ( ret == 0 && unit->chr->equip[4] == 0xC5 ) {
+    if ( ret == 0 && unit->chr->equip[EQUIP_RUNE] == ITEM_LIFE_RUNE ) {
         if ( arg2 == 2 && ( n = func_80098F48( unit, gameState.unk_414[2].unk_0, 3 ) ) != 0 ) {
             func_80072BE0( ctx, 2, arg4, 0x25 );
             func_80072C18( ctx, 2, n - 1 );
@@ -1750,7 +1754,7 @@ As func_8009A8E8, for the party's unit 0 and the percentages D_800CA5F8
 */
 s32 func_80099810( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
-    s32 kind = unit->chr->unk_2E - 1;
+    s32 kind = unit->chr->autoBattle - 1;
     btlUnit_t *target = func_800729F8( 0 );
 
     if ( target == NULL || D_800CA5F8[kind] == 0 ) {
@@ -1765,7 +1769,7 @@ s32 func_80099810( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     if ( func_800729F8( 2 ) == NULL ) {
         return 0;
     }
-    if ( func_800729F8( 2 )->mp < D_800173E4[5].unk_1 ) {
+    if ( func_800729F8( 2 )->mp < spellDefs[5].cost ) {
         return 0;
     }
     func_80072B28( ctx, arg2, arg3 );
@@ -1786,7 +1790,7 @@ s16 D_800CA604[5][3] = {
 func_80099954
 
 Puts party ids 1 and 2 in a random order before 0 (D_800D28C0), then: for kind 3
-(unk_4->unk_2E), entry 4 on the first of them that is down (unk_C 0); else, for the first one
+(unk_4->autoBattle), entry 4 on the first of them that is down (unk_C 0); else, for the first one
 down to D_800CA604[kind][id] percent of its unk_10, a command of func_80099430 or entry 7 when
 it has state bit 1, else of func_8009953C and func_800992A8. 1 or 2 when one was set
 ================
@@ -1801,7 +1805,7 @@ s32 func_80099954( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     btlUnit_t *target;
 
     ret = 0;
-    kind = unit->chr->unk_2E - 1;
+    kind = unit->chr->autoBattle - 1;
     // RULE-EXCEPTION: R30, retail keeps the random bit in the loop counter's register ($s3,
     // which only a value live across calls gets), so one variable holds both
     i = rand() & 1;
@@ -1860,8 +1864,8 @@ func_80099BF4
 
 As func_8009AF2C, for character 0's list (func_800987B8), taking its first entry: masks 4, 1
 and 2 when func_8006E36C is 1; else mask 2 (with at least two units, ctx->groups.count), mask 1, and
-mask 4 when the func_80098DEC slot gives no command. The target comes from the bits and the
-mask (unk_5) of id's D_80015F2C record; id is dropped when no unit fits. With an id, also the
+mask 4 when the Btl_GetRuneIndex slot gives no command. The target comes from the bits and the
+mask (element) of id's armDefs record; id is dropped when no unit fits. With an id, also the
 command of list entry 4 (else 1)
 ================
 */
@@ -1897,8 +1901,8 @@ s32 func_80099BF4( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
             }
         }
         if ( id < 0 ) {
-            n = func_80098DEC( unit );
-            if ( n >= 0 && !func_80072460( ctx, D_8001DA30[n].unk_2, 4 ) ) {
+            n = Btl_GetRuneIndex( unit );
+            if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 ) ) {
                 j = func_80098F48( unit, list, 2 );
                 if ( j != 0 ) {
                     entry = j;
@@ -1918,8 +1922,8 @@ s32 func_80099BF4( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
             }
         }
         if ( id < 0 ) {
-            n = func_80098DEC( unit );
-            if ( n >= 0 && !func_80072460( ctx, D_8001DA30[n].unk_2, 4 )
+            n = Btl_GetRuneIndex( unit );
+            if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 )
                  && ( j = func_80098F48( unit, list, 2 ) ) != 0 ) {
                 entry = j;
                 cmd = n;
@@ -1931,15 +1935,15 @@ s32 func_80099BF4( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         }
     }
     if ( id >= 0 ) {
-        mask = D_80015F2C[id].unk_5;
-        if ( D_80015F2C[id].unk_4_2 & 2 ) {
+        mask = armDefs[id].element;
+        if ( armDefs[id].unk_4_2 & 2 ) {
             if ( !func_80072460( ctx, mask, 4 ) ) {
                 slot = -1;
                 group = -1;
             } else {
                 id = -1;
             }
-        } else if ( D_80015F2C[id].unk_4_2 & 1 ) {
+        } else if ( armDefs[id].unk_4_2 & 1 ) {
             if ( func_800724FC( ctx, &group, &slot, mask ) != NULL ) {
                 slot = -1;
             } else {
@@ -1995,8 +1999,8 @@ u8 D_800CA624[] = { 4, 1, 2, 0 };
 func_8009A078
 
 As func_80099BF4, with the list scans of D_800CA624: first the entry of each mask whose target
-(the mask unk_5 of its D_80015F2C record) func_800724FC finds, then the first entry of any mask,
-then the command of the func_80098DEC slot. The target comes from the bits of id's record
+(the mask element of its armDefs record) func_800724FC finds, then the first entry of any mask,
+then the command of the Btl_GetRuneIndex slot. The target comes from the bits of id's record
 ================
 */
 s32 func_8009A078( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
@@ -2021,7 +2025,7 @@ s32 func_8009A078( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         n = func_800987B8( D_800CA624[i] );
         for ( j = 0; j < n; j++ ) {
             id = D_8010E6C0[j];
-            if ( func_800724FC( ctx, &group, &slot, D_80015F2C[id].unk_5 ) ) {
+            if ( func_800724FC( ctx, &group, &slot, armDefs[id].element ) ) {
                 i = 3;
                 break;
             }
@@ -2040,8 +2044,8 @@ s32 func_8009A078( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         }
         if ( id < 0 ) {
             // RULE-EXCEPTION: R30, as func_8009B500: the slot in n's register, the entry in j's
-            n = func_80098DEC( unit );
-            if ( n >= 0 && !func_80072460( ctx, D_8001DA30[n].unk_2, 4 ) ) {
+            n = Btl_GetRuneIndex( unit );
+            if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 ) ) {
                 j = func_80098F48( unit, list, 2 );
                 if ( j != 0 ) {
                     entry = j;
@@ -2051,15 +2055,15 @@ s32 func_8009A078( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         }
     }
     if ( id >= 0 ) {
-        mask = D_80015F2C[id].unk_5;
-        if ( D_80015F2C[id].unk_4_2 & 2 ) {
+        mask = armDefs[id].element;
+        if ( armDefs[id].unk_4_2 & 2 ) {
             if ( !func_80072460( ctx, mask, 3 ) ) {
                 slot = -1;
                 group = -1;
             } else {
                 id = -1;
             }
-        } else if ( D_80015F2C[id].unk_4_2 & 1 ) {
+        } else if ( armDefs[id].unk_4_2 & 1 ) {
             if ( func_800724FC( ctx, &group, &slot, mask ) != NULL ) {
                 slot = -1;
             } else {
@@ -2178,7 +2182,7 @@ s32 func_8009A620( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 ================
 func_8009A6B4
 
-Unless func_80099810 picks the command: for kind 3 (unk_4->unk_2E), func_8009A078, and when
+Unless func_80099810 picks the command: for kind 3 (unk_4->autoBattle), func_8009A078, and when
 that gives 2, without state bit 43, a command from bit 3 of gameState.unk_414[0]
 ================
 */
@@ -2190,7 +2194,7 @@ void func_8009A6B4( btlCtx_t *ctx, btlUnit_t *unit )
     if ( func_80099810( ctx, unit, 0, 0, 1 ) ) {
         return;
     }
-    kind = unit->chr->unk_2E - 1;
+    kind = unit->chr->autoBattle - 1;
     if ( kind != 2 ) {
         return;
     }
@@ -2210,7 +2214,7 @@ void func_8009A6B4( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 func_8009A784
 
-Picks the command of a unit of kind unk_4->unk_2E unless it has one (unk_0 2) or its unk_F9 is
+Picks the command of a unit of kind unk_4->autoBattle unless it has one (unk_0 2) or its unk_F9 is
 3: func_80099954 first, then by the kind func_80099BF4, func_8009A078, func_8009A490,
 func_8009A534 or func_8009A620
 ================
@@ -2226,7 +2230,7 @@ void func_8009A784( btlCtx_t *ctx, btlUnit_t *unit )
     }
     arg2 = 0;
     arg3 = 0;
-    kind = unit->chr->unk_2E - 1;
+    kind = unit->chr->autoBattle - 1;
     if ( func_80099954( ctx, unit, arg2, arg3, 1 ) ) {
         return;
     }
@@ -2262,7 +2266,7 @@ func_8009BE4C, 8B14C)
 */
 s32 func_8009A8E8( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
-    s32 kind = unit->chr->unk_2E - 1;
+    s32 kind = unit->chr->autoBattle - 1;
     btlUnit_t *target = func_800729F8( 1 );
 
     if ( target == NULL || D_800CA628[kind] == 0 ) {
@@ -2277,7 +2281,7 @@ s32 func_8009A8E8( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     if ( func_800729F8( 2 ) == NULL ) {
         return 0;
     }
-    if ( func_800729F8( 2 )->mp < D_800173E4[5].unk_1 ) {
+    if ( func_800729F8( 2 )->mp < spellDefs[5].cost ) {
         return 0;
     }
     func_80072B28( ctx, arg2, arg3 );
@@ -2316,7 +2320,7 @@ s32 func_8009AA2C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     btlUnit_t *target;
 
     ret = 0;
-    kind = unit->chr->unk_2E - 1;
+    kind = unit->chr->autoBattle - 1;
 
     for ( i = 0; i < 3; i++ ) {
         id = D_800D28C8[i];
@@ -2428,8 +2432,8 @@ s16 func_8009AE34( btlCtx_t *ctx, btlUnit_t *unit, s16 id )
 func_8009AF2C
 
 As func_8009B500, with the list scans in a fixed order: masks 4, 1 and 2 when func_8006E36C is 1;
-else mask 2 (with at least two units, ctx->groups.count), mask 1, and mask 4 when the func_80098DEC
-slot gives no command. A scan keeps the last entry when func_8009AE34 allows none, so only an
+else mask 2 (with at least two units, ctx->groups.count), mask 1, and mask 4 when the rune
+(Btl_GetRuneIndex) gives no command. A scan keeps the last entry when func_8009AE34 allows none, so only an
 empty list leaves id at -1. The target bits come from the record of id's kind (id % 16)
 ================
 */
@@ -2484,8 +2488,8 @@ s32 func_8009AF2C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         }
         if ( id < 0 ) {
             // RULE-EXCEPTION: R30, as func_8009B500: the slot in n's register, the entry in j's
-            n = func_80098DEC( unit );
-            if ( n >= 0 && !func_80072460( ctx, D_8001DA30[n].unk_2, 4 ) ) {
+            n = Btl_GetRuneIndex( unit );
+            if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 ) ) {
                 j = func_80098F48( unit, list, 2 );
                 if ( j != 0 ) {
                     entry = j;
@@ -2518,8 +2522,8 @@ s32 func_8009AF2C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         }
         if ( id < 0 ) {
             // RULE-EXCEPTION: R30, as above
-            n = func_80098DEC( unit );
-            if ( n >= 0 && !func_80072460( ctx, D_8001DA30[n].unk_2, 4 )
+            n = Btl_GetRuneIndex( unit );
+            if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 )
                  && ( j = func_80098F48( unit, list, 2 ) ) != 0 ) {
                 entry = j;
                 cmd = n;
@@ -2538,10 +2542,10 @@ s32 func_8009AF2C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     }
     if ( id >= 0 ) {
         kind = id % 16;
-        if ( D_80016460[kind].unk_4_2 & 2 ) {
+        if ( fastDrawDefs[kind].unk_4_2 & 2 ) {
             slot = -1;
             group = -1;
-        } else if ( D_80016460[kind].unk_4_2 & 1 ) {
+        } else if ( fastDrawDefs[kind].unk_4_2 & 1 ) {
             func_80071EAC( ctx, &group );
             slot = -1;
         } else if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
@@ -2587,8 +2591,8 @@ u8 D_800CA654[] = { 4, 1, 2, 0 };
 func_8009B500
 
 Picks a command of character 1's list (func_800989F0) for the masks D_800CA654, the first entry
-func_8009AE34 allows, with its target by the bits of its D_80016460 record; else the command of
-the func_80098DEC slot (func_80072BE0), else a plain one (func_80072AF0). Returns 3, 4, or 1
+func_8009AE34 allows, with its target by the bits of its fastDrawDefs record; else the command of
+the Btl_GetRuneIndex slot (func_80072BE0), else a plain one (func_80072AF0). Returns 3, 4, or 1
 or 2 by how it found the target. Unless arg4 is set, also the command of the list entry of arg2
 (func_80098F48)
 ================
@@ -2622,8 +2626,8 @@ s32 func_8009B500( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     if ( id < 0 ) {
         // RULE-EXCEPTION: R30, retail keeps the slot in the register of n ($s2) and the entry in
         // that of j ($s0); separate locals take other registers and change the code
-        n = func_80098DEC( unit );
-        if ( n >= 0 && !func_80072460( ctx, D_8001DA30[n].unk_2, 4 ) ) {
+        n = Btl_GetRuneIndex( unit );
+        if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 ) ) {
             j = func_80098F48( unit, list, 2 );
             if ( j != 0 ) {
                 entry = j;
@@ -2632,10 +2636,10 @@ s32 func_8009B500( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         }
     }
     if ( id >= 0 ) {
-        if ( D_80016460[id].unk_4_2 & 2 ) {
+        if ( fastDrawDefs[id].unk_4_2 & 2 ) {
             slot = -1;
             group = -1;
-        } else if ( D_80016460[id].unk_4_2 & 1 ) {
+        } else if ( fastDrawDefs[id].unk_4_2 & 1 ) {
             func_80071EAC( ctx, &group );
             slot = -1;
         } else if ( func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {

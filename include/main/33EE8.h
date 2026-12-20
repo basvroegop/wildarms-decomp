@@ -11,8 +11,8 @@
 #include "main/btl_local.h"
 #include "main/game_tables.h"
 
-extern s8               D_800C7F6C[3][16];  // .data (still asm): func_800465D8's unk_1C steps,
-                                            // by row (unk_1C at 4, at 0, else)
+extern s8               D_800C7F6C[3][16];  // .data (still asm): Game_RaiseLevelStats's condition
+                                            // steps, by row (condition at 4, at 0, else)
 extern s16              D_800C8554[20];     // .data (still asm): x and z offsets of the 20
 extern s16              D_800C857C[20];     // effects func_8004AB98 starts around the leader
 extern RECT             D_800C85A4[];       // .data: the text box panel rects (41554); [3] the
@@ -124,30 +124,30 @@ void func_80045B58( menuWindow_t *win );        // the callee does not read win
 void func_80045BC0( menuWindow_t *win, s32 ch, s32 slot );
 void func_80045D3C( void );
 void func_80045DC8( void );
-void func_80045E74( void );
+void Menu_SortItems( void );
 s32  func_80045F84( s32 n );
 s32  func_80045FB0( s32 value, s32 max, s32 status );   // 2 when value <= max / 10 or status
 s32  func_80045FEC( gameChar_t *ch );           // text colour flags for ch
 s32  func_8004600C( s32 value, s32 max );       // text colour of value out of max: 6 at 0, 5 at
                                                 // max, 2 at or below a tenth, else textColour
-s32  func_80046058( s32 id );       // slot of id in gameState.unk_174, or a free one
-s32  func_800460CC( s32 id );          // how many of entry id the list holds
-s32  func_80046124( s32 id );       // equipment slots holding entry id
-s32  func_80046178( s32 ch, s32 slot, s32 i );
-s32  func_800461DC( UnkStruct_800A8950 *rec, s32 i, s32 id );
-void func_80046274( gameChar_t *ch, s32 slot, s32 list );       // fills D_801064C0 from ch
-void func_800465D8( s32 id, s32 level );
-s32  func_800467C4( s32 id, s32 exp );    // levels gained
+s32  Game_FindItemSlot( s32 id );       // slot of id in gameState.items, or a free one
+s32  Game_CountItem( s32 id );          // how many of entry id the list holds
+s32  Game_CountEquipped( s32 id );       // equipment slots holding entry id
+s32  Game_CanEquip( s32 ch, s32 slot, s32 i );
+s32  Game_GetEquipStat( UnkStruct_800A8950 *rec, s32 i, s32 id );
+void Game_CalcStats( gameChar_t *ch, s32 slot, s32 list );       // fills D_801064C0 from ch
+void Game_RaiseLevelStats( s32 id, s32 level );
+s32  Game_AddExp( s32 id, s32 exp );    // levels gained
 void func_800468F8( void );
 void func_80046908( void );
 void func_80046BFC( gameChar_t *ch, s32 id );
-void func_80046CE8( gameChar_t *ch, s32 id, s32 clamp );
+void Game_CalcMaxHpMp( gameChar_t *ch, s32 id, s32 clamp );
 void func_80046E1C( gameChar_t *ch );
-void func_80046EE0( gameChar_t *ch, s32 slot, s32 list );
-UnkStruct_800139CC *func_8004702C( s32 id );
+void Game_Equip( gameChar_t *ch, s32 slot, s32 list );
+itemDef_t *Game_GetItemDef( s32 id );
 s32  func_80047048( s32 id );
 s32  func_80047090( s32 id );
-s32  func_800470BC( UnkStruct_800139CC *rec );
+s32  func_800470BC( itemDef_t *rec );
 s32  func_80047114( s32 id, s32 mode, s32 target );    // a D_800C7F9C handler; reads no mode
 s32  func_800475B8( s32 id, s32 mode, s32 target );
 s32  func_80047718( s32 id, s32 mode, s32 target );
@@ -161,11 +161,11 @@ s32  func_80047D0C( s32 id, s32 mode, s32 target );
 s32  func_80047D58( void );         // uses the entry of the current list slot
 s32  func_80047E08( btlCtx_t *ctx, btlUnit_t *unit );                   // the callee does not
                                                                         // read ctx
-UnkEntry_800173E4 *func_80047EE4( s32 id );
+spellDef_t *Game_GetSpellDef( s32 id );
 s32  func_80047F00( s32 id );
 s32  func_80047F48( s32 id );
-s32  func_80047F74( s32 id );
-s32  func_80047FC4( UnkEntry_800173E4 *e );
+s32  Game_CanCastSpell( s32 id );
+s32  Game_PaySpell( spellDef_t *e );
 s32  func_80047FFC( btlUnit_t *unit, s32 n );
 s32  func_800483A0( btlUnit_t *unit, s32 id );
 s32  func_800483F4( btlUnit_t *unit, s32 id );

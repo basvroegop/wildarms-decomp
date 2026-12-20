@@ -12,7 +12,7 @@ extern menuWindowHandler_t D_800C8B14[6];    // window message handlers (func_80
 
 // read only by this unit's C so far (owners open): unattributed game tables
 // (0x80011A90-0x8001E50C)
-extern char *D_80017FD0[12];            // the tool names ("Bombs", "Radar", ... "Wand")
+extern char *toolNames[12];            // the tool names ("Bombs", "Radar", ... "Wand")
 extern char *D_80018054[12];            // the tool descriptions ("Blow obstacles away.", ...)
 
 //

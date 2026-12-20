@@ -120,7 +120,7 @@ void func_800AF9F4( u_long *ot, s32 buf )
         gte_stsxy( &poly->x3 );
         n = D_800D2E70->letter[i].unk_30;
         setUVWH( poly, n % 20 * 12, n / 20 * 12, 11, 11 );
-        poly->clut = D_80011C3C[n]->unk_0 | 0x7CC0;
+        poly->clut = itemNames[n]->palette | 0x7CC0;
         n = 0xC0 - D_800D2E70->letter[i].unk_0[0].vz / 6;
         setRGB0( poly, n, n, n );
         D_800D2E70->z[i] = D_800D2E70->letter[i].unk_0[0].vz;
@@ -147,7 +147,7 @@ void func_800AF9F4( u_long *ot, s32 buf )
 func_800AFD9C
 
 Puts letter i at a random place (x -140..139, y -100..99, z 0x800) as an 11 x 11 quad, with
-random angles and a random glyph of D_80011C3C
+random angles and a random glyph of itemNames
 ================
 */
 void func_800AFD9C( s32 i )
@@ -175,7 +175,7 @@ void func_800AFD9C( s32 i )
     D_800D2E70->letter[i].unk_24 = rand() & 0xFFF;
     for ( ;; ) {
         glyph = rand() % 256;
-        if ( D_80011C3C[glyph]->unk_0 != 0xFF ) {
+        if ( itemNames[glyph]->palette != 0xFF ) {
             D_800D2E70->letter[i].unk_30 = glyph;
             break;
         }
@@ -271,7 +271,7 @@ void func_800B00C0( s32 done )
         if ( D_800D2E70->letter[i].unk_0[0].vz >= 0x400 ) {
             for ( ;; ) {
                 v = rand() % 256;
-                if ( D_80011C3C[v]->unk_0 != 0xFF ) {
+                if ( itemNames[v]->palette != 0xFF ) {
                     D_800D2E70->letter[i].unk_30 = v;
                     break;
                 }

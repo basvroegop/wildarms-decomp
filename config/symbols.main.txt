@@ -1357,6 +1357,57 @@ levelsGained = 0x800D2A78;
 orderSpeedDiffs = 0x800C8E60;
 orderSwapChances = 0x800C8E88;
 
+// the game tables, items, spells, ARMs and the options (lane 112; game_tables.h, game_state.h)
+optionEntries = 0x80017BEC;
+optionHelp = 0x80017C7C;
+soundLabels = 0x80017D94;
+soundSwitchLabels = 0x80017DC0;
+mvsLabels = 0x80017DD8;
+saverLabels = 0x80017DAC;
+saverTimeLabel = 0x80017DD4;
+cursorLabels = 0x80017D9C;
+cmdCursorLabel = 0x80017DC8;
+cmdCursorLabels = 0x80017DCC;
+screenEntryLabels = 0x80017DB4;
+screenUpDownLabel = 0x80017DA4;
+screenLeftRightLabel = 0x80017DA8;
+saverDelay = 0x800D2F5C;
+saverIdle = 0x800D2F58;
+charNames = 0x80011ABC;
+classNames = 0x80011B00;
+conditionNames = 0x80011B4C;
+menuCaptions = 0x80011B74;
+btlCmdCaptions = 0x8001B000;
+itemNames = 0x80011C3C;
+itemHelp = 0x80012B18;
+itemDefs = 0x800139CC;
+armHelp = 0x80015E4C;
+armDefs = 0x80015F2C;
+fastDrawNames = 0x80015F90;
+fastDrawDefs = 0x80016460;
+spellNames = 0x80016524;
+spellHelp = 0x80016D18;
+spellDefs = 0x800173E4;
+autoBattleNames = 0x800179EC;
+autoBattleHelp = 0x80017ACC;
+skillNames = 0x80017BC4;
+itemMenuEntries = 0x80017D70;
+itemMenuHelp = 0x80017EF4;
+equipTexts = 0x80017EFC;
+placeNames = 0x80018198;
+charLevels = 0x800187A4;
+armAttackUps = 0x80019760;
+armUpgradeCosts = 0x800197E4;
+monsterNames = 0x8001A434;
+enemySkillNames = 0x8001BB48;
+enemySkillDefs = 0x8001CC84;
+forceNames = 0x8001D4E4;
+forceHelp = 0x8001D5C0;
+btlMessages = 0x80019DAC;
+toolNames = 0x80017FD0;
+guardianDefs = 0x8001DA30;
+// @@GLOBALS112
+
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
 // system of 41554 (Menu_*, include/main/menu_window.h) and the main menu helpers of 472B0.
@@ -1623,6 +1674,54 @@ Btl_PickCamShot = 0x8007CF18; // type:func
 Btl_CamSummon = 0x80079778; // type:func
 Btl_BuildOrder = 0x8006EB1C; // type:func
 
+// the options pages, items, equipment, spells and stats (lane 112)
+Menu_OptionPageOpen = 0x8006062C; // type:func
+Menu_OptionPageClose = 0x80060B6C; // type:func
+Menu_OptionPageUpdate = 0x80060B94; // type:func
+Menu_OptionPageDraw = 0x80061490; // type:func
+Menu_OptionPageWindow = 0x800620B0; // type:func
+Game_GetItemDef = 0x8004702C; // type:func
+Menu_GetItemDef = 0x800950C8; // type:func
+Game_GetSpellDef = 0x80047EE4; // type:func
+Btl_GetFastDrawDef = 0x8009DFD8; // type:func
+Btl_GetArmDef = 0x8009D824; // type:func
+Btl_GetEnemySkillDef = 0x8009EEB8; // type:func
+Game_FindItemSlot = 0x80046058; // type:func
+Game_CountItem = 0x800460CC; // type:func
+Game_CountEquipped = 0x80046124; // type:func
+Game_CanEquip = 0x80046178; // type:func
+Game_GetEquipStat = 0x800461DC; // type:func
+Game_CalcStats = 0x80046274; // type:func
+Game_RaiseLevelStats = 0x800465D8; // type:func
+Game_AddExp = 0x800467C4; // type:func
+Game_CalcMaxHpMp = 0x80046CE8; // type:func
+Game_Equip = 0x80046EE0; // type:func
+Menu_SortItems = 0x80045E74; // type:func
+Game_GetArmAttack = 0x800AB91C; // type:func
+Game_GetArmHit = 0x800AB988; // type:func
+Game_GetArmBullets = 0x800AB9D0; // type:func
+Game_UpdateArmBullets = 0x800ABA18; // type:func
+Game_KnowsSpell = 0x800AC994; // type:func
+Menu_DrawShopBuy = 0x800A8D44; // type:func
+Menu_ShopBuyInput = 0x800A9FBC; // type:func
+Menu_DrawShopSell = 0x800AAB04; // type:func
+Menu_ShopSellInput = 0x800AB3B0; // type:func
+Menu_DrawArmUpgrade = 0x800ABA94; // type:func
+Menu_ArmUpgradeInput = 0x800AC2B0; // type:func
+Btl_GetGuardianDef = 0x800A0D2C; // type:func
+Btl_GetRuneIndex = 0x80098DEC; // type:func
+Game_CanCastSpell = 0x80047F74; // type:func
+Game_PaySpell = 0x80047FC4; // type:func
+Btl_CanPaySpell = 0x80097814; // type:func
+Btl_GetArmBulletsLeft = 0x8009D8D8; // type:func
+Btl_UseArmBullet = 0x8009D8F8; // type:func
+Btl_CanPayFastDraw = 0x8009E0B4; // type:func
+Btl_PayFastDraw = 0x8009E0E0; // type:func
+Menu_CanUseItemHere = 0x8005AFAC; // type:func
+Menu_CanCastSpellHere = 0x8005BF74; // type:func
+Btl_ListRunes = 0x8007E7F4; // type:func
+// @@FUNCS112
+
 // ===== Game tables (unattributed rodata, still asm) =====
 // Sizes, so that the asm functions address members as symbol + offset.
 // the party's actor definitions and kind records, by character id + 1 (func_8003A850)
@@ -1631,9 +1730,9 @@ D_80019B80 = 0x80019B80; // size:0x80
 // the 22 message pointers (game_tables.h); 97C70 reads [20] and [21], UT0.OVR [0] and [2]..[7]
 D_800195B0 = 0x800195B0; // size:0x58
 // a name table (game_tables.h); UT0.OVR's func_801B8794 saves name [7]
-D_80015DD0 = 0x80015DD0;
+armNames = 0x80015DD0;
 // three pointers: [1], [2] the Shift-JIS titles of a save (UT0.OVR's func_801B8794)
-D_80019978 = 0x80019978; // size:0xC
+saveTitles = 0x80019978; // size:0xC
 
 // ===== Battle overlay (loaded at 0x8017C000, not split yet) =====
 // Functions that 7762C's command handlers pass to its drivers as callbacks (called through the

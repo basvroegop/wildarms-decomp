@@ -208,12 +208,33 @@ typedef struct {
     s16 sound;                  /* 7EDCC: a sound id in the low byte, -1 for none */
 } menuRing_t;
 
+// The characters, by id: the order of the names in charNames ("Rudy", "Jack", "Cecilia"; a
+// fourth, "Hanpan", has a name but no gameChar_t) and of the bits of itemDef_t.chars. Each one's
+// skill list in gameState and its skill name in skillNames ("ARMs", "Fast Draw", "Magic") follow
+// the same order (invented names, R7)
+#define CHAR_RUDY               0
+#define CHAR_JACK               1
+#define CHAR_CECILIA            2
+
+// The equipment slots of gameChar_t.equip (invented names, R7). An item fits slot s when its
+// itemDef_t.slots has EQUIP_BIT( s ): the weapons have 0x10 (EQUIP_WEAPON), the vests, coats
+// and robes 0x04, the bandannas, hats and ribbons 0x02, the Guardian runes ("Earth Rune" ..
+// "Hope Rune", ITEM_FIRST_RUNE..ITEM_LAST_RUNE) 0x01; 0x08 holds the rest (rings, gems, shields,
+// gloves, ...)
+#define EQUIP_WEAPON            0
+#define EQUIP_ACCESSORY         1
+#define EQUIP_ARMOR             2
+#define EQUIP_HEAD              3
+#define EQUIP_RUNE              4
+#define EQUIP_SLOTS             5
+#define EQUIP_BIT( slot )       ( 0x10 >> ( slot ) )
+
 // The 0x34-byte character records at gameState.chars, indexed by character id (0..2; type and
 // member names invented, R7). A party battle unit's unk_4 (btl_local.h) points at its
-// character's: 33EE8's func_80046EE0 passes its record to func_80046E1C, which finds the unit
+// character's: 33EE8's Game_Equip passes its record to func_80046E1C, which finds the unit
 // whose unk_4 it is
 typedef struct {
-    u8      unk_0;
+    u8      tool;       // the selected tool: an index into tools (515FC's tool window)
     u8      unk_1;      // flags; in battle the first byte of the unit's unk_1D (func_80070600)
     s16     level;
     s16     hp;         // HP and MP, now and at most: 33EE8 refills them a step at a time
@@ -228,18 +249,23 @@ typedef struct {
     s16     unk_16;
     s16     unk_18;
     s16     unk_1A;
-    s16     unk_1C;
+    s16     condition;  // 0..4, conditionNames ("WORST" .. "BEST", the status window, stat 8);
+                        // moves by a random step each level (Game_RaiseLevelStats)
     s16     unk_1E;
-    s32     exp;        // experience, at most 9999999 (func_800467C4); a level starts at its
-                        // unkLevel_t.unk_0
-    s16     equip[5];   // per equipment slot: entry id, < 0 for none. [0] negative:
-                        // func_800829C4 takes its second table (712B4); [1] an entry of
-                        // D_800139CC (func_800703AC); [4]: 8B14C tests 0xC5
-    u8      unk_2E;     // 1..5, selects the 8ACEC handler
-    u8      unk_2F[0x5];
+    s32     exp;        // experience, at most 9999999 (Game_AddExp); a level starts at its
+                        // charLevel_t.exp
+    s16     equip[EQUIP_SLOTS]; // per slot (EQUIP_*): item id, < 0 for none. [0] negative:
+                        // func_800829C4 takes its second table (712B4); [1]: its
+                        // itemDef_t.unk_20 goes to the battle unit (func_800703AC); [4] the
+                        // Guardian rune (8B14C, 858BC test ITEM_LIFE_RUNE ..)
+    u8      autoBattle; // the Auto Battle plan, 0..5: autoBattleNames[id * 6 + plan] ("Manual",
+                        // "All Out", ..); 1..5 select the 8ACEC handler
+    u8      tools[4];   // the character's four tools, toolNames ids ("Bombs", .. "Wand"),
+                        // 0xFF = none (515FC, 1EEF4)
+    u8      unk_33;
 } gameChar_t;
 
-// Record passed to func_800A8950 (97C70) and func_800461DC (33EE8): nine s16 values from 0x0C,
+// Record passed to func_800A8950 (97C70) and Game_GetEquipStat (33EE8): nine s16 values from 0x0C,
 // five s16 slots from 0x24 (-1 empty). Its offsets are those of gameChar_t; whether it is one
 // is open
 typedef struct {
@@ -249,19 +275,25 @@ typedef struct {
     s16 unk_24[5];
 } UnkStruct_800A8950;
 
-// the per-character lists in the game state at gameState (placeholder names, R7)
-// 6-byte records (97C70: the ARM list; func_800AB91C..func_800AB9D0 read them)
+// the skill lists of the characters in the game state (invented names, R7)
+// Rudy's ARMs, gameState.arms: 6-byte records (97C70: the ARM shop; Game_GetArmAttack ..
+// Game_UpdateArmBullets read them)
 typedef struct {
-    u8      unk_0;          // id, indexes D_80015F2C; 0xFF = empty
-    u8      unk_1[3];       // level per stat, 0..7 (func_800AC2B0 raises them)
-    u16     unk_4;          // last value of func_800AB9D0 (func_800ABA18)
-} unkList0_t;
+    u8      id;             // ARM id, indexes armDefs and armNames; 0xFF = empty
+    u8      levels[3];      // upgrade level per stat, 0..7: attack, hit, bullets
+                            // (Game_GetArmAttack, Game_GetArmHit, Game_GetArmBullets;
+                            // Menu_ArmUpgradeInput raises them)
+    u16     bullets;        // the bullets left, refilled to Game_GetArmBullets
+                            // (Game_UpdateArmBullets; "Remaining bullets")
+} armSlot_t;
 
-// 2-byte records; every retail user reads both bytes with lbu (33EE8, 6C9EC, 712B4, 858BC, 8CCB8)
+// Jack's Fast Draws, gameState.fastDraws: 2-byte records; every retail user reads both bytes
+// with lbu (33EE8, 6C9EC, 712B4, 858BC, 8CCB8)
 typedef struct {
-    u8      unk_0;          // id: the low four bits are its kind (858BC); 0xFF = empty
-    u8      unk_1;          // cost, against the character's mp (func_80098B30)
-} unkList1_t;
+    u8      id;             // the low four bits are its kind, the fastDrawDefs record (858BC);
+                            // 0xFF = empty
+    u8      cost;           // cost, against the character's mp (func_80098B30); fastDrawDef_t.cost
+} fastDrawSlot_t;
 
 // The party: character id per slot (gameState.party, partyList, 7EDCC's D_800DD2D8). Copied
 // as one 12-byte object (func_80093E68, func_800906C8, func_8007E934), so a struct
@@ -542,11 +574,15 @@ typedef struct {
     gameChar_t          chars[3];       // per character id (= D_80133DEC)
     u8                  unk_B0[0x34];
     fldPlace_t          places[3];      // per character id (= D_80133EBC)
-    u8                  unk_174[0x100]; // per entry id, indexes D_80012B18 (= D_80133F4C)
-    u8                  unk_274[0x100]; // kept in step with unk_174 (= D_8013404C)
-    unkList0_t          unk_374[8];     // character 0
-    unkList1_t          unk_3A4[16];    // character 1
-    u8                  unk_3C4[64];    // character 2; entry ids, 0xFF = empty
+    u8                  items[0x100];   // the inventory: item id per slot, 0xFF = empty; the
+                                        // ids of itemDefs, itemNames and itemHelp
+                                        // (Game_FindItemSlot; = D_80133F4C)
+    u8                  itemCounts[0x100]; // how many of items[slot] (Game_CountItem;
+                                        // = D_8013404C)
+    armSlot_t           arms[8];        // CHAR_RUDY's ARMs
+    fastDrawSlot_t      fastDraws[16];  // CHAR_JACK's Fast Draws
+    u8                  spells[64];     // CHAR_CECILIA's spells: spell ids (spellDefs),
+                                        // 0xFF = empty (Game_KnowsSpell)
     s32                 gella;          // the money ("Gella"): 97C70 pays and charges it, capped
                                         // at 9999999
     fldPlace_t          *leader;        // the party leader's places record (= D_801341E0)
@@ -584,20 +620,38 @@ typedef struct {
 
 // The settings block at 0x80134268 (the 4F968 menu pages edit it; used by 11D28, 12B34, 13CAC,
 // 41554, 4F968, 55710, ...; invented names, R7). Its start is not known: 0x80134250 is also
-// referenced
+// referenced. The options list of the main menu (optionEntries: "Controller", "MVS", "Sound",
+// "Screen Svr", "Cursor", "Screen", ...) opens page n of Menu_OptionPageWindow for its entry n;
+// each member below is named by the labels its page shows (the tables after optionHelp)
 typedef struct {
-    u8  unk_0;                      // page 2 choice
-    u8  unk_1;                      // page 1 choice
-    u8  unk_2;                      // page 4 choice
-    u8  unk_3;                      // page 3 choice
-    u8  unk_4;                      // D_800D2F5C / 3600
-    u8  unk_5;                      // D_800D2F5C % 3600 / 60
-    s16 unk_6;
+    u8  soundMode;                  // page 2, "Sound": SOUND_STEREO or SOUND_MONO (soundLabels),
+                                    // passed to func_800628F0
+    u8  battleView;                 // page 1, "MVS" (Motion View System): MVS_* (mvsLabels); the
+                                    // battle camera (6824C: MVS_SIDE and up take the presets)
+    u8  cursorMemory;               // page 4, "Return"/"Memory" (cursorLabels): not 0, the menus
+                                    // keep their cursor slot (472B0, 7EDCC)
+    u8  screenSaver;                // page 3, "OFF"/"ON" (saverLabels): 10770 counts saverIdle
+                                    // up to saverDelay only when it is on
+    u8  saverMinutes;               // page 3, "Time" "%2d:%02d": saverDelay / 3600 (frames) and
+    u8  saverSeconds;               // saverDelay % 3600 / 60; 5:00 for a new game (func_8002298C)
+    s16 cmdCursorFixed;             // page 4, "Battle Command": "Neutral" (0) or "Fixed" (1,
+                                    // cmdCursorLabels); 7EDCC picks the ring icon by it
     s16 screenX;                    // the screen offset: -32..32 on page 5; every screen
     s16 screenY;                    // position is moved by it (Gfx_SetScreenOffset, func_8002A6F4)
     s16 screenW;                    // the frame buffers' size, SCREEN_W x SCREEN_H
     s16 screenH;                    // (func_8002298C); buffer 1 is screenH lines down
 } gameSettings_t;
+
+// gameSettings.soundMode: the labels "Stereo", "Mono" of the Sound page (invented names, R7)
+#define SOUND_STEREO            0
+#define SOUND_MONO              1
+
+// gameSettings.battleView: the rows of the MVS page, "Motion View", "Quarter View", "Side View",
+// "Front View" (mvsLabels; a fifth label, "Top View", is not shown). Invented names, R7
+#define MVS_MOTION              0
+#define MVS_QUARTER             1
+#define MVS_SIDE                2
+#define MVS_FRONT               3
 
 // one script variable of D_8010DFB8: a number, or a pointer the script or the menus put there
 // (placeholder names, R7)
@@ -617,7 +671,7 @@ typedef struct {
                                     // stores a price, func_800ADF9C an item name and number);
                                     // [10], [11]
                                     // the two text lines func_8005403C draws at rows 3, 4; [13]
-                                    // a gameState.unk_174 entry (func_800588A4); [19] tested
+                                    // a gameState.items entry (func_800588A4); [19] tested
                                     // by func_80045F84
     s32             unk_50;         // the map programs read +0x50 and +0x54 as words
     s32             unk_54;         // (cdstg073, 084, 095, 125); cdstg073 tests unk_54 for 0
@@ -1008,7 +1062,8 @@ extern s16              partySize;          // party size, entries used in party
 
 // the settings
 extern gameSettings_t   gameSettings;
-extern s32              D_800D2F5C;         // 10770, 1EEF4; seconds, 3599..324000 on page 3
+extern s32              saverDelay;         // the screen saver's delay in frames, 3599..324000
+                                            // on page 3 (10770, 1EEF4; invented name, R7)
 
 // the script and map block (owner open: .bss)
 extern unk8012D108_t    D_8012D108;
@@ -1079,7 +1134,7 @@ extern u8               D_8010E6C0[];       // filled by func_80098BBC (858BC)
 extern u8               D_80104E00[];       // count per D_8010E6C0 slot
 
 // a character's nine stats, two rows (row 1: with a candidate entry in place). 33EE8's
-// func_80046274 and 97C70's func_800A8950 fill them; 48D0C, 4A38C, 4E220 and 6C9EC read them
+// Game_CalcStats and 97C70's func_800A8950 fill them; 48D0C, 4A38C, 4E220 and 6C9EC read them
 // (.bss, owner open)
 extern s16              D_801064C0[2][9];
 

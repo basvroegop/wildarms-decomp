@@ -1137,12 +1137,12 @@ void func_80160C94( void )
         game->chars[2].hp = game->chars[2].maxHp;
     }
     game->chars[2].mp = game->chars[2].maxMp;
-    game->chars[2].unk_1C += D_8015F634->rand() % 3 - 1;
-    if ( game->chars[2].unk_1C < 0 ) {
-        game->chars[2].unk_1C = 0;
+    game->chars[2].condition += D_8015F634->rand() % 3 - 1;
+    if ( game->chars[2].condition < 0 ) {
+        game->chars[2].condition = 0;
     }
-    if ( game->chars[2].unk_1C >= 5 ) {
-        game->chars[2].unk_1C = 4;
+    if ( game->chars[2].condition >= 5 ) {
+        game->chars[2].condition = 4;
     }
 }
 

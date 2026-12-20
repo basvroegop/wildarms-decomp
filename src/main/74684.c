@@ -488,7 +488,7 @@ s32 func_80085EA8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 func_800707F4( ctx, &Btl_GetUnitMove( unit )->pos );
                 func_800A2E04( ctx, unit );
                 func_8007D2EC( ctx, target, unit );
-                if ( gameSettings.unk_1 == 0 ) {
+                if ( gameSettings.battleView == MVS_MOTION ) {
                     unit->step = 1;
                 } else {
                     // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
@@ -926,7 +926,7 @@ func_800871B4
 
 Command 0xFE (an item): step 0 func_8007D660 effect 0x27, func_8006DCA0, the entry's sound and
 func_80071740 mode 0 (kind 2); step 1 waits for the hit frame (func_8008E14C) and starts
-func_800A2C08 or func_800A2BBC by the D_800173E4 entry; step 2 waits for btlEffectsLeft and the
+func_800A2C08 or func_800A2BBC by the spellDefs entry; step 2 waits for btlEffectsLeft and the
 animation, then func_800817D4 and step 12. Other commands: the same effect at the target, kind 3,
 waiting for D_80104C88
 ================
@@ -944,14 +944,14 @@ s32 func_800871B4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
             func_8007D660( 0x27, 0, 0, unit->cmd->action, 0, 0, 0 );
             func_8006DCA0( ctx, unit->objId, 3, 4 );
-            battleMenuRingSound = (s8)func_8009EEB8( unit->cmd->action )->unk_6[2];
+            battleMenuRingSound = (s8)Btl_GetEnemySkillDef( unit->cmd->action )->unk_6[2];
             func_80071740( (s32)ctx, 2, unit->cmd->action, 0 );
             break;
         case 1:
             func_80071740( (s32)ctx, 2, unit->cmd->action, 1 );
             if ( func_8008E14C( obj, unit ) ) {
                 unit->step++;
-                if ( D_800173E4[unit->cmd->action].unk_D ) {
+                if ( spellDefs[unit->cmd->action].unk_D ) {
                     func_800A2C08( ctx, unit );
                 } else {
                     func_800A2BBC( ctx, unit );
@@ -976,7 +976,7 @@ s32 func_800871B4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->step++;
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
             func_8007D660( 0x27, unit->group, unit->cmd->targetSlot, unit->cmd->action, 0, 0, 0 );
-            battleMenuRingSound = (s8)func_8009EEB8( unit->cmd->action )->unk_6[2];
+            battleMenuRingSound = (s8)Btl_GetEnemySkillDef( unit->cmd->action )->unk_6[2];
             func_80071740( (s32)ctx, 3, unit->cmd->action, 0 );
             break;
         case 1:

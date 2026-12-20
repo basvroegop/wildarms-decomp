@@ -14,7 +14,7 @@
 typedef struct {
     u32     unk_0;                  // VSyncs; unsigned: its readers shift and divide it with
                                     // srl/divu (Fld_RunPlayer, 2D704's func_8003E754,
-                                    // func_800A8D44)
+                                    // Menu_DrawShopBuy)
     u8      unk_4[0x4];
     u32     unk_8;                  // VSyncs since the main loop last took them; the type of
                                     // unk_0: func_8002298C (11D28) clears both in one chained
@@ -87,8 +87,8 @@ extern s16              D_800C75E8[][3];    // .data: three halfwords per record
                                             // (33EE8's func_8004BD4C, 1EEF4's func_800313FC,
                                             // which reaches [i][2] as D_800C75EC); [1][2] is
                                             // the D_800D2D9C[2] threshold of 2D704's func_800437C0
-extern char             **D_800C75FC[3];    // .data: the name tables D_80015DD0, D_80015F90,
-                                            // D_80016524 (func_8007D660, 4A38C's func_8005CBB8)
+extern char             **D_800C75FC[3];    // .data: the name tables armNames, fastDrawNames,
+                                            // spellNames (func_8007D660, 4A38C's func_8005CBB8)
 extern char             *D_800C7614[3];     // .data: three names (.sdata strings; [0]: the
                                             // PCsim file of func_80025130; [0] and [2]: the
                                             // files of 55710's func_80069604)

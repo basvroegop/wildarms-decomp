@@ -14,23 +14,24 @@ s32 D_800D2E94;
 
 /*
 ================
-func_8005AFAC
+Menu_CanUseItemHere
 
-Returns 0 if entry id is currently unavailable, else 1
+Returns 0 if item id cannot be used here, else 1: the "Magic Map" only on a world map, the
+"Ocarina" only there and on foot
 ================
 */
-s32 func_8005AFAC( s32 id )
+s32 Menu_CanUseItemHere( s32 id )
 {
     s32 ok;
 
     ok = 1;
     switch ( id ) {
-    case 0x14:
+    case ITEM_MAGIC_MAP:
         if ( worldMode == 0 ) {
             ok = 0;
         }
         break;
-    case 0xF2:
+    case ITEM_OCARINA:
         if ( !( worldMode & 1 ) || gameState.player->vehicle != 0 ) {
             ok = 0;
         }
@@ -73,7 +74,7 @@ void func_8005B0B8( menuWindow_t *win )
 func_8005B0E0
 
 Window handler 3 (update): the D_8010E6C0 list. Mode 100 picks an entry, mode 101 picks a
-second one: the same entry is used, another one swaps the two in gameState.unk_174/unk_274
+second one: the same entry is used, another one swaps the two in gameState.items/itemCounts
 ================
 */
 s32 func_8005B0E0( menuWindow_t *win )
@@ -136,7 +137,7 @@ s32 func_8005B0E0( menuWindow_t *win )
             if ( win->cursor[0] == win->cursor[1] ) {
                 win->mode = 102;
                 if ( D_80104E00[win->cursor[0]] != 0 && func_80047048( id = D_8010E6C0[win->cursor[0]] ) != 0
-                     && func_8005AFAC( id ) != 0 ) {
+                     && Menu_CanUseItemHere( id ) != 0 ) {
                     if ( id == 25 || id == 26 ) {
                         n = func_8003050C( id - 25 );
                         if ( n != 0 ) {
@@ -162,12 +163,12 @@ s32 func_8005B0E0( menuWindow_t *win )
                 D_800D2C88 = 1;
                 win->mode = 100;
                 b = win->cursor[1];
-                idB = gameState.unk_174[b];
-                countB = gameState.unk_274[b];
-                gameState.unk_174[b] = gameState.unk_174[win->cursor[0]];
-                gameState.unk_274[win->cursor[1]] = gameState.unk_274[win->cursor[0]];
-                gameState.unk_174[win->cursor[0]] = idB;
-                gameState.unk_274[win->cursor[0]] = countB;
+                idB = gameState.items[b];
+                countB = gameState.itemCounts[b];
+                gameState.items[b] = gameState.items[win->cursor[0]];
+                gameState.itemCounts[win->cursor[1]] = gameState.itemCounts[win->cursor[0]];
+                gameState.items[win->cursor[0]] = idB;
+                gameState.itemCounts[win->cursor[0]] = countB;
                 refresh = 1;
                 win->cursor[0] = win->cursor[1];
             }
@@ -193,7 +194,7 @@ s32 func_8005B0E0( menuWindow_t *win )
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
         if ( D_80104E00[cursor] != 0 ) {
-            text = D_80012B18[D_8010E6C0[cursor]];
+            text = itemHelp[D_8010E6C0[cursor]];
         } else {
             text = NULL;
         }
@@ -229,7 +230,7 @@ s32 func_8005B55C( s32 index, s32 value )
             return value;
         }
     } else {
-        if ( func_80047048( id ) == 0 || func_8005AFAC( id ) == 0 ) {
+        if ( func_80047048( id ) == 0 || Menu_CanUseItemHere( id ) == 0 ) {
             value /= 2;
             return value;
         }
@@ -276,7 +277,7 @@ s32 func_8005B5F8( menuWindow_t *win, u_long *ot )
                 id = D_8010E6C0[slot];
                 panel->bright = func_8005B55C( slot, shade );
                 Menu_DrawSprt( ( ( i % 2 ) << 7 ) | 12, i / 2 * 12 + 12, 12, 12, id % 20 * 12,
-                               id / 20 * 12, D_80011C3C[id]->unk_0 * 16, 0x1F3 );
+                               id / 20 * 12, itemNames[id]->palette * 16, 0x1F3 );
             }
         }
         // R36 guess: retail counts on to D_800D2E80 here with an empty body (code compiled out)
@@ -301,7 +302,7 @@ s32 func_8005B5F8( menuWindow_t *win, u_long *ot )
                 id = D_8010E6C0[i + win->top];
                 panel->bright = func_8005B55C( i + win->top, shade );
                 Menu_Printf( ( ( i % 2 ) << 7 ) | 24, i / 2 * 12 + 13, textColour, 0,
-                             D_80011C3C[id]->unk_1 );
+                             itemNames[id]->name );
             }
         }
         Menu_SetTPage( 0x3C0, 0x100 );
@@ -409,7 +410,7 @@ s32 func_8005BC28( menuWindow_t *win )
             result = WINR_CLOSE;
             if ( win->cursor[0] != 0 ) {
                 func_80045D3C();
-                func_80045E74();
+                Menu_SortItems();
                 func_80045DC8();
                 func_80045B58( win );
                 win->cursor[0] = 0;
@@ -421,7 +422,7 @@ s32 func_8005BC28( menuWindow_t *win )
         }
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
-        Menu_OpenHelp( D_80017EF4[cursor], changed, 24, 190, 272, 32, PANELF_INSTANT );
+        Menu_OpenHelp( itemMenuHelp[cursor], changed, 24, 190, 272, 32, PANELF_INSTANT );
         return result;
     }
     Menu_CloseHelp();
@@ -432,7 +433,7 @@ s32 func_8005BC28( menuWindow_t *win )
 ================
 func_8005BDA8
 
-Window handler 4 (draw): the two entries of D_80017D70 with their icons, and the cursor
+Window handler 4 (draw): the two entries of itemMenuEntries with their icons, and the cursor
 ================
 */
 void func_8005BDA8( menuWindow_t *win, u_long *ot )
@@ -442,13 +443,13 @@ void func_8005BDA8( menuWindow_t *win, u_long *ot )
     if ( win->panel.state == PANEL_OPEN ) {
         Menu_SetDrawTarget( ot, &win->panel );
         for ( i = 0; i < 2; i++ ) {
-            Menu_DrawSprt( 10, i * 20 + 16, 12, 12, D_80017D70[i]->unk_0 * 12,
-                           D_80017D70[i]->unk_1 * 12, D_80017D70[i]->unk_2 * 16, 0x1F3 );
+            Menu_DrawSprt( 10, i * 20 + 16, 12, 12, itemMenuEntries[i]->col * 12,
+                           itemMenuEntries[i]->row * 12, itemMenuEntries[i]->palette * 16, 0x1F3 );
         }
         Menu_SetTPage( 0x340, 0x100 );
         textSpacing.unk_0 = -8;
         for ( i = 0; i < 2; i++ ) {
-            Menu_Printf( 22, i * 20 + 17, textColour, 0, D_80017D70[i]->unk_3 );
+            Menu_Printf( 22, i * 20 + 17, textColour, 0, itemMenuEntries[i]->text );
         }
         Menu_SetTPage( 0x3C0, 0x100 );
         Menu_DrawCursor( 8, win->cursor[0] * 20 + 16, 90, 12, 2 );
@@ -479,18 +480,19 @@ void func_8005BF18( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 
 /*
 ================
-func_8005BF74
+Menu_CanCastSpellHere
 
-Returns 0 if entry id is currently unavailable, else 1
+Returns 0 if spell id cannot be cast here, else 1: "Escape" only where the map allows it, on
+foot and with func_80058A08; "Invisible" on foot; "Teleport" only on a world map, on foot
 ================
 */
-s32 func_8005BF74( s32 id )
+s32 Menu_CanCastSpellHere( s32 id )
 {
     s32 ok;
 
     ok = 1;
     switch ( id ) {
-    case 0x0E:
+    case SPELL_ESCAPE:
         if ( D_8012D108.unk_28->unk_10 == 0 ) {
             ok = 0;
         }
@@ -501,12 +503,12 @@ s32 func_8005BF74( s32 id )
             ok = 0;
         }
         break;
-    case 0x23:
+    case SPELL_INVISIBLE:
         if ( gameState.player->vehicle != 0 ) {
             ok = 0;
         }
         break;
-    case 0x2F:
+    case SPELL_TELEPORT:
         if ( worldMode == 0 || gameState.player->vehicle != 0 ) {
             ok = 0;
         }
@@ -622,8 +624,8 @@ s32 func_8005C2A0( menuWindow_t *win )
     char **texts;
     char *text;
     union {
-        unkList0_t  e0;
-        unkList1_t  e1;
+        armSlot_t  e0;
+        fastDrawSlot_t  e1;
         u8          e2;
     } tmp;
     // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
@@ -712,8 +714,8 @@ s32 func_8005C2A0( menuWindow_t *win )
                 } else {
                     win->mode = 202;
                     id = D_8010E6C0[win->cursor[0]];
-                    if ( id != 0xFF && list == 2 && func_80047F74( id ) != 0 && func_80047F00( id ) != 0
-                         && func_8005BF74( id ) != 0 ) {
+                    if ( id != 0xFF && list == 2 && Game_CanCastSpell( id ) != 0
+                         && func_80047F00( id ) != 0 && Menu_CanCastSpellHere( id ) != 0 ) {
                         D_800D2C88 = 1;
                         if ( func_80047F48( id ) != 0 ) {
                             result = WINR_OPEN | 0x200;
@@ -735,19 +737,19 @@ s32 func_8005C2A0( menuWindow_t *win )
                 win->mode = 200;
                 switch ( list ) {
                 case 0:
-                    tmp.e0 = game->unk_374[win->cursor[1]];
-                    game->unk_374[win->cursor[1]] = game->unk_374[win->cursor[0]];
-                    game->unk_374[win->cursor[0]] = tmp.e0;
+                    tmp.e0 = game->arms[win->cursor[1]];
+                    game->arms[win->cursor[1]] = game->arms[win->cursor[0]];
+                    game->arms[win->cursor[0]] = tmp.e0;
                     break;
                 case 1:
-                    tmp.e1 = game->unk_3A4[win->cursor[1]];
-                    game->unk_3A4[win->cursor[1]] = game->unk_3A4[win->cursor[0]];
-                    game->unk_3A4[win->cursor[0]] = tmp.e1;
+                    tmp.e1 = game->fastDraws[win->cursor[1]];
+                    game->fastDraws[win->cursor[1]] = game->fastDraws[win->cursor[0]];
+                    game->fastDraws[win->cursor[0]] = tmp.e1;
                     break;
                 case 2:
-                    tmp.e2 = game->unk_3C4[win->cursor[1]];
-                    game->unk_3C4[win->cursor[1]] = game->unk_3C4[win->cursor[0]];
-                    game->unk_3C4[win->cursor[0]] = tmp.e2;
+                    tmp.e2 = game->spells[win->cursor[1]];
+                    game->spells[win->cursor[1]] = game->spells[win->cursor[0]];
+                    game->spells[win->cursor[0]] = tmp.e2;
                     break;
                 }
                 refresh = 1;
@@ -807,8 +809,8 @@ s32 func_8005C2A0( menuWindow_t *win )
 // Not matched (schedule only: 7 words in the one-byte swap of case 2; the frame matches with the
 // RECT above). Retail reads unk_24[0] ahead of the tmp store, which sched.c only allows when that
 // store is not a struct/union MEM (true_dependence: MEM_IN_STRUCT_P); `*(u8 *)&tmp` there gives
-// retail's schedule (a cast-pun, not source). Retail also adds index + base for unk_3C4 (ours
-// base + index); gameState.unk_3C4 instead of game-> is worse. Open: the case-2 spelling.
+// retail's schedule (a cast-pun, not source). Retail also adds index + base for spells (ours
+// base + index); gameState.spells instead of game-> is worse. Open: the case-2 spelling.
 // Lane 45: permuter control (15 min): only fake states (do/while, a changed swap) at 585-660.
 // Lane near-55 (make why): a schedule, not registers. Block-scoped temps per case (no union) keep
 // the frame (2.7 shares the slot at 0x20), but a u8 (or u8[1]) tmp in case 2 goes to a register
@@ -850,13 +852,13 @@ s32 func_8005CA40( menuWindow_t *win, s32 index, s32 value )
         ok = 1;
         if ( !( win->flags & 0x8000 ) ) {
             ok = 0;
-            if ( gameState.party.ids[menuState->slot] == 2 ) {
+            if ( gameState.party.ids[menuState->slot] == CHAR_CECILIA ) {
                 ok = func_80047F00( id );
                 if ( ok != 0 ) {
-                    if ( func_80047F74( id ) == 0 ) {
+                    if ( Game_CanCastSpell( id ) == 0 ) {
                         ok = 0;
                     }
-                    if ( func_8005BF74( id ) == 0 ) {
+                    if ( Menu_CanCastSpellHere( id ) == 0 ) {
                         ok = 0;
                     }
                 }
@@ -985,9 +987,9 @@ void func_8005CBB8( menuWindow_t *win, u_long *ot )
                     // RULE-EXCEPTION: R25, undeclared: retail uses the s16 result unextended
                     // (97C70.h)
                     Menu_Printf( 156, i * 12 + 15, textColour, 1, "%3d",
-                                 func_800AB91C( i + win->top ) );
+                                 Game_GetArmAttack( i + win->top ) );
                     Menu_Printf( 208, i * 12 + 15, textColour, 1, "%2d%%",
-                                 func_800AB988( i + win->top ) );
+                                 Game_GetArmHit( i + win->top ) );
                 }
             }
             Menu_SetTPage( 0x3C0, 0x100 );
@@ -1037,11 +1039,11 @@ void func_8005CBB8( menuWindow_t *win, u_long *ot )
             if ( list != 0 ) {
                 D_8010DFB8.unk_0[1].n = func_8007E554( list );
             } else {
-                D_8010DFB8.unk_0[1].n = func_800AB9D0( row );
+                D_8010DFB8.unk_0[1].n = Game_GetArmBullets( row );
             }
-            D_8010DFB8.unk_0[2].str = D_8010DFB8.unk_0[0].n >= 10 ? D_80017EFC[9] + 2 : D_80017EFC[9];
+            D_8010DFB8.unk_0[2].str = D_8010DFB8.unk_0[0].n >= 10 ? equipTexts[9] + 2 : equipTexts[9];
             if ( D_8010E6C0[row] != 0xFF ) {
-                text = D_80017EFC[list + 6];
+                text = equipTexts[list + 6];
             } else {
                 text = NULL;
             }

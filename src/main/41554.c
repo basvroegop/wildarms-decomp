@@ -487,19 +487,19 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
         line->pos = 0;
         if ( code == 5 ) {
             if ( n >= 4 ) {
-                line->text = D_80011ABC[gameState.party.ids[0]];
+                line->text = charNames[gameState.party.ids[0]];
             } else {
-                line->text = D_80011ABC[n];
+                line->text = charNames[n];
             }
         }
         if ( code == 6 ) {
-            line->text = D_80011C3C[D_8010DFB8.unk_0[n].n]->unk_1;
+            line->text = itemNames[D_8010DFB8.unk_0[n].n]->name;
         }
         if ( code == 7 ) {
-            line->text = D_80016524[D_8010DFB8.unk_0[n].n] + 1;
+            line->text = spellNames[D_8010DFB8.unk_0[n].n] + 1;
         }
         if ( code == 10 ) {
-            line->text = D_80017FD0[D_8010DFB8.unk_0[n].n];
+            line->text = toolNames[D_8010DFB8.unk_0[n].n];
         }
         break;
     case 8:
@@ -703,7 +703,7 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
                         }
                     } else {
                         id = textBox.unk_AE;
-                        pal = D_80011C3C[id]->unk_0;
+                        pal = itemNames[id]->palette;
                     }
                     Menu_DrawSprtFade( 10, 10, 12, 12, id % 20 * 12, id / 20 * 12, pal * 16,
                                        0x1F3 );
@@ -841,7 +841,7 @@ s32 Menu_DrawText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
             len = str[1] - '0';
             str += 2;
             i--;
-            width += strlen( D_80011ABC[len] );
+            width += strlen( charNames[len] );
         }
     }
     return width;
@@ -950,7 +950,7 @@ s32 Menu_LoadText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
                 }
                 i--;
                 D_8010EB10[D_800D264C++] = str;
-                str = (u8 *)D_80011ABC[len];
+                str = (u8 *)charNames[len];
                 continue;
             }
         }
