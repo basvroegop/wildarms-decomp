@@ -241,6 +241,13 @@ modules en alle workers:
   `symbols.main.txt`, zonder grootte (de asm houdt zijn labels binnen de objecten). Een guard-macro van besluit I/N/R
   volgt de global in UPPER_SNAKE (`BATTLE_MENU_RING_AS_FIELDS`). Een nieuwe naam mag geen local of parameter
   overschaduwen in een functie die de global gebruikt (daarom `fldPlayer`, niet `player`).
+  Tweede ronde (lane 111): de battle. Typen in `btl_local.h` (`btlCtx_t`, `btlCam_t`, `btlLight_t`, `btlMove_t`,
+  `btlGroups_t`/`btlGroup_t`/`btlUnit_t`, `btlObj_t`, `btlModel_t`, `btlLineSet_t`, `btlAnimObj_t`, `btlEffect_t`,
+  `btlSpawn_t`, ...), `Btl_*`-functies (55710, 6491C, 6824C, 5BA18), globals `btlCtx`, `btlObjs`, `btlEffects`,
+  `btlEffectArgs`, ... en de constanten `BTL_PROJ_DIST`, `BTL_OT_LEN`, `CAM_EYE`/`CAM_AT`, `CAMF_*`, `CAMH_*`,
+  `LIGHTF_*`/`LIGHTH_*`, `GROUP_PARTY`, `OBJF_*`, `LSF_*`, `MDLF_*`, `AOF_*`, `SPAWNF_*`. Een global die al een regel
+  met grootte heeft (`D_x = 0x...; // size:..`), wordt op die regel hernoemd; een tweede regel op hetzelfde adres laat
+  `make split` falen.
 - **Lay-out:** K&R-accolades, 4 spaties, max. 100 kolommen, `/* ===== Naam ===== */`-banners (R33), en elke unit
   begint met `// unit.c -- doel` (R32).
 - **Regelinformatie (R23):** de retail-binary heeft geen debugdata en er zijn geen `assert`/`__LINE__`-strings.
