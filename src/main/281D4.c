@@ -346,10 +346,10 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 )
         if ( mode == 1 ) {
             if ( ( pl->dash.state == 0 || pl->dash.speed < D_800D2D16 / 2 )
                  && ( D_800D2602 & mask ) == 1 && D_800D2614 ) {
-                func_800641C0( D_800D2614, pl->anim.pos.vx );
+                Snd_PlayPanned( D_800D2614, pl->anim.pos.vx );
             }
         } else if ( D_800D2604 && ( D_800D2608 & mask ) == 1 ) {
-            func_800641C0( D_800D2604, pl->anim.pos.vx );
+            Snd_PlayPanned( D_800D2604, pl->anim.pos.vx );
         }
     }
     anim = &pl->anim;
@@ -363,8 +363,10 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 )
         at = sheet - 0x68;
         base = ( ( cell->v >> 5 ) * 10 + (u8)( cell->u / 24 ) ) * 0x300;
         if ( D_800D302C != at || D_800D3030 != base ) {
-            func_8002EF54( 0, 0, 0x1EB, 0x100, 1, (char *)func_80025208( 100 ) + ( at << 9 ) );
-            func_8002EF54( 0, 0x140, 0x100, 12, 32, (char *)func_80025208( sheet - 3 ) + base );
+            Gfx_QueueVram( VRAMQ_LOAD, 0, 0x1EB, 0x100, 1,
+                           (char *)func_80025208( 100 ) + ( at << 9 ) );
+            Gfx_QueueVram( VRAMQ_LOAD, 0x140, 0x100, 12, 32,
+                           (char *)func_80025208( sheet - 3 ) + base );
             D_800D3030 = base;
             D_800D302C = at;
         }
@@ -1323,7 +1325,7 @@ void func_8003BADC( fldActor_t *actor )
     actor->anim.g = 0x80;
     actor->anim.r = 0x80;
     actor->body.flags |= 0x90;
-    func_800641E0( 7 );
+    Snd_Play( 7 );
 }
 
 /*
@@ -1839,7 +1841,7 @@ void func_8003CBCC( fldActor_t *actor )
             }
         }
         if ( actor->body.speed == 0x100 && actor->timer == 7 ) {
-            func_800641C0( 0x36, actor->anim.pos.vx );
+            Snd_PlayPanned( 0x36, actor->anim.pos.vx );
         }
     }
     if ( !( actor->flags & 0x40000000 ) || actor->timer < 0 ) {

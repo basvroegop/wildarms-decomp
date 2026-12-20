@@ -1076,7 +1076,7 @@ void Game_RaiseLevelStats( s32 id, s32 level )
 Game_AddExp
 
 Adds exp to character id's exp (at most 9999999) and raises its level while it reaches the
-next level's unk_0, up to D_800D2D50 (func_800641E0 sound 5, Game_RaiseLevelStats each); then
+next level's unk_0, up to D_800D2D50 (Snd_Play sound 5, Game_RaiseLevelStats each); then
 recomputes its stats for the entry in its slot 1. How many levels it gained
 ================
 */
@@ -1094,7 +1094,7 @@ s32 Game_AddExp( s32 id, s32 exp )
     }
     levels = charLevels[id];
     while ( ch->level < D_800D2D50 && ch->exp >= levels[ch->level + 1].exp ) {
-        func_800641E0( 5 );
+        Snd_Play( 5 );
         n++;
         ch->level++;
         Game_RaiseLevelStats( id, ch->level );
@@ -3527,7 +3527,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
         break;
     case 1:
         if ( act->state == 1 ) {
-            func_800641E0( act->kind + 10 );
+            Snd_Play( act->kind + 10 );
             x = game->leader->body.x;
             z = game->leader->body.z;
             for ( i = 0; i < 20; i++ ) {
@@ -3551,7 +3551,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
                             func_8003E3A8( n )->unk_0.loops = 3;
                         }
                     }
-                    func_800641E0( 0x28 );
+                    Snd_Play( 0x28 );
                 }
             }
             act->state = 0;
@@ -3561,7 +3561,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
         v |= 0x30000000;
         switch ( act->state ) {
         case 1:
-            func_800641E0( act->kind + 10 );
+            Snd_Play( act->kind + 10 );
             act->state = -1;
             break;
         case -1:
@@ -3597,7 +3597,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
             D_800D2F1A = leader->touched;
         } else if ( act->state == -1 ) {
             if ( ++D_800D2F2C == 16 ) {
-                func_800641C0( act->kind + 10, D_800D2FD8 );
+                Snd_PlayPanned( act->kind + 10, D_800D2FD8 );
                 x = game->leader->body.x + rsin( (s16)( game->player->dir / 3 ) << 9 ) / 512;
                 z = game->leader->body.z - rcos( (s16)( game->player->dir / 3 ) << 9 ) / 512;
                 if ( leader->touched != 0 ) {
@@ -3624,7 +3624,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
         break;
     case 4:
         if ( act->state == 1 ) {
-            func_800641C0( act->kind + 10, D_800D2FD8 );
+            Snd_PlayPanned( act->kind + 10, D_800D2FD8 );
             x = game->leader->body.x
                 + rsin( (s16)( game->player->dir / 3 ) << 9 ) * 12 / 4096;
             z = game->leader->body.z
@@ -3649,7 +3649,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
             act->state = -1;
         } else if ( act->state == -1 ) {
             if ( ++D_800D2F34 == 1 ) {
-                func_800641C0( act->kind + 10, D_800D2FD8 );
+                Snd_PlayPanned( act->kind + 10, D_800D2FD8 );
                 x = game->leader->body.x
                     + rsin( (s16)( game->player->dir / 3 ) << 9 ) * 12 / 4096;
                 z = game->leader->body.z
@@ -3663,7 +3663,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
         break;
     case 6:
         if ( act->state == 1 ) {
-            func_800641C0( act->kind + 10, D_800D2FD8 );
+            Snd_PlayPanned( act->kind + 10, D_800D2FD8 );
             game->leader->body.flags &= ~4;
             x = game->leader->body.x + rsin( (s16)( game->player->dir / 3 ) << 9 ) / 1024;
             z = game->leader->body.z - rcos( (s16)( game->player->dir / 3 ) << 9 ) / 1024;
@@ -3682,7 +3682,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
         break;
     case 7:
         if ( act->state == 1 ) {
-            func_800641C0( 0x11, D_800D2FD8 );
+            Snd_PlayPanned( 0x11, D_800D2FD8 );
         } else if ( ( D_801322B8.unk_0 & 0xF ) == 0xF ) {
             act->state = 2;
             x = game->leader->body.x;
@@ -3694,7 +3694,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
         break;
     case 8:
         if ( act->state == 1 ) {
-            func_800641E0( act->kind + 10 );
+            Snd_Play( act->kind + 10 );
             D_800D2F36 = 60;
             act->state = -1;
         } else if ( act->state == -1 ) {
@@ -3709,14 +3709,14 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
         } else if ( act->state == -2 ) {
             if ( D_800D2F1E == 0 ) {
                 touched = 1;
-                func_800641E0( ( act->kind + 10 ) | 0x20000 );
+                Snd_Play( ( act->kind + 10 ) | 0x20000 );
                 act->state = 3;
             }
         }
         break;
     case 9:
         if ( act->state == 1 ) {
-            func_800641E0( act->kind + 10 );
+            Snd_Play( act->kind + 10 );
             D_800D2F1C = 60;
             act->state = -1;
         } else if ( act->state == -1 ) {
@@ -3735,7 +3735,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
             D_800D2F6C = 0;
             act->state = -1;
         } else if ( act->state == -1 ) {
-            func_800641C0( act->kind + 10, D_800D2FD8 );
+            Snd_PlayPanned( act->kind + 10, D_800D2FD8 );
             x = game->leader->body.x
                 + rsin( (s16)( game->player->dir / 3 ) << 9 ) * 12 / 4096;
             z = game->leader->body.z
@@ -3753,7 +3753,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
             act->state = -1;
         } else if ( act->state == -1 ) {
             if ( ++D_800D2F6E == 20 ) {
-                func_800641C0( act->kind + 10, D_800D2FD8 );
+                Snd_PlayPanned( act->kind + 10, D_800D2FD8 );
                 act->state = 1;
                 touched = 1;
                 if ( leader->touched != 0 ) {
@@ -3782,7 +3782,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
              || anim->hold >= 0x7000 ) {
             act->state = 0;
             if ( act->kind == 7 ) {
-                func_800641C0( 0x20011, D_800D2FD8 );
+                Snd_PlayPanned( 0x20011, D_800D2FD8 );
                 switch ( func_800657C8() ) {
                 case 0:
                     break;
@@ -3880,8 +3880,8 @@ void func_8004BBE4( void )
     D_8012D108.unk_40 = D_8012D108.unk_24[6];
     D_8012D108.unk_44 = D_8012D108.unk_24[7];
     D_8012D108.unk_50 = D_8012D108.unk_24[8];
-    D_8012D108.unk_6C = D_8012D108.unk_24[9];
-    D_8012D108.unk_68 = D_8012D108.unk_24[10];
+    D_8012D108.soundBanks = D_8012D108.unk_24[9];
+    D_8012D108.sounds = D_8012D108.unk_24[10];
     D_8012D108.unk_74.unk_0 = D_8012D108.unk_24[11];
     D_8012D108.unk_7C = D_8012D108.unk_24[12];
     D_8012D108.unk_70 = D_8012D108.unk_24[13];
@@ -4232,7 +4232,7 @@ s32 func_8004C6DC( s32 op )
                     Menu_OpenPanel( &D_80117A18, &D_800C85A4[6], PANELF_INSTANT );
                 }
                 textBox.unk_B0 = D_8012D108.unk_4->unk_9E - 1;
-                func_800641E0( 24 );
+                Snd_Play( 24 );
                 break;
             }
             sound = -1;
@@ -4253,7 +4253,7 @@ s32 func_8004C6DC( s32 op )
                 sound = 2;
             }
             if ( sound >= 0 ) {
-                func_800641E0( sound );
+                Snd_Play( sound );
                 if ( sound != 0 ) {
                     func_800526B0( D_8012D108.unk_4 );
                 }
@@ -4813,7 +4813,7 @@ s32 func_8004D5FC( s32 op )
             } else if ( D_800D2E54 == -17 ) {
                 result = D_800D2E12 == 0;
             } else if ( D_800D2E54 == -18 ) {
-                result = func_80063550() >= 4;
+                result = Snd_GetXaState() >= 4;
             } else {
                 D_800D2E54 -= D_800D300C;
                 timed = 1;
@@ -5533,7 +5533,7 @@ s32 func_8004EEE8( void )
             D_8012D108.unk_0 += 2;
             rect.h = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
             D_8012D108.unk_0 += 2;
-            func_80064958( &rect, (u8 *)image );
+            Sys_LzLoadImage( &rect, (u8 *)image );
         }
     } else {
         while ( ( id = *D_8012D108.unk_0++ ) != 0xFF ) {
@@ -5844,7 +5844,7 @@ s32 func_8004F9D8( void )
 func_8004FBC4
 
 Script command: the 24-bit id after it: with bit 23 set, kept (without that bit) in
-D_800D2E24; with bit 12, func_80062B40 with its low 12 bits; else played with func_800641E0
+D_800D2E24; with bit 12, Snd_SetupSfxTables with its low 12 bits; else played with Snd_Play
 ================
 */
 s32 func_8004FBC4( void )
@@ -5857,9 +5857,9 @@ s32 func_8004FBC4( void )
         id &= ~0x800000;
         D_800D2E24 = id;
     } else if ( id & 0x1000 ) {
-        func_80062B40( 3, id & 0xFFF );
+        Snd_SetupSfxTables( 3, id & 0xFFF );
     } else {
-        func_800641E0( id );
+        Snd_Play( id );
     }
     return -2;
 }
@@ -5868,7 +5868,7 @@ s32 func_8004FBC4( void )
 ================
 func_8004FC5C
 
-Script command: func_80063B00 with the 24-bit id after it, which also goes to D_800D2D18 when
+Script command: Snd_PlayMusic with the 24-bit id after it, which also goes to D_800D2D18 when
 none of its bits 0xF3F000 are set
 ================
 */
@@ -5878,7 +5878,7 @@ s32 func_8004FC5C( void )
 
     id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 ) | ( D_8012D108.unk_0[2] << 16 );
     D_8012D108.unk_0 += 3;
-    func_80063B00( id );
+    Snd_PlayMusic( id );
     if ( !( id & 0xF3F000 ) ) {
         D_800D2D18 = id;
     }
@@ -6179,7 +6179,7 @@ s32 func_80050464( s32 pad )
              && D_8012D108.unk_58 >= 0 && D_8012D108.unk_58 <= 215998 ) {
             D_8012D108.unk_58 += D_8012D108.unk_54;
             if ( D_8012D108.unk_58 % 60 == 0 && D_8010E15C != 0 ) {
-                func_800641E0( D_8010E15C | 0x40000 );
+                Snd_Play( D_8010E15C | 0x40000 );
             }
             if ( D_8012D108.unk_58 == D_8012D108.unk_5C ) {
                 D_8012D108.unk_54 = 0;

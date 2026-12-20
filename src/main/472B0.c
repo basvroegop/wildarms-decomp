@@ -208,17 +208,17 @@ s32 Menu_MoveCursor( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
     switch ( sound ) {
     case 0:
         if ( D_800D2CB4 & 0x1 ) {
-            func_800641E0( 0 );
+            Snd_Play( 0 );
         }
         break;
     case 1:
         if ( D_800D2CB4 & 0x2 ) {
-            func_800641E0( 1 );
+            Snd_Play( 1 );
         }
         break;
     case 2:
         if ( D_800D2CB4 & 0x4 ) {
-            func_800641E0( 2 );
+            Snd_Play( 2 );
         }
         break;
     }
@@ -375,7 +375,7 @@ s32 func_800588A4( menuWindow_t *win )
         ret = 0;
         // fall through
     case 1:
-        func_800641E0( 0x31 );
+        Snd_Play( 0x31 );
         break;
     case -1:
         if ( gameState.leader->touched != 0 ) {
@@ -386,10 +386,10 @@ s32 func_800588A4( menuWindow_t *win )
                 break;
             }
         }
-        func_800641E0( 3 );
+        Snd_Play( 3 );
         break;
     case 0:
-        func_800641E0( 3 );
+        Snd_Play( 3 );
         break;
     }
     return ret;
@@ -409,13 +409,13 @@ s32 func_80058998( menuWindow_t *win )
         ret = 0;
         // fall through
     case 1:
-        func_800641E0( 0x31 );
+        Snd_Play( 0x31 );
         break;
     case -1:
-        func_800641E0( 3 );
+        Snd_Play( 3 );
         break;
     case 0:
-        func_800641E0( 3 );
+        Snd_Play( 3 );
         break;
     }
     return ret;
@@ -491,7 +491,7 @@ s32 Menu_RunMainMenu( s32 pad )
                     win = &mainMenuWindows[0];
                     win->flags = WINF_SHOWN;
                     win->dispatch( WINMSG_OPEN, win );
-                    func_800641E0( 0x18 );
+                    Snd_Play( 0x18 );
                     D_800D2D8C = 0;
                 } else if ( worldMode != 0 && pad == 0x4001000 ) {
                     pad = 0x1000;
@@ -517,14 +517,14 @@ s32 Menu_RunMainMenu( s32 pad )
                 if ( menuRing->icon > 0 ) {
                     menuRing->icon--;
                     menuRing->blink = 0;
-                    func_800641E0( 0 );
+                    Snd_Play( 0 );
                 }
             }
             if ( pad & 0x8000 ) {
                 if ( menuRing->icon < 5 ) {
                     menuRing->icon++;
                     menuRing->blink = 0;
-                    func_800641E0( 0 );
+                    Snd_Play( 0 );
                 }
             }
             if ( pad & 0x200000 ) {
@@ -551,7 +551,7 @@ s32 Menu_RunMainMenu( s32 pad )
                 win->menu = mainMenuSprites[menuRing->icon].menu;
                 win->flags = WINF_SHOWN | WINF_FOCUS | 0x100;
                 win->dispatch( WINMSG_OPEN, win );
-                func_800641E0( 1 );
+                Snd_Play( 1 );
             } else {
                 if ( pad & 0x80000 ) {
                     Menu_CloseHelp();
@@ -567,7 +567,7 @@ s32 Menu_RunMainMenu( s32 pad )
                             win->dispatch( WINMSG_CLOSE, win );
                         }
                     }
-                    func_800641E0( 0x19 );
+                    Snd_Play( 0x19 );
                     pad = 0;
                 }
                 if ( pad & 0x40000 ) {
@@ -600,7 +600,7 @@ s32 Menu_RunMainMenu( s32 pad )
                 D_800D2C88 = -1;
                 ret = win->dispatch( WINMSG_UPDATE, win );
                 if ( D_800D2C88 >= 0 ) {
-                    func_800641E0( D_800D2C88 );
+                    Snd_Play( D_800D2C88 );
                 }
                 if ( ret & ( WINR_BACK | WINR_CLOSE ) ) {
                     win->flags &= ~WINF_FOCUS;

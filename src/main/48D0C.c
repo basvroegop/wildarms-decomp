@@ -117,7 +117,7 @@ s32 func_80059A3C( s32 pad )
                                      + ( ( D_800D2E12 != 0 || func_80050E4C( 0x1F7 ) != 0 )
                                              ? 0 : *D_800C892C[n - 1] );
             }
-            func_800641E0( 0x18 );
+            Snd_Play( 0x18 );
             break;
         case 1:
             D_800D2CB4 &= ~0x4;
@@ -131,16 +131,16 @@ s32 func_80059A3C( s32 pad )
                     ok = 1;
                     if ( pad & 0x8200000 ) {
                         if ( func_80050E4C( D_800D2D00[menuRing->icon] + 0x1F4 ) != 0 ) {
-                            func_800641E0( 3 );
+                            Snd_Play( 3 );
                             ok = 0;
                         } else {
-                            func_800641E0( 1 );
+                            Snd_Play( 1 );
                             D_8010DFB8.unk_12C = D_800D2D00[menuRing->icon];
                             Fld_SetLeader( D_800D2D00[menuRing->icon] );
                             pad &= ~0x28200000;
                         }
                     } else {
-                        func_800641E0( 0x19 );
+                        Snd_Play( 0x19 );
                         D_8010DFB8.unk_12C = gameState.party.ids[0];
                     }
                     if ( ok ) {
@@ -166,11 +166,11 @@ s32 func_80059A3C( s32 pad )
                     }
                     if ( ( pad & 0x4000 ) && menuRing->icon > 0 ) {
                         menuRing->icon--;
-                        func_800641E0( 0 );
+                        Snd_Play( 0 );
                     }
                     if ( ( pad & 0x8000 ) && menuRing->icon < n - 1 ) {
                         menuRing->icon++;
-                        func_800641E0( 0 );
+                        Snd_Play( 0 );
                     }
                     for ( i = 0; i < n; i++ ) {
                         win = &mainMenuWindows[9 + i];

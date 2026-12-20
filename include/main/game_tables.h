@@ -303,7 +303,7 @@ extern char             *screenLeftRightLabel; // page 5: "Left/Right"
 extern char             *saverLabels[2];    // page 3: "OFF", "ON" (gameSettings.screenSaver)
 extern char             *screenEntryLabels[3]; // page 5, per entry: "Main Screen", "Sub Screen
                                             // 1", "Sub Screen 2"
-extern char             *soundSwitchLabels[2]; // page 2, the option bits of D_800D2C7A: "SE
+extern char             *soundSwitchLabels[2]; // page 2, the option bits of sndFlags: "SE
                                             // OFF ON", "BGM OFF ON"
 extern char             *cmdCursorLabel;    // page 4: "Battle Command"
 extern char             *cmdCursorLabels[2]; // page 4, second row: "Neutral", "Fixed"
@@ -320,7 +320,7 @@ extern char             *D_80017FAC[];      // { "-------", "Cannot select." } (
 extern char             *placeNames[];      // the place names, "Filgaia", "Elw World", "Surf
                                             // Village", .. (4F968's pages 9 and 10)
 extern char             *D_80019128[];      // messages: a flag byte (1: with sound 3), then the
-                                            // text (UT0.OVR's func_801B2300)
+                                            // text (UT0.OVR's Card_ShowMessage)
 extern char             *D_8001945C[21];    // the colour screen's texts ("Item" .. "Icon");
                                             // [20] is a message argument (UT0.OVR)
 extern char             *D_80019528[10];    // the button screen's texts ("0 Corner" ..
@@ -336,7 +336,7 @@ extern u16              armUpgradeCosts[][7][3]; // the Gella of the next level,
                                             // level and stat (Menu_ArmUpgradeInput)
 extern u8               D_80019938[][2][4][4];
 extern char             *saveTitles[3];     // [1], [2] the Shift-JIS titles of a save
-                                            // (UT0.OVR's func_801B8794); [0] holds its own
+                                            // (UT0.OVR's Card_Save); [0] holds its own
                                             // address
 extern u8               D_80019A98[0x5A];   // copied from D_80110630 by func_800A73A0
 extern char             D_80019AF2[];       // "Best 5 Runners!!", the title of the five

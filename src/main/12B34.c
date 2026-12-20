@@ -17,8 +17,8 @@ void func_80023754( void )
     u16     *id;
     s32     size;
 
-    if ( D_800D2C4E & 0x80 ) {
-        id = D_800D2EEC;
+    if ( sysFlags & SYSF_FILES ) {
+        id = sysFileIds;
         if ( D_800D2C4F ) {
             id++;
         }
@@ -28,10 +28,10 @@ void func_80023754( void )
         }
         do {
             do {
-                func_80023448( id );
-            } while ( func_800233B0( 0 ) < 0 );
-            func_8002356C( id, func_80025208( -1 ), size );
-        } while ( func_800233B0( 1 ) < 0 );
+                Cd_Seek( id );
+            } while ( Cd_Wait( 0 ) < 0 );
+            Cd_Read( id, func_80025208( -1 ), size );
+        } while ( Cd_Wait( 1 ) < 0 );
         return;
     }
     memcpy( func_80025208( -1 ), func_80025440( -1 ), 0xB000 );
@@ -56,7 +56,7 @@ void func_80023A28( void )
 
     clut = func_80025208( 0 );
     setRECT( &rect, 960, 256, 64, 256 );
-    func_80064958( &rect, func_80025208( 1 ) );
+    Sys_LzLoadImage( &rect, func_80025208( 1 ) );
     setRECT( &rect, 960, 256, 16, 16 );
     LoadImage( &rect, (u_long *)clut );
     setRECT( &rect, 976, 256, 16, 16 );
@@ -66,19 +66,19 @@ void func_80023A28( void )
     setRECT( &rect, 1008, 256, 16, 16 );
     LoadImage( &rect, (u_long *)( clut + 0x600 ) );
     setRECT( &rect, 896, 256, 64, 256 );
-    func_80064958( &rect, func_80025208( 2 ) );
+    Sys_LzLoadImage( &rect, func_80025208( 2 ) );
     setRECT( &rect, 0, 499, 256, 1 );
     LoadImage( &rect, (u_long *)( clut + 0x800 ) );
     setRECT( &rect, 832, 256, 64, 256 );
-    func_80064958( &rect, func_80025208( 3 ) );
+    Sys_LzLoadImage( &rect, func_80025208( 3 ) );
     setRECT( &rect, 0, 492, 256, 1 );
     LoadImage( &rect, (u_long *)( clut + 0xA00 ) );
     setRECT( &rect, 960, 448, 36, 64 );
-    func_80064958( &rect, func_80025208( 4 ) );
+    Sys_LzLoadImage( &rect, func_80025208( 4 ) );
     setRECT( &rect, 960, 256, 16, 1 );
     LoadImage( &rect, (u_long *)( clut + 0xC00 ) );
     setRECT( &rect, 832, 480, 64, 32 );
-    func_80064958( &rect, func_80025208( 5 ) );
+    Sys_LzLoadImage( &rect, func_80025208( 5 ) );
 }
 
 /*
@@ -93,18 +93,18 @@ void func_80023C3C( void )
 {
     u16     *id;
 
-    if ( D_800D2C4E & 0x80 ) {
+    if ( sysFlags & SYSF_FILES ) {
         if ( D_800D2C4F ) {
-            id = &D_800D2EEC[3];
+            id = &sysFileIds[SYS_PC1];
         } else {
-            id = &D_800D2EEC[2];
+            id = &sysFileIds[SYS_PC0];
         }
         do {
             do {
-                func_80023448( id );
-            } while ( func_800233B0( 0 ) < 0 );
-            func_8002356C( id, func_80025208( -2 ), 0xCC00 );
-        } while ( func_800233B0( 1 ) < 0 );
+                Cd_Seek( id );
+            } while ( Cd_Wait( 0 ) < 0 );
+            Cd_Read( id, func_80025208( -2 ), 0xCC00 );
+        } while ( Cd_Wait( 1 ) < 0 );
         return;
     }
     memcpy( func_80025208( -2 ), func_80025440( -2 ), 0x5E00 );
@@ -132,7 +132,7 @@ void func_80023FA8( void )
     setRECT( &rect, 0, 498, 256, 1 );
     LoadImage( &rect, clut );
     setRECT( &rect, 768, 256, 64, 256 );
-    func_80064958( &rect, func_80025208( 601 ) );
+    Sys_LzLoadImage( &rect, func_80025208( 601 ) );
 }
 
 /*
@@ -153,17 +153,17 @@ void func_80024024( void )
     } else {
         n = func_80045F84( n );
     }
-    if ( D_800D2C4E & 0x80 ) {
+    if ( sysFlags & SYSF_FILES ) {
         do {
             do {
-                func_80023448( &D_800D2EEC[n + 9] );
-            } while ( func_800233B0( 0 ) < 0 );
-            func_8002356C( &D_800D2EEC[n + 9], func_80025208( -7 ), 0x16000 );
-        } while ( func_800233B0( 1 ) < 0 );
+                Cd_Seek( &sysFileIds[n + SYS_CH] );
+            } while ( Cd_Wait( 0 ) < 0 );
+            Cd_Read( &sysFileIds[n + SYS_CH], func_80025208( -7 ), 0x16000 );
+        } while ( Cd_Wait( 1 ) < 0 );
     } else {
         memcpy( func_80025208( -7 ), (u_char *)func_80025440( -6 ) + n * 0x30000, 0x16000 );
     }
-    func_80064DA8( func_80025208( -7 ), func_80025208( -6 ), 0 );
+    Sys_LzExpand( func_80025208( -7 ), func_80025208( -6 ), 0 );
     func_800248CC();
     D_800D3030 = -1;
     D_800D302C = -1;
@@ -196,13 +196,13 @@ void func_8002423C( void )
 ================
 func_8002425C
 
-Seeks to the 0x91000-byte block of gameState.unk_6 in file D_800D2EB8
+Seeks to the 0x91000-byte block of gameState.unk_6 in file stgFileIds
 ================
 */
 void func_8002425C( void )
 {
-    if ( D_800D2C4E & 0x80 ) {
-        func_800234C0( D_800D2EB8, gameState.unk_6 * 0x91000 );
+    if ( sysFlags & SYSF_FILES ) {
+        Cd_SeekAt( stgFileIds, gameState.unk_6 * 0x91000 );
     }
 }
 
@@ -216,8 +216,8 @@ from the development unit's memory
 */
 void func_800242AC( void )
 {
-    if ( D_800D2C4E & 0x80 ) {
-        func_8002356C( D_800D2EB8, (u_char *)func_80025208( -4 ) + 0x15000, 0x91000 );
+    if ( sysFlags & SYSF_FILES ) {
+        Cd_Read( stgFileIds, (u_char *)func_80025208( -4 ) + 0x15000, 0x91000 );
         return;
     }
     memcpy( (u_char *)func_80025208( -4 ) + 0x15000, func_80025440( -4 ), 0x15000 );
@@ -234,8 +234,8 @@ Seeks to 0x15000 bytes into the block of func_8002425C
 */
 void func_80024560( void )
 {
-    if ( D_800D2C4E & 0x80 ) {
-        func_800234C0( D_800D2EB8, gameState.unk_6 * 0x91000 + 0x15000 );
+    if ( sysFlags & SYSF_FILES ) {
+        Cd_SeekAt( stgFileIds, gameState.unk_6 * 0x91000 + 0x15000 );
     }
 }
 
@@ -248,8 +248,8 @@ Loads file block -5: from the CD, or else copies it from the development unit's 
 */
 void func_800245BC( void )
 {
-    if ( D_800D2C4E & 0x80 ) {
-        func_8002356C( D_800D2EB8, func_80025208( -5 ), 0x44000 );
+    if ( sysFlags & SYSF_FILES ) {
+        Cd_Read( stgFileIds, func_80025208( -5 ), 0x44000 );
         return;
     }
     memcpy( func_80025208( -5 ), func_80025440( -5 ), 0x44000 );
@@ -287,16 +287,16 @@ void func_800247AC( s32 arg0 )
         if ( D_8012D108.unk_38->unk_4[i].unk_0.x >= 0 ) {
             LoadImage( &D_8012D108.unk_38->unk_4[i].unk_0, (u_long *)( clut + n * 0x200 ) );
             DrawSync( 0 );
-            func_80064958( &D_8012D108.unk_38->unk_4[i].unk_8, func_80025208( n + 206 ) );
+            Sys_LzLoadImage( &D_8012D108.unk_38->unk_4[i].unk_8, func_80025208( n + 206 ) );
             n++;
         }
     }
     D_800D2C98 = n + 6;
     if ( !arg0 ) {
-        func_80062C44();
-        func_80062B40( 7, 0 );
+        Snd_OpenMapVabs();
+        Snd_SetupSfxTables( 7, 0 );
     }
-    func_800628F0( gameSettings.soundMode );
+    Snd_SetMono( gameSettings.soundMode );
 }
 
 /*

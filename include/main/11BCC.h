@@ -6,14 +6,14 @@
 
 #include "common.h"
 
-extern void             (*D_800C7650)( void ); // .data: the BIOS reset vector
+extern void             (*biosReset)( void );  // .data: the BIOS reset vector
 
 //
 // 11BCC.c
 //
-void func_800227EC( s32 arg0, s32 arg1 );
-void func_80022878( s32 arg0, s32 arg1 );
-void func_800228D4( void );
-void func_80022920( void );
+void Sys_Init( s32 padOnly, s32 noCard );
+void Sys_Quit( s32 padOnly, s32 noCard );
+void Sys_ClearVram( void );
+void Sys_Reset( void );
 
 #endif /* MAIN_11BCC_H */

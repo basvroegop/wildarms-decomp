@@ -7,21 +7,21 @@
 
 /*
 ================
-func_801B09AC
+Card_Erase
 
 Erases the file at path, up to 31 tries: 1 once it is erased, 2 when the tries are used up, 0
 while it should be tried again; retry 0 only resets the count
 ================
 */
-s32 func_801B09AC( char *path, s32 retry )
+s32 Card_Erase( char *path, s32 retry )
 {
     if ( !retry ) {
-        D_801BFA10 = 0;
+        eraseTries = 0;
     } else {
         if ( erase( path ) == 1 ) {
             return 1;
         }
-        if ( ++D_801BFA10 >= 31 ) {
+        if ( ++eraseTries >= 31 ) {
             return 2;
         }
     }
@@ -30,46 +30,46 @@ s32 func_801B09AC( char *path, s32 retry )
 
 /*
 ================
-func_801B0A1C
+Card_ClearEvents
 
 Takes back the memory card events still pending (the sample's _clear_event, with
 UnDeliverEvent)
 ================
 */
-void func_801B0A1C( void )
+void Card_ClearEvents( void )
 {
     UnDeliverEvent( SwCARD, EvSpIOE );
     UnDeliverEvent( SwCARD, EvSpERROR );
     UnDeliverEvent( SwCARD, EvSpTIMOUT );
     UnDeliverEvent( SwCARD, EvSpNEW );
-    D_801BE490 = 0;
+    cardEvent = 0;
 }
 
 /*
 ================
-func_801B0A7C
+Card_PulseBright
 
 The cursor's brightness, 0x70 +- 0x30, pulsing with the frame counter
 ================
 */
-s32 func_801B0A7C( void )
+s32 Card_PulseBright( void )
 {
-    return rcos( ( D_801BFA14 & 0x1F ) << 7 ) * 0x30 / ONE + 0x70;
+    return rcos( ( pulseFrame & 0x1F ) << 7 ) * 0x30 / ONE + 0x70;
 }
 
 /*
 ================
-func_801B0AC4
+Card_ForgetEvents
 ================
 */
-void func_801B0AC4( void )
+void Card_ForgetEvents( void )
 {
-    D_801BE494 = 0;
+    cardEventsOpen = 0;
 }
 
 INCLUDE_RODATA("asm/ut0/nonmatchings/9AC", D_801B0000);
 
-INCLUDE_ASM("asm/ut0/nonmatchings/9AC", func_801B0AD4);
+INCLUDE_ASM("asm/ut0/nonmatchings/9AC", Card_DrawFileScreen);
 // NON_MATCHING: 3 words off, the outline width ( blocks - 1 ) * 2 + blocks * 16: retail has
 // (blocks - 1) * 2 in $v1 and blocks * 16 in $v0 (the sum in $v0); every spelling tried swaps them
 // (also 2 * ( .. ) + 16 * blocks, << for either term, 16U: 3 off; blocks * 16 first: 16 off)
@@ -86,13 +86,13 @@ INCLUDE_ASM("asm/ut0/nonmatchings/9AC", func_801B0AD4);
 #ifdef NON_MATCHING
 /*
 ================
-func_801B0AD4
+Card_DrawFileScreen
 
 Draws the memory card screen: the mode's title panel, the file's frame (its colour pulsing), each
 card's file icons, one per block, the mode buttons, the card labels and the colour square behind
 ================
 */
-void func_801B0AD4( u_long *ot, s32 buf )
+void Card_DrawFileScreen( u_long *ot, s32 buf )
 {
     // RULE-EXCEPTION: R30, i is the index of the block counts, the card and the buttons' index:
     // retail keeps all of them in $s3; with a card of its own the icon loops' registers move
@@ -125,16 +125,16 @@ void func_801B0AD4( u_long *ot, s32 buf )
         D_800E0560.bright = 0x80;
         switch ( D_801BE4B0 ) {
         case 1:
-            Menu_DrawSprt( 0x88, 0x10, 8, 0x10, D_801BF3B0 * 8 + 0x40, 0xC0, 0x1A0, 0x1E6 );
+            Menu_DrawSprt( 0x88, 0x10, 8, 0x10, curCard * 8 + 0x40, 0xC0, 0x1A0, 0x1E6 );
             Menu_DrawSprt( 0x38, 0x10, D_801BE34C[5].w, D_801BE34C[5].h, 0x30, 0xB0, 0x1A0, 0x1E6 );
             break;
         case 2:
             Menu_DrawSprt( 0x28, 0x10, 0x10, 0x10,
-                           D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_5A * 16,
+                           cardDirs[D_801BF3F4][D_801BF3F0].slot * 16,
                            ( D_801BF3F4 * 3
-                             + D_801BF3E4 / 12 % D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_58 ) * 16,
+                             + D_801BF3E4 / 12 % cardDirs[D_801BF3F4][D_801BF3F0].iconFrames ) * 16,
                            D_801BF3F4 * 16 + 0x180,
-                           D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_5A + 0x1F0 );
+                           cardDirs[D_801BF3F4][D_801BF3F0].slot + 0x1F0 );
             Menu_DrawSprt( 0x90, 0x10, 8, 0x10, ( ( D_801BF3F4 + 1 ) & 1 ) * 8 + 0x40, 0xC0, 0x1A0,
                            0x1E6 );
             Menu_DrawSprt( 0x38, 0x10, D_801BE34C[D_801BE4B0 / 2 - 1].w,
@@ -143,11 +143,11 @@ void func_801B0AD4( u_long *ot, s32 buf )
             break;
         case 4:
             Menu_DrawSprt( 0x20, 0x10, 0x10, 0x10,
-                           D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_5A * 16,
+                           cardDirs[D_801BF3F4][D_801BF3F0].slot * 16,
                            ( D_801BF3F4 * 3
-                             + D_801BF3E4 / 12 % D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_58 ) * 16,
+                             + D_801BF3E4 / 12 % cardDirs[D_801BF3F4][D_801BF3F0].iconFrames ) * 16,
                            D_801BF3F4 * 16 + 0x180,
-                           D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_5A + 0x1F0 );
+                           cardDirs[D_801BF3F4][D_801BF3F0].slot + 0x1F0 );
             Menu_DrawSprt( 0xA0, 0x10, 8, 0x10, D_801BF3F4 * 8 + 0x40, 0xC0, 0x1A0, 0x1E6 );
             Menu_DrawSprt( 0x30, 0x10, D_801BE34C[D_801BE4B0 / 2 - 1].w,
                            D_801BE34C[D_801BE4B0 / 2 - 1].h, 0x30,
@@ -202,24 +202,24 @@ void func_801B0AD4( u_long *ot, s32 buf )
         case 10:
         case 12:
             for ( i = 0; i < D_801BF3F0; i++ ) {
-                j += D_801BE6C0[D_801BF3F4][i].unk_16;
+                j += cardDirs[D_801BF3F4][i].blocks;
             }
-            blocks = D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_16;
+            blocks = cardDirs[D_801BF3F4][D_801BF3F0].blocks;
             break;
         case 3:
         case 5:
         case 11:
         case 13:
             blocks = 0;
-            for ( i = 0; i < D_801BF2E0[D_801BF3F4]; i++ ) {
-                blocks += D_801BE6C0[D_801BF3F4][i].unk_16;
+            for ( i = 0; i < cardFileCounts[D_801BF3F4]; i++ ) {
+                blocks += cardDirs[D_801BF3F4][i].blocks;
             }
             break;
         }
         r = rsin( D_801BE498 ) * 79 / ONE + 0xB0;
         g = rsin( D_801BE49C ) * 79 / ONE + 0xB0;
         b = rsin( D_801BE4A0 ) * 79 / ONE + 0xB0;
-        func_801B9C80( D_80113630[buf], ot, &D_80104420, j * 18 + 0x12, D_801BF3F4 * 0x38 + 0x10,
+        Card_DrawFrame( D_80113630[buf], ot, &D_80104420, j * 18 + 0x12, D_801BF3F4 * 0x38 + 0x10,
                        ( blocks - 1 ) * 2 + blocks * 16, 0x10, r, g, b );
         D_801BE498 = ( D_801BE498 + 0x30 ) & 0xFFF;
         D_801BE49C = ( D_801BE49C + 0x30 ) & 0xFFF;
@@ -229,34 +229,34 @@ void func_801B0AD4( u_long *ot, s32 buf )
     Menu_SetDrawTarget( ot, &D_8012F2A8 );
     for ( i = 0; i < 2; i++ ) {
         n = 0;
-        if ( D_801BFA08[i] == 100 ) {
-            if ( D_801BF2E0[i] != 0 ) {
-                for ( j = 0; j < 15; j++ ) {
-                    if ( j >= D_801BF2E0[i] ) {
+        if ( D_801BFA08[i] == CARD_READY ) {
+            if ( cardFileCounts[i] != 0 ) {
+                for ( j = 0; j < CARD_FILES; j++ ) {
+                    if ( j >= cardFileCounts[i] ) {
                         break;
                     }
-                    for ( blocks = 0; blocks < D_801BE6C0[i][j].unk_16; blocks++, n++ ) {
-                        u = D_801BE6C0[i][j].unk_5A * 16;
+                    for ( blocks = 0; blocks < cardDirs[i][j].blocks; blocks++, n++ ) {
+                        u = cardDirs[i][j].slot * 16;
                         if ( D_801BFA02 == 0 ) {
                             v = i * 3 * 16;
                         } else {
-                            v = D_801BF3E4 / 12 % D_801BE6C0[i][j].unk_58 * 16 + i * 48;
+                            v = D_801BF3E4 / 12 % cardDirs[i][j].iconFrames * 16 + i * 48;
                         }
                         D_8012F2A8.bright = 0x40;
                         if ( D_801BE4B0 == 0 ) {
                             if ( D_801BF3EC == i + 1 && D_801BF3E8 == j ) {
-                                D_8012F2A8.bright = func_801B0A7C();
+                                D_8012F2A8.bright = Card_PulseBright();
                             }
                         } else if ( D_801BF3F4 == i ) {
                             D_8012F2A8.bright = 0x80;
                         }
                         Menu_DrawSprt( n * 18 + 0x1A, i * 0x38 + 0x50, 0x10, 0x10, u, v,
-                                       i * 16 + 0x180, D_801BE6C0[i][j].unk_5A + 0x1F0 );
+                                       i * 16 + 0x180, cardDirs[i][j].slot + 0x1F0 );
                     }
                 }
             }
             D_8012F2A8.bright = 0x80;
-            for ( ; n < 15; n++ ) {
+            for ( ; n < CARD_FILES; n++ ) {
                 Menu_DrawSprt( n * 18 + 0x1A, i * 0x38 + 0x50, 0x10, 0x10, 0xF0, 0, 0x1A0, 0x1E6 );
             }
         }
@@ -266,7 +266,7 @@ void func_801B0AD4( u_long *ot, s32 buf )
     for ( i = 0; i < 6; i++ ) {
         if ( D_801BF3EC == 0 && D_801BF3E8 == i ) {
             if ( D_801BE4B0 == 0 && D_801BFA02 != 0 ) {
-                D_8012F2A8.bright = func_801B0A7C();
+                D_8012F2A8.bright = Card_PulseBright();
             } else {
                 D_8012F2A8.bright = 0x80;
             }
@@ -276,7 +276,7 @@ void func_801B0AD4( u_long *ot, s32 buf )
         Menu_DrawSprt( i * 0x30 + 0x10, 0x28, 0x30, 0x10, 0, i * 16 + 0x60, 0x1A0, 0x1E6 );
     }
     for ( i = 0; i < 2; i++ ) {
-        D_8012F2A8.bright = ( D_801BFA08[i] == -1 ) ? 0x20 : 0x80;
+        D_8012F2A8.bright = ( D_801BFA08[i] == CARD_NONE ) ? 0x20 : 0x80;
         Menu_DrawSprt( 0x10, i * 0x38 + 0x3F, 0x20, 0xC, i * 32, 0xC0, 0x1A0, 0x1E6 );
     }
     D_8012F2A8.bright = 0x80;
@@ -314,67 +314,67 @@ void func_801B0AD4( u_long *ot, s32 buf )
     AddPrim( ot + 1, poly );
     SetDrawMode( &D_800DFF28[buf], 1, 1, GetTPage( 0, 1, 0x180, 0x100 ), &D_800D2548 );
     AddPrim( ot + 1, &D_800DFF28[buf] );
-    D_801BFA14++;
+    pulseFrame++;
 }
 #endif
 
 /*
 ================
-func_801B1DB4
+Card_OpenEvents
 
 Opens and enables the memory card events, SwCARD and HwCARD (as the sample's main does)
 ================
 */
-void func_801B1DB4( void )
+void Card_OpenEvents( void )
 {
     EnterCriticalSection();
-    D_801BF3C4 = OpenEvent( SwCARD, EvSpIOE, EvMdNOINTR, NULL );
-    D_801BF3CC = OpenEvent( SwCARD, EvSpTIMOUT, EvMdNOINTR, NULL );
-    D_801BF3D0 = OpenEvent( SwCARD, EvSpNEW, EvMdNOINTR, NULL );
-    D_801BF3C8 = OpenEvent( SwCARD, EvSpERROR, EvMdNOINTR, NULL );
-    D_801BF3D4 = OpenEvent( HwCARD, EvSpIOE, EvMdNOINTR, NULL );
-    D_801BF3DC = OpenEvent( HwCARD, EvSpTIMOUT, EvMdNOINTR, NULL );
-    D_801BF3E0 = OpenEvent( HwCARD, EvSpNEW, EvMdNOINTR, NULL );
-    D_801BF3D8 = OpenEvent( HwCARD, EvSpERROR, EvMdNOINTR, NULL );
-    EnableEvent( D_801BF3C4 );
-    EnableEvent( D_801BF3CC );
-    EnableEvent( D_801BF3D0 );
-    EnableEvent( D_801BF3C8 );
-    EnableEvent( D_801BF3D4 );
-    EnableEvent( D_801BF3DC );
-    EnableEvent( D_801BF3E0 );
-    EnableEvent( D_801BF3D8 );
+    swCardIoe = OpenEvent( SwCARD, EvSpIOE, EvMdNOINTR, NULL );
+    swCardTimeout = OpenEvent( SwCARD, EvSpTIMOUT, EvMdNOINTR, NULL );
+    swCardNew = OpenEvent( SwCARD, EvSpNEW, EvMdNOINTR, NULL );
+    swCardError = OpenEvent( SwCARD, EvSpERROR, EvMdNOINTR, NULL );
+    hwCardIoe = OpenEvent( HwCARD, EvSpIOE, EvMdNOINTR, NULL );
+    hwCardTimeout = OpenEvent( HwCARD, EvSpTIMOUT, EvMdNOINTR, NULL );
+    hwCardNew = OpenEvent( HwCARD, EvSpNEW, EvMdNOINTR, NULL );
+    hwCardError = OpenEvent( HwCARD, EvSpERROR, EvMdNOINTR, NULL );
+    EnableEvent( swCardIoe );
+    EnableEvent( swCardTimeout );
+    EnableEvent( swCardNew );
+    EnableEvent( swCardError );
+    EnableEvent( hwCardIoe );
+    EnableEvent( hwCardTimeout );
+    EnableEvent( hwCardNew );
+    EnableEvent( hwCardError );
     ExitCriticalSection();
-    D_801BE494 = 1;
+    cardEventsOpen = 1;
 }
 
 /*
 ================
-func_801B1F68
+Card_CloseEvents
 
 Disables and closes the memory card events
 ================
 */
-void func_801B1F68( void )
+void Card_CloseEvents( void )
 {
-    func_801B0A1C();
+    Card_ClearEvents();
     EnterCriticalSection();
-    DisableEvent( D_801BF3C4 );
-    DisableEvent( D_801BF3CC );
-    DisableEvent( D_801BF3D0 );
-    DisableEvent( D_801BF3C8 );
-    DisableEvent( D_801BF3D4 );
-    DisableEvent( D_801BF3DC );
-    DisableEvent( D_801BF3E0 );
-    DisableEvent( D_801BF3D8 );
-    CloseEvent( D_801BF3C4 );
-    CloseEvent( D_801BF3CC );
-    CloseEvent( D_801BF3D0 );
-    CloseEvent( D_801BF3C8 );
-    CloseEvent( D_801BF3D4 );
-    CloseEvent( D_801BF3DC );
-    CloseEvent( D_801BF3E0 );
-    CloseEvent( D_801BF3D8 );
+    DisableEvent( swCardIoe );
+    DisableEvent( swCardTimeout );
+    DisableEvent( swCardNew );
+    DisableEvent( swCardError );
+    DisableEvent( hwCardIoe );
+    DisableEvent( hwCardTimeout );
+    DisableEvent( hwCardNew );
+    DisableEvent( hwCardError );
+    CloseEvent( swCardIoe );
+    CloseEvent( swCardTimeout );
+    CloseEvent( swCardNew );
+    CloseEvent( swCardError );
+    CloseEvent( hwCardIoe );
+    CloseEvent( hwCardTimeout );
+    CloseEvent( hwCardNew );
+    CloseEvent( hwCardError );
     ExitCriticalSection();
-    D_801BE494 = 0;
+    cardEventsOpen = 0;
 }

@@ -96,7 +96,7 @@ to toggle)
 void func_8002FC1C( s32 flags )
 {
     if ( flags & 0x1000000 ) {
-        func_800641E0( flags & 0xFFFFFF );
+        Snd_Play( flags & 0xFFFFFF );
     }
     if ( flags & 0x2000000 ) {
         func_80033134( &gameState, 0, 0, -1 );
@@ -183,7 +183,7 @@ func_8002FF34
 */
 s32 func_8002FF34( void )
 {
-    if ( D_800D2C4E & 0x22 ) {
+    if ( sysFlags & 0x22 ) {
         return func_80026520() & 0x20;
     }
     return 0;
@@ -903,7 +903,7 @@ s32 func_800313FC( gameState_t *game, s32 v, s32 *p )
                     D_800D2E2C++;
                     v &= ~0x200000;
                     if ( D_800D2E2C == 1 ) {
-                        func_800641E0( 0x40003 );
+                        Snd_Play( 0x40003 );
                     }
                 }
             }
@@ -912,7 +912,7 @@ s32 func_800313FC( gameState_t *game, s32 v, s32 *p )
                     D_800D2E2C--;
                     v &= ~0x80000;
                     if ( D_800D2E2C == 0 ) {
-                        func_800641E0( 0x40004 );
+                        Snd_Play( 0x40004 );
                     }
                 }
             }
@@ -980,7 +980,7 @@ s32 func_800313FC( gameState_t *game, s32 v, s32 *p )
                     func_80043024( game, 0, 0 );
                     if ( ( hits & 0xFFF00000 ) || D_800D3048[0] == 0x1000 || func_800449B0( 0, 0 ) ) {
                         D_800D2E2C = 1;
-                        func_800641E0( 0x40003 );
+                        Snd_Play( 0x40003 );
                         D_800D2D9C[2] -= 0x40;
                     } else {
                         game->leader->body.layer = 0;
@@ -1107,7 +1107,7 @@ void func_8003205C( gameState_t *game )
 {
     if ( !( Fld_GetActor( game->leader->touched - 1 )->flags & 0x80000000 ) && D_800D304E == 0 ) {
         game->player->lift.actor = game->leader->touched;
-        func_800641C0( 0x2B, D_800D2FD8 );
+        Snd_PlayPanned( 0x2B, D_800D2FD8 );
     }
 }
 
@@ -1313,7 +1313,7 @@ void func_8003296C( gameState_t *game )
 
     pl = game->player;
     if ( pl->dash.state != 0 ) {
-        func_800641E0( 0x2000C );
+        Snd_Play( 0x2000C );
         pl->dash.state = 0;
         pl->dash.stage = 0;
         pl->dash.speed = 0;
@@ -1482,10 +1482,10 @@ s32 func_800329B8( gameState_t *game, s32 v, s32 *p )
              && VSYNC_EVERY( 7 ) ) {
             if ( ( ( pl->attr >> 4 ) & 0x3F ) == 1 ) {
                 if ( D_800D2614 != 0 ) {
-                    func_800641C0( D_800D2614, D_800D2FD8 );
+                    Snd_PlayPanned( D_800D2614, D_800D2FD8 );
                 }
             } else {
-                func_800641C0( D_800D2604 ? D_800D2604 : 0x16, D_800D2FD8 );
+                Snd_PlayPanned( D_800D2604 ? D_800D2604 : 0x16, D_800D2FD8 );
             }
         }
     }
@@ -1506,7 +1506,7 @@ void func_8003301C( gameState_t *game, s32 amount, s32 time )
     s32             i;
 
     pl = game->player;
-    func_800641C0( D_800D2618, D_800D2FD8 );
+    Snd_PlayPanned( D_800D2618, D_800D2FD8 );
     pl->unk_148 = time;
     func_8002DC34( 0x60, 0, 0, 0, 0, 0, 1, -16 );
     for ( i = 0; i < partySize; i++ ) {
@@ -1564,7 +1564,7 @@ void func_80033134( gameState_t *game, s32 shakeX, s32 shakeY, s32 n )
         if ( knock->state < 0 ) {
             func_8003301C( game, D_80011AB6, 90 );
         } else {
-            func_800641C0( 6, D_800D2FD8 );
+            Snd_PlayPanned( 6, D_800D2FD8 );
         }
     } else {
         pl->unk_10 = 1;
@@ -1658,7 +1658,7 @@ void func_80033518( gameState_t *game, s32 arg1, s32 arg2, s32 n )
     if ( pl->unk_E0 == 0 && pl->unk_148 == 0 ) {
         func_8003296C( game );
         if ( !worldMode ) {
-            func_800641E0( 7 );
+            Snd_Play( 7 );
             game->leader->body.speed = 0x80;
             pl->unk_E0 = 1;
             pl->unk_E2 = n;
@@ -1729,7 +1729,7 @@ s32 func_80033600( gameState_t *game, s32 v, s32 *p )
         game->leader->body.y += pl->unk_E4;
         pl->unk_E4 += 4;
         if ( game->leader->body.y >= D_800D2D9C[2] ) {
-            func_800641E0( 0x16 );
+            Snd_Play( 0x16 );
             pl->unk_E2 = 30;
             game->leader->body.y = D_800D2D9C[2];
             game->player->unk_10 = 1;
@@ -1766,7 +1766,7 @@ void func_80033808( gameState_t *game )
         } else {
             pl->unk_10 = 1;
         }
-        func_800641E0( 0x16 );
+        Snd_Play( 0x16 );
     }
 }
 
@@ -1838,7 +1838,7 @@ s32 func_800338E8( gameState_t *game, s32 v, s32 *p )
                 }
             }
             game->player->unk_10 = 1;
-            func_800641E0( 0x16 );
+            Snd_Play( 0x16 );
         }
         break;
     }
@@ -1853,7 +1853,7 @@ func_80033AF4
 void func_80033AF4( gameState_t *game )
 {
     if ( !( game->leader->body.flags & 0x80 ) ) {
-        func_800641E0( 7 );
+        Snd_Play( 7 );
         game->leader->body.flags |= 0x80;
         game->player->unk_F2 = 0;
         game->player->anim.flags &= ~0x4;
@@ -1959,7 +1959,7 @@ s32 func_80033D0C( gameState_t *game, s32 v, s32 *p )
         if ( pl->unk_7C == 1 ) {
             game->leader->body.y += 0x100;
             if ( game->leader->body.y >= D_800D2D9C[2] ) {
-                func_800641E0( 8 );
+                Snd_Play( 8 );
                 game->leader->body.y = D_800D2D9C[2];
                 pl->unk_7C = 2;
                 game->player->unk_10 = 1;
@@ -2033,7 +2033,7 @@ void func_80033FA0( gameState_t *game, s16 mode )
     switch ( mode ) {
     case 2:
         if ( gameState.party.ids[0] != 1 ) {
-            func_800641E0( 0x32 );
+            Snd_Play( 0x32 );
         }
         break;
     case 3:
@@ -2382,12 +2382,12 @@ s32 func_800346DC( gameState_t *game, s32 v, s32 *p )
             pl->unk_10 = 1;
         }
         if ( D_800D2610 == 0 && D_800D260C != 0 ) {
-            func_800641E0( D_800D260C );
+            Snd_Play( D_800D260C );
             D_800D2610 = 1;
         }
     } else if ( dir == 0 ) {
         if ( D_800D2610 != 0 && D_800D260C != 0 ) {
-            func_800641E0( D_800D260C | 0x20000 );
+            Snd_Play( D_800D260C | 0x20000 );
             D_800D2610 = 0;
         }
     }
@@ -3516,8 +3516,8 @@ s32 Fld_RunPlayer( s32 v )
             n = pl->vehicleKind;
         }
         id = n | 0x40000;
-        if ( id != func_80063090() ) {
-            func_80063B00( id );
+        if ( id != Snd_GetMusic() ) {
+            Snd_PlayMusic( id );
         }
     }
     if ( ( D_800D2C50 & 0x20000000 ) && D_801136AC[D_800D2C84] == 13 ) {

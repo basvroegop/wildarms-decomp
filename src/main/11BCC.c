@@ -9,23 +9,27 @@
 #include "main/main.h"
 
 // the BIOS reset vector
-void (*D_800C7650)( void ) = (void (*)( void ))0xBFC00000;
+void (*biosReset)( void ) = (void (*)( void ))0xBFC00000;
 
 /*
 ================
-func_800227EC
+Sys_Init
+
+Starts the system libraries: the callbacks, the CD, the sound (Snd_Init) and the GTE; with
+padOnly only libetc's pad (boot and opening), else the game's controllers (func_80025504) and,
+unless noCard, the memory cards
 ================
 */
-void func_800227EC( s32 arg0, s32 arg1 )
+void Sys_Init( s32 padOnly, s32 noCard )
 {
     ResetCallback();
     CdInit();
-    func_80062804();
-    if ( arg0 ) {
+    Snd_Init();
+    if ( padOnly ) {
         PadInit( 0 );
     } else {
         func_80025504();
-        if ( !arg1 ) {
+        if ( !noCard ) {
             InitCARD( 1 );
             StartCARD();
             _bu_init();
@@ -36,34 +40,34 @@ void func_800227EC( s32 arg0, s32 arg1 )
 
 /*
 ================
-func_80022878
+Sys_Quit
 
-Undoes func_800227EC
+Undoes Sys_Init (the same arguments)
 ================
 */
-void func_80022878( s32 arg0, s32 arg1 )
+void Sys_Quit( s32 padOnly, s32 noCard )
 {
-    if ( arg0 ) {
+    if ( padOnly ) {
         PadStop();
     } else {
-        if ( !arg1 ) {
+        if ( !noCard ) {
             StopCARD();
         }
         func_80025584();
     }
-    func_800628C8();
+    Snd_Quit();
     CdFlush();
     StopCallback();
 }
 
 /*
 ================
-func_800228D4
+Sys_ClearVram
 
 Clears the whole frame buffer
 ================
 */
-void func_800228D4( void )
+void Sys_ClearVram( void )
 {
     RECT    rect;
 
@@ -74,12 +78,12 @@ void func_800228D4( void )
 
 /*
 ================
-func_80022920
+Sys_Reset
 
 Resets the console through the BIOS
 ================
 */
-void func_80022920( void )
+void Sys_Reset( void )
 {
-    D_800C7650();
+    biosReset();
 }

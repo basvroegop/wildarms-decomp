@@ -625,7 +625,7 @@ typedef struct {
 // each member below is named by the labels its page shows (the tables after optionHelp)
 typedef struct {
     u8  soundMode;                  // page 2, "Sound": SOUND_STEREO or SOUND_MONO (soundLabels),
-                                    // passed to func_800628F0
+                                    // passed to Snd_SetMono
     u8  battleView;                 // page 1, "MVS" (Motion View System): MVS_* (mvsLabels); the
                                     // battle camera (6824C: MVS_SIDE and up take the presets)
     u8  cursorMemory;               // page 4, "Return"/"Memory" (cursorLabels): not 0, the menus
@@ -875,18 +875,19 @@ typedef struct {
     s16     unk_A;
 } UnkArea_8012D138;
 
-// An 8-byte sound record (the common table D_8001E2E4, the map's at D_8012D108.unk_68), ended by
-// unk_0 0xFF; func_80062A50 reads a tone's VAG attributes back into it (placeholder names, R7)
+// An 8-byte sound record (the common table sfxTable, the map's at D_8012D108.sounds), ended by
+// tones 0xFF: a sound is tones records in a row, one per voice. Snd_SetupSfx reads a tone's VAG
+// attributes back into it (invented names, R7)
 typedef struct {
-    u8          unk_0;
-    s8          unk_1;      // VAG program
-    u8          unk_2;      // tone
-    u8          unk_3;      // the tone's min note
-    u8          unk_4;      // the tone's fine tune
-    u8          unk_5;      // volume; with bit 7 set, an offset to the tone's volume
-    u8          unk_6;
-    u8          unk_7;      // mask bits (func_80062A50)
-} UnkSfx_8001E2E4;
+    u8          tones;      // in the sound's first record: its records
+    s8          prog;       // VAG program
+    u8          tone;
+    u8          note;       // the tone's min note
+    u8          fine;       // the tone's fine tune
+    u8          vol;        // volume; with bit 7 set, an offset to the tone's volume
+    u8          frames;     // the voice's time, 0 for no limit (voiceFrames)
+    u8          mask;       // mask bits (Snd_SetupSfx)
+} sndSfx_t;
 
 // the record D_8012D108.unk_78 points at (placeholder names, R7)
 typedef struct {
@@ -979,8 +980,9 @@ typedef struct {
     s32                 unk_5C;
     s32                 unk_60;
     s32                 unk_64;
-    UnkSfx_8001E2E4     *unk_68;
-    u8                  *unk_6C;
+    sndSfx_t            *sounds;    // the map's sounds, sound bank 2 (51BE4)
+    u8                  *soundBanks; // bits 0-1: the map's VABs, bit 7: its sequences
+                                    // (Snd_OpenMapVabs)
     u8                  *unk_70;
     unk8012D17C_t       unk_74;
     UnkStruct_8012D180  *unk_78;    // set by func_800654E0
@@ -1143,7 +1145,9 @@ extern s16              D_801064C0[2][9];
 extern s16              D_800D2D50;
 
 // menu globals shared by the menu units
-extern u8               D_800D2C4E;         // 4E220, 4F968: flags 0x22
+extern u8               sysFlags;           // boot's setting byte 0: the file source
+                                            // (SYSF_FILES, SYSF_CD, 123A8.h); 4E220,
+                                            // 4F968: flags 0x22
 extern s16              D_800D2C88;         // 472B0, 48D0C, 4A38C, 4E220, 4F968
 extern u8               D_800D2CB4;         // 472B0, 83188: flags 0x1, 0x2, 0x4
 extern s16              D_800D2D5A;         // 4A38C, 4E220, 83188, 97C70: entries in the list
@@ -1164,7 +1168,8 @@ extern s16              worldRegion;        // the world map's region the party 
                                             // number with worldMode set (func_80022684, 10770)
 
 // .sbss commons in main's range that only the overlays use so far
-extern s16              D_800D2DF0;         // UT0.OVR: the load screen's state (func_801B6BCC)
+extern s16              D_800D2DF0;         // UT0.OVR: the save screen's mode
+                                            // (Card_OpenSaveScreen)
 
 /*
 ================

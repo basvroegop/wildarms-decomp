@@ -1406,6 +1406,77 @@ forceHelp = 0x8001D5C0;
 btlMessages = 0x80019DAC;
 toolNames = 0x80017FD0;
 guardianDefs = 0x8001DA30;
+// the file layer (123A8): file ids, CD positions, the PCsim host's name tables; the system and sound setting bytes
+fileLocs = 0x800D2580;
+hostNames = 0x800D2584;
+hostFiles = 0x800D2D80;
+hostDirs = 0x800D2D90;
+hostExts = 0x800D2D94;
+hostOffset = 0x800D2CD4;
+cdReadBuf = 0x800D2598;
+cdReadLeft = 0x800D259C;
+cdSyncStatus = 0x800D25A0;
+cdResult = 0x800D2F78;
+fileIds = 0x8011FBA0;
+exeFileIds = 0x800D2EA4;
+sysFileIds = 0x800D2EEC;
+stgFileIds = 0x800D2EB8;
+binFileIds = 0x800D2EA0;
+streamFileIds = 0x800D2EDC;
+exeLocs = 0x800D2CE8;
+sysLocs = 0x800D2DA8;
+stgLocs = 0x800D2D48;
+binLocs = 0x800D2CE4;
+streamLocs = 0x800D2D88;
+sysFlags = 0x800D2C4E;
+sndFlags = 0x800D2C7A;
+cdAudio = 0x800D2C7B;
+demoMode = 0x800D2C86;
+// the sound driver (51BE4): VABs, sequences, the two tracks, the XA track tables, the sound tables, the voice tables
+vabCount = 0x800D2728;
+mapVabCount = 0x800D272A;
+seqCount = 0x800D272C;
+mapSeqCount = 0x800D272E;
+sfxCount = 0x800D2730;
+testSfx = 0x800D2732;
+testTune = 0x800D2734;
+masterVol = 0x800D2E30;
+volStep = 0x800D2E90;
+vabIds = 0x80120218;
+sndTracks = 0x8012CBA8;
+seqIds = 0x8012CEE8;
+xaTracks = 0x8001DC4C;
+xaTracksAlt = 0x8001DCD4;
+sfxIndex = 0x8001E298;
+sfxTable = 0x8001E2E4;
+voiceSlots = 0x80104A70;
+voiceBanks = 0x800E0578;
+voiceSfx = 0x80104F10;
+voiceFrames = 0x800F7EB8;
+seqAttrTable = 0x8011FEB8;
+// the system units: the BIOS reset vector, the printer, the LZSS stream, the VRAM queue
+biosReset = 0x800C7650;
+hexDigits = 0x800D2738;
+fontPage = 0x800DC9F8;
+charStr = 0x8012D730;
+numBufEnd = 0x8012D744;
+lzStreaming = 0x800D273C;
+lzRingPos = 0x800D2E78;
+lzIn = 0x800D2EC8;
+lzRect = 0x800D2ED0;
+lzOut = 0x800D2EF4;
+lzFlags = 0x800D2F96;
+lzCount = 0x800D2FBC;
+lzChunk = 0x800D2FC4;
+lzLeft = 0x800D3004;
+lzBuf = 0x80105460;
+vramQueueCount = 0x800D2E58;
+vramQueueData = 0x8011FE38;
+vramQueueKinds = 0x8011FDA0;
+vramQueueRects = 0x8012CDD0;
+// the memory card menus (8CCB8, ut0)
+saveSlot = 0x800D2C40;
+saveCard = 0x800D2C4A;
 // @@GLOBALS112
 
 // ===== Game functions with invented names (R7) =====
@@ -1720,6 +1791,71 @@ Btl_PayFastDraw = 0x8009E0E0; // type:func
 Menu_CanUseItemHere = 0x8005AFAC; // type:func
 Menu_CanCastSpellHere = 0x8005BF74; // type:func
 Btl_ListRunes = 0x8007E7F4; // type:func
+// the file layer of 123A8 (Cd_*: the CD and the PCsim host)
+Cd_GetRootDir = 0x80022FC8; // type:func
+Cd_MakePath = 0x80023030; // type:func
+Cd_FindFile = 0x80023134; // type:func
+Cd_ReadyCallback = 0x80023188; // type:func
+Cd_SyncCallback = 0x800231F0; // type:func
+Cd_InitFiles = 0x80023220; // type:func
+Cd_Poll = 0x80023314; // type:func
+Cd_SectorsLeft = 0x8002338C; // type:func
+Cd_Wait = 0x800233B0; // type:func
+Cd_Seek = 0x80023448; // type:func
+Cd_SeekAt = 0x800234C0; // type:func
+Cd_Read = 0x8002356C; // type:func
+Cd_ReadHost = 0x800236A0; // type:func
+// the sound driver of 51BE4 (Snd_*: VABs, sequences, XA tracks, sound effects)
+Snd_Init = 0x80062804; // type:func
+Snd_Quit = 0x800628C8; // type:func
+Snd_SetMono = 0x800628F0; // type:func
+Snd_OpenVabs = 0x80062924; // type:func
+Snd_SetupSfx = 0x80062A50; // type:func
+Snd_SetupSfxTables = 0x80062B40; // type:func
+Snd_OpenMapVabs = 0x80062C44; // type:func
+Snd_CloseMapVabs = 0x80062E5C; // type:func
+Snd_InitTables = 0x80062EF8; // type:func
+Snd_CloseVabs = 0x80062FE4; // type:func
+Snd_ClearReverb = 0x80063058; // type:func
+Snd_SetTrack = 0x80063078; // type:func
+Snd_GetMusic = 0x80063090; // type:func
+Snd_StartTrack = 0x800630B0; // type:func
+Snd_StopTrack = 0x80063314; // type:func
+Snd_SetTrackVolume = 0x800633AC; // type:func
+Snd_FadeOutTrack = 0x8006346C; // type:func
+Snd_FadeInTrack = 0x8006347C; // type:func
+Snd_StopXaTracks = 0x800634B8; // type:func
+Snd_GetXaState = 0x80063550; // type:func
+Snd_StepXa = 0x80063590; // type:func
+Snd_FadeOutXaTrack = 0x800637F4; // type:func
+Snd_Tick = 0x80063804; // type:func
+Snd_StepXaTracks = 0x80063A84; // type:func
+Snd_PlayMusic = 0x80063B00; // type:func
+Snd_KeyOnSfx = 0x80063C94; // type:func
+Snd_KeyOffSfx = 0x80063E38; // type:func
+Snd_PanSfx = 0x80063F48; // type:func
+Snd_Request = 0x80063FFC; // type:func
+Snd_PlayPanned = 0x800641C0; // type:func
+Snd_Play = 0x800641E0; // type:func
+Snd_StepSoundTest = 0x80064200; // type:func
+// the system units linked into all three programs: start-up and shut-down (11BCC), the printer (53710), the LZSS expander (53D38) (Sys_*), and 1E30C's VRAM queue (Gfx_*)
+Sys_Init = 0x800227EC; // type:func
+Sys_Quit = 0x80022878; // type:func
+Sys_ClearVram = 0x800228D4; // type:func
+Sys_Reset = 0x80022920; // type:func
+Sys_IntToStr = 0x80064330; // type:func
+Sys_UIntToStr = 0x800643BC; // type:func
+Sys_VSprintf = 0x8006440C; // type:func
+Sys_SetFontPage = 0x800646E0; // type:func
+Sys_Print = 0x800647A0; // type:func
+Sys_LzLoadImage = 0x80064958; // type:func
+Sys_LzLoadSmallImage = 0x80064C44; // type:func
+Sys_LzExpand = 0x80064DA8; // type:func
+Sys_LzStartStream = 0x80064EE0; // type:func
+Sys_LzStepStream = 0x80065010; // type:func
+Gfx_ClearVramQueue = 0x8002EF2C; // type:func
+Gfx_QueueVram = 0x8002EF54; // type:func
+Gfx_RunVramQueue = 0x8002EFC0; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====
@@ -1810,22 +1946,23 @@ D_80180CCC = 0x80180CCC; // size:0x190
 
 // ===== UT0.OVR (loaded at 0x801B0000; module ut0, reports/overlays.md) =====
 // The entry points main calls: func_800A67B0, func_800A6DE8, func_800A6FB0 and func_800A7128 (8CCB8) one
-// of each group of four, func_800258F4 (13CAC) the pad reader. Placeholder names. (The battle callbacks
-// at 0x8017C000 above are functions of the CDEF effect overlays, modules cdef00-cdef12.)
-func_801B0AD4 = 0x801B0AD4; // type:func
-func_801B20A0 = 0x801B20A0; // type:func
-func_801B2204 = 0x801B2204; // type:func
-func_801B2B50 = 0x801B2B50; // type:func
-func_801B583C = 0x801B583C; // type:func
-func_801B5A48 = 0x801B5A48; // type:func
-func_801B6BCC = 0x801B6BCC; // type:func
-func_801B6EAC = 0x801B6EAC; // type:func
-func_801B6F28 = 0x801B6F28; // type:func
-func_801BB41C = 0x801BB41C; // type:func
-func_801BB6D8 = 0x801BB6D8; // type:func
-func_801BBA3C = 0x801BBA3C; // type:func
-func_801BCEAC = 0x801BCEAC; // type:func
-func_801BD438 = 0x801BD438; // type:func
-func_801BD84C = 0x801BD84C; // type:func
-func_801BDB18 = 0x801BDB18; // type:func
-func_801BDB78 = 0x801BDB78; // type:func
+// of each group of four (the file screen, the icon and window editors, the save screen), func_800258F4
+// (13CAC) the event poll. Invented names (R7), as in config/symbols.ut0.txt. (The battle callbacks at
+// 0x8017C000 above are functions of the CDEF effect overlays, modules cdef00-cdef12.)
+Card_DrawFileScreen = 0x801B0AD4; // type:func
+Card_OpenFileScreen = 0x801B20A0; // type:func
+Card_CloseFileScreen = 0x801B2204; // type:func
+Card_FileScreenFrame = 0x801B2B50; // type:func
+Card_PollEvents = 0x801B583C; // type:func
+Card_DrawSaveScreen = 0x801B5A48; // type:func
+Card_OpenSaveScreen = 0x801B6BCC; // type:func
+Card_CloseSaveScreen = 0x801B6EAC; // type:func
+Card_SaveScreenFrame = 0x801B6F28; // type:func
+Menu_DrawIconEditor = 0x801BB41C; // type:func
+Menu_OpenIconEditor = 0x801BB6D8; // type:func
+Menu_CloseIconEditor = 0x801BBA3C; // type:func
+Menu_IconEditorFrame = 0x801BCEAC; // type:func
+Menu_DrawWindowEditor = 0x801BD438; // type:func
+Menu_OpenWindowEditor = 0x801BD84C; // type:func
+Menu_CloseWindowEditor = 0x801BDB18; // type:func
+Menu_WindowEditorFrame = 0x801BDB78; // type:func

@@ -83,7 +83,7 @@ Command callback
 */
 void func_8017C354( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    func_800641E0( 6 );
+    Snd_Play( 6 );
     func_800A2194( ctx, target, 0x10, 1, 4, 0x50, 0x50 );
     func_800A1C3C( ctx, target, unit );
 }
@@ -175,7 +175,7 @@ s32 func_8017C634( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     Btl_AddPos( &entry.move.from, func_80071A94( target ) );
     entry.move.from.vy -= func_80071AF4( target );
     func_800A1BB0( ctx, 0, 0x7F, entry.move.from, 0x7D00 );
-    func_800641E0( 9 );
+    Snd_Play( 9 );
     return 0;
 }
 
@@ -231,7 +231,7 @@ s32 func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit )
         for ( i = 1; i < 16; i++ ) {
             D_8017F994[i] = 1;
         }
-        func_800641E0( 0x22 );
+        Snd_Play( 0x22 );
         break;
     case 1:
     case 2:
@@ -417,7 +417,7 @@ s32 func_8017CC60( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     if ( id >= 0 ) {
         btlEffectArgs[id].target = target;
     }
-    func_800641E0( 0x1A );
+    Snd_Play( 0x1A );
     return 0;
 }
 
@@ -456,7 +456,7 @@ Command callback
 */
 void func_8017CE90( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    func_800641E0( 0x1D );
+    Snd_Play( 0x1D );
     func_800A2194( ctx, target, 0x10, 3, 4, 0x6C, 0x6C );
     func_800A2470( ctx, target, 6, 2, 0xA );
     func_800A1C3C( ctx, target, unit );
@@ -506,7 +506,7 @@ s32 func_8017CF98( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entry->move.left = func_80071B0C( func_80071B00( target ) ) / 256 + 0x14;
     }
     func_800A1C6C( ctx, 0x1FA, 16, entries );
-    func_800641E0( 5 );
+    Snd_Play( 5 );
     return 0;
 }
 
@@ -545,7 +545,7 @@ Command callback
 */
 void func_8017D18C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    func_800641E0( 0x27 );
+    Snd_Play( 0x27 );
     func_800A2ACC( ctx, target, 0x58, 0x58 );
 }
 
@@ -754,7 +754,7 @@ void func_8017DA18( btlCtx_t *ctx, btlEffect_t *rec )
                 if ( move->left < 0x200 ) {
                     live++;
                 } else {
-                    func_800641E0( 6 );
+                    Snd_Play( 6 );
                     func_800A1C3C( ctx, btlEffectArgs[rec - btlEffects].target,
                                    btlEffectArgs[rec - btlEffects].unit );
                     func_800A2194( ctx, btlEffectArgs[rec - btlEffects].target, 0x10, 1, 1,
@@ -912,7 +912,7 @@ void func_8017E45C( btlCtx_t *ctx, btlEffect_t *rec )
     s32                     live;
 
     if ( !( rec->timer % 24 ) ) {
-        func_800641E0( 9 );
+        Snd_Play( 9 );
     }
     rec->timer++;
     switch ( rec->step ) {

@@ -321,7 +321,7 @@ void func_8017CC44( btlCtx_t *ctx, btlUnit_t *target )
     btlEffectEntry_t entry;
     s32 id;
 
-    func_800641E0( 0x1F );
+    Snd_Play( 0x1F );
     entry.flags = 2;
     entry.unk_1 = 0x61;
     entry.move.from = Btl_GetUnitMove( target )->pos;
@@ -348,7 +348,7 @@ Command callback
 */
 void func_8017CDE4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    func_800641E0( 0x1D );
+    Snd_Play( 0x1D );
     func_800A2194( ctx, target, 0x10, 3, 0x10, 0x66, 0x66 );
     func_800889E8( ctx, 0x20, 6 );
     Btl_ReturnLight( ctx, 0x20 );
@@ -414,7 +414,7 @@ Command callback: light 0 at (0x1000, 0, 0), effects 0x3E9 and 0x3E8 on target
 */
 s32 func_8017D040( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    func_800641E0( 9 );
+    Snd_Play( 9 );
     func_8017C608( 0x1000, 0, 0 );
     func_8017CAAC( ctx, target, 0, 0, 4 );
     func_800A2194( ctx, target, 0x10, 1, 5, 0x50, 0x51 );
@@ -449,7 +449,7 @@ void func_8017D104( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     D_80180B7C.toLift = 0;
     func_8017C0AC( ctx, unit, target );
     func_800A1C3C( ctx, target, unit );
-    func_800641E0( 0x1F );
+    Snd_Play( 0x1F );
 }
 
 /*
@@ -1056,7 +1056,7 @@ s32 func_8017E5C8( btlCtx_t *ctx, btlEffect_t *rec )
         if ( live ) {
             D_80180B5C++;
             if ( loud && D_80180B5C % 12 == 0 ) {
-                func_800641E0( 0x1B );
+                Snd_Play( 0x1B );
             }
         } else {
             rec->step = 0;

@@ -92,7 +92,7 @@ s32 func_8017C170( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.move.frames = ( func_80071AF4( unit ) + 0xA00 ) / 64;
     entry.move.ease = entry.move.to.vx / 64;
     func_800A1C6C( ctx, 0x12E, 1, &entry );
-    func_800641E0( 5 );
+    Snd_Play( 5 );
     return 0;
 }
 

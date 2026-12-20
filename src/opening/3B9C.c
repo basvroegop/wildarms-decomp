@@ -1,8 +1,8 @@
 // 3B9C.c -- the opening program: main and the movie player around it; placeholder unit name (R7)
 // SCUS_946.08 starts this program. It plays the opening movies from the CD (the PsyQ movie
 // sample's player, TUTO0.C) and shows the title over its images from OP0.BIN. START loads the
-// program file D_800D2EA4[1] to 0x80011420 and runs it through Exec; a button combination leaves
-// through LoadExec of MAINMENU, or through the BIOS reset (func_80022920).
+// program file WILDARMS.EXE to 0x80011420 and runs it through Exec; a button combination leaves
+// through LoadExec of MAINMENU, or through the BIOS reset (Sys_Reset).
 // Main's 11BCC (the system start-up and shut-down) is linked right after it. This file's .sdata
 // has the layout of 10770's. The small functions at its start stand in for main's functions;
 // those that the units it shares with main call carry main's names (reports/units.md, section 9).
@@ -33,10 +33,10 @@ char            D_80176800[] = "OP0";
 s32             D_80176804 = 0;
 s32             D_80176808 = 0;
 
-u8                  D_800D2C4E;     /* .sbss commons: this unit reaches them through $gp */
+u8                  sysFlags;     /* .sbss commons: this unit reaches them through $gp */
 s32                 D_800D2C50;
-u8                  D_800D2C7A;
-u8                  D_800D2C7B;
+u8                  sndFlags;
+u8                  cdAudio;
 volatile u32        D_800D300C;     // volatile: two loads in one argument list (Menu_RunMainMenu)
 s32                 D_80176858;     // 3B9C's own .sbss, still asm: a tentative definition so far
 u8                  *D_8017691C;
@@ -182,7 +182,7 @@ void func_80143408( void )
     D_801CF5E8[0].draw.dfe = D_801CF5E8[1].draw.dfe = 0;
     D_801CF5E8[0].draw.isbg = D_801CF5E8[1].draw.isbg = 1;
     D_801CF5E8[0].disp.isinter = D_801CF5E8[1].disp.isinter = 1;
-    func_800228D4();
+    Sys_ClearVram();
 }
 
 /*
@@ -212,10 +212,10 @@ void func_801435DC( void )
     RECT    rect;
 
     setRECT( &rect, 960, 256, 64, 256 );
-    func_80064958( &rect, D_80140004 + IMAGE_CLUT_SIZE );
+    Sys_LzLoadImage( &rect, D_80140004 + IMAGE_CLUT_SIZE );
     setRECT( &rect, 960, 256, 16, 16 );
     LoadImage( &rect, (u_long *)D_80140004 );
-    func_800646E0( 960, 256 );
+    Sys_SetFontPage( 960, 256 );
 }
 
 /*
@@ -228,7 +228,7 @@ Starts movie id
 void func_80143668( s32 id )
 {
     D_800D2C50 = 0x80;
-    func_80145974( &D_800D2D88[id], D_8015F4E8[id], id );
+    func_80145974( &streamLocs[id], D_8015F4E8[id], id );
 }
 
 /*
@@ -340,24 +340,24 @@ void func_80143904( s32 fade, s32 arg1 )
 
     D_800D2C50 = 0;
     setRECT( &rect, 640, 0, 256, 480 );
-    func_80064958( &rect, D_80176934 + IMAGE_CLUT_SIZE );
+    Sys_LzLoadImage( &rect, D_80176934 + IMAGE_CLUT_SIZE );
     setRECT( &rect, 0, 483, 256, 1 );
     LoadImage( &rect, (u_long *)D_80176934 );
     setRECT( &rect, 896, 0, 64, 16 );
-    func_80064958( &rect, D_80176938 + IMAGE_CLUT_SIZE );
+    Sys_LzLoadImage( &rect, D_80176938 + IMAGE_CLUT_SIZE );
     setRECT( &rect, 0, 482, 256, 1 );
     LoadImage( &rect, (u_long *)D_80176938 );
     setRECT( &rect, 896, 16, 16, 48 );
-    func_80064958( &rect, D_8017693C + IMAGE_CLUT_SIZE );
+    Sys_LzLoadImage( &rect, D_8017693C + IMAGE_CLUT_SIZE );
     setRECT( &rect, 0, 481, 256, 1 );
     LoadImage( &rect, (u_long *)D_8017693C );
     setRECT( &rect, 960, 0, 64, 64 );
-    func_80064958( &rect, D_80176940 + IMAGE_CLUT_SIZE );
+    Sys_LzLoadImage( &rect, D_80176940 + IMAGE_CLUT_SIZE );
     setRECT( &rect, 0, 480, 256, 1 );
     LoadImage( &rect, (u_long *)D_80176940 );
     D_801769B8 = fade;
     D_801769BC = arg1;
-    func_80063B00( 0x80001 );
+    Snd_PlayMusic( 0x80001 );
     func_801433DC( 127 );
     D_80176A24 = 1;
     D_801769FC = 0;
@@ -431,10 +431,10 @@ Opens the VAB of OP0 and transfers it to the sound memory
 */
 void func_80143BD8( void )
 {
-    D_80120218[0] = SsVabOpenHead( D_80176A3C, -1 );
-    D_80120218[0] = SsVabTransBody( D_80176A30, D_80120218[0] );
+    vabIds[0] = SsVabOpenHead( D_80176A3C, -1 );
+    vabIds[0] = SsVabTransBody( D_80176A30, vabIds[0] );
     SsVabTransCompleted( SS_WAIT_COMPLETED );
-    D_800D2728 = 1;
+    vabCount = 1;
 }
 
 /*
@@ -446,7 +446,7 @@ Closes the VAB of func_80143BD8
 */
 void func_80143C38( void )
 {
-    SsVabClose( D_80120218[0] );
+    SsVabClose( vabIds[0] );
 }
 
 /*
@@ -488,7 +488,7 @@ INCLUDE_RODATA("asm/opening/nonmatchings/3B9C", D_80142064);
 //   Tried: statement order of the first block and of semi = 0, declaration order of the loop
 //   counters, a separate row/column pair for the search.
 //   Lane 66: sched1 moves semi = 0 (a pseudo that crosses calls, so free to move) down into the
-//   load delay of D_800D2C4E, wherever it stands in the first block; retail's store stays first,
+//   load delay of sysFlags, wherever it stands in the first block; retail's store stays first,
 //   so something in retail's source ties it there. In the search retail gives the hoisted
 //   invariants (&D_801DCAD0, the row) the lower registers and the counters k, l the higher:
 //   global-alloc ranks the counters lower in retail. Tried also: k counting down.
@@ -504,7 +504,7 @@ static u8 *const D_80142068[] = {
 main
 
 Plays the opening movies, then shows the title (four images of OP0, the button prompt that
-sparkles in, the logo and the frame) until START. START loads the program file D_800D2EA4[1]
+sparkles in, the logo and the frame) until START. START loads the program file WILDARMS.EXE
 to 0x80011420 and runs it through Exec. START with L1+L2+R1+R2+SELECT (START+SELECT while
 setting byte 7 has bit 0x2) leaves through LoadExec of MAINMENU, or through the BIOS reset. The
 button sequence D_8015F4F4 toggles a debug mode, in which the pad moves the logo's view
@@ -550,25 +550,25 @@ void main( void )
     s32             r;
 
     semi = 0;
-    D_800D2C4E = D_801767BC->unk_0;
-    D_800D2C7A = D_801767BC->unk_2;
-    D_800D2C7B = D_801767BC->unk_4;
+    sysFlags = D_801767BC->unk_0;
+    sndFlags = D_801767BC->unk_2;
+    cdAudio = D_801767BC->unk_4;
     D_8017691C = &D_801767BC->unk_3;
     D_80176920 = &D_801767BC->unk_5;
     D_80176930 = &D_801767BC->unk_6;
     D_80176928 = &D_801767BC->unk_7;
-    func_800227EC( 1, 0 );
+    Sys_Init( 1, 0 );
     ResetGraph( 0 );
-    func_80023220();
-    if ( D_800D2C4E & 0x80 ) {
+    Cd_InitFiles();
+    if ( sysFlags & SYSF_FILES ) {
         do {
             do {
-                func_80023448( &D_800D2EEC[8] );
-            } while ( func_800233B0( 0 ) < 0 );
-            func_8002356C( &D_800D2EEC[8], (u_long *)0x80080000, 0x40000 );
-        } while ( func_800233B0( 1 ) < 0 );
+                Cd_Seek( &sysFileIds[SYS_OP0] );
+            } while ( Cd_Wait( 0 ) < 0 );
+            Cd_Read( &sysFileIds[SYS_OP0], (u_long *)0x80080000, 0x40000 );
+        } while ( Cd_Wait( 1 ) < 0 );
     } else {
-        func_800236A0( D_80176800, D_8015F4C4, (void *)0x80080000, 0x40000 );
+        Cd_ReadHost( D_80176800, D_8015F4C4, (void *)0x80080000, 0x40000 );
     }
     D_80176934 = D_80142068[0];
     D_80176938 = D_80142068[1];
@@ -578,7 +578,7 @@ void main( void )
     D_80176A3C = D_80142068[5];
     D_80176A30 = D_80142068[6];
     func_80143BD8();
-    func_80062B40( 1, 1 );
+    Snd_SetupSfxTables( 1, 1 );
     func_80143408();
     func_801435DC();
     D_801769F4 = 0;
@@ -594,7 +594,7 @@ void main( void )
         } else {
             func_80143668( 2 );
         }
-    } else if ( *D_8017691C == 0 && !( *D_80176928 & 0x2 ) && *(u_long *)D_800D2D88 != 0 ) {
+    } else if ( *D_8017691C == 0 && !( *D_80176928 & 0x2 ) && *(u_long *)streamLocs != 0 ) {
         func_80143668( 0 );
     } else {
         func_80143904( 0, 255 );
@@ -622,7 +622,7 @@ void main( void )
                 *D_80176920 ^= 1;
             } else if ( code & 0x2 ) {
                 *D_80176928 ^= 1;
-                func_800228D4();
+                Sys_ClearVram();
                 func_80145AAC();
                 func_80143904( 0, 255 );
             }
@@ -678,7 +678,7 @@ void main( void )
         TransMatrix( &m, &trans );
         SetRotMatrix( &m );
         SetTransMatrix( &m );
-        func_8002EF2C();
+        Gfx_ClearVramQueue();
 
         if ( D_800D2C50 & 0x80 ) {
             mask = 1;
@@ -689,7 +689,7 @@ void main( void )
             case 1:
                 if ( func_80145B04() || ( D_801769F4 & PADstart ) ) {
                     func_801433DC( D_801769D4 );
-                    func_800228D4();
+                    Sys_ClearVram();
                     D_800D2C50++;
                 }
                 break;
@@ -716,11 +716,11 @@ void main( void )
             ot = D_801D2A50[buf];
             ClearOTagR( ot, 512 );
             prim = D_801D0BC8[buf];
-            if ( func_80063A84() >= 7 ) {
+            if ( Snd_StepXaTracks() >= 7 ) {
                 if ( *D_80176928 & 0x2 ) {
-                    func_80063B00( 0x80001 );
+                    Snd_PlayMusic( 0x80001 );
                 } else {
-                    if ( *(u_long *)D_800D2D88 == 0 ) {
+                    if ( *(u_long *)streamLocs == 0 ) {
                         *D_8017691C = 0;
                     }
                     D_800D2C50 = 1;
@@ -740,21 +740,21 @@ void main( void )
                         D_801769F4 = 0;
                         D_800D2C50 = 2;
                         *D_8017691C = 0;
-                        func_80063B00( 0x20000 );
-                        func_800641E0( 0 );
+                        Snd_PlayMusic( 0x20000 );
+                        Snd_Play( 0 );
                     }
                 }
             } else if ( ( D_801769F4 & PADselect ) && *D_80176920 && !*D_80176928 ) {
                 if ( *D_80176928 & 0x2 ) {
                     func_80143904( 0, 255 );
                 } else {
-                    if ( *(u_long *)D_800D2D88 == 0 ) {
+                    if ( *(u_long *)streamLocs == 0 ) {
                         *D_8017691C = 0;
                     } else {
                         *D_8017691C = 1;
                     }
                     D_800D2C50 = 101;
-                    func_80063B00( 0x20000 );
+                    Snd_PlayMusic( 0x20000 );
                 }
             }
             switch ( D_800D2C50 ) {
@@ -778,13 +778,13 @@ void main( void )
                 }
                 break;
             case 101:
-                func_80063B00( 0x20000 );
+                Snd_PlayMusic( 0x20000 );
                 if ( *D_8017691C == 0 && *D_80176928 == 0 ) {
                     D_800D2C50 = 2;
                     *D_8017691C = 1;
                 } else {
                     ResetGraph( 0 );
-                    func_800228D4();
+                    Sys_ClearVram();
                     mask = 0;
                     if ( ( *D_80176920 & 0x1 ) && ( D_80176A20 & ( PADL1 | PADR1 ) ) == ( PADL1 | PADR1 ) ) {
                         func_80143668( 2 );
@@ -798,22 +798,22 @@ void main( void )
                 D_800D2C50++;
                 break;
             case 3:
-                if ( func_80023448( &D_800D2EA4[1] ) ) {
+                if ( Cd_Seek( &exeFileIds[EXE_WILDARMS] ) ) {
                     D_800D2C50++;
                 }
                 break;
             case 4:
-                ret = func_80023314();
+                ret = Cd_Poll();
                 if ( ret < 0 ) {
                     D_800D2C50 = 3;
                 } else if ( ret == 0 ) {
-                    func_8002356C( &D_800D2EA4[1], (u_long *)0x80011420, 0x800 );
+                    Cd_Read( &exeFileIds[EXE_WILDARMS], (u_long *)0x80011420, 0x800 );
                     D_800D2C50++;
                 }
                 func_80143C60();
                 break;
             case 5:
-                ret = func_8002338C();
+                ret = Cd_SectorsLeft();
                 if ( ret < 0 ) {
                     D_800D2C50 = 3;
                 } else if ( ret == 0 ) {
@@ -825,22 +825,22 @@ void main( void )
                 func_80143C60();
                 break;
             case 6:
-                if ( func_800234C0( &D_800D2EA4[1], 0x800 ) ) {
+                if ( Cd_SeekAt( &exeFileIds[EXE_WILDARMS], 0x800 ) ) {
                     D_800D2C50++;
                 }
                 break;
             case 7:
-                ret = func_80023314();
+                ret = Cd_Poll();
                 if ( ret < 0 ) {
                     D_800D2C50 = 6;
                 } else if ( ret == 0 ) {
-                    func_8002356C( &D_800D2EA4[1], (u_long *)0x80011420, 0xCB000 );
+                    Cd_Read( &exeFileIds[EXE_WILDARMS], (u_long *)0x80011420, 0xCB000 );
                     D_800D2C50++;
                 }
                 func_80143C60();
                 break;
             case 8:
-                ret = func_8002338C();
+                ret = Cd_SectorsLeft();
                 if ( ret < 0 ) {
                     D_800D2C50 = 6;
                 } else if ( ret == 0 ) {
@@ -852,18 +852,18 @@ void main( void )
                 if ( func_80143C60() == 0 ) {
                     func_80143C38();
                     ResetGraph( 3 );
-                    func_80022878( 1, 0 );
+                    Sys_Quit( 1, 0 );
                     EnterCriticalSection();
                     Exec( &exec, 0, 0 );
                     ExitCriticalSection();
-                    func_800227EC( 1, 0 );
+                    Sys_Init( 1, 0 );
                     D_800D2C50 = 3;
                 }
                 break;
             }
             if ( !( D_800D2C50 & 0x80 ) && D_800D2C50 < 100 ) {
                 if ( *D_80176920 & 0x1 ) {
-                    func_800647A0( 216, 336, ot, prim, "DEBUG MODE %d", 0 );
+                    Sys_Print( 216, 336, ot, prim, "DEBUG MODE %d", 0 );
                 }
                 if ( D_800D2C50 == 0 ) {
                     if ( D_801769B8 >= 128 && D_801769FC < 128 ) {
@@ -991,7 +991,7 @@ void main( void )
                 setXY4( pp, 144, 216, 368, 216, 144, 272, 368, 272 );
                 addPrim( ot, pp );
                 func_8002F934();
-                func_8002EFC0();
+                Gfx_RunVramQueue();
                 D_800D300C = 1;
                 DrawSync( 0 );
             }
@@ -1014,13 +1014,13 @@ void main( void )
 quit:
     if ( *D_80176928 & 0x2 ) {
         ResetGraph( 3 );
-        func_80022878( 1, 0 );
+        Sys_Quit( 1, 0 );
         _96_init();
         LoadExec( "cdrom:\\MAINMENU.;1", 0x801FFFF0, 0 );
     } else {
         ResetGraph( 0 );
-        func_80022878( 1, 0 );
-        func_80022920();
+        Sys_Quit( 1, 0 );
+        Sys_Reset();
     }
 }
 

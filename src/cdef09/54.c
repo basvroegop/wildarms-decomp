@@ -35,7 +35,7 @@ s32 func_8017C07C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     btlEffect_t *effect;
     s32 id;
 
-    func_800641E0( 5 );
+    Snd_Play( 5 );
     entry.flags = 4;
     entry.unk_1 = 0x4E;
     entry.move.from = Btl_GetUnitMove( target )->pos;
@@ -62,7 +62,7 @@ Command callback
 */
 void func_8017C1BC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    func_800641E0( 0x20 );
+    Snd_Play( 0x20 );
     func_800A2194( ctx, target, 0x10, 1, 8, 0x7E, 0x3C );
     func_800A1C3C( ctx, target, unit );
 }
@@ -184,7 +184,7 @@ Command callback
 */
 void func_8017C6E8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    func_800641E0( 9 );
+    Snd_Play( 9 );
     func_800A2194( ctx, target, 0x10, 4, 4, 0x51, 0x51 );
     func_800A1C3C( ctx, target, unit );
 }
@@ -214,7 +214,7 @@ s32 func_8017C764( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         effect = &btlEffects[id];
         effect->timer = 0x80;
     }
-    func_800641E0( 0x22 );
+    Snd_Play( 0x22 );
     return 0;
 }
 
@@ -227,7 +227,7 @@ Command callback
 */
 void func_8017C878( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    func_800641E0( 0x22 );
+    Snd_Play( 0x22 );
     func_800A2ACC( ctx, target, 0x18, 0x18 );
 }
 
@@ -473,7 +473,7 @@ s32 func_8017D2B0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     if ( id >= 0 ) {
         btlEffectArgs[id].arg = func_80071B0C( func_80071B00( target ) ) / 256;
     }
-    func_800641E0( 5 );
+    Snd_Play( 5 );
     return 0;
 }
 
@@ -512,7 +512,7 @@ Command callback
 */
 void func_8017D468( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    func_800641E0( 9 );
+    Snd_Play( 9 );
     func_800A2470( ctx, target, 7, 2, 0xA );
     func_800A1C3C( ctx, target, unit );
 }
@@ -607,7 +607,7 @@ void func_8017D4D8( btlCtx_t *ctx, btlEffect_t *rec )
                 dxz = Btl_MoveLength( move );
                 dist = SquareRoot0( dy * dy + dxz * dxz );
                 model->view.scale.vy = ( dist << 12 ) / 100;
-                func_800641E0( 1 );
+                Snd_Play( 1 );
                 if ( !( move->left & 7 ) ) {
                     func_800A1BB0( ctx, 0, 0x3D, move->to, 0x7D00 );
                 }
@@ -621,7 +621,7 @@ void func_8017D4D8( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         if ( !live ) {
-            func_800641E0( 0x1D );
+            Snd_Play( 0x1D );
             func_800A1C3C( ctx, btlEffectArgs[rec - btlEffects].target, btlEffectArgs[rec - btlEffects].unit );
             func_8017C334( ctx, btlEffectArgs[rec - btlEffects].unit, btlEffectArgs[rec - btlEffects].target,
                            4, 0x66, 0, 1 );
@@ -1042,7 +1042,7 @@ void func_8017EDA8( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         if ( !live ) {
-            func_800641E0( 0x1D );
+            Snd_Play( 0x1D );
             func_800A2194( ctx, btlEffectArgs[rec - btlEffects].target, 0x10, 1, 2,
                            btlEffectArgs[rec - btlEffects].arg2, btlEffectArgs[rec - btlEffects].arg2 );
             func_800A1C3C( ctx, btlEffectArgs[rec - btlEffects].target, btlEffectArgs[rec - btlEffects].unit );
@@ -1116,7 +1116,7 @@ void func_8017F1B8( btlCtx_t *ctx, btlEffect_t *rec )
                 model->view.rot.vy = angle;
                 if ( entry->move.left > 0 ) {
                     if ( entry->move.left == 0x20 && i == 0 ) {
-                        func_800641E0( 0x1C );
+                        Snd_Play( 0x1C );
                         func_800A2194( ctx, btlEffectArgs[rec - btlEffects].target, 0x10, 3, 2,
                                        0x6D, 0x6D );
                         func_800A1C3C( ctx, btlEffectArgs[rec - btlEffects].target,

@@ -85,7 +85,7 @@ s32 func_80096504( menuWindow_t *win )
             unit->unk_F9 = win->cursor[0] + 1;
             switch ( win->cursor[0] ) {
             case 0:
-                func_800641E0( 1 );
+                Snd_Play( 1 );
                 switch ( id ) {
                 case CHAR_RUDY:
                     win->panel.rect.x = 640;
@@ -105,11 +105,11 @@ s32 func_80096504( menuWindow_t *win )
                     func_8007EE0C( win, menuState->slot, ch->equip[EQUIP_RUNE] - ITEM_FIRST_RUNE,
                                    0 );
                     result = WINR_CLOSE | WINR_ACTION;
-                    func_800641E0( 1 );
+                    Snd_Play( 1 );
                 } else {
                     unit->unk_F9 = 0;
                     unit->unk_FB = 0;
-                    func_800641E0( 3 );
+                    Snd_Play( 3 );
                 }
                 break;
             case 2:
@@ -117,7 +117,7 @@ s32 func_80096504( menuWindow_t *win )
                 case 0:
                     func_8007EB3C( win, menuState->slot, 2 );
                     result = WINR_CLOSE | WINR_ACTION;
-                    func_800641E0( 1 );
+                    Snd_Play( 1 );
                     break;
                 case 1:
                     win->panel.rect.x = 640;
@@ -125,23 +125,23 @@ s32 func_80096504( menuWindow_t *win )
                     // third argument (retail sets no $a2 for this call; decision A)
                     func_8007EA84( win, menuState->slot );
                     result = WINR_OPEN | 0x200 | 8;
-                    func_800641E0( 1 );
+                    Snd_Play( 1 );
                     break;
                 case 2:
                     if ( ch->equip[EQUIP_RUNE] >= 0 ) {
                         func_8007EE0C( win, menuState->slot, ch->equip[EQUIP_RUNE] - ITEM_FIRST_RUNE, 3 );
                         result = WINR_CLOSE | WINR_ACTION;
-                        func_800641E0( 1 );
+                        Snd_Play( 1 );
                     } else {
                         unit->unk_F9 = 0;
                         unit->unk_FB = 0;
-                        func_800641E0( 3 );
+                        Snd_Play( 3 );
                     }
                     break;
                 }
                 break;
             case 3:
-                func_800641E0( 1 );
+                Snd_Play( 1 );
                 switch ( id ) {
                 case 0:
                     win->panel.rect.x = 640;
@@ -159,7 +159,7 @@ s32 func_80096504( menuWindow_t *win )
                 break;
             }
         } else {
-            func_800641E0( 3 );
+            Snd_Play( 3 );
         }
         break;
     case 2:

@@ -77,7 +77,7 @@ void Btl_AnimateObj( s32 id, btlCtx_t *ctx )
     if ( obj->anim.next != obj->anim.loaded ) {
         obj->anim.loaded = obj->anim.next;
         if ( id < 3 ) {
-            func_80064DA8( (s32 *)func_8006760C( 2, obj->anim.next + obj->anim.unk_19 ),
+            Sys_LzExpand( (s32 *)func_8006760C( 2, obj->anim.next + obj->anim.unk_19 ),
                            ctx->animBufs[id], 0 );
             obj->anim.file = ctx->animBufs[id];
         } else if ( id == 11 ) {

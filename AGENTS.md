@@ -252,6 +252,13 @@ modules en alle workers:
   `LIGHTF_*`/`LIGHTH_*`, `GROUP_PARTY`, `OBJF_*`, `LSF_*`, `MDLF_*`, `AOF_*`, `SPAWNF_*`. Een global die al een regel
   met grootte heeft (`D_x = 0x...; // size:..`), wordt op die regel hernoemd; een tweede regel op hetzelfde adres laat
   `make split` falen.
+- **Naamronde 113 (2026-12-20): de systeemlaag.** Bestanden en CD (123A8: `Cd_*`, `fileLocs`, `fileIds`, de views per
+  groep; `FILE_*`/`EXE_*`/`SYS_*`/`BIN_*` volgen de bestandslijst van boot, `SYSF_*` de startvlaggen die boot zet), geluid
+  (51BE4: `Snd_*`, `sndTrack_t`, `sndXa_t`, `sndSfx_t`; `SND_*`, `TRACKF_*`, `SNDF_*` uit de opties "SE"/"BGM"), de
+  opstart (11BCC), printer en LZSS (53710, 53D38) als `Sys_*`, de VRAM-wachtrij van 1E30C (`Gfx_*`, `VRAMQ_*`) en
+  UT0.OVR (`Card_*`, `cardFile_t`, `cardSave_t`, `saveData_t`, `CARD_*`/`CARDEV_*`; de twee editors als `Menu_*`, naar
+  hun titels "Icon"/"Window"). `cardHeader_t` volgt de `_CARD`-namen van de samples en blijft een `guess:`. Gedeelde
+  units: de namen gelden ook in `symbols.boot.txt`/`symbols.opening.txt`.
 - **Lay-out:** K&R-accolades, 4 spaties, max. 100 kolommen, `/* ===== Naam ===== */`-banners (R33), en elke unit
   begint met `// unit.c -- doel` (R32).
 - **Regelinformatie (R23):** de retail-binary heeft geen debugdata en er zijn geen `assert`/`__LINE__`-strings.

@@ -333,7 +333,7 @@ the record is freed otherwise
 void func_8003EFF0( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
     if ( D_800D2E20 < 8 ) {
-        func_800641C0( 10, D_800D2FD8 );
+        Snd_PlayPanned( 10, D_800D2FD8 );
         rec->unk_64 = 0;
         D_800D2E20++;
         Fld_InitAnim( &rec->unk_0, 0x25A, 2, 0, 0, 1 );
@@ -404,7 +404,7 @@ void func_8003F0B0( unk8012DEA8_t *rec )
             Fld_InitAnim( anim, 0x25A, 3, 0, 0, 1 );
             body->y = -0x100;
             func_8002C0F8( anim, -8, -1, NULL );
-            func_800641C0( 9, anim->pos.vx );
+            Snd_PlayPanned( 9, anim->pos.vx );
             i = 0;
             for ( ;; ) {
                 i = func_8003A130( body, i );
@@ -1467,7 +1467,7 @@ void func_80041AE8( unk8012DEA8_t *rec )
                             moved = 1;
                             rec->unk_68 = 2;
                             D_800D2F18 = 2;
-                            func_800641C0( 0x10, place->body.x - layer->scrollX
+                            Snd_PlayPanned( 0x10, place->body.x - layer->scrollX
                                                  - viewW / 2 );
                         }
                         if ( ( actor->flags & 0x4000000 ) && D_8012D108.unk_0 == NULL ) {
@@ -1490,7 +1490,7 @@ void func_80041AE8( unk8012DEA8_t *rec )
                 if ( moved ) {
                     Fld_SpawnEffect( 1, 0x25A, 0x24, place->body.x, place->body.z,
                                    place->body.y, -1, place->body.layer, -1 );
-                    func_800641C0( 0x29, place->body.x - layer->scrollX - viewW / 2 );
+                    Snd_PlayPanned( 0x29, place->body.x - layer->scrollX - viewW / 2 );
                 }
                 sx = ( place->body.x - layer->scrollX - viewW / 2 ) * scaleX;
                 sy = ( place->body.z - layer->scrollY - viewH / 2 ) * scaleY;
@@ -1838,10 +1838,10 @@ void func_800428E0( fldBody_t *body, fldActor_t *actor, s32 kind )
         Fld_SpawnEffect( 1, 0x25A, frames, x, z, body->y - ( height << 5 ), -1, body->layer, id );
     }
     if ( D_800D2E24 >= 0 ) {
-        func_800641C0( D_800D2E24, actor->body.x - actor->layer->scrollX - viewW / 2 );
+        Snd_PlayPanned( D_800D2E24, actor->body.x - actor->layer->scrollX - viewW / 2 );
         D_800D2E24 = -1;
     } else if ( sound != 0 ) {
-        func_800641C0( sound, actor->body.x - actor->layer->scrollX - viewW / 2 );
+        Snd_PlayPanned( sound, actor->body.x - actor->layer->scrollX - viewW / 2 );
     }
     if ( actor->def->unk_C >= 0 && !( actor->flags & 0x80000000 ) ) {
         func_8003B964( actor, x, z, actor->body.y - 0x200, body->layer, 0 );

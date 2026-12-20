@@ -89,7 +89,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                     Btl_CamFollowUnit( ctx, unit );
                     func_80079AA8( ctx, &unit->move.to, 0x20 );
                 }
-                func_800641E0( 0x16 );
+                Snd_Play( 0x16 );
             }
             break;
         case 2:
@@ -102,7 +102,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                     } else {
                         unit->step += 2;
                     }
-                    func_800641E0( 0x20 );
+                    Snd_Play( 0x20 );
                 }
             }
             break;
@@ -409,7 +409,7 @@ func_8008EEBC
 s32 func_8008EEBC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( unit->step == 0 ) {
-        func_800641E0( 0x180000 );
+        Snd_Play( 0x180000 );
     }
     return D_800C9C74[unit->cmd->action]( ctx, unit, obj );
 }

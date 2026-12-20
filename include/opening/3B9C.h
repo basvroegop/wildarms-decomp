@@ -10,7 +10,7 @@
 #include <libpress.h>
 #include <libsnd.h>
 // The objects opening shares with WILDARMS.EXE keep main's declarations: the system flags and
-// settings (D_800D2C4E, D_800D2C50, D_800D2C7A, D_800D2C7B, D_800D300C), the LZSS ring buffer
+// settings (sysFlags, D_800D2C50, sndFlags, cdAudio, D_800D300C), the LZSS ring buffer
 // D_800D2540 and the texture window D_800D2548 (3B9C's .sdata has the layout of 10770's), and
 // the objects of the units linked into this program
 #include "main/10770.h"
@@ -22,7 +22,7 @@
 #include "main/53D38.h"         // the LZSS expander
 
 // The CLUT at the start of each image block in the rodata: 256 colours of 16 bits, followed by
-// the LZSS-compressed image (func_80064958)
+// the LZSS-compressed image (Sys_LzLoadImage)
 #define IMAGE_CLUT_SIZE         0x200
 
 // The movie player is the PsyQ movie sample's (psyq/addons/cd/MOVIE/TUTO0.C), function for

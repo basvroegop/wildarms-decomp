@@ -295,7 +295,7 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
             n = n * 10 + ( TEXT_POS( line )[i] - '0' );
         }
         line->pos += 4;
-        func_800641E0( n );
+        Snd_Play( n );
         break;
     case 17:
         n = TEXT_POS( line )[1] - '0';
@@ -461,13 +461,13 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
         if ( code == 2 ) {
             // RULE-EXCEPTION: R30, retail keeps the number text in str's register (a num local
             // moves 19 words)
-            str = func_80064330( D_8010DFB8.unk_0[n].n, 10 );
+            str = Sys_IntToStr( D_8010DFB8.unk_0[n].n, 10 );
         }
         if ( code == 3 ) {
-            str = func_800643BC( D_8010DFB8.unk_0[n].n, 10 );
+            str = Sys_UIntToStr( D_8010DFB8.unk_0[n].n, 10 );
         }
         if ( code == 4 ) {
-            str = func_800643BC( D_8010DFB8.unk_0[n].n, 16 );
+            str = Sys_UIntToStr( D_8010DFB8.unk_0[n].n, 16 );
         }
         for ( i = 0; *str != '\0'; i++ ) {
             D_8012F310[i] = *str++;
@@ -815,7 +815,7 @@ s32 Menu_DrawText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
     Menu_SetGlyphLayout( flags );
     // the arms differ in type (u8 * and char *): retail builds the pointer in one register,
     // which GCC does only for such a mixed conditional
-    func_8002EF54( flags << 4 | 3, x, y, max, stop, str ? str : D_800D2564 );
+    Gfx_QueueVram( flags << 4 | VRAMQ_TEXT, x, y, max, stop, str ? str : D_800D2564 );
     for ( i = 0; i < max; i++ ) {
         printable = Menu_ReadChar( str, &len, &code );
         if ( *str ) {
@@ -927,13 +927,13 @@ s32 Menu_LoadText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
                 D_8010EB10[D_800D264C++] = str;
                 str = (u8 *)D_8012F310;
                 if ( code == 2 ) {
-                    num = func_80064330( ( D_8010DFB8.unk_0 + len )->n, 10 );
+                    num = Sys_IntToStr( ( D_8010DFB8.unk_0 + len )->n, 10 );
                 }
                 if ( code == 3 ) {
-                    num = func_800643BC( ( D_8010DFB8.unk_0 + len )->n, 10 );
+                    num = Sys_UIntToStr( ( D_8010DFB8.unk_0 + len )->n, 10 );
                 }
                 if ( code == 4 ) {
-                    num = func_800643BC( ( D_8010DFB8.unk_0 + len )->n, 16 );
+                    num = Sys_UIntToStr( ( D_8010DFB8.unk_0 + len )->n, 16 );
                 }
                 // RULE-EXCEPTION: R30, retail counts the copy in the register of the
                 // Menu_ReadChar result (a j of its own moves 8 words)
@@ -2513,7 +2513,7 @@ void Menu_Printf( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
     clut = getClut( 960, D_800C75C8[colour] + 256 );
     p = (u8 *)D_8012D2B0;
     va_start( args, fmt );
-    func_8006440C( (char *)p, fmt, args );
+    Sys_VSprintf( (char *)p, fmt, args );
     sprt = D_800D2DB4;
     x0 = gameSettings.screenX + ( drawPanel->rect.x + x );
     y0 = gameSettings.screenY + ( drawPanel->rect.y + y );

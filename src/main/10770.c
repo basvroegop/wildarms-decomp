@@ -24,18 +24,18 @@ char            D_800D2578[] = ".OVR";
 
 s16 D_800D2C38;                     /* .sbss commons: this unit reaches them through $gp */
 s32 D_800D2C50;
-u8  D_800D2C4E;
+u8  sysFlags;
 u8  D_800D2C4F;
 s32 D_800D2EE8;
 s32 saverIdle;
 u8  worldMode;
 s16 worldRegion;
 s16 currentRect;
-u8  D_800D2C7A;
-u8  D_800D2C7B;
+u8  sndFlags;
+u8  cdAudio;
 u8  D_800D2C5C;
 u8  D_800D2CAB;
-u8  D_800D2C86;
+u8  demoMode;
 u8  D_800D2C7C;
 u8  D_800D2C68;
 s16 D_800D2D50;
@@ -78,7 +78,7 @@ void func_800213B8( void )
 func_800213D8
 
 The VSync callback: takes the horizontal-sync count and counts the VSync, runs the sound timers
-(func_80063804), counts the play time and, with the settings' screenSaver on, saverIdle up to saverDelay;
+(Snd_Tick), counts the play time and, with the settings' screenSaver on, saverIdle up to saverDelay;
 unless D_8012D228's flag 0x80 is set, puts the mouse back (flag 0x2) and reads the mouse of each
 port whose controller is one (type 0x12), setting flag 0x1
 ================
@@ -90,7 +90,7 @@ void func_800213D8( void )
     D_801322B8.unk_10 = GetRCnt( RCntCNT1 );
     D_801322B8.unk_0++;
     D_801322B8.unk_8++;
-    func_80063804();
+    Snd_Tick();
     if ( D_800D2C38 == 0 && !( D_800D2C50 & 0x80000004 ) && gameState.playTime <= 0x14996FE ) {
         gameState.playTime++;
     }
@@ -217,13 +217,13 @@ func_8002184C
 */
 void func_8002184C( void )
 {
-    func_800227EC( 0, D_800D2C4F );
+    Sys_Init( 0, D_800D2C4F );
     ResetGraph( 0 );
     func_8002298C();
     func_800255C0();
     func_80021390();
     func_800215B0();
-    func_800646E0( 960, 256 );
+    Sys_SetFontPage( 960, 256 );
 }
 
 /*
@@ -233,14 +233,14 @@ func_800218A4
 */
 void func_800218A4( void )
 {
-    func_80023220();
+    Cd_InitFiles();
     func_80023754();
     func_80023A28();
     func_80023C3C();
     func_80023FA8();
-    func_80062924();
+    Snd_OpenVabs();
     func_8002423C();
-    func_80062EF8();
+    Snd_InitTables();
     func_80066330();
 }
 
@@ -298,7 +298,7 @@ void func_8002198C( void )
         // fall through
     case 2:
         if ( D_800D2DD0 & 2 ) {
-            result = func_80023314();
+            result = Cd_Poll();
         } else {
             result = 0;
         }
@@ -315,10 +315,10 @@ void func_8002198C( void )
         break;
     case 4:
         if ( D_800D2DD0 & 2 ) {
-            func_80063B00( 0x10000 );
+            Snd_PlayMusic( 0x10000 );
             func_800242AC();
             do {
-                result = func_8002338C();
+                result = Cd_SectorsLeft();
             } while ( result > 0 );
         } else {
             result = 0;
@@ -331,8 +331,8 @@ void func_8002198C( void )
         // fall through
     case 5:
         if ( D_800D2DD0 & 2 ) {
-            func_80063B00( 0x20000 );
-            func_80062E5C();
+            Snd_PlayMusic( 0x20000 );
+            Snd_CloseMapVabs();
             func_800246CC();
             func_8004BD4C();
             func_800247AC( 0 );
@@ -350,22 +350,22 @@ void func_8002198C( void )
             D_800D2C5E = 0;
             break;
         }
-        if ( D_800D2C4E & 1 ) {
+        if ( sysFlags & 1 ) {
             func_80050DC0( 0x1FF );
         } else {
             func_80050E04( 0x1FF );
         }
-        if ( D_800D2C86 & 1 ) {
+        if ( demoMode & 1 ) {
             func_80050DC0( 0x1FD );
         } else {
             func_80050E04( 0x1FD );
         }
-        if ( D_800D2C86 & 2 ) {
+        if ( demoMode & 2 ) {
             func_80050DC0( 0x1FC );
         } else {
             func_80050E04( 0x1FC );
         }
-        if ( D_800D2C86 != 0 ) {
+        if ( demoMode != 0 ) {
             D_800D2D50 = 9;
         } else {
             D_800D2D50 = 98;
@@ -393,7 +393,7 @@ void func_8002198C( void )
         D_800D2C7C = 0;
         D_800D2DD0 = 0;
         D_800D2DE0 = 0;
-        func_80063B00( 0x2000 );
+        Snd_PlayMusic( 0x2000 );
         func_800500F4( 0, -1, (fldActor_t *)-1 );
         break;
     }
@@ -403,12 +403,12 @@ void func_8002198C( void )
 ================
 func_80021D14
 
-Sets D_800D2C4E bit 0x10 and returns to the setjmp in main
+Sets sysFlags bit 0x10 and returns to the setjmp in main
 ================
 */
 void func_80021D14( void )
 {
-    D_800D2C4E |= 0x10;
+    sysFlags |= 0x10;
     longjmp( mainJmpBuf, 0 );
 }
 
@@ -430,14 +430,14 @@ void main( void )
     s32     state;
     s32     i;
 
-    D_800D2C4E = D_800D2544->unk_0;
+    sysFlags = D_800D2544->unk_0;
     gameState.unk_6 = D_800D2544->unk_1;
-    D_800D2C7A = D_800D2544->unk_2;
+    sndFlags = D_800D2544->unk_2;
     D_800D2C4F = D_800D2544->unk_3;
-    D_800D2C7B = D_800D2544->unk_4;
+    cdAudio = D_800D2544->unk_4;
     D_800D2C5C = D_800D2544->unk_5;
     D_800D2CAB = D_800D2544->unk_6;
-    D_800D2C86 = D_800D2544->unk_7;
+    demoMode = D_800D2544->unk_7;
     if ( D_800D2C4F ) {
         gameState.unk_6 = 76;
     }
@@ -491,9 +491,9 @@ void main( void )
         ot[4] = root;
         ClearOTagR( root, 10 );
         func_8002198C();
-        func_80063A84();
+        Snd_StepXaTracks();
         func_80022E0C( D_80104F00.unk_8 );
-        func_8002EF2C();
+        Gfx_ClearVramQueue();
         func_80054A9C();
         Menu_BeginFrame();
         func_8002B7AC();
@@ -512,10 +512,10 @@ void main( void )
                 if ( state != 0 ) {
                     if ( state == 1 ) {
                         if ( D_800D2C4F == 0 ) {
-                            if ( ( padHeld & 0x40 ) || ( D_800D2C4E & 0x10 ) ) {
+                            if ( ( padHeld & 0x40 ) || ( sysFlags & 0x10 ) ) {
                                 func_80025130( 9, 0, 0 );
                             }
-                            D_800D2C4E &= ~0x10;
+                            sysFlags &= ~0x10;
                         }
                         D_800D2C7C++;
                     } else if ( state == 2 ) {
@@ -600,8 +600,8 @@ void main( void )
         func_800215D8();
         DrawSync( 0 );
         D_801322B8.unk_24 = 1;
-        func_80065010();
-        func_8002EFC0();
+        Sys_LzStepStream();
+        Gfx_RunVramQueue();
         VSync( D_800D3024 );
         func_8006656C( root, D_80104F00.unk_8 );
         func_800667CC();
@@ -612,11 +612,11 @@ void main( void )
         D_801322B8.unk_24 = 0;
         DrawOTag( root + 9 );
     }
-    func_80062FE4();
+    Snd_CloseVabs();
     func_800213B8();
-    if ( D_800D2C86 & 0x2 ) {
+    if ( demoMode & 0x2 ) {
         ResetGraph( 3 );
-        func_80022878( 0, D_800D2C4F );
+        Sys_Quit( 0, D_800D2C4F );
         _96_init();
         LoadExec( "cdrom:\\MAINMENU.;1", 0x801FFFF0, 0 );
     } else {
@@ -628,7 +628,7 @@ void main( void )
 ================
 func_80022684
 
-While D_800D2C4E has 0x22: prints the debug line (the position at gameState.leader, the
+While sysFlags has 0x22: prints the debug line (the position at gameState.leader, the
 actor's id) over the whole screen, then the overlays of Btl_PrintCamera and func_800A72C0
 ================
 */
@@ -641,13 +641,13 @@ void func_80022684( u_long *ot, void *prim )
 
     game = &gameState;
     pos = game->leader;
-    if ( D_800D2C4E & 0x22 ) {
+    if ( sysFlags & 0x22 ) {
         if ( !( D_800D2C50 & 0x60000000 ) ) {
             id = 0;
             if ( pos->touched != 0 ) {
                 id = Fld_GetActor( pos->touched - 1 )->def->unk_A;
             }
-            prim = func_800647A0( 0, 12, ot, prim, "%2d (%04X,%04X)%2d %3d(%3d)\n",
+            prim = Sys_Print( 0, 12, ot, prim, "%2d (%04X,%04X)%2d %3d(%3d)\n",
                                   worldMode ? worldRegion : currentRect, pos->body.x, pos->body.z,
                                   game->player->dir, pos->touched, id );
             setRECT( &rect, 0, D_80104F00.unk_8 * gameSettings.screenH, gameSettings.screenW,

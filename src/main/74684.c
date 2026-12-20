@@ -153,9 +153,9 @@ s32 func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->step++;
             func_8006DCA0( ctx, unit->objId, 1, 4 );
             if ( unit->def->unk_2C[0][6] >= 0x39 && unit->def->unk_2C[0][6] < 0x44 ) {
-                func_800641E0( unit->def->unk_2C[0][6] );
+                Snd_Play( unit->def->unk_2C[0][6] );
             }
-            func_800641E0( 0x180000 );
+            Snd_Play( 0x180000 );
             break;
         case 1:
             if ( !func_8008E11C( obj, frames[0] ) ) {
@@ -167,7 +167,7 @@ s32 func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 Btl_CamFollowUnit( ctx, unit );
                 func_80079AA8( ctx, &unit->move.to, 32 );
             }
-            func_800641E0( 0x16 );
+            Snd_Play( 0x16 );
             break;
         case 2:
             Btl_StepMove( &unit->move );
@@ -179,7 +179,7 @@ s32 func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 break;
             }
             func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
-            func_800641E0( 0x20 );
+            Snd_Play( 0x20 );
             func_8007188C( ctx, unit );
             break;
         case 3:
@@ -208,9 +208,9 @@ s32 func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->step++;
             func_8006DCA0( ctx, unit->objId, 1, 4 );
             if ( unit->def->unk_2C[0][6] >= 0x39 && unit->def->unk_2C[0][6] < 0x44 ) {
-                func_800641E0( unit->def->unk_2C[0][6] );
+                Snd_Play( unit->def->unk_2C[0][6] );
             }
-            func_800641E0( 0x180000 );
+            Snd_Play( 0x180000 );
             break;
         case 1:
             if ( !func_8008E11C( obj, frames[0] ) ) {
@@ -256,7 +256,7 @@ s32 func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             } else {
                 func_80080F44( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             }
-            func_800641E0( 0x20 );
+            Snd_Play( 0x20 );
             func_8007188C( ctx, unit );
             break;
         case 6:
@@ -278,9 +278,9 @@ s32 func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->step++;
             func_8006DCA0( ctx, unit->objId, 1, 4 );
             if ( unit->def->unk_2C[0][6] >= 0x39 && unit->def->unk_2C[0][6] < 0x44 ) {
-                func_800641E0( unit->def->unk_2C[0][6] );
+                Snd_Play( unit->def->unk_2C[0][6] );
             }
-            func_800641E0( 0x180000 );
+            Snd_Play( 0x180000 );
             break;
         case 1:
         case 2:
@@ -298,7 +298,7 @@ s32 func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 break;
             }
             func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
-            func_800641E0( 0x20 );
+            Snd_Play( 0x20 );
             break;
         case 5:
             if ( obj->anim.flags & 0x1 ) {
@@ -454,7 +454,7 @@ s32 func_80085EA8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         if ( target->cmd->kind == 1 || target->cmd->kind == 5 ) {
             if ( unit->def->unk_2C[0][7] >= 0x3A && unit->def->unk_2C[0][7] < 0x44 ) {
-                func_800641E0( unit->def->unk_2C[0][7] );
+                Snd_Play( unit->def->unk_2C[0][7] );
             }
             if ( target->cmd->kind == 5 ) {
                 unit->step = 11;
@@ -764,8 +764,8 @@ s32 func_80086880( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             } else {
                 unit->step = 1;
                 func_80079824( ctx, unit );
-                func_80063B00( 0x20000 );
-                func_800641E0( 0x180000 );
+                Snd_PlayMusic( 0x20000 );
+                Snd_Play( 0x180000 );
             }
             break;
         }
@@ -794,7 +794,7 @@ s32 func_80086880( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->step = 11;
             obj->shadow &= ~0x1;
             obj->view.heading = 0;
-            func_800641E0( 0x34 );
+            Snd_Play( 0x34 );
         }
         D_8010DFB8.unk_194++;
         break;
@@ -838,14 +838,14 @@ s32 func_80086880( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 8:
         unit->step++;
         func_8006DCA0( ctx, unit->objId, unit->unk_18C - 1, 4 );
-        func_800641E0( 0x34 );
+        Snd_Play( 0x34 );
         break;
     case 9:
         if ( obj->anim.flags & 0x1 ) {
             unit->step = 11;
             obj->shadow &= ~0x1;
             obj->view.heading = 0;
-            func_800641E0( 0x34 );
+            Snd_Play( 0x34 );
         }
         break;
     case 11:
@@ -1048,7 +1048,7 @@ s32 func_80087520( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( D_80104C88.unk_0 == 0 ) {
             unit->step++;
             func_80070600( unit, unit->stateBits, 9 );
-            func_800641E0( 0x44 );
+            Snd_Play( 0x44 );
         }
         break;
     case 2:

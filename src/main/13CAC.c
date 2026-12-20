@@ -59,7 +59,7 @@ RECT D_800D2CA0;
 ================
 func_800248CC
 
-With D_800D2C68 set: unpacks resource -7 (func_80064DA8), sets up the layers again
+With D_800D2C68 set: unpacks resource -7 (Sys_LzExpand), sets up the layers again
 (Fld_LoadLayers) and, when there is one, the D_800D2630 entry (func_8004CC68, func_8004CDD0);
 then func_80050354( 0 )
 ================
@@ -71,7 +71,7 @@ void func_800248CC( void )
 
     if ( D_800D2C68 ) {
         src = func_80025440( -7 );
-        func_80064DA8( src, func_80025208( -7 ), 0 );
+        Sys_LzExpand( src, func_80025208( -7 ), 0 );
         Fld_LoadLayers();
         n = func_8004CF6C();
         if ( n >= 0 ) {
@@ -86,21 +86,21 @@ void func_800248CC( void )
 ================
 func_80024950
 
-On flag 0x20000000: loads resource -3 again, from the CD (file D_800D2EEC[5 + which], 0x7000
+On flag 0x20000000: loads resource -3 again, from the CD (UT0.BIN, UT1.BIN or UT2.BIN, 0x7000
 bytes for which 0, else 0x2000) or by copying it from resource -3, -13 or -14
 ================
 */
 void func_80024950( s32 flag, s32 which )
 {
     if ( flag == 0x20000000 ) {
-        if ( D_800D2C4E & 0x80 ) {
+        if ( sysFlags & SYSF_FILES ) {
             do {
                 do {
-                    func_80023448( &D_800D2EEC[which + 5] );
-                } while ( func_800233B0( 0 ) < 0 );
-                func_8002356C( &D_800D2EEC[which + 5], func_80025208( -3 ),
+                    Cd_Seek( &sysFileIds[which + SYS_UT0] );
+                } while ( Cd_Wait( 0 ) < 0 );
+                Cd_Read( &sysFileIds[which + SYS_UT0], func_80025208( -3 ),
                                which ? 0x2000 : 0x7000 );
-            } while ( func_800233B0( 1 ) < 0 );
+            } while ( Cd_Wait( 1 ) < 0 );
             return;
         }
         switch ( which ) {
@@ -152,42 +152,42 @@ void func_80024C40( s32 flag )
             D_8010DFB8.unk_190 = 0;
             do {
                 func_8002425C();
-                while ( ( i = func_80023314() ) > 0 ) {
+                while ( ( i = Cd_Poll() ) > 0 ) {
                 }
                 if ( i != 0 ) {
                     continue;
                 }
                 func_800242AC();
-                while ( ( i = func_8002338C() ) > 0 ) {
+                while ( ( i = Cd_SectorsLeft() ) > 0 ) {
                 }
             } while ( i != 0 );
-            func_80063B00( 0x18000 );
+            Snd_PlayMusic( 0x18000 );
             func_800246CC();
             func_8004BBE4();
-            func_80062E5C();
+            Snd_CloseMapVabs();
             func_800247AC( 0 );
             func_8002FAA8();
         } else {
             do {
                 func_80024560();
-                while ( ( i = func_80023314() ) > 0 ) {
+                while ( ( i = Cd_Poll() ) > 0 ) {
                 }
                 if ( i != 0 ) {
                     continue;
                 }
                 func_800245BC();
-                while ( ( i = func_8002338C() ) > 0 ) {
+                while ( ( i = Cd_SectorsLeft() ) > 0 ) {
                 }
             } while ( i != 0 );
-            func_80063B00( 0x4000 );
-            func_80063B00( 0x18000 );
+            Snd_PlayMusic( 0x4000 );
+            Snd_PlayMusic( 0x18000 );
             func_800247AC( 1 );
         }
         func_80023FA8();
         func_800248B8();
         func_800248CC();
-        func_80063B00( 0x20000 );
-        func_80063058();
+        Snd_PlayMusic( 0x20000 );
+        Snd_ClearReverb();
         func_80024024();
         func_8002423C();
         Fld_PickLeaderAnim( &gameState, 0, 0 );
@@ -195,7 +195,7 @@ void func_80024C40( s32 flag )
         if ( fldLayers[1].flags & LAYERF_WINDOWS ) {
             Fld_RedrawWindows( &fldLayers[1] );
         }
-        func_80063B00( D_800D2D18 );
+        Snd_PlayMusic( D_800D2D18 );
         for ( i = 0; i < partySize; i++ ) {
             if ( gameState.chars[gameState.party.ids[i]].hp <= 0 ) {
                 gameState.chars[gameState.party.ids[i]].hp = 1;
@@ -219,8 +219,8 @@ func_80024F10
 */
 void func_80024F10( void )
 {
-    if ( D_800D2C4E & 0x80 ) {
-        func_80023448( D_800D2EDC );
+    if ( sysFlags & SYSF_FILES ) {
+        Cd_Seek( streamFileIds );
     }
 }
 
@@ -236,7 +236,7 @@ INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80024F48);
 ================
 func_80024F48
 
-Shuts the game down and runs another executable from the file D_800D2EA4 for good: its header
+Shuts the game down and runs another executable from the file exeFileIds for good: its header
 (0x800 bytes) to 0x801F8000, then the body to 0x80140000, OPENING.EXE's address; each read is
 retried until it succeeds. Never returns
 ================
@@ -245,34 +245,34 @@ void func_80024F48( void )
 {
     struct EXEC exec;
 
-    func_800228D4();
+    Sys_ClearVram();
     VSync( 0 );
-    func_80063B00( 0x20000 );
-    func_80062FE4();
+    Snd_PlayMusic( 0x20000 );
+    Snd_CloseVabs();
     func_800213B8();
     StopRCnt( RCntCNT1 );
     ResetGraph( 3 );
     for ( ;; ) {
-        func_80023448( D_800D2EA4 );
-        if ( func_800233B0( 0 ) < 0 ) {
+        Cd_Seek( exeFileIds );
+        if ( Cd_Wait( 0 ) < 0 ) {
             continue;
         }
-        func_8002356C( D_800D2EA4, (u_long *)0x801F8000, 0x800 );
-        if ( func_800233B0( 1 ) < 0 ) {
+        Cd_Read( exeFileIds, (u_long *)0x801F8000, 0x800 );
+        if ( Cd_Wait( 1 ) < 0 ) {
             continue;
         }
         memcpy( &exec, &( (struct XF_HDR *)0x801F8000 )->exec, sizeof( exec ) );
         do {
             do {
-                func_800234C0( D_800D2EA4, 0x800 );
-            } while ( func_800233B0( 0 ) < 0 );
-            func_8002356C( D_800D2EA4, (u_long *)0x80140000, 0x38800 );
-        } while ( func_800233B0( 1 ) < 0 );
-        func_80022878( 0, D_800D2C4F );
+                Cd_SeekAt( exeFileIds, 0x800 );
+            } while ( Cd_Wait( 0 ) < 0 );
+            Cd_Read( exeFileIds, (u_long *)0x80140000, 0x38800 );
+        } while ( Cd_Wait( 1 ) < 0 );
+        Sys_Quit( 0, D_800D2C4F );
         EnterCriticalSection();
         Exec( &exec, 0, NULL );
         ExitCriticalSection();
-        func_800227EC( 0, D_800D2C4F );
+        Sys_Init( 0, D_800D2C4F );
     }
 }
 #endif
@@ -281,21 +281,21 @@ void func_80024F48( void )
 ================
 func_80025130
 
-Loads 0x10800 bytes to D_8001E508 (file D_800D2EEC[4] from the CD, or the PCsim file
+Loads 0x10800 bytes to D_8001E508 (UT0.OVR from the CD, or the PCsim file
 D_800C7614[0] in directory "UT0"), then runs func_800A67B0 on them
 ================
 */
 void func_80025130( s32 arg0, s32 arg1, s32 arg2 )
 {
-    if ( D_800D2C4E & 0x80 ) {
+    if ( sysFlags & SYSF_FILES ) {
         do {
             do {
-                func_80023448( &D_800D2EEC[4] );
-            } while ( func_800233B0( 0 ) < 0 );
-            func_8002356C( &D_800D2EEC[4], D_8001E508, 0x10800 );
-        } while ( func_800233B0( 1 ) < 0 );
+                Cd_Seek( &sysFileIds[SYS_UT0_OVR] );
+            } while ( Cd_Wait( 0 ) < 0 );
+            Cd_Read( &sysFileIds[SYS_UT0_OVR], D_8001E508, 0x10800 );
+        } while ( Cd_Wait( 1 ) < 0 );
     } else {
-        func_800236A0( D_800D25AC, D_800C7614[0], D_8001E508, 0x10800 );
+        Cd_ReadHost( D_800D25AC, D_800C7614[0], D_8001E508, 0x10800 );
     }
     func_800A67B0( arg0, arg1, arg2 );
 }
@@ -607,7 +607,7 @@ s32 func_800258EC( u32 pressed )
 ================
 func_800258F4
 
-Reads the controllers once a frame: the battle overlay's reader (func_801B583C) in battle modes
+Reads the controllers once a frame: the battle overlay's reader (Card_PollEvents) in battle modes
 1 and 9, else PadRead, or the two ports' buffers (a pad, or a mouse whose buttons count as the
 D_800C7654 actions 18, 19); then the pressed and held buttons (func_800256E8, func_800256DC),
 and the game's action bits D_800D2EF0 by the masks of D_800C7654. Holding the reset buttons
@@ -626,7 +626,7 @@ s32 func_800258F4( void )
     i = D_801136AC[D_800D2C84];
     D_800D2EF0 = 0;
     if ( ( D_800D2C50 & 0x20000000 ) && ( i == 1 || i == 9 ) ) {
-        done = func_801B583C();
+        done = Card_PollEvents();
     } else {
         done = 0;
     }
@@ -755,7 +755,7 @@ s32 func_800258F4( void )
     if ( PAD_IN( padHeld, 9 ) ) {
         D_800D2EF0 |= 0x10000000;
     }
-    if ( D_800D2C86 & 2 ) {
+    if ( demoMode & 2 ) {
         if ( ( padHeld & 0x900 ) == 0x900 ) {
             i = D_801136AC[D_800D2C84];
             if ( i != 1 && i != 9 ) {

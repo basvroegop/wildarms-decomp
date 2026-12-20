@@ -115,7 +115,7 @@ void Menu_OptionPageOpen( menuWindow_t *win )
     case 2:
         i = 1;
         win->cursor[0] = gameSettings.soundMode;
-        if ( D_800D2C4E & 0x22 ) {
+        if ( sysFlags & 0x22 ) {
             i = 3;
         }
         win->panel.rect.x = 120;
@@ -174,7 +174,7 @@ void Menu_OptionPageOpen( menuWindow_t *win )
             win->cursor[0] = 0;
             win->panel.rect.h = 176;
             for ( i = 0; i < 15; i++ ) {
-                if ( ( func_80050E4C( i + 460 ) || ( D_800D2C4E & 0x22 ) )
+                if ( ( func_80050E4C( i + 460 ) || ( sysFlags & 0x22 ) )
                      && D_800186CC[i].unk_1 == ( worldMode & WORLD_MAP_MASK ) - 1 ) {
                     D_8010E6C0[PAGE_LIST_FIRST + count] = D_800186CC[i].unk_0;
                     D_80104E00[PAGE_LIST_FIRST + count] = i + 1;
@@ -290,21 +290,21 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
                 sel = win->cursor[0];
                 if ( sel < 2 ) {
                     gameSettings.soundMode = sel;
-                    func_800628F0( gameSettings.soundMode );
+                    Snd_SetMono( gameSettings.soundMode );
                 } else {
-                    old = D_800D2C7A;
+                    old = sndFlags;
                     bit = sel / 2 - 1;
                     i = old & ~( 1 << bit );
                     i |= ( sel & 1 ) << bit;
                     if ( sel >= 4 && ( ( old ^ i ) & 2 ) ) {
-                        D_800D2C7A = old | 2;
+                        sndFlags = old | 2;
                         if ( i & 2 ) {
-                            func_80063B00( D_800D2D18 );
+                            Snd_PlayMusic( D_800D2D18 );
                         } else {
-                            func_80063B00( D_800D2D18 | 0xA0000 );
+                            Snd_PlayMusic( D_800D2D18 | 0xA0000 );
                         }
                     }
-                    D_800D2C7A = i;
+                    sndFlags = i;
                 }
                 break;
             case 3:
@@ -532,10 +532,10 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
                 Menu_Printf( x + i * 66 + 12, y, textColour, 0, soundLabels[i] + 1 );
                 Menu_SetTPage( 960, 256 );
             }
-            if ( D_800D2C4E & 0x22 ) {
+            if ( sysFlags & 0x22 ) {
                 for ( i = 0; i < 2; i++ ) {
                     mx = x + 36;
-                    if ( ( D_800D2C7A >> i ) & 1 ) {
+                    if ( ( sndFlags >> i ) & 1 ) {
                         mx = x + 76;
                     }
                     Menu_DrawSprt( mx, y | ( ( i + 1 ) << 4 ), 12, 12, 0, 180, 32, 499 );

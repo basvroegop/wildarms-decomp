@@ -37,7 +37,7 @@ s32 func_8017C024( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     if ( id >= 0 ) {
         btlEffectArgs[id].target = target;
     }
-    func_800641E0( 0x1A );
+    Snd_Play( 0x1A );
     return 0;
 }
 
@@ -50,7 +50,7 @@ Command callback
 */
 void func_8017C168( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    func_800641E0( 0x1D );
+    Snd_Play( 0x1D );
     func_800A2194( ctx, target, 0x11, 2, 7, 0x88, 0x88 );
     func_800A2470( ctx, target, 2, 2, 0xA );
     func_800A1C3C( ctx, target, unit );
@@ -140,7 +140,7 @@ s32 func_8017C3BC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         effect->timer = func_80071B0C( func_80071B00( target ) ) / 256 + 0x14;
         btlEffectArgs[id].unit = target;
     }
-    func_800641E0( 5 );
+    Snd_Play( 5 );
     return 0;
 }
 

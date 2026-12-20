@@ -137,7 +137,7 @@ s32 func_800735B4( btlCtx_t *ctx )
             } else {
                 Btl_StepMove( &unit->move );
                 if ( rec->anim.frame == 18 && D_800D2A70[id] ) {
-                    func_800641E0( 0x16 );
+                    Snd_Play( 0x16 );
                     D_800D2A70[id] = 0;
                     func_800A2E80( ctx, unit );
                 }
@@ -156,7 +156,7 @@ s32 func_800735B4( btlCtx_t *ctx )
     case 3:
         func_80069604( 0x1E, 1 );
         btlFile = (UnkFile_800D2FB0 *)func_8006760C( 3, 0 );
-        if ( D_800D2C4E & 0x80 ) {
+        if ( sysFlags & SYSF_FILES ) {
             func_80069604( 4, 0 );
         }
         func_80069CE0( 3 );
@@ -302,7 +302,7 @@ s32 func_80073C2C( btlCtx_t *ctx )
                 unit = &group->unit[group->ids[j]];
                 obj = &btlObjs[unit->objId];
                 if ( obj->view.heading == 0 ) {
-                    func_800641E0( 0x44 );
+                    Snd_Play( 0x44 );
                     func_8006D258( 1, unit->objId, ctx );
                     obj->view.heading = 1;
                 } else if ( obj->view.heading < 0 ) {
@@ -497,8 +497,8 @@ s32 func_80074360( btlCtx_t *ctx )
     case 0:
     case 10:
         ctx->step++;
-        func_80063B00( 3 );
-        func_800641E0( 0x16 );
+        Snd_PlayMusic( 3 );
+        Snd_Play( 0x16 );
         for ( i = 0; i < partySize; i++ ) {
             unit = &ctx->party->unit[partyList.ids[i]];
             obj = &btlObjs[unit->objId];
@@ -536,8 +536,8 @@ s32 func_80074360( btlCtx_t *ctx )
             func_8006D420( ctx );
             func_80081074( ctx, 7 );
             func_8007D660( 4, 4, partyList.ids[0], 0, 0, 0 );
-            func_800641E0( 0x30 );
-            func_80063B00( D_800D2CCC );
+            Snd_Play( 0x30 );
+            Snd_PlayMusic( D_800D2CCC );
             Btl_SetState( ctx, 8 );
         }
         break;
@@ -730,7 +730,7 @@ s32 func_800749F4( btlCtx_t *ctx )
                 D_80114CD0.unk_0 = 0;
                 Btl_SetState( ctx, 20 );
             } else if ( ctx->exp != 0 ) {
-                func_80063B00( 2 );
+                Snd_PlayMusic( 2 );
                 D_80114CD0.unk_0 = 0;
                 Btl_SetState( ctx, 18 );
             } else {
@@ -750,7 +750,7 @@ s32 func_800749F4( btlCtx_t *ctx )
         if ( alive == 0 ) {
             ctx->cam.handler[CAM_EYE] = CAMH_HOME;
             ctx->cam.handler[CAM_AT] = CAMH_HOME;
-            func_80063B00( 1 );
+            Snd_PlayMusic( 1 );
             D_80114CD0.unk_0 = 0;
             Btl_SetState( ctx, 10 );
             D_800D2C50 |= 0x8000;

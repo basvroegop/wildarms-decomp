@@ -8,37 +8,37 @@
 #include <libcd.h>
 #include "main/main.h"
 
-s16 D_800D2728 = 0;
-s16 D_800D272A = 0;
-s16 D_800D272C = 0;
-s16 D_800D272E = 0;
-s16 D_800D2730 = 0;
-s16 D_800D2732 = -1;
-s16 D_800D2734 = -1;
+s16 vabCount = 0;
+s16 mapVabCount = 0;
+s16 seqCount = 0;
+s16 mapSeqCount = 0;
+s16 sfxCount = 0;
+s16 testSfx = -1;
+s16 testTune = -1;
 
-s16 D_800D2E30[2];                  /* .sbss commons: this unit reaches them through $gp */
-s16 D_800D2E90;
+s16 masterVol[2];                  /* .sbss commons: this unit reaches them through $gp */
+s16 volStep;
 
 /*
 ================
-func_80062804
+Snd_Init
 
 Starts the sound library: both tracks idle, master volume full, CD audio mixed in, reverb on.
 ================
 */
-void func_80062804( void )
+void Snd_Init( void )
 {
-    D_800D2E30[1] = 127;
-    D_800D2E30[0] = 127;
-    D_8012CBA8[0].unk_0 = -1;
-    D_8012CBA8[0].unk_6 = 0;
-    D_8012CBA8[0].unk_4 = 0;
-    D_8012CBA8[1].unk_0 = -1;
-    D_8012CBA8[1].unk_6 = 127;
-    D_8012CBA8[1].unk_4 = 127;
+    masterVol[1] = SND_VOL_MAX;
+    masterVol[0] = SND_VOL_MAX;
+    sndTracks[0].tune = -1;
+    sndTracks[0].volTarget = 0;
+    sndTracks[0].vol = 0;
+    sndTracks[1].tune = -1;
+    sndTracks[1].volTarget = SND_VOL_MAX;
+    sndTracks[1].vol = SND_VOL_MAX;
     SsInit();
-    SsSetTableSize( D_8011FEB8, 5, 1 );
-    SsSetMVol( 127, 127 );
+    SsSetTableSize( seqAttrTable, 5, 1 );
+    SsSetMVol( SND_VOL_MAX, SND_VOL_MAX );
     SsSetSerialVol( SS_SERIAL_A, 0, 0 );
     SsSetSerialAttr( SS_SERIAL_A, SS_MIX, SS_SON );
     SsSetTickMode( SS_TICK60 );
@@ -49,10 +49,10 @@ void func_80062804( void )
 
 /*
 ================
-func_800628C8
+Snd_Quit
 ================
 */
-void func_800628C8( void )
+void Snd_Quit( void )
 {
     SsEnd();
     SsQuit();
@@ -60,10 +60,10 @@ void func_800628C8( void )
 
 /*
 ================
-func_800628F0
+Snd_SetMono
 ================
 */
-void func_800628F0( s32 mono )
+void Snd_SetMono( s32 mono )
 {
     if ( mono ) {
         SsSetMono();
@@ -74,13 +74,13 @@ void func_800628F0( s32 mono )
 
 /*
 ================
-func_80062924
+Snd_OpenVabs
 
 Opens the sound banks: one VAB (header from file -8, body from file -10) when D_800D2C4F is set,
-else two; the other slots of D_80120218 are marked unused.
+else two; the other slots of vabIds are marked unused.
 ================
 */
-void func_80062924( void )
+void Snd_OpenVabs( void )
 {
     s32 *head;
     s32 *body;
@@ -90,89 +90,89 @@ void func_80062924( void )
     head = func_80025208( -8 );
     body = func_80025208( -10 );
     count = 2;
-    D_800D2728 = 0;
+    vabCount = 0;
     if ( D_800D2C4F ) {
         count = 1;
     }
     for ( i = 0; i < count; i++ ) {
-        D_80120218[i] = SsVabOpenHead( (u8 *)head + head[i] + 0x30, -1 );
-        D_80120218[i] = SsVabTransBody( (u8 *)body + body[i] + 0x100, D_80120218[i] );
+        vabIds[i] = SsVabOpenHead( (u8 *)head + head[i] + 0x30, -1 );
+        vabIds[i] = SsVabTransBody( (u8 *)body + body[i] + 0x100, vabIds[i] );
         SsVabTransCompleted( SS_WAIT_COMPLETED );
-        D_800D2728++;
+        vabCount++;
     }
-    for ( ; i < 10; i++ ) {
-        D_80120218[i] = -1;
+    for ( ; i < SND_VABS; i++ ) {
+        vabIds[i] = -1;
     }
 }
 
 /*
 ================
-func_80062A50
+Snd_SetupSfx
 
 Reads the VAG attributes of one sound's tone back into the sound record, and sets the tone's
 play mode (4 when the record's mask bits meet mask) when it has a mask.
 ================
 */
-void func_80062A50( s16 vabId, UnkSfx_8001E2E4 *sfx, u8 mask, s32 setVol )
+void Snd_SetupSfx( s16 vabId, sndSfx_t *sfx, u8 mask, s32 setVol )
 {
     VagAtr attr;
     s16 vol;
 
-    SsUtGetVagAtr( vabId, sfx->unk_1, sfx->unk_2, &attr );
-    sfx->unk_3 = attr.min;
-    sfx->unk_4 = attr.shift;
+    SsUtGetVagAtr( vabId, sfx->prog, sfx->tone, &attr );
+    sfx->note = attr.min;
+    sfx->fine = attr.shift;
     if ( setVol ) {
         // the record's volume is signed: negative is relative to the tone's (retail: lbu, then
         // sll/sra; an s8 local gives lb)
-        vol = (s8)sfx->unk_5;
+        vol = (s8)sfx->vol;
         if ( vol >= 0 ) {
-            sfx->unk_5 = attr.vol;
+            sfx->vol = attr.vol;
         } else {
-            sfx->unk_5 = vol + attr.vol;
+            sfx->vol = vol + attr.vol;
         }
     }
-    if ( sfx->unk_7 != 0 ) {
-        attr.mode = ( sfx->unk_7 & mask ) ? 4 : 0;
+    if ( sfx->mask != 0 ) {
+        attr.mode = ( sfx->mask & mask ) ? 4 : 0;
         if ( mask == 0 || attr.mode != 0 ) {
-            SsUtSetVagAtr( vabId, sfx->unk_1, sfx->unk_2, &attr );
+            SsUtSetVagAtr( vabId, sfx->prog, sfx->tone, &attr );
         }
     }
 }
 
 /*
 ================
-func_80062B40
+Snd_SetupSfxTables
 
-func_80062A50 over the sound tables: flags bit 0 the common table (VAB 0), bit 1 the map's
+Snd_SetupSfx over the sound tables: flags bit 0 the common table (VAB 0), bit 1 the map's
 (VAB 2, when its flags have bit 0); bit 2 also takes the volumes.
 ================
 */
-void func_80062B40( s32 flags, s32 mask )
+void Snd_SetupSfxTables( s32 flags, s32 mask )
 {
-    UnkSfx_8001E2E4 *sfx;
+    sndSfx_t *sfx;
 
     if ( flags & 1 ) {
-        for ( sfx = D_8001E2E4; sfx->unk_0 != 0xFF; sfx++ ) {
-            func_80062A50( D_80120218[0], sfx, mask, flags & 4 );
+        for ( sfx = sfxTable; sfx->tones != 0xFF; sfx++ ) {
+            Snd_SetupSfx( vabIds[0], sfx, mask, flags & 4 );
         }
     }
-    if ( ( flags & 2 ) && ( *D_8012D108.unk_6C & 1 ) ) {
-        for ( sfx = D_8012D108.unk_68; sfx->unk_0 != 0xFF; sfx++ ) {
-            func_80062A50( D_80120218[2], sfx, mask, flags & 4 );
+    if ( ( flags & 2 ) && ( *D_8012D108.soundBanks & 1 ) ) {
+        for ( sfx = D_8012D108.sounds; sfx->tones != 0xFF; sfx++ ) {
+            Snd_SetupSfx( vabIds[2], sfx, mask, flags & 4 );
         }
     }
 }
 
 /*
 ================
-func_80062C44
+Snd_OpenMapVabs
 
-Opens the map's sound banks after the common ones: the VABs its flags (D_8012D108.unk_6C) name
+Opens the map's sound banks after the common ones: the VABs its flags (D_8012D108.soundBanks) name
 in bits 0-1 (headers in file -16 by the table of file -9, bodies in file -11), and with bit 7
 counts its sequences. Without map flags, D_800D2C4F makes VAB 2 an alias of VAB 0.
 ================
 */
-void func_80062C44( void )
+void Snd_OpenMapVabs( void )
 {
     s32 *head;
     s32 *body;
@@ -184,31 +184,31 @@ void func_80062C44( void )
     body = func_80025208( -11 );
     seqs = func_80025208( -9 );
     data = func_80025208( -16 );
-    D_800D272A = 0;
-    D_800D272E = 0;
-    if ( D_8012D108.unk_6C == NULL ) {
+    mapVabCount = 0;
+    mapSeqCount = 0;
+    if ( D_8012D108.soundBanks == NULL ) {
         if ( D_800D2C4F ) {
-            D_800D272A = 1;
-            D_80120218[2] = D_80120218[0];
+            mapVabCount = 1;
+            vabIds[2] = vabIds[0];
         }
-    } else if ( *D_8012D108.unk_6C != 0 ) {
-        if ( *D_8012D108.unk_6C & 3 ) {
+    } else if ( *D_8012D108.soundBanks != 0 ) {
+        if ( *D_8012D108.soundBanks & 3 ) {
             for ( i = 0; i < 2; i++ ) {
-                if ( ( *D_8012D108.unk_6C >> i ) & 1 ) {
-                    D_80120218[D_800D2728 + i] = SsVabOpenHead( data + head[D_800D272A], -1 );
-                    D_80120218[D_800D2728 + i] = SsVabTransBody(
-                        (u8 *)body + body[D_800D272A] + 0x100, D_80120218[D_800D2728 + i] );
+                if ( ( *D_8012D108.soundBanks >> i ) & 1 ) {
+                    vabIds[vabCount + i] = SsVabOpenHead( data + head[mapVabCount], -1 );
+                    vabIds[vabCount + i] = SsVabTransBody(
+                        (u8 *)body + body[mapVabCount] + 0x100, vabIds[vabCount + i] );
                     SsVabTransCompleted( SS_WAIT_COMPLETED );
-                    D_800D272A++;
+                    mapVabCount++;
                 }
             }
         }
-        if ( *D_8012D108.unk_6C & 0x80 ) {
-            for ( i = 0; i < 25 - D_800D272C; i++ ) {
-                if ( seqs[D_800D272A + i] == -1 ) {
+        if ( *D_8012D108.soundBanks & 0x80 ) {
+            for ( i = 0; i < SND_SEQS - seqCount; i++ ) {
+                if ( seqs[mapVabCount + i] == -1 ) {
                     break;
                 }
-                D_800D272E++;
+                mapSeqCount++;
             }
         }
     }
@@ -216,163 +216,164 @@ void func_80062C44( void )
 
 /*
 ================
-func_80062E5C
+Snd_CloseMapVabs
 
-Silences every voice and closes the two VABs after the ones func_80062924 opened.
+Silences every voice and closes the two VABs after the ones Snd_OpenVabs opened.
 ================
 */
-void func_80062E5C( void )
+void Snd_CloseMapVabs( void )
 {
     s32 i;
 
     SsUtAllKeyOff( 0 );
     for ( i = 0; i < 2; i++ ) {
-        if ( D_80120218[D_800D2728 + i] >= 0 ) {
-            SsVabClose( D_80120218[D_800D2728 + i] );
-            D_80120218[D_800D2728 + i] = -1;
+        if ( vabIds[vabCount + i] >= 0 ) {
+            SsVabClose( vabIds[vabCount + i] );
+            vabIds[vabCount + i] = -1;
         }
     }
 }
 
 /*
 ================
-func_80062EF8
+Snd_InitTables
 
 Counts the sequences of file -8 (after the VAB headers, up to 25) and the common sounds (up to
-256), and clears the 24 sound slots.
+256), and clears the SND_VOICES voice slots.
 ================
 */
-void func_80062EF8( void )
+void Snd_InitTables( void )
 {
     s32 *offsets;
-    UnkSfx_8001E2E4 *sfx;
+    sndSfx_t *sfx;
     s32 i;
 
     offsets = func_80025208( -8 );
-    D_800D272C = 0;
-    for ( i = 0; i < 25; i++ ) {
-        if ( offsets[D_800D2728 + i] == -1 ) {
+    seqCount = 0;
+    for ( i = 0; i < SND_SEQS; i++ ) {
+        if ( offsets[vabCount + i] == -1 ) {
             break;
         }
-        D_800D272C++;
+        seqCount++;
     }
-    D_800D2730 = 0;
-    for ( sfx = D_8001E2E4, i = 0; i < 256; i++, sfx++ ) {
-        if ( sfx->unk_0 == 0xFF ) {
+    sfxCount = 0;
+    for ( sfx = sfxTable, i = 0; i < 256; i++, sfx++ ) {
+        if ( sfx->tones == 0xFF ) {
             break;
         }
-        D_800D2730++;
+        sfxCount++;
     }
-    for ( i = 0; i < 24; i++ ) {
-        D_80104A70[i] = 0xFF;
-        D_800F7EB8[i] = 0;
-        D_80104F10[i] = NULL;
+    for ( i = 0; i < SND_VOICES; i++ ) {
+        voiceSlots[i] = 0xFF;
+        voiceFrames[i] = 0;
+        voiceSfx[i] = NULL;
     }
 }
 
 /*
 ================
-func_80062FE4
+Snd_CloseVabs
 
-Silences every voice and closes the VABs func_80062924 opened.
+Silences every voice and closes the VABs Snd_OpenVabs opened.
 ================
 */
-void func_80062FE4( void )
+void Snd_CloseVabs( void )
 {
     s32 i;
 
     SsUtAllKeyOff( 0 );
-    for ( i = 0; i < D_800D2728; i++ ) {
-        if ( D_80120218[i] >= 0 ) {
-            SsVabClose( D_80120218[i] );
+    for ( i = 0; i < vabCount; i++ ) {
+        if ( vabIds[i] >= 0 ) {
+            SsVabClose( vabIds[i] );
         }
     }
 }
 
 /*
 ================
-func_80063058
+Snd_ClearReverb
 ================
 */
-void func_80063058( void )
+void Snd_ClearReverb( void )
 {
     SpuClearReverbWorkArea( SPU_REV_MODE_STUDIO_C );
 }
 
 /*
 ================
-func_80063078
+Snd_SetTrack
 
 Sets the track from a sound id: the low 12 bits are the track, the high half the flags.
 ================
 */
-void func_80063078( UnkStruct_8012CBA8 *track, s32 id )
+void Snd_SetTrack( sndTrack_t *track, s32 id )
 {
-    track->unk_0 = id & 0xFFF;
-    track->unk_2 = id >> 16;
-    track->unk_8 = 0;
+    track->tune = id & SND_INDEX;
+    track->flags = id >> 16;
+    track->xaState = 0;
 }
 
 /*
 ================
-func_80063090
+Snd_GetMusic
 
-The sound id of track 0, the inverse of func_80063078.
+The sound id of track 0, the inverse of Snd_SetTrack.
 ================
 */
-s32 func_80063090( void )
+s32 Snd_GetMusic( void )
 {
-    return ( D_8012CBA8[0].unk_0 & 0xFFF ) | ( D_8012CBA8[0].unk_2 << 16 );
+    return ( sndTracks[0].tune & SND_INDEX ) | ( sndTracks[0].flags << 16 );
 }
 
 /*
 ================
-func_800630B0
+Snd_StartTrack
 
-Starts a track. A CD track (flag 0x8) only takes its XA file, channel and position (from
-D_8001DC4C, or D_8001DCD4 when alt is set; func_80063590 plays it). Otherwise, unless flag 0x40
-says the data is already there, the sequence is unpacked from file -9 (flag 0x4) or from file -8
-after the VAB headers, and played with the matching VAB.
+Starts a track. An XA track (TRACKF_XA) only takes its file, channel and length (from xaTracks,
+or xaTracksAlt when alt is set; Snd_StepXa plays it). Otherwise, unless TRACKF_LOADED says the
+data is already there, the sequence is unpacked from the map's file -9 (TRACKF_MAP) or from file
+-8 after the VAB headers, and played with the matching VAB. (The files are func_80025208's
+resources.)
 ================
 */
-void func_800630B0( UnkStruct_8012CBA8 *track, s32 alt )
+void Snd_StartTrack( sndTrack_t *track, s32 alt )
 {
     s32 *offsets;
     u8 *data;
     s32 depth;
 
     depth = 0x30;
-    if ( track->unk_2 & 8 ) {
-        if ( D_800D2C7B & 1 ) {
+    if ( track->flags & TRACKF_XA ) {
+        if ( cdAudio & 1 ) {
             if ( alt ) {
-                track->unk_C = D_8001DCD4[track->unk_0];
+                track->xa = xaTracksAlt[track->tune];
             } else {
-                track->unk_C = D_8001DC4C[track->unk_0];
+                track->xa = xaTracks[track->tune];
             }
         } else {
-            track->unk_0 = -1;
+            track->tune = -1;
         }
         return;
     }
-    if ( D_800D2C7A & 2 ) {
-        if ( track->unk_2 & 4 ) {
-            if ( !( track->unk_2 & 0x40 ) ) {
+    if ( sndFlags & SNDF_BGM ) {
+        if ( track->flags & TRACKF_MAP ) {
+            if ( !( track->flags & TRACKF_LOADED ) ) {
                 offsets = func_80025208( -9 );
                 data = func_80025208( -16 );
-                func_80064DA8( (s32 *)( data + offsets[D_800D272A + track->unk_0] ),
+                Sys_LzExpand( (s32 *)( data + offsets[mapVabCount + track->tune] ),
                                func_80025208( -12 ), 0 );
                 if ( func_8004CF6C() >= 0 ) {
                     func_800248B8();
                     func_800248CC();
                 }
             }
-            D_8012CEE8[track->unk_0] = SsSeqOpen( func_80025208( -12 ), D_80120218[3] );
+            seqIds[track->tune] = SsSeqOpen( func_80025208( -12 ), vabIds[3] );
         } else {
-            if ( !( track->unk_2 & 0x40 ) ) {
+            if ( !( track->flags & TRACKF_LOADED ) ) {
                 offsets = func_80025208( -8 );
-                func_80064DA8( (s32 *)( (u8 *)offsets + offsets[D_800D2728 + track->unk_0] + 0x30 ),
+                Sys_LzExpand( (s32 *)( (u8 *)offsets + offsets[vabCount + track->tune] + 0x30 ),
                                func_80025208( -12 ), 0 );
-                if ( track->unk_0 == 0 ) {
+                if ( track->tune == 0 ) {
                     depth = 0x20;
                 }
                 if ( func_8004CF6C() >= 0 ) {
@@ -380,98 +381,99 @@ void func_800630B0( UnkStruct_8012CBA8 *track, s32 alt )
                     func_800248CC();
                 }
             }
-            D_8012CEE8[track->unk_0] = SsSeqOpen( func_80025208( -12 ), D_80120218[1] );
+            seqIds[track->tune] = SsSeqOpen( func_80025208( -12 ), vabIds[1] );
         }
         SsUtSetReverbDepth( depth, depth );
-        SsSeqPlay( D_8012CEE8[track->unk_0], SSPLAY_PLAY, 0 );
+        SsSeqPlay( seqIds[track->tune], SSPLAY_PLAY, 0 );
     }
 }
 
 /*
 ================
-func_80063314
+Snd_StopTrack
 ================
 */
-void func_80063314( UnkStruct_8012CBA8 *track, s32 id )
+void Snd_StopTrack( sndTrack_t *track, s32 id )
 {
-    if ( D_800D2C7A & 2 ) {
-        if ( id & 0x80000 ) {
-            track->unk_8 = 8;
-        } else if ( track->unk_0 >= 0 ) {
-            SsSeqStop( D_8012CEE8[track->unk_0] );
-            SsSeqClose( D_8012CEE8[track->unk_0] );
-            track->unk_0 = -1;
+    if ( sndFlags & SNDF_BGM ) {
+        if ( id & SND_XA ) {
+            track->xaState = 8;
+        } else if ( track->tune >= 0 ) {
+            SsSeqStop( seqIds[track->tune] );
+            SsSeqClose( seqIds[track->tune] );
+            track->tune = -1;
         }
     }
 }
 
 /*
 ================
-func_800633AC
+Snd_SetTrackVolume
 ================
 */
-void func_800633AC( UnkStruct_8012CBA8 *track, s32 vol, s32 arg2 )
+void Snd_SetTrackVolume( sndTrack_t *track, s32 vol, s32 target )
 {
-    D_800D2E30[1] = 127;
-    D_800D2E30[0] = 127;
-    SsSetMVol( 127, 127 );
+    masterVol[1] = SND_VOL_MAX;
+    masterVol[0] = SND_VOL_MAX;
+    SsSetMVol( SND_VOL_MAX, SND_VOL_MAX );
     if ( vol >= 0 ) {
-        track->unk_4 = vol;
-        if ( track->unk_2 & 8 ) {
+        track->vol = vol;
+        if ( track->flags & TRACKF_XA ) {
             SsSetSerialVol( SS_SERIAL_A, vol, vol );
         } else {
-            SsSeqSetVol( D_8012CEE8[track->unk_0], vol, vol );
+            SsSeqSetVol( seqIds[track->tune], vol, vol );
         }
     }
-    if ( arg2 >= 0 ) {
-        track->unk_6 = arg2;
+    if ( target >= 0 ) {
+        track->volTarget = target;
     }
 }
 
 /*
 ================
-func_8006346C
+Snd_FadeOutTrack
 ================
 */
-void func_8006346C( UnkStruct_8012CBA8 *track )
+void Snd_FadeOutTrack( sndTrack_t *track )
 {
-    D_800D2E30[1] = 0;
-    track->unk_6 = 0;
+    masterVol[1] = 0;
+    track->volTarget = 0;
 }
 
 /*
 ================
-func_8006347C
+Snd_FadeInTrack
 ================
 */
-void func_8006347C( UnkStruct_8012CBA8 *track )
+void Snd_FadeInTrack( sndTrack_t *track )
 {
-    D_800D2E30[0] = 0;
-    D_800D2E30[1] = 127;
-    track->unk_4 = 0;
-    if ( track->unk_2 & 8 ) {
-        track->unk_6 = 116;
+    masterVol[0] = 0;
+    masterVol[1] = SND_VOL_MAX;
+    track->vol = 0;
+    if ( track->flags & TRACKF_XA ) {
+        track->volTarget = SND_VOL_XA;
     } else {
-        track->unk_6 = 127;
+        track->volTarget = SND_VOL_MAX;
     }
 }
 
 /*
 ================
-func_800634B8
+Snd_StopXaTracks
 
-Stops the CD tracks (flag 0x8) when CD audio is on (D_800D2C7B bit 0).
+Stops the XA tracks (TRACKF_XA) when CD audio is on (cdAudio bit 0), before the file layer
+seeks (Cd_Seek).
 ================
 */
-void func_800634B8( void )
+void Snd_StopXaTracks( void )
 {
-    if ( D_800D2C7B & 1 ) {
-        if ( D_8012CBA8[0].unk_0 >= 0 && ( D_8012CBA8[0].unk_2 & 8 ) ) {
-            D_8012CBA8[0].unk_0 = -1;
+    if ( cdAudio & 1 ) {
+        if ( sndTracks[0].tune >= 0 && ( sndTracks[0].flags & TRACKF_XA ) ) {
+            sndTracks[0].tune = -1;
             CdFlush();
         }
-        if ( D_8012CBA8[1].unk_0 >= 0 && ( D_8012CBA8[1].unk_2 & 8 ) ) {
-            D_8012CBA8[1].unk_0 = -1;
+        if ( sndTracks[1].tune >= 0 && ( sndTracks[1].flags & TRACKF_XA ) ) {
+            sndTracks[1].tune = -1;
             CdFlush();
         }
     }
@@ -479,28 +481,28 @@ void func_800634B8( void )
 
 /*
 ================
-func_80063550
+Snd_GetXaState
 ================
 */
-s32 func_80063550( void )
+s32 Snd_GetXaState( void )
 {
-    if ( ( D_800D2C7B & 1 ) && ( D_8012CBA8[1].unk_2 & 8 ) ) {
-        return D_8012CBA8[1].unk_8;
+    if ( ( cdAudio & 1 ) && ( sndTracks[1].flags & TRACKF_XA ) ) {
+        return sndTracks[1].xaState;
     }
     return 8;
 }
 
 /*
 ================
-func_80063590
+Snd_StepXa
 
 Steps a CD track's XA playback, one CD command per call: seek to its start (0), set the
 channel filter (2), read with ADPCM on (4), then poll the position (5, 6) until it passes the end:
-loop (7, back to 0) or seek away and free the track (8). -1 waits while flag 0x10 is set. A
+loop (7, back to 0) or seek away and free the track (8). -1 waits while TRACKF_HOLD is set. A
 failed command or a disk error starts over. Returns the new state.
 ================
 */
-s32 func_80063590( UnkStruct_8012CBA8 *track )
+s32 Snd_StepXa( sndTrack_t *track )
 {
     u_char result[8];
     CdlFILTER filter;
@@ -509,77 +511,77 @@ s32 func_80063590( UnkStruct_8012CBA8 *track )
     s32 end;
     s32 status;
 
-    start = &D_800D2D88[track->unk_C.unk_0];
-    end = CdPosToInt( start ) + track->unk_C.unk_4;
-    switch ( track->unk_8 ) {
+    start = &streamLocs[track->xa.file];
+    end = CdPosToInt( start ) + track->xa.length;
+    switch ( track->xaState ) {
     case 0:
         if ( CdSeekL( start ) != 1 ) {
-            track->unk_8 = 0;
+            track->xaState = 0;
         } else {
-            track->unk_8++;
+            track->xaState++;
         }
         break;
     case 1:
         status = CdSync( 1, result ) & 0xFF;
         if ( status == CdlDiskError ) {
-            track->unk_8 = 0;
+            track->xaState = 0;
         }
         if ( status == CdlComplete ) {
-            if ( track->unk_2 & 0x10 ) {
-                track->unk_8 = -1;
+            if ( track->flags & TRACKF_HOLD ) {
+                track->xaState = -1;
             } else {
-                track->unk_8++;
+                track->xaState++;
             }
         }
         break;
     case -1:
-        if ( !( track->unk_2 & 0x10 ) ) {
-            track->unk_8 = 2;
+        if ( !( track->flags & TRACKF_HOLD ) ) {
+            track->xaState = 2;
         }
         break;
     case 2:
         filter.file = 1;
-        filter.chan = track->unk_C.unk_1;
+        filter.chan = track->xa.chan;
         if ( CdControl( CdlSetfilter, (u_char *)&filter, NULL ) != 1 ) {
-            track->unk_8 = 0;
+            track->xaState = 0;
         } else {
-            track->unk_8++;
+            track->xaState++;
         }
         break;
     case 3:
         status = CdSync( 1, result ) & 0xFF;
         if ( status == CdlDiskError ) {
-            track->unk_8 = 0;
+            track->xaState = 0;
         }
         if ( status == CdlComplete ) {
-            track->unk_8++;
+            track->xaState++;
         }
         break;
     case 4:
         if ( CdRead2( CdlModeSpeed | CdlModeRT | CdlModeSF ) != 1 ) {
-            track->unk_8 = 0;
+            track->xaState = 0;
         } else {
-            track->unk_8++;
+            track->xaState++;
         }
         break;
     case 5:
         CdControlF( CdlGetlocP, NULL );
-        track->unk_8++;
+        track->xaState++;
         break;
     case 6:
         status = CdSync( 1, result ) & 0xFF;
         if ( status == CdlDiskError ) {
-            track->unk_8 = 0;
+            track->xaState = 0;
         }
         if ( status == CdlComplete ) {
             pos.minute = result[2];
             pos.second = result[3];
             pos.sector = result[4];
             if ( end < CdPosToInt( &pos ) ) {
-                if ( track->unk_C.unk_2 ) {
-                    track->unk_8++;
+                if ( track->xa.loop ) {
+                    track->xaState++;
                 } else {
-                    track->unk_8 += 2;
+                    track->xaState += 2;
                 }
             } else {
                 CdControlF( CdlGetlocP, NULL );
@@ -588,127 +590,127 @@ s32 func_80063590( UnkStruct_8012CBA8 *track )
         break;
     case 8:
         if ( CdSeekL( start ) == 1 ) {
-            track->unk_0 = -1;
-            track->unk_8 = 0;
+            track->tune = -1;
+            track->xaState = 0;
         }
         break;
     case 7:
-        track->unk_8 = 0;
+        track->xaState = 0;
         break;
     }
-    return track->unk_8;
+    return track->xaState;
 }
 
 /*
 ================
-func_800637F4
+Snd_FadeOutXaTrack
 ================
 */
-void func_800637F4( void )
+void Snd_FadeOutXaTrack( void )
 {
-    D_8012CBA8[1].unk_6 = 0;
+    sndTracks[1].volTarget = 0;
 }
 
 /*
 ================
-func_80063804
+Snd_Tick
 
 Per frame (the VSync callback): moves the master volume and each track's volume one step
-(D_800D2E90) toward its target, and keys off the voices whose time (D_800F7EB8) runs out.
+(volStep) toward its target, and keys off the voices whose time (voiceFrames) runs out.
 ================
 */
 #ifdef NON_MATCHING
-void func_80063804( void )
+void Snd_Tick( void )
 {
     s32 changed;
     s32 i;
-    UnkStruct_8012CBA8 *track;
+    sndTrack_t *track;
 
     changed = 0;
-    if ( D_800D2E30[0] < D_800D2E30[1] ) {
-        D_800D2E30[0] += D_800D2E90;
+    if ( masterVol[0] < masterVol[1] ) {
+        masterVol[0] += volStep;
         changed = 1;
-        if ( D_800D2E30[1] < D_800D2E30[0] ) {
-            D_800D2E30[0] = D_800D2E30[1];
+        if ( masterVol[1] < masterVol[0] ) {
+            masterVol[0] = masterVol[1];
         }
     }
-    if ( D_800D2E30[1] < D_800D2E30[0] ) {
-        D_800D2E30[0] -= D_800D2E90;
+    if ( masterVol[1] < masterVol[0] ) {
+        masterVol[0] -= volStep;
         changed = 1;
-        if ( D_800D2E30[0] < D_800D2E30[1] ) {
-            D_800D2E30[0] = D_800D2E30[1];
+        if ( masterVol[0] < masterVol[1] ) {
+            masterVol[0] = masterVol[1];
         }
     }
     if ( changed ) {
-        SsSetMVol( D_800D2E30[0], D_800D2E30[0] );
+        SsSetMVol( masterVol[0], masterVol[0] );
     }
 
     for ( i = 0; i < 2; i++ ) {
-        track = &D_8012CBA8[i];
+        track = &sndTracks[i];
         changed = 0;
-        if ( track->unk_4 < track->unk_6 ) {
-            track->unk_4 += D_800D2E90;
+        if ( track->vol < track->volTarget ) {
+            track->vol += volStep;
             changed = 1;
-            if ( track->unk_6 < track->unk_4 ) {
-                track->unk_4 = track->unk_6;
+            if ( track->volTarget < track->vol ) {
+                track->vol = track->volTarget;
             }
         }
-        if ( track->unk_6 < track->unk_4 ) {
+        if ( track->volTarget < track->vol ) {
             changed = 1;
-            track->unk_4 -= D_800D2E90;
-            if ( track->unk_4 < track->unk_6 ) {
-                track->unk_4 = track->unk_6;
+            track->vol -= volStep;
+            if ( track->vol < track->volTarget ) {
+                track->vol = track->volTarget;
             }
         }
         if ( changed ) {
-            if ( track->unk_2 & 8 ) {
-                SsSetSerialVol( SS_SERIAL_A, track->unk_4, track->unk_4 );
+            if ( track->flags & TRACKF_XA ) {
+                SsSetSerialVol( SS_SERIAL_A, track->vol, track->vol );
             } else {
-                SsSeqSetVol( D_8012CEE8[track->unk_0], track->unk_4, track->unk_4 );
+                SsSeqSetVol( seqIds[track->tune], track->vol, track->vol );
             }
         }
     }
 
-    for ( i = 0; i < 24; i++ ) {
-        if ( D_80104A70[i] != 0xFF && D_800F7EB8[i] != 0 ) {
-            if ( --D_800F7EB8[i] == 0 ) {
-                SsUtKeyOff( i, D_80120218[D_800E0578[i]], D_80104F10[i]->unk_1,
-                            D_80104F10[i]->unk_2, D_80104F10[i]->unk_3 );
-                D_80104A70[i] = 0xFF;
-                D_800F7EB8[i] = 0;
+    for ( i = 0; i < SND_VOICES; i++ ) {
+        if ( voiceSlots[i] != 0xFF && voiceFrames[i] != 0 ) {
+            if ( --voiceFrames[i] == 0 ) {
+                SsUtKeyOff( i, vabIds[voiceBanks[i]], voiceSfx[i]->prog,
+                            voiceSfx[i]->tone, voiceSfx[i]->note );
+                voiceSlots[i] = 0xFF;
+                voiceFrames[i] = 0;
             }
         }
     }
 }
 #else
 // Not matched (register/frame): call set and CFG match. Retail reloads the target volume
-// D_800D2E30[1] before the step down (as if the first step had stored through a pointer) and has
+// masterVol[1] before the step down (as if the first step had stored through a pointer) and has
 // 8 more bytes of frame; inline helpers StepVolume( s16 *vol, s16 target ) in several shapes give
 // the reload but not the rest. Open: the helper's exact shape.
 // Lane 100: a helper StepVolume( s16 *vol, s16 *target ) doing both steps (target by pointer)
 // gives no reload at all: inlined, both pointers are constants and cse sees no alias between
-// D_800D2E30[0] and [1]. The US frame has 68 unread bytes (EU 4; eucheck: artefact), so the
+// masterVol[0] and [1]. The US frame has 68 unread bytes (EU 4; eucheck: artefact), so the
 // original leaves many dead pseudos: a helper with more parameters or locals is still likely.
-INCLUDE_ASM("asm/main/nonmatchings/51BE4", func_80063804);
+INCLUDE_ASM("asm/main/nonmatchings/51BE4", Snd_Tick);
 #endif
 
 /*
 ================
-func_80063A84
+Snd_StepXaTracks
 
-Steps the CD tracks (func_80063590); returns the state of the last one stepped.
+Steps the CD tracks (Snd_StepXa); returns the state of the last one stepped.
 ================
 */
-s32 func_80063A84( void )
+s32 Snd_StepXaTracks( void )
 {
     s32 state;
     s32 i;
-    UnkStruct_8012CBA8 *track;
+    sndTrack_t *track;
 
     state = 0;
-    for ( i = 0, track = D_8012CBA8; i < 2; i++, track++ ) {
-        if ( track->unk_0 >= 0 && ( track->unk_2 & 8 ) ) {
-            state = func_80063590( track );
+    for ( i = 0, track = sndTracks; i < 2; i++, track++ ) {
+        if ( track->tune >= 0 && ( track->flags & TRACKF_XA ) ) {
+            state = Snd_StepXa( track );
         }
     }
     return state;
@@ -716,71 +718,71 @@ s32 func_80063A84( void )
 
 /*
 ================
-func_80063B00
+Snd_PlayMusic
 
-Music control on track 0, by sound id: 0x2000 sets the master volume, 0x4000 and the plain ids
-set D_800D2E90, 0x10000 and 0x200000 call func_8006346C and func_8006347C, 0x20000 stops the
-track; any other id plays (switching from a sequence to a CD track or back stops the old one).
-0x40FFF does nothing.
+Music control on track 0, by sound id: SND_FULL_VOL sets the master volume, SND_FAST_FADE and
+the plain ids set volStep, SND_FADE_OUT and SND_FADE_IN call Snd_FadeOutTrack and
+Snd_FadeInTrack, SND_STOP stops the track; any other id plays (switching from a sequence to an XA
+track or back stops the old one). SND_NONE does nothing.
 ================
 */
-void func_80063B00( s32 id )
+void Snd_PlayMusic( s32 id )
 {
     s32 vol;
 
-    if ( id == 0x40FFF ) {
+    if ( id == SND_NONE ) {
         return;
     }
-    if ( id & 0x2000 ) {
-        D_800D2E30[0] = 126;
-        D_800D2E30[1] = 127;
-    } else if ( id & 0x4000 ) {
-        D_800D2E90 = 2;
-    } else if ( id & 0x10000 ) {
+    if ( id & SND_FULL_VOL ) {
+        masterVol[0] = 126;
+        masterVol[1] = SND_VOL_MAX;
+    } else if ( id & SND_FAST_FADE ) {
+        volStep = 2;
+    } else if ( id & SND_FADE_OUT ) {
         if ( id & 0x8000 ) {
-            // BUG (decision V): retail reloads and stores unk_2 unchanged here (lhu, sh); the
+            // BUG (decision V): retail reloads and stores flags unchanged here (lhu, sh); the
             // statement that compiled to it is unknown. No SDK macro writes one s16 flags
             // field. Any |= of a constant 0 gives the bytes (|= 0x8000 >> 16 is exact);
             // |= ( id & 0x8000 ) >> 16 (a typo of the 0x80000 >> 16 below?) gives the same
             // instructions but keeps the mask in a0 (6 words, registers only), and is 22 words
-            // off in EU. EU retail keeps a dead lhu of unk_2 here, which cdk leaves when it
+            // off in EU. EU retail keeps a dead lhu of flags here, which cdk leaves when it
             // deletes a no-op store; this line is exact in EU (lane 77). So the original had a
-            // statement that stores unk_2 unchanged; its spelling is open
+            // statement that stores flags unchanged; its spelling is open
             // RULE-EXCEPTION: R17, decision V: EU proves a statement here; its spelling is open
-            D_8012CBA8[0].unk_2 = D_8012CBA8[0].unk_2;
+            sndTracks[0].flags = sndTracks[0].flags;
         }
-        func_8006346C( &D_8012CBA8[0] );
-    } else if ( id & 0x200000 ) {
-        func_8006347C( &D_8012CBA8[0] );
-    } else if ( id & 0x20000 ) {
-        func_80063314( &D_8012CBA8[0], D_8012CBA8[0].unk_0 | ( D_8012CBA8[0].unk_2 << 16 ) );
+        Snd_FadeOutTrack( &sndTracks[0] );
+    } else if ( id & SND_FADE_IN ) {
+        Snd_FadeInTrack( &sndTracks[0] );
+    } else if ( id & SND_STOP ) {
+        Snd_StopTrack( &sndTracks[0], sndTracks[0].tune | ( sndTracks[0].flags << 16 ) );
     } else {
-        D_800D2E90 = 1;
-        if ( D_8012CBA8[0].unk_0 >= 0
-             && ( D_8012CBA8[0].unk_2 & 8 ) == ( ( id & 0x80000 ) >> 16 ) ) {
-            func_80063314( &D_8012CBA8[0], D_8012CBA8[0].unk_0 );
+        volStep = 1;
+        if ( sndTracks[0].tune >= 0
+             && ( sndTracks[0].flags & TRACKF_XA ) == ( ( id & SND_XA ) >> 16 ) ) {
+            Snd_StopTrack( &sndTracks[0], sndTracks[0].tune );
         }
-        func_80063078( &D_8012CBA8[0], id );
-        vol = 127;
-        if ( D_8012CBA8[0].unk_2 & 8 ) {
-            vol = 116;
+        Snd_SetTrack( &sndTracks[0], id );
+        vol = SND_VOL_MAX;
+        if ( sndTracks[0].flags & TRACKF_XA ) {
+            vol = SND_VOL_XA;
         }
-        func_800633AC( &D_8012CBA8[0], vol, vol );
-        func_800630B0( &D_8012CBA8[0], 0 );
+        Snd_SetTrackVolume( &sndTracks[0], vol, vol );
+        Snd_StartTrack( &sndTracks[0], 0 );
     }
 }
 
 /*
 ================
-func_80063C94
+Snd_KeyOnSfx
 
-Plays the tones of a sound (sfx->unk_0 records from sfx) on VAB bank at volumes left, right,
+Plays the tones of a sound (sfx->tones records from sfx) on VAB bank at volumes left, right,
 cutting the voices still playing the same slots; the voice tables remember each new voice.
 ================
 */
-void func_80063C94( UnkSfx_8001E2E4 *sfx, s32 bank, s32 slot, s32 left, s32 right )
+void Snd_KeyOnSfx( sndSfx_t *sfx, s32 bank, s32 slot, s32 left, s32 right )
 {
-    // R36: declared, unused; func_80062A50 uses it at sp+0x10, the same slot among its locals
+    // R36: declared, unused; Snd_SetupSfx uses it at sp+0x10, the same slot among its locals
     VagAtr attr;
     s32 n;
     s32 i;      // RULE-EXCEPTION: R30, the voice loop and then the voice SsUtKeyOn returns;
@@ -788,23 +790,23 @@ void func_80063C94( UnkSfx_8001E2E4 *sfx, s32 bank, s32 slot, s32 left, s32 righ
     u8 *voiceBank;
     u8 *voiceSlot;
 
-    if ( D_800D2C7A & 1 ) {
-        for ( n = sfx->unk_0; n > 0; n--, sfx++, slot++ ) {
-            voiceBank = D_800E0578;
-            voiceSlot = D_80104A70;
-            for ( i = 0; i < 24; i++, voiceBank++, voiceSlot++ ) {
+    if ( sndFlags & SNDF_SE ) {
+        for ( n = sfx->tones; n > 0; n--, sfx++, slot++ ) {
+            voiceBank = voiceBanks;
+            voiceSlot = voiceSlots;
+            for ( i = 0; i < SND_VOICES; i++, voiceBank++, voiceSlot++ ) {
                 if ( slot == *voiceSlot && bank == *voiceBank ) {
-                    SsUtKeyOff( i, D_80120218[bank], sfx->unk_1, sfx->unk_2, sfx->unk_3 );
+                    SsUtKeyOff( i, vabIds[bank], sfx->prog, sfx->tone, sfx->note );
                     *voiceSlot = 0xFF;
                 }
             }
-            i = SsUtKeyOn( D_80120218[bank], sfx->unk_1, sfx->unk_2, sfx->unk_3, sfx->unk_4,
+            i = SsUtKeyOn( vabIds[bank], sfx->prog, sfx->tone, sfx->note, sfx->fine,
                                left, right );
             if ( i >= 0 ) {
-                D_800E0578[i] = bank;
-                D_80104A70[i] = slot;
-                D_800F7EB8[i] = sfx->unk_6;
-                D_80104F10[i] = sfx;
+                voiceBanks[i] = bank;
+                voiceSlots[i] = slot;
+                voiceFrames[i] = sfx->frames;
+                voiceSfx[i] = sfx;
             }
         }
     }
@@ -812,25 +814,25 @@ void func_80063C94( UnkSfx_8001E2E4 *sfx, s32 bank, s32 slot, s32 left, s32 righ
 
 /*
 ================
-func_80063E38
+Snd_KeyOffSfx
 
-Cuts the voices playing the tones of a sound (see func_80063C94).
+Cuts the voices playing the tones of a sound (see Snd_KeyOnSfx).
 ================
 */
-void func_80063E38( UnkSfx_8001E2E4 *sfx, s32 bank, s32 slot )
+void Snd_KeyOffSfx( sndSfx_t *sfx, s32 bank, s32 slot )
 {
     s32 n;
     s32 i;
     u8 *voiceBank;
     u8 *voiceSlot;
 
-    if ( D_800D2C7A & 1 ) {
-        for ( n = sfx->unk_0; n > 0; n--, sfx++, slot++ ) {
-            voiceBank = D_800E0578;
-            voiceSlot = D_80104A70;
-            for ( i = 0; i < 24; i++, voiceBank++, voiceSlot++ ) {
+    if ( sndFlags & SNDF_SE ) {
+        for ( n = sfx->tones; n > 0; n--, sfx++, slot++ ) {
+            voiceBank = voiceBanks;
+            voiceSlot = voiceSlots;
+            for ( i = 0; i < SND_VOICES; i++, voiceBank++, voiceSlot++ ) {
                 if ( slot == *voiceSlot && bank == *voiceBank ) {
-                    SsUtKeyOff( i, D_80120218[bank], sfx->unk_1, sfx->unk_2, sfx->unk_3 );
+                    SsUtKeyOff( i, vabIds[bank], sfx->prog, sfx->tone, sfx->note );
                     *voiceSlot = 0xFF;
                 }
             }
@@ -840,21 +842,21 @@ void func_80063E38( UnkSfx_8001E2E4 *sfx, s32 bank, s32 slot )
 
 /*
 ================
-func_80063F48
+Snd_PanSfx
 
 Splits a sound's volume into left and right by pan (a third of pan each way), clamped to 0..127.
 ================
 */
-void func_80063F48( UnkSfx_8001E2E4 *sfx, s32 pan, s32 *left, s32 *right )
+void Snd_PanSfx( sndSfx_t *sfx, s32 pan, s32 *left, s32 *right )
 {
     s32 d;
 
     if ( pan < 0 || pan > 0 ) {
         d = pan / 3;
-        *left = sfx->unk_5 - d;
-        *right = sfx->unk_5 + d;
+        *left = sfx->vol - d;
+        *right = sfx->vol + d;
     } else {
-        *left = *right = sfx->unk_5;
+        *left = *right = sfx->vol;
     }
     if ( *left >= 128 ) {
         *left = 127;
@@ -872,96 +874,96 @@ void func_80063F48( UnkSfx_8001E2E4 *sfx, s32 pan, s32 *left, s32 *right )
 
 /*
 ================
-func_80063FFC
+Snd_Request
 
-Plays or stops a sound by id: the low 12 bits index the common sounds (through D_8001E298) or,
-with 0x40000, the map's; 0x20000 stops; 0x80000 is music on track 1 (0x100000 toggles its flag
-0x10). pan is passed to func_80063F48.
+Plays or stops a sound by id: the low 12 bits index the common sounds (through sfxIndex) or,
+with SND_MAP, the map's; SND_STOP stops; SND_XA is a tune on track 1 (SND_HOLD toggles its
+TRACKF_HOLD). pan is passed to Snd_PanSfx.
 ================
 */
-void func_80063FFC( s32 id, s32 pan )
+void Snd_Request( s32 id, s32 pan )
 {
     s32 index;
     s32 bank;
-    UnkSfx_8001E2E4 *sfx;
+    sndSfx_t *sfx;
     s32 left;
     s32 right;
 
-    index = id & 0xFFF;
-    if ( id & 0x20000 ) {
-        if ( id & 0x80000 ) {
-            func_80063314( &D_8012CBA8[1], D_8012CBA8[1].unk_0 );
-        } else if ( id & 0x40000 ) {
-            func_80063E38( &D_8012D108.unk_68[index], 2, index );
+    index = id & SND_INDEX;
+    if ( id & SND_STOP ) {
+        if ( id & SND_XA ) {
+            Snd_StopTrack( &sndTracks[1], sndTracks[1].tune );
+        } else if ( id & SND_MAP ) {
+            Snd_KeyOffSfx( &D_8012D108.sounds[index], 2, index );
         } else {
-            index = D_8001E298[index];
-            func_80063E38( &D_8001E2E4[index], 0, index );
+            index = sfxIndex[index];
+            Snd_KeyOffSfx( &sfxTable[index], 0, index );
         }
-    } else if ( id & 0x80000 ) {
-        if ( id & 0x100000 ) {
-            D_8012CBA8[1].unk_2 ^= 0x10;
+    } else if ( id & SND_XA ) {
+        if ( id & SND_HOLD ) {
+            sndTracks[1].flags ^= TRACKF_HOLD;
         } else {
-            func_80063078( &D_8012CBA8[1], id );
-            // BUG: tests the whole id, which has 0x80000 set, so the volume is always 84
+            Snd_SetTrack( &sndTracks[1], id );
+            // BUG: tests the whole id, which has SND_XA set, so the volume is always 84
             if ( id < 0x2F ) {
-                func_800633AC( &D_8012CBA8[1], 64, 64 );
+                Snd_SetTrackVolume( &sndTracks[1], 64, 64 );
             } else {
-                func_800633AC( &D_8012CBA8[1], 84, 84 );
+                Snd_SetTrackVolume( &sndTracks[1], 84, 84 );
             }
-            func_800630B0( &D_8012CBA8[1], 1 );
+            Snd_StartTrack( &sndTracks[1], 1 );
         }
     } else {
         bank = 2;
-        if ( id & 0x40000 ) {
-            sfx = &D_8012D108.unk_68[index];
+        if ( id & SND_MAP ) {
+            sfx = &D_8012D108.sounds[index];
         } else {
-            index = D_8001E298[index];
+            index = sfxIndex[index];
             bank = 0;
-            sfx = &D_8001E2E4[index];
+            sfx = &sfxTable[index];
         }
-        func_80063F48( sfx, pan, &left, &right );
-        func_80063C94( sfx, bank, index, left, right );
+        Snd_PanSfx( sfx, pan, &left, &right );
+        Snd_KeyOnSfx( sfx, bank, index, left, right );
     }
 }
 
 /*
 ================
-func_800641C0
+Snd_PlayPanned
 ================
 */
-void func_800641C0( s32 id, s32 arg1 )
+void Snd_PlayPanned( s32 id, s32 pan )
 {
-    func_80063FFC( id, arg1 );
+    Snd_Request( id, pan );
 }
 
 /*
 ================
-func_800641E0
+Snd_Play
 ================
 */
-void func_800641E0( s32 id )
+void Snd_Play( s32 id )
 {
-    func_80063FFC( id, 0 );
+    Snd_Request( id, 0 );
 }
 
 /*
 ================
-func_80064200
+Snd_StepSoundTest
 
 Steps a sound test: with music set, to the step-th next of the 29 tunes on track 1; else to the
 step-th next common sound, cutting the current one.
 ================
 */
-void func_80064200( s32 music, s32 step )
+void Snd_StepSoundTest( s32 music, s32 step )
 {
     if ( music ) {
-        D_800D2734 = ( D_800D2734 + step ) % 29;
-        func_80063078( &D_8012CBA8[1], D_800D2734 | 0x80000 );
-        func_800633AC( &D_8012CBA8[1], 64, 64 );
-        func_800630B0( &D_8012CBA8[1], 1 );
+        testTune = ( testTune + step ) % SND_TEST_TUNES;
+        Snd_SetTrack( &sndTracks[1], testTune | SND_XA );
+        Snd_SetTrackVolume( &sndTracks[1], 64, 64 );
+        Snd_StartTrack( &sndTracks[1], 1 );
     } else {
-        func_80063E38( &D_8001E2E4[D_800D2732], 0, D_800D2732 );
-        D_800D2732 = ( D_800D2732 + step ) % D_800D2730;
-        func_80063C94( &D_8001E2E4[D_800D2732], 0, D_800D2732, 127, 127 );
+        Snd_KeyOffSfx( &sfxTable[testSfx], 0, testSfx );
+        testSfx = ( testSfx + step ) % sfxCount;
+        Snd_KeyOnSfx( &sfxTable[testSfx], 0, testSfx, SND_VOL_MAX, SND_VOL_MAX );
     }
 }

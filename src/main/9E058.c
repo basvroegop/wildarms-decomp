@@ -136,14 +136,14 @@ void func_800AF0F4( s32 pad )
         if ( --D_800D2B84 < 0 ) {
             D_800D2B84 = 0;
         } else {
-            func_800641E0( 0 );
+            Snd_Play( 0 );
         }
     }
     if ( pad & 0x8000 ) {
         if ( ++D_800D2B84 >= 8 ) {
             D_800D2B84 = 7;
         } else {
-            func_800641E0( 0 );
+            Snd_Play( 0 );
         }
         if ( D_800D2B84 >= 6 ) {
             D_800D2B80 = 0;
@@ -153,18 +153,18 @@ void func_800AF0F4( s32 pad )
         if ( --D_800D2B80 < 0 ) {
             D_800D2B80 = 0;
         } else {
-            func_800641E0( 0 );
+            Snd_Play( 0 );
         }
     }
     if ( ( pad & 0x20000 ) && D_800D2B84 < 6 ) {
         if ( ++D_800D2B80 >= 2 ) {
             D_800D2B80 = 1;
         } else {
-            func_800641E0( 0 );
+            Snd_Play( 0 );
         }
     }
     if ( D_800D2FF4 != 0 && D_800D2FF4 < 0x1000 && D_800D2B84 < 6 ) {
-        func_800641E0( 1 );
+        Snd_Play( 1 );
         bit = func_800AEFA8( D_800D2FF4 );
         if ( D_800DD5D0[D_800D2B84][D_800D2B80] == bit ) {
             D_800DD5D0[D_800D2B84][D_800D2B80] = 0;
@@ -188,7 +188,7 @@ void func_800AF0F4( s32 pad )
         D_800DD5D0[D_800D2B84][D_800D2B80] = bit;
     }
     if ( ( pad & 0x200000 ) && D_800D2B84 == 6 ) {
-        func_800641E0( 1 );
+        Snd_Play( 1 );
         for ( i = 0; i < 6; i++ ) {
             for ( j = 0; j < 2; j++ ) {
                 D_800DD5D0[i][j] = func_800AEFA8( D_800CAD20[i][j] );
@@ -199,11 +199,11 @@ void func_800AF0F4( s32 pad )
         if ( pad & 0x200000 ) {
             for ( i = 0; i < 6; i++ ) {
                 if ( D_800DD5D0[i][0] == 0 && D_800DD5D0[i][1] == 0 ) {
-                    func_800641E0( 3 );
+                    Snd_Play( 3 );
                     return;
                 }
             }
-            func_800641E0( 1 );
+            Snd_Play( 1 );
             for ( i = 0; i < 6; i++ ) {
                 for ( j = 0; j < 2; j++ ) {
                     if ( D_800DD5D0[i][j] != 0 ) {
@@ -214,7 +214,7 @@ void func_800AF0F4( s32 pad )
                 }
             }
         } else {
-            func_800641E0( 2 );
+            Snd_Play( 2 );
         }
         func_800A6DE8();
     }
@@ -225,7 +225,7 @@ void func_800AF0F4( s32 pad )
 func_800AF580
 
 Draws the map panel: the leader's dot (D_80104B88[15], blinking) and a dot for each of the 15
-places of D_800186CC in the current region that is known (flag 460 + i, or D_800D2C4E & 0x22),
+places of D_800186CC in the current region that is known (flag 460 + i, or sysFlags & 0x22),
 at their x, z / scale (32 on region 1, 10 elsewhere, offset -24, -26) in the panel, then the map
 image and the panel
 ================
@@ -254,7 +254,7 @@ void func_800AF580( u_long *ot, s32 buf )
     AddPrim( ot, tile );
     tile = D_80104B88;
     for ( i = 0; i < 15; i++ ) {
-        if ( ( func_80050E4C( i + 460 ) || ( D_800D2C4E & 0x22 ) )
+        if ( ( func_80050E4C( i + 460 ) || ( sysFlags & 0x22 ) )
              && D_800186CC[i].unk_1 == ( worldMode & WORLD_MAP_MASK ) - 1 ) {
             tile->x0 = D_800DFF40.rect.x + D_800186CC[i].unk_2 / scale + gameSettings.screenX + dx;
             tile->y0 = D_800DFF40.rect.y + D_800186CC[i].unk_4 / scale + gameSettings.screenY + dy;

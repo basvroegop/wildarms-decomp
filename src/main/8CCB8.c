@@ -21,8 +21,8 @@ RECT    D_800D2924 = { 80, 72, 160, 64 };
 
 s16     partySize;                  /* .sbss commons: this unit reaches them through $gp */
 s16     D_800D2C84;
-s16     D_800D2C40;
-s16     D_800D2C4A;
+s16     saveSlot;
+s16     saveCard;
 
 // .sbss, in retail order (func_800A4794 and func_800A5AC4 reach D_800D2B20's bytes as $gp + 1
 // and + 2, which aspsx does only in the unit's own section, never in a common)
@@ -2339,7 +2339,7 @@ func_800A25B0
 Starts count effects of kind 0x65, n entries each, scattered at random around unit's start
 position plus slot 3 of the battle file's first group (by the size of the unit's
 func_80071B0C, and up by its func_80071AF4 over 4); entries alternate arg6 and arg5. With one
-started, sound 9 (func_800641E0)
+started, sound 9 (Snd_Play)
 ================
 */
 s32 func_800A25B0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
@@ -2382,7 +2382,7 @@ s32 func_800A25B0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
         }
     }
     if ( sound >= 0 ) {
-        func_800641E0( 9 );     // the constant: retail loads 9 here, not sound
+        Snd_Play( 9 );     // the constant: retail loads 9 here, not sound
     }
     return 0;
 }
@@ -2394,7 +2394,7 @@ func_800A287C
 */
 void func_800A287C( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    func_800641E0( 9 );
+    Snd_Play( 9 );
     func_800A2194( ctx, unit, 0, 2, 7, 0x51, 0x50 );
 }
 
@@ -2405,7 +2405,7 @@ func_800A28E0
 */
 void func_800A28E0( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    func_800641E0( 0x34 );
+    Snd_Play( 0x34 );
     func_800A2194( ctx, unit, 1, 2, 7, 0x6B, 0x24 );
     func_800A2310( ctx, unit, 1, 1, 10, 0x50 );
 }
@@ -2417,7 +2417,7 @@ func_800A2968
 */
 void func_800A2968( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    func_800641E0( 0x34 );
+    Snd_Play( 0x34 );
     func_800A2194( ctx, unit, 2, 2, 7, 0x52, 0x27 );
     func_800A2310( ctx, unit, 2, 2, 7, 0x50 );
 }
@@ -2483,7 +2483,7 @@ func_800A2BBC
 */
 void func_800A2BBC( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    func_800641E0( 0x27 );
+    Snd_Play( 0x27 );
     func_800A2ACC( ctx, unit, 0x48, 0x49 );
 }
 
@@ -2494,7 +2494,7 @@ func_800A2C08
 */
 void func_800A2C08( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    func_800641E0( 0x27 );
+    Snd_Play( 0x27 );
     func_800A2ACC( ctx, unit, 0x4A, 0x4B );
 }
 
@@ -2526,7 +2526,7 @@ s32 func_800A2C5C( btlCtx_t *ctx, btlUnit_t *unit, s32 id )
     s32                     i;
     btlEffect_t             *effect;
 
-    func_800641E0( 0x31 );
+    Snd_Play( 0x31 );
     entry.flags = 4;
     entry.unk_1 = 0x3B;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
@@ -2779,7 +2779,7 @@ func_800A34B0
 */
 void func_800A34B0( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    func_800641E0( 9 );
+    Snd_Play( 9 );
     func_800A2194( ctx, unit, 0, 1, 16, 0x8D, 0x84 );
 }
 
@@ -3838,7 +3838,7 @@ void func_800A5AC4( btlCtx_t *ctx, btlEffect_t *rec )
     s32                     live;
 
     if ( rec->timer % 3 == 0 ) {
-        func_800641E0( 0xF );
+        Snd_Play( 0xF );
     }
     rec->timer++;
     switch ( rec->step ) {
@@ -3875,7 +3875,7 @@ void func_800A5AC4( btlCtx_t *ctx, btlEffect_t *rec )
                 if ( move->left > 0 ) {
                     live++;
                 } else {
-                    func_800641E0( 9 );
+                    Snd_Play( 9 );
                     func_800A2194( ctx, btlEffectArgs[rec - btlEffects].target, 0x10, 3, 4, 0x68, 0x68 );
                     func_800A1C3C( ctx, btlEffectArgs[rec - btlEffects].target,
                                    btlEffectArgs[rec - btlEffects].unit );
@@ -4090,7 +4090,7 @@ s32 func_800A5EAC( btlCtx_t *ctx, btlEffect_t *rec )
 func_800A6510
 
 Entry i of the buffer func_80025208 keeps for -3: a table of the menus' images, LZSS data
-(func_80064958) or raw (LoadImage)
+(Sys_LzLoadImage) or raw (LoadImage)
 ================
 */
 void *func_800A6510( s32 i )
@@ -4131,8 +4131,8 @@ void func_800A6548( void )
     for ( i = 0; i < 3; i++ ) {
         Menu_AddPanel( &D_80114DF0[i], 0, &D_800CAC6C[i], PANELF_INSTANT );
     }
-    D_800D2C40 = 0;
-    D_800D2C4A = 0;
+    saveSlot = 0;
+    saveCard = 0;
     for ( i = 0; i < 2; i++ ) {
         poly = &D_8011FAA8[i];
         SetPolyG4( poly );
@@ -4177,17 +4177,17 @@ void func_800A67B0( s16 id, u8 arg1, u8 arg2 )
         func_80024950( 0x20000000, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
-        func_80064958( &rect, func_800A6510( 1 ) );
+        Sys_LzLoadImage( &rect, func_800A6510( 1 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
         LoadImage( &rect, func_800A6510( 0 ) );
         DrawSync( 0 );
-        func_801B20A0();
+        Card_OpenFileScreen();
         break;
     case 2:
         func_80024950( 0x20000000, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
-        func_80064958( &rect, func_800A6510( 3 ) );
+        Sys_LzLoadImage( &rect, func_800A6510( 3 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
         LoadImage( &rect, func_800A6510( 2 ) );
         DrawSync( 0 );
@@ -4207,26 +4207,26 @@ void func_800A67B0( s16 id, u8 arg1, u8 arg2 )
         func_80024950( 0x20000000, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
-        func_80064958( &rect, func_800A6510( 5 ) );
+        Sys_LzLoadImage( &rect, func_800A6510( 5 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
         LoadImage( &rect, func_800A6510( 4 ) );
         setRECT( &rect, 0x190, 0x1E6, 0x10, 0x10 );
         LoadImage( &rect, func_800A6510( 6 ) );
         DrawSync( 0 );
         func_80022948( 0, 0, 0 );
-        func_801BB6D8();
+        Menu_OpenIconEditor();
         break;
     case 6:
         D_800D2C50 |= 0x200;
         func_80024950( 0x20000000, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
-        func_80064958( &rect, func_800A6510( 5 ) );
+        Sys_LzLoadImage( &rect, func_800A6510( 5 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
         LoadImage( &rect, func_800A6510( 4 ) );
         DrawSync( 0 );
         func_80022948( 0, 0, 0 );
-        func_801BD84C();
+        Menu_OpenWindowEditor();
         break;
     case 7:
         Fld_ShowLayers( 1 );
@@ -4240,25 +4240,25 @@ void func_800A67B0( s16 id, u8 arg1, u8 arg2 )
         func_80024950( 0x20000000, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
-        func_80064958( &rect, func_800A6510( 5 ) );
+        Sys_LzLoadImage( &rect, func_800A6510( 5 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
         LoadImage( &rect, func_800A6510( 4 ) );
         DrawSync( 0 );
         setRECT( &rect, 0x180, 0x138, 0x4, 0x30 );
-        if ( D_800D2C86 == 0 ) {
+        if ( demoMode == 0 ) {
             LoadImage( &rect, func_800A6510( 7 ) );
         } else {
             LoadImage( &rect, func_800A6510( 9 ) );
         }
         DrawSync( 0 );
         setRECT( &rect, 0x180, 0x168, 0x10, 0x1 );
-        if ( D_800D2C86 == 0 ) {
+        if ( demoMode == 0 ) {
             LoadImage( &rect, func_800A6510( 8 ) );
         } else {
             LoadImage( &rect, func_800A6510( 10 ) );
         }
         DrawSync( 0 );
-        func_801B6BCC( arg1 );
+        Card_OpenSaveScreen( arg1 );
         break;
     case 10:
         Fld_ShowLayers( 1 );
@@ -4272,7 +4272,7 @@ void func_800A67B0( s16 id, u8 arg1, u8 arg2 )
         func_80024950( 0x20000000, arg1 + 1 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x20, 0x80 );
-        func_80064958( &rect, func_800A6510( 1 ) );
+        Sys_LzLoadImage( &rect, func_800A6510( 1 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x1 );
         LoadImage( &rect, func_800A6510( 0 ) );
         DrawSync( 0 );
@@ -4307,7 +4307,7 @@ void func_800A6DE8( void )
 {
     switch ( D_801136AC[D_800D2C84] ) {
     case 1:
-        func_801B2204();
+        Card_CloseFileScreen();
         break;
     case 2:
         func_800A7FA0();
@@ -4319,11 +4319,11 @@ void func_800A6DE8( void )
         func_800AB368();
         break;
     case 5:
-        func_801BBA3C();
+        Menu_CloseIconEditor();
         func_800268DC( -1, -1, -1 );
         break;
     case 6:
-        func_801BDB18();
+        Menu_CloseWindowEditor();
         func_800268DC( -1, -1, -1 );
         break;
     case 7:
@@ -4333,7 +4333,7 @@ void func_800A6DE8( void )
         func_800AD900();
         break;
     case 9:
-        func_801B6EAC();
+        Card_CloseSaveScreen();
         break;
     case 10:
         func_800AE92C();
@@ -4380,7 +4380,7 @@ s32 func_800A6FB0( s32 pad )
     }
     switch ( D_801136AC[D_800D2C84] ) {
     case 1:
-        func_801B2B50( pad );
+        Card_FileScreenFrame( pad );
         if ( !( D_800D2C50 & 0x20000000 ) ) {
             func_80024C40( 0x20000000 );
         }
@@ -4395,13 +4395,13 @@ s32 func_800A6FB0( s32 pad )
         Menu_ShopSellInput( pad );
         return pad;
     case 5:
-        func_801BCEAC( pad );
+        Menu_IconEditorFrame( pad );
         if ( !( D_800D2C50 & 0x20000000 ) ) {
             func_80024C40( 0x20000000 );
         }
         return pad;
     case 6:
-        func_801BDB78( pad );
+        Menu_WindowEditorFrame( pad );
         if ( !( D_800D2C50 & 0x20000000 ) ) {
             func_80024C40( 0x20000000 );
         }
@@ -4413,7 +4413,7 @@ s32 func_800A6FB0( s32 pad )
         func_800AE180( pad );
         return pad;
     case 9:
-        func_801B6F28( pad );
+        Card_SaveScreenFrame( pad );
         if ( !( D_800D2C50 & 0x20000000 ) ) {
             func_80024C40( 0x20000000 );
         }
@@ -4456,7 +4456,7 @@ void func_800A7128( u_long **ot, s32 buf )
     }
     switch ( D_801136AC[D_800D2C84] ) {
     case 1:
-        func_801B0AD4( menuOt, buf );
+        Card_DrawFileScreen( menuOt, buf );
         break;
     case 2:
         func_800A7998( menuOt, buf );
@@ -4468,10 +4468,10 @@ void func_800A7128( u_long **ot, s32 buf )
         Menu_DrawShopSell( menuOt, buf );
         break;
     case 5:
-        func_801BB41C( menuOt, buf );
+        Menu_DrawIconEditor( menuOt, buf );
         break;
     case 6:
-        func_801BD438( menuOt, buf );
+        Menu_DrawWindowEditor( menuOt, buf );
         break;
     case 7:
         Menu_DrawArmUpgrade( menuOt, buf );
@@ -4480,7 +4480,7 @@ void func_800A7128( u_long **ot, s32 buf )
         func_800AD4A4( menuOt, buf );
         break;
     case 9:
-        func_801B5A48( menuOt, buf );
+        Card_DrawSaveScreen( menuOt, buf );
         break;
     case 10:
         func_800AE594( menuOt, buf );
@@ -4512,5 +4512,5 @@ void *func_800A72C0( u_long *ot, void *prim )
     if ( !( D_800D2C50 & 0x20000000 ) ) {
         return prim;
     }
-    return func_800647A0( 12, 16, ot, prim, "" );
+    return Sys_Print( 12, 16, ot, prim, "" );
 }

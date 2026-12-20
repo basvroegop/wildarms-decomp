@@ -6,18 +6,18 @@
 
 /*
 ================
-func_801B8794
+Card_Save
 
-Saves the game as save D_800D2C40 of card D_800D2C4A, one step per call (D_801BFA1E): erase the
+Saves the game as save saveSlot of card saveCard, one step per call (D_801BFA1E): erase the
 save's old file, create the temporary file, write the header and the save data (30 tries for
-each), rename it to the save's name, then copy the save's record into D_801BF408 and its icon to
+each), rename it to the save's name, then copy the save's record into cardSaves and its icon to
 VRAM
 ================
 */
-void func_801B8794( void )
+void Card_Save( void )
 {
     // RULE-EXCEPTION: R30, i holds erase's answer (state 1), the slot (state 6) and the image's
-    // x (state 0x62), as in func_801B5144: retail keeps all three in $s2; split, the answer goes
+    // x (state 0x62), as in Card_EraseFiles: retail keeps all three in $s2; split, the answer goes
     // to $v1 and x out of $s2 (one word short each)
     s32 i;
     s32 y;
@@ -25,167 +25,167 @@ void func_801B8794( void )
 
     switch ( D_801BFA1E ) {
     case 0:
-        func_801B0A1C();
-        D_801BE4B4 = D_800D2C40;
-        sprintf( D_801BF34C, D_801BE384, D_800D2C4A * 16 );
-        if ( D_800D2C86 == 0 ) {
-            sprintf( D_801BF35C, D_801BE380, D_800D2C4A * 16, D_801BE4B4 );
+        Card_ClearEvents();
+        D_801BE4B4 = saveSlot;
+        sprintf( cardPath, tmpFileName, CARD_PORT( saveCard ) );
+        if ( demoMode == 0 ) {
+            sprintf( savePath, saveName, CARD_PORT( saveCard ), D_801BE4B4 );
         } else {
-            sprintf( D_801BF35C, D_801BE37C, D_800D2C4A * 16, D_801BE4B4 );
+            sprintf( savePath, demoSaveName, CARD_PORT( saveCard ), D_801BE4B4 );
         }
-        if ( D_801BF408[D_800D2C4A][D_800D2C40].unk_0 == 0 ) {
+        if ( cardSaves[saveCard][saveSlot].state == 0 ) {
             D_801BFA1E = 2;
             break;
         }
-        func_801B09AC( D_801BF35C, 0 );
+        Card_Erase( savePath, 0 );
         D_801BFA1E++;
         break;
     case 1:
-        i = func_801B09AC( D_801BF35C, 1 );
+        i = Card_Erase( savePath, 1 );
         if ( i == 1 ) {
             D_801BFA1E++;
         } else if ( i == 2 ) {
-            D_801BFA1E = 100;
+            D_801BFA1E = CARD_STEP_ERROR;
         }
         break;
     case 2:
-        D_801BF3B4 = open( D_801BF34C, ( 1 << 16 ) | O_CREAT );
-        if ( D_801BF3B4 != -1 ) {
-            close( D_801BF3B4 );
+        cardFd = open( cardPath, ( 1 << 16 ) | O_CREAT );
+        if ( cardFd != -1 ) {
+            close( cardFd );
         }
         D_801BFA1E++;
         break;
     case 3:
-        D_801BF3B4 = open( D_801BF34C, O_WRONLY | O_NOWAIT );
-        if ( D_801BF3B4 == -1 ) {
-            D_801BFA1E = 100;
+        cardFd = open( cardPath, O_WRONLY | O_NOWAIT );
+        if ( cardFd == -1 ) {
+            D_801BFA1E = CARD_STEP_ERROR;
         } else {
-            D_801BFA10 = 0;
+            eraseTries = 0;
             D_801BFA1E++;
         }
         break;
     case 4:
-        memcpy( D_801BE4C0.unk_0, "SC", 2 );
-        D_801BE4C0.unk_2 = 0x13;
-        D_801BE4C0.unk_3 = 1;
-        if ( D_800D2C86 == 0 ) {
-            memcpy( D_801BE4C0.unk_4, saveTitles[1], 0x40 );
-            func_801B86CC( &D_801BE4C0.unk_4[0x1C], D_801BE4B4 + 1, 0 );
-            func_801B86CC( &D_801BE4C0.unk_4[0x26],
+        memcpy( saveHeader.magic, "SC", 2 );
+        saveHeader.type = 0x13;
+        saveHeader.blocks = 1;
+        if ( demoMode == 0 ) {
+            memcpy( saveHeader.title, saveTitles[1], 0x40 );
+            Card_PutSjisNumber( &saveHeader.title[0x1C], D_801BE4B4 + 1, 0 );
+            Card_PutSjisNumber( &saveHeader.title[0x26],
                            gameState.chars[gameState.party.ids[0]].level, 1 );
         } else {
-            memcpy( D_801BE4C0.unk_4, saveTitles[2], 0x40 );
-            func_801B86CC( &D_801BE4C0.unk_4[0x1C], D_801BE4B4 + 1, 0 );
+            memcpy( saveHeader.title, saveTitles[2], 0x40 );
+            Card_PutSjisNumber( &saveHeader.title[0x1C], D_801BE4B4 + 1, 0 );
         }
-        memset( D_801BE4C0.unk_44, 0, 0x1C );
-        func_800A735C( D_801BE4C0.unk_60, 0x180, 0x168, 16, 1 );
-        func_800A735C( D_801BE4C0.unk_80, 0x180, 0x138, 4, 0x30 );
-        lseek( D_801BF3B4, 0, SEEK_SET );
-        while ( write( D_801BF3B4, &D_801BE4C0, 0x200 ) != 0 ) {
+        memset( saveHeader.unk_44, 0, 0x1C );
+        func_800A735C( saveHeader.clut, 0x180, 0x168, 16, 1 );
+        func_800A735C( saveHeader.icon, 0x180, 0x138, 4, 0x30 );
+        lseek( cardFd, 0, SEEK_SET );
+        while ( write( cardFd, &saveHeader, CARD_HEADER_SIZE ) != 0 ) {
         }
         D_801BFA1E++;
         break;
     case 5:
-        ev = func_801B5818();
+        ev = Card_GetEvent();
         if ( ev ) {
-            if ( ev & 1 ) {
+            if ( ev & CARDEV_IOE ) {
                 D_801BFA1E++;
-            } else if ( ++D_801BFA10 < 30 ) {
+            } else if ( ++eraseTries < 30 ) {
                 D_801BFA1E = 4;
             } else {
-                close( D_801BF3B4 );
-                D_801BFA1E = 100;
+                close( cardFd );
+                D_801BFA1E = CARD_STEP_ERROR;
             }
         }
         break;
     case 6:
         D_800D3000 = D_80110630;
-        SAVE_DATA->unk_220.unk_0 = 1;
-        SAVE_DATA->unk_220.unk_18[0] = gameState.party.ids[0];
-        SAVE_DATA->unk_220.unk_18[1] = gameState.party.ids[1];
-        SAVE_DATA->unk_220.unk_18[2] = gameState.party.ids[2];
+        SAVE_DATA->save.state = 1;
+        SAVE_DATA->save.party[0] = gameState.party.ids[0];
+        SAVE_DATA->save.party[1] = gameState.party.ids[1];
+        SAVE_DATA->save.party[2] = gameState.party.ids[2];
         for ( i = 0; i < 3; i++ ) {
             if ( gameState.party.ids[i] != -1 ) {
-                SAVE_DATA->unk_220.unk_24[i] = gameState.chars[gameState.party.ids[i]].level;
+                SAVE_DATA->save.levels[i] = gameState.chars[gameState.party.ids[i]].level;
             } else {
-                SAVE_DATA->unk_220.unk_24[i] = 0;
+                SAVE_DATA->save.levels[i] = 0;
             }
         }
-        SAVE_DATA->unk_220.unk_2 = gameState.playTime / 3600 % 60;
-        SAVE_DATA->unk_220.unk_3 = gameState.playTime / 216000;
-        SAVE_DATA->unk_220.unk_16 = gameState.unk_6;
-        SAVE_DATA->unk_220.unk_2C = D_8010DFB8.unk_0[19].n;
-        memset( SAVE_DATA->unk_220.unk_4, 0, 0x12 );
-        memcpy( SAVE_DATA->unk_220.unk_4, charNames[gameState.party.ids[0]],
+        SAVE_DATA->save.minutes = gameState.playTime / 3600 % 60;
+        SAVE_DATA->save.hours = gameState.playTime / 216000;
+        SAVE_DATA->save.place = gameState.unk_6;
+        SAVE_DATA->save.unk_2C = D_8010DFB8.unk_0[19].n;
+        memset( SAVE_DATA->save.name, 0, 0x12 );
+        memcpy( SAVE_DATA->save.name, charNames[gameState.party.ids[0]],
                 strlen( charNames[gameState.party.ids[0]] ) );
-        func_800A735C( SAVE_DATA->unk_0, 0x382, 0x108, 8, 32 );
-        func_800A735C( SAVE_DATA->unk_200, 0x3D0, 0x100, 16, 1 );
+        func_800A735C( SAVE_DATA->image, 0x382, 0x108, 8, 32 );
+        func_800A735C( SAVE_DATA->imageClut, 0x3D0, 0x100, 16, 1 );
         for ( i = 0; i < 6; i++ ) {
-            func_800A735C( SAVE_DATA->unk_250[i], 0x380 + i * 4, 0x128, 4, 16 );
-            func_800A735C( SAVE_DATA->unk_C50[i], 0x3D0, 0x102 + i, 16, 1 );
+            func_800A735C( SAVE_DATA->icons[i], 0x380 + i * 4, 0x128, 4, 16 );
+            func_800A735C( SAVE_DATA->iconCluts[i], 0x3D0, 0x102 + i, 16, 1 );
         }
         for ( i = 6; i < 20; i++ ) {
-            func_800A735C( SAVE_DATA->unk_250[i], 0x380 + ( i - 6 ) * 4, 0x140, 4, 16 );
-            func_800A735C( SAVE_DATA->unk_C50[i], 0x3E0, 0x100 + ( i - 6 ), 16, 1 );
+            func_800A735C( SAVE_DATA->icons[i], 0x380 + ( i - 6 ) * 4, 0x140, 4, 16 );
+            func_800A735C( SAVE_DATA->iconCluts[i], 0x3E0, 0x100 + ( i - 6 ), 16, 1 );
         }
-        memcpy( SAVE_DATA->unk_ED0, charNames, 0x44 );
-        memcpy( SAVE_DATA->unk_F14, spellNames[0], 0x580 );
-        memcpy( SAVE_DATA->unk_1494, armNames[7], 0x16 );
-        memcpy( SAVE_DATA->unk_14AC, &gameState, 0x47C );
-        memcpy( SAVE_DATA->unk_1928, &gameSettings, 0x10 );
+        memcpy( SAVE_DATA->charNames, charNames, 0x44 );
+        memcpy( SAVE_DATA->spellNames, spellNames[0], 0x580 );
+        memcpy( SAVE_DATA->armName, armNames[7], 0x16 );
+        memcpy( SAVE_DATA->game, &gameState, 0x47C );
+        memcpy( SAVE_DATA->settings, &gameSettings, 0x10 );
         memcpy( SAVE_DATA->unk_1938, D_80104570, 0xA0 );
         memcpy( SAVE_DATA->unk_19D8, &D_8010DFB8, 0x200 );
         memcpy( SAVE_DATA->unk_1BD8, D_800C7654, 0xA0 );
         memcpy( SAVE_DATA->unk_1C78, D_80019A98, 0x5A );
         memset( SAVE_DATA->unk_1CD2, 0, 0x12C );
-        D_801BFA10 = 0;
+        eraseTries = 0;
         D_801BFA1E++;
         break;
     case 7:
-        lseek( D_801BF3B4, 0x200, SEEK_SET );
-        while ( write( D_801BF3B4, D_800D3000, 0x1E00 ) != 0 ) {
+        lseek( cardFd, CARD_HEADER_SIZE, SEEK_SET );
+        while ( write( cardFd, D_800D3000, CARD_BLOCK_SIZE - CARD_HEADER_SIZE ) != 0 ) {
         }
         D_801BFA1E++;
         break;
     case 8:
-        ev = func_801B5818();
+        ev = Card_GetEvent();
         if ( ev ) {
-            if ( ev & 1 ) {
+            if ( ev & CARDEV_IOE ) {
                 D_801BFA1E = 0x61;
-            } else if ( ++D_801BFA10 < 30 ) {
+            } else if ( ++eraseTries < 30 ) {
                 D_801BFA1E = 7;
             } else {
-                close( D_801BF3B4 );
-                D_801BFA1E = 100;
+                close( cardFd );
+                D_801BFA1E = CARD_STEP_ERROR;
             }
         }
         break;
     case 0x61:
-        close( D_801BF3B4 );
-        D_801BFA10 = 0;
+        close( cardFd );
+        eraseTries = 0;
         D_801BFA1E++;
         break;
     case 0x62:
-        if ( rename( D_801BF34C, D_801BF35C ) == 1 ) {
+        if ( rename( cardPath, savePath ) == 1 ) {
             D_801BFA1E++;
             // memcpy, not an assignment: retail adds the flat index (card * 15 + save) * 0x30 to
             // the base; a struct assignment adds card * 0x2D0 to it first
-            memcpy( &D_801BF408[D_800D2C4A][D_800D2C40], &SAVE_DATA->unk_220,
-                    sizeof( unkCardSave_t ) );
-            i = 0x140 + D_800D2C40 % 8 * 8;
-            y = 0x180 + D_800D2C4A * 64 + D_800D2C40 / 8 * 32;
-            func_800A7318( SAVE_DATA->unk_0, i, y, 8, 32 );
-            func_800A7318( SAVE_DATA->unk_200, 0x180 + D_800D2C4A * 16, 0x1E6 + D_800D2C40, 16, 1 );
-            func_801B8430();
-        } else if ( ++D_801BFA10 >= 31 ) {
-            D_801BFA1E = 100;
+            memcpy( &cardSaves[saveCard][saveSlot], &SAVE_DATA->save,
+                    sizeof( cardSave_t ) );
+            i = 0x140 + saveSlot % 8 * 8;
+            y = 0x180 + saveCard * 64 + saveSlot / 8 * 32;
+            func_800A7318( SAVE_DATA->image, i, y, 8, 32 );
+            func_800A7318( SAVE_DATA->imageClut, 0x180 + saveCard * 16, 0x1E6 + saveSlot, 16, 1 );
+            Card_ShowSave();
+        } else if ( ++eraseTries >= 31 ) {
+            D_801BFA1E = CARD_STEP_ERROR;
         }
         break;
-    case 0x63:
+    case CARD_STEP_DONE:
         D_801BFA02 = 2;
         D_801BFA1C = 0;
         break;
-    case 100:
+    case CARD_STEP_ERROR:
         Menu_DrawText( (u8 *)D_800195B0[14], 0xC0, 0x1F4, 15, 0, textColour | 0x300 );
         D_801BFA1E++;
         break;
@@ -194,64 +194,64 @@ void func_801B8794( void )
 
 /*
 ================
-func_801B9660
+Card_Load
 
-Loads save D_800D2C40 of card D_800D2C4A into D_800D3000, one step per call (D_801BFA1E):
+Loads save saveSlot of card saveCard into D_800D3000, one step per call (D_801BFA1E):
 open, read after the header, wait for the end of i/o (30 tries), close
 ================
 */
-void func_801B9660( void )
+void Card_Load( void )
 {
     u32 ev;
 
     switch ( D_801BFA1E ) {
     case 0:
-        func_801B0A1C();
-        D_801BE4B4 = D_800D2C40;
+        Card_ClearEvents();
+        D_801BE4B4 = saveSlot;
         D_801BFA1E++;
         break;
     case 1:
-        if ( D_800D2C86 == 0 ) {
-            sprintf( D_801BF35C, D_801BE380, D_800D2C4A * 16, D_801BE4B4 );
+        if ( demoMode == 0 ) {
+            sprintf( savePath, saveName, CARD_PORT( saveCard ), D_801BE4B4 );
         } else {
-            sprintf( D_801BF35C, D_801BE37C, D_800D2C4A * 16, D_801BE4B4 );
+            sprintf( savePath, demoSaveName, CARD_PORT( saveCard ), D_801BE4B4 );
         }
-        D_801BF3B4 = open( D_801BF35C, O_RDONLY | O_NOWAIT );
-        if ( D_801BF3B4 == -1 ) {
-            D_801BFA1E = 100;
+        cardFd = open( savePath, O_RDONLY | O_NOWAIT );
+        if ( cardFd == -1 ) {
+            D_801BFA1E = CARD_STEP_ERROR;
         } else {
-            D_801BFA10 = 0;
+            eraseTries = 0;
             D_801BFA1E++;
         }
         break;
     case 2:
-        lseek( D_801BF3B4, 0x200, SEEK_SET );
-        while ( read( D_801BF3B4, D_800D3000, 0x1E00 ) != 0 ) {
+        lseek( cardFd, CARD_HEADER_SIZE, SEEK_SET );
+        while ( read( cardFd, D_800D3000, CARD_BLOCK_SIZE - CARD_HEADER_SIZE ) != 0 ) {
         }
         D_801BFA1E++;
         break;
     case 3:
-        ev = func_801B5818();
+        ev = Card_GetEvent();
         if ( ev ) {
-            if ( ev & 1 ) {
+            if ( ev & CARDEV_IOE ) {
                 D_801BFA1E = 0x62;
-            } else if ( ++D_801BFA10 < 30 ) {
+            } else if ( ++eraseTries < 30 ) {
                 D_801BFA1E = 2;
             } else {
-                close( D_801BF3B4 );
-                D_801BFA1E = 100;
+                close( cardFd );
+                D_801BFA1E = CARD_STEP_ERROR;
             }
         }
         break;
     case 0x62:
-        close( D_801BF3B4 );
-        D_801BFA1E = 0x63;
+        close( cardFd );
+        D_801BFA1E = CARD_STEP_DONE;
         break;
-    case 0x63:
-        D_801BFA02 = 0x63;
+    case CARD_STEP_DONE:
+        D_801BFA02 = CARD_STEP_DONE;
         D_801BFA1C = 0;
         break;
-    case 100:
+    case CARD_STEP_ERROR:
         Menu_DrawText( (u8 *)D_800195B0[15], 0xC0, 0x1F4, 15, 0, textColour | 0x300 );
         D_801BFA1E++;
         break;
@@ -260,21 +260,21 @@ void func_801B9660( void )
 
 /*
 ================
-func_801B98AC
+Card_SetupPrims
 
-Sets up the primitives of the memory card screen (D_801BF9A8, in the data block D_80110630)
+Sets up the primitives of the memory card screen (cardPrims, in the data block D_80110630)
 ================
 */
-void func_801B98AC( void )
+void Card_SetupPrims( void )
 {
     POLY_FT4    *ft4;
     TILE        *tile;
     s32         i;
     s32         j;
 
-    D_801BF9A8 = (unkCardPrims_t *)D_80110630;
+    cardPrims = (cardPrims_t *)D_80110630;
     for ( i = 0; i < 2; i++ ) {
-        ft4 = &D_801BF9A8->unk_0[i];
+        ft4 = &cardPrims->unk_0[i];
         SetPolyFT4( ft4 );
         SetSemiTrans( ft4, 0 );
         SetShadeTex( ft4, 1 );
@@ -283,7 +283,7 @@ void func_801B98AC( void )
         ft4->tpage = GetTPage( 0, 0, 0x180, 0x100 );
         ft4->clut = GetClut( 0x1A0, 0x1E6 );
 
-        ft4 = &D_801BF9A8->unk_50[i];
+        ft4 = &cardPrims->unk_50[i];
         SetPolyFT4( ft4 );
         SetSemiTrans( ft4, 0 );
         SetShadeTex( ft4, 1 );
@@ -292,52 +292,52 @@ void func_801B98AC( void )
         ft4->tpage = GetTPage( 0, 0, 0x180, 0x100 );
         ft4->clut = GetClut( 0x1A0, 0x1E6 );
 
-        tile = &D_801BF9A8->unk_A0[i];
+        tile = &cardPrims->unk_A0[i];
         SetTile( tile );
         setRGB0( tile, 1, 1, 1 );
         setWH( tile, 0x18, 0x18 );
 
-        tile = &D_801BF9A8->unk_450[i];
+        tile = &cardPrims->unk_450[i];
         SetTile( tile );
         setRGB0( tile, 1, 1, 1 );
         setWH( tile, 0x48, 0x48 );
 
-        for ( j = 0; j < 15; j++ ) {
-            tile = &D_801BF9A8->unk_C0[i][j];
+        for ( j = 0; j < CARD_FILES; j++ ) {
+            tile = &cardPrims->unk_C0[i][j];
             SetTile( tile );
             setWH( tile, 8, 16 );
         }
 
-        tile = &D_801BF9A8->unk_470[i];
+        tile = &cardPrims->unk_470[i];
         SetTile( tile );
         setRGB0( tile, 200, 0, 0 );
         setWH( tile, 0x18, 4 );
 
-        tile = &D_801BF9A8->unk_490[i];
+        tile = &cardPrims->unk_490[i];
         SetTile( tile );
         setRGB0( tile, 0, 200, 0 );
         setWH( tile, 0x18, 4 );
 
-        tile = &D_801BF9A8->unk_4B0[i];
+        tile = &cardPrims->unk_4B0[i];
         SetTile( tile );
         setRGB0( tile, 0, 0, 200 );
         setWH( tile, 0x18, 4 );
 
         for ( j = 0; j < 6; j++ ) {
-            setLineF5( &D_801BF9A8->unk_2D0[i][j] );
+            setLineF5( &cardPrims->unk_2D0[i][j] );
         }
     }
 }
 
 /*
 ================
-func_801B9C80
+Card_DrawFrame
 
 Adds a double frame around the rectangle x, y, w, h of the panel to ot: the polylines line[0]
 (one pixel outside it) and line[1] (two pixels), in r, g, b
 ================
 */
-void func_801B9C80( lineF5_t *line, u_long *ot, menuPanel_t *panel, s32 x, s32 y, s32 w, s32 h,
+void Card_DrawFrame( lineF5_t *line, u_long *ot, menuPanel_t *panel, s32 x, s32 y, s32 w, s32 h,
                     s16 r, s16 g, s16 b )
 {
     setRGB0( line, r, g, b );
