@@ -52,11 +52,11 @@ keep their `D_` placeholder until their role is clear.
 | `mouse.h` | the PsyQ 3.0 mouse library (`MOUSE.OBJ`), which no SDK header declares: `InitMouse`, `RangeMouse`, `SenseMouse`, `SetMouse`, `MouseRead` and its record `mouseRead_t` (an R6 exception) | shared-headers lane |
 | `10770.h` | the system globals, text spacing and colour, the frame timing `D_801322B8` and its rate test `VSYNC_EVERY` | 10770 |
 | `11D28.h`, `12B34.h`, `1EE88.h`, `1EEF4.h`, `515FC.h`, `546B4.h`, `6491C.h`, `6824C.h`, `712B4.h`, `74684.h`, `7762C.h`, `8ACEC.h`, `8CCB8.h`, `966F8.h`, `9E058.h` | that unit's prototypes and data | the unit |
-| `11BCC.h` | the system start-up and shut-down, the BIOS reset vector `D_800C7650` | 11BCC |
-| `123A8.h` | the file layer: the PCsim name tables, the CD positions and file-id lists | 123A8 |
-| `51BE4.h` | the sound driver: the XA track and music track records, the VAB and voice tables (its sound records are in `game_state.h`) | 51BE4 |
-| `53710.h`, `53D38.h` | the printer's number buffer and texture page; the LZSS stream | the unit |
-| `1E30C.h` | the VRAM transfer queue, the animated tiles (`D_80104648`) and the colour tables (`D_8012FA58`) | 1E30C |
+| `11BCC.h` | the system start-up and shut-down (`Sys_Init`, `Sys_Quit`, `Sys_Reset`), the BIOS reset vector `biosReset` | 11BCC |
+| `123A8.h` | the file layer (`Cd_*`): the PCsim name tables (`hostNameTable_t`, `hostFile_t`), the CD positions (`fileLocs` and the per-group views `exeLocs`, `sysLocs`, ...) and file-id lists (`fileIds`, ...); the start-up flags `SYSF_*`, the file ids (`FILE_*`, `EXE_*`, `SYS_*`, `BIN_*`, the order of boot's file list) | 123A8 |
+| `51BE4.h` | the sound driver (`Snd_*`): the XA and music track records (`sndXa_t`, `sndTrack_t`), the VAB, sequence and voice tables, the request bits `SND_*`, `TRACKF_*`, `SNDF_*` (its sound records `sndSfx_t` are in `game_state.h`) | 51BE4 |
+| `53710.h`, `53D38.h` | the printer (`Sys_VSprintf`, `Sys_Print`; the number buffer, `fontPage_t`); the LZSS images and stream (`Sys_Lz*`) | the unit |
+| `1E30C.h` | the VRAM transfer queue (`Gfx_QueueVram`, `vramQueue*`, `VRAMQ_*`), the animated tiles (`D_80104648`) and the colour tables (`D_8012FA58`) | 1E30C |
 | `13CAC.h` | its prototypes, the five-point polyline `lineF5_t` and its `setLineF5`, the two records at `fldLayers` (their type is in `game_state.h`), the draw areas `D_80120268`, the records at `D_8012D288` | 13CAC |
 | `281D4.h` | the actor records and `func_8003ADE8` (the actor definitions and areas the map points at are in `game_state.h`) | 281D4 |
 | `2D704.h` | its prototypes | 2D704 |
