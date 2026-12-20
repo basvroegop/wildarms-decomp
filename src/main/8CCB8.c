@@ -213,7 +213,7 @@ s32 func_8009DC80( void )
     if ( func_8009D888( kind ) & 8 ) {
         target = -1;
     } else {
-        target = D_80133DD8.party.unk_0[D_800D2C58->unk_4];
+        target = D_80133DD8.party.ids[D_800D2C58->unk_4];
     }
     if ( D_800CA690[kind] != NULL ) {
         D_800CA690[kind]( kind, target );
@@ -716,7 +716,7 @@ s32 func_8009EB60( void )
     if ( func_8009E040( id ) & 8 ) {
         target = -1;
     } else {
-        target = D_80133DD8.party.unk_0[D_800D2C58->unk_4];
+        target = D_80133DD8.party.ids[D_800D2C58->unk_4];
     }
     if ( D_800CA6C4[id] != NULL ) {
         D_800CA6C4[id]( id, target );
@@ -1640,7 +1640,7 @@ s32 func_800A0A54( UnkCtx_80071C48 *ctx )
     if ( group == 4 ) {
         if ( slot == -1 ) {
             for ( g = 0; g < D_800D2E68; g++ ) {
-                member = D_80134BD8.unk_0[g];
+                member = D_80134BD8.ids[g];
                 party = &ctx->unk_50.unk_14[group];
                 if ( ( party->unk_1C + member )->unk_C != 0 ) {
                     result = D_800CA72C[id]( unit, id, 4, member );
@@ -1911,9 +1911,9 @@ s32 func_800A152C( UnkCtx_80071C48 *ctx )
 
     if ( func_800A0D2C( unit->unk_128->unk_1 )->unk_9 ) {
         for ( i = 0; i < D_800D2E68; i++ ) {
-            target = &ctx->unk_50.unk_14[4].unk_1C[D_80134BD8.unk_0[i]];
+            target = &ctx->unk_50.unk_14[4].unk_1C[D_80134BD8.ids[i]];
             if ( target->unk_C != 0 || unit->unk_128->unk_1 == 0x25 ) {
-                result = D_800CAA84[id]( unit, unit->unk_128->unk_1, 4, D_80134BD8.unk_0[i] );
+                result = D_800CAA84[id]( unit, unit->unk_128->unk_1, 4, D_80134BD8.ids[i] );
             }
         }
     } else {

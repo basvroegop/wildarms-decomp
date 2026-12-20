@@ -197,8 +197,8 @@ void func_80024C40( s32 flag )
         }
         func_80063B00( D_800D2D18 );
         for ( i = 0; i < D_800D2E68; i++ ) {
-            if ( D_80133DD8.chars[D_80133DD8.party.unk_0[i]].hp <= 0 ) {
-                D_80133DD8.chars[D_80133DD8.party.unk_0[i]].hp = 1;
+            if ( D_80133DD8.chars[D_80133DD8.party.ids[i]].hp <= 0 ) {
+                D_80133DD8.chars[D_80133DD8.party.ids[i]].hp = 1;
             }
         }
         func_80043024( &D_80133DD8, 0, 1 );

@@ -487,7 +487,7 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
         line->pos = 0;
         if ( code == 5 ) {
             if ( n >= 4 ) {
-                line->text = D_80011ABC[D_80133DD8.party.unk_0[0]];
+                line->text = D_80011ABC[D_80133DD8.party.ids[0]];
             } else {
                 line->text = D_80011ABC[n];
             }

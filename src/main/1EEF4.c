@@ -254,7 +254,7 @@ void func_80030058( void )
     u8              *bytes;
     u8              *flags;
     u16             *entry;
-    gameState_t       *game;
+    gameState_t     *game;
     gameChar_t      *ch;
     s32             i;
     s32             j;
@@ -283,7 +283,7 @@ void func_80030058( void )
     D_80133DD8.playTime = 0;
     D_80133DD8.unk_4 = 0;
     game = &D_80133DD8;
-    D_80133DD8.leader = &game->places[D_80133DD8.party.unk_0[0]];
+    D_80133DD8.leader = &game->places[D_80133DD8.party.ids[0]];
 
     for ( i = 0; i < 256; i++ ) {
         game->unk_174[n] = i;
@@ -359,7 +359,7 @@ s32 func_8003050C( s32 id )
 
     n = 0;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        if ( D_80133DD8.party.unk_0[i] == id ) {
+        if ( D_80133DD8.party.ids[i] == id ) {
             n = i + 1;
             break;
         }
@@ -393,26 +393,26 @@ void Fld_SetLeader( s32 id )
         D_800D3038 = id;
         func_80024024();
         if ( D_800D2E68 >= 2 ) {
-            D_80133DD8.unk_43A[D_80133DD8.party.unk_0[0]] = 1;
+            D_80133DD8.unk_43A[D_80133DD8.party.ids[0]] = 1;
         }
         for ( i = 0; i < D_800D2E68; i++ ) {
-            if ( D_80133DD8.party.unk_0[i] == D_800D3038 ) {
+            if ( D_80133DD8.party.ids[i] == D_800D3038 ) {
                 break;
             }
         }
         for ( ; i > 0; i-- ) {
-            D_80133DD8.party.unk_0[i] = D_80133DD8.party.unk_0[i - 1];
+            D_80133DD8.party.ids[i] = D_80133DD8.party.ids[i - 1];
         }
-        D_80133DD8.party.unk_0[i] = D_800D3038;
+        D_80133DD8.party.ids[i] = D_800D3038;
         if ( D_800D2E68 >= 2 ) {
-            D_80133DD8.unk_43A[D_80133DD8.party.unk_0[0]] = 2;
+            D_80133DD8.unk_43A[D_80133DD8.party.ids[0]] = 2;
         }
         layer = D_80133DD8.leader->body.layer;
         a24 = D_80133DD8.leader->body.speed;
         a28 = D_80133DD8.leader->touched;
         a2C = D_80133DD8.leader->unk_2C;
         a2A = D_80133DD8.leader->unk_2A;
-        D_80133DD8.leader = &D_80133DD8.places[D_80133DD8.party.unk_0[0]];
+        D_80133DD8.leader = &D_80133DD8.places[D_80133DD8.party.ids[0]];
         func_8002FF70( layer );
         D_80133DD8.leader->body.speed = a24;
         D_80133DD8.leader->touched = a28;
@@ -432,16 +432,16 @@ void Fld_SetLeader( s32 id )
             }
         }
         for ( i = 0; i < D_800D2E68; i++ ) {
-            D_80133DD8.party.unk_0[i] = list[i];
+            D_80133DD8.party.ids[i] = list[i];
         }
         D_80133DD8.unk_43A[id] = 2;
     } else {
         i = 1;
-        D_80133DD8.party.unk_0[0] = id;
+        D_80133DD8.party.ids[0] = id;
         D_800D2E68 = 1;
     }
     for ( ; i < 3; i++ ) {
-        D_80133DD8.party.unk_0[i] = -1;
+        D_80133DD8.party.ids[i] = -1;
     }
     func_8003296C( &D_80133DD8 );
     D_80133DD8.player->stepX = D_80133DD8.player->stepZ = 0;
@@ -486,7 +486,7 @@ void func_800309A0( s32 n )
     if ( n >= 0 ) {
         D_80133DD8.unk_6 = n;
         for ( i = 0; i < D_800D2E68; i++ ) {
-            D_80133DD8.unk_434[D_80133DD8.party.unk_0[i]] = n;
+            D_80133DD8.unk_434[D_80133DD8.party.ids[i]] = n;
         }
     } else {
         D_800D2D0C = ABS( n ) - 1;
@@ -503,7 +503,7 @@ then the characters' places; otherwise the player record, the leader's trail and
 */
 void Fld_Init( s32 mode )
 {
-    gameState_t       *game;
+    gameState_t     *game;
     fldPlayer_t     *pl;
     fldPlace_t      *rec;
     s32             i;
@@ -516,14 +516,14 @@ void Fld_Init( s32 mode )
         if ( D_800D2DE0 != 0 ) {
             D_800D2E68 = 0;
             for ( i = 0; i < 3; i++ ) {
-                D_80133DD8.party.unk_0[i] = D_8012D108.unk_28->unk_3[i];
-                if ( D_80133DD8.party.unk_0[i] >= 0 ) {
+                D_80133DD8.party.ids[i] = D_8012D108.unk_28->unk_3[i];
+                if ( D_80133DD8.party.ids[i] >= 0 ) {
                     D_800D2E68++;
                 }
             }
             if ( D_800D2E68 >= 2 ) {
                 for ( i = 0; i < D_800D2E68; i++ ) {
-                    D_80133DD8.unk_43A[D_80133DD8.party.unk_0[i]] = i + 1;
+                    D_80133DD8.unk_43A[D_80133DD8.party.ids[i]] = i + 1;
                 }
             }
             for ( i = 0; i < 3; i++ ) {
@@ -555,14 +555,14 @@ void Fld_Init( s32 mode )
     } else {
         D_800D2E68 = 0;
         for ( i = 0; i < 3; i++ ) {
-            if ( D_80133DD8.party.unk_0[i] >= 0 ) {
+            if ( D_80133DD8.party.ids[i] >= 0 ) {
                 D_800D2E68++;
             }
         }
         pl = &D_80132308;
         game->player = pl;
         game->unk_40C = &D_8012F9F8;
-        game->leader = &game->places[game->party.unk_0[0]];
+        game->leader = &game->places[game->party.ids[0]];
         D_8012F9F8.unk_0 = NULL;
         D_8012F9F8.unk_4 = NULL;
         D_8012F9F8.unk_18 = 0;
@@ -595,7 +595,7 @@ void Fld_Init( s32 mode )
             D_8012CCD8[i] = 0;
         }
         D_800D3038 = -1;
-        Fld_SetLeader( game->party.unk_0[0] );
+        Fld_SetLeader( game->party.ids[0] );
         Fld_InitAnim( &pl->anim, 0x68, 0, 0, 8, 0 );
         pl->anim.r = pl->anim.g = pl->anim.b = 0x80;
         Fld_InitAnim( &D_800E1110, 0x25A, 0, 0, 0x10A, 0 );
@@ -854,7 +854,7 @@ s32 func_800313FC( gameState_t *game, s32 v, s32 *p )
     }
     alt = 0;
     if ( ( game->leader->body.flags & 0x100 ) || D_8010DFB8.unk_D4 != 0
-         || !( D_80133DD8.chars[D_80133DD8.party.unk_0[0]].unk_1 & 0x8 ) ) {
+         || !( D_80133DD8.chars[D_80133DD8.party.ids[0]].unk_1 & 0x8 ) ) {
         alt = 1;
     }
     if ( pl->vehicle <= 0 || pl->vehicleKind != 1 ) {
@@ -1510,8 +1510,8 @@ void func_8003301C( gameState_t *game, s32 amount, s32 time )
     pl->unk_148 = time;
     func_8002DC34( 0x60, 0, 0, 0, 0, 0, 1, -16 );
     for ( i = 0; i < D_800D2E68; i++ ) {
-        if ( ( game->chars[game->party.unk_0[i]].hp -= amount ) <= 0 ) {
-            game->chars[game->party.unk_0[i]].hp = 1;
+        if ( ( game->chars[game->party.ids[i]].hp -= amount ) <= 0 ) {
+            game->chars[game->party.ids[i]].hp = 1;
         }
     }
 }
@@ -1992,7 +1992,7 @@ void func_80033E4C( fldPlayerChar_t *e, s32 i )
     if ( pad & 0x2000 ) {
         e->text[0] = rand() % 83 - 128;
     } else if ( pad & 0x1000 ) {
-        switch ( D_80133DD8.party.unk_0[0] ) {
+        switch ( D_80133DD8.party.ids[0] ) {
         case 0:
             e->text[0] = 0xD9;
             break;
@@ -2032,7 +2032,7 @@ void func_80033FA0( gameState_t *game, s16 mode )
     rec->state = mode;
     switch ( mode ) {
     case 2:
-        if ( D_80133DD8.party.unk_0[0] != 1 ) {
+        if ( D_80133DD8.party.ids[0] != 1 ) {
             func_800641E0( 0x32 );
         }
         break;
@@ -3100,11 +3100,11 @@ void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 wa
     // RULE-EXCEPTION: R30: retail counts this loop in $s7, moved's register; with a counter of its
     // own it goes to $a1, moved to the stack and z to $fp (292 words off in US, 303 in EU)
     for ( moved = 1; moved < D_800D2E68; moved++ ) {
-        game->places[game->party.unk_0[moved]].body.flags = rec->body.flags;
-        game->places[game->party.unk_0[moved]].body.x = rec->body.x;
-        game->places[game->party.unk_0[moved]].body.z = rec->body.z;
-        game->places[game->party.unk_0[moved]].body.y = rec->body.y;
-        game->places[game->party.unk_0[moved]].body.dir = rec->body.dir;
+        game->places[game->party.ids[moved]].body.flags = rec->body.flags;
+        game->places[game->party.ids[moved]].body.x = rec->body.x;
+        game->places[game->party.ids[moved]].body.z = rec->body.z;
+        game->places[game->party.ids[moved]].body.y = rec->body.y;
+        game->places[game->party.ids[moved]].body.dir = rec->body.dir;
     }
 }
 
@@ -3472,7 +3472,7 @@ chain passes &walk to every step, also to those that read two arguments
 */
 s32 Fld_RunPlayer( s32 v )
 {
-    gameState_t       *game;
+    gameState_t     *game;
     fldBody_t       *body;
     unk8012F9F8_t   *move;
     fldPlayer_t     *pl;
@@ -3531,7 +3531,7 @@ s32 Fld_RunPlayer( s32 v )
         if ( !( D_800D2C50 & 0x40000000 ) ) {
             found = 0;
             for ( i = 0; i < D_800D2E68; i++ ) {
-                found |= D_80133DD8.chars[D_80133DD8.party.unk_0[i]].unk_1 & 0x2;
+                found |= D_80133DD8.chars[D_80133DD8.party.ids[i]].unk_1 & 0x2;
             }
             if ( found ) {
                 func_800350A8( &D_80133DD8, -1 );
@@ -3570,7 +3570,7 @@ s32 Fld_RunPlayer( s32 v )
             if ( D_800D2C50 & 0x2 ) {
                 v = 0;
             }
-            ch = &game->chars[game->party.unk_0[0]];
+            ch = &game->chars[game->party.ids[0]];
             if ( D_800D2D44 ) {
                 func_8004AA90( game, ch->unk_2F[ch->unk_0] );
                 v = 0;
@@ -3843,7 +3843,7 @@ D_800E05C0; with leader flags 0x10000 and 0x20000 the D_8012D288 windows follow 
 // guess: ot and buf unused: the body reads neither, and Fld_Frame passes them
 void Fld_RunFrame( u_long **ot, s32 buf )
 {
-    gameState_t       *game;
+    gameState_t     *game;
     fldPlayer_t     *pl;
     s32             draw;
     s32             y;

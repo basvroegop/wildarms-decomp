@@ -635,7 +635,7 @@ actor's id) over the whole screen, then the overlays of func_8006BE7C and func_8
 void func_80022684( u_long *ot, void *prim )
 {
     fldPlace_t          *pos;
-    gameState_t           *game;
+    gameState_t         *game;
     u8                  id;
     RECT                rect;
 

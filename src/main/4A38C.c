@@ -547,9 +547,9 @@ s32 func_8005C05C( menuWindow_t *win )
         if ( win->flags & 0x8000 ) {
             return 0;
         }
-        return D_80134BD8.unk_0[D_800D2C58->unk_2];
+        return D_80134BD8.ids[D_800D2C58->unk_2];
     }
-    return D_80133DD8.party.unk_0[D_800D2C58->unk_2];
+    return D_80133DD8.party.ids[D_800D2C58->unk_2];
 }
 
 /*
@@ -575,13 +575,13 @@ void func_8005C130( menuWindow_t *win )
         mode = 201;
     }
     win->mode = mode;
-    win->top = D_800D2C58->unk_14[D_80133DD8.party.unk_0[D_800D2C58->unk_2]];
+    win->top = D_800D2C58->unk_14[D_80133DD8.party.ids[D_800D2C58->unk_2]];
     win->cursor[0] = win->cursor[1] =
-        D_800D2C58->unk_1A[D_80133DD8.party.unk_0[D_800D2C58->unk_2]];
+        D_800D2C58->unk_1A[D_80133DD8.party.ids[D_800D2C58->unk_2]];
     Menu_OpenWindow( win, D_800DC908, 2 );
     func_80045954( win, D_800D2C58->unk_2 );
     D_800D2F88 = D_800D2E94 = ( win->panel.rect.h - 48 ) / 12 * scale;
-    func_8005C054( D_80133DD8.party.unk_0[D_800D2C58->unk_2], win->cursor[0] );
+    func_8005C054( D_80133DD8.party.ids[D_800D2C58->unk_2], win->cursor[0] );
 }
 
 /*
@@ -668,10 +668,10 @@ s32 func_8005C2A0( menuWindow_t *win )
             break;
         case 5:
             D_800D2C58->unk_2 = Menu_NextIndex( D_800D2C58->unk_2, D_800D2E68 );
-            win->top = D_800D2C58->unk_14[D_80133DD8.party.unk_0[D_800D2C58->unk_2]];
-            win->cursor[0] = D_800D2C58->unk_1A[D_80133DD8.party.unk_0[D_800D2C58->unk_2]];
+            win->top = D_800D2C58->unk_14[D_80133DD8.party.ids[D_800D2C58->unk_2]];
+            win->cursor[0] = D_800D2C58->unk_1A[D_80133DD8.party.ids[D_800D2C58->unk_2]];
             scale = 1;
-            if ( D_80133DD8.party.unk_0[D_800D2C58->unk_2] != 0 ) {
+            if ( D_80133DD8.party.ids[D_800D2C58->unk_2] != 0 ) {
                 scale = 2;
             }
             refresh = 1;
@@ -679,10 +679,10 @@ s32 func_8005C2A0( menuWindow_t *win )
             break;
         case 6:
             D_800D2C58->unk_2 = Menu_PrevIndex( D_800D2C58->unk_2, D_800D2E68 );
-            win->top = D_800D2C58->unk_14[D_80133DD8.party.unk_0[D_800D2C58->unk_2]];
-            win->cursor[0] = D_800D2C58->unk_1A[D_80133DD8.party.unk_0[D_800D2C58->unk_2]];
+            win->top = D_800D2C58->unk_14[D_80133DD8.party.ids[D_800D2C58->unk_2]];
+            win->cursor[0] = D_800D2C58->unk_1A[D_80133DD8.party.ids[D_800D2C58->unk_2]];
             scale = 1;
-            if ( D_80133DD8.party.unk_0[D_800D2C58->unk_2] != 0 ) {
+            if ( D_80133DD8.party.ids[D_800D2C58->unk_2] != 0 ) {
                 scale = 2;
             }
             refresh = 1;
@@ -837,7 +837,7 @@ s32 func_8005CA40( menuWindow_t *win, s32 index, s32 value )
         if ( win->flags & 0x8000 ) {
             member = 0;
         } else {
-            member = D_80134BD8.unk_0[D_800D2C58->unk_2];
+            member = D_80134BD8.ids[D_800D2C58->unk_2];
         }
         ok = 1;
         if ( !( win->flags & 0x8000 ) ) {
@@ -850,7 +850,7 @@ s32 func_8005CA40( menuWindow_t *win, s32 index, s32 value )
         ok = 1;
         if ( !( win->flags & 0x8000 ) ) {
             ok = 0;
-            if ( D_80133DD8.party.unk_0[D_800D2C58->unk_2] == 2 ) {
+            if ( D_80133DD8.party.ids[D_800D2C58->unk_2] == 2 ) {
                 ok = func_80047F00( id );
                 if ( ok != 0 ) {
                     if ( func_80047F74( id ) == 0 ) {

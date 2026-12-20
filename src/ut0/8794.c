@@ -72,7 +72,7 @@ void func_801B8794( void )
             memcpy( D_801BE4C0.unk_4, D_80019978[1], 0x40 );
             func_801B86CC( &D_801BE4C0.unk_4[0x1C], D_801BE4B4 + 1, 0 );
             func_801B86CC( &D_801BE4C0.unk_4[0x26],
-                           D_80133DD8.chars[D_80133DD8.party.unk_0[0]].level, 1 );
+                           D_80133DD8.chars[D_80133DD8.party.ids[0]].level, 1 );
         } else {
             memcpy( D_801BE4C0.unk_4, D_80019978[2], 0x40 );
             func_801B86CC( &D_801BE4C0.unk_4[0x1C], D_801BE4B4 + 1, 0 );
@@ -101,12 +101,12 @@ void func_801B8794( void )
     case 6:
         D_800D3000 = D_80110630;
         SAVE_DATA->unk_220.unk_0 = 1;
-        SAVE_DATA->unk_220.unk_18[0] = D_80133DD8.party.unk_0[0];
-        SAVE_DATA->unk_220.unk_18[1] = D_80133DD8.party.unk_0[1];
-        SAVE_DATA->unk_220.unk_18[2] = D_80133DD8.party.unk_0[2];
+        SAVE_DATA->unk_220.unk_18[0] = D_80133DD8.party.ids[0];
+        SAVE_DATA->unk_220.unk_18[1] = D_80133DD8.party.ids[1];
+        SAVE_DATA->unk_220.unk_18[2] = D_80133DD8.party.ids[2];
         for ( i = 0; i < 3; i++ ) {
-            if ( D_80133DD8.party.unk_0[i] != -1 ) {
-                SAVE_DATA->unk_220.unk_24[i] = D_80133DD8.chars[D_80133DD8.party.unk_0[i]].level;
+            if ( D_80133DD8.party.ids[i] != -1 ) {
+                SAVE_DATA->unk_220.unk_24[i] = D_80133DD8.chars[D_80133DD8.party.ids[i]].level;
             } else {
                 SAVE_DATA->unk_220.unk_24[i] = 0;
             }
@@ -116,8 +116,8 @@ void func_801B8794( void )
         SAVE_DATA->unk_220.unk_16 = D_80133DD8.unk_6;
         SAVE_DATA->unk_220.unk_2C = D_8010DFB8.unk_0[19].n;
         memset( SAVE_DATA->unk_220.unk_4, 0, 0x12 );
-        memcpy( SAVE_DATA->unk_220.unk_4, D_80011ABC[D_80133DD8.party.unk_0[0]],
-                strlen( D_80011ABC[D_80133DD8.party.unk_0[0]] ) );
+        memcpy( SAVE_DATA->unk_220.unk_4, D_80011ABC[D_80133DD8.party.ids[0]],
+                strlen( D_80011ABC[D_80133DD8.party.ids[0]] ) );
         func_800A735C( SAVE_DATA->unk_0, 0x382, 0x108, 8, 32 );
         func_800A735C( SAVE_DATA->unk_200, 0x3D0, 0x100, 16, 1 );
         for ( i = 0; i < 6; i++ ) {

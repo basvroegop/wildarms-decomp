@@ -597,8 +597,8 @@ s32 func_8009CE78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
             case 5:
                 total = 0;
                 for ( j = 0; j < 3; j++ ) {
-                    if ( D_80134BD8.unk_0[j] >= 0 ) {
-                        total += D_80133DD8.chars[D_80134BD8.unk_0[j]].maxHp;
+                    if ( D_80134BD8.ids[j] >= 0 ) {
+                        total += D_80133DD8.chars[D_80134BD8.ids[j]].maxHp;
                     }
                 }
                 if ( func_80071C48( ctx, &group, &slot, 1 )->unk_8->unk_50 < total ) {

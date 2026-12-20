@@ -65,7 +65,7 @@ s32 func_80096504( menuWindow_t *win )
     cursor = -1;
     result = 0;
     changed = 0;
-    id = D_80134BD8.unk_0[D_800D2C58->unk_2];
+    id = D_80134BD8.ids[D_800D2C58->unk_2];
     unit = &D_800D2DB8->unk_25E8->unk_1C[id];
     win->panel.rect.x = 88;
     unit->unk_FB = ( win->cursor[0] + 1 ) * 25;
@@ -199,7 +199,7 @@ void func_8009693C( menuWindow_t *win, u_long *ot )
     // frame's placement type (unkWindowFrame_t.unk_8). R36: declared, unused
     RECT                rect;
     UnkCtx_80071C48     *ctx = D_800D2DB8;
-    s32                 id = D_80134BD8.unk_0[D_800D2C58->unk_2];
+    s32                 id = D_80134BD8.ids[D_800D2C58->unk_2];
     s32                 clut[4] = { 8, 1, 6, 6 };
     // func_80096504 sets ch the same way and reads its tool (decision O); EU (cdk) forms cmds
     // from this base + 0x400 and is exact with it only (make eucheck). R36: dead here
@@ -735,7 +735,7 @@ s32 func_80097B30( u8 arg0, u8 arg1 )
 
     level = 0;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        id = D_80134BD8.unk_0[i];
+        id = D_80134BD8.ids[i];
         if ( id != -1 && level < D_80133DD8.chars[id].level ) {
             level = D_80133DD8.chars[id].level;
         }
@@ -844,8 +844,8 @@ s32 func_80097D48( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     ret = 0;
     n = 0;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        if ( D_80134BD8.unk_0[i] != -1 ) {
-            ids[n++] = D_80134BD8.unk_0[i];
+        if ( D_80134BD8.ids[i] != -1 ) {
+            ids[n++] = D_80134BD8.ids[i];
         }
     }
     if ( n != 1 ) {
@@ -1050,7 +1050,7 @@ void func_800982E0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
             return;
         }
         for ( i = 0; i < D_800D2E68; i++ ) {
-            ids[i] = D_80134BD8.unk_0[i];
+            ids[i] = D_80134BD8.ids[i];
         }
         for ( i = 0; i < 10; i++ ) {
             func_8006C4FC( &ids[rand() % D_800D2E68], &ids[rand() % D_800D2E68] );

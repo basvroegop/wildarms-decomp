@@ -19,7 +19,7 @@ void func_80154728( void )
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->party.unk_0[i];
+        id = game->party.ids[i];
         if ( id >= 0 ) {
             if ( !( game->chars[id].unk_1 & 0x40 ) ) {
                 game->chars[id].hp = game->chars[id].maxHp;
@@ -45,7 +45,7 @@ void func_801547A8( void )
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->party.unk_0[i];
+        id = game->party.ids[i];
         if ( id >= 0 ) {
             game->chars[id].hp -= 9999;
             if ( game->chars[id].hp <= 0 ) {

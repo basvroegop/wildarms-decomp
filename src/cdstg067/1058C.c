@@ -142,7 +142,7 @@ void func_8015F7DC( void )
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->party.unk_0[i];
+        id = game->party.ids[i];
         if ( id >= 0 ) {
             game->chars[id].hp -= 92;
             if ( game->chars[id].hp <= 0 ) {
@@ -547,7 +547,7 @@ void func_8015FFF4( void )
         }
         if ( x == spots[i].unk_0 && z == spots[i].unk_2 ) {
             for ( k = 0; k < count; k++ ) {
-                ifc->unk_18->places[ifc->unk_18->party.unk_0[k]].body.layer = spots[i].unk_4;
+                ifc->unk_18->places[ifc->unk_18->party.ids[k]].body.layer = spots[i].unk_4;
                 ifc->unk_18->player->layer = ifc->unk_1C[spots[i].unk_4 / 2];
             }
             if ( spots[i].unk_4 == 0 ) {

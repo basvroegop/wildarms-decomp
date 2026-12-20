@@ -164,7 +164,7 @@ void func_80159F78( void )
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->party.unk_0[i];
+        id = game->party.ids[i];
         if ( id >= 0 ) {
             game->chars[id].hp -= 42;
             if ( game->chars[id].hp <= 0 ) {

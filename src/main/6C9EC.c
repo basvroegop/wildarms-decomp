@@ -543,7 +543,7 @@ s32 func_8007E640( s32 slot )
     ctx = D_800D2DB8;
     entry = func_8004702C( id );
     for ( i = 0; i < D_800D2C58->unk_2; i++ ) {
-        chr = D_80134BD8.unk_0[i];
+        chr = D_80134BD8.ids[i];
         cmd = ctx->unk_25E8->unk_1C[chr].unk_110;
         if ( ( cmd[0].unk_0 & 0xF ) == 4 && id == cmd[0].unk_1 ) {
             n -= entry->unk_2.half & 1;
@@ -552,7 +552,7 @@ s32 func_8007E640( s32 slot )
             n -= entry->unk_2.half & 1;
         }
     }
-    chr = D_80134BD8.unk_0[D_800D2C58->unk_2];
+    chr = D_80134BD8.ids[D_800D2C58->unk_2];
     if ( chr == 1 && D_800D2F08 == 2
          && ( ctx->unk_25E8->unk_1C[1].unk_110[1].unk_0 & 0xF ) == 4
          && id == ctx->unk_25E8->unk_1C[1].unk_110[1].unk_1 ) {
@@ -585,7 +585,7 @@ void func_8007E7F4( void )
         }
     }
     for ( i = 0; i < D_800D2E68; i++ ) {
-        id = D_80133DD8.chars[D_80134BD8.unk_0[i]].equip[4];
+        id = D_80133DD8.chars[D_80134BD8.ids[i]].equip[4];
         if ( id >= 0xB5 && id < 0xCA ) {
             D_80104E00[id - 0xB5]++;
         }
@@ -630,7 +630,7 @@ void func_8007E964( menuWindow_t *win )
 
     ctx = D_800D2DB8;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        func_8006DE08( win, 4, D_80134BD8.unk_0[i] );
+        func_8006DE08( win, 4, D_80134BD8.ids[i] );
     }
     ctx->unk_25E8->unk_6 = 2;
 }
@@ -650,7 +650,7 @@ void func_8007E9F0( menuWindow_t *win )
 
     ctx = D_800D2DB8;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        func_8006DE08( win, 4, D_80134BD8.unk_0[i] );
+        func_8006DE08( win, 4, D_80134BD8.ids[i] );
     }
     ctx->unk_25E8->unk_6 = 0;
     func_800689A4( ctx, 2 );
@@ -670,7 +670,7 @@ void func_8007EA84( menuWindow_t *win, s32 slot, s32 which )
     s32 id;
 
     ctx = D_800D2DB8;
-    id = D_80134BD8.unk_0[slot];
+    id = D_80134BD8.ids[slot];
     if ( which ) {
         ctx->unk_25E8->unk_1C[id].unk_110[0].unk_0 = 1;
         ctx->unk_25E8->unk_1C[id].unk_110[0].unk_1 = 0;
@@ -697,7 +697,7 @@ void func_8007EB3C( menuWindow_t *win, s32 slot, s32 which )
     s32 id;
 
     ctx = D_800D2DB8;
-    id = D_80134BD8.unk_0[slot];
+    id = D_80134BD8.ids[slot];
     if ( which ) {
         ctx->unk_25E8->unk_1C[id].unk_110[0].unk_0 = 2;
         ctx->unk_25E8->unk_1C[id].unk_110[0].unk_1 = 0;
@@ -723,7 +723,7 @@ void func_8007EBF4( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 kind )
     UnkUnit_80071C48 *unit;
     s32 which;
 
-    unit = &D_800D2DB8->unk_25E8->unk_1C[D_80134BD8.unk_0[slot]];
+    unit = &D_800D2DB8->unk_25E8->unk_1C[D_80134BD8.ids[slot]];
     which = kind == 0;
     unit->unk_110[which].unk_0 = 3;
     unit->unk_110[which].unk_1 = id;
@@ -747,7 +747,7 @@ void func_8007EC70( menuWindow_t *win, s32 slot, s32 id, s32 which )
     s32 i;
 
     ctx = D_800D2DB8;
-    i = D_80134BD8.unk_0[slot];
+    i = D_80134BD8.ids[slot];
     if ( which ) {
         ctx->unk_25E8->unk_1C[i].unk_110[0].unk_3 = id;
     } else {
@@ -770,7 +770,7 @@ void func_8007ECD4( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 which, 
     s32 i;
 
     ctx = D_800D2DB8;
-    i = D_80134BD8.unk_0[slot];
+    i = D_80134BD8.ids[slot];
     if ( which ) {
         ctx->unk_25E8->unk_1C[i].unk_110[0].unk_0 = 4;
         ctx->unk_25E8->unk_1C[i].unk_110[0].unk_1 = id;
@@ -804,7 +804,7 @@ void func_8007EE0C( menuWindow_t *win, s32 slot, s32 id, s32 kind )
     s32 i;
 
     ctx = D_800D2DB8;
-    i = D_80134BD8.unk_0[slot];
+    i = D_80134BD8.ids[slot];
     switch ( kind ) {
     case 0:
     case 1:
@@ -859,7 +859,7 @@ func_8007EF14 for the character in party slot i (win is not read)
 */
 void func_8007EFB0( menuWindow_t *win, s32 i )
 {
-    func_8007EF14( D_800D2DB8, D_80134BD8.unk_0[i] );
+    func_8007EF14( D_800D2DB8, D_80134BD8.ids[i] );
 }
 
 /*
@@ -879,7 +879,7 @@ void func_8007EFE8( menuWindow_t *win, u8 *groups, u8 *slots, s32 slot, s32 arg4
     s32 id;
 
     ctx = D_800D2DB8;
-    id = D_80134BD8.unk_0[slot];
+    id = D_80134BD8.ids[slot];
     which = arg4 != 0;
     if ( win->flags & WINF_SELECT_ALL ) {
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_4 = -1;
@@ -910,14 +910,14 @@ void func_8007F12C( menuWindow_t *win, s32 slot, s32 arg2 )
     s32 which;
     s32 id;
 
-    id = D_80134BD8.unk_0[slot];
+    id = D_80134BD8.ids[slot];
     which = arg2 != 0;
     ctx = D_800D2DB8;
     ctx->unk_25E8->unk_1C[id].unk_110[which].unk_4 = 4;
     if ( win->flags & WINF_SELECT_ALL ) {
         ctx->unk_25E8->unk_1C[id].unk_110[which].unk_6 = -1;
     } else {
-        ctx->unk_25E8->unk_1C[id].unk_110[which].unk_6 = D_80134BD8.unk_0[win->cursor[1]];
+        ctx->unk_25E8->unk_1C[id].unk_110[which].unk_6 = D_80134BD8.ids[win->cursor[1]];
     }
 }
 
@@ -937,10 +937,10 @@ void func_8007F1CC( s32 slot, s32 value )
     s32 i;
 
     ctx = D_800D2DB8;
-    id = D_80134BD8.unk_0[slot];
+    id = D_80134BD8.ids[slot];
     unit = &ctx->unk_25E8->unk_1C[id];
     for ( i = 0; i < D_800D2E68; i++ ) {
-        id = D_80134BD8.unk_0[i];
+        id = D_80134BD8.ids[i];
         if ( value == ctx->unk_25E8->unk_1C[id].unk_150 ) {
             func_8006C4FC( &unit->unk_150, &ctx->unk_25E8->unk_1C[id].unk_150 );
             return;
@@ -969,7 +969,7 @@ s32 func_8007F298( s32 slot, s32 value, s32 dir )
     }
     n = 0;
     for ( i = slot; i < D_800D2E68; i++, n++ ) {
-        used[n] = ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]].unk_150;
+        used[n] = ctx->unk_25E8->unk_1C[D_80134BD8.ids[i]].unk_150;
     }
     for ( ;; ) {
         value += dir;
@@ -1005,7 +1005,7 @@ s32 func_8007F378( menuWindow_t *win, s32 slot, s32 dir )
         // RULE-EXCEPTION: R14, a for or while loop walks D_80134BD8 with a pointer; retail
         // indexes it each pass, which GCC 2.7 keeps only for a loop made with goto
     next:
-        if ( func_800708E0( ctx, 4, D_80134BD8.unk_0[i], 0 ) ) {
+        if ( func_800708E0( ctx, 4, D_80134BD8.ids[i], 0 ) ) {
             return i;
         }
         if ( dir < 0 ) {
@@ -1215,7 +1215,7 @@ void func_8007FA2C( s32 flag )
 
     ctx = D_800D2DB8;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        id = D_80134BD8.unk_0[i];
+        id = D_80134BD8.ids[i];
         unit = &ctx->unk_25E8->unk_1C[id];
         func_8007F5E0( unit, flag );
         func_80080284( unit, flag );
@@ -1255,7 +1255,7 @@ void func_8007FBAC( void )
     ctx = D_800D2DB8;
     for ( i = 0; i < D_800D2E68; i++ ) {
         gain = 0;
-        id = D_80134BD8.unk_0[i];
+        id = D_80134BD8.ids[i];
         unit = &ctx->unk_25E8->unk_1C[id];
         if ( func_800705D0( unit->unk_1D, 0x16 ) ) {
             if ( !func_800705D0( unit->unk_1D, 1 ) ) {
@@ -2029,7 +2029,7 @@ s32 func_80081074( UnkCtx_80071C48 *ctx, s32 mode )
 
     count = 0;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        slot = D_80134BD8.unk_0[i];
+        slot = D_80134BD8.ids[i];
         unit = &ctx->unk_25E8->unk_1C[slot];
         ctx->unk_30 = slot;
         obj = &D_800D2C3C[unit->unk_1D0];

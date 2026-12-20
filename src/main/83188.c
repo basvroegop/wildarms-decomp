@@ -30,7 +30,7 @@ void func_80093DA8( menuWindow_t *win )
     s32 i;
 
     for ( i = 0; i < D_800D2E68; i++ ) {
-        D_800DD318[i] = D_80134BD8.unk_0[i];
+        D_800DD318[i] = D_80134BD8.ids[i];
         D_800DD324[i] = -1;
     }
     win->mode = 0;
@@ -131,8 +131,8 @@ s32 func_80093E68( menuWindow_t *win )
         case 2:
             D_800D2B08++;
             for ( i = 0; i < D_800D2E68; i++ ) {
-                if ( D_80134BD8.unk_0[i] == D_800DD324[D_800D2E68 - D_800D2B08] ) {
-                    D_800DD318[i] = D_80134BD8.unk_0[i];
+                if ( D_80134BD8.ids[i] == D_800DD324[D_800D2E68 - D_800D2B08] ) {
+                    D_800DD318[i] = D_80134BD8.ids[i];
                     break;
                 }
             }
@@ -143,8 +143,8 @@ s32 func_80093E68( menuWindow_t *win )
         case 3:
             D_800D2B08++;
             for ( i = 0; i < D_800D2E68; i++ ) {
-                if ( D_80134BD8.unk_0[i] == D_800DD324[D_800D2E68 - D_800D2B08] ) {
-                    D_800DD318[i] = D_80134BD8.unk_0[i];
+                if ( D_80134BD8.ids[i] == D_800DD324[D_800D2E68 - D_800D2B08] ) {
+                    D_800DD318[i] = D_80134BD8.ids[i];
                     break;
                 }
             }
@@ -259,7 +259,7 @@ void func_80094570( s32 slot )
 {
     s32 id;
 
-    id = D_80134BD8.unk_0[slot];
+    id = D_80134BD8.ids[slot];
     Menu_DrawText( D_80011ABC[id], 64, 500, 12, 0, func_80045FEC( &D_80133DD8.chars[id] ) | 0x300 );
 }
 
@@ -305,7 +305,7 @@ void func_80094708( menuWindow_t *win )
 {
     s32 id;
 
-    id = D_80134BD8.unk_0[D_800D2C58->unk_2];
+    id = D_80134BD8.ids[D_800D2C58->unk_2];
     win->mode = 500;
     D_800D2B10 = D_800D2DB8->unk_25E8->unk_1C[id].unk_150;
     Menu_OpenWindow( win, D_800DD340, 2 );
@@ -380,7 +380,7 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
                 // keeps both in $s2
     s32 i;      // RULE-EXCEPTION: R30, the gauge, then the loop index: retail keeps both in $s0
 
-    id = D_80134BD8.unk_0[D_800D2C58->unk_2];
+    id = D_80134BD8.ids[D_800D2C58->unk_2];
     ch = &D_80133DD8.chars[id];
     ctx = D_800D2DB8;
     if ( win->panel.state == PANEL_OPEN ) {
@@ -516,7 +516,7 @@ s32 func_800950E4( s32 id )
     u32 flags;
 
     ctx = D_800D2DB8;
-    if ( D_80134BD8.unk_0[D_800D2C58->unk_2] == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 1 ) {
+    if ( D_80134BD8.ids[D_800D2C58->unk_2] == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 1 ) {
         flags = func_800950C8( id )->unk_1C.half >> 9;
         return ( D_800D2C50 & 0x40000000 ) ? flags & 1 : flags & 2;
     } else {
@@ -538,7 +538,7 @@ s32 func_800951A8( s32 id )
     UnkCtx_80071C48 *ctx;
 
     ctx = D_800D2DB8;
-    if ( D_80134BD8.unk_0[D_800D2C58->unk_2] == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 1 ) {
+    if ( D_80134BD8.ids[D_800D2C58->unk_2] == 2 && ctx->unk_25E8->unk_1C[2].unk_F9 == 1 ) {
         return func_800950C8( id )->unk_1C.half >> 11;
     }
     return ( func_800950C8( id )->unk_2.half >> 3 ) & 0x1F;
@@ -601,7 +601,7 @@ s32 func_800952EC( menuWindow_t *win )
     refresh = 0;
     cursor = -1;
     ctx = D_800D2DB8;
-    id = D_80134BD8.unk_0[D_800D2C58->unk_2];
+    id = D_80134BD8.ids[D_800D2C58->unk_2];
     changed = 0;
     D_800D2C58->unk_A = win->top;
     D_800D2C58->unk_C = win->cursor[0];
@@ -836,10 +836,10 @@ void func_80095A08( menuWindow_t *win )
         win->mode = 201;
     }
     win->top = ( win->flags & 0x8000 ) ? D_800D2C58->unk_14[0]
-                                           : D_800D2C58->unk_14[D_80134BD8.unk_0[D_800D2C58->unk_2]];
+                                           : D_800D2C58->unk_14[D_80134BD8.ids[D_800D2C58->unk_2]];
     win->cursor[1] = win->cursor[0] = ( win->flags & 0x8000 )
                                     ? D_800D2C58->unk_1A[0]
-                                    : D_800D2C58->unk_1A[D_80134BD8.unk_0[D_800D2C58->unk_2]];
+                                    : D_800D2C58->unk_1A[D_80134BD8.ids[D_800D2C58->unk_2]];
     Menu_OpenWindow( win, D_800DD400, 2 );
     func_80045954( win, ( win->flags & 0x8000 ) ? func_8003050C( 0 ) - 1 : D_800D2C58->unk_2 );
     D_800D2EC0 = -1;

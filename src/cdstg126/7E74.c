@@ -220,7 +220,7 @@ on it; once one is past 672, script variable 1 goes to 1 and the record ends
 void func_80157410( unk800D2D38_t *rec )
 {
     fldLayer_t      *layer;
-    gameState_t       *game;
+    gameState_t     *game;
     s32             i;
     s32             id;
 
@@ -230,7 +230,7 @@ void func_80157410( unk800D2D38_t *rec )
     }
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->party.unk_0[i];
+        id = game->party.ids[i];
         if ( id >= 0 ) {
             game->places[id].body.x += 4;
             layer->scrollX = game->places[id].body.x - 160;

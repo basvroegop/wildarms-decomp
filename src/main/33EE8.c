@@ -563,7 +563,7 @@ void func_800458D0( s32 slot )
 {
     s32 id;
 
-    id = D_80133DD8.party.unk_0[slot];
+    id = D_80133DD8.party.ids[slot];
     Menu_DrawText( D_80011ABC[id], 0, 500, 12, 0, func_80045FEC( &D_80133DD8.chars[id] ) | 0x300 );
 }
 
@@ -587,7 +587,7 @@ s32 func_80045954( menuWindow_t *win, s32 slot )
     s32 i;
 
     D_800D2D5A = 0;
-    switch ( D_80133DD8.party.unk_0[slot] ) {
+    switch ( D_80133DD8.party.ids[slot] ) {
     case 0:
         for ( i = 0; i < 8; i++ ) {
             D_8010E6C0[i] = D_80133DD8.unk_374[i].unk_0;
@@ -1152,7 +1152,7 @@ void func_80046908( void )
                 D_800D262C++;
                 if ( D_8010DFB8.unk_D4 == 0 ) {
                     for ( i = 0; i < D_800D2E68; i++ ) {
-                        ch = &game->chars[game->party.unk_0[i]];
+                        ch = &game->chars[game->party.ids[i]];
                         if ( ( ch->unk_1 & 8 ) && !( rand() & 7 ) ) {
                             ch->unk_1 &= ~8;
                         }
@@ -1274,7 +1274,7 @@ void func_80046E1C( gameChar_t *ch )
     if ( D_800D2C50 & 0x40000000 ) {
         ctx = D_800D2DB8;
         for ( i = 0; i < D_800D2E68; i++ ) {
-            id = D_80134BD8.unk_0[i];
+            id = D_80134BD8.ids[i];
             if ( ctx->unk_25E8->unk_1C[id].unk_4 == ch ) {
                 ctx->unk_25E8->unk_1C[id].unk_C = ch->hp;
                 ctx->unk_25E8->unk_1C[id].unk_10 = ch->maxHp;
@@ -1811,7 +1811,7 @@ s32 func_80047D58( void )
     if ( func_80047090( id ) & 8 ) {
         target = -1;
     } else {
-        target = D_80133DD8.party.unk_0[D_800D2C58->unk_4];
+        target = D_80133DD8.party.ids[D_800D2C58->unk_4];
     }
     if ( D_800C7F9C[id] == NULL ) {
         return -1;
@@ -3233,7 +3233,7 @@ s32 func_8004A3B4( void )
     if ( func_80047F48( id ) & 8 ) {
         target = -1;
     } else {
-        target = D_80133DD8.party.unk_0[D_800D2C58->unk_4];
+        target = D_80133DD8.party.ids[D_800D2C58->unk_4];
     }
     if ( D_800C839C[id] == NULL ) {
         return -1;
@@ -4556,7 +4556,7 @@ void func_8004CF78( s32 x, s32 z, s32 dir )
 
     game = &D_80133DD8;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        id = game->party.unk_0[i];
+        id = game->party.ids[i];
         game->places[id].body.x = x;
         game->places[id].body.z = z;
         if ( dir != -1 ) {
@@ -4590,7 +4590,7 @@ void func_8004D000( s32 op )
         Fld_SetupLayer( rec, i, D_800D2FC0 );
     }
     for ( i = 0; i < D_800D2E68; i++ ) {
-        id = game->party.unk_0[i];
+        id = game->party.ids[i];
         game->places[id].body.x -= D_80133DD8.player->layer->srcX;
         game->places[id].body.z -= D_80133DD8.player->layer->srcY;
         if ( op == 0xFB ) {
@@ -4947,7 +4947,7 @@ s32 func_8004DB04( void )
     state = (s8)*D_8012D108.unk_0++;
     if ( id == 0 ) {
         for ( i = 0; i < D_800D2E68; i++ ) {
-            c = D_80133DD8.party.unk_0[i];
+            c = D_80133DD8.party.ids[i];
             if ( layer != -1 ) {
                 D_80133DD8.places[c].body.layer = layer;
                 D_80133DD8.player->layer = &D_80120280[layer / 2];
@@ -6235,7 +6235,7 @@ s32 func_80050464( s32 pad )
                             flag = 0x1E0;
                             if ( !( bits & 0x10001 ) ) {
                                 for ( i = 0; i < D_800D2E68; i++ ) {
-                                    D_80133DD8.places[D_80133DD8.party.unk_0[i]].body.speed =
+                                    D_80133DD8.places[D_80133DD8.party.ids[i]].body.speed =
                                         D_800D2D4E;
                                 }
                             }
@@ -6581,43 +6581,43 @@ s32 func_80051010( u8 **cursor, s32 set )
                 z = D_80133DD8.leader->body.z;
                 dir = D_80133DD8.leader->body.dir;
                 for ( i = 0; i < D_800D2E68; i++ ) {
-                    if ( D_80133DD8.party.unk_0[i] == id ) {
+                    if ( D_80133DD8.party.ids[i] == id ) {
                         id = -1;
                         break;
                     }
                 }
                 if ( i >= D_800D2E68 ) {
-                    D_80133DD8.party.unk_0[D_800D2E68++] = id;
+                    D_80133DD8.party.ids[D_800D2E68++] = id;
                     D_80133DD8.places[id].body.x = x;
                     D_80133DD8.places[id].body.z = z;
                     D_80133DD8.places[id].body.dir = dir;
                     if ( D_800D2E68 >= 2 ) {
                         for ( j = 0; j < D_800D2E68; j++ ) {
-                            D_80133DD8.unk_43A[D_80133DD8.party.unk_0[j]] = 1;
+                            D_80133DD8.unk_43A[D_80133DD8.party.ids[j]] = 1;
                         }
                         for ( ch = 0; ch < 3; ch++ ) {
                             if ( func_8003050C( ch ) == 0 && D_80133DD8.unk_43A[ch] != 0 ) {
-                                D_80133DD8.party.unk_0[D_800D2E68++] = ch;
+                                D_80133DD8.party.ids[D_800D2E68++] = ch;
                                 D_80133DD8.places[ch].body.x = x;
                                 D_80133DD8.places[ch].body.z = z;
                                 D_80133DD8.places[ch].body.dir = dir;
                             }
                         }
-                        D_80133DD8.unk_43A[D_80133DD8.party.unk_0[0]] = 2;
+                        D_80133DD8.unk_43A[D_80133DD8.party.ids[0]] = 2;
                     }
                 }
             }
         } else if ( id == -2 ) {
             id = func_80050C78( cursor );
             for ( i = 0; i < D_800D2E68; i++ ) {
-                if ( D_80133DD8.party.unk_0[i] == id ) {
+                if ( D_80133DD8.party.ids[i] == id ) {
                     for ( j = i; j < D_800D2E68 - 1; j++ ) {
-                        D_80133DD8.party.unk_0[j] = D_80133DD8.party.unk_0[j + 1];
+                        D_80133DD8.party.ids[j] = D_80133DD8.party.ids[j + 1];
                     }
-                    D_80133DD8.party.unk_0[j] = -1;
+                    D_80133DD8.party.ids[j] = -1;
                     D_80133DD8.unk_43A[id] = 0;
                     if ( --D_800D2E68 == 1 ) {
-                        D_80133DD8.unk_43A[D_80133DD8.party.unk_0[0]] = 0;
+                        D_80133DD8.unk_43A[D_80133DD8.party.ids[0]] = 0;
                     }
                     break;
                 }
@@ -6627,11 +6627,11 @@ s32 func_80051010( u8 **cursor, s32 set )
             }
         }
     } else {
-        id = D_80133DD8.party.unk_0[id];
+        id = D_80133DD8.party.ids[id];
     }
-    if ( D_80133DD8.party.unk_0[0] != -1 ) {
-        D_80133DD8.leader = &D_80133DD8.places[D_80133DD8.party.unk_0[0]];
-        Fld_SetLeader( D_80133DD8.party.unk_0[0] );
+    if ( D_80133DD8.party.ids[0] != -1 ) {
+        D_80133DD8.leader = &D_80133DD8.places[D_80133DD8.party.ids[0]];
+        Fld_SetLeader( D_80133DD8.party.ids[0] );
     }
     return id;
 }

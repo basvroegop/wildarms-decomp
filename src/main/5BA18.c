@@ -492,7 +492,7 @@ void func_8006D290( s32 arg0, UnkCtx_80071C48 *ctx )
     s32 i;
 
     for ( i = 0; i < D_800D2E68; i++ ) {
-        func_8006D258( arg0, ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]].unk_1D0, ctx );
+        func_8006D258( arg0, ctx->unk_25E8->unk_1C[D_80134BD8.ids[i]].unk_1D0, ctx );
     }
 }
 
@@ -662,7 +662,7 @@ void func_8006D938( UnkCtx_80071C48 *ctx )
     s32 id;
 
     for ( i = 0; i < D_800D2E68; i++ ) {
-        id = D_80134BD8.unk_0[i];
+        id = D_80134BD8.ids[i];
         if ( func_8006F804( ctx, 4, id ) ) {
             func_8006D880( ctx, id );
             unit = &ctx->unk_25E8->unk_1C[id];
@@ -706,7 +706,7 @@ void func_8006DAB8( UnkCtx_80071C48 *ctx )
     s32 id;
 
     for ( i = 0; i < D_800D2E68; i++ ) {
-        id = D_80134BD8.unk_0[i];
+        id = D_80134BD8.ids[i];
         if ( func_8006F804( ctx, 4, id ) ) {
             func_8006DA24( ctx, id );
         }
@@ -1000,7 +1000,7 @@ void func_8006E1AC( void )
         return;
     }
     for ( i = 0; i < D_800D2E68; i++ ) {
-        id = D_80134BD8.unk_0[i];
+        id = D_80134BD8.ids[i];
         ids[i] = id;
         vals[i] = party->unk_1C[id].unk_DE[3];
     }
@@ -1106,13 +1106,13 @@ void func_8006E4D8( UnkCtx_80071C48 *ctx )
     rank = 0;
     ctx->unk_38 |= 0x2;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        id = D_80134BD8.unk_0[i];
+        id = D_80134BD8.ids[i];
         rank += ctx->unk_25E8->unk_1C[id].unk_DE[8];
     }
     rank /= D_800D2E68;
     level[0] = 0;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        id = D_80134BD8.unk_0[i];
+        id = D_80134BD8.ids[i];
         level[0] += ctx->unk_25E8->unk_1C[id].unk_DE[3];
     }
     level[0] /= D_800D2E68;
@@ -1145,7 +1145,7 @@ void func_8006E4D8( UnkCtx_80071C48 *ctx )
         return;
     }
     for ( i = 0; i < D_800D2E68; i++ ) {
-        id = D_80134BD8.unk_0[i];
+        id = D_80134BD8.ids[i];
         unit = &ctx->unk_50.unk_14[4].unk_1C[id];
         if ( unit->unk_C != 0 && func_800705D0( unit->unk_F5, 13 ) ) {
             ctx->unk_38 &= ~0x2;
@@ -1188,7 +1188,7 @@ s32 func_8006E84C( UnkCtx_80071C48 *ctx )
         level[0] = 0;
         chance = 0;
         for ( i = 0; i < D_800D2E68; i++ ) {
-            unit = &ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]];
+            unit = &ctx->unk_25E8->unk_1C[D_80134BD8.ids[i]];
             level[0] += unit->unk_1C;
             chance += bonus[unit->unk_DE[8]];
             if ( func_800705D0( unit->unk_1D, 0x12 ) ) {
@@ -1246,7 +1246,7 @@ s32 func_8006EB1C( void )
     ctx = D_800D2DB8;
     groups = &ctx->unk_50;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        id = D_80134BD8.unk_0[i];
+        id = D_80134BD8.ids[i];
         party[ctx->unk_25E8->unk_1C[id].unk_150] = id;
     }
     k = 0;
@@ -1497,7 +1497,7 @@ s32 func_8006F554( UnkCtx_80071C48 *ctx )
 
     found = -1;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        id = D_80134BD8.unk_0[i];
+        id = D_80134BD8.ids[i];
         if ( func_800705D0( ctx->unk_25E8->unk_1C[id].unk_1D, 6 ) ) {
             found = id;
         }
@@ -1576,7 +1576,7 @@ s32 func_8006F780( UnkCtx_80071C48 *ctx )
 
     n = 0;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        n += func_8006F804( ctx, 4, D_80134BD8.unk_0[i] );
+        n += func_8006F804( ctx, 4, D_80134BD8.ids[i] );
     }
     return n;
 }
@@ -2377,7 +2377,7 @@ void func_800711E0( menuPanel_t *panel, u_long *ot, s32 buf )
     }
     slot = first;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        id = D_80134BD8.unk_0[slot];
+        id = D_80134BD8.ids[slot];
         unit = &ctx->unk_25E8->unk_1C[id];
         switch ( D_80114CFC[id] ) {
         case 0:
@@ -2411,7 +2411,7 @@ void func_800711E0( menuPanel_t *panel, u_long *ot, s32 buf )
     D_800D2A50++;
     slot = first;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        id = D_80134BD8.unk_0[slot];
+        id = D_80134BD8.ids[slot];
         ch = &D_80133DD8.chars[id];
         if ( D_80114CFC[id] == 0 ) {
             D_800D2554.unk_0 = -8;
@@ -3205,7 +3205,7 @@ UnkUnit_80071C48 *func_800729F8( s32 id )
 
     ctx = D_800D2DB8;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        if ( D_80134BD8.unk_0[i] == id ) {
+        if ( D_80134BD8.ids[i] == id ) {
             return &ctx->unk_25E8->unk_1C[id];
         }
     }
@@ -3449,7 +3449,7 @@ s32 func_800730C0( UnkCtx_80071C48 *ctx )
 
     n = 0;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        unit = &ctx->unk_25E8->unk_1C[D_80134BD8.unk_0[i]];
+        unit = &ctx->unk_25E8->unk_1C[D_80134BD8.ids[i]];
         if ( unit->unk_4->unk_2E ) {
             n++;
         }

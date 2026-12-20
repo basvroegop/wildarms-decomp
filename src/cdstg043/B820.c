@@ -117,7 +117,7 @@ void func_8015AACC( void )
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->party.unk_0[i];
+        id = game->party.ids[i];
         if ( id >= 0 ) {
             if ( !( game->chars[id].unk_1 & 0x40 ) ) {
                 game->chars[id].hp = game->chars[id].maxHp;

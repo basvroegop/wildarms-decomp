@@ -939,13 +939,13 @@ void func_80068108( void )
     n = 0;
     for ( i = 0; i < 3; i++ ) {
         for ( j = 0; j < D_800D2E68; j++ ) {
-            if ( D_80133DD8.unk_420[i] == D_80133DD8.party.unk_0[j] ) {
-                D_80134BD8.unk_0[n++] = D_80133DD8.unk_420[i];
+            if ( D_80133DD8.unk_420[i] == D_80133DD8.party.ids[j] ) {
+                D_80134BD8.ids[n++] = D_80133DD8.unk_420[i];
             }
         }
     }
     for ( ; n < 3; n++ ) {
-        D_80134BD8.unk_0[n] = -1;
+        D_80134BD8.ids[n] = -1;
     }
 }
 
@@ -1273,7 +1273,7 @@ void func_800689A4( UnkCtx_80071C48 *ctx, s32 what )
         ctx->unk_40 = 0;
         ctx->unk_3C = 0;
         for ( i = 0; i < D_800D2E68; i++ ) {
-            id = D_80134BD8.unk_0[i];
+            id = D_80134BD8.ids[i];
             unit = &ctx->unk_25E8->unk_1C[id];
             unit->unk_100 = 0;
         }
@@ -2360,7 +2360,7 @@ void func_8006B530( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf )
             D_800DCA40[num->unk_58].unk_0++;
             if ( num->unk_58 < 3 ) {
                 for ( k = 0; k < D_800D2E68; k++ ) {
-                    if ( i == D_80134BD8.unk_0[k] ) {
+                    if ( i == D_80134BD8.ids[k] ) {
                         break;
                     }
                 }
