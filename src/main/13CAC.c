@@ -607,7 +607,7 @@ s32 func_800258EC( u32 pressed )
 ================
 func_800258F4
 
-Reads the controllers once a frame: the battle overlay's reader (func_801B583C) in battle modes
+Reads the controllers once a frame: the battle overlay's reader (Card_PollEvents) in battle modes
 1 and 9, else PadRead, or the two ports' buffers (a pad, or a mouse whose buttons count as the
 D_800C7654 actions 18, 19); then the pressed and held buttons (func_800256E8, func_800256DC),
 and the game's action bits D_800D2EF0 by the masks of D_800C7654. Holding the reset buttons
@@ -626,7 +626,7 @@ s32 func_800258F4( void )
     i = D_801136AC[D_800D2C84];
     D_800D2EF0 = 0;
     if ( ( D_800D2C50 & 0x20000000 ) && ( i == 1 || i == 9 ) ) {
-        done = func_801B583C();
+        done = Card_PollEvents();
     } else {
         done = 0;
     }

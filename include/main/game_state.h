@@ -1168,7 +1168,8 @@ extern s16              worldRegion;        // the world map's region the party 
                                             // number with worldMode set (func_80022684, 10770)
 
 // .sbss commons in main's range that only the overlays use so far
-extern s16              D_800D2DF0;         // UT0.OVR: the load screen's state (func_801B6BCC)
+extern s16              D_800D2DF0;         // UT0.OVR: the save screen's mode
+                                            // (Card_OpenSaveScreen)
 
 /*
 ================

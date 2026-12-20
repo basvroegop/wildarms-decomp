@@ -6,15 +6,15 @@
 
 /*
 ================
-func_801B9E5C
+Menu_DrawEditor
 
-Draws the rest of the colour screen into ot, buffer buf: the panel's polygon turning in
+Draws the rest of the icon editor into ot, buffer buf: the panel's polygon turning in
 (D_801BF9BC 2..4, about the vertical axis, the horizontal axis and the screen's normal) or
 sliding out (5..8, clipped by two drawing areas), the 15 colour swatches with the picked one's
 r, g, b bars and numbers, the buttons and the colour tile, then the two panels' frames
 ================
 */
-void func_801B9E5C( u_long *ot, s32 buf )
+void Menu_DrawEditor( u_long *ot, s32 buf )
 {
     RECT rect;
     s32 x0;
@@ -36,8 +36,8 @@ void func_801B9E5C( u_long *ot, s32 buf )
     if ( D_801BF9BC >= 5 ) {
         setRECT( &rect, gameSettings.screenX,
                  gameSettings.screenY + D_80104F00.unk_8 * gameSettings.screenH, 320, 240 );
-        SetDrawArea( &D_801BF9A8->unk_2A0[buf][0], &rect );
-        AddPrim( ot, &D_801BF9A8->unk_2A0[buf][0] );
+        SetDrawArea( &cardPrims->unk_2A0[buf][0], &rect );
+        AddPrim( ot, &cardPrims->unk_2A0[buf][0] );
     }
     switch ( D_801BF9BC ) {
     case 1:
@@ -54,7 +54,7 @@ void func_801B9E5C( u_long *ot, s32 buf )
         x2 += gameSettings.screenX;
         x3 += gameSettings.screenX;
         y2 = y3 = gameSettings.screenY + 164;
-        setXY4( &D_801BF9A8->unk_0[buf], x0, y0, x1, y1, x2, y2, x3, y3 );
+        setXY4( &cardPrims->unk_0[buf], x0, y0, x1, y1, x2, y2, x3, y3 );
         D_801BF9B8 = ( D_801BF9B8 + 0x40 ) & 0xFFF;
         break;
     case 3:
@@ -68,7 +68,7 @@ void func_801B9E5C( u_long *ot, s32 buf )
         y2 += gameSettings.screenY;
         x1 = x3 = gameSettings.screenX + 156;
         y3 += gameSettings.screenY;
-        setXY4( &D_801BF9A8->unk_0[buf], x0, y0, x1, y1, x2, y2, x3, y3 );
+        setXY4( &cardPrims->unk_0[buf], x0, y0, x1, y1, x2, y2, x3, y3 );
         D_801BF9B8 = ( D_801BF9B8 + 0x40 ) & 0xFFF;
         break;
     case 4:
@@ -88,64 +88,64 @@ void func_801B9E5C( u_long *ot, s32 buf )
         y2 += gameSettings.screenY;
         x3 += gameSettings.screenX;
         y3 += gameSettings.screenY;
-        setXY4( &D_801BF9A8->unk_0[buf], x0, y0, x1, y1, x2, y2, x3, y3 );
+        setXY4( &cardPrims->unk_0[buf], x0, y0, x1, y1, x2, y2, x3, y3 );
         D_801BF9B8 = ( D_801BF9B8 + 0x40 ) & 0xFFF;
         break;
     case 5:
-        setXYWH( &D_801BF9A8->unk_50[buf], gameSettings.screenX + 20,
+        setXYWH( &cardPrims->unk_50[buf], gameSettings.screenX + 20,
                  156 - D_801BF9B8 / 2 + gameSettings.screenY, 136, 136 );
-        AddPrim( ot, &D_801BF9A8->unk_50[buf] );
-        setXYWH( &D_801BF9A8->unk_0[buf], gameSettings.screenX + 20,
+        AddPrim( ot, &cardPrims->unk_50[buf] );
+        setXYWH( &cardPrims->unk_0[buf], gameSettings.screenX + 20,
                  28 - D_801BF9B8 / 2 + gameSettings.screenY, 136, 136 );
         D_801BF9B8++;
         break;
     case 6:
-        setXYWH( &D_801BF9A8->unk_50[buf], gameSettings.screenX + 20,
+        setXYWH( &cardPrims->unk_50[buf], gameSettings.screenX + 20,
                  D_801BF9B8 / 2 - 100 + gameSettings.screenY, 136, 136 );
-        AddPrim( ot, &D_801BF9A8->unk_50[buf] );
-        setXYWH( &D_801BF9A8->unk_0[buf], gameSettings.screenX + 20,
+        AddPrim( ot, &cardPrims->unk_50[buf] );
+        setXYWH( &cardPrims->unk_0[buf], gameSettings.screenX + 20,
                  D_801BF9B8 / 2 + 28 + gameSettings.screenY, 136, 136 );
         D_801BF9B8++;
         break;
     case 7:
-        setXYWH( &D_801BF9A8->unk_50[buf], 148 - D_801BF9B8 / 2 + gameSettings.screenX,
+        setXYWH( &cardPrims->unk_50[buf], 148 - D_801BF9B8 / 2 + gameSettings.screenX,
                  gameSettings.screenY + 28, 136, 136 );
-        AddPrim( ot, &D_801BF9A8->unk_50[buf] );
-        setXYWH( &D_801BF9A8->unk_0[buf], 20 - D_801BF9B8 / 2 + gameSettings.screenX,
+        AddPrim( ot, &cardPrims->unk_50[buf] );
+        setXYWH( &cardPrims->unk_0[buf], 20 - D_801BF9B8 / 2 + gameSettings.screenX,
                  gameSettings.screenY + 28, 136, 136 );
         D_801BF9B8++;
         break;
     case 8:
-        setXYWH( &D_801BF9A8->unk_50[buf], D_801BF9B8 / 2 - 108 + gameSettings.screenX,
+        setXYWH( &cardPrims->unk_50[buf], D_801BF9B8 / 2 - 108 + gameSettings.screenX,
                  gameSettings.screenY + 28, 136, 136 );
-        AddPrim( ot, &D_801BF9A8->unk_50[buf] );
-        setXYWH( &D_801BF9A8->unk_0[buf], D_801BF9B8 / 2 + 20 + gameSettings.screenX,
+        AddPrim( ot, &cardPrims->unk_50[buf] );
+        setXYWH( &cardPrims->unk_0[buf], D_801BF9B8 / 2 + 20 + gameSettings.screenX,
                  gameSettings.screenY + 28, 136, 136 );
         D_801BF9B8++;
         break;
     default:
-        setXYWH( &D_801BF9A8->unk_0[buf], gameSettings.screenX + 20, gameSettings.screenY + 28, 136,
+        setXYWH( &cardPrims->unk_0[buf], gameSettings.screenX + 20, gameSettings.screenY + 28, 136,
                  136 );
         break;
     }
-    AddPrim( ot, &D_801BF9A8->unk_0[buf] );
+    AddPrim( ot, &cardPrims->unk_0[buf] );
     if ( D_801BF9BC >= 5 ) {
         setRECT( &rect, gameSettings.screenX + 24,
                  D_80104F00.unk_8 * gameSettings.screenH + 32 + gameSettings.screenY, 128, 128 );
-        SetDrawArea( &D_801BF9A8->unk_2A0[buf][1], &rect );
-        AddPrim( ot, &D_801BF9A8->unk_2A0[buf][1] );
+        SetDrawArea( &cardPrims->unk_2A0[buf][1], &rect );
+        AddPrim( ot, &cardPrims->unk_2A0[buf][1] );
     }
 
     Menu_SetDrawTarget( ot, &D_8012DB20 );
     for ( i = 0; i < 15; i++ ) {
-        colour = D_801BF9A8->unk_684[i + 1];
+        colour = cardPrims->unk_684[i + 1];
         r = colour & 0x1F;
         g = ( colour & 0x3E0 ) >> 5;
         b = ( colour & 0x7C00 ) >> 10;
-        setRGB0( &D_801BF9A8->unk_C0[buf][i], r * 8, g * 8, b * 8 );
-        setXY0( &D_801BF9A8->unk_C0[buf][i], i * 8 + 28 + gameSettings.screenX,
+        setRGB0( &cardPrims->unk_C0[buf][i], r * 8, g * 8, b * 8 );
+        setXY0( &cardPrims->unk_C0[buf][i], i * 8 + 28 + gameSettings.screenX,
                 gameSettings.screenY + 165 );
-        AddPrim( ot, &D_801BF9A8->unk_C0[buf][i] );
+        AddPrim( ot, &cardPrims->unk_C0[buf][i] );
         if ( i == D_801BF9C4 ) {
             x2 = D_801BF9C8;
             if ( x2 == 1 ) {
@@ -154,23 +154,23 @@ void func_801B9E5C( u_long *ot, s32 buf )
                 Menu_Printf( 38, 178, textColour, 1, "%2d", g );
                 Menu_Printf( 38, 187, textColour, 1, "%2d", b );
                 Menu_SetTPage( 0x3C0, 0x100 );
-                setXY0( &D_801BF9A8->unk_470[buf], gameSettings.screenX + 67,
+                setXY0( &cardPrims->unk_470[buf], gameSettings.screenX + 67,
                         gameSettings.screenY + 187 );
-                setXY0( &D_801BF9A8->unk_490[buf], gameSettings.screenX + 67,
+                setXY0( &cardPrims->unk_490[buf], gameSettings.screenX + 67,
                         gameSettings.screenY + 196 );
-                setXY0( &D_801BF9A8->unk_4B0[buf], gameSettings.screenX + 67,
+                setXY0( &cardPrims->unk_4B0[buf], gameSettings.screenX + 67,
                         gameSettings.screenY + 205 );
-                setWH( &D_801BF9A8->unk_470[buf], ( ( colour & 0x1F ) + 1 ) * 3 >> 1, 4 );
-                setWH( &D_801BF9A8->unk_490[buf], ( ( ( colour & 0x3E0 ) >> 5 ) + 1 ) * 3 >> 1, 4 );
-                setWH( &D_801BF9A8->unk_4B0[buf], ( ( ( colour & 0x7C00 ) >> 10 ) + 1 ) * 3 >> 1, 4 );
+                setWH( &cardPrims->unk_470[buf], ( ( colour & 0x1F ) + 1 ) * 3 >> 1, 4 );
+                setWH( &cardPrims->unk_490[buf], ( ( ( colour & 0x3E0 ) >> 5 ) + 1 ) * 3 >> 1, 4 );
+                setWH( &cardPrims->unk_4B0[buf], ( ( ( colour & 0x7C00 ) >> 10 ) + 1 ) * 3 >> 1, 4 );
                 if ( ( colour & 0x1F ) + 1 != 1 ) {
-                    AddPrim( ot, &D_801BF9A8->unk_470[buf] );
+                    AddPrim( ot, &cardPrims->unk_470[buf] );
                 }
                 if ( ( ( colour & 0x3E0 ) >> 5 ) + 1 != 1 ) {
-                    AddPrim( ot, &D_801BF9A8->unk_490[buf] );
+                    AddPrim( ot, &cardPrims->unk_490[buf] );
                 }
                 if ( ( ( colour & 0x7C00 ) >> 10 ) + 1 != 1 ) {
-                    AddPrim( ot, &D_801BF9A8->unk_4B0[buf] );
+                    AddPrim( ot, &cardPrims->unk_4B0[buf] );
                 }
             }
         }
@@ -210,12 +210,12 @@ void func_801B9E5C( u_long *ot, s32 buf )
     Menu_SetTPage( 0x180, 0x100 );
     Menu_DrawSprt( 12, 156, 120, 12, 0, 244, 0x3C0, 0x10F );
     Menu_SetTPage( 0x100, 0x1F4 );
-    setRGB0( &D_801BF9A8->unk_450[buf], D_801BE3F4[D_801BF9C0][0], D_801BE3F4[D_801BF9C0][1],
+    setRGB0( &cardPrims->unk_450[buf], D_801BE3F4[D_801BF9C0][0], D_801BE3F4[D_801BF9C0][1],
              D_801BE3F4[D_801BF9C0][2] );
-    setRGB0( &D_801BF9A8->unk_A0[buf], D_801BE3F4[D_801BF9C0][0], D_801BE3F4[D_801BF9C0][1],
+    setRGB0( &cardPrims->unk_A0[buf], D_801BE3F4[D_801BF9C0][0], D_801BE3F4[D_801BF9C0][1],
              D_801BE3F4[D_801BF9C0][2] );
-    setXY0( &D_801BF9A8->unk_A0[buf], gameSettings.screenX + 128, gameSettings.screenY + 184 );
-    AddPrim( ot, &D_801BF9A8->unk_A0[buf] );
+    setXY0( &cardPrims->unk_A0[buf], gameSettings.screenX + 128, gameSettings.screenY + 184 );
+    AddPrim( ot, &cardPrims->unk_A0[buf] );
     D_8012DB78.bright = 0x80;
     Menu_DrawPanel( &D_8012DB78, ot, buf, 0 );
     D_8012DB20.bright = 0x80;
@@ -224,13 +224,13 @@ void func_801B9E5C( u_long *ot, s32 buf )
 
 /*
 ================
-func_801BB41C
+Menu_DrawIconEditor
 
 Draws the 4 x 4 grid of colours and the two pulsing frames (the slider and the grid's
-cursor) into ot, buffer buf, then the rest of the screen (func_801B9E5C)
+cursor) into ot, buffer buf, then the rest of the screen (Menu_DrawEditor)
 ================
 */
-void func_801BB41C( u_long *ot, s32 buf )
+void Menu_DrawIconEditor( u_long *ot, s32 buf )
 {
     s32 i;
     s16 r;
@@ -245,26 +245,26 @@ void func_801BB41C( u_long *ot, s32 buf )
     r = rsin( D_801BF9AC ) * 79 / ONE + 0xB0;
     g = rsin( D_801BF9B0 ) * 79 / ONE + 0xB0;
     b = rsin( D_801BF9B4 ) * 79 / ONE + 0xB0;
-    func_801B9C80( &D_801BF9A8->unk_2D0[buf][0], ot, &D_8012DB20, D_801BF9C4 * 8 + 20, 0x95, 8, 16,
+    Card_DrawFrame( &cardPrims->unk_2D0[buf][0], ot, &D_8012DB20, D_801BF9C4 * 8 + 20, 0x95, 8, 16,
                    r, g, b );
-    func_801B9C80( &D_801BF9A8->unk_2D0[buf][2], ot, &D_8012DB78, D_801BF9DC % 4 * 28 + 22,
+    Card_DrawFrame( &cardPrims->unk_2D0[buf][2], ot, &D_8012DB78, D_801BF9DC % 4 * 28 + 22,
                    D_801BF9DC / 4 * 28 + 16, 16, 16, r, g, b );
     D_801BF9AC = ( D_801BF9AC + 0x30 ) & 0xFFF;
     D_801BF9B0 = ( D_801BF9B0 + 0x30 ) & 0xFFF;
     D_801BF9B4 = ( D_801BF9B4 + 0x30 ) & 0xFFF;
-    func_801B9E5C( ot, buf );
+    Menu_DrawEditor( ot, buf );
 }
 
 /*
 ================
-func_801BB6D8
+Menu_OpenIconEditor
 
-Opens the colour screen: its state, the primitives (func_801B98AC), the panels, the icons and
-CLUTs copied into the screen's VRAM area through the buffers of D_801BF9A8, the message and the
+Opens the icon editor: its state, the primitives (Card_SetupPrims), the panels, the icons and
+CLUTs copied into the screen's VRAM area through the buffers of cardPrims, the message and the
 mouse in the middle
 ================
 */
-void func_801BB6D8( void )
+void Menu_OpenIconEditor( void )
 {
     s32 i;
 
@@ -277,29 +277,29 @@ void func_801BB6D8( void )
     D_801BF9C8 = 0;
     D_801BF9DC = 0;
     D_801BF9F8 = 0;
-    func_801B98AC();
+    Card_SetupPrims();
     Menu_OpenPanel( &D_8012DB20, &D_800D28DC, PANELF_NO_SHADOW | PANELF_INSTANT );
     Menu_OpenPanel( &D_8012DB78, &D_800D28E4, PANELF_NO_SHADOW | PANELF_INSTANT );
     for ( i = 0; i < 6; i++ ) {
         // RULE-EXCEPTION: R25, no prototype in scope (966F8.h): retail passes the computed
         // x and y unextended into the s16 parameters
-        func_800A735C( D_801BF9A8->unk_584.w, 0x380 + i * 4, 0x128, 4, 16 );
-        func_800A735C( D_801BF9A8->unk_684, 0x3D0, 0x102 + i, 16, 1 );
-        func_800A7318( D_801BF9A8->unk_584.w, 0x180 + i % 4 * 4, 0x128 + i / 4 * 16, 4, 16 );
-        func_800A7318( D_801BF9A8->unk_684, 0x180, 0x1E6 + i, 16, 1 );
+        func_800A735C( cardPrims->unk_584.w, 0x380 + i * 4, 0x128, 4, 16 );
+        func_800A735C( cardPrims->unk_684, 0x3D0, 0x102 + i, 16, 1 );
+        func_800A7318( cardPrims->unk_584.w, 0x180 + i % 4 * 4, 0x128 + i / 4 * 16, 4, 16 );
+        func_800A7318( cardPrims->unk_684, 0x180, 0x1E6 + i, 16, 1 );
     }
     for ( i = 6; i < 20; i++ ) {
-        func_800A735C( D_801BF9A8->unk_584.w, 0x380 + ( i - 6 ) * 4, 0x140, 4, 16 );
-        func_800A735C( D_801BF9A8->unk_684, 0x3E0, 0x100 + ( i - 6 ), 16, 1 );
-        func_800A7318( D_801BF9A8->unk_584.w, 0x180 + i % 4 * 4, 0x128 + i / 4 * 16, 4, 16 );
-        func_800A7318( D_801BF9A8->unk_684, 0x180, 0x1E6 + i, 16, 1 );
+        func_800A735C( cardPrims->unk_584.w, 0x380 + ( i - 6 ) * 4, 0x140, 4, 16 );
+        func_800A735C( cardPrims->unk_684, 0x3E0, 0x100 + ( i - 6 ), 16, 1 );
+        func_800A7318( cardPrims->unk_584.w, 0x180 + i % 4 * 4, 0x128 + i / 4 * 16, 4, 16 );
+        func_800A7318( cardPrims->unk_684, 0x180, 0x1E6 + i, 16, 1 );
     }
-    func_800A735C( D_801BF9A8->unk_684, 0x1A0, 0x1F5, 16, 1 );
+    func_800A735C( cardPrims->unk_684, 0x1A0, 0x1F5, 16, 1 );
     for ( i = 16; i < 20; i++ ) {
-        func_800A7318( D_801BF9A8->unk_684, 0x190, 0x1E6 + i, 16, 1 );
+        func_800A7318( cardPrims->unk_684, 0x190, 0x1E6 + i, 16, 1 );
     }
-    func_800A735C( D_801BF9A8->unk_584.w, 0x18B, 0x108, 4, 16 );
-    func_800A735C( D_801BF9A8->unk_684, 0x1A0, 0x1E6, 16, 1 );
+    func_800A735C( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
+    func_800A735C( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
     D_8010DFB8.unk_0[0].str = D_8001945C[20];
     Menu_DrawText( (u8 *)D_8001945C[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
     D_8012D228.unk_1A = ( D_8012D228.unk_1A & 0x7F ) | 2;
@@ -309,10 +309,10 @@ void func_801BB6D8( void )
 
 /*
 ================
-func_801BBA3C
+Menu_CloseIconEditor
 ================
 */
-void func_801BBA3C( void )
+void Menu_CloseIconEditor( void )
 {
     Menu_ClosePanel( &D_8012DB20 );
     Menu_ClosePanel( &D_8012DB78 );
@@ -321,16 +321,16 @@ void func_801BBA3C( void )
 
 /*
 ================
-func_801BBA8C
+Menu_EditorInput
 
-The colour screen's input, pad's buttons as the mouse: moves the mouse, then runs the icon's
+The icon editor's input, pad's buttons as the mouse: moves the mouse, then runs the icon's
 tool D_801BF9BC (1 fills it with the picked colour, fading the CLUT to it; 2 and 3 flip it, 4
 turns it, 5..8 shift it a row or a pixel with wrap) once its turn is drawn; without a tool, the
 held button paints a pixel, the colour editor steps r, g, b, the buttons are hit-tested, a click
 picks a colour or starts a tool, and the other button picks the colour under the mouse
 ================
 */
-void func_801BBA8C( s32 pad )
+void Menu_EditorInput( s32 pad )
 {
     s32 i;
     s32 x;
@@ -382,37 +382,37 @@ void func_801BBA8C( s32 pad )
         switch ( D_801BF9BC ) {
         case 1:
             if ( D_801BF9B8 == 1 ) {
-                r = D_801BF9A8->unk_684[D_801BF9C4 + 1] & 0x1F;
-                g = ( D_801BF9A8->unk_684[D_801BF9C4 + 1] & 0x3E0 ) >> 5;
-                b = ( D_801BF9A8->unk_684[D_801BF9C4 + 1] & 0x7C00 ) >> 10;
+                r = cardPrims->unk_684[D_801BF9C4 + 1] & 0x1F;
+                g = ( cardPrims->unk_684[D_801BF9C4 + 1] & 0x3E0 ) >> 5;
+                b = ( cardPrims->unk_684[D_801BF9C4 + 1] & 0x7C00 ) >> 10;
                 for ( i = 1; i < 16; i++ ) {
-                    colour = D_801BF9A8->unk_684[i];
-                    D_801BF9A8->unk_4D0[i - 1][0] = ( colour & 0x1F ) << 5;
-                    D_801BF9A8->unk_4D0[i - 1][1] = ( ( colour & 0x3E0 ) >> 5 ) << 5;
-                    D_801BF9A8->unk_4D0[i - 1][2] = ( ( colour & 0x7C00 ) >> 10 ) << 5;
-                    D_801BF9A8->unk_52A[i - 1][0] = r - ( colour & 0x1F );
-                    D_801BF9A8->unk_52A[i - 1][1] = g - ( ( colour & 0x3E0 ) >> 5 );
-                    D_801BF9A8->unk_52A[i - 1][2] = b - ( ( colour & 0x7C00 ) >> 10 );
+                    colour = cardPrims->unk_684[i];
+                    cardPrims->unk_4D0[i - 1][0] = ( colour & 0x1F ) << 5;
+                    cardPrims->unk_4D0[i - 1][1] = ( ( colour & 0x3E0 ) >> 5 ) << 5;
+                    cardPrims->unk_4D0[i - 1][2] = ( ( colour & 0x7C00 ) >> 10 ) << 5;
+                    cardPrims->unk_52A[i - 1][0] = r - ( colour & 0x1F );
+                    cardPrims->unk_52A[i - 1][1] = g - ( ( colour & 0x3E0 ) >> 5 );
+                    cardPrims->unk_52A[i - 1][2] = b - ( ( colour & 0x7C00 ) >> 10 );
                 }
             } else if ( D_801BF9B8 > 33 ) {
                 D_801BF9BC = 0;
-                memset( D_801BF9A8->unk_584.w, ( D_801BF9C4 + 1 ) << 4 | ( D_801BF9C4 + 1 ), 0x80 );
-                func_800A7318( D_801BF9A8->unk_584.w, 0x18B, 0x108, 4, 16 );
-                D_801BF9A8->unk_0[0].clut = GetClut( 0x1A0, 0x1E6 );
-                D_801BF9A8->unk_0[1].clut = GetClut( 0x1A0, 0x1E6 );
+                memset( cardPrims->unk_584.w, ( D_801BF9C4 + 1 ) << 4 | ( D_801BF9C4 + 1 ), 0x80 );
+                func_800A7318( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
+                cardPrims->unk_0[0].clut = GetClut( 0x1A0, 0x1E6 );
+                cardPrims->unk_0[1].clut = GetClut( 0x1A0, 0x1E6 );
             } else {
-                memset( D_801BF9A8->unk_6A4, 0, 0x20 );
+                memset( cardPrims->unk_6A4, 0, 0x20 );
                 for ( i = 1; i < 16; i++ ) {
-                    D_801BF9A8->unk_4D0[i - 1][0] += D_801BF9A8->unk_52A[i - 1][0];
-                    D_801BF9A8->unk_4D0[i - 1][1] += D_801BF9A8->unk_52A[i - 1][1];
-                    D_801BF9A8->unk_4D0[i - 1][2] += D_801BF9A8->unk_52A[i - 1][2];
-                    D_801BF9A8->unk_6A4[i] = D_801BF9A8->unk_4D0[i - 1][0] / 32
-                                           | ( D_801BF9A8->unk_4D0[i - 1][1] / 32 ) << 5
-                                           | ( D_801BF9A8->unk_4D0[i - 1][2] / 32 ) << 10 | 0x8000;
+                    cardPrims->unk_4D0[i - 1][0] += cardPrims->unk_52A[i - 1][0];
+                    cardPrims->unk_4D0[i - 1][1] += cardPrims->unk_52A[i - 1][1];
+                    cardPrims->unk_4D0[i - 1][2] += cardPrims->unk_52A[i - 1][2];
+                    cardPrims->unk_6A4[i] = cardPrims->unk_4D0[i - 1][0] / 32
+                                           | ( cardPrims->unk_4D0[i - 1][1] / 32 ) << 5
+                                           | ( cardPrims->unk_4D0[i - 1][2] / 32 ) << 10 | 0x8000;
                 }
-                func_800A7318( D_801BF9A8->unk_6A4, 0x1A0, 0x1E8, 16, 1 );
-                D_801BF9A8->unk_0[0].clut = GetClut( 0x1A0, 0x1E8 );
-                D_801BF9A8->unk_0[1].clut = GetClut( 0x1A0, 0x1E8 );
+                func_800A7318( cardPrims->unk_6A4, 0x1A0, 0x1E8, 16, 1 );
+                cardPrims->unk_0[0].clut = GetClut( 0x1A0, 0x1E8 );
+                cardPrims->unk_0[1].clut = GetClut( 0x1A0, 0x1E8 );
             }
             break;
         case 2:
@@ -420,22 +420,22 @@ void func_801BBA8C( s32 pad )
                 D_801BF9BC = 0;
                 for ( y = 0; y < 16; y++ ) {
                     for ( x = 0; x < 8; x++ ) {
-                        D_801BF9A8->unk_604.px[7 - x + y * 8] = ( D_801BF9A8->unk_584.px[y * 8 + x] & 0xF ) << 4
-                                                         | D_801BF9A8->unk_584.px[y * 8 + x] >> 4;
+                        cardPrims->unk_604.px[7 - x + y * 8] = ( cardPrims->unk_584.px[y * 8 + x] & 0xF ) << 4
+                                                         | cardPrims->unk_584.px[y * 8 + x] >> 4;
                     }
                 }
-                D_801BF9A8->unk_584 = D_801BF9A8->unk_604;
-                func_800A7318( D_801BF9A8->unk_584.w, 0x18B, 0x108, 4, 16 );
+                cardPrims->unk_584 = cardPrims->unk_604;
+                func_800A7318( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
             }
             break;
         case 3:
             if ( D_801BF9B8 > 0x800 ) {
                 D_801BF9BC = 0;
                 for ( y = 0; y < 16; y++ ) {
-                    memcpy( &D_801BF9A8->unk_604.px[( 15 - y ) * 8], &D_801BF9A8->unk_584.px[y * 8], 8 );
+                    memcpy( &cardPrims->unk_604.px[( 15 - y ) * 8], &cardPrims->unk_584.px[y * 8], 8 );
                 }
-                D_801BF9A8->unk_584 = D_801BF9A8->unk_604;
-                func_800A7318( D_801BF9A8->unk_584.w, 0x18B, 0x108, 4, 16 );
+                cardPrims->unk_584 = cardPrims->unk_604;
+                func_800A7318( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
             }
             break;
         case 4:
@@ -445,83 +445,83 @@ void func_801BBA8C( s32 pad )
                     for ( x = 0; x < 16; x++ ) {
                         if ( !( y & 1 ) ) {
                             if ( !( x & 1 ) ) {
-                                D_801BF9A8->unk_604.px[7 - y / 2 + x * 8] =
-                                    ( D_801BF9A8->unk_584.px[y * 8 + x / 2] & 0xF ) << 4;
+                                cardPrims->unk_604.px[7 - y / 2 + x * 8] =
+                                    ( cardPrims->unk_584.px[y * 8 + x / 2] & 0xF ) << 4;
                             } else {
-                                D_801BF9A8->unk_604.px[7 - y / 2 + x * 8] =
-                                    D_801BF9A8->unk_584.px[y * 8 + x / 2] & 0xF0;
+                                cardPrims->unk_604.px[7 - y / 2 + x * 8] =
+                                    cardPrims->unk_584.px[y * 8 + x / 2] & 0xF0;
                             }
                         } else {
                             if ( !( x & 1 ) ) {
-                                D_801BF9A8->unk_604.px[7 - y / 2 + x * 8] |=
-                                    D_801BF9A8->unk_584.px[y * 8 + x / 2] & 0xF;
+                                cardPrims->unk_604.px[7 - y / 2 + x * 8] |=
+                                    cardPrims->unk_584.px[y * 8 + x / 2] & 0xF;
                             } else {
-                                D_801BF9A8->unk_604.px[7 - y / 2 + x * 8] |=
-                                    D_801BF9A8->unk_584.px[y * 8 + x / 2] >> 4;
+                                cardPrims->unk_604.px[7 - y / 2 + x * 8] |=
+                                    cardPrims->unk_584.px[y * 8 + x / 2] >> 4;
                             }
                         }
                     }
                 }
-                D_801BF9A8->unk_584 = D_801BF9A8->unk_604;
-                func_800A7318( D_801BF9A8->unk_584.w, 0x18B, 0x108, 4, 16 );
+                cardPrims->unk_584 = cardPrims->unk_604;
+                func_800A7318( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
             }
             break;
         case 5:
             if ( D_801BF9B8 > 16 ) {
                 D_801BF9BC = 0;
                 for ( y = 0; y < 16; y++ ) {
-                    memcpy( &D_801BF9A8->unk_604.px[( ( y - 1 ) & 0xF ) * 8], &D_801BF9A8->unk_584.px[y * 8], 8 );
+                    memcpy( &cardPrims->unk_604.px[( ( y - 1 ) & 0xF ) * 8], &cardPrims->unk_584.px[y * 8], 8 );
                 }
-                D_801BF9A8->unk_584 = D_801BF9A8->unk_604;
-                func_800A7318( D_801BF9A8->unk_584.w, 0x18B, 0x108, 4, 16 );
+                cardPrims->unk_584 = cardPrims->unk_604;
+                func_800A7318( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
             }
             break;
         case 6:
             if ( D_801BF9B8 > 16 ) {
                 D_801BF9BC = 0;
                 for ( y = 0; y < 16; y++ ) {
-                    memcpy( &D_801BF9A8->unk_604.px[( ( y + 1 ) & 0xF ) * 8], &D_801BF9A8->unk_584.px[y * 8], 8 );
+                    memcpy( &cardPrims->unk_604.px[( ( y + 1 ) & 0xF ) * 8], &cardPrims->unk_584.px[y * 8], 8 );
                 }
-                D_801BF9A8->unk_584 = D_801BF9A8->unk_604;
-                func_800A7318( D_801BF9A8->unk_584.w, 0x18B, 0x108, 4, 16 );
+                cardPrims->unk_584 = cardPrims->unk_604;
+                func_800A7318( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
             }
             break;
         case 7:
             if ( D_801BF9B8 > 16 ) {
                 D_801BF9BC = 0;
-                memset( D_801BF9A8->unk_604.w, 0, 0x80 );
+                memset( cardPrims->unk_604.w, 0, 0x80 );
                 for ( y = 0; y < 16; y++ ) {
                     for ( x = 0; x < 16; x++ ) {
                         if ( !( x & 1 ) ) {
-                            D_801BF9A8->unk_604.px[y * 8 + ( ( ( x - 1 ) & 0xF ) >> 1 )] |=
-                                ( D_801BF9A8->unk_584.px[y * 8 + x / 2] & 0xF ) << 4;
+                            cardPrims->unk_604.px[y * 8 + ( ( ( x - 1 ) & 0xF ) >> 1 )] |=
+                                ( cardPrims->unk_584.px[y * 8 + x / 2] & 0xF ) << 4;
                         } else {
-                            D_801BF9A8->unk_604.px[y * 8 + ( ( ( x - 1 ) & 0xF ) >> 1 )] |=
-                                D_801BF9A8->unk_584.px[y * 8 + x / 2] >> 4;
+                            cardPrims->unk_604.px[y * 8 + ( ( ( x - 1 ) & 0xF ) >> 1 )] |=
+                                cardPrims->unk_584.px[y * 8 + x / 2] >> 4;
                         }
                     }
                 }
-                D_801BF9A8->unk_584 = D_801BF9A8->unk_604;
-                func_800A7318( D_801BF9A8->unk_584.w, 0x18B, 0x108, 4, 16 );
+                cardPrims->unk_584 = cardPrims->unk_604;
+                func_800A7318( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
             }
             break;
         case 8:
             if ( D_801BF9B8 > 16 ) {
                 D_801BF9BC = 0;
-                memset( D_801BF9A8->unk_604.w, 0, 0x80 );
+                memset( cardPrims->unk_604.w, 0, 0x80 );
                 for ( y = 0; y < 16; y++ ) {
                     for ( x = 0; x < 16; x++ ) {
                         if ( !( x & 1 ) ) {
-                            D_801BF9A8->unk_604.px[y * 8 + ( ( ( x + 1 ) & 0xF ) >> 1 )] |=
-                                ( D_801BF9A8->unk_584.px[y * 8 + x / 2] & 0xF ) << 4;
+                            cardPrims->unk_604.px[y * 8 + ( ( ( x + 1 ) & 0xF ) >> 1 )] |=
+                                ( cardPrims->unk_584.px[y * 8 + x / 2] & 0xF ) << 4;
                         } else {
-                            D_801BF9A8->unk_604.px[y * 8 + ( ( ( x + 1 ) & 0xF ) >> 1 )] |=
-                                D_801BF9A8->unk_584.px[y * 8 + x / 2] >> 4;
+                            cardPrims->unk_604.px[y * 8 + ( ( ( x + 1 ) & 0xF ) >> 1 )] |=
+                                cardPrims->unk_584.px[y * 8 + x / 2] >> 4;
                         }
                     }
                 }
-                D_801BF9A8->unk_584 = D_801BF9A8->unk_604;
-                func_800A7318( D_801BF9A8->unk_584.w, 0x18B, 0x108, 4, 16 );
+                cardPrims->unk_584 = cardPrims->unk_604;
+                func_800A7318( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
             }
             break;
         }
@@ -534,21 +534,21 @@ void func_801BBA8C( s32 pad )
             x = ( D_801BF9EC - 24 ) / 8;
             y = ( D_801BF9F0 - 32 ) / 8;
             if ( !( x & 1 ) ) {
-                D_801BF9A8->unk_584.px[y * 8 + x / 2] =
-                    ( D_801BF9A8->unk_584.px[y * 8 + x / 2] & 0xF0 ) | ( D_801BF9C4 + 1 );
+                cardPrims->unk_584.px[y * 8 + x / 2] =
+                    ( cardPrims->unk_584.px[y * 8 + x / 2] & 0xF0 ) | ( D_801BF9C4 + 1 );
             } else {
-                D_801BF9A8->unk_584.px[y * 8 + x / 2] =
-                    ( D_801BF9A8->unk_584.px[y * 8 + x / 2] & 0xF ) | ( D_801BF9C4 + 1 ) << 4;
+                cardPrims->unk_584.px[y * 8 + x / 2] =
+                    ( cardPrims->unk_584.px[y * 8 + x / 2] & 0xF ) | ( D_801BF9C4 + 1 ) << 4;
             }
-            func_800A7318( D_801BF9A8->unk_584.w, 0x18B, 0x108, 4, 16 );
+            func_800A7318( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
         }
         if ( pad & 0x200000 ) {
             D_801BF9F8 = D_801322B8.unk_0 & 7;
         }
         if ( ( D_801322B8.unk_0 & 7 ) == D_801BF9F8 && D_801BF9C8 == 1 ) {
-            r = D_801BF9A8->unk_684[D_801BF9C4 + 1] & 0x1F;
-            g = ( D_801BF9A8->unk_684[D_801BF9C4 + 1] & 0x3E0 ) >> 5;
-            b = ( D_801BF9A8->unk_684[D_801BF9C4 + 1] & 0x7C00 ) >> 10;
+            r = cardPrims->unk_684[D_801BF9C4 + 1] & 0x1F;
+            g = ( cardPrims->unk_684[D_801BF9C4 + 1] & 0x3E0 ) >> 5;
+            b = ( cardPrims->unk_684[D_801BF9C4 + 1] & 0x7C00 ) >> 10;
             for ( i = 0; i < 3; i++ ) {
                 if ( D_801BF9EC >= 37 && D_801BF9EC < 45 && D_801BF9F0 >= i * 9 + 186
                   && D_801BF9F0 < i * 9 + 194 ) {
@@ -569,8 +569,8 @@ void func_801BBA8C( s32 pad )
                         }
                         break;
                     }
-                    D_801BF9A8->unk_684[D_801BF9C4 + 1] = r | g << 5 | b << 10 | 0x8000;
-                    func_800A7318( D_801BF9A8->unk_684, 0x1A0, 0x1E6, 16, 1 );
+                    cardPrims->unk_684[D_801BF9C4 + 1] = r | g << 5 | b << 10 | 0x8000;
+                    func_800A7318( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
                     break;
                 }
                 if ( D_801BF9EC >= 56 && D_801BF9EC < 64 && D_801BF9F0 >= i * 9 + 186
@@ -592,8 +592,8 @@ void func_801BBA8C( s32 pad )
                         }
                         break;
                     }
-                    D_801BF9A8->unk_684[D_801BF9C4 + 1] = r | g << 5 | b << 10 | 0x8000;
-                    func_800A7318( D_801BF9A8->unk_684, 0x1A0, 0x1E6, 16, 1 );
+                    cardPrims->unk_684[D_801BF9C4 + 1] = r | g << 5 | b << 10 | 0x8000;
+                    func_800A7318( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
                     break;
                 }
                 if ( D_801BF9EC >= 67 && D_801BF9EC < 115 && D_801BF9F0 >= i * 9 + 187
@@ -609,8 +609,8 @@ void func_801BBA8C( s32 pad )
                         b = ( D_801BF9EC - 67 ) * 2 / 3;
                         break;
                     }
-                    D_801BF9A8->unk_684[D_801BF9C4 + 1] = r | g << 5 | b << 10 | 0x8000;
-                    func_800A7318( D_801BF9A8->unk_684, 0x1A0, 0x1E6, 16, 1 );
+                    cardPrims->unk_684[D_801BF9C4 + 1] = r | g << 5 | b << 10 | 0x8000;
+                    func_800A7318( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
                     break;
                 }
             }
@@ -674,9 +674,9 @@ void func_801BBA8C( s32 pad )
             x = ( D_801BF9EC - 24 ) / 8;
             y = ( D_801BF9F0 - 32 ) / 8;
             if ( !( x & 1 ) ) {
-                D_801BF9C4 = ( D_801BF9A8->unk_584.px[y * 8 + x / 2] & 0xF ) - 1;
+                D_801BF9C4 = ( cardPrims->unk_584.px[y * 8 + x / 2] & 0xF ) - 1;
             } else {
-                D_801BF9C4 = ( D_801BF9A8->unk_584.px[y * 8 + x / 2] >> 4 ) - 1;
+                D_801BF9C4 = ( cardPrims->unk_584.px[y * 8 + x / 2] >> 4 ) - 1;
             }
             D_801BF9C8 = 0;
         }
@@ -689,19 +689,19 @@ void func_801BBA8C( s32 pad )
 
 /*
 ================
-func_801BCEAC
+Menu_IconEditorFrame
 
-The colour screen's frame: the mouse and buttons (func_801BBA8C), then on a click the colour
+The icon editor's frame: the mouse and buttons (Menu_EditorInput), then on a click the colour
 under the mouse is picked, and the buttons act: 0 takes the picked colour, 1 puts it back, 2
 copies it, 3 puts all colours back and leaves (func_800A6DE8)
 ================
 */
-void func_801BCEAC( s32 pad )
+void Menu_IconEditorFrame( s32 pad )
 {
     s32 i;
     s32 j;
 
-    func_801BBA8C( pad );
+    Menu_EditorInput( pad );
     if ( !( D_800D2FF4 & 0x40000000 ) ) {
         return;
     }
@@ -722,16 +722,16 @@ void func_801BCEAC( s32 pad )
             case 0:
                 // RULE-EXCEPTION: R25, no prototype in scope (966F8.h): retail passes the computed
                 // x and y unextended into the s16 parameters
-                func_800A735C( D_801BF9A8->unk_584.w, 0x180 + D_801BF9DC % 4 * 4,
+                func_800A735C( cardPrims->unk_584.w, 0x180 + D_801BF9DC % 4 * 4,
                                0x128 + D_801BF9DC / 4 * 16, 4, 16 );
-                func_800A735C( D_801BF9A8->unk_684, 0x180, 0x1E6 + D_801BF9DC, 16, 1 );
-                func_800A7318( D_801BF9A8->unk_584.w, 0x18B, 0x108, 4, 16 );
-                func_800A7318( D_801BF9A8->unk_684, 0x1A0, 0x1E6, 16, 1 );
+                func_800A735C( cardPrims->unk_684, 0x180, 0x1E6 + D_801BF9DC, 16, 1 );
+                func_800A7318( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
+                func_800A7318( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
                 break;
             case 1:
-                func_800A7318( D_801BF9A8->unk_584.w, 0x180 + D_801BF9DC % 4 * 4,
+                func_800A7318( cardPrims->unk_584.w, 0x180 + D_801BF9DC % 4 * 4,
                                0x128 + D_801BF9DC / 4 * 16, 4, 16 );
-                func_800A7318( D_801BF9A8->unk_684, 0x180, 0x1E6 + D_801BF9DC, 16, 1 );
+                func_800A7318( cardPrims->unk_684, 0x180, 0x1E6 + D_801BF9DC, 16, 1 );
                 break;
             }
         }
@@ -741,27 +741,27 @@ void func_801BCEAC( s32 pad )
             Snd_Play( 1 );
             switch ( i ) {
             case 2:
-                func_800A735C( D_801BF9A8->unk_604.w, 0x190 + D_801BF9DC % 4 * 4,
+                func_800A735C( cardPrims->unk_604.w, 0x190 + D_801BF9DC % 4 * 4,
                                0x128 + D_801BF9DC / 4 * 16, 4, 16 );
-                func_800A735C( D_801BF9A8->unk_6A4, 0x190, 0x1E6 + D_801BF9DC, 16, 1 );
-                func_800A7318( D_801BF9A8->unk_604.w, 0x180 + D_801BF9DC % 4 * 4,
+                func_800A735C( cardPrims->unk_6A4, 0x190, 0x1E6 + D_801BF9DC, 16, 1 );
+                func_800A7318( cardPrims->unk_604.w, 0x180 + D_801BF9DC % 4 * 4,
                                0x128 + D_801BF9DC / 4 * 16, 4, 16 );
-                func_800A7318( D_801BF9A8->unk_6A4, 0x180, 0x1E6 + D_801BF9DC, 16, 1 );
+                func_800A7318( cardPrims->unk_6A4, 0x180, 0x1E6 + D_801BF9DC, 16, 1 );
                 break;
             case 3:
                 for ( j = 0; j < 6; j++ ) {
-                    func_800A735C( D_801BF9A8->unk_604.w, 0x180 + j % 4 * 4, 0x128 + j / 4 * 16, 4,
+                    func_800A735C( cardPrims->unk_604.w, 0x180 + j % 4 * 4, 0x128 + j / 4 * 16, 4,
                                    16 );
-                    func_800A735C( D_801BF9A8->unk_6A4, 0x180, 0x1E6 + j, 16, 1 );
-                    func_800A7318( D_801BF9A8->unk_604.w, 0x380 + j * 4, 0x128, 4, 16 );
-                    func_800A7318( D_801BF9A8->unk_6A4, 0x3D0, 0x102 + j, 16, 1 );
+                    func_800A735C( cardPrims->unk_6A4, 0x180, 0x1E6 + j, 16, 1 );
+                    func_800A7318( cardPrims->unk_604.w, 0x380 + j * 4, 0x128, 4, 16 );
+                    func_800A7318( cardPrims->unk_6A4, 0x3D0, 0x102 + j, 16, 1 );
                 }
                 for ( j = 6; j < 20; j++ ) {
-                    func_800A735C( D_801BF9A8->unk_604.w, 0x180 + j % 4 * 4, 0x128 + j / 4 * 16, 4,
+                    func_800A735C( cardPrims->unk_604.w, 0x180 + j % 4 * 4, 0x128 + j / 4 * 16, 4,
                                    16 );
-                    func_800A735C( D_801BF9A8->unk_6A4, 0x180, 0x1E6 + j, 16, 1 );
-                    func_800A7318( D_801BF9A8->unk_604.w, 0x380 + ( j - 6 ) * 4, 0x140, 4, 16 );
-                    func_800A7318( D_801BF9A8->unk_6A4, 0x3E0, 0x100 + ( j - 6 ), 16, 1 );
+                    func_800A735C( cardPrims->unk_6A4, 0x180, 0x1E6 + j, 16, 1 );
+                    func_800A7318( cardPrims->unk_604.w, 0x380 + ( j - 6 ) * 4, 0x140, 4, 16 );
+                    func_800A7318( cardPrims->unk_6A4, 0x3E0, 0x100 + ( j - 6 ), 16, 1 );
                 }
                 func_800A6DE8();
                 return;
@@ -772,14 +772,14 @@ void func_801BCEAC( s32 pad )
 
 /*
 ================
-func_801BD438
+Menu_DrawWindowEditor
 
-Draws the button screen into ot, buffer buf: the pulsing frames of the slider, of the button
+Draws the window editor into ot, buffer buf: the pulsing frames of the slider, of the button
 D_801BF9DC and of its preview, the nine buttons, the switch D_801BF9F4 (dimmed unless
-D_801BF9E4) and the preview tile, then the rest of the screen (func_801B9E5C)
+D_801BF9E4) and the preview tile, then the rest of the screen (Menu_DrawEditor)
 ================
 */
-void func_801BD438( u_long *ot, s32 buf )
+void Menu_DrawWindowEditor( u_long *ot, s32 buf )
 {
     s32 i;
     s16 r;
@@ -790,16 +790,16 @@ void func_801BD438( u_long *ot, s32 buf )
     r = rsin( D_801BF9AC ) * 79 / ONE + 0xB0;
     g = rsin( D_801BF9B0 ) * 79 / ONE + 0xB0;
     b = rsin( D_801BF9B4 ) * 79 / ONE + 0xB0;
-    func_801B9C80( &D_801BF9A8->unk_2D0[buf][0], ot, &D_8012DB20, D_801BF9C4 * 8 + 20, 0x95, 8, 16,
+    Card_DrawFrame( &cardPrims->unk_2D0[buf][0], ot, &D_8012DB20, D_801BF9C4 * 8 + 20, 0x95, 8, 16,
                    r, g, b );
     // RULE-EXCEPTION: R30, i is the button first and the loop's count after: retail keeps both
     // in one register ($fp), and a local of its own for the button moves the loop's start ahead
     // of the frames (229 words differ)
     i = D_801BF9DC;
-    func_801B9C80( &D_801BF9A8->unk_2D0[buf][2], ot, &D_8012DB78, D_801BE424[i].x,
+    Card_DrawFrame( &cardPrims->unk_2D0[buf][2], ot, &D_8012DB78, D_801BE424[i].x,
                    D_801BE424[i].y, D_801BE424[i].w, D_801BE424[i].h,
                    r, g, b );
-    func_801B9C80( &D_801BF9A8->unk_2D0[buf][4], ot, &D_8012DB20,
+    Card_DrawFrame( &cardPrims->unk_2D0[buf][4], ot, &D_8012DB20,
                    80 - D_801BE424[i].w * 4, 80 - D_801BE424[i].h * 4,
                    D_801BE424[i].w * 8, D_801BE424[i].h * 8, r, g, b );
     D_801BF9AC = ( D_801BF9AC + 0x30 ) & 0xFFF;
@@ -816,20 +816,20 @@ void func_801BD438( u_long *ot, s32 buf )
     }
     Menu_DrawSprt( 16, 0xB4, 32, 12, D_801BF9F4 * 32, 0xB0, 0x1A0, 0x1E7 );
     D_8012DB78.bright = 0x80;
-    setXY0( &D_801BF9A8->unk_450[buf], gameSettings.screenX + 0xCC, gameSettings.screenY + 0x5C );
-    AddPrim( ot, &D_801BF9A8->unk_450[buf] );
-    func_801B9E5C( ot, buf );
+    setXY0( &cardPrims->unk_450[buf], gameSettings.screenX + 0xCC, gameSettings.screenY + 0x5C );
+    AddPrim( ot, &cardPrims->unk_450[buf] );
+    Menu_DrawEditor( ot, buf );
 }
 
 /*
 ================
-func_801BD84C
+Menu_OpenWindowEditor
 
-Opens the button screen: its state, the primitives (func_801B98AC), the panels and frame style,
+Opens the window editor: its state, the primitives (Card_SetupPrims), the panels and frame style,
 the icons and CLUTs copied into the screen's VRAM area, the message and the mouse in the middle
 ================
 */
-void func_801BD84C( void )
+void Menu_OpenWindowEditor( void )
 {
     s32 i;
 
@@ -843,7 +843,7 @@ void func_801BD84C( void )
     D_801BF9DC = 0;
     D_801BF9F8 = 0;
     D_801BF9F4 = 0;
-    func_801B98AC();
+    Card_SetupPrims();
     Menu_OpenPanel( &D_8012DB20, &D_800D28DC, PANELF_NO_SHADOW | PANELF_INSTANT );
     Menu_OpenPanel( &D_8012DB78, &D_800D28E4, PANELF_NO_SHADOW | PANELF_INSTANT );
     panelStyles[1].tpage = 0x36;
@@ -855,15 +855,15 @@ void func_801BD84C( void )
     for ( i = 0; i < 4; i++ ) {
         // RULE-EXCEPTION: R25, no prototype in scope (966F8.h): retail passes the computed
         // x and y unextended into the s16 parameters
-        func_800A735C( D_801BF9A8->unk_584.w, 0x382 + i % 2 * 4, 0x108 + i / 2 * 16, 4, 16 );
-        func_800A7318( D_801BF9A8->unk_584.w, 0x182 + i % 2 * 4, 0x108 + i / 2 * 16, 4, 16 );
-        func_800A7318( D_801BF9A8->unk_584.w, 0x1A0 + i % 2 * 4, 0x128 + i / 2 * 16, 4, 16 );
+        func_800A735C( cardPrims->unk_584.w, 0x382 + i % 2 * 4, 0x108 + i / 2 * 16, 4, 16 );
+        func_800A7318( cardPrims->unk_584.w, 0x182 + i % 2 * 4, 0x108 + i / 2 * 16, 4, 16 );
+        func_800A7318( cardPrims->unk_584.w, 0x1A0 + i % 2 * 4, 0x128 + i / 2 * 16, 4, 16 );
     }
-    func_800A735C( D_801BF9A8->unk_684, 0x3D0, 0x100, 16, 1 );
-    func_800A7318( D_801BF9A8->unk_684, 0x1A0, 0x1E6, 16, 1 );
-    func_800A7318( D_801BF9A8->unk_684, 0x190, 0x1E6, 16, 1 );
-    func_800A735C( D_801BF9A8->unk_584.w, 0x18B, 0x108, 4, 16 );
-    func_800A735C( D_801BF9A8->unk_684, 0x1A0, 0x1E6, 16, 1 );
+    func_800A735C( cardPrims->unk_684, 0x3D0, 0x100, 16, 1 );
+    func_800A7318( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
+    func_800A7318( cardPrims->unk_684, 0x190, 0x1E6, 16, 1 );
+    func_800A735C( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
+    func_800A735C( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
     D_8010DFB8.unk_0[0].str = D_80019528[9];
     Menu_DrawText( (u8 *)D_80019528[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
     D_8012D228.unk_1A = ( D_8012D228.unk_1A & 0x7F ) | 2;
@@ -873,10 +873,10 @@ void func_801BD84C( void )
 
 /*
 ================
-func_801BDB18
+Menu_CloseWindowEditor
 ================
 */
-void func_801BDB18( void )
+void Menu_CloseWindowEditor( void )
 {
     Menu_ClosePanel( &D_8012DB20 );
     Menu_ClosePanel( &D_8012DB78 );
@@ -886,19 +886,19 @@ void func_801BDB18( void )
 
 /*
 ================
-func_801BDB78
+Menu_WindowEditorFrame
 
-The button screen's frame: the mouse and buttons (func_801BBA8C), then on a click the button
+The window editor's frame: the mouse and buttons (Menu_EditorInput), then on a click the button
 under the mouse is picked, and the buttons act: 0 takes the picked button's image, 1 puts it
 back; then 2 steps the switch D_801BF9F4, 3 copies the image, 4 puts all back and leaves
 (func_800A6DE8)
 ================
 */
-void func_801BDB78( s32 pad )
+void Menu_WindowEditorFrame( s32 pad )
 {
     s32 i;
 
-    func_801BBA8C( pad );
+    Menu_EditorInput( pad );
     if ( !( D_800D2FF4 & 0x40000000 ) ) {
         return;
     }
@@ -922,21 +922,21 @@ void func_801BDB78( s32 pad )
             // their s16 parameters
             switch ( i ) {
             case 0:
-                func_800A735C( D_801BF9A8->unk_604.w, 0x180 + D_801BE424[D_801BF9DC].u / 4,
+                func_800A735C( cardPrims->unk_604.w, 0x180 + D_801BE424[D_801BF9DC].u / 4,
                                0x100 + D_801BE424[D_801BF9DC].v, D_801BE424[D_801BF9DC].w / 4,
                                D_801BE424[D_801BF9DC].h );
-                func_800A7318( D_801BF9A8->unk_604.w,
+                func_800A7318( cardPrims->unk_604.w,
                                0x180 + ( 0x34 - D_801BE424[D_801BF9DC].w / 2 ) / 4,
                                0x110 - D_801BE424[D_801BF9DC].h / 2, D_801BE424[D_801BF9DC].w / 4,
                                D_801BE424[D_801BF9DC].h );
-                func_800A735C( D_801BF9A8->unk_584.w, 0x18B, 0x108, 4, 16 );
+                func_800A735C( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
                 break;
             case 1:
-                func_800A735C( D_801BF9A8->unk_604.w,
+                func_800A735C( cardPrims->unk_604.w,
                                0x180 + ( 0x34 - D_801BE424[D_801BF9DC].w / 2 ) / 4,
                                0x110 - D_801BE424[D_801BF9DC].h / 2, D_801BE424[D_801BF9DC].w / 4,
                                D_801BE424[D_801BF9DC].h );
-                func_800A7318( D_801BF9A8->unk_604.w, 0x180 + D_801BE424[D_801BF9DC].u / 4,
+                func_800A7318( cardPrims->unk_604.w, 0x180 + D_801BE424[D_801BF9DC].u / 4,
                                0x100 + D_801BE424[D_801BF9DC].v, D_801BE424[D_801BF9DC].w / 4,
                                D_801BE424[D_801BF9DC].h );
                 break;
@@ -952,32 +952,32 @@ void func_801BDB78( s32 pad )
             case 0:
                 D_801BF9F4 = ( D_801BF9F4 + 1 ) % 4;
                 for ( ; i < 4; i++ ) {
-                    func_800A735C( D_801BF9A8->unk_604.w, D_801BF9F4 * 8 + 0x180 + i % 2 * 4,
+                    func_800A735C( cardPrims->unk_604.w, D_801BF9F4 * 8 + 0x180 + i % 2 * 4,
                                    0x1C0 + i / 2 * 16, 4, 16 );
-                    func_800A7318( D_801BF9A8->unk_604.w, 0x182 + i % 2 * 4, 0x108 + i / 2 * 16, 4,
+                    func_800A7318( cardPrims->unk_604.w, 0x182 + i % 2 * 4, 0x108 + i / 2 * 16, 4,
                                    16 );
                 }
-                func_800A735C( D_801BF9A8->unk_684, 0x1A0, 0x1EA + D_801BF9F4, 16, 1 );
-                func_800A7318( D_801BF9A8->unk_684, 0x1A0, 0x1E6, 16, 1 );
+                func_800A735C( cardPrims->unk_684, 0x1A0, 0x1EA + D_801BF9F4, 16, 1 );
+                func_800A7318( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
                 break;
             case 2:
                 for ( i = 0; i < 4; i++ ) {
-                    func_800A735C( D_801BF9A8->unk_604.w, 0x1A0 + i % 2 * 4, 0x128 + i / 2 * 16, 4,
+                    func_800A735C( cardPrims->unk_604.w, 0x1A0 + i % 2 * 4, 0x128 + i / 2 * 16, 4,
                                    16 );
-                    func_800A7318( D_801BF9A8->unk_604.w, 0x182 + i % 2 * 4, 0x108 + i / 2 * 16, 4,
+                    func_800A7318( cardPrims->unk_604.w, 0x182 + i % 2 * 4, 0x108 + i / 2 * 16, 4,
                                    16 );
                 }
-                func_800A735C( D_801BF9A8->unk_684, 0x190, 0x1E6, 16, 1 );
-                func_800A7318( D_801BF9A8->unk_684, 0x1A0, 0x1E6, 16, 1 );
+                func_800A735C( cardPrims->unk_684, 0x190, 0x1E6, 16, 1 );
+                func_800A7318( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
                 break;
             case 3:
                 for ( i = 0; i < 4; i++ ) {
-                    func_800A735C( D_801BF9A8->unk_584.w, 0x182 + i % 2 * 4, 0x108 + i / 2 * 16, 4,
+                    func_800A735C( cardPrims->unk_584.w, 0x182 + i % 2 * 4, 0x108 + i / 2 * 16, 4,
                                    16 );
-                    func_800A7318( D_801BF9A8->unk_584.w, 0x382 + i % 2 * 4, 0x108 + i / 2 * 16, 4,
+                    func_800A7318( cardPrims->unk_584.w, 0x382 + i % 2 * 4, 0x108 + i / 2 * 16, 4,
                                    16 );
                 }
-                func_800A7318( D_801BF9A8->unk_684, 0x3D0, 0x100, 16, 1 );
+                func_800A7318( cardPrims->unk_684, 0x3D0, 0x100, 16, 1 );
                 func_800A6DE8();
                 return;
             }

@@ -87,7 +87,7 @@ extern UnkEffectFn_800A1F24 D_8017DCE0[100];
 extern UnkEffectFn_800A1F24 D_80182440[100];
 extern UnkEffectFn_800A1F24 D_80180CCC[100];
 
-// .bss commons the menu block sets up (owners open; UT0.OVR's func_801B0AD4 draws them)
+// .bss commons the menu block sets up (owners open; UT0.OVR's Card_DrawFileScreen draws them)
 extern POLY_G4          D_8011FAA8[2];      // a colour square, per frame
 extern lineF5_t         D_80113630[2][2];   // outlines, per frame
 
@@ -97,33 +97,33 @@ extern s32              D_800DD454[5];      // the menu stack's second argument 
 
 // Main's view of the UT0.OVR menu functions the menu stack runs (the prototypes of
 // include/ut0/ut0.h, which declares them for the overlay's own units)
-void func_801B0AD4( u_long *ot, s32 buf );
-void func_801B20A0( void );
-void func_801B2204( void );
-void func_801B2B50( s32 pad );
-void func_801B5A48( u_long *ot, s32 buf );
-void func_801B6BCC( u8 arg0 );
-void func_801B6EAC( void );
-void func_801B6F28( s32 pad );
-void func_801BB41C( u_long *ot, s32 buf );
-void func_801BB6D8( void );
-void func_801BCEAC( s32 pad );
-void func_801BD438( u_long *ot, s32 buf );
-void func_801BD84C( void );
-void func_801BDB78( s32 pad );
-void func_801BBA3C( void );
-void func_801BDB18( void );
+void Card_DrawFileScreen( u_long *ot, s32 buf );
+void Card_OpenFileScreen( void );
+void Card_CloseFileScreen( void );
+void Card_FileScreenFrame( s32 pad );
+void Card_DrawSaveScreen( u_long *ot, s32 buf );
+void Card_OpenSaveScreen( u8 mode );
+void Card_CloseSaveScreen( void );
+void Card_SaveScreenFrame( s32 pad );
+void Menu_DrawIconEditor( u_long *ot, s32 buf );
+void Menu_OpenIconEditor( void );
+void Menu_IconEditorFrame( s32 pad );
+void Menu_DrawWindowEditor( u_long *ot, s32 buf );
+void Menu_OpenWindowEditor( void );
+void Menu_WindowEditorFrame( s32 pad );
+void Menu_CloseIconEditor( void );
+void Menu_CloseWindowEditor( void );
 
 // the menu block from func_800A6548: its panels and the file and card of the load and save menus,
 // which UT0.OVR uses as well (.sbss/.bss commons, owners open; func_800A6548 reaches
-// D_800D2C40 and D_800D2C4A through $gp, so the unit that holds it defines them)
-extern s16              D_800D2C40;         // the file of the menus (ut0's 5A48)
-extern s16              D_800D2C4A;         // and the card
+// saveSlot and saveCard through $gp, so the unit that holds it defines them)
+extern s16              saveSlot;           // the file of the menus (ut0's 5A48)
+extern s16              saveCard;           // and the card
 extern menuPanel_t       D_800DFE48;
 extern menuPanel_t       D_800DFE60;
 extern menuPanel_t       D_800DFE80;
 extern DR_MODE          D_800DFF28[2];      // the mode of UT0.OVR's colour square, per frame
-                                            // (func_801B0AD4); main has no user. It follows
+                                            // (Card_DrawFileScreen); main has no user. It follows
                                             // 41554's glyph shadow D_800DFE98, whose 0x90
                                             // bytes (glyphH * 9) end here
 extern menuPanel_t       D_800E0560;

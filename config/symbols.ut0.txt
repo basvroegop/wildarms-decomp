@@ -1,26 +1,26 @@
 // UT0.OVR (0x801B0000): symbols of the overlay itself. Calls and data outside it are WILDARMS.EXE's
 // (config/symbols.main.txt, filtered to main's own range by make split into build/symbols.main_ext.txt).
 
-// ===== Entry points main calls (placeholder names) =====
+// ===== Entry points main calls (invented names, R7) =====
 // func_800A67B0 / func_800A6DE8 / func_800A6FB0 / func_800A7128 (8CCB8) each call one function of
 // four groups; func_800258F4 (13CAC) calls the pad reader in the utility modes.
-func_801B0AD4 = 0x801B0AD4; // type:func
-func_801B20A0 = 0x801B20A0; // type:func
-func_801B2204 = 0x801B2204; // type:func
-func_801B2B50 = 0x801B2B50; // type:func
-func_801B583C = 0x801B583C; // type:func
-func_801B5A48 = 0x801B5A48; // type:func
-func_801B6BCC = 0x801B6BCC; // type:func
-func_801B6EAC = 0x801B6EAC; // type:func
-func_801B6F28 = 0x801B6F28; // type:func
-func_801BB41C = 0x801BB41C; // type:func
-func_801BB6D8 = 0x801BB6D8; // type:func
-func_801BBA3C = 0x801BBA3C; // type:func
-func_801BCEAC = 0x801BCEAC; // type:func
-func_801BD438 = 0x801BD438; // type:func
-func_801BD84C = 0x801BD84C; // type:func
-func_801BDB18 = 0x801BDB18; // type:func
-func_801BDB78 = 0x801BDB78; // type:func
+Card_DrawFileScreen = 0x801B0AD4; // type:func
+Card_OpenFileScreen = 0x801B20A0; // type:func
+Card_CloseFileScreen = 0x801B2204; // type:func
+Card_FileScreenFrame = 0x801B2B50; // type:func
+Card_PollEvents = 0x801B583C; // type:func
+Card_DrawSaveScreen = 0x801B5A48; // type:func
+Card_OpenSaveScreen = 0x801B6BCC; // type:func
+Card_CloseSaveScreen = 0x801B6EAC; // type:func
+Card_SaveScreenFrame = 0x801B6F28; // type:func
+Menu_DrawIconEditor = 0x801BB41C; // type:func
+Menu_OpenIconEditor = 0x801BB6D8; // type:func
+Menu_CloseIconEditor = 0x801BBA3C; // type:func
+Menu_IconEditorFrame = 0x801BCEAC; // type:func
+Menu_DrawWindowEditor = 0x801BD438; // type:func
+Menu_OpenWindowEditor = 0x801BD84C; // type:func
+Menu_CloseWindowEditor = 0x801BDB18; // type:func
+Menu_WindowEditorFrame = 0x801BDB78; // type:func
 
 // ===== Rodata: strings and const data stay at file scope (INCLUDE_RODATA before their first user),
 // jump tables migrate into their functions: the order GCC 2.7.2 emits (reports/units.md, section 1) =====
@@ -34,17 +34,83 @@ D_801B0620 = 0x801B0620; // force_not_migration:True
 D_801B0624 = 0x801B0624; // force_not_migration:True
 D_801B0628 = 0x801B0628; // force_not_migration:True
 D_801B0630 = 0x801B0630; // force_not_migration:True
-// "SC": func_801B8794 reads both bytes (D_801B07C8 and +1)
+// "SC": Card_Save reads both bytes (D_801B07C8 and +1)
 D_801B07C8 = 0x801B07C8; // size:0x3 force_not_migration:True
 D_801B0964 = 0x801B0964; // force_not_migration:True
 
 // ===== .data =====
-// a halfword of its own after D_801BFA10 (func_801B2830 counts its card-info waits in it)
-D_801BFA12 = 0x801BFA12; // size:0x2
-// RECT[6], the title sprites (func_801B0AD4 reads [i].w and [i].h)
+// a halfword of its own after eraseTries (Card_WatchCards counts its card-info waits in it)
+infoWaits = 0x801BFA12; // size:0x2
+// RECT[6], the title sprites (Card_DrawFileScreen reads [i].w and [i].h)
 D_801BE34C = 0x801BE34C; // size:0x30
 
 // ===== WILDARMS.EXE objects the C reaches by their start (the asm only by a member's address) =====
 panelStyles = 0x800C87BC; // menuPanelStyle_t[4] (menu_window.h), ut0 sets [1]
-D_8001945C = 0x8001945C; // char *[21], func_801BB6D8 reads [20] and [D_801BF9DC]
-D_80019528 = 0x80019528; // char *[10], func_801BD84C reads [9] and [D_801BF9DC]
+D_8001945C = 0x8001945C; // char *[21], Menu_OpenIconEditor reads [20] and [D_801BF9DC]
+D_80019528 = 0x80019528; // char *[10], Menu_OpenWindowEditor reads [9] and [D_801BF9DC]
+
+// ===== Functions and globals with invented names (R7; lane 113): the memory card screens (Card_*),
+// the icon and window editors (Menu_*), the card events, directories and saves =====
+Card_AsciiToSjis = 0x801B260C; // type:func
+Card_CheckCard = 0x801B55E0; // type:func
+Card_ClearEvents = 0x801B0A1C; // type:func
+Card_CloseEvents = 0x801B1F68; // type:func
+Card_CopyFiles = 0x801B4738; // type:func
+Card_CopyNames = 0x801B599C; // type:func
+Card_DrawFrame = 0x801B9C80; // type:func
+Card_Erase = 0x801B09AC; // type:func
+Card_EraseFiles = 0x801B5144; // type:func
+Card_FindBlockFile = 0x801B2574; // type:func
+Card_FindFreeSlot = 0x801B252C; // type:func
+Card_ForgetEvents = 0x801B0AC4; // type:func
+Card_GetEvent = 0x801B5818; // type:func
+Card_Load = 0x801B9660; // type:func
+Card_OpenEvents = 0x801B1DB4; // type:func
+Card_PickFirstSave = 0x801B85A4; // type:func
+Card_PulseBright = 0x801B0A7C; // type:func
+Card_PutSjisNumber = 0x801B86CC; // type:func
+Card_ResetFileCursor = 0x801B2280; // type:func
+Card_Save = 0x801B8794; // type:func
+Card_SetupPrims = 0x801B98AC; // type:func
+Card_ShowMessage = 0x801B2300; // type:func
+Card_ShowSave = 0x801B8430; // type:func
+Card_TextToSjis = 0x801B2740; // type:func
+Card_WaitHwEvent = 0x801B5924; // type:func
+Card_WatchCards = 0x801B2830; // type:func
+Menu_DrawEditor = 0x801B9E5C; // type:func
+Menu_EditorInput = 0x801BBA8C; // type:func
+demoSaveName = 0x801BE37C;
+saveName = 0x801BE380;
+tmpFileName = 0x801BE384;
+asciiTable = 0x801BE390;
+asciiKTable = 0x801BE39C;
+cardEvent = 0x801BE490;
+cardEventsOpen = 0x801BE494;
+saveHeader = 0x801BE4C0;
+cardDirs = 0x801BE6C0;
+erasedNames = 0x801BF188;
+erasedCount = 0x801BF2D4;
+erasedCard = 0x801BF2D8;
+cardFilesFound = 0x801BF2DC;
+cardFileCounts = 0x801BF2E0;
+cardDirEntry = 0x801BF324;
+cardPath = 0x801BF34C;
+savePath = 0x801BF35C;
+copyPath = 0x801BF384;
+curCard = 0x801BF3B0;
+cardFd = 0x801BF3B4;
+copyFd = 0x801BF3B8;
+copyBuf = 0x801BF3BC;
+copyOffset = 0x801BF3C0;
+swCardIoe = 0x801BF3C4;
+swCardError = 0x801BF3C8;
+swCardTimeout = 0x801BF3CC;
+swCardNew = 0x801BF3D0;
+hwCardIoe = 0x801BF3D4;
+hwCardError = 0x801BF3D8;
+hwCardTimeout = 0x801BF3DC;
+hwCardNew = 0x801BF3E0;
+cardSaves = 0x801BF408;
+cardPrims = 0x801BF9A8;
+eraseTries = 0x801BFA10;
+pulseFrame = 0x801BFA14;

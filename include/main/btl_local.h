@@ -793,14 +793,14 @@ extern VECTOR           *D_800D2D30;        // .sbss common no main code reaches
                                             // overlays point it at a place (cdef08, cdef09)
 
 // Main's view of the overlay functions it calls at fixed addresses in 0x8017C000 (and of
-// func_801B583C in UT0.OVR). Each CDEF/CDGD overlay holds its own functions there, and two
+// Card_PollEvents in UT0.OVR). Each CDEF/CDGD overlay holds its own functions there, and two
 // overlays can hold different functions at one address, so the overlay units (which define
 // BTL_OVERLAY, include/<module>/<unit>.h) declare their functions in their own headers instead.
 #ifndef BTL_OVERLAY
 //
 // the battle overlay (not split yet)
 //
-s32  func_801B583C( void );         // reads the controllers in battle; 0 lets func_800258F4
+s32  Card_PollEvents( void );         // reads the controllers in battle; 0 lets func_800258F4
                                     // (13CAC) read them
 void func_8017C290( btlCtx_t *ctx, btlUnit_t *target );
 void func_8017C2B4( btlCtx_t *ctx, btlUnit_t *target );

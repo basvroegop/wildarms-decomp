@@ -320,7 +320,7 @@ extern char             *D_80017FAC[];      // { "-------", "Cannot select." } (
 extern char             *placeNames[];      // the place names, "Filgaia", "Elw World", "Surf
                                             // Village", .. (4F968's pages 9 and 10)
 extern char             *D_80019128[];      // messages: a flag byte (1: with sound 3), then the
-                                            // text (UT0.OVR's func_801B2300)
+                                            // text (UT0.OVR's Card_ShowMessage)
 extern char             *D_8001945C[21];    // the colour screen's texts ("Item" .. "Icon");
                                             // [20] is a message argument (UT0.OVR)
 extern char             *D_80019528[10];    // the button screen's texts ("0 Corner" ..
@@ -336,7 +336,7 @@ extern u16              armUpgradeCosts[][7][3]; // the Gella of the next level,
                                             // level and stat (Menu_ArmUpgradeInput)
 extern u8               D_80019938[][2][4][4];
 extern char             *saveTitles[3];     // [1], [2] the Shift-JIS titles of a save
-                                            // (UT0.OVR's func_801B8794); [0] holds its own
+                                            // (UT0.OVR's Card_Save); [0] holds its own
                                             // address
 extern u8               D_80019A98[0x5A];   // copied from D_80110630 by func_800A73A0
 extern char             D_80019AF2[];       // "Best 5 Runners!!", the title of the five

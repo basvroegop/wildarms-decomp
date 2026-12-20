@@ -6,15 +6,15 @@
 
 /*
 ================
-func_801B5A48
+Card_DrawSaveScreen
 
-Draws the load screen's panels (func_801B6BCC opens it) to ot, buf: in state 5 the three party
+Draws the save screen's panels (Card_OpenSaveScreen opens it) to ot, buf: in state 5 the three party
 panels; else the message panels of states 1, 3 and 4, the mode buttons (D_800D2DF0, the one of
 D_801BF3E8 lit), the two cards and their saves, the cursor, and the chosen save's party,
-levels, name and play time. Nothing in state 0x63
+levels, name and play time. Nothing in state CARD_STEP_DONE
 ================
 */
-void func_801B5A48( u_long *ot, s32 buf )
+void Card_DrawSaveScreen( u_long *ot, s32 buf )
 {
     // RULE-EXCEPTION: R30, i is the loops' index, state 4's message width and the mode buttons'
     // brightness: retail keeps all three in $s5; with a width of its own the frame grows by 8
@@ -31,7 +31,7 @@ void func_801B5A48( u_long *ot, s32 buf )
     s16 *shade;     // the brightness of the panel being drawn (unk_6): retail holds this
                     // address, not the panel's, in state 3 (and derives the panel from it)
 
-    if ( D_801BFA02 == 0x63 ) {
+    if ( D_801BFA02 == CARD_STEP_DONE ) {
         return;
     }
     if ( D_801BFA02 == 5 ) {
@@ -65,7 +65,7 @@ void func_801B5A48( u_long *ot, s32 buf )
     Menu_SetDrawTarget( ot, &D_800DFE80 );
     if ( D_801BE4B0 == 1 ) {
         Menu_DrawSprt( 0x20, 0x10, 0x90, 0xC, 0, 0x7C, 0x1A0, 0x1E9 );
-        Menu_DrawSprt( 0x70, 0x10, 8, 0xC, D_801BF3B0 * 8, 0x8C, 0x1A0, 0x1E9 );
+        Menu_DrawSprt( 0x70, 0x10, 8, 0xC, curCard * 8, 0x8C, 0x1A0, 0x1E9 );
         D_800DFE80.bright = ( D_801BE4B4 == 0 ) ? 0x80 : 0x40;
         Menu_DrawSprt( 0x20, 0x24, 0x20, 0xC, 0x80, 0x60, 0x1A0, 0x1E7 );
         D_800DFE80.bright = ( D_801BE4B4 == 1 ) ? 0x80 : 0x40;
@@ -110,7 +110,7 @@ void func_801B5A48( u_long *ot, s32 buf )
 
     Menu_SetDrawTarget( ot, &D_800DFE48 );
     if ( D_801BFA02 == 1 ) {
-        i = func_801B0A7C();
+        i = Card_PulseBright();
     } else {
         i = 0x80;
     }
@@ -137,15 +137,15 @@ void func_801B5A48( u_long *ot, s32 buf )
         break;
     }
     for ( i = 0; i < 2; i++ ) {
-        D_800DFE48.bright = ( D_801BFA08[i] == 100 ) ? 0x80 : 0x20;
+        D_800DFE48.bright = ( D_801BFA08[i] == CARD_READY ) ? 0x80 : 0x20;
         Menu_DrawSprt( 8, i * 40 + 7, 0x20, 0xC, 0x80, i * 12 + 0x48, 0x1A0, 0x1E7 );
     }
     Menu_SetTPage( 0x180, 0x100 );
     D_800DFE48.bright = 0x80;
     textSpacing.unk_0 = 6;
     for ( i = 0; i < 2; i++ ) {
-        for ( j = 0; j < 15; j++ ) {
-            if ( D_801BF408[i][j].unk_0 != -2 && D_801BFA08[i] == 100 ) {
+        for ( j = 0; j < CARD_FILES; j++ ) {
+            if ( cardSaves[i][j].state != -2 && D_801BFA08[i] == CARD_READY ) {
                 D_800DFE48.bright = 0x80;
                 if ( j < 9 ) {
                     Menu_Printf( j * 18 + 9, i * 40 + 0x23, 3, 1, "%2d", j + 1 );
@@ -158,11 +158,11 @@ void func_801B5A48( u_long *ot, s32 buf )
     Menu_SetTPage( 0x3C0, 0x100 );
     D_800DFE48.bright = 0x80;
     for ( i = 0; i < 2; i++ ) {
-        for ( j = 0; j < 15; j++ ) {
-            if ( D_801BF408[i][j].unk_0 != -2 ) {
+        for ( j = 0; j < CARD_FILES; j++ ) {
+            if ( cardSaves[i][j].state != -2 ) {
                 face = 0xA0;
-                if ( D_801BFA08[i] == 100 ) {
-                    face = D_801BF408[i][j].unk_0 * 16 + 0xB0;
+                if ( D_801BFA08[i] == CARD_READY ) {
+                    face = cardSaves[i][j].state * 16 + 0xB0;
                     D_800DFE48.bright = 0x80;
                 } else {
                     D_800DFE48.bright = 0x20;
@@ -174,7 +174,7 @@ void func_801B5A48( u_long *ot, s32 buf )
     Menu_SetTPage( 0x180, 0x100 );
     D_800DFE48.bright = 0x80;
     if ( D_801BFA02 >= 2 ) {
-        Menu_DrawCursor( D_800D2C40 * 18 + 8, D_800D2C4A * 40 + 0x15, 0x14, 0x17, 2 );
+        Menu_DrawCursor( saveSlot * 18 + 8, saveCard * 40 + 0x15, 0x14, 0x17, 2 );
     }
 
     Menu_SetDrawTarget( ot, &D_800DFE60 );
@@ -190,19 +190,19 @@ void func_801B5A48( u_long *ot, s32 buf )
             Menu_SetTPage( 0, 0x1F4 );
         }
     } else if ( D_801BFA02 >= 2 ) {
-        if ( D_801BF408[D_800D2C4A][D_800D2C40].unk_0 == -1 ) {
+        if ( cardSaves[saveCard][saveSlot].state == -1 ) {
             Menu_DrawSprt( 0x68, 0x12, 0x50, 0xC, 8, 0xF4, 0x3C0, 0x10F );
         }
-        if ( D_801BF408[D_800D2C4A][D_800D2C40].unk_0 == 0 ) {
+        if ( cardSaves[saveCard][saveSlot].state == 0 ) {
             Menu_DrawSprt( 0x70, 0x12, 0x40, 0xC, 0x58, 0xF4, 0x3C0, 0x10F );
         }
         Menu_SetTPage( 0x80, 0x1F4 );
-        if ( D_801BF408[D_800D2C4A][D_800D2C40].unk_0 == 1 ) {
+        if ( cardSaves[saveCard][saveSlot].state == 1 ) {
             for ( i = 0; i < 3; i++ ) {
-                j = D_801BF408[D_800D2C4A][D_800D2C40].unk_18[i];
+                j = cardSaves[saveCard][saveSlot].party[i];
                 if ( j != -1 ) {
                     face = j;
-                    if ( j == 2 && D_801BF408[D_800D2C4A][D_800D2C40].unk_2C == 0 ) {
+                    if ( j == 2 && cardSaves[saveCard][saveSlot].unk_2C == 0 ) {
                         face = 3;
                     }
                     Menu_DrawSprt( i * 0x2C + 0x94, 8, 0x18, 0x20, face % 2 * 0x48, face / 2 * 32 + 0xC0,
@@ -212,24 +212,24 @@ void func_801B5A48( u_long *ot, s32 buf )
             }
             Menu_DrawSprt( 0x50, 0xD, 0x18, 8, 0xE8, 0x18, 0x3C0, 0x107 );
             for ( i = 0; i < 3; i++ ) {
-                if ( D_801BF408[D_800D2C4A][D_800D2C40].unk_18[i] != -1 ) {
+                if ( cardSaves[saveCard][saveSlot].party[i] != -1 ) {
                     Menu_DrawSprt( i * 0x2C + 0xAC, 0xF, 0x10, 8, 0x28, 0x10, 0x3C0, 0x107 );
                 }
             }
             Menu_SetTPage( 0x380, 0x100 );
             textSpacing.unk_0 = -8;
             Menu_Printf( 0xC, 0xA, textColour, 0, "%8s",
-                         D_801BF408[D_800D2C4A][D_800D2C40].unk_4 );
+                         cardSaves[saveCard][saveSlot].name );
             textSpacing.unk_0 = 8;
             Menu_Printf( 0x68, 0xA, textColour, 0, "%02d",
-                         D_801BF408[D_800D2C4A][D_800D2C40].unk_3 );
+                         cardSaves[saveCard][saveSlot].hours );
             Menu_Printf( 0x78, 0xA, textColour, 0, ":" );
             Menu_Printf( 0x80, 0xA, textColour, 0, "%02d",
-                         D_801BF408[D_800D2C4A][D_800D2C40].unk_2 );
+                         cardSaves[saveCard][saveSlot].minutes );
             for ( i = 0; i < 3; i++ ) {
-                if ( D_801BF408[D_800D2C4A][D_800D2C40].unk_18[i] != -1 ) {
+                if ( cardSaves[saveCard][saveSlot].party[i] != -1 ) {
                     Menu_Printf( i * 0x2C + 0xAC, 0x1A, textColour, 0, "%2d",
-                                 D_801BF408[D_800D2C4A][D_800D2C40].unk_24[i] + 1 );
+                                 cardSaves[saveCard][saveSlot].levels[i] + 1 );
                 }
             }
             Menu_SetTPage( 0x3C0, 0x100 );
@@ -243,20 +243,20 @@ void func_801B5A48( u_long *ot, s32 buf )
 
 /*
 ================
-func_801B6BCC
+Card_OpenSaveScreen
 
-Opens the load screen: the memory card events, its panels and frame style, the state (arg0 in
+Opens the save screen: the memory card events, its panels and frame style, the state (mode in
 D_800D2DF0; a demo build starts at state 5), all saves unknown (-2), the empty icon and the
 messages
 ================
 */
-void func_801B6BCC( u8 arg0 )
+void Card_OpenSaveScreen( u8 mode )
 {
     s32 i;
     s32 j;
 
-    D_800D2DF0 = arg0;
-    func_801B1DB4();
+    D_800D2DF0 = mode;
+    Card_OpenEvents();
     Menu_OpenPanel( &D_800DFE48, &D_800D2914, PANELF_INSTANT );
     panelStyles[1].tpage = 0x36;
     panelStyles[1].clut = getClut( 0x3D0, 0x100 );
@@ -277,10 +277,10 @@ void func_801B6BCC( u8 arg0 )
     D_801BFA1C = 0;
     D_801BF3E8 = 0;
     D_801BE4B0 = 0;
-    D_801BFA14 = 0;
+    pulseFrame = 0;
     for ( i = 0; i < 2; i++ ) {
         for ( j = 14; j >= 0; j-- ) {
-            D_801BF408[i][j].unk_0 = -2;
+            cardSaves[i][j].state = -2;
         }
     }
     D_801BE4B8 = 3;
@@ -300,16 +300,16 @@ void func_801B6BCC( u8 arg0 )
 
 /*
 ================
-func_801B6EAC
+Card_CloseSaveScreen
 
 Closes the memory card events and the panels
 ================
 */
-void func_801B6EAC( void )
+void Card_CloseSaveScreen( void )
 {
     s32 i;
 
-    func_801B1F68();
+    Card_CloseEvents();
     Menu_ClosePanel( &D_800DFE48 );
     Menu_ClosePanel( &D_800DFE60 );
     Menu_ClosePanel( &D_800DFE80 );
@@ -320,26 +320,27 @@ void func_801B6EAC( void )
 
 /*
 ================
-func_801B6F28
+Card_SaveScreenFrame
 
-The load screen's update for pad: state 0 reads both cards (formats an unformatted one on
+The save screen's update for pad: state 0 reads both cards (formats an unformatted one on
 request) and lists their saves, 1 picks the mode, 2 the save, 3 asks yes/no, 4 loads or saves,
-5 picks the party order; 0x63 leaves
+5 picks the party order; CARD_STEP_DONE leaves
 ================
 */
-void func_801B6F28( s32 pad )
+void Card_SaveScreenFrame( s32 pad )
 {
     // RULE-EXCEPTION: R30, i is case 0's card, case 14's and case 32's file, case 21's x and state
     // 2's moved flag; retail keeps them all in $a1. As two locals case 21's x lands in $v0 (one
-    // word more); with the card or the moved flag apart, the card loses $a1 to &D_801BF2E0[card]
-    // (13 words) or the state tests' constant 1 becomes a global pseudo (600+ words)
+    // word more); with the card or the moved flag apart, the card loses $a1 to
+    // &cardFileCounts[card] (13 words) or the state tests' constant 1 becomes a global pseudo
+    // (600+ words)
     s32 i;
     s32 j;
     s32 y;
     u32 event;
 
     if ( D_801BFA02 >= 1 && D_801BFA02 <= 3 ) {
-        func_801B2830( 1 );
+        Card_WatchCards( 1 );
     }
     if ( D_801BFA02 == 0 ) {
         if ( D_801BE4B0 == 1 ) {
@@ -370,10 +371,10 @@ void func_801B6F28( s32 pad )
         switch ( D_801BFA1E ) {
         case 0:
             for ( i = 0; i < 2; i++ ) {
-                for ( j = 0; j < 15; j++ ) {
-                    D_801BF408[i][j].unk_0 = -2;
+                for ( j = 0; j < CARD_FILES; j++ ) {
+                    cardSaves[i][j].state = -2;
                 }
-                D_801BF2E0[i] = 0;
+                cardFileCounts[i] = 0;
             }
             if ( D_801BE4B8 & 1 ) {
                 D_801BFA08[0] = 0;
@@ -383,23 +384,23 @@ void func_801B6F28( s32 pad )
             }
             D_801BFA08[2] = 0;
             D_801BFA08[3] = 0;
-            D_801BF3B0 = 0;
+            curCard = 0;
             D_801BFA1C = 0;
             D_801BFA1E++;
             break;
         case 1:
-            if ( D_801BE4B8 & ( D_801BF3B0 + 1 ) ) {
-                if ( func_801B55E0( D_801BF3B0 ) == 1 ) {
+            if ( D_801BE4B8 & ( curCard + 1 ) ) {
+                if ( Card_CheckCard( curCard ) == 1 ) {
                     D_801BFA1E = 3;
-                    D_801BE4B8 -= D_801BF3B0 + 1;
+                    D_801BE4B8 -= curCard + 1;
                 }
             } else {
                 D_801BFA1E = 3;
             }
             break;
         case 3:
-            if ( D_801BFA08[D_801BF3B0] == 50 ) {
-                D_8010DFB8.unk_0[0].n = D_801BF3B0 + 1;
+            if ( D_801BFA08[curCard] == CARD_UNFORMATTED ) {
+                D_8010DFB8.unk_0[0].n = curCard + 1;
                 Menu_DrawText( (u8 *)D_800195B0[1], 0x40, 500, 29, 0, 0x304 );
                 D_801BE4B0 = 1;
                 D_801BE4B4 = 1;
@@ -412,29 +413,29 @@ void func_801B6F28( s32 pad )
             if ( D_801BE4B0 == 0 ) {
                 D_801BE4B0 = 2;
                 D_801BFA1E++;
-                D_8010DFB8.unk_0[0].n = D_801BF3B0 + 1;
+                D_8010DFB8.unk_0[0].n = curCard + 1;
                 Menu_DrawText( (u8 *)D_800195B0[11], 0x40, 500, 26, 0, 0x304 );
                 if ( D_801BE4B4 != 0 ) {
                     D_801BFA1E = 9;
                     D_801BE4B0 = 0;
-                    D_801BFA08[D_801BF3B0] = -1;
+                    D_801BFA08[curCard] = CARD_NONE;
                 }
             }
             break;
         case 5:
-            D_801BFA08[D_801BF3B0] = 0;
-            D_801BE4B8 += D_801BF3B0 + 1;
+            D_801BFA08[curCard] = 0;
+            D_801BE4B8 += curCard + 1;
             D_801BFA1E++;
             break;
         case 6:
-            while ( _card_info( D_801BF3B0 * 16 ) != 1 ) {
+            while ( _card_info( curCard * 16 ) != 1 ) {
             }
             D_801BFA1E++;
             break;
         case 7:
-            event = func_801B5818();
+            event = Card_GetEvent();
             if ( event != 0 ) {
-                if ( event & 1 ) {
+                if ( event & CARDEV_IOE ) {
                     D_801BFA1E++;
                 } else {
                     D_801BFA1E = 9;
@@ -442,87 +443,87 @@ void func_801B6F28( s32 pad )
             }
             break;
         case 8:
-            sprintf( D_801BF34C, D_801B0354, D_801BF3B0 * 16 );
-            format( D_801BF34C );
+            sprintf( cardPath, D_801B0354, CARD_PORT( curCard ) );
+            format( cardPath );
             D_801BFA1E++;
             break;
         case 9:
             D_801BE4B0 = 0;
             D_801BFA1E = 1;
-            if ( ++D_801BF3B0 >= 2 ) {
+            if ( ++curCard >= 2 ) {
                 if ( D_801BE4B8 != 0 ) {
                     D_801BFA1E = 1;
                 } else {
                     D_801BFA1E = 10;
                 }
-                D_801BF3B0 = 0;
+                curCard = 0;
             }
             break;
         case 10:
             D_801BFA1E++;
-            if ( D_801BFA08[D_801BF3B0] != 100 ) {
+            if ( D_801BFA08[curCard] != CARD_READY ) {
                 D_801BFA1E = 12;
             }
             break;
         case 11:
-            sprintf( D_801BF34C, D_801BE384, D_801BF3B0 * 16 );
-            erase( D_801BF34C );
+            sprintf( cardPath, tmpFileName, CARD_PORT( curCard ) );
+            erase( cardPath );
             D_801BF3AC = 0;
-            sprintf( D_801BF34C, D_801B035C, D_801BF3B0 * 16 );
-            if ( firstfile( D_801BF34C, &D_801BF324 ) != NULL ) {
-                D_801BF3AC += D_801BF324.size / 0x2000;
-                while ( nextfile( &D_801BF324 ) != NULL ) {
-                    D_801BF3AC += D_801BF324.size / 0x2000;
+            sprintf( cardPath, D_801B035C, CARD_PORT( curCard ) );
+            if ( firstfile( cardPath, &cardDirEntry ) != NULL ) {
+                D_801BF3AC += cardDirEntry.size / CARD_BLOCK_SIZE;
+                while ( nextfile( &cardDirEntry ) != NULL ) {
+                    D_801BF3AC += cardDirEntry.size / CARD_BLOCK_SIZE;
                 }
             }
-            D_801BF2E0[D_801BF3B0] = D_801BF3AC;
+            cardFileCounts[curCard] = D_801BF3AC;
             D_801BFA1E++;
             break;
         case 12:
             D_801BFA1E = 10;
-            if ( ++D_801BF3B0 >= 2 ) {
+            if ( ++curCard >= 2 ) {
                 D_801BFA1E = 14;
-                D_801BF3B0 = 0;
+                curCard = 0;
             }
             break;
         case 14:
             D_801BF3AC = 0;
             D_801BF3E4 = 0;
             D_801BFA1E++;
-            if ( D_801BFA08[D_801BF3B0] != 100 ) {
-                for ( i = 0; i < 15; i++ ) {
-                    D_801BF408[D_801BF3B0][i].unk_0 = -1;
+            if ( D_801BFA08[curCard] != CARD_READY ) {
+                for ( i = 0; i < CARD_FILES; i++ ) {
+                    cardSaves[curCard][i].state = -1;
                 }
                 D_801BFA1E = 33;
             }
             break;
         case 15:
             if ( demoMode == 0 ) {
-                sprintf( D_801BF35C, D_801BE380, D_801BF3B0 * 16, D_801BF3AC );
+                sprintf( savePath, saveName, CARD_PORT( curCard ), D_801BF3AC );
             } else {
-                sprintf( D_801BF35C, D_801BE37C, D_801BF3B0 * 16, D_801BF3AC );
+                sprintf( savePath, demoSaveName, CARD_PORT( curCard ), D_801BF3AC );
             }
-            D_801BF3B4 = open( D_801BF35C, O_RDONLY | O_NOWAIT );
-            if ( D_801BF3B4 != -1 ) {
+            cardFd = open( savePath, O_RDONLY | O_NOWAIT );
+            if ( cardFd != -1 ) {
                 D_801BFA1E = 19;
-                D_801BFA10 = 0;
+                eraseTries = 0;
                 D_801BF3E4++;
             } else {
                 D_801BFA1E = 31;
             }
             break;
         case 19:
-            lseek( D_801BF3B4, 0x200, SEEK_SET );
-            while ( read( D_801BF3B4, D_800D3000, 0x280 ) != 0 ) {
+            lseek( cardFd, CARD_HEADER_SIZE, SEEK_SET );
+            while ( read( cardFd, D_800D3000, 0x280 ) != 0 ) {
             }
             D_801BFA1E++;
             break;
         case 20:
-            event = func_801B5818();
+            event = Card_GetEvent();
             if ( event != 0 ) {
-                if ( event & 1 ) {
+                if ( event & CARDEV_IOE ) {
                     D_801BFA1E++;
-                } else if ( ( event & 8 ) && ++D_801BFA10 < 30 ) {
+                } else if ( ( event & CARDEV_ERROR ) && ++eraseTries < 30 ) {
                     D_801BFA1E = 19;
                 } else {
                     D_801BFA1E = 0;
@@ -531,16 +532,16 @@ void func_801B6F28( s32 pad )
             }
             break;
         case 21:
-            *( D_801BF408[D_801BF3B0] + D_801BF3AC ) = SAVE_DATA->unk_220;
-            D_801BF408[D_801BF3B0][D_801BF3AC].unk_0 = 1;
+            *( cardSaves[curCard] + D_801BF3AC ) = SAVE_DATA->save;
+            cardSaves[curCard][D_801BF3AC].state = 1;
             i = 0x140 + D_801BF3AC % 8 * 8;
-            y = 0x180 + D_801BF3B0 * 64 + D_801BF3AC / 8 * 32;
+            y = 0x180 + curCard * 64 + D_801BF3AC / 8 * 32;
             func_800A7318( D_800D3000, i, y, 8, 32 );
-            func_800A7318( SAVE_DATA->unk_200, 0x180 + D_801BF3B0 * 16, 0x1E6 + D_801BF3AC, 16, 1 );
+            func_800A7318( SAVE_DATA->imageClut, 0x180 + curCard * 16, 0x1E6 + D_801BF3AC, 16, 1 );
             D_801BFA1E = 30;
             break;
         case 30:
-            close( D_801BF3B4 );
+            close( cardFd );
             D_801BFA1E++;
             break;
         case 31:
@@ -550,16 +551,16 @@ void func_801B6F28( s32 pad )
             }
             break;
         case 32:
-            D_801BF3E4 = 15 - D_801BF2E0[D_801BF3B0];
-            for ( i = 0; i < 15; i++ ) {
-                if ( D_801BF408[D_801BF3B0][i].unk_0 == -2 ) {
-                    D_801BF408[D_801BF3B0][i].unk_0 = -1;
+            D_801BF3E4 = CARD_FILES - cardFileCounts[curCard];
+            for ( i = 0; i < CARD_FILES; i++ ) {
+                if ( cardSaves[curCard][i].state == -2 ) {
+                    cardSaves[curCard][i].state = -1;
                 }
             }
             if ( D_801BF3E4 != 0 ) {
-                for ( i = 0; D_801BF3E4 > 0 && i < 15; i++ ) {
-                    if ( D_801BF408[D_801BF3B0][i].unk_0 == -1 ) {
-                        D_801BF408[D_801BF3B0][i].unk_0 = 0;
+                for ( i = 0; D_801BF3E4 > 0 && i < CARD_FILES; i++ ) {
+                    if ( cardSaves[curCard][i].state == -1 ) {
+                        cardSaves[curCard][i].state = 0;
                         D_801BF3E4--;
                     }
                 }
@@ -568,11 +569,11 @@ void func_801B6F28( s32 pad )
             break;
         case 33:
             D_801BFA1E = 14;
-            if ( ++D_801BF3B0 >= 2 ) {
-                D_801BFA1E = 0x63;
+            if ( ++curCard >= 2 ) {
+                D_801BFA1E = CARD_STEP_DONE;
             }
             break;
-        case 0x63:
+        case CARD_STEP_DONE:
             D_801BFA02 = 1;
             D_801BFA1E = 0;
             break;
@@ -582,7 +583,7 @@ void func_801B6F28( s32 pad )
             if ( --D_801BF3E8 < 0 ) {
                 D_801BF3E8 = 0;
             } else {
-                D_801BFA14 = 0;
+                pulseFrame = 0;
                 Snd_Play( 0 );
             }
         }
@@ -592,7 +593,7 @@ void func_801B6F28( s32 pad )
                 if ( ++D_801BF3E8 >= 3 ) {
                     D_801BF3E8 = 2;
                 } else {
-                    D_801BFA14 = 0;
+                    pulseFrame = 0;
                     Snd_Play( 0 );
                 }
                 break;
@@ -601,7 +602,7 @@ void func_801B6F28( s32 pad )
                 if ( ++D_801BF3E8 >= 2 ) {
                     D_801BF3E8 = 1;
                 } else {
-                    D_801BFA14 = 0;
+                    pulseFrame = 0;
                     Snd_Play( 0 );
                 }
                 break;
@@ -611,7 +612,7 @@ void func_801B6F28( s32 pad )
             if ( ( D_800D2DF0 == 0 && D_801BF3E8 == 2 ) || ( D_800D2DF0 == 1 && D_801BF3E8 == 1 )
                  || ( D_800D2DF0 == 2 && D_801BF3E8 == 1 ) ) {
                 Snd_Play( 1 );
-                func_801B6EAC();
+                Card_CloseSaveScreen();
                 func_800A67B0( 1, 0, 0 );
                 return;
             }
@@ -619,10 +620,10 @@ void func_801B6F28( s32 pad )
                 Snd_Play( 1 );
                 D_801BFA02 = 5;
                 D_800D2C5E = 1;
-                func_801B599C();
+                Card_CopyNames();
                 return;
             }
-            if ( func_801B85A4() == 1 ) {
+            if ( Card_PickFirstSave() == 1 ) {
                 Snd_Play( 1 );
                 D_801BFA02 = 2;
                 return;
@@ -639,36 +640,36 @@ void func_801B6F28( s32 pad )
         }
     } else if ( D_801BFA02 == 2 ) {
         i = 0;
-        if ( ( pad & 0x4000 ) && D_800D2C4A == 1 && D_801BFA08[0] == 100 ) {
-            D_800D2C4A = 0;
+        if ( ( pad & 0x4000 ) && saveCard == 1 && D_801BFA08[0] == CARD_READY ) {
+            saveCard = 0;
             i = 1;
         }
-        if ( ( pad & 0x8000 ) && D_800D2C4A == 0 && D_801BFA08[1] == 100 ) {
-            D_800D2C4A = 1;
+        if ( ( pad & 0x8000 ) && saveCard == 0 && D_801BFA08[1] == CARD_READY ) {
+            saveCard = 1;
             i = 1;
         }
         if ( pad & 0x10000 ) {
-            if ( --D_800D2C40 < 0 ) {
-                D_800D2C40 = 0;
+            if ( --saveSlot < 0 ) {
+                saveSlot = 0;
             } else {
                 i = 1;
             }
         }
         if ( pad & 0x20000 ) {
-            if ( ++D_800D2C40 >= 15 ) {
-                D_800D2C40 = 14;
+            if ( ++saveSlot >= 15 ) {
+                saveSlot = 14;
             } else {
                 i = 1;
             }
         }
         if ( i == 1 ) {
             Snd_Play( 0 );
-            func_801B8430();
+            Card_ShowSave();
         }
         if ( pad & 0x200000 ) {
             if ( ( ( D_800D2DF0 != 0 && D_800D2DF0 != 2 ) || D_801BF3E8 != 0
-                   || D_801BF408[D_800D2C4A][D_800D2C40].unk_0 != 0 )
-                 && D_801BF408[D_800D2C4A][D_800D2C40].unk_0 >= 0 ) {
+                   || cardSaves[saveCard][saveSlot].state != 0 )
+                 && cardSaves[saveCard][saveSlot].state >= 0 ) {
                 Snd_Play( 1 );
                 D_801BFA02 = 3;
                 D_801BE4B4 = D_800D2DF0 == 1;
@@ -704,7 +705,7 @@ void func_801B6F28( s32 pad )
             D_801BFA02 = ( D_801BE4B4 == 0 ) ? 4 : 2;
             D_801BFA1E = 0;
             if ( D_800D2DF0 != 1 && D_801BFA02 == 4
-                 && D_801BF408[D_800D2C4A][D_800D2C40].unk_0 == 0 ) {
+                 && cardSaves[saveCard][saveSlot].state == 0 ) {
                 D_801BFA02 = 5;
                 D_800D2C5E = 3;
             }
@@ -725,11 +726,11 @@ void func_801B6F28( s32 pad )
         if ( D_801BFA1E < 101 ) {
             switch ( D_800D2DF0 ) {
             case 1:
-                func_801B8794();
+                Card_Save();
                 return;
             case 0:
             case 2:
-                func_801B9660();
+                Card_Load();
                 return;
             }
         } else if ( pad & 0x200000 ) {
@@ -763,40 +764,40 @@ void func_801B6F28( s32 pad )
             Snd_Play( 2 );
             D_801BFA02 = D_800D2C5E;
         }
-    } else if ( D_801BFA02 == 0x63 ) {
+    } else if ( D_801BFA02 == CARD_STEP_DONE ) {
         if ( D_800D2DF0 != 1 ) {
             D_800D2C5E = 1;
         }
         func_800A6DE8();
         return;
     }
-    D_801BFA14++;
+    pulseFrame++;
 }
 
 /*
 ================
-func_801B8430
+Card_ShowSave
 
-Shows the name and the icon of the save D_800D2C40 of card D_800D2C4A, or the empty icon
+Shows the name and the icon of the save saveSlot of card saveCard, or the empty icon
 ================
 */
-void func_801B8430( void )
+void Card_ShowSave( void )
 {
     s32 x;
     s32 y;
 
-    if ( D_801BF408[D_800D2C4A][D_800D2C40].unk_0 == 1 ) {
-        Menu_DrawText( (u8 *)placeNames[D_801BF408[D_800D2C4A][D_800D2C40].unk_16], 0x180, 0x128,
+    if ( cardSaves[saveCard][saveSlot].state == 1 ) {
+        Menu_DrawText( (u8 *)placeNames[cardSaves[saveCard][saveSlot].place], 0x180, 0x128,
                        17, 0, textColour | 0x300 );
-        x = 0x140 + D_800D2C40 % 8 * 8;
-        y = 0x180 + D_800D2C4A * 64 + D_800D2C40 / 8 * 32;
+        x = 0x140 + saveSlot % 8 * 8;
+        y = 0x180 + saveCard * 64 + saveSlot / 8 * 32;
         // RULE-EXCEPTION: R25, no prototype in scope (966F8.h): retail passes the computed
         // x and y unextended into the s16 parameters
         func_800A735C( D_800D3000, x, y, 8, 32 );
         // RULE-EXCEPTION: R16, the CLUT of column 0x180 + card * 16: retail has no '& 0x3f', so
         // getClut (and setClut) adds an andi (40 of 97 words differ)
-        panelStyles[1].clut = ( ( 0x180 + D_800D2C4A * 16 ) >> 4 )
-                            | ( ( 0x1E6 + D_800D2C40 ) << 6 );
+        panelStyles[1].clut = ( ( 0x180 + saveCard * 16 ) >> 4 )
+                            | ( ( 0x1E6 + saveSlot ) << 6 );
     } else {
         func_800A735C( D_800D3000, 0x382, 0x108, 8, 32 );
         panelStyles[1].clut = getClut( 0x3D0, 0x100 );
@@ -806,48 +807,48 @@ void func_801B8430( void )
 
 /*
 ================
-func_801B85A4
+Card_PickFirstSave
 
 Picks the card and save of the menu: the first save of the first ready card, or the other card
 when this one is not ready; 0 when no card is ready
 ================
 */
-s32 func_801B85A4( void )
+s32 Card_PickFirstSave( void )
 {
     s32 i;
 
-    if ( D_801BFA08[0] != 100 && D_801BFA08[1] != 100 ) {
+    if ( D_801BFA08[0] != CARD_READY && D_801BFA08[1] != CARD_READY ) {
         return 0;
     }
     if ( D_800D2DF0 == 0 ) {
-        D_800D2C40 = 0;
-        D_800D2C4A = 0;
-        if ( D_801BFA08[0] != 100 ) {
-            D_800D2C4A = 1;
+        saveSlot = 0;
+        saveCard = 0;
+        if ( D_801BFA08[0] != CARD_READY ) {
+            saveCard = 1;
         }
-        for ( i = 0; i < 15; i++ ) {
-            if ( D_801BF408[D_800D2C4A][i].unk_0 == 1 ) {
-                D_800D2C40 = i;
+        for ( i = 0; i < CARD_FILES; i++ ) {
+            if ( cardSaves[saveCard][i].state == 1 ) {
+                saveSlot = i;
                 break;
             }
         }
-    } else if ( D_801BFA08[D_800D2C4A] != 100 ) {
-        D_800D2C4A = ( D_800D2C4A + 1 ) & 1;
-        D_800D2C40 = 0;
+    } else if ( D_801BFA08[saveCard] != CARD_READY ) {
+        saveCard = ( saveCard + 1 ) & 1;
+        saveSlot = 0;
     }
-    func_801B8430();
+    Card_ShowSave();
     return 1;
 }
 
 /*
 ================
-func_801B86CC
+Card_PutSjisNumber
 
 Writes n as two full-width digits (Shift-JIS) at p; with oneBased, n + 1 and a full-width space
 for a leading zero
 ================
 */
-void func_801B86CC( u_char *p, s16 n, s16 oneBased )
+void Card_PutSjisNumber( u_char *p, s16 n, s16 oneBased )
 {
     s16 tens;
 
