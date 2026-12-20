@@ -1,4 +1,5 @@
-// 33EE8.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 33EE8.c -- the field's contact tests, items and spells, the field tools and the field script
+// interpreter (placeholder unit name, R7; probably several source files, reports/units.md, 5)
 
 #define PARTY_MENU_RING_AS_FIELDS /* decision N: see 472B0.h */
 #define D_800D3048_AS_ARRAY     /* decision R: see 33EE8.h */
@@ -64,6 +65,11 @@ s16 D_800D2D50;
 unk800D2D38_t *D_800D2D38;
 u8 *D_800D2C80;
 u8 *D_800D2C74;
+
+/* ===== Field: bodies against the party leader and the actors ===== */
+
+/* Collision of a moving body with the leader and the other actors, the world map's zoom towards
+   nearby places, and which actor the leader touches */
 
 /*
 ================
@@ -540,6 +546,11 @@ s32 func_800457C8( fldBody_t *body )
     return found;
 }
 
+/* ===== Menus: the item windows' list and the text colours ===== */
+
+/* The list the item, skill and equipment windows show (D_8010E6C0 with its counts D_80104E00),
+   filled from the character's ARMs, Fast Draws or spells or from the item list */
+
 /*
 ================
 func_800458BC
@@ -822,6 +833,11 @@ s32 func_8004600C( s32 value, s32 max )
     }
     return 2;
 }
+
+/* ===== Items, equipment, levels and walking ===== */
+
+/* The item list, equipment and the stats it adds, levels and experience, and what each step of
+   walking does to the party */
 
 /*
 ================
@@ -1376,6 +1392,12 @@ s32 func_800470BC( itemDef_t *rec )
     return gameState.itemCounts[menuState->unk_C];
 }
 
+/* ===== Item use: the handlers of the item table ===== */
+
+/* D_800C7F9C, by item id (itemNames): the berries and cures, the apples, the Bullet Clip, the
+   Secret Sign, the Magic Map, the Gella Coin, the Ocarina, the Lucky Card and the equipment that
+   casts a spell */
+
 /*
 ================
 func_80047114
@@ -1863,6 +1885,12 @@ s32 func_80047E08( btlCtx_t *ctx, btlUnit_t *unit )
     return result;
 }
 #endif
+
+/* ===== Spells: the handlers of the spell table and casting ===== */
+
+/* D_800C839C, by spell id (spellNames): one handler per spell or per family (the attacks share
+   one, the states the last ten ids inflict share another), and the casting from the menu and
+   from a battle command */
 
 /*
 ================
@@ -3395,6 +3423,10 @@ s32 func_8004A964( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
     return 1;
 }
 
+/* ===== Field: the tools ===== */
+
+/* The player's tool action (fldPlayer_t.act, kind = toolNames id: Bombs .. Wand) */
+
 /*
 ================
 func_8004A9F8
@@ -3803,6 +3835,8 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
     return v;
 }
 
+/* ===== Field: the view size and the map start ===== */
+
 /*
 ================
 Fld_SetViewSize
@@ -3978,6 +4012,12 @@ void func_8004BF6C( void )
     textBoxColour = textColour | 0x300;
     Menu_AddPanel( &D_80117A18, 0, &D_800C85A4[4], PANELF_INSTANT );
 }
+
+/* ===== Script: the text helpers and the commands ===== */
+
+/* The field script: a byte code at fldMap.script, run by func_80050464 through the command table
+   D_800C85DC (by opcode). A command returns -2 to go on, -1 to stop for this frame, or its
+   opcode to run again next frame */
 
 /*
 ================
@@ -4381,6 +4421,11 @@ s32 func_8004CAEC( void )
     return -2;
 }
 
+/* ===== Script: areas and party placement ===== */
+
+/* The map's areas (tile rectangles copied to where they are placed) and placing the party, for
+   the go-to command after them */
+
 /*
 ================
 func_8004CBFC
@@ -4608,6 +4653,8 @@ void func_8004D000( s32 op )
         Fld_PlaceLayer( rec );
     }
 }
+
+/* ===== Script: the commands (continued) ===== */
 
 /*
 ================
@@ -6030,6 +6077,8 @@ s32 func_800500AC( void )
     return -2;
 }
 
+/* ===== Script: starting scripts and the interpreter ===== */
+
 /*
 ================
 func_800500F4
@@ -6298,6 +6347,11 @@ s32 func_80050464( s32 pad )
     }
     return pad;
 }
+
+/* ===== Script: map offsets, expressions, variables and flags ===== */
+
+/* The expression evaluator: an operator byte (D_800C8680) and its operands; the operands that
+   name a variable take a new value with set > 0. The flag bits D_80104570 */
 
 /*
 ================
