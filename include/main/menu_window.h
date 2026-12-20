@@ -65,7 +65,7 @@ enum {
 // its WINR_OPEN result, each window its own
 #define WINF_SELECT_ALL     0x00000400  // the cursor spans the whole list and stays put
                                         // (Menu_MoveCursor): a pick for the whole party
-#define WINF_PAGE_SHIFT     24          // bits 24-27: a page the opener passes (func_8006062C)
+#define WINF_PAGE_SHIFT     24          // bits 24-27: a page the opener passes (Menu_OptionPageOpen)
 #define WINF_HOVER          0x20000000  // under the mouse (Menu_HitWindow)
 #define WINF_FOCUS          0x40000000  // gets WINMSG_UPDATE (the pad)
 #define WINF_SHOWN          0x80000000  // gets WINMSG_DRAW; cleared once its panel is closed

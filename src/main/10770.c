@@ -27,7 +27,7 @@ s32 D_800D2C50;
 u8  D_800D2C4E;
 u8  D_800D2C4F;
 s32 D_800D2EE8;
-s32 D_800D2F58;
+s32 saverIdle;
 u8  worldMode;
 s16 worldRegion;
 s16 currentRect;
@@ -78,7 +78,7 @@ void func_800213B8( void )
 func_800213D8
 
 The VSync callback: takes the horizontal-sync count and counts the VSync, runs the sound timers
-(func_80063804), counts the play time and, with the settings' unk_3, D_800D2F58 up to D_800D2F5C;
+(func_80063804), counts the play time and, with the settings' screenSaver on, saverIdle up to saverDelay;
 unless D_8012D228's flag 0x80 is set, puts the mouse back (flag 0x2) and reads the mouse of each
 port whose controller is one (type 0x12), setting flag 0x1
 ================
@@ -94,9 +94,9 @@ void func_800213D8( void )
     if ( D_800D2C38 == 0 && !( D_800D2C50 & 0x80000004 ) && gameState.playTime <= 0x14996FE ) {
         gameState.playTime++;
     }
-    if ( D_800D2C38 == 0 && !( D_800D2C50 & 0x60000000 ) && gameSettings.unk_3
-         && D_800D2F58 < D_800D2F5C ) {
-        D_800D2F58++;
+    if ( D_800D2C38 == 0 && !( D_800D2C50 & 0x60000000 ) && gameSettings.screenSaver
+         && saverIdle < saverDelay ) {
+        saverIdle++;
     }
     if ( D_8012D228.unk_1A & 0x80 ) {
         return;
@@ -456,7 +456,7 @@ void main( void )
             pad = 0;
         }
         if ( pad != 0 || ( D_800D2C50 & 0x60000002 ) ) {
-            D_800D2F58 = 0;
+            saverIdle = 0;
         }
         if ( !( D_800D2C50 & 0x80000000 ) ) {
             D_80104F00.unk_8 ^= 1;
@@ -498,7 +498,7 @@ void main( void )
         Menu_BeginFrame();
         func_8002B7AC();
         Gfx_SetView( &fldView );
-        if ( !( D_800D2C50 & 0x60000000 ) && D_800D2F58 >= D_800D2F5C ) {
+        if ( !( D_800D2C50 & 0x60000000 ) && saverIdle >= saverDelay ) {
             func_800A67B0( 13, 0, 0 );
         }
         if ( !( D_800D2C50 & 0x80000000 ) ) {

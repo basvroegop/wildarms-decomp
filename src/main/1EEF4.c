@@ -219,8 +219,8 @@ func_8003000C
 */
 void func_8003000C( void )
 {
-    D_800D2F58 = 0;
-    D_800D2F5C = gameSettings.unk_4 * 3600 + gameSettings.unk_5 * 60;
+    saverIdle = 0;
+    saverDelay = gameSettings.saverMinutes * 3600 + gameSettings.saverSeconds * 60;
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80030058);

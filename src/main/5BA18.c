@@ -2372,9 +2372,9 @@ void func_800711E0( menuPanel_t *panel, u_long *ot, s32 buf )
 
     ctx = btlCtx;
     Menu_SetDrawTarget( ot, panel );
-    order = D_800D2878 >= 0 ? D_800D2878 : gameSettings.unk_1;
+    order = D_800D2878 >= 0 ? D_800D2878 : gameSettings.battleView;
     last = partySize - 1;
-    if ( order == 3 || order == 1 ) {
+    if ( order == MVS_FRONT || order == MVS_QUARTER ) {
         first = last;
         step = -1;
     } else {

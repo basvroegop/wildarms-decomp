@@ -42,16 +42,16 @@ void func_8002298C( void )
 {
     RECT    rect;
 
-    gameSettings.unk_4 = 5;
+    gameSettings.saverMinutes = 5;
     gameSettings.screenW = SCREEN_W;
     gameSettings.screenH = SCREEN_H;
     viewMotion.offsets = shakeOffsets;
-    gameSettings.unk_0 = 0;
-    gameSettings.unk_1 = 0;
-    gameSettings.unk_3 = 0;
-    gameSettings.unk_5 = 0;
-    gameSettings.unk_2 = 0;
-    gameSettings.unk_6 = 0;
+    gameSettings.soundMode = SOUND_STEREO;
+    gameSettings.battleView = MVS_MOTION;
+    gameSettings.screenSaver = 0;
+    gameSettings.saverSeconds = 0;
+    gameSettings.cursorMemory = 0;
+    gameSettings.cmdCursorFixed = 0;
     gameSettings.screenX = 0;
     gameSettings.screenY = 0;
     SetDefDrawEnv( &D_80104D20[0].draw, 0, 0, SCREEN_W, SCREEN_H );

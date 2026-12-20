@@ -584,20 +584,38 @@ typedef struct {
 
 // The settings block at 0x80134268 (the 4F968 menu pages edit it; used by 11D28, 12B34, 13CAC,
 // 41554, 4F968, 55710, ...; invented names, R7). Its start is not known: 0x80134250 is also
-// referenced
+// referenced. The options list of the main menu (optionEntries: "Controller", "MVS", "Sound",
+// "Screen Svr", "Cursor", "Screen", ...) opens page n of Menu_OptionPageWindow for its entry n;
+// each member below is named by the labels its page shows (the tables after optionHelp)
 typedef struct {
-    u8  unk_0;                      // page 2 choice
-    u8  unk_1;                      // page 1 choice
-    u8  unk_2;                      // page 4 choice
-    u8  unk_3;                      // page 3 choice
-    u8  unk_4;                      // D_800D2F5C / 3600
-    u8  unk_5;                      // D_800D2F5C % 3600 / 60
-    s16 unk_6;
+    u8  soundMode;                  // page 2, "Sound": SOUND_STEREO or SOUND_MONO (soundLabels),
+                                    // passed to func_800628F0
+    u8  battleView;                 // page 1, "MVS" (Motion View System): MVS_* (mvsLabels); the
+                                    // battle camera (6824C: MVS_SIDE and up take the presets)
+    u8  cursorMemory;               // page 4, "Return"/"Memory" (cursorLabels): not 0, the menus
+                                    // keep their cursor slot (472B0, 7EDCC)
+    u8  screenSaver;                // page 3, "OFF"/"ON" (saverLabels): 10770 counts saverIdle
+                                    // up to saverDelay only when it is on
+    u8  saverMinutes;               // page 3, "Time" "%2d:%02d": saverDelay / 3600 (frames) and
+    u8  saverSeconds;               // saverDelay % 3600 / 60; 5:00 for a new game (func_8002298C)
+    s16 cmdCursorFixed;             // page 4, "Battle Command": "Neutral" (0) or "Fixed" (1,
+                                    // cmdCursorLabels); 7EDCC picks the ring icon by it
     s16 screenX;                    // the screen offset: -32..32 on page 5; every screen
     s16 screenY;                    // position is moved by it (Gfx_SetScreenOffset, func_8002A6F4)
     s16 screenW;                    // the frame buffers' size, SCREEN_W x SCREEN_H
     s16 screenH;                    // (func_8002298C); buffer 1 is screenH lines down
 } gameSettings_t;
+
+// gameSettings.soundMode: the labels "Stereo", "Mono" of the Sound page (invented names, R7)
+#define SOUND_STEREO            0
+#define SOUND_MONO              1
+
+// gameSettings.battleView: the rows of the MVS page, "Motion View", "Quarter View", "Side View",
+// "Front View" (mvsLabels; a fifth label, "Top View", is not shown). Invented names, R7
+#define MVS_MOTION              0
+#define MVS_QUARTER             1
+#define MVS_SIDE                2
+#define MVS_FRONT               3
 
 // one script variable of D_8010DFB8: a number, or a pointer the script or the menus put there
 // (placeholder names, R7)
@@ -1008,7 +1026,8 @@ extern s16              partySize;          // party size, entries used in party
 
 // the settings
 extern gameSettings_t   gameSettings;
-extern s32              D_800D2F5C;         // 10770, 1EEF4; seconds, 3599..324000 on page 3
+extern s32              saverDelay;         // the screen saver's delay in frames, 3599..324000
+                                            // on page 3 (10770, 1EEF4; invented name, R7)
 
 // the script and map block (owner open: .bss)
 extern unk8012D108_t    D_8012D108;

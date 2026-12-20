@@ -470,7 +470,7 @@ s32 Menu_RunMainMenu( s32 pad )
                       || gameState.player->lift.state == 3 )
                  && func_800653D0() == 0 ) {
                 if ( pad & 0x40000 ) {
-                    if ( gameSettings.unk_2 != 0 ) {
+                    if ( gameSettings.cursorMemory != 0 ) {
                         if ( menuState->slot >= partySize ) {
                             menuState->slot = partySize - 1;
                         }

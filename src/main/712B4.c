@@ -1179,7 +1179,7 @@ func_8007D660 effect 0x38 and func_800808E0. Step 1 waits for Btl_IsCameraMoving
 func_8006D290, the entry's sound and a fade to its colour (func_80088728). Step 2 waits for the
 screen (func_80069604), step 3 loads kind 4 (func_80069CE0) and copies the kind-6 file table
 over the kind-1 one, step 4 loads the model of record 11 (D_800C9564) and step 5 ends the
-command with the side view turned off (gameSettings.unk_1 to D_800D2878)
+command with the camera on MVS_MOTION (gameSettings.battleView kept in D_800D2878)
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -1245,8 +1245,8 @@ s32 func_80084A88( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 5:
         unit->handler = 18;
         unit->step = 0;
-        D_800D2878 = gameSettings.unk_1;
-        gameSettings.unk_1 = 0;
+        D_800D2878 = gameSettings.battleView;
+        gameSettings.battleView = MVS_MOTION;
         break;
     }
 }
@@ -1313,7 +1313,7 @@ s32 func_80084DD4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         func_8006D290( 1, ctx );
         ctx->cam.handler[CAM_EYE] = CAMH_HOME;
         ctx->cam.handler[CAM_AT] = CAMH_HOME;
-        gameSettings.unk_1 = D_800D2878;
+        gameSettings.battleView = D_800D2878;
         D_800D2878 = -1;
         break;
     case 103:

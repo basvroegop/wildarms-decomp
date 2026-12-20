@@ -204,23 +204,30 @@ extern UnkEntry_800173E4 D_800173E4[];
 extern char             *D_800179EC[];      // six per character
 extern char             *D_80017ACC[];      // six per character
 extern s32              D_80017BC4[];       // per character
-extern unkMenuEntry_t   *D_80017BEC[];
-extern char             *D_80017C7C[];
+extern unkMenuEntry_t   *optionEntries[];   // the options list ("Controller", "MVS", "Sound",
+                                            // "Screen Svr", "Cursor", "Screen", "Icon",
+                                            // "Window", "Load"; 4E220's Menu_OptionsWindow)
+extern char             *optionHelp[];      // their help lines ("Change sound options.", ..)
 extern unkMenuEntry_t   *D_80017D70[];
 
-// option labels of the 4F968 menu pages; the first character of each is skipped when shown
+// the labels of the option pages (Menu_OptionPageDraw), page n for entry n of optionEntries; the
+// first character of each is skipped when shown
 extern char             *D_80017D90;        // page 0
-extern char             *D_80017D94[2];     // page 2
-extern char             *D_80017D9C[2];     // page 4, first row
-extern char             *D_80017DA4;        // page 5
-extern char             *D_80017DA8;        // page 5
-extern char             *D_80017DAC[2];     // page 3
-extern char             *D_80017DB4[3];     // page 5, per entry
-extern char             *D_80017DC0[2];     // page 2, option bits
-extern char             *D_80017DC8;        // page 4
-extern char             *D_80017DCC[2];     // page 4, second row
-extern char             *D_80017DD4;        // page 3
-extern char             *D_80017DD8[5];     // page 1
+extern char             *soundLabels[2];    // page 2: "Stereo", "Mono" (gameSettings.soundMode)
+extern char             *cursorLabels[2];   // page 4, first row: "Return", "Memory"
+                                            // (gameSettings.cursorMemory)
+extern char             *screenUpDownLabel; // page 5: "Up/Down"
+extern char             *screenLeftRightLabel; // page 5: "Left/Right"
+extern char             *saverLabels[2];    // page 3: "OFF", "ON" (gameSettings.screenSaver)
+extern char             *screenEntryLabels[3]; // page 5, per entry: "Main Screen", "Sub Screen
+                                            // 1", "Sub Screen 2"
+extern char             *soundSwitchLabels[2]; // page 2, the option bits of D_800D2C7A: "SE
+                                            // OFF ON", "BGM OFF ON"
+extern char             *cmdCursorLabel;    // page 4: "Battle Command"
+extern char             *cmdCursorLabels[2]; // page 4, second row: "Neutral", "Fixed"
+                                            // (gameSettings.cmdCursorFixed)
+extern char             *saverTimeLabel;    // page 3: "Time"
+extern char             *mvsLabels[5];      // page 1: "Motion View" .. "Top View" (MVS_*)
 
 extern char             *D_80017EF4[];
 extern char             *D_80017EFC[];

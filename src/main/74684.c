@@ -488,7 +488,7 @@ s32 func_80085EA8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 func_800707F4( ctx, &Btl_GetUnitMove( unit )->pos );
                 func_800A2E04( ctx, unit );
                 func_8007D2EC( ctx, target, unit );
-                if ( gameSettings.unk_1 == 0 ) {
+                if ( gameSettings.battleView == MVS_MOTION ) {
                     unit->step = 1;
                 } else {
                     // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)

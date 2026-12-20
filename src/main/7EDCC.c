@@ -611,7 +611,7 @@ void func_80090C0C( s32 pad )
             gameState.party = partyList;
             func_8007E934();
             func_8006C638( 2 );
-            if ( gameSettings.unk_2 != 0 ) {
+            if ( gameSettings.cursorMemory != 0 ) {
                 if ( menuState->slot < 0 ) {
                     menuState->slot = 0;
                 }
@@ -649,7 +649,7 @@ void func_80090C0C( s32 pad )
         if ( ctx->pressed & 0xF ) {
             func_800641E0( 0 );
         }
-        if ( gameSettings.unk_6 != 0 ) {
+        if ( gameSettings.cmdCursorFixed != 0 ) {
             menuRing->icon = func_80090810( pad, 0 );
         } else if ( pad & 0x1 ) {
             menuRing->icon = 1;
@@ -820,7 +820,7 @@ void func_80090C0C( s32 pad )
         if ( ctx->pressed & 0xF ) {
             func_800641E0( 0 );
         }
-        if ( gameSettings.unk_6 != 0 ) {
+        if ( gameSettings.cmdCursorFixed != 0 ) {
             menuRing->icon = func_80090810( pad, 1 );
         } else if ( pad & 0x1 ) {
             menuRing->icon = 7;

@@ -516,7 +516,7 @@ s32 func_80060154( menuWindow_t *win )
         break;
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
-        Menu_OpenHelp( D_80017C7C[cursor], changed, 24, 190, 272, 32, PANELF_INSTANT );
+        Menu_OpenHelp( optionHelp[cursor], changed, 24, 190, 272, 32, PANELF_INSTANT );
     } else {
         Menu_CloseHelp();
     }
@@ -527,7 +527,7 @@ s32 func_80060154( menuWindow_t *win )
 ================
 func_800602F8
 
-Window handler 4 (draw): the D_800D2E28 entries of D_80017BEC with their icons, and the cursor;
+Window handler 4 (draw): the D_800D2E28 entries of optionEntries with their icons, and the cursor;
 entry 8 is dimmed while flag 0x1FC is set
 ================
 */
@@ -547,8 +547,8 @@ void func_800602F8( menuWindow_t *win, u_long *ot )
         shade = win->panel.bright;
         for ( i = 0; i < D_800D2E28; i++ ) {
             panel->bright = ( i == 8 && func_80050E4C( 0x1FC ) != 0 ) ? shade / 2 : shade;
-            Menu_DrawSprt( 10, i * 16 + 10, 12, 12, D_80017BEC[i]->unk_0 * 12, D_80017BEC[i]->unk_1 * 12,
-                           D_80017BEC[i]->unk_2 * 16, 0x1F3 );
+            Menu_DrawSprt( 10, i * 16 + 10, 12, 12, optionEntries[i]->unk_0 * 12, optionEntries[i]->unk_1 * 12,
+                           optionEntries[i]->unk_2 * 16, 0x1F3 );
         }
         Menu_SetTPage( 0x340, 0x100 );
         panel->bright = shade;
@@ -559,7 +559,7 @@ void func_800602F8( menuWindow_t *win, u_long *ot )
             } else {
                 colour = 6;
             }
-            Menu_Printf( 22, i * 16 + 11, colour, 0, D_80017BEC[i]->unk_3 );
+            Menu_Printf( 22, i * 16 + 11, colour, 0, optionEntries[i]->unk_3 );
         }
         Menu_SetTPage( 0x3C0, 0x100 );
         if ( win->flags & WINF_FOCUS ) {
