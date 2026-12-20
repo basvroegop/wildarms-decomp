@@ -33,7 +33,7 @@ extern s8   D_800D2878;             // .sdata; copied to gameSettings.battleView
 
 // this unit's .sbss (tentative definitions in 712B4.c)
 extern s32  *D_800D2AA4;            // the frame row func_800829C4 waits on
-extern s32  D_800D2A9C;             // func_800641E0's id at its step 2
+extern s32  D_800D2A9C;             // Snd_Play's id at its step 2
 extern s8   D_800D2AA0;             // the kind func_8008225C runs (D_800C9558)
 extern s32  D_800D2AA8;             // the frame func_80084DD4 last ran the command at
 

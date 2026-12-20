@@ -58,11 +58,11 @@ s32 func_8008FA74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->step++;
         if ( rand() & 1 ) {
             func_8007D660( 32, 0, 0, 0, 0, 0 );
-            func_800641E0( 5 );
+            Snd_Play( 5 );
             ctx->states.values[5]++;
         } else {
             func_8007D660( 33, 0, 0, 0, 0, 0 );
-            func_800641E0( 3 );
+            Snd_Play( 3 );
         }
         break;
     case 1:
@@ -90,7 +90,7 @@ s32 func_8008FB5C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 0:
         unit->step++;
         func_8007D660( 34, 0, 0, 0, 0, 0 );
-        func_800641E0( 5 );
+        Snd_Play( 5 );
         break;
     case 1:
         if ( D_80104C88.unk_0 == 0 ) {
@@ -165,7 +165,7 @@ character 2 with unk_F9 set
 s32 func_8008FCF8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( unit->step == 0 ) {
-        func_800641E0( 0x180000 );
+        Snd_Play( 0x180000 );
     }
     if ( unit->unk_F9 == 1 && unit->slot == 2 ) {
         return D_800C9FCC[unit->cmd->action]( ctx, unit, obj, 1 );
@@ -185,7 +185,7 @@ s32 func_8008FDC0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     u8 index;
 
     if ( unit->step == 0 ) {
-        func_800641E0( 0x180000 );
+        Snd_Play( 0x180000 );
     }
     index = unit->cmd->action % 21;
     return D_800CA2A0[index]( ctx, unit, obj );
@@ -349,14 +349,14 @@ void func_800903C0( u_long **ot, s32 buf )
 ================
 func_80090540
 
-Plays battleMenuRing.unk_6 (low byte) with func_800641E0, unless it is -1
+Plays battleMenuRing.unk_6 (low byte) with Snd_Play, unless it is -1
 ================
 */
 void func_80090540( void )
 {
     if ( battleMenuRing.sound != -1 ) {
-        func_800641E0( ( battleMenuRing.sound & 0xFF ) | 0x80000 );
-        func_800641E0( 0x180000 );
+        Snd_Play( ( battleMenuRing.sound & 0xFF ) | 0x80000 );
+        Snd_Play( 0x180000 );
     }
 }
 
@@ -647,7 +647,7 @@ void func_80090C0C( s32 pad )
         // as well) gets $s0
         i = menuRing->icon;
         if ( ctx->pressed & 0xF ) {
-            func_800641E0( 0 );
+            Snd_Play( 0 );
         }
         if ( gameSettings.cmdCursorFixed != 0 ) {
             menuRing->icon = func_80090810( pad, 0 );
@@ -684,10 +684,10 @@ void func_80090C0C( s32 pad )
             if ( D_8012F390[menuRing->icon].menu == 99 ) {
                 Menu_CloseHelp();
                 if ( noRun ) {
-                    func_800641E0( 3 );
+                    Snd_Play( 3 );
                     break;
                 }
-                func_800641E0( 1 );
+                Snd_Play( 1 );
                 // BUG: win is not set on this path (nor in the other calls of state 1 and 3
                 // that pass it before assigning it); none of the callees reads it
                 func_8007E964( win );
@@ -695,7 +695,7 @@ void func_80090C0C( s32 pad )
                 break;
             }
             Menu_CloseHelp();
-            func_800641E0( 1 );
+            Snd_Play( 1 );
             if ( D_8012F390[menuRing->icon].menu == 50 ) {
                 func_8007E9F0( win );
                 func_80090624( 1, 0 );
@@ -818,7 +818,7 @@ void func_80090C0C( s32 pad )
         id = partyList.ids[menuState->slot];
         i = menuRing->icon;        // the previous command, as in state 1
         if ( ctx->pressed & 0xF ) {
-            func_800641E0( 0 );
+            Snd_Play( 0 );
         }
         if ( gameSettings.cmdCursorFixed != 0 ) {
             menuRing->icon = func_80090810( pad, 1 );
@@ -853,7 +853,7 @@ void func_80090C0C( s32 pad )
         }
         if ( pad & 0x200000 ) {
             if ( D_8012F390[menuRing->icon].menu == 61 ) {
-                func_800641E0( 1 );
+                Snd_Play( 1 );
                 switch ( D_800D2F08 ) {
                 case 0:
                     func_8007EB3C( win, menuState->slot, 1 );
@@ -895,10 +895,10 @@ void func_80090C0C( s32 pad )
                 win->flags = WINF_SHOWN | WINF_FOCUS;
                 win->dispatch( WINMSG_OPEN, win );
             } else if ( menuRing->icon == 6 && ctx->party->unit[id].unk_FB ) {
-                func_800641E0( 3 );
+                Snd_Play( 3 );
                 break;
             } else {
-                func_800641E0( 1 );
+                Snd_Play( 1 );
                 Menu_CloseHelp();
                 menuRing->state = 4;
                 D_800D2C50 |= 0x8000000;
@@ -933,7 +933,7 @@ void func_80090C0C( s32 pad )
                 func_8006DEA4( win, 4, partyList.ids[menuState->slot] );
                 D_800D2F08 = 0;
             } else if ( func_8007F378( win, menuState->slot - 1, -1 ) == -1 && D_800D2F08 == 0 ) {
-                func_800641E0( 2 );
+                Snd_Play( 2 );
                 func_80090624( 1, 1 );
                 func_80090624( 2, 0 );
                 win = &battleMenuWindows[7];

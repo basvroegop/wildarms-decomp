@@ -290,7 +290,7 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
                 sel = win->cursor[0];
                 if ( sel < 2 ) {
                     gameSettings.soundMode = sel;
-                    func_800628F0( gameSettings.soundMode );
+                    Snd_SetMono( gameSettings.soundMode );
                 } else {
                     old = sndFlags;
                     bit = sel / 2 - 1;
@@ -299,9 +299,9 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
                     if ( sel >= 4 && ( ( old ^ i ) & 2 ) ) {
                         sndFlags = old | 2;
                         if ( i & 2 ) {
-                            func_80063B00( D_800D2D18 );
+                            Snd_PlayMusic( D_800D2D18 );
                         } else {
-                            func_80063B00( D_800D2D18 | 0xA0000 );
+                            Snd_PlayMusic( D_800D2D18 | 0xA0000 );
                         }
                     }
                     sndFlags = i;

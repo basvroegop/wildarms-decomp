@@ -85,7 +85,7 @@ Shows message id in the text box; message 6 gets the title of the card's file fi
 void func_801B2300( s16 id, s16 file, s16 card )
 {
     if ( *D_80019128[id] == 1 ) {
-        func_800641E0( 3 );
+        Snd_Play( 3 );
     }
     if ( id == 6 ) {
         memcpy( D_80019128[6] + 1, D_801BE6C0[card][file].unk_18, sizeof( D_801BE6C0[0][0].unk_18 ) );
@@ -336,20 +336,20 @@ void func_801B2B50( s32 pad )
     if ( D_801BE4B0 >= 1 && D_801BE4B0 <= 9 && D_801BFA16 < 2 ) {
         if ( ( pad & 0x20000 ) && D_801BE4B4 == 0 ) {
             D_801BE4B4++;
-            func_800641E0( 0 );
+            Snd_Play( 0 );
         }
         if ( ( pad & 0x10000 ) && D_801BE4B4 == 1 ) {
             D_801BE4B4--;
-            func_800641E0( 0 );
+            Snd_Play( 0 );
         }
         if ( pad & 0x300000 ) {
             D_801BE4BC = 1;
-            func_800641E0( 1 );
+            Snd_Play( 1 );
         }
         if ( pad & 0x80000 ) {
             D_801BE4BC = 1;
             D_801BE4B4 = 1;
-            func_800641E0( 2 );
+            Snd_Play( 2 );
         }
     }
 
@@ -459,7 +459,7 @@ void func_801B2B50( s32 pad )
             }
         }
         if ( changed == 1 ) {
-            func_800641E0( 0 );
+            Snd_Play( 0 );
             if ( D_801BE4B0 == 0 ) {
                 if ( D_801BF3EC == 0 ) {
                     func_801B2300( D_801BF3E8, 0, 0 );
@@ -486,7 +486,7 @@ void func_801B2B50( s32 pad )
                             func_801B2300( 9, 0, 0 );
                             D_801BE4B0 = 0;
                         } else {
-                            func_800641E0( 1 );
+                            Snd_Play( 1 );
                             func_801B2280();
                             if ( D_801BF3E8 == 1 ) {
                                 func_801B2300( 15, 0, 0 );
@@ -512,7 +512,7 @@ void func_801B2B50( s32 pad )
                             func_801B2300( 13, 0, 0 );
                             D_801BE4B0 = 0;
                         } else {
-                            func_800641E0( 1 );
+                            Snd_Play( 1 );
                             func_801B2280();
                             if ( D_801BF3E8 == 3 ) {
                                 func_801B2300( 17, 0, 0 );
@@ -521,7 +521,7 @@ void func_801B2B50( s32 pad )
                         break;
                     case 4:
                         if ( D_801BF2D4 != 0 ) {
-                            func_800641E0( 1 );
+                            Snd_Play( 1 );
                             D_801BFA02 = 0;
                             D_801BFA1E = 100;
                         } else {
@@ -530,7 +530,7 @@ void func_801B2B50( s32 pad )
                         }
                         break;
                     case 5:
-                        func_800641E0( 1 );
+                        Snd_Play( 1 );
                         func_800A6DE8();
                         return;
                     }
@@ -542,7 +542,7 @@ void func_801B2B50( s32 pad )
                     j += D_801BE6C0[( D_801BF3F4 + 1 ) & 1][i].unk_16;
                 }
                 if ( j + D_801BE6C0[D_801BF3F4][D_801BF3F0].unk_16 < 16 ) {
-                    func_800641E0( 1 );
+                    Snd_Play( 1 );
                     D_801BE4BC = 0;
                     D_801BE4B0 = 2;
                     D_801BE4B4 = 0;
@@ -565,7 +565,7 @@ void func_801B2B50( s32 pad )
                     func_801B2300( 10, 0, 0 );
                     D_801BE4B0 = 0;
                 } else {
-                    func_800641E0( 1 );
+                    Snd_Play( 1 );
                     D_801BE4BC = 0;
                     D_801BE4B0 = 3;
                     D_801BE4B4 = 0;
@@ -573,14 +573,14 @@ void func_801B2B50( s32 pad )
                 }
                 break;
             case 12:
-                func_800641E0( 1 );
+                Snd_Play( 1 );
                 D_801BE4B0 = 4;
                 D_801BE4BC = 0;
                 D_801BE4B4 = 1;
                 D_801BFA16 = 0;
                 break;
             case 13:
-                func_800641E0( 1 );
+                Snd_Play( 1 );
                 D_801BE4B0 = 5;
                 D_801BE4BC = 0;
                 D_801BE4B4 = 1;
@@ -589,7 +589,7 @@ void func_801B2B50( s32 pad )
             }
         }
         if ( ( pad & 0x80000 ) && D_801BE4B0 >= 10 ) {
-            func_800641E0( 2 );
+            Snd_Play( 2 );
             D_801BE4B0 = 0;
             func_801B2300( D_801BF3E8, 0, 0 );
             D_801BFA14 = 0;

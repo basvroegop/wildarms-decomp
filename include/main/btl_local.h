@@ -88,7 +88,7 @@ typedef struct {
     s32 unk_28;
     u8  unk_2C[4][8];           /* four frame lists of the attack animation, one per command
                                    kind (func_800818DC, 6C9EC); 99 or 0xFF ends a list (74684).
-                                   unk_2C[0][6] is an id 0x39..0x43 for func_800641E0 (74684) */
+                                   unk_2C[0][6] is an id 0x39..0x43 for Snd_Play (74684) */
     s32 hp;                     /* a monster unit's hp and maxHp (func_800700E4) */
     s32 maxHp;
     s16 mp;                     /* its mp and maxMp (func_80070160) */

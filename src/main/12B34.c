@@ -293,10 +293,10 @@ void func_800247AC( s32 arg0 )
     }
     D_800D2C98 = n + 6;
     if ( !arg0 ) {
-        func_80062C44();
-        func_80062B40( 7, 0 );
+        Snd_OpenMapVabs();
+        Snd_SetupSfxTables( 7, 0 );
     }
-    func_800628F0( gameSettings.soundMode );
+    Snd_SetMono( gameSettings.soundMode );
 }
 
 /*

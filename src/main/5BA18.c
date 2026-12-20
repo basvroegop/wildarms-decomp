@@ -2087,7 +2087,7 @@ void func_800707F4( btlCtx_t *ctx, VECTOR *pos )
     func_80088870( ctx, 0x10, 0x10, 0x10, -12, 0, 4 );
     ctx->light.move.pos = *pos;
     Btl_ReturnLight( ctx, 0x20 );
-    func_800641E0( 0x1A );
+    Snd_Play( 0x1A );
 }
 
 /*

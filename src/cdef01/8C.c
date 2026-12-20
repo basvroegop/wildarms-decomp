@@ -378,7 +378,7 @@ func_8017CDC0
 */
 void func_8017CDC0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    func_800641E0( 9 );
+    Snd_Play( 9 );
     func_800A2194( ctx, target, 0x10, 4, 8, 0x50, 0x50 );
 }
 
@@ -473,7 +473,7 @@ s32 func_8017D05C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     if ( id >= 0 ) {
         btlEffectArgs[id].target = target;
     }
-    func_800641E0( 0x1A );
+    Snd_Play( 0x1A );
     return 0;
 }
 
@@ -486,7 +486,7 @@ Command callback
 */
 void func_8017D178( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    func_800641E0( 9 );
+    Snd_Play( 9 );
     func_800A2194( ctx, unit, 0x10, 1, 5, 0x50, 0x50 );
 }
 
@@ -1128,7 +1128,7 @@ void func_8017EAA8( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         model->view.rot.vy += 0x100;
         entry->move.pos.vy = entry->move.from.vy - ( ( model->view.scale.vy / 128 ) << 8 );
         if ( entry->move.left % 6 == 0 ) {
-            func_800641E0( 9 );
+            Snd_Play( 9 );
         }
         break;
     case 4:
@@ -1213,7 +1213,7 @@ s32 func_8017ECC4( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         break;
     case 2:
         if ( i == 0 ) {
-            func_800641E0( 9 );
+            Snd_Play( 9 );
             func_800A2194( ctx, target, 0x10, 1, 5, 0x50, 0x50 );
             func_800A1C3C( ctx, target, unit );
         }

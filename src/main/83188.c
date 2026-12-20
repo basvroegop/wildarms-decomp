@@ -620,7 +620,7 @@ s32 func_800952EC( menuWindow_t *win )
             }
             break;
         case 1:
-            func_800641E0( 1 );
+            Snd_Play( 1 );
             win->mode = 101;
             win->cursor[1] = win->cursor[0];
             break;
@@ -653,15 +653,15 @@ s32 func_800952EC( menuWindow_t *win )
                      && func_800950E4( D_8010E6C0[win->cursor[0]] ) != 0 ) {
                     if ( D_8010E6C0[win->cursor[0]] == 25 ) {
                         if ( func_8003050C( 0 ) != 0 ) {
-                            func_800641E0( 1 );
+                            Snd_Play( 1 );
                             result = WINR_CLOSE | WINR_OPEN | 0x8000 | 3;
                             kind = -3;
                         } else {
-                            func_800641E0( 3 );
+                            Snd_Play( 3 );
                             kind = 0xFF;
                         }
                     } else {
-                        func_800641E0( 1 );
+                        Snd_Play( 1 );
                         val = func_800951A8( D_8010E6C0[win->cursor[0]] );
                         if ( val != 0 ) {
                             result = WINR_OPEN | 0x200;
@@ -703,10 +703,10 @@ s32 func_800952EC( menuWindow_t *win )
                         }
                     }
                 } else {
-                    func_800641E0( 3 );
+                    Snd_Play( 3 );
                 }
             } else {
-                func_800641E0( 1 );
+                Snd_Play( 1 );
                 win->mode = 100;
                 val = gameState.items[win->cursor[1]];      // swap the two entries
                 kind = gameState.itemCounts[win->cursor[1]];
@@ -919,7 +919,7 @@ s32 func_80095BF4( menuWindow_t *win )
             if ( D_8010E6C0[win->cursor[0]] != 0xFF
                  && func_8007E340( win->cursor[0], menuState->unk_E[id], id ) != 0
                  && func_8007E220( menuState->unk_E[id], id ) != 0 ) {
-                func_800641E0( 1 );
+                Snd_Play( 1 );
                 win->mode = 202;
                 D_800D2B18 = flags = func_8007E2B0( menuState->unk_E[id], id );
                 if ( flags != 0 ) {
@@ -946,7 +946,7 @@ s32 func_80095BF4( menuWindow_t *win )
                 D_800D28BC = 1;
                 D_800D2EAC = -1;
             } else {
-                func_800641E0( 3 );
+                Snd_Play( 3 );
             }
             break;
         case 2:
@@ -975,7 +975,7 @@ s32 func_80095BF4( menuWindow_t *win )
         case 1:
             if ( win->flags & 0x8000 ) {
                 if ( D_8010E6C0[win->cursor[1]] != 0xFF ) {
-                    func_800641E0( 1 );
+                    Snd_Play( 1 );
                     switch ( D_800D2F08 ) {
                     case 0:
                         func_8007EC70( win, menuState->slot, win->cursor[1], 1 );
@@ -991,12 +991,12 @@ s32 func_80095BF4( menuWindow_t *win )
                     win->panel.rect.x = 640;
                     win->mode = 200;
                 } else {
-                    func_800641E0( 3 );
+                    Snd_Play( 3 );
                 }
             } else if ( D_8010E6C0[win->cursor[1]] != 0xFF
                         && func_8007E340( win->cursor[1], menuState->unk_E[id], id ) != 0
                         && func_8007E220( menuState->unk_E[id], id ) != 0 ) {
-                func_800641E0( 1 );
+                Snd_Play( 1 );
                 win->mode = 203;
                 flags = func_8007E2B0( menuState->unk_E[id], id );
                 if ( flags != 0 ) {
@@ -1038,7 +1038,7 @@ s32 func_80095BF4( menuWindow_t *win )
                 D_800D28BC = 0;
                 D_800D2EAC = -1;
             } else {
-                func_800641E0( 3 );
+                Snd_Play( 3 );
             }
             break;
         case 2:

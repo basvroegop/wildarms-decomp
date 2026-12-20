@@ -1001,7 +1001,7 @@ s32 func_80089688( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             } else {
                 D_800D2884 = flags & 0xFF;
             }
-            func_800641E0( 0x180000 );
+            Snd_Play( 0x180000 );
             if ( act != NULL ) {
                 act( ctx, unit, target, 0 );
             }
@@ -1096,7 +1096,7 @@ s32 func_80089A50( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             } else {
                 D_800D2884 = flags & 0xFF;
             }
-            func_800641E0( 0x180000 );
+            Snd_Play( 0x180000 );
             if ( act != NULL ) {
                 act( ctx, unit, target, 0 );
             }
@@ -1179,7 +1179,7 @@ s32 func_80089F54( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         if ( act2 != NULL ) {
             D_8012D860[0] = 1;
             unit->step++;
-            func_800641E0( 0x180000 );
+            Snd_Play( 0x180000 );
             func_80079BF8( ctx, unit, 0x40 );
             if ( flags & 0x200 ) {
                 group = &ctx->groups.group[unit->cmd->targetGroup];
@@ -1227,7 +1227,7 @@ s32 func_8008A158( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         unit->step++;
         func_8006DCA0( ctx, unit->objId, 12, 4 );
         func_80079BF8( ctx, unit, 0x40 );
-        func_800641E0( 0x180000 );
+        Snd_Play( 0x180000 );
         break;
     case 1:
         if ( obj->anim.frame == D_800D288C[0] ) {
@@ -1290,7 +1290,7 @@ s32 func_8008A320( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             unit->move.ease = 0xE0;
             func_80079BF8( ctx, unit, 0x40 );
             func_8017CE20( ctx, unit );
-            func_800641E0( 0x180000 );
+            Snd_Play( 0x180000 );
         }
         break;
     case 2:
@@ -1402,7 +1402,7 @@ s32 func_8008A738( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         if ( obj->anim.frame == D_800C970C[1] ) {
             unit->step++;
             func_8007C06C( ctx, unit, target );
-            func_800641E0( 0x180000 );
+            Snd_Play( 0x180000 );
             func_8006DCA0( ctx, unit->objId, -1, 1 );
             func_8017CC44( ctx, target );
         }
@@ -1467,7 +1467,7 @@ s32 func_8008AA74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             unit->step++;
             func_80079BF8( ctx, unit, 0x40 );
             func_8017CFC8( ctx, unit );
-            func_800641E0( 0x180000 );
+            Snd_Play( 0x180000 );
         }
         break;
     case 1:
@@ -1559,7 +1559,7 @@ s32 func_8008AE00( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         if ( obj->anim.flags & 0x1 ) {
             unit->step++;
             func_8017D214( ctx, unit, target );
-            func_800641E0( 0x180000 );
+            Snd_Play( 0x180000 );
         }
         break;
     case 2:
@@ -1634,7 +1634,7 @@ s32 func_8008AF94( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         } else {
             act( ctx, unit, target, 0 );
         }
-        func_800641E0( 0x180000 );
+        Snd_Play( 0x180000 );
         break;
     case 4:
         if ( btlEffectsLeft <= 0 ) {
@@ -1760,7 +1760,7 @@ s32 func_8008B468( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
                 unit->step++;
             } else {
                 act2( ctx, unit, target, 0 );
-                func_800641E0( 0x180000 );
+                Snd_Play( 0x180000 );
             }
             D_800D2CC4 = 0;
         }
@@ -1791,7 +1791,7 @@ s32 func_8008B468( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         Btl_StepMove( &unit->move );
         if ( obj->anim.frame == frames[unit->step - 2] ) {
             if ( flags & 0x10 ) {
-                func_800641E0( 0x1F );
+                Snd_Play( 0x1F );
                 if ( func_8009EA30( ctx, 0 ) ) {
                     func_8006DCA0( ctx, unit->objId, 12, 4 );
                     unit->step++;
@@ -1816,7 +1816,7 @@ s32 func_8008B468( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
                 act( ctx, unit, target, 0 );
             }
             if ( act2 == NULL ) {
-                func_800641E0( 0x180000 );
+                Snd_Play( 0x180000 );
             }
             if ( flags & 0x80 ) {
                 func_8007C06C( ctx, unit, target );
@@ -1828,7 +1828,7 @@ s32 func_8008B468( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         break;
     case 4:
         if ( obj->anim.frame == frames[0] || obj->anim.frame == frames[1] ) {
-            func_800641E0( 0x1F );
+            Snd_Play( 0x1F );
         }
         if ( obj->anim.flags & 0x1 ) {
             if ( func_8009EA30( ctx, 1 ) ) {
@@ -2087,7 +2087,7 @@ void func_8008C35C( btlCtx_t *ctx )
 {
     battleMenuRing.sound = 16;
     func_80090540();
-    func_800641E0( 0x180000 );
+    Snd_Play( 0x180000 );
     func_8007CBD8( ctx );
     func_800A3170( ctx, NULL, NULL );
 }
@@ -3081,7 +3081,7 @@ s32 func_8008E064( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( D_800C98AC[unit->cmd->action] != NULL ) {
         if ( unit->step == 0 ) {
-            func_800641E0( 0x180000 );
+            Snd_Play( 0x180000 );
         }
         return D_800C98AC[unit->cmd->action]( ctx, unit, obj );
     }

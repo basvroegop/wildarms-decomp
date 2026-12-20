@@ -78,7 +78,7 @@ void func_800213B8( void )
 func_800213D8
 
 The VSync callback: takes the horizontal-sync count and counts the VSync, runs the sound timers
-(func_80063804), counts the play time and, with the settings' screenSaver on, saverIdle up to saverDelay;
+(Snd_Tick), counts the play time and, with the settings' screenSaver on, saverIdle up to saverDelay;
 unless D_8012D228's flag 0x80 is set, puts the mouse back (flag 0x2) and reads the mouse of each
 port whose controller is one (type 0x12), setting flag 0x1
 ================
@@ -90,7 +90,7 @@ void func_800213D8( void )
     D_801322B8.unk_10 = GetRCnt( RCntCNT1 );
     D_801322B8.unk_0++;
     D_801322B8.unk_8++;
-    func_80063804();
+    Snd_Tick();
     if ( D_800D2C38 == 0 && !( D_800D2C50 & 0x80000004 ) && gameState.playTime <= 0x14996FE ) {
         gameState.playTime++;
     }
@@ -238,9 +238,9 @@ void func_800218A4( void )
     func_80023A28();
     func_80023C3C();
     func_80023FA8();
-    func_80062924();
+    Snd_OpenVabs();
     func_8002423C();
-    func_80062EF8();
+    Snd_InitTables();
     func_80066330();
 }
 
@@ -315,7 +315,7 @@ void func_8002198C( void )
         break;
     case 4:
         if ( D_800D2DD0 & 2 ) {
-            func_80063B00( 0x10000 );
+            Snd_PlayMusic( 0x10000 );
             func_800242AC();
             do {
                 result = Cd_SectorsLeft();
@@ -331,8 +331,8 @@ void func_8002198C( void )
         // fall through
     case 5:
         if ( D_800D2DD0 & 2 ) {
-            func_80063B00( 0x20000 );
-            func_80062E5C();
+            Snd_PlayMusic( 0x20000 );
+            Snd_CloseMapVabs();
             func_800246CC();
             func_8004BD4C();
             func_800247AC( 0 );
@@ -393,7 +393,7 @@ void func_8002198C( void )
         D_800D2C7C = 0;
         D_800D2DD0 = 0;
         D_800D2DE0 = 0;
-        func_80063B00( 0x2000 );
+        Snd_PlayMusic( 0x2000 );
         func_800500F4( 0, -1, (fldActor_t *)-1 );
         break;
     }
@@ -491,7 +491,7 @@ void main( void )
         ot[4] = root;
         ClearOTagR( root, 10 );
         func_8002198C();
-        func_80063A84();
+        Snd_StepXaTracks();
         func_80022E0C( D_80104F00.unk_8 );
         func_8002EF2C();
         func_80054A9C();
@@ -612,7 +612,7 @@ void main( void )
         D_801322B8.unk_24 = 0;
         DrawOTag( root + 9 );
     }
-    func_80062FE4();
+    Snd_CloseVabs();
     func_800213B8();
     if ( demoMode & 0x2 ) {
         ResetGraph( 3 );

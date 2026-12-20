@@ -161,10 +161,10 @@ void func_80024C40( s32 flag )
                 while ( ( i = Cd_SectorsLeft() ) > 0 ) {
                 }
             } while ( i != 0 );
-            func_80063B00( 0x18000 );
+            Snd_PlayMusic( 0x18000 );
             func_800246CC();
             func_8004BBE4();
-            func_80062E5C();
+            Snd_CloseMapVabs();
             func_800247AC( 0 );
             func_8002FAA8();
         } else {
@@ -179,15 +179,15 @@ void func_80024C40( s32 flag )
                 while ( ( i = Cd_SectorsLeft() ) > 0 ) {
                 }
             } while ( i != 0 );
-            func_80063B00( 0x4000 );
-            func_80063B00( 0x18000 );
+            Snd_PlayMusic( 0x4000 );
+            Snd_PlayMusic( 0x18000 );
             func_800247AC( 1 );
         }
         func_80023FA8();
         func_800248B8();
         func_800248CC();
-        func_80063B00( 0x20000 );
-        func_80063058();
+        Snd_PlayMusic( 0x20000 );
+        Snd_ClearReverb();
         func_80024024();
         func_8002423C();
         Fld_PickLeaderAnim( &gameState, 0, 0 );
@@ -195,7 +195,7 @@ void func_80024C40( s32 flag )
         if ( fldLayers[1].flags & LAYERF_WINDOWS ) {
             Fld_RedrawWindows( &fldLayers[1] );
         }
-        func_80063B00( D_800D2D18 );
+        Snd_PlayMusic( D_800D2D18 );
         for ( i = 0; i < partySize; i++ ) {
             if ( gameState.chars[gameState.party.ids[i]].hp <= 0 ) {
                 gameState.chars[gameState.party.ids[i]].hp = 1;
@@ -247,8 +247,8 @@ void func_80024F48( void )
 
     func_800228D4();
     VSync( 0 );
-    func_80063B00( 0x20000 );
-    func_80062FE4();
+    Snd_PlayMusic( 0x20000 );
+    Snd_CloseVabs();
     func_800213B8();
     StopRCnt( RCntCNT1 );
     ResetGraph( 3 );

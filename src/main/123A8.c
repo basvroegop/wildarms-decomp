@@ -267,7 +267,7 @@ Seeks to the start of file *id
 s32 Cd_Seek( u16 *id )
 {
     if ( sysFlags & SYSF_FILES ) {
-        func_800634B8();
+        Snd_StopXaTracks();
         if ( sysFlags & SYSF_CD ) {
             CdControlF( CdlSeekL, (u_char *)&fileLocs[*id] );
             return 1;
@@ -289,7 +289,7 @@ s32 Cd_SeekAt( u16 *id, s32 offset )
     CdlLOC  loc;
 
     if ( sysFlags & SYSF_FILES ) {
-        func_800634B8();
+        Snd_StopXaTracks();
         if ( sysFlags & SYSF_CD ) {
             CdIntToPos( CdPosToInt( &fileLocs[*id] ) + offset / 2048, &loc );
             CdControlF( CdlSeekL, (u_char *)&loc );

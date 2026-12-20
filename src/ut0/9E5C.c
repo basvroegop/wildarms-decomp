@@ -655,13 +655,13 @@ void func_801BBA8C( s32 pad )
             D_801BF9C8 = 0;
         }
         if ( D_801BF9EC >= 128 && D_801BF9EC < 152 && D_801BF9F0 >= 184 && D_801BF9F0 < 208 ) {
-            func_800641E0( 1 );
+            Snd_Play( 1 );
             D_801BF9C0 = ( D_801BF9C0 + 1 ) & 7;
         }
         if ( D_801BF9C8 == 0 ) {
             for ( i = 0; i < 8; i++ ) {
                 if ( D_801BF9CC[i] == 1 ) {
-                    func_800641E0( 1 );
+                    Snd_Play( 1 );
                     D_801BF9B8 = 0;
                     D_801BF9BC = i + 1;
                     break;
@@ -708,7 +708,7 @@ void func_801BCEAC( s32 pad )
     for ( i = 0; i < 16; i++ ) {
         if ( D_801BF9EC >= i % 4 * 28 + 0xBE && D_801BF9EC < i % 4 * 28 + 0xCE
           && D_801BF9F0 >= i / 4 * 28 + 0x20 && D_801BF9F0 < i / 4 * 28 + 0x30 ) {
-            func_800641E0( 1 );
+            Snd_Play( 1 );
             D_8010DFB8.unk_0[0].str = D_8001945C[20];
             D_801BF9DC = i;
             Menu_DrawText( (u8 *)D_8001945C[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
@@ -717,7 +717,7 @@ void func_801BCEAC( s32 pad )
     }
     for ( i = 0; i < 2; i++ ) {
         if ( D_801BF9E0[i] == 1 ) {
-            func_800641E0( 1 );
+            Snd_Play( 1 );
             switch ( i ) {
             case 0:
                 // RULE-EXCEPTION: R25, no prototype in scope (966F8.h): retail passes the computed
@@ -738,7 +738,7 @@ void func_801BCEAC( s32 pad )
     }
     for ( i = 2; i < 4; i++ ) {
         if ( D_801BF9E0[i + 2] == 1 ) {
-            func_800641E0( 1 );
+            Snd_Play( 1 );
             switch ( i ) {
             case 2:
                 func_800A735C( D_801BF9A8->unk_604.w, 0x190 + D_801BF9DC % 4 * 4,
@@ -907,7 +907,7 @@ void func_801BDB78( s32 pad )
           && D_801BF9EC < D_801BE424[i].x + 0xA8 + D_801BE424[i].w
           && D_801BF9F0 >= D_801BE424[i].y + 0x10
           && D_801BF9F0 < D_801BE424[i].y + 0x10 + D_801BE424[i].h ) {
-            func_800641E0( 1 );
+            Snd_Play( 1 );
             D_8010DFB8.unk_0[0].str = D_80019528[9];
             D_801BF9DC = i;
             Menu_DrawText( (u8 *)D_80019528[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
@@ -916,7 +916,7 @@ void func_801BDB78( s32 pad )
     }
     for ( i = 0; i < 2; i++ ) {
         if ( D_801BF9E0[i] == 1 ) {
-            func_800641E0( 1 );
+            Snd_Play( 1 );
             // RULE-EXCEPTION: R25, no prototype of func_800A735C/func_800A7318 in scope (966F8.h):
             // here and below retail passes the halfwords and computed ints unextended into
             // their s16 parameters
@@ -947,7 +947,7 @@ void func_801BDB78( s32 pad )
     // at 4, so the buttons after them are not looked at in this frame
     for ( i = 0; i < 4; i++ ) {
         if ( D_801BF9E0[i + 2] == 1 ) {
-            func_800641E0( 1 );
+            Snd_Play( 1 );
             switch ( i ) {
             case 0:
                 D_801BF9F4 = ( D_801BF9F4 + 1 ) % 4;

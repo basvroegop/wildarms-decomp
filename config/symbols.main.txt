@@ -1432,6 +1432,28 @@ sysFlags = 0x800D2C4E;
 sndFlags = 0x800D2C7A;
 cdAudio = 0x800D2C7B;
 demoMode = 0x800D2C86;
+// the sound driver (51BE4): VABs, sequences, the two tracks, the XA track tables, the sound tables, the voice tables
+vabCount = 0x800D2728;
+mapVabCount = 0x800D272A;
+seqCount = 0x800D272C;
+mapSeqCount = 0x800D272E;
+sfxCount = 0x800D2730;
+testSfx = 0x800D2732;
+testTune = 0x800D2734;
+masterVol = 0x800D2E30;
+volStep = 0x800D2E90;
+vabIds = 0x80120218;
+sndTracks = 0x8012CBA8;
+seqIds = 0x8012CEE8;
+xaTracks = 0x8001DC4C;
+xaTracksAlt = 0x8001DCD4;
+sfxIndex = 0x8001E298;
+sfxTable = 0x8001E2E4;
+voiceSlots = 0x80104A70;
+voiceBanks = 0x800E0578;
+voiceSfx = 0x80104F10;
+voiceFrames = 0x800F7EB8;
+seqAttrTable = 0x8011FEB8;
 // @@GLOBALS112
 
 // ===== Game functions with invented names (R7) =====
@@ -1760,6 +1782,39 @@ Cd_Seek = 0x80023448; // type:func
 Cd_SeekAt = 0x800234C0; // type:func
 Cd_Read = 0x8002356C; // type:func
 Cd_ReadHost = 0x800236A0; // type:func
+// the sound driver of 51BE4 (Snd_*: VABs, sequences, XA tracks, sound effects)
+Snd_Init = 0x80062804; // type:func
+Snd_Quit = 0x800628C8; // type:func
+Snd_SetMono = 0x800628F0; // type:func
+Snd_OpenVabs = 0x80062924; // type:func
+Snd_SetupSfx = 0x80062A50; // type:func
+Snd_SetupSfxTables = 0x80062B40; // type:func
+Snd_OpenMapVabs = 0x80062C44; // type:func
+Snd_CloseMapVabs = 0x80062E5C; // type:func
+Snd_InitTables = 0x80062EF8; // type:func
+Snd_CloseVabs = 0x80062FE4; // type:func
+Snd_ClearReverb = 0x80063058; // type:func
+Snd_SetTrack = 0x80063078; // type:func
+Snd_GetMusic = 0x80063090; // type:func
+Snd_StartTrack = 0x800630B0; // type:func
+Snd_StopTrack = 0x80063314; // type:func
+Snd_SetTrackVolume = 0x800633AC; // type:func
+Snd_FadeOutTrack = 0x8006346C; // type:func
+Snd_FadeInTrack = 0x8006347C; // type:func
+Snd_StopXaTracks = 0x800634B8; // type:func
+Snd_GetXaState = 0x80063550; // type:func
+Snd_StepXa = 0x80063590; // type:func
+Snd_FadeOutXaTrack = 0x800637F4; // type:func
+Snd_Tick = 0x80063804; // type:func
+Snd_StepXaTracks = 0x80063A84; // type:func
+Snd_PlayMusic = 0x80063B00; // type:func
+Snd_KeyOnSfx = 0x80063C94; // type:func
+Snd_KeyOffSfx = 0x80063E38; // type:func
+Snd_PanSfx = 0x80063F48; // type:func
+Snd_Request = 0x80063FFC; // type:func
+Snd_PlayPanned = 0x800641C0; // type:func
+Snd_Play = 0x800641E0; // type:func
+Snd_StepSoundTest = 0x80064200; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

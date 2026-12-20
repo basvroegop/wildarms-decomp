@@ -2339,7 +2339,7 @@ func_800A25B0
 Starts count effects of kind 0x65, n entries each, scattered at random around unit's start
 position plus slot 3 of the battle file's first group (by the size of the unit's
 func_80071B0C, and up by its func_80071AF4 over 4); entries alternate arg6 and arg5. With one
-started, sound 9 (func_800641E0)
+started, sound 9 (Snd_Play)
 ================
 */
 s32 func_800A25B0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
@@ -2382,7 +2382,7 @@ s32 func_800A25B0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
         }
     }
     if ( sound >= 0 ) {
-        func_800641E0( 9 );     // the constant: retail loads 9 here, not sound
+        Snd_Play( 9 );     // the constant: retail loads 9 here, not sound
     }
     return 0;
 }
@@ -2394,7 +2394,7 @@ func_800A287C
 */
 void func_800A287C( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    func_800641E0( 9 );
+    Snd_Play( 9 );
     func_800A2194( ctx, unit, 0, 2, 7, 0x51, 0x50 );
 }
 
@@ -2405,7 +2405,7 @@ func_800A28E0
 */
 void func_800A28E0( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    func_800641E0( 0x34 );
+    Snd_Play( 0x34 );
     func_800A2194( ctx, unit, 1, 2, 7, 0x6B, 0x24 );
     func_800A2310( ctx, unit, 1, 1, 10, 0x50 );
 }
@@ -2417,7 +2417,7 @@ func_800A2968
 */
 void func_800A2968( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    func_800641E0( 0x34 );
+    Snd_Play( 0x34 );
     func_800A2194( ctx, unit, 2, 2, 7, 0x52, 0x27 );
     func_800A2310( ctx, unit, 2, 2, 7, 0x50 );
 }
@@ -2483,7 +2483,7 @@ func_800A2BBC
 */
 void func_800A2BBC( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    func_800641E0( 0x27 );
+    Snd_Play( 0x27 );
     func_800A2ACC( ctx, unit, 0x48, 0x49 );
 }
 
@@ -2494,7 +2494,7 @@ func_800A2C08
 */
 void func_800A2C08( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    func_800641E0( 0x27 );
+    Snd_Play( 0x27 );
     func_800A2ACC( ctx, unit, 0x4A, 0x4B );
 }
 
@@ -2526,7 +2526,7 @@ s32 func_800A2C5C( btlCtx_t *ctx, btlUnit_t *unit, s32 id )
     s32                     i;
     btlEffect_t             *effect;
 
-    func_800641E0( 0x31 );
+    Snd_Play( 0x31 );
     entry.flags = 4;
     entry.unk_1 = 0x3B;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
@@ -2779,7 +2779,7 @@ func_800A34B0
 */
 void func_800A34B0( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    func_800641E0( 9 );
+    Snd_Play( 9 );
     func_800A2194( ctx, unit, 0, 1, 16, 0x8D, 0x84 );
 }
 
@@ -3838,7 +3838,7 @@ void func_800A5AC4( btlCtx_t *ctx, btlEffect_t *rec )
     s32                     live;
 
     if ( rec->timer % 3 == 0 ) {
-        func_800641E0( 0xF );
+        Snd_Play( 0xF );
     }
     rec->timer++;
     switch ( rec->step ) {
@@ -3875,7 +3875,7 @@ void func_800A5AC4( btlCtx_t *ctx, btlEffect_t *rec )
                 if ( move->left > 0 ) {
                     live++;
                 } else {
-                    func_800641E0( 9 );
+                    Snd_Play( 9 );
                     func_800A2194( ctx, btlEffectArgs[rec - btlEffects].target, 0x10, 3, 4, 0x68, 0x68 );
                     func_800A1C3C( ctx, btlEffectArgs[rec - btlEffects].target,
                                    btlEffectArgs[rec - btlEffects].unit );

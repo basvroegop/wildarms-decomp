@@ -295,7 +295,7 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
             n = n * 10 + ( TEXT_POS( line )[i] - '0' );
         }
         line->pos += 4;
-        func_800641E0( n );
+        Snd_Play( n );
         break;
     case 17:
         n = TEXT_POS( line )[1] - '0';

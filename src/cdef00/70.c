@@ -340,7 +340,7 @@ func_8017CC10
 */
 void func_8017CC10( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    func_800641E0( 9 );
+    Snd_Play( 9 );
     func_800A2194( ctx, target, 0x10, 4, 8, 0x50, 0x50 );
 }
 
@@ -1079,7 +1079,7 @@ s32 func_8017EA28( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         live = 0;
         entry->flags &= ~0x1;
         model->used = 0;
-        func_800641E0( 9 );
+        Snd_Play( 9 );
         func_800A1C3C( ctx, target, unit );
         func_800A2194( ctx, target, 0x10, 1, 5, 0x50, 0x50 );
         if ( i == rec->count - 1 ) {
@@ -1218,7 +1218,7 @@ s32 func_8017ED20( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
             move->to.vz -= dx;
         }
         if ( i == rec->count - 1 ) {
-            func_800641E0( 0x1E );
+            Snd_Play( 0x1E );
             func_800A1C3C( ctx, target, unit );
             *flags |= 0x400;
             rec->step++;
@@ -1262,7 +1262,7 @@ s32 func_8017ED20( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
             move->to.vz += dx;
         }
         if ( i == rec->count - 1 ) {
-            func_800641E0( 0x1E );
+            Snd_Play( 0x1E );
             func_800A1C3C( ctx, target, unit );
             *flags |= 0x400;
             if ( func_8009D960( ctx, 100, 50 ) && D_8012D860[0] < 9 ) {

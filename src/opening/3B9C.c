@@ -357,7 +357,7 @@ void func_80143904( s32 fade, s32 arg1 )
     LoadImage( &rect, (u_long *)D_80176940 );
     D_801769B8 = fade;
     D_801769BC = arg1;
-    func_80063B00( 0x80001 );
+    Snd_PlayMusic( 0x80001 );
     func_801433DC( 127 );
     D_80176A24 = 1;
     D_801769FC = 0;
@@ -431,10 +431,10 @@ Opens the VAB of OP0 and transfers it to the sound memory
 */
 void func_80143BD8( void )
 {
-    D_80120218[0] = SsVabOpenHead( D_80176A3C, -1 );
-    D_80120218[0] = SsVabTransBody( D_80176A30, D_80120218[0] );
+    vabIds[0] = SsVabOpenHead( D_80176A3C, -1 );
+    vabIds[0] = SsVabTransBody( D_80176A30, vabIds[0] );
     SsVabTransCompleted( SS_WAIT_COMPLETED );
-    D_800D2728 = 1;
+    vabCount = 1;
 }
 
 /*
@@ -446,7 +446,7 @@ Closes the VAB of func_80143BD8
 */
 void func_80143C38( void )
 {
-    SsVabClose( D_80120218[0] );
+    SsVabClose( vabIds[0] );
 }
 
 /*
@@ -578,7 +578,7 @@ void main( void )
     D_80176A3C = D_80142068[5];
     D_80176A30 = D_80142068[6];
     func_80143BD8();
-    func_80062B40( 1, 1 );
+    Snd_SetupSfxTables( 1, 1 );
     func_80143408();
     func_801435DC();
     D_801769F4 = 0;
@@ -716,9 +716,9 @@ void main( void )
             ot = D_801D2A50[buf];
             ClearOTagR( ot, 512 );
             prim = D_801D0BC8[buf];
-            if ( func_80063A84() >= 7 ) {
+            if ( Snd_StepXaTracks() >= 7 ) {
                 if ( *D_80176928 & 0x2 ) {
-                    func_80063B00( 0x80001 );
+                    Snd_PlayMusic( 0x80001 );
                 } else {
                     if ( *(u_long *)streamLocs == 0 ) {
                         *D_8017691C = 0;
@@ -740,8 +740,8 @@ void main( void )
                         D_801769F4 = 0;
                         D_800D2C50 = 2;
                         *D_8017691C = 0;
-                        func_80063B00( 0x20000 );
-                        func_800641E0( 0 );
+                        Snd_PlayMusic( 0x20000 );
+                        Snd_Play( 0 );
                     }
                 }
             } else if ( ( D_801769F4 & PADselect ) && *D_80176920 && !*D_80176928 ) {
@@ -754,7 +754,7 @@ void main( void )
                         *D_8017691C = 1;
                     }
                     D_800D2C50 = 101;
-                    func_80063B00( 0x20000 );
+                    Snd_PlayMusic( 0x20000 );
                 }
             }
             switch ( D_800D2C50 ) {
@@ -778,7 +778,7 @@ void main( void )
                 }
                 break;
             case 101:
-                func_80063B00( 0x20000 );
+                Snd_PlayMusic( 0x20000 );
                 if ( *D_8017691C == 0 && *D_80176928 == 0 ) {
                     D_800D2C50 = 2;
                     *D_8017691C = 1;

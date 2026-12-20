@@ -224,7 +224,7 @@ s32 func_8008225C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 func_80071864( (s32)ctx, ctx->slot, unit->unk_F9 - 1, 2 );
             }
             func_8007C504( ctx, unit );
-            func_800641E0( 0x180000 );
+            Snd_Play( 0x180000 );
             switch ( abs( D_800D2AA0 ) ) {
             case 1:
             case 4:
@@ -327,7 +327,7 @@ hits the target at its second and ends with the move; then waits for bit 0x1 of 
 s32 func_800829C4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     // invented names: per slot, the frames of obj->unk_A38.unk_14 to start, hit and end at, and
-    // the id for func_800641E0 (515FC, the sound unit)
+    // the id for Snd_Play (515FC, the sound unit)
     s32                 frames[3][3] = { { 6, 16, 18 }, { 6, 16, 18 }, { 6, 16, 18 } };
     s32                 framesAlt[3][3] = { { 5, 14, 18 }, { 5, 14, 18 }, { 5, 14, 18 } };
     s32                 sounds[3] = { 30, 31, 32 };
@@ -365,7 +365,7 @@ s32 func_800829C4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 func_8007BFCC( ctx, unit );
                 func_8007C06C( ctx, unit, target );
             }
-            func_800641E0( 0x16 );
+            Snd_Play( 0x16 );
         }
         break;
     case 2:
@@ -376,7 +376,7 @@ s32 func_800829C4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 break;
             }
             func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
-            func_800641E0( D_800D2A9C );
+            Snd_Play( D_800D2A9C );
             func_8007C06C( ctx, unit, target );
         }
         if ( func_8007BD34( ctx, unit->move.left, unit->move.frames ) ) {

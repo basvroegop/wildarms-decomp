@@ -20,7 +20,7 @@ void func_800227EC( s32 arg0, s32 arg1 )
 {
     ResetCallback();
     CdInit();
-    func_80062804();
+    Snd_Init();
     if ( arg0 ) {
         PadInit( 0 );
     } else {
@@ -51,7 +51,7 @@ void func_80022878( s32 arg0, s32 arg1 )
         }
         func_80025584();
     }
-    func_800628C8();
+    Snd_Quit();
     CdFlush();
     StopCallback();
 }

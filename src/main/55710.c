@@ -1329,7 +1329,7 @@ Btl_Start
 
 Starts a battle: sets up btlCtx (Btl_InitCtx), sets system flag 0x40000000, counts the
 battles in gameState.unk_432 (up to 0xFFFF), takes the picture D_800D2EC4 from func_8006DF14,
-runs func_80063B00 on D_800D2CCC and resets the context's moves and parts
+runs Snd_PlayMusic on D_800D2CCC and resets the context's moves and parts
 ================
 */
 void Btl_Start( s32 arg0 )
@@ -1346,7 +1346,7 @@ void Btl_Start( s32 arg0 )
     }
     D_800D2EC4 = func_8006DF14();
     D_800D2EE0 = 0;
-    func_80063B00( D_800D2CCC );
+    Snd_PlayMusic( D_800D2CCC );
     Btl_ResetCamera( ctx );
     Btl_InitLight( ctx );
     func_800680DC( ctx );

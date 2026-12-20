@@ -101,7 +101,7 @@ s32 func_800653D0( void )
 func_800653E0
 
 Runs the pending start of D_800E10F8: flags 0x2 or 0x4 drop it while D_800D2C50 bit 0x2 is set;
-flag 0x2 alone sets it to 5; otherwise sets the game up (func_800641E0 with D_8010E158, or 0x30)
+flag 0x2 alone sets it to 5; otherwise sets the game up (Snd_Play with D_8010E158, or 0x30)
 and starts the battle at unk_2, unk_4 with the effect in mode unk_10
 ================
 */
@@ -120,9 +120,9 @@ void func_800653E0( void )
     } else {
         func_8003296C( &gameState );
         if ( D_8010E158 != 0 ) {
-            func_800641E0( D_8010E158 | 0x40000 );
+            Snd_Play( D_8010E158 | 0x40000 );
         } else {
-            func_800641E0( 0x30 );
+            Snd_Play( 0x30 );
         }
         func_8006DEFC( p->unk_2, p->unk_4 );
         Btl_Start( 0 );

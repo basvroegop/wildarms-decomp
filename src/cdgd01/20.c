@@ -163,7 +163,7 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             btlEffectsLeft = 0;
             func_8002DC34( 0, 0, 0, 0xFF, 0xFF, 0xFF, 1, 4 );
             unit->step++;
-            func_800637F4();
+            Snd_FadeOutXaTrack();
         }
         break;
     case 7:
@@ -182,7 +182,7 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     break;
                 }
                 if ( obj->anim.frame == D_8017DB68[k][i] ) {
-                    func_800641E0( D_8017DB68[k][0] );
+                    Snd_Play( D_8017DB68[k][0] );
                     break;
                 }
             }
