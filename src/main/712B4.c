@@ -915,7 +915,8 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         case 1:
             if ( D_80104C88.unk_0 == 0 ) {
                 func_80071740( (s32)ctx, 1, unit->cmd->action, 2 );
-                if ( gameState.chars[1].mp - gameState.fastDraws[unit->cmd->unk_2].cost < 0 ) {
+                if ( gameState.chars[CHAR_JACK].mp - gameState.fastDraws[unit->cmd->unk_2].cost
+                     < 0 ) {
                     sound = 0x42;
                 } else if ( func_800705D0( unit->stateBits, 2 ) ) {
                     sound = 0x43;
@@ -987,7 +988,7 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 if ( unit->unk_F9 != 1 || unit->slot != 2 ) {
                     id = func_800705D0( unit->stateBits, 41 ) ? 0x36 : unit->cmd->action;
                     cost = spellDefs[id].cost;
-                    if ( gameState.chars[2].mp - cost < 0 ) {
+                    if ( gameState.chars[CHAR_CECILIA].mp - cost < 0 ) {
                         unit->step++;
                         // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list
                         func_8007D660( 0x42, 0, 0, 0, 0, 0 );

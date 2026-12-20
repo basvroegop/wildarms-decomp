@@ -91,9 +91,15 @@ typedef struct {
 #define ELEM_HOLY               0x04
 #define ELEM_EVIL               0x02
 
-// Item ids the code names (itemNames; invented names, R7): the two coins of the battle's item
-// sound (712B4), and the 21 Guardian runes "Earth Rune" .. "Hope Rune", ITEM_FIRST_RUNE on, worn
-// in the EQUIP_RUNE slot (a rune index is id - ITEM_FIRST_RUNE; 6C9EC, 858BC, 8B14C)
+// Item ids the code names (itemNames; invented names, R7): the berries that do not wake a
+// fallen character (33EE8), the items the field allows only on the world map (4A38C's
+// func_8005AFAC), the two coins of the battle's item sound (712B4), and the 21 Guardian runes
+// "Earth Rune" .. "Hope Rune", ITEM_FIRST_RUNE on, worn in the EQUIP_RUNE slot (a rune index is
+// id - ITEM_FIRST_RUNE; 6C9EC, 858BC, 8B14C)
+#define ITEM_HEAL_BERRY         0x00        // "Heal Berry"
+#define ITEM_POTION_BERRY       0x01        // "Potion Berry"
+#define ITEM_MEGA_BERRY         0x02        // "Mega Berry"
+#define ITEM_MAGIC_MAP          0x14        // "Magic Map"
 #define ITEM_GELLA_COIN         0x15        // "1 Gella Coin"
 #define ITEM_LUCKY_CARD         0x21        // "Lucky Card"
 #define ITEM_FIRST_RUNE         0xB5        // "Earth Rune"
@@ -102,6 +108,7 @@ typedef struct {
 #define ITEM_LIFE_RUNE          0xC5
 #define ITEM_LOVE_RUNE          0xC7
 #define RUNE_COUNT              21
+#define ITEM_OCARINA            0xF2        // "Ocarina"
 
 // The ARMs, Rudy's guns ("Hand Cann.", "Prism Ray", .. armNames): 0xC-byte records armDefs by
 // ARM id (8). Used by 1EEF4, 33EE8, 5BA18, 858BC, 8B14C, 97C70; Btl_GetArmDef returns one. The
@@ -141,6 +148,17 @@ typedef struct {
     u8  unk_8[0x5];
     u8  unk_D;                  /* read by 712B4 and 74684 */
 } spellDef_t;
+
+// Spell ids the code names (spellNames; invented names, R7): the healing spells of 33EE8 and the
+// field spells 4A38C's func_8005BF74 restricts
+#define SPELL_HEAL              0x05        // "Heal"
+#define SPELL_ESCAPE            0x0E        // "Escape": "Warp to dungeon entrance"
+#define SPELL_INVISIBLE         0x23        // "Invisible": "Decrease encounter rate"
+#define SPELL_HI_REVIVE         0x24        // "Hi-Revive"
+#define SPELL_HI_HEAL           0x25        // "Hi-Heal"
+#define SPELL_REMEDY            0x26        // "Remedy"
+#define SPELL_TELEPORT          0x2F        // "Teleport": "Warp to a known town"
+#define SPELL_HI_REMEDY         0x57        // "Hi-Remedy"
 
 // The Fast Draws, Jack's techniques ("Psycho Crack", "Sonic Buster", .. fastDrawNames): the
 // 0xC-byte records fastDrawDefs, one per kind (the low four bits of an id of Jack's list,

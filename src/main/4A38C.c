@@ -16,7 +16,8 @@ s32 D_800D2E94;
 ================
 func_8005AFAC
 
-Returns 0 if entry id is currently unavailable, else 1
+Returns 0 if item id cannot be used here, else 1: the "Magic Map" only on a world map, the
+"Ocarina" only there and on foot
 ================
 */
 s32 func_8005AFAC( s32 id )
@@ -25,12 +26,12 @@ s32 func_8005AFAC( s32 id )
 
     ok = 1;
     switch ( id ) {
-    case 0x14:
+    case ITEM_MAGIC_MAP:
         if ( worldMode == 0 ) {
             ok = 0;
         }
         break;
-    case 0xF2:
+    case ITEM_OCARINA:
         if ( !( worldMode & 1 ) || gameState.player->vehicle != 0 ) {
             ok = 0;
         }
@@ -481,7 +482,8 @@ void func_8005BF18( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 ================
 func_8005BF74
 
-Returns 0 if entry id is currently unavailable, else 1
+Returns 0 if spell id cannot be cast here, else 1: "Escape" only where the map allows it, on
+foot and with func_80058A08; "Invisible" on foot; "Teleport" only on a world map, on foot
 ================
 */
 s32 func_8005BF74( s32 id )
@@ -490,7 +492,7 @@ s32 func_8005BF74( s32 id )
 
     ok = 1;
     switch ( id ) {
-    case 0x0E:
+    case SPELL_ESCAPE:
         if ( D_8012D108.unk_28->unk_10 == 0 ) {
             ok = 0;
         }
@@ -501,12 +503,12 @@ s32 func_8005BF74( s32 id )
             ok = 0;
         }
         break;
-    case 0x23:
+    case SPELL_INVISIBLE:
         if ( gameState.player->vehicle != 0 ) {
             ok = 0;
         }
         break;
-    case 0x2F:
+    case SPELL_TELEPORT:
         if ( worldMode == 0 || gameState.player->vehicle != 0 ) {
             ok = 0;
         }
@@ -850,7 +852,7 @@ s32 func_8005CA40( menuWindow_t *win, s32 index, s32 value )
         ok = 1;
         if ( !( win->flags & 0x8000 ) ) {
             ok = 0;
-            if ( gameState.party.ids[menuState->slot] == 2 ) {
+            if ( gameState.party.ids[menuState->slot] == CHAR_CECILIA ) {
                 ok = func_80047F00( id );
                 if ( ok != 0 ) {
                     if ( func_80047F74( id ) == 0 ) {

@@ -87,14 +87,14 @@ s32 func_80096504( menuWindow_t *win )
             case 0:
                 func_800641E0( 1 );
                 switch ( id ) {
-                case 0:
+                case CHAR_RUDY:
                     win->panel.rect.x = 640;
                     result = WINR_OPEN | 0x200 | 3;
                     break;
-                case 1:
+                case CHAR_JACK:
                     result = WINR_CLOSE;
                     break;
-                case 2:
+                case CHAR_CECILIA:
                     win->panel.rect.x = 640;
                     result = WINR_OPEN | 0x200 | 1;
                     break;
@@ -102,7 +102,8 @@ s32 func_80096504( menuWindow_t *win )
                 break;
             case 1:
                 if ( ch->equip[EQUIP_RUNE] >= 0 ) {
-                    func_8007EE0C( win, menuState->slot, ch->equip[EQUIP_RUNE] - ITEM_FIRST_RUNE, 0 );
+                    func_8007EE0C( win, menuState->slot, ch->equip[EQUIP_RUNE] - ITEM_FIRST_RUNE,
+                                   0 );
                     result = WINR_CLOSE | WINR_ACTION;
                     func_800641E0( 1 );
                 } else {
@@ -1270,7 +1271,7 @@ s32 func_800989F0( s32 mask )
     s32 i;
     s32 id;
 
-    if ( gameState.chars[1].unk_1 & 0x20 ) {
+    if ( gameState.chars[CHAR_JACK].unk_1 & 0x20 ) {
         return 0;
     }
     col = rand() & 1;
@@ -1281,7 +1282,8 @@ s32 func_800989F0( s32 mask )
                  && ( ( id = gameState.fastDraws[i].id ) & 0xF ) == D_800CA564[row][col] ) {
                 D_8010E6C0[n] = id;
                 D_80104E00[n] = gameState.fastDraws[i].cost;
-                if ( D_80104E00[n] <= gameState.chars[1].mp && ( D_800CA564[row][2] & mask ) ) {
+                if ( D_80104E00[n] <= gameState.chars[CHAR_JACK].mp
+                     && ( D_800CA564[row][2] & mask ) ) {
                     n++;
                 }
             }
@@ -1308,7 +1310,7 @@ s32 func_80098B30( s32 id )
     for ( i = 0; i < 16; i++ ) {
         if ( gameState.fastDraws[i].id != 0xFF
              && ( gameState.fastDraws[i].id & 0xF ) == id % 16
-             && gameState.fastDraws[i].cost <= gameState.chars[1].mp ) {
+             && gameState.fastDraws[i].cost <= gameState.chars[CHAR_JACK].mp ) {
             slot = i;
         }
     }
@@ -1357,7 +1359,8 @@ s32 func_80098BBC( s32 mask )
     s32 i;
     u8  id;
 
-    if ( gameState.chars[2].unk_2E - 1 == 4 || ( gameState.chars[2].unk_1 & 0x20 ) ) {
+    if ( gameState.chars[CHAR_CECILIA].unk_2E - 1 == 4
+         || ( gameState.chars[CHAR_CECILIA].unk_1 & 0x20 ) ) {
         return 0;
     }
     col = rand() & 3;
@@ -1368,7 +1371,7 @@ s32 func_80098BBC( s32 mask )
             if ( id != 0xFF && id == D_800CA5A0[row][col] ) {
                 D_8010E6C0[n] = id;
                 D_80104E00[n] = spellDefs[gameState.spells[i]].cost;
-                if ( D_80104E00[n] <= gameState.chars[2].mp
+                if ( D_80104E00[n] <= gameState.chars[CHAR_CECILIA].mp
                      && ( spellDefs[D_8010E6C0[n]].unk_6_2 & mask ) ) {
                     n++;
                 }
@@ -1393,12 +1396,13 @@ s32 func_80098D48( s32 id )
     s32 i;
 
     slot = -1;
-    if ( gameState.chars[2].unk_2E - 1 == 4 || ( gameState.chars[2].unk_1 & 0x20 ) ) {
+    if ( gameState.chars[CHAR_CECILIA].unk_2E - 1 == 4
+         || ( gameState.chars[CHAR_CECILIA].unk_1 & 0x20 ) ) {
         return -1;
     }
     for ( i = 0; i < 64; i++ ) {
         if ( gameState.spells[i] == id
-             && spellDefs[gameState.spells[i]].cost <= gameState.chars[2].mp ) {
+             && spellDefs[gameState.spells[i]].cost <= gameState.chars[CHAR_CECILIA].mp ) {
             slot = i;
         }
     }

@@ -497,13 +497,13 @@ s32 func_8007E554( s32 id )
 
     ctx = btlCtx;
     switch ( id ) {
-    case 1:
+    case CHAR_JACK:
         n = gameState.chars[id].mp;
         if ( D_800D2F08 == 2 && ( ctx->party->unit[id].cmds[1].kind & 0xF ) == 3 ) {
             n -= gameState.fastDraws[ctx->party->unit[id].cmds[1].unk_2].cost;
         }
         break;
-    case 2:
+    case CHAR_CECILIA:
         n = gameState.chars[id].mp;
         if ( D_800D28BC != 0 && ( ctx->party->unit[id].cmds[1].kind & 0xF ) == 3 ) {
             n -= Game_GetSpellDef( ctx->party->unit[id].cmds[1].action )->cost;

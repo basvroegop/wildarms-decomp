@@ -347,7 +347,7 @@ against the character's mp
 */
 s32 func_8009E0B4( s32 i )
 {
-    return gameState.chars[1].mp - gameState.fastDraws[i].cost >= 0;
+    return gameState.chars[CHAR_JACK].mp - gameState.fastDraws[i].cost >= 0;
 }
 
 /*
@@ -359,9 +359,9 @@ Character 1 pays for slot i of its list; 1 when it can still pay for it again
 */
 s32 func_8009E0E0( btlUnit_t *unit, s32 i )
 {
-    gameState.chars[1].mp -= gameState.fastDraws[i].cost;
+    gameState.chars[CHAR_JACK].mp -= gameState.fastDraws[i].cost;
     func_80070160( unit );
-    return gameState.chars[1].mp - gameState.fastDraws[i].cost >= 0;
+    return gameState.chars[CHAR_JACK].mp - gameState.fastDraws[i].cost >= 0;
 }
 
 /*

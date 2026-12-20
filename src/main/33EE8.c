@@ -588,21 +588,21 @@ s32 func_80045954( menuWindow_t *win, s32 slot )
 
     D_800D2D5A = 0;
     switch ( gameState.party.ids[slot] ) {
-    case 0:
+    case CHAR_RUDY:
         for ( i = 0; i < 8; i++ ) {
             D_8010E6C0[i] = gameState.arms[i].id;
             D_80104E00[i] = gameState.arms[i].bullets;
             D_800D2D5A++;
         }
         break;
-    case 1:
+    case CHAR_JACK:
         for ( i = 0; i < 16; i++ ) {
             D_8010E6C0[i] = gameState.fastDraws[i].id;
             D_80104E00[i] = gameState.fastDraws[i].cost;
             D_800D2D5A++;
         }
         break;
-    case 2:
+    case CHAR_CECILIA:
         for ( i = 0; i < 64; i++ ) {
             D_8010E6C0[i] = gameState.spells[i];
             D_80104E00[i] = spellDefs[gameState.spells[i]].cost;
@@ -1469,7 +1469,8 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
                 ch->unk_1 &= e->unk_2.byte[1];
                 result = 1;
             }
-            if ( ( id == 0 || id == 1 || id == 2 ) && ( ch->unk_1 & 0x40 ) ) {
+            if ( ( id == ITEM_HEAL_BERRY || id == ITEM_POTION_BERRY || id == ITEM_MEGA_BERRY )
+                 && ( ch->unk_1 & 0x40 ) ) {
                 continue;
             }
             if ( e->stats[0] != 0 && ch->hp < ch->maxHp ) {
@@ -1918,8 +1919,8 @@ s32 func_80047F74( s32 id )
     s32 ok;
 
     ok = 0;
-    if ( !( gameState.chars[2].unk_1 & 0x30 ) ) {
-        ok = gameState.chars[2].mp - Game_GetSpellDef( id )->cost >= 0;
+    if ( !( gameState.chars[CHAR_CECILIA].unk_1 & 0x30 ) ) {
+        ok = gameState.chars[CHAR_CECILIA].mp - Game_GetSpellDef( id )->cost >= 0;
     }
     return ok;
 }
@@ -1934,8 +1935,8 @@ another
 */
 s32 func_80047FC4( spellDef_t *e )
 {
-    gameState.chars[2].mp -= e->cost;
-    return gameState.chars[2].mp - e->cost >= 0;
+    gameState.chars[CHAR_CECILIA].mp -= e->cost;
+    return gameState.chars[CHAR_CECILIA].mp - e->cost >= 0;
 }
 
 /*
@@ -2015,7 +2016,7 @@ s32 func_80048038( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         unit->stateBits[1] &= e->unk_8[2];
         ctx = btlCtx;
         actor = &ctx->groups.group[ctx->group].unit[ctx->slot];
-        if ( id == 0x24 || id == 0x25 || id == 0x57 ) {
+        if ( id == SPELL_HI_REVIVE || id == SPELL_HI_HEAL || id == SPELL_HI_REMEDY ) {
             result = unit->maxHp - unit->hp;
         } else {
             result = e->unk_8[0] * actor->stats[2];
@@ -2038,18 +2039,20 @@ s32 func_80048038( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         }
         result = 1;
     } else {
-        Game_CalcStats( &gameState.chars[2], -1, -1 );
+        Game_CalcStats( &gameState.chars[CHAR_CECILIA], -1, -1 );
         for ( i = first; i < end; i++ ) {
             ch = &gameState.chars[i];
             if ( ch->unk_1 & ~e->mask ) {
                 ch->unk_1 &= e->mask;
                 result = 1;
             }
-            if ( ( id == 5 || id == 0x25 || id == 0x26 || id == 0x57 ) && ( ch->unk_1 & 0x40 ) ) {
+            if ( ( id == SPELL_HEAL || id == SPELL_HI_HEAL || id == SPELL_REMEDY
+                   || id == SPELL_HI_REMEDY )
+                 && ( ch->unk_1 & 0x40 ) ) {
                 continue;
             }
             if ( e->power != 0 && ch->hp < ch->maxHp ) {
-                if ( id == 0x25 || id == 0x57 ) {
+                if ( id == SPELL_HI_HEAL || id == SPELL_HI_REMEDY ) {
                     result = ch->maxHp - ch->hp;
                 } else {
                     result = e->unk_8[0] * D_801064C0[0][2];
