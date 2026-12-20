@@ -883,7 +883,7 @@ void func_8006DEFC( s16 arg0, s16 arg1 )
 func_8006DF14
 
 The picture for D_800D2EC4 (its entry of 55710's D_800C8BCC). Without flag 0x80 of D_800D2C4E,
-the byte at 0x801F8000; 0xFF and 0xFE pick by D_80133DD8.unk_6 (below 2: by the player's unk_18
+the byte at 0x801F8000; 0xFF and 0xFE pick by gameState.unk_6 (below 2: by the player's unk_18
 low nibble, though pics has eight entries; 0xFE then 11 below 32, else 8 or 9 at random); 0xFF
 from 2 on is 0, and an id past 66 wraps to 0. An int: retail returns the table word and the
 random pick unextended. 0x801F8000 is the buffer 13CAC loads an EXE header into (func_80024F48)
@@ -898,16 +898,16 @@ s32 func_8006DF14( void )
         return *given;
     }
     if ( D_800D2EC4 == 0xFF ) {
-        if ( D_80133DD8.unk_6 >= 2 ) {
+        if ( gameState.unk_6 >= 2 ) {
             return 0;
         }
-        return pics[D_80133DD8.player->attr & 0xF];
+        return pics[gameState.player->attr & 0xF];
     }
     if ( D_800D2EC4 == 0xFE ) {
-        if ( D_80133DD8.unk_6 < 2 ) {
-            return pics[D_80133DD8.player->attr & 0xF];
+        if ( gameState.unk_6 < 2 ) {
+            return pics[gameState.player->attr & 0xF];
         }
-        if ( D_80133DD8.unk_6 < 32 ) {
+        if ( gameState.unk_6 < 32 ) {
             return 11;
         }
         return rand() % 2 + 8;
@@ -2366,7 +2366,7 @@ void func_800711E0( menuPanel_t *panel, u_long *ot, s32 buf )
 
     ctx = D_800D2DB8;
     Menu_SetDrawTarget( ot, panel );
-    order = D_800D2878 >= 0 ? D_800D2878 : D_80134268.unk_1;
+    order = D_800D2878 >= 0 ? D_800D2878 : gameSettings.unk_1;
     last = D_800D2E68 - 1;
     if ( order == 3 || order == 1 ) {
         first = last;
@@ -2412,7 +2412,7 @@ void func_800711E0( menuPanel_t *panel, u_long *ot, s32 buf )
     slot = first;
     for ( i = 0; i < D_800D2E68; i++ ) {
         id = D_80134BD8.ids[slot];
-        ch = &D_80133DD8.chars[id];
+        ch = &gameState.chars[id];
         if ( D_80114CFC[id] == 0 ) {
             D_800D2554.unk_0 = -8;
             colour = func_80045FEC( ch );

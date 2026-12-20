@@ -42,30 +42,30 @@ void func_8002298C( void )
 {
     RECT    rect;
 
-    D_80134268.unk_4 = 5;
-    D_80134268.screenW = SCREEN_W;
-    D_80134268.screenH = SCREEN_H;
-    D_80120240.offsets = D_800C7620;
-    D_80134268.unk_0 = 0;
-    D_80134268.unk_1 = 0;
-    D_80134268.unk_3 = 0;
-    D_80134268.unk_5 = 0;
-    D_80134268.unk_2 = 0;
-    D_80134268.unk_6 = 0;
-    D_80134268.screenX = 0;
-    D_80134268.screenY = 0;
+    gameSettings.unk_4 = 5;
+    gameSettings.screenW = SCREEN_W;
+    gameSettings.screenH = SCREEN_H;
+    viewMotion.offsets = D_800C7620;
+    gameSettings.unk_0 = 0;
+    gameSettings.unk_1 = 0;
+    gameSettings.unk_3 = 0;
+    gameSettings.unk_5 = 0;
+    gameSettings.unk_2 = 0;
+    gameSettings.unk_6 = 0;
+    gameSettings.screenX = 0;
+    gameSettings.screenY = 0;
     SetDefDrawEnv( &D_80104D20[0].draw, 0, 0, SCREEN_W, SCREEN_H );
-    SetDefDrawEnv( &D_80104D20[1].draw, 0, D_80134268.screenH, D_80134268.screenW,
-                   D_80134268.screenH );
-    SetDefDispEnv( &D_80104D20[0].disp, 0, D_80134268.screenH, D_80134268.screenW,
-                   D_80134268.screenH );
-    SetDefDispEnv( &D_80104D20[1].disp, 0, 0, D_80134268.screenW, D_80134268.screenH );
+    SetDefDrawEnv( &D_80104D20[1].draw, 0, gameSettings.screenH, gameSettings.screenW,
+                   gameSettings.screenH );
+    SetDefDispEnv( &D_80104D20[0].disp, 0, gameSettings.screenH, gameSettings.screenW,
+                   gameSettings.screenH );
+    SetDefDispEnv( &D_80104D20[1].disp, 0, 0, gameSettings.screenW, gameSettings.screenH );
     D_80104D20[0].draw.isbg = D_80104D20[1].draw.isbg = 1;
     D_80104D20[0].draw.dtd = D_80104D20[1].draw.dtd = 0;
     D_80104D20[0].disp.screen.y = D_80104D20[1].disp.screen.y = 0;
     D_80104D20[0].disp.screen.x = D_80104D20[1].disp.screen.x = 0;
     D_80104D20[0].disp.screen.w = D_80104D20[1].disp.screen.w = 256;
-    D_80104D20[0].disp.screen.h = D_80104D20[1].disp.screen.h = D_80134268.screenH;
+    D_80104D20[0].disp.screen.h = D_80104D20[1].disp.screen.h = gameSettings.screenH;
     func_80022948( 0, 0, 0 );
     D_800D3024 = 0;
     D_800D300C = 0;
@@ -74,7 +74,7 @@ void func_8002298C( void )
     D_800D3014 = 15;
     D_80104F00.unk_4 = 0;
     D_80104F00.unk_8 = 0;
-    setRECT( &rect, 0, 0, 1024, D_80134268.screenH * 2 );
+    setRECT( &rect, 0, 0, 1024, gameSettings.screenH * 2 );
     ClearImage( &rect, 0, 0, 0 );
     DrawSync( 0 );
 }
@@ -95,22 +95,22 @@ void Fld_SetCullBounds( void )
     s32     left;
     s32     top;
 
-    w = D_800D3064;
-    h = D_800D3066;
+    w = viewW;
+    h = viewH;
     left = -w / 2;
     top = -h / 2;
-    D_800D2FE0 = left - 32;
-    D_800D2FE4 = top - 32;
-    D_800D2FE2 = w / 2 + 32;
-    D_800D2FE8 = h / 2 + 64;
-    D_800D2FE6 = left - 32 + D_8012D288[0].unk_8;
-    D_800D2FF2 = top - 32 + D_8012D288[0].unk_A;
-    D_800D2FF0 = left + 32 + D_8012D288[0].unk_8 + D_8012D288[0].unk_4 * 16;
-    D_800D2FFA = top + 64 + D_8012D288[0].unk_A + D_8012D288[0].unk_6 * 16;
-    D_800D2FF8 = left - 32 + D_8012D288[1].unk_8;
-    D_800D2FFE = top - 32 + D_8012D288[1].unk_A;
-    D_800D2FFC = left + 32 + D_8012D288[1].unk_8 + D_8012D288[1].unk_4 * 16;
-    D_800D3008 = top + 64 + D_8012D288[1].unk_A + D_8012D288[1].unk_6 * 16;
+    cullLeft = left - 32;
+    cullTop = top - 32;
+    cullRight = w / 2 + 32;
+    cullBottom = h / 2 + 64;
+    cullWin0Left = left - 32 + D_8012D288[0].unk_8;
+    cullWin0Top = top - 32 + D_8012D288[0].unk_A;
+    cullWin0Right = left + 32 + D_8012D288[0].unk_8 + D_8012D288[0].unk_4 * 16;
+    cullWin0Bottom = top + 64 + D_8012D288[0].unk_A + D_8012D288[0].unk_6 * 16;
+    cullWin1Left = left - 32 + D_8012D288[1].unk_8;
+    cullWin1Top = top - 32 + D_8012D288[1].unk_A;
+    cullWin1Right = left + 32 + D_8012D288[1].unk_8 + D_8012D288[1].unk_4 * 16;
+    cullWin1Bottom = top + 64 + D_8012D288[1].unk_A + D_8012D288[1].unk_6 * 16;
 }
 
 /*
@@ -128,13 +128,14 @@ void Gfx_SetScreenOffset( void )
 
     if ( ( D_800D2C50 & 0x40000000 )
          || ( ( D_800D2C50 & 0x20000000 ) && D_801136AC[D_800D2C84] == 13 ) ) {
-        SetGeomOffset( D_80134268.screenX + SCREEN_CENTRE_X, D_80134268.screenY + SCREEN_CENTRE_Y );
+        SetGeomOffset( gameSettings.screenX + SCREEN_CENTRE_X,
+                       gameSettings.screenY + SCREEN_CENTRE_Y );
         h = 512;
     } else {
-        x = D_800C7620[D_80120240.shakeX.half.step] + SCREEN_CENTRE_X;
-        y = D_800C7620[D_80120240.shakeY.half.step] + SCREEN_CENTRE_Y;
-        SetGeomOffset( D_80134268.screenX + x, D_80134268.screenY + y );
-        h = D_800D3068;
+        x = D_800C7620[viewMotion.shakeX.half.step] + SCREEN_CENTRE_X;
+        y = D_800C7620[viewMotion.shakeY.half.step] + SCREEN_CENTRE_Y;
+        SetGeomOffset( gameSettings.screenX + x, gameSettings.screenY + y );
+        h = projDist;
     }
     SetGeomScreen( h );
 }
@@ -165,16 +166,16 @@ void func_80022E0C( s32 frame )
     s16 bottom;
     s16 y;
 
-    bottom = D_80134268.screenH - 8;
-    top = D_80134268.screenH * frame + 8;
-    y = D_80134268.screenY + top;
-    D_80120230[0].x = D_80134268.screenX;
-    D_80120230[0].w = D_80134268.screenW - D_80134268.screenX;
-    D_80120230[0].h = bottom - D_80134268.screenY;
+    bottom = gameSettings.screenH - 8;
+    top = gameSettings.screenH * frame + 8;
+    y = gameSettings.screenY + top;
+    D_80120230[0].x = gameSettings.screenX;
+    D_80120230[0].w = gameSettings.screenW - gameSettings.screenX;
+    D_80120230[0].h = bottom - gameSettings.screenY;
     D_80120230[0].y = y;
-    if ( D_80134268.screenX & 0x80000000 ) {
+    if ( gameSettings.screenX & 0x80000000 ) {
         D_80120230[0].x = 0;
-        D_80120230[0].w = D_80134268.screenW + D_80134268.screenX;
+        D_80120230[0].w = gameSettings.screenW + gameSettings.screenX;
     }
     if ( y < top ) {
         D_80120230[0].y = top;

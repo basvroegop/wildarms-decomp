@@ -187,7 +187,7 @@ s32 func_80093834( menuWindow_t *win, u_long *ot )
     for ( i = 0; i < D_800D2E68; i++ ) {
         id = D_80134BD8.ids[i];
         D_800D2554.unk_0 = -8;
-        ch = &D_80133DD8.chars[id];
+        ch = &gameState.chars[id];
         Menu_Printf( 12, i * 21 + 7, func_80045FEC( ch ), 0, "%8s", D_80011ABC[id] );
         D_800D2554.unk_0 = 6;
         Menu_Printf( 24, i * 21 + 20, func_8004600C( ch->hp, ch->maxHp ), 1, "%4d",

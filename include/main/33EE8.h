@@ -55,10 +55,10 @@ extern RECT             *D_800D2F90;        // the text box's panel rects (func_
 extern s32              D_800D2F9C;         // the text box's colour flags
 extern s32              D_800D2FB8;
 // read only by this unit's C so far (owners open: .sbss commons)
-extern s16              D_800D2C4C;         // set to 1 by Fld_SetViewSize
-extern s16              D_800D2C6A;         // the screen's columns + 1 (Fld_SetViewSize)
-extern s16              D_800D2C72;         // its rows + 1
-extern s16              D_800D3052;         // its columns
+extern s16              scaleY;             // set to 1 by Fld_SetViewSize
+extern s16              drawCols;           // the screen's columns + 1 (Fld_SetViewSize)
+extern s16              drawRows;           // its rows + 1
+extern s16              viewCols;           // its columns
 extern s16              D_800D2E5C;         // the menu func_8004EAF0 opens
 extern s16              D_800D2E40;         // .sbss common defined here (func_8004D5FC)
 extern s32              D_800D2E2C;         // indexes D_800C75E8 (func_8004BD4C)
@@ -130,7 +130,7 @@ s32  func_80045FB0( s32 value, s32 max, s32 status );   // 2 when value <= max /
 s32  func_80045FEC( gameChar_t *ch );           // text colour flags for ch
 s32  func_8004600C( s32 value, s32 max );       // text colour of value out of max: 6 at 0, 5 at
                                                 // max, 2 at or below a tenth, else D_800D2558
-s32  func_80046058( s32 id );       // slot of id in D_80133DD8.unk_174, or a free one
+s32  func_80046058( s32 id );       // slot of id in gameState.unk_174, or a free one
 s32  func_800460CC( s32 id );          // how many of entry id the list holds
 s32  func_80046124( s32 id );       // equipment slots holding entry id
 s32  func_80046178( s32 ch, s32 slot, s32 i );

@@ -26,12 +26,12 @@ s32 func_8005AFAC( s32 id )
     ok = 1;
     switch ( id ) {
     case 0x14:
-        if ( D_800D2FB4 == 0 ) {
+        if ( worldMode == 0 ) {
             ok = 0;
         }
         break;
     case 0xF2:
-        if ( !( D_800D2FB4 & 1 ) || D_80133DD8.player->vehicle != 0 ) {
+        if ( !( worldMode & 1 ) || gameState.player->vehicle != 0 ) {
             ok = 0;
         }
         break;
@@ -73,7 +73,7 @@ void func_8005B0B8( menuWindow_t *win )
 func_8005B0E0
 
 Window handler 3 (update): the D_8010E6C0 list. Mode 100 picks an entry, mode 101 picks a
-second one: the same entry is used, another one swaps the two in D_80133DD8.unk_174/unk_274
+second one: the same entry is used, another one swaps the two in gameState.unk_174/unk_274
 ================
 */
 s32 func_8005B0E0( menuWindow_t *win )
@@ -162,12 +162,12 @@ s32 func_8005B0E0( menuWindow_t *win )
                 D_800D2C88 = 1;
                 win->mode = 100;
                 b = win->cursor[1];
-                idB = D_80133DD8.unk_174[b];
-                countB = D_80133DD8.unk_274[b];
-                D_80133DD8.unk_174[b] = D_80133DD8.unk_174[win->cursor[0]];
-                D_80133DD8.unk_274[win->cursor[1]] = D_80133DD8.unk_274[win->cursor[0]];
-                D_80133DD8.unk_174[win->cursor[0]] = idB;
-                D_80133DD8.unk_274[win->cursor[0]] = countB;
+                idB = gameState.unk_174[b];
+                countB = gameState.unk_274[b];
+                gameState.unk_174[b] = gameState.unk_174[win->cursor[0]];
+                gameState.unk_274[win->cursor[1]] = gameState.unk_274[win->cursor[0]];
+                gameState.unk_174[win->cursor[0]] = idB;
+                gameState.unk_274[win->cursor[0]] = countB;
                 refresh = 1;
                 win->cursor[0] = win->cursor[1];
             }
@@ -497,17 +497,17 @@ s32 func_8005BF74( s32 id )
         if ( func_80058A08() == 0 ) {
             ok = 0;
         }
-        if ( D_80133DD8.player->lift.actor != 0 ) {
+        if ( gameState.player->lift.actor != 0 ) {
             ok = 0;
         }
         break;
     case 0x23:
-        if ( D_80133DD8.player->vehicle != 0 ) {
+        if ( gameState.player->vehicle != 0 ) {
             ok = 0;
         }
         break;
     case 0x2F:
-        if ( D_800D2FB4 == 0 || D_80133DD8.player->vehicle != 0 ) {
+        if ( worldMode == 0 || gameState.player->vehicle != 0 ) {
             ok = 0;
         }
         break;
@@ -549,7 +549,7 @@ s32 func_8005C05C( menuWindow_t *win )
         }
         return D_80134BD8.ids[D_800D2C58->slot];
     }
-    return D_80133DD8.party.ids[D_800D2C58->slot];
+    return gameState.party.ids[D_800D2C58->slot];
 }
 
 /*
@@ -575,13 +575,13 @@ void func_8005C130( menuWindow_t *win )
         mode = 201;
     }
     win->mode = mode;
-    win->top = D_800D2C58->unk_14[D_80133DD8.party.ids[D_800D2C58->slot]];
+    win->top = D_800D2C58->unk_14[gameState.party.ids[D_800D2C58->slot]];
     win->cursor[0] = win->cursor[1] =
-        D_800D2C58->unk_1A[D_80133DD8.party.ids[D_800D2C58->slot]];
+        D_800D2C58->unk_1A[gameState.party.ids[D_800D2C58->slot]];
     Menu_OpenWindow( win, D_800DC908, 2 );
     func_80045954( win, D_800D2C58->slot );
     D_800D2F88 = D_800D2E94 = ( win->panel.rect.h - 48 ) / 12 * scale;
-    func_8005C054( D_80133DD8.party.ids[D_800D2C58->slot], win->cursor[0] );
+    func_8005C054( gameState.party.ids[D_800D2C58->slot], win->cursor[0] );
 }
 
 /*
@@ -603,7 +603,7 @@ func_8005C2A0
 
 Window handler 3 (update): the list of the current character (D_8010E6C0 view). Mode 200 picks
 an entry, mode 201 picks a second one: the same entry is used, another one swaps the two in
-the character's list in D_80133DD8
+the character's list in gameState
 ================
 */
 s32 func_8005C2A0( menuWindow_t *win )
@@ -630,7 +630,7 @@ s32 func_8005C2A0( menuWindow_t *win )
     // R36: declared, unused
     RECT rect;
 
-    game = &D_80133DD8;
+    game = &gameState;
     refresh = 0;
     cursor = -1;
     changed = 0;
@@ -668,10 +668,10 @@ s32 func_8005C2A0( menuWindow_t *win )
             break;
         case 5:
             D_800D2C58->slot = Menu_NextIndex( D_800D2C58->slot, D_800D2E68 );
-            win->top = D_800D2C58->unk_14[D_80133DD8.party.ids[D_800D2C58->slot]];
-            win->cursor[0] = D_800D2C58->unk_1A[D_80133DD8.party.ids[D_800D2C58->slot]];
+            win->top = D_800D2C58->unk_14[gameState.party.ids[D_800D2C58->slot]];
+            win->cursor[0] = D_800D2C58->unk_1A[gameState.party.ids[D_800D2C58->slot]];
             scale = 1;
-            if ( D_80133DD8.party.ids[D_800D2C58->slot] != 0 ) {
+            if ( gameState.party.ids[D_800D2C58->slot] != 0 ) {
                 scale = 2;
             }
             refresh = 1;
@@ -679,10 +679,10 @@ s32 func_8005C2A0( menuWindow_t *win )
             break;
         case 6:
             D_800D2C58->slot = Menu_PrevIndex( D_800D2C58->slot, D_800D2E68 );
-            win->top = D_800D2C58->unk_14[D_80133DD8.party.ids[D_800D2C58->slot]];
-            win->cursor[0] = D_800D2C58->unk_1A[D_80133DD8.party.ids[D_800D2C58->slot]];
+            win->top = D_800D2C58->unk_14[gameState.party.ids[D_800D2C58->slot]];
+            win->cursor[0] = D_800D2C58->unk_1A[gameState.party.ids[D_800D2C58->slot]];
             scale = 1;
-            if ( D_80133DD8.party.ids[D_800D2C58->slot] != 0 ) {
+            if ( gameState.party.ids[D_800D2C58->slot] != 0 ) {
                 scale = 2;
             }
             refresh = 1;
@@ -808,7 +808,7 @@ s32 func_8005C2A0( menuWindow_t *win )
 // RECT above). Retail reads unk_24[0] ahead of the tmp store, which sched.c only allows when that
 // store is not a struct/union MEM (true_dependence: MEM_IN_STRUCT_P); `*(u8 *)&tmp` there gives
 // retail's schedule (a cast-pun, not source). Retail also adds index + base for unk_3C4 (ours
-// base + index); D_80133DD8.unk_3C4 instead of game-> is worse. Open: the case-2 spelling.
+// base + index); gameState.unk_3C4 instead of game-> is worse. Open: the case-2 spelling.
 // Lane 45: permuter control (15 min): only fake states (do/while, a changed swap) at 585-660.
 // Lane near-55 (make why): a schedule, not registers. Block-scoped temps per case (no union) keep
 // the frame (2.7 shares the slot at 0x20), but a u8 (or u8[1]) tmp in case 2 goes to a register
@@ -850,7 +850,7 @@ s32 func_8005CA40( menuWindow_t *win, s32 index, s32 value )
         ok = 1;
         if ( !( win->flags & 0x8000 ) ) {
             ok = 0;
-            if ( D_80133DD8.party.ids[D_800D2C58->slot] == 2 ) {
+            if ( gameState.party.ids[D_800D2C58->slot] == 2 ) {
                 ok = func_80047F00( id );
                 if ( ok != 0 ) {
                     if ( func_80047F74( id ) == 0 ) {

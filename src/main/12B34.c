@@ -196,13 +196,13 @@ void func_8002423C( void )
 ================
 func_8002425C
 
-Seeks to the 0x91000-byte block of D_80133DD8.unk_6 in file D_800D2EB8
+Seeks to the 0x91000-byte block of gameState.unk_6 in file D_800D2EB8
 ================
 */
 void func_8002425C( void )
 {
     if ( D_800D2C4E & 0x80 ) {
-        func_800234C0( D_800D2EB8, D_80133DD8.unk_6 * 0x91000 );
+        func_800234C0( D_800D2EB8, gameState.unk_6 * 0x91000 );
     }
 }
 
@@ -235,7 +235,7 @@ Seeks to 0x15000 bytes into the block of func_8002425C
 void func_80024560( void )
 {
     if ( D_800D2C4E & 0x80 ) {
-        func_800234C0( D_800D2EB8, D_80133DD8.unk_6 * 0x91000 + 0x15000 );
+        func_800234C0( D_800D2EB8, gameState.unk_6 * 0x91000 + 0x15000 );
     }
 }
 
@@ -296,7 +296,7 @@ void func_800247AC( s32 arg0 )
         func_80062C44();
         func_80062B40( 7, 0 );
     }
-    func_800628F0( D_80134268.unk_0 );
+    func_800628F0( gameSettings.unk_0 );
 }
 
 /*

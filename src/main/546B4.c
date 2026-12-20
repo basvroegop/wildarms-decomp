@@ -35,8 +35,8 @@ MATRIX D_800DCA08;
 
 // .sbss commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2)
 u8 D_800D2C94;
-s16 D_800D2FB6;
-s16 D_800D2FC0;
+s16 worldRegion;
+s16 currentRect;
 
 /*
 ================
@@ -118,7 +118,7 @@ void func_800653E0( void )
     } else if ( p->unk_0 & 2 ) {
         p->unk_0 = 5;
     } else {
-        func_8003296C( &D_80133DD8 );
+        func_8003296C( &gameState );
         if ( D_8010E158 != 0 ) {
             func_800641E0( D_8010E158 | 0x40000 );
         } else {
@@ -148,7 +148,7 @@ func_800654E0
 
 While D_800E10F8.unk_1 is set and the map has tables at D_8012D108.unk_74: takes the record of
 the party leader's place into D_8012D108.unk_78 (on the world map that of the first region of
-unk_7C it stands in, D_800D2FB6; elsewhere that of rectangle D_800D2FC0), counts its list into
+unk_7C it stands in, worldRegion; elsewhere that of rectangle currentRect), counts its list into
 D_800E10F8.unk_6 and clears unk_1
 ================
 */
@@ -164,22 +164,22 @@ void func_800654E0( void )
         return;
     }
     if ( D_8012D108.unk_74.unk_0 != NULL ) {
-        if ( D_800D2FB4 ) {
-            region = D_8012D108.unk_7C[D_80133DD8.player->vehicle != 0];
-            D_800D2FB6 = 0;
-            x = D_80133DD8.leader->body.x >> 4;
-            z = D_80133DD8.leader->body.z >> 4;
+        if ( worldMode ) {
+            region = D_8012D108.unk_7C[gameState.player->vehicle != 0];
+            worldRegion = 0;
+            x = gameState.leader->body.x >> 4;
+            z = gameState.leader->body.z >> 4;
             while ( x < region->unk_0 || region->unk_2 < x || z < region->unk_1
                     || region->unk_3 < z ) {
-                D_800D2FB6++;
+                worldRegion++;
                 region++;
             }
             D_8012D108.unk_78 =
-                D_8012D108.unk_74.unk_1[D_80133DD8.player->vehicle != 0][D_800D2FB6];
+                D_8012D108.unk_74.unk_1[gameState.player->vehicle != 0][worldRegion];
             for ( p->unk_6 = 0; D_8012D108.unk_78->unk_2[p->unk_6] != -1; p->unk_6++ ) {
             }
         } else {
-            D_8012D108.unk_78 = D_8012D108.unk_74.unk_0[D_800D2FC0];
+            D_8012D108.unk_78 = D_8012D108.unk_74.unk_0[currentRect];
             for ( p->unk_6 = 0; D_8012D108.unk_78->unk_2[p->unk_6] != -1; p->unk_6++ ) {
             }
         }
@@ -215,7 +215,7 @@ void func_800656DC( s16 arg0, s16 arg1, u8 arg2, s32 arg3, s32 arg4 )
 ================
 func_800657C8
 
-The value unk_19 of the current map record D_800D2FC0, or 0 while anything else runs: a battle,
+The value unk_19 of the current map record currentRect, or 0 while anything else runs: a battle,
 a menu, a message, an effect, a script or the start of D_800E10F8
 ================
 */
@@ -229,10 +229,10 @@ s32 func_800657C8( void )
     if ( D_800D2C38 != 0 || D_800D2C7C != 0 || D_800D2638 != 0 || func_8004CF6C() >= 0
          || D_8010DFB8.unk_D4 != 0 || D_800D2C94 == 0 || D_800D2EBE != 0
          || ( D_800D25FA | D_800D25FC ) != 0 || D_800D2D3C != 0 || D_800D2620 != 0
-         || D_800E10F8.unk_0 != 0 || ( D_80133DD8.leader->body.flags & 0x80 ) ) {
+         || D_800E10F8.unk_0 != 0 || ( gameState.leader->body.flags & 0x80 ) ) {
         return 0;
     }
-    p = D_80133DD8.player;
+    p = gameState.player;
     if ( p->knock.state != 0 || p->unk_7C != 0 || p->mode.state != 0 || p->unk_E0 != 0 ) {
         return 0;
     }
@@ -242,14 +242,14 @@ s32 func_800657C8( void )
     if ( p->vehicle != 0 && p->vehicleKind > 0 ) {
         return 0;
     }
-    return Fld_GetRect( D_800D2FC0 )->unk_19;
+    return Fld_GetRect( currentRect )->unk_19;
 }
 
 /*
 ================
 func_800659B0
 
-Steps D_800E10F8 each frame: counts the distance walked (D_80133DD8.player's stepX, stepZ) and,
+Steps D_800E10F8 each frame: counts the distance walked (gameState.player's stepX, stepZ) and,
 past 1000 weighted steps, starts a random one at 1 in 128
 ================
 */
@@ -261,7 +261,7 @@ void func_800659B0( void )
     s32                 dy;
     s32                 steps;
 
-    if ( D_800D2FB4 ) {
+    if ( worldMode ) {
         D_800E10F8.unk_1 = 1;
     }
     func_800654E0();
@@ -271,7 +271,7 @@ void func_800659B0( void )
     if ( func_800657C8() == 0 || ( D_800D2C4E & 0x22 ) ) {
         return;
     }
-    pl = D_80133DD8.player;
+    pl = gameState.player;
     p = &D_800E10F8;
     dx = abs( pl->stepX );
     dy = abs( pl->stepZ );

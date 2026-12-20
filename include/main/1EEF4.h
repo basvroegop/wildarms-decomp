@@ -52,7 +52,7 @@ extern s32              D_8010E150;         // set to -1 by Fld_SetLeader (also 
 // The three 8-byte records at D_80011A94: where each character starts a new game
 // (func_80030058; placeholder names, R7)
 typedef struct {
-    s16 unk_0;                      // to D_80133DD8.unk_434
+    s16 unk_0;                      // to gameState.unk_434
     u16 unk_2;                      // x
     u16 unk_4;                      // z
     s16 unk_6;                      // direction
@@ -73,7 +73,7 @@ void func_8003000C( void );
 void func_80030058( void );
 s32  func_8003050C( s32 id );
 void Fld_SetLeader( s32 id );       // makes id the current D_800D3038
-void func_80030964( s32 ch, s32 tool );     // sets D_80133DD8.chars[ch].unk_0
+void func_80030964( s32 ch, s32 tool );     // sets gameState.chars[ch].unk_0
 void func_800309A0( s32 n );
 void Fld_Init( s32 mode );
 s32  func_80030ED8( void );

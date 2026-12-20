@@ -1210,6 +1210,46 @@ D_800D29B4 = 0x800D29B4; // type:RECT size:0x8
 // the overlays (ut0 func_801B9E5C) link it. No size: main's asm keeps its own labels
 D_80104F00 = 0x80104F00;
 
+// ===== Game globals with invented names (R7) =====
+// Names from what the code does, not from evidence in the binary (there are no symbols); no size,
+// so that the asm keeps its labels inside the objects. lowerCamel without prefix (AGENTS.md, Naamgeving)
+gameState = 0x80133DD8;
+fldPlayer = 0x80132308;
+gameSettings = 0x80134268;
+fldView = 0x8012CD38;
+viewMotion = 0x80120240;
+viewW = 0x800D3064;
+viewH = 0x800D3066;
+viewCols = 0x800D3052;
+viewRows = 0x800D3058;
+drawCols = 0x800D2C6A;
+drawRows = 0x800D2C72;
+gridCols = 0x800D2C70;
+gridRows = 0x800D2C78;
+scaleX = 0x800D2C48;
+scaleY = 0x800D2C4C;
+projDist = 0x800D3068;
+scrollBounds = 0x800D2E88;
+cullLeft = 0x800D2FE0;
+cullRight = 0x800D2FE2;
+cullTop = 0x800D2FE4;
+cullBottom = 0x800D2FE8;
+cullWin0Left = 0x800D2FE6;
+cullWin0Right = 0x800D2FF0;
+cullWin0Top = 0x800D2FF2;
+cullWin0Bottom = 0x800D2FFA;
+cullWin1Left = 0x800D2FF8;
+cullWin1Right = 0x800D2FFC;
+cullWin1Top = 0x800D2FFE;
+cullWin1Bottom = 0x800D3008;
+fldLayers = 0x80120280;
+layerBorders = 0x80104748;
+layerGrids = 0x801136C0;
+layerPoints = 0x800E05F0;
+worldMode = 0x800D2FB4;
+worldRegion = 0x800D2FB6;
+currentRect = 0x800D2FC0;
+
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
 // system of 41554 (Menu_*, include/main/menu_window.h) and the main menu helpers of 472B0.

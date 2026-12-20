@@ -29,30 +29,30 @@ extern volatile s32     D_800D3024;         // VSync mode of the main loop; vola
 // The field view's size in pixels (33EE8's Fld_SetViewSize: FLD_VIEW_COLS x FLD_VIEW_ROWS tiles,
 // 320 x 224, or FLD_VIEW_COLS_LARGE x FLD_VIEW_ROWS_LARGE, 400 x 320). The camera keeps the party
 // leader at its centre: a layer's scroll is the leader's place less half of it (Fld_PlaceLayer),
-// and every place is drawn at its offset from the centre, place - scroll - D_800D3064 / 2, times
-// the scale D_800D2C48 in x (10770.h) and D_800D2C4C in y (2D704's Fld_PlaceAnim). Fld_ScrollView
-// (1EEF4) keeps the view inside the rectangle's bounds D_800D2E88 by it, and Fld_EnterRect makes
+// and every place is drawn at its offset from the centre, place - scroll - viewW / 2, times
+// the scale scaleX in x (10770.h) and scaleY in y (2D704's Fld_PlaceAnim). Fld_ScrollView
+// (1EEF4) keeps the view inside the rectangle's bounds scrollBounds by it, and Fld_EnterRect makes
 // those bounds at least this big. 13CAC reads both signed
-extern s16              D_800D3064;         // width
-extern s16              D_800D3066;         // height
+extern s16              viewW;              // width
+extern s16              viewH;              // height
 // The cull bounds (Fld_SetCullBounds): the view's edges around its centre, 32 pixels out (64 at
 // the bottom), and the same for the two D_8012D288 windows. 281D4's Fld_ActorWander stops an actor
 // that would wander out of them, and its actor loop Fld_UpdateActors tests the actors against them
-extern s16              D_800D2FE0;         // the view: left
-extern s16              D_800D2FE2;         // right
-extern s16              D_800D2FE4;         // top
-extern s16              D_800D2FE8;         // bottom
-extern s16              D_800D2FE6;         // window 0: left
-extern s16              D_800D2FF0;         // right
-extern s16              D_800D2FF2;         // top
-extern s16              D_800D2FFA;         // bottom
-extern s16              D_800D2FF8;         // window 1: left
-extern s16              D_800D2FFC;         // right
-extern s16              D_800D2FFE;         // top
-extern s16              D_800D3008;         // bottom
+extern s16              cullLeft;           // the view: left
+extern s16              cullRight;          // right
+extern s16              cullTop;            // top
+extern s16              cullBottom;         // bottom
+extern s16              cullWin0Left;       // window 0: left
+extern s16              cullWin0Right;      // right
+extern s16              cullWin0Top;        // top
+extern s16              cullWin0Bottom;     // bottom
+extern s16              cullWin1Left;       // window 1: left
+extern s16              cullWin1Right;      // right
+extern s16              cullWin1Top;        // top
+extern s16              cullWin1Bottom;     // bottom
 extern s16              D_800D2C84;         // indexes D_801136AC
 extern s32              D_801136AC[];       // 13: the geometry offset is not shaken
-extern s16              D_800D3068;         // GTE projection distance (Fld_SetViewSize: 0x200, the
+extern s16              projDist;           // GTE projection distance (Fld_SetViewSize: 0x200, the
                                             // large layout 0x80; Gfx_SetScreenOffset)
 
 //

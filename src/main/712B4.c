@@ -873,7 +873,7 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         switch ( unit->unk_18D ) {
         case 0:
             unit->unk_18D++;
-            if ( D_80133DD8.unk_3A4[unit->unk_128->unk_2].unk_0 >= 0x10 ) {
+            if ( gameState.unk_3A4[unit->unk_128->unk_2].unk_0 >= 0x10 ) {
                 if ( !func_8006FFB4( unit->unk_128->unk_1 ) ) {
                     goto miss;
                 }
@@ -893,12 +893,12 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                     }
                 }
             } else {
-                kind = D_80133DD8.unk_3A4[unit->unk_128->unk_2].unk_0;
+                kind = gameState.unk_3A4[unit->unk_128->unk_2].unk_0;
             }
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
             func_8007D660( 0x24, 0, ctx->unk_30, kind, 0, 0, 0 );
             D_80104C88.unk_24 = 20;
-            D_80133DD8.unk_3A4[unit->unk_128->unk_2].unk_0 &= 0xF;
+            gameState.unk_3A4[unit->unk_128->unk_2].unk_0 &= 0xF;
             unit->unk_128->unk_1 &= 0xF;
             break;
         miss:
@@ -915,7 +915,7 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         case 1:
             if ( D_80104C88.unk_0 == 0 ) {
                 func_80071740( (s32)ctx, 1, unit->unk_128->unk_1, 2 );
-                if ( D_80133DD8.chars[1].mp - D_80133DD8.unk_3A4[unit->unk_128->unk_2].unk_1 < 0 ) {
+                if ( gameState.chars[1].mp - gameState.unk_3A4[unit->unk_128->unk_2].unk_1 < 0 ) {
                     sound = 0x42;
                 } else if ( func_800705D0( unit->unk_1D, 2 ) ) {
                     sound = 0x43;
@@ -987,7 +987,7 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 if ( unit->unk_F9 != 1 || unit->unk_0 != 2 ) {
                     id = func_800705D0( unit->unk_1D, 41 ) ? 0x36 : unit->unk_128->unk_1;
                     cost = D_800173E4[id].unk_1;
-                    if ( D_80133DD8.chars[2].mp - cost < 0 ) {
+                    if ( gameState.chars[2].mp - cost < 0 ) {
                         unit->unk_18D++;
                         // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list
                         func_8007D660( 0x42, 0, 0, 0, 0, 0 );
@@ -1177,7 +1177,7 @@ func_8007D660 effect 0x38 and func_800808E0. Step 1 waits for func_8007BD28, the
 func_8006D290, the entry's sound and a fade to its colour (func_80088728). Step 2 waits for the
 screen (func_80069604), step 3 loads kind 4 (func_80069CE0) and copies the kind-6 file table
 over the kind-1 one, step 4 loads the model of record 11 (D_800C9564) and step 5 ends the
-command with the side view turned off (D_80134268.unk_1 to D_800D2878)
+command with the side view turned off (gameSettings.unk_1 to D_800D2878)
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -1243,8 +1243,8 @@ s32 func_80084A88( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     case 5:
         unit->unk_18E = 18;
         unit->unk_18D = 0;
-        D_800D2878 = D_80134268.unk_1;
-        D_80134268.unk_1 = 0;
+        D_800D2878 = gameSettings.unk_1;
+        gameSettings.unk_1 = 0;
         break;
     }
 }
@@ -1311,7 +1311,7 @@ s32 func_80084DD4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         func_8006D290( 1, ctx );
         ctx->unk_7024.unk_E4[0] = 1;
         ctx->unk_7024.unk_E4[1] = 1;
-        D_80134268.unk_1 = D_800D2878;
+        gameSettings.unk_1 = D_800D2878;
         D_800D2878 = -1;
         break;
     case 103:

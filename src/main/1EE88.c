@@ -20,7 +20,7 @@ void func_8002FAA8( void )
 
     D_80011420.unk_60 = 0;
     for ( i = 1; i >= 0; i-- ) {
-        D_80011420.unk_1C[i] = &D_80120280[i];
+        D_80011420.unk_1C[i] = &fldLayers[i];
     }
     if ( D_8012D108.unk_4C != NULL ) {
         for ( rec = D_800D2D38, i = 0; i < 32; i++, rec++ ) {

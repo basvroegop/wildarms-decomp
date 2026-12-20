@@ -105,8 +105,8 @@ typedef struct {
     char                unk_F14[0x580];     // the item names (D_80016524)
     char                unk_1494[0x16];     // D_80015DD0[7]
     u8                  unk_14AA[0x2];
-    u_long              unk_14AC[0x11F];    // D_80133DD8, the game state
-    u_long              unk_1928[4];        // D_80134268, the settings
+    u_long              unk_14AC[0x11F];    // gameState, the game state
+    u_long              unk_1928[4];        // gameSettings, the settings
     s32                 unk_1938[40];       // D_80104570
     u_long              unk_19D8[0x80];     // D_8010DFB8
     s32                 unk_1BD8[20][2];    // D_800C7654

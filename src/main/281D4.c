@@ -304,10 +304,10 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 )
                 reset = -1;
             }
             if ( reset ) {
-                func_80033AF4( &D_80133DD8 );
+                func_80033AF4( &gameState );
                 func_800502E0( 0 );
-                D_80133DD8.leader->touched = D_80133DD8.leader->unk_2A =
-                    D_80133DD8.leader->unk_2C = 0;
+                gameState.leader->touched = gameState.leader->unk_2A =
+                    gameState.leader->unk_2C = 0;
             }
         }
         if ( ( lead->body.flags & 0x80 ) && mode == 3 ) {
@@ -572,7 +572,7 @@ s32 Fld_SetupActor( fldActor_t *actor, s32 x, s32 z, unkActorKind_t *kind,
     actor->unk_84 = 0;
     actor->unk_86 = actor->unk_88 = 0x1000;
     actor->unk_78 = actor->unk_7A = 0;
-    actor->layer = &D_80120280[actor->body.layer / 2];
+    actor->layer = &fldLayers[actor->body.layer / 2];
     if ( actor->body.layer / 2 != 0 ) {
         i = Fld_FindRect( actor->body.x, actor->body.z, NULL );
         if ( i != 0 ) {
@@ -622,7 +622,7 @@ s32 Fld_SetupActor( fldActor_t *actor, s32 x, s32 z, unkActorKind_t *kind,
             actor->body.flags = 0;
         }
     }
-    if ( D_800D2FB4 ) {
+    if ( worldMode ) {
         actor->unk_7C = actor->unk_80 = 0xC00;
         actor->body.flags |= 0x40;
     }
@@ -675,7 +675,7 @@ Fld_PlaceVehicle
 Places the actor of vehicle v: the one already set up with its id (Fld_FindVehicle), or a new
 one at the end of D_80120350 from the vehicles' kind record and definition (D_80019B80[v + 1],
 D_80019B34[v + 1]) facing the vehicle's direction; then moves it to the vehicle's place
-(D_80133DD8.vehicles[v]) and sets its body flag 0x2
+(gameState.vehicles[v]) and sets its body flag 0x2
 ================
 */
 void Fld_PlaceVehicle( s32 v )
@@ -689,13 +689,13 @@ void Fld_PlaceVehicle( s32 v )
         actor = Fld_GetActor( i );
     } else {
         i = D_800D2D1C;
-        D_80019B80[v + 1].unk_7 = D_80133DD8.vehicles[v].dir;
+        D_80019B80[v + 1].unk_7 = gameState.vehicles[v].dir;
         actor = Fld_GetActor( D_800D2D1C );
         D_800D2D1C = Fld_SetupActor( actor, 0x60, 0x27, &D_80019B80[v + 1], &D_80019B34[v + 1] );
     }
-    actor->body.x = D_80133DD8.vehicles[v].x;
-    actor->body.z = D_80133DD8.vehicles[v].z;
-    actor->body.dir = actor->body.facing = D_80133DD8.vehicles[v].dir;
+    actor->body.x = gameState.vehicles[v].x;
+    actor->body.z = gameState.vehicles[v].z;
+    actor->body.dir = actor->body.facing = gameState.vehicles[v].dir;
     D_80120350[i].body.flags |= 2;
 }
 
@@ -724,7 +724,7 @@ void func_8003A998( s32 id )
 Fld_PlaceActors
 
 Places the map's actors: the spawn records of file 0xCC in set 0, first those whose definition
-has flag 0x1, then the others; with D_800D2FB4 bit 0 the party (Fld_PlaceVehicle); then each
+has flag 0x1, then the others; with worldMode bit 0 the party (Fld_PlaceVehicle); then each
 character outside the party that stands on this map, as its kind of D_8012D108.unk_28, with
 the D_8012D288 windows centred on the first two of them
 ================
@@ -764,43 +764,43 @@ void Fld_PlaceActors( void )
             actor++;
         }
     }
-    if ( D_800D2FB4 & 0x1 ) {
+    if ( worldMode & 0x1 ) {
         for ( i = 0; i < 3; i++ ) {
-            if ( D_80133DD8.vehicles[i].placed ) {
+            if ( gameState.vehicles[i].placed ) {
                 Fld_PlaceVehicle( i );
             }
         }
     }
     n = 0;
     for ( i = 0; i < 3; i++ ) {
-        if ( func_8003050C( i ) == 0 && D_80133DD8.unk_434[i] == D_80133DD8.unk_6
-             && D_80133DD8.unk_43A[i] != 1 ) {
+        if ( func_8003050C( i ) == 0 && gameState.unk_434[i] == gameState.unk_6
+             && gameState.unk_43A[i] != 1 ) {
             actor = Fld_GetActor( D_800D2D1C );
             D_800D2D1C = Fld_SetupActorKind( actor, 0, 0, D_8012D108.unk_28->unk_6[i] );
-            actor->body.x = D_80133DD8.places[i].body.x;
-            actor->body.z = D_80133DD8.places[i].body.z;
-            actor->body.dir = actor->body.facing = D_80133DD8.places[i].body.dir;
+            actor->body.x = gameState.places[i].body.x;
+            actor->body.z = gameState.places[i].body.z;
+            actor->body.dir = actor->body.facing = gameState.places[i].body.dir;
             if ( D_8012D108.unk_28->unk_9 != 0 ) {
                 win = &D_8012D288[n];
                 win->unk_0 = actor->body.x / 16 - win->unk_4 / 2;
                 win->unk_2 = actor->body.z / 16 - win->unk_6 / 2;
-                D_80120280[1].flags |= LAYERF_DRAWN;
+                fldLayers[1].flags |= LAYERF_DRAWN;
                 switch ( n ) {
                 case 0:
                     n = 1;
-                    D_80120280[1].flags |= LAYERF_WINDOW0;
+                    fldLayers[1].flags |= LAYERF_WINDOW0;
                     actor->body.flags |= 0x40000;
                     break;
                 case 1:
-                    D_80120280[1].flags |= LAYERF_WINDOW1;
+                    fldLayers[1].flags |= LAYERF_WINDOW1;
                     actor->body.flags |= 0x80000;
                     break;
                 }
             }
         }
     }
-    if ( D_80120280[1].flags & LAYERF_WINDOWS ) {
-        Fld_RedrawWindows( &D_80120280[1] );
+    if ( fldLayers[1].flags & LAYERF_WINDOWS ) {
+        Fld_RedrawWindows( &fldLayers[1] );
     }
 }
 
@@ -1095,7 +1095,7 @@ void func_8003B418( s32 id, s32 flags )
 ================
 func_8003B528
 
-Clears flags of the actor; clearing 0x2 also drops its 0x40000 / 0x80000 bits from D_80120280[1].
+Clears flags of the actor; clearing 0x2 also drops its 0x40000 / 0x80000 bits from fldLayers[1].
 ================
 */
 void func_8003B528( s32 id, s32 flags )
@@ -1104,12 +1104,12 @@ void func_8003B528( s32 id, s32 flags )
         D_80120350[id].body.flags &= ~flags;
         if ( ( flags & 2 ) && ( D_80120350[id].body.flags & 0xC0000 ) ) {
             if ( D_80120350[id].body.flags & 0x40000 ) {
-                D_80120280[1].flags &= ~LAYERF_WINDOW0;
+                fldLayers[1].flags &= ~LAYERF_WINDOW0;
             }
             if ( D_80120350[id].body.flags & 0x80000 ) {
-                D_80120280[1].flags &= ~LAYERF_WINDOW1;
+                fldLayers[1].flags &= ~LAYERF_WINDOW1;
             }
-            Fld_RedrawWindows( &D_80120280[1] );
+            Fld_RedrawWindows( &fldLayers[1] );
         }
     }
 }
@@ -1119,7 +1119,7 @@ void func_8003B528( s32 id, s32 flags )
 Fld_PlaceActor
 
 Places an actor; -1 leaves a value as it is. dir is one of 8 (-2: none, -3: 4), layer also
-picks the D_80120280 record, and state is not set over state 4. A moved actor is tested
+picks the fldLayers record, and state is not set over state 4. A moved actor is tested
 against the current area (func_8003B068).
 ================
 */
@@ -1150,7 +1150,7 @@ void Fld_PlaceActor( s32 id, s32 x, s32 z, s16 dir, s16 layer, s16 arg5, s16 sta
         }
         if ( layer != -1 ) {
             actor->body.layer = layer;
-            actor->layer = &D_80120280[layer / 2];
+            actor->layer = &fldLayers[layer / 2];
         }
         if ( arg5 != -1 ) {
             actor->body.speed = arg5;
@@ -1331,7 +1331,7 @@ void func_8003BADC( fldActor_t *actor )
 func_8003BB38
 
 Turns the actor (Fld_FaceActor) to its direction; one with unk_64 set and no flag 0x400 faces
-away from the player's direction (D_80133DD8.player->dir, one of 24) instead.
+away from the player's direction (gameState.player->dir, one of 24) instead.
 ================
 */
 void func_8003BB38( fldActor_t *actor )
@@ -1339,7 +1339,7 @@ void func_8003BB38( fldActor_t *actor )
     if ( actor->held != 0 && !( actor->flags & 0x400 ) ) {
         if ( actor->body.dir >= 0 && actor->anim.entry >= 0 && !( actor->flags & 1 ) ) {
             if ( actor->body.facing >= 0 ) {
-                actor->body.facing = ( D_80133DD8.player->dir + 12 ) % 24;
+                actor->body.facing = ( gameState.player->dir + 12 ) % 24;
             }
             Fld_FaceActor( actor, 0 );
         }
@@ -1378,7 +1378,7 @@ void Fld_ActorWander( fldActor_t *actor )
         actor->stepX = 0;
         actor->stepZ = 0;
         if ( !( actor->flags & 0x400 ) && actor->body.dir >= 0 && !( actor->flags & 0x1 ) ) {
-            dir = ( D_80133DD8.player->dir + 12 ) % 24;
+            dir = ( gameState.player->dir + 12 ) % 24;
             actor->body.dir = dir;
             if ( actor->body.facing >= 0 ) {
                 actor->body.facing = dir;
@@ -1418,55 +1418,57 @@ void Fld_ActorWander( fldActor_t *actor )
     place.body.x = actor->body.x + actor->stepX;
     place.body.z = actor->body.z + actor->stepZ;
     if ( actor->anim.flags & 0x2 ) {
-        if ( D_800D2FB4 ) {
+        if ( worldMode ) {
             sx = ( ( ( place.body.x - actor->layer->scrollX ) & FLD_WORLD_MASK )
-                - D_800D3064 / 2 ) * D_800D2C48;
+                - viewW / 2 ) * scaleX;
         } else {
-            sx = ( place.body.x - actor->layer->scrollX - D_800D3064 / 2 ) * D_800D2C48;
+            sx = ( place.body.x - actor->layer->scrollX - viewW / 2 ) * scaleX;
         }
     } else {
         // times the scale and back again, as retail does (mult, then div by the same value)
-        xscale = D_800D2C48;
-        if ( D_800D2FB4 ) {
+        xscale = scaleX;
+        if ( worldMode ) {
             sx = ( ( ( place.body.x - actor->layer->scrollX ) & FLD_WORLD_MASK )
-                - D_800D3064 / 2 ) * xscale / xscale;
+                - viewW / 2 ) * xscale / xscale;
         } else {
-            sx = ( place.body.x - actor->layer->scrollX - D_800D3064 / 2 ) * xscale / xscale;
+            sx = ( place.body.x - actor->layer->scrollX - viewW / 2 ) * xscale / xscale;
         }
     }
-    scale = D_800D2C4C;
-    if ( D_800D2FB4 ) {
-        if ( D_800D2FB4 & WORLDF_FLYING ) {
+    scale = scaleY;
+    if ( worldMode ) {
+        if ( worldMode & WORLDF_FLYING ) {
             y = ( ( place.body.z - actor->layer->scrollY ) & FLD_WORLD_MASK )
-                * ( 0x400 / D_800D3058 ) / 16;
-            sy = ( -rsin( 0x400 - y ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale;
+                * ( 0x400 / viewRows ) / 16;
+            sy = ( -rsin( 0x400 - y ) * viewH / 4096 + viewH / 2 - 24 ) * scale;
         } else {
             sy = ( ( ( place.body.z - actor->layer->scrollY ) & FLD_WORLD_MASK )
-                - D_800D3066 / 2 ) * scale;
+                - viewH / 2 ) * scale;
         }
     } else {
-        sy = ( place.body.z - actor->layer->scrollY - D_800D3066 / 2 ) * scale;
+        sy = ( place.body.z - actor->layer->scrollY - viewH / 2 ) * scale;
     }
-    if ( D_800D2FE0 < sx && sx < D_800D2FE2 && D_800D2FE4 < sy && sy < D_800D2FE8 ) {
+    if ( cullLeft < sx && sx < cullRight && cullTop < sy && sy < cullBottom ) {
         return;
     }
-    if ( D_800D2D8C != 0 && ( D_80120280[1].flags & LAYERF_WINDOWS ) ) {
+    if ( D_800D2D8C != 0 && ( fldLayers[1].flags & LAYERF_WINDOWS ) ) {
         in = 0;
-        if ( D_80120280[1].flags & LAYERF_WINDOW0 ) {
+        if ( fldLayers[1].flags & LAYERF_WINDOW0 ) {
             sx = place.body.x - D_8012D288[0].unk_0 * 16 + D_8012D288[0].unk_8
-                - D_800D3064 / 2;
+                - viewW / 2;
             sy = place.body.z - D_8012D288[0].unk_2 * 16 - 8 + D_8012D288[0].unk_A
-                - D_800D3066 / 2;
-            if ( D_800D2FE6 < sx && sx < D_800D2FF0 && D_800D2FF2 < sy && sy < D_800D2FFA ) {
+                - viewH / 2;
+            if ( cullWin0Left < sx && sx < cullWin0Right
+                 && cullWin0Top < sy && sy < cullWin0Bottom ) {
                 in = 1;
             }
         }
-        if ( D_80120280[1].flags & LAYERF_WINDOW1 ) {
+        if ( fldLayers[1].flags & LAYERF_WINDOW1 ) {
             sx = place.body.x - D_8012D288[1].unk_0 * 16 + D_8012D288[1].unk_8
-                - D_800D3064 / 2;
+                - viewW / 2;
             sy = place.body.z - D_8012D288[1].unk_2 * 16 - 8 + D_8012D288[1].unk_A
-                - D_800D3066 / 2;
-            if ( D_800D2FF8 < sx && sx < D_800D2FFC && D_800D2FFE < sy && sy < D_800D3008 ) {
+                - viewH / 2;
+            if ( cullWin1Left < sx && sx < cullWin1Right
+                 && cullWin1Top < sy && sy < cullWin1Bottom ) {
                 in = 1;
             }
         }
@@ -1641,7 +1643,7 @@ void func_8003C3A4( fldActor_t *actor )
 func_8003C6E0
 
 Wandering: after a random wait (0..31 frames) picks a random direction, or the one
-Fld_Direction8 gives from the player (D_80133DD8.leader) to the actor; Fld_MoveActor while flag 0x2
+Fld_Direction8 gives from the player (gameState.leader) to the actor; Fld_MoveActor while flag 0x2
 is set.
 ================
 */
@@ -1661,8 +1663,8 @@ void func_8003C6E0( fldActor_t *actor )
                 actor->body.dir = ( r >> 5 & 7 ) * 3;
             } else {
                 actor->body.dir = Fld_Direction8(
-                    actor->body.x - D_80133DD8.leader->body.x,
-                    actor->body.z - D_80133DD8.leader->body.z ) * 3;
+                    actor->body.x - gameState.leader->body.x,
+                    actor->body.z - gameState.leader->body.z ) * 3;
             }
             actor->body.facing = actor->body.dir;
             Fld_FaceActor( actor, 8 );
@@ -1785,13 +1787,13 @@ func_8003CB6C
 */
 void func_8003CB6C( fldActor_t *actor, s32 time )
 {
-    if ( D_80133DD8.player->lift.actor == 0 ) {
+    if ( gameState.player->lift.actor == 0 ) {
         actor->flags |= 0x40000000;
         if ( time < 0 ) {
             actor->flags |= 0x20000000;
         }
         actor->timer = time;
-        actor->body.dir = D_80133DD8.player->dir;
+        actor->body.dir = gameState.player->dir;
     }
 }
 
@@ -1865,8 +1867,8 @@ void func_8003CBCC( fldActor_t *actor )
         if ( ( actor->flags & 0x60000000 ) != 0x40000000 && flat ) {
             func_8003BADC( actor );
             Fld_SetActorAnim( actor, actor->def->unk_6, 0 );
-        } else if ( D_80133DD8.player->act.state == 0
-                    || D_80133DD8.player->act.kind != 9 ) {
+        } else if ( gameState.player->act.state == 0
+                    || gameState.player->act.kind != 9 ) {
             hit = func_800457C8( &actor->body );
             if ( hit != 0 ) {
                 D_800D2620 = 0;
@@ -1969,41 +1971,41 @@ void Fld_UpdateActors( void )
 
     area1 = &D_8012D288[0];
     area2 = &D_8012D288[1];
-    lx = D_80133DD8.leader->body.x + D_80133DD8.leader->body.centreX;
-    lz = D_80133DD8.leader->body.z + D_80133DD8.leader->body.centreZ;
-    lw = D_80133DD8.leader->body.width;
-    ld = D_80133DD8.leader->body.depth;
+    lx = gameState.leader->body.x + gameState.leader->body.centreX;
+    lz = gameState.leader->body.z + gameState.leader->body.centreZ;
+    lw = gameState.leader->body.width;
+    ld = gameState.leader->body.depth;
     if ( D_800D2D8C != 0 ) {
-        win1 = D_80120280[1].flags & LAYERF_WINDOW0;
-        win2 = D_80120280[1].flags & LAYERF_WINDOW1;
+        win1 = fldLayers[1].flags & LAYERF_WINDOW0;
+        win2 = fldLayers[1].flags & LAYERF_WINDOW1;
     } else {
         win2 = 0;
         win1 = 0;
     }
-    left = D_800D2FE0;
-    if ( D_800D2FB4 ) {
-        if ( D_800D2FB4 & WORLDF_FLYING ) {
-            top = D_800D2FE4 - 16;
+    left = cullLeft;
+    if ( worldMode ) {
+        if ( worldMode & WORLDF_FLYING ) {
+            top = cullTop - 16;
         } else {
-            top = D_800D2FE4 - 32;
+            top = cullTop - 32;
         }
     } else {
-        top = D_800D2FE4;
+        top = cullTop;
     }
-    bottom = D_800D2FE8;
-    right = D_800D2FE2;
-    if ( D_800D2FB4 ) {
+    bottom = cullBottom;
+    right = cullRight;
+    if ( worldMode ) {
         bottom += 16;
     }
     n = D_800D2D1C;
-    left1 = D_800D2FE6;
-    top1 = D_800D2FF2;
-    right1 = D_800D2FF0;
-    bottom1 = D_800D2FFA;
-    left2 = D_800D2FF8;
-    top2 = D_800D2FFE;
-    right2 = D_800D2FFC;
-    bottom2 = D_800D3008;
+    left1 = cullWin0Left;
+    top1 = cullWin0Top;
+    right1 = cullWin0Right;
+    bottom1 = cullWin0Bottom;
+    left2 = cullWin1Left;
+    top2 = cullWin1Top;
+    right2 = cullWin1Right;
+    bottom2 = cullWin1Bottom;
     for ( i = 0, actor = D_80120350; i < n; i++, actor++ ) {
         actor->body.flags &= ~0x10000000;
     }
@@ -2071,7 +2073,7 @@ void Fld_UpdateActors( void )
         }
         actor->body.x += actor->stepX;
         actor->body.z += actor->stepZ;
-        if ( D_800D2FB4 ) {
+        if ( worldMode ) {
             actor->body.x &= 0xFFF;
             actor->body.z &= 0xFFF;
         }
@@ -2094,37 +2096,37 @@ void Fld_UpdateActors( void )
             }
         }
         pos = &anim->pos;
-        scale = D_800D2C4C;
-        if ( D_800D2FB4 ) {
-            if ( D_800D2FB4 & WORLDF_FLYING ) {
+        scale = scaleY;
+        if ( worldMode ) {
+            if ( worldMode & WORLDF_FLYING ) {
                 row = ( ( actor->body.z - layer->scrollY ) & FLD_WORLD_MASK )
-                      * ( 0x400 / D_800D3058 ) / 16;
-                sy = ( -rsin( 0x400 - row ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale;
+                      * ( 0x400 / viewRows ) / 16;
+                sy = ( -rsin( 0x400 - row ) * viewH / 4096 + viewH / 2 - 24 ) * scale;
             } else {
-                sy = ( ( ( actor->body.z - layer->scrollY ) & FLD_WORLD_MASK ) - D_800D3066 / 2 )
+                sy = ( ( ( actor->body.z - layer->scrollY ) & FLD_WORLD_MASK ) - viewH / 2 )
                      * scale;
             }
         } else {
-            sy = ( actor->body.z - layer->scrollY - D_800D3066 / 2 ) * scale;
+            sy = ( actor->body.z - layer->scrollY - viewH / 2 ) * scale;
         }
         pos->vy = sy;
-        if ( D_800D2FB4 ) {
+        if ( worldMode ) {
             if ( anim->flags & 0x2 ) {
                 pos->vx = ( ( ( actor->body.x - layer->scrollX ) & FLD_WORLD_MASK )
-                            - D_800D3064 / 2 ) * D_800D2C48;
+                            - viewW / 2 ) * scaleX;
             } else {
                 // times the scale and back again, as retail does (mult, then div by the same
                 // value, like Fld_ActorWander)
                 pos->vx = ( ( ( actor->body.x - layer->scrollX ) & FLD_WORLD_MASK )
-                            - D_800D3064 / 2 ) * D_800D2C48 / D_800D2C48;
+                            - viewW / 2 ) * scaleX / scaleX;
             }
-            if ( D_800D2FB4 & WORLDF_FLYING ) {
-                dx = ( ( actor->body.x - layer->scrollX ) & FLD_WORLD_MASK ) - D_800D3064 / 2;
-                dz = ( ( actor->body.z - layer->scrollY ) & FLD_WORLD_MASK ) - D_800D3066 / 2;
+            if ( worldMode & WORLDF_FLYING ) {
+                dx = ( ( actor->body.x - layer->scrollX ) & FLD_WORLD_MASK ) - viewW / 2;
+                dz = ( ( actor->body.z - layer->scrollY ) & FLD_WORLD_MASK ) - viewH / 2;
                 in = left < dx && dx < right && top < dz && dz < bottom;
             } else {
-                dx = ABS( D_80133DD8.leader->body.x - actor->body.x ) & FLD_WORLD_MASK;
-                dz = ABS( D_80133DD8.leader->body.z - actor->body.z ) & FLD_WORLD_MASK;
+                dx = ABS( gameState.leader->body.x - actor->body.x ) & FLD_WORLD_MASK;
+                dz = ABS( gameState.leader->body.z - actor->body.z ) & FLD_WORLD_MASK;
                 in = dx < 0xC0 && dz < 0x98;
                 if ( !in ) {
                     in = dx < 0xC0 && dz >= 0xF69;
@@ -2134,7 +2136,7 @@ void Fld_UpdateActors( void )
                 }
             }
         } else {
-            pos->vx = ( actor->body.x - layer->scrollX - D_800D3064 / 2 ) * D_800D2C48;
+            pos->vx = ( actor->body.x - layer->scrollX - viewW / 2 ) * scaleX;
             if ( actor->flags & 0x2000 ) {
                 in = pos->vx > -224 && pos->vx < 224 && pos->vy > -176 && pos->vy < 240;
             } else {
@@ -2152,18 +2154,18 @@ void Fld_UpdateActors( void )
         actor->body.flags &= ~0x30000;
         anim->flags &= 0x3FFF;
         if ( win1 ) {
-            sx = actor->body.x - area1->unk_0 * 16 + area1->unk_8 - D_800D3064 / 2;
+            sx = actor->body.x - area1->unk_0 * 16 + area1->unk_8 - viewW / 2;
             sz = actor->body.z - area1->unk_2 * 16 - 8 + area1->unk_A
-                 - D_800D3066 / 2;
+                 - viewH / 2;
             if ( left1 < sx && sx < right1 && top1 < sz && sz < bottom1 ) {
                 actor->body.flags |= 0x10000;
                 anim->flags |= 0x4000;
             }
         }
         if ( win2 ) {
-            sx = actor->body.x - area2->unk_0 * 16 + area2->unk_8 - D_800D3064 / 2;
+            sx = actor->body.x - area2->unk_0 * 16 + area2->unk_8 - viewW / 2;
             sz = actor->body.z - area2->unk_2 * 16 - 8 + area2->unk_A
-                 - D_800D3066 / 2;
+                 - viewH / 2;
             if ( left2 < sx && sx < right2 && top2 < sz && sz < bottom2 ) {
                 actor->body.flags |= 0x20000;
                 anim->flags |= 0x8000;
@@ -2259,28 +2261,28 @@ void Fld_DrawActors( u_long *ot, s32 buf )
             if ( flags & 0x10000 ) {
                 win0->unk_C = win0->unk_8
                                       + ( body->x - win0->unk_0 * 16 )
-                                      - D_800D3064 / 2;
+                                      - viewW / 2;
                 win0->unk_E = body->z - win0->unk_2 * 16 - 8 + win0->unk_A
-                                      - D_800D3066 / 2;
+                                      - viewH / 2;
             }
             if ( flags & 0x20000 ) {
                 win1->unk_C = win1->unk_8
                                       + ( body->x - win1->unk_0 * 16 )
-                                      - D_800D3064 / 2;
+                                      - viewW / 2;
                 win1->unk_E = body->z - win1->unk_2 * 16 - 8 + win1->unk_A
-                                      - D_800D3066 / 2;
+                                      - viewH / 2;
             }
         }
         y = body->y >> 5;
         if ( ABS( actor->state ) == 8 ) {
-            D_80117998 = *D_80133DD8.player->layer->view;
+            D_80117998 = *gameState.player->layer->view;
             D_80117998.scale.vx = actor->unk_86;
             D_80117998.scale.vy = actor->unk_88;
             func_8002C0F8( anim, y, actor->unk_84 ? 0x1FA : 0x1F8, &D_80117998 );
         } else {
             if ( flags & 0x40 ) {
                 view = &D_80117998;
-                *view = *D_80133DD8.player->layer->view;
+                *view = *gameState.player->layer->view;
                 actor->unk_7C += actor->unk_78 * D_800D300C;
                 actor->unk_80 += actor->unk_7A * D_800D300C;
                 if ( actor->unk_7C < 0 ) {

@@ -28,9 +28,9 @@ u8  D_800D2C4E;
 u8  D_800D2C4F;
 s32 D_800D2EE8;
 s32 D_800D2F58;
-u8  D_800D2FB4;
-s16 D_800D2FB6;
-s16 D_800D2FC0;
+u8  worldMode;
+s16 worldRegion;
+s16 currentRect;
 u8  D_800D2C7A;
 u8  D_800D2C7B;
 u8  D_800D2C5C;
@@ -43,8 +43,8 @@ u8  D_800D2DD0;
 u8  D_800D2DE0;
 u32 D_800D3010;
 u32 D_800D3018;
-s16 D_800D3064;
-s16 D_800D2C48;
+s16 viewW;
+s16 scaleX;
 s32 D_800D2FD8;
 volatile s32 D_800D3024;           // volatile: see 11D28.h (decision H)
 volatile u32 D_800D300C;           // volatile: two loads in one argument list (Menu_RunMainMenu)
@@ -91,10 +91,10 @@ void func_800213D8( void )
     D_801322B8.unk_0++;
     D_801322B8.unk_8++;
     func_80063804();
-    if ( D_800D2C38 == 0 && !( D_800D2C50 & 0x80000004 ) && D_80133DD8.playTime <= 0x14996FE ) {
-        D_80133DD8.playTime++;
+    if ( D_800D2C38 == 0 && !( D_800D2C50 & 0x80000004 ) && gameState.playTime <= 0x14996FE ) {
+        gameState.playTime++;
     }
-    if ( D_800D2C38 == 0 && !( D_800D2C50 & 0x60000000 ) && D_80134268.unk_3
+    if ( D_800D2C38 == 0 && !( D_800D2C50 & 0x60000000 ) && gameSettings.unk_3
          && D_800D2F58 < D_800D2F5C ) {
         D_800D2F58++;
     }
@@ -153,7 +153,7 @@ void func_80021604( void )
 ================
 Gfx_SetView
 
-Sets the GTE rotation and translation from view; its scale is D_800C7640 while D_800D2FB4 bit 0x80
+Sets the GTE rotation and translation from view; its scale is D_800C7640 while worldMode bit 0x80
 is set
 ================
 */
@@ -172,7 +172,7 @@ void Gfx_SetView( view_t *view )
     trans.vy = view->trans.vy;
     trans.vz = view->trans.vz - D_800D2EE8;
     RotMatrix( &view->rot, &view->matrix );
-    if ( D_800D2FB4 & WORLDF_FLYING ) {
+    if ( worldMode & WORLDF_FLYING ) {
         ScaleMatrix( &view->matrix, &D_800C7640 );
     } else {
         ScaleMatrix( &view->matrix, &view->scale );
@@ -431,7 +431,7 @@ void main( void )
     s32     i;
 
     D_800D2C4E = D_800D2544->unk_0;
-    D_80133DD8.unk_6 = D_800D2544->unk_1;
+    gameState.unk_6 = D_800D2544->unk_1;
     D_800D2C7A = D_800D2544->unk_2;
     D_800D2C4F = D_800D2544->unk_3;
     D_800D2C7B = D_800D2544->unk_4;
@@ -439,7 +439,7 @@ void main( void )
     D_800D2CAB = D_800D2544->unk_6;
     D_800D2C86 = D_800D2544->unk_7;
     if ( D_800D2C4F ) {
-        D_80133DD8.unk_6 = 76;
+        gameState.unk_6 = 76;
     }
     func_8002184C();
     func_800218A4();
@@ -497,7 +497,7 @@ void main( void )
         func_80054A9C();
         Menu_BeginFrame();
         func_8002B7AC();
-        Gfx_SetView( &D_8012CD38 );
+        Gfx_SetView( &fldView );
         if ( !( D_800D2C50 & 0x60000000 ) && D_800D2F58 >= D_800D2F5C ) {
             func_800A67B0( 13, 0, 0 );
         }
@@ -522,11 +522,11 @@ void main( void )
                         rand();
                         if ( !( D_800D2C50 & 0x20000000 ) ) {
                             if ( D_800D2C5E == 1 ) {
-                                D_80133DD8.unk_6 = func_800A7910();
+                                gameState.unk_6 = func_800A7910();
                             }
                             if ( D_800D2C5E == 2 ) {
                                 D_800D2DE0 = 1;
-                                D_80133DD8.unk_6 = D_80011A94[D_800D2CA8].unk_0;
+                                gameState.unk_6 = D_80011A94[D_800D2CA8].unk_0;
                             }
                             if ( D_800D2C5E == 3 ) {
                                 D_800D2C7C = 0;
@@ -539,14 +539,14 @@ void main( void )
                         }
                     }
                 } else if ( D_800D2C38 < 4 ) {
-                    if ( D_800D2FB4 ) {
-                        D_800D2FD8 = ( ( ( D_80133DD8.leader->body.x
-                                           - D_80133DD8.player->layer->scrollX ) & FLD_WORLD_MASK )
-                                       - D_800D3064 / 2 ) * D_800D2C48;
+                    if ( worldMode ) {
+                        D_800D2FD8 = ( ( ( gameState.leader->body.x
+                                           - gameState.player->layer->scrollX ) & FLD_WORLD_MASK )
+                                       - viewW / 2 ) * scaleX;
                     } else {
-                        D_800D2FD8 = ( D_80133DD8.leader->body.x
-                                       - D_80133DD8.player->layer->scrollX
-                                       - D_800D3064 / 2 ) * D_800D2C48;
+                        D_800D2FD8 = ( gameState.leader->body.x
+                                       - gameState.player->layer->scrollX
+                                       - viewW / 2 ) * scaleX;
                     }
                     func_8002F42C();
                     func_8002F934();
@@ -556,7 +556,7 @@ void main( void )
                     func_80090C0C( pad );
                     func_80022E0C( D_80104F00.unk_8 );
                     pad = func_80038778( pad );
-                    D_800D2C94 = Fld_GetRect( D_800D2FC0 )->unk_19;
+                    D_800D2C94 = Fld_GetRect( currentRect )->unk_19;
                     pad = Fld_UpdateLayers( pad );
                     pad = Fld_RunActors( pad );
                     pad = func_80068F20( pad );
@@ -628,7 +628,7 @@ void main( void )
 ================
 func_80022684
 
-While D_800D2C4E has 0x22: prints the debug line (the position at D_80133DD8.leader, the
+While D_800D2C4E has 0x22: prints the debug line (the position at gameState.leader, the
 actor's id) over the whole screen, then the overlays of func_8006BE7C and func_800A72C0
 ================
 */
@@ -639,7 +639,7 @@ void func_80022684( u_long *ot, void *prim )
     u8                  id;
     RECT                rect;
 
-    game = &D_80133DD8;
+    game = &gameState;
     pos = game->leader;
     if ( D_800D2C4E & 0x22 ) {
         if ( !( D_800D2C50 & 0x60000000 ) ) {
@@ -648,10 +648,10 @@ void func_80022684( u_long *ot, void *prim )
                 id = Fld_GetActor( pos->touched - 1 )->def->unk_A;
             }
             prim = func_800647A0( 0, 12, ot, prim, "%2d (%04X,%04X)%2d %3d(%3d)\n",
-                                  D_800D2FB4 ? D_800D2FB6 : D_800D2FC0, pos->body.x, pos->body.z,
+                                  worldMode ? worldRegion : currentRect, pos->body.x, pos->body.z,
                                   game->player->dir, pos->touched, id );
-            setRECT( &rect, 0, D_80104F00.unk_8 * D_80134268.screenH, D_80134268.screenW,
-                     D_80134268.screenH );
+            setRECT( &rect, 0, D_80104F00.unk_8 * gameSettings.screenH, gameSettings.screenW,
+                     gameSettings.screenH );
             SetDrawArea( prim, &rect );
             AddPrim( ot, prim );
         }

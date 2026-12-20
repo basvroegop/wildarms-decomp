@@ -181,9 +181,9 @@ void func_8006656C( u_long *ot, s32 buf )
 
         area = func_800647A0( 8, 220, ot, D_80114D08[buf], "%d", D_800D300C );
         rect.x = 0;
-        rect.y = buf * D_80134268.screenH;
-        rect.w = D_80134268.screenW;
-        rect.h = D_80134268.screenH;
+        rect.y = buf * gameSettings.screenH;
+        rect.w = gameSettings.screenW;
+        rect.h = gameSettings.screenH;
         SetDrawArea( area, &rect );
         AddPrim( ot, area );
     }
@@ -293,7 +293,7 @@ The debug view keys, with debug flag 0x1 of D_800D2C5C: key 0x1000 turns the fre
 D_800D2C4E, 0x8000000 hands over to func_800656DC once func_800657C8 allows it (and swallows
 pad), 0x2000000 steps the leader's layer. 0x4000000 with 0x500 toggles flag 0x20 of D_800D2C4E.
 Without flags 0x60000000, in flags 0x22 and with 0x2000 held, the keys turn and move the view
-D_8012CD38 (D_800D2744 counts a step of 8 frames); then Fld_RedrawLayers rebuilds it
+fldView (D_800D2744 counts a step of 8 frames); then Fld_RedrawLayers rebuilds it
 ================
 */
 u32 func_80066800( u32 pad )
@@ -321,10 +321,10 @@ u32 func_80066800( u32 pad )
                         D_800D2C50 &= 0x7FFFFFFF;
                     }
                 } else if ( pad & 0x2000000 ) {
-                    D_80133DD8.leader->body.layer = ( D_80133DD8.leader->body.layer + 1 ) & 3;
-                    D_80133DD8.player->anim.depth = D_80133DD8.leader->body.layer;
+                    gameState.leader->body.layer = ( gameState.leader->body.layer + 1 ) & 3;
+                    gameState.player->anim.depth = gameState.leader->body.layer;
                     D_800D2C50 &= 0x7FFFFFFF;
-                    D_80133DD8.player->layer = &D_80120280[D_80133DD8.leader->body.layer / 2];
+                    gameState.player->layer = &fldLayers[gameState.leader->body.layer / 2];
                 }
             }
         }
@@ -334,7 +334,7 @@ u32 func_80066800( u32 pad )
                 D_800D2C50 &= 0x7FFFFFFF;
             }
         }
-        view = &D_8012CD38;
+        view = &fldView;
         if ( !( D_800D2C50 & 0x60000000 ) && ( D_800D2C4E & 0x22 ) && ( pad & 0x2000 ) ) {
             if ( pad & 0x4000000 ) {
                 Gfx_ResetView( view );
@@ -412,7 +412,7 @@ void func_80066BBC( u_long **ot, s32 buf )
     s32                 i;
 
     prim = D_80117718[buf];
-    mode = &D_80133DD8.player->mode;
+    mode = &gameState.player->mode;
     e = mode->chars;
     for ( i = 0; i < 8; i++, e++ ) {
         if ( e->wait > 0 ) {
@@ -445,13 +445,13 @@ void func_80066BBC( u_long **ot, s32 buf )
                 // EU (cdk) are exact with both casts; without them fold splits y's - 120 into the
                 // sum (US 2 words, EU 1), and an s16 or s32 local computes x and y before the
                 // pointer loads (US 17 or more)
-                pl = D_80133DD8.player;
+                pl = gameState.player;
                 // RULE-EXCEPTION: R25, decision A: the call has no prototype in scope (53710.h,
                 // FUNC_800647A0_UNPROTOTYPED): retail passes both sums unnarrowed into its u16 and
                 // s16 parameters; the prototype adds andi 0xFFFF and sll/sra 16 (US and EU)
                 prim = func_800647A0(
-                    pl->anim.pos.vx + (s16)( ( e->unk_8 >> 5 ) + 160 ) + D_80134268.screenX,
-                    pl->anim.pos.vy - (s16)( ( e->unk_4 >> 5 ) - 120 ) - 32 + D_80134268.screenY,
+                    pl->anim.pos.vx + (s16)( ( e->unk_8 >> 5 ) + 160 ) + gameSettings.screenX,
+                    pl->anim.pos.vy - (s16)( ( e->unk_4 >> 5 ) - 120 ) - 32 + gameSettings.screenY,
                     ot[4] + 1, prim, e->text );
             }
         }
@@ -514,11 +514,11 @@ void func_80067698( void )
 
     D_800D2DB8 = (UnkCtx_80071C48 *)0x80164000;
     for ( i = 2; i >= 0; i-- ) {
-        D_80133DD8.unk_420[i] = i;
+        gameState.unk_420[i] = i;
     }
     func_80080B90();
-    D_80133DD8.unk_430 = 0;
-    D_80133DD8.unk_42C = 0;
+    gameState.unk_430 = 0;
+    gameState.unk_42C = 0;
     func_8006A590();
     D_800D2EAA = -1;
     D_800D2EC4 = 0xFE;
@@ -563,7 +563,7 @@ func_800677E8
 
 Sets up the view unk_6E2C (unk_6E7C points at it; scale 0x1120 in x and y), the two files 0x3E
 and 0x3F of func_8006760C's kind 0 (their leading halfwords to unk_6E94 and unk_6E80/unk_6E82,
-the data after them to unk_6E9C and unk_6E98), the grid record D_801136C0 and the flags
+the data after them to unk_6E9C and unk_6E98), the grid record layerGrids and the flags
 0xC000003F, then func_80067714
 ================
 */
@@ -586,7 +586,7 @@ void func_800677E8( UnkCtx_80071C48 *ctx )
     ctx->unk_6E9C = file0 + 1;
     ctx->unk_6E80 = hdr1[0];
     ctx->unk_6E82 = hdr1[1];
-    ctx->unk_6EB0 = D_801136C0;
+    ctx->unk_6EB0 = layerGrids;
     ctx->unk_6E78 = 0xC000003F;
     ctx->unk_6EB0->dirty = 1;
     ctx->unk_6EB8 = 0;
@@ -599,14 +599,14 @@ void func_800677E8( UnkCtx_80071C48 *ctx )
 ================
 func_800678BC
 
-Sets ctx's unk_7514, unk_7518 from the settings' screen offsets (D_80134268.screenX, unk_A) about
+Sets ctx's unk_7514, unk_7518 from the settings' screen offsets (gameSettings.screenX, unk_A) about
 160, 120, and unk_751C to 0x200
 ================
 */
 void func_800678BC( UnkCtx_80071C48 *ctx )
 {
-    ctx->unk_7514 = D_80134268.screenX + 160;
-    ctx->unk_7518 = D_80134268.screenY + 120;
+    ctx->unk_7514 = gameSettings.screenX + 160;
+    ctx->unk_7518 = gameSettings.screenY + 120;
     ctx->unk_751C = 0x200;
 }
 
@@ -939,8 +939,8 @@ void func_80068108( void )
     n = 0;
     for ( i = 0; i < 3; i++ ) {
         for ( j = 0; j < D_800D2E68; j++ ) {
-            if ( D_80133DD8.unk_420[i] == D_80133DD8.party.ids[j] ) {
-                D_80134BD8.ids[n++] = D_80133DD8.unk_420[i];
+            if ( gameState.unk_420[i] == gameState.party.ids[j] ) {
+                D_80134BD8.ids[n++] = gameState.unk_420[i];
             }
         }
     }
@@ -958,7 +958,7 @@ void func_80068108( void )
 func_800681C8
 
 Sets up the party group ctx->unk_50.unk_14[4]: kind 4, D_800D2E68 members, then per member i its
-unit for character i of D_80133DD8 (stats, states, gauges; step handler func_800852A4,
+unit for character i of gameState (stats, states, gauges; step handler func_800852A4,
 offsets (0, -50, 0) and (0, -70, -15))
 ================
 */
@@ -982,7 +982,7 @@ s32 func_800681C8( UnkCtx_80071C48 *ctx )
     group->unk_77C = 0;
     for ( i = 0; i < 3; i++ ) {
         unit = &group->unk_1C[i];
-        unit->unk_4 = &D_80133DD8.chars[i];
+        unit->unk_4 = &gameState.chars[i];
         unit->unk_0 = i;
         unit->unk_2 = 4;
         unit->unk_8 = NULL;
@@ -1311,15 +1311,15 @@ Caps unk_430 at 9999 and ctx->unk_8 at 999, and adds ctx->unk_8 to unk_42C, capp
 */
 void func_80068BF4( UnkCtx_80071C48 *ctx )
 {
-    if ( D_80133DD8.unk_430 >= 10000 ) {
-        D_80133DD8.unk_430 = 9999;
+    if ( gameState.unk_430 >= 10000 ) {
+        gameState.unk_430 = 9999;
     }
     if ( ctx->unk_8 >= 1000 ) {
         ctx->unk_8 = 999;
     }
-    D_80133DD8.unk_42C += ctx->unk_8;
-    if ( D_80133DD8.unk_42C >= 10000 ) {
-        D_80133DD8.unk_42C = 9999;
+    gameState.unk_42C += ctx->unk_8;
+    if ( gameState.unk_42C >= 10000 ) {
+        gameState.unk_42C = 9999;
     }
 }
 
@@ -1328,7 +1328,7 @@ void func_80068BF4( UnkCtx_80071C48 *ctx )
 func_80068C64
 
 Starts a battle: sets up D_800D2DB8 (func_800678EC), sets system flag 0x40000000, counts the
-battles in D_80133DD8.unk_432 (up to 0xFFFF), takes the picture D_800D2EC4 from func_8006DF14,
+battles in gameState.unk_432 (up to 0xFFFF), takes the picture D_800D2EC4 from func_8006DF14,
 runs func_80063B00 on D_800D2CCC and resets the context's moves and parts
 ================
 */
@@ -1341,8 +1341,8 @@ void func_80068C64( s32 arg0 )
     D_800D2C50 |= 0x40000000;
     Fld_ShowLayers( 0 );
     D_800D301C = 0;
-    if ( D_80133DD8.unk_432 < 0xFFFF ) {
-        D_80133DD8.unk_432++;
+    if ( gameState.unk_432 < 0xFFFF ) {
+        gameState.unk_432++;
     }
     D_800D2EC4 = func_8006DF14();
     D_800D2EE0 = 0;
@@ -2124,8 +2124,8 @@ void func_8006A718( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf )
     box = &D_80114CD0;
     if ( box->unk_0 ) {
         prim = &D_800EB948[buf][1];
-        x = D_80134268.screenX + box->unk_4.rect.x;
-        y = D_80134268.screenY + box->unk_4.rect.y;
+        x = gameSettings.screenX + box->unk_4.rect.x;
+        y = gameSettings.screenY + box->unk_4.rect.y;
         SetSemiTrans( prim, 1 );
         setRGB0( prim, 0x20, 0x20, 0x20 );
         setRGB1( prim, 0x20, 0x20, 0x20 );

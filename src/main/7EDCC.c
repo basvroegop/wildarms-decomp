@@ -448,7 +448,7 @@ void func_800906C8( menuWindow_t *win, s32 flags )
     }
     if ( flags & 0x4 ) {
         func_8007E934();
-        D_80133DD8.party = D_800DD2D8;
+        gameState.party = D_800DD2D8;
     }
 }
 
@@ -607,11 +607,11 @@ void func_80090C0C( s32 pad )
     switch ( D_800D2C6C->state ) {
     case 0:
         if ( ctx->unk_38 & 0x4 ) {
-            D_800DD2D8 = D_80133DD8.party;
-            D_80133DD8.party = D_80134BD8;
+            D_800DD2D8 = gameState.party;
+            gameState.party = D_80134BD8;
             func_8007E934();
             func_8006C638( 2 );
-            if ( D_80134268.unk_2 != 0 ) {
+            if ( gameSettings.unk_2 != 0 ) {
                 if ( D_800D2C58->slot < 0 ) {
                     D_800D2C58->slot = 0;
                 }
@@ -649,7 +649,7 @@ void func_80090C0C( s32 pad )
         if ( ctx->unk_752C & 0xF ) {
             func_800641E0( 0 );
         }
-        if ( D_80134268.unk_6 != 0 ) {
+        if ( gameSettings.unk_6 != 0 ) {
             D_800D2C6C->icon = func_80090810( pad, 0 );
         } else if ( pad & 0x1 ) {
             D_800D2C6C->icon = 1;
@@ -820,7 +820,7 @@ void func_80090C0C( s32 pad )
         if ( ctx->unk_752C & 0xF ) {
             func_800641E0( 0 );
         }
-        if ( D_80134268.unk_6 != 0 ) {
+        if ( gameSettings.unk_6 != 0 ) {
             D_800D2C6C->icon = func_80090810( pad, 1 );
         } else if ( pad & 0x1 ) {
             D_800D2C6C->icon = 7;

@@ -155,7 +155,7 @@ void func_80079324( UnkCtx_80071C48 *ctx, s32 mask )
 func_80079348
 
 Places the two moves of ctx->unk_7024 (handler 4, 16 frames) for the camera setting
-D_80134268.unk_1: below 2 handler 1 for both; 2 a side view, each at its start's distance
+gameSettings.unk_1: below 2 handler 1 for both; 2 a side view, each at its start's distance
 (ctx->unk_7024.unk_4[0], ctx->unk_7024.unk_4[1]) from the middle, with the picture D_800D2EAA 0x179
 or 0xA0 shifted by 100; above, a view from the front. The places are kept in D_8012D760
 ================
@@ -170,7 +170,7 @@ void func_80079348( UnkCtx_80071C48 *ctx )
     s32                 x;
     s32                 z;
 
-    if ( D_80134268.unk_1 < 2 ) {
+    if ( gameSettings.unk_1 < 2 ) {
         ctx->unk_7024.unk_E4[0] = 1;
         ctx->unk_7024.unk_E4[1] = 1;
         return;
@@ -185,7 +185,7 @@ void func_80079348( UnkCtx_80071C48 *ctx )
             }
         }
     }
-    if ( D_80134268.unk_1 == 2 ) {
+    if ( gameSettings.unk_1 == 2 ) {
         x = abs( ctx->unk_7024.unk_4[0].vx ) / 10;
         z = abs( ctx->unk_7024.unk_4[0].vz ) / 10;
         to0.vx = -csqrt( ( x * x + z * z ) << 12 ) / 4096 * 10;
@@ -616,7 +616,7 @@ s32 func_8007A1CC( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam, s32 idx )
 func_8007A294
 
 Handlers 2 and 3 of move 0: puts it at cam->unk_4 (handler 3 at D_8012D760 when
-D_80134268.unk_1 is 2 or more)
+gameSettings.unk_1 is 2 or more)
 ================
 */
 s32 func_8007A294( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam, s32 idx )
@@ -625,7 +625,7 @@ s32 func_8007A294( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam, s32 idx )
 
     move = &cam->unk_24[idx];
     func_8006CF68( move, &cam->unk_4[idx] );
-    if ( cam->unk_E4[idx] == 3 && D_80134268.unk_1 >= 2 ) {
+    if ( cam->unk_E4[idx] == 3 && gameSettings.unk_1 >= 2 ) {
         func_8006CF68( move, &D_8012D760[idx] );
     }
     cam->unk_24[idx].unk_C = cam->unk_24[idx].unk_1C;
@@ -746,14 +746,14 @@ s32 func_8007A6F4( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam, s32 idx )
 ================
 func_8007A728
 
-Runs the handler of move 0 of cam (ctx->unk_7024); with D_80134268.unk_1 set, states from 12 on
+Runs the handler of move 0 of cam (ctx->unk_7024); with gameSettings.unk_1 set, states from 12 on
 but 16 take handler 3
 ================
 */
 void func_8007A728( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam )
 {
     cam->unk_0 |= 1;
-    if ( D_80134268.unk_1 != 0 && ctx->unk_2 >= 12 && ctx->unk_2 != 16 ) {
+    if ( gameSettings.unk_1 != 0 && ctx->unk_2 >= 12 && ctx->unk_2 != 16 ) {
         cam->unk_E4[0] = 3;
         cam->unk_0 &= ~1;
     }
@@ -800,7 +800,7 @@ s32 func_8007A7E4( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam, s32 idx )
 func_8007A8AC
 
 Handlers 2 and 3 of move 1: puts it at cam->unk_4 (handler 3 at D_8012D760 when
-D_80134268.unk_1 is 2 or more)
+gameSettings.unk_1 is 2 or more)
 ================
 */
 s32 func_8007A8AC( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam, s32 idx )
@@ -809,7 +809,7 @@ s32 func_8007A8AC( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam, s32 idx )
 
     move = &cam->unk_24[idx];
     func_8006CF68( move, &cam->unk_4[idx] );
-    if ( cam->unk_E4[idx] == 3 && D_80134268.unk_1 >= 2 ) {
+    if ( cam->unk_E4[idx] == 3 && gameSettings.unk_1 >= 2 ) {
         func_8006CF68( move, &D_8012D760[idx] );
     }
     cam->unk_24[idx].unk_C = cam->unk_24[idx].unk_1C;
@@ -912,14 +912,14 @@ s32 func_8007AC70( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam, s32 idx )
 ================
 func_8007ACB0
 
-Runs the handler of move 1 of cam (ctx->unk_7024); with D_80134268.unk_1 set, states from 12 on
+Runs the handler of move 1 of cam (ctx->unk_7024); with gameSettings.unk_1 set, states from 12 on
 but 16 take handler 3
 ================
 */
 void func_8007ACB0( UnkCtx_80071C48 *ctx, UnkCam_8007A728 *cam )
 {
     cam->unk_0 |= 2;
-    if ( D_80134268.unk_1 != 0 && ctx->unk_2 >= 12 && ctx->unk_2 != 16 ) {
+    if ( gameSettings.unk_1 != 0 && ctx->unk_2 >= 12 && ctx->unk_2 != 16 ) {
         cam->unk_E4[1] = 3;
         cam->unk_0 &= ~2;
     }

@@ -36,12 +36,12 @@ static s16     D_800D2B28;  // set while func_800A6DE8 enters the menu below aga
 ================
 func_8009D8D8
 
-The unk_4 of slot i of character 0's list (D_80133DD8.unk_374)
+The unk_4 of slot i of character 0's list (gameState.unk_374)
 ================
 */
 u16 func_8009D8D8( s32 i )
 {
-    return D_80133DD8.unk_374[i].unk_4;
+    return gameState.unk_374[i].unk_4;
 }
 
 /*
@@ -55,8 +55,8 @@ u16 func_8009D8F8( UnkCtx_80071C48 *ctx )
 {
     s32 i = ctx->unk_25E8->unk_1C[0].unk_128->unk_2;
 
-    D_80133DD8.unk_374[i].unk_4--;
-    return D_80133DD8.unk_374[i].unk_4;
+    gameState.unk_374[i].unk_4--;
+    return gameState.unk_374[i].unk_4;
 }
 
 /*
@@ -213,7 +213,7 @@ s32 func_8009DC80( void )
     if ( func_8009D888( kind ) & 8 ) {
         target = -1;
     } else {
-        target = D_80133DD8.party.ids[D_800D2C58->unk_4];
+        target = gameState.party.ids[D_800D2C58->unk_4];
     }
     if ( D_800CA690[kind] != NULL ) {
         D_800CA690[kind]( kind, target );
@@ -341,13 +341,13 @@ s32 func_8009E090( s32 id )
 ================
 func_8009E0B4
 
-1 when character 1 can pay for slot i of its list (D_80133DD8.unk_3A4): the entry's cost
+1 when character 1 can pay for slot i of its list (gameState.unk_3A4): the entry's cost
 against the character's mp
 ================
 */
 s32 func_8009E0B4( s32 i )
 {
-    return D_80133DD8.chars[1].mp - D_80133DD8.unk_3A4[i].unk_1 >= 0;
+    return gameState.chars[1].mp - gameState.unk_3A4[i].unk_1 >= 0;
 }
 
 /*
@@ -359,9 +359,9 @@ Character 1 pays for slot i of its list; 1 when it can still pay for it again
 */
 s32 func_8009E0E0( UnkUnit_80071C48 *unit, s32 i )
 {
-    D_80133DD8.chars[1].mp -= D_80133DD8.unk_3A4[i].unk_1;
+    gameState.chars[1].mp -= gameState.unk_3A4[i].unk_1;
     func_80070160( unit );
-    return D_80133DD8.chars[1].mp - D_80133DD8.unk_3A4[i].unk_1 >= 0;
+    return gameState.chars[1].mp - gameState.unk_3A4[i].unk_1 >= 0;
 }
 
 /*
@@ -716,7 +716,7 @@ s32 func_8009EB60( void )
     if ( func_8009E040( id ) & 8 ) {
         target = -1;
     } else {
-        target = D_80133DD8.party.ids[D_800D2C58->unk_4];
+        target = gameState.party.ids[D_800D2C58->unk_4];
     }
     if ( D_800CA6C4[id] != NULL ) {
         D_800CA6C4[id]( id, target );
@@ -1120,8 +1120,8 @@ s32 func_8009F76C( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     s32                 msg;
 
     for ( i = 0; i < 0x100; i++ ) {
-        count = D_80133DD8.unk_274[i];
-        entry = D_80133DD8.unk_174[i];
+        count = gameState.unk_274[i];
+        entry = gameState.unk_174[i];
         if ( count == 0 ) {
             continue;
         }
@@ -1145,16 +1145,16 @@ s32 func_8009F76C( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
             continue;
         }
         for ( j = 0; j < 16; j++ ) {
-            if ( D_80133DD8.unk_174[i] == D_800CA704[j] ) {
+            if ( gameState.unk_174[i] == D_800CA704[j] ) {
                 D_8010E6C0[n++] = i;
             }
         }
     }
     if ( n != 0 && unit->unk_10C == 0 ) {
         i = rand() % n;
-        unit->unk_10B = D_80133DD8.unk_174[D_8010E6C0[i]];
+        unit->unk_10B = gameState.unk_174[D_8010E6C0[i]];
         unit->unk_10C = 100;
-        D_80133DD8.unk_274[D_8010E6C0[i]]--;
+        gameState.unk_274[D_8010E6C0[i]]--;
         msg = 0x41;
     } else {
         msg = 0x3F;
@@ -1162,7 +1162,7 @@ s32 func_8009F76C( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     // BUG: with nothing stolen i is still 256, past the slots: the message
     // names whatever entry D_8010E6C0[256] holds (message 0x3F presumably does not show it)
     // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-    func_8007D660( msg, 0, D_80133DD8.unk_174[D_8010E6C0[i]], 0, 0, 0 );
+    func_8007D660( msg, 0, gameState.unk_174[D_8010E6C0[i]], 0, 0, 0 );
     return func_8009F188( unit, id, group, slot );
 }
 
@@ -1184,7 +1184,7 @@ s32 func_8009FA58( UnkUnit_80071C48 *unit )
 ================
 func_8009FA90
 
-Takes half the damage of func_8009F188 from the money (D_80133DD8.gella), as much as there
+Takes half the damage of func_8009F188 from the money (gameState.gella), as much as there
 is, to unit's unk_1D4; the target's unk_154 is halved
 ================
 */
@@ -1197,10 +1197,10 @@ s32 func_8009FA90( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     if ( take < 0 ) {
         take = 0;
     }
-    if ( D_80133DD8.gella - take < 0 ) {
-        take = D_80133DD8.gella;
+    if ( gameState.gella - take < 0 ) {
+        take = gameState.gella;
     }
-    D_80133DD8.gella -= take;
+    gameState.gella -= take;
     target->unk_154 /= 2;
     func_8007D660( take != 0 ? 0x40 : 0x3F, group, slot, take, 0, 0 );
     unit->unk_1D4 += take;

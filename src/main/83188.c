@@ -103,18 +103,18 @@ s32 func_80093E68( menuWindow_t *win )
         case 3:
             for ( i = 2; i >= 0; i-- ) {
                 for ( j = 0; j < D_800D2E68; j++ ) {
-                    if ( D_800DD324[i] >= 0 && D_800DD324[i] == D_80133DD8.unk_420[j] ) {
+                    if ( D_800DD324[i] >= 0 && D_800DD324[i] == gameState.unk_420[j] ) {
                         for ( k = j; k > 0; k-- ) {
-                            D_80133DD8.unk_420[k] = D_80133DD8.unk_420[k - 1];
+                            gameState.unk_420[k] = gameState.unk_420[k - 1];
                         }
-                        D_80133DD8.unk_420[k] = D_800DD324[i];
+                        gameState.unk_420[k] = D_800DD324[i];
                         break;
                     }
                 }
             }
             ret = WINR_CLOSE;
             func_80068108();
-            D_80133DD8.party = D_80134BD8;
+            gameState.party = D_80134BD8;
             func_8007E934();
             func_8006D420( ctx );
             D_800D2C50 |= 0x8000000;
@@ -260,7 +260,7 @@ void func_80094570( s32 slot )
     s32 id;
 
     id = D_80134BD8.ids[slot];
-    Menu_DrawText( D_80011ABC[id], 64, 500, 12, 0, func_80045FEC( &D_80133DD8.chars[id] ) | 0x300 );
+    Menu_DrawText( D_80011ABC[id], 64, 500, 12, 0, func_80045FEC( &gameState.chars[id] ) | 0x300 );
 }
 
 /*
@@ -381,7 +381,7 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
     s32 i;      // RULE-EXCEPTION: R30, the gauge, then the loop index: retail keeps both in $s0
 
     id = D_80134BD8.ids[D_800D2C58->slot];
-    ch = &D_80133DD8.chars[id];
+    ch = &gameState.chars[id];
     ctx = D_800D2DB8;
     if ( win->panel.state == PANEL_OPEN ) {
         Menu_SetDrawTarget( ot, &win->panel );
@@ -393,8 +393,8 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
         func_80046274( ch, -1, -1 );
         rx = D_800CA4B0[0].x;
         ry = D_800CA4B0[0].y;
-        ox = D_80134268.screenX + win->panel.rect.x;
-        oy = D_80134268.screenY + win->panel.rect.y;
+        ox = gameSettings.screenX + win->panel.rect.x;
+        oy = gameSettings.screenY + win->panel.rect.y;
         Menu_DrawSprt( rx + 12, ry + 28, 16, 8, 40, 0, 960, 263 );
         Menu_DrawSprt( rx + 92, ry + 28, 16, 8, 40, 8, 960, 263 );
         Menu_DrawSprt( rx + 8, ry + 44, 32, 8, 112, 40, 960, 263 );
@@ -708,12 +708,12 @@ s32 func_800952EC( menuWindow_t *win )
             } else {
                 func_800641E0( 1 );
                 win->mode = 100;
-                val = D_80133DD8.unk_174[win->cursor[1]];     // swap the two entries
-                kind = D_80133DD8.unk_274[win->cursor[1]];
-                D_80133DD8.unk_174[win->cursor[1]] = D_80133DD8.unk_174[win->cursor[0]];
-                D_80133DD8.unk_274[win->cursor[1]] = D_80133DD8.unk_274[win->cursor[0]];
-                D_80133DD8.unk_174[win->cursor[0]] = val;
-                D_80133DD8.unk_274[win->cursor[0]] = kind;
+                val = gameState.unk_174[win->cursor[1]];      // swap the two entries
+                kind = gameState.unk_274[win->cursor[1]];
+                gameState.unk_174[win->cursor[1]] = gameState.unk_174[win->cursor[0]];
+                gameState.unk_274[win->cursor[1]] = gameState.unk_274[win->cursor[0]];
+                gameState.unk_174[win->cursor[0]] = val;
+                gameState.unk_274[win->cursor[0]] = kind;
                 refresh = 1;
                 win->cursor[0] = win->cursor[1];
             }

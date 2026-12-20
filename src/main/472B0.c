@@ -365,7 +365,7 @@ s32 func_800588A4( menuWindow_t *win )
     s32 ret;
     fldActor_t *actor;
 
-    D_8010DFB8.unk_0[13].n = D_80133DD8.unk_174[D_800D2C58->unk_C];
+    D_8010DFB8.unk_0[13].n = gameState.unk_174[D_800D2C58->unk_C];
     ret = func_80047D58();
     switch ( ret ) {
     case 2:
@@ -375,8 +375,8 @@ s32 func_800588A4( menuWindow_t *win )
         func_800641E0( 0x31 );
         break;
     case -1:
-        if ( D_80133DD8.leader->touched != 0 ) {
-            actor = Fld_GetActor( D_80133DD8.leader->touched - 1 );
+        if ( gameState.leader->touched != 0 ) {
+            actor = Fld_GetActor( gameState.leader->touched - 1 );
             if ( actor->flags & 0x800000 ) {
                 actor->held = 1;
                 func_800500F4( actor->def->unk_A, 0x1E4, actor );
@@ -425,9 +425,9 @@ func_80058A08
 */
 s32 func_80058A08( void )
 {
-    if ( ( D_80133DD8.leader->body.flags & 0x80 ) || D_80133DD8.player->knock.state != 0
-         || D_80133DD8.player->unk_7C != 0 || D_80133DD8.player->mode.state != 0
-         || D_80133DD8.player->unk_E0 != 0
+    if ( ( gameState.leader->body.flags & 0x80 ) || gameState.player->knock.state != 0
+         || gameState.player->unk_7C != 0 || gameState.player->mode.state != 0
+         || gameState.player->unk_E0 != 0
          || D_800D2D9C[2] != 0 ) {
         return 0;
     }
@@ -461,13 +461,13 @@ s32 Menu_RunMainMenu( s32 pad )
         case 0:
             if ( !( D_800D2C50 & 0x60000006 ) && D_800D2C38 == 0 && D_8010DFB8.unk_D4 == 0
                  && ( D_800D25FA | D_800D25FC ) == 0 && D_800D2638 == 0
-                 && D_80133DD8.player->act.state == 0 && D_800D2D44 == 0
-                 && D_80133DD8.player->unk_F2 == 0
-                 && ( D_80133DD8.player->lift.actor == 0
-                      || D_80133DD8.player->lift.state == 3 )
+                 && gameState.player->act.state == 0 && D_800D2D44 == 0
+                 && gameState.player->unk_F2 == 0
+                 && ( gameState.player->lift.actor == 0
+                      || gameState.player->lift.state == 3 )
                  && func_800653D0() == 0 ) {
                 if ( pad & 0x40000 ) {
-                    if ( D_80134268.unk_2 != 0 ) {
+                    if ( gameSettings.unk_2 != 0 ) {
                         if ( D_800D2C58->slot >= D_800D2E68 ) {
                             D_800D2C58->slot = D_800D2E68 - 1;
                         }
@@ -489,7 +489,7 @@ s32 Menu_RunMainMenu( s32 pad )
                     win->dispatch( WINMSG_OPEN, win );
                     func_800641E0( 0x18 );
                     D_800D2D8C = 0;
-                } else if ( D_800D2FB4 != 0 && pad == 0x4001000 ) {
+                } else if ( worldMode != 0 && pad == 0x4001000 ) {
                     pad = 0x1000;
                     if ( func_800460CC( 0x14 ) ) {
                         D_800D2D8C = 0;

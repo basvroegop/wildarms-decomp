@@ -43,7 +43,7 @@ slots other than 1 and 4 from D_8010E6C0, left/right step through the party
 
 Its stack frame has bytes no instruction touches: GCC 2.7.2 gives a stack slot to every pseudo
 that combine leaves dead (a folded slt or sign extension, or the address of a member of
-D_80133DD8), so the frame records how the source was written
+gameState), so the frame records how the source was written
 ================
 */
 s32 func_8005D658( menuWindow_t *win )
@@ -59,7 +59,7 @@ s32 func_8005D658( menuWindow_t *win )
 
     cursor = -1;
     changed = 0;
-    ch = &D_80133DD8.chars[D_80133DD8.party.ids[D_800D2C58->slot]];
+    ch = &gameState.chars[gameState.party.ids[D_800D2C58->slot]];
     result = 0;
     switch ( win->mode ) {
     case 300:
@@ -79,13 +79,13 @@ s32 func_8005D658( menuWindow_t *win )
                 if ( win->cursor[0] == 5 ) {
                     for ( slot = 0; slot < 5; slot++ ) {
                         if ( slot != 1 && slot != 4 ) {
-                            func_80045BC0( win, D_80133DD8.party.ids[D_800D2C58->slot], slot );
+                            func_80045BC0( win, gameState.party.ids[D_800D2C58->slot], slot );
                             func_80045E74();
                             while ( D_800D2D5A != 0 ) {
                                 D_800D2D5A--;
                                 if ( D_80104E00[D_800D2D5A] != 0 ) {
                                     id = D_8010E6C0[D_800D2D5A];
-                                    if ( ch->equip[slot] < D_80133DD8.unk_174[id] ) {
+                                    if ( ch->equip[slot] < gameState.unk_174[id] ) {
                                         func_80046EE0( ch, slot, id );
                                     }
                                 }
@@ -142,7 +142,7 @@ Halves value when the current character has flag 0x10 set
 */
 s32 func_8005D9F4( menuWindow_t *win, s32 value )
 {
-    if ( D_80133DD8.chars[D_80133DD8.party.ids[D_800D2C58->slot]].unk_1 & 0x10 ) {
+    if ( gameState.chars[gameState.party.ids[D_800D2C58->slot]].unk_1 & 0x10 ) {
         value /= 2;
     }
     return value;
@@ -169,7 +169,7 @@ s32 func_8005DA60( menuWindow_t *win, u_long *ot )
     // func_800602F8; the window functions use RECTs. R36: declared, unused
     RECT rect;
 
-    ch = &D_80133DD8.chars[D_80133DD8.party.ids[D_800D2C58->slot]];
+    ch = &gameState.chars[gameState.party.ids[D_800D2C58->slot]];
     panel = &win->panel;
     if ( win->panel.state == PANEL_OPEN ) {
         Menu_SetDrawTarget( ot, &win->panel );
@@ -249,7 +249,7 @@ void func_8005DE0C( menuWindow_t *win )
     win->cursor[0] = 0;
     win->top = 0;
     Menu_OpenWindow( win, D_800DC968, 2 );
-    func_80045BC0( win, D_80133DD8.party.ids[D_800D2C58->slot], D_800D2C58->unk_6 );
+    func_80045BC0( win, gameState.party.ids[D_800D2C58->slot], D_800D2C58->unk_6 );
     D_800D2F88 = 14;
 }
 
@@ -288,7 +288,7 @@ s32 func_8005DEA8( menuWindow_t *win )
     cursor = -1;
     changed = 0;
     result = 0;
-    ch = &D_80133DD8.chars[D_80133DD8.party.ids[D_800D2C58->slot]];
+    ch = &gameState.chars[gameState.party.ids[D_800D2C58->slot]];
     prev = win->cursor[0];
     switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88, 1, 0 ) ) {
     case -1:
@@ -320,11 +320,11 @@ s32 func_8005DEA8( menuWindow_t *win )
         break;
     }
     if ( refresh ) {
-        func_80045BC0( win, D_80133DD8.party.ids[D_800D2C58->slot], D_800D2C58->unk_6 );
+        func_80045BC0( win, gameState.party.ids[D_800D2C58->slot], D_800D2C58->unk_6 );
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
         if ( D_80104E00[cursor] != 0 ) {
-            text = D_80012B18[D_80133DD8.unk_174[D_8010E6C0[cursor]]];
+            text = D_80012B18[gameState.unk_174[D_8010E6C0[cursor]]];
         } else {
             text = NULL;
         }
@@ -368,8 +368,8 @@ void func_8005E17C( menuWindow_t *win, u_long *ot )
     // R36: declared, unused
     RECT            rect;
 
-    id = D_80133DD8.party.ids[D_800D2C58->slot];
-    ch = &D_80133DD8.chars[id];
+    id = gameState.party.ids[D_800D2C58->slot];
+    ch = &gameState.chars[id];
     if ( win->panel.state == PANEL_OPEN ) {
         Menu_SetDrawTarget( ot, &win->panel );
         if ( D_800D2F88 < D_800D2D5A ) {
@@ -430,7 +430,7 @@ void func_8005E17C( menuWindow_t *win, u_long *ot )
         Menu_SetTPage( 0x380, 0x100 );
         for ( i = 0; i < D_800D2F88; i++ ) {
             if ( D_80104E00[i + win->top] != 0 && i + win->top < 64 ) {
-                n = D_80133DD8.unk_174[D_8010E6C0[i + win->top]];
+                n = gameState.unk_174[D_8010E6C0[i + win->top]];
                 Menu_DrawSprt( 140, i * 12 + 12, 12, 12, n % 20 * 12, n / 20 * 12,
                                D_80011C3C[n]->unk_0 * 16, 0x1F3 );
             }
@@ -481,7 +481,7 @@ void func_8005E17C( menuWindow_t *win, u_long *ot )
         D_800D2554.unk_0 = -7;
         for ( i = 0; i < D_800D2F88; i++ ) {
             if ( D_80104E00[i + win->top] != 0 && i + win->top < 64 ) {
-                n = D_80133DD8.unk_174[D_8010E6C0[i + win->top]];
+                n = gameState.unk_174[D_8010E6C0[i + win->top]];
                 Menu_Printf( 152, i * 12 + 13, D_800D2558, 0, D_80011C3C[n]->unk_1 );
             }
         }

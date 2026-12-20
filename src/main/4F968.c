@@ -102,7 +102,7 @@ void func_8006062C( menuWindow_t *win )
         break;
 
     case 1:
-        win->cursor[0] = D_80134268.unk_1;
+        win->cursor[0] = gameSettings.unk_1;
         win->panel.rect.x = 120;
         win->panel.rect.y = 80;
         win->panel.rect.w = 128;
@@ -114,7 +114,7 @@ void func_8006062C( menuWindow_t *win )
 
     case 2:
         i = 1;
-        win->cursor[0] = D_80134268.unk_0;
+        win->cursor[0] = gameSettings.unk_0;
         if ( D_800D2C4E & 0x22 ) {
             i = 3;
         }
@@ -128,7 +128,7 @@ void func_8006062C( menuWindow_t *win )
         break;
 
     case 3:
-        win->cursor[0] = D_80134268.unk_3;
+        win->cursor[0] = gameSettings.unk_3;
         win->panel.rect.x = 120;
         win->panel.rect.y = 112;
         win->panel.rect.w = 112;
@@ -139,7 +139,7 @@ void func_8006062C( menuWindow_t *win )
         break;
 
     case 4:
-        win->cursor[0] = D_80134268.unk_2;
+        win->cursor[0] = gameSettings.unk_2;
         win->panel.rect.x = 120;
         win->panel.rect.y = 128;
         win->panel.rect.w = 144;
@@ -175,14 +175,14 @@ void func_8006062C( menuWindow_t *win )
             win->panel.rect.h = 176;
             for ( i = 0; i < 15; i++ ) {
                 if ( ( func_80050E4C( i + 460 ) || ( D_800D2C4E & 0x22 ) )
-                     && D_800186CC[i].unk_1 == ( D_800D2FB4 & WORLD_MAP_MASK ) - 1 ) {
+                     && D_800186CC[i].unk_1 == ( worldMode & WORLD_MAP_MASK ) - 1 ) {
                     D_8010E6C0[PAGE_LIST_FIRST + count] = D_800186CC[i].unk_0;
                     D_80104E00[PAGE_LIST_FIRST + count] = i + 1;
                     count++;
                 }
             }
         } else {
-            win->cursor[0] = D_80133DD8.unk_6;
+            win->cursor[0] = gameState.unk_6;
             win->panel.rect.x = 114;
             win->panel.rect.y = 32;
             win->panel.rect.w = 176;
@@ -197,7 +197,7 @@ void func_8006062C( menuWindow_t *win )
                     }
                 }
                 if ( D_80104E00[PAGE_LIST_FIRST + count] ) {
-                    if ( D_80133DD8.unk_6 == i ) {
+                    if ( gameState.unk_6 == i ) {
                         win->cursor[0] = count;
                     }
                     count++;
@@ -284,13 +284,13 @@ s32 func_80060B94( menuWindow_t *win )
             case 0:
                 break;
             case 1:
-                D_80134268.unk_1 = win->cursor[0];
+                gameSettings.unk_1 = win->cursor[0];
                 break;
             case 2:
                 sel = win->cursor[0];
                 if ( sel < 2 ) {
-                    D_80134268.unk_0 = sel;
-                    func_800628F0( D_80134268.unk_0 );
+                    gameSettings.unk_0 = sel;
+                    func_800628F0( gameSettings.unk_0 );
                 } else {
                     old = D_800D2C7A;
                     bit = sel / 2 - 1;
@@ -309,17 +309,17 @@ s32 func_80060B94( menuWindow_t *win )
                 break;
             case 3:
                 if ( win->cursor[0] < 2 ) {
-                    D_80134268.unk_3 = win->cursor[0];
-                    if ( D_80134268.unk_3 != 0 ) {
+                    gameSettings.unk_3 = win->cursor[0];
+                    if ( gameSettings.unk_3 != 0 ) {
                         win->cursor[0]++;
                     }
                 }
                 break;
             case 4:
                 if ( win->cursor[0] < 2 ) {
-                    D_80134268.unk_2 = win->cursor[0];
+                    gameSettings.unk_2 = win->cursor[0];
                 } else {
-                    D_80134268.unk_6 = win->cursor[0] & 1;
+                    gameSettings.unk_6 = win->cursor[0] & 1;
                 }
                 break;
             case 9:
@@ -396,8 +396,8 @@ s32 func_80060B94( menuWindow_t *win )
             if ( pad & 0x80000 ) {
                 win->cursor[0] = 1;
             }
-            D_80134268.unk_4 = D_800D2F5C / 3600;
-            D_80134268.unk_5 = D_800D2F5C % 3600 / 60;
+            gameSettings.unk_4 = D_800D2F5C / 3600;
+            gameSettings.unk_5 = D_800D2F5C % 3600 / 60;
         }
         break;
     case 5:
@@ -410,45 +410,45 @@ s32 func_80060B94( menuWindow_t *win )
             if ( win->cursor[0] != 0 ) {
                 pos->unk_8--;
             } else {
-                D_80134268.screenX++;
+                gameSettings.screenX++;
             }
         }
         if ( pad & 0x20000 ) {
             if ( win->cursor[0] != 0 ) {
                 pos->unk_8++;
             } else {
-                D_80134268.screenX--;
+                gameSettings.screenX--;
             }
         }
         if ( pad & 0x4000 ) {
             if ( win->cursor[0] != 0 ) {
                 pos->unk_A--;
             } else {
-                D_80134268.screenY++;
+                gameSettings.screenY++;
             }
         }
         if ( pad & 0x8000 ) {
             if ( win->cursor[0] != 0 ) {
                 pos->unk_A++;
             } else {
-                D_80134268.screenY--;
+                gameSettings.screenY--;
             }
         }
         if ( pad & 0x4000000 ) {
-            D_80134268.screenY = 0;
-            D_80134268.screenX = 0;
+            gameSettings.screenY = 0;
+            gameSettings.screenX = 0;
         }
-        if ( D_80134268.screenX > 32 ) {
-            D_80134268.screenX = 32;
+        if ( gameSettings.screenX > 32 ) {
+            gameSettings.screenX = 32;
         }
-        if ( D_80134268.screenX < -32 ) {
-            D_80134268.screenX = -32;
+        if ( gameSettings.screenX < -32 ) {
+            gameSettings.screenX = -32;
         }
-        if ( D_80134268.screenY > 32 ) {
-            D_80134268.screenY = 32;
+        if ( gameSettings.screenY > 32 ) {
+            gameSettings.screenY = 32;
         }
-        if ( D_80134268.screenY < -32 ) {
-            D_80134268.screenY = -32;
+        if ( gameSettings.screenY < -32 ) {
+            gameSettings.screenY = -32;
         }
         if ( pos->unk_8 > 223 ) {
             pos->unk_8 = 223;
@@ -468,8 +468,8 @@ s32 func_80060B94( menuWindow_t *win )
         }
         if ( pad & 0x403C000 ) {
             Fld_RedrawLayers( 3 );
-            if ( D_80120280[1].flags & LAYERF_WINDOWS ) {
-                Fld_RedrawWindows( &D_80120280[1] );
+            if ( fldLayers[1].flags & LAYERF_WINDOWS ) {
+                Fld_RedrawWindows( &fldLayers[1] );
             }
         }
         Fld_PlaceWindows();
@@ -514,7 +514,7 @@ s32 func_80061490( menuWindow_t *win, u_long *ot )
             break;
 
         case 1:
-            Menu_DrawSprt( x, y | ( D_80134268.unk_1 << 4 ), 12, 12, 0, 180, 32, 499 );
+            Menu_DrawSprt( x, y | ( gameSettings.unk_1 << 4 ), 12, 12, 0, 180, 32, 499 );
             for ( i = 0; i < 4; i++ ) {
                 Menu_DrawSprt( x, y + i * 16, 12, 12, 12, 180, 48, 499 );
                 Menu_SetTPage( 832, 256 );
@@ -525,7 +525,7 @@ s32 func_80061490( menuWindow_t *win, u_long *ot )
             break;
 
         case 2:
-            Menu_DrawSprt( x + D_80134268.unk_0 * 66, y, 12, 12, 0, 180, 32, 499 );
+            Menu_DrawSprt( x + gameSettings.unk_0 * 66, y, 12, 12, 0, 180, 32, 499 );
             for ( i = 0; i < 2; i++ ) {
                 Menu_DrawSprt( x + i * 66, y, 12, 12, 12, 180, 48, 499 );
                 Menu_SetTPage( 832, 256 );
@@ -557,7 +557,7 @@ s32 func_80061490( menuWindow_t *win, u_long *ot )
             break;
 
         case 3:
-            Menu_DrawSprt( x + D_80134268.unk_3 * 52, y, 12, 12, 0, 180, 32, 499 );
+            Menu_DrawSprt( x + gameSettings.unk_3 * 52, y, 12, 12, 0, 180, 32, 499 );
             for ( i = 0; i < 2; i++ ) {
                 Menu_DrawSprt( x + i * 52, y, 12, 12, 12, 180, 48, 499 );
                 Menu_SetTPage( 832, 256 );
@@ -565,13 +565,13 @@ s32 func_80061490( menuWindow_t *win, u_long *ot )
                 Menu_SetTPage( 960, 256 );
             }
             i = 6;
-            if ( D_80134268.unk_3 != 0 ) {
+            if ( gameSettings.unk_3 != 0 ) {
                 i = D_800D2558;
             }
             D_800D2554.unk_0 = -7;
             Menu_Printf( x | 16, y + 16, i, 0, D_80017DD4 + 1 );
             D_800D2554.unk_0 = 8;
-            Menu_Printf( x | 48, y + 16, i, 0, "%2d:%02d", D_80134268.unk_4, D_80134268.unk_5 );
+            Menu_Printf( x | 48, y + 16, i, 0, "%2d:%02d", gameSettings.unk_4, gameSettings.unk_5 );
             Menu_SetTPage( 960, 256 );
             if ( win->cursor[0] < 2 ) {
                 Menu_DrawCursor( x + win->cursor[0] * 52, y, 36, 13, 2 );
@@ -583,8 +583,8 @@ s32 func_80061490( menuWindow_t *win, u_long *ot )
         case 4:
             Menu_Printf( x, y + 18, D_800D2558, 0, D_80017DC8 + 1 );
             Menu_SetTPage( 960, 256 );
-            Menu_DrawSprt( x + D_80134268.unk_2 * 68, y, 12, 12, 0, 180, 32, 499 );
-            Menu_DrawSprt( x + D_80134268.unk_6 * 68, y | 32, 12, 12, 0, 180, 32, 499 );
+            Menu_DrawSprt( x + gameSettings.unk_2 * 68, y, 12, 12, 0, 180, 32, 499 );
+            Menu_DrawSprt( x + gameSettings.unk_6 * 68, y | 32, 12, 12, 0, 180, 32, 499 );
             for ( j = 0; j < 2; j++ ) {
                 for ( i = 0; i < 2; i++ ) {
                     Menu_DrawSprt( x + i * 68, y + j * 32, 12, 12, 12, 180, 48, 499 );
@@ -608,8 +608,8 @@ s32 func_80061490( menuWindow_t *win, u_long *ot )
             Menu_Printf( x, y + 32, D_800D2558, 0, D_80017DA8 + 1 );
             D_800D2554.unk_0 = 8;
             if ( win->cursor[0] == 0 ) {
-                Menu_Printf( x + 77, y + 20, D_800D2558, 0, "%4d", D_80134268.screenY );
-                Menu_Printf( x + 77, y + 32, D_800D2558, 0, "%4d", D_80134268.screenX );
+                Menu_Printf( x + 77, y + 20, D_800D2558, 0, "%4d", gameSettings.screenY );
+                Menu_Printf( x + 77, y + 32, D_800D2558, 0, "%4d", gameSettings.screenX );
             } else {
                 Menu_Printf( x + 77, y + 20, D_800D2558, 0, "%4d",
                              D_8012D288[win->cursor[0] - 1].unk_A - 8 );

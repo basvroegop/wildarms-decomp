@@ -487,7 +487,7 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
         line->pos = 0;
         if ( code == 5 ) {
             if ( n >= 4 ) {
-                line->text = D_80011ABC[D_80133DD8.party.ids[0]];
+                line->text = D_80011ABC[gameState.party.ids[0]];
             } else {
                 line->text = D_80011ABC[n];
             }
@@ -664,9 +664,9 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
                 prim = line->prims[buf];
                 mode = &prim->mode;
                 prim->sprt.w = ( line->unk_8 != 0 ) ? line->unk_8 - 1 : line->glyphs * D_800D2F94;
-                prim->sprt.x0 = box->panel.rect.x + D_80134268.screenX + 10
+                prim->sprt.x0 = box->panel.rect.x + gameSettings.screenX + 10
                                 + ABS( D_8012CC18.unk_AC );
-                prim->sprt.y0 = box->panel.rect.y + D_80134268.screenY + 8
+                prim->sprt.y0 = box->panel.rect.y + gameSettings.screenY + 8
                                + ( ( prim->sprt.h != 16 ) ? 2 : 0 ) + y - box->unk_AA;
                 if ( line->unk_8 == 0 ) {
                     row = n;
@@ -750,7 +750,7 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
         if ( D_8010E154 != 0 && D_80117A18.state < PANEL_CLOSED ) {
             Menu_SetDrawTarget( ot, &D_80117A18 );
             D_800D2554.unk_0 = 8;
-            Menu_Printf( 16, 10, D_800D2558, 0, "%7ld", D_80133DD8.gella );
+            Menu_Printf( 16, 10, D_800D2558, 0, "%7ld", gameState.gella );
             Menu_SetTPage( 0x3C0, 0x100 );
             Menu_DrawSprt( 0x4C, 13, 24, 8, 0x90, 0x20, 0x3C0, 0x107 );
             Menu_SetTPage( 0x380, 0x100 );
@@ -1195,8 +1195,8 @@ void Menu_InitPanelPrims( void )
 ================
 Menu_PlacePanelPrims
 
-Places the primitives of rec on the panel rect (shifted by the screen offset of D_80134268):
-the draw area inside the frame (lower by buf times D_80134268.screenH), the nine frame sprites by
+Places the primitives of rec on the panel rect (shifted by the screen offset of gameSettings):
+the draw area inside the frame (lower by buf times gameSettings.screenH), the nine frame sprites by
 the layout D_800C8774 (negative offsets and sizes count from the far edge), the background tile
 and the four shaded edges.
 ================
@@ -1207,8 +1207,8 @@ void Menu_PlacePanelPrims( menuPanelPrims_t *rec, RECT *rect, s32 buf )
     SPRT *sprt;
     s32 i;
 
-    area.x = rect->x + 8 + D_80134268.screenX;
-    area.y = rect->y + 8 + buf * D_80134268.screenH + D_80134268.screenY;
+    area.x = rect->x + 8 + gameSettings.screenX;
+    area.y = rect->y + 8 + buf * gameSettings.screenH + gameSettings.screenY;
     area.w = rect->w - 16;
     area.h = rect->h;
     func_8002E8C0( &area );
@@ -1217,39 +1217,39 @@ void Menu_PlacePanelPrims( menuPanelPrims_t *rec, RECT *rect, s32 buf )
     for ( i = 0; i < 9; i++, sprt++ ) {
         sprt->x0 = ( ( D_800C8774[i].x >= 0 ) ? rect->x + D_800C8774[i].x
                                               : rect->x + rect->w + D_800C8774[i].x )
-                   + D_80134268.screenX;
+                   + gameSettings.screenX;
         sprt->y0 = ( ( D_800C8774[i].y >= 0 ) ? rect->y + D_800C8774[i].y
                                               : rect->y + rect->h + D_800C8774[i].y )
-                   + D_80134268.screenY;
+                   + gameSettings.screenY;
         sprt->w = ( D_800C8774[i].w < 0 ) ? rect->w + D_800C8774[i].w : D_800C8774[i].w;
         sprt->h = ( D_800C8774[i].h < 0 ) ? rect->h + D_800C8774[i].h : D_800C8774[i].h;
     }
-    rec->bg.x0 = rect->x + D_80134268.screenX;
-    rec->bg.y0 = rect->y + D_80134268.screenY;
+    rec->bg.x0 = rect->x + gameSettings.screenX;
+    rec->bg.y0 = rect->y + gameSettings.screenY;
     rec->bg.w = rect->w;
     rec->bg.h = rect->h;
     setXY4( &rec->edges[0],
-            rect->x + rect->w + D_80134268.screenX, rect->y + 8 + D_80134268.screenY,
-            rect->x + rect->w + 8 + D_80134268.screenX, rect->y + 8 + D_80134268.screenY,
-            rect->x + rect->w + D_80134268.screenX, rect->y + 16 + D_80134268.screenY,
-            rect->x + rect->w + 8 + D_80134268.screenX, rect->y + 16 + D_80134268.screenY );
+            rect->x + rect->w + gameSettings.screenX, rect->y + 8 + gameSettings.screenY,
+            rect->x + rect->w + 8 + gameSettings.screenX, rect->y + 8 + gameSettings.screenY,
+            rect->x + rect->w + gameSettings.screenX, rect->y + 16 + gameSettings.screenY,
+            rect->x + rect->w + 8 + gameSettings.screenX, rect->y + 16 + gameSettings.screenY );
     setXY4( &rec->edges[1],
-            rect->x + rect->w + D_80134268.screenX, rect->y + 16 + D_80134268.screenY,
-            rect->x + rect->w + 8 + D_80134268.screenX, rect->y + 16 + D_80134268.screenY,
-            rect->x + rect->w + D_80134268.screenX, rect->y + rect->h + D_80134268.screenY,
-            rect->x + rect->w + 8 + D_80134268.screenX,
-            rect->y + rect->h + 8 + D_80134268.screenY );
+            rect->x + rect->w + gameSettings.screenX, rect->y + 16 + gameSettings.screenY,
+            rect->x + rect->w + 8 + gameSettings.screenX, rect->y + 16 + gameSettings.screenY,
+            rect->x + rect->w + gameSettings.screenX, rect->y + rect->h + gameSettings.screenY,
+            rect->x + rect->w + 8 + gameSettings.screenX,
+            rect->y + rect->h + 8 + gameSettings.screenY );
     setXY4( &rec->edges[2],
-            rect->x + 8 + D_80134268.screenX, rect->y + rect->h + D_80134268.screenY,
-            rect->x + 16 + D_80134268.screenX, rect->y + rect->h + D_80134268.screenY,
-            rect->x + 8 + D_80134268.screenX, rect->y + rect->h + 8 + D_80134268.screenY,
-            rect->x + 16 + D_80134268.screenX, rect->y + rect->h + 8 + D_80134268.screenY );
+            rect->x + 8 + gameSettings.screenX, rect->y + rect->h + gameSettings.screenY,
+            rect->x + 16 + gameSettings.screenX, rect->y + rect->h + gameSettings.screenY,
+            rect->x + 8 + gameSettings.screenX, rect->y + rect->h + 8 + gameSettings.screenY,
+            rect->x + 16 + gameSettings.screenX, rect->y + rect->h + 8 + gameSettings.screenY );
     setXY4( &rec->edges[3],
-            rect->x + 16 + D_80134268.screenX, rect->y + rect->h + D_80134268.screenY,
-            rect->x + rect->w + D_80134268.screenX, rect->y + rect->h + D_80134268.screenY,
-            rect->x + 16 + D_80134268.screenX, rect->y + rect->h + 8 + D_80134268.screenY,
-            rect->x + rect->w + 8 + D_80134268.screenX,
-            rect->y + rect->h + 8 + D_80134268.screenY );
+            rect->x + 16 + gameSettings.screenX, rect->y + rect->h + gameSettings.screenY,
+            rect->x + rect->w + gameSettings.screenX, rect->y + rect->h + gameSettings.screenY,
+            rect->x + 16 + gameSettings.screenX, rect->y + rect->h + 8 + gameSettings.screenY,
+            rect->x + rect->w + 8 + gameSettings.screenX,
+            rect->y + rect->h + 8 + gameSettings.screenY );
 }
 
 /*
@@ -1824,7 +1824,7 @@ INCLUDE_ASM("asm/main/nonmatchings/41554", Menu_DrawSprites);
 // (decl, 15 min) only gets closer with a fake do-while round du = 15 (more loop-depth weight
 // for du); du placement, ?:, du--, u8 widths and setUVWH tried. Open.
 // Lane 70 (make why): du (8 refs / 28, 8571) and dy (8380) fix dx's window: dx needs a live length
-// of 103..105 (now 102; 22 refs). x3 of the shade written D_80134268.screenX + ( ... + 3 ) gives
+// of 103..105 (now 102; 22 refs). x3 of the shade written gameSettings.screenX + ( ... + 3 ) gives
 // 105 and retail's du/dx/dy registers (27 words), but changes x3's own code (7 words); dy/dx
 // order, prim after dy, dv = 16 earlier (moves du to 35) do not. Independent of that: loop 2's
 // head temporaries (prim's address $a0, the unk_4/unk_6 loads) differ in local-alloc (19 words)
@@ -1874,14 +1874,14 @@ void Menu_DrawSprites( u_long *ot, s32 buf )
         du = 16;
         dx = ( sprite->w - 16 ) / 2;
         dy = ( sprite->h - 16 ) / 2;
-        poly->x0 = D_80134268.screenX + ( sprite->x - dx );
-        poly->y0 = D_80134268.screenY + ( sprite->y - dy );
-        poly->x1 = D_80134268.screenX + ( sprite->w + ( sprite->x - dx ) );
-        poly->y1 = D_80134268.screenY + ( sprite->y - dy );
-        poly->x2 = D_80134268.screenX + ( sprite->x - dx );
-        poly->y2 = D_80134268.screenY + ( sprite->h + ( sprite->y - dy ) );
-        poly->x3 = D_80134268.screenX + ( sprite->w + ( sprite->x - dx ) );
-        poly->y3 = D_80134268.screenY + ( sprite->h + ( sprite->y - dy ) );
+        poly->x0 = gameSettings.screenX + ( sprite->x - dx );
+        poly->y0 = gameSettings.screenY + ( sprite->y - dy );
+        poly->x1 = gameSettings.screenX + ( sprite->w + ( sprite->x - dx ) );
+        poly->y1 = gameSettings.screenY + ( sprite->y - dy );
+        poly->x2 = gameSettings.screenX + ( sprite->x - dx );
+        poly->y2 = gameSettings.screenY + ( sprite->h + ( sprite->y - dy ) );
+        poly->x3 = gameSettings.screenX + ( sprite->w + ( sprite->x - dx ) );
+        poly->y3 = gameSettings.screenY + ( sprite->h + ( sprite->y - dy ) );
         if ( dx ) {
             du = 15;
         }
@@ -1917,14 +1917,14 @@ void Menu_DrawSprites( u_long *ot, s32 buf )
         prim = sprite->prims[buf];
         dx = ( sprite->w - 16 ) / 2;
         dy = ( sprite->h - 16 ) / 2;
-        prim->shadow.x0 = sprite->x - dx + 3 + D_80134268.screenX;
-        prim->shadow.y0 = sprite->y - dy + 2 + D_80134268.screenY;
-        prim->shadow.x1 = sprite->w + ( sprite->x - dx ) + 3 + D_80134268.screenX;
-        prim->shadow.y1 = sprite->y - dy + 2 + D_80134268.screenY;
-        prim->shadow.x2 = sprite->x - dx + 3 + D_80134268.screenX;
-        prim->shadow.y2 = sprite->h + ( sprite->y - dy ) + 2 + D_80134268.screenY;
-        prim->shadow.x3 = sprite->w + ( sprite->x - dx ) + 3 + D_80134268.screenX;
-        prim->shadow.y3 = sprite->h + ( sprite->y - dy ) + 2 + D_80134268.screenY;
+        prim->shadow.x0 = sprite->x - dx + 3 + gameSettings.screenX;
+        prim->shadow.y0 = sprite->y - dy + 2 + gameSettings.screenY;
+        prim->shadow.x1 = sprite->w + ( sprite->x - dx ) + 3 + gameSettings.screenX;
+        prim->shadow.y1 = sprite->y - dy + 2 + gameSettings.screenY;
+        prim->shadow.x2 = sprite->x - dx + 3 + gameSettings.screenX;
+        prim->shadow.y2 = sprite->h + ( sprite->y - dy ) + 2 + gameSettings.screenY;
+        prim->shadow.x3 = sprite->w + ( sprite->x - dx ) + 3 + gameSettings.screenX;
+        prim->shadow.y3 = sprite->h + ( sprite->y - dy ) + 2 + gameSettings.screenY;
         layer = !( sprite->flags & SPRF_HOVER );
         shadeOt = &ot[layer];
         AddPrim( shadeOt, &prim->shadow );
@@ -2346,8 +2346,8 @@ it to the current OT. Returns the next sprite.
 SPRT *Menu_SetSprt( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clutX, s32 clutY, SPRT *sprt )
 {
     sprt->r0 = sprt->g0 = sprt->b0 = D_800D29DC->bright;
-    sprt->x0 = D_80134268.screenX + ( D_800D29DC->rect.x + x );
-    sprt->y0 = D_80134268.screenY + ( D_800D29DC->rect.y + y );
+    sprt->x0 = gameSettings.screenX + ( D_800D29DC->rect.x + x );
+    sprt->y0 = gameSettings.screenY + ( D_800D29DC->rect.y + y );
     sprt->u0 = u;
     sprt->v0 = v;
     sprt->w = w;
@@ -2433,8 +2433,8 @@ void Menu_DrawCursor( s32 x, s32 y, s32 w, s32 h, s32 flags )
 
     panel = D_800D29DC;
     frame = D_800D2DAC;
-    x0 = D_80134268.screenX + ( panel->rect.x + x );
-    y0 = D_80134268.screenY + ( panel->rect.y + y );
+    x0 = gameSettings.screenX + ( panel->rect.x + x );
+    y0 = gameSettings.screenY + ( panel->rect.y + y );
     x1 = x0 + w;
     y1 = y0 + h;
     right = x1 - 1;
@@ -2515,8 +2515,8 @@ void Menu_Printf( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
     va_start( args, fmt );
     func_8006440C( (char *)p, fmt, args );
     sprt = D_800D2DB4;
-    x0 = D_80134268.screenX + ( D_800D29DC->rect.x + x );
-    y0 = D_80134268.screenY + ( D_800D29DC->rect.y + y );
+    x0 = gameSettings.screenX + ( D_800D29DC->rect.x + x );
+    y0 = gameSettings.screenY + ( D_800D29DC->rect.y + y );
     step = D_800D2554.unk_0;
     if ( step < 0 ) {
         step = -step;
@@ -2624,8 +2624,8 @@ void Menu_DrawSemiSprt( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clutX, s32
     sprt = D_800D2DBC;
     ot = D_800D29D8;
     sprt->r0 = sprt->g0 = sprt->b0 = panel->bright;
-    sprt->x0 = D_80134268.screenX + ( panel->rect.x + x );
-    sprt->y0 = D_80134268.screenY + ( panel->rect.y + y );
+    sprt->x0 = gameSettings.screenX + ( panel->rect.x + x );
+    sprt->y0 = gameSettings.screenY + ( panel->rect.y + y );
     sprt->u0 = u;
     sprt->v0 = v;
     sprt->w = w;

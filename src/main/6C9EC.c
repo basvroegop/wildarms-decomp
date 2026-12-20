@@ -273,12 +273,12 @@ void func_8007DDBC( s32 kind, s32 group, s32 slot )
         num->unk_8[0].unk_0 = 0;
         num->unk_8[0].unk_4 = 0x40;
         num->unk_8[0].unk_6 = 16;
-        y = D_80134268.screenY + 0x70;
+        y = gameSettings.screenY + 0x70;
         num->unk_3A[2] = y;
         num->unk_3A[1] = y;
         num->unk_3A[0] = y;
         if ( (u16)( ctx->unk_8 / 10 ) ) {
-            s32 x = D_80134268.screenX;
+            s32 x = gameSettings.screenX;
 
             num->unk_30[0] = x + 0x6E;
             num->unk_8[1].unk_0 = (u16)( ctx->unk_8 / 10 ) * 16;
@@ -293,7 +293,7 @@ void func_8007DDBC( s32 kind, s32 group, s32 slot )
             num->unk_30[2] = x + 0xC2;
             num->unk_50 = 3;
         } else {
-            s32 x = D_80134268.screenX;
+            s32 x = gameSettings.screenX;
 
             num->unk_30[0] = x + 0x76;
             num->unk_8[1].unk_0 = (u16)( ctx->unk_8 % 10 ) * 16;
@@ -352,8 +352,8 @@ void func_8007E088( u_long *ot, menuPanel_t *panel, s32 id, s32 arg3 )
 
     obj = &D_800D2C3C[id];
     Menu_SetDrawTarget( ot, panel );
-    Menu_DrawSprt( obj->unk_54.xy.vx - D_80134268.screenX - panel->rect.x - 8,
-                   obj->unk_54.xy.vy - D_80134268.screenY - panel->rect.y - 32, 16, 16,
+    Menu_DrawSprt( obj->unk_54.xy.vx - gameSettings.screenX - panel->rect.x - 8,
+                   obj->unk_54.xy.vy - gameSettings.screenY - panel->rect.y - 32, 16, 16,
                    ( ( D_801322B8.unk_0 * 4 ) & 0x30 ) + 0xA0, 0xA0, 0x3D0, 0x109 );
 }
 
@@ -431,7 +431,7 @@ s32 func_8007E2B0( s32 id, s32 member )
 ================
 func_8007E340
 
-Whether character member (1 or 2) can pay for entry index (member 1: D_80133DD8.unk_3A4) or id
+Whether character member (1 or 2) can pay for entry index (member 1: gameState.unk_3A4) or id
 (member 2: func_80047EE4) from its unk_8, less what its pending command of kind 3 takes (as
 func_8007E554); not while state bit 2 is set or with flags 0x30 in its unk_1. Member 0 gives
 func_8009D8D8( index ). The ok flag is a u8: as an int, GCC computes the sign test in its
@@ -455,25 +455,25 @@ s32 func_8007E340( s32 index, s32 id, s32 member )
         if ( func_800705D0( ctx->unk_25E8->unk_1C[member].unk_1D, 2 ) ) {
             return 0;
         }
-        n = D_80133DD8.chars[member].mp;
+        n = gameState.chars[member].mp;
         if ( D_800D2F08 == 2 && ( ctx->unk_25E8->unk_1C[member].unk_110[1].unk_0 & 0xF ) == 3 ) {
-            n -= D_80133DD8.unk_3A4[ctx->unk_25E8->unk_1C[member].unk_110[1].unk_2].unk_1;
+            n -= gameState.unk_3A4[ctx->unk_25E8->unk_1C[member].unk_110[1].unk_2].unk_1;
         }
         ok = 0;
-        if ( !( D_80133DD8.chars[member].unk_1 & 0x30 ) ) {
-            ok = n - D_80133DD8.unk_3A4[index].unk_1 >= 0;
+        if ( !( gameState.chars[member].unk_1 & 0x30 ) ) {
+            ok = n - gameState.unk_3A4[index].unk_1 >= 0;
         }
         return ok;
     case 2:
         if ( func_800705D0( ctx->unk_25E8->unk_1C[member].unk_1D, 2 ) ) {
             return 0;
         }
-        n = D_80133DD8.chars[member].mp;
+        n = gameState.chars[member].mp;
         if ( D_800D28BC != 0 && ( ctx->unk_25E8->unk_1C[member].unk_110[1].unk_0 & 0xF ) == 3 ) {
             n -= func_80047EE4( ctx->unk_25E8->unk_1C[member].unk_110[1].unk_1 )->unk_1;
         }
         ok = 0;
-        if ( !( D_80133DD8.chars[member].unk_1 & 0x30 ) ) {
+        if ( !( gameState.chars[member].unk_1 & 0x30 ) ) {
             ok = n - func_80047EE4( id )->unk_1 >= 0;
         }
         return ok;
@@ -486,7 +486,7 @@ s32 func_8007E340( s32 index, s32 id, s32 member )
 func_8007E554
 
 The unk_8 of character 1 or 2 (id), less what the party member's pending command of kind 3
-takes: for character 1 (with D_800D2F08 2) the unk_1 of its D_80133DD8.unk_3A4 entry, for
+takes: for character 1 (with D_800D2F08 2) the unk_1 of its gameState.unk_3A4 entry, for
 character 2 (with D_800D28BC set) that of func_80047EE4's entry
 ================
 */
@@ -498,13 +498,13 @@ s32 func_8007E554( s32 id )
     ctx = D_800D2DB8;
     switch ( id ) {
     case 1:
-        n = D_80133DD8.chars[id].mp;
+        n = gameState.chars[id].mp;
         if ( D_800D2F08 == 2 && ( ctx->unk_25E8->unk_1C[id].unk_110[1].unk_0 & 0xF ) == 3 ) {
-            n -= D_80133DD8.unk_3A4[ctx->unk_25E8->unk_1C[id].unk_110[1].unk_2].unk_1;
+            n -= gameState.unk_3A4[ctx->unk_25E8->unk_1C[id].unk_110[1].unk_2].unk_1;
         }
         break;
     case 2:
-        n = D_80133DD8.chars[id].mp;
+        n = gameState.chars[id].mp;
         if ( D_800D28BC != 0 && ( ctx->unk_25E8->unk_1C[id].unk_110[1].unk_0 & 0xF ) == 3 ) {
             n -= func_80047EE4( ctx->unk_25E8->unk_1C[id].unk_110[1].unk_1 )->unk_1;
         }
@@ -579,13 +579,13 @@ void func_8007E7F4( void )
         D_80104E00[i] = 0;
     }
     for ( i = 0; i < 0x100; i++ ) {
-        id = D_80133DD8.unk_174[i];
-        if ( id >= 0xB5 && id < 0xCA && D_80133DD8.unk_274[i] ) {
+        id = gameState.unk_174[i];
+        if ( id >= 0xB5 && id < 0xCA && gameState.unk_274[i] ) {
             D_80104E00[id - 0xB5]++;
         }
     }
     for ( i = 0; i < D_800D2E68; i++ ) {
-        id = D_80133DD8.chars[D_80134BD8.ids[i]].equip[4];
+        id = gameState.chars[D_80134BD8.ids[i]].equip[4];
         if ( id >= 0xB5 && id < 0xCA ) {
             D_80104E00[id - 0xB5]++;
         }
@@ -1709,7 +1709,7 @@ void func_800808A8( UnkUnit_80071C48 *unit, s32 arg1 )
 func_800808E0
 
 The unit's gauge unk_FC (0..100) and its level unk_FA (0..4, one per 25) by kind: 0 starts it
-from the party slot's D_80133DD8.unk_414 entry, 99 from 0, 2 clears unk_F9 and unk_FB, 3 takes
+from the party slot's gameState.unk_414 entry, 99 from 0, 2 clears unk_F9 and unk_FB, 3 takes
 unk_FB off it (a unit without unk_8 record), 5 sets the level (and returns the gauge), 4 adds
 D_800D2870 (double for a command of kind 2 or bit 0xA of unk_F5) to a party unit that is not
 out (state bits 9 and 0xF) and returns it; a new level runs func_8007171C, level 4 also
@@ -1726,7 +1726,7 @@ s32 func_800808E0( UnkUnit_80071C48 *unit, s32 kind )
     ctx = D_800D2DB8;
     switch ( kind ) {
     case 0:
-        unit->unk_FC = D_80133DD8.unk_414[unit->unk_0].unk_1;
+        unit->unk_FC = gameState.unk_414[unit->unk_0].unk_1;
         func_800808E0( unit, 2 );
         func_800808E0( unit, 5 );
         break;
@@ -1803,7 +1803,7 @@ s32 func_800808E0( UnkUnit_80071C48 *unit, s32 kind )
 ================
 func_80080B90
 
-Sets every party slot's D_80133DD8.unk_414 entry to the two bytes of D_800D2CAC
+Sets every party slot's gameState.unk_414 entry to the two bytes of D_800D2CAC
 ================
 */
 void func_80080B90( void )
@@ -1811,8 +1811,8 @@ void func_80080B90( void )
     s32 i;
 
     for ( i = 0; i < 3; i++ ) {
-        D_80133DD8.unk_414[i].unk_0 = D_800D2CAC[0];
-        D_80133DD8.unk_414[i].unk_1 = D_800D2CAC[1];
+        gameState.unk_414[i].unk_0 = D_800D2CAC[0];
+        gameState.unk_414[i].unk_1 = D_800D2CAC[1];
     }
 }
 

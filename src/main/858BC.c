@@ -47,7 +47,7 @@ void func_800964DC( menuWindow_t *win )
 func_80096504
 
 Window handler 3 (update): the four commands of the current party member (bits of its
-D_80133DD8.unk_414 entry; no more than the unit's unk_FA). A pick sets the unit's unk_F9 and
+gameState.unk_414 entry; no more than the unit's unk_FA). A pick sets the unit's unk_F9 and
 the result by command and member; the help text of the command under the cursor (D_8001D5C0)
 ================
 */
@@ -71,8 +71,8 @@ s32 func_80096504( menuWindow_t *win )
     unit->unk_FB = ( win->cursor[0] + 1 ) * 25;
     D_800D2CB4 &= ~0x2;
     prev = win->cursor[0];
-    ch = &D_80133DD8.chars[id];
-    cmds = &D_80133DD8.unk_414[id];
+    ch = &gameState.chars[id];
+    cmds = &gameState.unk_414[id];
     switch ( Menu_MoveCursor( win, 4, 4, 1, 0 ) ) {
     case -1:
         cursor = win->cursor[0];
@@ -203,8 +203,8 @@ void func_8009693C( menuWindow_t *win, u_long *ot )
     s32                 clut[4] = { 8, 1, 6, 6 };
     // func_80096504 sets ch the same way and reads its tool (decision O); EU (cdk) forms cmds
     // from this base + 0x400 and is exact with it only (make eucheck). R36: dead here
-    gameChar_t          *ch = &D_80133DD8.chars[id];
-    UnkEntry_801341EC   *cmds = &D_80133DD8.unk_414[id];
+    gameChar_t          *ch = &gameState.chars[id];
+    UnkEntry_801341EC   *cmds = &gameState.unk_414[id];
     s32                 i;
     s32                 colour;
 
@@ -736,8 +736,8 @@ s32 func_80097B30( u8 arg0, u8 arg1 )
     level = 0;
     for ( i = 0; i < D_800D2E68; i++ ) {
         id = D_80134BD8.ids[i];
-        if ( id != -1 && level < D_80133DD8.chars[id].level ) {
-            level = D_80133DD8.chars[id].level;
+        if ( id != -1 && level < gameState.chars[id].level ) {
+            level = gameState.chars[id].level;
         }
     }
     level++;
@@ -854,7 +854,7 @@ s32 func_80097D48( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
         }
         for ( i = 0; i < n; i++ ) {
             for ( j = i + 1; j < n; j++ ) {
-                if ( D_80133DD8.chars[ids[i]].hp > D_80133DD8.chars[ids[j]].hp ) {
+                if ( gameState.chars[ids[i]].hp > gameState.chars[ids[j]].hp ) {
                     func_8006C4FC( &ids[i], &ids[j] );
                 }
             }
@@ -1150,7 +1150,7 @@ u8 D_800CA558[] = { 7, 4, 1, 2, 6, 5, 3, 0, 0xFF };
 func_800987B8
 
 Lists in D_8010E6C0 (counts in D_80104E00) the entries of character 0's list
-(D_80133DD8.unk_374) in the order of D_800CA558 that it has and whose D_80015F2C bits match
+(gameState.unk_374) in the order of D_800CA558 that it has and whose D_80015F2C bits match
 mask, each kind sorted by func_800AB91C (97C70), highest first; returns how many
 ================
 */
@@ -1166,12 +1166,12 @@ s32 func_800987B8( s32 mask )
     n = 0;
     for ( k = 0; D_800CA558[k] != 0xFF; k++ ) {
         for ( i = 0; i < 8; i++ ) {
-            id = D_80133DD8.unk_374[i].unk_0;
+            id = gameState.unk_374[i].unk_0;
             if ( id == 0xFF || id != D_800CA558[k] ) {
                 continue;
             }
             D_8010E6C0[n] = id;
-            D_80104E00[n] = D_80133DD8.unk_374[i].unk_4;
+            D_80104E00[n] = gameState.unk_374[i].unk_4;
             if ( D_80104E00[n] == 0 || !( D_80015F2C[D_8010E6C0[n]].unk_4_2 & mask ) ) {
                 continue;
             }
@@ -1184,8 +1184,8 @@ s32 func_800987B8( s32 mask )
                 D_8010E6C0[j] = D_8010E6C0[j - 1];
                 D_80104E00[j] = D_80104E00[j - 1];
             }
-            D_8010E6C0[j] = D_80133DD8.unk_374[i].unk_0;
-            D_80104E00[j] = D_80133DD8.unk_374[i].unk_4;
+            D_8010E6C0[j] = gameState.unk_374[i].unk_0;
+            D_80104E00[j] = gameState.unk_374[i].unk_4;
             n++;
         }
     }
@@ -1196,7 +1196,7 @@ s32 func_800987B8( s32 mask )
 ================
 func_80098998
 
-The last slot of character 0's list (D_80133DD8.unk_374) that holds id with a nonzero unk_4,
+The last slot of character 0's list (gameState.unk_374) that holds id with a nonzero unk_4,
 -1 for none
 ================
 */
@@ -1207,7 +1207,7 @@ s32 func_80098998( s32 id )
 
     slot = -1;
     for ( i = 0; i < 8; i++ ) {
-        if ( D_80133DD8.unk_374[i].unk_0 == id && D_80133DD8.unk_374[i].unk_4 != 0 ) {
+        if ( gameState.unk_374[i].unk_0 == id && gameState.unk_374[i].unk_4 != 0 ) {
             slot = i;
         }
     }
@@ -1243,7 +1243,7 @@ INCLUDE_ASM("asm/main/nonmatchings/858BC", func_800989F0);
 func_800989F0
 
 Lists in D_8010E6C0 (costs in D_80104E00) the entries of character 1's list
-(D_80133DD8.unk_3A4) it can pay for, in the order of a random column of D_800CA564 whose row
+(gameState.unk_3A4) it can pay for, in the order of a random column of D_800CA564 whose row
 bits match mask; returns how many. None when the character has flag 0x20
 
 NON_MATCHING: one difference: retail masks id with 0xFF again (andi) before the 0xFF and 0xF
@@ -1270,18 +1270,18 @@ s32 func_800989F0( s32 mask )
     s32 i;
     s32 id;
 
-    if ( D_80133DD8.chars[1].unk_1 & 0x20 ) {
+    if ( gameState.chars[1].unk_1 & 0x20 ) {
         return 0;
     }
     col = rand() & 1;
     n = 0;
     for ( row = 0; D_800CA564[row][col] != 0xFF; row++ ) {
         for ( i = 0; i < 16; i++ ) {
-            if ( D_80133DD8.unk_3A4[i].unk_0 != 0xFF
-                 && ( ( id = D_80133DD8.unk_3A4[i].unk_0 ) & 0xF ) == D_800CA564[row][col] ) {
+            if ( gameState.unk_3A4[i].unk_0 != 0xFF
+                 && ( ( id = gameState.unk_3A4[i].unk_0 ) & 0xF ) == D_800CA564[row][col] ) {
                 D_8010E6C0[n] = id;
-                D_80104E00[n] = D_80133DD8.unk_3A4[i].unk_1;
-                if ( D_80104E00[n] <= D_80133DD8.chars[1].mp && ( D_800CA564[row][2] & mask ) ) {
+                D_80104E00[n] = gameState.unk_3A4[i].unk_1;
+                if ( D_80104E00[n] <= gameState.chars[1].mp && ( D_800CA564[row][2] & mask ) ) {
                     n++;
                 }
             }
@@ -1295,7 +1295,7 @@ s32 func_800989F0( s32 mask )
 ================
 func_80098B30
 
-The last slot of character 1's list (D_80133DD8.unk_3A4) whose entry has id in its low four
+The last slot of character 1's list (gameState.unk_3A4) whose entry has id in its low four
 bits and a cost (unk_1) within the character's mp; -1 for none
 ================
 */
@@ -1306,9 +1306,9 @@ s32 func_80098B30( s32 id )
 
     slot = -1;
     for ( i = 0; i < 16; i++ ) {
-        if ( D_80133DD8.unk_3A4[i].unk_0 != 0xFF
-             && ( D_80133DD8.unk_3A4[i].unk_0 & 0xF ) == id % 16
-             && D_80133DD8.unk_3A4[i].unk_1 <= D_80133DD8.chars[1].mp ) {
+        if ( gameState.unk_3A4[i].unk_0 != 0xFF
+             && ( gameState.unk_3A4[i].unk_0 & 0xF ) == id % 16
+             && gameState.unk_3A4[i].unk_1 <= gameState.chars[1].mp ) {
             slot = i;
         }
     }
@@ -1344,7 +1344,7 @@ u8 D_800CA5E8[] = {
 ================
 func_80098BBC
 
-Lists in D_8010E6C0 (costs in D_80104E00) the spells of character 2 (D_80133DD8.unk_3C4) that
+Lists in D_8010E6C0 (costs in D_80104E00) the spells of character 2 (gameState.unk_3C4) that
 it can pay for and whose D_800173E4 bits match mask, in the order of a random column of
 D_800CA5A0; returns how many. None when the character's unk_2E is 5 or it has flag 0x20
 ================
@@ -1357,18 +1357,18 @@ s32 func_80098BBC( s32 mask )
     s32 i;
     u8  id;
 
-    if ( D_80133DD8.chars[2].unk_2E - 1 == 4 || ( D_80133DD8.chars[2].unk_1 & 0x20 ) ) {
+    if ( gameState.chars[2].unk_2E - 1 == 4 || ( gameState.chars[2].unk_1 & 0x20 ) ) {
         return 0;
     }
     col = rand() & 3;
     n = 0;
     for ( row = 0; D_800CA5A0[row][col] != 0xFF; row++ ) {
         for ( i = 0; i < 64; i++ ) {
-            id = D_80133DD8.unk_3C4[i];
+            id = gameState.unk_3C4[i];
             if ( id != 0xFF && id == D_800CA5A0[row][col] ) {
                 D_8010E6C0[n] = id;
-                D_80104E00[n] = D_800173E4[D_80133DD8.unk_3C4[i]].unk_1;
-                if ( D_80104E00[n] <= D_80133DD8.chars[2].mp
+                D_80104E00[n] = D_800173E4[gameState.unk_3C4[i]].unk_1;
+                if ( D_80104E00[n] <= gameState.chars[2].mp
                      && ( D_800173E4[D_8010E6C0[n]].unk_6_2 & mask ) ) {
                     n++;
                 }
@@ -1382,7 +1382,7 @@ s32 func_80098BBC( s32 mask )
 ================
 func_80098D48
 
-The last slot of character 2's list (D_80133DD8.unk_3C4) that holds spell id with its cost
+The last slot of character 2's list (gameState.unk_3C4) that holds spell id with its cost
 (D_800173E4[id].unk_1) within the character's mp; -1 for none, and when the character's
 unk_2E is 5 or it has flag 0x20
 ================
@@ -1393,12 +1393,12 @@ s32 func_80098D48( s32 id )
     s32 i;
 
     slot = -1;
-    if ( D_80133DD8.chars[2].unk_2E - 1 == 4 || ( D_80133DD8.chars[2].unk_1 & 0x20 ) ) {
+    if ( gameState.chars[2].unk_2E - 1 == 4 || ( gameState.chars[2].unk_1 & 0x20 ) ) {
         return -1;
     }
     for ( i = 0; i < 64; i++ ) {
-        if ( D_80133DD8.unk_3C4[i] == id
-             && D_800173E4[D_80133DD8.unk_3C4[i]].unk_1 <= D_80133DD8.chars[2].mp ) {
+        if ( gameState.unk_3C4[i] == id
+             && D_800173E4[gameState.unk_3C4[i]].unk_1 <= gameState.chars[2].mp ) {
             slot = i;
         }
     }
@@ -1440,7 +1440,7 @@ s32 func_80098DEC( UnkUnit_80071C48 *unit )
 ================
 func_80098E9C
 
-Copies the entry lists D_80133DD8.unk_174 and unk_274 to D_8010E6C0 and D_80104E00, and returns
+Copies the entry lists gameState.unk_174 and unk_274 to D_8010E6C0 and D_80104E00, and returns
 the last slot that holds id with a nonzero count, or -1 (also when func_8007E640 gives none)
 ================
 */
@@ -1451,8 +1451,8 @@ s32 func_80098E9C( s32 id )
 
     slot = -1;
     for ( i = 0; i < 0x100; i++ ) {
-        D_8010E6C0[i] = D_80133DD8.unk_174[i];
-        D_80104E00[i] = D_80133DD8.unk_274[i];
+        D_8010E6C0[i] = gameState.unk_174[i];
+        D_80104E00[i] = gameState.unk_274[i];
         if ( D_8010E6C0[i] == id && D_80104E00[i] != 0 ) {
             slot = i;
         }
@@ -1593,7 +1593,7 @@ s32 func_800992A8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *target, s32 arg2, s32
 ================
 func_80099324
 
-Unless ret is set, for a unit whose unk_4->unk_24[4] is 0xC7: by bits of the D_80133DD8.unk_414
+Unless ret is set, for a unit whose unk_4->unk_24[4] is 0xC7: by bits of the gameState.unk_414
 entry (func_80098F48), sets the command of the unit at arg2, arg4 (func_80072BE0, func_80072C18):
 0x27 from bit 3 of entry 2 for arg2 2, else 0x12 from bit 2 of entry arg2; then 2
 ================
@@ -1604,11 +1604,11 @@ s32 func_80099324( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 i
     s32 n;
 
     if ( ret == 0 && unit->unk_4->equip[4] == 0xC7 ) {
-        if ( arg2 == 2 && ( n = func_80098F48( unit, D_80133DD8.unk_414[2].unk_0, 3 ) ) != 0 ) {
+        if ( arg2 == 2 && ( n = func_80098F48( unit, gameState.unk_414[2].unk_0, 3 ) ) != 0 ) {
             func_80072BE0( ctx, 2, arg4, 0x27 );
             func_80072C18( ctx, 2, n - 1 );
             ret = 2;
-        } else if ( ( n = func_80098F48( unit, D_80133DD8.unk_414[arg2].unk_0, 2 ) ) != 0 ) {
+        } else if ( ( n = func_80098F48( unit, gameState.unk_414[arg2].unk_0, 2 ) ) != 0 ) {
             func_80072BE0( ctx, arg2, arg4, 0x12 );
             func_80072C18( ctx, arg2, n - 1 );
             ret = 2;
@@ -1621,7 +1621,7 @@ s32 func_80099324( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 i
 ================
 func_80099430
 
-Unless ret is set, for a unit whose unk_4->unk_24[4] is 0xC5: by bits of the D_80133DD8.unk_414
+Unless ret is set, for a unit whose unk_4->unk_24[4] is 0xC5: by bits of the gameState.unk_414
 entry (func_80098F48), sets the command of the unit at arg2, arg4 (func_80072BE0, func_80072C18):
 0x25 from bit 3 of entry 2 for arg2 2, else 0x10 from bit 2 of entry arg2; then 2
 ================
@@ -1632,11 +1632,11 @@ s32 func_80099430( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 i
     s32 n;
 
     if ( ret == 0 && unit->unk_4->equip[4] == 0xC5 ) {
-        if ( arg2 == 2 && ( n = func_80098F48( unit, D_80133DD8.unk_414[2].unk_0, 3 ) ) != 0 ) {
+        if ( arg2 == 2 && ( n = func_80098F48( unit, gameState.unk_414[2].unk_0, 3 ) ) != 0 ) {
             func_80072BE0( ctx, 2, arg4, 0x25 );
             func_80072C18( ctx, 2, n - 1 );
             ret = 2;
-        } else if ( ( n = func_80098F48( unit, D_80133DD8.unk_414[arg2].unk_0, 2 ) ) != 0 ) {
+        } else if ( ( n = func_80098F48( unit, gameState.unk_414[arg2].unk_0, 2 ) ) != 0 ) {
             func_80072BE0( ctx, arg2, arg4, 0x10 );
             func_80072C18( ctx, arg2, n - 1 );
             ret = 2;
@@ -1880,7 +1880,7 @@ s32 func_80099BF4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
 
     id = -1;
     entry = -1;
-    list = D_80133DD8.unk_414[arg2].unk_0;
+    list = gameState.unk_414[arg2].unk_0;
     cmd = -1;
     if ( func_8006E36C() == 1 ) {
         if ( func_800987B8( 4 ) > 0 ) {
@@ -2016,7 +2016,7 @@ s32 func_8009A078( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
     id = -1;
     entry = -1;
     cmd = -1;
-    list = D_80133DD8.unk_414[arg2].unk_0;
+    list = gameState.unk_414[arg2].unk_0;
     for ( i = 0; i < 3; i++ ) {
         n = func_800987B8( D_800CA624[i] );
         for ( j = 0; j < n; j++ ) {
@@ -2179,7 +2179,7 @@ s32 func_8009A620( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
 func_8009A6B4
 
 Unless func_80099810 picks the command: for kind 3 (unk_4->unk_2E), func_8009A078, and when
-that gives 2, without state bit 43, a command from bit 3 of D_80133DD8.unk_414[0]
+that gives 2, without state bit 43, a command from bit 3 of gameState.unk_414[0]
 ================
 */
 void func_8009A6B4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
@@ -2199,7 +2199,7 @@ void func_8009A6B4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     unit->unk_FB = 0;
     unit->unk_F9 = 0;
     if ( n == kind && !func_800705D0( unit->unk_1D, 43 ) ) {
-        n = func_80098F48( unit, D_80133DD8.unk_414[0].unk_0, 3 );
+        n = func_80098F48( unit, gameState.unk_414[0].unk_0, 3 );
         if ( n != 0 ) {
             func_80072C18( ctx, 0, n - 1 );
         }
@@ -2299,7 +2299,7 @@ func_8009AA2C
 
 As func_80099954 for the party ids in the order D_800D28C8, with entry 4 of character 1's list
 (func_800989F0) tried before entry 7 or func_800992A8; then, unless the unit's unk_F9 or arg4 is
-set, a command from bit 1 of the D_80133DD8.unk_414 entry of arg2
+set, a command from bit 1 of the gameState.unk_414 entry of arg2
 ================
 */
 s32 func_8009AA2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 )
@@ -2383,7 +2383,7 @@ s32 func_8009AA2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
     }
 
     if ( ret != 0 && unit->unk_F9 == 0 && arg4 == 0 ) {
-        entry = func_80098F48( unit, D_80133DD8.unk_414[arg2].unk_0, 1 );
+        entry = func_80098F48( unit, gameState.unk_414[arg2].unk_0, 1 );
         if ( entry != 0 ) {
             func_80072C18( ctx, arg2, entry - 1 );
         }
@@ -2449,7 +2449,7 @@ s32 func_8009AF2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
     id = -1;
     entry = -1;
     cmd = -1;
-    list = D_80133DD8.unk_414[arg2].unk_0;
+    list = gameState.unk_414[arg2].unk_0;
     if ( func_8006E36C() == 1 ) {
         n = func_800989F0( 4 );
         if ( n > 0 ) {
@@ -2609,7 +2609,7 @@ s32 func_8009B500( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
     id = -1;
     entry = -1;
     cmd = -1;
-    list = D_80133DD8.unk_414[arg2].unk_0;
+    list = gameState.unk_414[arg2].unk_0;
     for ( i = 0; i < 3; i++ ) {
         n = func_800989F0( D_800CA654[i] );
         for ( j = 0; j < n; j++ ) {

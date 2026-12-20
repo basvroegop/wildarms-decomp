@@ -70,7 +70,7 @@ extern unk80011018_t    *D_800D2544;        // .sdata: the setting bytes
 extern u8               D_800D2C68;         // .sbss common; set by func_800248B8
 extern s16              D_800D2CA8;         // .sbss common; main reads it absolutely (so another
                                             // unit defines it), UT0.OVR clears it
-extern s16              D_800D2C48;         // .sbss common; main reaches it through $gp
+extern s16              scaleX;             // .sbss common; main reaches it through $gp
                                             // (1EEF4, 281D4 absolutely)
 extern s16              D_800D2C5E;         // .sbss common; 1..3, set by UT0.OVR before
                                             // func_800A6DE8; main reads it absolutely
@@ -94,7 +94,7 @@ extern char             *D_800C7614[3];     // .data: three names (.sdata string
                                             // files of 55710's func_80069604)
 extern s8               D_800C7620[];       // .data: screen shake offsets
 extern VECTOR           D_800C7640;         // .data: the scale Gfx_SetView uses while
-                                            // D_800D2FB4 bit 0x80 is set
+                                            // worldMode bit 0x80 is set
 
 // read only by this unit's C so far (owners open: .bss commons)
 extern s32              D_800D2EE8;         // subtracted from the view's translation z

@@ -47,7 +47,7 @@ s16 D_800D2D8C;
 s16 D_800D2DC0;
 s32 D_800D302C;
 s32 D_800D3030;
-s16 D_800D2FC0;                     /* .sbss common: this unit reaches it through $gp */
+s16 currentRect;                    /* .sbss common: this unit reaches it through $gp */
 
 /*
 ================
@@ -99,7 +99,7 @@ void func_8002FC1C( s32 flags )
         func_800641E0( flags & 0xFFFFFF );
     }
     if ( flags & 0x2000000 ) {
-        func_80033134( &D_80133DD8, 0, 0, -1 );
+        func_80033134( &gameState, 0, 0, -1 );
     }
     if ( flags & 0x4000000 ) {
         D_800D2C50 ^= flags & 0xFFFFFF;
@@ -145,9 +145,9 @@ void func_8002FD50( u_long **ot, s32 buf )
         D_80011420.unk_10 = D_800D2C50;
         D_80011420.unk_14 = buf;
         D_80011420.unk_28 = D_800D2D1C;
-        D_80011420.unk_30 = D_800D2FC0;
+        D_80011420.unk_30 = currentRect;
         D_80011420.unk_68 = func_8002652C();
-        Gfx_SetView( D_80133DD8.player->layer->view );
+        Gfx_SetView( gameState.player->layer->view );
         if ( D_8012D108.unk_4C != NULL ) {
             for ( rec = D_800D2D38, i = 0; i < 32; i++, rec++ ) {
                 if ( rec->unk_4 == 0 ) {
@@ -198,8 +198,8 @@ Puts the party leader on layer and the player on that layer pair's record
 */
 void func_8002FF70( s16 layer )
 {
-    D_80133DD8.leader->body.layer = layer;
-    D_80133DD8.player->layer = &D_80120280[layer / 2];
+    gameState.leader->body.layer = layer;
+    gameState.player->layer = &fldLayers[layer / 2];
 }
 
 /*
@@ -209,7 +209,7 @@ func_8002FFBC
 */
 s32 func_8002FFBC( s32 dir )
 {
-    return ( dir + D_80133DD8.player->layer->view->heading ) % 24;
+    return ( dir + gameState.player->layer->view->heading ) % 24;
 }
 
 /*
@@ -220,7 +220,7 @@ func_8003000C
 void func_8003000C( void )
 {
     D_800D2F58 = 0;
-    D_800D2F5C = D_80134268.unk_4 * 3600 + D_80134268.unk_5 * 60;
+    D_800D2F5C = gameSettings.unk_4 * 3600 + gameSettings.unk_5 * 60;
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80030058);
@@ -229,7 +229,7 @@ INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80030058);
 // here) are in, and so is u8 D_800D2CAC[2] (a .sbss common: [0] through $gp, [1] by symbol, as
 // aspsx does for an offset into a common). Open: retail keeps four of the
 // section pointers (levels, equip, arms, money) and its strength-reduced loop values on the
-// stack (frame 0x90, here 0x80), and does not take D_80133DD8.player's address as a base for
+// stack (frame 0x90, here 0x80), and does not take gameState.player's address as a base for
 // the unk_0 store
 /*
 ================
@@ -278,12 +278,12 @@ void func_80030058( void )
     func_80080B90();
     D_800D2D34 = *entry;
     func_8003000C();
-    D_80133DD8.player = &D_80132308;
-    D_80133DD8.unk_40C = &D_8012F9F8;
-    D_80133DD8.playTime = 0;
-    D_80133DD8.unk_4 = 0;
-    game = &D_80133DD8;
-    D_80133DD8.leader = &game->places[D_80133DD8.party.ids[0]];
+    gameState.player = &fldPlayer;
+    gameState.unk_40C = &D_8012F9F8;
+    gameState.playTime = 0;
+    gameState.unk_4 = 0;
+    game = &gameState;
+    gameState.leader = &game->places[gameState.party.ids[0]];
 
     for ( i = 0; i < 256; i++ ) {
         game->unk_174[n] = i;
@@ -359,7 +359,7 @@ s32 func_8003050C( s32 id )
 
     n = 0;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        if ( D_80133DD8.party.ids[i] == id ) {
+        if ( gameState.party.ids[i] == id ) {
             n = i + 1;
             break;
         }
@@ -373,7 +373,7 @@ Fld_SetLeader
 
 Makes character id the party leader. When id is in the party it moves to the front and the
 leader's place and animation pass to it; otherwise the party is formed again from id and the
-characters with a D_80133DD8.unk_43A entry, and the leader starts where id's record stands
+characters with a gameState.unk_43A entry, and the leader starts where id's record stands
 ================
 */
 void Fld_SetLeader( s32 id )
@@ -393,65 +393,65 @@ void Fld_SetLeader( s32 id )
         D_800D3038 = id;
         func_80024024();
         if ( D_800D2E68 >= 2 ) {
-            D_80133DD8.unk_43A[D_80133DD8.party.ids[0]] = 1;
+            gameState.unk_43A[gameState.party.ids[0]] = 1;
         }
         for ( i = 0; i < D_800D2E68; i++ ) {
-            if ( D_80133DD8.party.ids[i] == D_800D3038 ) {
+            if ( gameState.party.ids[i] == D_800D3038 ) {
                 break;
             }
         }
         for ( ; i > 0; i-- ) {
-            D_80133DD8.party.ids[i] = D_80133DD8.party.ids[i - 1];
+            gameState.party.ids[i] = gameState.party.ids[i - 1];
         }
-        D_80133DD8.party.ids[i] = D_800D3038;
+        gameState.party.ids[i] = D_800D3038;
         if ( D_800D2E68 >= 2 ) {
-            D_80133DD8.unk_43A[D_80133DD8.party.ids[0]] = 2;
+            gameState.unk_43A[gameState.party.ids[0]] = 2;
         }
-        layer = D_80133DD8.leader->body.layer;
-        a24 = D_80133DD8.leader->body.speed;
-        a28 = D_80133DD8.leader->touched;
-        a2C = D_80133DD8.leader->unk_2C;
-        a2A = D_80133DD8.leader->unk_2A;
-        D_80133DD8.leader = &D_80133DD8.places[D_80133DD8.party.ids[0]];
+        layer = gameState.leader->body.layer;
+        a24 = gameState.leader->body.speed;
+        a28 = gameState.leader->touched;
+        a2C = gameState.leader->unk_2C;
+        a2A = gameState.leader->unk_2A;
+        gameState.leader = &gameState.places[gameState.party.ids[0]];
         func_8002FF70( layer );
-        D_80133DD8.leader->body.speed = a24;
-        D_80133DD8.leader->touched = a28;
-        D_80133DD8.leader->unk_2C = a2C;
-        D_80133DD8.leader->unk_2A = a2A;
-        Fld_InitAnim( &D_80133DD8.player->anim, 0x68, 0, 0, 8, 0 );
+        gameState.leader->body.speed = a24;
+        gameState.leader->touched = a28;
+        gameState.leader->unk_2C = a2C;
+        gameState.leader->unk_2A = a2A;
+        Fld_InitAnim( &gameState.player->anim, 0x68, 0, 0, 8, 0 );
         return;
     }
     i = 0;
-    if ( D_80133DD8.unk_43A[id] != 0 ) {
+    if ( gameState.unk_43A[id] != 0 ) {
         D_800D2E68 = 1;
         list[0] = id;
         for ( i = 0; i < 3; i++ ) {
-            if ( i != id && D_80133DD8.unk_43A[i] != 0 ) {
+            if ( i != id && gameState.unk_43A[i] != 0 ) {
                 list[D_800D2E68++] = i;
-                D_80133DD8.unk_43A[i] = 1;
+                gameState.unk_43A[i] = 1;
             }
         }
         for ( i = 0; i < D_800D2E68; i++ ) {
-            D_80133DD8.party.ids[i] = list[i];
+            gameState.party.ids[i] = list[i];
         }
-        D_80133DD8.unk_43A[id] = 2;
+        gameState.unk_43A[id] = 2;
     } else {
         i = 1;
-        D_80133DD8.party.ids[0] = id;
+        gameState.party.ids[0] = id;
         D_800D2E68 = 1;
     }
     for ( ; i < 3; i++ ) {
-        D_80133DD8.party.ids[i] = -1;
+        gameState.party.ids[i] = -1;
     }
-    func_8003296C( &D_80133DD8 );
-    D_80133DD8.player->stepX = D_80133DD8.player->stepZ = 0;
-    D_80133DD8.unk_470 = D_80133DD8.places[id].body.x;
-    D_80133DD8.unk_474 = D_80133DD8.places[id].body.z;
+    func_8003296C( &gameState );
+    gameState.player->stepX = gameState.player->stepZ = 0;
+    gameState.unk_470 = gameState.places[id].body.x;
+    gameState.unk_474 = gameState.places[id].body.z;
     D_800D2F0C = 1;
     D_800D2C38 = -1;
-    D_80133DD8.unk_478 = (s16)( D_80133DD8.places[id].body.dir / 3 );
-    if ( D_80133DD8.unk_6 != D_80133DD8.unk_434[id] ) {
-        D_80133DD8.unk_6 = D_80133DD8.unk_434[id];
+    gameState.unk_478 = (s16)( gameState.places[id].body.dir / 3 );
+    if ( gameState.unk_6 != gameState.unk_434[id] ) {
+        gameState.unk_6 = gameState.unk_434[id];
         D_800D2DD0 = 3;
     } else {
         D_800D2DD0 = 1;
@@ -468,7 +468,7 @@ void func_80030964( s32 ch, s32 tool )
 {
     gameChar_t *c;
 
-    c = &D_80133DD8.chars[ch];
+    c = &gameState.chars[ch];
     if ( c->unk_0 != tool ) {
         c->unk_0 = tool;
     }
@@ -484,9 +484,9 @@ void func_800309A0( s32 n )
     s32 i;
 
     if ( n >= 0 ) {
-        D_80133DD8.unk_6 = n;
+        gameState.unk_6 = n;
         for ( i = 0; i < D_800D2E68; i++ ) {
-            D_80133DD8.unk_434[D_80133DD8.party.ids[i]] = n;
+            gameState.unk_434[gameState.party.ids[i]] = n;
         }
     } else {
         D_800D2D0C = ABS( n ) - 1;
@@ -508,26 +508,26 @@ void Fld_Init( s32 mode )
     fldPlace_t      *rec;
     s32             i;
 
-    D_800D2D4E = D_800D2FB4 ? 0x100 : 0x200;
-    D_800D2D16 = D_800D2FB4 ? 0x200 : 0x400;
+    D_800D2D4E = worldMode ? 0x100 : 0x200;
+    D_800D2D16 = worldMode ? 0x200 : 0x400;
     D_800D25EC = 0;
-    game = &D_80133DD8;
+    game = &gameState;
     if ( mode == 0 ) {
         if ( D_800D2DE0 != 0 ) {
             D_800D2E68 = 0;
             for ( i = 0; i < 3; i++ ) {
-                D_80133DD8.party.ids[i] = D_8012D108.unk_28->unk_3[i];
-                if ( D_80133DD8.party.ids[i] >= 0 ) {
+                gameState.party.ids[i] = D_8012D108.unk_28->unk_3[i];
+                if ( gameState.party.ids[i] >= 0 ) {
                     D_800D2E68++;
                 }
             }
             if ( D_800D2E68 >= 2 ) {
                 for ( i = 0; i < D_800D2E68; i++ ) {
-                    D_80133DD8.unk_43A[D_80133DD8.party.ids[i]] = i + 1;
+                    gameState.unk_43A[gameState.party.ids[i]] = i + 1;
                 }
             }
             for ( i = 0; i < 3; i++ ) {
-                D_80133DD8.chars[i].unk_1C = rand() % 3 + 1;
+                gameState.chars[i].unk_1C = rand() % 3 + 1;
             }
         }
         for ( i = 0; i < 3; i++ ) {
@@ -555,11 +555,11 @@ void Fld_Init( s32 mode )
     } else {
         D_800D2E68 = 0;
         for ( i = 0; i < 3; i++ ) {
-            if ( D_80133DD8.party.ids[i] >= 0 ) {
+            if ( gameState.party.ids[i] >= 0 ) {
                 D_800D2E68++;
             }
         }
-        pl = &D_80132308;
+        pl = &fldPlayer;
         game->player = pl;
         game->unk_40C = &D_8012F9F8;
         game->leader = &game->places[game->party.ids[0]];
@@ -568,14 +568,14 @@ void Fld_Init( s32 mode )
         D_8012F9F8.unk_18 = 0;
         D_8012F9F8.unk_1A = 0x1000;
         D_8012F9F8.unk_1C = 0x1000;
-        if ( D_800D2FB4 ) {
+        if ( worldMode ) {
             game->leader->body.flags |= 0x40;
             D_8012F9F8.unk_C.unk_8 = D_8012F9F8.unk_C.unk_4 = 0xC00;
         } else {
             D_8012F9F8.unk_C.unk_8 = D_8012F9F8.unk_C.unk_4 = 0x1000;
         }
         pl->dir = pl->unk_2 = game->leader->body.dir;
-        pl->layer = D_80120280;
+        pl->layer = fldLayers;
         pl->dash.state = pl->dash.stage = pl->dash.speed = pl->lift.actor
             = pl->lift.state = pl->knock.state = pl->unk_7C
             = pl->mode.state = pl->unk_E0 = pl->unk_E8
@@ -617,8 +617,8 @@ func_80030ED8
 */
 s32 func_80030ED8( void )
 {
-    return ( D_80133DD8.leader->body.flags & 0x81 ) == 1
-           && D_80133DD8.player->unk_7C == 0;
+    return ( gameState.leader->body.flags & 0x81 ) == 1
+           && gameState.player->unk_7C == 0;
 }
 
 /*
@@ -665,7 +665,7 @@ s32 func_80030F84( s32 skip )
     s32 i;
 
     bits = 0;
-    if ( !( D_800D2FB4 & 1 ) ) {
+    if ( !( worldMode & 1 ) ) {
         for ( i = 0; i < 24; i++ ) {
             if ( i != skip ) {
                 bits |= D_8012CCD8[i] / 2;
@@ -781,10 +781,10 @@ s32 func_8003126C( void )
     fldPlayer_t     *pl;
     s32             busy;
 
-    pl = D_80133DD8.player;
+    pl = gameState.player;
     busy = 0;
     if ( pl->dash.state == 1 || pl->knock.state != 0
-         || ( D_80133DD8.leader->body.flags & 0x80 ) || pl->unk_E0 != 0 || pl->unk_E8 != 0
+         || ( gameState.leader->body.flags & 0x80 ) || pl->unk_E0 != 0 || pl->unk_E8 != 0
          || pl->unk_7C != 0 || ( pl->lift.state != 0 && pl->lift.state != 3 )
          || pl->unk_F2 != 0 || pl->unk_F4 == 1 || pl->unk_F4 == 3 ) {
         busy = 1;
@@ -854,7 +854,7 @@ s32 func_800313FC( gameState_t *game, s32 v, s32 *p )
     }
     alt = 0;
     if ( ( game->leader->body.flags & 0x100 ) || D_8010DFB8.unk_D4 != 0
-         || !( D_80133DD8.chars[D_80133DD8.party.ids[0]].unk_1 & 0x8 ) ) {
+         || !( gameState.chars[gameState.party.ids[0]].unk_1 & 0x8 ) ) {
         alt = 1;
     }
     if ( pl->vehicle <= 0 || pl->vehicleKind != 1 ) {
@@ -954,8 +954,8 @@ s32 func_800313FC( gameState_t *game, s32 v, s32 *p )
                         func_80030F18();
                         Fld_SetViewSize( WORLDF_FLYING | 1 );
                         Fld_PlaceLayer( game->player->layer );
-                        Gfx_ResetView( &D_8012CD38 );
-                        Gfx_SetView( &D_8012CD38 );
+                        Gfx_ResetView( &fldView );
+                        Gfx_SetView( &fldView );
                         func_8002DC34( 0xFF, 0xFF, 0xFF, 0, 0, 0, 2, -12 );
                         func_80044F64();
                     } else if ( D_800D2D9C[2] == D_800C75E8[1][2]
@@ -996,13 +996,13 @@ s32 func_800313FC( gameState_t *game, s32 v, s32 *p )
                         game->vehicles[pl->vehicleKind].dir = actor->body.facing;
                         Fld_SetViewSize( 1 );
                         Fld_PlaceLayer( game->player->layer );
-                        Gfx_ResetView( &D_8012CD38 );
-                        Gfx_SetView( &D_8012CD38 );
+                        Gfx_ResetView( &fldView );
+                        Gfx_SetView( &fldView );
                         func_8002DC34( 0xFF, 0xFF, 0xFF, 0, 0, 0, 2, -12 );
                     }
                 }
                 Gfx_SetScreenOffset();
-                Gfx_ResetView( &D_8012CD38 );
+                Gfx_ResetView( &fldView );
                 Fld_RedrawLayers( 60 );
             }
         }
@@ -1095,7 +1095,7 @@ func_8003203C
 */
 s32 func_8003203C( void )
 {
-    return D_80133DD8.player->lift.state >= 4;
+    return gameState.player->lift.state >= 4;
 }
 
 /*
@@ -1126,7 +1126,7 @@ void func_800320D4( gameState_t *game )
         actor = Fld_GetActor( ABS( pl->lift.actor ) - 1 );
         pl->lift.actor = 0;
         pl->lift.state = 0;
-        D_80133DD8.leader->touched = 0;
+        gameState.leader->touched = 0;
         actor->held = 0;
         actor->body.flags &= ~0x8;
     }
@@ -1274,21 +1274,21 @@ s32 func_8003214C( gameState_t *game, s32 v, s32 *p )
         actor->body.z = z;
         actor->body.y = -( lift->height << 5 );
         actor->body.layer = game->leader->body.layer;
-        D_800E05C0.pos.vx = D_800D2FB4 ? ( ( ( actor->body.x - game->player->layer->scrollX )
-                                               & FLD_WORLD_MASK ) - D_800D3064 / 2 ) * D_800D2C48
+        D_800E05C0.pos.vx = worldMode ? ( ( ( actor->body.x - game->player->layer->scrollX )
+                                               & FLD_WORLD_MASK ) - viewW / 2 ) * scaleX
                                        : ( actor->body.x - game->player->layer->scrollX
-                                           - D_800D3064 / 2 ) * D_800D2C48;
-        D_800E05C0.pos.vy = ( D_800D2FB4
-                                 ? ( D_800D2FB4 & WORLDF_FLYING
+                                           - viewW / 2 ) * scaleX;
+        D_800E05C0.pos.vy = ( worldMode
+                                 ? ( worldMode & WORLDF_FLYING
                                      ? -rsin( 0x400 - ( ( actor->body.z
                                                           - game->player->layer->scrollY )
                                                         & FLD_WORLD_MASK )
-                                                      * ( 0x400 / D_800D3058 ) / 16 )
-                                           * D_800D3066 / 4096 + D_800D3066 / 2 - 24
+                                                      * ( 0x400 / viewRows ) / 16 )
+                                           * viewH / 4096 + viewH / 2 - 24
                                      : ( ( actor->body.z - game->player->layer->scrollY )
-                                         & FLD_WORLD_MASK ) - D_800D3066 / 2 )
+                                         & FLD_WORLD_MASK ) - viewH / 2 )
                                  : actor->body.z - game->player->layer->scrollY
-                                   - D_800D3066 / 2 ) * D_800D2C4C;
+                                   - viewH / 2 ) * scaleY;
     }
     return v;
 }
@@ -1330,7 +1330,7 @@ func_800329B8
 
 One step of Fld_RunPlayer's chain: the player's dash (unk_58). Held 0x10000000 starts it
 (with 0x20000000) and builds its speed up to D_800D2D16; let go it slows by 0x20. On ground with
-attribute 0x40000 (or the D_800D2FB4 debug walk) the per-direction counters D_8012CCD8 run
+attribute 0x40000 (or the worldMode debug walk) the per-direction counters D_8012CCD8 run
 instead
 ================
 */
@@ -1352,7 +1352,7 @@ s32 func_800329B8( gameState_t *game, s32 v, s32 *p )
          || pl->unk_F2 != 0 ) {
         return v;
     }
-    if ( ( D_800D2FB4 & 1 ) || ( pl->act.state != 0 && pl->act.kind == 2 ) ) {
+    if ( ( worldMode & 1 ) || ( pl->act.state != 0 && pl->act.kind == 2 ) ) {
         D_80117A34 = 0;
         D_80117A38[0] = 0;
     } else {
@@ -1363,7 +1363,7 @@ s32 func_800329B8( gameState_t *game, s32 v, s32 *p )
             func_8003296C( game );
         }
     }
-    if ( ( D_800D2FB4 != 0 && pl->vehicle != 0 ) || D_80117A34 != 0 ) {
+    if ( ( worldMode != 0 && pl->vehicle != 0 ) || D_80117A34 != 0 ) {
         dir = pl->dir;
         if ( D_80117A34 != 0 ) {
             up = 8;
@@ -1393,7 +1393,7 @@ s32 func_800329B8( gameState_t *game, s32 v, s32 *p )
         }
         if ( func_80030FE0() != 0 ) {
             *p = -1;
-            if ( D_800D2FB4 & 1 ) {
+            if ( worldMode & 1 ) {
                 if ( D_800D2D9C[2] < D_800C75E8[1][2] ) {
                     if ( !( rand() & 7 ) ) {
                         pl->unk_10 = 2;
@@ -1544,21 +1544,21 @@ void func_80033134( gameState_t *game, s32 shakeX, s32 shakeY, s32 n )
         return;
     }
     func_8003296C( game );
-    if ( !D_800D2FB4 || pl->vehicle == 0 ) {
-        game->leader->body.speed = D_800D2FB4 ? 0x80 : 0x100;
+    if ( !worldMode || pl->vehicle == 0 ) {
+        game->leader->body.speed = worldMode ? 0x80 : 0x100;
         knock->prevDir = pl->dir;
         pl->dir = ( game->leader->body.dir + 12 ) % 24;
         knock->speed = 32;
         knock->state = n;
         pl->unk_10 = 1;
-        if ( !D_800D2FB4 ) {
+        if ( !worldMode ) {
             if ( shakeX ) {
-                D_80120240.shakeX.half.step = 31;
-                D_80120240.shakeX.half.start = 0;
+                viewMotion.shakeX.half.step = 31;
+                viewMotion.shakeX.half.start = 0;
             }
             if ( shakeY ) {
-                D_80120240.shakeY.half.step = 31;
-                D_80120240.shakeY.half.start = 0;
+                viewMotion.shakeY.half.step = 31;
+                viewMotion.shakeY.half.start = 0;
             }
         }
         if ( knock->state < 0 ) {
@@ -1657,7 +1657,7 @@ void func_80033518( gameState_t *game, s32 arg1, s32 arg2, s32 n )
     pl = game->player;
     if ( pl->unk_E0 == 0 && pl->unk_148 == 0 ) {
         func_8003296C( game );
-        if ( !D_800D2FB4 ) {
+        if ( !worldMode ) {
             func_800641E0( 7 );
             game->leader->body.speed = 0x80;
             pl->unk_E0 = 1;
@@ -1757,7 +1757,7 @@ void func_80033808( gameState_t *game )
     pl = game->player;
     if ( pl->unk_E8 == 0 && pl->unk_148 == 0 ) {
         func_8003296C( game );
-        if ( !D_800D2FB4 ) {
+        if ( !worldMode ) {
             game->leader->body.speed = 0xAA;
             pl->unk_E8 = 1;
             pl->unk_EA = 0;
@@ -1963,8 +1963,8 @@ s32 func_80033D0C( gameState_t *game, s32 v, s32 *p )
                 game->leader->body.y = D_800D2D9C[2];
                 pl->unk_7C = 2;
                 game->player->unk_10 = 1;
-                D_80120240.shakeY.half.step = 31;
-                D_80120240.shakeY.half.start = 0;
+                viewMotion.shakeY.half.step = 31;
+                viewMotion.shakeY.half.start = 0;
             } else {
                 game->player->dir = ( game->player->dir + 1 ) % 24;
             }
@@ -1992,7 +1992,7 @@ void func_80033E4C( fldPlayerChar_t *e, s32 i )
     if ( pad & 0x2000 ) {
         e->text[0] = rand() % 83 - 128;
     } else if ( pad & 0x1000 ) {
-        switch ( D_80133DD8.party.ids[0] ) {
+        switch ( gameState.party.ids[0] ) {
         case 0:
             e->text[0] = 0xD9;
             break;
@@ -2032,7 +2032,7 @@ void func_80033FA0( gameState_t *game, s16 mode )
     rec->state = mode;
     switch ( mode ) {
     case 2:
-        if ( D_80133DD8.party.ids[0] != 1 ) {
+        if ( gameState.party.ids[0] != 1 ) {
             func_800641E0( 0x32 );
         }
         break;
@@ -2482,7 +2482,7 @@ s32 func_800349A4( gameState_t *game, s32 v, s32 *p )
         break;
     case 2:
         if ( func_8002DCCC() == 0 ) {
-            if ( D_800D2FB4 == 0 ) {
+            if ( worldMode == 0 ) {
                 func_800502E0( 2 );
             }
             pl->unk_F2 = 3;
@@ -2492,14 +2492,14 @@ s32 func_800349A4( gameState_t *game, s32 v, s32 *p )
         if ( D_800D2C50 & 0x2 ) {
             break;
         }
-        if ( D_800D2FB4 != 0 ) {
+        if ( worldMode != 0 ) {
             func_8004CF78( D_800186CC[D_800D2D0C].unk_2, D_800186CC[D_800D2D0C].unk_4, 12 );
-            if ( D_800D2FB4 & 1 ) {
+            if ( worldMode & 1 ) {
                 x = D_800186CC[D_800D2D0C].unk_6;
                 z = D_800186CC[D_800D2D0C].unk_8;
-                if ( D_80133DD8.vehicles[0].placed != 0 ) {
-                    D_80133DD8.vehicles[0].x = x;
-                    D_80133DD8.vehicles[0].z = z;
+                if ( gameState.vehicles[0].placed != 0 ) {
+                    gameState.vehicles[0].x = x;
+                    gameState.vehicles[0].z = z;
                 }
                 id = Fld_FindVehicle( 0 );
                 if ( id > 0 ) {
@@ -2507,9 +2507,9 @@ s32 func_800349A4( gameState_t *game, s32 v, s32 *p )
                 }
                 x = D_800186CC[D_800D2D0C].unk_A;
                 z = D_800186CC[D_800D2D0C].unk_C;
-                if ( D_80133DD8.vehicles[1].placed != 0 ) {
-                    D_80133DD8.vehicles[1].x = x;
-                    D_80133DD8.vehicles[1].z = z;
+                if ( gameState.vehicles[1].placed != 0 ) {
+                    gameState.vehicles[1].x = x;
+                    gameState.vehicles[1].z = z;
                 }
                 id = Fld_FindVehicle( 1 );
                 if ( id > 0 ) {
@@ -2523,7 +2523,7 @@ s32 func_800349A4( gameState_t *game, s32 v, s32 *p )
             func_8004CF78( game->unk_470, game->unk_474, game->unk_478 );
         }
         func_8004D000( 0 );
-        if ( D_800D2FB4 == 0 ) {
+        if ( worldMode == 0 ) {
             func_800502E0( 9 );
         }
         pl->unk_F2 = 4;
@@ -3090,7 +3090,7 @@ void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 wa
     }
     nx = rec->body.x + *dx;
     nz = rec->body.z + *dz;
-    if ( D_800D2FB4 == 0 ) {
+    if ( worldMode == 0 ) {
         rec->body.x = nx;
         rec->body.z = nz;
     } else {
@@ -3145,13 +3145,13 @@ void Fld_ScrollView( gameState_t *game, s32 *dx, s32 *dz )
     z = rec->scrollY;
     nx = x + mx;
     nz = z + mz;
-    if ( D_800D2FB4 == 0 ) {
-        if ( nx < D_800D2E88[0] ) {
+    if ( worldMode == 0 ) {
+        if ( nx < scrollBounds[0] ) {
             mx = 0;
-            x = D_800D2E88[0];
-        } else if ( nx + D_800D3064 > D_800D2E88[2] ) {
+            x = scrollBounds[0];
+        } else if ( nx + viewW > scrollBounds[2] ) {
             mx = 0;
-            x = D_800D2E88[2] - D_800D3064;
+            x = scrollBounds[2] - viewW;
         } else if ( D_8012D108.unk_1C != 0 ) {
             x = nx;
         } else if ( ( game->player->anim.pos.vx < 0 && mx < 0 )
@@ -3160,12 +3160,12 @@ void Fld_ScrollView( gameState_t *game, s32 *dx, s32 *dz )
         } else {
             mx = 0;
         }
-        if ( nz < D_800D2E88[1] ) {
+        if ( nz < scrollBounds[1] ) {
             mz = 0;
-            z = D_800D2E88[1];
-        } else if ( nz + D_800D3066 > D_800D2E88[3] ) {
+            z = scrollBounds[1];
+        } else if ( nz + viewH > scrollBounds[3] ) {
             mz = 0;
-            z = D_800D2E88[3] - D_800D3066;
+            z = scrollBounds[3] - viewH;
         } else if ( D_8012D108.unk_1C != 0 ) {
             z = nz;
         } else if ( ( game->player->anim.pos.vy < 16 && mz < 0 )
@@ -3184,7 +3184,7 @@ void Fld_ScrollView( gameState_t *game, s32 *dx, s32 *dz )
         } else {
             mx = 0;
         }
-        if ( D_800D2FB4 & WORLDF_FLYING ) {
+        if ( worldMode & WORLDF_FLYING ) {
             if ( ( game->player->anim.pos.vy < 48 && mz < 0 )
                  || ( game->player->anim.pos.vy > 48 && mz > 0 ) ) {
                 z = nz;
@@ -3199,7 +3199,7 @@ void Fld_ScrollView( gameState_t *game, s32 *dx, s32 *dz )
         }
     }
 
-    rec = D_80120280;
+    rec = fldLayers;
     for ( i = 0; i < 2; i++, rec++ ) {
         if ( !( rec->flags & LAYERF_ACTIVE ) ) {
             continue;
@@ -3242,7 +3242,7 @@ void Fld_ScrollView( gameState_t *game, s32 *dx, s32 *dz )
     }
     *dx = mx;
     *dz = mz;
-    if ( D_80120240.shakeX.half.step | D_80120240.shakeY.half.step ) {
+    if ( viewMotion.shakeX.half.step | viewMotion.shakeY.half.step ) {
         Fld_RedrawLayers( 0x30 );
     }
 }
@@ -3504,13 +3504,13 @@ s32 Fld_RunPlayer( s32 v )
     s32             wx;
     s32             wz;
 
-    game = &D_80133DD8;
-    body = &D_80133DD8.leader->body;
-    move = D_80133DD8.unk_40C;
-    pl = D_80133DD8.player;
+    game = &gameState;
+    body = &gameState.leader->body;
+    move = gameState.unk_40C;
+    pl = gameState.player;
     anim = &D_800E1110;
     walk = 0;
-    if ( !( D_800D2C50 & 0x40000000 ) && D_80133DD8.unk_6 == 0 && D_800D2D18 == 0x40FFF ) {
+    if ( !( D_800D2C50 & 0x40000000 ) && gameState.unk_6 == 0 && D_800D2D18 == 0x40FFF ) {
         n = 2;
         if ( pl->vehicle ) {
             n = pl->vehicleKind;
@@ -3531,12 +3531,12 @@ s32 Fld_RunPlayer( s32 v )
         if ( !( D_800D2C50 & 0x40000000 ) ) {
             found = 0;
             for ( i = 0; i < D_800D2E68; i++ ) {
-                found |= D_80133DD8.chars[D_80133DD8.party.ids[i]].unk_1 & 0x2;
+                found |= gameState.chars[gameState.party.ids[i]].unk_1 & 0x2;
             }
             if ( found ) {
-                func_800350A8( &D_80133DD8, -1 );
+                func_800350A8( &gameState, -1 );
             } else {
-                func_80035120( &D_80133DD8 );
+                func_80035120( &gameState );
             }
         }
         if ( body->flags & 0x100 ) {
@@ -3561,7 +3561,7 @@ s32 Fld_RunPlayer( s32 v )
             v = func_800313FC( game, v, &walk );
             if ( ( body->flags & 0x1100 ) == 0x100 && *move->unk_4 == 0xFF ) {
                 body->flags &= ~0x100;
-                if ( D_800D2FB4 ) {
+                if ( worldMode ) {
                     body->speed = pl->vehicle ? D_800D2D4E * 2 : D_800D2D4E;
                 }
             }
@@ -3621,8 +3621,8 @@ s32 Fld_RunPlayer( s32 v )
                 D_800D2D8C = 0;
                 if ( !( D_800D2C50 & 0x60000004 ) ) {
                     D_800D2D4C--;
-                    if ( D_800D2D4C == 0 && ( D_80120280[1].flags & LAYERF_WINDOWS ) ) {
-                        Fld_RedrawWindows( &D_80120280[1] );
+                    if ( D_800D2D4C == 0 && ( fldLayers[1].flags & LAYERF_WINDOWS ) ) {
+                        Fld_RedrawWindows( &fldLayers[1] );
                     }
                 }
             }
@@ -3630,8 +3630,8 @@ s32 Fld_RunPlayer( s32 v )
             D_800D2D4C = 30;
         }
         if ( !( D_800D2C50 & 0x60000004 ) ) {
-            if ( ( D_80133DD8.leader->body.flags & 0x1 ) && pl->knock.state == 0
-                 && !( D_80133DD8.leader->body.flags & 0x80 ) && func_80040024()
+            if ( ( gameState.leader->body.flags & 0x1 ) && pl->knock.state == 0
+                 && !( gameState.leader->body.flags & 0x80 ) && func_80040024()
                  && VSYNC_EVERY( 7 ) ) {
                 Fld_SpawnEffect( 5, 0x25A, ( ( D_801322B8.unk_0 & 0xF ) >> 3 ) + 7, body->x,
                                body->z, body->y, body->dir, body->layer, -1 );
@@ -3713,70 +3713,70 @@ s32 Fld_RunPlayer( s32 v )
         }
     }
     if ( pl->anim.flags & 0x2 ) {
-        if ( D_800D2FB4 ) {
+        if ( worldMode ) {
             sx = ( ( ( body->x - pl->layer->scrollX ) & FLD_WORLD_MASK )
-                   - D_800D3064 / 2 ) * D_800D2C48;
+                   - viewW / 2 ) * scaleX;
         } else {
-            sx = ( body->x - pl->layer->scrollX - D_800D3064 / 2 ) * D_800D2C48;
+            sx = ( body->x - pl->layer->scrollX - viewW / 2 ) * scaleX;
         }
         pl->anim.pos.vx = sx;
-        scale = D_800D2C4C;
-        if ( D_800D2FB4 ) {
-            if ( D_800D2FB4 & WORLDF_FLYING ) {
+        scale = scaleY;
+        if ( worldMode ) {
+            if ( worldMode & WORLDF_FLYING ) {
                 row = ( ( body->z - pl->layer->scrollY ) & FLD_WORLD_MASK )
-                      * ( 0x400 / D_800D3058 ) / 16;
-                sy = ( -rsin( 0x400 - row ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale;
+                      * ( 0x400 / viewRows ) / 16;
+                sy = ( -rsin( 0x400 - row ) * viewH / 4096 + viewH / 2 - 24 ) * scale;
             } else {
                 sy = ( ( ( body->z - pl->layer->scrollY ) & FLD_WORLD_MASK )
-                       - D_800D3066 / 2 ) * scale;
+                       - viewH / 2 ) * scale;
             }
         } else {
-            sy = ( body->z - pl->layer->scrollY - D_800D3066 / 2 ) * scale;
+            sy = ( body->z - pl->layer->scrollY - viewH / 2 ) * scale;
         }
         pl->anim.pos.vy = sy;
     } else {
         // R36: times and divided by the same scale, as retail (one load, mult, then div)
-        div = D_800D2C48;
-        if ( D_800D2FB4 ) {
+        div = scaleX;
+        if ( worldMode ) {
             pl->anim.pos.vx = ( ( ( body->x - pl->layer->scrollX ) & FLD_WORLD_MASK )
-                                     - D_800D3064 / 2 ) * div / div;
+                                     - viewW / 2 ) * div / div;
         } else {
-            pl->anim.pos.vx = ( body->x - pl->layer->scrollX - D_800D3064 / 2 ) * div / div;
+            pl->anim.pos.vx = ( body->x - pl->layer->scrollX - viewW / 2 ) * div / div;
         }
-        scale1 = D_800D2C4C;
-        if ( D_800D2FB4 ) {
-            if ( D_800D2FB4 & WORLDF_FLYING ) {
+        scale1 = scaleY;
+        if ( worldMode ) {
+            if ( worldMode & WORLDF_FLYING ) {
                 row1 = ( ( body->z - pl->layer->scrollY ) & FLD_WORLD_MASK )
-                       * ( 0x400 / D_800D3058 ) / 16;
-                sy = ( -rsin( 0x400 - row1 ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale1;
+                       * ( 0x400 / viewRows ) / 16;
+                sy = ( -rsin( 0x400 - row1 ) * viewH / 4096 + viewH / 2 - 24 ) * scale1;
             } else {
                 sy = ( ( ( body->z - pl->layer->scrollY ) & FLD_WORLD_MASK )
-                       - D_800D3066 / 2 ) * scale1;
+                       - viewH / 2 ) * scale1;
             }
         } else {
-            sy = ( body->z - pl->layer->scrollY - D_800D3066 / 2 ) * scale1;
+            sy = ( body->z - pl->layer->scrollY - viewH / 2 ) * scale1;
         }
         pl->anim.pos.vy = sy;
     }
-    if ( D_800D2FB4 ) {
+    if ( worldMode ) {
         sx = ( ( ( body->x - pl->layer->scrollX ) & FLD_WORLD_MASK )
-               - D_800D3064 / 2 ) * D_800D2C48;
+               - viewW / 2 ) * scaleX;
     } else {
-        sx = ( body->x - pl->layer->scrollX - D_800D3064 / 2 ) * D_800D2C48;
+        sx = ( body->x - pl->layer->scrollX - viewW / 2 ) * scaleX;
     }
     anim->pos.vx = sx;
-    scale2 = D_800D2C4C;
-    if ( D_800D2FB4 ) {
-        if ( D_800D2FB4 & WORLDF_FLYING ) {
+    scale2 = scaleY;
+    if ( worldMode ) {
+        if ( worldMode & WORLDF_FLYING ) {
             row2 = ( ( body->z - pl->layer->scrollY ) & FLD_WORLD_MASK )
-                   * ( 0x400 / D_800D3058 ) / 16;
-            sy = ( -rsin( 0x400 - row2 ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale2;
+                   * ( 0x400 / viewRows ) / 16;
+            sy = ( -rsin( 0x400 - row2 ) * viewH / 4096 + viewH / 2 - 24 ) * scale2;
         } else {
             sy = ( ( ( body->z - pl->layer->scrollY ) & FLD_WORLD_MASK )
-                   - D_800D3066 / 2 ) * scale2;
+                   - viewH / 2 ) * scale2;
         }
     } else {
-        sy = ( body->z - pl->layer->scrollY - D_800D3066 / 2 ) * scale2;
+        sy = ( body->z - pl->layer->scrollY - viewH / 2 ) * scale2;
     }
     anim->pos.vy = sy;
     if ( D_800D2EE8 ) {
@@ -3786,19 +3786,21 @@ s32 Fld_RunPlayer( s32 v )
     pl->anim.flags &= 0x3FFF;
     D_800E1110.flags &= 0x3FFF;
     if ( D_800D2D8C ) {
-        if ( D_80120280[1].flags & LAYERF_WINDOW0 ) {
-            wx = body->x - D_8012D288[0].unk_0 * 16 + D_8012D288[0].unk_8 - D_800D3064 / 2;
-            wz = body->z - D_8012D288[0].unk_2 * 16 - 8 + D_8012D288[0].unk_A - D_800D3066 / 2;
-            if ( D_800D2FE6 < wx && wx < D_800D2FF0 && D_800D2FF2 < wz && wz < D_800D2FFA ) {
+        if ( fldLayers[1].flags & LAYERF_WINDOW0 ) {
+            wx = body->x - D_8012D288[0].unk_0 * 16 + D_8012D288[0].unk_8 - viewW / 2;
+            wz = body->z - D_8012D288[0].unk_2 * 16 - 8 + D_8012D288[0].unk_A - viewH / 2;
+            if ( cullWin0Left < wx && wx < cullWin0Right
+                 && cullWin0Top < wz && wz < cullWin0Bottom ) {
                 body->flags |= 0x10000;
                 pl->anim.flags |= 0x4000;
                 D_800E1110.flags |= 0x4000;
             }
         }
-        if ( D_80120280[1].flags & LAYERF_WINDOW1 ) {
-            wx = body->x - D_8012D288[1].unk_0 * 16 + D_8012D288[1].unk_8 - D_800D3064 / 2;
-            wz = body->z - D_8012D288[1].unk_2 * 16 - 8 + D_8012D288[1].unk_A - D_800D3066 / 2;
-            if ( D_800D2FF8 < wx && wx < D_800D2FFC && D_800D2FFE < wz && wz < D_800D3008 ) {
+        if ( fldLayers[1].flags & LAYERF_WINDOW1 ) {
+            wx = body->x - D_8012D288[1].unk_0 * 16 + D_8012D288[1].unk_8 - viewW / 2;
+            wz = body->z - D_8012D288[1].unk_2 * 16 - 8 + D_8012D288[1].unk_A - viewH / 2;
+            if ( cullWin1Left < wx && wx < cullWin1Right
+                 && cullWin1Top < wz && wz < cullWin1Bottom ) {
                 body->flags |= 0x20000;
                 pl->anim.flags |= 0x8000;
                 D_800E1110.flags |= 0x8000;
@@ -3856,12 +3858,12 @@ void Fld_RunFrame( u_long **ot, s32 buf )
     // R36: declared, unused; EU (cdk) keeps the same 0x50 (make eucheck: mixed, EU's part)
     view_t   view;
 
-    game = &D_80133DD8;
-    Gfx_SetViewOwnScale( &D_8012CD38 );
+    game = &gameState;
+    Gfx_SetViewOwnScale( &fldView );
     D_800D2CE0 = ( D_800D2C50 & 0x60000104 ) == 0;
     Fld_RunEffects();
     pl = game->player;
-    Gfx_SetView( &D_8012CD38 );
+    Gfx_SetView( &fldView );
     if ( !( game->leader->body.flags & 1 ) ) {
         return;
     }
@@ -3873,7 +3875,7 @@ void Fld_RunFrame( u_long **ot, s32 buf )
     draw = !( pl->anim.flags & 0x4 ) || pl->anim.unk_22 < 0xC0;
     if ( draw && pl->unk_148 != 0 && !( D_800D2C50 & 0x60000004 ) ) {
         pl->unk_148--;
-        if ( !( D_80120240.shakeX.half.step | D_80120240.shakeY.half.step )
+        if ( !( viewMotion.shakeX.half.step | viewMotion.shakeY.half.step )
              && ( pl->unk_148 & 1 ) ) {
             draw = 0;
         }
@@ -3881,16 +3883,16 @@ void Fld_RunFrame( u_long **ot, s32 buf )
     if ( game->leader->body.flags & 0x10000 ) {
         D_8012D288[0].unk_C = D_8012D288[0].unk_8
                               + ( game->leader->body.x - D_8012D288[0].unk_0 * 16 )
-                              - D_800D3064 / 2;
+                              - viewW / 2;
         D_8012D288[0].unk_E = game->leader->body.z - D_8012D288[0].unk_2 * 16 - 8
-                              + D_8012D288[0].unk_A - D_800D3066 / 2;
+                              + D_8012D288[0].unk_A - viewH / 2;
     }
     if ( game->leader->body.flags & 0x20000 ) {
         D_8012D288[1].unk_C = D_8012D288[1].unk_8
                               + ( game->leader->body.x - D_8012D288[1].unk_0 * 16 )
-                              - D_800D3064 / 2;
+                              - viewW / 2;
         D_8012D288[1].unk_E = game->leader->body.z - D_8012D288[1].unk_2 * 16 - 8
-                              + D_8012D288[1].unk_A - D_800D3066 / 2;
+                              + D_8012D288[1].unk_A - viewH / 2;
     }
     if ( draw ) {
         y = game->leader->body.y >> 5;

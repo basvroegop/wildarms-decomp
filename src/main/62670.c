@@ -417,7 +417,7 @@ s32 func_80073FB4( UnkCtx_80071C48 *ctx )
         if ( leader == 2 ) {
             if ( func_8006E84C( ctx ) == leader ) {
                 func_8007D660( 2, 4, D_80134BD8.ids[0], 0, 0, 0 );
-                D_80133DD8.unk_430++;
+                gameState.unk_430++;
                 Btl_SetState( ctx, 9 );
             } else {
                 func_8007D660( 2, 4, D_80134BD8.ids[0], 0, 0, 0 );
@@ -721,7 +721,7 @@ s32 func_800749F4( UnkCtx_80071C48 *ctx )
     } else {
         if ( ctx->unk_50.unk_0 == 0 ) {
             if ( D_8010E148 != 0 ) {
-                D_80133DD8.unk_6 = D_8010E148;
+                gameState.unk_6 = D_8010E148;
                 func_8002425C();
             } else {
                 func_80024560();
@@ -850,7 +850,7 @@ Battle state handler, the end of a won battle: step 0 shares the experience ctx-
 living party (doubled with state bit 6) and shows message 9; steps 2, 4, 6 give it to party
 member (step - 2) / 2 and show message 11 for a level gained (else skip to the next member);
 step 8 adds the gold unk_40 (doubled with state bit 6 or, for the first unit with bit 12 in
-unk_F5, by a 25% chance) and unk_44 to D_80133DD8.gella (at most 9999999) with message 12;
+unk_F5, by a 25% chance) and unk_44 to gameState.gella (at most 9999999) with message 12;
 step 10 shows message 13 for each of the unk_4F items in unk_48 that func_80051568 takes; the
 odd steps and 11 wait for the message box D_80104C88; step 12 goes to state 10
 ================
@@ -933,10 +933,10 @@ s32 func_80074F0C( UnkCtx_80071C48 *ctx )
                     break;
                 }
             }
-            D_80133DD8.gella += ctx->unk_40;
-            D_80133DD8.gella += ctx->unk_44;
-            if ( D_80133DD8.gella > 9999999 ) {
-                D_80133DD8.gella = 9999999;
+            gameState.gella += ctx->unk_40;
+            gameState.gella += ctx->unk_44;
+            if ( gameState.gella > 9999999 ) {
+                gameState.gella = 9999999;
             }
             func_8007D660( 12, 0, 0, ctx->unk_40 + ctx->unk_44, 0, 3 );
             ctx->unk_0++;
