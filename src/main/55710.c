@@ -2038,14 +2038,14 @@ void func_8006A63C( btlCtx_t *ctx )
     box->unk_0 = 0;
     box->unk_24 = 0;
     for ( i = 0; i < 11; i++ ) {
-        ctx->nums[i].unk_0 = 0;
+        ctx->nums[i].state = 0;
     }
     box = &D_80114CD0;
     Menu_OpenPanel( &box->unk_4, &box->unk_1C, PANELF_NO_BODY | PANELF_NO_SHADOW | PANELF_INSTANT );
     box->unk_0 = 0;
     box->unk_24 = 0;
     for ( i = 0; i < 11; i++ ) {
-        ctx->nums[i].unk_0 = 0;
+        ctx->nums[i].state = 0;
     }
 }
 
@@ -2147,16 +2147,16 @@ func_8006AAB4
 Sets prim up as sprite i of num: its texture rectangle and its place, at the neutral colour
 ================
 */
-POLY_FT4 *func_8006AAB4( UnkNum_8007DDBC *num, s32 i, POLY_FT4 *prim )
+POLY_FT4 *func_8006AAB4( btlNum_t *num, s32 i, POLY_FT4 *prim )
 {
     POLY_FT4 *next;     // BUG: never set; the callers drop the result
 
     SetPolyFT4( prim );
     SetSemiTrans( prim, 0 );
     SetShadeTex( prim, 0 );
-    setUVWH( prim, num->unk_8[i].unk_0, num->unk_8[i].unk_2, num->unk_8[i].unk_4,
-             num->unk_8[i].unk_6 );
-    setXYWH( prim, num->unk_30[i], num->unk_3A[i], num->unk_8[i].unk_4, num->unk_8[i].unk_6 );
+    setUVWH( prim, num->rects[i].u, num->rects[i].v, num->rects[i].w,
+             num->rects[i].h );
+    setXYWH( prim, num->x[i], num->y[i], num->rects[i].w, num->rects[i].h );
     setRGB0( prim, 0x80, 0x80, 0x80 );
     return next;
 }
@@ -2179,7 +2179,7 @@ void func_8006AC30( btlCtx_t *ctx, u8 *list, u8 n, s32 kind )
                                     // x, y and the depth; pad: the sums of y and the heights
     long                p;
     long                flag;
-    UnkNum_8007DDBC     *num;
+    btlNum_t     *num;
     btlObj_t            *obj;
     btlGroup_t          *group;
     btlUnit_t           *unit;
@@ -2196,7 +2196,7 @@ void func_8006AC30( btlCtx_t *ctx, u8 *list, u8 n, s32 kind )
     if ( kind == 0 ) {
         for ( i = 0; i < n; i++ ) {
             num = &ctx->nums[list[i]];
-            obj = &btlObjs[num->unk_58];
+            obj = &btlObjs[num->objId];
             if ( obj->screen.xy.vx < box[0].vx ) {
                 box[0].vx = obj->screen.xy.vx;
             }
@@ -2288,7 +2288,7 @@ void func_8006AC30( btlCtx_t *ctx, u8 *list, u8 n, s32 kind )
     }
     for ( i = 0; i < n; i++ ) {
         num = &ctx->nums[list[i]];
-        obj = &btlObjs[num->unk_58];
+        obj = &btlObjs[num->objId];
         // BUG: scale keeps the previous record's value (or none) when unk_58 is 0
         if ( obj->depth != 0 ) {
             scale = 0x4000 / obj->depth;
@@ -2310,9 +2310,9 @@ void func_8006AC30( btlCtx_t *ctx, u8 *list, u8 n, s32 kind )
         } else {
             D_800DCA58[list[i]] = 0;
         }
-        D_800DCA58[list[i]] += -scale * ( D_800DCA40[num->unk_58].unk_0 - 1 );
-        D_800DCA58[list[i]] += scale * D_800DCA40[num->unk_58].unk_1;
-        D_800DCA40[num->unk_58].unk_1++;
+        D_800DCA58[list[i]] += -scale * ( D_800DCA40[num->objId].unk_0 - 1 );
+        D_800DCA58[list[i]] += scale * D_800DCA40[num->objId].unk_1;
+        D_800DCA40[num->objId].unk_1++;
         D_800DCA58[list[i]] += -rcos( angle ) * step / 4096;
     }
 }
@@ -2334,7 +2334,7 @@ void func_8006B530( btlCtx_t *ctx, u_long **ot, s32 buf )
     s32             i;
     s32             clut;
     btlObj_t *obj;
-    UnkNum_8007DDBC *num;
+    btlNum_t *num;
     POLY_FT4        *prim;
     s32             flags;
     s32             scale;
@@ -2355,10 +2355,10 @@ void func_8006B530( btlCtx_t *ctx, u_long **ot, s32 buf )
     D_800D2A38 = 0;
     for ( i = 0; i < 11; i++ ) {
         num = &ctx->nums[i];
-        obj = &btlObjs[num->unk_58];
-        if ( num->unk_0 != 0 && obj->depth > 0 ) {
-            D_800DCA40[num->unk_58].unk_0++;
-            if ( num->unk_58 < 3 ) {
+        obj = &btlObjs[num->objId];
+        if ( num->state != 0 && obj->depth > 0 ) {
+            D_800DCA40[num->objId].unk_0++;
+            if ( num->objId < 3 ) {
                 for ( k = 0; k < partySize; k++ ) {
                     if ( i == partyList.ids[k] ) {
                         break;
@@ -2386,18 +2386,18 @@ void func_8006B530( btlCtx_t *ctx, u_long **ot, s32 buf )
     prim = btlNumPrims[buf];
     for ( i = 0; i < 11; i++ ) {
         num = &ctx->nums[i];
-        if ( num->unk_0 == 0 ) {
+        if ( num->state == 0 ) {
             continue;
         }
-        switch ( num->unk_4 ) {
+        switch ( num->kind ) {
         case 0:
-            if ( num->unk_4E != 0 ) {
-                num->unk_4E -= 0x10;
+            if ( num->grow != 0 ) {
+                num->grow -= 0x10;
             }
-            if ( num->unk_0 == 1 && num->unk_4E == 0 && --num->unk_54 == 0 ) {
-                num->unk_0 = 0;
+            if ( num->state == 1 && num->grow == 0 && --num->frames == 0 ) {
+                num->state = 0;
             }
-            for ( j = 0; j < num->unk_50; j++ ) {
+            for ( j = 0; j < num->count; j++ ) {
                 func_8006AAB4( num, j, prim );
                 prim->clut = GetClut( 0x3E0, 0x10A );
                 prim->tpage = GetTPage( 0, 1, 0x380, 0x100 );
@@ -2408,13 +2408,13 @@ void func_8006B530( btlCtx_t *ctx, u_long **ot, s32 buf )
         case 4:
         case 5:
         case 6:
-            obj = &btlObjs[num->unk_58];
+            obj = &btlObjs[num->objId];
             if ( obj->depth > 0 ) {
                 clut = 13;
-                if ( num->unk_4 == 5 ) {
+                if ( num->kind == 5 ) {
                     clut = 14;
                 }
-                for ( j = 0; j < num->unk_50; j++ ) {
+                for ( j = 0; j < num->count; j++ ) {
                     func_8006AAB4( num, j, prim );
                     scale = 0;
                     if ( obj->depth != 0 ) {
@@ -2426,17 +2426,17 @@ void func_8006B530( btlCtx_t *ctx, u_long **ot, s32 buf )
                     if ( scale > 0x80 ) {
                         scale = 0x80;
                     }
-                    scale = scale * num->unk_4E / 16;
-                    x = num->unk_30[j] * scale / 64 + obj->screen.xy.vx;
-                    y = num->unk_3A[j] * scale / 64 + obj->screen.xy.vy;
-                    w = num->unk_8[j].unk_4 * scale / 64;
-                    h = num->unk_8[j].unk_6 * scale / 64;
+                    scale = scale * num->grow / 16;
+                    x = num->x[j] * scale / 64 + obj->screen.xy.vx;
+                    y = num->y[j] * scale / 64 + obj->screen.xy.vy;
+                    w = num->rects[j].w * scale / 64;
+                    h = num->rects[j].h * scale / 64;
                     half = w / 2;
-                    c = half * rcos( num->unk_44[j] * 16 ) / 4096;
+                    c = half * rcos( num->turn[j] * 16 ) / 4096;
                     x = x + half - c;
                     setXY4( prim, x, y + D_800DCA58[i], x + c * 2, y + D_800DCA58[i],
                             x, y + D_800DCA58[i] + h, x + c * 2, y + D_800DCA58[i] + h );
-                    if ( num->unk_4 == 6 ) {
+                    if ( num->kind == 6 ) {
                         prim->clut = GetClut( 0x3C0, D_800C75C8[textColour] + 0x100 );
                         prim->tpage = GetTPage( 0, 1, 0x3C0, 0x100 );
                     } else {
@@ -2445,16 +2445,16 @@ void func_8006B530( btlCtx_t *ctx, u_long **ot, s32 buf )
                     }
                     addPrim( ot[4], prim );
                     prim++;
-                    if ( ( num->unk_44[j] += 16 ) > 0 ) {
-                        num->unk_44[j] = 0;
+                    if ( ( num->turn[j] += 16 ) > 0 ) {
+                        num->turn[j] = 0;
                     }
-                    if ( ( num->unk_4E += 2 ) > 16 ) {
-                        num->unk_4E = 16;
+                    if ( ( num->grow += 2 ) > 16 ) {
+                        num->grow = 16;
                     }
                 }
             }
-            if ( num->unk_0 == 1 && --num->unk_54 == 0 ) {
-                num->unk_0 = 0;
+            if ( num->state == 1 && --num->frames == 0 ) {
+                num->state = 0;
             }
             break;
         }

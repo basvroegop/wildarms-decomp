@@ -220,7 +220,7 @@ void func_8006A6E0( void );
 void func_8006A718( btlCtx_t *ctx, u_long **ot, s32 buf );
 void func_8006AC30( btlCtx_t *ctx, u8 *list, u8 n, s32 kind );
 void func_8006B530( btlCtx_t *ctx, u_long **ot, s32 buf );
-POLY_FT4 *func_8006AAB4( UnkNum_8007DDBC *num, s32 i, POLY_FT4 *prim );   // returns garbage
+POLY_FT4 *func_8006AAB4( btlNum_t *num, s32 i, POLY_FT4 *prim );   // returns garbage
 void Btl_PadCamera( s32 pad, btlCtx_t *ctx );           // moves the camera by the pad
 void *Btl_PrintCamera( u_long *ot, void *prim );  // returns the next free primitive
 s32  Btl_Chance( s32 range, s32 chance );            // 1 when rand() % range < chance

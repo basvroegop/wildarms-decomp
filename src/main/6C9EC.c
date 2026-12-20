@@ -148,7 +148,7 @@ s32 func_8007DAF4( btlCtx_t *ctx )
 
     n = 0;
     for ( i = 0; i < 11; i++ ) {
-        if ( ctx->nums[i].unk_0 ) {
+        if ( ctx->nums[i].state ) {
             n++;
         }
     }
@@ -164,7 +164,7 @@ negative value, else the value's digits in the 16 x 16 font, centred by its leng
 > 1000) and each a step further in unk_44
 ================
 */
-void func_8007DB28( UnkNum_8007DDBC *num, btlObj_t *obj, s32 value )
+void func_8007DB28( btlNum_t *num, btlObj_t *obj, s32 value )
 {
     u8 miss[6] = "MISS!";
     s32 left[4] = { 6, 12, 18, 24 };
@@ -180,19 +180,19 @@ void func_8007DB28( UnkNum_8007DDBC *num, btlObj_t *obj, s32 value )
     s32 i;
 
     if ( value < 0 ) {
-        num->unk_50 = 0;
+        num->count = 0;
         x = -20;
         y = -6;
         for ( i = 0; i < 5; i++ ) {
             ch = miss[i];
-            num->unk_8[i].unk_0 = ( ch % 32 ) * 8;
-            num->unk_8[i].unk_2 = ( ch / 32 ) * 16;
-            num->unk_8[i].unk_4 = 8;
-            num->unk_8[i].unk_6 = 12;
-            num->unk_30[i] = x;
+            num->rects[i].u = ( ch % 32 ) * 8;
+            num->rects[i].v = ( ch / 32 ) * 16;
+            num->rects[i].w = 8;
+            num->rects[i].h = 12;
+            num->x[i] = x;
             x += 8;
-            num->unk_3A[i] = y;
-            num->unk_50++;
+            num->y[i] = y;
+            num->count++;
         }
     } else {
         if ( value > 1000 ) {
@@ -204,33 +204,33 @@ void func_8007DB28( UnkNum_8007DDBC *num, btlObj_t *obj, s32 value )
         }
         n = 0;
         count = 0;
-        num->unk_50 = 0;
+        num->count = 0;
         x = -left[ch];
         y = -8;
         for ( i = 1000; i >= 10; i /= 10, n++ ) {
             if ( value / i != 0 || count != 0 ) {
-                num->unk_8[count].unk_0 = ( value / i ) * 16;
-                num->unk_8[count].unk_2 = 0xC0;
-                num->unk_8[count].unk_4 = 16;
-                num->unk_8[count].unk_6 = 16;
-                num->unk_30[count] = x;
+                num->rects[count].u = ( value / i ) * 16;
+                num->rects[count].v = 0xC0;
+                num->rects[count].w = 16;
+                num->rects[count].h = 16;
+                num->x[count] = x;
                 x += 12;
-                num->unk_3A[count] = y;
-                num->unk_44[count] = -( n * 32 ) - 0x40;
+                num->y[count] = y;
+                num->turn[count] = -( n * 32 ) - 0x40;
                 count++;
                 value %= i;
-                num->unk_50++;
+                num->count++;
             }
         }
         ch = value % 10;
-        ( num->unk_8 + count )->unk_2 = 0xC0;
-        ( num->unk_8 + count )->unk_4 = 16;
-        ( num->unk_8 + count )->unk_6 = 16;
-        ( num->unk_8 + count )->unk_0 = ch * 16;
-        num->unk_30[count] = x;
-        num->unk_3A[count] = y;
-        num->unk_44[count] = -( n * 32 ) - 0x40;
-        num->unk_50++;
+        ( num->rects + count )->v = 0xC0;
+        ( num->rects + count )->w = 16;
+        ( num->rects + count )->h = 16;
+        ( num->rects + count )->u = ch * 16;
+        num->x[count] = x;
+        num->y[count] = y;
+        num->turn[count] = -( n * 32 ) - 0x40;
+        num->count++;
     }
 }
 
@@ -249,7 +249,7 @@ unk_154 of the unit of group and slot (kinds 4 and 5 without its sign) through f
 void func_8007DDBC( s32 kind, s32 group, s32 slot )
 {
     btlCtx_t *ctx;
-    UnkNum_8007DDBC *num;
+    btlNum_t *num;
     s32 value;
     s32 id;
     s32 y;
@@ -257,7 +257,7 @@ void func_8007DDBC( s32 kind, s32 group, s32 slot )
 
     ctx = btlCtx;
     for ( i = 0; i < 11; i++ ) {
-        if ( ctx->nums[i].unk_0 == 0 ) {
+        if ( ctx->nums[i].state == 0 ) {
             break;
         }
     }
@@ -265,46 +265,46 @@ void func_8007DDBC( s32 kind, s32 group, s32 slot )
         return;
     }
     num = &ctx->nums[i];
-    num->unk_0 = 1;
-    num->unk_4 = kind;
+    num->state = 1;
+    num->kind = kind;
     switch ( kind ) {
     case 0:
-        num->unk_8[0].unk_2 = 0x80;
-        num->unk_8[0].unk_0 = 0;
-        num->unk_8[0].unk_4 = 0x40;
-        num->unk_8[0].unk_6 = 16;
+        num->rects[0].v = 0x80;
+        num->rects[0].u = 0;
+        num->rects[0].w = 0x40;
+        num->rects[0].h = 16;
         y = gameSettings.screenY + 0x70;
-        num->unk_3A[2] = y;
-        num->unk_3A[1] = y;
-        num->unk_3A[0] = y;
+        num->y[2] = y;
+        num->y[1] = y;
+        num->y[0] = y;
         if ( (u16)( ctx->rounds / 10 ) ) {
             s32 x = gameSettings.screenX;
 
-            num->unk_30[0] = x + 0x6E;
-            num->unk_8[1].unk_0 = (u16)( ctx->rounds / 10 ) * 16;
-            num->unk_8[1].unk_2 = 0xA0;
-            num->unk_8[1].unk_4 = 16;
-            num->unk_8[1].unk_6 = 16;
-            num->unk_30[1] = x + 0xB2;
-            num->unk_8[2].unk_0 = (u16)( ctx->rounds % 10 ) * 16;
-            num->unk_8[2].unk_2 = 0xA0;
-            num->unk_8[2].unk_4 = 16;
-            num->unk_8[2].unk_6 = 16;
-            num->unk_30[2] = x + 0xC2;
-            num->unk_50 = 3;
+            num->x[0] = x + 0x6E;
+            num->rects[1].u = (u16)( ctx->rounds / 10 ) * 16;
+            num->rects[1].v = 0xA0;
+            num->rects[1].w = 16;
+            num->rects[1].h = 16;
+            num->x[1] = x + 0xB2;
+            num->rects[2].u = (u16)( ctx->rounds % 10 ) * 16;
+            num->rects[2].v = 0xA0;
+            num->rects[2].w = 16;
+            num->rects[2].h = 16;
+            num->x[2] = x + 0xC2;
+            num->count = 3;
         } else {
             s32 x = gameSettings.screenX;
 
-            num->unk_30[0] = x + 0x76;
-            num->unk_8[1].unk_0 = (u16)( ctx->rounds % 10 ) * 16;
-            num->unk_8[1].unk_2 = 0xA0;
-            num->unk_8[1].unk_4 = 16;
-            num->unk_8[1].unk_6 = 16;
-            num->unk_30[1] = x + 0xBA;
-            num->unk_50 = 2;
+            num->x[0] = x + 0x76;
+            num->rects[1].u = (u16)( ctx->rounds % 10 ) * 16;
+            num->rects[1].v = 0xA0;
+            num->rects[1].w = 16;
+            num->rects[1].h = 16;
+            num->x[1] = x + 0xBA;
+            num->count = 2;
         }
-        num->unk_4E = 0x100;
-        num->unk_54 = 32;
+        num->grow = 0x100;
+        num->frames = 32;
         break;
     case 1:
     case 2:
@@ -315,13 +315,13 @@ void func_8007DDBC( s32 kind, s32 group, s32 slot )
     case 6:
         value = ctx->groups.group[group].unit[slot].unk_154;
         id = ctx->groups.group[group].unit[slot].objId;
-        if ( ( num->unk_4 == 4 || num->unk_4 == 5 ) && value < 0 ) {
+        if ( ( num->kind == 4 || num->kind == 5 ) && value < 0 ) {
             value = -value;
         }
-        num->unk_58 = id;
+        num->objId = id;
         func_8007DB28( num, &btlObjs[id], value );
-        num->unk_54 = 32;
-        num->unk_4E = 0;
+        num->frames = 32;
+        num->grow = 0;
         break;
     }
 }
