@@ -199,7 +199,7 @@ void func_80159EFC( void )
     s32 id;
 
     id = func_80159E58( 0x73 );
-    if ( func_80159E0C( 0x271 ) == 0 && ( D_8015F634->unk_2C[id].unk_3C.unk_0 & 0x80 ) ) {
+    if ( func_80159E0C( 0x271 ) == 0 && ( D_8015F634->unk_2C[id].unk_3C.flags & 0x80 ) ) {
         D_8015F634->unk_2C[id].unk_8C = 8;
         func_80159D78( 0x271 );
     }
@@ -301,8 +301,8 @@ s32 func_8015A190( void )
     s32 x;
     s32 z;
 
-    x = D_8015F634->unk_18->unk_408->unk_0.unk_4;
-    z = D_8015F634->unk_18->unk_408->unk_0.unk_8;
+    x = D_8015F634->unk_18->unk_408->body.x;
+    z = D_8015F634->unk_18->unk_408->body.z;
     return x >= 664 && x <= 696 && z >= 2557 && z <= 2587;
 }
 

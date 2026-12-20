@@ -540,11 +540,11 @@ void main( void )
                     }
                 } else if ( D_800D2C38 < 4 ) {
                     if ( D_800D2FB4 ) {
-                        D_800D2FD8 = ( ( ( D_80133DD8.unk_408->unk_0.unk_4
+                        D_800D2FD8 = ( ( ( D_80133DD8.unk_408->body.x
                                            - D_80133DD8.unk_410->unk_24->scrollX ) & FLD_WORLD_MASK )
                                        - D_800D3064 / 2 ) * D_800D2C48;
                     } else {
-                        D_800D2FD8 = ( D_80133DD8.unk_408->unk_0.unk_4
+                        D_800D2FD8 = ( D_80133DD8.unk_408->body.x
                                        - D_80133DD8.unk_410->unk_24->scrollX
                                        - D_800D3064 / 2 ) * D_800D2C48;
                     }
@@ -634,7 +634,7 @@ actor's id) over the whole screen, then the overlays of func_8006BE7C and func_8
 */
 void func_80022684( u_long *ot, void *prim )
 {
-    unk80133EBC_t       *pos;
+    fldPlace_t          *pos;
     unkGame_t           *game;
     u8                  id;
     RECT                rect;
@@ -644,12 +644,12 @@ void func_80022684( u_long *ot, void *prim )
     if ( D_800D2C4E & 0x22 ) {
         if ( !( D_800D2C50 & 0x60000000 ) ) {
             id = 0;
-            if ( pos->unk_28 != 0 ) {
-                id = Fld_GetActor( pos->unk_28 - 1 )->unk_4->unk_A;
+            if ( pos->touched != 0 ) {
+                id = Fld_GetActor( pos->touched - 1 )->unk_4->unk_A;
             }
             prim = func_800647A0( 0, 12, ot, prim, "%2d (%04X,%04X)%2d %3d(%3d)\n",
-                                  D_800D2FB4 ? D_800D2FB6 : D_800D2FC0, pos->unk_0.unk_4, pos->unk_0.unk_8,
-                                  game->unk_410->unk_0, pos->unk_28, id );
+                                  D_800D2FB4 ? D_800D2FB6 : D_800D2FC0, pos->body.x, pos->body.z,
+                                  game->unk_410->unk_0, pos->touched, id );
             setRECT( &rect, 0, D_80104F00.unk_8 * D_80134268.screenH, D_80134268.screenW, D_80134268.screenH );
             SetDrawArea( prim, &rect );
             AddPrim( ot, prim );

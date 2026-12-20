@@ -83,7 +83,7 @@ void func_801574A0( void )
 {
     UnkActor_8003ADE8 *actor;
 
-    if ( D_8015F634->unk_18->unk_408->unk_28 != 0 ) {
+    if ( D_8015F634->unk_18->unk_408->touched != 0 ) {
         func_80157458( 0x1E0 );
     }
     actor = &D_8015F634->unk_2C[func_801573FC( D_8015F634->unk_44->unk_0[1].n )];
@@ -255,7 +255,7 @@ void func_80157B24( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     VECTOR          w;
     u_long          *ot;
     SVECTOR         *p;
-    fldLayer_t   *layer;
+    fldLayer_t      *layer;
     POLY_G4         *band;
     POLY_FT4        *poly;
     s32             scroll;
@@ -565,7 +565,7 @@ x's corners before it loads y's operands
 void func_801589A8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long          *ot;
-    unk80133EBC_t   *leader;
+    fldPlace_t      *leader;
     s16             x;
     s16             y;
     s16             x0;
@@ -583,8 +583,8 @@ void func_801589A8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     }
     if ( rec->unk_8 == 0 ) {
         leader = D_8015F634->unk_18->unk_408;
-        x = leader->unk_0.unk_4 - D_8015F634->unk_1C[0]->scrollX + D_8015F634->unk_3C->screenX;
-        y = leader->unk_0.unk_8 - D_8015F634->unk_1C[0]->scrollY - 8 + D_8015F634->unk_3C->screenY;
+        x = leader->body.x - D_8015F634->unk_1C[0]->scrollX + D_8015F634->unk_3C->screenX;
+        y = leader->body.z - D_8015F634->unk_1C[0]->scrollY - 8 + D_8015F634->unk_3C->screenY;
         x0 = x - 48;
         x1 = x + 48;
         y0 = y - 48;

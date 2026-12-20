@@ -91,7 +91,7 @@ void func_8015989C( void )
             break;
         }
     }
-    D_8015F634->unk_18->unk_408->unk_28 = D_8015F634->unk_18->unk_408->unk_2A = i + 1;
+    D_8015F634->unk_18->unk_408->touched = D_8015F634->unk_18->unk_408->unk_2A = i + 1;
 }
 
 /*
@@ -163,7 +163,7 @@ x's corners before it loads y's operands
 void func_80159A7C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long          *ot;
-    unk80133EBC_t   *leader;
+    fldPlace_t      *leader;
     s16             x;
     s16             y;
     s16             x0;
@@ -181,8 +181,8 @@ void func_80159A7C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     }
     if ( rec->unk_8 == 0 ) {
         leader = D_8015F634->unk_18->unk_408;
-        x = leader->unk_0.unk_4 - D_8015F634->unk_1C[0]->scrollX + D_8015F634->unk_3C->screenX;
-        y = leader->unk_0.unk_8 - D_8015F634->unk_1C[0]->scrollY - 8 + D_8015F634->unk_3C->screenY;
+        x = leader->body.x - D_8015F634->unk_1C[0]->scrollX + D_8015F634->unk_3C->screenX;
+        y = leader->body.z - D_8015F634->unk_1C[0]->scrollY - 8 + D_8015F634->unk_3C->screenY;
         x0 = x - 48;
         x1 = x + 48;
         y0 = y - 48;
@@ -503,8 +503,8 @@ void func_8015A7F4( void )
 {
     UnkActor_8003ADE8 *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->unk_28 - 1];
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
     actor->unk_8E = -1;
     actor->unk_90 |= 0x40000000;
-    actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
+    actor->unk_3C.dir = D_8015F634->unk_18->unk_410->unk_0;
 }

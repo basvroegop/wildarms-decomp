@@ -321,10 +321,10 @@ u32 func_80066800( u32 pad )
                         D_800D2C50 &= 0x7FFFFFFF;
                     }
                 } else if ( pad & 0x2000000 ) {
-                    D_80133DD8.unk_408->unk_0.unk_26 = ( D_80133DD8.unk_408->unk_0.unk_26 + 1 ) & 3;
-                    D_80133DD8.unk_410->unk_28.unk_1D = D_80133DD8.unk_408->unk_0.unk_26;
+                    D_80133DD8.unk_408->body.layer = ( D_80133DD8.unk_408->body.layer + 1 ) & 3;
+                    D_80133DD8.unk_410->unk_28.unk_1D = D_80133DD8.unk_408->body.layer;
                     D_800D2C50 &= 0x7FFFFFFF;
-                    D_80133DD8.unk_410->unk_24 = &D_80120280[D_80133DD8.unk_408->unk_0.unk_26 / 2];
+                    D_80133DD8.unk_410->unk_24 = &D_80120280[D_80133DD8.unk_408->body.layer / 2];
                 }
             }
         }

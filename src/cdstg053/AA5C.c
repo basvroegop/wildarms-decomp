@@ -113,13 +113,13 @@ starts going up when run with n 2, else down. Run with n 4, the actor keeps its 
 */
 void func_80159D28( s32 n, UnkActor_8003ADE8 *actor )
 {
-    unkActorBody_t *body;
+    fldBody_t *body;
 
     body = &actor->unk_3C;
     switch ( actor->unk_8D ) {
     case 0:
         actor->unk_8D = n == 2 ? 1 : 2;
-        actor->unk_9C = body->unk_4;
+        actor->unk_9C = body->x;
         actor->unk_9E = 0;
         break;
     case 1:
@@ -136,7 +136,7 @@ void func_80159D28( s32 n, UnkActor_8003ADE8 *actor )
         break;
     }
     if ( n != 4 ) {
-        body->unk_4 = actor->unk_9C + actor->unk_9E;
+        body->x = actor->unk_9C + actor->unk_9E;
     }
 }
 
@@ -153,8 +153,8 @@ with another entry and the flags)
 void func_80159E04( s32 n )
 {
     unk800D2D38_t   *rec;
-    unk80133EBC_t   *leader;
-    fldLayer_t   *layer;
+    fldPlace_t      *leader;
+    fldLayer_t      *layer;
     s32             i;
 
     leader = D_8015F634->unk_18->unk_408;
@@ -168,8 +168,8 @@ void func_80159E04( s32 n )
             rec->unk_0->unk_1D = 1;
             rec->unk_0->unk_10 = 400;
             rec->unk_0->unk_14 = 25;
-            rec->unk_0->unk_26.vx = leader->unk_0.unk_4 - layer->scrollX - 160;
-            rec->unk_0->unk_26.vy = leader->unk_0.unk_8 - layer->scrollY - 104;
+            rec->unk_0->unk_26.vx = leader->body.x - layer->scrollX - 160;
+            rec->unk_0->unk_26.vy = leader->body.z - layer->scrollY - 104;
             rec->unk_0->unk_26.vz = 0;
             D_8015F634->unk_60 = 0x01040000;
             return;

@@ -167,8 +167,8 @@ void func_800654E0( void )
         if ( D_800D2FB4 ) {
             region = D_8012D108.unk_7C[D_80133DD8.unk_410->unk_12 != 0];
             D_800D2FB6 = 0;
-            x = D_80133DD8.unk_408->unk_0.unk_4 >> 4;
-            z = D_80133DD8.unk_408->unk_0.unk_8 >> 4;
+            x = D_80133DD8.unk_408->body.x >> 4;
+            z = D_80133DD8.unk_408->body.z >> 4;
             while ( x < region->unk_0 || region->unk_2 < x || z < region->unk_1
                     || region->unk_3 < z ) {
                 D_800D2FB6++;
@@ -229,7 +229,7 @@ s32 func_800657C8( void )
     if ( D_800D2C38 != 0 || D_800D2C7C != 0 || D_800D2638 != 0 || func_8004CF6C() >= 0
          || D_8010DFB8.unk_D4 != 0 || D_800D2C94 == 0 || D_800D2EBE != 0
          || ( D_800D25FA | D_800D25FC ) != 0 || D_800D2D3C != 0 || D_800D2620 != 0
-         || D_800E10F8.unk_0 != 0 || ( D_80133DD8.unk_408->unk_0.unk_0 & 0x80 ) ) {
+         || D_800E10F8.unk_0 != 0 || ( D_80133DD8.unk_408->body.flags & 0x80 ) ) {
         return 0;
     }
     p = D_80133DD8.unk_410;

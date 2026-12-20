@@ -50,7 +50,7 @@ void func_80156F18( void )
 {
     UnkActor_8003ADE8 *actor;
 
-    if ( D_8015F634->unk_18->unk_408->unk_28 != 0 ) {
+    if ( D_8015F634->unk_18->unk_408->touched != 0 ) {
         func_80156ED0( 0x1E0 );
     }
     actor = &D_8015F634->unk_2C[func_80156E74( D_8015F634->unk_44->unk_0[1].n )];
@@ -78,8 +78,8 @@ void func_80156FA4( s32 n )
             rec->unk_4 = n;
             rec->unk_0 = NULL;
             actor = func_80156E74( D_8015F634->unk_44->unk_0[0].n );
-            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.unk_4;
-            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.unk_8;
+            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.x;
+            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.z;
             rec->unk_14 = 0;
             rec->unk_16 = 0;
             rec->unk_18 = 0x380;
@@ -120,8 +120,8 @@ void func_80157088( unk800D2D38_t *rec )
         }
     }
     actor = func_80156E74( D_8015F634->unk_44->unk_0[0].n );
-    D_8015F634->unk_2C[actor].unk_3C.unk_4 = rec->unk_8 + rec->unk_14 / 16;
-    D_8015F634->unk_2C[actor].unk_3C.unk_8 = rec->unk_C + rec->unk_16 / 16;
+    D_8015F634->unk_2C[actor].unk_3C.x = rec->unk_8 + rec->unk_14 / 16;
+    D_8015F634->unk_2C[actor].unk_3C.z = rec->unk_C + rec->unk_16 / 16;
 }
 
 /*
@@ -144,8 +144,8 @@ void func_801571F4( s32 n )
             rec->unk_4 = n;
             rec->unk_0 = NULL;
             actor = func_80156E74( D_8015F634->unk_44->unk_0[0].n );
-            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.unk_4;
-            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.unk_8;
+            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.x;
+            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.z;
             rec->unk_10 = 0;
             rec->unk_18 = 0;
             return;
@@ -173,13 +173,13 @@ void func_801572B0( unk800D2D38_t *rec )
     switch ( rec->unk_10 ) {
     case 0:
         if ( ++rec->unk_18 > 60 ) {
-            D_8015F634->unk_2C[actor].unk_3C.unk_26 = 0;
+            D_8015F634->unk_2C[actor].unk_3C.layer = 0;
             rec->unk_10 = 1;
         }
         break;
     case 1:
-        D_8015F634->unk_2C[actor].unk_3C.unk_4 += 4;
-        if ( D_8015F634->unk_2C[actor].unk_3C.unk_4 > 688 ) {
+        D_8015F634->unk_2C[actor].unk_3C.x += 4;
+        if ( D_8015F634->unk_2C[actor].unk_3C.x > 688 ) {
             D_8015F634->unk_2C[actor].unk_8C = 8;
             rec->unk_4 = 0;
         }
@@ -219,7 +219,7 @@ on it; once one is past 672, script variable 1 goes to 1 and the record ends
 */
 void func_80157410( unk800D2D38_t *rec )
 {
-    fldLayer_t   *layer;
+    fldLayer_t      *layer;
     unkGame_t       *game;
     s32             i;
     s32             id;
@@ -232,10 +232,10 @@ void func_80157410( unk800D2D38_t *rec )
     for ( i = 0; i < 3; i++ ) {
         id = game->unk_8.unk_0[i];
         if ( id >= 0 ) {
-            game->unk_E4[id].unk_0.unk_4 += 4;
-            layer->scrollX = game->unk_E4[id].unk_0.unk_4 - 160;
-            layer->scrollY = game->unk_E4[id].unk_0.unk_8 - 120;
-            if ( game->unk_E4[id].unk_0.unk_4 > 672 ) {
+            game->unk_E4[id].body.x += 4;
+            layer->scrollX = game->unk_E4[id].body.x - 160;
+            layer->scrollY = game->unk_E4[id].body.z - 120;
+            if ( game->unk_E4[id].body.x > 672 ) {
                 D_8015F634->unk_44->unk_0[1].n = 1;
                 rec->unk_4 = 0;
             }
@@ -341,10 +341,10 @@ void func_80157658( void )
 {
     UnkActor_8003ADE8 *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->unk_28 - 1];
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
     actor->unk_8E = -1;
     actor->unk_90 |= 0x40000000;
-    actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
+    actor->unk_3C.dir = D_8015F634->unk_18->unk_410->unk_0;
 }
 
 INCLUDE_RODATA("asm/cdstg126/nonmatchings/7E74", D_8014F040);

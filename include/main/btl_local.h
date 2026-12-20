@@ -412,7 +412,7 @@ struct UnkCtx_80071C48 {
     u_long              *unk_6E98;      /* into a file of func_8006760C (func_800677E8) */
     u_long              *unk_6E9C;      /* into another */
     u8                  unk_6EA0[0x10];
-    fldLayerGrid_t    *unk_6EB0;      /* D_801136C0 (func_800677E8 sets its unk_0) */
+    fldLayerGrid_t      *unk_6EB0;      /* D_801136C0 (func_800677E8 sets its unk_0) */
     u8                  unk_6EB4[0x4];
     s16                 unk_6EB8;
     s16                 unk_6EBA;

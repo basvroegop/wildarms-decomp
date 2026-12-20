@@ -845,7 +845,7 @@ record (bits 0-1)
 */
 void Gfx_ResetView( view_t *view )
 {
-    fldLayer_t   *rec;
+    fldLayer_t      *rec;
     s32             i;
 
     rec = D_80120280;
@@ -949,7 +949,7 @@ same for bit 8 of D_800D2C50
 */
 void Fld_ShowLayers( s32 flags )
 {
-    fldLayer_t   *rec;
+    fldLayer_t      *rec;
     s32             i;
     s32             lo;
     s32             hi;
@@ -1018,7 +1018,7 @@ at; a record with bit 16 or 17 set also gets Fld_RedrawWindows
 */
 void Fld_RedrawLayers( s32 flags )
 {
-    fldLayer_t   *rec;
+    fldLayer_t      *rec;
     s32             i;
 
     rec = D_80120280;
@@ -1217,15 +1217,15 @@ void Fld_PlaceLayer( fldLayer_t *rec )
     rec->driftY = Fld_GetRect( D_800D2FC0 )->unk_11;
     if ( D_800D2FB4 ) {
         if ( D_800D2FB4 & WORLDF_FLYING ) {
-            rec->scrollX = ( D_80133DD8.unk_408->unk_0.unk_4 - D_800D3064 / 2 ) & FLD_WORLD_MASK;
-            rec->scrollY = ( D_80133DD8.unk_408->unk_0.unk_8 - D_800D3066 / 2 - 80 ) & FLD_WORLD_MASK;
+            rec->scrollX = ( D_80133DD8.unk_408->body.x - D_800D3064 / 2 ) & FLD_WORLD_MASK;
+            rec->scrollY = ( D_80133DD8.unk_408->body.z - D_800D3066 / 2 - 80 ) & FLD_WORLD_MASK;
         } else {
-            rec->scrollX = ( D_80133DD8.unk_408->unk_0.unk_4 - D_800D3064 / 2 ) & FLD_WORLD_MASK;
-            rec->scrollY = ( D_80133DD8.unk_408->unk_0.unk_8 - D_800D3066 / 2 - 16 ) & FLD_WORLD_MASK;
+            rec->scrollX = ( D_80133DD8.unk_408->body.x - D_800D3064 / 2 ) & FLD_WORLD_MASK;
+            rec->scrollY = ( D_80133DD8.unk_408->body.z - D_800D3066 / 2 - 16 ) & FLD_WORLD_MASK;
         }
     } else {
-        rec->scrollX = D_80133DD8.unk_408->unk_0.unk_4 - D_800D3064 / 2;
-        rec->scrollY = D_80133DD8.unk_408->unk_0.unk_8 - D_800D3066 / 2 - 16;
+        rec->scrollX = D_80133DD8.unk_408->body.x - D_800D3064 / 2;
+        rec->scrollY = D_80133DD8.unk_408->body.z - D_800D3066 / 2 - 16;
         if ( rec != D_80133DD8.unk_410->unk_24 ) {
             shift = rec->parallax >= 0 ? rec->parallax : -rec->parallax;
             if ( rec->parallax >= 0 ) {
@@ -1328,7 +1328,7 @@ and resources -7, 202 and 203
 */
 void Fld_LoadLayers( void )
 {
-    fldLayer_t   *rec;
+    fldLayer_t      *rec;
     u16             *res7;
     u16             *res202;
     void            *res203;
@@ -1363,7 +1363,7 @@ records past D_800D2D14 are cleared
 */
 void Fld_InitLayers( void )
 {
-    fldLayer_t   *rec;
+    fldLayer_t      *rec;
     unk8012D288_t   *win;
     lineF5_t        *line;
     POLY_F4         *poly;
@@ -1378,7 +1378,7 @@ void Fld_InitLayers( void )
     D_80120240.turn.vx = D_80120240.turn.vy = D_80120240.turn.vz = 0;
     D_800D2638 = 0;
     D_800D2634 = D_800D2630 = -1;
-    D_800D2FC0 = Fld_EnterRect( D_80133DD8.unk_408->unk_0.unk_4, D_80133DD8.unk_408->unk_0.unk_8 );
+    D_800D2FC0 = Fld_EnterRect( D_80133DD8.unk_408->body.x, D_80133DD8.unk_408->body.z );
     Fld_InitLayerPrims();
     for ( i = 0; i < D_800D2D14; i++, rec++ ) {
         rec->flags = 0;
@@ -2566,7 +2566,7 @@ is not drawn
 void Fld_AddLayers( u_long **ot, s32 buf )
 {
     s32             i;
-    fldLayer_t   *rec;
+    fldLayer_t      *rec;
     u_long          *ots;
     u_long          *ot0;
     u_long          *ot1;

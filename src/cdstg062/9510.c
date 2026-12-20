@@ -254,9 +254,9 @@ Fills D_8015A4B0 with the ground kinds (3 bits each) of the half tiles of the 3 
 layer record 0 about the place (x, z), from the tile attributes of row 0. body is not read
 ================
 */
-void func_80158DFC( unkActorBody_t *body, s32 x, s32 z )
+void func_80158DFC( fldBody_t *body, s32 x, s32 z )
 {
-    fldLayer_t   *layer;
+    fldLayer_t      *layer;
     u32             *attr;
     s32             row;
     s32             tz;
@@ -312,9 +312,9 @@ right after its difference or both after both: no change; ddz / ddx / the row po
 1% in global-alloc's priorities)
 ================
 */
-s32 func_80159008( unkActorBody_t *body, s32 *dx, s32 *dz )
+s32 func_80159008( fldBody_t *body, s32 *dx, s32 *dz )
 {
-    fldLayer_t   *layer;
+    fldLayer_t      *layer;
     s32             blocked;
     s32             x;
     s32             z;
@@ -337,8 +337,8 @@ s32 func_80159008( unkActorBody_t *body, s32 *dx, s32 *dz )
     if ( ( *dx | *dz ) == 0 ) {
         return 0;
     }
-    x = body->unk_4 + body->unk_18 + *dx;
-    z = body->unk_8 + body->unk_1A + *dz + 8;
+    x = body->x + body->centreX + *dx;
+    z = body->z + body->centreZ + *dz + 8;
     layer = D_8015F634->unk_1C[0];
     w = layer->cols * 16;
     h = layer->rows * 16;
@@ -363,8 +363,8 @@ s32 func_80159008( unkActorBody_t *body, s32 *dx, s32 *dz )
                 adx = ddx < 0 ? -ddx : ddx;
                 ddz = z - ( cz + 12 );
                 adz = ddz < 0 ? -ddz : ddz;
-                hw = ( body->unk_1C + 8 ) / 2;
-                hd = ( body->unk_1E + 8 ) / 2;
+                hw = ( body->width + 8 ) / 2;
+                hd = ( body->depth + 8 ) / 2;
                 if ( adx <= hw && adz <= hd && adx < hw && adz < hd ) {
                     if ( adz < adx ) {
                         if ( ddx < 0 ) {
@@ -379,8 +379,8 @@ s32 func_80159008( unkActorBody_t *body, s32 *dx, s32 *dz )
                             *dz += hd - adz;
                         }
                     }
-                    x = body->unk_4 + body->unk_18 + *dx;
-                    z = body->unk_8 + body->unk_1A + *dz + 8;
+                    x = body->x + body->centreX + *dx;
+                    z = body->z + body->centreZ + *dz + 8;
                     x = x < 0 ? layer->cols * 16 + x % ( layer->cols * 16 ) : x;
                     z = z < 0 ? layer->rows * 16 + z % ( layer->rows * 16 ) : z;
                 }
@@ -406,8 +406,8 @@ leader's step since the last frame, as far as func_80159008 lets it
 */
 void func_80159470( s32 n, UnkActor_8003ADE8 *actor )
 {
-    unk80133EBC_t   *leader;
-    unkActorBody_t  *body;
+    fldPlace_t      *leader;
+    fldBody_t       *body;
     s32             dx;
     s32             dz;
 
@@ -416,17 +416,17 @@ void func_80159470( s32 n, UnkActor_8003ADE8 *actor )
     switch ( actor->unk_8D ) {
     case 0:
         actor->unk_8D++;
-        D_8015A4A4 = leader->unk_0.unk_4;
-        D_8015A4A8 = leader->unk_0.unk_8;
+        D_8015A4A4 = leader->body.x;
+        D_8015A4A8 = leader->body.z;
         break;
     case 1:
-        dx = D_8015A4A4 - leader->unk_0.unk_4;
-        dz = D_8015A4A8 - leader->unk_0.unk_8;
-        D_8015A4A4 = leader->unk_0.unk_4;
-        D_8015A4A8 = leader->unk_0.unk_8;
+        dx = D_8015A4A4 - leader->body.x;
+        dz = D_8015A4A8 - leader->body.z;
+        D_8015A4A4 = leader->body.x;
+        D_8015A4A8 = leader->body.z;
         func_80159008( body, &dx, &dz );
-        body->unk_4 += dx;
-        body->unk_8 += dz;
+        body->x += dx;
+        body->z += dz;
         break;
     }
 }

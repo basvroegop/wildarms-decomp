@@ -12,7 +12,7 @@
 // Fld_InitAnim (func_8003E3BC, func_8004039C, func_80040B0C), and a body at +0x30
 typedef struct unk8012DEA8_s {
     unkActorAnim_t  unk_0;
-    unk80133EBC_t   unk_30;     // its place, a record like the party's (its unk_28: 1 + the
+    fldPlace_t      unk_30;     // its place, a record like the party's (its unk_28: 1 + the
                                 // actor func_80040D98 hits): Fld_PlaceAnim takes unk_0 as a
                                 // body; unk_0.unk_26 the layer (func_800409CC: the leader's),
                                 // unk_0.unk_20 set by Fld_SpawnEffect
@@ -33,7 +33,7 @@ typedef struct {
     void    (*unk_4)( unk8012DEA8_t *rec );
 } unk8012DEA8Kind_t;
 
-// this unit's .data (still asm); the tables by direction (unkActorBody_t.unk_20, 0..23)
+// this unit's .data (still asm); the tables by direction (fldBody_t.unk_20, 0..23)
 extern u8   D_800C7DE4[24];         // func_80040030: the animation entry
 extern u8   D_800C7DFC[24];
 extern s8   D_800C7E14[24];         // the x offset
@@ -87,7 +87,7 @@ void func_8003FA70( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_80040030( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_8004039C( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_80040C64( unk8012DEA8_t *rec, s32 id, s32 arg2 );
-void Fld_PlaceAnim( unkActorAnim_t *anim, unkActorBody_t *body, fldLayer_t *layer );
+void Fld_PlaceAnim( unkActorAnim_t *anim, fldBody_t *body, fldLayer_t *layer );
 void func_80040910( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_800409CC( unk8012DEA8_t *rec );
 void func_80040B0C( unk8012DEA8_t *rec, s32 id, s32 arg2 );
@@ -105,15 +105,15 @@ s32  Fld_SpawnEffect( s32 kind, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5
 void Fld_RunEffects( void );        // the records' frame
 s32  func_80042870( s32 kind );    // records of kind in D_8012DEA8
 void func_800428A8( s32 kind );    // frees them
-void func_800428E0( unkActorBody_t *body, UnkActor_8003ADE8 *actor, s32 kind );   // body is
+void func_800428E0( fldBody_t *body, UnkActor_8003ADE8 *actor, s32 kind );   // body is
                                                                             // actor's unk_3C
-s32  func_80042D68( unkActorBody_t *body, s32 dx, s32 dz );    // the quarter tile's attribute
+s32  func_80042D68( fldBody_t *body, s32 dx, s32 dz );    // the quarter tile's attribute
 s32  func_80043024( unkGame_t *game, s32 mask, s32 flag );
 s32  func_800434BC( UnkActor_8003ADE8 *actor );
 s32  func_80043668( UnkActor_8003ADE8 *actor );   // the tile under the actor
-void func_800437C0( unkActorBody_t *body, s32 x, s32 z );
-s32  func_80043E34( unkActorBody_t *body, s32 *dx, s32 *dz );   // the slope direction, -1 none
-s32  func_80044360( unkActorBody_t *body, s32 *dx, s32 *dz, s32 mode );
+void func_800437C0( fldBody_t *body, s32 x, s32 z );
+s32  func_80043E34( fldBody_t *body, s32 *dx, s32 *dz );   // the slope direction, -1 none
+s32  func_80044360( fldBody_t *body, s32 *dx, s32 *dz, s32 mode );
 s32  func_800449B0( s32 dx, s32 dz );  // tests the actors at the player's place moved by dx, dz
 
 #endif /* MAIN_2D704_H */

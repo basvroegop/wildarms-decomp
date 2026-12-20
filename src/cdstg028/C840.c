@@ -23,9 +23,9 @@ func_8015B860
 void func_8015B860( void )
 {
     D_8015F634->unk_18->unk_434[2] = 0x1C;
-    D_8015F634->unk_18->unk_E4[2].unk_0.unk_4 = 0xC8;
-    D_8015F634->unk_18->unk_E4[2].unk_0.unk_8 = 0x980;
-    D_8015F634->unk_18->unk_E4[2].unk_0.unk_20 = 0xC;
+    D_8015F634->unk_18->unk_E4[2].body.x = 0xC8;
+    D_8015F634->unk_18->unk_E4[2].body.z = 0x980;
+    D_8015F634->unk_18->unk_E4[2].body.dir = 0xC;
 }
 
 /*

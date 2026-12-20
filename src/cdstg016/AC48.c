@@ -135,9 +135,9 @@ func_80159F28
 void func_80159F28( void )
 {
     D_8015F634->unk_18->unk_434[0] = 0x10;
-    D_8015F634->unk_18->unk_E4[0].unk_0.unk_4 = 0x230;
-    D_8015F634->unk_18->unk_E4[0].unk_0.unk_8 = 0x64;
-    D_8015F634->unk_18->unk_E4[0].unk_0.unk_20 = 0xC;
+    D_8015F634->unk_18->unk_E4[0].body.x = 0x230;
+    D_8015F634->unk_18->unk_E4[0].body.z = 0x64;
+    D_8015F634->unk_18->unk_E4[0].body.dir = 0xC;
 }
 
 /*
@@ -148,9 +148,9 @@ func_80159F68
 void func_80159F68( void )
 {
     D_8015F634->unk_18->unk_434[1] = 0x10;
-    D_8015F634->unk_18->unk_E4[1].unk_0.unk_4 = 0xA0;
-    D_8015F634->unk_18->unk_E4[1].unk_0.unk_8 = 0x1DC;
-    D_8015F634->unk_18->unk_E4[1].unk_0.unk_20 = 0;
+    D_8015F634->unk_18->unk_E4[1].body.x = 0xA0;
+    D_8015F634->unk_18->unk_E4[1].body.z = 0x1DC;
+    D_8015F634->unk_18->unk_E4[1].body.dir = 0;
 }
 
 /*

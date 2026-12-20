@@ -232,7 +232,7 @@ void func_8002F42C( void )
     // EU (cdk) keeps the same 8 bytes (make eucheck: source); one RECT, a type the tile and
     // colour animations of this unit use. R36: declared, unused
     RECT            rect;
-    fldLayer_t   *layer;
+    fldLayer_t      *layer;
     s32             i;
     s32             shown;
 

@@ -169,8 +169,8 @@ void func_801562C8( s32 n )
             rec->unk_4 = n;
             rec->unk_0 = NULL;
             actor = func_8015626C( 8 );
-            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.unk_4 * 16;
-            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.unk_8 * 16;
+            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.x * 16;
+            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.z * 16;
             rec->unk_10 = 16;
             return;
         }
@@ -190,8 +190,8 @@ void func_80156380( unk800D2D38_t *rec )
     s32 actor;
 
     actor = func_8015626C( 8 );
-    D_8015F634->unk_2C[actor].unk_3C.unk_4 = rec->unk_8 / 16;
-    D_8015F634->unk_2C[actor].unk_3C.unk_8 = rec->unk_C / 16;
+    D_8015F634->unk_2C[actor].unk_3C.x = rec->unk_8 / 16;
+    D_8015F634->unk_2C[actor].unk_3C.z = rec->unk_C / 16;
     rec->unk_8 += 64;
     rec->unk_C += 24;
     if ( --rec->unk_10 == 0 ) {

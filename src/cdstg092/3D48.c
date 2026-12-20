@@ -272,8 +272,8 @@ void func_801535B8( s32 n )
             rec->unk_0 = NULL;
             rec->unk_10 = D_8015F634->unk_44->unk_0[0].n;
             actor = func_8015355C( D_8015F634->unk_44->unk_0[0].n );
-            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.unk_4 << 4;
-            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.unk_8 << 4;
+            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.x << 4;
+            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.z << 4;
             dir = D_8015F634->unk_44->unk_0[1].n;
             // RULE-EXCEPTION: R30, retail keeps the speed in the register of the actor index
             // (dead here), the program's generic local, as cdstg077's func_8015341C
@@ -298,7 +298,7 @@ place goes back to 0x700. A record with a negative id ends
 */
 void func_80153704( unk800D2D38_t *rec )
 {
-    fldLayer_t   *layer;
+    fldLayer_t      *layer;
     unk800D2D38_t   *spark;
     s32             actor;
     s32             i;
@@ -312,8 +312,8 @@ void func_80153704( unk800D2D38_t *rec )
         return;
     }
     actor = func_8015355C( rec->unk_10 );
-    D_8015F634->unk_2C[actor].unk_3C.unk_4 = rec->unk_8 / 16;
-    D_8015F634->unk_2C[actor].unk_3C.unk_8 = rec->unk_C / 16;
+    D_8015F634->unk_2C[actor].unk_3C.x = rec->unk_8 / 16;
+    D_8015F634->unk_2C[actor].unk_3C.z = rec->unk_C / 16;
     rec->unk_8 += rec->unk_14;
     rec->unk_C += rec->unk_16;
     if ( rec->unk_C > 0x1400 ) {

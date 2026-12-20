@@ -60,7 +60,7 @@ void func_8015835C( void )
 {
     UnkActor_8003ADE8 *actor;
 
-    if ( D_8015F634->unk_18->unk_408->unk_28 != 0 ) {
+    if ( D_8015F634->unk_18->unk_408->touched != 0 ) {
         func_80158314( 0x1E0 );
     }
     actor = &D_8015F634->unk_2C[func_801582B8( D_8015F634->unk_44->unk_0[1].n )];

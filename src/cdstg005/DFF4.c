@@ -45,21 +45,21 @@ call, else 1 with main's result flag 0x10000000 or 0; keeps the x in D_801600EC
 */
 s32 func_8015D054( void )
 {
-    unk80133EBC_t   *leader;
+    fldPlace_t      *leader;
     s32             ret;
 
     leader = D_8015F634->unk_18->unk_408;
     ret = 0;
     if ( D_801600EC == 0 ) {
-        D_801600EC = leader->unk_0.unk_4;
+        D_801600EC = leader->body.x;
     } else {
         if ( D_8015F634->unk_68 & 0x10000000 ) {
             ret = 1;
         }
-        if ( D_801600EC == leader->unk_0.unk_4 ) {
+        if ( D_801600EC == leader->body.x ) {
             ret = 2;
         } else {
-            D_801600EC = leader->unk_0.unk_4;
+            D_801600EC = leader->body.x;
         }
     }
     return ret;
@@ -106,14 +106,14 @@ func_8015D134
 void func_8015D134( void )
 {
     unkGame_t *game;
-    unk80133EBC_t *leader;
+    fldPlace_t *leader;
     unk801341E8_t *player;
 
     game = D_8015F634->unk_18;
     leader = game->unk_408;
     player = game->unk_410;
-    leader->unk_0.unk_24 = 0;
-    leader->unk_0.unk_0 &= ~0x100;
+    leader->body.speed = 0;
+    leader->body.flags &= ~0x100;
     player->unk_58.unk_6 = D_8015F634->unk_18->unk_410->unk_0;
     D_801600EC = 0;
     player->unk_58.unk_4 = 0x400;
@@ -133,7 +133,7 @@ s32 func_8015D19C( void )
     s32 x;
     s32 col;
 
-    x = D_8015F634->unk_18->unk_408->unk_0.unk_4 - 120;
+    x = D_8015F634->unk_18->unk_408->body.x - 120;
     if ( x < 8 ) {
         col = 0;
     } else if ( x < 16 ) {
@@ -236,8 +236,8 @@ s32 func_8015D310( void )
 
     actor = D_8015F634->unk_2C;
     actor += D_8015F634->unk_48->unk_20;
-    dx = 0x250 - actor->unk_3C.unk_4;
-    dz = 0x48 - actor->unk_3C.unk_8;
+    dx = 0x250 - actor->unk_3C.x;
+    dz = 0x48 - actor->unk_3C.z;
     dist = func_8015D28C( dx * dx + dz * dz );
     if ( dist < 4 ) {
         ring = 0;
@@ -331,7 +331,7 @@ with its own animation record (resource 400, entry 15) at that place on the scre
 void func_8015D61C( s32 n )
 {
     unk800D2D38_t       *rec;
-    fldLayer_t       *layer;
+    fldLayer_t          *layer;
     s32                 count;
     s32                 speed;
     s32                 i;
@@ -551,8 +551,8 @@ Puts the actor on a random tile of the 6 x 4 from (0x38, 0x3E0), 16 per tile
 */
 void func_8015DF10( UnkActor_8003ADE8 *actor )
 {
-    actor->unk_3C.unk_4 = D_8015F634->rand() % 6 * 16 + 0x38;
-    actor->unk_3C.unk_8 = D_8015F634->rand() % 4 * 16 + 0x3E0;
+    actor->unk_3C.x = D_8015F634->rand() % 6 * 16 + 0x38;
+    actor->unk_3C.z = D_8015F634->rand() % 4 * 16 + 0x3E0;
 }
 
 /*
@@ -626,10 +626,10 @@ void func_8015E008( s32 n, UnkActor_8003ADE8 *actor )
         if ( func_8015DFBC( actor ) ) {
             actor->unk_C.unk_10 = 400;
             actor->unk_C.unk_14 = 12;
-            actor->unk_3C.unk_0 |= 0x2000;
+            actor->unk_3C.flags |= 0x2000;
             actor->unk_C.unk_16 |= 0x1000;
             actor->unk_8E = ( D_8015F634->rand() % 7 + 2 ) * 8;
-            actor->unk_3C.unk_26 = 0;
+            actor->unk_3C.layer = 0;
             actor->unk_8D++;
         }
         break;
@@ -638,7 +638,7 @@ void func_8015E008( s32 n, UnkActor_8003ADE8 *actor )
         if ( --actor->unk_8E == 0 ) {
             actor->unk_C.unk_10 = 400;
             actor->unk_C.unk_14 = 13;
-            actor->unk_3C.unk_26 = 1;
+            actor->unk_3C.layer = 1;
             actor->unk_C.unk_16 |= 0x1000;
             actor->unk_8D++;
         }
@@ -661,8 +661,8 @@ void func_8015E008( s32 n, UnkActor_8003ADE8 *actor )
         }
         break;
     case 12:
-        actor->unk_3C.unk_4 = actor->unk_4->unk_A * 16 - 0x3F8;
-        actor->unk_3C.unk_8 = 0x3AC;
+        actor->unk_3C.x = actor->unk_4->unk_A * 16 - 0x3F8;
+        actor->unk_3C.z = 0x3AC;
         actor->unk_C.unk_16 |= 0x1000;
         actor->unk_C.unk_10 = 400;
         actor->unk_C.unk_14 = 11;

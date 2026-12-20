@@ -17,10 +17,10 @@ void func_8015D554( void )
 {
     UnkActor_8003ADE8 *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->unk_28 - 1];
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
     actor->unk_8E = -1;
     actor->unk_90 |= 0x40000000;
-    actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
+    actor->unk_3C.dir = D_8015F634->unk_18->unk_410->unk_0;
 }
 
 /*
@@ -31,9 +31,9 @@ func_8015D5C0
 void func_8015D5C0( void )
 {
     D_8015F634->unk_18->unk_434[0] = 0x1E;
-    D_8015F634->unk_18->unk_E4[0].unk_0.unk_4 = 0xFFF0;
-    D_8015F634->unk_18->unk_E4[0].unk_0.unk_8 = 0xFFF0;
-    D_8015F634->unk_18->unk_E4[0].unk_0.unk_20 = 0xC;
+    D_8015F634->unk_18->unk_E4[0].body.x = 0xFFF0;
+    D_8015F634->unk_18->unk_E4[0].body.z = 0xFFF0;
+    D_8015F634->unk_18->unk_E4[0].body.dir = 0xC;
 }
 
 /*

@@ -73,7 +73,7 @@ Stops the move *dx, *dz of body (sets both to 0) when it would end inside the pa
 extent on the same layer
 ================
 */
-void func_80044B08( unkActorBody_t *body, s32 *dx, s32 *dz )
+void func_80044B08( fldBody_t *body, s32 *dx, s32 *dz )
 {
     s32 x;
     s32 z;
@@ -81,22 +81,22 @@ void func_80044B08( unkActorBody_t *body, s32 *dx, s32 *dz )
     s32 distZ;
     s32 w;
     s32 d;
-    unkActorBody_t *leader;
+    fldBody_t *leader;
 
-    x = body->unk_4 + body->unk_18 + *dx;
-    z = body->unk_8 + body->unk_1A + *dz;
-    leader = &D_80133DD8.unk_408->unk_0;
-    if ( body->unk_26 == leader->unk_26 ) {
-        distX = x - ( leader->unk_4 + leader->unk_18 );
+    x = body->x + body->centreX + *dx;
+    z = body->z + body->centreZ + *dz;
+    leader = &D_80133DD8.unk_408->body;
+    if ( body->layer == leader->layer ) {
+        distX = x - ( leader->x + leader->centreX );
         if ( distX < 0 ) {
-            distX = leader->unk_4 + leader->unk_18 - x;
+            distX = leader->x + leader->centreX - x;
         }
-        distZ = z - ( leader->unk_8 + leader->unk_1A );
+        distZ = z - ( leader->z + leader->centreZ );
         if ( distZ < 0 ) {
-            distZ = leader->unk_8 + leader->unk_1A - z;
+            distZ = leader->z + leader->centreZ - z;
         }
-        w = ( body->unk_1C + leader->unk_1C ) / 2;
-        d = ( body->unk_1E + leader->unk_1E ) / 2;
+        w = ( body->width + leader->width ) / 2;
+        d = ( body->depth + leader->depth ) / 2;
         if ( distX <= w && distZ <= d ) {
             if ( distX < w && distZ < d ) {
                 *dx = 0;
@@ -118,10 +118,10 @@ as body does. *dx, *dz get the move left; 1 + the actor that stopped it, -1 when
 was stopped, else 0
 ================
 */
-s32 func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz )
+s32 func_80044BF4( fldBody_t *body, s32 mask, s32 *dx, s32 *dz )
 {
     UnkActor_8003ADE8 *actor;
-    unkActorBody_t *other;
+    fldBody_t *other;
     s32 result;
     s32 stopped;
     s32 moveX;
@@ -149,7 +149,7 @@ s32 func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz )
     s32 push;
     s32 i;
 
-    body->unk_0 |= 0x10000000;
+    body->flags |= 0x10000000;
     result = 0;
     stopped = 0;
     if ( !( *dx | *dz ) ) {
@@ -157,13 +157,13 @@ s32 func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz )
     }
     moveX = *dx;
     moveZ = *dz;
-    baseX = body->unk_4 + body->unk_18;
-    baseZ = body->unk_8 + body->unk_1A;
+    baseX = body->x + body->centreX;
+    baseZ = body->z + body->centreZ;
     n = D_800D2D1C;
-    isPlayer = body == &D_80133DD8.unk_408->unk_0;
-    layer = body->unk_26;
-    w = body->unk_1C;
-    d = body->unk_1E;
+    isPlayer = body == &D_80133DD8.unk_408->body;
+    layer = body->layer;
+    w = body->width;
+    d = body->depth;
     kinds = D_8012D108.unk_40;
     x = baseX + moveX;
     z = baseZ + moveZ;
@@ -172,10 +172,10 @@ s32 func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz )
             break;
         }
         other = &actor->unk_3C;
-        if ( body == other || layer != other->unk_26 ) {
+        if ( body == other || layer != other->layer ) {
             continue;
         }
-        flags = other->unk_0;
+        flags = other->flags;
         if ( !( flags & 2 ) || !( flags & 0x30001 )
              || ( flags & ( mask ? 0x40000188 : 0x40002188 ) ) || !kinds[actor->unk_4->unk_A] ) {
             continue;
@@ -188,12 +188,12 @@ s32 func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz )
         } else if ( ( actorFlags & 1 ) && !( actorFlags & mask ) ) {
             continue;
         }
-        distX = x - ( other->unk_4 + other->unk_18 );
+        distX = x - ( other->x + other->centreX );
         absX = distX < 0 ? -distX : distX;
-        distZ = z - ( other->unk_8 + other->unk_1A );
+        distZ = z - ( other->z + other->centreZ );
         absZ = distZ < 0 ? -distZ : distZ;
-        halfW = ( w + other->unk_1C ) / 2;
-        halfD = ( d + other->unk_1E ) / 2;
+        halfW = ( w + other->width ) / 2;
+        halfD = ( d + other->depth ) / 2;
         if ( absX <= halfW && absZ <= halfD && absX < halfW && absZ < halfD ) {
             if ( isPlayer ) {
                 if ( actorFlags & 1 ) {
@@ -225,7 +225,7 @@ s32 func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz )
                 moveX = 0;
                 moveZ = 0;
                 stopped = 1;
-                other->unk_0 |= 0x10000000;
+                other->flags |= 0x10000000;
                 break;
             }
         }
@@ -273,7 +273,7 @@ none). Unless the player holds one in mode 1, D_800D2EE8 moves by 2 towards thre
 much nearer than 96 it is (0 without one), with Fld_RedrawLayers( 60 ) on each step
 ================
 */
-void func_80044F88( unkActorBody_t *body )
+void func_80044F88( fldBody_t *body )
 {
     UnkActor_8003ADE8 *actor;
     s32 best;
@@ -295,23 +295,23 @@ void func_80044F88( unkActorBody_t *body )
     n = D_800D2D1C;
     near = 0;
     D_800D2624 = 0;
-    x = body->unk_4 + body->unk_18;
-    z = body->unk_8 + body->unk_1A;
-    if ( D_800D2E2C == 0 && ( body->unk_0 & 1 ) ) {
+    x = body->x + body->centreX;
+    z = body->z + body->centreZ;
+    if ( D_800D2E2C == 0 && ( body->flags & 1 ) ) {
         for ( i = 0, actor = D_80120350; i < n; i++, actor++ ) {
-            if ( !( actor->unk_3C.unk_0 & 2 ) || !( actor->unk_90 & 0x800 ) ) {
+            if ( !( actor->unk_3C.flags & 2 ) || !( actor->unk_90 & 0x800 ) ) {
                 continue;
             }
             if ( D_80133DD8.unk_410->unk_12 != 0 && D_80133DD8.unk_410->unk_14E == 2
                  && actor->unk_4->unk_C < 0 ) {
                 continue;
             }
-            dx = x - ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 );
-            dz = z - ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A );
+            dx = x - ( actor->unk_3C.x + actor->unk_3C.centreX );
+            dz = z - ( actor->unk_3C.z + actor->unk_3C.centreZ );
             dist = SquareRoot0( dx * dx + dz * dz );
             if ( dist < best ) {
                 near++;
-                if ( ABS( dx ) <= actor->unk_3C.unk_1C / 2 && ABS( dz ) <= actor->unk_3C.unk_1E / 2 ) {
+                if ( ABS( dx ) <= actor->unk_3C.width / 2 && ABS( dz ) <= actor->unk_3C.depth / 2 ) {
                     inside = i + 1;
                 }
                 best = dist;
@@ -369,7 +369,7 @@ pushable actor (flag 2) that the leader keeps walking into for 20 frames is move
 */
 s32 func_800452BC( unkGame_t *game, s32 dir, s32 dx, s32 dz, s32 push )
 {
-    unk80133EBC_t *self;
+    fldPlace_t *self;
     UnkActor_8003ADE8 *actor;
     s32 result;
     s32 facing;
@@ -395,9 +395,9 @@ s32 func_800452BC( unkGame_t *game, s32 dir, s32 dx, s32 dz, s32 push )
     result = 0;
     self = game->unk_408;
     facing = game->unk_410->unk_0;
-    layer = self->unk_0.unk_26;
-    w = self->unk_0.unk_1C;
-    d = self->unk_0.unk_1E;
+    layer = self->body.layer;
+    w = self->body.width;
+    d = self->body.depth;
     if ( D_800D2C50 & 2 ) {
         return 0;
     }
@@ -409,47 +409,47 @@ s32 func_800452BC( unkGame_t *game, s32 dir, s32 dx, s32 dz, s32 push )
     hitFlags = 0;
     actor = &D_80120350[D_800D2D1C - 1];
     i = D_800D2D1C - 1;
-    x = self->unk_0.unk_4 + self->unk_0.unk_18;
-    z = self->unk_0.unk_8 + self->unk_0.unk_1A;
+    x = self->body.x + self->body.centreX;
+    z = self->body.z + self->body.centreZ;
     nx = x + dx;
     nz = z + dz;
     for ( ; i >= 0; i--, actor-- ) {
-        flags = actor->unk_3C.unk_0;
-        if ( layer != actor->unk_3C.unk_26 || !( flags & 2 ) || !( flags & 0x30001 )
+        flags = actor->unk_3C.flags;
+        if ( layer != actor->unk_3C.layer || !( flags & 2 ) || !( flags & 0x30001 )
              || ( flags & 0x60000188 ) ) {
             continue;
         }
         if ( actor->unk_90 & 9 ) {
-            distX = x - ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 );
+            distX = x - ( actor->unk_3C.x + actor->unk_3C.centreX );
             if ( distX < 0 ) {
-                distX = ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 ) - x;
+                distX = ( actor->unk_3C.x + actor->unk_3C.centreX ) - x;
             }
-            distZ = z - ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A );
+            distZ = z - ( actor->unk_3C.z + actor->unk_3C.centreZ );
             if ( distZ < 0 ) {
-                distZ = ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A ) - z;
+                distZ = ( actor->unk_3C.z + actor->unk_3C.centreZ ) - z;
             }
             if ( actor->unk_90 & 8 ) {
-                halfW = ( w + actor->unk_3C.unk_1C ) / 2;
-                halfD = ( d + actor->unk_3C.unk_1E ) / 2;
+                halfW = ( w + actor->unk_3C.width ) / 2;
+                halfD = ( d + actor->unk_3C.depth ) / 2;
             } else {
-                halfW = actor->unk_3C.unk_1C / 2;
-                halfD = actor->unk_3C.unk_1E / 2;
+                halfW = actor->unk_3C.width / 2;
+                halfD = actor->unk_3C.depth / 2;
             }
             hit = halfW >= distX && halfD >= distZ;
         } else {
             if ( facing != dir || facing % 6 != 0 ) {
                 continue;
             }
-            distX = nx - ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 );
+            distX = nx - ( actor->unk_3C.x + actor->unk_3C.centreX );
             if ( distX < 0 ) {
-                distX = ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 ) - nx;
+                distX = ( actor->unk_3C.x + actor->unk_3C.centreX ) - nx;
             }
-            distZ = nz - ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A );
+            distZ = nz - ( actor->unk_3C.z + actor->unk_3C.centreZ );
             if ( distZ < 0 ) {
-                distZ = ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A ) - nz;
+                distZ = ( actor->unk_3C.z + actor->unk_3C.centreZ ) - nz;
             }
-            halfW = ( w + actor->unk_3C.unk_1C ) / 2;
-            halfD = ( d + actor->unk_3C.unk_1E ) / 2;
+            halfW = ( w + actor->unk_3C.width ) / 2;
+            halfD = ( d + actor->unk_3C.depth ) / 2;
             if ( ( ( dz != 0 && distX < halfW && halfD >= distZ )
                    || ( dx != 0 && halfW >= distX && distZ < halfD ) )
                  && distX + distZ < best ) {
@@ -486,12 +486,12 @@ s32 func_800452BC( unkGame_t *game, s32 dir, s32 dx, s32 dz, s32 push )
     }
     if ( found != 0 ) {
         if ( D_8012D108.unk_40[D_80120350[found - 1].unk_4->unk_A] != 0 ) {
-            self->unk_28 = found;
+            self->touched = found;
         }
         self->unk_2C = hitFlags;
         result = !( hitFlags & 1 );
     } else {
-        self->unk_28 = 0;
+        self->touched = 0;
         self->unk_2C = 0;
         D_800D2620 = 0;
     }
@@ -506,10 +506,10 @@ func_800457C8
 (flag 2, one of 0x30001, none of 0x60000188) whose kind is on in D_8012D108.unk_40 count
 ================
 */
-s32 func_800457C8( unkActorBody_t *body )
+s32 func_800457C8( fldBody_t *body )
 {
     UnkActor_8003ADE8 *actor;
-    unkActorBody_t *other;
+    fldBody_t *other;
     s32 layer;
     s32 x;
     s32 z;
@@ -521,18 +521,18 @@ s32 func_800457C8( unkActorBody_t *body )
 
     actor = D_80120350;
     i = 0;
-    layer = body->unk_26;
-    x = body->unk_4;
-    z = body->unk_8;
+    layer = body->layer;
+    x = body->x;
+    z = body->z;
     n = D_800D2D1C;
     kinds = D_8012D108.unk_40;
     found = 0;
     for ( ; i < n; i++, actor++ ) {
         other = &actor->unk_3C;
-        flags = other->unk_0;
-        if ( body != other && layer == other->unk_26 && ( flags & 2 ) && ( flags & 0x30001 )
-             && !( flags & 0x60000188 ) && kinds[actor->unk_4->unk_A] && x == other->unk_4
-             && z == other->unk_8 ) {
+        flags = other->flags;
+        if ( body != other && layer == other->layer && ( flags & 2 ) && ( flags & 0x30001 )
+             && !( flags & 0x60000188 ) && kinds[actor->unk_4->unk_A] && x == other->x
+             && z == other->z ) {
             found = i + 1;
             break;
         }
@@ -1648,7 +1648,7 @@ actor of kind 2, if there is one; then starts the map's script 1; 1
 s32 func_80047928( void )
 {
     unkGame_t *game;
-    unk80133EBC_t *leader;
+    fldPlace_t *leader;
     s32 ground[4];
     s32 x;
     s32 z;
@@ -1658,26 +1658,26 @@ s32 func_80047928( void )
 
     game = &D_80133DD8;
     leader = D_80133DD8.unk_408;
-    z = leader->unk_0.unk_8;
-    x = leader->unk_0.unk_4;
+    z = leader->body.z;
+    x = leader->body.x;
     right = x + 7;
-    leader->unk_0.unk_8 = z - 8;
-    leader->unk_0.unk_4 = right;
+    leader->body.z = z - 8;
+    leader->body.x = right;
     func_80043024( game, 0, 0 );
     left = x - 7;
     ground[0] = D_800D3048[0];
-    leader->unk_0.unk_4 = left;
+    leader->body.x = left;
     func_80043024( game, 0, 0 );
     ground[1] = D_800D3048[0];
-    leader->unk_0.unk_8 = z - 24;
-    leader->unk_0.unk_4 = right;
+    leader->body.z = z - 24;
+    leader->body.x = right;
     func_80043024( game, 0, 0 );
     ground[2] = D_800D3048[0];
-    leader->unk_0.unk_4 = left;
+    leader->body.x = left;
     func_80043024( game, 0, 0 );
     ground[3] = D_800D3048[0];
-    leader->unk_0.unk_4 = x;
-    leader->unk_0.unk_8 = z;
+    leader->body.x = x;
+    leader->body.z = z;
     if ( ground[0] == 0x1000 || ground[0] == 0x3000 || ground[0] == 0x4000
          || ground[1] == 0x1000 || ground[1] == 0x3000 || ground[1] == 0x4000
          || ground[2] == 0x1000 || ground[2] == 0x3000 || ground[2] == 0x4000
@@ -1689,7 +1689,7 @@ s32 func_80047928( void )
     }
     n = func_8003A7D8( 2 );
     if ( n != 0 ) {
-        if ( Fld_GetActor( n - 1 )->unk_3C.unk_0 & 1 ) {
+        if ( Fld_GetActor( n - 1 )->unk_3C.flags & 1 ) {
             func_80050DC0( 0x1EE );
         } else {
             func_80050E04( 0x1EE );
@@ -3420,14 +3420,14 @@ When the actor rec touches has flag 0x80000: sets its unk_64 and calls func_8005
 kind and 0x1E7; 1 when it did
 ================
 */
-s32 func_8004AA24( unk80133EBC_t *rec )
+s32 func_8004AA24( fldPlace_t *rec )
 {
     UnkActor_8003ADE8 *actor;
     s32 result;
 
     result = 0;
-    if ( rec->unk_28 != 0 ) {
-        actor = Fld_GetActor( rec->unk_28 - 1 );
+    if ( rec->touched != 0 ) {
+        actor = Fld_GetActor( rec->touched - 1 );
         if ( actor->unk_90 & 0x80000 ) {
             result = 1;
             actor->unk_64 = 1;
@@ -3454,7 +3454,7 @@ void func_8004AA90( unkGame_t *game, s32 kind )
     player = game->unk_410;
     if ( D_800D2FB4 == 0 && D_800D2C38 == 0 && kind != 0xFF && player->unk_14A.unk_0 == 0
          && !func_8003126C() && player->unk_58.unk_0 == 0 && player->unk_60.unk_0 == 0
-         && !( game->unk_408->unk_0.unk_0 & 0x80 ) && !( player->unk_18 & 0x8E000 )
+         && !( game->unk_408->body.flags & 0x80 ) && !( player->unk_18 & 0x8E000 )
          && ( player->unk_14A.unk_2 != 4 || !func_80042870( 0x10 ) ) ) {
         player->unk_14A.unk_0 = 1;
         player->unk_14A.unk_2 = kind;
@@ -3495,7 +3495,7 @@ it (func_8004AA24), and 1 then goes on to 2, which waits for the player's animat
 s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
 {
     unk801341E8_t       *pl;
-    unk80133EBC_t       *leader;
+    fldPlace_t          *leader;
     unk801341E8Act_t    *act;
     UnkActor_8003ADE8   *actor;
     unkActorAnim_t      *anim;
@@ -3517,33 +3517,33 @@ s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
     D_8010DFB8.unk_0[13].n = act->unk_2;
     switch ( act->unk_2 ) {
     case 0:
-        Fld_SpawnEffect( 3, 0x25A, 2, leader->unk_0.unk_4, leader->unk_0.unk_8, leader->unk_0.unk_C,
-                       pl->unk_74.unk_0 != 0 ? -1 : leader->unk_0.unk_20, leader->unk_0.unk_26,
+        Fld_SpawnEffect( 3, 0x25A, 2, leader->body.x, leader->body.z, leader->body.y,
+                       pl->unk_74.unk_0 != 0 ? -1 : leader->body.dir, leader->body.layer,
                        -1 );
         act->unk_0 = 0;
         break;
     case 1:
         if ( act->unk_0 == 1 ) {
             func_800641E0( act->unk_2 + 10 );
-            x = game->unk_408->unk_0.unk_4;
-            z = game->unk_408->unk_0.unk_8;
+            x = game->unk_408->body.x;
+            z = game->unk_408->body.z;
             for ( i = 0; i < 20; i++ ) {
                 Fld_SpawnEffect( 0x13, 0x25A, 0x2E, x + D_800C8554[i], z + D_800C857C[i],
-                               leader->unk_0.unk_C, -1, leader->unk_0.unk_26, -1 );
+                               leader->body.y, -1, leader->body.layer, -1 );
             }
             act->unk_0 = -1;
         } else if ( D_800D2F24 == 0 ) {
             actor = Fld_GetActor( 0 );
             for ( i = 0; i < D_800D2D1C; i++, actor++ ) {
-                if ( ( actor->unk_3C.unk_0 & 2 ) && actor->unk_4->unk_C != -1
-                     && actor->unk_3C.unk_4 >= D_800D2E88[0] && actor->unk_3C.unk_4 < D_800D2E88[2]
-                     && actor->unk_3C.unk_8 >= D_800D2E88[1] && actor->unk_3C.unk_8 < D_800D2E88[3]
+                if ( ( actor->unk_3C.flags & 2 ) && actor->unk_4->unk_C != -1
+                     && actor->unk_3C.x >= D_800D2E88[0] && actor->unk_3C.x < D_800D2E88[2]
+                     && actor->unk_3C.z >= D_800D2E88[1] && actor->unk_3C.z < D_800D2E88[3]
                      && Fld_ActorDefFlagOff( actor->unk_4 ) ) {
-                    if ( actor->unk_3C.unk_0 & 1 ) {
+                    if ( actor->unk_3C.flags & 1 ) {
                         // BUG: z is not set on this path (retail passes whatever $s2 holds)
                         n = Fld_SpawnEffect( 0x14, 0x25A, 0x23,
-                                           actor->unk_3C.unk_8 + actor->unk_3C.unk_1A, z,
-                                           actor->unk_3C.unk_C, -1, actor->unk_3C.unk_26, i );
+                                           actor->unk_3C.z + actor->unk_3C.centreZ, z,
+                                           actor->unk_3C.y, -1, actor->unk_3C.layer, i );
                         if ( n >= 0 ) {
                             func_8003E3A8( n )->unk_0.unk_1C = 3;
                         }
@@ -3566,15 +3566,15 @@ s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
             if ( pl->unk_58.unk_0 == 0 ) {
                 act->unk_0 = 0;
             } else if ( act->unk_0 == -1 ) {
-                x = game->unk_408->unk_0.unk_4;
-                z = game->unk_408->unk_0.unk_8;
+                x = game->unk_408->body.x;
+                z = game->unk_408->body.z;
                 for ( i = 0; i < 6; i++ ) {
                     D_800D2F26 = i;
                     if ( pl->unk_F4 == 2 ) {
                         break;
                     }
-                    n = Fld_SpawnEffect( 0xF, 0x6A, 8, x, z, leader->unk_0.unk_C,
-                                       leader->unk_0.unk_20, leader->unk_0.unk_26, -1 );
+                    n = Fld_SpawnEffect( 0xF, 0x6A, 8, x, z, leader->body.y,
+                                       leader->body.dir, leader->body.layer, -1 );
                     if ( n < 0 ) {
                         break;
                     }
@@ -3591,17 +3591,17 @@ s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
         if ( act->unk_0 == 1 ) {
             act->unk_0 = -1;
             D_800D2F2C = 0;
-            D_800D2F1A = leader->unk_28;
+            D_800D2F1A = leader->touched;
         } else if ( act->unk_0 == -1 ) {
             if ( ++D_800D2F2C == 16 ) {
                 func_800641C0( act->unk_2 + 10, D_800D2FD8 );
-                x = game->unk_408->unk_0.unk_4 + rsin( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) / 512;
-                z = game->unk_408->unk_0.unk_8 - rcos( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) / 512;
-                if ( leader->unk_28 != 0 ) {
-                    actor = Fld_GetActor( leader->unk_28 - 1 );
-                    Fld_SpawnEffect( 1, 0x25A, 0x24, x, z, leader->unk_0.unk_C - 0x200, -1,
-                                   leader->unk_0.unk_26, -1 );
-                    if ( actor->unk_3C.unk_0 & 0x2000 ) {
+                x = game->unk_408->body.x + rsin( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) / 512;
+                z = game->unk_408->body.z - rcos( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) / 512;
+                if ( leader->touched != 0 ) {
+                    actor = Fld_GetActor( leader->touched - 1 );
+                    Fld_SpawnEffect( 1, 0x25A, 0x24, x, z, leader->body.y - 0x200, -1,
+                                   leader->body.layer, -1 );
+                    if ( actor->unk_3C.flags & 0x2000 ) {
                         touched = 0;
                     } else {
                         touched = 1;
@@ -3610,8 +3610,8 @@ s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
                     D_80120240.shakeY.half.step = 0x1F;
                     D_80120240.shakeY.half.start = 0;
                     for ( i = 0; i < 8; i++ ) {
-                        Fld_SpawnEffect( 0x15, 0x25A, 0x2B, x, z, leader->unk_0.unk_C, -1,
-                                       leader->unk_0.unk_26, -1 );
+                        Fld_SpawnEffect( 0x15, 0x25A, 0x2B, x, z, leader->body.y, -1,
+                                       leader->body.layer, -1 );
                     }
                     touched = 0;
                 }
@@ -3622,14 +3622,14 @@ s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
     case 4:
         if ( act->unk_0 == 1 ) {
             func_800641C0( act->unk_2 + 10, D_800D2FD8 );
-            x = game->unk_408->unk_0.unk_4
+            x = game->unk_408->body.x
                 + rsin( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) * 12 / 4096;
-            z = game->unk_408->unk_0.unk_8
+            z = game->unk_408->body.z
                 - rcos( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) * 12 / 4096;
             for ( i = 0; i < 4; ) {
                 D_800D2F38 = i;
                 n = Fld_SpawnEffect( 0x10, 0x25A, 0, x, z, 0, game->unk_410->unk_0,
-                                   leader->unk_0.unk_26, -1 );
+                                   leader->body.layer, -1 );
                 if ( n < 0 ) {
                     break;
                 }
@@ -3647,12 +3647,12 @@ s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
         } else if ( act->unk_0 == -1 ) {
             if ( ++D_800D2F34 == 1 ) {
                 func_800641C0( act->unk_2 + 10, D_800D2FD8 );
-                x = game->unk_408->unk_0.unk_4
+                x = game->unk_408->body.x
                     + rsin( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) * 12 / 4096;
-                z = game->unk_408->unk_0.unk_8
+                z = game->unk_408->body.z
                     - rcos( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) * 12 / 4096;
-                Fld_SpawnEffect( 1, 0x25A, 0x25, x, z, leader->unk_0.unk_C - 0x300, -1,
-                               leader->unk_0.unk_26, -1 );
+                Fld_SpawnEffect( 1, 0x25A, 0x25, x, z, leader->body.y - 0x300, -1,
+                               leader->body.layer, -1 );
                 touched = 1;
                 act->unk_0 = 1;
             }
@@ -3661,19 +3661,19 @@ s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
     case 6:
         if ( act->unk_0 == 1 ) {
             func_800641C0( act->unk_2 + 10, D_800D2FD8 );
-            game->unk_408->unk_0.unk_0 &= ~4;
-            x = game->unk_408->unk_0.unk_4 + rsin( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) / 1024;
-            z = game->unk_408->unk_0.unk_8 - rcos( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) / 1024;
+            game->unk_408->body.flags &= ~4;
+            x = game->unk_408->body.x + rsin( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) / 1024;
+            z = game->unk_408->body.z - rcos( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) / 1024;
             for ( i = 0; i < 2; i++ ) {
                 D_800D2F2E = i;
-                if ( Fld_SpawnEffect( 0x11, 0x25A, 0x2B, x, z, leader->unk_0.unk_C - 0x180,
-                                    game->unk_410->unk_0, leader->unk_0.unk_26, -1 ) < 0 ) {
+                if ( Fld_SpawnEffect( 0x11, 0x25A, 0x2B, x, z, leader->body.y - 0x180,
+                                    game->unk_410->unk_0, leader->body.layer, -1 ) < 0 ) {
                     break;
                 }
             }
             act->unk_0 = -1;
         } else if ( act->unk_0 == -1 && D_800D2F18 == 0 ) {
-            game->unk_408->unk_0.unk_0 |= 4;
+            game->unk_408->body.flags |= 4;
             act->unk_0 = 0;
         }
         break;
@@ -3682,10 +3682,10 @@ s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
             func_800641C0( 0x11, D_800D2FD8 );
         } else if ( ( D_801322B8.unk_0 & 0xF ) == 0xF ) {
             act->unk_0 = 2;
-            x = game->unk_408->unk_0.unk_4;
-            z = game->unk_408->unk_0.unk_8;
+            x = game->unk_408->body.x;
+            z = game->unk_408->body.z;
             func_8003E3A8( Fld_SpawnEffect( 0xE, 0x25A, ( rand() & 1 ) | 0x2C, x, z,
-                                          leader->unk_0.unk_C - 0x200, -1, leader->unk_0.unk_26,
+                                          leader->body.y - 0x200, -1, leader->body.layer,
                                           -1 ) )->unk_0.unk_1C = 0;
         }
         break;
@@ -3698,10 +3698,10 @@ s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
             if ( --D_800D2F36 == 0 ) {
                 act->unk_0 = -2;
             } else {
-                x = game->unk_408->unk_0.unk_4;
-                z = game->unk_408->unk_0.unk_8;
-                Fld_SpawnEffect( 0x12, 0x25A, 0x2E, x - 8, z, leader->unk_0.unk_C - 0x2C0, -1,
-                               leader->unk_0.unk_26, -1 );
+                x = game->unk_408->body.x;
+                z = game->unk_408->body.z;
+                Fld_SpawnEffect( 0x12, 0x25A, 0x2E, x - 8, z, leader->body.y - 0x2C0, -1,
+                               leader->body.layer, -1 );
             }
         } else if ( act->unk_0 == -2 ) {
             if ( D_800D2F1E == 0 ) {
@@ -3733,12 +3733,12 @@ s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
             act->unk_0 = -1;
         } else if ( act->unk_0 == -1 ) {
             func_800641C0( act->unk_2 + 10, D_800D2FD8 );
-            x = game->unk_408->unk_0.unk_4
+            x = game->unk_408->body.x
                 + rsin( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) * 12 / 4096;
-            z = game->unk_408->unk_0.unk_8
+            z = game->unk_408->body.z
                 - rcos( (s16)( game->unk_410->unk_0 / 3 ) << 9 ) * 12 / 4096;
-            anim = &func_8003E3A8( Fld_SpawnEffect( 1, 0x25A, 0x2F, x, z - 4, leader->unk_0.unk_C,
-                                                  -1, leader->unk_0.unk_26, -1 ) )->unk_0;
+            anim = &func_8003E3A8( Fld_SpawnEffect( 1, 0x25A, 0x2F, x, z - 4, leader->body.y,
+                                                  -1, leader->body.layer, -1 ) )->unk_0;
             touched = 1;
             anim->unk_16 |= 2;
             act->unk_0 = 1;
@@ -3753,11 +3753,11 @@ s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
                 func_800641C0( act->unk_2 + 10, D_800D2FD8 );
                 act->unk_0 = 1;
                 touched = 1;
-                if ( leader->unk_28 != 0 ) {
-                    actor = Fld_GetActor( leader->unk_28 - 1 );
+                if ( leader->touched != 0 ) {
+                    actor = Fld_GetActor( leader->touched - 1 );
                     if ( actor->unk_90 & 0x80000 ) {
-                        Fld_SpawnEffect( 1, 0x25A, 0x30, actor->unk_3C.unk_4, actor->unk_3C.unk_8 + 2,
-                                       0, -1, leader->unk_0.unk_26, -1 );
+                        Fld_SpawnEffect( 1, 0x25A, 0x30, actor->unk_3C.x, actor->unk_3C.z + 2,
+                                       0, -1, leader->body.layer, -1 );
                     }
                 }
             }
@@ -4058,12 +4058,12 @@ s32 func_8004C150( void )
         }
         D_8012D108.unk_0 = NULL;
         D_800D2C50 &= ~2;
-        if ( D_80133DD8.unk_408->unk_28 != 0 ) {
-            Fld_GetActor( D_80133DD8.unk_408->unk_28 - 1 )->unk_64 = 0;
+        if ( D_80133DD8.unk_408->touched != 0 ) {
+            Fld_GetActor( D_80133DD8.unk_408->touched - 1 )->unk_64 = 0;
         }
         if ( D_800D2C38 == 0 && D_800D2F0C != 0 ) {
-            D_80133DD8.unk_470 = D_80133DD8.unk_408->unk_0.unk_4;
-            D_80133DD8.unk_474 = D_80133DD8.unk_408->unk_0.unk_8;
+            D_80133DD8.unk_470 = D_80133DD8.unk_408->body.x;
+            D_80133DD8.unk_474 = D_80133DD8.unk_408->body.z;
             D_8010E150 = D_800D2634;
             D_80133DD8.unk_478 = (s16)( D_80133DD8.unk_410->unk_0 / 3 );
         }
@@ -4412,7 +4412,7 @@ by row into D_800D2540
 void func_8004CC68( s32 n )
 {
     u16             *buf;
-    fldLayer_t   *layer;
+    fldLayer_t      *layer;
     s32             x;
     s32             y;
     s32             i;
@@ -4442,7 +4442,7 @@ Puts the tiles func_8004CC68 saved in D_800D2540 back where area is placed, with
 void func_8004CD30( s32 area )
 {
     u16             *buf;
-    fldLayer_t   *layer;
+    fldLayer_t      *layer;
     s32             x;
     s32             y;
 
@@ -4467,7 +4467,7 @@ Copies the layer's tiles of the current area's rectangle to where it is placed (
 */
 void func_8004CDD0( s32 n )
 {
-    fldLayer_t   *layer;
+    fldLayer_t      *layer;
     s32             x;
     s32             y;
     s32             from;
@@ -4557,10 +4557,10 @@ void func_8004CF78( s32 x, s32 z, s32 dir )
     game = &D_80133DD8;
     for ( i = 0; i < D_800D2E68; i++ ) {
         id = game->unk_8.unk_0[i];
-        game->unk_E4[id].unk_0.unk_4 = x;
-        game->unk_E4[id].unk_0.unk_8 = z;
+        game->unk_E4[id].body.x = x;
+        game->unk_E4[id].body.z = z;
         if ( dir != -1 ) {
-            game->unk_E4[id].unk_0.unk_20 = dir * 3;
+            game->unk_E4[id].body.dir = dir * 3;
         }
     }
     if ( dir != -1 ) {
@@ -4585,20 +4585,20 @@ void func_8004D000( s32 op )
     s32 i;
 
     rec = D_80120280;
-    D_800D2FC0 = Fld_EnterRect( D_80133DD8.unk_408->unk_0.unk_4, D_80133DD8.unk_408->unk_0.unk_8 );
+    D_800D2FC0 = Fld_EnterRect( D_80133DD8.unk_408->body.x, D_80133DD8.unk_408->body.z );
     for ( i = 0; i < 2; i++, rec++ ) {
         Fld_SetupLayer( rec, i, D_800D2FC0 );
     }
     for ( i = 0; i < D_800D2E68; i++ ) {
         id = game->unk_8.unk_0[i];
-        game->unk_E4[id].unk_0.unk_4 -= D_80133DD8.unk_410->unk_24->srcX;
-        game->unk_E4[id].unk_0.unk_8 -= D_80133DD8.unk_410->unk_24->srcY;
+        game->unk_E4[id].body.x -= D_80133DD8.unk_410->unk_24->srcX;
+        game->unk_E4[id].body.z -= D_80133DD8.unk_410->unk_24->srcY;
         if ( op == 0xFB ) {
-            game->unk_E4[id].unk_0.unk_4 -= 16;
+            game->unk_E4[id].body.x -= 16;
         }
         if ( op == 0xFA ) {
-            game->unk_E4[id].unk_0.unk_4 += 16;
-            game->unk_E4[id].unk_0.unk_8 -= 8;
+            game->unk_E4[id].body.x += 16;
+            game->unk_E4[id].body.z -= 8;
         }
     }
     for ( rec = D_80120280, i = 0; i < 2; i++, rec++ ) {
@@ -4698,8 +4698,8 @@ s32 func_8004D174( void )
             }
         }
     }
-    if ( game->unk_408->unk_28 != 0 ) {
-        Fld_GetActor( game->unk_408->unk_28 - 1 )->unk_64 = 0;
+    if ( game->unk_408->touched != 0 ) {
+        Fld_GetActor( game->unk_408->touched - 1 )->unk_64 = 0;
     }
     if ( kind == 0xFD || kind == 0xFE ) {
         if ( D_800D2638 != 0 ) {
@@ -4779,7 +4779,7 @@ s32 func_8004D5FC( s32 op )
             }
             result = op;
         } else if ( D_800D2E54 == -2 ) {
-            if ( !( D_80133DD8.unk_408->unk_0.unk_0 & 0x100 ) && !func_8003B7B4( -1 ) ) {
+            if ( !( D_80133DD8.unk_408->body.flags & 0x100 ) && !func_8003B7B4( -1 ) ) {
                 D_800D2E54 = 1;
             }
             result = op;
@@ -4800,7 +4800,7 @@ s32 func_8004D5FC( s32 op )
             } else if ( D_800D2E54 == -8 ) {
                 result = func_8002F328() == 0;
             } else if ( D_800D2E54 == -9 ) {
-                result = !( D_80133DD8.unk_408->unk_0.unk_0 & 0x100 );
+                result = !( D_80133DD8.unk_408->body.flags & 0x100 );
             } else if ( D_800D2E54 == -13 ) {
                 result = func_8003B7B4( D_800D2E40 ) == 0;
             } else if ( D_800D2E54 == -15 ) {
@@ -4879,9 +4879,9 @@ s32 func_8004D968( s32 op )
     }
     if ( id == 0 ) {
         if ( op == 0xF ) {
-            D_80133DD8.unk_408->unk_0.unk_0 |= 1;
+            D_80133DD8.unk_408->body.flags |= 1;
         } else if ( op == 0x10 ) {
-            D_80133DD8.unk_408->unk_0.unk_0 &= ~1;
+            D_80133DD8.unk_408->body.flags &= ~1;
         }
         return -2;
     }
@@ -4949,20 +4949,20 @@ s32 func_8004DB04( void )
         for ( i = 0; i < D_800D2E68; i++ ) {
             c = D_80133DD8.unk_8.unk_0[i];
             if ( layer != -1 ) {
-                D_80133DD8.unk_E4[c].unk_0.unk_26 = layer;
+                D_80133DD8.unk_E4[c].body.layer = layer;
                 D_80133DD8.unk_410->unk_24 = &D_80120280[layer / 2];
             }
             if ( n != -1 ) {
-                D_80133DD8.unk_E4[c].unk_0.unk_24 = n;
+                D_80133DD8.unk_E4[c].body.speed = n;
             }
             if ( x != -1 ) {
-                D_80133DD8.unk_E4[c].unk_0.unk_4 = x - D_80133DD8.unk_410->unk_24->srcX;
+                D_80133DD8.unk_E4[c].body.x = x - D_80133DD8.unk_410->unk_24->srcX;
             }
             if ( z != -1 ) {
-                D_80133DD8.unk_E4[c].unk_0.unk_8 = z - D_80133DD8.unk_410->unk_24->srcY;
+                D_80133DD8.unk_E4[c].body.z = z - D_80133DD8.unk_410->unk_24->srcY;
             }
             if ( dir != -1 ) {
-                D_80133DD8.unk_E4[c].unk_0.unk_20 = D_80133DD8.unk_410->unk_0 = dir * 3 % 24;
+                D_80133DD8.unk_E4[c].body.dir = D_80133DD8.unk_410->unk_0 = dir * 3 % 24;
             }
         }
         return -2;
@@ -4972,21 +4972,21 @@ s32 func_8004DB04( void )
         if ( c != 0 ) {
             actor = Fld_GetActor( c - 1 );
             if ( x == -4 ) {
-                x = actor->unk_3C.unk_4;
+                x = actor->unk_3C.x;
             }
             if ( z == -4 ) {
-                z = actor->unk_3C.unk_8;
+                z = actor->unk_3C.z;
             }
         }
     }
     if ( x == -2 ) {
-        x = D_80133DD8.unk_408->unk_0.unk_4;
+        x = D_80133DD8.unk_408->body.x;
     }
     if ( z == -2 ) {
-        z = D_80133DD8.unk_408->unk_0.unk_8;
+        z = D_80133DD8.unk_408->body.z;
     }
     if ( z == -3 ) {
-        z = D_80133DD8.unk_408->unk_0.unk_8 - 16;
+        z = D_80133DD8.unk_408->body.z - 16;
     }
     if ( id == -1 ) {
         index = func_8004C140();
@@ -5089,7 +5089,7 @@ pair sets the player's unk_7E.unk_0, and the first step's frames and direction a
 */
 s32 func_8004E264( void )
 {
-    unk80133EBC_t *leader;
+    fldPlace_t *leader;
     unk8012F9F8_t *walk;
     unk801341E8_t *player;
     s16 id;
@@ -5101,10 +5101,10 @@ s32 func_8004E264( void )
         leader = D_80133DD8.unk_408;
         walk = D_80133DD8.unk_40C;
         player = D_80133DD8.unk_410;
-        leader->unk_0.unk_0 = ( leader->unk_0.unk_0 & ~4 ) | 0x100;
+        leader->body.flags = ( leader->body.flags & ~4 ) | 0x100;
         walk->unk_0 = walk->unk_4 = D_8012D108.unk_0;
         while ( *walk->unk_4 == 0xFD ) {
-            leader->unk_0.unk_0 ^= 4;
+            leader->body.flags ^= 4;
             walk->unk_4++;
         }
         if ( walk->unk_4[0] == 0xF0 ) {
@@ -5113,9 +5113,9 @@ s32 func_8004E264( void )
         }
         walk->unk_8 = walk->unk_4[1];
         if ( walk->unk_4[0] & 0x80 ) {
-            leader->unk_0.unk_22 = ( ( walk->unk_4[0] >> 4 ) & 7 ) * 3;
+            leader->body.facing = ( ( walk->unk_4[0] >> 4 ) & 7 ) * 3;
         } else {
-            leader->unk_0.unk_22 = -1;
+            leader->body.facing = -1;
         }
     } else {
         if ( id == -1 ) {
@@ -5651,7 +5651,7 @@ s32 func_8004F458( void )
     z = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
     D_8012D108.unk_0 += 2;
     if ( id == 0 ) {
-        D_80133DD8.unk_408->unk_0.unk_0 |= 0x1100;
+        D_80133DD8.unk_408->body.flags |= 0x1100;
         D_8011FB08.unk_C = x;
         D_8011FB08.unk_8 = x;
         D_8011FB08.unk_E = z;
@@ -5668,18 +5668,18 @@ s32 func_8004F458( void )
         }
         actor = Fld_GetActor( index );
         actor->unk_8C = 2;
-        actor->unk_3C.unk_0 |= 0x1100;
+        actor->unk_3C.flags |= 0x1100;
         if ( x == -1 ) {
-            x = actor->unk_3C.unk_4;
+            x = actor->unk_3C.x;
         }
         if ( z == -1 ) {
-            z = actor->unk_3C.unk_8;
+            z = actor->unk_3C.z;
         }
         if ( x == -2 ) {
-            x = D_80133DD8.unk_408->unk_0.unk_4;
+            x = D_80133DD8.unk_408->body.x;
         }
         if ( z == -2 ) {
-            z = D_80133DD8.unk_408->unk_0.unk_8;
+            z = D_80133DD8.unk_408->body.z;
         }
         D_8011FB08.unk_C = x;
         D_8011FB08.unk_8 = x;
@@ -5752,17 +5752,17 @@ s32 func_8004F618( void )
             actor = Fld_GetActor( func_8003AE04( id, 0 ) );
             i = ( D_80120280[1].flags >> 16 ) & 1;
             win = &D_8012D288[i];
-            win->unk_0 = actor->unk_3C.unk_4 / 16 - win->unk_4 / 2;
-            win->unk_2 = actor->unk_3C.unk_8 / 16 - win->unk_6 / 2;
+            win->unk_0 = actor->unk_3C.x / 16 - win->unk_4 / 2;
+            win->unk_2 = actor->unk_3C.z / 16 - win->unk_6 / 2;
             D_80120280[1].flags |= LAYERF_DRAWN;
             switch ( i ) {
             case 0:
                 D_80120280[1].flags |= LAYERF_WINDOW0;
-                actor->unk_3C.unk_0 |= 0x40000;
+                actor->unk_3C.flags |= 0x40000;
                 break;
             case 1:
                 D_80120280[1].flags |= LAYERF_WINDOW1;
-                actor->unk_3C.unk_0 |= 0x80000;
+                actor->unk_3C.flags |= 0x80000;
                 break;
             }
         }
@@ -5914,13 +5914,13 @@ s32 func_8004FCD8( void )
         D_8012D108.unk_0 += 2;
         dir = (s8)*D_8012D108.unk_0++;
         if ( x == -2 ) {
-            x = D_80133DD8.unk_408->unk_0.unk_4;
+            x = D_80133DD8.unk_408->body.x;
         }
         if ( z == -2 ) {
-            z = D_80133DD8.unk_408->unk_0.unk_8;
+            z = D_80133DD8.unk_408->body.z;
         }
         if ( z == -3 ) {
-            z = D_80133DD8.unk_408->unk_0.unk_8 - 16;
+            z = D_80133DD8.unk_408->body.z - 16;
         }
         rec = &D_80133DD8.unk_440[c];
         rec->unk_0 = state;
@@ -5955,9 +5955,9 @@ s32 func_8004FCD8( void )
     actor = Fld_GetActor( D_80133DD8.unk_410->unk_12 - 1 );
     D_80133DD8.unk_410->unk_14E = actor->unk_4->unk_6;
     func_8003B528( D_80133DD8.unk_410->unk_12 - 1, 2 );
-    func_8004CF78( actor->unk_3C.unk_4, actor->unk_3C.unk_8, actor->unk_3C.unk_22 );
+    func_8004CF78( actor->unk_3C.x, actor->unk_3C.z, actor->unk_3C.facing );
     func_8004D000( 0 );
-    D_80133DD8.unk_408->unk_0.unk_24 = c != 2 ? D_800D2D4E * 2 : D_800D2D4E;
+    D_80133DD8.unk_408->body.speed = c != 2 ? D_800D2D4E * 2 : D_800D2D4E;
     D_800D25EC = 1;
     return -2;
 }
@@ -6172,7 +6172,7 @@ s32 func_80050464( s32 pad )
     if ( !( D_800D2C50 & 0x60000006 ) ) {
         if ( D_8012D108.unk_54 != 0
              && ( D_80133DD8.unk_410->unk_14A.unk_0 == 0 || D_80133DD8.unk_410->unk_14A.unk_2 != 9 )
-             && D_80133DD8.unk_410->unk_F2 == 0 && !( D_80133DD8.unk_408->unk_0.unk_0 & 0x80 )
+             && D_80133DD8.unk_410->unk_F2 == 0 && !( D_80133DD8.unk_408->body.flags & 0x80 )
              && D_8012D108.unk_58 >= 0 && D_8012D108.unk_58 <= 215998 ) {
             D_8012D108.unk_58 += D_8012D108.unk_54;
             if ( D_8012D108.unk_58 % 60 == 0 && D_8010E15C != 0 ) {
@@ -6185,8 +6185,8 @@ s32 func_80050464( s32 pad )
         }
         game = &D_80133DD8;
         pl = D_80133DD8.unk_410;
-        if ( D_80133DD8.unk_408->unk_28 != 0 ) {
-            actor = Fld_GetActor( D_80133DD8.unk_408->unk_28 - 1 );
+        if ( D_80133DD8.unk_408->touched != 0 ) {
+            actor = Fld_GetActor( D_80133DD8.unk_408->touched - 1 );
             ok = 1;
             if ( pl->unk_12 != 0 && pl->unk_14E == 2 && D_800D25EC != 0
                  && ( !( actor->unk_90 & 0x800 ) || actor->unk_4->unk_C < 0 ) ) {
@@ -6217,7 +6217,7 @@ s32 func_80050464( s32 pad )
                 if ( bits & 4 ) {
                     if ( pl->unk_60.unk_0 == 0 ) {
                         func_8003205C( game );
-                        game->unk_408->unk_0.unk_24 = D_800D2D4E;
+                        game->unk_408->body.speed = D_800D2D4E;
                     }
                 } else {
                     kind = actor->unk_4->unk_A;
@@ -6235,7 +6235,7 @@ s32 func_80050464( s32 pad )
                             flag = 0x1E0;
                             if ( !( bits & 0x10001 ) ) {
                                 for ( i = 0; i < D_800D2E68; i++ ) {
-                                    D_80133DD8.unk_E4[D_80133DD8.unk_8.unk_0[i]].unk_0.unk_24 =
+                                    D_80133DD8.unk_E4[D_80133DD8.unk_8.unk_0[i]].body.speed =
                                         D_800D2D4E;
                                 }
                             }
@@ -6244,9 +6244,9 @@ s32 func_80050464( s32 pad )
                             actor->unk_64 = 1;
                             func_800500F4( kind, flag, actor );
                         }
-                        game->unk_408->unk_2A = game->unk_408->unk_28;
+                        game->unk_408->unk_2A = game->unk_408->touched;
                     } else if ( D_800D2FB4 != 0 && pl->unk_12 == 0 ) {
-                        pl->unk_12 = game->unk_408->unk_28;
+                        pl->unk_12 = game->unk_408->touched;
                         pl->unk_14E = Fld_GetActor( pl->unk_12 - 1 )->unk_4->unk_6;
                         if ( pl->unk_14E == 2 ) {
                             D_800D2604 = 0x40002;
@@ -6263,7 +6263,7 @@ s32 func_80050464( s32 pad )
             }
         } else {
             if ( D_80133DD8.unk_408->unk_2A != 0 ) {
-                D_80133DD8.unk_408->unk_28 = D_80133DD8.unk_408->unk_2A;
+                D_80133DD8.unk_408->touched = D_80133DD8.unk_408->unk_2A;
                 actor = Fld_GetActor( D_80133DD8.unk_408->unk_2A - 1 );
                 if ( actor->unk_90 & 0x40000 ) {
                     kind = actor->unk_4->unk_A;
@@ -6577,9 +6577,9 @@ s32 func_80051010( u8 **cursor, s32 set )
             if ( D_800D2E68 == 3 ) {
                 id = -1;
             } else {
-                x = D_80133DD8.unk_408->unk_0.unk_4;
-                z = D_80133DD8.unk_408->unk_0.unk_8;
-                dir = D_80133DD8.unk_408->unk_0.unk_20;
+                x = D_80133DD8.unk_408->body.x;
+                z = D_80133DD8.unk_408->body.z;
+                dir = D_80133DD8.unk_408->body.dir;
                 for ( i = 0; i < D_800D2E68; i++ ) {
                     if ( D_80133DD8.unk_8.unk_0[i] == id ) {
                         id = -1;
@@ -6588,9 +6588,9 @@ s32 func_80051010( u8 **cursor, s32 set )
                 }
                 if ( i >= D_800D2E68 ) {
                     D_80133DD8.unk_8.unk_0[D_800D2E68++] = id;
-                    D_80133DD8.unk_E4[id].unk_0.unk_4 = x;
-                    D_80133DD8.unk_E4[id].unk_0.unk_8 = z;
-                    D_80133DD8.unk_E4[id].unk_0.unk_20 = dir;
+                    D_80133DD8.unk_E4[id].body.x = x;
+                    D_80133DD8.unk_E4[id].body.z = z;
+                    D_80133DD8.unk_E4[id].body.dir = dir;
                     if ( D_800D2E68 >= 2 ) {
                         for ( j = 0; j < D_800D2E68; j++ ) {
                             D_80133DD8.unk_43A[D_80133DD8.unk_8.unk_0[j]] = 1;
@@ -6598,9 +6598,9 @@ s32 func_80051010( u8 **cursor, s32 set )
                         for ( ch = 0; ch < 3; ch++ ) {
                             if ( func_8003050C( ch ) == 0 && D_80133DD8.unk_43A[ch] != 0 ) {
                                 D_80133DD8.unk_8.unk_0[D_800D2E68++] = ch;
-                                D_80133DD8.unk_E4[ch].unk_0.unk_4 = x;
-                                D_80133DD8.unk_E4[ch].unk_0.unk_8 = z;
-                                D_80133DD8.unk_E4[ch].unk_0.unk_20 = dir;
+                                D_80133DD8.unk_E4[ch].body.x = x;
+                                D_80133DD8.unk_E4[ch].body.z = z;
+                                D_80133DD8.unk_E4[ch].body.dir = dir;
                             }
                         }
                         D_80133DD8.unk_43A[D_80133DD8.unk_8.unk_0[0]] = 2;

@@ -233,7 +233,7 @@ func_8015A074
 */
 s32 func_8015A074( void )
 {
-    return ( D_8015F634->unk_18->unk_408->unk_0.unk_0 & 0x81 ) == 1;
+    return ( D_8015F634->unk_18->unk_408->body.flags & 0x81 ) == 1;
 }
 
 /*
@@ -248,7 +248,7 @@ animation resource 400 + unk_6 / 100) and sets main's flags 0x1040003
 */
 void func_8015A0A8( s32 n, UnkActor_8003ADE8 *actor )
 {
-    unk80133EBC_t   *leader;
+    fldPlace_t      *leader;
     s32             x;
     s32             z;
     s32             dx;
@@ -257,14 +257,14 @@ void func_8015A0A8( s32 n, UnkActor_8003ADE8 *actor )
     leader = D_8015F634->unk_18->unk_408;
     switch ( actor->unk_8D ) {
     case 0:
-        if ( !( actor->unk_3C.unk_0 & 1 ) || !func_8015A074() ) {
+        if ( !( actor->unk_3C.flags & 1 ) || !func_8015A074() ) {
             return;
         }
-        x = leader->unk_0.unk_4 + leader->unk_0.unk_18;
-        z = leader->unk_0.unk_8 + leader->unk_0.unk_1A;
-        dx = ABS( x - ( actor->unk_3C.unk_4 + actor->unk_3C.unk_18 ) );
-        dz = ABS( z - ( actor->unk_3C.unk_8 + actor->unk_3C.unk_1A ) );
-        if ( dx <= actor->unk_3C.unk_1C / 2 && dz <= actor->unk_3C.unk_1E / 2 ) {
+        x = leader->body.x + leader->body.centreX;
+        z = leader->body.z + leader->body.centreZ;
+        dx = ABS( x - ( actor->unk_3C.x + actor->unk_3C.centreX ) );
+        dz = ABS( z - ( actor->unk_3C.z + actor->unk_3C.centreZ ) );
+        if ( dx <= actor->unk_3C.width / 2 && dz <= actor->unk_3C.depth / 2 ) {
             actor->unk_8E = 1;
             actor->unk_8D++;
             return;
@@ -274,8 +274,8 @@ void func_8015A0A8( s32 n, UnkActor_8003ADE8 *actor )
         if ( --actor->unk_8E == 0 ) {
             actor->unk_8E = 32;
             actor->unk_8D++;
-            actor->unk_3C.unk_10 = actor->unk_3C.unk_4;
-            actor->unk_3C.unk_14 = actor->unk_3C.unk_8;
+            actor->unk_3C.fracX = actor->unk_3C.x;
+            actor->unk_3C.fracZ = actor->unk_3C.z;
             return;
         }
         break;
@@ -287,14 +287,14 @@ void func_8015A0A8( s32 n, UnkActor_8003ADE8 *actor )
             actor->unk_8E = 60;
             actor->unk_C.unk_1E = actor->unk_C.unk_1F = actor->unk_C.unk_20 = 0x80;
             actor->unk_84 = 0;
-            actor->unk_3C.unk_0 |= 0x90;
+            actor->unk_3C.flags |= 0x90;
             actor->unk_C.unk_16 |= 0x1000;
             actor->unk_C.unk_10 = actor->unk_4->unk_6 / 100 + 400;
             actor->unk_C.unk_14 = actor->unk_4->unk_6 % 100;
             D_8015F634->unk_60 = 0x01040003;
             return;
         }
-        actor->unk_3C.unk_4 = actor->unk_3C.unk_10 + D_8015A9D0[32 - actor->unk_8E];
+        actor->unk_3C.x = actor->unk_3C.fracX + D_8015A9D0[32 - actor->unk_8E];
         break;
     }
 }

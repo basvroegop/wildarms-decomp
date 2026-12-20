@@ -326,8 +326,8 @@ void func_80155768( s32 n )
             rec->unk_4 = n;
             rec->unk_0 = NULL;
             actor = func_8015570C( D_8015F634->unk_44->unk_0[0].n );
-            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.unk_4;
-            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.unk_8;
+            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.x;
+            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.z;
             rec->unk_10 = 0;
             return;
         }

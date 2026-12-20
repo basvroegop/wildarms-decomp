@@ -20,7 +20,7 @@ func_8015F3D0
 */
 s32 func_8015F3D0( void )
 {
-    return D_8015F634->unk_18->unk_408->unk_0.unk_20;
+    return D_8015F634->unk_18->unk_408->body.dir;
 }
 
 /*

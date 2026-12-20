@@ -16,11 +16,11 @@ typedef struct {
 
 // the 0xA0-byte entries of D_80120350 that Fld_GetActor returns (used by 281D4, 33EE8, 472B0)
 struct UnkActor_8003ADE8 {
-    fldLayer_t           *unk_0;     // the record of its layer pair (Fld_PlaceActor)
+    fldLayer_t              *unk_0;     // the record of its layer pair (Fld_PlaceActor)
     UnkActorDef_800588A4    *unk_4;
     unkActorSpawn_t         *unk_8;
     unkActorAnim_t          unk_C;
-    unkActorBody_t          unk_3C;
+    fldBody_t               unk_3C;
     s16                     unk_64;
     u8                      unk_66[0x2];
     s32                     unk_68;
@@ -134,8 +134,8 @@ extern view_t           D_80117998;         // the view an actor is drawn with (
 void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 );
 void Fld_MoveActor( UnkActor_8003ADE8 *actor );
 void Fld_FaceActor( UnkActor_8003ADE8 *actor, s32 arg1 );
-s32  func_80039FEC( unkActorBody_t *body, s32 dx, s32 dz, s32 mask );
-s32  func_8003A130( unkActorBody_t *body, s32 first );
+s32  func_80039FEC( fldBody_t *body, s32 dx, s32 dz, s32 mask );
+s32  func_8003A130( fldBody_t *body, s32 first );
 s32  Fld_SetupActor( UnkActor_8003ADE8 *actor, s32 x, s32 z, unkActorKind_t *kind,
                     UnkActorDef_800588A4 *def );
 s32  Fld_SetupActorKind( UnkActor_8003ADE8 *actor, s32 x, s32 z, s32 kind );

@@ -368,9 +368,9 @@ func_8015CA58
 void func_8015CA58( void )
 {
     D_8015F634->unk_18->unk_434[2] = 0;
-    D_8015F634->unk_18->unk_E4[2].unk_0.unk_4 = 0x528;
-    D_8015F634->unk_18->unk_E4[2].unk_0.unk_8 = 0x680;
-    D_8015F634->unk_18->unk_E4[2].unk_0.unk_20 = 0xC;
+    D_8015F634->unk_18->unk_E4[2].body.x = 0x528;
+    D_8015F634->unk_18->unk_E4[2].body.z = 0x680;
+    D_8015F634->unk_18->unk_E4[2].body.dir = 0xC;
 }
 
 /*

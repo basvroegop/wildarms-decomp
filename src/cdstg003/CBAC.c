@@ -205,8 +205,8 @@ void func_8015C168( s32 n )
         if ( rec->unk_4 == 0 ) {
             angle = count * 0x800;
             rec->unk_4 = n;
-            rec->unk_14 = D_8015F634->unk_18->unk_408->unk_0.unk_4;
-            rec->unk_16 = D_8015F634->unk_18->unk_408->unk_0.unk_8;
+            rec->unk_14 = D_8015F634->unk_18->unk_408->body.x;
+            rec->unk_16 = D_8015F634->unk_18->unk_408->body.z;
             rec->unk_1C = count + 5;
             rec->unk_1E = 0;
             rec->unk_18 = angle;
@@ -256,7 +256,7 @@ it down by 2 a frame)
 */
 void func_8015C368( unk800D2D38_t *src, s16 rise )
 {
-    fldLayer_t   *layer;
+    fldLayer_t      *layer;
     unk800D2D38_t   *rec;
     s32             i;
 
@@ -292,7 +292,7 @@ freed then). Every 4th frame of a running record func_8015C368 starts a riser fr
 */
 void func_8015C438( unk800D2D38_t *rec )
 {
-    fldLayer_t   *layer;
+    fldLayer_t      *layer;
     s32             angle;
 
     layer = D_8015F634->unk_1C[0];
@@ -352,7 +352,7 @@ entry 7) at a random spot by the place on the screen (x 0..31, y 0..47 past it)
 void func_8015C704( s32 n )
 {
     unk800D2D38_t   *rec;
-    fldLayer_t   *layer;
+    fldLayer_t      *layer;
     s32             count;
     s32             i;
 
@@ -420,7 +420,7 @@ running (unk_18) the animation is drawn at the record's place (unk_14, unk_16) l
 */
 void func_8015C9B4( unk800D2D38_t *rec )
 {
-    fldLayer_t   *layer;
+    fldLayer_t      *layer;
 
     layer = D_8015F634->unk_1C[0];
     if ( D_8015F634->unk_10 & 0xE0000004 ) {

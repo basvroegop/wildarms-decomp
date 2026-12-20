@@ -137,10 +137,10 @@ extern lineF5_t         D_8012D670[2][2];   // the outline of each D_8012D288 wi
                                             // buffer
 extern DR_AREA          D_8011FE20[2];      // func_8002EBBC
 extern unk8012D0B0_t    D_8012D0B0;
-extern fldLayer_t    D_80120280[2];      // the .bss of the records is not split yet
+extern fldLayer_t       D_80120280[2];      // the .bss of the records is not split yet
 extern DR_AREA          D_80120268[2];      // the draw areas of func_8002E9D8, per frame buffer
 extern unk8012D288_t    D_8012D288[];
-extern fldBorder_t    D_80104748[2];      // per D_80120280 record
+extern fldBorder_t      D_80104748[2];      // per D_80120280 record
 // per D_80120280 record and frame buffer ([layer][buf]): counts of the layer drawing
 // (Fld_DrawLayer, Fld_DrawLayerGlow, Fld_DrawWorldLayer); Fld_PlaceWindowGrid clears layer 1's (placeholder
 // names, R7; owners open: rest_bss)

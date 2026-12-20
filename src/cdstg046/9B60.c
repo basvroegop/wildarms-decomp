@@ -346,8 +346,8 @@ void func_80159500( s32 n, UnkActor_8003ADE8 *actor )
         } else {
             D_8015A5BC = D_8015F634->rsin( D_8015A5B4 ) * 3 / 4096;
         }
-        actor->unk_3C.unk_4 = D_8015A5C4 + D_8015A5B8;
-        actor->unk_3C.unk_8 = D_8015A5C8 + D_8015A5BC;
+        actor->unk_3C.x = D_8015A5C4 + D_8015A5B8;
+        actor->unk_3C.z = D_8015A5C8 + D_8015A5BC;
         if ( D_8015F634->unk_44->unk_B8 == 1 ) {
             actor->unk_8D = 100;
         }
@@ -362,15 +362,15 @@ void func_80159500( s32 n, UnkActor_8003ADE8 *actor )
         actor->unk_8E = 60;
         actor->unk_C.unk_10 = 400;
         actor->unk_C.unk_14 = 17;
-        actor->unk_3C.unk_1C = actor->unk_3C.unk_1E = 16;
+        actor->unk_3C.width = actor->unk_3C.depth = 16;
         D_8015B11B = 0;
         D_8015A5A8 = 0;
         D_8015A5AC = 0;
         D_8015A5B0 = 0;
         D_8015A5B8 = 0;
         D_8015A5BC = 0;
-        actor->unk_3C.unk_18 = 0;
-        actor->unk_3C.unk_1A = 0;
+        actor->unk_3C.centreX = 0;
+        actor->unk_3C.centreZ = 0;
         actor->unk_C.unk_16 |= 0x1000;
         actor->unk_8D++;
         break;
@@ -446,7 +446,7 @@ void func_80159500( s32 n, UnkActor_8003ADE8 *actor )
         actor->unk_4->unk_B = 0;
         actor->unk_C.unk_10 = 400;
         actor->unk_C.unk_14 = 18;
-        actor->unk_3C.unk_1C = actor->unk_3C.unk_1E = 23;
+        actor->unk_3C.width = actor->unk_3C.depth = 23;
         actor->unk_8D++;
         actor->unk_C.unk_16 |= 0x1000;
         break;
@@ -620,8 +620,8 @@ void func_8015A070( void )
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
         if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x62 ) {
-            D_8015F634->unk_44->unk_BC = D_8015F634->unk_2C[i].unk_3C.unk_4;
-            D_8015F634->unk_44->unk_C0 = D_8015F634->unk_2C[i].unk_3C.unk_8;
+            D_8015F634->unk_44->unk_BC = D_8015F634->unk_2C[i].unk_3C.x;
+            D_8015F634->unk_44->unk_C0 = D_8015F634->unk_2C[i].unk_3C.z;
             return;
         }
     }
@@ -641,8 +641,8 @@ void func_8015A104( void )
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
         if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x6E ) {
-            D_8015F634->unk_44->unk_BC = D_8015F634->unk_2C[i].unk_3C.unk_4;
-            D_8015F634->unk_44->unk_C0 = D_8015F634->unk_2C[i].unk_3C.unk_8;
+            D_8015F634->unk_44->unk_BC = D_8015F634->unk_2C[i].unk_3C.x;
+            D_8015F634->unk_44->unk_C0 = D_8015F634->unk_2C[i].unk_3C.z;
             return;
         }
     }
@@ -662,8 +662,8 @@ void func_8015A198( void )
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
         if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x6E ) {
-            D_8015F634->unk_2C[i].unk_3C.unk_4 = D_8015F634->unk_44->unk_BC;
-            D_8015F634->unk_2C[i].unk_3C.unk_8 = D_8015F634->unk_44->unk_C0;
+            D_8015F634->unk_2C[i].unk_3C.x = D_8015F634->unk_44->unk_BC;
+            D_8015F634->unk_2C[i].unk_3C.z = D_8015F634->unk_44->unk_C0;
             return;
         }
     }

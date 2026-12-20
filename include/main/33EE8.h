@@ -110,13 +110,13 @@ extern unkScriptCmd_t   D_800C85DC[41];     // .data (still asm): the script com
 //
 // 33EE8.c
 //
-void func_80044B08( unkActorBody_t *body, s32 *dx, s32 *dz );
-s32  func_80044BF4( unkActorBody_t *body, s32 mask, s32 *dx, s32 *dz );   // 1 + the actor hit
+void func_80044B08( fldBody_t *body, s32 *dx, s32 *dz );
+s32  func_80044BF4( fldBody_t *body, s32 mask, s32 *dx, s32 *dz );   // 1 + the actor hit
 void func_80044F64( void );
 void func_80044F78( void );
-void func_80044F88( unkActorBody_t *body );
+void func_80044F88( fldBody_t *body );
 s32  func_800452BC( unkGame_t *game, s32 dir, s32 dx, s32 dz, s32 push );
-s32  func_800457C8( unkActorBody_t *body );     // 1 + the actor at body's place, or 0
+s32  func_800457C8( fldBody_t *body );     // 1 + the actor at body's place, or 0
 void func_800458BC( s32 slot );
 void func_800458D0( s32 slot );
 s32  func_80045954( menuWindow_t *win, s32 slot );    // implicit int (no return value)
@@ -221,7 +221,7 @@ s32  func_8004A45C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 s32  func_8004A4E4( UnkCtx_80071C48 *ctx );     // the last handler's result (the callers drop it)
 s32  func_8004A964( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
 void func_8004A9F8( void );
-s32  func_8004AA24( unk80133EBC_t *rec );
+s32  func_8004AA24( fldPlace_t *rec );
 void func_8004AA90( unkGame_t *game, s32 kind );
 s32  func_8004AB98( unkGame_t *game, s32 v, s32 *p ); // a step of Fld_RunPlayer's chain
 void Fld_SetViewSize( s32 flags );

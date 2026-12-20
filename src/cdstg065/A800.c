@@ -95,7 +95,7 @@ void func_801599CC( void )
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
         if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x6E ) {
-            D_8015F634->unk_2C[i].unk_3C.unk_26 = 1;
+            D_8015F634->unk_2C[i].unk_3C.layer = 1;
         }
     }
 }
@@ -113,7 +113,7 @@ void func_80159A48( void )
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
         if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x6E ) {
-            D_8015F634->unk_2C[i].unk_3C.unk_26 = 0;
+            D_8015F634->unk_2C[i].unk_3C.layer = 0;
         }
     }
 }

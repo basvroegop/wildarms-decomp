@@ -91,20 +91,20 @@ void func_8015A2F8( void )
     s32 z;
 
     game = D_8015F634->unk_18;
-    x = game->unk_408->unk_0.unk_4;
-    z = game->unk_408->unk_0.unk_8;
+    x = game->unk_408->body.x;
+    z = game->unk_408->body.z;
     game->unk_434[2] = 49;
     game->unk_434[1] = 49;
     game->unk_434[0] = 49;
-    D_8015F634->unk_18->unk_E4[0].unk_0.unk_4 = x;
-    D_8015F634->unk_18->unk_E4[0].unk_0.unk_8 = z;
-    D_8015F634->unk_18->unk_E4[0].unk_0.unk_20 = 12;
-    D_8015F634->unk_18->unk_E4[1].unk_0.unk_4 = x + 19;
-    D_8015F634->unk_18->unk_E4[1].unk_0.unk_8 = z + 11;
-    D_8015F634->unk_18->unk_E4[1].unk_0.unk_20 = 18;
-    D_8015F634->unk_18->unk_E4[2].unk_0.unk_4 = x - 19;
-    D_8015F634->unk_18->unk_E4[2].unk_0.unk_8 = z + 11;
-    D_8015F634->unk_18->unk_E4[2].unk_0.unk_20 = 6;
+    D_8015F634->unk_18->unk_E4[0].body.x = x;
+    D_8015F634->unk_18->unk_E4[0].body.z = z;
+    D_8015F634->unk_18->unk_E4[0].body.dir = 12;
+    D_8015F634->unk_18->unk_E4[1].body.x = x + 19;
+    D_8015F634->unk_18->unk_E4[1].body.z = z + 11;
+    D_8015F634->unk_18->unk_E4[1].body.dir = 18;
+    D_8015F634->unk_18->unk_E4[2].body.x = x - 19;
+    D_8015F634->unk_18->unk_E4[2].body.z = z + 11;
+    D_8015F634->unk_18->unk_E4[2].body.dir = 6;
 }
 
 /*
@@ -158,19 +158,19 @@ the exit, so it falls off the end with no return, as retail
 s32 func_8015A47C( void )
 {
     if ( func_8015A430( 0x487 ) == 0 ) {
-        D_8015F634->unk_18->unk_E4[0].unk_0.unk_4 = 0x280;
-        D_8015F634->unk_18->unk_E4[0].unk_0.unk_8 = 0x28C;
-        D_8015F634->unk_18->unk_E4[0].unk_0.unk_20 = 12;
+        D_8015F634->unk_18->unk_E4[0].body.x = 0x280;
+        D_8015F634->unk_18->unk_E4[0].body.z = 0x28C;
+        D_8015F634->unk_18->unk_E4[0].body.dir = 12;
     }
     if ( func_8015A430( 0x488 ) == 0 ) {
-        D_8015F634->unk_18->unk_E4[1].unk_0.unk_4 = 0x293;
-        D_8015F634->unk_18->unk_E4[1].unk_0.unk_8 = 0x297;
-        D_8015F634->unk_18->unk_E4[1].unk_0.unk_20 = 18;
+        D_8015F634->unk_18->unk_E4[1].body.x = 0x293;
+        D_8015F634->unk_18->unk_E4[1].body.z = 0x297;
+        D_8015F634->unk_18->unk_E4[1].body.dir = 18;
     }
     if ( func_8015A430( 0x489 ) == 0 ) {
-        D_8015F634->unk_18->unk_E4[2].unk_0.unk_4 = 0x26D;
-        D_8015F634->unk_18->unk_E4[2].unk_0.unk_8 = 0x297;
-        D_8015F634->unk_18->unk_E4[2].unk_0.unk_20 = 6;
+        D_8015F634->unk_18->unk_E4[2].body.x = 0x26D;
+        D_8015F634->unk_18->unk_E4[2].body.z = 0x297;
+        D_8015F634->unk_18->unk_E4[2].body.dir = 6;
     }
 }
 
@@ -549,12 +549,12 @@ void func_8015B818( s32 n )
             rec->unk_4 = n;
             rec->unk_0 = NULL;
             id = func_8015B7BC( D_8015F634->unk_44->unk_0[0].n + 87 );
-            rec->unk_14 = D_8015F634->unk_2C[id].unk_3C.unk_4;
-            rec->unk_16 = D_8015F634->unk_2C[id].unk_3C.unk_8;
+            rec->unk_14 = D_8015F634->unk_2C[id].unk_3C.x;
+            rec->unk_16 = D_8015F634->unk_2C[id].unk_3C.z;
             rec->unk_18 = id;
             id = func_8015B7BC( D_8015F634->unk_44->unk_0[1].n + 87 );
-            rec->unk_1A = D_8015F634->unk_2C[id].unk_3C.unk_4;
-            rec->unk_1C = D_8015F634->unk_2C[id].unk_3C.unk_8;
+            rec->unk_1A = D_8015F634->unk_2C[id].unk_3C.x;
+            rec->unk_1C = D_8015F634->unk_2C[id].unk_3C.z;
             rec->unk_1E = id;
             rec->unk_8 = rec->unk_14 + ( rec->unk_1A - rec->unk_14 ) / 2;
             rec->unk_C = rec->unk_16 + ( rec->unk_1C - rec->unk_16 ) / 2;
@@ -596,34 +596,34 @@ void func_8015B96C( unk800D2D38_t *rec )
     dz0 = z - rec->unk_16;
     dx1 = x - rec->unk_1A;
     dz1 = z - rec->unk_1C;
-    D_8015F634->unk_2C[id].unk_3C.unk_4 =
+    D_8015F634->unk_2C[id].unk_3C.x =
         x - ( dx0 * D_8015F634->rcos( angle ) - dz0 * D_8015F634->rsin( angle ) ) / 4096;
-    D_8015F634->unk_2C[id].unk_3C.unk_8 =
+    D_8015F634->unk_2C[id].unk_3C.z =
         z - ( dx0 * D_8015F634->rsin( angle ) + dz0 * D_8015F634->rcos( angle ) ) / 4096;
-    D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[0].n].unk_0.unk_4 =
-        D_8015F634->unk_2C[id].unk_3C.unk_4;
-    D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[0].n].unk_0.unk_8 =
-        D_8015F634->unk_2C[id].unk_3C.unk_8;
+    D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[0].n].body.x =
+        D_8015F634->unk_2C[id].unk_3C.x;
+    D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[0].n].body.z =
+        D_8015F634->unk_2C[id].unk_3C.z;
     if ( rec->unk_10 == 0x800 ) {
-        D_8015F634->unk_2C[id].unk_3C.unk_4 = rec->unk_1A;
-        D_8015F634->unk_2C[id].unk_3C.unk_8 = rec->unk_1C;
-        D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[0].n].unk_0.unk_4 = rec->unk_1A;
-        D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[0].n].unk_0.unk_8 = rec->unk_1C;
+        D_8015F634->unk_2C[id].unk_3C.x = rec->unk_1A;
+        D_8015F634->unk_2C[id].unk_3C.z = rec->unk_1C;
+        D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[0].n].body.x = rec->unk_1A;
+        D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[0].n].body.z = rec->unk_1C;
     }
     id = rec->unk_1E;
-    D_8015F634->unk_2C[id].unk_3C.unk_4 =
+    D_8015F634->unk_2C[id].unk_3C.x =
         x - ( dx1 * D_8015F634->rcos( angle ) - dz1 * D_8015F634->rsin( angle ) ) / 4096;
-    D_8015F634->unk_2C[id].unk_3C.unk_8 =
+    D_8015F634->unk_2C[id].unk_3C.z =
         z - ( dx1 * D_8015F634->rsin( angle ) + dz1 * D_8015F634->rcos( angle ) ) / 4096;
-    D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[1].n].unk_0.unk_4 =
-        D_8015F634->unk_2C[id].unk_3C.unk_4;
-    D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[1].n].unk_0.unk_8 =
-        D_8015F634->unk_2C[id].unk_3C.unk_8;
+    D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[1].n].body.x =
+        D_8015F634->unk_2C[id].unk_3C.x;
+    D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[1].n].body.z =
+        D_8015F634->unk_2C[id].unk_3C.z;
     if ( rec->unk_10 == 0x800 ) {
-        D_8015F634->unk_2C[id].unk_3C.unk_4 = rec->unk_14;
-        D_8015F634->unk_2C[id].unk_3C.unk_8 = rec->unk_16;
-        D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[1].n].unk_0.unk_4 = rec->unk_14;
-        D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[1].n].unk_0.unk_8 = rec->unk_16;
+        D_8015F634->unk_2C[id].unk_3C.x = rec->unk_14;
+        D_8015F634->unk_2C[id].unk_3C.z = rec->unk_16;
+        D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[1].n].body.x = rec->unk_14;
+        D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[1].n].body.z = rec->unk_16;
     }
     rec->unk_10 += 0x20;
     if ( rec->unk_10 > 0x800 ) {

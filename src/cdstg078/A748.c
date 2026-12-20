@@ -151,7 +151,7 @@ point on the screen, and moves the point up by one, back down to 488 below 169
 */
 void func_80159A94( unk800D2D38_t *rec )
 {
-    fldLayer_t   *layer;
+    fldLayer_t      *layer;
 
     layer = D_8015F634->unk_1C[0];
     if ( D_8015F634->unk_10 & 0xE0000004 ) {

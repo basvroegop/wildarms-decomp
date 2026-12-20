@@ -29,8 +29,8 @@ s32 func_8015B138( void )
     s32 z;
     s32 area;
 
-    x = D_8015F634->unk_18->unk_408->unk_0.unk_4;
-    z = D_8015F634->unk_18->unk_408->unk_0.unk_8;
+    x = D_8015F634->unk_18->unk_408->body.x;
+    z = D_8015F634->unk_18->unk_408->body.z;
     if ( x >= 0x610 ) {
         area = 0;
     } else if ( x < 0x5F1 ) {
@@ -129,14 +129,14 @@ Which of three areas the party leader stands in (1..3), 0 for none
 */
 s32 func_8015B360( void )
 {
-    unk80133EBC_t *leader;
+    fldPlace_t *leader;
     s32 x;
     s32 z;
     s32 area;
 
     leader = D_8015F634->unk_18->unk_408;
-    x = leader->unk_0.unk_4;
-    z = leader->unk_0.unk_8;
+    x = leader->body.x;
+    z = leader->body.z;
     area = 0;
     if ( x >= 0x849 && x <= 0x867 && z >= 0x3F1 && z <= 0x41F ) {
         area = 1;
@@ -172,7 +172,7 @@ void func_8015B444( void )
 {
     UnkActor_8003ADE8 *actor;
 
-    if ( D_8015F634->unk_18->unk_408->unk_28 != 0 ) {
+    if ( D_8015F634->unk_18->unk_408->touched != 0 ) {
         func_8015B3FC( 0x1E0 );
     }
     actor = &D_8015F634->unk_2C[func_8015B194( D_8015F634->unk_44->unk_0[1].n )];
@@ -309,7 +309,7 @@ void func_8015B7F0( void )
         }
         if ( x == spots[i].unk_0 && z == spots[i].unk_2 ) {
             for ( k = 0; k < count; k++ ) {
-                ifc->unk_18->unk_E4[ifc->unk_18->unk_8.unk_0[k]].unk_0.unk_26 = spots[i].unk_4;
+                ifc->unk_18->unk_E4[ifc->unk_18->unk_8.unk_0[k]].body.layer = spots[i].unk_4;
                 ifc->unk_18->unk_410->unk_24 = ifc->unk_1C[spots[i].unk_4 / 2];
             }
             return;
@@ -410,10 +410,10 @@ void func_8015BA38( void )
 {
     UnkActor_8003ADE8 *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->unk_28 - 1];
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
     actor->unk_8E = -1;
     actor->unk_90 |= 0x40000000;
-    actor->unk_3C.unk_20 = D_8015F634->unk_18->unk_410->unk_0;
+    actor->unk_3C.dir = D_8015F634->unk_18->unk_410->unk_0;
 }
 
 /*

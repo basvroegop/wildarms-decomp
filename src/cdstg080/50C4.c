@@ -241,7 +241,7 @@ colour), 16 apart in a row at the top left of the map on the screen
 void func_801547EC( s32 n )
 {
     unk800D2D38_t   *rec;
-    fldLayer_t   *layer;
+    fldLayer_t      *layer;
     s32             count;
     s32             i;
 
@@ -375,8 +375,8 @@ void func_80154B08( s32 n )
             rec->unk_0 = NULL;
             rec->unk_10 = count + 4;
             actor = func_80154AAC( count + 4 );
-            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.unk_4;
-            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.unk_8;
+            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.x;
+            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.z;
             count++;
         }
     }
@@ -397,10 +397,10 @@ void func_80154BE0( unk800D2D38_t *rec )
 
     actor = func_80154AAC( rec->unk_10 );
     if ( D_8015F634->unk_44->unk_0[0].n == 0 ) {
-        D_8015F634->unk_2C[actor].unk_3C.unk_8 =
+        D_8015F634->unk_2C[actor].unk_3C.z =
             rec->unk_C + D_8015F634->rcos( D_80158034 ) / 1024;
     } else {
-        D_8015F634->unk_2C[actor].unk_3C.unk_8 =
+        D_8015F634->unk_2C[actor].unk_3C.z =
             rec->unk_C + D_8015F634->rcos( D_80158034 ) / 512;
     }
 }

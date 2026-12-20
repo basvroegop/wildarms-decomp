@@ -485,7 +485,7 @@ void func_801598CC( void )
     actor = D_8015F634->unk_2C;
     for ( i = 0; i < D_8015F634->unk_28; i++, actor++ ) {
         if ( actor->unk_4->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
-            D_8015F634->unk_2C[i].unk_3C.unk_8 += 64;
+            D_8015F634->unk_2C[i].unk_3C.z += 64;
         }
     }
 }
