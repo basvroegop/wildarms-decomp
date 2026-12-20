@@ -172,7 +172,7 @@ void Gfx_SetView( view_t *view )
     trans.vy = view->trans.vy;
     trans.vz = view->trans.vz - D_800D2EE8;
     RotMatrix( &view->rot, &view->matrix );
-    if ( D_800D2FB4 & 0x80 ) {
+    if ( D_800D2FB4 & WORLDF_FLYING ) {
         ScaleMatrix( &view->matrix, &D_800C7640 );
     } else {
         ScaleMatrix( &view->matrix, &view->scale );
@@ -339,7 +339,7 @@ void func_8002198C( void )
             func_8002B670();
             func_8002FAA8();
         }
-        func_80030A14( 0 );
+        Fld_Init( 0 );
         switch ( D_800D2C5E ) {
         case 1:
             func_800A73A0();
@@ -371,14 +371,14 @@ void func_8002198C( void )
             D_800D2D50 = 98;
         }
         func_8003000C();
-        func_80030A14( 1 );
+        Fld_Init( 1 );
         func_8004A9F8();
         if ( D_800D2DD0 & 2 ) {
             func_800248B8();
             func_800248CC();
         }
         Fld_InitLayers();
-        func_8003AA14();
+        Fld_PlaceActors();
         func_8003E324( 0 );
         func_8002F250();
         func_8002F8F4();
@@ -541,7 +541,7 @@ void main( void )
                 } else if ( D_800D2C38 < 4 ) {
                     if ( D_800D2FB4 ) {
                         D_800D2FD8 = ( ( ( D_80133DD8.unk_408->unk_0.unk_4
-                                           - D_80133DD8.unk_410->unk_24->scrollX ) & 0xFFF )
+                                           - D_80133DD8.unk_410->unk_24->scrollX ) & FLD_WORLD_MASK )
                                        - D_800D3064 / 2 ) * D_800D2C48;
                     } else {
                         D_800D2FD8 = ( D_80133DD8.unk_408->unk_0.unk_4
@@ -558,11 +558,11 @@ void main( void )
                     pad = func_80038778( pad );
                     D_800D2C94 = Fld_GetRect( D_800D2FC0 )->unk_19;
                     pad = Fld_UpdateLayers( pad );
-                    pad = func_8003DCF4( pad );
+                    pad = Fld_RunActors( pad );
                     pad = func_80068F20( pad );
                     Fld_AddLayers( ot, D_80104F00.unk_8 );
-                    func_8003E2AC( ot[1], D_80104F00.unk_8 );
-                    func_80038D70( ot, D_80104F00.unk_8 );
+                    Fld_RunDrawActors( ot[1], D_80104F00.unk_8 );
+                    Fld_Frame( ot, D_80104F00.unk_8 );
                     func_80069128( ot, D_80104F00.unk_8 );
                     func_8002FD50( ot, D_80104F00.unk_8 );
                 }
@@ -645,7 +645,7 @@ void func_80022684( u_long *ot, void *prim )
         if ( !( D_800D2C50 & 0x60000000 ) ) {
             id = 0;
             if ( pos->unk_28 != 0 ) {
-                id = func_8003ADE8( pos->unk_28 - 1 )->unk_4->unk_A;
+                id = Fld_GetActor( pos->unk_28 - 1 )->unk_4->unk_A;
             }
             prim = func_800647A0( 0, 12, ot, prim, "%2d (%04X,%04X)%2d %3d(%3d)\n",
                                   D_800D2FB4 ? D_800D2FB6 : D_800D2FC0, pos->unk_0.unk_4, pos->unk_0.unk_8,

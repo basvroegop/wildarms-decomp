@@ -190,7 +190,7 @@ void func_80024C40( s32 flag )
         func_80063058();
         func_80024024();
         func_8002423C();
-        func_80038DF4( &D_80133DD8, 0, 0 );
+        Fld_PickLeaderAnim( &D_80133DD8, 0, 0 );
         Fld_InitLayerPrims();
         if ( D_80120280[1].flags & LAYERF_WINDOWS ) {
             Fld_RedrawWindows( &D_80120280[1] );
@@ -858,7 +858,7 @@ void Gfx_ResetView( view_t *view )
     if ( D_800D2C50 & 0x40000000 ) {
         return;
     }
-    if ( D_800D2FB4 & 0x80 ) {
+    if ( D_800D2FB4 & WORLDF_FLYING ) {
         view->rot.vx = D_800D2D9C[0] / 2;
         view->trans.vz = D_800D2D9C[1] / 2 + 184;
     }
@@ -1216,12 +1216,12 @@ void Fld_PlaceLayer( fldLayer_t *rec )
     rec->driftX = Fld_GetRect( D_800D2FC0 )->unk_10;
     rec->driftY = Fld_GetRect( D_800D2FC0 )->unk_11;
     if ( D_800D2FB4 ) {
-        if ( D_800D2FB4 & 0x80 ) {
-            rec->scrollX = ( D_80133DD8.unk_408->unk_0.unk_4 - D_800D3064 / 2 ) & 0xFFF;
-            rec->scrollY = ( D_80133DD8.unk_408->unk_0.unk_8 - D_800D3066 / 2 - 80 ) & 0xFFF;
+        if ( D_800D2FB4 & WORLDF_FLYING ) {
+            rec->scrollX = ( D_80133DD8.unk_408->unk_0.unk_4 - D_800D3064 / 2 ) & FLD_WORLD_MASK;
+            rec->scrollY = ( D_80133DD8.unk_408->unk_0.unk_8 - D_800D3066 / 2 - 80 ) & FLD_WORLD_MASK;
         } else {
-            rec->scrollX = ( D_80133DD8.unk_408->unk_0.unk_4 - D_800D3064 / 2 ) & 0xFFF;
-            rec->scrollY = ( D_80133DD8.unk_408->unk_0.unk_8 - D_800D3066 / 2 - 16 ) & 0xFFF;
+            rec->scrollX = ( D_80133DD8.unk_408->unk_0.unk_4 - D_800D3064 / 2 ) & FLD_WORLD_MASK;
+            rec->scrollY = ( D_80133DD8.unk_408->unk_0.unk_8 - D_800D3066 / 2 - 16 ) & FLD_WORLD_MASK;
         }
     } else {
         rec->scrollX = D_80133DD8.unk_408->unk_0.unk_4 - D_800D3064 / 2;
@@ -1634,8 +1634,8 @@ void Fld_DrawLayer( fldLayer_t *rec, s32 buf, u32 n )
         half = 0;
         x0 = rec->tileX;
         y = rec->tileY;
-        cols = rec->fineX ? 21 : 20;
-        rows = rec->fineY ? 15 : 14;
+        cols = rec->fineX ? FLD_VIEW_COLS + 1 : FLD_VIEW_COLS;
+        rows = rec->fineY ? FLD_VIEW_ROWS + 1 : FLD_VIEW_ROWS;
         size = Gfx_IsViewMoved( rec->view ) ? 15 : 16;
     }
     if ( wrapX ) {
@@ -1655,10 +1655,10 @@ void Fld_DrawLayer( fldLayer_t *rec, s32 buf, u32 n )
         }
     }
     for ( row = 0; row < rows; row++, y++ ) {
-        p0 = &pts[row * 22] + half * 11;
+        p0 = &pts[row * FLD_GRID_COLS] + half * 11;
         p1 = p0 + 1;
-        p2 = p0 + 22;
-        p3 = p0 + 23;
+        p2 = p0 + FLD_GRID_COLS;
+        p3 = p0 + FLD_GRID_COLS + 1;
         ofs = ( wrapY && y >= wrapY ? ( y = startY ) : y ) * rec->cols;
         x = x0;
         for ( col = 0; col < cols; col++, x++, p0++, p1++, p2++, p3++ ) {
@@ -1873,8 +1873,8 @@ void Fld_DrawLayerGlow( fldLayer_t *rec, s32 buf, u32 n )
     } else {
         z = 0;
         half = 0;
-        cols = rec->fineX ? 21 : 20;
-        rows = rec->fineY ? 15 : 14;
+        cols = rec->fineX ? FLD_VIEW_COLS + 1 : FLD_VIEW_COLS;
+        rows = rec->fineY ? FLD_VIEW_ROWS + 1 : FLD_VIEW_ROWS;
         size = Gfx_IsViewMoved( rec->view ) ? 15 : 16;
     }
     if ( rec->flags & LAYERF_WINDOW0 ) {
@@ -1883,10 +1883,10 @@ void Fld_DrawLayerGlow( fldLayer_t *rec, s32 buf, u32 n )
         y = rec->tileY;
     }
     for ( row = 0; row < rows; row++, y++ ) {
-        p0 = &pts[row * 22] + half * 11;
+        p0 = &pts[row * FLD_GRID_COLS] + half * 11;
         p1 = p0 + 1;
-        p2 = p0 + 22;
-        p3 = p0 + 23;
+        p2 = p0 + FLD_GRID_COLS;
+        p3 = p0 + FLD_GRID_COLS + 1;
         if ( rec->flags & LAYERF_WINDOW0 ) {
             x = win->unk_0;
         } else {
@@ -2110,7 +2110,7 @@ void Fld_DrawWorldLayer( fldLayer_t *rec, s32 buf, s32 layer )
     g = D_8011FB28.unk_A;
     b = D_8011FB28.unk_E;
     y = rec->tileY;
-    masked = D_800D2FB4 & 0x80;
+    masked = D_800D2FB4 & WORLDF_FLYING;
     map = rec->cells;
     tiles = rec->tiles;
     pts = rec->gridXY;
@@ -2257,7 +2257,7 @@ void Fld_ProjectLayer( fldLayer_t *rec, s32 index )
     sxy = rec->gridXY;
     v = rec->grid->pts;
     if ( D_800D2FB4 ) {
-        if ( D_800D2FB4 & 0x80 ) {
+        if ( D_800D2FB4 & WORLDF_FLYING ) {
             w = D_800D2C70;
             h = D_800D2C78 + 1;
             x0 = -D_800D3064 / 2 - rec->fineX;
@@ -2755,13 +2755,13 @@ void func_8002B6A4( unkActorAnim_t *rec )
 
 /*
 ================
-func_8002B6B4
+Fld_InitAnim
 
 Sets rec up from resource id: the four sections (none while arg2 < 0), flags with bit 0 cleared,
 arg3 and 0x2000 set
 ================
 */
-void func_8002B6B4( unkActorAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 arg5 )
+void Fld_InitAnim( unkActorAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 arg5 )
 {
     unkRes4_t *res;
 
@@ -3772,7 +3772,7 @@ void func_8002EC48( u_long *ot, s32 buf )
     }
     if ( D_80133DD8.unk_410->unk_F2 == 0 && D_800D2EBE != 0 ) {
         if ( D_800D2EBE > 0 ) {
-            D_800D2EBC = Menu_DrawText( (u8 *)D_80018198[func_8003ADE8( D_800D2EBE - 1 )->unk_4->unk_6], 320,
+            D_800D2EBC = Menu_DrawText( (u8 *)D_80018198[Fld_GetActor( D_800D2EBE - 1 )->unk_4->unk_6], 320,
                                         500, 15, 0, D_800D2558 | 0x300 );
             D_800D2EBE = -D_800D2EBE;
         }

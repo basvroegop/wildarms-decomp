@@ -55,8 +55,8 @@ extern RECT             *D_800D2F90;        // the text box's panel rects (func_
 extern s32              D_800D2F9C;         // the text box's colour flags
 extern s32              D_800D2FB8;
 // read only by this unit's C so far (owners open: .sbss commons)
-extern s16              D_800D2C4C;         // set to 1 by func_8004BB0C
-extern s16              D_800D2C6A;         // the screen's columns + 1 (func_8004BB0C)
+extern s16              D_800D2C4C;         // set to 1 by Fld_SetViewSize
+extern s16              D_800D2C6A;         // the screen's columns + 1 (Fld_SetViewSize)
 extern s16              D_800D2C72;         // its rows + 1
 extern s16              D_800D3052;         // its columns
 extern s16              D_800D2E5C;         // the menu func_8004EAF0 opens
@@ -223,15 +223,15 @@ s32  func_8004A964( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 );
 void func_8004A9F8( void );
 s32  func_8004AA24( unk80133EBC_t *rec );
 void func_8004AA90( unkGame_t *game, s32 kind );
-s32  func_8004AB98( unkGame_t *game, s32 v, s32 *p ); // a step of func_800374A0's chain
-void func_8004BB0C( s32 flags );
+s32  func_8004AB98( unkGame_t *game, s32 v, s32 *p ); // a step of Fld_RunPlayer's chain
+void Fld_SetViewSize( s32 flags );
 void func_8004BBC4( void );
 void func_8004BBE4( void );
 void func_8004BD4C( void );
 void func_8004BF6C( void );
 s32  func_8004BFCC( void );
 void func_8004C0BC( void );
-s32  func_8004C140( void );     // an actor id for func_8003ADE8 (the callers do not sign-extend)
+s32  func_8004C140( void );     // an actor id for Fld_GetActor (the callers do not sign-extend)
 s32  func_8004C34C( void );
 s32  func_8004C41C( void );
 s32  func_8004C660( s32 op );

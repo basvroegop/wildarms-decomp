@@ -216,7 +216,7 @@ s32 func_80157C84( void )
 ================
 func_80157CB8
 
-Behaviour of an actor (main's func_8003D060 runs the program with it): state 0 waits for the
+Behaviour of an actor (main's Fld_UpdateActors runs the program with it): state 0 waits for the
 party leader (func_80157C84) inside its extent; state 1 waits 32 frames; state 2 shakes it
 about its place for 32 frames (D_80158700), then makes it fall (state 8, scale 1, grey 128,
 animation resource 400 + unk_6 / 100) and sets main's flags 0x1040009

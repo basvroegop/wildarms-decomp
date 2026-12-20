@@ -175,7 +175,7 @@ void func_8006062C( menuWindow_t *win )
             win->panel.rect.h = 176;
             for ( i = 0; i < 15; i++ ) {
                 if ( ( func_80050E4C( i + 460 ) || ( D_800D2C4E & 0x22 ) )
-                     && D_800186CC[i].unk_1 == ( D_800D2FB4 & 0x7F ) - 1 ) {
+                     && D_800186CC[i].unk_1 == ( D_800D2FB4 & WORLD_MAP_MASK ) - 1 ) {
                     D_8010E6C0[PAGE_LIST_FIRST + count] = D_800186CC[i].unk_0;
                     D_80104E00[PAGE_LIST_FIRST + count] = i + 1;
                     count++;

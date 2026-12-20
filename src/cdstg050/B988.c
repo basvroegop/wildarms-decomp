@@ -111,7 +111,7 @@ the leader stays inside); then the animation of unk_6 for 300 frames (state 2): 
 inside sets 0x8000000 (and 0x2000000 with func_8015AB54) and restarts the 300, the time
 running out plays entry 26 of resource 402 (state 3); once that has played to the end, or
 the actor is turned off in state 2, back to state 0 with the animation of unk_4. argv is the
-actor (main's func_8003D060 runs the program with it); retail keeps both the argument and the
+actor (main's Fld_UpdateActors runs the program with it); retail keeps both the argument and the
 typed local in registers (a copy at the start), which the cast to a local gives
 ================
 */

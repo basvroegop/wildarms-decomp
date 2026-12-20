@@ -6,16 +6,16 @@
 #include "common.h"
 #include "main/281D4.h"
 
-// the 0x80-byte records at D_8012DEA8 (placeholder names, R7): func_800426A0 fills a free one
-// and runs the init handler of its kind (D_800C7EA4), func_800427B8 the update handler of each
+// the 0x80-byte records at D_8012DEA8 (placeholder names, R7): Fld_SpawnEffect fills a free one
+// and runs the init handler of its kind (D_800C7EA4), Fld_RunEffects the update handler of each
 // used one. They start with an animation record: the handlers pass the record itself to
-// func_8002B6B4 (func_8003E3BC, func_8004039C, func_80040B0C), and a body at +0x30
+// Fld_InitAnim (func_8003E3BC, func_8004039C, func_80040B0C), and a body at +0x30
 typedef struct unk8012DEA8_s {
     unkActorAnim_t  unk_0;
     unk80133EBC_t   unk_30;     // its place, a record like the party's (its unk_28: 1 + the
-                                // actor func_80040D98 hits): func_8004088C takes unk_0 as a
+                                // actor func_80040D98 hits): Fld_PlaceAnim takes unk_0 as a
                                 // body; unk_0.unk_26 the layer (func_800409CC: the leader's),
-                                // unk_0.unk_20 set by func_800426A0
+                                // unk_0.unk_20 set by Fld_SpawnEffect
     s32             unk_60;     // kind, 0 for a free record
     s32             unk_64;
     s32             unk_68;
@@ -26,8 +26,8 @@ typedef struct unk8012DEA8_s {
     s32             unk_7C;
 } unk8012DEA8_t;
 
-// a kind's handlers in D_800C7EA4: unk_0 gets func_800426A0's arg1, arg2 (func_8004039C passes
-// them on to func_8002B6B4), unk_4 runs each frame (func_800427B8)
+// a kind's handlers in D_800C7EA4: unk_0 gets Fld_SpawnEffect's arg1, arg2 (func_8004039C passes
+// them on to Fld_InitAnim), unk_4 runs each frame (Fld_RunEffects)
 typedef struct {
     void    (*unk_0)( unk8012DEA8_t *rec, s32 id, s32 arg2 );
     void    (*unk_4)( unk8012DEA8_t *rec );
@@ -48,7 +48,7 @@ extern s8   D_800C7F5C[6];
 extern u8   D_800C7F64[8];          // func_80042D68: the attribute in mode 0 of D_801341E8
 
 // this unit's .sdata
-extern s32  D_800D261C;             // frames counted by func_800427B8 (also read by 1EEF4)
+extern s32  D_800D261C;             // frames counted by Fld_RunEffects (also read by 1EEF4)
 
 // .sbss commons this unit reaches through $gp (defined here)
 extern s32  D_800D2CBC;             // set by func_8003E324
@@ -87,7 +87,7 @@ void func_8003FA70( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_80040030( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_8004039C( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_80040C64( unk8012DEA8_t *rec, s32 id, s32 arg2 );
-void func_8004088C( unkActorAnim_t *anim, unkActorBody_t *body, fldLayer_t *layer );
+void Fld_PlaceAnim( unkActorAnim_t *anim, unkActorBody_t *body, fldLayer_t *layer );
 void func_80040910( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_800409CC( unk8012DEA8_t *rec );
 void func_80040B0C( unk8012DEA8_t *rec, s32 id, s32 arg2 );
@@ -99,10 +99,10 @@ void func_80042230( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_800422DC( unk8012DEA8_t *rec );
 void func_80042400( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_80042550( unk8012DEA8_t *rec );
-s32  func_800426A0( s32 kind, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
+s32  Fld_SpawnEffect( s32 kind, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                     s32 arg7, s32 arg8 );   // index of the record it fills, or -1; arg1,
                                             // arg2 go to the kind's init handler
-void func_800427B8( void );        // the records' frame
+void Fld_RunEffects( void );        // the records' frame
 s32  func_80042870( s32 kind );    // records of kind in D_8012DEA8
 void func_800428A8( s32 kind );    // frees them
 void func_800428E0( unkActorBody_t *body, UnkActor_8003ADE8 *actor, s32 kind );   // body is

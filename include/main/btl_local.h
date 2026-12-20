@@ -602,7 +602,7 @@ typedef struct {
 
 // The 0x3C-byte model at +0x50 of a D_800D2C60 record: func_800761D4 and func_80076714 (6491C)
 // take its address, and func_800761D4 reaches +0x3B through it. Its file has the four sections
-// of an actor's animation (game_state.h, as 13CAC's func_8002B6B4 opens them)
+// of an actor's animation (game_state.h, as 13CAC's Fld_InitAnim opens them)
 typedef struct {
     u_long              *unk_0;         /* a file of func_8006760C (func_80067D60, 55710) */
     unkActorAnimEntry_t *unk_4;         /* section 0, 16 bytes past the file's header plus the */

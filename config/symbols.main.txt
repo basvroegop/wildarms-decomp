@@ -1342,6 +1342,36 @@ Fld_StepViewMotion = 0x8002B368; // type:func
 Fld_SetCullBounds = 0x80022BB8; // type:func
 Gfx_SetScreenOffset = 0x80022D28; // type:func
 Fld_ScrollView = 0x800365D8; // type:func
+// the field's actors (281D4), the player and the field's frame (1EEF4), the field effects (2D704)
+// and the view size (33EE8)
+Fld_PickLeaderAnim = 0x80038DF4; // type:func
+Fld_MoveActor = 0x80039C84; // type:func
+Fld_FaceActor = 0x80039E78; // type:func
+Fld_SetupActor = 0x8003A290; // type:func
+Fld_SetupActorKind = 0x8003A754; // type:func
+Fld_PlaceActors = 0x8003AA14; // type:func
+Fld_GetActor = 0x8003ADE8; // type:func
+Fld_SetActorAnim = 0x8003B270; // type:func
+Fld_PlaceActor = 0x8003B5F0; // type:func
+Fld_ActorWander = 0x8003BC4C; // type:func
+Fld_Direction8 = 0x8003C320; // type:func
+Fld_UpdateActors = 0x8003D060; // type:func
+Fld_RunActors = 0x8003DCF4; // type:func
+Fld_DrawActors = 0x8003DD70; // type:func
+Fld_RunDrawActors = 0x8003E2AC; // type:func
+Fld_Init = 0x80030A14; // type:func
+Fld_SetLeader = 0x80030568; // type:func
+Fld_StepLeaderScript = 0x80031010; // type:func
+Fld_StepLeader = 0x800356FC; // type:func
+Fld_MoveLeader = 0x80036AFC; // type:func
+Fld_RunPlayer = 0x800374A0; // type:func
+Fld_RunFrame = 0x800387CC; // type:func
+Fld_Frame = 0x80038D70; // type:func
+Fld_PlaceAnim = 0x8004088C; // type:func
+Fld_SpawnEffect = 0x800426A0; // type:func
+Fld_RunEffects = 0x800427B8; // type:func
+Fld_SetViewSize = 0x8004BB0C; // type:func
+Fld_InitAnim = 0x8002B6B4; // type:func
 
 // ===== Game tables (unattributed rodata, still asm) =====
 // Sizes, so that the asm functions address members as symbol + offset.

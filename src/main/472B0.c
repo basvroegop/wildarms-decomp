@@ -376,7 +376,7 @@ s32 func_800588A4( menuWindow_t *win )
         break;
     case -1:
         if ( D_80133DD8.unk_408->unk_28 != 0 ) {
-            actor = func_8003ADE8( D_80133DD8.unk_408->unk_28 - 1 );
+            actor = Fld_GetActor( D_80133DD8.unk_408->unk_28 - 1 );
             if ( actor->unk_90 & 0x800000 ) {
                 actor->unk_64 = 1;
                 func_800500F4( actor->unk_4->unk_A, 0x1E4, actor );

@@ -62,7 +62,7 @@ func_80059A3C
 Runs the party menu for one frame (the twin of 472B0's Menu_RunMainMenu for the record D_800D2E0C):
 state 0 opens the n party windows (three in the flag-0x1F7 case, else the party size) on pad
 0x8000000, placed by the party size; state 1 hands the pad to the active window, picks the
-character (func_80030568) or cancels, and moves the cursor with 0x4000/0x8000. Returns the pad
+character (Fld_SetLeader) or cancels, and moves the cursor with 0x4000/0x8000. Returns the pad
 bits left over
 ================
 */
@@ -136,7 +136,7 @@ s32 func_80059A3C( s32 pad )
                         } else {
                             func_800641E0( 1 );
                             D_8010DFB8.unk_12C = D_800D2D00[D_800D2C6C->unk_2];
-                            func_80030568( D_800D2D00[D_800D2C6C->unk_2] );
+                            Fld_SetLeader( D_800D2D00[D_800D2C6C->unk_2] );
                             pad &= ~0x28200000;
                         }
                     } else {

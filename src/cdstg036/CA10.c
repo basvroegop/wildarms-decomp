@@ -242,7 +242,7 @@ void func_8015C21C( s32 n, UnkActor_8003ADE8 *actor )
 func_8015C4DC
 
 Behaviour of an actor: cdstg050's func_8015ABA0 with main's flags 0x1040011 and entry 21 of
-resource 402 in state 3. argv is the actor (main's func_8003D060 runs the program with it);
+resource 402 in state 3. argv is the actor (main's Fld_UpdateActors runs the program with it);
 retail keeps both the argument and the typed local in registers (a copy at the start), which
 the cast to a local gives
 ================
@@ -340,7 +340,7 @@ void func_8015C4DC( s32 n, char **argv )
 ================
 func_8015CA00
 
-Behaviour of an actor (main's func_8003D060 runs the program with it): state 0 waits for the
+Behaviour of an actor (main's Fld_UpdateActors runs the program with it): state 0 waits for the
 party leader (func_8015C1D0) inside its extent; state 1 waits 32 frames; state 2 shakes it
 about its place for 32 frames (D_8015D7CC), then makes it fall (state 8, scale 1, grey 128,
 animation resource 400 + unk_6 / 100) and sets main's flags 0x104000E

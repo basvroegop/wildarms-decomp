@@ -14,12 +14,12 @@
    D_8012D288[unk_24 - 1] (placeholder names, R7) */
 typedef struct {
     s16 unk_0;                      // 0x2E, 0x19 (Fld_InitLayers); the tile the window centres
-    s16 unk_2;                      // 0x17, 0x2B; on (func_8003AA14)
+    s16 unk_2;                      // 0x17, 0x2B; on (Fld_PlaceActors)
     s16 unk_4;                      // width in 16-pixel units (Fld_SetCullBounds)
     s16 unk_6;                      // height in 16-pixel units
     s16 unk_8;                      // x, 0..223 on page 5
     s16 unk_A;                      // y, 8..167 on page 5
-    s16 unk_C;                      // the view's offset into it (func_8003DD70)
+    s16 unk_C;                      // the view's offset into it (Fld_DrawActors)
     s16 unk_E;
     u8  unk_10[0x4];
 } unk8012D288_t;
@@ -41,7 +41,7 @@ struct unk8012D0B0_t {
     DR_MODE unk_34[2];              // its blend mode unk_2, per frame buffer (func_8002DCFC)
 };
 
-/* A resource of four sections (func_8002B6B4): their offsets from unk_10, then the data
+/* A resource of four sections (Fld_InitAnim): their offsets from unk_10, then the data
    (placeholder names, R7) */
 typedef struct {
     s32 unk_0[4];
@@ -240,7 +240,7 @@ void Fld_StepViewMotion( void );
 void func_8002B510( void );
 void func_8002B670( void );
 void func_8002B6A4( unkActorAnim_t *rec );
-void func_8002B6B4( unkActorAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 arg5 );
+void Fld_InitAnim( unkActorAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 arg5 );
 void func_8002B7AC( void );
 s32  func_8002B7E8( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
                     view_t *view );

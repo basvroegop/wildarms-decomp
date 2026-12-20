@@ -13,7 +13,7 @@
 // member of the same object
 typedef struct {
     u32     unk_0;                  // VSyncs; unsigned: its readers shift and divide it with
-                                    // srl/divu (func_800374A0, 2D704's func_8003E754, func_800A8D44)
+                                    // srl/divu (Fld_RunPlayer, 2D704's func_8003E754, func_800A8D44)
     u8      unk_4[0x4];
     u32     unk_8;                  // VSyncs since the main loop last took them; the type of
                                     // unk_0: func_8002298C (11D28) clears both in one chained
@@ -116,7 +116,7 @@ extern u_long           D_80114E40[2][250];         // func_80022684's primitive
 
 // main()'s OTs (decision F): a local array u_long *ot[5] of main, which it fills each frame with
 // ClearOTagR and hands to the draw functions as u_long **ot with the buffer buf (Fld_AddLayers,
-// func_80038D70, func_80069128, func_8002FD50, func_800A7128, func_8002D518): [0] and [2] OTs of
+// Fld_Frame, func_80069128, func_8002FD50, func_800A7128, func_8002D518): [0] and [2] OTs of
 // 0x800 entries (the second at D_8011BAA0), [1] and [3] of 0x200 (the second at D_80116698), [4]
 // the 10 entries of D_80117A48 for the buffer (55710's func_80066BBC draws into it). guess: 5
 // words; main writes words 0..4, and the word after them is the frame's padding either way

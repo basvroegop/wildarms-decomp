@@ -10,7 +10,7 @@
 #include "main/main.h"
 
 // BUG: this unit was compiled against the loose field D_800D2E0A (the field unk_6 of the menu
-// record D_800D2E04), not the record (decision N in AGENTS.md): func_80036AFC reads it as a
+// record D_800D2E04), not the record (decision N in AGENTS.md): Fld_MoveLeader reads it as a
 // scalar of its own (with the struct member: 164 words off and 8 bytes longer)
 extern s16              D_800D2E0A;     // RULE-EXCEPTION: R2, decision N (see above)
 
@@ -20,7 +20,7 @@ extern s16              D_800D2E0A;     // RULE-EXCEPTION: R2, decision N (see a
 // other source (frame 48, 98 words off), though it too reaches D_80117A34/38 from one register
 extern s32              D_80117A38[];   // RULE-EXCEPTION: R2, decision R
 // BUG: 2D704's ground value, declared here as a larger object of unknown size (decision R), as in
-// 33EE8: func_800356FC keeps its address in a register over each probe pair, which GCC 2.7 does
+// 33EE8: Fld_StepLeader keeps its address in a register over each probe pair, which GCC 2.7 does
 // only for an object that is not small data; 2D704 reaches the same u16 through $gp
 extern u16              D_800D3048[];   // RULE-EXCEPTION: R2, decision R
 
@@ -76,7 +76,7 @@ void func_8002FB14( s32 n )
             for ( rec = D_800D2D38, i = 0; i < 32; i++, rec++ ) {
                 if ( rec->unk_0 != NULL && ( rec->unk_0->unk_16 & 0x1000 ) ) {
                     rec->unk_0->unk_16 &= ~0x1000;
-                    func_8002B6B4( rec->unk_0, rec->unk_0->unk_10, rec->unk_0->unk_14,
+                    Fld_InitAnim( rec->unk_0, rec->unk_0->unk_10, rec->unk_0->unk_14,
                                    rec->unk_0->unk_16 & 1, rec->unk_0->unk_16, 0 );
                 }
             }
@@ -163,7 +163,7 @@ void func_8002FD50( u_long **ot, s32 buf )
                 }
                 if ( rec->unk_0->unk_16 & 0x1000 ) {
                     rec->unk_0->unk_16 &= ~0x1000;
-                    func_8002B6B4( rec->unk_0, rec->unk_0->unk_10, rec->unk_0->unk_14,
+                    Fld_InitAnim( rec->unk_0, rec->unk_0->unk_10, rec->unk_0->unk_14,
                                    rec->unk_0->unk_16 & 1, rec->unk_0->unk_16, 0 );
                 }
                 if ( D_800D2C50 & 0x20000004 ) {
@@ -369,14 +369,14 @@ s32 func_8003050C( s32 id )
 
 /*
 ================
-func_80030568
+Fld_SetLeader
 
 Makes character id the party leader. When id is in the party it moves to the front and the
 leader's place and animation pass to it; otherwise the party is formed again from id and the
 characters with a D_80133DD8.unk_43A entry, and the leader starts where id's record stands
 ================
 */
-void func_80030568( s32 id )
+void Fld_SetLeader( s32 id )
 {
     s32 list[3];
     s32 layer;
@@ -418,7 +418,7 @@ void func_80030568( s32 id )
         D_80133DD8.unk_408->unk_28 = a28;
         D_80133DD8.unk_408->unk_2C = a2C;
         D_80133DD8.unk_408->unk_2A = a2A;
-        func_8002B6B4( &D_80133DD8.unk_410->unk_28, 0x68, 0, 0, 8, 0 );
+        Fld_InitAnim( &D_80133DD8.unk_410->unk_28, 0x68, 0, 0, 8, 0 );
         return;
     }
     i = 0;
@@ -495,13 +495,13 @@ void func_800309A0( s32 n )
 
 /*
 ================
-func_80030A14
+Fld_Init
 
 Sets up the field state: mode 0 for a new party (from the map's header when D_800D2DE0 is set),
 then the characters' places; otherwise the player record, the leader's trail and the animations
 ================
 */
-void func_80030A14( s32 mode )
+void Fld_Init( s32 mode )
 {
     unkGame_t       *game;
     unk801341E8_t   *pl;
@@ -595,12 +595,12 @@ void func_80030A14( s32 mode )
             D_8012CCD8[i] = 0;
         }
         D_800D3038 = -1;
-        func_80030568( game->unk_8.unk_0[0] );
-        func_8002B6B4( &pl->unk_28, 0x68, 0, 0, 8, 0 );
+        Fld_SetLeader( game->unk_8.unk_0[0] );
+        Fld_InitAnim( &pl->unk_28, 0x68, 0, 0, 8, 0 );
         pl->unk_28.unk_1E = pl->unk_28.unk_1F = pl->unk_28.unk_20 = 0x80;
-        func_8002B6B4( &D_800E1110, 0x25A, 0, 0, 0x10A, 0 );
+        Fld_InitAnim( &D_800E1110, 0x25A, 0, 0, 0x10A, 0 );
         D_800E1110.unk_1E = D_800E1110.unk_1F = D_800E1110.unk_20 = 0x80;
-        func_8002B6B4( &D_800E05C0, 0x25A, 0, 0, 0x10A, 0 );
+        Fld_InitAnim( &D_800E05C0, 0x25A, 0, 0, 0x10A, 0 );
         D_800E05C0.unk_1E = D_800E05C0.unk_1F = D_800E05C0.unk_20 = 0x80;
         D_800D302C = -1;
         D_800D3030 = -1;
@@ -694,14 +694,14 @@ s32 func_80030FE0( void )
 
 /*
 ================
-func_80031010
+Fld_StepLeaderScript
 
 Steps the party leader's script (D_8012F9F8): each step is two bytes, a direction and its
 frames; 0xFD flips the leader's flag 0x4, 0xF0 sets the player's unk_7E, 0xFE loops and 0xFF
 ends it. Returns the step's low nibble
 ================
 */
-s32 func_80031010( unkGame_t *game, s32 v )
+s32 Fld_StepLeaderScript( unkGame_t *game, s32 v )
 {
     unk8012F9F8_t   *rec;
     unk80133EBC_t   *pos;
@@ -744,7 +744,7 @@ s32 func_80031010( unkGame_t *game, s32 v )
 func_80031188
 
 Turns the party leader towards the target place D_8011FB08: every 30 frames the D_800C7724
-direction of func_8003C320 to it, kept in between; without a place (x or z 0) the leader loses
+direction of Fld_Direction8 to it, kept in between; without a place (x or z 0) the leader loses
 flags 0x1100 and keeps dir
 ================
 */
@@ -761,7 +761,7 @@ s32 func_80031188( unkGame_t *game, s32 dir )
     } else if ( D_8011FB08.unk_8 == 0 && D_8011FB08.unk_A == 0 ) {
         pos->unk_0.unk_0 &= ~0x1100;
     } else {
-        dir = D_800C7724[func_8003C320( pos->unk_0.unk_4 - D_8011FB08.unk_C,
+        dir = D_800C7724[Fld_Direction8( pos->unk_0.unk_4 - D_8011FB08.unk_C,
                                         pos->unk_0.unk_8 - D_8011FB08.unk_E )];
         D_8011FB08.unk_0 = 30;
         D_8011FB08.unk_4 = dir;
@@ -818,7 +818,7 @@ void func_80031338( void )
 ================
 func_800313FC
 
-One step of func_800374A0's chain: the player's input. Pad bit 0x80000 also sets the mouse.
+One step of Fld_RunPlayer's chain: the player's input. Pad bit 0x80000 also sets the mouse.
 Unless the player is busy, the pad turns the player per D_800D25F0's shuffled directions (the
 second column while the leader is in flag 0x100, the message block is up or the leader lacks
 character flag 8). Standing on an actor (unk_12) with mode unk_14E 0 or 2 snaps the leader onto
@@ -885,7 +885,7 @@ s32 func_800313FC( unkGame_t *game, s32 v, s32 *p )
         if ( pl->unk_14E == 0 || pl->unk_14E == 2 ) {
             if ( D_800D25EC == 0 && !( D_800D2C50 & 0x2 ) ) {
                 n = ABS( pl->unk_12 );
-                actor = func_8003ADE8( n - 1 );
+                actor = Fld_GetActor( n - 1 );
                 game->unk_408->unk_0.unk_20 = actor->unk_3C.unk_22;
                 func_8004CF78( actor->unk_3C.unk_4, actor->unk_3C.unk_8, -1 );
                 D_800D25EC = 1;
@@ -942,7 +942,7 @@ s32 func_800313FC( unkGame_t *game, s32 v, s32 *p )
             }
             if ( moved ) {
                 n = ABS( pl->unk_12 );
-                actor = func_8003ADE8( n - 1 );
+                actor = Fld_GetActor( n - 1 );
                 game->unk_408->unk_0.unk_C = D_800D2D9C[2] / 2;
                 if ( D_800D2D9C[2] != 0 ) {
                     if ( prev == 0 ) {
@@ -952,7 +952,7 @@ s32 func_800313FC( unkGame_t *game, s32 v, s32 *p )
                         func_8003B528( n - 1, 2 );
                         game->unk_408->unk_0.unk_20 = pl->unk_0 = actor->unk_3C.unk_22;
                         func_80030F18();
-                        func_8004BB0C( 0x81 );
+                        Fld_SetViewSize( WORLDF_FLYING | 1 );
                         Fld_PlaceLayer( game->unk_410->unk_24 );
                         Gfx_ResetView( &D_8012CD38 );
                         Gfx_SetView( &D_8012CD38 );
@@ -985,16 +985,16 @@ s32 func_800313FC( unkGame_t *game, s32 v, s32 *p )
                     } else {
                         game->unk_408->unk_0.unk_26 = 0;
                         func_8003B418( n - 1, 2 );
-                        func_8003B5F0( n - 1, game->unk_408->unk_0.unk_4,
+                        Fld_PlaceActor( n - 1, game->unk_408->unk_0.unk_4,
                                        game->unk_408->unk_0.unk_8, -1,
                                        game->unk_408->unk_0.unk_26, 0, -1 );
                         actor->unk_3C.unk_20 = actor->unk_3C.unk_22 = pl->unk_0;
-                        func_80039E78( actor, 0 );
+                        Fld_FaceActor( actor, 0 );
                         pl->unk_12 = 0;
                         game->unk_440[pl->unk_14E].unk_4 = actor->unk_3C.unk_4;
                         game->unk_440[pl->unk_14E].unk_8 = actor->unk_3C.unk_8;
                         game->unk_440[pl->unk_14E].unk_2 = actor->unk_3C.unk_22;
-                        func_8004BB0C( 1 );
+                        Fld_SetViewSize( 1 );
                         Fld_PlaceLayer( game->unk_410->unk_24 );
                         Gfx_ResetView( &D_8012CD38 );
                         Gfx_SetView( &D_8012CD38 );
@@ -1009,13 +1009,13 @@ s32 func_800313FC( unkGame_t *game, s32 v, s32 *p )
     }
     if ( lift->unk_0 != 0 && ( v & 0x200000 ) ) {
         n = ABS( lift->unk_0 );
-        actor = func_8003ADE8( n - 1 );
+        actor = Fld_GetActor( n - 1 );
         if ( lift->unk_0 > 0 ) {
             lift->unk_6 = 0;
             lift->unk_2 = 1;
             // always 10 here; retail still reloads unk_6 after clearing it
             lift->unk_4 = lift->unk_6 ? 55 : 10;
-            func_8002B6B4( &actor->unk_C, actor->unk_4->unk_6 / 100 + 400,
+            Fld_InitAnim( &actor->unk_C, actor->unk_4->unk_6 / 100 + 400,
                            actor->unk_4->unk_6 % 100, 0, actor->unk_C.unk_16, 0 );
             if ( actor->unk_90 & 0x20000 ) {
                 func_800500F4( actor->unk_4->unk_A, 0x1E8, actor );
@@ -1034,7 +1034,7 @@ s32 func_800313FC( unkGame_t *game, s32 v, s32 *p )
 ================
 func_80031E64
 
-One step of func_800374A0's chain: turns the party leader one step a frame (every other or
+One step of Fld_RunPlayer's chain: turns the party leader one step a frame (every other or
 fourth frame while slowed) toward the player's direction, the short way round
 ================
 */
@@ -1105,7 +1105,7 @@ func_8003205C
 */
 void func_8003205C( unkGame_t *game )
 {
-    if ( !( func_8003ADE8( game->unk_408->unk_28 - 1 )->unk_90 & 0x80000000 ) && D_800D304E == 0 ) {
+    if ( !( Fld_GetActor( game->unk_408->unk_28 - 1 )->unk_90 & 0x80000000 ) && D_800D304E == 0 ) {
         game->unk_410->unk_60.unk_0 = game->unk_408->unk_28;
         func_800641C0( 0x2B, D_800D2FD8 );
     }
@@ -1123,7 +1123,7 @@ void func_800320D4( unkGame_t *game )
 
     pl = game->unk_410;
     if ( pl->unk_60.unk_0 != 0 ) {
-        actor = func_8003ADE8( ABS( pl->unk_60.unk_0 ) - 1 );
+        actor = Fld_GetActor( ABS( pl->unk_60.unk_0 ) - 1 );
         pl->unk_60.unk_0 = 0;
         pl->unk_60.unk_2 = 0;
         D_80133DD8.unk_408->unk_28 = 0;
@@ -1166,7 +1166,7 @@ s32 func_8003214C( unkGame_t *game, s32 v, s32 *p )
     if ( id == 0 ) {
         return v;
     }
-    actor = func_8003ADE8( id - 1 );
+    actor = Fld_GetActor( id - 1 );
     switch ( lift->unk_2 ) {
     case 1:
         actor->unk_3C.unk_0 |= 0x8;
@@ -1223,7 +1223,7 @@ s32 func_8003214C( unkGame_t *game, s32 v, s32 *p )
             hit = func_80039FEC( &actor->unk_3C, x - actor->unk_3C.unk_4, z - actor->unk_3C.unk_8,
                                  0 );
             if ( hit != 0 ) {
-                D_8010DFB8.unk_0[14].n = func_8003ADE8( hit - 1 )->unk_4->unk_A;
+                D_8010DFB8.unk_0[14].n = Fld_GetActor( hit - 1 )->unk_4->unk_A;
             } else {
                 D_8010DFB8.unk_0[14].n = 0;
             }
@@ -1261,7 +1261,7 @@ s32 func_8003214C( unkGame_t *game, s32 v, s32 *p )
             hit = func_80039FEC( &actor->unk_3C, dx, dz, 1 );
             if ( hit != 0 ) {
                 if ( actor->unk_90 & 0x300000 ) {
-                    D_8010DFB8.unk_0[14].n = func_8003ADE8( hit - 1 )->unk_4->unk_A;
+                    D_8010DFB8.unk_0[14].n = Fld_GetActor( hit - 1 )->unk_4->unk_A;
                 }
                 func_800320D4( game );
                 func_800428E0( &actor->unk_3C, actor, actor->unk_4->unk_B );
@@ -1275,18 +1275,18 @@ s32 func_8003214C( unkGame_t *game, s32 v, s32 *p )
         actor->unk_3C.unk_C = -( lift->unk_10 << 5 );
         actor->unk_3C.unk_26 = game->unk_408->unk_0.unk_26;
         D_800E05C0.unk_26.vx = D_800D2FB4 ? ( ( ( actor->unk_3C.unk_4
-                                                  - game->unk_410->unk_24->scrollX ) & 0xFFF )
+                                                  - game->unk_410->unk_24->scrollX ) & FLD_WORLD_MASK )
                                                 - D_800D3064 / 2 ) * D_800D2C48
                                             : ( actor->unk_3C.unk_4 - game->unk_410->unk_24->scrollX
                                                 - D_800D3064 / 2 ) * D_800D2C48;
         D_800E05C0.unk_26.vy = ( D_800D2FB4
-                                 ? ( D_800D2FB4 & 0x80
+                                 ? ( D_800D2FB4 & WORLDF_FLYING
                                      ? -rsin( 0x400 - ( ( actor->unk_3C.unk_8
-                                                          - game->unk_410->unk_24->scrollY ) & 0xFFF )
+                                                          - game->unk_410->unk_24->scrollY ) & FLD_WORLD_MASK )
                                                       * ( 0x400 / D_800D3058 ) / 16 )
                                            * D_800D3066 / 4096 + D_800D3066 / 2 - 24
                                      : ( ( actor->unk_3C.unk_8 - game->unk_410->unk_24->scrollY )
-                                         & 0xFFF ) - D_800D3066 / 2 )
+                                         & FLD_WORLD_MASK ) - D_800D3066 / 2 )
                                  : actor->unk_3C.unk_8 - game->unk_410->unk_24->scrollY
                                    - D_800D3066 / 2 ) * D_800D2C4C;
     }
@@ -1328,7 +1328,7 @@ void func_8003296C( unkGame_t *game )
 ================
 func_800329B8
 
-One step of func_800374A0's chain: the player's dash (unk_58). Held 0x10000000 starts it
+One step of Fld_RunPlayer's chain: the player's dash (unk_58). Held 0x10000000 starts it
 (with 0x20000000) and builds its speed up to D_800D2D16; let go it slows by 0x20. On ground with
 attribute 0x40000 (or the D_800D2FB4 debug walk) the per-direction counters D_8012CCD8 run
 instead
@@ -1608,7 +1608,7 @@ s32 func_80033358( unkGame_t *game )
 ================
 func_800333DC
 
-One step of func_800374A0's chain: while the knock (unk_74) runs, moves the party leader's unk_C
+One step of Fld_RunPlayer's chain: while the knock (unk_74) runs, moves the party leader's unk_C
 by its speed (falling by 2 a frame) and ends with func_80033300
 ================
 */
@@ -1691,7 +1691,7 @@ void func_800335C4( unkGame_t *game )
 ================
 func_80033600
 
-One step of func_800374A0's chain: the player's jump (unk_E0): 1 rises by unk_E4 (falling by
+One step of Fld_RunPlayer's chain: the player's jump (unk_E0): 1 rises by unk_E4 (falling by
 2), 2 falls back to D_800D2D9C[2], 3 drops faster and lands with a sound, 4 waits unk_E2 frames
 before func_800335C4 ends it
 ================
@@ -1791,7 +1791,7 @@ void func_800338AC( unkGame_t *game )
 ================
 func_800338E8
 
-One step of func_800374A0's chain: the player's bounce (unk_E8): 1 rises by unk_EC (falling by
+One step of Fld_RunPlayer's chain: the player's bounce (unk_E8): 1 rises by unk_EC (falling by
 2), 2 falls back to D_800D2D9C[2], 3 drops faster and on landing bounces again lower (unk_EA
 counts the bounces; the third ends it, func_800338AC), with sound 0x16
 ================
@@ -1889,7 +1889,7 @@ void func_80033BB0( unkGame_t *game )
 ================
 func_80033BEC
 
-One step of func_800374A0's chain: while the party leader has flag 0x80, shrinks D_8012F9F8's
+One step of Fld_RunPlayer's chain: while the party leader has flag 0x80, shrinks D_8012F9F8's
 scale, turns the player by one step and moves the leader down every other VSync
 ================
 */
@@ -1945,7 +1945,7 @@ void func_80033CD4( unkGame_t *game )
 ================
 func_80033D0C
 
-One step of func_800374A0's chain for the player's unk_7C: 1 raises the party leader's unk_C
+One step of Fld_RunPlayer's chain for the player's unk_7C: 1 raises the party leader's unk_C
 and turns the player until it reaches D_800D2D9C[2], then shakes the screen; later the
 countdown D_800D2D08 ends it (func_80033CD4)
 ================
@@ -2063,7 +2063,7 @@ void func_80034048( unkGame_t *game )
 ================
 func_8003406C
 
-One step of func_800374A0's chain that passes v on unchanged
+One step of Fld_RunPlayer's chain that passes v on unchanged
 ================
 */
 s32 func_8003406C( unkGame_t *game, s32 v, s32 *p )
@@ -2103,7 +2103,7 @@ void func_80034074( unkGame_t *game, s16 mode, s16 x, s16 z, s16 vx, s16 vz )
 ================
 func_80034104
 
-One step of func_800374A0's chain: while the party leader has flag 0x40, moves D_8012F9F8's
+One step of Fld_RunPlayer's chain: while the party leader has flag 0x40, moves D_8012F9F8's
 place by its speed times the frame step, not below 0
 ================
 */
@@ -2298,7 +2298,7 @@ s32 func_80034584( unkGame_t *game )
 ================
 func_800345AC
 
-One step of func_800374A0's chain: func_800343C8 on the party leader's body and the player's
+One step of Fld_RunPlayer's chain: func_800343C8 on the party leader's body and the player's
 animation
 ================
 */
@@ -2312,7 +2312,7 @@ s32 func_800345AC( unkGame_t *game, s32 v, s32 *p )
 ================
 func_800345E4
 
-One step of func_800374A0's chain: on the player's unk_18 bits 16-17 (1..3) and while nothing
+One step of Fld_RunPlayer's chain: on the player's unk_18 bits 16-17 (1..3) and while nothing
 else holds the player, func_8003301C by 10, 100 or 500 for 20 frames
 ================
 */
@@ -2342,7 +2342,7 @@ s32 func_800345E4( unkGame_t *game, s32 v, s32 *p )
 ================
 func_800346DC
 
-One step of func_800374A0's chain: the direction in the player's unk_18 bits 13-15 (1..4)
+One step of Fld_RunPlayer's chain: the direction in the player's unk_18 bits 13-15 (1..4)
 pushes the screen offsets D_800D25FA/D_800D25FC by 4 and starts the sound D_800D260C; with no
 direction it stops the sound
 ================
@@ -2442,7 +2442,7 @@ void func_80034914( unkGame_t *game )
 ================
 func_800349A4
 
-One step of func_800374A0's chain: the player's unk_F2 runs a map change in five states. 1 counts
+One step of Fld_RunPlayer's chain: the player's unk_F2 runs a map change in five states. 1 counts
 the anim's unk_22 up to 48 while D_800E1110 fades down, then fades the screen out (state 2); 3
 puts the party at the new place once the fade is done; 5 counts unk_22 back down and fades
 D_800E1110 up
@@ -2503,7 +2503,7 @@ s32 func_800349A4( unkGame_t *game, s32 v, s32 *p )
                 }
                 id = func_8003A7D8( 0 );
                 if ( id > 0 ) {
-                    func_8003B5F0( id - 1, x, z, -1, -1, -1, -1 );
+                    Fld_PlaceActor( id - 1, x, z, -1, -1, -1, -1 );
                 }
                 x = D_800186CC[D_800D2D0C].unk_A;
                 z = D_800186CC[D_800D2D0C].unk_C;
@@ -2513,7 +2513,7 @@ s32 func_800349A4( unkGame_t *game, s32 v, s32 *p )
                 }
                 id = func_8003A7D8( 1 );
                 if ( id > 0 ) {
-                    func_8003B5F0( id - 1, x, z, -1, -1, -1, -1 );
+                    Fld_PlaceActor( id - 1, x, z, -1, -1, -1, -1 );
                 }
             }
         } else {
@@ -2590,7 +2590,7 @@ void func_80034DAC( unkGame_t *game )
 ================
 func_80034E3C
 
-One step of func_800374A0's chain: while unk_F4 runs (and the player is free), 1 counts the
+One step of Fld_RunPlayer's chain: while unk_F4 runs (and the player is free), 1 counts the
 anim's unk_22 up to 48 while the colour of D_800E1110 fades down, 2 waits unk_F0
 frames, 3 counts unk_22 back down and fades the colour up to 0x80, then ends
 ================
@@ -2686,7 +2686,7 @@ void func_80035120( unkGame_t *game )
 ================
 func_80035150
 
-One step of func_800374A0's chain: a pending unk_F6 of 1 or -1 (func_800350A8) becomes 2 or -2,
+One step of Fld_RunPlayer's chain: a pending unk_F6 of 1 or -1 (func_800350A8) becomes 2 or -2,
 for 1800 frames, and sets unk_10 to 0x40
 ================
 */
@@ -2745,7 +2745,7 @@ void func_800351B0( unkGame_t *game, s32 n )
 ================
 func_80035238
 
-One step of func_800374A0's chain: the player's flash of 24 (func_800351B0 starts it with
+One step of Fld_RunPlayer's chain: the player's flash of 24 (func_800351B0 starts it with
 unk_F8). State 1 lights one cell at random every 16 frames and brightens the lit ones until all
 24 are lit, then state 2 holds them for unk_F0 frames, state 3 dims them back and ends; the
 actor's colour of D_800E1110 drops meanwhile and comes back. unk_F8 above 100 runs the states
@@ -2872,7 +2872,7 @@ s32 func_80035238( unkGame_t *game, s32 v, s32 *p )
 
 /*
 ================
-func_800356FC
+Fld_StepLeader
 
 Checks the party leader's step dx, dz for the frame and then takes it: on attribute 0x1C00 ground
 (func_80043024) facing a straight direction it counts unk_E2 and at 31 calls func_80033518, a blocked
@@ -2882,7 +2882,7 @@ ground on both sides of it is 0x6000 (unk_14E 0) or with pad bit 0x80000 when it
 ================
 */
 // BUG: moved is read uninitialized when the first test fails (retail never writes $s7 on that path).
-void func_800356FC( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk )
+void Fld_StepLeader( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk )
 {
     unk80133EBC_t       *rec;
     unk801341E8_t       *pl;
@@ -2983,12 +2983,12 @@ void func_800356FC( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk 
                  && game->unk_408->unk_0.unk_20 == pl->unk_0 && pl->unk_0 % 6 == 0 ) {
                 D_800D25EC = 0;
                 n = ABS( pl->unk_12 ) - 1;
-                actor = func_8003ADE8( n );
+                actor = Fld_GetActor( n );
                 func_8003B418( n, 2 );
-                func_8003B5F0( n, game->unk_408->unk_0.unk_4, game->unk_408->unk_0.unk_8, -1,
+                Fld_PlaceActor( n, game->unk_408->unk_0.unk_4, game->unk_408->unk_0.unk_8, -1,
                                game->unk_408->unk_0.unk_26, 0, -1 );
                 actor->unk_3C.unk_20 = actor->unk_3C.unk_22 = pl->unk_0;
-                func_80039E78( actor, 0 );
+                Fld_FaceActor( actor, 0 );
                 pl->unk_12 = 0;
                 game->unk_440[pl->unk_14E].unk_4 = actor->unk_3C.unk_4;
                 game->unk_440[pl->unk_14E].unk_8 = actor->unk_3C.unk_8;
@@ -3007,7 +3007,7 @@ void func_800356FC( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk 
                         func_8004AA24( game->unk_408 );
                     }
                 } else if ( rec->unk_28 != 0 ) {
-                    actor = func_8003ADE8( rec->unk_28 - 1 );
+                    actor = Fld_GetActor( rec->unk_28 - 1 );
                     if ( actor->unk_90 & 0x400000 ) {
                         actor->unk_64 = 1;
                         func_800500F4( actor->unk_4->unk_A, 0x1EA, actor );
@@ -3068,12 +3068,12 @@ void func_800356FC( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk 
                  && func_800449B0( mx, mz ) == 0 && game->unk_408->unk_0.unk_20 == pl->unk_0 ) {
                 D_800D25EC = 0;
                 n = ABS( pl->unk_12 ) - 1;
-                actor = func_8003ADE8( n );
+                actor = Fld_GetActor( n );
                 func_8003B418( n, 2 );
-                func_8003B5F0( n, game->unk_408->unk_0.unk_4, game->unk_408->unk_0.unk_8, -1,
+                Fld_PlaceActor( n, game->unk_408->unk_0.unk_4, game->unk_408->unk_0.unk_8, -1,
                                game->unk_408->unk_0.unk_26, 0, -1 );
                 actor->unk_3C.unk_20 = actor->unk_3C.unk_22 = pl->unk_0;
-                func_80039E78( actor, 0 );
+                Fld_FaceActor( actor, 0 );
                 pl->unk_12 = 0;
                 game->unk_440[pl->unk_14E].unk_4 = actor->unk_3C.unk_4;
                 game->unk_440[pl->unk_14E].unk_8 = actor->unk_3C.unk_8;
@@ -3084,7 +3084,7 @@ void func_800356FC( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk 
         }
     }
     if ( rec->unk_28 != 0 && ( rec->unk_2C & 3 ) != 1 && pl->unk_74.unk_0 != 0 ) {
-        func_8003ADE8( rec->unk_28 - 1 )->unk_64 = 0;
+        Fld_GetActor( rec->unk_28 - 1 )->unk_64 = 0;
         rec->unk_28 = 0;
         rec->unk_2A = 0;
     }
@@ -3094,8 +3094,8 @@ void func_800356FC( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk 
         rec->unk_0.unk_4 = nx;
         rec->unk_0.unk_8 = nz;
     } else {
-        rec->unk_0.unk_4 = nx & 0xFFF;
-        rec->unk_0.unk_8 = nz & 0xFFF;
+        rec->unk_0.unk_4 = nx & FLD_WORLD_MASK;
+        rec->unk_0.unk_8 = nz & FLD_WORLD_MASK;
     }
     // RULE-EXCEPTION: R30: retail counts this loop in $s7, moved's register; with a counter of its
     // own it goes to $a1, moved to the stack and z to $fp (292 words off in US, 303 in EU)
@@ -3184,7 +3184,7 @@ void Fld_ScrollView( unkGame_t *game, s32 *dx, s32 *dz )
         } else {
             mx = 0;
         }
-        if ( D_800D2FB4 & 0x80 ) {
+        if ( D_800D2FB4 & WORLDF_FLYING ) {
             if ( ( game->unk_410->unk_28.unk_26.vy < 48 && mz < 0 )
                  || ( game->unk_410->unk_28.unk_26.vy > 48 && mz > 0 ) ) {
                 z = nz;
@@ -3247,14 +3247,14 @@ void Fld_ScrollView( unkGame_t *game, s32 *dx, s32 *dz )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80036AFC);
+INCLUDE_ASM("asm/main/nonmatchings/1EEF4", Fld_MoveLeader);
 #ifdef NON_MATCHING
 // NON_MATCHING (46 of 617 words, with the loose D_800D2E0A of decision N): only pl and x trade
 // $s4/$s5. Cause (cc1 -dl, global-alloc priority floor_log2(refs) * refs / live length): pl has
 // 26 refs over 456 insns (0.228), x 21 over 355 (0.237), so x is allocated first; retail needs one
 // more weighted ref on pl or one less on x. Lane 46: the permuter (decl, temps; 15 min each)
 // gets there only with fake code (a do { } while ( 0 ) round the three calls after the move, or
-// the dash block duplicated under a test). Lane N: the call to func_800356FC in both arms of the
+// the dash block duplicated under a test). Lane N: the call to Fld_StepLeader in both arms of the
 // D_800D2DFC test (31 refs) puts pl in $s4, but the calls no longer share &pl->unk_4/&pl->unk_8 in
 // $s1/$s0 (129 words). Also tried: declaration orders, tx/tz order, the stores to pos/pl chained
 // (also as one expression), pos before pl, x/z loaded inside the walk test, x/z folded into tx/tz,
@@ -3263,23 +3263,23 @@ INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80036AFC);
 // Lane 70: the margins are thin both ways: pl at 27 refs gives 2368 (any +1 live length loses it),
 // x at 20 gives 2253 (still above z, 2190); or x live 369+ (now 355), or pl live 439- (now 456)
 // Lane 97: US and EU (cdk) are both exact with only "do { ... } while ( 0 );" round the call to
-// func_800356FC (flow weights its three pl refs by loop depth: pl 29 refs, 2543). Round the other
+// Fld_StepLeader (flow weights its three pl refs by loop depth: pl 29 refs, 2543). Round the other
 // three calls alone: no change. A single-use do-while is section F; no macro or helper with that
 // call exists elsewhere (the call sequence occurs only here), so it stays open. Also tried: the
 // pos/pl stores after both pos stores (x 20 refs, but one word more), pl->unk_0 in a local for
 // the side-step tests (50 words)
 /*
 ================
-func_80036AFC
+Fld_MoveLeader
 
 Moves the party leader for the frame: by the D_8012CCD8 counters on attribute 0x40000 ground
 (or the debug walk), else by its speed in its direction (plus the dash) and the screen push
 D_800D25FA/D_800D25FC; down a slope (func_80043E34) it slides, and walking into a wall it
-side-steps round a corner. Then the step goes to func_800356FC and Fld_ScrollView, and with flag
+side-steps round a corner. Then the step goes to Fld_StepLeader and Fld_ScrollView, and with flag
 0x1000 the leader stops on the D_8011FB08 place
 ================
 */
-s32 func_80036AFC( unkGame_t *game, s32 v, s32 walk )
+s32 Fld_MoveLeader( unkGame_t *game, s32 v, s32 walk )
 {
     unk801341E8_t   *pl;
     unk80133EBC_t   *pos;
@@ -3421,7 +3421,7 @@ s32 func_80036AFC( unkGame_t *game, s32 v, s32 walk )
         pl->unk_4 = D_800D2DFC;
         pl->unk_8 = D_800D2E0A;
     }
-    func_800356FC( game, v, pl->unk_0, &pl->unk_4, &pl->unk_8, walk );
+    Fld_StepLeader( game, v, pl->unk_0, &pl->unk_4, &pl->unk_8, walk );
     func_800659B0();
     func_80046908();
     Fld_ScrollView( game, &pl->unk_4, &pl->unk_8 );
@@ -3449,14 +3449,14 @@ s32 func_80036AFC( unkGame_t *game, s32 v, s32 walk )
 
 /*
 ================
-func_800374A0
+Fld_RunPlayer
 
 The player's frame on the field, v the pad. Keeps the field music playing (0x40002, or the
 player's unk_14E on an actor), and does nothing more while system flag 0x20000000 holds the
 view (D_801136AC entry 13). Otherwise clears the frame's step and, with flag 0x4, takes it
 from Fld_ScrollView; else runs the turn (a scripted leader through func_80031188 or
-func_80031010), the ground under the leader, the input and the chain of steps, the walk
-(func_80036AFC) and the carried actor, decides whether the windows may show (D_800D2D8C, after
+Fld_StepLeaderScript), the ground under the leader, the input and the chain of steps, the walk
+(Fld_MoveLeader) and the carried actor, decides whether the windows may show (D_800D2D8C, after
 30 frames), and starts the records of the player's unk_10 flags. Then places the player's
 animation and D_800E1110 on the screen as func_80040140 does, marks the leader inside the
 D_8012D288 windows, adds the script's push D_8012D108.unk_60 to the step and keeps the last 16
@@ -3470,7 +3470,7 @@ inside the unk_10 block (before it, the leader's height loads after its directio
 chain passes &walk to every step, also to those that read two arguments
 ================
 */
-s32 func_800374A0( s32 v )
+s32 Fld_RunPlayer( s32 v )
 {
     unkGame_t       *game;
     unkActorBody_t  *body;
@@ -3543,7 +3543,7 @@ s32 func_800374A0( s32 v )
             if ( body->unk_0 & 0x1000 ) {
                 v = func_80031188( game, v );
             } else {
-                v = func_80031010( game, v );
+                v = Fld_StepLeaderScript( game, v );
             }
         } else {
             if ( body->unk_22 >= 0 ) {
@@ -3602,9 +3602,9 @@ s32 func_800374A0( s32 v )
             v = func_80035238( game, v, &walk );
         }
         if ( !( D_800D2C50 & 0x40000004 ) ) {
-            func_80038DF4( game, v, walk );
+            Fld_PickLeaderAnim( game, v, walk );
         }
-        v = func_80036AFC( game, v, walk );
+        v = Fld_MoveLeader( game, v, walk );
         v = func_8003214C( game, v, &walk );
         func_80044F88( body );
         D_800D2D8C = D_8012D108.unk_28->unk_9 && walk == 0 && pl->unk_58.unk_0 == 0
@@ -3633,7 +3633,7 @@ s32 func_800374A0( s32 v )
             if ( ( D_80133DD8.unk_408->unk_0.unk_0 & 0x1 ) && pl->unk_74.unk_0 == 0
                  && !( D_80133DD8.unk_408->unk_0.unk_0 & 0x80 ) && func_80040024()
                  && VSYNC_EVERY( 7 ) ) {
-                func_800426A0( 5, 0x25A, ( ( D_801322B8.unk_0 & 0xF ) >> 3 ) + 7, body->unk_4,
+                Fld_SpawnEffect( 5, 0x25A, ( ( D_801322B8.unk_0 & 0xF ) >> 3 ) + 7, body->unk_4,
                                body->unk_8, body->unk_C, body->unk_20, body->unk_26, -1 );
             }
             if ( pl->unk_10 ) {
@@ -3707,26 +3707,26 @@ s32 func_800374A0( s32 v )
                     entry = 0x2E;
                 }
                 if ( kind >= 0 ) {
-                    func_800426A0( kind, res, entry, x, z, y, dir, layer, -1 );
+                    Fld_SpawnEffect( kind, res, entry, x, z, y, dir, layer, -1 );
                 }
             }
         }
     }
     if ( pl->unk_28.unk_16 & 0x2 ) {
         if ( D_800D2FB4 ) {
-            sx = ( ( ( body->unk_4 - pl->unk_24->scrollX ) & 0xFFF ) - D_800D3064 / 2 ) * D_800D2C48;
+            sx = ( ( ( body->unk_4 - pl->unk_24->scrollX ) & FLD_WORLD_MASK ) - D_800D3064 / 2 ) * D_800D2C48;
         } else {
             sx = ( body->unk_4 - pl->unk_24->scrollX - D_800D3064 / 2 ) * D_800D2C48;
         }
         pl->unk_28.unk_26.vx = sx;
         scale = D_800D2C4C;
         if ( D_800D2FB4 ) {
-            if ( D_800D2FB4 & 0x80 ) {
-                row = ( ( body->unk_8 - pl->unk_24->scrollY ) & 0xFFF )
+            if ( D_800D2FB4 & WORLDF_FLYING ) {
+                row = ( ( body->unk_8 - pl->unk_24->scrollY ) & FLD_WORLD_MASK )
                       * ( 0x400 / D_800D3058 ) / 16;
                 sy = ( -rsin( 0x400 - row ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale;
             } else {
-                sy = ( ( ( body->unk_8 - pl->unk_24->scrollY ) & 0xFFF ) - D_800D3066 / 2 ) * scale;
+                sy = ( ( ( body->unk_8 - pl->unk_24->scrollY ) & FLD_WORLD_MASK ) - D_800D3066 / 2 ) * scale;
             }
         } else {
             sy = ( body->unk_8 - pl->unk_24->scrollY - D_800D3066 / 2 ) * scale;
@@ -3736,19 +3736,19 @@ s32 func_800374A0( s32 v )
         // R36: times and divided by the same scale, as retail (one load, mult, then div)
         div = D_800D2C48;
         if ( D_800D2FB4 ) {
-            pl->unk_28.unk_26.vx = ( ( ( body->unk_4 - pl->unk_24->scrollX ) & 0xFFF )
+            pl->unk_28.unk_26.vx = ( ( ( body->unk_4 - pl->unk_24->scrollX ) & FLD_WORLD_MASK )
                                      - D_800D3064 / 2 ) * div / div;
         } else {
             pl->unk_28.unk_26.vx = ( body->unk_4 - pl->unk_24->scrollX - D_800D3064 / 2 ) * div / div;
         }
         scale1 = D_800D2C4C;
         if ( D_800D2FB4 ) {
-            if ( D_800D2FB4 & 0x80 ) {
-                row1 = ( ( body->unk_8 - pl->unk_24->scrollY ) & 0xFFF )
+            if ( D_800D2FB4 & WORLDF_FLYING ) {
+                row1 = ( ( body->unk_8 - pl->unk_24->scrollY ) & FLD_WORLD_MASK )
                        * ( 0x400 / D_800D3058 ) / 16;
                 sy = ( -rsin( 0x400 - row1 ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale1;
             } else {
-                sy = ( ( ( body->unk_8 - pl->unk_24->scrollY ) & 0xFFF ) - D_800D3066 / 2 ) * scale1;
+                sy = ( ( ( body->unk_8 - pl->unk_24->scrollY ) & FLD_WORLD_MASK ) - D_800D3066 / 2 ) * scale1;
             }
         } else {
             sy = ( body->unk_8 - pl->unk_24->scrollY - D_800D3066 / 2 ) * scale1;
@@ -3756,18 +3756,18 @@ s32 func_800374A0( s32 v )
         pl->unk_28.unk_26.vy = sy;
     }
     if ( D_800D2FB4 ) {
-        sx = ( ( ( body->unk_4 - pl->unk_24->scrollX ) & 0xFFF ) - D_800D3064 / 2 ) * D_800D2C48;
+        sx = ( ( ( body->unk_4 - pl->unk_24->scrollX ) & FLD_WORLD_MASK ) - D_800D3064 / 2 ) * D_800D2C48;
     } else {
         sx = ( body->unk_4 - pl->unk_24->scrollX - D_800D3064 / 2 ) * D_800D2C48;
     }
     anim->unk_26.vx = sx;
     scale2 = D_800D2C4C;
     if ( D_800D2FB4 ) {
-        if ( D_800D2FB4 & 0x80 ) {
-            row2 = ( ( body->unk_8 - pl->unk_24->scrollY ) & 0xFFF ) * ( 0x400 / D_800D3058 ) / 16;
+        if ( D_800D2FB4 & WORLDF_FLYING ) {
+            row2 = ( ( body->unk_8 - pl->unk_24->scrollY ) & FLD_WORLD_MASK ) * ( 0x400 / D_800D3058 ) / 16;
             sy = ( -rsin( 0x400 - row2 ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale2;
         } else {
-            sy = ( ( ( body->unk_8 - pl->unk_24->scrollY ) & 0xFFF ) - D_800D3066 / 2 ) * scale2;
+            sy = ( ( ( body->unk_8 - pl->unk_24->scrollY ) & FLD_WORLD_MASK ) - D_800D3066 / 2 ) * scale2;
         }
     } else {
         sy = ( body->unk_8 - pl->unk_24->scrollY - D_800D3066 / 2 ) * scale2;
@@ -3826,22 +3826,22 @@ s32 func_80038778( s32 v )
     s32 ret;
 
     D_800D2F04 = SetSp( 0x1F8003C0 );
-    ret = func_800374A0( v );
+    ret = Fld_RunPlayer( v );
     SetSp( D_800D2F04 );
     return ret;
 }
 
 /*
 ================
-func_800387CC
+Fld_RunFrame
 
-The field's frame: the view, the records (func_800427B8), then the player's animation (scaled by
+The field's frame: the view, the records (Fld_RunEffects), then the player's animation (scaled by
 D_8012F9F8 while the leader has flag 0x80 or 0x40) and the two .bss animations D_800E1110 and
 D_800E05C0; with leader flags 0x10000 and 0x20000 the D_8012D288 windows follow the leader
 ================
 */
-// guess: ot and buf unused: the body reads neither, and func_80038D70 passes them
-void func_800387CC( u_long **ot, s32 buf )
+// guess: ot and buf unused: the body reads neither, and Fld_Frame passes them
+void Fld_RunFrame( u_long **ot, s32 buf )
 {
     unkGame_t       *game;
     unk801341E8_t   *pl;
@@ -3853,7 +3853,7 @@ void func_800387CC( u_long **ot, s32 buf )
     game = &D_80133DD8;
     Gfx_SetViewOwnScale( &D_8012CD38 );
     D_800D2CE0 = ( D_800D2C50 & 0x60000104 ) == 0;
-    func_800427B8();
+    Fld_RunEffects();
     pl = game->unk_410;
     Gfx_SetView( &D_8012CD38 );
     if ( !( game->unk_408->unk_0.unk_0 & 1 ) ) {
@@ -3921,17 +3921,17 @@ void func_800387CC( u_long **ot, s32 buf )
 
 /*
 ================
-func_80038D70
+Fld_Frame
 
-Unless system flag 0x40000000 or 0x100 is set: func_800387CC on the scratchpad stack, then
+Unless system flag 0x40000000 or 0x100 is set: Fld_RunFrame on the scratchpad stack, then
 func_80066BBC into main()'s OTs ot of buffer buf
 ================
 */
-void func_80038D70( u_long **ot, s32 buf )
+void Fld_Frame( u_long **ot, s32 buf )
 {
     if ( !( D_800D2C50 & 0x40000100 ) ) {
         D_800D2F04 = SetSp( 0x1F8003C0 );
-        func_800387CC( ot, buf );
+        Fld_RunFrame( ot, buf );
         SetSp( D_800D2F04 );
         func_80066BBC( ot, buf );
     }

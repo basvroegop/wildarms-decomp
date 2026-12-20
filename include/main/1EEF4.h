@@ -7,7 +7,7 @@
 #include "main/281D4.h"
 
 // .data
-extern u8               D_800C7724[8];      // a direction per func_8003C320 sector
+extern u8               D_800C7724[8];      // a direction per Fld_Direction8 sector
 
 // .sdata
 extern u8               D_800D25EC;         // also 281D4, 33EE8
@@ -21,13 +21,13 @@ extern s32              D_800D2D08;         // also 33EE8
 extern s16              D_800D2D0C;
 extern s16              D_800D2D16;         // also 281D4
 extern s16              D_800D2D4E;         // also 33EE8; the leader's speed unk_24 (0x200,
-                                            // 0x400: func_80030A14), compared signed
-                                            // (func_800374A0)
+                                            // 0x400: Fld_Init), compared signed
+                                            // (Fld_RunPlayer)
 extern s32              D_800D2FA0;         // frame counter of func_80031E64
 extern s32              D_800D2F3C;         // the player's unk_F0, kept while func_80035238
                                             // flashes
-extern s16              D_800D2D4C;         // cleared by func_80030A14
-extern s32              D_800D3038;         // the party leader (func_80030568); passed to
+extern s16              D_800D2D4C;         // cleared by Fld_Init
+extern s32              D_800D3038;         // the party leader (Fld_SetLeader); passed to
                                             // func_80045F84 by 12B34's func_80024024
 
 // read only by this unit's C so far (owners open: .sbss, .bss)
@@ -36,17 +36,17 @@ extern s16              D_800D2F18;         // also 281D4, 2D704, 33EE8
 extern s32              D_800D2FD8;
 extern u16              D_800D304E;
 extern s32              D_8012CCD8[24];
-extern s16              D_800D2DFC;         // read with D_800D2E0A as a place (func_80036AFC)
+extern s16              D_800D2DFC;         // read with D_800D2E0A as a place (Fld_MoveLeader)
 extern s32              D_80117A34;         // ground attribute 0x40000 under the leader this
 // D_80117A38: 1EEF4.c was compiled against another declaration, a larger object (decision R in
 // AGENTS.md): it defines D_80117A38_AS_ARRAY and declares it itself
 #ifndef D_80117A38_AS_ARRAY
 extern s32              D_80117A38;         // frame and the one before (func_800329B8)
 #endif
-extern unkActorAnim_t   D_800E05C0;         // set up like D_800E1110 (func_80030A14)
+extern unkActorAnim_t   D_800E05C0;         // set up like D_800E1110 (Fld_Init)
 extern s32              D_80104CC0[24];     // also 13CAC
 extern s32              D_80106460[24];     // also 13CAC
-extern s32              D_8010E150;         // set to -1 by func_80030568 (also 33EE8)
+extern s32              D_8010E150;         // set to -1 by Fld_SetLeader (also 33EE8)
 
 // read only by this unit's C so far (owner open: the game tables, rodata)
 // The three 8-byte records at D_80011A94: where each character starts a new game
@@ -72,16 +72,16 @@ s32  func_8002FFBC( s32 dir );      // dir turned by the view, 0..23
 void func_8003000C( void );
 void func_80030058( void );
 s32  func_8003050C( s32 id );
-void func_80030568( s32 id );       // makes id the current D_800D3038
+void Fld_SetLeader( s32 id );       // makes id the current D_800D3038
 void func_80030964( s32 ch, s32 tool );     // sets D_80133DD8.unk_14[ch].unk_0
 void func_800309A0( s32 n );
-void func_80030A14( s32 mode );
+void Fld_Init( s32 mode );
 s32  func_80030ED8( void );
 void func_80030F18( void );
 void func_80030F3C( s32 skip, s32 n );
 s32  func_80030F84( s32 skip );
 s32  func_80030FE0( void );
-s32  func_80031010( unkGame_t *game, s32 v );   // v unread (func_800374A0 passes it)
+s32  Fld_StepLeaderScript( unkGame_t *game, s32 v );   // v unread (Fld_RunPlayer passes it)
 s32  func_80031188( unkGame_t *game, s32 dir );   // turns the leader to D_8011FB08
 s32  func_8003126C( void );        // 1 while the player is busy
 void func_80031338( void );
@@ -128,19 +128,19 @@ s32  func_800346DC( unkGame_t *game, s32 v, s32 *p );
 void func_80034898( unkGame_t *game );
 void func_80034914( unkGame_t *game );
 void func_80034DAC( unkGame_t *game );
-s32  func_80034E3C( unkGame_t *game, s32 v, s32 *p );   // p unread (func_800374A0 passes it)
+s32  func_80034E3C( unkGame_t *game, s32 v, s32 *p );   // p unread (Fld_RunPlayer passes it)
 void func_800350A8( unkGame_t *game, s32 n );
 void func_80035120( unkGame_t *game );
-s32  func_80035150( unkGame_t *game, s32 v, s32 *p );   // p unread (func_800374A0 passes it)
+s32  func_80035150( unkGame_t *game, s32 v, s32 *p );   // p unread (Fld_RunPlayer passes it)
 void func_800351B0( unkGame_t *game, s32 n );
-s32  func_80035238( unkGame_t *game, s32 v, s32 *p );   // p unread (func_800374A0 passes it)
-void func_800356FC( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk );
+s32  func_80035238( unkGame_t *game, s32 v, s32 *p );   // p unread (Fld_RunPlayer passes it)
+void Fld_StepLeader( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk );
 void Fld_ScrollView( unkGame_t *game, s32 *dx, s32 *dz );
-s32  func_80036AFC( unkGame_t *game, s32 v, s32 walk );
-s32  func_800374A0( s32 v );
+s32  Fld_MoveLeader( unkGame_t *game, s32 v, s32 walk );
+s32  Fld_RunPlayer( s32 v );
 s32  func_80038778( s32 v );
-// guess: ot and buf unused: the body reads neither, and func_80038D70 passes them
-void func_800387CC( u_long **ot, s32 buf );
-void func_80038D70( u_long **ot, s32 buf );     // main()'s OTs (10770.h)
+// guess: ot and buf unused: the body reads neither, and Fld_Frame passes them
+void Fld_RunFrame( u_long **ot, s32 buf );
+void Fld_Frame( u_long **ot, s32 buf );     // main()'s OTs (10770.h)
 
 #endif /* MAIN_1EEF4_H */
