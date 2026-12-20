@@ -231,6 +231,10 @@ modules en alle workers:
   stand-in dezelfde naam in `symbols.opening.txt`; anders meldt `make progress` hem als ongematcht. Tweede ronde (lane
   109): het veld (`view_t`, `fldLayer_t`, `fldBody_t`, `fldActor_t`, `fldPlayer_t`, `gameState_t`, `gameChar_t`, ...;
   `Fld_*`/`Gfx_*`; `SCREEN_W`/`H`, `FLD_*`, `LAYERF_*`). Globals houden voorlopig hun `D_`-naam (open vraag).
+- **Naamrondes 111-112 (2026-12-20):** het gevecht (`btlCtx_t`, `btlCam_t`, `btlUnit_t`, `btlObj_t`, `Btl_*`, `BTL_*`,
+  `CAMF_*`, `SPAWNF_*`) en de speltabellen (`itemDef_t`, `armDef_t`, `spellDef_t`, `fastDrawDef_t`, `charLevel_t`,
+  `gameSettings_t`-members, `ELEM_*`, `CHAR_*`, `EQUIP_*`, `ITEM_*`, `SPELL_*`, `Game_*`). Tabelnamen en constanten komen
+  uit de eigen spelteksten (sterk bewijs); `ITEM_*`/`SPELL_*` alleen voor ids die de C test.
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.
