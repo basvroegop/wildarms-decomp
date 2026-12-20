@@ -255,7 +255,7 @@ void func_80030058( void )
     u8              *flags;
     u16             *entry;
     unkGame_t       *game;
-    unkCharacter_t  *ch;
+    gameChar_t      *ch;
     s32             i;
     s32             j;
     s32             n;
@@ -322,16 +322,16 @@ void func_80030058( void )
         game->unk_E4[i].body.dir = D_80011A94[i].unk_6;
         game->unk_43A[i] = 0;
         ch = &game->unk_14[i];
-        ch->unk_4 = ch->unk_6 = ch->unk_8 = ch->unk_A = ch->unk_C = ch->unk_E = ch->unk_10 =
-            ch->unk_12 = ch->unk_20 = 0;
+        ch->hp = ch->maxHp = ch->mp = ch->maxMp = ch->unk_C = ch->unk_E = ch->unk_10 =
+            ch->unk_12 = ch->exp = 0;
         ch->unk_1C = 2;
         ch->unk_1 = flags[i];
-        ch->unk_2 = levels[i] - 1;
+        ch->level = levels[i] - 1;
         for ( j = 0; j < levels[i]; j++ ) {
             func_800465D8( i, j );
         }
         for ( j = 0; j < 5; j++ ) {
-            ch->unk_24[j] = -1;
+            ch->equip[j] = -1;
             if ( equip[i * 5 + j] != 0xFF ) {
                 func_80046EE0( ch, j, func_80046058( equip[i * 5 + j] ) );
             }
@@ -466,7 +466,7 @@ func_80030964
 */
 void func_80030964( s32 ch, s32 tool )
 {
-    unkCharacter_t *c;
+    gameChar_t *c;
 
     c = &D_80133DD8.unk_14[ch];
     if ( c->unk_0 != tool ) {
@@ -1510,8 +1510,8 @@ void func_8003301C( unkGame_t *game, s32 amount, s32 time )
     pl->unk_148 = time;
     func_8002DC34( 0x60, 0, 0, 0, 0, 0, 1, -16 );
     for ( i = 0; i < D_800D2E68; i++ ) {
-        if ( ( game->unk_14[game->unk_8.unk_0[i]].unk_4 -= amount ) <= 0 ) {
-            game->unk_14[game->unk_8.unk_0[i]].unk_4 = 1;
+        if ( ( game->unk_14[game->unk_8.unk_0[i]].hp -= amount ) <= 0 ) {
+            game->unk_14[game->unk_8.unk_0[i]].hp = 1;
         }
     }
 }
@@ -3476,7 +3476,7 @@ s32 Fld_RunPlayer( s32 v )
     fldBody_t       *body;
     unk8012F9F8_t   *move;
     fldPlayer_t     *pl;
-    unkCharacter_t  *ch;
+    gameChar_t      *ch;
     fldAnim_t       *anim;
     s32             walk;
     s32             n;

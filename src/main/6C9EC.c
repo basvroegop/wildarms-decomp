@@ -455,7 +455,7 @@ s32 func_8007E340( s32 index, s32 id, s32 member )
         if ( func_800705D0( ctx->unk_25E8->unk_1C[member].unk_1D, 2 ) ) {
             return 0;
         }
-        n = D_80133DD8.unk_14[member].unk_8;
+        n = D_80133DD8.unk_14[member].mp;
         if ( D_800D2F08 == 2 && ( ctx->unk_25E8->unk_1C[member].unk_110[1].unk_0 & 0xF ) == 3 ) {
             n -= D_80133DD8.unk_3A4[ctx->unk_25E8->unk_1C[member].unk_110[1].unk_2].unk_1;
         }
@@ -468,7 +468,7 @@ s32 func_8007E340( s32 index, s32 id, s32 member )
         if ( func_800705D0( ctx->unk_25E8->unk_1C[member].unk_1D, 2 ) ) {
             return 0;
         }
-        n = D_80133DD8.unk_14[member].unk_8;
+        n = D_80133DD8.unk_14[member].mp;
         if ( D_800D28BC != 0 && ( ctx->unk_25E8->unk_1C[member].unk_110[1].unk_0 & 0xF ) == 3 ) {
             n -= func_80047EE4( ctx->unk_25E8->unk_1C[member].unk_110[1].unk_1 )->unk_1;
         }
@@ -498,13 +498,13 @@ s32 func_8007E554( s32 id )
     ctx = D_800D2DB8;
     switch ( id ) {
     case 1:
-        n = D_80133DD8.unk_14[id].unk_8;
+        n = D_80133DD8.unk_14[id].mp;
         if ( D_800D2F08 == 2 && ( ctx->unk_25E8->unk_1C[id].unk_110[1].unk_0 & 0xF ) == 3 ) {
             n -= D_80133DD8.unk_3A4[ctx->unk_25E8->unk_1C[id].unk_110[1].unk_2].unk_1;
         }
         break;
     case 2:
-        n = D_80133DD8.unk_14[id].unk_8;
+        n = D_80133DD8.unk_14[id].mp;
         if ( D_800D28BC != 0 && ( ctx->unk_25E8->unk_1C[id].unk_110[1].unk_0 & 0xF ) == 3 ) {
             n -= func_80047EE4( ctx->unk_25E8->unk_1C[id].unk_110[1].unk_1 )->unk_1;
         }
@@ -585,7 +585,7 @@ void func_8007E7F4( void )
         }
     }
     for ( i = 0; i < D_800D2E68; i++ ) {
-        id = D_80133DD8.unk_14[D_80134BD8.unk_0[i]].unk_24[4];
+        id = D_80133DD8.unk_14[D_80134BD8.unk_0[i]].equip[4];
         if ( id >= 0xB5 && id < 0xCA ) {
             D_80104E00[id - 0xB5]++;
         }
@@ -1237,7 +1237,7 @@ void func_8007FA2C( s32 flag )
 func_8007FBAC
 
 The party's state effects at a turn's end: state bit 0x16 (not with bit 1) and bit 9 of unk_F5
-each restore a tenth of the character's unk_6 (bit 0x16's value grows by 10, to 10000); bit
+each restore a tenth of the character's maxHp (bit 0x16's value grows by 10, to 10000); bit
 0x10 of unk_F5 raises unk_14 by one up to unk_18; state bit 0 takes 10 percent (not below 1)
 with the screen flash. Each change is shown (func_8007DDBC); the battle's state value 5 is
 cleared without its bit
@@ -1260,9 +1260,9 @@ void func_8007FBAC( void )
         if ( func_800705D0( unit->unk_1D, 0x16 ) ) {
             if ( !func_800705D0( unit->unk_1D, 1 ) ) {
                 before = unit->unk_C;
-                unit->unk_4->unk_4 += unit->unk_4->unk_6 / 10;
-                if ( unit->unk_4->unk_4 > unit->unk_4->unk_6 ) {
-                    unit->unk_4->unk_4 = unit->unk_4->unk_6;
+                unit->unk_4->hp += unit->unk_4->maxHp / 10;
+                if ( unit->unk_4->hp > unit->unk_4->maxHp ) {
+                    unit->unk_4->hp = unit->unk_4->maxHp;
                 }
                 func_800700E4( unit );
                 gain = unit->unk_C - before;
@@ -1275,9 +1275,9 @@ void func_8007FBAC( void )
         if ( unit->unk_C != 0 ) {
             if ( func_800705D0( unit->unk_F5, 9 ) && !func_800705D0( unit->unk_1D, 1 ) ) {
                 before = unit->unk_C;
-                unit->unk_4->unk_4 += unit->unk_4->unk_6 / 10;
-                if ( unit->unk_4->unk_4 > unit->unk_4->unk_6 ) {
-                    unit->unk_4->unk_4 = unit->unk_4->unk_6;
+                unit->unk_4->hp += unit->unk_4->maxHp / 10;
+                if ( unit->unk_4->hp > unit->unk_4->maxHp ) {
+                    unit->unk_4->hp = unit->unk_4->maxHp;
                 }
                 func_800700E4( unit );
                 gain += unit->unk_C - before;
@@ -1297,9 +1297,9 @@ void func_8007FBAC( void )
         }
         if ( func_800705D0( unit->unk_1D, 0 ) ) {
             before = unit->unk_C;
-            func_8008046C( &unit->unk_4->unk_4, -10, unit->unk_4->unk_6 );
-            if ( unit->unk_4->unk_4 <= 0 ) {
-                unit->unk_4->unk_4 = 1;
+            func_8008046C( &unit->unk_4->hp, -10, unit->unk_4->maxHp );
+            if ( unit->unk_4->hp <= 0 ) {
+                unit->unk_4->hp = 1;
             }
             func_800700E4( unit );
             unit->unk_154 = before - unit->unk_C;
@@ -1364,7 +1364,7 @@ void func_80080018( UnkUnit_80071C48 *unit )
 
     if ( unit->unk_4 != NULL ) {
         for ( i = 0; i < 5; i++ ) {
-            id = unit->unk_4->unk_24[i];
+            id = unit->unk_4->equip[i];
             if ( id >= 0 ) {
                 unit->unk_F0 |= D_800139CC[id].unk_2.byte[1];
                 unit->unk_F1 |= D_800139CC[id].unk_4;

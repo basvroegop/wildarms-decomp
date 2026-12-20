@@ -164,7 +164,7 @@ over the members it points at
 s32 func_80093834( menuWindow_t *win, u_long *ot )
 {
     menuPanel_t      *panel;
-    unkCharacter_t  *ch;
+    gameChar_t      *ch;
     s32             id;
     s32             i;
     // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
@@ -190,10 +190,10 @@ s32 func_80093834( menuWindow_t *win, u_long *ot )
         ch = &D_80133DD8.unk_14[id];
         Menu_Printf( 12, i * 21 + 7, func_80045FEC( ch ), 0, "%8s", D_80011ABC[id] );
         D_800D2554.unk_0 = 6;
-        Menu_Printf( 24, i * 21 + 20, func_8004600C( ch->unk_4, ch->unk_6 ), 1, "%4d",
-                     ch->unk_4 );
-        Menu_Printf( 64, i * 21 + 20, func_8004600C( ch->unk_8, ch->unk_A ), 1, "%4d",
-                     ch->unk_8 );
+        Menu_Printf( 24, i * 21 + 20, func_8004600C( ch->hp, ch->maxHp ), 1, "%4d",
+                     ch->hp );
+        Menu_Printf( 64, i * 21 + 20, func_8004600C( ch->mp, ch->maxMp ), 1, "%4d",
+                     ch->mp );
     }
     Menu_SetTPage( 0x3C0, 0x100 );
     if ( win->mode != 0 ) {

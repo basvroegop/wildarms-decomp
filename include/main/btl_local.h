@@ -119,7 +119,7 @@ typedef struct {
 struct UnkUnit_80071C48 {
     s16                     unk_0;          /* 7EDCC tests 2 */
     s16                     unk_2;
-    unkCharacter_t          *unk_4;         /* a party unit's character, NULL for others */
+    gameChar_t                  *unk_4;         /* a party unit's character, NULL for others */
     UnkUnitStat_8009B90C    *unk_8;
     s32                     unk_C;
     s32                     unk_10;

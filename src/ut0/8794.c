@@ -72,7 +72,7 @@ void func_801B8794( void )
             memcpy( D_801BE4C0.unk_4, D_80019978[1], 0x40 );
             func_801B86CC( &D_801BE4C0.unk_4[0x1C], D_801BE4B4 + 1, 0 );
             func_801B86CC( &D_801BE4C0.unk_4[0x26],
-                           D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[0]].unk_2, 1 );
+                           D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[0]].level, 1 );
         } else {
             memcpy( D_801BE4C0.unk_4, D_80019978[2], 0x40 );
             func_801B86CC( &D_801BE4C0.unk_4[0x1C], D_801BE4B4 + 1, 0 );
@@ -106,7 +106,7 @@ void func_801B8794( void )
         SAVE_DATA->unk_220.unk_18[2] = D_80133DD8.unk_8.unk_0[2];
         for ( i = 0; i < 3; i++ ) {
             if ( D_80133DD8.unk_8.unk_0[i] != -1 ) {
-                SAVE_DATA->unk_220.unk_24[i] = D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[i]].unk_2;
+                SAVE_DATA->unk_220.unk_24[i] = D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[i]].level;
             } else {
                 SAVE_DATA->unk_220.unk_24[i] = 0;
             }

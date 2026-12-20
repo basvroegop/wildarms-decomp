@@ -49,7 +49,7 @@ s32 func_8005EEB0( menuWindow_t *win )
     s32 result;
     s32 pad;
     s32 id;
-    unkCharacter_t *ch;
+    gameChar_t *ch;
     unkLevel_t *levels;
     s32 i;
 
@@ -66,28 +66,28 @@ s32 func_8005EEB0( menuWindow_t *win )
             }
         }
         if ( pad & 0x200000 ) {
-            if ( ch->unk_2 < 98 ) {
-                ch->unk_2++;
-                func_800465D8( id, ch->unk_2 );
-                ch->unk_20 = levels[ch->unk_2].unk_0;
+            if ( ch->level < 98 ) {
+                ch->level++;
+                func_800465D8( id, ch->level );
+                ch->exp = levels[ch->level].unk_0;
             }
         }
         if ( pad & 0x80000 ) {
-            if ( ch->unk_2 > 0 ) {
-                ch->unk_4 -= levels[ch->unk_2].unk_4_0;
-                ch->unk_6 -= levels[ch->unk_2].unk_4_0;
-                ch->unk_8 -= levels[ch->unk_2].unk_4_8;
-                ch->unk_A -= levels[ch->unk_2].unk_4_8;
-                ch->unk_C -= levels[ch->unk_2].unk_4_16;
-                ch->unk_E -= levels[ch->unk_2].unk_4_20;
-                ch->unk_10 -= levels[ch->unk_2].unk_4_24;
-                ch->unk_12 -= levels[ch->unk_2].unk_4_28;
+            if ( ch->level > 0 ) {
+                ch->hp -= levels[ch->level].unk_4_0;
+                ch->maxHp -= levels[ch->level].unk_4_0;
+                ch->mp -= levels[ch->level].unk_4_8;
+                ch->maxMp -= levels[ch->level].unk_4_8;
+                ch->unk_C -= levels[ch->level].unk_4_16;
+                ch->unk_E -= levels[ch->level].unk_4_20;
+                ch->unk_10 -= levels[ch->level].unk_4_24;
+                ch->unk_12 -= levels[ch->level].unk_4_28;
                 ch->unk_14 = ch->unk_C;
                 ch->unk_16 = ch->unk_E / 2;
                 ch->unk_18 = ch->unk_10 / 2;
                 ch->unk_1A = ch->unk_12 / 10;
-                ch->unk_2--;
-                ch->unk_20 = levels[ch->unk_2].unk_0;
+                ch->level--;
+                ch->exp = levels[ch->level].unk_0;
             }
         }
     } else {
@@ -138,7 +138,7 @@ void func_8005F278( menuWindow_t *win, u_long *ot )
     // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
     // R36: declared, unused
     RECT            rect;
-    unkCharacter_t  *ch;
+    gameChar_t      *ch;
     s32             id;
     unkLevel_t      *levels;
     s32             i;
@@ -162,7 +162,7 @@ void func_8005F278( menuWindow_t *win, u_long *ot )
         Menu_DrawSprt( 20, 10, 96, 12, 0, 244, 0x3C0, 0x10F );
         Menu_SetTPage( 0, 0x1F4 );
         face = func_80045F84( id );
-        pose = func_80045FB0( ch->unk_4, ch->unk_6, ch->unk_1 );
+        pose = func_80045FB0( ch->hp, ch->maxHp, ch->unk_1 );
         col = face % 2 * 9;
         Menu_DrawSprt( 136, 8, 24, 32, ( pose * 3 + col ) * 8, face / 2 * 32 + 192,
                        face * 16, 0x1EC );
@@ -174,9 +174,9 @@ void func_8005F278( menuWindow_t *win, u_long *ot )
         }
         Menu_SetTPage( 0x380, 0x100 );
         for ( i = 0; i < 5; i++ ) {
-            if ( ch->unk_24[i] >= 0 ) {
-                Menu_DrawSprt( 40, i * 16 + 56, 12, 12, ch->unk_24[i] % 20 * 12,
-                               ch->unk_24[i] / 20 * 12, D_80011C3C[ch->unk_24[i]]->unk_0 * 16,
+            if ( ch->equip[i] >= 0 ) {
+                Menu_DrawSprt( 40, i * 16 + 56, 12, 12, ch->equip[i] % 20 * 12,
+                               ch->equip[i] / 20 * 12, D_80011C3C[ch->equip[i]]->unk_0 * 16,
                                0x1F3 );
             }
         }
@@ -187,11 +187,11 @@ void func_8005F278( menuWindow_t *win, u_long *ot )
             Menu_SetTPage( 0x380, 0x100 );
         }
         D_800D2554.unk_0 = 8;
-        Menu_Printf( 28, 28, D_800D2558, 0, "%2d", ch->unk_2 + 1 );
-        Menu_Printf( 184, 6, func_8004600C( ch->unk_4, ch->unk_6 ), 0, "%4d/%4d", ch->unk_4,
-                     ch->unk_6 );
-        Menu_Printf( 184, 16, func_8004600C( ch->unk_8, ch->unk_A ), 0, "%4d/%4d", ch->unk_8,
-                     ch->unk_A );
+        Menu_Printf( 28, 28, D_800D2558, 0, "%2d", ch->level + 1 );
+        Menu_Printf( 184, 6, func_8004600C( ch->hp, ch->maxHp ), 0, "%4d/%4d", ch->hp,
+                     ch->maxHp );
+        Menu_Printf( 184, 16, func_8004600C( ch->mp, ch->maxMp ), 0, "%4d/%4d", ch->mp,
+                     ch->maxMp );
         D_800D2554.unk_0 = 7;
         for ( i = 0; i < 4; i++ ) {
             Menu_Printf( 192, i * 18 + 56, D_800D2558, 0, "%3d", D_801064C0[0][i] );
@@ -201,18 +201,18 @@ void func_8005F278( menuWindow_t *win, u_long *ot )
         }
         Menu_Printf( 244, 110, D_800D2558, 0, "%2d%%", D_801064C0[0][7] );
         Menu_Printf( 200, 128, D_800D2558, 0, D_80011B4C[D_801064C0[0][8]] );
-        Menu_Printf( 208, 146, D_800D2558, 0, "%7ld", ch->unk_20 );
-        if ( ch->unk_2 == D_800D2D50 ) {
+        Menu_Printf( 208, 146, D_800D2558, 0, "%7ld", ch->exp );
+        if ( ch->level == D_800D2D50 ) {
             Menu_Printf( 208, 158, D_800D2558, 0, D_80017FAC[0] );
         } else {
-            Menu_Printf( 208, 158, D_800D2558, 0, "%7ld", levels[ch->unk_2 + 1].unk_0 - ch->unk_20 );
+            Menu_Printf( 208, 158, D_800D2558, 0, "%7ld", levels[ch->level + 1].unk_0 - ch->exp );
         }
         D_800D2554.unk_0 = -8;
         Menu_Printf( 48, 28, D_800D2558, 0, D_80011B00[id] );
         D_800D2554.unk_0 = -7;
         for ( i = 0; i < 5; i++ ) {
-            if ( ch->unk_24[i] >= 0 ) {
-                Menu_Printf( 56, i * 16 + 57, D_800D2558, 0, D_80011C3C[ch->unk_24[i]]->unk_1 );
+            if ( ch->equip[i] >= 0 ) {
+                Menu_Printf( 56, i * 16 + 57, D_800D2558, 0, D_80011C3C[ch->equip[i]]->unk_1 );
             }
         }
         D_800D2554.unk_0 = -8;
@@ -305,7 +305,7 @@ s32 func_8005FB30( menuWindow_t *win )
     s32 changed;
     s32 result;
     s32 prev;
-    unkCharacter_t *ch;
+    gameChar_t *ch;
 
     refresh = 0;
     cursor = -1;
@@ -369,7 +369,7 @@ void func_8005FE24( menuWindow_t *win, u_long *ot )
 {
     menuPanel_t *panel;
     s32 id;
-    unkCharacter_t *ch;
+    gameChar_t *ch;
     s32 shade;
     s32 i;
     s32 colour;

@@ -15,7 +15,7 @@ s32 func_8009B90C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
     s16 group;
     s16 slot;
 
-    if ( func_80071C48( ctx, &group, &slot, 0 )->unk_8->unk_58 >= unit->unk_4->unk_2 + 3 ) {
+    if ( func_80071C48( ctx, &group, &slot, 0 )->unk_8->unk_58 >= unit->unk_4->level + 3 ) {
         func_8009B500( ctx, unit, arg2, arg3, 1 );
         return 1;
     }

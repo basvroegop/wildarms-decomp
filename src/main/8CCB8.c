@@ -342,12 +342,12 @@ s32 func_8009E090( s32 id )
 func_8009E0B4
 
 1 when character 1 can pay for slot i of its list (D_80133DD8.unk_3A4): the entry's cost
-against the character's unk_8
+against the character's mp
 ================
 */
 s32 func_8009E0B4( s32 i )
 {
-    return D_80133DD8.unk_14[1].unk_8 - D_80133DD8.unk_3A4[i].unk_1 >= 0;
+    return D_80133DD8.unk_14[1].mp - D_80133DD8.unk_3A4[i].unk_1 >= 0;
 }
 
 /*
@@ -359,9 +359,9 @@ Character 1 pays for slot i of its list; 1 when it can still pay for it again
 */
 s32 func_8009E0E0( UnkUnit_80071C48 *unit, s32 i )
 {
-    D_80133DD8.unk_14[1].unk_8 -= D_80133DD8.unk_3A4[i].unk_1;
+    D_80133DD8.unk_14[1].mp -= D_80133DD8.unk_3A4[i].unk_1;
     func_80070160( unit );
-    return D_80133DD8.unk_14[1].unk_8 - D_80133DD8.unk_3A4[i].unk_1 >= 0;
+    return D_80133DD8.unk_14[1].mp - D_80133DD8.unk_3A4[i].unk_1 >= 0;
 }
 
 /*

@@ -203,17 +203,18 @@ typedef struct {
     s16 unk_6;                  /* 7EDCC: a sound id in the low byte, -1 for none */
 } UnkStruct_800D2E04;
 
-// The 0x34-byte character records at D_80133DD8.unk_14, indexed by character id (0..2). A party
-// battle unit's unk_4 (btl_local.h) points at its character's: 33EE8's func_80046EE0 passes its
-// record to func_80046E1C, which finds the unit whose unk_4 it is
+// The 0x34-byte character records at D_80133DD8.unk_14, indexed by character id (0..2; type and
+// member names invented, R7). A party battle unit's unk_4 (btl_local.h) points at its
+// character's: 33EE8's func_80046EE0 passes its record to func_80046E1C, which finds the unit
+// whose unk_4 it is
 typedef struct {
     u8      unk_0;
     u8      unk_1;      // flags; in battle the first byte of the unit's unk_1D (func_80070600)
-    s16     unk_2;      // level
-    s16     unk_4;      // in battle the unit's unk_C is kept in unk_4/unk_6 and its unk_14 in
-    s16     unk_6;      // unk_8/unk_A (func_800700E4..func_800701A8)
-    s16     unk_8;
-    s16     unk_A;
+    s16     level;
+    s16     hp;         // HP and MP, now and at most: 33EE8 refills them a step at a time
+    s16     maxHp;      // ("Recover HP/battle turn, step"), 48D0C prints them "%4d/%4d"; in
+    s16     mp;         // battle the unit's unk_C is kept in hp/maxHp and its unk_14 in
+    s16     maxMp;      // mp/maxMp (func_800700E4..func_800701A8)
     s16     unk_C;
     s16     unk_E;
     s16     unk_10;
@@ -224,16 +225,17 @@ typedef struct {
     s16     unk_1A;
     s16     unk_1C;
     s16     unk_1E;
-    s32     unk_20;     // from unkLevel_t.unk_0 of the current level
-    s16     unk_24[5];  // per equipment slot: entry id, < 0 for none. [0] negative:
+    s32     exp;        // experience, at most 9999999 (func_800467C4); a level starts at its
+                        // unkLevel_t.unk_0
+    s16     equip[5];   // per equipment slot: entry id, < 0 for none. [0] negative:
                         // func_800829C4 takes its second table (712B4); [1] an entry of
                         // D_800139CC (func_800703AC); [4]: 8B14C tests 0xC5
     u8      unk_2E;     // 1..5, selects the 8ACEC handler
     u8      unk_2F[0x5];
-} unkCharacter_t;
+} gameChar_t;
 
 // Record passed to func_800A8950 (97C70) and func_800461DC (33EE8): nine s16 values from 0x0C,
-// five s16 slots from 0x24 (-1 empty). Its offsets are those of unkCharacter_t; whether it is one
+// five s16 slots from 0x24 (-1 empty). Its offsets are those of gameChar_t; whether it is one
 // is open
 typedef struct {
     u8  unk_0[0xC];
@@ -253,7 +255,7 @@ typedef struct {
 // 2-byte records; every retail user reads both bytes with lbu (33EE8, 6C9EC, 712B4, 858BC, 8CCB8)
 typedef struct {
     u8      unk_0;          // id: the low four bits are its kind (858BC); 0xFF = empty
-    u8      unk_1;          // cost, against the character's unk_8 (func_80098B30)
+    u8      unk_1;          // cost, against the character's mp (func_80098B30)
 } unkList1_t;
 
 // The party: character id per slot (D_80133DD8.unk_8, D_80134BD8, 7EDCC's D_800DD2D8). Copied
@@ -529,7 +531,7 @@ typedef struct {
     s16                 unk_6;          // 4F968 page 9: the entry the cursor starts on; 62670
                                         // sets it
     unkParty_t          unk_8;          // the party (= D_80133DE0)
-    unkCharacter_t      unk_14[3];      // per character id (= D_80133DEC)
+    gameChar_t          unk_14[3];      // per character id (= D_80133DEC)
     u8                  unk_B0[0x34];
     fldPlace_t          unk_E4[3];      // per character id (= D_80133EBC)
     u8                  unk_174[0x100]; // per entry id, indexes D_80012B18 (= D_80133F4C)

@@ -318,7 +318,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
     // R36: declared, unused
     RECT            rect;
     menuPanel_t      *panel;
-    unkCharacter_t  *ch;
+    gameChar_t      *ch;
     s32             i;      // RULE-EXCEPTION: R30, also the stat under the cursor: retail keeps it
                             // in the loop index's register (s3; US and EU)
     s32             id;
@@ -365,7 +365,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
             id = D_80133DD8.unk_8.unk_0[i];
             ch = &D_80133DD8.unk_14[id];
             face = func_80045F84( id );
-            pose = func_80045FB0( ch->unk_4, ch->unk_6, ch->unk_1 );
+            pose = func_80045FB0( ch->hp, ch->maxHp, ch->unk_1 );
             col = face % 2 * 9;
             Menu_DrawSprt( 16, i * 48 + 8, 24, 32, ( pose * 3 + col ) * 8,
                            face / 2 * 32 + 192, face * 16, 0x1EC );
@@ -394,12 +394,12 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
             ch = &D_80133DD8.unk_14[id];
             Menu_Printf( 52, i * 48 + 7, func_80045FEC( ch ), 0, "%8s", D_80011ABC[id] );
             D_800D2554.unk_0 = 8;
-            Menu_Printf( 30, i * 48 + 42, D_800D2558, 0, "%2d", ch->unk_2 + 1 );
+            Menu_Printf( 30, i * 48 + 42, D_800D2558, 0, "%2d", ch->level + 1 );
             D_800D2554.unk_0 = 6;
-            Menu_Printf( 62, i * 48 + 19, func_8004600C( ch->unk_4, ch->unk_6 ), 0, "%4d/%4d",
-                         ch->unk_4, ch->unk_6 );
-            Menu_Printf( 62, i * 48 + 29, func_8004600C( ch->unk_8, ch->unk_A ), 0, "%4d/%4d",
-                         ch->unk_8, ch->unk_A );
+            Menu_Printf( 62, i * 48 + 19, func_8004600C( ch->hp, ch->maxHp ), 0, "%4d/%4d",
+                         ch->hp, ch->maxHp );
+            Menu_Printf( 62, i * 48 + 29, func_8004600C( ch->mp, ch->maxMp ), 0, "%4d/%4d",
+                         ch->mp, ch->maxMp );
             D_800D2554.unk_0 = -8;
             if ( ch->unk_1 == 0 ) {
                 Menu_Printf( 52, i * 48 + 42, D_800D2558, 0, D_800179EC[id * 6 + ch->unk_2E] );

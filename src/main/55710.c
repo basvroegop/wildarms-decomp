@@ -986,7 +986,7 @@ s32 func_800681C8( UnkCtx_80071C48 *ctx )
         unit->unk_0 = i;
         unit->unk_2 = 4;
         unit->unk_8 = NULL;
-        unit->unk_1C = unit->unk_4->unk_2;
+        unit->unk_1C = unit->unk_4->level;
         func_800700E4( unit );
         func_80070160( unit );
         func_800701DC( unit, 0 );

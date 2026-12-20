@@ -57,7 +57,7 @@ Tools window input: with tools and func_8003050C, moves the cursor over the char
 */
 s32 func_8006221C( menuWindow_t *win )
 {
-    unkCharacter_t  *ch;
+    gameChar_t      *ch;
     s32             n;
     s32             i;
     s32             tool;
@@ -109,7 +109,7 @@ portrait, dimmed to a quarter by the func_80050E4C / func_8003050C tests.
 void func_800623DC( menuWindow_t *win, u_long *ot )
 {
     menuPanel_t *panel;
-    unkCharacter_t *chr;
+    gameChar_t *chr;
     s32 count;
     s32 shade;
     s32 face;

@@ -1134,9 +1134,9 @@ void func_80160064( void )
 
     game = D_8015F634->unk_18;
     if ( !( game->unk_14[2].unk_1 & 0x40 ) ) {
-        game->unk_14[2].unk_4 = game->unk_14[2].unk_6;
+        game->unk_14[2].hp = game->unk_14[2].maxHp;
     }
-    game->unk_14[2].unk_8 = game->unk_14[2].unk_A;
+    game->unk_14[2].mp = game->unk_14[2].maxMp;
     game->unk_14[2].unk_1C += D_8015F634->rand() % 3 - 1;
     if ( game->unk_14[2].unk_1C < 0 ) {
         game->unk_14[2].unk_1C = 0;

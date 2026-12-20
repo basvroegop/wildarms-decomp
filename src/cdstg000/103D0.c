@@ -62,9 +62,9 @@ void func_8015F45C( void )
             continue;
         }
         if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
-            game->unk_14[id].unk_4 = game->unk_14[id].unk_6;
+            game->unk_14[id].hp = game->unk_14[id].maxHp;
         }
-        game->unk_14[id].unk_8 = game->unk_14[id].unk_A;
+        game->unk_14[id].mp = game->unk_14[id].maxMp;
         row = ( game->unk_14[id].unk_1C == 4 ) ? 0 : ( game->unk_14[id].unk_1C == 0 ) ? 1 : 2;
         game->unk_14[id].unk_1C += D_8015F6DC[row][D_8015F634->rand() & 0xF];
         if ( game->unk_14[id].unk_1C >= 5 ) {

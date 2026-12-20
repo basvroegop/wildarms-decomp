@@ -1816,8 +1816,8 @@ func_800700E4
 void func_800700E4( UnkUnit_80071C48 *unit )
 {
     if ( unit->unk_4 ) {
-        unit->unk_C = unit->unk_4->unk_4;
-        unit->unk_10 = unit->unk_4->unk_6;
+        unit->unk_C = unit->unk_4->hp;
+        unit->unk_10 = unit->unk_4->maxHp;
     } else {
         unit->unk_C = unit->unk_8->unk_4C;
         unit->unk_10 = unit->unk_8->unk_50;
@@ -1832,8 +1832,8 @@ func_8007012C
 void func_8007012C( UnkUnit_80071C48 *unit )
 {
     if ( unit->unk_4 ) {
-        unit->unk_4->unk_4 = unit->unk_C;
-        unit->unk_4->unk_6 = unit->unk_10;
+        unit->unk_4->hp = unit->unk_C;
+        unit->unk_4->maxHp = unit->unk_10;
     }
 }
 
@@ -1845,8 +1845,8 @@ func_80070160
 void func_80070160( UnkUnit_80071C48 *unit )
 {
     if ( unit->unk_4 ) {
-        unit->unk_14 = unit->unk_4->unk_8;
-        unit->unk_18 = unit->unk_4->unk_A;
+        unit->unk_14 = unit->unk_4->mp;
+        unit->unk_18 = unit->unk_4->maxMp;
     } else {
         unit->unk_14 = unit->unk_8->unk_54;
         unit->unk_18 = unit->unk_8->unk_56;
@@ -1861,8 +1861,8 @@ func_800701A8
 void func_800701A8( UnkUnit_80071C48 *unit )
 {
     if ( unit->unk_4 ) {
-        unit->unk_4->unk_8 = unit->unk_14;
-        unit->unk_4->unk_A = unit->unk_18;
+        unit->unk_4->mp = unit->unk_14;
+        unit->unk_4->maxMp = unit->unk_18;
     }
 }
 
@@ -1925,8 +1925,8 @@ void func_800703AC( UnkUnit_80071C48 *unit )
     s32 i;
 
     for ( i = 0; i < 4; i++ ) {
-        if ( unit->unk_4->unk_24[1] >= 0 ) {
-            unit->unk_F5[i] = D_800139CC[unit->unk_4->unk_24[1]].unk_20[i];
+        if ( unit->unk_4->equip[1] >= 0 ) {
+            unit->unk_F5[i] = D_800139CC[unit->unk_4->equip[1]].unk_20[i];
         }
     }
 }
@@ -2354,7 +2354,7 @@ void func_800711E0( menuPanel_t *panel, u_long *ot, s32 buf )
     s32 step;
     UnkCtx_80071C48 *ctx;
     UnkUnit_80071C48 *unit;
-    unkCharacter_t *ch;
+    gameChar_t *ch;
     s32 order;
     s32 last;
     s32 first;
@@ -2422,10 +2422,10 @@ void func_800711E0( menuPanel_t *panel, u_long *ot, s32 buf )
             }
             Menu_Printf( D_800C8F98[last][i] + 4, 1, colour, 0, D_800D2854, D_80011ABC[id] );
             D_800D2554.unk_0 = 6;
-            Menu_Printf( D_800C8F98[last][i] + 16, 14, func_800716BC( ch->unk_4, ch->unk_6 ), 1,
-                         D_800D2858, ch->unk_4 );
-            Menu_Printf( D_800C8F98[last][i] + 56, 14, func_800716BC( ch->unk_8, ch->unk_A ), 1,
-                         D_800D2858, ch->unk_8 );
+            Menu_Printf( D_800C8F98[last][i] + 16, 14, func_800716BC( ch->hp, ch->maxHp ), 1,
+                         D_800D2858, ch->hp );
+            Menu_Printf( D_800C8F98[last][i] + 56, 14, func_800716BC( ch->mp, ch->maxMp ), 1,
+                         D_800D2858, ch->mp );
             Menu_SetTPage( 0x3C0, 0x100 );
         }
         slot += step;

@@ -152,7 +152,7 @@ void func_800A8D44( u_long *ot, s32 buf )
     s32 x;      // RULE-EXCEPTION: R30, also the colour of a changed stat and the arrow's u; retail
                 // computes all three in $t1, separate locals give $a2, $v1 and $a0
     s32 colour;
-    unkCharacter_t *ch;
+    gameChar_t *ch;
 
     i = D_8010E6C0[D_800DD4C8.cursor[0]];
     for ( slot = 0; slot < 3; slot++ ) {
@@ -167,7 +167,7 @@ void func_800A8D44( u_long *ot, s32 buf )
             if ( part == 5 ) {
                 D_800D2B50[slot] = 0x7FFE;
             } else if ( ( D_800139CC[i].unk_0_0 >> D_80133DD8.unk_8.unk_0[slot] ) & 1 ) {
-                if ( ch->unk_24[part] == i ) {
+                if ( ch->equip[part] == i ) {
                     D_800D2B50[slot] = 1000;
                 }
             } else {
@@ -472,7 +472,7 @@ void func_800A9FBC( s32 pad )
                 // mode 101, id and max swap $s1/$s2), as func_800AB3B0's owned
     s32 afford;
     s32 i;
-    unkCharacter_t *ch;
+    gameChar_t *ch;
 
     redraw = 0;
     D_800D2B64 = -1;

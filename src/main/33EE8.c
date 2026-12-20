@@ -790,7 +790,7 @@ func_80045FEC
 Text colour for ch: 3, or D_800D2558 when its unk_2E is 0
 ================
 */
-s32 func_80045FEC( unkCharacter_t *ch )
+s32 func_80045FEC( gameChar_t *ch )
 {
     s32 colour;
 
@@ -890,7 +890,7 @@ s32 func_80046124( s32 id )
     n = 0;
     for ( i = 0; i < 3; i++ ) {
         for ( j = 0; j < 5; j++ ) {
-            if ( id == D_80133DD8.unk_14[i].unk_24[j] ) {
+            if ( id == D_80133DD8.unk_14[i].equip[j] ) {
                 n++;
             }
         }
@@ -960,7 +960,7 @@ with the list entry of item window slot list in equipment slot slot (none when i
 the others below 1000. The twin of 97C70's func_800A8950
 ================
 */
-void func_80046274( unkCharacter_t *ch, s32 slot, s32 list )
+void func_80046274( gameChar_t *ch, s32 slot, s32 list )
 {
     s32 i;
     s32 j;
@@ -973,16 +973,16 @@ void func_80046274( unkCharacter_t *ch, s32 slot, s32 list )
     }
     for ( j = 0; j < 5; j++ ) {
         for ( i = 0; i < 9; i++ ) {
-            if ( ch->unk_24[j] >= 0 ) {
-                D_801064C0[0][i] += func_800461DC( (UnkStruct_800A8950 *)ch, i, ch->unk_24[j] );
+            if ( ch->equip[j] >= 0 ) {
+                D_801064C0[0][i] += func_800461DC( (UnkStruct_800A8950 *)ch, i, ch->equip[j] );
             }
             if ( slot == j ) {
                 if ( D_80104E00[list] ) {
                     D_801064C0[1][i] += func_800461DC( (UnkStruct_800A8950 *)ch, i,
                                                        D_80133DD8.unk_174[D_8010E6C0[list]] );
                 }
-            } else if ( ch->unk_24[j] >= 0 ) {
-                D_801064C0[1][i] += func_800461DC( (UnkStruct_800A8950 *)ch, i, ch->unk_24[j] );
+            } else if ( ch->equip[j] >= 0 ) {
+                D_801064C0[1][i] += func_800461DC( (UnkStruct_800A8950 *)ch, i, ch->equip[j] );
             }
         }
     }
@@ -1043,16 +1043,16 @@ unk_1C moves by a random step of D_800C7F6C, kept within 0..4
 */
 void func_800465D8( s32 id, s32 level )
 {
-    unkCharacter_t *ch;
+    gameChar_t *ch;
     unkLevel_t *levels;
     s32 row;
 
     ch = &D_80133DD8.unk_14[id];
     levels = D_800187A4[id];
-    ch->unk_4 += levels[level].unk_4_0;
-    ch->unk_6 += levels[level].unk_4_0;
-    ch->unk_8 += levels[level].unk_4_8;
-    ch->unk_A += levels[level].unk_4_8;
+    ch->hp += levels[level].unk_4_0;
+    ch->maxHp += levels[level].unk_4_0;
+    ch->mp += levels[level].unk_4_8;
+    ch->maxMp += levels[level].unk_4_8;
     ch->unk_C += levels[level].unk_4_16;
     ch->unk_E += levels[level].unk_4_20;
     ch->unk_10 += levels[level].unk_4_24;
@@ -1075,33 +1075,33 @@ void func_800465D8( s32 id, s32 level )
 ================
 func_800467C4
 
-Adds exp to character id's unk_20 (at most 9999999) and raises its level while it reaches the
+Adds exp to character id's exp (at most 9999999) and raises its level while it reaches the
 next level's unk_0, up to D_800D2D50 (func_800641E0 sound 5, func_800465D8 each); then
 recomputes its stats for the entry in its slot 1. How many levels it gained
 ================
 */
 s32 func_800467C4( s32 id, s32 exp )
 {
-    unkCharacter_t *ch;
+    gameChar_t *ch;
     unkLevel_t *levels;
     s32 n;
 
     ch = &D_80133DD8.unk_14[id];
-    ch->unk_20 += exp;
+    ch->exp += exp;
     n = 0;
-    if ( ch->unk_20 > 9999999 ) {
-        ch->unk_20 = 9999999;
+    if ( ch->exp > 9999999 ) {
+        ch->exp = 9999999;
     }
     levels = D_800187A4[id];
-    while ( ch->unk_2 < D_800D2D50 && ch->unk_20 >= levels[ch->unk_2 + 1].unk_0 ) {
+    while ( ch->level < D_800D2D50 && ch->exp >= levels[ch->level + 1].unk_0 ) {
         func_800641E0( 5 );
         n++;
-        ch->unk_2++;
-        func_800465D8( id, ch->unk_2 );
+        ch->level++;
+        func_800465D8( id, ch->level );
     }
-    if ( ch->unk_24[1] >= 0 ) {
-        func_80046CE8( ch, ch->unk_24[1], 0 );
-        func_80046BFC( ch, ch->unk_24[1] );
+    if ( ch->equip[1] >= 0 ) {
+        func_80046CE8( ch, ch->equip[1], 0 );
+        func_80046BFC( ch, ch->equip[1] );
     }
     return n;
 }
@@ -1134,7 +1134,7 @@ void func_80046908( void )
 {
     unkGame_t *game = &D_80133DD8;
     fldPlayer_t *player = D_80133DD8.unk_410;
-    unkCharacter_t *ch;
+    gameChar_t *ch;
     s32 dz;
     s32 dx;
     s32 i;
@@ -1159,18 +1159,18 @@ void func_80046908( void )
                         if ( ( ch->unk_1 & 0x10 ) && !( rand() & 0xF ) ) {
                             ch->unk_1 &= ~0x10;
                         }
-                        if ( ( D_800139CC[ch->unk_24[1]].unk_20[1] & 0x40 )
-                             && ch->unk_4 < ch->unk_6 ) {
-                            ch->unk_4++;
+                        if ( ( D_800139CC[ch->equip[1]].unk_20[1] & 0x40 )
+                             && ch->hp < ch->maxHp ) {
+                            ch->hp++;
                         }
-                        if ( ( D_800139CC[ch->unk_24[1]].unk_20[2] & 0x80 ) && D_800D262C >= 4
-                             && ch->unk_8 < ch->unk_A ) {
-                            ch->unk_8++;
+                        if ( ( D_800139CC[ch->equip[1]].unk_20[2] & 0x80 ) && D_800D262C >= 4
+                             && ch->mp < ch->maxMp ) {
+                            ch->mp++;
                         }
                         if ( ch->unk_1 & 0x80 ) {
-                            ch->unk_4 -= D_80011AB0[0];
-                            if ( ch->unk_4 <= 0 ) {
-                                ch->unk_4 = 1;
+                            ch->hp -= D_80011AB0[0];
+                            if ( ch->hp <= 0 ) {
+                                ch->hp = 1;
                             }
                             if ( !func_8002DCCC() ) {
                                 func_8002DC34( 0x60, 0, 0, 0, 0, 0, 1, -16 );
@@ -1191,11 +1191,11 @@ void func_80046908( void )
 ================
 func_80046BFC
 
-Raises ch's unk_6 (unk_20[2] flags 0x60) and unk_A (flags 0x18) by the percentage of entry id,
+Raises ch's maxHp (unk_20[2] flags 0x60) and maxMp (flags 0x18) by the percentage of entry id,
 at most 9999
 ================
 */
-void func_80046BFC( unkCharacter_t *ch, s32 id )
+void func_80046BFC( gameChar_t *ch, s32 id )
 {
     UnkStruct_800139CC *e;
     u8 flags;
@@ -1203,15 +1203,15 @@ void func_80046BFC( unkCharacter_t *ch, s32 id )
     e = &D_800139CC[id];
     flags = e->unk_20[2];
     if ( flags & 0x60 ) {
-        ch->unk_6 += ch->unk_6 * e->unk_1C.byte[0] / 100;
-        if ( ch->unk_6 > 9999 ) {
-            ch->unk_6 = 9999;
+        ch->maxHp += ch->maxHp * e->unk_1C.byte[0] / 100;
+        if ( ch->maxHp > 9999 ) {
+            ch->maxHp = 9999;
         }
     }
     if ( flags & 0x18 ) {
-        ch->unk_A += ch->unk_A * e->unk_1C.byte[0] / 100;
-        if ( ch->unk_A > 9999 ) {
-            ch->unk_A = 9999;
+        ch->maxMp += ch->maxMp * e->unk_1C.byte[0] / 100;
+        if ( ch->maxMp > 9999 ) {
+            ch->maxMp = 9999;
         }
     }
 }
@@ -1220,12 +1220,12 @@ void func_80046BFC( unkCharacter_t *ch, s32 id )
 ================
 func_80046CE8
 
-Recomputes ch's unk_6 (unk_20[2] flags 0x60 of entry id) and unk_A (flags 0x18) from its level
-records up to its level; with clamp, unk_4 and unk_8 are cut down to them. Each column is
+Recomputes ch's maxHp (unk_20[2] flags 0x60 of entry id) and maxMp (flags 0x18) from its level
+records up to its level; with clamp, hp and mp are cut down to them. Each column is
 walked with a byte pointer from the member's address, stepping one record at a time
 ================
 */
-void func_80046CE8( unkCharacter_t *ch, s32 id, s32 clamp )
+void func_80046CE8( gameChar_t *ch, s32 id, s32 clamp )
 {
     u8 flags;
     unkLevel_t *levels;
@@ -1236,9 +1236,9 @@ void func_80046CE8( unkCharacter_t *ch, s32 id, s32 clamp )
     levels = D_800187A4[ch - D_80133DD8.unk_14];
     flags = D_800139CC[id].unk_20[2];
     if ( flags & 0x60 ) {
-        stat = &ch->unk_4;
-        ch->unk_6 = 0;
-        for ( gain = &levels->unk_4_0, i = 0; i <= ch->unk_2; i++, gain += sizeof( unkLevel_t ) ) {
+        stat = &ch->hp;
+        ch->maxHp = 0;
+        for ( gain = &levels->unk_4_0, i = 0; i <= ch->level; i++, gain += sizeof( unkLevel_t ) ) {
             stat[1] += *gain;
         }
         if ( clamp && stat[1] < stat[0] ) {
@@ -1246,9 +1246,9 @@ void func_80046CE8( unkCharacter_t *ch, s32 id, s32 clamp )
         }
     }
     if ( flags & 0x18 ) {
-        stat = &ch->unk_8;
-        ch->unk_A = 0;
-        for ( gain = &levels->unk_4_8, i = 0; i <= ch->unk_2; i++, gain += sizeof( unkLevel_t ) ) {
+        stat = &ch->mp;
+        ch->maxMp = 0;
+        for ( gain = &levels->unk_4_8, i = 0; i <= ch->level; i++, gain += sizeof( unkLevel_t ) ) {
             stat[1] += *gain;
         }
         if ( clamp && stat[1] < stat[0] ) {
@@ -1261,11 +1261,11 @@ void func_80046CE8( unkCharacter_t *ch, s32 id, s32 clamp )
 ================
 func_80046E1C
 
-With D_800D2C50 bit 30 set: copies ch's unk_4..unk_A to unk_C..unk_18 of the party unit that
+With D_800D2C50 bit 30 set: copies ch's hp..maxMp to unk_C..unk_18 of the party unit that
 ch belongs to
 ================
 */
-void func_80046E1C( unkCharacter_t *ch )
+void func_80046E1C( gameChar_t *ch )
 {
     UnkCtx_80071C48 *ctx;
     s32 i;
@@ -1276,10 +1276,10 @@ void func_80046E1C( unkCharacter_t *ch )
         for ( i = 0; i < D_800D2E68; i++ ) {
             id = D_80134BD8.unk_0[i];
             if ( ctx->unk_25E8->unk_1C[id].unk_4 == ch ) {
-                ctx->unk_25E8->unk_1C[id].unk_C = ch->unk_4;
-                ctx->unk_25E8->unk_1C[id].unk_10 = ch->unk_6;
-                ctx->unk_25E8->unk_1C[id].unk_14 = ch->unk_8;
-                ctx->unk_25E8->unk_1C[id].unk_18 = ch->unk_A;
+                ctx->unk_25E8->unk_1C[id].unk_C = ch->hp;
+                ctx->unk_25E8->unk_1C[id].unk_10 = ch->maxHp;
+                ctx->unk_25E8->unk_1C[id].unk_14 = ch->mp;
+                ctx->unk_25E8->unk_1C[id].unk_18 = ch->maxMp;
                 break;
             }
         }
@@ -1295,13 +1295,13 @@ empties it): what the slot held goes back to the list first. Slot 1 recomputes t
 updates the battle unit
 ================
 */
-void func_80046EE0( unkCharacter_t *ch, s32 slot, s32 list )
+void func_80046EE0( gameChar_t *ch, s32 slot, s32 list )
 {
     s32 i;
 
-    if ( ch->unk_24[slot] >= 0 ) {
-        i = func_80046058( ch->unk_24[slot] );
-        D_80133DD8.unk_174[i] = ch->unk_24[slot];
+    if ( ch->equip[slot] >= 0 ) {
+        i = func_80046058( ch->equip[slot] );
+        D_80133DD8.unk_174[i] = ch->equip[slot];
         D_80133DD8.unk_274[i]++;
         if ( slot == 1 ) {
             func_80046CE8( ch, D_80133DD8.unk_174[i], 1 );
@@ -1309,14 +1309,14 @@ void func_80046EE0( unkCharacter_t *ch, s32 slot, s32 list )
         }
     }
     if ( list >= 0 && D_80133DD8.unk_274[list] != 0 ) {
-        ch->unk_24[slot] = D_80133DD8.unk_174[list];
+        ch->equip[slot] = D_80133DD8.unk_174[list];
         D_80133DD8.unk_274[list]--;
         if ( slot == 1 ) {
             func_80046BFC( ch, D_80133DD8.unk_174[list] );
             func_80046E1C( ch );
         }
     } else {
-        ch->unk_24[slot] = -1;
+        ch->equip[slot] = -1;
     }
 }
 
@@ -1394,7 +1394,7 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
     UnkCtx_80071C48 *ctx;
     UnkStruct_800139CC *e;
     UnkUnit_80071C48 *unit;
-    unkCharacter_t *ch;
+    gameChar_t *ch;
     s32 result;
     s32 first;
     s32 end;
@@ -1423,7 +1423,7 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
                 unit->unk_1D[0] &= e->unk_2.byte[1];
                 unit->unk_1D[1] &= e->unk_4;
             }
-            oldHp = unit->unk_4->unk_4;
+            oldHp = unit->unk_4->hp;
             if ( e->unk_8[0] != 0 ) {
                 if ( e->unk_8[0] == 0xFFFF ) {
                     n = unit->unk_DE[1] * 3;
@@ -1437,25 +1437,25 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
                 if ( func_800705D0( unit->unk_1D, 1 ) ) {
                     n = 0;
                 }
-                if ( ( unit->unk_4->unk_4 += n ) > unit->unk_4->unk_6 ) {
-                    unit->unk_4->unk_4 = unit->unk_4->unk_6;
+                if ( ( unit->unk_4->hp += n ) > unit->unk_4->maxHp ) {
+                    unit->unk_4->hp = unit->unk_4->maxHp;
                 }
                 func_800700E4( unit );
-                ctx->unk_25E8->unk_1C[i].unk_154 = unit->unk_4->unk_4 - oldHp;
+                ctx->unk_25E8->unk_1C[i].unk_154 = unit->unk_4->hp - oldHp;
                 func_8007DDBC( 5, 4, i );
             }
-            oldMp = unit->unk_4->unk_8;
+            oldMp = unit->unk_4->mp;
             if ( e->unk_8[1] != 0 ) {
                 n = e->unk_8[1];
                 if ( func_800705D0( unit->unk_1D, 9 ) ) {
                     n = 0;
                 }
-                if ( ( unit->unk_4->unk_8 += n ) > unit->unk_4->unk_A ) {
-                    unit->unk_4->unk_8 = unit->unk_4->unk_A;
+                if ( ( unit->unk_4->mp += n ) > unit->unk_4->maxMp ) {
+                    unit->unk_4->mp = unit->unk_4->maxMp;
                 }
                 func_80070160( unit );
                 if ( e->unk_8[0] == 0 ) {
-                    ctx->unk_25E8->unk_1C[i].unk_154 = unit->unk_4->unk_8 - oldMp;
+                    ctx->unk_25E8->unk_1C[i].unk_154 = unit->unk_4->mp - oldMp;
                     func_8007DDBC( 5, 4, i );
                 }
             }
@@ -1472,18 +1472,18 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
             if ( ( id == 0 || id == 1 || id == 2 ) && ( ch->unk_1 & 0x40 ) ) {
                 continue;
             }
-            if ( e->unk_8[0] != 0 && ch->unk_4 < ch->unk_6 ) {
-                ch->unk_4 += e->unk_8[0];
+            if ( e->unk_8[0] != 0 && ch->hp < ch->maxHp ) {
+                ch->hp += e->unk_8[0];
                 result = 1;
-                if ( ch->unk_4 > ch->unk_6 ) {
-                    ch->unk_4 = ch->unk_6;
+                if ( ch->hp > ch->maxHp ) {
+                    ch->hp = ch->maxHp;
                 }
             }
-            if ( e->unk_8[1] != 0 && ch->unk_8 < ch->unk_A ) {
-                ch->unk_8 += e->unk_8[1];
+            if ( e->unk_8[1] != 0 && ch->mp < ch->maxMp ) {
+                ch->mp += e->unk_8[1];
                 result = 1;
-                if ( ch->unk_8 > ch->unk_A ) {
-                    ch->unk_8 = ch->unk_A;
+                if ( ch->mp > ch->maxMp ) {
+                    ch->mp = ch->maxMp;
                 }
             }
         }
@@ -1508,7 +1508,7 @@ then (2 once none are left). 0 when unk_1C was already full
 */
 s32 func_800475B8( s32 id, s32 mode, s32 target )
 {
-    unkCharacter_t *ch;
+    gameChar_t *ch;
     UnkStruct_800139CC *rec;
     s32 result;
 
@@ -1919,7 +1919,7 @@ s32 func_80047F74( s32 id )
 
     ok = 0;
     if ( !( D_80133DD8.unk_14[2].unk_1 & 0x30 ) ) {
-        ok = D_80133DD8.unk_14[2].unk_8 - func_80047EE4( id )->unk_1 >= 0;
+        ok = D_80133DD8.unk_14[2].mp - func_80047EE4( id )->unk_1 >= 0;
     }
     return ok;
 }
@@ -1934,8 +1934,8 @@ another
 */
 s32 func_80047FC4( UnkEntry_800173E4 *e )
 {
-    D_80133DD8.unk_14[2].unk_8 -= e->unk_1;
-    return D_80133DD8.unk_14[2].unk_8 - e->unk_1 >= 0;
+    D_80133DD8.unk_14[2].mp -= e->unk_1;
+    return D_80133DD8.unk_14[2].mp - e->unk_1 >= 0;
 }
 
 /*
@@ -1994,7 +1994,7 @@ s32 func_80048038( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     UnkEntry_800173E4 *e;
     UnkCtx_80071C48 *ctx;
     UnkUnit_80071C48 *actor;
-    unkCharacter_t *ch;
+    gameChar_t *ch;
     s32 first;
     s32 end;
     s32 result;
@@ -2048,15 +2048,15 @@ s32 func_80048038( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
             if ( ( id == 5 || id == 0x25 || id == 0x26 || id == 0x57 ) && ( ch->unk_1 & 0x40 ) ) {
                 continue;
             }
-            if ( e->unk_4 != 0 && ch->unk_4 < ch->unk_6 ) {
+            if ( e->unk_4 != 0 && ch->hp < ch->maxHp ) {
                 if ( id == 0x25 || id == 0x57 ) {
-                    result = ch->unk_6 - ch->unk_4;
+                    result = ch->maxHp - ch->hp;
                 } else {
                     result = e->unk_8[0] * D_801064C0[0][2];
                 }
-                ch->unk_4 += result;
-                if ( ch->unk_4 > ch->unk_6 ) {
-                    ch->unk_4 = ch->unk_6;
+                ch->hp += result;
+                if ( ch->hp > ch->maxHp ) {
+                    ch->hp = ch->maxHp;
                 }
                 result = 1;
             }
@@ -2277,7 +2277,7 @@ s32 func_800487F0( UnkUnit_80071C48 *unit, s32 id, s32 arg2, s32 arg3 )
     cur = &ctx->unk_50.unk_14[ctx->unk_2C].unk_1C[ctx->unk_30];
     state = &ctx->unk_25EC;
     if ( cur->unk_4 != NULL ) {
-        i = unit->unk_4->unk_24[1];
+        i = unit->unk_4->equip[1];
         if ( i >= 0 ) {
             n = D_800139CC[i].unk_2.byte[1];
         }
@@ -6649,9 +6649,9 @@ s32 func_800513C4( u8 **cursor, s32 set )
 
     n = func_80050C78( cursor );
     if ( set > 0 ) {
-        D_80133DD8.unk_14[n].unk_2 = func_80050C78( cursor );
+        D_80133DD8.unk_14[n].level = func_80050C78( cursor );
     }
-    return D_80133DD8.unk_14[n].unk_2;
+    return D_80133DD8.unk_14[n].level;
 }
 
 /*
@@ -6667,9 +6667,9 @@ s32 func_80051450( u8 **cursor, s32 set )
 
     n = func_80050C78( cursor );
     if ( set > 0 ) {
-        D_80133DD8.unk_14[n].unk_20 = func_80050C78( cursor );
+        D_80133DD8.unk_14[n].exp = func_80050C78( cursor );
     }
-    return D_80133DD8.unk_14[n].unk_20;
+    return D_80133DD8.unk_14[n].exp;
 }
 
 /*
@@ -6957,7 +6957,7 @@ to its owner (character id / 4) in a free place, or taken away when the first va
 */
 s32 func_80051B80( u8 **cursor, s32 set )
 {
-    unkCharacter_t *ch;
+    gameChar_t *ch;
     s32 id;
     s32 result;
     s32 i;

@@ -342,7 +342,7 @@ s32 func_800829C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             break;
         }
         unit->unk_18D++;
-        if ( unit->unk_4->unk_24[0] < 0 ) {
+        if ( unit->unk_4->equip[0] < 0 ) {
             func_8006DCA0( ctx, unit->unk_1D0, 5, 4 );
             // BUG: keeps a pointer into this frame; the next calls rebuild the tables at the
             // same place, so the row still reads right
@@ -752,8 +752,8 @@ s32 func_80083874( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             func_8007012C( unit );
             func_8007DDBC( 5, ctx->unk_2C, ctx->unk_30 );
             // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-            func_8007D660( 0x3D, 0, unit->unk_4->unk_24[1], 0, 0, 0 );
-            unit->unk_4->unk_24[1] = -1;
+            func_8007D660( 0x3D, 0, unit->unk_4->equip[1], 0, 0, 0 );
+            unit->unk_4->equip[1] = -1;
             unit->unk_18D++;
         } else {
             if ( func_800705D0( unit->unk_1D, 43 ) ) {
@@ -915,7 +915,7 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         case 1:
             if ( D_80104C88.unk_0 == 0 ) {
                 func_80071740( (s32)ctx, 1, unit->unk_128->unk_1, 2 );
-                if ( D_80133DD8.unk_14[1].unk_8 - D_80133DD8.unk_3A4[unit->unk_128->unk_2].unk_1 < 0 ) {
+                if ( D_80133DD8.unk_14[1].mp - D_80133DD8.unk_3A4[unit->unk_128->unk_2].unk_1 < 0 ) {
                     sound = 0x42;
                 } else if ( func_800705D0( unit->unk_1D, 2 ) ) {
                     sound = 0x43;
@@ -987,7 +987,7 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 if ( unit->unk_F9 != 1 || unit->unk_0 != 2 ) {
                     id = func_800705D0( unit->unk_1D, 41 ) ? 0x36 : unit->unk_128->unk_1;
                     cost = D_800173E4[id].unk_1;
-                    if ( D_80133DD8.unk_14[2].unk_8 - cost < 0 ) {
+                    if ( D_80133DD8.unk_14[2].mp - cost < 0 ) {
                         unit->unk_18D++;
                         // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list
                         func_8007D660( 0x42, 0, 0, 0, 0, 0 );

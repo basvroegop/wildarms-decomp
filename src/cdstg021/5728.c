@@ -22,9 +22,9 @@ void func_80154728( void )
         id = game->unk_8.unk_0[i];
         if ( id >= 0 ) {
             if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
-                game->unk_14[id].unk_4 = game->unk_14[id].unk_6;
+                game->unk_14[id].hp = game->unk_14[id].maxHp;
             }
-            game->unk_14[id].unk_8 = game->unk_14[id].unk_A;
+            game->unk_14[id].mp = game->unk_14[id].maxMp;
         }
     }
 }
@@ -47,14 +47,14 @@ void func_801547A8( void )
     for ( i = 0; i < 3; i++ ) {
         id = game->unk_8.unk_0[i];
         if ( id >= 0 ) {
-            game->unk_14[id].unk_4 -= 9999;
-            if ( game->unk_14[id].unk_4 <= 0 ) {
-                game->unk_14[id].unk_4 = 1;
+            game->unk_14[id].hp -= 9999;
+            if ( game->unk_14[id].hp <= 0 ) {
+                game->unk_14[id].hp = 1;
             }
             if ( id != 0 ) {
-                game->unk_14[id].unk_8 -= 9999;
-                if ( game->unk_14[id].unk_8 <= 0 ) {
-                    game->unk_14[id].unk_8 = 1;
+                game->unk_14[id].mp -= 9999;
+                if ( game->unk_14[id].mp <= 0 ) {
+                    game->unk_14[id].mp = 1;
                 }
             }
         }

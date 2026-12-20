@@ -278,9 +278,9 @@ void func_80155554( void )
         id = game->unk_8.unk_0[i];
         if ( id >= 0 ) {
             if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
-                game->unk_14[id].unk_4 = game->unk_14[id].unk_6;
+                game->unk_14[id].hp = game->unk_14[id].maxHp;
             }
-            game->unk_14[id].unk_8 = game->unk_14[id].unk_A;
+            game->unk_14[id].mp = game->unk_14[id].maxMp;
         }
     }
 }

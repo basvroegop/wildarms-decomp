@@ -166,9 +166,9 @@ void func_80159F78( void )
     for ( i = 0; i < 3; i++ ) {
         id = game->unk_8.unk_0[i];
         if ( id >= 0 ) {
-            game->unk_14[id].unk_4 -= 42;
-            if ( game->unk_14[id].unk_4 <= 0 ) {
-                game->unk_14[id].unk_4 = 1;
+            game->unk_14[id].hp -= 42;
+            if ( game->unk_14[id].hp <= 0 ) {
+                game->unk_14[id].hp = 1;
             }
         }
     }

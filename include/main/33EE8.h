@@ -127,7 +127,7 @@ void func_80045DC8( void );
 void func_80045E74( void );
 s32  func_80045F84( s32 n );
 s32  func_80045FB0( s32 value, s32 max, s32 status );   // 2 when value <= max / 10 or status
-s32  func_80045FEC( unkCharacter_t *ch );       // text colour flags for ch
+s32  func_80045FEC( gameChar_t *ch );           // text colour flags for ch
 s32  func_8004600C( s32 value, s32 max );       // text colour of value out of max: 6 at 0, 5 at
                                                 // max, 2 at or below a tenth, else D_800D2558
 s32  func_80046058( s32 id );       // slot of id in D_80133DD8.unk_174, or a free one
@@ -135,15 +135,15 @@ s32  func_800460CC( s32 id );          // how many of entry id the list holds
 s32  func_80046124( s32 id );       // equipment slots holding entry id
 s32  func_80046178( s32 ch, s32 slot, s32 i );
 s32  func_800461DC( UnkStruct_800A8950 *rec, s32 i, s32 id );
-void func_80046274( unkCharacter_t *ch, s32 slot, s32 list );   // fills D_801064C0 from ch
+void func_80046274( gameChar_t *ch, s32 slot, s32 list );       // fills D_801064C0 from ch
 void func_800465D8( s32 id, s32 level );
 s32  func_800467C4( s32 id, s32 exp );    // levels gained
 void func_800468F8( void );
 void func_80046908( void );
-void func_80046BFC( unkCharacter_t *ch, s32 id );
-void func_80046CE8( unkCharacter_t *ch, s32 id, s32 clamp );
-void func_80046E1C( unkCharacter_t *ch );
-void func_80046EE0( unkCharacter_t *ch, s32 slot, s32 list );
+void func_80046BFC( gameChar_t *ch, s32 id );
+void func_80046CE8( gameChar_t *ch, s32 id, s32 clamp );
+void func_80046E1C( gameChar_t *ch );
+void func_80046EE0( gameChar_t *ch, s32 slot, s32 list );
 UnkStruct_800139CC *func_8004702C( s32 id );
 s32  func_80047048( s32 id );
 s32  func_80047090( s32 id );

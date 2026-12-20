@@ -46,9 +46,9 @@ void func_8015B8A0( void )
         id = game->unk_8.unk_0[i];
         if ( id >= 0 ) {
             if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
-                game->unk_14[id].unk_4 = game->unk_14[id].unk_6;
+                game->unk_14[id].hp = game->unk_14[id].maxHp;
             }
-            game->unk_14[id].unk_8 = game->unk_14[id].unk_A;
+            game->unk_14[id].mp = game->unk_14[id].maxMp;
         }
     }
 }
@@ -66,9 +66,9 @@ void func_8015B920( void )
 
     game = D_8015F634->unk_18;
     if ( !( game->unk_14[2].unk_1 & 0x40 ) ) {
-        game->unk_14[2].unk_4 = game->unk_14[2].unk_6;
+        game->unk_14[2].hp = game->unk_14[2].maxHp;
     }
-    game->unk_14[2].unk_8 = game->unk_14[2].unk_A;
+    game->unk_14[2].mp = game->unk_14[2].maxMp;
 }
 
 INCLUDE_RODATA("asm/cdstg028/nonmatchings/C840", D_8014F040);

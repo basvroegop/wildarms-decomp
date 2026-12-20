@@ -52,7 +52,7 @@ s32 func_8005D658( menuWindow_t *win )
     s32 changed;
     s32 result;
     s32 prev;
-    unkCharacter_t *ch;
+    gameChar_t *ch;
     s32 slot;
     s32 id;
     char *text;
@@ -85,7 +85,7 @@ s32 func_8005D658( menuWindow_t *win )
                                 D_800D2D5A--;
                                 if ( D_80104E00[D_800D2D5A] != 0 ) {
                                     id = D_8010E6C0[D_800D2D5A];
-                                    if ( ch->unk_24[slot] < D_80133DD8.unk_174[id] ) {
+                                    if ( ch->equip[slot] < D_80133DD8.unk_174[id] ) {
                                         func_80046EE0( ch, slot, id );
                                     }
                                 }
@@ -121,10 +121,10 @@ s32 func_8005D658( menuWindow_t *win )
         break;
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
-        if ( cursor == 5 || ch->unk_24[cursor] < 0 ) {
+        if ( cursor == 5 || ch->equip[cursor] < 0 ) {
             text = D_80017EFC[cursor];
         } else {
-            text = D_80012B18[ch->unk_24[cursor]];
+            text = D_80012B18[ch->equip[cursor]];
         }
         Menu_OpenHelp( text, changed, 24, 190, 272, 32, PANELF_INSTANT );
     } else {
@@ -161,7 +161,7 @@ from D_80011C3C, and the cursor
 s32 func_8005DA60( menuWindow_t *win, u_long *ot )
 {
     menuPanel_t *panel;
-    unkCharacter_t *ch;
+    gameChar_t *ch;
     s32 shade;
     s32 i;
     s32 y;
@@ -180,9 +180,9 @@ s32 func_8005DA60( menuWindow_t *win, u_long *ot )
         }
         Menu_SetTPage( 0x380, 0x100 );
         for ( i = 0; i < 5; i++ ) {
-            if ( ch->unk_24[i] >= 0 ) {
-                Menu_DrawSprt( 38, i * 16 + 12, 12, 12, ch->unk_24[i] % 20 * 12, ch->unk_24[i] / 20 * 12,
-                               D_80011C3C[ch->unk_24[i]]->unk_0 * 16, 0x1F3 );
+            if ( ch->equip[i] >= 0 ) {
+                Menu_DrawSprt( 38, i * 16 + 12, 12, 12, ch->equip[i] % 20 * 12, ch->equip[i] / 20 * 12,
+                               D_80011C3C[ch->equip[i]]->unk_0 * 16, 0x1F3 );
             }
         }
         Menu_SetTPage( 0x340, 0x100 );
@@ -190,8 +190,8 @@ s32 func_8005DA60( menuWindow_t *win, u_long *ot )
         Menu_SetTPage( 0x380, 0x100 );
         D_800D2554.unk_0 = -7;
         for ( i = 0; i < 5; i++ ) {
-            if ( ch->unk_24[i] >= 0 ) {
-                Menu_Printf( 50, i * 16 + 13, D_800D2558, 0, D_80011C3C[ch->unk_24[i]]->unk_1 );
+            if ( ch->equip[i] >= 0 ) {
+                Menu_Printf( 50, i * 16 + 13, D_800D2558, 0, D_80011C3C[ch->equip[i]]->unk_1 );
             }
         }
         Menu_SetTPage( 0x3C0, 0x100 );
@@ -279,7 +279,7 @@ s32 func_8005DEA8( menuWindow_t *win )
     s32 changed;
     s32 result;
     s32 prev;
-    unkCharacter_t *ch;
+    gameChar_t *ch;
     s32 slot;
     char *text;
 
@@ -355,7 +355,7 @@ the new values beside the changed ones, the slot's entry name, the character's D
 */
 void func_8005E17C( menuWindow_t *win, u_long *ot )
 {
-    unkCharacter_t  *ch;
+    gameChar_t      *ch;
     s32             id;
     s32             i;
     s32             pose;
@@ -389,7 +389,7 @@ void func_8005E17C( menuWindow_t *win, u_long *ot )
         Menu_DrawSprt( 16, 172, 24, 8, 56, 0, 0x3C0, 0x107 );
         Menu_SetTPage( 0x380, 0x100 );
         n = func_80045F84( id );
-        pose = func_80045FB0( ch->unk_4, ch->unk_6, ch->unk_1 );
+        pose = func_80045FB0( ch->hp, ch->maxHp, ch->unk_1 );
         col = n % 2 * 9;
         Menu_DrawSprt( 16, 8, 24, 32, ( pose * 3 + col ) * 8, n / 2 * 32 + 192, n * 16,
                        0x1EC );
@@ -403,9 +403,9 @@ void func_8005E17C( menuWindow_t *win, u_long *ot )
         // RULE-EXCEPTION: R30, i is the equipment slot here and below: retail loads it into the
         // loop index's register (s3); a slot local of its own stays in v0
         i = D_800D2C58->unk_6;
-        if ( ch->unk_24[i] >= 0 ) {
-            Menu_DrawSprt( 16, 68, 12, 12, ch->unk_24[i] % 20 * 12, ch->unk_24[i] / 20 * 12,
-                           D_80011C3C[ch->unk_24[i]]->unk_0 * 16, 0x1F3 );
+        if ( ch->equip[i] >= 0 ) {
+            Menu_DrawSprt( 16, 68, 12, 12, ch->equip[i] % 20 * 12, ch->equip[i] / 20 * 12,
+                           D_80011C3C[ch->equip[i]]->unk_0 * 16, 0x1F3 );
         }
         Menu_SetTPage( 0x340, 0x100 );
         for ( i = 0; i < 8; i++ ) {
@@ -438,12 +438,12 @@ void func_8005E17C( menuWindow_t *win, u_long *ot )
         D_800D2554.unk_0 = -8;
         Menu_Printf( 52, 7, func_80045FEC( ch ), 0, "%8s", D_80011ABC[id] );
         D_800D2554.unk_0 = 8;
-        Menu_Printf( 30, 42, D_800D2558, 0, "%2d", ch->unk_2 + 1 );
+        Menu_Printf( 30, 42, D_800D2558, 0, "%2d", ch->level + 1 );
         D_800D2554.unk_0 = 6;
-        Menu_Printf( 62, 19, func_8004600C( ch->unk_4, ch->unk_6 ), 0, "%4d/%4d", ch->unk_4,
-                     ch->unk_6 );
-        Menu_Printf( 62, 29, func_8004600C( ch->unk_8, ch->unk_A ), 0, "%4d/%4d", ch->unk_8,
-                     ch->unk_A );
+        Menu_Printf( 62, 19, func_8004600C( ch->hp, ch->maxHp ), 0, "%4d/%4d", ch->hp,
+                     ch->maxHp );
+        Menu_Printf( 62, 29, func_8004600C( ch->mp, ch->maxMp ), 0, "%4d/%4d", ch->mp,
+                     ch->maxMp );
         D_800D2554.unk_0 = 7;
         for ( i = 0; i < 7; i++ ) {
             Menu_Printf( 40, i * 10 + 90, D_800D2558, 0, "%3d", D_801064C0[0][i] );
@@ -464,8 +464,8 @@ void func_8005E17C( menuWindow_t *win, u_long *ot )
         }
         D_800D2554.unk_0 = -7;
         i = D_800D2C58->unk_6;
-        if ( ch->unk_24[i] >= 0 ) {
-            Menu_Printf( 32, 69, D_800D2558, 0, D_80011C3C[ch->unk_24[i]]->unk_1 );
+        if ( ch->equip[i] >= 0 ) {
+            Menu_Printf( 32, 69, D_800D2558, 0, D_80011C3C[ch->equip[i]]->unk_1 );
         }
         if ( ch->unk_1 == 0 ) {
             Menu_Printf( 52, 42, D_800D2558, 0, D_800179EC[id * 6 + ch->unk_2E] );

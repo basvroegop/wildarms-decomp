@@ -369,7 +369,7 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
     // R36: declared, unused
     RECT rect;
     s32 id;
-    unkCharacter_t *ch;
+    gameChar_t *ch;
     s32 rx;
     s32 ry;
     s32 ox;
@@ -443,21 +443,21 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
         }
         Menu_SetTPage( 896, 256 );
         D_800D2554.unk_0 = 6;
-        Menu_Printf( rx + 28, ry + 28, func_8004600C( ch->unk_4, ch->unk_6 ), 1, "%4d",
-                     ch->unk_4 );
+        Menu_Printf( rx + 28, ry + 28, func_8004600C( ch->hp, ch->maxHp ), 1, "%4d",
+                     ch->hp );
         D_800D2554.unk_0 = 8;
-        Menu_Printf( rx + 52, ry + 28, func_8004600C( ch->unk_4, ch->unk_6 ), 1, "/" );
+        Menu_Printf( rx + 52, ry + 28, func_8004600C( ch->hp, ch->maxHp ), 1, "/" );
         D_800D2554.unk_0 = 6;
-        Menu_Printf( rx + 60, ry + 28, func_8004600C( ch->unk_4, ch->unk_6 ), 1, "%4d",
-                     ch->unk_6 );
+        Menu_Printf( rx + 60, ry + 28, func_8004600C( ch->hp, ch->maxHp ), 1, "%4d",
+                     ch->maxHp );
         D_800D2554.unk_0 = 6;
-        Menu_Printf( rx + 108, ry + 28, func_8004600C( ch->unk_8, ch->unk_A ), 1, "%4d",
-                     ch->unk_8 );
+        Menu_Printf( rx + 108, ry + 28, func_8004600C( ch->mp, ch->maxMp ), 1, "%4d",
+                     ch->mp );
         D_800D2554.unk_0 = 8;
-        Menu_Printf( rx + 132, ry + 28, func_8004600C( ch->unk_8, ch->unk_A ), 1, "/" );
+        Menu_Printf( rx + 132, ry + 28, func_8004600C( ch->mp, ch->maxMp ), 1, "/" );
         D_800D2554.unk_0 = 6;
-        Menu_Printf( rx + 140, ry + 28, func_8004600C( ch->unk_8, ch->unk_A ), 1, "%4d",
-                     ch->unk_A );
+        Menu_Printf( rx + 140, ry + 28, func_8004600C( ch->mp, ch->maxMp ), 1, "%4d",
+                     ch->maxMp );
         Menu_SetTPage( 960, 256 );
     }
 }
