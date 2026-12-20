@@ -12,33 +12,33 @@
 // with 13CAC gives those bytes (an array of pointers, struct or union: 13 words differ)
 extern s32              *D_8012D790;    // RULE-EXCEPTION: R2, decision I (see above)
 
-s16 D_800D2E68;                     /* .sbss common: this unit reaches it through $gp */
+s16 partySize;                      /* .sbss common: this unit reaches it through $gp */
 
 /*
 ================
-func_8007553C
+Btl_RunState
 
-Runs battle state handler state of D_800C8FD0, then moves the view of every party unit and of
-every unit in the groups in use along with the unit (func_8006CF9C)
+Runs battle state handler state of btlStateHandlers, then moves the view of every party unit and of
+every unit in the groups in use along with the unit (Btl_PlaceView)
 ================
 */
-s32 func_8007553C( s32 state, UnkCtx_80071C48 *ctx )
+s32 Btl_RunState( s32 state, btlCtx_t *ctx )
 {
-    UnkGroup_80071C48   *group;
-    UnkUnit_80071C48    *unit;
+    btlGroup_t          *group;
+    btlUnit_t           *unit;
     s32                 i;
     s32                 j;
 
-    D_800C8FD0[state]( ctx );
-    for ( i = 0; i < D_800D2E68; i++ ) {
-        unit = &ctx->unk_25E8->unk_1C[D_80134BD8.ids[i]];
-        func_8006CF9C( &unit->unk_194, &D_800D2C3C[unit->unk_1D0].unk_0 );
+    btlStateHandlers[state]( ctx );
+    for ( i = 0; i < partySize; i++ ) {
+        unit = &ctx->party->unit[partyList.ids[i]];
+        Btl_PlaceView( &unit->move, &btlObjs[unit->objId].view );
     }
-    for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
-        group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
-        for ( j = 0; j < group->unk_A; j++ ) {
-            unit = &group->unk_1C[group->unk_C[j]];
-            func_8006CF9C( &unit->unk_194, &D_800D2C3C[unit->unk_1D0].unk_0 );
+    for ( i = 0; i < ctx->groups.count; i++ ) {
+        group = &ctx->groups.group[ctx->groups.ids[i]];
+        for ( j = 0; j < group->count; j++ ) {
+            unit = &group->unit[group->ids[j]];
+            Btl_PlaceView( &unit->move, &btlObjs[unit->objId].view );
         }
     }
     return 0;
@@ -46,7 +46,7 @@ s32 func_8007553C( s32 state, UnkCtx_80071C48 *ctx )
 
 /*
 ================
-func_80075704
+Btl_AnimateObj
 
 Runs the animation of model id for a frame (two with flag 0x8): loads animation unk_17 when it
 changed, runs the frame's commands on the parts (1 and 10 set or add to their rotation, scale
@@ -55,10 +55,10 @@ parts 5 on, composes them with their parents' and copies them to ctx, then steps
 frame (flag 0x4: stop after the last, 0x1 done)
 ================
 */
-void func_80075704( s32 id, UnkCtx_80071C48 *ctx )
+void Btl_AnimateObj( s32 id, btlCtx_t *ctx )
 {
-    UnkObj_8008E14C     *obj;
-    UnkAnim_80075704    *anim;
+    btlObj_t            *obj;
+    btlObjAnim_t        *anim;
     SVECTOR             rot;
     VECTOR              scale;
     s32                 passes;
@@ -72,117 +72,117 @@ void func_80075704( s32 id, UnkCtx_80071C48 *ctx )
     s32                 parent;     // the command's s16 argument, as an int: retail loads it
                                     // with lh (an s16 local or a cast gives lhu)
 
-    obj = &D_800D2C3C[id];
-    anim = &obj->unk_A38;
-    if ( obj->unk_A38.unk_17 != obj->unk_A38.unk_18 ) {
-        obj->unk_A38.unk_18 = obj->unk_A38.unk_17;
+    obj = &btlObjs[id];
+    anim = &obj->anim;
+    if ( obj->anim.next != obj->anim.loaded ) {
+        obj->anim.loaded = obj->anim.next;
         if ( id < 3 ) {
-            func_80064DA8( (s32 *)func_8006760C( 2, obj->unk_A38.unk_17 + obj->unk_A38.unk_19 ),
-                           ctx->unk_5D20[id], 0 );
-            obj->unk_A38.unk_0 = ctx->unk_5D20[id];
+            func_80064DA8( (s32 *)func_8006760C( 2, obj->anim.next + obj->anim.unk_19 ),
+                           ctx->animBufs[id], 0 );
+            obj->anim.file = ctx->animBufs[id];
         } else if ( id == 11 ) {
-            obj->unk_A38.unk_0 =
-                (u8 *)func_8006760C( 6, obj->unk_A38.unk_17 + obj->unk_A38.unk_19 );
+            obj->anim.file =
+                (u8 *)func_8006760C( 6, obj->anim.next + obj->anim.unk_19 );
         } else {
-            obj->unk_A38.unk_0 =
-                (u8 *)func_8006760C( 4, obj->unk_A38.unk_17 + obj->unk_A38.unk_19 );
+            obj->anim.file =
+                (u8 *)func_8006760C( 4, obj->anim.next + obj->anim.unk_19 );
         }
-        anim->unk_14 = 0;
-        anim->unk_16 = 0;
-        anim->unk_4 = anim->unk_0 + 2;
-        anim->unk_8 = anim->unk_4 + 4;
-        anim->unk_10 = anim->unk_8 + 2;
-        anim->unk_C &= 0xC;
+        anim->frame = 0;
+        anim->partCount = 0;
+        anim->unk_4 = anim->file + 2;
+        anim->cursor = anim->unk_4 + 4;
+        anim->unk_10 = anim->cursor + 2;
+        anim->flags &= 0xC;
     }
-    if ( anim->unk_C & 0x1 ) {
+    if ( anim->flags & 0x1 ) {
         return;
     }
     passes = 1;
-    if ( anim->unk_C & 0x8 ) {
+    if ( anim->flags & 0x8 ) {
         passes = 2;
     }
     for ( pass = 0; pass < passes; pass++ ) {
         n = 0;
         count = anim->unk_4[1];
         for ( i = 0; i < count; ) {
-            kind = anim->unk_8[1] & 0xF;
+            kind = anim->cursor[1] & 0xF;
             if ( kind == 1 ) {
-                size = D_800C9024[anim->unk_8[1] >> 5];
+                size = D_800C9024[anim->cursor[1] >> 5];
             } else if ( kind == 10 ) {
-                size = D_800C9044[anim->unk_8[1] >> 5];
+                size = D_800C9044[anim->cursor[1] >> 5];
             } else {
-                size = anim->unk_8[1] >> 5;
+                size = anim->cursor[1] >> 5;
                 if ( kind == 9 ) {
                     size = 2;
                 }
             }
-            part = anim->unk_8[0];
-            switch ( anim->unk_8[1] & 0xF ) {
+            part = anim->cursor[0];
+            switch ( anim->cursor[1] & 0xF ) {
             case 1:
-                func_80075F38( obj, part, anim->unk_8[1], (s16 *)( anim->unk_8 + 2 ) );
+                func_80075F38( obj, part, anim->cursor[1], (s16 *)( anim->cursor + 2 ) );
                 break;
             case 3:
-                obj->unk_B8[part].unk_0 = n;
+                obj->parts[part].id = n;
                 n++;
-                if ( anim->unk_16 < n ) {
-                    anim->unk_16 = n;
+                if ( anim->partCount < n ) {
+                    anim->partCount = n;
                 }
-                if ( anim->unk_14 == 0 ) {
-                    parent = *(s16 *)( anim->unk_8 + 2 );
-                    obj->unk_B8[part].unk_1 = parent;
+                if ( anim->frame == 0 ) {
+                    parent = *(s16 *)( anim->cursor + 2 );
+                    obj->parts[part].parent = parent;
                 }
                 break;
             case 4:
-                obj->unk_B8[part].unk_2C = *(MATRIX *)( anim->unk_8 + 2 );
+                obj->parts[part].matrix = *(MATRIX *)( anim->cursor + 2 );
                 break;
             case 8:
-                obj->unk_B8[part].unk_3 = ( anim->unk_8[1] >> 4 ) & 1;
+                obj->parts[part].flags = ( anim->cursor[1] >> 4 ) & 1;
                 break;
             case 9:
-                func_80076104( obj, part, anim->unk_8[1] );
+                func_80076104( obj, part, anim->cursor[1] );
                 break;
             case 10:
-                func_80075D00( obj, part, anim->unk_8[1], anim );
+                func_80075D00( obj, part, anim->cursor[1], anim );
                 break;
             }
             i++;
-            anim->unk_8 += size * 2;
+            anim->cursor += size * 2;
         }
-        for ( i = 5; i < anim->unk_16 + 5; i++ ) {
-            obj->unk_B8[i].unk_2 = 1;
-            rot.vx = obj->unk_B8[i].unk_4.vx;
-            rot.vy = obj->unk_B8[i].unk_4.vy;
-            rot.vz = obj->unk_B8[i].unk_4.vz;
-            RotMatrix( &rot, &obj->unk_B8[i].unk_2C );
-            TransMatrix( &obj->unk_B8[i].unk_2C, &obj->unk_B8[i].unk_1C );
-            scale.vx = obj->unk_B8[i].unk_14.vx;
-            scale.vy = obj->unk_B8[i].unk_14.vy;
-            scale.vz = obj->unk_B8[i].unk_14.vz;
-            ScaleMatrix( &obj->unk_B8[i].unk_2C, &scale );
+        for ( i = 5; i < anim->partCount + 5; i++ ) {
+            obj->parts[i].dirty = 1;
+            rot.vx = obj->parts[i].rot.vx;
+            rot.vy = obj->parts[i].rot.vy;
+            rot.vz = obj->parts[i].rot.vz;
+            RotMatrix( &rot, &obj->parts[i].matrix );
+            TransMatrix( &obj->parts[i].matrix, &obj->parts[i].trans );
+            scale.vx = obj->parts[i].scale.vx;
+            scale.vy = obj->parts[i].scale.vy;
+            scale.vz = obj->parts[i].scale.vz;
+            ScaleMatrix( &obj->parts[i].matrix, &scale );
         }
-        for ( i = 5; i < anim->unk_16 + 5; i++ ) {
-            if ( obj->unk_B8[i].unk_2 && obj->unk_B8[i].unk_1 >= 5
-                 && obj->unk_B8[i].unk_1 < anim->unk_16 + 5 ) {
-                func_8007610C( obj, i );
+        for ( i = 5; i < anim->partCount + 5; i++ ) {
+            if ( obj->parts[i].dirty && obj->parts[i].parent >= 5
+                 && obj->parts[i].parent < anim->partCount + 5 ) {
+                Btl_ComposePart( obj, i );
             }
         }
-        for ( i = 5; i < anim->unk_16 + 5; i++ ) {
-            ctx->unk_2620[id][obj->unk_B8[i].unk_0] = obj->unk_B8[i].unk_2C;
-            ctx->unk_5A20[id][obj->unk_B8[i].unk_0] = obj->unk_B8[i].unk_3;
+        for ( i = 5; i < anim->partCount + 5; i++ ) {
+            ctx->partMatrices[id][obj->parts[i].id] = obj->parts[i].matrix;
+            ctx->partFlags[id][obj->parts[i].id] = obj->parts[i].flags;
         }
-        if ( *(u16 *)( anim->unk_4 + 2 ) < *(u16 *)anim->unk_0 - 1 ) {
+        if ( *(u16 *)( anim->unk_4 + 2 ) < *(u16 *)anim->file - 1 ) {
             anim->unk_4 += anim->unk_4[0] * 4;
-            anim->unk_14++;
+            anim->frame++;
         } else {
-            anim->unk_4 = anim->unk_0 + 2;
-            anim->unk_14 = 0;
-            if ( anim->unk_C & 0x4 ) {
-                anim->unk_C |= 0x2;
+            anim->unk_4 = anim->file + 2;
+            anim->frame = 0;
+            if ( anim->flags & 0x4 ) {
+                anim->flags |= 0x2;
             }
         }
-        anim->unk_8 = anim->unk_4 + 4;
-        if ( anim->unk_C & 0x2 ) {
-            anim->unk_C |= 0x1;
+        anim->cursor = anim->unk_4 + 4;
+        if ( anim->flags & 0x2 ) {
+            anim->flags |= 0x1;
         }
     }
 }
@@ -195,51 +195,51 @@ func_80075F38 for command 10 of the model script at anim->unk_8: the three halfw
 command's first two bytes are offsets into anim's file of the rotation, scale and translation
 ================
 */
-void func_80075D00( UnkObj_8008E14C *obj, s32 idx, s32 flags, UnkAnim_80075704 *anim )
+void func_80075D00( btlObj_t *obj, s32 idx, s32 flags, btlObjAnim_t *anim )
 {
     u16 *offs;
     s16 *data;
 
-    offs = (u16 *)( anim->unk_8 + 2 );
+    offs = (u16 *)( anim->cursor + 2 );
     if ( flags & 0x10 ) {
-        obj->unk_B8[idx].unk_2 = 2;
+        obj->parts[idx].dirty = 2;
         if ( flags & 0x20 ) {
-            data = (s16 *)( anim->unk_0 + *offs++ );
-            obj->unk_B8[idx].unk_4.vx += data[0];
-            obj->unk_B8[idx].unk_4.vy += data[1];
-            obj->unk_B8[idx].unk_4.vz += data[2];
+            data = (s16 *)( anim->file + *offs++ );
+            obj->parts[idx].rot.vx += data[0];
+            obj->parts[idx].rot.vy += data[1];
+            obj->parts[idx].rot.vz += data[2];
         }
         if ( flags & 0x40 ) {
-            data = (s16 *)( anim->unk_0 + *offs++ );
-            obj->unk_B8[idx].unk_14.vx = obj->unk_B8[idx].unk_14.vx * data[0] >> 12;
-            obj->unk_B8[idx].unk_14.vy = obj->unk_B8[idx].unk_14.vy * data[1] >> 12;
-            obj->unk_B8[idx].unk_14.vz = obj->unk_B8[idx].unk_14.vz * data[2] >> 12;
+            data = (s16 *)( anim->file + *offs++ );
+            obj->parts[idx].scale.vx = obj->parts[idx].scale.vx * data[0] >> 12;
+            obj->parts[idx].scale.vy = obj->parts[idx].scale.vy * data[1] >> 12;
+            obj->parts[idx].scale.vz = obj->parts[idx].scale.vz * data[2] >> 12;
         }
         if ( flags & 0x80 ) {
-            data = (s16 *)( anim->unk_0 + *offs );
-            obj->unk_B8[idx].unk_1C.vx += data[0];
-            obj->unk_B8[idx].unk_1C.vy += data[1];
-            obj->unk_B8[idx].unk_1C.vz += data[2];
+            data = (s16 *)( anim->file + *offs );
+            obj->parts[idx].trans.vx += data[0];
+            obj->parts[idx].trans.vy += data[1];
+            obj->parts[idx].trans.vz += data[2];
         }
     } else {
-        obj->unk_B8[idx].unk_2 = 1;
+        obj->parts[idx].dirty = 1;
         if ( flags & 0x20 ) {
-            data = (s16 *)( anim->unk_0 + *offs++ );
-            obj->unk_B8[idx].unk_4.vx = data[0];
-            obj->unk_B8[idx].unk_4.vy = data[1];
-            obj->unk_B8[idx].unk_4.vz = data[2];
+            data = (s16 *)( anim->file + *offs++ );
+            obj->parts[idx].rot.vx = data[0];
+            obj->parts[idx].rot.vy = data[1];
+            obj->parts[idx].rot.vz = data[2];
         }
         if ( flags & 0x40 ) {
-            data = (s16 *)( anim->unk_0 + *offs++ );
-            obj->unk_B8[idx].unk_14.vx = data[0];
-            obj->unk_B8[idx].unk_14.vy = data[1];
-            obj->unk_B8[idx].unk_14.vz = data[2];
+            data = (s16 *)( anim->file + *offs++ );
+            obj->parts[idx].scale.vx = data[0];
+            obj->parts[idx].scale.vy = data[1];
+            obj->parts[idx].scale.vz = data[2];
         }
         if ( flags & 0x80 ) {
-            data = (s16 *)( anim->unk_0 + *offs );
-            obj->unk_B8[idx].unk_1C.vx = data[0];
-            obj->unk_B8[idx].unk_1C.vy = data[1];
-            obj->unk_B8[idx].unk_1C.vz = data[2];
+            data = (s16 *)( anim->file + *offs );
+            obj->parts[idx].trans.vx = data[0];
+            obj->parts[idx].trans.vy = data[1];
+            obj->parts[idx].trans.vz = data[2];
         }
     }
 }
@@ -252,45 +252,45 @@ Sets part idx of obj's model from data by flags (0x10: add to it instead): 0x20 
 0x40 its scale (multiplied, 4096 = 1), 0x80 its translation, three halfwords each
 ================
 */
-void func_80075F38( UnkObj_8008E14C *obj, s32 idx, s32 flags, s16 *data )
+void func_80075F38( btlObj_t *obj, s32 idx, s32 flags, s16 *data )
 {
     if ( flags & 0x10 ) {
-        obj->unk_B8[idx].unk_2 = 2;
+        obj->parts[idx].dirty = 2;
         if ( flags & 0x20 ) {
-            obj->unk_B8[idx].unk_4.vx += data[0];
-            obj->unk_B8[idx].unk_4.vy += data[1];
-            obj->unk_B8[idx].unk_4.vz += data[2];
+            obj->parts[idx].rot.vx += data[0];
+            obj->parts[idx].rot.vy += data[1];
+            obj->parts[idx].rot.vz += data[2];
             data += 3;
         }
         if ( flags & 0x40 ) {
-            obj->unk_B8[idx].unk_14.vx = obj->unk_B8[idx].unk_14.vx * data[0] >> 12;
-            obj->unk_B8[idx].unk_14.vy = obj->unk_B8[idx].unk_14.vy * data[1] >> 12;
-            obj->unk_B8[idx].unk_14.vz = obj->unk_B8[idx].unk_14.vz * data[2] >> 12;
+            obj->parts[idx].scale.vx = obj->parts[idx].scale.vx * data[0] >> 12;
+            obj->parts[idx].scale.vy = obj->parts[idx].scale.vy * data[1] >> 12;
+            obj->parts[idx].scale.vz = obj->parts[idx].scale.vz * data[2] >> 12;
             data += 3;
         }
         if ( flags & 0x80 ) {
-            obj->unk_B8[idx].unk_1C.vx += data[0];
-            obj->unk_B8[idx].unk_1C.vy += data[1];
-            obj->unk_B8[idx].unk_1C.vz += data[2];
+            obj->parts[idx].trans.vx += data[0];
+            obj->parts[idx].trans.vy += data[1];
+            obj->parts[idx].trans.vz += data[2];
         }
     } else {
-        obj->unk_B8[idx].unk_2 = 1;
+        obj->parts[idx].dirty = 1;
         if ( flags & 0x20 ) {
-            obj->unk_B8[idx].unk_4.vx = data[0];
-            obj->unk_B8[idx].unk_4.vy = data[1];
-            obj->unk_B8[idx].unk_4.vz = data[2];
+            obj->parts[idx].rot.vx = data[0];
+            obj->parts[idx].rot.vy = data[1];
+            obj->parts[idx].rot.vz = data[2];
             data += 3;
         }
         if ( flags & 0x40 ) {
-            obj->unk_B8[idx].unk_14.vx = data[0];
-            obj->unk_B8[idx].unk_14.vy = data[1];
-            obj->unk_B8[idx].unk_14.vz = data[2];
+            obj->parts[idx].scale.vx = data[0];
+            obj->parts[idx].scale.vy = data[1];
+            obj->parts[idx].scale.vz = data[2];
             data += 3;
         }
         if ( flags & 0x80 ) {
-            obj->unk_B8[idx].unk_1C.vx = data[0];
-            obj->unk_B8[idx].unk_1C.vy = data[1];
-            obj->unk_B8[idx].unk_1C.vz = data[2];
+            obj->parts[idx].trans.vx = data[0];
+            obj->parts[idx].trans.vy = data[1];
+            obj->parts[idx].trans.vz = data[2];
         }
     }
 }
@@ -299,36 +299,36 @@ void func_80075F38( UnkObj_8008E14C *obj, s32 idx, s32 flags, s16 *data )
 ================
 func_80076104
 
-Empty: command 9 of func_80075704's model script lands here
+Empty: command 9 of Btl_AnimateObj's model script lands here
 ================
 */
-void func_80076104( UnkObj_8008E14C *obj, s32 idx, s32 flags )
+void func_80076104( btlObj_t *obj, s32 idx, s32 flags )
 {
 }
 
 /*
 ================
-func_8007610C
+Btl_ComposePart
 
 Composes the matrix of part idx with its parent's, the parent's first when it is still to do
 ================
 */
-void func_8007610C( UnkObj_8008E14C *obj, s32 idx )
+void Btl_ComposePart( btlObj_t *obj, s32 idx )
 {
     s32 parent;
 
-    parent = obj->unk_B8[idx].unk_1;
+    parent = obj->parts[idx].parent;
     if ( parent != 0 ) {
-        if ( obj->unk_B8[parent].unk_2 ) {
-            func_8007610C( obj, parent );
+        if ( obj->parts[parent].dirty ) {
+            Btl_ComposePart( obj, parent );
         }
-        CompMatrix( &obj->unk_B8[parent].unk_2C, &obj->unk_B8[idx].unk_2C,
-                    &obj->unk_B8[idx].unk_2C );
+        CompMatrix( &obj->parts[parent].matrix, &obj->parts[idx].matrix,
+                    &obj->parts[idx].matrix );
     }
-    obj->unk_B8[idx].unk_2 = 0;
+    obj->parts[idx].dirty = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800761D4);
+INCLUDE_ASM("asm/main/nonmatchings/6491C", Btl_StepQuadAnim);
 #ifdef NON_MATCHING
 // NON_MATCHING: one instruction: retail has the constant 1 of "--mdl->unk_14 == 1" in a2 from
 // the top of the tick block (filled into the delay slot of the D_800D2D78 test); here it is
@@ -340,23 +340,23 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800761D4);
 // Probably a pseudo holding 1, set in the D_800D2D78 block, that cse reuses for the compare;
 // the || as a value (local or static inline helper) keeps its 0/1 test (341 words for 336, worse)
 // Lane 92: the li is filled from before the D_800D2D78 branch (a2 = 1 on both paths), so its source
-// sits between the unk_15 and D_800D2D78 tests. No-change: ctx->unk_5D2C read in the test and
+// sits between the unk_15 and D_800D2D78 tests. No-change: ctx->quadCount read in the test and
 // quad set in the else (EU reloads it there; cdk still merges); worse: run flag set in the
 // condition (340), helpers returning the test as if/return (338..341). Decisions V/W need US or
 // EU exact first: neither is (EU also 1 word plus the 5D2C reload and the loop's register swap)
 /*
 ================
-func_800761D4
+Btl_StepQuadAnim
 
-Steps the animation of mdl and, on pass 0 when it is drawn (unk_16), queues the quads of its
+Steps the animation of mdl and, on pass 0 when it is drawn (shown), queues the quads of its
 current part as the next POLY_FT4s of D_800E1140[0] (frame buffer buf), with their corners in
-ctx->unk_5D30, up to 256. A new entry (unk_18 differs from unk_1A) loads the file again (6, 8
+ctx->quads, up to 256. A new entry (entry differs from entrySet) loads the file again (6, 8
 for flag 0x8, else 1, 1) and starts it. Frames held at 0x8000 do not count down
 ================
 */
-void func_800761D4( UnkMdl_800761D4 *mdl, s32 buf, s32 pass, s32 flags )
+void Btl_StepQuadAnim( btlQuadAnim_t *mdl, s32 buf, s32 pass, s32 flags )
 {
-    UnkCtx_80071C48     *ctx;
+    btlCtx_t            *ctx;
     fldAnimCell_t       *cell;
     POLY_FT4            *p;
     unk800E1140Entry_t  *entry;
@@ -364,91 +364,91 @@ void func_800761D4( UnkMdl_800761D4 *mdl, s32 buf, s32 pass, s32 flags )
     s32                 n;
     s32                 quad;
 
-    ctx = D_800D2DB8;
-    if ( mdl->unk_18 != mdl->unk_1A ) {
+    ctx = btlCtx;
+    if ( mdl->entry != mdl->entrySet ) {
         if ( flags & 0x8 ) {
-            mdl->unk_0 = func_8006760C( 6, 8 );
+            mdl->file = func_8006760C( 6, 8 );
         } else {
-            mdl->unk_0 = func_8006760C( 1, 1 );
+            mdl->file = func_8006760C( 1, 1 );
         }
-        mdl->unk_4 = (fldAnimEntry_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[0] + 16 ) );
-        mdl->unk_8 = (fldAnimFrame_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[1] + 16 ) );
-        mdl->unk_C = (fldAnimPart_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[2] + 16 ) );
-        mdl->unk_10 = (fldAnimCell_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[3] + 16 ) );
-        mdl->unk_1A = mdl->unk_18;
+        mdl->entries = (fldAnimEntry_t *)( (u8 *)mdl->file + ( mdl->file[0] + 16 ) );
+        mdl->frames = (fldAnimFrame_t *)( (u8 *)mdl->file + ( mdl->file[1] + 16 ) );
+        mdl->parts = (fldAnimPart_t *)( (u8 *)mdl->file + ( mdl->file[2] + 16 ) );
+        mdl->cells = (fldAnimCell_t *)( (u8 *)mdl->file + ( mdl->file[3] + 16 ) );
+        mdl->entrySet = mdl->entry;
         mdl->unk_1C = 0;
-        mdl->unk_30 = mdl->unk_4[mdl->unk_18].count;
-        mdl->unk_32 = mdl->unk_4[mdl->unk_18].first;
-        mdl->unk_34 = mdl->unk_8[mdl->unk_32].hold;
-        if ( mdl->unk_34 == 0x8000 ) {
-            mdl->unk_34 = 0x8000;
+        mdl->entryLeft = mdl->entries[mdl->entry].count;
+        mdl->frame = mdl->entries[mdl->entry].first;
+        mdl->frameLeft = mdl->frames[mdl->frame].hold;
+        if ( mdl->frameLeft == 0x8000 ) {
+            mdl->frameLeft = 0x8000;
         }
-        mdl->unk_36 = mdl->unk_8[mdl->unk_32].part;
-        if ( mdl->unk_36 != 0xFFFF ) {
-            mdl->unk_38 = mdl->unk_C[mdl->unk_36].unk_0;
+        mdl->part = mdl->frames[mdl->frame].part;
+        if ( mdl->part != 0xFFFF ) {
+            mdl->partCells = mdl->parts[mdl->part].unk_0;
         }
         mdl->unk_15 = 0;
     }
-    if ( mdl->unk_34 != 0x8000 && mdl->unk_15 == 0
+    if ( mdl->frameLeft != 0x8000 && mdl->unk_15 == 0
          && ( !( D_800D2D78 & 0x80 ) || D_800D2D5C == 4 ) ) {
-        if ( mdl->unk_34-- == 0 ) {
-            if ( --mdl->unk_30 != 0 ) {
-                mdl->unk_32++;
+        if ( mdl->frameLeft-- == 0 ) {
+            if ( --mdl->entryLeft != 0 ) {
+                mdl->frame++;
                 mdl->unk_1C++;
             } else {
-                mdl->unk_30 = mdl->unk_4[mdl->unk_18].count;
-                mdl->unk_32 = mdl->unk_4[mdl->unk_18].first;
+                mdl->entryLeft = mdl->entries[mdl->entry].count;
+                mdl->frame = mdl->entries[mdl->entry].first;
                 mdl->unk_1C = 0;
-                if ( mdl->unk_14 != 0 && --mdl->unk_14 == 1 ) {
-                    mdl->unk_16 = 0;
+                if ( mdl->loops != 0 && --mdl->loops == 1 ) {
+                    mdl->shown = 0;
                     mdl->unk_15 = 0;
                 }
             }
-            mdl->unk_34 = mdl->unk_8[mdl->unk_32].hold;
-            if ( mdl->unk_34 == 0x8000 ) {
-                mdl->unk_34 = 0x8000;
+            mdl->frameLeft = mdl->frames[mdl->frame].hold;
+            if ( mdl->frameLeft == 0x8000 ) {
+                mdl->frameLeft = 0x8000;
             } else {
-                mdl->unk_34--;
+                mdl->frameLeft--;
             }
-            mdl->unk_36 = mdl->unk_8[mdl->unk_32].part;
-            if ( mdl->unk_36 != 0xFFFF ) {
-                mdl->unk_38 = mdl->unk_C[mdl->unk_36].unk_0;
+            mdl->part = mdl->frames[mdl->frame].part;
+            if ( mdl->part != 0xFFFF ) {
+                mdl->partCells = mdl->parts[mdl->part].unk_0;
             }
-            if ( mdl->unk_34 == 0x8000 ) {
+            if ( mdl->frameLeft == 0x8000 ) {
                 goto held;
             }
         }
-        if ( mdl->unk_36 == 0xFFFF ) {
+        if ( mdl->part == 0xFFFF ) {
             return;
         }
     } else {
 held:
-        if ( mdl->unk_36 == 0xFFFF ) {
-            mdl->unk_30 = 1;
-            mdl->unk_34 = 0;
+        if ( mdl->part == 0xFFFF ) {
+            mdl->entryLeft = 1;
+            mdl->frameLeft = 0;
             return;
         }
     }
-    if ( mdl->unk_16 == 0 || ( pass & 1 ) ) {
+    if ( mdl->shown == 0 || ( pass & 1 ) ) {
         return;
     }
-    n = mdl->unk_38;
-    mdl->unk_3A = mdl->unk_C[mdl->unk_36].cell;
+    n = mdl->partCells;
+    mdl->cell = mdl->parts[mdl->part].cell;
     while ( --n != -1 ) {
-        if ( ctx->unk_5D2C >= 256 ) {
+        if ( ctx->quadCount >= 256 ) {
             return;
         }
-        cell = &mdl->unk_10[mdl->unk_3A];
+        cell = &mdl->cells[mdl->cell];
         if ( cell->unk_19 ) {
-            mdl->unk_3A++;
+            mdl->cell++;
         } else {
-            quad = ctx->unk_5D2C;
+            quad = ctx->quadCount;
             entry = &D_800E1140[0].unk_4[quad];
             p = &entry->unk_0[buf];
             p->tpage = cell->tpage;
             p->clut = cell->clut;
             p->code = ( p->code & ~2 ) | cell->flags;
-            xy = ctx->unk_5D30[quad];
+            xy = ctx->quads[quad];
             xy[0][0] = cell->corners[0].vx;
             xy[0][1] = cell->corners[0].vy;
             xy[1][0] = cell->corners[1].vx;
@@ -462,27 +462,27 @@ held:
                     cell->u, cell->v + cell->h,
                     cell->u + cell->w, cell->v + cell->h );
             setRGB0( p, 0x80, 0x80, 0x80 );
-            mdl->unk_3A++;
-            ctx->unk_5D2C++;
+            mdl->cell++;
+            ctx->quadCount++;
         }
     }
 }
 #endif
 
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80076714);
+INCLUDE_ASM("asm/main/nonmatchings/6491C", Btl_DrawQuadAnim);
 
 /*
 ================
-func_80076908
+Btl_DrawMesh
 
-Draws model id's tex into ot: per group (a part) not hidden by bit 0 of ctx->unk_5A20, its
-matrix base times the part's (in ctx->unk_5620), the light matrix and the camera's, then the
+Draws model id's tex into ot: per group (a part) not hidden by bit 0 of ctx->partFlags, its
+matrix base times the part's (in ctx->drawMatrices), the light matrix and the camera's, then the
 group's blocks of kind 0xA (lit by normals unless flag 0x8) and 0xE, unless tex flag 0x2
 
 The three stack arguments are copied into locals at entry (decision P): byte-exact in US (2.7.2)
 and in EU (cdk, make eucheck) only so (lane 52). Retail gives them homes of their own (normals
 $fp, work $s3, base a new slot at 0x28, frame 0x68); read directly, GCC uses their incoming slots
-(frame 0x60). func_80076B88 has the same copies of its two stack arguments.
+(frame 0x60). Btl_DrawShadow has the same copies of its two stack arguments.
 Other spellings, read directly (lane 53; each is the uncopied build unless noted):
 - K&R definition, register on the parameters, const pointers (u8 *const), array parameters
   (MATRIX base[1]): no change
@@ -492,14 +492,14 @@ Other spellings, read directly (lane 53; each is the uncopied build unless noted
 - narrow or K&R narrow types: a copy, but with sll/sra (retail has plain lw); and the callers
   pass pointers
 - a parameter assigned again or stepped in a loop: it gets a register, but needs code retail
-  lacks; a struct by value: the caller stores each pointer itself (func_80077D08)
-flags is the 8th word: func_80077D08 passes obj->unk_A54 at sp+0x1C, and the body never reads it
+  lacks; a struct by value: the caller stores each pointer itself (Btl_DrawObjs)
+flags is the 8th word: Btl_DrawObjs passes obj->unk_A54 at sp+0x1C, and the body never reads it
 ================
 */
-void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *normals, MATRIX *work,
+void Btl_DrawMesh( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, u8 *normals, MATRIX *work,
                     MATRIX *base, s32 flags )
 {
-    UnkCtx_80071C48 *ctx;
+    btlCtx_t *ctx;
     // R36: copies of the stack arguments (decision P); US and EU (cdk) exact only with them,
     // lane 53's eight other spellings give the uncopied frame (see above)
     u8              *n;
@@ -511,40 +511,40 @@ void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *norm
     n = normals;
     w = work;
     b = base;
-    ctx = D_800D2DB8;
-    tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
-    tex->unk_2A = *tex->unk_C;
-    tex->unk_C++;
-    for ( g = 0; g < tex->unk_2A; g++ ) {
-        if ( ctx->unk_5A20[id][g] & 0x1 ) {
-            tex->unk_28 = *tex->unk_C;
-            tex->unk_C += tex->unk_28 + 1;
+    ctx = btlCtx;
+    tex->cursor = (u_long *)( tex->data + 0xC );
+    tex->groups = *tex->cursor;
+    tex->cursor++;
+    for ( g = 0; g < tex->groups; g++ ) {
+        if ( ctx->partFlags[id][g] & 0x1 ) {
+            tex->blocksLeft = *tex->cursor;
+            tex->cursor += tex->blocksLeft + 1;
             continue;
         }
-        CompMatrix( b, &ctx->unk_2620[id][g], &ctx->unk_5620[g] );
-        MulMatrix0( &ctx->unk_6EE4.unk_58, &ctx->unk_5620[g], w );
+        CompMatrix( b, &ctx->partMatrices[id][g], &ctx->drawMatrices[g] );
+        MulMatrix0( &ctx->light.matrix, &ctx->drawMatrices[g], w );
         SetLightMatrix( w );
-        CompMatrix( &ctx->unk_7024.unk_A4, &ctx->unk_5620[g], w );
+        CompMatrix( &ctx->cam.matrix, &ctx->drawMatrices[g], w );
         SetRotMatrix( w );
         SetTransMatrix( w );
-        tex->unk_28 = *tex->unk_C;
-        tex->unk_C++;
-        for ( i = 0; i < tex->unk_28; i++ ) {
-            tex->unk_10 = (UnkTexHdr_8006C95C *)( tex->unk_0 + *tex->unk_C );
-            tex->unk_C++;
-            if ( tex->unk_2B & 0x2 ) {
+        tex->blocksLeft = *tex->cursor;
+        tex->cursor++;
+        for ( i = 0; i < tex->blocksLeft; i++ ) {
+            tex->block = (btlMeshBlock_t *)( tex->data + *tex->cursor );
+            tex->cursor++;
+            if ( tex->flags & OBJF_HIDDEN ) {
                 continue;
             }
-            switch ( tex->unk_10->unk_2 & 0xF ) {
+            switch ( tex->block->unk_2 & 0xF ) {
             case 0xA:
-                if ( tex->unk_2B & 0x8 ) {
-                    func_80066DC8( tex->unk_10, tex->unk_4, ot, 14, flag );
+                if ( tex->flags & OBJF_UNLIT ) {
+                    func_80066DC8( tex->block, tex->verts, ot, 14, flag );
                 } else {
-                    func_80066EC8( tex->unk_10, tex->unk_4, n, &ctx->unk_7538, ot, 14, flag );
+                    func_80066EC8( tex->block, tex->verts, n, &ctx->unk_7538, ot, 14, flag );
                 }
                 break;
             case 0xE:
-                func_80067438( tex->unk_10, tex->unk_4, ot, 14, flag );
+                func_80067438( tex->block, tex->verts, ot, 14, flag );
                 break;
             }
         }
@@ -553,24 +553,24 @@ void func_80076908( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, u8 *norm
 
 /*
 ================
-func_80076B88
+Btl_DrawShadow
 
 Draws the shadow of model id's tex into ot: per group (a part) not hidden by bit 0 of
-ctx->unk_5A20, the shadow blocks (kind 0xC) in the part's matrix (ctx->unk_5620), their vertices
-cast along the light ctx->unk_6D30 onto the ground (func_8006751C) and drawn in the camera turned
-by ctx->unk_7558 (func_80067354, depth 9)
+ctx->partFlags, the shadow blocks (kind 0xC) in the part's matrix (ctx->drawMatrices), their
+vertices cast along the light ctx->lightDir onto the ground (func_8006751C) and drawn in the
+camera turned by ctx->shadowMatrix (func_80067354, depth 9)
 
-Out and view are copied into locals at entry (decision P, as func_80076908's stack arguments),
+Out and view are copied into locals at entry (decision P, as Btl_DrawMesh's stack arguments),
 and an unused MATRIX sits among the locals (B3: EU keeps the same 0x20): byte-exact in US (2.7.2)
 and in EU (cdk, make eucheck) only so. Read directly, GCC uses their incoming slots and the
-frame is 0x30 smaller. The same other spellings as func_80076908 (lane 53) give
+frame is 0x30 smaller. The same other spellings as Btl_DrawMesh (lane 53) give
 the uncopied build
 ================
 */
-void func_80076B88( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, VECTOR *out,
+void Btl_DrawShadow( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, VECTOR *out,
                     view_t *view )
 {
-    UnkCtx_80071C48 *ctx;
+    btlCtx_t *ctx;
     s32             dx;
     s32             dz;
     u32             g;
@@ -578,37 +578,37 @@ void func_80076B88( UnkTex_8006C95C *tex, s32 id, u_long *ot, s32 flag, VECTOR *
     // R36: declared, unused; EU (cdk) keeps the same 0x20 (make eucheck: source)
     MATRIX          m;
     // R36: copies of the stack arguments (decision P); US and EU (cdk) exact only with them,
-    // lane 53's eight other spellings give the uncopied frame (see func_80076908)
+    // lane 53's eight other spellings give the uncopied frame (see Btl_DrawMesh)
     VECTOR          *o;
     view_t   *w;
 
     o = out;
     w = view;
-    ctx = D_800D2DB8;
-    tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
-    tex->unk_2A = *tex->unk_C;
-    tex->unk_C++;
-    for ( g = 0; g < tex->unk_2A; g++ ) {
-        if ( ctx->unk_5A20[id][g] & 0x1 ) {
-            tex->unk_28 = *tex->unk_C;
-            tex->unk_C += tex->unk_28 + 1;
+    ctx = btlCtx;
+    tex->cursor = (u_long *)( tex->data + 0xC );
+    tex->groups = *tex->cursor;
+    tex->cursor++;
+    for ( g = 0; g < tex->groups; g++ ) {
+        if ( ctx->partFlags[id][g] & 0x1 ) {
+            tex->blocksLeft = *tex->cursor;
+            tex->cursor += tex->blocksLeft + 1;
             continue;
         }
-        dx = ( ctx->unk_6D30.vx << 12 ) / ctx->unk_6D30.vy;
-        dz = ( ctx->unk_6D30.vz << 12 ) / ctx->unk_6D30.vy;
-        MulMatrix0( &ctx->unk_7024.unk_A4, &ctx->unk_7558, &ctx->unk_6D40 );
-        tex->unk_28 = *tex->unk_C;
-        tex->unk_C++;
-        for ( i = 0; i < tex->unk_28; i++ ) {
-            SetRotMatrix( &ctx->unk_5620[g] );
-            SetTransMatrix( &ctx->unk_5620[g] );
-            tex->unk_10 = (UnkTexHdr_8006C95C *)( tex->unk_0 + *tex->unk_C );
-            tex->unk_C++;
-            if ( ( tex->unk_10->unk_2 & 0xF ) == 0xC ) {
+        dx = ( ctx->lightDir.vx << 12 ) / ctx->lightDir.vy;
+        dz = ( ctx->lightDir.vz << 12 ) / ctx->lightDir.vy;
+        MulMatrix0( &ctx->cam.matrix, &ctx->shadowMatrix, &ctx->shadowCamMatrix );
+        tex->blocksLeft = *tex->cursor;
+        tex->cursor++;
+        for ( i = 0; i < tex->blocksLeft; i++ ) {
+            SetRotMatrix( &ctx->drawMatrices[g] );
+            SetTransMatrix( &ctx->drawMatrices[g] );
+            tex->block = (btlMeshBlock_t *)( tex->data + *tex->cursor );
+            tex->cursor++;
+            if ( ( tex->block->unk_2 & 0xF ) == 0xC ) {
                 func_8006751C( tex, o, w, dx, dz );
-                SetRotMatrix( &ctx->unk_6D40 );
-                SetTransMatrix( &ctx->unk_7024.unk_A4 );
-                func_80067354( tex->unk_10, tex->unk_24, ot, 9, flag );
+                SetRotMatrix( &ctx->shadowCamMatrix );
+                SetTransMatrix( &ctx->cam.matrix );
+                func_80067354( tex->block, tex->unk_24, ot, 9, flag );
             }
         }
     }
@@ -631,26 +631,26 @@ Marks (bit 15 of its first vertex offset) every record of the first block of eac
 model whose three vertices all lie at a height of -10 or more
 ================
 */
-void func_80076DF0( UnkTex_8006C95C *tex )
+void func_80076DF0( btlMesh_t *tex )
 {
-    UnkTexFT3_8006C95C  *rec;
+    btlMeshFT3_t        *rec;
     SVECTOR             *v[3];
     u32                 g;
     s32                 i;
 
-    tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
-    tex->unk_2A = *tex->unk_C;
-    tex->unk_C++;
-    for ( g = 0; g < tex->unk_2A; g++ ) {
-        tex->unk_28 = *tex->unk_C;
-        tex->unk_C++;
-        tex->unk_10 = (UnkTexHdr_8006C95C *)( tex->unk_0 + *tex->unk_C );
-        tex->unk_C++;
-        rec = (UnkTexFT3_8006C95C *)( tex->unk_10 + 1 );
-        for ( i = 0; i < tex->unk_10->unk_0; i++ ) {
-            v[0] = (SVECTOR *)( tex->unk_4 + ( rec[i].unk_40[0] & 0x7FFF ) );
-            v[1] = (SVECTOR *)( tex->unk_4 + ( rec[i].unk_40[1] & 0x7FFF ) );
-            v[2] = (SVECTOR *)( tex->unk_4 + ( rec[i].unk_40[2] & 0x7FFF ) );
+    tex->cursor = (u_long *)( tex->data + 0xC );
+    tex->groups = *tex->cursor;
+    tex->cursor++;
+    for ( g = 0; g < tex->groups; g++ ) {
+        tex->blocksLeft = *tex->cursor;
+        tex->cursor++;
+        tex->block = (btlMeshBlock_t *)( tex->data + *tex->cursor );
+        tex->cursor++;
+        rec = (btlMeshFT3_t *)( tex->block + 1 );
+        for ( i = 0; i < tex->block->unk_0; i++ ) {
+            v[0] = (SVECTOR *)( tex->verts + ( rec[i].unk_40[0] & 0x7FFF ) );
+            v[1] = (SVECTOR *)( tex->verts + ( rec[i].unk_40[1] & 0x7FFF ) );
+            v[2] = (SVECTOR *)( tex->verts + ( rec[i].unk_40[2] & 0x7FFF ) );
             if ( v[0]->vy >= -10 && v[1]->vy >= -10 && v[2]->vy >= -10 ) {
                 rec[i].unk_40[0] |= 0x8000;
             }
@@ -663,14 +663,14 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80076DF0);
 
 /*
 ================
-func_80076F40
+Btl_DrawFieldMesh
 
 Draws the first block of each group of tex's model (kind 0x8, func_80067158) at the depth of pos,
 into ot[0] at 11 when D_800C9064 flags the background D_800D2EC4, else into ot[2] at 14, in the
-colour ctx->unk_6DE4
+colour ctx->fieldColor
 ================
 */
-void func_80076F40( UnkCtx_80071C48 *ctx, UnkTex_8006C95C *tex, u_long **ot, s32 buf, VECTOR *pos )
+void Btl_DrawFieldMesh( btlCtx_t *ctx, btlMesh_t *tex, u_long **ot, s32 buf, VECTOR *pos )
 {
     SVECTOR v;
     long    sxy;
@@ -679,23 +679,23 @@ void func_80076F40( UnkCtx_80071C48 *ctx, UnkTex_8006C95C *tex, u_long **ot, s32
     long    otz;
     u32     g;
 
-    tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
-    tex->unk_2A = *tex->unk_C;
-    tex->unk_C++;
-    for ( g = 0; g < tex->unk_2A; g++ ) {
-        tex->unk_28 = *tex->unk_C;
-        tex->unk_C++;
-        tex->unk_10 = (UnkTexHdr_8006C95C *)( tex->unk_0 + *tex->unk_C );
-        tex->unk_C++;
+    tex->cursor = (u_long *)( tex->data + 0xC );
+    tex->groups = *tex->cursor;
+    tex->cursor++;
+    for ( g = 0; g < tex->groups; g++ ) {
+        tex->blocksLeft = *tex->cursor;
+        tex->cursor++;
+        tex->block = (btlMeshBlock_t *)( tex->data + *tex->cursor );
+        tex->cursor++;
         v.vx = pos->vx;
         v.vy = pos->vy;
         v.vz = pos->vz;
         otz = RotTransPers( &v, &sxy, &p, &flag );
         if ( D_800C9064[D_800D2EC4] ) {
-            func_80067158( tex->unk_10, tex->unk_4, ot[0], 11, ot[0], 11, buf, &ctx->unk_6DE4,
+            func_80067158( tex->block, tex->verts, ot[0], 11, ot[0], 11, buf, &ctx->fieldColor,
                            otz );
         } else {
-            func_80067158( tex->unk_10, tex->unk_4, ot[2], 14, ot[0], 11, buf, &ctx->unk_6DE4,
+            func_80067158( tex->block, tex->verts, ot[2], 14, ot[0], 11, buf, &ctx->fieldColor,
                            otz );
         }
     }
@@ -712,7 +712,7 @@ BUG: dereferences 13CAC's layer count D_8012D790 as a pointer (this unit's decla
 I). Referenced nowhere (no jal, data word or address pair in main or any overlay)
 ================
 */
-void func_800770C4( u_long *ot, s32 buf, UnkCtx_80071C48 *ctx )
+void func_800770C4( u_long *ot, s32 buf, btlCtx_t *ctx )
 {
     POLY_FT4        *prim;
     s32             i;
@@ -725,22 +725,23 @@ void func_800770C4( u_long *ot, s32 buf, UnkCtx_80071C48 *ctx )
     }
     prim = &D_800F7F28[buf][0][0];
     for ( i = 0; i < *D_8012D790; i++, prim++ ) {
-        addPrim( &ot[0x7FF], prim );
+        addPrim( &ot[BTL_OT_LEN - 1], prim );
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80077180);
+INCLUDE_ASM("asm/main/nonmatchings/6491C", Btl_DrawTmd);
 #ifdef NON_MATCHING
 /*
 ================
-func_80077180
+Btl_DrawTmd
 
 Draws the first object of rec's TMD model (its matrix set on the GTE) from the primitives at
 *ft3 and *f3: first its run of mode 0x25 packets (textured, flat, not lit) as POLY_FT3s, then
 its run of mode 0x21 (flat, not lit) as POLY_F3s, each one facing the camera (or two-sided,
-mode bit 0x2) and in front (depth below 0x800) into ot at its depth (layer 2) or its depth / 32.
-rec's flag 0x8 takes the colour from unk_6C, 0x10 makes the textured ones opaque, 0x4 puts them
-on CLUT row unk_2 (8: black and opaque); *ft3 and *f3 are left at the next free primitives
+mode bit 0x2) and in front (depth below BTL_OT_LEN) into ot at its depth (layer 2) or its
+depth / 32. MDLF_COLOR takes the colour from rec's unk_6C, MDLF_OPAQUE makes the textured ones
+opaque, MDLF_CLUT puts them on CLUT row unk_2 (8: black and opaque); *ft3 and *f3 are left at the
+next free primitives
 
 NON_MATCHING: same size, CFG and instructions; 30 of 348 words differ, all register numbers
 (retail: tmd $a2, i $t8, ctx $t7; here $t9, $t7, $t6). Declaration order does not move them;
@@ -758,10 +759,10 @@ ctx, i), so the masks outrank them in the source: more weighted uses or shorter 
 Permuter (decl, 900 s): 1365 -> 1315 only with fake code (else if ( i ), a temp)
 ================
 */
-void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32 layer )
+void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32 layer )
 {
-    UnkCtx_80071C48     *ctx;
-    UnkTmd_800789BC     *tmd;
+    btlCtx_t            *ctx;
+    btlTmd_t            *tmd;
     UnkTmdHdr_8006C864  *hdr;
     UnkTmdTNF3_80077180 *tnf3;
     UnkTmdNF3_80077180  *nf3;
@@ -771,26 +772,26 @@ void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long
     u_long              otz;
     u_long              i;
 
-    tmd = &rec->unk_54;
-    tmd->unk_8 = (u_long *)tmd->unk_4;
-    tmd->unk_C = tmd->unk_4 + tmd->unk_8[0];
-    tmd->unk_10 = tmd->unk_4 + tmd->unk_8[2];
-    tmd->unk_14 = tmd->unk_4 + tmd->unk_8[4];
+    tmd = &rec->tmd;
+    tmd->obj = (u_long *)tmd->top;
+    tmd->vertTop = tmd->top + tmd->obj[0];
+    tmd->normalTop = tmd->top + tmd->obj[2];
+    tmd->primTop = tmd->top + tmd->obj[4];
     i = 0;
-    ctx = D_800D2DB8;
-    hdr = (UnkTmdHdr_8006C864 *)tmd->unk_14;
+    ctx = btlCtx;
+    hdr = (UnkTmdHdr_8006C864 *)tmd->primTop;
     pft3 = *ft3;
     pf3 = *f3;
     if ( ( hdr->mode & 0x25 ) == 0x25 ) {
-        for ( ; i < tmd->unk_8[5]; i++ ) {
+        for ( ; i < tmd->obj[5]; i++ ) {
             if ( ( hdr->mode & 0x25 ) != 0x25 ) {
                 break;
             }
             ctx->unk_7534.cd = hdr->mode;
             hdr++;
             tnf3 = (UnkTmdTNF3_80077180 *)hdr;
-            gte_ldv3( (SVECTOR *)tmd->unk_C + tnf3->v0, (SVECTOR *)tmd->unk_C + tnf3->v1,
-                      (SVECTOR *)tmd->unk_C + tnf3->v2 );
+            gte_ldv3( (SVECTOR *)tmd->vertTop + tnf3->v0, (SVECTOR *)tmd->vertTop + tnf3->v1,
+                      (SVECTOR *)tmd->vertTop + tnf3->v2 );
             gte_rtpt();
             gte_nclip();
             gte_stopz( &opz );
@@ -798,13 +799,13 @@ void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long
             if ( ( ctx->unk_7534.cd & 0x2 ) || opz > 0 ) {
                 gte_stsxy3( &pft3->x0, &pft3->x1, &pft3->x2 );
                 gte_stotz( &otz );
-                if ( otz < 0x800 ) {
-                    if ( rec->unk_1 & 0x10 ) {
+                if ( otz < BTL_OT_LEN ) {
+                    if ( rec->flags & MDLF_OPAQUE ) {
                         pft3->code = ctx->unk_7534.cd & 0xFC;
                     } else {
                         pft3->code = ctx->unk_7534.cd & 0xFE;
                     }
-                    if ( rec->unk_1 & 0x8 ) {
+                    if ( rec->flags & MDLF_COLOR ) {
                         setRGB0( pft3, rec->unk_6C[0], rec->unk_6C[1], rec->unk_6C[2] );
                     } else {
                         setRGB0( pft3, tnf3->r0, tnf3->g0, tnf3->b0 );
@@ -813,7 +814,7 @@ void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long
                             tnf3->tv2 );
                     pft3->tpage = tnf3->tpage;
                     pft3->clut = tnf3->clut;
-                    if ( rec->unk_1 & 0x4 ) {
+                    if ( rec->flags & MDLF_CLUT ) {
                         pft3->clut &= 0xFFC0;
                         if ( rec->unk_2 == 8 ) {
                             setRGB0( pft3, 0, 0, 0 );
@@ -834,15 +835,15 @@ void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long
         }
     }
     if ( ( hdr->mode & 0x25 ) == 0x21 ) {
-        for ( ; i < tmd->unk_8[5]; i++ ) {
+        for ( ; i < tmd->obj[5]; i++ ) {
             if ( ( hdr->mode & 0x25 ) != 0x21 ) {
                 break;
             }
             ctx->unk_7534.cd = hdr->mode;
             hdr++;
             nf3 = (UnkTmdNF3_80077180 *)hdr;
-            gte_ldv3( (SVECTOR *)tmd->unk_C + nf3->v0, (SVECTOR *)tmd->unk_C + nf3->v1,
-                      (SVECTOR *)tmd->unk_C + nf3->v2 );
+            gte_ldv3( (SVECTOR *)tmd->vertTop + nf3->v0, (SVECTOR *)tmd->vertTop + nf3->v1,
+                      (SVECTOR *)tmd->vertTop + nf3->v2 );
             gte_rtpt();
             gte_nclip();
             gte_stopz( &opz );
@@ -850,9 +851,9 @@ void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long
             if ( ( ctx->unk_7534.cd & 0x2 ) || opz > 0 ) {
                 gte_stsxy3( &pf3->x0, &pf3->x1, &pf3->x2 );
                 gte_stotz( &otz );
-                if ( otz < 0x800 ) {
+                if ( otz < BTL_OT_LEN ) {
                     pf3->code = ctx->unk_7534.cd & 0xF0;
-                    if ( rec->unk_1 & 0x8 ) {
+                    if ( rec->flags & MDLF_COLOR ) {
                         setRGB0( pf3, rec->unk_6C[0], rec->unk_6C[1], rec->unk_6C[2] );
                     } else {
                         setRGB0( pf3, nf3->r0, nf3->g0, nf3->b0 );
@@ -875,16 +876,16 @@ void func_80077180( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long
 
 /*
 ================
-func_800776F0
+Btl_DrawLines
 
 Draws part's lines (its records at data) into ot from the LINE_G2s at *cursor: each one in front
-(depth below 0x800) at its depth (flag 0x4), at its depth / 32 (flag 0x2) or at the back,
-semi-transparent with flag 0x8, which also adds the DR_MODE of mode unk_2 at the back; *cursor is
-left at the next free LINE_G2. m, the part's matrix that its only caller func_80078B18 passes,
+(depth below BTL_OT_LEN) at its depth (LSF_SORTED), at its depth / 32 (LSF_WORLD) or at the back,
+semi-transparent with LSF_SEMI, which also adds the DR_MODE of mode at the back; *cursor is
+left at the next free LINE_G2. m, the part's matrix that its only caller Btl_DrawLineSets passes,
 is not read
 ================
 */
-void func_800776F0( UnkPart_80078DB0 *part, LINE_G2 **cursor, UnkPartData_80078DB0 *data,
+void Btl_DrawLines( btlLineSet_t *part, LINE_G2 **cursor, btlLine_t *data,
                     u_long *ot, MATRIX *m )
 {
     LINE_G2 *prim;
@@ -894,147 +895,147 @@ void func_800776F0( UnkPart_80078DB0 *part, LINE_G2 **cursor, UnkPartData_80078D
     u32     i;
 
     prim = *cursor;
-    for ( i = 0; i < part->unk_52; i++, prim++, data++ ) {
-        z = RotTransPers( &data->unk_4, (long *)&prim->x0, &p, &flag )
-            + RotTransPers( &data->unk_10, (long *)&prim->x1, &p, &flag );
-        if ( z / 2 < 0x800 ) {
-            setRGB0( prim, data->unk_0.r, data->unk_0.g, data->unk_0.b );
-            setRGB1( prim, data->unk_C.r, data->unk_C.g, data->unk_C.b );
+    for ( i = 0; i < part->count; i++, prim++, data++ ) {
+        z = RotTransPers( &data->p0, (long *)&prim->x0, &p, &flag )
+            + RotTransPers( &data->p1, (long *)&prim->x1, &p, &flag );
+        if ( z / 2 < BTL_OT_LEN ) {
+            setRGB0( prim, data->color0.r, data->color0.g, data->color0.b );
+            setRGB1( prim, data->color1.r, data->color1.g, data->color1.b );
             setSemiTrans( prim, 0 );
-            if ( part->unk_1 & 0x4 ) {
+            if ( part->flags & LSF_SORTED ) {
                 addPrim( ot + z / 2, prim );
             } else {
-                if ( part->unk_1 & 0x8 ) {
+                if ( part->flags & LSF_SEMI ) {
                     setSemiTrans( prim, 1 );
                 }
-                if ( part->unk_1 & 0x2 ) {
+                if ( part->flags & LSF_WORLD ) {
                     addPrim( ot + z / 64, prim );
                 } else {
-                    addPrim( ot + 0x1FE, prim );
+                    addPrim( ot + ( BTL_OT_SHORT_LEN - 2 ), prim );
                 }
             }
         }
     }
-    if ( ( part->unk_1 & 0x8 ) && !( part->unk_1 & 0x4 ) ) {
-        func_8006DD40( ot + 0x1FE, part->unk_2 );
+    if ( ( part->flags & LSF_SEMI ) && !( part->flags & LSF_SORTED ) ) {
+        func_8006DD40( ot + ( BTL_OT_SHORT_LEN - 2 ), part->mode );
     }
     *cursor = prim;
 }
 
 /*
 ================
-func_8007790C
+Btl_SetCamera
 
-Sets the GTE up for the camera of ctx->unk_7024 (move 0 looking at move 1): offset and screen from
-ctx->unk_7514, rot the turn towards move 1, out its offset turned by it, then ctx->unk_7024.unk_A4
-the camera's rotation and ctx->unk_7024.unk_C4 that times the turn of ctx->unk_7550; v is scratch
+Sets the GTE up for the camera of ctx->cam (move 0 looking at move 1): offset and screen from
+ctx->offsetX, rot the turn towards move 1, out its offset turned by it, then ctx->cam.matrix
+the camera's rotation and ctx->cam.turnMatrix that times the turn of ctx->turn; v is scratch
 ================
 */
-void func_8007790C( UnkCtx_80071C48 *ctx, SVECTOR *v, VECTOR *out, SVECTOR *rot )
+void Btl_SetCamera( btlCtx_t *ctx, SVECTOR *v, VECTOR *out, SVECTOR *rot )
 {
     MATRIX m;
     // EU (cdk) keeps the same 0x20 (make eucheck: source); one MATRIX, the type of m.
     // R36: declared, unused
     MATRIX lm;
 
-    SetGeomOffset( ctx->unk_7514, ctx->unk_7518 );
-    SetGeomScreen( ctx->unk_751C );
+    SetGeomOffset( ctx->offsetX, ctx->offsetY );
+    SetGeomScreen( ctx->projDist );
     rot->vx = 0;
-    rot->vy = -ratan2( ctx->unk_7024.unk_24[1].unk_2C.vx - ctx->unk_7024.unk_24[0].unk_2C.vx,
-                       ctx->unk_7024.unk_24[1].unk_2C.vz - ctx->unk_7024.unk_24[0].unk_2C.vz )
+    rot->vy = -ratan2( ctx->cam.moves[CAM_AT].pos.vx - ctx->cam.moves[CAM_EYE].pos.vx,
+                       ctx->cam.moves[CAM_AT].pos.vz - ctx->cam.moves[CAM_EYE].pos.vz )
               & 0xFFF;
     rot->vz = 0;
     RotMatrix( rot, &m );
     SetRotMatrix( &m );
-    v->vx = ctx->unk_7024.unk_24[1].unk_2C.vx - ctx->unk_7024.unk_24[0].unk_2C.vx;
-    v->vy = ctx->unk_7024.unk_24[1].unk_2C.vy - ctx->unk_7024.unk_24[0].unk_2C.vy;
-    v->vz = ctx->unk_7024.unk_24[1].unk_2C.vz - ctx->unk_7024.unk_24[0].unk_2C.vz;
+    v->vx = ctx->cam.moves[CAM_AT].pos.vx - ctx->cam.moves[CAM_EYE].pos.vx;
+    v->vy = ctx->cam.moves[CAM_AT].pos.vy - ctx->cam.moves[CAM_EYE].pos.vy;
+    v->vz = ctx->cam.moves[CAM_AT].pos.vz - ctx->cam.moves[CAM_EYE].pos.vz;
     ApplyRotMatrix( v, out );
-    rot->vx = ( 0x400 - ratan2( out->vz, ctx->unk_7024.unk_24[1].unk_2C.vy
-                                         - ctx->unk_7024.unk_24[0].unk_2C.vy ) )
+    rot->vx = ( 0x400 - ratan2( out->vz, ctx->cam.moves[CAM_AT].pos.vy
+                                         - ctx->cam.moves[CAM_EYE].pos.vy ) )
               & 0xFFF;
-    ctx->unk_7024.unk_9C.vx = rot->vx;
-    ctx->unk_7024.unk_9C.vy = rot->vy;
-    *v = ctx->unk_7024.unk_9C;
+    ctx->cam.angles.vx = rot->vx;
+    ctx->cam.angles.vy = rot->vy;
+    *v = ctx->cam.angles;
     v->vz = 0;
-    RotMatrix( v, &ctx->unk_7024.unk_A4 );
-    *v = ctx->unk_7550;
-    v->vz = ctx->unk_7024.unk_9C.vz;
-    RotMatrix( v, &ctx->unk_7024.unk_C4 );
-    MulMatrix2( &ctx->unk_7024.unk_C4, &ctx->unk_7024.unk_A4 );
+    RotMatrix( v, &ctx->cam.matrix );
+    *v = ctx->turn;
+    v->vz = ctx->cam.angles.vz;
+    RotMatrix( v, &ctx->cam.turnMatrix );
+    MulMatrix2( &ctx->cam.turnMatrix, &ctx->cam.matrix );
 }
 
 /*
 ================
-func_80077A98
+Btl_AnimateObjs
 
-Advances the animation clock ctx->unk_7524 by unk_7520 (unless system flag 0x4 is set) and runs
-the animations of the models in use (D_800D2C3C records with flag 0x1): every one each frame in
+Advances the animation clock ctx->clock by clockStep (unless system flag 0x4 is set) and runs
+the animations of the models in use (btlObjs records with flag 0x1): every one each frame in
 mode 1 of D_800D3024, else two of each three at the clock's steps 0x200, 0x400 and 0x600
 ================
 */
-s32 func_80077A98( UnkCtx_80071C48 *ctx )
+s32 Btl_AnimateObjs( btlCtx_t *ctx )
 {
-    UnkObj_8008E14C *obj;
+    btlObj_t *obj;
     s32             i;
 
     if ( !( D_800D2C50 & 0x4 ) ) {
-        ctx->unk_7524 += ctx->unk_7520;
+        ctx->clock += ctx->clockStep;
         if ( D_800D3024 & 0x1 ) {
-            obj = D_800D2C3C;
+            obj = btlObjs;
             for ( i = 0; i < 12; i++, obj++ ) {
-                if ( obj->unk_A54 & 0x1 ) {
-                    func_80075704( i, ctx );
+                if ( obj->flags & OBJF_LIVE ) {
+                    Btl_AnimateObj( i, ctx );
                 }
             }
-            ctx->unk_7524 &= 0x1FF;
+            ctx->clock &= 0x1FF;
         } else {
-            switch ( ctx->unk_7524 ) {
+            switch ( ctx->clock ) {
             case 0x200:
-                obj = &D_800D2C3C[1];
+                obj = &btlObjs[1];
                 for ( i = 1; i < 12; i += 3, obj += 3 ) {
-                    if ( obj->unk_A54 & 0x1 ) {
-                        func_80075704( i, ctx );
+                    if ( obj->flags & OBJF_LIVE ) {
+                        Btl_AnimateObj( i, ctx );
                     }
                 }
-                obj = &D_800D2C3C[2];
+                obj = &btlObjs[2];
                 for ( i = 2; i < 12; i += 3, obj += 3 ) {
-                    if ( obj->unk_A54 & 0x1 ) {
-                        func_80075704( i, ctx );
+                    if ( obj->flags & OBJF_LIVE ) {
+                        Btl_AnimateObj( i, ctx );
                     }
                 }
                 break;
             case 0x400:
-                obj = &D_800D2C3C[0];
+                obj = &btlObjs[0];
                 for ( i = 0; i < 12; i += 3, obj += 3 ) {
-                    if ( obj->unk_A54 & 0x1 ) {
-                        func_80075704( i, ctx );
+                    if ( obj->flags & OBJF_LIVE ) {
+                        Btl_AnimateObj( i, ctx );
                     }
                 }
-                obj = &D_800D2C3C[2];
+                obj = &btlObjs[2];
                 for ( i = 2; i < 12; i += 3, obj += 3 ) {
-                    if ( obj->unk_A54 & 0x1 ) {
-                        func_80075704( i, ctx );
+                    if ( obj->flags & OBJF_LIVE ) {
+                        Btl_AnimateObj( i, ctx );
                     }
                 }
                 break;
             case 0x600:
-                obj = &D_800D2C3C[0];
+                obj = &btlObjs[0];
                 for ( i = 0; i < 12; i += 3, obj += 3 ) {
-                    if ( obj->unk_A54 & 0x1 ) {
-                        func_80075704( i, ctx );
+                    if ( obj->flags & OBJF_LIVE ) {
+                        Btl_AnimateObj( i, ctx );
                     }
                 }
-                obj = &D_800D2C3C[1];
+                obj = &btlObjs[1];
                 for ( i = 1; i < 12; i += 3, obj += 3 ) {
-                    if ( obj->unk_A54 & 0x1 ) {
-                        func_80075704( i, ctx );
+                    if ( obj->flags & OBJF_LIVE ) {
+                        Btl_AnimateObj( i, ctx );
                     }
                 }
                 break;
             }
-            if ( ctx->unk_7524 >= 0x600 ) {
-                ctx->unk_7524 -= 0x600;
+            if ( ctx->clock >= 0x600 ) {
+                ctx->clock -= 0x600;
             }
         }
     }
@@ -1043,26 +1044,26 @@ s32 func_80077A98( UnkCtx_80071C48 *ctx )
 
 /*
 ================
-func_80077D08
+Btl_DrawObjs
 
-Draws the 12 D_800D2C3C records in use (flag 0x1): the record's matrix in the camera (kept in
-D_8012DBA8), its screen position and depth (0 off screen, and then it is not drawn), the light
-(the record's own colour with flag 0x10, else the field's light turned towards it), its model
-(func_80076908; flag 0x4 blinks flag 0x2), and with unk_A55 flag 0x1 its shadow
-(func_80076B88) when the light is high enough
+Draws the 12 btlObjs records in use (OBJF_LIVE): the record's matrix in the camera (kept in
+btlObjViews), its screen position and depth (0 when off screen or at BTL_OT_LEN and beyond, and
+then it is not drawn), the light (the record's own colour with OBJF_OWN_LIGHT, else the field's
+light turned towards it), its model (Btl_DrawMesh; OBJF_BLINK flips OBJF_HIDDEN), and with shadow
+flag 0x1 its shadow (Btl_DrawShadow) when the light is high enough
 
-US and EU (cdk) are exact only with this spelling (make why): tex set twice keeps &obj->unk_8C
-from being the loop's last giv, so the record's address givs are reduced to &obj->unk_A55; layerOt
-and normals load ot[2], ot[1] and unk_88 before the unk_2B store and the vertex loop; light is
+US and EU (cdk) are exact only with this spelling (make why): tex set twice keeps &obj->shadowMesh
+from being the loop's last giv, so the record's address givs are reduced to &obj->shadow; layerOt
+and normals load ot[2], ot[1] and normals before the unk_2B store and the vertex loop; light is
 EU's hoisted pointer; otz gives the sign extension before the flag test
 ================
 */
-void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
+void Btl_DrawObjs( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
 {
-    UnkCtx_80071C48 *ctx;
-    UnkObj_8008E14C *obj;
+    btlCtx_t *ctx;
+    btlObj_t *obj;
     view_t   *view;
-    UnkTex_8006C95C *tex;
+    btlMesh_t *tex;
     u_long          *layerOt;
     u8              *normals;
     VECTOR          *light;
@@ -1077,43 +1078,43 @@ void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     s32             i;
     s32             k;
 
-    ctx = D_800D2DB8;
-    obj = D_800D2C3C;
+    ctx = btlCtx;
+    obj = btlObjs;
     for ( i = 0; i < 12; i++, obj++ ) {
-        if ( !( obj->unk_A54 & 0x1 ) ) {
+        if ( !( obj->flags & OBJF_LIVE ) ) {
             continue;
         }
-        view = &obj->unk_0;
-        SetRotMatrix( &ctx->unk_7024.unk_A4 );
+        view = &obj->view;
+        SetRotMatrix( &ctx->cam.matrix );
         RotMatrixYXZ( &view->rot, &m );
         ScaleMatrix( &m, &view->scale );
-        TransMatrix( &m, &ctx->unk_7540 );
-        v->vx = view->trans.vx - ctx->unk_7024.unk_24[0].unk_2C.vx;
-        v->vy = view->trans.vy - ctx->unk_7024.unk_24[0].unk_2C.vy;
-        v->vz = view->trans.vz - ctx->unk_7024.unk_24[0].unk_2C.vz;
+        TransMatrix( &m, &ctx->centre );
+        v->vx = view->trans.vx - ctx->cam.moves[CAM_EYE].pos.vx;
+        v->vy = view->trans.vy - ctx->cam.moves[CAM_EYE].pos.vy;
+        v->vz = view->trans.vz - ctx->cam.moves[CAM_EYE].pos.vz;
         ApplyRotMatrix( v, out );
-        TransMatrix( &ctx->unk_7024.unk_A4, out );
-        SetTransMatrix( &ctx->unk_7024.unk_A4 );
-        MulMatrix0( &ctx->unk_7024.unk_A4, &m, &m2 );
+        TransMatrix( &ctx->cam.matrix, out );
+        SetTransMatrix( &ctx->cam.matrix );
+        MulMatrix0( &ctx->cam.matrix, &m, &m2 );
         SetRotMatrix( &m2 );
-        D_8012DBA8[i].unk_0 = ctx->unk_7024.unk_A4;
-        D_8012DBA8[i].unk_20 = m2;
-        otz = obj->unk_58 = RotTransPers( &obj->unk_4C, &obj->unk_54.sxy, &p, &flag );
-        if ( flag <= 0 || otz >= 0x800 ) {
-            obj->unk_58 = 0;
+        btlObjViews[i].cam = ctx->cam.matrix;
+        btlObjViews[i].matrix = m2;
+        otz = obj->depth = RotTransPers( &obj->anchor, &obj->screen.sxy, &p, &flag );
+        if ( flag <= 0 || otz >= BTL_OT_LEN ) {
+            obj->depth = 0;
             continue;
         }
-        if ( obj->unk_A54 & 0x10 ) {
-            SetColorMatrix( &obj->unk_A70 );
-            SetBackColor( obj->unk_A90.r, obj->unk_A90.g, obj->unk_A90.b );
-            ctx->unk_6EE4.unk_50 = obj->unk_A68;
-            obj->unk_A68.vx += 0x80;
-            obj->unk_A68.vy += 0x80;
-            obj->unk_A68.vz += 0x80;
+        if ( obj->flags & OBJF_OWN_LIGHT ) {
+            SetColorMatrix( &obj->colorMatrix );
+            SetBackColor( obj->backColor.r, obj->backColor.g, obj->backColor.b );
+            ctx->light.angles = obj->lightAngles;
+            obj->lightAngles.vx += 0x80;
+            obj->lightAngles.vy += 0x80;
+            obj->lightAngles.vz += 0x80;
         } else {
-            light = &ctx->unk_6EE4.unk_14.unk_2C;
-            SetColorMatrix( &ctx->unk_6EE4.unk_78 );
-            SetBackColor( ctx->unk_6EE4.unk_B8.r, ctx->unk_6EE4.unk_B8.g, ctx->unk_6EE4.unk_B8.b );
+            light = &ctx->light.move.pos;
+            SetColorMatrix( &ctx->light.color );
+            SetBackColor( ctx->light.back.r, ctx->light.back.g, ctx->light.back.b );
             rot.vx = 0;
             rot.vy = -ratan2( light->vx - view->trans.vx,
                               light->vz - view->trans.vz ) & 0xFFF;
@@ -1126,194 +1127,194 @@ void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
             ApplyRotMatrix( v, out );
             rot.vx = ( 0x400 - ratan2( out->vz, light->vy
                                                 - view->trans.vy ) ) & 0xFFF;
-            ctx->unk_6EE4.unk_50.vx = rot.vx;
-            ctx->unk_6EE4.unk_50.vy = rot.vy;
-            ctx->unk_6EE4.unk_50.vz = 0;
+            ctx->light.angles.vx = rot.vx;
+            ctx->light.angles.vy = rot.vy;
+            ctx->light.angles.vz = 0;
         }
-        *v = ctx->unk_6EE4.unk_50;
+        *v = ctx->light.angles;
         v->vz = 0;
-        RotMatrix( v, &ctx->unk_6EE4.unk_58 );
-        *v = ctx->unk_7550;
-        v->vz = ctx->unk_6EE4.unk_50.vz;
+        RotMatrix( v, &ctx->light.matrix );
+        *v = ctx->turn;
+        v->vz = ctx->light.angles.vz;
         RotMatrix( v, &m2 );
-        MulMatrix( &m2, &ctx->unk_6EE4.unk_58 );
+        MulMatrix( &m2, &ctx->light.matrix );
         SetRotMatrix( &m2 );
-        MulMatrix0( &ctx->unk_6EE4.unk_58, &m, &m2 );
+        MulMatrix0( &ctx->light.matrix, &m, &m2 );
         SetLightMatrix( &m2 );
-        out->vx = view->trans.vx - ctx->unk_6EE4.unk_14.unk_2C.vx;
-        out->vy = view->trans.vy + ( ( ctx->unk_6EE4.unk_14.unk_2C.vy < 0 )
-                                     ? 70 - ctx->unk_6EE4.unk_14.unk_2C.vy
-                                     : 70 + ctx->unk_6EE4.unk_14.unk_2C.vy );
-        out->vz = view->trans.vz - ctx->unk_6EE4.unk_14.unk_2C.vz;
-        VectorNormal( out, &ctx->unk_6D30 );
-        tex = &obj->unk_5C;
+        out->vx = view->trans.vx - ctx->light.move.pos.vx;
+        out->vy = view->trans.vy + ( ( ctx->light.move.pos.vy < 0 )
+                                     ? 70 - ctx->light.move.pos.vy
+                                     : 70 + ctx->light.move.pos.vy );
+        out->vz = view->trans.vz - ctx->light.move.pos.vz;
+        VectorNormal( out, &ctx->lightDir );
+        tex = &obj->mesh;
         layerOt = ot[2];
-        tex->unk_2B = obj->unk_A54;
-        normals = (u8 *)obj->unk_88;
-        if ( ( obj->unk_A54 & 0x4 ) && ( D_801322B8.unk_0 & 0x2 ) ) {
-            obj->unk_A54 ^= 0x2;
+        tex->flags = obj->flags;
+        normals = (u8 *)obj->normals;
+        if ( ( obj->flags & OBJF_BLINK ) && ( D_801322B8.unk_0 & 0x2 ) ) {
+            obj->flags ^= OBJF_HIDDEN;
         }
-        func_80076908( tex, i, layerOt, buf, normals, &m2, &m, obj->unk_A54 );
-        if ( ctx->unk_6D30.vy > 0x200 && ( obj->unk_A55 & 0x1 )
-             && ( ctx->unk_7024.unk_9C.vx < 0x800 || ctx->unk_7024.unk_24[0].unk_2C.vy < 0 ) ) {
+        Btl_DrawMesh( tex, i, layerOt, buf, normals, &m2, &m, obj->flags );
+        if ( ctx->lightDir.vy > 0x200 && ( obj->shadow & 0x1 )
+             && ( ctx->cam.angles.vx < 0x800 || ctx->cam.moves[CAM_EYE].pos.vy < 0 ) ) {
             layerOt = ot[1];
             for ( k = 0; k < 1200; k++ ) {
-                if ( ctx->unk_6D60[k].pad == 0 ) {
+                if ( ctx->shadowVerts[k].pad == 0 ) {
                     break;
                 }
-                ctx->unk_6D60[k].pad = 0;
+                ctx->shadowVerts[k].pad = 0;
             }
-            tex = &obj->unk_8C;
-            func_80076B88( tex, i, layerOt, buf, pos, view );
+            tex = &obj->shadowMesh;
+            Btl_DrawShadow( tex, i, layerOt, buf, pos, view );
         }
     }
 }
 
-// Decision B2: pos, rot and lm are declared and unused. They are func_80077D08's locals between
+// Decision B2: pos, rot and lm are declared and unused. They are Btl_DrawObjs's locals between
 // its m and its m2, in the same slots among the locals (that function's sp offsets are 8 higher:
 // its outgoing area is 0x20, this one's 0x18): this function's declarations look copied from
 // it. The chained colour stores (store, reload, store again) need u_char arms in the clamp
 /*
 ================
-func_80078280
+Btl_DrawField
 
-Draws the battle's field model ctx->unk_6D68 (func_80076F40), then the backdrop D_800EB948 of
-buffer buf at the back of ot[0], in ctx->unk_6DE4 times the field's colour ctx->unk_6DE8
+Draws the battle's field model ctx->fieldView (Btl_DrawFieldMesh), then the backdrop btlBackdrops of
+buffer buf at the back of ot[0], in ctx->fieldColor times the field's colour ctx->backdropColor
 ================
 */
-void func_80078280( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
+void Btl_DrawField( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
 {
-    UnkCtx_80071C48 *ctx;
+    btlCtx_t *ctx;
     POLY_G4         *prim;
     u_long          *back;
     MATRIX          m;
-    // R36: declared, unused; func_80077D08 uses it at sp+0x40, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x40, the same slot among its locals
     VECTOR          pos[3];
-    // R36: declared, unused; func_80077D08 uses it at sp+0x70, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x70, the same slot among its locals
     SVECTOR         rot;
-    // R36: declared, unused; func_80077D08 uses it at sp+0x78, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x78, the same slot among its locals
     MATRIX          lm;
     MATRIX          m2;
     s32             r;
     s32             g;
     s32             b;
 
-    ctx = D_800D2DB8;
-    SetRotMatrix( &ctx->unk_7024.unk_A4 );
-    RotMatrix( &ctx->unk_6D68.rot, &m );
-    ScaleMatrix( &m, &ctx->unk_6D68.scale );
-    TransMatrix( &m, &ctx->unk_6D68.trans );
-    v->vx = ctx->unk_6D68.trans.vx - ctx->unk_7024.unk_24[0].unk_2C.vx;
-    v->vy = ctx->unk_6D68.trans.vy - ctx->unk_7024.unk_24[0].unk_2C.vy;
-    v->vz = ctx->unk_6D68.trans.vz - ctx->unk_7024.unk_24[0].unk_2C.vz;
+    ctx = btlCtx;
+    SetRotMatrix( &ctx->cam.matrix );
+    RotMatrix( &ctx->fieldView.rot, &m );
+    ScaleMatrix( &m, &ctx->fieldView.scale );
+    TransMatrix( &m, &ctx->fieldView.trans );
+    v->vx = ctx->fieldView.trans.vx - ctx->cam.moves[CAM_EYE].pos.vx;
+    v->vy = ctx->fieldView.trans.vy - ctx->cam.moves[CAM_EYE].pos.vy;
+    v->vz = ctx->fieldView.trans.vz - ctx->cam.moves[CAM_EYE].pos.vz;
     ApplyRotMatrix( v, out );
-    TransMatrix( &ctx->unk_7024.unk_A4, out );
-    SetTransMatrix( &ctx->unk_7024.unk_A4 );
-    MulMatrix0( &ctx->unk_7024.unk_A4, &m, &m2 );
+    TransMatrix( &ctx->cam.matrix, out );
+    SetTransMatrix( &ctx->cam.matrix );
+    MulMatrix0( &ctx->cam.matrix, &m, &m2 );
     SetRotMatrix( &m2 );
-    func_80076F40( ctx, &ctx->unk_6DB4, ot, buf, &ctx->unk_6D68.trans );
+    Btl_DrawFieldMesh( ctx, &ctx->fieldTex, ot, buf, &ctx->fieldView.trans );
     back = ot[0];
-    prim = &D_800EB948[buf][0];
-    r = ctx->unk_6DE8.r * ctx->unk_6DE4.r / 128;
-    g = ctx->unk_6DE8.g * ctx->unk_6DE4.g / 128;
-    b = ctx->unk_6DE8.b * ctx->unk_6DE4.b / 128;
+    prim = &btlBackdrops[buf][0];
+    r = ctx->backdropColor.r * ctx->fieldColor.r / 128;
+    g = ctx->backdropColor.g * ctx->fieldColor.g / 128;
+    b = ctx->backdropColor.b * ctx->fieldColor.b / 128;
     prim->r0 = prim->r1 = prim->r2 = prim->r3 = ( r < 0x100 ) ? (u_char)r : (u_char)0xFF;
     prim->g0 = prim->g1 = prim->g2 = prim->g3 = ( g < 0x100 ) ? (u_char)g : (u_char)0xFF;
     prim->b0 = prim->b1 = prim->b2 = prim->b3 = ( b < 0x100 ) ? (u_char)b : (u_char)0xFF;
-    addPrim( back + 0x7FF, prim );
+    addPrim( back + ( BTL_OT_LEN - 1 ), prim );
 }
 
 /*
 ================
 Btl_DrawModelLayer
 
-Draws a D_800D2C60 record's model into one OT layer through func_80076714 (invented name, R7).
+Draws a btlAnimObjs record's model into one OT layer through Btl_DrawQuadAnim (invented name, R7).
 Decision W: only this forwarding inline gives retail's call tails (each branch loads a0..a3 and
 shares only the stack store and the jal); without it US is 10 words off and EU (cdk) 9, with it
 US and EU are both exact
 ================
 */
-static inline void Btl_DrawModelLayer( unk800E1140_t *dst, UnkMdl_800761D4 *mdl, u_long *ot,
+static inline void Btl_DrawModelLayer( unk800E1140_t *dst, btlQuadAnim_t *mdl, u_long *ot,
                                        s32 buf, s32 layer )
 {
-    func_80076714( dst, mdl, ot, buf, layer );
+    Btl_DrawQuadAnim( dst, mdl, ot, buf, layer );
 }
 
 /*
 ================
-func_800784E4
+Btl_DrawAnimObjs
 
-Draws the 72 D_800D2C60 objects in use (flag 0x1 of unk_0): first their quads (func_800761D4,
-two passes), then each in the camera (flag 0x4: in the world, shifted back by ctx->unk_751C)
-into ot[3] (flag 0x2) or ot[2] (func_80076714). p is set only inside the wait loop on D_800D3024
-(volatile, decision H), as retail: s4 is not set when the loop does not run. obj = &rec->unk_4
+Draws the 72 btlAnimObjs objects in use (AOF_USED): first their quads (Btl_StepQuadAnim,
+two passes), then each in the camera (flag 0x4: in the world, shifted back by ctx->projDist)
+into ot[3] (flag 0x2) or ot[2] (Btl_DrawQuadAnim). p is set only inside the wait loop on D_800D3024
+(volatile, decision H), as retail: s4 is not set when the loop does not run. obj = &rec->view
 is EU's pointer in s0 (it spills &m2, EU's 8 extra frame bytes)
 ================
 */
-void func_800784E4( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
+void Btl_DrawAnimObjs( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
 {
-    UnkCtx_80071C48     *ctx;
-    UnkObj_800A17F0     *rec;
-    UnkMdl_800761D4     *mdl;
+    btlCtx_t            *ctx;
+    btlAnimObj_t        *rec;
+    btlQuadAnim_t       *mdl;
     view_t       *obj;
     MATRIX              m;
-    // R36: declared, unused; func_80077D08 uses it at sp+0x40, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x40, the same slot among its locals
     VECTOR              pos[3];
-    // R36: declared, unused; func_80077D08 uses it at sp+0x70, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x70, the same slot among its locals
     SVECTOR             rot;
-    // R36: declared, unused; func_80077D08 uses it at sp+0x78, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x78, the same slot among its locals
     MATRIX              lm;
     MATRIX              m2;
-    UnkMdl_800761D4     *p;
+    btlQuadAnim_t       *p;
     s32                 i;
     u32                 j;
 
-    rec = D_800D2C60;
-    ctx = D_800D2DB8;
-    ctx->unk_5D2C = 0;
+    rec = btlAnimObjs;
+    ctx = btlCtx;
+    ctx->quadCount = 0;
     for ( i = 0; i < 72; i++, rec++ ) {
-        if ( !( rec->unk_0 & 0x1 ) ) {
+        if ( !( rec->flags & AOF_USED ) ) {
             continue;
         }
-        mdl = &rec->unk_50;
+        mdl = &rec->anim;
         for ( j = 0; j < D_800D3024 - 1; j++ ) {
-            p = &D_800D2C60[i].unk_50;
+            p = &btlAnimObjs[i].anim;
         }
-        func_800761D4( p, buf, 1, rec->unk_0 );
-        func_800761D4( p, buf, 0, rec->unk_0 );
-        mdl->unk_1E = ctx->unk_5D2C;
+        Btl_StepQuadAnim( p, buf, 1, rec->flags );
+        Btl_StepQuadAnim( p, buf, 0, rec->flags );
+        mdl->quadEnd = ctx->quadCount;
     }
-    rec = D_800D2C60;
-    ctx->unk_5D2C = 0;
+    rec = btlAnimObjs;
+    ctx->quadCount = 0;
     for ( i = 0; i < 72; i++, rec++ ) {
-        if ( !( rec->unk_0 & 0x1 ) ) {
+        if ( !( rec->flags & AOF_USED ) ) {
             continue;
         }
-        mdl = &rec->unk_50;
-        obj = &rec->unk_4;
-        if ( rec->unk_0 & 0x4 ) {
+        mdl = &rec->anim;
+        obj = &rec->view;
+        if ( rec->flags & AOF_SCREEN ) {
             RotMatrix( &obj->rot, &m );
             *out = obj->trans;
-            setVector( out, out->vx, out->vy, out->vz + ctx->unk_751C );
+            setVector( out, out->vx, out->vy, out->vz + ctx->projDist );
             TransMatrix( &m, out );
-            ScaleMatrix( &m, &rec->unk_50.unk_20 );
+            ScaleMatrix( &m, &rec->anim.scale );
             SetRotMatrix( &m );
             SetTransMatrix( &m );
         } else {
-            SetRotMatrix( &ctx->unk_7024.unk_A4 );
+            SetRotMatrix( &ctx->cam.matrix );
             RotMatrix( &obj->rot, &m );
             TransMatrix( &m, &obj->trans );
-            v->vx = obj->trans.vx - ctx->unk_7024.unk_24[0].unk_2C.vx;
-            v->vy = obj->trans.vy - ctx->unk_7024.unk_24[0].unk_2C.vy;
-            v->vz = obj->trans.vz - ctx->unk_7024.unk_24[0].unk_2C.vz;
+            v->vx = obj->trans.vx - ctx->cam.moves[CAM_EYE].pos.vx;
+            v->vy = obj->trans.vy - ctx->cam.moves[CAM_EYE].pos.vy;
+            v->vz = obj->trans.vz - ctx->cam.moves[CAM_EYE].pos.vz;
             ApplyRotMatrix( v, out );
-            TransMatrix( &ctx->unk_7024.unk_A4, out );
-            SetTransMatrix( &ctx->unk_7024.unk_A4 );
-            ScaleMatrix( &m, &rec->unk_50.unk_20 );
-            MulMatrix0( &ctx->unk_7024.unk_C4, &m, &m2 );
+            TransMatrix( &ctx->cam.matrix, out );
+            SetTransMatrix( &ctx->cam.matrix );
+            ScaleMatrix( &m, &rec->anim.scale );
+            MulMatrix0( &ctx->cam.turnMatrix, &m, &m2 );
             SetRotMatrix( &m2 );
         }
-        if ( rec->unk_0 & 0x2 ) {
+        if ( rec->flags & AOF_SHORT_OT ) {
             Btl_DrawModelLayer( D_800E1140, mdl, ot[3], buf, 3 );
         } else {
             Btl_DrawModelLayer( D_800E1140, mdl, ot[2], buf, 2 );
@@ -1325,36 +1326,36 @@ void func_800784E4( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
 ================
 Btl_DrawModelPolys
 
-Draws a D_800D2C54 model's polygons into one OT layer through func_80077180 (invented name, R7).
+Draws a btlModels model's polygons into one OT layer through Btl_DrawTmd (invented name, R7).
 Decision W, as Btl_DrawModelLayer: only this forwarding inline gives retail's call tails (each
 branch loads a1..a3 and the 5th argument, and shares only the stack store and the jal)
 ================
 */
-static inline void Btl_DrawModelPolys( UnkModel_800789BC *rec, POLY_FT3 **ft3, POLY_F3 **f3,
+static inline void Btl_DrawModelPolys( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3,
                                        u_long *ot, s32 layer )
 {
-    func_80077180( rec, ft3, f3, ot, layer );
+    Btl_DrawTmd( rec, ft3, f3, ot, layer );
 }
 
 /*
 ================
-func_800787E0
+Btl_DrawModels
 
-Draws the 72 D_800D2C54 models in use (unk_0 set, flag 0x1 of unk_1): the model's matrix in
-the camera (flag 0x20: the camera turned by ctx->unk_7550), its screen position, and its
-polygons into ot[3] (flag 0x2) or ot[2] from buffer buf's primitives (func_80077180)
+Draws the 72 btlModels models in use (used set, MDLF_SHOWN): the model's matrix in
+the camera (flag 0x20: the camera turned by ctx->turn), its screen position, and its
+polygons into ot[3] (flag 0x2) or ot[2] from buffer buf's primitives (Btl_DrawTmd)
 ================
 */
-void func_800787E0( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
+void Btl_DrawModels( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
 {
-    UnkCtx_80071C48     *ctx;
-    UnkModel_800789BC   *rec;
+    btlCtx_t            *ctx;
+    btlModel_t          *rec;
     MATRIX              m;
-    // R36: declared, unused; func_80077D08 uses it at sp+0x40, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x40, the same slot among its locals
     VECTOR              pos[3];
-    // R36: declared, unused; func_80077D08 uses it at sp+0x70, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x70, the same slot among its locals
     SVECTOR             rot;
-    // R36: declared, unused; func_80077D08 uses it at sp+0x78, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x78, the same slot among its locals
     MATRIX              lm;
     MATRIX              m2;
     long                p;
@@ -1363,32 +1364,32 @@ void func_800787E0( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     POLY_F3             *f3;
     s32                 i;
 
-    ctx = D_800D2DB8;
-    rec = D_800D2C54;
-    ft3 = D_800D2D70[buf];
-    f3 = D_800D2DD8[buf];
+    ctx = btlCtx;
+    rec = btlModels;
+    ft3 = btlModelFT3s[buf];
+    f3 = btlModelF3s[buf];
     for ( i = 0; i < 72; i++, rec++ ) {
-        if ( rec->unk_0 == 0 || !( rec->unk_1 & 0x1 ) ) {
+        if ( rec->used == 0 || !( rec->flags & MDLF_SHOWN ) ) {
             continue;
         }
-        SetRotMatrix( &ctx->unk_7024.unk_A4 );
-        RotMatrixYXZ( &rec->unk_4.rot, &m );
-        ScaleMatrix( &m, &rec->unk_4.scale );
-        TransMatrix( &m, &rec->unk_4.trans );
-        v->vx = rec->unk_4.trans.vx - ctx->unk_7024.unk_24[0].unk_2C.vx;
-        v->vy = rec->unk_4.trans.vy - ctx->unk_7024.unk_24[0].unk_2C.vy;
-        v->vz = rec->unk_4.trans.vz - ctx->unk_7024.unk_24[0].unk_2C.vz;
+        SetRotMatrix( &ctx->cam.matrix );
+        RotMatrixYXZ( &rec->view.rot, &m );
+        ScaleMatrix( &m, &rec->view.scale );
+        TransMatrix( &m, &rec->view.trans );
+        v->vx = rec->view.trans.vx - ctx->cam.moves[CAM_EYE].pos.vx;
+        v->vy = rec->view.trans.vy - ctx->cam.moves[CAM_EYE].pos.vy;
+        v->vz = rec->view.trans.vz - ctx->cam.moves[CAM_EYE].pos.vz;
         ApplyRotMatrix( v, out );
-        TransMatrix( &ctx->unk_7024.unk_A4, out );
-        SetTransMatrix( &ctx->unk_7024.unk_A4 );
-        if ( rec->unk_1 & 0x20 ) {
-            MulMatrix0( &ctx->unk_7024.unk_C4, &m, &m2 );
+        TransMatrix( &ctx->cam.matrix, out );
+        SetTransMatrix( &ctx->cam.matrix );
+        if ( rec->flags & MDLF_TURNED ) {
+            MulMatrix0( &ctx->cam.turnMatrix, &m, &m2 );
         } else {
-            MulMatrix0( &ctx->unk_7024.unk_A4, &m, &m2 );
+            MulMatrix0( &ctx->cam.matrix, &m, &m2 );
         }
         SetRotMatrix( &m2 );
-        RotTransPers( &ctx->unk_7550, &rec->unk_50, &p, &flag );
-        if ( rec->unk_1 & 0x2 ) {
+        RotTransPers( &ctx->turn, &rec->screen, &p, &flag );
+        if ( rec->flags & MDLF_SHORT_OT ) {
             Btl_DrawModelPolys( rec, &ft3, &f3, ot[3], 3 );
         } else {
             Btl_DrawModelPolys( rec, &ft3, &f3, ot[2], 2 );
@@ -1398,165 +1399,165 @@ void func_800787E0( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
 
 /*
 ================
-func_800789BC
+Btl_OpenModel
 
 Opens model id for rec: ids below 64 are kind 6 from 9, the others kind 1 from 2
 ================
 */
-void func_800789BC( UnkModel_800789BC *rec, s32 id )
+void Btl_OpenModel( btlModel_t *rec, s32 id )
 {
-    UnkTmd_800789BC *tmd;
+    btlTmd_t *tmd;
     u_long          *top;
 
-    tmd = &rec->unk_54;
+    tmd = &rec->tmd;
     if ( id >= 64 ) {
-        rec->unk_54.unk_0 = func_8006760C( 1, id - 62 );
+        rec->tmd.file = func_8006760C( 1, id - 62 );
     } else {
-        rec->unk_54.unk_0 = func_8006760C( 6, id + 9 );
+        rec->tmd.file = func_8006760C( 6, id + 9 );
     }
-    top = tmd->unk_0 + 3;
-    tmd->unk_4 = (u_long)top;
-    tmd->unk_8 = top;
-    tmd->unk_C = tmd->unk_4 + top[0];
-    tmd->unk_10 = tmd->unk_4 + tmd->unk_8[2];
-    tmd->unk_14 = tmd->unk_4 + tmd->unk_8[4];
-    rec->unk_3 = id;
+    top = tmd->file + 3;
+    tmd->top = (u_long)top;
+    tmd->obj = top;
+    tmd->vertTop = tmd->top + top[0];
+    tmd->normalTop = tmd->top + tmd->obj[2];
+    tmd->primTop = tmd->top + tmd->obj[4];
+    rec->modelId = id;
 }
 
 /*
 ================
-func_80078A7C
+Btl_SetModel
 ================
 */
-void func_80078A7C( s32 idx, s32 id )
+void Btl_SetModel( s32 idx, s32 id )
 {
-    UnkModel_800789BC *rec;
+    btlModel_t *rec;
 
-    rec = &D_800D2C54[idx];
-    func_800789BC( rec, id );
-    rec->unk_1 = 0;
+    rec = &btlModels[idx];
+    Btl_OpenModel( rec, id );
+    rec->flags = 0;
 }
 
 /*
 ================
-func_80078AC0
+Btl_SetModelFlags
 
-func_80078A7C, but sets unk_1 to flags unless they are negative
+Btl_SetModel, but sets flags to flags unless they are negative
 ================
 */
-void func_80078AC0( s32 idx, s32 id, s32 flags )
+void Btl_SetModelFlags( s32 idx, s32 id, s32 flags )
 {
-    UnkModel_800789BC *rec;
+    btlModel_t *rec;
 
-    rec = &D_800D2C54[idx];
-    func_800789BC( rec, id );
+    rec = &btlModels[idx];
+    Btl_OpenModel( rec, id );
     if ( flags >= 0 ) {
-        rec->unk_1 = flags;
+        rec->flags = flags;
     }
 }
 
 /*
 ================
-func_80078B18
+Btl_DrawLineSets
 
-Draws the 16 D_800D2C44 parts in use (unk_0 set, flag 0x1 of unk_1): the part's matrix in the
-camera (flag 0x2) or in the world, shifted back by ctx->unk_751C, and its lines into ot[2]
-(flag 0x4) or ot[3] from buffer buf's LINE_G2s (func_800776F0)
+Draws the 16 btlLineSets parts in use (used set, LSF_SHOWN): the part's matrix in the
+camera (flag 0x2) or in the world, shifted back by ctx->projDist, and its lines into ot[2]
+(flag 0x4) or ot[3] from buffer buf's LINE_G2s (Btl_DrawLines)
 ================
 */
-void func_80078B18( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
+void Btl_DrawLineSets( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
 {
-    UnkCtx_80071C48     *ctx;
-    UnkPart_80078DB0    *part;
+    btlCtx_t            *ctx;
+    btlLineSet_t        *part;
     MATRIX              m;
-    // R36: declared, unused; func_80077D08 uses it at sp+0x40, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x40, the same slot among its locals
     VECTOR              pos[3];
-    // R36: declared, unused; func_80077D08 uses it at sp+0x70, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x70, the same slot among its locals
     SVECTOR             rot;
-    // R36: declared, unused; func_80077D08 uses it at sp+0x78, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x78, the same slot among its locals
     MATRIX              lm;
     MATRIX              m2;
     LINE_G2             *line;
     u_long              *o;
     s32                 i;
 
-    ctx = D_800D2DB8;
-    part = D_800D2C44;
-    line = D_800D2DE8[buf];
+    ctx = btlCtx;
+    part = btlLineSets;
+    line = btlLinePrims[buf];
     for ( i = 0; i < 16; i++, part++ ) {
-        if ( part->unk_0 == 0 || !( part->unk_1 & 0x1 ) ) {
+        if ( part->used == 0 || !( part->flags & LSF_SHOWN ) ) {
             continue;
         }
-        if ( part->unk_1 & 0x2 ) {
-            SetRotMatrix( &ctx->unk_7024.unk_A4 );
-            RotMatrixYXZ( &part->unk_4.rot, &m );
-            ScaleMatrix( &m, &part->unk_4.scale );
-            TransMatrix( &m, &part->unk_4.trans );
-            v->vx = part->unk_4.trans.vx - ctx->unk_7024.unk_24[0].unk_2C.vx;
-            v->vy = part->unk_4.trans.vy - ctx->unk_7024.unk_24[0].unk_2C.vy;
-            v->vz = part->unk_4.trans.vz - ctx->unk_7024.unk_24[0].unk_2C.vz;
+        if ( part->flags & LSF_WORLD ) {
+            SetRotMatrix( &ctx->cam.matrix );
+            RotMatrixYXZ( &part->view.rot, &m );
+            ScaleMatrix( &m, &part->view.scale );
+            TransMatrix( &m, &part->view.trans );
+            v->vx = part->view.trans.vx - ctx->cam.moves[CAM_EYE].pos.vx;
+            v->vy = part->view.trans.vy - ctx->cam.moves[CAM_EYE].pos.vy;
+            v->vz = part->view.trans.vz - ctx->cam.moves[CAM_EYE].pos.vz;
             ApplyRotMatrix( v, out );
-            TransMatrix( &ctx->unk_7024.unk_A4, out );
-            SetTransMatrix( &ctx->unk_7024.unk_A4 );
-            MulMatrix0( &ctx->unk_7024.unk_A4, &m, &m2 );
+            TransMatrix( &ctx->cam.matrix, out );
+            SetTransMatrix( &ctx->cam.matrix );
+            MulMatrix0( &ctx->cam.matrix, &m, &m2 );
             SetRotMatrix( &m2 );
         } else {
-            RotMatrixYXZ( &part->unk_4.rot, &m );
-            ScaleMatrix( &m, &part->unk_4.scale );
-            *out = part->unk_4.trans;
-            setVector( out, out->vx, out->vy, out->vz + ctx->unk_751C );
+            RotMatrixYXZ( &part->view.rot, &m );
+            ScaleMatrix( &m, &part->view.scale );
+            *out = part->view.trans;
+            setVector( out, out->vx, out->vy, out->vz + ctx->projDist );
             TransMatrix( &m, out );
             SetRotMatrix( &m );
             SetTransMatrix( &m );
         }
-        if ( part->unk_1 & 0x4 ) {
+        if ( part->flags & LSF_SORTED ) {
             o = ot[2];
         } else {
             o = ot[3];
         }
-        func_800776F0( part, &line, &D_800D2CEC[part->unk_50], o, &m );
+        Btl_DrawLines( part, &line, &btlLines[part->first], o, &m );
     }
 }
 
 /*
 ================
-func_80078D84
+Btl_FreeLineSets
 
-Frees the 16 parts and their D_800D2CEC records
+Frees the 16 parts and their btlLines records
 ================
 */
-void func_80078D84( void )
+void Btl_FreeLineSets( void )
 {
-    UnkPart_80078DB0    *part;
+    btlLineSet_t        *part;
     s32                 i;
 
-    part = D_800D2C44;
+    part = btlLineSets;
     for ( i = 0; i < 16; i++ ) {
-        part->unk_0 = 0;
+        part->used = 0;
         part++;
     }
-    D_800D2EB0 = 0;
+    btlLinesUsed = 0;
 }
 
 /*
 ================
-func_80078DB0
+Btl_NewLineSet
 
-Sets up part idx with count records of D_800D2CEC, taken after the ones in use
+Sets up part idx with count records of btlLines, taken after the ones in use
 ================
 */
-UnkPart_80078DB0 *func_80078DB0( s32 idx, s16 count, u8 flags, s16 arg3 )
+btlLineSet_t *Btl_NewLineSet( s32 idx, s16 count, u8 flags, s16 arg3 )
 {
-    UnkPart_80078DB0 *part;
+    btlLineSet_t *part;
 
-    part = &D_800D2C44[idx];
-    part->unk_0 = 1;
-    part->unk_1 = flags;
-    func_8006CE70( &part->unk_4 );
-    part->unk_52 = count;
-    part->unk_2 = arg3;
-    part->unk_50 = D_800D2EB0;
-    D_800D2EB0 += count;
-    part->unk_54 = &D_800D2CEC[part->unk_50];
+    part = &btlLineSets[idx];
+    part->used = 1;
+    part->flags = flags;
+    func_8006CE70( &part->view );
+    part->count = count;
+    part->mode = arg3;
+    part->first = btlLinesUsed;
+    btlLinesUsed += count;
+    part->lines = &btlLines[part->first];
     return part;
 }

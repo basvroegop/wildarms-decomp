@@ -9,9 +9,9 @@
 //
 // 8ACEC.c
 //
-s32  func_8009B90C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32  func_8009B9F8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 );
-void func_8009BA8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-void func_8009BBFC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
+s32  func_8009B90C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+s32  func_8009B9F8( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+void func_8009BA8C( btlCtx_t *ctx, btlUnit_t *unit );
+void func_8009BBFC( btlCtx_t *ctx, btlUnit_t *unit );
 
 #endif /* MAIN_8ACEC_H */

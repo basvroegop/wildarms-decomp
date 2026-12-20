@@ -106,7 +106,7 @@ typedef struct {
     u16 unk_4_7 : 1;
     u8  unk_5;                  /* copied to the unit's unk_10E (func_80070B78) */
     u8  unk_6;                  /* 8CCB8 stores it in unk_24[3] or unk_24[4] */
-    u8  unk_7;                  /* a chance out of 100 (func_8006C054, func_8009E164) */
+    u8  unk_7;                  /* a chance out of 100 (Btl_Chance, func_8009E164) */
     u8  unk_8;                  /* (func_8009E090) */
     u8  unk_9[0x3];
 } UnkEntry_80016460;
@@ -267,7 +267,7 @@ extern s16              D_8001D7EA[5];      // 0, 10, ... 40, by a battle unit's
                                             // 6C9EC)
 extern char             *D_8001D7F8[];      // texts, the first character skipped
                                             // (func_8007D660)
-extern UnkEntry_8001C8D8 *D_8001D930[21]; // by D_800D2EB4, the place of a summon (func_80084A88)
+extern UnkEntry_8001C8D8 *D_8001D930[21]; // by summonPlace, the place of a summon (func_80084A88)
 extern UnkEntry_8001DA30 D_8001DA30[];
 extern u_long *const    D_8001E508;         // the last word of the tables: a load buffer,
                                             // 0x801B0000 (func_80025130, 55710)

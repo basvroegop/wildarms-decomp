@@ -17,13 +17,13 @@ extern u8                   D_8017D498;     // 1: one entry per start instead of
 extern VECTOR               D_8017D49C;     // guess: a colour for func_80088870 (r, g, b in
                                             // vx..vz), raised by func_8017C7D8
 
-s32  func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
-void func_8017C428( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
-void func_8017C558( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
-void func_8017C4B0( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
-void func_8017C4F0( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
-s32  func_8017C5A4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-s32  func_8017D028( UnkCtx_80071C48 *ctx, s32 x, s32 y, s32 z );
-void func_8017CAD8( UnkCtx_80071C48 *ctx, s32 x, s32 y, s32 z, s32 delay );
+s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+void func_8017C428( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C558( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C4B0( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C4F0( btlCtx_t *ctx, btlObj_t *obj );
+s32  func_8017C5A4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+s32  func_8017D028( btlCtx_t *ctx, s32 x, s32 y, s32 z );
+void func_8017CAD8( btlCtx_t *ctx, s32 x, s32 y, s32 z, s32 delay );
 
 #endif /* CDGD06_1C_H */

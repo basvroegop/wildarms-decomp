@@ -125,7 +125,7 @@ void func_800653E0( void )
             func_800641E0( 0x30 );
         }
         func_8006DEFC( p->unk_2, p->unk_4 );
-        func_80068C64( 0 );
+        Btl_Start( 0 );
         func_800652D4();
         D_800D2C68 = 0;
         func_80065310( p->unk_10 );

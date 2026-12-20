@@ -5,7 +5,7 @@
 #include <rand.h>
 
 // Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
-s16 D_800D2E68;
+s16 partySize;
 u8  D_800D2EDA;
 
 // This unit's own .sbss (asm still): tentative definitions, so that GCC reaches them through $gp
@@ -16,8 +16,8 @@ s32     D_800D2A64;
 s32     D_800D2A68;
 u_long  *D_800D2A6C;
 u8      D_800D2A70[3];
-s32     D_800D2A74;
-s32     D_800D2A78;
+s32     expShare;
+s32     levelsGained;
 
 // The battle state handlers below are int functions that return no value (an implicit-int
 // definition in the original, most likely): retail keeps $v0 live at their exits, which a void
@@ -28,23 +28,23 @@ s32     D_800D2A78;
 func_80073290
 
 Battle state handler: step 0 copies the texture positions D_800C8FC4 to D_800DCA88; then once a
-frame one of the three D_800D2C3C records 0..2 gets its model (file D_800DCA88.unk_8[0]), its second
+frame one of the three btlObjs records 0..2 gets its model (file D_800DCA88.unk_8[0]), its second
 file and model (unk_8[1], unk_8[2]) and animation unk_8[3], played to frame 10, and the next record
 the next positions; after the third, state 2
 ================
 */
-s32 func_80073290( UnkCtx_80071C48 *ctx )
+s32 func_80073290( btlCtx_t *ctx )
 {
     s32                 add[3] = { 16, 16, 14 };
     UnkTexPos_80084DD4  *pos;
-    UnkObj_8008E14C     *rec;
-    UnkTex_8006C95C     *tex;
-    UnkAnim_80075704    *anim;
+    btlObj_t            *rec;
+    btlMesh_t           *tex;
+    btlObjAnim_t        *anim;
     s32                 i;
     s32                 n;
 
-    if ( ctx->unk_0 == 0 ) {
-        ctx->unk_0++;
+    if ( ctx->step == 0 ) {
+        ctx->step++;
         D_800DCA88 = D_800C8FC4;
         D_800D2A5C = 0;
         D_800D2A6C = (u_long *)0x80176000;
@@ -52,33 +52,33 @@ s32 func_80073290( UnkCtx_80071C48 *ctx )
         pos = &D_800DCA88;
         i = D_800D2A5C++;
         if ( i < 3 ) {
-            rec = &D_800D2C3C[i];
-            anim = &rec->unk_A38;
-            tex = &rec->unk_5C;
-            tex->unk_0 = (u8 *)func_8006760C( 2, pos->unk_8[0] );
-            tex->unk_8 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_4;
-            tex->unk_4 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_8;
+            rec = &btlObjs[i];
+            anim = &rec->anim;
+            tex = &rec->mesh;
+            tex->data = (u8 *)func_8006760C( 2, pos->unk_8[0] );
+            tex->unk_8 = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_4;
+            tex->verts = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_8;
             func_8006C95C( tex, pos->unk_0, pos->unk_2, pos->unk_4, pos->unk_6, 0 );
-            rec->unk_88 = func_8006760C( 2, pos->unk_8[1] );
-            tex = &rec->unk_8C;
-            tex->unk_0 = (u8 *)func_8006760C( 2, pos->unk_8[2] );
-            tex->unk_8 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_4;
-            tex->unk_4 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_8;
-            tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
-            tex->unk_24 = (u8 *)ctx->unk_6D60;
-            rec->unk_A55 |= 0x1;
-            anim->unk_18 = 0xFF;
+            rec->normals = func_8006760C( 2, pos->unk_8[1] );
+            tex = &rec->shadowMesh;
+            tex->data = (u8 *)func_8006760C( 2, pos->unk_8[2] );
+            tex->unk_8 = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_4;
+            tex->verts = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_8;
+            tex->cursor = (u_long *)( tex->data + 0xC );
+            tex->unk_24 = (u8 *)ctx->shadowVerts;
+            rec->shadow |= 0x1;
+            anim->loaded = 0xFF;
             anim->unk_19 = pos->unk_8[3];
-            anim->unk_17 = 5;
-            anim->unk_C = 4;
-            func_80075704( i, ctx );
-            while ( anim->unk_14 < 10 ) {
-                func_80075704( i, ctx );
+            anim->next = 5;
+            anim->flags = 4;
+            Btl_AnimateObj( i, ctx );
+            while ( anim->frame < 10 ) {
+                Btl_AnimateObj( i, ctx );
             }
-            anim->unk_C |= 0x1;
-            func_8006CE70( &rec->unk_0 );
-            func_8006CED0( rec, &ctx->unk_25E8->unk_1C[i] );
-            func_80070FEC( &ctx->unk_25E8->unk_1C[i], 0 );
+            anim->flags |= 0x1;
+            func_8006CE70( &rec->view );
+            func_8006CED0( rec, &ctx->party->unit[i] );
+            func_80070FEC( &ctx->party->unit[i], 0 );
             pos->unk_6++;
             pos->unk_0 += 0x40;
             n = add[i];
@@ -105,49 +105,49 @@ plays sound 0x16 and calls func_800A2E80) until every record's animation is done
 the battle file and sets up the groups and the camera, then state 3
 ================
 */
-s32 func_800735B4( UnkCtx_80071C48 *ctx )
+s32 func_800735B4( btlCtx_t *ctx )
 {
     // R36: declared, unused; the texture positions of func_80073290, copied in but never read
     UnkTexPos_80084DD4  pos = { 0x340, 0, 0, 0x1E8, { 0, 1, 2, 3 } };
-    UnkUnit_80071C48    *unit;
-    UnkObj_8008E14C     *rec;
+    btlUnit_t           *unit;
+    btlObj_t            *rec;
     s32                 id;
     s32                 i;
     s32                 done;
 
-    switch ( ctx->unk_0 ) {
+    switch ( ctx->step ) {
     case 0:
         D_800D2A58 = 0;
-        D_800D3034 = 0;
-        ctx->unk_0++;
+        btlEffectsLeft = 0;
+        ctx->step++;
         // fall through
     case 1:
     case 2:
         done = 0;
-        for ( i = 0; i < D_800D2E68; i++ ) {
-            id = D_80134BD8.ids[i];
-            unit = &ctx->unk_25E8->unk_1C[id];
-            rec = &D_800D2C3C[unit->unk_1D0];
-            if ( unit->unk_194.unk_4 < 0 ) {
-                if ( ++unit->unk_194.unk_4 == 0 ) {
-                    unit->unk_194.unk_4 = unit->unk_194.unk_0;
-                    rec->unk_A38.unk_C = ( rec->unk_A38.unk_C & ~0x1 ) | 0x4;
+        for ( i = 0; i < partySize; i++ ) {
+            id = partyList.ids[i];
+            unit = &ctx->party->unit[id];
+            rec = &btlObjs[unit->objId];
+            if ( unit->move.left < 0 ) {
+                if ( ++unit->move.left == 0 ) {
+                    unit->move.left = unit->move.frames;
+                    rec->anim.flags = ( rec->anim.flags & ~0x1 ) | 0x4;
                     D_800D2A70[id] = 1;
                 }
             } else {
-                func_8006C250( &unit->unk_194 );
-                if ( rec->unk_A38.unk_14 == 18 && D_800D2A70[id] ) {
+                Btl_StepMove( &unit->move );
+                if ( rec->anim.frame == 18 && D_800D2A70[id] ) {
                     func_800641E0( 0x16 );
                     D_800D2A70[id] = 0;
                     func_800A2E80( ctx, unit );
                 }
-                if ( rec->unk_A38.unk_C & 0x1 ) {
+                if ( rec->anim.flags & 0x1 ) {
                     done++;
                 }
             }
         }
-        if ( done == D_800D2E68 ) {
-            ctx->unk_0++;
+        if ( done == partySize ) {
+            ctx->step++;
         }
         if ( D_800D2A58 == 0 ) {
             D_800D2A58 = func_80069604( 3, 1 );
@@ -155,17 +155,17 @@ s32 func_800735B4( UnkCtx_80071C48 *ctx )
         break;
     case 3:
         func_80069604( 0x1E, 1 );
-        D_800D2FB0 = (UnkFile_800D2FB0 *)func_8006760C( 3, 0 );
+        btlFile = (UnkFile_800D2FB0 *)func_8006760C( 3, 0 );
         if ( D_800D2C4E & 0x80 ) {
             func_80069604( 4, 0 );
         }
         func_80069CE0( 3 );
-        func_8006839C( ctx );
-        func_800686B8( ctx );
-        func_8006CF34( &ctx->unk_6EE4.unk_14, &ctx->unk_6EE4.unk_4 );
+        Btl_InitGroups( ctx );
+        Btl_LoadCameraHome( ctx );
+        Btl_SetMovePos( &ctx->light.move, &ctx->light.home );
         // open-coded: through Btl_SetState's parameter GCC reuses the switch value for the 3
-        ctx->unk_0 = 0;
-        ctx->unk_2 = 3;
+        ctx->step = 0;
+        ctx->state = 3;
         break;
     }
 }
@@ -177,10 +177,10 @@ func_80073878
 Battle state handler
 ================
 */
-s32 func_80073878( UnkCtx_80071C48 *ctx )
+s32 func_80073878( btlCtx_t *ctx )
 {
-    if ( ctx->unk_0 == 0 ) {
-        ctx->unk_0++;
+    if ( ctx->step == 0 ) {
+        ctx->step++;
         if ( func_80072C58( ctx ) != 0 ) {
             func_80069604( 40, 1 );
             func_80071A54();
@@ -188,9 +188,9 @@ s32 func_80073878( UnkCtx_80071C48 *ctx )
         } else {
             func_80069604( 4, 1 );
         }
-        ctx->unk_7024.unk_E4[0] = 1;
-        ctx->unk_7024.unk_E4[1] = 1;
-    } else if ( func_8007BD28( ctx ) == 0 ) {
+        ctx->cam.handler[CAM_EYE] = CAMH_HOME;
+        ctx->cam.handler[CAM_AT] = CAMH_HOME;
+    } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
         func_80069604( 40, 1 );
         func_80071A54();
         Btl_SetState( ctx, 4 );
@@ -209,62 +209,62 @@ texture place from the group (none when 0xFF), and its start; units with flag 0x
 (func_8006D258), the others grow from scale 0 after 3 frames each. After the last group, state 5
 ================
 */
-s32 func_80073934( UnkCtx_80071C48 *ctx )
+s32 func_80073934( btlCtx_t *ctx )
 {
     UnkFileGroup_800D2FB0   *group;
     UnkFileSlot_800D2FB0    *slot;
-    UnkUnit_80071C48        *unit;
-    UnkObj_8008E14C         *rec;
-    UnkTex_8006C95C         *tex;
-    UnkAnim_80075704        *anim;
+    btlUnit_t               *unit;
+    btlObj_t                *rec;
+    btlMesh_t               *tex;
+    btlObjAnim_t            *anim;
     s32                     n;
 
-    if ( ctx->unk_0 == 0 ) {
+    if ( ctx->step == 0 ) {
         D_800D2A60 = 0;
         D_800D2A5C = 0;
         D_800D2A64 = 3;
         D_800D2A68 = 0;
-        ctx->unk_0++;
-    } else if ( D_800D2A60 < D_800D2FB0->unk_6 ) {
+        ctx->step++;
+    } else if ( D_800D2A60 < btlFile->unk_6 ) {
         n = D_800D2A5C++;
-        group = &D_800D2FB0->unk_2C[D_800D2A60];
-        if ( n < group->unk_0.unk_0 ) {
+        group = &btlFile->unk_2C[D_800D2A60];
+        if ( n < group->unk_0.count ) {
             slot = &group->unk_8C[n];
-            unit = &ctx->unk_50.unk_14[D_800D2A60].unk_1C[n];
-            unit->unk_1D0 = D_800D2A64++;
-            rec = &D_800D2C3C[unit->unk_1D0];
-            tex = &rec->unk_5C;
-            tex->unk_0 = (u8 *)func_8006760C( 4, slot->unk_0.file[0] );
-            tex->unk_8 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_4;
-            tex->unk_4 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_8;
+            unit = &ctx->groups.group[D_800D2A60].unit[n];
+            unit->objId = D_800D2A64++;
+            rec = &btlObjs[unit->objId];
+            tex = &rec->mesh;
+            tex->data = (u8 *)func_8006760C( 4, slot->unk_0.file[0] );
+            tex->unk_8 = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_4;
+            tex->verts = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_8;
             if ( group->unk_0.unk_1[0] != 0xFF ) {
                 func_8006C95C( tex, ( group->unk_0.unk_1[0] << 6 ) + 0x140, 0, 0,
                                group->unk_0.unk_1[1] + 0x1E0, group->unk_0.unk_1[2] );
             }
-            rec->unk_88 = func_8006760C( 4, slot->unk_0.file[1] );
-            tex = &rec->unk_8C;
-            tex->unk_0 = (u8 *)func_8006760C( 4, slot->unk_0.file[2] );
-            tex->unk_8 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_4;
-            tex->unk_4 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_8;
-            tex->unk_C = (u_long *)( tex->unk_0 + 0xC );
-            tex->unk_24 = (u8 *)ctx->unk_6D60;
-            rec->unk_A55 |= 0x1;
-            anim = &rec->unk_A38;
-            anim->unk_17 = 0;
-            anim->unk_18 = 0xFF;
+            rec->normals = func_8006760C( 4, slot->unk_0.file[1] );
+            tex = &rec->shadowMesh;
+            tex->data = (u8 *)func_8006760C( 4, slot->unk_0.file[2] );
+            tex->unk_8 = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_4;
+            tex->verts = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_8;
+            tex->cursor = (u_long *)( tex->data + 0xC );
+            tex->unk_24 = (u8 *)ctx->shadowVerts;
+            rec->shadow |= 0x1;
+            anim = &rec->anim;
+            anim->next = 0;
+            anim->loaded = 0xFF;
             anim->unk_19 = slot->unk_0.file[3];
-            anim->unk_C = 0;
-            func_80075704( unit->unk_1D0, ctx );
-            func_8006CE70( &rec->unk_0 );
+            anim->flags = 0;
+            Btl_AnimateObj( unit->objId, ctx );
+            func_8006CE70( &rec->view );
             func_8006CED0( rec, unit );
             func_80070FEC( unit, 0 );
-            func_8006CF34( &unit->unk_194, &unit->unk_158 );
-            if ( unit->unk_8->unk_88 & 0x8000 ) {
-                func_8006D258( 1, unit->unk_1D0, ctx );
-                rec->unk_0.heading = 1;
+            Btl_SetMovePos( &unit->move, &unit->home );
+            if ( unit->def->unk_88 & 0x8000 ) {
+                func_8006D258( 1, unit->objId, ctx );
+                rec->view.heading = 1;
             } else {
-                rec->unk_0.scale.vx = rec->unk_0.scale.vy = rec->unk_0.scale.vz = 0;
-                rec->unk_0.heading = -( D_800D2A68 * 3 );
+                rec->view.scale.vx = rec->view.scale.vy = rec->view.scale.vz = 0;
+                rec->view.heading = -( D_800D2A68 * 3 );
             }
             D_800D2A68++;
         } else {
@@ -280,41 +280,41 @@ s32 func_80073934( UnkCtx_80071C48 *ctx )
 ================
 func_80073C2C
 
-Battle state handler: step 0 grows the D_800D2C3C record of every unit in the groups until
+Battle state handler: step 0 grows the btlObjs record of every unit in the groups until
 all func_8006E36C of them are done
 ================
 */
-s32 func_80073C2C( UnkCtx_80071C48 *ctx )
+s32 func_80073C2C( btlCtx_t *ctx )
 {
-    UnkGroup_80071C48 *group;
-    UnkUnit_80071C48 *unit;
-    UnkObj_8008E14C *obj;
+    btlGroup_t *group;
+    btlUnit_t *unit;
+    btlObj_t *obj;
     s32 i;
     s32 j;
     s32 done;
 
-    switch ( ctx->unk_0 ) {
+    switch ( ctx->step ) {
     case 0:
         done = 0;
-        for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
-            group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
-            for ( j = 0; j < group->unk_A; j++ ) {
-                unit = &group->unk_1C[group->unk_C[j]];
-                obj = &D_800D2C3C[unit->unk_1D0];
-                if ( obj->unk_0.heading == 0 ) {
+        for ( i = 0; i < ctx->groups.count; i++ ) {
+            group = &ctx->groups.group[ctx->groups.ids[i]];
+            for ( j = 0; j < group->count; j++ ) {
+                unit = &group->unit[group->ids[j]];
+                obj = &btlObjs[unit->objId];
+                if ( obj->view.heading == 0 ) {
                     func_800641E0( 0x44 );
-                    func_8006D258( 1, unit->unk_1D0, ctx );
-                    obj->unk_0.heading = 1;
-                } else if ( obj->unk_0.heading < 0 ) {
-                    obj->unk_0.heading++;
+                    func_8006D258( 1, unit->objId, ctx );
+                    obj->view.heading = 1;
+                } else if ( obj->view.heading < 0 ) {
+                    obj->view.heading++;
                 } else {
-                    obj->unk_0.scale.vx += 0x400;
-                    obj->unk_0.scale.vz += 0x400;
-                    if ( obj->unk_0.scale.vz >= unit->unk_1D2 ) {
-                        obj->unk_0.scale.vx = obj->unk_0.scale.vz = unit->unk_1D2;
-                        obj->unk_0.scale.vy += 0x200;
-                        if ( obj->unk_0.scale.vy >= unit->unk_1D2 ) {
-                            obj->unk_0.scale.vy = unit->unk_1D2;
+                    obj->view.scale.vx += 0x400;
+                    obj->view.scale.vz += 0x400;
+                    if ( obj->view.scale.vz >= unit->unk_1D2 ) {
+                        obj->view.scale.vx = obj->view.scale.vz = unit->unk_1D2;
+                        obj->view.scale.vy += 0x200;
+                        if ( obj->view.scale.vy >= unit->unk_1D2 ) {
+                            obj->view.scale.vy = unit->unk_1D2;
                             done++;
                         }
                     }
@@ -322,15 +322,15 @@ s32 func_80073C2C( UnkCtx_80071C48 *ctx )
             }
         }
         if ( done == func_8006E36C() ) {
-            ctx->unk_0++;
+            ctx->step++;
         }
         break;
     case 1:
         D_800D2EDA = 0;
-        if ( func_8007BD28( ctx ) == 0 ) {
-            ctx->unk_0++;
+        if ( Btl_IsCameraMoving( ctx ) == 0 ) {
+            ctx->step++;
             func_800689A4( ctx, 0xFFFF );
-            if ( ( ctx->unk_38 & 3 ) == 1 && D_8012D108.unk_0 != NULL ) {
+            if ( ( ctx->flags & 3 ) == 1 && D_8012D108.unk_0 != NULL ) {
                 D_8010DFB8.unk_D8 = 1;
             } else {
                 Btl_SetState( ctx, 6 );
@@ -352,12 +352,12 @@ func_80073ED4
 Battle state handler
 ================
 */
-s32 func_80073ED4( UnkCtx_80071C48 *ctx )
+s32 func_80073ED4( btlCtx_t *ctx )
 {
-    if ( ctx->unk_0 == 0 ) {
-        ctx->unk_0++;
-        ctx->unk_8 = ( ++ctx->unk_8 > 99 ) ? 99 : ctx->unk_8;
-        switch ( ctx->unk_38 & 3 ) {
+    if ( ctx->step == 0 ) {
+        ctx->step++;
+        ctx->rounds = ( ++ctx->rounds > 99 ) ? 99 : ctx->rounds;
+        switch ( ctx->flags & 3 ) {
         case 3:
             func_8007D660( 0, 0, 0, 0, 0, 1 );
             break;
@@ -371,7 +371,7 @@ s32 func_80073ED4( UnkCtx_80071C48 *ctx )
             break;
         }
     } else if ( D_80104C88.unk_0 == 0 ) {
-        if ( ctx->unk_38 & 1 ) {
+        if ( ctx->flags & 1 ) {
             Btl_SetState( ctx, 7 );
         } else {
             Btl_SetState( ctx, 11 );
@@ -386,21 +386,21 @@ func_80073FB4
 Battle state handler
 ================
 */
-s32 func_80073FB4( UnkCtx_80071C48 *ctx )
+s32 func_80073FB4( btlCtx_t *ctx )
 {
     s32 leader;
 
-    if ( ctx->unk_0 == 0 ) {
-        ctx->unk_0++;
+    if ( ctx->step == 0 ) {
+        ctx->step++;
         func_8006DAB8( ctx );
         // RULE-EXCEPTION: R25, func_800995D8 is defined in 858BC as an empty void (void), but
         // retail passes (ctx, 1): its real prototype is open, so the call has none
         func_800995D8( ctx, 1 );
         func_80081074( ctx, 13 );
-    } else if ( ctx->unk_0 < 3 ) {
-        if ( ++ctx->unk_0 == 3 ) {
+    } else if ( ctx->step < 3 ) {
+        if ( ++ctx->step == 3 ) {
             if ( !( D_800D2EDA & 1 && D_800D2EDA & 2 ) ) {
-                ctx->unk_38 |= 4;
+                ctx->flags |= 4;
                 D_80114CD0.unk_0 = 0;
             } else {
                 Btl_SetState( ctx, 11 );
@@ -412,17 +412,17 @@ s32 func_80073FB4( UnkCtx_80071C48 *ctx )
         } else {
             D_800D2EDA &= ~1;
         }
-        ctx->unk_38 &= ~4;
-        leader = ctx->unk_25E8->unk_6;
+        ctx->flags &= ~4;
+        leader = ctx->party->unk_6;
         if ( leader == 2 ) {
             if ( func_8006E84C( ctx ) == leader ) {
-                func_8007D660( 2, 4, D_80134BD8.ids[0], 0, 0, 0 );
+                func_8007D660( 2, 4, partyList.ids[0], 0, 0, 0 );
                 gameState.unk_430++;
                 Btl_SetState( ctx, 9 );
             } else {
-                func_8007D660( 2, 4, D_80134BD8.ids[0], 0, 0, 0 );
-                ctx->unk_0 = 10;
-                ctx->unk_2 = 9;
+                func_8007D660( 2, 4, partyList.ids[0], 0, 0, 0 );
+                ctx->step = 10;
+                ctx->state = 9;
             }
         } else {
             Btl_SetState( ctx, 11 );
@@ -438,41 +438,41 @@ func_80074178
 Battle state handler
 ================
 */
-s32 func_80074178( UnkCtx_80071C48 *ctx )
+s32 func_80074178( btlCtx_t *ctx )
 {
-    UnkUnit_80071C48 *unit;
+    btlUnit_t *unit;
     s32 i;
     s32 id;
 
-    switch ( ctx->unk_0 ) {
+    switch ( ctx->step ) {
     case 0:
         if ( D_80104C88.unk_0 == 0 ) {
-            ctx->unk_0++;
+            ctx->step++;
             func_8002DB64( 1 );
         }
         break;
     case 1:
         if ( func_8002DCCC() == 0 && func_80081074( ctx, 8 ) == 0 ) {
-            ctx->unk_0++;
+            ctx->step++;
         }
         break;
     case 2:
-        ctx->unk_0++;
-        for ( i = 0; i < D_800D2E68; i++ ) {
-            id = D_80134BD8.ids[i];
-            unit = &ctx->unk_25E8->unk_1C[id];
+        ctx->step++;
+        for ( i = 0; i < partySize; i++ ) {
+            id = partyList.ids[i];
+            unit = &ctx->party->unit[id];
             if ( func_8006F734( unit ) != 0 ) {
                 func_800A29F4( ctx, unit );
             }
         }
         break;
     case 3:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             func_80081074( ctx, 9 );
-            for ( i = 0; i < D_800D2E68; i++ ) {
-                id = D_80134BD8.ids[i];
-                func_800808A8( &ctx->unk_25E8->unk_1C[id], 1 );
+            for ( i = 0; i < partySize; i++ ) {
+                id = partyList.ids[i];
+                func_800808A8( &ctx->party->unit[id], 1 );
             }
             Btl_SetState( ctx, 11 );
         }
@@ -487,46 +487,46 @@ func_80074360
 Battle state handler (also entered at step 10)
 ================
 */
-s32 func_80074360( UnkCtx_80071C48 *ctx )
+s32 func_80074360( btlCtx_t *ctx )
 {
-    UnkUnit_80071C48 *unit;
-    UnkObj_8008E14C *obj;
+    btlUnit_t *unit;
+    btlObj_t *obj;
     s32 i;
 
-    switch ( ctx->unk_0 ) {
+    switch ( ctx->step ) {
     case 0:
     case 10:
-        ctx->unk_0++;
+        ctx->step++;
         func_80063B00( 3 );
         func_800641E0( 0x16 );
-        for ( i = 0; i < D_800D2E68; i++ ) {
-            unit = &ctx->unk_25E8->unk_1C[D_80134BD8.ids[i]];
-            obj = &D_800D2C3C[unit->unk_1D0];
-            func_8006DCA0( ctx, unit->unk_1D0, 5, 4 );
+        for ( i = 0; i < partySize; i++ ) {
+            unit = &ctx->party->unit[partyList.ids[i]];
+            obj = &btlObjs[unit->objId];
+            func_8006DCA0( ctx, unit->objId, 5, 4 );
             do {
-                func_80075704( unit->unk_1D0, ctx );
-            } while ( obj->unk_A38.unk_14 < 4 );
-            unit->unk_194.unk_C = unit->unk_194.unk_2C;
-            unit->unk_194.unk_1C = unit->unk_194.unk_C;
-            unit->unk_194.unk_1C.vz = -0x38400;
-            unit->unk_194.unk_0 = 21;
-            unit->unk_194.unk_4 = 21;
-            Gfx_TurnView( &obj->unk_0, 0, 0x800, 0 );
+                Btl_AnimateObj( unit->objId, ctx );
+            } while ( obj->anim.frame < 4 );
+            unit->move.from = unit->move.pos;
+            unit->move.to = unit->move.from;
+            unit->move.to.vz = -0x38400;
+            unit->move.frames = 21;
+            unit->move.left = 21;
+            Gfx_TurnView( &obj->view, 0, 0x800, 0 );
         }
         break;
     case 1:
     case 11:
         if ( func_80081074( ctx, 6 ) == 0 ) {
-            ctx->unk_0++;
+            ctx->step++;
         }
         break;
     case 2:
     case 12:
         if ( D_80104C88.unk_0 == 0 ) {
-            if ( ctx->unk_0 == 2 ) {
+            if ( ctx->step == 2 ) {
                 Btl_SetState( ctx, 10 );
             } else {
-                ctx->unk_0++;
+                ctx->step++;
                 func_8002DB64( 0 );
             }
         }
@@ -535,7 +535,7 @@ s32 func_80074360( UnkCtx_80071C48 *ctx )
         if ( func_8002DCCC() == 0 ) {
             func_8006D420( ctx );
             func_80081074( ctx, 7 );
-            func_8007D660( 4, 4, D_80134BD8.ids[0], 0, 0, 0 );
+            func_8007D660( 4, 4, partyList.ids[0], 0, 0, 0 );
             func_800641E0( 0x30 );
             func_80063B00( D_800D2CCC );
             Btl_SetState( ctx, 8 );
@@ -551,17 +551,17 @@ func_800745E4
 Battle state handler
 ================
 */
-s32 func_800745E4( UnkCtx_80071C48 *ctx )
+s32 func_800745E4( btlCtx_t *ctx )
 {
-    if ( ctx->unk_0 == 0 ) {
+    if ( ctx->step == 0 ) {
         if ( D_80104C88.unk_0 == 0 ) {
-            ctx->unk_0++;
+            ctx->step++;
             func_8002DB64( 0 );
         }
     } else if ( func_8002DCCC() == 0 ) {
         func_80068BF4( ctx );
         func_8002DB64( 1 );
-        ctx->unk_0 |= 0x8000;
+        ctx->step |= 0x8000;
     }
 }
 
@@ -572,20 +572,20 @@ func_80074674
 Battle state handler
 ================
 */
-s32 func_80074674( UnkCtx_80071C48 *ctx )
+s32 func_80074674( btlCtx_t *ctx )
 {
-    if ( ctx->unk_0 == 0 ) {
-        ctx->unk_0++;
+    if ( ctx->step == 0 ) {
+        ctx->step++;
         func_800716DC( 1 );
-        if ( ( ctx->unk_38 & 3 ) != 2 ) {
+        if ( ( ctx->flags & 3 ) != 2 ) {
             func_80081074( ctx, 12 );
         }
         func_800689A4( ctx, 2 );
         func_8007FBAC();
-        func_8006EB1C();
+        Btl_BuildOrder();
         D_801179E8.unk_0 = 0;
-        func_80079348( ctx );
-    } else if ( func_8007BD28( ctx ) == 0 ) {
+        Btl_PlaceCamera( ctx );
+    } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
         func_8006D938( ctx );
         Btl_SetState( ctx, 12 );
     }
@@ -598,10 +598,10 @@ func_80074728
 Battle state handler
 ================
 */
-s32 func_80074728( UnkCtx_80071C48 *ctx )
+s32 func_80074728( btlCtx_t *ctx )
 {
-    if ( ctx->unk_0 == 0 ) {
-        ctx->unk_0++;
+    if ( ctx->step == 0 ) {
+        ctx->step++;
     } else if ( func_8006F0C4( ctx ) != 0 ) {
         Btl_SetState( ctx, 13 );
     } else {
@@ -617,34 +617,34 @@ Battle state handler: starts the command of the party unit unk_30 (the first of 
 commands, or the second when bit 0x10 of the first is set), or steps to the next unit
 ================
 */
-s32 func_80074780( UnkCtx_80071C48 *ctx )
+s32 func_80074780( btlCtx_t *ctx )
 {
-    UnkUnit_80071C48 *unit;
+    btlUnit_t *unit;
 
-    unit = &ctx->unk_25E8->unk_1C[ctx->unk_30];
+    unit = &ctx->party->unit[ctx->slot];
     if ( func_8006F734( unit ) != 0 ) {
-        if ( ctx->unk_0 == 0 ) {
-            ctx->unk_0++;
-            if ( ( unit->unk_100 & 0x200 ) || ( ctx->unk_38 & 3 ) == 2 ) {
-                ctx->unk_34 = 0;
-                unit->unk_128 = &unit->unk_110[0];
-                unit->unk_110[0].unk_0 = 0;
+        if ( ctx->step == 0 ) {
+            ctx->step++;
+            if ( ( unit->flags & 0x200 ) || ( ctx->flags & 3 ) == 2 ) {
+                ctx->cmdSlot = 0;
+                unit->cmd = &unit->cmds[0];
+                unit->cmds[0].kind = 0;
             } else {
-                if ( unit->unk_110[0].unk_0 & 0x10 ) {
-                    unit->unk_110[0].unk_0 &= 0xF;
-                    ctx->unk_34 = 1;
+                if ( unit->cmds[0].kind & 0x10 ) {
+                    unit->cmds[0].kind &= 0xF;
+                    ctx->cmdSlot = 1;
                 } else {
-                    ctx->unk_34 = 0;
+                    ctx->cmdSlot = 0;
                 }
-                unit->unk_128 = &unit->unk_110[ctx->unk_34];
+                unit->cmd = &unit->cmds[ctx->cmdSlot];
                 func_8006F330( ctx, unit );
-                D_800D2CD8 = unit->unk_1D0;
+                D_800D2CD8 = unit->objId;
             }
-            func_8006F100( ctx, unit, unit->unk_128->unk_0 );
+            func_8006F100( ctx, unit, unit->cmd->kind );
         } else {
             Btl_SetState( ctx, 15 );
         }
-    } else if ( ++ctx->unk_28 == ctx->unk_C ) {
+    } else if ( ++ctx->orderPos == ctx->orderLen ) {
         Btl_SetState( ctx, 16 );
     } else {
         Btl_SetState( ctx, 12 );
@@ -659,30 +659,30 @@ Battle state handler: starts the first command of unit unk_30 of group unk_2C, o
 next unit
 ================
 */
-s32 func_800748D0( UnkCtx_80071C48 *ctx )
+s32 func_800748D0( btlCtx_t *ctx )
 {
-    UnkUnit_80071C48 *unit;
+    btlUnit_t *unit;
 
-    unit = &ctx->unk_50.unk_14[ctx->unk_2C].unk_1C[ctx->unk_30];
+    unit = &ctx->groups.group[ctx->group].unit[ctx->slot];
     if ( func_8006F734( unit ) != 0 ) {
-        if ( ctx->unk_0 == 0 ) {
-            ctx->unk_0++;
-            if ( ( ctx->unk_38 & 3 ) == 3 ) {
-                ctx->unk_34 = 0;
-                unit->unk_128 = &unit->unk_110[0];
-                unit->unk_110[0].unk_0 = 0;
+        if ( ctx->step == 0 ) {
+            ctx->step++;
+            if ( ( ctx->flags & 3 ) == 3 ) {
+                ctx->cmdSlot = 0;
+                unit->cmd = &unit->cmds[0];
+                unit->cmds[0].kind = 0;
             } else {
-                ctx->unk_34 = 0;
-                unit->unk_128 = &unit->unk_110[0];
+                ctx->cmdSlot = 0;
+                unit->cmd = &unit->cmds[0];
                 func_8006F464( ctx, unit );
                 func_8009856C( ctx, unit );
-                D_800D2CD8 = unit->unk_1D0;
+                D_800D2CD8 = unit->objId;
             }
-            func_8006F100( ctx, unit, unit->unk_128->unk_0 );
+            func_8006F100( ctx, unit, unit->cmd->kind );
         } else {
             Btl_SetState( ctx, 15 );
         }
-    } else if ( ++ctx->unk_28 == ctx->unk_C ) {
+    } else if ( ++ctx->orderPos == ctx->orderLen ) {
         Btl_SetState( ctx, 16 );
     } else {
         Btl_SetState( ctx, 12 );
@@ -696,65 +696,65 @@ func_800749F4
 Battle state handler
 ================
 */
-s32 func_800749F4( UnkCtx_80071C48 *ctx )
+s32 func_800749F4( btlCtx_t *ctx )
 {
     s32 i;
     s32 alive;
 
-    if ( ctx->unk_0 == 0 ) {
-        ctx->unk_2C = 4;
+    if ( ctx->step == 0 ) {
+        ctx->group = 4;
         func_80081074( ctx, 0 );
         if ( func_80081074( ctx, 1 ) == 0 ) {
             for ( i = 0; i < D_801179E8.unk_0; i++ ) {
                 func_8006F638( ctx, D_801179E8.unk_4[i], D_801179E8.unk_C[i] );
             }
             D_801179E8.unk_0 = 0;
-            ctx->unk_0++;
+            ctx->step++;
             if ( D_800D2874 != 0 ) {
-                if ( ctx->unk_50.unk_0 != 0 ) {
+                if ( ctx->groups.count != 0 ) {
                     Btl_SetState( ctx, 12 );
-                    func_800808E0( &ctx->unk_50.unk_14[4].unk_1C[D_800D2874 - 1], 3 );
+                    func_800808E0( &ctx->groups.group[GROUP_PARTY].unit[D_800D2874 - 1], 3 );
                 }
                 D_800D2874 = 0;
             }
         }
     } else {
-        if ( ctx->unk_50.unk_0 == 0 ) {
+        if ( ctx->groups.count == 0 ) {
             if ( D_8010E148 != 0 ) {
                 gameState.unk_6 = D_8010E148;
                 func_8002425C();
             } else {
                 func_80024560();
             }
-            if ( ctx->unk_38 & 0x10 ) {
+            if ( ctx->flags & 0x10 ) {
                 D_80114CD0.unk_0 = 0;
                 Btl_SetState( ctx, 20 );
-            } else if ( ctx->unk_3C != 0 ) {
+            } else if ( ctx->exp != 0 ) {
                 func_80063B00( 2 );
                 D_80114CD0.unk_0 = 0;
                 Btl_SetState( ctx, 18 );
             } else {
                 Btl_SetState( ctx, 17 );
             }
-        } else if ( ++ctx->unk_28 == ctx->unk_C ) {
+        } else if ( ++ctx->orderPos == ctx->orderLen ) {
             Btl_SetState( ctx, 16 );
         } else {
             Btl_SetState( ctx, 12 );
         }
         alive = 0;
-        for ( i = 0; i < D_800D2E68; i++ ) {
-            if ( func_8006F804( ctx, 4, D_80134BD8.ids[i] ) != 0 ) {
+        for ( i = 0; i < partySize; i++ ) {
+            if ( func_8006F804( ctx, 4, partyList.ids[i] ) != 0 ) {
                 alive++;
             }
         }
         if ( alive == 0 ) {
-            ctx->unk_7024.unk_E4[0] = 1;
-            ctx->unk_7024.unk_E4[1] = 1;
+            ctx->cam.handler[CAM_EYE] = CAMH_HOME;
+            ctx->cam.handler[CAM_AT] = CAMH_HOME;
             func_80063B00( 1 );
             D_80114CD0.unk_0 = 0;
             Btl_SetState( ctx, 10 );
             D_800D2C50 |= 0x8000;
-            func_8007D660( 7, 4, D_80134BD8.ids[0], 0, 0, 0 );
+            func_8007D660( 7, 4, partyList.ids[0], 0, 0, 0 );
         }
     }
 }
@@ -766,20 +766,20 @@ func_80074C7C
 Battle state handler
 ================
 */
-s32 func_80074C7C( UnkCtx_80071C48 *ctx )
+s32 func_80074C7C( btlCtx_t *ctx )
 {
-    if ( ctx->unk_0 == 0 ) {
-        ctx->unk_0++;
-        if ( ctx->unk_38 & 2 ) {
-            ctx->unk_38 &= ~3;
+    if ( ctx->step == 0 ) {
+        ctx->step++;
+        if ( ctx->flags & 2 ) {
+            ctx->flags &= ~3;
         }
         func_800689A4( ctx, 12 );
-        ctx->unk_8 = ( ++ctx->unk_8 > 99 ) ? 99 : ctx->unk_8;
+        ctx->rounds = ( ++ctx->rounds > 99 ) ? 99 : ctx->rounds;
         if ( !( D_800D2EDA & 1 && D_800D2EDA & 2 ) ) {
-            ctx->unk_7024.unk_E4[0] = 1;
-            ctx->unk_7024.unk_E4[1] = 1;
+            ctx->cam.handler[CAM_EYE] = CAMH_HOME;
+            ctx->cam.handler[CAM_AT] = CAMH_HOME;
         }
-    } else if ( func_8007BD28( ctx ) == 0 ) {
+    } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
         Btl_SetState( ctx, 7 );
     }
 }
@@ -791,13 +791,13 @@ func_80074D44
 Battle state handler
 ================
 */
-s32 func_80074D44( UnkCtx_80071C48 *ctx )
+s32 func_80074D44( btlCtx_t *ctx )
 {
-    if ( ctx->unk_0 == 0 ) {
-        ctx->unk_0++;
-        ctx->unk_7024.unk_E4[0] = 1;
-        ctx->unk_7024.unk_E4[1] = 1;
-    } else if ( func_8007BD28( ctx ) == 0 ) {
+    if ( ctx->step == 0 ) {
+        ctx->step++;
+        ctx->cam.handler[CAM_EYE] = CAMH_HOME;
+        ctx->cam.handler[CAM_AT] = CAMH_HOME;
+    } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
         Btl_SetState( ctx, 10 );
     }
 }
@@ -809,25 +809,25 @@ func_80074DA8
 Battle state handler
 ================
 */
-s32 func_80074DA8( UnkCtx_80071C48 *ctx )
+s32 func_80074DA8( btlCtx_t *ctx )
 {
     s32 i;
     s32 id;
     s32 x;
 
-    if ( ctx->unk_0 == 0 ) {
-        ctx->unk_0++;
+    if ( ctx->step == 0 ) {
+        ctx->step++;
         func_800798F4( ctx );
-    } else if ( func_8007BD28( ctx ) == 0 ) {
-        func_80079E64( ctx, ( ctx->unk_7024.unk_24[0].unk_2C.vx < 0 ) ? 8 : -8 );
-        ctx->unk_7024.unk_24[0].unk_0 = -1;
-        for ( i = 0; i < D_800D2E68; i++ ) {
-            id = D_80134BD8.ids[i];
-            x = ctx->unk_25E8->unk_1C[id].unk_1D0;
+    } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
+        Btl_CamOrbit( ctx, ( ctx->cam.moves[CAM_EYE].pos.vx < 0 ) ? 8 : -8 );
+        ctx->cam.moves[CAM_EYE].frames = -1;
+        for ( i = 0; i < partySize; i++ ) {
+            id = partyList.ids[i];
+            x = ctx->party->unit[id].objId;
             if ( func_8006F804( ctx, 4, id ) != 0 ) {
                 // three calls, as retail's register order shows (x is allocated before ctx);
                 // jump2 cross-jumps the two plain ones
-                if ( id == 2 && ctx->unk_25E8->unk_1C[2].unk_DE[8] >= 4 ) {
+                if ( id == 2 && ctx->party->unit[2].stats[8] >= 4 ) {
                     if ( ( rand() & 3 ) == 0 ) {
                         func_8006DCA0( ctx, x, 10, 0 );
                     } else {
@@ -846,7 +846,7 @@ s32 func_80074DA8( UnkCtx_80071C48 *ctx )
 ================
 func_80074F0C
 
-Battle state handler, the end of a won battle: step 0 shares the experience ctx->unk_3C among the
+Battle state handler, the end of a won battle: step 0 shares the experience ctx->exp among the
 living party (doubled with state bit 6) and shows message 9; steps 2, 4, 6 give it to party
 member (step - 2) / 2 and show message 11 for a level gained (else skip to the next member);
 step 8 adds the gold unk_40 (doubled with state bit 6 or, for the first unit with bit 12 in
@@ -855,59 +855,59 @@ step 10 shows message 13 for each of the unk_4F items in unk_48 that func_800515
 odd steps and 11 wait for the message box D_80104C88; step 12 goes to state 10
 ================
 */
-s32 func_80074F0C( UnkCtx_80071C48 *ctx )
+s32 func_80074F0C( btlCtx_t *ctx )
 {
-    UnkState_80080554   *state;
-    UnkUnit_80071C48    *unit;
+    btlStates_t         *state;
+    btlUnit_t           *unit;
     s32                 found;
     s32                 id;
     s32                 i;
 
-    state = &ctx->unk_25EC;
-    switch ( ctx->unk_0 ) {
+    state = &ctx->states;
+    switch ( ctx->step ) {
     case 0:
         found = -1;
-        ctx->unk_0++;
-        for ( i = 0; i < D_800D2E68; i++ ) {
-            id = D_80134BD8.ids[i];
-            unit = &ctx->unk_50.unk_14[4].unk_1C[id];
-            if ( func_8006F804( ctx, 4, id ) && !func_800705D0( unit->unk_1D, 5 ) ) {
+        ctx->step++;
+        for ( i = 0; i < partySize; i++ ) {
+            id = partyList.ids[i];
+            unit = &ctx->groups.group[GROUP_PARTY].unit[id];
+            if ( func_8006F804( ctx, 4, id ) && !func_800705D0( unit->stateBits, 5 ) ) {
                 found = 0;
             }
         }
-        if ( found == 0 && ctx->unk_3C != 0 ) {
+        if ( found == 0 && ctx->exp != 0 ) {
             // guess: the experience pool is unsigned (retail divides with divu)
-            D_800D2A74 = (u32)ctx->unk_3C / func_8006F780( ctx );
-            if ( D_800D2A74 == 0 ) {
-                D_800D2A74 = 1;
+            expShare = (u32)ctx->exp / func_8006F780( ctx );
+            if ( expShare == 0 ) {
+                expShare = 1;
             }
-            if ( func_800705D0( state->unk_0, 6 ) ) {
-                D_800D2A74 *= 2;
+            if ( func_800705D0( state->bits, 6 ) ) {
+                expShare *= 2;
             }
-            func_8007D660( 9, 0, 0, D_800D2A74, 0, 3 );
+            func_8007D660( 9, 0, 0, expShare, 0, 3 );
         } else {
-            ctx->unk_0 = 8;
+            ctx->step = 8;
         }
         break;
     case 2:
     case 4:
     case 6:
-        i = ( ctx->unk_0 - 2 ) / 2;
-        if ( i == D_800D2E68 ) {
-            ctx->unk_0 = 8;
+        i = ( ctx->step - 2 ) / 2;
+        if ( i == partySize ) {
+            ctx->step = 8;
             break;
         }
-        id = D_80134BD8.ids[i];
-        unit = &ctx->unk_50.unk_14[4].unk_1C[id];
-        if ( func_8006F804( ctx, 4, id ) && !func_800705D0( unit->unk_1D, 5 ) ) {
-            D_800D2A78 = func_800467C4( id, D_800D2A74 );
-            if ( D_800D2A78 != 0 ) {
+        id = partyList.ids[i];
+        unit = &ctx->groups.group[GROUP_PARTY].unit[id];
+        if ( func_8006F804( ctx, 4, id ) && !func_800705D0( unit->stateBits, 5 ) ) {
+            levelsGained = func_800467C4( id, expShare );
+            if ( levelsGained != 0 ) {
                 func_8007D660( 11, 4, id, 0, 0, 3 );
-                ctx->unk_0++;
+                ctx->step++;
                 break;
             }
         }
-        ctx->unk_0 += 2;
+        ctx->step += 2;
         break;
     case 1:
     case 3:
@@ -915,49 +915,49 @@ s32 func_80074F0C( UnkCtx_80071C48 *ctx )
     case 7:
     case 9:
         if ( D_80104C88.unk_0 == 0 ) {
-            ctx->unk_0++;
+            ctx->step++;
         }
         break;
     case 8:
-        if ( ctx->unk_40 != 0 || ctx->unk_44 != 0 ) {
-            if ( func_800705D0( state->unk_0, 6 ) ) {
-                ctx->unk_40 *= 2;
+        if ( ctx->gella != 0 || ctx->extraGella != 0 ) {
+            if ( func_800705D0( state->bits, 6 ) ) {
+                ctx->gella *= 2;
             }
-            for ( i = 0; i < D_800D2E68; i++ ) {
-                id = D_80134BD8.ids[i];
-                unit = &ctx->unk_50.unk_14[4].unk_1C[id];
-                if ( unit->unk_C && func_800705D0( unit->unk_F5, 12 ) ) {
-                    if ( func_8006C054( 100, 25 ) ) {
-                        ctx->unk_40 *= 2;
+            for ( i = 0; i < partySize; i++ ) {
+                id = partyList.ids[i];
+                unit = &ctx->groups.group[GROUP_PARTY].unit[id];
+                if ( unit->hp && func_800705D0( unit->unk_F5, 12 ) ) {
+                    if ( Btl_Chance( 100, 25 ) ) {
+                        ctx->gella *= 2;
                     }
                     break;
                 }
             }
-            gameState.gella += ctx->unk_40;
-            gameState.gella += ctx->unk_44;
+            gameState.gella += ctx->gella;
+            gameState.gella += ctx->extraGella;
             if ( gameState.gella > 9999999 ) {
                 gameState.gella = 9999999;
             }
-            func_8007D660( 12, 0, 0, ctx->unk_40 + ctx->unk_44, 0, 3 );
-            ctx->unk_0++;
+            func_8007D660( 12, 0, 0, ctx->gella + ctx->extraGella, 0, 3 );
+            ctx->step++;
         } else {
-            ctx->unk_0 = 10;
+            ctx->step = 10;
         }
         break;
     case 10:
-        if ( ctx->unk_4F != 0 ) {
-            i = --ctx->unk_4F;
-            if ( !func_80051568( ctx->unk_48[i], 1 ) ) {
-                func_8007D660( 13, 0, ctx->unk_48[i], 0, 0, 3 );
-                ctx->unk_0++;
+        if ( ctx->dropCount != 0 ) {
+            i = --ctx->dropCount;
+            if ( !func_80051568( ctx->drops[i], 1 ) ) {
+                func_8007D660( 13, 0, ctx->drops[i], 0, 0, 3 );
+                ctx->step++;
             }
         } else {
-            ctx->unk_0 = 12;
+            ctx->step = 12;
         }
         break;
     case 11:
         if ( D_80104C88.unk_0 == 0 ) {
-            ctx->unk_0 = 10;
+            ctx->step = 10;
         }
         break;
     case 12:
@@ -973,42 +973,42 @@ func_80075358
 Battle state handler
 ================
 */
-s32 func_80075358( UnkCtx_80071C48 *ctx )
+s32 func_80075358( btlCtx_t *ctx )
 {
-    UnkGroup_80071C48 *group;
-    UnkUnit_80071C48 *unit;
+    btlGroup_t *group;
+    btlUnit_t *unit;
     s32 slot;
 
-    switch ( ctx->unk_0 ) {
+    switch ( ctx->step ) {
     case 0:
-        ctx->unk_0++;
-        ctx->unk_7024.unk_E4[0] = 1;
-        ctx->unk_7024.unk_E4[1] = 1;
+        ctx->step++;
+        ctx->cam.handler[CAM_EYE] = CAMH_HOME;
+        ctx->cam.handler[CAM_AT] = CAMH_HOME;
         break;
     case 1:
-        if ( func_8007BD28( ctx ) == 0 ) {
-            ctx->unk_0++;
+        if ( Btl_IsCameraMoving( ctx ) == 0 ) {
+            ctx->step++;
             D_8010DFB8.unk_D8 = 1;
         }
         break;
     case 2:
         if ( D_8010DFB8.unk_D8 == 0 ) {
-            if ( ctx->unk_38 & 0x10 ) {
-                ctx->unk_0 = 3;
-                group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
-                slot = group->unk_C[0];
-                unit = &group->unk_1C[slot];
-                func_8006DCA0( ctx, unit->unk_1D0, unit->unk_18C - 1, 4 );
+            if ( ctx->flags & 0x10 ) {
+                ctx->step = 3;
+                group = &ctx->groups.group[ctx->groups.ids[0]];
+                slot = group->ids[0];
+                unit = &group->unit[slot];
+                func_8006DCA0( ctx, unit->objId, unit->unk_18C - 1, 4 );
             } else {
                 Btl_SetState( ctx, 19 );
             }
         }
         break;
     case 3:
-        group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[0]];
-        slot = group->unk_C[0];
+        group = &ctx->groups.group[ctx->groups.ids[0]];
+        slot = group->ids[0];
         // RULE-EXCEPTION: R25, retail passes group too; the callee reads only the unit (5BA18.h)
-        if ( func_80071AAC( &group->unk_1C[slot], group )->unk_A38.unk_C & 1 ) {
+        if ( func_80071AAC( &group->unit[slot], group )->anim.flags & 1 ) {
             Btl_SetState( ctx, 19 );
         }
         break;
@@ -1022,11 +1022,11 @@ func_800754FC
 Battle state handler: waits for bits 8-11 of unk_7528
 ================
 */
-s32 func_800754FC( UnkCtx_80071C48 *ctx )
+s32 func_800754FC( btlCtx_t *ctx )
 {
-    if ( ctx->unk_0 == 0 ) {
-        ctx->unk_0++;
-    } else if ( ( ctx->unk_7528 & 0xF00 ) == 0xF00 ) {
+    if ( ctx->step == 0 ) {
+        ctx->step++;
+    } else if ( ( ctx->buttons & 0xF00 ) == 0xF00 ) {
         Btl_SetState( ctx, 7 );
     }
 }

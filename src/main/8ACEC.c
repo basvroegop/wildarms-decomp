@@ -10,12 +10,12 @@ func_8009B90C
 Handler 4 of func_8009BA8C/func_8009BBFC
 ================
 */
-s32 func_8009B90C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 func_8009B90C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     s16 group;
     s16 slot;
 
-    if ( func_80071C48( ctx, &group, &slot, 0 )->unk_8->unk_58 >= unit->unk_4->level + 3 ) {
+    if ( func_80071C48( ctx, &group, &slot, 0 )->def->unk_58 >= unit->chr->level + 3 ) {
         func_8009B500( ctx, unit, arg2, arg3, 1 );
         return 1;
     }
@@ -33,7 +33,7 @@ func_8009B9F8
 Handler 5 of func_8009BA8C/func_8009BBFC
 ================
 */
-s32 func_8009B9F8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 func_8009B9F8( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     s16 group;
     s16 slot;
@@ -50,7 +50,7 @@ s32 func_8009B9F8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
 func_8009BA8C
 ================
 */
-void func_8009BA8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
+void func_8009BA8C( btlCtx_t *ctx, btlUnit_t *unit )
 {
     s32 var2 = 1;
     s32 var3 = 0;
@@ -59,7 +59,7 @@ void func_8009BA8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
         return;
     }
     if ( !func_8009AA2C( ctx, unit, var2, var3, 0 ) ) {
-        switch ( unit->unk_4->unk_2E ) {
+        switch ( unit->chr->unk_2E ) {
         case 1:
             func_8009AF2C( ctx, unit, var2, var3, 0 );
             break;
@@ -78,7 +78,7 @@ void func_8009BA8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
         }
     }
     if ( unit->unk_F9 != 1 && unit->unk_F9 != 3 ) {
-        unit->unk_110[0].unk_0 = 0;
+        unit->cmds[0].kind = 0;
         unit->unk_FB = 0;
         unit->unk_F9 = 0;
     }
@@ -89,18 +89,18 @@ void func_8009BA8C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
 func_8009BBFC
 ================
 */
-void func_8009BBFC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
+void func_8009BBFC( btlCtx_t *ctx, btlUnit_t *unit )
 {
     s32 kind;
     s32 var2;
     s32 var3;
 
-    if ( unit->unk_128->unk_0 == 2 || unit->unk_F9 == 1 || unit->unk_18D == 3 ) {
+    if ( unit->cmd->kind == 2 || unit->unk_F9 == 1 || unit->step == 3 ) {
         return;
     }
     var2 = 1;
     var3 = 0;
-    kind = unit->unk_4->unk_2E - 1;
+    kind = unit->chr->unk_2E - 1;
     if ( func_8009AA2C( ctx, unit, var2, var3, 1 ) ) {
         return;
     }

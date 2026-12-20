@@ -39,7 +39,7 @@ typedef struct unk8012D0B0_t unk8012D0B0_t;             // 13CAC.h
 // A view (0x4C bytes; invented names, R7): a rotation, translation and scale, and the GTE matrix
 // built from them (RotMatrix, ScaleMatrix, TransMatrix: Gfx_SetView). The field's is fldView
 // (13CAC), which main hands to Gfx_SetView (10770) each frame; the battle records (btl_local.h:
-// UnkObj_8008E14C, UnkPart_80078DB0, UnkModel_800789BC, UnkObj_800A17F0) start with or carry one,
+// btlObj_t, btlLineSet_t, btlModel_t, btlAnimObj_t) start with or carry one,
 // and 13CAC's Gfx_ResetView..Gfx_IsViewMoved work on any of them
 typedef struct {
     s32     heading;                // rot.vz in 24 steps, 0..23 (4096 / 170; Gfx_SetView)
@@ -263,7 +263,7 @@ typedef struct {
     u8      unk_1;          // cost, against the character's mp (func_80098B30)
 } unkList1_t;
 
-// The party: character id per slot (gameState.party, D_80134BD8, 7EDCC's D_800DD2D8). Copied
+// The party: character id per slot (gameState.party, partyList, 7EDCC's D_800DD2D8). Copied
 // as one 12-byte object (func_80093E68, func_800906C8, func_8007E934), so a struct
 // (invented names, R7)
 typedef struct {
@@ -1000,8 +1000,8 @@ typedef struct {
 extern gameState_t    gameState;
 extern fldPlayer_t      fldPlayer;           // the player record (gameState.player)
 extern unk8012F9F8_t    D_8012F9F8;         // gameState.unk_40C
-extern gameParty_t      D_80134BD8;         // party list; func_800729F8 (5BA18)
-extern s16              D_800D2E68;         // party size, entries used in D_80134BD8; a .sbss
+extern gameParty_t      partyList;          // party list; func_800729F8 (5BA18)
+extern s16              partySize;          // party size, entries used in partyList; a .sbss
                                             // common, defined by each unit that reaches it
                                             // through $gp (472B0, 48D0C, 4A38C, 4E220, 62670,
                                             // 6C9EC, 7D52C, 7EDCC, 827E4, 83188)

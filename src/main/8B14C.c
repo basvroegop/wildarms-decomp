@@ -9,7 +9,7 @@
 func_8009BD6C
 ================
 */
-s32 func_8009BD6C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4,
+s32 func_8009BD6C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4,
                    s32 arg5, s32 id )
 {
     s32 ret = 0;
@@ -37,21 +37,21 @@ s32 func_8009BD6C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
 func_8009BE4C
 ================
 */
-s32 func_8009BE4C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 func_8009BE4C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
-    s32 kind = unit->unk_4->unk_2E - 1;
-    UnkUnit_80071C48 *target = func_800729F8( arg3 );
+    s32 kind = unit->chr->unk_2E - 1;
+    btlUnit_t *target = func_800729F8( arg3 );
 
     if ( target == NULL || D_800CA658[kind] == 0 ) {
         return 0;
     }
-    if ( target->unk_10 * D_800CA658[kind] / 100 < target->unk_C ) {
+    if ( target->maxHp * D_800CA658[kind] / 100 < target->hp ) {
         return 0;
     }
     if ( func_80098E9C( 2 ) >= 0 || func_80098E9C( 1 ) >= 0 || func_80098E9C( 0 ) >= 0 ) {
         return 0;
     }
-    if ( func_800729F8( 2 )->unk_14 >= D_800173E4[5].unk_1 ) {
+    if ( func_800729F8( 2 )->mp >= D_800173E4[5].unk_1 ) {
         return 0;
     }
     func_80072B28( ctx, arg2, arg4 );
@@ -64,21 +64,21 @@ s32 func_8009BE4C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
 func_8009BF70
 ================
 */
-s32 func_8009BF70( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 func_8009BF70( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
-    s32 kind = unit->unk_4->unk_2E - 1;
-    UnkUnit_80071C48 *target = func_800729F8( 2 );
+    s32 kind = unit->chr->unk_2E - 1;
+    btlUnit_t *target = func_800729F8( 2 );
 
     if ( target == NULL || D_800CA658[kind] == 0 ) {
         return 0;
     }
-    if ( target->unk_10 * D_800CA658[kind] / 100 < target->unk_C ) {
+    if ( target->maxHp * D_800CA658[kind] / 100 < target->hp ) {
         return 0;
     }
     if ( func_80098E9C( 2 ) >= 0 || func_80098E9C( 1 ) >= 0 || func_80098E9C( 0 ) >= 0 ) {
         return 0;
     }
-    if ( func_800729F8( 2 )->unk_14 >= D_800173E4[5].unk_1 ) {
+    if ( func_800729F8( 2 )->mp >= D_800173E4[5].unk_1 ) {
         return 0;
     }
     func_80072B28( ctx, arg2, arg3 );
@@ -91,7 +91,7 @@ s32 func_8009BF70( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
 func_8009C0A0
 ================
 */
-s32 func_8009C0A0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 func_8009C0A0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     s32 lowCount = 0;
     s32 ret = 0;
@@ -100,9 +100,9 @@ s32 func_8009C0A0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
     s32 id;
     s32 pct;
     s32 n;
-    UnkUnit_80071C48 *target;
+    btlUnit_t *target;
 
-    kind = unit->unk_4->unk_2E - 1;
+    kind = unit->chr->unk_2E - 1;
 
     for ( i = 0; i < 3; i++ ) {
         id = D_800D28D0[i];
@@ -110,13 +110,13 @@ s32 func_8009C0A0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
             continue;
         }
         target = func_800729F8( id );
-        if ( target->unk_10 * 3 / 4 >= target->unk_C ) {
+        if ( target->maxHp * 3 / 4 >= target->hp ) {
             lowCount++;
         }
-        if ( target == NULL || target->unk_C != 0 ) {
+        if ( target == NULL || target->hp != 0 ) {
             continue;
         }
-        if ( unit->unk_4->equip[4] == 0xC5 ) {
+        if ( unit->chr->equip[4] == 0xC5 ) {
             n = func_80098F48( unit, gameState.unk_414[arg2].unk_0, 3 );
             if ( n != 0 ) {
                 func_80072BE0( ctx, arg2, arg3, 0x25 );
@@ -142,10 +142,10 @@ s32 func_8009C0A0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
             continue;
         }
         pct = D_800CA664[kind][id];
-        if ( pct == 0 || target->unk_C == 0 || target->unk_10 * pct / 100 < target->unk_C ) {
+        if ( pct == 0 || target->hp == 0 || target->maxHp * pct / 100 < target->hp ) {
             continue;
         }
-        if ( func_800705D0( target->unk_1D, 1 ) ) {
+        if ( func_800705D0( target->stateBits, 1 ) ) {
             ret = func_80099430( ctx, unit, arg2, id, arg3, kind, ret );
             if ( ret == 0 && func_8009BD6C( ctx, unit, arg2, arg3, 4, id, 0x27 ) ) {
                 ret = 3;
@@ -176,7 +176,7 @@ s32 func_8009C0A0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
         n = func_80098F48( unit, gameState.unk_414[arg2].unk_0, 1 );
         if ( n != 0 ) {
             func_80072C18( ctx, arg2, n - 1 );
-            unit->unk_110[0].unk_6 = -1;
+            unit->cmds[0].targetSlot = -1;
         }
     }
     return ret;
@@ -187,7 +187,7 @@ s32 func_8009C0A0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
 func_8009C564
 ================
 */
-s32 func_8009C564( UnkCtx_80071C48 *ctx, s32 arg1 )
+s32 func_8009C564( btlCtx_t *ctx, s32 arg1 )
 {
     s16 group;
     s16 slot;
@@ -221,7 +221,7 @@ func_8009C654
 Handler 1 of func_8009D6CC
 ================
 */
-s32 func_8009C654( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 func_8009C654( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     s16 group;
     s16 slot;
@@ -261,7 +261,7 @@ s32 func_8009C654( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
                 }
             }
         } else {
-            if ( ctx->unk_50.unk_0 >= 2 ) {
+            if ( ctx->groups.count >= 2 ) {
                 spell = func_8009C564( ctx, 2 );
             }
             if ( spell < 0 ) {
@@ -354,7 +354,7 @@ func_8009CA04
 Handler 2 of func_8009D6CC
 ================
 */
-s32 func_8009CA04( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 func_8009CA04( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     s16 group;
     s16 slot;
@@ -462,12 +462,12 @@ func_8009CDD0
 Handler 3 of func_8009D6CC
 ================
 */
-s32 func_8009CDD0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 func_8009CDD0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     s16 group;
     s16 slot;
 
-    if ( !func_80072048( ctx, &group, &slot, unit->unk_4->level + 5 ) ) {
+    if ( !func_80072048( ctx, &group, &slot, unit->chr->level + 5 ) ) {
         func_8009CA04( ctx, unit, arg2, arg3, 1 );
         return 1;
     }
@@ -482,7 +482,7 @@ func_8009CE78
 Handler 4 of func_8009D6CC: tries six options in random order
 ================
 */
-s32 func_8009CE78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     u8 tried[6];
     s16 group;
@@ -493,13 +493,13 @@ s32 func_8009CE78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
     s32 found;
     s16 known;
     s16 total;
-    UnkUnit_80071C48 *target;
+    btlUnit_t *target;
 
     for ( i = 5; i >= 0; i-- ) {
         tried[i] = 0;
     }
 
-    if ( unit->unk_18 / 2 < unit->unk_14 ) {
+    if ( unit->maxMp / 2 < unit->mp ) {
         for ( i = 0; i < 6; i++ ) {
             r = rand() % 6;
             while ( tried[r] ) {
@@ -509,7 +509,7 @@ s32 func_8009CE78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
 
             switch ( r ) {
             case 0:
-                if ( func_80072E98( ctx, unit ) < unit->unk_8->unk_50 / 3 ) {
+                if ( func_80072E98( ctx, unit ) < unit->def->maxHp / 3 ) {
                     break;
                 }
                 known = func_80098D48( 0x20 );
@@ -532,17 +532,17 @@ s32 func_8009CE78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
                     }
                 }
                 target = func_800729F8( 0 );
-                if ( target != NULL && target->unk_C != 0 && func_80073064( target, 0xC ) <= 0
+                if ( target != NULL && target->hp != 0 && func_80073064( target, 0xC ) <= 0
                      && func_8009BD6C( ctx, unit, arg2, arg3, 4, 0, 0 ) ) {
                     return 1;
                 }
                 target = func_800729F8( 2 );
-                if ( target != NULL && target->unk_C != 0 && func_80073064( target, 0xC ) <= 0
+                if ( target != NULL && target->hp != 0 && func_80073064( target, 0xC ) <= 0
                      && func_8009BD6C( ctx, unit, arg2, arg3, 4, 2, 0 ) ) {
                     return 1;
                 }
                 target = func_800729F8( 1 );
-                if ( target != NULL && target->unk_C != 0 && func_80073064( target, 0xC ) <= 0
+                if ( target != NULL && target->hp != 0 && func_80073064( target, 0xC ) <= 0
                      && func_8009BD6C( ctx, unit, arg2, arg3, 4, 1, 0 ) ) {
                     return 1;
                 }
@@ -553,12 +553,12 @@ s32 func_8009CE78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
                     break;
                 }
                 target = func_800729F8( 0 );
-                if ( target != NULL && target->unk_C != 0 && !func_800705D0( target->unk_1D, 0x14 )
+                if ( target != NULL && target->hp != 0 && !func_800705D0( target->stateBits, 0x14 )
                      && func_8009BD6C( ctx, unit, arg2, arg3, 4, 0, 9 ) ) {
                     return 1;
                 }
                 target = func_800729F8( 1 );
-                if ( target != NULL && target->unk_C != 0 && !func_800705D0( target->unk_1D, 0x14 )
+                if ( target != NULL && target->hp != 0 && !func_800705D0( target->stateBits, 0x14 )
                      && func_8009BD6C( ctx, unit, arg2, arg3, 4, 1, 9 ) ) {
                     return 1;
                 }
@@ -569,26 +569,26 @@ s32 func_8009CE78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
                     break;
                 }
                 target = func_800729F8( 0 );
-                if ( target != NULL && target->unk_C != 0 && !func_800705D0( target->unk_1D, 0x15 )
+                if ( target != NULL && target->hp != 0 && !func_800705D0( target->stateBits, 0x15 )
                      && func_8009BD6C( ctx, unit, arg2, arg3, 4, 0, 0xA ) ) {
                     return 1;
                 }
                 target = func_800729F8( 1 );
-                if ( target != NULL && target->unk_C != 0 && !func_800705D0( target->unk_1D, 0x15 )
+                if ( target != NULL && target->hp != 0 && !func_800705D0( target->stateBits, 0x15 )
                      && func_8009BD6C( ctx, unit, arg2, arg3, 4, 1, 0xA ) ) {
                     return 1;
                 }
                 break;
 
             case 3:
-                if ( func_8007281C( ctx, &group, &slot, 8 ) && ctx->unk_50.unk_14[group].unk_A >= 2
+                if ( func_8007281C( ctx, &group, &slot, 8 ) && ctx->groups.group[group].count >= 2
                      && func_8009BD6C( ctx, unit, arg2, arg3, group, slot, 0x13 ) ) {
                     return 1;
                 }
                 break;
 
             case 4:
-                if ( func_8007281C( ctx, &group, &slot, 4 ) && ctx->unk_50.unk_14[group].unk_A == 1
+                if ( func_8007281C( ctx, &group, &slot, 4 ) && ctx->groups.group[group].count == 1
                      && func_8009BD6C( ctx, unit, arg2, arg3, group, slot, 0x1B ) ) {
                     return 1;
                 }
@@ -597,11 +597,11 @@ s32 func_8009CE78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
             case 5:
                 total = 0;
                 for ( j = 0; j < 3; j++ ) {
-                    if ( D_80134BD8.ids[j] >= 0 ) {
-                        total += gameState.chars[D_80134BD8.ids[j]].maxHp;
+                    if ( partyList.ids[j] >= 0 ) {
+                        total += gameState.chars[partyList.ids[j]].maxHp;
                     }
                 }
-                if ( func_80071C48( ctx, &group, &slot, 1 )->unk_8->unk_50 < total ) {
+                if ( func_80071C48( ctx, &group, &slot, 1 )->def->maxHp < total ) {
                     break;
                 }
                 for ( j = 0; j < 3; j++ ) {
@@ -609,7 +609,7 @@ s32 func_8009CE78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
                     if ( target == NULL ) {
                         continue;
                     }
-                    if ( func_800705D0( target->unk_1D, 0xB ) && target->unk_5C[0xB] >= 100 ) {
+                    if ( func_800705D0( target->stateBits, 0xB ) && target->stateValues[0xB] >= 100 ) {
                         continue;
                     }
                     if ( func_8009BD6C( ctx, unit, arg2, arg3, 4, j, 0x22 ) ) {
@@ -621,7 +621,7 @@ s32 func_8009CE78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
         }
     }
 
-    if ( func_80071C48( ctx, &group, &slot, 0 )->unk_8->unk_58 >= unit->unk_4->level + 5 ) {
+    if ( func_80071C48( ctx, &group, &slot, 0 )->def->unk_58 >= unit->chr->level + 5 ) {
         func_8009CA04( ctx, unit, arg2, arg3, 1 );
     } else {
         if ( !func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
@@ -639,7 +639,7 @@ func_8009D60C
 Handler 5 of func_8009D6CC
 ================
 */
-s32 func_8009D60C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 func_8009D60C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     s16 group;
     s16 slot;
@@ -656,7 +656,7 @@ s32 func_8009D60C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 arg2, s32 a
 func_8009D6A0
 ================
 */
-void func_8009D6A0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
+void func_8009D6A0( btlCtx_t *ctx, btlUnit_t *unit )
 {
     func_8009BF70( ctx, unit, 2, 0, 1 );
 }
@@ -666,18 +666,18 @@ void func_8009D6A0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
 func_8009D6CC
 ================
 */
-void func_8009D6CC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
+void func_8009D6CC( btlCtx_t *ctx, btlUnit_t *unit )
 {
     s32 kind;
     s32 var2;
     s32 var3;
 
-    if ( unit->unk_128->unk_0 == 2 ) {
+    if ( unit->cmd->kind == 2 ) {
         return;
     }
     var2 = 2;
     var3 = 0;
-    kind = unit->unk_4->unk_2E - 1;
+    kind = unit->chr->unk_2E - 1;
     if ( func_8009C0A0( ctx, unit, var2, var3, 1 ) ) {
         return;
     }

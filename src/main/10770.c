@@ -503,8 +503,8 @@ void main( void )
         }
         if ( !( D_800D2C50 & 0x80000000 ) ) {
             if ( D_800D2C50 & 0x4000000 ) {
-                func_80068F20( pad );
-                func_80069128( ot, D_80104F00.unk_8 );
+                Btl_Frame( pad );
+                Btl_Draw( ot, D_80104F00.unk_8 );
                 func_80065B20( root, D_80104F00.unk_8 );
             } else {
                 func_8002F388();
@@ -559,11 +559,11 @@ void main( void )
                     D_800D2C94 = Fld_GetRect( currentRect )->unk_19;
                     pad = Fld_UpdateLayers( pad );
                     pad = Fld_RunActors( pad );
-                    pad = func_80068F20( pad );
+                    pad = Btl_Frame( pad );
                     Fld_AddLayers( ot, D_80104F00.unk_8 );
                     Fld_RunDrawActors( ot[1], D_80104F00.unk_8 );
                     Fld_Frame( ot, D_80104F00.unk_8 );
-                    func_80069128( ot, D_80104F00.unk_8 );
+                    Btl_Draw( ot, D_80104F00.unk_8 );
                     func_8002FD50( ot, D_80104F00.unk_8 );
                 }
                 Menu_SortWindows();
@@ -629,7 +629,7 @@ void main( void )
 func_80022684
 
 While D_800D2C4E has 0x22: prints the debug line (the position at gameState.leader, the
-actor's id) over the whole screen, then the overlays of func_8006BE7C and func_800A72C0
+actor's id) over the whole screen, then the overlays of Btl_PrintCamera and func_800A72C0
 ================
 */
 void func_80022684( u_long *ot, void *prim )
@@ -655,7 +655,7 @@ void func_80022684( u_long *ot, void *prim )
             SetDrawArea( prim, &rect );
             AddPrim( ot, prim );
         }
-        prim = func_8006BE7C( ot, prim );
+        prim = Btl_PrintCamera( ot, prim );
         func_800A72C0( ot, prim );
     }
 }

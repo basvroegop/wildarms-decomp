@@ -14,12 +14,12 @@ extern u8                   D_8018146C[7];  // their kinds
 extern CVECTOR              D_801814AC;     // the light colour of func_8017DB18
 extern u16                  D_801814B0[4][256]; // func_8018087C's CLUT rows: 0..2 saved, 3 the work row
 
-void func_8017D448( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C000( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C07C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C234( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017DB18( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
-void func_8017C0FC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C198( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017D448( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C07C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C234( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017DB18( btlCtx_t *ctx, btlEffect_t *rec );
+void func_8017C0FC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C198( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
 #endif /* CDEF05_0_H */

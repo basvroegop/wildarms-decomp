@@ -29,28 +29,28 @@ extern s32                  D_80180508[6];  // the sways of func_8017EB90, by th
 extern s32                  D_80180520[6];
 extern CVECTOR              D_801804C8;     // grey 0x40 (func_8017E758)
 extern CVECTOR              D_801804CC;     // the light colour of func_8017DCDC
-extern UnkSpawn_8017C070    D_80180548;     // the spawn record
+extern btlSpawn_t    D_80180548;     // the spawn record
 extern s32                  D_8018056C;     // frames run (func_8017FAF4)
 
-s32  func_8017C070( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-s32  func_8017ED20( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
-                    UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model );
-s32  func_8017E1FC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, UnkEffectEntry_80087A74 *entry,
+s32  func_8017C070( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+s32  func_8017ED20( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
+                    btlEffectEntry_t *entry, btlModel_t *model );
+s32  func_8017E1FC( btlCtx_t *ctx, btlEffect_t *rec, btlEffectEntry_t *entry,
                     s32 i );
 void func_8017C598( s32 r, s32 g, s32 b );
 void func_8017C610( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );
 void func_8017C650( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );
 void func_8017C690( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );
-void func_8017C6DC( UnkMove_8006C250 *move );
-void func_8017C7DC( UnkCtx_80071C48 *ctx, void *who, s32 arg2, s32 flags );
-void func_8017C8AC( UnkCtx_80071C48 *ctx, void *who, s32 flags, s32 arg3, s32 arg4 );
-s32  func_8017C980( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, VECTOR *pos, s32 arg3, s32 arg4,
+void func_8017C6DC( btlMove_t *move );
+void func_8017C7DC( btlCtx_t *ctx, void *who, s32 arg2, s32 flags );
+void func_8017C8AC( btlCtx_t *ctx, void *who, s32 flags, s32 arg3, s32 arg4 );
+s32  func_8017C980( btlCtx_t *ctx, btlUnit_t *unit, VECTOR *pos, s32 arg3, s32 arg4,
                     s32 arg5, s32 arg6, s32 flags );
-void func_8017D2EC( UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz );
-void func_8017D4B0( UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz );
-void func_8017D674( UnkEffectEntry_80087A74 *entry, VECTOR pos, s32 mode );
-void func_8017D7F0( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
-void func_8017DCDC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
-void func_8017CC10( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017D2EC( btlEffectEntry_t *entry, btlModel_t *model, s32 rx, s32 ry, s32 rz );
+void func_8017D4B0( btlEffectEntry_t *entry, btlModel_t *model, s32 rx, s32 ry, s32 rz );
+void func_8017D674( btlEffectEntry_t *entry, VECTOR pos, s32 mode );
+void func_8017D7F0( btlCtx_t *ctx, btlEffect_t *rec );
+void func_8017DCDC( btlCtx_t *ctx, btlEffect_t *rec );
+void func_8017CC10( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
 #endif /* CDEF00_70_H */

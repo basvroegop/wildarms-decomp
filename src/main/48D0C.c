@@ -5,7 +5,7 @@
 #include "main/main.h"
 
 // Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
-s16 D_800D2E68;
+s16 partySize;
 menuRing_t partyMenuRing;
 
 // BUG: besides the record itself, this unit was compiled against a loose byte at partyMenuRing + 6
@@ -36,7 +36,7 @@ s32 func_8005992C( void )
             leader = gameState.party.ids[0];
         } else {
             D_800D2D00[n] = -1;
-            for ( i = 0; i < D_800D2E68; i++ ) {
+            for ( i = 0; i < partySize; i++ ) {
                 if ( gameState.party.ids[i] == id ) {
                     if ( i == 0 ) {
                         leader = n;
@@ -77,7 +77,7 @@ s32 func_80059A3C( s32 pad )
         if ( D_800D2E12 != 0 || func_80050E4C( 0x1F7 ) != 0 ) {
             n = 3;
         } else {
-            n = D_800D2E68;
+            n = partySize;
         }
         menuRing = &partyMenuRing;
         switch ( menuRing->state ) {
@@ -241,7 +241,7 @@ s32 func_8005A208( menuWindow_t *win )
     switch ( win->mode ) {
     case 900:
         menuState->slot = win->cursor[0];
-        switch ( Menu_MoveCursor( win, D_800D2E68, 3, 1, 0 ) ) {
+        switch ( Menu_MoveCursor( win, partySize, 3, 1, 0 ) ) {
         case 1:
             D_800D2C88 = 1;
             switch ( win->menu ) {
@@ -278,7 +278,7 @@ s32 func_8005A208( menuWindow_t *win )
         break;
     case 902:
         menuState->unk_4 = win->cursor[1];
-        switch ( Menu_MoveCursor( win, D_800D2E68, 3, 1, 1 ) ) {
+        switch ( Menu_MoveCursor( win, partySize, 3, 1, 1 ) ) {
         case 1:
             result = WINR_ACTION;
             win->mode = 903;
@@ -343,7 +343,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
         if ( !( win->flags & WINF_FOCUS ) && menuState->slot >= 0 ) {
             win->cursor[0] = menuState->slot;
         }
-        for ( i = 0; i < D_800D2E68; i++ ) {
+        for ( i = 0; i < partySize; i++ ) {
             Menu_DrawSprt( 14, i * 48 + 44, 16, 8, 40, 16, 0x3C0, 0x107 );
             Menu_DrawSprt( 46, i * 48 + 21, 16, 8, 40, 0, 0x3C0, 0x107 );
             Menu_DrawSprt( 46, i * 48 + 31, 16, 8, 40, 8, 0x3C0, 0x107 );
@@ -361,7 +361,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
             Menu_DrawSprt( 96, 176, 24, 8, 144, 32, 0x3C0, 0x107 );
         }
         Menu_SetTPage( 0x380, 0x100 );
-        for ( i = 0; i < D_800D2E68; i++ ) {
+        for ( i = 0; i < partySize; i++ ) {
             id = gameState.party.ids[i];
             ch = &gameState.chars[id];
             face = func_80045F84( id );
@@ -371,7 +371,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
                            face / 2 * 32 + 192, face * 16, 0x1EC );
             Menu_SetTPage( 0x3C0, 0x1C0 );
         }
-        for ( i = 0; i < D_800D2E68; i++ ) {
+        for ( i = 0; i < partySize; i++ ) {
             id = gameState.party.ids[i];
             ch = &gameState.chars[id];
             for ( face = 0; face < 8; face++ ) {
@@ -388,7 +388,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
             Menu_DrawSprt( 14, 168, 16, 16, tool * 16, 104, 0x3F0, tool + 0x100 );
         }
         Menu_SetTPage( 0x380, 0x100 );
-        for ( i = 0; i < D_800D2E68; i++ ) {
+        for ( i = 0; i < partySize; i++ ) {
             id = gameState.party.ids[i];
             textSpacing.unk_0 = -8;
             ch = &gameState.chars[id];
@@ -454,7 +454,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
         if ( win->mode != 0 ) {
             if ( win->mode == 900 ) {
                 if ( win->flags & WINF_SELECT_ALL ) {
-                    Menu_DrawCursor( 8, 8, 112, D_800D2E68 * 48, 2 );
+                    Menu_DrawCursor( 8, 8, 112, partySize * 48, 2 );
                 } else {
                     Menu_DrawCursor( 8, win->cursor[0] * 48 | 8, 112, 48, 2 );
                 }
@@ -467,7 +467,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
                     Menu_DrawCursor( 8, win->cursor[0] * 48 | 8, 112, 48, 1 );
                 }
                 if ( win->flags & WINF_SELECT_ALL ) {
-                    Menu_DrawCursor( 8, 8, 112, D_800D2E68 * 48, 2 );
+                    Menu_DrawCursor( 8, 8, 112, partySize * 48, 2 );
                 } else {
                     Menu_DrawCursor( 8, win->cursor[1] * 48 | 8, 112, 48, 2 );
                 }

@@ -17,16 +17,16 @@ extern CVECTOR              D_8017D934[8];  // the colours func_8017CA30 picks f
                                             // per channel)
 extern u8                   D_8017D954;     // a flag func_8017C01C sets
 
-void func_8017C608( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
-void func_8017C594( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
-void func_8017C514( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
-s32  func_8017CE58( UnkCtx_80071C48 *ctx, VECTOR *pos );
-s32  func_8017C980( UnkCtx_80071C48 *ctx, VECTOR *pos );
-s32  func_8017C8C8( UnkCtx_80071C48 *ctx, VECTOR *pos );
-s32  func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
-s32  func_8017C678( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-s32  func_8017D0EC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target,
+void func_8017C608( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C594( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C514( btlCtx_t *ctx, btlObj_t *obj );
+s32  func_8017CE58( btlCtx_t *ctx, VECTOR *pos );
+s32  func_8017C980( btlCtx_t *ctx, VECTOR *pos );
+s32  func_8017C8C8( btlCtx_t *ctx, VECTOR *pos );
+s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  func_8017C678( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+s32  func_8017D0EC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
                     VECTOR *pos );
-s32  func_8017D57C( UnkCtx_80071C48 *ctx, VECTOR *pos, VECTOR *dest );
+s32  func_8017D57C( btlCtx_t *ctx, VECTOR *pos, VECTOR *dest );
 
 #endif /* CDGD19_1C_H */

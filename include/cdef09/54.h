@@ -15,9 +15,9 @@ extern CVECTOR              D_80180B7C;     // the light colour of func_8018074C
 extern VECTOR               D_80180B80;     // where func_801804EC turns the view to
 extern s32                  D_80180BB0[2];  // the ring's inner and outer radius (func_801803AC)
 
-void func_8017C878( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017D468( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C6E8( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017C1BC( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C878( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017D468( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C6E8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017C1BC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
 #endif /* CDEF09_54_H */

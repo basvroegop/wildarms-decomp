@@ -15,6 +15,6 @@ extern s16                  D_8017CA64[6];  // y
 extern s16                  D_8017CA70[6];  // the scale steps of step 2, x
 extern s16                  D_8017CA7C[6];  // y
 
-s32  func_8017C168( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+s32  func_8017C168( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
 #endif /* CDEF04_0_H */

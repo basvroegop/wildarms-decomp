@@ -16,17 +16,17 @@ extern s32                  D_8017D440[3][4];   // per loaded animation: a sound
 extern u8                   D_8017D470;     // a flag func_8017C01C sets
 
 
-s32  func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C *obj );
-void func_8017C4F8( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
-void func_8017C534( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
-void func_8017C430( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
-void func_8017C6F8( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
-void func_8017C68C( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
-void func_8017C578( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
-void func_8017C478( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
-void func_8017C5F4( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj );
-s32  func_8017C758( UnkCtx_80071C48 *ctx, VECTOR *pos );
-s32  func_8017CAEC( UnkCtx_80071C48 *ctx, VECTOR *pos );
-s32  func_8017CF28( UnkCtx_80071C48 *ctx );
+s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+void func_8017C4F8( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C534( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C430( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C6F8( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C68C( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C578( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C478( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C5F4( btlCtx_t *ctx, btlObj_t *obj );
+s32  func_8017C758( btlCtx_t *ctx, VECTOR *pos );
+s32  func_8017CAEC( btlCtx_t *ctx, VECTOR *pos );
+s32  func_8017CF28( btlCtx_t *ctx );
 
 #endif /* CDGD16_1C_H */

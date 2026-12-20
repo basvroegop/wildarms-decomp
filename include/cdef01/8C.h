@@ -28,7 +28,7 @@ extern s32                  D_80180CBC;
 extern s32                  D_80180CC0;
 extern s32                  D_80180CC4;
 extern s32                  D_80180CC8;
-extern UnkSpawn_8017C070    D_80180CE8;     // the spawn record
+extern btlSpawn_t    D_80180CE8;     // the spawn record
 extern s32                  D_80180D0C;     // frames run (func_8017F084)
 extern s32                  D_80180D10;     // restarts so far (func_8017E3CC)
 
@@ -36,24 +36,24 @@ void func_8017C5B4( s32 r, s32 g, s32 b );
 void func_8017C62C( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );
 void func_8017C66C( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );
 void func_8017C6AC( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );
-void func_8017C6F8( UnkMove_8006C250 *move );
-void func_8017CDC0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-void func_8017D1D8( UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz );
-void func_8017D39C( UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz );
-void func_8017D178( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-s32  func_8017C08C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
+void func_8017C6F8( btlMove_t *move );
+void func_8017CDC0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void func_8017D1D8( btlEffectEntry_t *entry, btlModel_t *model, s32 rx, s32 ry, s32 rz );
+void func_8017D39C( btlEffectEntry_t *entry, btlModel_t *model, s32 rx, s32 ry, s32 rz );
+void func_8017D178( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+s32  func_8017C08C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 // who: a unit, or two VECTORs (from, to) when flags has 0x1000000
-void func_8017C7F8( UnkCtx_80071C48 *ctx, void *who, s32 arg2, s32 flags );
-void func_8017C8C8( UnkCtx_80071C48 *ctx, void *who, s32 flags, s32 arg3, s32 arg4 );
-void func_8017CC50( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-s32  func_80180490( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );
-s32  func_8017C99C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, VECTOR *pos, s32 arg3, s32 arg4,
+void func_8017C7F8( btlCtx_t *ctx, void *who, s32 arg2, s32 flags );
+void func_8017C8C8( btlCtx_t *ctx, void *who, s32 flags, s32 arg3, s32 arg4 );
+void func_8017CC50( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+s32  func_80180490( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+s32  func_8017C99C( btlCtx_t *ctx, btlUnit_t *unit, VECTOR *pos, s32 arg3, s32 arg4,
                     s32 arg5, s32 arg6, s32 flags );
-void func_8017D6DC( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec );
-s32  func_8017E80C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
-                    UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model );
-s32  func_8017ECC4( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec, s32 i,
-                    UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model );
-void func_8017D560( UnkEffectEntry_80087A74 *entry, VECTOR pos, s32 mode );
+void func_8017D6DC( btlCtx_t *ctx, btlEffect_t *rec );
+s32  func_8017E80C( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
+                    btlEffectEntry_t *entry, btlModel_t *model );
+s32  func_8017ECC4( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
+                    btlEffectEntry_t *entry, btlModel_t *model );
+void func_8017D560( btlEffectEntry_t *entry, VECTOR pos, s32 mode );
 
 #endif /* CDEF01_8C_H */
