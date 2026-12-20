@@ -96,8 +96,8 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         break;
     case 5:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             func_8002DC34( 0, 0, 0, 0xFF, 0xFF, 0xFF, 1, 4 );
             unit->step++;
             func_800637F4();
@@ -234,8 +234,8 @@ s32 func_8017C63C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
         }
         id = func_800A1C6C( ctx, 0x607, 1, entries );
         if ( id >= 0 ) {
-            D_8012D3F0[id].unk_0 = unit;
-            D_8012D3F0[id].unk_4 = target;
+            btlEffectArgs[id].unit = unit;
+            btlEffectArgs[id].target = target;
         }
     }
     return 0;
@@ -250,7 +250,7 @@ Effect handler. Step 1: the record moves on and each entry with a model turns it
 about y and 0x400 about z. Step 2: each entry counts down its delay unk_4.unk_8, then steps its
 move, grows by 0x200 and turns by 0x100 about x a frame; when its frames run out it starts
 func_8017CAB8 at its place and its model lights up grey 0x80 (flag 0x8), then fades by 8 a
-frame and goes. When nothing is left the record ends and takes one from D_800D3034
+frame and goes. When nothing is left the record ends and takes one from btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -324,7 +324,7 @@ s32 func_8017C79C( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
         }
         break;
     }
@@ -373,7 +373,7 @@ Effect handler. Step 1: waits out the record's timer, then shows each entry's ob
 unk_1, 0) spread around the first entry's place (func_800A385C, by i & 3), after a delay of
 i * 2 + 1 frames, moving over 16 frames (8 for every fourth). Step 2: counts each delay down
 and shows the obj (1) when it runs out, then steps its move until the obj is done and drops
-it; the record ends when no entry is left, and takes one from D_800D3034
+it; the record ends when no entry is left, and takes one from btlEffectsLeft
 ================
 */
 void func_8017CB80( btlCtx_t *ctx, btlEffect_t *rec )
@@ -432,7 +432,7 @@ void func_8017CB80( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
         }
     }
 }
@@ -472,8 +472,8 @@ s32 func_8017CE14( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
         }
         id = func_800A1C6C( ctx, 0x624, 8, entries );
         if ( id >= 0 ) {
-            D_8012D3F0[id].unk_0 = unit;
-            D_8012D3F0[id].unk_4 = target;
+            btlEffectArgs[id].unit = unit;
+            btlEffectArgs[id].target = target;
         }
     }
     return 0;
@@ -490,7 +490,7 @@ unk_4.unk_8 runs turns its model on (flag 0x1) when the delay runs out; any othe
 move, narrows by 0x155 and deepens by 0x100, and on every other frame starts func_8017D354 from
 its place to the model's unk_4.unk_1C; once its frames run out the model goes. Each frame of
 step 2 raises the colour by 0x80 up to 0x4000 and sets it (func_80088870). When nothing is left
-the record ends, takes one from D_800D3034 and hits the record's target (func_800A2194)
+the record ends, takes one from btlEffectsLeft and hits the record's target (func_800A2194)
 ================
 */
 void func_8017CFF0( btlCtx_t *ctx, btlEffect_t *rec )
@@ -560,8 +560,8 @@ void func_8017CFF0( btlCtx_t *ctx, btlEffect_t *rec )
         func_80088870( ctx, D_8017D710.vx, D_8017D710.vy, D_8017D710.vz, 0, 0, 2 );
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
-            func_800A2194( ctx, D_8012D3F0[rec - btlEffects].unk_4, 0x10, 2, 7, 0x91, 0x88 );
+            btlEffectsLeft--;
+            func_800A2194( ctx, btlEffectArgs[rec - btlEffects].target, 0x10, 2, 7, 0x91, 0x88 );
         }
         break;
     }
@@ -604,7 +604,7 @@ Effect handler. Step 1: the record moves on and each entry with a model turns it
 (Btl_SetModel, flags 0x1, 0x4 and 0x8) at its place with the entry's scale unk_4.unk_1C,
 turned a quarter (0x400) about z, colour slot 6 or 7 at random and grey 0x40. Step 2: each
 model fades by 8 a frame and is dropped once its colour is gone; the record ends when no entry
-is left, and takes one from D_800D3034
+is left, and takes one from btlEffectsLeft
 ================
 */
 void func_8017D444( btlCtx_t *ctx, btlEffect_t *rec )
@@ -655,7 +655,7 @@ void func_8017D444( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
         }
         break;
     }

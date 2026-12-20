@@ -117,7 +117,7 @@ typedef struct {
 } btlMonster_t;
 
 // A command (type and member names invented, R7): a unit's cmds and cmd (used by 6C9EC, 74684,
-// 7D52C, 8ACEC, 8B14C). Word-aligned: 5BA18's func_8006EB1C copies whole records with lw/sw (a
+// 7D52C, 8ACEC, 8B14C). Word-aligned: 5BA18's Btl_BuildOrder copies whole records with lw/sw (a
 // 2-aligned record gives lwl/lwr); no member is read as a word, so the alignment is stated rather
 // than modelled by a guessed member
 typedef struct {
@@ -285,7 +285,7 @@ typedef struct {
 } btlGroup_t;
 
 // The groups of a battle (0x2598 bytes at btlCtx_t.groups; invented names, R7), one object:
-// Btl_InitGroups (55710) fills all of it through one pointer to ctx + 0x50, and func_8006EB1C
+// Btl_InitGroups (55710) fills all of it through one pointer to ctx + 0x50, and Btl_BuildOrder
 // (5BA18) walks it through one; both reach the count, the list and the groups from that base.
 // Built like a group: the groups in use are group[ids[0..count - 1]]
 typedef struct {
@@ -431,7 +431,7 @@ struct btlCtx_t {
     u16                 rounds;         /* counted up to 99 by 62670 */
     s16                 unk_A;
     s32                 orderLen;       /* entries used in order */
-    u16                 order[12];      /* the turn order (func_8006EB1C): group << 8 | slot;
+    u16                 order[12];      /* the turn order (Btl_BuildOrder): group << 8 | slot;
                                            func_8006F0C4 takes entry orderPos into group, slot */
     s32                 orderPos;
     s32                 group;          /* the acting unit: its group, an index into groups.group */
@@ -515,9 +515,9 @@ struct btlCtx_t {
     CVECTOR             unk_7538;
     CVECTOR             unk_753C;
     VECTOR              centre;         /* the middle of the battle field: copied whole from
-                                           D_800C8B7C (55710) and into a move's pos
+                                           btlCentreInit (55710) and into a move's pos
                                            (func_8006F900); the camera looks at it */
-    SVECTOR             turn;           /* a turn of the camera, copied whole from D_800D2754
+    SVECTOR             turn;           /* a turn of the camera, copied whole from btlTurnInit
                                            (55710; lwl/lwr: SVECTOR's halfword alignment) */
     MATRIX              shadowMatrix;   /* from D_800C8B8C (identity) */
 };
@@ -905,7 +905,7 @@ s32  func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 // it, and the spawner (func_8017C070 in cdef00..03) starts `records` effect records of `count`
 // entries each from it, each entry a btlMove_t from the unit to the target (or from *from to *to)
 typedef struct {
-    s32     flags;          /* SPAWNF_*; the low bits go to D_8012D3F0[id].unk_8 */
+    s32     flags;          /* SPAWNF_*; the low bits go to btlEffectArgs[id].flags */
     u8      count;          /* entries per record (at most 16) */
     u8      records;        /* effect records to start */
     u8      entryFlags;     /* the entries' flags */
@@ -914,8 +914,8 @@ typedef struct {
     u8      left;           /* their move.left (SPAWNF_STAGGER: the step per entry) */
     u8      ease;           /* their move.ease */
     u8      timer;          /* the records' timer */
-    s32     arg;            /* to D_8012D3F0[id].unk_C */
-    s32     arg2;           /* to D_8012D3F0[id].unk_10 */
+    s32     arg;            /* to btlEffectArgs[id].arg */
+    s32     arg2;           /* to btlEffectArgs[id].arg2 */
     s16     fromLift;       /* SPAWNF_LIFT_FROM */
     s16     toLift;         /* SPAWNF_LIFT_TO */
     s32     kind;           /* the effect kind for func_800A1C6C (8CCB8) */
@@ -923,7 +923,7 @@ typedef struct {
     VECTOR  *to;            /* SPAWNF_POINTS: where they go */
 } btlSpawn_t;
 
-// btlSpawn_t.flags, high byte (invented names, R7); the low bits go on to the D_8012D3F0 record
+// btlSpawn_t.flags, high byte (invented names, R7); the low bits go on to the btlEffectArgs record
 #define SPAWNF_POINTS           0x01000000  // from *from to *to; else from the unit to the target
 #define SPAWNF_SCATTER          0x02000000  // each entry's end moved by a random -63..64 in x, y
 #define SPAWNF_TURN             0x04000000  // the entries' models turned by the overlay's rotation

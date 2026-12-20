@@ -138,8 +138,8 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             obj->view.scale.vy -= 0x100;
             obj->view.scale.vz -= 0x100;
         }
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             func_8002DC34( 0, 0, 0, 0xFF, 0xFF, 0xFF, 1, 4 );
             unit->step++;
             func_800637F4();
@@ -371,8 +371,8 @@ s32 func_8017C97C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
         }
         id = func_800A1C6C( ctx, 0x5E3, n, entries );
         if ( id >= 0 ) {
-            D_8012D3F0[id].unk_0 = unit;
-            D_8012D3F0[id].unk_4 = target;
+            btlEffectArgs[id].unit = unit;
+            btlEffectArgs[id].target = target;
         }
     }
     return 0;
@@ -388,7 +388,7 @@ for kind D_8017DA80), and for that kind grey 0x80 (flag 0x8); the colour D_8017D
 0x1000. Step 2: an entry counts down its delay unk_4.unk_8; then it steps its move and grows by
 0x100 a frame; once its frames run out its model goes, for kind D_8017DA80 only after fading by 8
 a frame. Each frame of step 2 raises the colour by 0x80 up to 0x4000 and sets it
-(func_80088870). When nothing is left the record ends, takes one from D_800D3034 and, for kind
+(func_80088870). When nothing is left the record ends, takes one from btlEffectsLeft and, for kind
 0, starts func_8017D018 at the last entry's place
 ================
 */
@@ -469,7 +469,7 @@ s32 func_8017CC58( btlCtx_t *ctx, btlEffect_t *rec )
         func_80088870( ctx, D_8017DA84.vx, D_8017DA84.vy, D_8017DA84.vz, 0, 0, 2 );
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
             if ( !D_8017DA80 ) {
                 // BUG: move is the last entry that reached its move; it is unset when none did
                 func_8017D018( ctx, move->pos.vx, move->pos.vy, move->pos.vz, 4 );
@@ -517,7 +517,7 @@ func_8017D100
 Effect handler: waits out the record's timer, then shows the model of each entry in use at
 full scale and a random turn, spread around the first entry's place, as a 20-frame move. After
 that it spins the models a little faster each frame and shrinks them to nothing over 20 frames;
-the record ends when no model is left, and takes one from D_800D3034
+the record ends when no model is left, and takes one from btlEffectsLeft
 ================
 */
 void func_8017D100( btlCtx_t *ctx, btlEffect_t *rec )
@@ -587,7 +587,7 @@ void func_8017D100( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
         }
     }
 }
@@ -640,7 +640,7 @@ unk_6 as its count. Steps 2 and 3: each model turns by unk_4.unk_8 and grows (0x
 count reaching 0x80 holds them at 0x80; in step 3 the model shrinks in height by 0x400 and
 sinks by unk_4.unk_4 * 0xC00, and a count reaching 0 drops it. When nothing is left step 2
 moves on to step 3 with unk_6 negated, and step 3 ends the record and takes one from
-D_800D3034
+btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -734,7 +734,7 @@ s32 func_8017D630( btlCtx_t *ctx, btlEffect_t *rec )
                 rec->timer *= -1;
             } else {
                 rec->step = 0;
-                D_800D3034--;
+                btlEffectsLeft--;
             }
         }
         break;

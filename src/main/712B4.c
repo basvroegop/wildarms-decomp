@@ -107,7 +107,7 @@ s32 func_800820D4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 func_80082140
 
 Step 0: func_8006F880 unless the command targets group -2 or 4 or func_8006F804 agrees. Step 1:
-waits once more for a command of kind 3 with unk_100 0x440. Step 2: waits for D_800D3034
+waits once more for a command of kind 3 with unk_100 0x440. Step 2: waits for btlEffectsLeft
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -130,8 +130,8 @@ s32 func_80082140( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         break;
     case 2:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             unit->step = 0;
             unit->handler = 12;
         }
@@ -276,8 +276,8 @@ s32 func_8008225C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         case 1:
         case 3:
         case 4:
-            if ( D_800D3034 <= 0 ) {
-                D_800D3034 = 0;
+            if ( btlEffectsLeft <= 0 ) {
+                btlEffectsLeft = 0;
                 unit->step++;
             }
             break;
@@ -982,8 +982,8 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             }
             break;
         case 2:
-            if ( D_800D3034 <= 0 && ( obj->anim.flags & 0x1 ) ) {
-                D_800D3034 = 0;
+            if ( btlEffectsLeft <= 0 && ( obj->anim.flags & 0x1 ) ) {
+                btlEffectsLeft = 0;
                 if ( unit->unk_F9 != 1 || unit->slot != 2 ) {
                     id = func_800705D0( unit->stateBits, 41 ) ? 0x36 : unit->cmd->action;
                     cost = D_800173E4[id].unk_1;
@@ -1092,7 +1092,7 @@ func_800846F4
 Step 0: the unit moves back to its place (unk_194), func_8007D11C, the menu record's sound
 battleMenuRingSound (0x2F, or -1 for entries 0x15 and 0x21; for character 2 with unk_F9 by bit 10
 of the entry) and func_80071740 mode 0. Step 1: mode 1, func_8006DCA0, func_8007D660 effect 0x1B
-(0x23 for that character) and func_800A2C5C. Step 2: mode 1 until D_80104C88, D_800D3034 and the
+(0x23 for that character) and func_800A2C5C. Step 2: mode 1 until D_80104C88, btlEffectsLeft and the
 animation are done, then mode 2, func_8006DA24, func_8007D1B8 (not for that character's entries
 without bit 10) and step 15
 ================
@@ -1130,8 +1130,8 @@ s32 func_800846F4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         func_800A2C5C( ctx, unit, unit->cmd->action );
         break;
     case 2:
-        if ( D_80104C88.unk_0 == 0 && D_800D3034 <= 0 && ( obj->anim.flags & 0x1 ) ) {
-            D_800D3034 = 0;
+        if ( D_80104C88.unk_0 == 0 && btlEffectsLeft <= 0 && ( obj->anim.flags & 0x1 ) ) {
+            btlEffectsLeft = 0;
             func_80071740( (s32)ctx, 5, unit->cmd->action, 2 );
             func_8006DA24( ctx, ctx->slot );
             if ( unit->slot != 2 || unit->unk_F9 != 1
@@ -1174,7 +1174,7 @@ s32 func_80084A00( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 func_80084A88
 
-A summon (record 11): step 0 picks its place D_800D2EB4 (the entry id mod 21), func_80079778,
+A summon (record 11): step 0 picks its place summonPlace (the entry id mod 21), Btl_CamSummon,
 func_8007D660 effect 0x38 and func_800808E0. Step 1 waits for Btl_IsCameraMoving, then
 func_8006D290, the entry's sound and a fade to its colour (func_80088728). Step 2 waits for the
 screen (func_80069604), step 3 loads kind 4 (func_80069CE0) and copies the kind-6 file table
@@ -1193,10 +1193,10 @@ s32 func_80084A88( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     switch ( unit->step ) {
     case 0:
         unit->step++;
-        D_800D2EB4 = (u8)( unit->cmd->action % 21 );
-        func_80079778( ctx );
+        summonPlace = (u8)( unit->cmd->action % 21 );
+        Btl_CamSummon( ctx );
         // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-        func_8007D660( 0x38, 0, 0, D_800D2EB4, 0, 0 );
+        func_8007D660( 0x38, 0, 0, summonPlace, 0, 0 );
         func_800808E0( unit, 3 );
         break;
     case 1:
@@ -1219,7 +1219,7 @@ s32 func_80084A88( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 3:
         unit->step++;
         func_80069CE0( 4 );
-        D_800D2DC4 = D_8001D930[D_800D2EB4];
+        D_800D2DC4 = D_8001D930[summonPlace];
         memcpy( (u_long *)0x8017C000, (u_long *)0x801A3000, 0x2000 );
         break;
     case 4:
@@ -1383,14 +1383,14 @@ s32 func_80085138( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 func_80085238
 
-Once the frame counter D_800D3034 has run out: func_8006D880, restarts unit->unk_194 from
+Once the frame counter btlEffectsLeft has run out: func_8006D880, restarts unit->unk_194 from
 unit->unk_158 and starts the next step
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
 s32 func_80085238( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    if ( D_800D3034 <= 0 ) {
+    if ( btlEffectsLeft <= 0 ) {
         func_8006D880( ctx, ctx->slot );
         Btl_SetMovePos( &unit->move, &unit->home );
         unit->step = 0;

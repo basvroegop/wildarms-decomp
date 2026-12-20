@@ -74,8 +74,8 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         break;
     case 5:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             func_8002DC34( 0, 0, 0, 0xFF, 0xFF, 0xFF, 1, 4 );
             unit->step++;
             func_800637F4();
@@ -240,7 +240,7 @@ Effect handler: shows the model of each entry in use at height 0 and the record'
 widens the models (0x400 a frame) and turns them by 0x40, each after its delay unk_4.unk_0,
 lowering all but the first, and fades their colours by the record's step unk_6: up to 0x80 while
 they grow in height by 0x155 (step 2), then, with the step negated, down to 0 while they shrink
-again (step 3), when the record ends and takes one from D_800D3034
+again (step 3), when the record ends and takes one from btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -328,7 +328,7 @@ s32 func_8017C644( btlCtx_t *ctx, btlEffect_t *rec )
                 rec->timer *= -1;
             } else {
                 rec->step = 0;
-                D_800D3034--;
+                btlEffectsLeft--;
             }
         }
         break;
@@ -374,7 +374,7 @@ Effect handler: shows the model of each entry in use at width 0 and the record's
 widens the models (0x100 a frame) and turns them by 0x40, each after its delay unk_4.unk_0,
 lowering all but the first, and fades their colours by the record's step unk_6: up to 0x80 (step
 2), then, with the step negated, down to 0 (step 3, lowering their height by 0x100 a frame while
-it lasts), when the record ends and takes one from D_800D3034
+it lasts), when the record ends and takes one from btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -464,7 +464,7 @@ s32 func_8017CAD0( btlCtx_t *ctx, btlEffect_t *rec )
                 rec->timer *= -1;
             } else {
                 rec->step = 0;
-                D_800D3034--;
+                btlEffectsLeft--;
             }
         }
         break;
@@ -508,7 +508,7 @@ Effect handler: shows the model of each entry in use turned half a turn (0x800) 
 depth 0 and the record's colour; then widens the models (0x80 wide, 0x100 deep a frame), each
 after its delay unk_4.unk_0, lowering all but the first, and fades their colours by the record's
 step unk_6: up to 0x80 while they grow in height by 0x40 (step 2), then, with the step negated,
-down to 0 while they shrink again (step 3), when the record ends and takes one from D_800D3034
+down to 0 while they shrink again (step 3), when the record ends and takes one from btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -597,7 +597,7 @@ s32 func_8017CF28( btlCtx_t *ctx, btlEffect_t *rec )
                 rec->timer *= -1;
             } else {
                 rec->step = 0;
-                D_800D3034--;
+                btlEffectsLeft--;
             }
         }
         break;

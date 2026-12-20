@@ -21,7 +21,7 @@ void func_8006C638( s32 mode )
     ctx = btlCtx;
     DrawSync( 0 );
     D_800D3024 = mode;
-    ctx->clockStep = D_800C8E04[D_800D3024];
+    ctx->clockStep = btlFrameSteps[D_800D3024];
     ctx->clock = 0;
 }
 
@@ -820,10 +820,10 @@ void func_8006DD40( u_long *ot, s32 abr )
 {
     DR_MODE *mode;
 
-    mode = D_800D2E98;
+    mode = btlNextDrMode;
     SetDrawMode( mode, 0, 0, GetTPage( 0, abr, 0, 0 ), &D_800D2548 );
     AddPrim( ot, mode++ );
-    D_800D2E98 = mode;
+    btlNextDrMode = mode;
 }
 
 /*
@@ -1222,16 +1222,16 @@ s32 func_8006E84C( btlCtx_t *ctx )
 
 /*
 ================
-func_8006EB1C
+Btl_BuildOrder
 
 Builds the turn order in ctx->order (unk_C entries, group << 8 | slot): the units of the groups in
 use sorted by speed (unk_DE[3]), the party merged in in its own order (unk_150), then neighbours
-whose speeds lie close swap at random (D_800C8E60, D_800C8E88). Unit 1 of the party goes first
-with unk_F9 1; with unk_F9 4 and its second command of kind 2 its two commands swap
+whose speeds lie close swap at random (orderSpeedDiffs, orderSwapChances). Unit 1 of the party
+goes first with unk_F9 1; with unk_F9 4 and its second command of kind 2 its two commands swap
 ================
 */
 // R36: falls off the end, like retail (implicit int, decision A)
-s32 func_8006EB1C( void )
+s32 Btl_BuildOrder( void )
 {
     btlCtx_t *ctx;
     btlGroups_t *groups;
@@ -1311,14 +1311,14 @@ s32 func_8006EB1C( void )
         }
         k = order[i] - order[i - 1];
         for ( j = 0; j < 10; j++ ) {
-            if ( k < D_800C8E60[j] ) {
+            if ( k < orderSpeedDiffs[j] ) {
                 break;
             }
         }
         // RULE-EXCEPTION: R30, decision X: k, the gap between the speeds, also holds the swap chance.
         // Passed directly, k loses $a3 to the reduced giv &ids[k] and 17 words differ; US and EU (cdk)
         // are exact with this reuse (lane 94)
-        k = D_800C8E88[j];
+        k = orderSwapChances[j];
         if ( Btl_Chance( 100, k ) ) {
             func_8006C4FC( &ctx->order[i], &ctx->order[i - 1] );
             func_8006C4FC( &order[i], &order[i - 1] );
@@ -2387,23 +2387,23 @@ void func_800711E0( menuPanel_t *panel, u_long *ot, s32 buf )
         unit = &ctx->party->unit[id];
         switch ( D_80114CFC[id] ) {
         case 0:
-            Menu_DrawSprt( D_800C8F98[last][i], 14, 16, 8, 40, 0, 0x3C0, 0x107 );
-            Menu_DrawSprt( D_800C8F98[last][i] + 40, 14, 16, 8, 40, 8, 0x3C0, 0x107 );
+            Menu_DrawSprt( statusSlotX[last][i], 14, 16, 8, 40, 0, 0x3C0, 0x107 );
+            Menu_DrawSprt( statusSlotX[last][i] + 40, 14, 16, 8, 40, 8, 0x3C0, 0x107 );
             Menu_SetTPage( 0x380, 0x100 );
             for ( bit = 0; bit < 8; bit++ ) {
                 if ( unit->stateBits[0] & ( 0x80 >> bit ) ) {
-                    Menu_DrawSprt( D_800C8F98[last][i] + bit * 8, 22, 8, 8, bit * 8, 0x38, 0x3D0,
+                    Menu_DrawSprt( statusSlotX[last][i] + bit * 8, 22, 8, 8, bit * 8, 0x38, 0x3D0,
                                    0x101 );
                 }
             }
             if ( unit->stateBits[1] & 0x80 ) {
-                Menu_DrawSprt( D_800C8F98[last][i] + bit * 8, 22, 8, 8, bit * 8, 0x38, 0x3D0,
+                Menu_DrawSprt( statusSlotX[last][i] + bit * 8, 22, 8, 8, bit * 8, 0x38, 0x3D0,
                                0x101 );
             }
             Menu_SetTPage( 0x380, 0x100 );
             break;
         case 1:
-            Menu_DrawSprt( D_800C8F98[last][i] + 2, 3, 80, 24, 8, 0x80, 0x3E0, 0x10A );
+            Menu_DrawSprt( statusSlotX[last][i] + 2, 3, 80, 24, 8, 0x80, 0x3E0, 0x10A );
             Menu_SetTPage( 0x380, 0x100 );
             if ( --D_80114D00[id] == 0 ) {
                 D_80114CFC[id] = 0;
@@ -2426,11 +2426,11 @@ void func_800711E0( menuPanel_t *panel, u_long *ot, s32 buf )
                  && ( D_800D2A50 & 1 ) ) {
                 colour = textColour;
             }
-            Menu_Printf( D_800C8F98[last][i] + 4, 1, colour, 0, D_800D2854, D_80011ABC[id] );
+            Menu_Printf( statusSlotX[last][i] + 4, 1, colour, 0, D_800D2854, D_80011ABC[id] );
             textSpacing.unk_0 = 6;
-            Menu_Printf( D_800C8F98[last][i] + 16, 14, func_800716BC( ch->hp, ch->maxHp ), 1,
+            Menu_Printf( statusSlotX[last][i] + 16, 14, func_800716BC( ch->hp, ch->maxHp ), 1,
                          D_800D2858, ch->hp );
-            Menu_Printf( D_800C8F98[last][i] + 56, 14, func_800716BC( ch->mp, ch->maxMp ), 1,
+            Menu_Printf( statusSlotX[last][i] + 56, 14, func_800716BC( ch->mp, ch->maxMp ), 1,
                          D_800D2858, ch->mp );
             Menu_SetTPage( 0x3C0, 0x100 );
         }

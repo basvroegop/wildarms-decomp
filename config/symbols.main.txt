@@ -1093,7 +1093,7 @@ D_800D2894 = 0x800D2894; // size:0x8
 
 // 55710 .data
 D_800C8B2C = 0x800C8B2C; // size:0x50
-D_800C8B7C = 0x800C8B7C; // size:0x10
+btlCentreInit = 0x800C8B7C; // size:0x10
 D_800C8B8C = 0x800C8B8C; // size:0x20
 D_800C8BAC = 0x800C8BAC; // size:0x20
 D_800C8BCC = 0x800C8BCC; // size:0x10C
@@ -1111,8 +1111,8 @@ D_800D2744 = 0x800D2744; // size:0x4
 D_800D2748 = 0x800D2748; // size:0x4
 D_800D274C = 0x800D274C; // size:0x4
 D_800D2750 = 0x800D2750; // size:0x4
-D_800D2754 = 0x800D2754; // size:0x8
-D_800D275C = 0x800D275C; // size:0x4
+btlTurnInit = 0x800D2754; // size:0x8
+btlLightColor = 0x800D275C; // size:0x4
 D_800D2760 = 0x800D2760; // size:0x4
 D_800D2764 = 0x800D2764; // size:0x4
 D_800D2768 = 0x800D2768; // size:0x4
@@ -1334,6 +1334,28 @@ btlStateHandlers = 0x800C8FD0;
 partyList = 0x80134BD8;
 partySize = 0x800D2E68;
 battleMenuWindows = 0x8012F550;
+
+// battle effects (lane 111)
+btlEffectArgs = 0x8012D3F0;
+
+// battle globals (lane 111)
+btlNextDrMode = 0x800D2E98;
+btlDrModes = 0x800D2E18;
+btlFile = 0x800D2FB0;
+btlEffectsLeft = 0x800D3034;
+summonPlace = 0x800D2EB4;
+summonEyes = 0x800C9174;
+summonAt = 0x800C92C4;
+camShotChances = 0x800C93A8;
+camShotKind = 0x800D2E74;
+btlFrameSteps = 0x800C8E04;
+statusSlotX = 0x800C8F98;
+btlLinesUsed = 0x800D2EB0;
+btlBackdrops = 0x800EB948;
+expShare = 0x800D2A74;
+levelsGained = 0x800D2A78;
+orderSpeedDiffs = 0x800C8E60;
+orderSwapChances = 0x800C8E88;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
@@ -1596,6 +1618,10 @@ Btl_RunLight = 0x8007AFBC; // type:func
 Btl_ShakeCamera = 0x8007B000; // type:func
 Btl_IsCameraMoving = 0x8007BD28; // type:func
 Btl_PickCamShot = 0x8007CF18; // type:func
+
+// battle (lane 111)
+Btl_CamSummon = 0x80079778; // type:func
+Btl_BuildOrder = 0x8006EB1C; // type:func
 
 // ===== Game tables (unattributed rodata, still asm) =====
 // Sizes, so that the asm functions address members as symbol + offset.

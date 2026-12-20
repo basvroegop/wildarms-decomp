@@ -1178,7 +1178,7 @@ void Btl_DrawObjs( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
 ================
 Btl_DrawField
 
-Draws the battle's field model ctx->fieldView (Btl_DrawFieldMesh), then the backdrop D_800EB948 of
+Draws the battle's field model ctx->fieldView (Btl_DrawFieldMesh), then the backdrop btlBackdrops of
 buffer buf at the back of ot[0], in ctx->fieldColor times the field's colour ctx->backdropColor
 ================
 */
@@ -1214,7 +1214,7 @@ void Btl_DrawField( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     SetRotMatrix( &m2 );
     Btl_DrawFieldMesh( ctx, &ctx->fieldTex, ot, buf, &ctx->fieldView.trans );
     back = ot[0];
-    prim = &D_800EB948[buf][0];
+    prim = &btlBackdrops[buf][0];
     r = ctx->backdropColor.r * ctx->fieldColor.r / 128;
     g = ctx->backdropColor.g * ctx->fieldColor.g / 128;
     b = ctx->backdropColor.b * ctx->fieldColor.b / 128;
@@ -1536,7 +1536,7 @@ void Btl_FreeLineSets( void )
         part->used = 0;
         part++;
     }
-    D_800D2EB0 = 0;
+    btlLinesUsed = 0;
 }
 
 /*
@@ -1556,8 +1556,8 @@ btlLineSet_t *Btl_NewLineSet( s32 idx, s16 count, u8 flags, s16 arg3 )
     func_8006CE70( &part->view );
     part->count = count;
     part->mode = arg3;
-    part->first = D_800D2EB0;
-    D_800D2EB0 += count;
+    part->first = btlLinesUsed;
+    btlLinesUsed += count;
     part->lines = &btlLines[part->first];
     return part;
 }

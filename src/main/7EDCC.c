@@ -18,7 +18,7 @@ menuRing_t battleMenuRing;
 ================
 func_8008F9EC
 
-Command handler: starts func_8017C65C on the party, then waits for D_800D3034
+Command handler: starts func_8017C65C on the party, then waits for btlEffectsLeft
 ================
 */
 s32 func_8008F9EC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
@@ -32,8 +32,8 @@ s32 func_8008F9EC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         func_8017C65C( ctx, &ctx->party->unit[0] );
         break;
     case 1:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             ret = 1;
         }
         break;
@@ -105,7 +105,7 @@ s32 func_8008FB5C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 func_8008FBF4
 
-Command handler: runs func_8017C5FC on the target party member, then waits for D_800D3034
+Command handler: runs func_8017C5FC on the target party member, then waits for btlEffectsLeft
 ================
 */
 s32 func_8008FBF4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
@@ -120,8 +120,8 @@ s32 func_8008FBF4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                        unit->cmd->action - 0x42 );
         break;
     case 1:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             ret = 1;
         }
         break;

@@ -1022,9 +1022,9 @@ s32 func_80089688( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         if ( D_800D2884 > 0 && --D_800D2884 == 0 ) {
             obj->anim.flags &= ~0x1;
         }
-        if ( D_800D3034 <= 0 ) {
+        if ( btlEffectsLeft <= 0 ) {
             unit->step++;
-            D_800D3034 = 0;
+            btlEffectsLeft = 0;
             obj->anim.flags &= ~0x1;
             if ( flags & 0x2000 ) {
                 func_80080F24( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
@@ -1039,8 +1039,8 @@ s32 func_80089688( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         }
         break;
     case 3:
-        if ( ( obj->anim.flags & 0x1 ) && D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( ( obj->anim.flags & 0x1 ) && btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             func_800887AC( ctx, 8 );
             ret = 1;
         }
@@ -1122,9 +1122,9 @@ s32 func_80089A50( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         if ( D_800D2884 > 0 && --D_800D2884 == 0 ) {
             obj->anim.flags &= ~0x1;
         }
-        if ( D_800D3034 <= 0 ) {
+        if ( btlEffectsLeft <= 0 ) {
             unit->step++;
-            D_800D3034 = 0;
+            btlEffectsLeft = 0;
             obj->anim.flags &= ~0x1;
             if ( flags & 0x2000 ) {
                 func_80080F24( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
@@ -1146,8 +1146,8 @@ s32 func_80089A50( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         }
         break;
     case 3:
-        if ( ( obj->anim.flags & 0x1 ) && D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( ( obj->anim.flags & 0x1 ) && btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             func_800887AC( ctx, 8 );
             ret = 1;
         }
@@ -1192,8 +1192,8 @@ s32 func_80089F54( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         }
         break;
     case 1:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             func_80080F24( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             func_8009DD08( ctx, -1, D_8012D860[0] );
             func_8009D8F8( ctx );
@@ -1236,8 +1236,8 @@ s32 func_8008A158( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         }
         break;
     case 2:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             unit->step++;
             if ( flags & 0x2000 ) {
                 func_80080F24( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
@@ -1312,8 +1312,8 @@ s32 func_8008A320( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         break;
     case 4:
         Btl_EaseMove( &unit->move );
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             unit->step++;
             if ( flags & 0x2000 ) {
                 func_80080F24( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
@@ -1412,8 +1412,8 @@ s32 func_8008A738( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         break;
     case 3:
         Btl_StepMove( &unit->move );
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             unit->step++;
             func_8006DCA0( ctx, unit->objId, -1, 4 );
             func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
@@ -1431,8 +1431,8 @@ s32 func_8008A738( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         }
         break;
     case 5:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             func_800887AC( ctx, 8 );
             func_800889E8( ctx, 8, 6 );
             Btl_ReturnLight( ctx, 0x20 );
@@ -1471,8 +1471,8 @@ s32 func_8008AA74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         }
         break;
     case 1:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             unit->step++;
             func_8006DCA0( ctx, unit->objId, 1, 4 );
         }
@@ -1505,8 +1505,8 @@ s32 func_8008AA74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         if ( unit->move.pos.vy > 0 ) {
             unit->move.pos.vy = 0;
         }
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             unit->step++;
             func_80080F24( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             func_8009EBE8( ctx );
@@ -1523,9 +1523,9 @@ s32 func_8008AA74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         }
         break;
     case 6:
-        if ( D_800D3034 <= 0 ) {
+        if ( btlEffectsLeft <= 0 ) {
             ret = 2;
-            D_800D3034 = 0;
+            btlEffectsLeft = 0;
         }
         break;
     }
@@ -1563,8 +1563,8 @@ s32 func_8008AE00( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         }
         break;
     case 2:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             unit->step++;
             func_8009EBE8( ctx );
             func_8007001C( ctx, unit );
@@ -1637,8 +1637,8 @@ s32 func_8008AF94( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         func_800641E0( 0x180000 );
         break;
     case 4:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             unit->step++;
             if ( flags & 0x4 ) {
                 D_800D3050 = unit->cmd->targetGroup;
@@ -1681,7 +1681,7 @@ s32 func_8008AF94( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         unit->step++;
         // fall through
     case 6:
-        if ( D_800D3034 <= 0 ) {
+        if ( btlEffectsLeft <= 0 ) {
             obj->anim.flags &= ~0x1;
             func_800887AC( ctx, 8 );
             func_800889E8( ctx, 8, 6 );
@@ -1692,7 +1692,7 @@ s32 func_8008AF94( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
     case 7:
         if ( obj->anim.flags & 0x1 ) {
             ret = 2;
-            D_800D3034 = 0;
+            btlEffectsLeft = 0;
         }
         break;
     }
@@ -1769,8 +1769,8 @@ s32 func_8008B468( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         if ( obj->anim.frame == frames[0] ) {
             obj->anim.flags |= 0x1;
         }
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             unit->step++;
         }
         break;
@@ -1840,8 +1840,8 @@ s32 func_8008B468( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         }
         break;
     case 5:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             unit->step++;
             if ( act3 != NULL ) {
                 act3( ctx, unit, target, 0 );
@@ -1855,8 +1855,8 @@ s32 func_8008B468( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         }
     case 6:
         Btl_StepMove( &unit->move );
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             unit->step++;
             if ( flags & 0x4 ) {
                 D_800D3050 = unit->cmd->targetGroup;
@@ -1885,7 +1885,7 @@ s32 func_8008B468( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         }
         unit->step++;
     case 8:
-        if ( D_800D3034 <= 0 ) {
+        if ( btlEffectsLeft <= 0 ) {
             obj->anim.flags &= ~0x1;
             func_800887AC( ctx, 8 );
             func_800889E8( ctx, 8, 6 );
@@ -1896,7 +1896,7 @@ s32 func_8008B468( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
     case 9:
         if ( obj->anim.flags & 0x1 ) {
             ret = 2;
-            D_800D3034 = 0;
+            btlEffectsLeft = 0;
         }
         break;
     }
@@ -2005,8 +2005,8 @@ s32 func_8008BC8C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         }
         break;
     case 1:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             unit->step++;
             n = 0;
             if ( unit->cmd->targetSlot < 0 ) {
@@ -2039,8 +2039,8 @@ s32 func_8008BC8C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         }
         break;
     case 2:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             n = 0;
             if ( unit->cmd->targetSlot < 0 ) {
                 first = unit->cmd->targetGroup;
@@ -2187,8 +2187,8 @@ s32 func_8008C438( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         }
         break;
     case 1:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             unit->step++;
             D_800D2AD8 = 0;
             func_8004A4E4( ctx );
@@ -2252,8 +2252,8 @@ s32 func_8008C438( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         }
         break;
     case 2:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             unit->step++;
             if ( D_800D2AD8 != 0 && func_800705D0( ctx->states.bits, 0 ) ) {
                 unit->step++;
@@ -2293,8 +2293,8 @@ s32 func_8008C438( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         }
         break;
     case 4:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             func_8008C3B0( ctx );
             ret = 1;
         }
@@ -2374,8 +2374,8 @@ s32 func_8008CC7C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         }
         break;
     case 1:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             n = 0;
             if ( unit->cmd->targetSlot < 0 ) {
                 first = unit->cmd->targetGroup;
@@ -2465,8 +2465,8 @@ s32 func_8008D10C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         }
         break;
     case 1:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             unit->step++;
             func_8004A4E4( ctx );
         }

@@ -11,7 +11,7 @@ func_8017F0AC
 Effect handler. Step 1: for each entry that func_800A1778 finds no model for, colours the
 record target's func_80071AAC object (identity colour matrix, grey 0x40) on its first frame
 (64 frames left), then counts it down and drops the colour when it runs out; the record ends
-when no entry is left, takes one from D_800D3034 and is freed (func_800A189C). cdef11's
+when no entry is left, takes one from btlEffectsLeft and is freed (func_800A189C). cdef11's
 func_8017D188 is this function
 ================
 */
@@ -31,7 +31,7 @@ void func_8017F0AC( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
-                target = func_80071AAC( D_8012D3F0[rec - btlEffects].unk_4 );
+                target = func_80071AAC( btlEffectArgs[rec - btlEffects].target );
                 if ( entry->move.left == 0x40 ) {
                     func_800890F8( target, colours, colour );
                 }
@@ -45,7 +45,7 @@ void func_8017F0AC( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
             func_800A189C( rec );
         }
     }
@@ -61,7 +61,7 @@ Effect handler. Step 1: shows each entry's obj (kind unk_1, 1) on a circle aroun
 a turn split evenly between the entries, moving out from radius 0 to its unk_4.unk_4 over 24
 frames after 0xE0, colours the scene (0x2000 grey, then D_8017F9D4, grey 0x20) and points the
 camera at the first entry. Step 2: steps each move (Btl_EaseMove) while its frames last; when
-none is left the record ends, takes one from D_800D3034, is freed (func_800A189C), and the
+none is left the record ends, takes one from btlEffectsLeft, is freed (func_800A189C), and the
 colours and camera return over 32 frames
 NON_MATCHING: register/frame. The overlays build at -G0 now, which gives retail's hoisted
 &D_8017F9D4; still open: retail's frame is 8 bytes smaller and its loop pointer is
@@ -139,7 +139,7 @@ void func_8017F2B8( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
             func_800A189C( rec );
             func_800889E8( ctx, 0x20, 6 );
             Btl_ReturnLight( ctx, 0x20 );
@@ -158,7 +158,7 @@ flag 0x1) facing along its move (func_8006C6A0, pitched by func_8006C7B8) at sca
 32 frames; the light D_8017F9D4 starts at 0x20. Step 2 steps and places each move, shows
 func_800A1BB0's kind 0, 0x58 at its place every fourth frame and drops the model once its frames
 run out; when none is left func_800A2470 runs on the record target, the record ends, takes one
-from D_800D3034 and the colours go back. While the record runs the camera looks at the first
+from btlEffectsLeft and the colours go back. While the record runs the camera looks at the first
 entry's place
 ================
 */
@@ -222,9 +222,9 @@ void func_8017F5D8( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         if ( !live ) {
-            func_800A2470( ctx, D_8012D3F0[rec - btlEffects].unk_4, 2, 2, 0xA );
+            func_800A2470( ctx, btlEffectArgs[rec - btlEffects].target, 2, 2, 0xA );
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
             func_800889E8( ctx, 0x20, 6 );
             Btl_ReturnLight( ctx, 0x20 );
             return;

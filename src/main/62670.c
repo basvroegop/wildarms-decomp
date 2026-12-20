@@ -16,8 +16,8 @@ s32     D_800D2A64;
 s32     D_800D2A68;
 u_long  *D_800D2A6C;
 u8      D_800D2A70[3];
-s32     D_800D2A74;
-s32     D_800D2A78;
+s32     expShare;
+s32     levelsGained;
 
 // The battle state handlers below are int functions that return no value (an implicit-int
 // definition in the original, most likely): retail keeps $v0 live at their exits, which a void
@@ -118,7 +118,7 @@ s32 func_800735B4( btlCtx_t *ctx )
     switch ( ctx->step ) {
     case 0:
         D_800D2A58 = 0;
-        D_800D3034 = 0;
+        btlEffectsLeft = 0;
         ctx->step++;
         // fall through
     case 1:
@@ -155,7 +155,7 @@ s32 func_800735B4( btlCtx_t *ctx )
         break;
     case 3:
         func_80069604( 0x1E, 1 );
-        D_800D2FB0 = (UnkFile_800D2FB0 *)func_8006760C( 3, 0 );
+        btlFile = (UnkFile_800D2FB0 *)func_8006760C( 3, 0 );
         if ( D_800D2C4E & 0x80 ) {
             func_80069604( 4, 0 );
         }
@@ -225,9 +225,9 @@ s32 func_80073934( btlCtx_t *ctx )
         D_800D2A64 = 3;
         D_800D2A68 = 0;
         ctx->step++;
-    } else if ( D_800D2A60 < D_800D2FB0->unk_6 ) {
+    } else if ( D_800D2A60 < btlFile->unk_6 ) {
         n = D_800D2A5C++;
-        group = &D_800D2FB0->unk_2C[D_800D2A60];
+        group = &btlFile->unk_2C[D_800D2A60];
         if ( n < group->unk_0.count ) {
             slot = &group->unk_8C[n];
             unit = &ctx->groups.group[D_800D2A60].unit[n];
@@ -467,8 +467,8 @@ s32 func_80074178( btlCtx_t *ctx )
         }
         break;
     case 3:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             func_80081074( ctx, 9 );
             for ( i = 0; i < partySize; i++ ) {
                 id = partyList.ids[i];
@@ -582,7 +582,7 @@ s32 func_80074674( btlCtx_t *ctx )
         }
         func_800689A4( ctx, 2 );
         func_8007FBAC();
-        func_8006EB1C();
+        Btl_BuildOrder();
         D_801179E8.unk_0 = 0;
         Btl_PlaceCamera( ctx );
     } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
@@ -877,14 +877,14 @@ s32 func_80074F0C( btlCtx_t *ctx )
         }
         if ( found == 0 && ctx->exp != 0 ) {
             // guess: the experience pool is unsigned (retail divides with divu)
-            D_800D2A74 = (u32)ctx->exp / func_8006F780( ctx );
-            if ( D_800D2A74 == 0 ) {
-                D_800D2A74 = 1;
+            expShare = (u32)ctx->exp / func_8006F780( ctx );
+            if ( expShare == 0 ) {
+                expShare = 1;
             }
             if ( func_800705D0( state->bits, 6 ) ) {
-                D_800D2A74 *= 2;
+                expShare *= 2;
             }
-            func_8007D660( 9, 0, 0, D_800D2A74, 0, 3 );
+            func_8007D660( 9, 0, 0, expShare, 0, 3 );
         } else {
             ctx->step = 8;
         }
@@ -900,8 +900,8 @@ s32 func_80074F0C( btlCtx_t *ctx )
         id = partyList.ids[i];
         unit = &ctx->groups.group[GROUP_PARTY].unit[id];
         if ( func_8006F804( ctx, 4, id ) && !func_800705D0( unit->stateBits, 5 ) ) {
-            D_800D2A78 = func_800467C4( id, D_800D2A74 );
-            if ( D_800D2A78 != 0 ) {
+            levelsGained = func_800467C4( id, expShare );
+            if ( levelsGained != 0 ) {
                 func_8007D660( 11, 4, id, 0, 0, 3 );
                 ctx->step++;
                 break;

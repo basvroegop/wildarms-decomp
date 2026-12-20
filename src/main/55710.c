@@ -44,23 +44,23 @@ btlLine_t *btlLines;
 UnkEntry_8001C8D8 *D_800D2DC4;
 btlCtx_t *btlCtx;
 s32 D_800D2E50;
-DR_MODE *D_800D2E98;
-s32 D_800D2E74;
+DR_MODE *btlNextDrMode;
+s32 camShotKind;
 s32 D_800D2E7C;
 s16 partySize;
 s16 D_800D2EAA;
 s16 D_800D2EA8;
-s16 D_800D2EB4;
+s16 summonPlace;
 s16 D_800D2EB6;
-s32 D_800D2EB0;
+s32 btlLinesUsed;
 s16 D_800D2EC4;
 s16 D_800D2EE0;
 s16 D_800D2FA8[2];
-UnkFile_800D2FB0 *D_800D2FB0;
+UnkFile_800D2FB0 *btlFile;
 s16 D_800D2FD0[2];
 s32 D_800D301C;
 u8 *D_800D3020;      // type open (see 55710.h)
-s16 D_800D3034;
+s16 btlEffectsLeft;
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80066330);
 #ifdef NON_MATCHING
@@ -196,9 +196,9 @@ s32 D_800D2744 = 0;
 CVECTOR D_800D2748 = { 0xFF, 0xFF, 0xFF, 0x00 };
 CVECTOR D_800D274C = { 0xFF, 0xFF, 0xFF, 0x34 };
 CVECTOR D_800D2750 = { 0xFF, 0xFF, 0xFF, 0x30 };
-SVECTOR D_800D2754 = { 0 };
+SVECTOR btlTurnInit = { 0 };
 // the colour Btl_InitLight copies whole into ctx->light.backHome
-CVECTOR D_800D275C = { 0x40, 0x40, 0x40, 0x00 };
+CVECTOR btlLightColor = { 0x40, 0x40, 0x40, 0x00 };
 // the file tables of the six kinds of func_8006760C, at fixed addresses
 u_long **D_800D2760 = (u_long **)0x80183000;
 u_long **D_800D2764 = (u_long **)0x801A3000;
@@ -219,7 +219,7 @@ UnkBar_80066330 D_800C8B2C[8] = {
     { 0x00, 0x00, 0x00, 0x00, 0xFF },
 };
 // copied whole into the context by Btl_InitCtx and Btl_InitLight
-VECTOR D_800C8B7C = { 0, 0, 0, 0 };
+VECTOR btlCentreInit = { 0, 0, 0, 0 };
 MATRIX D_800C8B8C = { { { 0x1000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } }, { 0, 0, 0 } };
 MATRIX D_800C8BAC = { { { 0, 0, 0x800 }, { 0, 0, 0x800 }, { 0, 0, 0x800 } }, { 0, 0, 0 } };
 // per D_800D2EC4 (the battle field?): a colour, and the width of the image func_80067CB4 loads
@@ -637,8 +637,8 @@ void Btl_InitCtx( btlCtx_t *ctx )
     ctx->unk_7534 = D_800D2748;
     ctx->unk_7538 = D_800D274C;
     ctx->unk_753C = D_800D2750;
-    ctx->centre = D_800C8B7C;
-    ctx->turn = D_800D2754;
+    ctx->centre = btlCentreInit;
+    ctx->turn = btlTurnInit;
     ctx->shadowMatrix = D_800C8B8C;
     Btl_ResetScreen( ctx );
     for ( i = 0; i < 2; i++ ) {
@@ -647,7 +647,7 @@ void Btl_InitCtx( btlCtx_t *ctx )
         pool += 512 * sizeof( POLY_FT3 );
         btlNumPrims[i] = (POLY_FT4 *)pool;
         pool += 50 * sizeof( POLY_FT4 );
-        D_800D2E18[i] = (DR_MODE *)pool;
+        btlDrModes[i] = (DR_MODE *)pool;
     }
     for ( i = 0; i < 2; i++ ) {
         pool = (u8 *)D_80106538[i];
@@ -678,7 +678,7 @@ void Btl_InitCtx( btlCtx_t *ctx )
     }
     D_800D3020 = pool;
     ctx->party = &ctx->groups.group[GROUP_PARTY];
-    D_800D3034 = 0;
+    btlEffectsLeft = 0;
 }
 
 /*
@@ -844,7 +844,7 @@ s32 Btl_InitLight( btlCtx_t *ctx )
     ctx->light.home.vy = -800;
     ctx->light.home.vz = 0;
     ctx->light.colorHome = D_800C8BAC;
-    ctx->light.backHome = D_800D275C;
+    ctx->light.backHome = btlLightColor;
     switch ( D_800D2EC4 ) {
     case 2:
         ctx->light.colorHome.m[0][2] = 0x800;
@@ -1043,7 +1043,7 @@ void func_80068394( void )
 ================
 Btl_InitGroups
 
-Sets up the groups of the battle file D_800D2FB0 as ctx->groups.group[0..]: their list
+Sets up the groups of the battle file btlFile as ctx->groups.group[0..]: their list
 ctx->groups.ids, then per group its record's units, each pointing at the record (unk_8), with
 its stats, states and gauges (99), its start from its slot (y at most 0), its offsets from the
 record, step handler func_80087778 and model id 3
@@ -1065,13 +1065,13 @@ s32 Btl_InitGroups( btlCtx_t *ctx )
 
     step = func_80087778;
     list = &ctx->groups;
-    list->count = D_800D2FB0->unk_6;
+    list->count = btlFile->unk_6;
     for ( i = 0; i < list->count; i++ ) {
         list->ids[i] = i;
     }
     list->unk_2594 = 0;
-    for ( g = 0; g < D_800D2FB0->unk_6; g++ ) {
-        rec = &D_800D2FB0->unk_2C[g];
+    for ( g = 0; g < btlFile->unk_6; g++ ) {
+        rec = &btlFile->unk_2C[g];
         group = &list->group[g];
         group->index = g;
         group->unk_6 = 0;
@@ -1141,12 +1141,12 @@ Sets ctx's two camera points cam.home[0] and cam.home[1] from the battle file
 */
 void Btl_LoadCameraHome( btlCtx_t *ctx )
 {
-    ctx->cam.home[CAM_EYE].vx = D_800D2FB0->unk_14;
-    ctx->cam.home[CAM_EYE].vy = D_800D2FB0->unk_18;
-    ctx->cam.home[CAM_EYE].vz = D_800D2FB0->unk_1C;
-    ctx->cam.home[CAM_AT].vx = D_800D2FB0->unk_20;
-    ctx->cam.home[CAM_AT].vy = D_800D2FB0->unk_24;
-    ctx->cam.home[CAM_AT].vz = D_800D2FB0->unk_28;
+    ctx->cam.home[CAM_EYE].vx = btlFile->unk_14;
+    ctx->cam.home[CAM_EYE].vy = btlFile->unk_18;
+    ctx->cam.home[CAM_EYE].vz = btlFile->unk_1C;
+    ctx->cam.home[CAM_AT].vx = btlFile->unk_20;
+    ctx->cam.home[CAM_AT].vy = btlFile->unk_24;
+    ctx->cam.home[CAM_AT].vz = btlFile->unk_28;
 }
 
 /*
@@ -1155,8 +1155,8 @@ Btl_ResetRecords
 
 Resets the battle's records: the flag (pad) of the 1200 vertices at ctx->shadowVerts, the views of
 the 12 btlObjs records, the 72 btlAnimObjs and btlModels records and the 16 parts, and the
-part records in use (D_800D2EB0); then sets up both buffers' primitives: 512 POLY_FT3 and
-POLY_F3, 256 LINE_G2, the two screen-sized POLY_G4 of D_800EB948 and 50 POLY_FT4, all opaque
+part records in use (btlLinesUsed); then sets up both buffers' primitives: 512 POLY_FT3 and
+POLY_F3, 256 LINE_G2, the two screen-sized POLY_G4 of btlBackdrops and 50 POLY_FT4, all opaque
 ================
 */
 s32 Btl_ResetRecords( btlCtx_t *ctx )
@@ -1191,7 +1191,7 @@ s32 Btl_ResetRecords( btlCtx_t *ctx )
         model->used = 0;
         func_8006CE70( &model->view );
     }
-    D_800D2EB0 = 0;
+    btlLinesUsed = 0;
     for ( j = 0; j < 16; j++ ) {
         part = &btlLineSets[j];
         part->used = 0;
@@ -1214,7 +1214,7 @@ s32 Btl_ResetRecords( btlCtx_t *ctx )
             SetLineG2( line );
             SetSemiTrans( line, 0 );
         }
-        g4 = D_800EB948[j];
+        g4 = btlBackdrops[j];
         for ( i = 0; i < 2; i++, g4++ ) {
             SetPolyG4( g4 );
             SetSemiTrans( g4, 0 );
@@ -1532,7 +1532,7 @@ void Btl_Draw( u_long **ot, s32 buf )
 
     ctx = btlCtx;
     if ( ( D_800D2C50 & 0x40000000 ) && D_800D301C == -1 ) {
-        D_800D2E98 = D_800D2E18[buf];
+        btlNextDrMode = btlDrModes[buf];
         Btl_DivMovePos( &ctx->cam.moves[CAM_EYE], 0x100 );
         Btl_DivMovePos( &ctx->cam.moves[CAM_AT], 0x100 );
         Btl_DivMovePos( &ctx->light.move, 0x100 );
@@ -1670,7 +1670,7 @@ func_80069604
 
 Loads one of the battle's files, by kind: 1 the field (D_800D2EC4) to 0x80183000, 2 and 5 the
 monsters to 0x801A3000 (file 2 with D_8010DFB8's variable 19 set, else 1), 3 and 4 the two
-parts of D_800D2EAA's file to 0x801D0000 and 0x801D0800, 6 the summon place D_800D2EB4, 7 file
+parts of D_800D2EAA's file to 0x801D0000 and 0x801D0800, 6 the summon place summonPlace, 7 file
 D_800D2EB6 + 5 to 0x8017C000. With D_800D2C4E bit 0x80 the file is read from the disc a step
 per call (func_8006933C; kind 1 by its own state D_800D301C), and kind 10 * k first polls the
 read in progress; without it kind 10 * k copies the file from the development kit's memory at
@@ -1789,15 +1789,15 @@ s32 func_80069604( s32 kind, s32 cont )
         if ( D_800D2C4E & 0x80 ) {
             func_8006933C( 0, 0, 0, NULL, 0 );
         } else {
-            strcpy( path[0], D_800C8D68[D_800D2EB4] );
+            strcpy( path[0], D_800C8D68[summonPlace] );
             strcpy( path[1], "BATL\\BIN\\" );
-            strcat( path[1], D_800C8D68[D_800D2EB4] + 1 );
+            strcat( path[1], D_800C8D68[summonPlace] + 1 );
             func_800236A0( path[0], D_800C7614[0], (void *)0x801A3000, 0x2000 );
             func_800236A0( path[1], D_800C7614[2], (void *)0x801A5000, 0x2B000 );
         }
         // fall through
     case 6:
-        n = D_800D2EB4 * 0x2D000;
+        n = summonPlace * 0x2D000;
         if ( D_800D2C4E & 0x80 ) {
             done = func_8006933C( 1, 4, n, (u_long *)0x801A3000, 0x2D000 );
             if ( D_800D2A2C == 99 && state != D_800D2A2C ) {
@@ -1838,7 +1838,7 @@ Loads one part of the battle's images to VRAM, by kind: each area of .data names
 kind of func_8006760C. Kind 1: the areas D_800C8DBC (2 steps), D_800C8DC8 (4), D_800C8DD4 (2)
 of kind 1, and keeps D_800C8DE0 in D_800DCA28[0]; kind 2: three steps of kind 2 from there and
 D_800C8DEC into D_800DCA28[1] (D_800D2A30 99 when called again out of turn); kind 3: the six
-slots of the battle file (D_800D2FB0) of kind 3 from there, by their sizes; kind 4: D_800C8DF8
+slots of the battle file (btlFile) of kind 3 from there, by their sizes; kind 4: D_800C8DF8
 of kind 6; kind 7: D_800C8DF8 with the entry D_800D2DC4's ids of kind 5. Returns 1 once kinds
 2..4 and 7 are done
 ================
@@ -1932,7 +1932,7 @@ s32 func_80069CE0( s32 kind )
         pa = &D_800DCA28[1];
         if ( D_800D2A30 == 0 ) {
             for ( i = 0; i < 6; i++ ) {
-                switch ( D_800D2FB0->unk_0[i] ) {
+                switch ( btlFile->unk_0[i] ) {
                 case 1:
                     setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
                     DrawSync( 0 );
@@ -2069,7 +2069,7 @@ func_8006A718
 Draws the two battle panels into ot[4] of main()'s OTs: D_80104C88 (while unk_24 counts down;
 flag 0x2 holds it at 127) with its text centred by width unk_28 (or 248 from x 8) and, with
 flag 0x4, the icon of entry unk_3 beside it, closed by flag 0x1 when ctx->pressed has 0x80;
-then D_80114CD0 over a grey semi-transparent backdrop (buffer buf's second D_800EB948)
+then D_80114CD0 over a grey semi-transparent backdrop (buffer buf's second btlBackdrops)
 ================
 */
 void func_8006A718( btlCtx_t *ctx, u_long **ot, s32 buf )
@@ -2123,7 +2123,7 @@ void func_8006A718( btlCtx_t *ctx, u_long **ot, s32 buf )
     }
     box = &D_80114CD0;
     if ( box->unk_0 ) {
-        prim = &D_800EB948[buf][1];
+        prim = &btlBackdrops[buf][1];
         x = gameSettings.screenX + box->unk_4.rect.x;
         y = gameSettings.screenY + box->unk_4.rect.y;
         SetSemiTrans( prim, 1 );
@@ -2524,7 +2524,7 @@ void Btl_PadCamera( s32 pad, btlCtx_t *ctx )
 ================
 Btl_PrintCamera
 
-With system flag 0x40000000, prints the battle's D_800D2EAA, D_800D2EC4 and D_800D2E74 and the two
+With system flag 0x40000000, prints the battle's D_800D2EAA, D_800D2EC4 and camShotKind and the two
 camera points (ctx->cam.moves[0] and cam.moves[1]) into ot from prim; returns the next
 free primitive. The distance and the two angles between the points are computed and dropped
 ================
@@ -2543,7 +2543,7 @@ void *Btl_PrintCamera( u_long *ot, void *prim )
     Btl_MoveLength( &move );
     func_8006C6A0( move.from.vz, move.from.vx, move.to.vz, move.to.vx );
     func_8006C6A0( move.to.vz, move.to.vx, move.from.vz, move.from.vx );
-    prim = func_800647A0( 6, 12, ot, prim, "%3d,%2d %2d\n", D_800D2EAA, D_800D2EC4, D_800D2E74 );
+    prim = func_800647A0( 6, 12, ot, prim, "%3d,%2d %2d\n", D_800D2EAA, D_800D2EC4, camShotKind );
     return func_800647A0( 6, 188, ot, prim, "(%d,%d,%d[%d,%d,%d",
                           ctx->cam.moves[CAM_EYE].pos.vx / 256,
                           ctx->cam.moves[CAM_EYE].pos.vy / 256,

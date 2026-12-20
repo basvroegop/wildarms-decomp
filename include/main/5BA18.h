@@ -79,7 +79,7 @@ s32  func_8006E84C( btlCtx_t *ctx );
 void func_8006E4D8( btlCtx_t *ctx );
 void func_800711E0( menuPanel_t *panel, u_long *ot, s32 buf ); // the party's status window
 s32  func_800716BC( s32 value, s32 max );                // func_8004600C (33EE8)
-s32  func_8006EB1C( void );                           // implicit int: $v0 live at the exit
+s32  Btl_BuildOrder( void );                             // implicit int: $v0 live at the exit
 s32  func_8006F0C4( btlCtx_t *ctx );
 void func_8006F100( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd );                // unkCmd unk_0
 s32  func_8006F330( btlCtx_t *ctx, btlUnit_t *unit );
@@ -179,20 +179,20 @@ VECTOR           *func_80071AA4( btlUnit_t *unit );            // &unit->unk_178
 //
 // this unit's .data (still assembly)
 //
-extern s32 D_800C8E04[5];               // per VSync mode of D_800D3024: the battle's frame step
+extern s32 btlFrameSteps[5];            // per VSync mode of D_800D3024: the battle's frame step
                                         // (func_8006C638 puts it in ctx->clockStep)
 extern UnkEntry_8001C8D8 **D_800C8FAC[6];  // per kind, the entry lists by index (func_80071740)
 extern s32 D_800C8E18[6];               // level differences: func_8006E4D8 takes the first above
 extern s32 D_800C8E30[7];               // added to the rank, by that difference
 extern s32 D_800C8E4C[5];               // percent chance per rank (func_8006E4D8)
-extern s32 D_800C8E60[10];              // speed differences: func_8006EB1C takes the first above
-extern s32 D_800C8E88[11];              // percent chance of a swap, by that difference
+extern s32 orderSpeedDiffs[10];         // speed differences: Btl_BuildOrder takes the first above
+extern s32 orderSwapChances[11];        // percent chance of a swap, by that difference
 extern u8  D_800C8EB4[5][16];           // a row of D_800C8F08 per unit unk_DE[8], 16 to draw
 extern u8  D_800C8F04[4];               // entries used in each row of D_800C8F08
 extern u8  D_800C8F08[4][20];           // command ids (func_8006F100)
 extern s16 D_800C8F58[3][7];            // state bits per kind of func_800708E0, -1 ends
 extern s32 D_800C8F84[5];               // percent chance per unk_DE[8] (func_800709D0)
-extern s16 D_800C8F98[3][3];            // x of each slot of the status window, per party size - 1
+extern s16 statusSlotX[3][3];           // x of each slot of the status window, per party size - 1
 
 //
 // this unit's .sdata (still assembly: the 12 zero bytes after the strings have no known user)

@@ -115,7 +115,7 @@ void func_80079158( s32 step )
         break;
     case 2:
         part->used = 0;
-        D_800D2EB0 = 0;
+        btlLinesUsed = 0;
         break;
     }
 }
@@ -233,15 +233,15 @@ INCLUDE_ASM("asm/main/nonmatchings/6824C", Btl_PlaceCamera);
 
 /*
 ================
-func_80079778
+Btl_CamSummon
 
-Moves 0 and 1 of ctx->cam (handler 4) in 16 frames: move 0 to place D_800D2EB4 of
-D_800C9174, mirrored at random, move 1 to D_800C92C4
+Moves 0 and 1 of ctx->cam (handler 4) in 16 frames: move 0 to place summonPlace of
+summonEyes, mirrored at random, move 1 to summonAt
 ================
 */
-void func_80079778( btlCtx_t *ctx )
+void Btl_CamSummon( btlCtx_t *ctx )
 {
-    Btl_SetMoveTo( &ctx->cam.moves[CAM_EYE], &D_800C9174[D_800D2EB4] );
+    Btl_SetMoveTo( &ctx->cam.moves[CAM_EYE], &summonEyes[summonPlace] );
     if ( rand() & 1 ) {
         ctx->cam.moves[CAM_EYE].to.vx = -ctx->cam.moves[CAM_EYE].to.vx;
     }
@@ -249,7 +249,7 @@ void func_80079778( btlCtx_t *ctx )
     ctx->cam.moves[CAM_EYE].left = 16;
     ctx->cam.moves[CAM_EYE].ease = 0;
     ctx->cam.handler[CAM_EYE] = CAMH_MOVE;
-    Btl_SetMoveTo( &ctx->cam.moves[CAM_AT], D_800C92C4 );
+    Btl_SetMoveTo( &ctx->cam.moves[CAM_AT], summonAt );
     ctx->cam.moves[CAM_AT].frames = 16;
     ctx->cam.moves[CAM_AT].left = 16;
     ctx->cam.moves[CAM_AT].ease = 0;
@@ -292,7 +292,7 @@ Kind 17: moves 0 and 1 of ctx->cam (handler 4) in 32 frames to places of D_800C9
 */
 void func_800798F4( btlCtx_t *ctx )
 {
-    D_800D2E74 = 17;
+    camShotKind = 17;
     Btl_SetMoveTo( &ctx->cam.moves[CAM_EYE], &D_800C92F4[0] );
     if ( D_800D2EC4 == 8 || D_800D2EC4 == 9 ) {
         Btl_SetMoveTo( &ctx->cam.moves[CAM_EYE], &D_800C92F4[1] );
@@ -1416,7 +1416,7 @@ s32 func_8007BD34( btlCtx_t *ctx, s32 arg1, s32 arg2 )
     s32 result;
 
     result = 0;
-    switch ( D_800D2E74 ) {
+    switch ( camShotKind ) {
     case 0:
         break;
     case 1:
@@ -1435,7 +1435,7 @@ Kind 0: move 1 of ctx->cam follows unit, move 0 goes to it; the next call stops 
 */
 s32 func_8007BD78( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    if ( D_800D2E74 != 0 ) {
+    if ( camShotKind != 0 ) {
         return 0;
     }
     switch ( D_800D2FDC ) {
@@ -1460,7 +1460,7 @@ Kind 1: move 1 of ctx->cam goes to target; once both moves are done, stops them
 */
 s32 func_8007BE14( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    if ( D_800D2E74 != 1 ) {
+    if ( camShotKind != 1 ) {
         return 0;
     }
     switch ( D_800D2FDC ) {
@@ -1489,7 +1489,7 @@ Kind 2: func_8007B4A8 once; the next call stops move 1
 */
 s32 func_8007BEAC( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    if ( D_800D2E74 != 2 ) {
+    if ( camShotKind != 2 ) {
         return 0;
     }
     switch ( D_800D2FDC ) {
@@ -1514,7 +1514,7 @@ stops move 1
 */
 s32 func_8007BF20( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    if ( D_800D2E74 != 4 ) {
+    if ( camShotKind != 4 ) {
         return 0;
     }
     switch ( D_800D2FDC ) {
@@ -1539,7 +1539,7 @@ Kind 5: move 1 of ctx->cam follows unit, then func_8007B744; the next call stops
 */
 s32 func_8007BFCC( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    if ( D_800D2E74 != 5 ) {
+    if ( camShotKind != 5 ) {
         return 0;
     }
     switch ( D_800D2FDC ) {
@@ -1564,7 +1564,7 @@ Kind 7: func_8007B8E4 on unit, then on target
 */
 s32 func_8007C06C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    if ( D_800D2E74 != 7 ) {
+    if ( camShotKind != 7 ) {
         return 0;
     }
     switch ( D_800D2FDC ) {
@@ -1673,7 +1673,7 @@ With kind 11, stops both moves of ctx->cam once
 */
 s32 func_8007C504( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    if ( D_800D2E74 != 11 ) {
+    if ( camShotKind != 11 ) {
         return 0;
     }
     if ( D_800D2FDC == 0 ) {
@@ -1706,7 +1706,7 @@ void func_8007C55C( btlCtx_t *ctx, btlUnit_t *unit )
     ctx->cam.moves[CAM_AT].left = 16;
     ctx->cam.moves[CAM_AT].ease = 0;
     ctx->cam.handler[CAM_AT] = CAMH_MOVE;
-    D_800D2E74 = -1;
+    camShotKind = -1;
     D_800D2FDC = 0;
 }
 
@@ -1898,7 +1898,7 @@ void func_8007CD08( btlCtx_t *ctx, VECTOR pos, s32 again )
 ================
 Btl_PickCamShot
 
-Draws the kind (D_800D2E74) from row row of D_800C93A8, the percent chance of each, and starts
+Draws the kind (camShotKind) from row row of camShotChances, the percent chance of each, and starts
 it: kind 0 runs unit's move through func_8007B138, over the mean of the two unk_104 / 10
 ================
 */
@@ -1910,7 +1910,7 @@ void Btl_PickCamShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
     s32 sum;
     s32 kind;
 
-    chance = D_800C93A8[row];
+    chance = camShotChances[row];
     roll = rand() % 100 + 1;
     sum = 0;
     for ( kind = 0; kind < 16; kind++, chance++ ) {
@@ -1919,7 +1919,7 @@ void Btl_PickCamShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
             break;
         }
     }
-    D_800D2E74 = kind;
+    camShotKind = kind;
     D_800D2FDC = 0;
     switch ( kind ) {
     case 0:
@@ -2041,7 +2041,7 @@ Starts kind 12 at a random one of the four turn groups of func_8007C624
 */
 void func_8007D2EC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    D_800D2E74 = 12;
+    camShotKind = 12;
     D_800D2FDC = rand() % 4 * 3;
     switch ( D_800D2FDC ) {
     case 0:
@@ -2063,7 +2063,7 @@ s32 func_8007D3AC( btlCtx_t *ctx )
     s32 result;
 
     result = 0;
-    if ( D_800D2E74 == 12 ) {
+    if ( camShotKind == 12 ) {
         result = Btl_IsCameraMoving( ctx ) == 0;
     }
     return result;
@@ -2091,7 +2091,7 @@ void func_8007D3D8( btlCtx_t *ctx, btlUnit_t *unit )
     D_800D2FDC = 0;
     switch ( kind ) {
     case 0:
-        D_800D2E74 = 0;
+        camShotKind = 0;
         if ( ( unit->cmd->action >> 4 ) & 1 ) {
             dist = func_8006FF60( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot, unit->unk_104 );
             Btl_ShortenMove( &unit->move, dist );
@@ -2117,7 +2117,7 @@ func_8007D564
 */
 void func_8007D564( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    if ( D_800D2E74 == 0 ) {
+    if ( camShotKind == 0 ) {
         if ( unit->cmd->action == 16 ) {
             func_80079BF8( ctx, unit, 64 );
         }
@@ -2133,7 +2133,7 @@ func_8007D5B8
 */
 void func_8007D5B8( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    if ( D_800D2E74 == 0 ) {
+    if ( camShotKind == 0 ) {
         if ( unit->cmd->action == 28 ) {
             func_80079BF8( ctx, unit, 64 );
         }

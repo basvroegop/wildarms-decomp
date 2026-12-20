@@ -2167,7 +2167,7 @@ s32 func_800A1C6C( btlCtx_t *ctx, s32 kind, s32 n, btlEffectEntry_t *entries )
             }
         }
         rec->step = 1;
-        D_800D3034++;
+        btlEffectsLeft++;
         return i;
     }
     return -1;
@@ -2259,8 +2259,8 @@ s32 func_800A2194( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
         if ( k >= 0 ) {
             effect = &btlEffects[k];
             effect->timer = i * 4;
-            D_8012D3F0[k].unk_0 = unit;
-            D_8012D3F0[k].unk_8 = arg2;
+            btlEffectArgs[k].unit = unit;
+            btlEffectArgs[k].flags = arg2;
         }
     }
     return 0;
@@ -2293,8 +2293,8 @@ s32 func_800A2310( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
         if ( k >= 0 ) {
             effect = &btlEffects[k];
             effect->timer = i * 5;
-            D_8012D3F0[k].unk_0 = unit;
-            D_8012D3F0[k].unk_8 = arg2;
+            btlEffectArgs[k].unit = unit;
+            btlEffectArgs[k].flags = arg2;
         }
     }
     return 0;
@@ -2345,7 +2345,7 @@ s32 func_800A25B0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
                    s32 arg5, s32 arg6 )
 {
     btlEffectEntry_t entries[16];
-    UnkFileSlot_800D2FB0    *slot = &D_800D2FB0->unk_2C[0].unk_8C[3];
+    UnkFileSlot_800D2FB0    *slot = &btlFile->unk_2C[0].unk_8C[3];
     s32                     size;
     s32                     depth;
     s32                     i;
@@ -2375,8 +2375,8 @@ s32 func_800A25B0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
         if ( k >= 0 ) {
             effect = &btlEffects[k];
             effect->timer = i * 4;
-            D_8012D3F0[k].unk_0 = unit;
-            D_8012D3F0[k].unk_8 = arg2;
+            btlEffectArgs[k].unit = unit;
+            btlEffectArgs[k].flags = arg2;
             sound = 9;
         }
     }
@@ -2634,7 +2634,7 @@ s32 func_800A2F24( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     if ( i >= 0 ) {
         effect = &btlEffects[i];
         effect->timer = 16;
-        D_8012D3F0[i].unk_0 = target;
+        btlEffectArgs[i].unit = target;
     }
     return 0;
 }
@@ -2738,8 +2738,8 @@ s32 func_800A32A4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     if ( i >= 0 ) {
         effect = &btlEffects[i];
         effect->timer = 0;
-        D_8012D3F0[i].unk_0 = unit;
-        D_8012D3F0[i].unk_4 = target;
+        btlEffectArgs[i].unit = unit;
+        btlEffectArgs[i].target = target;
     }
 }
 
@@ -2765,8 +2765,8 @@ s32 func_800A33B0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     if ( i >= 0 ) {
         effect = &btlEffects[i];
         effect->timer = 12;
-        D_8012D3F0[i].unk_0 = unit;
-        D_8012D3F0[i].unk_4 = target;
+        btlEffectArgs[i].unit = unit;
+        btlEffectArgs[i].target = target;
     }
     return 0;
 }
@@ -2807,8 +2807,8 @@ s32 func_800A3514( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     if ( i >= 0 ) {
         effect = &btlEffects[i];
         effect->timer = 0;
-        D_8012D3F0[i].unk_0 = unit;
-        D_8012D3F0[i].unk_4 = target;
+        btlEffectArgs[i].unit = unit;
+        btlEffectArgs[i].target = target;
     }
 }
 
@@ -2875,7 +2875,7 @@ void func_800A3620( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
         }
     }
 }
@@ -2932,7 +2932,7 @@ void func_800A385C( btlEffectEntry_t *entry, VECTOR pos, s32 far, s32 spread )
 func_800A39A4
 
 The handler of the effects of kind 101: after the timer, on its first step it shows each entry
-around the first entry's start (func_800A385C; by fours when the record's D_8012D3F0 word
+around the first entry's start (func_800A385C; by fours when the record's btlEffectArgs word
 unk_8 is below 16), the models at three times their size with a random frame, each starting
 one frame after the one before; with unk_8 2 the unit's object takes func_800892C4. Then it turns
 the models (the faster the less time is left), shrinks them and moves the entries, freeing the
@@ -2953,7 +2953,7 @@ void func_800A39A4( btlCtx_t *ctx, btlEffect_t *rec )
     s32                     live;
     s32                     frame;
 
-    arg = D_8012D3F0[rec - btlEffects].unk_8;
+    arg = btlEffectArgs[rec - btlEffects].flags;
     if ( rec->step == 1 ) {
         if ( rec->timer != 0 ) {
             rec->timer--;
@@ -2993,7 +2993,7 @@ void func_800A39A4( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( arg == 2 ) {
             // RULE-EXCEPTION: R25, a callee without a parameter list (5BA18.h)
-            func_800892C4( func_80071AAC( D_8012D3F0[rec - btlEffects].unk_0 ) );
+            func_800892C4( func_80071AAC( btlEffectArgs[rec - btlEffects].unit ) );
         }
         return;
     }
@@ -3049,7 +3049,7 @@ void func_800A39A4( btlCtx_t *ctx, btlEffect_t *rec )
     }
     if ( arg < 16 ) {
         // RULE-EXCEPTION: R25, a callee without a parameter list (5BA18.h)
-        unitObj = func_80071AAC( D_8012D3F0[rec - btlEffects].unk_0 );
+        unitObj = func_80071AAC( btlEffectArgs[rec - btlEffects].unit );
         if ( unitObj->view.scale.vx > 0 ) {
             live++;
             if ( ( unitObj->view.scale.vy -= 0x80 ) <= 0 ) {
@@ -3065,7 +3065,7 @@ void func_800A39A4( btlCtx_t *ctx, btlEffect_t *rec )
     }
     if ( !live ) {
         rec->step = 0;
-        D_800D3034--;
+        btlEffectsLeft--;
     }
 }
 
@@ -3150,7 +3150,7 @@ void func_800A3FEC( btlCtx_t *ctx, btlEffect_t *rec )
     }
     if ( !live ) {
         rec->step = 0;
-        D_800D3034--;
+        btlEffectsLeft--;
     }
 }
 
@@ -3261,7 +3261,7 @@ void func_800A43C8( btlCtx_t *ctx, btlEffect_t *rec )
     }
     if ( !live ) {
         rec->step = 0;
-        D_800D3034--;
+        btlEffectsLeft--;
         func_800A189C( rec );
     }
 }
@@ -3273,7 +3273,7 @@ func_800A4794
 Effect handler: step 1 shows the entries' objects (kind unk_1, 1) on a circle around the first
 entry (Btl_CircleMoveXZ), evenly spaced from a quarter turn, and sets the colours; later steps turn
 each shown object further round, with a trail of func_800A1BB0 (kind unk_6), until it has gone
-once round; when none is left the record ends, takes one from D_800D3034, is freed
+once round; when none is left the record ends, takes one from btlEffectsLeft, is freed
 (func_800A189C) and the colours go back. While the record runs, the camera looks at the first
 entry's place
 ================
@@ -3331,7 +3331,7 @@ void func_800A4794( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
             func_800A189C( rec );
             func_800889E8( ctx, 0x20, 6 );
             Btl_ReturnLight( ctx, 0x20 );
@@ -3350,7 +3350,7 @@ colour: the first at its place on the ground, the others hidden and scattered at
 it (x -0x40..0x3F, y up to 0x3F higher, z 0..0x7F, in << 9 units) with a delay of their index and
 4..11 << 10 frames. Then each model waits out its delay and shows; all but the first fall by
 unk_4.unk_4 a frame; the colours fade by the record's step unk_6: up to 0x80 (step 2), then,
-with the step negated, down to 0 (step 3), when the record ends and takes one from D_800D3034.
+with the step negated, down to 0 (step 3), when the record ends and takes one from btlEffectsLeft.
 The template of cdgd06 func_8017D0B4
 ================
 */
@@ -3445,7 +3445,7 @@ s32 func_800A4AA8( btlCtx_t *ctx, btlEffect_t *rec )
                 rec->timer *= -1;
             } else {
                 rec->step = 0;
-                D_800D3034--;
+                btlEffectsLeft--;
             }
         }
         break;
@@ -3464,7 +3464,7 @@ a frame down to height -0x1400. Once it is down, a model shakes by up to 7 units
 an object plays (anim.shown). When the timer runs out each model is dropped and leaves effect
 0x64 (one entry of kind 0x42 at its place), each object is dropped; until then the objects
 move round their circle, their scale flickering between 0x2000 and 0x1000 every two frames. The
-record ends when no entry is left, and takes one from D_800D3034
+record ends when no entry is left, and takes one from btlEffectsLeft
 ================
 */
 void func_800A4EB4( btlCtx_t *ctx, btlEffect_t *rec )
@@ -3581,7 +3581,7 @@ void func_800A4EB4( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
         }
     }
 }
@@ -3709,7 +3709,7 @@ void func_800A52C4( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
         }
         break;
     }
@@ -3723,7 +3723,7 @@ Effect handler: shows the model of each entry in use (Btl_SetModel, flags 0x1, 0
 colour slot 2) at its place at scale (0x1800, 0x1000, 0x1800), turned half a turn about y, in
 the record's colour; then fades the colours by the record's step unk_6: up to 0x80 (step 2),
 then, with the step negated, down to 0 (step 3), when the record ends, takes one from
-D_800D3034 and, without a unit of its own, hits the record's target (func_800A2470)
+btlEffectsLeft and, without a unit of its own, hits the record's target (func_800A2470)
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -3802,9 +3802,9 @@ s32 func_800A5730( btlCtx_t *ctx, btlEffect_t *rec )
                 rec->timer *= -1;
             } else {
                 rec->step = 0;
-                D_800D3034--;
-                if ( D_8012D3F0[rec - btlEffects].unk_0 == NULL ) {
-                    func_800A2470( ctx, D_8012D3F0[rec - btlEffects].unk_4, 2, 2, 10 );
+                btlEffectsLeft--;
+                if ( btlEffectArgs[rec - btlEffects].unit == NULL ) {
+                    func_800A2470( ctx, btlEffectArgs[rec - btlEffects].target, 2, 2, 10 );
                 }
             }
         }
@@ -3821,7 +3821,7 @@ record moves on and each entry with an object shows it (kind unk_1, 1) as a 32-f
 colour D_800D2B20 starts at 0x20. Step 2: each object steps and places its move, shows
 func_800A1BB0's kind 0, 0x67 at its place every other frame, and when its frames run out plays
 sound 9 and hits the record's target (func_800A2194, func_800A1C3C); when none is left the
-record ends, takes one from D_800D3034, is freed (func_800A189C) and the colours go back. After
+record ends, takes one from btlEffectsLeft, is freed (func_800A189C) and the colours go back. After
 either step, while the record runs, the camera looks at the first entry's place
 ================
 */
@@ -3875,15 +3875,15 @@ void func_800A5AC4( btlCtx_t *ctx, btlEffect_t *rec )
                     live++;
                 } else {
                     func_800641E0( 9 );
-                    func_800A2194( ctx, D_8012D3F0[rec - btlEffects].unk_4, 0x10, 3, 4, 0x68, 0x68 );
-                    func_800A1C3C( ctx, D_8012D3F0[rec - btlEffects].unk_4,
-                                   D_8012D3F0[rec - btlEffects].unk_0 );
+                    func_800A2194( ctx, btlEffectArgs[rec - btlEffects].target, 0x10, 3, 4, 0x68, 0x68 );
+                    func_800A1C3C( ctx, btlEffectArgs[rec - btlEffects].target,
+                                   btlEffectArgs[rec - btlEffects].unit );
                 }
             }
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
             func_800A189C( rec );
             func_800889E8( ctx, 0x20, 6 );
             Btl_ReturnLight( ctx, 0x20 );
@@ -3904,7 +3904,7 @@ unit's unk_0) through the buffer at 0x8017C000 (rows 0 and 1 saved, rows 2 and 3
 rows). Step 1 saves the rows (StoreImage). Step 2 moves each colour's r, g and b by the timer
 (unk_6, +2 a frame) toward 0x1F minus itself until 0x20, with func_800A25B0 every 8. Step 3
 fades the complement to black by half the timer (+1 a frame); past 0x3D the record ends, takes
-one from D_800D3034, fades the screen (func_8002DC34) and clears the unit's scale. The
+one from btlEffectsLeft, fades the screen (func_8002DC34) and clears the unit's scale. The
 template of cdef05 func_8018087C
 ================
 */
@@ -3932,7 +3932,7 @@ s32 func_800A5EAC( btlCtx_t *ctx, btlEffect_t *rec )
     area = D_800C8DEC;
     pa = &area;
     DrawSync( 0 );
-    unit = D_8012D3F0[rec - btlEffects].unk_4;
+    unit = btlEffectArgs[rec - btlEffects].target;
     pa->unk_6 += unit->slot;
     switch ( rec->step ) {
     case 1:
@@ -4017,7 +4017,7 @@ s32 func_800A5EAC( btlCtx_t *ctx, btlEffect_t *rec )
         rec->timer++;
         if ( ( rec->timer >> 1 ) > 0x1E ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
             func_8002DC34( 0x64, 0x64, 0x64, 0, 0, 0, 1, -1 );
             obj = func_80071AAC( unit );
             obj->view.scale.vx = obj->view.scale.vy = obj->view.scale.vz = 0;

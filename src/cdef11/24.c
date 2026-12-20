@@ -35,7 +35,7 @@ s32 func_8017C024( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     }
     id = func_800A1C6C( ctx, 0x2BC, 2, entries );
     if ( id >= 0 ) {
-        D_8012D3F0[id].unk_4 = target;
+        btlEffectArgs[id].target = target;
     }
     func_800641E0( 0x1A );
     return 0;
@@ -85,8 +85,8 @@ s32 func_8017C208( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     }
     id = func_800A1C6C( ctx, 0x2BE, 16, entries );
     if ( id >= 0 ) {
-        D_8012D3F0[id].unk_0 = unit;
-        D_8012D3F0[id].unk_4 = target;
+        btlEffectArgs[id].unit = unit;
+        btlEffectArgs[id].target = target;
     }
 }
 
@@ -107,7 +107,7 @@ s32 func_8017C34C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.move.left = 0x40;
     id = func_800A1C6C( ctx, 0x2BF, 1, &entry );
     if ( id >= 0 ) {
-        D_8012D3F0[id].unk_4 = target;
+        btlEffectArgs[id].target = target;
     }
     return 0;
 }
@@ -138,7 +138,7 @@ s32 func_8017C3BC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     if ( id >= 0 ) {
         effect = &btlEffects[id];
         effect->timer = func_80071B0C( func_80071B00( target ) ) / 256 + 0x14;
-        D_8012D3F0[id].unk_0 = target;
+        btlEffectArgs[id].unit = target;
     }
     func_800641E0( 5 );
     return 0;
@@ -154,7 +154,7 @@ func_8017C508
 Effect handler, as cdef12 func_8017CE3C (models flagged unk_2 = 2; objects show kind 0x70): as
 cdef05 func_8017DEB0, but a model that has shrunk to 0 only goes. Each step ends with the camera
 on the first entry's place, unless step 2 found nothing left: then the screen fades
-(func_8002DC34), the record ends, takes one from D_800D3034, is freed and the colours go back
+(func_8002DC34), the record ends, takes one from btlEffectsLeft, is freed and the colours go back
 ================
 */
 void func_8017C508( btlCtx_t *ctx, btlEffect_t *rec )
@@ -190,7 +190,7 @@ void func_8017C508( btlCtx_t *ctx, btlEffect_t *rec )
                     angle = func_8006C6A0( entry->move.from.vz, entry->move.from.vx,
                                            entry->move.to.vz, entry->move.to.vx );
                     model->view.rot.vy = angle;
-                    if ( D_8012D3F0[rec - btlEffects].unk_4->chr ) {
+                    if ( btlEffectArgs[rec - btlEffects].target->chr ) {
                         model->view.rot.vy = angle + 0x800;
                     }
                     model->view.rot.vx = func_8006C7B8( entry->move.from.vy,
@@ -256,7 +256,7 @@ void func_8017C508( btlCtx_t *ctx, btlEffect_t *rec )
         if ( !live ) {
             func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
             func_800A189C( rec );
             func_800889E8( ctx, 0x20, 6 );
             Btl_ReturnLight( ctx, 0x20 );
@@ -279,7 +279,7 @@ a frame down to height -0x1400. Once it is down, a model shakes by up to 7 units
 an object plays (anim.shown). When the timer runs out each model is dropped and leaves effect
 0x64 (one entry of kind 0x42 at its place), each object is dropped; until then the objects
 move round their circle, their scale flickering between 0x2000 and 0x1000 every two frames. The
-record ends when no entry is left, and takes one from D_800D3034
+record ends when no entry is left, and takes one from btlEffectsLeft
 ================
 */
 void func_8017CA8C( btlCtx_t *ctx, btlEffect_t *rec )
@@ -396,7 +396,7 @@ void func_8017CA8C( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
         }
     }
 }
@@ -409,7 +409,7 @@ Effect handler. Step 1: shows each entry's model (flags 0x1, 0x4, model 0) place
 0x3000, as a 0x20-frame move with 0x20 + i * 4 frames left. Step 2: each entry counts down to
 0x20, then (after func_800A1C3C on the record's target from its unit at 0x20) moves
 (Btl_StepMove) and places its model, turned at random; it is dropped when its frames run
-out. The record ends when no entry is left, and takes one from D_800D3034
+out. The record ends when no entry is left, and takes one from btlEffectsLeft
 ================
 */
 void func_8017CE9C( btlCtx_t *ctx, btlEffect_t *rec )
@@ -447,8 +447,8 @@ void func_8017CE9C( btlCtx_t *ctx, btlEffect_t *rec )
                 move = &entry->move;
                 if ( move->left != 0 ) {
                     if ( move->left == 0x20 ) {
-                        func_800A1C3C( ctx, D_8012D3F0[rec - btlEffects].unk_4,
-                                       D_8012D3F0[rec - btlEffects].unk_0 );
+                        func_800A1C3C( ctx, btlEffectArgs[rec - btlEffects].target,
+                                       btlEffectArgs[rec - btlEffects].unit );
                     }
                     if ( move->left <= 0x20 ) {
                         Btl_StepMove( move );
@@ -470,7 +470,7 @@ void func_8017CE9C( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
         }
         break;
     }
@@ -483,7 +483,7 @@ func_8017D188
 Effect handler. Step 1: for each entry that func_800A1778 finds no model for, colours the
 record target's func_80071AAC object (identity colour matrix, grey 0x40) on its first frame
 (64 frames left), then counts it down and drops the colour when it runs out; the record ends
-when no entry is left, takes one from D_800D3034 and is freed (func_800A189C). cdef08's
+when no entry is left, takes one from btlEffectsLeft and is freed (func_800A189C). cdef08's
 func_8017F0AC is this function
 ================
 */
@@ -503,7 +503,7 @@ void func_8017D188( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
-                target = func_80071AAC( D_8012D3F0[rec - btlEffects].unk_4 );
+                target = func_80071AAC( btlEffectArgs[rec - btlEffects].target );
                 if ( entry->move.left == 0x40 ) {
                     func_800890F8( target, colours, colour );
                 }
@@ -517,7 +517,7 @@ void func_8017D188( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
             func_800A189C( rec );
         }
     }
@@ -532,13 +532,13 @@ rec->unk_6 around its place, a turn split evenly between the entries from a rand
 colours the unit's func_80071AAC object (func_800892C4) and sets D_8017D728 to its height
 step. Step 2: each obj spirals in by 2 a frame, swaying up and down, until its radius runs
 out; while the last one is still in its outer half the object sinks by D_8017D728. When no
-entry is left, drops the colour, ends the record, takes one from D_800D3034 and frees it
+entry is left, drops the colour, ends the record, takes one from btlEffectsLeft and frees it
 (func_800A189C)
 ================
 */
 void func_8017D394( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    btlObj_t                *target = func_80071AAC( D_8012D3F0[rec - btlEffects].unk_0 );
+    btlObj_t                *target = func_80071AAC( btlEffectArgs[rec - btlEffects].unit );
     btlEffectEntry_t *entry;
     btlModel_t              *model;
     btlAnimObj_t            *obj;
@@ -591,7 +591,7 @@ void func_8017D394( btlCtx_t *ctx, btlEffect_t *rec )
         if ( !n ) {
             func_80089394( target );
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
             func_800A189C( rec );
         }
         break;

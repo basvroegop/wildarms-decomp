@@ -9,18 +9,19 @@
 #include "main/menu_window.h"
 #include "main/13CAC.h"          // lineF5_t, setLineF5
 
-// the 0x14-byte records at 0x8012D3F0, one per effect record of btlEffects (a .bss common,
-// owner open; placeholder names, R7)
+// An effect's arguments (0x14 bytes; invented names, R7): btlEffectArgs[i] belongs to effect
+// record i of btlEffects (a .bss common, owner open). The spawners fill it (8CCB8, the overlays'
+// func_8017C070), the effect handlers read it
 typedef struct {
-    btlUnit_t           *unk_0;     /* the unit the effect comes from */
-    btlUnit_t           *unk_4;     /* its target */
-    s32                 unk_8;
-    s32                 unk_C;      /* read as a word by the battle overlays */
-    s32                 unk_10;     /* a word: every battle-overlay access is lw/sw (cdef04,
+    btlUnit_t           *unit;      /* the unit the effect comes from */
+    btlUnit_t           *target;    /* its target */
+    s32                 flags;      /* the spawn flags (btlSpawn_t.flags in the overlays) */
+    s32                 arg;        /* read as a word by the battle overlays */
+    s32                 arg2;       /* a word: every battle-overlay access is lw/sw (cdef04,
                                        cdef06, cdef08, cdef09); main does not touch it */
-} UnkEffectArg_8012D3F0;
+} btlEffectArg_t;
 
-extern UnkEffectArg_8012D3F0 D_8012D3F0[32];
+extern btlEffectArg_t btlEffectArgs[32];
 
 // the handlers of the kinds of party unit 0's command (D_800CA690): kind, its list slot i, the
 // target's group and slot, n tries.

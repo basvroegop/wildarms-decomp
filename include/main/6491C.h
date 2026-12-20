@@ -75,6 +75,6 @@ extern u32 D_800C9044[8];
 extern u8 D_800C9064[67];
 
 // read only by this unit's C so far (owners open: .sbss commons)
-extern s32 D_800D2EB0;              // btlLines records the parts use
+extern s32 btlLinesUsed;            // btlLines records the parts use
 
 #endif /* MAIN_6491C_H */

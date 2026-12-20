@@ -90,8 +90,8 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         break;
     case 5:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             func_8002DC34( 0, 0, 0, 0xFF, 0xFF, 0xFF, 1, 4 );
             unit->step++;
             func_800637F4();
@@ -271,7 +271,7 @@ Effect handler. Step 1: the record moves on and each entry with an object shows 
 1) at its place, for 40 frames. Step 2 waits out the record's unk_6. Step 3: unk_6 counts up;
 each object steps its move and bobs above it by rsin( unk_6 * 51 ) / 10 (in 1/256 units) until
 its frames run out, then goes and starts func_8017CA14 at its place (height 0). When nothing is
-left the record ends and takes one from D_800D3034
+left the record ends and takes one from btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -330,7 +330,7 @@ s32 func_8017C79C( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
         }
         break;
     }
@@ -372,7 +372,7 @@ func_8017CA9C
 Effect handler: shows the model of each entry in use at scale 0 and the record's colour; then
 grows the models, each after its delay unk_4.unk_0, lowering all but the first, and fades
 their colours by the record's step unk_6: up to 0x80 (step 2), then, with the step negated,
-down to 0 (step 3), when the record ends and takes one from D_800D3034
+down to 0 (step 3), when the record ends and takes one from btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -460,7 +460,7 @@ s32 func_8017CA9C( btlCtx_t *ctx, btlEffect_t *rec )
                 rec->timer *= -1;
             } else {
                 rec->step = 0;
-                D_800D3034--;
+                btlEffectsLeft--;
             }
         }
         break;
@@ -513,7 +513,7 @@ angle i * 0x1000 / n and the first entry's unk_4.unk_1C.vz. Then every frame eac
 2 widens each model by 0x100 a frame while its vz grows by 4 up to the first entry's
 unk_4.unk_8, step 3 waits out the record's unk_6, step 4 narrows them again and drops them once
 vz is down to 0. When no entry is left in a step, the next one starts; after step 4 the record
-ends and takes one from D_800D3034
+ends and takes one from btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -594,7 +594,7 @@ s32 func_8017CF40( btlCtx_t *ctx, btlEffect_t *rec )
         if ( !live ) {
             if ( ++rec->step >= 5 ) {
                 rec->step = 0;
-                D_800D3034--;
+                btlEffectsLeft--;
             }
         }
         break;
@@ -644,7 +644,7 @@ Effect handler. Step 1: the record moves on and each entry with an object shows 
 circle while it rises by 0x300 a frame and its scale (anim.scale x and y) shrinks by 0x80;
 the angle moves by unk_4.unk_4 and the radius narrows by 2 down to 0. An object goes once its
 scale y is 0 or it has risen above 0. When nothing is left the record ends and takes one from
-D_800D3034
+btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -710,7 +710,7 @@ s32 func_8017D3BC( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
         }
         break;
     }

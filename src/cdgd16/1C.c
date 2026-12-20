@@ -90,8 +90,8 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         break;
     case 5:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             func_8002DC34( 0, 0, 0, 0xFF, 0xFF, 0xFF, 1, 4 );
             unit->step++;
             func_800637F4();
@@ -343,7 +343,7 @@ Effect handler. Step 1: waits out the record's timer, then shows each entry's ob
 unk_1, 0) spread around the first entry's place (func_800A385C, by i & 3), after a delay of
 i * 2 + 1 frames, moving over 16 frames (8 for every fourth). Step 2: counts each delay down
 and shows the obj (1) when it runs out, then steps its move until the obj is done and drops
-it; the record ends when no entry is left, and takes one from D_800D3034, running
+it; the record ends when no entry is left, and takes one from btlEffectsLeft, running
 func_8017CF28 when none is left (cdgd05's func_8017CFEC otherwise)
 ================
 */
@@ -403,8 +403,8 @@ void func_8017C838( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            if ( --D_800D3034 <= 0 ) {
-                D_800D3034 = 0;
+            if ( --btlEffectsLeft <= 0 ) {
+                btlEffectsLeft = 0;
                 func_8017CF28( ctx );
             }
         }
@@ -447,7 +447,7 @@ func_8017CB94
 Effect handler: shows the model of each entry in use at scale 0 and the record's colour; then
 grows the models, each after its delay unk_4.unk_0, lowering all but the first, and fades
 their colours by the record's step unk_6: up to 0x80 (step 2), then, with the step negated,
-down to 0 (step 3), when the record ends and takes one from D_800D3034
+down to 0 (step 3), when the record ends and takes one from btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -535,7 +535,7 @@ s32 func_8017CB94( btlCtx_t *ctx, btlEffect_t *rec )
                 rec->timer *= -1;
             } else {
                 rec->step = 0;
-                D_800D3034--;
+                btlEffectsLeft--;
             }
         }
         break;
@@ -584,7 +584,7 @@ same angle about all three axes), grey 4; an entry with an object places it at s
 an entry counts down its delay unk_4.unk_8, and an object shows (kind unk_1, 1) when it runs
 out; then each entry steps its move: a model turns by 0x80 a frame and brightens by 4 up to
 0x80, an object grows by 0x200 a frame up to 0x1000; either goes when its frames run out. When
-nothing is left the record ends and takes one from D_800D3034
+nothing is left the record ends and takes one from btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -683,7 +683,7 @@ s32 func_8017D044( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
         }
         break;
     }

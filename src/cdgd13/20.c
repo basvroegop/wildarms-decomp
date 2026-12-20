@@ -74,10 +74,10 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
     case 4:
         if ( unit->step == 4 ) {
-            if ( D_800D3034 > 0 ) {
+            if ( btlEffectsLeft > 0 ) {
                 break;
             }
-            D_800D3034 = 0;
+            btlEffectsLeft = 0;
             func_8006DCEC( ctx, 0xB, 0 );
             func_8017C6F0( ctx, obj );
             unit->step++;
@@ -93,8 +93,8 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 obj->view.scale.vz -= 0x80;
             }
         }
-        if ( ( obj->anim.flags & 0x1 ) && D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( ( obj->anim.flags & 0x1 ) && btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             if ( D_8017DE28[D_8017DE80][unit->step - 1] >= 0 ) {
                 func_8006DCA0( ctx, 0xB, D_8017DE28[D_8017DE80][unit->step - 1], 4 );
                 if ( D_8017DE28[D_8017DE80][unit->step - 1] == 0 ) {
@@ -109,8 +109,8 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         break;
     case 6:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             func_8002DC34( 0, 0, 0, 0xFF, 0xFF, 0xFF, 1, 4 );
             unit->step++;
             func_800637F4();
@@ -314,7 +314,7 @@ a quarter) at scale 0x6000, 0x6000, 0, over 4 frames; an entry without one shows
 stays at the place before the step and stretches to half the length of the step (from its
 start's height, Btl_MoveLength); once its frames are out it shrinks by 0x400 a frame and goes at
 0. Each object steps and shows func_800A1BB0's kind 0, 0x7A at its place every fourth frame until
-its frames run out. When nothing is left the record ends, takes one from D_800D3034 and is freed
+its frames run out. When nothing is left the record ends, takes one from btlEffectsLeft and is freed
 ================
 */
 void func_8017C8B4( btlCtx_t *ctx, btlEffect_t *rec )
@@ -409,7 +409,7 @@ void func_8017C8B4( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
             func_800A189C( rec );
         }
         break;
@@ -446,8 +446,8 @@ s32 func_8017CD24( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         }
         id = func_800A1C6C( ctx, 0x5EF, 10, entries );
         if ( id >= 0 ) {
-            D_8012D3F0[id].unk_0 = unit;
-            D_8012D3F0[id].unk_4 = target;
+            btlEffectArgs[id].unit = unit;
+            btlEffectArgs[id].target = target;
         }
     }
     return 0;
@@ -479,7 +479,7 @@ s32 func_8017CE84( btlCtx_t *ctx, VECTOR *pos )
         if ( id >= 0 ) {
             effect = &btlEffects[id];
             effect->timer = i * 4;
-            D_8012D3F0[id].unk_8 = 0x10;
+            btlEffectArgs[id].flags = 0x10;
         }
     }
     return 0;
@@ -496,7 +496,7 @@ delay unk_4.unk_8, then steps its move, turns by 0x80 a frame and brightens by 4
 showing func_800A1BB0's kind 0, 0x50 at its place every fourth frame; once its frames run out
 the model goes and the entry starts func_8017CE84 and func_8017D34C (delay 5) there. Each frame
 of step 2 raises the colour by 0x80 up to 0x4000 and sets it (func_80088870); when nothing is
-left the record ends and takes one from D_800D3034
+left the record ends and takes one from btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -581,7 +581,7 @@ s32 func_8017CF70( btlCtx_t *ctx, btlEffect_t *rec )
         func_80088870( ctx, D_8017DE84.vx, D_8017DE84.vy, D_8017DE84.vz, 0, 0, 2 );
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
         }
         break;
     }
@@ -626,7 +626,7 @@ Effect handler: waits out the record's timer, then shows the model of each entry
 six times scale (in colour slot unk_4.unk_4 unless it is negative) and a random turn, spread
 around the first entry's place (func_800A385C), as a 20-frame move to twice its end point.
 After that it spins the models a little faster each frame and shrinks them to nothing over 20
-frames; the record ends when no model is left, and takes one from D_800D3034 (as cdgd01's
+frames; the record ends when no model is left, and takes one from btlEffectsLeft (as cdgd01's
 func_8017CFA4)
 ================
 */
@@ -700,7 +700,7 @@ void func_8017D444( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
         }
     }
 }
@@ -710,7 +710,7 @@ void func_8017D444( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017D880
 
 Starts effect 0x623 four times on target, four frames apart: 16 entries of kind 0x53 at pos,
-raised by 0x96 and moved 0x8C forward; the records' D_8012D3F0 word unk_C is 4
+raised by 0x96 and moved 0x8C forward; the records' btlEffectArgs word unk_C is 4
 ================
 */
 s32 func_8017D880( btlCtx_t *ctx, btlUnit_t *target, VECTOR *pos )
@@ -732,8 +732,8 @@ s32 func_8017D880( btlCtx_t *ctx, btlUnit_t *target, VECTOR *pos )
         if ( id >= 0 ) {
             effect = &btlEffects[id];
             effect->timer = i * 4;
-            D_8012D3F0[id].unk_C = 4;
-            D_8012D3F0[id].unk_4 = target;
+            btlEffectArgs[id].arg = 4;
+            btlEffectArgs[id].target = target;
         }
     }
     return 0;
@@ -745,11 +745,11 @@ func_8017D9A0
 
 Effect handler. Step 1, after the record's delay: the record moves on; an entry with a model
 turns it on (Btl_SetModel, flag 0x1) and places it, one with an object shows it (kind unk_1, 1)
-at the record's D_8012D3F0 size unk_C and moves it from its place to a random point up to 7
+at the record's btlEffectArgs size unk_C and moves it from its place to a random point up to 7
 units off on each axis, times the entry's number, in 12..43 frames (as cdef06's
 func_8017CF60). Step 2: the models go when the record's timer runs out; each object moves and
 shrinks with its frames left and goes once its move ends; the record ends when nothing is
-left, and once D_800D3034 runs out it starts func_8017C72C from the first entry's start
+left, and once btlEffectsLeft runs out it starts func_8017C72C from the first entry's start
 ================
 */
 void func_8017D9A0( btlCtx_t *ctx, btlEffect_t *rec )
@@ -785,7 +785,7 @@ void func_8017D9A0( btlCtx_t *ctx, btlEffect_t *rec )
                 } else {
                     func_800A17F0( entry, obj, entry->unk_1, 1 );
                     obj->anim.scale.vx = obj->anim.scale.vy =
-                        D_8012D3F0[rec - btlEffects].unk_C << 12;
+                        btlEffectArgs[rec - btlEffects].arg << 12;
 
                     r = rand();
                     m = r & 7;
@@ -843,7 +843,7 @@ void func_8017D9A0( btlCtx_t *ctx, btlEffect_t *rec )
                     }
                 } else if ( obj->flags ) {
                     obj->anim.scale.vx = obj->anim.scale.vy =
-                        D_8012D3F0[rec - btlEffects].unk_C *
+                        btlEffectArgs[rec - btlEffects].arg *
                             ( entry->move.left << 12 ) / entry->move.frames;
                     more = Btl_StepMove( &entry->move );
                     Btl_PlaceView( &entry->move, &obj->view );
@@ -858,9 +858,9 @@ void func_8017D9A0( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !n ) {
             rec->step = 0;
-            if ( --D_800D3034 <= 0 ) {
-                D_800D3034 = 0;
-                func_8017C72C( ctx, D_8012D3F0[rec - btlEffects].unk_4,
+            if ( --btlEffectsLeft <= 0 ) {
+                btlEffectsLeft = 0;
+                func_8017C72C( ctx, btlEffectArgs[rec - btlEffects].target,
                                &rec->entries[0].move.pos );
             }
         }

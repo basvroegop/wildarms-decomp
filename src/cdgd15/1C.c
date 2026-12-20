@@ -84,8 +84,8 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         break;
     case 5:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             func_8002DC34( 0, 0, 0, 0xFF, 0xFF, 0xFF, 1, 4 );
             unit->step++;
             func_800637F4();
@@ -223,8 +223,8 @@ s32 func_8017C4FC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
         }
         id = func_800A1C6C( ctx, 0x609, 1, entries );
         if ( id >= 0 ) {
-            D_8012D3F0[id].unk_0 = unit;
-            D_8012D3F0[id].unk_4 = target;
+            btlEffectArgs[id].unit = unit;
+            btlEffectArgs[id].target = target;
         }
     }
     return 0;
@@ -240,7 +240,7 @@ func_8006C7B8 less a quarter), 0x20 wide and flat. Step 2: while its frames run,
 steps its move but stays at the place before the step and stretches to a fifth of the length of
 the step (from its start's height, Btl_MoveLength); then it widens by 0x200 a frame while
 unk_6C[2], then [1], then [0] count down by 0x10 a frame, and goes. Each model's height shrinks
-by 0x200 a frame down to 0. When nothing is left the record ends and takes one from D_800D3034
+by 0x200 a frame down to 0. When nothing is left the record ends and takes one from btlEffectsLeft
 ================
 */
 void func_8017C65C( btlCtx_t *ctx, btlEffect_t *rec )
@@ -327,7 +327,7 @@ void func_8017C65C( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
         }
         break;
     }
@@ -370,7 +370,7 @@ Effect handler: shows the model of each entry in use at scale 0, coloured (0, un
 the record's unk_6; then grows the models and turns them by 0x40 a frame, each after its delay
 unk_4.unk_0, lowering all but the first, and fades their colours by the record's step unk_6: up
 to 0x80 (step 2), then, with the step negated, down to 0 (step 3), when the record ends and
-takes one from D_800D3034
+takes one from btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -461,7 +461,7 @@ s32 func_8017CB10( btlCtx_t *ctx, btlEffect_t *rec )
                 rec->timer *= -1;
             } else {
                 rec->step = 0;
-                D_800D3034--;
+                btlEffectsLeft--;
             }
         }
         break;
@@ -505,7 +505,7 @@ func_8017CF58
 Effect handler: while its timer runs, on every other frame starts func_8017D0C0 at a random
 place around the first entry's start (x and z within its spread unk_4.unk_4, which then grows
 by 0x20); then, with D_8017D904 set, it starts func_8017CA80 at that start, and the record
-ends and takes one from D_800D3034
+ends and takes one from btlEffectsLeft
 ================
 */
 void func_8017CF58( btlCtx_t *ctx, btlEffect_t *rec )
@@ -530,7 +530,7 @@ void func_8017CF58( btlCtx_t *ctx, btlEffect_t *rec )
             func_8017CA80( ctx, &move->from );
         }
         rec->step = 0;
-        D_800D3034--;
+        btlEffectsLeft--;
     }
 }
 
@@ -560,7 +560,7 @@ func_8017D114
 Effect handler. Step 1: shows each entry's model, placed, at height scale 0x2000, coloured
 from D_8017D8E4 at random. Step 2: places each model, turned to a random y angle, shrinking
 by 0x400 a frame in x and z until it is gone, then drops it; the record ends when no entry
-is left, and takes one from D_800D3034
+is left, and takes one from btlEffectsLeft
 ================
 */
 void func_8017D114( btlCtx_t *ctx, btlEffect_t *rec )
@@ -612,7 +612,7 @@ void func_8017D114( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
         }
         break;
     }
@@ -623,7 +623,7 @@ void func_8017D114( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017D360
 
 Starts effect 0x60D four times, four frames apart: 16 entries of kind 0x4E at pos, raised by
-0x8C and moved 0xC8 back (in 1/256 units); the records' D_8012D3F0 word unk_C is 4
+0x8C and moved 0xC8 back (in 1/256 units); the records' btlEffectArgs word unk_C is 4
 ================
 */
 s32 func_8017D360( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
@@ -646,7 +646,7 @@ s32 func_8017D360( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
         if ( id >= 0 ) {
             effect = &btlEffects[id];
             effect->timer = i * 4;
-            D_8012D3F0[id].unk_C = 4;
+            btlEffectArgs[id].arg = 4;
         }
     }
     return 0;
@@ -658,11 +658,11 @@ func_8017D46C
 
 Effect handler. Step 1, after the record's delay: the record moves on; an entry with a model
 turns it on (Btl_SetModel, flag 0x1) and places it, one with an object shows it (kind unk_1, 1)
-at the record's D_8012D3F0 size unk_C and moves it from its place to a random point up to 7
+at the record's btlEffectArgs size unk_C and moves it from its place to a random point up to 7
 units off on each axis, times the entry's number, in 12..43 frames (as cdef06's
 func_8017CF60). Step 2: the models go when the record's timer runs out; each object moves and
 shrinks with its frames left and goes once its move ends; the record ends when nothing is
-left, and takes one from D_800D3034 (cdgd13's func_8017D9A0 without its closing effect)
+left, and takes one from btlEffectsLeft (cdgd13's func_8017D9A0 without its closing effect)
 ================
 */
 void func_8017D46C( btlCtx_t *ctx, btlEffect_t *rec )
@@ -698,7 +698,7 @@ void func_8017D46C( btlCtx_t *ctx, btlEffect_t *rec )
                 } else {
                     func_800A17F0( entry, obj, entry->unk_1, 1 );
                     obj->anim.scale.vx = obj->anim.scale.vy =
-                        D_8012D3F0[rec - btlEffects].unk_C << 12;
+                        btlEffectArgs[rec - btlEffects].arg << 12;
 
                     r = rand();
                     m = r & 7;
@@ -756,7 +756,7 @@ void func_8017D46C( btlCtx_t *ctx, btlEffect_t *rec )
                     }
                 } else if ( obj->flags ) {
                     obj->anim.scale.vx = obj->anim.scale.vy =
-                        D_8012D3F0[rec - btlEffects].unk_C *
+                        btlEffectArgs[rec - btlEffects].arg *
                             ( entry->move.left << 12 ) / entry->move.frames;
                     more = Btl_StepMove( &entry->move );
                     Btl_PlaceView( &entry->move, &obj->view );
@@ -771,7 +771,7 @@ void func_8017D46C( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !n ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
         }
     }
 }

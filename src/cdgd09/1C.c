@@ -88,8 +88,8 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         break;
     case 5:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             func_8002DC34( 0, 0, 0, 0xFF, 0xFF, 0xFF, 1, 4 );
             unit->step++;
             func_800637F4();
@@ -233,7 +233,7 @@ func_8017C6F8
 
 Effect handler: while its timer runs, on every fourth frame starts func_8017C844 at a random
 place around the first entry's start (x and z within its spread unk_4.unk_4, which then grows
-by 0x20); then the record ends and takes one from D_800D3034. cdgd07's func_8017C82C and
+by 0x20); then the record ends and takes one from btlEffectsLeft. cdgd07's func_8017C82C and
 cdgd10's func_8017D64C are this function on every other frame
 ================
 */
@@ -256,7 +256,7 @@ void func_8017C6F8( btlCtx_t *ctx, btlEffect_t *rec )
         rec->timer--;
     } else {
         rec->step = 0;
-        D_800D3034--;
+        btlEffectsLeft--;
     }
 }
 
@@ -302,7 +302,7 @@ Effect handler. Step 1: the record moves on and each entry with a model turns it
 Steps 2 and 3: each model turns by unk_4.unk_8, widens by unk_4.unk_4 << 8 and grows by 0x100;
 its count and its lit colours move by unk_6. In step 2 a count reaching 0x80 holds the colours
 at 0x80; in step 3 a count reaching 0 drops the model. When nothing is left step 2 moves on to
-step 3 with unk_6 negated, and step 3 ends the record and takes one from D_800D3034
+step 3 with unk_6 negated, and step 3 ends the record and takes one from btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -398,7 +398,7 @@ s32 func_8017C8FC( btlCtx_t *ctx, btlEffect_t *rec )
                 rec->timer *= -1;
             } else {
                 rec->step = 0;
-                D_800D3034--;
+                btlEffectsLeft--;
             }
         }
         break;
@@ -441,8 +441,8 @@ s32 func_8017CD24( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
         }
         id = func_800A1C6C( ctx, 0x61F, 12, entries );
         if ( id >= 0 ) {
-            D_8012D3F0[id].unk_0 = unit;
-            D_8012D3F0[id].unk_4 = target;
+            btlEffectArgs[id].unit = unit;
+            btlEffectArgs[id].target = target;
         }
     }
     return 0;
@@ -458,7 +458,7 @@ colour slot 6, and the colour D_8017D2C8 starts at 0x1000. Step 2: an entry whos
 unk_4.unk_8 runs turns its model on (flag 0x1) when the delay runs out; any other steps its
 move, narrows by 0x200 and deepens by 0x100; once its frames run out the model goes. Each frame
 of step 2 raises the colour by 0x80 up to 0x4000 and sets it (func_80088870). When nothing is
-left the record ends, takes one from D_800D3034 and hits the record's target (func_800A2194)
+left the record ends, takes one from btlEffectsLeft and hits the record's target (func_800A2194)
 ================
 */
 void func_8017CF0C( btlCtx_t *ctx, btlEffect_t *rec )
@@ -525,8 +525,8 @@ void func_8017CF0C( btlCtx_t *ctx, btlEffect_t *rec )
         func_80088870( ctx, D_8017D2C8.vx, D_8017D2C8.vy, D_8017D2C8.vz, 0, 0, 2 );
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
-            func_800A2194( ctx, D_8012D3F0[rec - btlEffects].unk_4, 0x10, 2, 7, 0x91, 0x88 );
+            btlEffectsLeft--;
+            func_800A2194( ctx, btlEffectArgs[rec - btlEffects].target, 0x10, 2, 7, 0x91, 0x88 );
         }
         break;
     }

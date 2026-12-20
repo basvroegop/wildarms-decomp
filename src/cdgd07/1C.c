@@ -100,8 +100,8 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         break;
     case 5:
-        if ( ++D_8017D27C >= 60 && D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( ++D_8017D27C >= 60 && btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             func_8002DC34( 0, 0, 0, 0xFF, 0xFF, 0xFF, 1, 4 );
             unit->step++;
             func_800637F4();
@@ -283,7 +283,7 @@ func_8017C82C
 
 Effect handler: while its timer runs, on every other frame starts func_8017C978 at a random
 place around the first entry's start (x and z within its spread unk_4.unk_4, which then grows
-by 0x20); then the record ends and takes one from D_800D3034
+by 0x20); then the record ends and takes one from btlEffectsLeft
 ================
 */
 void func_8017C82C( btlCtx_t *ctx, btlEffect_t *rec )
@@ -305,7 +305,7 @@ void func_8017C82C( btlCtx_t *ctx, btlEffect_t *rec )
         rec->timer--;
     } else {
         rec->step = 0;
-        D_800D3034--;
+        btlEffectsLeft--;
     }
 }
 
@@ -335,7 +335,7 @@ s32 func_8017C978( btlCtx_t *ctx, VECTOR *pos )
         if ( id >= 0 ) {
             effect = &btlEffects[id];
             effect->timer = i * 4;
-            D_8012D3F0[id].unk_8 = 0x10;
+            btlEffectArgs[id].flags = 0x10;
         }
     }
     return 0;
@@ -386,7 +386,7 @@ angle i * 0x1000 / n and the first entry's unk_4.unk_1C.vz. Then every frame eac
 by 0x40 and counts up its unk_4.unk_4; step 2 widens each model by 0x100 a frame while its vz
 grows by 4 up to the first entry's unk_4.unk_8, step 3 waits out the record's unk_6, step 4
 narrows them again and drops them once vz is down to 0. When no entry is left in a step, the
-next one starts; after step 4 the record ends and takes one from D_800D3034
+next one starts; after step 4 the record ends and takes one from btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -464,7 +464,7 @@ s32 func_8017CB88( btlCtx_t *ctx, btlEffect_t *rec )
         if ( !live ) {
             if ( ++rec->step >= 5 ) {
                 rec->step = 0;
-                D_800D3034--;
+                btlEffectsLeft--;
             }
         }
         break;
@@ -506,7 +506,7 @@ Effect handler. Step 1: the record moves on and each entry with an object shows 
 units). Step 2: an entry counts down its delay unk_4.unk_4 and then shows its object again
 (kind unk_1, 1); once the delay is out it keeps its place on the circle until its object's
 model is done (anim.shown 0), when it goes. When nothing is left the record ends and takes
-one from D_800D3034
+one from btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -568,7 +568,7 @@ s32 func_8017CF34( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
         }
         break;
     }

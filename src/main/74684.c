@@ -912,8 +912,8 @@ s32 func_80086880( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 10:
     case 14:
-        if ( D_800D3034 <= 0 ) {
-            D_800D3034 = 0;
+        if ( btlEffectsLeft <= 0 ) {
+            btlEffectsLeft = 0;
             unit->step = 12;
         }
         break;
@@ -926,7 +926,7 @@ func_800871B4
 
 Command 0xFE (an item): step 0 func_8007D660 effect 0x27, func_8006DCA0, the entry's sound and
 func_80071740 mode 0 (kind 2); step 1 waits for the hit frame (func_8008E14C) and starts
-func_800A2C08 or func_800A2BBC by the D_800173E4 entry; step 2 waits for D_800D3034 and the
+func_800A2C08 or func_800A2BBC by the D_800173E4 entry; step 2 waits for btlEffectsLeft and the
 animation, then func_800817D4 and step 12. Other commands: the same effect at the target, kind 3,
 waiting for D_80104C88
 ================
@@ -959,8 +959,8 @@ s32 func_800871B4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             }
             break;
         case 2:
-            if ( D_800D3034 <= 0 && ( obj->anim.flags & 0x1 ) ) {
-                D_800D3034 = 0;
+            if ( btlEffectsLeft <= 0 && ( obj->anim.flags & 0x1 ) ) {
+                btlEffectsLeft = 0;
                 func_80071740( (s32)ctx, 2, unit->cmd->action, 2 );
                 func_800817D4( ctx, unit );
                 unit->step = 0;

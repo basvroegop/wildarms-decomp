@@ -24,9 +24,9 @@ s32 func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     }
     id = func_800A1C6C( ctx, 0x12C, 5, entries );
     if ( id >= 0 ) {
-        D_8012D3F0[id].unk_C = 0x55;
-        D_8012D3F0[id].unk_4 = target;
-        D_8012D3F0[id].unk_10 = 0x57;
+        btlEffectArgs[id].arg = 0x55;
+        btlEffectArgs[id].target = target;
+        btlEffectArgs[id].arg2 = 0x57;
     }
     return 0;
 }
@@ -51,9 +51,9 @@ s32 func_8017C0B4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     }
     id = func_800A1C6C( ctx, 0x12C, 5, entries );
     if ( id >= 0 ) {
-        D_8012D3F0[id].unk_C = 0x95;
-        D_8012D3F0[id].unk_4 = target;
-        D_8012D3F0[id].unk_10 = 0x94;
+        btlEffectArgs[id].arg = 0x95;
+        btlEffectArgs[id].target = target;
+        btlEffectArgs[id].arg2 = 0x94;
     }
     return 0;
 }
@@ -106,8 +106,8 @@ offset (D_8017CA40/D_8017CA4C) to the position itself, with the object's scale
 D_8017CA58/D_8017CA64. Step 2: the entries step, their scales shrink by D_8017CA70/D_8017CA7C;
 on every even frame above 2 (not entry 4) a burst of kind 0x64 starts at the entry's place with
 the entry's scale; the step ends when no entry has frames left. Step 3: the entries count their
-frames back up to 32, showing model D_8012D3F0's unk_C (entry 4: unk_10), flag 1 on even
-frames; then the record takes one from D_800D3034 and is freed (func_800A189C)
+frames back up to 32, showing model btlEffectArgs's unk_C (entry 4: unk_10), flag 1 on even
+frames; then the record takes one from btlEffectsLeft and is freed (func_800A189C)
 ================
 */
 void func_8017C270( btlCtx_t *ctx, btlEffect_t *rec )
@@ -132,7 +132,7 @@ void func_8017C270( btlCtx_t *ctx, btlEffect_t *rec )
     case 1:
         rec->step++;
         entry = rec->entries;
-        view = func_80071AAC( D_8012D3F0[rec - btlEffects].unk_4 );
+        view = func_80071AAC( btlEffectArgs[rec - btlEffects].target );
         x = view->screen.xy.vx - 160;
         y = view->screen.xy.vy - 120;
         for ( i = 0; i < rec->count; i++, entry++ ) {
@@ -204,9 +204,9 @@ void func_8017C270( btlCtx_t *ctx, btlEffect_t *rec )
                 // RULE-EXCEPTION: R30, one local for the burst's record id (step 2) and the
                 // entries' model id here: retail keeps both in $a2
                 if ( i != 4 ) {
-                    id = D_8012D3F0[rec - btlEffects].unk_C;
+                    id = btlEffectArgs[rec - btlEffects].arg;
                 } else {
-                    id = D_8012D3F0[rec - btlEffects].unk_10;
+                    id = btlEffectArgs[rec - btlEffects].arg2;
                 }
                 if ( !( move->left & 0x1 ) ) {
                     func_800A17F0( entry, obj, id, 1 );
@@ -221,7 +221,7 @@ void func_8017C270( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
             func_800A189C( rec );
         }
         break;
@@ -236,7 +236,7 @@ Effect handler. Step 1: the record moves on and each entry shows its object (kin
 angle 0 and its radius (unk_1C.vz) around its place (Btl_CircleMoveXZ). Step 2: each entry's
 radius follows unk_1C.vx, which shrinks by unk_8 a frame (in 1/256), while its angle turns by
 0x60 and its place sinks by unk_0; every fourth frame shows func_800A1BB0's kind 0, unk_1 at its
-place; the record ends when every entry's frames are out, takes one from D_800D3034 and is freed
+place; the record ends when every entry's frames are out, takes one from btlEffectsLeft and is freed
 (func_800A189C)
 ================
 */
@@ -289,7 +289,7 @@ void func_8017C7F4( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             rec->step = 0;
-            D_800D3034--;
+            btlEffectsLeft--;
             func_800A189C( rec );
         }
         break;
