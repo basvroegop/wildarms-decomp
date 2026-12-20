@@ -766,8 +766,8 @@ void func_80155420( unk800D2D38_t *rec )
         rec->unk_1C += rec->unk_16;
         rec->unk_0->pos.vx += rec->unk_1A >> 6;
         rec->unk_0->pos.vy -= rec->unk_1C >> 6;
-        rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->stepX;
-        rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->stepZ;
+        rec->unk_0->pos.vx -= D_8015F634->unk_18->player->stepX;
+        rec->unk_0->pos.vy -= D_8015F634->unk_18->player->stepZ;
         rec->unk_1A &= 0x3F;
         rec->unk_1C &= 0x3F;
         if ( rec->unk_0->pos.vy < -104 || rec->unk_0->pos.vx > 160 ) {

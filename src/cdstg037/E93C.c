@@ -12,7 +12,7 @@ func_8015D93C
 */
 s32 func_8015D93C( void )
 {
-    return D_8015F634->unk_18->unk_410->unk_E0;
+    return D_8015F634->unk_18->player->unk_E0;
 }
 
 /*
@@ -29,8 +29,8 @@ s32 func_8015D964( void )
     s32 z;
     s32 area;
 
-    x = D_8015F634->unk_18->unk_408->body.x;
-    z = D_8015F634->unk_18->unk_408->body.z;
+    x = D_8015F634->unk_18->leader->body.x;
+    z = D_8015F634->unk_18->leader->body.z;
     if ( x >= 0x610 ) {
         area = 0;
     } else if ( x < 0x5F1 ) {
@@ -134,7 +134,7 @@ s32 func_8015DB8C( void )
     s32 z;
     s32 area;
 
-    leader = D_8015F634->unk_18->unk_408;
+    leader = D_8015F634->unk_18->leader;
     x = leader->body.x;
     z = leader->body.z;
     area = 0;
@@ -172,7 +172,7 @@ void func_8015DC70( void )
 {
     fldActor_t *actor;
 
-    if ( D_8015F634->unk_18->unk_408->touched != 0 ) {
+    if ( D_8015F634->unk_18->leader->touched != 0 ) {
         func_8015DC28( 0x1E0 );
     }
     actor = &D_8015F634->unk_2C[func_8015D9C0( D_8015F634->unk_44->unk_0[1].n )];
@@ -309,8 +309,8 @@ void func_8015E01C( void )
         }
         if ( x == spots[i].unk_0 && z == spots[i].unk_2 ) {
             for ( k = 0; k < count; k++ ) {
-                ifc->unk_18->unk_E4[ifc->unk_18->unk_8.unk_0[k]].body.layer = spots[i].unk_4;
-                ifc->unk_18->unk_410->layer = ifc->unk_1C[spots[i].unk_4 / 2];
+                ifc->unk_18->places[ifc->unk_18->party.unk_0[k]].body.layer = spots[i].unk_4;
+                ifc->unk_18->player->layer = ifc->unk_1C[spots[i].unk_4 / 2];
             }
             return;
         }
@@ -410,10 +410,10 @@ void func_8015E264( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= 0x40000000;
-    actor->body.dir = D_8015F634->unk_18->unk_410->dir;
+    actor->body.dir = D_8015F634->unk_18->player->dir;
 }
 
 /*

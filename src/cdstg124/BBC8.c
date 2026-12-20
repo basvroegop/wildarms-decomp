@@ -209,7 +209,7 @@ void func_8015B264( unk800D2D38_t *rec )
     if ( D_8015F634->unk_10 & 0xE0000004 ) {
         return;
     }
-    rec->unk_1C -= D_8015F634->unk_18->unk_410->stepZ;
+    rec->unk_1C -= D_8015F634->unk_18->player->stepZ;
     rec->unk_1C += rec->unk_16;
     rec->unk_0->pos.vy += rec->unk_1C >> 4;
     rec->unk_1C &= 0xF;

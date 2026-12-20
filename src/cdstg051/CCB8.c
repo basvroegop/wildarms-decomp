@@ -89,7 +89,7 @@ void func_8015BE1C( void )
 {
     fldActor_t *actor;
 
-    if ( D_8015F634->unk_18->unk_408->touched != 0 ) {
+    if ( D_8015F634->unk_18->leader->touched != 0 ) {
         func_8015BDD4( 0x1E0 );
     }
     actor = &D_8015F634->unk_2C[func_8015BD78( D_8015F634->unk_44->unk_0[1].n )];

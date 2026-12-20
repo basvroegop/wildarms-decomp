@@ -48,7 +48,7 @@ s32 func_8015D054( void )
     fldPlace_t      *leader;
     s32             ret;
 
-    leader = D_8015F634->unk_18->unk_408;
+    leader = D_8015F634->unk_18->leader;
     ret = 0;
     if ( D_801600EC == 0 ) {
         D_801600EC = leader->body.x;
@@ -77,7 +77,7 @@ s32 func_8015D0C4( void )
     fldPlayer_t *player;
     s32 result;
 
-    player = D_8015F634->unk_18->unk_410;
+    player = D_8015F634->unk_18->player;
     result = 0;
     if ( player->dash.speed <= 0 ) {
         result = 1;
@@ -95,7 +95,7 @@ func_8015D10C
 */
 s32 func_8015D10C( void )
 {
-    return D_8015F634->unk_18->unk_410->knock.state == 0;
+    return D_8015F634->unk_18->player->knock.state == 0;
 }
 
 /*
@@ -105,16 +105,16 @@ func_8015D134
 */
 void func_8015D134( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     fldPlace_t *leader;
     fldPlayer_t *player;
 
     game = D_8015F634->unk_18;
-    leader = game->unk_408;
-    player = game->unk_410;
+    leader = game->leader;
+    player = game->player;
     leader->body.speed = 0;
     leader->body.flags &= ~0x100;
-    player->dash.dir = D_8015F634->unk_18->unk_410->dir;
+    player->dash.dir = D_8015F634->unk_18->player->dir;
     D_801600EC = 0;
     player->dash.speed = 0x400;
     player->dash.state = 1;
@@ -133,7 +133,7 @@ s32 func_8015D19C( void )
     s32 x;
     s32 col;
 
-    x = D_8015F634->unk_18->unk_408->body.x - 120;
+    x = D_8015F634->unk_18->leader->body.x - 120;
     if ( x < 8 ) {
         col = 0;
     } else if ( x < 16 ) {
@@ -155,7 +155,7 @@ func_8015D208
 */
 s32 func_8015D208( void )
 {
-    return D_8015F634->unk_18->unk_410->unk_E0;
+    return D_8015F634->unk_18->player->unk_E0;
 }
 
 /*
@@ -462,8 +462,8 @@ void func_8015DAB4( unk800D2D38_t *rec )
         rec->unk_1C += rec->unk_16;
         rec->unk_0->pos.vx += rec->unk_1A >> 6;
         rec->unk_0->pos.vy -= rec->unk_1C >> 6;
-        rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->stepX;
-        rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->stepZ;
+        rec->unk_0->pos.vx -= D_8015F634->unk_18->player->stepX;
+        rec->unk_0->pos.vy -= D_8015F634->unk_18->player->stepZ;
         rec->unk_1A &= 0x3F;
         rec->unk_1C &= 0x3F;
         if ( rec->unk_0->pos.vy < -120 || rec->unk_0->pos.vx > 160 ) {
@@ -1061,8 +1061,8 @@ void func_8015F6AC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     i;
 
     ot = &arg->unk_0[3][1];
-    dx = D_8015F634->unk_18->unk_410->stepX;
-    dz = D_8015F634->unk_18->unk_410->stepZ;
+    dx = D_8015F634->unk_18->player->stepX;
+    dz = D_8015F634->unk_18->player->stepZ;
     D_8015F634->RotMatrix( &D_801610C8, &D_801610E0 );
     for ( i = 0; i < 32; i++ ) {
         gte_SetRotMatrix( &D_801610E0 );

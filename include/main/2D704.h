@@ -108,7 +108,7 @@ void func_800428A8( s32 kind );    // frees them
 void func_800428E0( fldBody_t *body, fldActor_t *actor, s32 kind );   // body is
                                                                             // actor's unk_3C
 s32  func_80042D68( fldBody_t *body, s32 dx, s32 dz );    // the quarter tile's attribute
-s32  func_80043024( unkGame_t *game, s32 mask, s32 flag );
+s32  func_80043024( gameState_t *game, s32 mask, s32 flag );
 s32  func_800434BC( fldActor_t *actor );
 s32  func_80043668( fldActor_t *actor );   // the tile under the actor
 void func_800437C0( fldBody_t *body, s32 x, s32 z );

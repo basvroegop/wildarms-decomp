@@ -222,7 +222,7 @@ void func_80159EB0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     addPrim( &ot[511], &D_8015B440[buf] );
     addPrim( &ot[511], &D_8015B480[buf][0] );
     if ( !( D_8015F634->unk_10 & 4 ) ) {
-        rec->unk_C += D_8015F634->unk_18->unk_410->stepZ * 8;
+        rec->unk_C += D_8015F634->unk_18->player->stepZ * 8;
     }
 }
 
@@ -233,7 +233,7 @@ func_8015A074
 */
 s32 func_8015A074( void )
 {
-    return ( D_8015F634->unk_18->unk_408->body.flags & 0x81 ) == 1;
+    return ( D_8015F634->unk_18->leader->body.flags & 0x81 ) == 1;
 }
 
 /*
@@ -254,7 +254,7 @@ void func_8015A0A8( s32 n, fldActor_t *actor )
     s32             dx;
     s32             dz;
 
-    leader = D_8015F634->unk_18->unk_408;
+    leader = D_8015F634->unk_18->leader;
     switch ( actor->unk_8D ) {
     case 0:
         if ( !( actor->body.flags & 1 ) || !func_8015A074() ) {
@@ -369,8 +369,8 @@ void func_8015A570( unk800D2D38_t *rec )
     s32 dx;
     s32 dz;
 
-    dx = D_8015F634->unk_18->unk_410->stepX * 16;
-    dz = D_8015F634->unk_18->unk_410->stepZ * 16;
+    dx = D_8015F634->unk_18->player->stepX * 16;
+    dz = D_8015F634->unk_18->player->stepZ * 16;
     if ( D_8015F634->unk_10 & 0xE0000004 ) {
         return;
     }

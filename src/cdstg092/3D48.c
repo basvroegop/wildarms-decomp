@@ -377,8 +377,8 @@ void func_801539A4( unk800D2D38_t *rec )
     if ( D_8015F634->unk_10 & 0xE0000004 ) {
         return;
     }
-    rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->stepX;
-    rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->stepZ;
+    rec->unk_0->pos.vx -= D_8015F634->unk_18->player->stepX;
+    rec->unk_0->pos.vy -= D_8015F634->unk_18->player->stepZ;
     if ( ++rec->unk_10 >= 31 ) {
         rec->unk_4 = 0;
     }

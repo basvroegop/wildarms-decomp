@@ -77,8 +77,8 @@ void func_8015C73C( s32 n )
         if ( rec->unk_4 == 0 ) {
             angle = count * 0x800;
             rec->unk_4 = n;
-            rec->unk_14 = D_8015F634->unk_18->unk_408->body.x;
-            rec->unk_16 = D_8015F634->unk_18->unk_408->body.z;
+            rec->unk_14 = D_8015F634->unk_18->leader->body.x;
+            rec->unk_16 = D_8015F634->unk_18->leader->body.z;
             rec->unk_1C = count + 5;
             rec->unk_1E = 0;
             rec->unk_18 = angle;

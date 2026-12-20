@@ -455,12 +455,12 @@ s32 func_8007E340( s32 index, s32 id, s32 member )
         if ( func_800705D0( ctx->unk_25E8->unk_1C[member].unk_1D, 2 ) ) {
             return 0;
         }
-        n = D_80133DD8.unk_14[member].mp;
+        n = D_80133DD8.chars[member].mp;
         if ( D_800D2F08 == 2 && ( ctx->unk_25E8->unk_1C[member].unk_110[1].unk_0 & 0xF ) == 3 ) {
             n -= D_80133DD8.unk_3A4[ctx->unk_25E8->unk_1C[member].unk_110[1].unk_2].unk_1;
         }
         ok = 0;
-        if ( !( D_80133DD8.unk_14[member].unk_1 & 0x30 ) ) {
+        if ( !( D_80133DD8.chars[member].unk_1 & 0x30 ) ) {
             ok = n - D_80133DD8.unk_3A4[index].unk_1 >= 0;
         }
         return ok;
@@ -468,12 +468,12 @@ s32 func_8007E340( s32 index, s32 id, s32 member )
         if ( func_800705D0( ctx->unk_25E8->unk_1C[member].unk_1D, 2 ) ) {
             return 0;
         }
-        n = D_80133DD8.unk_14[member].mp;
+        n = D_80133DD8.chars[member].mp;
         if ( D_800D28BC != 0 && ( ctx->unk_25E8->unk_1C[member].unk_110[1].unk_0 & 0xF ) == 3 ) {
             n -= func_80047EE4( ctx->unk_25E8->unk_1C[member].unk_110[1].unk_1 )->unk_1;
         }
         ok = 0;
-        if ( !( D_80133DD8.unk_14[member].unk_1 & 0x30 ) ) {
+        if ( !( D_80133DD8.chars[member].unk_1 & 0x30 ) ) {
             ok = n - func_80047EE4( id )->unk_1 >= 0;
         }
         return ok;
@@ -498,13 +498,13 @@ s32 func_8007E554( s32 id )
     ctx = D_800D2DB8;
     switch ( id ) {
     case 1:
-        n = D_80133DD8.unk_14[id].mp;
+        n = D_80133DD8.chars[id].mp;
         if ( D_800D2F08 == 2 && ( ctx->unk_25E8->unk_1C[id].unk_110[1].unk_0 & 0xF ) == 3 ) {
             n -= D_80133DD8.unk_3A4[ctx->unk_25E8->unk_1C[id].unk_110[1].unk_2].unk_1;
         }
         break;
     case 2:
-        n = D_80133DD8.unk_14[id].mp;
+        n = D_80133DD8.chars[id].mp;
         if ( D_800D28BC != 0 && ( ctx->unk_25E8->unk_1C[id].unk_110[1].unk_0 & 0xF ) == 3 ) {
             n -= func_80047EE4( ctx->unk_25E8->unk_1C[id].unk_110[1].unk_1 )->unk_1;
         }
@@ -585,7 +585,7 @@ void func_8007E7F4( void )
         }
     }
     for ( i = 0; i < D_800D2E68; i++ ) {
-        id = D_80133DD8.unk_14[D_80134BD8.unk_0[i]].equip[4];
+        id = D_80133DD8.chars[D_80134BD8.unk_0[i]].equip[4];
         if ( id >= 0xB5 && id < 0xCA ) {
             D_80104E00[id - 0xB5]++;
         }

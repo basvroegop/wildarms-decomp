@@ -17,10 +17,10 @@ void func_8015D554( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= 0x40000000;
-    actor->body.dir = D_8015F634->unk_18->unk_410->dir;
+    actor->body.dir = D_8015F634->unk_18->player->dir;
 }
 
 /*
@@ -31,9 +31,9 @@ func_8015D5C0
 void func_8015D5C0( void )
 {
     D_8015F634->unk_18->unk_434[0] = 0x1E;
-    D_8015F634->unk_18->unk_E4[0].body.x = 0xFFF0;
-    D_8015F634->unk_18->unk_E4[0].body.z = 0xFFF0;
-    D_8015F634->unk_18->unk_E4[0].body.dir = 0xC;
+    D_8015F634->unk_18->places[0].body.x = 0xFFF0;
+    D_8015F634->unk_18->places[0].body.z = 0xFFF0;
+    D_8015F634->unk_18->places[0].body.dir = 0xC;
 }
 
 /*

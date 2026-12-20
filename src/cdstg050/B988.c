@@ -90,13 +90,13 @@ func_8015AB54
 */
 s32 func_8015AB54( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 result;
 
     game = D_8015F634->unk_18;
     result = 0;
-    if ( ( game->unk_408->body.flags & 0x81 ) == 1 ) {
-        result = game->unk_410->unk_7C == 0;
+    if ( ( game->leader->body.flags & 0x81 ) == 1 ) {
+        result = game->player->unk_7C == 0;
     }
     return result;
 }
@@ -125,7 +125,7 @@ void func_8015ABA0( s32 n, char **argv )
     s32             dz;
     fldAnimEntry_t *entry;
 
-    leader = D_8015F634->unk_18->unk_408;
+    leader = D_8015F634->unk_18->leader;
     actor = (fldActor_t *)argv;
     switch ( actor->unk_8D ) {
     case 0:
@@ -223,7 +223,7 @@ void func_8015B0C4( s32 n, fldActor_t *actor )
     s32             dx;
     s32             dz;
 
-    leader = D_8015F634->unk_18->unk_408;
+    leader = D_8015F634->unk_18->leader;
     body = &actor->body;
     switch ( actor->unk_8D ) {
     case 0:
@@ -295,7 +295,7 @@ void func_8015B3A8( s32 n, fldActor_t *actor )
     s32             dx;
     s32             dz;
 
-    leader = D_8015F634->unk_18->unk_408;
+    leader = D_8015F634->unk_18->leader;
     body = &actor->body;
     switch ( actor->unk_8D ) {
     case 0:
@@ -367,7 +367,7 @@ void func_8015B698( s32 n, fldActor_t *actor )
     s32             dx;
     s32             dz;
 
-    leader = D_8015F634->unk_18->unk_408;
+    leader = D_8015F634->unk_18->leader;
     body = &actor->body;
     switch ( actor->unk_8D ) {
     case 0:

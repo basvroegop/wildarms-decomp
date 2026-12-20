@@ -83,7 +83,7 @@ void func_801574A0( void )
 {
     fldActor_t *actor;
 
-    if ( D_8015F634->unk_18->unk_408->touched != 0 ) {
+    if ( D_8015F634->unk_18->leader->touched != 0 ) {
         func_80157458( 0x1E0 );
     }
     actor = &D_8015F634->unk_2C[func_801573FC( D_8015F634->unk_44->unk_0[1].n )];
@@ -582,7 +582,7 @@ void func_801589A8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         return;
     }
     if ( rec->unk_8 == 0 ) {
-        leader = D_8015F634->unk_18->unk_408;
+        leader = D_8015F634->unk_18->leader;
         x = leader->body.x - D_8015F634->unk_1C[0]->scrollX + D_8015F634->unk_3C->screenX;
         y = leader->body.z - D_8015F634->unk_1C[0]->scrollY - 8 + D_8015F634->unk_3C->screenY;
         x0 = x - 48;

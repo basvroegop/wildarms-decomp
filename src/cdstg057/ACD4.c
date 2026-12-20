@@ -60,7 +60,7 @@ void func_80159D94( s32 n )
     fldLayer_t      *layer;
     s32             i;
 
-    leader = D_8015F634->unk_18->unk_408;
+    leader = D_8015F634->unk_18->leader;
     layer = D_8015F634->unk_1C[0];
     rec = D_8015A378;
     for ( i = 0; i < 32; i++, rec++ ) {
@@ -158,17 +158,17 @@ Every party character's unk_4 down by 42, to 1 at the least
 */
 void func_80159F78( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 i;
     s32 id;
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->unk_8.unk_0[i];
+        id = game->party.unk_0[i];
         if ( id >= 0 ) {
-            game->unk_14[id].hp -= 42;
-            if ( game->unk_14[id].hp <= 0 ) {
-                game->unk_14[id].hp = 1;
+            game->chars[id].hp -= 42;
+            if ( game->chars[id].hp <= 0 ) {
+                game->chars[id].hp = 1;
             }
         }
     }

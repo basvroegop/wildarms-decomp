@@ -91,8 +91,8 @@ void func_800213D8( void )
     D_801322B8.unk_0++;
     D_801322B8.unk_8++;
     func_80063804();
-    if ( D_800D2C38 == 0 && !( D_800D2C50 & 0x80000004 ) && D_80133DD8.unk_0 <= 0x14996FE ) {
-        D_80133DD8.unk_0++;
+    if ( D_800D2C38 == 0 && !( D_800D2C50 & 0x80000004 ) && D_80133DD8.playTime <= 0x14996FE ) {
+        D_80133DD8.playTime++;
     }
     if ( D_800D2C38 == 0 && !( D_800D2C50 & 0x60000000 ) && D_80134268.unk_3
          && D_800D2F58 < D_800D2F5C ) {
@@ -540,12 +540,12 @@ void main( void )
                     }
                 } else if ( D_800D2C38 < 4 ) {
                     if ( D_800D2FB4 ) {
-                        D_800D2FD8 = ( ( ( D_80133DD8.unk_408->body.x
-                                           - D_80133DD8.unk_410->layer->scrollX ) & FLD_WORLD_MASK )
+                        D_800D2FD8 = ( ( ( D_80133DD8.leader->body.x
+                                           - D_80133DD8.player->layer->scrollX ) & FLD_WORLD_MASK )
                                        - D_800D3064 / 2 ) * D_800D2C48;
                     } else {
-                        D_800D2FD8 = ( D_80133DD8.unk_408->body.x
-                                       - D_80133DD8.unk_410->layer->scrollX
+                        D_800D2FD8 = ( D_80133DD8.leader->body.x
+                                       - D_80133DD8.player->layer->scrollX
                                        - D_800D3064 / 2 ) * D_800D2C48;
                     }
                     func_8002F42C();
@@ -628,19 +628,19 @@ void main( void )
 ================
 func_80022684
 
-While D_800D2C4E has 0x22: prints the debug line (the position at D_80133DD8.unk_408, the
+While D_800D2C4E has 0x22: prints the debug line (the position at D_80133DD8.leader, the
 actor's id) over the whole screen, then the overlays of func_8006BE7C and func_800A72C0
 ================
 */
 void func_80022684( u_long *ot, void *prim )
 {
     fldPlace_t          *pos;
-    unkGame_t           *game;
+    gameState_t           *game;
     u8                  id;
     RECT                rect;
 
     game = &D_80133DD8;
-    pos = game->unk_408;
+    pos = game->leader;
     if ( D_800D2C4E & 0x22 ) {
         if ( !( D_800D2C50 & 0x60000000 ) ) {
             id = 0;
@@ -649,7 +649,7 @@ void func_80022684( u_long *ot, void *prim )
             }
             prim = func_800647A0( 0, 12, ot, prim, "%2d (%04X,%04X)%2d %3d(%3d)\n",
                                   D_800D2FB4 ? D_800D2FB6 : D_800D2FC0, pos->body.x, pos->body.z,
-                                  game->unk_410->dir, pos->touched, id );
+                                  game->player->dir, pos->touched, id );
             setRECT( &rect, 0, D_80104F00.unk_8 * D_80134268.screenH, D_80134268.screenW, D_80134268.screenH );
             SetDrawArea( prim, &rect );
             AddPrim( ot, prim );

@@ -65,8 +65,8 @@ void func_8015D9E8( unk800D2D38_t *rec )
         return;
     }
     if ( rec->unk_C <= 240 ) {
-        rec->unk_8 -= D_8015F634->unk_18->unk_410->stepX;
-        rec->unk_C -= D_8015F634->unk_18->unk_410->stepZ;
+        rec->unk_8 -= D_8015F634->unk_18->player->stepX;
+        rec->unk_C -= D_8015F634->unk_18->player->stepZ;
     }
     rec->unk_8 -= ( rec->unk_14 >> 4 ) * rec->unk_1A;
     rec->unk_14--;
@@ -325,10 +325,10 @@ void func_8015E098( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= 0x40000000;
-    actor->body.dir = D_8015F634->unk_18->unk_410->dir;
+    actor->body.dir = D_8015F634->unk_18->player->dir;
 }
 
 /*
@@ -339,9 +339,9 @@ func_8015E104
 void func_8015E104( void )
 {
     D_8015F634->unk_18->unk_434[0] = 0;
-    D_8015F634->unk_18->unk_E4[0].body.x = 0x638;
-    D_8015F634->unk_18->unk_E4[0].body.z = 0x260;
-    D_8015F634->unk_18->unk_E4[0].body.dir = 0xC;
+    D_8015F634->unk_18->places[0].body.x = 0x638;
+    D_8015F634->unk_18->places[0].body.z = 0x260;
+    D_8015F634->unk_18->places[0].body.dir = 0xC;
 }
 
 /*
@@ -361,7 +361,7 @@ func_8015E15C
 */
 s16 func_8015E15C( void )
 {
-    return D_8015F634->unk_18->unk_410->dir;
+    return D_8015F634->unk_18->player->dir;
 }
 
 /*
@@ -418,18 +418,18 @@ Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from u
 */
 void func_8015E2B0( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 i;
     s32 id;
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->unk_8.unk_0[i];
+        id = game->party.unk_0[i];
         if ( id >= 0 ) {
-            if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
-                game->unk_14[id].hp = game->unk_14[id].maxHp;
+            if ( !( game->chars[id].unk_1 & 0x40 ) ) {
+                game->chars[id].hp = game->chars[id].maxHp;
             }
-            game->unk_14[id].mp = game->unk_14[id].maxMp;
+            game->chars[id].mp = game->chars[id].maxMp;
         }
     }
 }

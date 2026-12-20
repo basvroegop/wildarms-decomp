@@ -39,7 +39,7 @@ func_8015ACE4
 */
 s16 func_8015ACE4( void )
 {
-    return D_8015F634->unk_18->unk_410->dir;
+    return D_8015F634->unk_18->player->dir;
 }
 
 /*
@@ -62,18 +62,18 @@ Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from u
 */
 void func_8015AD2C( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 i;
     s32 id;
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->unk_8.unk_0[i];
+        id = game->party.unk_0[i];
         if ( id >= 0 ) {
-            if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
-                game->unk_14[id].hp = game->unk_14[id].maxHp;
+            if ( !( game->chars[id].unk_1 & 0x40 ) ) {
+                game->chars[id].hp = game->chars[id].maxHp;
             }
-            game->unk_14[id].mp = game->unk_14[id].maxMp;
+            game->chars[id].mp = game->chars[id].maxMp;
         }
     }
 }

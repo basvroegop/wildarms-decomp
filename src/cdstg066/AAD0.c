@@ -12,7 +12,7 @@ func_80159AD0
 */
 s32 func_80159AD0( void )
 {
-    return D_8015F634->unk_18->unk_410->unk_E0;
+    return D_8015F634->unk_18->player->unk_E0;
 }
 
 /*
@@ -301,8 +301,8 @@ s32 func_8015A190( void )
     s32 x;
     s32 z;
 
-    x = D_8015F634->unk_18->unk_408->body.x;
-    z = D_8015F634->unk_18->unk_408->body.z;
+    x = D_8015F634->unk_18->leader->body.x;
+    z = D_8015F634->unk_18->leader->body.z;
     return x >= 664 && x <= 696 && z >= 2557 && z <= 2587;
 }
 

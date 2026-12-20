@@ -11,7 +11,7 @@ func_8015D4E4
 */
 s32 func_8015D4E4( void )
 {
-    return D_8015F634->unk_18->unk_410->unk_E0;
+    return D_8015F634->unk_18->player->unk_E0;
 }
 
 /*
@@ -60,8 +60,8 @@ void func_8015D52C( void )
         }
         if ( x == spots[i].unk_0 && z == spots[i].unk_2 ) {
             for ( k = 0; k < count; k++ ) {
-                ifc->unk_18->unk_E4[ifc->unk_18->unk_8.unk_0[k]].body.layer = spots[i].unk_4;
-                ifc->unk_18->unk_410->layer = ifc->unk_1C[spots[i].unk_4 / 2];
+                ifc->unk_18->places[ifc->unk_18->party.unk_0[k]].body.layer = spots[i].unk_4;
+                ifc->unk_18->player->layer = ifc->unk_1C[spots[i].unk_4 / 2];
             }
             if ( spots[i].unk_4 == 0 ) {
                 ifc->unk_60 = 0x10040006;

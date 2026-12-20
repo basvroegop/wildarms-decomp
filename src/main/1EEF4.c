@@ -147,7 +147,7 @@ void func_8002FD50( u_long **ot, s32 buf )
         D_80011420.unk_28 = D_800D2D1C;
         D_80011420.unk_30 = D_800D2FC0;
         D_80011420.unk_68 = func_8002652C();
-        Gfx_SetView( D_80133DD8.unk_410->layer->view );
+        Gfx_SetView( D_80133DD8.player->layer->view );
         if ( D_8012D108.unk_4C != NULL ) {
             for ( rec = D_800D2D38, i = 0; i < 32; i++, rec++ ) {
                 if ( rec->unk_4 == 0 ) {
@@ -198,8 +198,8 @@ Puts the party leader on layer and the player on that layer pair's record
 */
 void func_8002FF70( s16 layer )
 {
-    D_80133DD8.unk_408->body.layer = layer;
-    D_80133DD8.unk_410->layer = &D_80120280[layer / 2];
+    D_80133DD8.leader->body.layer = layer;
+    D_80133DD8.player->layer = &D_80120280[layer / 2];
 }
 
 /*
@@ -209,7 +209,7 @@ func_8002FFBC
 */
 s32 func_8002FFBC( s32 dir )
 {
-    return ( dir + D_80133DD8.unk_410->layer->view->heading ) % 24;
+    return ( dir + D_80133DD8.player->layer->view->heading ) % 24;
 }
 
 /*
@@ -225,11 +225,11 @@ void func_8003000C( void )
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80030058);
 #ifdef NON_MATCHING
-// NON_MATCHING (draft, 268 of 300 words differ): unkGame_t.unk_4 (s16) and D_800D3038 (defined
+// NON_MATCHING (draft, 268 of 300 words differ): gameState_t.unk_4 (s16) and D_800D3038 (defined
 // here) are in, and so is u8 D_800D2CAC[2] (a .sbss common: [0] through $gp, [1] by symbol, as
 // aspsx does for an offset into a common). Open: retail keeps four of the
 // section pointers (levels, equip, arms, money) and its strength-reduced loop values on the
-// stack (frame 0x90, here 0x80), and does not take D_80133DD8.unk_410's address as a base for
+// stack (frame 0x90, here 0x80), and does not take D_80133DD8.player's address as a base for
 // the unk_0 store
 /*
 ================
@@ -254,7 +254,7 @@ void func_80030058( void )
     u8              *bytes;
     u8              *flags;
     u16             *entry;
-    unkGame_t       *game;
+    gameState_t       *game;
     gameChar_t      *ch;
     s32             i;
     s32             j;
@@ -278,12 +278,12 @@ void func_80030058( void )
     func_80080B90();
     D_800D2D34 = *entry;
     func_8003000C();
-    D_80133DD8.unk_410 = &D_80132308;
+    D_80133DD8.player = &D_80132308;
     D_80133DD8.unk_40C = &D_8012F9F8;
-    D_80133DD8.unk_0 = 0;
+    D_80133DD8.playTime = 0;
     D_80133DD8.unk_4 = 0;
     game = &D_80133DD8;
-    D_80133DD8.unk_408 = &game->unk_E4[D_80133DD8.unk_8.unk_0[0]];
+    D_80133DD8.leader = &game->places[D_80133DD8.party.unk_0[0]];
 
     for ( i = 0; i < 256; i++ ) {
         game->unk_174[n] = i;
@@ -311,17 +311,17 @@ void func_80030058( void )
         game->unk_3C4[i] = list2[i];
     }
     for ( i = 0; i < 3; i++ ) {
-        game->unk_440[i].unk_0 = 0;
-        game->unk_440[i].unk_1 = 0;
+        game->vehicles[i].placed = 0;
+        game->vehicles[i].maxLevel = 0;
     }
-    game->unk_404 = *money;
+    game->gella = *money;
     for ( i = 0; i < 3; i++ ) {
         game->unk_434[i] = D_80011A94[i].unk_0;
-        game->unk_E4[i].body.x = D_80011A94[i].unk_2;
-        game->unk_E4[i].body.z = D_80011A94[i].unk_4;
-        game->unk_E4[i].body.dir = D_80011A94[i].unk_6;
+        game->places[i].body.x = D_80011A94[i].unk_2;
+        game->places[i].body.z = D_80011A94[i].unk_4;
+        game->places[i].body.dir = D_80011A94[i].unk_6;
         game->unk_43A[i] = 0;
-        ch = &game->unk_14[i];
+        ch = &game->chars[i];
         ch->hp = ch->maxHp = ch->mp = ch->maxMp = ch->unk_C = ch->unk_E = ch->unk_10 =
             ch->unk_12 = ch->exp = 0;
         ch->unk_1C = 2;
@@ -359,7 +359,7 @@ s32 func_8003050C( s32 id )
 
     n = 0;
     for ( i = 0; i < D_800D2E68; i++ ) {
-        if ( D_80133DD8.unk_8.unk_0[i] == id ) {
+        if ( D_80133DD8.party.unk_0[i] == id ) {
             n = i + 1;
             break;
         }
@@ -393,32 +393,32 @@ void Fld_SetLeader( s32 id )
         D_800D3038 = id;
         func_80024024();
         if ( D_800D2E68 >= 2 ) {
-            D_80133DD8.unk_43A[D_80133DD8.unk_8.unk_0[0]] = 1;
+            D_80133DD8.unk_43A[D_80133DD8.party.unk_0[0]] = 1;
         }
         for ( i = 0; i < D_800D2E68; i++ ) {
-            if ( D_80133DD8.unk_8.unk_0[i] == D_800D3038 ) {
+            if ( D_80133DD8.party.unk_0[i] == D_800D3038 ) {
                 break;
             }
         }
         for ( ; i > 0; i-- ) {
-            D_80133DD8.unk_8.unk_0[i] = D_80133DD8.unk_8.unk_0[i - 1];
+            D_80133DD8.party.unk_0[i] = D_80133DD8.party.unk_0[i - 1];
         }
-        D_80133DD8.unk_8.unk_0[i] = D_800D3038;
+        D_80133DD8.party.unk_0[i] = D_800D3038;
         if ( D_800D2E68 >= 2 ) {
-            D_80133DD8.unk_43A[D_80133DD8.unk_8.unk_0[0]] = 2;
+            D_80133DD8.unk_43A[D_80133DD8.party.unk_0[0]] = 2;
         }
-        layer = D_80133DD8.unk_408->body.layer;
-        a24 = D_80133DD8.unk_408->body.speed;
-        a28 = D_80133DD8.unk_408->touched;
-        a2C = D_80133DD8.unk_408->unk_2C;
-        a2A = D_80133DD8.unk_408->unk_2A;
-        D_80133DD8.unk_408 = &D_80133DD8.unk_E4[D_80133DD8.unk_8.unk_0[0]];
+        layer = D_80133DD8.leader->body.layer;
+        a24 = D_80133DD8.leader->body.speed;
+        a28 = D_80133DD8.leader->touched;
+        a2C = D_80133DD8.leader->unk_2C;
+        a2A = D_80133DD8.leader->unk_2A;
+        D_80133DD8.leader = &D_80133DD8.places[D_80133DD8.party.unk_0[0]];
         func_8002FF70( layer );
-        D_80133DD8.unk_408->body.speed = a24;
-        D_80133DD8.unk_408->touched = a28;
-        D_80133DD8.unk_408->unk_2C = a2C;
-        D_80133DD8.unk_408->unk_2A = a2A;
-        Fld_InitAnim( &D_80133DD8.unk_410->anim, 0x68, 0, 0, 8, 0 );
+        D_80133DD8.leader->body.speed = a24;
+        D_80133DD8.leader->touched = a28;
+        D_80133DD8.leader->unk_2C = a2C;
+        D_80133DD8.leader->unk_2A = a2A;
+        Fld_InitAnim( &D_80133DD8.player->anim, 0x68, 0, 0, 8, 0 );
         return;
     }
     i = 0;
@@ -432,24 +432,24 @@ void Fld_SetLeader( s32 id )
             }
         }
         for ( i = 0; i < D_800D2E68; i++ ) {
-            D_80133DD8.unk_8.unk_0[i] = list[i];
+            D_80133DD8.party.unk_0[i] = list[i];
         }
         D_80133DD8.unk_43A[id] = 2;
     } else {
         i = 1;
-        D_80133DD8.unk_8.unk_0[0] = id;
+        D_80133DD8.party.unk_0[0] = id;
         D_800D2E68 = 1;
     }
     for ( ; i < 3; i++ ) {
-        D_80133DD8.unk_8.unk_0[i] = -1;
+        D_80133DD8.party.unk_0[i] = -1;
     }
     func_8003296C( &D_80133DD8 );
-    D_80133DD8.unk_410->stepX = D_80133DD8.unk_410->stepZ = 0;
-    D_80133DD8.unk_470 = D_80133DD8.unk_E4[id].body.x;
-    D_80133DD8.unk_474 = D_80133DD8.unk_E4[id].body.z;
+    D_80133DD8.player->stepX = D_80133DD8.player->stepZ = 0;
+    D_80133DD8.unk_470 = D_80133DD8.places[id].body.x;
+    D_80133DD8.unk_474 = D_80133DD8.places[id].body.z;
     D_800D2F0C = 1;
     D_800D2C38 = -1;
-    D_80133DD8.unk_478 = (s16)( D_80133DD8.unk_E4[id].body.dir / 3 );
+    D_80133DD8.unk_478 = (s16)( D_80133DD8.places[id].body.dir / 3 );
     if ( D_80133DD8.unk_6 != D_80133DD8.unk_434[id] ) {
         D_80133DD8.unk_6 = D_80133DD8.unk_434[id];
         D_800D2DD0 = 3;
@@ -468,7 +468,7 @@ void func_80030964( s32 ch, s32 tool )
 {
     gameChar_t *c;
 
-    c = &D_80133DD8.unk_14[ch];
+    c = &D_80133DD8.chars[ch];
     if ( c->unk_0 != tool ) {
         c->unk_0 = tool;
     }
@@ -486,7 +486,7 @@ void func_800309A0( s32 n )
     if ( n >= 0 ) {
         D_80133DD8.unk_6 = n;
         for ( i = 0; i < D_800D2E68; i++ ) {
-            D_80133DD8.unk_434[D_80133DD8.unk_8.unk_0[i]] = n;
+            D_80133DD8.unk_434[D_80133DD8.party.unk_0[i]] = n;
         }
     } else {
         D_800D2D0C = ABS( n ) - 1;
@@ -503,7 +503,7 @@ then the characters' places; otherwise the player record, the leader's trail and
 */
 void Fld_Init( s32 mode )
 {
-    unkGame_t       *game;
+    gameState_t       *game;
     fldPlayer_t     *pl;
     fldPlace_t      *rec;
     s32             i;
@@ -516,22 +516,22 @@ void Fld_Init( s32 mode )
         if ( D_800D2DE0 != 0 ) {
             D_800D2E68 = 0;
             for ( i = 0; i < 3; i++ ) {
-                D_80133DD8.unk_8.unk_0[i] = D_8012D108.unk_28->unk_3[i];
-                if ( D_80133DD8.unk_8.unk_0[i] >= 0 ) {
+                D_80133DD8.party.unk_0[i] = D_8012D108.unk_28->unk_3[i];
+                if ( D_80133DD8.party.unk_0[i] >= 0 ) {
                     D_800D2E68++;
                 }
             }
             if ( D_800D2E68 >= 2 ) {
                 for ( i = 0; i < D_800D2E68; i++ ) {
-                    D_80133DD8.unk_43A[D_80133DD8.unk_8.unk_0[i]] = i + 1;
+                    D_80133DD8.unk_43A[D_80133DD8.party.unk_0[i]] = i + 1;
                 }
             }
             for ( i = 0; i < 3; i++ ) {
-                D_80133DD8.unk_14[i].unk_1C = rand() % 3 + 1;
+                D_80133DD8.chars[i].unk_1C = rand() % 3 + 1;
             }
         }
         for ( i = 0; i < 3; i++ ) {
-            rec = &game->unk_E4[i];
+            rec = &game->places[i];
             rec->body.flags = 0x807;
             if ( func_8003050C( i ) ) {
                 rec->body.x = game->unk_470;
@@ -555,26 +555,26 @@ void Fld_Init( s32 mode )
     } else {
         D_800D2E68 = 0;
         for ( i = 0; i < 3; i++ ) {
-            if ( D_80133DD8.unk_8.unk_0[i] >= 0 ) {
+            if ( D_80133DD8.party.unk_0[i] >= 0 ) {
                 D_800D2E68++;
             }
         }
         pl = &D_80132308;
-        game->unk_410 = pl;
+        game->player = pl;
         game->unk_40C = &D_8012F9F8;
-        game->unk_408 = &game->unk_E4[game->unk_8.unk_0[0]];
+        game->leader = &game->places[game->party.unk_0[0]];
         D_8012F9F8.unk_0 = NULL;
         D_8012F9F8.unk_4 = NULL;
         D_8012F9F8.unk_18 = 0;
         D_8012F9F8.unk_1A = 0x1000;
         D_8012F9F8.unk_1C = 0x1000;
         if ( D_800D2FB4 ) {
-            game->unk_408->body.flags |= 0x40;
+            game->leader->body.flags |= 0x40;
             D_8012F9F8.unk_C.unk_8 = D_8012F9F8.unk_C.unk_4 = 0xC00;
         } else {
             D_8012F9F8.unk_C.unk_8 = D_8012F9F8.unk_C.unk_4 = 0x1000;
         }
-        pl->dir = pl->unk_2 = game->unk_408->body.dir;
+        pl->dir = pl->unk_2 = game->leader->body.dir;
         pl->layer = D_80120280;
         pl->dash.state = pl->dash.stage = pl->dash.speed = pl->lift.actor
             = pl->lift.state = pl->knock.state = pl->unk_7C
@@ -585,17 +585,17 @@ void Fld_Init( s32 mode )
             = pl->unk_10 = pl->vehicle = pl->unk_F0 = pl->unk_F2
             = pl->unk_F4 = pl->unk_F6 = pl->unk_F8
             = pl->unk_148 = 0;
-        pl->tileX = game->unk_408->body.x >> 4;
-        pl->tileZ = game->unk_408->body.z >> 4;
+        pl->tileX = game->leader->body.x >> 4;
+        pl->tileZ = game->leader->body.z >> 4;
         for ( i = 0; i < 16; i++ ) {
-            D_8012DA28[i] = game->unk_408->body.x;
-            D_8012DA68[i] = game->unk_408->body.z;
+            D_8012DA28[i] = game->leader->body.x;
+            D_8012DA68[i] = game->leader->body.z;
         }
         for ( i = 23; i >= 0; i-- ) {
             D_8012CCD8[i] = 0;
         }
         D_800D3038 = -1;
-        Fld_SetLeader( game->unk_8.unk_0[0] );
+        Fld_SetLeader( game->party.unk_0[0] );
         Fld_InitAnim( &pl->anim, 0x68, 0, 0, 8, 0 );
         pl->anim.r = pl->anim.g = pl->anim.b = 0x80;
         Fld_InitAnim( &D_800E1110, 0x25A, 0, 0, 0x10A, 0 );
@@ -617,8 +617,8 @@ func_80030ED8
 */
 s32 func_80030ED8( void )
 {
-    return ( D_80133DD8.unk_408->body.flags & 0x81 ) == 1
-           && D_80133DD8.unk_410->unk_7C == 0;
+    return ( D_80133DD8.leader->body.flags & 0x81 ) == 1
+           && D_80133DD8.player->unk_7C == 0;
 }
 
 /*
@@ -701,7 +701,7 @@ frames; 0xFD flips the leader's flag 0x4, 0xF0 sets the player's unk_7E, 0xFE lo
 ends it. Returns the step's low nibble
 ================
 */
-s32 Fld_StepLeaderScript( unkGame_t *game, s32 v )
+s32 Fld_StepLeaderScript( gameState_t *game, s32 v )
 {
     unk8012F9F8_t   *rec;
     fldPlace_t      *pos;
@@ -709,7 +709,7 @@ s32 Fld_StepLeaderScript( unkGame_t *game, s32 v )
     u8              step;
 
     rec = game->unk_40C;
-    pos = game->unk_408;
+    pos = game->leader;
     c = *rec->unk_4;
     if ( rec->unk_8 == 0 || --rec->unk_8 == 0 ) {
         rec->unk_4 += 2;
@@ -718,7 +718,7 @@ s32 Fld_StepLeaderScript( unkGame_t *game, s32 v )
             rec->unk_4++;
         }
         if ( *rec->unk_4 == 0xF0 ) {
-            game->unk_410->mode.state = rec->unk_4[1];
+            game->player->mode.state = rec->unk_4[1];
             rec->unk_4 += 2;
         }
         if ( *rec->unk_4 == 0xFE ) {
@@ -726,7 +726,7 @@ s32 Fld_StepLeaderScript( unkGame_t *game, s32 v )
         }
         if ( *rec->unk_4 == 0xFF ) {
             if ( pos->body.facing >= 0 ) {
-                pos->body.dir = game->unk_410->dir = pos->body.facing;
+                pos->body.dir = game->player->dir = pos->body.facing;
             }
             pos->body.flags |= 0x4;
         } else {
@@ -748,11 +748,11 @@ direction of Fld_Direction8 to it, kept in between; without a place (x or z 0) t
 flags 0x1100 and keeps dir
 ================
 */
-s32 func_80031188( unkGame_t *game, s32 dir )
+s32 func_80031188( gameState_t *game, s32 dir )
 {
     fldPlace_t *pos;
 
-    pos = game->unk_408;
+    pos = game->leader;
     if ( D_8011FB08.unk_8 == 0 || D_8011FB08.unk_A == 0 ) {
         D_8011FB08.unk_0 = 0;
     }
@@ -781,10 +781,10 @@ s32 func_8003126C( void )
     fldPlayer_t     *pl;
     s32             busy;
 
-    pl = D_80133DD8.unk_410;
+    pl = D_80133DD8.player;
     busy = 0;
     if ( pl->dash.state == 1 || pl->knock.state != 0
-         || ( D_80133DD8.unk_408->body.flags & 0x80 ) || pl->unk_E0 != 0 || pl->unk_E8 != 0
+         || ( D_80133DD8.leader->body.flags & 0x80 ) || pl->unk_E0 != 0 || pl->unk_E8 != 0
          || pl->unk_7C != 0 || ( pl->lift.state != 0 && pl->lift.state != 3 )
          || pl->unk_F2 != 0 || pl->unk_F4 == 1 || pl->unk_F4 == 3 ) {
         busy = 1;
@@ -827,7 +827,7 @@ it once; mode 1 steps the view D_800D2D9C towards D_800C75E8's record D_800D2E2C
 the lifted actor (unk_60) or lets it go
 ================
 */
-s32 func_800313FC( unkGame_t *game, s32 v, s32 *p )
+s32 func_800313FC( gameState_t *game, s32 v, s32 *p )
 {
     fldPlayer_t         *pl;
     fldLift_t           *lift;
@@ -841,7 +841,7 @@ s32 func_800313FC( unkGame_t *game, s32 v, s32 *p )
     s32                 dir;
     s32                 d;
 
-    pl = game->unk_410;
+    pl = game->player;
     lift = &pl->lift;
     if ( !( D_800D2C50 & 0x60000004 ) && ( v & 0x80000 ) ) {
         SetMouse( 1, 0x138, 0x18 );
@@ -853,8 +853,8 @@ s32 func_800313FC( unkGame_t *game, s32 v, s32 *p )
         return 0;
     }
     alt = 0;
-    if ( ( game->unk_408->body.flags & 0x100 ) || D_8010DFB8.unk_D4 != 0
-         || !( D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[0]].unk_1 & 0x8 ) ) {
+    if ( ( game->leader->body.flags & 0x100 ) || D_8010DFB8.unk_D4 != 0
+         || !( D_80133DD8.chars[D_80133DD8.party.unk_0[0]].unk_1 & 0x8 ) ) {
         alt = 1;
     }
     if ( pl->vehicle <= 0 || pl->vehicleKind != 1 ) {
@@ -886,12 +886,12 @@ s32 func_800313FC( unkGame_t *game, s32 v, s32 *p )
             if ( D_800D25EC == 0 && !( D_800D2C50 & 0x2 ) ) {
                 n = ABS( pl->vehicle );
                 actor = Fld_GetActor( n - 1 );
-                game->unk_408->body.dir = actor->body.facing;
+                game->leader->body.dir = actor->body.facing;
                 func_8004CF78( actor->body.x, actor->body.z, -1 );
                 D_800D25EC = 1;
                 if ( pl->vehicleKind == 2 ) {
-                    game->unk_410->dir = game->unk_408->body.dir;
-                    game->unk_408->body.speed = D_800D2D4E;
+                    game->player->dir = game->leader->body.dir;
+                    game->leader->body.speed = D_800D2D4E;
                 }
                 func_8003A998( pl->vehicleKind );
             }
@@ -899,7 +899,7 @@ s32 func_800313FC( unkGame_t *game, s32 v, s32 *p )
             prev = D_800D2D9C[2];
             moved = 0;
             if ( v & 0x200000 ) {
-                if ( D_800D2E2C < game->unk_440[1].unk_1 + 1 ) {
+                if ( D_800D2E2C < game->vehicles[1].maxLevel + 1 ) {
                     D_800D2E2C++;
                     v &= ~0x200000;
                     if ( D_800D2E2C == 1 ) {
@@ -943,23 +943,23 @@ s32 func_800313FC( unkGame_t *game, s32 v, s32 *p )
             if ( moved ) {
                 n = ABS( pl->vehicle );
                 actor = Fld_GetActor( n - 1 );
-                game->unk_408->body.y = D_800D2D9C[2] / 2;
+                game->leader->body.y = D_800D2D9C[2] / 2;
                 if ( D_800D2D9C[2] != 0 ) {
                     if ( prev == 0 ) {
-                        game->unk_408->body.layer = 1;
-                        game->unk_408->body.x = actor->body.x;
-                        game->unk_408->body.z = actor->body.z;
+                        game->leader->body.layer = 1;
+                        game->leader->body.x = actor->body.x;
+                        game->leader->body.z = actor->body.z;
                         func_8003B528( n - 1, 2 );
-                        game->unk_408->body.dir = pl->dir = actor->body.facing;
+                        game->leader->body.dir = pl->dir = actor->body.facing;
                         func_80030F18();
                         Fld_SetViewSize( WORLDF_FLYING | 1 );
-                        Fld_PlaceLayer( game->unk_410->layer );
+                        Fld_PlaceLayer( game->player->layer );
                         Gfx_ResetView( &D_8012CD38 );
                         Gfx_SetView( &D_8012CD38 );
                         func_8002DC34( 0xFF, 0xFF, 0xFF, 0, 0, 0, 2, -12 );
                         func_80044F64();
                     } else if ( D_800D2D9C[2] == D_800C75E8[1][2]
-                                && game->unk_440[pl->vehicleKind].unk_1 != 0 ) {
+                                && game->vehicles[pl->vehicleKind].maxLevel != 0 ) {
                         func_80043024( game, 0, 0 );
                         if ( D_800D3048[0] == 0x3000 ) {
                             D_800D2E2C = 2;
@@ -968,14 +968,14 @@ s32 func_800313FC( unkGame_t *game, s32 v, s32 *p )
                     }
                 } else {
                     hits = 0;
-                    z = game->unk_408->body.z;
+                    z = game->leader->body.z;
                     dir = pl->dir;
-                    game->unk_408->body.z = z + 8;
+                    game->leader->body.z = z + 8;
                     for ( d = 0; d < 24; d += 3 ) {
                         pl->dir = d;
                         hits |= func_80043024( game, 0x800, 0 );
                     }
-                    game->unk_408->body.z = z;
+                    game->leader->body.z = z;
                     pl->dir = dir;
                     func_80043024( game, 0, 0 );
                     if ( ( hits & 0xFFF00000 ) || D_800D3048[0] == 0x1000 || func_800449B0( 0, 0 ) ) {
@@ -983,19 +983,19 @@ s32 func_800313FC( unkGame_t *game, s32 v, s32 *p )
                         func_800641E0( 0x40003 );
                         D_800D2D9C[2] -= 0x40;
                     } else {
-                        game->unk_408->body.layer = 0;
+                        game->leader->body.layer = 0;
                         func_8003B418( n - 1, 2 );
-                        Fld_PlaceActor( n - 1, game->unk_408->body.x,
-                                       game->unk_408->body.z, -1,
-                                       game->unk_408->body.layer, 0, -1 );
+                        Fld_PlaceActor( n - 1, game->leader->body.x,
+                                       game->leader->body.z, -1,
+                                       game->leader->body.layer, 0, -1 );
                         actor->body.dir = actor->body.facing = pl->dir;
                         Fld_FaceActor( actor, 0 );
                         pl->vehicle = 0;
-                        game->unk_440[pl->vehicleKind].unk_4 = actor->body.x;
-                        game->unk_440[pl->vehicleKind].unk_8 = actor->body.z;
-                        game->unk_440[pl->vehicleKind].unk_2 = actor->body.facing;
+                        game->vehicles[pl->vehicleKind].x = actor->body.x;
+                        game->vehicles[pl->vehicleKind].z = actor->body.z;
+                        game->vehicles[pl->vehicleKind].dir = actor->body.facing;
                         Fld_SetViewSize( 1 );
-                        Fld_PlaceLayer( game->unk_410->layer );
+                        Fld_PlaceLayer( game->player->layer );
                         Gfx_ResetView( &D_8012CD38 );
                         Gfx_SetView( &D_8012CD38 );
                         func_8002DC34( 0xFF, 0xFF, 0xFF, 0, 0, 0, 2, -12 );
@@ -1038,18 +1038,18 @@ One step of Fld_RunPlayer's chain: turns the party leader one step a frame (ever
 fourth frame while slowed) toward the player's direction, the short way round
 ================
 */
-s32 func_80031E64( unkGame_t *game, s32 v, s32 *p )
+s32 func_80031E64( gameState_t *game, s32 v, s32 *p )
 {
     fldPlayer_t     *pl;
     fldPlace_t      *pos;
     s32             turn;
     s32             d;
 
-    pl = game->unk_410;
+    pl = game->player;
     if ( pl->knock.state != 0 || pl->unk_E0 != 0 ) {
         return v;
     }
-    pos = game->unk_408;
+    pos = game->leader;
     turn = 0;
     if ( pl->dir != pos->body.dir ) {
         if ( D_800D2D9C[2] != 0 && pl->vehicle != 0 ) {
@@ -1095,7 +1095,7 @@ func_8003203C
 */
 s32 func_8003203C( void )
 {
-    return D_80133DD8.unk_410->lift.state >= 4;
+    return D_80133DD8.player->lift.state >= 4;
 }
 
 /*
@@ -1103,10 +1103,10 @@ s32 func_8003203C( void )
 func_8003205C
 ================
 */
-void func_8003205C( unkGame_t *game )
+void func_8003205C( gameState_t *game )
 {
-    if ( !( Fld_GetActor( game->unk_408->touched - 1 )->flags & 0x80000000 ) && D_800D304E == 0 ) {
-        game->unk_410->lift.actor = game->unk_408->touched;
+    if ( !( Fld_GetActor( game->leader->touched - 1 )->flags & 0x80000000 ) && D_800D304E == 0 ) {
+        game->player->lift.actor = game->leader->touched;
         func_800641C0( 0x2B, D_800D2FD8 );
     }
 }
@@ -1116,17 +1116,17 @@ void func_8003205C( unkGame_t *game )
 func_800320D4
 ================
 */
-void func_800320D4( unkGame_t *game )
+void func_800320D4( gameState_t *game )
 {
     fldPlayer_t *pl;
     fldActor_t *actor;
 
-    pl = game->unk_410;
+    pl = game->player;
     if ( pl->lift.actor != 0 ) {
         actor = Fld_GetActor( ABS( pl->lift.actor ) - 1 );
         pl->lift.actor = 0;
         pl->lift.state = 0;
-        D_80133DD8.unk_408->touched = 0;
+        D_80133DD8.leader->touched = 0;
         actor->held = 0;
         actor->body.flags &= ~0x8;
     }
@@ -1142,7 +1142,7 @@ lands, 6 drops it. From state 2 on it moves with the player and its shadow D_800
 under it on screen
 ================
 */
-s32 func_8003214C( unkGame_t *game, s32 v, s32 *p )
+s32 func_8003214C( gameState_t *game, s32 v, s32 *p )
 {
     fldLift_t           *lift;
     fldActor_t          *actor;
@@ -1158,7 +1158,7 @@ s32 func_8003214C( unkGame_t *game, s32 v, s32 *p )
     s32                 dz;
     s32                 done;
 
-    lift = &game->unk_410->lift;
+    lift = &game->player->lift;
     if ( D_800D2C50 & 0x60000004 ) {
         return v;
     }
@@ -1171,8 +1171,8 @@ s32 func_8003214C( unkGame_t *game, s32 v, s32 *p )
     case 1:
         actor->body.flags |= 0x8;
         lift->actor = -id;
-        lift->dx = ABS( game->unk_408->body.x - actor->body.x );
-        lift->dz = ABS( game->unk_408->body.z - actor->body.z );
+        lift->dx = ABS( game->leader->body.x - actor->body.x );
+        lift->dz = ABS( game->leader->body.z - actor->body.z );
         lift->height = 0;
         lift->timer--;
         if ( lift->timer == 0 ) {
@@ -1186,7 +1186,7 @@ s32 func_8003214C( unkGame_t *game, s32 v, s32 *p )
         STEP_UP( lift->dz, 0, 2 );
         STEP_UP( lift->height, 23, 4 );
         if ( !( lift->dx | lift->dz ) && lift->height == 23 ) {
-            anim = &game->unk_410->anim;
+            anim = &game->player->anim;
             entry = &anim->entries[anim->entry];
             if ( ( anim->hold == 0 && anim->frame + 1 >= entry->count && anim->loops == 1 )
                  || anim->hold >= 0x7000 ) {
@@ -1200,15 +1200,15 @@ s32 func_8003214C( unkGame_t *game, s32 v, s32 *p )
             lift->dx = 8;
             lift->dz = 8;
             lift->state = 5;
-            D_800D25F8 = game->unk_408->body.dir;
+            D_800D25F8 = game->leader->body.dir;
         }
         break;
     case 5:
         // x and z are set again below the switch; these values are never used. Retail keeps
         // both calls and a branch between them (the rounding of / 4096, removed later as dead):
         // without it the /3 constant lives in one block and takes $s0 from lift
-        x = rsin( (s16)( game->unk_410->dir / 3 ) << 9 ) / 4096;
-        z = rcos( (s16)( game->unk_410->dir / 3 ) << 9 ) / 4096;
+        x = rsin( (s16)( game->player->dir / 3 ) << 9 ) / 4096;
+        z = rcos( (s16)( game->player->dir / 3 ) << 9 ) / 4096;
         lift->dx += 5;
         lift->dz += 5;
         STEP_DOWN( lift->height, 0, lift->timer >> 2 );
@@ -1238,16 +1238,16 @@ s32 func_8003214C( unkGame_t *game, s32 v, s32 *p )
     if ( lift->state >= 5 ) {
         dir = D_800D25F8;
     } else {
-        dir = game->unk_410->dir;
+        dir = game->player->dir;
     }
     angle = dir / 3 << 9;
-    x = game->unk_408->body.x + rsin( angle ) * lift->dx / 4096;
-    z = game->unk_408->body.z - rcos( angle ) * lift->dz / 4096;
+    x = game->leader->body.x + rsin( angle ) * lift->dx / 4096;
+    z = game->leader->body.z - rcos( angle ) * lift->dz / 4096;
     done = 0;
     if ( func_8003203C() ) {
         dx = x - actor->body.x;
         dz = z - actor->body.z;
-        if ( !( game->unk_408->body.flags & 0x4 ) ) {
+        if ( !( game->leader->body.flags & 0x4 ) ) {
             dx = dz = 0;
         } else {
             func_80044360( &actor->body, &dx, &dz, 1 );
@@ -1273,21 +1273,21 @@ s32 func_8003214C( unkGame_t *game, s32 v, s32 *p )
         actor->body.x = x;
         actor->body.z = z;
         actor->body.y = -( lift->height << 5 );
-        actor->body.layer = game->unk_408->body.layer;
+        actor->body.layer = game->leader->body.layer;
         D_800E05C0.pos.vx = D_800D2FB4 ? ( ( ( actor->body.x
-                                                  - game->unk_410->layer->scrollX ) & FLD_WORLD_MASK )
+                                                  - game->player->layer->scrollX ) & FLD_WORLD_MASK )
                                                 - D_800D3064 / 2 ) * D_800D2C48
-                                            : ( actor->body.x - game->unk_410->layer->scrollX
+                                            : ( actor->body.x - game->player->layer->scrollX
                                                 - D_800D3064 / 2 ) * D_800D2C48;
         D_800E05C0.pos.vy = ( D_800D2FB4
                                  ? ( D_800D2FB4 & WORLDF_FLYING
                                      ? -rsin( 0x400 - ( ( actor->body.z
-                                                          - game->unk_410->layer->scrollY ) & FLD_WORLD_MASK )
+                                                          - game->player->layer->scrollY ) & FLD_WORLD_MASK )
                                                       * ( 0x400 / D_800D3058 ) / 16 )
                                            * D_800D3066 / 4096 + D_800D3066 / 2 - 24
-                                     : ( ( actor->body.z - game->unk_410->layer->scrollY )
+                                     : ( ( actor->body.z - game->player->layer->scrollY )
                                          & FLD_WORLD_MASK ) - D_800D3066 / 2 )
-                                 : actor->body.z - game->unk_410->layer->scrollY
+                                 : actor->body.z - game->player->layer->scrollY
                                    - D_800D3066 / 2 ) * D_800D2C4C;
     }
     return v;
@@ -1307,11 +1307,11 @@ void func_80032964( void )
 func_8003296C
 ================
 */
-void func_8003296C( unkGame_t *game )
+void func_8003296C( gameState_t *game )
 {
     fldPlayer_t *pl;
 
-    pl = game->unk_410;
+    pl = game->player;
     if ( pl->dash.state != 0 ) {
         func_800641E0( 0x2000C );
         pl->dash.state = 0;
@@ -1334,7 +1334,7 @@ attribute 0x40000 (or the D_800D2FB4 debug walk) the per-direction counters D_80
 instead
 ================
 */
-s32 func_800329B8( unkGame_t *game, s32 v, s32 *p )
+s32 func_800329B8( gameState_t *game, s32 v, s32 *p )
 {
     fldPlayer_t         *pl;
     fldPlace_t          *pos;
@@ -1345,8 +1345,8 @@ s32 func_800329B8( unkGame_t *game, s32 v, s32 *p )
     s32                 max;
     s32                 held;
 
-    pl = game->unk_410;
-    pos = game->unk_408;
+    pl = game->player;
+    pos = game->leader;
     dash = &pl->dash;
     if ( pl->knock.state != 0 || pl->unk_E0 != 0 || pl->unk_E8 != 0 || pl->lift.actor != 0
          || pl->unk_F2 != 0 ) {
@@ -1500,18 +1500,18 @@ Takes amount from unk_4 of every party member (not below 1) and holds the player
 frames, with a flash
 ================
 */
-void func_8003301C( unkGame_t *game, s32 amount, s32 time )
+void func_8003301C( gameState_t *game, s32 amount, s32 time )
 {
     fldPlayer_t     *pl;
     s32             i;
 
-    pl = game->unk_410;
+    pl = game->player;
     func_800641C0( D_800D2618, D_800D2FD8 );
     pl->unk_148 = time;
     func_8002DC34( 0x60, 0, 0, 0, 0, 0, 1, -16 );
     for ( i = 0; i < D_800D2E68; i++ ) {
-        if ( ( game->unk_14[game->unk_8.unk_0[i]].hp -= amount ) <= 0 ) {
-            game->unk_14[game->unk_8.unk_0[i]].hp = 1;
+        if ( ( game->chars[game->party.unk_0[i]].hp -= amount ) <= 0 ) {
+            game->chars[game->party.unk_0[i]].hp = 1;
         }
     }
 }
@@ -1524,12 +1524,12 @@ Knocks the player back (n > 0) or down (n < 0, also func_8003301C): turns the pl
 away from the party leader's direction and starts the knock (unk_74), with an optional screen shake
 ================
 */
-void func_80033134( unkGame_t *game, s32 shakeX, s32 shakeY, s32 n )
+void func_80033134( gameState_t *game, s32 shakeX, s32 shakeY, s32 n )
 {
     fldPlayer_t         *pl;
     fldKnock_t          *knock;
 
-    pl = game->unk_410;
+    pl = game->player;
     knock = &pl->knock;
     if ( knock->state != 0 ) {
         return;
@@ -1545,9 +1545,9 @@ void func_80033134( unkGame_t *game, s32 shakeX, s32 shakeY, s32 n )
     }
     func_8003296C( game );
     if ( !D_800D2FB4 || pl->vehicle == 0 ) {
-        game->unk_408->body.speed = D_800D2FB4 ? 0x80 : 0x100;
+        game->leader->body.speed = D_800D2FB4 ? 0x80 : 0x100;
         knock->prevDir = pl->dir;
-        pl->dir = ( game->unk_408->body.dir + 12 ) % 24;
+        pl->dir = ( game->leader->body.dir + 12 ) % 24;
         knock->speed = 32;
         knock->state = n;
         pl->unk_10 = 1;
@@ -1576,18 +1576,18 @@ void func_80033134( unkGame_t *game, s32 shakeX, s32 shakeY, s32 n )
 func_80033300
 ================
 */
-void func_80033300( unkGame_t *game )
+void func_80033300( gameState_t *game )
 {
     fldPlayer_t *pl;
 
-    pl = game->unk_410;
+    pl = game->player;
     if ( pl->knock.state != 0 ) {
         pl->dir = pl->knock.prevDir;
         pl->knock.state = 0;
         pl->unk_10 = 1;
-        game->unk_408->body.y = D_800D2D9C[2];
+        game->leader->body.y = D_800D2D9C[2];
         D_800D2602 = 0;
-        game->unk_408->body.speed = D_800D2D4E;
+        game->leader->body.speed = D_800D2D4E;
     }
 }
 /*
@@ -1595,13 +1595,13 @@ void func_80033300( unkGame_t *game )
 func_80033358
 ================
 */
-s32 func_80033358( unkGame_t *game )
+s32 func_80033358( gameState_t *game )
 {
     if ( D_800D2C50 & 0x2 ) {
-        return game->unk_410->dash.state != 0 && game->unk_410->dash.stage >= 2;
+        return game->player->dash.state != 0 && game->player->dash.stage >= 2;
     }
-    return game->unk_410->dash.state != 0 && game->unk_410->dash.stage >= 2
-           && game->unk_410->dash.speed >= D_800D2D16;
+    return game->player->dash.state != 0 && game->player->dash.stage >= 2
+           && game->player->dash.speed >= D_800D2D16;
 }
 
 /*
@@ -1612,16 +1612,16 @@ One step of Fld_RunPlayer's chain: while the knock (unk_74) runs, moves the part
 by its speed (falling by 2 a frame) and ends with func_80033300
 ================
 */
-s32 func_800333DC( unkGame_t *game, s32 v, s32 *p )
+s32 func_800333DC( gameState_t *game, s32 v, s32 *p )
 {
     fldPlayer_t *pl;
 
-    pl = game->unk_410;
+    pl = game->player;
     if ( pl->knock.state != 0 ) {
         *p = -1;
         if ( pl->knock.state > 0 ) {
             if ( pl->knock.state == 1 ) {
-                game->unk_408->body.y -= pl->knock.speed;
+                game->leader->body.y -= pl->knock.speed;
                 if ( ( pl->knock.speed -= 2 ) <= 0 ) {
                     pl->knock.speed = 0;
                     pl->knock.state++;
@@ -1629,16 +1629,16 @@ s32 func_800333DC( unkGame_t *game, s32 v, s32 *p )
                 return v;
             }
         } else if ( pl->knock.state == -1 ) {
-            game->unk_408->body.y -= pl->knock.speed;
+            game->leader->body.y -= pl->knock.speed;
             if ( ( pl->knock.speed -= 2 ) <= 0 ) {
                 pl->knock.speed = 0;
                 pl->knock.state--;
             }
             return v;
         }
-        game->unk_408->body.y += pl->knock.speed;
+        game->leader->body.y += pl->knock.speed;
         pl->knock.speed += 2;
-        if ( game->unk_408->body.y >= D_800D2D9C[2] ) {
+        if ( game->leader->body.y >= D_800D2D9C[2] ) {
             func_80033300( game );
         }
     }
@@ -1650,16 +1650,16 @@ s32 func_800333DC( unkGame_t *game, s32 v, s32 *p )
 func_80033518
 ================
 */
-void func_80033518( unkGame_t *game, s32 arg1, s32 arg2, s32 n )
+void func_80033518( gameState_t *game, s32 arg1, s32 arg2, s32 n )
 {
     fldPlayer_t *pl;
 
-    pl = game->unk_410;
+    pl = game->player;
     if ( pl->unk_E0 == 0 && pl->unk_148 == 0 ) {
         func_8003296C( game );
         if ( !D_800D2FB4 ) {
             func_800641E0( 7 );
-            game->unk_408->body.speed = 0x80;
+            game->leader->body.speed = 0x80;
             pl->unk_E0 = 1;
             pl->unk_E2 = n;
             pl->unk_E4 = 32;
@@ -1675,15 +1675,15 @@ void func_80033518( unkGame_t *game, s32 arg1, s32 arg2, s32 n )
 func_800335C4
 ================
 */
-void func_800335C4( unkGame_t *game )
+void func_800335C4( gameState_t *game )
 {
     fldPlayer_t *pl;
 
-    pl = game->unk_410;
+    pl = game->player;
     if ( pl->unk_E0 != 0 ) {
         pl->unk_E0 = 0;
         pl->unk_E2 = 0;
-        game->unk_408->body.y = D_800D2D9C[2];
+        game->leader->body.y = D_800D2D9C[2];
     }
 }
 
@@ -1696,18 +1696,18 @@ One step of Fld_RunPlayer's chain: the player's jump (unk_E0): 1 rises by unk_E4
 before func_800335C4 ends it
 ================
 */
-s32 func_80033600( unkGame_t *game, s32 v, s32 *p )
+s32 func_80033600( gameState_t *game, s32 v, s32 *p )
 {
     fldPlayer_t *pl;
 
-    pl = game->unk_410;
+    pl = game->player;
     if ( pl->unk_E0 == 0 ) {
         return v;
     }
     switch ( pl->unk_E0 ) {
     case 1:
         *p = -1;
-        game->unk_408->body.y -= pl->unk_E4;
+        game->leader->body.y -= pl->unk_E4;
         if ( ( pl->unk_E4 -= 2 ) <= 0 ) {
             pl->unk_E4 = 0;
             pl->unk_E0++;
@@ -1715,24 +1715,24 @@ s32 func_80033600( unkGame_t *game, s32 v, s32 *p )
         break;
     case 2:
         *p = -1;
-        game->unk_408->body.y += pl->unk_E4;
+        game->leader->body.y += pl->unk_E4;
         pl->unk_E4 += 2;
-        if ( game->unk_408->body.y >= D_800D2D9C[2] ) {
-            game->unk_408->body.z
-                += pl->unk_E2 - ( game->unk_408->body.y - D_800D2D9C[2] );
-            game->unk_408->body.y -= pl->unk_E2 * 32;
+        if ( game->leader->body.y >= D_800D2D9C[2] ) {
+            game->leader->body.z
+                += pl->unk_E2 - ( game->leader->body.y - D_800D2D9C[2] );
+            game->leader->body.y -= pl->unk_E2 * 32;
             pl->unk_E0++;
         }
         break;
     case 3:
         *p = -1;
-        game->unk_408->body.y += pl->unk_E4;
+        game->leader->body.y += pl->unk_E4;
         pl->unk_E4 += 4;
-        if ( game->unk_408->body.y >= D_800D2D9C[2] ) {
+        if ( game->leader->body.y >= D_800D2D9C[2] ) {
             func_800641E0( 0x16 );
             pl->unk_E2 = 30;
-            game->unk_408->body.y = D_800D2D9C[2];
-            game->unk_410->unk_10 = 1;
+            game->leader->body.y = D_800D2D9C[2];
+            game->player->unk_10 = 1;
             pl->unk_E0++;
         }
         break;
@@ -1750,15 +1750,15 @@ s32 func_80033600( unkGame_t *game, s32 v, s32 *p )
 func_80033808
 ================
 */
-void func_80033808( unkGame_t *game )
+void func_80033808( gameState_t *game )
 {
     fldPlayer_t *pl;
 
-    pl = game->unk_410;
+    pl = game->player;
     if ( pl->unk_E8 == 0 && pl->unk_148 == 0 ) {
         func_8003296C( game );
         if ( !D_800D2FB4 ) {
-            game->unk_408->body.speed = 0xAA;
+            game->leader->body.speed = 0xAA;
             pl->unk_E8 = 1;
             pl->unk_EA = 0;
             pl->unk_EC = 32;
@@ -1775,15 +1775,15 @@ void func_80033808( unkGame_t *game )
 func_800338AC
 ================
 */
-void func_800338AC( unkGame_t *game )
+void func_800338AC( gameState_t *game )
 {
     fldPlayer_t *pl;
 
-    pl = game->unk_410;
+    pl = game->player;
     if ( pl->unk_E8 != 0 ) {
         pl->unk_E8 = 0;
         pl->unk_EA = 0;
-        game->unk_408->body.y = D_800D2D9C[2];
+        game->leader->body.y = D_800D2D9C[2];
     }
 }
 
@@ -1796,18 +1796,18 @@ One step of Fld_RunPlayer's chain: the player's bounce (unk_E8): 1 rises by unk_
 counts the bounces; the third ends it, func_800338AC), with sound 0x16
 ================
 */
-s32 func_800338E8( unkGame_t *game, s32 v, s32 *p )
+s32 func_800338E8( gameState_t *game, s32 v, s32 *p )
 {
     fldPlayer_t *pl;
 
-    pl = game->unk_410;
+    pl = game->player;
     if ( pl->unk_E8 == 0 ) {
         return v;
     }
     switch ( pl->unk_E8 ) {
     case 1:
         *p = -1;
-        game->unk_408->body.y -= pl->unk_EC;
+        game->leader->body.y -= pl->unk_EC;
         if ( ( pl->unk_EC -= 2 ) <= 0 ) {
             pl->unk_EC = 0;
             pl->unk_E8++;
@@ -1815,29 +1815,29 @@ s32 func_800338E8( unkGame_t *game, s32 v, s32 *p )
         break;
     case 2:
         *p = -1;
-        game->unk_408->body.y += pl->unk_EC;
+        game->leader->body.y += pl->unk_EC;
         pl->unk_EC += 2;
-        if ( game->unk_408->body.y >= D_800D2D9C[2] ) {
-            game->unk_408->body.y -= pl->unk_EA * 32;
+        if ( game->leader->body.y >= D_800D2D9C[2] ) {
+            game->leader->body.y -= pl->unk_EA * 32;
             pl->unk_E8++;
         }
         break;
     case 3:
         *p = -1;
-        game->unk_408->body.y += pl->unk_EC;
+        game->leader->body.y += pl->unk_EC;
         pl->unk_EC += 4;
-        if ( game->unk_408->body.y >= D_800D2D9C[2] ) {
+        if ( game->leader->body.y >= D_800D2D9C[2] ) {
             if ( ++pl->unk_EA >= 3 ) {
                 func_800338AC( game );
             } else {
                 pl->unk_EC = 32 - pl->unk_EA * 4;
                 pl->unk_E8 = 1;
-                game->unk_408->body.speed -= 32;
-                if ( game->unk_408->body.speed < 0 ) {
-                    game->unk_408->body.speed = 0;
+                game->leader->body.speed -= 32;
+                if ( game->leader->body.speed < 0 ) {
+                    game->leader->body.speed = 0;
                 }
             }
-            game->unk_410->unk_10 = 1;
+            game->player->unk_10 = 1;
             func_800641E0( 0x16 );
         }
         break;
@@ -1850,17 +1850,17 @@ s32 func_800338E8( unkGame_t *game, s32 v, s32 *p )
 func_80033AF4
 ================
 */
-void func_80033AF4( unkGame_t *game )
+void func_80033AF4( gameState_t *game )
 {
-    if ( !( game->unk_408->body.flags & 0x80 ) ) {
+    if ( !( game->leader->body.flags & 0x80 ) ) {
         func_800641E0( 7 );
-        game->unk_408->body.flags |= 0x80;
-        game->unk_410->unk_F2 = 0;
-        game->unk_410->anim.flags &= ~0x4;
-        if ( game->unk_410->act.state != 0 ) {
-            game->unk_410->act.state = 0;
+        game->leader->body.flags |= 0x80;
+        game->player->unk_F2 = 0;
+        game->player->anim.flags &= ~0x4;
+        if ( game->player->act.state != 0 ) {
+            game->player->act.state = 0;
             func_8004A9F8();
-            game->unk_408->body.flags |= 0x4;
+            game->leader->body.flags |= 0x4;
         }
     }
 }
@@ -1870,12 +1870,12 @@ void func_80033AF4( unkGame_t *game )
 func_80033BB0
 ================
 */
-void func_80033BB0( unkGame_t *game )
+void func_80033BB0( gameState_t *game )
 {
     fldPlace_t      *pos;
     unk8012F9F8_t   *rec;
 
-    pos = game->unk_408;
+    pos = game->leader;
     rec = game->unk_40C;
     if ( pos->body.flags & 0x80 ) {
         pos->body.flags &= ~0x80;
@@ -1893,18 +1893,18 @@ One step of Fld_RunPlayer's chain: while the party leader has flag 0x80, shrinks
 scale, turns the player by one step and moves the leader down every other VSync
 ================
 */
-s32 func_80033BEC( unkGame_t *game, s32 v, s32 *p )
+s32 func_80033BEC( gameState_t *game, s32 v, s32 *p )
 {
     unk8012F9F8_t *rec;
 
     rec = game->unk_40C;
-    if ( !( game->unk_408->body.flags & 0x80 ) ) {
+    if ( !( game->leader->body.flags & 0x80 ) ) {
         return v;
     }
     rec->unk_1A -= 0x30;
     rec->unk_1C -= 0x30;
-    game->unk_410->dir = ( game->unk_410->dir + 1 ) % 24;
-    game->unk_408->body.z += D_801322B8.unk_0 & 1;
+    game->player->dir = ( game->player->dir + 1 ) % 24;
+    game->leader->body.z += D_801322B8.unk_0 & 1;
     return v;
 }
 
@@ -1913,15 +1913,15 @@ s32 func_80033BEC( unkGame_t *game, s32 v, s32 *p )
 func_80033C94
 ================
 */
-void func_80033C94( unkGame_t *game )
+void func_80033C94( gameState_t *game )
 {
     fldPlayer_t *pl;
 
-    pl = game->unk_410;
+    pl = game->player;
     if ( pl->unk_7C == 0 ) {
         pl->unk_7C = 1;
         D_800D2D08 = 60;
-        game->unk_408->body.y = D_800D2D9C[2] - 0x1700;
+        game->leader->body.y = D_800D2D9C[2] - 0x1700;
     }
 }
 
@@ -1930,14 +1930,14 @@ void func_80033C94( unkGame_t *game )
 func_80033CD4
 ================
 */
-void func_80033CD4( unkGame_t *game )
+void func_80033CD4( gameState_t *game )
 {
     fldPlayer_t *pl;
 
-    pl = game->unk_410;
+    pl = game->player;
     if ( pl->unk_7C != 0 ) {
         pl->unk_7C = 0;
-        game->unk_408->body.y = D_800D2D9C[2];
+        game->leader->body.y = D_800D2D9C[2];
     }
 }
 
@@ -1950,23 +1950,23 @@ and turns the player until it reaches D_800D2D9C[2], then shakes the screen; lat
 countdown D_800D2D08 ends it (func_80033CD4)
 ================
 */
-s32 func_80033D0C( unkGame_t *game, s32 v, s32 *p )
+s32 func_80033D0C( gameState_t *game, s32 v, s32 *p )
 {
     fldPlayer_t *pl;
 
-    pl = game->unk_410;
+    pl = game->player;
     if ( pl->unk_7C != 0 ) {
         if ( pl->unk_7C == 1 ) {
-            game->unk_408->body.y += 0x100;
-            if ( game->unk_408->body.y >= D_800D2D9C[2] ) {
+            game->leader->body.y += 0x100;
+            if ( game->leader->body.y >= D_800D2D9C[2] ) {
                 func_800641E0( 8 );
-                game->unk_408->body.y = D_800D2D9C[2];
+                game->leader->body.y = D_800D2D9C[2];
                 pl->unk_7C = 2;
-                game->unk_410->unk_10 = 1;
+                game->player->unk_10 = 1;
                 D_80120240.shakeY.half.step = 31;
                 D_80120240.shakeY.half.start = 0;
             } else {
-                game->unk_410->dir = ( game->unk_410->dir + 1 ) % 24;
+                game->player->dir = ( game->player->dir + 1 ) % 24;
             }
         } else if ( --D_800D2D08 == 0 ) {
             func_80033CD4( game );
@@ -1992,7 +1992,7 @@ void func_80033E4C( fldPlayerChar_t *e, s32 i )
     if ( pad & 0x2000 ) {
         e->text[0] = rand() % 83 - 128;
     } else if ( pad & 0x1000 ) {
-        switch ( D_80133DD8.unk_8.unk_0[0] ) {
+        switch ( D_80133DD8.party.unk_0[0] ) {
         case 0:
             e->text[0] = 0xD9;
             break;
@@ -2023,16 +2023,16 @@ Sets the mode of the player record's unk_7E: 2 plays sound 0x32 unless character
 party, 3 starts its eight records (func_80033E4C)
 ================
 */
-void func_80033FA0( unkGame_t *game, s16 mode )
+void func_80033FA0( gameState_t *game, s16 mode )
 {
     fldPlayerMode_t     *rec;
     s32                 i;
 
-    rec = &game->unk_410->mode;
+    rec = &game->player->mode;
     rec->state = mode;
     switch ( mode ) {
     case 2:
-        if ( D_80133DD8.unk_8.unk_0[0] != 1 ) {
+        if ( D_80133DD8.party.unk_0[0] != 1 ) {
             func_800641E0( 0x32 );
         }
         break;
@@ -2049,11 +2049,11 @@ void func_80033FA0( unkGame_t *game, s16 mode )
 func_80034048
 ================
 */
-void func_80034048( unkGame_t *game )
+void func_80034048( gameState_t *game )
 {
     fldPlayer_t *pl;
 
-    pl = game->unk_410;
+    pl = game->player;
     if ( pl->mode.state != 0 ) {
         pl->mode.state = 0;
     }
@@ -2066,7 +2066,7 @@ func_8003406C
 One step of Fld_RunPlayer's chain that passes v on unchanged
 ================
 */
-s32 func_8003406C( unkGame_t *game, s32 v, s32 *p )
+s32 func_8003406C( gameState_t *game, s32 v, s32 *p )
 {
     return v;
 }
@@ -2079,15 +2079,15 @@ Sets D_8012F9F8's place (unless -1) and speed; flag 0x40 of the party leader is 
 is -1
 ================
 */
-void func_80034074( unkGame_t *game, s16 mode, s16 x, s16 z, s16 vx, s16 vz )
+void func_80034074( gameState_t *game, s16 mode, s16 x, s16 z, s16 vx, s16 vz )
 {
     unk8012F9F8Move_t *move;
 
     move = &game->unk_40C->unk_C;
     if ( mode == -1 ) {
-        game->unk_408->body.flags |= 0x40;
+        game->leader->body.flags |= 0x40;
     } else {
-        game->unk_408->body.flags &= ~0x40;
+        game->leader->body.flags &= ~0x40;
     }
     if ( x != -1 ) {
         move->unk_4 = x;
@@ -2107,12 +2107,12 @@ One step of Fld_RunPlayer's chain: while the party leader has flag 0x40, moves D
 place by its speed times the frame step, not below 0
 ================
 */
-s32 func_80034104( unkGame_t *game, s32 v, s32 *p )
+s32 func_80034104( gameState_t *game, s32 v, s32 *p )
 {
     unk8012F9F8_t *rec;
 
     rec = game->unk_40C;
-    if ( game->unk_408->body.flags & 0x40 ) {
+    if ( game->leader->body.flags & 0x40 ) {
         rec->unk_C.unk_4 += rec->unk_C.unk_0 * D_800D300C;
         rec->unk_C.unk_8 += rec->unk_C.unk_2 * D_800D300C;
         if ( rec->unk_C.unk_4 < 0 ) {
@@ -2274,12 +2274,12 @@ func_80034530
 func_80034214 on the party leader's body and the player's animation
 ================
 */
-void func_80034530( unkGame_t *game, s32 mode, s32 flag, u8 r, u8 g, u8 b )
+void func_80034530( gameState_t *game, s32 mode, s32 flag, u8 r, u8 g, u8 b )
 {
     fldPlace_t *pos;
 
-    pos = game->unk_408;
-    func_80034214( &pos->body, &game->unk_410->anim, mode, flag, r, g, b );
+    pos = game->leader;
+    func_80034214( &pos->body, &game->player->anim, mode, flag, r, g, b );
 }
 
 /*
@@ -2289,9 +2289,9 @@ func_80034584
 func_80034330 on the party leader's body and the player's animation
 ================
 */
-s32 func_80034584( unkGame_t *game )
+s32 func_80034584( gameState_t *game )
 {
-    return func_80034330( &game->unk_408->body, &game->unk_410->anim );
+    return func_80034330( &game->leader->body, &game->player->anim );
 }
 
 /*
@@ -2302,9 +2302,9 @@ One step of Fld_RunPlayer's chain: func_800343C8 on the party leader's body and 
 animation
 ================
 */
-s32 func_800345AC( unkGame_t *game, s32 v, s32 *p )
+s32 func_800345AC( gameState_t *game, s32 v, s32 *p )
 {
-    func_800343C8( &game->unk_408->body, &game->unk_410->anim );
+    func_800343C8( &game->leader->body, &game->player->anim );
     return v;
 }
 
@@ -2316,18 +2316,18 @@ One step of Fld_RunPlayer's chain: on the player's unk_18 bits 16-17 (1..3) and 
 else holds the player, func_8003301C by 10, 100 or 500 for 20 frames
 ================
 */
-s32 func_800345E4( unkGame_t *game, s32 v, s32 *p )
+s32 func_800345E4( gameState_t *game, s32 v, s32 *p )
 {
     fldPlayer_t     *pl;
     s32             n;
 
-    pl = game->unk_410;
+    pl = game->player;
     if ( pl->unk_148 == 0 ) {
         if ( func_8002FF34() ) {
             return v;
         }
         n = ( pl->attr >> 16 ) & 3;
-        if ( n == 0 || pl->knock.state != 0 || ( game->unk_408->body.flags & 0x80 ) ) {
+        if ( n == 0 || pl->knock.state != 0 || ( game->leader->body.flags & 0x80 ) ) {
             return v;
         }
         if ( pl->act.state == 0
@@ -2347,12 +2347,12 @@ pushes the screen offsets D_800D25FA/D_800D25FC by 4 and starts the sound D_800D
 direction it stops the sound
 ================
 */
-s32 func_800346DC( unkGame_t *game, s32 v, s32 *p )
+s32 func_800346DC( gameState_t *game, s32 v, s32 *p )
 {
     fldPlayer_t     *pl;
     s32             dir;
 
-    pl = game->unk_410;
+    pl = game->player;
     if ( func_8002FF34() ) {
         return v;
     }
@@ -2399,7 +2399,7 @@ s32 func_800346DC( unkGame_t *game, s32 v, s32 *p )
 func_80034898
 ================
 */
-void func_80034898( unkGame_t *game )
+void func_80034898( gameState_t *game )
 {
     fldPlayer_t *pl;
 
@@ -2409,7 +2409,7 @@ void func_80034898( unkGame_t *game )
     func_80033CD4( game );
     func_80034048( game );
     func_800335C4( game );
-    pl = game->unk_410;
+    pl = game->player;
     if ( pl->act.state != 0 && pl->act.kind == 2 ) {
         pl->act.state = 0;
     }
@@ -2420,11 +2420,11 @@ void func_80034898( unkGame_t *game )
 func_80034914
 ================
 */
-void func_80034914( unkGame_t *game )
+void func_80034914( gameState_t *game )
 {
     fldPlayer_t *pl;
 
-    pl = game->unk_410;
+    pl = game->player;
     if ( pl->vehicle == 0 && pl->unk_F2 == 0 ) {
         pl->unk_F4 = 0;
         pl->unk_F0 = 0;
@@ -2448,14 +2448,14 @@ puts the party at the new place once the fade is done; 5 counts unk_22 back down
 D_800E1110 up
 ================
 */
-s32 func_800349A4( unkGame_t *game, s32 v, s32 *p )
+s32 func_800349A4( gameState_t *game, s32 v, s32 *p )
 {
     fldPlayer_t     *pl;
     s32             id;
     s32             x;
     s32             z;
 
-    pl = game->unk_410;
+    pl = game->player;
     if ( pl->unk_F2 == 0 ) {
         return v;
     }
@@ -2497,21 +2497,21 @@ s32 func_800349A4( unkGame_t *game, s32 v, s32 *p )
             if ( D_800D2FB4 & 1 ) {
                 x = D_800186CC[D_800D2D0C].unk_6;
                 z = D_800186CC[D_800D2D0C].unk_8;
-                if ( D_80133DD8.unk_440[0].unk_0 != 0 ) {
-                    D_80133DD8.unk_440[0].unk_4 = x;
-                    D_80133DD8.unk_440[0].unk_8 = z;
+                if ( D_80133DD8.vehicles[0].placed != 0 ) {
+                    D_80133DD8.vehicles[0].x = x;
+                    D_80133DD8.vehicles[0].z = z;
                 }
-                id = func_8003A7D8( 0 );
+                id = Fld_FindVehicle( 0 );
                 if ( id > 0 ) {
                     Fld_PlaceActor( id - 1, x, z, -1, -1, -1, -1 );
                 }
                 x = D_800186CC[D_800D2D0C].unk_A;
                 z = D_800186CC[D_800D2D0C].unk_C;
-                if ( D_80133DD8.unk_440[1].unk_0 != 0 ) {
-                    D_80133DD8.unk_440[1].unk_4 = x;
-                    D_80133DD8.unk_440[1].unk_8 = z;
+                if ( D_80133DD8.vehicles[1].placed != 0 ) {
+                    D_80133DD8.vehicles[1].x = x;
+                    D_80133DD8.vehicles[1].z = z;
                 }
-                id = func_8003A7D8( 1 );
+                id = Fld_FindVehicle( 1 );
                 if ( id > 0 ) {
                     Fld_PlaceActor( id - 1, x, z, -1, -1, -1, -1 );
                 }
@@ -2566,12 +2566,12 @@ s32 func_800349A4( unkGame_t *game, s32 v, s32 *p )
 func_80034DAC
 ================
 */
-void func_80034DAC( unkGame_t *game )
+void func_80034DAC( gameState_t *game )
 {
     fldPlayer_t     *pl;
     s32             i;
 
-    pl = game->unk_410;
+    pl = game->player;
     if ( pl->vehicle == 0 && pl->unk_F4 == 0 ) {
         for ( i = 0; i < 24; i++ ) {
             D_80104CC0[i] = 0;
@@ -2595,21 +2595,21 @@ anim's unk_22 up to 48 while the colour of D_800E1110 fades down, 2 waits unk_F0
 frames, 3 counts unk_22 back down and fades the colour up to 0x80, then ends
 ================
 */
-s32 func_80034E3C( unkGame_t *game, s32 v, s32 *p )
+s32 func_80034E3C( gameState_t *game, s32 v, s32 *p )
 {
-    if ( game->unk_410->unk_F4 == 0 ) {
+    if ( game->player->unk_F4 == 0 ) {
         return v;
     }
-    if ( game->unk_410->unk_F8 != 0 || game->unk_410->unk_F2 != 0
-         || ( game->unk_408->body.flags & 0x80 ) ) {
+    if ( game->player->unk_F8 != 0 || game->player->unk_F2 != 0
+         || ( game->leader->body.flags & 0x80 ) ) {
         return v;
     }
     func_80040018( 0x80 );
-    game->unk_410->anim.flags |= 0x4;
-    switch ( game->unk_410->unk_F4 ) {
+    game->player->anim.flags |= 0x4;
+    switch ( game->player->unk_F4 ) {
     case 1:
-        if ( ++game->unk_410->anim.unk_22 >= 48 ) {
-            game->unk_410->unk_F4 = 2;
+        if ( ++game->player->anim.unk_22 >= 48 ) {
+            game->player->unk_F4 = 2;
         }
         if ( D_800E1110.r >= 5 ) {
             D_800E1110.r -= 2;
@@ -2622,14 +2622,14 @@ s32 func_80034E3C( unkGame_t *game, s32 v, s32 *p )
         }
         break;
     case 2:
-        if ( !( D_800D2C50 & 0x2 ) && --game->unk_410->unk_F0 <= 0 ) {
-            game->unk_410->unk_F4 = 3;
+        if ( !( D_800D2C50 & 0x2 ) && --game->player->unk_F0 <= 0 ) {
+            game->player->unk_F4 = 3;
         }
         break;
     case 3:
-        if ( --game->unk_410->anim.unk_22 <= 0 ) {
-            game->unk_410->unk_F4 = 0;
-            game->unk_410->anim.flags &= ~0x4;
+        if ( --game->player->anim.unk_22 <= 0 ) {
+            game->player->unk_F4 = 0;
+            game->player->anim.flags &= ~0x4;
             func_80040018( 0 );
         }
         if ( D_800E1110.r < 0x80 ) {
@@ -2651,20 +2651,20 @@ s32 func_80034E3C( unkGame_t *game, s32 v, s32 *p )
 func_800350A8
 ================
 */
-void func_800350A8( unkGame_t *game, s32 n )
+void func_800350A8( gameState_t *game, s32 n )
 {
     if ( n > 0 ) {
-        if ( game->unk_410->unk_F6 == 0 ) {
-            game->unk_410->unk_F6 = n;
-        } else if ( game->unk_410->unk_F6 > 0 ) {
-            game->unk_410->unk_F6 = 2;
-            game->unk_410->unk_F0 = 1800;
+        if ( game->player->unk_F6 == 0 ) {
+            game->player->unk_F6 = n;
+        } else if ( game->player->unk_F6 > 0 ) {
+            game->player->unk_F6 = 2;
+            game->player->unk_F0 = 1800;
         }
     } else {
-        if ( game->unk_410->unk_F6 == 0 ) {
-            game->unk_410->unk_F6 = n;
-        } else if ( game->unk_410->unk_F6 > 0 ) {
-            game->unk_410->unk_F6 = -2;
+        if ( game->player->unk_F6 == 0 ) {
+            game->player->unk_F6 = n;
+        } else if ( game->player->unk_F6 > 0 ) {
+            game->player->unk_F6 = -2;
         }
     }
 }
@@ -2674,11 +2674,11 @@ void func_800350A8( unkGame_t *game, s32 n )
 func_80035120
 ================
 */
-void func_80035120( unkGame_t *game )
+void func_80035120( gameState_t *game )
 {
-    if ( game->unk_410->unk_F6 < 0 ) {
-        game->unk_410->unk_F6 = 2;
-        game->unk_410->unk_F0 = 0;
+    if ( game->player->unk_F6 < 0 ) {
+        game->player->unk_F6 = 2;
+        game->player->unk_F0 = 0;
     }
 }
 
@@ -2690,12 +2690,12 @@ One step of Fld_RunPlayer's chain: a pending unk_F6 of 1 or -1 (func_800350A8) b
 for 1800 frames, and sets unk_10 to 0x40
 ================
 */
-s32 func_80035150( unkGame_t *game, s32 v, s32 *p )
+s32 func_80035150( gameState_t *game, s32 v, s32 *p )
 {
     fldPlayer_t     *pl;
     s32             n;
 
-    pl = game->unk_410;
+    pl = game->player;
     n = pl->unk_F6;
     if ( n == 0 ) {
         return v;
@@ -2710,8 +2710,8 @@ s32 func_80035150( unkGame_t *game, s32 v, s32 *p )
     case -1:
     case 1:
         pl->unk_F6 = n * 2;
-        game->unk_410->unk_F0 = 1800;
-        game->unk_410->unk_10 = 0x40;
+        game->player->unk_F0 = 1800;
+        game->player->unk_10 = 0x40;
         break;
     }
     return v;
@@ -2722,12 +2722,12 @@ s32 func_80035150( unkGame_t *game, s32 v, s32 *p )
 func_800351B0
 ================
 */
-void func_800351B0( unkGame_t *game, s32 n )
+void func_800351B0( gameState_t *game, s32 n )
 {
     fldPlayer_t     *pl;
     s32             i;
 
-    pl = game->unk_410;
+    pl = game->player;
     if ( pl->vehicle == 0 && pl->unk_F8 == 0 ) {
         for ( i = 0; i < 24; i++ ) {
             D_80104CC0[i] = 0;
@@ -2752,9 +2752,9 @@ actor's colour of D_800E1110 drops meanwhile and comes back. unk_F8 above 100 ru
 to the end in one frame
 ================
 */
-s32 func_80035238( unkGame_t *game, s32 v, s32 *p )
+s32 func_80035238( gameState_t *game, s32 v, s32 *p )
 {
-    fldPlayer_t     *pl = game->unk_410;
+    fldPlayer_t     *pl = game->player;
     s32             n;      // RULE-EXCEPTION: R30, also the random first cell of state 1:
                             // retail keeps both in $a3 (one pseudo; a second local takes $a2,
                             // 6 words)
@@ -2882,7 +2882,7 @@ ground on both sides of it is 0x6000 (unk_14E 0) or with pad bit 0x80000 when it
 ================
 */
 // BUG: moved is read uninitialized when the first test fails (retail never writes $s7 on that path).
-void Fld_StepLeader( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk )
+void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk )
 {
     fldPlace_t          *rec;
     fldPlayer_t         *pl;
@@ -2902,8 +2902,8 @@ void Fld_StepLeader( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk
 
     x = *dx;
     z = *dz;
-    rec = game->unk_408;
-    pl = game->unk_410;
+    rec = game->leader;
+    pl = game->player;
     if ( func_8002FF34() == 0 ) {
         if ( D_800D2D9C[2] >= D_800C75E8[1][2] && ( rec->body.flags & 0x4 ) && pl->unk_E0 == 0 ) {
             moved = func_80044360( &rec->body, dx, dz, 0 );
@@ -2952,47 +2952,47 @@ void Fld_StepLeader( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk
             }
         }
         if ( pl->vehicle != 0 && pl->vehicleKind == 0 && D_800D25EC != 0 && pl->dir % 3 == 0 ) {
-            px = game->unk_408->body.x;
-            pz = game->unk_408->body.z;
+            px = game->leader->body.x;
+            pz = game->leader->body.z;
             if ( pl->dir == 0 || pl->dir == 12 ) {
-                game->unk_408->body.x = px + 7;
+                game->leader->body.x = px + 7;
                 func_80043024( game, 0xC00, 0 );
                 hit[0] = D_800D3048[0];
-                game->unk_408->body.x = px - 7;
+                game->leader->body.x = px - 7;
                 func_80043024( game, 0xC00, 0 );
                 hit[1] = D_800D3048[0];
                 mx = 0;
                 mz = pl->dir == 0 ? -16 : 16;
             } else {
-                game->unk_408->body.z = pz + 7;
+                game->leader->body.z = pz + 7;
                 func_80043024( game, 0xC00, 0 );
                 hit[0] = D_800D3048[0];
-                game->unk_408->body.z = pz - 7;
+                game->leader->body.z = pz - 7;
                 func_80043024( game, 0xC00, 0 );
                 hit[1] = D_800D3048[0];
                 mx = pl->dir == 18 ? -16 : 16;
                 mz = 0;
             }
-            game->unk_408->body.x = px;
-            game->unk_408->body.z = pz;
+            game->leader->body.x = px;
+            game->leader->body.z = pz;
             func_80043024( game, 0xC00, 0 );
             if ( hit[0] == 0x5000 || hit[1] == 0x5000 ) {
                 *dx = x = *dz = z = 0;
             }
             if ( hit[0] == hit[1] && hit[0] == 0x6000 && func_800449B0( mx, mz ) == 0 && moved
-                 && game->unk_408->body.dir == pl->dir && pl->dir % 6 == 0 ) {
+                 && game->leader->body.dir == pl->dir && pl->dir % 6 == 0 ) {
                 D_800D25EC = 0;
                 n = ABS( pl->vehicle ) - 1;
                 actor = Fld_GetActor( n );
                 func_8003B418( n, 2 );
-                Fld_PlaceActor( n, game->unk_408->body.x, game->unk_408->body.z, -1,
-                               game->unk_408->body.layer, 0, -1 );
+                Fld_PlaceActor( n, game->leader->body.x, game->leader->body.z, -1,
+                               game->leader->body.layer, 0, -1 );
                 actor->body.dir = actor->body.facing = pl->dir;
                 Fld_FaceActor( actor, 0 );
                 pl->vehicle = 0;
-                game->unk_440[pl->vehicleKind].unk_4 = actor->body.x;
-                game->unk_440[pl->vehicleKind].unk_8 = actor->body.z;
-                game->unk_440[pl->vehicleKind].unk_2 = actor->body.facing;
+                game->vehicles[pl->vehicleKind].x = actor->body.x;
+                game->vehicles[pl->vehicleKind].z = actor->body.z;
+                game->vehicles[pl->vehicleKind].dir = actor->body.facing;
                 func_800502E0( ABS( pl->dir ) % 24 / 6 + 3 );
             }
         }
@@ -3004,7 +3004,7 @@ void Fld_StepLeader( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk
                 func_80033134( game, x, z, 1 );
                 if ( pl->act.kind == 2 ) {
                     if ( pl->act.state == -2 ) {
-                        func_8004AA24( game->unk_408 );
+                        func_8004AA24( game->leader );
                     }
                 } else if ( rec->touched != 0 ) {
                     actor = Fld_GetActor( rec->touched - 1 );
@@ -3021,64 +3021,64 @@ void Fld_StepLeader( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk
         func_80043024( game, 0, 0 );
         hit[0] = D_800D3048[0];
         if ( hit[0] != 0x5000 && hit[0] != 0x3000 && hit[0] != 0x4000 && pl->dir % 6 == 0 ) {
-            px = game->unk_408->body.x;
-            pz = game->unk_408->body.z;
+            px = game->leader->body.x;
+            pz = game->leader->body.z;
             if ( pl->dir == 0 || pl->dir == 12 ) {
-                game->unk_408->body.z = pl->dir == 0 ? pz - 8 : pz + 8;
-                game->unk_408->body.x = px + 7;
+                game->leader->body.z = pl->dir == 0 ? pz - 8 : pz + 8;
+                game->leader->body.x = px + 7;
                 func_80043024( game, 0, 0 );
                 hit[0] = D_800D3048[0];
-                game->unk_408->body.x = px - 7;
+                game->leader->body.x = px - 7;
                 func_80043024( game, 0, 0 );
                 hit[1] = D_800D3048[0];
-                game->unk_408->body.z = pl->dir == 0 ? pz - 24 : pz + 28;
-                game->unk_408->body.x = px + 7;
+                game->leader->body.z = pl->dir == 0 ? pz - 24 : pz + 28;
+                game->leader->body.x = px + 7;
                 func_80043024( game, 0, 0 );
                 hit[2] = D_800D3048[0];
-                game->unk_408->body.x = px - 7;
+                game->leader->body.x = px - 7;
                 func_80043024( game, 0, 0 );
                 hit[3] = D_800D3048[0];
                 mx = 0;
                 mz = pl->dir == 0 ? -16 : 16;
             } else {
-                game->unk_408->body.x = pl->dir == 18 ? px - 8 : px + 8;
-                game->unk_408->body.z = pz + 7;
+                game->leader->body.x = pl->dir == 18 ? px - 8 : px + 8;
+                game->leader->body.z = pz + 7;
                 func_80043024( game, 0, 0 );
                 hit[0] = D_800D3048[0];
-                game->unk_408->body.z = pz - 7;
+                game->leader->body.z = pz - 7;
                 func_80043024( game, 0, 0 );
                 hit[1] = D_800D3048[0];
-                game->unk_408->body.x = pl->dir == 18 ? px - 25 : px + 25;
-                game->unk_408->body.z = pz + 7;
+                game->leader->body.x = pl->dir == 18 ? px - 25 : px + 25;
+                game->leader->body.z = pz + 7;
                 func_80043024( game, 0, 0 );
                 hit[2] = D_800D3048[0];
-                game->unk_408->body.z = pz - 7;
+                game->leader->body.z = pz - 7;
                 func_80043024( game, 0, 0 );
                 hit[3] = D_800D3048[0];
                 mx = pl->dir == 18 ? -16 : 16;
                 mz = 0;
             }
-            game->unk_408->body.x = px;
-            game->unk_408->body.z = pz;
+            game->leader->body.x = px;
+            game->leader->body.z = pz;
             func_80043024( game, 0xC00, 0 );
             if ( hit[0] != 0x5000 && hit[0] != 0x3000 && hit[0] != 0x4000
                  && hit[1] != 0x5000 && hit[1] != 0x3000 && hit[1] != 0x4000
                  && hit[2] != 0x5000 && hit[2] != 0x3000 && hit[2] != 0x4000
                  && hit[3] != 0x5000 && hit[3] != 0x3000 && hit[3] != 0x4000
-                 && func_800449B0( mx, mz ) == 0 && game->unk_408->body.dir == pl->dir ) {
+                 && func_800449B0( mx, mz ) == 0 && game->leader->body.dir == pl->dir ) {
                 D_800D25EC = 0;
                 n = ABS( pl->vehicle ) - 1;
                 actor = Fld_GetActor( n );
                 func_8003B418( n, 2 );
-                Fld_PlaceActor( n, game->unk_408->body.x, game->unk_408->body.z, -1,
-                               game->unk_408->body.layer, 0, -1 );
+                Fld_PlaceActor( n, game->leader->body.x, game->leader->body.z, -1,
+                               game->leader->body.layer, 0, -1 );
                 actor->body.dir = actor->body.facing = pl->dir;
                 Fld_FaceActor( actor, 0 );
                 pl->vehicle = 0;
-                game->unk_440[pl->vehicleKind].unk_4 = actor->body.x;
-                game->unk_440[pl->vehicleKind].unk_8 = actor->body.z;
-                game->unk_440[pl->vehicleKind].unk_2 = actor->body.facing;
-                func_800502E0( ABS( game->unk_410->dir ) % 24 / 6 + 3 );
+                game->vehicles[pl->vehicleKind].x = actor->body.x;
+                game->vehicles[pl->vehicleKind].z = actor->body.z;
+                game->vehicles[pl->vehicleKind].dir = actor->body.facing;
+                func_800502E0( ABS( game->player->dir ) % 24 / 6 + 3 );
                 D_800D2604 = 0;
             }
         }
@@ -3100,11 +3100,11 @@ void Fld_StepLeader( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk
     // RULE-EXCEPTION: R30: retail counts this loop in $s7, moved's register; with a counter of its
     // own it goes to $a1, moved to the stack and z to $fp (292 words off in US, 303 in EU)
     for ( moved = 1; moved < D_800D2E68; moved++ ) {
-        game->unk_E4[game->unk_8.unk_0[moved]].body.flags = rec->body.flags;
-        game->unk_E4[game->unk_8.unk_0[moved]].body.x = rec->body.x;
-        game->unk_E4[game->unk_8.unk_0[moved]].body.z = rec->body.z;
-        game->unk_E4[game->unk_8.unk_0[moved]].body.y = rec->body.y;
-        game->unk_E4[game->unk_8.unk_0[moved]].body.dir = rec->body.dir;
+        game->places[game->party.unk_0[moved]].body.flags = rec->body.flags;
+        game->places[game->party.unk_0[moved]].body.x = rec->body.x;
+        game->places[game->party.unk_0[moved]].body.z = rec->body.z;
+        game->places[game->party.unk_0[moved]].body.y = rec->body.y;
+        game->places[game->party.unk_0[moved]].body.dir = rec->body.dir;
     }
 }
 
@@ -3113,7 +3113,7 @@ void Fld_StepLeader( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk
 Fld_ScrollView
 ================
 */
-void Fld_ScrollView( unkGame_t *game, s32 *dx, s32 *dz )
+void Fld_ScrollView( gameState_t *game, s32 *dx, s32 *dz )
 {
     fldLayer_t *rec;
     s32 mx;
@@ -3140,7 +3140,7 @@ void Fld_ScrollView( unkGame_t *game, s32 *dx, s32 *dz )
         D_8012D108.unk_60 = 0;
         D_8012D108.unk_64 = 0;
     }
-    rec = game->unk_410->layer;
+    rec = game->player->layer;
     x = rec->scrollX;
     z = rec->scrollY;
     nx = x + mx;
@@ -3154,8 +3154,8 @@ void Fld_ScrollView( unkGame_t *game, s32 *dx, s32 *dz )
             x = D_800D2E88[2] - D_800D3064;
         } else if ( D_8012D108.unk_1C != 0 ) {
             x = nx;
-        } else if ( ( game->unk_410->anim.pos.vx < 0 && mx < 0 )
-                    || ( game->unk_410->anim.pos.vx > 0 && mx > 0 ) ) {
+        } else if ( ( game->player->anim.pos.vx < 0 && mx < 0 )
+                    || ( game->player->anim.pos.vx > 0 && mx > 0 ) ) {
             x = nx;
         } else {
             mx = 0;
@@ -3168,8 +3168,8 @@ void Fld_ScrollView( unkGame_t *game, s32 *dx, s32 *dz )
             z = D_800D2E88[3] - D_800D3066;
         } else if ( D_8012D108.unk_1C != 0 ) {
             z = nz;
-        } else if ( ( game->unk_410->anim.pos.vy < 16 && mz < 0 )
-                    || ( game->unk_410->anim.pos.vy > 16 && mz > 0 ) ) {
+        } else if ( ( game->player->anim.pos.vy < 16 && mz < 0 )
+                    || ( game->player->anim.pos.vy > 16 && mz > 0 ) ) {
             z = nz;
         } else {
             mz = 0;
@@ -3178,21 +3178,21 @@ void Fld_ScrollView( unkGame_t *game, s32 *dx, s32 *dz )
         x = nx;
         z = nz;
     } else {
-        if ( ( game->unk_410->anim.pos.vx < 0 && *dx < 0 )
-             || ( game->unk_410->anim.pos.vx > 0 && *dx > 0 ) ) {
+        if ( ( game->player->anim.pos.vx < 0 && *dx < 0 )
+             || ( game->player->anim.pos.vx > 0 && *dx > 0 ) ) {
             x = nx;
         } else {
             mx = 0;
         }
         if ( D_800D2FB4 & WORLDF_FLYING ) {
-            if ( ( game->unk_410->anim.pos.vy < 48 && mz < 0 )
-                 || ( game->unk_410->anim.pos.vy > 48 && mz > 0 ) ) {
+            if ( ( game->player->anim.pos.vy < 48 && mz < 0 )
+                 || ( game->player->anim.pos.vy > 48 && mz > 0 ) ) {
                 z = nz;
             } else {
                 mz = 0;
             }
-        } else if ( ( game->unk_410->anim.pos.vy < 16 && mz < 0 )
-                    || ( game->unk_410->anim.pos.vy > 16 && mz > 0 ) ) {
+        } else if ( ( game->player->anim.pos.vy < 16 && mz < 0 )
+                    || ( game->player->anim.pos.vy > 16 && mz > 0 ) ) {
             z = nz;
         } else {
             mz = 0;
@@ -3204,7 +3204,7 @@ void Fld_ScrollView( unkGame_t *game, s32 *dx, s32 *dz )
         if ( !( rec->flags & LAYERF_ACTIVE ) ) {
             continue;
         }
-        if ( rec == game->unk_410->layer ) {
+        if ( rec == game->player->layer ) {
             if ( x != rec->scrollX || z != rec->scrollY ) {
                 rec->scrollX = x;
                 rec->scrollY = z;
@@ -3279,7 +3279,7 @@ side-steps round a corner. Then the step goes to Fld_StepLeader and Fld_ScrollVi
 0x1000 the leader stops on the D_8011FB08 place
 ================
 */
-s32 Fld_MoveLeader( unkGame_t *game, s32 v, s32 walk )
+s32 Fld_MoveLeader( gameState_t *game, s32 v, s32 walk )
 {
     fldPlayer_t     *pl;
     fldPlace_t      *pos;
@@ -3295,8 +3295,8 @@ s32 Fld_MoveLeader( unkGame_t *game, s32 v, s32 walk )
     s32             dx;
     s32             dz;
 
-    pl = game->unk_410;
-    pos = game->unk_408;
+    pl = game->player;
+    pos = game->leader;
     if ( D_800D2C50 & 0x40000000 ) {
         return v;
     }
@@ -3472,7 +3472,7 @@ chain passes &walk to every step, also to those that read two arguments
 */
 s32 Fld_RunPlayer( s32 v )
 {
-    unkGame_t       *game;
+    gameState_t       *game;
     fldBody_t       *body;
     unk8012F9F8_t   *move;
     fldPlayer_t     *pl;
@@ -3505,9 +3505,9 @@ s32 Fld_RunPlayer( s32 v )
     s32             wz;
 
     game = &D_80133DD8;
-    body = &D_80133DD8.unk_408->body;
+    body = &D_80133DD8.leader->body;
     move = D_80133DD8.unk_40C;
-    pl = D_80133DD8.unk_410;
+    pl = D_80133DD8.player;
     anim = &D_800E1110;
     walk = 0;
     if ( !( D_800D2C50 & 0x40000000 ) && D_80133DD8.unk_6 == 0 && D_800D2D18 == 0x40FFF ) {
@@ -3531,7 +3531,7 @@ s32 Fld_RunPlayer( s32 v )
         if ( !( D_800D2C50 & 0x40000000 ) ) {
             found = 0;
             for ( i = 0; i < D_800D2E68; i++ ) {
-                found |= D_80133DD8.unk_14[D_80133DD8.unk_8.unk_0[i]].unk_1 & 0x2;
+                found |= D_80133DD8.chars[D_80133DD8.party.unk_0[i]].unk_1 & 0x2;
             }
             if ( found ) {
                 func_800350A8( &D_80133DD8, -1 );
@@ -3547,7 +3547,7 @@ s32 Fld_RunPlayer( s32 v )
             }
         } else {
             if ( body->facing >= 0 ) {
-                body->dir = game->unk_410->dir = body->facing;
+                body->dir = game->player->dir = body->facing;
             }
             body->facing = -1;
         }
@@ -3570,7 +3570,7 @@ s32 Fld_RunPlayer( s32 v )
             if ( D_800D2C50 & 0x2 ) {
                 v = 0;
             }
-            ch = &game->unk_14[game->unk_8.unk_0[0]];
+            ch = &game->chars[game->party.unk_0[0]];
             if ( D_800D2D44 ) {
                 func_8004AA90( game, ch->unk_2F[ch->unk_0] );
                 v = 0;
@@ -3630,8 +3630,8 @@ s32 Fld_RunPlayer( s32 v )
             D_800D2D4C = 30;
         }
         if ( !( D_800D2C50 & 0x60000004 ) ) {
-            if ( ( D_80133DD8.unk_408->body.flags & 0x1 ) && pl->knock.state == 0
-                 && !( D_80133DD8.unk_408->body.flags & 0x80 ) && func_80040024()
+            if ( ( D_80133DD8.leader->body.flags & 0x1 ) && pl->knock.state == 0
+                 && !( D_80133DD8.leader->body.flags & 0x80 ) && func_80040024()
                  && VSYNC_EVERY( 7 ) ) {
                 Fld_SpawnEffect( 5, 0x25A, ( ( D_801322B8.unk_0 & 0xF ) >> 3 ) + 7, body->x,
                                body->z, body->y, body->dir, body->layer, -1 );
@@ -3843,7 +3843,7 @@ D_800E05C0; with leader flags 0x10000 and 0x20000 the D_8012D288 windows follow 
 // guess: ot and buf unused: the body reads neither, and Fld_Frame passes them
 void Fld_RunFrame( u_long **ot, s32 buf )
 {
-    unkGame_t       *game;
+    gameState_t       *game;
     fldPlayer_t     *pl;
     s32             draw;
     s32             y;
@@ -3854,16 +3854,16 @@ void Fld_RunFrame( u_long **ot, s32 buf )
     Gfx_SetViewOwnScale( &D_8012CD38 );
     D_800D2CE0 = ( D_800D2C50 & 0x60000104 ) == 0;
     Fld_RunEffects();
-    pl = game->unk_410;
+    pl = game->player;
     Gfx_SetView( &D_8012CD38 );
-    if ( !( game->unk_408->body.flags & 1 ) ) {
+    if ( !( game->leader->body.flags & 1 ) ) {
         return;
     }
     if ( D_800D2C50 & 0x20000004 ) {
         pl->anim.hold++;
     }
-    pl->anim.depth = D_800E05C0.depth = game->unk_408->body.layer;
-    D_800E1110.depth = pl->vehicle == 0 ? game->unk_408->body.layer : 0;
+    pl->anim.depth = D_800E05C0.depth = game->leader->body.layer;
+    D_800E1110.depth = pl->vehicle == 0 ? game->leader->body.layer : 0;
     draw = !( pl->anim.flags & 0x4 ) || pl->anim.unk_22 < 0xC0;
     if ( draw && pl->unk_148 != 0 && !( D_800D2C50 & 0x60000004 ) ) {
         pl->unk_148--;
@@ -3872,29 +3872,29 @@ void Fld_RunFrame( u_long **ot, s32 buf )
             draw = 0;
         }
     }
-    if ( game->unk_408->body.flags & 0x10000 ) {
+    if ( game->leader->body.flags & 0x10000 ) {
         D_8012D288[0].unk_C = D_8012D288[0].unk_8
-                              + ( game->unk_408->body.x - D_8012D288[0].unk_0 * 16 )
+                              + ( game->leader->body.x - D_8012D288[0].unk_0 * 16 )
                               - D_800D3064 / 2;
-        D_8012D288[0].unk_E = game->unk_408->body.z - D_8012D288[0].unk_2 * 16 - 8
+        D_8012D288[0].unk_E = game->leader->body.z - D_8012D288[0].unk_2 * 16 - 8
                               + D_8012D288[0].unk_A - D_800D3066 / 2;
     }
-    if ( game->unk_408->body.flags & 0x20000 ) {
+    if ( game->leader->body.flags & 0x20000 ) {
         D_8012D288[1].unk_C = D_8012D288[1].unk_8
-                              + ( game->unk_408->body.x - D_8012D288[1].unk_0 * 16 )
+                              + ( game->leader->body.x - D_8012D288[1].unk_0 * 16 )
                               - D_800D3064 / 2;
-        D_8012D288[1].unk_E = game->unk_408->body.z - D_8012D288[1].unk_2 * 16 - 8
+        D_8012D288[1].unk_E = game->leader->body.z - D_8012D288[1].unk_2 * 16 - 8
                               + D_8012D288[1].unk_A - D_800D3066 / 2;
     }
     if ( draw ) {
-        y = game->unk_408->body.y >> 5;
-        if ( game->unk_408->body.flags & 0x80 ) {
+        y = game->leader->body.y >> 5;
+        if ( game->leader->body.flags & 0x80 ) {
             pl->view = *pl->layer->view;
             pl->view.scale.vx = game->unk_40C->unk_1A;
             pl->view.scale.vy = game->unk_40C->unk_1C;
             func_8002C0F8( &pl->anim, y, game->unk_40C->unk_18 ? 0x1FA : 0x1F8,
                            &pl->view );
-        } else if ( game->unk_408->body.flags & 0x40 ) {
+        } else if ( game->leader->body.flags & 0x40 ) {
             pl->view = *pl->layer->view;
             pl->view.scale.vx = game->unk_40C->unk_C.unk_4;
             pl->view.scale.vy = game->unk_40C->unk_C.unk_8;
@@ -3903,18 +3903,18 @@ void Fld_RunFrame( u_long **ot, s32 buf )
             func_8002C0F8( &pl->anim, y, -1, pl->layer->view );
         }
     }
-    if ( ( pl->vehicle == 0 && !( game->unk_408->body.flags & 0x80 )
+    if ( ( pl->vehicle == 0 && !( game->leader->body.flags & 0x80 )
            && ( pl->unk_E0 == 0 || pl->unk_E0 == 3 || pl->unk_E0 == 4 )
            && !( pl->attr & 0x80000 ) )
          || ( pl->vehicle != 0 && pl->vehicleKind == 1 ) ) {
-        if ( game->unk_408->body.flags & 0x40 ) {
+        if ( game->leader->body.flags & 0x40 ) {
             func_8002C0F8( &D_800E1110, 0, -1, &pl->view );
         } else {
             func_8002C0F8( &D_800E1110, 0, -1, pl->layer->view );
         }
     }
     if ( pl->lift.actor != 0 && pl->lift.state >= 2
-         && !( game->unk_408->body.flags & 0x80 ) ) {
+         && !( game->leader->body.flags & 0x80 ) ) {
         func_8002C0F8( &D_800E05C0, 0, -1, pl->layer->view );
     }
 }

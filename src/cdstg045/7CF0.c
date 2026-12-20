@@ -68,7 +68,7 @@ func_80156CF0
 */
 s32 func_80156CF0( void )
 {
-    return D_8015F634->unk_18->unk_410->unk_E0;
+    return D_8015F634->unk_18->player->unk_E0;
 }
 
 /*

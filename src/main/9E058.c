@@ -249,8 +249,8 @@ void func_800AF580( u_long *ot, s32 buf )
     }
     tile = &D_80104B88[15];
     SetSemiTrans( tile, ( D_801322B8.unk_0 >> 5 ) & 1 );
-    tile->x0 = D_800DFF40.rect.x + D_80133DD8.unk_408->body.x / scale + D_80134268.screenX + dx;
-    tile->y0 = D_800DFF40.rect.y + D_80133DD8.unk_408->body.z / scale + D_80134268.screenY + dy;
+    tile->x0 = D_800DFF40.rect.x + D_80133DD8.leader->body.x / scale + D_80134268.screenX + dx;
+    tile->y0 = D_800DFF40.rect.y + D_80133DD8.leader->body.z / scale + D_80134268.screenY + dy;
     AddPrim( ot, tile );
     tile = D_80104B88;
     for ( i = 0; i < 15; i++ ) {

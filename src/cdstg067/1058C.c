@@ -17,10 +17,10 @@ void func_8015F58C( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= 0x40000000;
-    actor->body.dir = D_8015F634->unk_18->unk_410->dir;
+    actor->body.dir = D_8015F634->unk_18->player->dir;
 }
 
 /*
@@ -40,7 +40,7 @@ void func_8015F5F8( s32 n )
 
     rec = D_80160490;
     layer = D_8015F634->unk_1C[0];
-    leader = D_8015F634->unk_18->unk_408;
+    leader = D_8015F634->unk_18->leader;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->unk_4 == 0 ) {
             rec->unk_4 = n;
@@ -136,17 +136,17 @@ Every party character's unk_4 down by 92, to 1 at the least
 */
 void func_8015F7DC( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 i;
     s32 id;
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->unk_8.unk_0[i];
+        id = game->party.unk_0[i];
         if ( id >= 0 ) {
-            game->unk_14[id].hp -= 92;
-            if ( game->unk_14[id].hp <= 0 ) {
-                game->unk_14[id].hp = 1;
+            game->chars[id].hp -= 92;
+            if ( game->chars[id].hp <= 0 ) {
+                game->chars[id].hp = 1;
             }
         }
     }
@@ -186,18 +186,18 @@ turned off (unk_4 < 0) is freed with the flag set
 */
 void func_8015F89C( unk800D2D38_t *rec )
 {
-    unkGame_t *game;
+    gameState_t *game;
 
     game = D_8015F634->unk_18;
     if ( rec->unk_4 < 0 ) {
-        game->unk_E4[0].body.flags |= 1;
+        game->places[0].body.flags |= 1;
         rec->unk_4 = 0;
         return;
     }
     if ( rec->unk_10 & 1 ) {
-        game->unk_E4[0].body.flags |= 1;
+        game->places[0].body.flags |= 1;
     } else {
-        game->unk_E4[0].body.flags &= ~1;
+        game->places[0].body.flags &= ~1;
     }
     rec->unk_10++;
 }
@@ -209,7 +209,7 @@ func_8015F914
 */
 s32 func_8015F914( void )
 {
-    return ( D_8015F634->unk_18->unk_408->body.flags & 0x81 ) == 1;
+    return ( D_8015F634->unk_18->leader->body.flags & 0x81 ) == 1;
 }
 
 /*
@@ -230,7 +230,7 @@ void func_8015F948( s32 n, fldActor_t *actor )
     s32             dx;
     s32             dz;
 
-    leader = D_8015F634->unk_18->unk_408;
+    leader = D_8015F634->unk_18->leader;
     switch ( actor->unk_8D ) {
     case 0:
         if ( !( actor->body.flags & 1 ) || !func_8015F914() ) {
@@ -547,8 +547,8 @@ void func_8015FFF4( void )
         }
         if ( x == spots[i].unk_0 && z == spots[i].unk_2 ) {
             for ( k = 0; k < count; k++ ) {
-                ifc->unk_18->unk_E4[ifc->unk_18->unk_8.unk_0[k]].body.layer = spots[i].unk_4;
-                ifc->unk_18->unk_410->layer = ifc->unk_1C[spots[i].unk_4 / 2];
+                ifc->unk_18->places[ifc->unk_18->party.unk_0[k]].body.layer = spots[i].unk_4;
+                ifc->unk_18->player->layer = ifc->unk_1C[spots[i].unk_4 / 2];
             }
             if ( spots[i].unk_4 == 0 ) {
                 ifc->unk_60 = 0x10040006;

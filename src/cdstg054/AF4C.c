@@ -27,10 +27,10 @@ void func_80159F6C( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= 0x40000000;
-    actor->body.dir = D_8015F634->unk_18->unk_410->dir;
+    actor->body.dir = D_8015F634->unk_18->player->dir;
 }
 
 INCLUDE_RODATA("asm/cdstg054/nonmatchings/AF4C", D_8014F040);

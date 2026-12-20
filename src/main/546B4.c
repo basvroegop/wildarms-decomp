@@ -165,17 +165,17 @@ void func_800654E0( void )
     }
     if ( D_8012D108.unk_74.unk_0 != NULL ) {
         if ( D_800D2FB4 ) {
-            region = D_8012D108.unk_7C[D_80133DD8.unk_410->vehicle != 0];
+            region = D_8012D108.unk_7C[D_80133DD8.player->vehicle != 0];
             D_800D2FB6 = 0;
-            x = D_80133DD8.unk_408->body.x >> 4;
-            z = D_80133DD8.unk_408->body.z >> 4;
+            x = D_80133DD8.leader->body.x >> 4;
+            z = D_80133DD8.leader->body.z >> 4;
             while ( x < region->unk_0 || region->unk_2 < x || z < region->unk_1
                     || region->unk_3 < z ) {
                 D_800D2FB6++;
                 region++;
             }
             D_8012D108.unk_78 =
-                D_8012D108.unk_74.unk_1[D_80133DD8.unk_410->vehicle != 0][D_800D2FB6];
+                D_8012D108.unk_74.unk_1[D_80133DD8.player->vehicle != 0][D_800D2FB6];
             for ( p->unk_6 = 0; D_8012D108.unk_78->unk_2[p->unk_6] != -1; p->unk_6++ ) {
             }
         } else {
@@ -229,10 +229,10 @@ s32 func_800657C8( void )
     if ( D_800D2C38 != 0 || D_800D2C7C != 0 || D_800D2638 != 0 || func_8004CF6C() >= 0
          || D_8010DFB8.unk_D4 != 0 || D_800D2C94 == 0 || D_800D2EBE != 0
          || ( D_800D25FA | D_800D25FC ) != 0 || D_800D2D3C != 0 || D_800D2620 != 0
-         || D_800E10F8.unk_0 != 0 || ( D_80133DD8.unk_408->body.flags & 0x80 ) ) {
+         || D_800E10F8.unk_0 != 0 || ( D_80133DD8.leader->body.flags & 0x80 ) ) {
         return 0;
     }
-    p = D_80133DD8.unk_410;
+    p = D_80133DD8.player;
     if ( p->knock.state != 0 || p->unk_7C != 0 || p->mode.state != 0 || p->unk_E0 != 0 ) {
         return 0;
     }
@@ -249,7 +249,7 @@ s32 func_800657C8( void )
 ================
 func_800659B0
 
-Steps D_800E10F8 each frame: counts the distance walked (D_80133DD8.unk_410's unk_4, unk_8) and,
+Steps D_800E10F8 each frame: counts the distance walked (D_80133DD8.player's stepX, stepZ) and,
 past 1000 weighted steps, starts a random one at 1 in 128
 ================
 */
@@ -271,7 +271,7 @@ void func_800659B0( void )
     if ( func_800657C8() == 0 || ( D_800D2C4E & 0x22 ) ) {
         return;
     }
-    pl = D_80133DD8.unk_410;
+    pl = D_80133DD8.player;
     p = &D_800E10F8;
     dx = abs( pl->stepX );
     dy = abs( pl->stepZ );

@@ -901,11 +901,11 @@ s32 func_8006DF14( void )
         if ( D_80133DD8.unk_6 >= 2 ) {
             return 0;
         }
-        return pics[D_80133DD8.unk_410->attr & 0xF];
+        return pics[D_80133DD8.player->attr & 0xF];
     }
     if ( D_800D2EC4 == 0xFE ) {
         if ( D_80133DD8.unk_6 < 2 ) {
-            return pics[D_80133DD8.unk_410->attr & 0xF];
+            return pics[D_80133DD8.player->attr & 0xF];
         }
         if ( D_80133DD8.unk_6 < 32 ) {
             return 11;
@@ -2412,7 +2412,7 @@ void func_800711E0( menuPanel_t *panel, u_long *ot, s32 buf )
     slot = first;
     for ( i = 0; i < D_800D2E68; i++ ) {
         id = D_80134BD8.unk_0[slot];
-        ch = &D_80133DD8.unk_14[id];
+        ch = &D_80133DD8.chars[id];
         if ( D_80114CFC[id] == 0 ) {
             D_800D2554.unk_0 = -8;
             colour = func_80045FEC( ch );

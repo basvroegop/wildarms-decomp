@@ -32,7 +32,7 @@ step sounds every 16 or 32 frames, and loads the sheet of the frame's cell into 
 changed (D_800D302C, D_800D3030)
 ================
 */
-void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 )
+void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 )
 {
     fldPlace_t          *lead;
     fldPlayer_t         *pl;
@@ -57,9 +57,9 @@ void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 )
     s32                 anim2;
     s32                 flags;
 
-    lead = game->unk_408;
+    lead = game->leader;
     hold = anim2 = 0;
-    pl = game->unk_410;
+    pl = game->player;
     if ( lead->body.facing >= 0 ) {
         if ( pl->anim.flags & 2 ) {
             dir = lead->body.facing;
@@ -306,8 +306,8 @@ void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 )
             if ( reset ) {
                 func_80033AF4( &D_80133DD8 );
                 func_800502E0( 0 );
-                D_80133DD8.unk_408->touched = D_80133DD8.unk_408->unk_2A =
-                    D_80133DD8.unk_408->unk_2C = 0;
+                D_80133DD8.leader->touched = D_80133DD8.leader->unk_2A =
+                    D_80133DD8.leader->unk_2C = 0;
             }
         }
         if ( ( lead->body.flags & 0x80 ) && mode == 3 ) {
@@ -646,12 +646,13 @@ s32 Fld_SetupActorKind( fldActor_t *actor, s32 x, s32 z, s32 kind )
 
 /*
 ================
-func_8003A7D8
+Fld_FindVehicle
 
-1 + the index of the first actor with flag 0x1000 whose definition has id, or 0.
+1 + the index of the actor of vehicle id (the first with flag 0x1000 whose definition has id), or
+0.
 ================
 */
-s32 func_8003A7D8( s32 id )
+s32 Fld_FindVehicle( s32 id )
 {
     fldActor_t *actor;
     s32 i;
@@ -669,32 +670,32 @@ s32 func_8003A7D8( s32 id )
 
 /*
 ================
-func_8003A850
+Fld_PlaceVehicle
 
-Places the actor of character c: the one already set up with its id (func_8003A7D8), or a new
-one at the end of D_80120350 from the party's kind record and definition (D_80019B80[c + 1],
-D_80019B34[c + 1]) facing the character's direction; then moves it to the character's place
-(D_80133DD8.unk_440[c]) and sets its body flag 0x2
+Places the actor of vehicle v: the one already set up with its id (Fld_FindVehicle), or a new
+one at the end of D_80120350 from the vehicles' kind record and definition (D_80019B80[v + 1],
+D_80019B34[v + 1]) facing the vehicle's direction; then moves it to the vehicle's place
+(D_80133DD8.vehicles[v]) and sets its body flag 0x2
 ================
 */
-void func_8003A850( s32 c )
+void Fld_PlaceVehicle( s32 v )
 {
     fldActor_t          *actor;
     s32                 i;
 
-    i = func_8003A7D8( c );
+    i = Fld_FindVehicle( v );
     if ( i != 0 ) {
         i--;
         actor = Fld_GetActor( i );
     } else {
         i = D_800D2D1C;
-        D_80019B80[c + 1].unk_7 = D_80133DD8.unk_440[c].unk_2;
+        D_80019B80[v + 1].unk_7 = D_80133DD8.vehicles[v].dir;
         actor = Fld_GetActor( D_800D2D1C );
-        D_800D2D1C = Fld_SetupActor( actor, 0x60, 0x27, &D_80019B80[c + 1], &D_80019B34[c + 1] );
+        D_800D2D1C = Fld_SetupActor( actor, 0x60, 0x27, &D_80019B80[v + 1], &D_80019B34[v + 1] );
     }
-    actor->body.x = D_80133DD8.unk_440[c].unk_4;
-    actor->body.z = D_80133DD8.unk_440[c].unk_8;
-    actor->body.dir = actor->body.facing = D_80133DD8.unk_440[c].unk_2;
+    actor->body.x = D_80133DD8.vehicles[v].x;
+    actor->body.z = D_80133DD8.vehicles[v].z;
+    actor->body.dir = actor->body.facing = D_80133DD8.vehicles[v].dir;
     D_80120350[i].body.flags |= 2;
 }
 
@@ -723,7 +724,7 @@ void func_8003A998( s32 id )
 Fld_PlaceActors
 
 Places the map's actors: the spawn records of file 0xCC in set 0, first those whose definition
-has flag 0x1, then the others; with D_800D2FB4 bit 0 the party (func_8003A850); then each
+has flag 0x1, then the others; with D_800D2FB4 bit 0 the party (Fld_PlaceVehicle); then each
 character outside the party that stands on this map, as its kind of D_8012D108.unk_28, with
 the D_8012D288 windows centred on the first two of them
 ================
@@ -765,8 +766,8 @@ void Fld_PlaceActors( void )
     }
     if ( D_800D2FB4 & 0x1 ) {
         for ( i = 0; i < 3; i++ ) {
-            if ( D_80133DD8.unk_440[i].unk_0 ) {
-                func_8003A850( i );
+            if ( D_80133DD8.vehicles[i].placed ) {
+                Fld_PlaceVehicle( i );
             }
         }
     }
@@ -776,9 +777,9 @@ void Fld_PlaceActors( void )
              && D_80133DD8.unk_43A[i] != 1 ) {
             actor = Fld_GetActor( D_800D2D1C );
             D_800D2D1C = Fld_SetupActorKind( actor, 0, 0, D_8012D108.unk_28->unk_6[i] );
-            actor->body.x = D_80133DD8.unk_E4[i].body.x;
-            actor->body.z = D_80133DD8.unk_E4[i].body.z;
-            actor->body.dir = actor->body.facing = D_80133DD8.unk_E4[i].body.dir;
+            actor->body.x = D_80133DD8.places[i].body.x;
+            actor->body.z = D_80133DD8.places[i].body.z;
+            actor->body.dir = actor->body.facing = D_80133DD8.places[i].body.dir;
             if ( D_8012D108.unk_28->unk_9 != 0 ) {
                 win = &D_8012D288[n];
                 win->unk_0 = actor->body.x / 16 - win->unk_4 / 2;
@@ -1330,7 +1331,7 @@ void func_8003BADC( fldActor_t *actor )
 func_8003BB38
 
 Turns the actor (Fld_FaceActor) to its direction; one with unk_64 set and no flag 0x400 faces
-away from the player's direction (D_80133DD8.unk_410->unk_0, one of 24) instead.
+away from the player's direction (D_80133DD8.player->dir, one of 24) instead.
 ================
 */
 void func_8003BB38( fldActor_t *actor )
@@ -1338,7 +1339,7 @@ void func_8003BB38( fldActor_t *actor )
     if ( actor->held != 0 && !( actor->flags & 0x400 ) ) {
         if ( actor->body.dir >= 0 && actor->anim.entry >= 0 && !( actor->flags & 1 ) ) {
             if ( actor->body.facing >= 0 ) {
-                actor->body.facing = ( D_80133DD8.unk_410->dir + 12 ) % 24;
+                actor->body.facing = ( D_80133DD8.player->dir + 12 ) % 24;
             }
             Fld_FaceActor( actor, 0 );
         }
@@ -1377,7 +1378,7 @@ void Fld_ActorWander( fldActor_t *actor )
         actor->stepX = 0;
         actor->stepZ = 0;
         if ( !( actor->flags & 0x400 ) && actor->body.dir >= 0 && !( actor->flags & 0x1 ) ) {
-            dir = ( D_80133DD8.unk_410->dir + 12 ) % 24;
+            dir = ( D_80133DD8.player->dir + 12 ) % 24;
             actor->body.dir = dir;
             if ( actor->body.facing >= 0 ) {
                 actor->body.facing = dir;
@@ -1640,7 +1641,7 @@ void func_8003C3A4( fldActor_t *actor )
 func_8003C6E0
 
 Wandering: after a random wait (0..31 frames) picks a random direction, or the one
-Fld_Direction8 gives from the player (D_80133DD8.unk_408) to the actor; Fld_MoveActor while flag 0x2
+Fld_Direction8 gives from the player (D_80133DD8.leader) to the actor; Fld_MoveActor while flag 0x2
 is set.
 ================
 */
@@ -1660,8 +1661,8 @@ void func_8003C6E0( fldActor_t *actor )
                 actor->body.dir = ( r >> 5 & 7 ) * 3;
             } else {
                 actor->body.dir = Fld_Direction8(
-                    actor->body.x - D_80133DD8.unk_408->body.x,
-                    actor->body.z - D_80133DD8.unk_408->body.z ) * 3;
+                    actor->body.x - D_80133DD8.leader->body.x,
+                    actor->body.z - D_80133DD8.leader->body.z ) * 3;
             }
             actor->body.facing = actor->body.dir;
             Fld_FaceActor( actor, 8 );
@@ -1784,13 +1785,13 @@ func_8003CB6C
 */
 void func_8003CB6C( fldActor_t *actor, s32 time )
 {
-    if ( D_80133DD8.unk_410->lift.actor == 0 ) {
+    if ( D_80133DD8.player->lift.actor == 0 ) {
         actor->flags |= 0x40000000;
         if ( time < 0 ) {
             actor->flags |= 0x20000000;
         }
         actor->timer = time;
-        actor->body.dir = D_80133DD8.unk_410->dir;
+        actor->body.dir = D_80133DD8.player->dir;
     }
 }
 
@@ -1864,8 +1865,8 @@ void func_8003CBCC( fldActor_t *actor )
         if ( ( actor->flags & 0x60000000 ) != 0x40000000 && flat ) {
             func_8003BADC( actor );
             Fld_SetActorAnim( actor, actor->def->unk_6, 0 );
-        } else if ( D_80133DD8.unk_410->act.state == 0
-                    || D_80133DD8.unk_410->act.kind != 9 ) {
+        } else if ( D_80133DD8.player->act.state == 0
+                    || D_80133DD8.player->act.kind != 9 ) {
             hit = func_800457C8( &actor->body );
             if ( hit != 0 ) {
                 D_800D2620 = 0;
@@ -1967,10 +1968,10 @@ void Fld_UpdateActors( void )
 
     area1 = &D_8012D288[0];
     area2 = &D_8012D288[1];
-    lx = D_80133DD8.unk_408->body.x + D_80133DD8.unk_408->body.centreX;
-    lz = D_80133DD8.unk_408->body.z + D_80133DD8.unk_408->body.centreZ;
-    lw = D_80133DD8.unk_408->body.width;
-    ld = D_80133DD8.unk_408->body.depth;
+    lx = D_80133DD8.leader->body.x + D_80133DD8.leader->body.centreX;
+    lz = D_80133DD8.leader->body.z + D_80133DD8.leader->body.centreZ;
+    lw = D_80133DD8.leader->body.width;
+    ld = D_80133DD8.leader->body.depth;
     if ( D_800D2D8C != 0 ) {
         win1 = D_80120280[1].flags & LAYERF_WINDOW0;
         win2 = D_80120280[1].flags & LAYERF_WINDOW1;
@@ -2121,8 +2122,8 @@ void Fld_UpdateActors( void )
                 dz = ( ( actor->body.z - layer->scrollY ) & FLD_WORLD_MASK ) - D_800D3066 / 2;
                 in = left < dx && dx < right && top < dz && dz < bottom;
             } else {
-                dx = ABS( D_80133DD8.unk_408->body.x - actor->body.x ) & FLD_WORLD_MASK;
-                dz = ABS( D_80133DD8.unk_408->body.z - actor->body.z ) & FLD_WORLD_MASK;
+                dx = ABS( D_80133DD8.leader->body.x - actor->body.x ) & FLD_WORLD_MASK;
+                dz = ABS( D_80133DD8.leader->body.z - actor->body.z ) & FLD_WORLD_MASK;
                 in = dx < 0xC0 && dz < 0x98;
                 if ( !in ) {
                     in = dx < 0xC0 && dz >= 0xF69;
@@ -2271,14 +2272,14 @@ void Fld_DrawActors( u_long *ot, s32 buf )
         }
         y = body->y >> 5;
         if ( ABS( actor->state ) == 8 ) {
-            D_80117998 = *D_80133DD8.unk_410->layer->view;
+            D_80117998 = *D_80133DD8.player->layer->view;
             D_80117998.scale.vx = actor->unk_86;
             D_80117998.scale.vy = actor->unk_88;
             func_8002C0F8( anim, y, actor->unk_84 ? 0x1FA : 0x1F8, &D_80117998 );
         } else {
             if ( flags & 0x40 ) {
                 view = &D_80117998;
-                *view = *D_80133DD8.unk_410->layer->view;
+                *view = *D_80133DD8.player->layer->view;
                 actor->unk_7C += actor->unk_78 * D_800D300C;
                 actor->unk_80 += actor->unk_7A * D_800D300C;
                 if ( actor->unk_7C < 0 ) {

@@ -83,7 +83,7 @@ s32 func_8015D03C( void )
 {
     fldPlayer_t *player;
 
-    player = D_8015F634->unk_18->unk_410;
+    player = D_8015F634->unk_18->player;
     if ( player->vehicle != 0 && player->vehicleKind == 2 ) {
         return 1;
     }
@@ -250,7 +250,7 @@ void func_8015D4B4( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     if ( y < 0 ) {
         y = layer->rows * 16 + y % ( layer->rows * 16 );
     }
-    player = D_8015F634->unk_18->unk_410;
+    player = D_8015F634->unk_18->player;
     ot = &arg->unk_0[4][4];
     if ( player->vehicle != 0 && player->vehicleKind == 1 ) {
         v.vz = 0;
@@ -304,7 +304,7 @@ void func_8015D4B4( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         addPrim( &ot[1], band );
         addPrim( &ot[1], &D_80160118[buf][2] );
     }
-    player = D_8015F634->unk_18->unk_410;
+    player = D_8015F634->unk_18->player;
     if ( player->unk_F2 != 2 && player->unk_F2 != 3 && player->vehicle != 0
          && player->vehicleKind == 1 ) {
         p = &D_80160238[1];
@@ -451,8 +451,8 @@ void func_8015E028( unk800D2D38_t *rec )
     rec->unk_1C += rec->unk_16;
     rec->unk_0->pos.vx += rec->unk_1A >> 7;
     rec->unk_0->pos.vy -= rec->unk_1C >> 7;
-    rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->stepX;
-    rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->stepZ;
+    rec->unk_0->pos.vx -= D_8015F634->unk_18->player->stepX;
+    rec->unk_0->pos.vy -= D_8015F634->unk_18->player->stepZ;
     moved = 0;
     edge = 184;
     rec->unk_1A &= 0x7F;
@@ -467,7 +467,7 @@ void func_8015E028( unk800D2D38_t *rec )
         rec->unk_0->pos.vy = -edge;
     }
     limit = 256;
-    if ( D_8015F634->unk_18->unk_410->vehicle != 0 && D_8015F634->unk_18->unk_410->vehicleKind == 1 ) {
+    if ( D_8015F634->unk_18->player->vehicle != 0 && D_8015F634->unk_18->player->vehicleKind == 1 ) {
         limit = 352;
     }
     if ( rec->unk_0->pos.vx < -limit ) {
@@ -635,7 +635,7 @@ void func_8015E910( unk800D2D38_t *rec )
         rec->unk_4 = 0;
         return;
     }
-    if ( D_8015F634->unk_18->unk_410->vehicle != 0 && D_8015F634->unk_18->unk_410->vehicleKind == 1 ) {
+    if ( D_8015F634->unk_18->player->vehicle != 0 && D_8015F634->unk_18->player->vehicleKind == 1 ) {
         rec->unk_0->pos.vx = 208;
         rec->unk_0->pos.vy = 120;
         return;
@@ -644,8 +644,8 @@ void func_8015E910( unk800D2D38_t *rec )
         return;
     }
     rec->unk_1A = 0;
-    rec->unk_8 = rec->unk_8 + rec->unk_14 - D_8015F634->unk_18->unk_410->stepX * 16;
-    rec->unk_C = rec->unk_C - rec->unk_16 - D_8015F634->unk_18->unk_410->stepZ * 16;
+    rec->unk_8 = rec->unk_8 + rec->unk_14 - D_8015F634->unk_18->player->stepX * 16;
+    rec->unk_C = rec->unk_C - rec->unk_16 - D_8015F634->unk_18->player->stepZ * 16;
     rec->unk_0->pos.vx = rec->unk_8 / 16;
     rec->unk_0->pos.vy = rec->unk_C / 16;
     if ( ABS( rec->unk_C ) > 0x780 || ABS( rec->unk_8 ) > 0xB00 ) {
@@ -813,7 +813,7 @@ void func_8015EEC8( unk800D2D38_t *rec )
         D_8015F634->unk_2C[rec->unk_18].body.z = D_8015F63C[spot][1];
         rec->unk_10 = 420;
     }
-    leader = D_8015F634->unk_18->unk_408;
+    leader = D_8015F634->unk_18->leader;
     dx = ABS( D_8015F634->unk_2C[rec->unk_18].body.x - leader->body.x );
     dz = ABS( D_8015F634->unk_2C[rec->unk_18].body.z - leader->body.z );
     if ( dx > 16 || dz > 16 ) {

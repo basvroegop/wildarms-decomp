@@ -116,8 +116,8 @@ void func_8015BDA0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     if ( D_8015F634->unk_10 & 0x4 ) {
         return;
     }
-    rec->unk_8 = rec->unk_8 - 4 - D_8015F634->unk_18->unk_410->stepX * 16;
-    rec->unk_C = rec->unk_C - 4 - D_8015F634->unk_18->unk_410->stepZ * 16;
+    rec->unk_8 = rec->unk_8 - 4 - D_8015F634->unk_18->player->stepX * 16;
+    rec->unk_C = rec->unk_C - 4 - D_8015F634->unk_18->player->stepZ * 16;
     if ( rec->unk_8 > 0x1C00 ) {
         rec->unk_8 -= 0x1C00;
     }
@@ -205,8 +205,8 @@ void func_8015C168( s32 n )
         if ( rec->unk_4 == 0 ) {
             angle = count * 0x800;
             rec->unk_4 = n;
-            rec->unk_14 = D_8015F634->unk_18->unk_408->body.x;
-            rec->unk_16 = D_8015F634->unk_18->unk_408->body.z;
+            rec->unk_14 = D_8015F634->unk_18->leader->body.x;
+            rec->unk_16 = D_8015F634->unk_18->leader->body.z;
             rec->unk_1C = count + 5;
             rec->unk_1E = 0;
             rec->unk_18 = angle;

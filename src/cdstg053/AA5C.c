@@ -12,7 +12,7 @@ func_80159A5C
 */
 s32 func_80159A5C( void )
 {
-    return D_8015F634->unk_18->unk_410->unk_E0;
+    return D_8015F634->unk_18->player->unk_E0;
 }
 
 /*
@@ -98,7 +98,7 @@ void func_80159B84( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         addPrim( ot, poly );
     }
     if ( !( D_8015F634->unk_10 & 4 ) ) {
-        rec->unk_C -= D_8015F634->unk_18->unk_410->stepZ * 8;
+        rec->unk_C -= D_8015F634->unk_18->player->stepZ * 8;
     }
 }
 
@@ -157,7 +157,7 @@ void func_80159E04( s32 n )
     fldLayer_t      *layer;
     s32             i;
 
-    leader = D_8015F634->unk_18->unk_408;
+    leader = D_8015F634->unk_18->leader;
     layer = D_8015F634->unk_1C[0];
     rec = D_8015A418;
     for ( i = 0; i < 32; i++, rec++ ) {
@@ -256,17 +256,17 @@ Every party character's unk_4 down by 42, to 1 at the least
 */
 void func_80159FF8( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 i;
     s32 id;
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->unk_8.unk_0[i];
+        id = game->party.unk_0[i];
         if ( id >= 0 ) {
-            game->unk_14[id].hp -= 42;
-            if ( game->unk_14[id].hp <= 0 ) {
-                game->unk_14[id].hp = 1;
+            game->chars[id].hp -= 42;
+            if ( game->chars[id].hp <= 0 ) {
+                game->chars[id].hp = 1;
             }
         }
     }

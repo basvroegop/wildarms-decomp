@@ -181,7 +181,7 @@ typedef struct {
 // names, R7)
 typedef struct {
     s16     unk_0;
-    s16     unk_2;      // party slot, indexes D_80133DD8.unk_8
+    s16     unk_2;      // party slot, indexes D_80133DD8.party
     s16     unk_4;
     s16     unk_6;
     s16     unk_8;
@@ -203,7 +203,7 @@ typedef struct {
     s16 unk_6;                  /* 7EDCC: a sound id in the low byte, -1 for none */
 } UnkStruct_800D2E04;
 
-// The 0x34-byte character records at D_80133DD8.unk_14, indexed by character id (0..2; type and
+// The 0x34-byte character records at D_80133DD8.chars, indexed by character id (0..2; type and
 // member names invented, R7). A party battle unit's unk_4 (btl_local.h) points at its
 // character's: 33EE8's func_80046EE0 passes its record to func_80046E1C, which finds the unit
 // whose unk_4 it is
@@ -258,7 +258,7 @@ typedef struct {
     u8      unk_1;          // cost, against the character's mp (func_80098B30)
 } unkList1_t;
 
-// The party: character id per slot (D_80133DD8.unk_8, D_80134BD8, 7EDCC's D_800DD2D8). Copied
+// The party: character id per slot (D_80133DD8.party, D_80134BD8, 7EDCC's D_800DD2D8). Copied
 // as one 12-byte object (func_80093E68, func_800906C8, func_8007E934), so a struct
 typedef struct {
     s32     unk_0[3];
@@ -333,7 +333,7 @@ typedef struct {
     u8      unk_2E[0x2];
 } fldAnim_t;
 
-// An actor's body (281D4's actors at +0x3C, the character records at D_80133DD8.unk_E4 at +0;
+// An actor's body (281D4's actors at +0x3C, the character records at D_80133DD8.places at +0;
 // invented names, R7): its place in the world, in pixels (16 to a tile; x and z on the ground,
 // y the height) and its extent. One record: the collision test func_80039FEC takes it by address
 // and compares it with each actor's, and func_80034214 / func_80034330 (1EEF4) take it with the
@@ -360,12 +360,12 @@ typedef struct {
                             // attrs: actors on other layers do not collide
 } fldBody_t;
 
-// The 0x30-byte records at D_80133DD8.unk_E4, by character id (invented names, R7): where the
-// character stands. unk_408 points at the party leader's (func_80030058, Fld_Init form
-// &unk_E4[unk_8.unk_0[0]]), so the records and unk_408's target are one type; its first 0x28
-// bytes are read as an actor's body (the extent at unk_18..unk_1E, the layer at unk_26).
-// Fld_PlaceActors (281D4) places its actor there, Fld_SetLeader (1EEF4) copies unk_4/unk_8 and
-// unk_20 / 3 to D_80134248..D_80134250, 33EE8 sets them
+// The 0x30-byte records at D_80133DD8.places, by character id (invented names, R7): where the
+// character stands. leader points at the party leader's (func_80030058, Fld_Init form
+// &places[party.unk_0[0]]), so the records and leader's target are one type; its first 0x28
+// bytes are read as an actor's body (the extent at centreX..depth, the layer).
+// Fld_PlaceActors (281D4) places its actor there, Fld_SetLeader (1EEF4) copies body.x, body.z and
+// body.dir / 3 to D_80134248..D_80134250, 33EE8 sets them
 typedef struct {
     fldBody_t       body;
     s16             touched;        // 1 + the actor touched (func_8003205C), 0 for none
@@ -454,15 +454,15 @@ typedef struct {
                             // player, 9 holds the script starts)
 } fldAct_t;
 
-// The 0x150-byte player record D_80132308, the target of D_80133DD8.unk_410 (Fld_Init points it
+// The 0x150-byte player record D_80132308, the target of D_80133DD8.player (Fld_Init points it
 // there; it ends at 55710's D_80132458; invented names, R7): the party leader's state on the field
-// besides its place (D_80133DD8.unk_408). func_80058A08 and Menu_RunMainMenu test lift to act
+// besides its place (D_80133DD8.leader). func_80058A08 and Menu_RunMainMenu test lift to act
 typedef struct {
     s16                 dir;        // direction, 0..23 (func_80033BEC)
     s16                 unk_2;
     s32                 stepX;      // the step x and z of the frame (func_800659B0)
     s32                 stepZ;
-    s16                 tileX;      // x and z in tiles: unk_408's x, z / 16
+    s16                 tileX;      // x and z in tiles: leader's x, z / 16
     s16                 tileZ;      // (Fld_Init)
     s16                 unk_10;
     s16                 vehicle;    // 1 + the actor the party rides, 0 on foot; negated while it
@@ -495,7 +495,7 @@ typedef struct {
     view_t              view;       // a copy of the layer's view (Fld_RunFrame)
     s16                 unk_148;
     fldAct_t            act;
-    s16                 vehicleKind; // which of the three vehicles (D_80133DD8.unk_440), while
+    s16                 vehicleKind; // which of the three vehicles (D_80133DD8.vehicles), while
                                      // vehicle is set
 } fldPlayer_t;
 
@@ -507,42 +507,45 @@ typedef struct {
     u8  unk_2[0x2];
 } UnkEntry_801341EC;
 
-// the three 0xC-byte records at D_80133DD8.unk_440 (= D_80134218; func_800349A4 and
-// func_8003A850 read them; placeholder names, R7)
+// A vehicle (invented names, R7): the three 0xC-byte records at D_80133DD8.vehicles
+// (= D_80134218), indexed by the player's vehicleKind, which is the vehicle actor's definition
+// unk_6 (func_8004FCD8). On a world map Fld_PlaceActors places the vehicle actor of each placed
+// one (Fld_PlaceVehicle); getting off stores the actor's place back (1EEF4)
 typedef struct {
-    u8      unk_0;
-    u8      unk_1;
-    s16     unk_2;
-    s32     unk_4;
-    s32     unk_8;
-} UnkStruct_80134218;
+    u8      placed;         // the script's state (func_8004FCD8); not 0: on the world map
+    u8      maxLevel;       // vehicle 1's highest flight level (D_800D2E2C, 1EEF4)
+    s16     dir;
+    s32     x;
+    s32     z;
+} gameVehicle_t;
 
-// The game state at D_80133DD8. Its members are reached only as members (R2): the symbols
+// The game state at D_80133DD8 (type and member names invented, R7). Its members are reached only as members (R2): the symbols
 // D_80133DE0, D_80133DEC, D_80133EBC.., D_80133F4C, D_8013404C, D_801341E0, D_801341E8,
 // D_801341EC, D_801341F8, D_80134208, D_8013420C, D_80134212 and D_80134218.. that the asm still
 // uses are addresses inside it. Member addressing is also what
 // retail shows: 48D0C's frames need it (the separate D_80133DE0 spelling leaves GCC one stack
 // slot short), and 55710/83188 reach unk_8 and unk_420 from one base
 typedef struct {
-    s32                 unk_0;          // play time in frames: counted up by the VSync callback
+    s32                 playTime;       // in frames: counted up by the VSync callback
                                         // (func_800213D8), up to 0x14996FE (just under 100 hours at
                                         // 60 Hz)
     s16                 unk_4;          // cleared for a new game (func_80030058, sh)
     s16                 unk_6;          // 4F968 page 9: the entry the cursor starts on; 62670
                                         // sets it
-    unkParty_t          unk_8;          // the party (= D_80133DE0)
-    gameChar_t          unk_14[3];      // per character id (= D_80133DEC)
+    unkParty_t          party;          // the party (= D_80133DE0)
+    gameChar_t          chars[3];       // per character id (= D_80133DEC)
     u8                  unk_B0[0x34];
-    fldPlace_t          unk_E4[3];      // per character id (= D_80133EBC)
+    fldPlace_t          places[3];      // per character id (= D_80133EBC)
     u8                  unk_174[0x100]; // per entry id, indexes D_80012B18 (= D_80133F4C)
     u8                  unk_274[0x100]; // kept in step with unk_174 (= D_8013404C)
     unkList0_t          unk_374[8];     // character 0
     unkList1_t          unk_3A4[16];    // character 1
     u8                  unk_3C4[64];    // character 2; entry ids, 0xFF = empty
-    s32                 unk_404;        // money? 97C70 pays and charges it, capped at 9999999
-    fldPlace_t          *unk_408;       // the party leader's unk_E4 record (= D_801341E0)
+    s32                 gella;          // the money ("Gella"): 97C70 pays and charges it, capped
+                                        // at 9999999
+    fldPlace_t          *leader;        // the party leader's places record (= D_801341E0)
     unk8012F9F8_t       *unk_40C;       // D_8012F9F8 (= D_801341E4)
-    fldPlayer_t         *unk_410;       // the player record D_80132308 (= D_801341E8)
+    fldPlayer_t         *player;        // the player record D_80132308 (= D_801341E8)
     UnkEntry_801341EC   unk_414[3];     // per party slot (= D_801341EC; 858BC reads [2] as
                                         // D_801341F4)
     s32                 unk_420[3];     // character id per slot, in the order func_80093E68
@@ -553,15 +556,15 @@ typedef struct {
     u16                 unk_432;        // (= D_8013420A; 55710)
     s16                 unk_434[3];     // per character id (= D_8013420C; 1EEF4, 515FC)
     s16                 unk_43A[3];     // per character id (= D_80134212; 1EEF4, 33EE8)
-    UnkStruct_80134218  unk_440[3];     // (= D_80134218)
+    gameVehicle_t       vehicles[3];    // (= D_80134218)
     s32                 unk_464;        // (= D_8013423C..D_80134244; 33EE8's func_80050014
     s32                 unk_468;        // stores them)
     s32                 unk_46C;
     s32                 unk_470;        // the new leader's x, z and direction / 3
     s32                 unk_474;        // (= D_80134248..D_80134250; Fld_SetLeader). Members:
-    s32                 unk_478;        // retail loads unk_E4[id] after each store to them, as
+    s32                 unk_478;        // retail loads places[id] after each store to them, as
                                         // GCC does only for a member of the same object
-} unkGame_t;
+} gameState_t;
 
 // The screen (invented names, R7): func_8002298C (11D28) sets the frame buffers to SCREEN_W x
 // SCREEN_H (D_80134268.screenW, screenH). The GTE's screen centre is SCREEN_CENTRE_X,
@@ -775,7 +778,7 @@ typedef struct {
     s16     unk_2;          // set or unk_2 set takes the actor's body flags away
     s16     unk_4;          // the animation: resource 400 + unk_4 / 100, entry unk_4 % 100;
                             // < 0 none
-    s16     unk_6;          // the id func_8003A7D8 and func_8003A998 look for; also the
+    s16     unk_6;          // the id Fld_FindVehicle and func_8003A998 look for; also the
                             // animation once flag unk_0 is set (flag 0x4000)
     u8      unk_8;          // the actor's starting state (unk_8C)
     u8      unk_9;          // its body's unk_24, / 16
@@ -787,7 +790,7 @@ typedef struct {
 } UnkActorDef_800588A4;
 
 // A 0x20-byte actor kind record (placeholder names, R7): the records of file 0xCD, one per kind
-// (Fld_SetupActorKind), and the party's at D_80019B80 (func_8003A850). Fld_SetupActor sets an actor's
+// (Fld_SetupActorKind), and the vehicles' at D_80019B80 (Fld_PlaceVehicle). Fld_SetupActor sets an actor's
 // body up from it
 typedef struct {
     s8      unk_0;          // x in the tile, - 8
@@ -797,7 +800,7 @@ typedef struct {
     u8      unk_4;          // width and depth (unk_1C, unk_1E)
     u8      unk_5;
     u8      unk_6;          // layer (unk_26)
-    s8      unk_7;          // direction (unk_20, unk_22); func_8003A850 sets it
+    s8      unk_7;          // direction (unk_20, unk_22); Fld_PlaceVehicle sets it
     u8      unk_8[0x18];
 } unkActorKind_t;
 
@@ -941,7 +944,7 @@ typedef struct {
     u32                 unk_10;                             // D_800D2C50 (func_8002FD50)
     u32                 unk_14;                             // func_8002FD50's second argument;
                                                             // main passes it to the handler
-    unkGame_t           *unk_18;                            // D_80133DD8
+    gameState_t           *unk_18;                            // D_80133DD8
     fldLayer_t          *unk_1C[2];                         // D_80120280 and D_801202E0, the two
                                                             // layer records (func_8002FAA8); the
                                                             // programs index them by a direction
@@ -988,8 +991,8 @@ typedef struct {
 } unk8012D228_t;
 
 // the game state and the party
-extern unkGame_t        D_80133DD8;
-extern fldPlayer_t      D_80132308;         // the player record (D_80133DD8.unk_410)
+extern gameState_t        D_80133DD8;
+extern fldPlayer_t      D_80132308;         // the player record (D_80133DD8.player)
 extern unk8012F9F8_t    D_8012F9F8;         // D_80133DD8.unk_40C
 extern unkParty_t       D_80134BD8;         // party list; func_800729F8 (5BA18)
 extern s16              D_800D2E68;         // party size, entries used in D_80134BD8; a .sbss

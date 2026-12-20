@@ -71,7 +71,7 @@ s32 func_80096504( menuWindow_t *win )
     unit->unk_FB = ( win->cursor[0] + 1 ) * 25;
     D_800D2CB4 &= ~0x2;
     prev = win->cursor[0];
-    ch = &D_80133DD8.unk_14[id];
+    ch = &D_80133DD8.chars[id];
     cmds = &D_80133DD8.unk_414[id];
     switch ( Menu_MoveCursor( win, 4, 4, 1, 0 ) ) {
     case -1:
@@ -203,7 +203,7 @@ void func_8009693C( menuWindow_t *win, u_long *ot )
     s32                 clut[4] = { 8, 1, 6, 6 };
     // func_80096504 sets ch the same way and reads its tool (decision O); EU (cdk) forms cmds
     // from this base + 0x400 and is exact with it only (make eucheck). R36: dead here
-    gameChar_t          *ch = &D_80133DD8.unk_14[id];
+    gameChar_t          *ch = &D_80133DD8.chars[id];
     UnkEntry_801341EC   *cmds = &D_80133DD8.unk_414[id];
     s32                 i;
     s32                 colour;
@@ -736,8 +736,8 @@ s32 func_80097B30( u8 arg0, u8 arg1 )
     level = 0;
     for ( i = 0; i < D_800D2E68; i++ ) {
         id = D_80134BD8.unk_0[i];
-        if ( id != -1 && level < D_80133DD8.unk_14[id].level ) {
-            level = D_80133DD8.unk_14[id].level;
+        if ( id != -1 && level < D_80133DD8.chars[id].level ) {
+            level = D_80133DD8.chars[id].level;
         }
     }
     level++;
@@ -854,7 +854,7 @@ s32 func_80097D48( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
         }
         for ( i = 0; i < n; i++ ) {
             for ( j = i + 1; j < n; j++ ) {
-                if ( D_80133DD8.unk_14[ids[i]].hp > D_80133DD8.unk_14[ids[j]].hp ) {
+                if ( D_80133DD8.chars[ids[i]].hp > D_80133DD8.chars[ids[j]].hp ) {
                     func_8006C4FC( &ids[i], &ids[j] );
                 }
             }
@@ -1270,7 +1270,7 @@ s32 func_800989F0( s32 mask )
     s32 i;
     s32 id;
 
-    if ( D_80133DD8.unk_14[1].unk_1 & 0x20 ) {
+    if ( D_80133DD8.chars[1].unk_1 & 0x20 ) {
         return 0;
     }
     col = rand() & 1;
@@ -1281,7 +1281,7 @@ s32 func_800989F0( s32 mask )
                  && ( ( id = D_80133DD8.unk_3A4[i].unk_0 ) & 0xF ) == D_800CA564[row][col] ) {
                 D_8010E6C0[n] = id;
                 D_80104E00[n] = D_80133DD8.unk_3A4[i].unk_1;
-                if ( D_80104E00[n] <= D_80133DD8.unk_14[1].mp && ( D_800CA564[row][2] & mask ) ) {
+                if ( D_80104E00[n] <= D_80133DD8.chars[1].mp && ( D_800CA564[row][2] & mask ) ) {
                     n++;
                 }
             }
@@ -1308,7 +1308,7 @@ s32 func_80098B30( s32 id )
     for ( i = 0; i < 16; i++ ) {
         if ( D_80133DD8.unk_3A4[i].unk_0 != 0xFF
              && ( D_80133DD8.unk_3A4[i].unk_0 & 0xF ) == id % 16
-             && D_80133DD8.unk_3A4[i].unk_1 <= D_80133DD8.unk_14[1].mp ) {
+             && D_80133DD8.unk_3A4[i].unk_1 <= D_80133DD8.chars[1].mp ) {
             slot = i;
         }
     }
@@ -1357,7 +1357,7 @@ s32 func_80098BBC( s32 mask )
     s32 i;
     u8  id;
 
-    if ( D_80133DD8.unk_14[2].unk_2E - 1 == 4 || ( D_80133DD8.unk_14[2].unk_1 & 0x20 ) ) {
+    if ( D_80133DD8.chars[2].unk_2E - 1 == 4 || ( D_80133DD8.chars[2].unk_1 & 0x20 ) ) {
         return 0;
     }
     col = rand() & 3;
@@ -1368,7 +1368,7 @@ s32 func_80098BBC( s32 mask )
             if ( id != 0xFF && id == D_800CA5A0[row][col] ) {
                 D_8010E6C0[n] = id;
                 D_80104E00[n] = D_800173E4[D_80133DD8.unk_3C4[i]].unk_1;
-                if ( D_80104E00[n] <= D_80133DD8.unk_14[2].mp
+                if ( D_80104E00[n] <= D_80133DD8.chars[2].mp
                      && ( D_800173E4[D_8010E6C0[n]].unk_6_2 & mask ) ) {
                     n++;
                 }
@@ -1393,12 +1393,12 @@ s32 func_80098D48( s32 id )
     s32 i;
 
     slot = -1;
-    if ( D_80133DD8.unk_14[2].unk_2E - 1 == 4 || ( D_80133DD8.unk_14[2].unk_1 & 0x20 ) ) {
+    if ( D_80133DD8.chars[2].unk_2E - 1 == 4 || ( D_80133DD8.chars[2].unk_1 & 0x20 ) ) {
         return -1;
     }
     for ( i = 0; i < 64; i++ ) {
         if ( D_80133DD8.unk_3C4[i] == id
-             && D_800173E4[D_80133DD8.unk_3C4[i]].unk_1 <= D_80133DD8.unk_14[2].mp ) {
+             && D_800173E4[D_80133DD8.unk_3C4[i]].unk_1 <= D_80133DD8.chars[2].mp ) {
             slot = i;
         }
     }

@@ -448,7 +448,7 @@ void func_800906C8( menuWindow_t *win, s32 flags )
     }
     if ( flags & 0x4 ) {
         func_8007E934();
-        D_80133DD8.unk_8 = D_800DD2D8;
+        D_80133DD8.party = D_800DD2D8;
     }
 }
 
@@ -607,8 +607,8 @@ void func_80090C0C( s32 pad )
     switch ( D_800D2C6C->unk_0 ) {
     case 0:
         if ( ctx->unk_38 & 0x4 ) {
-            D_800DD2D8 = D_80133DD8.unk_8;
-            D_80133DD8.unk_8 = D_80134BD8;
+            D_800DD2D8 = D_80133DD8.party;
+            D_80133DD8.party = D_80134BD8;
             func_8007E934();
             func_8006C638( 2 );
             if ( D_80134268.unk_2 != 0 ) {

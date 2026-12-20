@@ -23,9 +23,9 @@ func_8015B860
 void func_8015B860( void )
 {
     D_8015F634->unk_18->unk_434[2] = 0x1C;
-    D_8015F634->unk_18->unk_E4[2].body.x = 0xC8;
-    D_8015F634->unk_18->unk_E4[2].body.z = 0x980;
-    D_8015F634->unk_18->unk_E4[2].body.dir = 0xC;
+    D_8015F634->unk_18->places[2].body.x = 0xC8;
+    D_8015F634->unk_18->places[2].body.z = 0x980;
+    D_8015F634->unk_18->places[2].body.dir = 0xC;
 }
 
 /*
@@ -37,18 +37,18 @@ Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from u
 */
 void func_8015B8A0( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 i;
     s32 id;
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->unk_8.unk_0[i];
+        id = game->party.unk_0[i];
         if ( id >= 0 ) {
-            if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
-                game->unk_14[id].hp = game->unk_14[id].maxHp;
+            if ( !( game->chars[id].unk_1 & 0x40 ) ) {
+                game->chars[id].hp = game->chars[id].maxHp;
             }
-            game->unk_14[id].mp = game->unk_14[id].maxMp;
+            game->chars[id].mp = game->chars[id].maxMp;
         }
     }
 }
@@ -62,13 +62,13 @@ Character 2: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
 */
 void func_8015B920( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
 
     game = D_8015F634->unk_18;
-    if ( !( game->unk_14[2].unk_1 & 0x40 ) ) {
-        game->unk_14[2].hp = game->unk_14[2].maxHp;
+    if ( !( game->chars[2].unk_1 & 0x40 ) ) {
+        game->chars[2].hp = game->chars[2].maxHp;
     }
-    game->unk_14[2].mp = game->unk_14[2].maxMp;
+    game->chars[2].mp = game->chars[2].maxMp;
 }
 
 INCLUDE_RODATA("asm/cdstg028/nonmatchings/C840", D_8014F040);

@@ -487,7 +487,7 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
         line->pos = 0;
         if ( code == 5 ) {
             if ( n >= 4 ) {
-                line->text = D_80011ABC[D_80133DD8.unk_8.unk_0[0]];
+                line->text = D_80011ABC[D_80133DD8.party.unk_0[0]];
             } else {
                 line->text = D_80011ABC[n];
             }
@@ -749,7 +749,7 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
         if ( D_8010E154 != 0 && D_80117A18.state < PANEL_CLOSED ) {
             Menu_SetDrawTarget( ot, &D_80117A18 );
             D_800D2554.unk_0 = 8;
-            Menu_Printf( 16, 10, D_800D2558, 0, "%7ld", D_80133DD8.unk_404 );
+            Menu_Printf( 16, 10, D_800D2558, 0, "%7ld", D_80133DD8.gella );
             Menu_SetTPage( 0x3C0, 0x100 );
             Menu_DrawSprt( 0x4C, 13, 24, 8, 0x90, 0x20, 0x3C0, 0x107 );
             Menu_SetTPage( 0x380, 0x100 );

@@ -135,7 +135,7 @@ extern view_t           D_80117998;         // the view an actor is drawn with (
 // arg1 and arg2 are whole words: the callee does not extend them (it tests arg1 against the mask
 // 0x1000000F, arg2 only for zero), and 1EEF4's Fld_RunPlayer passes func_80035238's s32 and a
 // word it loads from its frame; their signedness and meaning are open
-void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 );
+void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 );
 void Fld_MoveActor( fldActor_t *actor );
 void Fld_FaceActor( fldActor_t *actor, s32 arg1 );
 s32  func_80039FEC( fldBody_t *body, s32 dx, s32 dz, s32 mask );
@@ -143,8 +143,8 @@ s32  func_8003A130( fldBody_t *body, s32 first );
 s32  Fld_SetupActor( fldActor_t *actor, s32 x, s32 z, unkActorKind_t *kind,
                     UnkActorDef_800588A4 *def );
 s32  Fld_SetupActorKind( fldActor_t *actor, s32 x, s32 z, s32 kind );
-s32  func_8003A7D8( s32 id );
-void func_8003A850( s32 c );
+s32  Fld_FindVehicle( s32 id );
+void Fld_PlaceVehicle( s32 v );
 void func_8003A998( s32 id );
 void Fld_PlaceActors( void );
 fldActor_t *Fld_GetActor( s32 id );

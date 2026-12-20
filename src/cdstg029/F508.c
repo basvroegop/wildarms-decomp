@@ -364,8 +364,8 @@ void func_8015F118( unk800D2D38_t *rec )
     }
     place = rec->unk_C;
     if ( rec->unk_8 == 0 ) {
-        D_80161BA0[place] -= D_8015F634->unk_18->unk_410->stepX;
-        D_80161BB0[place] -= D_8015F634->unk_18->unk_410->stepZ;
+        D_80161BA0[place] -= D_8015F634->unk_18->player->stepX;
+        D_80161BB0[place] -= D_8015F634->unk_18->player->stepZ;
         if ( D_80161BA0[place] < -192 ) {
             D_80161BA0[place] = 192;
             D_80161BB0[place] = D_8015F634->rand() % 240 - 120;
@@ -405,8 +405,8 @@ void func_8015F118( unk800D2D38_t *rec )
         }
         rec->unk_1A &= 0x1F;
         rec->unk_0->pos.vy--;
-        rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->stepX;
-        rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->stepZ;
+        rec->unk_0->pos.vx -= D_8015F634->unk_18->player->stepX;
+        rec->unk_0->pos.vy -= D_8015F634->unk_18->player->stepZ;
         if ( rec->unk_0->pos.vx < -192 ) {
             rec->unk_0->pos.vx = -192;
         }
@@ -515,8 +515,8 @@ void func_8015F730( unk800D2D38_t *rec )
         }
         rec->unk_1A &= 0x3F;
         rec->unk_0->pos.vy--;
-        rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->stepX;
-        rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->stepZ;
+        rec->unk_0->pos.vx -= D_8015F634->unk_18->player->stepX;
+        rec->unk_0->pos.vy -= D_8015F634->unk_18->player->stepZ;
         anim = rec->unk_0;
         entry = &anim->entries[anim->entry];
         if ( anim->hold == 1 && anim->frame + 1 == entry->count ) {
@@ -593,8 +593,8 @@ void func_8015FAFC( unk800D2D38_t *rec )
         rec->unk_1C += rec->unk_16;
         rec->unk_0->pos.vx += rec->unk_1A >> 6;
         rec->unk_0->pos.vy -= rec->unk_1C >> 6;
-        rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->stepX;
-        rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->stepZ;
+        rec->unk_0->pos.vx -= D_8015F634->unk_18->player->stepX;
+        rec->unk_0->pos.vy -= D_8015F634->unk_18->player->stepZ;
         rec->unk_1A &= 0x3F;
         rec->unk_1C &= 0x3F;
         if ( rec->unk_0->pos.vy < -120 || rec->unk_0->pos.vx > 160 ) {
@@ -872,9 +872,9 @@ func_80160434
 void func_80160434( void )
 {
     D_8015F634->unk_18->unk_434[2] = 6;
-    D_8015F634->unk_18->unk_E4[2].body.x = 0xC8;
-    D_8015F634->unk_18->unk_E4[2].body.z = 0x980;
-    D_8015F634->unk_18->unk_E4[2].body.dir = 0xC;
+    D_8015F634->unk_18->places[2].body.x = 0xC8;
+    D_8015F634->unk_18->places[2].body.z = 0x980;
+    D_8015F634->unk_18->places[2].body.dir = 0xC;
 }
 
 /*
@@ -1114,10 +1114,10 @@ void func_80160C28( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= 0x40000000;
-    actor->body.dir = D_8015F634->unk_18->unk_410->dir;
+    actor->body.dir = D_8015F634->unk_18->player->dir;
 }
 
 /*
@@ -1130,19 +1130,19 @@ down by chance, within 0..4
 */
 void func_80160C94( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
 
     game = D_8015F634->unk_18;
-    if ( !( game->unk_14[2].unk_1 & 0x40 ) ) {
-        game->unk_14[2].hp = game->unk_14[2].maxHp;
+    if ( !( game->chars[2].unk_1 & 0x40 ) ) {
+        game->chars[2].hp = game->chars[2].maxHp;
     }
-    game->unk_14[2].mp = game->unk_14[2].maxMp;
-    game->unk_14[2].unk_1C += D_8015F634->rand() % 3 - 1;
-    if ( game->unk_14[2].unk_1C < 0 ) {
-        game->unk_14[2].unk_1C = 0;
+    game->chars[2].mp = game->chars[2].maxMp;
+    game->chars[2].unk_1C += D_8015F634->rand() % 3 - 1;
+    if ( game->chars[2].unk_1C < 0 ) {
+        game->chars[2].unk_1C = 0;
     }
-    if ( game->unk_14[2].unk_1C >= 5 ) {
-        game->unk_14[2].unk_1C = 4;
+    if ( game->chars[2].unk_1C >= 5 ) {
+        game->chars[2].unk_1C = 4;
     }
 }
 
@@ -1153,7 +1153,7 @@ func_80160D60
 */
 void func_80160D60( void )
 {
-    D_8015F634->unk_18->unk_14[2].unk_1 = 0;
+    D_8015F634->unk_18->chars[2].unk_1 = 0;
 }
 
 /*
@@ -1170,9 +1170,9 @@ void func_80160D78( void )
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
         if ( D_8015F634->unk_2C[i].def->unk_A == 0x8B ) {
             D_8015F634->unk_18->unk_434[2] = 29;
-            D_8015F634->unk_18->unk_E4[2].body.x = D_8015F634->unk_2C[i].body.x;
-            D_8015F634->unk_18->unk_E4[2].body.z = D_8015F634->unk_2C[i].body.z;
-            D_8015F634->unk_18->unk_E4[2].body.dir = 12;
+            D_8015F634->unk_18->places[2].body.x = D_8015F634->unk_2C[i].body.x;
+            D_8015F634->unk_18->places[2].body.z = D_8015F634->unk_2C[i].body.z;
+            D_8015F634->unk_18->places[2].body.dir = 12;
         }
     }
 }

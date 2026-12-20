@@ -321,10 +321,10 @@ u32 func_80066800( u32 pad )
                         D_800D2C50 &= 0x7FFFFFFF;
                     }
                 } else if ( pad & 0x2000000 ) {
-                    D_80133DD8.unk_408->body.layer = ( D_80133DD8.unk_408->body.layer + 1 ) & 3;
-                    D_80133DD8.unk_410->anim.depth = D_80133DD8.unk_408->body.layer;
+                    D_80133DD8.leader->body.layer = ( D_80133DD8.leader->body.layer + 1 ) & 3;
+                    D_80133DD8.player->anim.depth = D_80133DD8.leader->body.layer;
                     D_800D2C50 &= 0x7FFFFFFF;
-                    D_80133DD8.unk_410->layer = &D_80120280[D_80133DD8.unk_408->body.layer / 2];
+                    D_80133DD8.player->layer = &D_80120280[D_80133DD8.leader->body.layer / 2];
                 }
             }
         }
@@ -412,7 +412,7 @@ void func_80066BBC( u_long **ot, s32 buf )
     s32                 i;
 
     prim = D_80117718[buf];
-    mode = &D_80133DD8.unk_410->mode;
+    mode = &D_80133DD8.player->mode;
     e = mode->chars;
     for ( i = 0; i < 8; i++, e++ ) {
         if ( e->wait > 0 ) {
@@ -445,7 +445,7 @@ void func_80066BBC( u_long **ot, s32 buf )
                 // EU (cdk) are exact with both casts; without them fold splits y's - 120 into the
                 // sum (US 2 words, EU 1), and an s16 or s32 local computes x and y before the
                 // pointer loads (US 17 or more)
-                pl = D_80133DD8.unk_410;
+                pl = D_80133DD8.player;
                 // RULE-EXCEPTION: R25, decision A: the call has no prototype in scope (53710.h,
                 // FUNC_800647A0_UNPROTOTYPED): retail passes both sums unnarrowed into its u16 and
                 // s16 parameters; the prototype adds andi 0xFFFF and sll/sra 16 (US and EU)
@@ -939,7 +939,7 @@ void func_80068108( void )
     n = 0;
     for ( i = 0; i < 3; i++ ) {
         for ( j = 0; j < D_800D2E68; j++ ) {
-            if ( D_80133DD8.unk_420[i] == D_80133DD8.unk_8.unk_0[j] ) {
+            if ( D_80133DD8.unk_420[i] == D_80133DD8.party.unk_0[j] ) {
                 D_80134BD8.unk_0[n++] = D_80133DD8.unk_420[i];
             }
         }
@@ -982,7 +982,7 @@ s32 func_800681C8( UnkCtx_80071C48 *ctx )
     group->unk_77C = 0;
     for ( i = 0; i < 3; i++ ) {
         unit = &group->unk_1C[i];
-        unit->unk_4 = &D_80133DD8.unk_14[i];
+        unit->unk_4 = &D_80133DD8.chars[i];
         unit->unk_0 = i;
         unit->unk_2 = 4;
         unit->unk_8 = NULL;

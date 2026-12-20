@@ -135,9 +135,9 @@ func_80159F28
 void func_80159F28( void )
 {
     D_8015F634->unk_18->unk_434[0] = 0x10;
-    D_8015F634->unk_18->unk_E4[0].body.x = 0x230;
-    D_8015F634->unk_18->unk_E4[0].body.z = 0x64;
-    D_8015F634->unk_18->unk_E4[0].body.dir = 0xC;
+    D_8015F634->unk_18->places[0].body.x = 0x230;
+    D_8015F634->unk_18->places[0].body.z = 0x64;
+    D_8015F634->unk_18->places[0].body.dir = 0xC;
 }
 
 /*
@@ -148,9 +148,9 @@ func_80159F68
 void func_80159F68( void )
 {
     D_8015F634->unk_18->unk_434[1] = 0x10;
-    D_8015F634->unk_18->unk_E4[1].body.x = 0xA0;
-    D_8015F634->unk_18->unk_E4[1].body.z = 0x1DC;
-    D_8015F634->unk_18->unk_E4[1].body.dir = 0;
+    D_8015F634->unk_18->places[1].body.x = 0xA0;
+    D_8015F634->unk_18->places[1].body.z = 0x1DC;
+    D_8015F634->unk_18->places[1].body.dir = 0;
 }
 
 /*
@@ -162,18 +162,18 @@ Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from u
 */
 void func_80159FA4( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 i;
     s32 id;
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->unk_8.unk_0[i];
+        id = game->party.unk_0[i];
         if ( id >= 0 ) {
-            if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
-                game->unk_14[id].hp = game->unk_14[id].maxHp;
+            if ( !( game->chars[id].unk_1 & 0x40 ) ) {
+                game->chars[id].hp = game->chars[id].maxHp;
             }
-            game->unk_14[id].mp = game->unk_14[id].maxMp;
+            game->chars[id].mp = game->chars[id].maxMp;
         }
     }
 }

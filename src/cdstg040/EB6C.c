@@ -13,17 +13,17 @@ func_8015DB6C
 void func_8015DB6C( void )
 {
     D_8015F634->unk_18->unk_434[0] = 0x28;
-    D_8015F634->unk_18->unk_E4[0].body.x = 0xAA0;
-    D_8015F634->unk_18->unk_E4[0].body.z = 0x388;
-    D_8015F634->unk_18->unk_E4[0].body.dir = 0;
+    D_8015F634->unk_18->places[0].body.x = 0xAA0;
+    D_8015F634->unk_18->places[0].body.z = 0x388;
+    D_8015F634->unk_18->places[0].body.dir = 0;
     D_8015F634->unk_18->unk_434[1] = 0x28;
-    D_8015F634->unk_18->unk_E4[1].body.x = 0xBE0;
-    D_8015F634->unk_18->unk_E4[1].body.z = 0x688;
-    D_8015F634->unk_18->unk_E4[1].body.dir = 0;
+    D_8015F634->unk_18->places[1].body.x = 0xBE0;
+    D_8015F634->unk_18->places[1].body.z = 0x688;
+    D_8015F634->unk_18->places[1].body.dir = 0;
     D_8015F634->unk_18->unk_434[2] = 0x28;
-    D_8015F634->unk_18->unk_E4[2].body.x = 0xD20;
-    D_8015F634->unk_18->unk_E4[2].body.z = 0x588;
-    D_8015F634->unk_18->unk_E4[2].body.dir = 0;
+    D_8015F634->unk_18->places[2].body.x = 0xD20;
+    D_8015F634->unk_18->places[2].body.z = 0x588;
+    D_8015F634->unk_18->places[2].body.dir = 0;
 }
 
 /*
@@ -35,21 +35,21 @@ void func_8015DC08( void )
 {
     if ( D_8015F634->unk_44->unk_58 == 1 ) {
         D_8015F634->unk_18->unk_434[0] = 0x28;
-        D_8015F634->unk_18->unk_E4[0].body.x = 0x1E0;
-        D_8015F634->unk_18->unk_E4[0].body.z = 0x55C;
-        D_8015F634->unk_18->unk_E4[0].body.dir = 0;
+        D_8015F634->unk_18->places[0].body.x = 0x1E0;
+        D_8015F634->unk_18->places[0].body.z = 0x55C;
+        D_8015F634->unk_18->places[0].body.dir = 0;
     }
     if ( D_8015F634->unk_44->unk_5C == 1 ) {
         D_8015F634->unk_18->unk_434[1] = 0x28;
-        D_8015F634->unk_18->unk_E4[1].body.x = 0x1C8;
-        D_8015F634->unk_18->unk_E4[1].body.z = 0x57C;
-        D_8015F634->unk_18->unk_E4[1].body.dir = 0;
+        D_8015F634->unk_18->places[1].body.x = 0x1C8;
+        D_8015F634->unk_18->places[1].body.z = 0x57C;
+        D_8015F634->unk_18->places[1].body.dir = 0;
     }
     if ( D_8015F634->unk_44->unk_60 == 1 ) {
         D_8015F634->unk_18->unk_434[2] = 0x28;
-        D_8015F634->unk_18->unk_E4[2].body.x = 0x1F8;
-        D_8015F634->unk_18->unk_E4[2].body.z = 0x57C;
-        D_8015F634->unk_18->unk_E4[2].body.dir = 0;
+        D_8015F634->unk_18->places[2].body.x = 0x1F8;
+        D_8015F634->unk_18->places[2].body.z = 0x57C;
+        D_8015F634->unk_18->places[2].body.dir = 0;
     }
 }
 
@@ -200,10 +200,10 @@ void func_8015E000( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= 0x40000000;
-    actor->body.dir = D_8015F634->unk_18->unk_410->dir;
+    actor->body.dir = D_8015F634->unk_18->player->dir;
 }
 
 /*

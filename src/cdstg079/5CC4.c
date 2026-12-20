@@ -89,8 +89,8 @@ void func_80154DB8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     setUV0( sprt, u & 0xFE, v & 0xFE );
     addPrim( &ot[1], sprt );
     addPrim( &ot[1], &D_80156290[buf] );
-    rec->unk_8 += D_8015F634->unk_18->unk_410->stepX * 16 + 8;
-    rec->unk_C += D_8015F634->unk_18->unk_410->stepZ * 16 - 8;
+    rec->unk_8 += D_8015F634->unk_18->player->stepX * 16 + 8;
+    rec->unk_C += D_8015F634->unk_18->player->stepZ * 16 - 8;
 }
 
 /*
@@ -269,18 +269,18 @@ Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from u
 */
 void func_80155554( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 i;
     s32 id;
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->unk_8.unk_0[i];
+        id = game->party.unk_0[i];
         if ( id >= 0 ) {
-            if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
-                game->unk_14[id].hp = game->unk_14[id].maxHp;
+            if ( !( game->chars[id].unk_1 & 0x40 ) ) {
+                game->chars[id].hp = game->chars[id].maxHp;
             }
-            game->unk_14[id].mp = game->unk_14[id].maxMp;
+            game->chars[id].mp = game->chars[id].maxMp;
         }
     }
 }

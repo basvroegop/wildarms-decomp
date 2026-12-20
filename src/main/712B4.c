@@ -915,7 +915,7 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         case 1:
             if ( D_80104C88.unk_0 == 0 ) {
                 func_80071740( (s32)ctx, 1, unit->unk_128->unk_1, 2 );
-                if ( D_80133DD8.unk_14[1].mp - D_80133DD8.unk_3A4[unit->unk_128->unk_2].unk_1 < 0 ) {
+                if ( D_80133DD8.chars[1].mp - D_80133DD8.unk_3A4[unit->unk_128->unk_2].unk_1 < 0 ) {
                     sound = 0x42;
                 } else if ( func_800705D0( unit->unk_1D, 2 ) ) {
                     sound = 0x43;
@@ -987,7 +987,7 @@ s32 func_80083C74( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 if ( unit->unk_F9 != 1 || unit->unk_0 != 2 ) {
                     id = func_800705D0( unit->unk_1D, 41 ) ? 0x36 : unit->unk_128->unk_1;
                     cost = D_800173E4[id].unk_1;
-                    if ( D_80133DD8.unk_14[2].mp - cost < 0 ) {
+                    if ( D_80133DD8.chars[2].mp - cost < 0 ) {
                         unit->unk_18D++;
                         // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list
                         func_8007D660( 0x42, 0, 0, 0, 0, 0 );

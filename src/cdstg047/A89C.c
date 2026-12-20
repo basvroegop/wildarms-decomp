@@ -91,7 +91,7 @@ void func_8015989C( void )
             break;
         }
     }
-    D_8015F634->unk_18->unk_408->touched = D_8015F634->unk_18->unk_408->unk_2A = i + 1;
+    D_8015F634->unk_18->leader->touched = D_8015F634->unk_18->leader->unk_2A = i + 1;
 }
 
 /*
@@ -180,7 +180,7 @@ void func_80159A7C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         return;
     }
     if ( rec->unk_8 == 0 ) {
-        leader = D_8015F634->unk_18->unk_408;
+        leader = D_8015F634->unk_18->leader;
         x = leader->body.x - D_8015F634->unk_1C[0]->scrollX + D_8015F634->unk_3C->screenX;
         y = leader->body.z - D_8015F634->unk_1C[0]->scrollY - 8 + D_8015F634->unk_3C->screenY;
         x0 = x - 48;
@@ -503,8 +503,8 @@ void func_8015A7F4( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= 0x40000000;
-    actor->body.dir = D_8015F634->unk_18->unk_410->dir;
+    actor->body.dir = D_8015F634->unk_18->player->dir;
 }

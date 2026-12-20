@@ -1372,6 +1372,9 @@ Fld_SpawnEffect = 0x800426A0; // type:func
 Fld_RunEffects = 0x800427B8; // type:func
 Fld_SetViewSize = 0x8004BB0C; // type:func
 Fld_InitAnim = 0x8002B6B4; // type:func
+// Field vehicles (281D4)
+Fld_FindVehicle = 0x8003A7D8; // type:func
+Fld_PlaceVehicle = 0x8003A850; // type:func
 
 // ===== Game tables (unattributed rodata, still asm) =====
 // Sizes, so that the asm functions address members as symbol + offset.

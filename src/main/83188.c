@@ -114,7 +114,7 @@ s32 func_80093E68( menuWindow_t *win )
             }
             ret = WINR_CLOSE;
             func_80068108();
-            D_80133DD8.unk_8 = D_80134BD8;
+            D_80133DD8.party = D_80134BD8;
             func_8007E934();
             func_8006D420( ctx );
             D_800D2C50 |= 0x8000000;
@@ -260,7 +260,7 @@ void func_80094570( s32 slot )
     s32 id;
 
     id = D_80134BD8.unk_0[slot];
-    Menu_DrawText( D_80011ABC[id], 64, 500, 12, 0, func_80045FEC( &D_80133DD8.unk_14[id] ) | 0x300 );
+    Menu_DrawText( D_80011ABC[id], 64, 500, 12, 0, func_80045FEC( &D_80133DD8.chars[id] ) | 0x300 );
 }
 
 /*
@@ -381,7 +381,7 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
     s32 i;      // RULE-EXCEPTION: R30, the gauge, then the loop index: retail keeps both in $s0
 
     id = D_80134BD8.unk_0[D_800D2C58->unk_2];
-    ch = &D_80133DD8.unk_14[id];
+    ch = &D_80133DD8.chars[id];
     ctx = D_800D2DB8;
     if ( win->panel.state == PANEL_OPEN ) {
         Menu_SetDrawTarget( ot, &win->panel );

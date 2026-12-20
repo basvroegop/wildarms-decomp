@@ -73,7 +73,7 @@ void func_8003000C( void );
 void func_80030058( void );
 s32  func_8003050C( s32 id );
 void Fld_SetLeader( s32 id );       // makes id the current D_800D3038
-void func_80030964( s32 ch, s32 tool );     // sets D_80133DD8.unk_14[ch].unk_0
+void func_80030964( s32 ch, s32 tool );     // sets D_80133DD8.chars[ch].unk_0
 void func_800309A0( s32 n );
 void Fld_Init( s32 mode );
 s32  func_80030ED8( void );
@@ -81,62 +81,62 @@ void func_80030F18( void );
 void func_80030F3C( s32 skip, s32 n );
 s32  func_80030F84( s32 skip );
 s32  func_80030FE0( void );
-s32  Fld_StepLeaderScript( unkGame_t *game, s32 v );   // v unread (Fld_RunPlayer passes it)
-s32  func_80031188( unkGame_t *game, s32 dir );   // turns the leader to D_8011FB08
+s32  Fld_StepLeaderScript( gameState_t *game, s32 v );   // v unread (Fld_RunPlayer passes it)
+s32  func_80031188( gameState_t *game, s32 dir );   // turns the leader to D_8011FB08
 s32  func_8003126C( void );        // 1 while the player is busy
 void func_80031338( void );
-s32  func_80031E64( unkGame_t *game, s32 v, s32 *p );
-s32  func_8003214C( unkGame_t *game, s32 v, s32 *p );
+s32  func_80031E64( gameState_t *game, s32 v, s32 *p );
+s32  func_8003214C( gameState_t *game, s32 v, s32 *p );
 s32  func_8003203C( void );
-void func_8003205C( unkGame_t *game );
-void func_800320D4( unkGame_t *game );
-void func_8003296C( unkGame_t *game );
-s32  func_800329B8( unkGame_t *game, s32 v, s32 *p );
-void func_8003301C( unkGame_t *game, s32 amount, s32 time );
-void func_80033134( unkGame_t *game, s32 shakeX, s32 shakeY, s32 n );
-void func_80033300( unkGame_t *game );
-s32  func_80033358( unkGame_t *game );
-s32  func_800333DC( unkGame_t *game, s32 v, s32 *p );
-void func_80033518( unkGame_t *game, s32 arg1, s32 arg2, s32 n );
-void func_800335C4( unkGame_t *game );
-s32  func_80033600( unkGame_t *game, s32 v, s32 *p );
-void func_80033808( unkGame_t *game );
-void func_800338AC( unkGame_t *game );
-s32  func_800338E8( unkGame_t *game, s32 v, s32 *p );
-void func_80033AF4( unkGame_t *game );
-void func_80033BB0( unkGame_t *game );
-s32  func_80033BEC( unkGame_t *game, s32 v, s32 *p );
-void func_80033C94( unkGame_t *game );
-void func_80033CD4( unkGame_t *game );
-s32  func_80033D0C( unkGame_t *game, s32 v, s32 *p );
+void func_8003205C( gameState_t *game );
+void func_800320D4( gameState_t *game );
+void func_8003296C( gameState_t *game );
+s32  func_800329B8( gameState_t *game, s32 v, s32 *p );
+void func_8003301C( gameState_t *game, s32 amount, s32 time );
+void func_80033134( gameState_t *game, s32 shakeX, s32 shakeY, s32 n );
+void func_80033300( gameState_t *game );
+s32  func_80033358( gameState_t *game );
+s32  func_800333DC( gameState_t *game, s32 v, s32 *p );
+void func_80033518( gameState_t *game, s32 arg1, s32 arg2, s32 n );
+void func_800335C4( gameState_t *game );
+s32  func_80033600( gameState_t *game, s32 v, s32 *p );
+void func_80033808( gameState_t *game );
+void func_800338AC( gameState_t *game );
+s32  func_800338E8( gameState_t *game, s32 v, s32 *p );
+void func_80033AF4( gameState_t *game );
+void func_80033BB0( gameState_t *game );
+s32  func_80033BEC( gameState_t *game, s32 v, s32 *p );
+void func_80033C94( gameState_t *game );
+void func_80033CD4( gameState_t *game );
+s32  func_80033D0C( gameState_t *game, s32 v, s32 *p );
 void func_80033E4C( fldPlayerChar_t *e, s32 i );
-void func_80033FA0( unkGame_t *game, s16 mode );
-void func_80034048( unkGame_t *game );
-s32  func_8003406C( unkGame_t *game, s32 v, s32 *p );
-void func_80034074( unkGame_t *game, s16 mode, s16 x, s16 z, s16 vx, s16 vz );
-s32  func_80034104( unkGame_t *game, s32 v, s32 *p );
+void func_80033FA0( gameState_t *game, s16 mode );
+void func_80034048( gameState_t *game );
+s32  func_8003406C( gameState_t *game, s32 v, s32 *p );
+void func_80034074( gameState_t *game, s16 mode, s16 x, s16 z, s16 vx, s16 vz );
+s32  func_80034104( gameState_t *game, s32 v, s32 *p );
 void func_80034194( fldBody_t *body, fldAnim_t *anim, s32 flag );
 void func_80034214( fldBody_t *body, fldAnim_t *anim, s32 mode, s32 flag, u8 r, u8 g,
                     u8 b );
 s32  func_80034330( fldBody_t *body, fldAnim_t *anim );
 void func_800343C8( fldBody_t *body, fldAnim_t *anim );
-void func_80034530( unkGame_t *game, s32 mode, s32 flag, u8 r, u8 g, u8 b );
-s32  func_80034584( unkGame_t *game );
-s32  func_800345AC( unkGame_t *game, s32 v, s32 *p );
-s32  func_800345E4( unkGame_t *game, s32 v, s32 *p );
-s32  func_800346DC( unkGame_t *game, s32 v, s32 *p );
-void func_80034898( unkGame_t *game );
-void func_80034914( unkGame_t *game );
-void func_80034DAC( unkGame_t *game );
-s32  func_80034E3C( unkGame_t *game, s32 v, s32 *p );   // p unread (Fld_RunPlayer passes it)
-void func_800350A8( unkGame_t *game, s32 n );
-void func_80035120( unkGame_t *game );
-s32  func_80035150( unkGame_t *game, s32 v, s32 *p );   // p unread (Fld_RunPlayer passes it)
-void func_800351B0( unkGame_t *game, s32 n );
-s32  func_80035238( unkGame_t *game, s32 v, s32 *p );   // p unread (Fld_RunPlayer passes it)
-void Fld_StepLeader( unkGame_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk );
-void Fld_ScrollView( unkGame_t *game, s32 *dx, s32 *dz );
-s32  Fld_MoveLeader( unkGame_t *game, s32 v, s32 walk );
+void func_80034530( gameState_t *game, s32 mode, s32 flag, u8 r, u8 g, u8 b );
+s32  func_80034584( gameState_t *game );
+s32  func_800345AC( gameState_t *game, s32 v, s32 *p );
+s32  func_800345E4( gameState_t *game, s32 v, s32 *p );
+s32  func_800346DC( gameState_t *game, s32 v, s32 *p );
+void func_80034898( gameState_t *game );
+void func_80034914( gameState_t *game );
+void func_80034DAC( gameState_t *game );
+s32  func_80034E3C( gameState_t *game, s32 v, s32 *p );   // p unread (Fld_RunPlayer passes it)
+void func_800350A8( gameState_t *game, s32 n );
+void func_80035120( gameState_t *game );
+s32  func_80035150( gameState_t *game, s32 v, s32 *p );   // p unread (Fld_RunPlayer passes it)
+void func_800351B0( gameState_t *game, s32 n );
+s32  func_80035238( gameState_t *game, s32 v, s32 *p );   // p unread (Fld_RunPlayer passes it)
+void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk );
+void Fld_ScrollView( gameState_t *game, s32 *dx, s32 *dz );
+s32  Fld_MoveLeader( gameState_t *game, s32 v, s32 walk );
 s32  Fld_RunPlayer( s32 v );
 s32  func_80038778( s32 v );
 // guess: ot and buf unused: the body reads neither, and Fld_Frame passes them

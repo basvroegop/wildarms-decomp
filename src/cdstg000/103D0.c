@@ -20,7 +20,7 @@ func_8015F3D0
 */
 s32 func_8015F3D0( void )
 {
-    return D_8015F634->unk_18->unk_408->body.dir;
+    return D_8015F634->unk_18->leader->body.dir;
 }
 
 /*
@@ -30,7 +30,7 @@ func_8015F3F8
 */
 s32 func_8015F3F8( void )
 {
-    return D_8015F634->unk_18->unk_410->dash.state;
+    return D_8015F634->unk_18->player->dash.state;
 }
 
 /*
@@ -50,28 +50,28 @@ func_8015F45C
 */
 void func_8015F45C( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 i;
     s32 id;
     s32 row;
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->unk_8.unk_0[i];
+        id = game->party.unk_0[i];
         if ( id < 0 ) {
             continue;
         }
-        if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
-            game->unk_14[id].hp = game->unk_14[id].maxHp;
+        if ( !( game->chars[id].unk_1 & 0x40 ) ) {
+            game->chars[id].hp = game->chars[id].maxHp;
         }
-        game->unk_14[id].mp = game->unk_14[id].maxMp;
-        row = ( game->unk_14[id].unk_1C == 4 ) ? 0 : ( game->unk_14[id].unk_1C == 0 ) ? 1 : 2;
-        game->unk_14[id].unk_1C += D_8015F6DC[row][D_8015F634->rand() & 0xF];
-        if ( game->unk_14[id].unk_1C >= 5 ) {
-            game->unk_14[id].unk_1C = 4;
+        game->chars[id].mp = game->chars[id].maxMp;
+        row = ( game->chars[id].unk_1C == 4 ) ? 0 : ( game->chars[id].unk_1C == 0 ) ? 1 : 2;
+        game->chars[id].unk_1C += D_8015F6DC[row][D_8015F634->rand() & 0xF];
+        if ( game->chars[id].unk_1C >= 5 ) {
+            game->chars[id].unk_1C = 4;
         }
-        if ( game->unk_14[id].unk_1C < 0 ) {
-            game->unk_14[id].unk_1C = 0;
+        if ( game->chars[id].unk_1C < 0 ) {
+            game->chars[id].unk_1C = 0;
         }
     }
 }
@@ -83,15 +83,15 @@ func_8015F5C4
 */
 void func_8015F5C4( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 i;
     s32 id;
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->unk_8.unk_0[i];
+        id = game->party.unk_0[i];
         if ( id >= 0 ) {
-            game->unk_14[id].unk_1 = 0;
+            game->chars[id].unk_1 = 0;
         }
     }
 }

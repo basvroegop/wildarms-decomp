@@ -50,7 +50,7 @@ void func_80156F18( void )
 {
     fldActor_t *actor;
 
-    if ( D_8015F634->unk_18->unk_408->touched != 0 ) {
+    if ( D_8015F634->unk_18->leader->touched != 0 ) {
         func_80156ED0( 0x1E0 );
     }
     actor = &D_8015F634->unk_2C[func_80156E74( D_8015F634->unk_44->unk_0[1].n )];
@@ -220,7 +220,7 @@ on it; once one is past 672, script variable 1 goes to 1 and the record ends
 void func_80157410( unk800D2D38_t *rec )
 {
     fldLayer_t      *layer;
-    unkGame_t       *game;
+    gameState_t       *game;
     s32             i;
     s32             id;
 
@@ -230,12 +230,12 @@ void func_80157410( unk800D2D38_t *rec )
     }
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->unk_8.unk_0[i];
+        id = game->party.unk_0[i];
         if ( id >= 0 ) {
-            game->unk_E4[id].body.x += 4;
-            layer->scrollX = game->unk_E4[id].body.x - 160;
-            layer->scrollY = game->unk_E4[id].body.z - 120;
-            if ( game->unk_E4[id].body.x > 672 ) {
+            game->places[id].body.x += 4;
+            layer->scrollX = game->places[id].body.x - 160;
+            layer->scrollY = game->places[id].body.z - 120;
+            if ( game->places[id].body.x > 672 ) {
                 D_8015F634->unk_44->unk_0[1].n = 1;
                 rec->unk_4 = 0;
             }
@@ -341,10 +341,10 @@ void func_80157658( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= 0x40000000;
-    actor->body.dir = D_8015F634->unk_18->unk_410->dir;
+    actor->body.dir = D_8015F634->unk_18->player->dir;
 }
 
 INCLUDE_RODATA("asm/cdstg126/nonmatchings/7E74", D_8014F040);

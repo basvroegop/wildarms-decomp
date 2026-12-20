@@ -27,10 +27,10 @@ void func_8015E470( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= 0x40000000;
-    actor->body.dir = D_8015F634->unk_18->unk_410->dir;
+    actor->body.dir = D_8015F634->unk_18->player->dir;
 }
 
 /*
@@ -60,8 +60,8 @@ Keeps the party leader's place in D_8015F2B4 / D_8015F2B8: 1 once it is past z 1
 */
 s32 func_8015E554( void )
 {
-    D_8015F2B4 = D_8015F634->unk_18->unk_408->body.x;
-    D_8015F2B8 = D_8015F634->unk_18->unk_408->body.z;
+    D_8015F2B4 = D_8015F634->unk_18->leader->body.x;
+    D_8015F2B8 = D_8015F634->unk_18->leader->body.z;
     return D_8015F2B8 > 1200;
 }
 
@@ -72,8 +72,8 @@ func_8015E598
 */
 void func_8015E598( void )
 {
-    D_8015F634->unk_18->unk_408->body.x = D_8015F2B4;
-    D_8015F634->unk_18->unk_408->body.z = D_8015F2B8;
+    D_8015F634->unk_18->leader->body.x = D_8015F2B4;
+    D_8015F634->unk_18->leader->body.z = D_8015F2B8;
 }
 
 /*

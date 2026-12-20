@@ -213,7 +213,7 @@ s32 func_8009DC80( void )
     if ( func_8009D888( kind ) & 8 ) {
         target = -1;
     } else {
-        target = D_80133DD8.unk_8.unk_0[D_800D2C58->unk_4];
+        target = D_80133DD8.party.unk_0[D_800D2C58->unk_4];
     }
     if ( D_800CA690[kind] != NULL ) {
         D_800CA690[kind]( kind, target );
@@ -347,7 +347,7 @@ against the character's mp
 */
 s32 func_8009E0B4( s32 i )
 {
-    return D_80133DD8.unk_14[1].mp - D_80133DD8.unk_3A4[i].unk_1 >= 0;
+    return D_80133DD8.chars[1].mp - D_80133DD8.unk_3A4[i].unk_1 >= 0;
 }
 
 /*
@@ -359,9 +359,9 @@ Character 1 pays for slot i of its list; 1 when it can still pay for it again
 */
 s32 func_8009E0E0( UnkUnit_80071C48 *unit, s32 i )
 {
-    D_80133DD8.unk_14[1].mp -= D_80133DD8.unk_3A4[i].unk_1;
+    D_80133DD8.chars[1].mp -= D_80133DD8.unk_3A4[i].unk_1;
     func_80070160( unit );
-    return D_80133DD8.unk_14[1].mp - D_80133DD8.unk_3A4[i].unk_1 >= 0;
+    return D_80133DD8.chars[1].mp - D_80133DD8.unk_3A4[i].unk_1 >= 0;
 }
 
 /*
@@ -716,7 +716,7 @@ s32 func_8009EB60( void )
     if ( func_8009E040( id ) & 8 ) {
         target = -1;
     } else {
-        target = D_80133DD8.unk_8.unk_0[D_800D2C58->unk_4];
+        target = D_80133DD8.party.unk_0[D_800D2C58->unk_4];
     }
     if ( D_800CA6C4[id] != NULL ) {
         D_800CA6C4[id]( id, target );
@@ -1184,7 +1184,7 @@ s32 func_8009FA58( UnkUnit_80071C48 *unit )
 ================
 func_8009FA90
 
-Takes half the damage of func_8009F188 from the money (D_80133DD8.unk_404), as much as there
+Takes half the damage of func_8009F188 from the money (D_80133DD8.gella), as much as there
 is, to unit's unk_1D4; the target's unk_154 is halved
 ================
 */
@@ -1197,10 +1197,10 @@ s32 func_8009FA90( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
     if ( take < 0 ) {
         take = 0;
     }
-    if ( D_80133DD8.unk_404 - take < 0 ) {
-        take = D_80133DD8.unk_404;
+    if ( D_80133DD8.gella - take < 0 ) {
+        take = D_80133DD8.gella;
     }
-    D_80133DD8.unk_404 -= take;
+    D_80133DD8.gella -= take;
     target->unk_154 /= 2;
     func_8007D660( take != 0 ? 0x40 : 0x3F, group, slot, take, 0, 0 );
     unit->unk_1D4 += take;

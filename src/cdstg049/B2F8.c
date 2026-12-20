@@ -86,25 +86,25 @@ The party gathers at the leader: character 0 on its place, 1 and 2 beside it
 */
 void func_8015A2F8( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 x;
     s32 z;
 
     game = D_8015F634->unk_18;
-    x = game->unk_408->body.x;
-    z = game->unk_408->body.z;
+    x = game->leader->body.x;
+    z = game->leader->body.z;
     game->unk_434[2] = 49;
     game->unk_434[1] = 49;
     game->unk_434[0] = 49;
-    D_8015F634->unk_18->unk_E4[0].body.x = x;
-    D_8015F634->unk_18->unk_E4[0].body.z = z;
-    D_8015F634->unk_18->unk_E4[0].body.dir = 12;
-    D_8015F634->unk_18->unk_E4[1].body.x = x + 19;
-    D_8015F634->unk_18->unk_E4[1].body.z = z + 11;
-    D_8015F634->unk_18->unk_E4[1].body.dir = 18;
-    D_8015F634->unk_18->unk_E4[2].body.x = x - 19;
-    D_8015F634->unk_18->unk_E4[2].body.z = z + 11;
-    D_8015F634->unk_18->unk_E4[2].body.dir = 6;
+    D_8015F634->unk_18->places[0].body.x = x;
+    D_8015F634->unk_18->places[0].body.z = z;
+    D_8015F634->unk_18->places[0].body.dir = 12;
+    D_8015F634->unk_18->places[1].body.x = x + 19;
+    D_8015F634->unk_18->places[1].body.z = z + 11;
+    D_8015F634->unk_18->places[1].body.dir = 18;
+    D_8015F634->unk_18->places[2].body.x = x - 19;
+    D_8015F634->unk_18->places[2].body.z = z + 11;
+    D_8015F634->unk_18->places[2].body.dir = 6;
 }
 
 /*
@@ -158,19 +158,19 @@ the exit, so it falls off the end with no return, as retail
 s32 func_8015A47C( void )
 {
     if ( func_8015A430( 0x487 ) == 0 ) {
-        D_8015F634->unk_18->unk_E4[0].body.x = 0x280;
-        D_8015F634->unk_18->unk_E4[0].body.z = 0x28C;
-        D_8015F634->unk_18->unk_E4[0].body.dir = 12;
+        D_8015F634->unk_18->places[0].body.x = 0x280;
+        D_8015F634->unk_18->places[0].body.z = 0x28C;
+        D_8015F634->unk_18->places[0].body.dir = 12;
     }
     if ( func_8015A430( 0x488 ) == 0 ) {
-        D_8015F634->unk_18->unk_E4[1].body.x = 0x293;
-        D_8015F634->unk_18->unk_E4[1].body.z = 0x297;
-        D_8015F634->unk_18->unk_E4[1].body.dir = 18;
+        D_8015F634->unk_18->places[1].body.x = 0x293;
+        D_8015F634->unk_18->places[1].body.z = 0x297;
+        D_8015F634->unk_18->places[1].body.dir = 18;
     }
     if ( func_8015A430( 0x489 ) == 0 ) {
-        D_8015F634->unk_18->unk_E4[2].body.x = 0x26D;
-        D_8015F634->unk_18->unk_E4[2].body.z = 0x297;
-        D_8015F634->unk_18->unk_E4[2].body.dir = 6;
+        D_8015F634->unk_18->places[2].body.x = 0x26D;
+        D_8015F634->unk_18->places[2].body.z = 0x297;
+        D_8015F634->unk_18->places[2].body.dir = 6;
     }
 }
 
@@ -600,30 +600,30 @@ void func_8015B96C( unk800D2D38_t *rec )
         x - ( dx0 * D_8015F634->rcos( angle ) - dz0 * D_8015F634->rsin( angle ) ) / 4096;
     D_8015F634->unk_2C[id].body.z =
         z - ( dx0 * D_8015F634->rsin( angle ) + dz0 * D_8015F634->rcos( angle ) ) / 4096;
-    D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[0].n].body.x =
+    D_8015F634->unk_18->places[D_8015F634->unk_44->unk_0[0].n].body.x =
         D_8015F634->unk_2C[id].body.x;
-    D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[0].n].body.z =
+    D_8015F634->unk_18->places[D_8015F634->unk_44->unk_0[0].n].body.z =
         D_8015F634->unk_2C[id].body.z;
     if ( rec->unk_10 == 0x800 ) {
         D_8015F634->unk_2C[id].body.x = rec->unk_1A;
         D_8015F634->unk_2C[id].body.z = rec->unk_1C;
-        D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[0].n].body.x = rec->unk_1A;
-        D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[0].n].body.z = rec->unk_1C;
+        D_8015F634->unk_18->places[D_8015F634->unk_44->unk_0[0].n].body.x = rec->unk_1A;
+        D_8015F634->unk_18->places[D_8015F634->unk_44->unk_0[0].n].body.z = rec->unk_1C;
     }
     id = rec->unk_1E;
     D_8015F634->unk_2C[id].body.x =
         x - ( dx1 * D_8015F634->rcos( angle ) - dz1 * D_8015F634->rsin( angle ) ) / 4096;
     D_8015F634->unk_2C[id].body.z =
         z - ( dx1 * D_8015F634->rsin( angle ) + dz1 * D_8015F634->rcos( angle ) ) / 4096;
-    D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[1].n].body.x =
+    D_8015F634->unk_18->places[D_8015F634->unk_44->unk_0[1].n].body.x =
         D_8015F634->unk_2C[id].body.x;
-    D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[1].n].body.z =
+    D_8015F634->unk_18->places[D_8015F634->unk_44->unk_0[1].n].body.z =
         D_8015F634->unk_2C[id].body.z;
     if ( rec->unk_10 == 0x800 ) {
         D_8015F634->unk_2C[id].body.x = rec->unk_14;
         D_8015F634->unk_2C[id].body.z = rec->unk_16;
-        D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[1].n].body.x = rec->unk_14;
-        D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[1].n].body.z = rec->unk_16;
+        D_8015F634->unk_18->places[D_8015F634->unk_44->unk_0[1].n].body.x = rec->unk_14;
+        D_8015F634->unk_18->places[D_8015F634->unk_44->unk_0[1].n].body.z = rec->unk_16;
     }
     rec->unk_10 += 0x20;
     if ( rec->unk_10 > 0x800 ) {

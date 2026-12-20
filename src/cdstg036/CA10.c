@@ -159,13 +159,13 @@ func_8015C1D0
 */
 s32 func_8015C1D0( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 result;
 
     game = D_8015F634->unk_18;
     result = 0;
-    if ( ( game->unk_408->body.flags & 0x81 ) == 1 ) {
-        result = game->unk_410->unk_7C == 0;
+    if ( ( game->leader->body.flags & 0x81 ) == 1 ) {
+        result = game->player->unk_7C == 0;
     }
     return result;
 }
@@ -187,7 +187,7 @@ void func_8015C21C( s32 n, fldActor_t *actor )
     s32             dx;
     s32             dz;
 
-    leader = D_8015F634->unk_18->unk_408;
+    leader = D_8015F634->unk_18->leader;
     body = &actor->body;
     switch ( actor->unk_8D ) {
     case 0:
@@ -257,7 +257,7 @@ void func_8015C4DC( s32 n, char **argv )
     s32             dz;
     fldAnimEntry_t *entry;
 
-    leader = D_8015F634->unk_18->unk_408;
+    leader = D_8015F634->unk_18->leader;
     actor = (fldActor_t *)argv;
     switch ( actor->unk_8D ) {
     case 0:
@@ -354,7 +354,7 @@ void func_8015CA00( s32 n, fldActor_t *actor )
     s32             dx;
     s32             dz;
 
-    leader = D_8015F634->unk_18->unk_408;
+    leader = D_8015F634->unk_18->leader;
     switch ( actor->unk_8D ) {
     case 0:
         if ( !( actor->body.flags & 1 ) || !func_8015C1D0() ) {
@@ -733,10 +733,10 @@ void func_8015D420( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
+    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= 0x40000000;
-    actor->body.dir = D_8015F634->unk_18->unk_410->dir;
+    actor->body.dir = D_8015F634->unk_18->player->dir;
 }
 
 /*
@@ -747,9 +747,9 @@ func_8015D48C
 void func_8015D48C( void )
 {
     D_8015F634->unk_18->unk_434[1] = 0;
-    D_8015F634->unk_18->unk_E4[1].body.x = 0x318;
-    D_8015F634->unk_18->unk_E4[1].body.z = 0x320;
-    D_8015F634->unk_18->unk_E4[1].body.dir = 0xC;
+    D_8015F634->unk_18->places[1].body.x = 0x318;
+    D_8015F634->unk_18->places[1].body.z = 0x320;
+    D_8015F634->unk_18->places[1].body.dir = 0xC;
 }
 
 /*
@@ -771,18 +771,18 @@ Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from u
 */
 void func_8015D4E4( void )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 i;
     s32 id;
 
     game = D_8015F634->unk_18;
     for ( i = 0; i < 3; i++ ) {
-        id = game->unk_8.unk_0[i];
+        id = game->party.unk_0[i];
         if ( id >= 0 ) {
-            if ( !( game->unk_14[id].unk_1 & 0x40 ) ) {
-                game->unk_14[id].hp = game->unk_14[id].maxHp;
+            if ( !( game->chars[id].unk_1 & 0x40 ) ) {
+                game->chars[id].hp = game->chars[id].maxHp;
             }
-            game->unk_14[id].mp = game->unk_14[id].maxMp;
+            game->chars[id].mp = game->chars[id].maxMp;
         }
     }
 }

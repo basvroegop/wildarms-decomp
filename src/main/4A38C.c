@@ -31,7 +31,7 @@ s32 func_8005AFAC( s32 id )
         }
         break;
     case 0xF2:
-        if ( !( D_800D2FB4 & 1 ) || D_80133DD8.unk_410->vehicle != 0 ) {
+        if ( !( D_800D2FB4 & 1 ) || D_80133DD8.player->vehicle != 0 ) {
             ok = 0;
         }
         break;
@@ -497,17 +497,17 @@ s32 func_8005BF74( s32 id )
         if ( func_80058A08() == 0 ) {
             ok = 0;
         }
-        if ( D_80133DD8.unk_410->lift.actor != 0 ) {
+        if ( D_80133DD8.player->lift.actor != 0 ) {
             ok = 0;
         }
         break;
     case 0x23:
-        if ( D_80133DD8.unk_410->vehicle != 0 ) {
+        if ( D_80133DD8.player->vehicle != 0 ) {
             ok = 0;
         }
         break;
     case 0x2F:
-        if ( D_800D2FB4 == 0 || D_80133DD8.unk_410->vehicle != 0 ) {
+        if ( D_800D2FB4 == 0 || D_80133DD8.player->vehicle != 0 ) {
             ok = 0;
         }
         break;
@@ -549,7 +549,7 @@ s32 func_8005C05C( menuWindow_t *win )
         }
         return D_80134BD8.unk_0[D_800D2C58->unk_2];
     }
-    return D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2];
+    return D_80133DD8.party.unk_0[D_800D2C58->unk_2];
 }
 
 /*
@@ -575,13 +575,13 @@ void func_8005C130( menuWindow_t *win )
         mode = 201;
     }
     win->mode = mode;
-    win->top = D_800D2C58->unk_14[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
+    win->top = D_800D2C58->unk_14[D_80133DD8.party.unk_0[D_800D2C58->unk_2]];
     win->cursor[0] = win->cursor[1] =
-        D_800D2C58->unk_1A[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
+        D_800D2C58->unk_1A[D_80133DD8.party.unk_0[D_800D2C58->unk_2]];
     Menu_OpenWindow( win, D_800DC908, 2 );
     func_80045954( win, D_800D2C58->unk_2 );
     D_800D2F88 = D_800D2E94 = ( win->panel.rect.h - 48 ) / 12 * scale;
-    func_8005C054( D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2], win->cursor[0] );
+    func_8005C054( D_80133DD8.party.unk_0[D_800D2C58->unk_2], win->cursor[0] );
 }
 
 /*
@@ -608,7 +608,7 @@ the character's list in D_80133DD8
 */
 s32 func_8005C2A0( menuWindow_t *win )
 {
-    unkGame_t *game;
+    gameState_t *game;
     s32 refresh;
     s32 cursor;
     s32 changed;
@@ -668,10 +668,10 @@ s32 func_8005C2A0( menuWindow_t *win )
             break;
         case 5:
             D_800D2C58->unk_2 = Menu_NextIndex( D_800D2C58->unk_2, D_800D2E68 );
-            win->top = D_800D2C58->unk_14[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
-            win->cursor[0] = D_800D2C58->unk_1A[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
+            win->top = D_800D2C58->unk_14[D_80133DD8.party.unk_0[D_800D2C58->unk_2]];
+            win->cursor[0] = D_800D2C58->unk_1A[D_80133DD8.party.unk_0[D_800D2C58->unk_2]];
             scale = 1;
-            if ( D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2] != 0 ) {
+            if ( D_80133DD8.party.unk_0[D_800D2C58->unk_2] != 0 ) {
                 scale = 2;
             }
             refresh = 1;
@@ -679,10 +679,10 @@ s32 func_8005C2A0( menuWindow_t *win )
             break;
         case 6:
             D_800D2C58->unk_2 = Menu_PrevIndex( D_800D2C58->unk_2, D_800D2E68 );
-            win->top = D_800D2C58->unk_14[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
-            win->cursor[0] = D_800D2C58->unk_1A[D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2]];
+            win->top = D_800D2C58->unk_14[D_80133DD8.party.unk_0[D_800D2C58->unk_2]];
+            win->cursor[0] = D_800D2C58->unk_1A[D_80133DD8.party.unk_0[D_800D2C58->unk_2]];
             scale = 1;
-            if ( D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2] != 0 ) {
+            if ( D_80133DD8.party.unk_0[D_800D2C58->unk_2] != 0 ) {
                 scale = 2;
             }
             refresh = 1;
@@ -850,7 +850,7 @@ s32 func_8005CA40( menuWindow_t *win, s32 index, s32 value )
         ok = 1;
         if ( !( win->flags & 0x8000 ) ) {
             ok = 0;
-            if ( D_80133DD8.unk_8.unk_0[D_800D2C58->unk_2] == 2 ) {
+            if ( D_80133DD8.party.unk_0[D_800D2C58->unk_2] == 2 ) {
                 ok = func_80047F00( id );
                 if ( ok != 0 ) {
                     if ( func_80047F74( id ) == 0 ) {

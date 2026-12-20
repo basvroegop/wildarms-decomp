@@ -12,7 +12,7 @@ func_80158290
 */
 s32 func_80158290( void )
 {
-    return D_8015F634->unk_18->unk_410->unk_E0;
+    return D_8015F634->unk_18->player->unk_E0;
 }
 
 /*
@@ -60,7 +60,7 @@ void func_8015835C( void )
 {
     fldActor_t *actor;
 
-    if ( D_8015F634->unk_18->unk_408->touched != 0 ) {
+    if ( D_8015F634->unk_18->leader->touched != 0 ) {
         func_80158314( 0x1E0 );
     }
     actor = &D_8015F634->unk_2C[func_801582B8( D_8015F634->unk_44->unk_0[1].n )];
@@ -228,8 +228,8 @@ void func_80158914( unk800D2D38_t *rec )
     s32 dx;
     s32 dz;
 
-    dx = D_8015F634->unk_18->unk_410->stepX * 16;
-    dz = D_8015F634->unk_18->unk_410->stepZ * 16;
+    dx = D_8015F634->unk_18->player->stepX * 16;
+    dz = D_8015F634->unk_18->player->stepZ * 16;
     if ( D_8015F634->unk_10 & 0xE0000004 ) {
         return;
     }
@@ -317,8 +317,8 @@ void func_80158BB8( unk800D2D38_t *rec )
         return;
     }
     if ( rec->unk_8 == 0 ) {
-        D_8015A214 -= D_8015F634->unk_18->unk_410->stepX;
-        D_8015A218 -= D_8015F634->unk_18->unk_410->stepZ;
+        D_8015A214 -= D_8015F634->unk_18->player->stepX;
+        D_8015A218 -= D_8015F634->unk_18->player->stepZ;
     }
     if ( rec->unk_1E != 0 ) {
         if ( --rec->unk_1E == 0 ) {
@@ -342,8 +342,8 @@ void func_80158BB8( unk800D2D38_t *rec )
         }
         rec->unk_1A &= 0x1F;
         rec->unk_0->pos.vy--;
-        rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->stepX;
-        rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->stepZ;
+        rec->unk_0->pos.vx -= D_8015F634->unk_18->player->stepX;
+        rec->unk_0->pos.vy -= D_8015F634->unk_18->player->stepZ;
         if ( rec->unk_0->pos.vx < -192 ) {
             rec->unk_0->pos.vx = -192;
         }
