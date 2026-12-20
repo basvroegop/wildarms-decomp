@@ -71,9 +71,9 @@ s32 func_80073290( btlCtx_t *ctx )
             anim->unk_19 = pos->unk_8[3];
             anim->next = 5;
             anim->flags = 4;
-            func_80075704( i, ctx );
+            Btl_AnimateObj( i, ctx );
             while ( anim->frame < 10 ) {
-                func_80075704( i, ctx );
+                Btl_AnimateObj( i, ctx );
             }
             anim->flags |= 0x1;
             func_8006CE70( &rec->view );
@@ -160,8 +160,8 @@ s32 func_800735B4( btlCtx_t *ctx )
             func_80069604( 4, 0 );
         }
         func_80069CE0( 3 );
-        func_8006839C( ctx );
-        func_800686B8( ctx );
+        Btl_InitGroups( ctx );
+        Btl_LoadCameraHome( ctx );
         Btl_SetMovePos( &ctx->light.move, &ctx->light.home );
         // open-coded: through Btl_SetState's parameter GCC reuses the switch value for the 3
         ctx->step = 0;
@@ -190,7 +190,7 @@ s32 func_80073878( btlCtx_t *ctx )
         }
         ctx->cam.handler[0] = 1;
         ctx->cam.handler[1] = 1;
-    } else if ( func_8007BD28( ctx ) == 0 ) {
+    } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
         func_80069604( 40, 1 );
         func_80071A54();
         Btl_SetState( ctx, 4 );
@@ -254,7 +254,7 @@ s32 func_80073934( btlCtx_t *ctx )
             anim->loaded = 0xFF;
             anim->unk_19 = slot->unk_0.file[3];
             anim->flags = 0;
-            func_80075704( unit->objId, ctx );
+            Btl_AnimateObj( unit->objId, ctx );
             func_8006CE70( &rec->view );
             func_8006CED0( rec, unit );
             func_80070FEC( unit, 0 );
@@ -327,7 +327,7 @@ s32 func_80073C2C( btlCtx_t *ctx )
         break;
     case 1:
         D_800D2EDA = 0;
-        if ( func_8007BD28( ctx ) == 0 ) {
+        if ( Btl_IsCameraMoving( ctx ) == 0 ) {
             ctx->step++;
             func_800689A4( ctx, 0xFFFF );
             if ( ( ctx->flags & 3 ) == 1 && D_8012D108.unk_0 != NULL ) {
@@ -504,7 +504,7 @@ s32 func_80074360( btlCtx_t *ctx )
             obj = &btlObjs[unit->objId];
             func_8006DCA0( ctx, unit->objId, 5, 4 );
             do {
-                func_80075704( unit->objId, ctx );
+                Btl_AnimateObj( unit->objId, ctx );
             } while ( obj->anim.frame < 4 );
             unit->move.from = unit->move.pos;
             unit->move.to = unit->move.from;
@@ -584,8 +584,8 @@ s32 func_80074674( btlCtx_t *ctx )
         func_8007FBAC();
         func_8006EB1C();
         D_801179E8.unk_0 = 0;
-        func_80079348( ctx );
-    } else if ( func_8007BD28( ctx ) == 0 ) {
+        Btl_PlaceCamera( ctx );
+    } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
         func_8006D938( ctx );
         Btl_SetState( ctx, 12 );
     }
@@ -779,7 +779,7 @@ s32 func_80074C7C( btlCtx_t *ctx )
             ctx->cam.handler[0] = 1;
             ctx->cam.handler[1] = 1;
         }
-    } else if ( func_8007BD28( ctx ) == 0 ) {
+    } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
         Btl_SetState( ctx, 7 );
     }
 }
@@ -797,7 +797,7 @@ s32 func_80074D44( btlCtx_t *ctx )
         ctx->step++;
         ctx->cam.handler[0] = 1;
         ctx->cam.handler[1] = 1;
-    } else if ( func_8007BD28( ctx ) == 0 ) {
+    } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
         Btl_SetState( ctx, 10 );
     }
 }
@@ -818,8 +818,8 @@ s32 func_80074DA8( btlCtx_t *ctx )
     if ( ctx->step == 0 ) {
         ctx->step++;
         func_800798F4( ctx );
-    } else if ( func_8007BD28( ctx ) == 0 ) {
-        func_80079E64( ctx, ( ctx->cam.moves[0].pos.vx < 0 ) ? 8 : -8 );
+    } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
+        Btl_CamOrbit( ctx, ( ctx->cam.moves[0].pos.vx < 0 ) ? 8 : -8 );
         ctx->cam.moves[0].frames = -1;
         for ( i = 0; i < partySize; i++ ) {
             id = partyList.ids[i];
@@ -927,7 +927,7 @@ s32 func_80074F0C( btlCtx_t *ctx )
                 id = partyList.ids[i];
                 unit = &ctx->groups.group[4].unit[id];
                 if ( unit->hp && func_800705D0( unit->unk_F5, 12 ) ) {
-                    if ( func_8006C054( 100, 25 ) ) {
+                    if ( Btl_Chance( 100, 25 ) ) {
                         ctx->gella *= 2;
                     }
                     break;
@@ -986,7 +986,7 @@ s32 func_80075358( btlCtx_t *ctx )
         ctx->cam.handler[1] = 1;
         break;
     case 1:
-        if ( func_8007BD28( ctx ) == 0 ) {
+        if ( Btl_IsCameraMoving( ctx ) == 0 ) {
             ctx->step++;
             D_8010DFB8.unk_D8 = 1;
         }

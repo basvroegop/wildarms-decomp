@@ -57,7 +57,7 @@ btlEffect_t *func_8008FE78( btlCtx_t *ctx, btlUnit_t *unit, s32 slot, s32 n,
                                    s32 flags, s32 arg5, s32 arg6, s32 kind, s32 mode );
 btlEffect_t *func_80090054( btlCtx_t *ctx, btlUnit_t *unit, s32 slot );
 void func_8009007C( btlCtx_t *ctx, btlUnit_t *unit );
-// guess: ot and buf unused: the body reads neither, and func_80069128 passes them
+// guess: ot and buf unused: the body reads neither, and Btl_Draw passes them
 void func_800903C0( u_long **ot, s32 buf );
 void func_80090540( void );
 s32  func_80090584( s32 index );               // x of window index's placement in D_800CA3A8

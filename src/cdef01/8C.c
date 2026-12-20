@@ -603,7 +603,7 @@ void func_8017D560( btlEffectEntry_t *entry, VECTOR pos, s32 mode )
 func_8017D6DC
 
 Effect handler. Step 1, after the record's delay: the record moves on, and each entry with an
-object turns on its model (func_80078A7C, flags 0x1, 0x4, 0x20, the colour of the record's
+object turns on its model (Btl_SetModel, flags 0x1, 0x4, 0x20, the colour of the record's
 D_8012D3F0 word unk_C, scale 0x600), scatters its move around its place (func_8017D560, mode
 bit 0x20 of the D_8012D3F0 flags unk_8) and, with flag 0x10, makes the start its end and the
 end its start, each height the lower or (flag 0x8) the higher of the two, or with flag 0x8 alone
@@ -634,7 +634,7 @@ void func_8017D6DC( btlCtx_t *ctx, btlEffect_t *rec )
         pos = rec->entries[0].move.pos;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 model->flags |= 0x4;
                 model->flags |= 0x20;
@@ -700,7 +700,7 @@ func_8017DBC8
 
 Effect handler. Step 1, after the record's delay: with flag 0x4 colours the unit's object
 (func_800890F8, D_80180C68, D_80180C8C); each entry with an object turns on its model
-(func_80078A7C, flag 0x1 sets its bit 0x1), the first sets the colour D_80180C90 to the
+(Btl_SetModel, flag 0x1 sets its bit 0x1), the first sets the colour D_80180C90 to the
 record's D_8012D3F0 word unk_10 in red, and the last moves the record on; with flag 0x2 the
 screen fades from grey, the light goes to D_80180C90 and the camera looks at the last entry.
 Step 2: each entry places its model; on the first the colour's nonzero parts below 0x80 grow by
@@ -741,7 +741,7 @@ void func_8017DBC8( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
                 move = &entry->move;
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 if ( flags & 0x1 ) {
                     model->flags |= 0x1;
                 }
@@ -760,8 +760,8 @@ void func_8017DBC8( btlCtx_t *ctx, btlEffect_t *rec )
             func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
             func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
             func_80088870( ctx, D_80180C90.r, D_80180C90.g, D_80180C90.b, 0, 0, 4 );
-            func_80079FDC( ctx );
-            func_80079FA8( ctx, move->pos );
+            Btl_StopLight( ctx );
+            Btl_PlaceLight( ctx, move->pos );
         }
         if ( !live ) {
             rec->step = 0;
@@ -793,14 +793,14 @@ void func_8017DBC8( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( ( flags & 0x2 ) && move != NULL ) {
             func_80088870( ctx, D_80180C90.r, D_80180C90.g, D_80180C90.b, 0, 0, 4 );
-            func_80079FA8( ctx, move->pos );
+            Btl_PlaceLight( ctx, move->pos );
         }
         if ( D_800D3034 == 1 ) {
             D_800D3034--;
             rec->step = 0;
             if ( ( flags & 0x2 ) && move != NULL ) {
                 func_800889E8( ctx, 0x20, 6 );
-                func_80079FE4( ctx, 0x20 );
+                Btl_ReturnLight( ctx, 0x20 );
                 func_800887AC( ctx, 0x20 );
             }
             if ( flags & 0x4 ) {
@@ -1261,7 +1261,7 @@ func_8017F084
 Effect handler that runs the entry steps by mode: the record's D_8012D3F0 word unk_10 picks the
 entry step (0 a plain model, 1 func_8017E6D0, 2 func_8017E80C, 3 func_8017ECC4; 8 none), unk_8
 holds the flags. Counts the frames in D_80180D0C. Step 1, after the record's delay: shows each
-entry's model (func_80078A7C) and runs the mode's first step (mode 0 places the model, and the
+entry's model (Btl_SetModel) and runs the mode's first step (mode 0 places the model, and the
 last entry moves the record on). Step 2: each entry waits until its frames left drop below its
 frame count, then (flag 0x1) shows its model, steps it (with flag 0x80 by modes 2 and 3, else
 func_8017C6F8) and places it; flag 0x200 shows func_800A1BB0's kind 0, the record's unk_C at the
@@ -1299,7 +1299,7 @@ void func_8017F084( btlCtx_t *ctx, btlEffect_t *rec )
             if ( !( entry->flags & 0x1 ) || !func_800A1778( entry, &model, &obj ) ) {
                 continue;
             }
-            func_80078A7C( entry->unk_2, entry->unk_1 );
+            Btl_SetModel( entry->unk_2, entry->unk_1 );
             move = &entry->move;
             switch ( mode ) {
             case 0:
@@ -1356,8 +1356,8 @@ void func_8017F084( btlCtx_t *ctx, btlEffect_t *rec )
                 func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
                 func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
                 func_80088870( ctx, D_80180C90.r, D_80180C90.g, D_80180C90.b, 0, 0, 4 );
-                func_80079FDC( ctx );
-                func_80079FA8( ctx, move->pos );
+                Btl_StopLight( ctx );
+                Btl_PlaceLight( ctx, move->pos );
             }
         }
         if ( !live ) {
@@ -1460,7 +1460,7 @@ void func_8017F084( btlCtx_t *ctx, btlEffect_t *rec )
                     }
                 }
                 func_80088870( ctx, D_80180C90.r, D_80180C90.g, D_80180C90.b, 0, 0, 4 );
-                func_80079FA8( ctx, move->pos );
+                Btl_PlaceLight( ctx, move->pos );
             }
         }
         if ( !live ) {
@@ -1469,7 +1469,7 @@ void func_8017F084( btlCtx_t *ctx, btlEffect_t *rec )
             }
             if ( ( flags & 0x2002 ) == 0x2 ) {
                 func_800889E8( ctx, 0x20, 6 );
-                func_80079FE4( ctx, 0x20 );
+                Btl_ReturnLight( ctx, 0x20 );
                 func_800887AC( ctx, 0x20 );
             }
             rec->step = 0;
@@ -1484,7 +1484,7 @@ void func_8017F084( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_8017F90C
 
-Effect handler. Step 1: the record moves on; each entry with a model turns it on (func_80078A7C,
+Effect handler. Step 1: the record moves on; each entry with a model turns it on (Btl_SetModel,
 flags 0x1 and 0x4, unk_2 = 6) facing along its move (func_8006C6A0, pitched by func_8006C7B8),
 flat (unk_1C.vy 0); an entry without one shows its object (kind unk_1, 1); both over 16 frames.
 The light D_80180C90 starts at 0x20. Step 2: each model steps its move but stays at the place
@@ -1517,7 +1517,7 @@ void func_8017F90C( btlCtx_t *ctx, btlEffect_t *rec )
             move = &entry->move;
             if ( entry->flags & 0x1 ) {
                 if ( func_800A1778( entry, &model, &obj ) ) {
-                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    Btl_SetModel( entry->unk_2, entry->unk_1 );
                     model->flags |= 0x1;
                     model->flags |= 0x4;
                     model->unk_2 = 6;
@@ -1546,7 +1546,7 @@ void func_8017F90C( btlCtx_t *ctx, btlEffect_t *rec )
         D_80180C90.r = D_80180C90.g = D_80180C90.b = 0x20;
         func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
         func_80088870( ctx, D_80180C90.r, D_80180C90.g, D_80180C90.b, 0, 0, 4 );
-        func_80079FDC( ctx );
+        Btl_StopLight( ctx );
         break;
     case 2:
         entry = rec->entries;
@@ -1591,14 +1591,14 @@ void func_8017F90C( btlCtx_t *ctx, btlEffect_t *rec )
             D_800D3034--;
             func_800A189C( rec );
             func_800889E8( ctx, 0x20, 6 );
-            func_80079FE4( ctx, 0x20 );
+            Btl_ReturnLight( ctx, 0x20 );
             return;
         }
         break;
     default:
         return;
     }
-    func_80079FA8( ctx, rec->entries[0].move.pos );
+    Btl_PlaceLight( ctx, rec->entries[0].move.pos );
 }
 
 /*
@@ -1650,7 +1650,7 @@ s32 func_8017FE20( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017FFEC
 
 Effect handler. Step 1 waits out the record's timer unk_6, then moves on; each entry with a model
-turns it on (func_80078A7C, flags 0x1 and 0x4, unk_2 = 6) facing along its move (func_8006C6A0;
+turns it on (Btl_SetModel, flags 0x1 and 0x4, unk_2 = 6) facing along its move (func_8006C6A0;
 pitched by func_8006C7B8 less a quarter) at scale 0x1000, 0x1000, 0, over 4 frames; an entry
 without one shows its object (kind unk_1, 1) over 16. Step 2: each model steps its move but stays
 at the place before the step and spins (unk_1C.vz += 0xAAA); once its frames are out it shrinks
@@ -1686,7 +1686,7 @@ void func_8017FFEC( btlCtx_t *ctx, btlEffect_t *rec )
             move = &entry->move;
             if ( entry->flags & 0x1 ) {
                 if ( func_800A1778( entry, &model, &obj ) ) {
-                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    Btl_SetModel( entry->unk_2, entry->unk_1 );
                     model->flags |= 0x1;
                     model->flags |= 0x4;
                     model->unk_2 = 6;
@@ -1822,7 +1822,7 @@ s32 func_80180490( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_80180698
 
 Effect handler. Step 1: colours every unit of every target group (func_800890F8, D_80180C68,
-D_80180C88); each entry with an object shows its model (func_80078A7C, flags 0x1 and 0x8) at
+D_80180C88); each entry with an object shows its model (Btl_SetModel, flags 0x1 and 0x8) at
 its place with no scale and colour (0, 0, 8), and starts its move's unk_0 at the record's
 unk_6 with phase 0. Step 2: after the entry's frames left (move unk_4), each model turns and
 grows; in phase 0 unk_0 and the model's nonzero colours grow by unk_6 until 0x80 (phase 1),
@@ -1859,7 +1859,7 @@ void func_80180698( btlCtx_t *ctx, btlEffect_t *rec )
         }
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 Btl_PlaceView( &entry->move, &model->view );
                 model->view.scale.vx = model->view.scale.vy = model->view.scale.vz = 0;
@@ -1936,7 +1936,7 @@ void func_80180698( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             D_800D3034--;
             func_800889E8( ctx, 0x20, 6 );
-            func_80079FE4( ctx, 1 );
+            Btl_ReturnLight( ctx, 1 );
             for ( i = 0; i < ctx->groups.count; i++ ) {
                 k = ctx->groups.ids[i];
             group = &ctx->groups.group[k];

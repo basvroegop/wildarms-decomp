@@ -68,11 +68,11 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             func_8017C428( ctx, obj );
             func_80088728( ctx, 0, 0, 0, 0x20, 0 );
             setVector( &pos, 0, 0x3E8, 0 );
-            // BUG: passes &pos where func_80079FA8 (6824C) takes the VECTOR by value (as cdgd20's
+            // BUG: passes &pos where Btl_PlaceLight (6824C) takes the VECTOR by value (as cdgd20's
             // func_8017C960). RULE-EXCEPTION: R25, called without 6824C's prototype
-            func_80079FA8( ctx, &pos );
+            Btl_PlaceLight( ctx, &pos );
             setVector( &pos, 0, 0x7D0, 0 );
-            func_8007A148( ctx, &ctx->light.move.pos, &pos, 0x10 );
+            Btl_MoveLight( ctx, &ctx->light.move.pos, &pos, 0x10 );
             func_8017CE18( ctx, &obj->view.trans );
         }
     case 3:
@@ -98,7 +98,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 6:
         if ( !func_8002DCCC() ) {
             func_800889E8( ctx, 0, 6 );
-            func_80079FE4( ctx, 1 );
+            Btl_ReturnLight( ctx, 1 );
             done = 1;
         }
         break;
@@ -203,7 +203,7 @@ s32 func_8017C468( btlCtx_t *ctx )
 func_8017C580
 
 Effect handler. Step 1: the record moves on and each entry with a model turns it on
-(func_80078A7C, flags 0x1 and 0x8) at its place at size 0x4000, turned at random (the same angle
+(Btl_SetModel, flags 0x1 and 0x8) at its place at size 0x4000, turned at random (the same angle
 about all three axes), grey 4; the colour D_8017D604 starts at 0x1000. Step 2: each entry counts
 down its delay unk_4.unk_8, then steps its move, turns by 0x80 a frame and brightens by 4 up to
 0x80; once its frames run out the model goes and the entry starts func_8017C938 (delay 7) there.
@@ -231,7 +231,7 @@ s32 func_8017C580( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 move = &entry->move;
                 Btl_PlaceView( move, &model->view );
@@ -358,7 +358,7 @@ void func_8017CA00( btlCtx_t *ctx, btlEffect_t *rec )
         pos = rec->entries[0].move.pos;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 if ( entry->move.left >= 0 ) {
                     model->flags |= 0x4;
@@ -548,7 +548,7 @@ s32 func_8017D140( btlCtx_t *ctx, VECTOR *pos )
 func_8017D1EC
 
 Effect handler. Step 1: the record moves on and each entry with a model turns it on
-(func_80078A7C, flag 0x1) at its place at scale 0, grey 8, and gives the entry the record's
+(Btl_SetModel, flag 0x1) at its place at scale 0, grey 8, and gives the entry the record's
 unk_6 as its count. Steps 2 and 3: each model turns by unk_4.unk_8, widens by unk_4.unk_4 << 10
 and grows by 0x200; its count and its lit colours move by unk_6. In step 2 a count reaching 0x80
 holds the colours at 0x80; in step 3 a count reaching 0 drops the model. When nothing is left
@@ -576,7 +576,7 @@ s32 func_8017D1EC( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 move = &entry->move;
                 model->flags |= 0x1;
                 Btl_PlaceView( move, &model->view );

@@ -237,7 +237,7 @@ void func_8017C854( btlCtx_t *ctx, btlEffect_t *rec )
             move = &entry->move;
             if ( entry->flags & 0x1 ) {
                 if ( func_800A1778( entry, &model, &obj ) ) {
-                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    Btl_SetModel( entry->unk_2, entry->unk_1 );
                     model->flags |= 0x1;
                     model->flags |= 0x4;
                     model->unk_2 = entry->move.ease;
@@ -271,8 +271,8 @@ void func_8017C854( btlCtx_t *ctx, btlEffect_t *rec )
         D_8017DCF0.r = D_8017DCF0.g = D_8017DCF0.b = 0x20;
         func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
         func_80088870( ctx, D_8017DCF0.r, D_8017DCF0.g, D_8017DCF0.b, 0, 0, 4 );
-        func_80079FDC( ctx );
-        func_80079FA8( ctx, rec->entries[0].move.pos );
+        Btl_StopLight( ctx );
+        Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         break;
     case 2:
         entry = rec->entries;
@@ -323,9 +323,9 @@ void func_8017C854( btlCtx_t *ctx, btlEffect_t *rec )
             D_800D3034--;
             func_800A189C( rec );
             func_800889E8( ctx, 0x20, 6 );
-            func_80079FE4( ctx, 0x20 );
+            Btl_ReturnLight( ctx, 0x20 );
         } else {
-            func_80079FA8( ctx, rec->entries[0].move.pos );
+            Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         }
         break;
     }
@@ -364,7 +364,7 @@ void func_8017CE3C( btlCtx_t *ctx, btlEffect_t *rec )
             move = &entry->move;
             if ( entry->flags & 0x1 ) {
                 if ( func_800A1778( entry, &model, &obj ) ) {
-                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    Btl_SetModel( entry->unk_2, entry->unk_1 );
                     model->flags |= 0x1;
                     model->flags |= 0x4;
                     model->unk_2 = 8;
@@ -396,8 +396,8 @@ void func_8017CE3C( btlCtx_t *ctx, btlEffect_t *rec )
         D_8017DCF0.r = D_8017DCF0.g = D_8017DCF0.b = 0x20;
         func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
         func_80088870( ctx, D_8017DCF0.r, D_8017DCF0.g, D_8017DCF0.b, 0, 0, 4 );
-        func_80079FDC( ctx );
-        func_80079FA8( ctx, rec->entries[0].move.pos );
+        Btl_StopLight( ctx );
+        Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         break;
     case 2:
         entry = rec->entries;
@@ -443,9 +443,9 @@ void func_8017CE3C( btlCtx_t *ctx, btlEffect_t *rec )
             D_800D3034--;
             func_800A189C( rec );
             func_800889E8( ctx, 0x20, 6 );
-            func_80079FE4( ctx, 0x20 );
+            Btl_ReturnLight( ctx, 0x20 );
         } else {
-            func_80079FA8( ctx, rec->entries[0].move.pos );
+            Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         }
         break;
     }
@@ -479,7 +479,7 @@ void func_8017D3C0( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
                 move = &entry->move;
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 model->flags |= 0x4;
                 model->unk_2 = 4;
@@ -531,7 +531,7 @@ void func_8017D3C0( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_8017D6AC
 
-Effect handler. Step 1 plays sound 0x1B and moves on; each entry's model shows (func_80078A7C).
+Effect handler. Step 1 plays sound 0x1B and moves on; each entry's model shows (Btl_SetModel).
 Entry 0 (flags 0x1, 0x4, a random model 0..7) starts its arc at unk_C, faces unk_1C (turned
 half round when the record's target has unk_4 set) at scale 0x4000, 0x1000; every later entry
 (flags 0x4, 0x8, model 6, colour rec->unk_6) waits i * 6 frames. Step 2 flies entry 0 along the
@@ -565,7 +565,7 @@ void func_8017D6AC( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             move = &entry->move;
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 if ( i == 0 ) {
                     model->flags |= 0x1;
                     model->flags |= 0x4;

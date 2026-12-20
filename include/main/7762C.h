@@ -117,7 +117,7 @@ void func_80088870( btlCtx_t *ctx, s32 r, s32 g, s32 b, s32 frames, s32 relative
 void func_800889E8( btlCtx_t *ctx, s32 frames, s32 kinds );
 void func_80088AD4( btlCtx_t *ctx );
 void func_80088B88( btlCtx_t *ctx, s32 id, s32 mode, s32 n );          // ctx unused
-void func_80088C70( btlCtx_t *ctx );          // guess: ctx unused; func_80069128 passes it
+void func_80088C70( btlCtx_t *ctx );          // guess: ctx unused; Btl_Draw passes it
 void func_80088EF4( btlObj_t *obj );
 void func_800890F8( btlObj_t *obj, MATRIX colours, CVECTOR colour );
 void func_800891F4( btlObj_t *obj );

@@ -24,7 +24,7 @@ extern btlCamFn_t           camAtHandlers[7];
 extern btlLightFn_t         lightHandlers[4];
 
 // read only by this unit's C so far (owners open: .sbss/.bss commons)
-extern s32              D_800D2E74;         // the kind func_8007CF18 drew
+extern s32              D_800D2E74;         // the kind Btl_PickCamShot drew
 extern s32              D_800D2FDC;         // set once kind 11 stopped the moves
 extern VECTOR           D_8012D760[2];      // where handler 3 starts move i from
 
@@ -33,8 +33,8 @@ extern VECTOR           D_8012D760[2];      // where handler 3 starts move i fro
 //
 s32  func_80078E6C( btlUnit_t *unit, s32 again );
 void func_80079158( s32 step );
-void func_80079324( btlCtx_t *ctx, s32 mask );
-void func_80079348( btlCtx_t *ctx );
+void Btl_StopCamera( btlCtx_t *ctx, s32 mask );
+void Btl_PlaceCamera( btlCtx_t *ctx );
 void func_80079824( btlCtx_t *ctx, btlUnit_t *unit );
 void func_80079778( btlCtx_t *ctx );
 void func_800798F4( btlCtx_t *ctx );
@@ -42,13 +42,13 @@ void func_800799D0( btlCtx_t *ctx, s32 frames );
 void func_80079AA8( btlCtx_t *ctx, VECTOR *pos, s32 frames );
 void func_80079AD0( btlCtx_t *ctx, VECTOR *pos, s32 frames, s32 keepHeight,
                     s32 scale );
-void func_80079BE8( btlCtx_t *ctx, btlUnit_t *unit );
+void Btl_CamFollowUnit( btlCtx_t *ctx, btlUnit_t *unit );
 s32  func_8007C504( btlCtx_t *ctx, btlUnit_t *unit );                  // the callee does not
                                                         // read unit; R36: falls off its end
-void func_80079DE0( btlCtx_t *ctx, VECTOR *pos, s32 frames, s32 direct );
-void func_80079E64( btlCtx_t *ctx, s32 step );
+void Btl_CamLookAt( btlCtx_t *ctx, VECTOR *pos, s32 frames, s32 direct );
+void Btl_CamOrbit( btlCtx_t *ctx, s32 step );
 void func_8007B138( btlCtx_t *ctx, btlMove_t *move, s32 frames );
-s32  func_8007BD28( btlCtx_t *ctx );
+s32  Btl_IsCameraMoving( btlCtx_t *ctx );
 s32  func_8007BD34( btlCtx_t *ctx, s32 arg1, s32 arg2 );
 s32  func_8007BD78( btlCtx_t *ctx, btlUnit_t *unit );                  // R36: falls off its end
 s32  func_8007BE14( btlCtx_t *ctx, btlUnit_t *unit,
@@ -62,45 +62,45 @@ void func_8007CAB8( btlCtx_t *ctx );            // also passed as a start callba
 void func_8007CBD8( btlCtx_t *ctx );            // also passed as a start callback (ctx, unit)
 void func_8007D564( btlCtx_t *ctx, btlUnit_t *unit );
 void func_8007D5B8( btlCtx_t *ctx, btlUnit_t *unit );
-void func_80079FE4( btlCtx_t *ctx, s32 frames );
+void Btl_ReturnLight( btlCtx_t *ctx, s32 frames );
 void func_80079BF8( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2 );
 // cdgd00 and cdgd20 call it without this prototype, passing &pos (AGENTS.md "Uitgestelde besluiten")
 #ifndef FUNC_80079FA8_UNPROTOTYPED
-void func_80079FA8( btlCtx_t *ctx, VECTOR pos );
+void Btl_PlaceLight( btlCtx_t *ctx, VECTOR pos );
 #endif
-void func_80079FDC( btlCtx_t *ctx );
-s32  func_8007A1A0( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
-s32  func_8007A1CC( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
-s32  func_8007A294( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
-s32  func_8007A3AC( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
-s32  func_8007A484( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
-s32  func_8007A5B8( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
-s32  func_8007A6F4( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
-void func_8007A728( btlCtx_t *ctx, btlCam_t *cam );
-s32  func_8007A7B8( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
-s32  func_8007A7E4( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
-s32  func_8007A8AC( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
-s32  func_8007A9C4( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
-s32  func_8007AA9C( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
-s32  func_8007ABA8( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
-s32  func_8007AC70( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
-void func_8007ACB0( btlCtx_t *ctx, btlCam_t *cam );
-s32  func_8007AD40( btlCtx_t *ctx, btlLight_t *obj );
-s32  func_8007AD60( btlCtx_t *ctx, btlLight_t *obj );
-s32  func_8007AE00( btlCtx_t *ctx, btlLight_t *obj );
-s32  func_8007AE9C( btlCtx_t *ctx, btlLight_t *obj );
-s32  func_8007AF90( btlCtx_t *ctx, btlLight_t *obj );
-void func_8007AFBC( btlCtx_t *ctx, btlLight_t *obj );
-void func_8007B000( btlCtx_t *ctx );
-void func_8007CF18( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
+void Btl_StopLight( btlCtx_t *ctx );
+s32  Btl_CamEyeStop( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
+s32  Btl_CamEyeHome( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
+s32  Btl_CamEyeSetHome( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
+s32  Btl_CamEyeMove( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
+s32  Btl_CamEyeCircle( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
+s32  Btl_CamEyeSpiral( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
+s32  Btl_CamEyeIdle( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
+void Btl_RunCamEye( btlCtx_t *ctx, btlCam_t *cam );
+s32  Btl_CamAtStop( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
+s32  Btl_CamAtHome( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
+s32  Btl_CamAtSetHome( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
+s32  Btl_CamAtMove( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
+s32  Btl_CamAtUnitMid( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
+s32  Btl_CamAtUnit( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
+s32  Btl_CamAtIdle( btlCtx_t *ctx, btlCam_t *cam, s32 idx );
+void Btl_RunCamAt( btlCtx_t *ctx, btlCam_t *cam );
+s32  Btl_LightStop( btlCtx_t *ctx, btlLight_t *obj );
+s32  Btl_LightHome( btlCtx_t *ctx, btlLight_t *obj );
+s32  Btl_LightMove( btlCtx_t *ctx, btlLight_t *obj );
+s32  Btl_LightCircle( btlCtx_t *ctx, btlLight_t *obj );
+s32  Btl_LightIdle( btlCtx_t *ctx, btlLight_t *obj );
+void Btl_RunLight( btlCtx_t *ctx, btlLight_t *obj );
+void Btl_ShakeCamera( btlCtx_t *ctx );
+void Btl_PickCamShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
                     s32 row );
 void func_8007D11C( btlCtx_t *ctx, btlUnit_t *unit );
 void func_8007D140( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8007D184( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 s32  func_8007D3AC( btlCtx_t *ctx );
 void func_8007D3D8( btlCtx_t *ctx, btlUnit_t *unit );
-void func_80079FF8( btlCtx_t *ctx, s32 step, VECTOR from, VECTOR to );
-void func_8007A148( btlCtx_t *ctx, VECTOR *from, VECTOR *to,
+void Btl_OrbitLight( btlCtx_t *ctx, s32 step, VECTOR from, VECTOR to );
+void Btl_MoveLight( btlCtx_t *ctx, VECTOR *from, VECTOR *to,
                     s32 frames );
 void func_8007BCB8( btlCtx_t *ctx, btlUnit_t *unit, s32 frames );
 void func_8007C8B0( btlCtx_t *ctx, VECTOR pos, s32 again );

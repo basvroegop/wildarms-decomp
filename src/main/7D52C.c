@@ -70,7 +70,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
     case 0:
         switch ( unit->step ) {
         case 0:
-            if ( !func_8007BD28( ctx ) ) {
+            if ( !Btl_IsCameraMoving( ctx ) ) {
                 unit->step++;
                 func_8006DCA0( ctx, unit->objId, func_800818B8( unit ), 4 );
             }
@@ -86,7 +86,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                     unit->move.left = unit->move.frames;
                 }
                 if ( !( unit->flags & 0x2 ) ) {
-                    func_80079BE8( ctx, unit );
+                    Btl_CamFollowUnit( ctx, unit );
                     func_80079AA8( ctx, &unit->move.to, 0x20 );
                 }
                 func_800641E0( 0x16 );
@@ -134,7 +134,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         case 6:
             if ( !Btl_StepMove( &unit->move ) ) {
                 unit->step++;
-                func_80079324( ctx, 2 );
+                Btl_StopCamera( ctx, 2 );
             }
             break;
         case 7:
@@ -166,7 +166,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
     case 2:
         switch ( unit->step ) {
         case 0:
-            if ( !func_8007BD28( ctx ) ) {
+            if ( !Btl_IsCameraMoving( ctx ) ) {
                 unit->step++;
                 func_8006DCA0( ctx, unit->objId, func_800818B8( unit ), 4 );
             }
@@ -177,7 +177,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                 unit->move.frames = table[1] - table[0];
                 unit->move.left = unit->move.frames;
                 if ( !( unit->flags & 0x2 ) ) {
-                    func_80079BE8( ctx, unit );
+                    Btl_CamFollowUnit( ctx, unit );
                     func_80079AA8( ctx, &unit->move.to, 0x20 );
                 }
             }
@@ -193,7 +193,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                 unit->step++;
                 pos = unit->move.to;
                 pos.vy = -0x3200;
-                func_80079DE0( ctx, &pos, 0x20, 1 );
+                Btl_CamLookAt( ctx, &pos, 0x20, 1 );
             }
             break;
         case 3:
@@ -233,7 +233,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         case 7:
             if ( obj->anim.flags & 0x1 ) {
                 unit->step++;
-                func_80079324( ctx, 2 );
+                Btl_StopCamera( ctx, 2 );
                 if ( unit->cmd->targetGroup == 4 && func_800705D0( ctx->states.bits, 0 )
                      && func_800705D0( target->stateBits, 8 ) ) {
                     unit->step++;
@@ -259,7 +259,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
     case 3:
         switch ( unit->step ) {
         case 0:
-            if ( !func_8007BD28( ctx ) ) {
+            if ( !Btl_IsCameraMoving( ctx ) ) {
                 unit->step++;
                 func_8006DCA0( ctx, unit->objId, func_800818B8( unit ), 4 );
             }
@@ -344,7 +344,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         case 5:
             if ( obj->anim.flags & 0x1 ) {
                 unit->step++;
-                func_80079324( ctx, 2 );
+                Btl_StopCamera( ctx, 2 );
                 if ( unit->cmd->targetGroup == 4 && func_800705D0( ctx->states.bits, 0 ) ) {
                     for ( i = 0; i < ctx->groups.group[4].count; i++ ) {
                         // RULE-EXCEPTION: R30, retail keeps this slot index in $s0, the register

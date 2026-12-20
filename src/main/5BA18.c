@@ -351,7 +351,7 @@ Sets the move's position to pos (invented name, R7). R36: an implicit-int defini
 (no return value)
 ================
 */
-// RULE-EXCEPTION: R25, an int with no return value: 55710's func_80067F00 sets its return value
+// RULE-EXCEPTION: R25, an int with no return value: 55710's Btl_InitLight sets its return value
 // 0 ahead of the three handler stores only as GCC schedules after a call that returns a value
 // (exact in US and EU only then). guess: this callee (decision T), the line-by-line twin of
 // Btl_SetMoveTo, which is proven an int the same way; Btl_ClearMove or func_80071184 as s32 gives
@@ -371,7 +371,7 @@ Sets where move ends (`to`) to pos (invented name, R7). R36: an implicit-int def
 (no return value)
 ================
 */
-// RULE-EXCEPTION: R25, an int with no return value: 6824C's func_8007A294 and func_8007A8AC
+// RULE-EXCEPTION: R25, an int with no return value: 6824C's Btl_CamEyeSetHome and Btl_CamAtSetHome
 // compute their own return value and the next index ahead of the stores only as GCC schedules
 // after a call that returns a value (both are exact only with this type)
 s32 Btl_SetMoveTo( btlMove_t *move, VECTOR *pos )
@@ -1106,7 +1106,7 @@ void func_8006E4D8( btlCtx_t *ctx )
     s32 i;
     s32 j;
 
-    if ( !func_8006C054( 100, 10 ) ) {
+    if ( !Btl_Chance( 100, 10 ) ) {
         return;
     }
     rank = 0;
@@ -1146,7 +1146,7 @@ void func_8006E4D8( btlCtx_t *ctx )
     if ( rank < 0 ) {
         rank = 0;
     }
-    if ( func_8006C054( 100, D_800C8E4C[rank] ) ) {
+    if ( Btl_Chance( 100, D_800C8E4C[rank] ) ) {
         ctx->flags |= 0x1;
         return;
     }
@@ -1164,7 +1164,7 @@ void func_8006E4D8( btlCtx_t *ctx )
 ================
 func_8006E84C
 
-2 or 4 by a func_8006C054 chance from the party's and the groups' mean unk_1C, the unk_DE[8] bonus
+2 or 4 by a Btl_Chance chance from the party's and the groups' mean unk_1C, the unk_DE[8] bonus
 of the party and its units in state 0x12 (always 2 in mode 3, or once func_80081074 counts
 every unit); 6 when ctx flag 0x8 is set. The chance is built up in one local: the mean bonus,
 then the level difference and state added to it (a separate sum swaps ctx and the bonus in s2/s3)
@@ -1212,7 +1212,7 @@ s32 func_8006E84C( btlCtx_t *ctx )
         }
         level[1] /= func_8006E36C();
         chance = ( level[0] + 8 - level[1] ) * 5 + chance + state;
-        ok = func_8006C054( 100, chance );
+        ok = Btl_Chance( 100, chance );
     }
     if ( ok ) {
         return 2;
@@ -1319,7 +1319,7 @@ s32 func_8006EB1C( void )
         // Passed directly, k loses $a3 to the reduced giv &ids[k] and 17 words differ; US and EU (cdk)
         // are exact with this reuse (lane 94)
         k = D_800C8E88[j];
-        if ( func_8006C054( 100, k ) ) {
+        if ( Btl_Chance( 100, k ) ) {
             func_8006C4FC( &ctx->order[i], &ctx->order[i - 1] );
             func_8006C4FC( &order[i], &order[i - 1] );
         }
@@ -1478,7 +1478,7 @@ void func_8006F464( btlCtx_t *ctx, btlUnit_t *unit )
         unit->cmd->action = 0;
     } else if ( func_800705D0( unit->stateBits, 4 ) ) {
         func_8006F3B4( unit );
-        if ( func_8006C054( 100, 75 ) ) {
+        if ( Btl_Chance( 100, 75 ) ) {
             unit->flags |= 0x2;
         }
     } else if ( func_800705D0( unit->stateBits, 2 ) ) {
@@ -1772,7 +1772,7 @@ s32 func_8006FFB4( s32 id )
 {
     s32 chance[5] = { 16, 8, 4, 2, 1 };
 
-    return func_8006C054( 16, chance[func_8009E06C( id )] );
+    return Btl_Chance( 16, chance[func_8009E06C( id )] );
 }
 
 /*
@@ -2070,7 +2070,7 @@ s32 func_800706E0( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot,
     if ( func_800705D0( unit->stateBits, 7 ) ) {
         return 0;
     }
-    return func_8006C054( 100, chance );
+    return Btl_Chance( 100, chance );
 }
 
 /*
@@ -2086,7 +2086,7 @@ void func_800707F4( btlCtx_t *ctx, VECTOR *pos )
     func_80088870( ctx, 0x2000, 0x800, 0x800, -12, 0, 2 );
     func_80088870( ctx, 0x10, 0x10, 0x10, -12, 0, 4 );
     ctx->light.move.pos = *pos;
-    func_80079FE4( ctx, 0x20 );
+    Btl_ReturnLight( ctx, 0x20 );
     func_800641E0( 0x1A );
 }
 
@@ -2147,7 +2147,7 @@ s32 func_800709D0( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot )
     target = &ctx->groups.group[group].unit[slot];
     kind1 = target->cmd->kind == 1;
     if ( kind1 ) {
-        block = func_8006C054( 100, D_800C8F84[target->stats[8]] );
+        block = Btl_Chance( 100, D_800C8F84[target->stats[8]] );
         if ( func_800705D0( target->stateBits, 0x12 ) ) {
             block = 1;
         }
@@ -2224,14 +2224,14 @@ s32 func_80070B78( btlCtx_t *ctx, btlUnit_t *unit )
     }
     switch ( kind ) {
     case 0xFF:
-        value = func_8006C180( func_8006C180( actor->stats[4] * 2 - def, 10, 0 ),
+        value = Btl_Vary( Btl_Vary( actor->stats[4] * 2 - def, 10, 0 ),
                                D_8001D7EA[unit->unk_FA], -1 );
         unit->unk_10E[0] = actor->unk_F0;
         break;
     case 1:
-        value = func_8006C180( func_8006C180( actor->stats[4] * 2 - def, 10, 0 ),
+        value = Btl_Vary( Btl_Vary( actor->stats[4] * 2 - def, 10, 0 ),
                                D_8001D7EA[actor->unk_FA], 1 );
-        if ( func_800705D0( actor->unk_F5, 0x16 ) && func_8006C054( 100, 75 ) ) {
+        if ( func_800705D0( actor->unk_F5, 0x16 ) && Btl_Chance( 100, 75 ) ) {
             value *= 2;
         }
         unit->unk_10E[0] = actor->unk_F0;
@@ -2242,12 +2242,12 @@ s32 func_80070B78( btlCtx_t *ctx, btlUnit_t *unit )
         }
         switch ( slot ) {
         case 0:
-            value = func_8006C180( func_8006C180( unit->unk_154, 10, 0 ),
+            value = Btl_Vary( Btl_Vary( unit->unk_154, 10, 0 ),
                                    D_8001D7EA[actor->unk_FA], 1 );
             unit->unk_10E[0] = D_80015F2C[id].unk_5;
             break;
         case 1:
-            value = func_8006C180( func_8006C180( unit->unk_154, 10, 0 ),
+            value = Btl_Vary( Btl_Vary( unit->unk_154, 10, 0 ),
                                    D_8001D7EA[actor->unk_FA], 1 );
             unit->unk_10E[0] = D_80016460[id & 0xF].unk_5;
             if ( ( id & 0xF ) == 12 ) {
@@ -2259,14 +2259,14 @@ s32 func_80070B78( btlCtx_t *ctx, btlUnit_t *unit )
                 unit->unk_152 = 0;
                 return unit->unk_154;
             }
-            value = func_8006C180( func_8006C180( unit->unk_154 - unit->stats[6], 10, 0 ),
+            value = Btl_Vary( Btl_Vary( unit->unk_154 - unit->stats[6], 10, 0 ),
                                    D_8001D7EA[actor->unk_FA], 1 );
             unit->unk_10E[0] = D_800173E4[id].unk_7;
             break;
         }
         break;
     case 5:
-        value = func_8006C180( unit->unk_154 - unit->stats[6], 10, 0 );
+        value = Btl_Vary( unit->unk_154 - unit->stats[6], 10, 0 );
         unit->unk_10E[0] = D_8001DA30[id].unk_2;
         break;
     case 0xFE:
@@ -2274,7 +2274,7 @@ s32 func_80070B78( btlCtx_t *ctx, btlUnit_t *unit )
             unit->unk_152 = 0;
             return unit->unk_154;
         }
-        value = func_8006C180( unit->unk_154 - unit->stats[6], 10, 0 );
+        value = Btl_Vary( unit->unk_154 - unit->stats[6], 10, 0 );
         unit->unk_10E[0] = D_800173E4[id].unk_7;
         break;
     case 0xFD:
@@ -2283,7 +2283,7 @@ s32 func_80070B78( btlCtx_t *ctx, btlUnit_t *unit )
             unit->unk_152 = 0;
             return unit->unk_154;
         }
-        value = func_8006C180( unit->unk_154, 10, 0 );
+        value = Btl_Vary( unit->unk_154, 10, 0 );
         unit->unk_10E[0] = D_8001CC84[id].unk_3;
         break;
     }
@@ -3384,7 +3384,7 @@ btlUnit_t *func_80072D1C( btlCtx_t *ctx, s16 group, s16 *slot )
 func_80072E98
 
 Of the units of all groups with the highest unk_DE[4], one at random: twice its unk_DE[4] less
-unit's unk_DE[5], spread by 10 percent (func_8006C180), then lowered by the D_8001D7EA percentage
+unit's unk_DE[5], spread by 10 percent (Btl_Vary), then lowered by the D_8001D7EA percentage
 of unit's unk_FA
 ================
 */
@@ -3425,7 +3425,7 @@ s32 func_80072E98( btlCtx_t *ctx, btlUnit_t *unit )
     g = groups[i];
     k = slots[i];
     cand = &ctx->groups.group[g].unit[k];
-    return func_8006C180( func_8006C180( cand->stats[4] * 2 - unit->stats[5], 10,
+    return Btl_Vary( Btl_Vary( cand->stats[4] * 2 - unit->stats[5], 10,
                                          0 ),
                           D_8001D7EA[unit->unk_FA], -1 );
 }

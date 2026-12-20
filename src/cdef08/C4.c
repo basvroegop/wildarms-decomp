@@ -191,7 +191,7 @@ screen place in 16 steps, its corners white and black in turn. Step 17 sets the 
 (the first 8, the rest 0); steps 18-33 drop the parts one by one, and step 18 + k jumps to step
 39 when func_8004A45C says the command is over. Steps 34-38 show the battle messages msg..msg + 4
 (0x10, or 0x16 for a target with stats flag 0x8000) with the target's name, unk_1C, unk_C /
-unk_10, unk_14 / unk_18 and its func_8006C510 rank, each once D_80104C88 is idle; step 39 frees
+unk_10, unk_14 / unk_18 and its Btl_LowestBit rank, each once D_80104C88 is idle; step 39 frees
 the parts, runs func_8004A4E4 and returns 1
 ================
 */
@@ -254,7 +254,7 @@ s32 func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit )
             D_8017F994[i]--;
             break;
         }
-        lines = func_80078DB0( i, 4, 1, 0 )->lines;
+        lines = Btl_NewLineSet( i, 4, 1, 0 )->lines;
         x[0] = pos.vx + ( -150 - pos.vx ) * ( 15 - i ) / 16 - 8;
         y[0] = pos.vy + ( -110 - pos.vy ) * ( 15 - i ) / 16 - 8;
         x[1] = pos.vx + ( 150 - pos.vx ) * ( 15 - i ) / 16 + 8;
@@ -371,13 +371,13 @@ s32 func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit )
         break;
     case 38:
         if ( D_80104C88.unk_0 == 0 ) {
-            func_8007D660( msg + 4, 0, 0, func_8006C510( target->unk_F1, 8 ) + 1, 0, 1 );
+            func_8007D660( msg + 4, 0, 0, Btl_LowestBit( target->unk_F1, 8 ) + 1, 0, 1 );
             unit->step++;
         }
         break;
     case 39:
         if ( D_80104C88.unk_0 == 0 ) {
-            func_80078D84();
+            Btl_FreeLineSets();
             done = 1;
             func_8004A4E4( ctx );
         }
@@ -684,7 +684,7 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 func_8017DA18
 
 Effect handler. Step 1 waits out the record's timer unk_6, then moves on; each entry's model
-turns on (func_80078A7C, flag 0x1) at turn 0x400, 0x1000, 0x1000 and starts a random point
+turns on (Btl_SetModel, flag 0x1) at turn 0x400, 0x1000, 0x1000 and starts a random point
 (-10..9 times 0xA00 in x and z) that arcs to the record target's place (plus its offset): the
 arc's peak height (move unk_0) is 0x12C00 above the target's height, and func_800A1BB0's kind 0,
 0x67 shows at the start. Step 2 moves each model along the arc (func_800A1B10 per axis, the time
@@ -713,7 +713,7 @@ void func_8017DA18( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
                 move = &entry->move;
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 model->view.rot.vx = 0x400;
                 model->view.rot.vy = 0x1000;
@@ -836,8 +836,8 @@ void func_8017E06C( btlCtx_t *ctx, btlEffect_t *rec )
         D_8017F9D4.r = D_8017F9D4.g = D_8017F9D4.b = 0x20;
         func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
         func_80088870( ctx, D_8017F9D4.r, D_8017F9D4.g, D_8017F9D4.b, 0, 0, 4 );
-        func_80079FDC( ctx );
-        func_80079FA8( ctx, rec->entries[0].move.pos );
+        Btl_StopLight( ctx );
+        Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         break;
     case 2:
         entry = rec->entries;
@@ -879,10 +879,10 @@ void func_8017E06C( btlCtx_t *ctx, btlEffect_t *rec )
             D_800D3034--;
             func_800A189C( rec );
             func_800889E8( ctx, 0x20, 6 );
-            func_80079FE4( ctx, 0x20 );
+            Btl_ReturnLight( ctx, 0x20 );
             return;
         }
-        func_80079FA8( ctx, rec->entries[0].move.pos );
+        Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         break;
     }
 }
@@ -1023,7 +1023,7 @@ void func_8017E82C( btlCtx_t *ctx, btlEffect_t *rec )
             move = &entry->move;
             if ( entry->flags & 0x1 ) {
                 if ( func_800A1778( entry, &model, &obj ) ) {
-                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    Btl_SetModel( entry->unk_2, entry->unk_1 );
                     model->flags |= 0x1;
                     model->flags |= 0x4;
                     model->unk_2 = 6;
@@ -1054,7 +1054,7 @@ void func_8017E82C( btlCtx_t *ctx, btlEffect_t *rec )
         D_8017F9D4.r = D_8017F9D4.g = D_8017F9D4.b = 0x20;
         func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
         func_80088870( ctx, D_8017F9D4.r, D_8017F9D4.g, D_8017F9D4.b, 0, 0, 4 );
-        func_80079FDC( ctx );
+        Btl_StopLight( ctx );
         break;
     case 2:
         entry = rec->entries;
@@ -1101,14 +1101,14 @@ void func_8017E82C( btlCtx_t *ctx, btlEffect_t *rec )
             D_800D3034--;
             func_800A189C( rec );
             func_800889E8( ctx, 0x20, 6 );
-            func_80079FE4( ctx, 0x20 );
+            Btl_ReturnLight( ctx, 0x20 );
             return;
         }
         break;
     default:
         return;
     }
-    func_80079FA8( ctx, rec->entries[0].move.pos );
+    Btl_PlaceLight( ctx, rec->entries[0].move.pos );
 }
 
 /*
@@ -1139,7 +1139,7 @@ void func_8017EDDC( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
                 if ( entry->move.left == 0x10 ) {
-                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    Btl_SetModel( entry->unk_2, entry->unk_1 );
                     model->flags |= 0x1;
                     n = rec - btlEffects;
                     scale = ( D_8012D3F0[n].unk_C << 12 ) / 60;

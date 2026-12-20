@@ -53,7 +53,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             func_8006DCEC( ctx, 0xB, 0 );
             func_80088728( ctx, 0, 0, 0, 0x20, 0 );
             setVector( &pos, 0, -0xFA, -0xFA0 );
-            func_8007A148( ctx, &ctx->light.move.pos, &pos, 0x10 );
+            Btl_MoveLight( ctx, &ctx->light.move.pos, &pos, 0x10 );
             D_8017DAAC = 0;
         }
         break;
@@ -97,7 +97,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 6:
         if ( !func_8002DCCC() ) {
             func_800889E8( ctx, 0, 6 );
-            func_80079FE4( ctx, 1 );
+            Btl_ReturnLight( ctx, 1 );
             done = 1;
         }
         break;
@@ -260,7 +260,7 @@ s32 func_8017C66C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
 ================
 func_8017C79C
 
-Effect handler. Step 1: the record moves on; each entry with a model turns it on (func_80078A7C,
+Effect handler. Step 1: the record moves on; each entry with a model turns it on (Btl_SetModel,
 flags 0x1 and 0x4, unk_2 = 2) facing along its move (func_8006C6A0, pitched by func_8006C7B8),
 flat (unk_1C.vy 0), over 8 frames. Step 2 counts each entry's delay down first; then the model
 steps its move but stays at the place before the step and stretches to the length of the step
@@ -289,7 +289,7 @@ void func_8017C79C( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             move = &entry->move;
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 model->flags |= 0x4;
                 model->unk_2 = 2;
@@ -419,7 +419,7 @@ void func_8017CC2C( btlCtx_t *ctx, btlEffect_t *rec )
         pos = rec->entries[0].move.pos;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 if ( entry->move.left >= 0 ) {
                     model->flags |= 0x4;
@@ -508,7 +508,7 @@ s32 func_8017D044( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
 ================
 func_8017D16C
 
-Effect handler. Step 1: each entry with a model turns it on (func_80078A7C, flags 0x1, 0x4 and
+Effect handler. Step 1: each entry with a model turns it on (Btl_SetModel, flags 0x1, 0x4 and
 0x8, unk_2 = 2, colour 0x80 grey) at its move's place, turned about z by its share of a circle
 plus a quarter share per frame of its move, flat (unk_1C.vx 0); the colour (D_8017DAB0)
 starts at 0x1000. Step 2 counts each entry's delay down first, then opens the model out
@@ -538,7 +538,7 @@ void func_8017D16C( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             move = &entry->move;
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 model->flags |= 0xC;
                 model->unk_2 = 2;
@@ -708,7 +708,7 @@ void func_8017D7E4( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
                 move = &entry->move;
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 Btl_PlaceView( move, &model->view );
                 model->view.scale.vz = 0;

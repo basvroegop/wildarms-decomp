@@ -107,7 +107,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 6:
         if ( !func_8002DCCC() ) {
             func_800889E8( ctx, 0, 6 );
-            func_80079FE4( ctx, 1 );
+            Btl_ReturnLight( ctx, 1 );
             done = 1;
         }
         break;
@@ -212,7 +212,7 @@ void func_8017C558( btlCtx_t *ctx, btlObj_t *obj )
     ctx->cam.moves[1].pos.vx = 0;
     ctx->cam.moves[1].pos.vy = 0;
     ctx->cam.moves[1].pos.vz = 0xFA00;
-    func_80079E64( ctx, 8 );
+    Btl_CamOrbit( ctx, 8 );
 }
 
 /*
@@ -277,7 +277,7 @@ s32 func_8017C5A4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017C7D8
 
 Effect handler. Step 1: the record moves on and each entry with a model turns it on
-(func_80078A7C, flag 0x1) at its place; the colour D_8017D49C starts at 0x1000. Step 2: each
+(Btl_SetModel, flag 0x1) at its place; the colour D_8017D49C starts at 0x1000. Step 2: each
 entry counts down its delay unk_4.unk_8, then steps its move; when its frames run out it starts
 func_8017CAD8 (and, for D_8017D498, func_8017D028) at its place and its delay becomes -1, after
 which its model narrows by 0x200 a frame and goes. Each frame of step 2 raises the colour by
@@ -305,7 +305,7 @@ s32 func_8017C7D8( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 move = &entry->move;
                 Btl_PlaceView( move, &model->view );
@@ -426,7 +426,7 @@ void func_8017CB9C( btlCtx_t *ctx, btlEffect_t *rec )
         pos = rec->entries[0].move.pos;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 if ( entry->move.left >= 0 ) {
                     model->flags |= 0x4;
@@ -541,7 +541,7 @@ s32 func_8017D0B4( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 entry->move.frames = 0;
                 Btl_PlaceView( &entry->move, &model->view );

@@ -170,7 +170,7 @@ s32 func_8008225C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             break;
         }
         func_8006F900( ctx, unit, &move, unit->cmd->targetGroup, unit->cmd->targetSlot );
-        if ( unit->cmd->kind == 1 && func_800705D0( unit->stateBits, 4 ) && func_8006C054( 100, 75 ) ) {
+        if ( unit->cmd->kind == 1 && func_800705D0( unit->stateBits, 4 ) && Btl_Chance( 100, 75 ) ) {
             unit->flags |= 0x2;
             func_8007F4C0( ctx, unit, &move );
         }
@@ -338,7 +338,7 @@ s32 func_800829C4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
     switch ( unit->step ) {
     case 0:
-        if ( func_8007BD28( ctx ) ) {
+        if ( Btl_IsCameraMoving( ctx ) ) {
             break;
         }
         unit->step++;
@@ -389,7 +389,7 @@ s32 func_800829C4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         unit->step++;
         if ( unit->flags & 0x2 ) {
-            func_80079324( ctx, 3 );
+            Btl_StopCamera( ctx, 3 );
         } else {
             func_8007BD78( ctx, unit );
             func_8007BE14( ctx, unit, target );
@@ -508,7 +508,7 @@ func_80083078
 
 A unit's turn under state 0x28 (a handler of the unit table). Step 0: the unit's target is
 ctx->unk_50.unk_14[unk_12C].unk_1C[unk_12E]; when the target's command is none (0xFF) and the unit
-has state 0x28, the state's value unk_5C[0x28] drops by func_8006C180 of twice the target's stat
+has state 0x28, the state's value unk_5C[0x28] drops by Btl_Vary of twice the target's stat
 unk_DE[4] (10 percent); at 0 the state goes and func_800A33B0 runs for the unit alone, else
 against the target; then the unit's next handler is 0x15. Otherwise, with flag 0x100 or a none
 command of the target with unk_6 set, an idle unit (unk_0 0) and state 0x2B, the model plays
@@ -530,7 +530,7 @@ s32 func_80083078( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->step++;
         target = &ctx->groups.group[unit->unk_12C].unit[unit->unk_12E];
         if ( target->cmd->kind == 0xFF && func_800705D0( unit->stateBits, 0x28 ) ) {
-            unit->stateValues[0x28] -= func_8006C180( target->stats[4] * 2, 10, 0 );
+            unit->stateValues[0x28] -= Btl_Vary( target->stats[4] * 2, 10, 0 );
             if ( unit->stateValues[0x28] > 0 ) {
                 func_800A33B0( ctx, target, unit );
             } else {
@@ -1175,7 +1175,7 @@ s32 func_80084A00( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 func_80084A88
 
 A summon (record 11): step 0 picks its place D_800D2EB4 (the entry id mod 21), func_80079778,
-func_8007D660 effect 0x38 and func_800808E0. Step 1 waits for func_8007BD28, then
+func_8007D660 effect 0x38 and func_800808E0. Step 1 waits for Btl_IsCameraMoving, then
 func_8006D290, the entry's sound and a fade to its colour (func_80088728). Step 2 waits for the
 screen (func_80069604), step 3 loads kind 4 (func_80069CE0) and copies the kind-6 file table
 over the kind-1 one, step 4 loads the model of record 11 (D_800C9564) and step 5 ends the
@@ -1200,7 +1200,7 @@ s32 func_80084A88( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         func_800808E0( unit, 3 );
         break;
     case 1:
-        if ( !func_8007BD28( ctx ) ) {
+        if ( !Btl_IsCameraMoving( ctx ) ) {
             unit->step++;
             func_8006D290( 0, ctx );
             e = func_800A0D2C( unit->cmd->action );
@@ -1235,7 +1235,7 @@ s32 func_80084A88( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         rec->shadow &= ~0x1;
         rec->anim.unk_19 = D_800C9564.unk_8[3];
         rec->anim.flags = 0;
-        func_80075704( 11, ctx );
+        Btl_AnimateObj( 11, ctx );
         func_8006CE70( &rec->view );
         rec->anchor.vx = 0;
         rec->anchor.vy = 0;
@@ -1317,7 +1317,7 @@ s32 func_80084DD4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         D_800D2878 = -1;
         break;
     case 103:
-        if ( !func_8007BD28( ctx ) ) {
+        if ( !Btl_IsCameraMoving( ctx ) ) {
             unit->step++;
             func_8002DC34( 0xFF, 0xFF, 0xFF, 0, 0, 0, 1, -8 );
         }

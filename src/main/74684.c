@@ -60,7 +60,7 @@ func_80085324
 
 Step 0: faces and starts the move to the command's target (func_8006F900; func_8007F4C0 for
 kind 0xFF). Then by kind: 0xFF moves on by the target's distance / 20 and starts step 3; 0xFD
-and 0xFE wait for func_8007BD28 and start step 11. Each func_8006FF60 result goes through one
+and 0xFE wait for Btl_IsCameraMoving and start step 11. Each func_8006FF60 result goes through one
 local, dist: retail divides it in $a2, which only global allocation (a local used in more than
 one block) gives; US and EU (cdk) are exact with it
 ================
@@ -116,7 +116,7 @@ s32 func_80085324( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             }
             // fall through
         case 0xFE:
-            if ( !func_8007BD28( ctx ) ) {
+            if ( !Btl_IsCameraMoving( ctx ) ) {
                 func_80070670( unit, unit->stateBits, 45 );
                 unit->step = 0;
                 unit->handler = 11;
@@ -132,7 +132,7 @@ func_8008560C
 
 Runs the unit's attack animation by the kind func_800819B4 returns, stepping at the frames of
 unk_8->unk_2C (func_8008E11C): kind 0 one hit, kinds 1 and 2 up to four hits after a jump
-(func_80079DE0), kind 3 up to four hits in place; then waits for bit 0x1 of unk_A38.unk_C
+(Btl_CamLookAt), kind 3 up to four hits in place; then waits for bit 0x1 of unk_A38.unk_C
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -147,7 +147,7 @@ s32 func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 0:
         switch ( unit->step ) {
         case 0:
-            if ( func_8007BD28( ctx ) ) {
+            if ( Btl_IsCameraMoving( ctx ) ) {
                 break;
             }
             unit->step++;
@@ -164,7 +164,7 @@ s32 func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->step++;
             unit->move.left = unit->move.frames = ( frames[2] - frames[0] ) * 3 / 2;
             if ( !( unit->flags & 0x2 ) ) {
-                func_80079BE8( ctx, unit );
+                Btl_CamFollowUnit( ctx, unit );
                 func_80079AA8( ctx, &unit->move.to, 32 );
             }
             func_800641E0( 0x16 );
@@ -187,7 +187,7 @@ s32 func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 break;
             }
             unit->step++;
-            func_80079324( ctx, 2 );
+            Btl_StopCamera( ctx, 2 );
             break;
         case 4:
             if ( obj->anim.flags & 0x1 ) {
@@ -202,7 +202,7 @@ s32 func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 2:
         switch ( unit->step ) {
         case 0:
-            if ( func_8007BD28( ctx ) ) {
+            if ( Btl_IsCameraMoving( ctx ) ) {
                 break;
             }
             unit->step++;
@@ -219,7 +219,7 @@ s32 func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->step++;
             unit->move.left = unit->move.frames = ( frames[1] - frames[0] ) * 3 / 2;
             if ( !( unit->flags & 0x2 ) ) {
-                func_80079BE8( ctx, unit );
+                Btl_CamFollowUnit( ctx, unit );
                 func_80079AA8( ctx, &unit->move.to, 32 );
             }
             break;
@@ -235,7 +235,7 @@ s32 func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->step++;
             pos = unit->move.to;
             pos.vy = -0x3200;
-            func_80079DE0( ctx, &pos, 32, 1 );
+            Btl_CamLookAt( ctx, &pos, 32, 1 );
             break;
         case 3:
         case 4:
@@ -264,7 +264,7 @@ s32 func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 unit->handler = 4;
                 unit->step = 0;
                 unit->flags &= ~0x2;
-                func_80079324( ctx, 2 );
+                Btl_StopCamera( ctx, 2 );
             }
             break;
         }
@@ -272,7 +272,7 @@ s32 func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 3:
         switch ( unit->step ) {
         case 0:
-            if ( func_8007BD28( ctx ) ) {
+            if ( Btl_IsCameraMoving( ctx ) ) {
                 break;
             }
             unit->step++;
@@ -305,7 +305,7 @@ s32 func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 unit->handler = 4;
                 unit->step = 0;
                 unit->flags &= ~0x2;
-                func_80079324( ctx, 2 );
+                Btl_StopCamera( ctx, 2 );
             }
             break;
         }
@@ -368,7 +368,7 @@ s32 func_80085C4C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->flags |= 0x1000;
             func_800A2470( ctx, unit, 2, 2, 10 );
         } else if ( !( unit->flags & 0x20 ) ) {
-            if ( func_800705D0( unit->stateBits, 8 ) && func_8006C054( 100, 25 ) ) {
+            if ( func_800705D0( unit->stateBits, 8 ) && Btl_Chance( 100, 25 ) ) {
                 func_8008086C( ctx, unit );
             }
             unit->flags &= ~0x1;
@@ -799,11 +799,11 @@ s32 func_80086880( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         D_8010DFB8.unk_194++;
         break;
     case 1:
-        if ( func_8007BD28( ctx ) ) {
+        if ( Btl_IsCameraMoving( ctx ) ) {
             break;
         }
         unit->step++;
-        part = func_80078DB0( 0, 64, 9, 2 );
+        part = Btl_NewLineSet( 0, 64, 9, 2 );
         lines = part->lines;
         for ( i = 0; i < 64; i++ ) {
             D_800DCAC8[i].unk_0 = rand() % 50 + 100;
@@ -830,7 +830,7 @@ s32 func_80086880( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             break;
         }
         unit->step = 8;
-        func_80078D84();
+        Btl_FreeLineSets();
         func_800887AC( ctx, 16 );
         func_800889E8( ctx, 16, 6 );
         func_8002DC34( 0xFF, 0xFF, 0xFF, 0, 0, 0, 2, -16 );
@@ -903,7 +903,7 @@ s32 func_80086880( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 ctx->gella = 0;
             }
         }
-        if ( func_8006C054( 100, unit->unk_10C ) && ctx->dropCount < 6 ) {
+        if ( Btl_Chance( 100, unit->unk_10C ) && ctx->dropCount < 6 ) {
             ctx->drops[ctx->dropCount] = unit->unk_10B;
             ctx->dropCount++;
         }

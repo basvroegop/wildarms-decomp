@@ -119,7 +119,7 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 7:
         if ( !func_8002DCCC() ) {
             func_800889E8( ctx, 0, 6 );
-            func_80079FE4( ctx, 1 );
+            Btl_ReturnLight( ctx, 1 );
             done = 1;
         }
         break;
@@ -307,7 +307,7 @@ void func_8017C844( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 func_8017C8B4
 
-Effect handler. Step 1: the record moves on; each entry with a model turns it on (func_80078A7C,
+Effect handler. Step 1: the record moves on; each entry with a model turns it on (Btl_SetModel,
 flags 0x1 and 0x4, unk_2 = 6) facing along its move (func_8006C6A0; pitched by func_8006C7B8 less
 a quarter) at scale 0x6000, 0x6000, 0, over 4 frames; an entry without one shows its object
 (kind unk_1, 1) over 16. Step 2 counts the record's timer unk_6 up; each model steps its move but
@@ -338,7 +338,7 @@ void func_8017C8B4( btlCtx_t *ctx, btlEffect_t *rec )
             move = &entry->move;
             if ( entry->flags & 0x1 ) {
                 if ( func_800A1778( entry, &model, &obj ) ) {
-                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    Btl_SetModel( entry->unk_2, entry->unk_1 );
                     model->flags |= 0x1;
                     model->flags |= 0x4;
                     model->unk_2 = 6;
@@ -490,7 +490,7 @@ s32 func_8017CE84( btlCtx_t *ctx, VECTOR *pos )
 func_8017CF70
 
 Effect handler. Step 1: the record moves on and each entry with a model turns it on
-(func_80078A7C, flags 0x1 and 0x8) at its place, turned at random (the same angle about all
+(Btl_SetModel, flags 0x1 and 0x8) at its place, turned at random (the same angle about all
 three axes), grey 4; the colour D_8017DE84 starts at 0x1000. Step 2: each entry counts down its
 delay unk_4.unk_8, then steps its move, turns by 0x80 a frame and brightens by 4 up to 0x80,
 showing func_800A1BB0's kind 0, 0x50 at its place every fourth frame; once its frames run out
@@ -519,7 +519,7 @@ s32 func_8017CF70( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 move = &entry->move;
                 Btl_PlaceView( move, &model->view );
@@ -651,7 +651,7 @@ void func_8017D444( btlCtx_t *ctx, btlEffect_t *rec )
         pos = rec->entries[0].move.pos;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 if ( entry->move.left >= 0 ) {
                     model->flags |= 0x4;
@@ -744,7 +744,7 @@ s32 func_8017D880( btlCtx_t *ctx, btlUnit_t *target, VECTOR *pos )
 func_8017D9A0
 
 Effect handler. Step 1, after the record's delay: the record moves on; an entry with a model
-turns it on (func_80078A7C, flag 0x1) and places it, one with an object shows it (kind unk_1, 1)
+turns it on (Btl_SetModel, flag 0x1) and places it, one with an object shows it (kind unk_1, 1)
 at the record's D_8012D3F0 size unk_C and moves it from its place to a random point up to 7
 units off on each axis, times the entry's number, in 12..43 frames (as cdef06's
 func_8017CF60). Step 2: the models go when the record's timer runs out; each object moves and
@@ -779,7 +779,7 @@ void func_8017D9A0( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( entry->flags & 0x1 ) {
                 if ( func_800A1778( entry, &model, &obj ) ) {
-                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    Btl_SetModel( entry->unk_2, entry->unk_1 );
                     model->flags |= 0x1;
                     Btl_PlaceView( &entry->move, &model->view );
                 } else {

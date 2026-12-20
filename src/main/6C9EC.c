@@ -1599,7 +1599,7 @@ void func_800805CC( btlUnit_t *unit, s32 bit )
     }
     if ( n < 0 ) {
         unit->stateTimers[bit] = ~n;
-    } else if ( func_8006C054( 0x200, D_800C9530[n] ) ) {
+    } else if ( Btl_Chance( 0x200, D_800C9530[n] ) ) {
         func_80070670( unit, unit->stateBits, bit );
         unit->stateTimers[bit] = 0;
         unit->stateValues[bit] = 0;
@@ -1634,7 +1634,7 @@ void func_80080720( btlStates_t *state, s32 bit )
     n = state->timers[bit];
     if ( n < 0 ) {
         state->timers[bit] = ~n;
-    } else if ( func_8006C054( 0x200, D_800C9530[n] ) ) {
+    } else if ( Btl_Chance( 0x200, D_800C9530[n] ) ) {
         func_80070670( NULL, state->bits, bit );
         state->timers[bit] = 0;
         state->values[bit] = 0;
@@ -2197,7 +2197,7 @@ s32 func_80081634( btlCtx_t *ctx, btlUnit_t *unit )
     if ( ( unit->cmd->kind & 0xF ) == 2 ) {
         chance = chance * 150 / 100;
     }
-    return func_8006C054( 100, chance ) != 0;
+    return Btl_Chance( 100, chance ) != 0;
 }
 
 /*

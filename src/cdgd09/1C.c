@@ -98,7 +98,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 6:
         if ( !func_8002DCCC() ) {
             func_800889E8( ctx, 0, 6 );
-            func_80079FE4( ctx, 1 );
+            Btl_ReturnLight( ctx, 1 );
             done = 1;
         }
         break;
@@ -297,7 +297,7 @@ s32 func_8017C844( btlCtx_t *ctx, VECTOR *pos )
 func_8017C8FC
 
 Effect handler. Step 1: the record moves on and each entry with a model turns it on
-(func_80078A7C, flag 0x1) at its place at scale 0, coloured by row unk_4.unk_0 of D_8017D2A4
+(Btl_SetModel, flag 0x1) at its place at scale 0, coloured by row unk_4.unk_0 of D_8017D2A4
 (a random row when it is negative) times the record's unk_6, which becomes the entry's count.
 Steps 2 and 3: each model turns by unk_4.unk_8, widens by unk_4.unk_4 << 8 and grows by 0x100;
 its count and its lit colours move by unk_6. In step 2 a count reaching 0x80 holds the colours
@@ -326,7 +326,7 @@ s32 func_8017C8FC( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 move = &entry->move;
                 model->flags |= 0x1;
                 Btl_PlaceView( move, &model->view );
@@ -453,7 +453,7 @@ s32 func_8017CD24( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
 func_8017CF0C
 
 Effect handler. Step 1: the record moves on and each entry with a model places it
-(func_80078A7C) at scale (0x1000, 0x200, 0x2000), turned a quarter (0x400) about z, flag 0x4,
+(Btl_SetModel) at scale (0x1000, 0x200, 0x2000), turned a quarter (0x400) about z, flag 0x4,
 colour slot 6, and the colour D_8017D2C8 starts at 0x1000. Step 2: an entry whose delay
 unk_4.unk_8 runs turns its model on (flag 0x1) when the delay runs out; any other steps its
 move, narrows by 0x200 and deepens by 0x100; once its frames run out the model goes. Each frame
@@ -479,7 +479,7 @@ void func_8017CF0C( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 move = &entry->move;
                 Btl_PlaceView( move, &model->view );
                 model->view.scale.vx = 0x1000;

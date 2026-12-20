@@ -314,7 +314,7 @@ func_8017CC44
 Command callback: sound 0x1F, effect 0x3EE on target (one entry of kind 0x61 at its place plus
 its offset; the record keeps target), func_8002DC34 (0xFF, 0xFF, 0xFF to 0xFA, 0xFA, 0xFA),
 D_80180B20 set to (0x20, 0x20, 0x20), the context's colours moved (func_80088728,
-func_80088870), and the view turned to that place (func_80079FDC, func_80079FA8)
+func_80088870), and the view turned to that place (Btl_StopLight, Btl_PlaceLight)
 ================
 */
 void func_8017CC44( btlCtx_t *ctx, btlUnit_t *target )
@@ -336,8 +336,8 @@ void func_8017CC44( btlCtx_t *ctx, btlUnit_t *target )
     func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
     func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
     func_80088870( ctx, D_80180B20.r, D_80180B20.g, D_80180B20.b, 0, 0, 4 );
-    func_80079FDC( ctx );
-    func_80079FA8( ctx, entry.move.from );
+    Btl_StopLight( ctx );
+    Btl_PlaceLight( ctx, entry.move.from );
 }
 
 /*
@@ -352,7 +352,7 @@ void func_8017CDE4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     func_800641E0( 0x1D );
     func_800A2194( ctx, target, 0x10, 3, 0x10, 0x66, 0x66 );
     func_800889E8( ctx, 0x20, 6 );
-    func_80079FE4( ctx, 0x20 );
+    Btl_ReturnLight( ctx, 0x20 );
     func_800887AC( ctx, 0x20 );
 }
 
@@ -656,7 +656,7 @@ void func_8017D674( btlEffectEntry_t *entry, VECTOR pos, s32 mode )
 func_8017D7F0
 
 Effect handler. Step 1, after the record's delay: the record moves on, and each entry with an
-object turns on its model (func_80078A7C, flags 0x1, 0x4, 0x20, the colour of the record's
+object turns on its model (Btl_SetModel, flags 0x1, 0x4, 0x20, the colour of the record's
 D_8012D3F0 word unk_C, scale 0x600), scatters its move around its place (func_8017D674, mode
 bit 0x20 of the D_8012D3F0 flags unk_8) and, with flag 0x10, makes the start its end and the
 end its start, each height the lower or (flag 0x8) the higher of the two, or with flag 0x8 alone
@@ -687,7 +687,7 @@ void func_8017D7F0( btlCtx_t *ctx, btlEffect_t *rec )
         pos = rec->entries[0].move.pos;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 model->flags |= 0x4;
                 model->flags |= 0x20;
@@ -753,7 +753,7 @@ func_8017DCDC
 
 Effect handler, cdef01's func_8017DBC8 with the light steered by flags. Step 1, after the
 record's delay: with flag 0x4 colours the unit's object (func_800890F8, D_80180AFC, D_80180B1C);
-each entry with an object shows its model (func_80078A7C, flag 0x1 sets its bit 0x1) and the
+each entry with an object shows its model (Btl_SetModel, flag 0x1 sets its bit 0x1) and the
 last moves the record on; with flag 0x2 the first entry steers the light D_80180B20 (flag
 0x20000 grey 0x20, else each of r, g, b up by 8 below 0x80 with flags 0x4000, 0x8000, 0x10000,
 or down by 8 to 0), sets the colour matrix and looks at its place. Step 2: each entry places its
@@ -790,7 +790,7 @@ void func_8017DCDC( btlCtx_t *ctx, btlEffect_t *rec )
         live = 0;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 move = &entry->move;
                 if ( flags & 0x1 ) {
                     model->flags |= 0x1;
@@ -834,8 +834,8 @@ void func_8017DCDC( btlCtx_t *ctx, btlEffect_t *rec )
                     func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
                     func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
                     func_80088870( ctx, D_80180B20.r, D_80180B20.g, D_80180B20.b, 0, 0, 4 );
-                    func_80079FDC( ctx );
-                    func_80079FA8( ctx, move->pos );
+                    Btl_StopLight( ctx );
+                    Btl_PlaceLight( ctx, move->pos );
                 }
             }
         }
@@ -885,7 +885,7 @@ void func_8017DCDC( btlCtx_t *ctx, btlEffect_t *rec )
                         }
                     }
                     func_80088870( ctx, D_80180B20.r, D_80180B20.g, D_80180B20.b, 0, 0, 4 );
-                    func_80079FA8( ctx, move->pos );
+                    Btl_PlaceLight( ctx, move->pos );
                 }
             }
         }
@@ -895,7 +895,7 @@ void func_8017DCDC( btlCtx_t *ctx, btlEffect_t *rec )
             if ( !( flags & 0x40000 ) ) {
                 if ( ( flags & 0x2 ) && move != NULL ) {
                     func_800889E8( ctx, 0x20, 6 );
-                    func_80079FE4( ctx, 0x20 );
+                    Btl_ReturnLight( ctx, 0x20 );
                     func_800887AC( ctx, 0x20 );
                 }
             }
@@ -1467,7 +1467,7 @@ void func_8017F7E0( btlCtx_t *ctx, btlEffect_t *rec )
             if ( !( entry->flags & 0x1 ) || !func_800A1778( entry, &model, &obj ) ) {
                 continue;
             }
-            func_80078A7C( entry->unk_2, entry->unk_1 );
+            Btl_SetModel( entry->unk_2, entry->unk_1 );
             move = &entry->move;
             switch ( mode ) {
             case 0:
@@ -1527,8 +1527,8 @@ void func_8017F7E0( btlCtx_t *ctx, btlEffect_t *rec )
                 func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
                 func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
                 func_80088870( ctx, D_80180B20.r, D_80180B20.g, D_80180B20.b, 0, 0, 4 );
-                func_80079FDC( ctx );
-                func_80079FA8( ctx, move->pos );
+                Btl_StopLight( ctx );
+                Btl_PlaceLight( ctx, move->pos );
             }
         }
         if ( !live ) {
@@ -1636,7 +1636,7 @@ void func_8017F7E0( btlCtx_t *ctx, btlEffect_t *rec )
                     }
                 }
                 func_80088870( ctx, D_80180B20.r, D_80180B20.g, D_80180B20.b, 0, 0, 4 );
-                func_80079FA8( ctx, move->pos );
+                Btl_PlaceLight( ctx, move->pos );
             }
         }
         if ( !live ) {
@@ -1645,7 +1645,7 @@ void func_8017F7E0( btlCtx_t *ctx, btlEffect_t *rec )
             }
             if ( flags & 0x2 ) {
                 func_800889E8( ctx, 0x20, 6 );
-                func_80079FE4( ctx, 0x20 );
+                Btl_ReturnLight( ctx, 0x20 );
                 func_800887AC( ctx, 0x20 );
             }
             rec->step = 0;
@@ -1662,7 +1662,7 @@ void func_8017F7E0( btlCtx_t *ctx, btlEffect_t *rec )
 func_801800EC
 
 Effect handler. Step 1: the record moves on and each entry with a model turns it on
-(func_80078A7C, flags 0x1, 0x4) on a circle around its place, angle i * 0x1000 / n
+(Btl_SetModel, flags 0x1, 0x4) on a circle around its place, angle i * 0x1000 / n
 (unk_4.unk_1C.vy) at radius 0x37 (unk_1C.vz), facing out, at scale (0x2000, 0), colour slot the
 record's unk_6 and grey unk_4.unk_4. Steps 2 and 3: each entry turns by -0x80 on its circle and
 its model grows by 0x80 in height; its lit colours move by unk_4.unk_4. In step 2 a red of 0x80
@@ -1693,7 +1693,7 @@ s32 func_801800EC( btlCtx_t *ctx, btlEffect_t *rec )
         step = 0x1000 / rec->count;
         for ( i = 0; i < rec->count; i++, entry++, angle += step ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 entry->move.to.vy = angle;
                 entry->move.to.vx = 0;
@@ -1765,7 +1765,7 @@ s32 func_801800EC( btlCtx_t *ctx, btlEffect_t *rec )
 func_80180484
 
 Effect handler. Step 1: the record moves on and each entry with a model turns it on
-(func_80078A7C, flags 0x1, 0x4) on a circle around its place, angle i * 0x1000 / n
+(Btl_SetModel, flags 0x1, 0x4) on a circle around its place, angle i * 0x1000 / n
 (unk_4.unk_1C.vy) at radius 0 (unk_1C.vz), facing out, flat (scale x and y 0), colour slot the
 record's unk_6; the record target's model plays (func_8006DCEC, 1). Steps 2 and 3: each entry
 turns by 0xAA on its circle while the radius grows by 4, its model rises with the radius
@@ -1798,7 +1798,7 @@ s32 func_80180484( btlCtx_t *ctx, btlEffect_t *rec )
         step = 0x1000 / rec->count;
         for ( i = 0; i < rec->count; i++, entry++, angle += step ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 entry->move.to.vy = angle;
                 entry->move.to.vx = 0;
@@ -1881,7 +1881,7 @@ void func_8018082C( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 model->flags |= 0x20;
                 Btl_PlaceView( &entry->move, &model->view );

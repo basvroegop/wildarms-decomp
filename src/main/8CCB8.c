@@ -85,12 +85,12 @@ void func_8009D958( void )
 ================
 func_8009D960
 
-func_8006C054 with chance raised by D_800CA688 of party unit 0's unk_DE[8]
+Btl_Chance with chance raised by D_800CA688 of party unit 0's unk_DE[8]
 ================
 */
 s32 func_8009D960( btlCtx_t *ctx, s32 range, s32 chance )
 {
-    return func_8006C054( range, chance + D_800CA688[ctx->party->unit[0].stats[8]] );
+    return Btl_Chance( range, chance + D_800CA688[ctx->party->unit[0].stats[8]] );
 }
 
 /*
@@ -109,7 +109,7 @@ s32 func_8009D99C( btlCtx_t *ctx, btlUnit_t *target, s32 i )
 
     unit = &ctx->party->unit[0];
     // RULE-EXCEPTION: R25, both undeclared: retail uses their s16 results unextended (97C70.h)
-    if ( func_8006C054( 100, func_800AB988( i ) ) || unit->unk_F9 == 1 || unit->unk_F9 == 4 ) {
+    if ( Btl_Chance( 100, func_800AB988( i ) ) || unit->unk_F9 == 1 || unit->unk_F9 == 4 ) {
         value = func_800AB91C( i ) * 10 + ( unit->unk_1C + 1 ) * 15;
         if ( unit->unk_F9 == 4 ) {
             value *= 3;
@@ -390,12 +390,12 @@ void func_8009E15C( void )
 ================
 func_8009E164
 
-func_8006C054 with chance raised by D_800CA6B0 of party unit 1's unk_DE[8]
+Btl_Chance with chance raised by D_800CA6B0 of party unit 1's unk_DE[8]
 ================
 */
 s32 func_8009E164( btlCtx_t *ctx, s32 range, s32 chance )
 {
-    return func_8006C054( range, chance + D_800CA6B0[ctx->party->unit[1].stats[8]] );
+    return Btl_Chance( range, chance + D_800CA6B0[ctx->party->unit[1].stats[8]] );
 }
 
 /*
@@ -440,7 +440,7 @@ s32 func_8009E228( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
     UnkEntry_80016460   *entry = &D_80016460[id];
     btlUnit_t           *target = &ctx->groups.group[group].unit[slot];
 
-    if ( func_8006C054( 100, entry->unk_7 ) && !func_8007FEF0( target, 4 ) ) {
+    if ( Btl_Chance( 100, entry->unk_7 ) && !func_8007FEF0( target, 4 ) ) {
         func_80070600( target, target->stateBits, 4 );
         target->stateTimers[4] = entry->unk_6;
     }
@@ -488,7 +488,7 @@ s32 func_8009E3A4( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
     btlUnit_t           *target = &ctx->groups.group[group].unit[slot];
     s32                 amount;
 
-    if ( func_8006C054( 100, entry->unk_7 ) ) {
+    if ( Btl_Chance( 100, entry->unk_7 ) ) {
         switch ( id ) {
         case 15:
             amount = D_800CA6B8[D_800D28D8];
@@ -558,7 +558,7 @@ s32 func_8009E614( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
     UnkEntry_80016460   *entry = &D_80016460[id];
 
     if ( !( target->flags & 0x4000 ) && target->def->unk_80[3] != 0 ) {
-        if ( func_8006C054( 100, target->def->unk_80[3] )
+        if ( Btl_Chance( 100, target->def->unk_80[3] )
              && !func_80051568( target->def->unk_80[2], 1 ) ) {
             func_8007D660( 13, 0, target->def->unk_80[2], 0, 0, 0 );
             target->flags |= 0x4000;
@@ -664,7 +664,7 @@ s32 func_8009EA30( btlCtx_t *ctx, s32 tries )
 
     if ( tries == 0 ) {
         D_800D28DA = 0;
-        if ( func_8006C054( 100, D_80016460[7].unk_7 ) ) {
+        if ( Btl_Chance( 100, D_80016460[7].unk_7 ) ) {
             D_800D28DA++;
             result = 1;
         }
@@ -843,7 +843,7 @@ s32 func_8009EF48( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
          && ( func_800705D0( target->stateBits, 0x1E ) || func_800705D0( target->unk_F5, 0xB ) ) ) {
         return 0;
     }
-    if ( func_8006C054( 100, entry->unk_5 ) && !func_8007FEF0( target, bit ) ) {
+    if ( Btl_Chance( 100, entry->unk_5 ) && !func_8007FEF0( target, bit ) ) {
         func_80070600( target, target->stateBits, bit );
         switch ( bit ) {
         case 3:
@@ -879,7 +879,7 @@ s32 func_8009EF48( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
 ================
 func_8009F188
 
-The target's unk_154: id's D_8001CC84 percentage of func_8006C180 on twice unit's unk_DE[4] less
+The target's unk_154: id's D_8001CC84 percentage of Btl_Vary on twice unit's unk_DE[4] less
 the target's unk_DE[5]
 ================
 */
@@ -888,7 +888,7 @@ s32 func_8009F188( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
     s32                 value;
 
-    value = func_8006C180( unit->stats[4] * 2 - target->stats[5], 10, 0 );
+    value = Btl_Vary( unit->stats[4] * 2 - target->stats[5], 10, 0 );
     return target->unk_154 = value * func_8009EEB8( id )->unk_0 / 100;
 }
 
@@ -896,7 +896,7 @@ s32 func_8009F188( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 func_8009F244
 
-The target's unk_154: id's D_8001CC84 percentage of func_8006C180 on twice unit's unk_DE[4]
+The target's unk_154: id's D_8001CC84 percentage of Btl_Vary on twice unit's unk_DE[4]
 ================
 */
 s32 func_8009F244( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -904,7 +904,7 @@ s32 func_8009F244( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
     s32                 value;
 
-    value = func_8006C180( unit->stats[4] * 2, 10, 0 );
+    value = Btl_Vary( unit->stats[4] * 2, 10, 0 );
     return target->unk_154 = value * func_8009EEB8( id )->unk_0 / 100;
 }
 
@@ -912,21 +912,21 @@ s32 func_8009F244( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 func_8009F2F8
 
-The target's unk_154: func_8006C180 on id's D_8001CC84 percentage of the target's unk_10
+The target's unk_154: Btl_Vary on id's D_8001CC84 percentage of the target's unk_10
 ================
 */
 s32 func_8009F2F8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     btlUnit_t *target = &btlCtx->groups.group[group].unit[slot];
 
-    return target->unk_154 = func_8006C180( target->maxHp * func_8009EEB8( id )->unk_0 / 100, 10, 0 );
+    return target->unk_154 = Btl_Vary( target->maxHp * func_8009EEB8( id )->unk_0 / 100, 10, 0 );
 }
 
 /*
 ================
 func_8009F398
 
-The target's unk_154: func_8006C180 on unit's unk_DE[2] times id's D_8001CC84 value, less the
+The target's unk_154: Btl_Vary on unit's unk_DE[2] times id's D_8001CC84 value, less the
 target's unk_DE[6]
 ================
 */
@@ -934,7 +934,7 @@ s32 func_8009F398( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     btlUnit_t *target = &btlCtx->groups.group[group].unit[slot];
 
-    return target->unk_154 = func_8006C180( unit->stats[2] * func_8009EEB8( id )->unk_0
+    return target->unk_154 = Btl_Vary( unit->stats[2] * func_8009EEB8( id )->unk_0
                                             - target->stats[6], 10, 0 );
 }
 
@@ -1424,7 +1424,7 @@ s32 func_800A02DC( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     btlUnit_t *target;          // BUG: R36, used uninitialised
 
-    target->unk_154 = func_8006C180( unit->hp * 3, 10, 0 );
+    target->unk_154 = Btl_Vary( unit->hp * 3, 10, 0 );
 }
 
 /*
@@ -1697,7 +1697,7 @@ s32 func_800A0D48( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
          && ( func_800705D0( target->stateBits, 0x1E ) || func_800705D0( target->unk_F5, 0xB ) ) ) {
         return 0;
     }
-    if ( func_8006C054( 100, entry->unk_4 ) && !func_8007FEF0( target, bit ) ) {
+    if ( Btl_Chance( 100, entry->unk_4 ) && !func_8007FEF0( target, bit ) ) {
         func_80070600( target, target->stateBits, bit );
     }
     return func_800705D0( target->stateBits, bit );
@@ -1707,7 +1707,7 @@ s32 func_800A0D48( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
 ================
 func_800A0E40
 
-The target's unk_154: func_8006C180 on unit's unk_DE[2] times id's D_8001DA30 value, at most 9999
+The target's unk_154: Btl_Vary on unit's unk_DE[2] times id's D_8001DA30 value, at most 9999
 ================
 */
 s32 func_800A0E40( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1715,7 +1715,7 @@ s32 func_800A0E40( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
     s32                 value;
 
-    value = func_8006C180( unit->stats[2] * func_800A0D2C( id )->unk_0, 10, 0 );
+    value = Btl_Vary( unit->stats[2] * func_800A0D2C( id )->unk_0, 10, 0 );
     if ( value >= 10000 ) {
         value = 9999;
     }
@@ -1820,7 +1820,7 @@ s32 func_800A10E8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 func_800A1264
 
 Heals the target by id's D_8001DA30 amount times unit's unk_DE[2]; ids from 21 first give every
-unit of the groups in use the share func_8006C180 takes of that amount (at most 9999), and heal
+unit of the groups in use the share Btl_Vary takes of that amount (at most 9999), and heal
 by their sum over partySize instead. Units whose record has flag 0x10 in unk_87 take state bit
 9 instead. Nothing with state bit 9 or 1
 ================
@@ -1855,7 +1855,7 @@ s32 func_800A1264( btlUnit_t *unit, s32 id, s32 group, s32 slot )
                         value = 9999;
                     }
                     target->unk_154 = value;
-                    sum += func_8006C180( value, 10, 0 );
+                    sum += Btl_Vary( value, 10, 0 );
                 }
             }
         }
@@ -2837,7 +2837,7 @@ void func_800A3620( btlCtx_t *ctx, btlEffect_t *rec )
                 continue;
             }
             if ( func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 Btl_PlaceView( &entry->move, &model->view );
             } else {
@@ -2971,7 +2971,7 @@ void func_800A39A4( btlCtx_t *ctx, btlEffect_t *rec )
                 phase = i & 3;
             }
             if ( func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags &= ~0x1;
                 model->flags |= 0x4;
                 frame = rand() % 7;
@@ -3103,7 +3103,7 @@ void func_800A3FEC( btlCtx_t *ctx, btlEffect_t *rec )
             if ( !func_800A1778( entry, &model, &obj ) ) {
                 continue;
             }
-            func_80078A7C( entry->unk_2, entry->unk_1 );
+            Btl_SetModel( entry->unk_2, entry->unk_1 );
             model->flags |= 0x1;
             if ( entry->move.left >= 0 ) {
                 model->flags |= 0x4;
@@ -3194,7 +3194,7 @@ void func_800A43C8( btlCtx_t *ctx, btlEffect_t *rec )
                 continue;
             }
             if ( func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 model->view.scale.vy = 0x800;
                 move = &entry->move;
@@ -3309,7 +3309,7 @@ void func_800A4794( btlCtx_t *ctx, btlEffect_t *rec )
         D_800D2B20.r = D_800D2B20.g = D_800D2B20.b = 0x20;
         func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
         func_80088870( ctx, D_800D2B20.r, D_800D2B20.g, D_800D2B20.b, 0, 0, 4 );
-        func_80079FDC( ctx );
+        Btl_StopLight( ctx );
     } else {
         rand();
         live = 0;
@@ -3334,11 +3334,11 @@ void func_800A4794( btlCtx_t *ctx, btlEffect_t *rec )
             D_800D3034--;
             func_800A189C( rec );
             func_800889E8( ctx, 0x20, 6 );
-            func_80079FE4( ctx, 0x20 );
+            Btl_ReturnLight( ctx, 0x20 );
             return;
         }
     }
-    func_80079FA8( ctx, rec->entries[0].move.pos );
+    Btl_PlaceLight( ctx, rec->entries[0].move.pos );
 }
 
 /*
@@ -3374,7 +3374,7 @@ s32 func_800A4AA8( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 move = &entry->move;
                 if ( i != 0 ) {
                     model->flags &= ~0x1;
@@ -3457,7 +3457,7 @@ s32 func_800A4AA8( btlCtx_t *ctx, btlEffect_t *rec )
 func_800A4EB4
 
 Effect handler (byte twin of cdef11 func_8017CA8C). Step 1: the record moves on; an entry with
-a model shows it (func_80078A7C, flag 0x1) at its place, one with an object shows it (kind
+a model shows it (Btl_SetModel, flag 0x1) at its place, one with an object shows it (kind
 unk_1, 0) on a circle around its place at angle i * 0x1000 / n - 0xA66 and the first entry's
 radius (Btl_CircleMoveXY). Step 2: the timer counts down (below 0x7D00); each entry falls by 0x4000
 a frame down to height -0x1400. Once it is down, a model shakes by up to 7 units on each axis and
@@ -3491,7 +3491,7 @@ void func_800A4EB4( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++, angle += step ) {
             if ( entry->flags & 0x1 ) {
                 if ( func_800A1778( entry, &model, &obj ) ) {
-                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    Btl_SetModel( entry->unk_2, entry->unk_1 );
                     model->flags |= 0x1;
                     move = &entry->move;
                     Btl_PlaceView( move, &model->view );
@@ -3612,7 +3612,7 @@ void func_800A52C4( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
             }
         }
         break;
@@ -3719,7 +3719,7 @@ void func_800A52C4( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_800A5730
 
-Effect handler: shows the model of each entry in use (func_80078A7C, flags 0x1, 0x4 and 0x8,
+Effect handler: shows the model of each entry in use (Btl_SetModel, flags 0x1, 0x4 and 0x8,
 colour slot 2) at its place at scale (0x1800, 0x1000, 0x1800), turned half a turn about y, in
 the record's colour; then fades the colours by the record's step unk_6: up to 0x80 (step 2),
 then, with the step negated, down to 0 (step 3), when the record ends, takes one from
@@ -3746,7 +3746,7 @@ s32 func_800A5730( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 move = &entry->move;
                 Btl_PlaceView( move, &model->view );
@@ -3857,8 +3857,8 @@ void func_800A5AC4( btlCtx_t *ctx, btlEffect_t *rec )
         func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
         func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
         func_80088870( ctx, D_800D2B20.r, D_800D2B20.g, D_800D2B20.b, 0, 0, 4 );
-        func_80079FDC( ctx );
-        func_80079FA8( ctx, rec->entries[0].move.pos );
+        Btl_StopLight( ctx );
+        Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         break;
     case 2:
         live = 0;
@@ -3886,11 +3886,11 @@ void func_800A5AC4( btlCtx_t *ctx, btlEffect_t *rec )
             D_800D3034--;
             func_800A189C( rec );
             func_800889E8( ctx, 0x20, 6 );
-            func_80079FE4( ctx, 0x20 );
+            Btl_ReturnLight( ctx, 0x20 );
             func_800887AC( ctx, 0x20 );
             return;
         }
-        func_80079FA8( ctx, rec->entries[0].move.pos );
+        Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         break;
     }
 }

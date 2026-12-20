@@ -522,7 +522,7 @@ void func_8017D468( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017D4D8
 
 Effect handler (models that drop onto the target). Step 1: the record moves on; each entry's
-model turns on (func_80078A7C, flags 0x1 and 0x4, unk_2 6) at its start, aimed along its move
+model turns on (Btl_SetModel, flags 0x1 and 0x4, unk_2 6) at its start, aimed along its move
 (func_8006C6A0, half a turn more for a party target; pitched by func_8006C7B8) and stretched to
 its length (with the unit's height, func_80071AF4) at width 0x800; its frames are 16. Step 2:
 each model's end moves to a random point within the target's func_80071B0C reach around the
@@ -556,7 +556,7 @@ void func_8017D4D8( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
                 move = &entry->move;
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 model->flags |= 0x4;
                 model->unk_2 = 6;
@@ -801,8 +801,8 @@ s32 func_8017E194( btlCtx_t *ctx, btlEffect_t *rec )
             D_80180B7C.r = D_80180B7C.g = D_80180B7C.b = 0x20;
             func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
             func_80088870( ctx, D_80180B7C.r, D_80180B7C.g, D_80180B7C.b, 0, 0, 4 );
-            func_80079FDC( ctx );
-            func_80079FA8( ctx, rec->entries[0].move.pos );
+            Btl_StopLight( ctx );
+            Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         }
         break;
     case 2:
@@ -830,7 +830,7 @@ s32 func_8017E194( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step++;
         }
         if ( rec->timer >= 100 ) {
-            func_80079FA8( ctx, rec->entries[0].move.pos );
+            Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         }
         break;
     case 3:
@@ -869,10 +869,10 @@ s32 func_8017E194( btlCtx_t *ctx, btlEffect_t *rec )
             func_800A189C( rec );
             if ( rec->timer >= 100 ) {
                 func_800889E8( ctx, 0x20, 6 );
-                func_80079FE4( ctx, 0x20 );
+                Btl_ReturnLight( ctx, 0x20 );
             }
         } else if ( rec->timer >= 100 ) {
-            func_80079FA8( ctx, rec->entries[0].move.pos );
+            Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         }
         break;
     }
@@ -931,7 +931,7 @@ void func_8017E9F0( btlCtx_t *ctx, btlEffect_t *rec )
         D_80180B7C.r = D_80180B7C.g = D_80180B7C.b = 0x20;
         func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
         func_80088870( ctx, D_80180B7C.r, D_80180B7C.g, D_80180B7C.b, 0, 0, 4 );
-        func_80079FDC( ctx );
+        Btl_StopLight( ctx );
         break;
     case 2:
         live = 0;
@@ -960,14 +960,14 @@ void func_8017E9F0( btlCtx_t *ctx, btlEffect_t *rec )
             D_800D3034--;
             func_800A189C( rec );
             func_800889E8( ctx, 0x20, 6 );
-            func_80079FE4( ctx, 0x20 );
+            Btl_ReturnLight( ctx, 0x20 );
             return;
         }
         break;
     default:
         return;
     }
-    func_80079FA8( ctx, rec->entries[0].move.pos );
+    Btl_PlaceLight( ctx, rec->entries[0].move.pos );
 }
 
 /*
@@ -1054,7 +1054,7 @@ void func_8017EDA8( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_8017F1B8
 
-Effect handler, as cdef05 func_8017D4C0: step 1 shows each entry's model (func_80078A7C, flag
+Effect handler, as cdef05 func_8017D4C0: step 1 shows each entry's model (Btl_SetModel, flag
 0x1), placed, at height scale 0x2000, as a 64-frame move. Step 2 steps and places each model;
 entry 0 shows func_800A1BB0's kind 0, 0x67 (and four frames later 0x5A) at its place on the
 ground every eight frames and picks a random y angle, each later entry turning a quarter more;
@@ -1079,7 +1079,7 @@ void func_8017F1B8( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 Btl_PlaceView( &entry->move, &model->view );
                 entry->move.frames = 0x40;
@@ -1237,7 +1237,7 @@ void func_8017F7CC( btlCtx_t *ctx, btlEffect_t *rec )
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
                 move = &entry->move;
                 if ( move->left == 0x20 ) {
-                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    Btl_SetModel( entry->unk_2, entry->unk_1 );
                     model->flags |= 0x1;
                     scale = ( D_8012D3F0[rec - btlEffects].unk_C << 12 ) / 60;
                     move->ease = scale / 32;
@@ -1295,7 +1295,7 @@ void func_8017F7CC( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_8017FAEC
 
-Effect handler. Step 1: the record moves on; each entry's model shows (func_80078A7C, flags 0x1,
+Effect handler. Step 1: the record moves on; each entry's model shows (Btl_SetModel, flags 0x1,
 0x4, model 2) at its place with no scale and colour 0x40, its move 0x40 frames long; the light
 D_80180B7C starts at 0x20 and the camera looks at the first entry's end, raised to 0x3200.
 Step 2: each model spins by 0x400 and grows by 0x10 a frame along its move, its end jittering
@@ -1328,7 +1328,7 @@ void func_8017FAEC( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 model->flags |= 0x4;
                 model->unk_2 = 2;
@@ -1345,9 +1345,9 @@ void func_8017FAEC( btlCtx_t *ctx, btlEffect_t *rec )
         D_80180B7C.r = D_80180B7C.g = D_80180B7C.b = 0x20;
         func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
         func_80088870( ctx, D_80180B7C.r, D_80180B7C.g, D_80180B7C.b, 0, 0, 4 );
-        func_80079FDC( ctx );
+        Btl_StopLight( ctx );
         rec->entries[0].move.pos.vy = 0x3200;
-        func_80079FA8( ctx, rec->entries[0].move.pos );
+        Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         break;
     case 2:
         entry = rec->entries;
@@ -1381,7 +1381,7 @@ void func_8017FAEC( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step++;
         }
         pos.vy = 0;
-        func_80079FA8( ctx, pos );
+        Btl_PlaceLight( ctx, pos );
         break;
     case 3:
         entry = rec->entries;
@@ -1416,7 +1416,7 @@ void func_8017FAEC( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step++;
         }
         rec->entries[0].move.from.vy = 0;
-        func_80079FA8( ctx, rec->entries[0].move.from );
+        Btl_PlaceLight( ctx, rec->entries[0].move.from );
         break;
     case 4:
         entry = rec->entries;
@@ -1444,10 +1444,10 @@ void func_8017FAEC( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             D_800D3034--;
             func_800889E8( ctx, 0x20, 6 );
-            func_80079FE4( ctx, 0x20 );
+            Btl_ReturnLight( ctx, 0x20 );
         } else {
             rec->entries[0].move.from.vy = 0;
-            func_80079FA8( ctx, rec->entries[0].move.from );
+            Btl_PlaceLight( ctx, rec->entries[0].move.from );
         }
         break;
     }
@@ -1518,7 +1518,7 @@ s32 func_801804EC( btlCtx_t *ctx, btlEffect_t *rec )
         btlLine_t *line;
 
         rec->step++;
-        line = func_80078DB0( 0, 0x80, 9, 1 )->lines;
+        line = Btl_NewLineSet( 0, 0x80, 9, 1 )->lines;
         D_80180BB0[0] = 0;
         D_80180BB0[1] = 0;
         func_801803AC( line );
@@ -1526,7 +1526,7 @@ s32 func_801804EC( btlCtx_t *ctx, btlEffect_t *rec )
         setVector( &D_80180B80, 0, -0x1400, 0x3C00 );
         func_80088870( ctx, 0x4000, 0x4000, 0x4000, 0, 0, 2 );
         func_80088870( ctx, 0x40, 0x40, 0x40, 0, 0, 4 );
-        func_80079FF8( ctx, 0x80, ctx->cam.moves[1].pos, D_80180B80 );
+        Btl_OrbitLight( ctx, 0x80, ctx->cam.moves[1].pos, D_80180B80 );
         break;
     }
     case 2: {
@@ -1557,8 +1557,8 @@ s32 func_801804EC( btlCtx_t *ctx, btlEffect_t *rec )
     case 4:
         func_800887AC( ctx, 8 );
         func_800889E8( ctx, 0x20, 6 );
-        func_80079FE4( ctx, 0x20 );
-        func_80078D84();
+        Btl_ReturnLight( ctx, 0x20 );
+        Btl_FreeLineSets();
         rec->step = 0;
         D_800D3034--;
         break;
@@ -1616,7 +1616,7 @@ void func_8018074C( btlCtx_t *ctx, btlEffect_t *rec )
         D_80180B7C.r = D_80180B7C.g = D_80180B7C.b = 0x20;
         func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
         func_80088870( ctx, D_80180B7C.r, D_80180B7C.g, D_80180B7C.b, 0, 0, 4 );
-        func_80079FDC( ctx );
+        Btl_StopLight( ctx );
     } else {
         rand();
         live = 0;
@@ -1641,9 +1641,9 @@ void func_8018074C( btlCtx_t *ctx, btlEffect_t *rec )
             D_800D3034--;
             func_800A189C( rec );
             func_800889E8( ctx, 0x20, 6 );
-            func_80079FE4( ctx, 0x20 );
+            Btl_ReturnLight( ctx, 0x20 );
             return;
         }
     }
-    func_80079FA8( ctx, rec->entries[0].move.pos );
+    Btl_PlaceLight( ctx, rec->entries[0].move.pos );
 }

@@ -34,7 +34,7 @@ s32 func_80078E6C( btlUnit_t *unit, s32 again )
 
     if ( again == 0 ) {
         for ( i = 0; i < 8; i++ ) {
-            func_80078DB0( i, 8, 7, 1 );
+            Btl_NewLineSet( i, 8, 7, 1 );
         }
         D_800D2A80 = 0;
     }
@@ -69,7 +69,7 @@ s32 func_80078E6C( btlUnit_t *unit, s32 again )
         }
     }
     if ( ++D_800D2A80 >= 13 ) {
-        func_80078D84();
+        Btl_FreeLineSets();
         running = 0;
     }
     return running;
@@ -93,7 +93,7 @@ void func_80079158( s32 step )
     part = btlLineSets;
     switch ( step ) {
     case 0:
-        part = func_80078DB0( 0, 256, 9, 1 );
+        part = Btl_NewLineSet( 0, 256, 9, 1 );
         // fall through
     case 1:
         line = part->lines;
@@ -122,12 +122,12 @@ void func_80079158( s32 step )
 
 /*
 ================
-func_80079324
+Btl_StopCamera
 
 Stops the moves of ctx->unk_7024 in mask (bit i: move i)
 ================
 */
-void func_80079324( btlCtx_t *ctx, s32 mask )
+void Btl_StopCamera( btlCtx_t *ctx, s32 mask )
 {
     if ( mask & 1 ) {
         ctx->cam.handler[0] = 0;
@@ -152,7 +152,7 @@ void func_80079324( btlCtx_t *ctx, s32 mask )
 // first, unk_A > 0: none removes the slot. EU (cdk) has the same 72-byte frame as ours, so US's source differs here
 /*
 ================
-func_80079348
+Btl_PlaceCamera
 
 Places the two moves of ctx->unk_7024 (handler 4, 16 frames) for the camera setting
 gameSettings.unk_1: below 2 handler 1 for both; 2 a side view, each at its start's distance
@@ -160,7 +160,7 @@ gameSettings.unk_1: below 2 handler 1 for both; 2 a side view, each at its start
 or 0xA0 shifted by 100; above, a view from the front. The places are kept in D_8012D760
 ================
 */
-void func_80079348( btlCtx_t *ctx )
+void Btl_PlaceCamera( btlCtx_t *ctx )
 {
     btlGroup_t          *group;
     VECTOR              to0;
@@ -228,7 +228,7 @@ void func_80079348( btlCtx_t *ctx )
     D_8012D760[1] = to1;
 }
 #else
-INCLUDE_ASM("asm/main/nonmatchings/6824C", func_80079348);
+INCLUDE_ASM("asm/main/nonmatchings/6824C", Btl_PlaceCamera);
 #endif
 
 /*
@@ -381,12 +381,12 @@ void func_80079AD0( btlCtx_t *ctx, VECTOR *pos, s32 frames, s32 keepHeight,
 
 /*
 ================
-func_80079BE8
+Btl_CamFollowUnit
 
 Makes move 1 of ctx->unk_7024 follow unit (handler 5)
 ================
 */
-void func_80079BE8( btlCtx_t *ctx, btlUnit_t *unit )
+void Btl_CamFollowUnit( btlCtx_t *ctx, btlUnit_t *unit )
 {
     ctx->cam.follow[1] = unit;
     ctx->cam.handler[1] = 5;
@@ -433,13 +433,13 @@ void func_80079BF8( btlCtx_t *ctx, btlUnit_t *unit, s32 frames )
 
 /*
 ================
-func_80079DE0
+Btl_CamLookAt
 
 Runs move 1 of ctx->unk_7024 (handler 4) over frames to pos; with direct 0 through
 Btl_SetMoveTo, else pos as it is
 ================
 */
-void func_80079DE0( btlCtx_t *ctx, VECTOR *pos, s32 frames, s32 direct )
+void Btl_CamLookAt( btlCtx_t *ctx, VECTOR *pos, s32 frames, s32 direct )
 {
     if ( direct == 0 ) {
         // BUG: passes the address of the parameter pos, not pos
@@ -455,13 +455,13 @@ void func_80079DE0( btlCtx_t *ctx, VECTOR *pos, s32 frames, s32 direct )
 
 /*
 ================
-func_80079E64
+Btl_CamOrbit
 
 Move 0 of ctx->unk_7024 circles move 1 (handler 5) from where it is, turning by step a frame:
 a full turn in 0x1000 / |step| frames, or 16 without a step
 ================
 */
-void func_80079E64( btlCtx_t *ctx, s32 step )
+void Btl_CamOrbit( btlCtx_t *ctx, s32 step )
 {
     s32 radius;
     s32 angle;
@@ -489,36 +489,36 @@ void func_80079E64( btlCtx_t *ctx, s32 step )
 
 /*
 ================
-func_80079FA8
+Btl_PlaceLight
 
 Puts the move of ctx->unk_6EE4 at pos
 ================
 */
-void func_80079FA8( btlCtx_t *ctx, VECTOR pos )
+void Btl_PlaceLight( btlCtx_t *ctx, VECTOR pos )
 {
     ctx->light.move.pos = pos;
 }
 
 /*
 ================
-func_80079FDC
+Btl_StopLight
 
 Stops the move of ctx->unk_6EE4
 ================
 */
-void func_80079FDC( btlCtx_t *ctx )
+void Btl_StopLight( btlCtx_t *ctx )
 {
     ctx->light.handler = 0;
 }
 
 /*
 ================
-func_80079FE4
+Btl_ReturnLight
 
 Runs the move of ctx->unk_6EE4 with handler 1 over frames
 ================
 */
-void func_80079FE4( btlCtx_t *ctx, s32 frames )
+void Btl_ReturnLight( btlCtx_t *ctx, s32 frames )
 {
     ctx->light.handler = 1;
     ctx->light.move.frames = frames;
@@ -527,13 +527,13 @@ void func_80079FE4( btlCtx_t *ctx, s32 frames )
 
 /*
 ================
-func_80079FF8
+Btl_OrbitLight
 
 The move of ctx->unk_6EE4 circles from at the height of to (handler 3), from where to is,
 turning by step a frame: a full turn in 0x1000 / |step| frames, or 16 without a step
 ================
 */
-void func_80079FF8( btlCtx_t *ctx, s32 step, VECTOR from, VECTOR to )
+void Btl_OrbitLight( btlCtx_t *ctx, s32 step, VECTOR from, VECTOR to )
 {
     s32 radius;
     s32 angle;
@@ -560,12 +560,12 @@ void func_80079FF8( btlCtx_t *ctx, s32 step, VECTOR from, VECTOR to )
 
 /*
 ================
-func_8007A148
+Btl_MoveLight
 
 Runs the move of ctx->unk_6EE4 from from to to over frames (handler 2)
 ================
 */
-void func_8007A148( btlCtx_t *ctx, VECTOR *from, VECTOR *to,
+void Btl_MoveLight( btlCtx_t *ctx, VECTOR *from, VECTOR *to,
                     s32 frames )
 {
     ctx->light.move.from = *from;
@@ -578,12 +578,12 @@ void func_8007A148( btlCtx_t *ctx, VECTOR *from, VECTOR *to,
 
 /*
 ================
-func_8007A1A0
+Btl_CamEyeStop
 
 Handler 0 of move 0: ends it
 ================
 */
-s32 func_8007A1A0( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
+s32 Btl_CamEyeStop( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 {
     cam->flags &= ~1;
     cam->lastHandler[idx] = cam->handler[idx];
@@ -592,12 +592,12 @@ s32 func_8007A1A0( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 
 /*
 ================
-func_8007A1CC
+Btl_CamEyeHome
 
 Handler 1 of move 0: from where it is back to cam->unk_4 in 16 frames
 ================
 */
-s32 func_8007A1CC( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
+s32 Btl_CamEyeHome( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 {
     if ( cam->handler[idx] != cam->lastHandler[idx] ) {
         cam->moves[idx].from = cam->moves[idx].pos;
@@ -613,13 +613,13 @@ s32 func_8007A1CC( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 
 /*
 ================
-func_8007A294
+Btl_CamEyeSetHome
 
 Handlers 2 and 3 of move 0: puts it at cam->unk_4 (handler 3 at D_8012D760 when
 gameSettings.unk_1 is 2 or more)
 ================
 */
-s32 func_8007A294( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
+s32 Btl_CamEyeSetHome( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 {
     btlMove_t *move;
 
@@ -639,12 +639,12 @@ s32 func_8007A294( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 
 /*
 ================
-func_8007A3AC
+Btl_CamEyeMove
 
 Handler 4 of move 0: starts from where it is, then steps it (Btl_EaseMove when unk_8 is set)
 ================
 */
-s32 func_8007A3AC( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
+s32 Btl_CamEyeMove( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 {
     s32 running;
 
@@ -666,13 +666,13 @@ s32 func_8007A3AC( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 
 /*
 ================
-func_8007A484
+Btl_CamEyeCircle
 
 Handler 5 of move 0: circles unk_C, radius unk_1C.unk_0 at angle unk_1C.unk_4, both stepped
 (by unk_4 and unk_8) for unk_0 frames
 ================
 */
-s32 func_8007A484( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
+s32 Btl_CamEyeCircle( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 {
     btlMove_t *move;
 
@@ -697,13 +697,13 @@ s32 func_8007A484( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 
 /*
 ================
-func_8007A5B8
+Btl_CamEyeSpiral
 
 Handler 6 of move 0: circles unk_C like handler 5, the radius growing by unk_1C.unk_8, and
 falls until unk_2C.unk_4 is -0x7D000
 ================
 */
-s32 func_8007A5B8( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
+s32 Btl_CamEyeSpiral( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 {
     btlMove_t *move;
 
@@ -729,12 +729,12 @@ s32 func_8007A5B8( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 
 /*
 ================
-func_8007A6F4
+Btl_CamEyeIdle
 
 The last handler of move 0: does nothing
 ================
 */
-s32 func_8007A6F4( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
+s32 Btl_CamEyeIdle( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 {
     if ( cam->handler[idx] != cam->lastHandler[idx] ) {
         cam->lastHandler[idx] = cam->handler[idx];
@@ -744,13 +744,13 @@ s32 func_8007A6F4( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 
 /*
 ================
-func_8007A728
+Btl_RunCamEye
 
 Runs the handler of move 0 of cam (ctx->unk_7024); with gameSettings.unk_1 set, states from 12 on
 but 16 take handler 3
 ================
 */
-void func_8007A728( btlCtx_t *ctx, btlCam_t *cam )
+void Btl_RunCamEye( btlCtx_t *ctx, btlCam_t *cam )
 {
     cam->flags |= 1;
     if ( gameSettings.unk_1 != 0 && ctx->state >= 12 && ctx->state != 16 ) {
@@ -762,12 +762,12 @@ void func_8007A728( btlCtx_t *ctx, btlCam_t *cam )
 
 /*
 ================
-func_8007A7B8
+Btl_CamAtStop
 
 Handler 0 of move 1: ends it
 ================
 */
-s32 func_8007A7B8( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
+s32 Btl_CamAtStop( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 {
     cam->flags &= ~2;
     cam->lastHandler[idx] = cam->handler[idx];
@@ -776,12 +776,12 @@ s32 func_8007A7B8( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 
 /*
 ================
-func_8007A7E4
+Btl_CamAtHome
 
 Handler 1 of move 1: from where it is back to cam->unk_4 in 16 frames
 ================
 */
-s32 func_8007A7E4( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
+s32 Btl_CamAtHome( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 {
     if ( cam->handler[idx] != cam->lastHandler[idx] ) {
         cam->moves[idx].from = cam->moves[idx].pos;
@@ -797,13 +797,13 @@ s32 func_8007A7E4( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 
 /*
 ================
-func_8007A8AC
+Btl_CamAtSetHome
 
 Handlers 2 and 3 of move 1: puts it at cam->unk_4 (handler 3 at D_8012D760 when
 gameSettings.unk_1 is 2 or more)
 ================
 */
-s32 func_8007A8AC( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
+s32 Btl_CamAtSetHome( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 {
     btlMove_t *move;
 
@@ -823,12 +823,12 @@ s32 func_8007A8AC( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 
 /*
 ================
-func_8007A9C4
+Btl_CamAtMove
 
 Handler 4 of move 1: starts from where it is, then steps it (Btl_EaseMove when unk_8 is set)
 ================
 */
-s32 func_8007A9C4( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
+s32 Btl_CamAtMove( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 {
     s32 running;
 
@@ -850,13 +850,13 @@ s32 func_8007A9C4( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 
 /*
 ================
-func_8007AA9C
+Btl_CamAtUnitMid
 
 Handler 5 of move 1: puts it halfway between unk_1C and unk_2C of the move of the unit it
 follows, the latter plus the unit's unk_168
 ================
 */
-s32 func_8007AA9C( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
+s32 Btl_CamAtUnitMid( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 {
     btlUnit_t           *unit;
     btlMove_t    move;
@@ -875,12 +875,12 @@ s32 func_8007AA9C( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 
 /*
 ================
-func_8007ABA8
+Btl_CamAtUnit
 
 Handler 6 of move 1: takes the move of the unit it follows, plus the unit's unk_178
 ================
 */
-s32 func_8007ABA8( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
+s32 Btl_CamAtUnit( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 {
     btlUnit_t *unit;
 
@@ -896,10 +896,10 @@ s32 func_8007ABA8( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 
 /*
 ================
-func_8007AC70
+Btl_CamAtIdle
 ================
 */
-s32 func_8007AC70( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
+s32 Btl_CamAtIdle( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 {
     if ( cam->handler[idx] != cam->lastHandler[idx] ) {
         cam->lastHandler[idx] = cam->handler[idx];
@@ -910,13 +910,13 @@ s32 func_8007AC70( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 
 /*
 ================
-func_8007ACB0
+Btl_RunCamAt
 
 Runs the handler of move 1 of cam (ctx->unk_7024); with gameSettings.unk_1 set, states from 12 on
 but 16 take handler 3
 ================
 */
-void func_8007ACB0( btlCtx_t *ctx, btlCam_t *cam )
+void Btl_RunCamAt( btlCtx_t *ctx, btlCam_t *cam )
 {
     cam->flags |= 2;
     if ( gameSettings.unk_1 != 0 && ctx->state >= 12 && ctx->state != 16 ) {
@@ -928,12 +928,12 @@ void func_8007ACB0( btlCtx_t *ctx, btlCam_t *cam )
 
 /*
 ================
-func_8007AD40
+Btl_LightStop
 
 Handler 0 of the move of ctx->unk_6EE4: ends it
 ================
 */
-s32 func_8007AD40( btlCtx_t *ctx, btlLight_t *obj )
+s32 Btl_LightStop( btlCtx_t *ctx, btlLight_t *obj )
 {
     obj->flags &= ~1;
     obj->lastHandler = obj->handler;
@@ -942,12 +942,12 @@ s32 func_8007AD40( btlCtx_t *ctx, btlLight_t *obj )
 
 /*
 ================
-func_8007AD60
+Btl_LightHome
 
 Handler 1: from where it is back to obj->unk_4, in 32 frames unless they are set
 ================
 */
-s32 func_8007AD60( btlCtx_t *ctx, btlLight_t *obj )
+s32 Btl_LightHome( btlCtx_t *ctx, btlLight_t *obj )
 {
     if ( obj->handler != obj->lastHandler ) {
         obj->move.from = obj->move.pos;
@@ -965,12 +965,12 @@ s32 func_8007AD60( btlCtx_t *ctx, btlLight_t *obj )
 
 /*
 ================
-func_8007AE00
+Btl_LightMove
 
 Handler 2: starts from where it is, then steps it (Btl_EaseMove when unk_8 is set)
 ================
 */
-s32 func_8007AE00( btlCtx_t *ctx, btlLight_t *obj )
+s32 Btl_LightMove( btlCtx_t *ctx, btlLight_t *obj )
 {
     s32 running;
 
@@ -992,12 +992,12 @@ s32 func_8007AE00( btlCtx_t *ctx, btlLight_t *obj )
 
 /*
 ================
-func_8007AE9C
+Btl_LightCircle
 
-Handler 3: circles unk_C like func_8007A484, the radius fixed
+Handler 3: circles unk_C like Btl_CamEyeCircle, the radius fixed
 ================
 */
-s32 func_8007AE9C( btlCtx_t *ctx, btlLight_t *obj )
+s32 Btl_LightCircle( btlCtx_t *ctx, btlLight_t *obj )
 {
     btlMove_t *move;
 
@@ -1020,10 +1020,10 @@ s32 func_8007AE9C( btlCtx_t *ctx, btlLight_t *obj )
 
 /*
 ================
-func_8007AF90
+Btl_LightIdle
 ================
 */
-s32 func_8007AF90( btlCtx_t *ctx, btlLight_t *obj )
+s32 Btl_LightIdle( btlCtx_t *ctx, btlLight_t *obj )
 {
     if ( obj->handler != obj->lastHandler ) {
         obj->lastHandler = obj->handler;
@@ -1033,12 +1033,12 @@ s32 func_8007AF90( btlCtx_t *ctx, btlLight_t *obj )
 
 /*
 ================
-func_8007AFBC
+Btl_RunLight
 
 Runs the handler of obj (ctx->unk_6EE4)
 ================
 */
-void func_8007AFBC( btlCtx_t *ctx, btlLight_t *obj )
+void Btl_RunLight( btlCtx_t *ctx, btlLight_t *obj )
 {
     obj->flags |= 1;
     lightHandlers[obj->handler]( ctx, obj );
@@ -1046,18 +1046,18 @@ void func_8007AFBC( btlCtx_t *ctx, btlLight_t *obj )
 
 /*
 ================
-func_8007B000
+Btl_ShakeCamera
 
-The shake of ctx->unk_7024 (flag 0x4): from func_800678BC's place, a random step of up to half
+The shake of ctx->unk_7024 (flag 0x4): from Btl_ResetScreen's place, a random step of up to half
 its size each way, for unk_7024.unk_F4 frames, the size shrinking by one a frame
 ================
 */
-void func_8007B000( btlCtx_t *ctx )
+void Btl_ShakeCamera( btlCtx_t *ctx )
 {
     s32 half;
 
     if ( ctx->cam.flags & 4 ) {
-        func_800678BC( ctx );
+        Btl_ResetScreen( ctx );
         if ( ctx->cam.shakeFrames >= 2 ) {
             half = ctx->cam.shakeSize / 2;
             if ( half > 0 ) {
@@ -1392,12 +1392,12 @@ void func_8007BCB8( btlCtx_t *ctx, btlUnit_t *unit, s32 frames )
 
 /*
 ================
-func_8007BD28
+Btl_IsCameraMoving
 
 Nonzero while a move of ctx->unk_7024 runs
 ================
 */
-inline s32 func_8007BD28( btlCtx_t *ctx )
+inline s32 Btl_IsCameraMoving( btlCtx_t *ctx )
 {
     return ctx->cam.flags & 3;
 }
@@ -1437,11 +1437,11 @@ s32 func_8007BD78( btlCtx_t *ctx, btlUnit_t *unit )
     switch ( D_800D2FDC ) {
     case 0:
         D_800D2FDC = 1;
-        func_80079BE8( ctx, unit );
+        Btl_CamFollowUnit( ctx, unit );
         func_80079AA8( ctx, &unit->move.to, 32 );
         break;
     case 1:
-        func_80079324( ctx, 2 );
+        Btl_StopCamera( ctx, 2 );
         break;
     }
     // R36: falls off its end, like retail (implicit int)
@@ -1467,7 +1467,7 @@ s32 func_8007BE14( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     case 1:
         if ( !( ctx->cam.flags & 3 ) ) {
             D_800D2FDC = 2;
-            func_80079324( ctx, 3 );
+            Btl_StopCamera( ctx, 3 );
         }
         break;
     case 2:         // done
@@ -1494,7 +1494,7 @@ s32 func_8007BEAC( btlCtx_t *ctx, btlUnit_t *unit )
         func_8007B4A8( ctx, unit, 1 );
         break;
     case 1:
-        func_80079324( ctx, 2 );
+        Btl_StopCamera( ctx, 2 );
         break;
     }
     // R36: falls off its end, like retail (implicit int)
@@ -1516,11 +1516,11 @@ s32 func_8007BF20( btlCtx_t *ctx, btlUnit_t *unit )
     switch ( D_800D2FDC ) {
     case 0:
         D_800D2FDC = 1;
-        func_80079BE8( ctx, unit );
+        Btl_CamFollowUnit( ctx, unit );
         func_80079AD0( ctx, &unit->move.to, 16, 0, 6 );
         break;
     case 1:
-        func_80079324( ctx, 2 );
+        Btl_StopCamera( ctx, 2 );
         break;
     }
     // R36: falls off its end, like retail (implicit int)
@@ -1541,11 +1541,11 @@ s32 func_8007BFCC( btlCtx_t *ctx, btlUnit_t *unit )
     switch ( D_800D2FDC ) {
     case 0:
         D_800D2FDC = 1;
-        func_80079BE8( ctx, unit );
+        Btl_CamFollowUnit( ctx, unit );
         func_8007B744( ctx, unit, 1 );
         break;
     case 1:
-        func_80079324( ctx, 3 );
+        Btl_StopCamera( ctx, 3 );
         break;
     }
     // R36: falls off its end, like retail (implicit int)
@@ -1674,7 +1674,7 @@ s32 func_8007C504( btlCtx_t *ctx, btlUnit_t *unit )
     }
     if ( D_800D2FDC == 0 ) {
         D_800D2FDC = 1;
-        func_80079324( ctx, 3 );
+        Btl_StopCamera( ctx, 3 );
     }
     // R36: falls off its end, like retail (implicit int)
 }
@@ -1892,13 +1892,13 @@ void func_8007CD08( btlCtx_t *ctx, VECTOR pos, s32 again )
 
 /*
 ================
-func_8007CF18
+Btl_PickCamShot
 
 Draws the kind (D_800D2E74) from row row of D_800C93A8, the percent chance of each, and starts
 it: kind 0 runs unit's move through func_8007B138, over the mean of the two unk_104 / 10
 ================
 */
-void func_8007CF18( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
+void Btl_PickCamShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
                     s32 row )
 {
     u8  *chance;
@@ -1960,7 +1960,7 @@ func_8007D11C
 */
 void func_8007D11C( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    func_8007CF18( ctx, unit, unit, 0 );
+    Btl_PickCamShot( ctx, unit, unit, 0 );
 }
 
 /*
@@ -1979,7 +1979,7 @@ void func_8007D140( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     if ( target->def->unk_88 & 0x8000 ) {
         kind += 2;
     }
-    func_8007CF18( ctx, unit, target, kind + 1 );
+    Btl_PickCamShot( ctx, unit, target, kind + 1 );
 }
 
 /*
@@ -1989,7 +1989,7 @@ func_8007D184
 */
 void func_8007D184( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    func_8007CF18( ctx, unit, target, ( target->def->unk_88 >> 15 ) + 5 );
+    Btl_PickCamShot( ctx, unit, target, ( target->def->unk_88 >> 15 ) + 5 );
 }
 
 /*
@@ -2060,7 +2060,7 @@ s32 func_8007D3AC( btlCtx_t *ctx )
 
     result = 0;
     if ( D_800D2E74 == 12 ) {
-        result = func_8007BD28( ctx ) == 0;
+        result = Btl_IsCameraMoving( ctx ) == 0;
     }
     return result;
 }
@@ -2080,7 +2080,7 @@ void func_8007D3D8( btlCtx_t *ctx, btlUnit_t *unit )
     s32 kind;
     s32 dist;
 
-    kind = func_8006C0D8( weights, 2, 32 );
+    kind = Btl_PickWeighted( weights, 2, 32 );
     if ( unit->cmd->action == 6 || unit->cmd->action == 7 ) {
         kind = 1;
     }

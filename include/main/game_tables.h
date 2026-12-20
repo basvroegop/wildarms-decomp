@@ -106,7 +106,7 @@ typedef struct {
     u16 unk_4_7 : 1;
     u8  unk_5;                  /* copied to the unit's unk_10E (func_80070B78) */
     u8  unk_6;                  /* 8CCB8 stores it in unk_24[3] or unk_24[4] */
-    u8  unk_7;                  /* a chance out of 100 (func_8006C054, func_8009E164) */
+    u8  unk_7;                  /* a chance out of 100 (Btl_Chance, func_8009E164) */
     u8  unk_8;                  /* (func_8009E090) */
     u8  unk_9[0x3];
 } UnkEntry_80016460;

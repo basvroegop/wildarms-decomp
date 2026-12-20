@@ -25,7 +25,7 @@ extern unk80104F00_t    D_80104F00;
 extern s32              D_800D3014;
 extern volatile s32     D_800D3024;         // VSync mode of the main loop; volatile: see below
 // volatile: re-read after its own store (func_8006C638), reloaded on each pass of a wait loop
-// (func_800784E4), stored ahead of the volatile D_800D300C (func_8002298C)
+// (Btl_DrawAnimObjs), stored ahead of the volatile D_800D300C (func_8002298C)
 // The field view's size in pixels (33EE8's Fld_SetViewSize: FLD_VIEW_COLS x FLD_VIEW_ROWS tiles,
 // 320 x 224, or FLD_VIEW_COLS_LARGE x FLD_VIEW_ROWS_LARGE, 400 x 320). The camera keeps the party
 // leader at its centre: a layer's scroll is the leader's place less half of it (Fld_PlaceLayer),

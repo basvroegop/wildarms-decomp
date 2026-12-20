@@ -148,7 +148,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 6:
         if ( !func_8002DCCC() ) {
             func_800889E8( ctx, 0, 6 );
-            func_80079FE4( ctx, 1 );
+            Btl_ReturnLight( ctx, 1 );
             done = 1;
         }
         break;
@@ -383,7 +383,7 @@ s32 func_8017C97C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
 func_8017CC58
 
 Effect handler. Step 1: the record moves on and each entry with a model turns it on
-(func_80078A7C, flag 0x1) at its place, turned half a turn (0x800) about y, at size 0x1000 (0x2000
+(Btl_SetModel, flag 0x1) at its place, turned half a turn (0x800) about y, at size 0x1000 (0x2000
 for kind D_8017DA80), and for that kind grey 0x80 (flag 0x8); the colour D_8017DA84 starts at
 0x1000. Step 2: an entry counts down its delay unk_4.unk_8; then it steps its move and grows by
 0x100 a frame; once its frames run out its model goes, for kind D_8017DA80 only after fading by 8
@@ -412,7 +412,7 @@ s32 func_8017CC58( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 move = &entry->move;
                 Btl_PlaceView( move, &model->view );
@@ -541,7 +541,7 @@ void func_8017D100( btlCtx_t *ctx, btlEffect_t *rec )
         pos = rec->entries[0].move.pos;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 if ( entry->move.left >= 0 ) {
                     model->flags |= 0x4;
@@ -634,7 +634,7 @@ s32 func_8017D518( btlCtx_t *ctx, btlUnit_t *unit )
 func_8017D630
 
 Effect handler. Step 1: the record moves on and each entry with a model turns it on
-(func_80078A7C, flag 0x1) at its place at scale 0, green 8, and gives the entry the record's
+(Btl_SetModel, flag 0x1) at its place at scale 0, green 8, and gives the entry the record's
 unk_6 as its count. Steps 2 and 3: each model turns by unk_4.unk_8 and grows (0x2AA wide,
 0x200 high); its count moves by unk_6. In step 2 its lit colours move by unk_6 too, and a
 count reaching 0x80 holds them at 0x80; in step 3 the model shrinks in height by 0x400 and
@@ -663,7 +663,7 @@ s32 func_8017D630( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 move = &entry->move;
                 model->flags |= 0x1;
                 Btl_PlaceView( move, &model->view );

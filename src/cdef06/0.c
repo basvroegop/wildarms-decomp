@@ -290,8 +290,8 @@ void func_8017C798( btlCtx_t *ctx, btlEffect_t *rec )
         }
         func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
         func_80088870( ctx, 0x40, 0x40, 0x40, 0, 0, 4 );
-        func_80079FDC( ctx );
-        func_80079FA8( ctx, rec->entries[0].move.pos );
+        Btl_StopLight( ctx );
+        Btl_PlaceLight( ctx, rec->entries[0].move.pos );
     } else {
         entry = rec->entries;
         pick = rand() % rec->count;
@@ -325,13 +325,13 @@ void func_8017C798( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         if ( live ) {
-            func_80079FA8( ctx, rec->entries[rec->count - live].move.pos );
+            Btl_PlaceLight( ctx, rec->entries[rec->count - live].move.pos );
         } else {
             rec->step = 0;
             D_800D3034--;
             func_800A189C( rec );
             func_800889E8( ctx, 0x20, 6 );
-            func_80079FE4( ctx, 0x20 );
+            Btl_ReturnLight( ctx, 0x20 );
         }
     }
 }
@@ -448,7 +448,7 @@ s32 func_8017CB60( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017CF60
 
 Effect handler. Step 1, after the record's delay: the record moves on; an entry with a model
-turns it on (func_80078A7C, flag 0x1) and places it, one with an object shows it (kind unk_1, 1)
+turns it on (Btl_SetModel, flag 0x1) and places it, one with an object shows it (kind unk_1, 1)
 at the record's D_8012D3F0 size unk_C and moves it from its place to a random point up to 7
 units off on each axis, times the entry's number, in 12..43 frames; the light D_8017DE54 starts
 at 0x20 and the camera looks at the first entry's start (at height 0). Step 2: the models go
@@ -483,7 +483,7 @@ void func_8017CF60( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( entry->flags & 0x1 ) {
                 if ( func_800A1778( entry, &model, &obj ) ) {
-                    func_80078A7C( entry->unk_2, entry->unk_1 );
+                    Btl_SetModel( entry->unk_2, entry->unk_1 );
                     model->flags |= 0x1;
                     Btl_PlaceView( &entry->move, &model->view );
                 } else {
@@ -529,10 +529,10 @@ void func_8017CF60( btlCtx_t *ctx, btlEffect_t *rec )
         D_8017DE54.r = D_8017DE54.g = D_8017DE54.b = 0x20;
         func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
         func_80088870( ctx, D_8017DE54.r, D_8017DE54.g, D_8017DE54.b, 0, 0, 4 );
-        func_80079FDC( ctx );
+        Btl_StopLight( ctx );
         pos = rec->entries[0].move.to;
         pos.vy = 0;
-        func_80079FA8( ctx, pos );
+        Btl_PlaceLight( ctx, pos );
     } else {
         // RULE-EXCEPTION: R30, n is the scatter offset in step 1 and the count of what is
         // left here: retail keeps both in one saved register
@@ -576,13 +576,13 @@ void func_8017CF60( btlCtx_t *ctx, btlEffect_t *rec )
             }
             pos = rec->entries[0].move.to;
             pos.vy = 0;
-            func_80079FA8( ctx, pos );
+            Btl_PlaceLight( ctx, pos );
         } else {
             rec->step = 0;
             if ( --D_800D3034 <= 0 ) {
                 D_800D3034 = 0;
                 func_800889E8( ctx, 0x20, 6 );
-                func_80079FE4( ctx, 0x20 );
+                Btl_ReturnLight( ctx, 0x20 );
             }
         }
     }
@@ -666,9 +666,9 @@ void func_8017D4F0( btlCtx_t *ctx, btlEffect_t *rec )
         func_80088728( ctx, 0x20, 0x20, 0x20, 0x20, 0 );
         func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
         func_80088870( ctx, 0x20, 0x20, 0x20, 0, 0, 4 );
-        func_80079FDC( ctx );
+        Btl_StopLight( ctx );
         pos = rec->entries[0].move.to;
-        func_80079FA8( ctx, pos );
+        Btl_PlaceLight( ctx, pos );
         func_80088B88( ctx, func_80071C04( unit ), 5, func_80071BF8( unit ) );
         break;
     case 2:
@@ -701,7 +701,7 @@ void func_8017D4F0( btlCtx_t *ctx, btlEffect_t *rec )
             D_800D3034--;
             func_80088B88( ctx, func_80071C04( unit ), 0, func_80071BF8( unit ) );
             func_800889E8( ctx, 0x20, 6 );
-            func_80079FE4( ctx, 0x20 );
+            Btl_ReturnLight( ctx, 0x20 );
             func_800887AC( ctx, 0x20 );
         }
         break;

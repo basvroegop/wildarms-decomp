@@ -115,7 +115,7 @@ void func_80087A74( btlCtx_t *ctx, btlEffect_t *rec, s32 flag )
                 }
             }
             if ( func_800A1778( entry, &model, &obj ) ) {
-                func_80078A7C( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 Btl_PlaceView( &entry->move, &model->view );
             } else {
@@ -209,7 +209,7 @@ void func_80087DE8( btlCtx_t *ctx, btlEffect_t *rec )
     if ( rec->step == 1 ) {
         rec->step++;
         func_800A1778( &rec->entries[0], &model, &obj );
-        func_80078A7C( rec->entries[0].unk_2, rec->entries[0].unk_1 );
+        Btl_SetModel( rec->entries[0].unk_2, rec->entries[0].unk_1 );
         model->flags |= 0x1;
         Btl_PlaceView( &rec->entries[0].move, &model->view );
     } else {
@@ -1258,7 +1258,7 @@ s32 func_8008A158( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
 ================
 func_8008A320
 
-Effect command (D_800C966C): once the battle is ready (func_8007BD28) moves the unit towards the
+Effect command (D_800C966C): once the battle is ready (Btl_IsCameraMoving) moves the unit towards the
 target and starts its animation; at frame D_800C965C[0] of the record starts the unit's move
 along unk_194 for the frames up to D_800C965C[1] (half again) and the overlay's effect
 func_8017CE20; at frame [1] the overlay's func_8017CEB0 on the target and func_8017CFD0; at
@@ -1277,7 +1277,7 @@ s32 func_8008A320( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
     done = 0;
     switch ( unit->step ) {
     case 0:
-        if ( func_8007BD28( ctx ) == 0 ) {
+        if ( Btl_IsCameraMoving( ctx ) == 0 ) {
             unit->step++;
             Btl_ShortenMove( &unit->move, unit->unk_104 + target->unk_104 );
             func_8006DCA0( ctx, unit->objId, 11, 4 );
@@ -1381,7 +1381,7 @@ s32 func_8008A738( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
     ret = 0;
     switch ( unit->step ) {
     case 0:
-        if ( !func_8007BD28( ctx ) ) {
+        if ( !Btl_IsCameraMoving( ctx ) ) {
             unit->step++;
             func_8006DCA0( ctx, unit->objId, 1, 4 );
         }
@@ -1435,7 +1435,7 @@ s32 func_8008A738( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             D_800D3034 = 0;
             func_800887AC( ctx, 8 );
             func_800889E8( ctx, 8, 6 );
-            func_80079FE4( ctx, 0x20 );
+            Btl_ReturnLight( ctx, 0x20 );
             func_8007001C( ctx, unit );
             ret = 2;
         }
@@ -1463,7 +1463,7 @@ s32 func_8008AA74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
     ret = 0;
     switch ( unit->step ) {
     case 0:
-        if ( !func_8007BD28( ctx ) ) {
+        if ( !Btl_IsCameraMoving( ctx ) ) {
             unit->step++;
             func_80079BF8( ctx, unit, 0x40 );
             func_8017CFC8( ctx, unit );
@@ -1518,7 +1518,7 @@ s32 func_8008AA74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         if ( obj->anim.flags & 0x1 ) {
             func_800887AC( ctx, 8 );
             func_800889E8( ctx, 8, 6 );
-            func_80079FE4( ctx, 0x20 );
+            Btl_ReturnLight( ctx, 0x20 );
             unit->step++;
         }
         break;
@@ -1536,7 +1536,7 @@ s32 func_8008AA74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
 ================
 func_8008AE00
 
-Effect command (D_800C976C): waits for func_8007BD28, then for the record's bit 0x1 of unk_A38.unk_C
+Effect command (D_800C976C): waits for Btl_IsCameraMoving, then for the record's bit 0x1 of unk_A38.unk_C
 to run func_8017D214 on the target, then for the frame counter to end it
 ================
 */
@@ -1550,7 +1550,7 @@ s32 func_8008AE00( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
     done = 0;
     switch ( unit->step ) {
     case 0:
-        if ( !func_8007BD28( ctx ) ) {
+        if ( !Btl_IsCameraMoving( ctx ) ) {
             unit->step++;
             func_8006DCA0( ctx, unit->objId, 8, 4 );
         }
@@ -1570,7 +1570,7 @@ s32 func_8008AE00( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             func_8007001C( ctx, unit );
             func_800887AC( ctx, 8 );
             func_800889E8( ctx, 8, 6 );
-            func_80079FE4( ctx, 0x20 );
+            Btl_ReturnLight( ctx, 0x20 );
             done = 1;
         }
         break;
@@ -1602,7 +1602,7 @@ s32 func_8008AF94( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
     ret = 0;
     switch ( unit->step ) {
     case 0:
-        if ( !func_8007BD28( ctx ) ) {
+        if ( !Btl_IsCameraMoving( ctx ) ) {
             unit->step++;
             if ( !( flags & 0x8 ) ) {
                 func_8006DCA0( ctx, unit->objId, 10, 4 );
@@ -1685,7 +1685,7 @@ s32 func_8008AF94( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             obj->anim.flags &= ~0x1;
             func_800887AC( ctx, 8 );
             func_800889E8( ctx, 8, 6 );
-            func_80079FE4( ctx, 0x20 );
+            Btl_ReturnLight( ctx, 0x20 );
             unit->step++;
         }
         break;
@@ -1739,7 +1739,7 @@ s32 func_8008B468( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
     target = &ctx->groups.group[group].unit[slot];
     switch ( unit->step ) {
     case 0:
-        if ( !func_8007BD28( ctx ) ) {
+        if ( !Btl_IsCameraMoving( ctx ) ) {
             if ( flags & 0x80 ) {
                 func_8007BEAC( ctx, unit );
                 func_8007BF20( ctx, unit );
@@ -1889,7 +1889,7 @@ s32 func_8008B468( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             obj->anim.flags &= ~0x1;
             func_800887AC( ctx, 8 );
             func_800889E8( ctx, 8, 6 );
-            func_80079FE4( ctx, 0x20 );
+            Btl_ReturnLight( ctx, 0x20 );
             unit->step++;
         }
         break;

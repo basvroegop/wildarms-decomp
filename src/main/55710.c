@@ -191,13 +191,13 @@ void func_8006656C( u_long *ot, s32 buf )
 
 // .sdata (after func_8006656C, whose literal "%d" comes first) and .data
 s32 D_800D2744 = 0;
-// copied whole into the context by func_800678EC (still asm; named objects or the initializers
+// copied whole into the context by Btl_InitCtx (still asm; named objects or the initializers
 // of its locals, open): a colour and a GPU code, in the order of the CVECTOR fields
 CVECTOR D_800D2748 = { 0xFF, 0xFF, 0xFF, 0x00 };
 CVECTOR D_800D274C = { 0xFF, 0xFF, 0xFF, 0x34 };
 CVECTOR D_800D2750 = { 0xFF, 0xFF, 0xFF, 0x30 };
 SVECTOR D_800D2754 = { 0 };
-// the colour func_80067F00 copies whole into ctx->unk_6EE4.unk_BC
+// the colour Btl_InitLight copies whole into ctx->unk_6EE4.unk_BC
 CVECTOR D_800D275C = { 0x40, 0x40, 0x40, 0x00 };
 // the file tables of the six kinds of func_8006760C, at fixed addresses
 u_long **D_800D2760 = (u_long **)0x80183000;
@@ -218,7 +218,7 @@ UnkBar_80066330 D_800C8B2C[8] = {
     { 0xE0, 0xE2, 0x00, 0x00, 0xFF },
     { 0x00, 0x00, 0x00, 0x00, 0xFF },
 };
-// copied whole into the context by func_800678EC and func_80067F00
+// copied whole into the context by Btl_InitCtx and Btl_InitLight
 VECTOR D_800C8B7C = { 0, 0, 0, 0 };
 MATRIX D_800C8B8C = { { { 0x1000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } }, { 0, 0, 0 } };
 MATRIX D_800C8BAC = { { { 0, 0, 0x800 }, { 0, 0, 0x800 }, { 0, 0, 0x800 } }, { 0, 0, 0 } };
@@ -597,13 +597,13 @@ void func_800677E8( btlCtx_t *ctx )
 
 /*
 ================
-func_800678BC
+Btl_ResetScreen
 
 Sets ctx's unk_7514, unk_7518 from the settings' screen offsets (gameSettings.screenX, unk_A) about
 160, 120, and unk_751C to 0x200
 ================
 */
-void func_800678BC( btlCtx_t *ctx )
+void Btl_ResetScreen( btlCtx_t *ctx )
 {
     ctx->offsetX = gameSettings.screenX + 160;
     ctx->offsetY = gameSettings.screenY + 120;
@@ -618,17 +618,17 @@ void func_800678BC( btlCtx_t *ctx )
 
 /*
 ================
-func_800678EC
+Btl_InitCtx
 
 Clears all of ctx and sets up a battle: the colours, vector, turn and matrix from .data, the
-screen offsets (func_800678BC), and carves the pools: per buffer the POLY_FT3s, sprites and
+screen offsets (Btl_ResetScreen), and carves the pools: per buffer the POLY_FT3s, sprites and
 DR_MODEs in D_800EB9D8 and the POLY_F3s and lines in D_80106538; the objects, models and parts
 in the second record of the field's D_800E1140 (marked in use and empty, as func_8002B510 does);
 the part data and vertices in D_800F7F28; the effects and unit objects in the overlay's work
 area; the party's animation buffers, and the party group ctx->unk_50.unk_14[4]
 ================
 */
-void func_800678EC( btlCtx_t *ctx )
+void Btl_InitCtx( btlCtx_t *ctx )
 {
     s32             i;
     u8              *pool;
@@ -640,7 +640,7 @@ void func_800678EC( btlCtx_t *ctx )
     ctx->centre = D_800C8B7C;
     ctx->turn = D_800D2754;
     ctx->shadowMatrix = D_800C8B8C;
-    func_800678BC( ctx );
+    Btl_ResetScreen( ctx );
     for ( i = 0; i < 2; i++ ) {
         pool = (u8 *)D_800EB9D8[i];
         btlModelFT3s[i] = (POLY_FT3 *)pool;
@@ -683,7 +683,7 @@ void func_800678EC( btlCtx_t *ctx )
 
 /*
 ================
-func_80067B5C
+Btl_InitField
 
 Sets up the field model of the battle: file 0 of kind 1 in ctx->unk_6DB4, its textures at
 0x1C0, 0x100 with CLUT row 0x1ED, the view unk_6D68, the grey colour 0x80 (red for field 10)
@@ -691,7 +691,7 @@ and the colour of D_800C8BCC[D_800D2EC4]. The 8 bytes at sp+0x18 that nothing to
 declared local (decision B3); RECT is a guess, as in func_80067D60
 ================
 */
-s32 func_80067B5C( btlCtx_t *ctx )
+s32 Btl_InitField( btlCtx_t *ctx )
 {
     // R36: declared, unused; EU (cdk) keeps the same 0x8 (make eucheck: mixed)
     RECT            rect;
@@ -792,7 +792,7 @@ s32 func_80067D60( btlCtx_t *ctx )
 
 /*
 ================
-func_80067E44
+Btl_ResetCamera
 
 Resets ctx's two moves unk_7024.unk_24[0] and unk_7024.unk_24[1] to start from their places
 unk_7024.unk_4[0] (-800, -2048, -860) and unk_7024.unk_4[1] (0, -50, 0), with their handlers
@@ -800,7 +800,7 @@ unk_7024.unk_E4[0], unk_7024.unk_E4[1] at 0 and unk_7024.unk_E8[0], unk_7024.unk
 the flags unk_7024.unk_0 and the turn unk_7024.unk_9C
 ================
 */
-s32 func_80067E44( btlCtx_t *ctx )
+s32 Btl_ResetCamera( btlCtx_t *ctx )
 {
     ctx->cam.home[0].vx = -800;
     ctx->cam.home[0].vy = -2048;
@@ -827,7 +827,7 @@ s32 func_80067E44( btlCtx_t *ctx )
 
 /*
 ================
-func_80067F00
+Btl_InitLight
 
 Sets up the field's light: the point ctx->unk_6EE4.unk_4 (and the move unk_6EE4.unk_14 at it), the
 colour matrix unk_6EE4.unk_98 and the colour unk_6EE4.unk_BC, by the field D_800D2EC4 (2, 5, 8, 9
@@ -837,7 +837,7 @@ Btl_SetMovePos returns an int (implicit, see there) that this ignores; which of 
 callees before the handler stores returned one is a guess (decision T)
 ================
 */
-s32 func_80067F00( btlCtx_t *ctx )
+s32 Btl_InitLight( btlCtx_t *ctx )
 {
     ctx->light.flags = 0;
     ctx->light.home.vx = 0;
@@ -955,14 +955,14 @@ void func_80068108( void )
 // too). Tried: the store at the top of the body, an up-counting clear loop
 /*
 ================
-func_800681C8
+Btl_InitParty
 
 Sets up the party group ctx->unk_50.unk_14[4]: kind 4, partySize members, then per member i its
 unit for character i of gameState (stats, states, gauges; step handler func_800852A4,
 offsets (0, -50, 0) and (0, -70, -15))
 ================
 */
-s32 func_800681C8( btlCtx_t *ctx )
+s32 Btl_InitParty( btlCtx_t *ctx )
 {
     btlGroup_t          *group;
     btlUnit_t           *unit;
@@ -1041,7 +1041,7 @@ void func_80068394( void )
 // reload register: a pseudo with no register, rematerialised, as for a local set at the top
 /*
 ================
-func_8006839C
+Btl_InitGroups
 
 Sets up the groups of the battle file D_800D2FB0 as ctx->unk_50.unk_14[0..]: their list
 ctx->unk_50.unk_4, then per group its record's units, each pointing at the record (unk_8), with
@@ -1049,7 +1049,7 @@ its stats, states and gauges (99), its start from its slot (y at most 0), its of
 record, step handler func_80087778 and model id 3
 ================
 */
-s32 func_8006839C( btlCtx_t *ctx )
+s32 Btl_InitGroups( btlCtx_t *ctx )
 {
     btlGroups_t             *list;
     UnkFileGroup_800D2FB0   *rec;
@@ -1134,12 +1134,12 @@ s32 func_8006839C( btlCtx_t *ctx )
 
 /*
 ================
-func_800686B8
+Btl_LoadCameraHome
 
 Sets ctx's two camera points unk_7024.unk_4[0] and unk_7024.unk_4[1] from the battle file
 ================
 */
-void func_800686B8( btlCtx_t *ctx )
+void Btl_LoadCameraHome( btlCtx_t *ctx )
 {
     ctx->cam.home[0].vx = D_800D2FB0->unk_14;
     ctx->cam.home[0].vy = D_800D2FB0->unk_18;
@@ -1151,7 +1151,7 @@ void func_800686B8( btlCtx_t *ctx )
 
 /*
 ================
-func_80068708
+Btl_ResetRecords
 
 Resets the battle's records: the flag (pad) of the 1200 vertices at ctx->unk_6D60, the views of
 the 12 btlObjs records, the 72 btlAnimObjs and btlModels records and the 16 parts, and the
@@ -1159,7 +1159,7 @@ part records in use (D_800D2EB0); then sets up both buffers' primitives: 512 POL
 POLY_F3, 256 LINE_G2, the two screen-sized POLY_G4 of D_800EB948 and 50 POLY_FT4, all opaque
 ================
 */
-s32 func_80068708( btlCtx_t *ctx )
+s32 Btl_ResetRecords( btlCtx_t *ctx )
 {
     btlObj_t            *obj;
     btlAnimObj_t        *rec;
@@ -1325,19 +1325,19 @@ void func_80068BF4( btlCtx_t *ctx )
 
 /*
 ================
-func_80068C64
+Btl_Start
 
-Starts a battle: sets up btlCtx (func_800678EC), sets system flag 0x40000000, counts the
+Starts a battle: sets up btlCtx (Btl_InitCtx), sets system flag 0x40000000, counts the
 battles in gameState.unk_432 (up to 0xFFFF), takes the picture D_800D2EC4 from func_8006DF14,
 runs func_80063B00 on D_800D2CCC and resets the context's moves and parts
 ================
 */
-void func_80068C64( s32 arg0 )
+void Btl_Start( s32 arg0 )
 {
     btlCtx_t *ctx;
 
     ctx = btlCtx;
-    func_800678EC( ctx );
+    Btl_InitCtx( ctx );
     D_800D2C50 |= 0x40000000;
     Fld_ShowLayers( 0 );
     D_800D301C = 0;
@@ -1347,8 +1347,8 @@ void func_80068C64( s32 arg0 )
     D_800D2EC4 = func_8006DF14();
     D_800D2EE0 = 0;
     func_80063B00( D_800D2CCC );
-    func_80067E44( ctx );
-    func_80067F00( ctx );
+    Btl_ResetCamera( ctx );
+    Btl_InitLight( ctx );
     func_800680DC( ctx );
     // RULE-EXCEPTION: R25, as in 62670's func_80073FB4: func_800995D8 is an empty void (void) in
     // 858BC, but retail passes (ctx, 0); its prototype is open, so the call has none
@@ -1361,11 +1361,11 @@ void func_80068C64( s32 arg0 )
 func_80068D1C
 
 Once the read of func_80069604 is done (D_800D301C -1), sets up the battle: the files
-(func_80069CE0 kind 1), the field, the parts and models, the state handler func_8007553C at state
+(func_80069CE0 kind 1), the field, the parts and models, the state handler Btl_RunState at state
 0, mode 2 of func_8006C638, the controllers' flag 0x80, the two panels, and clears the
 battle's counters (D_800D2D40 to 0x40)
 
-Byte-exact only with the local handler, which makes GCC load func_8007553C's address into $s2
+Byte-exact only with the local handler, which makes GCC load Btl_RunState's address into $s2
 at the entry as retail does; with the address in the store it is loaded at the store. Decision
 S: EU (cdk) is exact with it too. Tried: a loop around the wait (no change)
 ================
@@ -1377,7 +1377,7 @@ void func_80068D1C( void )
     s32 (*handler)( s32 state, btlCtx_t *ctx );
 
     ctx = btlCtx;
-    handler = func_8007553C;
+    handler = Btl_RunState;
     if ( D_800D301C != -1 ) {
         func_80069604( 1, 0 );
         if ( D_800D301C != -1 ) {
@@ -1385,11 +1385,11 @@ void func_80068D1C( void )
         }
     }
     func_80069CE0( 1 );
-    func_80067B5C( ctx );
+    Btl_InitField( ctx );
     func_80067CB4();
     func_80067D60( ctx );
-    func_800681C8( ctx );
-    func_80068708( ctx );
+    Btl_InitParty( ctx );
+    Btl_ResetRecords( ctx );
     ctx->step = 0;
     ctx->state = 0;
     ctx->stateFn = handler;
@@ -1450,7 +1450,7 @@ void func_80068E98( void )
 
 /*
 ================
-func_80068F20
+Btl_Frame
 
 The battle's frame with the buttons pad (kept in btlButtons and ctx->unk_7528, the new presses
 in unk_752C): waits for the read of func_80068D1C first; in camera mode (D_800D2D78 0x80, left
@@ -1458,7 +1458,7 @@ with button 0x08000000) the buttons move the camera; in mode 0 runs the state ha
 effects and the camera and light handlers, in mode 1 counts D_800D2E50 down. Returns pad
 ================
 */
-s32 func_80068F20( u32 pad )
+s32 Btl_Frame( u32 pad )
 {
     btlCtx_t *ctx;
 
@@ -1479,7 +1479,7 @@ s32 func_80068F20( u32 pad )
             pad &= ~0x08000000;
             D_800D2D78 &= ~0x80;
         }
-        func_8006BCCC( pad, ctx );
+        Btl_PadCamera( pad, ctx );
     }
     switch ( D_800D2D78 ) {
     case 0:
@@ -1487,16 +1487,16 @@ s32 func_80068F20( u32 pad )
             D_800D2D78 = 0x80;
         }
         ctx->stateFn( ctx->state, ctx );
-        func_800692DC();
+        Btl_ListEffects();
         func_800A1F24( ctx );
         func_800885C8( ctx );
         func_80088804( ctx );
         func_80088AD4( ctx );
-        func_8007A728( ctx, &ctx->cam );
-        func_8007ACB0( ctx, &ctx->cam );
-        func_8007B000( ctx );
-        func_8007AFBC( ctx, &ctx->light );
-        func_80077A98( ctx );
+        Btl_RunCamEye( ctx, &ctx->cam );
+        Btl_RunCamAt( ctx, &ctx->cam );
+        Btl_ShakeCamera( ctx );
+        Btl_RunLight( ctx, &ctx->light );
+        Btl_AnimateObjs( ctx );
         break;
     case 1:
         if ( --D_800D2E50 == 0 ) {
@@ -1515,15 +1515,15 @@ s32 func_80068F20( u32 pad )
 
 /*
 ================
-func_80069128
+Btl_Draw
 
 With system flag 0x40000000 and the battle read done, draws the battle into the OTs ot[] of
 buffer buf: the moves of the camera and the light are scaled down by 256 for the frame, the GTE
-set up for the camera (func_8007790C), then the field, the parts, the models, the effects, the
+set up for the camera (Btl_SetCamera), then the field, the parts, the models, the effects, the
 numbers and the panels, and the moves scaled back up
 ================
 */
-void func_80069128( u_long **ot, s32 buf )
+void Btl_Draw( u_long **ot, s32 buf )
 {
     btlCtx_t *ctx;
     SVECTOR         rot;
@@ -1536,14 +1536,14 @@ void func_80069128( u_long **ot, s32 buf )
         Btl_DivMovePos( &ctx->cam.moves[0], 0x100 );
         Btl_DivMovePos( &ctx->cam.moves[1], 0x100 );
         Btl_DivMovePos( &ctx->light.move, 0x100 );
-        func_8007790C( ctx, &v, &out, &rot );
-        func_80077D08( ot, buf, &v, &out );
-        func_80078B18( ot, buf, &v, &out );
-        func_800787E0( ot, buf, &v, &out );
+        Btl_SetCamera( ctx, &v, &out, &rot );
+        Btl_DrawObjs( ot, buf, &v, &out );
+        Btl_DrawLineSets( ot, buf, &v, &out );
+        Btl_DrawModels( ot, buf, &v, &out );
         if ( ctx->fieldFlags ) {
-            func_80078280( ot, buf, &v, &out );
+            Btl_DrawField( ot, buf, &v, &out );
         }
-        func_800784E4( ot, buf, &v, &out );
+        Btl_DrawAnimObjs( ot, buf, &v, &out );
         func_800903C0( ot, buf );
         func_8006A718( ctx, ot, buf );
         func_8006B530( ctx, ot, buf );
@@ -1556,12 +1556,12 @@ void func_80069128( u_long **ot, s32 buf )
 
 /*
 ================
-func_800692DC
+Btl_ListEffects
 
 Lists the effect records in use in btlEffectList, -1 after the last
 ================
 */
-void func_800692DC( void )
+void Btl_ListEffects( void )
 {
     btlEffect_t *effect;
     s32 n;
@@ -2463,14 +2463,14 @@ void func_8006B530( btlCtx_t *ctx, u_long **ot, s32 buf )
 
 /*
 ================
-func_8006BCCC
+Btl_PadCamera
 
 Moves the camera by the buttons in pad, unless system flag 0x4 is set: bits 0x1..0x200 move the
 point of ctx->unk_7024.unk_24[0], bits 0x10..0x800 the one of ctx->unk_7024.unk_24[1], by
 ctx->unk_7520 / 32 per frame; both of 0xC00 put unk_7024.unk_24[1] back at unk_7024.unk_4[1]
 ================
 */
-void func_8006BCCC( s32 pad, btlCtx_t *ctx )
+void Btl_PadCamera( s32 pad, btlCtx_t *ctx )
 {
     VECTOR  pos;    // R36: declared, unused; EU (cdk) keeps the same 0x10 (make eucheck: source)
     s32     step;
@@ -2522,14 +2522,14 @@ void func_8006BCCC( s32 pad, btlCtx_t *ctx )
 
 /*
 ================
-func_8006BE7C
+Btl_PrintCamera
 
 With system flag 0x40000000, prints the battle's D_800D2EAA, D_800D2EC4 and D_800D2E74 and the two
 camera points (ctx->unk_7024.unk_24[0] and unk_7024.unk_24[1]) into ot from prim; returns the next
 free primitive. The distance and the two angles between the points are computed and dropped
 ================
 */
-void *func_8006BE7C( u_long *ot, void *prim )
+void *Btl_PrintCamera( u_long *ot, void *prim )
 {
     btlCtx_t            *ctx;
     btlMove_t    move;
@@ -2564,10 +2564,10 @@ void func_8006C04C( void )
 
 /*
 ================
-func_8006C054
+Btl_Chance
 ================
 */
-s32 func_8006C054( s32 range, s32 chance )
+s32 Btl_Chance( s32 range, s32 chance )
 {
     if ( range < chance ) {
         return 1;
@@ -2580,12 +2580,12 @@ s32 func_8006C054( s32 range, s32 chance )
 
 /*
 ================
-func_8006C0D8
+Btl_PickWeighted
 
 Picks an index by weight: weights[0..n-1] add up to total
 ================
 */
-s32 func_8006C0D8( s32 *weights, s32 n, s32 total )
+s32 Btl_PickWeighted( s32 *weights, s32 n, s32 total )
 {
     s32 sum;
     s32 r;
@@ -2604,13 +2604,13 @@ s32 func_8006C0D8( s32 *weights, s32 n, s32 total )
 
 /*
 ================
-func_8006C180
+Btl_Vary
 
 value moved by a random amount below percent % of it: down if dir < 0, up if dir > 0, either
 way at random if dir is 0
 ================
 */
-s32 func_8006C180( s32 value, s32 percent, s32 dir )
+s32 Btl_Vary( s32 value, s32 percent, s32 dir )
 {
     s32 range;
     s32 r;
@@ -2747,12 +2747,12 @@ void func_8006C4FC( s16 *a, s16 *b )
 
 /*
 ================
-func_8006C510
+Btl_LowestBit
 
 The index of the lowest set bit of the low n bits of flags, -1 if none
 ================
 */
-s32 func_8006C510( s32 flags, s32 n )
+s32 Btl_LowestBit( s32 flags, s32 n )
 {
     s32 i;
     s32 bit;
@@ -2785,7 +2785,7 @@ void Btl_MulMovePos( btlMove_t *move, s32 scale )
 ================
 Btl_DivMovePos
 
-Divides the move's position by scale (invented name, R7): func_80069128 brings the camera and light
+Divides the move's position by scale (invented name, R7): Btl_Draw brings the camera and light
 moves down from 24.8 by 256 for the frame's drawing
 ================
 */

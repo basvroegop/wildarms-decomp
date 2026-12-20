@@ -16,13 +16,13 @@ s16 partySize;                      /* .sbss common: this unit reaches it throug
 
 /*
 ================
-func_8007553C
+Btl_RunState
 
 Runs battle state handler state of btlStateHandlers, then moves the view of every party unit and of
 every unit in the groups in use along with the unit (Btl_PlaceView)
 ================
 */
-s32 func_8007553C( s32 state, btlCtx_t *ctx )
+s32 Btl_RunState( s32 state, btlCtx_t *ctx )
 {
     btlGroup_t          *group;
     btlUnit_t           *unit;
@@ -46,7 +46,7 @@ s32 func_8007553C( s32 state, btlCtx_t *ctx )
 
 /*
 ================
-func_80075704
+Btl_AnimateObj
 
 Runs the animation of model id for a frame (two with flag 0x8): loads animation unk_17 when it
 changed, runs the frame's commands on the parts (1 and 10 set or add to their rotation, scale
@@ -55,7 +55,7 @@ parts 5 on, composes them with their parents' and copies them to ctx, then steps
 frame (flag 0x4: stop after the last, 0x1 done)
 ================
 */
-void func_80075704( s32 id, btlCtx_t *ctx )
+void Btl_AnimateObj( s32 id, btlCtx_t *ctx )
 {
     btlObj_t            *obj;
     btlObjAnim_t        *anim;
@@ -163,7 +163,7 @@ void func_80075704( s32 id, btlCtx_t *ctx )
         for ( i = 5; i < anim->partCount + 5; i++ ) {
             if ( obj->parts[i].dirty && obj->parts[i].parent >= 5
                  && obj->parts[i].parent < anim->partCount + 5 ) {
-                func_8007610C( obj, i );
+                Btl_ComposePart( obj, i );
             }
         }
         for ( i = 5; i < anim->partCount + 5; i++ ) {
@@ -299,7 +299,7 @@ void func_80075F38( btlObj_t *obj, s32 idx, s32 flags, s16 *data )
 ================
 func_80076104
 
-Empty: command 9 of func_80075704's model script lands here
+Empty: command 9 of Btl_AnimateObj's model script lands here
 ================
 */
 void func_80076104( btlObj_t *obj, s32 idx, s32 flags )
@@ -308,19 +308,19 @@ void func_80076104( btlObj_t *obj, s32 idx, s32 flags )
 
 /*
 ================
-func_8007610C
+Btl_ComposePart
 
 Composes the matrix of part idx with its parent's, the parent's first when it is still to do
 ================
 */
-void func_8007610C( btlObj_t *obj, s32 idx )
+void Btl_ComposePart( btlObj_t *obj, s32 idx )
 {
     s32 parent;
 
     parent = obj->parts[idx].parent;
     if ( parent != 0 ) {
         if ( obj->parts[parent].dirty ) {
-            func_8007610C( obj, parent );
+            Btl_ComposePart( obj, parent );
         }
         CompMatrix( &obj->parts[parent].matrix, &obj->parts[idx].matrix,
                     &obj->parts[idx].matrix );
@@ -328,7 +328,7 @@ void func_8007610C( btlObj_t *obj, s32 idx )
     obj->parts[idx].dirty = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800761D4);
+INCLUDE_ASM("asm/main/nonmatchings/6491C", Btl_StepQuadAnim);
 #ifdef NON_MATCHING
 // NON_MATCHING: one instruction: retail has the constant 1 of "--mdl->unk_14 == 1" in a2 from
 // the top of the tick block (filled into the delay slot of the D_800D2D78 test); here it is
@@ -346,7 +346,7 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", func_800761D4);
 // EU exact first: neither is (EU also 1 word plus the 5D2C reload and the loop's register swap)
 /*
 ================
-func_800761D4
+Btl_StepQuadAnim
 
 Steps the animation of mdl and, on pass 0 when it is drawn (unk_16), queues the quads of its
 current part as the next POLY_FT4s of D_800E1140[0] (frame buffer buf), with their corners in
@@ -354,7 +354,7 @@ ctx->unk_5D30, up to 256. A new entry (unk_18 differs from unk_1A) loads the fil
 for flag 0x8, else 1, 1) and starts it. Frames held at 0x8000 do not count down
 ================
 */
-void func_800761D4( btlQuadAnim_t *mdl, s32 buf, s32 pass, s32 flags )
+void Btl_StepQuadAnim( btlQuadAnim_t *mdl, s32 buf, s32 pass, s32 flags )
 {
     btlCtx_t            *ctx;
     fldAnimCell_t       *cell;
@@ -469,11 +469,11 @@ held:
 }
 #endif
 
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80076714);
+INCLUDE_ASM("asm/main/nonmatchings/6491C", Btl_DrawQuadAnim);
 
 /*
 ================
-func_80076908
+Btl_DrawMesh
 
 Draws model id's tex into ot: per group (a part) not hidden by bit 0 of ctx->unk_5A20, its
 matrix base times the part's (in ctx->unk_5620), the light matrix and the camera's, then the
@@ -482,7 +482,7 @@ group's blocks of kind 0xA (lit by normals unless flag 0x8) and 0xE, unless tex 
 The three stack arguments are copied into locals at entry (decision P): byte-exact in US (2.7.2)
 and in EU (cdk, make eucheck) only so (lane 52). Retail gives them homes of their own (normals
 $fp, work $s3, base a new slot at 0x28, frame 0x68); read directly, GCC uses their incoming slots
-(frame 0x60). func_80076B88 has the same copies of its two stack arguments.
+(frame 0x60). Btl_DrawShadow has the same copies of its two stack arguments.
 Other spellings, read directly (lane 53; each is the uncopied build unless noted):
 - K&R definition, register on the parameters, const pointers (u8 *const), array parameters
   (MATRIX base[1]): no change
@@ -492,11 +492,11 @@ Other spellings, read directly (lane 53; each is the uncopied build unless noted
 - narrow or K&R narrow types: a copy, but with sll/sra (retail has plain lw); and the callers
   pass pointers
 - a parameter assigned again or stepped in a loop: it gets a register, but needs code retail
-  lacks; a struct by value: the caller stores each pointer itself (func_80077D08)
-flags is the 8th word: func_80077D08 passes obj->unk_A54 at sp+0x1C, and the body never reads it
+  lacks; a struct by value: the caller stores each pointer itself (Btl_DrawObjs)
+flags is the 8th word: Btl_DrawObjs passes obj->unk_A54 at sp+0x1C, and the body never reads it
 ================
 */
-void func_80076908( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, u8 *normals, MATRIX *work,
+void Btl_DrawMesh( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, u8 *normals, MATRIX *work,
                     MATRIX *base, s32 flags )
 {
     btlCtx_t *ctx;
@@ -553,21 +553,21 @@ void func_80076908( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, u8 *normals, M
 
 /*
 ================
-func_80076B88
+Btl_DrawShadow
 
 Draws the shadow of model id's tex into ot: per group (a part) not hidden by bit 0 of
 ctx->unk_5A20, the shadow blocks (kind 0xC) in the part's matrix (ctx->unk_5620), their vertices
 cast along the light ctx->unk_6D30 onto the ground (func_8006751C) and drawn in the camera turned
 by ctx->unk_7558 (func_80067354, depth 9)
 
-Out and view are copied into locals at entry (decision P, as func_80076908's stack arguments),
+Out and view are copied into locals at entry (decision P, as Btl_DrawMesh's stack arguments),
 and an unused MATRIX sits among the locals (B3: EU keeps the same 0x20): byte-exact in US (2.7.2)
 and in EU (cdk, make eucheck) only so. Read directly, GCC uses their incoming slots and the
-frame is 0x30 smaller. The same other spellings as func_80076908 (lane 53) give
+frame is 0x30 smaller. The same other spellings as Btl_DrawMesh (lane 53) give
 the uncopied build
 ================
 */
-void func_80076B88( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, VECTOR *out,
+void Btl_DrawShadow( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, VECTOR *out,
                     view_t *view )
 {
     btlCtx_t *ctx;
@@ -578,7 +578,7 @@ void func_80076B88( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, VECTOR *out,
     // R36: declared, unused; EU (cdk) keeps the same 0x20 (make eucheck: source)
     MATRIX          m;
     // R36: copies of the stack arguments (decision P); US and EU (cdk) exact only with them,
-    // lane 53's eight other spellings give the uncopied frame (see func_80076908)
+    // lane 53's eight other spellings give the uncopied frame (see Btl_DrawMesh)
     VECTOR          *o;
     view_t   *w;
 
@@ -663,14 +663,14 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80076DF0);
 
 /*
 ================
-func_80076F40
+Btl_DrawFieldMesh
 
 Draws the first block of each group of tex's model (kind 0x8, func_80067158) at the depth of pos,
 into ot[0] at 11 when D_800C9064 flags the background D_800D2EC4, else into ot[2] at 14, in the
 colour ctx->unk_6DE4
 ================
 */
-void func_80076F40( btlCtx_t *ctx, btlMesh_t *tex, u_long **ot, s32 buf, VECTOR *pos )
+void Btl_DrawFieldMesh( btlCtx_t *ctx, btlMesh_t *tex, u_long **ot, s32 buf, VECTOR *pos )
 {
     SVECTOR v;
     long    sxy;
@@ -729,11 +729,11 @@ void func_800770C4( u_long *ot, s32 buf, btlCtx_t *ctx )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80077180);
+INCLUDE_ASM("asm/main/nonmatchings/6491C", Btl_DrawTmd);
 #ifdef NON_MATCHING
 /*
 ================
-func_80077180
+Btl_DrawTmd
 
 Draws the first object of rec's TMD model (its matrix set on the GTE) from the primitives at
 *ft3 and *f3: first its run of mode 0x25 packets (textured, flat, not lit) as POLY_FT3s, then
@@ -758,7 +758,7 @@ ctx, i), so the masks outrank them in the source: more weighted uses or shorter 
 Permuter (decl, 900 s): 1365 -> 1315 only with fake code (else if ( i ), a temp)
 ================
 */
-void func_80077180( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32 layer )
+void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32 layer )
 {
     btlCtx_t            *ctx;
     btlTmd_t            *tmd;
@@ -875,16 +875,16 @@ void func_80077180( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s
 
 /*
 ================
-func_800776F0
+Btl_DrawLines
 
 Draws part's lines (its records at data) into ot from the LINE_G2s at *cursor: each one in front
 (depth below 0x800) at its depth (flag 0x4), at its depth / 32 (flag 0x2) or at the back,
 semi-transparent with flag 0x8, which also adds the DR_MODE of mode unk_2 at the back; *cursor is
-left at the next free LINE_G2. m, the part's matrix that its only caller func_80078B18 passes,
+left at the next free LINE_G2. m, the part's matrix that its only caller Btl_DrawLineSets passes,
 is not read
 ================
 */
-void func_800776F0( btlLineSet_t *part, LINE_G2 **cursor, btlLine_t *data,
+void Btl_DrawLines( btlLineSet_t *part, LINE_G2 **cursor, btlLine_t *data,
                     u_long *ot, MATRIX *m )
 {
     LINE_G2 *prim;
@@ -923,14 +923,14 @@ void func_800776F0( btlLineSet_t *part, LINE_G2 **cursor, btlLine_t *data,
 
 /*
 ================
-func_8007790C
+Btl_SetCamera
 
 Sets the GTE up for the camera of ctx->unk_7024 (move 0 looking at move 1): offset and screen from
 ctx->unk_7514, rot the turn towards move 1, out its offset turned by it, then ctx->unk_7024.unk_A4
 the camera's rotation and ctx->unk_7024.unk_C4 that times the turn of ctx->unk_7550; v is scratch
 ================
 */
-void func_8007790C( btlCtx_t *ctx, SVECTOR *v, VECTOR *out, SVECTOR *rot )
+void Btl_SetCamera( btlCtx_t *ctx, SVECTOR *v, VECTOR *out, SVECTOR *rot )
 {
     MATRIX m;
     // EU (cdk) keeps the same 0x20 (make eucheck: source); one MATRIX, the type of m.
@@ -966,14 +966,14 @@ void func_8007790C( btlCtx_t *ctx, SVECTOR *v, VECTOR *out, SVECTOR *rot )
 
 /*
 ================
-func_80077A98
+Btl_AnimateObjs
 
 Advances the animation clock ctx->unk_7524 by unk_7520 (unless system flag 0x4 is set) and runs
 the animations of the models in use (btlObjs records with flag 0x1): every one each frame in
 mode 1 of D_800D3024, else two of each three at the clock's steps 0x200, 0x400 and 0x600
 ================
 */
-s32 func_80077A98( btlCtx_t *ctx )
+s32 Btl_AnimateObjs( btlCtx_t *ctx )
 {
     btlObj_t *obj;
     s32             i;
@@ -984,7 +984,7 @@ s32 func_80077A98( btlCtx_t *ctx )
             obj = btlObjs;
             for ( i = 0; i < 12; i++, obj++ ) {
                 if ( obj->flags & 0x1 ) {
-                    func_80075704( i, ctx );
+                    Btl_AnimateObj( i, ctx );
                 }
             }
             ctx->clock &= 0x1FF;
@@ -994,13 +994,13 @@ s32 func_80077A98( btlCtx_t *ctx )
                 obj = &btlObjs[1];
                 for ( i = 1; i < 12; i += 3, obj += 3 ) {
                     if ( obj->flags & 0x1 ) {
-                        func_80075704( i, ctx );
+                        Btl_AnimateObj( i, ctx );
                     }
                 }
                 obj = &btlObjs[2];
                 for ( i = 2; i < 12; i += 3, obj += 3 ) {
                     if ( obj->flags & 0x1 ) {
-                        func_80075704( i, ctx );
+                        Btl_AnimateObj( i, ctx );
                     }
                 }
                 break;
@@ -1008,13 +1008,13 @@ s32 func_80077A98( btlCtx_t *ctx )
                 obj = &btlObjs[0];
                 for ( i = 0; i < 12; i += 3, obj += 3 ) {
                     if ( obj->flags & 0x1 ) {
-                        func_80075704( i, ctx );
+                        Btl_AnimateObj( i, ctx );
                     }
                 }
                 obj = &btlObjs[2];
                 for ( i = 2; i < 12; i += 3, obj += 3 ) {
                     if ( obj->flags & 0x1 ) {
-                        func_80075704( i, ctx );
+                        Btl_AnimateObj( i, ctx );
                     }
                 }
                 break;
@@ -1022,13 +1022,13 @@ s32 func_80077A98( btlCtx_t *ctx )
                 obj = &btlObjs[0];
                 for ( i = 0; i < 12; i += 3, obj += 3 ) {
                     if ( obj->flags & 0x1 ) {
-                        func_80075704( i, ctx );
+                        Btl_AnimateObj( i, ctx );
                     }
                 }
                 obj = &btlObjs[1];
                 for ( i = 1; i < 12; i += 3, obj += 3 ) {
                     if ( obj->flags & 0x1 ) {
-                        func_80075704( i, ctx );
+                        Btl_AnimateObj( i, ctx );
                     }
                 }
                 break;
@@ -1043,13 +1043,13 @@ s32 func_80077A98( btlCtx_t *ctx )
 
 /*
 ================
-func_80077D08
+Btl_DrawObjs
 
 Draws the 12 btlObjs records in use (flag 0x1): the record's matrix in the camera (kept in
 btlObjViews), its screen position and depth (0 off screen, and then it is not drawn), the light
 (the record's own colour with flag 0x10, else the field's light turned towards it), its model
-(func_80076908; flag 0x4 blinks flag 0x2), and with unk_A55 flag 0x1 its shadow
-(func_80076B88) when the light is high enough
+(Btl_DrawMesh; flag 0x4 blinks flag 0x2), and with unk_A55 flag 0x1 its shadow
+(Btl_DrawShadow) when the light is high enough
 
 US and EU (cdk) are exact only with this spelling (make why): tex set twice keeps &obj->unk_8C
 from being the loop's last giv, so the record's address givs are reduced to &obj->unk_A55; layerOt
@@ -1057,7 +1057,7 @@ and normals load ot[2], ot[1] and unk_88 before the unk_2B store and the vertex 
 EU's hoisted pointer; otz gives the sign extension before the flag test
 ================
 */
-void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
+void Btl_DrawObjs( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
 {
     btlCtx_t *ctx;
     btlObj_t *obj;
@@ -1153,7 +1153,7 @@ void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
         if ( ( obj->flags & 0x4 ) && ( D_801322B8.unk_0 & 0x2 ) ) {
             obj->flags ^= 0x2;
         }
-        func_80076908( tex, i, layerOt, buf, normals, &m2, &m, obj->flags );
+        Btl_DrawMesh( tex, i, layerOt, buf, normals, &m2, &m, obj->flags );
         if ( ctx->lightDir.vy > 0x200 && ( obj->shadow & 0x1 )
              && ( ctx->cam.angles.vx < 0x800 || ctx->cam.moves[0].pos.vy < 0 ) ) {
             layerOt = ot[1];
@@ -1164,34 +1164,34 @@ void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
                 ctx->shadowVerts[k].pad = 0;
             }
             tex = &obj->shadowMesh;
-            func_80076B88( tex, i, layerOt, buf, pos, view );
+            Btl_DrawShadow( tex, i, layerOt, buf, pos, view );
         }
     }
 }
 
-// Decision B2: pos, rot and lm are declared and unused. They are func_80077D08's locals between
+// Decision B2: pos, rot and lm are declared and unused. They are Btl_DrawObjs's locals between
 // its m and its m2, in the same slots among the locals (that function's sp offsets are 8 higher:
 // its outgoing area is 0x20, this one's 0x18): this function's declarations look copied from
 // it. The chained colour stores (store, reload, store again) need u_char arms in the clamp
 /*
 ================
-func_80078280
+Btl_DrawField
 
-Draws the battle's field model ctx->unk_6D68 (func_80076F40), then the backdrop D_800EB948 of
+Draws the battle's field model ctx->unk_6D68 (Btl_DrawFieldMesh), then the backdrop D_800EB948 of
 buffer buf at the back of ot[0], in ctx->unk_6DE4 times the field's colour ctx->unk_6DE8
 ================
 */
-void func_80078280( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
+void Btl_DrawField( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
 {
     btlCtx_t *ctx;
     POLY_G4         *prim;
     u_long          *back;
     MATRIX          m;
-    // R36: declared, unused; func_80077D08 uses it at sp+0x40, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x40, the same slot among its locals
     VECTOR          pos[3];
-    // R36: declared, unused; func_80077D08 uses it at sp+0x70, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x70, the same slot among its locals
     SVECTOR         rot;
-    // R36: declared, unused; func_80077D08 uses it at sp+0x78, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x78, the same slot among its locals
     MATRIX          lm;
     MATRIX          m2;
     s32             r;
@@ -1211,7 +1211,7 @@ void func_80078280( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     SetTransMatrix( &ctx->cam.matrix );
     MulMatrix0( &ctx->cam.matrix, &m, &m2 );
     SetRotMatrix( &m2 );
-    func_80076F40( ctx, &ctx->fieldTex, ot, buf, &ctx->fieldView.trans );
+    Btl_DrawFieldMesh( ctx, &ctx->fieldTex, ot, buf, &ctx->fieldView.trans );
     back = ot[0];
     prim = &D_800EB948[buf][0];
     r = ctx->backdropColor.r * ctx->fieldColor.r / 128;
@@ -1227,7 +1227,7 @@ void func_80078280( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
 ================
 Btl_DrawModelLayer
 
-Draws a btlAnimObjs record's model into one OT layer through func_80076714 (invented name, R7).
+Draws a btlAnimObjs record's model into one OT layer through Btl_DrawQuadAnim (invented name, R7).
 Decision W: only this forwarding inline gives retail's call tails (each branch loads a0..a3 and
 shares only the stack store and the jal); without it US is 10 words off and EU (cdk) 9, with it
 US and EU are both exact
@@ -1236,32 +1236,32 @@ US and EU are both exact
 static inline void Btl_DrawModelLayer( unk800E1140_t *dst, btlQuadAnim_t *mdl, u_long *ot,
                                        s32 buf, s32 layer )
 {
-    func_80076714( dst, mdl, ot, buf, layer );
+    Btl_DrawQuadAnim( dst, mdl, ot, buf, layer );
 }
 
 /*
 ================
-func_800784E4
+Btl_DrawAnimObjs
 
-Draws the 72 btlAnimObjs objects in use (flag 0x1 of unk_0): first their quads (func_800761D4,
+Draws the 72 btlAnimObjs objects in use (flag 0x1 of unk_0): first their quads (Btl_StepQuadAnim,
 two passes), then each in the camera (flag 0x4: in the world, shifted back by ctx->unk_751C)
-into ot[3] (flag 0x2) or ot[2] (func_80076714). p is set only inside the wait loop on D_800D3024
+into ot[3] (flag 0x2) or ot[2] (Btl_DrawQuadAnim). p is set only inside the wait loop on D_800D3024
 (volatile, decision H), as retail: s4 is not set when the loop does not run. obj = &rec->unk_4
 is EU's pointer in s0 (it spills &m2, EU's 8 extra frame bytes)
 ================
 */
-void func_800784E4( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
+void Btl_DrawAnimObjs( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
 {
     btlCtx_t            *ctx;
     btlAnimObj_t        *rec;
     btlQuadAnim_t       *mdl;
     view_t       *obj;
     MATRIX              m;
-    // R36: declared, unused; func_80077D08 uses it at sp+0x40, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x40, the same slot among its locals
     VECTOR              pos[3];
-    // R36: declared, unused; func_80077D08 uses it at sp+0x70, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x70, the same slot among its locals
     SVECTOR             rot;
-    // R36: declared, unused; func_80077D08 uses it at sp+0x78, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x78, the same slot among its locals
     MATRIX              lm;
     MATRIX              m2;
     btlQuadAnim_t       *p;
@@ -1279,8 +1279,8 @@ void func_800784E4( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
         for ( j = 0; j < D_800D3024 - 1; j++ ) {
             p = &btlAnimObjs[i].anim;
         }
-        func_800761D4( p, buf, 1, rec->flags );
-        func_800761D4( p, buf, 0, rec->flags );
+        Btl_StepQuadAnim( p, buf, 1, rec->flags );
+        Btl_StepQuadAnim( p, buf, 0, rec->flags );
         mdl->quadEnd = ctx->quadCount;
     }
     rec = btlAnimObjs;
@@ -1325,7 +1325,7 @@ void func_800784E4( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
 ================
 Btl_DrawModelPolys
 
-Draws a btlModels model's polygons into one OT layer through func_80077180 (invented name, R7).
+Draws a btlModels model's polygons into one OT layer through Btl_DrawTmd (invented name, R7).
 Decision W, as Btl_DrawModelLayer: only this forwarding inline gives retail's call tails (each
 branch loads a1..a3 and the 5th argument, and shares only the stack store and the jal)
 ================
@@ -1333,28 +1333,28 @@ branch loads a1..a3 and the 5th argument, and shares only the stack store and th
 static inline void Btl_DrawModelPolys( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3,
                                        u_long *ot, s32 layer )
 {
-    func_80077180( rec, ft3, f3, ot, layer );
+    Btl_DrawTmd( rec, ft3, f3, ot, layer );
 }
 
 /*
 ================
-func_800787E0
+Btl_DrawModels
 
 Draws the 72 btlModels models in use (unk_0 set, flag 0x1 of unk_1): the model's matrix in
 the camera (flag 0x20: the camera turned by ctx->unk_7550), its screen position, and its
-polygons into ot[3] (flag 0x2) or ot[2] from buffer buf's primitives (func_80077180)
+polygons into ot[3] (flag 0x2) or ot[2] from buffer buf's primitives (Btl_DrawTmd)
 ================
 */
-void func_800787E0( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
+void Btl_DrawModels( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
 {
     btlCtx_t            *ctx;
     btlModel_t          *rec;
     MATRIX              m;
-    // R36: declared, unused; func_80077D08 uses it at sp+0x40, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x40, the same slot among its locals
     VECTOR              pos[3];
-    // R36: declared, unused; func_80077D08 uses it at sp+0x70, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x70, the same slot among its locals
     SVECTOR             rot;
-    // R36: declared, unused; func_80077D08 uses it at sp+0x78, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x78, the same slot among its locals
     MATRIX              lm;
     MATRIX              m2;
     long                p;
@@ -1398,12 +1398,12 @@ void func_800787E0( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
 
 /*
 ================
-func_800789BC
+Btl_OpenModel
 
 Opens model id for rec: ids below 64 are kind 6 from 9, the others kind 1 from 2
 ================
 */
-void func_800789BC( btlModel_t *rec, s32 id )
+void Btl_OpenModel( btlModel_t *rec, s32 id )
 {
     btlTmd_t *tmd;
     u_long          *top;
@@ -1425,31 +1425,31 @@ void func_800789BC( btlModel_t *rec, s32 id )
 
 /*
 ================
-func_80078A7C
+Btl_SetModel
 ================
 */
-void func_80078A7C( s32 idx, s32 id )
+void Btl_SetModel( s32 idx, s32 id )
 {
     btlModel_t *rec;
 
     rec = &btlModels[idx];
-    func_800789BC( rec, id );
+    Btl_OpenModel( rec, id );
     rec->flags = 0;
 }
 
 /*
 ================
-func_80078AC0
+Btl_SetModelFlags
 
-func_80078A7C, but sets unk_1 to flags unless they are negative
+Btl_SetModel, but sets unk_1 to flags unless they are negative
 ================
 */
-void func_80078AC0( s32 idx, s32 id, s32 flags )
+void Btl_SetModelFlags( s32 idx, s32 id, s32 flags )
 {
     btlModel_t *rec;
 
     rec = &btlModels[idx];
-    func_800789BC( rec, id );
+    Btl_OpenModel( rec, id );
     if ( flags >= 0 ) {
         rec->flags = flags;
     }
@@ -1457,23 +1457,23 @@ void func_80078AC0( s32 idx, s32 id, s32 flags )
 
 /*
 ================
-func_80078B18
+Btl_DrawLineSets
 
 Draws the 16 btlLineSets parts in use (unk_0 set, flag 0x1 of unk_1): the part's matrix in the
 camera (flag 0x2) or in the world, shifted back by ctx->unk_751C, and its lines into ot[2]
-(flag 0x4) or ot[3] from buffer buf's LINE_G2s (func_800776F0)
+(flag 0x4) or ot[3] from buffer buf's LINE_G2s (Btl_DrawLines)
 ================
 */
-void func_80078B18( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
+void Btl_DrawLineSets( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
 {
     btlCtx_t            *ctx;
     btlLineSet_t        *part;
     MATRIX              m;
-    // R36: declared, unused; func_80077D08 uses it at sp+0x40, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x40, the same slot among its locals
     VECTOR              pos[3];
-    // R36: declared, unused; func_80077D08 uses it at sp+0x70, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x70, the same slot among its locals
     SVECTOR             rot;
-    // R36: declared, unused; func_80077D08 uses it at sp+0x78, the same slot among its locals
+    // R36: declared, unused; Btl_DrawObjs uses it at sp+0x78, the same slot among its locals
     MATRIX              lm;
     MATRIX              m2;
     LINE_G2             *line;
@@ -1514,18 +1514,18 @@ void func_80078B18( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
         } else {
             o = ot[3];
         }
-        func_800776F0( part, &line, &btlLines[part->first], o, &m );
+        Btl_DrawLines( part, &line, &btlLines[part->first], o, &m );
     }
 }
 
 /*
 ================
-func_80078D84
+Btl_FreeLineSets
 
 Frees the 16 parts and their btlLines records
 ================
 */
-void func_80078D84( void )
+void Btl_FreeLineSets( void )
 {
     btlLineSet_t        *part;
     s32                 i;
@@ -1540,12 +1540,12 @@ void func_80078D84( void )
 
 /*
 ================
-func_80078DB0
+Btl_NewLineSet
 
 Sets up part idx with count records of btlLines, taken after the ones in use
 ================
 */
-btlLineSet_t *func_80078DB0( s32 idx, s16 count, u8 flags, s16 arg3 )
+btlLineSet_t *Btl_NewLineSet( s32 idx, s16 count, u8 flags, s16 arg3 )
 {
     btlLineSet_t *part;
 

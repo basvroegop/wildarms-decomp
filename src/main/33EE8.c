@@ -2442,7 +2442,7 @@ s32 func_80048D48( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
     s32 old;
 
     e = &D_800173E4[id];
-    if ( func_8006C054( 100, e->unk_8[1] ) ) {
+    if ( Btl_Chance( 100, e->unk_8[1] ) ) {
         func_80070600( unit, unit->stateBits, 12 );
         old = unit->stateValues[12];
         unit->stateValues[12] -= e->unk_4;
@@ -2469,7 +2469,7 @@ s32 func_80048E14( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
     s32 old;
 
     e = &D_800173E4[id];
-    if ( func_8006C054( 100, e->unk_8[1] ) ) {
+    if ( Btl_Chance( 100, e->unk_8[1] ) ) {
         func_80070600( unit, unit->stateBits, 14 );
         old = unit->stateValues[14];
         unit->stateValues[14] -= e->unk_4;
@@ -2498,7 +2498,7 @@ s32 func_80048EE0( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     ctx = btlCtx;
     e = &D_800173E4[id];
     if ( !( unit->def->unk_88 & 0x8000 ) && !func_8007FEF0( unit, 8 )
-         && func_8006C054( 100, e->unk_8[1] ) ) {
+         && Btl_Chance( 100, e->unk_8[1] ) ) {
         func_80070600( unit, unit->stateBits, 8 );
         unit->stateTimers[8] = e->unk_8[0];
         func_8006DE08( 0, group, slot );
@@ -2623,7 +2623,7 @@ s32 func_800493C4( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlCtx_t *ctx;
 
     ctx = btlCtx;
-    if ( func_8006C054( 100, D_800173E4[id].unk_8[1] ) ) {
+    if ( Btl_Chance( 100, D_800173E4[id].unk_8[1] ) ) {
         func_80048FF8( unit );
         func_8007D660( 0x35, group, slot, 0, 0, 0 );
         func_8006D7B4( ctx, unit );
@@ -2645,7 +2645,7 @@ s32 func_8004946C( btlUnit_t *unit, s32 id )
 
     e = &D_800173E4[id];
     if ( !( unit->def->unk_88 & 0x8000 ) && !func_800705D0( unit->unk_F5, 25 )
-         && func_8006C054( 100, e->unk_8[1] ) ) {
+         && Btl_Chance( 100, e->unk_8[1] ) ) {
         func_80070600( unit, unit->stateBits, 25 );
         unit->stateTimers[25] = e->unk_8[0];
     }
@@ -2668,7 +2668,7 @@ s32 func_80049508( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 
     ctx = btlCtx;
     e = &D_800173E4[id];
-    if ( !func_8007FEF0( unit, 7 ) && func_8006C054( 100, e->unk_8[1] ) ) {
+    if ( !func_8007FEF0( unit, 7 ) && Btl_Chance( 100, e->unk_8[1] ) ) {
         func_80070600( unit, unit->stateBits, 7 );
         if ( unit->chr != NULL ) {
             func_8006D880( ctx, unit->slot );
@@ -2695,7 +2695,7 @@ s32 func_800495E0( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     ctx = btlCtx;
     e = &D_800173E4[id];
     if ( !( unit->def->unk_88 & 0x8000 ) && !func_8007FEF0( unit, 4 )
-         && func_8006C054( 100, e->unk_8[1] ) ) {
+         && Btl_Chance( 100, e->unk_8[1] ) ) {
         func_80070600( unit, unit->stateBits, 4 );
         unit->stateTimers[4] = e->unk_8[0];
         if ( func_800705D0( unit->stateBits, 3 ) || func_800705D0( unit->stateBits, 8 ) ) {
@@ -2724,7 +2724,7 @@ s32 func_80049704( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 
     e = &D_800173E4[id];
     if ( !( unit->def->unk_88 & 0x8000 ) && !func_8007FEF0( unit, 2 )
-         && func_8006C054( 100, e->unk_8[1] ) ) {
+         && Btl_Chance( 100, e->unk_8[1] ) ) {
         func_80070600( unit, unit->stateBits, 2 );
         func_8007D660( 0x34, arg2, arg3, 0, 0, 0 );
     }
@@ -2940,7 +2940,7 @@ s32 func_80049C64( btlUnit_t *unit, s32 id )
 
     e = &D_800173E4[id];
     if ( !( unit->def->unk_88 & 0x8000 ) && !func_800705D0( unit->unk_F5, 24 )
-         && !func_800705D0( unit->stateBits, 32 ) && func_8006C054( 100, e->unk_8[1] ) ) {
+         && !func_800705D0( unit->stateBits, 32 ) && Btl_Chance( 100, e->unk_8[1] ) ) {
         func_80070600( unit, unit->stateBits, 32 );
         unit->mp /= 4;
         unit->hp /= 4;
@@ -3020,7 +3020,7 @@ s32 func_80049EFC( btlUnit_t *unit, s32 id, s32 mode )
     if ( mode == 9 && ( func_800705D0( unit->stateBits, 30 ) || func_800705D0( unit->unk_F5, 11 ) ) ) {
         return 0;
     }
-    if ( func_8006C054( 100, e->unk_8[1] ) && !func_8007FEF0( unit, mode ) ) {
+    if ( Btl_Chance( 100, e->unk_8[1] ) && !func_8007FEF0( unit, mode ) ) {
         bits = unit->stateBits;
         func_80070600( unit, bits, mode );
         switch ( mode ) {
@@ -3179,7 +3179,7 @@ s32 func_8004A26C( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
     s32 old;
 
     e = &D_800173E4[id];
-    if ( func_8006C054( 100, e->unk_8[1] ) ) {
+    if ( Btl_Chance( 100, e->unk_8[1] ) ) {
         func_80070600( unit, unit->stateBits, 14 );
         old = unit->stateValues[14];
         unit->stateValues[14] -= e->unk_4;

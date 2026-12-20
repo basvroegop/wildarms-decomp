@@ -647,8 +647,8 @@ void func_80097844( btlCtx_t *ctx, btlUnit_t *unit )
     s32 id;
     u8  roll;
 
-    if ( func_8006C054( 100, D_800DD450[0] ) ) {
-        if ( func_8006C054( 100, D_800DD450[1] ) ) {
+    if ( Btl_Chance( 100, D_800DD450[0] ) ) {
+        if ( Btl_Chance( 100, D_800DD450[1] ) ) {
             unit->cmd->kind = 0xFC;
         } else {
             unit->cmd->kind = 0xFB;
@@ -759,7 +759,7 @@ s32 func_80097BD0( btlUnit_t *unit, s32 slot, s32 chance )
 
     ok = 0;
     id = unit->def->unk_6C[slot];
-    if ( func_8006C054( 100, chance ) ) {
+    if ( Btl_Chance( 100, chance ) ) {
         if ( func_8009EEF8( id ) ) {
             if ( func_80097814( unit, id ) ) {
                 ok = 1;
@@ -862,7 +862,7 @@ s32 func_80097D48( btlCtx_t *ctx, btlUnit_t *unit )
     }
     // RULE-EXCEPTION: R30, retail holds the first index in the register of j ($s0, which a
     // separate local does not get) before copying it into i, so j holds it
-    if ( func_8006C054( 100, 75 ) || n == 1 ) {
+    if ( Btl_Chance( 100, 75 ) || n == 1 ) {
         j = 0;
     } else {
         j = 1;
@@ -1065,7 +1065,7 @@ void func_800982E0( btlCtx_t *ctx, btlUnit_t *unit )
         return;
     }
     group = unit->cmd->targetGroup;
-    if ( group == ctx->group && func_8006C054( 100, 50 ) ) {
+    if ( group == ctx->group && Btl_Chance( 100, 50 ) ) {
         slot = ctx->slot;
     } else {
         // RULE-EXCEPTION: R30, retail keeps the random list position and the slot it holds in
@@ -1103,7 +1103,7 @@ s32 func_8009856C( btlCtx_t *ctx, btlUnit_t *unit )
         if ( bits & 0x7 ) {
             unit->cmd->targetGroup = 4;
         } else if ( bits & 0x18 ) {
-            if ( func_8006C054( 100, 50 ) ) {
+            if ( Btl_Chance( 100, 50 ) ) {
                 group = ctx->group;
             } else {
                 // RULE-EXCEPTION: R30, as func_800982E0: one register for the list position
@@ -1124,7 +1124,7 @@ s32 func_8009856C( btlCtx_t *ctx, btlUnit_t *unit )
         if ( bits & 0x2 ) {
             unit->cmd->targetGroup = -1;
         } else if ( bits & 0x5 ) {
-            if ( func_8006C054( 100, 50 ) ) {
+            if ( Btl_Chance( 100, 50 ) ) {
                 group = ctx->group;
             } else {
                 group = ctx->groups.count != 0 ? rand() % ctx->groups.count : 0;
