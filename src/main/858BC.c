@@ -1348,7 +1348,7 @@ func_80098BBC
 
 Lists in D_8010E6C0 (costs in D_80104E00) the spells of character 2 (gameState.spells) that
 it can pay for and whose spellDefs bits match mask, in the order of a random column of
-D_800CA5A0; returns how many. None when the character's unk_2E is 5 or it has flag 0x20
+D_800CA5A0; returns how many. None when the character's autoBattle is 5 ("Reserve") or it has flag 0x20
 ================
 */
 s32 func_80098BBC( s32 mask )
@@ -1359,7 +1359,7 @@ s32 func_80098BBC( s32 mask )
     s32 i;
     u8  id;
 
-    if ( gameState.chars[CHAR_CECILIA].unk_2E - 1 == 4
+    if ( gameState.chars[CHAR_CECILIA].autoBattle - 1 == 4
          || ( gameState.chars[CHAR_CECILIA].unk_1 & 0x20 ) ) {
         return 0;
     }
@@ -1387,7 +1387,7 @@ func_80098D48
 
 The last slot of character 2's list (gameState.spells) that holds spell id with its cost
 (spellDefs[id].cost) within the character's mp; -1 for none, and when the character's
-unk_2E is 5 or it has flag 0x20
+autoBattle is 5 ("Reserve") or it has flag 0x20
 ================
 */
 s32 func_80098D48( s32 id )
@@ -1396,7 +1396,7 @@ s32 func_80098D48( s32 id )
     s32 i;
 
     slot = -1;
-    if ( gameState.chars[CHAR_CECILIA].unk_2E - 1 == 4
+    if ( gameState.chars[CHAR_CECILIA].autoBattle - 1 == 4
          || ( gameState.chars[CHAR_CECILIA].unk_1 & 0x20 ) ) {
         return -1;
     }
@@ -1754,7 +1754,7 @@ As func_8009A8E8, for the party's unit 0 and the percentages D_800CA5F8
 */
 s32 func_80099810( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
-    s32 kind = unit->chr->unk_2E - 1;
+    s32 kind = unit->chr->autoBattle - 1;
     btlUnit_t *target = func_800729F8( 0 );
 
     if ( target == NULL || D_800CA5F8[kind] == 0 ) {
@@ -1790,7 +1790,7 @@ s16 D_800CA604[5][3] = {
 func_80099954
 
 Puts party ids 1 and 2 in a random order before 0 (D_800D28C0), then: for kind 3
-(unk_4->unk_2E), entry 4 on the first of them that is down (unk_C 0); else, for the first one
+(unk_4->autoBattle), entry 4 on the first of them that is down (unk_C 0); else, for the first one
 down to D_800CA604[kind][id] percent of its unk_10, a command of func_80099430 or entry 7 when
 it has state bit 1, else of func_8009953C and func_800992A8. 1 or 2 when one was set
 ================
@@ -1805,7 +1805,7 @@ s32 func_80099954( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     btlUnit_t *target;
 
     ret = 0;
-    kind = unit->chr->unk_2E - 1;
+    kind = unit->chr->autoBattle - 1;
     // RULE-EXCEPTION: R30, retail keeps the random bit in the loop counter's register ($s3,
     // which only a value live across calls gets), so one variable holds both
     i = rand() & 1;
@@ -2182,7 +2182,7 @@ s32 func_8009A620( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 ================
 func_8009A6B4
 
-Unless func_80099810 picks the command: for kind 3 (unk_4->unk_2E), func_8009A078, and when
+Unless func_80099810 picks the command: for kind 3 (unk_4->autoBattle), func_8009A078, and when
 that gives 2, without state bit 43, a command from bit 3 of gameState.unk_414[0]
 ================
 */
@@ -2194,7 +2194,7 @@ void func_8009A6B4( btlCtx_t *ctx, btlUnit_t *unit )
     if ( func_80099810( ctx, unit, 0, 0, 1 ) ) {
         return;
     }
-    kind = unit->chr->unk_2E - 1;
+    kind = unit->chr->autoBattle - 1;
     if ( kind != 2 ) {
         return;
     }
@@ -2214,7 +2214,7 @@ void func_8009A6B4( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 func_8009A784
 
-Picks the command of a unit of kind unk_4->unk_2E unless it has one (unk_0 2) or its unk_F9 is
+Picks the command of a unit of kind unk_4->autoBattle unless it has one (unk_0 2) or its unk_F9 is
 3: func_80099954 first, then by the kind func_80099BF4, func_8009A078, func_8009A490,
 func_8009A534 or func_8009A620
 ================
@@ -2230,7 +2230,7 @@ void func_8009A784( btlCtx_t *ctx, btlUnit_t *unit )
     }
     arg2 = 0;
     arg3 = 0;
-    kind = unit->chr->unk_2E - 1;
+    kind = unit->chr->autoBattle - 1;
     if ( func_80099954( ctx, unit, arg2, arg3, 1 ) ) {
         return;
     }
@@ -2266,7 +2266,7 @@ func_8009BE4C, 8B14C)
 */
 s32 func_8009A8E8( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
-    s32 kind = unit->chr->unk_2E - 1;
+    s32 kind = unit->chr->autoBattle - 1;
     btlUnit_t *target = func_800729F8( 1 );
 
     if ( target == NULL || D_800CA628[kind] == 0 ) {
@@ -2320,7 +2320,7 @@ s32 func_8009AA2C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     btlUnit_t *target;
 
     ret = 0;
-    kind = unit->chr->unk_2E - 1;
+    kind = unit->chr->autoBattle - 1;
 
     for ( i = 0; i < 3; i++ ) {
         id = D_800D28C8[i];

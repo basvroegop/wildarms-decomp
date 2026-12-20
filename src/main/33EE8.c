@@ -787,7 +787,7 @@ s32 func_80045FB0( s32 value, s32 max, s32 status )
 ================
 func_80045FEC
 
-Text colour for ch: 3, or textColour when its unk_2E is 0
+Text colour for ch: 3, or textColour when its autoBattle plan is 0 ("Manual")
 ================
 */
 s32 func_80045FEC( gameChar_t *ch )
@@ -795,7 +795,7 @@ s32 func_80045FEC( gameChar_t *ch )
     s32 colour;
 
     colour = 3;
-    if ( ch->unk_2E == 0 ) {
+    if ( ch->autoBattle == 0 ) {
         colour = textColour;
     }
     return colour;
@@ -1038,7 +1038,7 @@ Game_RaiseLevelStats
 
 Raises character id's stats by its level record: unk_4..unk_12 grow by the record's fields,
 unk_14..unk_1A follow from them (unk_C, half of unk_E and unk_10, a tenth of unk_12), and
-unk_1C moves by a random step of D_800C7F6C, kept within 0..4
+condition moves by a random step of D_800C7F6C, kept within 0..4
 ================
 */
 void Game_RaiseLevelStats( s32 id, s32 level )
@@ -1061,13 +1061,13 @@ void Game_RaiseLevelStats( s32 id, s32 level )
     ch->unk_16 = ch->unk_E / 2;
     ch->unk_18 = ch->unk_10 / 2;
     ch->unk_1A = ch->unk_12 / 10;
-    row = ch->unk_1C == 4 ? 0 : ch->unk_1C == 0 ? 1 : 2;
-    ch->unk_1C += D_800C7F6C[row][rand() & 0xF];
-    if ( ch->unk_1C > 4 ) {
-        ch->unk_1C = 4;
+    row = ch->condition == 4 ? 0 : ch->condition == 0 ? 1 : 2;
+    ch->condition += D_800C7F6C[row][rand() & 0xF];
+    if ( ch->condition > 4 ) {
+        ch->condition = 4;
     }
-    if ( ch->unk_1C < 0 ) {
-        ch->unk_1C = 0;
+    if ( ch->condition < 0 ) {
+        ch->condition = 0;
     }
 }
 
@@ -1502,9 +1502,9 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
 ================
 func_800475B8
 
-D_800C7F9C handler: adds entry id's stats to character target (unk_8[0..3] to unk_C..unk_12,
-unk_8[8] to unk_1C, which stops at 4), and derives unk_14..unk_1A from them; uses up the entry
-then (2 once none are left). 0 when unk_1C was already full
+D_800C7F9C handler: adds item id's stats to character target (stats[0..3] to unk_C..unk_12,
+stats[8] to condition, which stops at 4), and derives unk_14..unk_1A from them; uses up the item
+then (2 once none are left). 0 when condition was already full
 ================
 */
 s32 func_800475B8( s32 id, s32 mode, s32 target )
@@ -1523,10 +1523,10 @@ s32 func_800475B8( s32 id, s32 mode, s32 target )
     ch->unk_16 = ch->unk_E / 2;
     ch->unk_18 = ch->unk_10 / 2;
     ch->unk_1A = ch->unk_12 / 10;
-    ch->unk_1C += rec->stats[8];
+    ch->condition += rec->stats[8];
     result = 1;
-    if ( ch->unk_1C > 4 ) {
-        ch->unk_1C = 4;
+    if ( ch->condition > 4 ) {
+        ch->condition = 4;
         result = 0;
     }
     if ( result != 0 ) {
@@ -6952,10 +6952,10 @@ s32 func_80051A20( u8 **cursor, s32 set )
 ================
 func_80051B80
 
-Script variable: whether a character holds tool id (the next expression; unk_2F, 0xFF for an
+Script variable: whether a character holds tool id (the next expression; tools, 0xFF for an
 empty place), -1 when one does. With set, that expression is followed by the tool: it is given
 to its owner (character id / 4) in a free place, or taken away when the first value was -2
-(the others move up, and unk_0 with them); 0 once done, else -1
+(the others move up, and tool with them); 0 once done, else -1
 ================
 */
 s32 func_80051B80( u8 **cursor, s32 set )
@@ -6977,17 +6977,17 @@ s32 func_80051B80( u8 **cursor, s32 set )
         for ( i = 0; i < 3; i++ ) {
             ch = &gameState.chars[i];
             for ( j = 0; j < 4; j++ ) {
-                if ( ch->unk_2F[j] == id ) {
+                if ( ch->tools[j] == id ) {
                     if ( set <= 0 ) {
                         for ( k = j; k < 3; k++ ) {
-                            ch->unk_2F[k] = ch->unk_2F[k + 1];
-                            if ( ch->unk_0 == k && k != 0 ) {
-                                ch->unk_0--;
+                            ch->tools[k] = ch->tools[k + 1];
+                            if ( ch->tool == k && k != 0 ) {
+                                ch->tool--;
                             }
                         }
-                        ch->unk_2F[k] = 0xFF;
-                        if ( ch->unk_0 == k && k != 0 ) {
-                            ch->unk_0--;
+                        ch->tools[k] = 0xFF;
+                        if ( ch->tool == k && k != 0 ) {
+                            ch->tool--;
                         }
                     }
                     result = 0;
@@ -6999,8 +6999,8 @@ s32 func_80051B80( u8 **cursor, s32 set )
             i = id / 4;
             ch = &gameState.chars[i];
             for ( j = 0; j < 4; j++ ) {
-                if ( ch->unk_2F[j] == 0xFF ) {
-                    ch->unk_2F[j] = id;
+                if ( ch->tools[j] == 0xFF ) {
+                    ch->tools[j] = id;
                     result = 0;
                     break;
                 }
@@ -7011,10 +7011,10 @@ s32 func_80051B80( u8 **cursor, s32 set )
         for ( i = 0; i < 3; i++ ) {
             ch = &gameState.chars[i];
             for ( j = 0; j < 4; j++ ) {
-                if ( ch->unk_2F[j] == 0xFF ) {
+                if ( ch->tools[j] == 0xFF ) {
                     break;
                 }
-                if ( id == ch->unk_2F[j] ) {
+                if ( id == ch->tools[j] ) {
                     result = -1;
                     break;
                 }

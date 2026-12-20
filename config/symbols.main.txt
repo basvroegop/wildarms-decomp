@@ -1404,6 +1404,7 @@ enemySkillDefs = 0x8001CC84;
 forceNames = 0x8001D4E4;
 forceHelp = 0x8001D5C0;
 btlMessages = 0x80019DAC;
+toolNames = 0x80017FD0;
 // @@GLOBALS112
 
 // ===== Game functions with invented names (R7) =====

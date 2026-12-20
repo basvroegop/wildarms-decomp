@@ -499,7 +499,7 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
             line->text = spellNames[D_8010DFB8.unk_0[n].n] + 1;
         }
         if ( code == 10 ) {
-            line->text = D_80017FD0[D_8010DFB8.unk_0[n].n];
+            line->text = toolNames[D_8010DFB8.unk_0[n].n];
         }
         break;
     case 8:

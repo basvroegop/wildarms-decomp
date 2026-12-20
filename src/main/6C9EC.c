@@ -2080,7 +2080,7 @@ s32 func_80081074( btlCtx_t *ctx, s32 mode )
             obj->anim.flags &= ~0x8;
             break;
         case 12:
-            if ( func_8006F734( unit ) && unit->chr->unk_2E != 0 && !( unit->flags & 0x200 ) ) {
+            if ( func_8006F734( unit ) && unit->chr->autoBattle != 0 && !( unit->flags & 0x200 ) ) {
                 func_800995E0( ctx, unit );
             }
             break;

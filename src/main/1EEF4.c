@@ -324,7 +324,7 @@ void func_80030058( void )
         ch = &game->chars[i];
         ch->hp = ch->maxHp = ch->mp = ch->maxMp = ch->unk_C = ch->unk_E = ch->unk_10 =
             ch->unk_12 = ch->exp = 0;
-        ch->unk_1C = 2;
+        ch->condition = 2;
         ch->unk_1 = flags[i];
         ch->level = levels[i] - 1;
         for ( j = 0; j < levels[i]; j++ ) {
@@ -336,11 +336,11 @@ void func_80030058( void )
                 Game_Equip( ch, j, Game_FindItemSlot( equip[i * 5 + j] ) );
             }
         }
-        ch->unk_2E = 0;
+        ch->autoBattle = 0;
         for ( j = 0; j < 4; j++ ) {
-            ch->unk_2F[j] = arms[i * 4 + j];
+            ch->tools[j] = arms[i * 4 + j];
         }
-        ch->unk_0 = 0;
+        ch->tool = 0;
     }
     D_800D2F0C = 0;
     leaderId = -1;
@@ -469,8 +469,8 @@ void func_80030964( s32 ch, s32 tool )
     gameChar_t *c;
 
     c = &gameState.chars[ch];
-    if ( c->unk_0 != tool ) {
-        c->unk_0 = tool;
+    if ( c->tool != tool ) {
+        c->tool = tool;
     }
 }
 
@@ -527,7 +527,7 @@ void Fld_Init( s32 mode )
                 }
             }
             for ( i = 0; i < 3; i++ ) {
-                gameState.chars[i].unk_1C = rand() % 3 + 1;
+                gameState.chars[i].condition = rand() % 3 + 1;
             }
         }
         for ( i = 0; i < 3; i++ ) {
@@ -3572,7 +3572,7 @@ s32 Fld_RunPlayer( s32 v )
             }
             ch = &game->chars[game->party.ids[0]];
             if ( D_800D2D44 ) {
-                func_8004AA90( game, ch->unk_2F[ch->unk_0] );
+                func_8004AA90( game, ch->tools[ch->tool] );
                 v = 0;
                 walk = 0;
             }

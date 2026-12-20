@@ -469,7 +469,7 @@ void func_8005E17C( menuWindow_t *win, u_long *ot )
             Menu_Printf( 32, 69, textColour, 0, itemNames[ch->equip[i]]->name );
         }
         if ( ch->unk_1 == 0 ) {
-            Menu_Printf( 52, 42, textColour, 0, autoBattleNames[id * 6 + ch->unk_2E] );
+            Menu_Printf( 52, 42, textColour, 0, autoBattleNames[id * 6 + ch->autoBattle] );
         }
         textSpacing.unk_0 = 8;
         for ( i = 0; i < D_800D2F88; i++ ) {

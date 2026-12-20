@@ -234,7 +234,7 @@ typedef struct {
 // character's: 33EE8's Game_Equip passes its record to func_80046E1C, which finds the unit
 // whose unk_4 it is
 typedef struct {
-    u8      unk_0;
+    u8      tool;       // the selected tool: an index into tools (515FC's tool window)
     u8      unk_1;      // flags; in battle the first byte of the unit's unk_1D (func_80070600)
     s16     level;
     s16     hp;         // HP and MP, now and at most: 33EE8 refills them a step at a time
@@ -249,7 +249,8 @@ typedef struct {
     s16     unk_16;
     s16     unk_18;
     s16     unk_1A;
-    s16     unk_1C;
+    s16     condition;  // 0..4, conditionNames ("WORST" .. "BEST", the status window, stat 8);
+                        // moves by a random step each level (Game_RaiseLevelStats)
     s16     unk_1E;
     s32     exp;        // experience, at most 9999999 (Game_AddExp); a level starts at its
                         // charLevel_t.exp
@@ -257,8 +258,11 @@ typedef struct {
                         // func_800829C4 takes its second table (712B4); [1]: its
                         // itemDef_t.unk_20 goes to the battle unit (func_800703AC); [4] the
                         // Guardian rune (8B14C, 858BC test ITEM_LIFE_RUNE ..)
-    u8      unk_2E;     // 1..5, selects the 8ACEC handler
-    u8      unk_2F[0x5];
+    u8      autoBattle; // the Auto Battle plan, 0..5: autoBattleNames[id * 6 + plan] ("Manual",
+                        // "All Out", ..); 1..5 select the 8ACEC handler
+    u8      tools[4];   // the character's four tools, toolNames ids ("Bombs", .. "Wand"),
+                        // 0xFF = none (515FC, 1EEF4)
+    u8      unk_33;
 } gameChar_t;
 
 // Record passed to func_800A8950 (97C70) and Game_GetEquipStat (33EE8): nine s16 values from 0x0C,

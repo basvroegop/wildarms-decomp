@@ -383,7 +383,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
         }
         Menu_SetTPage( 0x380, 0x100 );
         ch = &gameState.chars[gameState.party.ids[0]];
-        tool = ch->unk_2F[ch->unk_0];
+        tool = ch->tools[ch->tool];
         if ( !pick && tool != 0xFF ) {
             Menu_DrawSprt( 14, 168, 16, 16, tool * 16, 104, 0x3F0, tool + 0x100 );
         }
@@ -402,7 +402,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
                          ch->mp, ch->maxMp );
             textSpacing.unk_0 = -8;
             if ( ch->unk_1 == 0 ) {
-                Menu_Printf( 52, i * 48 + 42, textColour, 0, autoBattleNames[id * 6 + ch->unk_2E] );
+                Menu_Printf( 52, i * 48 + 42, textColour, 0, autoBattleNames[id * 6 + ch->autoBattle] );
             }
         }
         textSpacing.unk_0 = 8;

@@ -1425,13 +1425,13 @@ void func_8006F100( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd )
 ================
 func_8006F330
 
-func_800996D8 (858BC) for a unit whose unk_4->unk_2E is set or that has state bit 4 or 22;
+func_800996D8 (858BC) for a unit whose unk_4->autoBattle is set or that has state bit 4 or 22;
 -1 for the others
 ================
 */
 s32 func_8006F330( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    if ( unit->chr->unk_2E != 0 || func_800705D0( unit->stateBits, 4 )
+    if ( unit->chr->autoBattle != 0 || func_800705D0( unit->stateBits, 4 )
          || func_800705D0( unit->stateBits, 22 ) ) {
         return func_800996D8( ctx, unit );
     }
@@ -2095,7 +2095,7 @@ void func_800707F4( btlCtx_t *ctx, VECTOR *pos )
 func_800708E0
 
 False when the unit has one of the state bits of list kind of D_800C8F58 (-1 ends), or, for
-kind 0, when its unk_4 has unk_2E set
+kind 0, when its unk_4 has an Auto Battle plan (autoBattle)
 ================
 */
 s32 func_800708E0( btlCtx_t *ctx, s32 group, s32 slot, s32 kind )
@@ -2116,7 +2116,7 @@ s32 func_800708E0( btlCtx_t *ctx, s32 group, s32 slot, s32 kind )
             ok = 0;
         }
     }
-    if ( kind == 0 && unit->chr->unk_2E ) {
+    if ( kind == 0 && unit->chr->autoBattle ) {
         ok = 0;
     }
     return ok;
@@ -2422,7 +2422,7 @@ void func_800711E0( menuPanel_t *panel, u_long *ot, s32 buf )
         if ( D_80114CFC[id] == 0 ) {
             textSpacing.unk_0 = -8;
             colour = func_80045FEC( ch );
-            if ( ch->unk_2E != 0 && ( D_800D2EDA & 0x1 ) && ( D_800D2EDA & 0x6 ) != 0x6
+            if ( ch->autoBattle != 0 && ( D_800D2EDA & 0x1 ) && ( D_800D2EDA & 0x6 ) != 0x6
                  && ( D_800D2A50 & 1 ) ) {
                 colour = textColour;
             }
@@ -3446,7 +3446,7 @@ s16 func_80073064( btlUnit_t *unit, s16 bit )
 ================
 func_800730C0
 
-True when every party unit's unk_4 has unk_2E set
+True when every party unit's unk_4 has an Auto Battle plan (autoBattle)
 ================
 */
 s32 func_800730C0( btlCtx_t *ctx )
@@ -3458,7 +3458,7 @@ s32 func_800730C0( btlCtx_t *ctx )
     n = 0;
     for ( i = 0; i < partySize; i++ ) {
         unit = &ctx->party->unit[partyList.ids[i]];
-        if ( unit->chr->unk_2E ) {
+        if ( unit->chr->autoBattle ) {
             n++;
         }
     }

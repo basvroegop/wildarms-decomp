@@ -11,8 +11,8 @@
 #include "main/btl_local.h"
 #include "main/game_tables.h"
 
-extern s8               D_800C7F6C[3][16];  // .data (still asm): Game_RaiseLevelStats's unk_1C
-                                            // steps, by row (unk_1C at 4, at 0, else)
+extern s8               D_800C7F6C[3][16];  // .data (still asm): Game_RaiseLevelStats's condition
+                                            // steps, by row (condition at 4, at 0, else)
 extern s16              D_800C8554[20];     // .data (still asm): x and z offsets of the 20
 extern s16              D_800C857C[20];     // effects func_8004AB98 starts around the leader
 extern RECT             D_800C85A4[];       // .data: the text box panel rects (41554); [3] the

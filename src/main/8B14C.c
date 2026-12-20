@@ -39,7 +39,7 @@ func_8009BE4C
 */
 s32 func_8009BE4C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
-    s32 kind = unit->chr->unk_2E - 1;
+    s32 kind = unit->chr->autoBattle - 1;
     btlUnit_t *target = func_800729F8( arg3 );
 
     if ( target == NULL || D_800CA658[kind] == 0 ) {
@@ -66,7 +66,7 @@ func_8009BF70
 */
 s32 func_8009BF70( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
-    s32 kind = unit->chr->unk_2E - 1;
+    s32 kind = unit->chr->autoBattle - 1;
     btlUnit_t *target = func_800729F8( 2 );
 
     if ( target == NULL || D_800CA658[kind] == 0 ) {
@@ -102,7 +102,7 @@ s32 func_8009C0A0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     s32 n;
     btlUnit_t *target;
 
-    kind = unit->chr->unk_2E - 1;
+    kind = unit->chr->autoBattle - 1;
 
     for ( i = 0; i < 3; i++ ) {
         id = D_800D28D0[i];
@@ -677,7 +677,7 @@ void func_8009D6CC( btlCtx_t *ctx, btlUnit_t *unit )
     }
     var2 = 2;
     var3 = 0;
-    kind = unit->chr->unk_2E - 1;
+    kind = unit->chr->autoBattle - 1;
     if ( func_8009C0A0( ctx, unit, var2, var3, 1 ) ) {
         return;
     }
