@@ -6,7 +6,7 @@
 
 // Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
 s16 D_800D2E68;
-UnkStruct_800D2E04 D_800D2E0C;
+menuRing_t D_800D2E0C;
 
 // BUG: besides the record itself, this unit was compiled against a loose byte at D_800D2E0C + 6 (the low byte of the record's
 // sound field unk_6), not the record (decision N in AGENTS.md): retail reads and writes it with
@@ -80,7 +80,7 @@ s32 func_80059A3C( s32 pad )
             n = D_800D2E68;
         }
         D_800D2C6C = &D_800D2E0C;
-        switch ( D_800D2C6C->unk_0 ) {
+        switch ( D_800D2C6C->state ) {
         case 0:
             if ( func_80058A08() == 0 ) {
                 break;
@@ -100,12 +100,12 @@ s32 func_80059A3C( s32 pad )
             if ( !( pad & 0x8000000 ) && D_800D2E12 == 0 ) {
                 break;
             }
-            D_800D2C6C->unk_2 = func_8005992C();
+            D_800D2C6C->icon = func_8005992C();
             D_800D2C50 |= 0x8000004;
-            D_800D2C6C->unk_0 = 1;
+            D_800D2C6C->state = 1;
             for ( i = 0; i < n; i++ ) {
                 win = &D_8012F738[9 + i];
-                win->flags = ( i == D_800D2C6C->unk_2 ) ? WINF_SHOWN | WINF_FOCUS : WINF_SHOWN;
+                win->flags = ( i == D_800D2C6C->icon ) ? WINF_SHOWN | WINF_FOCUS : WINF_SHOWN;
                 win->dispatch( WINMSG_OPEN, win, 0, 0, D_800D2D00[i] );
                 // the y adds the same first entry of the row as the x (retail reads offset 0 for
                 // both). The row is dereferenced (*row): written [n - 1][0], GCC keeps an addiu -1
@@ -130,13 +130,13 @@ s32 func_80059A3C( s32 pad )
                 if ( pad & 0x8280000 ) {
                     ok = 1;
                     if ( pad & 0x8200000 ) {
-                        if ( func_80050E4C( D_800D2D00[D_800D2C6C->unk_2] + 0x1F4 ) != 0 ) {
+                        if ( func_80050E4C( D_800D2D00[D_800D2C6C->icon] + 0x1F4 ) != 0 ) {
                             func_800641E0( 3 );
                             ok = 0;
                         } else {
                             func_800641E0( 1 );
-                            D_8010DFB8.unk_12C = D_800D2D00[D_800D2C6C->unk_2];
-                            Fld_SetLeader( D_800D2D00[D_800D2C6C->unk_2] );
+                            D_8010DFB8.unk_12C = D_800D2D00[D_800D2C6C->icon];
+                            Fld_SetLeader( D_800D2D00[D_800D2C6C->icon] );
                             pad &= ~0x28200000;
                         }
                     } else {
@@ -144,7 +144,7 @@ s32 func_80059A3C( s32 pad )
                         D_8010DFB8.unk_12C = D_80133DD8.party.ids[0];
                     }
                     if ( ok ) {
-                        D_800D2C6C->unk_0 = 0;
+                        D_800D2C6C->state = 0;
                         D_800D2C50 &= ~0x8000005;
                         for ( i = 0; i < D_800D2660; i++ ) {
                             win = D_8012F978[D_8012FA18[i]];
@@ -164,17 +164,17 @@ s32 func_80059A3C( s32 pad )
                             win->flags &= ~WINF_FOCUS;
                         }
                     }
-                    if ( ( pad & 0x4000 ) && D_800D2C6C->unk_2 > 0 ) {
-                        D_800D2C6C->unk_2--;
+                    if ( ( pad & 0x4000 ) && D_800D2C6C->icon > 0 ) {
+                        D_800D2C6C->icon--;
                         func_800641E0( 0 );
                     }
-                    if ( ( pad & 0x8000 ) && D_800D2C6C->unk_2 < n - 1 ) {
-                        D_800D2C6C->unk_2++;
+                    if ( ( pad & 0x8000 ) && D_800D2C6C->icon < n - 1 ) {
+                        D_800D2C6C->icon++;
                         func_800641E0( 0 );
                     }
                     for ( i = 0; i < n; i++ ) {
                         win = &D_8012F738[9 + i];
-                        win->flags = ( i == D_800D2C6C->unk_2 ) ? WINF_SHOWN | WINF_FOCUS
+                        win->flags = ( i == D_800D2C6C->icon ) ? WINF_SHOWN | WINF_FOCUS
                                                                 : WINF_SHOWN;
                         win->dispatch( WINMSG_OPEN, win, 0, 0, D_800D2D00[i] );
                     }

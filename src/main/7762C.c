@@ -2085,7 +2085,7 @@ func_8008C35C
 */
 void func_8008C35C( UnkCtx_80071C48 *ctx )
 {
-    D_800D2DF4.unk_6 = 16;
+    D_800D2DF4.sound = 16;
     func_80090540();
     func_800641E0( 0x180000 );
     func_8007CBD8( ctx );

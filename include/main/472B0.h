@@ -28,10 +28,10 @@ extern menuSpritePrims_t    D_800DC548[6];
 // and 515FC D_800D2E0C's low byte at +6 as D_800D2E12) define D_800D2E04_AS_FIELDS or
 // D_800D2E0C_AS_FIELDS and declare the field themselves
 #ifndef D_800D2E04_AS_FIELDS
-extern UnkStruct_800D2E04   D_800D2E04;
+extern menuRing_t          D_800D2E04;
 #endif
 #ifndef D_800D2E0C_AS_FIELDS
-extern UnkStruct_800D2E04   D_800D2E0C;
+extern menuRing_t          D_800D2E0C;
 #endif
 
 // read only by this unit's C so far (owners open)

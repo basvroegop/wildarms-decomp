@@ -192,16 +192,18 @@ typedef struct {
     s16     unk_1A[3];  // per character id
 } unkMenuState_t;
 
-// 8-byte menu records (used by 472B0, 48D0C (func_80059A3C, still asm), 7EDCC); D_800D2C6C points
-// at the current one. .sbss commons: each unit that reaches them through $gp defines them.
+// An icon ring menu (invented names, R7): 8-byte records for the field menu (472B0, 48D0C's
+// func_80059A3C, still asm) and the battle command rings (7EDCC); D_800D2C6C points at the
+// current one. .sbss commons: each unit that reaches them through $gp defines them.
 // Units compiled against loose fields of a record (decision N) hide its extern with a guard
 // (D_800D2DF4_AS_FIELDS in 7EDCC.h, D_800D2E04_/D_800D2E0C_AS_FIELDS in 472B0.h)
 typedef struct {
-    u16 unk_0;                  /* menu state 0..2 (Menu_RunMainMenu switches on it unsigned) */
-    s16 unk_2;                  /* selected icon, 0..5 */
-    s16 unk_4;                  /* blink timer, 0..31 */
-    s16 unk_6;                  /* 7EDCC: a sound id in the low byte, -1 for none */
-} UnkStruct_800D2E04;
+    u16 state;                  /* 0..2 in the field menu (Menu_RunMainMenu switches on it
+                                   unsigned); 7EDCC's rings have more */
+    s16 icon;                   /* the selected icon, 0..5 */
+    s16 blink;                  /* blink timer, 0..31; reset when icon changes */
+    s16 sound;                  /* 7EDCC: a sound id in the low byte, -1 for none */
+} menuRing_t;
 
 // The 0x34-byte character records at D_80133DD8.chars, indexed by character id (0..2; type and
 // member names invented, R7). A party battle unit's unk_4 (btl_local.h) points at its
@@ -1067,7 +1069,7 @@ extern unk8010DFB8_t    D_8010DFB8;
 extern unkMenuState_t   *D_800D2C58;        // D_801176B8 or D_80117698
 extern unkMenuState_t   D_801176B8;         // the main menu's state
 extern unkMenuState_t   D_80117698;         // the battle menus' state
-extern UnkStruct_800D2E04 *D_800D2C6C;
+extern menuRing_t *D_800D2C6C;
 
 // the entry list the item windows show (4A38C, 4F968, 83188, 97C70)
 extern u8               D_8010E6C0[];       // filled by func_80098BBC (858BC)

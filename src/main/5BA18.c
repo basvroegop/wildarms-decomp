@@ -1447,7 +1447,7 @@ void func_8006F3B4( UnkUnit_80071C48 *unit )
     unit->unk_128->unk_0 = 0xFF;
     unit->unk_128->unk_1 = 0;
     if ( unit->unk_4 != NULL || unit->unk_8->unk_2C[0][5] == 0 ) {
-        D_800D2DF4.unk_6 = -1;
+        D_800D2DF4.sound = -1;
     }
     for ( i = 0; i < 8; i++ ) {
         if ( unit->unk_8->unk_74[i] != 0 && ( unit->unk_8->unk_6C[i] == 0xFF || i == 7 ) ) {

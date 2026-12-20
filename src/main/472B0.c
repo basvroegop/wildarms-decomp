@@ -3,8 +3,8 @@
 #include "common.h"
 #include "main/main.h"
 
-UnkStruct_800D2E04 D_800D2E04;      /* .sbss commons: this unit reaches them through $gp */
-UnkStruct_800D2E04 D_800D2E0C;
+menuRing_t D_800D2E04;      /* .sbss commons: this unit reaches them through $gp */
+menuRing_t D_800D2E0C;
 s16 D_800D2E68;                     /* .sbss common: this unit reaches it through $gp */
 
 /*
@@ -322,9 +322,9 @@ void Menu_InitMainMenu( void )
     s32 i;
 
     D_800D2C6C = &D_800D2E04;
-    D_800D2E04.unk_0 = 0;
-    D_800D2E04.unk_2 = 0;
-    D_800D2E04.unk_4 = 0;
+    D_800D2E04.state = 0;
+    D_800D2E04.icon = 0;
+    D_800D2E04.blink = 0;
     for ( i = 0; i < 6; i++ ) {
         Menu_AddSprite( &D_8012F4A8[i], &D_800DC548[i], D_800C87F0[i].pos, D_800C87F0[i].tex );
         D_8012F4A8[i].menu = D_800C87F0[i].menu;
@@ -341,9 +341,9 @@ void Menu_InitMainMenu( void )
     Menu_AddPanel( &D_801176F8.panel, 0, &D_800C885C[0].rect, PANELF_INSTANT );
 
     D_800D2C6C = &D_800D2E0C;
-    D_800D2E0C.unk_0 = 0;
-    D_800D2E0C.unk_2 = 0;
-    D_800D2E0C.unk_4 = 0;
+    D_800D2E0C.state = 0;
+    D_800D2E0C.icon = 0;
+    D_800D2E0C.blink = 0;
     for ( i = 9; i < 12; i++ ) {
         Menu_AddWindow( &D_8012F738[i], D_800C885C[i].dispatch, &D_800C885C[i].rect,
                         D_800C885C[i].flags | PANELF_INSTANT );
@@ -457,7 +457,7 @@ s32 Menu_RunMainMenu( s32 pad )
     if ( !( D_800D2C50 & 0x20000000 ) ) {
         D_800D2C6C = &D_800D2E04;
         D_800D2C58 = &D_801176B8;
-        switch ( D_800D2C6C->unk_0 ) {
+        switch ( D_800D2C6C->state ) {
         case 0:
             if ( !( D_800D2C50 & 0x60000006 ) && D_800D2C38 == 0 && D_8010DFB8.unk_D4 == 0
                  && ( D_800D25FA | D_800D25FC ) == 0 && D_800D2638 == 0
@@ -481,9 +481,9 @@ s32 Menu_RunMainMenu( s32 pad )
                         Menu_SetSpriteBright( &D_8012F4A8[i], 0xFF, 0 );
                         Menu_SetSpriteBright( &D_8012F4A8[i], 0x80, 1 );
                     }
-                    D_800D2C6C->unk_0 = 1;
-                    D_800D2C6C->unk_2 = D_800D2C58->unk_0;
-                    D_800D2C6C->unk_4 = 0;
+                    D_800D2C6C->state = 1;
+                    D_800D2C6C->icon = D_800D2C58->unk_0;
+                    D_800D2C6C->blink = 0;
                     win = &D_8012F738[0];
                     win->flags = WINF_SHOWN;
                     win->dispatch( WINMSG_OPEN, win );
@@ -500,26 +500,26 @@ s32 Menu_RunMainMenu( s32 pad )
             break;
 
         case 1:
-            D_800D2C6C->unk_4 = ( D_800D2C6C->unk_4 + 1 ) & 0x1F;
-            D_800D2C58->unk_0 = D_800D2C6C->unk_2;
-            D_8012F4A8[D_800D2C6C->unk_2].flags |= SPRF_GROW_H | SPRF_GROW_W | SPRF_FADE;
-            if ( D_800D2C6C->unk_4 < 0x10 ) {
-                Menu_SetSpriteBright( &D_8012F4A8[D_800D2C6C->unk_2], 0xFF, 0 );
-                Menu_SetSpriteSize( &D_8012F4A8[D_800D2C6C->unk_2], D_800D300C + 0x12,
+            D_800D2C6C->blink = ( D_800D2C6C->blink + 1 ) & 0x1F;
+            D_800D2C58->unk_0 = D_800D2C6C->icon;
+            D_8012F4A8[D_800D2C6C->icon].flags |= SPRF_GROW_H | SPRF_GROW_W | SPRF_FADE;
+            if ( D_800D2C6C->blink < 0x10 ) {
+                Menu_SetSpriteBright( &D_8012F4A8[D_800D2C6C->icon], 0xFF, 0 );
+                Menu_SetSpriteSize( &D_8012F4A8[D_800D2C6C->icon], D_800D300C + 0x12,
                                     D_800D300C + 0x12 );
             }
-            D_8012F4A8[D_800D2C6C->unk_2].flags |= SPRF_RAISE;
+            D_8012F4A8[D_800D2C6C->icon].flags |= SPRF_RAISE;
             if ( pad & 0x4000 ) {
-                if ( D_800D2C6C->unk_2 > 0 ) {
-                    D_800D2C6C->unk_2--;
-                    D_800D2C6C->unk_4 = 0;
+                if ( D_800D2C6C->icon > 0 ) {
+                    D_800D2C6C->icon--;
+                    D_800D2C6C->blink = 0;
                     func_800641E0( 0 );
                 }
             }
             if ( pad & 0x8000 ) {
-                if ( D_800D2C6C->unk_2 < 5 ) {
-                    D_800D2C6C->unk_2++;
-                    D_800D2C6C->unk_4 = 0;
+                if ( D_800D2C6C->icon < 5 ) {
+                    D_800D2C6C->icon++;
+                    D_800D2C6C->blink = 0;
                     func_800641E0( 0 );
                 }
             }
@@ -528,9 +528,9 @@ s32 Menu_RunMainMenu( s32 pad )
                     Menu_SetSpriteBright( &D_8012F4A8[i], 0x40, 1 );
                 }
                 Menu_CloseHelp();
-                D_800D2C6C->unk_0 = 2;
+                D_800D2C6C->state = 2;
                 // BUG: no default in retail; kinds 2 and 5 (and any other) leave win unset
-                switch ( D_8012F4A8[D_800D2C6C->unk_2].menu ) {
+                switch ( D_8012F4A8[D_800D2C6C->icon].menu ) {
                 case MENU_ITEM:
                     win = &D_8012F738[MENU_ITEM];
                     break;
@@ -544,14 +544,14 @@ s32 Menu_RunMainMenu( s32 pad )
                     win = &D_8012F738[MENU_OPTIONS];
                     break;
                 }
-                win->menu = D_8012F4A8[D_800D2C6C->unk_2].menu;
+                win->menu = D_8012F4A8[D_800D2C6C->icon].menu;
                 win->flags = WINF_SHOWN | WINF_FOCUS | 0x100;
                 win->dispatch( WINMSG_OPEN, win );
                 func_800641E0( 1 );
             } else {
                 if ( pad & 0x80000 ) {
                     Menu_CloseHelp();
-                    D_800D2C6C->unk_0 = 0;
+                    D_800D2C6C->state = 0;
                     for ( i = 0; i < 6; i++ ) {
                         D_8012F4A8[i].flags &= ~SPRF_SHOWN;
                     }
@@ -571,8 +571,8 @@ s32 Menu_RunMainMenu( s32 pad )
                 }
                 if ( D_800D2C64->shown >= 0 ) {
                     if ( pad & 0x10 ) {
-                        Menu_OpenHelp( D_80011B74[D_8012F4A8[D_800D2C6C->unk_2].help],
-                                       D_800D2C58->unk_0 != D_800D2C6C->unk_2
+                        Menu_OpenHelp( D_80011B74[D_8012F4A8[D_800D2C6C->icon].help],
+                                       D_800D2C58->unk_0 != D_800D2C6C->icon
                                            || D_800D2C64->shown == 0,
                                        24, 190, 272, 32, PANELF_INSTANT );
                     } else {
@@ -583,10 +583,10 @@ s32 Menu_RunMainMenu( s32 pad )
             break;
 
         case 2:
-            D_8012F4A8[D_800D2C6C->unk_2].flags &= ~( SPRF_GROW_H | SPRF_GROW_W | SPRF_FADE );
+            D_8012F4A8[D_800D2C6C->icon].flags &= ~( SPRF_GROW_H | SPRF_GROW_W | SPRF_FADE );
             D_800D2CB4 &= ~0x2;
-            Menu_SetSpriteBright( &D_8012F4A8[D_800D2C6C->unk_2], 0xFF, 0 );
-            Menu_SetSpriteSize( &D_8012F4A8[D_800D2C6C->unk_2], 0x12, 0x12 );
+            Menu_SetSpriteBright( &D_8012F4A8[D_800D2C6C->icon], 0xFF, 0 );
+            Menu_SetSpriteSize( &D_8012F4A8[D_800D2C6C->icon], 0x12, 0x12 );
             handled = 0;
             for ( i = 0; i < D_800D2660; i++ ) {
                 win = D_8012F978[D_8012FA18[i]];
@@ -623,7 +623,7 @@ s32 Menu_RunMainMenu( s32 pad )
                 }
                 if ( ret & WINR_EXIT ) {
                     Menu_CloseHelp();
-                    D_800D2C6C->unk_0 = 0;
+                    D_800D2C6C->state = 0;
                     for ( i = 0; i < 6; i++ ) {
                         D_8012F4A8[i].flags &= ~SPRF_SHOWN;
                     }
@@ -737,8 +737,8 @@ s32 Menu_RunMainMenu( s32 pad )
                 break;
             }
             if ( handled == 0 ) {
-                D_800D2C6C->unk_0 = 1;
-                D_800D2C6C->unk_4 = 0;
+                D_800D2C6C->state = 1;
+                D_800D2C6C->blink = 0;
                 for ( i = 0; i < 6; i++ ) {
                     Menu_SetSpriteBright( &D_8012F4A8[i], 0x80, 1 );
                 }
