@@ -157,7 +157,7 @@ Btl_PlaceCamera
 Places the two moves of ctx->cam (handler 4, 16 frames) for the camera setting
 gameSettings.battleView (MVS): below MVS_SIDE handler 1 for both; MVS_SIDE a side view, each at
 its start's distance (ctx->cam.home[0], ctx->cam.home[1]) from the middle, with the picture
-D_800D2EAA 0x179 or 0xA0 shifted by 100; above (MVS_FRONT), a view from the front. The places are kept in D_8012D760
+btlEncounter 0x179 or 0xA0 shifted by 100; above (MVS_FRONT), a view from the front. The places are kept in D_8012D760
 ================
 */
 void Btl_PlaceCamera( btlCtx_t *ctx )
@@ -196,10 +196,10 @@ void Btl_PlaceCamera( btlCtx_t *ctx )
         to1.vx = -csqrt( ( x * x + z * z ) << 12 ) / 4096 * 10;
         to1.vy = ctx->cam.home[CAM_AT].vy;
         to1.vz = 0;
-        if ( D_800D2EAA == 0x179 ) {
+        if ( btlEncounter == 0x179 ) {
             to0.vx -= 100;
         }
-        if ( D_800D2EAA == 0xA0 ) {
+        if ( btlEncounter == 0xA0 ) {
             to1.vx += 100;
         }
     } else {
@@ -287,14 +287,14 @@ void func_80079824( btlCtx_t *ctx, btlUnit_t *unit )
 func_800798F4
 
 Kind 17: moves 0 and 1 of ctx->cam (handler 4) in 32 frames to places of D_800C92F4; move
-0 to its second place with D_800D2EC4 8 or 9, mirrored at random
+0 to its second place with btlBackdropId 8 or 9, mirrored at random
 ================
 */
 void func_800798F4( btlCtx_t *ctx )
 {
     camShotKind = 17;
     Btl_SetMoveTo( &ctx->cam.moves[CAM_EYE], &D_800C92F4[0] );
-    if ( D_800D2EC4 == 8 || D_800D2EC4 == 9 ) {
+    if ( btlBackdropId == 8 || btlBackdropId == 9 ) {
         Btl_SetMoveTo( &ctx->cam.moves[CAM_EYE], &D_800C92F4[1] );
     }
     if ( rand() & 1 ) {

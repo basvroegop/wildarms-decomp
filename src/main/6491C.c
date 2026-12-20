@@ -666,7 +666,7 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80076DF0);
 Btl_DrawFieldMesh
 
 Draws the first block of each group of tex's model (kind 0x8, func_80067158) at the depth of pos,
-into ot[0] at 11 when D_800C9064 flags the background D_800D2EC4, else into ot[2] at 14, in the
+into ot[0] at 11 when D_800C9064 flags the background btlBackdropId, else into ot[2] at 14, in the
 colour ctx->fieldColor
 ================
 */
@@ -691,7 +691,7 @@ void Btl_DrawFieldMesh( btlCtx_t *ctx, btlMesh_t *tex, u_long **ot, s32 buf, VEC
         v.vy = pos->vy;
         v.vz = pos->vz;
         otz = RotTransPers( &v, &sxy, &p, &flag );
-        if ( D_800C9064[D_800D2EC4] ) {
+        if ( D_800C9064[btlBackdropId] ) {
             func_80067158( tex->block, tex->verts, ot[0], 11, ot[0], 11, buf, &ctx->fieldColor,
                            otz );
         } else {

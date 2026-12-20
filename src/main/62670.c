@@ -609,7 +609,7 @@ s32 Btl_StateTurn( btlCtx_t *ctx )
         func_800689A4( ctx, 2 );
         func_8007FBAC();
         Btl_BuildOrder();
-        D_801179E8.unk_0 = 0;
+        btlRemovals.unk_0 = 0;
         Btl_PlaceCamera( ctx );
     } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
         Btl_ReadyParty( ctx );
@@ -724,7 +724,7 @@ s32 Btl_StateMonsterAct( btlCtx_t *ctx )
 Btl_StateActed
 
 BTL_STATE_ACTED (invented name, R7): runs the command's handlers (func_80081074 0 and 1) to their
-end and takes the beaten units out (D_801179E8). With no group left the battle is won:
+end and takes the beaten units out (btlRemovals). With no group left the battle is won:
 BTL_STATE_EVENT_END for an event battle, BTL_STATE_VICTORY with experience to share (victory
 music 2), else BTL_STATE_WON_NO_EXP. Else the next unit or the turn's end. With no party unit
 standing (Btl_IsStandingAt) it is lost: BTL_MSG_EXHAUSTED, music 1 and BTL_STATE_END
@@ -739,10 +739,10 @@ s32 Btl_StateActed( btlCtx_t *ctx )
         ctx->group = 4;
         func_80081074( ctx, 0 );
         if ( func_80081074( ctx, 1 ) == 0 ) {
-            for ( i = 0; i < D_801179E8.unk_0; i++ ) {
-                Btl_RemoveUnit( ctx, D_801179E8.unk_4[i], D_801179E8.unk_C[i] );
+            for ( i = 0; i < btlRemovals.unk_0; i++ ) {
+                Btl_RemoveUnit( ctx, btlRemovals.unk_4[i], btlRemovals.unk_C[i] );
             }
-            D_801179E8.unk_0 = 0;
+            btlRemovals.unk_0 = 0;
             ctx->step++;
             if ( D_800D2874 != 0 ) {
                 if ( ctx->groups.count != 0 ) {

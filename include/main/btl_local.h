@@ -69,7 +69,7 @@ typedef struct btlCtx_t btlCtx_t;
 // btlStateHandlers (6491C's .data), run once a frame by Btl_RunState. Handler 0 is 5BA18's last
 // function, 1..20 are 62670's
 enum {
-    BTL_STATE_START,            // the camera sweeps in; the encounter D_800D2EAA is picked
+    BTL_STATE_START,            // the camera sweeps in; btlEncounter is picked
     BTL_STATE_LOAD_PARTY,       // the party's models, one a frame
     BTL_STATE_PARTY_ENTER,      // the party walks in; then the battle file and the groups load
     BTL_STATE_CAMERA_HOME,      // the camera goes home
@@ -97,7 +97,7 @@ enum {
 // btlCtx_t.flags (invented names, R7). func_800689A4 (55710) sets them as a battle starts:
 // BTLF_SURPRISE one time in ten, then BTLF_FIRST by a chance (Btl_RollSurprise; the accessory
 // ABIL_NO_SURPRISE takes the surprise back); a battle of the map (D_800D2C50 bit 0x2) has
-// BTLF_FIRST | BTLF_NO_RUN, and BTLF_EVENT for the encounters (D_800D2EAA) listed in D_800C8CD8
+// BTLF_FIRST | BTLF_NO_RUN, and BTLF_EVENT for the encounters (btlEncounter) listed in D_800C8CD8
 #define BTLF_FIRST              0x1     // the party moves first: with BTLF_SURPRISE
                                         // "Preemptive Strike!!!" (the monsters wait a round)
 #define BTLF_SURPRISE           0x2     // a surprise round; without BTLF_FIRST "Ambushed!!!"
@@ -944,7 +944,7 @@ extern POLY_F3          *btlModelF3s[2];    // 512 (Btl_DrawModels)
 extern LINE_G2          *btlLinePrims[2];   // 256 (6491C's Btl_DrawLineSets)
 extern btlObjView_t     btlObjViews[12];    // .bss (6491C, 55710)
 extern btlAnimObj_t     *btlAnimObjs;       // 72 animated sprite objects (55710, 8CCB8)
-extern UnkList_801179E8 D_801179E8;
+extern UnkList_801179E8 btlRemovals;    // the units to take out (Btl_QueueRemoval)
 extern UnkStruct_80114CD0 D_80114CD0;
 extern btlEffect_t      *btlEffects;        // the 32 effect records (55710, 7762C, 8CCB8)
 extern s16              btlEffectList[32];  // the indices of those in use, -1 ends (55710, 7762C,

@@ -1025,7 +1025,7 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_8008457C
+Btl_RunSkillCmd
 
 Runs unit's effect command: by the unit's group (ctx->slot; 2 when unit flag 0x40 or 0x400 is
 set) Btl_RunArmCmd, Btl_RunFastDrawCmd or Btl_RunSpellCmd. A result of 2 from the first two goes to
@@ -1034,7 +1034,7 @@ handler 21, back to handler 0
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_8008457C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_RunSkillCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     // decision Q: 17 effect entries; EU (cdk) keeps the same 0x440 (make eucheck: source)
     btlEffectEntry_t entries[17];           // R36: declared, unused

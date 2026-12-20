@@ -1498,6 +1498,9 @@ fastDrawCmds = 0x800C976C;
 spellCmds = 0x800C98AC;
 btlEffectFns = 0x800C9614;
 btlReflects = 0x80104458;
+btlEncounter = 0x800D2EAA;
+btlBackdropId = 0x800D2EC4;
+btlRemovals = 0x801179E8;
 // @@L115G
 // @@GLOBALS112
 
@@ -2305,6 +2308,7 @@ Btl_SpellCmdAilment = 0x8008E028; // type:func
 Btl_RunSpellCmd = 0x8008E064; // type:func
 Btl_IsAnimAt = 0x8008E11C; // type:func
 Btl_TryAbsorbMagic = 0x80081E2C; // type:func
+Btl_RunSkillCmd = 0x8008457C; // type:func
 // @@L115F
 // @@FUNCS112
 

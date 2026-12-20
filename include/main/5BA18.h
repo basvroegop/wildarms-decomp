@@ -71,7 +71,7 @@ void Btl_AddDrMode( u_long *ot, s32 abr );           // a DR_MODE with semi-tran
 void Btl_ClearCmd( menuWindow_t *win, s32 group, s32 slot, s32 i );
 void Btl_ClearCmds( menuWindow_t *win, s32 group, s32 slot );
 void Btl_CancelForce( menuWindow_t *win, s32 group, s32 slot );
-s32  Btl_GetBackdrop( void );          // the battle's backdrop (D_800D2EC4)
+s32  Btl_GetBackdrop( void );          // the battle's backdrop (btlBackdropId)
 s32  Btl_PickEncounter( btlCtx_t *ctx );            // ctx is not read (Btl_StateStart passes it)
 void Btl_RankPartyBySpeed( void );
 s32  Btl_CountMonsters( void );
@@ -91,7 +91,7 @@ s32  Btl_IsStanding( btlUnit_t *unit );
 s32  Btl_CountStandingParty( btlCtx_t *ctx );
 s32  Btl_IsStandingAt( btlCtx_t *ctx, s32 group, s32 slot );
 s32  Btl_FindBadOmen( btlCtx_t *ctx );
-void Btl_QueueRemoval( s32 group, s32 slot );           // appends to D_801179E8
+void Btl_QueueRemoval( s32 group, s32 slot );           // appends to btlRemovals
 void Btl_RetargetCmd( btlCtx_t *ctx, btlUnit_t *unit );
 s32  Btl_SetMoveToTarget( btlCtx_t *ctx, btlUnit_t *unit, btlMove_t *move,
                     s32 group, s32 slot );       // R36: falls off its end (implicit int)
