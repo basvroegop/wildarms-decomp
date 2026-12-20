@@ -53,7 +53,7 @@ s16 currentRect;                    /* .sbss common: this unit reaches it throug
 ================
 func_8002FB14
 
-Runs the map's exec (D_8012D108.unk_4C) with n: 0 resets (func_8002FAA8), n < 0 turns the
+Runs the map's exec (fldMap.exec) with n: 0 resets (func_8002FAA8), n < 0 turns the
 records with id -n off, n > 0 runs it and sets up again the animations it flagged
 ================
 */
@@ -62,7 +62,7 @@ void func_8002FB14( s32 n )
     unk800D2D38_t   *rec;
     s32             i;
 
-    if ( D_8012D108.unk_4C != NULL ) {
+    if ( fldMap.exec != NULL ) {
         if ( n == 0 ) {
             func_8002FAA8();
         } else if ( n < 0 ) {
@@ -72,7 +72,7 @@ void func_8002FB14( s32 n )
                 }
             }
         } else {
-            Exec( D_8012D108.unk_4C, n, NULL );
+            Exec( fldMap.exec, n, NULL );
             for ( rec = D_800D2D38, i = 0; i < 32; i++, rec++ ) {
                 if ( rec->unk_0 != NULL && ( rec->unk_0->flags & 0x1000 ) ) {
                     rec->unk_0->flags &= ~0x1000;
@@ -128,7 +128,7 @@ void func_8002FC1C( s32 flags )
 ================
 func_8002FD50
 
-Runs the map's exec (D_8012D108.unk_4C) with argc 0 and main()'s OTs as argv, on the
+Runs the map's exec (fldMap.exec) with argc 0 and main()'s OTs as argv, on the
 scratchpad stack, for each D_800D2D38 record in use, after filling in the lead block (the system
 flags, buf, the actors, the rectangle the view is in, func_8002652C's result); then the setup
 the program asked for (func_8002FC1C) and the record's animation. Not while D_800D2C50 has
@@ -148,13 +148,13 @@ void func_8002FD50( u_long **ot, s32 buf )
         D_80011420.unk_30 = currentRect;
         D_80011420.unk_68 = func_8002652C();
         Gfx_SetView( gameState.player->layer->view );
-        if ( D_8012D108.unk_4C != NULL ) {
+        if ( fldMap.exec != NULL ) {
             for ( rec = D_800D2D38, i = 0; i < 32; i++, rec++ ) {
                 if ( rec->unk_4 == 0 ) {
                     continue;
                 }
                 D_80011420.unk_24 = rec;
-                Exec( D_8012D108.unk_4C, 0, (char **)ot );
+                Exec( fldMap.exec, 0, (char **)ot );
                 if ( D_80011420.unk_60 != 0 ) {
                     func_8002FC1C( D_80011420.unk_60 );
                 }
@@ -516,7 +516,7 @@ void Fld_Init( s32 mode )
         if ( D_800D2DE0 != 0 ) {
             partySize = 0;
             for ( i = 0; i < 3; i++ ) {
-                gameState.party.ids[i] = D_8012D108.unk_28->unk_3[i];
+                gameState.party.ids[i] = fldMap.header->unk_3[i];
                 if ( gameState.party.ids[i] >= 0 ) {
                     partySize++;
                 }
@@ -1018,7 +1018,7 @@ s32 func_800313FC( gameState_t *game, s32 v, s32 *p )
             Fld_InitAnim( &actor->anim, actor->def->unk_6 / 100 + 400,
                            actor->def->unk_6 % 100, 0, actor->anim.flags, 0 );
             if ( actor->flags & 0x20000 ) {
-                func_800500F4( actor->def->unk_A, 0x1E8, actor );
+                Fld_StartActorScript( actor->def->unk_A, 0x1E8, actor );
             }
         } else {
             actor->body.flags |= 0x2000;
@@ -2483,7 +2483,7 @@ s32 func_800349A4( gameState_t *game, s32 v, s32 *p )
     case 2:
         if ( func_8002DCCC() == 0 ) {
             if ( worldMode == 0 ) {
-                func_800502E0( 2 );
+                Fld_StartCommonScript( 2 );
             }
             pl->unk_F2 = 3;
         }
@@ -2524,7 +2524,7 @@ s32 func_800349A4( gameState_t *game, s32 v, s32 *p )
         }
         func_8004D000( 0 );
         if ( worldMode == 0 ) {
-            func_800502E0( 9 );
+            Fld_StartCommonScript( 9 );
         }
         pl->unk_F2 = 4;
         func_8002DB64( 1 );
@@ -2993,7 +2993,7 @@ void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 wa
                 game->vehicles[pl->vehicleKind].x = actor->body.x;
                 game->vehicles[pl->vehicleKind].z = actor->body.z;
                 game->vehicles[pl->vehicleKind].dir = actor->body.facing;
-                func_800502E0( ABS( pl->dir ) % 24 / 6 + 3 );
+                Fld_StartCommonScript( ABS( pl->dir ) % 24 / 6 + 3 );
             }
         }
         if ( !( rec->body.flags & 0x100 ) ) {
@@ -3010,7 +3010,7 @@ void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 wa
                     actor = Fld_GetActor( rec->touched - 1 );
                     if ( actor->flags & 0x400000 ) {
                         actor->held = 1;
-                        func_800500F4( actor->def->unk_A, 0x1EA, actor );
+                        Fld_StartActorScript( actor->def->unk_A, 0x1EA, actor );
                     }
                 }
             }
@@ -3078,7 +3078,7 @@ void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 wa
                 game->vehicles[pl->vehicleKind].x = actor->body.x;
                 game->vehicles[pl->vehicleKind].z = actor->body.z;
                 game->vehicles[pl->vehicleKind].dir = actor->body.facing;
-                func_800502E0( ABS( game->player->dir ) % 24 / 6 + 3 );
+                Fld_StartCommonScript( ABS( game->player->dir ) % 24 / 6 + 3 );
                 D_800D2604 = 0;
             }
         }
@@ -3126,19 +3126,19 @@ void Fld_ScrollView( gameState_t *game, s32 *dx, s32 *dz )
     s32 mask;
     s32 i;
 
-    if ( D_8012D108.unk_1C != 0 ) {
-        D_8012D108.unk_1C--;
-        D_8012D108.unk_60 += D_8012D108.unk_14;
-        D_8012D108.unk_64 += D_8012D108.unk_18;
-        mx = D_8012D108.unk_60 / 16;
-        mz = D_8012D108.unk_64 / 16;
+    if ( fldMap.scrollTime != 0 ) {
+        fldMap.scrollTime--;
+        fldMap.scrollSumX += fldMap.scrollX;
+        fldMap.scrollSumZ += fldMap.scrollZ;
+        mx = fldMap.scrollSumX / 16;
+        mz = fldMap.scrollSumZ / 16;
     } else {
         mx = *dx;
         mz = *dz;
-        D_8012D108.unk_14 = 0;
-        D_8012D108.unk_18 = 0;
-        D_8012D108.unk_60 = 0;
-        D_8012D108.unk_64 = 0;
+        fldMap.scrollX = 0;
+        fldMap.scrollZ = 0;
+        fldMap.scrollSumX = 0;
+        fldMap.scrollSumZ = 0;
     }
     rec = game->player->layer;
     x = rec->scrollX;
@@ -3152,7 +3152,7 @@ void Fld_ScrollView( gameState_t *game, s32 *dx, s32 *dz )
         } else if ( nx + viewW > scrollBounds[2] ) {
             mx = 0;
             x = scrollBounds[2] - viewW;
-        } else if ( D_8012D108.unk_1C != 0 ) {
+        } else if ( fldMap.scrollTime != 0 ) {
             x = nx;
         } else if ( ( game->player->anim.pos.vx < 0 && mx < 0 )
                     || ( game->player->anim.pos.vx > 0 && mx > 0 ) ) {
@@ -3166,7 +3166,7 @@ void Fld_ScrollView( gameState_t *game, s32 *dx, s32 *dz )
         } else if ( nz + viewH > scrollBounds[3] ) {
             mz = 0;
             z = scrollBounds[3] - viewH;
-        } else if ( D_8012D108.unk_1C != 0 ) {
+        } else if ( fldMap.scrollTime != 0 ) {
             z = nz;
         } else if ( ( game->player->anim.pos.vy < 16 && mz < 0 )
                     || ( game->player->anim.pos.vy > 16 && mz > 0 ) ) {
@@ -3174,7 +3174,7 @@ void Fld_ScrollView( gameState_t *game, s32 *dx, s32 *dz )
         } else {
             mz = 0;
         }
-    } else if ( D_8012D108.unk_1C != 0 ) {
+    } else if ( fldMap.scrollTime != 0 ) {
         x = nx;
         z = nz;
     } else {
@@ -3459,7 +3459,7 @@ Fld_StepLeaderScript), the ground under the leader, the input and the chain of s
 (Fld_MoveLeader) and the carried actor, decides whether the windows may show (D_800D2D8C, after
 30 frames), and starts the records of the player's unk_10 flags. Then places the player's
 animation and D_800E1110 on the screen as func_80040140 does, marks the leader inside the
-D_8012D288 windows, adds the script's push D_8012D108.unk_60 to the step and keeps the last 16
+D_8012D288 windows, adds the script's push fldMap.scrollSumX to the step and keeps the last 16
 places of the leader
 
 What the bytes fix: D_800E1110 is placed through a pointer (its stores are absolute and the
@@ -3607,7 +3607,7 @@ s32 Fld_RunPlayer( s32 v )
         v = Fld_MoveLeader( game, v, walk );
         v = func_8003214C( game, v, &walk );
         func_80044F88( body );
-        D_800D2D8C = D_8012D108.unk_28->unk_9 && walk == 0 && pl->dash.state == 0
+        D_800D2D8C = fldMap.header->unk_9 && walk == 0 && pl->dash.state == 0
                      && pl->act.state == 0 && D_8012D0B0.unk_0 == 0
                      && !( D_800D2C50 & 0x40000006 );
         if ( ( D_800D2C50 & 0x2 ) && D_800D2DC0 ) {
@@ -3807,11 +3807,11 @@ s32 Fld_RunPlayer( s32 v )
             }
         }
     }
-    pl->stepX += D_8012D108.unk_60 / 16;
-    pl->stepZ += D_8012D108.unk_64 / 16;
-    if ( D_8012D108.unk_1C ) {
-        D_8012D108.unk_60 %= 16;
-        D_8012D108.unk_64 %= 16;
+    pl->stepX += fldMap.scrollSumX / 16;
+    pl->stepZ += fldMap.scrollSumZ / 16;
+    if ( fldMap.scrollTime ) {
+        fldMap.scrollSumX %= 16;
+        fldMap.scrollSumZ %= 16;
     }
     if ( !( D_800D2C50 & 0x60000004 ) ) {
         for ( i = 0; i < 15; i++ ) {

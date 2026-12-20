@@ -152,7 +152,7 @@ s32 func_8015DB8C( void )
 ================
 func_8015DC28
 
-Sets flag n of the game's flag words (D_80104570)
+Sets flag n of the game's flag words (gameFlags)
 ================
 */
 void func_8015DC28( s32 n )

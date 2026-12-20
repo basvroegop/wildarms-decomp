@@ -15,7 +15,7 @@
 #define VRAMQ_KIND              0xF
 #define VRAMQ_SIZE              32          // vramQueueData
 
-/* An animated tile of the map (64 at most): the map data at the byte offsets D_8012D108.unk_34
+/* An animated tile of the map (64 at most): the map data at the byte offsets fldMap.unk_34
    (func_8002F250). func_8002F42C steps its frames, func_8002F130 copies the frame's tile over
    the animated one (placeholder names, R7) */
 typedef struct {
@@ -76,7 +76,7 @@ void Gfx_ClearVramQueue( void );
 s32  Gfx_QueueVram( s32 flags, s32 x, s32 y, s32 w, s32 h, char *data );
 void Gfx_RunVramQueue( void );
 // RULE-EXCEPTION: R25, no parameter list: the definition takes s16 dst and src (it sign-extends
-// both on entry), and 33EE8's func_8004EEE8 passes them unextended
+// both on entry), and 33EE8's Fld_ScrTiles passes them unextended
 void func_8002F130();
 void func_8002F200( fldLayer_t *rec, s32 i );
 void func_8002F250( void );

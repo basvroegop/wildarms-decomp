@@ -29,7 +29,7 @@ extern s32              D_800D2638;
 extern s32              D_800D263C;         // set by func_8003B11C (281D4)
 extern s32              D_800D2640;
 extern s16              D_800D2E54;         // .sbss common
-extern s32              D_800D2E24;         // .sbss common: a sound id (func_8004FBC4)
+extern s32              D_800D2E24;         // .sbss common: a sound id (Fld_ScrSound)
 // .sbss commons this unit reaches through $gp (2D704 reaches some of them absolutely); cleared
 // together by func_8004A9F8. The counters of func_8004AB98's actions: D_800D2F1A the actor the
 // leader touched (kind 3), D_800D2F1C and D_800D2F36 frames left (kinds 9 and 8)
@@ -59,8 +59,8 @@ extern s16              scaleY;             // set to 1 by Fld_SetViewSize
 extern s16              drawCols;           // the screen's columns + 1 (Fld_SetViewSize)
 extern s16              drawRows;           // its rows + 1
 extern s16              viewCols;           // its columns
-extern s16              D_800D2E5C;         // the menu func_8004EAF0 opens
-extern s16              D_800D2E40;         // .sbss common defined here (func_8004D5FC)
+extern s16              D_800D2E5C;         // the menu Fld_ScrOpenMenu opens
+extern s16              D_800D2E40;         // .sbss common defined here (Fld_ScrWait)
 extern s32              D_800D2E2C;         // indexes D_800C75E8 (func_8004BD4C)
 extern u8               D_800D2DE0;         // .sbss common: nonzero clears the flags and script
                                             // variables when a map starts (func_8004BD4C)
@@ -73,7 +73,7 @@ extern u16              D_800D3048;         // the ground func_80043024 found (2
                                             // it through $gp)
 #endif
 extern s16              pendingStartCount;  // .sbss common defined here: how many script
-                                            // starts wait (at most 4, func_800500F4)
+                                            // starts wait (at most 4, Fld_StartActorScript)
 extern s32              pendingStartKinds[4];   // the waiting starts: actor kind,
 extern s32              pendingStartFlags[4];   // flag to set,
 extern fldActor_t       *pendingStartActors[4]; // and actor
@@ -96,19 +96,36 @@ typedef s32 (*spellFn_t)( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
 extern spellFn_t        spellFns[];         // .data (still asm): by spell id, NULL for the
                                             // spells only enemies cast
 
-// a script operator (the table D_800C8680, indexed by the opcode byte): reads its operands at
+// a script operator (the table exprOps, indexed by the opcode byte): reads its operands at
 // *cursor; set > 0 makes a variable take the value of the expression after it
-typedef s32 (*unkScriptOp_t)( u8 **cursor, s32 set );
+typedef s32 (*exprOp_t)( u8 **cursor, s32 set );
 
-extern unkScriptOp_t    D_800C8680[];       // .data (still asm): the script operators
+extern exprOp_t    exprOps[];       // .data (still asm): the script operators
 
-// a script command (the table D_800C85DC, indexed by the opcode byte; 41 of them): returns -2 to
+// a script command (the table scriptCmds, indexed by the opcode byte; 41 of them): returns -2 to
 // go on with the next opcode, -1 to stop for this frame, or an opcode to run again next frame.
 // RULE-EXCEPTION: R25, no parameter list: the commands take ( void ) or ( s32 op ), and
-// func_80050464 calls every one with the opcode and its pad word
-typedef s32 (*unkScriptCmd_t)();
+// Fld_RunScript calls every one with the opcode and its pad word
+typedef s32 (*scriptCmd_t)();
 
-extern unkScriptCmd_t   D_800C85DC[41];     // .data (still asm): the script commands
+extern scriptCmd_t   scriptCmds[41];     // .data (still asm): the script commands
+
+// a command's result (Fld_RunScript)
+#define SCR_NEXT    -2      // go on with the next opcode
+#define SCR_YIELD   -1      // stop for this frame
+
+// the opcodes a command tests: the commands that serve two of them, and the second stage of a
+// command that waits (its result, run again next frame)
+enum {
+    SCR_CLOSE_TEXTBOX = 4,      // Fld_ScrCloseTextBox: close the panel
+    SCR_CLOSE_TEXTBOX_WAIT,     // ... then wait for it to close
+    SCR_TEXT,                   // Fld_ScrText: start the text
+    SCR_TEXT_WAIT,              // ... then follow it and the choice
+    SCR_SHOW_ACTOR = 0xF,       // Fld_ScrShowActor
+    SCR_HIDE_ACTOR,
+    SCR_TINT_SET = 0x19,        // Fld_ScrTint, its flag set
+    SCR_TINT_CLEAR = 0x1D       // ... and clear
+};
 
 //
 // 33EE8.c
@@ -232,17 +249,17 @@ void func_8004BBC4( void );
 void func_8004BBE4( void );
 void func_8004BD4C( void );
 void func_8004BF6C( void );
-s32  func_8004BFCC( void );
-void func_8004C0BC( void );
-s32  func_8004C140( void );     // an actor id for Fld_GetActor (the callers do not sign-extend)
-s32  func_8004C34C( void );
-s32  func_8004C41C( void );
-s32  func_8004C660( s32 op );
-s32  func_8004C9E0( void );
-s32  func_8004CA10( void );
-s32  func_8004CA4C( void );
-s32  func_8004CAA4( void );
-s32  func_8004CAEC( void );
+s32  Fld_ScrSkipText( void );
+void Fld_ScrSkipMoves( void );
+s32  Fld_ScrGetActor( void );     // an actor id for Fld_GetActor (the callers do not sign-extend)
+s32  Fld_ScrCall( void );
+s32  Fld_ScrEnd( void );
+s32  Fld_ScrCloseTextBox( s32 op );
+s32  Fld_ScrLet( void );
+s32  Fld_ScrJump( void );
+s32  Fld_ScrBreak( void );
+s32  Fld_ScrIf( void );
+s32  Fld_ScrWhile( void );
 void func_8004CBFC( s32 area );
 void func_8004CC68( s32 n );
 void func_8004CD30( s32 area );
@@ -253,64 +270,64 @@ s32  func_8004CF6C( void );
 void func_8004CF78( s32 x, s32 z, s32 dir );
 void func_8004D000( s32 op );
 s32  func_8004D5E0( s32 arg0 );
-s32  func_8004D968( s32 op );
-s32  func_8004E264( void );
-s32  func_8004E418( void );
+s32  Fld_ScrShowActor( s32 op );
+s32  Fld_ScrMoves( void );
+s32  Fld_ScrScreen( void );
 s32  func_8004E9F0( void );
 s32  func_8004ECB0( void );
-s32  func_8004ED94( s32 op );
+s32  Fld_ScrTint( s32 op );
 s32  func_8004F394( void );
-s32  func_8004F458( void );
-s32  func_8004FBC4( void );
-s32  func_8004FC5C( void );
+s32  Fld_ScrSetTarget( void );
+s32  Fld_ScrSound( void );
+s32  Fld_ScrMusic( void );
 void func_8004FFDC( void );
 s32  func_80050014( void );
-void func_8005008C( void );
-s32  func_800500AC( void );
-void func_800500F4( s32 kind, s32 flag, fldActor_t *actor );
-void func_800502E0( s32 i );
-void func_80050354( s32 i );
-void func_800503F0( void );
-s32  func_80050464( s32 pad );
-u8   *func_80050BD4( u8 *p );
-u8   *func_80050C14( u8 *p );
-u8   *func_80050C4C( u8 *p, s32 cond );
-s32  func_80050C78( u8 **cursor );      // runs the script opcode at *cursor (D_800C8680)
-s32  func_80050CC4( u8 **cursor, s32 set );
-s32  func_80050CF0( u8 **cursor, s32 set );
-s32  func_80050D24( u8 **cursor, s32 set );
-s32  func_80050D44( u8 **cursor, s32 set );
-void func_80050DC0( s32 i );
-void func_80050E04( s32 i );
-s32  func_80050E4C( s32 i );                    // flag i of D_80104570: -1 when set
-s32  func_80050E90( u8 **cursor, s32 set );
-s32  func_80050F88( u8 **cursor, s32 set );
-s16  func_80050FD0( void );
-s32  func_80050FDC( u8 **cursor, s32 set );
-s32  func_80051010( u8 **cursor, s32 set );
-s32  func_800513C4( u8 **cursor, s32 set );
-s32  func_80051450( u8 **cursor, s32 set );
-s32  func_800514DC( u8 **cursor, s32 set );
-s32  func_80051568( s32 id, s32 n );
-s32  func_80051714( u8 **cursor, s32 set );
-s32  func_80051780( u8 **cursor, s32 set );
-s32  func_800518B8( u8 **cursor, s32 set );
-s32  func_80051A20( u8 **cursor, s32 set );
-s32  func_80051D7C( u8 **cursor, s32 set );
-s32  func_80051DBC( u8 **cursor, s32 set );
-s32  func_80051DFC( u8 **cursor, s32 set );
-s32  func_80051E38( u8 **cursor, s32 set );
-s32  func_80051E78( u8 **cursor, s32 set );
-s32  func_80051EB4( u8 **cursor, s32 set );
-s32  func_80051EF4( u8 **cursor, s32 set );
-s32  func_80051F2C( u8 **cursor, s32 set );
-s32  func_80051F64( u8 **cursor, s32 set );
-s32  func_80051F9C( u8 **cursor, s32 set );
-s32  func_80051FBC( u8 **cursor, s32 set );
-s32  func_80051FF4( u8 **cursor, s32 set );
-s32  func_8005202C( u8 **cursor, s32 set );
-s32  func_80052068( u8 **cursor, s32 set );
-s32  func_800520C8( u8 **cursor, s32 set );
-s32  func_80052128( u8 **cursor, s32 set );
+void Fld_ScrRestart( void );
+s32  Fld_ScrAnimTile( void );
+void Fld_StartActorScript( s32 kind, s32 flag, fldActor_t *actor );
+void Fld_StartCommonScript( s32 i );
+void Fld_StartMapScript( s32 i );
+void Fld_StartTimerScript( void );
+s32  Fld_RunScript( s32 pad );
+u8   *Fld_MapPtr( u8 *p );
+u8   *Fld_ScrTarget( u8 *p );
+u8   *Fld_ScrBranch( u8 *p, s32 cond );
+s32  Fld_ScrEval( u8 **cursor );      // runs the script opcode at *cursor (exprOps)
+s32  Fld_ExprConst( u8 **cursor, s32 set );
+s32  Fld_ExprResult( u8 **cursor, s32 set );
+s32  Fld_ExprRand( u8 **cursor, s32 set );
+s32  Fld_ExprVar( u8 **cursor, s32 set );
+void Game_SetFlag( s32 i );
+void Game_ClearFlag( s32 i );
+s32  Game_TestFlag( s32 i );                    // flag i of gameFlags: -1 when set
+s32  Fld_ExprFlag( u8 **cursor, s32 set );
+s32  Fld_ExprAddr( u8 **cursor, s32 set );
+s16  Fld_ExprPartySize( void );
+s32  Fld_ExprGella( u8 **cursor, s32 set );
+s32  Fld_ExprParty( u8 **cursor, s32 set );
+s32  Fld_ExprLevel( u8 **cursor, s32 set );
+s32  Fld_ExprExp( u8 **cursor, s32 set );
+s32  Fld_ExprCharFlags( u8 **cursor, s32 set );
+s32  Game_ChangeItem( s32 id, s32 n );
+s32  Fld_ExprItem( u8 **cursor, s32 set );
+s32  Fld_ExprSpell( u8 **cursor, s32 set );
+s32  Fld_ExprArm( u8 **cursor, s32 set );
+s32  Fld_ExprFastDraw( u8 **cursor, s32 set );
+s32  Fld_ExprEq( u8 **cursor, s32 set );
+s32  Fld_ExprNe( u8 **cursor, s32 set );
+s32  Fld_ExprGt( u8 **cursor, s32 set );
+s32  Fld_ExprGe( u8 **cursor, s32 set );
+s32  Fld_ExprLt( u8 **cursor, s32 set );
+s32  Fld_ExprLe( u8 **cursor, s32 set );
+s32  Fld_ExprAnd( u8 **cursor, s32 set );
+s32  Fld_ExprOr( u8 **cursor, s32 set );
+s32  Fld_ExprXor( u8 **cursor, s32 set );
+s32  Fld_ExprNot( u8 **cursor, s32 set );
+s32  Fld_ExprAdd( u8 **cursor, s32 set );
+s32  Fld_ExprSub( u8 **cursor, s32 set );
+s32  Fld_ExprMul( u8 **cursor, s32 set );
+s32  Fld_ExprDiv( u8 **cursor, s32 set );
+s32  Fld_ExprMod( u8 **cursor, s32 set );
+s32  Fld_ScrEvalSet( u8 **cursor, s32 set );
 
 #endif /* MAIN_33EE8_H */

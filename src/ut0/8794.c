@@ -133,7 +133,7 @@ void Card_Save( void )
         memcpy( SAVE_DATA->armName, armNames[7], 0x16 );
         memcpy( SAVE_DATA->game, &gameState, 0x47C );
         memcpy( SAVE_DATA->settings, &gameSettings, 0x10 );
-        memcpy( SAVE_DATA->unk_1938, D_80104570, 0xA0 );
+        memcpy( SAVE_DATA->unk_1938, gameFlags, 0xA0 );
         memcpy( SAVE_DATA->unk_19D8, &D_8010DFB8, 0x200 );
         memcpy( SAVE_DATA->unk_1BD8, D_800C7654, 0xA0 );
         memcpy( SAVE_DATA->unk_1C78, D_80019A98, 0x5A );

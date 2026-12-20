@@ -382,7 +382,7 @@ s32 func_800588A4( menuWindow_t *win )
             actor = Fld_GetActor( gameState.leader->touched - 1 );
             if ( actor->flags & 0x800000 ) {
                 actor->held = 1;
-                func_800500F4( actor->def->unk_A, 0x1E4, actor );
+                Fld_StartActorScript( actor->def->unk_A, 0x1E4, actor );
                 break;
             }
         }

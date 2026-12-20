@@ -364,8 +364,8 @@ typedef struct {
     s16     unk_24;
     SVECTOR pos;                    // vx, vy: where it is drawn, from the screen's centre
                                     // (Fld_PlaceAnim: the place less the scroll and half the view,
-                                    // scaled; func_8002E9D8; func_8004C454; Fld_ScrollView); vz
-                                    // copied with them
+                                    // scaled; func_8002E9D8; Fld_ScrPlaceTextBox;
+                                    // Fld_ScrollView); vz copied with them
                                     // (Fld_DrawActors); cdstg041's func_80159394 passes the
                                     // whole vector by value
     u8      unk_2E[0x2];
@@ -547,10 +547,10 @@ typedef struct {
 
 // A vehicle (invented names, R7): the three 0xC-byte records at gameState.vehicles
 // (= D_80134218), indexed by the player's vehicleKind, which is the vehicle actor's definition
-// unk_6 (func_8004FCD8). On a world map Fld_PlaceActors places the vehicle actor of each placed
+// unk_6 (Fld_ScrVehicle). On a world map Fld_PlaceActors places the vehicle actor of each placed
 // one (Fld_PlaceVehicle); getting off stores the actor's place back (1EEF4)
 typedef struct {
-    u8      placed;         // the script's state (func_8004FCD8); not 0: on the world map
+    u8      placed;         // the script's state (Fld_ScrVehicle); not 0: on the world map
     u8      maxLevel;       // vehicle 1's highest flight level (D_800D2E2C, 1EEF4)
     s16     dir;
     s32     x;
@@ -666,7 +666,7 @@ typedef union {
 // func_800A73A0 (966F8) copies 0x200 bytes of the save data over it; placeholder names, R7)
 typedef struct {
     unkMessageArg_t unk_0[20];      // the script variables: a negative operand v is variable
-                                    // v + 20 (func_80050D44). [0..9] are the message arguments
+                                    // v + 20 (Fld_ExprVar). [0..9] are the message arguments
                                     // (Menu_RunTextCode reads digit n as [n]: func_800AE788
                                     // stores a price, func_800ADF9C an item name and number);
                                     // [10], [11]
@@ -691,7 +691,7 @@ typedef struct {
     s32             unk_BC;         // a place, x and z: cdstg046 saves an actor's position
     s32             unk_C0;         // here and puts it back (func_8015A070, func_8015A198)
     u8              unk_C4[0x8];
-    s32             unk_CC;         // the number of the script func_800502E0 started
+    s32             unk_CC;         // the number of the script Fld_StartCommonScript started
     u8              unk_D0[0x4];
     s32             unk_D4;         // Menu_RunMainMenu tests it for 0 (= D_8010E08C)
     s32             unk_D8;         // 62670: set to 1, then waited on until 0 (= D_8010E090)
@@ -706,7 +706,7 @@ typedef struct {
 // D_8010E148 and D_8010E14C from one register holding their address, which GCC 2.7 does only for
 // a member of an object that is not small data, and EU's code (cdk) adds +0x194 to the address of
 // D_8010DFB8 (func_80086880). Those units define D_8010DFB8_AS_EXT and declare it themselves; the
-// rest sees D_8010E150 (+0x198) as a loose word (func_8004C150). Placeholder names, R7
+// rest sees D_8010E150 (+0x198) as a loose word (Fld_ScrReturn). Placeholder names, R7
 typedef struct {
     unk8010DFB8_t   unk_0;
     u8              unk_144[0x4C];
@@ -739,7 +739,7 @@ typedef struct {
 // The colour fade at D_8011FB28 (used by 13CAC, 33EE8, 9EC7C; placeholder names, R7): three
 // components, each as a current value and a target, set from the map's rectangles
 typedef struct {
-    s16     unk_0;          // 1 while it runs (func_8004E418)
+    s16     unk_0;          // 1 while it runs (Fld_ScrScreen)
     s16     unk_2;          // 9EC7C sets 0x7D00
     s16     unk_4;
     s16     unk_6;
@@ -750,11 +750,12 @@ typedef struct {
     s16     unk_10;
 } unk8011FB28_t;
 
-// The target place at D_8011FB08 (owner open: .bss; set by 33EE8's func_8004F458, read by 1EEF4's
-// func_80031188 and 281D4's func_8003C3A4; placeholder names, R7). One record: both readers test
-// unk_8 and unk_A as one word (lw), which GCC makes of the two compares only within one object
+// The target place at D_8011FB08 (owner open: .bss; set by 33EE8's Fld_ScrSetTarget, read by
+// 1EEF4's func_80031188 and 281D4's func_8003C3A4; placeholder names, R7). One record: both
+// readers test unk_8 and unk_A as one word (lw), which GCC makes of the two compares only
+// within one object
 typedef struct {
-    s16     unk_0;          // frames until the next turn: 30 (func_80031188), 0 (func_8004F458)
+    s16     unk_0;          // frames until the next turn: 30 (func_80031188), 0 (Fld_ScrSetTarget)
     u8      unk_2[0x2];
     s32     unk_4;          // the last direction (a D_800C7724 entry)
     s16     unk_8;          // x
@@ -776,7 +777,7 @@ typedef struct {
     u8      unk_C[0x4];
 } unk80120340_t;
 
-// target of D_8012D108.unk_28: the map's header (placeholder names, R7)
+// target of fldMap.header: the map's header (placeholder names, R7)
 typedef struct {
     u8      unk_0;          // passed to Fld_SetViewSize (func_8004BD4C)
     u8      unk_1;          // words per entry of a layer's unk_28 (func_8002F130)
@@ -785,14 +786,14 @@ typedef struct {
                             // for none (Fld_Init)
     u8      unk_6[3];       // per character id: the actor kind of a character not in the party
                             // (Fld_PlaceActors)
-    u8      unk_9;          // Fld_PlaceActors, Fld_RunPlayer, func_8004F618
+    u8      unk_9;          // Fld_PlaceActors, Fld_RunPlayer, Fld_ScrWindow
     u16     unk_A;          // copied to D_80134248..D_80134250 (func_8004BD4C)
     u16     unk_C;
     u16     unk_E;
     u8      unk_10;         // 4A38C tests it for 0
 } unk8012D130_t;
 
-// the 0x1A-byte records D_8012D108.unk_2C points at, 64 of them (Fld_FindRect; placeholder
+// the 0x1A-byte records fldMap.rects points at, 64 of them (Fld_FindRect; placeholder
 // names, R7): a tile rectangle unk_0..unk_4, unk_2..unk_6 (with bits 12-15 set, unk_4 and unk_6
 // are a width and height past unk_0, unk_2) and a second one at unk_A, unk_C
 typedef struct {
@@ -823,7 +824,7 @@ typedef struct {
     RECT    unk_8;                  // the image
 } unkImageRects_t;
 
-// target of D_8012D108.unk_38: a loaded table of image records (placeholder names, R7)
+// target of fldMap.unk_38: a loaded table of image records (placeholder names, R7)
 typedef struct {
     u8              unk_0[4];       // per resource 300 + i: its slot past D_800D2C98, 0 for none
                                     // (func_80025208)
@@ -831,10 +832,10 @@ typedef struct {
     RECT            unk_124[4];     // where the images of resources 300..303 go (func_8002F878)
 } unk8012D140_t;
 
-// An actor definition (0x12 bytes): the map's records at D_8012D108.unk_3C, one per actor kind;
+// An actor definition (0x12 bytes): the map's records at fldMap.actorDefs, one per actor kind;
 // an actor's unk_4 points at its own (used by 281D4, 33EE8, 472B0, 10770; placeholder names, R7)
 typedef struct {
-    s16     unk_0;          // flag ids for func_80050E4C (Fld_SetupActor), < 0 none: unk_0 not
+    s16     unk_0;          // flag ids for Game_TestFlag (Fld_SetupActor), < 0 none: unk_0 not
     s16     unk_2;          // set or unk_2 set takes the actor's body flags away
     s16     unk_4;          // the animation: resource 400 + unk_4 / 100, entry unk_4 % 100;
                             // < 0 none
@@ -864,7 +865,7 @@ typedef struct {
     u8      unk_8[0x18];
 } unkActorKind_t;
 
-// a 0xC-byte area record of the map, at D_8012D108.unk_30 (placeholder names, R7): the tile
+// a 0xC-byte area record of the map, at fldMap.areas (placeholder names, R7): the tile
 // rectangle unk_0..unk_4, unk_2..unk_6 and where it is placed, unk_8, unk_A
 typedef struct {
     s16     unk_0;
@@ -875,7 +876,7 @@ typedef struct {
     s16     unk_A;
 } UnkArea_8012D138;
 
-// An 8-byte sound record (the common table sfxTable, the map's at D_8012D108.sounds), ended by
+// An 8-byte sound record (the common table sfxTable, the map's at fldMap.sounds), ended by
 // tones 0xFF: a sound is tones records in a row, one per voice. Snd_SetupSfx reads a tone's VAG
 // attributes back into it (invented names, R7)
 typedef struct {
@@ -889,7 +890,7 @@ typedef struct {
     u8          mask;       // mask bits (Snd_SetupSfx)
 } sndSfx_t;
 
-// the record D_8012D108.unk_78 points at (placeholder names, R7)
+// the record fldMap.unk_78 points at (placeholder names, R7)
 typedef struct {
     u8  unk_0;
     u8  unk_1;
@@ -897,7 +898,7 @@ typedef struct {
                                    D_800E10F8.unk_6 */
 } UnkStruct_8012D180;
 
-// the map's tables of UnkStruct_8012D180 records at D_8012D108.unk_74 (placeholder names, R7):
+// the map's tables of UnkStruct_8012D180 records at fldMap.unk_74 (placeholder names, R7):
 // one pointer, two layouts (decision C), read by func_800654E0 (546B4). On the world map
 // (worldMode) it points at two tables, picked by the player record's unk_12, each by region
 // (worldRegion); on other maps at one table, by currentRect rectangle
@@ -906,7 +907,7 @@ typedef union {
     UnkStruct_8012D180  ***unk_1;   // the world map: [unk_12 != 0][region]
 } unk8012D17C_t;
 
-// a region of the world map in D_8012D108.unk_7C's lists (placeholder names, R7): a tile
+// a region of the world map in fldMap.unk_7C's lists (placeholder names, R7): a tile
 // rectangle, both edges inside; func_800654E0 takes the first one the party leader stands in
 typedef struct {
     u8  unk_0;                  // x from
@@ -932,54 +933,60 @@ typedef struct {
     s16             unk_1E;
 } unk800D2D38_t;
 
-// one level of the script's loop stack, D_8012D108.unk_80 (func_8004CAEC; placeholder names, R7)
+// one level of the script's loop stack, fldMap.loops (Fld_ScrWhile; invented names, R7)
 typedef struct {
-    u8                  *unk_0;     // the loop's opcode, where it starts again
-    u8                  *unk_4;     // where the script goes on after it (func_80050C14)
-} unk8012D188_t;
+    u8                  *start;     // the loop's opcode, where it starts again
+    u8                  *end;       // where the script goes on after it (Fld_ScrTarget)
+} scriptLoop_t;
 
-// The block at D_8012D108 (used by 10770, 12B34, 13CAC, 1EEF4, 281D4, 2D704, 33EE8, 41554,
-// 4A38C, 515FC, 53710, 62670; placeholder names, R7): the script cursor, then pointers into the
-// loaded map data, most of them set by func_8004BBE4 (33EE8) from the table at unk_24. One
-// object: func_8004BBE4 and 12B34's func_800247AC hold a member's address in a register and
-// reach it through that. It ends at D_8012D228 (after the loop stack). The pointers whose targets
-// no recovered code reads yet are u8 *
+// The field map block fldMap (used by 10770, 12B34, 13CAC, 1EEF4, 281D4, 2D704, 33EE8, 41554,
+// 4A38C, 515FC, 53710, 62670 and the map programs; invented names, R7): the state of the field
+// script, then pointers into the loaded map data, most of them set by Fld_LoadMapData (33EE8)
+// from the table at base. One object: Fld_LoadMapData and 12B34's func_800247AC hold a member's
+// address in a register and reach it through that. It ends at D_8012D228 (after the loop stack).
+// The pointers whose targets no recovered code reads yet are u8 *
 typedef struct {
-    u8                  *unk_0;     // the script cursor: 33EE8 reads it byte by byte
-    menuTextBox_t  *unk_4;     // the script's text box (func_8004C660)
-    s32                 unk_8;      // the command that goes on next frame (its D_800C85DC
+    u8                  *script;    // the script cursor (NULL: no script runs), read byte by
+                                    // byte by the commands
+    menuTextBox_t       *textBox;   // the script's text box (Fld_SetupScriptTextBox)
+    s32                 resumeOp;   // the command that goes on next frame (its scriptCmds
                                     // index, from the command's return), < 0 for none
-                                    // (func_80050464)
-    s32                 unk_C;      // levels on the call stack scriptReturnStack, at most 10
-                                    // (func_8004C34C)
-    s32                 unk_10;     // levels on the loop stack unk_80 (func_8004CAEC)
-    s32                 unk_14;
-    s32                 unk_18;
-    s32                 unk_1C;
-    s16                 unk_20;
+                                    // (Fld_RunScript)
+    s32                 callDepth;  // levels on the call stack scriptReturnStack, at most 10
+                                    // (Fld_ScrCall)
+    s32                 loopDepth;  // levels on the loop stack loops (Fld_ScrWhile)
+    s32                 scrollX;    // the script's view scroll (Fld_ScrScreen's -3): x and z
+    s32                 scrollZ;    // per frame (in 1/16), for scrollTime frames (Fld_ScrollView;
+    s32                 scrollTime; // Fld_ScrWait's -3 waits for it to end)
+    s16                 actor;      // the script's actor (Fld_ScrGetActor), -1 for none
     u8                  unk_22[0x2];
-    void                **unk_24;   // the map data's pointer table (func_8004BBE4)
-    unk8012D130_t       *unk_28;
-    unk8012D134_t       *unk_2C;
-    UnkArea_8012D138    *unk_30;
-    u16                 *unk_34;    // byte offsets from unk_24, 64 at most, 0xFFFF ends
+    void                **base;     // the map data's pointer table (Fld_LoadMapData), then the
+                                    // map data's 64K base that the scripts' offsets count from
+    unk8012D130_t       *header;    // the map's header
+    unk8012D134_t       *rects;     // its 64 rectangles (Fld_FindRect)
+    UnkArea_8012D138    *areas;     // its areas (Fld_SelectArea)
+    u16                 *unk_34;    // byte offsets from base, 64 at most, 0xFFFF ends
                                     // (func_8002F250)
     unk8012D140_t       *unk_38;
-    UnkActorDef_800588A4 *unk_3C;
-    u16                 *unk_40;    // byte offsets from unk_24, per actor (func_800500F4)
-    u16                 *unk_44;    // byte offsets from unk_24, per currentRect rectangle
-                                    // (func_8004C34C)
+    UnkActorDef_800588A4 *actorDefs; // one per actor kind
+    u16                 *kindScripts; // byte offsets from base, per actor kind: the script an
+                                    // actor of that kind starts (Fld_StartActorScript; the
+                                    // contact tests skip a kind with 0, Fld_RunScript one below 2)
+    u16                 *rectScripts; // byte offsets from base, per currentRect rectangle
+                                    // (Fld_ScrCall)
     u8                  *unk_48;
-    struct EXEC         *unk_4C;    // an exec header: func_8002FB14 and func_8002FD50 (1EEF4) run
+    struct EXEC         *exec;      // an exec header: func_8002FB14 and func_8002FD50 (1EEF4) run
                                     // it with Exec
-    u16                 *unk_50;    // byte offsets from unk_24: the scripts func_80050354 starts
-    s16                 unk_54;
-    u16                 unk_56;     // byte offset from unk_24 of the script func_800503F0
-                                    // starts, 0 for none
-    s32                 unk_58;
-    s32                 unk_5C;
-    s32                 unk_60;
-    s32                 unk_64;
+    u16                 *scripts;   // byte offsets from base: the scripts Fld_StartMapScript
+                                    // starts
+    s16                 timerStep;  // the on-screen timer (Fld_ScrTimer): 1 counting up, -1
+                                    // down, 0 stopped
+    u16                 timerScript; // byte offset from base of the script Fld_StartTimerScript
+                                    // starts at the timer's end, 0 for none
+    s32                 timer;      // in frames
+    s32                 timerEnd;
+    s32                 scrollSumX; // the scroll so far (in 1/16)
+    s32                 scrollSumZ;
     sndSfx_t            *sounds;    // the map's sounds, sound bank 2 (51BE4)
     u8                  *soundBanks; // bits 0-1: the map's VABs, bit 7: its sequences
                                     // (Snd_OpenMapVabs)
@@ -988,8 +995,8 @@ typedef struct {
     UnkStruct_8012D180  *unk_78;    // set by func_800654E0
     UnkRegion_8012D184  **unk_7C;   // the world map's two region lists, picked like unk_74's
                                     // tables (func_800654E0)
-    unk8012D188_t       unk_80[20]; // the loop stack (func_8004CAEC)
-} unk8012D108_t;
+    scriptLoop_t        loops[20];  // the loop stack (Fld_ScrWhile)
+} fldMap_t;
 
 // The table at 0x80011420, the lead block of the image: main's objects and library functions for
 // the map programs it runs with Exec (BIN\CDSTG.BIN, include/cdstg/cdstg.h; they reach it only
@@ -1019,9 +1026,9 @@ typedef struct {
     unk8011FB28_t       *unk_34;                            // D_8011FB28
     unk80120340_t       *unk_38;                            // D_80120340
     gameSettings_t      *unk_3C;                            // gameSettings
-    s32                 *unk_40;                            // D_80104570
+    s32                 *unk_40;                            // gameFlags
     unk8010DFB8_t       *unk_44;                            // D_8010DFB8
-    unk8012D108_t       *unk_48;                            // D_8012D108
+    fldMap_t       *unk_48;                            // fldMap
     unk8012D0B0_t       *unk_4C;                            // D_8012D0B0
     MATRIX              *(*RotMatrix)( SVECTOR *r, MATRIX *m );
     MATRIX              *(*TransMatrix)( MATRIX *m, VECTOR *v );
@@ -1068,16 +1075,16 @@ extern s32              saverDelay;         // the screen saver's delay in frame
                                             // on page 3 (10770, 1EEF4; invented name, R7)
 
 // the script and map block (owner open: .bss)
-extern unk8012D108_t    D_8012D108;
+extern fldMap_t    fldMap;
 extern u8               *scriptReturnStack[10]; // the script's call stack: where each call returns
-                                            // to (func_8004C34C, func_8004C150)
+                                            // to (Fld_ScrCall, Fld_ScrReturn)
 extern unk800D2D38_t    *D_800D2D38;        // .sbss common, defined by the units that reach it
                                             // through $gp (13CAC, 1EEF4, 33EE8)
-extern s16              currentRect;        // the D_8012D108.unk_2C rectangle the view is in; a
+extern s16              currentRect;        // the fldMap.rects rectangle the view is in; a
                                             // .sbss common, defined by the units that reach it
                                             // through $gp (10770, 13CAC, 1EEF4, 33EE8)
 
-extern s16              D_800D2DC0;         // cleared when a script starts (func_800502E0);
+extern s16              D_800D2DC0;         // cleared when a script starts (Fld_StartCommonScript);
                                             // .sbss common (1EEF4 reaches it through $gp)
 
 extern u8               D_800D2CAC[2];      // what func_80080B90 (6C9EC) copies into each
@@ -1159,7 +1166,7 @@ extern s32              D_800D2F88;         // 4A38C, 83188: rows shown
 // and WORLDF_FLYING the flight view: 1EEF4 sets it with the altitude D_800D2D9C[2] leaving 0. It
 // takes the large view (FLD_VIEW_COLS_LARGE x FLD_VIEW_ROWS_LARGE at half scale, Fld_SetViewSize),
 // tilts the view by D_800D2D9C (Gfx_ResetView) and bends the map's rows on a sine curve
-// (func_80040140). The map's header passes it in (D_8012D108.unk_28->unk_0; invented names, R7)
+// (func_80040140). The map's header passes it in (fldMap.header->unk_0; invented names, R7)
 #define WORLD_MAP_MASK          0x7F
 #define WORLDF_FLYING           0x80
 extern u8               worldMode;
@@ -1181,7 +1188,7 @@ use (base + offset, reloaded after calls), which only a pointer-returning helper
 */
 static inline unk8012D134_t *Fld_GetRect( s32 i )
 {
-    return &D_8012D108.unk_2C[i];
+    return &fldMap.rects[i];
 }
 
 /*
@@ -1194,7 +1201,7 @@ the address with the table base as the first operand, which only the helper give
 */
 static inline UnkActorDef_800588A4 *Fld_GetActorDef( s32 kind )
 {
-    return &D_8012D108.unk_3C[kind];
+    return &fldMap.actorDefs[kind];
 }
 
 #endif /* MAIN_GAME_STATE_H */

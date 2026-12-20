@@ -548,7 +548,7 @@ func_8009E614
 
 An item handler: target's unk_154 is func_8009E1A0 of id's fastDrawDefs amount. Before that,
 once per target (unit flag 0x4000), with the chance unk_80[3] of its unk_8 the party gets one
-of entry unk_80[2] (func_80051568, when there is room): message 13; else message 0x3F (the
+of entry unk_80[2] (Game_ChangeItem, when there is room): message 13; else message 0x3F (the
 chance or the room failed) or 0x44 (taken before, or no chance)
 ================
 */
@@ -559,7 +559,7 @@ s32 func_8009E614( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
 
     if ( !( target->flags & 0x4000 ) && target->def->unk_80[3] != 0 ) {
         if ( Btl_Chance( 100, target->def->unk_80[3] )
-             && !func_80051568( target->def->unk_80[2], 1 ) ) {
+             && !Game_ChangeItem( target->def->unk_80[2], 1 ) ) {
             func_8007D660( 13, 0, target->def->unk_80[2], 0, 0, 0 );
             target->flags |= 0x4000;
         } else {

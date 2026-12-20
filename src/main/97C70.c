@@ -1251,7 +1251,7 @@ void Menu_ArmUpgradeInput( s32 pad )
             func_800A9D50( 1 );
             break;
         case 2:
-            D_800D2D98 = 1;
+            scriptResult = 1;
             func_800A6DE8();
             return;
         }
@@ -1338,7 +1338,7 @@ void Menu_ArmUpgradeInput( s32 pad )
                 gameState.arms[n].levels[D_800D2B5C]++;
                 func_800A9D50( 4 );
                 D_8010DFB8.unk_0[0].str = armNames[id] + 1;
-                D_800D2D98 = 0;
+                scriptResult = 0;
                 D_8010DFB8.unk_0[1].str = D_8010DFB8.unk_DC[D_800D2B5C + 8];
                 switch ( D_800D2B5C ) {
                 case 0:
@@ -1636,7 +1636,7 @@ void func_800AD6F8( u8 n )
     D_800D2B58 = 0;
     D_800D2B60 = -1;
     D_800D2B6C = 0;
-    D_800D2D98 = 0;
+    scriptResult = 0;
     if ( D_8010DFB8.unk_0[3].n >= 99 && D_8010DFB8.unk_0[3].n <= 100 ) {
         D_800D2B58 = 1;
         D_800D2B6C = D_8010DFB8.unk_0[3].n - 99;
@@ -1968,12 +1968,12 @@ void func_800AE180( s32 pad )
             if ( pad & 0x80000 ) {
                 Snd_Play( 24 );
                 Snd_Play( 2 );
-                D_800D2D98 = 3;
+                scriptResult = 3;
                 Menu_ClosePanel( &D_800DD4F4 );
             }
         }
         if ( Menu_IsPanelClosed( &D_800DD4F4 ) ) {
-            if ( D_800D2D98 == 0 ) {
+            if ( scriptResult == 0 ) {
                 D_800D2B58 = 1;
                 Menu_DrawText( D_8010DFB8.unk_DC[1], 192, 500, 63, 0, textColour | 0x300 );
             } else {
@@ -1995,7 +1995,7 @@ void func_800AE180( s32 pad )
             Menu_DrawText( D_8010DFB8.unk_DC[0], 192, 500, 22, 0, textColour | 0x300 );
         }
     } else {
-        D_800D2D98 = D_800D2B6C;
+        scriptResult = D_800D2B6C;
         func_800A6DE8();
     }
 }

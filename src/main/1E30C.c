@@ -94,7 +94,7 @@ void Gfx_RunVramQueue( void )
 func_8002F130
 
 Copies tile src of layer rec over tile dst: the tile record, and its word in each of the
-D_8012D108.unk_28->unk_1 rows of unk_28
+fldMap.header->unk_1 rows of unk_28
 ================
 */
 // RULE-EXCEPTION: R25, a K&R definition of the declaration without a parameter list (1E30C.h)
@@ -122,7 +122,7 @@ void func_8002F130( rec, dst, src )
     to->upper = from->upper;
     row = &words[dst];
     srcRow = &words[src];
-    for ( j = 0; j < D_8012D108.unk_28->unk_1; j++ ) {
+    for ( j = 0; j < fldMap.header->unk_1; j++ ) {
         row[rec->tileCount * j] = srcRow[rec->tileCount * j];
     }
 }
@@ -146,7 +146,7 @@ void func_8002F200( fldLayer_t *rec, s32 i )
 ================
 func_8002F250
 
-Finds the map's animated tiles (D_8012D108.unk_34, up to 64, ended by 0xFFFF) and resets them
+Finds the map's animated tiles (fldMap.unk_34, up to 64, ended by 0xFFFF) and resets them
 ================
 */
 void func_8002F250( void )
@@ -155,11 +155,11 @@ void func_8002F250( void )
 
     D_800D2D58 = 0;
     for ( i = 0; i < 64; i++ ) {
-        if ( D_8012D108.unk_34[i] == 0xFFFF ) {
+        if ( fldMap.unk_34[i] == 0xFFFF ) {
             break;
         }
         // the offsets are bytes from the start of the map data
-        D_80104648[i] = (unkTileAnim_t *)( (u8 *)D_8012D108.unk_24 + D_8012D108.unk_34[i] );
+        D_80104648[i] = (unkTileAnim_t *)( (u8 *)fldMap.base + fldMap.unk_34[i] );
         D_800F7EE8[i] = D_80104648[i]->unk_0;
         D_80104B08[i] = -1;
         D_80104A88[i] = 0;
@@ -377,7 +377,7 @@ void func_8002F844( s32 i )
 func_8002F878
 
 Loads the map's four extra images (resources 300..303, when present) to their VRAM rects
-D_8012D108.unk_38->unk_124
+fldMap.unk_38->unk_124
 ================
 */
 void func_8002F878( void )
@@ -389,7 +389,7 @@ void func_8002F878( void )
     for ( i = 0; i < 4; i++ ) {
         data = func_80025208( i + 300 );
         if ( data != NULL ) {
-            rect = &D_8012D108.unk_38->unk_124[i];
+            rect = &fldMap.unk_38->unk_124[i];
             func_8002F6E8( data, rect->x, rect->y, rect->w, rect->h );
         }
     }

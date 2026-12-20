@@ -30,7 +30,7 @@ s32 func_80156E74( s32 kind )
 ================
 func_80156ED0
 
-Sets flag n of the game's flag words (D_80104570)
+Sets flag n of the game's flag words (gameFlags)
 ================
 */
 void func_80156ED0( s32 n )

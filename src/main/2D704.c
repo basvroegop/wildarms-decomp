@@ -71,7 +71,7 @@ func_8003E3BC
 
 Init handler (D_800C7EA4): starts the record's animation id at entry arg2 (flags 0x200 for
 kind 20); a record tied to an actor (unk_7C) with actor flag 0x100000 runs the actor's script
-of kind unk_4->unk_A (func_800500F4), unless D_8010E160 is clear and a script runs already
+of kind unk_4->unk_A (Fld_StartActorScript), unless D_8010E160 is clear and a script runs already
 ================
 */
 void func_8003E3BC( unk8012DEA8_t *rec, s32 id, s32 arg2 )
@@ -85,12 +85,12 @@ void func_8003E3BC( unk8012DEA8_t *rec, s32 id, s32 arg2 )
         actor = Fld_GetActor( rec->unk_7C );
         if ( D_8010E160 ) {
             if ( ( actor->flags & 0x100000 ) && actor->def->unk_A ) {
-                func_800500F4( actor->def->unk_A, 0x1E2, actor );
+                Fld_StartActorScript( actor->def->unk_A, 0x1E2, actor );
             }
         } else {
             if ( ( actor->flags & 0x100000 ) && actor->def->unk_A
-                 && D_8012D108.unk_0 == NULL ) {
-                func_800500F4( actor->def->unk_A, 0x1E2, actor );
+                 && fldMap.script == NULL ) {
+                Fld_StartActorScript( actor->def->unk_A, 0x1E2, actor );
             }
         }
     }
@@ -1108,7 +1108,7 @@ D_8010DFB8 slot 12 and it plays sound 0x1E1, with flag 0x8000000 the block snaps
 0x1E5 with flag 0x40000; both go to state 3 with sound 0x1E7), at a wall (func_80044360) or at
 the screen edge, and then turns to circle the leader at its distance; 1 closes in on the leader
 by unk_24 a frame until 2, which sits on the leader for unk_7C frames and ends the record; 3
-waits for the script (D_8012D108) and goes on to 1 with sounds 0x1E6 and 0x1E7. A turn starts
+waits for the script (fldMap) and goes on to 1 with sounds 0x1E6 and 0x1E7. A turn starts
 the animation of its direction less 5 (10 after a hit). The others take their place, direction
 and animation from the trail, four entries apart. The first shifts the trail by one each frame
 and puts its own place at the end; all draw while on screen (the others only while they move)
@@ -1164,9 +1164,9 @@ void func_80040D98( unk8012DEA8_t *rec )
                                 } else {
                                     D_8010DFB8.unk_0[12].n = actor->def->unk_C;
                                     sound = 0x1E1;
-                                    func_800500F4( actor->def->unk_A, sound, actor );
+                                    Fld_StartActorScript( actor->def->unk_A, sound, actor );
                                     moved = 3;
-                                    func_80050DC0( 0x1E7 );
+                                    Game_SetFlag( 0x1E7 );
                                     rec->unk_68 = 3;
                                 }
                             }
@@ -1180,9 +1180,9 @@ void func_80040D98( unk8012DEA8_t *rec )
                                 if ( actor->flags & 0x40000 ) {
                                     sound = 0x1E5;
                                 }
-                                func_800500F4( actor->def->unk_A, sound, actor );
+                                Fld_StartActorScript( actor->def->unk_A, sound, actor );
                                 moved = 3;
-                                func_80050DC0( 0x1E7 );
+                                Game_SetFlag( 0x1E7 );
                                 rec->unk_68 = 3;
                             }
                         } else {
@@ -1272,14 +1272,14 @@ void func_80040D98( unk8012DEA8_t *rec )
             draw = 0;
             break;
         case 3:
-            if ( D_8012D108.unk_0 == NULL ) {
+            if ( fldMap.script == NULL ) {
                 step = 5;
                 rec->unk_68 = 1;
                 actor = Fld_GetActor( place->touched - 1 );
                 if ( ( actor->flags & 0x8000000 )
-                     && ( ( actor->flags & 0x40000 ) && D_8012D108.unk_0 == NULL ) ) {
-                    func_800500F4( actor->def->unk_A, 0x1E6, actor );
-                    func_80050DC0( 0x1E7 );
+                     && ( ( actor->flags & 0x40000 ) && fldMap.script == NULL ) ) {
+                    Fld_StartActorScript( actor->def->unk_A, 0x1E6, actor );
+                    Game_SetFlag( 0x1E7 );
                 }
             }
             break;
@@ -1470,8 +1470,8 @@ void func_80041AE8( unk8012DEA8_t *rec )
                             Snd_PlayPanned( 0x10, place->body.x - layer->scrollX
                                                  - viewW / 2 );
                         }
-                        if ( ( actor->flags & 0x4000000 ) && D_8012D108.unk_0 == NULL ) {
-                            func_800500F4( actor->def->unk_A, 0x1E7, actor );
+                        if ( ( actor->flags & 0x4000000 ) && fldMap.script == NULL ) {
+                            Fld_StartActorScript( actor->def->unk_A, 0x1E7, actor );
                         }
                     }
                     func_80044360( &place->body, &dx, &dz, 2 );
@@ -1828,8 +1828,8 @@ void func_800428E0( fldBody_t *body, fldActor_t *actor, s32 kind )
         actor->body.flags |= 0x2;
         break;
     case 99:
-        if ( ( actor->flags & 0x100000 ) && actor->def->unk_A != 0 && D_8012D108.unk_0 == NULL ) {
-            func_800500F4( actor->def->unk_A, 0x1E2, actor );
+        if ( ( actor->flags & 0x100000 ) && actor->def->unk_A != 0 && fldMap.script == NULL ) {
+            Fld_StartActorScript( actor->def->unk_A, 0x1E2, actor );
         }
         actor->body.flags |= 0x2;
         break;

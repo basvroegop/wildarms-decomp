@@ -31,7 +31,7 @@ s32 func_8005992C( void )
     n = 0;
     leader = 0;
     for ( id = 0; id < 3; id++ ) {
-        if ( D_800D2E12 != 0 || func_80050E4C( 0x1F7 ) != 0 ) {
+        if ( D_800D2E12 != 0 || Game_TestFlag( 0x1F7 ) != 0 ) {
             D_800D2D00[n++] = id;
             leader = gameState.party.ids[0];
         } else {
@@ -74,7 +74,7 @@ s32 func_80059A3C( s32 pad )
     s32 ok;
 
     if ( !( D_800D2C50 & 0x20000000 ) ) {
-        if ( D_800D2E12 != 0 || func_80050E4C( 0x1F7 ) != 0 ) {
+        if ( D_800D2E12 != 0 || Game_TestFlag( 0x1F7 ) != 0 ) {
             n = 3;
         } else {
             n = partySize;
@@ -111,10 +111,10 @@ s32 func_80059A3C( s32 pad )
                 // both). The row is dereferenced (*row): written [n - 1][0], GCC keeps an addiu -1
                 // that retail folds into the table address
                 win->panel.rect.x = mainMenuWindowDescs[9 + i].rect.x
-                                     + ( ( D_800D2E12 != 0 || func_80050E4C( 0x1F7 ) != 0 )
+                                     + ( ( D_800D2E12 != 0 || Game_TestFlag( 0x1F7 ) != 0 )
                                              ? 0 : *D_800C892C[n - 1] );
                 win->panel.rect.y = mainMenuWindowDescs[9 + i].rect.y
-                                     + ( ( D_800D2E12 != 0 || func_80050E4C( 0x1F7 ) != 0 )
+                                     + ( ( D_800D2E12 != 0 || Game_TestFlag( 0x1F7 ) != 0 )
                                              ? 0 : *D_800C892C[n - 1] );
             }
             Snd_Play( 0x18 );
@@ -130,7 +130,7 @@ s32 func_80059A3C( s32 pad )
                 if ( pad & 0x8280000 ) {
                     ok = 1;
                     if ( pad & 0x8200000 ) {
-                        if ( func_80050E4C( D_800D2D00[menuRing->icon] + 0x1F4 ) != 0 ) {
+                        if ( Game_TestFlag( D_800D2D00[menuRing->icon] + 0x1F4 ) != 0 ) {
                             Snd_Play( 3 );
                             ok = 0;
                         } else {

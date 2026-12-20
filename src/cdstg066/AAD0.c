@@ -108,7 +108,7 @@ void func_80159C44( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
 ================
 func_80159D78
 
-Sets flag n of the game's flag words (D_80104570)
+Sets flag n of the game's flag words (gameFlags)
 ================
 */
 void func_80159D78( s32 n )
@@ -120,7 +120,7 @@ void func_80159D78( s32 n )
 ================
 func_80159DC0
 
-Clears flag n of the game's flag words (D_80104570)
+Clears flag n of the game's flag words (gameFlags)
 ================
 */
 void func_80159DC0( s32 n )
@@ -132,7 +132,7 @@ void func_80159DC0( s32 n )
 ================
 func_80159E0C
 
-Flag n of the game's flag words (D_80104570): -1 if set, else 0
+Flag n of the game's flag words (gameFlags): -1 if set, else 0
 ================
 */
 s32 func_80159E0C( s32 n )

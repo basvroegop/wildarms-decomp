@@ -494,7 +494,7 @@ s32 Menu_CanCastSpellHere( s32 id )
     ok = 1;
     switch ( id ) {
     case SPELL_ESCAPE:
-        if ( D_8012D108.unk_28->unk_10 == 0 ) {
+        if ( fldMap.header->unk_10 == 0 ) {
             ok = 0;
         }
         if ( func_80058A08() == 0 ) {

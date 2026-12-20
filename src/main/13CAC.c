@@ -61,7 +61,7 @@ func_800248CC
 
 With D_800D2C68 set: unpacks resource -7 (Sys_LzExpand), sets up the layers again
 (Fld_LoadLayers) and, when there is one, the D_800D2630 entry (func_8004CC68, func_8004CDD0);
-then func_80050354( 0 )
+then Fld_StartMapScript( 0 )
 ================
 */
 void func_800248CC( void )
@@ -78,7 +78,7 @@ void func_800248CC( void )
             func_8004CC68( n );
             func_8004CDD0( n );
         }
-        func_80050354( 0 );
+        Fld_StartMapScript( 0 );
     }
 }
 
@@ -204,7 +204,7 @@ void func_80024C40( s32 flag )
         func_80043024( &gameState, 0, 1 );
         Fld_ResetSteps();
         func_80031338();
-        D_800D2D98 = 1;
+        scriptResult = 1;
         break;
     case 0x20000000:
         func_800248CC();
@@ -369,7 +369,7 @@ void *func_80025208( s32 id )
             D_800D2E60 = D_800D25CC[D_800D2F00];
             D_800D2EF8 = id - 400;
         } else if ( id >= 300 ) {
-            n = D_8012D108.unk_38->unk_0[id - 300];
+            n = fldMap.unk_38->unk_0[id - 300];
             if ( n != 0 ) {
                 D_800D2E60 = D_800D25CC[D_800D2C98 + n];
             } else {
@@ -1039,7 +1039,7 @@ void Fld_RedrawLayers( s32 flags )
 ================
 Fld_FindRect
 
-Returns 1 + the index of the first of the 64 D_8012D108.unk_2C rectangles that holds (x, z) in
+Returns 1 + the index of the first of the 64 fldMap.rects rectangles that holds (x, z) in
 its first or (unk_8 bits 4-7) second tile rectangle, or 0; bounds, if not NULL, gets the first
 rectangle of the last one tested, in 16ths of a tile. The second rectangle has the first's size
 at tile (unk_A, unk_C)
@@ -1117,7 +1117,7 @@ s32 Fld_FindRect( s32 x, s32 z, s16 *bounds )
 ================
 Fld_EnterRect
 
-Finds the D_8012D108.unk_2C rectangle at (x, z) (Fld_FindRect) and keeps its bounds in
+Finds the fldMap.rects rectangle at (x, z) (Fld_FindRect) and keeps its bounds in
 scrollBounds, widened to at least viewW x viewH; sets up its unk_8 nibbles
 (func_8002FB14, D_800D3014) and returns its index (-1 for none, which still reads record -1)
 ================
@@ -1149,7 +1149,7 @@ s32 Fld_EnterRect( s32 x, s32 z )
 ================
 Fld_SetupLayer
 
-Sets up layer record rec from rectangle i of D_8012D108.unk_2C: the layer's nibble of unk_8
+Sets up layer record rec from rectangle i of fldMap.rects: the layer's nibble of unk_8
 (none: only the 0x30000 flags stay), the offset of the second part for layer 1, the colour
 (func_800268DC) and the colour fade of rectangle currentRect
 ================
@@ -2064,7 +2064,7 @@ Fld_DrawWorldLayer
 
 The layer drawing of Fld_DrawLayer for the world map (worldMode): drawCols columns by
 gridRows rows of the grid, with 15-texel tiles, the map wrapping every 256 tiles, and with
-worldMode bit 7 only the cells the mask D_8012D108.unk_70 lets through. No tile is flipped:
+worldMode bit 7 only the cells the mask fldMap.unk_70 lets through. No tile is flipped:
 flip stays 0, kept in a variable as in its sibling
 
 flip must be a u32 set once per cell: as u8 or s32 GCC folds the 0 into some of its uses. The
@@ -2111,7 +2111,7 @@ void Fld_DrawWorldLayer( fldLayer_t *rec, s32 buf, s32 layer )
     ft4Flag = &D_80104F70[buf][0][D_8012D800[layer][buf]];
     top = &D_80106538[buf][0][D_8012DB00[layer][buf]];
     topFlag = &D_8010EB20[buf][0][D_8012DB00[layer][buf]];
-    mask = D_8012D108.unk_70;
+    mask = fldMap.unk_70;
     r = D_8011FB28.unk_6;
     g = D_8011FB28.unk_A;
     b = D_8011FB28.unk_E;

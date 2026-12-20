@@ -341,7 +341,7 @@ extern char             *saveTitles[3];     // [1], [2] the Shift-JIS titles of 
 extern u8               D_80019A98[0x5A];   // copied from D_80110630 by func_800A73A0
 extern char             D_80019AF2[];       // "Best 5 Runners!!", the title of the five
                                             // names in D_80019A98 (func_800B02A0, 9EC7C)
-extern u8               *D_80019B08[];      // scripts func_800502E0 starts by number
+extern u8               *D_80019B08[];      // scripts Fld_StartCommonScript starts by number
 extern UnkActorDef_800588A4 D_80019B34[4];  // the vehicles' actor definitions, [v + 1]
 extern unkActorKind_t   D_80019B80[4];      // their kind records alike (Fld_PlaceVehicle,
                                             // the only user)

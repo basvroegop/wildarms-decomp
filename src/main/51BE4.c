@@ -156,8 +156,8 @@ void Snd_SetupSfxTables( s32 flags, s32 mask )
             Snd_SetupSfx( vabIds[0], sfx, mask, flags & 4 );
         }
     }
-    if ( ( flags & 2 ) && ( *D_8012D108.soundBanks & 1 ) ) {
-        for ( sfx = D_8012D108.sounds; sfx->tones != 0xFF; sfx++ ) {
+    if ( ( flags & 2 ) && ( *fldMap.soundBanks & 1 ) ) {
+        for ( sfx = fldMap.sounds; sfx->tones != 0xFF; sfx++ ) {
             Snd_SetupSfx( vabIds[2], sfx, mask, flags & 4 );
         }
     }
@@ -167,7 +167,7 @@ void Snd_SetupSfxTables( s32 flags, s32 mask )
 ================
 Snd_OpenMapVabs
 
-Opens the map's sound banks after the common ones: the VABs its flags (D_8012D108.soundBanks) name
+Opens the map's sound banks after the common ones: the VABs its flags (fldMap.soundBanks) name
 in bits 0-1 (headers in file -16 by the table of file -9, bodies in file -11), and with bit 7
 counts its sequences. Without map flags, D_800D2C4F makes VAB 2 an alias of VAB 0.
 ================
@@ -186,15 +186,15 @@ void Snd_OpenMapVabs( void )
     data = func_80025208( -16 );
     mapVabCount = 0;
     mapSeqCount = 0;
-    if ( D_8012D108.soundBanks == NULL ) {
+    if ( fldMap.soundBanks == NULL ) {
         if ( D_800D2C4F ) {
             mapVabCount = 1;
             vabIds[2] = vabIds[0];
         }
-    } else if ( *D_8012D108.soundBanks != 0 ) {
-        if ( *D_8012D108.soundBanks & 3 ) {
+    } else if ( *fldMap.soundBanks != 0 ) {
+        if ( *fldMap.soundBanks & 3 ) {
             for ( i = 0; i < 2; i++ ) {
-                if ( ( *D_8012D108.soundBanks >> i ) & 1 ) {
+                if ( ( *fldMap.soundBanks >> i ) & 1 ) {
                     vabIds[vabCount + i] = SsVabOpenHead( data + head[mapVabCount], -1 );
                     vabIds[vabCount + i] = SsVabTransBody(
                         (u8 *)body + body[mapVabCount] + 0x100, vabIds[vabCount + i] );
@@ -203,7 +203,7 @@ void Snd_OpenMapVabs( void )
                 }
             }
         }
-        if ( *D_8012D108.soundBanks & 0x80 ) {
+        if ( *fldMap.soundBanks & 0x80 ) {
             for ( i = 0; i < SND_SEQS - seqCount; i++ ) {
                 if ( seqs[mapVabCount + i] == -1 ) {
                     break;
@@ -894,7 +894,7 @@ void Snd_Request( s32 id, s32 pan )
         if ( id & SND_XA ) {
             Snd_StopTrack( &sndTracks[1], sndTracks[1].tune );
         } else if ( id & SND_MAP ) {
-            Snd_KeyOffSfx( &D_8012D108.sounds[index], 2, index );
+            Snd_KeyOffSfx( &fldMap.sounds[index], 2, index );
         } else {
             index = sfxIndex[index];
             Snd_KeyOffSfx( &sfxTable[index], 0, index );
@@ -915,7 +915,7 @@ void Snd_Request( s32 id, s32 pan )
     } else {
         bank = 2;
         if ( id & SND_MAP ) {
-            sfx = &D_8012D108.sounds[index];
+            sfx = &fldMap.sounds[index];
         } else {
             index = sfxIndex[index];
             bank = 0;

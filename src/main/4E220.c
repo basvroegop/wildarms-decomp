@@ -496,7 +496,7 @@ s32 func_80060154( menuWindow_t *win )
             D_800D2C88 = 1;
             result = WINR_ACTION;
         } else if ( win->cursor[0] == 8 ) {
-            if ( func_80050E4C( 0x1FC ) != 0 ) {
+            if ( Game_TestFlag( 0x1FC ) != 0 ) {
                 D_800D2C88 = 3;
             } else {
                 D_800D2C88 = 1;
@@ -546,7 +546,7 @@ void func_800602F8( menuWindow_t *win, u_long *ot )
         Menu_SetDrawTarget( ot, &win->panel );
         shade = win->panel.bright;
         for ( i = 0; i < D_800D2E28; i++ ) {
-            panel->bright = ( i == 8 && func_80050E4C( 0x1FC ) != 0 ) ? shade / 2 : shade;
+            panel->bright = ( i == 8 && Game_TestFlag( 0x1FC ) != 0 ) ? shade / 2 : shade;
             Menu_DrawSprt( 10, i * 16 + 10, 12, 12, optionEntries[i]->col * 12, optionEntries[i]->row * 12,
                            optionEntries[i]->palette * 16, 0x1F3 );
         }
@@ -554,7 +554,7 @@ void func_800602F8( menuWindow_t *win, u_long *ot )
         panel->bright = shade;
         textSpacing.unk_0 = -7;
         for ( i = 0; i < D_800D2E28; i++ ) {
-            if ( i != 8 || func_80050E4C( 0x1FC ) == 0 ) {
+            if ( i != 8 || Game_TestFlag( 0x1FC ) == 0 ) {
                 colour = textColour;
             } else {
                 colour = 6;

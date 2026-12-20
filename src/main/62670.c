@@ -330,7 +330,7 @@ s32 func_80073C2C( btlCtx_t *ctx )
         if ( Btl_IsCameraMoving( ctx ) == 0 ) {
             ctx->step++;
             func_800689A4( ctx, 0xFFFF );
-            if ( ( ctx->flags & 3 ) == 1 && D_8012D108.unk_0 != NULL ) {
+            if ( ( ctx->flags & 3 ) == 1 && fldMap.script != NULL ) {
                 D_8010DFB8.unk_D8 = 1;
             } else {
                 Btl_SetState( ctx, 6 );
@@ -851,7 +851,7 @@ living party (doubled with state bit 6) and shows message 9; steps 2, 4, 6 give 
 member (step - 2) / 2 and show message 11 for a level gained (else skip to the next member);
 step 8 adds the gold unk_40 (doubled with state bit 6 or, for the first unit with bit 12 in
 unk_F5, by a 25% chance) and unk_44 to gameState.gella (at most 9999999) with message 12;
-step 10 shows message 13 for each of the unk_4F items in unk_48 that func_80051568 takes; the
+step 10 shows message 13 for each of the unk_4F items in unk_48 that Game_ChangeItem takes; the
 odd steps and 11 wait for the message box D_80104C88; step 12 goes to state 10
 ================
 */
@@ -947,7 +947,7 @@ s32 func_80074F0C( btlCtx_t *ctx )
     case 10:
         if ( ctx->dropCount != 0 ) {
             i = --ctx->dropCount;
-            if ( !func_80051568( ctx->drops[i], 1 ) ) {
+            if ( !Game_ChangeItem( ctx->drops[i], 1 ) ) {
                 func_8007D660( 13, 0, ctx->drops[i], 0, 0, 3 );
                 ctx->step++;
             }

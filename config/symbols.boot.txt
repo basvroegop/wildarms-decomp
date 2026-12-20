@@ -981,6 +981,6 @@ seqAttrTable = 0x80044E28;
 vabIds = 0x80045188;
 sndTracks = 0x80045290;
 seqIds = 0x80045368;
-D_8012D108 = 0x800453A0;
+fldMap = 0x800453A0;
 charStr = 0x800454A8;
 numBufEnd = 0x800454BC;

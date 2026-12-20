@@ -77,7 +77,7 @@ typedef struct {
       (p)->code[1] = 0 )
 
 // The colour tables in the map data (block -5 + 0x100): 256 colours per image record of the map's
-// D_8012D108.unk_38 (cdstg002's func_8015DD48 and its copies)
+// fldMap.unk_38 (cdstg002's func_8015DD48 and its copies)
 #define CDSTG_MAP_CLUTS     ( (u16 *)0x80164100 )
 
 // The pointer to it, 0x80011420: the first datum of the map unit. It is in .data and every access

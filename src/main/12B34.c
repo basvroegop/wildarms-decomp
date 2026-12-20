@@ -271,7 +271,7 @@ void func_800246CC( void )
 ================
 func_800247AC
 
-Loads the colour tables (from block 200) and images (blocks 206 on) of the D_8012D108.unk_38 records
+Loads the colour tables (from block 200) and images (blocks 206 on) of the fldMap.unk_38 records
 whose colour table is placed; the n-th placed record takes the n-th colour table
 ================
 */
@@ -284,10 +284,10 @@ void func_800247AC( s32 arg0 )
     clut = func_80025208( 200 );
     n = 0;
     for ( i = 0; i < 18; i++ ) {
-        if ( D_8012D108.unk_38->unk_4[i].unk_0.x >= 0 ) {
-            LoadImage( &D_8012D108.unk_38->unk_4[i].unk_0, (u_long *)( clut + n * 0x200 ) );
+        if ( fldMap.unk_38->unk_4[i].unk_0.x >= 0 ) {
+            LoadImage( &fldMap.unk_38->unk_4[i].unk_0, (u_long *)( clut + n * 0x200 ) );
             DrawSync( 0 );
-            Sys_LzLoadImage( &D_8012D108.unk_38->unk_4[i].unk_8, func_80025208( n + 206 ) );
+            Sys_LzLoadImage( &fldMap.unk_38->unk_4[i].unk_8, func_80025208( n + 206 ) );
             n++;
         }
     }
