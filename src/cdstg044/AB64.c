@@ -104,7 +104,7 @@ s32 func_80159B64( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -134,8 +134,8 @@ void func_80159BC0( void )
     hi = D_8015F634->unk_44->unk_0[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_80159B64( kind + i );
-        D_8015F634->unk_2C[id].unk_90 = hi << 16 | lo;
-        D_8015F634->unk_2C[id].unk_C.flags |= 2;
+        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
+        D_8015F634->unk_2C[id].anim.flags |= 2;
     }
 }
 
@@ -246,7 +246,7 @@ about its place for 32 frames (D_8015A9D0), then makes it fall (state 8, scale 1
 animation resource 400 + unk_6 / 100) and sets main's flags 0x1040003
 ================
 */
-void func_8015A0A8( s32 n, UnkActor_8003ADE8 *actor )
+void func_8015A0A8( s32 n, fldActor_t *actor )
 {
     fldPlace_t      *leader;
     s32             x;
@@ -257,44 +257,44 @@ void func_8015A0A8( s32 n, UnkActor_8003ADE8 *actor )
     leader = D_8015F634->unk_18->unk_408;
     switch ( actor->unk_8D ) {
     case 0:
-        if ( !( actor->unk_3C.flags & 1 ) || !func_8015A074() ) {
+        if ( !( actor->body.flags & 1 ) || !func_8015A074() ) {
             return;
         }
         x = leader->body.x + leader->body.centreX;
         z = leader->body.z + leader->body.centreZ;
-        dx = ABS( x - ( actor->unk_3C.x + actor->unk_3C.centreX ) );
-        dz = ABS( z - ( actor->unk_3C.z + actor->unk_3C.centreZ ) );
-        if ( dx <= actor->unk_3C.width / 2 && dz <= actor->unk_3C.depth / 2 ) {
-            actor->unk_8E = 1;
+        dx = ABS( x - ( actor->body.x + actor->body.centreX ) );
+        dz = ABS( z - ( actor->body.z + actor->body.centreZ ) );
+        if ( dx <= actor->body.width / 2 && dz <= actor->body.depth / 2 ) {
+            actor->timer = 1;
             actor->unk_8D++;
             return;
         }
         break;
     case 1:
-        if ( --actor->unk_8E == 0 ) {
-            actor->unk_8E = 32;
+        if ( --actor->timer == 0 ) {
+            actor->timer = 32;
             actor->unk_8D++;
-            actor->unk_3C.fracX = actor->unk_3C.x;
-            actor->unk_3C.fracZ = actor->unk_3C.z;
+            actor->body.fracX = actor->body.x;
+            actor->body.fracZ = actor->body.z;
             return;
         }
         break;
     case 2:
-        if ( --actor->unk_8E == 0 ) {
-            actor->unk_8C = 8;
+        if ( --actor->timer == 0 ) {
+            actor->state = 8;
             actor->unk_86 = 0x1000;
             actor->unk_88 = 0x1000;
-            actor->unk_8E = 60;
-            actor->unk_C.r = actor->unk_C.g = actor->unk_C.b = 0x80;
+            actor->timer = 60;
+            actor->anim.r = actor->anim.g = actor->anim.b = 0x80;
             actor->unk_84 = 0;
-            actor->unk_3C.flags |= 0x90;
-            actor->unk_C.flags |= 0x1000;
-            actor->unk_C.resId = actor->unk_4->unk_6 / 100 + 400;
-            actor->unk_C.entry = actor->unk_4->unk_6 % 100;
+            actor->body.flags |= 0x90;
+            actor->anim.flags |= 0x1000;
+            actor->anim.resId = actor->def->unk_6 / 100 + 400;
+            actor->anim.entry = actor->def->unk_6 % 100;
             D_8015F634->unk_60 = 0x01040003;
             return;
         }
-        actor->unk_3C.x = actor->unk_3C.fracX + D_8015A9D0[32 - actor->unk_8E];
+        actor->body.x = actor->body.fracX + D_8015A9D0[32 - actor->timer];
         break;
     }
 }

@@ -157,7 +157,7 @@ s32 func_80159E58( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -199,8 +199,8 @@ void func_80159EFC( void )
     s32 id;
 
     id = func_80159E58( 0x73 );
-    if ( func_80159E0C( 0x271 ) == 0 && ( D_8015F634->unk_2C[id].unk_3C.flags & 0x80 ) ) {
-        D_8015F634->unk_2C[id].unk_8C = 8;
+    if ( func_80159E0C( 0x271 ) == 0 && ( D_8015F634->unk_2C[id].body.flags & 0x80 ) ) {
+        D_8015F634->unk_2C[id].state = 8;
         func_80159D78( 0x271 );
     }
 }
@@ -256,8 +256,8 @@ void func_8015A020( void )
     hi = D_8015F634->unk_44->unk_0[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_80159E58( kind + i );
-        D_8015F634->unk_2C[id].unk_90 = hi << 16 | lo;
-        D_8015F634->unk_2C[id].unk_C.flags |= 2;
+        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
+        D_8015F634->unk_2C[id].anim.flags |= 2;
     }
 }
 
@@ -284,8 +284,8 @@ void func_8015A0D8( void )
     hi = D_8015F634->unk_44->unk_0[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_80159E58( kind + i );
-        D_8015F634->unk_2C[id].unk_90 = hi << 16 | lo;
-        D_8015F634->unk_2C[id].unk_C.flags &= ~2;
+        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
+        D_8015F634->unk_2C[id].anim.flags &= ~2;
     }
 }
 

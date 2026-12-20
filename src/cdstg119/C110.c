@@ -57,7 +57,7 @@ s32 func_8015B194( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -87,8 +87,8 @@ void func_8015B1F0( void )
     hi = D_8015F634->unk_44->unk_0[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_8015B194( kind + i );
-        D_8015F634->unk_2C[id].unk_90 = hi << 16 | lo;
-        D_8015F634->unk_2C[id].unk_C.flags |= 2;
+        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
+        D_8015F634->unk_2C[id].anim.flags |= 2;
     }
 }
 
@@ -115,8 +115,8 @@ void func_8015B2A8( void )
     hi = D_8015F634->unk_44->unk_0[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_8015B194( kind + i );
-        D_8015F634->unk_2C[id].unk_90 = hi << 16 | lo;
-        D_8015F634->unk_2C[id].unk_C.flags &= ~2;
+        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
+        D_8015F634->unk_2C[id].anim.flags &= ~2;
     }
 }
 
@@ -170,13 +170,13 @@ actor of kind script variable 1 to -1
 */
 void func_8015B444( void )
 {
-    UnkActor_8003ADE8 *actor;
+    fldActor_t *actor;
 
     if ( D_8015F634->unk_18->unk_408->touched != 0 ) {
         func_8015B3FC( 0x1E0 );
     }
     actor = &D_8015F634->unk_2C[func_8015B194( D_8015F634->unk_44->unk_0[1].n )];
-    actor->unk_4->unk_C = -1;
+    actor->def->unk_C = -1;
 }
 
 /*
@@ -408,12 +408,12 @@ direction
 */
 void func_8015BA38( void )
 {
-    UnkActor_8003ADE8 *actor;
+    fldActor_t *actor;
 
     actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
-    actor->unk_8E = -1;
-    actor->unk_90 |= 0x40000000;
-    actor->unk_3C.dir = D_8015F634->unk_18->unk_410->unk_0;
+    actor->timer = -1;
+    actor->flags |= 0x40000000;
+    actor->body.dir = D_8015F634->unk_18->unk_410->unk_0;
 }
 
 /*
@@ -428,8 +428,8 @@ void func_8015BAA4( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x47 ) {
-            D_8015F634->unk_2C[i].unk_64 = 0;
+        if ( D_8015F634->unk_2C[i].def->unk_A == 0x47 ) {
+            D_8015F634->unk_2C[i].held = 0;
         }
     }
 }

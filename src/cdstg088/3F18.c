@@ -19,7 +19,7 @@ s32 func_80152F18( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -49,8 +49,8 @@ void func_80152F74( s32 n )
             rec->unk_4 = n;
             rec->unk_0 = NULL;
             actor = func_80152F18( D_8015F634->unk_44->unk_0[0].n );
-            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.x << 4;
-            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.z << 4;
+            rec->unk_8 = D_8015F634->unk_2C[actor].body.x << 4;
+            rec->unk_C = D_8015F634->unk_2C[actor].body.z << 4;
             dir = D_8015F634->unk_44->unk_0[1].n;
             // RULE-EXCEPTION: R30, retail keeps the speed in the register of the actor index
             // (dead here), the program's generic local
@@ -83,8 +83,8 @@ void func_801530AC( unk800D2D38_t *rec )
         return;
     }
     actor = func_80152F18( D_8015F634->unk_44->unk_0[0].n );
-    D_8015F634->unk_2C[actor].unk_3C.x = rec->unk_8 / 16;
-    D_8015F634->unk_2C[actor].unk_3C.z = rec->unk_C / 16;
+    D_8015F634->unk_2C[actor].body.x = rec->unk_8 / 16;
+    D_8015F634->unk_2C[actor].body.z = rec->unk_C / 16;
     rec->unk_8 += rec->unk_14;
     rec->unk_C += rec->unk_16;
 }
@@ -116,8 +116,8 @@ void func_8015318C( s32 n )
             rec->unk_0->depth = 1;
             rec->unk_0->resId = 401;
             rec->unk_0->entry = 0;
-            rec->unk_0->pos.vx = D_8015F634->unk_2C[actor].unk_3C.x - layer->scrollX - 160;
-            rec->unk_0->pos.vy = D_8015F634->unk_2C[actor].unk_3C.z - layer->scrollY - 104;
+            rec->unk_0->pos.vx = D_8015F634->unk_2C[actor].body.x - layer->scrollX - 160;
+            rec->unk_0->pos.vy = D_8015F634->unk_2C[actor].body.z - layer->scrollY - 104;
             rec->unk_0->pos.vz = 0;
             return;
         }
@@ -181,8 +181,8 @@ void func_80153380( s32 n )
             rec->unk_4 = n;
             rec->unk_0 = NULL;
             actor = func_80152F18( D_8015F634->unk_44->unk_0[0].n );
-            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.x;
-            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.z + 8;
+            rec->unk_8 = D_8015F634->unk_2C[actor].body.x;
+            rec->unk_C = D_8015F634->unk_2C[actor].body.z + 8;
             rec->unk_10 = 0;
             return;
         }

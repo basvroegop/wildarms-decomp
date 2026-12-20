@@ -83,8 +83,8 @@ void func_8015B158( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x42 ) {
-            D_8015F634->unk_2C[i].unk_64 = 0;
+        if ( D_8015F634->unk_2C[i].def->unk_A == 0x42 ) {
+            D_8015F634->unk_2C[i].held = 0;
         }
     }
 }

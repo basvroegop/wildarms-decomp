@@ -172,7 +172,7 @@ s32 func_8015D230( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -228,7 +228,7 @@ local (R30) 3 words: z and 0x48 swap registers (ring = 0x48; ring -= z closes it
 */
 s32 func_8015D310( void )
 {
-    UnkActor_8003ADE8   *actor;
+    fldActor_t          *actor;
     s32                 dx;
     s32                 dz;
     s32                 dist;
@@ -236,8 +236,8 @@ s32 func_8015D310( void )
 
     actor = D_8015F634->unk_2C;
     actor += D_8015F634->unk_48->unk_20;
-    dx = 0x250 - actor->unk_3C.x;
-    dz = 0x48 - actor->unk_3C.z;
+    dx = 0x250 - actor->body.x;
+    dz = 0x48 - actor->body.z;
     dist = func_8015D28C( dx * dx + dz * dz );
     if ( dist < 4 ) {
         ring = 0;
@@ -549,10 +549,10 @@ func_8015DF10
 Puts the actor on a random tile of the 6 x 4 from (0x38, 0x3E0), 16 per tile
 ================
 */
-void func_8015DF10( UnkActor_8003ADE8 *actor )
+void func_8015DF10( fldActor_t *actor )
 {
-    actor->unk_3C.x = D_8015F634->rand() % 6 * 16 + 0x38;
-    actor->unk_3C.z = D_8015F634->rand() % 4 * 16 + 0x3E0;
+    actor->body.x = D_8015F634->rand() % 6 * 16 + 0x38;
+    actor->body.z = D_8015F634->rand() % 4 * 16 + 0x3E0;
 }
 
 /*
@@ -562,15 +562,15 @@ func_8015DFBC
 1 once the actor's animation has played its entry to the end, or is stopped; else 0
 ================
 */
-s32 func_8015DFBC( UnkActor_8003ADE8 *actor )
+s32 func_8015DFBC( fldActor_t *actor )
 {
     fldAnimEntry_t *entry;
     s32 done;
 
     done = 0;
-    entry = &actor->unk_C.entries[actor->unk_C.entry];
-    if ( ( actor->unk_C.hold == 0 && actor->unk_C.frame + 1 >= entry->count )
-         || actor->unk_C.hold == 0x8000 ) {
+    entry = &actor->anim.entries[actor->anim.entry];
+    if ( ( actor->anim.hold == 0 && actor->anim.frame + 1 >= entry->count )
+         || actor->anim.hold == 0x8000 ) {
         done = 1;
     }
     return done;
@@ -589,11 +589,11 @@ variable 36 is 3; state 12 puts it at x (kind * 16 - 0x3F8), z 0x3AC with entry 
 13 back to 0 with entry 14
 ================
 */
-void func_8015E008( s32 n, UnkActor_8003ADE8 *actor )
+void func_8015E008( s32 n, fldActor_t *actor )
 {
-    if ( actor->unk_8C == 0x45 ) {
-        actor->unk_8C = 0x44;
-        actor->unk_8E = 1;
+    if ( actor->state == 0x45 ) {
+        actor->state = 0x44;
+        actor->timer = 1;
         if ( D_8015F634->unk_44->unk_0[36].n == 3 ) {
             actor->unk_8D = 10;
         } else {
@@ -603,9 +603,9 @@ void func_8015E008( s32 n, UnkActor_8003ADE8 *actor )
     switch ( actor->unk_8D ) {
     case 0:
         if ( D_8015F634->unk_44->unk_0[36].n == 1 ) {
-            actor->unk_C.resId = 400;
-            actor->unk_C.entry = 13;
-            actor->unk_C.flags |= 0x1000;
+            actor->anim.resId = 400;
+            actor->anim.entry = 13;
+            actor->anim.flags |= 0x1000;
             actor->unk_8D++;
         }
         break;
@@ -616,30 +616,30 @@ void func_8015E008( s32 n, UnkActor_8003ADE8 *actor )
         break;
     case 2:
         func_8015DF10( actor );
-        actor->unk_C.resId = 400;
-        actor->unk_C.entry = 11;
+        actor->anim.resId = 400;
+        actor->anim.entry = 11;
         actor->unk_8D++;
-        actor->unk_C.flags |= 0x1000;
+        actor->anim.flags |= 0x1000;
         D_8015F634->unk_60 = 0x1040002;
         break;
     case 3:
         if ( func_8015DFBC( actor ) ) {
-            actor->unk_C.resId = 400;
-            actor->unk_C.entry = 12;
-            actor->unk_3C.flags |= 0x2000;
-            actor->unk_C.flags |= 0x1000;
-            actor->unk_8E = ( D_8015F634->rand() % 7 + 2 ) * 8;
-            actor->unk_3C.layer = 0;
+            actor->anim.resId = 400;
+            actor->anim.entry = 12;
+            actor->body.flags |= 0x2000;
+            actor->anim.flags |= 0x1000;
+            actor->timer = ( D_8015F634->rand() % 7 + 2 ) * 8;
+            actor->body.layer = 0;
             actor->unk_8D++;
         }
         break;
     case 4:
     case 10:
-        if ( --actor->unk_8E == 0 ) {
-            actor->unk_C.resId = 400;
-            actor->unk_C.entry = 13;
-            actor->unk_3C.layer = 1;
-            actor->unk_C.flags |= 0x1000;
+        if ( --actor->timer == 0 ) {
+            actor->anim.resId = 400;
+            actor->anim.entry = 13;
+            actor->body.layer = 1;
+            actor->anim.flags |= 0x1000;
             actor->unk_8D++;
         }
         break;
@@ -647,33 +647,33 @@ void func_8015E008( s32 n, UnkActor_8003ADE8 *actor )
     case 11:
         if ( func_8015DFBC( actor ) ) {
             if ( D_8015F634->unk_44->unk_0[36].n != 3 || actor->unk_8D == 11 ) {
-                actor->unk_8E = ( D_8015F634->rand() % 8 + 1 ) * 8;
+                actor->timer = ( D_8015F634->rand() % 8 + 1 ) * 8;
                 actor->unk_8D++;
             } else {
-                actor->unk_8E = 1;
+                actor->timer = 1;
                 actor->unk_8D = 10;
             }
         }
         break;
     case 6:
-        if ( --actor->unk_8E == 0 ) {
+        if ( --actor->timer == 0 ) {
             actor->unk_8D = 2;
         }
         break;
     case 12:
-        actor->unk_3C.x = actor->unk_4->unk_A * 16 - 0x3F8;
-        actor->unk_3C.z = 0x3AC;
-        actor->unk_C.flags |= 0x1000;
-        actor->unk_C.resId = 400;
-        actor->unk_C.entry = 11;
+        actor->body.x = actor->def->unk_A * 16 - 0x3F8;
+        actor->body.z = 0x3AC;
+        actor->anim.flags |= 0x1000;
+        actor->anim.resId = 400;
+        actor->anim.entry = 11;
         actor->unk_8D++;
         break;
     case 13:
         if ( func_8015DFBC( actor ) ) {
-            actor->unk_C.resId = 400;
-            actor->unk_C.entry = 14;
+            actor->anim.resId = 400;
+            actor->anim.entry = 14;
             actor->unk_8D = 0;
-            actor->unk_C.flags |= 0x1000;
+            actor->anim.flags |= 0x1000;
         }
         break;
     }

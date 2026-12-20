@@ -121,8 +121,8 @@ void func_80159EB0( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
-            D_8015F634->unk_2C[i].unk_64 = 0;
+        if ( D_8015F634->unk_2C[i].def->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
+            D_8015F634->unk_2C[i].held = 0;
         }
     }
 }

@@ -60,7 +60,7 @@ func_8015DD0C
 */
 void func_8015DD0C( void )
 {
-    UnkActor_8003ADE8 *actor;
+    fldActor_t *actor;
     s32 n;
     s32 i;
     u8 kind;
@@ -68,11 +68,11 @@ void func_8015DD0C( void )
     n = D_8015F634->unk_28;
     actor = D_8015F634->unk_2C;
     for ( i = 0; i < n; i++, actor++ ) {
-        kind = actor->unk_4->unk_A;
+        kind = actor->def->unk_A;
         if ( kind == 0x7E || kind == 0x7F || kind == 0x80 || kind == 0x81 || kind == 0x82
              || kind == 0x83 || kind == 0x84 || kind == 0x85 || kind == 0x86 || kind == 0x97
              || kind == 0x9B || kind == 0x9C ) {
-            actor->unk_C.flags |= 0x400;
+            actor->anim.flags |= 0x400;
         }
     }
 }
@@ -86,16 +86,16 @@ The first actor of kind script variable 18: its direction and unk_22 to -1
 */
 void func_8015DDD4( void )
 {
-    UnkActor_8003ADE8   *actor;
+    fldActor_t          *actor;
     s32                 n;
     s32                 i;
 
     n = D_8015F634->unk_28;
     actor = D_8015F634->unk_2C;
     for ( i = 0; i < n; i++, actor++ ) {
-        if ( actor->unk_4->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
-            actor->unk_3C.dir = -1;
-            actor->unk_3C.facing = -1;
+        if ( actor->def->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
+            actor->body.dir = -1;
+            actor->body.facing = -1;
             return;
         }
     }
@@ -110,16 +110,16 @@ The first actor of kind script variable 18: its direction and unk_22 to 12
 */
 void func_8015DE40( void )
 {
-    UnkActor_8003ADE8   *actor;
+    fldActor_t          *actor;
     s32                 n;
     s32                 i;
 
     n = D_8015F634->unk_28;
     actor = D_8015F634->unk_2C;
     for ( i = 0; i < n; i++, actor++ ) {
-        if ( actor->unk_4->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
-            actor->unk_3C.dir = 12;
-            actor->unk_3C.facing = 12;
+        if ( actor->def->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
+            actor->body.dir = 12;
+            actor->body.facing = 12;
             return;
         }
     }
@@ -153,7 +153,7 @@ s32 func_8015DEEC( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -183,8 +183,8 @@ void func_8015DF48( void )
     hi = D_8015F634->unk_44->unk_0[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_8015DEEC( kind + i );
-        D_8015F634->unk_2C[id].unk_90 = hi << 16 | lo;
-        D_8015F634->unk_2C[id].unk_C.flags |= 2;
+        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
+        D_8015F634->unk_2C[id].anim.flags |= 2;
     }
 }
 
@@ -198,12 +198,12 @@ direction
 */
 void func_8015E000( void )
 {
-    UnkActor_8003ADE8 *actor;
+    fldActor_t *actor;
 
     actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
-    actor->unk_8E = -1;
-    actor->unk_90 |= 0x40000000;
-    actor->unk_3C.dir = D_8015F634->unk_18->unk_410->unk_0;
+    actor->timer = -1;
+    actor->flags |= 0x40000000;
+    actor->body.dir = D_8015F634->unk_18->unk_410->unk_0;
 }
 
 /*

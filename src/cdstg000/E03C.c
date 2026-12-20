@@ -667,7 +667,7 @@ s32 func_8015EAA0( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -809,13 +809,13 @@ void func_8015EEC8( unk800D2D38_t *rec )
 
     if ( rec->unk_10 == 0 ) {
         spot = D_8015F634->rand() % 8;
-        D_8015F634->unk_2C[rec->unk_18].unk_3C.x = D_8015F63C[spot][0];
-        D_8015F634->unk_2C[rec->unk_18].unk_3C.z = D_8015F63C[spot][1];
+        D_8015F634->unk_2C[rec->unk_18].body.x = D_8015F63C[spot][0];
+        D_8015F634->unk_2C[rec->unk_18].body.z = D_8015F63C[spot][1];
         rec->unk_10 = 420;
     }
     leader = D_8015F634->unk_18->unk_408;
-    dx = ABS( D_8015F634->unk_2C[rec->unk_18].unk_3C.x - leader->body.x );
-    dz = ABS( D_8015F634->unk_2C[rec->unk_18].unk_3C.z - leader->body.z );
+    dx = ABS( D_8015F634->unk_2C[rec->unk_18].body.x - leader->body.x );
+    dz = ABS( D_8015F634->unk_2C[rec->unk_18].body.z - leader->body.z );
     if ( dx > 16 || dz > 16 ) {
         rec->unk_10--;
     }
@@ -863,8 +863,8 @@ void func_8015F0A0( unk800D2D38_t *rec )
     }
     if ( rec->unk_10 == 0 ) {
         spot = D_8015F634->rand() % 4;
-        D_8015F634->unk_2C[rec->unk_18].unk_3C.x = D_8015F65C[spot][0];
-        D_8015F634->unk_2C[rec->unk_18].unk_3C.z = D_8015F65C[spot][1];
+        D_8015F634->unk_2C[rec->unk_18].body.x = D_8015F65C[spot][0];
+        D_8015F634->unk_2C[rec->unk_18].body.z = D_8015F65C[spot][1];
         rec->unk_10 = 300;
     }
     rec->unk_10--;
@@ -912,8 +912,8 @@ void func_8015F218( unk800D2D38_t *rec )
     }
     if ( rec->unk_10 == 0 ) {
         spot = D_8015F634->rand() % 10;
-        D_8015F634->unk_2C[rec->unk_18].unk_3C.x = D_8015F66C[spot][0];
-        D_8015F634->unk_2C[rec->unk_18].unk_3C.z = D_8015F66C[spot][1];
+        D_8015F634->unk_2C[rec->unk_18].body.x = D_8015F66C[spot][0];
+        D_8015F634->unk_2C[rec->unk_18].body.z = D_8015F66C[spot][1];
         rec->unk_10 = 300;
     }
     rec->unk_10--;

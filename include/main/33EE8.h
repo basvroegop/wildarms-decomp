@@ -76,7 +76,7 @@ extern s16              D_800D2F80;         // .sbss common defined here: how ma
                                             // starts wait (at most 4, func_800500F4)
 extern s32              D_801176E8[4];      // the waiting starts: actor kind,
 extern s32              D_801176D8[4];      // flag to set,
-extern UnkActor_8003ADE8 *D_8011FB18[4];    // and actor
+extern fldActor_t *D_8011FB18[4];    // and actor
 extern u8               *D_800D2C80;        // .sbss commons defined here: parts of the map data
 extern u8               *D_800D2C74;        // (func_8004BBE4); func_80025208's -9 and -16
 
@@ -264,7 +264,7 @@ void func_8004FFDC( void );
 s32  func_80050014( void );
 void func_8005008C( void );
 s32  func_800500AC( void );
-void func_800500F4( s32 kind, s32 flag, UnkActor_8003ADE8 *actor );
+void func_800500F4( s32 kind, s32 flag, fldActor_t *actor );
 void func_800502E0( s32 i );
 void func_80050354( s32 i );
 void func_800503F0( void );

@@ -323,12 +323,12 @@ direction
 */
 void func_8015E098( void )
 {
-    UnkActor_8003ADE8 *actor;
+    fldActor_t *actor;
 
     actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
-    actor->unk_8E = -1;
-    actor->unk_90 |= 0x40000000;
-    actor->unk_3C.dir = D_8015F634->unk_18->unk_410->unk_0;
+    actor->timer = -1;
+    actor->flags |= 0x40000000;
+    actor->body.dir = D_8015F634->unk_18->unk_410->unk_0;
 }
 
 /*

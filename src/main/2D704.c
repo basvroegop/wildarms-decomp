@@ -76,7 +76,7 @@ of kind unk_4->unk_A (func_800500F4), unless D_8010E160 is clear and a script ru
 */
 void func_8003E3BC( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
-    UnkActor_8003ADE8 *actor;
+    fldActor_t *actor;
 
     rec->unk_64 = 0;
     Fld_InitAnim( &rec->unk_0, id, arg2, 0, rec->unk_60 == 20 ? 0x200 : 0, 1 );
@@ -84,13 +84,13 @@ void func_8003E3BC( unk8012DEA8_t *rec, s32 id, s32 arg2 )
     if ( rec->unk_7C >= 0 ) {
         actor = Fld_GetActor( rec->unk_7C );
         if ( D_8010E160 ) {
-            if ( ( actor->unk_90 & 0x100000 ) && actor->unk_4->unk_A ) {
-                func_800500F4( actor->unk_4->unk_A, 0x1E2, actor );
+            if ( ( actor->flags & 0x100000 ) && actor->def->unk_A ) {
+                func_800500F4( actor->def->unk_A, 0x1E2, actor );
             }
         } else {
-            if ( ( actor->unk_90 & 0x100000 ) && actor->unk_4->unk_A
+            if ( ( actor->flags & 0x100000 ) && actor->def->unk_A
                  && D_8012D108.unk_0 == NULL ) {
-                func_800500F4( actor->unk_4->unk_A, 0x1E2, actor );
+                func_800500F4( actor->def->unk_A, 0x1E2, actor );
             }
         }
     }
@@ -109,7 +109,7 @@ void func_8003E4C0( unk8012DEA8_t *rec )
 {
     fldLayer_t          *layer;
     fldBody_t           *body;
-    UnkActor_8003ADE8   *actor;
+    fldActor_t          *actor;
     s32                 y;
     s32                 z;
     s32                 scale;
@@ -120,13 +120,13 @@ void func_8003E4C0( unk8012DEA8_t *rec )
     body = &rec->unk_30.body;
     if ( rec->unk_7C >= 0 ) {
         actor = Fld_GetActor( rec->unk_7C );
-        rec->unk_30.body.x = actor->unk_3C.x;
-        z = actor->unk_3C.z;
+        rec->unk_30.body.x = actor->body.x;
+        z = actor->body.z;
         if ( rec->unk_60 == 20 ) {
             z -= 12;
         }
         rec->unk_30.body.z = z;
-        if ( rec->unk_60 == 20 && !( actor->unk_3C.flags & 0x2 ) ) {
+        if ( rec->unk_60 == 20 && !( actor->body.flags & 0x2 ) ) {
             rec->unk_60 = 0;
         }
     }
@@ -370,7 +370,7 @@ void func_8003F0B0( unk8012DEA8_t *rec )
     fldLayer_t          *layer;
     fldAnim_t           *anim;
     fldBody_t           *body;
-    UnkActor_8003ADE8   *actor;
+    fldActor_t          *actor;
     s32                 i;
     s32                 y;
     s32                 scale;
@@ -412,10 +412,10 @@ void func_8003F0B0( unk8012DEA8_t *rec )
                     break;
                 }
                 actor = Fld_GetActor( i - 1 );
-                Fld_InitAnim( &actor->unk_C, actor->unk_4->unk_6 / 100 + 400,
-                               actor->unk_4->unk_6 % 100, 0, actor->unk_C.flags, 0 );
+                Fld_InitAnim( &actor->anim, actor->def->unk_6 / 100 + 400,
+                               actor->def->unk_6 % 100, 0, actor->anim.flags, 0 );
                 D_8010DFB8.unk_0[14].n = -1;
-                func_800428E0( body, actor, actor->unk_4->unk_B );
+                func_800428E0( body, actor, actor->def->unk_B );
             }
         } else {
             rec->unk_60 = 0;
@@ -581,7 +581,7 @@ and D_800E0590's at entry 0x13
 */
 void func_8003FA70( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
-    UnkActor_8003ADE8 *actor;
+    fldActor_t *actor;
     fldBody_t *body;
     s32 r;
 
@@ -604,10 +604,10 @@ void func_8003FA70( unk8012DEA8_t *rec, s32 id, s32 arg2 )
         actor = NULL;
     }
     // BUG: with no actor (unk_7C < 0) this reads through NULL (R36: as retail)
-    body->centreX = actor->unk_3C.centreX;
-    body->centreZ = actor->unk_3C.centreZ;
-    body->width = actor->unk_3C.width;
-    body->depth = actor->unk_3C.depth;
+    body->centreX = actor->body.centreX;
+    body->centreZ = actor->body.centreZ;
+    body->width = actor->body.width;
+    body->depth = actor->body.depth;
     Fld_InitAnim( &rec->unk_0, id, arg2, 0, 0, 0 );
     rec->unk_0.depth = body->layer;
     Fld_InitAnim( &D_800E0590, 0x25A, 0x13, 0, 2, 0 );
@@ -1118,7 +1118,7 @@ void func_80040D98( unk8012DEA8_t *rec )
 {
     fldLayer_t          *layer;
     fldPlace_t          *place;
-    UnkActor_8003ADE8   *actor;
+    fldActor_t          *actor;
     s32                 draw;
     s32                 moved;
     s32                 step;
@@ -1157,30 +1157,30 @@ void func_80040D98( unk8012DEA8_t *rec )
                     if ( hit > 0 ) {
                         place->touched = hit;
                         actor = Fld_GetActor( hit - 1 );
-                        if ( actor->unk_90 & 0x80004000 ) {
-                            if ( ( actor->unk_90 & 0x4000 ) || actor->unk_4->unk_C != -1 ) {
+                        if ( actor->flags & 0x80004000 ) {
+                            if ( ( actor->flags & 0x4000 ) || actor->def->unk_C != -1 ) {
                                 if ( D_800D2C50 & 0x2 ) {
                                     moved = 1;
                                 } else {
-                                    D_8010DFB8.unk_0[12].n = actor->unk_4->unk_C;
+                                    D_8010DFB8.unk_0[12].n = actor->def->unk_C;
                                     sound = 0x1E1;
-                                    func_800500F4( actor->unk_4->unk_A, sound, actor );
+                                    func_800500F4( actor->def->unk_A, sound, actor );
                                     moved = 3;
                                     func_80050DC0( 0x1E7 );
                                     rec->unk_68 = 3;
                                 }
                             }
-                        } else if ( actor->unk_90 & 0x8000000 ) {
+                        } else if ( actor->flags & 0x8000000 ) {
                             if ( D_800D2C50 & 0x2 ) {
                                 moved = 1;
                             } else {
-                                place->body.x = actor->unk_3C.x;
-                                place->body.z = actor->unk_3C.z;
+                                place->body.x = actor->body.x;
+                                place->body.z = actor->body.z;
                                 sound = -1;
-                                if ( actor->unk_90 & 0x40000 ) {
+                                if ( actor->flags & 0x40000 ) {
                                     sound = 0x1E5;
                                 }
-                                func_800500F4( actor->unk_4->unk_A, sound, actor );
+                                func_800500F4( actor->def->unk_A, sound, actor );
                                 moved = 3;
                                 func_80050DC0( 0x1E7 );
                                 rec->unk_68 = 3;
@@ -1276,9 +1276,9 @@ void func_80040D98( unk8012DEA8_t *rec )
                 step = 5;
                 rec->unk_68 = 1;
                 actor = Fld_GetActor( place->touched - 1 );
-                if ( ( actor->unk_90 & 0x8000000 )
-                     && ( ( actor->unk_90 & 0x40000 ) && D_8012D108.unk_0 == NULL ) ) {
-                    func_800500F4( actor->unk_4->unk_A, 0x1E6, actor );
+                if ( ( actor->flags & 0x8000000 )
+                     && ( ( actor->flags & 0x40000 ) && D_8012D108.unk_0 == NULL ) ) {
+                    func_800500F4( actor->def->unk_A, 0x1E6, actor );
                     func_80050DC0( 0x1E7 );
                 }
             }
@@ -1409,7 +1409,7 @@ void func_80041AE8( unk8012DEA8_t *rec )
 {
     fldLayer_t          *layer;
     fldPlace_t          *place;
-    UnkActor_8003ADE8   *actor;
+    fldActor_t          *actor;
     s32                 moved;
     s32                 vx;
     s32                 vz;
@@ -1463,15 +1463,15 @@ void func_80041AE8( unk8012DEA8_t *rec )
                     if ( hit > 0 ) {
                         place->touched = hit;
                         actor = Fld_GetActor( hit - 1 );
-                        if ( actor->unk_90 & 0x2000000 ) {
+                        if ( actor->flags & 0x2000000 ) {
                             moved = 1;
                             rec->unk_68 = 2;
                             D_800D2F18 = 2;
                             func_800641C0( 0x10, place->body.x - layer->scrollX
                                                  - D_800D3064 / 2 );
                         }
-                        if ( ( actor->unk_90 & 0x4000000 ) && D_8012D108.unk_0 == NULL ) {
-                            func_800500F4( actor->unk_4->unk_A, 0x1E7, actor );
+                        if ( ( actor->flags & 0x4000000 ) && D_8012D108.unk_0 == NULL ) {
+                            func_800500F4( actor->def->unk_A, 0x1E7, actor );
                         }
                     }
                     func_80044360( &place->body, &dx, &dz, 2 );
@@ -1771,7 +1771,7 @@ D_8012DEA8 records of kind 4 at it (3 on layer 1), 2 six at the offsets D_800C7F
 D_800D2E24 (or 44) at its screen x, and func_8003B964 (fall 0) when it has no falling entry
 ================
 */
-void func_800428E0( fldBody_t *body, UnkActor_8003ADE8 *actor, s32 kind )
+void func_800428E0( fldBody_t *body, fldActor_t *actor, s32 kind )
 {
     s32 frames;
     s32 id;
@@ -1784,11 +1784,11 @@ void func_800428E0( fldBody_t *body, UnkActor_8003ADE8 *actor, s32 kind )
     s32 i;
 
     sound = 0;
-    x = actor->unk_3C.x;
-    z = actor->unk_3C.z;
-    res = actor->unk_C.resId;
-    entry = actor->unk_C.entry + 1;
-    actor->unk_3C.flags &= ~0x2;
+    x = actor->body.x;
+    z = actor->body.z;
+    res = actor->anim.resId;
+    entry = actor->anim.entry + 1;
+    actor->body.flags &= ~0x2;
     id = actor - Fld_GetActor( 0 );
     frames = 0;
     switch ( kind ) {
@@ -1818,33 +1818,33 @@ void func_800428E0( fldBody_t *body, UnkActor_8003ADE8 *actor, s32 kind )
         }
         break;
     case 4:
-        if ( actor->unk_4->unk_C < 0 && !( actor->unk_90 & 0x80000000 ) ) {
-            func_8003B964( actor, x, z, actor->unk_3C.y, body->layer, 1 );
+        if ( actor->def->unk_C < 0 && !( actor->flags & 0x80000000 ) ) {
+            func_8003B964( actor, x, z, actor->body.y, body->layer, 1 );
         }
         break;
     case 5:
         frames = 6;
         height = 24;
-        actor->unk_3C.flags |= 0x2;
+        actor->body.flags |= 0x2;
         break;
     case 99:
-        if ( ( actor->unk_90 & 0x100000 ) && actor->unk_4->unk_A != 0 && D_8012D108.unk_0 == NULL ) {
-            func_800500F4( actor->unk_4->unk_A, 0x1E2, actor );
+        if ( ( actor->flags & 0x100000 ) && actor->def->unk_A != 0 && D_8012D108.unk_0 == NULL ) {
+            func_800500F4( actor->def->unk_A, 0x1E2, actor );
         }
-        actor->unk_3C.flags |= 0x2;
+        actor->body.flags |= 0x2;
         break;
     }
     if ( frames != 0 ) {
         Fld_SpawnEffect( 1, 0x25A, frames, x, z, body->y - ( height << 5 ), -1, body->layer, id );
     }
     if ( D_800D2E24 >= 0 ) {
-        func_800641C0( D_800D2E24, actor->unk_3C.x - actor->unk_0->scrollX - D_800D3064 / 2 );
+        func_800641C0( D_800D2E24, actor->body.x - actor->layer->scrollX - D_800D3064 / 2 );
         D_800D2E24 = -1;
     } else if ( sound != 0 ) {
-        func_800641C0( sound, actor->unk_3C.x - actor->unk_0->scrollX - D_800D3064 / 2 );
+        func_800641C0( sound, actor->body.x - actor->layer->scrollX - D_800D3064 / 2 );
     }
-    if ( actor->unk_4->unk_C >= 0 && !( actor->unk_90 & 0x80000000 ) ) {
-        func_8003B964( actor, x, z, actor->unk_3C.y - 0x200, body->layer, 0 );
+    if ( actor->def->unk_C >= 0 && !( actor->flags & 0x80000000 ) ) {
+        func_8003B964( actor, x, z, actor->body.y - 0x200, body->layer, 0 );
     }
 }
 
@@ -1986,7 +1986,7 @@ The body pointer needs the ternary for row (an if keeps GCC from holding actor +
 register); the map entry and the word's address are locals, as in func_80042D68
 ================
 */
-s32 func_800434BC( UnkActor_8003ADE8 *actor )
+s32 func_800434BC( fldActor_t *actor )
 {
     fldBody_t *body;
     fldLayer_t *layer;
@@ -1996,10 +1996,10 @@ s32 func_800434BC( UnkActor_8003ADE8 *actor )
     u16 tile;
     u32 *attr;
 
-    body = &actor->unk_3C;
+    body = &actor->body;
     row = D_800D2FB4 ? 0 : body->layer;
     x = body->x + body->centreX;
-    layer = actor->unk_0;
+    layer = actor->layer;
     z = body->z + body->centreZ;
     x = x < 0 ? layer->cols * 16 + x % ( layer->cols * 16 ) : x;
     z = z < 0 ? layer->rows * 16 + z % ( layer->rows * 16 ) : z;
@@ -2017,15 +2017,15 @@ The tile under the centre of the actor's extent: the low 12 bits of its layer's 
 with a place left of or above the map wrapped around it
 ================
 */
-s32 func_80043668( UnkActor_8003ADE8 *actor )
+s32 func_80043668( fldActor_t *actor )
 {
     fldLayer_t *layer;
     s32 x;
     s32 z;
 
-    x = actor->unk_3C.x + actor->unk_3C.centreX;
-    layer = actor->unk_0;
-    z = actor->unk_3C.z + actor->unk_3C.centreZ;
+    x = actor->body.x + actor->body.centreX;
+    layer = actor->layer;
+    z = actor->body.z + actor->body.centreZ;
     x = x < 0 ? layer->cols * 16 + x % ( layer->cols * 16 ) : x;
     z = z < 0 ? layer->rows * 16 + z % ( layer->rows * 16 ) : z;
     return layer->cells[( ( z + layer->srcY ) >> 4 ) % layer->rows * layer->cols
@@ -2461,7 +2461,7 @@ unk_14E is 1
 s32 func_800449B0( s32 dx, s32 dz )
 {
     fldPlace_t *leader;
-    UnkActor_8003ADE8 *actor;
+    fldActor_t *actor;
     s32 found;
     s32 x;
     s32 z;
@@ -2488,17 +2488,17 @@ s32 func_800449B0( s32 dx, s32 dz )
     }
     actor = D_80120350;
     for ( i = 0; i < n; i++, actor++ ) {
-        if ( ( actor->unk_3C.flags & 0x2 ) && ( actor->unk_3C.flags & 0x30001 ) ) {
-            ax = x - ( actor->unk_3C.x + actor->unk_3C.centreX );
+        if ( ( actor->body.flags & 0x2 ) && ( actor->body.flags & 0x30001 ) ) {
+            ax = x - ( actor->body.x + actor->body.centreX );
             if ( ax < 0 ) {
-                ax = ( actor->unk_3C.x + actor->unk_3C.centreX ) - x;
+                ax = ( actor->body.x + actor->body.centreX ) - x;
             }
-            az = z - ( actor->unk_3C.z + actor->unk_3C.centreZ );
+            az = z - ( actor->body.z + actor->body.centreZ );
             if ( az < 0 ) {
-                az = ( actor->unk_3C.z + actor->unk_3C.centreZ ) - z;
+                az = ( actor->body.z + actor->body.centreZ ) - z;
             }
-            hw = ( w + actor->unk_3C.width ) / 2;
-            hd = ( d + actor->unk_3C.depth ) / 2;
+            hw = ( w + actor->body.width ) / 2;
+            hd = ( d + actor->body.depth ) / 2;
             if ( ax < hw && az < hd ) {
                 found = 1;
                 break;

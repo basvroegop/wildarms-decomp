@@ -39,7 +39,7 @@ s32 func_80158560( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -69,8 +69,8 @@ void func_801585BC( void )
     hi = D_8015F634->unk_44->unk_0[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_80158560( kind + i );
-        D_8015F634->unk_2C[id].unk_90 = hi << 16 | lo;
-        D_8015F634->unk_2C[id].unk_C.flags |= 2;
+        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
+        D_8015F634->unk_2C[id].anim.flags |= 2;
     }
 }
 
@@ -97,8 +97,8 @@ void func_80158674( void )
     hi = D_8015F634->unk_44->unk_0[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_80158560( kind + i );
-        D_8015F634->unk_2C[id].unk_90 = hi << 16 | lo;
-        D_8015F634->unk_2C[id].unk_C.flags &= ~2;
+        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
+        D_8015F634->unk_2C[id].anim.flags &= ~2;
     }
 }
 
@@ -404,7 +404,7 @@ Actor behaviour: the first time keeps the party leader's place; then the actor m
 leader's step since the last frame, as far as func_80159008 lets it
 ================
 */
-void func_80159470( s32 n, UnkActor_8003ADE8 *actor )
+void func_80159470( s32 n, fldActor_t *actor )
 {
     fldPlace_t      *leader;
     fldBody_t       *body;
@@ -412,7 +412,7 @@ void func_80159470( s32 n, UnkActor_8003ADE8 *actor )
     s32             dz;
 
     leader = D_8015F634->unk_18->unk_408;
-    body = &actor->unk_3C;
+    body = &actor->body;
     switch ( actor->unk_8D ) {
     case 0:
         actor->unk_8D++;

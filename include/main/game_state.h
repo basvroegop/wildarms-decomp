@@ -15,7 +15,7 @@
 
 // defined in the unit headers, which main.h includes after this one; the lead block
 // (unk80011420_t) points at both
-typedef struct UnkActor_8003ADE8 UnkActor_8003ADE8;     // 281D4.h
+typedef struct fldActor_s fldActor_t;                   // 281D4.h
 typedef struct unk8012D0B0_t unk8012D0B0_t;             // 13CAC.h
 
 /* Move cur one step toward target, without passing it (invented names, R7): 13CAC's
@@ -944,7 +944,7 @@ typedef struct {
     unk800D2D38_t       *unk_24;                            // the record main runs the program for
                                                             // (func_8002FD50)
     s32                 unk_28;                             // D_800D2D1C: actors in unk_2C
-    UnkActor_8003ADE8   *unk_2C;                            // D_80120350
+    fldActor_t          *unk_2C;                            // D_80120350
     s32                 unk_30;                             // D_800D2FC0 (func_8002FD50)
     unk8011FB28_t       *unk_34;                            // D_8011FB28
     unk80120340_t       *unk_38;                            // D_80120340

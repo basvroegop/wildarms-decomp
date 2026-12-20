@@ -58,7 +58,7 @@ s32 func_8015BD78( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -87,13 +87,13 @@ actor of kind script variable 1 to -1
 */
 void func_8015BE1C( void )
 {
-    UnkActor_8003ADE8 *actor;
+    fldActor_t *actor;
 
     if ( D_8015F634->unk_18->unk_408->touched != 0 ) {
         func_8015BDD4( 0x1E0 );
     }
     actor = &D_8015F634->unk_2C[func_8015BD78( D_8015F634->unk_44->unk_0[1].n )];
-    actor->unk_4->unk_C = -1;
+    actor->def->unk_C = -1;
 }
 
 /*
@@ -108,8 +108,8 @@ void func_8015BEA8( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == 0x32 ) {
-            D_8015F634->unk_2C[i].unk_64 = 0;
+        if ( D_8015F634->unk_2C[i].def->unk_A == 0x32 ) {
+            D_8015F634->unk_2C[i].held = 0;
         }
     }
 }
@@ -258,8 +258,8 @@ void func_8015C278( s32 n )
             rec->unk_4 = n;
             rec->unk_0 = NULL;
             actor = func_8015BD78( D_8015F634->unk_44->unk_0[0].n );
-            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.x;
-            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.z - 32;
+            rec->unk_8 = D_8015F634->unk_2C[actor].body.x;
+            rec->unk_C = D_8015F634->unk_2C[actor].body.z - 32;
             rec->unk_10 = 0;
             return;
         }

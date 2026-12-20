@@ -3772,7 +3772,7 @@ void func_8002EC48( u_long *ot, s32 buf )
     }
     if ( D_80133DD8.unk_410->unk_F2 == 0 && D_800D2EBE != 0 ) {
         if ( D_800D2EBE > 0 ) {
-            D_800D2EBC = Menu_DrawText( (u8 *)D_80018198[Fld_GetActor( D_800D2EBE - 1 )->unk_4->unk_6], 320,
+            D_800D2EBC = Menu_DrawText( (u8 *)D_80018198[Fld_GetActor( D_800D2EBE - 1 )->def->unk_6], 320,
                                         500, 15, 0, D_800D2558 | 0x300 );
             D_800D2EBE = -D_800D2EBE;
         }

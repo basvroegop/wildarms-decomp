@@ -479,13 +479,13 @@ Every actor of the kind in script variable 18: 64 further in z
 */
 void func_8015BACC( void )
 {
-    UnkActor_8003ADE8 *actor;
+    fldActor_t *actor;
     s32 i;
 
     actor = D_8015F634->unk_2C;
     for ( i = 0; i < D_8015F634->unk_28; i++, actor++ ) {
-        if ( actor->unk_4->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
-            D_8015F634->unk_2C[i].unk_3C.z += 64;
+        if ( actor->def->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
+            D_8015F634->unk_2C[i].body.z += 64;
         }
     }
 }

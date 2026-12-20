@@ -105,12 +105,12 @@ s32  Fld_SpawnEffect( s32 kind, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5
 void Fld_RunEffects( void );        // the records' frame
 s32  func_80042870( s32 kind );    // records of kind in D_8012DEA8
 void func_800428A8( s32 kind );    // frees them
-void func_800428E0( fldBody_t *body, UnkActor_8003ADE8 *actor, s32 kind );   // body is
+void func_800428E0( fldBody_t *body, fldActor_t *actor, s32 kind );   // body is
                                                                             // actor's unk_3C
 s32  func_80042D68( fldBody_t *body, s32 dx, s32 dz );    // the quarter tile's attribute
 s32  func_80043024( unkGame_t *game, s32 mask, s32 flag );
-s32  func_800434BC( UnkActor_8003ADE8 *actor );
-s32  func_80043668( UnkActor_8003ADE8 *actor );   // the tile under the actor
+s32  func_800434BC( fldActor_t *actor );
+s32  func_80043668( fldActor_t *actor );   // the tile under the actor
 void func_800437C0( fldBody_t *body, s32 x, s32 z );
 s32  func_80043E34( fldBody_t *body, s32 *dx, s32 *dz );   // the slope direction, -1 none
 s32  func_80044360( fldBody_t *body, s32 *dx, s32 *dz, s32 mode );

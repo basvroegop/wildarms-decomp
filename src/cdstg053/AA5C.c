@@ -111,11 +111,11 @@ offset unk_9E going up by 2 a frame to 80 (state unk_8D 1) and down by 2 to -80 
 starts going up when run with n 2, else down. Run with n 4, the actor keeps its place
 ================
 */
-void func_80159D28( s32 n, UnkActor_8003ADE8 *actor )
+void func_80159D28( s32 n, fldActor_t *actor )
 {
     fldBody_t *body;
 
-    body = &actor->unk_3C;
+    body = &actor->body;
     switch ( actor->unk_8D ) {
     case 0:
         actor->unk_8D = n == 2 ? 1 : 2;

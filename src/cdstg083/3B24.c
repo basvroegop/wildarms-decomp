@@ -313,7 +313,7 @@ s32 func_80153858( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -335,8 +335,8 @@ void func_801538B4( void )
 
     n = D_8015F634->unk_44->unk_0[1].n;
     actor = func_80153858( n );
-    D_80155BB0[n].vx = D_8015F634->unk_2C[actor].unk_3C.x - D_8015F634->unk_1C[0]->scrollX - 160;
-    D_80155BB0[n].vy = D_8015F634->unk_2C[actor].unk_3C.z - D_8015F634->unk_1C[0]->scrollY - 120;
+    D_80155BB0[n].vx = D_8015F634->unk_2C[actor].body.x - D_8015F634->unk_1C[0]->scrollX - 160;
+    D_80155BB0[n].vy = D_8015F634->unk_2C[actor].body.z - D_8015F634->unk_1C[0]->scrollY - 120;
     D_80155BB0[n].vz = 512;
     D_80154744[n] = 1;
     D_80155D60[n] = 1;

@@ -14,17 +14,19 @@ typedef struct {
     u8      unk_5;          // 0 for the actors Fld_PlaceActors places; 0xFF ends the list
 } unkActorSpawn_t;
 
-// the 0xA0-byte entries of D_80120350 that Fld_GetActor returns (used by 281D4, 33EE8, 472B0)
-struct UnkActor_8003ADE8 {
-    fldLayer_t              *unk_0;     // the record of its layer pair (Fld_PlaceActor)
-    UnkActorDef_800588A4    *unk_4;
-    unkActorSpawn_t         *unk_8;
-    fldAnim_t               unk_C;
-    fldBody_t               unk_3C;
-    s16                     unk_64;
+// A field actor (invented names, R7): the 0xA0-byte entries of D_80120350 that Fld_GetActor
+// returns (used by 281D4, 33EE8, 472B0; D_800D2D1C of them are used)
+struct fldActor_s {
+    fldLayer_t              *layer;     // the record of its layer pair (Fld_PlaceActor)
+    UnkActorDef_800588A4    *def;       // its definition (the map's, by kind)
+    unkActorSpawn_t         *spawn;     // where it started (func_8003CFCC)
+    fldAnim_t               anim;
+    fldBody_t               body;
+    s16                     held;       // nonzero: it stops and faces the party leader
+                                        // (Fld_ActorWander, func_8003BB38)
     u8                      unk_66[0x2];
     s32                     unk_68;
-    u8                      *unk_6C;    // script (func_8003B770)
+    u8                      *script;    // its script (func_8003B770)
     u8                      *unk_70;
     s16                     unk_74;
     u8                      unk_76[0x2];
@@ -36,12 +38,14 @@ struct UnkActor_8003ADE8 {
     s16                     unk_86;     // scale, 0x1000 = 1 (func_8003BADC)
     s16                     unk_88;
     u8                      unk_8A[0x2];
-    s8                      unk_8C;     // state
+    s8                      state;      // its handler in D_800C7DB8 (from 64 on: the map's exec);
+                                        // negated while it stands (Fld_ActorWander)
     u8                      unk_8D;
-    s16                     unk_8E;     // timer
-    u32                     unk_90;     // flags: 0x80, 0x1000, 0x20000000, 0x40000000
-    s32                     unk_94;     // the step of the frame, x and z (Fld_MoveActor)
-    s32                     unk_98;
+    s16                     timer;      // frames to wait (Fld_ActorWander, func_8003CBCC)
+    u32                     flags;      // 0x80, 0x400, 0x1000, 0x2000 (a wider cull box),
+                                        // 0x20000000, 0x40000000, 0x80000000
+    s32                     stepX;      // the step of the frame, x and z (Fld_MoveActor)
+    s32                     stepZ;
     s16                     unk_9C;     // func_8003B964: 64..88
     s16                     unk_9E;     // unk_9C - 0xC0
 };
@@ -104,7 +108,7 @@ extern u8   D_800C7DB0[8];
 
 // this unit's .data (still asm): the actor state handlers, by the state (Fld_UpdateActors; states
 // from 64 on run the map's exec instead)
-extern void (*D_800C7DB8[64])( UnkActor_8003ADE8 *actor );
+extern void (*D_800C7DB8[64])( fldActor_t *actor );
 
 // this unit's .sdata
 extern s16  D_800D2600;                 // frames the leader has stood idle, up to 0x708
@@ -121,7 +125,7 @@ extern s32  D_800D2618;                 // a sound id (1EEF4: func_8003301C)
 extern s32  D_800D2D1C;                 // actors in D_80120350
 
 // read only by this unit's C so far (owner open: .bss)
-extern UnkActor_8003ADE8 D_80120350[];
+extern fldActor_t D_80120350[];
 extern fldAnim_t        D_80104610;         // set up by func_8003B964 (resource 602)
 extern view_t           D_80117998;         // the view an actor is drawn with (Fld_DrawActors)
 
@@ -132,25 +136,25 @@ extern view_t           D_80117998;         // the view an actor is drawn with (
 // 0x1000000F, arg2 only for zero), and 1EEF4's Fld_RunPlayer passes func_80035238's s32 and a
 // word it loads from its frame; their signedness and meaning are open
 void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 );
-void Fld_MoveActor( UnkActor_8003ADE8 *actor );
-void Fld_FaceActor( UnkActor_8003ADE8 *actor, s32 arg1 );
+void Fld_MoveActor( fldActor_t *actor );
+void Fld_FaceActor( fldActor_t *actor, s32 arg1 );
 s32  func_80039FEC( fldBody_t *body, s32 dx, s32 dz, s32 mask );
 s32  func_8003A130( fldBody_t *body, s32 first );
-s32  Fld_SetupActor( UnkActor_8003ADE8 *actor, s32 x, s32 z, unkActorKind_t *kind,
+s32  Fld_SetupActor( fldActor_t *actor, s32 x, s32 z, unkActorKind_t *kind,
                     UnkActorDef_800588A4 *def );
-s32  Fld_SetupActorKind( UnkActor_8003ADE8 *actor, s32 x, s32 z, s32 kind );
+s32  Fld_SetupActorKind( fldActor_t *actor, s32 x, s32 z, s32 kind );
 s32  func_8003A7D8( s32 id );
 void func_8003A850( s32 c );
 void func_8003A998( s32 id );
 void Fld_PlaceActors( void );
-UnkActor_8003ADE8 *Fld_GetActor( s32 id );
+fldActor_t *Fld_GetActor( s32 id );
 s32  func_8003AE04( s32 kind, s32 mask );
 s32  func_8003AE7C( s32 kind );
 void func_8003AEB4( s32 area, s32 mark );
-void func_8003B068( UnkActor_8003ADE8 *actor, s32 area );
+void func_8003B068( fldActor_t *actor, s32 area );
 void func_8003B11C( s32 arg0 );
 void func_8003B1B0( s32 area );
-void Fld_SetActorAnim( UnkActor_8003ADE8 *actor, s32 id, u32 flags );
+void Fld_SetActorAnim( fldActor_t *actor, s32 id, u32 flags );
 void func_8003B418( s32 id, s32 flags );
 void func_8003B330( s32 id, s32 anim, u32 flags );
 s32  func_8003B3A0( s32 id );
@@ -160,14 +164,14 @@ void func_8003B770( s32 id, u8 *script );
 s32  func_8003B7B4( s32 id );
 void func_8003B83C( s32 id, s32 mode, s32 flag, u8 r, u8 g, u8 b );
 s32  func_8003B8A0( s32 id );
-void func_8003B964( UnkActor_8003ADE8 *actor, s32 x, s32 z, s32 y, s32 layer, s32 fall );
+void func_8003B964( fldActor_t *actor, s32 x, s32 z, s32 y, s32 layer, s32 fall );
 void func_8003B8DC( s32 id, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5 );
-void func_8003BADC( UnkActor_8003ADE8 *actor );
-void func_8003BB38( UnkActor_8003ADE8 *actor );
+void func_8003BADC( fldActor_t *actor );
+void func_8003BB38( fldActor_t *actor );
 s32  Fld_Direction8( s32 dx, s32 dz );
-void func_8003C6E0( UnkActor_8003ADE8 *actor );
-void func_8003CAD8( UnkActor_8003ADE8 *actor );
-void func_8003CB6C( UnkActor_8003ADE8 *actor, s32 time );
+void func_8003C6E0( fldActor_t *actor );
+void func_8003CAD8( fldActor_t *actor );
+void func_8003CB6C( fldActor_t *actor, s32 time );
 void func_8003CFCC( void );
 void Fld_UpdateActors( void );
 s32  Fld_RunActors( s32 arg0 );

@@ -298,7 +298,7 @@ s32 func_8015570C( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -326,8 +326,8 @@ void func_80155768( s32 n )
             rec->unk_4 = n;
             rec->unk_0 = NULL;
             actor = func_8015570C( D_8015F634->unk_44->unk_0[0].n );
-            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.x;
-            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.z;
+            rec->unk_8 = D_8015F634->unk_2C[actor].body.x;
+            rec->unk_C = D_8015F634->unk_2C[actor].body.z;
             rec->unk_10 = 0;
             return;
         }

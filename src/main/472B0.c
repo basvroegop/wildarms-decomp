@@ -363,7 +363,7 @@ func_800588A4
 s32 func_800588A4( menuWindow_t *win )
 {
     s32 ret;
-    UnkActor_8003ADE8 *actor;
+    fldActor_t *actor;
 
     D_8010DFB8.unk_0[13].n = D_80133DD8.unk_174[D_800D2C58->unk_C];
     ret = func_80047D58();
@@ -377,9 +377,9 @@ s32 func_800588A4( menuWindow_t *win )
     case -1:
         if ( D_80133DD8.unk_408->touched != 0 ) {
             actor = Fld_GetActor( D_80133DD8.unk_408->touched - 1 );
-            if ( actor->unk_90 & 0x800000 ) {
-                actor->unk_64 = 1;
-                func_800500F4( actor->unk_4->unk_A, 0x1E4, actor );
+            if ( actor->flags & 0x800000 ) {
+                actor->held = 1;
+                func_800500F4( actor->def->unk_A, 0x1E4, actor );
                 break;
             }
         }

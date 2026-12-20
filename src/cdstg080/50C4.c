@@ -342,7 +342,7 @@ s32 func_80154AAC( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -375,8 +375,8 @@ void func_80154B08( s32 n )
             rec->unk_0 = NULL;
             rec->unk_10 = count + 4;
             actor = func_80154AAC( count + 4 );
-            rec->unk_8 = D_8015F634->unk_2C[actor].unk_3C.x;
-            rec->unk_C = D_8015F634->unk_2C[actor].unk_3C.z;
+            rec->unk_8 = D_8015F634->unk_2C[actor].body.x;
+            rec->unk_C = D_8015F634->unk_2C[actor].body.z;
             count++;
         }
     }
@@ -397,10 +397,10 @@ void func_80154BE0( unk800D2D38_t *rec )
 
     actor = func_80154AAC( rec->unk_10 );
     if ( D_8015F634->unk_44->unk_0[0].n == 0 ) {
-        D_8015F634->unk_2C[actor].unk_3C.z =
+        D_8015F634->unk_2C[actor].body.z =
             rec->unk_C + D_8015F634->rcos( D_80158034 ) / 1024;
     } else {
-        D_8015F634->unk_2C[actor].unk_3C.z =
+        D_8015F634->unk_2C[actor].body.z =
             rec->unk_C + D_8015F634->rcos( D_80158034 ) / 512;
     }
 }

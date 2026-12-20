@@ -521,7 +521,7 @@ s32 func_8015B7BC( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -549,12 +549,12 @@ void func_8015B818( s32 n )
             rec->unk_4 = n;
             rec->unk_0 = NULL;
             id = func_8015B7BC( D_8015F634->unk_44->unk_0[0].n + 87 );
-            rec->unk_14 = D_8015F634->unk_2C[id].unk_3C.x;
-            rec->unk_16 = D_8015F634->unk_2C[id].unk_3C.z;
+            rec->unk_14 = D_8015F634->unk_2C[id].body.x;
+            rec->unk_16 = D_8015F634->unk_2C[id].body.z;
             rec->unk_18 = id;
             id = func_8015B7BC( D_8015F634->unk_44->unk_0[1].n + 87 );
-            rec->unk_1A = D_8015F634->unk_2C[id].unk_3C.x;
-            rec->unk_1C = D_8015F634->unk_2C[id].unk_3C.z;
+            rec->unk_1A = D_8015F634->unk_2C[id].body.x;
+            rec->unk_1C = D_8015F634->unk_2C[id].body.z;
             rec->unk_1E = id;
             rec->unk_8 = rec->unk_14 + ( rec->unk_1A - rec->unk_14 ) / 2;
             rec->unk_C = rec->unk_16 + ( rec->unk_1C - rec->unk_16 ) / 2;
@@ -596,32 +596,32 @@ void func_8015B96C( unk800D2D38_t *rec )
     dz0 = z - rec->unk_16;
     dx1 = x - rec->unk_1A;
     dz1 = z - rec->unk_1C;
-    D_8015F634->unk_2C[id].unk_3C.x =
+    D_8015F634->unk_2C[id].body.x =
         x - ( dx0 * D_8015F634->rcos( angle ) - dz0 * D_8015F634->rsin( angle ) ) / 4096;
-    D_8015F634->unk_2C[id].unk_3C.z =
+    D_8015F634->unk_2C[id].body.z =
         z - ( dx0 * D_8015F634->rsin( angle ) + dz0 * D_8015F634->rcos( angle ) ) / 4096;
     D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[0].n].body.x =
-        D_8015F634->unk_2C[id].unk_3C.x;
+        D_8015F634->unk_2C[id].body.x;
     D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[0].n].body.z =
-        D_8015F634->unk_2C[id].unk_3C.z;
+        D_8015F634->unk_2C[id].body.z;
     if ( rec->unk_10 == 0x800 ) {
-        D_8015F634->unk_2C[id].unk_3C.x = rec->unk_1A;
-        D_8015F634->unk_2C[id].unk_3C.z = rec->unk_1C;
+        D_8015F634->unk_2C[id].body.x = rec->unk_1A;
+        D_8015F634->unk_2C[id].body.z = rec->unk_1C;
         D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[0].n].body.x = rec->unk_1A;
         D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[0].n].body.z = rec->unk_1C;
     }
     id = rec->unk_1E;
-    D_8015F634->unk_2C[id].unk_3C.x =
+    D_8015F634->unk_2C[id].body.x =
         x - ( dx1 * D_8015F634->rcos( angle ) - dz1 * D_8015F634->rsin( angle ) ) / 4096;
-    D_8015F634->unk_2C[id].unk_3C.z =
+    D_8015F634->unk_2C[id].body.z =
         z - ( dx1 * D_8015F634->rsin( angle ) + dz1 * D_8015F634->rcos( angle ) ) / 4096;
     D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[1].n].body.x =
-        D_8015F634->unk_2C[id].unk_3C.x;
+        D_8015F634->unk_2C[id].body.x;
     D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[1].n].body.z =
-        D_8015F634->unk_2C[id].unk_3C.z;
+        D_8015F634->unk_2C[id].body.z;
     if ( rec->unk_10 == 0x800 ) {
-        D_8015F634->unk_2C[id].unk_3C.x = rec->unk_14;
-        D_8015F634->unk_2C[id].unk_3C.z = rec->unk_16;
+        D_8015F634->unk_2C[id].body.x = rec->unk_14;
+        D_8015F634->unk_2C[id].body.z = rec->unk_16;
         D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[1].n].body.x = rec->unk_14;
         D_8015F634->unk_18->unk_E4[D_8015F634->unk_44->unk_0[1].n].body.z = rec->unk_16;
     }

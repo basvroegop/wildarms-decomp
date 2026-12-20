@@ -394,7 +394,7 @@ void func_8002198C( void )
         D_800D2DD0 = 0;
         D_800D2DE0 = 0;
         func_80063B00( 0x2000 );
-        func_800500F4( 0, -1, (UnkActor_8003ADE8 *)-1 );
+        func_800500F4( 0, -1, (fldActor_t *)-1 );
         break;
     }
 }
@@ -645,7 +645,7 @@ void func_80022684( u_long *ot, void *prim )
         if ( !( D_800D2C50 & 0x60000000 ) ) {
             id = 0;
             if ( pos->touched != 0 ) {
-                id = Fld_GetActor( pos->touched - 1 )->unk_4->unk_A;
+                id = Fld_GetActor( pos->touched - 1 )->def->unk_A;
             }
             prim = func_800647A0( 0, 12, ot, prim, "%2d (%04X,%04X)%2d %3d(%3d)\n",
                                   D_800D2FB4 ? D_800D2FB6 : D_800D2FC0, pos->body.x, pos->body.z,

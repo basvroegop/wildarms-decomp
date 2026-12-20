@@ -19,7 +19,7 @@ s32 func_80154200( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -78,9 +78,9 @@ void func_801542DC( unk800D2D38_t *rec )
         if ( spark->unk_4 == 0 ) {
             spark->unk_4 = 2;
             spark->unk_8 =
-                D_8015F634->unk_2C[actor].unk_3C.x - ( 64 - D_8015F634->rand() % 16 * 8 );
+                D_8015F634->unk_2C[actor].body.x - ( 64 - D_8015F634->rand() % 16 * 8 );
             spark->unk_C =
-                D_8015F634->unk_2C[actor].unk_3C.z + 80 + D_8015F634->rand() % 16;
+                D_8015F634->unk_2C[actor].body.z + 80 + D_8015F634->rand() % 16;
             spark->unk_10 = 0;
             spark->unk_0 = &D_80154CB8[i];
             spark->unk_0->flags = 0x1000;

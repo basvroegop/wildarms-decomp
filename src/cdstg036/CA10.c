@@ -178,7 +178,7 @@ Behaviour of an actor: cdstg050's func_8015B0C4, waiting for the party leader wi
 width only (any z), with main's flags 0x1040004
 ================
 */
-void func_8015C21C( s32 n, UnkActor_8003ADE8 *actor )
+void func_8015C21C( s32 n, fldActor_t *actor )
 {
     fldPlace_t      *leader;
     fldBody_t       *body;
@@ -188,45 +188,45 @@ void func_8015C21C( s32 n, UnkActor_8003ADE8 *actor )
     s32             dz;
 
     leader = D_8015F634->unk_18->unk_408;
-    body = &actor->unk_3C;
+    body = &actor->body;
     switch ( actor->unk_8D ) {
     case 0:
-        if ( ( actor->unk_3C.flags & 1 ) && func_8015C1D0() ) {
+        if ( ( actor->body.flags & 1 ) && func_8015C1D0() ) {
             x = leader->body.x + leader->body.centreX;
-            dx = ABS( x - ( actor->unk_3C.x + actor->unk_3C.centreX ) );
-            if ( dx <= actor->unk_3C.width / 2 ) {
+            dx = ABS( x - ( actor->body.x + actor->body.centreX ) );
+            if ( dx <= actor->body.width / 2 ) {
                 D_8015F634->unk_60 = 0x01040004;
-                actor->unk_8E = 12;
+                actor->timer = 12;
                 actor->unk_9C = 0;
                 actor->unk_8D++;
-                actor->unk_3C.fracZ = actor->unk_3C.z;
+                actor->body.fracZ = actor->body.z;
             }
         }
         break;
     case 1:
         actor->unk_9C += 6;
-        actor->unk_3C.z = actor->unk_3C.fracZ + actor->unk_9C;
-        if ( --actor->unk_8E == 0 ) {
-            actor->unk_8E = 30;
+        actor->body.z = actor->body.fracZ + actor->unk_9C;
+        if ( --actor->timer == 0 ) {
+            actor->timer = 30;
             actor->unk_8D++;
         }
         break;
     case 2:
-        actor->unk_3C.z = actor->unk_3C.fracZ + actor->unk_9C;
-        if ( --actor->unk_8E == 0 ) {
-            actor->unk_8E = 24;
+        actor->body.z = actor->body.fracZ + actor->unk_9C;
+        if ( --actor->timer == 0 ) {
+            actor->timer = 24;
             actor->unk_8D++;
         }
         break;
     case 3:
         actor->unk_9C -= 3;
-        actor->unk_3C.z = actor->unk_3C.fracZ + actor->unk_9C;
-        if ( --actor->unk_8E == 0 ) {
+        actor->body.z = actor->body.fracZ + actor->unk_9C;
+        if ( --actor->timer == 0 ) {
             actor->unk_8D = 0;
         }
         break;
     }
-    if ( ( actor->unk_3C.flags & 1 ) && func_8015C1D0() ) {
+    if ( ( actor->body.flags & 1 ) && func_8015C1D0() ) {
         x = leader->body.x + leader->body.centreX;
         z = leader->body.z + leader->body.centreZ;
         dx = ABS( x - ( body->x + body->centreX ) );
@@ -249,7 +249,7 @@ the cast to a local gives
 */
 void func_8015C4DC( s32 n, char **argv )
 {
-    UnkActor_8003ADE8   *actor;
+    fldActor_t          *actor;
     fldPlace_t          *leader;
     s32             x;
     s32             z;
@@ -258,79 +258,79 @@ void func_8015C4DC( s32 n, char **argv )
     fldAnimEntry_t *entry;
 
     leader = D_8015F634->unk_18->unk_408;
-    actor = (UnkActor_8003ADE8 *)argv;
+    actor = (fldActor_t *)argv;
     switch ( actor->unk_8D ) {
     case 0:
-        if ( !( actor->unk_3C.flags & 1 ) || !func_8015C1D0() ) {
+        if ( !( actor->body.flags & 1 ) || !func_8015C1D0() ) {
             return;
         }
         x = leader->body.x + leader->body.centreX;
         z = leader->body.z + leader->body.centreZ;
-        dx = ABS( x - ( actor->unk_3C.x + actor->unk_3C.centreX ) );
-        dz = ABS( z - ( actor->unk_3C.z + actor->unk_3C.centreZ ) );
-        if ( dx <= actor->unk_3C.width / 2 && dz <= actor->unk_3C.depth / 2 ) {
-            actor->unk_8E = 30;
+        dx = ABS( x - ( actor->body.x + actor->body.centreX ) );
+        dz = ABS( z - ( actor->body.z + actor->body.centreZ ) );
+        if ( dx <= actor->body.width / 2 && dz <= actor->body.depth / 2 ) {
+            actor->timer = 30;
             actor->unk_9C = 0;
             actor->unk_8D++;
-            actor->unk_3C.fracZ = actor->unk_3C.z;
+            actor->body.fracZ = actor->body.z;
             D_8015F634->unk_60 = 0x08000000;
         }
         break;
     case 1:
-        if ( actor->unk_3C.flags & 1 ) {
+        if ( actor->body.flags & 1 ) {
             x = leader->body.x + leader->body.centreX;
             z = leader->body.z + leader->body.centreZ;
-            dx = ABS( x - ( actor->unk_3C.x + actor->unk_3C.centreX ) );
-            dz = ABS( z - ( actor->unk_3C.z + actor->unk_3C.centreZ ) );
-            if ( dx <= actor->unk_3C.width / 2 && dz <= actor->unk_3C.depth / 2 ) {
+            dx = ABS( x - ( actor->body.x + actor->body.centreX ) );
+            dz = ABS( z - ( actor->body.z + actor->body.centreZ ) );
+            if ( dx <= actor->body.width / 2 && dz <= actor->body.depth / 2 ) {
                 D_8015F634->unk_60 = 0x08000000;
             }
         }
-        if ( --actor->unk_8E == 0 ) {
+        if ( --actor->timer == 0 ) {
             actor->unk_8D++;
-            actor->unk_C.flags |= 0x1000;
-            actor->unk_C.resId = actor->unk_4->unk_6 / 100 + 400;
-            actor->unk_C.entry = actor->unk_4->unk_6 % 100;
-            actor->unk_8E = 300;
+            actor->anim.flags |= 0x1000;
+            actor->anim.resId = actor->def->unk_6 / 100 + 400;
+            actor->anim.entry = actor->def->unk_6 % 100;
+            actor->timer = 300;
             D_8015F634->unk_60 |= 0x01040011;
         }
         break;
     case 2:
-        if ( actor->unk_8E != 0 ) {
-            actor->unk_8E--;
+        if ( actor->timer != 0 ) {
+            actor->timer--;
         }
-        if ( actor->unk_3C.flags & 1 ) {
+        if ( actor->body.flags & 1 ) {
             x = leader->body.x + leader->body.centreX;
             z = leader->body.z + leader->body.centreZ;
-            dx = ABS( x - ( actor->unk_3C.x + actor->unk_3C.centreX ) );
-            dz = ABS( z - ( actor->unk_3C.z + actor->unk_3C.centreZ ) );
-            if ( dx <= actor->unk_3C.width / 2 && dz <= actor->unk_3C.depth / 2 ) {
+            dx = ABS( x - ( actor->body.x + actor->body.centreX ) );
+            dz = ABS( z - ( actor->body.z + actor->body.centreZ ) );
+            if ( dx <= actor->body.width / 2 && dz <= actor->body.depth / 2 ) {
                 D_8015F634->unk_60 = 0x08000000;
                 if ( func_8015C1D0() ) {
                     D_8015F634->unk_60 |= 0x02000000;
                 }
-                actor->unk_8E = 300;
-            } else if ( actor->unk_8E == 0 ) {
-                actor->unk_C.resId = 402;
-                actor->unk_C.entry = 21;
+                actor->timer = 300;
+            } else if ( actor->timer == 0 ) {
+                actor->anim.resId = 402;
+                actor->anim.entry = 21;
                 actor->unk_8D++;
-                actor->unk_C.flags |= 0x1000;
+                actor->anim.flags |= 0x1000;
                 D_8015F634->unk_60 |= 0x01040011;
             }
         } else {
             actor->unk_8D = 0;
-            actor->unk_C.flags |= 0x1000;
-            actor->unk_C.resId = actor->unk_4->unk_4 / 100 + 400;
-            actor->unk_C.entry = actor->unk_4->unk_4 % 100;
+            actor->anim.flags |= 0x1000;
+            actor->anim.resId = actor->def->unk_4 / 100 + 400;
+            actor->anim.entry = actor->def->unk_4 % 100;
         }
         break;
     case 3:
-        entry = &actor->unk_C.entries[actor->unk_C.entry];
-        if ( actor->unk_C.hold == 1 && actor->unk_C.frame + 1 == entry->count ) {
+        entry = &actor->anim.entries[actor->anim.entry];
+        if ( actor->anim.hold == 1 && actor->anim.frame + 1 == entry->count ) {
             actor->unk_8D = 0;
-            actor->unk_C.flags |= 0x1000;
-            actor->unk_C.resId = actor->unk_4->unk_4 / 100 + 400;
-            actor->unk_C.entry = actor->unk_4->unk_4 % 100;
+            actor->anim.flags |= 0x1000;
+            actor->anim.resId = actor->def->unk_4 / 100 + 400;
+            actor->anim.entry = actor->def->unk_4 % 100;
         }
         break;
     }
@@ -346,7 +346,7 @@ about its place for 32 frames (D_8015D7CC), then makes it fall (state 8, scale 1
 animation resource 400 + unk_6 / 100) and sets main's flags 0x104000E
 ================
 */
-void func_8015CA00( s32 n, UnkActor_8003ADE8 *actor )
+void func_8015CA00( s32 n, fldActor_t *actor )
 {
     fldPlace_t      *leader;
     s32             x;
@@ -357,44 +357,44 @@ void func_8015CA00( s32 n, UnkActor_8003ADE8 *actor )
     leader = D_8015F634->unk_18->unk_408;
     switch ( actor->unk_8D ) {
     case 0:
-        if ( !( actor->unk_3C.flags & 1 ) || !func_8015C1D0() ) {
+        if ( !( actor->body.flags & 1 ) || !func_8015C1D0() ) {
             return;
         }
         x = leader->body.x + leader->body.centreX;
         z = leader->body.z + leader->body.centreZ;
-        dx = ABS( x - ( actor->unk_3C.x + actor->unk_3C.centreX ) );
-        dz = ABS( z - ( actor->unk_3C.z + actor->unk_3C.centreZ ) );
-        if ( dx <= actor->unk_3C.width / 2 && dz <= actor->unk_3C.depth / 2 ) {
-            actor->unk_8E = 1;
+        dx = ABS( x - ( actor->body.x + actor->body.centreX ) );
+        dz = ABS( z - ( actor->body.z + actor->body.centreZ ) );
+        if ( dx <= actor->body.width / 2 && dz <= actor->body.depth / 2 ) {
+            actor->timer = 1;
             actor->unk_8D++;
             return;
         }
         break;
     case 1:
-        if ( --actor->unk_8E == 0 ) {
-            actor->unk_8E = 32;
+        if ( --actor->timer == 0 ) {
+            actor->timer = 32;
             actor->unk_8D++;
-            actor->unk_3C.fracX = actor->unk_3C.x;
-            actor->unk_3C.fracZ = actor->unk_3C.z;
+            actor->body.fracX = actor->body.x;
+            actor->body.fracZ = actor->body.z;
             return;
         }
         break;
     case 2:
-        if ( --actor->unk_8E == 0 ) {
-            actor->unk_8C = 8;
+        if ( --actor->timer == 0 ) {
+            actor->state = 8;
             actor->unk_86 = 0x1000;
             actor->unk_88 = 0x1000;
-            actor->unk_8E = 60;
-            actor->unk_C.r = actor->unk_C.g = actor->unk_C.b = 0x80;
+            actor->timer = 60;
+            actor->anim.r = actor->anim.g = actor->anim.b = 0x80;
             actor->unk_84 = 0;
-            actor->unk_3C.flags |= 0x90;
-            actor->unk_C.flags |= 0x1000;
-            actor->unk_C.resId = actor->unk_4->unk_6 / 100 + 400;
-            actor->unk_C.entry = actor->unk_4->unk_6 % 100;
+            actor->body.flags |= 0x90;
+            actor->anim.flags |= 0x1000;
+            actor->anim.resId = actor->def->unk_6 / 100 + 400;
+            actor->anim.entry = actor->def->unk_6 % 100;
             D_8015F634->unk_60 = 0x0104000E;
             return;
         }
-        actor->unk_3C.x = actor->unk_3C.fracX + D_8015D7CC[32 - actor->unk_8E];
+        actor->body.x = actor->body.fracX + D_8015D7CC[32 - actor->timer];
         break;
     }
 }
@@ -731,12 +731,12 @@ direction
 */
 void func_8015D420( void )
 {
-    UnkActor_8003ADE8 *actor;
+    fldActor_t *actor;
 
     actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
-    actor->unk_8E = -1;
-    actor->unk_90 |= 0x40000000;
-    actor->unk_3C.dir = D_8015F634->unk_18->unk_410->unk_0;
+    actor->timer = -1;
+    actor->flags |= 0x40000000;
+    actor->body.dir = D_8015F634->unk_18->unk_410->unk_0;
 }
 
 /*

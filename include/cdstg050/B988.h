@@ -10,8 +10,8 @@ void func_8015A9E4( void );
 void func_8015AA9C( void );
 s32  func_8015AB54( void );
 void func_8015ABA0( s32 n, char **argv );
-void func_8015B0C4( s32 n, UnkActor_8003ADE8 *actor );
-void func_8015B3A8( s32 n, UnkActor_8003ADE8 *actor );
-void func_8015B698( s32 n, UnkActor_8003ADE8 *actor );
+void func_8015B0C4( s32 n, fldActor_t *actor );
+void func_8015B3A8( s32 n, fldActor_t *actor );
+void func_8015B698( s32 n, fldActor_t *actor );
 
 #endif /* CDSTG050_B988_H */

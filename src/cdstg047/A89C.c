@@ -80,14 +80,14 @@ Makes the party leader touch the first actor of kind 0x5C (unk_28 and unk_2A: 1 
 */
 void func_8015989C( void )
 {
-    UnkActor_8003ADE8   *actor;
+    fldActor_t          *actor;
     s32                 n;
     s32                 i;
 
     n = D_8015F634->unk_28;
     actor = D_8015F634->unk_2C;
     for ( i = 0; i < n; i++, actor++ ) {
-        if ( actor->unk_4->unk_A == 0x5C ) {
+        if ( actor->def->unk_A == 0x5C ) {
             break;
         }
     }
@@ -501,10 +501,10 @@ direction
 */
 void func_8015A7F4( void )
 {
-    UnkActor_8003ADE8 *actor;
+    fldActor_t *actor;
 
     actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
-    actor->unk_8E = -1;
-    actor->unk_90 |= 0x40000000;
-    actor->unk_3C.dir = D_8015F634->unk_18->unk_410->unk_0;
+    actor->timer = -1;
+    actor->flags |= 0x40000000;
+    actor->body.dir = D_8015F634->unk_18->unk_410->unk_0;
 }

@@ -10,7 +10,7 @@ void func_80158E7C( void );
 s32  func_80159330( void );
 void func_80158F34( s32 n );
 void func_8015916C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
-void func_80159364( s32 n, UnkActor_8003ADE8 *actor );
+void func_80159364( s32 n, fldActor_t *actor );
 void func_8015970C( s32 n );
 void func_8015982C( unk800D2D38_t *rec );
 void func_80159608( unk800D2D38_t *rec );

@@ -327,7 +327,7 @@ s32 func_80155C40( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].unk_4->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
             break;
         }
     }
@@ -381,17 +381,17 @@ void func_80155CF8( unk800D2D38_t *rec )
         return;
     }
     i = func_80155C40( D_8015F634->unk_44->unk_50 );
-    D_8015F634->unk_2C[i].unk_3C.x = D_8015F634->rsin( rec->unk_10 ) * 24 / 4096 + 400;
-    D_8015F634->unk_2C[i].unk_3C.z = D_8015F634->rcos( rec->unk_10 ) * 24 / 4096 + 144;
+    D_8015F634->unk_2C[i].body.x = D_8015F634->rsin( rec->unk_10 ) * 24 / 4096 + 400;
+    D_8015F634->unk_2C[i].body.z = D_8015F634->rcos( rec->unk_10 ) * 24 / 4096 + 144;
     i = func_80155C40( D_8015F634->unk_44->unk_54 );
-    D_8015F634->unk_2C[i].unk_3C.x = D_8015F634->rsin( rec->unk_18 ) * 24 / 4096 + 560;
-    D_8015F634->unk_2C[i].unk_3C.z = D_8015F634->rcos( rec->unk_18 ) * 24 / 4096 + 144;
+    D_8015F634->unk_2C[i].body.x = D_8015F634->rsin( rec->unk_18 ) * 24 / 4096 + 560;
+    D_8015F634->unk_2C[i].body.z = D_8015F634->rcos( rec->unk_18 ) * 24 / 4096 + 144;
     i = func_80155C40( D_8015F634->unk_44->unk_58 );
-    D_8015F634->unk_2C[i].unk_3C.x = D_8015F634->rsin( rec->unk_1E ) * 24 / 4096 + 480;
-    D_8015F634->unk_2C[i].unk_3C.z = D_8015F634->rcos( rec->unk_1E ) * 24 / 4096 + 144;
+    D_8015F634->unk_2C[i].body.x = D_8015F634->rsin( rec->unk_1E ) * 24 / 4096 + 480;
+    D_8015F634->unk_2C[i].body.z = D_8015F634->rcos( rec->unk_1E ) * 24 / 4096 + 144;
     i = func_80155C40( D_8015F634->unk_44->unk_5C );
-    D_8015F634->unk_2C[i].unk_3C.x = D_8015F634->rsin( rec->unk_1E ) * 24 / 4096 + 481;
-    D_8015F634->unk_2C[i].unk_3C.z = D_8015F634->rcos( rec->unk_1E ) * 24 / 4096 + 132;
+    D_8015F634->unk_2C[i].body.x = D_8015F634->rsin( rec->unk_1E ) * 24 / 4096 + 481;
+    D_8015F634->unk_2C[i].body.z = D_8015F634->rcos( rec->unk_1E ) * 24 / 4096 + 132;
     rec->unk_10 = ( rec->unk_10 + 24 ) & 0xFFF;
     rec->unk_18 = ( rec->unk_18 + 32 ) & 0xFFF;
     rec->unk_1E = ( rec->unk_1E - 24 ) & 0xFFF;
@@ -482,7 +482,7 @@ void func_801560F4( unk800D2D38_t *rec )
                 spawn->unk_16 = D_8015F634->unk_44->unk_0[5].n * D_8015F634->rcos( angle ) / 4096;
                 spawn->unk_0 = NULL;
                 i = func_80155C40( spawn->unk_10 + D_8015F634->unk_44->unk_0[0].n );
-                D_8015F634->unk_2C[i].unk_3C.flags |= 0x40;
+                D_8015F634->unk_2C[i].body.flags |= 0x40;
                 D_8015F634->unk_2C[i].unk_7C = 0x1000;
                 D_8015F634->unk_2C[i].unk_80 = 0x1000;
                 break;
@@ -508,8 +508,8 @@ void func_80156350( unk800D2D38_t *rec )
     i = func_80155C40( rec->unk_10 + D_8015F634->unk_44->unk_0[0].n );
     rec->unk_8 += rec->unk_14;
     rec->unk_C += rec->unk_16;
-    D_8015F634->unk_2C[i].unk_3C.x = rec->unk_8 / 16;
-    D_8015F634->unk_2C[i].unk_3C.z = rec->unk_C / 16;
+    D_8015F634->unk_2C[i].body.x = rec->unk_8 / 16;
+    D_8015F634->unk_2C[i].body.z = rec->unk_C / 16;
     D_8015F634->unk_2C[i].unk_7C += D_8015F634->unk_44->unk_0[1].n;
     D_8015F634->unk_2C[i].unk_80 += D_8015F634->unk_44->unk_0[1].n;
     if ( ++rec->unk_18 >= D_8015F634->unk_44->unk_0[6].n ) {
