@@ -43,7 +43,7 @@ extern CVECTOR              D_801600F0[7];  // the colours of func_8015F44C's qu
 extern SVECTOR              D_8016010C[4];  // the quads' corners
 extern POLY_FT4             D_801601A8[2];  // per buffer: func_8015E358's left quad
 extern unk800D2D38_t D_801601F8[32];    // the records main runs the program for (the map descriptor points here)
-extern unkActorAnim_t       D_801605F8[32]; // the animation records of the records
+extern fldAnim_t            D_801605F8[32]; // the animation records of the records
 extern char                 *D_801600D8[5]; // the names func_8015CFF4 copies
 extern s32                  D_801600EC;     // the party leader's last x (func_8015D054)
 

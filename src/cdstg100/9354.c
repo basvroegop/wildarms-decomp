@@ -165,13 +165,13 @@ void func_80158760( s32 n )
             rec->unk_8 = D_80158BE8[count].unk_0;
             rec->unk_C = D_80158BE8[count].unk_2;
             rec->unk_0 = &D_80159058[i];
-            rec->unk_0->unk_16 = 0x1002;
-            rec->unk_0->unk_1D = 1;
-            rec->unk_0->unk_10 = 402;
-            rec->unk_0->unk_14 = 14;
-            rec->unk_0->unk_26.vx = 320;
-            rec->unk_0->unk_26.vy = 240;
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->flags = 0x1002;
+            rec->unk_0->depth = 1;
+            rec->unk_0->resId = 402;
+            rec->unk_0->entry = 14;
+            rec->unk_0->pos.vx = 320;
+            rec->unk_0->pos.vy = 240;
+            rec->unk_0->pos.vz = 0;
             count++;
         }
     }
@@ -193,8 +193,8 @@ void func_80158848( unk800D2D38_t *rec )
     if ( D_8015F634->unk_10 & 0xE0000004 ) {
         return;
     }
-    rec->unk_0->unk_26.vx = rec->unk_8 - layer->scrollX - 160;
-    rec->unk_0->unk_26.vy = rec->unk_C - layer->scrollY - 120;
+    rec->unk_0->pos.vx = rec->unk_8 - layer->scrollX - 160;
+    rec->unk_0->pos.vy = rec->unk_C - layer->scrollY - 120;
     if ( --rec->unk_C < 169 ) {
         rec->unk_C = 488;
     }

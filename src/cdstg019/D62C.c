@@ -39,13 +39,13 @@ void func_8015C684( void )
             rec->unk_4 = 4;
             rec->unk_18 = 0;
             rec->unk_0 = &D_8015DD20[i];
-            rec->unk_0->unk_16 = 0x1000;
-            rec->unk_0->unk_1D = 0;
-            rec->unk_0->unk_10 = 403;
-            rec->unk_0->unk_14 = 12;
-            rec->unk_0->unk_26.vx = 320;
-            rec->unk_0->unk_26.vy = 240;
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->flags = 0x1000;
+            rec->unk_0->depth = 0;
+            rec->unk_0->resId = 403;
+            rec->unk_0->entry = 12;
+            rec->unk_0->pos.vx = 320;
+            rec->unk_0->pos.vy = 240;
+            rec->unk_0->pos.vz = 0;
         }
     }
 }
@@ -84,15 +84,15 @@ void func_8015C73C( s32 n )
             rec->unk_18 = angle;
             rec->unk_8 = 0;
             rec->unk_0 = &D_8015DD20[i];
-            rec->unk_0->unk_16 = 0x1000;
-            rec->unk_0->unk_1D = 0;
-            rec->unk_0->unk_10 = 403;
-            rec->unk_0->unk_14 = 6;
-            rec->unk_0->unk_26.vx = rec->unk_14 - D_8015F634->unk_1C[0]->scrollX - 160 +
+            rec->unk_0->flags = 0x1000;
+            rec->unk_0->depth = 0;
+            rec->unk_0->resId = 403;
+            rec->unk_0->entry = 6;
+            rec->unk_0->pos.vx = rec->unk_14 - D_8015F634->unk_1C[0]->scrollX - 160 +
                                  D_8015F634->rcos( angle ) * 24 / 4096;
-            rec->unk_0->unk_26.vy = rec->unk_16 - D_8015F634->unk_1C[0]->scrollY - 120 +
+            rec->unk_0->pos.vy = rec->unk_16 - D_8015F634->unk_1C[0]->scrollY - 120 +
                                  D_8015F634->rsin( angle ) * 24 / 4096;
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->pos.vz = 0;
             count++;
         }
     }
@@ -108,14 +108,14 @@ func_8015C938
 */
 s32 func_8015C938( unk800D2D38_t *rec )
 {
-    unkActorAnim_t *anim;
-    unkActorAnimEntry_t *entry;
+    fldAnim_t *anim;
+    fldAnimEntry_t *entry;
     s32 done;
 
     anim = rec->unk_0;
     done = 0;
-    entry = &anim->unk_0[anim->unk_14];
-    if ( ( anim->unk_18 == 0 && anim->unk_1A + 1 >= entry->unk_0 ) || anim->unk_18 == 0x8000 ) {
+    entry = &anim->entries[anim->entry];
+    if ( ( anim->hold == 0 && anim->frame + 1 >= entry->count ) || anim->hold == 0x8000 ) {
         done = 1;
     }
     return done;
@@ -141,10 +141,10 @@ void func_8015C988( unk800D2D38_t *src, s16 rise )
     rec = D_8015D920;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->unk_4 == 4 && rec->unk_18 == 0 ) {
-            rec->unk_14 = src->unk_0->unk_26.vx + layer->scrollX + 160;
-            rec->unk_16 = src->unk_0->unk_26.vy + layer->scrollY + 120;
-            rec->unk_0->unk_1A = -1;
-            rec->unk_0->unk_18 = 0;
+            rec->unk_14 = src->unk_0->pos.vx + layer->scrollX + 160;
+            rec->unk_16 = src->unk_0->pos.vy + layer->scrollY + 120;
+            rec->unk_0->frame = -1;
+            rec->unk_0->hold = 0;
             rec->unk_18 = 1;
             rec->unk_1E = 0;
             if ( rise ) {
@@ -180,16 +180,16 @@ void func_8015CA58( unk800D2D38_t *rec )
     case 0:
         if ( func_8015C938( rec ) ) {
             rec->unk_1E = 1;
-            rec->unk_0->unk_1A = -1;
-            rec->unk_0->unk_18 = 0;
-            rec->unk_0->unk_14 = 5;
+            rec->unk_0->frame = -1;
+            rec->unk_0->hold = 0;
+            rec->unk_0->entry = 5;
         }
         break;
     case 1:
         angle = rec->unk_18;
-        rec->unk_0->unk_26.vx =
+        rec->unk_0->pos.vx =
             rec->unk_14 - layer->scrollX - 160 + D_8015F634->rcos( angle ) * 24 / 4096;
-        rec->unk_0->unk_26.vy =
+        rec->unk_0->pos.vy =
             rec->unk_16 - layer->scrollY - 120 + D_8015F634->rsin( angle ) * 24 / 4096;
         rec->unk_18 = ( rec->unk_18 - 64 ) & 0xFFF;
         if ( rec->unk_18 == 0 && --rec->unk_1C == 0 ) {
@@ -204,8 +204,8 @@ void func_8015CA58( unk800D2D38_t *rec )
     case 2:
         rec->unk_14 += rec->unk_1A;
         rec->unk_16 += rec->unk_1C;
-        rec->unk_0->unk_26.vx = rec->unk_14 / 16 - layer->scrollX - 160;
-        rec->unk_0->unk_26.vy = rec->unk_16 / 16 - layer->scrollY - 120;
+        rec->unk_0->pos.vx = rec->unk_14 / 16 - layer->scrollX - 160;
+        rec->unk_0->pos.vy = rec->unk_16 / 16 - layer->scrollY - 120;
         if ( --rec->unk_18 == 0 ) {
             rec->unk_4 = 0;
         }
@@ -244,16 +244,16 @@ void func_8015CD24( s32 n )
             rec->unk_16 = 0x2E6;
             rec->unk_18 = count * 10 + 20;
             rec->unk_0 = &D_8015DD20[i];
-            rec->unk_0->unk_16 = 0x1000;
-            rec->unk_0->unk_1D = 1;
-            rec->unk_0->unk_10 = 403;
-            rec->unk_0->unk_14 = 7;
+            rec->unk_0->flags = 0x1000;
+            rec->unk_0->depth = 1;
+            rec->unk_0->resId = 403;
+            rec->unk_0->entry = 7;
             count++;
-            rec->unk_0->unk_26.vx = rec->unk_14 + ( D_8015F634->rand() & 0x1F ) -
+            rec->unk_0->pos.vx = rec->unk_14 + ( D_8015F634->rand() & 0x1F ) -
                                  D_8015F634->unk_1C[0]->scrollX - 176;
-            rec->unk_0->unk_26.vy = rec->unk_16 + D_8015F634->rand() % 48 -
+            rec->unk_0->pos.vy = rec->unk_16 + D_8015F634->rand() % 48 -
                                  D_8015F634->unk_1C[0]->scrollY - 144;
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->pos.vz = 0;
         }
     }
 }
@@ -280,11 +280,11 @@ void func_8015CECC( unk800D2D38_t *rec )
         return;
     }
     rec->unk_18 = 20;
-    rec->unk_0->unk_1A = -1;
-    rec->unk_0->unk_18 = 0;
-    rec->unk_0->unk_26.vx =
+    rec->unk_0->frame = -1;
+    rec->unk_0->hold = 0;
+    rec->unk_0->pos.vx =
         rec->unk_14 + ( D_8015F634->rand() & 0x1F ) - D_8015F634->unk_1C[0]->scrollX - 176;
-    rec->unk_0->unk_26.vy =
+    rec->unk_0->pos.vy =
         rec->unk_16 + D_8015F634->rand() % 48 - D_8015F634->unk_1C[0]->scrollY - 144;
 }
 
@@ -317,8 +317,8 @@ void func_8015D000( unk800D2D38_t *rec )
         rec->unk_18 = 0;
         return;
     }
-    rec->unk_0->unk_26.vx = rec->unk_14 - layer->scrollX - 160;
-    rec->unk_0->unk_26.vy = rec->unk_16 - layer->scrollY - 120;
+    rec->unk_0->pos.vx = rec->unk_14 - layer->scrollX - 160;
+    rec->unk_0->pos.vy = rec->unk_16 - layer->scrollY - 120;
     if ( rec->unk_1E == 1 ) {
         rec->unk_16 += 2;
     }
@@ -352,13 +352,13 @@ void func_8015D0E8( s32 n )
                 rec->unk_1C = 0;
             }
             rec->unk_0 = &D_8015DD20[i];
-            rec->unk_0->unk_16 = 0x1000;
-            rec->unk_0->unk_1D = 1;
-            rec->unk_0->unk_10 = 403;
-            rec->unk_0->unk_14 = 5;
-            rec->unk_0->unk_26.vx = 320;
-            rec->unk_0->unk_26.vy = 240;
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->flags = 0x1000;
+            rec->unk_0->depth = 1;
+            rec->unk_0->resId = 403;
+            rec->unk_0->entry = 5;
+            rec->unk_0->pos.vx = 320;
+            rec->unk_0->pos.vy = 240;
+            rec->unk_0->pos.vz = 0;
             break;
         }
     }
@@ -423,13 +423,13 @@ void func_8015D290( unk800D2D38_t *rec )
     rec->unk_1A += rec->unk_14;
     rec->unk_10++;
     rec->unk_1C += rec->unk_16;
-    rec->unk_0->unk_26.vx = rec->unk_1A / 16;
-    rec->unk_0->unk_26.vy = rec->unk_1C / 16;
+    rec->unk_0->pos.vx = rec->unk_1A / 16;
+    rec->unk_0->pos.vy = rec->unk_1C / 16;
     if ( ++rec->unk_8 % 3 == 0 ) {
         func_8015C988( rec, 0 );
     }
-    if ( rec->unk_0->unk_26.vx < -180 || rec->unk_0->unk_26.vx > 180 ||
-         rec->unk_0->unk_26.vy < -140 || rec->unk_0->unk_26.vy > 140 ) {
+    if ( rec->unk_0->pos.vx < -180 || rec->unk_0->pos.vx > 180 ||
+         rec->unk_0->pos.vy < -140 || rec->unk_0->pos.vy > 140 ) {
         rec->unk_14 = 0;
         rec->unk_16 = 0;
     }
@@ -457,8 +457,8 @@ void func_8015D49C( unk800D2D38_t *rec )
         rec->unk_4 = 0;
         return;
     }
-    rec->unk_0->unk_26.vx = ( rec->unk_14 - rec->unk_1A ) / 16 - layer->scrollX - 160;
-    rec->unk_0->unk_26.vy = ( rec->unk_16 - rec->unk_1C ) / 16 - layer->scrollY - 120;
+    rec->unk_0->pos.vx = ( rec->unk_14 - rec->unk_1A ) / 16 - layer->scrollX - 160;
+    rec->unk_0->pos.vy = ( rec->unk_16 - rec->unk_1C ) / 16 - layer->scrollY - 120;
     rec->unk_1C += 4;
     if ( ++rec->unk_8 % 7 == 0 ) {
         func_8015C988( rec, 1 );

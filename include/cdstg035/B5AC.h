@@ -25,7 +25,7 @@ extern POLY_FT4             D_8015BF58[2][120]; // per buffer: the wave's strips
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern DR_TWIN              D_8015E4D8[2][2];   // per buffer: the strips' texture windows
 extern unk800D2D38_t        D_8015E508[32]; // the records main runs the program for
-extern unkActorAnim_t       D_8015E908[32]; // the animation records of the records
+extern fldAnim_t            D_8015E908[32]; // the animation records of the records
 extern s16                  D_8015EF0C[2];  // func_8015B7CC's two timers (guess: an array)
 extern unk800D2D38_t        *D_8015EF10;    // the record that counts them
 

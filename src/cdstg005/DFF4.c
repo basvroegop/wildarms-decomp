@@ -354,14 +354,14 @@ void func_8015D61C( s32 n )
             rec->unk_14 = 0;
             rec->unk_16 = 0;
             rec->unk_0 = &D_801605F8[i];
-            rec->unk_0->unk_16 = 0x1000;
-            rec->unk_0->unk_1D = 0;
-            rec->unk_0->unk_10 = 400;
-            rec->unk_0->unk_14 = 15;
-            rec->unk_0->unk_26.vx = rec->unk_1A + rec->unk_14 / 16 - layer->scrollX - 160;
-            rec->unk_0->unk_26.vy = rec->unk_1C + rec->unk_16 / 16 - layer->scrollY - 120;
+            rec->unk_0->flags = 0x1000;
+            rec->unk_0->depth = 0;
+            rec->unk_0->resId = 400;
+            rec->unk_0->entry = 15;
+            rec->unk_0->pos.vx = rec->unk_1A + rec->unk_14 / 16 - layer->scrollX - 160;
+            rec->unk_0->pos.vy = rec->unk_1C + rec->unk_16 / 16 - layer->scrollY - 120;
             count++;
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->pos.vz = 0;
         }
     }
 }
@@ -388,8 +388,8 @@ void func_8015D838( unk800D2D38_t *rec )
         rec->unk_4 = 0;
         return;
     }
-    rec->unk_0->unk_26.vx = rec->unk_1A + rec->unk_14 / 16 - layer->scrollX - 160;
-    rec->unk_0->unk_26.vy = rec->unk_1C + rec->unk_16 / 16 - layer->scrollY - 120;
+    rec->unk_0->pos.vx = rec->unk_1A + rec->unk_14 / 16 - layer->scrollX - 160;
+    rec->unk_0->pos.vy = rec->unk_1C + rec->unk_16 / 16 - layer->scrollY - 120;
     rec->unk_14 += rec->unk_8;
     rec->unk_16 += rec->unk_C;
 }
@@ -440,7 +440,7 @@ func_8015EECC with entry 9)
 */
 void func_8015DAB4( unk800D2D38_t *rec )
 {
-    unkActorAnim_t *anim;
+    fldAnim_t *anim;
 
     if ( D_8015F634->unk_10 & 0xE0000004 ) {
         return;
@@ -449,30 +449,30 @@ void func_8015DAB4( unk800D2D38_t *rec )
         if ( --rec->unk_1E == 0 ) {
             anim = &D_801605F8[rec->unk_18];
             rec->unk_0 = anim;
-            anim->unk_16 = 0x1000;
-            rec->unk_0->unk_1D = 1;
-            rec->unk_0->unk_10 = 400;
-            rec->unk_0->unk_14 = 9;
-            rec->unk_0->unk_26.vx = D_8015F634->rand() % 320 - 320;
-            rec->unk_0->unk_26.vy = ( D_8015F634->rand() & 0x7F ) + 120;
-            rec->unk_0->unk_26.vz = 0;
+            anim->flags = 0x1000;
+            rec->unk_0->depth = 1;
+            rec->unk_0->resId = 400;
+            rec->unk_0->entry = 9;
+            rec->unk_0->pos.vx = D_8015F634->rand() % 320 - 320;
+            rec->unk_0->pos.vy = ( D_8015F634->rand() & 0x7F ) + 120;
+            rec->unk_0->pos.vz = 0;
         }
     } else {
         rec->unk_1A += rec->unk_14;
         rec->unk_1C += rec->unk_16;
-        rec->unk_0->unk_26.vx += rec->unk_1A >> 6;
-        rec->unk_0->unk_26.vy -= rec->unk_1C >> 6;
-        rec->unk_0->unk_26.vx -= D_8015F634->unk_18->unk_410->unk_4;
-        rec->unk_0->unk_26.vy -= D_8015F634->unk_18->unk_410->unk_8;
+        rec->unk_0->pos.vx += rec->unk_1A >> 6;
+        rec->unk_0->pos.vy -= rec->unk_1C >> 6;
+        rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->unk_4;
+        rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->unk_8;
         rec->unk_1A &= 0x3F;
         rec->unk_1C &= 0x3F;
-        if ( rec->unk_0->unk_26.vy < -120 || rec->unk_0->unk_26.vx > 160 ) {
+        if ( rec->unk_0->pos.vy < -120 || rec->unk_0->pos.vx > 160 ) {
             if ( rec->unk_4 < 0 ) {
                 rec->unk_4 = 0;
                 return;
             }
-            rec->unk_0->unk_26.vx = D_8015F634->rand() % 320 - 320;
-            rec->unk_0->unk_26.vy = 104;
+            rec->unk_0->pos.vx = D_8015F634->rand() % 320 - 320;
+            rec->unk_0->pos.vy = 104;
         }
     }
 }
@@ -564,13 +564,13 @@ func_8015DFBC
 */
 s32 func_8015DFBC( UnkActor_8003ADE8 *actor )
 {
-    unkActorAnimEntry_t *entry;
+    fldAnimEntry_t *entry;
     s32 done;
 
     done = 0;
-    entry = &actor->unk_C.unk_0[actor->unk_C.unk_14];
-    if ( ( actor->unk_C.unk_18 == 0 && actor->unk_C.unk_1A + 1 >= entry->unk_0 )
-         || actor->unk_C.unk_18 == 0x8000 ) {
+    entry = &actor->unk_C.entries[actor->unk_C.entry];
+    if ( ( actor->unk_C.hold == 0 && actor->unk_C.frame + 1 >= entry->count )
+         || actor->unk_C.hold == 0x8000 ) {
         done = 1;
     }
     return done;
@@ -603,9 +603,9 @@ void func_8015E008( s32 n, UnkActor_8003ADE8 *actor )
     switch ( actor->unk_8D ) {
     case 0:
         if ( D_8015F634->unk_44->unk_0[36].n == 1 ) {
-            actor->unk_C.unk_10 = 400;
-            actor->unk_C.unk_14 = 13;
-            actor->unk_C.unk_16 |= 0x1000;
+            actor->unk_C.resId = 400;
+            actor->unk_C.entry = 13;
+            actor->unk_C.flags |= 0x1000;
             actor->unk_8D++;
         }
         break;
@@ -616,18 +616,18 @@ void func_8015E008( s32 n, UnkActor_8003ADE8 *actor )
         break;
     case 2:
         func_8015DF10( actor );
-        actor->unk_C.unk_10 = 400;
-        actor->unk_C.unk_14 = 11;
+        actor->unk_C.resId = 400;
+        actor->unk_C.entry = 11;
         actor->unk_8D++;
-        actor->unk_C.unk_16 |= 0x1000;
+        actor->unk_C.flags |= 0x1000;
         D_8015F634->unk_60 = 0x1040002;
         break;
     case 3:
         if ( func_8015DFBC( actor ) ) {
-            actor->unk_C.unk_10 = 400;
-            actor->unk_C.unk_14 = 12;
+            actor->unk_C.resId = 400;
+            actor->unk_C.entry = 12;
             actor->unk_3C.flags |= 0x2000;
-            actor->unk_C.unk_16 |= 0x1000;
+            actor->unk_C.flags |= 0x1000;
             actor->unk_8E = ( D_8015F634->rand() % 7 + 2 ) * 8;
             actor->unk_3C.layer = 0;
             actor->unk_8D++;
@@ -636,10 +636,10 @@ void func_8015E008( s32 n, UnkActor_8003ADE8 *actor )
     case 4:
     case 10:
         if ( --actor->unk_8E == 0 ) {
-            actor->unk_C.unk_10 = 400;
-            actor->unk_C.unk_14 = 13;
+            actor->unk_C.resId = 400;
+            actor->unk_C.entry = 13;
             actor->unk_3C.layer = 1;
-            actor->unk_C.unk_16 |= 0x1000;
+            actor->unk_C.flags |= 0x1000;
             actor->unk_8D++;
         }
         break;
@@ -663,17 +663,17 @@ void func_8015E008( s32 n, UnkActor_8003ADE8 *actor )
     case 12:
         actor->unk_3C.x = actor->unk_4->unk_A * 16 - 0x3F8;
         actor->unk_3C.z = 0x3AC;
-        actor->unk_C.unk_16 |= 0x1000;
-        actor->unk_C.unk_10 = 400;
-        actor->unk_C.unk_14 = 11;
+        actor->unk_C.flags |= 0x1000;
+        actor->unk_C.resId = 400;
+        actor->unk_C.entry = 11;
         actor->unk_8D++;
         break;
     case 13:
         if ( func_8015DFBC( actor ) ) {
-            actor->unk_C.unk_10 = 400;
-            actor->unk_C.unk_14 = 14;
+            actor->unk_C.resId = 400;
+            actor->unk_C.entry = 14;
             actor->unk_8D = 0;
-            actor->unk_C.unk_16 |= 0x1000;
+            actor->unk_C.flags |= 0x1000;
         }
         break;
     }

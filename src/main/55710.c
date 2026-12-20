@@ -322,7 +322,7 @@ u32 func_80066800( u32 pad )
                     }
                 } else if ( pad & 0x2000000 ) {
                     D_80133DD8.unk_408->body.layer = ( D_80133DD8.unk_408->body.layer + 1 ) & 3;
-                    D_80133DD8.unk_410->unk_28.unk_1D = D_80133DD8.unk_408->body.layer;
+                    D_80133DD8.unk_410->unk_28.depth = D_80133DD8.unk_408->body.layer;
                     D_800D2C50 &= 0x7FFFFFFF;
                     D_80133DD8.unk_410->unk_24 = &D_80120280[D_80133DD8.unk_408->body.layer / 2];
                 }
@@ -450,8 +450,8 @@ void func_80066BBC( u_long **ot, s32 buf )
                 // FUNC_800647A0_UNPROTOTYPED): retail passes both sums unnarrowed into its u16 and
                 // s16 parameters; the prototype adds andi 0xFFFF and sll/sra 16 (US and EU)
                 prim = func_800647A0(
-                    pl->unk_28.unk_26.vx + (s16)( ( e->unk_8 >> 5 ) + 160 ) + D_80134268.screenX,
-                    pl->unk_28.unk_26.vy - (s16)( ( e->unk_4 >> 5 ) - 120 ) - 32 + D_80134268.screenY,
+                    pl->unk_28.pos.vx + (s16)( ( e->unk_8 >> 5 ) + 160 ) + D_80134268.screenX,
+                    pl->unk_28.pos.vy - (s16)( ( e->unk_4 >> 5 ) - 120 ) - 32 + D_80134268.screenY,
                     ot[4] + 1, prim, e->unk_0 );
             }
         }
@@ -774,10 +774,10 @@ s32 func_80067D60( UnkCtx_80071C48 *ctx )
         obj = &D_800D2C60[i];
         mdl = &obj->unk_50;
         mdl->unk_0 = func_8006760C( 1, 1 );
-        mdl->unk_4 = (unkActorAnimEntry_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[0] + 16 ) );
-        mdl->unk_8 = (unkActorAnimRec_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[1] + 16 ) );
-        mdl->unk_C = (unkActorAnimPart_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[2] + 16 ) );
-        mdl->unk_10 = (unkActorAnimCell_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[3] + 16 ) );
+        mdl->unk_4 = (fldAnimEntry_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[0] + 16 ) );
+        mdl->unk_8 = (fldAnimFrame_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[1] + 16 ) );
+        mdl->unk_C = (fldAnimPart_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[2] + 16 ) );
+        mdl->unk_10 = (fldAnimCell_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[3] + 16 ) );
         mdl->unk_1A = -1;
         mdl->unk_16 = 1;
         mdl->unk_18 = 0;

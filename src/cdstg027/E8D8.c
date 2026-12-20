@@ -40,13 +40,13 @@ void func_8015D8D8( s32 n )
                 rec->unk_16 = 240;
                 rec->unk_1C = D_80160490[rec->unk_18];
                 rec->unk_0 = &D_80160950[i];
-                rec->unk_0->unk_16 = 0x1000;
-                rec->unk_0->unk_1D = D_801604A8[rec->unk_18];
-                rec->unk_0->unk_10 = 400;
-                rec->unk_0->unk_14 = 32;
-                rec->unk_0->unk_26.vx = D_80160478[rec->unk_18] - 160;
-                rec->unk_0->unk_26.vy = D_80160490[rec->unk_18] - 120;
-                rec->unk_0->unk_26.vz = 0;
+                rec->unk_0->flags = 0x1000;
+                rec->unk_0->depth = D_801604A8[rec->unk_18];
+                rec->unk_0->resId = 400;
+                rec->unk_0->entry = 32;
+                rec->unk_0->pos.vx = D_80160478[rec->unk_18] - 160;
+                rec->unk_0->pos.vy = D_80160490[rec->unk_18] - 120;
+                rec->unk_0->pos.vz = 0;
                 i = 32;
             }
             break;
@@ -54,12 +54,12 @@ void func_8015D8D8( s32 n )
             if ( rec->unk_4 != 0 && rec->unk_4 == 2
                  && rec->unk_18 == D_8015F634->unk_44->unk_68 ) {
                 rec->unk_4 = n;
-                rec->unk_0->unk_16 = 0x1000;
-                rec->unk_0->unk_10 = 400;
-                rec->unk_0->unk_14 = 33;
-                rec->unk_0->unk_1D = 0;
-                rec->unk_0->unk_26.vx = D_80160FD8[rec->unk_18];
-                rec->unk_0->unk_26.vy = D_80160FF0[rec->unk_18];
+                rec->unk_0->flags = 0x1000;
+                rec->unk_0->resId = 400;
+                rec->unk_0->entry = 33;
+                rec->unk_0->depth = 0;
+                rec->unk_0->pos.vx = D_80160FD8[rec->unk_18];
+                rec->unk_0->pos.vy = D_80160FF0[rec->unk_18];
                 i = 32;
             }
             break;
@@ -96,17 +96,17 @@ void func_8015DB48( unk800D2D38_t *rec )
         } else {
             rec->unk_16 -= 8;
         }
-        rec->unk_0->unk_26.vy = rec->unk_1C - rec->unk_16 - 120;
+        rec->unk_0->pos.vy = rec->unk_1C - rec->unk_16 - 120;
         if ( rec->unk_16 <= 32 ) {
-            D_80160FD8[idx] = rec->unk_0->unk_26.vx;
+            D_80160FD8[idx] = rec->unk_0->pos.vx;
             D_80160FF0[idx] = rec->unk_1C - 124;
             D_8015F634->unk_44->unk_78[idx] = 1;
             D_8015F634->unk_60 = 0x1040004;
         }
         break;
     case 3:
-        rec->unk_0->unk_26.vx = D_80160FD8[idx];
-        rec->unk_0->unk_26.vy = D_80160FF0[idx];
+        rec->unk_0->pos.vx = D_80160FD8[idx];
+        rec->unk_0->pos.vy = D_80160FF0[idx];
         break;
     }
 }
@@ -161,8 +161,8 @@ once the animation has played its entry to the end
 */
 void func_8015DD74( unk800D2D38_t *rec )
 {
-    unkActorAnim_t *anim;
-    unkActorAnimEntry_t *entry;
+    fldAnim_t *anim;
+    fldAnimEntry_t *entry;
     s32 place;
 
     if ( D_8015F634->unk_10 & 0xE0000004 ) {
@@ -176,28 +176,28 @@ void func_8015DD74( unk800D2D38_t *rec )
     if ( rec->unk_1E != 0 ) {
         if ( --rec->unk_1E == 0 ) {
             rec->unk_0 = &D_80160950[rec->unk_1C];
-            rec->unk_0->unk_16 = 0x1000;
-            rec->unk_0->unk_10 = 602;
-            rec->unk_0->unk_14 = 3;
-            rec->unk_0->unk_26.vx = D_80160FD8[place] + ( D_8015F634->rand() & 0x1F ) - 15;
-            rec->unk_0->unk_26.vy = D_80160FF0[place] + ( D_8015F634->rand() & 0x1F ) - 15;
-            rec->unk_0->unk_26.vz = 0;
-            rec->unk_0->unk_1D = rec->unk_0->unk_26.vy >= D_80160FF0[place];
+            rec->unk_0->flags = 0x1000;
+            rec->unk_0->resId = 602;
+            rec->unk_0->entry = 3;
+            rec->unk_0->pos.vx = D_80160FD8[place] + ( D_8015F634->rand() & 0x1F ) - 15;
+            rec->unk_0->pos.vy = D_80160FF0[place] + ( D_8015F634->rand() & 0x1F ) - 15;
+            rec->unk_0->pos.vz = 0;
+            rec->unk_0->depth = rec->unk_0->pos.vy >= D_80160FF0[place];
             rec->unk_14 = D_8015F634->rand() & 0x1F;
             rec->unk_1A = 0;
         }
     } else {
         rec->unk_1A += rec->unk_14;
-        if ( rec->unk_0->unk_26.vx >= D_80160FD8[place] ) {
-            rec->unk_0->unk_26.vx += rec->unk_1A >> 5;
+        if ( rec->unk_0->pos.vx >= D_80160FD8[place] ) {
+            rec->unk_0->pos.vx += rec->unk_1A >> 5;
         } else {
-            rec->unk_0->unk_26.vx -= rec->unk_1A >> 5;
+            rec->unk_0->pos.vx -= rec->unk_1A >> 5;
         }
         rec->unk_1A &= 0x1F;
-        rec->unk_0->unk_26.vy--;
+        rec->unk_0->pos.vy--;
         anim = rec->unk_0;
-        entry = &anim->unk_0[anim->unk_14];
-        if ( anim->unk_18 == 1 && anim->unk_1A + 1 == entry->unk_0 ) {
+        entry = &anim->entries[anim->entry];
+        if ( anim->hold == 1 && anim->frame + 1 == entry->count ) {
             rec->unk_16 = 0;
             rec->unk_1E = 1;
             rec->unk_0 = NULL;
@@ -256,8 +256,8 @@ to the end
 */
 void func_8015E0A8( unk800D2D38_t *rec )
 {
-    unkActorAnim_t *anim;
-    unkActorAnimEntry_t *entry;
+    fldAnim_t *anim;
+    fldAnimEntry_t *entry;
 
     if ( D_8015F634->unk_10 & 0xE0000004 ) {
         return;
@@ -269,13 +269,13 @@ void func_8015E0A8( unk800D2D38_t *rec )
     if ( rec->unk_1E != 0 ) {
         if ( --rec->unk_1E == 0 ) {
             rec->unk_0 = &D_80160950[rec->unk_1C];
-            rec->unk_0->unk_16 = 0x1000;
-            rec->unk_0->unk_10 = 602;
-            rec->unk_0->unk_14 = 3;
-            rec->unk_0->unk_26.vx = D_8015F634->rand() % 320 - 160;
-            rec->unk_0->unk_26.vy = D_8015F634->rand() % 240 - 120;
-            rec->unk_0->unk_26.vz = 0;
-            rec->unk_0->unk_1D = 1;
+            rec->unk_0->flags = 0x1000;
+            rec->unk_0->resId = 602;
+            rec->unk_0->entry = 3;
+            rec->unk_0->pos.vx = D_8015F634->rand() % 320 - 160;
+            rec->unk_0->pos.vy = D_8015F634->rand() % 240 - 120;
+            rec->unk_0->pos.vz = 0;
+            rec->unk_0->depth = 1;
             rec->unk_14 = D_8015F634->rand() & 0x1F;
             rec->unk_1A = 0;
             D_8015F634->unk_60 = 0x1040004;
@@ -283,15 +283,15 @@ void func_8015E0A8( unk800D2D38_t *rec )
     } else {
         rec->unk_1A += rec->unk_14;
         if ( rec->unk_18 != 0 ) {
-            rec->unk_0->unk_26.vx += rec->unk_1A >> 5;
+            rec->unk_0->pos.vx += rec->unk_1A >> 5;
         } else {
-            rec->unk_0->unk_26.vx -= rec->unk_1A >> 5;
+            rec->unk_0->pos.vx -= rec->unk_1A >> 5;
         }
         rec->unk_1A &= 0x1F;
-        rec->unk_0->unk_26.vy--;
+        rec->unk_0->pos.vy--;
         anim = rec->unk_0;
-        entry = &anim->unk_0[anim->unk_14];
-        if ( anim->unk_18 == 1 && anim->unk_1A + 1 == entry->unk_0 ) {
+        entry = &anim->entries[anim->entry];
+        if ( anim->hold == 1 && anim->frame + 1 == entry->count ) {
             rec->unk_16 = 0;
             rec->unk_1E = 1;
             rec->unk_0 = NULL;
@@ -355,8 +355,8 @@ and sideways (by unk_18) against the player's step, within the screen, and waits
 */
 void func_8015E4E8( unk800D2D38_t *rec )
 {
-    unkActorAnim_t *anim;
-    unkActorAnimEntry_t *entry;
+    fldAnim_t *anim;
+    fldAnimEntry_t *entry;
     s32 place;
 
     if ( D_8015F634->unk_10 & 0xE0000004 ) {
@@ -386,42 +386,42 @@ void func_8015E4E8( unk800D2D38_t *rec )
     if ( rec->unk_1E != 0 ) {
         if ( --rec->unk_1E == 0 ) {
             rec->unk_0 = &D_80160950[rec->unk_1C];
-            rec->unk_0->unk_16 = 0x1000;
-            rec->unk_0->unk_10 = 602;
-            rec->unk_0->unk_14 = 3;
-            rec->unk_0->unk_26.vx = D_80160F70[place];
-            rec->unk_0->unk_26.vy = D_80160F80[place];
-            rec->unk_0->unk_26.vz = 0;
-            rec->unk_0->unk_1D = 1;
+            rec->unk_0->flags = 0x1000;
+            rec->unk_0->resId = 602;
+            rec->unk_0->entry = 3;
+            rec->unk_0->pos.vx = D_80160F70[place];
+            rec->unk_0->pos.vy = D_80160F80[place];
+            rec->unk_0->pos.vz = 0;
+            rec->unk_0->depth = 1;
             rec->unk_14 = D_8015F634->rand() & 0x1F;
             rec->unk_1A = 0;
         }
     } else {
         rec->unk_1A += rec->unk_14;
         if ( rec->unk_18 != 0 ) {
-            rec->unk_0->unk_26.vx += rec->unk_1A >> 5;
+            rec->unk_0->pos.vx += rec->unk_1A >> 5;
         } else {
-            rec->unk_0->unk_26.vx -= rec->unk_1A >> 5;
+            rec->unk_0->pos.vx -= rec->unk_1A >> 5;
         }
         rec->unk_1A &= 0x1F;
-        rec->unk_0->unk_26.vy--;
-        rec->unk_0->unk_26.vx -= D_8015F634->unk_18->unk_410->unk_4;
-        rec->unk_0->unk_26.vy -= D_8015F634->unk_18->unk_410->unk_8;
-        if ( rec->unk_0->unk_26.vx < -192 ) {
-            rec->unk_0->unk_26.vx = -192;
+        rec->unk_0->pos.vy--;
+        rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->unk_4;
+        rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->unk_8;
+        if ( rec->unk_0->pos.vx < -192 ) {
+            rec->unk_0->pos.vx = -192;
         }
-        if ( rec->unk_0->unk_26.vx > 192 ) {
-            rec->unk_0->unk_26.vx = 192;
+        if ( rec->unk_0->pos.vx > 192 ) {
+            rec->unk_0->pos.vx = 192;
         }
-        if ( rec->unk_0->unk_26.vy < -152 ) {
-            rec->unk_0->unk_26.vy = -152;
+        if ( rec->unk_0->pos.vy < -152 ) {
+            rec->unk_0->pos.vy = -152;
         }
-        if ( rec->unk_0->unk_26.vy > 152 ) {
-            rec->unk_0->unk_26.vy = 152;
+        if ( rec->unk_0->pos.vy > 152 ) {
+            rec->unk_0->pos.vy = 152;
         }
         anim = rec->unk_0;
-        entry = &anim->unk_0[anim->unk_14];
-        if ( anim->unk_18 == 1 && anim->unk_1A + 1 == entry->unk_0 ) {
+        entry = &anim->entries[anim->entry];
+        if ( anim->hold == 1 && anim->frame + 1 == entry->count ) {
             rec->unk_1E = 1;
             rec->unk_0 = NULL;
         }
@@ -486,8 +486,8 @@ no animation) once the animation has played its entry to the end
 void func_8015EB00( unk800D2D38_t *rec )
 {
     UnkActor_8003ADE8 *actor;
-    unkActorAnim_t *anim;
-    unkActorAnimEntry_t *entry;
+    fldAnim_t *anim;
+    fldAnimEntry_t *entry;
 
     if ( D_8015F634->unk_10 & 0xE0000004 ) {
         return;
@@ -496,30 +496,30 @@ void func_8015EB00( unk800D2D38_t *rec )
         if ( --rec->unk_1E == 0 ) {
             actor = &D_8015F634->unk_2C[rec->unk_C];
             rec->unk_0 = &D_80160950[rec->unk_1C];
-            rec->unk_0->unk_16 = 0x1000;
-            rec->unk_0->unk_10 = 602;
-            rec->unk_0->unk_14 = 1;
-            rec->unk_0->unk_26.vx = actor->unk_C.unk_26.vx;
-            rec->unk_0->unk_26.vy = actor->unk_C.unk_26.vy - 32;
-            rec->unk_0->unk_26.vz = 0;
-            rec->unk_0->unk_1D = 1;
+            rec->unk_0->flags = 0x1000;
+            rec->unk_0->resId = 602;
+            rec->unk_0->entry = 1;
+            rec->unk_0->pos.vx = actor->unk_C.pos.vx;
+            rec->unk_0->pos.vy = actor->unk_C.pos.vy - 32;
+            rec->unk_0->pos.vz = 0;
+            rec->unk_0->depth = 1;
             rec->unk_14 = D_8015F634->rand() & 0x1F;
             rec->unk_1A = 0;
         }
     } else {
         rec->unk_1A += rec->unk_14;
         if ( rec->unk_18 != 0 ) {
-            rec->unk_0->unk_26.vx += rec->unk_1A >> 6;
+            rec->unk_0->pos.vx += rec->unk_1A >> 6;
         } else {
-            rec->unk_0->unk_26.vx -= rec->unk_1A >> 5;
+            rec->unk_0->pos.vx -= rec->unk_1A >> 5;
         }
         rec->unk_1A &= 0x3F;
-        rec->unk_0->unk_26.vy--;
-        rec->unk_0->unk_26.vx -= D_8015F634->unk_18->unk_410->unk_4;
-        rec->unk_0->unk_26.vy -= D_8015F634->unk_18->unk_410->unk_8;
+        rec->unk_0->pos.vy--;
+        rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->unk_4;
+        rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->unk_8;
         anim = rec->unk_0;
-        entry = &anim->unk_0[anim->unk_14];
-        if ( anim->unk_18 == 1 && anim->unk_1A + 1 == entry->unk_0 ) {
+        entry = &anim->entries[anim->entry];
+        if ( anim->hold == 1 && anim->frame + 1 == entry->count ) {
             rec->unk_1E = 1;
             rec->unk_0 = NULL;
         }
@@ -571,7 +571,7 @@ top (or the record ends, when unk_4 is negative) once it leaves the screen
 */
 void func_8015EECC( unk800D2D38_t *rec )
 {
-    unkActorAnim_t *anim;
+    fldAnim_t *anim;
 
     if ( D_8015F634->unk_10 & 0xE0000004 ) {
         return;
@@ -580,30 +580,30 @@ void func_8015EECC( unk800D2D38_t *rec )
         if ( --rec->unk_1E == 0 ) {
             anim = &D_80160950[rec->unk_18];
             rec->unk_0 = anim;
-            anim->unk_16 = 0x1000;
-            rec->unk_0->unk_1D = 1;
-            rec->unk_0->unk_10 = 400;
-            rec->unk_0->unk_14 = 29;
-            rec->unk_0->unk_26.vx = D_8015F634->rand() % 320 - 320;
-            rec->unk_0->unk_26.vy = ( D_8015F634->rand() & 0x7F ) + 120;
-            rec->unk_0->unk_26.vz = 0;
+            anim->flags = 0x1000;
+            rec->unk_0->depth = 1;
+            rec->unk_0->resId = 400;
+            rec->unk_0->entry = 29;
+            rec->unk_0->pos.vx = D_8015F634->rand() % 320 - 320;
+            rec->unk_0->pos.vy = ( D_8015F634->rand() & 0x7F ) + 120;
+            rec->unk_0->pos.vz = 0;
         }
     } else {
         rec->unk_1A += rec->unk_14;
         rec->unk_1C += rec->unk_16;
-        rec->unk_0->unk_26.vx += rec->unk_1A >> 6;
-        rec->unk_0->unk_26.vy -= rec->unk_1C >> 6;
-        rec->unk_0->unk_26.vx -= D_8015F634->unk_18->unk_410->unk_4;
-        rec->unk_0->unk_26.vy -= D_8015F634->unk_18->unk_410->unk_8;
+        rec->unk_0->pos.vx += rec->unk_1A >> 6;
+        rec->unk_0->pos.vy -= rec->unk_1C >> 6;
+        rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->unk_4;
+        rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->unk_8;
         rec->unk_1A &= 0x3F;
         rec->unk_1C &= 0x3F;
-        if ( rec->unk_0->unk_26.vy < -120 || rec->unk_0->unk_26.vx > 160 ) {
+        if ( rec->unk_0->pos.vy < -120 || rec->unk_0->pos.vx > 160 ) {
             if ( rec->unk_4 < 0 ) {
                 rec->unk_4 = 0;
                 return;
             }
-            rec->unk_0->unk_26.vx = D_8015F634->rand() % 320 - 320;
-            rec->unk_0->unk_26.vy = 104;
+            rec->unk_0->pos.vx = D_8015F634->rand() % 320 - 320;
+            rec->unk_0->pos.vy = 104;
         }
     }
 }

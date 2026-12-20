@@ -31,7 +31,7 @@ extern POLY_FT4             D_8015C980[2][2];   // per buffer: func_8015BF20's t
 // this unit's .data (still asm)
 extern char                 *D_8015C904;    // the word func_8015BCB8 looks for ("Metal Bird")
 extern unk800D2D38_t D_8015CA20[32];    // the records main runs the program for (the map descriptor points here)
-extern unkActorAnim_t       D_8015CE20[32]; // per record: the animation of func_8015C334's sparks
+extern fldAnim_t            D_8015CE20[32]; // per record: the animation of func_8015C334's sparks
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern DR_MODE              D_8015D428[2];  // per buffer: the draw mode of D_8015C958

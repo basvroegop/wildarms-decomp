@@ -67,13 +67,13 @@ void func_80159D94( s32 n )
         if ( rec->unk_4 == 0 ) {
             rec->unk_4 = n;
             rec->unk_0 = &D_8015A778[i];
-            rec->unk_0->unk_16 = 0x1000;
-            rec->unk_0->unk_1D = 1;
-            rec->unk_0->unk_10 = 400;
-            rec->unk_0->unk_14 = 30;
-            rec->unk_0->unk_26.vx = leader->body.x - layer->scrollX - 160;
-            rec->unk_0->unk_26.vy = leader->body.z - layer->scrollY - 104;
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->flags = 0x1000;
+            rec->unk_0->depth = 1;
+            rec->unk_0->resId = 400;
+            rec->unk_0->entry = 30;
+            rec->unk_0->pos.vx = leader->body.x - layer->scrollX - 160;
+            rec->unk_0->pos.vy = leader->body.z - layer->scrollY - 104;
+            rec->unk_0->pos.vz = 0;
             return;
         }
     }
@@ -88,14 +88,14 @@ func_80159E74
 */
 s32 func_80159E74( unk800D2D38_t *rec )
 {
-    unkActorAnim_t *anim;
-    unkActorAnimEntry_t *entry;
+    fldAnim_t *anim;
+    fldAnimEntry_t *entry;
     s32 done;
 
     anim = rec->unk_0;
     done = 0;
-    entry = &anim->unk_0[anim->unk_14];
-    if ( ( anim->unk_18 == 0 && anim->unk_1A + 1 >= entry->unk_0 ) || anim->unk_18 == 0x8000 ) {
+    entry = &anim->entries[anim->entry];
+    if ( ( anim->hold == 0 && anim->frame + 1 >= entry->count ) || anim->hold == 0x8000 ) {
         done = 1;
     }
     return done;

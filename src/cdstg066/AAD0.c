@@ -257,7 +257,7 @@ void func_8015A020( void )
     for ( i = 0; i < n; i++ ) {
         id = func_80159E58( kind + i );
         D_8015F634->unk_2C[id].unk_90 = hi << 16 | lo;
-        D_8015F634->unk_2C[id].unk_C.unk_16 |= 2;
+        D_8015F634->unk_2C[id].unk_C.flags |= 2;
     }
 }
 
@@ -285,7 +285,7 @@ void func_8015A0D8( void )
     for ( i = 0; i < n; i++ ) {
         id = func_80159E58( kind + i );
         D_8015F634->unk_2C[id].unk_90 = hi << 16 | lo;
-        D_8015F634->unk_2C[id].unk_C.unk_16 &= ~2;
+        D_8015F634->unk_2C[id].unk_C.flags &= ~2;
     }
 }
 

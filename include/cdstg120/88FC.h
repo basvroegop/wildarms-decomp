@@ -33,7 +33,7 @@ extern unkStageSpot_t       *D_801587B8[5]; // the party's spot lists, by script
 extern unk800D2D38_t D_80158800[32];    // the records main runs the program for (the map descriptor points here)
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern unkActorAnim_t       D_80158C00[32]; // the animation records of the records
+extern fldAnim_t            D_80158C00[32]; // the animation records of the records
 extern s16                  D_80159208[31]; // the kept unk_19 of the map's rectangles
 
 #endif /* CDSTG120_88FC_H */

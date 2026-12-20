@@ -605,10 +605,10 @@ typedef struct {
 // of an actor's animation (game_state.h, as 13CAC's Fld_InitAnim opens them)
 typedef struct {
     u_long              *unk_0;         /* a file of func_8006760C (func_80067D60, 55710) */
-    unkActorAnimEntry_t *unk_4;         /* section 0, 16 bytes past the file's header plus the */
-    unkActorAnimRec_t   *unk_8;         /* byte offset in its word 0 (unk_4) .. word 3 */
-    unkActorAnimPart_t  *unk_C;         /* (unk_10) */
-    unkActorAnimCell_t  *unk_10;
+    fldAnimEntry_t *unk_4;         /* section 0, 16 bytes past the file's header plus the */
+    fldAnimFrame_t      *unk_8;         /* byte offset in its word 0 (unk_4) .. word 3 */
+    fldAnimPart_t       *unk_C;         /* (unk_10) */
+    fldAnimCell_t       *unk_10;
     u8                  unk_14;         /* loops left; at 1 it stops (unk_15, unk_16 cleared) */
     u8                  unk_15;
     u8                  unk_16;         /* drawn when set */

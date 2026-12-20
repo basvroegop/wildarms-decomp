@@ -22,7 +22,7 @@ extern unkStageHandler_t    D_8015A3B4[6];  // the handler table main dispatches
 
 // this unit's .data (still asm)
 extern unk800D2D38_t D_8015A418[32];    // the records main runs the program for (the map descriptor points here)
-extern unkActorAnim_t       D_8015A818[32]; // per record: the animation of func_80159E04's
+extern fldAnim_t            D_8015A818[32]; // per record: the animation of func_80159E04's
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern POLY_FT4             D_8015AE20[2][6];   // per buffer: func_80159A84's six quads

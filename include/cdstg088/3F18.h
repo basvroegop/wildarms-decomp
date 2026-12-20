@@ -21,6 +21,6 @@ extern unkStageHandler_t    D_801539E0[4];  // the handler table main dispatches
 
 // this unit's .data (still asm)
 extern unk800D2D38_t        D_80153A30[32]; // the records main runs the program for
-extern unkActorAnim_t       D_80153E30[32]; // per record: the animation of func_8015343C's sparks
+extern fldAnim_t            D_80153E30[32]; // per record: the animation of func_8015343C's sparks
 
 #endif /* CDSTG088_3F18_H */

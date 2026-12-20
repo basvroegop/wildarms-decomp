@@ -239,15 +239,15 @@ void Fld_AddLayers( u_long **ot, s32 buf );
 void Fld_StepViewMotion( void );
 void func_8002B510( void );
 void func_8002B670( void );
-void func_8002B6A4( unkActorAnim_t *rec );
-void Fld_InitAnim( unkActorAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 arg5 );
+void func_8002B6A4( fldAnim_t *rec );
+void Fld_InitAnim( fldAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 arg5 );
 void func_8002B7AC( void );
 s32  func_8002B7E8( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
                     view_t *view );
 s32  func_8002BBAC( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
                     view_t *view );
-void func_8002BE88( unkActorAnim_t *anim, s32 n, s32 dy, s32 project, view_t *view );
-s32  func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, view_t *view );    // 1 when
+void func_8002BE88( fldAnim_t *anim, s32 n, s32 dy, s32 project, view_t *view );
+s32  func_8002C0F8( fldAnim_t *anim, s32 y, s32 id, view_t *view );    // 1 when
                                     // the countdown unk_1C runs out (with unk_18 0x8000), else 0
 void func_8002DAC4( void );
 void func_8002DB64( s32 mode );

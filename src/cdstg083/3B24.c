@@ -362,13 +362,13 @@ void func_80153988( s32 n )
             rec->unk_8 = 0;
             rec->unk_10 = D_801547B0[rec->unk_8].unk_0;
             rec->unk_0 = &D_801553F0[i];
-            rec->unk_0->unk_16 = 0x1002;
-            rec->unk_0->unk_1D = 1;
-            rec->unk_0->unk_10 = 400;
-            rec->unk_0->unk_14 = 11;
-            rec->unk_0->unk_26.vx = 320;
-            rec->unk_0->unk_26.vy = 0;
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->flags = 0x1002;
+            rec->unk_0->depth = 1;
+            rec->unk_0->resId = 400;
+            rec->unk_0->entry = 11;
+            rec->unk_0->pos.vx = 320;
+            rec->unk_0->pos.vy = 0;
+            rec->unk_0->pos.vz = 0;
             return;
         }
     }
@@ -383,14 +383,14 @@ func_80153A4C
 */
 s32 func_80153A4C( unk800D2D38_t *rec )
 {
-    unkActorAnim_t *anim;
-    unkActorAnimEntry_t *entry;
+    fldAnim_t *anim;
+    fldAnimEntry_t *entry;
     s32 done;
 
     anim = rec->unk_0;
     done = 0;
-    entry = &anim->unk_0[anim->unk_14];
-    if ( ( anim->unk_18 == 0 && anim->unk_1A + 1 >= entry->unk_0 ) || anim->unk_18 == 0x8000 ) {
+    entry = &anim->entries[anim->entry];
+    if ( ( anim->hold == 0 && anim->frame + 1 >= entry->count ) || anim->hold == 0x8000 ) {
         done = 1;
     }
     return done;
@@ -411,13 +411,13 @@ void func_80153A9C( unk800D2D38_t *rec )
     switch ( rec->unk_10 ) {
     case 0:
         if ( D_801547B0[rec->unk_8++].unk_2 == 0 ) {
-            rec->unk_0->unk_16 = 0x1002;
+            rec->unk_0->flags = 0x1002;
         } else {
-            rec->unk_0->unk_16 = 0x1003;
+            rec->unk_0->flags = 0x1003;
         }
-        rec->unk_0->unk_1A = -1;
-        rec->unk_0->unk_18 = 0;
-        rec->unk_0->unk_26.vx = 0;
+        rec->unk_0->frame = -1;
+        rec->unk_0->hold = 0;
+        rec->unk_0->pos.vx = 0;
         D_8015F634->unk_4C->unk_6 = 0x40;
         D_8015F634->unk_4C->unk_A = 0x40;
         D_8015F634->unk_4C->unk_E = 0x40;
@@ -441,7 +441,7 @@ void func_80153A9C( unk800D2D38_t *rec )
     default:
         if ( rec->unk_10 < 0 && func_80153A4C( rec ) ) {
             rec->unk_10 = D_801547B0[rec->unk_8].unk_0;
-            rec->unk_0->unk_26.vx = 320;
+            rec->unk_0->pos.vx = 320;
         }
         break;
     }
@@ -473,30 +473,30 @@ void func_80153C70( s32 n )
         if ( rec->unk_4 == 0 ) {
             rec->unk_4 = n + count;
             rec->unk_0 = &D_801553F0[i];
-            rec->unk_0->unk_16 = 0x1002;
-            rec->unk_0->unk_1D = 1;
-            rec->unk_0->unk_10 = 400;
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->flags = 0x1002;
+            rec->unk_0->depth = 1;
+            rec->unk_0->resId = 400;
+            rec->unk_0->pos.vz = 0;
             if ( count == 0 ) {
                 rec->unk_10 = 0;
-                rec->unk_0->unk_14 = 12;
-                rec->unk_0->unk_26.vx = D_8015F634->unk_44->unk_0[0].n;
-                rec->unk_0->unk_26.vy = D_8015F634->unk_44->unk_0[1].n;
+                rec->unk_0->entry = 12;
+                rec->unk_0->pos.vx = D_8015F634->unk_44->unk_0[0].n;
+                rec->unk_0->pos.vy = D_8015F634->unk_44->unk_0[1].n;
             } else {
                 if ( count == 1 ) {
                     rec->unk_8 = D_8015F634->unk_44->unk_0[0].n;
                     rec->unk_C = D_8015F634->unk_44->unk_0[1].n + 32;
                     rec->unk_10 = 22;
-                    rec->unk_0->unk_14 = 15;
-                    rec->unk_0->unk_26.vx = 320;
-                    rec->unk_0->unk_26.vy = 0;
+                    rec->unk_0->entry = 15;
+                    rec->unk_0->pos.vx = 320;
+                    rec->unk_0->pos.vy = 0;
                 } else {
                     rec->unk_8 = D_8015F634->unk_44->unk_0[0].n;
                     rec->unk_C = D_8015F634->unk_44->unk_0[1].n + 64;
                     rec->unk_10 = 22;
-                    rec->unk_0->unk_14 = 20;
-                    rec->unk_0->unk_26.vx = 320;
-                    rec->unk_0->unk_26.vy = 0;
+                    rec->unk_0->entry = 20;
+                    rec->unk_0->pos.vx = 320;
+                    rec->unk_0->pos.vy = 0;
                 }
             }
             count++;
@@ -517,16 +517,16 @@ void func_80153E00( unk800D2D38_t *rec )
     switch ( rec->unk_10 ) {
     case 0:
         if ( func_80153A4C( rec ) ) {
-            rec->unk_0->unk_16 = 0x1002;
-            rec->unk_0->unk_14 = 13;
+            rec->unk_0->flags = 0x1002;
+            rec->unk_0->entry = 13;
             rec->unk_8 = 24;
             rec->unk_10++;
         }
         break;
     case 1:
         if ( --rec->unk_8 == 0 ) {
-            rec->unk_0->unk_16 = 0x1002;
-            rec->unk_0->unk_14 = 16;
+            rec->unk_0->flags = 0x1002;
+            rec->unk_0->entry = 16;
             rec->unk_8 = 24;
             rec->unk_10++;
         }
@@ -551,12 +551,12 @@ record is freed
 void func_80153EE0( unk800D2D38_t *rec )
 {
     if ( rec->unk_10 == 0 ) {
-        rec->unk_0->unk_16 = 0x1002;
-        rec->unk_0->unk_14 = 15;
-        rec->unk_0->unk_26.vx = rec->unk_8;
-        rec->unk_0->unk_26.vy = rec->unk_C;
+        rec->unk_0->flags = 0x1002;
+        rec->unk_0->entry = 15;
+        rec->unk_0->pos.vx = rec->unk_8;
+        rec->unk_0->pos.vy = rec->unk_C;
     } else if ( rec->unk_10 < 0 ) {
-        rec->unk_0->unk_26.vy--;
+        rec->unk_0->pos.vy--;
         if ( func_80153A4C( rec ) ) {
             rec->unk_4 = 0;
         }
@@ -575,12 +575,12 @@ by 3 a frame
 void func_80153F8C( unk800D2D38_t *rec )
 {
     if ( rec->unk_10 == 0 ) {
-        rec->unk_0->unk_16 = 0x1002;
-        rec->unk_0->unk_14 = 20;
-        rec->unk_0->unk_26.vx = rec->unk_8;
-        rec->unk_0->unk_26.vy = rec->unk_C;
+        rec->unk_0->flags = 0x1002;
+        rec->unk_0->entry = 20;
+        rec->unk_0->pos.vx = rec->unk_8;
+        rec->unk_0->pos.vy = rec->unk_C;
     } else if ( rec->unk_10 < 0 ) {
-        rec->unk_0->unk_26.vy -= 3;
+        rec->unk_0->pos.vy -= 3;
         if ( func_80153A4C( rec ) ) {
             rec->unk_4 = 0;
         }
@@ -608,13 +608,13 @@ void func_80154038( s32 n )
             rec->unk_C = 0xC00;
             rec->unk_10 = 810;
             rec->unk_0 = &D_801553F0[i];
-            rec->unk_0->unk_16 = 0x1002;
-            rec->unk_0->unk_1D = 0;
-            rec->unk_0->unk_10 = 400;
-            rec->unk_0->unk_14 = 14;
-            rec->unk_0->unk_26.vx = 0;
-            rec->unk_0->unk_26.vy = 192;
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->flags = 0x1002;
+            rec->unk_0->depth = 0;
+            rec->unk_0->resId = 400;
+            rec->unk_0->entry = 14;
+            rec->unk_0->pos.vx = 0;
+            rec->unk_0->pos.vy = 192;
+            rec->unk_0->pos.vz = 0;
             return;
         }
     }
@@ -631,12 +631,12 @@ that is done the record is freed
 */
 void func_801540F4( unk800D2D38_t *rec )
 {
-    rec->unk_0->unk_26.vy = rec->unk_C / 16;
+    rec->unk_0->pos.vy = rec->unk_C / 16;
     rec->unk_C -= 4;
     if ( --rec->unk_10 == 0 ) {
-        rec->unk_0->unk_16 = 0x1002;
-        rec->unk_0->unk_10 = 400;
-        rec->unk_0->unk_14 = 17;
+        rec->unk_0->flags = 0x1002;
+        rec->unk_0->resId = 400;
+        rec->unk_0->entry = 17;
         D_8015F634->unk_60 = 0x01040009;
     } else if ( rec->unk_10 < 0 && func_80153A4C( rec ) ) {
         rec->unk_4 = 0;
@@ -663,13 +663,13 @@ void func_801541A8( s32 n )
             rec->unk_8 = 0;
             rec->unk_10 = D_801547CC[rec->unk_8].unk_0;
             rec->unk_0 = &D_801553F0[i];
-            rec->unk_0->unk_16 = 0x1002;
-            rec->unk_0->unk_1D = 1;
-            rec->unk_0->unk_10 = 400;
-            rec->unk_0->unk_14 = 18;
-            rec->unk_0->unk_26.vx = 320;
-            rec->unk_0->unk_26.vy = 0;
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->flags = 0x1002;
+            rec->unk_0->depth = 1;
+            rec->unk_0->resId = 400;
+            rec->unk_0->entry = 18;
+            rec->unk_0->pos.vx = 320;
+            rec->unk_0->pos.vy = 0;
+            rec->unk_0->pos.vz = 0;
             return;
         }
     }
@@ -689,19 +689,19 @@ void func_8015426C( unk800D2D38_t *rec )
 {
     if ( rec->unk_10 == 0 ) {
         if ( D_801547CC[rec->unk_8].unk_2 == 0 ) {
-            rec->unk_0->unk_16 = 0x1002;
+            rec->unk_0->flags = 0x1002;
         } else {
-            rec->unk_0->unk_16 = 0x1003;
+            rec->unk_0->flags = 0x1003;
         }
-        rec->unk_0->unk_1A = -1;
-        rec->unk_0->unk_18 = 0;
-        rec->unk_0->unk_26.vx = D_801547CC[rec->unk_8].unk_4 - D_8015F634->unk_1C[0]->scrollX - 160;
-        rec->unk_0->unk_26.vy = D_801547CC[rec->unk_8].unk_6 - D_8015F634->unk_1C[0]->scrollY - 120;
+        rec->unk_0->frame = -1;
+        rec->unk_0->hold = 0;
+        rec->unk_0->pos.vx = D_801547CC[rec->unk_8].unk_4 - D_8015F634->unk_1C[0]->scrollX - 160;
+        rec->unk_0->pos.vy = D_801547CC[rec->unk_8].unk_6 - D_8015F634->unk_1C[0]->scrollY - 120;
         rec->unk_8++;
     } else if ( rec->unk_10 < 0 && func_80153A4C( rec ) ) {
         rec->unk_10 = D_801547CC[rec->unk_8].unk_0;
-        rec->unk_0->unk_26.vx = 320;
-        rec->unk_0->unk_26.vy = 0;
+        rec->unk_0->pos.vx = 320;
+        rec->unk_0->pos.vy = 0;
     }
     rec->unk_10--;
 }

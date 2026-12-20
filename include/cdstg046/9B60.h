@@ -56,7 +56,7 @@ extern SPRT                 D_8015A6F0[2];      // per buffer: its sprite
 extern unk800D2D38_t        D_8015A718[32];     // the records main runs the program for
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern unkActorAnim_t       D_8015AB18[32]; // the animation records of the records
+extern fldAnim_t            D_8015AB18[32]; // the animation records of the records
 extern u8                   D_8015B11A;     // func_80159500's route
 extern u8                   D_8015B11B;     // and its leg
 extern s32                  D_8015B120;     // the screen place of func_80159500's actor (unk_26)

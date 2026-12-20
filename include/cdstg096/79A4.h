@@ -29,6 +29,6 @@ extern s16                  D_80158468[32]; // the actor slots in use (func_8015
 // this unit's .data (still asm)
 extern unk800D2D38_t        D_80157A60[32]; // the records main runs the program for
 extern POLY_FT4             D_801579C0[2][2]; // per buffer: two textured quads (func_80156C9C)
-extern unkActorAnim_t       D_80157E60[32]; // the animation records of the records
+extern fldAnim_t            D_80157E60[32]; // the animation records of the records
 
 #endif /* CDSTG096_79A4_H */

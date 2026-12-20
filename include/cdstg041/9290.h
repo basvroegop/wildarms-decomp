@@ -36,7 +36,7 @@ extern s16                  D_801597A0[3];  // the unk_10 of its records
 extern unk800D2D38_t D_80159810[32];    // the records main runs the program for (the map descriptor points here)
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern unkActorAnim_t       D_80159C10[32]; // the animation records of the records
+extern fldAnim_t            D_80159C10[32]; // the animation records of the records
 extern s32                  D_8015A214;     // cleared by func_80158A8C
 extern s32                  D_8015A218;     // -64 from func_80158A8C
 extern DR_MODE              D_8015A228[2];      // per buffer: func_801583E8's draw mode

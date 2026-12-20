@@ -262,66 +262,74 @@ typedef struct {
     s32     unk_0[3];
 } unkParty_t;
 
-/* one entry of an actor's animation table (placeholder names, R7) */
+/* one entry of an animation's table (invented names, R7) */
 typedef struct {
-    u16     unk_0;                  // frames
-    u16     unk_2;                  // its first record in section 1 (Fld_SetActorAnim)
-} unkActorAnimEntry_t;
+    u16     count;                  // frames
+    u16     first;                  // its first frame in section 1 (Fld_SetActorAnim)
+} fldAnimEntry_t;
 
-/* one 4-byte record of section 1 of an actor's animation (placeholder names, R7) */
+/* one frame of an animation, a 4-byte record of section 1 (invented names, R7) */
 typedef struct {
-    u16     unk_0;                  // copied to unkActorAnim_t.unk_18 (Fld_SetActorAnim)
-    u16     unk_2;                  // its record in section 2 (Fld_PickLeaderAnim)
-} unkActorAnimRec_t;
+    u16     hold;                   // copied to fldAnim_t.hold (Fld_SetActorAnim)
+    u16     part;                   // its record in section 2 (Fld_PickLeaderAnim)
+} fldAnimFrame_t;
 
-/* one 4-byte record of section 2 of an actor's animation (placeholder names, R7) */
+/* one 4-byte record of section 2 of an animation (invented names, R7) */
 typedef struct {
     u16     unk_0;
-    u16     unk_2;                  // its cell in section 3 (Fld_PickLeaderAnim)
-} unkActorAnimPart_t;
+    u16     cell;                   // its cell in section 3 (Fld_PickLeaderAnim)
+} fldAnimPart_t;
 
-/* one 0x1A-byte cell of section 3 of an actor's animation (placeholder names, R7) */
+/* one 0x1A-byte cell of section 3 of an animation: a quad of the sprite sheet (invented names,
+   R7) */
 typedef struct {
-    u8      unk_0;                  // x in the sheet: / 24 the column (Fld_PickLeaderAnim); the u
-    u8      unk_1;                  // bits 5..7: the row; the v
-    u16     unk_2;                  // the clut (func_8002C0F8)
-    u8      unk_4;                  // width and height in the sheet
-    u8      unk_5;
-    u16     unk_6;                  // the tpage
-    DVECTOR unk_8[4];               // the quad's corners around the anchor
-    u8      unk_18;                 // flags: 2 semi-transparent
+    u8      u;                      // x in the sheet: / 24 the column (Fld_PickLeaderAnim); the u
+    u8      v;                      // bits 5..7: the row; the v
+    u16     clut;                   // the clut (func_8002C0F8)
+    u8      w;                      // width and height in the sheet
+    u8      h;
+    u16     tpage;                  // the tpage
+    DVECTOR corners[4];             // the quad's corners around the anchor
+    u8      flags;                  // 2 semi-transparent
     u8      unk_19;
-} unkActorAnimCell_t;
+} fldAnimCell_t;
 
-/* The animation record Fld_InitAnim (13CAC) sets up from a resource of four sections; 281D4's
-   actors hold one at +0xC, the player record D_80132308 at +0x28 (placeholder names, R7) */
+/* An animation (invented names, R7): Fld_InitAnim (13CAC) sets it up from a resource of four
+   sections, func_8002C0F8 steps it and queues its cell as quads; 281D4's actors hold one at
+   +0xC, the player record D_80132308 at +0x28 */
 typedef struct {
-    unkActorAnimEntry_t *unk_0;     // section 0: the animation table
-    unkActorAnimRec_t *unk_4;       // section 1
-    unkActorAnimPart_t *unk_8;      // section 2
-    unkActorAnimCell_t *unk_C;      // section 3
-    s16     unk_10;                 // the resource id
-    s16     unk_12;                 // the base entry (Fld_SetActorAnim: id % 100)
-    s16     unk_14;                 // the entry of unk_0 playing
-    u16     unk_16;                 // flags: bit 0 the direction (Fld_FaceActor), 0x1000 (1EEF4
-                                    // clears it), 0x2000 set up
-    u16     unk_18;                 // 0x8000: stopped
-    s16     unk_1A;                 // the frame
-    u8      unk_1C;
-    u8      unk_1D;
-    u8      unk_1E;                 // colour r, g, b (0x80 by default, func_8003BADC)
-    u8      unk_1F;
-    u8      unk_20;
-    s8      unk_21;                 // 1, -3 (1EEF4's func_80034914..func_80035238); func_8002C0F8
-                                    // reads it signed
+    fldAnimEntry_t  *entries;       // section 0: the animation table
+    fldAnimFrame_t  *frames;        // section 1
+    fldAnimPart_t   *parts;         // section 2
+    fldAnimCell_t   *cells;         // section 3
+    s16     resId;                  // the resource id
+    s16     baseEntry;              // the base entry (Fld_SetActorAnim: id % 100)
+    s16     entry;                  // the entry of unk_0 playing
+    u16     flags;                  // bit 0 the direction (Fld_FaceActor), 0x2 drawn through the
+                                    // GTE while the view moves, 0x4 in waving strips, 0x1000
+                                    // (1EEF4 clears it), 0x2000 set up and in view
+                                    // (Fld_UpdateActors), 0x4000 / 0x8000 drawn again in
+                                    // D_8012D288 window 0 / 1 (func_8002C0F8)
+    u16     hold;                   // frames left of the frame; 0x8000: stopped
+    s16     frame;                  // the frame of the entry
+    u8      loops;                  // counted down at each stop; func_8002C0F8 returns 1 at 0
+    u8      depth;                  // its D_800E1140 record, depth / 2 (odd: 0x200 deeper)
+    u8      r;                      // colour r, g, b (0x80 by default, func_8003BADC)
+    u8      g;
+    u8      b;
+    s8      wave;                   // 1, -3 (1EEF4's func_80034914..func_80035238): flag 0x4's
+                                    // strips are rows (>= 0) or columns, |wave| pixels each;
+                                    // func_8002C0F8 reads it signed
     s16     unk_22;
     s16     unk_24;
-    SVECTOR unk_26;                 // vx, vy: x and y offsets of the draw area (func_8002E9D8;
-                                    // func_8004C454; Fld_ScrollView); vz copied with them
+    SVECTOR pos;                    // vx, vy: where it is drawn, from the screen's centre
+                                    // (Fld_PlaceAnim: the place less the scroll and half the view,
+                                    // scaled; func_8002E9D8; func_8004C454; Fld_ScrollView); vz
+                                    // copied with them
                                     // (Fld_DrawActors); cdstg041's func_80159394 passes the
                                     // whole vector by value
     u8      unk_2E[0x2];
-} unkActorAnim_t;
+} fldAnim_t;
 
 // An actor's body (281D4's actors at +0x3C, the character records at D_80133DD8.unk_E4 at +0;
 // invented names, R7): its place in the world, in pixels (16 to a tile; x and z on the ground,
@@ -462,7 +470,7 @@ typedef struct {
     s32                 unk_1C;     // and the one before it (func_80043024)
     s32                 unk_20;     // the tile it stands on (Fld_RunPlayer)
     fldLayer_t          *unk_24;    // the layer record of the map (Fld_PlaceLayer, func_8002F42C)
-    unkActorAnim_t      unk_28;
+    fldAnim_t           unk_28;
     unk801341E8Dash_t   unk_58;
     unk801341E8Lift_t   unk_60;
     unk801341E8Knock_t  unk_74;
@@ -842,7 +850,7 @@ typedef struct {
 // D_800D2D38 from the map's pointer table), run by the map's exec (func_8002FB14,
 // func_8002FD50; placeholder names, R7)
 typedef struct {
-    unkActorAnim_t  *unk_0;         // its animation, set up again while flag 0x1000 is set
+    fldAnim_t       *unk_0;         // its animation, set up again while flag 0x1000 is set
     s32             unk_4;          // an id; < 0 while off (func_8002FB14)
     s32             unk_8;          // the rest is the map program's (BIN\CDSTG.BIN): the
     s32             unk_C;          // widths of its 127 programs' accesses agree
@@ -1022,7 +1030,7 @@ extern s16              D_800D2D9C[3];
 // it up with Fld_InitAnim (13CAC), and func_80034E3C fades its colour unk_1E..unk_20 down to 3
 // or 4 and back up to 0x80. The asm still reaches unk_16, unk_1D..unk_20, unk_26 and unk_28 as
 // D_800E1126, D_800E112D..D_800E1130, D_800E1136 and D_800E1138
-extern unkActorAnim_t   D_800E1110;
+extern fldAnim_t        D_800E1110;
 
 // The lead block (unk80011420_t). Owner open (AGENTS.md, decision J): a data-only object linked
 // before 10770 (reading A) or 10770.c's first const datum (reading B); it is .rodata, so a C

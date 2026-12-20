@@ -3498,8 +3498,8 @@ s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
     fldPlace_t          *leader;
     unk801341E8Act_t    *act;
     UnkActor_8003ADE8   *actor;
-    unkActorAnim_t      *anim;
-    unkActorAnimEntry_t *entry;
+    fldAnim_t           *anim;
+    fldAnimEntry_t *entry;
     s32                 x;
     s32                 z;
     s32                 i;
@@ -3545,7 +3545,7 @@ s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
                                            actor->unk_3C.z + actor->unk_3C.centreZ, z,
                                            actor->unk_3C.y, -1, actor->unk_3C.layer, i );
                         if ( n >= 0 ) {
-                            func_8003E3A8( n )->unk_0.unk_1C = 3;
+                            func_8003E3A8( n )->unk_0.loops = 3;
                         }
                     }
                     func_800641E0( 0x28 );
@@ -3579,8 +3579,8 @@ s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
                         break;
                     }
                     anim = &func_8003E3A8( n )->unk_0;
-                    anim->unk_1E = anim->unk_1F = anim->unk_20 = 0x40 - i * 8;
-                    anim->unk_1C = 0;
+                    anim->r = anim->g = anim->b = 0x40 - i * 8;
+                    anim->loops = 0;
                 }
                 act->unk_0 = -2;
             }
@@ -3636,7 +3636,7 @@ s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
                 anim = &func_8003E3A8( n )->unk_0;
                 c = 0x80 - i * 32;
                 i++;
-                anim->unk_1E = anim->unk_1F = anim->unk_20 = c;
+                anim->r = anim->g = anim->b = c;
             }
         }
         break;
@@ -3686,7 +3686,7 @@ s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
             z = game->unk_408->body.z;
             func_8003E3A8( Fld_SpawnEffect( 0xE, 0x25A, ( rand() & 1 ) | 0x2C, x, z,
                                           leader->body.y - 0x200, -1, leader->body.layer,
-                                          -1 ) )->unk_0.unk_1C = 0;
+                                          -1 ) )->unk_0.loops = 0;
         }
         break;
     case 8:
@@ -3740,7 +3740,7 @@ s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
             anim = &func_8003E3A8( Fld_SpawnEffect( 1, 0x25A, 0x2F, x, z - 4, leader->body.y,
                                                   -1, leader->body.layer, -1 ) )->unk_0;
             touched = 1;
-            anim->unk_16 |= 2;
+            anim->flags |= 2;
             act->unk_0 = 1;
         }
         break;
@@ -3774,9 +3774,9 @@ s32 func_8004AB98( unkGame_t *game, s32 v, s32 *p )
         break;
     case 2:
         anim = &game->unk_410->unk_28;
-        entry = &anim->unk_0[anim->unk_14];
-        if ( ( anim->unk_18 == 0 && anim->unk_1A + 1 >= entry->unk_0 && anim->unk_1C == 1 )
-             || anim->unk_18 >= 0x7000 ) {
+        entry = &anim->entries[anim->entry];
+        if ( ( anim->hold == 0 && anim->frame + 1 >= entry->count && anim->loops == 1 )
+             || anim->hold >= 0x7000 ) {
             act->unk_0 = 0;
             if ( act->unk_2 == 7 ) {
                 func_800641C0( 0x20011, D_800D2FD8 );
@@ -4145,7 +4145,7 @@ s32 func_8004C454( void )
     switch ( *D_8012D108.unk_0++ ) {
     case 0:
         D_800D2FB8 = 0;
-        D_800D2F90 = D_80133DD8.unk_410->unk_28.unk_26.vy >= 19 ? &D_800C85A4[1] : &D_800C85A4[0];
+        D_800D2F90 = D_80133DD8.unk_410->unk_28.pos.vy >= 19 ? &D_800C85A4[1] : &D_800C85A4[0];
         break;
     case 1:
     case 2:
@@ -6255,9 +6255,9 @@ s32 func_80050464( s32 pad )
                             func_800502E0( abs( pl->unk_0 ) % 24 / 6 + 3 );
                         }
                         pl->unk_F4 = 0;
-                        pl->unk_28.unk_16 &= ~4;
+                        pl->unk_28.flags &= ~4;
                         func_80040018( 0 );
-                        D_800E1110.unk_1E = D_800E1110.unk_1F = D_800E1110.unk_20 = 0x80;
+                        D_800E1110.r = D_800E1110.g = D_800E1110.b = 0x80;
                     }
                 }
             }

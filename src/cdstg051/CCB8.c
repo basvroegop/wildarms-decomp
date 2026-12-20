@@ -294,13 +294,13 @@ void func_8015C334( unk800D2D38_t *rec )
                 spark->unk_C = rec->unk_C - ( 32 - D_8015F634->rand() % 64 );
                 spark->unk_10 = 0;
                 spark->unk_0 = &D_8015CE20[i];
-                spark->unk_0->unk_16 = 0x1000;
-                spark->unk_0->unk_1D = 0;
-                spark->unk_0->unk_10 = 400;
-                spark->unk_0->unk_14 = ( D_8015F634->rand() & 1 ) + 36;
-                spark->unk_0->unk_26.vx = spark->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
-                spark->unk_0->unk_26.vy = spark->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
-                spark->unk_0->unk_26.vz = 0;
+                spark->unk_0->flags = 0x1000;
+                spark->unk_0->depth = 0;
+                spark->unk_0->resId = 400;
+                spark->unk_0->entry = ( D_8015F634->rand() & 1 ) + 36;
+                spark->unk_0->pos.vx = spark->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
+                spark->unk_0->pos.vy = spark->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
+                spark->unk_0->pos.vz = 0;
                 break;
             }
         }
@@ -319,8 +319,8 @@ record 0's unk_C / unk_10 and the half screen (160, 120); the record goes off af
 void func_8015C540( unk800D2D38_t *rec )
 {
     rec->unk_C--;
-    rec->unk_0->unk_26.vx = rec->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
-    rec->unk_0->unk_26.vy = rec->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
+    rec->unk_0->pos.vx = rec->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
+    rec->unk_0->pos.vy = rec->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
     if ( ++rec->unk_10 >= 40 ) {
         rec->unk_4 = 0;
     }

@@ -26,7 +26,7 @@ extern SPRT                 D_80155058[2];  // per buffer: func_801540C4's band
 extern DR_TWIN              D_80155080[2][2];   // per buffer: the band's texture windows
 extern SPRT                 D_801550B0[2][240]; // per buffer: one sprite per screen line
 extern unk800D2D38_t        D_80157630[32]; // the records main runs the program for
-extern unkActorAnim_t       D_80157A30[32]; // per record: the animation of func_801547EC's
+extern fldAnim_t            D_80157A30[32]; // per record: the animation of func_801547EC's
 extern s32                  D_80158034;     // a wave phase (func_801540C4 clears it)
 extern DR_MODE              D_80158040[2];  // per buffer: the draw mode of D_80155058
 

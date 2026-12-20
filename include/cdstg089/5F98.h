@@ -29,7 +29,7 @@ extern unkStageHandler_t    D_80155EA4[7];  // the handler table main dispatches
 extern unk800D2D38_t D_80155F10[32];    // the records main runs the program for (the map descriptor points here)
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern unkActorAnim_t       D_80156310[32]; // the animation records of the records
+extern fldAnim_t            D_80156310[32]; // the animation records of the records
 extern DR_MODE              D_80156918[2];      // per buffer: func_80154F98's draw mode
 extern SPRT                 D_80156930[2];      // per buffer: its sprite
 extern DR_TWIN              D_80156958[2][2];   // per buffer: the tile's and the page's texture window

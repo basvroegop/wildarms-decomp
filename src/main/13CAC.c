@@ -2747,10 +2747,10 @@ void func_8002B670( void )
 func_8002B6A4
 ================
 */
-void func_8002B6A4( unkActorAnim_t *rec )
+void func_8002B6A4( fldAnim_t *rec )
 {
-    rec->unk_1A = -1;
-    rec->unk_18 = 0;
+    rec->frame = -1;
+    rec->hold = 0;
 }
 
 /*
@@ -2761,21 +2761,21 @@ Sets rec up from resource id: the four sections (none while arg2 < 0), flags wit
 arg3 and 0x2000 set
 ================
 */
-void Fld_InitAnim( unkActorAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 arg5 )
+void Fld_InitAnim( fldAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 arg5 )
 {
     unkRes4_t *res;
 
     res = func_80025208( id );
     func_8002B6A4( rec );
-    rec->unk_10 = id;
-    rec->unk_14 = arg2;
-    rec->unk_16 = ( flags & ~1 ) | arg3 | 0x2000;
-    rec->unk_1C = arg5;
+    rec->resId = id;
+    rec->entry = arg2;
+    rec->flags = ( flags & ~1 ) | arg3 | 0x2000;
+    rec->loops = arg5;
     if ( res != NULL && arg2 >= 0 ) {
-        rec->unk_0 = (unkActorAnimEntry_t *)&res->unk_10[res->unk_0[0]];
-        rec->unk_4 = (unkActorAnimRec_t *)&res->unk_10[res->unk_0[1]];
-        rec->unk_8 = (unkActorAnimPart_t *)&res->unk_10[res->unk_0[2]];
-        rec->unk_C = (unkActorAnimCell_t *)&res->unk_10[res->unk_0[3]];
+        rec->entries = (fldAnimEntry_t *)&res->unk_10[res->unk_0[0]];
+        rec->frames = (fldAnimFrame_t *)&res->unk_10[res->unk_0[1]];
+        rec->parts = (fldAnimPart_t *)&res->unk_10[res->unk_0[2]];
+        rec->cells = (fldAnimCell_t *)&res->unk_10[res->unk_0[3]];
     }
 }
 
@@ -2959,7 +2959,7 @@ D_800E1140[n / 2], placed by func_8002B7E8 at the anim's offsets; its depth goes
 for odd n
 ================
 */
-void func_8002BE88( unkActorAnim_t *anim, s32 n, s32 dy, s32 project, view_t *view )
+void func_8002BE88( fldAnim_t *anim, s32 n, s32 dy, s32 project, view_t *view )
 {
     unk800E1140_t *list;
     POLY_FT4 *p;
@@ -2971,22 +2971,22 @@ void func_8002BE88( unkActorAnim_t *anim, s32 n, s32 dy, s32 project, view_t *vi
     s16 u;
     s16 v;
 
-    if ( anim->unk_16 & 0x2000 ) {
+    if ( anim->flags & 0x2000 ) {
         list = &D_800E1140[n / 2];
         odd = n % 2;
         i = list->unk_0;
-        x = anim->unk_26.vx;
-        y = anim->unk_26.vy;
+        x = anim->pos.vx;
+        y = anim->pos.vy;
         p = &list->unk_4[i].unk_0[D_80104F00.unk_8];
         z = &list->unk_5004[i];
         setcode( p, 0x2C );
         setRGB0( p, D_8011FB28.unk_6, D_8011FB28.unk_A, D_8011FB28.unk_E );
         p->tpage = GetTPage( 0, 0, 0x340, 0x100 );
-        p->clut = GetClut( D_80011C3C[anim->unk_14]->unk_0 * 16, 0x1F3 );
-        u = anim->unk_14 % 20 * 12;
+        p->clut = GetClut( D_80011C3C[anim->entry]->unk_0 * 16, 0x1F3 );
+        u = anim->entry % 20 * 12;
         p->u0 = p->u2 = u;
         p->u1 = p->u3 = u + 12;
-        v = anim->unk_14 / 20 * 12;
+        v = anim->entry / 20 * 12;
         p->v0 = p->v1 = v;
         p->v2 = p->v3 = v + 12;
         *z = func_8002B7E8( p, D_800C7714, x, y, 0, dy, project, view );
@@ -3009,7 +3009,7 @@ moving view goes through the GTE; flag 4 cuts the cell into 1-pixel strips (rows
 D_800D2CA0 instead. Returns 1 when unk_1C runs out (with unk_18 0x8000)
 ================
 */
-s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, view_t *view )
+s32 func_8002C0F8( fldAnim_t *anim, s32 y, s32 id, view_t *view )
 {
     s32                 amp;
     s32                 count;
@@ -3017,10 +3017,10 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, view_t *view )
     s32                 pass;
     s32                 half;
     s32                 orig;
-    unkActorAnimRec_t   *rec;
-    unkActorAnimPart_t  *part;
-    unkActorAnimCell_t  *cell;
-    unkActorAnimCell_t  *cell0;
+    fldAnimFrame_t      *rec;
+    fldAnimPart_t       *part;
+    fldAnimCell_t       *cell;
+    fldAnimCell_t       *cell0;
     unk800E1140_t       *list;
     unk800E1140Entry_t  *entry;
     s16                 project;
@@ -3039,7 +3039,7 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, view_t *view )
     s16                 yy;
     s16                 z;
     u16                 flags;
-    unkActorAnimEntry_t *e;
+    fldAnimEntry_t *e;
     s32                 *depth;
     s32                 i;
     s32                 j;
@@ -3067,37 +3067,37 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, view_t *view )
          || id != -1 || D_800D2EE8 != 0 ) {
         project = 1;
     }
-    n = anim->unk_1D;
+    n = anim->depth;
     orig = n;
-    if ( anim->unk_10 == 900 ) {
+    if ( anim->resId == 900 ) {
         func_8002BE88( anim, n, y, project, cur );
         return 0;
     }
-    e = &anim->unk_0[anim->unk_14];
-    if ( anim->unk_18 == 0 ) {
-        if ( ++anim->unk_1A >= e->unk_0 ) {
-            anim->unk_1A = 0;
-            if ( anim->unk_1C != 0 && --anim->unk_1C == 0 ) {
+    e = &anim->entries[anim->entry];
+    if ( anim->hold == 0 ) {
+        if ( ++anim->frame >= e->count ) {
+            anim->frame = 0;
+            if ( anim->loops != 0 && --anim->loops == 0 ) {
                 return 1;
             }
         }
-        rec = &anim->unk_4[e->unk_2 + anim->unk_1A];
-        if ( rec->unk_2 != 0xFFFF ) {
-            part = &anim->unk_8[rec->unk_2];
-            cell = &anim->unk_C[part->unk_2];
+        rec = &anim->frames[e->first + anim->frame];
+        if ( rec->part != 0xFFFF ) {
+            part = &anim->parts[rec->part];
+            cell = &anim->cells[part->cell];
         }
-        anim->unk_18 = rec->unk_0;
+        anim->hold = rec->hold;
     } else {
-        rec = &anim->unk_4[e->unk_2 + anim->unk_1A];
-        if ( rec->unk_2 != 0xFFFF ) {
-            part = &anim->unk_8[rec->unk_2];
-            cell = &anim->unk_C[part->unk_2];
+        rec = &anim->frames[e->first + anim->frame];
+        if ( rec->part != 0xFFFF ) {
+            part = &anim->parts[rec->part];
+            cell = &anim->cells[part->cell];
         }
     }
-    x = anim->unk_26.vx;
-    yy = anim->unk_26.vy;
-    z = anim->unk_26.vz;
-    flags = anim->unk_16;
+    x = anim->pos.vx;
+    yy = anim->pos.vy;
+    z = anim->pos.vz;
+    flags = anim->flags;
     f2 = flags & 2;
     f1 = flags & 1;
     f8 = flags & 8;
@@ -3108,11 +3108,11 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, view_t *view )
     f800 = flags & 0x800;
     for ( pass = 0; pass < 3; pass++ ) {
         if ( pass == 1 ) {
-            if ( !( anim->unk_16 & 0x4000 ) ) {
+            if ( !( anim->flags & 0x4000 ) ) {
                 continue;
             }
         } else if ( pass == 2 ) {
-            if ( !( anim->unk_16 & 0x8000 ) ) {
+            if ( !( anim->flags & 0x8000 ) ) {
                 continue;
             }
         }
@@ -3122,14 +3122,14 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, view_t *view )
             w = &D_8012D288[pass - 1];
             x = w->unk_C;
             yy = w->unk_E;
-            z = anim->unk_26.vz;
+            z = anim->pos.vz;
             if ( orig & 1 ) {
                 n = 3;
             }
             project = 0;
         } else {
             cell0 = cell;
-            if ( !( anim->unk_16 & 0x2000 ) ) {
+            if ( !( anim->flags & 0x2000 ) ) {
                 continue;
             }
         }
@@ -3151,14 +3151,14 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, view_t *view )
             }
             sy = 0x1000;
         }
-        if ( rec->unk_2 == 0xFFFF ) {
+        if ( rec->part == 0xFFFF ) {
             count = 0;
         } else if ( ( flags & 4 ) ) {
-            dir = abs( anim->unk_21 );
-            if ( anim->unk_21 >= 0 ) {
-                count = cell->unk_5;
+            dir = abs( anim->wave );
+            if ( anim->wave >= 0 ) {
+                count = cell->h;
             } else {
-                count = cell->unk_4;
+                count = cell->w;
             }
             amp = anim->unk_24 <= anim->unk_22 / 3 ? anim->unk_24 : anim->unk_22 / 3;
             if ( anim == &D_80133DD8.unk_410->unk_28 && D_80133DD8.unk_410->unk_F4 == 2 ) {
@@ -3169,7 +3169,7 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, view_t *view )
         }
         for ( i = 0; i < count; i++, entry++, depth++ ) {
             poly = &entry->unk_0[D_80104F00.unk_8];
-            if ( ( cell->unk_18 & 2 ) || ( flags & 0x10 ) ) {
+            if ( ( cell->flags & 2 ) || ( flags & 0x10 ) ) {
                 setcode( poly, 0x2E );
             } else {
                 setcode( poly, 0x2C );
@@ -3177,11 +3177,11 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, view_t *view )
             if ( f800 ) {
                 poly->r0 = poly->g0 = poly->b0 = 0x50;
             } else if ( f8 ) {
-                setRGB0( poly, anim->unk_1E, anim->unk_1F, anim->unk_20 );
+                setRGB0( poly, anim->r, anim->g, anim->b );
             } else {
                 setRGB0( poly, D_8011FB28.unk_6, D_8011FB28.unk_A, D_8011FB28.unk_E );
             }
-            if ( anim->unk_10 >= 104 && anim->unk_10 <= 106 ) {
+            if ( anim->resId >= 104 && anim->resId <= 106 ) {
                 if ( ( flags & 0x10 ) ) {
                     poly->tpage = GetTPage( 1, 1, 0x140, 0x100 );
                 } else {
@@ -3189,38 +3189,38 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, view_t *view )
                 }
                 poly->clut = GetClut( 0, 0x1EB );
                 poly->u0 = poly->u2 = 0;
-                poly->u1 = poly->u3 = cell->unk_4;
+                poly->u1 = poly->u3 = cell->w;
                 poly->v0 = poly->v1 = 0;
-                poly->v2 = poly->v3 = cell->unk_5;
+                poly->v2 = poly->v3 = cell->h;
             } else {
                 if ( ( flags & 0x10 ) ) {
-                    poly->tpage = ( cell->unk_6 & ~0x60 ) | 0x20;
+                    poly->tpage = ( cell->tpage & ~0x60 ) | 0x20;
                 } else {
-                    poly->tpage = cell->unk_6;
+                    poly->tpage = cell->tpage;
                 }
-                poly->clut = cell->unk_2;
-                poly->u0 = poly->u2 = cell->unk_0;
-                poly->u1 = poly->u3 = cell->unk_0 + cell->unk_4;
-                poly->v0 = poly->v1 = cell->unk_1;
-                poly->v2 = poly->v3 = cell->unk_1 + cell->unk_5;
+                poly->clut = cell->clut;
+                poly->u0 = poly->u2 = cell->u;
+                poly->u1 = poly->u3 = cell->u + cell->w;
+                poly->v0 = poly->v1 = cell->v;
+                poly->v2 = poly->v3 = cell->v + cell->h;
             }
-            c0 = &cell->unk_8[0];
-            c1 = &cell->unk_8[1];
-            c2 = &cell->unk_8[2];
-            c3 = &cell->unk_8[3];
+            c0 = &cell->corners[0];
+            c1 = &cell->corners[1];
+            c2 = &cell->corners[2];
+            c3 = &cell->corners[3];
             if ( f2 && project ) {
                 Gfx_SetViewOwnScale( cur );
-                sv[0].vx = x + ( ( cell->unk_8[0].vx * sx ) >> 12 );
-                sv[1].vx = x + ( ( cell->unk_8[1].vx * sx ) >> 12 );
-                sv[2].vx = x + ( ( cell->unk_8[2].vx * sx ) >> 12 );
-                sv[0].vy = yy + ( ( cell->unk_8[0].vy * sy ) >> 12 );
-                sv[1].vy = yy + ( ( cell->unk_8[1].vy * sy ) >> 12 );
-                sv[2].vy = yy + ( ( cell->unk_8[2].vy * sy ) >> 12 );
+                sv[0].vx = x + ( ( cell->corners[0].vx * sx ) >> 12 );
+                sv[1].vx = x + ( ( cell->corners[1].vx * sx ) >> 12 );
+                sv[2].vx = x + ( ( cell->corners[2].vx * sx ) >> 12 );
+                sv[0].vy = yy + ( ( cell->corners[0].vy * sy ) >> 12 );
+                sv[1].vy = yy + ( ( cell->corners[1].vy * sy ) >> 12 );
+                sv[2].vy = yy + ( ( cell->corners[2].vy * sy ) >> 12 );
                 sv[0].vz = sv[1].vz = sv[2].vz = y;
                 gte_ldv3( &sv[0], &sv[1], &sv[2] );
                 gte_rtpt();
-                sv[3].vx = x + ( ( cell->unk_8[3].vx * sx ) >> 12 );
-                sv[3].vy = yy + ( ( cell->unk_8[3].vy * sy ) >> 12 );
+                sv[3].vx = x + ( ( cell->corners[3].vx * sx ) >> 12 );
+                sv[3].vy = yy + ( ( cell->corners[3].vy * sy ) >> 12 );
                 sv[3].vz = y;
                 gte_stsxy3_ft4( poly );
                 gte_ldv0( &sv[3] );
@@ -3361,11 +3361,11 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, view_t *view )
             }
         }
     }
-    if ( anim->unk_18 == 0x8000 && anim->unk_1C != 0 && --anim->unk_1C == 0 ) {
+    if ( anim->hold == 0x8000 && anim->loops != 0 && --anim->loops == 0 ) {
         return 1;
     }
-    if ( anim->unk_18 != 0 && anim->unk_18 != 0x8000 ) {
-        anim->unk_18--;
+    if ( anim->hold != 0 && anim->hold != 0x8000 ) {
+        anim->hold--;
     }
     return 0;
 }
@@ -3725,8 +3725,8 @@ void func_8002E9D8( u_long *ot, s32 i )
     w = D_80120340.unk_4;
     h = D_80120340.unk_8;
     if ( D_80120340.unk_0 != 0 && !( D_800D2C50 & 0x40000000 ) ) {
-        setRECT( win, x + ( D_80133DD8.unk_410->unk_28.unk_26.vx + sw / 2 ) - w / 2,
-                 y + ( D_80133DD8.unk_410->unk_28.unk_26.vy - 16 + sh / 2 ) - h / 2, w, h );
+        setRECT( win, x + ( D_80133DD8.unk_410->unk_28.pos.vx + sw / 2 ) - w / 2,
+                 y + ( D_80133DD8.unk_410->unk_28.pos.vy - 16 + sh / 2 ) - h / 2, w, h );
         func_8002E8C0( win );
         SetDrawArea( &D_80120268[i], win );
     } else {
@@ -3788,8 +3788,8 @@ void func_8002EC48( u_long *ot, s32 buf )
         sprt->v0 = 0xF4;
         sprt->h = 12;
         sprt->w = D_800D2EBC;
-        sprt->x0 = D_80134268.screenX + ( pl->unk_28.unk_26.vx + D_800D3064 / 2 - D_800D2EBC / 2 );
-        sprt->y0 = D_80134268.screenY + ( pl->unk_28.unk_26.vy + D_800D3066 / 2 + 12 )
+        sprt->x0 = D_80134268.screenX + ( pl->unk_28.pos.vx + D_800D3064 / 2 - D_800D2EBC / 2 );
+        sprt->y0 = D_80134268.screenY + ( pl->unk_28.pos.vy + D_800D3066 / 2 + 12 )
                    - D_800D2E9C / 2;
         sprt->clut = GetClut( 0x3C0, 0x10F );
         addPrim( ot, sprt );

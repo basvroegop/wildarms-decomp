@@ -43,7 +43,7 @@ extern s32              D_80117A34;         // ground attribute 0x40000 under th
 #ifndef D_80117A38_AS_ARRAY
 extern s32              D_80117A38;         // frame and the one before (func_800329B8)
 #endif
-extern unkActorAnim_t   D_800E05C0;         // set up like D_800E1110 (Fld_Init)
+extern fldAnim_t        D_800E05C0;         // set up like D_800E1110 (Fld_Init)
 extern s32              D_80104CC0[24];     // also 13CAC
 extern s32              D_80106460[24];     // also 13CAC
 extern s32              D_8010E150;         // set to -1 by Fld_SetLeader (also 33EE8)
@@ -115,11 +115,11 @@ void func_80034048( unkGame_t *game );
 s32  func_8003406C( unkGame_t *game, s32 v, s32 *p );
 void func_80034074( unkGame_t *game, s16 mode, s16 x, s16 z, s16 vx, s16 vz );
 s32  func_80034104( unkGame_t *game, s32 v, s32 *p );
-void func_80034194( fldBody_t *body, unkActorAnim_t *anim, s32 flag );
-void func_80034214( fldBody_t *body, unkActorAnim_t *anim, s32 mode, s32 flag, u8 r, u8 g,
+void func_80034194( fldBody_t *body, fldAnim_t *anim, s32 flag );
+void func_80034214( fldBody_t *body, fldAnim_t *anim, s32 mode, s32 flag, u8 r, u8 g,
                     u8 b );
-s32  func_80034330( fldBody_t *body, unkActorAnim_t *anim );
-void func_800343C8( fldBody_t *body, unkActorAnim_t *anim );
+s32  func_80034330( fldBody_t *body, fldAnim_t *anim );
+void func_800343C8( fldBody_t *body, fldAnim_t *anim );
 void func_80034530( unkGame_t *game, s32 mode, s32 flag, u8 r, u8 g, u8 b );
 s32  func_80034584( unkGame_t *game );
 s32  func_800345AC( unkGame_t *game, s32 v, s32 *p );

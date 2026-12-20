@@ -99,9 +99,9 @@ void func_8015D6E0( s32 n )
             rec->unk_10 = 128;
             rec->unk_8 = 1;
             actor = func_8015D684( D_8015F634->unk_44->unk_0[9].n );
-            D_8015F634->unk_2C[actor].unk_C.unk_16 |= 8;
-            D_8015F634->unk_2C[actor].unk_C.unk_1E = D_8015F634->unk_2C[actor].unk_C.unk_1F =
-                D_8015F634->unk_2C[actor].unk_C.unk_20 = 128;
+            D_8015F634->unk_2C[actor].unk_C.flags |= 8;
+            D_8015F634->unk_2C[actor].unk_C.r = D_8015F634->unk_2C[actor].unk_C.g =
+                D_8015F634->unk_2C[actor].unk_C.b = 128;
             return;
         }
     }
@@ -130,8 +130,8 @@ void func_8015D7AC( unk800D2D38_t *rec )
         rec->unk_8 = 1;
     }
     actor = func_8015D684( D_8015F634->unk_44->unk_0[9].n );
-    D_8015F634->unk_2C[actor].unk_C.unk_1E = D_8015F634->unk_2C[actor].unk_C.unk_1F =
-        D_8015F634->unk_2C[actor].unk_C.unk_20 = rec->unk_10;
+    D_8015F634->unk_2C[actor].unk_C.r = D_8015F634->unk_2C[actor].unk_C.g =
+        D_8015F634->unk_2C[actor].unk_C.b = rec->unk_10;
     if ( rec->unk_4 < 0 && rec->unk_10 == 128 ) {
         rec->unk_4 = 0;
     }

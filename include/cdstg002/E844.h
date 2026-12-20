@@ -30,7 +30,7 @@ extern u16                  D_8015E7E0[256];   // the colours func_8015E184 load
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern DR_MODE              D_8015E9E0[2];  // per buffer: the draw mode of func_8015DB10's quad
 extern unk800D2D38_t        D_8015E9F8[32]; // the records main runs the program for
-extern unkActorAnim_t       D_8015EDF8[32]; // per record: the animation of func_8015D844's
+extern fldAnim_t            D_8015EDF8[32]; // per record: the animation of func_8015D844's
 extern POLY_G4              D_8015F400[2];  // per buffer: func_8015DB10's quad
 
 #endif /* CDSTG002_E844_H */

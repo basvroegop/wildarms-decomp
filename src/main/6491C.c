@@ -357,7 +357,7 @@ for flag 0x8, else 1, 1) and starts it. Frames held at 0x8000 do not count down
 void func_800761D4( UnkMdl_800761D4 *mdl, s32 buf, s32 pass, s32 flags )
 {
     UnkCtx_80071C48     *ctx;
-    unkActorAnimCell_t  *cell;
+    fldAnimCell_t       *cell;
     POLY_FT4            *p;
     unk800E1140Entry_t  *entry;
     s16                 (*xy)[2];
@@ -371,19 +371,19 @@ void func_800761D4( UnkMdl_800761D4 *mdl, s32 buf, s32 pass, s32 flags )
         } else {
             mdl->unk_0 = func_8006760C( 1, 1 );
         }
-        mdl->unk_4 = (unkActorAnimEntry_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[0] + 16 ) );
-        mdl->unk_8 = (unkActorAnimRec_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[1] + 16 ) );
-        mdl->unk_C = (unkActorAnimPart_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[2] + 16 ) );
-        mdl->unk_10 = (unkActorAnimCell_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[3] + 16 ) );
+        mdl->unk_4 = (fldAnimEntry_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[0] + 16 ) );
+        mdl->unk_8 = (fldAnimFrame_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[1] + 16 ) );
+        mdl->unk_C = (fldAnimPart_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[2] + 16 ) );
+        mdl->unk_10 = (fldAnimCell_t *)( (u8 *)mdl->unk_0 + ( mdl->unk_0[3] + 16 ) );
         mdl->unk_1A = mdl->unk_18;
         mdl->unk_1C = 0;
-        mdl->unk_30 = mdl->unk_4[mdl->unk_18].unk_0;
-        mdl->unk_32 = mdl->unk_4[mdl->unk_18].unk_2;
-        mdl->unk_34 = mdl->unk_8[mdl->unk_32].unk_0;
+        mdl->unk_30 = mdl->unk_4[mdl->unk_18].count;
+        mdl->unk_32 = mdl->unk_4[mdl->unk_18].first;
+        mdl->unk_34 = mdl->unk_8[mdl->unk_32].hold;
         if ( mdl->unk_34 == 0x8000 ) {
             mdl->unk_34 = 0x8000;
         }
-        mdl->unk_36 = mdl->unk_8[mdl->unk_32].unk_2;
+        mdl->unk_36 = mdl->unk_8[mdl->unk_32].part;
         if ( mdl->unk_36 != 0xFFFF ) {
             mdl->unk_38 = mdl->unk_C[mdl->unk_36].unk_0;
         }
@@ -396,21 +396,21 @@ void func_800761D4( UnkMdl_800761D4 *mdl, s32 buf, s32 pass, s32 flags )
                 mdl->unk_32++;
                 mdl->unk_1C++;
             } else {
-                mdl->unk_30 = mdl->unk_4[mdl->unk_18].unk_0;
-                mdl->unk_32 = mdl->unk_4[mdl->unk_18].unk_2;
+                mdl->unk_30 = mdl->unk_4[mdl->unk_18].count;
+                mdl->unk_32 = mdl->unk_4[mdl->unk_18].first;
                 mdl->unk_1C = 0;
                 if ( mdl->unk_14 != 0 && --mdl->unk_14 == 1 ) {
                     mdl->unk_16 = 0;
                     mdl->unk_15 = 0;
                 }
             }
-            mdl->unk_34 = mdl->unk_8[mdl->unk_32].unk_0;
+            mdl->unk_34 = mdl->unk_8[mdl->unk_32].hold;
             if ( mdl->unk_34 == 0x8000 ) {
                 mdl->unk_34 = 0x8000;
             } else {
                 mdl->unk_34--;
             }
-            mdl->unk_36 = mdl->unk_8[mdl->unk_32].unk_2;
+            mdl->unk_36 = mdl->unk_8[mdl->unk_32].part;
             if ( mdl->unk_36 != 0xFFFF ) {
                 mdl->unk_38 = mdl->unk_C[mdl->unk_36].unk_0;
             }
@@ -433,7 +433,7 @@ held:
         return;
     }
     n = mdl->unk_38;
-    mdl->unk_3A = mdl->unk_C[mdl->unk_36].unk_2;
+    mdl->unk_3A = mdl->unk_C[mdl->unk_36].cell;
     while ( --n != -1 ) {
         if ( ctx->unk_5D2C >= 256 ) {
             return;
@@ -445,22 +445,22 @@ held:
             quad = ctx->unk_5D2C;
             entry = &D_800E1140[0].unk_4[quad];
             p = &entry->unk_0[buf];
-            p->tpage = cell->unk_6;
-            p->clut = cell->unk_2;
-            p->code = ( p->code & ~2 ) | cell->unk_18;
+            p->tpage = cell->tpage;
+            p->clut = cell->clut;
+            p->code = ( p->code & ~2 ) | cell->flags;
             xy = ctx->unk_5D30[quad];
-            xy[0][0] = cell->unk_8[0].vx;
-            xy[0][1] = cell->unk_8[0].vy;
-            xy[1][0] = cell->unk_8[1].vx;
-            xy[1][1] = cell->unk_8[1].vy;
-            xy[2][0] = cell->unk_8[2].vx;
-            xy[2][1] = cell->unk_8[2].vy;
-            xy[3][0] = cell->unk_8[3].vx;
-            xy[3][1] = cell->unk_8[3].vy;
-            setUV4( p, cell->unk_0, cell->unk_1,
-                    cell->unk_0 + cell->unk_4, cell->unk_1,
-                    cell->unk_0, cell->unk_1 + cell->unk_5,
-                    cell->unk_0 + cell->unk_4, cell->unk_1 + cell->unk_5 );
+            xy[0][0] = cell->corners[0].vx;
+            xy[0][1] = cell->corners[0].vy;
+            xy[1][0] = cell->corners[1].vx;
+            xy[1][1] = cell->corners[1].vy;
+            xy[2][0] = cell->corners[2].vx;
+            xy[2][1] = cell->corners[2].vy;
+            xy[3][0] = cell->corners[3].vx;
+            xy[3][1] = cell->corners[3].vy;
+            setUV4( p, cell->u, cell->v,
+                    cell->u + cell->w, cell->v,
+                    cell->u, cell->v + cell->h,
+                    cell->u + cell->w, cell->v + cell->h );
             setRGB0( p, 0x80, 0x80, 0x80 );
             mdl->unk_3A++;
             ctx->unk_5D2C++;

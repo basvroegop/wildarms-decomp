@@ -11,7 +11,7 @@
 // used one. They start with an animation record: the handlers pass the record itself to
 // Fld_InitAnim (func_8003E3BC, func_8004039C, func_80040B0C), and a body at +0x30
 typedef struct unk8012DEA8_s {
-    unkActorAnim_t  unk_0;
+    fldAnim_t       unk_0;
     fldPlace_t      unk_30;     // its place, a record like the party's (its unk_28: 1 + the
                                 // actor func_80040D98 hits): Fld_PlaceAnim takes unk_0 as a
                                 // body; unk_0.unk_26 the layer (func_800409CC: the leader's),
@@ -63,7 +63,7 @@ extern s32  D_800D3060;
 extern unk8012DEA8_t D_8012DEA8[40];
 extern s32  D_800D2CE0;
 extern u16  D_800D304A;             // the low half of func_80043024's attribute word
-extern unkActorAnim_t D_800E0590;
+extern fldAnim_t D_800E0590;
 extern s16  D_8012D828[];           // a trail (func_80040C64 fills 16 entries): animation entry,
 extern s16  D_8012D880[];           // direction,
 extern s32  D_8012DAC0[];           // x
@@ -87,7 +87,7 @@ void func_8003FA70( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_80040030( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_8004039C( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_80040C64( unk8012DEA8_t *rec, s32 id, s32 arg2 );
-void Fld_PlaceAnim( unkActorAnim_t *anim, fldBody_t *body, fldLayer_t *layer );
+void Fld_PlaceAnim( fldAnim_t *anim, fldBody_t *body, fldLayer_t *layer );
 void func_80040910( unk8012DEA8_t *rec, s32 id, s32 arg2 );
 void func_800409CC( unk8012DEA8_t *rec );
 void func_80040B0C( unk8012DEA8_t *rec, s32 id, s32 arg2 );

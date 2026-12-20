@@ -72,7 +72,7 @@ void func_8015DD0C( void )
         if ( kind == 0x7E || kind == 0x7F || kind == 0x80 || kind == 0x81 || kind == 0x82
              || kind == 0x83 || kind == 0x84 || kind == 0x85 || kind == 0x86 || kind == 0x97
              || kind == 0x9B || kind == 0x9C ) {
-            actor->unk_C.unk_16 |= 0x400;
+            actor->unk_C.flags |= 0x400;
         }
     }
 }
@@ -184,7 +184,7 @@ void func_8015DF48( void )
     for ( i = 0; i < n; i++ ) {
         id = func_8015DEEC( kind + i );
         D_8015F634->unk_2C[id].unk_90 = hi << 16 | lo;
-        D_8015F634->unk_2C[id].unk_C.unk_16 |= 2;
+        D_8015F634->unk_2C[id].unk_C.flags |= 2;
     }
 }
 

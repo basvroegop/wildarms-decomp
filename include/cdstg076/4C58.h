@@ -82,7 +82,7 @@ extern RECT                 D_80156618[6];  // per kind: its texture area (x, y 
 extern POLY_FT4             D_801566F8[2][128]; // per buffer: the quads of the points D_8015DE90
 extern s16                  D_80158EF8[128];    // the points' order (func_80155D5C: 4 i)
 extern unk800D2D38_t        D_80158FF8[32]; // the records main runs the program for
-extern unkActorAnim_t       D_801593F8[32]; // the animation records of the records
+extern fldAnim_t            D_801593F8[32]; // the animation records of the records
 extern unkStage076Work_t    D_80159A00;     // the work area
 extern s16                  D_8015DC30[128];    // the points' depth when last drawn (func_80155EDC)
 extern s16                  D_8015DD38[128];    // the points drawn this frame, or -1

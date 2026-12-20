@@ -135,7 +135,7 @@ void func_80159BC0( void )
     for ( i = 0; i < n; i++ ) {
         id = func_80159B64( kind + i );
         D_8015F634->unk_2C[id].unk_90 = hi << 16 | lo;
-        D_8015F634->unk_2C[id].unk_C.unk_16 |= 2;
+        D_8015F634->unk_2C[id].unk_C.flags |= 2;
     }
 }
 
@@ -285,12 +285,12 @@ void func_8015A0A8( s32 n, UnkActor_8003ADE8 *actor )
             actor->unk_86 = 0x1000;
             actor->unk_88 = 0x1000;
             actor->unk_8E = 60;
-            actor->unk_C.unk_1E = actor->unk_C.unk_1F = actor->unk_C.unk_20 = 0x80;
+            actor->unk_C.r = actor->unk_C.g = actor->unk_C.b = 0x80;
             actor->unk_84 = 0;
             actor->unk_3C.flags |= 0x90;
-            actor->unk_C.unk_16 |= 0x1000;
-            actor->unk_C.unk_10 = actor->unk_4->unk_6 / 100 + 400;
-            actor->unk_C.unk_14 = actor->unk_4->unk_6 % 100;
+            actor->unk_C.flags |= 0x1000;
+            actor->unk_C.resId = actor->unk_4->unk_6 / 100 + 400;
+            actor->unk_C.entry = actor->unk_4->unk_6 % 100;
             D_8015F634->unk_60 = 0x01040003;
             return;
         }
@@ -344,13 +344,13 @@ void func_8015A450( s32 n )
             rec->unk_4 = n;
             func_8015A34C( rec );
             rec->unk_0 = &D_8015AE38[i];
-            rec->unk_0->unk_16 = 0x1000;
-            rec->unk_0->unk_1D = 3;
-            rec->unk_0->unk_10 = 400;
-            rec->unk_0->unk_14 = 10;
-            rec->unk_0->unk_26.vy = -136;
+            rec->unk_0->flags = 0x1000;
+            rec->unk_0->depth = 3;
+            rec->unk_0->resId = 400;
+            rec->unk_0->entry = 10;
+            rec->unk_0->pos.vy = -136;
             count++;
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->pos.vz = 0;
         }
     }
 }
@@ -377,8 +377,8 @@ void func_8015A570( unk800D2D38_t *rec )
     if ( rec->unk_4 < 0 ) {
         rec->unk_4 = 0;
     }
-    rec->unk_0->unk_26.vx = rec->unk_14 / 16;
-    rec->unk_0->unk_26.vy = rec->unk_16 / 16;
+    rec->unk_0->pos.vx = rec->unk_14 / 16;
+    rec->unk_0->pos.vy = rec->unk_16 / 16;
     rec->unk_14 -= rec->unk_8 - dx;
     rec->unk_16 += rec->unk_8 - dz;
     if ( rec->unk_14 > 0xB00 ) {

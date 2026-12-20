@@ -324,7 +324,7 @@ void func_80159E18( void )
     actor = D_8015F634->unk_2C;
     for ( i = 0; i < n; i++, actor++ ) {
         if ( actor->unk_4->unk_A == 0x76 ) {
-            actor->unk_C.unk_16 |= 0x400;
+            actor->unk_C.flags |= 0x400;
         }
     }
 }

@@ -19,7 +19,7 @@ struct UnkActor_8003ADE8 {
     fldLayer_t              *unk_0;     // the record of its layer pair (Fld_PlaceActor)
     UnkActorDef_800588A4    *unk_4;
     unkActorSpawn_t         *unk_8;
-    unkActorAnim_t          unk_C;
+    fldAnim_t               unk_C;
     fldBody_t               unk_3C;
     s16                     unk_64;
     u8                      unk_66[0x2];
@@ -122,7 +122,7 @@ extern s32  D_800D2D1C;                 // actors in D_80120350
 
 // read only by this unit's C so far (owner open: .bss)
 extern UnkActor_8003ADE8 D_80120350[];
-extern unkActorAnim_t   D_80104610;         // set up by func_8003B964 (resource 602)
+extern fldAnim_t        D_80104610;         // set up by func_8003B964 (resource 602)
 extern view_t           D_80117998;         // the view an actor is drawn with (Fld_DrawActors)
 
 //

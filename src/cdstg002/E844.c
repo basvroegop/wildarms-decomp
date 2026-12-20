@@ -36,11 +36,11 @@ void func_8015D844( s32 n )
             rec->unk_16 = ( D_8015F634->rand() & 0x1F ) + 16;
             rec->unk_1C = 0;
             rec->unk_0 = &D_8015EDF8[i];
-            rec->unk_0->unk_16 = 0x1000;
-            rec->unk_0->unk_1D = 2;
-            rec->unk_0->unk_10 = 400;
-            rec->unk_0->unk_14 = 55;
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->flags = 0x1000;
+            rec->unk_0->depth = 2;
+            rec->unk_0->resId = 400;
+            rec->unk_0->entry = 55;
+            rec->unk_0->pos.vz = 0;
         }
     }
 }
@@ -73,8 +73,8 @@ void func_8015D9E8( unk800D2D38_t *rec )
     rec->unk_1C += rec->unk_16;
     rec->unk_C -= rec->unk_1C >> 4;
     rec->unk_1C &= 0xF;
-    rec->unk_0->unk_26.vx = rec->unk_8 - 160;
-    rec->unk_0->unk_26.vy = rec->unk_C - 120;
+    rec->unk_0->pos.vx = rec->unk_8 - 160;
+    rec->unk_0->pos.vy = rec->unk_C - 120;
     if ( rec->unk_C < -32 ) {
         rec->unk_4 = 0;
     }

@@ -45,13 +45,13 @@ void func_8015F5F8( s32 n )
         if ( rec->unk_4 == 0 ) {
             rec->unk_4 = n;
             rec->unk_0 = &D_80160890[i];
-            rec->unk_0->unk_16 = 0x1000;
-            rec->unk_0->unk_1D = 1;
-            rec->unk_0->unk_10 = 400;
-            rec->unk_0->unk_14 = 26;
-            rec->unk_0->unk_26.vx = leader->body.x - layer->scrollX - 160;
-            rec->unk_0->unk_26.vy = leader->body.z - layer->scrollY - 104;
-            rec->unk_0->unk_26.vz = 0;
+            rec->unk_0->flags = 0x1000;
+            rec->unk_0->depth = 1;
+            rec->unk_0->resId = 400;
+            rec->unk_0->entry = 26;
+            rec->unk_0->pos.vx = leader->body.x - layer->scrollX - 160;
+            rec->unk_0->pos.vy = leader->body.z - layer->scrollY - 104;
+            rec->unk_0->pos.vz = 0;
             return;
         }
     }
@@ -66,14 +66,14 @@ func_8015F6D8
 */
 s32 func_8015F6D8( unk800D2D38_t *rec )
 {
-    unkActorAnim_t *anim;
-    unkActorAnimEntry_t *entry;
+    fldAnim_t *anim;
+    fldAnimEntry_t *entry;
     s32 done;
 
     anim = rec->unk_0;
     done = 0;
-    entry = &anim->unk_0[anim->unk_14];
-    if ( ( anim->unk_18 == 0 && anim->unk_1A + 1 >= entry->unk_0 ) || anim->unk_18 == 0x8000 ) {
+    entry = &anim->entries[anim->entry];
+    if ( ( anim->hold == 0 && anim->frame + 1 >= entry->count ) || anim->hold == 0x8000 ) {
         done = 1;
     }
     return done;
@@ -261,12 +261,12 @@ void func_8015F948( s32 n, UnkActor_8003ADE8 *actor )
             actor->unk_86 = 0x1000;
             actor->unk_88 = 0x1000;
             actor->unk_8E = 60;
-            actor->unk_C.unk_1E = actor->unk_C.unk_1F = actor->unk_C.unk_20 = 0x80;
+            actor->unk_C.r = actor->unk_C.g = actor->unk_C.b = 0x80;
             actor->unk_84 = 0;
             actor->unk_3C.flags |= 0x90;
-            actor->unk_C.unk_16 |= 0x1000;
-            actor->unk_C.unk_10 = actor->unk_4->unk_6 / 100 + 400;
-            actor->unk_C.unk_14 = actor->unk_4->unk_6 % 100;
+            actor->unk_C.flags |= 0x1000;
+            actor->unk_C.resId = actor->unk_4->unk_6 / 100 + 400;
+            actor->unk_C.entry = actor->unk_4->unk_6 % 100;
             D_8015F634->unk_60 = 0x01040009;
             return;
         }
