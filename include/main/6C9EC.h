@@ -42,7 +42,7 @@ extern char D_800DCA98[0x30];
 void func_8007D60C( UnkStruct_80114CD0 *box, s32 arg1 );
 // RULE-EXCEPTION: R25, no parameter list: the callee reads six arguments (arg4 a word at 0x40,
 // arg5 a halfword at 0x44 of its caller's frame); 62670, 7EDCC and 8CCB8 pass six, 712B4 and
-// 74684 seven, and 33EE8's func_80047B88 seven on one path and six on the other
+// 74684 seven, and 33EE8's Game_UseSpellItem seven on one path and six on the other
 void func_8007D660();
 s32  func_8007DAF4( btlCtx_t *ctx );
 void func_8007DB28( btlNum_t *num, btlObj_t *obj, s32 value );
@@ -85,7 +85,7 @@ void func_8007F5E0( btlUnit_t *unit, s32 mode );
 void func_8007F710( btlUnit_t *unit );
 void func_8007FA2C( s32 flag );     // updates every unit of the party and the groups with flag
 void func_8007FBAC( void );
-s32  func_8007FEF0( btlUnit_t *unit, s32 mode );          // whether the unit is closed to mode
+s32  Btl_ResistsState( btlUnit_t *unit, s32 mode );          // whether the unit is closed to mode
 void func_80080018( btlUnit_t *unit );
 s32  func_80080168( btlUnit_t *unit );
 s32  func_80080284( btlUnit_t *unit, s32 mode );

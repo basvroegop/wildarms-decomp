@@ -279,37 +279,37 @@ void func_8009007C( btlCtx_t *ctx, btlUnit_t *unit )
     s32 shown;
 
     shown = btlObjs[unit->objId].flags & 0x1;
-    if ( shown && func_800705D0( unit->stateBits, 2 ) ) {
+    if ( shown && Btl_TestBit( unit->stateBits, UST_SILENCE ) ) {
         unit->effects[2] = func_8008FE78( ctx, unit, 2, 1, 0xC, 0x4F, 0, 0, 2 );
     } else {
         unit->effects[2] = func_80090054( ctx, unit, 2 );
     }
-    if ( shown && func_800705D0( unit->stateBits, 3 ) ) {
+    if ( shown && Btl_TestBit( unit->stateBits, UST_NULLIFY ) ) {
         unit->effects[3] = func_8008FE78( ctx, unit, 3, 1, 0xC, 0xD, 0, 0, 2 );
     } else {
         unit->effects[3] = func_80090054( ctx, unit, 3 );
     }
-    if ( shown && func_800705D0( unit->stateBits, 4 ) ) {
+    if ( shown && Btl_TestBit( unit->stateBits, UST_CONFUSION ) ) {
         unit->effects[4] = func_8008FE78( ctx, unit, 4, 2, 0xC, 0xE, 0, 3, 1 );
     } else {
         unit->effects[4] = func_80090054( ctx, unit, 4 );
     }
-    if ( shown && func_800705D0( unit->stateBits, 5 ) ) {
+    if ( shown && Btl_TestBit( unit->stateBits, UST_AMNESIA ) ) {
         unit->effects[5] = func_8008FE78( ctx, unit, 5, 1, 0x8, 0xF, 0, 1, 1 );
     } else {
         unit->effects[5] = func_80090054( ctx, unit, 5 );
     }
-    if ( shown && func_800705D0( unit->stateBits, 6 ) ) {
+    if ( shown && Btl_TestBit( unit->stateBits, UST_BAD_OMEN ) ) {
         unit->effects[6] = func_8008FE78( ctx, unit, 6, 1, 0xC, 0x10, 0, 3, 2 );
     } else {
         unit->effects[6] = func_80090054( ctx, unit, 6 );
     }
-    if ( shown && func_800705D0( unit->stateBits, 8 ) ) {
+    if ( shown && Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {
         unit->effects[0] = func_8008FE78( ctx, unit, 0, 1, 0x8, 0x11, 0, 1, 1 );
     } else {
         unit->effects[0] = func_80090054( ctx, unit, 0 );
     }
-    if ( shown && func_800705D0( unit->stateBits, 0x19 ) ) {
+    if ( shown && Btl_TestBit( unit->stateBits, UST_PRISON ) ) {
         unit->effects[1] = func_8008FE78( ctx, unit, 1, 1, 0x2, 0x5C, 0x10, 4, 0 );
     } else {
         unit->effects[1] = func_80090054( ctx, unit, 1 );
@@ -594,8 +594,8 @@ void func_80090C0C( s32 pad )
         for ( i = 0; i < partySize; i++ ) {
             id = partyList.ids[i];
             bits = ctx->party->unit[id].stateBits;
-            if ( func_800705D0( bits, 3 ) || func_800705D0( bits, 8 )
-                 || func_800705D0( bits, 9 ) ) {
+            if ( Btl_TestBit( bits, 3 ) || Btl_TestBit( bits, 8 )
+                 || Btl_TestBit( bits, 9 ) ) {
                 j++;
             }
         }

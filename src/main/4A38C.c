@@ -53,7 +53,7 @@ void func_8005B028( menuWindow_t *win )
     win->top = menuState->unk_A;
     win->cursor[0] = menuState->unk_C;
     Menu_OpenWindow( win, D_800D29E0_panels, 0 );
-    func_80045B58( win );
+    Menu_FillItemList( win );
     D_800D2F88 = D_800D2E80 = ( win->panel.rect.h - 16 ) / 12 * 2;
 }
 
@@ -136,7 +136,8 @@ s32 func_8005B0E0( menuWindow_t *win )
         case 1:
             if ( win->cursor[0] == win->cursor[1] ) {
                 win->mode = 102;
-                if ( D_80104E00[win->cursor[0]] != 0 && func_80047048( id = D_8010E6C0[win->cursor[0]] ) != 0
+                if ( D_80104E00[win->cursor[0]] != 0
+                     && Game_IsItemUsable( id = D_8010E6C0[win->cursor[0]] ) != 0
                      && Menu_CanUseItemHere( id ) != 0 ) {
                     if ( id == 25 || id == 26 ) {
                         n = func_8003050C( id - 25 );
@@ -147,10 +148,10 @@ s32 func_8005B0E0( menuWindow_t *win )
                         } else {
                             D_800D2C88 = 3;
                         }
-                    } else if ( func_80047090( id ) != 0 ) {
+                    } else if ( Game_GetItemTarget( id ) != 0 ) {
                         D_800D2C88 = 1;
                         result = WINR_OPEN | 0x200;
-                        if ( func_80047090( id ) & 8 ) {
+                        if ( Game_GetItemTarget( id ) & 8 ) {
                             result = WINR_OPEN | 0x600;
                         }
                     } else {
@@ -190,7 +191,7 @@ s32 func_8005B0E0( menuWindow_t *win )
         break;
     }
     if ( refresh ) {
-        func_80045B58( win );
+        Menu_FillItemList( win );
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
         if ( D_80104E00[cursor] != 0 ) {
@@ -230,7 +231,7 @@ s32 func_8005B55C( s32 index, s32 value )
             return value;
         }
     } else {
-        if ( func_80047048( id ) == 0 || Menu_CanUseItemHere( id ) == 0 ) {
+        if ( Game_IsItemUsable( id ) == 0 || Menu_CanUseItemHere( id ) == 0 ) {
             value /= 2;
             return value;
         }
@@ -409,10 +410,10 @@ s32 func_8005BC28( menuWindow_t *win )
             D_800D2C88 = 1;
             result = WINR_CLOSE;
             if ( win->cursor[0] != 0 ) {
-                func_80045D3C();
+                Menu_FillHeldItems();
                 Menu_SortItems();
-                func_80045DC8();
-                func_80045B58( win );
+                Menu_StoreItemList();
+                Menu_FillItemList( win );
                 win->cursor[0] = 0;
             }
             break;
@@ -558,7 +559,7 @@ s32 func_8005C05C( menuWindow_t *win )
 ================
 func_8005C130
 
-Window handler 1 (open). func_80045954 returns an int (implicit, see there) that this ignores;
+Window handler 1 (open). Menu_FillSkillList returns an int (implicit, see there) that this ignores;
 which callee returned one is a guess (decision T)
 ================
 */
@@ -581,7 +582,7 @@ void func_8005C130( menuWindow_t *win )
     win->cursor[0] = win->cursor[1] =
         menuState->unk_1A[gameState.party.ids[menuState->slot]];
     Menu_OpenWindow( win, D_800DC908, 2 );
-    func_80045954( win, menuState->slot );
+    Menu_FillSkillList( win, menuState->slot );
     D_800D2F88 = D_800D2E94 = ( win->panel.rect.h - 48 ) / 12 * scale;
     func_8005C054( gameState.party.ids[menuState->slot], win->cursor[0] );
 }
@@ -715,11 +716,11 @@ s32 func_8005C2A0( menuWindow_t *win )
                     win->mode = 202;
                     id = D_8010E6C0[win->cursor[0]];
                     if ( id != 0xFF && list == 2 && Game_CanCastSpell( id ) != 0
-                         && func_80047F00( id ) != 0 && Menu_CanCastSpellHere( id ) != 0 ) {
+                         && Game_IsSpellUsable( id ) != 0 && Menu_CanCastSpellHere( id ) != 0 ) {
                         D_800D2C88 = 1;
-                        if ( func_80047F48( id ) != 0 ) {
+                        if ( Game_GetSpellTarget( id ) != 0 ) {
                             result = WINR_OPEN | 0x200;
-                            if ( func_80047F48( id ) & 8 ) {
+                            if ( Game_GetSpellTarget( id ) & 8 ) {
                                 result = WINR_OPEN | 0x600;
                             }
                         } else {
@@ -784,7 +785,7 @@ s32 func_8005C2A0( menuWindow_t *win )
         break;
     }
     if ( refresh ) {
-        func_80045954( win, menuState->slot );
+        Menu_FillSkillList( win, menuState->slot );
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
         D_800D2F4C = 1;
@@ -853,7 +854,7 @@ s32 func_8005CA40( menuWindow_t *win, s32 index, s32 value )
         if ( !( win->flags & 0x8000 ) ) {
             ok = 0;
             if ( gameState.party.ids[menuState->slot] == CHAR_CECILIA ) {
-                ok = func_80047F00( id );
+                ok = Game_IsSpellUsable( id );
                 if ( ok != 0 ) {
                     if ( Game_CanCastSpell( id ) == 0 ) {
                         ok = 0;

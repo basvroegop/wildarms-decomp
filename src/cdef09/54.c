@@ -282,10 +282,10 @@ func_8017CBCC
 
 Command driver: step 0 lists the live party slots (when unit has no character), then picks 8
 targets, each a random unit of a random group (or a random listed party slot), noted in
-D_80180B3C / D_80180B5C; each target func_800705D0 finds with bit 23 is listed in D_80104458
+D_80180B3C / D_80180B5C; each target Btl_TestBit finds with bit 23 is listed in D_80104458
 (func_800A3060, once per unit), and func_8017C8C4 starts part i on it. Step 1, once btlEffectsLeft
 is down, runs func_80081C1C on the listed ones and func_80080EE4 on the other live ones, then
-func_8004A4E4; returns 1 when done
+Btl_CastSpell; returns 1 when done
 NON_MATCHING: lane 103 draft, US 125 words (LCS), EU (cdk) 76 (was 157 / 116). From both
 compilers: group is set to 4 in the party arm and stored from its register; the slot-list loop and
 step 1 compute target first (target's register); EU has no party pointer (US's spilled ctx +
@@ -334,7 +334,7 @@ s32 func_8017CBCC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 D_80180B5C[i] = slot;
                 target = &ctx->groups.group[GROUP_PARTY].unit[slot];
             }
-            if ( !( unit->flags & 0x40 ) && func_800705D0( target->stateBits, 23 ) ) {
+            if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
                 func_800A3060( ctx, unit, target );
                 D_80104458[i].unk_0 = unit;
                 D_80104458[i].unk_4 = target;
@@ -356,7 +356,7 @@ s32 func_8017CBCC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     func_80080EE4( ctx, group, slot );
                 }
             }
-            func_8004A4E4( ctx );
+            Btl_CastSpell( ctx );
             ret = 1;
         }
         break;

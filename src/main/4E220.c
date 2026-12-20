@@ -20,7 +20,7 @@ void func_8005EE40( menuWindow_t *win )
 {
     win->mode = 500;
     Menu_OpenWindow( win, D_800DC998, 4 );
-    func_800458D0( menuState->slot );
+    Menu_DrawCharName( menuState->slot );
 }
 
 /*
@@ -116,7 +116,7 @@ s32 func_8005EEB0( menuWindow_t *win )
         }
     }
     if ( refresh ) {
-        func_800458D0( menuState->slot );
+        Menu_DrawCharName( menuState->slot );
     }
     return result;
 }
@@ -126,9 +126,9 @@ s32 func_8005EEB0( menuWindow_t *win )
 func_8005F278
 
 Window handler 4 (draw): the status of the current character. The frame pieces of
-D_800C8A28.., the face (func_80045F84, func_80045FB0), the state icons of unk_1, the equipment
+D_800C8A28.., the face (func_80045F84, Menu_WarnColour), the state icons of unk_1, the equipment
 icons, the tool of tools[tool]; then the level, the two value pairs coloured by
-func_8004600C, the nine stats of D_801064C0 (Game_CalcStats), the experience and what the next
+Menu_ValueColour, the nine stats of D_801064C0 (Game_CalcStats), the experience and what the next
 level needs (charLevels; none at the top level D_800D2D50), the class name, the equipment
 names, the tool name and, with unk_1 clear, the character's autoBattleNames text
 ================
@@ -162,7 +162,7 @@ void func_8005F278( menuWindow_t *win, u_long *ot )
         Menu_DrawSprt( 20, 10, 96, 12, 0, 244, 0x3C0, 0x10F );
         Menu_SetTPage( 0, 0x1F4 );
         face = func_80045F84( id );
-        pose = func_80045FB0( ch->hp, ch->maxHp, ch->unk_1 );
+        pose = Menu_WarnColour( ch->hp, ch->maxHp, ch->unk_1 );
         col = face % 2 * 9;
         Menu_DrawSprt( 136, 8, 24, 32, ( pose * 3 + col ) * 8, face / 2 * 32 + 192,
                        face * 16, 0x1EC );
@@ -188,9 +188,9 @@ void func_8005F278( menuWindow_t *win, u_long *ot )
         }
         textSpacing.unk_0 = 8;
         Menu_Printf( 28, 28, textColour, 0, "%2d", ch->level + 1 );
-        Menu_Printf( 184, 6, func_8004600C( ch->hp, ch->maxHp ), 0, "%4d/%4d", ch->hp,
+        Menu_Printf( 184, 6, Menu_ValueColour( ch->hp, ch->maxHp ), 0, "%4d/%4d", ch->hp,
                      ch->maxHp );
-        Menu_Printf( 184, 16, func_8004600C( ch->mp, ch->maxMp ), 0, "%4d/%4d", ch->mp,
+        Menu_Printf( 184, 16, Menu_ValueColour( ch->mp, ch->maxMp ), 0, "%4d/%4d", ch->mp,
                      ch->maxMp );
         textSpacing.unk_0 = 7;
         for ( i = 0; i < 4; i++ ) {

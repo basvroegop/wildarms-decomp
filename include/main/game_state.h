@@ -231,11 +231,11 @@ typedef struct {
 
 // The 0x34-byte character records at gameState.chars, indexed by character id (0..2; type and
 // member names invented, R7). A party battle unit's unk_4 (btl_local.h) points at its
-// character's: 33EE8's Game_Equip passes its record to func_80046E1C, which finds the unit
+// character's: 33EE8's Game_Equip passes its record to Btl_SyncCharUnit, which finds the unit
 // whose unk_4 it is
 typedef struct {
     u8      tool;       // the selected tool: an index into tools (515FC's tool window)
-    u8      unk_1;      // flags; in battle the first byte of the unit's unk_1D (func_80070600)
+    u8      unk_1;      // flags; in battle the first byte of the unit's unk_1D (Btl_SetBit)
     s16     level;
     s16     hp;         // HP and MP, now and at most: 33EE8 refills them a step at a time
     s16     maxHp;      // ("Recover HP/battle turn, step"), 48D0C prints them "%4d/%4d"; in

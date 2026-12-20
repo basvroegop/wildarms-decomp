@@ -78,7 +78,7 @@ s32  func_8006E3D0( btlCtx_t *ctx, s32 mean );
 s32  func_8006E84C( btlCtx_t *ctx );
 void func_8006E4D8( btlCtx_t *ctx );
 void func_800711E0( menuPanel_t *panel, u_long *ot, s32 buf ); // the party's status window
-s32  func_800716BC( s32 value, s32 max );                // func_8004600C (33EE8)
+s32  func_800716BC( s32 value, s32 max );                // Menu_ValueColour (33EE8)
 s32  Btl_BuildOrder( void );                             // implicit int: $v0 live at the exit
 s32  func_8006F0C4( btlCtx_t *ctx );
 void func_8006F100( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd );                // unkCmd unk_0
@@ -105,11 +105,11 @@ void func_800701DC( btlUnit_t *unit, s32 arg1 );
 void func_800703AC( btlUnit_t *unit );
 void func_80070404( btlUnit_t *unit );
 void func_8007054C( btlUnit_t *unit, s32 arg1 );
-s32  func_800705D0( u8 *bits, s32 bit );
+s32  Btl_TestBit( u8 *bits, s32 bit );
 void func_800707F4( btlCtx_t *ctx, VECTOR *pos );
 s32  func_800708E0( btlCtx_t *ctx, s32 group, s32 slot, s32 kind );
-s32  func_80070600( btlUnit_t *unit, u8 *bits, s32 bit );           // sets bit; implicit int
-void func_80070670( btlUnit_t *unit, u8 *bits, s32 bit );           // clears bit in bits
+s32  Btl_SetBit( btlUnit_t *unit, u8 *bits, s32 bit );           // sets bit; implicit int
+void Btl_ClearBit( btlUnit_t *unit, u8 *bits, s32 bit );           // clears bit in bits
 s32  func_800706E0( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot,
                    s32 sure );
 s32  func_800709D0( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot );

@@ -841,7 +841,7 @@ func_800AB288
 */
 void func_800AB288( void )
 {
-    func_80045B58( NULL );
+    Menu_FillItemList( NULL );
     D_800D2954.x = 16;
     D_800D2954.y = 56;
     D_800D2954.w = 288;

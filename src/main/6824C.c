@@ -419,7 +419,7 @@ void func_80079BF8( btlCtx_t *ctx, btlUnit_t *unit, s32 frames )
     ctx->cam.moves[CAM_EYE].left = frames;
     ctx->cam.moves[CAM_EYE].ease = 0;
     ctx->cam.handler[CAM_EYE] = CAMH_MOVE;
-    if ( unit->chr != NULL && func_800705D0( unit->stateBits, 9 ) == 0 ) {
+    if ( unit->chr != NULL && Btl_TestBit( unit->stateBits, UST_DOWN ) == 0 ) {
         func_8006FC2C( ctx, unit, unit->cmd->targetGroup, unit->cmd->targetSlot, &target );
         ctx->cam.moves[CAM_AT].to.vx = ctx->cam.moves[CAM_AT].pos.vx;
         ctx->cam.moves[CAM_AT].to.vy = target.vy;

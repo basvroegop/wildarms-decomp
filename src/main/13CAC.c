@@ -202,7 +202,7 @@ void func_80024C40( s32 flag )
             }
         }
         func_80043024( &gameState, 0, 1 );
-        func_800468F8();
+        Fld_ResetSteps();
         func_80031338();
         D_800D2D98 = 1;
         break;

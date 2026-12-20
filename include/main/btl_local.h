@@ -65,6 +65,50 @@ typedef struct btlCtx_t btlCtx_t;
 // command at the party
 #define GROUP_PARTY             4
 
+// A unit's state bits (stateBits, with stateTimers and stateValues per bit; Btl_TestBit,
+// Btl_SetBit, Btl_ClearBit), named after the spells that set them: their spellFns handlers
+// (33EE8), by spellNames id (invented names, R7). The ailments 0..8 are the modes of
+// Spell_TryState that the last ten spell ids ("Poison" .. "Bad Omen") pass; Btl_ResistsState
+// refuses them all under UST_LOCK_STATE. The boosts take a value (stateValues; "Arm. Down",
+// "Slow Down" and "Heavy" make it negative)
+#define UST_POISON              0
+#define UST_DISEASE             1       // also stops healing (Spell_Heal, Game_UseCureItem)
+#define UST_SILENCE             2
+#define UST_NULLIFY             3
+#define UST_CONFUSION           4
+#define UST_AMNESIA             5
+#define UST_BAD_OMEN            6
+#define UST_FLASH               7       // "Flash"
+#define UST_SLEEP               8       // "Sleep"; "Awaken" clears it
+#define UST_DOWN                9       // "Revive" clears it; stops healing (guess: knocked out)
+#define UST_HYPER               11
+#define UST_SHIELD              12      // "Shield", "Hi-Shield"; lowered by "Arm. Down"
+#define UST_QUICK               14      // "Quick"; lowered by "Slow Down", "Heavy"
+#define UST_PROTECT             16
+#define UST_SUCTION             17
+#define UST_HIDE                18
+#define UST_DARK_BLOW           20
+#define UST_LIGHT_BLOW          21
+#define UST_RAGE                22      // "Rage", "Anger"
+#define UST_REFLECT             23      // "Reflect", "Hi-Reflect"
+#define UST_AIR_SCREEN          24      // "Air Screen", "Hi-Screen"
+#define UST_PRISON              25
+#define UST_LIFE_GUARD          26
+#define UST_COUNTER_UP          28
+#define UST_BOMB                29
+#define UST_SOUL_GUARD          30
+#define UST_LOCK_STATE          31      // no state can be set (Btl_ResistsState)
+#define UST_BANISH              32
+#define UST_DUMMY_DOLL          40      // its value: the unit's maxHp
+#define UST_ERASER              42
+
+// The battle's state bits (btlStates_t; invented names, R7), by the spell and item handlers
+// that set them (33EE8)
+#define BST_AWAKEN              0       // "Awaken"
+#define BST_ANTI_MAGIC          2       // "Anti Magic": no spell is cast (Btl_IsMagicBlocked)
+#define BST_GELLA_COIN          5       // "1 Gella Coin": its value counts to 3
+#define BST_LUCKY_CARD          6       // "Lucky Card"
+
 /* ===== Monsters, commands and moves ===== */
 
 // A monster kind (type and member names invented, R7): the group record of the battle file that a
@@ -192,7 +236,7 @@ struct btlUnit_t {
     s32                     mp;
     s32                     maxMp;
     u8                      unk_1C;
-    u8                      stateBits[7];   /* state bits, tested with func_800705D0; the
+    u8                      stateBits[7];   /* state bits, tested with Btl_TestBit; the
                                                first byte is kept in chr->unk_1 */
     s8                      stateTimers[0x38]; /* a counter per state bit (func_800701DC) */
     s16                     stateValues[0x38]; /* a value per state bit (func_80073064) */
@@ -211,7 +255,7 @@ struct btlUnit_t {
     u8                      unk_F2;
     u8                      unk_F3;         /* tested with a mask by func_80072488 */
     u8                      unk_F4;
-    u8                      unk_F5[0x4];    /* bit array, tested with func_800705D0; extent open */
+    u8                      unk_F5[0x4];    /* bit array, tested with Btl_TestBit; extent open */
     u8                      unk_F9;
     u8                      unk_FA;         /* the gauge's level, one per 25 */
     u8                      unk_FB;
@@ -259,11 +303,11 @@ struct btlUnit_t {
 // The battle's state record at btlCtx_t.states (invented names, R7), the context's counterpart of
 // a unit's stateBits, stateTimers, stateValues. One object: 6C9EC's func_800807C4 passes its
 // address to func_80080554, which hands it with a bit number to func_80080720; that one reaches
-// the counter at +2 and the value at +0x12 from it, and 33EE8's func_800487F0 keeps it in a
+// the counter at +2 and the value at +0x12 from it, and 33EE8's Spell_Field keeps it in a
 // register to reach value 1
 typedef struct {
-    u8  bits[2];                /* the state bits: tested with func_800705D0, set with
-                                   func_80070600 (8CCB8, 33EE8) */
+    u8  bits[2];                /* the state bits: tested with Btl_TestBit, set with
+                                   Btl_SetBit (8CCB8, 33EE8) */
     s8  timers[16];             /* a counter per state bit (8CCB8 sets [1] to -10) */
     u16 values[16];             /* a value per state bit: [1] flags (8CCB8 sets 0x20, 6C9EC
                                    reads its low byte), [5] counted up by func_8008FA74

@@ -189,10 +189,10 @@ and plays sound 0x22. Steps 1-16 each, once its delay has run out, set up part k
 kind 1): a square from (-150, -110)..(150, 110) about the screen centre towards the target's
 screen place in 16 steps, its corners white and black in turn. Step 17 sets the delays again
 (the first 8, the rest 0); steps 18-33 drop the parts one by one, and step 18 + k jumps to step
-39 when func_8004A45C says the command is over. Steps 34-38 show the battle messages msg..msg + 4
-(0x10, or 0x16 for a target with stats flag 0x8000) with the target's name, unk_1C, unk_C /
-unk_10, unk_14 / unk_18 and its Btl_LowestBit rank, each once D_80104C88 is idle; step 39 frees
-the parts, runs func_8004A4E4 and returns 1
+39 when Btl_IsMagicBlocked says the command is over. Steps 34-38 show the battle messages
+msg..msg + 4 (0x10, or 0x16 for a target with stats flag 0x8000) with the target's name, unk_1C,
+unk_C / unk_10, unk_14 / unk_18 and its Btl_LowestBit rank, each once D_80104C88 is idle; step
+39 frees the parts, runs Btl_CastSpell and returns 1
 ================
 */
 s32 func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit )
@@ -343,7 +343,7 @@ s32 func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit )
         part = &btlLineSets[i];
         part->used = 0;
         unit->step++;
-        if ( func_8004A45C( ctx, unit ) ) {
+        if ( Btl_IsMagicBlocked( ctx, unit ) ) {
             unit->step = 39;
         }
         break;
@@ -379,7 +379,7 @@ s32 func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit )
         if ( D_80104C88.unk_0 == 0 ) {
             Btl_FreeLineSets();
             done = 1;
-            func_8004A4E4( ctx );
+            Btl_CastSpell( ctx );
         }
         break;
     }
@@ -555,9 +555,9 @@ func_8017D1D8
 
 Command driver (the template of 7762C's func_8008BC8C for one group): step 0 starts
 func_8017D090 on each live target of the command's group (or its one slot) and lists each
-target func_800705D0 finds with bit 23 in D_80104458 (func_800A3060, once per unit). Step 1,
+target Btl_TestBit finds with bit 23 in D_80104458 (func_800A3060, once per unit). Step 1,
 once btlEffectsLeft is down, runs func_8017D18C on the targets not listed. Step 2, once
-btlEffectsLeft is down again, runs func_8004A4E4, then func_80081C1C on a listed pair or, for a
+btlEffectsLeft is down again, runs Btl_CastSpell, then func_80081C1C on a listed pair or, for a
 target with bit 25, sets its model's scale from its unk_1D2 and unk_104 (half the height with
 bit 32); returns 1 when done
 ================
@@ -584,7 +584,7 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             for ( j = 0; j < ctx->groups.group[group].count; j++, n++ ) {
                 slot = ctx->groups.group[group].ids[j];
                     target = &ctx->groups.group[unit->cmd->targetGroup].unit[slot];
-                if ( !( unit->flags & 0x40 ) && func_800705D0( target->stateBits, 23 ) ) {
+                if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
                     func_800A3060( ctx, unit, target );
                     D_80104458[n].unk_0 = unit;
                     D_80104458[n].unk_4 = target;
@@ -596,7 +596,7 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             }
         } else {
             target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
-            if ( !( unit->flags & 0x40 ) && func_800705D0( target->stateBits, 23 ) ) {
+            if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
                 func_800A3060( ctx, unit, target );
                 D_80104458[0].unk_0 = unit;
                 D_80104458[0].unk_4 = target;
@@ -630,7 +630,7 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 2:
         if ( btlEffectsLeft <= 0 ) {
             btlEffectsLeft = 0;
-            func_8004A4E4( ctx );
+            Btl_CastSpell( ctx );
             if ( unit->cmd->targetSlot < 0 ) {
                 group = unit->cmd->targetGroup;
                 n = 0;
@@ -641,14 +641,14 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     target = &ctx->groups.group[unit->cmd->targetGroup].unit[slot];
                     if ( D_80104458[n].unk_4 != NULL ) {
                         func_80081C1C( ctx, D_80104458[n].unk_0, D_80104458[n].unk_4 );
-                    } else if ( func_800705D0( target->stateBits, 25 ) ) {
+                    } else if ( Btl_TestBit( target->stateBits, UST_PRISON ) ) {
                         // the full scale in 48ths, less one 48th per 10 of unk_104 (retail
                         // truncates the step to s16 and the count to u16)
                         view = &btlObjs[target->objId];
                         view->view.scale.vx = view->view.scale.vy = view->view.scale.vz =
                             (s16)( target->unk_1D2 / 48 ) *
                             ( ( 48 - (u16)( target->unk_104 / 10 ) ) * 48 ) / 48;
-                        if ( func_800705D0( target->stateBits, 32 ) ) {
+                        if ( Btl_TestBit( target->stateBits, UST_BANISH ) ) {
                             view->view.scale.vy =
                                 (s16)( target->unk_1D2 / 48 ) *
                                 ( ( 48 - (u16)( target->unk_104 / 10 ) ) * 48 ) / 96;
@@ -659,12 +659,12 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
                 if ( D_80104458[0].unk_4 != NULL ) {
                     func_80081C1C( ctx, D_80104458[0].unk_0, D_80104458[0].unk_4 );
-                } else if ( func_800705D0( target->stateBits, 25 ) ) {
+                } else if ( Btl_TestBit( target->stateBits, UST_PRISON ) ) {
                     view = &btlObjs[target->objId];
                     view->view.scale.vx = view->view.scale.vy = view->view.scale.vz =
                         (s16)( target->unk_1D2 / 48 ) *
                         ( ( 48 - (u16)( target->unk_104 / 10 ) ) * 48 ) / 48;
-                    if ( func_800705D0( target->stateBits, 32 ) ) {
+                    if ( Btl_TestBit( target->stateBits, UST_BANISH ) ) {
                         view->view.scale.vy =
                             (s16)( target->unk_1D2 / 48 ) *
                             ( ( 48 - (u16)( target->unk_104 / 10 ) ) * 48 ) / 96;

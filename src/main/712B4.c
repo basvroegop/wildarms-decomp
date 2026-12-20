@@ -37,7 +37,7 @@ s32 func_80081ED4( btlCtx_t *ctx, s32 group, s32 slot, s32 id )
     ret = 0;
     if ( spellDefs[id].unk_D ) {
         unit = &ctx->groups.group[group].unit[slot];
-        if ( func_800705D0( unit->stateBits, 17 ) || func_800705D0( unit->unk_F5, 14 ) ) {
+        if ( Btl_TestBit( unit->stateBits, UST_SUCTION ) || Btl_TestBit( unit->unk_F5, 14 ) ) {
             ret = 1;
         }
         return ret;
@@ -81,7 +81,7 @@ func_80082084
 void func_80082084( btlCtx_t *ctx, btlUnit_t *unit )
 {
     func_800701DC( unit, 6 );
-    func_80070600( unit, unit->stateBits, 9 );
+    Btl_SetBit( unit, unit->stateBits, UST_DOWN );
     unit->flags |= 0x200;
 }
 
@@ -170,7 +170,7 @@ s32 func_8008225C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             break;
         }
         func_8006F900( ctx, unit, &move, unit->cmd->targetGroup, unit->cmd->targetSlot );
-        if ( unit->cmd->kind == 1 && func_800705D0( unit->stateBits, 4 ) && Btl_Chance( 100, 75 ) ) {
+        if ( unit->cmd->kind == 1 && Btl_TestBit( unit->stateBits, UST_CONFUSION ) && Btl_Chance( 100, 75 ) ) {
             unit->flags |= 0x2;
             func_8007F4C0( ctx, unit, &move );
         }
@@ -454,8 +454,8 @@ s32 func_80082ED0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
     if ( !( unit->flags & 0x10 ) ) {
         if ( ( ctx->slot == 1 && unit->unk_F9 == 3 )
-             || ( ctx->slot != 0 && func_800705D0( ctx->party->unit[0].stateBits, 43 ) )
-             || func_800705D0( unit->stateBits, 18 ) ) {
+             || ( ctx->slot != 0 && Btl_TestBit( ctx->party->unit[0].stateBits, 43 ) )
+             || Btl_TestBit( unit->stateBits, UST_HIDE ) ) {
             flag = 1;
         } else {
             flag = 0;
@@ -529,12 +529,12 @@ s32 func_80083078( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     if ( unit->step == 0 ) {
         unit->step++;
         target = &ctx->groups.group[unit->unk_12C].unit[unit->unk_12E];
-        if ( target->cmd->kind == 0xFF && func_800705D0( unit->stateBits, 0x28 ) ) {
-            unit->stateValues[0x28] -= Btl_Vary( target->stats[4] * 2, 10, 0 );
-            if ( unit->stateValues[0x28] > 0 ) {
+        if ( target->cmd->kind == 0xFF && Btl_TestBit( unit->stateBits, UST_DUMMY_DOLL ) ) {
+            unit->stateValues[UST_DUMMY_DOLL] -= Btl_Vary( target->stats[4] * 2, 10, 0 );
+            if ( unit->stateValues[UST_DUMMY_DOLL] > 0 ) {
                 func_800A33B0( ctx, target, unit );
             } else {
-                func_80070670( unit, unit->stateBits, 0x28 );
+                Btl_ClearBit( unit, unit->stateBits, UST_DUMMY_DOLL );
                 func_800A33B0( ctx, NULL, unit );
             }
             unit->step = 0;
@@ -543,7 +543,7 @@ s32 func_80083078( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         if ( ( unit->flags & 0x100 )
              || ( target->cmd->kind == 0xFF && target->cmd->targetSlot != 0
-                  && unit->slot == 0 && func_800705D0( unit->stateBits, 0x2B ) ) ) {
+                  && unit->slot == 0 && Btl_TestBit( unit->stateBits, 0x2B ) ) ) {
             func_8006DCA0( ctx, unit->objId, 2, 4 );
         }
         if ( target->cmd->kind == 0xFF ) {
@@ -583,12 +583,12 @@ s32 func_800832AC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
     if ( unit->step == 0 ) {
         unit->step++;
-        if ( unit->unk_154 >= 0 && !func_800705D0( unit->stateBits, 9 ) ) {
+        if ( unit->unk_154 >= 0 && !Btl_TestBit( unit->stateBits, UST_DOWN ) ) {
             func_8007DDBC( 4, ctx->group, ctx->slot );
         }
         group = &ctx->groups.group[unit->unk_12C];
         if ( ( group->unit + unit->unk_12E )->cmd->targetSlot == 0
-             || unit->slot != 0 || !func_800705D0( unit->stateBits, 43 ) ) {
+             || unit->slot != 0 || !Btl_TestBit( unit->stateBits, 43 ) ) {
             func_800808A8( unit, 5 );
         }
     } else {
@@ -620,8 +620,8 @@ s32 func_800833C8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     if ( unit->step == 0 ) {
         group = &ctx->groups.group[unit->unk_12C];
         if ( ( group->unit + unit->unk_12E )->cmd->kind == 0xFF
-             && func_800705D0( unit->stateBits, 29 ) ) {
-            func_80070670( unit, unit->stateBits, 29 );
+             && Btl_TestBit( unit->stateBits, UST_BOMB ) ) {
+            Btl_ClearBit( unit, unit->stateBits, UST_BOMB );
             unit->cmd = &unit->counterCmd;
             unit->cmd->kind = 3;
             unit->flags |= 0x400;
@@ -669,7 +669,7 @@ s32 func_80083580( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     group = &ctx->groups.group[unit->unk_12C];
     party = ctx->party;
     if ( ( group->unit + unit->unk_12E )->cmd->targetSlot != 0
-         && func_800705D0( party->unit[0].stateBits, 43 ) ) {
+         && Btl_TestBit( party->unit[0].stateBits, 43 ) ) {
         if ( unit->step == 0 ) {
             unit->step++;
             unit->move.from = unit->move.pos;
@@ -684,7 +684,7 @@ s32 func_80083580( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->move.left = 4;
         } else {
             Btl_StepMove( &unit->move );
-            if ( party->unit[0].handler == 0 || func_800705D0( party->unit[0].stateBits, 44 ) ) {
+            if ( party->unit[0].handler == 0 || Btl_TestBit( party->unit[0].stateBits, 44 ) ) {
                 unit->move.pos = unit->move.from;
                 unit->step = 0;
                 unit->handler = 0;
@@ -736,17 +736,17 @@ s32 func_80083874( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( func_8007DAF4( ctx ) ) {
             break;
         }
-        if ( func_800705D0( unit->stateBits, 26 ) ) {
-            func_80070670( unit, unit->stateBits, 26 );
-            func_80070670( unit, unit->stateBits, 9 );
+        if ( Btl_TestBit( unit->stateBits, UST_LIFE_GUARD ) ) {
+            Btl_ClearBit( unit, unit->stateBits, UST_LIFE_GUARD );
+            Btl_ClearBit( unit, unit->stateBits, UST_DOWN );
             unit->unk_154 = unit->stats[1] * 3;
             unit->hp = ( unit->maxHp < unit->unk_154 ) ? unit->maxHp : unit->unk_154;
             func_8007012C( unit );
             func_8007DDBC( 5, ctx->group, ctx->slot );
             unit->step++;
-        } else if ( func_800705D0( unit->unk_F5, 15 ) ) {
-            func_80070670( unit, unit->unk_F5, 15 );
-            func_80070670( unit, unit->stateBits, 9 );
+        } else if ( Btl_TestBit( unit->unk_F5, 15 ) ) {
+            Btl_ClearBit( unit, unit->unk_F5, 15 );
+            Btl_ClearBit( unit, unit->stateBits, UST_DOWN );
             unit->unk_154 = unit->stats[1] * 3;
             unit->hp = ( unit->maxHp < unit->unk_154 ) ? unit->maxHp : unit->unk_154;
             func_8007012C( unit );
@@ -756,12 +756,12 @@ s32 func_80083874( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->chr->equip[EQUIP_ACCESSORY] = -1;
             unit->step++;
         } else {
-            if ( func_800705D0( unit->stateBits, 43 ) ) {
+            if ( Btl_TestBit( unit->stateBits, 43 ) ) {
                 func_8006D880( ctx, ctx->slot );
                 Btl_SetMovePos( &unit->move, &unit->home );
                 func_80082084( ctx, unit );
-                func_80070600( unit, unit->stateBits, 43 );
-                func_80070600( unit, unit->stateBits, 44 );
+                Btl_SetBit( unit, unit->stateBits, 43 );
+                Btl_SetBit( unit, unit->stateBits, 44 );
             } else {
                 func_80082084( ctx, unit );
             }
@@ -776,7 +776,7 @@ s32 func_80083874( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             if ( unit->step == 1 ) {
                 func_80082084( ctx, unit );
             }
-            if ( func_800705D0( unit->stateBits, 43 ) ) {
+            if ( Btl_TestBit( unit->stateBits, 43 ) ) {
                 unit->step = 0;
                 unit->handler = 21;
             } else {
@@ -887,7 +887,7 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 for ( i = 0; i < ctx->groups.group[group].count; i++ ) {
                     k = ctx->groups.group[group].ids[i];
                     target = &ctx->groups.group[group].unit[k];
-                    if ( func_800705D0( target->stateBits, 3 ) ) {
+                    if ( Btl_TestBit( target->stateBits, UST_NULLIFY ) ) {
                         kind = 0x20;
                         break;
                     }
@@ -905,7 +905,7 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
             func_8007D660( 0x24, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
             D_80104C88.unk_24 = 20;
-            if ( func_800705D0( unit->stateBits, 3 ) || func_800705D0( unit->stateBits, 8 ) ) {
+            if ( Btl_TestBit( unit->stateBits, UST_NULLIFY ) || Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {
                 func_8006DE08( 0, unit->group, unit->slot );
             } else {
                 func_80083B1C( ctx, unit->cmd );
@@ -918,7 +918,7 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 if ( gameState.chars[CHAR_JACK].mp - gameState.fastDraws[unit->cmd->unk_2].cost
                      < 0 ) {
                     sound = 0x42;
-                } else if ( func_800705D0( unit->stateBits, 2 ) ) {
+                } else if ( Btl_TestBit( unit->stateBits, UST_SILENCE ) ) {
                     sound = 0x43;
                 } else {
                     cmd = unit->cmd;
@@ -986,7 +986,7 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             if ( btlEffectsLeft <= 0 && ( obj->anim.flags & 0x1 ) ) {
                 btlEffectsLeft = 0;
                 if ( unit->unk_F9 != 1 || unit->slot != 2 ) {
-                    id = func_800705D0( unit->stateBits, 41 ) ? 0x36 : unit->cmd->action;
+                    id = Btl_TestBit( unit->stateBits, 41 ) ? 0x36 : unit->cmd->action;
                     cost = spellDefs[id].cost;
                     if ( gameState.chars[CHAR_CECILIA].mp - cost < 0 ) {
                         unit->step++;
@@ -995,7 +995,7 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                         battleMenuRingSound = -1;
                         break;
                     }
-                    if ( func_800705D0( unit->stateBits, 2 ) ) {
+                    if ( Btl_TestBit( unit->stateBits, UST_SILENCE ) ) {
                         unit->step++;
                         // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list
                         func_8007D660( 0x43, 0, 0, 0, 0, 0 );
@@ -1153,7 +1153,7 @@ s32 func_800846F4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 func_80084A00
 
-Runs the command's handler (func_8008FCF8); once it is done, func_80047E08, func_800808A8 and
+Runs the command's handler (func_8008FCF8); once it is done, Btl_UseItem, func_800808A8 and
 func_8007C504, then the next step unless the command is of kind 3
 ================
 */
@@ -1161,7 +1161,7 @@ func_8007C504, then the next step unless the command is of kind 3
 s32 func_80084A00( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( func_8008FCF8( ctx, unit, obj ) ) {
-        func_80047E08( ctx, unit );
+        Btl_UseItem( ctx, unit );
         func_800808A8( unit, 3 );
         func_8007C504( ctx, unit );
         if ( unit->cmd->kind != 3 ) {

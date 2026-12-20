@@ -871,7 +871,7 @@ s32 func_80074F0C( btlCtx_t *ctx )
         for ( i = 0; i < partySize; i++ ) {
             id = partyList.ids[i];
             unit = &ctx->groups.group[GROUP_PARTY].unit[id];
-            if ( func_8006F804( ctx, 4, id ) && !func_800705D0( unit->stateBits, 5 ) ) {
+            if ( func_8006F804( ctx, 4, id ) && !Btl_TestBit( unit->stateBits, UST_AMNESIA ) ) {
                 found = 0;
             }
         }
@@ -881,7 +881,7 @@ s32 func_80074F0C( btlCtx_t *ctx )
             if ( expShare == 0 ) {
                 expShare = 1;
             }
-            if ( func_800705D0( state->bits, 6 ) ) {
+            if ( Btl_TestBit( state->bits, BST_LUCKY_CARD ) ) {
                 expShare *= 2;
             }
             func_8007D660( 9, 0, 0, expShare, 0, 3 );
@@ -899,7 +899,7 @@ s32 func_80074F0C( btlCtx_t *ctx )
         }
         id = partyList.ids[i];
         unit = &ctx->groups.group[GROUP_PARTY].unit[id];
-        if ( func_8006F804( ctx, 4, id ) && !func_800705D0( unit->stateBits, 5 ) ) {
+        if ( func_8006F804( ctx, 4, id ) && !Btl_TestBit( unit->stateBits, UST_AMNESIA ) ) {
             levelsGained = Game_AddExp( id, expShare );
             if ( levelsGained != 0 ) {
                 func_8007D660( 11, 4, id, 0, 0, 3 );
@@ -920,13 +920,13 @@ s32 func_80074F0C( btlCtx_t *ctx )
         break;
     case 8:
         if ( ctx->gella != 0 || ctx->extraGella != 0 ) {
-            if ( func_800705D0( state->bits, 6 ) ) {
+            if ( Btl_TestBit( state->bits, BST_LUCKY_CARD ) ) {
                 ctx->gella *= 2;
             }
             for ( i = 0; i < partySize; i++ ) {
                 id = partyList.ids[i];
                 unit = &ctx->groups.group[GROUP_PARTY].unit[id];
-                if ( unit->hp && func_800705D0( unit->unk_F5, 12 ) ) {
+                if ( unit->hp && Btl_TestBit( unit->unk_F5, 12 ) ) {
                     if ( Btl_Chance( 100, 25 ) ) {
                         ctx->gella *= 2;
                     }

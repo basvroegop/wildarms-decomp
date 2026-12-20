@@ -369,7 +369,7 @@ s32 func_800588A4( menuWindow_t *win )
     fldActor_t *actor;
 
     D_8010DFB8.unk_0[13].n = gameState.items[menuState->unk_C];
-    ret = func_80047D58();
+    ret = Game_UseItem();
     switch ( ret ) {
     case 2:
         ret = 0;
@@ -402,7 +402,7 @@ func_80058998
 */
 s32 func_80058998( menuWindow_t *win )
 {
-    s32 ret = func_8004A3B4();
+    s32 ret = Game_CastSpell();
 
     switch ( ret ) {
     case 2:
@@ -497,7 +497,7 @@ s32 Menu_RunMainMenu( s32 pad )
                     pad = 0x1000;
                     if ( Game_CountItem( 0x14 ) ) {
                         D_800D2D8C = 0;
-                        func_80047874( -1, -1, -1 );
+                        Game_UseMagicMap( -1, -1, -1 );
                     }
                 }
             }

@@ -108,16 +108,16 @@ s32 func_80085324( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->handler = 3;
             break;
         case 0xFD:
-            if ( ( unit->def->unk_87 & 0x80 ) && !func_800705D0( unit->stateBits, 45 )
+            if ( ( unit->def->unk_87 & 0x80 ) && !Btl_TestBit( unit->stateBits, 45 )
                  && !func_800819B4( unit ) ) {
-                func_80070600( unit, unit->stateBits, 45 );
+                Btl_SetBit( unit, unit->stateBits, 45 );
                 dist = func_8006FF60( ctx, 4, unit->cmd->targetSlot, unit->unk_104 );
                 Btl_ShortenMove( &unit->move, dist );
             }
             // fall through
         case 0xFE:
             if ( !Btl_IsCameraMoving( ctx ) ) {
-                func_80070670( unit, unit->stateBits, 45 );
+                Btl_ClearBit( unit, unit->stateBits, 45 );
                 unit->step = 0;
                 unit->handler = 11;
             }
@@ -352,7 +352,7 @@ s32 func_80085C4C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( !( unit->flags & 0x10 ) ) {
         if ( func_800706E0( ctx, unit, unit->unk_12C, unit->unk_12E,
-                            func_800705D0( unit->stateBits, 18 ) != 0 ) ) {
+                            Btl_TestBit( unit->stateBits, UST_HIDE ) != 0 ) ) {
             unit->flags |= 0x20;
         } else {
             unit->flags &= ~0x20;
@@ -360,7 +360,7 @@ s32 func_80085C4C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->flags |= 0x10;
     }
     if ( !( unit->flags & 0x8 ) ) {
-        if ( func_800705D0( unit->stateBits, 25 ) ) {
+        if ( Btl_TestBit( unit->stateBits, UST_PRISON ) ) {
             func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
             func_80082084( ctx, unit );
             unit->step = 11;
@@ -368,7 +368,7 @@ s32 func_80085C4C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->flags |= 0x1000;
             func_800A2470( ctx, unit, 2, 2, 10 );
         } else if ( !( unit->flags & 0x20 ) ) {
-            if ( func_800705D0( unit->stateBits, 8 ) && Btl_Chance( 100, 25 ) ) {
+            if ( Btl_TestBit( unit->stateBits, UST_SLEEP ) && Btl_Chance( 100, 25 ) ) {
                 func_8008086C( ctx, unit );
             }
             unit->flags &= ~0x1;
@@ -554,7 +554,7 @@ s32 func_800861F4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( unit->step == 0 ) {
         unit->step++;
-        if ( unit->unk_154 >= 0 && !func_800705D0( unit->stateBits, 9 ) ) {
+        if ( unit->unk_154 >= 0 && !Btl_TestBit( unit->stateBits, UST_DOWN ) ) {
             func_8007DDBC( 4, ctx->group, ctx->slot );
         }
     } else if ( func_80080F94( ctx, unit, ctx->group, ctx->slot ) ) {
@@ -567,7 +567,7 @@ s32 func_800861F4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             func_80090540();
         }
     } else {
-        if ( func_800705D0( unit->stateBits, 8 ) ) {
+        if ( Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {
             func_8006DCA0( ctx, unit->objId, -1, 1 );
         } else {
             func_8006DCA0( ctx, unit->objId, 0, 0 );
@@ -1047,7 +1047,7 @@ s32 func_80087520( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 1:
         if ( D_80104C88.unk_0 == 0 ) {
             unit->step++;
-            func_80070600( unit, unit->stateBits, 9 );
+            Btl_SetBit( unit, unit->stateBits, UST_DOWN );
             Snd_Play( 0x44 );
         }
         break;

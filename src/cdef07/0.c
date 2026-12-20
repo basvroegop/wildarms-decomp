@@ -468,7 +468,7 @@ func_8017CFD4
 Command handler: step 0 turns the view (func_8017CD34 for command kind 9, else func_8017CD54),
 sets up 64 ray lines (part kind 9) with random lengths, angles and start delays around the
 target's model; step 1 redraws them, restarting each ray that ran out, until no effect is left,
-then frees the parts and runs func_8004A4E4; step 2 waits for D_80104C88. As main's 74684
+then frees the parts and runs Btl_CastSpell; step 2 waits for D_80104C88. As main's 74684
 handler around func_80086620
 ================
 */
@@ -515,7 +515,7 @@ s32 func_8017CFD4( btlCtx_t *ctx, btlUnit_t *unit )
             btlEffectsLeft = 0;
             unit->step++;
             Btl_FreeLineSets();
-            func_8004A4E4( ctx );
+            Btl_CastSpell( ctx );
         }
         break;
     case 2:
@@ -1139,7 +1139,7 @@ until 0x1000. Step 3: waits while the record's target object still has its colou
 (unk_A54 0x20). Step 4: each model shrinks by 0x100 and goes at 0, while the light dims to
 0x20; in steps 2 and 3 it brightens to 0x80. When nothing counts as left the record moves on;
 after step 2 the target gets colour mode 4 (func_80088B88) unless it has no character, no
-unk_C or its command is over (func_8004A45C), else step 3 is skipped; after step 4 the record
+unk_C or its command is over (Btl_IsMagicBlocked), else step 3 is skipped; after step 4 the record
 ends, takes one from btlEffectsLeft and sets the colours and view back
 ================
 */
@@ -1217,7 +1217,7 @@ s32 func_8017EA80( btlCtx_t *ctx, btlEffect_t *rec )
         if ( !live ) {
             if ( rec->step == 2 ) {
                 if ( target->chr && target->hp
-                     && !func_8004A45C( ctx, btlEffectArgs[rec - btlEffects].unit ) ) {
+                     && !Btl_IsMagicBlocked( ctx, btlEffectArgs[rec - btlEffects].unit ) ) {
                     func_80088B88( ctx, func_80071C04( target ), 4, func_80071BF8( target ) );
                 } else {
                     rec->step++;

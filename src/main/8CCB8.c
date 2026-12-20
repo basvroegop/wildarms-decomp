@@ -440,9 +440,9 @@ s32 func_8009E228( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
     fastDrawDef_t   *entry = &fastDrawDefs[id];
     btlUnit_t           *target = &ctx->groups.group[group].unit[slot];
 
-    if ( Btl_Chance( 100, entry->chance ) && !func_8007FEF0( target, 4 ) ) {
-        func_80070600( target, target->stateBits, 4 );
-        target->stateTimers[4] = entry->unk_6;
+    if ( Btl_Chance( 100, entry->chance ) && !Btl_ResistsState( target, UST_CONFUSION ) ) {
+        Btl_SetBit( target, target->stateBits, UST_CONFUSION );
+        target->stateTimers[UST_CONFUSION] = entry->unk_6;
     }
     target->unk_154 = func_8009E1A0( ctx, target, entry->power );
     return 1;
@@ -611,8 +611,8 @@ s32 func_8009E814( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
     fastDrawDef_t   *entry = &fastDrawDefs[id];
 
     if ( !( target->def->unk_88 & 0x8000 ) && func_8009E164( ctx, 100, entry->chance )
-         && !func_800705D0( target->unk_F5, 0xB ) && !func_800705D0( target->stateBits, 0x1E ) ) {
-        func_80070600( target, target->stateBits, 9 );
+         && !Btl_TestBit( target->unk_F5, 0xB ) && !Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) ) {
+        Btl_SetBit( target, target->stateBits, UST_DOWN );
         target->unk_154 = target->hp;
     } else {
         target->unk_154 = -1;
@@ -634,14 +634,14 @@ s32 func_8009E908( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
     fastDrawDef_t   *entry = &fastDrawDefs[id];
 
     if ( !( target->def->unk_88 & 0x8000 ) ) {
-        if ( !func_800705D0( target->stateBits, 3 ) ) {
+        if ( !Btl_TestBit( target->stateBits, UST_NULLIFY ) ) {
             if ( func_8009E164( ctx, 100, entry->chance ) ) {
-                func_80070600( target, target->stateBits, 3 );
-                target->stateTimers[3] = ( rand() & 1 ) ? 0 : entry->unk_6;
+                Btl_SetBit( target, target->stateBits, UST_NULLIFY );
+                target->stateTimers[UST_NULLIFY] = ( rand() & 1 ) ? 0 : entry->unk_6;
                 return 1;
             }
         } else {
-            func_80070670( target, target->stateBits, 3 );
+            Btl_ClearBit( target, target->stateBits, UST_NULLIFY );
             target->unk_154 = func_8009E1F0( ctx, target, entry->power );
             return 1;
         }
@@ -840,21 +840,21 @@ s32 func_8009EF48( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
     btlUnit_t           *target = &ctx->groups.group[group].unit[slot];
 
     if ( bit == 9
-         && ( func_800705D0( target->stateBits, 0x1E ) || func_800705D0( target->unk_F5, 0xB ) ) ) {
+         && ( Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) || Btl_TestBit( target->unk_F5, 0xB ) ) ) {
         return 0;
     }
-    if ( Btl_Chance( 100, entry->unk_5 ) && !func_8007FEF0( target, bit ) ) {
-        func_80070600( target, target->stateBits, bit );
+    if ( Btl_Chance( 100, entry->unk_5 ) && !Btl_ResistsState( target, bit ) ) {
+        Btl_SetBit( target, target->stateBits, bit );
         switch ( bit ) {
         case 3:
-            target->stateTimers[3] = -6;
+            target->stateTimers[UST_NULLIFY] = -6;
             func_8006DE08( 0, group, slot );
             func_8006DEA4( 0, group, slot );
-            func_80070670( target, target->stateBits, 0x2B );
+            Btl_ClearBit( target, target->stateBits, 0x2B );
             break;
         case 4:
-            target->stateTimers[4] = -4;
-            if ( func_800705D0( target->stateBits, 3 ) || func_800705D0( target->stateBits, 8 ) ) {
+            target->stateTimers[UST_CONFUSION] = -4;
+            if ( Btl_TestBit( target->stateBits, UST_NULLIFY ) || Btl_TestBit( target->stateBits, UST_SLEEP ) ) {
                 func_8006DE08( 0, group, slot );
                 target->unk_10D = 0;
             } else {
@@ -864,15 +864,15 @@ s32 func_8009EF48( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
             func_8006DEA4( 0, group, slot );
             break;
         case 8:
-            target->stateTimers[8] = -3;
+            target->stateTimers[UST_SLEEP] = -3;
             func_8006DE08( 0, group, slot );
             func_8006DEA4( 0, group, slot );
-            func_80070670( target, target->stateBits, 0x2B );
+            Btl_ClearBit( target, target->stateBits, 0x2B );
             func_8006DCA0( ctx, target->objId, -1, 1 );
             break;
         }
     }
-    return func_800705D0( target->stateBits, bit );
+    return Btl_TestBit( target->stateBits, bit );
 }
 
 /*
@@ -968,12 +968,12 @@ s32 func_8009F454( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     n = func_8009EF48( unit, id, group, slot, 0xE );
     if ( n ) {
         target = &ctx->groups.group[group].unit[slot];
-        n = target->stateValues[0xE];
-        target->stateValues[0xE] -= Btl_GetEnemySkillDef( id )->unk_0;
-        if ( target->stateValues[0xE] < -100 ) {
-            target->stateValues[0xE] = -100;
+        n = target->stateValues[UST_QUICK];
+        target->stateValues[UST_QUICK] -= Btl_GetEnemySkillDef( id )->unk_0;
+        if ( target->stateValues[UST_QUICK] < -100 ) {
+            target->stateValues[UST_QUICK] = -100;
         }
-        func_8007D660( 0x32, group, slot, n - target->stateValues[0xE], 0, 0 );
+        func_8007D660( 0x32, group, slot, n - target->stateValues[UST_QUICK], 0, 0 );
     }
     return 1;
 }
@@ -1176,7 +1176,7 @@ Sets state bit 0x22 of unit, with a zero count
 */
 s32 func_8009FA58( btlUnit_t *unit )
 {
-    func_80070600( unit, unit->stateBits, 0x22 );
+    Btl_SetBit( unit, unit->stateBits, 0x22 );
     unit->stateTimers[0x22] = 0;
     return 1;
 }
@@ -1486,13 +1486,13 @@ s32 func_800A0458( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 func_800A0514
 
-Clears the fixed state bits of the unit of group and slot (func_80048FF8), starts func_8007D660
+Clears the fixed state bits of the unit of group and slot (Btl_ClearBoosts), starts func_8007D660
 0x35 for it, then func_8009F398
 ================
 */
 s32 func_800A0514( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
-    func_80048FF8( &btlCtx->groups.group[group].unit[slot] );
+    Btl_ClearBoosts( &btlCtx->groups.group[group].unit[slot] );
     func_8007D660( 0x35, group, slot, 0, 0, 0 );
     return func_8009F398( unit, id, group, slot );
 }
@@ -1508,7 +1508,7 @@ s32 func_800A05C8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     btlCtx_t *ctx = btlCtx;
 
-    func_80070600( NULL, ctx->states.bits, 1 );
+    Btl_SetBit( NULL, ctx->states.bits, 1 );
     ctx->states.timers[1] = -10;
     ctx->states.values[1] |= 0x20;
     func_8007D660( 0x36, group, slot, 5, 0, 0 );
@@ -1552,28 +1552,28 @@ s32 func_800A0788( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     enemySkillDef_t *entry = &enemySkillDefs[id];
 
-    if ( !func_800705D0( unit->stateBits, 0xB ) ) {
-        func_80070600( unit, unit->stateBits, 0xB );
-        unit->stateTimers[0xB] = -5;
-        unit->stateValues[0xB] += entry->unk_5;
-        if ( unit->stateValues[0xB] > 100 ) {
-            unit->stateValues[0xB] = 100;
+    if ( !Btl_TestBit( unit->stateBits, UST_HYPER ) ) {
+        Btl_SetBit( unit, unit->stateBits, UST_HYPER );
+        unit->stateTimers[UST_HYPER] = -5;
+        unit->stateValues[UST_HYPER] += entry->unk_5;
+        if ( unit->stateValues[UST_HYPER] > 100 ) {
+            unit->stateValues[UST_HYPER] = 100;
         }
     }
-    func_80070600( unit, unit->stateBits, 0xC );
-    unit->stateValues[0xC] += entry->unk_5;
-    if ( unit->stateValues[0xC] > 10000 ) {
-        unit->stateValues[0xC] = 10000;
+    Btl_SetBit( unit, unit->stateBits, UST_SHIELD );
+    unit->stateValues[UST_SHIELD] += entry->unk_5;
+    if ( unit->stateValues[UST_SHIELD] > 10000 ) {
+        unit->stateValues[UST_SHIELD] = 10000;
     }
-    func_80070600( unit, unit->stateBits, 0x10 );
-    unit->stateValues[0x10] += entry->unk_5;
-    if ( unit->stateValues[0x10] > 10000 ) {
-        unit->stateValues[0x10] = 10000;
+    Btl_SetBit( unit, unit->stateBits, UST_PROTECT );
+    unit->stateValues[UST_PROTECT] += entry->unk_5;
+    if ( unit->stateValues[UST_PROTECT] > 10000 ) {
+        unit->stateValues[UST_PROTECT] = 10000;
     }
-    func_80070600( unit, unit->stateBits, 0x18 );
-    unit->stateValues[0x18] += entry->unk_5;
-    if ( unit->stateValues[0x18] > 100 ) {
-        unit->stateValues[0x18] = 100;
+    Btl_SetBit( unit, unit->stateBits, UST_AIR_SCREEN );
+    unit->stateValues[UST_AIR_SCREEN] += entry->unk_5;
+    if ( unit->stateValues[UST_AIR_SCREEN] > 100 ) {
+        unit->stateValues[UST_AIR_SCREEN] = 100;
     }
     func_8007D660( 0x3B, group, slot, entry->unk_5, 0, 0 );
     return 1;
@@ -1591,20 +1591,20 @@ s32 func_800A091C( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     enemySkillDef_t *entry = &enemySkillDefs[id];
 
-    func_80070600( unit, unit->stateBits, 0xC );
-    unit->stateValues[0xC] += entry->unk_5;
-    if ( unit->stateValues[0xC] > 10000 ) {
-        unit->stateValues[0xC] = 10000;
+    Btl_SetBit( unit, unit->stateBits, UST_SHIELD );
+    unit->stateValues[UST_SHIELD] += entry->unk_5;
+    if ( unit->stateValues[UST_SHIELD] > 10000 ) {
+        unit->stateValues[UST_SHIELD] = 10000;
     }
-    func_80070600( unit, unit->stateBits, 0x10 );
-    unit->stateValues[0x10] += entry->unk_5;
-    if ( unit->stateValues[0x10] > 10000 ) {
-        unit->stateValues[0x10] = 10000;
+    Btl_SetBit( unit, unit->stateBits, UST_PROTECT );
+    unit->stateValues[UST_PROTECT] += entry->unk_5;
+    if ( unit->stateValues[UST_PROTECT] > 10000 ) {
+        unit->stateValues[UST_PROTECT] = 10000;
     }
-    func_80070600( unit, unit->stateBits, 0x18 );
-    unit->stateValues[0x18] += entry->unk_5;
-    if ( unit->stateValues[0x18] > 100 ) {
-        unit->stateValues[0x18] = 100;
+    Btl_SetBit( unit, unit->stateBits, UST_AIR_SCREEN );
+    unit->stateValues[UST_AIR_SCREEN] += entry->unk_5;
+    if ( unit->stateValues[UST_AIR_SCREEN] > 100 ) {
+        unit->stateValues[UST_AIR_SCREEN] = 100;
     }
     func_8007D660( 0x3C, group, slot, entry->unk_5, 0, 0 );
     return 1;
@@ -1695,13 +1695,13 @@ s32 func_800A0D48( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
 
     if ( bit == 9
-         && ( func_800705D0( target->stateBits, 0x1E ) || func_800705D0( target->unk_F5, 0xB ) ) ) {
+         && ( Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) || Btl_TestBit( target->unk_F5, 0xB ) ) ) {
         return 0;
     }
-    if ( Btl_Chance( 100, entry->chance ) && !func_8007FEF0( target, bit ) ) {
-        func_80070600( target, target->stateBits, bit );
+    if ( Btl_Chance( 100, entry->chance ) && !Btl_ResistsState( target, bit ) ) {
+        Btl_SetBit( target, target->stateBits, bit );
     }
-    return func_800705D0( target->stateBits, bit );
+    return Btl_TestBit( target->stateBits, bit );
 }
 
 /*
@@ -1754,22 +1754,22 @@ s32 func_800A0F88( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
     s32                 old;
 
-    func_80070600( target, target->stateBits, 0xC );
-    old = target->stateValues[0xC];
-    target->stateValues[0xC] += entry->power;
-    if ( target->stateValues[0xC] >= 1000 ) {
-        target->stateValues[0xC] = 999;
+    Btl_SetBit( target, target->stateBits, UST_SHIELD );
+    old = target->stateValues[UST_SHIELD];
+    target->stateValues[UST_SHIELD] += entry->power;
+    if ( target->stateValues[UST_SHIELD] >= 1000 ) {
+        target->stateValues[UST_SHIELD] = 999;
     }
-    func_8007D660( 0x2C, group, slot, target->stateValues[0xC] - old, 0, 0 );
-    func_80070670( target, target->stateBits, 0x2E );
+    func_8007D660( 0x2C, group, slot, target->stateValues[UST_SHIELD] - old, 0, 0 );
+    Btl_ClearBit( target, target->stateBits, 0x2E );
     target->stateTimers[0x2E] = 0;
-    func_80070670( target, target->stateBits, 0x2F );
+    Btl_ClearBit( target, target->stateBits, 0x2F );
     target->stateTimers[0x2F] = 0;
     if ( id < 21 ) {
-        func_80070600( target, target->stateBits, 0x2E );
+        Btl_SetBit( target, target->stateBits, 0x2E );
         target->stateTimers[0x2E] = -4;
     } else {
-        func_80070600( target, target->stateBits, 0x2F );
+        Btl_SetBit( target, target->stateBits, 0x2F );
         target->stateTimers[0x2F] = -4;
     }
     return 1;
@@ -1793,10 +1793,10 @@ s32 func_800A10E8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 
     func_800701DC( target, 8 );
     if ( id >= 21 ) {
-        func_80070670( target, target->stateBits, 9 );
+        Btl_ClearBit( target, target->stateBits, UST_DOWN );
     }
     heal = entry->power * unit->stats[2];
-    if ( func_800705D0( target->stateBits, 9 ) ) {
+    if ( Btl_TestBit( target->stateBits, UST_DOWN ) ) {
         heal = 0;
     }
     old = target->hp;
@@ -1811,8 +1811,8 @@ s32 func_800A10E8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     if ( target->chr != NULL ) {
         func_8006D880( ctx, target->slot );
     }
-    func_80070600( target, target->stateBits, 0x1F );
-    target->stateTimers[0x1F] = -3;
+    Btl_SetBit( target, target->stateBits, UST_LOCK_STATE );
+    target->stateTimers[UST_LOCK_STATE] = -3;
     return 1;
 }
 
@@ -1849,7 +1849,7 @@ s32 func_800A1264( btlUnit_t *unit, s32 id, s32 group, s32 slot )
                 target = &grp->unit[grp->ids[j]];
                 if ( target->def->unk_87 & 0x10 ) {
                     target->unk_154 = target->hp;
-                    func_80070600( target, target->stateBits, 9 );
+                    Btl_SetBit( target, target->stateBits, UST_DOWN );
                 } else {
                     value = unit->stats[2] * entry->power;
                     if ( value >= 10000 ) {
@@ -1867,10 +1867,10 @@ s32 func_800A1264( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         heal = sum / partySize;
     }
     target = &ctx->groups.group[group].unit[slot];
-    if ( func_800705D0( target->stateBits, 9 ) ) {
+    if ( Btl_TestBit( target->stateBits, UST_DOWN ) ) {
         heal = 0;
     }
-    if ( func_800705D0( target->stateBits, 1 ) ) {
+    if ( Btl_TestBit( target->stateBits, UST_DISEASE ) ) {
         heal = 0;
     }
     old = target->hp;

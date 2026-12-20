@@ -145,7 +145,7 @@ s32 func_8009C0A0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         if ( pct == 0 || target->hp == 0 || target->maxHp * pct / 100 < target->hp ) {
             continue;
         }
-        if ( func_800705D0( target->stateBits, 1 ) ) {
+        if ( Btl_TestBit( target->stateBits, UST_DISEASE ) ) {
             ret = func_80099430( ctx, unit, arg2, id, arg3, kind, ret );
             if ( ret == 0 && func_8009BD6C( ctx, unit, arg2, arg3, 4, id, 0x27 ) ) {
                 ret = 3;
@@ -553,12 +553,12 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                     break;
                 }
                 target = func_800729F8( 0 );
-                if ( target != NULL && target->hp != 0 && !func_800705D0( target->stateBits, 0x14 )
+                if ( target != NULL && target->hp != 0 && !Btl_TestBit( target->stateBits, UST_DARK_BLOW )
                      && func_8009BD6C( ctx, unit, arg2, arg3, 4, 0, 9 ) ) {
                     return 1;
                 }
                 target = func_800729F8( 1 );
-                if ( target != NULL && target->hp != 0 && !func_800705D0( target->stateBits, 0x14 )
+                if ( target != NULL && target->hp != 0 && !Btl_TestBit( target->stateBits, UST_DARK_BLOW )
                      && func_8009BD6C( ctx, unit, arg2, arg3, 4, 1, 9 ) ) {
                     return 1;
                 }
@@ -569,12 +569,12 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                     break;
                 }
                 target = func_800729F8( 0 );
-                if ( target != NULL && target->hp != 0 && !func_800705D0( target->stateBits, 0x15 )
+                if ( target != NULL && target->hp != 0 && !Btl_TestBit( target->stateBits, UST_LIGHT_BLOW )
                      && func_8009BD6C( ctx, unit, arg2, arg3, 4, 0, 0xA ) ) {
                     return 1;
                 }
                 target = func_800729F8( 1 );
-                if ( target != NULL && target->hp != 0 && !func_800705D0( target->stateBits, 0x15 )
+                if ( target != NULL && target->hp != 0 && !Btl_TestBit( target->stateBits, UST_LIGHT_BLOW )
                      && func_8009BD6C( ctx, unit, arg2, arg3, 4, 1, 0xA ) ) {
                     return 1;
                 }
@@ -609,7 +609,8 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                     if ( target == NULL ) {
                         continue;
                     }
-                    if ( func_800705D0( target->stateBits, 0xB ) && target->stateValues[0xB] >= 100 ) {
+                    if ( Btl_TestBit( target->stateBits, UST_HYPER )
+                         && target->stateValues[UST_HYPER] >= 100 ) {
                         continue;
                     }
                     if ( func_8009BD6C( ctx, unit, arg2, arg3, 4, j, 0x22 ) ) {

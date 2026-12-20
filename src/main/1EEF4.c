@@ -3423,7 +3423,7 @@ s32 Fld_MoveLeader( gameState_t *game, s32 v, s32 walk )
     }
     Fld_StepLeader( game, v, pl->dir, &pl->stepX, &pl->stepZ, walk );
     func_800659B0();
-    func_80046908();
+    Fld_CountSteps();
     Fld_ScrollView( game, &pl->stepX, &pl->stepZ );
     if ( pos->body.flags & 0x1000 ) {
         if ( D_8011FB08.unk_8 != 0 ) {
