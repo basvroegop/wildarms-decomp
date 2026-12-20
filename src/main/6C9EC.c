@@ -622,7 +622,7 @@ void func_8007E934( void )
 ================
 func_8007E964
 
-func_8006DE08( win, 4, ... ) for every party member, then the party group's unk_6 becomes 2
+Btl_ClearCmds( win, 4, ... ) for every party member, then the party group's unk_6 becomes 2
 ================
 */
 void func_8007E964( menuWindow_t *win )
@@ -632,7 +632,7 @@ void func_8007E964( menuWindow_t *win )
 
     ctx = btlCtx;
     for ( i = 0; i < partySize; i++ ) {
-        func_8006DE08( win, 4, partyList.ids[i] );
+        Btl_ClearCmds( win, 4, partyList.ids[i] );
     }
     ctx->party->unk_6 = 2;
 }
@@ -641,7 +641,7 @@ void func_8007E964( menuWindow_t *win )
 ================
 func_8007E9F0
 
-func_8006DE08( win, 4, ... ) for every party member; the party group's unk_6 becomes 0 and
+Btl_ClearCmds( win, 4, ... ) for every party member; the party group's unk_6 becomes 0 and
 func_800689A4( ctx, 2 ) runs
 ================
 */
@@ -652,7 +652,7 @@ void func_8007E9F0( menuWindow_t *win )
 
     ctx = btlCtx;
     for ( i = 0; i < partySize; i++ ) {
-        func_8006DE08( win, 4, partyList.ids[i] );
+        Btl_ClearCmds( win, 4, partyList.ids[i] );
     }
     ctx->party->unk_6 = 0;
     func_800689A4( ctx, 2 );
@@ -993,7 +993,7 @@ s32 func_8007F298( s32 slot, s32 value, s32 dir )
 func_8007F378
 
 From party slot slot on, down with dir < 0 or else up, the first slot whose member passes
-func_800708E0 (group 4, kind 0); -1 for none or a slot out of range
+Btl_CanTakeCmd (group 4, kind 0); -1 for none or a slot out of range
 ================
 */
 s32 func_8007F378( menuWindow_t *win, s32 slot, s32 dir )
@@ -1007,7 +1007,7 @@ s32 func_8007F378( menuWindow_t *win, s32 slot, s32 dir )
         // RULE-EXCEPTION: R14, a for or while loop walks partyList with a pointer; retail
         // indexes it each pass, which GCC 2.7 keeps only for a loop made with goto
     next:
-        if ( func_800708E0( ctx, 4, partyList.ids[i], 0 ) ) {
+        if ( Btl_CanTakeCmd( ctx, 4, partyList.ids[i], 0 ) ) {
             return i;
         }
         if ( dir < 0 ) {
@@ -1201,7 +1201,7 @@ void func_8007F710( btlUnit_t *unit )
 ================
 func_8007FA2C
 
-Runs func_8007F5E0 and func_80080284 with flag on every party unit (and func_8007054C) and on
+Runs func_8007F5E0 and func_80080284 with flag on every party unit (and Btl_ResetAbilities) and on
 every unit of the groups in ctx->groups.ids
 
 ================
@@ -1221,7 +1221,7 @@ void func_8007FA2C( s32 flag )
         unit = &ctx->party->unit[id];
         func_8007F5E0( unit, flag );
         func_80080284( unit, flag );
-        func_8007054C( unit, flag );
+        Btl_ResetAbilities( unit, flag );
     }
     for ( i = 0; i < ctx->groups.count; i++ ) {
         group = &ctx->groups.group[ctx->groups.ids[i]];
@@ -1266,7 +1266,7 @@ void func_8007FBAC( void )
                 if ( unit->chr->hp > unit->chr->maxHp ) {
                     unit->chr->hp = unit->chr->maxHp;
                 }
-                func_800700E4( unit );
+                Btl_LoadHp( unit );
                 gain = unit->hp - before;
             }
             unit->stateValues[UST_RAGE] += 10;
@@ -1281,7 +1281,7 @@ void func_8007FBAC( void )
                 if ( unit->chr->hp > unit->chr->maxHp ) {
                     unit->chr->hp = unit->chr->maxHp;
                 }
-                func_800700E4( unit );
+                Btl_LoadHp( unit );
                 gain += unit->hp - before;
             }
             if ( gain != 0 ) {
@@ -1291,7 +1291,7 @@ void func_8007FBAC( void )
             }
             if ( Btl_TestBit( unit->abilities, 0x10 ) && unit->mp < unit->maxMp ) {
                 unit->mp++;
-                func_800701A8( unit );
+                Btl_SaveMp( unit );
                 unit->hitAmount = 1;
                 func_8007DDBC( 5, 4, id );
                 unit->hitAmount = 0;
@@ -1303,7 +1303,7 @@ void func_8007FBAC( void )
             if ( unit->chr->hp <= 0 ) {
                 unit->chr->hp = 1;
             }
-            func_800700E4( unit );
+            Btl_LoadHp( unit );
             unit->hitAmount = before - unit->hp;
             if ( unit->hitAmount != 0 ) {
                 func_8002DC34( 0x60, 0, 0, 0, 0, 0, 1, -16 );
@@ -1546,7 +1546,7 @@ void func_8008046C( s16 *value, s16 percent, s32 max )
 func_800804C4
 
 Runs func_800805CC for each state bit of the D_800C9510 list (ended by a negative one) the unit
-has, then func_8006D7B4
+has, then Btl_SetStateTint
 ================
 */
 void func_800804C4( btlCtx_t *ctx, btlUnit_t *unit )
@@ -1558,7 +1558,7 @@ void func_800804C4( btlCtx_t *ctx, btlUnit_t *unit )
             func_800805CC( unit, D_800C9510[i] );
         }
     }
-    func_8006D7B4( ctx, unit );
+    Btl_SetStateTint( ctx, unit );
 }
 
 /*
@@ -1586,7 +1586,7 @@ func_800805CC
 
 func_80080720 for one of the unit's state bits: counter 100 keeps it; a negative counter turns
 into its complement; else the bit ends at a chance of D_800C9530[counter] in 0x200 (counter and
-value cleared, func_8006D7B4 for a party unit; bit 0x19 also resets the model's scale to
+value cleared, Btl_SetStateTint for a party unit; bit 0x19 also resets the model's scale to
 scale, half of it in y with state bit 0x20), or the counter counts down
 ================
 */
@@ -1606,7 +1606,7 @@ void func_800805CC( btlUnit_t *unit, s32 bit )
         unit->stateTimers[bit] = 0;
         unit->stateValues[bit] = 0;
         if ( unit->chr != NULL ) {
-            func_8006D7B4( btlCtx, unit );
+            Btl_SetStateTint( btlCtx, unit );
         }
         if ( bit == 0x19 ) {
             obj = &btlObjs[unit->objId];
@@ -1666,7 +1666,7 @@ void func_800807C4( void )
 func_80080800
 
 Clears the unit's state bit 0x12 with its counter and value and the record's flag 0x2, then
-func_8007F5E0 of mode 1 and func_8006D7B4
+func_8007F5E0 of mode 1 and Btl_SetStateTint
 ================
 */
 void func_80080800( btlUnit_t *unit, btlObj_t *obj )
@@ -1676,7 +1676,7 @@ void func_80080800( btlUnit_t *unit, btlObj_t *obj )
     unit->stateValues[UST_HIDE] = 0;
     obj->flags &= ~0x2;
     func_8007F5E0( unit, 1 );
-    func_8006D7B4( btlCtx, unit );
+    Btl_SetStateTint( btlCtx, unit );
 }
 
 /*
@@ -1714,7 +1714,7 @@ The unit's gauge unk_FC (0..100) and its level forceLevel (0..4, one per 25) by 
 from the party slot's gameState.unk_414 entry, 99 from 0, 2 clears force and forceCost, 3 takes
 forceCost off it (a unit without unk_8 record), 5 sets the level (and returns the gauge), 4 adds
 D_800D2870 (double for a command of kind 2 or bit 0xA of abilities) to a party unit that is not
-out (state bits 9 and 0xF) and returns it; a new level runs func_8007171C, level 4 also
+out (state bits 9 and 0xF) and returns it; a new level runs Btl_ShowStatusPanel, level 4 also
 state bit 0x12's test, counter 8 and func_80088680
 ================
 */
@@ -1780,15 +1780,15 @@ s32 func_800808E0( btlUnit_t *unit, s32 kind )
         level = unit->forceLevel;
         func_800808E0( unit, 5 );
         if ( level < unit->forceLevel ) {
-            func_8007171C( unit->slot, 1 );
+            Btl_ShowStatusPanel( unit->slot, 1 );
             if ( unit->forceLevel == 4 ) {
                 // the test's result is dropped (as retail; setting the bit would be
                 // Btl_SetBit)
                 Btl_TestBit( unit->stateBits, UST_HIDE );
-                func_800701DC( unit, 8 );
+                Btl_ClearStates( unit, 8 );
                 unit->chr->unk_1 = 0;
                 func_80088680( ctx, unit );
-                func_8006D7B4( ctx, unit );
+                Btl_SetStateTint( ctx, unit );
             }
         }
         break;
@@ -1976,7 +1976,7 @@ func_80080F94
 
 Takes the hitAmount of the unit of group and slot (when not negative) off unit's unk_C, not below
 0; at 0 the unit gets state bit 9 and func_800808E0 kind 99, its model loses flag 0x2 and
-func_8006D7B4 runs: 1, else 0
+Btl_SetStateTint runs: 1, else 0
 ================
 */
 s32 func_80080F94( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot )
@@ -1993,7 +1993,7 @@ s32 func_80080F94( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot )
         if ( left <= 0 ) {
             unit->hp = 0;
         }
-        func_8007012C( unit );
+        Btl_SaveHp( unit );
     }
     if ( damage < 0 || left > 0 ) {
         return 0;
@@ -2001,8 +2001,8 @@ s32 func_80080F94( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot )
     Btl_SetBit( unit, unit->stateBits, UST_DOWN );
     func_800808E0( unit, 99 );
     unit->unk_10D = 0;
-    func_80071AAC( unit )->flags &= ~0x2;
-    func_8006D7B4( ctx, unit );
+    Btl_GetUnitObj( unit )->flags &= ~0x2;
+    Btl_SetStateTint( ctx, unit );
     return 1;
 }
 
@@ -2048,10 +2048,10 @@ s32 func_80081074( btlCtx_t *ctx, s32 mode )
             count += unit->handler;
             break;
         case 2:
-            func_8006DE08( 0, 4, slot );
+            Btl_ClearCmds( 0, 4, slot );
             break;
         case 3:
-            func_8006DEA4( 0, 4, slot );
+            Btl_CancelForce( 0, 4, slot );
             break;
         case 10:
             unit->flags &= 0x4000;
@@ -2064,15 +2064,15 @@ s32 func_80081074( btlCtx_t *ctx, s32 mode )
             break;
         case 7:
             unit->flags |= 0x200;
-            if ( func_8006F734( unit ) ) {
+            if ( Btl_IsStanding( unit ) ) {
                 Gfx_TurnView( &obj->view, 0, 0x800, 0 );
-                func_8006DCA0( ctx, unit->objId, 0, 4 );
+                Btl_PlayAnim( ctx, unit->objId, 0, 4 );
             } else {
-                func_8006DCA0( ctx, unit->objId, 4, 4 );
+                Btl_PlayAnim( ctx, unit->objId, 4, 4 );
             }
             break;
         case 9:
-            if ( func_8006F734( unit ) ) {
+            if ( Btl_IsStanding( unit ) ) {
                 Gfx_TurnView( &obj->view, 0, 0x800, 0 );
             }
             break;
@@ -2080,12 +2080,12 @@ s32 func_80081074( btlCtx_t *ctx, s32 mode )
             obj->anim.flags &= ~0x8;
             break;
         case 12:
-            if ( func_8006F734( unit ) && unit->chr->autoBattle != 0 && !( unit->flags & 0x200 ) ) {
+            if ( Btl_IsStanding( unit ) && unit->chr->autoBattle != 0 && !( unit->flags & 0x200 ) ) {
                 func_800995E0( ctx, unit );
             }
             break;
         case 13:
-            if ( func_8006F734( unit ) ) {
+            if ( Btl_IsStanding( unit ) ) {
                 unit->flags &= ~0x200;
             } else {
                 unit->flags |= 0x200;
@@ -2113,10 +2113,10 @@ s32 func_80081074( btlCtx_t *ctx, s32 mode )
                 count += unit->handler;
                 break;
             case 2:
-                func_8006DE08( 0, group, slot );
+                Btl_ClearCmds( 0, group, slot );
                 break;
             case 3:
-                func_8006DEA4( 0, group, slot );
+                Btl_CancelForce( 0, group, slot );
                 break;
             case 10:
                 unit->flags &= 0x4000;
@@ -2166,7 +2166,7 @@ s32 func_80081074( btlCtx_t *ctx, s32 mode )
 func_80081634
 
 Whether the unit's move against the target of its hitByGroup, hitBySlot succeeds: never with unk_100
-flag 0x1, when func_800708E0 (kind 1) refuses the unit, or against a target whose command is
+flag 0x1, when Btl_CanTakeCmd (kind 1) refuses the unit, or against a target whose command is
 not 1 or 0xFF or that has unk_100 flag 0x4. Else at a chance in 100 of (stats[STAT_RESPONSE] + the unk_1C
 difference) / 10, D_800C9544[stats[STAT_LUCK]], state bit 0x1C's value and D_8001D7EA[forceLevel], times
 1.5 for a command of kind 2
@@ -2180,7 +2180,7 @@ s32 func_80081634( btlCtx_t *ctx, btlUnit_t *unit )
     if ( unit->flags & 0x1 ) {
         return 0;
     }
-    if ( !func_800708E0( ctx, unit->group, unit->slot, 1 ) ) {
+    if ( !Btl_CanTakeCmd( ctx, unit->group, unit->slot, 1 ) ) {
         return 0;
     }
     target = &ctx->groups.group[unit->hitByGroup].unit[unit->hitBySlot];
@@ -2207,7 +2207,7 @@ s32 func_80081634( btlCtx_t *ctx, btlUnit_t *unit )
 func_800817D4
 
 Uses up the spellDefs entry of the unit's command (entry 0x36 instead, once, with state bit
-0x29): for unit kind 4 through Game_PaySpell and func_80070160, unless it is a kind-2 unit with
+0x29): for unit kind 4 through Game_PaySpell and Btl_LoadMp, unless it is a kind-2 unit with
 force 1; otherwise by taking its unk_1 off the unit's unk_14 (not below 0)
 ================
 */
@@ -2225,7 +2225,7 @@ void func_800817D4( btlCtx_t *ctx, btlUnit_t *unit )
     if ( unit->group == GROUP_PARTY ) {
         if ( unit->force != 1 || unit->slot != 2 ) {
             Game_PaySpell( entry );
-            func_80070160( unit );
+            Btl_LoadMp( unit );
         }
     } else {
         unit->mp -= entry->cost;
@@ -2442,7 +2442,7 @@ s32 func_80081E2C( btlCtx_t *ctx, btlUnit_t *unit )
         if ( Btl_TestBit( unit->stateBits, UST_SUCTION ) ) {
             func_800A2F24( ctx, unit, unit );
         }
-        func_800891F4( func_80071AAC( unit ) );
+        func_800891F4( Btl_GetUnitObj( unit ) );
         done = 1;
     }
     return done;

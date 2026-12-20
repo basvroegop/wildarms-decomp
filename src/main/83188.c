@@ -116,7 +116,7 @@ s32 func_80093E68( menuWindow_t *win )
             func_80068108();
             gameState.party = partyList;
             func_8007E934();
-            func_8006D420( ctx );
+            Btl_PlaceParty( ctx );
             D_800D2C50 |= 0x8000000;
             break;
         }

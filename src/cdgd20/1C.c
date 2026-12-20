@@ -35,25 +35,25 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     switch ( unit->step ) {
     case 0:
         unit->step++;
-        func_8006D258( 1, 0xB, ctx );
+        Btl_SetObjFlags( 1, 0xB, ctx );
         obj->view.trans.vx = 0;
         obj->view.trans.vy = 0;
         obj->view.trans.vz = -0xFA;
         obj->view.scale.vx = 0;
         obj->view.scale.vy = 0;
         obj->view.scale.vz = 0;
-        func_8006DCA0( ctx, 0xB, D_8017D894[D_8017D8E4][0], 4 );
+        Btl_PlayAnim( ctx, 0xB, D_8017D894[D_8017D8E4][0], 4 );
         func_8017C4BC( ctx, obj );
         break;
     case 1:
-        func_8006DCEC( ctx, 0xB, 1 );
+        Btl_SetAnimDone( ctx, 0xB, 1 );
         obj->view.scale.vx += 0x80;
         obj->view.scale.vy += 0x80;
         obj->view.scale.vz += 0x80;
         if ( obj->view.scale.vx >= 0x1000 ) {
             unit->step++;
             func_8017C544( ctx, obj );
-            func_8006DCEC( ctx, 0xB, 0 );
+            Btl_SetAnimDone( ctx, 0xB, 0 );
         }
         break;
     case 2:
@@ -89,7 +89,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( obj->anim.flags & 0x1 ) {
             anim = D_8017D894[D_8017D8E4][unit->step - 1];
             if ( anim >= 0 ) {
-                func_8006DCA0( ctx, 0xB, anim, 4 );
+                Btl_PlayAnim( ctx, 0xB, anim, 4 );
                 unit->step++;
             } else {
                 unit->step = 5;
@@ -304,7 +304,7 @@ s32 func_8017C744( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].flags = 0;
         entries[i].unk_1 = 0;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
         entries[i].move.from.vx = 0;
         entries[i].move.from.vy = 0;
         entries[i].move.left = 0x10;
@@ -421,7 +421,7 @@ s32 func_8017CB20( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
     entry.flags = 2;
     entry.unk_1 = 0x61;
     entry.move.from = Btl_GetUnitMove( target )->pos;
-    Btl_AddPos( &entry.move.from, func_80071A94( target ) );
+    Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
     entry.move.from.vx = 0;
     entry.move.from.vy = 0;
     id = func_800A1C6C( ctx, 0x5F2, 1, &entry );
@@ -435,7 +435,7 @@ s32 func_8017CB20( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
 func_8017CBDC
 
 Effect handler. Step 1: shows each entry's model (flags 0x1, 0x20), placed, white, and runs
-func_8006DCA0 on the record target's func_80071C04 id. Step 2: each model, coloured (0x8),
+Btl_PlayAnim on the record target's Btl_GetUnitObjId id. Step 2: each model, coloured (0x8),
 spins by 0x10 a frame and fades by one a frame until its colour is gone, then is dropped; the
 record ends when no entry is left, and takes one from btlEffectsLeft
 ================
@@ -463,7 +463,7 @@ void func_8017CBDC( btlCtx_t *ctx, btlEffect_t *rec )
                 model->unk_6C[0] = 0x80;
                 model->unk_6C[1] = 0x80;
                 model->unk_6C[2] = 0x80;
-                func_8006DCA0( ctx, func_80071C04( btlEffectArgs[rec - btlEffects].target ),
+                Btl_PlayAnim( ctx, Btl_GetUnitObjId( btlEffectArgs[rec - btlEffects].target ),
                                -1, 1 );
             }
         }

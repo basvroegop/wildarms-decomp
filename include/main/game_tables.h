@@ -73,13 +73,13 @@ typedef struct {
                                     // force set (83188, 712B4)
     u8              unk_1E;
     u8              sortKey;        // the order of "Arrange" (Menu_SortItems)
-    u8              unk_20[4];      // copied to a battle unit's abilities (func_800703AC);
+    u8              unk_20[4];      // copied to a battle unit's abilities (Btl_LoadAccessoryAbilities);
                                     // [1], [2]: flags (Fld_CountSteps, Game_AddHpMpBonus)
 } itemDef_t;
 
 // The elements of an attack, the bits of the element members below (armDef_t, fastDrawDef_t,
 // spellDef_t, ...; copied to a battle unit's unk_10E, matched against the targets by
-// func_800724FC). From the spells and their help lines: "Break" ("Earth magic") has 0x80,
+// Btl_PickWeakUnit). From the spells and their help lines: "Break" ("Earth magic") has 0x80,
 // "Freeze" ("Water") 0x40, "Flame" ("Fire") 0x20, "Vortex" ("Wind") 0x10, "Spark" ("Thunder")
 // 0x08, "Saint" ("Holy") 0x04, "Darkness" ("Evil") 0x02, and "Rainbow" ("All 7 attr.") 0xFE.
 // Invented names, R7
@@ -123,7 +123,7 @@ typedef struct {
     u16 unk_4_0 : 2;            // flags 0x1, 0x2 (func_8009D840)
     u16 unk_4_2 : 5;            // a 5-bit value (func_8009D888; 858BC tests it against a mask)
     u16 unk_4_7 : 1;
-    u8  element;                // ELEM_* (func_80070B78, 858BC)
+    u8  element;                // ELEM_* (Btl_CalcDamage, 858BC)
     u8  unk_6[0x2];
     u8  unk_8;
     u8  unk_9[0x3];
@@ -143,7 +143,7 @@ typedef struct {
     u16 unk_6_0 : 2;
     u16 unk_6_2 : 5;            /* 5BA18 tests 0x18, 8B14C tests 0x1 and 0x2 */
     u16 unk_6_7 : 1;
-    u8  mask;                   /* an attack's ELEM_* (passed to func_800724FC, copied to the unit's
+    u8  mask;                   /* an attack's ELEM_* (passed to Btl_PickWeakUnit, copied to the unit's
                                    unk_10E); a cure's: the states it keeps (Spell_Heal) */
     u8  unk_8[0x5];
     u8  unk_D;                  /* read by 712B4 and 74684 */
@@ -164,7 +164,7 @@ typedef struct {
 // 0xC-byte records fastDrawDefs, one per kind (the low four bits of an id of Jack's list,
 // gameState.fastDraws; Btl_GetFastDrawDef returns one). Read by 1EEF4, 33EE8, 5BA18, 858BC and
 // 8CCB8. The halfword at +4 is split like spellDef_t's at +6: 858BC reads it with lhu as a
-// 5-bit field at bit 2, and 5BA18's func_80070B78 reads +5 as a byte, next to spellDef_t's
+// 5-bit field at bit 2, and 5BA18's Btl_CalcDamage reads +5 as a byte, next to spellDef_t's
 // element. Type and member names invented (R7)
 typedef struct {
     u8  unk_0;                  /* 0..4: the chance class of func_8009E06C */
@@ -173,7 +173,7 @@ typedef struct {
     u16 unk_4_0 : 2;
     u16 unk_4_2 : 5;            /* 858BC tests 0x1 and 0x2 */
     u16 unk_4_7 : 1;
-    u8  element;                /* ELEM_*; copied to the unit's unk_10E (func_80070B78) */
+    u8  element;                /* ELEM_*; copied to the unit's unk_10E (Btl_CalcDamage) */
     u8  unk_6;                  /* 8CCB8 stores it in unk_24[3] or unk_24[4] */
     u8  chance;                 /* out of 100 (Btl_Chance, func_8009E164) */
     u8  unk_8;                  /* (func_8009E090) */
@@ -226,7 +226,7 @@ typedef struct {
     u16 unk_2_0 : 2;            /* flags 0x1, 0x2 (func_8009EED4, func_8009EEF8) */
     u16 unk_2_2 : 5;            /* a 5-bit value (func_8009EF1C) */
     u16 unk_2_7 : 1;
-    u8  element;                /* ELEM_*: copied to the unit's unk_10E (func_80070B78) */
+    u8  element;                /* ELEM_*: copied to the unit's unk_10E (Btl_CalcDamage) */
     u8  unk_4;
     u8  unk_5;                  /* a chance out of 100 (func_8009EF48); an amount (func_800A091C) */
     u8  unk_6[0x4];
@@ -241,7 +241,7 @@ typedef struct {
 typedef struct {
     u16 power;                  /* an amount (func_800A0F88, func_800A10E8) */
     u8  element;                /* ELEM_*: passed to func_80072460 as its mask, copied to the
-                                   unit's unk_10E (func_80070B78) */
+                                   unit's unk_10E (Btl_CalcDamage) */
     u8  unk_3;                  /* no reader seen */
     u8  chance;                 /* in percent (func_800A0D48) */
     u8  unk_5;

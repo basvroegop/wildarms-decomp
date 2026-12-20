@@ -577,7 +577,7 @@ void func_800677E8( btlCtx_t *ctx )
     file0 = func_8006760C( 0, 0x3E );
     file1 = func_8006760C( 0, 0x3F );
     ctx->unk_6E7C = &ctx->unk_6E2C;
-    func_8006CE70( &ctx->unk_6E2C );
+    Btl_ResetView( &ctx->unk_6E2C );
     ctx->unk_6E7C->scale.vx = ctx->unk_6E7C->scale.vy = 0x1120;
     hdr0 = (u16 *)file0;
     hdr1 = (u16 *)file1;
@@ -703,15 +703,15 @@ s32 Btl_InitField( btlCtx_t *ctx )
     ctx->fieldTex.data = (u8 *)file;
     ctx->fieldTex.unk_8 = (u8 *)file + file[1];
     ctx->fieldTex.verts = tex->data + ( (u_long *)tex->data )[2];
-    func_8006CBB8( tex, 0x1C0, 0x100, 0, 0x1ED, 0 );
+    Btl_SetFieldTexture( tex, 0x1C0, 0x100, 0, 0x1ED, 0 );
     ctx->fieldFlags = 1;
-    func_8006CE70( &ctx->fieldView );
+    Btl_ResetView( &ctx->fieldView );
     ctx->fieldColorHome.r = ctx->fieldColorHome.g = ctx->fieldColorHome.b = 0x80;
     ctx->fieldColor = ctx->fieldColorHome;
     ctx->backdropColor.r = D_800C8BCC[D_800D2EC4].unk_0;
     ctx->backdropColor.g = D_800C8BCC[D_800D2EC4].unk_1;
     ctx->backdropColor.b = D_800C8BCC[D_800D2EC4].unk_2;
-    func_80070088( ctx, 0 );
+    Btl_ClearBattleStates( ctx, 0 );
     if ( D_800D2EC4 == 10 ) {
         ctx->fieldColorHome.r = 0x80;
         ctx->fieldColorHome.g = 0x20;
@@ -901,7 +901,7 @@ s32 Btl_InitLight( btlCtx_t *ctx )
     ctx->light.angles.vz = 0;
     Btl_ClearMove( &ctx->light.move );
     Btl_SetMovePos( &ctx->light.move, &ctx->light.home );
-    func_80071184( ctx );
+    Btl_ResetLightColor( ctx );
     ctx->light.handler = LIGHTH_STOP;
     ctx->light.lastHandler = -1;
     ctx->light.unk_13C = 0;
@@ -987,13 +987,13 @@ s32 Btl_InitParty( btlCtx_t *ctx )
         unit->group = GROUP_PARTY;
         unit->def = NULL;
         unit->level = unit->chr->level;
-        func_800700E4( unit );
-        func_80070160( unit );
-        func_800701DC( unit, 0 );
+        Btl_LoadHp( unit );
+        Btl_LoadMp( unit );
+        Btl_ClearStates( unit, 0 );
         func_8007F5E0( unit, 0 );
         func_80080284( unit, 0 );
         func_800808E0( unit, 0 );
-        func_8007054C( unit, 0 );
+        Btl_ResetAbilities( unit, 0 );
         unit->unk_104 = 50;
         unit->unk_106 = 50;
         unit->unk_109[0] = 0;
@@ -1089,13 +1089,13 @@ s32 Btl_InitGroups( btlCtx_t *ctx )
             unit->def = &rec->unk_0;
             unit->level = rec->unk_0.level;
             slot = &rec->unk_8C[n];
-            func_800700E4( unit );
-            func_80070160( unit );
-            func_800701DC( unit, 0 );
+            Btl_LoadHp( unit );
+            Btl_LoadMp( unit );
+            Btl_ClearStates( unit, 0 );
             func_8007F5E0( unit, 0 );
             func_80080284( unit, 0 );
             func_800808E0( unit, 99 );
-            func_8007054C( unit, 0 );
+            Btl_ResetAbilities( unit, 0 );
             unit->unk_109[0] = rec->unk_0.unk_80[2];
             unit->unk_109[1] = rec->unk_0.unk_80[3];
             unit->unk_10B = rec->unk_0.unk_80[4];
@@ -1179,23 +1179,23 @@ s32 Btl_ResetRecords( btlCtx_t *ctx )
     for ( j = 0; j < 12; j++ ) {
         obj = &btlObjs[j];
         obj->flags = 0;
-        func_8006CE70( &obj->view );
+        Btl_ResetView( &obj->view );
     }
     for ( j = 0; j < 72; j++ ) {
         rec = &btlAnimObjs[j];
         rec->flags = 0;
-        func_8006CE70( &rec->view );
+        Btl_ResetView( &rec->view );
     }
     for ( j = 0; j < 72; j++ ) {
         model = &btlModels[j];
         model->used = 0;
-        func_8006CE70( &model->view );
+        Btl_ResetView( &model->view );
     }
     btlLinesUsed = 0;
     for ( j = 0; j < 16; j++ ) {
         part = &btlLineSets[j];
         part->used = 0;
-        func_8006CE70( &part->view );
+        Btl_ResetView( &part->view );
     }
     for ( j = 0; j < 2; j++ ) {
         ft3 = btlModelFT3s[j];
@@ -1236,7 +1236,7 @@ func_800689A4
 
 Resets parts of the battle by the bits of what: 0x1 the state flags and counters (with system
 flag 0x2 flags 0x9, and 0x10 or 0x30 for a D_800D2EAA listed in D_800C8CD8; else
-func_8006E4D8) and every unit's unk_100; 0x2 the units and the party order; 0x4 the handlers 2,
+Btl_RollSurprise) and every unit's unk_100; 0x2 the units and the party order; 0x4 the handlers 2,
 3 and 10; 0x8 unk_28 and handler 11
 ================
 */
@@ -1266,7 +1266,7 @@ void func_800689A4( btlCtx_t *ctx, s32 what )
             }
         } else {
             ctx->unk_A = 0;
-            func_8006E4D8( ctx );
+            Btl_RollSurprise( ctx );
         }
         ctx->dropCount = 0;
         ctx->extraGella = 0;
@@ -1288,7 +1288,7 @@ void func_800689A4( btlCtx_t *ctx, s32 what )
     }
     if ( what & 0x2 ) {
         func_8007FA2C( 1 );
-        func_8006E1AC();
+        Btl_RankPartyBySpeed();
     }
     if ( what & 0x4 ) {
         func_80081074( ctx, 2 );
@@ -1328,7 +1328,7 @@ void func_80068BF4( btlCtx_t *ctx )
 Btl_Start
 
 Starts a battle: sets up btlCtx (Btl_InitCtx), sets system flag 0x40000000, counts the
-battles in gameState.unk_432 (up to 0xFFFF), takes the picture D_800D2EC4 from func_8006DF14,
+battles in gameState.unk_432 (up to 0xFFFF), takes the picture D_800D2EC4 from Btl_GetBackdrop,
 runs Snd_PlayMusic on D_800D2CCC and resets the context's moves and parts
 ================
 */
@@ -1344,7 +1344,7 @@ void Btl_Start( s32 arg0 )
     if ( gameState.unk_432 < 0xFFFF ) {
         gameState.unk_432++;
     }
-    D_800D2EC4 = func_8006DF14();
+    D_800D2EC4 = Btl_GetBackdrop();
     D_800D2EE0 = 0;
     Snd_PlayMusic( D_800D2CCC );
     Btl_ResetCamera( ctx );
@@ -1362,7 +1362,7 @@ func_80068D1C
 
 Once the read of func_80069604 is done (D_800D301C -1), sets up the battle: the files
 (func_80069CE0 kind 1), the field, the parts and models, the state handler Btl_RunState at state
-0, mode 2 of func_8006C638, the controllers' flag 0x80, the two panels, and clears the
+0, mode 2 of Btl_SetVSyncMode, the controllers' flag 0x80, the two panels, and clears the
 battle's counters (D_800D2D40 to 0x40)
 
 Byte-exact only with the local handler, which makes GCC load Btl_RunState's address into $s2
@@ -1393,7 +1393,7 @@ void func_80068D1C( void )
     ctx->step = 0;
     ctx->state = 0;
     ctx->stateFn = handler;
-    func_8006C638( 2 );
+    Btl_SetVSyncMode( 2 );
     ctx->pressed = 0;
     ctx->buttons = 0;
     D_8012D228.unk_1A |= 0x80;
@@ -2133,9 +2133,9 @@ void func_8006A718( btlCtx_t *ctx, u_long **ot, s32 buf )
         setRGB3( prim, 0x20, 0x20, 0x20 );
         setXYWH( prim, x, y, box->unk_4.rect.w, box->unk_4.rect.h );
         o = ot[4];
-        func_800711E0( &box->unk_4, o, buf );
+        Btl_DrawPartyStatus( &box->unk_4, o, buf );
         addPrim( o, prim );
-        func_8006DD40( o, 2 );
+        Btl_AddDrMode( o, 2 );
         Menu_DrawPanel( &box->unk_4, o, buf, 0 );
     }
 }
@@ -2541,8 +2541,8 @@ void *Btl_PrintCamera( u_long *ot, void *prim )
     move.from = ctx->cam.moves[CAM_AT].pos;
     move.to = ctx->cam.moves[CAM_EYE].pos;
     Btl_MoveLength( &move );
-    func_8006C6A0( move.from.vz, move.from.vx, move.to.vz, move.to.vx );
-    func_8006C6A0( move.to.vz, move.to.vx, move.from.vz, move.from.vx );
+    Btl_AngleTo( move.from.vz, move.from.vx, move.to.vz, move.to.vx );
+    Btl_AngleTo( move.to.vz, move.to.vx, move.from.vz, move.from.vx );
     prim = Sys_Print( 6, 12, ot, prim, "%3d,%2d %2d\n", D_800D2EAA, D_800D2EC4, camShotKind );
     return Sys_Print( 6, 188, ot, prim, "(%d,%d,%d[%d,%d,%d",
                           ctx->cam.moves[CAM_EYE].pos.vx / 256,

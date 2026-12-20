@@ -124,7 +124,7 @@ void func_800653E0( void )
         } else {
             Snd_Play( 0x30 );
         }
-        func_8006DEFC( p->unk_2, p->unk_4 );
+        Btl_SetEncounter( p->unk_2, p->unk_4 );
         Btl_Start( 0 );
         func_800652D4();
         D_800D2C68 = 0;

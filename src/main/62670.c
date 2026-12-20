@@ -63,7 +63,7 @@ s32 Btl_StateLoadParty( btlCtx_t *ctx )
             tex->data = (u8 *)func_8006760C( 2, pos->unk_8[0] );
             tex->unk_8 = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_4;
             tex->verts = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_8;
-            func_8006C95C( tex, pos->unk_0, pos->unk_2, pos->unk_4, pos->unk_6, 0 );
+            Btl_SetMeshTexture( tex, pos->unk_0, pos->unk_2, pos->unk_4, pos->unk_6, 0 );
             rec->normals = func_8006760C( 2, pos->unk_8[1] );
             tex = &rec->shadowMesh;
             tex->data = (u8 *)func_8006760C( 2, pos->unk_8[2] );
@@ -81,9 +81,9 @@ s32 Btl_StateLoadParty( btlCtx_t *ctx )
                 Btl_AnimateObj( i, ctx );
             }
             anim->flags |= 0x1;
-            func_8006CE70( &rec->view );
-            func_8006CED0( rec, &ctx->party->unit[i] );
-            func_80070FEC( &ctx->party->unit[i], 0 );
+            Btl_ResetView( &rec->view );
+            Btl_SetObjAnchor( rec, &ctx->party->unit[i] );
+            Btl_ScaleUnit( &ctx->party->unit[i], 0 );
             pos->unk_6++;
             pos->unk_0 += 0x40;
             n = add[i];
@@ -92,8 +92,8 @@ s32 Btl_StateLoadParty( btlCtx_t *ctx )
             pos->unk_8[2] += n;
             pos->unk_8[3] += n;
         } else {
-            func_8006D420( ctx );
-            func_8006D290( 1, ctx );
+            Btl_PlaceParty( ctx );
+            Btl_SetPartyObjFlags( 1, ctx );
             Btl_SetState( ctx, BTL_STATE_PARTY_ENTER );
         }
     }
@@ -181,14 +181,14 @@ s32 Btl_StatePartyEnter( btlCtx_t *ctx )
 Btl_StateCameraHome
 
 BTL_STATE_CAMERA_HOME (invented name, R7): sends the camera home and waits for it, then
-BTL_STATE_LOAD_MONSTERS; at once when a unit appears without growing (func_80072C58)
+BTL_STATE_LOAD_MONSTERS; at once when a unit appears without growing (Btl_CountInstantUnits)
 ================
 */
 s32 Btl_StateCameraHome( btlCtx_t *ctx )
 {
     if ( ctx->step == 0 ) {
         ctx->step++;
-        if ( func_80072C58( ctx ) != 0 ) {
+        if ( Btl_CountInstantUnits( ctx ) != 0 ) {
             func_80069604( 40, 1 );
             func_80071A54();
             Btl_SetState( ctx, BTL_STATE_LOAD_MONSTERS );
@@ -213,7 +213,7 @@ Btl_StateLoadMonsters
 BTL_STATE_LOAD_MONSTERS (invented name, R7): once a frame sets up the next unit of the battle
 file's groups: its record id (from 3 on), the record's two models and animation from the slot's
 four file ids (kind 4), the texture place from the group (none when 0xFF), and its start; units
-with flag 0x8000 appear at once (func_8006D258), the others grow from scale 0 after 3 frames
+with flag 0x8000 appear at once (Btl_SetObjFlags), the others grow from scale 0 after 3 frames
 each. After the last group, BTL_STATE_MONSTERS_APPEAR
 ================
 */
@@ -246,7 +246,7 @@ s32 Btl_StateLoadMonsters( btlCtx_t *ctx )
             tex->unk_8 = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_4;
             tex->verts = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_8;
             if ( group->unk_0.unk_1[0] != 0xFF ) {
-                func_8006C95C( tex, ( group->unk_0.unk_1[0] << 6 ) + 0x140, 0, 0,
+                Btl_SetMeshTexture( tex, ( group->unk_0.unk_1[0] << 6 ) + 0x140, 0, 0,
                                group->unk_0.unk_1[1] + 0x1E0, group->unk_0.unk_1[2] );
             }
             rec->normals = func_8006760C( 4, slot->unk_0.file[1] );
@@ -263,12 +263,12 @@ s32 Btl_StateLoadMonsters( btlCtx_t *ctx )
             anim->unk_19 = slot->unk_0.file[3];
             anim->flags = 0;
             Btl_AnimateObj( unit->objId, ctx );
-            func_8006CE70( &rec->view );
-            func_8006CED0( rec, unit );
-            func_80070FEC( unit, 0 );
+            Btl_ResetView( &rec->view );
+            Btl_SetObjAnchor( rec, unit );
+            Btl_ScaleUnit( unit, 0 );
             Btl_SetMovePos( &unit->move, &unit->home );
             if ( unit->def->unk_88 & 0x8000 ) {
-                func_8006D258( 1, unit->objId, ctx );
+                Btl_SetObjFlags( 1, unit->objId, ctx );
                 rec->view.heading = 1;
             } else {
                 rec->view.scale.vx = rec->view.scale.vy = rec->view.scale.vz = 0;
@@ -289,7 +289,7 @@ s32 Btl_StateLoadMonsters( btlCtx_t *ctx )
 Btl_StateMonstersAppear
 
 BTL_STATE_MONSTERS_APPEAR (invented name, R7): step 0 grows the btlObjs record of every unit in
-the groups until all func_8006E36C of them are done; step 1 resets the round (func_800689A4) and,
+the groups until all Btl_CountMonsters of them are done; step 1 resets the round (func_800689A4) and,
 in a battle of the map with a script (BTLF_FIRST alone), starts the script's battle part
 (D_8010DFB8.unk_D8), step 2 waits for it; then BTL_STATE_ENCOUNTER
 ================
@@ -313,7 +313,7 @@ s32 Btl_StateMonstersAppear( btlCtx_t *ctx )
                 obj = &btlObjs[unit->objId];
                 if ( obj->view.heading == 0 ) {
                     Snd_Play( 0x44 );
-                    func_8006D258( 1, unit->objId, ctx );
+                    Btl_SetObjFlags( 1, unit->objId, ctx );
                     obj->view.heading = 1;
                 } else if ( obj->view.heading < 0 ) {
                     obj->view.heading++;
@@ -331,7 +331,7 @@ s32 Btl_StateMonstersAppear( btlCtx_t *ctx )
                 }
             }
         }
-        if ( done == func_8006E36C() ) {
+        if ( done == Btl_CountMonsters() ) {
             ctx->step++;
         }
         break;
@@ -395,11 +395,11 @@ s32 Btl_StateEncounter( btlCtx_t *ctx )
 ================
 Btl_StateInput
 
-BTL_STATE_INPUT (invented name, R7): step 0 readies the party units (func_8006DAB8) and the
+BTL_STATE_INPUT (invented name, R7): step 0 readies the party units (Btl_IdleParty) and the
 battle menu (func_80081074 13); steps 1, 2 wait two frames, then open the menu (BTLF_INPUT),
 unless every unit fights on Auto Battle (D_800D2EDA bits 0 and 1: BTL_STATE_TURN at once). Once
 the menu is done (D_800D2C50 bit 2 clear): the party's choice 2 (party->unk_6) runs away
-(BTL_MSG_RUNS_AWAY; func_8006E84C says whether it works: BTL_STATE_RUN, or its failed part at
+(BTL_MSG_RUNS_AWAY; Btl_TryRun says whether it works: BTL_STATE_RUN, or its failed part at
 step 10; gameState.unk_430 counts the escapes), anything else starts the turn
 ================
 */
@@ -409,7 +409,7 @@ s32 Btl_StateInput( btlCtx_t *ctx )
 
     if ( ctx->step == 0 ) {
         ctx->step++;
-        func_8006DAB8( ctx );
+        Btl_IdleParty( ctx );
         // RULE-EXCEPTION: R25, func_800995D8 is defined in 858BC as an empty void (void), but
         // retail passes (ctx, 1): its real prototype is open, so the call has none
         func_800995D8( ctx, 1 );
@@ -424,7 +424,7 @@ s32 Btl_StateInput( btlCtx_t *ctx )
             }
         }
     } else if ( !( D_800D2C50 & 4 ) ) {
-        if ( func_800730C0( ctx ) != 0 ) {
+        if ( Btl_IsAllAuto( ctx ) != 0 ) {
             D_800D2EDA |= 1;
         } else {
             D_800D2EDA &= ~1;
@@ -432,7 +432,7 @@ s32 Btl_StateInput( btlCtx_t *ctx )
         ctx->flags &= ~BTLF_INPUT;
         leader = ctx->party->unk_6;
         if ( leader == 2 ) {
-            if ( func_8006E84C( ctx ) == leader ) {
+            if ( Btl_TryRun( ctx ) == leader ) {
                 func_8007D660( BTL_MSG_RUNS_AWAY, GROUP_PARTY, partyList.ids[0], 0, 0, 0 );
                 gameState.unk_430++;
                 Btl_SetState( ctx, BTL_STATE_RUN );
@@ -480,7 +480,7 @@ s32 Btl_StateRunFailed( btlCtx_t *ctx )
         for ( i = 0; i < partySize; i++ ) {
             id = partyList.ids[i];
             unit = &ctx->party->unit[id];
-            if ( func_8006F734( unit ) != 0 ) {
+            if ( Btl_IsStanding( unit ) != 0 ) {
                 func_800A29F4( ctx, unit );
             }
         }
@@ -506,7 +506,7 @@ Btl_StateRun
 BTL_STATE_RUN (invented name, R7): steps 0..2 turn the party round and run it off backwards in
 21 frames (escape music 3, sound 0x16), then BTL_STATE_END. Entered at step 10 when the escape
 fails: the same run, then a fade out (steps 12, 13), the party put back in place
-(func_8006D420), BTL_MSG_RUN_FAILED and the battle music again, BTL_STATE_RUN_FAILED
+(Btl_PlaceParty), BTL_MSG_RUN_FAILED and the battle music again, BTL_STATE_RUN_FAILED
 ================
 */
 s32 Btl_StateRun( btlCtx_t *ctx )
@@ -524,7 +524,7 @@ s32 Btl_StateRun( btlCtx_t *ctx )
         for ( i = 0; i < partySize; i++ ) {
             unit = &ctx->party->unit[partyList.ids[i]];
             obj = &btlObjs[unit->objId];
-            func_8006DCA0( ctx, unit->objId, 5, 4 );
+            Btl_PlayAnim( ctx, unit->objId, 5, 4 );
             do {
                 Btl_AnimateObj( unit->objId, ctx );
             } while ( obj->anim.frame < 4 );
@@ -555,7 +555,7 @@ s32 Btl_StateRun( btlCtx_t *ctx )
         break;
     case 13:
         if ( func_8002DCCC() == 0 ) {
-            func_8006D420( ctx );
+            Btl_PlaceParty( ctx );
             func_80081074( ctx, 7 );
             func_8007D660( BTL_MSG_RUN_FAILED, GROUP_PARTY, partyList.ids[0], 0, 0, 0 );
             Snd_Play( 0x30 );
@@ -594,7 +594,7 @@ s32 Btl_StateEnd( btlCtx_t *ctx )
 Btl_StateTurn
 
 BTL_STATE_TURN (invented name, R7): the turn starts: the units' commands are set
-(func_800716DC, func_8007FBAC), the turn order built (Btl_BuildOrder) and the camera placed;
+(Btl_ClearStatusPanels, func_8007FBAC), the turn order built (Btl_BuildOrder) and the camera placed;
 then BTL_STATE_NEXT_UNIT
 ================
 */
@@ -602,7 +602,7 @@ s32 Btl_StateTurn( btlCtx_t *ctx )
 {
     if ( ctx->step == 0 ) {
         ctx->step++;
-        func_800716DC( 1 );
+        Btl_ClearStatusPanels( 1 );
         if ( ( ctx->flags & BTLF_SURPRISE_MASK ) != BTLF_SURPRISE ) {
             func_80081074( ctx, 12 );
         }
@@ -612,7 +612,7 @@ s32 Btl_StateTurn( btlCtx_t *ctx )
         D_801179E8.unk_0 = 0;
         Btl_PlaceCamera( ctx );
     } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
-        func_8006D938( ctx );
+        Btl_ReadyParty( ctx );
         Btl_SetState( ctx, BTL_STATE_NEXT_UNIT );
     }
 }
@@ -622,14 +622,14 @@ s32 Btl_StateTurn( btlCtx_t *ctx )
 Btl_StateNextUnit
 
 BTL_STATE_NEXT_UNIT (invented name, R7): takes the next unit of the turn order
-(func_8006F0C4): a party unit acts in BTL_STATE_PARTY_ACT, a monster in BTL_STATE_MONSTER_ACT
+(Btl_NextInOrder): a party unit acts in BTL_STATE_PARTY_ACT, a monster in BTL_STATE_MONSTER_ACT
 ================
 */
 s32 Btl_StateNextUnit( btlCtx_t *ctx )
 {
     if ( ctx->step == 0 ) {
         ctx->step++;
-    } else if ( func_8006F0C4( ctx ) != 0 ) {
+    } else if ( Btl_NextInOrder( ctx ) != 0 ) {
         Btl_SetState( ctx, BTL_STATE_PARTY_ACT );
     } else {
         Btl_SetState( ctx, BTL_STATE_MONSTER_ACT );
@@ -642,7 +642,7 @@ Btl_StatePartyAct
 
 BTL_STATE_PARTY_ACT (invented name, R7): starts the command of the party unit in slot (the first
 of its two commands, or the second when bit 0x10 of the first is set; none when ambushed or with
-flag 0x200), then BTL_STATE_ACTED; a unit that cannot act (func_8006F734) passes to the next
+flag 0x200), then BTL_STATE_ACTED; a unit that cannot act (Btl_IsStanding) passes to the next
 unit, or ends the turn
 ================
 */
@@ -651,7 +651,7 @@ s32 Btl_StatePartyAct( btlCtx_t *ctx )
     btlUnit_t *unit;
 
     unit = &ctx->party->unit[ctx->slot];
-    if ( func_8006F734( unit ) != 0 ) {
+    if ( Btl_IsStanding( unit ) != 0 ) {
         if ( ctx->step == 0 ) {
             ctx->step++;
             if ( ( unit->flags & 0x200 ) || ( ctx->flags & BTLF_SURPRISE_MASK ) == BTLF_SURPRISE ) {
@@ -666,10 +666,10 @@ s32 Btl_StatePartyAct( btlCtx_t *ctx )
                     ctx->cmdSlot = 0;
                 }
                 unit->cmd = &unit->cmds[ctx->cmdSlot];
-                func_8006F330( ctx, unit );
+                Btl_AutoCmd( ctx, unit );
                 D_800D2CD8 = unit->objId;
             }
-            func_8006F100( ctx, unit, unit->cmd->kind );
+            Btl_StartCmd( ctx, unit, unit->cmd->kind );
         } else {
             Btl_SetState( ctx, BTL_STATE_ACTED );
         }
@@ -685,7 +685,7 @@ s32 Btl_StatePartyAct( btlCtx_t *ctx )
 Btl_StateMonsterAct
 
 BTL_STATE_MONSTER_ACT (invented name, R7): the monster in group, slot picks its command
-(func_8006F464, 858BC's func_8009856C; none after a "Preemptive Strike!!!") and starts it, then
+(Btl_PickMonsterCmd, 858BC's func_8009856C; none after a "Preemptive Strike!!!") and starts it, then
 BTL_STATE_ACTED; a unit that cannot act passes to the next unit, or ends the turn
 ================
 */
@@ -694,7 +694,7 @@ s32 Btl_StateMonsterAct( btlCtx_t *ctx )
     btlUnit_t *unit;
 
     unit = &ctx->groups.group[ctx->group].unit[ctx->slot];
-    if ( func_8006F734( unit ) != 0 ) {
+    if ( Btl_IsStanding( unit ) != 0 ) {
         if ( ctx->step == 0 ) {
             ctx->step++;
             if ( ( ctx->flags & BTLF_SURPRISE_MASK ) == ( BTLF_FIRST | BTLF_SURPRISE ) ) {
@@ -704,11 +704,11 @@ s32 Btl_StateMonsterAct( btlCtx_t *ctx )
             } else {
                 ctx->cmdSlot = 0;
                 unit->cmd = &unit->cmds[0];
-                func_8006F464( ctx, unit );
+                Btl_PickMonsterCmd( ctx, unit );
                 func_8009856C( ctx, unit );
                 D_800D2CD8 = unit->objId;
             }
-            func_8006F100( ctx, unit, unit->cmd->kind );
+            Btl_StartCmd( ctx, unit, unit->cmd->kind );
         } else {
             Btl_SetState( ctx, BTL_STATE_ACTED );
         }
@@ -727,7 +727,7 @@ BTL_STATE_ACTED (invented name, R7): runs the command's handlers (func_80081074 
 end and takes the beaten units out (D_801179E8). With no group left the battle is won:
 BTL_STATE_EVENT_END for an event battle, BTL_STATE_VICTORY with experience to share (victory
 music 2), else BTL_STATE_WON_NO_EXP. Else the next unit or the turn's end. With no party unit
-standing (func_8006F804) it is lost: BTL_MSG_EXHAUSTED, music 1 and BTL_STATE_END
+standing (Btl_IsStandingAt) it is lost: BTL_MSG_EXHAUSTED, music 1 and BTL_STATE_END
 ================
 */
 s32 Btl_StateActed( btlCtx_t *ctx )
@@ -740,7 +740,7 @@ s32 Btl_StateActed( btlCtx_t *ctx )
         func_80081074( ctx, 0 );
         if ( func_80081074( ctx, 1 ) == 0 ) {
             for ( i = 0; i < D_801179E8.unk_0; i++ ) {
-                func_8006F638( ctx, D_801179E8.unk_4[i], D_801179E8.unk_C[i] );
+                Btl_RemoveUnit( ctx, D_801179E8.unk_4[i], D_801179E8.unk_C[i] );
             }
             D_801179E8.unk_0 = 0;
             ctx->step++;
@@ -777,7 +777,7 @@ s32 Btl_StateActed( btlCtx_t *ctx )
         }
         alive = 0;
         for ( i = 0; i < partySize; i++ ) {
-            if ( func_8006F804( ctx, GROUP_PARTY, partyList.ids[i] ) != 0 ) {
+            if ( Btl_IsStandingAt( ctx, GROUP_PARTY, partyList.ids[i] ) != 0 ) {
                 alive++;
             }
         }
@@ -862,17 +862,17 @@ s32 Btl_StateVictory( btlCtx_t *ctx )
         for ( i = 0; i < partySize; i++ ) {
             id = partyList.ids[i];
             x = ctx->party->unit[id].objId;
-            if ( func_8006F804( ctx, GROUP_PARTY, id ) != 0 ) {
+            if ( Btl_IsStandingAt( ctx, GROUP_PARTY, id ) != 0 ) {
                 // three calls, as retail's register order shows (x is allocated before ctx);
                 // jump2 cross-jumps the two plain ones
                 if ( id == 2 && ctx->party->unit[2].stats[STAT_LUCK] >= 4 ) {
                     if ( ( rand() & 3 ) == 0 ) {
-                        func_8006DCA0( ctx, x, 10, 0 );
+                        Btl_PlayAnim( ctx, x, 10, 0 );
                     } else {
-                        func_8006DCA0( ctx, x, 3, 4 );
+                        Btl_PlayAnim( ctx, x, 3, 4 );
                     }
                 } else {
-                    func_8006DCA0( ctx, x, 3, 4 );
+                    Btl_PlayAnim( ctx, x, 3, 4 );
                 }
             }
         }
@@ -910,13 +910,13 @@ s32 Btl_StateRewards( btlCtx_t *ctx )
         for ( i = 0; i < partySize; i++ ) {
             id = partyList.ids[i];
             unit = &ctx->groups.group[GROUP_PARTY].unit[id];
-            if ( func_8006F804( ctx, GROUP_PARTY, id ) && !Btl_TestBit( unit->stateBits, UST_AMNESIA ) ) {
+            if ( Btl_IsStandingAt( ctx, GROUP_PARTY, id ) && !Btl_TestBit( unit->stateBits, UST_AMNESIA ) ) {
                 found = 0;
             }
         }
         if ( found == 0 && ctx->exp != 0 ) {
             // guess: the experience pool is unsigned (retail divides with divu)
-            expShare = (u32)ctx->exp / func_8006F780( ctx );
+            expShare = (u32)ctx->exp / Btl_CountStandingParty( ctx );
             if ( expShare == 0 ) {
                 expShare = 1;
             }
@@ -938,7 +938,7 @@ s32 Btl_StateRewards( btlCtx_t *ctx )
         }
         id = partyList.ids[i];
         unit = &ctx->groups.group[GROUP_PARTY].unit[id];
-        if ( func_8006F804( ctx, GROUP_PARTY, id ) && !Btl_TestBit( unit->stateBits, UST_AMNESIA ) ) {
+        if ( Btl_IsStandingAt( ctx, GROUP_PARTY, id ) && !Btl_TestBit( unit->stateBits, UST_AMNESIA ) ) {
             levelsGained = Game_AddExp( id, expShare );
             if ( levelsGained != 0 ) {
                 func_8007D660( BTL_MSG_LEVEL_UP, GROUP_PARTY, id, 0, 0, 3 );
@@ -1039,7 +1039,7 @@ s32 Btl_StateEventEnd( btlCtx_t *ctx )
                 group = &ctx->groups.group[ctx->groups.ids[0]];
                 slot = group->ids[0];
                 unit = &group->unit[slot];
-                func_8006DCA0( ctx, unit->objId, unit->unk_18C - 1, 4 );
+                Btl_PlayAnim( ctx, unit->objId, unit->unk_18C - 1, 4 );
             } else {
                 Btl_SetState( ctx, BTL_STATE_REWARDS );
             }
@@ -1049,7 +1049,7 @@ s32 Btl_StateEventEnd( btlCtx_t *ctx )
         group = &ctx->groups.group[ctx->groups.ids[0]];
         slot = group->ids[0];
         // RULE-EXCEPTION: R25, retail passes group too; the callee reads only the unit (5BA18.h)
-        if ( func_80071AAC( &group->unit[slot], group )->anim.flags & 1 ) {
+        if ( Btl_GetUnitObj( &group->unit[slot], group )->anim.flags & 1 ) {
             Btl_SetState( ctx, BTL_STATE_REWARDS );
         }
         break;

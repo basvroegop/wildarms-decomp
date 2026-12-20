@@ -33,24 +33,24 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     switch ( unit->step ) {
     case 0:
         unit->step++;
-        func_8006D258( 1, 0xB, ctx );
+        Btl_SetObjFlags( 1, 0xB, ctx );
         obj->view.trans.vx = 0;
         obj->view.trans.vy = -0xC8;
         obj->view.trans.vz = -0xFA;
         obj->view.scale.vx = 0;
         obj->view.scale.vy = 0;
         obj->view.scale.vz = 0;
-        func_8006DCA0( ctx, 0xB, D_8017DA38[D_8017DAA8][0], 4 );
+        Btl_PlayAnim( ctx, 0xB, D_8017DA38[D_8017DAA8][0], 4 );
         func_8017C4A4( ctx, obj );
         break;
     case 1:
-        func_8006DCEC( ctx, 0xB, 1 );
+        Btl_SetAnimDone( ctx, 0xB, 1 );
         obj->view.scale.vx += 0x100;
         obj->view.scale.vy += 0x100;
         obj->view.scale.vz += 0x100;
         if ( obj->view.scale.vx >= 0xC00 ) {
             unit->step++;
-            func_8006DCEC( ctx, 0xB, 0 );
+            Btl_SetAnimDone( ctx, 0xB, 0 );
             func_80088728( ctx, 0, 0, 0, 0x20, 0 );
             setVector( &pos, 0, -0xFA, -0xFA0 );
             Btl_MoveLight( ctx, &ctx->light.move.pos, &pos, 0x10 );
@@ -79,7 +79,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( obj->anim.flags & 0x1 ) {
             anim = D_8017DA38[D_8017DAA8][unit->step - 1];
             if ( anim >= 0 ) {
-                func_8006DCA0( ctx, 0xB, anim, 4 );
+                Btl_PlayAnim( ctx, 0xB, anim, 4 );
                 unit->step++;
             } else {
                 unit->step = 5;
@@ -261,7 +261,7 @@ s32 func_8017C66C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
 func_8017C79C
 
 Effect handler. Step 1: the record moves on; each entry with a model turns it on (Btl_SetModel,
-flags 0x1 and 0x4, unk_2 = 2) facing along its move (func_8006C6A0, pitched by func_8006C7B8),
+flags 0x1 and 0x4, unk_2 = 2) facing along its move (Btl_AngleTo, pitched by Btl_NegAngleTo),
 flat (unk_1C.vy 0), over 8 frames. Step 2 counts each entry's delay down first; then the model
 steps its move but stays at the place before the step and stretches to the length of the step
 (from its start's height, Btl_MoveLength). At the end of the move it starts func_8017CB98 at the
@@ -296,11 +296,11 @@ void func_8017C79C( btlCtx_t *ctx, btlEffect_t *rec )
                 Btl_PlaceView( move, &model->view );
                 // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
                 // (5BA18.h)
-                model->view.rot.vy = func_8006C6A0( entry->move.from.vz,
+                model->view.rot.vy = Btl_AngleTo( entry->move.from.vz,
                                                        entry->move.from.vx,
                                                        entry->move.to.vz,
                                                        entry->move.to.vx );
-                model->view.rot.vx = func_8006C7B8( entry->move.from.vy,
+                model->view.rot.vx = Btl_NegAngleTo( entry->move.from.vy,
                                                        entry->move.from.vz,
                                                        entry->move.to.vy,
                                                        entry->move.to.vz );
@@ -617,7 +617,7 @@ s32 func_8017D554( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].flags = 0;
         entries[i].unk_1 = 0;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
         entries[i].move.from.vx = 0;
         entries[i].move.from.vy = 0;
         entries[i].move.left = 0x10;

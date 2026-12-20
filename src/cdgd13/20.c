@@ -32,24 +32,24 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     switch ( unit->step ) {
     case 0:
         unit->step++;
-        func_8006D258( 1, 0xB, ctx );
+        Btl_SetObjFlags( 1, 0xB, ctx );
         obj->view.trans.vx = 0;
         obj->view.trans.vy = -0x8C;
         obj->view.trans.vz = -0x172;
         obj->view.scale.vx = 0;
         obj->view.scale.vy = 0;
         obj->view.scale.vz = 0;
-        func_8006DCA0( ctx, 0xB, D_8017DE28[D_8017DE80][0], 4 );
+        Btl_PlayAnim( ctx, 0xB, D_8017DE28[D_8017DE80][0], 4 );
         func_8017C538( ctx, obj );
         break;
     case 1:
-        func_8006DCEC( ctx, 0xB, 1 );
+        Btl_SetAnimDone( ctx, 0xB, 1 );
         obj->view.scale.vx += 0x100;
         obj->view.scale.vy += 0x100;
         obj->view.scale.vz += 0x100;
         if ( obj->view.scale.vx >= 0x1000 ) {
             unit->step++;
-            func_8006DCEC( ctx, 0xB, 0 );
+            Btl_SetAnimDone( ctx, 0xB, 0 );
         }
         break;
     case 2:
@@ -58,7 +58,7 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             if ( obj->anim.frame < 41 ) {
                 obj->view.trans.vz += 3;
             } else if ( obj->anim.frame == 65 ) {
-                func_8006DCEC( ctx, 0xB, 1 );
+                Btl_SetAnimDone( ctx, 0xB, 1 );
                 if ( !D_8017DE80 ) {
                     // BUG: target is never set; retail passes whatever $s3 holds
                     func_8017CD24( ctx, unit, target );
@@ -78,7 +78,7 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 break;
             }
             btlEffectsLeft = 0;
-            func_8006DCEC( ctx, 0xB, 0 );
+            Btl_SetAnimDone( ctx, 0xB, 0 );
             func_8017C6F0( ctx, obj );
             unit->step++;
         }
@@ -96,7 +96,7 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( ( obj->anim.flags & 0x1 ) && btlEffectsLeft <= 0 ) {
             btlEffectsLeft = 0;
             if ( D_8017DE28[D_8017DE80][unit->step - 1] >= 0 ) {
-                func_8006DCA0( ctx, 0xB, D_8017DE28[D_8017DE80][unit->step - 1], 4 );
+                Btl_PlayAnim( ctx, 0xB, D_8017DE28[D_8017DE80][unit->step - 1], 4 );
                 if ( D_8017DE28[D_8017DE80][unit->step - 1] == 0 ) {
                     setVector( &obj->view.trans, 0, 0, -0x172 );
                 } else {
@@ -282,7 +282,7 @@ s32 func_8017C72C( btlCtx_t *ctx, btlUnit_t *unit, VECTOR *pos )
         entries[i].move.from.vy = pos->vy;
         entries[i].move.from.vz = pos->vz;
         entries[i].move.to = Btl_GetUnitMove( unit )->pos;
-        Btl_AddPos( &entries[i].move.to, func_80071A94( unit ) );
+        Btl_AddPos( &entries[i].move.to, Btl_GetUnitOffset( unit ) );
         entries[i].move.to.vx = 0;
         entries[i].move.to.vz += 0x3E800;
     }
@@ -308,7 +308,7 @@ void func_8017C844( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017C8B4
 
 Effect handler. Step 1: the record moves on; each entry with a model turns it on (Btl_SetModel,
-flags 0x1 and 0x4, unk_2 = 6) facing along its move (func_8006C6A0; pitched by func_8006C7B8 less
+flags 0x1 and 0x4, unk_2 = 6) facing along its move (Btl_AngleTo; pitched by Btl_NegAngleTo less
 a quarter) at scale 0x6000, 0x6000, 0, over 4 frames; an entry without one shows its object
 (kind unk_1, 1) over 16. Step 2 counts the record's timer unk_6 up; each model steps its move but
 stays at the place before the step and stretches to half the length of the step (from its
@@ -345,11 +345,11 @@ void func_8017C8B4( btlCtx_t *ctx, btlEffect_t *rec )
                     Btl_PlaceView( move, &model->view );
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
                     // (5BA18.h)
-                    model->view.rot.vy = func_8006C6A0( entry->move.from.vz,
+                    model->view.rot.vy = Btl_AngleTo( entry->move.from.vz,
                                                            entry->move.from.vx,
                                                            entry->move.to.vz,
                                                            entry->move.to.vx );
-                    model->view.rot.vx = func_8006C7B8( entry->move.from.vy,
+                    model->view.rot.vx = Btl_NegAngleTo( entry->move.from.vy,
                                                            entry->move.from.vz,
                                                            entry->move.to.vy,
                                                            entry->move.to.vz ) - 0x400;

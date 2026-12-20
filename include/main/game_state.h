@@ -260,7 +260,7 @@ typedef struct {
     s16     hp;         // HP and MP, now and at most: 33EE8 refills them a step at a time
     s16     maxHp;      // ("Recover HP/battle turn, step"), 48D0C prints them "%4d/%4d"; in
     s16     mp;         // battle the unit's unk_C is kept in hp/maxHp and its unk_14 in
-    s16     maxMp;      // mp/maxMp (func_800700E4..func_800701A8)
+    s16     maxMp;      // mp/maxMp (Btl_LoadHp..Btl_SaveMp)
     s16     strength;   // the stats STAT_STRENGTH .. STAT_LUCK, in that order (Game_CalcStats
     s16     vitality;   // reads them as an array). The first four rise by level
     s16     sorcery;    // (Game_RaiseLevelStats) and with the stat items (Game_UseStatItem),
@@ -277,7 +277,7 @@ typedef struct {
                         // charLevel_t.exp
     s16     equip[EQUIP_SLOTS]; // per slot (EQUIP_*): item id, < 0 for none. [0] negative:
                         // func_800829C4 takes its second table (712B4); [1]: its
-                        // itemDef_t.unk_20 goes to the battle unit (func_800703AC); [4] the
+                        // itemDef_t.unk_20 goes to the battle unit (Btl_LoadAccessoryAbilities); [4] the
                         // Guardian rune (8B14C, 858BC test ITEM_LIFE_RUNE ..)
     u8      autoBattle; // the Auto Battle plan, 0..5: autoBattleNames[id * 6 + plan] ("Manual",
                         // "All Out", ..); 1..5 select the 8ACEC handler
@@ -1101,7 +1101,7 @@ typedef struct {
 extern gameState_t    gameState;
 extern fldPlayer_t      fldPlayer;           // the player record (gameState.player)
 extern unk8012F9F8_t    D_8012F9F8;         // gameState.unk_40C
-extern gameParty_t      partyList;          // party list; func_800729F8 (5BA18)
+extern gameParty_t      partyList;          // party list; Btl_GetCharUnit (5BA18)
 extern s16              partySize;          // party size, entries used in partyList; a .sbss
                                             // common, defined by each unit that reaches it
                                             // through $gp (472B0, 48D0C, 4A38C, 4E220, 62670,

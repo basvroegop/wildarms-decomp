@@ -360,7 +360,7 @@ Character 1 pays for slot i of its list; 1 when it can still pay for it again
 s32 Btl_PayFastDraw( btlUnit_t *unit, s32 i )
 {
     gameState.chars[CHAR_JACK].mp -= gameState.fastDraws[i].cost;
-    func_80070160( unit );
+    Btl_LoadMp( unit );
     return gameState.chars[CHAR_JACK].mp - gameState.fastDraws[i].cost >= 0;
 }
 
@@ -524,7 +524,7 @@ s32 func_8009E4E0( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
     s32                 heal;
     s32                 old;
 
-    func_800701DC( target, 8 );
+    Btl_ClearStates( target, 8 );
     heal = target->maxHp * entry->power / 100;
     old = target->hp;
     if ( old > 0 ) {
@@ -533,12 +533,12 @@ s32 func_8009E4E0( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
             target->hp = target->maxHp;
         }
         target->hitAmount = target->hp - old;
-        func_8006D880( ctx, target->slot );
+        Btl_ResetPartyPose( ctx, target->slot );
     } else {
         target->hitAmount = 0;
     }
     func_8007DDBC( 5, group, slot );
-    func_8007012C( target );
+    Btl_SaveHp( target );
     return 1;
 }
 
@@ -848,27 +848,27 @@ s32 func_8009EF48( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
         switch ( bit ) {
         case 3:
             target->stateTimers[UST_NULLIFY] = -6;
-            func_8006DE08( 0, group, slot );
-            func_8006DEA4( 0, group, slot );
+            Btl_ClearCmds( 0, group, slot );
+            Btl_CancelForce( 0, group, slot );
             Btl_ClearBit( target, target->stateBits, 0x2B );
             break;
         case 4:
             target->stateTimers[UST_CONFUSION] = -4;
             if ( Btl_TestBit( target->stateBits, UST_NULLIFY ) || Btl_TestBit( target->stateBits, UST_SLEEP ) ) {
-                func_8006DE08( 0, group, slot );
+                Btl_ClearCmds( 0, group, slot );
                 target->unk_10D = 0;
             } else {
                 func_80083B1C( ctx, target->cmds );
                 target->unk_10D = 0;
             }
-            func_8006DEA4( 0, group, slot );
+            Btl_CancelForce( 0, group, slot );
             break;
         case 8:
             target->stateTimers[UST_SLEEP] = -3;
-            func_8006DE08( 0, group, slot );
-            func_8006DEA4( 0, group, slot );
+            Btl_ClearCmds( 0, group, slot );
+            Btl_CancelForce( 0, group, slot );
             Btl_ClearBit( target, target->stateBits, 0x2B );
-            func_8006DCA0( ctx, target->objId, -1, 1 );
+            Btl_PlayAnim( ctx, target->objId, -1, 1 );
             break;
         }
     }
@@ -1091,7 +1091,7 @@ s32 func_8009F660( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     unit->hitAmount = target->hitAmount = unit->hp - old;
     func_8007DDBC( 5, unit->group, unit->slot );
     unit->hitAmount = 0;
-    func_8007012C( unit );
+    Btl_SaveHp( unit );
     return 1;
 }
 
@@ -1269,7 +1269,7 @@ s32 func_8009FC98( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     target->hitAmount = target->mp - old;
     func_8007DDBC( 4, group, slot );
     target->hitAmount = 0;
-    func_800701A8( target );
+    Btl_SaveMp( target );
     return 1;
 }
 
@@ -1791,7 +1791,7 @@ s32 func_800A10E8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     s32                 heal;
     s32                 old;
 
-    func_800701DC( target, 8 );
+    Btl_ClearStates( target, 8 );
     if ( id >= 21 ) {
         Btl_ClearBit( target, target->stateBits, UST_DOWN );
     }
@@ -1807,9 +1807,9 @@ s32 func_800A10E8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     target->hitAmount = target->hp - old;
     func_8007DDBC( 5, group, slot );
     target->hitAmount = 0;
-    func_8007012C( target );
+    Btl_SaveHp( target );
     if ( target->chr != NULL ) {
-        func_8006D880( ctx, target->slot );
+        Btl_ResetPartyPose( ctx, target->slot );
     }
     Btl_SetBit( target, target->stateBits, UST_LOCK_STATE );
     target->stateTimers[UST_LOCK_STATE] = -3;
@@ -1881,9 +1881,9 @@ s32 func_800A1264( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     target->hitAmount = target->hp - old;
     func_8007DDBC( 5, group, slot );
     target->hitAmount = 0;
-    func_8007012C( target );
+    Btl_SaveHp( target );
     if ( target->chr != NULL ) {
-        func_8006D880( ctx, target->slot );
+        Btl_ResetPartyPose( ctx, target->slot );
     }
     return 1;
 }
@@ -2036,7 +2036,7 @@ btlMove_t *Btl_CircleMoveXY( btlMove_t *move, s32 angle, s32 r )
 ================
 func_800A1A50
 
-The angle from (x0, y0) to (x1, y1), by catan (the form of 5BA18's func_8006C6A0)
+The angle from (x0, y0) to (x1, y1), by catan (the form of 5BA18's Btl_AngleTo)
 ================
 */
 s32 func_800A1A50( s32 x0, s32 y0, s32 x1, s32 y1 )
@@ -2117,9 +2117,9 @@ void func_800A1C3C( btlCtx_t *ctx, btlUnit_t *target, btlUnit_t *unit )
 func_800A1C6C
 
 Starts an effect of kind with the n entries: takes the first free one of the 32 effect records
-(btlEffects), copies the entries in (marked in use, each with its place from func_8006DB40, its
+(btlEffects), copies the entries in (marked in use, each with its place from Btl_FindFreeObjUp, its
 move starting where it starts) and resets their models or objects (func_800A1778); returns the
-record's index, or -1 when none is free or func_8006DB40 has no place
+record's index, or -1 when none is free or Btl_FindFreeObjUp has no place
 ================
 */
 s32 func_800A1C6C( btlCtx_t *ctx, s32 kind, s32 n, btlEffectEntry_t *entries )
@@ -2142,12 +2142,12 @@ s32 func_800A1C6C( btlCtx_t *ctx, s32 kind, s32 n, btlEffectEntry_t *entries )
             entry->unk_1 = entries->unk_1;
             entry->unk_3 = entries->unk_3;
             if ( j != 0 ) {
-                if ( ( entry->unk_2 = func_8006DB40( ctx, rec->entries[j - 1].unk_2 + 1, rec, j ) )
+                if ( ( entry->unk_2 = Btl_FindFreeObjUp( ctx, rec->entries[j - 1].unk_2 + 1, rec, j ) )
                      == 0xFF ) {
                     return -1;
                 }
             } else {
-                if ( ( entry->unk_2 = func_8006DB40( ctx, 0, rec, 0 ) ) == 0xFF ) {
+                if ( ( entry->unk_2 = Btl_FindFreeObjUp( ctx, 0, rec, 0 ) ) == 0xFF ) {
                     return -1;
                 }
             }
@@ -2253,7 +2253,7 @@ s32 func_800A2194( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
         entries[i].flags = 0;
         entries[i].unk_1 = phase == 0 ? arg5 : arg6;
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( unit ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
     }
     for ( i = 0; i < count; i++ ) {
         k = func_800A1C6C( ctx, 0x65, n, entries );
@@ -2287,7 +2287,7 @@ s32 func_800A2310( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
         entries[i].flags = 2;
         entries[i].unk_1 = arg5;
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( unit ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
     }
     for ( i = 0; i < count; i++ ) {
         k = func_800A1C6C( ctx, 0x65, n - i, entries );
@@ -2319,7 +2319,7 @@ s32 func_800A2470( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n )
         entries[i].flags = 2;
         entries[i].unk_1 = 0x50;
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( unit ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
         entries[i].move.left = arg2;
     }
     for ( i = 0; i < count; i++ ) {
@@ -2440,7 +2440,7 @@ s32 func_800A29F4( btlCtx_t *ctx, btlUnit_t *unit )
     entry.flags = 0;
     entry.unk_1 = 0x12;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
-    Btl_AddPos( &entry.move.from, func_80071A94( unit ) );
+    Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
     entry.move.from.vy -= 0x1800 + func_80071AF4( unit );
     i = func_800A1C6C( ctx, 100, 1, &entry );
     if ( i >= 0 ) {
@@ -2465,7 +2465,7 @@ s32 func_800A2ACC( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 time )
     entry.flags = 4;
     entry.unk_1 = arg2;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
-    Btl_AddPos( &entry.move.from, func_80071A94( unit ) );
+    Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
     entry.move.left = 0;
     i = func_800A1C6C( ctx, 0x68, 1, &entry );
     if ( i >= 0 ) {
@@ -2530,7 +2530,7 @@ s32 func_800A2C5C( btlCtx_t *ctx, btlUnit_t *unit, s32 id )
     entry.flags = 4;
     entry.unk_1 = 0x3B;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
-    Btl_AddPos( &entry.move.from, func_80071A94( unit ) );
+    Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
     entry.move.from.vy -= func_80071AF4( unit );
     entry.move.left = 0;
     i = func_800A1C6C( ctx, 0x67, 1, &entry );
@@ -2629,7 +2629,7 @@ s32 func_800A2F24( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].unk_1 = i == 0 ? 0x55 : 0x56;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
         entries[i].move.from.vz += i == 0 ? 0x8000 : 0xA000;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
     }
     i = func_800A1C6C( ctx, 0x69, 16, entries );
     if ( i >= 0 ) {
@@ -2656,7 +2656,7 @@ s32 func_800A3060( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].flags = 2;
         entries[i].unk_1 = i != 0 ? 0x40 : 0x41;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
         switch ( i ) {
         case 1:
             entries[1].move.from.vy -= 0x2800;
@@ -2760,7 +2760,7 @@ s32 func_800A33B0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.flags = 2;
     entry.unk_1 = 0x42;
     entry.move.from = Btl_GetUnitMove( target )->pos;
-    Btl_AddPos( &entry.move.from, func_80071A94( target ) );
+    Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
     entry.move.from.vy -= 0x1400;
     i = func_800A1C6C( ctx, 0x6C, 1, &entry );
     if ( i >= 0 ) {
@@ -2994,7 +2994,7 @@ void func_800A39A4( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( arg == 2 ) {
             // RULE-EXCEPTION: R25, a callee without a parameter list (5BA18.h)
-            func_800892C4( func_80071AAC( btlEffectArgs[rec - btlEffects].unit ) );
+            func_800892C4( Btl_GetUnitObj( btlEffectArgs[rec - btlEffects].unit ) );
         }
         return;
     }
@@ -3050,7 +3050,7 @@ void func_800A39A4( btlCtx_t *ctx, btlEffect_t *rec )
     }
     if ( arg < 16 ) {
         // RULE-EXCEPTION: R25, a callee without a parameter list (5BA18.h)
-        unitObj = func_80071AAC( btlEffectArgs[rec - btlEffects].unit );
+        unitObj = Btl_GetUnitObj( btlEffectArgs[rec - btlEffects].unit );
         if ( unitObj->view.scale.vx > 0 ) {
             live++;
             if ( ( unitObj->view.scale.vy -= 0x80 ) <= 0 ) {
@@ -4020,7 +4020,7 @@ s32 func_800A5EAC( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             btlEffectsLeft--;
             func_8002DC34( 0x64, 0x64, 0x64, 0, 0, 0, 1, -1 );
-            obj = func_80071AAC( unit );
+            obj = Btl_GetUnitObj( unit );
             obj->view.scale.vx = obj->view.scale.vy = obj->view.scale.vz = 0;
             break;
         }

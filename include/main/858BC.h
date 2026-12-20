@@ -55,7 +55,7 @@ typedef struct {
 } UnkTexFile_80097728;
 
 // The work area of func_80097728, which converts a TMD into the battle model data that
-// func_8006C95C (712B4) reads through btlMesh_t; D_800D2F84 points at it
+// Btl_SetMeshTexture (712B4) reads through btlMesh_t; D_800D2F84 points at it
 typedef struct {
     u_long              *unk_0;     /* the TMD: a 3-word header, then its object table */
     u8                  *unk_4;     /* the model data being written */

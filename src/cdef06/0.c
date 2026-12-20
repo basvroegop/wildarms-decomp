@@ -26,7 +26,7 @@ s32 func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 time )
         entries[i].unk_1 = kind;
         entries[i].unk_3 = 0;
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( unit ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
         entries[i].move.from.vy -= 0x800 + func_80071AF4( unit );
         entries[i].move.left = i * 2;
     }
@@ -59,7 +59,7 @@ s32 func_8017C14C( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 count, s32 arg4
         entries[i].flags = 4;
         entries[i].unk_1 = kind;
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( unit ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
     }
     for ( i = 0; i < count; i++ ) {
         id = func_800A1C6C( ctx, 0xCA, 16, entries );
@@ -131,7 +131,7 @@ void func_8017C328( btlCtx_t *ctx, btlUnit_t *unit, s16 time )
         entries[i].flags = 4;
         entries[i].unk_1 = 0x3B;
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( unit ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
         entries[i].move.from.vy = 0;
     }
     id = func_800A1C6C( ctx, 0xCB, 16, entries );
@@ -173,7 +173,7 @@ void func_8017C494( btlCtx_t *ctx, btlUnit_t *target )
         entries[i].flags = 0;
         entries[i].unk_1 = 0x3D;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
     }
     id = func_800A1C6C( ctx, 0xCC, 8, entries );
     if ( id >= 0 ) {
@@ -228,7 +228,7 @@ s32 func_8017C65C( btlCtx_t *ctx, btlUnit_t *unit )
         entries[i].unk_1 = 0x40;
         entries[i].unk_3 = 0;
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( unit ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
         entries[i].move.left = i;
     }
     n = func_800A1C6C( ctx, 0xC9, 12, entries );
@@ -410,7 +410,7 @@ s32 func_8017CB60( btlCtx_t *ctx, btlEffect_t *rec )
             burst.flags = 4;
             burst.unk_1 = 0x41;
             burst.move.from = Btl_GetUnitMove( unit )->pos;
-            Btl_AddPos( &burst.move.from, func_80071A94( unit ) );
+            Btl_AddPos( &burst.move.from, Btl_GetUnitOffset( unit ) );
             burst.move.from.vy -= 0x1000 + func_80071AF4( unit );
             id = func_800A1C6C( ctx, 0x64, 1, &burst );
             if ( id >= 0 ) {
@@ -669,7 +669,7 @@ void func_8017D4F0( btlCtx_t *ctx, btlEffect_t *rec )
         Btl_StopLight( ctx );
         pos = rec->entries[0].move.to;
         Btl_PlaceLight( ctx, pos );
-        func_80088B88( ctx, func_80071C04( unit ), 5, func_80071BF8( unit ) );
+        func_80088B88( ctx, Btl_GetUnitObjId( unit ), 5, Btl_GetUnitSlot( unit ) );
         break;
     case 2:
         live = 0;
@@ -699,7 +699,7 @@ void func_8017D4F0( btlCtx_t *ctx, btlEffect_t *rec )
         if ( !live ) {
             rec->step = 0;
             btlEffectsLeft--;
-            func_80088B88( ctx, func_80071C04( unit ), 0, func_80071BF8( unit ) );
+            func_80088B88( ctx, Btl_GetUnitObjId( unit ), 0, Btl_GetUnitSlot( unit ) );
             func_800889E8( ctx, 0x20, 6 );
             Btl_ReturnLight( ctx, 0x20 );
             func_800887AC( ctx, 0x20 );

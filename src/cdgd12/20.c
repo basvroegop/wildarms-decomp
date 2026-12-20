@@ -32,11 +32,11 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     switch ( unit->step ) {
     case 0:
         unit->step++;
-        func_8006D258( 1, 0xB, ctx );
+        Btl_SetObjFlags( 1, 0xB, ctx );
         obj->view.trans.vx = 0;
         obj->view.trans.vy = -0x4B;
         obj->view.trans.vz = -0xFA;
-        func_8006DCA0( ctx, 0xB, D_8017D6BC[D_8017D70C][0], 4 );
+        Btl_PlayAnim( ctx, 0xB, D_8017D6BC[D_8017D70C][0], 4 );
         if ( !D_8017D70C ) {
             setVector( &obj->view.scale, 0x800, 0, 0x800 );
             func_8017C47C( ctx, obj );
@@ -46,7 +46,7 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         break;
     case 1:
-        func_8006DCEC( ctx, 0xB, 1 );
+        Btl_SetAnimDone( ctx, 0xB, 1 );
         if ( !D_8017D70C ) {
             setVector( &obj->view.scale, obj->view.scale.vx, obj->view.scale.vy + 0x80,
                        obj->view.scale.vz );
@@ -61,13 +61,13 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 7:
         if ( ctx->cam.moves[CAM_EYE].left == 0 ) {
             unit->step = 2;
-            func_8006DCEC( ctx, 0xB, 0 );
+            Btl_SetAnimDone( ctx, 0xB, 0 );
         }
         break;
     case 2:
         if ( !D_8017D70C ) {
             if ( obj->anim.frame == 80 ) {
-                func_8006DCEC( ctx, 0xB, 0 );
+                Btl_SetAnimDone( ctx, 0xB, 0 );
                 group = &ctx->groups.group[ctx->groups.ids[0]];
                 func_8017CE30( ctx, unit, &group->unit[group->ids[0]] );
                 func_8017C604( ctx, obj );
@@ -82,7 +82,7 @@ s32 func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( obj->anim.flags & 0x1 ) {
             anim = D_8017D6BC[D_8017D70C][unit->step - 1];
             if ( anim >= 0 ) {
-                func_8006DCA0( ctx, 0xB, anim, 4 );
+                Btl_PlayAnim( ctx, 0xB, anim, 4 );
                 unit->step++;
             } else {
                 unit->step = 5;
@@ -251,7 +251,7 @@ s32 func_8017C668( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
         entries[i].move.from.vy = pos->vy - 0x3200;
         entries[i].move.from.vz = pos->vz - 0xC800;
         entries[i].move.to = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &entries[i].move.to, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.to, Btl_GetUnitOffset( target ) );
         entries[i].move.to.vx = 0;
         entries[i].move.to.vy = entries[i].move.from.vy;
     }
@@ -488,7 +488,7 @@ s32 func_8017CE30( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].flags = 2;
         entries[i].unk_1 = 0x54;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
         entries[i].move.from.vy = i * -200;
         entries[i].move.from.vx = 0;
     }

@@ -127,7 +127,7 @@ extern UnkNumCount_8006B530 D_800DCA40[11];   // .bss: per btlObjs record (func_
                                               // func_8006AC30)
 extern s32 D_800DCA58[12];          // .bss: per number record, added to its y (func_8006AC30
                                     // sets it; size: to the end of .bss)
-extern DR_MODE *btlNextDrMode;      // .sbss common: the next free DR_MODE (5BA18's func_8006DD40)
+extern DR_MODE *btlNextDrMode;      // .sbss common: the next free DR_MODE (5BA18's Btl_AddDrMode)
 
 // read only by this unit's C so far (owners open)
 extern s32      D_800D2E7C;         // .sbss common (5BA18 too)

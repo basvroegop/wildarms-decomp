@@ -917,7 +917,7 @@ void Btl_DrawLines( btlLineSet_t *part, LINE_G2 **cursor, btlLine_t *data,
         }
     }
     if ( ( part->flags & LSF_SEMI ) && !( part->flags & LSF_SORTED ) ) {
-        func_8006DD40( ot + ( BTL_OT_SHORT_LEN - 2 ), part->mode );
+        Btl_AddDrMode( ot + ( BTL_OT_SHORT_LEN - 2 ), part->mode );
     }
     *cursor = prim;
 }
@@ -1553,7 +1553,7 @@ btlLineSet_t *Btl_NewLineSet( s32 idx, s16 count, u8 flags, s16 arg3 )
     part = &btlLineSets[idx];
     part->used = 1;
     part->flags = flags;
-    func_8006CE70( &part->view );
+    Btl_ResetView( &part->view );
     part->count = count;
     part->mode = arg3;
     part->first = btlLinesUsed;

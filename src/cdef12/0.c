@@ -34,8 +34,8 @@ s32 func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         }
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
         entries[i].move.to = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( unit ) );
-        Btl_AddPos( &entries[i].move.to, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
+        Btl_AddPos( &entries[i].move.to, Btl_GetUnitOffset( target ) );
         angle = ( i / 2 ) * 0x249;
         entries[i].move.from.vx += ( rcos( angle ) / 128 ) << 8;
         entries[i].move.from.vy += ( rsin( angle ) / 128 ) << 8;
@@ -89,8 +89,8 @@ s32 func_8017C2D0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         }
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
         entries[i].move.to = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( unit ) );
-        Btl_AddPos( &entries[i].move.to, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
+        Btl_AddPos( &entries[i].move.to, Btl_GetUnitOffset( target ) );
     }
     id = func_800A1C6C( ctx, 0x4B1, 2, entries );
     if ( id >= 0 ) {
@@ -135,9 +135,9 @@ s32 func_8017C4AC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].flags = 2;
         entries[i].unk_1 = 0x50;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
         entries[i].move.to = Btl_GetUnitMove( unit )->pos;
-        Btl_AddPos( &entries[i].move.to, func_80071A94( unit ) );
+        Btl_AddPos( &entries[i].move.to, Btl_GetUnitOffset( unit ) );
     }
     id = func_800A1C6C( ctx, 0x4B2, 16, entries );
     if ( id >= 0 ) {
@@ -169,8 +169,8 @@ s32 func_8017C5F0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
             entries[i].unk_1 = 0x4F;
             entries[i].move.from = Btl_GetUnitMove( unit )->pos;
             entries[i].move.to = Btl_GetUnitMove( target )->pos;
-            Btl_AddPos( &entries[i].move.from, func_80071A94( unit ) );
-            Btl_AddPos( &entries[i].move.to, func_80071A94( target ) );
+            Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
+            Btl_AddPos( &entries[i].move.to, Btl_GetUnitOffset( target ) );
             entries[i].move.left = 0;
             entries[i].move.ease = rand() % 400 - 200;
             entries[i].move.frames = rand() % 160 - 320;
@@ -244,13 +244,13 @@ void func_8017C854( btlCtx_t *ctx, btlEffect_t *rec )
                     Btl_PlaceView( move, &model->view );
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
                     // (5BA18.h)
-                    angle = func_8006C6A0( entry->move.from.vz, entry->move.from.vx,
+                    angle = Btl_AngleTo( entry->move.from.vz, entry->move.from.vx,
                                            entry->move.to.vz, entry->move.to.vx );
                     model->view.rot.vy = angle;
                     if ( btlEffectArgs[rec - btlEffects].target->chr ) {
                         model->view.rot.vy = angle + 0x800;
                     }
-                    model->view.rot.vx = func_8006C7B8( entry->move.from.vy,
+                    model->view.rot.vx = Btl_NegAngleTo( entry->move.from.vy,
                                                            entry->move.from.vz,
                                                            entry->move.to.vy,
                                                            entry->move.to.vz );
@@ -371,13 +371,13 @@ void func_8017CE3C( btlCtx_t *ctx, btlEffect_t *rec )
                     Btl_PlaceView( move, &model->view );
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
                     // (5BA18.h)
-                    angle = func_8006C6A0( entry->move.from.vz, entry->move.from.vx,
+                    angle = Btl_AngleTo( entry->move.from.vz, entry->move.from.vx,
                                            entry->move.to.vz, entry->move.to.vx );
                     model->view.rot.vy = angle;
                     if ( btlEffectArgs[rec - btlEffects].target->chr ) {
                         model->view.rot.vy = angle + 0x800;
                     }
-                    model->view.rot.vx = func_8006C7B8( entry->move.from.vy,
+                    model->view.rot.vx = Btl_NegAngleTo( entry->move.from.vy,
                                                            entry->move.from.vz,
                                                            entry->move.to.vy,
                                                            entry->move.to.vz );
@@ -573,13 +573,13 @@ void func_8017D6AC( btlCtx_t *ctx, btlEffect_t *rec )
                     move->pos = move->from;
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
                     // (5BA18.h)
-                    angle = func_8006C6A0( move->pos.vz, move->pos.vx,
+                    angle = Btl_AngleTo( move->pos.vz, move->pos.vx,
                                            move->to.vz, move->to.vx );
                     model->view.rot.vy = angle;
                     if ( btlEffectArgs[rec - btlEffects].target->chr ) {
                         model->view.rot.vy = angle + 0x800;
                     }
-                    model->view.rot.vx = func_8006C7B8( move->pos.vy, move->pos.vz,
+                    model->view.rot.vx = Btl_NegAngleTo( move->pos.vy, move->pos.vz,
                                                            move->to.vy, move->to.vz );
                     Btl_PlaceView( move, &model->view );
                     model->view.scale.vy = 0x1000;
@@ -600,13 +600,13 @@ void func_8017D6AC( btlCtx_t *ctx, btlEffect_t *rec )
             move = &entry->move;
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
                 if ( i == 0 ) {
-                    angle = func_8006C6A0( move->pos.vz, move->pos.vx,
+                    angle = Btl_AngleTo( move->pos.vz, move->pos.vx,
                                            move->to.vz, move->to.vx );
                     model->view.rot.vy = angle;
                     if ( btlEffectArgs[rec - btlEffects].target->chr ) {
                         model->view.rot.vy = angle + 0x800;
                     }
-                    model->view.rot.vx = func_8006C7B8( move->pos.vy, move->pos.vz,
+                    model->view.rot.vx = Btl_NegAngleTo( move->pos.vy, move->pos.vz,
                                                            move->to.vy, move->to.vz );
                     rot.vy = model->view.rot.vy;
                     rot.vx = model->view.rot.vx;

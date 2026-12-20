@@ -30,8 +30,8 @@ s32 func_8017C024( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         }
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
         entries[i].move.to = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( unit ) );
-        Btl_AddPos( &entries[i].move.to, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
+        Btl_AddPos( &entries[i].move.to, Btl_GetUnitOffset( target ) );
     }
     id = func_800A1C6C( ctx, 0x2BC, 2, entries );
     if ( id >= 0 ) {
@@ -79,9 +79,9 @@ s32 func_8017C208( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].flags = 2;
         entries[i].unk_1 = 0x50;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
         entries[i].move.to = Btl_GetUnitMove( unit )->pos;
-        Btl_AddPos( &entries[i].move.to, func_80071A94( unit ) );
+        Btl_AddPos( &entries[i].move.to, Btl_GetUnitOffset( unit ) );
     }
     id = func_800A1C6C( ctx, 0x2BE, 16, entries );
     if ( id >= 0 ) {
@@ -131,7 +131,7 @@ s32 func_8017C3BC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].flags = 4;
         entries[i].unk_1 = 0x58;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
-        Btl_AddPos( &entries[i].move.from, func_80071A94( target ) );
+        Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
         entries[i].move.frames = i * 2;
     }
     id = func_800A1C6C( ctx, 0x2C0, 16, entries );
@@ -187,13 +187,13 @@ void func_8017C508( btlCtx_t *ctx, btlEffect_t *rec )
                     Btl_PlaceView( move, &model->view );
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
                     // (5BA18.h)
-                    angle = func_8006C6A0( entry->move.from.vz, entry->move.from.vx,
+                    angle = Btl_AngleTo( entry->move.from.vz, entry->move.from.vx,
                                            entry->move.to.vz, entry->move.to.vx );
                     model->view.rot.vy = angle;
                     if ( btlEffectArgs[rec - btlEffects].target->chr ) {
                         model->view.rot.vy = angle + 0x800;
                     }
-                    model->view.rot.vx = func_8006C7B8( entry->move.from.vy,
+                    model->view.rot.vx = Btl_NegAngleTo( entry->move.from.vy,
                                                            entry->move.from.vz,
                                                            entry->move.to.vy,
                                                            entry->move.to.vz );
@@ -481,7 +481,7 @@ void func_8017CE9C( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017D188
 
 Effect handler. Step 1: for each entry that func_800A1778 finds no model for, colours the
-record target's func_80071AAC object (identity colour matrix, grey 0x40) on its first frame
+record target's Btl_GetUnitObj object (identity colour matrix, grey 0x40) on its first frame
 (64 frames left), then counts it down and drops the colour when it runs out; the record ends
 when no entry is left, takes one from btlEffectsLeft and is freed (func_800A189C). cdef08's
 func_8017F0AC is this function
@@ -503,7 +503,7 @@ void func_8017D188( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
-                target = func_80071AAC( btlEffectArgs[rec - btlEffects].target );
+                target = Btl_GetUnitObj( btlEffectArgs[rec - btlEffects].target );
                 if ( entry->move.left == 0x40 ) {
                     func_800890F8( target, colours, colour );
                 }
@@ -529,7 +529,7 @@ func_8017D394
 
 Effect handler. Step 1: shows each entry's obj (kind unk_1, 1) on a circle of radius
 rec->unk_6 around its place, a turn split evenly between the entries from a random start,
-colours the unit's func_80071AAC object (func_800892C4) and sets D_8017D728 to its height
+colours the unit's Btl_GetUnitObj object (func_800892C4) and sets D_8017D728 to its height
 step. Step 2: each obj spirals in by 2 a frame, swaying up and down, until its radius runs
 out; while the last one is still in its outer half the object sinks by D_8017D728. When no
 entry is left, drops the colour, ends the record, takes one from btlEffectsLeft and frees it
@@ -538,7 +538,7 @@ entry is left, drops the colour, ends the record, takes one from btlEffectsLeft 
 */
 void func_8017D394( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    btlObj_t                *target = func_80071AAC( btlEffectArgs[rec - btlEffects].unit );
+    btlObj_t                *target = Btl_GetUnitObj( btlEffectArgs[rec - btlEffects].unit );
     btlEffectEntry_t *entry;
     btlModel_t              *model;
     btlAnimObj_t            *obj;

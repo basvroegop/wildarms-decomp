@@ -420,7 +420,7 @@ void func_80079BF8( btlCtx_t *ctx, btlUnit_t *unit, s32 frames )
     ctx->cam.moves[CAM_EYE].ease = 0;
     ctx->cam.handler[CAM_EYE] = CAMH_MOVE;
     if ( unit->chr != NULL && Btl_TestBit( unit->stateBits, UST_DOWN ) == 0 ) {
-        func_8006FC2C( ctx, unit, unit->cmd->targetGroup, unit->cmd->targetSlot, &target );
+        Btl_GetTargetPos( ctx, unit, unit->cmd->targetGroup, unit->cmd->targetSlot, &target );
         ctx->cam.moves[CAM_AT].to.vx = ctx->cam.moves[CAM_AT].pos.vx;
         ctx->cam.moves[CAM_AT].to.vy = target.vy;
         ctx->cam.moves[CAM_AT].to.vz = ctx->cam.moves[CAM_AT].pos.vz;
@@ -470,7 +470,7 @@ void Btl_CamOrbit( btlCtx_t *ctx, s32 step )
     ctx->cam.moves[CAM_EYE].to = ctx->cam.moves[CAM_EYE].pos;
     radius = Btl_MoveLength( &ctx->cam.moves[CAM_EYE] );
     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended (5BA18.h)
-    angle = func_8006C6A0( ctx->cam.moves[CAM_EYE].to.vz / 256,
+    angle = Btl_AngleTo( ctx->cam.moves[CAM_EYE].to.vz / 256,
                            ctx->cam.moves[CAM_EYE].to.vx / 256,
                            ctx->cam.moves[CAM_EYE].from.vz / 256,
                            ctx->cam.moves[CAM_EYE].from.vx / 256 );
@@ -542,7 +542,7 @@ void Btl_OrbitLight( btlCtx_t *ctx, s32 step, VECTOR from, VECTOR to )
     ctx->light.move.to = to;
     radius = Btl_MoveLength( &ctx->light.move );
     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended (5BA18.h)
-    angle = func_8006C6A0( ctx->light.move.to.vz / 256,
+    angle = Btl_AngleTo( ctx->light.move.to.vz / 256,
                            ctx->light.move.to.vx / 256,
                            ctx->light.move.from.vz / 256,
                            ctx->light.move.from.vx / 256 );
@@ -1168,7 +1168,7 @@ void func_8007B4A8( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
         ctx->cam.moves[CAM_AT].left = 16;
         ctx->cam.moves[CAM_AT].ease = 0;
         ctx->cam.handler[CAM_AT] = CAMH_MOVE;
-        angle = func_80071AAC( unit )->view.rot.vy;
+        angle = Btl_GetUnitObj( unit )->view.rot.vy;
         func_80081F84( &ctx->cam.moves[CAM_EYE].to, &unit->move.pos, angle, unit->unk_108,
                        turns[rand() % 4], 0x300 );
         ctx->cam.moves[CAM_EYE].to.vy = -0x2000;
@@ -1276,7 +1276,7 @@ void func_8007B744( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
         ctx->cam.moves[CAM_EYE].to = ctx->cam.moves[CAM_EYE].pos;
         radius = Btl_MoveLength( move );
         // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended (5BA18.h)
-        angle = func_8006C6A0( ctx->cam.moves[CAM_EYE].to.vz / 256,
+        angle = Btl_AngleTo( ctx->cam.moves[CAM_EYE].to.vz / 256,
                                ctx->cam.moves[CAM_EYE].to.vx / 256,
                                ctx->cam.moves[CAM_EYE].from.vz / 256,
                                ctx->cam.moves[CAM_EYE].from.vx / 256 );
@@ -1312,7 +1312,7 @@ void func_8007B8E4( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
         Btl_AddPos( &ctx->cam.moves[CAM_AT].pos, &unit->unk_178 );
         ctx->cam.follow[CAM_AT] = unit;
         ctx->cam.handler[CAM_AT] = CAMH_AT_UNIT;
-        angle = func_80071AAC( unit )->view.rot.vy;
+        angle = Btl_GetUnitObj( unit )->view.rot.vy;
         turn = D_800C9380[rand() % 4];     // as func_8007BA54 picks its turn
         func_80081F84( &ctx->cam.moves[CAM_EYE].pos, &unit->move.pos, angle, unit->unk_108,
                        turn, 0x200 );
@@ -1350,7 +1350,7 @@ void func_8007BA54( btlCtx_t *ctx, btlUnit_t *unit, s32 frames, s32 step,
     }
     ctx->cam.handler[CAM_AT] = CAMH_STOP;
     if ( again == 0 ) {
-        angle = func_80071AAC( unit )->view.rot.vy;
+        angle = Btl_GetUnitObj( unit )->view.rot.vy;
         turn = turns[rand() % count];
         func_80081F84( &ctx->cam.moves[CAM_EYE].from, &unit->move.pos, angle, unit->unk_108,
                        turn, dist );
@@ -1618,7 +1618,7 @@ void func_8007C188( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
         ctx->cam.moves[CAM_AT].to = ctx->cam.moves[CAM_AT].pos;
         ctx->cam.moves[CAM_AT].from = ctx->cam.moves[CAM_AT].to;
         ctx->cam.handler[CAM_AT] = CAMH_STOP;
-        angle = func_80071AAC( unit )->view.rot.vy;
+        angle = Btl_GetUnitObj( unit )->view.rot.vy;
         turn = turns[rand() % 7];
         func_80081F84( &ctx->cam.moves[CAM_EYE].from, &unit->move.pos, angle, unit->unk_108,
                        turn, 0x200 );
@@ -1700,7 +1700,7 @@ void func_8007C55C( btlCtx_t *ctx, btlUnit_t *unit )
     ctx->cam.moves[CAM_EYE].left = 16;
     ctx->cam.moves[CAM_EYE].ease = 0;
     ctx->cam.handler[CAM_EYE] = CAMH_MOVE;
-    func_8006FC2C( ctx, unit, unit->cmd->targetGroup, unit->cmd->targetSlot,
+    Btl_GetTargetPos( ctx, unit, unit->cmd->targetGroup, unit->cmd->targetSlot,
                    &ctx->cam.moves[CAM_AT].to );
     ctx->cam.moves[CAM_AT].frames = 16;
     ctx->cam.moves[CAM_AT].left = 16;
@@ -2010,7 +2010,7 @@ void func_8007D1B8( btlCtx_t *ctx, btlUnit_t *unit )
     if ( cmd->targetGroup == -3 ) {
         func_8007D11C( ctx, &ctx->party->unit[0] );
     } else if ( cmd->targetSlot == -1 ) {
-        func_8006FC2C( ctx, unit, cmd->targetGroup, -1, &pos );
+        Btl_GetTargetPos( ctx, unit, cmd->targetGroup, -1, &pos );
         func_8007C8B0( ctx, pos, 0 );
     } else {
         func_8007D11C( ctx, &ctx->groups.group[cmd->targetGroup].unit[cmd->targetSlot] );
@@ -2028,7 +2028,7 @@ void func_8007D288( btlCtx_t *ctx, btlUnit_t *unit )
     VECTOR pos;
 
     cmd = unit->cmd;
-    func_8006FC2C( ctx, unit, cmd->targetGroup, cmd->targetSlot, &pos );
+    Btl_GetTargetPos( ctx, unit, cmd->targetGroup, cmd->targetSlot, &pos );
     func_8007CD08( ctx, pos, 0 );
 }
 

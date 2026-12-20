@@ -26,7 +26,7 @@ s32 func_8009BD6C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4,
             arg5 = -1;
             arg4 = -1;
         }
-        func_80072B5C( ctx, arg2, arg3, arg4, arg5, id, found );
+        Btl_SetSkillCmd( ctx, arg2, arg3, arg4, arg5, id, found );
         ret = 1;
     }
     return ret;
@@ -40,7 +40,7 @@ func_8009BE4C
 s32 func_8009BE4C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     s32 kind = unit->chr->autoBattle - 1;
-    btlUnit_t *target = func_800729F8( arg3 );
+    btlUnit_t *target = Btl_GetCharUnit( arg3 );
 
     if ( target == NULL || D_800CA658[kind] == 0 ) {
         return 0;
@@ -51,10 +51,10 @@ s32 func_8009BE4C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     if ( func_80098E9C( 2 ) >= 0 || func_80098E9C( 1 ) >= 0 || func_80098E9C( 0 ) >= 0 ) {
         return 0;
     }
-    if ( func_800729F8( 2 )->mp >= spellDefs[5].cost ) {
+    if ( Btl_GetCharUnit( 2 )->mp >= spellDefs[5].cost ) {
         return 0;
     }
-    func_80072B28( ctx, arg2, arg4 );
+    Btl_SetDefendCmd( ctx, arg2, arg4 );
     func_8007EF14( ctx, arg2 );
     return 1;
 }
@@ -67,7 +67,7 @@ func_8009BF70
 s32 func_8009BF70( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     s32 kind = unit->chr->autoBattle - 1;
-    btlUnit_t *target = func_800729F8( 2 );
+    btlUnit_t *target = Btl_GetCharUnit( 2 );
 
     if ( target == NULL || D_800CA658[kind] == 0 ) {
         return 0;
@@ -78,10 +78,10 @@ s32 func_8009BF70( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     if ( func_80098E9C( 2 ) >= 0 || func_80098E9C( 1 ) >= 0 || func_80098E9C( 0 ) >= 0 ) {
         return 0;
     }
-    if ( func_800729F8( 2 )->mp >= spellDefs[5].cost ) {
+    if ( Btl_GetCharUnit( 2 )->mp >= spellDefs[5].cost ) {
         return 0;
     }
-    func_80072B28( ctx, arg2, arg3 );
+    Btl_SetDefendCmd( ctx, arg2, arg3 );
     func_8007EF14( ctx, arg2 );
     return 1;
 }
@@ -109,7 +109,7 @@ s32 func_8009C0A0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         if ( !func_8003050C( id ) ) {
             continue;
         }
-        target = func_800729F8( id );
+        target = Btl_GetCharUnit( id );
         if ( target->maxHp * 3 / 4 >= target->hp ) {
             lowCount++;
         }
@@ -119,8 +119,8 @@ s32 func_8009C0A0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         if ( unit->chr->equip[EQUIP_RUNE] == ITEM_LIFE_RUNE ) {
             n = func_80098F48( unit, gameState.unk_414[arg2].unk_0, 3 );
             if ( n != 0 ) {
-                func_80072BE0( ctx, arg2, arg3, 0x25 );
-                func_80072C18( ctx, arg2, n - 1 );
+                Btl_SetGuardianCmd( ctx, arg2, arg3, 0x25 );
+                Btl_SetForce( ctx, arg2, n - 1 );
                 ret = 2;
             }
         }
@@ -137,7 +137,7 @@ s32 func_8009C0A0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         if ( !func_8003050C( id ) ) {
             continue;
         }
-        target = func_800729F8( id );
+        target = Btl_GetCharUnit( id );
         if ( target == NULL ) {
             continue;
         }
@@ -175,7 +175,7 @@ s32 func_8009C0A0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     if ( ret == 1 && lowCount >= 2 ) {
         n = func_80098F48( unit, gameState.unk_414[arg2].unk_0, 1 );
         if ( n != 0 ) {
-            func_80072C18( ctx, arg2, n - 1 );
+            Btl_SetForce( ctx, arg2, n - 1 );
             unit->cmds[0].targetSlot = -1;
         }
     }
@@ -200,8 +200,8 @@ s32 func_8009C564( btlCtx_t *ctx, s32 arg1 )
     if ( count > 0 ) {
         for ( i = 0; i < count; i++ ) {
             id = D_8010E6C0[i];
-            if ( func_800724FC( ctx, &group, &slot, spellDefs[id].mask ) ) {
-                ok = func_80072488( ctx, group, spellDefs[id].mask );
+            if ( Btl_PickWeakUnit( ctx, &group, &slot, spellDefs[id].mask ) ) {
+                ok = Btl_GroupIgnores( ctx, group, spellDefs[id].mask );
             } else {
                 ok = func_80072460( ctx, spellDefs[id].mask, 4 );
             }
@@ -252,7 +252,7 @@ s32 func_8009C654( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     }
 
     if ( item < 0 ) {
-        if ( func_8006E36C() == 1 ) {
+        if ( Btl_CountMonsters() == 1 ) {
             spell = func_8009C564( ctx, 4 );
             if ( spell < 0 ) {
                 spell = func_8009C564( ctx, 1 );
@@ -281,47 +281,47 @@ s32 func_8009C654( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                 spell = -1;
             }
         } else if ( bits & 0x1 ) {
-            if ( func_800724FC( ctx, &group, &slot, mask ) ) {
+            if ( Btl_PickWeakUnit( ctx, &group, &slot, mask ) ) {
                 slot = -1;
             } else {
-                func_80071EAC( ctx, &group );
-                if ( func_80072488( ctx, group, mask ) ) {
+                Btl_PickGroup( ctx, &group );
+                if ( Btl_GroupIgnores( ctx, group, mask ) ) {
                     spell = -1;
                 } else {
                     slot = -1;
                 }
             }
-        } else if ( !func_800724FC( ctx, &group, &slot, mask ) ) {
-            if ( func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
+        } else if ( !Btl_PickWeakUnit( ctx, &group, &slot, mask ) ) {
+            if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
                 spell = -1;
             } else {
-                func_80071EAC( ctx, &group );
-                if ( func_80072488( ctx, group, mask ) ) {
+                Btl_PickGroup( ctx, &group );
+                if ( Btl_GroupIgnores( ctx, group, mask ) ) {
                     spell = -1;
                 } else {
-                    func_80072D1C( ctx, group, &slot );
+                    Btl_PickLowestHp( ctx, group, &slot );
                 }
             }
         }
     }
 
     if ( spell >= 0 ) {
-        func_80072B5C( ctx, arg2, arg3, group, slot, spell, func_80098D48( spell ) );
+        Btl_SetSkillCmd( ctx, arg2, arg3, group, slot, spell, func_80098D48( spell ) );
         ret = 3;
     } else if ( item >= 0 ) {
-        func_80072BE0( ctx, arg2, arg3, item );
+        Btl_SetGuardianCmd( ctx, arg2, arg3, item );
         ret = 4;
     } else {
-        if ( func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
+        if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
             ret = 1;
         } else {
-            func_80071C48( ctx, &group, &slot, 0 );
+            Btl_PickUnitByHp( ctx, &group, &slot, 0 );
             ret = 2;
         }
-        func_80072AF0( ctx, arg2, arg3, group, slot );
+        Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
     }
     if ( uses > 0 ) {
-        func_80072C18( ctx, arg2, uses - 1 );
+        Btl_SetForce( ctx, arg2, uses - 1 );
     }
     return ret;
 }
@@ -389,8 +389,8 @@ s32 func_8009CA04( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
             idx = func_80098BBC( D_800CA684[j] );
             for ( i = 0; i < idx; i++ ) {
                 spell = D_8010E6C0[i];
-                if ( func_800724FC( ctx, &group, &slot, spellDefs[spell].mask )
-                     && !func_80072488( ctx, group, spellDefs[spell].mask ) ) {
+                if ( Btl_PickWeakUnit( ctx, &group, &slot, spellDefs[spell].mask )
+                     && !Btl_GroupIgnores( ctx, group, spellDefs[spell].mask ) ) {
                     j = 3;
                     break;
                 }
@@ -409,45 +409,45 @@ s32 func_8009CA04( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                 spell = -1;
             }
         } else if ( spellDefs[spell].unk_6_2 & 0x1 ) {
-            if ( func_800724FC( ctx, &group, &slot, mask ) ) {
+            if ( Btl_PickWeakUnit( ctx, &group, &slot, mask ) ) {
                 slot = -1;
             } else {
-                func_80071EAC( ctx, &group );
-                if ( func_80072488( ctx, group, mask ) ) {
+                Btl_PickGroup( ctx, &group );
+                if ( Btl_GroupIgnores( ctx, group, mask ) ) {
                     spell = -1;
                 } else {
                     slot = -1;
                 }
             }
-        } else if ( func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
+        } else if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
             spell = -1;
-        } else if ( !func_800724FC( ctx, &group, &slot, mask ) ) {
-            func_80071EAC( ctx, &group );
-            if ( func_80072488( ctx, group, mask ) ) {
+        } else if ( !Btl_PickWeakUnit( ctx, &group, &slot, mask ) ) {
+            Btl_PickGroup( ctx, &group );
+            if ( Btl_GroupIgnores( ctx, group, mask ) ) {
                 spell = -1;
             } else {
-                func_80072D1C( ctx, group, &slot );
+                Btl_PickLowestHp( ctx, group, &slot );
             }
         }
     }
 
     if ( spell >= 0 ) {
-        func_80072B5C( ctx, arg2, arg3, group, slot, spell, func_80098D48( spell ) );
+        Btl_SetSkillCmd( ctx, arg2, arg3, group, slot, spell, func_80098D48( spell ) );
         ret = 3;
     } else if ( item >= 0 ) {
-        func_80072BE0( ctx, arg2, arg3, item );
+        Btl_SetGuardianCmd( ctx, arg2, arg3, item );
         ret = 4;
     } else {
-        if ( func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
+        if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
             ret = 1;
         } else {
-            func_80071C48( ctx, &group, &slot, 0 );
+            Btl_PickUnitByHp( ctx, &group, &slot, 0 );
             ret = 2;
         }
-        func_80072AF0( ctx, arg2, arg3, group, slot );
+        Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
     }
     if ( uses > 0 ) {
-        func_80072C18( ctx, arg2, uses - 1 );
+        Btl_SetForce( ctx, arg2, uses - 1 );
     }
     return ret;
 }
@@ -467,7 +467,7 @@ s32 func_8009CDD0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     s16 group;
     s16 slot;
 
-    if ( !func_80072048( ctx, &group, &slot, unit->chr->level + 5 ) ) {
+    if ( !Btl_PickUnitByLevel( ctx, &group, &slot, unit->chr->level + 5 ) ) {
         func_8009CA04( ctx, unit, arg2, arg3, 1 );
         return 1;
     }
@@ -509,40 +509,40 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 
             switch ( r ) {
             case 0:
-                if ( func_80072E98( ctx, unit ) < unit->def->maxHp / 3 ) {
+                if ( Btl_CalcStrongestHit( ctx, unit ) < unit->def->maxHp / 3 ) {
                     break;
                 }
                 known = func_80098D48( 0x20 );
                 if ( known >= 0 ) {
                     found = 0;
-                    target = func_800729F8( 0 );
+                    target = Btl_GetCharUnit( 0 );
                     if ( target != NULL ) {
-                        found = func_80073064( target, 0xC ) > 0;
+                        found = Btl_GetStateValue( target, 0xC ) > 0;
                     }
-                    target = func_800729F8( 1 );
-                    if ( target != NULL && func_80073064( target, 0xC ) > 0 ) {
+                    target = Btl_GetCharUnit( 1 );
+                    if ( target != NULL && Btl_GetStateValue( target, 0xC ) > 0 ) {
                         found |= 1;
                     }
-                    target = func_800729F8( 2 );
-                    if ( target != NULL && func_80073064( target, 0xC ) > 0 ) {
+                    target = Btl_GetCharUnit( 2 );
+                    if ( target != NULL && Btl_GetStateValue( target, 0xC ) > 0 ) {
                         found |= 1;
                     }
                     if ( !found && func_8009BD6C( ctx, unit, arg2, arg3, 4, -1, 0x20 ) ) {
                         return 1;
                     }
                 }
-                target = func_800729F8( 0 );
-                if ( target != NULL && target->hp != 0 && func_80073064( target, 0xC ) <= 0
+                target = Btl_GetCharUnit( 0 );
+                if ( target != NULL && target->hp != 0 && Btl_GetStateValue( target, 0xC ) <= 0
                      && func_8009BD6C( ctx, unit, arg2, arg3, 4, 0, 0 ) ) {
                     return 1;
                 }
-                target = func_800729F8( 2 );
-                if ( target != NULL && target->hp != 0 && func_80073064( target, 0xC ) <= 0
+                target = Btl_GetCharUnit( 2 );
+                if ( target != NULL && target->hp != 0 && Btl_GetStateValue( target, 0xC ) <= 0
                      && func_8009BD6C( ctx, unit, arg2, arg3, 4, 2, 0 ) ) {
                     return 1;
                 }
-                target = func_800729F8( 1 );
-                if ( target != NULL && target->hp != 0 && func_80073064( target, 0xC ) <= 0
+                target = Btl_GetCharUnit( 1 );
+                if ( target != NULL && target->hp != 0 && Btl_GetStateValue( target, 0xC ) <= 0
                      && func_8009BD6C( ctx, unit, arg2, arg3, 4, 1, 0 ) ) {
                     return 1;
                 }
@@ -552,12 +552,12 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                 if ( !func_80072438( ctx, 2 ) ) {
                     break;
                 }
-                target = func_800729F8( 0 );
+                target = Btl_GetCharUnit( 0 );
                 if ( target != NULL && target->hp != 0 && !Btl_TestBit( target->stateBits, UST_DARK_BLOW )
                      && func_8009BD6C( ctx, unit, arg2, arg3, 4, 0, 9 ) ) {
                     return 1;
                 }
-                target = func_800729F8( 1 );
+                target = Btl_GetCharUnit( 1 );
                 if ( target != NULL && target->hp != 0 && !Btl_TestBit( target->stateBits, UST_DARK_BLOW )
                      && func_8009BD6C( ctx, unit, arg2, arg3, 4, 1, 9 ) ) {
                     return 1;
@@ -568,12 +568,12 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                 if ( !func_80072438( ctx, 4 ) ) {
                     break;
                 }
-                target = func_800729F8( 0 );
+                target = Btl_GetCharUnit( 0 );
                 if ( target != NULL && target->hp != 0 && !Btl_TestBit( target->stateBits, UST_LIGHT_BLOW )
                      && func_8009BD6C( ctx, unit, arg2, arg3, 4, 0, 0xA ) ) {
                     return 1;
                 }
-                target = func_800729F8( 1 );
+                target = Btl_GetCharUnit( 1 );
                 if ( target != NULL && target->hp != 0 && !Btl_TestBit( target->stateBits, UST_LIGHT_BLOW )
                      && func_8009BD6C( ctx, unit, arg2, arg3, 4, 1, 0xA ) ) {
                     return 1;
@@ -581,14 +581,14 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                 break;
 
             case 3:
-                if ( func_8007281C( ctx, &group, &slot, 8 ) && ctx->groups.group[group].count >= 2
+                if ( Btl_PickOpenUnit( ctx, &group, &slot, 8 ) && ctx->groups.group[group].count >= 2
                      && func_8009BD6C( ctx, unit, arg2, arg3, group, slot, 0x13 ) ) {
                     return 1;
                 }
                 break;
 
             case 4:
-                if ( func_8007281C( ctx, &group, &slot, 4 ) && ctx->groups.group[group].count == 1
+                if ( Btl_PickOpenUnit( ctx, &group, &slot, 4 ) && ctx->groups.group[group].count == 1
                      && func_8009BD6C( ctx, unit, arg2, arg3, group, slot, 0x1B ) ) {
                     return 1;
                 }
@@ -601,11 +601,11 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                         total += gameState.chars[partyList.ids[j]].maxHp;
                     }
                 }
-                if ( func_80071C48( ctx, &group, &slot, 1 )->def->maxHp < total ) {
+                if ( Btl_PickUnitByHp( ctx, &group, &slot, 1 )->def->maxHp < total ) {
                     break;
                 }
                 for ( j = 0; j < 3; j++ ) {
-                    target = func_800729F8( j );
+                    target = Btl_GetCharUnit( j );
                     if ( target == NULL ) {
                         continue;
                     }
@@ -622,13 +622,13 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         }
     }
 
-    if ( func_80071C48( ctx, &group, &slot, 0 )->def->level >= unit->chr->level + 5 ) {
+    if ( Btl_PickUnitByHp( ctx, &group, &slot, 0 )->def->level >= unit->chr->level + 5 ) {
         func_8009CA04( ctx, unit, arg2, arg3, 1 );
     } else {
-        if ( !func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
-            func_80071C48( ctx, &group, &slot, 0 );
+        if ( !Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
+            Btl_PickUnitByHp( ctx, &group, &slot, 0 );
         }
-        func_80072AF0( ctx, arg2, arg3, group, slot );
+        Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
     }
     return 1;
 }
@@ -645,10 +645,10 @@ s32 func_8009D60C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     s16 group;
     s16 slot;
 
-    if ( !func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
-        func_80071C48( ctx, &group, &slot, 0 );
+    if ( !Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
+        Btl_PickUnitByHp( ctx, &group, &slot, 0 );
     }
-    func_80072AF0( ctx, arg2, arg3, group, slot );
+    Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
     return 1;
 }
 

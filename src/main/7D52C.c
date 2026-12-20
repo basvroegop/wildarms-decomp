@@ -72,7 +72,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         case 0:
             if ( !Btl_IsCameraMoving( ctx ) ) {
                 unit->step++;
-                func_8006DCA0( ctx, unit->objId, func_800818B8( unit ), 4 );
+                Btl_PlayAnim( ctx, unit->objId, func_800818B8( unit ), 4 );
             }
             break;
         case 1:
@@ -168,7 +168,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         case 0:
             if ( !Btl_IsCameraMoving( ctx ) ) {
                 unit->step++;
-                func_8006DCA0( ctx, unit->objId, func_800818B8( unit ), 4 );
+                Btl_PlayAnim( ctx, unit->objId, func_800818B8( unit ), 4 );
             }
             break;
         case 1:
@@ -261,14 +261,14 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         case 0:
             if ( !Btl_IsCameraMoving( ctx ) ) {
                 unit->step++;
-                func_8006DCA0( ctx, unit->objId, func_800818B8( unit ), 4 );
+                Btl_PlayAnim( ctx, unit->objId, func_800818B8( unit ), 4 );
             }
             break;
         case 1:
             if ( func_8008E14C( obj, unit ) ) {
                 unit->step++;
                 if ( flags & 0x1 ) {
-                    func_8006DCEC( ctx, unit->objId, 1 );
+                    Btl_SetAnimDone( ctx, unit->objId, 1 );
                 }
                 cmd = unit->cmd;
                 if ( cmd->targetSlot < 0 && !( flags & 0x2 ) ) {
@@ -299,7 +299,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                 btlEffectsLeft = 0;
                 unit->step++;
                 if ( flags & 0x1 ) {
-                    func_8006DCEC( ctx, unit->objId, 0 );
+                    Btl_SetAnimDone( ctx, unit->objId, 0 );
                 }
                 cmd = unit->cmd;
                 if ( cmd->targetSlot < 0 ) {

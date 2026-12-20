@@ -15,14 +15,14 @@ s32 func_8009B90C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     s16 group;
     s16 slot;
 
-    if ( func_80071C48( ctx, &group, &slot, 0 )->def->level >= unit->chr->level + 3 ) {
+    if ( Btl_PickUnitByHp( ctx, &group, &slot, 0 )->def->level >= unit->chr->level + 3 ) {
         func_8009B500( ctx, unit, arg2, arg3, 1 );
         return 1;
     }
-    if ( !func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
-        func_80071C48( ctx, &group, &slot, 0 );
+    if ( !Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
+        Btl_PickUnitByHp( ctx, &group, &slot, 0 );
     }
-    func_80072AF0( ctx, arg2, arg3, group, slot );
+    Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
     return 1;
 }
 
@@ -38,10 +38,10 @@ s32 func_8009B9F8( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     s16 group;
     s16 slot;
 
-    if ( !func_800724FC( ctx, &group, &slot, unit->attackElements ) ) {
-        func_80071C48( ctx, &group, &slot, 0 );
+    if ( !Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
+        Btl_PickUnitByHp( ctx, &group, &slot, 0 );
     }
-    func_80072AF0( ctx, arg2, arg3, group, slot );
+    Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
     return 1;
 }
 

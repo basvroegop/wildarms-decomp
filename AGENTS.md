@@ -393,8 +393,8 @@ Alleen de succesregel van de byte gate telt. Een functie is pas matched als de g
 
 De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane.
 - **A. Ontbrekende prototypes en impliciete `int`: geaccepteerd.**
-  - **Om welke gevallen het gaat:** de ariteit van `func_8007D660`, `func_80071AAC` en `func_8003B270`; de
-    returntypen van `Btl_SetBit` (was `func_80070600`), `func_8006C6A0`, `func_800AB91C` en `func_8009D8D8`; welke callee bij
+  - **Om welke gevallen het gaat:** de ariteit van `func_8007D660`, `Btl_GetUnitObj` (was `func_80071AAC`) en `func_8003B270`; de
+    returntypen van `Btl_SetBit` (was `func_80070600`), `Btl_AngleTo` (was `func_8006C6A0`), `func_800AB91C` en `func_8009D8D8`; welke callee bij
     `func_8005C130` een waarde teruggeeft; het returntype van de callback `UnkActFn_8008E25C`; het type van de
     handlertabel `D_800CA690`/`D_800CA6C4`; `flags` in `func_80056510`.
   - **Hoe:** een aanroep zonder prototype in scope, of een definitie met impliciete `int`, precies zoals de bytes
@@ -442,7 +442,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   Gevallen zonder zuster met een echte local op die plek blijven open. De checker verandert niet (een R36-label laat
   een ongebruikte local al door); de reviewer controleert bij de merge dat het label een zuster en offset noemt.
 - **H. `volatile` op `D_800D3024` (besluit van de gebruiker, 2026-11-30): geaccepteerd**, zoals `D_800D300C`. Bewijs:
-  `func_8006C638` leest hem direct na zijn eigen store terug, de lege wachtlus in `func_800784E4` laadt hem elke ronde,
+  `Btl_SetVSyncMode` (was `func_8006C638`) leest hem direct na zijn eigen store terug, de lege wachtlus in `func_800784E4` laadt hem elke ronde,
   en `func_8002298C` zet de store vóór die van `D_800D300C`. Met `volatile` blijven alle C-functies exact; 55710's
   `func_8006656C` leest hem één keer (`if ( ( mode = D_800D3024 ) != 0 ) div = mode;`), zoals retail.
 - **I. `D_8012D790`: twee declaraties in het origineel (besluit van de gebruiker, 2026-12-01).** 13CAC gebruikt de
@@ -573,7 +573,7 @@ Alleen keuzes zonder byte-effect of die de gate controleert, die terug te draaie
   `a->x = a->y = c ? 240 : 160;`, laat GCC 2.7 zelf het binnenste veld herladen en terugschrijven. Zo sloten de vijf
   CDSTG-gevallen, zonder macro.
 - **Al beslist en uitgevoerd, van de lijst gehaald:** de handlertabel `D_800CA690`/`D_800CA6C4`, `UnkActFn_8008E25C`,
-  `Btl_SetBit` (was `func_80070600`), `func_80071AAC`, `func_8006C6A0`, `func_800AB91C`/`func_8009D8D8` en `func_8007D660` (besluit A); de
+  `Btl_SetBit` (was `func_80070600`), `Btl_GetUnitObj` (was `func_80071AAC`), `Btl_AngleTo` (was `func_8006C6A0`), `func_800AB91C`/`func_8009D8D8` en `func_8007D660` (besluit A); de
   twee woordvergelijkingen (besluit C); de muisfuncties en de libsnd-namen (besluit E); `D_800D2554` (open punt 9).
   Hun gebruikers zijn C en halen de rules. Wat daar nog asm is (`func_8007B744`, `func_8007E340`, `func_8008225C`,
   `func_80085EA8`, ...), is gewoon werk of valt onder een ander open punt (groep B).
@@ -597,7 +597,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 |---|---|---|
 | `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` | **opgelost 2026-12-13 onder besluit R** (lane 85): 13CAC en 74684 zien +0x190/+0x194 als members van een unit-view `unk8010DFB8Ext_t` (guard `D_8010DFB8_AS_EXT` in `game_state.h`; EU adresseert ze als blok-offsets); `D_8010E150` blijft los voor `Fld_ScrReturn` (was `func_8004C150`); 546B4 `func_800653E0` leest `D_8010E158` los (zelfde bytes, besluit D) | — |
 | Ongebruikte stackgebieden zonder zuster | na besluit B3 (2026-12-02) alleen nog gaten die niet in één type passen: 33EE8 `Btl_UseItem` (was `func_80047E08`) (0x20; `s32[8]` zou letterlijk onder Q vallen, maar `s32` is geen familietype: open), 13CAC `func_80024F48` (0x68), 712B4 `func_8008457C`/`func_80087484` (0x440 = 17 effect-entries), cdgd10 `func_8017D16C` (0x20 onder model), boot `main` (`RECT rect` 8 bytes en `TILE tile[2]` 0x20, ongelezen; byte-exact, MATCH-PENDING; EU's `main` is andere bron, eucheck: eu-only), 83188 `func_80095BF4` (0x10, byte-exact met `RECT rects[2]`, MATCH-PENDING: geen enkel type van 16 bytes in de familie); plus de CDSTG-gevallen (geen EU-sleutel) en de 'mixed'-gevallen | een ander type, een array, of een spelling |
-| Registerprioriteit door een ongeïnitialiseerde local | 5BA18 `func_80070B78`: dezelfde opcodes als retail, drie registers gewisseld; `value` is ongeïnitialiseerd op het default-pad van de switch, dus de allocator rekent hem live vanaf de entry. Alleen exact met twee geneste `do { } while ( 0 )` (fakematch) | een andere bron of open laten |
+| Registerprioriteit door een ongeïnitialiseerde local | 5BA18 `Btl_CalcDamage` (was `func_80070B78`): dezelfde opcodes als retail, drie registers gewisseld; `value` is ongeïnitialiseerd op het default-pad van de switch, dus de allocator rekent hem live vanaf de entry. Alleen exact met twee geneste `do { } while ( 0 )` (fakematch) | een andere bron of open laten |
 | CDSTG-rastersjabloon: 16 ongelezen bytes na een SVECTOR | cdstg000 `func_8015D4B4`, cdstg001 `func_80153F40`, cdstg038 `func_80157B24`, cdstg073 `func_8015E8BC`, cdstg084 `func_80155250`, cdstg125 `func_80156C2C`. **Open gelaten (gebruiker, 2026-12-17):** herhaling in zes programma's is geen bewijs voor het type (geen zuster, geen EU-sleutel) | een zuster of ander bewijs voor het type |
 | Scalaire store via `unk_44` | cdstg005 `func_8015D3E8`: alleen exact met `*(s32 *)D_8015F634->unk_44 = ...` (GCC 2.7.2 herlaadt dan de globale pointer). **Open gelaten (gebruiker, 2026-12-17):** geen union-view in de interface op basis van één store | ander bewijs voor een `s32 *`-view |
 | `func_80079FA8` krijgt een pointer waar main een `VECTOR` by value declareert | **opgelost 2026-12-05 onder besluit A** (orchestrator): de overlays roepen hem zonder prototype aan (`FUNC_80079FA8_UNPROTOTYPED`-guard in `6824C.h`, `BUG` + `RULE-EXCEPTION: R25`); cdgd20 `func_8017C960` matched. cdgd00 `func_8017C01C` blijft open: 0x18 ongelezen bytes (geen één type) en een `s0`/`s1`-wissel | — |
@@ -615,7 +615,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
     `include/cdstg/cdstg.h`. Zodra het leadblok een eigenaar heeft (uitgestelde lijst), neemt main het type over.
 - **Header-lane ronde 8 (2026-11-29):** de verzoeken uit ut0, battle-overlays deel 5, main 55710 en CDSTG deel 4
   zijn verwerkt. Niet toegepast: gedeelde helpers voor de groepsindexering in `btl_local.h` (kosten bytes in
-  `func_8006E36C`, `func_8006D32C`, `func_8006E3D0`). Opgelost 2026-12-12: het record op +0x7E in `unk801341E8_t` (lane 69; `func_80033FA0` matched). Open: `func_800647A0` zonder prototype bij `func_80066BBC`.
+  `Btl_CountMonsters` (was `func_8006E36C`), `Btl_SetMonsterObjFlags` (was `func_8006D32C`), `func_8006E3D0`). Opgelost 2026-12-12: het record op +0x7E in `unk801341E8_t` (lane 69; `func_80033FA0` matched). Open: `func_800647A0` zonder prototype bij `func_80066BBC`.
 - **Header-lane ronde 9 (2026-11-29):** de verzoeken uit main-lane 2 zijn verwerkt. `D_800C75EC` bleek een member
   (`D_800C75E8[i][2]`), en `UnkObj_8008E14C.unk_54` een union (`DVECTOR`/`long`, besluit C). Opgelost 2026-12-12 (lane 76): het sub-object
   `UnkGroups_80071C48` op `ctx + 0x50` (0x2598 bytes; `func_8006839C` matched). Open:
@@ -754,8 +754,8 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   compilers hem tonen; noteer het gemeten bewijs.
 - **Bekende spellingen (lane 94):** houdt retail een sign-extensie (`sll/sra 16`) die elke spelling laat vallen, kijk dan hoe
   een operand eerder in de functie opgehoogd wordt: `to += 0x1000` geeft dezelfde `ori` als `to |= 0x1000`, maar combine kan dan
-  niet meer bewijzen dat de waarde past en houdt de extensie (5BA18 `func_8006C7E0`). Laadt retail een argument al in het
-  testblok vóór de branch, dan las de bron het vóór de test in een local, ook als maar één arm hem gebruikt (`func_8006D880`).
+  niet meer bewijzen dat de waarde past en houdt de extensie (5BA18 `Btl_AngleStep` (was `func_8006C7E0`)). Laadt retail een argument al in het
+  testblok vóór de branch, dan las de bron het vóór de test in een local, ook als maar één arm hem gebruikt (`Btl_ResetPartyPose` (was `func_8006D880`)).
 - **Bekende spellingen (lane 95):** laat retail een net opgehoogde global bij de exit in `$v0`, dan geeft de functie hem terug
   (`return ++D_800D2E58;`, 1E30C `func_8002EF54`; `void` geeft hem een later register). Kopieert retail een lopende pointer pas na
   de gehoiste lusopzet uit `$v0`, schrijf dan `base + n * size` in plaats van `p += size` (12B34 `func_800247AC`). Een `s16`-member
