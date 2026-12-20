@@ -343,7 +343,7 @@ void func_800630B0( UnkStruct_8012CBA8 *track, s32 alt )
 
     depth = 0x30;
     if ( track->unk_2 & 8 ) {
-        if ( D_800D2C7B & 1 ) {
+        if ( cdAudio & 1 ) {
             if ( alt ) {
                 track->unk_C = D_8001DCD4[track->unk_0];
             } else {
@@ -354,7 +354,7 @@ void func_800630B0( UnkStruct_8012CBA8 *track, s32 alt )
         }
         return;
     }
-    if ( D_800D2C7A & 2 ) {
+    if ( sndFlags & 2 ) {
         if ( track->unk_2 & 4 ) {
             if ( !( track->unk_2 & 0x40 ) ) {
                 offsets = func_80025208( -9 );
@@ -394,7 +394,7 @@ func_80063314
 */
 void func_80063314( UnkStruct_8012CBA8 *track, s32 id )
 {
-    if ( D_800D2C7A & 2 ) {
+    if ( sndFlags & 2 ) {
         if ( id & 0x80000 ) {
             track->unk_8 = 8;
         } else if ( track->unk_0 >= 0 ) {
@@ -460,12 +460,12 @@ void func_8006347C( UnkStruct_8012CBA8 *track )
 ================
 func_800634B8
 
-Stops the CD tracks (flag 0x8) when CD audio is on (D_800D2C7B bit 0).
+Stops the CD tracks (flag 0x8) when CD audio is on (cdAudio bit 0).
 ================
 */
 void func_800634B8( void )
 {
-    if ( D_800D2C7B & 1 ) {
+    if ( cdAudio & 1 ) {
         if ( D_8012CBA8[0].unk_0 >= 0 && ( D_8012CBA8[0].unk_2 & 8 ) ) {
             D_8012CBA8[0].unk_0 = -1;
             CdFlush();
@@ -484,7 +484,7 @@ func_80063550
 */
 s32 func_80063550( void )
 {
-    if ( ( D_800D2C7B & 1 ) && ( D_8012CBA8[1].unk_2 & 8 ) ) {
+    if ( ( cdAudio & 1 ) && ( D_8012CBA8[1].unk_2 & 8 ) ) {
         return D_8012CBA8[1].unk_8;
     }
     return 8;
@@ -509,7 +509,7 @@ s32 func_80063590( UnkStruct_8012CBA8 *track )
     s32 end;
     s32 status;
 
-    start = &D_800D2D88[track->unk_C.unk_0];
+    start = &streamLocs[track->unk_C.unk_0];
     end = CdPosToInt( start ) + track->unk_C.unk_4;
     switch ( track->unk_8 ) {
     case 0:
@@ -788,7 +788,7 @@ void func_80063C94( UnkSfx_8001E2E4 *sfx, s32 bank, s32 slot, s32 left, s32 righ
     u8 *voiceBank;
     u8 *voiceSlot;
 
-    if ( D_800D2C7A & 1 ) {
+    if ( sndFlags & 1 ) {
         for ( n = sfx->unk_0; n > 0; n--, sfx++, slot++ ) {
             voiceBank = D_800E0578;
             voiceSlot = D_80104A70;
@@ -824,7 +824,7 @@ void func_80063E38( UnkSfx_8001E2E4 *sfx, s32 bank, s32 slot )
     u8 *voiceBank;
     u8 *voiceSlot;
 
-    if ( D_800D2C7A & 1 ) {
+    if ( sndFlags & 1 ) {
         for ( n = sfx->unk_0; n > 0; n--, sfx++, slot++ ) {
             voiceBank = D_800E0578;
             voiceSlot = D_80104A70;

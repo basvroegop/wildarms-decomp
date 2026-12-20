@@ -303,7 +303,7 @@ extern char             *screenLeftRightLabel; // page 5: "Left/Right"
 extern char             *saverLabels[2];    // page 3: "OFF", "ON" (gameSettings.screenSaver)
 extern char             *screenEntryLabels[3]; // page 5, per entry: "Main Screen", "Sub Screen
                                             // 1", "Sub Screen 2"
-extern char             *soundSwitchLabels[2]; // page 2, the option bits of D_800D2C7A: "SE
+extern char             *soundSwitchLabels[2]; // page 2, the option bits of sndFlags: "SE
                                             // OFF ON", "BGM OFF ON"
 extern char             *cmdCursorLabel;    // page 4: "Battle Command"
 extern char             *cmdCursorLabels[2]; // page 4, second row: "Neutral", "Fixed"

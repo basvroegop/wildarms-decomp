@@ -8,34 +8,34 @@
 #include <strings.h>
 #include "main/main.h"
 
-CdlLOC          *D_800D2580 = (CdlLOC *)0x80011020;
-unk807F0000_t   *D_800D2584 = (unk807F0000_t *)0x807F0000;
+CdlLOC          *fileLocs = (CdlLOC *)0x80011020;
+hostNameTable_t *hostNames = (hostNameTable_t *)0x807F0000;
 
-s32             D_800D2CD4;         /* .sbss commons: this unit reaches them through $gp */
-unkFileEntry_t  *D_800D2D80;
-s32             *D_800D2D90;
-s32             *D_800D2D94;
-CdlLOC          *D_800D2CE4;
-CdlLOC          *D_800D2CE8;
-CdlLOC          *D_800D2D48;
-CdlLOC          *D_800D2D88;
-CdlLOC          *D_800D2DA8;
-u16             *D_800D2EA0;
-u16             *D_800D2EA4;
-u16             *D_800D2EB8;
-u16             *D_800D2EDC;
-u16             *D_800D2EEC;
+s32             hostOffset;         /* .sbss commons: this unit reaches them through $gp */
+hostFile_t      *hostFiles;
+s32             *hostDirs;
+s32             *hostExts;
+CdlLOC          *binLocs;
+CdlLOC          *exeLocs;
+CdlLOC          *stgLocs;
+CdlLOC          *streamLocs;
+CdlLOC          *sysLocs;
+u16             *binFileIds;
+u16             *exeFileIds;
+u16             *stgFileIds;
+u16             *streamFileIds;
+u16             *sysFileIds;
 
 /*
 ================
-func_80022FC8
+Cd_GetRootDir
 
-The CD path prefix: the demo directory on demo builds (D_800D2C86 bit 0x2)
+The CD path prefix: the demo directory on a demo disc (demoMode bit 0x2)
 ================
 */
-void func_80022FC8( char *path )
+void Cd_GetRootDir( char *path )
 {
-    if ( D_800D2C86 & 0x2 ) {
+    if ( demoMode & 0x2 ) {
         strcpy( path, "\\DEMO1" );
     } else {
         strcpy( path, "" );
@@ -44,16 +44,16 @@ void func_80022FC8( char *path )
 
 /*
 ================
-func_80023030
+Cd_MakePath
 
-Builds the path of a file from its directory, name and extension: on the CD while D_800D2C4E bit
-0x40 is set, else on the PCsim host
+Builds the path of a file from its directory, name and extension: on the CD under SYSF_CD, else
+on the PCsim host
 ================
 */
-char *func_80023030( char *path, char *dir, char *name, char *ext )
+char *Cd_MakePath( char *path, char *dir, char *name, char *ext )
 {
-    if ( D_800D2C4E & 0x40 ) {
-        func_80022FC8( path );
+    if ( sysFlags & SYSF_CD ) {
+        Cd_GetRootDir( path );
         strcat( path, dir );
         strcat( path, name );
         strcat( path, ext );
@@ -69,12 +69,12 @@ char *func_80023030( char *path, char *dir, char *name, char *ext )
 
 /*
 ================
-func_80023134
+Cd_FindFile
 
 Finds name on the CD; returns loc with its position, or NULL
 ================
 */
-CdlLOC *func_80023134( char *name, CdlLOC *loc )
+CdlLOC *Cd_FindFile( char *name, CdlLOC *loc )
 {
     CdlFILE file;
 
@@ -85,110 +85,114 @@ CdlLOC *func_80023134( char *name, CdlLOC *loc )
     return NULL;
 }
 
-u_long          *D_800D2598 = NULL;
-volatile s32    D_800D259C = 0;     // volatile: counted down by the ready callback func_80023188,
-                                    // waited on by func_800233B0
-s32             D_800D25A0 = 2;
+u_long          *cdReadBuf = NULL;  // where Cd_ReadyCallback puts the next sector
+volatile s32    cdReadLeft = 0;     // volatile: counted down by the ready callback
+                                    // Cd_ReadyCallback, waited on by Cd_Wait; -1 after a disk
+                                    // error
+s32             cdSyncStatus = 2;   // the last status Cd_SyncCallback saw (CdlComplete at first)
 
 /*
 ================
-func_80023188
+Cd_ReadyCallback
 
-The CD ready callback of func_8002356C: takes one sector per data ready
+The CD ready callback of Cd_Read: takes one sector per data ready
 ================
 */
-void func_80023188( u_char intr, u_char *result )
+void Cd_ReadyCallback( u_char intr, u_char *result )
 {
-    if ( D_800D259C <= 0 ) {
+    if ( cdReadLeft <= 0 ) {
         return;
     }
     if ( intr == CdlDiskError ) {
-        D_800D259C = -1;
+        cdReadLeft = -1;
         return;
     }
-    CdGetSector( D_800D2598, 512 );
-    D_800D259C--;
-    D_800D2598 += 512;
+    CdGetSector( cdReadBuf, 512 );
+    cdReadLeft--;
+    cdReadBuf += 512;
 }
 
 /*
 ================
-func_800231F0
+Cd_SyncCallback
+
+A CD sync callback: keeps the status of a finished command (none of the three programs installs
+it)
 ================
 */
-void func_800231F0( u_char intr, u_char *result )
+void Cd_SyncCallback( u_char intr, u_char *result )
 {
     if ( intr == CdlDiskError || intr == CdlComplete ) {
-        D_800D25A0 = intr;
+        cdSyncStatus = intr;
     } else {
-        D_800D25A0 = 0;
+        cdSyncStatus = 0;
     }
 }
 
 /* Clears CD position loc, as one word (invented name, R7) */
 // RULE-EXCEPTION: R4, decision K: the four bytes of a CdlLOC cleared as one word. Measured in
-// func_80023220 (retail 0xF4 bytes): four byte stores give 0x100 bytes; D_800D2580 as a union of
-// CdlLOC and u_long (or an s32 table) gives 0xEC: GCC 2.7 then hoists the load of D_800D2580 out
+// Cd_InitFiles (retail 0xF4 bytes): four byte stores give 0x100 bytes; fileLocs as a union of
+// CdlLOC and u_long (or an s32 table) gives 0xEC: GCC 2.7 then hoists the load of fileLocs out
 // of the loop, where retail reloads it after each store, as only the store through the
 // position's address gives
 #define clearCdLoc( loc )       ( *(u_long *)( loc ) = 0 )
 
 /*
 ================
-func_80023220
+Cd_InitFiles
 
 Sets up the file tables: the file id lists, and on the PCsim host, the name tables at
-D_800D2584 (a file entry with no directory has no CD position)
+hostNames (a file entry with no directory has no CD position)
 ================
 */
-void func_80023220( void )
+void Cd_InitFiles( void )
 {
     s32             i;
     u16             *id;
-    unkFileEntry_t  *entry;
+    hostFile_t  *entry;
 
-    D_800D2EA4 = &D_8011FBA0[0];
-    D_800D2EEC = &D_8011FBA0[2];
-    D_800D2EB8 = &D_8011FBA0[16];
-    D_800D2EDC = &D_8011FBA0[23];
-    D_800D2EA0 = &D_8011FBA0[17];
-    D_800D2DA8 = &D_800D2580[2];
-    D_800D2D48 = &D_800D2580[16];
-    D_800D2CE8 = &D_800D2580[0];
-    D_800D2D88 = &D_800D2580[23];
-    D_800D2CE4 = &D_800D2580[17];
-    id = D_8011FBA0;
-    for ( i = 0; i < 256; i++ ) {
+    exeFileIds = &fileIds[FILE_EXE];
+    sysFileIds = &fileIds[FILE_SYS];
+    stgFileIds = &fileIds[FILE_STG];
+    streamFileIds = &fileIds[FILE_STREAM];
+    binFileIds = &fileIds[FILE_BIN];
+    sysLocs = &fileLocs[FILE_SYS];
+    stgLocs = &fileLocs[FILE_STG];
+    exeLocs = &fileLocs[FILE_EXE];
+    streamLocs = &fileLocs[FILE_STREAM];
+    binLocs = &fileLocs[FILE_BIN];
+    id = fileIds;
+    for ( i = 0; i < FILE_COUNT; i++ ) {
         *id++ = i;
     }
-    if ( D_800D2C4E & 0x40 ) {
+    if ( sysFlags & SYSF_CD ) {
         return;
     }
-    D_800D2D90 = (s32 *)( (char *)D_800D2584 + D_800D2584->unk_0 );
-    D_800D2D94 = (s32 *)( (char *)D_800D2584 + D_800D2584->unk_4 );
-    D_800D2D80 = (unkFileEntry_t *)( (char *)D_800D2584 + D_800D2584->unk_8 );
-    entry = D_800D2D80;
-    for ( i = 0; i < 256; i++, entry++ ) {
-        if ( entry->unk_0 == 0 ) {
-            clearCdLoc( &D_800D2580[i] );
+    hostDirs = (s32 *)( (char *)hostNames + hostNames->dirs );
+    hostExts = (s32 *)( (char *)hostNames + hostNames->exts );
+    hostFiles = (hostFile_t *)( (char *)hostNames + hostNames->files );
+    entry = hostFiles;
+    for ( i = 0; i < FILE_COUNT; i++, entry++ ) {
+        if ( entry->dir == 0 ) {
+            clearCdLoc( &fileLocs[i] );
         }
     }
 }
 
 /*
 ================
-func_80023314
+Cd_Poll
 
 Polls the CD: 1 while busy, 0 when done, -1 on an error; 0 off the CD
 ================
 */
-s32 func_80023314( void )
+s32 Cd_Poll( void )
 {
     s32     ret;
 
     ret = 0;
-    if ( ( D_800D2C4E & 0xC0 ) == 0xC0 ) {
-        ret = CdSync( 1, D_800D2F78 );
+    if ( ( sysFlags & ( SYSF_FILES | SYSF_CD ) ) == ( SYSF_FILES | SYSF_CD ) ) {
+        ret = CdSync( 1, cdResult );
         if ( ret == CdlNoIntr ) {
             ret = 1;
         } else if ( ret == CdlComplete ) {
@@ -202,43 +206,43 @@ s32 func_80023314( void )
 
 /*
 ================
-func_8002338C
+Cd_SectorsLeft
 
-The sectors func_8002356C still has to read from the CD
+The sectors Cd_Read still has to read from the CD
 ================
 */
-s32 func_8002338C( void )
+s32 Cd_SectorsLeft( void )
 {
     s32     ret;
 
     ret = 0;
-    if ( ( D_800D2C4E & 0xC0 ) == 0xC0 ) {
-        ret = D_800D259C;
+    if ( ( sysFlags & ( SYSF_FILES | SYSF_CD ) ) == ( SYSF_FILES | SYSF_CD ) ) {
+        ret = cdReadLeft;
     }
     return ret;
 }
 
 /*
 ================
-func_800233B0
+Cd_Wait
 
-Waits for the CD: for the read of func_8002356C, or else for the command
+Waits for the CD: for the read of Cd_Read, or else for the command
 ================
 */
-s32 func_800233B0( s32 read )
+s32 Cd_Wait( s32 read )
 {
     s32     ret;
 
     ret = 0;
-    if ( ( D_800D2C4E & 0xC0 ) == 0xC0 ) {
+    if ( ( sysFlags & ( SYSF_FILES | SYSF_CD ) ) == ( SYSF_FILES | SYSF_CD ) ) {
         if ( read ) {
-            while ( D_800D259C > 0 ) {
+            while ( cdReadLeft > 0 ) {
                 // the ready callback counts the sectors down
             }
-            ret = D_800D259C;
+            ret = cdReadLeft;
         } else {
             for ( ;; ) {
-                ret = CdSync( 1, D_800D2F78 );
+                ret = CdSync( 1, cdResult );
                 if ( ret == CdlComplete ) {
                     ret = 0;
                     break;
@@ -255,98 +259,98 @@ s32 func_800233B0( s32 read )
 
 /*
 ================
-func_80023448
+Cd_Seek
 
 Seeks to the start of file *id
 ================
 */
-s32 func_80023448( u16 *id )
+s32 Cd_Seek( u16 *id )
 {
-    if ( D_800D2C4E & 0x80 ) {
+    if ( sysFlags & SYSF_FILES ) {
         func_800634B8();
-        if ( D_800D2C4E & 0x40 ) {
-            CdControlF( CdlSeekL, (u_char *)&D_800D2580[*id] );
+        if ( sysFlags & SYSF_CD ) {
+            CdControlF( CdlSeekL, (u_char *)&fileLocs[*id] );
             return 1;
         }
-        D_800D2CD4 = 0;
+        hostOffset = 0;
     }
     return 1;
 }
 
 /*
 ================
-func_800234C0
+Cd_SeekAt
 
 Seeks to offset bytes into file *id
 ================
 */
-s32 func_800234C0( u16 *id, s32 offset )
+s32 Cd_SeekAt( u16 *id, s32 offset )
 {
     CdlLOC  loc;
 
-    if ( D_800D2C4E & 0x80 ) {
+    if ( sysFlags & SYSF_FILES ) {
         func_800634B8();
-        if ( D_800D2C4E & 0x40 ) {
-            CdIntToPos( CdPosToInt( &D_800D2580[*id] ) + offset / 2048, &loc );
+        if ( sysFlags & SYSF_CD ) {
+            CdIntToPos( CdPosToInt( &fileLocs[*id] ) + offset / 2048, &loc );
             CdControlF( CdlSeekL, (u_char *)&loc );
             return 1;
         }
-        D_800D2CD4 = offset;
+        hostOffset = offset;
     }
     return 1;
 }
 
 /*
 ================
-func_8002356C
+Cd_Read
 
 Reads size bytes of file *id at the position of the last seek: on the CD in the background (see
-func_80023188), on the PCsim host at once
+Cd_ReadyCallback), on the PCsim host at once
 ================
 */
-void func_8002356C( u16 *id, u_long *buf, s32 size )
+void Cd_Read( u16 *id, u_long *buf, s32 size )
 {
     char            path[104];
     u_char          mode;
     s32             sectors;
     s32             fd;
-    unkFileEntry_t  *entry;
+    hostFile_t  *entry;
 
-    if ( !( D_800D2C4E & 0x80 ) ) {
+    if ( !( sysFlags & SYSF_FILES ) ) {
         return;
     }
-    if ( D_800D2C4E & 0x40 ) {
+    if ( sysFlags & SYSF_CD ) {
         sectors = ( size + 2047 ) / 2048;
         mode = CdlModeSpeed;
         CdControlF( CdlSetmode, &mode );
-        CdReadyCallback( func_80023188 );
-        D_800D2598 = buf;
-        D_800D259C = sectors;
+        CdReadyCallback( Cd_ReadyCallback );
+        cdReadBuf = buf;
+        cdReadLeft = sectors;
         CdControlF( CdlReadN, NULL );
         return;
     }
-    entry = &D_800D2D80[*id];
+    entry = &hostFiles[*id];
     // the offsets are relocated as integers (retail adds the base second)
-    func_80023030( path, (char *)( D_800D2D90[entry->unk_0] + (u_long)D_800D2584 ),
-                   (char *)( entry->unk_4 + (u_long)D_800D2584 ),
-                   (char *)( D_800D2D94[entry->unk_1] + (u_long)D_800D2584 ) );
+    Cd_MakePath( path, (char *)( hostDirs[entry->dir] + (u_long)hostNames ),
+                   (char *)( entry->name + (u_long)hostNames ),
+                   (char *)( hostExts[entry->ext] + (u_long)hostNames ) );
     fd = open( path, 1 );
     if ( fd == -1 ) {
         return;
     }
-    lseek( fd, D_800D2CD4, 0 );
+    lseek( fd, hostOffset, 0 );
     read( fd, buf, size );
     close( fd );
 }
 
 /*
 ================
-func_800236A0
+Cd_ReadHost
 
 Reads size bytes of the PCsim host file dir name into buf
 ================
 */
-void func_800236A0( char *dir, char *name, void *buf, s32 size )
+void Cd_ReadHost( char *dir, char *name, void *buf, s32 size )
 {
     char    path[104];
     s32     fd;

@@ -182,7 +182,6 @@ extern fldLayerGrid_t layerGrids[2];      // the layers' grid points (fldLayer_t
 extern DVECTOR          layerPoints[2][353]; // their screen points (fldLayer_t.unk_3C)
 extern unk8010E7C0_t    D_8010E7C0[2];      // .bss: per frame buffer
 extern view_t           fldView;            // the view main hands to Gfx_SetView (10770)
-extern u16              *D_800D2EDC;        // .sbss common; 123A8 reaches it through $gp
 extern s16              gridCols;           // .sbss commons: the layer grid's columns,
 extern s16              gridRows;           // its rows - 1
 extern s16              viewRows;           // and the period of Fld_ProjectLayer's wave

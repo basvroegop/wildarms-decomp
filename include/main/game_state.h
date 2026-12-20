@@ -1143,7 +1143,9 @@ extern s16              D_801064C0[2][9];
 extern s16              D_800D2D50;
 
 // menu globals shared by the menu units
-extern u8               D_800D2C4E;         // 4E220, 4F968: flags 0x22
+extern u8               sysFlags;           // boot's setting byte 0: the file source
+                                            // (SYSF_FILES, SYSF_CD, 123A8.h); 4E220,
+                                            // 4F968: flags 0x22
 extern s16              D_800D2C88;         // 472B0, 48D0C, 4A38C, 4E220, 4F968
 extern u8               D_800D2CB4;         // 472B0, 83188: flags 0x1, 0x2, 0x4
 extern s16              D_800D2D5A;         // 4A38C, 4E220, 83188, 97C70: entries in the list

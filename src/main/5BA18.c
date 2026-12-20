@@ -888,7 +888,7 @@ void func_8006DEFC( s16 arg0, s16 arg1 )
 ================
 func_8006DF14
 
-The picture for D_800D2EC4 (its entry of 55710's D_800C8BCC). Without flag 0x80 of D_800D2C4E,
+The picture for D_800D2EC4 (its entry of 55710's D_800C8BCC). Without flag 0x80 of sysFlags,
 the byte at 0x801F8000; 0xFF and 0xFE pick by gameState.unk_6 (below 2: by the player's unk_18
 low nibble, though pics has eight entries; 0xFE then 11 below 32, else 8 or 9 at random); 0xFF
 from 2 on is 0, and an id past 66 wraps to 0. An int: retail returns the table word and the
@@ -900,7 +900,7 @@ s32 func_8006DF14( void )
     s32 pics[8] = { 0, 1, 3, 2, 5, 7, 4, 2 };
     u8  *given = (u8 *)0x801F8000;
 
-    if ( !( D_800D2C4E & 0x80 ) ) {
+    if ( !( sysFlags & SYSF_FILES ) ) {
         return *given;
     }
     if ( D_800D2EC4 == 0xFF ) {

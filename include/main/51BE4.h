@@ -10,7 +10,7 @@
 // An XA track on the CD (8 bytes; the tables D_8001DC4C, D_8001DCD4, by track; placeholder
 // names, R7)
 typedef struct {
-    u8          unk_0;      // indexes the CdlLOC list D_800D2D88: the start
+    u8          unk_0;      // indexes the CdlLOC list streamLocs: the start
     u8          unk_1;      // XA channel
     u8          unk_2;      // nonzero: loop at the end
     u8          unk_3;
@@ -45,8 +45,7 @@ extern s16  D_800D2E30[2];
 extern s16  D_800D2E90;
 
 // read only by this unit's C so far (owners open: .sbss/.bss commons)
-extern CdlLOC *D_800D2D88;          // CD positions (func_80063590; 123A8)
-extern u8   D_800D2C7B;             // bit 0: CD audio (func_800634B8)
+extern u8   cdAudio;                // boot's setting byte 4; bit 0: the XA tracks play
 extern s16  D_80120218[10];         // VAB ids, -1 for none (func_80062924)
 extern UnkStruct_8012CBA8 D_8012CBA8[2];
 extern s16  D_8012CEE8[];           // SEQ access numbers, by track (SsSeqOpen)

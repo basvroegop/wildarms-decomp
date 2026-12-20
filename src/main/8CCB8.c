@@ -4245,14 +4245,14 @@ void func_800A67B0( s16 id, u8 arg1, u8 arg2 )
         LoadImage( &rect, func_800A6510( 4 ) );
         DrawSync( 0 );
         setRECT( &rect, 0x180, 0x138, 0x4, 0x30 );
-        if ( D_800D2C86 == 0 ) {
+        if ( demoMode == 0 ) {
             LoadImage( &rect, func_800A6510( 7 ) );
         } else {
             LoadImage( &rect, func_800A6510( 9 ) );
         }
         DrawSync( 0 );
         setRECT( &rect, 0x180, 0x168, 0x10, 0x1 );
-        if ( D_800D2C86 == 0 ) {
+        if ( demoMode == 0 ) {
             LoadImage( &rect, func_800A6510( 8 ) );
         } else {
             LoadImage( &rect, func_800A6510( 10 ) );

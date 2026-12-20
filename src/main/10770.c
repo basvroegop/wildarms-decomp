@@ -24,18 +24,18 @@ char            D_800D2578[] = ".OVR";
 
 s16 D_800D2C38;                     /* .sbss commons: this unit reaches them through $gp */
 s32 D_800D2C50;
-u8  D_800D2C4E;
+u8  sysFlags;
 u8  D_800D2C4F;
 s32 D_800D2EE8;
 s32 saverIdle;
 u8  worldMode;
 s16 worldRegion;
 s16 currentRect;
-u8  D_800D2C7A;
-u8  D_800D2C7B;
+u8  sndFlags;
+u8  cdAudio;
 u8  D_800D2C5C;
 u8  D_800D2CAB;
-u8  D_800D2C86;
+u8  demoMode;
 u8  D_800D2C7C;
 u8  D_800D2C68;
 s16 D_800D2D50;
@@ -233,7 +233,7 @@ func_800218A4
 */
 void func_800218A4( void )
 {
-    func_80023220();
+    Cd_InitFiles();
     func_80023754();
     func_80023A28();
     func_80023C3C();
@@ -298,7 +298,7 @@ void func_8002198C( void )
         // fall through
     case 2:
         if ( D_800D2DD0 & 2 ) {
-            result = func_80023314();
+            result = Cd_Poll();
         } else {
             result = 0;
         }
@@ -318,7 +318,7 @@ void func_8002198C( void )
             func_80063B00( 0x10000 );
             func_800242AC();
             do {
-                result = func_8002338C();
+                result = Cd_SectorsLeft();
             } while ( result > 0 );
         } else {
             result = 0;
@@ -350,22 +350,22 @@ void func_8002198C( void )
             D_800D2C5E = 0;
             break;
         }
-        if ( D_800D2C4E & 1 ) {
+        if ( sysFlags & 1 ) {
             func_80050DC0( 0x1FF );
         } else {
             func_80050E04( 0x1FF );
         }
-        if ( D_800D2C86 & 1 ) {
+        if ( demoMode & 1 ) {
             func_80050DC0( 0x1FD );
         } else {
             func_80050E04( 0x1FD );
         }
-        if ( D_800D2C86 & 2 ) {
+        if ( demoMode & 2 ) {
             func_80050DC0( 0x1FC );
         } else {
             func_80050E04( 0x1FC );
         }
-        if ( D_800D2C86 != 0 ) {
+        if ( demoMode != 0 ) {
             D_800D2D50 = 9;
         } else {
             D_800D2D50 = 98;
@@ -403,12 +403,12 @@ void func_8002198C( void )
 ================
 func_80021D14
 
-Sets D_800D2C4E bit 0x10 and returns to the setjmp in main
+Sets sysFlags bit 0x10 and returns to the setjmp in main
 ================
 */
 void func_80021D14( void )
 {
-    D_800D2C4E |= 0x10;
+    sysFlags |= 0x10;
     longjmp( mainJmpBuf, 0 );
 }
 
@@ -430,14 +430,14 @@ void main( void )
     s32     state;
     s32     i;
 
-    D_800D2C4E = D_800D2544->unk_0;
+    sysFlags = D_800D2544->unk_0;
     gameState.unk_6 = D_800D2544->unk_1;
-    D_800D2C7A = D_800D2544->unk_2;
+    sndFlags = D_800D2544->unk_2;
     D_800D2C4F = D_800D2544->unk_3;
-    D_800D2C7B = D_800D2544->unk_4;
+    cdAudio = D_800D2544->unk_4;
     D_800D2C5C = D_800D2544->unk_5;
     D_800D2CAB = D_800D2544->unk_6;
-    D_800D2C86 = D_800D2544->unk_7;
+    demoMode = D_800D2544->unk_7;
     if ( D_800D2C4F ) {
         gameState.unk_6 = 76;
     }
@@ -512,10 +512,10 @@ void main( void )
                 if ( state != 0 ) {
                     if ( state == 1 ) {
                         if ( D_800D2C4F == 0 ) {
-                            if ( ( padHeld & 0x40 ) || ( D_800D2C4E & 0x10 ) ) {
+                            if ( ( padHeld & 0x40 ) || ( sysFlags & 0x10 ) ) {
                                 func_80025130( 9, 0, 0 );
                             }
-                            D_800D2C4E &= ~0x10;
+                            sysFlags &= ~0x10;
                         }
                         D_800D2C7C++;
                     } else if ( state == 2 ) {
@@ -614,7 +614,7 @@ void main( void )
     }
     func_80062FE4();
     func_800213B8();
-    if ( D_800D2C86 & 0x2 ) {
+    if ( demoMode & 0x2 ) {
         ResetGraph( 3 );
         func_80022878( 0, D_800D2C4F );
         _96_init();
@@ -628,7 +628,7 @@ void main( void )
 ================
 func_80022684
 
-While D_800D2C4E has 0x22: prints the debug line (the position at gameState.leader, the
+While sysFlags has 0x22: prints the debug line (the position at gameState.leader, the
 actor's id) over the whole screen, then the overlays of Btl_PrintCamera and func_800A72C0
 ================
 */
@@ -641,7 +641,7 @@ void func_80022684( u_long *ot, void *prim )
 
     game = &gameState;
     pos = game->leader;
-    if ( D_800D2C4E & 0x22 ) {
+    if ( sysFlags & 0x22 ) {
         if ( !( D_800D2C50 & 0x60000000 ) ) {
             id = 0;
             if ( pos->touched != 0 ) {

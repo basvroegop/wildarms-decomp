@@ -39,8 +39,8 @@ typedef struct {
 } unk800D2554_t;
 
 // the eight setting bytes at 0x80011018, outside this program, that D_800D2544 points at: main
-// copies them into D_800D2C4E, D_80133DDE, D_800D2C7A, D_800D2C4F, D_800D2C7B, D_800D2C5C,
-// D_800D2CAB and D_800D2C86 (placeholder names, R7)
+// copies them into sysFlags, D_80133DDE, sndFlags, D_800D2C4F, cdAudio, D_800D2C5C,
+// D_800D2CAB and demoMode (placeholder names, R7)
 typedef struct {
     u8      unk_0;
     u8      unk_1;
@@ -62,9 +62,11 @@ extern s32              textColour;         // .sdata: text colour
 extern char             *D_800D2564;        // .sdata: the default text (Menu_DrawText)
 extern s32              D_800D255C;         // .sdata
 extern s32              D_800D2C50;         // system flags
-extern u8               D_800D2C7A;         // bit per option
+extern u8               sndFlags;           // the Sound page's switches: SNDF_SE, SNDF_BGM
+                                            // (51BE4.h; soundSwitchLabels)
 extern u8               D_800D2C4F;         // .sbss common; passed as func_800227EC's arg1
-extern u8               D_800D2C86;         // .sbss common; bit 0x2: demo build
+extern u8               demoMode;           // .sbss common; nonzero on a demo disc (boot's
+                                            // setting byte 7); bit 0x2: the \DEMO1 directory
 extern u8               D_800D2CAB;         // .sbss common; main reaches it through $gp
 extern unk80011018_t    *D_800D2544;        // .sdata: the setting bytes
 extern u8               D_800D2C68;         // .sbss common; set by func_800248B8

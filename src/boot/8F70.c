@@ -30,8 +30,8 @@ char            D_800347B4[] = ".ADR";
 char            D_800347BC[] = ".OVR";
 char            D_800347C4[] = "cdrom:";
 
-u8                  D_800D2C4E;     /* .sbss commons: this unit reaches them through $gp */
-u8                  D_800D2C86;
+u8                  sysFlags;     /* .sbss commons: this unit reaches them through $gp */
+u8                  demoMode;
 s32                 D_80034860;
 unkBootFile_t       *D_800348D4;
 s32                 D_800348D8;
@@ -319,7 +319,7 @@ void func_80019F38( void )
     D_800348D4 = D_800114B0;
     D_800348D8 = 0;
     D_80046F60[0] = '\0';
-    D_800348E0 = (s32 *)D_800D2580;
+    D_800348E0 = (s32 *)fileLocs;
 }
 
 /*
@@ -378,8 +378,8 @@ void main( void )
     D_80034788->unk_5 = 0;
     D_80034788->unk_6 = 0;
     D_80034788->unk_7 = 0;
-    D_800D2C4E = D_80034788->unk_0;
-    D_800D2C86 = D_80034788->unk_7;
+    sysFlags = D_80034788->unk_0;
+    demoMode = D_80034788->unk_7;
     func_800227EC( 1, 0 );
     ResetGraph( 0 );
     func_80019BC0();
@@ -494,7 +494,7 @@ void main( void )
         if ( ( D_80034950 != 0 && D_80034940 == 128 ) || D_800326A8[1].y < 125 ) {
             for ( ;; ) {
                 if ( D_800348D4->unk_0 != 0
-                     && ( D_800348D4->unk_0 < 0 || !D_800D2C86 || D_800348D4->unk_2 != 0 ) ) {
+                     && ( D_800348D4->unk_0 < 0 || !demoMode || D_800348D4->unk_2 != 0 ) ) {
                     break;
                 }
                 *D_800348E0 = 0;
@@ -502,9 +502,9 @@ void main( void )
                 D_800348E0++;
             }
             if ( D_800348D4->unk_0 > 0 ) {
-                func_80023030( D_80046F60, D_80011430[D_800348D4->unk_0], D_800348D4->unk_4,
+                Cd_MakePath( D_80046F60, D_80011430[D_800348D4->unk_0], D_800348D4->unk_4,
                                D_80011478[D_800348D4->unk_1] );
-                if ( !func_80023134( D_80046F60, (CdlLOC *)D_800348E0 ) ) {
+                if ( !Cd_FindFile( D_80046F60, (CdlLOC *)D_800348E0 ) ) {
                     *D_800348E0 = 0;
                 }
                 D_800348D8++;
@@ -537,7 +537,7 @@ void main( void )
             D_800348D4 = D_800114B0;
         }
         memcpy( D_80046F60, D_800347C4, sizeof( D_800347C4 ) );
-        func_80023030( D_80046F60 + 6, D_80011430[D_800348D4->unk_0], D_800348D4->unk_4,
+        Cd_MakePath( D_80046F60 + 6, D_80011430[D_800348D4->unk_0], D_800348D4->unk_4,
                        D_80011478[D_800348D4->unk_1] );
         _96_init();
         EnterCriticalSection();

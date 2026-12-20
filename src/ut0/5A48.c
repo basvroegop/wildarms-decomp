@@ -268,7 +268,7 @@ void func_801B6BCC( u8 arg0 )
         Menu_OpenPanel( &D_80114DF0[i], &D_800CAC6C[i], PANELF_INSTANT );
     }
     D_800D2CA8 = 0;
-    if ( D_800D2C86 & 2 ) {
+    if ( demoMode & 2 ) {
         D_801BFA02 = 5;
     } else {
         D_801BFA02 = 0;
@@ -497,7 +497,7 @@ void func_801B6F28( s32 pad )
             }
             break;
         case 15:
-            if ( D_800D2C86 == 0 ) {
+            if ( demoMode == 0 ) {
                 sprintf( D_801BF35C, D_801BE380, D_801BF3B0 * 16, D_801BF3AC );
             } else {
                 sprintf( D_801BF35C, D_801BE37C, D_801BF3B0 * 16, D_801BF3AC );
@@ -759,7 +759,7 @@ void func_801B6F28( s32 pad )
             func_800A6DE8();
             return;
         }
-        if ( ( pad & 0x80000 ) && !( D_800D2C86 & 2 ) ) {
+        if ( ( pad & 0x80000 ) && !( demoMode & 2 ) ) {
             func_800641E0( 2 );
             D_801BFA02 = D_800D2C5E;
         }

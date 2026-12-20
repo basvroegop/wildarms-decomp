@@ -6,8 +6,8 @@
 #include "common.h"
 #include <libcd.h>
 // The objects boot shares with WILDARMS.EXE keep main's declarations: the setting bytes at
-// 0x80011018 that boot writes and main reads (unk80011018_t), the system flags D_800D2C4E and
-// D_800D2C86 that the file layer reads, the LZSS ring buffer D_800D2540 and the texture window
+// 0x80011018 that boot writes and main reads (unk80011018_t), the system flags sysFlags and
+// demoMode that the file layer reads, the LZSS ring buffer D_800D2540 and the texture window
 // D_800D2548 (8F70's .sdata has the layout of 10770's), and the STEP_UP/STEP_DOWN fades
 #include "main/10770.h"
 #include "main/11BCC.h"         // the system start-up and shut-down, linked after this file
@@ -24,7 +24,7 @@
 typedef struct {
     s8      unk_0;                  // directory (D_80011430); 0: none, negative: the end
     s8      unk_1;                  // extension (D_80011478)
-    u16     unk_2;                  // nonzero: also on the demo disc (D_800D2C86)
+    u16     unk_2;                  // nonzero: also on the demo disc (demoMode)
     char    *unk_4;                 // the name
 } unkBootFile_t;
 
@@ -57,9 +57,9 @@ extern char             D_800347C4[];       // "cdrom:"
 extern s32              D_80034860;
 extern unkBootFile_t    *D_800348D4;        // the next file of the list
 extern s32              D_800348D8;         // files found
-// the next entry of the CD position table at 0x80011020 that boot fills for main (D_800D2580
-// in both programs), as words: a CdlLOC (func_80023134), 0 for a file not on the disc, -1 at the
-// end. A word, not a union with CdlLOC: retail reloads D_800D2C86 after the stores of 0, which
+// the next entry of the CD position table at 0x80011020 that boot fills for main (fileLocs
+// in both programs), as words: a CdlLOC (Cd_FindFile), 0 for a file not on the disc, -1 at the
+// end. A word, not a union with CdlLOC: retail reloads demoMode after the stores of 0, which
 // GCC 2.7 does only for a store that is no struct member
 extern s32              *D_800348E0;
 extern s32              D_80034940;         // the logo's brightness (0-128)

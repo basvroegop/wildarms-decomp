@@ -153,7 +153,7 @@ void func_8006656C( u_long *ot, s32 buf )
     u32 div;
     u32 mode;
 
-    if ( D_800D2C4E & 0x4 ) {
+    if ( sysFlags & 0x4 ) {
         div = 1;
         if ( ( mode = D_800D3024 ) != 0 ) {
             div = mode;
@@ -290,8 +290,8 @@ func_80066800
 
 The debug view keys, with debug flag 0x1 of D_800D2C5C: key 0x1000 turns the free view
 (D_800D2C50 bit 31) on, else off. While it is on, 0x1000000 ends it; in flags 0x22 of
-D_800D2C4E, 0x8000000 hands over to func_800656DC once func_800657C8 allows it (and swallows
-pad), 0x2000000 steps the leader's layer. 0x4000000 with 0x500 toggles flag 0x20 of D_800D2C4E.
+sysFlags, 0x8000000 hands over to func_800656DC once func_800657C8 allows it (and swallows
+pad), 0x2000000 steps the leader's layer. 0x4000000 with 0x500 toggles flag 0x20 of sysFlags.
 Without flags 0x60000000, in flags 0x22 and with 0x2000 held, the keys turn and move the view
 fldView (D_800D2744 counts a step of 8 frames); then Fld_RedrawLayers rebuilds it
 ================
@@ -313,7 +313,7 @@ u32 func_80066800( u32 pad )
         if ( D_800D2C50 < 0 ) {
             if ( pad & 0x1000000 ) {
                 D_800D2C50 &= 0x7FFFFFFF;
-            } else if ( D_800D2C4E & 0x22 ) {
+            } else if ( sysFlags & 0x22 ) {
                 if ( pad & 0x8000000 ) {
                     if ( func_800657C8() ) {
                         func_800656DC( -1, -1, 0, 0, 0 );
@@ -330,12 +330,12 @@ u32 func_80066800( u32 pad )
         }
         if ( pad & 0x4000000 ) {
             if ( ( pad & 0x500 ) == 0x500 ) {
-                D_800D2C4E ^= 0x20;
+                sysFlags ^= 0x20;
                 D_800D2C50 &= 0x7FFFFFFF;
             }
         }
         view = &fldView;
-        if ( !( D_800D2C50 & 0x60000000 ) && ( D_800D2C4E & 0x22 ) && ( pad & 0x2000 ) ) {
+        if ( !( D_800D2C50 & 0x60000000 ) && ( sysFlags & 0x22 ) && ( pad & 0x2000 ) ) {
             if ( pad & 0x4000000 ) {
                 Gfx_ResetView( view );
                 moved = -1;
@@ -1506,7 +1506,7 @@ s32 Btl_Frame( u32 pad )
     }
     if ( !( D_800D2C50 & 0x4 ) ) {
         if ( ( ctx->step & 0x8000 )
-             || ( ( D_800D2C4E & 0x22 ) && ( pad & 0x04000A00 ) == 0x04000A00 ) ) {
+             || ( ( sysFlags & 0x22 ) && ( pad & 0x04000A00 ) == 0x04000A00 ) ) {
             func_80068E98();
         }
     }
@@ -1583,7 +1583,7 @@ void Btl_ListEffects( void )
 ================
 func_8006933C
 
-Steps the read of file id[i] (D_800D2EA0) into buf: mode 0 polls, mode 1 advances the state
+Steps the read of file id[i] (binFileIds) into buf: mode 0 polls, mode 1 advances the state
 D_800D2A2C. Returns 1 once the file is in (state 99)
 ================
 */
@@ -1597,7 +1597,7 @@ s32 func_8006933C( s32 mode, s32 i, s32 offset, u_long *buf, s32 size )
     case 0:
         switch ( D_800D2A2C ) {
         case 1:
-            if ( func_800233B0( 0 ) < 0 ) {
+            if ( Cd_Wait( 0 ) < 0 ) {
                 D_800D2A2C = 5;
             } else {
                 D_800D2A2C = 3;
@@ -1612,19 +1612,19 @@ s32 func_8006933C( s32 mode, s32 i, s32 offset, u_long *buf, s32 size )
         switch ( D_800D2A2C ) {
         case 0:
             D_800D2A2C = 1;
-            func_800234C0( &D_800D2EA0[i], offset );
+            Cd_SeekAt( &binFileIds[i], offset );
             break;
         case 1:
-            ret = func_80023314();
+            ret = Cd_Poll();
             if ( ret < 0 ) {
                 D_800D2A2C--;
             } else if ( ret == 0 ) {
-                func_8002356C( &D_800D2EA0[i], buf, size );
+                Cd_Read( &binFileIds[i], buf, size );
                 D_800D2A2C++;
             }
             break;
         case 2:
-            ret = func_8002338C();
+            ret = Cd_SectorsLeft();
             if ( ret < 0 ) {
                 D_800D2A2C = 0;
             } else if ( ret == 0 ) {
@@ -1632,17 +1632,17 @@ s32 func_8006933C( s32 mode, s32 i, s32 offset, u_long *buf, s32 size )
             }
             break;
         case 3:
-            func_8002356C( &D_800D2EA0[i], buf, size );
+            Cd_Read( &binFileIds[i], buf, size );
             D_800D2A2C++;
             // fall through
         case 4:
-            if ( func_800233B0( 1 ) < 0 ) {
+            if ( Cd_Wait( 1 ) < 0 ) {
                 do {
                     do {
-                        func_800234C0( &D_800D2EA0[i], offset );
-                    } while ( func_800233B0( 0 ) < 0 );
-                    func_8002356C( &D_800D2EA0[i], buf, size );
-                } while ( func_800233B0( 1 ) < 0 );
+                        Cd_SeekAt( &binFileIds[i], offset );
+                    } while ( Cd_Wait( 0 ) < 0 );
+                    Cd_Read( &binFileIds[i], buf, size );
+                } while ( Cd_Wait( 1 ) < 0 );
             } else {
                 D_800D2A2C = 99;
             }
@@ -1650,10 +1650,10 @@ s32 func_8006933C( s32 mode, s32 i, s32 offset, u_long *buf, s32 size )
         case 5:
             do {
                 do {
-                    func_800234C0( &D_800D2EA0[i], offset );
-                } while ( func_800233B0( 0 ) < 0 );
-                func_8002356C( &D_800D2EA0[i], buf, size );
-            } while ( func_800233B0( 1 ) < 0 );
+                    Cd_SeekAt( &binFileIds[i], offset );
+                } while ( Cd_Wait( 0 ) < 0 );
+                Cd_Read( &binFileIds[i], buf, size );
+            } while ( Cd_Wait( 1 ) < 0 );
             break;
         case 99:
             done = 1;
@@ -1671,10 +1671,10 @@ func_80069604
 Loads one of the battle's files, by kind: 1 the field (D_800D2EC4) to 0x80183000, 2 and 5 the
 monsters to 0x801A3000 (file 2 with D_8010DFB8's variable 19 set, else 1), 3 and 4 the two
 parts of D_800D2EAA's file to 0x801D0000 and 0x801D0800, 6 the summon place summonPlace, 7 file
-D_800D2EB6 + 5 to 0x8017C000. With D_800D2C4E bit 0x80 the file is read from the disc a step
+D_800D2EB6 + 5 to 0x8017C000. With sysFlags bit 0x80 the file is read from the disc a step
 per call (func_8006933C; kind 1 by its own state D_800D301C), and kind 10 * k first polls the
 read in progress; without it kind 10 * k copies the file from the development kit's memory at
-0x80200000.. or reads it by name (func_800236A0). cont 0 starts a new read. Returns 1 once
+0x80200000.. or reads it by name (Cd_ReadHost). cont 0 starts a new read. Returns 1 once
 the file is in; func_80090540 runs when a kind 6 or 7 read has just finished
 ================
 */
@@ -1699,23 +1699,23 @@ s32 func_80069604( s32 kind, s32 cont )
     case 1:
         D_800D2A2C = 0;
         n = D_800D2EC4 * 0x3A000;
-        if ( D_800D2C4E & 0x80 ) {
+        if ( sysFlags & SYSF_FILES ) {
             switch ( D_800D301C ) {
             case 0:
-                func_800234C0( D_800D2EA0, n );
+                Cd_SeekAt( binFileIds, n );
                 D_800D301C++;
                 break;
             case 1:
-                ret = func_80023314();
+                ret = Cd_Poll();
                 if ( ret < 0 ) {
                     D_800D301C--;
                 } else if ( ret == 0 ) {
-                    func_8002356C( D_800D2EA0, (u_long *)0x80183000, 0x3A000 );
+                    Cd_Read( binFileIds, (u_long *)0x80183000, 0x3A000 );
                     D_800D301C++;
                 }
                 break;
             case 2:
-                ret = func_8002338C();
+                ret = Cd_SectorsLeft();
                 if ( ret < 0 ) {
                     D_800D301C = 0;
                 } else if ( ret == 0 ) {
@@ -1731,7 +1731,7 @@ s32 func_80069604( s32 kind, s32 cont )
         break;
     case 20:
     case 50:
-        if ( D_800D2C4E & 0x80 ) {
+        if ( sysFlags & SYSF_FILES ) {
             done = func_8006933C( 0, 0, 0, NULL, 0 );
         } else {
             if ( kind == 50 ) {
@@ -1749,16 +1749,16 @@ s32 func_80069604( s32 kind, s32 cont )
         } else {
             size = 0x35800;
         }
-        n = 1;
+        n = BIN_CDPL00;
         if ( D_8010DFB8.unk_0[19].n != 0 ) {
-            n = 2;
+            n = BIN_CDPL01;
         }
-        if ( D_800D2C4E & 0x80 ) {
+        if ( sysFlags & SYSF_FILES ) {
             done = func_8006933C( 1, n, 0, (u_long *)0x801A3000, size );
         }
         break;
     case 30:
-        if ( D_800D2C4E & 0x80 ) {
+        if ( sysFlags & SYSF_FILES ) {
             func_8006933C( 0, 0, 0, NULL, 0 );
         } else {
             memcpy( (void *)0x801D0000, (void *)0x80300000, 0x20000 );
@@ -1767,12 +1767,12 @@ s32 func_80069604( s32 kind, s32 cont )
         // fall through
     case 3:
         n = D_800D2EAA * 0x47800;
-        if ( D_800D2C4E & 0x80 ) {
-            done = func_8006933C( 1, 3, n, (u_long *)0x801D0000, 0x20000 );
+        if ( sysFlags & SYSF_FILES ) {
+            done = func_8006933C( 1, BIN_CDEN, n, (u_long *)0x801D0000, 0x20000 );
         }
         break;
     case 40:
-        if ( D_800D2C4E & 0x80 ) {
+        if ( sysFlags & SYSF_FILES ) {
             func_8006933C( 0, 0, 0, NULL, 0 );
         } else {
             memcpy( (void *)0x801D0800, (void *)0x80380000, 0x27800 );
@@ -1781,25 +1781,25 @@ s32 func_80069604( s32 kind, s32 cont )
         // fall through
     case 4:
         n = D_800D2EAA * 0x47800 + 0x20000;
-        if ( D_800D2C4E & 0x80 ) {
-            done = func_8006933C( 1, 3, n, (u_long *)0x801D0800, 0x27800 );
+        if ( sysFlags & SYSF_FILES ) {
+            done = func_8006933C( 1, BIN_CDEN, n, (u_long *)0x801D0800, 0x27800 );
         }
         break;
     case 60:
-        if ( D_800D2C4E & 0x80 ) {
+        if ( sysFlags & SYSF_FILES ) {
             func_8006933C( 0, 0, 0, NULL, 0 );
         } else {
             strcpy( path[0], D_800C8D68[summonPlace] );
             strcpy( path[1], "BATL\\BIN\\" );
             strcat( path[1], D_800C8D68[summonPlace] + 1 );
-            func_800236A0( path[0], D_800C7614[0], (void *)0x801A3000, 0x2000 );
-            func_800236A0( path[1], D_800C7614[2], (void *)0x801A5000, 0x2B000 );
+            Cd_ReadHost( path[0], D_800C7614[0], (void *)0x801A3000, 0x2000 );
+            Cd_ReadHost( path[1], D_800C7614[2], (void *)0x801A5000, 0x2B000 );
         }
         // fall through
     case 6:
         n = summonPlace * 0x2D000;
-        if ( D_800D2C4E & 0x80 ) {
-            done = func_8006933C( 1, 4, n, (u_long *)0x801A3000, 0x2D000 );
+        if ( sysFlags & SYSF_FILES ) {
+            done = func_8006933C( 1, BIN_CDGD, n, (u_long *)0x801A3000, 0x2D000 );
             if ( D_800D2A2C == 99 && state != D_800D2A2C ) {
                 func_80090540();
             }
@@ -1808,16 +1808,16 @@ s32 func_80069604( s32 kind, s32 cont )
         }
         break;
     case 70:
-        if ( D_800D2C4E & 0x80 ) {
+        if ( sysFlags & SYSF_FILES ) {
             func_8006933C( 0, 0, 0, NULL, 0 );
         } else {
-            func_800236A0( D_800C8D34[D_800D2DB0], D_800C7614[0], (void *)0x8017C000, 0x7000 );
+            Cd_ReadHost( D_800C8D34[D_800D2DB0], D_800C7614[0], (void *)0x8017C000, 0x7000 );
         }
         // fall through
     case 7:
         n = D_800D2EA8 * 0x7000;
-        if ( D_800D2C4E & 0x80 ) {
-            done = func_8006933C( 1, D_800D2EB6 + 5, n, (u_long *)0x8017C000, 0x7000 );
+        if ( sysFlags & SYSF_FILES ) {
+            done = func_8006933C( 1, D_800D2EB6 + BIN_CDEF, n, (u_long *)0x8017C000, 0x7000 );
             if ( D_800D2A2C == 99 && state != D_800D2A2C ) {
                 func_80090540();
             }

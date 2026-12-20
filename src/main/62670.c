@@ -156,7 +156,7 @@ s32 func_800735B4( btlCtx_t *ctx )
     case 3:
         func_80069604( 0x1E, 1 );
         btlFile = (UnkFile_800D2FB0 *)func_8006760C( 3, 0 );
-        if ( D_800D2C4E & 0x80 ) {
+        if ( sysFlags & SYSF_FILES ) {
             func_80069604( 4, 0 );
         }
         func_80069CE0( 3 );

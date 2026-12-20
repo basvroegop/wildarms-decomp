@@ -28,7 +28,7 @@ void func_801B8794( void )
         func_801B0A1C();
         D_801BE4B4 = D_800D2C40;
         sprintf( D_801BF34C, D_801BE384, D_800D2C4A * 16 );
-        if ( D_800D2C86 == 0 ) {
+        if ( demoMode == 0 ) {
             sprintf( D_801BF35C, D_801BE380, D_800D2C4A * 16, D_801BE4B4 );
         } else {
             sprintf( D_801BF35C, D_801BE37C, D_800D2C4A * 16, D_801BE4B4 );
@@ -68,7 +68,7 @@ void func_801B8794( void )
         memcpy( D_801BE4C0.unk_0, "SC", 2 );
         D_801BE4C0.unk_2 = 0x13;
         D_801BE4C0.unk_3 = 1;
-        if ( D_800D2C86 == 0 ) {
+        if ( demoMode == 0 ) {
             memcpy( D_801BE4C0.unk_4, saveTitles[1], 0x40 );
             func_801B86CC( &D_801BE4C0.unk_4[0x1C], D_801BE4B4 + 1, 0 );
             func_801B86CC( &D_801BE4C0.unk_4[0x26],
@@ -211,7 +211,7 @@ void func_801B9660( void )
         D_801BFA1E++;
         break;
     case 1:
-        if ( D_800D2C86 == 0 ) {
+        if ( demoMode == 0 ) {
             sprintf( D_801BF35C, D_801BE380, D_800D2C4A * 16, D_801BE4B4 );
         } else {
             sprintf( D_801BF35C, D_801BE37C, D_800D2C4A * 16, D_801BE4B4 );

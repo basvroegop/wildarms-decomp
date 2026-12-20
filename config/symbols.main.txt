@@ -1406,6 +1406,32 @@ forceHelp = 0x8001D5C0;
 btlMessages = 0x80019DAC;
 toolNames = 0x80017FD0;
 guardianDefs = 0x8001DA30;
+// the file layer (123A8): file ids, CD positions, the PCsim host's name tables; the system and sound setting bytes
+fileLocs = 0x800D2580;
+hostNames = 0x800D2584;
+hostFiles = 0x800D2D80;
+hostDirs = 0x800D2D90;
+hostExts = 0x800D2D94;
+hostOffset = 0x800D2CD4;
+cdReadBuf = 0x800D2598;
+cdReadLeft = 0x800D259C;
+cdSyncStatus = 0x800D25A0;
+cdResult = 0x800D2F78;
+fileIds = 0x8011FBA0;
+exeFileIds = 0x800D2EA4;
+sysFileIds = 0x800D2EEC;
+stgFileIds = 0x800D2EB8;
+binFileIds = 0x800D2EA0;
+streamFileIds = 0x800D2EDC;
+exeLocs = 0x800D2CE8;
+sysLocs = 0x800D2DA8;
+stgLocs = 0x800D2D48;
+binLocs = 0x800D2CE4;
+streamLocs = 0x800D2D88;
+sysFlags = 0x800D2C4E;
+sndFlags = 0x800D2C7A;
+cdAudio = 0x800D2C7B;
+demoMode = 0x800D2C86;
 // @@GLOBALS112
 
 // ===== Game functions with invented names (R7) =====
@@ -1720,6 +1746,20 @@ Btl_PayFastDraw = 0x8009E0E0; // type:func
 Menu_CanUseItemHere = 0x8005AFAC; // type:func
 Menu_CanCastSpellHere = 0x8005BF74; // type:func
 Btl_ListRunes = 0x8007E7F4; // type:func
+// the file layer of 123A8 (Cd_*: the CD and the PCsim host)
+Cd_GetRootDir = 0x80022FC8; // type:func
+Cd_MakePath = 0x80023030; // type:func
+Cd_FindFile = 0x80023134; // type:func
+Cd_ReadyCallback = 0x80023188; // type:func
+Cd_SyncCallback = 0x800231F0; // type:func
+Cd_InitFiles = 0x80023220; // type:func
+Cd_Poll = 0x80023314; // type:func
+Cd_SectorsLeft = 0x8002338C; // type:func
+Cd_Wait = 0x800233B0; // type:func
+Cd_Seek = 0x80023448; // type:func
+Cd_SeekAt = 0x800234C0; // type:func
+Cd_Read = 0x8002356C; // type:func
+Cd_ReadHost = 0x800236A0; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

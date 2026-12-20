@@ -95,7 +95,7 @@ s32 func_8005EEB0( menuWindow_t *win )
         case -1:
             break;
         case 1:
-            if ( D_800D2C4E & 0x22 ) {
+            if ( sysFlags & 0x22 ) {
                 // R36 guess: retail counts an empty three-pass loop here (a body compiled out,
                 // such as a debug macro that expands to nothing); without the loop it does not match
                 for ( i = 0; i < 3; i++ ) {
@@ -322,7 +322,7 @@ s32 func_8005FB30( menuWindow_t *win )
         break;
     case 1:
         ch = &gameState.chars[gameState.party.ids[menuState->slot]];
-        if ( ( ch->unk_1 & 0x10 ) || ( D_800D2C86 != 0 && win->cursor[0] != 0 ) ) {
+        if ( ( ch->unk_1 & 0x10 ) || ( demoMode != 0 && win->cursor[0] != 0 ) ) {
             D_800D2C88 = 3;
         } else {
             D_800D2C88 = 1;
@@ -392,7 +392,7 @@ void func_8005FE24( menuWindow_t *win, u_long *ot )
         Menu_SetTPage( 0x340, 0x100 );
         textSpacing.unk_0 = -8;
         for ( i = 0; i < 6; i++ ) {
-            if ( i == 0 || D_800D2C86 == 0 ) {
+            if ( i == 0 || demoMode == 0 ) {
                 colour = textColour;
             } else {
                 colour = 6;
@@ -446,7 +446,7 @@ void func_800600BC( menuWindow_t *win )
     win->top = 0;
     Menu_OpenWindow( win, D_800D29E0_panels, 0 );
     rows = 9;
-    if ( D_800D2C4E & 0x22 ) {
+    if ( sysFlags & 0x22 ) {
         rows = 10;
     }
     D_800D2E28 = rows;

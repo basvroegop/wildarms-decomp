@@ -86,21 +86,21 @@ void func_800248CC( void )
 ================
 func_80024950
 
-On flag 0x20000000: loads resource -3 again, from the CD (file D_800D2EEC[5 + which], 0x7000
+On flag 0x20000000: loads resource -3 again, from the CD (UT0.BIN, UT1.BIN or UT2.BIN, 0x7000
 bytes for which 0, else 0x2000) or by copying it from resource -3, -13 or -14
 ================
 */
 void func_80024950( s32 flag, s32 which )
 {
     if ( flag == 0x20000000 ) {
-        if ( D_800D2C4E & 0x80 ) {
+        if ( sysFlags & SYSF_FILES ) {
             do {
                 do {
-                    func_80023448( &D_800D2EEC[which + 5] );
-                } while ( func_800233B0( 0 ) < 0 );
-                func_8002356C( &D_800D2EEC[which + 5], func_80025208( -3 ),
+                    Cd_Seek( &sysFileIds[which + SYS_UT0] );
+                } while ( Cd_Wait( 0 ) < 0 );
+                Cd_Read( &sysFileIds[which + SYS_UT0], func_80025208( -3 ),
                                which ? 0x2000 : 0x7000 );
-            } while ( func_800233B0( 1 ) < 0 );
+            } while ( Cd_Wait( 1 ) < 0 );
             return;
         }
         switch ( which ) {
@@ -152,13 +152,13 @@ void func_80024C40( s32 flag )
             D_8010DFB8.unk_190 = 0;
             do {
                 func_8002425C();
-                while ( ( i = func_80023314() ) > 0 ) {
+                while ( ( i = Cd_Poll() ) > 0 ) {
                 }
                 if ( i != 0 ) {
                     continue;
                 }
                 func_800242AC();
-                while ( ( i = func_8002338C() ) > 0 ) {
+                while ( ( i = Cd_SectorsLeft() ) > 0 ) {
                 }
             } while ( i != 0 );
             func_80063B00( 0x18000 );
@@ -170,13 +170,13 @@ void func_80024C40( s32 flag )
         } else {
             do {
                 func_80024560();
-                while ( ( i = func_80023314() ) > 0 ) {
+                while ( ( i = Cd_Poll() ) > 0 ) {
                 }
                 if ( i != 0 ) {
                     continue;
                 }
                 func_800245BC();
-                while ( ( i = func_8002338C() ) > 0 ) {
+                while ( ( i = Cd_SectorsLeft() ) > 0 ) {
                 }
             } while ( i != 0 );
             func_80063B00( 0x4000 );
@@ -219,8 +219,8 @@ func_80024F10
 */
 void func_80024F10( void )
 {
-    if ( D_800D2C4E & 0x80 ) {
-        func_80023448( D_800D2EDC );
+    if ( sysFlags & SYSF_FILES ) {
+        Cd_Seek( streamFileIds );
     }
 }
 
@@ -236,7 +236,7 @@ INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80024F48);
 ================
 func_80024F48
 
-Shuts the game down and runs another executable from the file D_800D2EA4 for good: its header
+Shuts the game down and runs another executable from the file exeFileIds for good: its header
 (0x800 bytes) to 0x801F8000, then the body to 0x80140000, OPENING.EXE's address; each read is
 retried until it succeeds. Never returns
 ================
@@ -253,21 +253,21 @@ void func_80024F48( void )
     StopRCnt( RCntCNT1 );
     ResetGraph( 3 );
     for ( ;; ) {
-        func_80023448( D_800D2EA4 );
-        if ( func_800233B0( 0 ) < 0 ) {
+        Cd_Seek( exeFileIds );
+        if ( Cd_Wait( 0 ) < 0 ) {
             continue;
         }
-        func_8002356C( D_800D2EA4, (u_long *)0x801F8000, 0x800 );
-        if ( func_800233B0( 1 ) < 0 ) {
+        Cd_Read( exeFileIds, (u_long *)0x801F8000, 0x800 );
+        if ( Cd_Wait( 1 ) < 0 ) {
             continue;
         }
         memcpy( &exec, &( (struct XF_HDR *)0x801F8000 )->exec, sizeof( exec ) );
         do {
             do {
-                func_800234C0( D_800D2EA4, 0x800 );
-            } while ( func_800233B0( 0 ) < 0 );
-            func_8002356C( D_800D2EA4, (u_long *)0x80140000, 0x38800 );
-        } while ( func_800233B0( 1 ) < 0 );
+                Cd_SeekAt( exeFileIds, 0x800 );
+            } while ( Cd_Wait( 0 ) < 0 );
+            Cd_Read( exeFileIds, (u_long *)0x80140000, 0x38800 );
+        } while ( Cd_Wait( 1 ) < 0 );
         func_80022878( 0, D_800D2C4F );
         EnterCriticalSection();
         Exec( &exec, 0, NULL );
@@ -281,21 +281,21 @@ void func_80024F48( void )
 ================
 func_80025130
 
-Loads 0x10800 bytes to D_8001E508 (file D_800D2EEC[4] from the CD, or the PCsim file
+Loads 0x10800 bytes to D_8001E508 (UT0.OVR from the CD, or the PCsim file
 D_800C7614[0] in directory "UT0"), then runs func_800A67B0 on them
 ================
 */
 void func_80025130( s32 arg0, s32 arg1, s32 arg2 )
 {
-    if ( D_800D2C4E & 0x80 ) {
+    if ( sysFlags & SYSF_FILES ) {
         do {
             do {
-                func_80023448( &D_800D2EEC[4] );
-            } while ( func_800233B0( 0 ) < 0 );
-            func_8002356C( &D_800D2EEC[4], D_8001E508, 0x10800 );
-        } while ( func_800233B0( 1 ) < 0 );
+                Cd_Seek( &sysFileIds[SYS_UT0_OVR] );
+            } while ( Cd_Wait( 0 ) < 0 );
+            Cd_Read( &sysFileIds[SYS_UT0_OVR], D_8001E508, 0x10800 );
+        } while ( Cd_Wait( 1 ) < 0 );
     } else {
-        func_800236A0( D_800D25AC, D_800C7614[0], D_8001E508, 0x10800 );
+        Cd_ReadHost( D_800D25AC, D_800C7614[0], D_8001E508, 0x10800 );
     }
     func_800A67B0( arg0, arg1, arg2 );
 }
@@ -755,7 +755,7 @@ s32 func_800258F4( void )
     if ( PAD_IN( padHeld, 9 ) ) {
         D_800D2EF0 |= 0x10000000;
     }
-    if ( D_800D2C86 & 2 ) {
+    if ( demoMode & 2 ) {
         if ( ( padHeld & 0x900 ) == 0x900 ) {
             i = D_801136AC[D_800D2C84];
             if ( i != 1 && i != 9 ) {

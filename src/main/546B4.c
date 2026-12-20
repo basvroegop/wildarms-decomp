@@ -268,7 +268,7 @@ void func_800659B0( void )
     if ( D_800D2D3C != 0 ) {
         D_800D2D3C--;
     }
-    if ( func_800657C8() == 0 || ( D_800D2C4E & 0x22 ) ) {
+    if ( func_800657C8() == 0 || ( sysFlags & 0x22 ) ) {
         return;
     }
     pl = gameState.player;

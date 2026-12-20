@@ -183,7 +183,7 @@ func_8002FF34
 */
 s32 func_8002FF34( void )
 {
-    if ( D_800D2C4E & 0x22 ) {
+    if ( sysFlags & 0x22 ) {
         return func_80026520() & 0x20;
     }
     return 0;

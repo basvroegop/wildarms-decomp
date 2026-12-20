@@ -131,7 +131,7 @@ extern char             *D_801BE23C[64];    // the item names (func_801B599C)
 extern char             *D_801BE33C[4];     // the character names
 extern RECT             D_801BE34C[6];      // the title sprites of D_801BE4B0's modes: u, v, w, h
                                             // (func_801B0AD4 reads w and h)
-extern char             *D_801BE37C;        // "bu%02X:BASCUS-94609WILDARM%X" (D_800D2C86 set)
+extern char             *D_801BE37C;        // "bu%02X:BASCUS-94609WILDARM%X" (demoMode set)
 extern char             *D_801BE380;        // "bu%02X:BASCUS-94608WILDARM%X"
 extern char             *D_801BE384;        // "bu%02X:__tmp_file"
 extern RECT             D_801BE388;         // the message box (func_801B20A0)
